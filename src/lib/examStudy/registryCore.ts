@@ -52,6 +52,10 @@ export function validateStudyFamilies(
     ids.add(family.id);
     if (!(EXAM_STUDY_COURSES as readonly string[]).includes(family.course))
       throw new Error(`Unsupported family course: ${family.id}`);
+    if (family.directSelectionOnly && !family.recipeScopedVersion)
+      throw new Error(
+        `Direct-selection families require a scoped version: ${family.id}`,
+      );
     if (
       !family.formats.length ||
       new Set(family.formats).size !== family.formats.length ||
@@ -118,6 +122,8 @@ export function defaultStudyFamilies(
 export function studyManifestVersion(
   families: readonly ExamStudyFamily[],
 ): string {
+  // Eligibility applies directSelectionOnly before hashing the generation pool.
+  // Explicit recipes for the same family version retain their identity.
   return `exam-study-manifest-${sha256({
     engine: EXAM_STUDY_ENGINE_VERSION,
     requirements: STUDY_REQUIREMENTS,

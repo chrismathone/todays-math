@@ -170,6 +170,37 @@ it("preserves replay identity when a scoped addition is outside the recipe", asy
   expect(await generateExamStudy(added.recipe, expanded)).toEqual(added);
 });
 
+it("limits direct-only families to explicit recipes without rekeying the same selected family", async () => {
+  const published = {
+    ...distinctFactory("published", [A]),
+    recipeScopedVersion: true as const,
+  };
+  const newVersion = {
+    ...distinctFactory("expansion", []),
+    recipeScopedVersion: true as const,
+  };
+  const directOnly = { ...newVersion, directSelectionOnly: true as const };
+  const expanded = options([published, directOnly]);
+  const gradeWide = request({ difficulty: "기본" });
+  const oldGradeWide = await generateExamStudy(gradeWide, options([published]));
+  expect(oldGradeWide.questions.map(({ familyId }) => familyId)).toEqual([
+    published.id,
+  ]);
+  expect(await generateExamStudy(gradeWide, expanded)).toEqual(oldGradeWide);
+  expect(
+    await generateExamStudy(request({ familyIds: [published.id] }), expanded),
+  ).toEqual(
+    await generateExamStudy(
+      request({ familyIds: [published.id] }),
+      options([published]),
+    ),
+  );
+  const explicit = request({ familyIds: [directOnly.id] });
+  expect(await generateExamStudy(explicit, expanded)).toEqual(
+    await generateExamStudy(explicit, options([published, newVersion])),
+  );
+});
+
 describe("exam study continuation", () => {
   it("filters candidates without changing the IDs of surviving questions", async () => {
     const family = factory("series");

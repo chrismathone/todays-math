@@ -6,8 +6,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentProps } from "react";
 import type WorksheetEditor from "@/components/unified/WorksheetEditor";
 import { ExamPracticeWorkspace } from "@/components/exam-practice/ExamPracticeWorkspace";
+import type { ExamStudyGeneration } from "@/contracts/examStudy.contract";
 import { studyCatalog, studyGeneration } from "./examStudyFixtures";
 
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({
+  auth: async () => ({
+    user: {
+      id: "direct-practice-teacher",
+      role: "director",
+      approvalStatus: "approved",
+      menus: ["bank"],
+      branchRole: "teacher",
+      branchId: "local-test",
+    },
+  }),
+}));
+vi.mock("@/lib/db", () => ({
+  db: new Proxy(
+    {},
+    {
+      get() {
+        throw Error("Direct practice must not access a database");
+      },
+    },
+  ),
+}));
 const editor = vi.hoisted(() => ({
   props: null as ComponentProps<typeof WorksheetEditor> | null,
 }));
@@ -59,6 +83,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 async function open() {
@@ -615,6 +640,125 @@ describe("exam study generation, review and common output", () => {
       "문항이 바뀌었습니다.",
     );
   });
+
+  it.each([
+    [
+      "중1",
+      "심화중",
+      "legacy:mid:1-1|소인수분해|41U",
+      "mcq:중1:prime-first-power-in-one-square-in-other",
+    ],
+    [
+      "중1",
+      "심화상",
+      "mcq:중1:power-of-two-window",
+      "mcq:중1:square-factor-with-cube-quotient",
+    ],
+    [
+      "중2",
+      "심화중",
+      "mcq:중2:difference-first-elimination",
+      "mcq:중2:repair-proportional-system-with-fixed-total",
+    ],
+    [
+      "중2",
+      "심화상",
+      "legacy:mid:2-1|연립일차방정식|115X",
+      "mcq:중2:recover-shared-total-from-integer-solution-gap",
+    ],
+  ] as const)(
+    "uses the workroom type picker and the real print check for %s %s",
+    async (course, difficulty, oldId, newId) => {
+      vi.stubEnv("AUTH_URL", "http://localhost");
+      vi.stubEnv("NEXTAUTH_URL", "");
+      const [{ GET, POST }, { POST: resolve }, { loadStudyCatalog }] =
+        await Promise.all([
+          import("@/app/api/exam/practice/route"),
+          import("@/app/api/exam/practice/resolve/route"),
+          import("@/lib/examStudy/runtime"),
+        ]);
+      const catalog = await loadStudyCatalog(course);
+      const selectedIds = [oldId, newId];
+      let generation: ExamStudyGeneration | undefined;
+      fetcher.mockImplementation(async (url: string, init?: RequestInit) => {
+        const request = new Request(new URL(url, "http://localhost"), {
+          method: init?.method,
+          headers: {
+            "content-type": "application/json",
+            origin: "http://localhost",
+          },
+          body: init?.body,
+        });
+        if (init?.method !== "POST") return GET(request);
+        if (url.endsWith("/resolve")) return resolve(request);
+        const response = await POST(request);
+        expect(response.status).toBe(200);
+        generation = (await response.clone().json()).data;
+        return response;
+      });
+
+      const user = await open();
+      if (course !== "중1")
+        await user.selectOptions(screen.getByLabelText("학년·과목"), course);
+      await user.click(screen.getByRole("button", { name: "유형 직접 선택" }));
+      const search = await screen.findByRole("searchbox", {
+        name: "유형 찾기",
+      });
+      for (const id of selectedIds) {
+        const title = catalog.families.find(
+          (family) => family.id === id,
+        )!.title;
+        await user.clear(search);
+        await user.type(search, title);
+        await user.click(
+          await screen.findByRole("checkbox", {
+            name: (name) => name.startsWith(title),
+          }),
+        );
+      }
+      await user.selectOptions(screen.getByLabelText("응답 형식"), "객관식");
+      await user.selectOptions(screen.getByLabelText("난이도"), difficulty);
+      const cap = screen.getByLabelText("유형마다 최대 문항 수");
+      await user.clear(cap);
+      await user.type(cap, "10");
+      await user.click(
+        screen.getByRole("button", { name: "연습 문제 만들기" }),
+      );
+      expect(
+        await screen.findByRole(
+          "heading",
+          { name: "만든 연습 10문항" },
+          { timeout: 10_000 },
+        ),
+      ).toBeVisible();
+      expect(generation?.recipe).toMatchObject({
+        course,
+        difficulty,
+        format: "객관식",
+        count: 10,
+        maxPerFamily: 10,
+        familyIds: expect.arrayContaining(selectedIds),
+        preferDistinctFamilies: true,
+      });
+      const ids = generation!.questions.map(({ familyId }) => familyId);
+      expect(new Set(ids.slice(0, 2))).toEqual(new Set(selectedIds));
+      expect(ids.filter((id) => id === oldId)).toHaveLength(5);
+      expect(ids.filter((id) => id === newId)).toHaveLength(5);
+      await user.click(
+        screen.getByRole("button", { name: "양식 구성·출력으로" }),
+      );
+      expect(editor.props!.selected).toHaveLength(10);
+      await act(() => editor.props!.beforeOutput!("print"));
+      const resolveCall = fetcher.mock.calls.find(([path]) =>
+        path.endsWith("/resolve"),
+      );
+      expect(JSON.parse(String(resolveCall![1].body))).toEqual({
+        recipe: generation!.recipe,
+        expectedDigest: generation!.digest,
+      });
+    },
+    30_000,
+  );
 
   it("shows an API denial without generating local substitutes and permits retrying the catalog", async () => {
     fetcher.mockImplementationOnce(async () =>

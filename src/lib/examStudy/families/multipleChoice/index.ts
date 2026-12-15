@@ -30,6 +30,7 @@ import { M2_PYTH_PROBABILITY_UPPER_MCQ } from "./m2PythProbabilityUpper";
 import { M2_SIMILARITY_CONDITION_MCQ } from "./m2SimilarityConditions";
 import { M2_SIMILARITY_UPPER_MCQ } from "./m2SimilarityUpper";
 import { M2_SLOPE_OBSERVATION_MCQ } from "./m2SlopeObservations";
+import { M2_SYSTEM_CONSTRAINTS_MCQ } from "./m2SystemConstraints";
 import { M2_SYSTEMS_UPPER_MCQ } from "./m2SystemsUpper";
 import { M2_TRIANGLE_QUAD_UPPER_MCQ } from "./m2TriangleQuadUpper";
 import { M2_UPPER_MCQ } from "./m2Upper";
@@ -73,6 +74,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_SIMILARITY_UPPER_MCQ,
   ...M2_SIMILARITY_CONDITION_MCQ,
   ...M2_SLOPE_OBSERVATION_MCQ,
+  ...M2_SYSTEM_CONSTRAINTS_MCQ,
   ...M2_SYSTEMS_UPPER_MCQ,
   ...M2_TRIANGLE_QUAD_UPPER_MCQ,
   ...M2_UPPER_MCQ,

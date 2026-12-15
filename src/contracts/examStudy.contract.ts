@@ -133,6 +133,8 @@ export interface ExamStudyFamily {
   practiceGroup?: "reasoning";
   /** Add this family to the replay manifest only when the request can select it. */
   recipeScopedVersion?: true;
+  /** Generation may use this family only when the recipe explicitly lists its ID. */
+  directSelectionOnly?: true;
   version: string;
   title: string;
   course: ExamStudyCourse;

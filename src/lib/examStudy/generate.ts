@@ -264,9 +264,8 @@ export async function generateExamStudy(
   let eligible = all.filter(
     (f) =>
       f.course === request.course &&
-      // A school or an unfiltered practice request never silently opts into
-      // these new written strategies. Their general picker sends explicit IDs.
-      (f.practiceGroup !== "reasoning" || !!request.familyIds) &&
+      (!(f.directSelectionOnly || f.practiceGroup === "reasoning") ||
+        !!request.familyIds) &&
       (!request.familyIds || request.familyIds.includes(f.id)) &&
       (!ids.length || f.fulfills.some((r) => ids.includes(r.requirement))),
   );
