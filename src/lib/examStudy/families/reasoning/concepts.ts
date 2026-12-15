@@ -577,6 +577,16 @@ export const m1BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m1-bridge-turns": ["m1-06-02-c1", "m1-06-02-c3"],
   "reasoning-m1-basic-triangle-interior-record": ["m1-06-02-c1"],
   "reasoning-m1-basic-triangle-adjacent-exterior": ["m1-06-02-c3"],
+  "reasoning-m1-basic-sector-area-share-to-angle": [
+    "m1-06-05-c3",
+    "m1-06-05-c4",
+    "m1-06-05-c6",
+  ],
+  "reasoning-m1-basic-sector-radius-scale-from-arc": [
+    "m1-06-05-c2",
+    "m1-06-05-c3",
+    "m1-06-05-c4",
+  ],
   "reasoning-m1-bridge-digit-swap": ["m1-03-08-c2", "m1-03-08-c5"],
   "reasoning-m1-bridge-construction": ["m1-05-06-c6", "m1-05-06-c7"],
   "reasoning-m1-bridge-correspondence": ["m1-05-07-c3", "m1-05-07-c6"],

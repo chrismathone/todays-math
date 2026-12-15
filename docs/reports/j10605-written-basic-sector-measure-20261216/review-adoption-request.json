@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 3,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-sector-area-share-to-angle",
+      "reasoning-m1-basic-sector-radius-scale-from-arc"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "d650f7c2bfc7c2d52b47f16c5983fd52f224470d67b73f566139d792cd89b263",
+  "itemIds": [
+    "exam-study:88ac0e9995bafe0f47c969f60e02feaa",
+    "exam-study:da2d13aea8ac9b9aab86996b21941432"
+  ]
+}
