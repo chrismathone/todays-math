@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-sector-exterior-chord-angle",
+      "reasoning-m1-lower-sector-perimeter-difference"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "be9234dd22808aacb59e768f523067973e0ef61b9a7b629dea2a01b7493de867",
+  "itemIds": [
+    "exam-study:c08450b8a6bb9a6a32a28f4880115071",
+    "exam-study:574c6ec41d0b3eb8e797e177e2f85d2c"
+  ]
+}

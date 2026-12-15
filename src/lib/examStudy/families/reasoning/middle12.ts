@@ -39,6 +39,7 @@ export { m2ProbabilityLessons } from "./lessons/m2Probability";
 export { m1ContrastLessons } from "./lessons/m1Contrast";
 export { m2ContrastLessons } from "./lessons/m2Contrast";
 export { m1StandardLessons } from "./lessons/m1Standard";
+export { m1LowerCircleSectors } from "./m1LowerCircleSectors";
 export { m1LowerRepresentatives } from "./m1LowerRepresentatives";
 export { m1LowerLessons } from "./lessons/m1Lower";
 export { m2LowerCircumcenter } from "./m2LowerCircumcenter";
