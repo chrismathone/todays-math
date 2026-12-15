@@ -22,6 +22,7 @@ import { M1_PLANE_SHAPES_UPPER_MCQ } from "./m1PlaneShapesUpper";
 import { M1_POLYHEDRA_MCQ } from "./m1Polyhedra";
 import { M1_POLYGON_ANGLE_MCQ } from "./m1PolygonAngles";
 import { M1_PRIME_FACTORIZATION_STRATEGIES_MCQ } from "./m1PrimeFactorizationStrategies";
+import { M1_RELATIVE_FREQUENCY_STRATEGIES_MCQ } from "./m1RelativeFrequencyStrategies";
 import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
 import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
 import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
@@ -87,6 +88,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_PLANE_SHAPES_UPPER_MCQ,
   ...M1_POLYGON_ANGLE_MCQ,
   ...M1_PRIME_FACTORIZATION_STRATEGIES_MCQ,
+  ...M1_RELATIVE_FREQUENCY_STRATEGIES_MCQ,
   ...M1_POLYHEDRA_MCQ,
   ...M1_SIGNED_ALGEBRA_MCQ,
   ...M1_STATISTICS_UPPER_MCQ,
