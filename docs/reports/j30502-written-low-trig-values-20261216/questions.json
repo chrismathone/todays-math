@@ -1,0 +1,403 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "마름모의 대각선이 꼭짓각과 서로의 길이를 나누는 방식을 이용해 직각삼각형의 특수각부터 정하고, 사인·코사인으로 어느 대각선이 긴지 구별한다."
+      ],
+      "content": "마름모 $\\mathrm{ABCD}$에서 두 대각선 $\\overline{\\mathrm{AC}}$와 $\\overline{\\mathrm{BD}}$의 교점을 $\\mathrm{O}$라 한다. 한 변의 길이는 $13$이고 $\\angle\\mathrm{DAB}=60^{\\circ}$이다. 두 대각선의 길이를 각각 구하고 어떤 대각선이 더 긴지 설명하시오. 그림은 점과 선분의 위치 관계를 나타낸다.",
+      "answer": "$\\overline{\\mathrm{AC}}=13\\sqrt{3}$, $\\overline{\\mathrm{BD}}=13$이고, $\\overline{\\mathrm{AC}}$가 더 길다.",
+      "solution": "마름모의 두 대각선은 서로를 수직이등분하므로 $\\mathrm{AOB}$는 $\\mathrm{O}$에서 직각인 삼각형이고 빗변은 $\\overline{\\mathrm{AB}}$이다.\n마름모에서 대각선 $\\overline{\\mathrm{AC}}$는 꼭짓각 $\\angle\\mathrm{DAB}$를 이등분한다. 따라서 $\\angle\\mathrm{BAO}=60^{\\circ}\\div2=30^{\\circ}$이다. 이 각이 기준각이므로 붙은 직각변은 $\\overline{\\mathrm{AO}}$이고 맞은편 직각변은 $\\overline{\\mathrm{BO}}$이다.\n사인과 코사인의 정의에서 $\\frac{\\overline{\\mathrm{AO}}}{\\overline{\\mathrm{AB}}}=\\cos30^{\\circ}=\\frac{\\sqrt{3}}{2}$이고 $\\frac{\\overline{\\mathrm{BO}}}{\\overline{\\mathrm{AB}}}=\\sin30^{\\circ}=\\frac{1}{2}$이다.\n$\\mathrm{O}$는 두 대각선의 중점이므로 $\\overline{\\mathrm{AC}}=2\\overline{\\mathrm{AO}}=2\\times13\\times\\frac{\\sqrt{3}}{2}=13\\sqrt{3}$, $\\overline{\\mathrm{BD}}=2\\overline{\\mathrm{BO}}=2\\times13\\times\\frac{1}{2}=13$이다. $\\sqrt{3}>1$이므로 $\\overline{\\mathrm{AC}}$가 더 길다.\n각 대각선의 절반인 $\\overline{\\mathrm{AO}}$와 $\\overline{\\mathrm{BO}}$의 길이를 제곱해서 더하면 $\\frac{13^2}{4}+\\frac{3\\times13^2}{4}=13^2$이므로, 주어진 빗변 길이와도 일치한다.",
+      "parameters": {
+        "side": 13,
+        "atA": 60
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 19
+        },
+        "points": {
+          "A": [
+            -118,
+            0
+          ],
+          "B": [
+            0,
+            -68
+          ],
+          "C": [
+            118,
+            0
+          ],
+          "D": [
+            0,
+            68
+          ],
+          "O": [
+            0,
+            0
+          ]
+        },
+        "labels": {
+          "A": {
+            "text": "A",
+            "dx": -13,
+            "dy": 0
+          },
+          "B": {
+            "text": "B",
+            "dx": 0,
+            "dy": -13
+          },
+          "C": {
+            "text": "C",
+            "dx": 13,
+            "dy": 0
+          },
+          "D": {
+            "text": "D",
+            "dx": 0,
+            "dy": 13
+          },
+          "O": {
+            "text": "O",
+            "dx": -15,
+            "dy": 15
+          }
+        },
+        "segments": {
+          "AB": [
+            "A",
+            "B"
+          ],
+          "BC": [
+            "B",
+            "C"
+          ],
+          "CD": [
+            "C",
+            "D"
+          ],
+          "DA": [
+            "D",
+            "A"
+          ],
+          "AC": [
+            "A",
+            "C"
+          ],
+          "BD": [
+            "B",
+            "D"
+          ]
+        },
+        "angles": {
+          "rightO": {
+            "vertex": "O",
+            "points": [
+              "B",
+              "C"
+            ],
+            "right": true,
+            "radius": 12
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "마름모에서 대각선 $\\overline{\\mathrm{AC}}$는 꼭짓각 $\\angle\\mathrm{DAB}$를 이등분한다. 따라서 $\\angle\\mathrm{BAO}=60^{\\circ}\\div2=30^{\\circ}$이다. 이 각이 기준각이므로 붙은 직각변은 $\\overline{\\mathrm{AO}}$이고 맞은편 직각변은 $\\overline{\\mathrm{BO}}$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "$\\mathrm{ABC}$와 $\\mathrm{ADC}$가 세 변의 길이가 각각 같아 합동임을 이용해도 된다."
+            ],
+            "errors": [
+              "$\\angle\\mathrm{DAB}$ 전체를 작은 직각삼각형의 예각으로 사용했다."
+            ],
+            "scoring": {
+              "full": "마름모에서 대각선 $\\overline{\\mathrm{AC}}$는 꼭짓각 $\\angle\\mathrm{DAB}$를 이등분한다. 따라서 $\\angle\\mathrm{BAO}=60^{\\circ}\\div2=30^{\\circ}$이다. 이 각이 기준각이므로 붙은 직각변은 $\\overline{\\mathrm{AO}}$이고 맞은편 직각변은 $\\overline{\\mathrm{BO}}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "$\\overline{\\mathrm{AC}}$가 꼭짓각을 이등분함을 이용해 $\\angle\\mathrm{BAO}$를 구했거나 기준각에 붙은 변과 맞은편 변을 바르게 구별했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$\\mathrm{O}$는 두 대각선의 중점이므로 $\\overline{\\mathrm{AC}}=2\\overline{\\mathrm{AO}}=2\\times13\\times\\frac{\\sqrt{3}}{2}=13\\sqrt{3}$, $\\overline{\\mathrm{BD}}=2\\overline{\\mathrm{BO}}=2\\times13\\times\\frac{1}{2}=13$이다. $\\sqrt{3}>1$이므로 $\\overline{\\mathrm{AC}}$가 더 길다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 특수각의 변의 길이의 비 $1:\\sqrt{3}:2$를 사용하여 두 직각변을 구해도 된다."
+            ],
+            "errors": [
+              "작은 삼각형의 직각변 길이를 그대로 대각선의 길이로 적었다."
+            ],
+            "scoring": {
+              "full": "$\\mathrm{O}$는 두 대각선의 중점이므로 $\\overline{\\mathrm{AC}}=2\\overline{\\mathrm{AO}}=2\\times13\\times\\frac{\\sqrt{3}}{2}=13\\sqrt{3}$, $\\overline{\\mathrm{BD}}=2\\overline{\\mathrm{BO}}=2\\times13\\times\\frac{1}{2}=13$이다. $\\sqrt{3}>1$이므로 $\\overline{\\mathrm{AC}}$가 더 길다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 대각선이 각각 작은 삼각형의 직각변의 두 배라고 밝혔거나 한 대각선의 길이를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\overline{\\mathrm{AC}}=13\\sqrt{3}$, $\\overline{\\mathrm{BD}}=13$이고, $\\overline{\\mathrm{AC}}$가 더 길다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:25eda01d5455b879650f4c95bae52c7c",
+      "familyId": "reasoning-m3-lower-trig-values-rhombus-diagonals",
+      "familyVersion": "1-bd0ca07055ca",
+      "title": "마름모의 대각선으로 정해지는 특수각의 변 판정",
+      "course": "중3",
+      "unitSections": [
+        "삼각비의 값"
+      ],
+      "logicalKey": "reasoning-m3-lower-trig-values-rhombus-diagonals@1-bd0ca07055ca:{\"atA\":60,\"side\":13}",
+      "contentDigest": "6021729b2ce0ab004b84ce641c90729fdfde9532fa598056fcd40c1f5b1e7ce3",
+      "seed": 16,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 307.984 206.977\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"307.984\" height=\"206.977\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"36.125\" y1=\"103.897\" x2=\"154.125\" y2=\"35.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"154.125\" y1=\"35.897\" x2=\"272.125\" y2=\"103.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"272.125\" y1=\"103.897\" x2=\"154.125\" y2=\"171.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"154.125\" y1=\"171.897\" x2=\"36.125\" y2=\"103.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"36.125\" y1=\"103.897\" x2=\"272.125\" y2=\"103.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"154.125\" y1=\"35.897\" x2=\"154.125\" y2=\"171.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <path d=\"M 154.125 97.297 L 160.725 97.297 L 160.725 103.897\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"23.125\" data-y=\"109.977\" data-base=\"109.977\" data-px=\"36.125\" data-py=\"103.897\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"13.604\" data-d=\"0.000\" transform=\"translate(16.000 109.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"154.125\" data-y=\"28.977\" data-base=\"28.977\" data-px=\"154.125\" data-py=\"35.897\" data-fs=\"19.000\" data-w=\"13.452\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(147.399 28.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"C\" data-anchor=\"middle\" data-x=\"285.125\" data-y=\"109.977\" data-base=\"109.977\" data-px=\"272.125\" data-py=\"103.897\" data-fs=\"19.000\" data-w=\"13.718\" data-a=\"13.395\" data-d=\"0.399\" transform=\"translate(278.266 109.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g></g></g></g></g>\n    <g data-label=\"D\" data-anchor=\"middle\" data-x=\"154.125\" data-y=\"190.977\" data-base=\"190.977\" data-px=\"154.125\" data-py=\"171.897\" data-fs=\"19.000\" data-w=\"14.516\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(146.867 190.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"44\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H228Q399 682 419 682T461 676Q504 667 546 641T626 573T685 470T708 336Q708 210 634 116T442 3Q429 1 228 0H27V46H60Q102 47 111 49T130 61V622ZM593 338Q593 439 571 501T493 602Q439 637 355 637H322H294Q238 637 234 628Q231 624 231 344Q231 62 232 59Q233 49 248 48T339 46H350Q456 46 515 95Q561 133 577 191T593 338Z\"></path></g></g></g></g></g>\n    <g data-label=\"O\" data-anchor=\"middle\" data-x=\"139.125\" data-y=\"124.977\" data-base=\"124.977\" data-px=\"154.125\" data-py=\"103.897\" data-fs=\"19.000\" data-w=\"14.782\" data-a=\"13.395\" data-d=\"0.418\" transform=\"translate(131.734 124.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"4F\" d=\"M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "빗변이 정해진 특수각 후보의 넓이를 비교한다. $30^{\\circ}$와 $60^{\\circ}$는 두 변의 역할이 바뀌어 넓이가 같으므로, 두 직각변의 대소로 기준각을 가린다."
+      ],
+      "content": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{ACB}=90^{\\circ}$이고 빗변의 길이는 $16$이다. $\\angle\\mathrm{BAC}$의 크기는 $30^{\\circ}$, $45^{\\circ}$, $60^{\\circ}$ 중 하나이다. 삼각형의 넓이는 $32\\sqrt{3}$이고 $\\overline{\\mathrm{BC}}>\\overline{\\mathrm{AC}}$이다. $\\angle\\mathrm{BAC}$의 크기와 $\\tan\\angle\\mathrm{BAC}$의 값을 구하시오. 넓이는 같아도 어느 각을 골라야 하는지 설명하시오. 그림은 점과 선분의 위치 관계를 나타낸다.",
+      "answer": "$\\angle\\mathrm{BAC}=60^{\\circ}$, $\\tan\\angle\\mathrm{BAC}=\\sqrt{3}$",
+      "solution": "빗변은 $\\overline{\\mathrm{AB}}$이고 넓이는 두 직각변 $\\overline{\\mathrm{AC}}$와 $\\overline{\\mathrm{BC}}$의 곱의 절반이다.\n기준각이 $45^{\\circ}$이면 두 직각변의 길이는 모두 $16\\times\\frac{\\sqrt{2}}{2}=8\\sqrt{2}$이어서 넓이는 $\\frac12\\times(8\\sqrt{2})^2=64$이다. 기준각이 $30^{\\circ}$ 또는 $60^{\\circ}$이면 두 직각변의 길이는 $16\\times\\frac12=8$과 $16\\times\\frac{\\sqrt{3}}2=8\\sqrt{3}$이고 넓이는 $\\frac12\\times8\\times8\\sqrt{3}=32\\sqrt{3}$이다. $\\sqrt{3}<2$이므로 $32\\sqrt{3}<64$이다. 따라서 넓이가 맞는 후보는 $30^{\\circ}$와 $60^{\\circ}$이다.\n두 후보는 같은 두 직각변을 사용한다. 넓이는 두 변의 곱으로 결정되므로, 어느 변이 기준각의 맞은편인지는 넓이에서 알 수 없다.\n기준각 $\\angle\\mathrm{BAC}$의 맞은편은 $\\overline{\\mathrm{BC}}$이고 붙은 직각변은 $\\overline{\\mathrm{AC}}$이다. 주어진 대소 관계로 짧은 변 $\\overline{\\mathrm{AC}}$의 길이는 $8$, 긴 변 $\\overline{\\mathrm{BC}}$의 길이는 $8\\sqrt{3}$이다. 맞은편이 기므로 $\\angle\\mathrm{BAC}=60^{\\circ}$이고, $\\tan\\angle\\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{8\\sqrt{3}}{8}=\\sqrt{3}$이다.\n선택한 두 길이의 곱을 반으로 나누면 넓이는 $32\\sqrt{3}$이고, $\\overline{\\mathrm{BC}}>\\overline{\\mathrm{AC}}$도 만족한다.",
+      "parameters": {
+        "h": 16,
+        "coefficient": 32,
+        "shortOpposite": false
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 19
+        },
+        "points": {
+          "A": [
+            -106,
+            0
+          ],
+          "B": [
+            0,
+            -168
+          ],
+          "C": [
+            0,
+            0
+          ]
+        },
+        "labels": {
+          "A": {
+            "text": "A",
+            "dx": -13,
+            "dy": 10
+          },
+          "B": {
+            "text": "B",
+            "dx": 5,
+            "dy": -13
+          },
+          "C": {
+            "text": "C",
+            "dx": 13,
+            "dy": 10
+          }
+        },
+        "segments": {
+          "AB": [
+            "A",
+            "B"
+          ],
+          "BC": [
+            "B",
+            "C"
+          ],
+          "CA": [
+            "C",
+            "A"
+          ]
+        },
+        "angles": {
+          "rightC": {
+            "vertex": "C",
+            "points": [
+              "A",
+              "B"
+            ],
+            "right": true,
+            "radius": 12
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "기준각이 $45^{\\circ}$이면 두 직각변의 길이는 모두 $16\\times\\frac{\\sqrt{2}}{2}=8\\sqrt{2}$이어서 넓이는 $\\frac12\\times(8\\sqrt{2})^2=64$이다. 기준각이 $30^{\\circ}$ 또는 $60^{\\circ}$이면 두 직각변의 길이는 $16\\times\\frac12=8$과 $16\\times\\frac{\\sqrt{3}}2=8\\sqrt{3}$이고 넓이는 $\\frac12\\times8\\times8\\sqrt{3}=32\\sqrt{3}$이다. $\\sqrt{3}<2$이므로 $32\\sqrt{3}<64$이다. 따라서 넓이가 맞는 후보는 $30^{\\circ}$와 $60^{\\circ}$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "$45^{\\circ}$에서 두 직각변이 같다는 것과 피타고라스 정리를 이용해 그 넓이를 구해도 된다."
+            ],
+            "errors": [
+              "사인 값을 그대로 삼각형의 넓이로 사용했다."
+            ],
+            "scoring": {
+              "full": "기준각이 $45^{\\circ}$이면 두 직각변의 길이는 모두 $16\\times\\frac{\\sqrt{2}}{2}=8\\sqrt{2}$이어서 넓이는 $\\frac12\\times(8\\sqrt{2})^2=64$이다. 기준각이 $30^{\\circ}$ 또는 $60^{\\circ}$이면 두 직각변의 길이는 $16\\times\\frac12=8$과 $16\\times\\frac{\\sqrt{3}}2=8\\sqrt{3}$이고 넓이는 $\\frac12\\times8\\times8\\sqrt{3}=32\\sqrt{3}$이다. $\\sqrt{3}<2$이므로 $32\\sqrt{3}<64$이다. 따라서 넓이가 맞는 후보는 $30^{\\circ}$와 $60^{\\circ}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "특수각 한 경우의 직각변과 넓이를 바르게 구했거나, 두 각이 직각변을 서로 바꾸므로 넓이가 같음을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "기준각 $\\angle\\mathrm{BAC}$의 맞은편은 $\\overline{\\mathrm{BC}}$이고 붙은 직각변은 $\\overline{\\mathrm{AC}}$이다. 주어진 대소 관계로 짧은 변 $\\overline{\\mathrm{AC}}$의 길이는 $8$, 긴 변 $\\overline{\\mathrm{BC}}$의 길이는 $8\\sqrt{3}$이다. 맞은편이 기므로 $\\angle\\mathrm{BAC}=60^{\\circ}$이고, $\\tan\\angle\\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{8\\sqrt{3}}{8}=\\sqrt{3}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "같은 빗변에 대한 맞은편 변의 길이를 비교해 사인이 작은 쪽이 $30^{\\circ}$임을 보여도 된다."
+            ],
+            "errors": [
+              "맞은편 변과 붙은 직각변을 바꾸어 적었다."
+            ],
+            "scoring": {
+              "full": "기준각 $\\angle\\mathrm{BAC}$의 맞은편은 $\\overline{\\mathrm{BC}}$이고 붙은 직각변은 $\\overline{\\mathrm{AC}}$이다. 주어진 대소 관계로 짧은 변 $\\overline{\\mathrm{AC}}$의 길이는 $8$, 긴 변 $\\overline{\\mathrm{BC}}$의 길이는 $8\\sqrt{3}$이다. 맞은편이 기므로 $\\angle\\mathrm{BAC}=60^{\\circ}$이고, $\\tan\\angle\\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{8\\sqrt{3}}{8}=\\sqrt{3}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "기준각의 맞은편 변을 찾아 $30^{\\circ}$와 $60^{\\circ}$ 중 올바른 각을 골랐거나, 그 각의 탄젠트를 맞은편 변과 붙은 변의 비로 바르게 나타냈다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\angle\\mathrm{BAC}=60^{\\circ}$, $\\tan\\angle\\mathrm{BAC}=\\sqrt{3}$",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:0b6905145c2e005aebc62358b96644b2",
+      "familyId": "reasoning-m3-lower-trig-values-area-angle",
+      "familyVersion": "1-59f99e7206b9",
+      "title": "직각삼각형의 넓이와 직각변의 순서로 특수각 고르기",
+      "course": "중3",
+      "unitSections": [
+        "삼각비의 값"
+      ],
+      "logicalKey": "reasoning-m3-lower-trig-values-area-angle@1-59f99e7206b9:{\"coefficient\":32,\"h\":16,\"shortOpposite\":false}",
+      "contentDigest": "1c47fdf0c98b28fa2ff31132c6d3a48621233f3fb99a86aaac82d3536288440e",
+      "seed": 7,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 177.984 236.376\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"177.984\" height=\"236.376\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"36.125\" y1=\"203.897\" x2=\"142.125\" y2=\"35.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"142.125\" y1=\"35.897\" x2=\"142.125\" y2=\"203.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"142.125\" y1=\"203.897\" x2=\"36.125\" y2=\"203.897\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <path d=\"M 135.525 203.897 L 135.525 197.297 L 142.125 197.297\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"23.125\" data-y=\"219.977\" data-base=\"219.977\" data-px=\"36.125\" data-py=\"203.897\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"13.604\" data-d=\"0.000\" transform=\"translate(16.000 219.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"147.125\" data-y=\"28.977\" data-base=\"28.977\" data-px=\"142.125\" data-py=\"35.897\" data-fs=\"19.000\" data-w=\"13.452\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(140.399 28.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"C\" data-anchor=\"middle\" data-x=\"155.125\" data-y=\"219.977\" data-base=\"219.977\" data-px=\"142.125\" data-py=\"203.897\" data-fs=\"19.000\" data-w=\"13.718\" data-a=\"13.395\" data-d=\"0.399\" transform=\"translate(148.266 219.977) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    }
+  ]
+}
