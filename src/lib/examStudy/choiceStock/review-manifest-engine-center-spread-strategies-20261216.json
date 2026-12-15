@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-5ec966486487d7f8417574aa07686da1ca8f2d4a513f21479b4e6aca8e83e4cc",
+      "unit": {
+        "id": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "대푯값과 산포도"
+      },
+      "familyKey": "mcq:중3:mean-shift-after-variance-preserving-removal",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "bcbe470986ebaf52495c53f3f753fdb3e13a09a8914128519048a6599c8e6e96",
+      "proofDigest": "854f117a0dd047a2f7f67f64260c216371da7c4e86efd044310c89d15eafeb9b",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-f92d1c5adcb5953ada0bd7d7313c1a3b140fde9048b55559704106219bbe3f65",
+      "unit": {
+        "id": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "대푯값과 산포도"
+      },
+      "familyKey": "mcq:중3:minimize-variance-with-fixed-median-and-distinct-integers",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "fffe65b3b36e776937bc851e27e43acd967c860d28de97ad17cec4ebf04ad462",
+      "proofDigest": "077d2db975714bc2581aeaee2ddaadc20ca0a5479fa9d5b8e5db786479272e21",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "f67c7ab38271f50025c021f28700ff4478babb4b1b0c076365a755145e9cd079"
+}
