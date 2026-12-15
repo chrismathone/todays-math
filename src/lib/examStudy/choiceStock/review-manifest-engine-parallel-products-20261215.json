@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T11:45:25.354Z",
+  "entries": [
+    {
+      "id": "mcq-stock-58e04f672f86b440b71110abd2d2a97c6f44b7df8faa91ed3572d173a2cdd697",
+      "candidateDigest": "94498ba670350dabf38c5631834c718ecd9fd14fd3e02148c1905ed5f82fd0b4",
+      "proofDigest": "7f604d7f16273963173577eeec8e92ca7c12c814da8d02e8cb43451edf31f66e",
+      "unit": {
+        "id": "e63d61c6-2b41-4c83-a74b-a605fd343c42",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "다항식의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:recover-signed-radical-from-offset-product",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-75ca4cf4710e2a76e64fc23703c670ce0026c6867b290ea3ad27335c5f543fde",
+      "candidateDigest": "f68e1d1f6a1b50cab3b64a215be56ea26392950ac77ff5db2d82c3ce0c641ff4",
+      "proofDigest": "c50509f5310753089da126ef8f2a4c02db14e2dc75093386266176c70800b901",
+      "unit": {
+        "id": "e63d61c6-2b41-4c83-a74b-a605fd343c42",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "다항식의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:compare-distances-to-expanded-radical-products",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-da9d0e4ba5655db73bde5c6cd02407d154d1a7b5542df5bd722131637952ffae",
+      "candidateDigest": "90c7d36bb810a766192b28d3c2bb2136e20e18e22fe544372674651b361bd3f8",
+      "proofDigest": "b98ca8d5c8934f21ca776b1d5da0d6a29af9d827ea97e2ea6174e56a70b4da74",
+      "unit": {
+        "id": "0acbc409-9301-40fe-a511-4c87e4c2983f",
+        "grade": "중2",
+        "chapter": "7. 닮음의 활용",
+        "section": "평행선 사이의 선분의 길이의 비"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:parallel-join-by-two-distance-marks",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-eebd09fc554f1a8e8b72c30eef1555e28f4f91589b41f2c1fd7af45478419756",
+      "candidateDigest": "1b90cb83bbc769aef02075b34ca22a067ca764726ac25b7dd7c127020ad98d46",
+      "proofDigest": "bd1f80ed3fffca0ffd8f067aadb083c01d6d9fde3e26292f7a0723e8a689d072",
+      "unit": {
+        "id": "0acbc409-9301-40fe-a511-4c87e4c2983f",
+        "grade": "중2",
+        "chapter": "7. 닮음의 활용",
+        "section": "평행선 사이의 선분의 길이의 비"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:parallel-test-by-selecting-two-measurements",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "6c181133708fe4cf7af67879b08c256548c73eef7996b7d49b69dc16aab44f60"
+}
