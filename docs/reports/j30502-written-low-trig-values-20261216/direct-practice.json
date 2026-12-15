@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "a2cc5534091a279ca403484b46f302dd1eb230a92a4a3c8871a3f8efc2e81085",
+    "counts": {
+      "reasoning-m3-lower-trig-values-area-angle": 4,
+      "reasoning-m3-lower-trig-values-rhombus-diagonals": 3,
+      "reasoning-m3-lesson-quarter": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "eb758ab9347d2a116120ce0cdb7f7f269341010251ac0af5ca0c07ff97127128",
+    "counts": {
+      "reasoning-m3-lower-trig-values-rhombus-diagonals": 4,
+      "reasoning-m3-lesson-quarter": 3,
+      "reasoning-m3-lower-trig-values-area-angle": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "2f5ef8c20e197ce7ecc303f71c1f4309413099c8a52d70bd47b7275b7664b454",
+    "counts": {
+      "reasoning-m3-lesson-quarter": 4,
+      "reasoning-m3-lower-trig-values-rhombus-diagonals": 3,
+      "reasoning-m3-lower-trig-values-area-angle": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "ad8e2729c7484674542b8669d53458cd70a47d60c57adfb1b702cb7077886a8b",
+    "counts": {
+      "reasoning-m3-lower-trig-values-rhombus-diagonals": 4,
+      "reasoning-m3-lesson-quarter": 3,
+      "reasoning-m3-lower-trig-values-area-angle": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "83ed1c080eb4287a205736d825f34b8cfb3a3341dcf6f502a894a7fe2cf8bad3",
+    "counts": {
+      "reasoning-m3-lesson-quarter": 4,
+      "reasoning-m3-lower-trig-values-rhombus-diagonals": 3,
+      "reasoning-m3-lower-trig-values-area-angle": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "6e5bb475fe660b8e1cd6ab772aecbbda60d646c921489f0c4e935bcc188e67db",
+    "counts": {
+      "reasoning-m3-lower-trig-values-rhombus-diagonals": 4,
+      "reasoning-m3-lesson-quarter": 3,
+      "reasoning-m3-lower-trig-values-area-angle": 3
+    }
+  }
+]
