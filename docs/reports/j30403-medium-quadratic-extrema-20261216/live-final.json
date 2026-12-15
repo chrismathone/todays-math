@@ -1,0 +1,68 @@
+{
+  "queriedAt": "2026-12-15T22:51:12.165Z",
+  "lesson": "J30403",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 3
+  },
+  "bankRowsCompared": 225,
+  "rowsByDifficulty": {
+    "기본": 42,
+    "심화상": 11,
+    "심화중": 8,
+    "심화하": 63,
+    "응용": 101
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 189,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+        "fixedSpacingAbsoluteGap": true,
+        "divisibleExtrema": false
+      },
+      {
+        "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+        "fixedSpacingAbsoluteGap": false,
+        "divisibleExtrema": true
+      }
+    ],
+    "matches": {
+      "fixedSpacingAbsoluteGap": 0,
+      "divisibleExtrema": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:quadratic-ends-from-range",
+      "mcq:중3:stock-all-extremizing-integers-after-excluding-nearest-inputs",
+      "mcq:중3:stock-maximize-difference-and-read-the-sum-at-the-same-point"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap",
+      "attempts": 1024,
+      "comparedTo": 225,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:quadratic-extrema-divisible-outputs",
+      "attempts": 1024,
+      "comparedTo": 225,
+      "hits": 0
+    }
+  ]
+}
