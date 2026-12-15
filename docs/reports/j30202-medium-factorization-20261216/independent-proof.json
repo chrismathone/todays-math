@@ -1,0 +1,307 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-8d1b9bcc442a8d700e00201ffdff06c4c5227bb544d96813c221651cc5f5c404",
+      "answer": 252,
+      "allSquaresBeforeCheckingSign": [
+        {
+          "quadraticConstant": -14,
+          "b": -28,
+          "c": -224,
+          "polynomialAscendingCoefficients": [
+            196,
+            -224,
+            36,
+            16,
+            1
+          ],
+          "sum": -252
+        },
+        {
+          "quadraticConstant": 14,
+          "b": 28,
+          "c": 224,
+          "polynomialAscendingCoefficients": [
+            196,
+            224,
+            92,
+            16,
+            1
+          ],
+          "sum": 252
+        }
+      ],
+      "counterexamples": {
+        "removeLinearSign": {
+          "quadraticConstant": -14,
+          "b": -28,
+          "c": -224,
+          "polynomialAscendingCoefficients": [
+            196,
+            -224,
+            36,
+            16,
+            1
+          ],
+          "sum": -252
+        },
+        "removeSquareCondition": {
+          "b": 29,
+          "c": 224,
+          "sum": 253
+        },
+        "removeGivenConstantTerm": {
+          "constant": 225,
+          "sum": 270
+        }
+      },
+      "distractors": {
+        "①": "교차항을 두 번 더해야 하는데 한 번만 계산",
+        "②": "이차항에서 추가된 계수 b만 합으로 봄",
+        "③": "일차항 부호를 거꾸로 적용해 다른 제곱을 선택",
+        "④": "일차항 계수 c만 합으로 봄"
+      }
+    },
+    {
+      "id": "mcq-stock-2b97077ac35c4a94c6cf27b45bcc07f5313cb75c64eaa35d1c54a2474647344f",
+      "answer": 48,
+      "allPositiveIntegerFactorizations": [
+        {
+          "high": [
+            48,
+            144
+          ],
+          "low": [
+            1,
+            14
+          ],
+          "gcds": [
+            48,
+            1
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 192
+        },
+        {
+          "high": [
+            48,
+            672
+          ],
+          "low": [
+            1,
+            3
+          ],
+          "gcds": [
+            48,
+            1
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 720
+        },
+        {
+          "high": [
+            24,
+            72
+          ],
+          "low": [
+            2,
+            28
+          ],
+          "gcds": [
+            24,
+            2
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 96
+        },
+        {
+          "high": [
+            24,
+            336
+          ],
+          "low": [
+            2,
+            6
+          ],
+          "gcds": [
+            24,
+            2
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 360
+        },
+        {
+          "high": [
+            16,
+            48
+          ],
+          "low": [
+            3,
+            42
+          ],
+          "gcds": [
+            16,
+            3
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 64
+        },
+        {
+          "high": [
+            16,
+            224
+          ],
+          "low": [
+            3,
+            9
+          ],
+          "gcds": [
+            16,
+            3
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 240
+        },
+        {
+          "high": [
+            12,
+            36
+          ],
+          "low": [
+            4,
+            56
+          ],
+          "gcds": [
+            12,
+            4
+          ],
+          "ratioClue": true,
+          "orderClue": true,
+          "sum": 48
+        },
+        {
+          "high": [
+            12,
+            168
+          ],
+          "low": [
+            4,
+            12
+          ],
+          "gcds": [
+            12,
+            4
+          ],
+          "ratioClue": true,
+          "orderClue": false,
+          "sum": 180
+        },
+        {
+          "high": [
+            8,
+            24
+          ],
+          "low": [
+            6,
+            84
+          ],
+          "gcds": [
+            8,
+            6
+          ],
+          "ratioClue": false,
+          "orderClue": true,
+          "sum": 32
+        },
+        {
+          "high": [
+            8,
+            112
+          ],
+          "low": [
+            6,
+            18
+          ],
+          "gcds": [
+            8,
+            6
+          ],
+          "ratioClue": false,
+          "orderClue": false,
+          "sum": 120
+        }
+      ],
+      "counterexamples": {
+        "removeGcdRatio": {
+          "high": [
+            8,
+            24
+          ],
+          "low": [
+            6,
+            84
+          ],
+          "gcds": [
+            8,
+            6
+          ],
+          "ratioClue": false,
+          "orderClue": true,
+          "sum": 32
+        },
+        "removeConstantOrder": {
+          "high": [
+            12,
+            168
+          ],
+          "low": [
+            4,
+            12
+          ],
+          "gcds": [
+            12,
+            4
+          ],
+          "ratioClue": true,
+          "orderClue": false,
+          "sum": 180
+        }
+      },
+      "distractors": {
+        "①": "상수항만 구하고 x의 계수를 빼놓음",
+        "②": "최대공약수 비만 맞추고 상수항 대소를 뒤집음",
+        "④": "x의 계수가 작은 쪽 일차식에서 계수를 더함",
+        "⑤": "공통 수 인수를 곱하지 않은 일차식의 계수를 더함"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 161,
+    "new-balanced": 161
+  },
+  "manifestDigest": "6c6b131500109e3de8f684c6e789d4b3eacf54e8c6d48df402d5c308444893f8",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-2b97077ac35c4a94c6cf27b45bcc07f5313cb75c64eaa35d1c54a2474647344f",
+      "candidateDigest": "3b0cabb5a254f0a7deb3590a84ef3923e2480344d71c06ad53ea651bda879c08",
+      "proofDigest": "3014c59036265215bf22735cb2f18b321c968524503629bdb8067513d13745eb"
+    },
+    {
+      "id": "mcq-stock-8d1b9bcc442a8d700e00201ffdff06c4c5227bb544d96813c221651cc5f5c404",
+      "candidateDigest": "e051a413029eaf0b0798c3bc53bf03026a3342dfb598b2b00b5bcede1862a2d9",
+      "proofDigest": "f6189a747da2ced13598540709a10a2741628ed97158ae48cce01b1ddc73abfc"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "d3bc4da81b3232fb4cdffc14ccb3287ba1ae64a4f068f71642cc5c7aebe4156f",
+  "separateRequestDigests": [
+    "27305327dba2c489b92c72e474816b8be7c607872c5c6c98229de3777cfce18d",
+    "bc89bbc796b2eec649bf77c45977fbcde50094e1cccebb242642dcdc4c6dda0a"
+  ]
+}
