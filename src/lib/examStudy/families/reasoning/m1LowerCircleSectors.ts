@@ -2,6 +2,10 @@ import { stableStringify } from "../../identity";
 import { mark, read, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
 import { angle, arc, roman, segment } from "./m3Cyclic/shared";
+import {
+  circleSectorPoints,
+  exteriorChordExtensions,
+} from "./m1LowerCircleSectorGeometry";
 import type { ReasoningFamily } from "./types";
 
 const section = "원과 부채꼴";
@@ -21,11 +25,6 @@ const pi = (n: number) => tex`${n}\pi`;
 const style = { padding: 16, font_size: 18 };
 const radius = 90;
 
-function onCircle(theta: number): [number, number] {
-  const radians = (theta * Math.PI) / 180;
-  return [radius * Math.cos(radians), radius * Math.sin(radians)];
-}
-
 function radialLabel(text: string, [x, y]: [number, number]) {
   return { text, dx: (16 * x) / radius, dy: (16 * y) / radius };
 }
@@ -34,9 +33,9 @@ function neighboringSectors(first: number, second: number) {
   const start = -145;
   const points = {
     O: [0, 0],
-    A: onCircle(start),
-    B: onCircle(start + 15 * first),
-    C: onCircle(start + 15 * (first + second)),
+    A: circleSectorPoints[start],
+    B: circleSectorPoints[start + 15 * first],
+    C: circleSectorPoints[start + 15 * (first + second)],
   };
   return {
     version: 2,
@@ -55,12 +54,13 @@ function neighboringSectors(first: number, second: number) {
 
 function chordExteriorFigure(atCenter: number, outerAngle: number) {
   const start = -161;
-  const a = onCircle(start);
-  const b = onCircle(start + atCenter);
-  const c = onCircle(start + outerAngle);
-  const length = Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const dx = (a[0] - b[0]) / length;
-  const dy = (a[1] - b[1]) / length;
+  const a = circleSectorPoints[start];
+  const b = circleSectorPoints[start + atCenter];
+  const c = circleSectorPoints[start + outerAngle];
+  const {
+    point,
+    label: [dx, dy],
+  } = exteriorChordExtensions[atCenter];
   return {
     version: 2,
     style,
@@ -69,7 +69,7 @@ function chordExteriorFigure(atCenter: number, outerAngle: number) {
       A: { x: a[0], y: a[1], dot: true },
       B: b,
       C: c,
-      P: [a[0] + 45 * dx, a[1] + 45 * dy],
+      P: point,
     },
     circles: { c: { center: "O", radius } },
     segments: {
@@ -83,7 +83,7 @@ function chordExteriorFigure(atCenter: number, outerAngle: number) {
       B: radialLabel("B", b),
       C: radialLabel("C", c),
       O: { text: "O", dx: 0, dy: 14 },
-      P: { text: "P", dx: 13 * dx, dy: 13 * dy },
+      P: { text: "P", dx, dy },
     },
   };
 }

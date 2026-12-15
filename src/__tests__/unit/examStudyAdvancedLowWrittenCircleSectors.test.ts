@@ -449,6 +449,20 @@ describe("J10604 advanced-low written circle and sectors", () => {
     expect(adoptionResponse.status).toBe(200);
     const { data: result }: { data: ExamStudyGeneration } =
       await adoptionResponse.json();
+    // This recipe was issued in production before the coordinates were pinned.
+    expect(result.digest).toBe(
+      "b75cf623ef3c9b57957321d4a2ff47cbf4c75b5a023154ac61a152304ca11aa0",
+    );
+    expect(result.questions).toEqual([
+      expect.objectContaining({
+        id: "exam-study:dd6c7ae596f6b4f1edcbe3bc1db7b5cd",
+        familyVersion: "1-ad7781125f43",
+      }),
+      expect.objectContaining({
+        id: "exam-study:8d25f4b1b69bdf415381e9d1e6df2ffd",
+        familyVersion: "1-3c234345d294",
+      }),
+    ]);
     const adoption = reasoningAdoptionRequestSchema.parse({
       recipe: result.recipe,
       expectedDigest: result.digest,
