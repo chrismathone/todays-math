@@ -16,6 +16,7 @@ import { safeCode } from "../../db/problem-actual-format";
 import { readBank } from "./bank";
 import { candidateId, lessons, lessonTerms } from "./catalog";
 import { eighthSubjects } from "./m3DecemberEighthShapes";
+import { ninthSubjects } from "./m3DecemberNinthShapes";
 import { secondSubjects } from "./m3DecemberSecondShapes";
 import { thirdSubjects } from "./m3DecemberThirdShapes";
 import { fourthSubjects } from "./m3DecemberFourthShapes";
@@ -191,6 +192,7 @@ const batches = [
   sixthSubjects,
   seventhSubjects,
   eighthSubjects,
+  ninthSubjects,
 ];
 const roundMatch = /^round([2-9])$/u.exec(selection ?? "");
 const batchIndex = roundMatch ? Number(roundMatch[1]) - 1 : 0;

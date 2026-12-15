@@ -17,6 +17,7 @@ import {
   m3DecemberEighthStockFamilies,
   m3DecemberFifthStockFamilies,
   m3DecemberFourthStockFamilies,
+  m3DecemberNinthStockFamilies,
   m3DecemberSecondStockFamilies,
   m3DecemberSeventhStockFamilies,
   m3DecemberSixthStockFamilies,
@@ -36,6 +37,7 @@ const singleQuestionStock = new Set(
     ...m3DecemberSixthStockFamilies,
     ...m3DecemberSeventhStockFamilies,
     ...m3DecemberEighthStockFamilies,
+    ...m3DecemberNinthStockFamilies,
   ].map(({ id }) => id),
 );
 

@@ -1,5 +1,7 @@
 import * as decemberEighthChords from "./stock/m3DecemberEighthChords";
 import * as decemberEighthTangents from "./stock/m3DecemberEighthTangents";
+import * as decemberNinthChords from "./stock/m3DecemberNinthChords";
+import * as decemberNinthTangents from "./stock/m3DecemberNinthTangents";
 import * as decemberSeventhChords from "./stock/m3DecemberSeventhChords";
 import * as decemberSeventhTangents from "./stock/m3DecemberSeventhTangents";
 import * as decemberAlgebra from "./stock/m3DecemberAlgebra";
@@ -101,4 +103,9 @@ export const m3DecemberSeventhStockFamilies = [
 export const m3DecemberEighthStockFamilies = [
   ...Object.values(decemberEighthChords),
   ...Object.values(decemberEighthTangents),
+];
+
+export const m3DecemberNinthStockFamilies = [
+  ...Object.values(decemberNinthChords),
+  ...Object.values(decemberNinthTangents),
 ];
