@@ -47,6 +47,7 @@ import { M3_GAP_MCQ } from "./m3Gaps";
 import { M3_GEOMETRY_UPPER_MCQ } from "./m3GeometryUpper";
 import { M3_ADVANCED_EXTREMA_MCQ } from "./m3AdvancedExtrema";
 import { M3_ADVANCED_PRODUCT_MCQ } from "./m3AdvancedProducts";
+import { M3_ADVANCED_TANGENTS_MCQ } from "./m3AdvancedTangents";
 import { M3_ADVANCED_TRIG_MEANING_MCQ } from "./m3AdvancedTrigMeaning";
 import { M3_POLYNOMIAL_PRODUCTS_MCQ } from "./m3PolynomialProducts";
 import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
@@ -104,6 +105,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_PRODUCT_MCQ,
   ...M3_ADVANCED_EXTREMA_MCQ,
   ...M3_ADVANCED_TRIG_MEANING_MCQ,
+  ...M3_ADVANCED_TANGENTS_MCQ,
   ...M3_QUADRATICS_MCQ,
   ...M3_SCATTER_DIRECTIONS_MCQ,
   ...M3_STATISTICS_MCQ,
