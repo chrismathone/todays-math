@@ -309,6 +309,14 @@ export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-basic-chord-midpoint-and-radius": [
+    "m3-06-01-c2",
+    "m3-06-01-c7",
+  ],
+  "reasoning-m3-basic-chord-nearer-from-unequal-lengths": [
+    "m3-06-01-c2",
+    "m3-06-01-c7",
+  ],
   "reasoning-m3-basic-extrema-vertex-or-endpoint": ["m3-04-03-c3"],
   "reasoning-m3-basic-extrema-match-opposite-value": [
     "m3-04-03-c1",

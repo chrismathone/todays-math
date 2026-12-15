@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 3,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-chord-midpoint-and-radius",
+      "reasoning-m3-basic-chord-nearer-from-unequal-lengths"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "c9ca3f4720723db321655e0b789fcfe0e3fe50114fd497112228125799ea1b2d",
+  "itemIds": [
+    "exam-study:471e2965253e1dde659734a678ef55d3",
+    "exam-study:f8d9578d8c2210daacc7f7909b17a384"
+  ]
+}
