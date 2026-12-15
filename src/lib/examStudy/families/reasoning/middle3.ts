@@ -1,3 +1,11 @@
+import {
+  modalScoreTransfer,
+  varianceAfterScoreCap,
+} from "./m3Spread/representativeCorrections";
+import {
+  minimaxGroupVariance,
+  roundedVarianceFrequencies,
+} from "./m3Spread/varianceConstraints";
 import * as decemberEighthChords from "./stock/m3DecemberEighthChords";
 import * as decemberEighthTangents from "./stock/m3DecemberEighthTangents";
 import * as decemberEleventhHighAngles from "./stock/m3DecemberEleventhHighAngles";
@@ -129,4 +137,11 @@ export const m3DecemberEleventhStockFamilies = [
 export const m3DecemberTwelfthStockFamilies = [
   ...Object.values(decemberTwelfthMediumCyclic),
   ...Object.values(decemberTwelfthHighCyclic),
+];
+
+export const m3SpreadFamilies = [
+  modalScoreTransfer,
+  varianceAfterScoreCap,
+  roundedVarianceFrequencies,
+  minimaxGroupVariance,
 ];

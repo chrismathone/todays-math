@@ -164,6 +164,83 @@ describe("integrated registered exam-study generation", () => {
     },
   );
 
+  it("serves both J30701 generated written strategies per difficulty and varies each across seeds", async () => {
+    const catalog = await practiceGet(
+      new Request(
+        "http://localhost/api/exam/practice?course=" +
+          encodeURIComponent("중3"),
+      ),
+    );
+    expect(catalog.status).toBe(200);
+    const { data } = (await catalog.json()) as {
+      data: ReturnType<typeof getExamStudyCatalog>;
+    };
+    const strategies = data.families.filter((family) =>
+      family.id.startsWith("reasoning-m3-spread-"),
+    );
+    expect(strategies).toHaveLength(4);
+    for (const difficulty of ["심화중", "심화상"] as const) {
+      const atLevel = strategies.filter((family) =>
+        family.difficulties.includes(difficulty),
+      );
+      expect(atLevel).toHaveLength(2);
+      for (const family of atLevel) {
+        expect(family.unitSections).toEqual(["대푯값과 산포도"]);
+        expect(family.formats).toEqual(["서술형"]);
+        expect(family.caseCount).toBeGreaterThanOrEqual(12);
+        expect(
+          family.concepts?.every((concept) =>
+            concept.id.startsWith("m3-07-01-"),
+          ),
+        ).toBe(true);
+        expect(family.concepts?.length).toBeGreaterThan(0);
+      }
+      const familyIds = atLevel.map((family) => family.id);
+      const run = async (seed: number) => {
+        const recipe: ExamStudyGenerateRequest = {
+          course: "중3",
+          format: "서술형",
+          difficulty,
+          familyIds,
+          seed,
+          count: 2,
+          maxPerFamily: 1,
+        };
+        const response = await practicePost(request(recipe));
+        expect(response.status).toBe(200);
+        const { data: result } = (await response.json()) as {
+          data: ExamStudyGeneration;
+        };
+        expect(result.status).toBe("complete");
+        expect(
+          result.questions.map((question) => question.familyId).sort(),
+        ).toEqual([...familyIds].sort());
+        for (const question of result.questions) {
+          expect(question.difficulty).toBe(difficulty);
+          expect(question.rubric?.totalPoints).toBe(5);
+          expect(question.solution).not.toMatch(
+            /(?:^|\n)\s*(?:\d+[.)]|[①-⑨])|[?？]/,
+          );
+        }
+        return result;
+      };
+      const seeds = [20261215, 20261216, 20261217, 20261218];
+      const runs = [];
+      for (const seed of seeds) runs.push(await run(seed));
+      expect(await run(seeds[0])).toEqual(runs[0]);
+      for (const id of familyIds) {
+        const questions = runs.map(({ questions }) =>
+          questions.find((question) => question.familyId === id)!,
+        );
+        for (const field of ["id", "contentDigest", "content"] as const) {
+          expect(
+            new Set(questions.map((question) => question[field])).size,
+          ).toBeGreaterThan(1);
+        }
+      }
+    }
+  });
+
   it("keeps all nine courses available without multiplying authored families by response format", () => {
     const catalog = getExamStudyCatalog();
     expect(catalog.courses).toHaveLength(9);

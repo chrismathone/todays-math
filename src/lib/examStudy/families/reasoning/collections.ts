@@ -49,6 +49,7 @@ function compile(source: Sources) {
     ...source.m3ReachFamilies,
     ...source.m3RangeFamilies,
     ...source.m3LayersFamilies,
+    ...source.m3SpreadFamilies,
     ...source.g4MotionFamilies,
     ...source.g4DataRulesFamilies,
     ...source.g5MediumFamilies,

@@ -318,6 +318,13 @@ export const m3RangeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-range-box-records": ["m3-07-03-c7", "m3-07-03-c1"],
 };
 
+const m3SpreadAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-spread-modal-score-transfer": ["m3-07-01-c10"],
+  "reasoning-m3-spread-variance-after-score-cap": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-spread-rounded-variance-frequencies": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-spread-minimax-group-variance": ["m3-07-01-c6", "m3-07-01-c8"],
+};
+
 export const m3LayersAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-layers-presses": ["m3-03-03-c1", "m3-03-03-c2"],
   "reasoning-m3-layers-three-zeros": ["m3-04-02-c3", "m3-04-02-c4"],
@@ -865,6 +872,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3ReachAnchors,
     ...m3RangeAnchors,
     ...m3LayersAnchors,
+    ...m3SpreadAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,

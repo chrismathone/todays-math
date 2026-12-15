@@ -24,7 +24,9 @@ const writeJson = async (path: string, data: unknown) =>
 
 async function main() {
   const [mode, output, input, evidenceOutput] = process.argv.slice(2);
-  assert(output && ["baseline", "refresh", "manifest"].includes(mode));
+  assert(
+    output && ["baseline", "refresh", "manifest", "spread"].includes(mode),
+  );
   const checks = await loadReasoningChecks();
   const families = await loadStudyFamilies();
   const manifestVersion = studyManifestVersion(families);
@@ -53,6 +55,75 @@ async function main() {
       grade: recipe.course,
       questions: served.questions,
     };
+  }
+
+  if (mode === "spread") {
+    assert(input, "Pass a path for the generator coverage report.");
+    const { m3SpreadFamilies } =
+      await import("@/lib/examStudy/families/reasoning/middle3");
+    const requests = [];
+    const coverage = [];
+    for (const author of m3SpreadFamilies) {
+      const family = families.find(({ id }) => id === author.id);
+      assert(family?.paramDomain.kind === "finite");
+      assert.equal(family.paramDomain.size, author.cases.length);
+      const variants = new Set<string>();
+      const branches: Record<string, number> = {};
+      for (const [index, entry] of author.cases.entries()) {
+        const draft = family.generate(0, index);
+        assert.deepEqual(family.verify(draft).checks, [
+          "independent-solution",
+          "native-rubric",
+        ]);
+        assert.equal(draft.rubric?.totalPoints, 5);
+        variants.add(draft.content);
+        branches[entry.branch] = (branches[entry.branch] ?? 0) + 1;
+      }
+      assert.equal(variants.size, family.paramDomain.size);
+      const seeds = [];
+      const seen = new Set<string>();
+      for (const seed of [20261215, 20261216, 20261217, 20261218]) {
+        const { questions, ...row } = await prepare({
+          course: "중3",
+          format: "서술형",
+          difficulty: author.difficulty,
+          count: 1,
+          maxPerFamily: 1,
+          familyIds: [author.id],
+          seed,
+        });
+        const [item] = row.expected;
+        seeds.push({ seed, ...item });
+        if (!seen.has(item.stockId)) {
+          assert.equal(questions[0].familyId, author.id);
+          // Finite reasoning domains repeat after one complete traversal. A
+          // different recipe then returns the same permanent bank identity.
+          const reseeded = await prepare({
+            ...row.request.recipe,
+            seed: seed + family.paramDomain.size,
+          });
+          assert.deepEqual(reseeded.expected, row.expected);
+          assert.notEqual(
+            reseeded.request.expectedDigest,
+            row.request.expectedDigest,
+          );
+          requests.push({ ...row, reseededRequest: reseeded.request });
+          seen.add(item.stockId);
+        }
+      }
+      assert(seen.size >= 2, author.id);
+      coverage.push({
+        familyId: author.id,
+        difficulty: author.difficulty,
+        distinctStructures: 1,
+        verifiedNumericCases: variants.size,
+        branches,
+        seeds,
+      });
+    }
+    await writeJson(output, { manifestVersion, endpoint, requests });
+    await writeJson(input, { lessonCode: "J30701", manifestVersion, coverage });
+    return;
   }
 
   if (mode === "manifest") {
@@ -153,11 +224,13 @@ async function main() {
           manifestVersion: string;
           releaseSignature: string;
           identities: string[];
+          literalBodies?: string[];
         })
       : null;
   const releaseSignature = sha256(release);
   if (prior) assert.equal(prior.releaseSignature, releaseSignature);
   const identities: string[] = [];
+  const literalBodies: string[] = [];
   const written = [];
   let changed = 0;
   let originallyCurrent = 0;
@@ -165,8 +238,20 @@ async function main() {
     const old = reasoningAdoptionRequestSchema.parse(raw);
     const row = await prepare(old.recipe);
     const digest = sha256(row.expected);
+    const bodyDigest = sha256(
+      row.questions.map(({ content, answer, solution, rubric, figureSvg }) => ({
+        content,
+        answer,
+        solution,
+        rubric,
+        figureSvg,
+      })),
+    );
     if (prior) assert.equal(digest, prior.identities[written.length]);
+    if (prior?.literalBodies)
+      assert.equal(bodyDigest, prior.literalBodies[written.length]);
     identities.push(digest);
+    literalBodies.push(bodyDigest);
     const wasCurrent =
       old.expectedDigest === row.request.expectedDigest &&
       old.itemIds.join() === row.request.itemIds.join();
@@ -177,6 +262,8 @@ async function main() {
   assert(written.length > 0);
   if (prior) {
     assert.equal(prior.identities.length, written.length);
+    if (prior.literalBodies)
+      assert.equal(prior.literalBodies.length, written.length);
     assert.notEqual(prior.manifestVersion, manifestVersion);
     await writeJson(output, { written });
     assert(evidenceOutput);
@@ -195,10 +282,18 @@ async function main() {
         "contentDigest",
       ],
       identitiesSignature: sha256(identities),
+      ...(prior.literalBodies && {
+        literalBodiesSignature: sha256(literalBodies),
+      }),
     });
   } else {
     assert.equal(originallyCurrent, written.length);
-    await writeJson(output, { manifestVersion, releaseSignature, identities });
+    await writeJson(output, {
+      manifestVersion,
+      releaseSignature,
+      identities,
+      literalBodies,
+    });
   }
 }
 
