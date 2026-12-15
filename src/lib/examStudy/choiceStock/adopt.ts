@@ -92,6 +92,7 @@ import engineProbabilityCalcMediumJson from "./review-manifest-engine-probabilit
 import engineRealNumbersMediumJson from "./review-manifest-engine-real-numbers-medium-20261216.json";
 import engineQuadraticApplicationsMediumJson from "./review-manifest-engine-quadratic-applications-medium-20261216.json";
 import engineQuadraticExtremaMediumJson from "./review-manifest-engine-quadratic-extrema-medium-20261216.json";
+import engineQuadraticFormulaMediumJson from "./review-manifest-engine-quadratic-formula-medium-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -182,6 +183,7 @@ const manifests = new Map(
     engineRealNumbersMediumJson,
     engineQuadraticApplicationsMediumJson,
     engineQuadraticExtremaMediumJson,
+    engineQuadraticFormulaMediumJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
