@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-219f13432bd96f0d0ccea0f76253d518308f2e89fb72de9f1ccf32ca016bdda6",
+      "unit": {
+        "id": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 활용"
+      },
+      "familyKey": "mcq:중3:empty-area-around-a-tilted-rectangle",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "79ffc29318961116d8e03ed61814bc81f0a3820f1376f3a9fff34fb8b32a945c",
+      "proofDigest": "5042542891cc1474f62afbd4ef49cbfd27f2cb0a45b7217939b85d84a474a403",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-b9a418698497ccd51d048c00642a40c2fc23bf7dc8e01357074d42a05d67a3fe",
+      "unit": {
+        "id": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 활용"
+      },
+      "familyKey": "mcq:중3:reachable-ramp-length-with-a-limited-cable",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "93bf9a095aa0a2fe75b28e78543800629685d8353f278aa6ed0fc751a071a570",
+      "proofDigest": "54d1775596ab32516863f4e3437cff34737a3bd2d2b643d4b77aa03004f475cd",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "5a42191ca9f79e409a6f6b4d87121cf82355ae6e96bee11a4a989acf43391d96"
+}
