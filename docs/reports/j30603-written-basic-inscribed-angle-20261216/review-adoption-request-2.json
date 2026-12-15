@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-inscribed-chord-distance-bisector"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "3252a641714c3f400ec80d73182c364cc0237e83cc883b36ddda507346e1fd15",
+  "itemIds": [
+    "exam-study:5bc14ae7c7b2c000152345b17d1f5ed5"
+  ]
+}

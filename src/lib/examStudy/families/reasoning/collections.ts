@@ -132,6 +132,7 @@ function compile(source: Sources) {
     ...source.m1BasicGraphReading,
     ...source.m2BasicIsoscelesProperties,
     ...source.m3BasicTrigMeaning,
+    ...source.m3BasicInscribedAngle,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,
