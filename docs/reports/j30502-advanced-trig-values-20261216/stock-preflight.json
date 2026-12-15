@@ -1,0 +1,40 @@
+{
+  "manifestsReplayed": 48,
+  "legacyCandidatesReplayed": 481,
+  "frozenCandidatesInTargetLesson": 4,
+  "frozenTargetFamilies": [
+    "mcq:중3:stock-two-tangents-of-complementary-angles",
+    "mcq:중3:stock-infer-the-invariant-angle-sum-from-a-product-of-special-tangents",
+    "mcq:중3:stock-optimize-a-special-angle-expression-with-complement-and-order-constraints",
+    "mcq:중3:special-angle-rational-irrational-coefficients"
+  ],
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-8caf96c357fb42a46c704b6087fd32e4635e29ddc1045ddba4e4d0bca72af973",
+      "candidateDigest": "afd2fe7b0aee467b5ba805bddcc6ebfb76f007dd15a88dca3bfdb264146a4e20",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-60f24e13af2cac9694a684600389a840153bdb2421ade942a446b3cd72800831",
+      "candidateDigest": "f023d25ee3027b483a21585fe8defdbb9ed4aa06dd5d5ee8b68357b5563b9275",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "삼각비의 값",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "삼각비의 값",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 1,
+    "digest": "3aeed222b170a3ec90820f2b95171a3a062f659813d02f41809b3bc43e827fd3",
+    "counts": {
+      "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine": 4,
+      "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality": 3,
+      "mcq:중3:special-angle-rational-irrational-coefficients": 3
+    }
+  },
+  {
+    "seed": 18,
+    "digest": "ba14746a75d246341dd6e037aa51e0b1b0f7f0c3a17c013b814f6c0d0adae8d6",
+    "counts": {
+      "mcq:중3:special-angle-rational-irrational-coefficients": 4,
+      "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality": 3,
+      "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine": 3
+    }
+  },
+  {
+    "seed": 79,
+    "digest": "1ca5704a6169d44b572fe3f01e15e8ed0c0e2a36f0f695f92f16fa55d7b90647",
+    "counts": {
+      "mcq:중3:special-angle-rational-irrational-coefficients": 4,
+      "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality": 3,
+      "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine": 3
+    }
+  },
+  {
+    "seed": 3,
+    "digest": "53cf41122c8a4738725321f368385212fe8676253aa5db238a65b940d9984a07",
+    "counts": {
+      "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality": 4,
+      "mcq:중3:special-angle-rational-irrational-coefficients": 3,
+      "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine": 3
+    }
+  },
+  {
+    "seed": 37,
+    "digest": "fd2fd780f42112b912f7b96604c7d6c3b40f0b629eb11a7aecb1e454dfd6fe8d",
+    "counts": {
+      "mcq:중3:special-angle-rational-irrational-coefficients": 3,
+      "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality": 4,
+      "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine": 3
+    }
+  },
+  {
+    "seed": 102,
+    "digest": "60d153ae72e3499648794ae492afa2f1905deb048a94ca636ebc1872a0657fd8",
+    "counts": {
+      "mcq:중3:special-angle-rational-irrational-coefficients": 4,
+      "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality": 3,
+      "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine": 3
+    }
+  }
+]
