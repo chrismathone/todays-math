@@ -20,6 +20,7 @@ import { M1_PARALLEL_LINE_STRATEGIES_MCQ } from "./m1ParallelLineStrategies";
 import { M1_LOWER_MCQ } from "./m1Lower";
 import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
 import { M1_NUMBERS_UPPER_MCQ } from "./m1NumbersUpper";
+import { M1_INTEGER_RATIONAL_STRATEGIES_MCQ } from "./m1IntegerRationalStrategies";
 import { M1_CIRCLE_SECTOR_STRATEGIES_MCQ } from "./m1CircleSectorStrategies";
 import { M1_PLANE_SHAPES_UPPER_MCQ } from "./m1PlaneShapesUpper";
 import { M1_PLATONIC_STRATEGIES_MCQ } from "./m1PlatonicStrategies";
@@ -107,6 +108,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_LOWER_MCQ,
   ...M1_MODELS_UPPER_MCQ,
   ...M1_NUMBERS_UPPER_MCQ,
+  ...M1_INTEGER_RATIONAL_STRATEGIES_MCQ,
   ...M1_PLANE_SHAPES_UPPER_MCQ,
   ...M1_CIRCLE_SECTOR_STRATEGIES_MCQ,
   ...M1_PLATONIC_STRATEGIES_MCQ,
