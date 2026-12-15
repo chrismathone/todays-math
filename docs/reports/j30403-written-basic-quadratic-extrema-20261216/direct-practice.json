@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "748c693c0a77b7d20b6c90339295585fd6aa746c9a98221913a8c82f24b66ae6",
+    "counts": {
+      "reasoning-m3-basic-extrema-match-opposite-value": 4,
+      "reasoning-m3-lesson-table-limit": 3,
+      "reasoning-m3-basic-extrema-vertex-or-endpoint": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "cfb4ec95f795840d044fd7005826ad24e4c3307dce156ddf9ea42c0fc90e4396",
+    "counts": {
+      "reasoning-m3-basic-extrema-match-opposite-value": 4,
+      "reasoning-m3-lesson-table-limit": 3,
+      "reasoning-m3-basic-extrema-vertex-or-endpoint": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "078b6f2cc6fc9ad274017ff5c13611bc4b778cd38f95aba765e37dabdbd2f466",
+    "counts": {
+      "reasoning-m3-basic-extrema-match-opposite-value": 4,
+      "reasoning-m3-lesson-table-limit": 3,
+      "reasoning-m3-basic-extrema-vertex-or-endpoint": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "be57cc855ab43c2efb5526b32390da776425aa72a9dadf2c34c6d9989d3eafab",
+    "counts": {
+      "reasoning-m3-lesson-table-limit": 4,
+      "reasoning-m3-basic-extrema-match-opposite-value": 3,
+      "reasoning-m3-basic-extrema-vertex-or-endpoint": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "ca2846ea17a9fdcec5060eea7b423ecede0caaec8518b93f63377b1807fb9f95",
+    "counts": {
+      "reasoning-m3-basic-extrema-match-opposite-value": 4,
+      "reasoning-m3-basic-extrema-vertex-or-endpoint": 3,
+      "reasoning-m3-lesson-table-limit": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "8c9c00c2b252bd24704857eff7c6009c3af5020e055d7ee319c7861a2470895e",
+    "counts": {
+      "reasoning-m3-basic-extrema-match-opposite-value": 4,
+      "reasoning-m3-basic-extrema-vertex-or-endpoint": 3,
+      "reasoning-m3-lesson-table-limit": 3
+    }
+  }
+]
