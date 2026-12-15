@@ -35,6 +35,7 @@ import { M2_LOWER_MCQ } from "./m2Lower";
 import { M2_CIRCUMCENTER_STRATEGIES_MCQ } from "./m2CircumcenterStrategies";
 import { M2_ADVANCED_EQUATION_GRAPHS_MCQ } from "./m2AdvancedEquationGraphs";
 import { M2_FUNCTIONS_UPPER_MCQ } from "./m2FunctionsUpper";
+import { M2_GRAPH_SYSTEM_STRATEGIES_MCQ } from "./m2GraphSystemStrategies";
 import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
 import { M2_INEQUALITY_STRATEGIES_MCQ } from "./m2InequalityStrategies";
 import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
@@ -114,6 +115,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_LOWER_MCQ,
   ...M2_CIRCUMCENTER_STRATEGIES_MCQ,
   ...M2_FUNCTIONS_UPPER_MCQ,
+  ...M2_GRAPH_SYSTEM_STRATEGIES_MCQ,
   ...M2_ADVANCED_EQUATION_GRAPHS_MCQ,
   ...M2_INEQUALITIES_UPPER_MCQ,
   ...M2_INEQUALITY_STRATEGIES_MCQ,
