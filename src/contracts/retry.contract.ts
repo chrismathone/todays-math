@@ -4,12 +4,16 @@ import { z } from "zod";
 import { dataResponseSchema, uuidSchema } from "./common.contract";
 import { testProblemItemSchema } from "./test.contract";
 
+const retryTwinModeSchema = z.enum(["method", "numbers"]);
+export type RetryTwinMode = z.infer<typeof retryTwinModeSchema>;
+
 export const retryPlanRequestSchema = z.strictObject({
   studentId: uuidSchema,
   /** 생략하면 이 시험 · 이 학생의 최신 채점. 지정하면 그 기록만 사용한다. */
   testResultId: uuidSchema.optional(),
-  /** 전체 문항 수. 생략하면 교과서 오답당 2, 그 외 오답당 1. 교과서 포함 시 이 기본 요청보다 작으면 422. */
+  /** 기존 복습 문항 수. twinMode를 지정하면 각 오답에 한 자리씩 요청한다. */
   count: z.number().int().min(1).max(300).optional(),
+  twinMode: retryTwinModeSchema.optional(),
   seed: z.string().min(1).max(200).optional(),
   excludeIds: z.array(uuidSchema).max(1000).default([]),
 });
@@ -27,6 +31,7 @@ export const retryPlanResponseSchema = dataResponseSchema(
     testResultId: uuidSchema,
     wrongProblemIds: z.array(uuidSchema),
     requestedCount: z.number().int().nonnegative(),
+    twinMode: retryTwinModeSchema.optional(),
     picked: z.array(
       z.strictObject({
         problem: retryProblemSchema,

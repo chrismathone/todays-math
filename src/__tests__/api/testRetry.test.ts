@@ -152,6 +152,133 @@ describe("POST /api/tests/{id}/retry — 실제 계획 · 질의 · 응답 배�
     );
     expect(data.requestedCount).toBe(2);
     expect(data.picked).toHaveLength(2);
+    expect(data).not.toHaveProperty("twinMode");
+  });
+
+  it("교과서 쌍둥이 모드는 해당 슬롯의 수학을 확인하고 오답마다 한 자리만 요청한다", async () => {
+    const parent = await original();
+    await db.problem.update({
+      where: { id: parent.id },
+      data: { questionType: "단답형" },
+    });
+    const numbers = await child(parent, 1, { questionType: "단답형" });
+    const method = await child(parent, 2, {
+      questionType: "단답형",
+      content: "$3+2+4$의 값은?",
+      answer: "$9$",
+    });
+    await grading([parent.id]);
+    for (const [twinMode, variant] of [
+      ["numbers", numbers],
+      ["method", method],
+    ] as const) {
+      const response = await request({ studentId, count: 8, twinMode });
+      expect(response.status).toBe(200);
+      const { data } = retryPlanResponseSchema.parse(await response.json());
+      expect(data).toMatchObject({
+        twinMode,
+        requestedCount: 1,
+        shortfall: 0,
+        foldedWrong: 0,
+        textbookShortfalls: [],
+        picked: [
+          {
+            problem: { id: variant.id },
+            wrongProblemId: parent.id,
+            origin: "형제",
+          },
+        ],
+      });
+    }
+    await db.problem.update({
+      where: { id: method.id },
+      data: { content: "$5+2$의 값은?", answer: "$7$" },
+    });
+    const { data } = retryPlanResponseSchema.parse(
+      await (await request({ studentId, twinMode: "method" })).json(),
+    );
+    expect(data).toMatchObject({
+      twinMode: "method",
+      requestedCount: 1,
+      picked: [],
+      shortfall: 1,
+      textbookShortfalls: [
+        { wrongProblemId: parent.id, required: 1, available: 0 },
+      ],
+    });
+    expect((await request({ studentId, twinMode: "conditions" })).status).toBe(
+      400,
+    );
+  });
+
+  it("일반 엔진 쌍둥이는 시험에 이미 실린 문항과 동일한 문항 그룹도 제외한다", async () => {
+    const familyKey = "mid:1-1|일차방정식의 풀이|10";
+    const engine = async (
+      variant: number,
+      equation: string,
+      answer: string,
+      questionGroupKey: string | null = null,
+    ) =>
+      makeProblem({
+        source: "manual",
+        familyKey,
+        questionGroupKey,
+        questionType: "단답형",
+        externalId: "engine-" + familyKey + "|s5|v" + variant + "|단답형",
+        content: "다음 일차방정식을 푸시오. $" + equation + "$",
+        answer,
+      });
+    const parent = await engine(1, "2x+3+7=16", "$x=3$");
+    const alreadyInTest = await engine(2, "3x+2+4=18", "$x=4$", "q:present");
+    await engine(3, "3x+2+4=18", "$x=4$", "q:present");
+    await db.testProblem.createMany({
+      data: [parent, alreadyInTest].map(({ id }, i) => ({
+        testId,
+        problemId: id,
+        orderIndex: 10 + i,
+      })),
+    });
+    await grading([parent.id]);
+    const result = () => request({ studentId, twinMode: "numbers" });
+    const empty = retryPlanResponseSchema.parse(
+      await (await result()).json(),
+    ).data;
+    expect(empty).toMatchObject({
+      requestedCount: 1,
+      picked: [],
+      shortfall: 1,
+    });
+    const available = await engine(4, "3x+5+7=33", "$x=7$");
+    const full = retryPlanResponseSchema.parse(
+      await (await result()).json(),
+    ).data;
+    expect(full.picked.map((seat) => seat.problem.id)).toEqual([available.id]);
+    expect(full.shortfall).toBe(0);
+  });
+
+  it("최종 조회에서 슬롯의 수학 조건이 바뀌면 명시한 쌍둥이 모드의 부족으로 남긴다", async () => {
+    const parent = await original();
+    await db.problem.update({
+      where: { id: parent.id },
+      data: { questionType: "단답형" },
+    });
+    const variant = await child(parent, 1, { questionType: "단답형" });
+    await grading([parent.id]);
+    const find = db.problem.findMany.bind(db.problem);
+    vi.spyOn(db.problem, "findMany").mockImplementation((async (
+      args: Parameters<typeof db.problem.findMany>[0],
+    ) => {
+      if (!args?.select)
+        await db.problem.update({
+          where: { id: variant.id },
+          data: { content: "$2+5+3$의 값은?", answer: "$10$" },
+        });
+      return find(args);
+    }) as typeof db.problem.findMany);
+    const { data } = retryPlanResponseSchema.parse(
+      await (await request({ studentId, twinMode: "numbers" })).json(),
+    );
+    expect(data).toMatchObject({ requestedCount: 1, picked: [], shortfall: 1 });
   });
   it("같은 갈래의 교과서 오답도 원문마다 지정 변형 두 개와 직접 출처를 반환한다", async () => {
     // 채점 응답 순서가 뒤집혀도 시험지 순서대로 원문별 쌍이 나간다.
