@@ -1,0 +1,344 @@
+[
+  {
+    "seed": 1,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4
+    },
+    "digest": "9e5bd92f1b959eb6b9c451c7dd444f58a5fddf90f84d123c2cb9b8ec6a268205",
+    "counts": {
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 4,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3,
+      "reasoning-m1-lesson-lower-omit-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors",
+      "reasoning-m1-lesson-lower-omit-sign"
+    ]
+  },
+  {
+    "seed": 1,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b6abcdf99ba2f3ae6bc7cc80e1be6e4e0b92cde3ee3e5564b97d1a1c49d9009c",
+    "counts": {
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 4,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3,
+      "reasoning-m1-lesson-lower-omit-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors",
+      "reasoning-m1-lesson-lower-omit-sign"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4
+    },
+    "digest": "db1817cf9e98f091dca25416d30a831911bb736aa81516b841dcd4ecc3bf38e7",
+    "counts": {
+      "reasoning-m1-lesson-lower-omit-sign": 4,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "67f0fdc2bcf153d8a497cd6c359c43e8874d10051c63db6dba35e4c4c79aae87",
+    "counts": {
+      "reasoning-m1-lesson-lower-omit-sign": 4,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4
+    },
+    "digest": "dc69d86ad113da2beedc137c98805415413991d8728c58c73592bef94f27b30c",
+    "counts": {
+      "reasoning-m1-lesson-lower-omit-sign": 4,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "3d6ceade88039916777ae1d82fcd2685987c005e9e42406b7ffc091578395553",
+    "counts": {
+      "reasoning-m1-lesson-lower-omit-sign": 4,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4
+    },
+    "digest": "6cf0d9e3ae916d012a572c7688be2f49f6d9dc35fe804ad1aa83c37a6ac7c73f",
+    "counts": {
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 4,
+      "reasoning-m1-lesson-lower-omit-sign": 3,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-multiplication-between-its-factors",
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "dbce93d4f37a0f3e50043c5b43c6300880c6f6c6259e17c3f6e8c3cdc1d400a1",
+    "counts": {
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 4,
+      "reasoning-m1-lesson-lower-omit-sign": 3,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-multiplication-between-its-factors",
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4
+    },
+    "digest": "77a844e0ff7fb2beb7c3c6973e290e9989de369c6d17905f9091fe19fea02dc1",
+    "counts": {
+      "reasoning-m1-lesson-lower-omit-sign": 4,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "53399fc995e4092763f0427ee03024215721879b53d935d9b220a520c34239da",
+    "counts": {
+      "reasoning-m1-lesson-lower-omit-sign": 4,
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 3,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4
+    },
+    "digest": "10540e36b5ba52deb8e1baad1951d905e9869b53f12c9f248acb43b5961e5f74",
+    "counts": {
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 4,
+      "reasoning-m1-lesson-lower-omit-sign": 3,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-omit-sign",
+        "reasoning-m1-lower-rational-multiplication-between-its-factors",
+        "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "713de39ad7a6816ac2275f1073503abb61dbbfae326ce02de926d379eabd653a",
+    "counts": {
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": 4,
+      "reasoning-m1-lesson-lower-omit-sign": 3,
+      "reasoning-m1-lower-rational-multiplication-between-its-factors": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order",
+      "reasoning-m1-lesson-lower-omit-sign",
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ]
+  }
+]
