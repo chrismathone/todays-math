@@ -77,6 +77,7 @@ export { m2BasicRightCongruence } from "./m2BasicRightCongruence";
 export { m2BasicTriangleSimilarity } from "./m2BasicTriangleSimilarity";
 export { m2BasicVariedSystems } from "./m2BasicVariedSystems";
 export { m2BasicSpecialSystems } from "./m2BasicSpecialSystems";
+export { boxWeighing } from "./m2ApplicationBoxWeighing";
 export { m2BasicGraphSystems } from "./m2BasicGraphSystems";
 export { m1AccessLessons } from "./lessons/m1Access";
 export { m2AccessLessons } from "./lessons/m2Access";

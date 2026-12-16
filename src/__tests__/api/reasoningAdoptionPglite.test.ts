@@ -376,6 +376,46 @@ it.skipIf(!stockManifest)(
   60_000,
 );
 
+it("makes the J20305 application written question eligible after director review", async () => {
+  const current = await generate(new Request(url), {
+    course: "중2",
+    familyIds: ["reasoning-m2-application-special-system-box-weighing"],
+    difficulty: "응용",
+    format: "서술형",
+    seed: 20261216,
+    count: 1,
+    maxPerFamily: 1,
+  });
+  const input = reasoningAdoptionRequestSchema.parse({
+    recipe: current.recipe,
+    expectedDigest: current.digest,
+    itemIds: current.questions.map((item) => item.id),
+  });
+  const [candidate] = prepareReasoningAdoption(input, current);
+  const response = await POST(
+    new Request(url, { method: "POST", headers, body: JSON.stringify(input) }),
+  );
+  expect(response.status).toBe(200);
+  const stored = await read(
+    pg,
+    Prisma.sql`p.external_id = ${candidate.externalId}`,
+  );
+  expect(stored).toHaveLength(1);
+  const [row] = stored;
+  expect(row).toMatchObject({
+    problemCode: expect.stringMatching(/^J20305-/),
+    difficulty: "응용",
+    actualFormat: "descriptive",
+    reviewStatus: "pending",
+  });
+  expect(await findEligibleProblems({ unitIds: [row.unitId] })).toEqual([]);
+  await approve(row.id);
+  expect(await bankPage(row.unitId)).toEqual([{ id: row.id }]);
+  expect(await findEligibleProblems({ unitIds: [row.unitId] })).toMatchObject([
+    { id: row.id, difficulty: "응용", familyKey: candidate.familyKey },
+  ]);
+}, 60_000);
+
 describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
   it("기본·응용·심화하 선택분만 검수 대기에 한 번 보관한다", async () => {
     const families = [
