@@ -79,8 +79,18 @@ export async function storePendingAdoption(
         solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text)`;
       // Also guard against a reused prompt under a different key. A hidden,
       // rejected, locked or edited row can never be silently replaced.
+      // Verified reasoning variants in one family may share instructions while
+      // their original diagrams carry different mathematical conditions.
       const collision = Prisma.sql`(p.external_id = c."externalId"
-        OR (p.unit_id = c."unitId" AND p.content = c.content))`;
+        OR (
+          p.unit_id = c."unitId" AND p.content = c.content
+          AND (
+            p.family_key = c."familyKey"
+            AND c."familyKey" LIKE 'reasoning:%'
+            AND p.figure_source = 'engine'
+            AND p.figure_svg <> c."figureSvg"
+          ) IS NOT TRUE
+        ))`;
 
       // Filter BEFORE INSERT: the D-105 code trigger takes a family sequence
       // number even for ON CONFLICT DO NOTHING. Never update an existing row.

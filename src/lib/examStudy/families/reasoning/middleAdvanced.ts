@@ -31,6 +31,12 @@ import { parallelogramDiagonalAngleRecords } from "./m2Phase2Written/parallelogr
 import { rectangleFoldBoundary } from "./m2Phase2Written/rectangleFoldBoundary";
 import { trapezoidCrossedParallels } from "./m2Phase2Written/trapezoidCrossedParallels";
 import { similarityNotchCorrespondence } from "./m2Phase2Written/similarityNotchCorrespondence";
+import { calibrationReadouts } from "./m2Phase2Written/calibrationReadouts";
+import { bookingDoubleCount } from "./m2Phase2Written/bookingDoubleCount";
+import { swappedLineSnapshots } from "./m2Phase2Written/swappedLineSnapshots";
+import { mirrorSumLine } from "./m2Phase2Written/mirrorSumLine";
+import { twoLabelProbabilityBounds } from "./m2Phase2Written/twoLabelProbabilityBounds";
+import { fairBlankTickets } from "./m2Phase2Written/fairBlankTickets";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
@@ -39,11 +45,18 @@ export { m1WrittenPhase2FourthFamilies } from "./m1WrittenPhase2Fourth";
 export { m1WrittenPhase2FifthFamilies } from "./m1WrittenPhase2Fifth";
 export { m1WrittenPhase2SixthFamilies } from "./m1WrittenPhase2Sixth";
 export { m1WrittenPhase2SeventhFamilies } from "./m1WrittenPhase2Seventh";
+export { m1WrittenPhase2EighthFamilies } from "./m1WrittenPhase2Eighth";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";
 export { m3WrittenPhase2SixthFamilies } from "./m3WrittenPhase2Sixth";
 export { m3WrittenPhase2SeventhFamilies } from "./m3WrittenPhase2Seventh";
 export { m3WrittenPhase2SeventhStatsFamilies } from "./m3WrittenPhase2SeventhStats";
+export { m3WrittenPhase2EighthAlgebraFamilies } from "./m3WrittenPhase2EighthAlgebra";
+export { m3WrittenPhase2EighthFamilies } from "./m3WrittenPhase2Eighth";
+export { m3WrittenPhase2NinthAlgebraFamilies } from "./m3WrittenPhase2NinthAlgebra";
+export { m3WrittenPhase2NinthMediumFamilies } from "./m3WrittenPhase2NinthMedium";
+export { m3WrittenPhase2NinthQuadraticFamilies } from "./m3WrittenPhase2NinthQuadratic";
+export { m3WrittenPhase2NinthStatsFamilies } from "./m3WrittenPhase2NinthStats";
 
 export const m2Phase2WrittenFamilies = [
   coefficientProducts,
@@ -78,4 +91,10 @@ export const m2Phase2WrittenFamilies = [
   rectangleFoldBoundary,
   trapezoidCrossedParallels,
   similarityNotchCorrespondence,
+  calibrationReadouts,
+  bookingDoubleCount,
+  swappedLineSnapshots,
+  mirrorSumLine,
+  twoLabelProbabilityBounds,
+  fairBlankTickets,
 ];

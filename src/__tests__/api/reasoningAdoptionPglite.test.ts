@@ -55,7 +55,7 @@ import {
   ReasoningAdoptionConflict,
 } from "@/lib/examStudy/adoptReasoningStore";
 import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
-import { sha256 } from "@/lib/examStudy/identity";
+import { seedFrom, sha256 } from "@/lib/examStudy/identity";
 import { generate } from "@/lib/examStudyRoutes";
 import { findEligibleProblems } from "@/lib/findEligibleProblems";
 import { balanceDifficulty } from "@/lib/generator/balanceDifficulty";
@@ -192,7 +192,8 @@ async function approve(id: string) {
   expect(response.status).toBe(200);
   return problemResponseSchema.parse(await response.json()).data;
 }
-async function bankPage(unitId: string, review = false) {
+const bankPageSize = 30;
+async function bankPage(unitId: string, review = false, offset = 0) {
   const where = {
     pool: "shared" as const,
     unitId,
@@ -203,11 +204,11 @@ async function bankPage(unitId: string, review = false) {
     PROBLEM_BANK_ORDER_BY,
     !review,
     "descriptive",
-    0,
-    30,
+    offset,
+    bankPageSize,
     new Map(),
   )!;
-  return bindPrismaPglite(pg).query(sql.text, sql.values);
+  return bindPrismaPglite(pg).query<{ id: string }>(sql.text, sql.values);
 }
 
 const stockManifest = process.env.WRITTEN_STOCK_ADOPTION_MANIFEST;
@@ -330,13 +331,6 @@ it.skipIf(!stockManifest)(
         expect(
           selected[index].metadata.details.conceptLinks?.length,
         ).toBeGreaterThan(0);
-        expect(await bankPage(row!.unitId, true)).toContainEqual({
-          id: row!.id,
-        });
-        expect(await bankPage(row!.unitId)).toEqual([]);
-        expect(await findEligibleProblems({ unitIds: [row!.unitId] })).toEqual(
-          [],
-        );
       }
       const retry = await submit(body);
       expect(retry.status).toBe(200);
@@ -369,9 +363,21 @@ it.skipIf(!stockManifest)(
         eligible: 0,
       });
     }
-    expect((await read(pg, Prisma.sql`TRUE`)).length).toBe(
+    const bank = await read(pg, Prisma.sql`TRUE`);
+    expect(bank).toHaveLength(
       manifest.requests.flatMap((group) => group.expected).length,
     );
+    for (const [unitId, rows] of Map.groupBy(bank, (row) => row.unitId)) {
+      const reviewPages = [];
+      for (let offset = 0; offset < rows.length; offset += bankPageSize) {
+        reviewPages.push(...(await bankPage(unitId, true, offset)));
+      }
+      expect(reviewPages.map(({ id }) => id).sort()).toEqual(
+        rows.map(({ id }) => id).sort(),
+      );
+      expect(await bankPage(unitId)).toEqual([]);
+      expect(await findEligibleProblems({ unitIds: [unitId] })).toEqual([]);
+    }
     const proof = process.env.WRITTEN_STOCK_ADOPTION_PROOF;
     if (proof)
       writeFileSync(
@@ -390,7 +396,7 @@ it.skipIf(!stockManifest)(
     // Keep this optional manifest replay independent of the older route fixtures.
     await pg.exec("DELETE FROM problem");
   },
-  60_000,
+  180_000,
 );
 
 it("makes the J20305 application written question eligible after director review", async () => {
@@ -771,3 +777,76 @@ describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
     expect(await read(pg, Prisma.sql`u.grade = '초4'`)).toEqual([]);
   });
 });
+
+it("stores same-family graph tasks with different graph conditions and still rejects duplicate material", async () => {
+  const familyId = "reasoning-m1-phase2-missing-graph-rise";
+  const family = REASONING_STUDY_FAMILIES.find(
+    (entry) => entry.id === familyId,
+  )!;
+  expect(family.paramDomain.kind).toBe("finite");
+  if (family.paramDomain.kind !== "finite")
+    throw new Error("Expected a finite family");
+  const { size } = family.paramDomain;
+  const offset = seedFrom(`${familyId}@${family.version}`) % size;
+  const variants = await Promise.all(
+    [3, 5].map((index) =>
+      preview("중1", [familyId], (index - offset + size) % size),
+    ),
+  );
+  const [first, second] = variants.map(({ rows }) => rows[0]);
+  expect(first.content).toBe(second.content);
+  expect(first.answer).not.toBe(second.answer);
+  expect(first.figureSvg).toMatch(/^<svg/);
+  expect(second.figureSvg).toMatch(/^<svg/);
+  expect(first.figureSvg).not.toBe(second.figureSvg);
+  for (const expected of [
+    { created: 1, existing: 0 },
+    { created: 0, existing: 1 },
+  ]) {
+    for (const { input } of variants) {
+      const response = await POST(
+        new Request(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(input),
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ data: expected });
+    }
+  }
+  const stored = await read(pg, Prisma.sql`p.family_key = ${first.familyKey}`);
+  expect(stored).toHaveLength(2);
+  for (const row of [first, second]) {
+    expect(stored).toContainEqual(
+      expect.objectContaining({
+        externalId: row.externalId,
+        content: row.content,
+        answer: row.answer,
+        figureSvg: row.figureSvg,
+        figureSource: "engine",
+        reviewStatus: "pending",
+      }),
+    );
+  }
+  for (const patch of [
+    {},
+    { familyKey: "reasoning:unrelated-strategy" },
+    { figureSvg: null },
+  ]) {
+    const alternate = {
+      ...first,
+      ...patch,
+      externalId: `reasoning:${sha256(patch)}`,
+    };
+    await expect(
+      storeReasoningAdoption(teacher.id, [alternate]),
+    ).rejects.toThrow(ReasoningAdoptionConflict);
+  }
+  expect(
+    await read(
+      pg,
+      Prisma.sql`p.unit_id = ${stored[0].unitId}::uuid AND p.content = ${first.content}`,
+    ),
+  ).toEqual(stored);
+}, 60_000);

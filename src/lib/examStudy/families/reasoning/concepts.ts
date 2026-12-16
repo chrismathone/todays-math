@@ -1,11 +1,18 @@
 import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
 import { m3WrittenPhase2SeventhTargets } from "./m3WrittenPhase2Seventh/targets";
 import { m3WrittenPhase2SeventhStatsTargets } from "./m3WrittenPhase2SeventhStats/targets";
+import { m3WrittenPhase2EighthAlgebraTargets } from "./m3WrittenPhase2EighthAlgebra/targets";
+import { m3WrittenPhase2EighthTargets } from "./m3WrittenPhase2Eighth/targets";
+import { m3WrittenPhase2NinthAlgebraTargets } from "./m3WrittenPhase2NinthAlgebra/targets";
+import { m3WrittenPhase2NinthMediumTargets } from "./m3WrittenPhase2NinthMedium/targets";
+import { m3WrittenPhase2NinthQuadraticTargets } from "./m3WrittenPhase2NinthQuadratic/targets";
+import { m3WrittenPhase2NinthStatsTargets } from "./m3WrittenPhase2NinthStats/targets";
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
 import { m1WrittenPhase2SixthAnchors } from "./m1WrittenPhase2Sixth/anchors";
 import { m1WrittenPhase2SeventhAnchors } from "./m1WrittenPhase2Seventh/anchors";
+import { m1WrittenPhase2EighthAnchors } from "./m1WrittenPhase2Eighth/anchors";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
 
@@ -52,10 +59,22 @@ export const m2DepthAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  "reasoning-m3-lower-radical-product-principal-root-sign": ["m3-01-03-c3", "m3-01-03-c6"],
-  "reasoning-m3-lower-radical-common-rationalizing-factor": ["m3-01-03-c2", "m3-01-03-c4"],
-  "reasoning-m3-lower-roots-compare-squared-card-counts": ["m3-01-01-c1", "m3-01-01-c5"],
-  "reasoning-m3-lower-roots-middle-distance-reading": ["m3-01-01-c9", "m3-01-01-c10"],
+  "reasoning-m3-lower-radical-product-principal-root-sign": [
+    "m3-01-03-c3",
+    "m3-01-03-c6",
+  ],
+  "reasoning-m3-lower-radical-common-rationalizing-factor": [
+    "m3-01-03-c2",
+    "m3-01-03-c4",
+  ],
+  "reasoning-m3-lower-roots-compare-squared-card-counts": [
+    "m3-01-01-c1",
+    "m3-01-01-c5",
+  ],
+  "reasoning-m3-lower-roots-middle-distance-reading": [
+    "m3-01-01-c9",
+    "m3-01-01-c10",
+  ],
   "reasoning-m3-root-census": ["m3-01-01-c5", "m3-01-01-c8"],
   "reasoning-m3-sign-audit": ["m3-01-01-c10"],
   "reasoning-m3-largest-pair": ["m3-01-01-c9", "m3-01-01-c10"],
@@ -259,16 +278,36 @@ export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
-  "reasoning-m2-basic-pythagoras-compare-extension-growth": ["m2-08-01-c1", "m2-08-01-c2"],
-  "reasoning-m2-basic-pythagoras-square-areas-line-alignment": ["m2-08-01-c1", "m2-08-01-c5"],
-  "reasoning-m2-basic-similarity-area-equal-total-border": ["m2-07-06-c1", "m2-07-06-c4"],
-  "reasoning-m2-basic-similarity-volume-equal-height-increase": ["m2-07-06-c5", "m2-07-06-c6"],
-  "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": ["m2-07-01-c2"],
-  "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": ["m2-07-01-c3"],
+  "reasoning-m2-basic-pythagoras-compare-extension-growth": [
+    "m2-08-01-c1",
+    "m2-08-01-c2",
+  ],
+  "reasoning-m2-basic-pythagoras-square-areas-line-alignment": [
+    "m2-08-01-c1",
+    "m2-08-01-c5",
+  ],
+  "reasoning-m2-basic-similarity-area-equal-total-border": [
+    "m2-07-06-c1",
+    "m2-07-06-c4",
+  ],
+  "reasoning-m2-basic-similarity-volume-equal-height-increase": [
+    "m2-07-06-c5",
+    "m2-07-06-c6",
+  ],
+  "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": [
+    "m2-07-01-c2",
+  ],
+  "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": [
+    "m2-07-01-c3",
+  ],
   "reasoning-m2-basic-bisector-check-two-interior-candidates": ["m2-07-02-c2"],
   "reasoning-m2-basic-bisector-compare-shares-of-common-base": ["m2-07-02-c2"],
-  "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": ["m2-05-02-c5"],
-  "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": ["m2-05-02-c4"],
+  "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": [
+    "m2-05-02-c5",
+  ],
+  "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": [
+    "m2-05-02-c4",
+  ],
   "reasoning-m2-plane-two-parallels": ["m2-05-01-c7", "m2-05-01-c9"],
   "reasoning-m2-plane-axis-point": ["m2-05-01-c7", "m2-05-01-c8"],
   "reasoning-m2-plane-ray-distances": ["m2-05-02-c4", "m2-05-02-c7"],
@@ -279,9 +318,7 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-plane-cut-corner": ["m2-05-04-c7", "m2-05-04-c12"],
   "reasoning-m2-plane-central-cut": ["m2-05-05-c5", "m2-05-05-c7"],
   "reasoning-m2-plane-opposite-bisectors": ["m2-05-05-c5"],
-  "reasoning-m2-basic-parallelogram-center-sliding-diagonal": [
-    "m2-05-06-c5",
-  ],
+  "reasoning-m2-basic-parallelogram-center-sliding-diagonal": ["m2-05-06-c5"],
   "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": [
     "m2-05-06-c3",
   ],
@@ -376,7 +413,10 @@ export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
     "m3-07-02-c3",
     "m3-07-02-c4",
   ],
-  "reasoning-m3-basic-tangent-test-three-lengths": ["m3-06-02-c1", "m3-06-02-c2"],
+  "reasoning-m3-basic-tangent-test-three-lengths": [
+    "m3-06-02-c1",
+    "m3-06-02-c2",
+  ],
   "reasoning-m3-basic-tangent-locate-second-contact": [
     "m3-06-02-c3",
     "m3-06-02-c4",
@@ -395,10 +435,7 @@ export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
     "m3-05-01-c3",
     "m3-05-01-c6",
   ],
-  "reasoning-m3-basic-trig-tangent-angle-match": [
-    "m3-05-01-c3",
-    "m3-05-01-c7",
-  ],
+  "reasoning-m3-basic-trig-tangent-angle-match": ["m3-05-01-c3", "m3-05-01-c7"],
   "reasoning-m3-basic-chord-midpoint-and-radius": [
     "m3-06-01-c2",
     "m3-06-01-c7",
@@ -413,10 +450,7 @@ export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
     "m3-04-03-c2",
     "m3-04-03-c3",
   ],
-  "reasoning-m3-basic-quadratic-square-sign": [
-    "m3-03-01-c2",
-    "m3-03-01-c7",
-  ],
+  "reasoning-m3-basic-quadratic-square-sign": ["m3-03-01-c2", "m3-03-01-c7"],
   "reasoning-m3-basic-quadratic-moving-constant": [
     "m3-03-01-c2",
     "m3-03-01-c5",
@@ -461,8 +495,14 @@ const m3ScatterAnchors: Readonly<Record<string, readonly string[]>> = {
 
 const m3SpreadAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-spread-modal-score-transfer": ["m3-07-01-c10"],
-  "reasoning-m3-spread-variance-after-score-cap": ["m3-07-01-c4", "m3-07-01-c6"],
-  "reasoning-m3-spread-rounded-variance-frequencies": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-spread-variance-after-score-cap": [
+    "m3-07-01-c4",
+    "m3-07-01-c6",
+  ],
+  "reasoning-m3-spread-rounded-variance-frequencies": [
+    "m3-07-01-c4",
+    "m3-07-01-c6",
+  ],
   "reasoning-m3-spread-minimax-group-variance": ["m3-07-01-c6", "m3-07-01-c8"],
 };
 
@@ -797,7 +837,10 @@ export const m2SystemsAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2FunctionsAnchors: Readonly<Record<string, readonly string[]>> = {
-  "reasoning-m2-basic-linear-unequal-table-input": ["m2-04-05-c2", "m2-04-05-c3"],
+  "reasoning-m2-basic-linear-unequal-table-input": [
+    "m2-04-05-c2",
+    "m2-04-05-c3",
+  ],
   "reasoning-m2-basic-linear-order-across-shared-zero": [
     "m2-04-04-c1",
     "m2-04-04-c3",
@@ -959,10 +1002,24 @@ export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
     "m1-01-02-c4",
     "m1-01-02-c5",
   ],
-  "reasoning-m1-lower-gcd-sum-difference-parity": ["m1-01-03-c2", "m1-01-03-c3", "m1-01-03-c5"],
-  "reasoning-m1-lower-gcd-common-divisor-list-inclusion": ["m1-01-03-c3", "m1-01-03-c5"],
-  "reasoning-m1-lower-prime-neighboring-product-claim": ["m1-01-01-c1", "m1-01-01-c2"],
-  "reasoning-m1-lower-powers-colors-per-position-or-row": ["m1-01-01-c5", "m1-01-01-c6", "m1-01-01-c8"],
+  "reasoning-m1-lower-gcd-sum-difference-parity": [
+    "m1-01-03-c2",
+    "m1-01-03-c3",
+    "m1-01-03-c5",
+  ],
+  "reasoning-m1-lower-gcd-common-divisor-list-inclusion": [
+    "m1-01-03-c3",
+    "m1-01-03-c5",
+  ],
+  "reasoning-m1-lower-prime-neighboring-product-claim": [
+    "m1-01-01-c1",
+    "m1-01-01-c2",
+  ],
+  "reasoning-m1-lower-powers-colors-per-position-or-row": [
+    "m1-01-01-c5",
+    "m1-01-01-c6",
+    "m1-01-01-c8",
+  ],
   "reasoning-m1-basic-graph-equal-endpoints": ["m1-04-03-c3", "m1-04-03-c4"],
   "reasoning-m1-basic-graph-reading-gap-and-change": [
     "m1-04-03-c3",
@@ -1015,9 +1072,15 @@ const m1WrittenPhase2NextAnchors = {
 };
 
 const m1WrittenPhase2ThirdAnchors = {
-  "reasoning-m1-phase2-unlabelled-equation-readings": ["m1-03-04-c2", "m1-03-04-c4"],
+  "reasoning-m1-phase2-unlabelled-equation-readings": [
+    "m1-03-04-c2",
+    "m1-03-04-c4",
+  ],
   "reasoning-m1-phase2-rounded-equation-tests": ["m1-03-04-c4"],
-  "reasoning-m1-phase2-inverse-graph-coordinate-change": ["m1-04-05-c3", "m1-04-05-c4"],
+  "reasoning-m1-phase2-inverse-graph-coordinate-change": [
+    "m1-04-05-c3",
+    "m1-04-05-c4",
+  ],
 };
 
 export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -1124,8 +1187,14 @@ export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
     "m1-06-03-c5",
   ],
   "reasoning-m2-foundation-decimal": ["m2-01-01-c4", "m2-01-01-c5"],
-  "reasoning-m2-lower-decimal-termination-exponent-bound": ["m2-01-01-c4", "m2-01-01-c5"],
-  "reasoning-m2-lower-decimal-possible-terminating-endpoints": ["m2-01-01-c4", "m2-01-01-c6"],
+  "reasoning-m2-lower-decimal-termination-exponent-bound": [
+    "m2-01-01-c4",
+    "m2-01-01-c5",
+  ],
+  "reasoning-m2-lower-decimal-possible-terminating-endpoints": [
+    "m2-01-01-c4",
+    "m2-01-01-c6",
+  ],
   "reasoning-m2-foundation-parallel": ["m2-04-05-c2", "m2-04-05-c4"],
   "reasoning-m2-foundation-roles": ["m2-09-02-c4"],
   "reasoning-m3-foundation-square": ["m3-02-01-c1", "m3-02-01-c2"],
@@ -1154,6 +1223,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2FifthAnchors,
     ...m1WrittenPhase2SixthAnchors,
     ...m1WrittenPhase2SeventhAnchors,
+    ...m1WrittenPhase2EighthAnchors,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
     ...g3ReachAnchors,
@@ -1173,6 +1243,12 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3WrittenPhase2SixthTargets,
     ...m3WrittenPhase2SeventhTargets,
     ...m3WrittenPhase2SeventhStatsTargets,
+    ...m3WrittenPhase2EighthAlgebraTargets,
+    ...m3WrittenPhase2EighthTargets,
+    ...m3WrittenPhase2NinthAlgebraTargets,
+    ...m3WrittenPhase2NinthMediumTargets,
+    ...m3WrittenPhase2NinthQuadraticTargets,
+    ...m3WrittenPhase2NinthStatsTargets,
     ...m3IntervalsAnchors,
     ...m3RealsAnchors,
     ...m3RadicalsAnchors,
@@ -1215,10 +1291,21 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-02-02-c3",
       "m2-02-02-c7",
     ],
-    "reasoning-m2-lower-exponent-equality-bases": ["m2-01-05-c4", "m2-01-05-c5"],
-    "reasoning-m2-lower-power-sum-divisibility": ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c6"],
+    "reasoning-m2-lower-exponent-equality-bases": [
+      "m2-01-05-c4",
+      "m2-01-05-c5",
+    ],
+    "reasoning-m2-lower-power-sum-divisibility": [
+      "m2-01-05-c4",
+      "m2-01-05-c5",
+      "m2-01-05-c6",
+    ],
     "reasoning-m2-lower-polynomial-transfer": ["m2-01-07-c4"],
-    "reasoning-m2-lower-remove-highest-term": ["m2-01-07-c1", "m2-01-07-c2", "m2-01-07-c4"],
+    "reasoning-m2-lower-remove-highest-term": [
+      "m2-01-07-c1",
+      "m2-01-07-c2",
+      "m2-01-07-c4",
+    ],
     "reasoning-m2-lower-overtake-between-markers": ["m2-02-06-c1"],
     "reasoning-m2-lower-trapezoid-cut-tolerance": ["m2-02-06-c4"],
     "reasoning-m2-high-special-system-coefficient-products": [
@@ -1238,14 +1325,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-04-09-c1",
       "m2-04-09-c2",
     ],
-    "reasoning-m2-high-slope-balanced-travel": [
-      "m2-04-03-c4",
-      "m2-04-03-c5",
-    ],
-    "reasoning-m2-high-slope-reference-signs": [
-      "m2-04-03-c3",
-      "m2-04-03-c5",
-    ],
+    "reasoning-m2-high-slope-balanced-travel": ["m2-04-03-c4", "m2-04-03-c5"],
+    "reasoning-m2-high-slope-reference-signs": ["m2-04-03-c3", "m2-04-03-c5"],
     "reasoning-m2-medium-special-system-shared-right-correction": [
       "m2-03-05-c2",
       "m2-03-05-c3",
@@ -1299,12 +1380,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-05-02-c1",
       "m2-05-02-c5",
     ],
-    "reasoning-m2-lower-parallelogram-split-perimeters": [
-      "m2-05-06-c6",
-    ],
-    "reasoning-m2-lower-parallelogram-diagonal-angle-records": [
-      "m2-05-06-c4",
-    ],
+    "reasoning-m2-lower-parallelogram-split-perimeters": ["m2-05-06-c6"],
+    "reasoning-m2-lower-parallelogram-diagonal-angle-records": ["m2-05-06-c4"],
     "reasoning-m2-lower-rectangle-fold-boundary": [
       "m2-05-07-c1",
       "m2-05-07-c6",
@@ -1318,6 +1395,16 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-06-01-c5",
       "m2-06-01-c6",
     ],
+    "reasoning-m2-lower-calibration-readouts": ["m2-09-01-c2", "m2-09-01-c7"],
+    "reasoning-m2-lower-booking-double-count": [
+      "m2-09-01-c2",
+      "m2-09-01-c4",
+      "m2-09-01-c5",
+    ],
+    "reasoning-m2-lower-swapped-line-snapshots": ["m2-09-02-c2"],
+    "reasoning-m2-lower-mirror-sum-line": ["m2-09-02-c1", "m2-09-02-c2"],
+    "reasoning-m2-lower-two-label-probability-bounds": ["m2-09-03-c2"],
+    "reasoning-m2-lower-fair-blank-tickets": ["m2-09-03-c2"],
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
@@ -1325,26 +1412,17 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-02-c1",
       "m3-06-02-c3",
     ],
-    "reasoning-m3-lower-tangent-bisector-foot": [
-      "m3-06-02-c1",
-      "m3-06-02-c4",
-    ],
+    "reasoning-m3-lower-tangent-bisector-foot": ["m3-06-02-c1", "m3-06-02-c4"],
     "reasoning-m3-lower-trig-values-rhombus-diagonals": [
       "m3-05-02-c3",
       "m3-05-02-c6",
     ],
-    "reasoning-m3-lower-trig-values-area-angle": [
-      "m3-05-02-c3",
-      "m3-05-02-c6",
-    ],
+    "reasoning-m3-lower-trig-values-area-angle": ["m3-05-02-c3", "m3-05-02-c6"],
     "reasoning-m3-lower-trig-parallel-cross-section": [
       "m3-05-01-c1",
       "m3-05-01-c3",
     ],
-    "reasoning-m3-lower-trig-extended-base": [
-      "m3-05-01-c3",
-      "m3-05-01-c8",
-    ],
+    "reasoning-m3-lower-trig-extended-base": ["m3-05-01-c3", "m3-05-01-c8"],
     "reasoning-m2-lower-graph-system-added-line": [
       "m2-04-09-c1",
       "m2-04-09-c2",

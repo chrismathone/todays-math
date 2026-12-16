@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { authorizeAccount } from "@/lib/accountAccess";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
-import { recordAudit } from "@/lib/audit";
+import { assignBranchClass } from "@/lib/class/branchRoster";
 
 type Context = { params: Promise<{ id: string }> };
 const schema = z.strictObject({ teacherId: z.uuid() });
@@ -36,23 +35,16 @@ async function handlePatch(request: Request, context: Context) {
       },
       { status: 400 },
     );
-  const [cls, teacher] = await Promise.all([
-    db.class.findFirst({
-      where: { id, branchId, eywaBindingId: null },
-      select: { id: true, userId: true },
-    }),
-    db.user.findFirst({
-      where: {
-        id: parsed.data.teacherId,
-        branchId,
-        deletedAt: null,
-        approvalStatus: "approved",
-        branchRole: { in: ["owner", "manager", "teacher"] },
-      },
-      select: { id: true },
-    }),
-  ]);
-  if (!cls || !teacher)
+  const assigned = await assignBranchClass(
+    {
+      id: access.account!.id,
+      branchId,
+      branchRole: access.account!.branchRole!,
+    },
+    id,
+    parsed.data.teacherId,
+  );
+  if (!assigned)
     return Response.json(
       {
         error: {
@@ -62,20 +54,8 @@ async function handlePatch(request: Request, context: Context) {
       },
       { status: 404 },
     );
-  await db.class.update({ where: { id }, data: { userId: teacher.id } });
-  await recordAudit({
-    userId: access.account!.id,
-    actorId: access.account!.id,
-    action: "branch.class_assigned",
-    outcome: "success",
-    details: {
-      classId: id,
-      previousTeacherId: cls.userId,
-      teacherId: teacher.id,
-    },
-  });
   return Response.json(
-    { data: { id, teacherId: teacher.id } },
+    { data: assigned },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

@@ -12,7 +12,9 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import type { ScanDatabase, ScanSql } from "@/lib/concept-blank/scan/database";
 
 /** 이 시험이 띄운 임시 소켓 안의 PostgreSQL만 쓴다. DB 주소를 외부에서 받지 않는다. */
-export async function openScanPostgres() {
+export async function openScanPostgres(
+  options: { serviceClient?: boolean } = {},
+) {
   const dir = realpathSync(mkdtempSync("/tmp/cb-rows-"));
   const data = join(dir, "db"),
     port = "54877";
@@ -37,11 +39,11 @@ export async function openScanPostgres() {
       rmSync(dir, { recursive: true, force: true });
     }
   };
-  const connect = async (): Promise<ScanDatabase> => {
+  const connect = async (connectionLimit = 1): Promise<ScanDatabase> => {
     const client = new PrismaClient({
       datasources: {
         db: {
-          url: `postgresql://postgres@socket.invalid:${port}/postgres?host=${encodeURIComponent(dir)}&connection_limit=1&connect_timeout=3`,
+          url: `postgresql://postgres@socket.invalid:${port}/postgres?host=${encodeURIComponent(dir)}&connection_limit=${connectionLimit}&connect_timeout=3`,
         },
       },
     });
@@ -123,7 +125,10 @@ export async function openScanPostgres() {
       "-f",
       script,
     ]);
-    return { first: await connect(), second: await connect(), close };
+    const first = await connect();
+    const second = await connect();
+    if (options.serviceClient) await connect(2);
+    return { first, second, prisma: clients.at(-1)!, close };
   } catch (error) {
     await close();
     throw error;
