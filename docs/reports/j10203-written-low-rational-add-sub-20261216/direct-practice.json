@@ -1,0 +1,344 @@
+[
+  {
+    "seed": 1,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4
+    },
+    "digest": "7fb711f55de52d1a0efb2b97731e072395b98b484a644606f00503d2542952a3",
+    "counts": {
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 4,
+      "reasoning-m1-lesson-lower-change-sign": 3,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+    ]
+  },
+  {
+    "seed": 1,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "3aab0685129a5c3e7af0f36db3dc5f7a4dd5ef4c8c7641bf8b6ac35708ef4dcd",
+    "counts": {
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 4,
+      "reasoning-m1-lesson-lower-change-sign": 3,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4
+    },
+    "digest": "dec1d7b676aa36b4b49c1329ff3e63dd4e39434d2b4d9d8d85cfbd3e0e20abce",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "dd38fcce2c092664d9901469e9b113baf7da2cd0fb21e3a41fbe821826fc4591",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4
+    },
+    "digest": "2deb06048f2571a0b176c1ec6dc776dcd260a6be8f15268357ab25bb8a33c9ea",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5eb2186961f5580e27c8ae25d2c4b1cd5b56f762de7ec470f0e2f9185ce7eea2",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4
+    },
+    "digest": "5d89010d0b71bc274e5e3d803833c50816933c7d859abe969a31604d43906c09",
+    "counts": {
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 4,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3,
+      "reasoning-m1-lesson-lower-change-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+      "reasoning-m1-lesson-lower-change-sign"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4ba070928781fca67c2daf8d878cfdb83c23010c1b566e9a0a12c625306bb01e",
+    "counts": {
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 4,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3,
+      "reasoning-m1-lesson-lower-change-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+      "reasoning-m1-lesson-lower-change-sign"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4
+    },
+    "digest": "46ee37e66874690449c9beefe67bcdf5d821d6ff2c0e21b6746cdf0ba2a25d61",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "6126bf3df5cd30eac4b8e93ef5ed288e0bb5f0831ae400432f68a2509a29491f",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4
+    },
+    "digest": "28c7760f35dfb6454225b0caa16f72023767e72c8d2af3af2842c527b96d084f",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-change-sign",
+        "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise",
+        "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b29fb1c00aaf9ebe19c939f84edc732a07581cadab362e5a16d6363702c278b0",
+    "counts": {
+      "reasoning-m1-lesson-lower-change-sign": 4,
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback": 3,
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-change-sign",
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ]
+  }
+]

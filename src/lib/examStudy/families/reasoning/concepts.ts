@@ -898,6 +898,14 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": [
+    "m1-02-03-c3",
+    "m1-02-03-c5",
+  ],
+  "reasoning-m1-lower-rational-add-sub-thermostat-feedback": [
+    "m1-02-03-c3",
+    "m1-02-03-c5",
+  ],
   "reasoning-m1-lower-rational-order-negative-bounds": [
     "m1-02-02-c1",
     "m1-02-02-c5",

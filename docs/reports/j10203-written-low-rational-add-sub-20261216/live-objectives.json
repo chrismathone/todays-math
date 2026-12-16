@@ -1,0 +1,20 @@
+{
+  "unitCode": "J10203",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums",
+      "externalId": "mcq-stock-de18cd96d04642760688597328b75691c293af6e25ad649813e2883d19ddf86c",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    },
+    {
+      "familyKey": "mcq:중1:overlap-subtotal-from-signed-total",
+      "externalId": "mcq-stock-a540f9061ae9a6ce15a338f48ac0c05033193bc191d2c1a4fe98aac8c435c3f0",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}
