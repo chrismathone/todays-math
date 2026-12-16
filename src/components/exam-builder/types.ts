@@ -194,7 +194,7 @@ export interface ExamBuilderProps<T> {
   onOutputIntent?: () => void;
   disabled?: boolean;
   status?: ReactNode;
-  /** Scope source controls sit above the S2 navigation, inside the left panel. */
+  /** Source information and settings shown in the scope conditions card. */
   scopeControls?: ReactNode;
   /** W5 «이름 붙인 출제 조건»(수학). */
   namedConditions?: ExamNamedConditions;

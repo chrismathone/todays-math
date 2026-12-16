@@ -189,12 +189,14 @@ function Harness({
   initial = [],
   initialStep,
   canOutput = true,
+  maxQuestions = 100,
   onIntentIssueChange,
 }: {
   adapter: ExamBuilderSource<Item>;
   initial?: Item[];
   initialStep?: ExamBuilderStep;
   canOutput?: boolean;
+  maxQuestions?: number;
   onIntentIssueChange?: ExamBuilderProps<Item>["onIntentIssueChange"];
 }) {
   const [items, setItems] = useState(initial);
@@ -214,7 +216,7 @@ function Harness({
         canOutput={canOutput}
         onIntentIssueChange={onIntentIssueChange}
         difficulties={DIFFICULTY_LADDER}
-        maxQuestions={100}
+        maxQuestions={maxQuestions}
         renderQuestion={(item) => <p>{item.text}</p>}
         renderOutput={() => (
           <section aria-label="출력 연결">출력 준비 완료</section>
@@ -227,6 +229,8 @@ const scopePicker = () =>
   within(screen.getByRole("region", { name: "범위 고르기" }));
 const allocations = () =>
   within(screen.getByRole("region", { name: "출제 구성표" }));
+const conditionCard = () =>
+  within(screen.getByRole("region", { name: "구성 조건" }));
 const changeNumber = (element: HTMLElement, value: string) =>
   fireEvent.change(element, { target: { value } });
 const showReview = () =>
@@ -267,6 +271,168 @@ function outputAdvice(reason?: RegExp) {
   }
   return { explanation, next, advice };
 }
+
+describe("H2 범위 설정 두 카드", () => {
+  it("범위를 고르기 전에는 예상과 부족을 표시하지 않고 요청만 표시한다", () => {
+    render(<Harness adapter={source()} />);
+    const summary = conditionCard().getByLabelText("문항 수 요약");
+    expect(summary).toHaveTextContent(/요청\s*0\s*예상\s*–\s*부족\s*–/);
+    fireEvent.click(conditionCard().getByRole("button", { name: "50" }));
+    expect(summary).toHaveTextContent(/요청\s*50\s*예상\s*–\s*부족\s*–/);
+    expect(within(summary).getByText("부족").parentElement).toHaveAttribute(
+      "data-short",
+      "false",
+    );
+  });
+
+  it("조건 카드 바닥에 범위별 배정 안내와 최대 수 안내를 표시한다", () => {
+    render(<Harness adapter={source()} maxQuestions={8} />);
+    const conditions = conditionCard();
+    const footer = within(
+      conditions
+        .getByRole("button", { name: "문항 검토로" })
+        .closest("footer")!,
+    );
+    expect(
+      footer.getByText("모자란 범위는 다른 범위에서 채우지 않습니다."),
+    ).toBeVisible();
+    expect(
+      footer.getByText("고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."),
+    ).toBeVisible();
+
+    fireEvent.click(scopePicker().getByRole("button", { name: "초3" }));
+    fireEvent.click(scopePicker().getByRole("button", { name: chapterA }));
+    fireEvent.click(scopePicker().getByRole("checkbox", { name: /A 차시 01/ }));
+    fireEvent.click(scopePicker().getByRole("checkbox", { name: /A 차시 02/ }));
+    changeNumber(
+      allocations().getByRole("spinbutton", { name: "A 차시 02 구성 수" }),
+      "8",
+    );
+    expect(footer.getByText("최대 8문항으로 맞춰 주세요.")).toBeVisible();
+    expect(
+      footer.queryByText("고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."),
+    ).toBeNull();
+  });
+
+  it.each([
+    {
+      initial: [question(1)],
+      adapter: source(),
+      note: "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다.",
+    },
+    {
+      initial: [],
+      adapter: source({ conditions: undefined }),
+      note: "최대 100문항",
+    },
+  ])(
+    "조건 카드 바닥에 상황별로 $note 문구를 표시한다",
+    ({ initial, adapter, note }) => {
+      render(<Harness adapter={adapter} initial={initial} />);
+      const caption = conditionCard().getByText(note, { selector: "small" });
+      expect(caption.closest("footer")).toContainElement(
+        conditionCard().getByLabelText("문항 수 요약"),
+      );
+    },
+  );
+
+  it("범위와 조건 카드 아래에 배정표를 두고, 요약과 검토는 조건 카드 바닥에 둔다", () => {
+    render(<Harness adapter={source()} />);
+    const tree = screen.getByRole("region", { name: "범위 고르기" });
+    const conditions = screen.getByRole("region", { name: "구성 조건" });
+    const allocation = screen.getByRole("region", { name: "출제 구성표" });
+    expect(
+      within(tree).getByRole("heading", { name: "범위 트리" }),
+    ).toBeVisible();
+    expect(tree.parentElement).toBe(conditions.parentElement);
+    expect(tree.parentElement?.nextElementSibling).toBe(allocation);
+    expect(
+      within(allocation).getByRole("heading", { name: "차시별 배정표" }),
+    ).toBeVisible();
+    const review = within(conditions).getByRole("button", {
+      name: "문항 검토로",
+    });
+    const footer = review.closest("footer");
+    expect(footer).toContainElement(
+      within(conditions).getByLabelText("문항 수 요약"),
+    );
+    expect(review).toBeDisabled();
+
+    fireEvent.click(within(tree).getByRole("button", { name: "초3" }));
+    fireEvent.click(within(tree).getByRole("button", { name: chapterA }));
+    expect(
+      within(tree)
+        .getByRole("searchbox", { name: "차시 검색" })
+        .closest("header"),
+    ).not.toBeNull();
+    const body = tree.querySelector<HTMLElement>("[data-scope-scroll]")!;
+    body.scrollTop = 200;
+    fireEvent.change(
+      within(tree).getByRole("searchbox", { name: "차시 검색" }),
+      { target: { value: "01" } },
+    );
+    expect(body.scrollTop).toBe(0);
+    fireEvent.click(within(tree).getByRole("checkbox", { name: /A 차시 01/ }));
+    fireEvent.click(within(conditions).getByRole("button", { name: "50" }));
+    expect(footer).toHaveTextContent(/요청\s*50\s*예상\s*30\s*부족\s*20/);
+    expect(review).toBeEnabled();
+  });
+
+  it("경계에 초점을 두고 폭을 조절하면 한계를 지키고 다시 열어도 기억한다", () => {
+    const adapter = source();
+    localStorage.clear();
+    try {
+      const first = render(<Harness adapter={adapter} />);
+      const divider = screen.getByRole("separator", { name: /폭/ });
+      divider.focus();
+      expect(divider).toHaveFocus();
+      expect(divider).toHaveAttribute("aria-orientation", "vertical");
+      expect(divider).toHaveAttribute("aria-valuenow", "52");
+      fireEvent.keyDown(divider, { key: "ArrowRight" });
+      expect(divider).toHaveAttribute("aria-valuenow", "56");
+      fireEvent.keyDown(divider, { key: "End" });
+      fireEvent.keyDown(divider, { key: "ArrowRight" });
+      expect(divider.getAttribute("aria-valuenow")).toBe(
+        divider.getAttribute("aria-valuemax"),
+      );
+      fireEvent.keyDown(divider, { key: "Home" });
+      fireEvent.keyDown(divider, { key: "ArrowLeft" });
+      expect(divider.getAttribute("aria-valuenow")).toBe(
+        divider.getAttribute("aria-valuemin"),
+      );
+      fireEvent.keyDown(divider, { key: "ArrowRight" });
+      const savedWidth = divider.getAttribute("aria-valuenow");
+      expect(Object.values(localStorage)).toContain(savedWidth);
+      first.unmount();
+      render(<Harness adapter={adapter} />);
+      expect(screen.getByRole("separator", { name: /폭/ })).toHaveAttribute(
+        "aria-valuenow",
+        savedWidth,
+      );
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it("하나의 형식 · 차례 접힘에서 지정한 0과 객관식 우선 차례를 요약한다", () => {
+    render(<QuickHarness />);
+    const summary = screen.getByText("형식 · 차례", { selector: "summary" });
+    const disclosure = summary.closest("details");
+    expect(disclosure).not.toHaveAttribute("open");
+    fireEvent.click(summary);
+    changeNumber(screen.getByRole("spinbutton", { name: "서술형" }), "0");
+    const order = screen.getByRole("checkbox", { name: "객관식을 앞에" });
+    fireEvent.click(order);
+    expect(summary).toHaveTextContent("서술형 0");
+    expect(summary).not.toHaveTextContent("객관식 먼저");
+    fireEvent.click(order);
+    fireEvent.click(summary);
+    expect(disclosure).not.toHaveAttribute("open");
+    expect(summary).toHaveTextContent("서술형 0 · 객관식 먼저");
+    expect(summary).not.toHaveTextContent("단답형");
+    expect(screen.queryByText("추가 선택", { selector: "summary" })).toBeNull();
+  });
+});
 
 describe("H2 S2 범위 탐색과 복원", () => {
   it("처음에는 학년만 만들며 숨긴 단원·차시 DOM이나 검색도 만들지 않는다", () => {
@@ -462,7 +628,7 @@ describe("H2 S2 범위 탐색과 복원", () => {
       "4",
     );
     fireEvent.click(
-      allocations().getByRole("checkbox", { name: "최근 14일 출제 빼기" }),
+      conditionCard().getByRole("checkbox", { name: "최근 14일 출제 빼기" }),
     );
     await waitFor(() => expect(adapter.loadScopes).toHaveBeenCalledTimes(2));
     expect(
@@ -553,11 +719,11 @@ describe("H2 빠른 구성 조건", () => {
       />,
     );
     await waitFor(() => expect(adapter.loadScopes).toHaveBeenCalled());
-    fireEvent.click(allocations().getByRole("button", { name: "100" }));
-    const status = allocations().getByText(
+    fireEvent.click(conditionCard().getByRole("button", { name: "100" }));
+    const status = conditionCard().getByText(
       "100문항 요청 · 55문항 배정 · 45문항 부족",
     ).parentElement;
-    const link = allocations().getByRole("link", {
+    const link = conditionCard().getByRole("link", {
       name: /같은 차시의 서술형 추론 문제/,
     });
     expect(link).toHaveAttribute("target", "_blank");
@@ -567,11 +733,11 @@ describe("H2 빠른 구성 조건", () => {
     );
     expect(status).toHaveTextContent("자동 생성하지 않습니다");
     expect(
-      allocations().getByRole("spinbutton", { name: "총 문항 수" }),
+      conditionCard().getByRole("spinbutton", { name: "총 문항 수" }),
     ).toHaveValue(100);
     expect(adapter.compose).not.toHaveBeenCalled();
-    fireEvent.click(allocations().getByRole("button", { name: "25" }));
-    expect(allocations().queryByText(/문항 부족/)).toBeNull();
+    fireEvent.click(conditionCard().getByRole("button", { name: "25" }));
+    expect(conditionCard().queryByText(/문항 부족/)).toBeNull();
   });
   it("여섯 난이도 단계와 직접 입력을 제공하고 지정 없음과 0을 구별한다", () => {
     render(<QuickHarness />);
@@ -599,7 +765,7 @@ describe("H2 빠른 구성 조건", () => {
     expect(
       screen.getByRole("group", { name: /난이도 직접/ }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByText(/^형식별 수/, { selector: "summary" }));
+    fireEvent.click(screen.getByText(/^형식 · 차례/, { selector: "summary" }));
     const mc = screen.getByRole("spinbutton", { name: "객관식" });
     expect(mc).toHaveValue(null);
     changeNumber(mc, "0");
@@ -699,7 +865,7 @@ describe("H2 순서표 바로 다음의 출력 차단 안내", () => {
       />,
     );
     changeNumber(
-      allocations().getByRole("spinbutton", { name: "총 문항 수" }),
+      conditionCard().getByRole("spinbutton", { name: "총 문항 수" }),
       "4",
     );
     showReview();
@@ -712,7 +878,7 @@ describe("H2 순서표 바로 다음의 출력 차단 안내", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "이전: 범위 설정" }));
     changeNumber(
-      allocations().getByRole("spinbutton", { name: "총 문항 수" }),
+      conditionCard().getByRole("spinbutton", { name: "총 문항 수" }),
       "2",
     );
     showReview();
@@ -746,9 +912,9 @@ describe("H2 순서표 바로 다음의 출력 차단 안내", () => {
       "5",
     );
     expect(
-      allocations().getByRole("spinbutton", { name: "총 문항 수" }),
+      conditionCard().getByRole("spinbutton", { name: "총 문항 수" }),
     ).toHaveValue(null);
-    fireEvent.click(screen.getByRole("button", { name: "문항 검토 →" }));
+    fireEvent.click(screen.getByRole("button", { name: "문항 검토로" }));
     await screen.findByRole("region", { name: "다음 단계 안내" });
     const { next, explanation } = outputAdvice(/총 5문항 지정 · 현재 3문항/);
     expect(explanation).toHaveAttribute("role", "alert");
@@ -779,22 +945,22 @@ describe("H2 순서표 바로 다음의 출력 차단 안내", () => {
       />,
     );
     changeNumber(
-      allocations().getByRole("spinbutton", { name: "총 문항 수" }),
+      conditionCard().getByRole("spinbutton", { name: "총 문항 수" }),
       "2",
     );
     fireEvent.click(
-      allocations().getByText(/^형식별 수/, { selector: "summary" }),
+      conditionCard().getByText(/^형식 · 차례/, { selector: "summary" }),
     );
     changeNumber(
-      allocations().getByRole("spinbutton", { name: "객관식" }),
+      conditionCard().getByRole("spinbutton", { name: "객관식" }),
       "0",
     );
     changeNumber(
-      allocations().getByRole("spinbutton", { name: "단답형" }),
+      conditionCard().getByRole("spinbutton", { name: "단답형" }),
       "2",
     );
     changeNumber(
-      allocations().getByRole("spinbutton", { name: "서술형" }),
+      conditionCard().getByRole("spinbutton", { name: "서술형" }),
       "0",
     );
     showReview();
@@ -810,13 +976,19 @@ describe("H2 순서표 바로 다음의 출력 차단 안내", () => {
     expect(adapter.prepareOutput).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "이전: 범위 설정" }));
     fireEvent.click(
-      allocations().getByText(/^형식별 수/, { selector: "summary" }),
+      conditionCard().getByText(/^형식 · 차례/, { selector: "summary" }),
     );
     expect(
-      allocations().getByRole("spinbutton", { name: "객관식" }),
+      conditionCard().getByRole("spinbutton", { name: "객관식" }),
     ).toHaveValue(0);
-    changeNumber(allocations().getByRole("spinbutton", { name: "객관식" }), "");
-    changeNumber(allocations().getByRole("spinbutton", { name: "단답형" }), "");
+    changeNumber(
+      conditionCard().getByRole("spinbutton", { name: "객관식" }),
+      "",
+    );
+    changeNumber(
+      conditionCard().getByRole("spinbutton", { name: "단답형" }),
+      "",
+    );
     showReview();
     expect(outputAdvice().next).toBeEnabled();
     expect(onIntentIssueChange).toHaveBeenLastCalledWith(null);

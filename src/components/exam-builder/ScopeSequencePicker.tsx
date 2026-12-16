@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ExamBuilderSource, ExamScope, ExamScopeBranch } from "./types";
 import { canSelectScope } from "./scopeAvailability";
 import s from "./ExamBuilder.module.css";
@@ -17,11 +10,11 @@ const names = { group: "학년·과정", detail: "단원", lesson: "차시" };
 
 /** S2: 앞 선택은 요약으로 접고 현재 단계의 목록만 그린다. */
 export default function ScopeSequencePicker({
+  id,
   scopes,
   selected,
   initialGroup,
   disabled = false,
-  controls,
   restoreRequest = 0,
   loading = false,
   error,
@@ -31,11 +24,11 @@ export default function ScopeSequencePicker({
   onBrowse,
   retryRequest = 0,
 }: {
+  id?: string;
   scopes: ExamScope[];
   selected: string[];
   initialGroup?: string;
   disabled?: boolean;
-  controls?: ReactNode;
   restoreRequest?: number;
   loading?: boolean;
   error?: string;
@@ -61,6 +54,7 @@ export default function ScopeSequencePicker({
   const [page, setPage] = useState(0);
   const [focusRequest, setFocusRequest] = useState(0);
   const frame = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const pathKey = JSON.stringify([stage, group, detail]);
   const [pathResult, setPathResult] = useState<{
     navigation: typeof navigation;
@@ -195,15 +189,35 @@ export default function ScopeSequencePicker({
   );
   return (
     <section
+      id={id}
       ref={frame}
       className={`${s.panel} ${s.picker} ${s.sequencePicker}`}
       aria-label="범위 고르기"
     >
-      <header className={s.panelHeader}>
-        <strong>출제할 범위</strong>
+      <header className={s.scopeTreeHeader}>
+        <h2>범위 트리</h2>
+        {stage === "lesson" && !failure && !pending && (
+          <label className={s.lessonSearch}>
+            차시 검색
+            <input
+              type="search"
+              value={query}
+              maxLength={200}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(0);
+                if (body.current) body.current.scrollTop = 0;
+              }}
+            />
+          </label>
+        )}
       </header>
-      {controls}
-      <div data-scope-browser className={s.scopeBrowser}>
+      <div
+        ref={body}
+        data-scope-browser
+        data-scope-scroll
+        className={`${s.scopeBrowser} ${s.scopeCardBody}`}
+      >
         {stage !== "group" && collapsed("group", group)}
         {stage === "lesson" && collapsed("detail", detail)}
         <section data-scope-stage={stage}>
@@ -222,20 +236,6 @@ export default function ScopeSequencePicker({
             </p>
           ) : (
             <>
-              {stage === "lesson" && (
-                <label className={s.lessonSearch}>
-                  차시 검색
-                  <input
-                    type="search"
-                    value={query}
-                    maxLength={200}
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                      setPage(0);
-                    }}
-                  />
-                </label>
-              )}
               <div
                 className={s.stageList}
                 role="region"

@@ -106,8 +106,101 @@
   margin-top: 12px;
   align-items: start;
 }
-.sequenceLayout {
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 28%, 380px);
+.scopeStack {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  min-width: 0;
+}
+.scopeSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.scopeSplit:focus {
+  outline: none;
+}
+.scopeDivider {
+  display: none;
+  cursor: col-resize;
+  touch-action: none;
+}
+.scopeDivider::before {
+  content: "";
+  width: 1px;
+  height: 100%;
+  background: var(--learn-control);
+}
+.scopeDivider:is(:hover, :focus-visible)::before {
+  width: 2px;
+  background: var(--learn-accent);
+}
+.scopeDivider:focus-visible {
+  outline: 2px solid var(--learn-accent);
+  outline-offset: -2px;
+}
+.scopeSplit > .panel {
+  border-radius: 8px;
+}
+.scopeTreeHeader,
+.scopeConditions > .panelHeader {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--builder-border);
+}
+.scopeTreeHeader h2,
+.scopeConditions h2,
+.sequenceComposition h2 {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: 700;
+}
+.scopeTreeHeader h2 {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.scopeCardBody:focus-visible {
+  outline: 2px solid var(--learn-accent);
+  outline-offset: -2px;
+}
+.scopeFooter {
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--builder-border);
+  border-radius: 0 0 7px 7px;
+  background: var(--learn-soft);
+}
+.scopeMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.scopeMetrics dt,
+.scopeReason {
+  font-size: var(--text-caption);
+  color: var(--learn-muted);
+}
+.scopeMetrics dd {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: 700;
+}
+.scopeMetrics [data-short="true"] dd {
+  color: var(--learn-warning);
+}
+.scopeReason {
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.scopeFooterNotes {
+  display: grid;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
 }
 .settings,
 .review,
@@ -872,11 +965,8 @@
   }
 }
 
-.sequencePicker {
+.scopeBrowser {
   padding: 0 16px 16px;
-}
-.sequencePicker > .panelHeader {
-  padding-inline: 0;
 }
 .scopeBrowser,
 .scopeBrowser > section {
@@ -960,7 +1050,7 @@ label.sequenceLesson {
 .lessonSearch {
   display: grid;
   gap: 4px;
-  padding: 12px 8px;
+  padding-bottom: 4px;
   font-size: var(--text-caption);
   color: var(--learn-muted);
 }
@@ -1000,11 +1090,6 @@ label.sequenceLesson {
 }
 .quickConditions {
   padding: 16px;
-  border-top: 1px solid var(--builder-border);
-}
-.quickConditions h3 {
-  margin: 0 0 16px;
-  font-size: var(--text-body);
 }
 .quickField {
   min-width: 0;
@@ -1050,6 +1135,14 @@ label.sequenceLesson {
 }
 .quickSteps {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scopeConditions {
+  container: scope-conditions / inline-size;
+}
+@container scope-conditions (min-width: 390px) {
+  .quickSteps {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 .root :is(.quickSteps, .quickPresets) button[aria-pressed="true"] {
   border-color: var(--learn-accent);
@@ -1101,6 +1194,9 @@ label.sequenceLesson {
 .quickDisclosure summary small {
   display: block;
 }
+.quickDisclosure[open] summary small {
+  display: none;
+}
 .conditionNote {
   margin: 0;
   padding: 12px 16px;
@@ -1111,28 +1207,8 @@ label.sequenceLesson {
 .sequenceComposition > .panelHeader > .summary {
   display: none;
 }
-.sequenceComposition > .panelFooter {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  background: var(--learn-surface);
-  border-top: 1px solid var(--builder-border);
-}
-.sequenceComposition > .panelFooter > div:last-child {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-left: 0;
-  width: 100%;
-}
-.sequenceComposition .compositionTotal {
-  padding-block: 4px 12px;
-}
-.quickSummary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
-  font-size: var(--text-caption);
+.sequenceComposition {
+  border-radius: 8px;
 }
 .review {
   gap: 0;
@@ -1419,7 +1495,43 @@ label.sequenceLesson {
   font-size: var(--text-caption);
 }
 @container exam-builder (min-width: 901px) {
-  .sequenceLayout > *,
+  .scopeSplit {
+    --scope-bottom-gap: 12px;
+    grid-template-columns: minmax(0, var(--scope-share)) 20px minmax(
+        0,
+        var(--conditions-share)
+      );
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    /* Keep enough room for the fixed controls when the viewport is very short. */
+    block-size: max(
+      20rem,
+      calc(
+        100dvh -
+          max(var(--builder-column-top), var(--builder-viewport-top, 0px)) -
+          var(--scope-bottom-gap)
+      )
+    );
+  }
+  .scopeDivider {
+    display: grid;
+    place-items: center;
+  }
+  .sequencePicker,
+  .scopeConditions {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-block-size: 0;
+  }
+  .scopeConditions {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .scopeCardBody {
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
   .reviewLayout > * {
     position: sticky;
     top: var(--builder-column-top);
@@ -1483,7 +1595,9 @@ label.sequenceLesson {
    페이지를 내려 단을 키우던 대로 둔다. */
 @media (min-height: 601px) {
   @container exam-builder (min-width: 901px) {
-    .sequenceLayout > *,
+    .scopeSplit {
+      --scope-bottom-gap: max(12px, var(--builder-viewport-bottom, 0px));
+    }
     .reviewLayout > * {
       max-height: calc(
         100dvh -

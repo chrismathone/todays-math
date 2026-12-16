@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useState,
-  type ComponentProps,
-} from "react";
+import { useEffect, useMemo, useState, type ComponentProps } from "react";
 import dynamic from "next/dynamic";
 import type WorksheetEditorComponent from "@/components/unified/WorksheetEditor";
 import UnifiedProblem from "@/components/unified/UnifiedProblem";
@@ -101,8 +95,6 @@ export default function MathExamBuilder({
   onStepChange?: (step: ExamBuilderStep) => void;
   onIntentIssueChange?: (issue: string | null) => void;
 }) {
-  const [extraOpen, setExtraOpen] = useState(false);
-  const extraId = useId();
   // D-111 — 기본 켜짐, 원장님이 끌 수 있다(2026-10-16). 일일테스트 경로는 늘 켜짐이다.
   const [distinctFamilies, setDistinctFamilies] = useState(true);
   const [availabilityCache] = useState<MathAvailabilityCache>(() => new Map());
@@ -221,35 +213,24 @@ export default function MathExamBuilder({
       scopeControls={
         <div className={s.sourceBar}>
           <p className={s.sourceSummary}>
-            <span>출처</span> <strong>{ENGINE_SOURCE.label}</strong>
+            <span>출처</span> · <strong>{ENGINE_SOURCE.label}</strong>
           </p>
-          <button
-            type="button"
-            className={s.extraToggle}
-            aria-expanded={extraOpen}
-            aria-controls={extraId}
-            onClick={() => setExtraOpen((open) => !open)}
+          <label
+            className={s.familyRule}
+            title="숫자만 다른 같은 문항류를 한 시험지에 한 문항만 담습니다. 끄면 같은 문항류도 여러 개 담깁니다."
           >
-            추가 선택
-          </button>
-          <div id={extraId} className={s.extraOptions} hidden={!extraOpen}>
-            <small title="현재 남아 있는 내 확정·인쇄 시험의 생성일 기준입니다. 시험 5개 이상·사용 문항 2개 이상인 차시의 상위 10위만 표시합니다.">
-              {usage.unavailable
-                ? "출제 기록 확인 실패"
-                : "내 문항 출제 순위 · 최근 30일 · 같은 차시 기준"}
-            </small>
-            <label
-              className={s.familyRule}
-              title="숫자만 다른 같은 문항류를 한 시험지에 한 문항만 담습니다. 끄면 같은 문항류도 여러 개 담깁니다."
-            >
-              <input
-                type="checkbox"
-                checked={distinctFamilies}
-                onChange={(event) => setDistinctFamilies(event.target.checked)}
-              />
-              같은 문항류는 1문항만
-            </label>
-          </div>
+            <input
+              type="checkbox"
+              checked={distinctFamilies}
+              onChange={(event) => setDistinctFamilies(event.target.checked)}
+            />
+            같은 문항류는 1문항만
+          </label>
+          <small title="현재 남아 있는 내 확정·인쇄 시험의 생성일 기준입니다. 시험 5개 이상·사용 문항 2개 이상인 차시의 상위 10위만 표시합니다.">
+            {usage.unavailable
+              ? "출제 기록 확인 실패"
+              : "내 문항 출제 순위 · 최근 30일 · 같은 차시 기준"}
+          </small>
         </div>
       }
       onOutputIntent={() => {

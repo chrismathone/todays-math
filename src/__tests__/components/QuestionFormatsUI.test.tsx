@@ -287,7 +287,7 @@ describe("one question, actual representation selection", () => {
       name: "덧셈과 짝수 구성 수",
     });
     fireEvent.change(count, { target: { value: "4" } });
-    await user.click(screen.getByRole("button", { name: "구성 조건" }));
+    await user.click(screen.getByRole("button", { name: "전체 조건" }));
     const dialog = screen.getByRole("dialog", { name: "구성 조건" });
     for (const [name, value] of [
       ["객관식 문항 수", "4"],
@@ -298,7 +298,7 @@ describe("one question, actual representation selection", () => {
         target: { value },
       });
     await user.click(within(dialog).getByRole("button", { name: "적용" }));
-    await user.click(screen.getByRole("button", { name: "문항 검토 →" }));
+    await user.click(screen.getByRole("button", { name: "문항 검토로" }));
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(
         "총 4문항 지정 · 현재 2문항",
@@ -323,7 +323,7 @@ describe("one question, actual representation selection", () => {
       screen.getByRole("spinbutton", { name: "덧셈과 짝수 구성 수" }),
       { target: { value: "2" } },
     );
-    await user.click(screen.getByRole("button", { name: "구성 조건" }));
+    await user.click(screen.getByRole("button", { name: "전체 조건" }));
     expect(screen.getByRole("textbox", { name: "객관식 문항 수" })).toHaveValue(
       "4",
     );

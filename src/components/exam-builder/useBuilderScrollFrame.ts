@@ -21,9 +21,16 @@ export function useBuilderScrollFrame(step: ExamBuilderStep, enabled = true) {
           "[data-scope-layout], [data-review-layout], [data-output-layout]",
         )
         .forEach((frame) => {
+          // The scope cards precede a document-scrolling allocation table.
+          // Measure from its unscrolled position so scrolling to the table
+          // does not enlarge the cards and push the table down again.
+          const top = frame.getBoundingClientRect().top;
+          const scroll = frame.hasAttribute("data-scope-layout")
+            ? window.scrollY
+            : 0;
           frame.style.setProperty(
             "--builder-viewport-top",
-            `${Math.ceil(frame.getBoundingClientRect().top)}px`,
+            `${Math.ceil(top + scroll)}px`,
           );
           // The builder and its shell own bottom padding below every frame.
           // Reserve that space too, so the viewport frame cannot create page

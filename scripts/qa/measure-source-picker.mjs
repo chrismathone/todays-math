@@ -167,27 +167,28 @@ async function measureGroups(page, tag, results) {
 }
 
 async function verifyBuilderSource(page, size) {
-  const scope = page.getByRole("region", { name: "범위 고르기" });
-  await scope.getByText("출처", { exact: true }).waitFor();
-  await scope.getByText("엔진", { exact: true }).waitFor();
+  const conditions = page.getByRole("region", { name: "구성 조건" });
+  await conditions.getByText("출처", { exact: true }).waitFor();
+  await conditions.getByText("엔진", { exact: true }).waitFor();
   assert.equal(
-    await scope.getByRole("button", { name: /^출처 변경/ }).count(),
+    await conditions.getByRole("button", { name: /^출처 변경/ }).count(),
     0,
   );
-  const more = scope.getByRole("button", { name: "추가 선택", exact: true });
-  const button = await more.boundingBox();
-  assert.ok(button && button.height >= 44);
+  const familyRule = conditions.getByRole("checkbox", {
+    name: "같은 문항류는 1문항만",
+  });
+  await familyRule.waitFor();
+  const familyLabel = familyRule.locator("xpath=ancestor::label[1]");
+  const target = await familyLabel.boundingBox();
+  assert.ok(target && target.height >= 44);
   assert.ok(
-    button.x >= 0 && button.x + button.width <= page.viewportSize().width,
+    target.x >= 0 && target.x + target.width <= page.viewportSize().width,
   );
-  await more.click();
-  await scope
-    .getByRole("checkbox", { name: "같은 문항류는 1문항만" })
-    .waitFor();
   assert.equal(
-    await scope.getByRole("button", { name: /자료|교과서/ }).count(),
+    await conditions.getByRole("button", { name: /자료|교과서/ }).count(),
     0,
   );
+  await familyLabel.scrollIntoViewIfNeeded();
   await page.screenshot({
     path: path.join(out, `${label}-summary-${size}.png`),
   });

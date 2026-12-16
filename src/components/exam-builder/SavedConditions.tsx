@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
   EXAM_CONDITION_NAME_MAX,
@@ -130,9 +136,11 @@ export interface ApplyReportValue {
 export function ApplyReport({
   report,
   hasQuestions,
+  reviewLabel,
 }: {
   report: ApplyReportValue;
   hasQuestions: boolean;
+  reviewLabel: string;
 }) {
   const issues = report.dropped.length + report.short.length;
   return (
@@ -146,7 +154,7 @@ export function ApplyReport({
         {hasQuestions
           ? "구성한 문항은 그대로입니다"
           : "문항은 아직 고르지 않았습니다"}{" "}
-        — [문항 검토 →]을 누르면 새로 고릅니다.
+        — [{reviewLabel}] 단추를 누르면 새로 고릅니다.
       </span>
       {issues > 0 && (
         <ul>
@@ -196,6 +204,10 @@ export function SaveConditionBox({
   } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    nameRef.current?.focus();
+  }, []);
   const trimmed = name.trim();
   const taken = items.find((item) => item.condition.name === trimmed);
   async function submit(replace?: { id: string; expectedRevision: number }) {
@@ -221,6 +233,7 @@ export function SaveConditionBox({
       <strong>조건 저장</strong>
       <div className={sc.row}>
         <input
+          ref={nameRef}
           aria-label="조건 이름"
           value={name}
           maxLength={EXAM_CONDITION_NAME_MAX}

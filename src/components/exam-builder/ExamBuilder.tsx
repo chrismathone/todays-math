@@ -32,6 +32,7 @@ import {
 import sc from "./SavedConditions.module.css";
 import ScopePicker from "./ScopePicker";
 import ScopeSequencePicker from "./ScopeSequencePicker";
+import ScopeSplit from "./ScopeSplit";
 import QuickConditions from "./QuickConditions";
 import {
   QUESTION_FORMATS,
@@ -351,7 +352,7 @@ export default function ExamBuilder<T>({
     // 끌어내려 2단계 오른쪽 열이 머리(담은 문항 · 단추 줄)를 지나친 채 열렸다(운영 2026-10-20 실측 653px).
     rootRef.current
       ?.querySelectorAll<HTMLElement>(
-        "[data-scope-layout] > *, [data-review-layout] > *",
+        "[data-scope-scroll], [data-review-layout] > *",
       )
       .forEach((column) => column.scrollTo?.({ top: 0 }));
     const top = rootRef.current?.getBoundingClientRect().top ?? 0;
@@ -1358,6 +1359,217 @@ export default function ExamBuilder<T>({
     </nav>
   );
 
+  const scopeReviewLabel = source.requireScopeCounts
+    ? "문항 검토로"
+    : "문항 검토 →";
+  const scopeRequested = applied.total ?? requested;
+  const scopeEstimated = valid ? requested : null;
+  const scopeMissing =
+    scopeEstimated === null
+      ? null
+      : Math.max(0, scopeRequested - scopeEstimated);
+  const scopeFooterNote =
+    requested > maxQuestions
+      ? `최대 ${maxQuestions}문항으로 맞춰 주세요.`
+      : questions.length
+        ? "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다."
+        : conditions
+          ? "고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."
+          : `최대 ${maxQuestions}문항`;
+  const scopeFooter = (
+    <footer
+      className={source.requireScopeCounts ? s.scopeFooter : s.panelFooter}
+    >
+      {source.requireScopeCounts ? (
+        <>
+          {scopeReason && (
+            <p
+              id={`${uid}-scope-reason`}
+              className={s.scopeReason}
+              role="status"
+            >
+              {scopeReason}
+            </p>
+          )}
+          <dl className={s.scopeMetrics} aria-label="문항 수 요약">
+            <div>
+              <dt>요청</dt>
+              <dd>{scopeRequested}</dd>
+            </div>
+            <div>
+              <dt>예상</dt>
+              <dd>{scopeEstimated ?? "–"}</dd>
+            </div>
+            <div data-short={scopeMissing !== null && scopeMissing > 0}>
+              <dt>부족</dt>
+              <dd>{scopeMissing ?? "–"}</dd>
+            </div>
+          </dl>
+          <div className={s.scopeFooterNotes}>
+            {conditions && (
+              <small>모자란 범위는 다른 범위에서 채우지 않습니다.</small>
+            )}
+            <small>{scopeFooterNote}</small>
+          </div>
+        </>
+      ) : (
+        <div className={s.compositionTotal}>
+          <strong>합계 {requested}문항</strong>
+          <small>{scopeFooterNote}</small>
+        </div>
+      )}
+      <div className={sc.footActions}>
+        {named && (
+          <button
+            type="button"
+            disabled={actionsDisabled || !allocations.length || saving}
+            onClick={() => setSaving(true)}
+          >
+            조건 저장
+          </button>
+        )}
+        <button
+          type="button"
+          className={s.primary}
+          disabled={actionsDisabled || !valid}
+          aria-describedby={
+            source.requireScopeCounts && scopeReason
+              ? `${uid}-scope-reason`
+              : undefined
+          }
+          onClick={() => void run("compose")}
+        >
+          {busy ? "준비 중…" : scopeReviewLabel}
+        </button>
+      </div>
+    </footer>
+  );
+  const saveConditionBox = step === "scope" &&
+    named &&
+    saving &&
+    allocations.length > 0 && (
+      <SaveConditionBox
+        defaultName={title.trim()}
+        contents={currentCondition("", named.selection)}
+        items={saved?.items ?? []}
+        tiers={conditions!.ladder}
+        onCancel={() => setSaving(false)}
+        onSave={async (name, replace) => {
+          const result = await named.client.save(
+            currentCondition(name, named.selection),
+            replace,
+          );
+          setSaved((current) => ({
+            items: byLastUse([
+              result,
+              ...(current?.items ?? []).filter(
+                (entry) => entry.id !== result.id,
+              ),
+            ]),
+          }));
+          setSaving(false);
+        }}
+      />
+    );
+  const scopePickerId = `${uid}-scope-picker`;
+  const scopeSplit = source.requireScopeCounts && (
+    <ScopeSplit
+      pickerId={scopePickerId}
+      focusRef={scopeRef}
+      picker={
+        <ScopeSequencePicker
+          id={scopePickerId}
+          navigation={source.scopeNavigation}
+          onBrowse={browseScopes}
+          retryRequest={retry}
+          scopes={scopes}
+          selected={allocations.map((row) => row.scopeId)}
+          initialGroup={initialGroup}
+          restoreRequest={scopeRestoreRequest}
+          disabled={actionsDisabled}
+          loading={scopeLoading || (!loaded && scopes.length === 0)}
+          error={
+            loaded?.error ||
+            (scopeRestoreError?.source === source
+              ? scopeRestoreError.message
+              : undefined)
+          }
+          onRetry={() => {
+            setLoadedList([]);
+            setRetry((value) => value + 1);
+          }}
+          onChange={chooseScopes}
+        />
+      }
+      conditions={
+        <section
+          className={`${s.panel} ${s.scopeConditions}`}
+          aria-label="구성 조건"
+        >
+          <header
+            className={s.panelHeader}
+            data-compose-summary={conditions ? "" : undefined}
+          >
+            <h2>구성 조건</h2>
+            {conditions && (
+              <button
+                type="button"
+                ref={conditionsOpener}
+                disabled={actionsDisabled}
+                onClick={() => setConditionsOpen(true)}
+              >
+                전체 조건
+              </button>
+            )}
+          </header>
+          <div
+            data-scope-scroll
+            className={s.scopeCardBody}
+            role="region"
+            aria-label="조건 입력"
+            tabIndex={0}
+          >
+            {saveConditionBox}
+            {conditions && (
+              <QuickConditions
+                value={applied}
+                total={requested}
+                reasoningHref={
+                  selectedScopes.length === allocations.length &&
+                  applied.total !== null &&
+                  applied.total > requested
+                    ? source.reasoningHref?.(selectedScopes)
+                    : undefined
+                }
+                capacity={
+                  selectedScopes.length > 0 &&
+                  selectedScopes.length === allocations.length &&
+                  selectedScopes.every((s) => s.count !== undefined)
+                    ? {
+                        limit: selectedScopes.reduce(
+                          (sum, scope) => sum + (scope.count ?? 0),
+                          0,
+                        ),
+                        distinct: selectedScopes.every(
+                          (s) => s.countUnit === "갈래",
+                        ),
+                      }
+                    : undefined
+                }
+                ladder={conditions.ladder}
+                recentDays={conditions.recentDays}
+                disabled={actionsDisabled}
+                sourceControls={scopeControls}
+                onChange={quickChange}
+              />
+            )}
+          </div>
+          {scopeFooter}
+        </section>
+      }
+    />
+  );
+
   return (
     <section
       ref={rootRef}
@@ -1459,62 +1671,41 @@ export default function ExamBuilder<T>({
             />
           )}
           <div
-            data-scope-layout
-            className={`${s.layout} ${source.requireScopeCounts ? s.sequenceLayout : ""}`}
+            data-scope-layout={source.requireScopeCounts ? undefined : ""}
+            className={source.requireScopeCounts ? s.scopeStack : s.layout}
           >
-            {source.requireScopeCounts ? (
-              <ScopeSequencePicker
-                navigation={source.scopeNavigation}
-                onBrowse={browseScopes}
-                retryRequest={retry}
-                scopes={scopes}
-                selected={allocations.map((row) => row.scopeId)}
-                initialGroup={initialGroup}
-                restoreRequest={scopeRestoreRequest}
-                disabled={actionsDisabled}
-                controls={scopeControls}
-                loading={scopeLoading || (!loaded && scopes.length === 0)}
-                error={
-                  loaded?.error ||
-                  (scopeRestoreError?.source === source
-                    ? scopeRestoreError.message
-                    : undefined)
-                }
-                onRetry={() => {
-                  setLoadedList([]);
-                  setRetry((value) => value + 1);
-                }}
-                onChange={chooseScopes}
-              />
-            ) : (
-              !scopeLoading &&
-              !loaded?.error &&
-              scopes.length > 0 && (
-                <ScopePicker
-                  scopes={scopes}
-                  selected={allocations.map((row) => row.scopeId)}
-                  initialGroup={initialGroup}
-                  requireCounts={source.requireScopeCounts}
-                  disabled={actionsDisabled}
-                  onChange={chooseScopes}
-                />
-              )
-            )}
+            {source.requireScopeCounts
+              ? scopeSplit
+              : !scopeLoading &&
+                !loaded?.error &&
+                scopes.length > 0 && (
+                  <ScopePicker
+                    scopes={scopes}
+                    selected={allocations.map((row) => row.scopeId)}
+                    initialGroup={initialGroup}
+                    requireCounts={source.requireScopeCounts}
+                    disabled={actionsDisabled}
+                    onChange={chooseScopes}
+                  />
+                )}
             <section
               className={`${s.panel} ${source.requireScopeCounts ? s.sequenceComposition : ""}`}
-              ref={scopeRef}
+              ref={source.requireScopeCounts ? undefined : scopeRef}
               tabIndex={-1}
               aria-label="출제 구성표"
             >
               <header className={s.panelHeader}>
-                <strong>
-                  출제 범위{" "}
-                  {source.requireScopeCounts ? (
-                    `· ${allocations.length}개`
-                  ) : (
+                {source.requireScopeCounts ? (
+                  <>
+                    <h2>차시별 배정표</h2>
+                    <small>{allocations.length}차시 선택</small>
+                  </>
+                ) : (
+                  <strong>
+                    출제 범위{" "}
                     <span className={s.badge}>{allocations.length}개 선택</span>
-                  )}
-                </strong>
+                  </strong>
+                )}
                 <span className={s.summary}>
                   {selectedScopes
                     .slice(0, 2)
@@ -1529,6 +1720,7 @@ export default function ExamBuilder<T>({
                 <ApplyReport
                   report={applyReport}
                   hasQuestions={!!questions.length}
+                  reviewLabel={scopeReviewLabel}
                 />
               )}
               {unavailableRestored > 0 && (
@@ -1893,136 +2085,8 @@ export default function ExamBuilder<T>({
                       : "선택할 출제 범위가 없습니다. 등록된 자료를 확인해 주세요."}
                 </p>
               )}
-              {conditions && source.requireScopeCounts && (
-                <>
-                  <QuickConditions
-                    value={applied}
-                    total={requested}
-                    reasoningHref={
-                      selectedScopes.length === allocations.length &&
-                      applied.total !== null &&
-                      applied.total > requested
-                        ? source.reasoningHref?.(selectedScopes)
-                        : undefined
-                    }
-                    capacity={
-                      selectedScopes.length > 0 &&
-                      selectedScopes.length === allocations.length &&
-                      selectedScopes.every((s) => s.count !== undefined)
-                        ? {
-                            limit: selectedScopes.reduce(
-                              (sum, scope) => sum + (scope.count ?? 0),
-                              0,
-                            ),
-                            distinct: selectedScopes.every(
-                              (s) => s.countUnit === "갈래",
-                            ),
-                          }
-                        : undefined
-                    }
-                    ladder={conditions.ladder}
-                    recentDays={conditions.recentDays}
-                    disabled={actionsDisabled}
-                    onChange={quickChange}
-                  />
-                  <div className={s.quickSummary} data-compose-summary>
-                    <span>
-                      {requested}문항 · {allocations.length}범위
-                    </span>
-                    <button
-                      type="button"
-                      ref={conditionsOpener}
-                      disabled={actionsDisabled}
-                      onClick={() => setConditionsOpen(true)}
-                    >
-                      구성 조건
-                    </button>
-                  </div>
-                  <p className={s.conditionNote}>
-                    모자란 범위는 다른 범위에서 채우지 않습니다.
-                  </p>
-                </>
-              )}
-              {source.requireScopeCounts && scopeReason && (
-                <p id={`${uid}-scope-reason`} className={s.error} role="status">
-                  {scopeReason}
-                </p>
-              )}
-              <footer className={s.panelFooter}>
-                <div className={s.compositionTotal}>
-                  {source.requireScopeCounts ? (
-                    <>
-                      <span>구성할 문항</span>
-                      <strong>
-                        {requested}
-                        <small>문항</small>
-                      </strong>
-                      <span>선택한 범위 {allocations.length}개</span>
-                    </>
-                  ) : (
-                    <strong>합계 {requested}문항</strong>
-                  )}
-                  <small>
-                    {requested > maxQuestions
-                      ? `최대 ${maxQuestions}문항으로 맞춰 주세요.`
-                      : questions.length
-                        ? "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다."
-                        : conditions
-                          ? "고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."
-                          : `최대 ${maxQuestions}문항`}
-                  </small>
-                </div>
-                <div className={sc.footActions}>
-                  {named && (
-                    <button
-                      type="button"
-                      disabled={
-                        actionsDisabled || !allocations.length || saving
-                      }
-                      onClick={() => setSaving(true)}
-                    >
-                      조건 저장
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={s.primary}
-                    disabled={actionsDisabled || !valid}
-                    aria-describedby={
-                      source.requireScopeCounts && scopeReason
-                        ? `${uid}-scope-reason`
-                        : undefined
-                    }
-                    onClick={() => void run("compose")}
-                  >
-                    {busy ? "준비 중…" : "문항 검토 →"}
-                  </button>
-                </div>
-              </footer>
-              {named && saving && allocations.length > 0 && (
-                <SaveConditionBox
-                  defaultName={title.trim()}
-                  contents={currentCondition("", named.selection)}
-                  items={saved?.items ?? []}
-                  tiers={conditions!.ladder}
-                  onCancel={() => setSaving(false)}
-                  onSave={async (name, replace) => {
-                    const result = await named.client.save(
-                      currentCondition(name, named.selection),
-                      replace,
-                    );
-                    setSaved((current) => ({
-                      items: byLastUse([
-                        result,
-                        ...(current?.items ?? []).filter(
-                          (entry) => entry.id !== result.id,
-                        ),
-                      ]),
-                    }));
-                    setSaving(false);
-                  }}
-                />
-              )}
+              {!source.requireScopeCounts && scopeFooter}
+              {!source.requireScopeCounts && saveConditionBox}
             </section>
           </div>
         </div>
