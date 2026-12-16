@@ -13,14 +13,22 @@ async function get(
 ) {
   try {
     const { binding } = await verifyReceiverRequest(request);
-    if (new URL(request.url).searchParams.get("bindingId") !== binding.id)
+    const params = new URL(request.url).searchParams;
+    if (params.get("bindingId") !== binding.id)
       throw new EywaAccessError("binding_mismatch");
     return Response.json(
-      await resultDay(binding.id, (await context.params).date),
+      await resultDay(
+        binding.id,
+        (await context.params).date,
+        params.get("diagnostics") === "1",
+      ),
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
     return receiverFailure(error);
   }
 }
-export const GET = withErrorLog("/api/integrations/eywa/v2/results/[date]", get);
+export const GET = withErrorLog(
+  "/api/integrations/eywa/v2/results/[date]",
+  get,
+);

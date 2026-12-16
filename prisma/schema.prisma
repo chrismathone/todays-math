@@ -1533,6 +1533,8 @@ model AnalysisReport {
   difficultyDistribution Json     @map("difficulty_distribution") @db.JsonB
   /// 복습 추천 단원 id 배열 — 정답률 낮은 순 최대 3개(잠정 기준선 60%)
   recommendedUnits       String[] @map("recommended_units")
+  /// 문항 분류와 실제 채점 결과를 함께 보관한 확정본. 옛 결과는 NULL.
+  questionDiagnostics    Json?    @map("question_diagnostics") @db.JsonB
 
   createdAt DateTime @default(now()) @map("created_at")
 

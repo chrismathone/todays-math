@@ -119,6 +119,89 @@ describe("[T7.19] 🔴 중복 응답으로 이중 채점되지 않는다", () =>
 });
 
 describe("[T7.1] POST /api/tests/{id}/submit — 자동 채점 + 예상 점수 산출", () => {
+  it("stores the item diagnostic snapshot with the score without changing the public response", async () => {
+    const rows = await db.testProblem.findMany({
+      where: { testId: TEST_RESULT_FIXTURE_TEST_ID },
+      include: { problem: true, snapshot: true },
+    });
+    const unit = {
+      grade: "중1",
+      chapter: "3. 방정식",
+      section: "일차식의 뜻Ⅰ",
+    };
+    const questionRead = vi
+      .spyOn(db.testProblem, "findMany")
+      .mockResolvedValueOnce(
+        rows.map((row) => ({
+          ...row,
+          problem: {
+            ...row.problem,
+            unit,
+            metadata: {
+              contentDomain: "change_relation",
+              abilityDomain: "reasoning",
+              typeKey: "linear-repair",
+              details: { typeLabel: "일차식 조건 검토" },
+            },
+          },
+        })),
+      );
+    const createReport = vi.spyOn(db.analysisReport, "create");
+    try {
+      const response = await submitTestResult(
+        jsonRequest(submitUrl(TEST_RESULT_FIXTURE_TEST_ID), "POST", {
+          studentId: STUDENT_A,
+          answers: [
+            {
+              problemId: TEST_RESULT_PROBLEM_OBJECTIVE_CORRECT_ID,
+              selectedChoice: 2,
+              essayScore: null,
+              sequence: 30,
+            },
+            {
+              problemId: TEST_RESULT_PROBLEM_OBJECTIVE_WRONG_ID,
+              selectedChoice: 1,
+              essayScore: null,
+              sequence: 20,
+            },
+            {
+              problemId: TEST_RESULT_PROBLEM_ESSAY_ID,
+              selectedChoice: null,
+              essayScore: 75,
+              sequence: 10,
+            },
+          ],
+        }),
+        withId(TEST_RESULT_FIXTURE_TEST_ID),
+      );
+      expect(response.status).toBe(201);
+      const body = testResultSubmitResponseSchema.parse(await response.json());
+      expect(body.data.analysisReport).not.toHaveProperty(
+        "questionDiagnostics",
+      );
+      const essay = rows.find(
+        (row) => row.problemId === TEST_RESULT_PROBLEM_ESSAY_ID,
+      )!;
+      expect(createReport).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          questionDiagnostics: expect.arrayContaining([
+            expect.objectContaining({
+              problemId: essay.problemId,
+              sequence: essay.orderIndex,
+              unit,
+              abilityDomain: "reasoning",
+              typeLabel: "일차식 조건 검토",
+              earnedPoints: 60,
+              maxPoints: 80,
+            }),
+          ]),
+        }),
+      });
+    } finally {
+      createReport.mockRestore();
+      questionRead.mockRestore();
+    }
+  });
   it("객관식 정답/오답 + 서술형을 채점해 총점을 계산한다(오답 위주 -> 예상 점수는 위로 보정)", async () => {
     const res = await submitTestResult(
       jsonRequest(submitUrl(TEST_RESULT_FIXTURE_TEST_ID), "POST", {

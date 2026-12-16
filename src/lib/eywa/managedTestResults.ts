@@ -4,6 +4,10 @@ import { refreshManagedBinding } from "./managedAccounts";
 import { EywaAccessError } from "./managedPolicy";
 import { testKind, type RecentTestKind } from "./managedStudentRecentTests";
 import { maxPointsOf } from "@/lib/testResults/gradeAnswers";
+import {
+  diagnosticItemsSchema,
+  type EywaQuestionDiagnostics,
+} from "@/contracts/eywaQuestionDiagnostics.contract";
 
 /**
  * 에이와로 보내는 **채점 결과 피드**(2026-10-17 · 역방향 2단계). 에이와가 10분마다 끌어간다(pull) — 이쪽은 쓰지 않는다.
@@ -33,6 +37,7 @@ export interface TestResultRow {
   score: number | null;
   correctCount: number | null;
   takenAt: string;
+  diagnostics?: EywaQuestionDiagnostics;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -135,11 +140,17 @@ function digest(entries: string[]): string {
 
 // 행 모양을 바꾸면 버전을 올린다 — 지문이 바뀌어야 에이와가 이미 받은 날을 새 모양으로 다시 받는다(v2 = maxScore).
 const DIGEST_VERSION = "v2";
-function digestEntry(r: LatestResult, eywaStudentId: string) {
-  return `${DIGEST_VERSION}:${r.testId}:${eywaStudentId}:${r.id}`;
+function digestEntry(r: LatestResult, eywaStudentId: string, withDiagnostics: boolean) {
+  const version = withDiagnostics ? "v3-question-diagnostics" : DIGEST_VERSION;
+  return `${version}:${r.testId}:${eywaStudentId}:${r.id}`;
 }
 
-export async function resultDays(bindingId: string, fromText: string | null, toText: string | null) {
+export async function resultDays(
+  bindingId: string,
+  fromText: string | null,
+  toText: string | null,
+  withDiagnostics = false,
+) {
   const from = parseDate(fromText);
   const to = parseDate(toText);
   const span = (to.getTime() - from.getTime()) / 86_400_000;
@@ -150,7 +161,7 @@ export async function resultDays(bindingId: string, fromText: string | null, toT
   for (const r of latest) {
     const date = testDate.get(r.testId)!;
     const list = entries.get(date) ?? [];
-    list.push(digestEntry(r, students.get(r.studentId)!));
+    list.push(digestEntry(r, students.get(r.studentId)!, withDiagnostics));
     entries.set(date, list);
   }
   return {
@@ -163,7 +174,7 @@ export async function resultDays(bindingId: string, fromText: string | null, toT
   };
 }
 
-export async function resultDay(bindingId: string, dateText: string | null) {
+export async function resultDay(bindingId: string, dateText: string | null, withDiagnostics = false) {
   const date = parseDate(dateText);
   const { tests, latest, students } = await loadLatest(bindingId, date, date);
   if (latest.length === 0)
@@ -172,7 +183,7 @@ export async function resultDay(bindingId: string, dateText: string | null) {
   const testIds = usedTests.map((t) => t.id);
   const publicationIds = [...new Set(usedTests.flatMap((t) => (t.publicationId ? [t.publicationId] : [])))];
   const gradedIds = latest.filter((r) => !r.absent).map((r) => r.id);
-  const [classes, publications, units, problems, answers] = await Promise.all([
+  const [classes, publications, units, problems, answers, reports] = await Promise.all([
     db.class.findMany({
       where: { id: { in: [...new Set(usedTests.map((t) => t.classId))] } },
       select: { id: true, eywaClassId: true },
@@ -197,7 +208,14 @@ export async function resultDay(bindingId: string, dateText: string | null) {
           select: { testResultId: true, isCorrect: true },
         })
       : [],
+    withDiagnostics && gradedIds.length
+      ? db.analysisReport.findMany({
+          where: { testResultId: { in: gradedIds } },
+          select: { testResultId: true, questionDiagnostics: true },
+        })
+      : [],
   ]);
+  const reportByResult = new Map(reports.map((row) => [row.testResultId, row.questionDiagnostics]));
   const testById = new Map(usedTests.map((t) => [t.id, t]));
   const classById = new Map(classes.map((c) => [c.id, c.eywaClassId]));
   const publicationById = new Map(publications.map((p) => [p.id, p]));
@@ -220,6 +238,7 @@ export async function resultDay(bindingId: string, dateText: string | null) {
   const rows: TestResultRow[] = latest.map((r) => {
     const t = testById.get(r.testId)!;
     const publication = t.publicationId ? publicationById.get(t.publicationId) : undefined;
+    const items = diagnosticItemsSchema.safeParse(reportByResult.get(r.id)).data;
     return {
       sourceTestId: t.id,
       sourceStudentId: students.get(r.studentId)!,
@@ -235,13 +254,16 @@ export async function resultDay(bindingId: string, dateText: string | null) {
       score: r.absent ? null : r.score,
       correctCount: r.absent || !answered.has(r.id) ? null : (correct.get(r.id) ?? 0),
       takenAt: r.takenAt.toISOString(),
+      ...(!r.absent && items && {
+        diagnostics: { version: 1 as const, sourceResultId: r.id, items },
+      }),
     };
   });
   rows.sort((a, b) => a.sourceTestId.localeCompare(b.sourceTestId) || a.sourceStudentId.localeCompare(b.sourceStudentId));
   return {
     bindingId,
     date: day(date),
-    sha256: digest(latest.map((r) => digestEntry(r, students.get(r.studentId)!))),
+    sha256: digest(latest.map((r) => digestEntry(r, students.get(r.studentId)!, withDiagnostics))),
     rows,
   };
 }

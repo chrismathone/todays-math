@@ -124,6 +124,50 @@ describe("test result feed to aywa (2026-10-17)", () => {
     expect(after.rows.find((r) => r.sourceStudentId === "src-s1" && r.sourceTestId === "daily")).toMatchObject({ score: 100, correctCount: null });
   });
 
+  it("exports only versioned graded snapshots for the signed diagnostics feed", async () => {
+    const items = [
+      {
+        problemId: "af1e8df3-0ddf-457e-99e6-4fc166fc4563",
+        problemCode: "J10302-A02-001",
+        sequence: 0,
+        unit: { grade: "중1", chapter: "3. 방정식", section: "일차식의 뜻Ⅰ" },
+        difficulty: "심화하",
+        contentDomain: "change_relation",
+        abilityDomain: "reasoning",
+        typeKey: "linear-repair",
+        correct: false,
+        earnedPoints: 2.5,
+        maxPoints: 5,
+      },
+    ];
+    const sourceResultId = "d35a50ce-0044-411b-833c-004fb12ea159";
+    fixture.tables.testResult[0].id = sourceResultId;
+    const findMany = vi.fn().mockResolvedValue([
+      { testResultId: sourceResultId, questionDiagnostics: items },
+      { testResultId: "r3", questionDiagnostics: null },
+    ]);
+    state.db = { ...fixture.tx, analysisReport: { findMany } };
+    const legacy = await resultDay("binding", "2026-10-15");
+    expect(findMany).not.toHaveBeenCalled();
+    expect(legacy.rows.every((row) => !("diagnostics" in row))).toBe(true);
+
+    const detailed = await resultDay("binding", "2026-10-15", true);
+    const index = await resultDays("binding", "2026-10-15", "2026-10-15", true);
+    expect(index.days[0].sha256).toBe(detailed.sha256);
+    expect(detailed.sha256).not.toBe(legacy.sha256);
+    expect(findMany).toHaveBeenCalledWith({
+      where: { testResultId: { in: [sourceResultId, "r3"] } },
+      select: { testResultId: true, questionDiagnostics: true },
+    });
+    expect(detailed.rows[0].diagnostics).toEqual({
+      version: 1,
+      sourceResultId,
+      items,
+    });
+    expect(detailed.rows[1]).not.toHaveProperty("diagnostics");
+    expect(detailed.rows[2]).not.toHaveProperty("diagnostics");
+  });
+
   it("an empty day is a real empty list with the empty digest", async () => {
     const day = await resultDay("binding", "2026-10-10");
     expect(day.rows).toEqual([]);
