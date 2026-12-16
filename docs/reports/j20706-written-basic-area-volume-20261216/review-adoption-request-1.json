@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-similarity-area-equal-total-border"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "eb87978f4ddd65ad859b11d7a0d16dad052eeee2e152ee9c4372ef37112d810b",
+  "itemIds": [
+    "exam-study:3463d9a24941a178c5c7db7a4d90dda3"
+  ]
+}
