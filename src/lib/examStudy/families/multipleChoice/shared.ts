@@ -26,6 +26,7 @@ export type NumericFamily = {
   difficulty: Exclude<Difficulty, "연산">;
   recipeScopedVersion?: true;
   directSelectionOnly?: true;
+  instructional?: ExamStudyFamily["instructional"];
   basis: string;
   choiceUnit?: string;
   figure?: "figure-v2" | "elem-1";
@@ -62,6 +63,7 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
       recipeScopedVersion: true,
     }),
     ...(config.directSelectionOnly && { directSelectionOnly: true }),
+    ...(config.instructional && { instructional: config.instructional }),
     fulfills: [],
     formats: ["객관식"],
     difficulties: [config.difficulty],

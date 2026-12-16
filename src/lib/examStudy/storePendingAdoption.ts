@@ -7,6 +7,8 @@ import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { APP_VISIBLE_PROBLEM_POOL } from "@/lib/problemVisibility";
 import type { Difficulty } from "@/contracts/difficulty";
+import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
+import { storeProblemMetadata } from "@/lib/problem/metadata/store";
 
 export class PendingAdoptionConflict extends Error {}
 
@@ -28,6 +30,7 @@ export type PendingAdoptionItem = {
   figureSvg: string | null;
   actualFormat: "multiple_choice" | "descriptive";
   actualFormatDigest: string;
+  metadata: ProblemMetadata;
 };
 type Match = { id: string; externalId: string; same: boolean; status: string };
 
@@ -144,6 +147,13 @@ export async function storePendingAdoption(
         throw new PendingAdoptionConflict(
           "이미 보관한 문항의 내용이나 검수 상태가 달라졌습니다. 문제은행에서 확인해 주세요.",
         );
+      await storeProblemMetadata(
+        tx,
+        rows.map(({ externalId, metadata }) => ({
+          problemId: byId.get(externalId)!.id,
+          metadata,
+        })),
+      );
       return {
         created: created.size,
         existing: rows.length - created.size,

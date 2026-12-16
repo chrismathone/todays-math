@@ -1008,6 +1008,7 @@ model Problem {
   reports             ProblemReport[]
   reviewLogs          ProblemReviewLog[]
   basketItems         BasketItem[]
+  metadata            ProblemMetadata?
 
   // 자동 출제 조회 핵심 인덱스
   @@index([unitId, difficulty, reviewStatus, directUseAllowed])
@@ -1037,6 +1038,23 @@ model Problem {
   @@index([pool, unitId, actualFormat, problemCode, id], map: "problem_pool_unit_actual_format_code_id_idx")
   @@index([pool, sourceMaterialId, actualFormat, questionNumber, id], map: "problem_pool_material_actual_format_number_id_idx")
   @@map("problem")
+}
+
+model ProblemMetadata {
+  problemId     String   @id @map("problem_id") @db.Uuid
+  schemaVersion Int      @default(1) @map("schema_version")
+  contentDomain String?  @map("content_domain")
+  abilityDomain String?  @map("ability_domain")
+  typeKey       String?  @map("type_key")
+  provenance    String
+  details       Json
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([contentDomain, abilityDomain], map: "problem_metadata_domain_idx")
+  @@index([typeKey], map: "problem_metadata_type_key_idx")
+  @@map("problem_metadata")
 }
 
 // ─────────────────────────────────────────────

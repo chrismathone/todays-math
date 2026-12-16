@@ -22,6 +22,8 @@ import { loadReasoningCollections } from "./families/reasoning/collections";
 import { conceptsOfStrategy } from "./families/reasoning/concepts";
 import { REASONING_REQUIREMENT_ID } from "./families/reasoning/types";
 import { contentDigest, logicalKey, sha256 } from "./identity";
+import { examStudyItemMetadata } from "./problemMetadata";
+import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 
 type ReasoningIndex = ReadonlyMap<string, ExamStudyFamily>;
 
@@ -141,7 +143,11 @@ const bankText = problemSchema.pick({
   solution: true,
 });
 
-function prepareItem(item: ExamStudyItem, family: ExamStudyFamily) {
+function prepareItem(
+  item: ExamStudyItem,
+  family: ExamStudyFamily,
+  generation: Pick<ExamStudyGeneration, "engineVersion" | "manifestVersion">,
+) {
   const proof = verifyDraft(family, item);
   const parameters = family.canonicalParams(item);
   if (
@@ -183,8 +189,16 @@ function prepareItem(item: ExamStudyItem, family: ExamStudyFamily) {
   const actualFormat = classifyFormat(fields);
   if (actualFormat !== "descriptive")
     throw new Error("서술형 문항이 아닙니다.");
+  const unit = unitOf(family);
+  const metadata = examStudyItemMetadata(family, item, {
+    engineVersion: generation.engineVersion,
+    manifestVersion: generation.manifestVersion,
+    checks: proof.checks,
+  });
+  metadata.contentDomain = curriculumContentDomain(unit);
   return {
-    unit: unitOf(family),
+    unit,
+    metadata,
     // A different seed, selection, manifest or wording must not open a new
     // slot for the same givens. Any changed material conflicts on readback.
     externalId: `reasoning:${sha256([family.id, parameters])}`,
@@ -227,7 +241,7 @@ function prepareSelection(
       family.course !== recipe.course
     )
       throw new Error("고른 문항이 없습니다.");
-    return prepareItem(item, family);
+    return prepareItem(item, family, current);
   });
 }
 

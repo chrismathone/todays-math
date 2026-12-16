@@ -7,6 +7,15 @@ export const M1_EQUATION_SOLUTIONS_LOWER_STRATEGIES_MCQ = [
   nativeNumericChoice({
     key: "linked-inputs-for-two-equations",
     title: "서로 다른 두 입력을 대입해 두 방정식의 해 확인",
+    instructional: {
+      abilityDomain: "reasoning",
+      abilityEvidence: "두 등식을 동시에 참으로 만드는 첫 입력을 조건에 따라 선별한다.",
+      conceptLinks: [
+        { id: "m1-03-04-c4", role: "target" },
+        { id: "m1-03-01-c3", role: "prerequisite" },
+        { id: "m1-03-01-c5", role: "prerequisite" },
+      ],
+    },
     grade: "중1",
     section,
     difficulty: "심화하",
@@ -69,6 +78,15 @@ export const M1_EQUATION_SOLUTIONS_LOWER_STRATEGIES_MCQ = [
   nativeNumericChoice({
     key: "area-equation-root-with-positive-remaining-sides",
     title: "넓이 방정식의 해 중 남은 변이 양수인 값 찾기",
+    instructional: {
+      abilityDomain: "problem_solving",
+      abilityEvidence: "방정식의 해를 실제 직사각형이 성립하는 길이 조건으로 제한한다.",
+      conceptLinks: [
+        { id: "m1-03-04-c4", role: "target" },
+        { id: "e5-1-6-2-c2", role: "prerequisite" },
+        { id: "m1-02-04-c1", role: "prerequisite" },
+      ],
+    },
     grade: "중1",
     section,
     difficulty: "심화하",

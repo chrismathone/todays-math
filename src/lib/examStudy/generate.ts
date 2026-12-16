@@ -3,6 +3,7 @@ import {
   examStudyGenerateRequestSchema,
   type CanonicalParams,
   type ExamStudyDraft,
+  type ExamStudyEvidenceCheck,
   type ExamStudyFamily,
   type ExamStudyGenerateOptions,
   type ExamStudyGenerateRequest,
@@ -40,6 +41,7 @@ import {
   validateStudyFamilies,
 } from "./registryCore";
 import { REQUIREMENT_BY_ID } from "./requirements";
+import { examStudyItemMetadata } from "./problemMetadata";
 
 export class ExamStudyRequestError extends Error {
   readonly name = "ExamStudyRequestError";
@@ -155,6 +157,7 @@ function validateProfiles(profiles: readonly ExamStudyProfile[]): void {
 interface Candidate {
   family: ExamStudyFamily;
   draft: ExamStudyDraft;
+  checks: readonly ExamStudyEvidenceCheck[];
   params: CanonicalParams;
   levels: ReadonlyMap<StudyRequirementId, StudyCoverageLevel>;
   full: StudyRequirementId[];
@@ -463,6 +466,7 @@ export async function generateExamStudy(
         candidates.push({
           family,
           draft,
+          checks: verification.checks,
           params,
           levels,
           full: ids.filter((id) => levels.get(id) === "full"),
@@ -601,22 +605,30 @@ export async function generateExamStudy(
         DIFFICULTY_LADDER.indexOf(b.draft.difficulty),
     );
   }
-  const questions: ExamStudyItem[] = selected.map((c) => ({
-    ...c.draft,
-    parameters: c.params,
-    id: `exam-study:${sha256({ seedMaterial, logicalKey: c.key, content: c.digest }).slice(0, 32)}`,
-    familyId: c.family.id,
-    familyVersion: c.family.version,
-    title: c.family.title,
-    course: c.family.course,
-    unitSections: c.family.unitSections,
-    logicalKey: c.key,
-    contentDigest: c.digest,
-    seed: c.seed,
-    variant: c.variant,
-    requirements: c.full,
-    figureSvg: prepared.get(c.key) ?? null,
-  }));
+  const questions: ExamStudyItem[] = selected.map((c) => {
+    const item: ExamStudyItem = {
+      ...c.draft,
+      parameters: c.params,
+      id: `exam-study:${sha256({ seedMaterial, logicalKey: c.key, content: c.digest }).slice(0, 32)}`,
+      familyId: c.family.id,
+      familyVersion: c.family.version,
+      title: c.family.title,
+      course: c.family.course,
+      unitSections: c.family.unitSections,
+      logicalKey: c.key,
+      contentDigest: c.digest,
+      seed: c.seed,
+      variant: c.variant,
+      requirements: c.full,
+      figureSvg: prepared.get(c.key) ?? null,
+    };
+    item.metadata = examStudyItemMetadata(c.family, item, {
+      engineVersion: EXAM_STUDY_ENGINE_VERSION,
+      manifestVersion,
+      checks: c.checks,
+    });
+    return item;
+  });
   const requirements = quotas.map((q) => {
     const delivered = fullDelivered(selected, q.id);
     const levels = selected

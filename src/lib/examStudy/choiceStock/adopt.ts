@@ -278,6 +278,7 @@ export async function storeChoiceStockAdoption(
     actualFormat,
     selectionFamilyKey,
     figureSpec,
+    metadata,
   } of entries) {
     let figureSvg = null;
     if (figureSpec) {
@@ -307,6 +308,7 @@ export async function storeChoiceStockAdoption(
       ...facts,
       externalId: id,
       unit,
+      metadata,
       difficulty: body.difficulty,
       figureSvg,
       actualFormat,

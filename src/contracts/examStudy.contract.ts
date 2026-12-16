@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DIFFICULTY_LADDER, type Difficulty } from "./difficulty";
 import type { NativeRubric } from "./nativeDescriptive.contract";
+import type { ProblemMetadata } from "./problemMetadata.contract";
 
 /** School-independent mathematical demands; school names never enter this vocabulary. */
 export const STUDY_REQUIREMENT_IDS = [
@@ -159,6 +160,13 @@ export interface ExamStudyFamily {
       }
     | { kind: "sampled"; description: string; maxAttempts: number };
   evidence?: ExamStudyEvidence;
+  /** Author-supplied classification when the task's method establishes it. */
+  instructional?: {
+    abilityDomain?: NonNullable<ProblemMetadata["abilityDomain"]>;
+    abilityEvidence?: string;
+    typeKey?: string;
+    conceptLinks?: ProblemMetadata["details"]["conceptLinks"];
+  };
   generate(seed: number, variant: number): ExamStudyDraft;
   canonicalParams(item: ExamStudyDraft): CanonicalParams;
   /** Independent checks read the printed task/spec; generator answer/facts are not an oracle. */
@@ -255,6 +263,8 @@ export interface ExamStudyItem extends ExamStudyDraft {
   variant: number;
   requirements: readonly StudyRequirementId[];
   figureSvg: string | null;
+  /** Added to generated output without changing the mathematical replay identity. */
+  metadata?: ProblemMetadata;
 }
 
 export interface ExamStudyRequirementResult {

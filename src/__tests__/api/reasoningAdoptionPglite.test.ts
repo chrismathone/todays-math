@@ -101,6 +101,9 @@ function adapter(client: Client) {
   return {
     $queryRaw: (sql: Prisma.Sql) =>
       bindPrismaPglite(client).query(sql.text, sql.values),
+    $executeRaw: async (sql: Prisma.Sql) => {
+      await bindPrismaPglite(client).query(sql.text, sql.values);
+    },
     problem: {
       // Only the existing review-status endpoint uses this Prisma model call.
       async update({ where, data }: ById & { data: { reviewStatus: string } }) {
@@ -293,6 +296,23 @@ it.skipIf(!stockManifest)(
           [row!.unit.grade, row!.unit.chapter, row!.unit.section].join("::"),
         ).toBe(expected.lessonKey);
         expect(problemIneligibleCode(row!)).toBe("notApproved");
+        const metadata = await pg.query(
+          "SELECT content_domain, ability_domain, type_key, provenance, details FROM public.problem_metadata WHERE problem_id=$1::uuid",
+          [row!.id],
+        );
+        expect(metadata.rows).toEqual([
+          {
+            content_domain: selected[index].metadata.contentDomain,
+            ability_domain: "reasoning",
+            type_key: selected[index].metadata.typeKey,
+            provenance: "engine",
+            details: selected[index].metadata.details,
+          },
+        ]);
+        expect(selected[index].metadata.details.rubric).toBeDefined();
+        expect(
+          selected[index].metadata.details.conceptLinks?.length,
+        ).toBeGreaterThan(0);
         expect(await bankPage(row!.unitId, true)).toContainEqual({
           id: row!.id,
         });
