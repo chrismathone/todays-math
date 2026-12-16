@@ -1,0 +1,511 @@
+{
+  "asOf": "2026-12-16T01:10:01.045Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J10201",
+      "section": "정수와 유리수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 10
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 175
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 183
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 114
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 116
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 18
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 18
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 360
+    },
+    {
+      "code": "J10202",
+      "section": "수의 대소관계",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 23
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 30
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 117
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 139
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 111
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 110
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 28
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 6
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 166
+    },
+    {
+      "code": "J10203",
+      "section": "유리수의 덧셈과 뺄셈",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 58
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 549
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 93
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 107
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 118
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 105
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 11
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 40
+    },
+    {
+      "code": "J10204",
+      "section": "유리수의 곱셈",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 80
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 325
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 82
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 135
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 114
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 103
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 40
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 49
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 4
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 11
+    },
+    {
+      "code": "J10205",
+      "section": "유리수의 나눗셈",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 22
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 192
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 64
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 151
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 134
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 126
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 44
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 56
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 8
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 43
+    }
+  ]
+}

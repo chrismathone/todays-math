@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T01:10:27.417Z",
+  "lesson": "J10202",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 601,
+  "rowsByDifficulty": {
+    "연산": 53,
+    "기본": 261,
+    "응용": 222,
+    "심화하": 31,
+    "심화중": 27,
+    "심화상": 7
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 456,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+        "oppositeAndStepFirstStop": true,
+        "retainNegativeIncreasingMagnitudes": false
+      },
+      {
+        "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+        "oppositeAndStepFirstStop": false,
+        "retainNegativeIncreasingMagnitudes": true
+      }
+    ],
+    "matches": {
+      "oppositeAndStepFirstStop": 0,
+      "retainNegativeIncreasingMagnitudes": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:first-stop-before-opposite-and-step",
+      "attempts": 1024,
+      "comparedTo": 601,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:retain-negative-with-increasing-magnitudes",
+      "attempts": 1024,
+      "comparedTo": 601,
+      "hits": 0
+    }
+  ]
+}
