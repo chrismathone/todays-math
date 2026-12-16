@@ -18,6 +18,7 @@ import {
 } from "@/lib/textbook/server/http";
 
 export const runtime = "nodejs";
+export const maxDuration = 300;
 
 type Context = { params: Promise<{ editionId: string }> };
 

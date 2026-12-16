@@ -15,6 +15,7 @@ import {
   renderTextbookChunk,
   TEXTBOOK_CHUNK_MAX_PAGES,
 } from "@/lib/textbook/render/server";
+import { planMeasuredTextbookChunks } from "@/lib/textbook/render/chunkPlan.server";
 import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
 import { textbookPageFlowEnabled } from "@/lib/textbook/render/versions";
 import { QUICK_CREATE_COMPONENT_LIST } from "@/components/textbook/quickCreateComponentList";
@@ -87,7 +88,20 @@ async function runCase(
       problemType: snapshot.problemType,
     };
   });
-  const chunks = codexRenderer.planChunks!(exchange);
+  const publicationContract =
+    process.env.TEXTBOOK_THREE_EDITIONS === "on" ? 2 : 1;
+  const chunks = pageFlow
+    ? await planMeasuredTextbookChunks(
+        {
+          exchange,
+          readAsset,
+          officialOrigin: "https://textbook.invalid",
+          publicationContract:
+            process.env.TEXTBOOK_THREE_EDITIONS === "on" ? 2 : 1,
+        },
+        browser,
+      )
+    : codexRenderer.planChunks!(exchange);
   let next = 1;
   const base = {
     exchange,
@@ -198,6 +212,14 @@ async function runCase(
               components: candidates,
               joinedHeadings: page.blocks.filter((block) => block.inlineHeading)
                 .length,
+              joins: page.blocks.flatMap((placement, offset) => {
+                if (!placement.inlineHeading) return [];
+                const activity = owners.get(placement.blockId);
+                const preceding = page.blocks
+                  .slice(0, offset)
+                  .flatMap(({ blockId }) => owners.get(blockId) ?? []);
+                return [{ activity, preceding: [...new Set(preceding)] }];
+              }),
             }
           : {}),
         section: page.sectionTitle,
@@ -231,6 +253,7 @@ async function runCase(
   const result = {
     ...spec,
     scope,
+    publicationContract,
     problemCount: made.problemCount,
     ...(made.pageFill ? { exerciseFill: made.pageFill } : {}),
     warnings: made.warnings,

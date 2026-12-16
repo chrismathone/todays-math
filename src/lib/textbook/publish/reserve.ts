@@ -1,6 +1,6 @@
 /**
- * 발행 예약 — 한 트랜잭션. 판본을 잠그지 않는다: 여기서 적어 두는 것은 «이 집계 revision 을 조판한다»는 약속이고,
- * 확정이 그 값이 그대로인지를 본다. 중간에 죽어도 판본은 초안 그대로다.
+ * 발행 예약 — 필요한 지면 실측은 잠금 없이 하고, 같은 집계 revision 을 트랜잭션에서 잠가 확인한다.
+ * 확정도 그 값이 그대로인지를 본다. 중간에 죽어도 판본은 초안 그대로다.
  *
  * 차례: 집계 revision 확인 → 사전 검사(막는 사유가 있으면 422) → 안 쓰는 개념 정리 · 개념 굳히기 →
  *       조판기 판 적기 → QR 예약(놓인 배치 · 놓인 개념마다 하나, 있던 예약은 그대로 쓴다) → 조판 걸음 만들기.
@@ -13,7 +13,13 @@ import { randomBytes, randomUUID } from "node:crypto";
 import type { TextbookPublishJob } from "@/contracts/textbook.contract";
 import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
 
-import { type TextbookActor, requireOwnedDraft } from "../access";
+import {
+  type TextbookActor,
+  requireOwnedDraft,
+  requireOwnedEdition,
+} from "../access";
+import { canonicalHash } from "../hash.server";
+import { editionAssetReader, manuscriptIssuesOf } from "./step";
 import { aggregateRevision } from "../server/editions";
 import { lectureQrPolicy } from "../lectureChecks";
 import {
@@ -35,6 +41,7 @@ import { collectPreflight } from "./preflight";
 import type { PublishDeps } from "./rendererAdapter";
 import {
   TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
   isTextbookPageFlowTemplate,
 } from "../render/versions";
@@ -161,6 +168,49 @@ async function reserveQrTargets(
 const LIVE_ELSEWHERE =
   "다른 창에서 이 교재의 PDF를 만들고 있습니다. 새로 고치면 그 조판이 이어집니다.";
 
+async function replayedPublish(
+  sql: TextbookSql,
+  actor: TextbookActor,
+  editionId: string,
+  requestId: string,
+  bodyHash: string,
+): Promise<TextbookPublishJob | undefined> {
+  const [existing] = await sql.query<{
+    operation: string;
+    editionId: string | null;
+    bodyHash: string;
+  }>(
+    `SELECT "operation", "edition_id" AS "editionId", "body_hash" AS "bodyHash" FROM "textbook_request"
+      WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid`,
+    [actor.id, requestId],
+  );
+  if (!existing) return;
+  if (
+    existing.operation !== PUBLISH_OPERATION ||
+    existing.editionId !== editionId ||
+    existing.bodyHash !== bodyHash
+  )
+    throw conflict(
+      "같은 요청 번호가 다른 내용에 쓰였습니다. 새로 고친 뒤 다시 시도해 주세요.",
+    );
+  return publishJob(
+    sql,
+    await loadPublishRequest(sql, actor.id, editionId, requestId),
+    true,
+  );
+}
+
+async function livePublish(sql: TextbookSql, editionId: string) {
+  const [live] = await sql.query<{ requestId: string }>(
+    `SELECT r."request_id" AS "requestId"
+       FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
+      WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
+      ORDER BY r."updated_at" DESC LIMIT 1`,
+    [editionId],
+  );
+  return live;
+}
+
 export async function reservePublish(
   db: TextbookDb,
   actor: TextbookActor,
@@ -180,37 +230,97 @@ export async function reservePublish(
       "INTERNAL_ERROR",
       deps.renderer.unavailableReason,
     );
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.query<{
-      operation: string;
-      editionId: string | null;
-      bodyHash: string;
-    }>(
-      `SELECT "operation", "edition_id" AS "editionId", "body_hash" AS "bodyHash" FROM "textbook_request"
-        WHERE "user_id" = $1::uuid AND "request_id" = $2::uuid`,
-      [actor.id, input.requestId],
+  const measuredFlow =
+    deps.renderer.templateVersion === TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION;
+  const publicationContract = deps.publicationContract ?? 1;
+  let measured:
+    { chunks: number[][]; exportedAt: string; fingerprint: string } | undefined;
+  if (measuredFlow) {
+    const replay = await replayedPublish(
+      db,
+      actor,
+      editionId,
+      input.requestId,
+      bodyHash,
     );
-    if (existing) {
-      if (
-        existing.operation !== PUBLISH_OPERATION ||
-        existing.editionId !== editionId ||
-        existing.bodyHash !== bodyHash
-      )
-        throw conflict(
-          "같은 요청 번호가 다른 내용에 쓰였습니다. 새로 고친 뒤 다시 시도해 주세요.",
-        );
-      return publishJob(
-        tx,
-        await loadPublishRequest(tx, actor.id, editionId, input.requestId),
-        true,
+    if (replay) return replay;
+    const access = await requireOwnedEdition(db, actor, editionId);
+    const live = await livePublish(db, editionId);
+    if (live?.requestId === input.requestId) {
+      const raced = await replayedPublish(
+        db,
+        actor,
+        editionId,
+        input.requestId,
+        bodyHash,
       );
+      if (raced) return raced;
     }
+    if (live && live.requestId !== input.seenOpenRequestId)
+      throw conflict(LIVE_ELSEWHERE, { openRequestId: live.requestId });
+    if (access.status !== "draft") throw conflict("초안만 발행할 수 있습니다.");
+    if (access.revision !== input.expectedRevision)
+      throw revisionMismatch("판본", access.revision);
+    if (
+      !deps.renderer.planMeasuredChunks ||
+      (publicationContract === 2 && !deps.renderer.renderSolutions)
+    )
+      throw new TextbookError(
+        503,
+        "INTERNAL_ERROR",
+        "쪽 채움 판본을 조판할 수 없습니다.",
+      );
+    const exportedAt = deps.now().toISOString();
+    const preflight = await collectPreflight(db, editionId, deps, exportedAt);
+    if (preflight.issues.some((entry) => entry.severity === "error"))
+      throw new TextbookError(
+        422,
+        "VALIDATION_ERROR",
+        "발행을 막는 사유가 있습니다.",
+        { issues: preflight.issues },
+      );
+    if (preflight.exchange.edition.revision !== input.expectedRevision)
+      throw revisionMismatch("판본", preflight.exchange.edition.revision);
+    const before = preflight.afterFreeze ?? preflight.exchange;
+    try {
+      measured = {
+        exportedAt,
+        fingerprint: canonicalHash(before),
+        chunks: await deps.renderer.planMeasuredChunks({
+          exchange: before,
+          readAsset: editionAssetReader(db, editionId),
+          officialOrigin: deps.officialOrigin!,
+          publicationContract,
+        }),
+      };
+    } catch (error) {
+      const issues = manuscriptIssuesOf(error);
+      if (issues.length)
+        throw new TextbookError(
+          422,
+          "VALIDATION_ERROR",
+          "발행을 막는 사유가 있습니다.",
+          { issues },
+        );
+      throw error;
+    }
+  }
 
+  return db.transaction(async (tx) => {
+    const replay = await replayedPublish(
+      tx,
+      actor,
+      editionId,
+      input.requestId,
+      bodyHash,
+    );
+    if (replay) return replay;
     const access = await requireOwnedDraft(tx, actor, editionId);
     if (
       [
         TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
         TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+        TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
       ].includes(access.templateVersion) &&
       !isTextbookPageFlowTemplate(deps.renderer.templateVersion)
     )
@@ -219,19 +329,12 @@ export async function reservePublish(
     // 화면이 그 요청을 이어 쓴다(codex 넷째 재검토 2)
     // 살아 있는 남의 조판은 끊지 않는다(codex 셋째 재검토 1) — 판본 행을 잠근 채 보므로 두 예약이 엇갈리지 않는다.
     // 화면이 본 바로 그 요청만 새 예약으로 바꿀 수 있다. 칸을 모르는 옛 화면(undefined)은 아무것도 못 끊는다.
-    const [live] = await tx.query<{ requestId: string }>(
-      `SELECT r."request_id" AS "requestId"
-         FROM "textbook_request" r JOIN "textbook_edition" d ON d."id" = r."edition_id"
-        WHERE r."edition_id" = $1::uuid AND ${livePublishRequestSql("r", "d")}
-        ORDER BY r."updated_at" DESC LIMIT 1`,
-      [editionId],
-    );
+    const live = await livePublish(tx, editionId);
     if (live && live.requestId !== input.seenOpenRequestId)
       throw conflict(LIVE_ELSEWHERE, { openRequestId: live.requestId });
 
     if (access.revision !== input.expectedRevision)
       throw revisionMismatch("판본", access.revision);
-    const publicationContract = deps.publicationContract ?? 1;
     if (publicationContract === 2 && !deps.renderer.renderSolutions)
       throw new TextbookError(
         503,
@@ -239,8 +342,8 @@ export async function reservePublish(
         "정답과 해설 조판을 시작할 수 없습니다.",
       );
 
-    const exportedAt = deps.now().toISOString();
-    const { issues, exchange } = await collectPreflight(
+    const exportedAt = measured?.exportedAt ?? deps.now().toISOString();
+    const { issues, exchange, afterFreeze } = await collectPreflight(
       tx,
       editionId,
       deps,
@@ -272,6 +375,14 @@ export async function reservePublish(
         "VALIDATION_ERROR",
         "발행을 막는 사유가 있습니다.",
         { issues },
+      );
+
+    if (
+      measured &&
+      measured.fingerprint !== canonicalHash(afterFreeze ?? exchange)
+    )
+      throw conflict(
+        "쪽을 재는 사이 원고가 바뀌었습니다. 발행을 다시 시작해 주세요.",
       );
 
     // 그만두기 직전에 다시 본다 — 위의 판정과 여기 사이(사전 점검)에 앞 요청이 재개해 임대를 잡았거나 확정을
@@ -348,12 +459,13 @@ export async function reservePublish(
     // 묶는 규칙은 조판기가 안다(«이어서» 시작하는 구획은 앞 구획과 한 조각). 조판기가 안 내면 기본 묶음
     let chunks: string[][];
     try {
-      chunks = deps.renderer.planChunks
-        ? chunksFromPlan(
-            deps.renderer.planChunks(exchange),
-            ordered.map((section) => section.id),
-          )
-        : planChunks(ordered);
+      chunks =
+        measured || deps.renderer.planChunks
+          ? chunksFromPlan(
+              measured?.chunks ?? deps.renderer.planChunks!(exchange),
+              ordered.map((section) => section.id),
+            )
+          : planChunks(ordered);
     } catch (error) {
       if (error instanceof TextbookError) throw error;
       // 조판기가 묶지 못하는 원고다(«이어서» 시작하는 구획이 길게 이어져 한 묶음이 너무 커진다) — 원고를 고쳐야 한다

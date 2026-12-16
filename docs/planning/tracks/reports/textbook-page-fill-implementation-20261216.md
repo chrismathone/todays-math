@@ -243,3 +243,102 @@
 - 조판·발행 `src/lib/textbook/layout/{pageFlow,paginate}.ts`, `src/lib/textbook/render/{server,recoveryMeasurement,versions}.ts`, `src/lib/textbook/publish/{codexRenderer,reserve}.ts`
 - 회귀 시험 `src/__tests__/api/textbookQuickCreateIntegration.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`, `src/__tests__/unit/{textbookPageFlow,textbookDialogueUnitCeiling}.test.ts`
 - 재측정 `scripts/qa/textbook-page-fill/{fixtures,run}.ts` 및 이 보고서
+
+## 5차 · 실측한 묶음과 개념 뒤 기본 확인
+
+### 3차에서 4차로 바뀐 경계
+
+두 커밋을 각각 분리해 같은 18건의 원고를 다시 조판했다. 활동 제목을 사례·소단원·활동·출현 순서로 대응시키고, 3차에서 중간 머리였던 자리가 4차에서 어디로 갔는지 확인했다. 3차 **817쪽·133개**, 4차 **836쪽·114개**를 재현했다. 새로 이어 실린 경계는 없었다. [경계 대조 도구](../../../../scripts/qa/textbook-page-fill/boundary-audit.ts) · [경계별 실측 기록](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/phase5-boundaries)
+
+| 까닭                                              | 사라진 경계 |
+| ------------------------------------------------- | ----------: |
+| 답 노출 · 준비 학습 → 오류 점검                   |          16 |
+| 답 노출 · 오류 점검 → 개념 정리                   |           2 |
+| 묶음 예산 · 8구획                                 |           1 |
+| 묶음 예산 · 원고 300블록, 투영 600블록, 예상 32쪽 |      각각 0 |
+| 그 밖                                             |           0 |
+| **합계**                                          |      **19** |
+
+| 사례        | 소단원 순번 | 3차 쪽 | 사라진 이음           | 4차에서 나눈 까닭                                              |
+| ----------- | ----------: | -----: | --------------------- | -------------------------------------------------------------- |
+| g1-book     |           1 |     11 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g1-dialogue |           1 |     12 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g1-lecture  |           1 |     14 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g1-lecture  |           2 |     34 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g1-lecture  |           3 |     54 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-book     |           1 |     15 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-book     |           2 |     39 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-book     |           3 |     58 | 오류 점검 → 개념 정리 | 답 노출                                                        |
+| g2-book     |           3 |     58 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-dialogue |           1 |     15 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-dialogue |           2 |     39 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-dialogue |           3 |     58 | 오류 점검 → 개념 정리 | 답 노출                                                        |
+| g2-dialogue |           3 |     58 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g2-lecture  |           1 |     13 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g3-lecture  |           2 |     52 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g3-lecture  |           3 |     84 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g4-book     |           2 |     48 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g4-dialogue |           2 |     45 | 준비 학습 → 오류 점검 | 답 노출                                                        |
+| g4-lecture  |           1 |     36 | 단원 평가 → 서술형    | 8구획 상한 · 후보는 9구획, 원고 28블록, 투영 30블록, 예상 31쪽 |
+
+### 실측 계획을 선택한 이유
+
+| 접근                                   | 발행·재개에 미치는 영향                                                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ① 높이 실측 뒤 묶음 확정               | 원고 300블록·투영 600블록·8구획은 먼저 검사한다. 투영 블록 수만으로 32쪽 이내를 보장할 수 없는 후보만 실제 글꼴·너비·QR 자리로 조판해 쪽을 센다. 예약 잠금 밖에서 실측한 뒤 같은 판본임을 확인하고 학생용과 교사용 또는 기존 답지에 같은 구획 경계를 저장할 수 있다. 별책은 그 학생용 쪽을 이어 받는다. |
+| ② 발행 걸음 안에서 조판 실패 뒤 나누기 | 초기 예약은 가볍다. 학생용을 나눌 때 그 걸음의 구획 목록과 뒤 걸음의 쪽 참조도 달라진다. 중단·재개 뒤 같은 결과를 보장하려면 예약된 걸음의 불변 구획과 양쪽 조판·별책 carry를 맞추는 새 저장 절차가 필요하다. 180초에 걸린 걸음은 같은 실행에서 안전하게 재시도할 시간도 부족하다.                      |
+
+**①을 적용했다.** 후보의 시작 면이 고정되지 않으면 앞·뒷면으로 각각 재고, 학생용과 해당 교사용 또는 기존 답지를 확인한다. 실제 쪽 상한을 넘으면 이어서 시작하는 필수 경계를 피해 구획을 나눠 다시 잰다. 재시도 뒤에도 한 구획이나 필수 연결이 상한을 넘으면 그 계획은 예약하지 않는다. 절단 결과는 발행 걸음에 기록하고 발행된 v5의 별책 미리보기에서도 그 경계를 읽는다. 실측과 개념 검증은 DB 잠금 밖에서 시작하며, 예약에서 판본 리비전과 원고 해시를 다시 맞춘다. 실제 PDF 조판의 32쪽·180초 한도와 기존 자원 상한은 그대로 적용한다. [실측 계획](../../../../src/lib/textbook/render/chunkPlan.server.ts) · [예약과 재대조](../../../../src/lib/textbook/publish/reserve.ts) · [별책 미리보기](../../../../src/lib/textbook/server/solutionsPreview.ts)
+
+v5에서는 개념 정리·개념 학습·개념 대화가 위에 있고 기본 확인이 아래일 때 이어 싣기를 허용한다. 같은 면의 앞쪽에 오류 점검 등 다른 금지 활동이 있으면 여전히 나눈다. 기본 확인이 먼저인 차례도 나눈다. 후보 경계와 실제 쪽의 모든 선행 활동에 같은 판단을 적용한다. v1~v4 발행본은 저장된 템플릿으로 읽는다. [답 노출 판단](../../../../src/lib/textbook/layout/pageFlow.ts) · [템플릿 구분](../../../../src/lib/textbook/render/versions.ts)
+
+**검토 후보** · 준비 학습 → 오류 점검은 준비 학습이 정답 없는 질문이나 목표만 보여 주는 경우 앞 지면에서 바로 ○×를 읽어낼 수 없다. 다만 오류 점검의 참인 진술이 앞 질문의 답을 알려 줄 수 있으므로, 풀려면 준비 학습이 독립 진단인지와 실제 원고의 겹침을 함께 판정해야 한다. 대화 → 대화 읽기 확인은 읽기 자료를 펼친 채 답하는 수업으로 명시할 때만 다르게 볼 수 있다. 지금 지시는 수업을 떠올려 답하게 한다. 이번에는 두 후보 모두 기존 규칙을 적용했다.
+
+### 18건 재측정
+
+각 칸은 물리 쪽 / 50% 미만 / 이어 실린 경계 / 추가 문항 / 공급 부족 쪽 순이다. 50% 미만은 기존 잉크 범위 기준이다.
+
+| 사례               |                          3차 |                          4차 |                          5차 |
+| ------------------ | ---------------------------: | ---------------------------: | ---------------------------: |
+| g1-book            |           32 / 9 / 4 / 2 / 0 |          33 / 11 / 3 / 2 / 0 |          33 / 11 / 3 / 2 / 0 |
+| g1-dialogue        |          29 / 10 / 8 / 0 / 0 |          30 / 12 / 7 / 0 / 0 |          30 / 12 / 7 / 0 / 0 |
+| g1-lecture         |         71 / 22 / 19 / 0 / 0 |         74 / 28 / 16 / 0 / 0 |         74 / 28 / 16 / 0 / 0 |
+| g2-book            |         74 / 19 / 20 / 0 / 0 |         78 / 26 / 16 / 0 / 0 |         78 / 26 / 16 / 0 / 0 |
+| g2-dialogue        |         74 / 18 / 20 / 0 / 0 |         78 / 25 / 16 / 0 / 0 |         78 / 25 / 16 / 0 / 0 |
+| g2-lecture         |           39 / 8 / 4 / 2 / 0 |          40 / 10 / 3 / 0 / 0 |          40 / 10 / 3 / 2 / 0 |
+| g3-book            |           43 / 4 / 6 / 0 / 0 |           43 / 4 / 6 / 0 / 0 |           43 / 4 / 6 / 0 / 0 |
+| g3-dialogue        |           48 / 4 / 2 / 2 / 0 |           48 / 4 / 2 / 2 / 0 |           48 / 4 / 2 / 2 / 0 |
+| g3-lecture         |        107 / 16 / 17 / 0 / 0 |        109 / 20 / 15 / 0 / 0 |        109 / 20 / 15 / 0 / 0 |
+| g4-book            |         102 / 18 / 3 / 6 / 0 |         103 / 20 / 2 / 0 / 0 |         103 / 20 / 2 / 6 / 0 |
+| g4-dialogue        |         91 / 20 / 15 / 0 / 0 |         92 / 22 / 14 / 0 / 0 |         92 / 22 / 14 / 0 / 0 |
+| g4-lecture         |           38 / 7 / 6 / 0 / 0 |           39 / 9 / 5 / 0 / 0 |           39 / 9 / 5 / 0 / 0 |
+| practice-14        |            4 / 0 / 0 / 2 / 0 |            4 / 0 / 0 / 2 / 0 |            4 / 0 / 0 / 2 / 0 |
+| practice-2         |            1 / 0 / 0 / 4 / 0 |            1 / 0 / 0 / 4 / 0 |            1 / 0 / 0 / 4 / 0 |
+| practice-scarce    |            1 / 0 / 0 / 0 / 1 |            1 / 0 / 0 / 0 / 1 |            1 / 0 / 0 / 0 / 1 |
+| recommended-many   |          34 / 15 / 4 / 6 / 0 |          34 / 15 / 4 / 6 / 0 |          34 / 15 / 4 / 6 / 0 |
+| recommended-scarce |           14 / 6 / 3 / 0 / 0 |           14 / 6 / 3 / 0 / 0 |           14 / 6 / 3 / 0 / 0 |
+| recommended-short  |           15 / 7 / 2 / 2 / 0 |           15 / 7 / 2 / 2 / 0 |           15 / 7 / 2 / 2 / 0 |
+| **합계**           | **817 / 183 / 133 / 26 / 1** | **836 / 219 / 114 / 18 / 1** | **836 / 219 / 114 / 26 / 1** |
+
+5차 18건이 모두 완료됐다. 4차에서 사라진 19개는 답 노출과 8구획 상한을 지켜 그대로 나뉘었다. 이 18건에는 새로 허용한 개념 → 기본 확인이 서로 바로 이어져 한 쪽에 배치된 사례가 없었다. 그 방향의 효과는 아래 같은 원고 대조에서 확인했다. 5차에서 추가 문항은 g2-lecture의 2개와 g4-book의 6개가 늘었다. 5차는 학생용·교사용·별책 발행 계약으로 실행했으므로 그 8개 차이에는 발행 계약의 영향도 포함될 수 있다. [18건의 5차 쪽별 기록](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-measured)
+
+### 예시와 검증
+
+- [v5 학생용 · 개념 정리 아래 기본 확인](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-measured/examples/학생용-개념-기본확인-같은쪽.png)
+- [v5 교사용 · 같은 쪽 배치](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-measured/examples/교사용-개념-기본확인-같은쪽.png)
+- [v4 비교 · 다음 쪽의 기본 확인](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-measured/examples/v4-기본확인-별도쪽.png)
+
+초3 표본에서 같은 원고가 v4의 2쪽에서 v5의 1쪽으로 바뀌었다. 학생용·교사용 배치가 같았다. 같은 구성의 로컬 발행에서도 학생용·교사용이 각각 1쪽, 정답과 해설이 3쪽이었다. [예시 재현](../../../../scripts/qa/textbook-page-fill/measured-flow-evidence.ts)
+
+관련 Vitest는 두 묶음 총 **8파일 108건**이 통과했다. `textbookPageFlow`, `textbookExerciseFill.integration`, `textbookPublish`, `textbookPublishArtifacts`, `textbookFrontBackFlow.integration`, `textbookPublishReal.integration`, `textbookPageReferences`, `textbookAutomaticPagination`을 `--maxWorkers=2`로 돌렸다. 기존 큰 7활동 표본은 실제 32쪽을 넘는 묶음에서 분리되고, 같은 일곱 구획을 짧은 문항으로 재면 보수 계획의 여러 묶음이 실측 계획에서 하나가 됐다. 실측 중 판본을 고치면 발행 요청과 QR 예약이 생기지 않는 것도 시험했다.
+
+`npm run type-check`, 변경 TypeScript의 ESLint(경고 0)·Prettier, 보고서 추가 절의 Prettier, `git diff --check`가 통과했다. 스위치를 끈 `practice-2` PDF는 Chromium 시각 필드를 정규화한 뒤 기존과 바이트가 일치했다. [바이트 비교](../../../../scripts/qa/textbook-page-fill/flow-off-proof.ts)
+
+기존 답지 발행 계약의 합성 중2 개념서 `g4-book`에는 KaTeX 구분자 오류가 있었다. v4 규칙으로 고정해 기존 답지를 조판해도 같은 오류가 났다. 18건은 학생용·교사용·별책 발행 계약으로 통일해 측정했다. 운영 환경과 실물 인쇄 검증은 남아 있다. [기존 답지 오류 재현](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/phase5-boundaries/v4-legacy-answers.log)
+
+### 변경 파일
+
+- 조판·판형 `src/lib/textbook/layout/{pageFlow,paginate}.ts`, `src/lib/textbook/render/{server,versions,chunkPlan.server,measurementQrs.server}.ts`
+- 발행·별책·채움 `src/app/api/textbook/editions/[editionId]/publish/reserve/route.ts`, `src/lib/textbook/publish/{codexRenderer,preflight,rendererAdapter,reserve}.ts`, `src/lib/textbook/server/{solutionsPreview,quickCreate}.ts`, `src/lib/textbook/server/quickCreate/exerciseFill.ts`
+- 회귀 시험 `src/__tests__/unit/textbookPageFlow.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`
+- 재측정 `scripts/qa/textbook-page-fill/{boundary-audit,measured-flow-evidence,run}.ts` 및 이 보고서

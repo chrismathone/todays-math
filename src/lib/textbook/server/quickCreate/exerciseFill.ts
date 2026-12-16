@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type {
   AssetRef,
   ManuscriptBlock,
@@ -16,8 +16,9 @@ import {
 } from "../../layout/exerciseFill";
 import { A4, blockColumnSpan } from "../../layout/paginate";
 import { TextbookIntegrityError } from "../../integrity.server";
-import { lectureQrPolicy } from "../../lectureChecks";
-import { codexRenderer } from "../../publish/codexRenderer";
+import { withMeasurementQrs } from "../../render/measurementQrs.server";
+import { publishDeps } from "../../publish/deps.server";
+import { planMeasuredTextbookChunks } from "../../render/chunkPlan.server";
 import { editionAssetReader } from "../../publish/step";
 import { createTextbookRenderModel } from "../../render/model";
 import { measureTextbookChunk } from "../../render/server";
@@ -104,39 +105,6 @@ const assetRef = (asset: FrozenAsset): AssetRef => ({
   widthPx: asset.widthPx,
   heightPx: asset.heightPx,
 });
-
-function withMeasurementQrs(exchange: TextbookExchange): TextbookExchange {
-  const { skipItems, skipConcepts } = lectureQrPolicy(exchange);
-  const editionId = exchange.edition.editionId;
-  const target = (key: string) => {
-    const slug = createHash("sha256").update(key).digest("hex").slice(0, 20);
-    return {
-      editionId,
-      qrTargetId: randomUUID(),
-      slug,
-      url: `${measurementOrigin}/q/${slug}`,
-    };
-  };
-  const qrTargets: TextbookExchange["qrTargets"] = [];
-  const items = exchange.items.map((item) => {
-    if (skipItems.has(item.itemId)) return item;
-    const qr = { ...target(item.itemId), itemId: item.itemId };
-    qrTargets.push(qr);
-    return { ...item, qrTargetId: qr.qrTargetId };
-  });
-  const conceptQrTargets = exchange.conceptIntegration?.concepts.flatMap(
-    (concept) =>
-      concept.sectionKey === null || skipConcepts.has(concept.conceptKey)
-        ? []
-        : [{ ...target(concept.conceptKey), conceptKey: concept.conceptKey }],
-  );
-  return {
-    ...exchange,
-    items,
-    qrTargets,
-    ...(conceptQrTargets?.length ? { conceptQrTargets } : {}),
-  };
-}
 
 function addProposals(
   ctx: QuickCreateAssembly,
@@ -427,9 +395,9 @@ export async function measureExerciseFill(
   const capacity = EDITION_MAX_ITEMS - base.items.length;
   if (!fill.anchors.length || fill.signal.aborted || capacity <= 0) return none;
   const proposals = fill.offers.map((offer) => proposalFor(ctx, offer));
-  const original = withMeasurementQrs(base);
+  const original = withMeasurementQrs(base, measurementOrigin);
   const trial = addProposals(ctx, base, proposals, true);
-  const expanded = withMeasurementQrs(trial.exchange);
+  const expanded = withMeasurementQrs(trial.exchange, measurementOrigin);
   const groups = projectProposals(original, expanded, proposals);
   const readSaved = editionAssetReader(sql, base.edition.editionId);
   const cached = new Map<string, Promise<Uint8Array>>();
@@ -444,7 +412,6 @@ export async function measureExerciseFill(
   };
   let browser: Awaited<ReturnType<typeof launchExportBrowser>> | undefined;
   try {
-    const chunks = codexRenderer.planChunks!(original);
     const originalSections = original.units.flatMap((unit) => unit.sections);
     const pending = launchExportBrowser();
     browser = await new Promise((resolve, reject) => {
@@ -463,6 +430,18 @@ export async function measureExerciseFill(
         },
       );
     });
+    const plan = (exchange: TextbookExchange) =>
+      planMeasuredTextbookChunks(
+        {
+          exchange,
+          readAsset,
+          officialOrigin: measurementOrigin,
+          signal: fill.signal,
+          publicationContract: publishDeps().publicationContract ?? 1,
+        },
+        browser,
+      );
+    const chunks = await plan(original);
     let next = base.config.print.firstPhysicalPageIndex;
     let used = new Set<string>();
     let remaining = capacity;
@@ -557,12 +536,9 @@ export async function measureExerciseFill(
     )
       return none;
 
-    if (
-      JSON.stringify(codexRenderer.planChunks!(final.exchange)) !==
-      JSON.stringify(chunks)
-    )
+    const finalWithQrs = withMeasurementQrs(final.exchange, measurementOrigin);
+    if (JSON.stringify(await plan(finalWithQrs)) !== JSON.stringify(chunks))
       return none;
-    const finalWithQrs = withMeasurementQrs(final.exchange);
     const sections = final.exchange.units.flatMap((unit) => unit.sections);
     const changed = new Set(accepted.map(({ group }) => group.sectionKey));
     for (const section of sections) {

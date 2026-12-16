@@ -55,7 +55,12 @@ function part(sectionKey: string, blocks: RenderBlock[]): RenderSection {
   };
 }
 
-function render(sections: RenderSection[], height: number, enabled = true) {
+function render(
+  sections: RenderSection[],
+  height: number,
+  enabled = true,
+  conceptBeforeBasicCheck = false,
+) {
   const measures = sections.flatMap((section) =>
     section.blocks.map((block) => ({
       blockId: block.id,
@@ -64,7 +69,11 @@ function render(sections: RenderSection[], height: number, enabled = true) {
       ...(block.kind === "heading" ? { inlineHeadingHeightMm: 8 } : {}),
     })),
   );
-  const options = { firstPhysicalPageIndex: 2, pageFlow: enabled };
+  const options = {
+    firstPhysicalPageIndex: 2,
+    pageFlow: enabled,
+    conceptBeforeBasicCheck,
+  };
   return paginateTextbookSections(sections, measures, config, options);
 }
 
@@ -103,6 +112,25 @@ describe("automatic lesson page flow", () => {
           ).pages,
         ).toHaveLength(2);
       }
+    },
+  );
+
+  it.each(["concepts", "conceptStudy", "dialogue"] as const)(
+    "allows %s to precede basic confirmation under the new policy alone",
+    (concept) => {
+      const sections = (a: TextbookActivity, b: TextbookActivity) => [
+        part("lesson", [...activity("lesson", a), ...activity("lesson", b)]),
+      ];
+      expect(render(sections(concept, "basicCheck"), 40).pages).toHaveLength(2);
+      expect(
+        render(sections(concept, "basicCheck"), 40, true, true).pages,
+      ).toHaveLength(1);
+      expect(
+        render(sections("basicCheck", concept), 40, true, true).pages,
+      ).toHaveLength(2);
+      expect(
+        render(sections("errorCheck", "basicCheck"), 40, true, true).pages,
+      ).toHaveLength(2);
     },
   );
 

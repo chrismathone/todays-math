@@ -1,5 +1,6 @@
 import "server-only";
 
+import { planMeasuredTextbookChunks } from "../render/chunkPlan.server";
 import type { TextbookPage } from "../layout/paginate";
 import type { QrPixelCheck, QrPlacement } from "../render/qrVerify.server";
 import {
@@ -14,7 +15,7 @@ import {
 import {
   TEXTBOOK_RENDERER_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
-  TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
   textbookPageFlowEnabled,
 } from "../render/versions";
 import type { QrReadback, TextbookRenderer } from "./rendererAdapter";
@@ -59,7 +60,7 @@ export const codexRenderer: TextbookRenderer = {
   rendererVersion: TEXTBOOK_RENDERER_VERSION,
   get templateVersion() {
     return textbookPageFlowEnabled()
-      ? TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION
+      ? TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION
       : TEXTBOOK_TEMPLATE_VERSION;
   },
 
@@ -81,6 +82,8 @@ export const codexRenderer: TextbookRenderer = {
     }
     throw new Error("조판 묶음 하나의 블록이 너무 많습니다.");
   },
+
+  planMeasuredChunks: planMeasuredTextbookChunks,
 
   async renderChunk(input) {
     if (input.variant !== "student" && input.studentCarry === undefined)

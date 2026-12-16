@@ -106,16 +106,23 @@ export function automaticLessonKey(section: RenderSection): string | undefined {
   return `${section.unitKey}:${section.sectionKey.replace(/\.part-\d+$/, "")}`;
 }
 
+function introducesBasicCheck(left: TextbookActivity, right: TextbookActivity) {
+  return right === "basicCheck" && openConcept.has(left);
+}
+
 export function flowProtectedPair(
   left: TextbookActivity,
   right: TextbookActivity,
+  conceptBeforeBasicCheck = false,
 ): boolean {
   return (
     left === right ||
     independent.has(left) ||
     independent.has(right) ||
     right === "dialogue" ||
-    (left === "dialogue" && right !== "dialogueCheck")
+    (left === "dialogue" &&
+      right !== "dialogueCheck" &&
+      !(conceptBeforeBasicCheck && introducesBasicCheck(left, right)))
   );
 }
 
@@ -123,7 +130,10 @@ export function flowMayExposeAnswer(
   left: TextbookActivity,
   right: TextbookActivity,
   allConceptActivities = true,
+  conceptBeforeBasicCheck = false,
 ): boolean {
+  if (conceptBeforeBasicCheck && introducesBasicCheck(left, right))
+    return false;
   const exposes = (source: TextbookActivity, task: TextbookActivity) => {
     if (openConcept.has(source) && recall.has(task)) return true;
     if (
@@ -166,6 +176,7 @@ export function shareAutomaticLessonChunk(
   left: RenderSection | undefined,
   right: RenderSection,
   allConceptActivities = true,
+  conceptBeforeBasicCheck = false,
 ): boolean {
   if (!left) return false;
   const key = automaticLessonKey(left);
@@ -177,11 +188,16 @@ export function shareAutomaticLessonChunk(
     previous &&
     incoming &&
     inlineHeadingCandidate(incoming) &&
-    !flowProtectedPair(previous, incoming.semantic!.activity) &&
+    !flowProtectedPair(
+      previous,
+      incoming.semantic!.activity,
+      conceptBeforeBasicCheck,
+    ) &&
     !flowMayExposeAnswer(
       previous,
       incoming.semantic!.activity,
       allConceptActivities,
+      conceptBeforeBasicCheck,
     ),
   );
 }

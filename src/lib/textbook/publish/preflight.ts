@@ -58,7 +58,11 @@ export async function collectPreflight(
   deps: Pick<PublishDeps, "validate" | "freezeConcept" | "officialOrigin">,
   exportedAt: string,
   lockLectures = false,
-): Promise<{ issues: TextbookIssue[]; exchange: TextbookExchange }> {
+): Promise<{
+  issues: TextbookIssue[];
+  exchange: TextbookExchange;
+  afterFreeze?: TextbookExchange;
+}> {
   const issues: TextbookIssue[] = [];
   const originIssue = officialOriginIssue(deps.officialOrigin);
   if (originIssue)
@@ -174,7 +178,7 @@ export async function collectPreflight(
         requirePageMap: false,
       })),
     );
-  return { issues, exchange };
+  return { issues, exchange, afterFreeze };
 }
 
 export async function preflightEdition(

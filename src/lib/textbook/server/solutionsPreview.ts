@@ -5,13 +5,16 @@ import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { requireReadableEdition, type TextbookActor } from "../access";
 import type { TextbookPage } from "../layout/paginate";
 import { codexRenderer } from "../publish/codexRenderer";
-import { textbookPublicOrigin } from "../publish/deps.server";
+import { publishDeps, textbookPublicOrigin } from "../publish/deps.server";
+import { artifactRenderSteps, loadSteps } from "../publish/job";
 import { editionAssetReader } from "../publish/step";
 import { RESOURCE_ORIGIN } from "../render/bundle.server";
 import { hasTextbookPageReferences } from "../render/pageReferences";
+import { textbookMeasuredFlowForEdition } from "../render/versions";
+import { planMeasuredTextbookChunks } from "../render/chunkPlan.server";
 import { measureTextbookChunk, renderSolutionsPdf } from "../render/server";
 import { TextbookError, revisionMismatch } from "./errors";
-import { assembleExchange } from "./exchange";
+import { assembleExchange, orderedSectionIds } from "./exchange";
 import type { TextbookDb } from "./sql";
 
 export async function solutionsPreview(
@@ -41,8 +44,52 @@ export async function solutionsPreview(
   };
   const browser = await launchExportBrowser();
   try {
-    const plan = codexRenderer.planChunks!(exchange);
     const officialOrigin = textbookPublicOrigin() ?? RESOURCE_ORIGIN;
+    let plan: number[][];
+    if (textbookMeasuredFlowForEdition(exchange)) {
+      if (access.status === "draft") {
+        plan = await planMeasuredTextbookChunks(
+          {
+            exchange,
+            readAsset,
+            officialOrigin,
+            signal,
+            publicationContract: publishDeps().publicationContract ?? 1,
+          },
+          browser,
+        );
+      } else {
+        // Published v5 solves from the measured cuts stored at reservation.
+        // Replanning could change a page at a boundary even with identical content.
+        const [published] = await db.query<{
+          requestId: string;
+          userId: string;
+        }>(
+          `SELECT "request_id" AS "requestId", "user_id" AS "userId"
+            FROM "textbook_request" WHERE "edition_id" = $1::uuid AND "operation" = 'publish' AND "state" = 'done'`,
+          [editionId],
+        );
+        const order = await orderedSectionIds(db, editionId);
+        plan = published
+          ? artifactRenderSteps(
+              await loadSteps(db, published.userId, published.requestId),
+              "student",
+            ).map(({ sectionIds }) => sectionIds.map((id) => order.indexOf(id)))
+          : [];
+        const covered = plan.flat();
+        if (
+          covered.length !== order.length ||
+          covered.some((index, i) => index !== i)
+        )
+          throw new TextbookError(
+            422,
+            "VALIDATION_ERROR",
+            "발행한 학생용 조판 묶음을 확인할 수 없습니다.",
+          );
+      }
+    } else {
+      plan = codexRenderer.planChunks!(exchange);
+    }
     async function measure(reserved?: Array<{ pages: TextbookPage[] }>) {
       const referencePages = reserved?.flatMap(({ pages }) => pages);
       const chunks = [];

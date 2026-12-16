@@ -49,6 +49,14 @@ export interface MergedPdf {
   carry?: unknown;
 }
 
+export interface MeasuredChunkPlanInput {
+  exchange: TextbookExchange;
+  readAsset: ReadEditionAsset;
+  officialOrigin: string;
+  publicationContract: 1 | 2;
+  signal?: AbortSignal;
+}
+
 export interface TextbookRenderer {
   rendererVersion: string;
   templateVersion: string;
@@ -59,6 +67,8 @@ export interface TextbookRenderer {
    * 그 규칙은 조판기가 안다. 없으면 발행 코드의 기본 묶음(`planChunks`)을 쓴다.
    */
   planChunks?(exchange: TextbookExchange): number[][];
+  /** Locks the measured section cuts before any rendering steps are stored. */
+  planMeasuredChunks?(input: MeasuredChunkPlanInput): Promise<number[][]>;
   renderChunk(input: {
     exchange: TextbookExchange;
     readAsset: ReadEditionAsset;

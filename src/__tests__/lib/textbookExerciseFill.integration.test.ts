@@ -21,6 +21,7 @@ import { reservePublish } from "@/lib/textbook/publish/reserve";
 import { runNextStep } from "@/lib/textbook/publish/step";
 import {
   TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
   TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
@@ -210,7 +211,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       measured: true,
     });
     expect(exchange.templateVersion).toBe(
-      TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+      TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
     );
     expect(exchange.qrTargets).toEqual([]);
     expect(exchange.pageMap).toEqual([]);
@@ -291,7 +292,9 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       exchange.exportedAt,
     );
     expect(frozen.edition.manifestHash).toBe(done.manifestHash);
-    expect(frozen.templateVersion).toBe(TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION);
+    expect(frozen.templateVersion).toBe(
+      TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
+    );
     expect(frozen.pageMap).toHaveLength(6);
     expect(frozen.qrTargets.map(({ itemId }) => itemId).sort()).toEqual(
       frozen.items.map(({ itemId }) => itemId).sort(),
@@ -300,6 +303,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
       TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
       TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+      TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
     ]) {
       const old = { ...frozen, templateVersion };
       expect(textbookPageFlowForEdition(old)).toBe(true);
@@ -375,6 +379,63 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       ["worked-example", "concept-check"],
       ["worked-example", "concept-check"],
     ]);
+  }, 60_000);
+
+  it("discards a plan measured before a concurrent draft edit without writing a reservation", async () => {
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
+    const { db, actor } = fixture;
+    const { exchange } = await fixture.assemble(
+      controlCases.find(({ id }) => id === "practice-2")!,
+    );
+    const editionId = exchange.edition.editionId;
+    const requestId = randomUUID();
+    let transactions = 0;
+    const guardedDb = {
+      ...db,
+      transaction: <T>(run: Parameters<typeof db.transaction<T>>[0]) =>
+        db.transaction(async (tx) => {
+          transactions++;
+          try {
+            return await run(tx);
+          } finally {
+            transactions--;
+          }
+        }),
+    };
+    const planMeasuredChunks = vi.fn(async () => {
+      expect(transactions).toBe(0);
+      await db.execute(
+        'UPDATE "textbook_edition" SET "revision"="revision"+1 WHERE "id"=$1::uuid',
+        [editionId],
+      );
+      return [[0]];
+    });
+    const renderer = { ...codexRenderer, planMeasuredChunks };
+    await expect(
+      reservePublish(
+        guardedDb,
+        actor,
+        editionId,
+        { requestId, expectedRevision: exchange.edition.revision },
+        sha256(Buffer.from(requestId)),
+        {
+          ...publishDeps(renderer),
+          officialOrigin: origin,
+          publicationContract: 2,
+        },
+      ),
+    ).rejects.toThrow();
+    expect(planMeasuredChunks).toHaveBeenCalledOnce();
+    expect(
+      await db.query(
+        'SELECT "request_id" FROM "textbook_request" WHERE "request_id"=$1::uuid',
+        [requestId],
+      ),
+    ).toEqual([]);
+    expect(
+      (await exportEdition(db, actor, editionId, exchange.exportedAt))
+        .qrTargets,
+    ).toEqual([]);
   }, 60_000);
 
   it("uses the same full memory heading height when a taller sibling is outside its chunk", async () => {
@@ -569,7 +630,15 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
           };
       }
     }
-    const chunks = codexRenderer.planChunks!(large);
+    const chunks = await codexRenderer.planMeasuredChunks!({
+      exchange: large,
+      publicationContract: 2,
+      officialOrigin: "https://school.example.test",
+      readAsset: async () => {
+        throw new Error("Unexpected asset");
+      },
+    });
+
     expect(chunks.length).toBeGreaterThan(1);
     let physical = 1;
     const placed: TextbookExchange["pageMap"] = [];
@@ -592,6 +661,28 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       physical = result.nextPhysicalPageIndex;
     }
     expect(physical - 1).toBeGreaterThan(32);
+    const compact = structuredClone(large);
+    compact.templateVersion = TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION;
+    for (const item of compact.items)
+      item.layout = {
+        ...item.layout,
+        columnSpan: 1,
+        minWorkLines: 3,
+        preferredWorkLines: 3,
+        maxWorkLines: 3,
+      };
+    const conservative = codexRenderer.planChunks!(compact);
+    const measured = await codexRenderer.planMeasuredChunks!({
+      exchange: compact,
+      publicationContract: 2,
+      officialOrigin: "https://school.example.test",
+      readAsset: async () => {
+        throw new Error("Unexpected asset");
+      },
+    });
+    expect(conservative.length).toBeGreaterThan(1);
+    expect(measured).toEqual([[0, 1, 2, 3, 4, 5, 6]]);
+
     expect(new Set(placed.map(({ itemId }) => itemId)).size).toBe(
       large.items.length,
     );

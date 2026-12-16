@@ -209,6 +209,7 @@ export function paginateTextbookSections(
     maxPages?: number;
     pageFlow?: boolean;
     allConceptActivities?: boolean;
+    conceptBeforeBasicCheck?: boolean;
     frontBackFlow?: boolean;
   } = {},
 ): TextbookLayout {
@@ -726,7 +727,12 @@ export function paginateTextbookSections(
             !priorActivity ||
             !compact ||
             !inlineHeadingCandidate(block, matterPair ? section : undefined) ||
-            (!matterPair && flowProtectedPair(priorActivity, incoming)) ||
+            (!matterPair &&
+              flowProtectedPair(
+                priorActivity,
+                incoming,
+                options.conceptBeforeBasicCheck,
+              )) ||
             run
               .slice(1)
               .some(
@@ -747,6 +753,7 @@ export function paginateTextbookSections(
                   activity,
                   incoming,
                   options.allConceptActivities,
+                  options.conceptBeforeBasicCheck,
                 )
               );
             })
