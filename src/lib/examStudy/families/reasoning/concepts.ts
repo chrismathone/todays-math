@@ -898,6 +898,15 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-integer-rational-signs-from-linked-distances": [
+    "m1-02-01-c7",
+    "m1-02-01-c8",
+  ],
+  "reasoning-m1-lower-integer-rational-classification-swaps": [
+    "m1-02-01-c2",
+    "m1-02-01-c4",
+    "m1-02-01-c8",
+  ],
   "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": [
     "m1-01-02-c5",
     "m1-01-02-c6",

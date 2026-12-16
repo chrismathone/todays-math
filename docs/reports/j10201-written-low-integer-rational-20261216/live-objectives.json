@@ -1,0 +1,20 @@
+{
+  "unitCode": "J10201",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중1:hidden-sign-count-from-absolute-value-record",
+      "externalId": "mcq-stock-df62397f0de04677ec5c96fd8e47c00fc0b2cd03bfaae1ff0643a7a66ff553b6",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    },
+    {
+      "familyKey": "mcq:중1:zero-count-from-opposite-sign-conventions",
+      "externalId": "mcq-stock-f1d896bf28839479dcdbe58876fee0fe4712c65e35c54419710b9728b7fbdf88",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "generationDigest": "0df2f7c771ee4c141a6067115a5c05c5d666a3817a7ceb050e5ae37a457ade7f",
+      "contentDigest": "5f9c622ecc2b3b8d5c15ad86717947fef45c375a8bc9452855ca23b67372a093",
+      "rowDigest": "bb019d8d3018d7cd9632f4f8c8a11f646ece356dd552f03637fd6951b4dac257",
+      "stockId": "reasoning:9ffa01f02ef032fb54741b8b2a9a5a6ed2dd663d4e49ec70d21f104fd603da72"
+    },
+    {
+      "familyId": "reasoning-m1-lower-integer-rational-classification-swaps",
+      "generationDigest": "a79560e7cc6957277587baac04358f8fcc0fa467759bd9061992f121677ded55",
+      "contentDigest": "0de1b75b95e4a85bf66a4ad4045902d6ced88623613c0fa0cd42d0493024ec55",
+      "rowDigest": "bad98f3dfd5784597d935144ab75e843291c654437c7fc35fd35564ebabf0812",
+      "stockId": "reasoning:6dcac1850b1ceb99e267bdcc2b8ddf9572e1ffc4fb8e029aa68a96ec45589aad"
+    }
+  ],
+  "digest": "0b34560c36b4fb5f6b78aedd03de821c8e7c1216c05d1395fd2e880f091d91f0"
+}
