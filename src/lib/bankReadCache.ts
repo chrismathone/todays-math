@@ -116,7 +116,7 @@ export function publicBankListQueryKey(params: URLSearchParams) {
 export function publicBankQueryKey(params: URLSearchParams) {
   // Engine provenance can change on a metadata-only repair. The bank
   // fingerprint does not track problem_metadata revisions.
-  if (params.get("engineOnly") === "1") return null;
+  if (params.has("engineOnly")) return null;
   if (
     ["recent", "excludeIds", "excludeFamiliesOf", "familyOf", "ids"].some(
       (key) => params.has(key),
