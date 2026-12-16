@@ -1,0 +1,53 @@
+{
+  "domain": [
+    {
+      "family": "reasoning-m2-medium-special-system-shared-right-correction",
+      "version": "1-7881de2a6873",
+      "size": 16,
+      "branches": {
+        "양의 정수를 더한 기록": 8,
+        "음의 정수를 더한 기록": 8
+      },
+      "distinctAnswers": 16
+    },
+    {
+      "family": "reasoning-m2-medium-special-system-swapped-equation-labels",
+      "version": "1-5f37063463b3",
+      "size": 16,
+      "branches": {
+        "첫째 식의 문자 교환": 8,
+        "둘째 식의 문자 교환": 8
+      },
+      "distinctAnswers": 16
+    },
+    {
+      "family": "reasoning-m2-high-linear-properties-parallel-midline-marks",
+      "version": "1-740120dbb1ee",
+      "size": 16,
+      "branches": {
+        "두 점이 가운데 가능": 4,
+        "한 점만 가운데": 12
+      },
+      "distinctAnswers": 14
+    },
+    {
+      "family": "reasoning-m2-high-linear-properties-upper-graph-record",
+      "version": "1-5a75969aa1e9",
+      "size": 16,
+      "branches": {
+        "양쪽 경계가 정수": 8,
+        "분수인 경계가 있음": 8
+      },
+      "distinctAnswers": 16
+    }
+  ],
+  "comparison": {
+    "operating": 657,
+    "operatingFamilyCount": 40,
+    "authored": 11,
+    "catalog": 1216,
+    "unavailable": [],
+    "flagged": []
+  },
+  "preparedDigest": "394a37211ffe149d4dc7bafc8d7681152529b0c80dfbd98cb4b9b82fd1c7b4d9"
+}
