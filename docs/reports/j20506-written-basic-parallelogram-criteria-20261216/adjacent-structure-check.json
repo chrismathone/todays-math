@@ -1,0 +1,68 @@
+[
+  {
+    "unitCode": "J20505",
+    "totalLessonRowsCompared": 633,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20507",
+    "totalLessonRowsCompared": 598,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20508",
+    "totalLessonRowsCompared": 576,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  }
+]

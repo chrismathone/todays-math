@@ -256,6 +256,12 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-plane-cut-corner": ["m2-05-04-c7", "m2-05-04-c12"],
   "reasoning-m2-plane-central-cut": ["m2-05-05-c5", "m2-05-05-c7"],
   "reasoning-m2-plane-opposite-bisectors": ["m2-05-05-c5"],
+  "reasoning-m2-basic-parallelogram-center-sliding-diagonal": [
+    "m2-05-06-c5",
+  ],
+  "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": [
+    "m2-05-06-c3",
+  ],
   "reasoning-m2-plane-three-completions": ["m2-05-06-c5"],
   "reasoning-m2-plane-new-vertices": ["m2-05-06-c5", "m2-05-06-c8"],
   "reasoning-m2-plane-diagonal-distances": ["m2-05-07-c4", "m2-05-07-c5"],

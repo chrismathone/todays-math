@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "619d50cc9a974a61666b2e821c2b71fbc9a21222c7e272e022abbee4f9efcea6",
+  "itemIds": [
+    "exam-study:127519549102c5ecd74387714df3ec2f"
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "한 대각선을 직선 위로 밀 때 전체 길이는 같고 교점까지의 두 길이가 반대로 변함을 이용해 공통 중점을 만든다."
+      ],
+      "content": "볼록사각형 $\\mathrm{ABCD}$에서 대각선 $\\overline{\\mathrm{AC}}$와 $\\overline{\\mathrm{BD}}$는 두 곧은 막대이고, 두 막대는 점 $\\mathrm{O}$에서 만난다. 점 $\\mathrm{O}$는 $\\overline{\\mathrm{AC}}$의 중점이다. $\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BO}}$의 길이는 차례로 $10\\,\\mathrm{cm}$, $6\\,\\mathrm{cm}$이다. 막대 $\\overline{\\mathrm{AC}}$는 고정하고 막대 $\\overline{\\mathrm{BD}}$만 처음 놓인 직선을 따라 길이를 바꾸지 않고 민다. 두 막대는 계속 점 $\\mathrm{O}$에서 만나며, 밀어 옮긴 점 $\\mathrm{B}$와 $\\mathrm{D}$의 새 위치를 각각 $\\mathrm{E}$, $\\mathrm{F}$라 한다. $\\mathrm{A}$, $\\mathrm{E}$, $\\mathrm{C}$, $\\mathrm{F}$를 이 순서로 이은 볼록사각형이 평행사변형이 되게 하려면 막대 $\\overline{\\mathrm{BD}}$를 처음 $\\mathrm{B}$ 쪽과 처음 $\\mathrm{D}$ 쪽 중 어느 쪽으로 몇 $\\mathrm{cm}$ 밀어야 하는지 구하고 이유를 설명하시오. 그림은 처음 위치의 관계를 나타내며 길이의 비율은 실제와 다를 수 있다.",
+      "answer": "막대 $\\overline{\\mathrm{BD}}$를 처음 $\\mathrm{D}$ 쪽으로 $1\\,\\mathrm{cm}$ 밀면 사각형 $\\mathrm{AECF}$가 평행사변형이 된다.",
+      "solution": "막대를 밀어도 고정된 $\\overline{\\mathrm{AC}}$의 중점 $\\mathrm{O}$는 그대로이다. 새 사각형의 두 대각선은 $\\overline{\\mathrm{AC}}$와 $\\overline{\\mathrm{EF}}$이고, 두 선분의 교점은 $\\mathrm{O}$이다.\n옮긴 뒤에도 막대 길이 $\\overline{\\mathrm{EF}}$는 $10\\,\\mathrm{cm}$이다. $\\mathrm{O}$가 이 막대의 중점이 되려면 $\\overline{\\mathrm{EO}}$와 $\\overline{\\mathrm{OF}}$가 각각 $10\\div 2=5\\,\\mathrm{cm}$이어야 한다. 처음에는 $\\overline{\\mathrm{OD}}=10-6=4\\,\\mathrm{cm}$이므로 두 끝에서 $\\mathrm{O}$까지의 길이가 서로 다르다.\n처음 $\\mathrm{D}$ 쪽으로 밀면 $\\mathrm{B}$에서 옮겨진 끝과 점 $\\mathrm{O}$ 사이의 길이는 민 거리만큼 줄어든다. $6$에서 $5$로 바꾸려면 $1\\,\\mathrm{cm}$ 밀어야 하며, 이때 $\\overline{\\mathrm{EO}}=6-1=5\\,\\mathrm{cm}$, $\\overline{\\mathrm{OF}}=10-5=5\\,\\mathrm{cm}$이다.\n따라서 $\\mathrm{O}$는 $\\overline{\\mathrm{AC}}$와 $\\overline{\\mathrm{EF}}$의 공통 중점이다. 볼록사각형의 두 대각선이 서로를 이등분하므로 사각형 $\\mathrm{AECF}$는 평행사변형이다.\n막대 $\\overline{\\mathrm{BD}}$를 처음 $\\mathrm{D}$ 쪽으로 $1\\,\\mathrm{cm}$ 밀면 사각형 $\\mathrm{AECF}$가 평행사변형이 된다.",
+      "parameters": {
+        "total": 10,
+        "left": 6
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 19
+        },
+        "points": {
+          "A": [
+            -42,
+            -64
+          ],
+          "B": [
+            -86,
+            0
+          ],
+          "C": [
+            42,
+            64
+          ],
+          "D": [
+            58,
+            0
+          ],
+          "O": {
+            "x": 0,
+            "y": 0,
+            "dot": true
+          }
+        },
+        "labels": {
+          "A": {
+            "text": "A",
+            "dx": -7,
+            "dy": -12
+          },
+          "B": {
+            "text": "B",
+            "dx": -14,
+            "dy": 0
+          },
+          "C": {
+            "text": "C",
+            "dx": 7,
+            "dy": 13
+          },
+          "D": {
+            "text": "D",
+            "dx": 14,
+            "dy": 0
+          },
+          "O": {
+            "text": "O",
+            "dx": 12,
+            "dy": -14
+          }
+        },
+        "segments": {
+          "AC": [
+            "A",
+            "C"
+          ],
+          "BD": [
+            "B",
+            "D"
+          ],
+          "AB": {
+            "points": [
+              "A",
+              "B"
+            ],
+            "dash": "4 4"
+          },
+          "BC": {
+            "points": [
+              "B",
+              "C"
+            ],
+            "dash": "4 4"
+          },
+          "CD": {
+            "points": [
+              "C",
+              "D"
+            ],
+            "dash": "4 4"
+          },
+          "DA": {
+            "points": [
+              "D",
+              "A"
+            ],
+            "dash": "4 4"
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "옮긴 뒤에도 막대 길이 $\\overline{\\mathrm{EF}}$는 $10\\,\\mathrm{cm}$이다. $\\mathrm{O}$가 이 막대의 중점이 되려면 $\\overline{\\mathrm{EO}}$와 $\\overline{\\mathrm{OF}}$가 각각 $10\\div 2=5\\,\\mathrm{cm}$이어야 한다. 처음에는 $\\overline{\\mathrm{OD}}=10-6=4\\,\\mathrm{cm}$이므로 두 끝에서 $\\mathrm{O}$까지의 길이가 서로 다르다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "처음 양쪽 길이의 차를 반으로 나누어 옮길 거리를 찾아도 된다."
+            ],
+            "errors": [
+              "막대 전체 길이의 차 또는 처음 양쪽 길이의 차만큼 옮겨야 한다고 판단했다."
+            ],
+            "scoring": {
+              "full": "옮긴 뒤에도 막대 길이 $\\overline{\\mathrm{EF}}$는 $10\\,\\mathrm{cm}$이다. $\\mathrm{O}$가 이 막대의 중점이 되려면 $\\overline{\\mathrm{EO}}$와 $\\overline{\\mathrm{OF}}$가 각각 $10\\div 2=5\\,\\mathrm{cm}$이어야 한다. 처음에는 $\\overline{\\mathrm{OD}}=10-6=4\\,\\mathrm{cm}$이므로 두 끝에서 $\\mathrm{O}$까지의 길이가 서로 다르다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한쪽의 목표 길이를 전체 길이의 절반으로 구했거나 처음 양쪽 길이가 다름을 계산했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "처음 $\\mathrm{D}$ 쪽으로 밀면 $\\mathrm{B}$에서 옮겨진 끝과 점 $\\mathrm{O}$ 사이의 길이는 민 거리만큼 줄어든다. $6$에서 $5$로 바꾸려면 $1\\,\\mathrm{cm}$ 밀어야 하며, 이때 $\\overline{\\mathrm{EO}}=6-1=5\\,\\mathrm{cm}$, $\\overline{\\mathrm{OF}}=10-5=5\\,\\mathrm{cm}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "길었던 쪽의 끝이 교점에 가까워지도록 막대를 민다고 설명해도 된다."
+            ],
+            "errors": [
+              "짧은 쪽의 길이가 더 짧아지는 방향으로 막대를 밀었다."
+            ],
+            "scoring": {
+              "full": "처음 $\\mathrm{D}$ 쪽으로 밀면 $\\mathrm{B}$에서 옮겨진 끝과 점 $\\mathrm{O}$ 사이의 길이는 민 거리만큼 줄어든다. $6$에서 $5$로 바꾸려면 $1\\,\\mathrm{cm}$ 밀어야 하며, 이때 $\\overline{\\mathrm{EO}}=6-1=5\\,\\mathrm{cm}$, $\\overline{\\mathrm{OF}}=10-5=5\\,\\mathrm{cm}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "옮기는 방향과 거리를 둘 중 하나만 올바르게 구했거나 옮긴 뒤 한쪽 길이를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "막대 $\\overline{\\mathrm{BD}}$를 처음 $\\mathrm{D}$ 쪽으로 $1\\,\\mathrm{cm}$ 밀면 사각형 $\\mathrm{AECF}$가 평행사변형이 된다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:4aebbce6604da12d560c92d7608ccd5e",
+      "familyId": "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+      "familyVersion": "1-f14546f4f211",
+      "title": "막대를 밀어 두 대각선의 중점 맞추기",
+      "course": "중2",
+      "unitSections": [
+        "평행사변형이 되는 조건"
+      ],
+      "logicalKey": "reasoning-m2-basic-parallelogram-center-sliding-diagonal@1-f14546f4f211:{\"left\":6,\"total\":10}",
+      "contentDigest": "9e8d0d57962f56610f66555a465c79db123b93cfcc398d2dbd2f405a27489059",
+      "seed": 1,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 217.984 199.003\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"217.984\" height=\"199.003\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"80.726\" y1=\"35.524\" x2=\"164.726\" y2=\"163.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"36.726\" y1=\"99.524\" x2=\"180.726\" y2=\"99.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"80.726\" y1=\"35.524\" x2=\"36.726\" y2=\"99.524\" stroke=\"#111111\" stroke-width=\"1.9\" stroke-dasharray=\"4 4\" />\n    <line x1=\"36.726\" y1=\"99.524\" x2=\"164.726\" y2=\"163.524\" stroke=\"#111111\" stroke-width=\"1.9\" stroke-dasharray=\"4 4\" />\n    <line x1=\"164.726\" y1=\"163.524\" x2=\"180.726\" y2=\"99.524\" stroke=\"#111111\" stroke-width=\"1.9\" stroke-dasharray=\"4 4\" />\n    <line x1=\"180.726\" y1=\"99.524\" x2=\"80.726\" y2=\"35.524\" stroke=\"#111111\" stroke-width=\"1.9\" stroke-dasharray=\"4 4\" />\n  </g>\n  <g>\n    <circle cx=\"122.726\" cy=\"99.524\" r=\"2.1\" fill=\"#111111\" />\n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"73.726\" data-y=\"29.604\" data-base=\"29.604\" data-px=\"80.726\" data-py=\"35.524\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"13.604\" data-d=\"0.000\" transform=\"translate(66.601 29.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"22.726\" data-y=\"105.604\" data-base=\"105.604\" data-px=\"36.726\" data-py=\"99.524\" data-fs=\"19.000\" data-w=\"13.452\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(16.000 105.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"C\" data-anchor=\"middle\" data-x=\"171.726\" data-y=\"182.604\" data-base=\"182.604\" data-px=\"164.726\" data-py=\"163.524\" data-fs=\"19.000\" data-w=\"13.718\" data-a=\"13.395\" data-d=\"0.399\" transform=\"translate(164.867 182.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g></g></g></g></g>\n    <g data-label=\"D\" data-anchor=\"middle\" data-x=\"194.726\" data-y=\"105.604\" data-base=\"105.604\" data-px=\"180.726\" data-py=\"99.524\" data-fs=\"19.000\" data-w=\"14.516\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(187.468 105.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"44\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H228Q399 682 419 682T461 676Q504 667 546 641T626 573T685 470T708 336Q708 210 634 116T442 3Q429 1 228 0H27V46H60Q102 47 111 49T130 61V622ZM593 338Q593 439 571 501T493 602Q439 637 355 637H322H294Q238 637 234 628Q231 624 231 344Q231 62 232 59Q233 49 248 48T339 46H350Q456 46 515 95Q561 133 577 191T593 338Z\"></path></g></g></g></g></g>\n    <g data-label=\"O\" data-anchor=\"middle\" data-x=\"134.726\" data-y=\"91.604\" data-base=\"91.604\" data-px=\"122.726\" data-py=\"99.524\" data-fs=\"19.000\" data-w=\"14.782\" data-a=\"13.395\" data-d=\"0.418\" transform=\"translate(127.335 91.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"4F\" d=\"M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "같은 둘레에서 공통 대각선과 길이가 같은 대변을 각각 빼어, 나머지 대변의 길이가 같음을 판단한다."
+      ],
+      "content": "볼록사각형 $\\mathrm{ABCD}$에 대각선 $\\overline{\\mathrm{AC}}$를 그었다. 두 삼각형 $\\triangle \\mathrm{ABC}$, $\\triangle \\mathrm{CDA}$의 둘레는 서로 같고, 삼각형 $\\mathrm{ABC}$의 둘레는 $35\\,\\mathrm{cm}$이다. $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{CD}}=10\\,\\mathrm{cm}$이고 $\\overline{\\mathrm{AC}}=13\\,\\mathrm{cm}$이다. 두 변 $\\overline{\\mathrm{BC}}$와 $\\overline{\\mathrm{DA}}$의 길이를 구하고, 이 사각형이 평행사변형인 이유를 대변의 길이로 설명하시오.",
+      "answer": "$\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}=12\\,\\mathrm{cm}$이고 사각형 $\\mathrm{ABCD}$는 평행사변형이다.",
+      "solution": "두 삼각형의 둘레는 모두 $35\\,\\mathrm{cm}$이다. 대각선 $\\overline{\\mathrm{AC}}$는 두 삼각형에 공통인 변이며, $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{CD}}$의 길이도 서로 같다.\n삼각형 $\\mathrm{ABC}$의 둘레에서 $\\overline{\\mathrm{AB}}$의 길이와 $\\overline{\\mathrm{AC}}$의 길이를 빼면 다른 한 변의 길이 $\\overline{\\mathrm{BC}}=35-10-13=12\\,\\mathrm{cm}$를 얻는다.\n삼각형 $\\mathrm{CDA}$에서도 같은 둘레에서 $\\overline{\\mathrm{CD}}$와 공통 대각선 $\\overline{\\mathrm{AC}}$의 길이를 각각 빼므로 $\\overline{\\mathrm{DA}}=35-10-13=12\\,\\mathrm{cm}$이다. 따라서 두 번째 대변의 길이 관계는 $\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}$이다.\n이미 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{CD}}$이고 새로 $\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}$를 확인했다. 두 쌍의 대변의 길이가 각각 같은 볼록사각형이므로 $\\mathrm{ABCD}$는 평행사변형이다.\n$\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}=12\\,\\mathrm{cm}$이고 사각형 $\\mathrm{ABCD}$는 평행사변형이다.",
+      "parameters": {
+        "equalSide": 10,
+        "diagonal": 13,
+        "perimeter": 35
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "삼각형 $\\mathrm{ABC}$의 둘레에서 $\\overline{\\mathrm{AB}}$의 길이와 $\\overline{\\mathrm{AC}}$의 길이를 빼면 다른 한 변의 길이 $\\overline{\\mathrm{BC}}=35-10-13=12\\,\\mathrm{cm}$를 얻는다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "세 변 길이의 합이 둘레가 되도록 식을 세워도 된다."
+            ],
+            "errors": [
+              "삼각형의 둘레에서 공통 대각선의 길이를 빼지 않았다."
+            ],
+            "scoring": {
+              "full": "삼각형 $\\mathrm{ABC}$의 둘레에서 $\\overline{\\mathrm{AB}}$의 길이와 $\\overline{\\mathrm{AC}}$의 길이를 빼면 다른 한 변의 길이 $\\overline{\\mathrm{BC}}=35-10-13=12\\,\\mathrm{cm}$를 얻는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "둘레에서 빼야 하는 두 변을 밝혔거나 한 변의 길이를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "삼각형 $\\mathrm{CDA}$에서도 같은 둘레에서 $\\overline{\\mathrm{CD}}$와 공통 대각선 $\\overline{\\mathrm{AC}}$의 길이를 각각 빼므로 $\\overline{\\mathrm{DA}}=35-10-13=12\\,\\mathrm{cm}$이다. 따라서 두 번째 대변의 길이 관계는 $\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 둘레를 식으로 놓고 길이가 같은 두 항을 양쪽에서 각각 빼도 된다."
+            ],
+            "errors": [
+              "둘레만 같다는 이유로 대응하는 모든 변의 길이가 같다고 판단했다."
+            ],
+            "scoring": {
+              "full": "삼각형 $\\mathrm{CDA}$에서도 같은 둘레에서 $\\overline{\\mathrm{CD}}$와 공통 대각선 $\\overline{\\mathrm{AC}}$의 길이를 각각 빼므로 $\\overline{\\mathrm{DA}}=35-10-13=12\\,\\mathrm{cm}$이다. 따라서 두 번째 대변의 길이 관계는 $\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "다른 삼각형에서도 같은 두 길이를 빼는 것을 설명했거나 두 번째 대변의 길이가 같음을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\overline{\\mathrm{BC}}=\\overline{\\mathrm{DA}}=12\\,\\mathrm{cm}$이고 사각형 $\\mathrm{ABCD}$는 평행사변형이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:127519549102c5ecd74387714df3ec2f",
+      "familyId": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "familyVersion": "1-9772c0a3041c",
+      "title": "같은 삼각형 둘레에서 대변의 길이 관계 찾기",
+      "course": "중2",
+      "unitSections": [
+        "평행사변형이 되는 조건"
+      ],
+      "logicalKey": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters@1-9772c0a3041c:{\"diagonal\":13,\"equalSide\":10,\"perimeter\":35}",
+      "contentDigest": "05533c6acf1eaa0a71e764a50b6de58ce03b4e0e0429164efce4d00c51c92767",
+      "seed": 25,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}
