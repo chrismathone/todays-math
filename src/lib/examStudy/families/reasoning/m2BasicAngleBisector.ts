@@ -139,7 +139,7 @@ const chooseBisectorCandidate: ReasoningFamily = {
     );
   },
   methodEvidence(content) {
-    const { a, c, base, fromB, fromC } = readCandidates(content);
+    const { c, base, fromB, fromC } = readCandidates(content);
     return [
       [
         tex`${dc}=${bc}-${bd}=${base}-${fromB}=${base - fromB}`,
