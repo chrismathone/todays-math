@@ -23,9 +23,9 @@ import { paginationParamsSchema } from "@/contracts/common.contract";
 import { jsonOk, unauthorizedError, validationError } from "@/lib/apiResponse";
 import {
   checkStartUnit,
-  planCreateData,
   planValidationError,
 } from "@/lib/daily/progressPlanStore";
+import { createClass } from "@/lib/class/createClass";
 import { showsClassOwner } from "@/lib/class/classOwner";
 import { listClasses, serializeClassWithOwner } from "@/lib/class/listClasses";
 import { db } from "@/lib/db";
@@ -62,28 +62,7 @@ async function handlePost(request: NextRequest) {
     if (missingUnit) return missingUnit;
   }
 
-  const classData = {
-    userId: session.id,
-    branchId: session.branchId ?? null,
-    name: parsed.data.name,
-    grade: parsed.data.grade,
-    defaultProblemCount: parsed.data.defaultProblemCount,
-    difficultyRatio: parsed.data.difficultyRatio,
-  };
-
-  // 새 반이라 계획이 있을 수 없다 — 덮어쓰기 갈래 없이 바로 넣는다. 둘 다 **tx** 로 써야 같이 되돌아간다.
-  const created = progressPlan
-    ? await db.$transaction(async (tx) => {
-        const cls = await tx.class.create({ data: classData });
-        await tx.progressPlan.create({
-          data: planCreateData(
-            { classId: cls.id, studentId: null },
-            progressPlan,
-          ),
-        });
-        return cls;
-      })
-    : await db.class.create({ data: classData });
+  const created = await createClass(session, parsed.data);
 
   // 관리자면 만든 반에 담당(내 반)을 싣는다 — 화면이 목록 끝에 붙일 때 담당 칸이 비지 않게.
   // 이름은 세션이 아니라 계정 행(`User.name`)에서 — 목록과 같은 값이어야 한다.
