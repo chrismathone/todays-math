@@ -1,0 +1,26 @@
+{
+  "releaseCount": 581,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 35,
+  "adjacentWrittenCandidates": [
+    "reasoning-m1-lower-prime-neighboring-product-claim",
+    "reasoning-m1-lower-powers-colors-per-position-or-row"
+  ],
+  "existingCompared": 1244,
+  "comparisons": 2547712,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:divisor-growth-equality-recovers-prime-exponents",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 246,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:minimum-prime-factor-swaps-to-equalize",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1006,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}
