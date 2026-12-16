@@ -47,6 +47,7 @@ import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
 import { M1_UPPER_MCQ } from "./m1Upper";
 import { M1_RATIONAL_ORDER_STRATEGIES_MCQ } from "./m1RationalOrderStrategies";
 import { M1_RATIONAL_ORDER_MEDIUM_STRATEGIES_MCQ } from "./m1RationalOrderMediumStrategies";
+import { M1_EQUATION_SOLUTIONS_MEDIUM_STRATEGIES_MCQ } from "./m1EquationSolutionsMediumStrategies";
 import { M2_LOWER_MCQ } from "./m2Lower";
 import { M2_CIRCUMCENTER_STRATEGIES_MCQ } from "./m2CircumcenterStrategies";
 import { M2_ADVANCED_EQUATION_GRAPHS_MCQ } from "./m2AdvancedEquationGraphs";
@@ -165,6 +166,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_UPPER_MCQ,
   ...M1_RATIONAL_ORDER_STRATEGIES_MCQ,
   ...M1_RATIONAL_ORDER_MEDIUM_STRATEGIES_MCQ,
+  ...M1_EQUATION_SOLUTIONS_MEDIUM_STRATEGIES_MCQ,
   ...M2_LOWER_MCQ,
   ...M2_CIRCUMCENTER_STRATEGIES_MCQ,
   ...M2_FUNCTIONS_UPPER_MCQ,
