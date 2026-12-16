@@ -1,0 +1,22 @@
+{
+  "releaseCount": 567,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "existingCompared": 1188,
+  "comparisons": 2433024,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:prime-factorization-composite-card-inventory",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 236,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 332,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}
