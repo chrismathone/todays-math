@@ -1,0 +1,344 @@
+[
+  {
+    "seed": 1,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4
+    },
+    "digest": "100340c019a7c9d3208e36f3649771e02b024b53730bcde35aa33ab0c8de9528",
+    "counts": {
+      "reasoning-m1-lesson-lower-whole-ticks": 4,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "reasoning-m1-lower-integer-rational-classification-swaps"
+    ]
+  },
+  {
+    "seed": 1,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f23b32a238f7ad64c5aeab7499d0d7df3fa8c3cd17fbc178ca4dbc59a3159c81",
+    "counts": {
+      "reasoning-m1-lesson-lower-whole-ticks": 4,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "reasoning-m1-lower-integer-rational-classification-swaps"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4
+    },
+    "digest": "aa8ce378cd2311a63012cfa1afdd77c5e183112f1729a377e31b621eb54f500c",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 4,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3,
+      "reasoning-m1-lesson-lower-whole-ticks": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lesson-lower-whole-ticks"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "ea031a4e06f33f5a58f9642341ab73d8deef467f51db922eb1f1d9e35594e7dc",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 4,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3,
+      "reasoning-m1-lesson-lower-whole-ticks": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lesson-lower-whole-ticks"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4
+    },
+    "digest": "85eb3b39737972814297821e3b70189fe420e99013edc7db0be50c2e543a033c",
+    "counts": {
+      "reasoning-m1-lesson-lower-whole-ticks": 4,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "6f35b67650ea6001de0108dff83666f810d39d3fe5048fadc10367b7a0f4eda3",
+    "counts": {
+      "reasoning-m1-lesson-lower-whole-ticks": 4,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4
+    },
+    "digest": "34f5b73688f7c6dcdf55e0db7392d354dc3499f408fb2de644172479d876ef7b",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-classification-swaps": 4,
+      "reasoning-m1-lesson-lower-whole-ticks": 3,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "34bca2aa4a8a244edfa6ded8e4f82e5d5dcc07abcdac9fca1dca652931b6c0f5",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-classification-swaps": 4,
+      "reasoning-m1-lesson-lower-whole-ticks": 3,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4
+    },
+    "digest": "f41a51e8dad863d26830ce497e69edfcd86405d531079a0f071d0ab05e4ea6f7",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-classification-swaps": 4,
+      "reasoning-m1-lesson-lower-whole-ticks": 3,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "72293ebbf4e1697828eb9b5a9d8abcef3a29e9cdcb53d64ca2fd7366c3c4c69f",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-classification-swaps": 4,
+      "reasoning-m1-lesson-lower-whole-ticks": 3,
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-classification-swaps",
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4
+    },
+    "digest": "1b7c8981311f696456459d0ab7febe73880af9f34508f6cff6e7eedf46473c4c",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 4,
+      "reasoning-m1-lesson-lower-whole-ticks": 3,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-classification-swaps"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-whole-ticks",
+        "reasoning-m1-lower-integer-rational-classification-swaps",
+        "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "3790cf222c8a810204f77381cb86c1c10d98137f6a4daef2b22fbdaae35a0528",
+    "counts": {
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances": 4,
+      "reasoning-m1-lesson-lower-whole-ticks": 3,
+      "reasoning-m1-lower-integer-rational-classification-swaps": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+      "reasoning-m1-lesson-lower-whole-ticks",
+      "reasoning-m1-lower-integer-rational-classification-swaps"
+    ]
+  }
+]
