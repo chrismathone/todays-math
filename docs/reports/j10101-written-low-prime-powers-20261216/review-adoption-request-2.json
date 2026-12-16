@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": ["reasoning-m1-lower-powers-colors-per-position-or-row"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "5efecf66fc378e4f9ebd4ae18fb268baa08f8479215678c74699e2b6fbf340d7",
+  "itemIds": ["exam-study:fbfeaa1ec3a142b83a99a037368e2b8b"]
+}

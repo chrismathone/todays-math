@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-prime-squares",
+        "reasoning-m1-lower-powers-colors-per-position-or-row",
+        "reasoning-m1-lower-prime-neighboring-product-claim"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "30a4dca5fb657ef40784f8b81c8cb645ab59c3f05ef977c48c2c9adf4290e760",
+    "counts": {
+      "reasoning-m1-lower-powers-colors-per-position-or-row": 4,
+      "reasoning-m1-lower-prime-neighboring-product-claim": 3,
+      "reasoning-m1-lesson-lower-prime-squares": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-powers-colors-per-position-or-row",
+      "reasoning-m1-lower-prime-neighboring-product-claim",
+      "reasoning-m1-lesson-lower-prime-squares"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-prime-squares",
+        "reasoning-m1-lower-powers-colors-per-position-or-row",
+        "reasoning-m1-lower-prime-neighboring-product-claim"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "fee1c503f7bfa071f41e6a63886164bd673adca45bb72b94e04db5125b78bdf1",
+    "counts": {
+      "reasoning-m1-lower-powers-colors-per-position-or-row": 4,
+      "reasoning-m1-lower-prime-neighboring-product-claim": 3,
+      "reasoning-m1-lesson-lower-prime-squares": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-powers-colors-per-position-or-row",
+      "reasoning-m1-lower-prime-neighboring-product-claim",
+      "reasoning-m1-lesson-lower-prime-squares"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-prime-squares",
+        "reasoning-m1-lower-powers-colors-per-position-or-row",
+        "reasoning-m1-lower-prime-neighboring-product-claim"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b3d64fc6c5eafce813002bd918ae243c2fc9fb7bf3050e1c4f3976b86a02335f",
+    "counts": {
+      "reasoning-m1-lower-prime-neighboring-product-claim": 4,
+      "reasoning-m1-lesson-lower-prime-squares": 3,
+      "reasoning-m1-lower-powers-colors-per-position-or-row": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-prime-neighboring-product-claim",
+      "reasoning-m1-lesson-lower-prime-squares",
+      "reasoning-m1-lower-powers-colors-per-position-or-row"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-prime-squares",
+        "reasoning-m1-lower-powers-colors-per-position-or-row",
+        "reasoning-m1-lower-prime-neighboring-product-claim"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "9c3cab3f395f34ae1944a5840e4824c98568fbbb5550ca472c4970332a5631b1",
+    "counts": {
+      "reasoning-m1-lower-powers-colors-per-position-or-row": 4,
+      "reasoning-m1-lesson-lower-prime-squares": 3,
+      "reasoning-m1-lower-prime-neighboring-product-claim": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-powers-colors-per-position-or-row",
+      "reasoning-m1-lesson-lower-prime-squares",
+      "reasoning-m1-lower-prime-neighboring-product-claim"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-prime-squares",
+        "reasoning-m1-lower-powers-colors-per-position-or-row",
+        "reasoning-m1-lower-prime-neighboring-product-claim"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f1eb214864fa6fc2590cd14f79240f94bcb1ad5d6ac81a51f6091ec8cfb981c0",
+    "counts": {
+      "reasoning-m1-lower-powers-colors-per-position-or-row": 4,
+      "reasoning-m1-lesson-lower-prime-squares": 3,
+      "reasoning-m1-lower-prime-neighboring-product-claim": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-powers-colors-per-position-or-row",
+      "reasoning-m1-lesson-lower-prime-squares",
+      "reasoning-m1-lower-prime-neighboring-product-claim"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-prime-squares",
+        "reasoning-m1-lower-powers-colors-per-position-or-row",
+        "reasoning-m1-lower-prime-neighboring-product-claim"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7b7b2407ac03b0cedc9432e5708b650cc04390adc0256b0a7da7dc52c19c8269",
+    "counts": {
+      "reasoning-m1-lower-powers-colors-per-position-or-row": 4,
+      "reasoning-m1-lower-prime-neighboring-product-claim": 3,
+      "reasoning-m1-lesson-lower-prime-squares": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-powers-colors-per-position-or-row",
+      "reasoning-m1-lower-prime-neighboring-product-claim",
+      "reasoning-m1-lesson-lower-prime-squares"
+    ]
+  }
+]
