@@ -73,8 +73,8 @@ export interface RetryCandidate {
   problemType?: string;
   questionGroupKey?: string | null;
   figureSvg?: string | null;
-  figureUrls?: readonly string[];
-  choiceFigureIndex?: readonly number[];
+  figureUrls?: string[];
+  choiceFigureIndex?: number[];
 }
 
 /** 이 자리가 **왜** 이 문항인가. 화면이 그대로 보여 준다. */

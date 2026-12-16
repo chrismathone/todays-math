@@ -12,7 +12,11 @@ import {
   retryTwinEvidence,
 } from "./retryTwinEvidence";
 import { createSeededRandom } from "./seededRandom";
-import { retryCandidateIneligibleCode, textbookSlotFit } from "./textbookSlots";
+import {
+  retryCandidateIneligibleCode,
+  TEXTBOOK_RETRY_SLOTS,
+  textbookSlotFit,
+} from "./textbookSlots";
 
 export function planTwinRetry(
   args: PlanRetryArgs,
@@ -79,7 +83,6 @@ export function planTwinRetry(
     }
   }
 
-  const slot = mode === "numbers" ? 1 : 2;
   const candidates = wrongWithEvidence.map(({ row: w, evidence, family }) => {
     if (!evidence) return [];
     return pool.filter(({ row, evidence: proof, family: candidateFamily }) => {
@@ -87,7 +90,9 @@ export function planTwinRetry(
       const linked =
         w.source === "school_textbook"
           ? w.originProblemId === null &&
-            textbookSlotFit(w, slot, row).status === "ready"
+            TEXTBOOK_RETRY_SLOTS.some(
+              (slot) => textbookSlotFit(w, slot, row).status === "ready",
+            )
           : family !== null &&
             family === candidateFamily &&
             w.unitId === row.unitId &&

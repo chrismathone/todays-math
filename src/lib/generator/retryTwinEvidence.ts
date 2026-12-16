@@ -10,7 +10,7 @@ import {
   type Term,
 } from "@/lib/stepwise/equation";
 import { solvePath } from "@/lib/stepwise/generate";
-import { rat, ratEq, type Rat } from "@/lib/stepwise/rational";
+import { div, rat, ratEq, sub, type Rat } from "@/lib/stepwise/rational";
 import { readEquation } from "@/lib/stepwise/readEquation";
 
 import type { RetryCandidate } from "./planRetry";
@@ -31,7 +31,9 @@ export function retryEngineFamily(row: RetryCandidate): string | null {
 const equationFrame =
   /^(?:(?:등식의성질을이용하여)?(?:다음)?(?:일차)?방정식을(?:푸시오|풀어라|풀어보시오|풀어x의값을구하시오)@|(?:다음)?(?:일차)?방정식@의해(?:는|를구하시오)|@의해(?:는|를구하시오)|(?:일차)?방정식의해를구하시오@)$/u;
 const calculationFrame =
-  /^(?:(?:다음(?:식을|을)?계산하시오|다음(?:식의)?값을구하시오)@|(?:다음식)?@(?:의값(?:은|을구하시오)|을계산(?:하시오|하면|한값은)|를계산(?:하시오|하면|한값은)))$/u;
+  /^(?:(?:다음(?:식을|을)?계산하시오|다음(?:식의)?값을구하시오|계산결과를구하시오)@|(?:다음식)?@(?:의값(?:은|을구하시오|을쓰시오)|을계산(?:하시오|하면|한값은)|를계산(?:하시오|하면|한값은)))$/u;
+const blankCalculationFrame = /^(?:□안에알맞은수를써넣으시오)?@$/u;
+const listedCalculationFrame = /^두수의(합을|차를|곱을)구하시오@,@$/u;
 
 type ParsedTask = {
   method: string;
@@ -83,6 +85,41 @@ function linearTask(math: string): ParsedTask | null {
       .join("="),
     identity: formKey(equation),
     answer: solution.x,
+  };
+}
+
+/** Clear one nontrivial constant denominator, then isolate x. Family 07
+ * prints the offset both inside the fraction and alongside the coefficient. */
+function fractionalLinearTask(math: string): ParsedTask | null {
+  const compact = math.replace(/\s/g, "").replace(/\\[dt]frac\b/g, "\\frac");
+  const coefficient =
+    /^(-?)\\frac\{([1-9]\d{0,3})\}\{(\d{1,3})\}x([+-]\d{1,4})=([+-]?\d{1,4})$/.exec(
+      compact,
+    );
+  const numerator =
+    /^\\frac\{([+-]?\d{0,4})x([+-]\d{1,4})\}\{(\d{1,3})\}=([+-]?\d{1,4})$/.exec(
+      compact,
+    );
+  if (!coefficient && !numerator) return null;
+  const denominator = Number(coefficient ? coefficient[3] : numerator![3]);
+  const x = coefficient
+    ? Number(coefficient[1] + coefficient[2])
+    : Number(numerator![1] === "-" ? "-1" : numerator![1] || "1");
+  const offset = Number(coefficient ? coefficient[4] : numerator![2]);
+  if (denominator < 2 || !x || !offset) return null;
+  const slope = rat(x, denominator);
+  const constant = rat(offset, coefficient ? 1 : denominator);
+  if (coefficient ? slope.d === 1 : constant.d === 1) return null;
+  const right = Number(coefficient ? coefficient[5] : numerator![4]);
+  return {
+    method: "linear:clear-denominator-isolate",
+    topology: coefficient
+      ? "fractional-coefficient"
+      : "fractional-affine-numerator",
+    // Fraction reduction or moving the same offset across the fraction bar
+    // cannot make the same affine equation a different task.
+    identity: JSON.stringify([slope.n, slope.d, constant.n, constant.d, right]),
+    answer: div(sub(rat(right), constant), slope),
   };
 }
 
@@ -184,21 +221,36 @@ export function retryTwinEvidence(row: RetryCandidate) {
     return null;
   const { question, choices } = parseProblemContent(row.content);
   const spans = [...question.matchAll(/\$([^$\n]+)\$/g)];
-  if (spans.length !== 1) return null;
-  const [span, rawMath] = spans[0]!;
+  if (spans.length < 1 || spans.length > 2) return null;
+  const frame = normalizeTaskText(question.replace(/\$([^$\n]+)\$/g, "@"));
+  const compactFrame = frame.replace(/[\s.?!]/g, "");
+  const listed =
+    spans.length === 2 && listedCalculationFrame.exec(compactFrame);
+  if (spans.length === 2 && !listed) return null;
+  const rawParts = spans.map((match) => match[1]!);
+  if (listed && rawParts.some((part) => !/^\s*[1-9]\d{0,3}\s*$/.test(part)))
+    return null;
   // A separated digit sequence is ambiguous. Keep the rest of the given
   // math explicit until its operation tree and answer have been checked.
+  const rawMath = listed
+    ? rawParts.join(
+        { 합을: "+", 차를: "-", 곱을: "*" }[
+          listed[1] as "합을" | "차를" | "곱을"
+        ],
+      )
+    : rawParts[0]!;
   if (/\d\s+\d/.test(rawMath)) return null;
   const math = rawMath
     .replace(/\\(?:left|right|bigl|bigr)(?=[()[\]])/g, "")
     .replace(/[−–]/g, "-")
     .trim();
-  const frame = normalizeTaskText(question.replace(span, "@"));
-  const compactFrame = frame.replace(/[\s.?!]/g, "");
+  const blank = /(?:=\s*(?:\\square|\\Box|□))$/.test(math);
   const task = equationFrame.test(compactFrame)
-    ? linearTask(math)
-    : calculationFrame.test(compactFrame)
-      ? calculationTask(math)
+    ? (linearTask(math) ?? fractionalLinearTask(math))
+    : listed ||
+        calculationFrame.test(compactFrame) ||
+        (blank && blankCalculationFrame.test(compactFrame))
+      ? calculationTask(math.replace(/=\s*(?:\\square|\\Box|□)$/, ""))
       : null;
   if (!task || !verifiedAnswer(row, choices, task)) return null;
 

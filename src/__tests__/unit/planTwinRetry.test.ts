@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { RetryTwinMode } from "@/contracts/retry.contract";
+import { expandFamily } from "@/lib/engine/expandEngine";
 import { planRetry, type RetryCandidate } from "@/lib/generator/planRetry";
+import { retryTwinEvidence } from "@/lib/generator/retryTwinEvidence";
+import { generateMiddleProblem } from "@/lib/middle/generate";
 
 const family = "mid:1-1|일차방정식의 풀이|10";
 const row = (
@@ -54,6 +57,8 @@ describe("explicit saved-test retry twins", () => {
     const b = asSlot(row("textbook-3", "$3+5+7$의 값은?", "$15$"), 2);
     expect(run("numbers", [parent], [a, b]).picked[0]?.problem).toEqual(a);
     expect(run("method", [parent], [a, b]).picked[0]?.problem).toEqual(b);
+    expect(run("numbers", [parent], [asSlot(a, 2)]).shortfall).toBe(0);
+    expect(run("method", [parent], [asSlot(b, 1)]).shortfall).toBe(0);
     for (const pool of [
       [a],
       [asSlot(a, 2)],
@@ -148,6 +153,86 @@ describe("explicit saved-test retry twins", () => {
     expect(run("numbers", [a], [shuffle, wrongChoice]).picked).toEqual([]);
     expect(run("numbers", [a], [b]).picked[0]?.problem).toEqual(b);
     expect(run("method", [a], [shuffle, b]).shortfall).toBe(1);
+  });
+
+  it("finds numeric and method twins in rows printed by middle school engine type 07", () => {
+    const key = "1-1|일차방정식의 풀이|07";
+    const seed = 20260903;
+    const { items } = expandFamily((variant) => {
+      const printed = generateMiddleProblem(key, seed, variant);
+      return {
+        ...printed,
+        variant,
+        familyKey: "mid:" + key,
+        problemType: "계산",
+      };
+    }, 16);
+    const generated = items.map((printed, index) => {
+      const v = "variant" in printed ? printed.variant : index;
+      return row("fraction-" + index, printed.content, printed.answer, {
+        familyKey: "mid:" + key,
+        externalId: [
+          "engine-mid:" + key,
+          "s" + seed,
+          "v" + v,
+          printed.questionType,
+        ].join("|"),
+        questionType: printed.questionType,
+        problemType: printed.problemType,
+      });
+    });
+    const witnessed = generated.filter((p) => retryTwinEvidence(p));
+    for (const format of ["단답형", "객관식"]) {
+      const rows = witnessed.filter((p) => p.questionType === format);
+      for (const mode of ["numbers", "method"] as const)
+        expect(
+          rows.some((wrong) => run(mode, [wrong], rows).picked.length === 1),
+        ).toBe(true);
+    }
+  });
+
+  it("accepts ordinary elementary calculation blanks and preserves the exact requested template", () => {
+    const elementary = (id: number, content: string, answer: string) => {
+      const section = "1-1-1 세 자리 수의 덧셈과 뺄셈";
+      return row("elementary-" + id, content, answer, {
+        familyKey: ["elem:초3", section, "01"].join("|"),
+        externalId: [
+          "engine-elem:초3",
+          "1-1 덧셈과 뺄셈",
+          section,
+          "f01",
+          "단답형",
+          "s" + id,
+        ].join("|"),
+      });
+    };
+    const first = elementary(
+      1,
+      "다음을 계산하시오.\n\n$125+232=\\square$",
+      "$357$",
+    );
+    const second = elementary(
+      2,
+      "다음을 계산하시오.\n\n$371+329=\\square$",
+      "$700$",
+    );
+    const list = elementary(
+      3,
+      "두 수의 합을 구하시오.\n\n$157$, $312$",
+      "$469$",
+    );
+    const listTwin = elementary(
+      4,
+      "두 수의 합을 구하시오.\n\n$385$, $122$",
+      "$507$",
+    );
+    expect(
+      run("numbers", [first, list], [second, listTwin]).picked.map(
+        (p) => p.problem.id,
+      ),
+    ).toEqual([second.id, listTwin.id]);
+    expect(run("numbers", [first], [list]).shortfall).toBe(1);
+    expect(run("method", [first], [list]).shortfall).toBe(1);
   });
 
   it("keeps same-family wrong seats separate and uses each candidate group once", () => {
