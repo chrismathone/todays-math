@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-similarity-area-equal-total-border",
+      "generationDigest": "eb87978f4ddd65ad859b11d7a0d16dad052eeee2e152ee9c4372ef37112d810b",
+      "contentDigest": "c71984e48fd713d7467b3028fcdf0bb36313e136efb9222483a19b4c256d057f",
+      "rowDigest": "bdfd2fcfeb8771b7311cfed24be7ab12659b6a8071e0e5612fd51b4b9cbfe9cc",
+      "stockId": "reasoning:753d4ec0ac07f2d2e19fd8d68b3e482bd35d52a99f0f10491a91606229a0a6ff"
+    },
+    {
+      "familyId": "reasoning-m2-basic-similarity-volume-equal-height-increase",
+      "generationDigest": "404273ff8c7443103cdc8a5b977f502ba4f9207aef39fdc9420ff86795566d37",
+      "contentDigest": "a7d0adc7f168927935e21954f5c650ad1caf30af656e0274f30ba8b263589d89",
+      "rowDigest": "6d01f3738327764b91e3ec386ef75d70abf63a094ee6a9ae8091d92ef88241f3",
+      "stockId": "reasoning:6e7312382ff4dd16459b3486397d84b288465a5fb0db21a58cc0c386f50eaff7"
+    }
+  ],
+  "digest": "a69e9cf0dc18f648c3c96f8bfa3fe335ea077f95dcf86016347f75aded9e8533"
+}
