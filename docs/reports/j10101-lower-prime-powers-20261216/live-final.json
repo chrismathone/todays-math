@@ -1,0 +1,67 @@
+{
+  "queriedAt": "2026-12-16T05:05:52.389Z",
+  "lesson": "J10101",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 1
+  },
+  "bankRowsCompared": 434,
+  "rowsByDifficulty": {
+    "기본": 182,
+    "심화상": 8,
+    "심화중": 26,
+    "심화하": 26,
+    "응용": 123,
+    "연산": 69
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 434,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+        "sharedPowerDistance": false,
+        "survivingCompositesAfterAnOmittedSievePrime": true
+      },
+      {
+        "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+        "sharedPowerDistance": true,
+        "survivingCompositesAfterAnOmittedSievePrime": false
+      }
+    ],
+    "matches": {
+      "sharedPowerDistance": 0,
+      "survivingCompositesAfterAnOmittedSievePrime": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:stock-same-prime-written-with-two-bases"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:power-distance-on-a-shared-scale",
+      "attempts": 1024,
+      "comparedTo": 434,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:second-composite-after-skipping-one-sieve-prime",
+      "attempts": 1024,
+      "comparedTo": 434,
+      "hits": 0
+    }
+  ]
+}
