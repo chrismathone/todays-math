@@ -1,0 +1,17 @@
+{
+  "releaseCount": 589,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 35,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1208,
+  "comparisons": 1236992,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 200,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

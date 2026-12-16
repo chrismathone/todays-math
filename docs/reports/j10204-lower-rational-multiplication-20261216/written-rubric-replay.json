@@ -1,0 +1,268 @@
+{
+  "familyId": "reasoning-m1-lesson-lower-omit-sign",
+  "seed": 146,
+  "variants": [
+    {
+      "variant": 0,
+      "question": "수 $-4,-6,-8,1,9$에서 한 수만 제외하고 나머지를 모두 곱한다. 곱이 가장 클 때 제외하는 수와 그 곱을 구하고, 절댓값이 가장 작은 수를 무조건 제외해도 되는지 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "음수가 $3$개이므로 음수 하나를 제외하면 음수 두 개가 남아 곱이 양수이다. 반대 부호를 제외하면 음수가 홀수 개 남는다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "제외할 부호별로 곱의 부호를 표시해도 된다."
+          ],
+          "errors": [
+            "가장 작은 음수부터 뺐다."
+          ],
+          "scoring": {
+            "full": "음수가 $3$개이므로 음수 하나를 제외하면 음수 두 개가 남아 곱이 양수이다. 반대 부호를 제외하면 음수가 홀수 개 남는다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "음수의 개수를 셌다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "제외할 수 있는 음수 중 절댓값이 가장 작은 수는 $-4$이다. 전체에서 절댓값이 가장 작은 $1$과 다르다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "각 후보를 뺀 곱을 비교해도 된다."
+          ],
+          "errors": [
+            "남겨야 할 수를 제외했다."
+          ],
+          "scoring": {
+            "full": "제외할 수 있는 음수 중 절댓값이 가장 작은 수는 $-4$이다. 전체에서 절댓값이 가장 작은 $1$과 다르다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "부호가 맞는 후보를 열거했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "남는 네 수의 절댓값을 곱하면 $6\\times8\\times1\\times9=432$이고 부호가 양이므로 이 값이 최댓값이다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "음수끼리 먼저 곱해도 된다."
+          ],
+          "errors": [
+            "양수인 두 수의 곱만 비교했다."
+          ],
+          "scoring": {
+            "full": "남는 네 수의 절댓값을 곱하면 $6\\times8\\times1\\times9=432$이고 부호가 양이므로 이 값이 최댓값이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "남은 네 수를 정했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "$-4$ 제외, 최댓값 $432$, 가장 작은 절댓값을 빼면 안 됨",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    },
+    {
+      "variant": 1,
+      "question": "수 $-4,-6,3,1,9$에서 한 수만 제외하고 나머지를 모두 곱한다. 곱이 가장 클 때 제외하는 수와 그 곱을 구하고, 절댓값이 가장 작은 수를 무조건 제외해도 되는지 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "음수가 $2$개이므로 양수 하나를 제외하면 음수 두 개가 남아 곱이 양수이다. 반대 부호를 제외하면 음수가 홀수 개 남는다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "제외할 부호별로 곱의 부호를 표시해도 된다."
+          ],
+          "errors": [
+            "가장 작은 음수부터 뺐다."
+          ],
+          "scoring": {
+            "full": "음수가 $2$개이므로 양수 하나를 제외하면 음수 두 개가 남아 곱이 양수이다. 반대 부호를 제외하면 음수가 홀수 개 남는다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "음수의 개수를 셌다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "제외할 수 있는 양수 중 절댓값이 가장 작은 수는 $1$이다. 전체에서 절댓값이 가장 작은 $1$과 같다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "각 후보를 뺀 곱을 비교해도 된다."
+          ],
+          "errors": [
+            "남겨야 할 수를 제외했다."
+          ],
+          "scoring": {
+            "full": "제외할 수 있는 양수 중 절댓값이 가장 작은 수는 $1$이다. 전체에서 절댓값이 가장 작은 $1$과 같다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "부호가 맞는 후보를 열거했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "남는 네 수의 절댓값을 곱하면 $6\\times3\\times4\\times9=648$이고 부호가 양이므로 이 값이 최댓값이다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "음수끼리 먼저 곱해도 된다."
+          ],
+          "errors": [
+            "양수인 두 수의 곱만 비교했다."
+          ],
+          "scoring": {
+            "full": "남는 네 수의 절댓값을 곱하면 $6\\times3\\times4\\times9=648$이고 부호가 양이므로 이 값이 최댓값이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "남은 네 수를 정했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "$1$ 제외, 최댓값 $648$, 이번에는 가장 작은 절댓값을 빼도 됨",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    }
+  ]
+}

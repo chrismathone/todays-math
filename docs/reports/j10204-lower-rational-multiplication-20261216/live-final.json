@@ -1,0 +1,47 @@
+{
+  "queriedAt": "2026-12-16T06:38:39.838Z",
+  "lesson": "J10204",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 40,
+    "pending": 0
+  },
+  "bankRowsCompared": 966,
+  "rowsByDifficulty": {
+    "응용": 219,
+    "연산": 405,
+    "기본": 221,
+    "심화상": 6,
+    "심화하": 90,
+    "심화중": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-b5df2eaa1fbadde1c3f1bbefafb8da8645bc73097259b2048c6fbbc57564a533",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 966,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-b5df2eaa1fbadde1c3f1bbefafb8da8645bc73097259b2048c6fbbc57564a533",
+        "oppositeScaleGap": true
+      }
+    ],
+    "matches": {
+      "oppositeScaleGap": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+      "attempts": 1024,
+      "comparedTo": 966,
+      "hits": 0
+    }
+  ]
+}
