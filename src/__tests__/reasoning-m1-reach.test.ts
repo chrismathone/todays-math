@@ -6,9 +6,15 @@ import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import {
-  m1ReachAnchors,
+  m1ReachAnchors as allM1MappedAnchors,
   m1ReachFamilies,
 } from "@/lib/examStudy/families/reasoning/m1Reach";
+
+const m1ReachAnchors = Object.fromEntries(
+  Object.entries(allM1MappedAnchors).filter(([id]) =>
+    id.startsWith("reasoning-m1-reach-"),
+  ),
+);
 
 const terms: Record<string, string> = {
   "m1-01-01-c1": "소수",

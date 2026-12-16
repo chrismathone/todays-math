@@ -1,5 +1,11 @@
+import { coefficientProducts } from "./m2Phase2Written/coefficientProducts";
+import { naturalSolutionCounts } from "./m2Phase2Written/naturalSolutionCounts";
+import { horizontalTriangleArea } from "./m2Phase2Written/horizontalTriangleArea";
+import { segmentCrossings } from "./m2Phase2Written/segmentCrossings";
+
 export { m2ContextFamilies } from "./m2Context";
 export { m1ReachFamilies } from "./m1Reach";
+export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m2ReachFamilies } from "./m2Reach";
 export { m2GraphsFamilies } from "./m2Graphs";
 export { m2FunctionsFamilies } from "./m2Functions";
@@ -78,6 +84,12 @@ export { m2BasicTriangleSimilarity } from "./m2BasicTriangleSimilarity";
 export { m2BasicVariedSystems } from "./m2BasicVariedSystems";
 export { m2BasicSpecialSystems } from "./m2BasicSpecialSystems";
 export { boxWeighing } from "./m2ApplicationBoxWeighing";
+export const m2Phase2WrittenFamilies = [
+  coefficientProducts,
+  naturalSolutionCounts,
+  horizontalTriangleArea,
+  segmentCrossings,
+];
 export { m2BasicGraphSystems } from "./m2BasicGraphSystems";
 export { m1AccessLessons } from "./lessons/m1Access";
 export { m2AccessLessons } from "./lessons/m2Access";

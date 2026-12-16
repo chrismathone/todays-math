@@ -35,6 +35,8 @@ export interface ReasoningFamily {
   section: string;
   /** Exclude this family from versioning recipes that cannot select it. */
   directSelectionOnly?: true;
+  /** Concepts from earlier lessons used in the solution. Lesson anchors stay separate. */
+  prerequisites?: readonly string[];
   /** Only points in the diagram and possible auxiliary construction. */
   geometryPoints?: string;
   title: string;

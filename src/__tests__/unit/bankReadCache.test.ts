@@ -243,6 +243,9 @@ describe("public bank count cache", () => {
     const params = new URLSearchParams("identity=question&engineOnly=1");
     expect(publicBankQueryKey(params)).toBeNull();
     expect(publicBankListQueryKey(params)).toBeNull();
+    expect(
+      publicBankQueryKey(new URLSearchParams(`engineOnly=&${params}`)),
+    ).toBeNull();
   });
   it("does not resurrect an invalidated pending read", async () => {
     let finish!: (value: number) => void;
