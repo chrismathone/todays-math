@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { toStudentLecture } from "@/lib/concept/studentLecture";
 import { LectureQrWatchScreen } from "@/components/learn/WatchScreen";
 import s from "@/components/learn/learn.module.css";
@@ -13,6 +12,7 @@ import {
   loadLectureQrLessons,
   loadLectureQrStudent,
 } from "@/lib/learn/lectureQr.server";
+import { getStudentPageSession } from "@/lib/learn/studentRequest";
 import {
   studentLoginHref,
   studentPasswordHref,
@@ -30,10 +30,9 @@ export default async function LectureQrPage({
   const codes = parseLectureQrKey((await params).key);
   if (!codes) notFound();
   const destination = lectureQrPath(codes);
-  const session = await auth();
-  const student = session?.student;
+  const { student, hasStaffSession } = await getStudentPageSession();
   if (!student) {
-    if (!session?.user?.id) redirect(studentLoginHref(destination));
+    if (!hasStaffSession) redirect(studentLoginHref(destination));
     return (
       <main className={`${s.qrInfo} ${s.body}`}>
         <h1 className={s.titleLine}>강의 QR</h1>
