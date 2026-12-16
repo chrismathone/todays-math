@@ -40,6 +40,12 @@ function make(i: number, increasing: boolean) {
   const crossR = refR + sign * k;
   const sameL = refL + same * h;
   const sameR = refR + same * k;
+  const otherCrossL = refL + sign * h;
+  const otherCrossR = refR - sign * k;
+  const otherSameL = refL - same * h;
+  const otherSameR = refR - same * k;
+  const accepted = increasing ? "<" : ">";
+  const rejected = increasing ? ">" : "<";
   const slopeCross = ratio(crossR - crossL, gap);
   const slopeSame = ratio(sameR - sameL, gap);
   const zeroCross = ratio(
@@ -68,7 +74,7 @@ function make(i: number, increasing: boolean) {
         "기준값을 무시해 기록의 크기와 부호만으로 함숫값을 정했다.",
       ),
       mark(
-        `그래프가 오른쪽으로 갈수록 ${increasing ? "올라가므로 둘째 함숫값이 더 커야 한다" : "내려가므로 둘째 함숫값이 더 작아야 한다"}. 두 함숫값의 부호가 서로 다른 경우에는 $${pair(crossL, crossR)}$만 방향에 맞는다. 부호가 같은 경우에는 같은 부호인 두 후보쌍의 크기 순서를 비교하면 $${pair(sameL, sameR)}$만 조건에 맞는다. 어느 후보도 영이 아니므로 두 순서쌍이면 모든 경우를 포함한다.`,
+        `그래프가 오른쪽으로 갈수록 ${increasing ? "올라가므로 첫째 함숫값이 둘째 함숫값보다 작아야 한다" : "내려가므로 첫째 함숫값이 둘째 함숫값보다 커야 한다"}. 부호가 서로 다른 후보에서는 $${crossL}${accepted}${crossR}$가 방향에 맞고 $${otherCrossL}${rejected}${otherCrossR}$는 방향에 맞지 않는다. 부호가 같은 후보에서는 $${sameL}${accepted}${sameR}$가 방향에 맞고 $${otherSameL}${rejected}${otherSameR}$는 방향에 맞지 않는다. 네 조합을 모두 확인했으므로 남는 순서쌍은 $${pair(crossL, crossR)}$와 $${pair(sameL, sameR)}$이다.`,
         "증가 또는 감소 조건을 적용해 가능한 함숫값의 순서쌍 중 하나를 구했다.",
         "함숫값의 후보 조합 네 가지를 모두 적고 기울기의 부호가 조건과 맞는지 각각 확인할 수 있다.",
         "기록에서 기준값보다 더 큰 쪽만 취해 두 함숫값이 서로 다른 부호인 경우를 빠뜨렸다.",

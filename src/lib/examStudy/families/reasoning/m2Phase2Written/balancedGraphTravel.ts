@@ -60,7 +60,7 @@ function make(
         "둘째 그래프에서도 세로 변화량을 양수로 더했다.",
       ),
       mark(
-        `두 식을 더하면 $${u + v}(a-b)=${first}+${factor(second)}=${first + second}$이다. 둘째 식에서 첫째 식을 빼면 $${v - u}(a+b)=${second}-${factor(first)}=${second - first}$이다. 따라서 $a-b=${a - b}$, $a+b=${a + b}$에서 $a=${a}$, $b=${b}$를 얻는다.`,
+        `두 식을 더하면 $${u + v}(a-b)=${first}+${factor(second)}=${first + second}$이다. 둘째 식에서 첫째 식을 빼면 $${v - u}(a+b)=${second}-${factor(first)}=${second - first}$이다. 각각 $${u + v}$와 $${v - u}$로 나누면 $a-b=${a - b}$, $a+b=${a + b}$이다. 이 두 식을 더하면 $2a=${2 * a}$이므로 $a=${a}$이다. 이를 $a+b=${a + b}$에 대입하면 $b=${b}$이다.`,
         "두 식을 더하거나 빼서 기울기의 크기의 합 또는 차를 맞게 구했다.",
         "한 문자를 가감법으로 소거한 뒤 그 값을 처음 식에 대입할 수 있다.",
         "구한 양수 값 두 개를 그대로 두 그래프의 기울기라고 했다.",
