@@ -1,0 +1,108 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:group-difference-from-directed-linear-comparisons",
+      "answer": 11,
+      "recordedComparisons": [
+        [
+          -9,
+          -12
+        ],
+        [
+          12,
+          9
+        ],
+        [
+          20,
+          6
+        ]
+      ],
+      "witnesses": [
+        {
+          "inputPolynomials": [
+            [
+              61,
+              -10
+            ],
+            [
+              70,
+              2
+            ],
+            [
+              82,
+              11
+            ],
+            [
+              62,
+              5
+            ]
+          ],
+          "coefficient": -13,
+          "constant": -24
+        },
+        {
+          "inputPolynomials": [
+            [
+              -79,
+              -1
+            ],
+            [
+              -70,
+              11
+            ],
+            [
+              -58,
+              20
+            ],
+            [
+              -78,
+              14
+            ]
+          ],
+          "coefficient": -13,
+          "constant": -24
+        },
+        {
+          "inputPolynomials": [
+            [
+              72,
+              -30
+            ],
+            [
+              81,
+              -18
+            ],
+            [
+              93,
+              -9
+            ],
+            [
+              73,
+              -15
+            ]
+          ],
+          "coefficient": -13,
+          "constant": -24
+        }
+      ],
+      "withoutEachComparison": [
+        {
+          "omittedComparison": 1,
+          "otherPossibleAnswer": 12
+        },
+        {
+          "omittedComparison": 2,
+          "otherPossibleAnswer": 9
+        },
+        {
+          "omittedComparison": 3,
+          "otherPossibleAnswer": 10
+        }
+      ]
+    }
+  ],
+  "directSelectionTrials": {
+    "after-new.json": 96,
+    "after-new-balanced.json": 96
+  }
+}

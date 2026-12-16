@@ -1,0 +1,427 @@
+{
+  "base": "b88f47028",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 8,
+    "familiesPerSheet": 2
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "f1e20e95dea5d270d7b756c75db165449ea888acb88969d829fb4b4ae656c92a",
+      "bytes": 358226
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "aad95d53e4d7e4c4d28fe387569bbd995a4d2550ca542dbc28456e47f84f56aa",
+      "bytes": 359186
+    },
+    "reviewedStock": {
+      "count": 594,
+      "sha256": "e987d525ea7cdf905ca106229760df666a4920c7f5d8b89c3275e49411196728",
+      "bytes": 198399
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "0f20a59139be017525eac5ea19eaa721a1bcd21787710713c78c61d9164cd426",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "c3529e08800ceb931df115d0e7c4ca87e927de27d9b4e517e5f9a4f76237e735",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "1ccbcc70a3d6c840535c5154041a7a5401ad442cc1f4512cb7fa9342aab46397",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "02ce84b8b938d182bd277927bafda4884c73c6fb9b90bb73239acbf94d100e55",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "86fe66aa04352b91576f875ba769de5ad5757bebf7ed69233a57f4527aca9bd4",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "491e998bd7e4fe1ebb539969fc873ec0bbbdee4c09776630a638e1530473b17e",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "3264e659ee8f63d74b97806265640d75ba4475d0c2aebdb50d324382d55432eb",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "48c5fd14df989aa187fa85f3bb5281936f32ad0aafc9046599d8e446680ea646",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "cf57c8425b30182ffd076a0ab64c1fd359f1b6c18146f0779fd109e03e352fd2",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "7a8edc72bdb0d3e3fdae0676a53774673c617b55e9fa28e4c86991ce6643028d",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "47b44b1dcb20faa0a688196cd8a6426b1a746842f03e73051aa4a10173784cd5",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "dec9b0489b8ecacefc4481bb9856a37697c03ccb63986df523f643d955085005",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "31daf9bbbadb9f20d4c911adae8a9c5778700425a0834fb61d0e42e775454021",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "f86a10762cbb9cf6a6e5d3d7fc4b75f9cefad5790fa43d76b2cd7ec63c86e8bd",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "7be2b5f44f27ab4a577550153f3f0d4bcf2fb10ebf8e63da7ca4b8a0d4138bee",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "6e93bda74f7874e212cdc797b9ed12f29335936d5781d21ea02ac4e99cdc5484",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "1b71306bf935505c73fb33a1fc3bc8f5702ed45a7037df01ca881e0ab0d27882",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "df5c7b768a66279d808c00fb97b872fdf5ed5d93a151dba77e399532ae6d9f11",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "da2df762d11b5b46106be3c025458e7b29e1c4ba84807a0ea3d116c71475adbe",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "318308833a7c276ead824434b03a4cb2dc1e65e15c4f0c4e4df6d3cf964d175a",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "c121be36f81f3f1af69df7fa58a611e631825d14d5eb40eef7b7d867923fe6d2",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "24deaa740c74969f7b3f69311a28f80e7a9bb0a4ab1401a4fffe0076926b68df",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "e95ece2d9feffec6fd94297fe1b86955c583cce3f7ff35c2d65eb033bcb04ac2",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "5817eb05ece00e08e54ba6542d22af7a9b3694e1ada961b820099245dddbcedf",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "58c3b33ea7a5f99bfa0df20fd10c9595c2a92b1fcf94519e625b4ba66c941141",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "665821fdf5e0c5e3eb98f397156d6ed0e681a9139e562019fdea88bc64ca3ff9",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "cc5f4aded447d3fd59fe82ee6a4a94ccfa3150d076624c6cae39b27f0acaa096",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "1bee936e81f97b8779243120087d24debdbc6eff1e6be2b37c98833042622181",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "7f021c3948044dda379e2b96a3c96aa3987b188e40a364934b3541912e859a82",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "d96b303826a0f50c94fe0197be737e58e0519e89483d27a257ece3289db2ab71",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "8f0e3a7237993e91a8f51e4ce6638c8ee452a398b0e72e4e0a50b5e5fe2e6013",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "56a11c9e252339287f741353609fd611be85f4dedbdfd609d23a47c85a95f0f7",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "ec6622c5c38aafb3e11bfa846060517de9e9a3ab87fd53d228349113031c4b74",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "4a7327d76d546e4f0c458768d8e03635581598f3e5d5aa594c7978b4356cf657",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "147ec3b7d466d642d3502d4c4788e75de833846d65a3f7463d1e0fb43c9b1676",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "e3d261abfd14a3483ee8d661b4cababe29723168b7a6fa1973290d82cd76cb53",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "210bfc517c1ad755b8750c3e04f80bbd462a96cd3ab912250bc6e629d6532865",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "5c9e50439bab533ab90baf81ebff3c38923f6ba3ea9df46dc004a6c6f37c0f2e",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "8e604ba8e5823bd708c26b9a4ba45c12ca11e2a2018266ddefe29a1f6cbfb47c",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "5a48be8b1233243ee5040b8c5d356bcbcec2bc3ca08cb546c9b50d05db2fa721",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "e2da8dfbef0dae4163cc93de889a570b4aa00a53914b782a7dc7d5195cd8e896",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "6c2ec1f7293ff65179b16a637ba01b522d88d35c09ba86f98a3ba9ebfe3ac568",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "d4706e1d2450fddc313647a8e014c622e874e1e711b7c4cd531080e5d57745fd",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "d1989629ac15467c9e6d03ab2c0af63db9f0eae0c1b39af1272aee10664e9dbc",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "fa00f06e042f4facca637750cae416d23c4d38fa928adc1ede1d0f5aa306b196",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "08dc1511eeaa009d6e9cea508bb2ff2af393b2a14c0a8733a0f0a2d7ad90697e",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "501f40c88d86f5a74617bf011e55389ea1d89e63e751c4a0a1940eb53e7f2077",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "5b49f18440259de6d67b3a0fa45c43af78b2a5f1dc5c488665fe7c4d76d02685",
+          "familyCounts": {
+            "mcq:중1:group-difference-from-directed-linear-comparisons": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|18": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|20": 3
+          }
+        }
+      }
+    }
+  }
+}

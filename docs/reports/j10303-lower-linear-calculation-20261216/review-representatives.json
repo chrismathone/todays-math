@@ -1,0 +1,52 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-76b52bf9f6e0df46e8ce9b98177b8df1a58704ff8d5bc12cb502e90e013ec287",
+      "unit": {
+        "id": "80c82517-7cad-43a7-af08-cca80a46251e",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅱ"
+      },
+      "familyKey": "mcq:중1:group-difference-from-directed-linear-comparisons",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "7d61075f9b7cfffe3d97488358ddea4ac1467e3f42107fd4296347b202e065da",
+      "proofDigest": "5b17647fc82b1e146f7d6de29cff30544acb6c3d3466a34d4a2b225fe2ecaaa3",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$11$",
+      "rejectedChoiceMarks": [
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "두 묶음의 차를 공통으로 주어진 비교를 이용해 나눈다. 가운데 두 식의 차를 두 번 쓰며, 주어진 비교가 필요한 방향과 반대이면 뺄셈의 앞뒤를 바꾸어 두 동류항의 부호를 모두 바꾼다."
+      ]
+    },
+    "body": {
+      "unitId": "80c82517-7cad-43a7-af08-cca80a46251e",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "$x$에 대한 네 일차식 $A$, $B$, $C$, $D$를 두 개씩 비교한 결과는 $A-B=-9x-12$, $C-B=12x+9$, $C-D=20x+6$이다. $(A+B)-(C+D)$를 정리하고, $x$의 계수에서 상수항을 뺀 값을 구하시오.\n\n① $11$\n② $14$\n③ $17$\n④ $-11$\n⑤ $23$",
+      "answer": "①",
+      "solution": "$(A+B)-(C+D)=(A-C)+(B-D)$이다. 첫 번째 차는 $A-C=(A-B)+(B-C)$이고, 두 번째 차는 $B-D=(B-C)+(C-D)$이다. 따라서 두 차를 더하면 $(A-B)+2(B-C)+(C-D)$가 된다.\n\n가운데 차는 두 번 들어가며, 기록에 주어진 $C-B$와 뺄셈 방향이 반대이다. 따라서 $2(B-C)=-2(C-B)$를 이용하면 정리할 식은 $(-9x-12)-2(12x+9)+(20x+6)$이다.\n\n$x$의 계수는 $(-9)-2\\times12+20=-13$이고, 상수항은 $(-12)-2\\times9+6=-24$이다. 따라서 정리한 식은 $-13x-24$이고, 구하는 값은 $-13-(-24)=11$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

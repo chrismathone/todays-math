@@ -1,0 +1,268 @@
+{
+  "familyId": "reasoning-m1-lesson-lower-linear-restoration",
+  "seed": 146,
+  "variants": [
+    {
+      "variant": 0,
+      "question": "$3x+10$에서 어떤 일차식을 빼야 했는데 잘못 더해 $6x+12$를 얻었다. 더한 식을 복원하고 올바른 차가 $x$의 값에 관계없이 일정한지 식을 정리해 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "$(6x+12)-(3x+10)=(6-3)x+(12-10)=3x+2$이다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "동류항별로 합에서 거꾸로 구해도 된다."
+          ],
+          "errors": [
+            "합의 상수항을 그대로 썼다."
+          ],
+          "scoring": {
+            "full": "$(6x+12)-(3x+10)=(6-3)x+(12-10)=3x+2$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "합과 처음 식의 차를 썼다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "올바른 차는 $(3x+10)-(3x+2)=3x+10-3x-2$이다. 괄호 안의 두 항 모두 부호가 바뀐다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "합에서 복원한 식의 두 배를 빼도 된다."
+          ],
+          "errors": [
+            "문자항의 부호만 바꾸었다."
+          ],
+          "scoring": {
+            "full": "올바른 차는 $(3x+10)-(3x+2)=3x+10-3x-2$이다. 괄호 안의 두 항 모두 부호가 바뀐다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "빼야 할 괄호를 표시했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "차는 $8$이다. 문자항이 사라져 어떤 값을 넣어도 일정하다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "두 식의 문자항 계수만 비교해도 된다."
+          ],
+          "errors": [
+            "상수항이 있으면 일정하다고 했다."
+          ],
+          "scoring": {
+            "full": "차는 $8$이다. 문자항이 사라져 어떤 값을 넣어도 일정하다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "차를 정리했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "더한 식 $3x+2$, 차 $8$, 일정함",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    },
+    {
+      "variant": 1,
+      "question": "$3x+10$에서 어떤 일차식을 빼야 했는데 잘못 더해 $7x+12$를 얻었다. 더한 식을 복원하고 올바른 차가 $x$의 값에 관계없이 일정한지 식을 정리해 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "$(7x+12)-(3x+10)=(7-3)x+(12-10)=4x+2$이다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "동류항별로 합에서 거꾸로 구해도 된다."
+          ],
+          "errors": [
+            "합의 상수항을 그대로 썼다."
+          ],
+          "scoring": {
+            "full": "$(7x+12)-(3x+10)=(7-3)x+(12-10)=4x+2$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "합과 처음 식의 차를 썼다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "올바른 차는 $(3x+10)-(4x+2)=3x+10-4x-2$이다. 괄호 안의 두 항 모두 부호가 바뀐다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "합에서 복원한 식의 두 배를 빼도 된다."
+          ],
+          "errors": [
+            "문자항의 부호만 바꾸었다."
+          ],
+          "scoring": {
+            "full": "올바른 차는 $(3x+10)-(4x+2)=3x+10-4x-2$이다. 괄호 안의 두 항 모두 부호가 바뀐다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "빼야 할 괄호를 표시했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "차는 $-x+8$이다. $x$가 $1$만큼 커지면 차가 $1$만큼 작아져 일정하지 않다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "두 식의 문자항 계수만 비교해도 된다."
+          ],
+          "errors": [
+            "상수항이 있으면 일정하다고 했다."
+          ],
+          "scoring": {
+            "full": "차는 $-x+8$이다. $x$가 $1$만큼 커지면 차가 $1$만큼 작아져 일정하지 않다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "차를 정리했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "더한 식 $4x+2$, 차 $-x+8$, 일정하지 않음",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    }
+  ]
+}
