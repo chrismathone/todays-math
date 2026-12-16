@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중3",
+    "familyIds": ["reasoning-m3-lower-radical-common-rationalizing-factor"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "bf6f90d7653bccde6ed0e6c704c05c5f00a169edfda121f6707925ada0184366",
+  "itemIds": ["exam-study:d7079569a51d80fbf56004fc714826fc"]
+}

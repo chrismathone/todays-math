@@ -1,0 +1,20 @@
+{
+  "unitCode": "J30102",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중3:rank-equal-square-gain-root-gaps",
+      "externalId": "mcq-stock-013beebd100dbdb2119179f6697b99fd24528fe4b526d7fbed8bf65b9c5f83b0",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    },
+    {
+      "familyKey": "mcq:중3:rational-decimal-from-alternating-digit-streams",
+      "externalId": "mcq-stock-cd53eab48d250af0c04c815573babb24effe397839e9d6b271b09d840bdf9d7a",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}

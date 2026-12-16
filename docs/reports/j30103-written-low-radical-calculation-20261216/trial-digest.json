@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-lower-radical-product-principal-root-sign",
+      "generationDigest": "ab4deb117ceb1a3f081b0291ee8ff27561c8e975789ecba9f5108b3e5fcd8b29",
+      "contentDigest": "5279ffbebd2b935564f633cea797a3759466efd8d4b5e9999508e9e97a040d73",
+      "rowDigest": "344ed1c926ffa1beed096e7ae8a95eda6e9b94f382cee360d86092f1bdc19d73",
+      "stockId": "reasoning:0036f32b5bb24aa5923c238629fa5f2186a60c747b1c946fe2775f1539ac41f0"
+    },
+    {
+      "familyId": "reasoning-m3-lower-radical-common-rationalizing-factor",
+      "generationDigest": "bf6f90d7653bccde6ed0e6c704c05c5f00a169edfda121f6707925ada0184366",
+      "contentDigest": "1238d8f1e61c2a0ff5ed1bda59ad5d53ba73adb48b063ad3f9f6b9ad68d75dd2",
+      "rowDigest": "1c9f67d0514feac9ee1156d12b0c73cdfb3d4120f098a07975829585b7439013",
+      "stockId": "reasoning:047a026583c61e6dc041c4998feb824ca37e5834ced6adc64902e1ccf0282a59"
+    }
+  ],
+  "digest": "a6a6aae0863d291de75c0854ace6cef6634a182666ce5a8fb5e0bb445af371c3"
+}
