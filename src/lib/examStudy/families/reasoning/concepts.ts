@@ -1305,6 +1305,19 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     "reasoning-m2-lower-parallelogram-diagonal-angle-records": [
       "m2-05-06-c4",
     ],
+    "reasoning-m2-lower-rectangle-fold-boundary": [
+      "m2-05-07-c1",
+      "m2-05-07-c6",
+    ],
+    "reasoning-m2-lower-trapezoid-crossed-parallels": [
+      "m2-05-08-c1",
+      "m2-05-08-c2",
+    ],
+    "reasoning-m2-lower-similarity-notch-correspondence": [
+      "m2-06-01-c3",
+      "m2-06-01-c5",
+      "m2-06-01-c6",
+    ],
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,

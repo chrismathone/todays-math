@@ -28,6 +28,9 @@ import { isoscelesParallelTrim } from "./m2Phase2Written/isoscelesParallelTrim";
 import { rightCableStations } from "./m2Phase2Written/rightCableStations";
 import { parallelogramSplitPerimeters } from "./m2Phase2Written/parallelogramSplitPerimeters";
 import { parallelogramDiagonalAngleRecords } from "./m2Phase2Written/parallelogramDiagonalAngleRecords";
+import { rectangleFoldBoundary } from "./m2Phase2Written/rectangleFoldBoundary";
+import { trapezoidCrossedParallels } from "./m2Phase2Written/trapezoidCrossedParallels";
+import { similarityNotchCorrespondence } from "./m2Phase2Written/similarityNotchCorrespondence";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
@@ -72,4 +75,7 @@ export const m2Phase2WrittenFamilies = [
   rightCableStations,
   parallelogramSplitPerimeters,
   parallelogramDiagonalAngleRecords,
+  rectangleFoldBoundary,
+  trapezoidCrossedParallels,
+  similarityNotchCorrespondence,
 ];
