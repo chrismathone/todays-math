@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T04:55:37.408Z",
+  "entries": [
+    {
+      "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+      "candidateDigest": "f5c078b114c14ccc2c360955439731b45abc15c14ee204d7f6a7c749f7d078eb",
+      "proofDigest": "b9f72b8ebd5e8138978fb095fdd8a8009a3f22e8c1f8aa01ef61f02b2a6f0689",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:second-composite-after-skipping-one-sieve-prime",
+      "familyVersion": "1",
+      "seed": 96,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+      "candidateDigest": "01660456da61edbeb51705637e9866f4f34ed16c8c2769339be0fabcb369799a",
+      "proofDigest": "2d14d1f72ae28ac46c7d5fe7a2884d5ee11c7f1db82628071c72bbec6c9a6796",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:power-distance-on-a-shared-scale",
+      "familyVersion": "1",
+      "seed": 96,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "01cd6479661db5d3b0cf8accbf5d5f61e396c27c066ee1555b24434df5d9396e"
+}
