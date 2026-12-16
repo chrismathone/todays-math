@@ -153,13 +153,24 @@ describe("출력 직전 재검증 — id 로만, 까닭과 함께", () => {
       familyKey: "elem:other",
       sourceMaterialId: null,
     });
-    const ids = [engine.id, manual.id, textbook.id];
-    expect((await checkBankProblems({ ids })).counts.eligible).toBe(3);
+    const { entries } =
+      await import("@/lib/examStudy/choiceStock/review-manifest-middle-20261215.json");
+    const stock = entries.slice(0, 2).map(({ id, familyKey }) => ({
+      externalId: id,
+      familyKey,
+      questionType: "객관식",
+      sourceMaterialId: null,
+      metadata: { provenance: "engine" },
+    }));
+    const approved = await plant(stock[0]);
+    const pending = await plant({ ...stock[1], reviewStatus: "pending" });
+    const ids = [engine.id, manual.id, textbook.id, approved.id, pending.id];
+    expect((await checkBankProblems({ ids })).counts.eligible).toBe(4);
     expect(
       (await checkBankProblems({ ids, engineOnly: true })).items.map(
         (item) => item.state,
       ),
-    ).toEqual(["eligible", "missing", "missing"]);
+    ).toEqual(["eligible", "missing", "missing", "eligible", "ineligible"]);
   });
 
   it("조회 뒤 잠기면 출력 직전에 «출제 불가»로 바뀐다 — 낡은 판정을 들고 있지 않는다", async () => {

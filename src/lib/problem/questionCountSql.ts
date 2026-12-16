@@ -12,7 +12,10 @@ import { ACTUAL_FORMAT_VERSION, formatsVerified } from "./actualFormat";
 const columns: Record<string, [string, string?]> = {
   id: ["id", "uuid"],
   unitId: ["unit_id", "uuid"],
+  originProblemId: ["origin_problem_id", "uuid"],
   sourceMaterialId: ["source_material_id", "uuid"],
+  sourceFile: ["source_file"],
+  examId: ["exam_id"],
   questionGroupKey: ["question_group_key"],
   familyKey: ["family_key"],
   externalId: ["external_id"],
@@ -44,6 +47,9 @@ const materialColumns: Record<string, [string, string?]> = {
   id: ["id", "uuid"],
   bookId: ["book_id", "uuid"],
   kind: ["kind"],
+};
+const metadataColumns: Record<string, [string, string?]> = {
+  provenance: ["provenance"],
 };
 class UnsupportedCountPredicate extends Error {}
 const and = (parts: Prisma.Sql[]) =>
@@ -89,6 +95,19 @@ export function questionPredicateSql(
       );
       parts.push(
         Prisma.sql`EXISTS (SELECT 1 FROM ${Prisma.raw(table)} r WHERE r.id = p.${Prisma.raw(fk)} AND ${related})`,
+      );
+      continue;
+    }
+    if (alias === "p" && field === "metadata") {
+      if (!value || typeof value !== "object" || Array.isArray(value))
+        throw new UnsupportedCountPredicate(field);
+      const related = questionPredicateSql(
+        value as Record<string, unknown>,
+        "m",
+        metadataColumns,
+      );
+      parts.push(
+        Prisma.sql`EXISTS (SELECT 1 FROM public.problem_metadata m WHERE m.problem_id = p.id AND ${related})`,
       );
       continue;
     }

@@ -24,7 +24,8 @@ import {
 } from "@/lib/problemEligibility";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { findProblemIdsByFormat } from "@/lib/problem/formatQuery";
-import { classifyFormat, engineProblemWhere } from "@/lib/problem/provenance";
+import { engineProblemWhere } from "@/lib/problem/engineProvenance";
+import { classifyFormat } from "@/lib/problem/provenance";
 import { PROBLEM_BANK_ORDER_BY } from "@/lib/problem/problemOrder";
 import { withProblemSourceReferences } from "@/lib/problem/sourceReference";
 import { familyKeyVariants } from "@/lib/generator/familyAliases";

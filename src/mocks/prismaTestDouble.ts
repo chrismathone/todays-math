@@ -235,6 +235,7 @@ interface ProblemRow {
    * 책 · 자료 종류로 거른다 — 넣지 않은 행은 `undefined`(자료 없음)로 읽힌다.
    */
   sourceMaterialId?: string | null;
+  metadata?: { provenance: string };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -1096,6 +1097,7 @@ function applyOrder<T extends object>(rows: T[], orderBy?: unknown): T[] {
  * 좁히므로, 가짜도 `unitId` 를 따라가 실제 Unit 행 위에서 판정해야 한다.
  */
 const PROBLEM_RELATIONS = {
+  metadata: (row: ProblemRow) => row.metadata ?? null,
   originProblem: (row: { originProblemId: string | null }) =>
     row.originProblemId
       ? (problemRows.find((p) => p.id === row.originProblemId) ?? null)
