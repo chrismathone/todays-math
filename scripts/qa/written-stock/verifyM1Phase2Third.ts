@@ -50,9 +50,9 @@ function checkRounding(draft: ExamStudyDraft) {
     records(draft);
   const candidates = [firstCandidate, secondCandidate, thirdCandidate];
   const [, a, b] = /^2x\+(\d+\.\d\d)=x\+(\d+\.\d\d)$/.exec(equation)!;
-  const first = [];
-  const second = [];
-  const exact = [];
+  const first: string[] = [];
+  const second: string[] = [];
+  const exact: string[] = [];
   const round = (n: number) => {
     const remainder = n % 10;
     return n - remainder + (remainder >= 5 ? 10 : 0);
@@ -294,7 +294,7 @@ async function main() {
       const branches: Record<string, number> = {};
       const cueMatches = new Map<string, string>();
       for (const [i, params] of variants.entries()) {
-        const draft = family.generate(0, i);
+        const draft: ExamStudyDraft = family.generate(0, i);
         assert.deepEqual(draft.parameters, params);
         assert(family.verify(draft).valid);
         const branch = check(draft);
