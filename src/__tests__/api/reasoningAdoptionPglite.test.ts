@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** The app's SQL, migration triggers and readers run in memory. PGlite queues
  * transactions on one connection, so this cannot measure physical lock contention. */
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { Prisma, type Problem } from "@prisma/client";
@@ -54,6 +55,7 @@ import {
   ReasoningAdoptionConflict,
 } from "@/lib/examStudy/adoptReasoningStore";
 import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
+import { sha256 } from "@/lib/examStudy/identity";
 import { generate } from "@/lib/examStudyRoutes";
 import { findEligibleProblems } from "@/lib/findEligibleProblems";
 import { balanceDifficulty } from "@/lib/generator/balanceDifficulty";
@@ -221,8 +223,11 @@ it.skipIf(!stockManifest)(
         expected: {
           stockId: string;
           lessonKey: string;
+          lessonCode?: string;
           difficulty: string;
           contentDigest: string;
+          preparedRowDigest?: string;
+          svgSha256?: string | null;
         }[];
       }[];
     } = JSON.parse(readFileSync(stockManifest!, "utf8"));
@@ -282,6 +287,18 @@ it.skipIf(!stockManifest)(
         const row = saved.find((row) => row.externalId === expected.stockId);
         expect(row).toBeDefined();
         const { content, answer, solution, figureSvg } = selected[index];
+        if (expected.preparedRowDigest !== undefined) {
+          expect(sha256(selected[index])).toBe(expected.preparedRowDigest);
+        }
+        if (expected.lessonCode !== undefined) {
+          expect(row!.problemCode.slice(0, 6)).toBe(expected.lessonCode);
+        }
+        if (expected.svgSha256 !== undefined) {
+          const actualSha256 = row!.figureSvg
+            ? createHash("sha256").update(row!.figureSvg).digest("hex")
+            : null;
+          expect(actualSha256).toBe(expected.svgSha256);
+        }
         expect(row).toMatchObject({
           pool: "shared",
           reviewStatus: "pending",
