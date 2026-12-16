@@ -1,0 +1,46 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:repair-comparison-shared-by-two-contradictions",
+      "answer": 1,
+      "witness": [
+        "1/2",
+        "-5"
+      ],
+      "oneChainAllows": [
+        1,
+        3,
+        4
+      ],
+      "otherRepairWhenSeveralErrorsAllowed": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "familyId": "mcq:중1:least-added-card-for-strict-pairs",
+      "answer": -12,
+      "strictFeasibleNumerators": [
+        -12,
+        -8
+      ],
+      "rightPartnersInPrintedLeftOrder": [
+        "-6/5",
+        "-3",
+        "-12/5"
+      ],
+      "allowingEqual": -13,
+      "withoutMinimum": [
+        -12,
+        -8
+      ],
+      "allowingReuseOfLargestRight": -16
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "least-added-card-for-strict-pairs": 170,
+    "repair-comparison-shared-by-two-contradictions": 164
+  }
+}
