@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T05:07:46.293Z",
+  "entries": [
+    {
+      "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+      "candidateDigest": "40e3595ed6a77401eff2779983e04b3640d7d394c1b41d87c0436e0d6abdd74c",
+      "proofDigest": "c72bfef3f25eec92ab7008dcb8d6f62b3d3f97d34026bf89d6a1b2ca1cd76acf",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stride-selects-repeating-digit-positions",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+      "candidateDigest": "f8ce14807b4f7a4a77d7c32d3daf42265cb693304fdc35c1f726ba16cdbca615",
+      "proofDigest": "f63acf412e5c310588030edd1c9414ff011d2e959b13113d054093eca9230ce0",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:fewest-decimal-places-after-cross-block-rounding",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "bd21738e138d459eed1e6f5615a96e9ab7fd1dfc1de132d61cbcc56b7b071051"
+}

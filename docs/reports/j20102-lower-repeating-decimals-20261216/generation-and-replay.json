@@ -1,0 +1,427 @@
+{
+  "base": "744576e88",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "37483102ec98d5ae6baf3094a558d3946c507780f13545fd59a80719e6a536a0",
+      "bytes": 247959
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "d6125dcd016f45f0a6e89e4a052edb35a72ca1f8c490587db9435a9cf117ca86",
+      "bytes": 248919
+    },
+    "reviewedStock": {
+      "count": 577,
+      "sha256": "5b1e6264af92d632244865f8f86024a6fdca81f4820e29e91c5c219d5c5d935b",
+      "bytes": 192721
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "cc443af2b9fe458e03432ce3bcfe65e834151045311b6a307d8701d73243edf5",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "ea5c406b98fb9ff95bf8b0e68f52b78d3b771a6b1b5ac66874696d4e6ae9654e",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "9b40ac492b8bf950c92b835bd06a44367fcbb9e517c7a165352903457e0fe88d",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "c0a30ed4da713f393279f4297d0b793241f8ee1451afcf10e117b92c15872a19",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "b11576420e24a5ab3269fe725e29af66377130ddc986e3be929efb0d7d4a2672",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "d3960d68c56b08ebf5d386512c6917983e17cf1f0649afe0459a4fb036557f9c",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "c9ba13de03a2cea4a4582ce1c769c28ad777d7eeb1970591d6463e3af6dc5450",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "0ef5f14f00d7cf87449ec21479a06e94faaeac6ebd67e49c62cef06e8dc3bdcc",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "a02864ac0dff8dae08c65694fc042f7d42d3a7b4e04a2dde79d2557c162ae03c",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "40c46f81f59493c791a50805e1fe903a652137eab101e05b8cc2735855b3e47f",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "6b3733e6736ba72679e7df5b254fbee1cc3acc23bee4b9c2efb1b06fe7240c32",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "687fc00ff213a9d66e8e04b4cb1301de5264002345c0a1ee85a7dd8390f4e7f4",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "c376d7380059b317366cd6ac9cfa4aecd716742917d066f1cd167e7a71ae6b6c",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "a8d99b375b05e8259aa7ad4fcf2c57e598d533deb1b7ee726b2be1a82038fd5f",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "df211d46b61a0325e8f59742995cf6b6422f9fe5439204a166b9f51e542f3fe3",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "6e34ae1318390529edfe59ab8771facb16b60c6bd80a14a7980f8bde9b802d1d",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "bfa64ee26426e3717a4284d8de0136e2dddb154f563dd7edc6d446431e597a59",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "2f26322a480985ec0eb20b9524a7363a187d1cf62c773acfef278622c1e73a19",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "87eba0d4794b6fc39b2a406b64d66e2973dc6be1ff805032f243793554a1bc91",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "0d9bcbe18186b9317c729e4edd6b4e40fcd5c2dd6822ed84d90595c50c0093b7",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "7d9e0649d9c082416a7b54bf6bc5ec36cc9997be1cba4f1cf59f3bac73b0f361",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "3f8d27cf8e11ed1d1b5f53157fe741b7e115dcee5b58f5e2a1a21ada939ab68e",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "1113f43e03151d6cb40fd410aa13a88949c864f5118d721b3d4c4452261eaf1b",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "eeb21aa498f4bf9e20ab83ead0f137539e757e6d9cff486b33619a33c8a9db3f",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "49c90b016429b9049a3ae6213e54f9a10594d0a827586d72eef8b795c30fd13d",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "d817ebb252af2d47a1733c0402718511ee98de872b57a087ce7097289ff0b2b9",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "75437599350dd7d6d52fa1d7d94c137be1ef672fd66c90be46db785d85452b1f",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "e065edcf967c79a3178587b95f55681ecb303ceb69b81a42d1bf01b5db7d61ae",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "c199c9af96b743146dd52b700c5973c815ee709fdb6fee5c53335b5e763bde91",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "d07b93604f6e1b0995f9df6faa134266695477b40306fad55acb8e21a0708bd0",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "393655c21469dac26c147da114f8ea1991697c584f7d4c8d7b8a8a79e5f72c2c",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "6ffff696111494b78154bfcbcd45933d41201bbb7d2afe8e014e0b58f7c01512",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "1da79da432b0bca46055cfbcd456bc4e5efc51ecc2eee73c60b415ba518e0cf4",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "318493864ffc7ec2f68d5db1ddca35b0170df5e490c4d4e2e44879d63d317669",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "80ec4cf202998ec408450490083d056c0b44ba7bff4deb32add06e7bd14f981e",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "acc10b759c6886a31569d9ebee853b8e96a13eb60304a8011cb2285bd4185532",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "029b970797915da356a75913847e614467523eb13e5703a67017edab395b47fd",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "9e872c6c31339f1f5b528b47f33946c2e632f656b4ab7c85bda2636ee06547ad",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "c4e63ac66a82447d414d8ddceb63faa3e5ea085dfcd3ee3533580705f165d0ee",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "838153df7cb7d3b6eedfe3292c6c31b1d46b919905df9ccbcdd438c49de3cad1",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "a4bda51217bc0260209d41a56ab42c74587576942a070afc799e7d3e0b8377d0",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "fd6e59c44b1494745239bdfe28305aea9ccfc7ec846028d046c0f5c10e148b0c",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "93bb7b9de4497570e87d95e8f535cd25811f87500560de583398aac96ead0a4e",
+          "familyCounts": {
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "80265328c2523e7bef2f40bcdc98b1e6701f0c4fe251edf93438bf0ae1bb9cc2",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "9296d84b3177944b54c9cdcd8fbf24f58d3466bfa84816a4ec491b6ac9ddd0fb",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "a30144b7e6b426c8cfa071683ac5450062002297896663388c3095af8877078d",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:period-order-from-two-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "e43130c8eecc383db2cef58ee1aaba0e3b7b7ac6bc4af6a3c01736f0ef457c85",
+          "familyCounts": {
+            "mcq:중2:stride-selects-repeating-digit-positions": 4,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3,
+            "mcq:중2:period-order-from-two-positions": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "22b923a6e1f375f9f4cf560aa4853f5a8d7438e551e4bb4586135f402395a4ac",
+          "familyCounts": {
+            "mcq:중2:period-order-from-two-positions": 4,
+            "mcq:중2:stride-selects-repeating-digit-positions": 3,
+            "mcq:중2:fewest-decimal-places-after-cross-block-rounding": 3
+          }
+        }
+      }
+    }
+  }
+}

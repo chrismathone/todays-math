@@ -1,0 +1,122 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "0.\\htmlClass{repeat-dot}{6}1738\\htmlClass{repeat-dot}{2}",
+      "k",
+      "50",
+      "55",
+      "k",
+      "7",
+      "3",
+      "k",
+      "54",
+      "51",
+      "102",
+      "156",
+      "210"
+    ],
+    "solutionMath": [
+      "k",
+      "6",
+      "0",
+      "1",
+      "5",
+      "2",
+      "4",
+      "3",
+      "7",
+      "3",
+      "3",
+      "4",
+      "k",
+      "6",
+      "2",
+      "4",
+      "k",
+      "50, 52",
+      "50+52=102"
+    ],
+    "questionText": "순환소수 0.617382\\displaystyle 0.\\htmlClass{repeat-dot}{6}1738\\htmlClass{repeat-dot}{2}0.617382⁠에서 소수점 아래 첫째 자리 숫자를 먼저 뽑는다. 그다음부터는 직전에 뽑은 자리보다 오른쪽으로 k\\displaystyle kk칸 떨어진 자리의 숫자를 하나씩 끝없이 뽑는다. 50\\displaystyle 5050 이상 55\\displaystyle 5555 이하인 자연수 k\\displaystyle kk 중 뽑은 숫자에 7\\displaystyle 77⁠은 들어 있고 3\\displaystyle 33⁠은 들어 있지 않게 하는 모든 k\\displaystyle kk⁠의 값의 합은?①54\\displaystyle 5454②51\\displaystyle 5151③102\\displaystyle 102102④156\\displaystyle 156156⑤210\\displaystyle 210210",
+    "printedChoices": [
+      "①54\\displaystyle 5454",
+      "②51\\displaystyle 5151",
+      "③102\\displaystyle 102102",
+      "④156\\displaystyle 156156",
+      "⑤210\\displaystyle 210210"
+    ],
+    "dots": [
+      {
+        "digit": "6",
+        "content": "\"\"",
+        "width": "4.20312px",
+        "height": "4.20312px",
+        "fill": "rgb(20, 35, 58)"
+      },
+      {
+        "digit": "2",
+        "content": "\"\"",
+        "width": "4.20312px",
+        "height": "4.20312px",
+        "fill": "rgb(20, 35, 58)"
+      }
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "0.\\htmlClass{repeat-dot}{9}977299\\htmlClass{repeat-dot}{9}",
+      "74",
+      "0",
+      "72",
+      "71",
+      "68",
+      "69",
+      "74"
+    ],
+    "solutionMath": [
+      "8",
+      "74=8\\times9+2",
+      "9",
+      "2",
+      "7",
+      "9",
+      "2",
+      "3",
+      "2+3=5",
+      "0",
+      "2",
+      "3",
+      "0",
+      "74-5=69",
+      "69",
+      "9",
+      "2",
+      "3",
+      "69",
+      "0"
+    ],
+    "questionText": "순환소수 0.99772999\\displaystyle 0.\\htmlClass{repeat-dot}{9}977299\\htmlClass{repeat-dot}{9}0.99772999⁠를 반올림하여 소수점 아래 74\\displaystyle 7474자리까지 나타냈다. 처음 순환소수를 다시 반올림하여 같은 값을 얻으려면 소수점 아래 몇 자리까지 나타내면 되는가? 가장 작은 자릿수를 구하시오. 오른쪽 끝에 붙은 0\\displaystyle 00⁠의 개수가 달라도 값이 같으면 같은 수로 본다.①72\\displaystyle 7272②71\\displaystyle 7171③68\\displaystyle 6868④69\\displaystyle 6969⑤74\\displaystyle 7474",
+    "printedChoices": [
+      "①72\\displaystyle 7272",
+      "②71\\displaystyle 7171",
+      "③68\\displaystyle 6868",
+      "④69\\displaystyle 6969",
+      "⑤74\\displaystyle 7474"
+    ],
+    "dots": [
+      {
+        "digit": "9",
+        "content": "\"\"",
+        "width": "4.20312px",
+        "height": "4.20312px",
+        "fill": "rgb(20, 35, 58)"
+      },
+      {
+        "digit": "9",
+        "content": "\"\"",
+        "width": "4.20312px",
+        "height": "4.20312px",
+        "fill": "rgb(20, 35, 58)"
+      }
+    ]
+  }
+]
