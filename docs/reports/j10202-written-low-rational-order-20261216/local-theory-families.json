@@ -1,0 +1,742 @@
+[
+  {
+    "section": "최대공약수와 최소공배수의 활용",
+    "families": [
+      {
+        "id": "reasoning-m1-scale-marks",
+        "title": "표시 하나만 옮겨 맞추는 가장 넓은 눈금 간격",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-joint-pins",
+        "title": "두 줄의 이음매와 고정핀",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-ribbon-lengths",
+        "title": "조각 수의 곱만 맞춘 종이띠의 길이",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-coprime-gap",
+        "title": "곱이 맞는 두 수에서 찾는 가장 가까운 반례",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-crossed-divisors",
+        "title": "서로 다른 수와 짝지어 알아낸 자연수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-remainder-gaps",
+        "title": "세 나머지의 차로 찾는 나누는 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-bag-sets",
+        "title": "남은 구슬의 색과 한 봉지의 구슬 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-flash-intervals",
+        "title": "세 쌍의 점멸 기록에서 조명 주기 복원하기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-route",
+        "title": "같은 두 수로 나눔과 반복의 기준 세우기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "응용"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-lower-pack-shift",
+        "title": "남거나 부족한 수를 맞춘 뒤 찾는 포장 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-access-square-tiles",
+        "title": "정사각형을 자르는 일과 만드는 일",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "mcq:중1:gcd-lcm-group-and-return",
+        "title": "가장 많이 만들 수 있는 묶음과 검사 완료 신호가 함께 울리는 횟수",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:gcd-lcm-hidden-schedules",
+        "title": "처음 다시 겹치는 시각과 신호가 기록된 횟수로 주기 복원",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:reduce-common-divisor-by-divider",
+        "title": "두 신호 횟수의 최대공약수가 달라지도록 한쪽 조정하기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:exclude-calibration-from-common-signals",
+        "title": "겹치는 두 신호에서 보정 신호를 빼고 횟수 세기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:reserve-then-largest-identical-packets",
+        "title": "일부를 남겨 둔 뒤 똑같은 꾸러미 최대 개수",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "정수와 유리수",
+    "families": [
+      {
+        "id": "reasoning-m1-lesson-classify",
+        "title": "겉모양이 분수인 수까지 분류하기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-sign",
+        "title": "기준을 뒤집은 두 기록장",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-line",
+        "title": "같은 눈금이라도 원점의 어느 쪽인가",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-half-ticks",
+        "title": "끝 눈금을 포함해 음의 분수와 양의 정수 세기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "응용"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-lower-whole-ticks",
+        "title": "서로 다른 두 눈금에서 겹쳐 표시한 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
+        "title": "원점까지의 거리와 두 점 사이의 거리로 가능한 부호 찾기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lower-integer-rational-classification-swaps",
+        "title": "유리수 분류를 바르게 고치는 최소 교환 횟수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-middle-one-label",
+        "title": "한 표지만 붙은 유리수와 아무 표지도 없는 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-high-two-fraction-columns",
+        "title": "두 분수의 정수 기록으로 가려진 분모 찾기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:negative-reciprocal-classification",
+        "title": "서로 역수인 두 유리수 중 어느 쪽이 정수인가",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:symmetric-ticks-negative-integer",
+        "title": "대칭인 두 눈금에서 음의 정수 위치 찾기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:distance-ratio-picks-negative-integer",
+        "title": "절댓값의 비와 정수 조건으로 두 점의 배치 판정",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:hidden-sign-count-from-absolute-value-record",
+        "title": "절댓값 기록에서 음의 정수 카드 세기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "mcq:중1:zero-count-from-opposite-sign-conventions",
+        "title": "반대 부호로 적은 두 기록에서 0의 개수 찾기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "수의 대소관계",
+    "families": [
+      {
+        "id": "reasoning-m1-reach-rank-neighbours",
+        "title": "정수 목록에서 이웃한 두 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-reach-marked-distances",
+        "title": "두 범위에서 고른 정수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-distance",
+        "title": "거리 기록에서 불가능한 부호 찾기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-inclusive",
+        "title": "수직선의 경계를 포함하는 카드 고르기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-lower-paired-endpoints",
+        "title": "양쪽 끝의 포함 여부와 절댓값이 같은 짝",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lower-rational-order-negative-bounds",
+        "title": "두 음수의 절댓값 범위로 가능한 대소관계 판단하기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "title": "두 단위분수 사이에 들어가는 분수의 최소 분모",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-access-cold-readings",
+        "title": "원점에서의 거리와 온도의 순서",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "응용"
+        ]
+      },
+      {
+        "id": "mcq:중1:rational-window",
+        "title": "서로 다른 분모로 주어진 범위의 정수 개수",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "mcq:중1:two-rational-windows",
+        "title": "비대칭인 범위와 절댓값 조건을 동시에 만족하는 정수",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:smallest-signed-card-span",
+        "title": "두 카드의 부호를 바꾼 뒤 양 끝의 최소 간격",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:recover-negative-card-from-pair-count",
+        "title": "수와 절댓값의 대소가 반대인 짝의 수로 카드 부호 복원",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:first-stop-before-opposite-and-step",
+        "title": "부호 바꾸기와 오른쪽 이동의 끝 위치로 첫 위치 복원",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:retain-negative-with-increasing-magnitudes",
+        "title": "수의 순서와 절댓값의 순서가 일치하도록 빼는 최소 카드 수",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:repair-comparison-shared-by-two-contradictions",
+        "title": "두 비교 사슬에서 공통으로 잘못된 부등호 찾기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "mcq:중1:least-added-card-for-strict-pairs",
+        "title": "세 짝에서 오른쪽 수가 더 크도록 더할 최소 카드 찾기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "유리수의 덧셈과 뺄셈",
+    "families": [
+      {
+        "id": "reasoning-m1-foundation-change",
+        "title": "음수에서 출발한 점수의 변화 방향",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-balance",
+        "title": "두 손실을 메우고 어느 쪽이 남는가",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-reorder",
+        "title": "합을 바꾸지 않고 상쇄되는 두 항 붙이기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-minus",
+        "title": "뺄셈에 괄호를 옮길 때 사라지는 부호",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "응용"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-lower-change-sign",
+        "title": "한 번의 부호 오독이 전체 변화에 준 영향",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-middle-lost-three",
+        "title": "빠뜨린 연속 세 항의 첫 자리 복원",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-high-small-running-sums",
+        "title": "다섯 수를 더할 때 가장 멀리 벗어난 중간 합 줄이기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:corrected-signed-fraction-log",
+        "title": "두 이동의 부호가 바뀐 기록에서 최종 위치 보정",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "mcq:중1:overlap-subtotal-from-signed-total",
+        "title": "겹치는 두 기간의 변화량 합에서 공통 기간 복원",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums",
+        "title": "절댓값의 합과 실제 합에서 음수의 합 복원",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "유리수의 곱셈",
+    "families": [
+      {
+        "id": "reasoning-m1-bridge-sign-rows",
+        "title": "두 줄의 음수 개수와 세로로 곱한 부호",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-neighbour-signs",
+        "title": "이웃한 두 수의 부호를 바꾸어 만드는 가장 큰 합",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-omitted-products",
+        "title": "두 장을 가린 곱의 기록에서 찾는 음수의 개수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-product",
+        "title": "곱을 단순하게 만드는 두 가지 순서",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-parity",
+        "title": "분배해서 더한 값의 부호를 먼저 결정하기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "응용"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-lower-omit-sign",
+        "title": "다섯 수 가운데 하나를 빼고 만든 가장 큰 곱",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "mcq:중1:signed-products-bounded-pairs",
+        "title": "서로 다른 두 유리수 카드의 곱이 범위에 드는 짝",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+        "title": "반대 부호의 배율로 간격을 줄이면서 절댓값 늘리기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "유리수의 나눗셈",
+    "families": [
+      {
+        "id": "reasoning-m1-bridge-quotient-gap",
+        "title": "두 몫 사이의 정수 개수로 찾는 나누는 수",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      },
+      {
+        "id": "reasoning-m1-quotient-loop",
+        "title": "지워진 몫과 네 정수의 배열 복원",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화상"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-reciprocal",
+        "title": "역수로 고치면 부호도 바뀔까",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "기본"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-c-group",
+        "title": "묶인 범위가 다른 두 나눗셈 비교하기",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "응용"
+        ]
+      },
+      {
+        "id": "reasoning-m1-lesson-lower-signed-reciprocal",
+        "title": "같은 수와 그 역수로 나눈 두 기록",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "reasoning-m1-stock-division-swapped-or-doubled",
+        "title": "두 잘못된 나눗셈 기록에서 원래 몫 복원",
+        "formats": [
+          "서술형"
+        ],
+        "difficulties": [
+          "심화하"
+        ]
+      },
+      {
+        "id": "mcq:중1:division-parenthesis-backsolve",
+        "title": "괄호 안의 나눗셈부터 역으로 되돌리기",
+        "formats": [
+          "객관식"
+        ],
+        "difficulties": [
+          "심화중"
+        ]
+      }
+    ]
+  }
+]

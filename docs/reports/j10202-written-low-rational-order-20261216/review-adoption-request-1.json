@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-order-negative-bounds"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "1bb31bd6ab69b906f3029258438acb68d7ab3a1d2f5344c189f2c63c7182a057",
+  "itemIds": [
+    "exam-study:00e4b34b7411b3d8b762b029da26a86a"
+  ]
+}

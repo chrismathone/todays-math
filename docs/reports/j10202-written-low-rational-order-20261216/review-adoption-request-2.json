@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "61f4fb6ffbf23b25dcac3677ff57dcaf4804cbe3f58d1da1585368fe06e67306",
+  "itemIds": [
+    "exam-study:fe4f6be5a5582f387d59933c53ab1fba"
+  ]
+}
