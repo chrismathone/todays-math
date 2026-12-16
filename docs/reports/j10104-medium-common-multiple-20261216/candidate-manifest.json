@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T00:24:07.731Z",
+  "entries": [
+    {
+      "id": "mcq-stock-037d632c253629f3c0f9bac997a460e6efba80f3c651edae99025530527a6ffc",
+      "candidateDigest": "2aee7d1163b9b8e361b67dd99b27a7d525b6320d889ad638cd3e9507385e0290",
+      "proofDigest": "7a24fb833433c42a6216390e5383981cc9653c112b62ab56964f6d4212781dc2",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b883a87cc6be7c2e830e61ac9d7ff5dd345cd6f25b31b6985c39d4ce5b4b4270",
+      "candidateDigest": "7806f30c3a1b4d159b88354b6ed938974a5ac7c450d691ddf7445fadcd8174be",
+      "proofDigest": "3a68416e2046d6148785a9e8123036e3d206f63edd829f0e9fb63aa385ddb5b8",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:common-multiple-restore-from-two-prime-multiplications",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "b441960153c94b3599bc53f197ee00c40cc0bb4757d4ab8472f880a2c12c8808"
+}
