@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-bisector-check-two-interior-candidates",
+        "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+        "reasoning-m2-lesson-half-angle-midpoint"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "c9442b4f1d7983e6c74625886ffaa384b046be005ad2eb4a15321ca21bcf7ae8",
+    "counts": {
+      "reasoning-m2-lesson-half-angle-midpoint": 4,
+      "reasoning-m2-basic-bisector-check-two-interior-candidates": 3,
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-half-angle-midpoint",
+      "reasoning-m2-basic-bisector-check-two-interior-candidates",
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-bisector-check-two-interior-candidates",
+        "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+        "reasoning-m2-lesson-half-angle-midpoint"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "866fe651c43ebe59746b4e6b34e4dace8662596ee233d32f5f6a18b6134d10a7",
+    "counts": {
+      "reasoning-m2-basic-bisector-check-two-interior-candidates": 4,
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base": 3,
+      "reasoning-m2-lesson-half-angle-midpoint": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-bisector-check-two-interior-candidates",
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+      "reasoning-m2-lesson-half-angle-midpoint"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-bisector-check-two-interior-candidates",
+        "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+        "reasoning-m2-lesson-half-angle-midpoint"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f8e87b26c159e16b51ec31f1519faeccc8eff197b1b6310f0fadf2650990163a",
+    "counts": {
+      "reasoning-m2-basic-bisector-check-two-interior-candidates": 4,
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base": 3,
+      "reasoning-m2-lesson-half-angle-midpoint": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-bisector-check-two-interior-candidates",
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+      "reasoning-m2-lesson-half-angle-midpoint"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-bisector-check-two-interior-candidates",
+        "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+        "reasoning-m2-lesson-half-angle-midpoint"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d4307d6431919f84c7f260ae32f8938a6bf658c51869d005f50d06efb3b0a5a2",
+    "counts": {
+      "reasoning-m2-lesson-half-angle-midpoint": 4,
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base": 3,
+      "reasoning-m2-basic-bisector-check-two-interior-candidates": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-half-angle-midpoint",
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+      "reasoning-m2-basic-bisector-check-two-interior-candidates"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-bisector-check-two-interior-candidates",
+        "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+        "reasoning-m2-lesson-half-angle-midpoint"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "9519d7c4063b0c2c3aa92c3e2fa10cbb9359af4dea1b66ddc2d82ebbc7940826",
+    "counts": {
+      "reasoning-m2-lesson-half-angle-midpoint": 4,
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base": 3,
+      "reasoning-m2-basic-bisector-check-two-interior-candidates": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-half-angle-midpoint",
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+      "reasoning-m2-basic-bisector-check-two-interior-candidates"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-bisector-check-two-interior-candidates",
+        "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+        "reasoning-m2-lesson-half-angle-midpoint"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "692910055e375ad4a57d266bf84b4ce28727f635b3ef5c1361eb7f67a1d62f6f",
+    "counts": {
+      "reasoning-m2-lesson-half-angle-midpoint": 4,
+      "reasoning-m2-basic-bisector-check-two-interior-candidates": 3,
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-half-angle-midpoint",
+      "reasoning-m2-basic-bisector-check-two-interior-candidates",
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base"
+    ]
+  }
+]

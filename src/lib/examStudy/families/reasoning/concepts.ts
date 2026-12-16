@@ -246,6 +246,8 @@ export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-bisector-check-two-interior-candidates": ["m2-07-02-c2"],
+  "reasoning-m2-basic-bisector-compare-shares-of-common-base": ["m2-07-02-c2"],
   "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": ["m2-05-02-c5"],
   "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": ["m2-05-02-c4"],
   "reasoning-m2-plane-two-parallels": ["m2-05-01-c7", "m2-05-01-c9"],

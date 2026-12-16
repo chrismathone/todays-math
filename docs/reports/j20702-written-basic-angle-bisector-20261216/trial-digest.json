@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-bisector-check-two-interior-candidates",
+      "generationDigest": "fb65d6ca0fcc95830babc5e8b5794fc45d0affe66587deedbe9eec8879b457b7",
+      "contentDigest": "a4e140deb5f6fcab5fbe021ad08cea3aae919a6d73525769c59c305b44cb2c2e",
+      "rowDigest": "cd78b5b47be15968f82e09d407ed46696ce46d7ced8f274b8d97d6cdac60ed8b",
+      "stockId": "reasoning:56de01c41b804de093b02dbe6f65366f1d91f5fcdbe61d1193602ca21473fc57"
+    },
+    {
+      "familyId": "reasoning-m2-basic-bisector-compare-shares-of-common-base",
+      "generationDigest": "4b7e7dda04b55807ff3df2c2eee3db540824275ac823e4a45f9048192562f1b9",
+      "contentDigest": "53c74f33d2699e536cdb4993caa1b2df9f267f03e949ebd7f6a6442af92c6d5a",
+      "rowDigest": "820e05ccd5d444eedf289796b9214e262dc222d30306555752712bf667ac867c",
+      "stockId": "reasoning:7f35bc620bafeb5955cc067de97f7d20ee06eda8c20dec84233a6f279a87a7d9"
+    }
+  ],
+  "digest": "cb901fbd6fb530633b3c0a5d62c85c63dfb1baa5ff2579e1dc9ce4c0abd77a08"
+}
