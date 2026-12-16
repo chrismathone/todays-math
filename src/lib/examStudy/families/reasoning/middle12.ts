@@ -2,6 +2,10 @@ import { coefficientProducts } from "./m2Phase2Written/coefficientProducts";
 import { naturalSolutionCounts } from "./m2Phase2Written/naturalSolutionCounts";
 import { horizontalTriangleArea } from "./m2Phase2Written/horizontalTriangleArea";
 import { segmentCrossings } from "./m2Phase2Written/segmentCrossings";
+import { balancedGraphTravel } from "./m2Phase2Written/balancedGraphTravel";
+import { referenceSlopeSigns } from "./m2Phase2Written/referenceSlopeSigns";
+import { axisAreaBalance } from "./m2Phase2Written/axisAreaBalance";
+import { exteriorAngleChain } from "./m2Phase2Written/exteriorAngleChain";
 
 export { m2ContextFamilies } from "./m2Context";
 export { m1ReachFamilies } from "./m1Reach";
@@ -89,6 +93,10 @@ export const m2Phase2WrittenFamilies = [
   naturalSolutionCounts,
   horizontalTriangleArea,
   segmentCrossings,
+  balancedGraphTravel,
+  referenceSlopeSigns,
+  axisAreaBalance,
+  exteriorAngleChain,
 ];
 export { m2BasicGraphSystems } from "./m2BasicGraphSystems";
 export { m1AccessLessons } from "./lessons/m1Access";

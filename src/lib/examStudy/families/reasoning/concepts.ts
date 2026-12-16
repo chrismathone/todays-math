@@ -1182,6 +1182,19 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-04-09-c1",
       "m2-04-09-c2",
     ],
+    "reasoning-m2-high-slope-balanced-travel": [
+      "m2-04-03-c4",
+      "m2-04-03-c5",
+    ],
+    "reasoning-m2-high-slope-reference-signs": [
+      "m2-04-03-c3",
+      "m2-04-03-c5",
+    ],
+    "reasoning-m2-high-isosceles-axis-area-balance": ["m2-05-01-c8"],
+    "reasoning-m2-high-isosceles-exterior-angle-chain": [
+      "m2-05-01-c7",
+      "m2-05-01-c9",
+    ],
     "reasoning-m1-lower-parallel-interior-sector-ratios": ["m1-05-05-c3"],
     "reasoning-m1-lower-parallel-strip-unseen-intersection": [
       "m1-05-05-c2",
