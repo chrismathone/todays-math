@@ -79,6 +79,7 @@ export const segmentCrossings = written({
   section,
   difficulty: "심화상",
   directSelectionOnly: true,
+  prerequisites: ["m2-04-03-c3", "m2-04-06-c5"],
   title: "이어진 세 선분을 두 곳에서 만나는 직선의 절편 찾기",
   insight:
     "교점의 조건을 각 선분이 허용하는 절편 범위로 바꾼 뒤, 범위의 겹침과 공유 꼭짓점의 중복을 함께 판정한다.",

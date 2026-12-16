@@ -90,15 +90,6 @@ export const m2Phase2WrittenFamilies = [
   horizontalTriangleArea,
   segmentCrossings,
 ];
-export const m2Phase2WrittenPrerequisites: ReadonlyMap<
-  string,
-  readonly string[]
-> = new Map([
-  [coefficientProducts.id, ["m2-03-02-c3"]],
-  [naturalSolutionCounts.id, ["m2-02-03-c5"]],
-  [horizontalTriangleArea.id, ["m2-04-08-c6"]],
-  [segmentCrossings.id, ["m2-04-03-c3", "m2-04-06-c5"]],
-]);
 export { m2BasicGraphSystems } from "./m2BasicGraphSystems";
 export { m1AccessLessons } from "./lessons/m1Access";
 export { m2AccessLessons } from "./lessons/m2Access";

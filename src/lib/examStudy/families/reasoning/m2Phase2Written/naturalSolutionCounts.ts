@@ -83,6 +83,7 @@ export const naturalSolutionCounts = written({
   section: special,
   difficulty: "심화상",
   directSelectionOnly: true,
+  prerequisites: ["m2-02-03-c5"],
   title: "자연수 해의 두 개수 기록으로 우변 복원하기",
   insight:
     "공통해가 있다는 사실로 두 식의 비례를 확정한 뒤, 서로 다른 두 개수에서 별도의 경계를 역산하고 공통으로 허용되는 자연수를 찾는다.",

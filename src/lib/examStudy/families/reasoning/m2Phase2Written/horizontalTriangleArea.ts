@@ -65,6 +65,7 @@ export const horizontalTriangleArea = written({
   section,
   difficulty: "심화상",
   directSelectionOnly: true,
+  prerequisites: ["m2-04-08-c6"],
   title: "삼각형 넓이의 배수에서 두 가로선의 위치 찾기",
   insight:
     "세 교점을 연립해 가로 밑변과 높이가 함께 변함을 밝히고, 넓이 배수에서 거리를 역산해 꼭짓점 양쪽의 위치와 교점 순서를 판정한다.",

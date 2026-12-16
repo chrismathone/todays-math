@@ -59,6 +59,7 @@ export const coefficientProducts = written({
   section: special,
   difficulty: "심화상",
   directSelectionOnly: true,
+  prerequisites: ["m2-03-02-c3"],
   title: "두 묶음으로 쓴 연립방정식에서 특수한 계수쌍 분류하기",
   insight:
     "두 식에 반복되는 묶음의 값을 먼저 소거하고 원래 해와의 관계를 증명한 뒤, 곱 조건을 만족하는 양의 약수쌍과 순서에 민감한 우변을 각각 검사한다.",

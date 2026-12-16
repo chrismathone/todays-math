@@ -229,21 +229,7 @@ function compile(source: Sources) {
   ];
   return {
     reasoningAuthors,
-    REASONING_STUDY_FAMILIES: reasoningAuthors.map((author) => {
-      const family = createReasoningFamily(author);
-      // Adoption resolves the lesson from its target concepts. Earlier lessons
-      // belong in the existing prerequisite role on the generated metadata.
-      const prerequisites = source.m2Phase2WrittenPrerequisites.get(author.id);
-      if (prerequisites) {
-        family.instructional = {
-          conceptLinks: prerequisites.map((id) => ({
-            id,
-            role: "prerequisite",
-          })),
-        };
-      }
-      return family;
-    }),
+    REASONING_STUDY_FAMILIES: reasoningAuthors.map(createReasoningFamily),
   };
 }
 
