@@ -1007,6 +1007,12 @@ const m1WrittenPhase2NextAnchors = {
   "reasoning-m1-phase2-adjacent-overlaps": ["m1-06-02-c1"],
 };
 
+const m1WrittenPhase2ThirdAnchors = {
+  "reasoning-m1-phase2-unlabelled-equation-readings": ["m1-03-04-c2", "m1-03-04-c4"],
+  "reasoning-m1-phase2-rounded-equation-tests": ["m1-03-04-c4"],
+  "reasoning-m1-phase2-inverse-graph-coordinate-change": ["m1-04-05-c3", "m1-04-05-c4"],
+};
+
 export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-reach-covered-digits": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
   "reasoning-g4-reach-closest-cards": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
@@ -1136,6 +1142,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1ReachAnchors,
     ...m1WrittenPhase2Anchors,
     ...m1WrittenPhase2NextAnchors,
+    ...m1WrittenPhase2ThirdAnchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
