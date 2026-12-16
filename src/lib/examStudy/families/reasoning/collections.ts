@@ -27,6 +27,7 @@ function compile(source: Sources) {
     ...source.m1WrittenPhase2TenthGraphsFamilies,
     ...source.m1WrittenPhase2EleventhModelsFamilies,
     ...source.m1WrittenPhase2EleventhApplicationsFamilies,
+    ...source.m1WrittenPhase2TwelfthStatisticsFamilies,
     ...source.m3WrittenPhase2FourthFamilies,
     ...source.m3WrittenPhase2FifthFamilies,
     ...source.g3ReachFamilies,
