@@ -1000,6 +1000,13 @@ const m1WrittenPhase2Anchors = {
   "reasoning-m1-phase2-crossed-readings": ["m1-04-04-c3", "m1-04-04-c7"],
 };
 
+const m1WrittenPhase2NextAnchors = {
+  "reasoning-m1-phase2-card-order": ["m1-03-05-c1", "m1-03-05-c3"],
+  "reasoning-m1-phase2-common-scaled-value": ["m1-03-05-c1", "m1-03-05-c3"],
+  "reasoning-m1-phase2-perpendicular-landings": ["m1-06-02-c3"],
+  "reasoning-m1-phase2-adjacent-overlaps": ["m1-06-02-c1"],
+};
+
 export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-reach-covered-digits": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
   "reasoning-g4-reach-closest-cards": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
@@ -1128,6 +1135,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4ReachAnchors,
     ...m1ReachAnchors,
     ...m1WrittenPhase2Anchors,
+    ...m1WrittenPhase2NextAnchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
