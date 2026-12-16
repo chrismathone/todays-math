@@ -1,0 +1,95 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "\\mathrm{P}",
+      "y=\\dfrac{1}{4}x",
+      "\\mathrm{Q}",
+      "y=-\\dfrac{2}{3}x",
+      "\\overline{\\mathrm{PQ}}",
+      "\\mathrm{M}(33,0)",
+      "\\mathrm{P}",
+      "96",
+      "-48",
+      "18",
+      "33",
+      "48"
+    ],
+    "solutionMath": [
+      "\\mathrm{P}",
+      "\\mathrm{Q}",
+      "u",
+      "v",
+      "\\dfrac{1}{4}u",
+      "-\\dfrac{2}{3}v",
+      "0",
+      "0",
+      "\\dfrac{1}{4}u-\\dfrac{2}{3}v=0",
+      "3u=8v",
+      "3u=8v",
+      "s",
+      "u=8s",
+      "v=3s",
+      "u+v=2\\times(33)=66",
+      "(8+3)s=66",
+      "8+3",
+      "s=6",
+      "\\mathrm{P}",
+      "u=8\\times(6)=48"
+    ],
+    "questionText": "점 P\\displaystyle \\mathrm{P}P⁠는 정비례 관계 y=14x\\displaystyle y=\\dfrac{1}{4}xy=41​x⁠의 그래프 위에 있고, 점 Q\\displaystyle \\mathrm{Q}Q⁠는 정비례 관계 y=−23x\\displaystyle y=-\\dfrac{2}{3}xy=−32​x⁠의 그래프 위에 있다. 선분 PQ‾\\displaystyle \\overline{\\mathrm{PQ}}PQ​⁠의 중점이 M(33,0)\\displaystyle \\mathrm{M}(33,0)M(33,0)⁠일 때, 점 P\\displaystyle \\mathrm{P}P⁠의 가로좌표를 구하시오.①96\\displaystyle 9696②−48\\displaystyle -48−48③18\\displaystyle 1818④33\\displaystyle 3333⑤48\\displaystyle 4848",
+    "printedChoices": [
+      "①96\\displaystyle 9696",
+      "②−48\\displaystyle -48−48",
+      "③18\\displaystyle 1818",
+      "④33\\displaystyle 3333",
+      "⑤48\\displaystyle 4848"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "\\mathrm{P}",
+      "3",
+      "-1",
+      "-6",
+      "-2",
+      "\\mathrm{P}",
+      "y=\\dfrac{5}{3}x",
+      "3",
+      "6",
+      "7",
+      "8",
+      "4"
+    ],
+    "solutionMath": [
+      "\\mathrm{P}",
+      "0",
+      "\\mathrm{P}",
+      "0",
+      "\\left(\\dfrac{5}{3}\\right)\\times(3)=5",
+      "-1",
+      "(-1)-(5)=-6",
+      "\\left(\\dfrac{5}{3}\\right)\\times(-6)=-10",
+      "(-2)-(-10)=8",
+      "(-6)+(8)=2",
+      "k",
+      "(2)k",
+      "0",
+      "k",
+      "0",
+      "(2)k+(-6)",
+      "0",
+      "(2)k=6",
+      "k=3",
+      "0",
+      "2\\times3+1=7"
+    ],
+    "questionText": "좌표평면에서 점 P\\displaystyle \\mathrm{P}P⁠가 원점에서 출발하여 다음 두 이동을 가, 나, 가, 나의 순서로 반복한다. 가에서 가로좌표와 세로좌표의 변화량은 각각 3\\displaystyle 33, −1\\displaystyle -1−1⁠이다. 나에서 가로좌표와 세로좌표의 변화량은 각각 −6\\displaystyle -6−6, −2\\displaystyle -2−2⁠이다. 출발한 뒤 점 P\\displaystyle \\mathrm{P}P⁠가 정비례 관계 y=53x\\displaystyle y=\\dfrac{5}{3}xy=35​x⁠의 그래프 위에 처음으로 놓이는 것은 몇 번째 이동을 마친 직후인가?①3\\displaystyle 33②6\\displaystyle 66③7\\displaystyle 77④8\\displaystyle 88⑤4\\displaystyle 44",
+    "printedChoices": [
+      "①3\\displaystyle 33",
+      "②6\\displaystyle 66",
+      "③7\\displaystyle 77",
+      "④8\\displaystyle 88",
+      "⑤4\\displaystyle 44"
+    ]
+  }
+]

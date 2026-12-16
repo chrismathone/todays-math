@@ -1,0 +1,427 @@
+{
+  "base": "dec75ec64",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "265b00d6ccd7a4ecf770972f2cd732c18b4a0c0ecf9af6436b89b48e021756c0",
+      "bytes": 294585
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "66b664741861e77b4ba273aacf1df88546b07d5074c4ab53c67e1d1df3a5738b",
+      "bytes": 295545
+    },
+    "reviewedStock": {
+      "count": 561,
+      "sha256": "f1590cacee8c4cbc7556d406e5e2388eadcb125a9758435f9548477b4f54df71",
+      "bytes": 187377
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "89e6613eb8031578e5bd589593e96a25690a9d5818a66e5c7f8c4ae32ce4f699",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "b1f472fff707fecf241104b355e4c4a11f60f05b6e9075ccb4ebecb3c0962441",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "bb926b7a1012d5f4bb3a00d013d72eaea8c78afd101cb29e62bac942b9ecf14e",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "1b66cc27bde7e72f35f7e5becb1bc85fd2fedddcfac7dc33bc85c48456e5c5b3",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "10ed1d4317f265e4b7b3db1bf74776f041cec055c63190ea92601c0d0d5b8189",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "b4fcc6c0a6bf78f5bd1b4fde0a145165d0e4b50ad0be77cdf443c035a004ca07",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "b27e0acf42c7b4edc837f6d9b12e2507d8a94cf884f04e17717fd184c1112215",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "c797d6fa481e2290b11fbcf6f1042dc8cd112f0bdfcfa8b0993ee4c4b5a85145",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "8739fb4f0a23d4cc7e1be71799c398a64b27872f30967554c1bf06fd8078116d",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "372d655a37ec27b503664d6bd5fc9e00226de85779f6ba4ed3b94e47d21ae12a",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "5303083574f19ea0aacbef3f205173dd8d876e3d1533ceb955fcc10f7c5e96e0",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "fd74fe65fea6654b808002bf76a4c77557f424ef864db66b02c4a8bafc939a21",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "e2f290f54f22b888c4b9127e1ea882b31d66e44723473cb1a5b7b24de8d7f28f",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "bd0c81e2c5d6b56e81fd038466f22d2a59cccfae3bbd50ebadc564fd6c053c8b",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "8b7255197929659c58120c6957236c64bc787a15529fbe89e46b9dbe747ab65f",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "b37bfe172cbc5a6bc6b1d74dffdc07e3149ca7c5d27deece92a07711d22521a7",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "088dbc23f8930669e100ca4bcff885d9a13b7fdefef4be40a3152916727e673d",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "1bf3c366e06680a083e48fa7c13af471b0cf764f00229988a2950cf1366ba3f4",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "2f2157cdabbecc94cdfcb306f3a518d1dd4086a8676c520eca017c96928317e7",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "3b3f7c5c3d6da2c85776831535ea8156f432b1f99887d9f15f7ae754b0a926eb",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "b94c70a4d4ed6a049c1046a93f2fae6af63a33c18faeb86153882270aec3ce51",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "6f8c9ecccfef09c5b60a5f7329ce99a963447946f70f21b15eeffcfa99513d0b",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "efc3786200034396ad1ee75cbe0106ecca06ea8463086e9f45fb61d8421f524d",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "51498428e0acfc504d26f195ae71f06fa0976cd1072a559a1f95f1850fbd595b",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "legacy:mid:1-1|정비례와 반비례|52V": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "52b61c4429a8ee8dbb194a09294b74c846ed302cd9d29418076aaa472f76d019",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "b25c2971285e3d4d9b1a6fa3891346a1c8f0239a751707279183c33aab8530f3",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "a18c63388955002423087e9e87fbe05827575ecbf432b51eab2ece5cd33cb2f4",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "ae8f66d51a25ed8c8a425cb2f20ebddcd3815eac94cd76dfce5880828c32af9b",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "a08835b187f4cd9e8943b551ed58a566a816039f3316de69c4d29c51e4ca6c50",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "8b447335a85fcad0772a9f1e25e29aa28a7feb347cd70fe57586478b8df35741",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "4d116ae3271fc120f8175705b4a6a79be1ce7291025661603f1b80eaec287e0d",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "a0574393a1d88b6f69f3cfbf3a25560e5e8f5f7164443889d43c8cf5ae8b7ddc",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "f5a54e8877ef21d0e99fd7ddf9d230c1d59affa93852b18e372640d59d8d7997",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "3e7baa6ebe3a810ec676afae4295de2daa783b3132fb9cfa155551cc6b621c42",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "99ee9988cd599ef2061f6ed2929e930334c9212dbd8bc45ff3285a33ab4583ca",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "aab62766f4a03c79c792208708c539b59afaaf13344b440c797e616daea07cad",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "5ad3d7738376da34e132fa159afea06ef4e1cef5e82acaeb38dbe8f25746da23",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "7f06e7b102753571bafe560ae635db8d3820d3d03cb8f721baa24af8fe0b676a",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "68cefa3015adb5c227e2fe81d761c23b4c39facd457e5b9fa1f608f268267775",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "37c20a01b66f049468156059e4e50e00f8e3cb35bbc19529a6d3bbd715cabc0a",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "2e967d5789517793fb7dc3c3f625b1c139ea19835eaf2ccf1222e882b1b3438c",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "7d5ea3b8327cc1163678e2b6dea305310c5d5f794d4be86e86fbe8f073ae9079",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "75fe313a396ef9aef802f256b31b1a453943531f6dd22a8ee5386a8bd182ab82",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "33954e4d8875b08f80de42b391ba4e15f9fe3c4473a8ea5e0bd87d00f54fcd3d",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "05194ae83f16010e56ed9ff73e610c8fbcdbfabd5ea0db9c964aebcd16c3cf1c",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "51d0c375b5891de8def57cfd2d14e631f702730dc13f9f976c56338693c6fca0",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "c52d5702fb863294125a25c97a5af1af6e81fbdf92a25742ec73c273119df545",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 4,
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "9d3ef3b7b23d458e5e833f269a0cfb0627f18be25a83481da5001e91dd787588",
+          "familyCounts": {
+            "mcq:중1:direct-proportion-graph-midpoint-of-two-lines": 4,
+            "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves": 3,
+            "legacy:mid:1-1|정비례와 반비례|52V": 3
+          }
+        }
+      }
+    }
+  }
+}
