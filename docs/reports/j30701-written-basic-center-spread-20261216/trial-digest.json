@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-spread-zero-and-both-sides",
+      "generationDigest": "7acdb6a645a4ac14c9c4e1237a46e531f7e1a827585bd61b35cfa52c7e5b7c34",
+      "contentDigest": "59eaff703586b5c220bc0ca075969d743cc3c9f192abea1b343e180147dac14b",
+      "rowDigest": "a392cd1a01cce13b2bf91dd2d741ad3476c4d12f71d5d33a3b9d88587ca77a2a",
+      "stockId": "reasoning:db3379c28aa0faf58dfb9f61c3b817fb332c7411bd75b8d03797f8c6bf6e0d65"
+    },
+    {
+      "familyId": "reasoning-m3-basic-center-rank-and-total",
+      "generationDigest": "cc8f16c4720272778dc01ade1ecf2e6ff56aa85976ca1669f43058744d5a5bfe",
+      "contentDigest": "9e2f723ad277e8f64843ee5b8e902ec1ef5f3047dbc607fbff7c4d8ef1836af8",
+      "rowDigest": "1fef16761ce705832f279db064911f856d34273fe7a0b7f1c6f947924de18967",
+      "stockId": "reasoning:80f0777a7f5b28c66f9bef59cd14c699bc410b4fdca7b2ff050fc74496af94cf"
+    }
+  ],
+  "digest": "26a921230971fd34039f6f65ce4fdb32a5ba4acf43787e0922fd05f57a228d48"
+}

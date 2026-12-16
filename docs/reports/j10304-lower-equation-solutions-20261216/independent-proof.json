@@ -1,0 +1,118 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:linked-inputs-for-two-equations",
+      "answer": -1,
+      "increment": 2,
+      "fills": [
+        {
+          "candidate": -3,
+          "leftAtGa": 25,
+          "checkedAtNa": -1,
+          "leftAtNa": 16
+        },
+        {
+          "candidate": -1,
+          "leftAtGa": 9,
+          "checkedAtNa": 1,
+          "leftAtNa": 4
+        },
+        {
+          "candidate": 1,
+          "leftAtGa": 1,
+          "checkedAtNa": 3,
+          "leftAtNa": 0
+        },
+        {
+          "candidate": 3,
+          "leftAtGa": 1,
+          "checkedAtNa": 5,
+          "leftAtNa": 4
+        },
+        {
+          "candidate": 5,
+          "leftAtGa": 9,
+          "checkedAtNa": 7,
+          "leftAtNa": 16
+        }
+      ],
+      "withoutGa": [
+        -1,
+        3
+      ],
+      "withoutNa": [
+        -1,
+        5
+      ],
+      "withoutIncrement": [
+        5
+      ]
+    },
+    {
+      "familyId": "mcq:중1:area-equation-root-with-positive-remaining-sides",
+      "answer": 4,
+      "expectedArea": 15,
+      "fills": [
+        {
+          "candidate": 3,
+          "dimensions": [
+            6,
+            4
+          ],
+          "calculatedProduct": 24
+        },
+        {
+          "candidate": 4,
+          "dimensions": [
+            5,
+            3
+          ],
+          "calculatedProduct": 15
+        },
+        {
+          "candidate": 5,
+          "dimensions": [
+            4,
+            2
+          ],
+          "calculatedProduct": 8
+        },
+        {
+          "candidate": 7,
+          "dimensions": [
+            2,
+            0
+          ],
+          "calculatedProduct": 0
+        },
+        {
+          "candidate": 12,
+          "dimensions": [
+            -3,
+            -5
+          ],
+          "calculatedProduct": 15
+        }
+      ],
+      "withoutPositiveSides": [
+        4,
+        12
+      ],
+      "withoutAreaTest": [
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "directSelectionTrials": {
+    "after-new.json": {
+      "mcq:중1:area-equation-root-with-positive-remaining-sides": 96,
+      "mcq:중1:linked-inputs-for-two-equations": 96
+    },
+    "after-new-balanced.json": {
+      "mcq:중1:area-equation-root-with-positive-remaining-sides": 87,
+      "mcq:중1:linked-inputs-for-two-equations": 81
+    }
+  }
+}

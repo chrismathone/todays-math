@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-representatives-equal-pair-average",
+      "reasoning-m1-lower-representatives-floor-unique-mode"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "653c483e8a8b252fce7b01a1936c03238fe10ec76d5bd2bb882361f2b8f315b4",
+  "itemIds": [
+    "exam-study:5ae578fb6757c453ea9b71f38a8ec037",
+    "exam-study:8aff943f9747ac0c873d30a067d8e7de"
+  ]
+}

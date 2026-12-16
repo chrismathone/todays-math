@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T16:13:33.762Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0899f83f86dc2a94faf361021841efbc4e56384e590fe9becb9ba51d0128ba86",
+      "candidateDigest": "a28c0dc383eabfc70b283a186958dde6149023f184525e1b4b579f7e3490dbf4",
+      "proofDigest": "5f4154e4fcadfab60c185de002573fd126f24d51e3a1d8d97db193758b29b264",
+      "unit": {
+        "id": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:inscribed-angle-to-interior-similarity",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-53c2331d0200a8acbb032e016b2040bf46c59fcdc0f85d65048b417390d72f35",
+      "candidateDigest": "21d7461bba826f9c41e2395d7493ae3e99b7fdfd2bccc89f7e2997969ba62a38",
+      "proofDigest": "2c4ac4946de186b74e245bd890324bd5eeb6b835d8c98cfce6b9218b9538c548",
+      "unit": {
+        "id": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:parallel-chords-and-unseen-arc",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "8c2f0b597fabae44914c5c81e732e26e287e04b41cbb6bd6205b152256121995"
+}

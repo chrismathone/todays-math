@@ -1,5 +1,4 @@
 .workspace {
-  padding: 20px;
   color: var(--learn-ink, #172b4d);
   font-size: var(--text-body, 14px);
   line-height: 1.6;
@@ -393,15 +392,7 @@ label.bankChoice {
     width: 100%;
   }
 }
-@media (max-width: 760px) {
-  .workspace {
-    padding: 14px 16px 24px;
-  }
-}
 @media print {
-  .workspace {
-    padding: 0;
-  }
   .workspace > :not(.output) {
     display: none;
   }

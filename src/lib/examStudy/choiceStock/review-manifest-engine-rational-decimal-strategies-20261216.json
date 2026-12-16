@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T16:50:59.583Z",
+  "entries": [
+    {
+      "id": "mcq-stock-1423cfc3b4b5a3914c37910619996a4ab4a5ede6ca98723d01b6e9b13be2ed02",
+      "candidateDigest": "6d6fbd5b26ba759281c34ff6c0e4cf3783600387a5ef4c2eaeb38f069f8b1a94",
+      "proofDigest": "e3c2a28547fc42d5f8025c3234f61641c202042b3a5b09293cfb2f808797f089",
+      "unit": {
+        "id": "da7a052e-597d-4a48-a7c8-295c17e0c911",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "유리수와 소수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:termination-record-denominator",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-284579dbb1add2696d5988e322548122255aeaca0e55e768827984f3ce5dda5b",
+      "candidateDigest": "0036aa3c0693622413315b91b9793dcd3ec532fd0f80d8ca51fd529561d4269c",
+      "proofDigest": "f6c8bf870143c35b7e70a9f00ca35ab994a1940bef508e08f1cf8c2be2f59327",
+      "unit": {
+        "id": "da7a052e-597d-4a48-a7c8-295c17e0c911",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "유리수와 소수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:dividing-amounts-one-terminates",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "adbbf01fbdba251fe7f980fa43c92e3a715c715a3beaf4a02956c12ec583fc7c"
+}

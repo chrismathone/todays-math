@@ -1,0 +1,23 @@
+{
+  "baselineResponses": 805,
+  "explicitAdoptionRows": 31,
+  "existingOnlySelection": [
+    {
+      "seed": 1,
+      "deliveredCount": 4,
+      "digest": "8103aea68691fb44185cc37134fcbca4f45de2ca3808a4137555993a244e12fd"
+    },
+    {
+      "seed": 18,
+      "deliveredCount": 4,
+      "digest": "3c75de36f31f9b736b104ec8eb97609af10459e299607c056e800717fbbdb71c"
+    },
+    {
+      "seed": 79,
+      "deliveredCount": 4,
+      "digest": "1ac3c52583c57ddc87cbe9d3865c1aa2e421ce5b7a1cd24bd1eb1d37a9b752d8"
+    }
+  ],
+  "base": "3d881468b48dfc7f8855392547095e2bc41c0b10",
+  "sameBytesAfterChange": true
+}

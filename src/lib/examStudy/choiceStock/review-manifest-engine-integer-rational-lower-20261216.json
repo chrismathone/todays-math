@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T05:48:49.100Z",
+  "entries": [
+    {
+      "id": "mcq-stock-df62397f0de04677ec5c96fd8e47c00fc0b2cd03bfaae1ff0643a7a66ff553b6",
+      "candidateDigest": "c8e81ac7c5bfff12d17c8918f61a750e9ab77d994a22d1ee203936f6896960a6",
+      "proofDigest": "b164673f724d559f82156156b8176b20ad39ab97ce804ce18c01cfe7d76d1321",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:hidden-sign-count-from-absolute-value-record",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f1d896bf28839479dcdbe58876fee0fe4712c65e35c54419710b9728b7fbdf88",
+      "candidateDigest": "1442ff86de23e0e6533d92dee08184bdf6f22c5bbe60a2cc8935ab001d489c15",
+      "proofDigest": "a48aa805060a33fefb9f7e4b8a968b3d371ce76e37f587202fde5b9c8c70ec9a",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:zero-count-from-opposite-sign-conventions",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "734af23a01b3304255af851491e14d61d0b8e02872c0ddfb745303325f2c333e"
+}

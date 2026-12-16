@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-11ed6c35a9af4f27058bd0eb9749e4aabce2ae4f93c275f6b95cffa8606efc53",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "familyKey": "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "0a59ab978c2b9b91c7b6fa4cb42453bbd473e44599a8025f54a140198bb86bd2",
+      "proofDigest": "4fabfb6811188704af0848ef592fff09799e79065b26d3bd7b9ca6d5aabad705",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$-31$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "절댓값이 같고 원래 등식은 거짓이라는 두 조건을 연결하여, 한 수를 대입한 양변의 값이 서로 반대임을 판단한다. 앞에서 배운 분수 대입과 부호를 이용해 상수를 정한다."
+      ]
+    },
+    "body": {
+      "unitId": "99086a79-6c0c-4a0f-9005-c3657b700303",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "$x$에 대한 등식 $4(x-6)-a=8x+20$이 있다. $x=-\\dfrac{9}{4}$일 때 좌변의 값과 우변의 값은 절댓값이 서로 같지만 등식은 거짓이다. 상수 $a$의 값은?\n\n① $-35$\n② $-33$\n③ $-31$\n④ $2$\n⑤ $31$",
+      "answer": "③",
+      "solution": "등식의 해는 대입했을 때 좌변과 우변의 값이 같은 수이다. 여기서는 두 값의 절댓값이 같지만 등식이 거짓이므로 두 값 자체는 서로 다르다. 절댓값이 같은 서로 다른 두 수는 원점에서 같은 거리만큼 반대쪽에 있으므로 좌변의 값은 우변의 값에 부호를 바꾼 수이다.\n\n$x=-\\dfrac{9}{4}$일 때 우변의 값은 $8\\times\\left(-\\dfrac{9}{4}\\right)+20=-18+20=2$이다. 따라서 좌변의 값은 $-2$이다.\n\n좌변에서 $a$를 빼기 전의 값은 $4\\times\\left(-\\dfrac{9}{4}-6\\right)=-9-4\\times6=-33$이다. 이 값에서 $a$를 빼면 $-2$가 되어야 하므로 $a=-33-(-2)=-31$이다. 이 값을 넣으면 좌변과 우변이 각각 $-2$와 $2$가 되어 절댓값이 같고 등식은 거짓이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-3c0956088ccef04495242004ace2cf3268163b286b79979aab3cc4a925d13053",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "familyKey": "mcq:중1:exactly-one-of-two-multiplied-equations",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "822007edaebd1979d9387d5a9c3e32f91a9a1194fd777b8de89cb86ecdf40f90",
+      "proofDigest": "6683c561b52f4a775ea84345def5471cd8ced2ce8d22445eada1037a16863cce",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$8$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "대입했을 때 양변에 곱하는 값이 0이면 처음 등식의 참거짓과 관계없이 참이 됨을 이용한다. 두 등식을 각각 참이 되게 하는 수를 나누어 보고, 공통으로 참이 되는 수를 빼야 한다."
+      ]
+    },
+    "body": {
+      "unitId": "99086a79-6c0c-4a0f-9005-c3657b700303",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "등식 $6x+8=-1$의 양변에 $6x+5$를 곱해 등식 가를 만들고, 처음 등식의 양변에 $6x-13$을 곱해 등식 나를 만든다. 가와 나 중 정확히 한 등식만 참이 되게 하는 모든 수를 각각 분모가 $6$인 분수로 나타낼 때, 그 분자들의 합은?\n\n① $-9$\n② $-1$\n③ $18$\n④ $8$\n⑤ $13$",
+      "answer": "④",
+      "solution": "어떤 수를 대입해 처음 등식의 양변 값이 같으면, 두 값에 같은 수를 곱한 결과도 같다. 처음의 두 값이 다르면 그 차는 $0$이 아니다. 이 차에 $0$이 아닌 수를 곱해도 $0$이 되지 않으므로, 처음 등식이 거짓인 값을 대입해 곱한 등식이 참이 되려면 곱하는 수가 $0$이어야 한다.\n\n처음 등식에서 $6x=(-1)-8=-9$이므로 $x=-\\dfrac{9}{6}$일 때 가와 나는 모두 참이다. 가에서 곱하는 수는 $6x+5$이므로 $6x=-5$, 즉 $x=-\\dfrac{5}{6}$일 때도 가가 참이다. 나에서 곱하는 수는 $6x-13$이므로 $6x=13$, 즉 $x=\\dfrac{13}{6}$일 때도 나가 참이다.\n\n세 수가 서로 다르므로 $-\\dfrac{5}{6}$에서는 가만, $\\dfrac{13}{6}$에서는 나만 참이다. 처음 등식의 해 $-\\dfrac{9}{6}$는 가와 나를 모두 참으로 만들므로 제외한다. 따라서 분자들의 합은 $-5+13=8$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

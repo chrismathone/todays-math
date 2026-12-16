@@ -1,0 +1,252 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "표 양끝의 두 대응으로 기울기를 정한다. 가운데에 주어진 함숫값의 변화량부터 가로 간격을 거꾸로 구하고, 한 대응을 이용해 절편을 정한다."
+      ],
+      "content": "어떤 일차함수에서 $x$가 작은 순서대로 대응하는 값을 표에 적었다. $\\begin{array}{c|rrr}x&-2&\\square&2\\\\ \\hline y&-15&-3&1\\end{array}$ 빈칸에 들어갈 $x$의 값과 이 일차함수의 식을 구하시오. 가로 간격을 같다고 놓을 수 있는지도 이유와 함께 설명하시오.",
+      "answer": "빈칸은 $1$이고, 일차함수의 식은 $y=4x-7$이다.",
+      "solution": "양끝 열에서 $x$의 증가량은 $2-(-2)=4$이고, 같은 순서로 뺀 $y$의 변화량은 $1-(-15)=16$이다.\n기울기는 $y$의 변화량을 $x$의 증가량으로 나눈 값이므로 $\\frac{16}{4}=4$이다. 첫 열에서 가운데 열까지 $y$의 변화량은 $-3-(-15)=12$이다.\n기울기가 일정하므로, 가운데 열까지의 $y$의 변화량을 기울기로 나누면 그 구간에서 $x$의 증가량을 얻는다.\n가운데 열까지의 $x$의 증가량은 $12\\div 4=3$이다. 빈칸은 $-2+3=1$이고 뒤 구간의 가로 간격은 $2-1=1$이므로 두 간격은 다르다. $y=4x+b$에 첫 열의 값을 넣으면 $-15=4\\times (-2)+b$이므로 $b=-15-(-8)=-7$이다. $x=1$을 넣으면 $4\\times 1-7=-3$이어서 표와 일치한다.\n빈칸은 $1$이고, 일차함수의 식은 $y=4x-7$이다.",
+      "parameters": {
+        "left": -2,
+        "right": 2,
+        "first": -15,
+        "middle": -3,
+        "last": 1
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "기울기는 $y$의 변화량을 $x$의 증가량으로 나눈 값이므로 $\\frac{16}{4}=4$이다. 첫 열에서 가운데 열까지 $y$의 변화량은 $-3-(-15)=12$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "양끝 열을 식에 대입하고 두 등식을 빼어 기울기를 구해도 된다."
+            ],
+            "errors": [
+              "표의 열 사이에 같은 가로 간격을 가정하고 기울기를 구했다."
+            ],
+            "scoring": {
+              "full": "기울기는 $y$의 변화량을 $x$의 증가량으로 나눈 값이므로 $\\frac{16}{4}=4$이다. 첫 열에서 가운데 열까지 $y$의 변화량은 $-3-(-15)=12$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "양끝 열의 두 변화량으로 기울기를 구하는 식을 바르게 적었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "가운데 열까지의 $x$의 증가량은 $12\\div 4=3$이다. 빈칸은 $-2+3=1$이고 뒤 구간의 가로 간격은 $2-1=1$이므로 두 간격은 다르다. $y=4x+b$에 첫 열의 값을 넣으면 $-15=4\\times (-2)+b$이므로 $b=-15-(-8)=-7$이다. $x=1$을 넣으면 $4\\times 1-7=-3$이어서 표와 일치한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "나머지 열이나 뒤 구간의 변화를 사용해 빈칸과 절편을 확인해도 된다."
+            ],
+            "errors": [
+              "첫 열의 함숫값을 그대로 절편으로 썼다."
+            ],
+            "scoring": {
+              "full": "가운데 열까지의 $x$의 증가량은 $12\\div 4=3$이다. 빈칸은 $-2+3=1$이고 뒤 구간의 가로 간격은 $2-1=1$이므로 두 간격은 다르다. $y=4x+b$에 첫 열의 값을 넣으면 $-15=4\\times (-2)+b$이므로 $b=-15-(-8)=-7$이다. $x=1$을 넣으면 $4\\times 1-7=-3$이어서 표와 일치한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가운데 열까지의 가로 간격을 계산했거나, 표의 한 열을 대입하여 절편을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "빈칸은 $1$이고, 일차함수의 식은 $y=4x-7$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:9091bc50e34f957b659649f8f3ae1f49",
+      "familyId": "reasoning-m2-basic-linear-unequal-table-input",
+      "familyVersion": "1-729dbc014760",
+      "title": "가로 간격이 다른 대응표의 빈칸과 함수 식",
+      "course": "중2",
+      "unitSections": [
+        "일차함수의 식 구하기"
+      ],
+      "logicalKey": "reasoning-m2-basic-linear-unequal-table-input@1-729dbc014760:{\"first\":-15,\"last\":1,\"left\":-2,\"middle\":-3,\"right\":2}",
+      "contentDigest": "c390e365f24cd061230bc2b2bf05c8fa3a1b016ca3b831aac1ae0cca3241fdf5",
+      "seed": 23,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "세로축 위의 공통점이 절편을 정한다. 같은 가로 증가량에서 두 세로 변화량의 비를 사용해 둘째 기울기를 결정한다."
+      ],
+      "content": "첫째 일차함수의 그래프는 직선 $y=-4x-7$이다. 둘째 일차함수의 그래프는 첫째 그래프와 $y$축 위의 같은 점을 지난다. 같은 $x$의 증가량에 대해 둘째의 $y$의 변화량은 첫째의 $y$의 변화량의 $-2$배이다. 둘째 그래프의 식과 두 그래프가 $y$축 위에서 만나는 점의 좌표를 구하고, 기울기와 절편을 각각 어떻게 정했는지 설명하시오.",
+      "answer": "둘째 직선의 식은 $y=8x-7$이고, 두 그래프가 $y$축 위에서 만나는 점은 $(0,-7)$이다.",
+      "solution": "$y$축 위에서 $x=0$이다. 첫째 식에 $x=0$을 대입하면 $y=-4\\times 0-7=-7$이다.\n두 그래프가 $y$축 위의 같은 점을 지나므로 둘째 그래프도 $(0,-7)$을 공통으로 지난다. 따라서 둘째 그래프의 $y$절편은 $-7$이다.\n$x$가 $1$만큼 증가할 때 첫째의 $y$의 변화량은 기울기와 같은 $-4$이다. 둘째의 $y$의 변화량에도 같은 가로 증가량 $1$을 적용한다.\n주어진 배수를 곱하면 둘째의 $y$의 변화량은 $(-4)\\times (-2)=8$이다. 가로 증가량이 $1$이므로 둘째 기울기도 $8$이다. 둘째 식으로 확인하면 $x=0$일 때 $y=-7$이고 $x=1$일 때는 $y=8-7=1$이다.\n둘째 직선의 식은 $y=8x-7$이고, 두 그래프가 $y$축 위에서 만나는 점은 $(0,-7)$이다.",
+      "parameters": {
+        "firstSlope": -4,
+        "b": -7,
+        "multiplier": -2
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 그래프가 $y$축 위의 같은 점을 지나므로 둘째 그래프도 $(0,-7)$을 공통으로 지난다. 따라서 둘째 그래프의 $y$절편은 $-7$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "첫째 식의 상수항을 읽어 둘째 그래프의 절편을 정해도 된다."
+            ],
+            "errors": [
+              "변화량의 배수를 절편에도 곱했다."
+            ],
+            "scoring": {
+              "full": "두 그래프가 $y$축 위의 같은 점을 지나므로 둘째 그래프도 $(0,-7)$을 공통으로 지난다. 따라서 둘째 그래프의 $y$절편은 $-7$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "첫째 그래프가 세로축과 만나는 점을 찾거나, 두 그래프의 세로 절편이 같음을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "주어진 배수를 곱하면 둘째의 $y$의 변화량은 $(-4)\\times (-2)=8$이다. 가로 증가량이 $1$이므로 둘째 기울기도 $8$이다. 둘째 식으로 확인하면 $x=0$일 때 $y=-7$이고 $x=1$일 때는 $y=8-7=1$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 그래프에서 같은 양의 가로 증가량을 잡고 세로 변화량의 비를 이용해도 된다."
+            ],
+            "errors": [
+              "가로 증가량까지 같은 배수로 바꾸어 두 기울기가 같다고 보았다."
+            ],
+            "scoring": {
+              "full": "주어진 배수를 곱하면 둘째의 $y$의 변화량은 $(-4)\\times (-2)=8$이다. 가로 증가량이 $1$이므로 둘째 기울기도 $8$이다. 둘째 식으로 확인하면 $x=0$일 때 $y=-7$이고 $x=1$일 때는 $y=8-7=1$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "둘째의 세로 변화량을 바르게 계산하거나 그 변화량과 기울기의 관계를 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "둘째 직선의 식은 $y=8x-7$이고, 두 그래프가 $y$축 위에서 만나는 점은 $(0,-7)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:f0ddfbfb035109b4cc840ca010917c55",
+      "familyId": "reasoning-m2-basic-linear-shared-axis-scaled-change",
+      "familyVersion": "1-01a4885675f5",
+      "title": "세로축의 같은 점과 변화량의 배수로 식 구하기",
+      "course": "중2",
+      "unitSections": [
+        "일차함수의 식 구하기"
+      ],
+      "logicalKey": "reasoning-m2-basic-linear-shared-axis-scaled-change@1-01a4885675f5:{\"b\":-7,\"firstSlope\":-4,\"multiplier\":-2}",
+      "contentDigest": "2b2e944fd8a657a0f066c4c07d2a4e1d5e5f65a1060dd30127a9eb1a3e1101e7",
+      "seed": 12,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

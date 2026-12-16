@@ -1,13 +1,20 @@
-import assert from "node:assert/strict";
-import { mark } from "@/lib/examStudy/families/reasoning/stock/reviewedCase";
-import { reviewDraft } from "./reviewDraft";
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
+import {
+  reviewedGeometryBankId,
+  commonHypotenuse as commonHypotenuseAuthor,
+  fixedSum as fixedSumAuthor,
+  correction as correctionAuthor,
+  cubeJoin as cubeJoinAuthor,
+  rotationHole as rotationHoleAuthor,
+  cutArea as cutAreaAuthor,
+} from "@/lib/examStudy/families/reasoning/stock/reviewed07";
+import type { reviewDraft } from "./reviewDraft";
 
-const commonHypotenuse = reviewDraft({
-  code: "m2-same-hypotenuse-other-legs",
-  grade: "중2",
-  section: "피타고라스 정리",
-  title: "같은 빗변에서 직각변 하나가 커질 때",
-  anchors: ["m2-08-01-c2", "m2-08-01-c3", "m2-08-01-c4"],
+const commonHypotenuse = {
+  author: commonHypotenuseAuthor,
+  anchors: conceptsOfStrategy(
+    reviewedGeometryBankId(commonHypotenuseAuthor.id),
+  ),
   cues: [
     [/직각삼각형/, /빗변/],
     [/같은|같다/, /직각변/],
@@ -22,56 +29,11 @@ const commonHypotenuse = reviewDraft({
   },
   distinction:
     "기존의 한 직각삼각형에서 자연수 변을 복원하는 문항과 달리 공통 빗변에 따른 제곱 합 보존과 두 변의 변화를 비교한다.",
-  insight:
-    "하나의 직각변이 길어지더라도 공통 빗변이 고정이면 두 직각변의 제곱 합은 유지된다.",
-  content:
-    "두 직각삼각형의 빗변은 같다. 첫째 삼각형의 직각변은 $7$, $24$이다. 둘째 삼각형의 직각변 하나는 첫째의 짧은 직각변보다 $8$만큼 더 길다. 공통 빗변과 둘째의 다른 직각변의 길이를 구하시오. 둘째 삼각형에서 두 직각변이 모두 길어질 수 있는지 제곱의 합으로 설명하시오.",
-  expected:
-    "공통 빗변은 $25$이고 둘째의 다른 직각변은 $20$이다. 두 직각변이 모두 길어질 수 없다.",
-  steps: [
-    "첫째 삼각형의 두 직각변을 제곱해 더하면 $7^2+24^2=625$이다.",
-    "따라서 공통 빗변은 $25$이다.",
-    "둘째의 한 직각변은 $7+8=15$이므로 다른 직각변의 제곱은 $625-225=400$이다.",
-    "둘째의 다른 직각변은 $20$이어서 첫째의 긴 직각변 $24$보다 짧다.",
-    "공통 빗변의 제곱이 고정이다. 한 직각변의 제곱이 커졌는데 다른 직각변의 제곱도 커지면 두 제곱의 합이 고정값을 넘으므로 둘 다 길어질 수 없다.",
-  ],
-  methods: [
-    mark(
-      "$7^2+24^2=625$로 공통 빗변 $25$를 구한다.",
-      "두 직각변 제곱의 합은 구하지만 빗변을 구하지 못한다.",
-      "피타고라스 수인지 제곱으로 직접 확인해도 된다.",
-      "직각변 두 길이의 합을 빗변으로 구한다.",
-    ),
-    mark(
-      "둘째의 다른 직각변 $20$을 구하고 제곱의 합이 고정임을 근거로 두 직각변을 동시에 늘릴 수 없음을 밝힌다.",
-      "둘째 직각변 또는 제곱의 합에 대한 판단 중 하나만 맞힌다.",
-      "늘어난 제곱만큼 다른 직각변의 제곱이 줄어드는지 확인한다.",
-      "같은 빗변이면 두 직각변 길이의 합이 동일하다고 본다.",
-    ),
-  ],
-  calculate(s) {
-    const m = /직각변은 \$(\d+)\$, \$(\d+)\$.*보다 \$(\d+)\$만큼/u.exec(s);
-    assert(m);
-    const [a, b, d] = m.slice(1).map(Number);
-    const total = a * a + b * b,
-      h = Math.sqrt(total),
-      t = Math.sqrt(total - (a + d) ** 2);
-    return {
-      answer: `공통 빗변은 $${h}$이고 둘째의 다른 직각변은 $${t}$이다. 두 직각변이 모두 길어질 수 없다.`,
-      facts: [
-        [String(total), String(h)],
-        [String(t), "제곱의 합"],
-      ],
-    };
-  },
-});
+} satisfies ReturnType<typeof reviewDraft>;
 
-const fixedSum = reviewDraft({
-  code: "m2-fixed-sum-triangle-classification",
-  grade: "중2",
-  section: "피타고라스 정리",
-  title: "짧은 두 변의 합을 고정했을 때 각의 종류 분류",
-  anchors: ["m2-08-01-c5", "m2-08-01-c9"],
+const fixedSum = {
+  author: fixedSumAuthor,
+  anchors: conceptsOfStrategy(reviewedGeometryBankId(fixedSumAuthor.id)),
   cues: [
     [/가장 긴 변/, /짧은 두 변|나머지 두 변/],
     [/합/, /자연수/],
@@ -85,64 +47,11 @@ const fixedSum = reviewDraft({
   },
   distinction:
     "기존 심화상은 두 변을 고정하고 한 변이 최장인지 바뀌는 문제다. 여기서는 최장 변을 고정하고 나머지 두 변이 함께 변한다.",
-  insight:
-    "두 변 길이의 합이 일정해도 제곱의 합은 달라질 수 있으므로 각의 종류가 달라진다.",
-  content:
-    "가장 긴 변의 길이가 $10$인 삼각형에서 나머지 두 변은 각각 $10$보다 작은 자연수이고 두 길이의 합은 $14$이다. 순서를 구별하지 않을 때 가능한 두 변의 길이를 모두 구하고 각각 예각삼각형, 직각삼각형, 둔각삼각형 중 어디에 해당하는지 설명하시오.",
-  expected:
-    "$(5,9)$이면 예각삼각형, $(6,8)$이면 직각삼각형, $(7,7)$이면 둔각삼각형이다.",
-  steps: [
-    "작은 쪽이 $4$ 이하이면 다른 쪽이 $10$ 이상이므로 탈락한다. 작은 쪽이 $8$ 이상이면 합은 적어도 $16$이다.",
-    "따라서 작은 쪽은 $5$, $6$, $7$이고 두 길이의 쌍은 $(5,9)$, $(6,8)$, $(7,7)$이다. 어느 경우나 두 짧은 변의 합이 $14$여서 가장 긴 변보다 크다.",
-    "가장 긴 변의 제곱 $100$을 각 쌍의 제곱 합과 비교한다. 첫 쌍의 합은 $25+81=106$이므로 가장 큰 각도 예각이다.",
-    "둘째 쌍의 합은 $36+64=100$으로 같아 직각삼각형이다.",
-    "셋째 쌍의 합은 $49+49=98$로 더 작으므로 가장 큰 각이 둔각이다.",
-  ],
-  methods: [
-    mark(
-      "최장 변과 합 조건으로 가능한 쌍 $(5,9)$, $(6,8)$, $(7,7)$ 전부를 구한다.",
-      "가능한 쌍을 일부만 찾아낸다.",
-      "작은 변의 범위를 표에 적고 다른 길이를 계산한다.",
-      "나머지 변에 길이 $10$이나 순서를 바꾼 같은 쌍을 포함한다.",
-    ),
-    mark(
-      "제곱의 합 $106$, $100$, $98$을 최장 변의 제곱과 비교해 세 종류를 바르게 분류한다.",
-      "세 쌍 중 일부만 바르게 분류한다.",
-      "최장 변을 빗변으로 하는 직각의 경계와 비교해 설명한다.",
-      "두 짧은 변 길이의 합이 같으므로 각의 종류도 같다고 본다.",
-    ),
-  ],
-  calculate(s) {
-    const m = /길이가 \$(\d+)\$.*합은 \$(\d+)\$/u.exec(s);
-    assert(m);
-    const [max, sum] = m.slice(1).map(Number);
-    const rows = Array.from({ length: max - 1 }, (_, i) => i + 1).flatMap(
-      (x) => {
-        const y = sum - x;
-        return x <= y && y < max && sum > max
-          ? [{ pair: `(${x},${y})`, p: x * x + y * y }]
-          : [];
-      },
-    );
-    const names = rows.map(({ p }) =>
-      p > max * max ? "예각" : p === max * max ? "직각" : "둔각",
-    );
-    return {
-      answer:
-        rows
-          .map(({ pair }, i) => `$${pair}$이면 ${names[i]}삼각형`)
-          .join(", ") + "이다.",
-      facts: [rows.map(({ pair }) => pair), rows.map(({ p }) => String(p))],
-    };
-  },
-});
+} satisfies ReturnType<typeof reviewDraft>;
 
-const correction = reviewDraft({
-  code: "m2-square-area-entry-correction",
-  grade: "중2",
-  section: "피타고라스 정리",
-  title: "세 정사각형 중 더 크게 적힌 넓이 판별",
-  anchors: ["m2-08-01-c1", "m2-08-01-c5"],
+const correction = {
+  author: correctionAuthor,
+  anchors: conceptsOfStrategy(reviewedGeometryBankId(correctionAuthor.id)),
   cues: [
     [/정사각형/, /넓이/],
     [/하나|한 곳/, /크게/],
@@ -157,60 +66,11 @@ const correction = reviewDraft({
   },
   distinction:
     "기존 넓이 증명 문항은 주어진 직각변으로 관계를 보인다. 여기서는 규칙을 역으로 써 한 데이터 오기의 위치를 판별한다.",
-  insight:
-    "이미 작은 넓이의 합이 기록한 큰 넓이보다 작을 때 작은 쪽 값을 더 줄이면 차이가 커진다.",
-  content:
-    "직각삼각형의 세 변을 한 변으로 하여 만든 세 정사각형의 넓이를 $36,64,105$로 기록했다. 그중 하나만 실제보다 $5$만큼 크게 옮겼다. 어떤 넓이를 얼마로 고쳐야 하는지, 직각삼각형의 세 변의 길이는 얼마인지 설명하시오.",
-  expected: "넓이 $105$를 $100$으로 고쳐야 한다. 세 변의 길이는 $6,8,10$이다.",
-  steps: [
-    "세 기록 중 가장 큰 넓이는 $105$이다. 가능한 어느 기록에서든 $5$를 빼도 가장 큰 넓이에 해당하는 위치는 바뀌지 않는다.",
-    "직각삼각형이라면 빗변에 세운 정사각형의 넓이가 나머지 두 넓이의 합과 같아야 한다.",
-    "현재 두 작은 넓이의 합은 $36+64=100$이다. 작은 쪽에서 $5$를 빼면 합이 $95$가 되므로 $105$와 더 멀어진다.",
-    "큰 기록을 $105-5=100$으로 고치면 두 작은 넓이의 합과 정확히 같아진다.",
-    "제곱해서 각각의 넓이가 되는 길이는 $6,8,10$이다.",
-  ],
-  methods: [
-    mark(
-      "작은 기록의 합 $100$에서 더 빼면 $95$가 되어 $105$와 같아질 수 없음을 설명한다.",
-      "넓이 합 $100$을 정확히 계산한다.",
-      "작은 기록을 하나씩 줄여 살펴볼 수 있다.",
-      "작은 쪽 넓이에 $5$를 더한다.",
-    ),
-    mark(
-      "큰 기록 $105$를 $100$으로 고치고 변 길이를 $6,8,10$으로 구한다.",
-      "고친 넓이나 세 변 중 하나만 맞힌다.",
-      "세 변을 다시 제곱하여 고친 넓이를 확인한다.",
-      "정사각형의 넓이를 변 길이로 적는다.",
-    ),
-  ],
-  calculate(s) {
-    const m = /\$(\d+),(\d+),(\d+)\$.*\$(\d+)\$만큼/u.exec(s);
-    assert(m);
-    const [a, b, c, d] = m.slice(1).map(Number);
-    const values = [a, b, c];
-    const [{ q, i }] = values
-      .map((x, i) => ({ q: values.with(i, x - d), i }))
-      .filter(({ q }) => {
-        const sorted = [...q].sort((a, b) => a - b);
-        return sorted[0] + sorted[1] === sorted[2];
-      });
-    const lengths = q.map(Math.sqrt).join(",");
-    return {
-      answer: `넓이 $${values[i]}$를 $${q[i]}$으로 고쳐야 한다. 세 변의 길이는 $${lengths}$이다.`,
-      facts: [
-        [String(a + b - d), String(c)],
-        [String(c - d), lengths],
-      ],
-    };
-  },
-});
+} satisfies ReturnType<typeof reviewDraft>;
 
-const cubeJoin = reviewDraft({
-  code: "m1-three-cubes-l-footprint",
-  grade: "중1",
-  section: "다면체",
-  title: "같은 세 정육면체를 배치했을 때 면·모서리·꼭짓점 비교",
-  anchors: ["m1-07-01-c2", "m1-07-01-c4", "m1-07-01-c7"],
+const cubeJoin = {
+  author: cubeJoinAuthor,
+  anchors: conceptsOfStrategy(reviewedGeometryBankId(cubeJoinAuthor.id)),
   cues: [
     [/정육면체/, /한 면|면 전체/],
     [/면의 수|면, 모서리/, /꼭짓점/],
@@ -225,85 +85,11 @@ const cubeJoin = reviewDraft({
   },
   distinction:
     "기존 각기둥과 각뿔 붙이기와 달리 큐브를 배치한 뒤 공면 조각을 합쳐 실제 외곽 변 수를 비교한다.",
-  insight:
-    "같은 조각과 붙인 면 수라도 밑면 윤곽의 꼭짓점 수가 바뀌면 겉모양의 면·모서리·꼭짓점 수가 바뀐다.",
-  content:
-    "같은 정육면체 세 개를 같은 바닥 위에 놓고 옆면 전체를 맞붙인다. 가는 가로로 한 줄에 놓는다. 나는 처음 두 개를 한 줄에 놓고 첫째 것의 앞 옆면에 나머지 하나를 붙여 ㄱ자 모양으로 놓는다. 바깥에서 같은 평면에 있고 한 변을 공유하는 부분은 하나의 면으로 센다. 두 입체의 면, 모서리, 꼭짓점 수를 각각 구하시오.",
-  expected:
-    "가는 면 $6$, 모서리 $12$, 꼭짓점 $8$이다. 나는 면 $8$, 모서리 $18$, 꼭짓점 $12$이다.",
-  steps: [
-    "세 조각의 높이가 같으므로 위에서 본 바닥의 테두리가 위쪽 테두리에도 그대로 나타난다.",
-    "가는 한 줄 모양이다. 일직선 부분을 합치면 바닥에 직사각형이 남아 변과 꼭짓점은 각각 $4$개이다.",
-    "나는 꺾인 자리에서 테두리가 한 번 안으로 들어갔다가 이어진다. 일직선으로 잇닿은 부분을 합쳐 바닥의 변을 세면 $6$개이다.",
-    "밑면의 변이 $n$개라면 각 변에 옆면 하나가 대응한다. 위아래 면 두 개를 더해 면은 $n+2$개이다. 위아래 테두리와 수직 모서리는 각각 $n$개여서 모서리는 $3n$개이고 꼭짓점은 $2n$개이다.",
-    "따라서 가는 $6,12,8$, 나는 $8,18,12$이다.",
-  ],
-  methods: [
-    mark(
-      "이어지는 평면을 묶어 가의 바닥 변 $4$, 나의 변 $6$을 올바르게 센다.",
-      "한 배치의 밑면 변 개수만 구한다.",
-      "두 바닥 윤곽을 그리고 꺾이는 점을 차례로 표시한다.",
-      "정육면체의 밑면 세 개를 겉의 세 면으로 센다.",
-    ),
-    mark(
-      "면·모서리·꼭짓점이 각각 $n+2$, $3n$, $2n$임을 적용해 두 입체를 비교한다.",
-      "한 입체의 수만 정확하거나 두 입체의 한 종류만 잘 센다.",
-      "위아래의 변과 수직 모서리를 따로 표시해도 된다.",
-      "맞닿은 안쪽 면을 겉면으로 센다.",
-    ),
-  ],
-  calculate(s) {
-    assert(
-      s.includes("가로로 한 줄") &&
-        s.includes("첫째 것의 앞 옆면") &&
-        s.includes("하나의 면"),
-    );
-    const turns = (cells: number[][]) => {
-      const occupied = (x: number, y: number) =>
-        cells.some(([a, b]) => a === x && b === y);
-      let n = 0;
-      for (let x = 0; x <= 3; x++)
-        for (let y = 0; y <= 2; y++) {
-          const q = [
-            occupied(x, y),
-            occupied(x - 1, y),
-            occupied(x, y - 1),
-            occupied(x - 1, y - 1),
-          ].filter(Boolean).length;
-          if (q === 1 || q === 3) n++;
-        }
-      return n;
-    };
-    const [a, b] = [
-      turns([
-        [0, 0],
-        [1, 0],
-        [2, 0],
-      ]),
-      turns([
-        [0, 0],
-        [1, 0],
-        [0, 1],
-      ]),
-    ];
-    const row = (n: number) =>
-      `면 $${n + 2}$, 모서리 $${3 * n}$, 꼭짓점 $${2 * n}$`;
-    return {
-      answer: `가는 ${row(a)}이다. 나는 ${row(b)}이다.`,
-      facts: [
-        [String(a), String(b)],
-        ["n+2", "3n", "2n"],
-      ],
-    };
-  },
-});
+} satisfies ReturnType<typeof reviewDraft>;
 
-const rotationHole = reviewDraft({
-  code: "m1-off-axis-vs-center-spin",
-  grade: "중1",
-  section: "회전체",
-  title: "축의 위치가 단면에 구멍을 만드는지 판단",
-  anchors: ["m1-07-03-c1", "m1-07-03-c7", "m1-07-03-c8"],
+const rotationHole = {
+  author: rotationHoleAuthor,
+  anchors: conceptsOfStrategy(reviewedGeometryBankId(rotationHoleAuthor.id)),
   cues: [
     [/직사각형/, /돌리|돌린|회전/],
     [/평행/, /중앙|한가운데/],
@@ -317,55 +103,11 @@ const rotationHole = reviewDraft({
   },
   distinction:
     "기존 문항은 이미 입체에 홈이 있거나 한 변을 축으로 돌린다. 이 문형은 같은 평면도형에서 축 위치를 바꾸어 구멍의 생성 원인을 판별한다.",
-  insight:
-    "어떤 점도 축을 지나지 않으면 회전 후 중심에 닿지 않는 영역이 남는다.",
-  content:
-    "짧은 변이 $4$, 긴 변이 $6$인 직사각형을 한 바퀴 돌린다. 가에서는 긴 변과 평행하며 직사각형 바깥쪽에서 가까운 긴 변과 거리가 $2$인 직선을 축으로 한다. 나에서는 긴 변과 평행하고 직사각형의 한가운데를 지나는 직선을 축으로 한다. 각 경우 축에 수직인 가운데 단면의 구멍 유무와 반지름을 구하고, 축을 포함하는 단면이 한 조각인지 두 조각인지 설명하시오.",
-  expected:
-    "가는 안쪽 반지름 $2$, 바깥 반지름 $6$인 고리이며 축을 포함한 단면은 두 조각이다. 나는 반지름 $2$인 원이며 축을 포함한 단면은 한 조각이다.",
-  steps: [
-    "회전축으로부터 같은 거리에 있는 점은 축 주위의 원을 그리며 돈다.",
-    "가에서 직사각형의 점은 모두 축에서 $2$ 이상 $6$ 이하의 거리에 있다. 수직인 가운데 단면은 안쪽 반지름 $2$, 바깥 반지름 $6$인 고리이다.",
-    "가에서는 축을 포함한 평면에서도 축 가까이에는 점이 없다. 따라서 그 단면은 축 양쪽의 떨어진 두 직사각형인 두 조각이다.",
-    "나에서는 직사각형이 축을 지나고 각 긴 변은 축에서 $2$ 떨어져 있다. 수직 단면에서는 중심부터 반지름 $2$까지 모두 채워진다.",
-    "나의 축을 포함한 단면은 축을 지나 한 조각으로 이어진 직사각형이다.",
-  ],
-  methods: [
-    mark(
-      "가에서 축까지 거리가 $2$부터 $6$까지여서 고리가 되며 축을 포함한 단면이 두 조각임을 설명한다.",
-      "가의 두 반지름만 맞게 찾는다.",
-      "축을 포함한 단면에서 가장 안쪽과 바깥쪽 경계를 표시한다.",
-      "회전하면 중심까지 자동으로 모두 채워진다고 본다.",
-    ),
-    mark(
-      "나는 축을 지나 반지름 $2$의 원이 되고 축을 포함한 단면은 한 조각임을 설명한다.",
-      "나의 반지름과 구멍 중 하나만 올바르게 판단한다.",
-      "직사각형의 절반만 돌려도 같은 입체임을 이용한다.",
-      "짧은 변 전체 $4$를 반지름으로 본다.",
-    ),
-  ],
-  calculate(s) {
-    const m = /짧은 변이 \$(\d+)\$, 긴 변이 \$(\d+)\$.*거리가 \$(\d+)\$/u.exec(
-      s,
-    );
-    assert(m && s.includes("한가운데"));
-    const [w, , a] = m.slice(1).map(Number);
-    return {
-      answer: `가는 안쪽 반지름 $${a}$, 바깥 반지름 $${a + w}$인 고리이며 축을 포함한 단면은 두 조각이다. 나는 반지름 $${w / 2}$인 원이며 축을 포함한 단면은 한 조각이다.`,
-      facts: [
-        [String(a), String(a + w), "두 조각"],
-        [String(w / 2), "한 조각"],
-      ],
-    };
-  },
-});
+} satisfies ReturnType<typeof reviewDraft>;
 
-const cutArea = reviewDraft({
-  code: "m1-prism-cut-fixed-halves",
-  grade: "중1",
-  section: "기둥의 겉넓이와 부피",
-  title: "같은 부피로 나눌 때 방향에 따라 늘어나는 겉넓이 비교",
-  anchors: ["m1-07-04-c2", "m1-07-04-c3"],
+const cutArea = {
+  author: cutAreaAuthor,
+  anchors: conceptsOfStrategy(reviewedGeometryBankId(cutAreaAuthor.id)),
   cues: [
     [/직육면체/, /절반|같은 부피|부피를 같/],
     [/겉넓이/, /가장 많이|최대/],
@@ -380,51 +122,7 @@ const cutArea = reviewDraft({
   },
   distinction:
     "기존 구멍 문항은 제거한 부피와 새 벽의 면적을 구한다. 이 문형은 두 조각을 모두 남기고 평행 절단 방향만 바꾸어 전체 겉넓이를 비교한다.",
-  insight:
-    "두 조각의 겉넓이 합은 원래 겉넓이에 절단면 두 장의 넓이를 더한 값이다.",
-  content:
-    "세 변이 $4$, $6$, $10$인 직육면체를 어느 한 면과 평행하게 한 번 잘라 두 조각의 부피를 같게 한다. 두 조각을 떼어 놓을 때 겉넓이의 합이 가장 많이 늘려면 어느 크기의 면과 평행하게 잘라야 하는지, 증가량과 각 조각의 부피를 구하시오.",
-  expected:
-    "$6$과 $10$인 변으로 이루어진 면과 평행하게 자른다. 두 겉넓이의 합은 $120$만큼 늘고 각 조각의 부피는 $120$이다.",
-  steps: [
-    "한 면과 평행하게 자르면 같은 단면 넓이가 계속되므로 그 방향의 길이를 절반으로 나눌 때 두 부피가 같다.",
-    "원래 바깥 면은 두 조각에 나뉘어 남는다. 새 겉넓이는 두 조각에서 서로 마주 보던 절단면 두 장의 넓이만큼 늘어난다.",
-    "절단면 넓이는 방향에 따라 $4\\times6=24$, $4\\times10=40$, $6\\times10=60$이다.",
-    "따라서 넓이가 $60$인 면과 평행하게 자르면 최대이고 증가량은 $60\\times2=120$이다.",
-    "원래 부피 $4\\times6\\times10=240$의 절반씩 남으므로 각 조각의 부피는 $120$이다.",
-  ],
-  methods: [
-    mark(
-      "절단면 두 장이 새로 생기는 이유와 가능한 절단면의 넓이 $24$, $40$, $60$을 비교한다.",
-      "절단면 넓이 비교 또는 두 장이 생긴다는 설명 중 하나를 한다.",
-      "각 방향으로 잘라 두 조각의 겉넓이 합을 비교해도 된다.",
-      "원래 겉넓이 자체가 절단 방향에 따라 달라진다고 본다.",
-    ),
-    mark(
-      "평행한 면의 변 $6$, $10$을 고르고 겉넓이 증가량과 각 조각의 부피 $120$을 각각 구한다.",
-      "최대 증가 방향 또는 두 값 중 하나를 맞힌다.",
-      "절단면에 수직인 변을 절반으로 줄여 각 조각의 부피를 구해도 된다.",
-      "절단면 한 장만을 겉넓이 증가량으로 센다.",
-    ),
-  ],
-  calculate(s) {
-    const m = /세 변이 \$(\d+)\$, \$(\d+)\$, \$(\d+)\$/u.exec(s);
-    assert(m);
-    const [a, b, c] = m
-      .slice(1)
-      .map(Number)
-      .sort((x, y) => x - y);
-    const area = 2 * b * c,
-      volume = (a * b * c) / 2;
-    return {
-      answer: `$${b}$과 $${c}$인 변으로 이루어진 면과 평행하게 자른다. 두 겉넓이의 합은 $${area}$만큼 늘고 각 조각의 부피는 $${volume}$이다.`,
-      facts: [
-        [String(a * b), String(a * c), String(b * c)],
-        [String(area), String(volume)],
-      ],
-    };
-  },
-});
+} satisfies ReturnType<typeof reviewDraft>;
 
 export const thinSolidsAndTheorem = [
   commonHypotenuse,

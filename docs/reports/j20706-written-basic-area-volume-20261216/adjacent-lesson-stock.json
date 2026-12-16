@@ -1,0 +1,62 @@
+[
+  {
+    "unit": "J10704",
+    "section": "기둥의 겉넓이와 부피",
+    "rows": 388,
+    "groupedFamilies": 135
+  },
+  {
+    "unit": "J10705",
+    "section": "뿔의 겉넓이와 부피",
+    "rows": 599,
+    "groupedFamilies": 120
+  },
+  {
+    "unit": "J10706",
+    "section": "구의 겉넓이와 부피",
+    "rows": 274,
+    "groupedFamilies": 93
+  },
+  {
+    "unit": "J20509",
+    "section": "평행선과 삼각형의 넓이",
+    "rows": 519,
+    "groupedFamilies": 39
+  },
+  {
+    "unit": "J20601",
+    "section": "닮은 도형",
+    "rows": 516,
+    "groupedFamilies": 82
+  },
+  {
+    "unit": "J20602",
+    "section": "삼각형의 닮음 조건",
+    "rows": 370,
+    "groupedFamilies": 134
+  },
+  {
+    "unit": "J20703",
+    "section": "평행선 사이의 선분의 길이의 비",
+    "rows": 531,
+    "groupedFamilies": 66
+  },
+  {
+    "unit": "J20704",
+    "section": "삼각형의 두 변의 중점을 연결한 선분",
+    "rows": 509,
+    "groupedFamilies": 52
+  },
+  {
+    "unit": "J20706",
+    "section": "닮은 도형의 넓이의 비와 부피의 비",
+    "rows": 413,
+    "groupedFamilies": 76
+  },
+  {
+    "unit": "J20802",
+    "section": "피타고라스 정리의 활용",
+    "rows": 220,
+    "groupedFamilies": 71
+  }
+]

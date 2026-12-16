@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T17:11:01.080Z",
+  "unitCode": "J20503",
+  "totalLessonRowsCompared": 256,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-lower-circumcenter-record"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-lower-circumcenter-recover-second-midpoint",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-lower-circumcenter-select-on-bisector",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

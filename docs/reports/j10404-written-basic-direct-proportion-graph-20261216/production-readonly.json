@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T21:11:59.399Z",
+  "unitCode": "J10404",
+  "totalLessonRowsCompared": 566,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-access-which-quadrants"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-basic-direct-proportion-origin-record",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

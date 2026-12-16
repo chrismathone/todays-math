@@ -1,0 +1,25 @@
+{
+  "releaseCount": 531,
+  "unresolvedReleaseManifestIds": [
+    "mcq-stock-ba2e0fdf3e0ace445be88aa29fae4cb37e420df82bc9bc1dec61ddf6306dc875",
+    "mcq-stock-d7a1437404d8afa23378a6c221bd7f359814531193e2459584f5f8e44461d817"
+  ],
+  "writtenReleaseCompared": 20,
+  "existingCompared": 330,
+  "comparisons": 675840,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:tangent-from-a-parallel-section-area-ratio",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 160,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:tangent-from-two-nested-hypotenuse-ratios",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 25,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

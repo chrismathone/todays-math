@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-15T19:02:06.999Z",
+  "unitCode": "J10602",
+  "totalLessonRowsCompared": 572,
+  "matches": [
+    {
+      "familyId": "reasoning-m1-basic-triangle-adjacent-exterior",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "variantsWithCoarseCues": 0
+    },
+    {
+      "familyId": "reasoning-m1-basic-triangle-interior-record",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "variantsWithCoarseCues": 0
+    }
+  ]
+}

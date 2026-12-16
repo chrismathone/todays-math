@@ -1,0 +1,259 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "한 직선 위에 있는 점에도 그 식을 만족하는 좌표가 있을 수 있다. 두 식에 같은 순서쌍을 넣어 모두 만족하는 기록을 교점으로 판정한다."
+      ],
+      "content": "첫째 직선의 방정식은 $2x+y=1$이고, 둘째 직선의 방정식은 $3x-y=-6$이다. 두 직선의 그래프를 그린 뒤 교점으로 기록한 후보는 $\\mathrm{P}(-1,3)$, $\\mathrm{Q}(-3,7)$, $\\mathrm{R}(-3,-3)$이다. 각 후보가 어느 직선 위에 있는지 두 식에 좌표를 각각 대입하여 확인하시오. 두 직선의 교점과 두 식의 공통해를 쓰시오.",
+      "answer": "교점은 점 $\\mathrm{P}$이고, 공통해는 $(x,y)=(-1,3)$이다.",
+      "solution": "점의 좌표를 직선의 방정식에 대입했을 때 등식이 성립하면 그 점은 그 직선 위에 있다.\n첫째 식의 좌변은 점 $\\mathrm{P}$에서 $2\\times(-1)+3=1$, 점 $\\mathrm{Q}$에서 $2\\times(-3)+7=1$, 점 $\\mathrm{R}$에서 $2\\times(-3)-3=-9$이다. 첫째 식의 우변은 $1$이므로 점 $\\mathrm{P}$와 점 $\\mathrm{Q}$가 첫째 직선 위에 있다.\n둘째 식의 좌변은 점 $\\mathrm{P}$에서 $3\\times(-1)-3=-6$, 점 $\\mathrm{Q}$에서 $3\\times(-3)-7=-16$, 점 $\\mathrm{R}$에서 $3\\times(-3)-(-3)=-6$이다. 둘째 식의 우변은 $-6$이므로 점 $\\mathrm{P}$와 점 $\\mathrm{R}$이 둘째 직선 위에 있다.\n두 직선 위에 동시에 있는 점 $\\mathrm{P}$의 좌표가 두 식을 함께 만족한다. 두 직선의 기울기가 $-2$와 $3$으로 서로 달라 교점은 한 개이다.\n교점은 점 $\\mathrm{P}$이고, 공통해는 $(x,y)=(-1,3)$이다.",
+      "parameters": {
+        "m": 2,
+        "n": 3,
+        "u": 1,
+        "v": -6,
+        "xP": -1,
+        "yP": 3,
+        "xQ": -3,
+        "yQ": 7,
+        "xR": -3,
+        "yR": -3
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "첫째 식의 좌변은 점 $\\mathrm{P}$에서 $2\\times(-1)+3=1$, 점 $\\mathrm{Q}$에서 $2\\times(-3)+7=1$, 점 $\\mathrm{R}$에서 $2\\times(-3)-3=-9$이다. 첫째 식의 우변은 $1$이므로 점 $\\mathrm{P}$와 점 $\\mathrm{Q}$가 첫째 직선 위에 있다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "첫째 식을 세로 좌표에 대해 정리한 뒤 후보의 세로 좌표와 비교해도 된다."
+            ],
+            "errors": [
+              "가로 좌표만 대입하거나 두 좌표의 순서를 바꾸었다."
+            ],
+            "scoring": {
+              "full": "첫째 식의 좌변은 점 $\\mathrm{P}$에서 $2\\times(-1)+3=1$, 점 $\\mathrm{Q}$에서 $2\\times(-3)+7=1$, 점 $\\mathrm{R}$에서 $2\\times(-3)-3=-9$이다. 첫째 식의 우변은 $1$이므로 점 $\\mathrm{P}$와 점 $\\mathrm{Q}$가 첫째 직선 위에 있다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 후보의 두 좌표를 첫째 식에 대입해 직선 위에 있는지 바르게 판정했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "둘째 식의 좌변은 점 $\\mathrm{P}$에서 $3\\times(-1)-3=-6$, 점 $\\mathrm{Q}$에서 $3\\times(-3)-7=-16$, 점 $\\mathrm{R}$에서 $3\\times(-3)-(-3)=-6$이다. 둘째 식의 우변은 $-6$이므로 점 $\\mathrm{P}$와 점 $\\mathrm{R}$이 둘째 직선 위에 있다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "둘째 식을 세로 좌표에 대해 정리한 뒤 후보의 세로 좌표와 비교해도 된다."
+            ],
+            "errors": [
+              "세로 좌표 앞의 빼기 부호를 적용하지 않았다."
+            ],
+            "scoring": {
+              "full": "둘째 식의 좌변은 점 $\\mathrm{P}$에서 $3\\times(-1)-3=-6$, 점 $\\mathrm{Q}$에서 $3\\times(-3)-7=-16$, 점 $\\mathrm{R}$에서 $3\\times(-3)-(-3)=-6$이다. 둘째 식의 우변은 $-6$이므로 점 $\\mathrm{P}$와 점 $\\mathrm{R}$이 둘째 직선 위에 있다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 후보의 두 좌표를 둘째 식에 대입해 직선 위에 있는지 바르게 판정했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "교점은 점 $\\mathrm{P}$이고, 공통해는 $(x,y)=(-1,3)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:225f6c527b46523658045dd35b3ad3f1",
+      "familyId": "reasoning-m2-basic-graph-system-point-records",
+      "familyVersion": "1-2baeb5d26810",
+      "title": "교점 기록을 두 직선에 대입해 확인하기",
+      "course": "중2",
+      "unitSections": [
+        "일차함수의 그래프와 연립방정식의 해"
+      ],
+      "logicalKey": "reasoning-m2-basic-graph-system-point-records@1-2baeb5d26810:{\"m\":2,\"n\":3,\"u\":1,\"v\":-6,\"xP\":-1,\"xQ\":-3,\"xR\":-3,\"yP\":3,\"yQ\":7,\"yR\":-3}",
+      "contentDigest": "b6dbf09e2176d011ba3c94e6b2a66c533ad286e26490b924c7a70a6f9e787bea",
+      "seed": 28,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "세로축 위에서 만난다면 공통해의 가로 좌표는 영이다. 두 우변을 같은 세로 좌표로 나타내고 주어진 합을 이용해 공통해와 각 우변을 구한다."
+      ],
+      "content": "두 일차방정식 $2x+2y=a$와 $-3x+4y=b$의 그래프가 $y$축 위에서 만난다. 두 방정식의 우변에 적힌 수의 합은 $a+b=30$이다. 교점이 $y$축 위에 있다는 사실을 이용해 두 식의 공통해와 $a,b$의 값을 구하시오.",
+      "answer": "공통해는 $(x,y)=(0,5)$이고, 두 우변은 $a=10$, $b=20$이다.",
+      "solution": "직선의 교점은 두 일차방정식을 함께 만족하는 점이다. 세로축 위에 있는 점의 가로 좌표는 영이다.\n따라서 두 식에 $x=0$을 대입한다. 첫째 식은 $2\\times0+2y=a$이므로 $a=2y$이고, 둘째 식은 $(-3)\\times0+4y=b$이므로 $b=4y$이다. 교점의 세로 좌표는 두 식에서 같다.\n두 우변의 합은 $a+b=2y+4y=6y$이다. 주어진 합과 같게 놓으면 $6y=30$이므로 $y=5$이다. 이를 두 식에 대입하면 $a=2\\times5=10$이고 $b=4\\times5=20$이다.\n두 우변의 합을 확인하면 $10+20=30$이다. 첫째 직선의 기울기는 음수이고 둘째 직선의 기울기는 양수이므로 교점은 이 한 점이다.\n공통해는 $(x,y)=(0,5)$이고, 두 우변은 $a=10$, $b=20$이다.",
+      "parameters": {
+        "m": 2,
+        "p": 2,
+        "n": 3,
+        "q": 4,
+        "total": 30
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "따라서 두 식에 $x=0$을 대입한다. 첫째 식은 $2\\times0+2y=a$이므로 $a=2y$이고, 둘째 식은 $(-3)\\times0+4y=b$이므로 $b=4y$이다. 교점의 세로 좌표는 두 식에서 같다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "각 식을 세로 좌표에 대해 풀고 세로축 위의 절편이 같다고 두어도 된다."
+            ],
+            "errors": [
+              "세로축 위의 점에서 세로 좌표를 영으로 놓았다."
+            ],
+            "scoring": {
+              "full": "따라서 두 식에 $x=0$을 대입한다. 첫째 식은 $2\\times0+2y=a$이므로 $a=2y$이고, 둘째 식은 $(-3)\\times0+4y=b$이므로 $b=4y$이다. 교점의 세로 좌표는 두 식에서 같다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "교점의 가로 좌표를 영으로 정하거나, 한 식의 우변을 세로 좌표로 나타냈다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "두 우변의 합은 $a+b=2y+4y=6y$이다. 주어진 합과 같게 놓으면 $6y=30$이므로 $y=5$이다. 이를 두 식에 대입하면 $a=2\\times5=10$이고 $b=4\\times5=20$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "세로축에서 두 식의 세로 좌표가 같다는 관계를 합의 식과 연립해도 된다."
+            ],
+            "errors": [
+              "두 우변의 합을 교점의 세로 좌표로 사용했다."
+            ],
+            "scoring": {
+              "full": "두 우변의 합은 $a+b=2y+4y=6y$이다. 주어진 합과 같게 놓으면 $6y=30$이므로 $y=5$이다. 이를 두 식에 대입하면 $a=2\\times5=10$이고 $b=4\\times5=20$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 우변의 합을 미지수 하나의 방정식으로 쓰거나, 그 방정식으로 공통해의 세로 좌표를 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "공통해는 $(x,y)=(0,5)$이고, 두 우변은 $a=10$, $b=20$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:3b036d6c6c283aa5a83f051ca9f12a39",
+      "familyId": "reasoning-m2-basic-graph-system-axis-and-sum",
+      "familyVersion": "1-c9e7edb945b8",
+      "title": "세로축 위의 교점과 두 우변의 합으로 공통해 구하기",
+      "course": "중2",
+      "unitSections": [
+        "일차함수의 그래프와 연립방정식의 해"
+      ],
+      "logicalKey": "reasoning-m2-basic-graph-system-axis-and-sum@1-c9e7edb945b8:{\"m\":2,\"n\":3,\"p\":2,\"q\":4,\"total\":30}",
+      "contentDigest": "90975db1ebe16381d891d48b0277b32fb69bd21b69ef2bb75e24211bd7acd261",
+      "seed": 7,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

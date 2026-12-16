@@ -146,6 +146,153 @@ const distinctFactory = (
   });
 };
 
+it("preserves replay identity when a scoped addition is outside the recipe", async () => {
+  const original = factory("original-practice");
+  const addition = factory("new-advanced-practice", [], {
+    recipeScopedVersion: true,
+    difficulties: ["응용"],
+    generate(seed, variant) {
+      return { ...original.generate(seed, variant), difficulty: "응용" };
+    },
+  });
+  const input = request({ difficulty: "기본" });
+  const before = await generateExamStudy(input, options([original]));
+  const expanded = options([original, addition]);
+  expect(await generateExamStudy(input, expanded)).toEqual(before);
+  const added = await generateExamStudy(
+    request({ difficulty: "응용", familyIds: [addition.id] }),
+    expanded,
+  );
+  expect(added.questions.map(({ familyId }) => familyId)).toEqual([
+    addition.id,
+  ]);
+  expect(added.manifestVersion).not.toBe(before.manifestVersion);
+  expect(await generateExamStudy(added.recipe, expanded)).toEqual(added);
+});
+
+it("limits direct-only families to explicit recipes without rekeying the same selected family", async () => {
+  const published = {
+    ...distinctFactory("published", [A]),
+    recipeScopedVersion: true as const,
+  };
+  const newVersion = {
+    ...distinctFactory("expansion", []),
+    recipeScopedVersion: true as const,
+  };
+  const directOnly = { ...newVersion, directSelectionOnly: true as const };
+  const expanded = options([published, directOnly]);
+  const gradeWide = request({ difficulty: "기본" });
+  const oldGradeWide = await generateExamStudy(gradeWide, options([published]));
+  expect(oldGradeWide.questions.map(({ familyId }) => familyId)).toEqual([
+    published.id,
+  ]);
+  expect(await generateExamStudy(gradeWide, expanded)).toEqual(oldGradeWide);
+  expect(
+    await generateExamStudy(request({ familyIds: [published.id] }), expanded),
+  ).toEqual(
+    await generateExamStudy(
+      request({ familyIds: [published.id] }),
+      options([published]),
+    ),
+  );
+  const explicit = request({ familyIds: [directOnly.id] });
+  expect(await generateExamStudy(explicit, expanded)).toEqual(
+    await generateExamStudy(explicit, options([published, newVersion])),
+  );
+});
+
+describe("exam study continuation", () => {
+  it("filters candidates without changing the IDs of surviving questions", async () => {
+    const family = factory("series");
+    const input = request({ count: 2, maxPerFamily: 2, format: "객관식" });
+    const cfg = options([family]);
+    const first = await generateExamStudy(input, cfg);
+    const skipped = first.questions[0].contentDigest;
+    const unknown = "f".repeat(64);
+
+    expect(
+      await generateExamStudy({ ...input, excludeContentDigests: [] }, cfg),
+    ).toEqual(first);
+    const continued = await generateExamStudy(
+      { ...input, excludeContentDigests: [unknown, skipped] },
+      cfg,
+    );
+    expect(continued.status).toBe("complete");
+    expect(continued.questions).toHaveLength(2);
+    expect(
+      continued.questions.some(
+        ({ contentDigest }) => contentDigest === skipped,
+      ),
+    ).toBe(false);
+    expect(continued.questions).toContainEqual(first.questions[1]);
+    expect(continued.recipe.excludeContentDigests).toEqual(
+      [skipped, unknown].sort(),
+    );
+    expect(
+      await generateExamStudy(
+        { ...input, excludeContentDigests: [skipped, unknown] },
+        cfg,
+      ),
+    ).toEqual(continued);
+
+    const noMatch = await generateExamStudy(
+      { ...input, excludeContentDigests: [unknown] },
+      cfg,
+    );
+    expect(noMatch.questions).toEqual(first.questions);
+    expect(noMatch.digest).not.toBe(first.digest);
+  });
+
+  it("keeps the native task excluded after format conversion and reports tier exhaustion", async () => {
+    const base = factory("basic-series");
+    const rendered = vi.fn(() => ({
+      ...base.generate(17, 0),
+      difficulty: "응용" as const,
+      content: "제곱해서 4가 되는 양수를 구하시오.",
+    }));
+    const other = factory("other-tier", [], {
+      difficulties: [],
+      generate: rendered,
+      verify: () => ({
+        valid: true,
+        checks: ["independent-solution"],
+        errors: [],
+      }),
+    });
+    const cfg = options([base, other]);
+    const input = request({ count: 3, maxPerFamily: 3, difficulty: "기본" });
+    const native = await generateExamStudy({ ...input, format: "단답형" }, cfg);
+    const [a, b, c] = native.questions.map(
+      ({ contentDigest }) => contentDigest,
+    );
+
+    const partial = await generateExamStudy(
+      { ...input, format: "객관식", excludeContentDigests: [a, b] },
+      cfg,
+    );
+    expect(partial.status).toBe("partial");
+    expect(
+      partial.questions.map(({ difficulty, questionType, contentDigest }) => ({
+        difficulty,
+        questionType,
+        contentDigest,
+      })),
+    ).toEqual([
+      { difficulty: "기본", questionType: "객관식", contentDigest: c },
+    ]);
+    const exhausted = await generateExamStudy(
+      { ...input, format: "객관식", excludeContentDigests: [a, b, c] },
+      cfg,
+    );
+    expect(exhausted.status).toBe("unavailable");
+    expect(exhausted.questions).toEqual([]);
+    expect(exhausted.warnings).toContain(
+      "이전 문항을 제외한 뒤 요청 범위에서 새 문항이 부족합니다.",
+    );
+    expect(rendered).toHaveBeenCalled();
+  });
+});
+
 describe("exam study strict boundary", () => {
   it.each([
     { count: 0 },
@@ -749,6 +896,60 @@ describe("logical/content deduplication and strict visual delivery", () => {
     expect(scoped.status).toBe("unavailable");
     expect(scoped.requirements[0]!.status).toBe("unavailable");
     expect(general.questions).toEqual([]);
+  });
+  it("tries another variant of a preferred family after render failure and fills from a usable family if needed", async () => {
+    const visual = visualFactory();
+    const text = distinctFactory("text", []);
+    const invalid = {
+      ...distinctFactory("invalid", []),
+      verify: () => ({ valid: false, checks: [], errors: ["bad answer"] }),
+    };
+    const families = [text, visual, invalid];
+    const input = request({
+      count: 2,
+      maxPerFamily: 2,
+      familyIds: families.map(({ id }) => id),
+      preferDistinctFamilies: true,
+    });
+    const failedFigure = { ok: false, reason: "label omitted" } as const;
+    const recovered = await generateExamStudy(
+      input,
+      options(families, {
+        prepare: async (item) =>
+          item.parameters.n === 2
+            ? failedFigure
+            : { ok: true, figureSvg: "<svg/>" },
+      }),
+    );
+    expect(recovered.status).toBe("complete");
+    expect(new Set(recovered.questions.map(({ familyId }) => familyId))).toEqual(
+      new Set([text.id, visual.id]),
+    );
+    expect(
+      recovered.questions.find(({ familyId }) => familyId === visual.id),
+    ).toMatchObject({ parameters: { n: 3 }, figureSvg: "<svg/>" });
+    const prepare = vi.fn(async () => failedFigure);
+    const fallback = await generateExamStudy(input, options(families, { prepare }));
+    expect(fallback.status).toBe("complete");
+    expect(fallback.questions.map(({ familyId }) => familyId)).toEqual([
+      text.id,
+      text.id,
+    ]);
+    expect(prepare).toHaveBeenCalledTimes(3);
+  });
+  it("requires explicit families and excludes reviewed or requirement-based practice from the new option", async () => {
+    for (const conditions of [
+      {},
+      { familyIds: ["fixture"], profileId: "reviewed" },
+      { familyIds: ["fixture"], requirementIds: [A] },
+    ]) {
+      await expect(
+        generateExamStudy(
+          request({ ...conditions, preferDistinctFamilies: true }),
+          options([]),
+        ),
+      ).rejects.toMatchObject({ code: "invalid-request" });
+    }
   });
   it("bounds render retry, refuses empty success, and continues to alternate parameters", async () => {
     const f = visualFactory();

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T21:00:43.142Z",
+  "unitCode": "J20409",
+  "totalLessonRowsCompared": 597,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-c-intersection"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-graph-system-point-records",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-graph-system-axis-and-sum",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

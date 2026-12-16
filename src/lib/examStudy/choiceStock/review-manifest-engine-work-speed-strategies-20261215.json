@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:56:12.945Z",
+  "entries": [
+    {
+      "id": "mcq-stock-47ad73fda84611a0ab60405a444eb76a4bd96749ae4306d0938cc0f14ffb2321",
+      "candidateDigest": "c4ec682e7235de70332ecf3628317eb6e6ca6f8a7d735d14a1051dac3cbea856",
+      "proofDigest": "e5c6c4d637b91a1910f4ad726bcc2e7d49c0a3ef36483e7d2af1dcfd3d084589",
+      "unit": {
+        "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(일, 속력)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:cable-inspection-backlog",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f2ad88750d171e892cbb7f344b117913889982c6bff112b3e3d52d0cdc4714a9",
+      "candidateDigest": "54c0eb4f0125b3cb626ad0be5006bf0482d59c37deb62b9d245eac8d3050b55a",
+      "proofDigest": "1345e6cf7ebe9fa8a5648acfaafec424ed217d9b02b9d50298a8b426dfc8d1e8",
+      "unit": {
+        "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(일, 속력)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:returning-runner-second-meeting",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "44381f7e0b7edae3eca2500b9e95ed9dc36ed5df3bca56549e69f78f26e85109"
+}

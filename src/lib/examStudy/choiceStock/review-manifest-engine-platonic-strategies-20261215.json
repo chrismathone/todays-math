@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:23:34.141Z",
+  "entries": [
+    {
+      "id": "mcq-stock-39ff396bc9ea23c00174ba2825dc2ac45c904adaf35ed3b702714a0ff4881c95",
+      "candidateDigest": "258dfd705f99e134408cc52618f43c497cc8b74fdfa2905c3b224834c45defef",
+      "proofDigest": "f80e947dda71069c50a145a0d712fea6b913322bd8962d6901462d57e65c4c0f",
+      "unit": {
+        "id": "a7eda341-963f-40ff-835b-8efb3f465533",
+        "grade": "중1",
+        "chapter": "7. 입체도형",
+        "section": "정다면체"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:platonic-dual-inspection",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-98962d53a519094c3186ea82c61fc0f15aef8d7d7584eabf577462b98708059b",
+      "candidateDigest": "b49a6941c807ff19a8437511315db08bd17cfeedc920c62e826ef81aed5b07c3",
+      "proofDigest": "7d9150c187a59e8f2655bc71e3ca2c4f31f8c2663de63e42d52d0c6b3f8afe6f",
+      "unit": {
+        "id": "a7eda341-963f-40ff-835b-8efb3f465533",
+        "grade": "중1",
+        "chapter": "7. 입체도형",
+        "section": "정다면체"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:platonic-painted-base-face-incidences",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "9ac49a63dc49b855b6afe0ebe317c224c95c72352d512711e16b96f195208971"
+}

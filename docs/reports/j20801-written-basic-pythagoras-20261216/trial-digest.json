@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-pythagoras-compare-extension-growth",
+      "generationDigest": "60ed7af006aeae1f6a194627e5784d007b4c944d59d2c4be05c360e232670596",
+      "contentDigest": "d31e6f5a8cf54f1a80b72850b5dcb4c6f5bba570409280e875cd90c047147646",
+      "rowDigest": "1ef88dedfebe85791e3e00a418e5495690e77ef3ec4e59a5520eb027189e8f3e",
+      "stockId": "reasoning:de9f3b11e50ed7de0eb651523193e958a131a647aa2266cea542c27e2fa09e56"
+    },
+    {
+      "familyId": "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+      "generationDigest": "0d13e4aa30ca7527b7971934671cdd5ac7584b643fedd8f14f03ffa566bcadca",
+      "contentDigest": "af827987404718157ff66a766efad4154ad06fd0e14c58e1f405324abc4c07ab",
+      "rowDigest": "2eab51c57d9950d9be152f6693d0f17573818d4bf05078c93f4eb9150c69c513",
+      "stockId": "reasoning:65d5663278937ebce8135d9ba34b12395ef893fb4ce5edd9b2f3ce24b33d9cb5"
+    }
+  ],
+  "digest": "6d8ae109e7d27ce3ba50fd6b2b08490692d78e14f2cd299b216ce1ae4c8f0f50"
+}

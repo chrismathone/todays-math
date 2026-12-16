@@ -1,0 +1,325 @@
+{
+  "base": "62b24c4abc2d88bf85aa1c029702ee0490d6d7be",
+  "unit": {
+    "lessonId": "J10105",
+    "grade": "중1",
+    "section": "최대공약수와 최소공배수의 활용",
+    "difficulty": "심화상",
+    "format": "객관식",
+    "productionEligibleProvided": 12
+  },
+  "generation": {
+    "seeds": [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54, 79,
+      302, 20261215, 2147483647
+    ],
+    "requestedCount": 10,
+    "maxPerFamily": 4,
+    "matchedLegacyResponses": 48,
+    "baselineSha256": {
+      "default": "1bb09b6e5b9fc9af2bf07f11323445f6aef93bcfbfa69183d91743fc31a649b1",
+      "preferDistinctFamilies": "0a6f333251f0f610a3217cf44a0ed54d818d7b2badd35c686043d7ff0d9b232e"
+    },
+    "newResponseSha256": {
+      "default": "994e1bf146d046104390e40336cdeb7e1ad5413014fe97806c38a4ae32ba4b71",
+      "preferDistinctFamilies": "2db6bc06c71baf51db8714082a4c5ed7cd3ee482b95043f26773b6e8b778e68e"
+    },
+    "sampleResponses": {
+      "before": [
+        {
+          "seed": 1,
+          "digest": "f1fc68ebc1d37ba5e0fe9827b0274596381e166ac3ac95de2b8e98025a14b59a",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "0ec4931d4ed6efb50f59ddc0efeb535a3bc8f4919911fa598cd101de09292d1c",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "28ad5812ac65c90141ef9008f19fb31a004b59b9c01276d45a4bba044bcb521c",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "74fbaaa2c0260e4e3df0e6f464471b9f8085a1e23144cb012697b21da4716902",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 4
+          }
+        }
+      ],
+      "after": [
+        {
+          "seed": 1,
+          "digest": "5ae5e9ed536e365f07310cc59f1f09c4812d3290b69a62a6d90aa670da0dda4b",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 2,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "72265f0502b189ee266275f58dc9e7afb5c098e9ea4c3ef6c8f934d742a27b49",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 2,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "7d16219aab2fcbb29fd31b163f68ebe28868eafa5e82e2e3851b74a6903a03c9",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 2,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "086e9b7dd8595a495c31521bd278ef82d75046d5f86dc08e4be6a19bd7ddf017",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 2,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 4
+          }
+        }
+      ],
+      "after-balanced": [
+        {
+          "seed": 1,
+          "digest": "77187ffdbd9019d07b85b793f346214136a0f9551bc8830972302209c66d8382",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 3,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "4f4993de6a2d5dbc4e47c875fe5872cfa8dfdc79cabce463162313c742a75a14",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 3,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "93c16e1ff05e6966a23581303c79a9274e88e17ec0bf3bc61f7062680e83c84f",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 3,
+            "mcq:중1:gcd-lcm-group-and-return": 3,
+            "mcq:중1:gcd-lcm-hidden-schedules": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "de1fc76d8d1ea0a1290fdc68ad6ee889431e8696029ff385b02517b21d934b07",
+          "counts": {
+            "legacy:mid:1-1|최대공약수와 최소공배수|32T": 3,
+            "mcq:중1:gcd-lcm-group-and-return": 4,
+            "mcq:중1:gcd-lcm-hidden-schedules": 3
+          }
+        }
+      ]
+    }
+  },
+  "verification": {
+    "releaseCount": 469,
+    "writtenReleaseCompared": 11,
+    "existingCompared": 196,
+    "comparisons": 401408,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중1:gcd-lcm-group-and-return",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 673,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중1:gcd-lcm-hidden-schedules",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 51,
+        "rejectedWrongChoices": 4096
+      }
+    ]
+  },
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 22,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 22,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 22,
+      "session": null
+    }
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-3ad80a8b603bd9b34a5b1810d18011d2fda81c3655cd2d4b96bcf381e819df09",
+        "unit": {
+          "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "최대공약수와 최소공배수의 활용"
+        },
+        "familyKey": "mcq:중1:gcd-lcm-group-and-return",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d6d4b3f791399505d42b328865fc2c6d15eca8cddb273019cab33feac2400dc7",
+        "proofDigest": "a7d94ef16b7b63f5aa890ad2c017f7764b94697c9d84c993b2120f355bdcb8c3",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-7df720c042534c10cde81c5cbf50974ae5c52b70a9cfc620f2e7ac09c7af9475",
+        "unit": {
+          "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "최대공약수와 최소공배수의 활용"
+        },
+        "familyKey": "mcq:중1:gcd-lcm-hidden-schedules",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "8c63ff3d6e75219954c4960bb6491d6944d506310b1744afe4a2fc80f929015a",
+        "proofDigest": "11bcaad32f6e0dd8f3f4906950c457636f6a4df60fa1437a145862ffd0e48a67",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "fbfde9a0a69e2580ecd7c47f3e19bd4c80474fa925a446852bdc317c5a9780e3"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "fbfde9a0a69e2580ecd7c47f3e19bd4c80474fa925a446852bdc317c5a9780e3",
+    "items": [
+      {
+        "id": "mcq-stock-3ad80a8b603bd9b34a5b1810d18011d2fda81c3655cd2d4b96bcf381e819df09",
+        "candidateDigest": "d6d4b3f791399505d42b328865fc2c6d15eca8cddb273019cab33feac2400dc7",
+        "proofDigest": "a7d94ef16b7b63f5aa890ad2c017f7764b94697c9d84c993b2120f355bdcb8c3"
+      },
+      {
+        "id": "mcq-stock-7df720c042534c10cde81c5cbf50974ae5c52b70a9cfc620f2e7ac09c7af9475",
+        "candidateDigest": "8c63ff3d6e75219954c4960bb6491d6944d506310b1744afe4a2fc80f929015a",
+        "proofDigest": "11bcaad32f6e0dd8f3f4906950c457636f6a4df60fa1437a145862ffd0e48a67"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-3ad80a8b603bd9b34a5b1810d18011d2fda81c3655cd2d4b96bcf381e819df09",
+        "unit": {
+          "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "최대공약수와 최소공배수의 활용"
+        },
+        "familyKey": "mcq:중1:gcd-lcm-group-and-return",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d6d4b3f791399505d42b328865fc2c6d15eca8cddb273019cab33feac2400dc7",
+        "proofDigest": "a7d94ef16b7b63f5aa890ad2c017f7764b94697c9d84c993b2120f355bdcb8c3",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$9$",
+        "rejectedChoiceMarks": ["①", "②", "③", "④"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "최대공약수로 정한 묶음마다 걸리는 검사 시간을 구하고, 두 검사가 모두 진행되는 동안의 공배수를 센다."
+        ]
+      },
+      "body": {
+        "unitId": "00b288e3-0b5e-419a-842d-cb018796022f",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "빨간 부품 $162$개와 파란 부품 $270$개를 남김없이 사용해 같은 구성의 묶음을 최대한 많이 만들려고 한다. 모든 묶음의 빨간 부품 수는 같고 파란 부품 수도 같다. 가 검사대는 빨간 부품을 하나씩 검사하며 한 개에 $4$초가 걸린다. 나 검사대는 파란 부품을 하나씩 검사하며 한 개에 $2$초가 걸린다. 두 검사대는 동시에 시작하여 쉬지 않고 검사한다. 각 검사대는 한 묶음에 들어갈 자기 색 부품을 모두 검사할 때마다 신호를 한 번 울리며, 맡은 부품의 검사를 모두 마친 뒤에는 신호를 울리지 않는다. 마지막 묶음의 검사를 마친 순간도 세어, 두 신호가 동시에 울리는 횟수는?\n\n① $54$\n② $10$\n③ $8$\n④ $4$\n⑤ $9$",
+        "answer": "⑤",
+        "solution": "묶음 수로 두 색의 부품 수를 각각 나누었을 때 나머지가 없어야 한다. 부품 수를 소인수분해하면 $162=2\\times3^{4}$, $270=2\\times3^{3}\\times5$이다. 공통인 소인수의 작은 지수끼리 골라 곱한 최대공약수는 $54$이다. 따라서 최대 $54$묶음을 만들 수 있고, 한 묶음에 빨간 부품은 $162\\div54=3$개, 파란 부품은 $270\\div54=5$개가 들어간다.\n\n신호는 가에서 $3\\times4=12$초마다, 나에서 $5\\times2=10$초마다 울린다. 두 신호가 함께 울리는 시각은 두 검사 시간의 공배수이다. 두 시간을 소인수분해하면 $12=2^{2}\\times3$, $10=2\\times5$이다. 각 소인수의 큰 지수를 택해 곱하면 최소공배수는 $60$이므로, 처음 함께 울리는 시각은 시작 후 $60$초이고 그 뒤에도 $60$초 간격이다.\n\n한 묶음 검사 시간이 더 짧은 검사대는 시작 후 $54\\times10=540$초에 맡은 검사를 모두 마친다. 그 순간까지 두 신호가 함께 울릴 수 있다. $60\\times9=540\\leq540$이고 $60\\times10=600>540$이므로, 두 신호가 동시에 울리는 횟수는 $9$회이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-7df720c042534c10cde81c5cbf50974ae5c52b70a9cfc620f2e7ac09c7af9475",
+        "unit": {
+          "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "최대공약수와 최소공배수의 활용"
+        },
+        "familyKey": "mcq:중1:gcd-lcm-hidden-schedules",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "8c63ff3d6e75219954c4960bb6491d6944d506310b1744afe4a2fc80f929015a",
+        "proofDigest": "11bcaad32f6e0dd8f3f4906950c457636f6a4df60fa1437a145862ffd0e48a67",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$96\\,\\mathrm{s}$",
+        "rejectedChoiceMarks": ["①", "②", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "동시에 울린 시각을 한 번만 센 기록에서 두 장치의 신호 횟수 합을 복원하고, 처음 재회 조건을 그 횟수가 서로소라는 조건으로 바꾼다."
+        ]
+      },
+      "body": {
+        "unitId": "00b288e3-0b5e-419a-842d-cb018796022f",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "가 장치와 나 장치는 각각 정해진 일정한 간격으로 신호를 울린다. 두 장치는 동시에 울리며 시작했고, 시작 후 $480$초에 처음으로 다시 함께 울렸다. 두 장치 모두 이 시각 전에 적어도 한 번씩 더 울렸고, 가 장치가 나 장치보다 더 짧은 간격으로 울린다. 시작할 때의 신호는 빼고, 처음 다시 함께 울린 순간까지 적어도 한 장치가 울린 시각을 세었더니 $8$번이다. 두 장치가 함께 울린 시각은 한 번만 센다. 가 장치의 신호 간격은?\n\n① $97\\,\\mathrm{s}$\n② $120\\,\\mathrm{s}$\n③ $96\\,\\mathrm{s}$\n④ $80\\,\\mathrm{s}$\n⑤ $95\\,\\mathrm{s}$",
+        "answer": "③",
+        "solution": "시작할 때를 제외하고 다시 함께 울릴 때까지 가와 나가 각각 울린 횟수를 $a,b$라 하자. 두 신호가 겹친 시각은 마지막 한 번뿐이고 기록에서는 그 시각을 한 번만 셌다. 따라서 $a+b-1=8$에서 $a+b=9$이다. 가 장치가 더 짧은 간격으로 울리므로 $a>b$이고, 두 장치 모두 마지막 전에 한 번 이상 울렸으므로 $b\\geq2$이다.\n\n각 장치는 정해진 간격으로 울리고 마지막 신호가 모두 $480$초에 있었으므로 $a,b$는 모두 $480$의 약수이다. 이때 두 횟수의 공약수 중 $1$보다 큰 수가 있다면, 전체 시간을 그 공약수로 나눈 시각에도 두 장치가 각자 정해진 횟수만큼 울리게 된다. 이는 그 시각에 먼저 함께 울린다는 뜻이므로 두 횟수는 서로소여야 한다.\n\n$480=2^{5}\\times3\\times5$의 약수에서 합이 $9$이고 $a>b\\geq2$인 짝을 찾으면 $(a,b)$는 $(6,3),(5,4)$이다. $(6,3)$의 두 횟수는 $3$의 배수라서 시작 후 $480\\div3=160$초에도 두 신호가 함께 울린다. 따라서 조건에 맞는 횟수는 $(5,4)$뿐이다. 가 장치는 $480$초 동안 $5$번 울렸으므로 신호 간격은 $480\\div5=96\\,\\mathrm{s}$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}

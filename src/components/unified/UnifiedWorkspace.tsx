@@ -53,6 +53,11 @@ import {
   type EnglishView,
 } from "@/components/english/views";
 import { useWorkspaceAccess } from "./useWorkspaceAccess";
+import { canUseExamStudy } from "@/lib/examStudyAccess";
+import {
+  EXAM_PRACTICE_VIEW,
+  type ReasoningScope,
+} from "@/lib/examStudy/reasoningScope";
 import {
   introducesQuestionConflict,
   questionConflicts,
@@ -110,6 +115,13 @@ const ExamReportWorkspace = dynamic(
       (module) => module.ExamReportWorkspace,
     ),
   { loading: () => <WorkProgress label="성적표를 여는 중입니다…" /> },
+);
+const ExamPracticeWorkspace = dynamic(
+  () =>
+    import("@/components/exam-practice/ExamPracticeWorkspace").then(
+      (module) => module.ExamPracticeWorkspace,
+    ),
+  { loading: () => <WorkProgress label="기출 대비 연습을 여는 중입니다…" /> },
 );
 const ArithmeticWorkbench = dynamic(
   () => import("@/components/arithmetic/ArithmeticWorkbench"),
@@ -259,7 +271,11 @@ const EnglishResourceBank = dynamic(
  * 영어 학교 메뉴는 기존 english 주소를 유지하고, 각 뷰는 개별 메뉴 권한을 본다.
  * 제품(수학 · 영어)은 뷰에서 파생하고 따로 저장하지 않는다(`productOf`).
  */
-type View = Exclude<WorkspaceMenu, "english-school"> | EnglishView | "ontology";
+type View =
+  | Exclude<WorkspaceMenu, "english-school">
+  | EnglishView
+  | "ontology"
+  | typeof EXAM_PRACTICE_VIEW;
 /**
  * 옆 메뉴의 짜임은 두 제품이 한 벌이다(원장님 2026-10-08 «왼쪽에 많은 탭을 둬도 되지만 편의상 수학 · 영어로
  * 구분한 것 — 통일»). **구분선이 기준이다**(원장님 2026-12-07 «공용 메뉴는 상단에, 별도 과목별 특색 메뉴는
@@ -327,6 +343,13 @@ const mathNav: NavItem[] = [
     label: "연산대장",
     short: "연산대장",
     icon: "calculator",
+    group: "own",
+  },
+  {
+    id: EXAM_PRACTICE_VIEW,
+    label: "기출 대비 연습",
+    short: "기출 연습",
+    icon: "exam",
     group: "own",
   },
   {
@@ -457,9 +480,11 @@ const viewValid = (value: string): value is View =>
 const menuOf = (view: View): WorkspaceMenu =>
   view === "ontology"
     ? "srs"
-    : isEnglishView(view)
-      ? englishViewMenu(view)
-      : view;
+    : view === EXAM_PRACTICE_VIEW
+      ? "bank"
+      : isEnglishView(view)
+        ? englishViewMenu(view)
+        : view;
 const productOf = (view: View | null): WorkspaceProduct =>
   view &&
   (isEnglishView(view) ||
@@ -490,6 +515,8 @@ export default function UnifiedWorkspace({
   listeningPractice = false,
   assignedPrint = false,
   examReportTestId,
+  examPracticeAllowed = false,
+  examPracticeScope,
 }: {
   initialData: BankData;
   deferBankMetadata?: boolean;
@@ -501,6 +528,8 @@ export default function UnifiedWorkspace({
   listeningPractice?: boolean;
   assignedPrint?: boolean;
   examReportTestId?: string;
+  examPracticeAllowed?: boolean;
+  examPracticeScope?: ReasoningScope;
 }) {
   const access = useWorkspaceAccess(currentUser, allowedMenus, storageScope);
   return (
@@ -516,6 +545,8 @@ export default function UnifiedWorkspace({
         listeningPractice={listeningPractice}
         assignedPrint={assignedPrint}
         examReportTestId={examReportTestId}
+        examPracticeAllowed={examPracticeAllowed}
+        examPracticeScope={examPracticeScope}
       />
     </DevAiProvider>
   );
@@ -530,6 +561,8 @@ function UnifiedWorkspaceContent({
   listeningPractice,
   assignedPrint,
   examReportTestId,
+  examPracticeAllowed,
+  examPracticeScope,
 }: {
   initialData: BankData;
   deferBankMetadata: boolean;
@@ -540,6 +573,8 @@ function UnifiedWorkspaceContent({
   listeningPractice: boolean;
   assignedPrint: boolean;
   examReportTestId?: string;
+  examPracticeAllowed: boolean;
+  examPracticeScope?: ReasoningScope;
 }) {
   const router = useRouter();
   const menuKey = allowedMenus.join(",");
@@ -550,6 +585,7 @@ function UnifiedWorkspaceContent({
     [menuKey],
   );
   const canOutput = canOutputFrom([...enabledMenus]);
+  const canPractice = examPracticeAllowed && canUseExamStudy(allowedMenus);
   const canUseWorksheetDrafts = WORKSHEET_DRAFT_MENUS.some((menu) =>
     enabledMenus.has(menu),
   );
@@ -562,16 +598,18 @@ function UnifiedWorkspaceContent({
     (view: View) =>
       view === "export"
         ? canOutput
-        : view === "english-studio"
-          ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다.
-            // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
-            englishExtractOpen && englishProduct && enabledMenus.has("studio")
-          : view === "english-exam-analysis"
-            ? // 메뉴 값이 수학과 같은 examAnalysis 다 — 영어 메뉴가 하나는 있어야 영어 제품으로 들어온다.
-              // 열기 전(`EXAM_ANALYSIS_OPEN`)에는 서버가 최고관리자 밖의 메뉴에서 examAnalysis 를 이미 뺐다.
-              englishProduct && enabledMenus.has("examAnalysis")
-            : enabledMenus.has(menuOf(view)),
-    [canOutput, enabledMenus, englishProduct, englishExtractOpen],
+        : view === EXAM_PRACTICE_VIEW
+          ? canPractice
+          : view === "english-studio"
+            ? // 수학만 쓰는 계정이 주소로 영어 제품에 들어와 갇히지 않게 — 영어 메뉴가 하나는 있어야 한다.
+              // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 메뉴 값이 수학과 같은 studio 라 메뉴로 못 가른다
+              englishExtractOpen && englishProduct && enabledMenus.has("studio")
+            : view === "english-exam-analysis"
+              ? // 메뉴 값이 수학과 같은 examAnalysis 다 — 영어 메뉴가 하나는 있어야 영어 제품으로 들어온다.
+                // 열기 전(`EXAM_ANALYSIS_OPEN`)에는 서버가 최고관리자 밖의 메뉴에서 examAnalysis 를 이미 뺐다.
+                englishProduct && enabledMenus.has("examAnalysis")
+              : enabledMenus.has(menuOf(view)),
+    [canOutput, canPractice, enabledMenus, englishProduct, englishExtractOpen],
   );
   const firstMenu = [...enabledMenus].find((menu) => menu !== "export");
   const defaultView: View | null =
@@ -2352,6 +2390,19 @@ function UnifiedWorkspaceContent({
                     className={s.loading}
                     label="시험지 작업을 불러오는 중입니다…"
                   />
+                )}
+              {canPractice &&
+                (opened.has(EXAM_PRACTICE_VIEW) ||
+                  view === EXAM_PRACTICE_VIEW) && (
+                  <main
+                    hidden={view !== EXAM_PRACTICE_VIEW}
+                    className={s.viewContent}
+                  >
+                    <ExamPracticeWorkspace
+                      allowedMenus={allowedMenus}
+                      initialScope={examPracticeScope}
+                    />
+                  </main>
                 )}
               {hydrated &&
                 can("bank") &&

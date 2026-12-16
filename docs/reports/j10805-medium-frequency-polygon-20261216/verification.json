@@ -1,0 +1,22 @@
+{
+  "releaseCount": 537,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 6,
+  "existingCompared": 168,
+  "comparisons": 344064,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:frequency-polygon-max-disjoint-symmetric-pairs",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 995,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:frequency-polygon-count-rank-trims",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 875,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

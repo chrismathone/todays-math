@@ -507,7 +507,8 @@ describe("legacy bulk imports cannot bypass the final reinforcement gate", () =>
         await expect(
           applyEnginePlan(file, true, {
             unit: { findMany: query },
-            problem: { findMany: query, create: query },
+            problem: { findMany: query },
+            $transaction: query,
           }),
         ).rejects.toThrow(/verified-engine-batch/);
         expect(query).not.toHaveBeenCalled();

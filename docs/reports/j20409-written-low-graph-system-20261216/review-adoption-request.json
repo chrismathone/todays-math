@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-lower-graph-system-added-line",
+      "reasoning-m2-lower-graph-system-axis-reflection"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "4b416a9afcb39558a2779078253d3d44718bab13c4fe802f7302408450f777df",
+  "itemIds": [
+    "exam-study:ddb5394627bc9c9a01c882936c11435b",
+    "exam-study:635986159249b79b0f8e27a0b01ce96d"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-abdb2ee48dbee965f9e58c03d2b75e0baaa819f08c4a9e88f27502e0b583c406",
+      "unit": {
+        "id": "03097b76-d9cb-4525-a520-b70c03a45c77",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수 y=ax^2+bx+c의 그래프"
+      },
+      "familyKey": "mcq:중3:common-ordinates-in-two-sampling-windows",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "b494851013c2da3deedf065fa89f4a4453aa2e7ad4032ab6fba15eada9ff7665",
+      "proofDigest": "b76d7099e9f8d66e56c61ffe5bd4e884364ce1e5a51553223ade92458d8a5a78",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-274c80298a2617dd1b6d11b55153581000caa3d89ae747db5a10bef6d857e00f",
+      "unit": {
+        "id": "03097b76-d9cb-4525-a520-b70c03a45c77",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수 y=ax^2+bx+c의 그래프"
+      },
+      "familyKey": "mcq:중3:other-crossing-on-parallel-through-opposite-root",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "9eec5924e6b374fa51aab13d3e5d9655902e5dab0f8ed248257f90cf9975aeb3",
+      "proofDigest": "af43cd859931c8c548e625227b2fe2ae2b82fb719ad6b0d1a87cde073d6ef9c9",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "b7c82464ef4c96bf9b8e53a122a14d990d9af0c1a80a2e134e6ff07d03c05bc6"
+}

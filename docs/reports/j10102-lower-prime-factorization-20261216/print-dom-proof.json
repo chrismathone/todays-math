@@ -1,0 +1,95 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "N=2^a\\times3^b",
+      "a",
+      "b",
+      "a+b=8",
+      "{N}",
+      "2^{2}",
+      "{N}",
+      "3^{3}",
+      "{N}",
+      "9",
+      "24",
+      "15",
+      "36",
+      "54"
+    ],
+    "solutionMath": [
+      "\\mathrm{N}",
+      "2",
+      "0",
+      "a",
+      "a+1",
+      "3",
+      "0",
+      "b",
+      "b+1",
+      "\\mathrm{N}",
+      "2^{2}",
+      "2",
+      "2",
+      "3",
+      "b+1",
+      "2(b+1)",
+      "\\mathrm{N}",
+      "3^{3}",
+      "3(a+1)",
+      "\\mathrm{N}",
+      "2(b+1)=3(a+1)",
+      "(a+1):(b+1)=2:3",
+      "(a+1)+(b+1)=8+2=10",
+      "10\\div(2+3)=2",
+      "a+1=4",
+      "b+1=6",
+      "\\mathrm{N}",
+      "4\\times6=24"
+    ],
+    "questionText": "자연수 N=2a×3b\\displaystyle N=2^a\\times3^bN=2a×3b⁠에서 a\\displaystyle aa⁠와 b\\displaystyle bb⁠는 자연수이고 a+b=8\\displaystyle a+b=8a+b=8⁠이다. N\\displaystyle {N}N⁠에 22\\displaystyle 2^{2}22⁠을 곱한 수와 N\\displaystyle {N}N⁠에 33\\displaystyle 3^{3}33⁠을 곱한 수의 약수의 개수가 같다. N\\displaystyle {N}N⁠의 약수는 모두 몇 개인가?①9\\displaystyle 99②24\\displaystyle 2424③15\\displaystyle 1515④36\\displaystyle 3636⑤54\\displaystyle 5454",
+    "printedChoices": [
+      "①9\\displaystyle 99",
+      "②24\\displaystyle 2424",
+      "③15\\displaystyle 1515",
+      "④36\\displaystyle 3636",
+      "⑤54\\displaystyle 5454"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "A=2^{2}\\times3\\times5^{3}\\times7^{7}",
+      "B=2^{4}\\times3^{7}\\times5\\times7",
+      "\\mathrm{A}",
+      "{B}",
+      "16",
+      "3",
+      "2",
+      "4",
+      "8"
+    ],
+    "solutionMath": [
+      "2^{3}\\times3^{4}\\times5^{2}\\times7^{4}",
+      "\\mathrm{A}",
+      "5",
+      "7",
+      "2",
+      "3",
+      "\\mathrm{A}",
+      "3+1=4",
+      "\\mathrm{A}",
+      "{B}",
+      "\\mathrm{A}",
+      "{B}",
+      "4",
+      "4"
+    ],
+    "questionText": "두 자연수 A=22×3×53×77\\displaystyle A=2^{2}\\times3\\times5^{3}\\times7^{7}A=22×3×53×77, B=24×37×5×7\\displaystyle B=2^{4}\\times3^{7}\\times5\\times7B=24×37×5×7⁠가 있다. 한 번의 교환에서는 A\\displaystyle \\mathrm{A}A⁠에서 소인수 한 개를, B\\displaystyle {B}B⁠에서도 소인수 한 개를 골라 각각 나눈 뒤, 상대에게서 받은 소인수를 곱한다. 여러 번 곱해진 같은 소인수도 한 개씩 고른다. 이 교환을 반복하여 두 수를 같게 만드는 데 필요한 최소 횟수는?①16\\displaystyle 1616②3\\displaystyle 33③2\\displaystyle 22④4\\displaystyle 44⑤8\\displaystyle 88",
+    "printedChoices": [
+      "①16\\displaystyle 1616",
+      "②3\\displaystyle 33",
+      "③2\\displaystyle 22",
+      "④4\\displaystyle 44",
+      "⑤8\\displaystyle 88"
+    ]
+  }
+]

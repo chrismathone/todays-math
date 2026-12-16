@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T08:19:22.204Z",
+  "entries": [
+    {
+      "id": "mcq-stock-16153c4055b40ece135115b9140b63537d442f1e0a871746c43586b38cf0dc43",
+      "candidateDigest": "f62711ab10d43c3eb4bcd14959e7ab1a433a5a4c41f6f19e255dc6a0aac04253",
+      "proofDigest": "b7f41a951f09e09498398441c7601e6b4b01ee604846b4e5b32278275011c467",
+      "unit": {
+        "id": "bd419f09-50f5-4e63-a83b-9cbb445c766b",
+        "grade": "중1",
+        "chapter": "6. 평면도형",
+        "section": "다각형의 내각과 외각"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:regular-polygon-entry-count-after-mixing-interior-and-exterior",
+      "familyVersion": "1",
+      "seed": 2035659449,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5ab44725bb0db9fdb0ddb7d628fb68af43f6a61ba606a398cb96bc70989b4be5",
+      "candidateDigest": "fb7b91a633946d2d7c5f21d03ab1b6089d49e53be161ca37e549741ecd3ab87a",
+      "proofDigest": "c54388e6f1897fb35b99c92e651e8fb0391d72aaa6b9d65f3642c4152d5bad5c",
+      "unit": {
+        "id": "8c976c58-49fe-4a11-acca-cc2e10eb9f2c",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "두 직선의 위치 관계"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:face-diagonals-skew-to-body-diagonal",
+      "familyVersion": "1",
+      "seed": 455222556,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5ef808afa2fa1569a53dff23696d4403d16132f01f60c7d9350cc13d3bd4165f",
+      "candidateDigest": "0a8db39b067c18c3729c8b0972b567905ba3fec3df9d6922b3e6986dfc17e9a0",
+      "proofDigest": "58bd8fa6adb76fadfbb072aef2d833ba079f2e4f2b65f36cc1cc65a28ab416b8",
+      "unit": {
+        "id": "bd419f09-50f5-4e63-a83b-9cbb445c766b",
+        "grade": "중1",
+        "chapter": "6. 평면도형",
+        "section": "다각형의 내각과 외각"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:polygon-diagonal-split-from-difference-of-interior-angle-sums",
+      "familyVersion": "1",
+      "seed": 906627009,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a5d7b2a21c87841aadea8044d63bf6a221b459ddb45c85f01cf3c7b396a2e5a9",
+      "candidateDigest": "5e3234c290d81f866fd2a5274775e66ee1ac6c1451143e8a81024df39a9ab046",
+      "proofDigest": "dbc416f3716298e440228cd95765ef31baa256f70fe86fba368b9197e1d0bb83",
+      "unit": {
+        "id": "8c976c58-49fe-4a11-acca-cc2e10eb9f2c",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "두 직선의 위치 관계"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:coplanar-crossings-after-overlaying-line-sheets",
+      "familyVersion": "1",
+      "seed": 1316685259,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "1a87c2b925ca70c3c6a636937faf72ea2d95fc864d2150046036f5f7396621b4"
+}

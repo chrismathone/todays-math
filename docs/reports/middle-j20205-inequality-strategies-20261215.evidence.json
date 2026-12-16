@@ -1,0 +1,316 @@
+{
+  "baselineCommit": "f1b8506275d758969c288b2b8ca357e2916db885",
+  "lesson": "J20205",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "2 / 4 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "04bcf220195a5e839772408d777c6b216fbd6fd15e0ed90899e032a922d15caf",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 2,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 4,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "ce40af1b5535a51d0d47274f491d13bd9242e862547ea710b288cfd3b2546422",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 2,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 4,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "57857ca56eddc0a678196b7f63efc30c72e10240b70951296b25365af9669da1",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 2,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 4,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "711245f7b61b7de609a8c22fd905ae7922ea59f067acc6f6778b558db60e03bd",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 2,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 4,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 4
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "185f334f6b93dab5cc6a5c9da9002c3027cbc61e9af2ef792cd60e7f43473873",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 3,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 3,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "7179b604c76cf3de9f7f3febbefd15e14551ef1d51bfad6494d09c010b43fa95",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 3,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 4,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "a7b231240d117652c044ab215c357fc08d6f991ec140e3821dd6616531acf7d1",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 3,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 3,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "c39b30fb74b2ff1953aac456257eb6b7fb0de545e6ae93092972c0d9227b29fe",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:2-1|일차부등식의 활용|38W": 3,
+            "mcq:중2:inequality-monthly-ledger-before-and-after": 4,
+            "mcq:중2:inequality-two-ties-and-separated-order-ranges": 3
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 433,
+    "writtenReleaseCompared": 7,
+    "existingCompared": 178,
+    "comparisons": 364544,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중2:inequality-monthly-ledger-before-and-after",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 1023,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중2:inequality-two-ties-and-separated-order-ranges",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 908,
+        "rejectedWrongChoices": 4096
+      }
+    ]
+  },
+  "independentAlgebraAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 135,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 18,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 18,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 18,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "f920356990a3c27bcc6955b0c500ccdd4ae15a9bc270b65cd230064555a3fd54",
+    "before-balanced.json": "23904c5df7fecb96da4ec6f6b0befba54e1749bc86784adaef689750e76cb877",
+    "after.json": "c62307165bb0b72943b3cb3e76ed686658e91d07967f2059de0151a3f734e6e7",
+    "after-balanced.json": "eefd0db60a5fa24ae0996d7cb6c48daa36f91db888a1541acd4b8a11d2a742d6",
+    "after-old.json": "f920356990a3c27bcc6955b0c500ccdd4ae15a9bc270b65cd230064555a3fd54",
+    "after-old-balanced.json": "23904c5df7fecb96da4ec6f6b0befba54e1749bc86784adaef689750e76cb877",
+    "review-candidate-manifest.json": "6af0f130e0658e25578b1d5eebe96ae4955eb970e067388175e3055b79b36711",
+    "review-adoption-request.json": "e14ba27ddc720192e29da2459ff58c28881284ea48002b3ea881629cb0e46dee",
+    "review-representatives.json": "5ef96d2ff5ac9eb5c1ec3307104d567881b778e08fbf711bcf44eef84eec148c"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-7339594a0f05372c5158129fd20d6a255a3ceb91b0cbb9e4740889b3e3a3da20",
+        "unit": {
+          "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+          "grade": "중2",
+          "chapter": "2. 부등식",
+          "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+        },
+        "familyKey": "mcq:중2:inequality-monthly-ledger-before-and-after",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "69e9c5eeb601650dc51412750c7cdd497944f7df13d74cdd91c870ebcb63d4ba",
+        "proofDigest": "e87292e053b6b737e96ae63810d3c42fbe5a12e1303e90418657b7a60a2c2b4e",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-28c780a666475b8bf941456c56e1697da909c22a02004f4499912f0957acf167",
+        "unit": {
+          "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+          "grade": "중2",
+          "chapter": "2. 부등식",
+          "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+        },
+        "familyKey": "mcq:중2:inequality-two-ties-and-separated-order-ranges",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "78e884f0970d459924282cd03e6ae860ae4138ac36410d0336094c66851108e6",
+        "proofDigest": "32733d38e9eec4b71f9b5dcfe311893ddacb754d420bc7b80ba2fbd302e057a5",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "135790f52a01f498626f17ec7159c37731b85a20d4f2521bf3f30a611a934ea7"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "135790f52a01f498626f17ec7159c37731b85a20d4f2521bf3f30a611a934ea7",
+    "items": [
+      {
+        "id": "mcq-stock-7339594a0f05372c5158129fd20d6a255a3ceb91b0cbb9e4740889b3e3a3da20",
+        "candidateDigest": "69e9c5eeb601650dc51412750c7cdd497944f7df13d74cdd91c870ebcb63d4ba",
+        "proofDigest": "e87292e053b6b737e96ae63810d3c42fbe5a12e1303e90418657b7a60a2c2b4e"
+      },
+      {
+        "id": "mcq-stock-28c780a666475b8bf941456c56e1697da909c22a02004f4499912f0957acf167",
+        "candidateDigest": "78e884f0970d459924282cd03e6ae860ae4138ac36410d0336094c66851108e6",
+        "proofDigest": "32733d38e9eec4b71f9b5dcfe311893ddacb754d420bc7b80ba2fbd302e057a5"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-7339594a0f05372c5158129fd20d6a255a3ceb91b0cbb9e4740889b3e3a3da20",
+        "unit": {
+          "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+          "grade": "중2",
+          "chapter": "2. 부등식",
+          "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+        },
+        "familyKey": "mcq:중2:inequality-monthly-ledger-before-and-after",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "69e9c5eeb601650dc51412750c7cdd497944f7df13d74cdd91c870ebcb63d4ba",
+        "proofDigest": "e87292e053b6b737e96ae63810d3c42fbe5a12e1303e90418657b7a60a2c2b4e",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$8$",
+        "rejectedChoiceMarks": ["①", "②", "③", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "앞 달의 입금액으로 다음 입금액을 표현한 뒤 출금 이후 시점별 잔액을 각각 누적하여 정수 범위의 양 끝을 정한다."
+        ]
+      },
+      "body": {
+        "unitId": "dda70c48-94a2-4802-800f-4b09ceea0120",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "통장에 처음 $18$만 원이 있다. 첫째 달에는 입금액을 만 원 단위의 자연수로 정한다. 둘째 달에는 첫째 달 입금액의 두 배를 입금하고, 곧바로 $19$만 원을 출금하여 잔액을 $28$만 원 이상 남겨야 한다. 셋째 달에는 둘째 달 입금액보다 $4$만 원 적은 양의 금액을 입금하고, 그 직후 잔액은 $83$만 원 이하여야 한다. 이자와 다른 거래가 없을 때, 조건을 모두 만족하는 첫째 달 입금액은 몇 가지인가?\n\n① $9$\n② $10$\n③ $17$\n④ $8$\n⑤ $7$",
+        "answer": "④",
+        "solution": "첫째 달 입금액을 $x$만 원이라 하면 둘째 달 입금액은 $2x$만 원이고 셋째 달 입금액은 $(2x-4)$만 원이다. 둘째 달 출금 직후의 잔액은 $18+x+2x-19$만 원이다. 이 금액이 $28$만 원 이상이어야 하므로 $3x\\geq28-18+19=29$이다. $3\\times9<29<3\\times10$이고 $x$는 자연수이므로 $x\\geq10$이다. 이 범위에서 셋째 달 입금액은 적어도 $16$만 원으로 양수이다.\n\n셋째 달 입금 직후 잔액은 둘째 달 출금 직후 잔액에 셋째 달 입금액을 더한 $18+x+2x-19+(2x-4)$만 원이다. 이 금액이 $83$만 원 이하여야 하므로 $5x\\leq83-18+19+4=88$이다. $5\\times17<88<5\\times18$이므로 $x\\leq17$이다. 따라서 가능한 첫째 달 입금액은 $10$만 원부터 $17$만 원까지 $17-10+1=8$가지이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-28c780a666475b8bf941456c56e1697da909c22a02004f4499912f0957acf167",
+        "unit": {
+          "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+          "grade": "중2",
+          "chapter": "2. 부등식",
+          "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+        },
+        "familyKey": "mcq:중2:inequality-two-ties-and-separated-order-ranges",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "78e884f0970d459924282cd03e6ae860ae4138ac36410d0336094c66851108e6",
+        "proofDigest": "32733d38e9eec4b71f9b5dcfe311893ddacb754d420bc7b80ba2fbd302e057a5",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$7$",
+        "rejectedChoiceMarks": ["①", "②", "③", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "수량 할인 전후의 개당 가격 차이가 반대로 바뀌어 생기는 동률 두 곳을 제외하고, 떨어진 두 정수 구간의 크기를 합한다."
+        ]
+      },
+      "body": {
+        "unitId": "dda70c48-94a2-4802-800f-4b09ceea0120",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "같은 물건을 가게 가에서는 처음 $13$개까지 한 개에 $1900$원, 이를 넘는 물건에만 한 개에 $1400$원을 받는다. 가게 나에서는 수량에 관계없이 한 개에 $1600$원을 받고 주문 한 번에 수수료 $900$원을 더 받는다. 그 밖의 비용은 없다. 물건을 $33$개 이하로 한 개 이상 사고, 한 가게에서 한 번에 주문한다. 두 가게의 총액이 같으면 나에서 주문하고, 다르면 더 싼 가게에서 주문한다. 가에서 주문하게 되는 수량은 몇 가지인가?\n\n① $5$\n② $2$\n③ $9$\n④ $7$\n⑤ $8$",
+        "answer": "④",
+        "solution": "주문 수량을 $x$개라 하고 가의 총액에서 나의 총액을 뺀 값을 비교한다. $x\\leq13$이면 차는 $1900x-(1600x+900)=300x-900$원이다. 가가 싸려면 이 차가 음수여야 하므로 $300x<900$, 즉 $x<3$이다. 따라서 이 구간에서는 $1$개부터 $2$개까지 가에서 주문한다.\n\n$x=13$일 때 차는 $300\\times13-900=3000$원이다. 이보다 한 개 더 살 때마다 가는 $1400$원, 나는 $1600$원이 늘어나므로 차는 $200$원씩 줄어든다. $x>13$일 때 가가 싸려면 $3000-200(x-13)<0$이어야 한다. 따라서 $x-13>3000\\div200=15$, 즉 $x>28$이다. 이 구간에서는 $29$개부터 $33$개까지 가에서 주문한다. $3$개와 $28$개에서는 두 총액이 같아 나에서 주문하므로 가에서 주문하는 수량은 모두 $2+(33-28)=7$가지이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}

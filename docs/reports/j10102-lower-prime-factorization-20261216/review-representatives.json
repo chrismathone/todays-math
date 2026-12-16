@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-569df7a4368e98b823c270e1743b212f2f082607a3d89b2bfe7d39e9eeb7fb42",
+      "unit": {
+        "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소인수분해"
+      },
+      "familyKey": "mcq:중1:divisor-growth-equality-recovers-prime-exponents",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "6247ef014fdaf47fadc1ac4f3bf4e16f88ab484838fe8f611d1fcb1dd2fdaa3b",
+      "proofDigest": "3232cd9f1e6937158d371c4a47ffec9e4d1aa25feaad2f4b6d088537049117a7",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$24$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "각 곱셈으로 추가되는 약수를 새로 허용된 지수별로 묶는다. 두 증가량이 같다는 조건에서 원래 약수를 만드는 지수 선택지의 비를 역으로 구한다."
+      ]
+    },
+    "body": {
+      "unitId": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "자연수 $N=2^a\\times3^b$에서 $a$와 $b$는 자연수이고 $a+b=8$이다. $N$에 $2^{2}$을 곱한 수와 $N$에 $3^{3}$을 곱한 수의 약수의 개수가 같다. $N$의 약수는 모두 몇 개인가?\n\n① $9$\n② $24$\n③ $15$\n④ $36$\n⑤ $54$",
+      "answer": "②",
+      "solution": "$N$의 약수를 만들 때 소인수 $2$의 지수는 $0$부터 $a$까지 $a+1$가지이고, 소인수 $3$의 지수는 $0$부터 $b$까지 $b+1$가지이다.\n\n$N$에 $2^{2}$을 곱하면 $2$의 지수 선택지가 $2$개 늘어난다. 새로 쓸 수 있는 지수마다 $3$의 지수를 $b+1$가지로 고르므로 약수가 $2(b+1)$개 더 생긴다. $N$에 $3^{3}$을 곱하면 같은 방법으로 약수가 $3(a+1)$개 더 생긴다. 두 수의 약수 개수에서 원래 $N$의 약수 개수를 각각 빼면 증가량도 같다. 따라서 $2(b+1)=3(a+1)$이고 $(a+1):(b+1)=2:3$이다.\n\n$(a+1)+(b+1)=8+2=10$이므로 비의 한 단위는 $10\\div(2+3)=2$이다. 따라서 $a+1=4$, $b+1=6$이다. 두 지수의 선택이 각각 하나의 약수를 정하므로 $N$의 약수는 $4\\times6=24$개이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-d6116c5b4dc734ca4ad27bcdf9729a5a885550ee6775f5085878cf6e460688e4",
+      "unit": {
+        "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소인수분해"
+      },
+      "familyKey": "mcq:중1:minimum-prime-factor-swaps-to-equalize",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "eccdc6ac225f90186f9ef6aaf1657671baa5cb324a12362f5153b037bd79d3ac",
+      "proofDigest": "d909a352a11bbbe5cd974a81363bd1b71973f3232f368141ff6092c365a47096",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$4$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "교환해도 각 소인수의 전체 개수는 유지되므로 두 수가 같을 때의 지수를 먼저 정한다. 한 번의 교환으로 줄일 수 있는 초과분을 살펴 최소 횟수를 판단한다."
+      ]
+    },
+    "body": {
+      "unitId": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "두 자연수 $A=2^{2}\\times3\\times5^{3}\\times7^{7}$, $B=2^{4}\\times3^{7}\\times5\\times7$가 있다. 한 번의 교환에서는 $A$에서 소인수 한 개를, $B$에서도 소인수 한 개를 골라 각각 나눈 뒤, 상대에게서 받은 소인수를 곱한다. 여러 번 곱해진 같은 소인수도 한 개씩 고른다. 이 교환을 반복하여 두 수를 같게 만드는 데 필요한 최소 횟수는?\n\n① $16$\n② $3$\n③ $2$\n④ $4$\n⑤ $8$",
+      "answer": "④",
+      "solution": "두 수에서 소인수를 하나씩 바꾸어도 두 수를 합쳐 센 각 소인수의 개수는 그대로이다. 두 수가 같아지면 각 소수의 지수도 같아져야 하므로, 두 수의 지수를 더한 값의 절반이 각각의 목표 지수이다. 따라서 목표는 두 수 모두 $2^{3}\\times3^{4}\\times5^{2}\\times7^{4}$이다.\n\n처음 $A$를 목표와 비교하면 $5$ 1개, $7$ 3개가 더 있고 $2$ 1개, $3$ 3개가 부족하다. 한 번 교환에서 $A$가 내주는 소인수는 하나뿐이므로 초과분을 한 번에 한 개보다 많이 줄일 수 없다. 따라서 적어도 $3+1=4$번 교환해야 한다.\n\n$A$에 남는 소인수 하나와 부족한 소인수 하나를 고르면, 두 수의 소인수 전체 개수가 유지되므로 $B$에는 반대로 앞 소인수가 부족하고 뒤 소인수가 남아 있다. 이 둘을 바꾸면 $A$와 $B$가 모두 목표에 한 개씩 가까워진다. 매번 이 방법으로 바꾸면 $4$번에 초과분과 부족분이 모두 없어지므로 최소 횟수는 $4$번이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

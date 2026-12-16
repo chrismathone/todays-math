@@ -1,0 +1,264 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "괄호 안 두 항에 단항식을 각각 곱한다. 차수가 같아도 문자 부분을 확인하고, 계수의 합이 영인 동류항만 없어진다는 점을 설명한다."
+      ],
+      "content": "식 $9x(3x+2y)-18xy$를 정리하면 한 쌍의 항이 없어지고 한 항만 남는다. 분배법칙으로 곱을 전개하여 없어지는 두 항을 쓰고, 어떤 항끼리 더할 수 있는지 설명한 뒤 정리한 식을 쓰시오.",
+      "answer": "없어지는 두 항은 $18xy$와 $-18xy$이다. 정리한 식은 $27x^2$이다.",
+      "solution": "분배법칙에 따라 괄호 바깥의 $9x$를 괄호 안의 두 항에 각각 곱한다.\n$9x\\times 3x+9x\\times(2y)=27x^2+18xy$이다. 원래 식에 괄호 밖에서 더해지는 항도 쓰면 $27x^2+18xy-18xy$이다.\n문자와 그 지수가 모두 같은 항끼리 계수를 더한다. $x^2$과 $xy$는 차수가 같지만 문자 부분이 달라 동류항이 아니다.\n문자 부분이 $xy$인 두 항 $18xy$와 $-18xy$의 계수의 합은 $18+(-18)=0$이다. 그래서 두 항은 서로 없어지고 $27x^2$이 남는다.\n없어지는 두 항은 $18xy$와 $-18xy$이다. 정리한 식은 $27x^2$이다.",
+      "parameters": {
+        "a": 9,
+        "b": 3,
+        "c": 2
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$9x\\times 3x+9x\\times(2y)=27x^2+18xy$이다. 원래 식에 괄호 밖에서 더해지는 항도 쓰면 $27x^2+18xy-18xy$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 곱을 따로 쓴 뒤 원래 식의 괄호 밖 항과 함께 모아도 된다."
+            ],
+            "errors": [
+              "괄호 안의 첫 항에만 곱했다."
+            ],
+            "scoring": {
+              "full": "$9x\\times 3x+9x\\times(2y)=27x^2+18xy$이다. 원래 식에 괄호 밖에서 더해지는 항도 쓰면 $27x^2+18xy-18xy$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "괄호 안의 두 항에 각각 곱하는 식을 쓰거나 두 곱 중 하나를 바르게 계산했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "문자 부분이 $xy$인 두 항 $18xy$와 $-18xy$의 계수의 합은 $18+(-18)=0$이다. 그래서 두 항은 서로 없어지고 $27x^2$이 남는다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "같은 문자 부분을 묶어 계수의 합이 영임을 표시해도 된다."
+            ],
+            "errors": [
+              "차수만 같은 항을 동류항으로 보고 계수를 더했다."
+            ],
+            "scoring": {
+              "full": "문자 부분이 $xy$인 두 항 $18xy$와 $-18xy$의 계수의 합은 $18+(-18)=0$이다. 그래서 두 항은 서로 없어지고 $27x^2$이 남는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "서로 없어지는 두 동류항을 바르게 찾았다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "없어지는 두 항은 $18xy$와 $-18xy$이다. 정리한 식은 $27x^2$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:65a60a31fbc995842abe7475263013d2",
+      "familyId": "reasoning-m2-basic-polynomial-cancel-like-terms",
+      "familyVersion": "1-25f4960fe031",
+      "title": "분배하여 생긴 항 중 서로 없어지는 동류항",
+      "course": "중2",
+      "unitSections": [
+        "다항식의 곱셈과 나눗셈"
+      ],
+      "logicalKey": "reasoning-m2-basic-polynomial-cancel-like-terms@1-25f4960fe031:{\"a\":9,\"b\":3,\"c\":2}",
+      "contentDigest": "ddbc7a0388036c6e037ea1ce7479fe727c289d4c2c3e3060510602d8456cc11e",
+      "seed": 31,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "각 항에서 문자 인수를 약분하기 전에 나누는 단항식이 영이 되는 입력을 찾는다. 정리한 다항식에 대입한 값과 원래 나눗셈의 값을 구별한다."
+      ],
+      "content": "$(x,y)$의 후보는 $(0,4)$, $(3,4)$, $(3,0)$이다. 식 $(6x^2y-24xy)\\div(3xy)$의 값을 구할 수 있는 순서쌍을 모두 고르고 그때의 값을 쓰시오. 항별 나눗셈으로 식을 정리하고, 정리한 식에는 대입할 수 있어도 원래의 나눗셈을 할 수 없는 경우를 설명하시오.",
+      "answer": "계산할 수 있는 순서쌍은 $(3,4)$ 하나이며, 그때의 값은 $-2$이다.",
+      "solution": "나누는 식 $3xy$는 $x$와 $y$가 모두 영이 아닐 때에만 영이 아니다. 그때에만 각 항을 나누어 문자 인수를 약분할 수 있다.\n$\\frac{6x^2y}{3xy}=2x$이고 $\\frac{-24xy}{3xy}=-8$이므로, 나눗셈을 정리한 식은 $2x-8$이다.\n$(0,4)$와 $(3,0)$에서는 각각 한 문자가 영이므로 $3xy=0$이다. 정리한 식에서 값을 얻어도 원래 식에서는 영으로 나눌 수 없다.\n$(3,4)$에서는 나누는 식의 값이 $3\\times 3\\times 4=36$으로 영이 아니다. 따라서 정리한 식에 이 입력을 넣어 $2\\times 3+(-8)=-2$를 얻는다.\n계산할 수 있는 순서쌍은 $(3,4)$ 하나이며, 그때의 값은 $-2$이다.",
+      "parameters": {
+        "d": 3,
+        "p": 2,
+        "q": -8,
+        "points": [
+          [
+            0,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$\\frac{6x^2y}{3xy}=2x$이고 $\\frac{-24xy}{3xy}=-8$이므로, 나눗셈을 정리한 식은 $2x-8$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 항에 나누는 식의 역수를 각각 곱하여도 된다."
+            ],
+            "errors": [
+              "첫째 항에만 나눗셈을 하거나 $x^2$에서 $x$가 하나 남는 점을 빠뜨렸다."
+            ],
+            "scoring": {
+              "full": "$\\frac{6x^2y}{3xy}=2x$이고 $\\frac{-24xy}{3xy}=-8$이므로, 나눗셈을 정리한 식은 $2x-8$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 항을 각각 같은 단항식으로 나누는 식을 쓰거나 한 항의 몫을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$(3,4)$에서는 나누는 식의 값이 $3\\times 3\\times 4=36$으로 영이 아니다. 따라서 정리한 식에 이 입력을 넣어 $2\\times 3+(-8)=-2$를 얻는다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "허용된 순서쌍에서 나뉘는 식의 값을 나누는 식의 값으로 직접 나누어도 된다."
+            ],
+            "errors": [
+              "약분한 식에 대입할 수 있다는 이유로 원래 식에서도 모든 순서쌍을 허용했다."
+            ],
+            "scoring": {
+              "full": "$(3,4)$에서는 나누는 식의 값이 $3\\times 3\\times 4=36$으로 영이 아니다. 따라서 정리한 식에 이 입력을 넣어 $2\\times 3+(-8)=-2$를 얻는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "원래 나누는 식이 영이 아닌 순서쌍을 바르게 고르고 이유를 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "계산할 수 있는 순서쌍은 $(3,4)$ 하나이며, 그때의 값은 $-2$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:edc5f09541fbf96ec14e05f7d7887f45",
+      "familyId": "reasoning-m2-basic-polynomial-division-valid-input",
+      "familyVersion": "1-73767917d1b8",
+      "title": "약분한 식과 원래 나눗셈에서 쓸 수 있는 값",
+      "course": "중2",
+      "unitSections": [
+        "다항식의 곱셈과 나눗셈"
+      ],
+      "logicalKey": "reasoning-m2-basic-polynomial-division-valid-input@1-73767917d1b8:{\"d\":3,\"p\":2,\"points\":[[0,4],[3,4],[3,0]],\"q\":-8}",
+      "contentDigest": "b199ddb85659bf1f321901e713be9086b5d81baa24529441ee869253cdab939c",
+      "seed": 23,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

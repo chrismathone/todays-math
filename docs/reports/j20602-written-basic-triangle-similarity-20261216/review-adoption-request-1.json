@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "8cf4aad377d5fd666774337846cc9cad040cb82364efca16966a93ee82a12179",
+  "itemIds": [
+    "exam-study:997fde433cef96b202f872cc3d8a93dd"
+  ]
+}

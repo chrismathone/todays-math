@@ -23,6 +23,8 @@ import {
   normalizeCrushAnswer,
   type CrushBlock,
   type CrushState,
+  crushComboPoints,
+  crushManyPoints,
 } from "@/lib/math-arcade/crush";
 import { crushItem, fitsCrushBlock } from "@/lib/math-arcade/crushItems";
 import { RAIN_GRADES } from "@/lib/math-arcade/rainItems";
@@ -139,7 +141,8 @@ describe("계산 블록 판", () => {
     const joined = crushSubmit(start, "3");
     expect(joined).toMatchObject({
       kind: "burst",
-      state: { clearedBlocks: 5, largestGroup: 5, score: 150, maxChain: 1 },
+      // 기본 150 + 한번에(다섯 = 3 × 20) 60.
+      state: { clearedBlocks: 5, largestGroup: 5, score: 210, maxChain: 1 },
     });
   });
 
@@ -201,6 +204,17 @@ describe("계산 블록 판", () => {
     if (result.kind !== "burst") throw new Error("두 묶음이 터져야 합니다");
     expect(result.stages).toHaveLength(2);
     expect(result.stages.map(({ score }) => score)).toEqual([30, 60]);
+    // 둘째 단계는 내려와서 이어진 연쇄 — 기본 30 에 연쇄 덤 30.
+    expect(
+      result.stages.map(({ base, chainBonus, manyBonus }) => [
+        base,
+        chainBonus,
+        manyBonus,
+      ]),
+    ).toEqual([
+      [30, 0, 0],
+      [30, 30, 0],
+    ]);
     expect(
       result.stages.map(({ groups }) =>
         groups.map((group) => group.map(({ block }) => block.color)),
@@ -658,7 +672,8 @@ describe("다섯 단계 · 블록 색 · 섞인 블록", () => {
       clearedBlocks: 5,
       clearedGroups: 2,
       largestGroup: 3,
-      score: 60,
+      // 기본 30 + 30, 한 번에 다섯이 터졌으니 한번에 3 × 20.
+      score: 120,
     });
     expect(count(result.state)).toBe(0);
   });
@@ -905,5 +920,43 @@ describe("계산 블록의 답과 식", () => {
       expect(fewTaken.has(item.answer)).toBe(false);
       expect(ownKinds.has(item.kind)).toBe(true);
     }
+  });
+});
+
+describe("덤 점수 — 콤보 · 한번에 · 연쇄(원장님 12-15)", () => {
+  it("콤보는 정답을 연달아 맞힐 때마다 붙고, 헛입력이면 처음부터", () => {
+    let state = game([
+      [block(1, "red", 1), block(2, "blue", 2), block(3, "red", 3)],
+      [block(4, "blue", 4), block(5, "red", 5), block(6, "blue", 6)],
+    ]);
+    const points: number[] = [];
+    for (const answer of ["1", "2", "4"]) {
+      const result = crushSubmit(state, answer);
+      if (result.kind !== "lit") throw new Error(answer);
+      points.push(result.comboBonus);
+      state = result.state;
+    }
+    expect(points).toEqual([0, 10, 20]);
+    expect(state).toMatchObject({ combo: 3, maxCombo: 3, score: 30 });
+    const miss = crushSubmit(state, "999");
+    expect(miss.kind).toBe("miss");
+    expect(miss.state).toMatchObject({ combo: 0, maxCombo: 3 });
+    const again = crushSubmit(miss.state, "6");
+    expect(again).toMatchObject({ kind: "lit", comboBonus: 0 });
+  });
+
+  it("콤보 덤은 열한 번째(+100)부터 더 오르지 않는다", () => {
+    expect(
+      [1, 2, 3, 10, 11, 12, 30].map((combo) => crushComboPoints(combo)),
+    ).toEqual([0, 10, 20, 90, 100, 100, 100]);
+  });
+
+  it("한번에 많이 깰수록 계단처럼 더하고, 어려운 단계일수록 더 많다", () => {
+    expect([3, 4, 5, 6, 7].map((n) => crushManyPoints("normal", n))).toEqual([
+      0, 20, 60, 120, 200,
+    ]);
+    const six = CRUSH_DIFFICULTY_IDS.map((id) => crushManyPoints(id, 6));
+    expect(six).toEqual([...six].sort((a, b) => a - b));
+    expect(new Set(six).size).toBe(six.length);
   });
 });

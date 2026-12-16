@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T23:44:22.426Z",
+  "unitCode": "J30303",
+  "totalLessonRowsCompared": 512,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-access-consecutive-naturals"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

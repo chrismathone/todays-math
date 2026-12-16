@@ -1,0 +1,645 @@
+{
+  "strict": true,
+  "diagrams": [
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "cd24c37b7e3f4f2939e928116e91e704e0f5076d0b937e0a03ab9b81696c52d0",
+      "svgDigest": "2c4fd278e3d40fbb968f11f615c5e67ed16b85cf56763474adb4968cd22bed51",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "0519e0db9037a1ecc9b0a918ce7bb8bfb7610e215ed1c62748bee6d7594bfe0b",
+      "svgDigest": "03d2c63ffc45c28a3b8ae06bf1544c5757626be5506c87ff8fff7e14d024b0ed",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "1409cd5e3eab240215d120b456ed55975326bee24ed2155499fe2610b3b3a3a2",
+      "svgDigest": "2dd46f76c876ffdf93a17e98f3bbef5d91f8f7904a15f353e034d40a6ba5deb1",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "787fcfe37cc3728c9d6ba73f8013e085c979f906163b955ccbd304e7ce87d99f",
+      "svgDigest": "48ee6b16758cc9b5ce0316235152aa892b2713fb97f56ccc8d7eb156dddf7cfe",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "dc22baae781a1428de17274b0489c839edbd0210a14e3621613b8b5dd2f7ae61",
+      "svgDigest": "2ce00439c9f04f1c2dc776eb41d8fc92dcffc0cfd40a8215a13a52799ec10211",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "fc7e8ecce64b4cd6b9d086aa510361f839e1fa3686ebc2ee80e9093063610153",
+      "svgDigest": "4ff323b5da37d4cc9a1ea63337c0278f8fb7c543903a6f791eeba4e6f7f1b37d",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "93ea787823ee06b917168e3006ff1636e9a07be961d9e2abae2d387c3b99fc60",
+      "svgDigest": "29e6594ec1f7ddf4dc1ebbb11ea39b59e979e671256a0047a87689f737d4ffdf",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "450a133fa85cd49141b2ede9b66a3d8782d720ee2d4f8647617f48073b0de48f",
+      "svgDigest": "81028182cf957d4c0e3f6c1d0aeeeeb605865aa776d76e54d26cae1c73848c07",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "881ac12837eb9b872999d3293c3b5af05fbe7b594664c42ef96ff6c25c4a64dc",
+      "svgDigest": "eab30664baa68350b8567e7a24b74b2fe9332ad4a6de345088d27bc0ff38c19d",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "59efce12bcd7430d5406033338c270ca87ec58dcca984e14f21a3c7742faaf6a",
+      "svgDigest": "259d0a9f83d6eb0c32021748601f1f81eaacbe3135222352641da7ce46826765",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "10b3bc6962105223ac8d920439ac51801f0c9888ef1ad991e3f11c51c213fcf7",
+      "svgDigest": "8a09197b3ef719343f100780c3d34d899bd319bf15d1408abd13553548812512",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "b2380008b0d8975af39fd65c9823a84991676f1f95bd57046dfb1a9581e81c50",
+      "svgDigest": "80a039bb2e01151040e31fd1c5bc428516fc1b2dd520375408983f7b28abd408",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "15ab325cf53c255886b85d5f1260d8dfa0fe5dd956f85f6e7bf3c69b4dc0164c",
+      "svgDigest": "e513424173cef7b4ad38c2d25ee4b4067a016d7d076a8da968fd0d4534b9abb2",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "2d7b7a3aad3fb8d47e9f7604ad8dc7bb4611802d4c63e857ef59c40deb1ea4af",
+      "svgDigest": "c20a52d9e0e42edb2e991b17ecbd0990463c6119d21b619b8da6c8484d7e744b",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "386a85b23ed49fd03933e720771c52de2ca67d4df4e2e845195c078bcef4938a",
+      "svgDigest": "6312e8997aeef36e0e5a16d80ddaea9c41b4641b7f05863db7e1f102cf67a3cf",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "62900904d1814b7ff0d486b057262de9830d065b133dee6a4bffe0c4122cda8c",
+      "svgDigest": "b5218cea0a64b6c149cf1ff14430f8aa592fb305ce5d8311c1c5960a515f53bc",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "35ccb846609439b4ec7a8a4790aafe62af5e18aaa3a548bf7027087a5079b4f5",
+      "svgDigest": "267dd76ae76409e0e3ef1123332fc4b27cff5eac0714e3ebdac9b42bdeb01643",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "5e1fa0d33fe2b34e4876585331af4bda4e45e4695af69d8a79986ad410605532",
+      "svgDigest": "24a4a0b4f6d2cb5c4d9b6fd66f30df411c1730bf0ea26549429242362343581f",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "3267b89d36bcf7723c43557a84db537d093deb0b8a58073b6f87275094958a19",
+      "svgDigest": "752ef89591ce812d9f3cbdf02e8a198b9119234826b0e2eb27cbe799f07e6e15",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "ffc29de2039226b86992bf902314d55914a1297e33f0e1d89a1b5e665f8e4b80",
+      "svgDigest": "8cf577709ad9aad7b31c9378956b8c78e65f79da2bf79d169ac6b98da361f98b",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "9c816674e2dbc2bfd8965e0b9eafccb8ae4986f957bdeaaafe7506599830132b",
+      "svgDigest": "84c83b24fa76deb9588cf6472043f4b24be805c93c8d608f84e0f1605ee29bf4",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "89e48abca51758c468919df201bd098e77e4fc37d5129cb8d6507d1413f97f51",
+      "svgDigest": "d9a79c103d3c84e8de4bcad9fb5ffb4f00eb27f47995a2026d37fa988c878813",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "643fb80da0a07e1a0d3fa07c1811d27b39ba28be604d65459f47ed57db6a20db",
+      "svgDigest": "b06d6c6427d942127d02205475f9b69cfd8bd10af0de5390a6235a7f8486db53",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "d20b920b12d8c913c239f7a88df91958a840c7cb80e70b2323321a87789b6dce",
+      "svgDigest": "eca7f80049d4eb285705e39ef19008eec09352aa9df20e8d1f46de15164e95b3",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "8d7c78940636b80610f3675efffbff5d18af35634727c12af913e1eefadc7b27",
+      "svgDigest": "7f91afe1f8171561ee04ba2a860eb04f89d9280871630891cafef6a408c2e808",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "791777532b7cd2360e95e71a71b9e8fdf8485e08e8f15a419f6aa2b16a56d2f9",
+      "svgDigest": "47fcdd7563b330052436ed9a24fe6a0050fdf12f3f7b97f649b5465ee4eccc13",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "b19d22a153f9b0720f50eb884fa92f2d7a60d1a2971ae1830afd436d7d68b5ed",
+      "svgDigest": "af37a6fbed5499605b9dc9832241015fa1e996fb1a6de7496fbca2b6fa806d5b",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "fee5f4387882e61746761bd60c05e2c1c485182e393f7a6790512eccb0d338e2",
+      "svgDigest": "d469eb6793215cbdb4decd6278e98c068ef51368e2feb3bc0f34c49531ab2372",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "2ba70a75f4af107a57dca3392e80dabcf0874bafaf5264dda455ade94ac24102",
+      "svgDigest": "b529c2659952a78b9ee9fcc2e2abd11203eb1d06b8ee4da8abf773d7b33f31c0",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "d0a8bca21e96a29c4adc291aca0874d447024f62cdba02a80bd4a09813570bed",
+      "svgDigest": "01a6fe4aab1b89a58d76c9217a5437062f4e8f37a6eb7d06144250cd8c8db3bd",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "98165503652bfedd6e425d9336b3558d2a744db9dcc4bed6a255b296e7e6dcfd",
+      "svgDigest": "0b99375b58c681d822a9a68cbe1a7125ba613f39e722cc298696b0724824812e",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "3ebfd1de17cc38db65bf4f6db182ac2a76a67d38c3d3e48bda2a53f8f5b8f037",
+      "svgDigest": "31bc146abc546030982b281b5f7cb5bbfda9dde01b51f14454ea8f39fb85bf7d",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "679a481b9ffa98dd62a8921f7e2f53708f92265bfe93636482a0c20b3c22f611",
+      "svgDigest": "01157451e69c6fe0a512b3609ef90b0367e8baf6bfae8b95e48df73d811f0014",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "c6f8597d0ee6e388632791a8919183919f5723aa69c72cb92680fd6abc743cea",
+      "svgDigest": "bcc77fa56bd86e7e2111f42e3f8f3b97c4d7e22a0e6f36e5bd029c67b31cf736",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "9d0f88bb9507289ec49d757590abaa086807dd68173f8b0ae1823295a6dbf506",
+      "svgDigest": "189519c841db65e5b4d1f7d48603b08ed06436eb71f2034e1ee7f4811cf9c780",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "de71f50edc4202aac2f98c6c6764fb20ef1b83ce389aceccb32c8d467c9b76b3",
+      "svgDigest": "b8a1463d838587a66b30740c502bf9db52c00d55a24015bc1595e860f1c0ca2f",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "a3487ac01989d5752571287aff04f82a9b9d3d36d025e024025560de2eb0ad06",
+      "svgDigest": "8a5eb38872288be1ceec7e249c5325321cf3ace5282af766a1ecf9650867fefb",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "9139c4aa59017441f5f04e5989002c56cc42784c851c2ebac7b83b1998283756",
+      "svgDigest": "ae715deb06cef42491180d97e3ff31d97c3f709c20d8e3e4d5e1d4d66e4a4a38",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "e07e71150fa44762c9d53319ed7de943d8958a84688ce2dcedac01f6f84072bd",
+      "svgDigest": "323dfd2fc94562561efb909c7bf5ac5eafc96f109f7836a86dbdb3adf0d38176",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "7a858b7cd6168b88e93284a74f3909704c8c6acf1a31f63f6be6f49d8871bb51",
+      "svgDigest": "a991ef5b1534eca7eab816f7a30a10e63bed40557e905b55ae29b453de5aa1ff",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "0e0fe4427c89e1cac901c03b28fe56530ad71ac4dbcfe291ecf53549011837fb",
+      "svgDigest": "49ca65f0a613ed37f991b1e9eff2442b6c137700165aff186188c18e30b0e60a",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "d57cb9745ae078d10227da03122bcd46dc82680a3b9e30cfce8162e7adf3548b",
+      "svgDigest": "56ca47452ae0237f6ec3481eed032a180a03537cfe4588590c434519d18b5f7d",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "0137a22757a4baab7e04c325e75559761c4debacd70927c488310d3ef88e996a",
+      "svgDigest": "fb4922c0abee7fa1bce2793cfd50e0e47a1cc2545e10282aedc9f04e558ad36e",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "specDigest": "3896ce2f54d058d66f15939ac53180f0318165d2b59e17fe109e9b86d2a1b8af",
+      "svgDigest": "0c8ca088fff02991b7ac8f4551d6a72ec9eaecaa6f709a3578fad040dfc51381",
+      "names": [
+        "A",
+        "B",
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-strip-unseen-intersection",
+      "specDigest": "923123d293a5b39300f78c3f00a12c9d8858aea1a7e33fca82dd7a8815c005a8",
+      "svgDigest": "9d8b0ce348b684c20782eef957afc2d6f8507cdf5088a50ff65ba36dfbd3402f",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "lines": 4
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-strip-unseen-intersection",
+      "specDigest": "9d5a7fe6e7e9a5e87eed64dc3d44612840c5bd2b899ff8ba3084822488c3bb01",
+      "svgDigest": "c130c8a99106e8f2e1a481c66f1067e83d1ebaa1bebdcd1d150b6f96a58c2d3d",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "lines": 4
+    }
+  ]
+}

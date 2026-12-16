@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T06:06:13.108Z",
+  "entries": [
+    {
+      "id": "mcq-stock-15c4d208a0064710f5b1d8ac149f1f98d5a540f6e677832bda14b943dac13517",
+      "candidateDigest": "4f9c3e1da5be5575cc8ed5a347d14fa02d24d39a773373a71b9b21ce26fbd76c",
+      "proofDigest": "6366b86587e7f24ddc85b21c9a23afbef4254f9ed8b7f0f02d653bfa7b821741",
+      "unit": {
+        "id": "0164d4c6-beaf-4496-bb44-bf8b82946613",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 나눗셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-split-a-fixed-volume-between-two-capacities-with-a-fixed-bottle-count",
+      "familyVersion": "1",
+      "seed": 970827896,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-168bbda9d257782f0ef4e1a9e6aae33ab5e9b194c74e5240e5b2c7dabf21829c",
+      "candidateDigest": "aac7983c48df949520fd79b3bd6d0d0f405d92e59fb19bf0a2b373653d80aea5",
+      "proofDigest": "ee45aa5938c8fe48015ca39f04124ecad23e5351786c083e4c6a15363195d83e",
+      "unit": {
+        "id": "a0a58e33-01fd-4f33-af01-6d85e8e28624",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수와 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-distinct-swapped-input-output-points-on-a-single-parabola",
+      "familyVersion": "1",
+      "seed": 83718327,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-213240181aeb20bffc88e150ed7d23e4f8f03f8db55e4b9447a7f31c3b99ea74",
+      "candidateDigest": "3cef4cded677c3dd05b41937b45d87ac5a5d9ab9ee36170a25b10cef871b707e",
+      "proofDigest": "4831feb254363cd136dff2cfdd17023ff1ec9ab98cf340c763d16f42ed7f0db5",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-recover-board-width-and-spacing-after-splitting-one-row-into-two",
+      "familyVersion": "1",
+      "seed": 290847242,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-3b42d2566513af523a9b8248640d88654eac3b8ff9a3abfa43a80561ecfd07c1",
+      "candidateDigest": "c5f1d89f4562b33b07ce40a3eade693dc1d1bbd8e5c334a2270e2249633efd18",
+      "proofDigest": "63086abeca5d9928a1ca746926749d474ce9d6f498aa946033d89e989eee70bf",
+      "unit": {
+        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-recover-riding-speed-from-swapped-segments-and-a-time-gap",
+      "familyVersion": "1",
+      "seed": 1272738239,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-5abaf353a2fd8450d353cc0563063499c376333f8c0f8fa953c49e9e6fef4bfd",
+      "candidateDigest": "557377f362a1a95ad273bcb681aa835c7a32dd9a098fbf12d75203f133d3003b",
+      "proofDigest": "35179dc46fe710c0ba394c11aa4b7e92ed2c4d980099a57af759d89a25d8a294",
+      "unit": {
+        "id": "c1fe36b6-8f97-46e5-be13-f022636211f8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "부등식"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-positive-integer-pairs-from-correlated-sum-and-difference-bands",
+      "familyVersion": "1",
+      "seed": 157746438,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-5ae035f4437d62dfedaa27bb260788bde4cea9320b0909cf0e96b97fc1e1b2c2",
+      "candidateDigest": "b4c558ba1016ed8148090013cb0077c431902f54d03e7ccf833f985dc58469ca",
+      "proofDigest": "bea6f3df735336fbe8ac61bb6a3a4e43e0f965c63fe5d5e020aa9eedbe4383e4",
+      "unit": {
+        "id": "74103a7e-ab11-4103-a171-3cb2bbabbbeb",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-sum-of-integer-solutions-on-two-branches-of-a-linear-absolute-inequality",
+      "familyVersion": "1",
+      "seed": 1313176762,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6415c93aa0643677eb444e1e9238bb1344b2b8ad873011a9a3f86d65e71e8eb5",
+      "candidateDigest": "fe9d94bde54450706e2c87d13c499bf8d4b212a8162254fe8267a9c675beeb14",
+      "proofDigest": "06f1d6b0f0e7ae460916b86b1ccaef6057e7abe57dd65e67202e68b9faeeacaf",
+      "unit": {
+        "id": "c1fe36b6-8f97-46e5-be13-f022636211f8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "부등식"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-card-pairs-that-describe-the-same-integer-range",
+      "familyVersion": "1",
+      "seed": 150669427,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-7688ba4ad510fd27b0636e9edea005efa384d1bf9bedf43828c0760276273190",
+      "candidateDigest": "e1c41b3904799d284b70ffa6df77cb3dbbb9e50719012812cea690a9047f07ad",
+      "proofDigest": "c9441d66261eac77a1e18639c582c0eae4539a178586f2e8a5edc713aa3ef30c",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-recover-two-digits-from-mirrored-place-value-readings",
+      "familyVersion": "1",
+      "seed": 794427184,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-86a4a6c036865865bd6cf251bb3bcecce6ff16f93f9af4a28f1b1fcf3e6b2506",
+      "candidateDigest": "1fb740bd1515bbc82e69a15e2543804da2df05ae36b31bf6149d94dc8db98bf1",
+      "proofDigest": "e902e29f95e75c12029f39304a7c9dd2296ab73e3f27d3dec31ede8d0ac1bf94",
+      "unit": {
+        "id": "74103a7e-ab11-4103-a171-3cb2bbabbbeb",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-same-parameter-yields-a-fixed-gap-between-two-solution-counts",
+      "familyVersion": "1",
+      "seed": 1567194846,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-a4dafdb2384de1185db8b3534b6cb2b77728229d7d6de137cac8ed81cc478014",
+      "candidateDigest": "fc8d22ddedd6996e7eded0294451eebc181f735c5586a4e564c37135ef648dfa",
+      "proofDigest": "4321fa4c9a41c10fa4161af5e55be54d165547c49d2c6c32904fda9caf70e3af",
+      "unit": {
+        "id": "0164d4c6-beaf-4496-bb44-bf8b82946613",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 나눗셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-equal-nonzero-remainders-with-a-common-rational-cup-size",
+      "familyVersion": "1",
+      "seed": 1527172252,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b33675015c76ec673fdd1d2ffd42550e4bcf8697789e6eab5d9b3ab1e2969628",
+      "candidateDigest": "2a0826e1cd933435bfc44febb45d6d180bfb733b84eaafbaf82e3df0e90c75f5",
+      "proofDigest": "3092f364e579062f1c95bddba13feb17d788430653cf57e06a45a87cb7710307",
+      "unit": {
+        "id": "a0a58e33-01fd-4f33-af01-6d85e8e28624",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수와 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-recover-quadratic-scale-from-equal-successive-height-ratios",
+      "familyVersion": "1",
+      "seed": 801089365,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d2be5aa6da745134ff77a49c3fb956ffd14f030002f47686fc5b2a7643057aeb",
+      "candidateDigest": "00313775c4d208122f9f73b3b3d15ae67469b7bad86e12201a78087e3856eea5",
+      "proofDigest": "ed666e547f46457dc59093f1b10dc33f40fe62f846e725447f5d470cede07c48",
+      "unit": {
+        "id": "0164d4c6-beaf-4496-bb44-bf8b82946613",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 나눗셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-minimum-quotient-gap-after-the-divisor-changes-sign",
+      "familyVersion": "1",
+      "seed": 1674462655,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d53ee428d35f623812ce8bab73146418444b50dbbf60c63bf10e7e4423f6877b",
+      "candidateDigest": "5e099102227e8ae2f3bd6ae4847b5972bb531b53d69908069a5996a29b525c4e",
+      "proofDigest": "51e6a785fee7bb640d53d15e20064dced9766bfc6000927e175b13906d0b549a",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-recover-odd-grid-row-count-from-exactly-one-even-index",
+      "familyVersion": "1",
+      "seed": 1561326630,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-dfa8252a76cacf87c8be538034db261e862b49f9f47a26ca5ffec22c5ab827f5",
+      "candidateDigest": "058875c9f8012f1d3e7f62d2eb87d2746483b81d0a317af7d8d5c2eb840df91c",
+      "proofDigest": "7da0fa412f62a2b7b6302dd361391ca6c26692ba6af942553f4026b6e4c1d160",
+      "unit": {
+        "id": "a0a58e33-01fd-4f33-af01-6d85e8e28624",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수와 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-use-two-intersections-with-an-input-scaled-copy-to-recover-the-graph",
+      "familyVersion": "1",
+      "seed": 1691921300,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e821ea698c89e894b01df438380691bc03aa10b02d359da33266444931a4c1f8",
+      "candidateDigest": "de498cdd335731bfe482aeae351144c9fd1eda67473e72b0e8cf566f5d71d7cd",
+      "proofDigest": "fd5ece4a63d3bb23e6e5df5b8ba9f44a6fd08f2016be1c6f28d4300bda4cc213",
+      "unit": {
+        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-recover-first-draw-from-two-different-refills-and-a-retained-fraction",
+      "familyVersion": "1",
+      "seed": 1469419141,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ef7f04f8da17a53a7b62d861f3a698b1b7c69f15d2de0cff61bfbe95e96e87fe",
+      "candidateDigest": "a4ed63a9d2fed600bc57440b0d26a451ddbaf79d8e656766ce8dbd9ee9da80ad",
+      "proofDigest": "28701ae8b3d24d73f99124adfbffd341c21d04b87428f8626933347b65279e9b",
+      "unit": {
+        "id": "74103a7e-ab11-4103-a171-3cb2bbabbbeb",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-fit-a-linear-inequality-solution-ray-inside-another-and-keep-a-point",
+      "familyVersion": "1",
+      "seed": 880145279,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f3de8734c7367d86571bbee2bef0ecfe6d1d8238162ae3428dd71eb9999a0198",
+      "candidateDigest": "beab7a3b74ead084be28209bd401bfc931f9b58c4a776c98a431f8995f0d77b5",
+      "proofDigest": "ec74666c0aa195cb4a8572633da1090eaa4f7a8414e106b04a228de7322d09ff",
+      "unit": {
+        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-recover-group-awards-from-a-size-dependent-rate-and-a-group-bound",
+      "familyVersion": "1",
+      "seed": 710953596,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fb0b970a067199e66a7cc222c269310df68882b9a1cef6c91a9741c04a48ec93",
+      "candidateDigest": "f02cea68051b154a0d99fa352c429f63f731c1b19a12ac03a4b2c9c535541d58",
+      "proofDigest": "a8ab88a8c7aab3aa3b25fb5d69eb552193d751414575a80e8414b6a39d8aa8aa",
+      "unit": {
+        "id": "c1fe36b6-8f97-46e5-be13-f022636211f8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "부등식"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-largest-universal-margin-from-the-smallest-integer-gap",
+      "familyVersion": "1",
+      "seed": 997728247,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "4926c8e700f74679349f241af66394db0046b5553e71c521e94969470e7d2bf6"
+}

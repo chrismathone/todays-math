@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint",
+      "reasoning-m2-lower-circumcenter-select-on-bisector"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "46a3221dca3f4370ac4d5f6fd44a52ed555d538c9ff9537a9f8b13ffe85fee3e",
+  "itemIds": [
+    "exam-study:d6812056778def345553168ac1a53e83",
+    "exam-study:b2d63116994f812ff49d293bdb87c330"
+  ]
+}

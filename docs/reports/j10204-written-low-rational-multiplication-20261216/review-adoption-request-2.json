@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 11,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-multiplication-scale-and-offset-order"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "5db67266672f9d3052edcf7df2b6105a5e2f478aede7040847f11f3840baeb75",
+  "itemIds": [
+    "exam-study:796795be199db848fa47fb87d2df9b5f"
+  ]
+}

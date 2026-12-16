@@ -1,0 +1,14 @@
+[
+  {
+    "id": "mcq:중1:stem-leaf-unit-key-and-digit-carries",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "c2d1ad6552cf5011abd30475cfa8a1f821e3c83d0949dc4c2dc62741b5446597"
+  },
+  {
+    "id": "mcq:중1:stem-leaf-forced-ranks-across-views",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "c434f6ff8e90e7b5c4be9049d9f042b1948a6cdbdd6f77cb7b0af7435d27d359"
+  }
+]

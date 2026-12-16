@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-system-distribution-sign-repair",
+      "reasoning-m2-basic-system-isolate-after-collecting"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "9ccaf7fa5491b85b3538bfcedd72b3be37784ab0a76fc6d818f32004bb58e0d9",
+  "itemIds": [
+    "exam-study:67f71c500053d467f8003a593d2a11e8",
+    "exam-study:1438e88d44f6fc859bbad639bd2ef707"
+  ]
+}

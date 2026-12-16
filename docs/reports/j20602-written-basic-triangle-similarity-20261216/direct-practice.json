@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "reasoning-m2-lesson-c-sss"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "e3040903cd50b5bdd0a844b123ceb66b15a5c5c948c9f28ca8012ac7d8bffb82",
+    "counts": {
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order": 4,
+      "reasoning-m2-basic-similarity-sas-audit-angle-record": 3,
+      "reasoning-m2-lesson-c-sss": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+      "reasoning-m2-basic-similarity-sas-audit-angle-record",
+      "reasoning-m2-lesson-c-sss"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "reasoning-m2-lesson-c-sss"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f9544d351af59632b227a6bd9bec0272c0cc4fd75f97579e56103605da7a379a",
+    "counts": {
+      "reasoning-m2-basic-similarity-sas-audit-angle-record": 4,
+      "reasoning-m2-lesson-c-sss": 3,
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-similarity-sas-audit-angle-record",
+      "reasoning-m2-lesson-c-sss",
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "reasoning-m2-lesson-c-sss"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "cb8097dc5b5757cd32ee348e76eba83c8006695ef5a42ac4f4045716dffb4f92",
+    "counts": {
+      "reasoning-m2-basic-similarity-sas-audit-angle-record": 4,
+      "reasoning-m2-lesson-c-sss": 3,
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-similarity-sas-audit-angle-record",
+      "reasoning-m2-lesson-c-sss",
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "reasoning-m2-lesson-c-sss"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f99dc71b23c74b3e8cb1fdefe507069915943344782b2b848b07f457ced47a17",
+    "counts": {
+      "reasoning-m2-basic-similarity-sas-audit-angle-record": 4,
+      "reasoning-m2-lesson-c-sss": 3,
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-similarity-sas-audit-angle-record",
+      "reasoning-m2-lesson-c-sss",
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "reasoning-m2-lesson-c-sss"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b8b6e9afe373e0f2d85128eab532693a4876fcc6d0b74528c1d748ab3f2c5467",
+    "counts": {
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order": 4,
+      "reasoning-m2-lesson-c-sss": 3,
+      "reasoning-m2-basic-similarity-sas-audit-angle-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+      "reasoning-m2-lesson-c-sss",
+      "reasoning-m2-basic-similarity-sas-audit-angle-record"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "reasoning-m2-lesson-c-sss"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5732b70ca9c7b125e14f0913cbb13b46423439601674e91bd5db67b133a1ebd5",
+    "counts": {
+      "reasoning-m2-lesson-c-sss": 4,
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order": 3,
+      "reasoning-m2-basic-similarity-sas-audit-angle-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-c-sss",
+      "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+      "reasoning-m2-basic-similarity-sas-audit-angle-record"
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "releaseCount": 539,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 5,
+  "existingCompared": 151,
+  "comparisons": 309248,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:stem-leaf-unit-key-and-digit-carries",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1021,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:stem-leaf-forced-ranks-across-views",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

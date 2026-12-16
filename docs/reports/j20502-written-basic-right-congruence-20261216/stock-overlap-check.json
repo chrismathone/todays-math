@@ -1,0 +1,210 @@
+[
+  {
+    "unitCode": "J10502",
+    "totalLessonRowsCompared": 237,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 2
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J10503",
+    "totalLessonRowsCompared": 190,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J10505",
+    "totalLessonRowsCompared": 374,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J10507",
+    "totalLessonRowsCompared": 612,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 2
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20501",
+    "totalLessonRowsCompared": 345,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20502",
+    "totalLessonRowsCompared": 303,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20503",
+    "totalLessonRowsCompared": 258,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 2
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20504",
+    "totalLessonRowsCompared": 609,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 4
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  }
+]

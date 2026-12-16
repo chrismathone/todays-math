@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T23:10:24.273Z",
+  "unitCode": "J30701",
+  "totalLessonRowsCompared": 324,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-access-signed-spread"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-spread-zero-and-both-sides",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-basic-center-rank-and-total",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

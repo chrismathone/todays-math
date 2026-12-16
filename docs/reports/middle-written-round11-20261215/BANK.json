@@ -1,0 +1,104 @@
+{
+  "observedAt": "2026-12-15T07:33:09.518Z",
+  "isolation": "repeatable read, read only",
+  "eligibleStatements": 336,
+  "unclassified": 0,
+  "cells": [
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "기본",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "응용",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화하",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "bankRows": 0,
+      "distinctBank": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "reasoning:8ee1f92ad9fed796b02858b0c50d44109a7fc1516ac335a34c93021a65269e07",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:81cb070e51dcc04247a3607bb06762dd65a9731f5f280ee7d89976e0529377b9",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:834c9165597c467d1e28340c8bb9e456ab57e17844d08d5a29742ae00e8e917c",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:76f0bd8edcebf5c71a427bc99fcf3ab65ff6122c7492dec5a25a479908090615",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:d6a112fd5f816e3fa3634fe4389685ee256b7c946f1602c9936dcf6ba0ef6d73",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:75a17292e0bb4949cec5df72136e7b71a24c93deb4f79f14ca0926235afd0380",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:d43d73f55fc76d9ab5dc6c6da9b05040a0bdf143856fddd2b55ac346a4fb75cc",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:692390966a4aff02e4c304f561141c09363e97583b34eeef0e689a1469b8f777",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    }
+  ]
+}

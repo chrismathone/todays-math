@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": ["reasoning-m1-lower-gcd-common-divisor-list-inclusion"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "eb91fffee125f8ff7fe1c968934320182dfe80e5df275e02b6a19e855584521f",
+  "itemIds": ["exam-study:14fd9580566da7151b56cbf435a3eb6f"]
+}

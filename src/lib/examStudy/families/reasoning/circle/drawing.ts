@@ -7,9 +7,20 @@ type Bearings = Record<"A" | "B" | "C" | "P", number>;
 const radius = 150;
 const rad = Math.PI / 180;
 
+// Trigonometry can differ in its last bits between JS engines. These
+// coordinates are part of the versioned figure specification and its digest.
+const drawingNumber = (n: number) => Number(n.toFixed(8)) + 0;
+const drawingPoint = (x: number, y: number): Point => [
+  drawingNumber(x),
+  drawingNumber(y),
+];
+
 // v2 measures angles counterclockwise, but the page's y axis points down.
 function position(angle: number): Point {
-  return [radius * Math.cos(angle * rad), -radius * Math.sin(angle * rad)];
+  return drawingPoint(
+    radius * Math.cos(angle * rad),
+    -radius * Math.sin(angle * rad),
+  );
 }
 
 function foot(p: Point, a: Point, b: Point): Point {
@@ -17,7 +28,7 @@ function foot(p: Point, a: Point, b: Point): Point {
     dy = b[1] - a[1];
   const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
   // Project onto the whole line. Exactly one of the two feet is past B or C.
-  return [a[0] + t * dx, a[1] + t * dy];
+  return drawingPoint(a[0] + t * dx, a[1] + t * dy);
 }
 
 function scene(bearings: Bearings, D: Point, E: Point, pastB: boolean) {
@@ -31,7 +42,11 @@ function scene(bearings: Bearings, D: Point, E: Point, pastB: boolean) {
     dy = outside[1] - a[1];
   const scale = 17 / Math.hypot(dx, dy);
   const rim = (angle: number) => ({ type: "on_circle", circle: "disk", angle });
-  const label = (text: string, dx: number, dy: number) => ({ text, dx, dy });
+  const label = (text: string, dx: number, dy: number) => ({
+    text,
+    dx: drawingNumber(dx),
+    dy: drawingNumber(dy),
+  });
   // Allow for the lean of AP at the height of the X label.
   const lean = (p[0] - a[0]) / (p[1] - a[1]);
   return {
@@ -52,7 +67,7 @@ function scene(bearings: Bearings, D: Point, E: Point, pastB: boolean) {
       P: rim(bearings.P),
       D,
       E,
-      end: [outside[0] + scale * dx, outside[1] + scale * dy],
+      end: drawingPoint(outside[0] + scale * dx, outside[1] + scale * dy),
       X: { type: "intersection", segments: ["AP", "BC"], dot: true },
     },
     circles: { disk: { center: "O", radius } },

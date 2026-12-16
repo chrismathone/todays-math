@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "5036b4a5e562f64739bb82c19748174baae8b49a856c9bf8f812750698565398",
+  "itemIds": [
+    "exam-study:ca1290c160b5a2a40b40d3b316fd15a8"
+  ]
+}

@@ -184,13 +184,13 @@
 
 학생 목록은 지점 권한과 반 소속을 검사하는 `/api/branch/students`로 읽으며, 반 선택기는 운영 중인 반만 받는다. 실계정·실DB 검증과 구분한 예시 데이터의 폭별 화면·동작 검증은 [수정 보고서](../planning/tracks/reports/branch-accounts-fix-codex-20261019.md)에 기록한다.
 
-### 기출 대비 자작 연습 — `/exam/practice` (2026-10-18)
+### 기출 대비 연습 — `/#exam-practice` (2026-12-15)
 
 2026-12-13 작업트리의 초3~중3 ‘서술형 추론’은 학년·교재 차시·개념을 고르고 기본부터 심화상까지 한 난도, 심화중·상 묶음 또는 전체를 선택한다. 연산은 제외한다. 개념별 유형 수는 고른 난도에 맞춰 표시하며, 연결한 유형이 없으면 다른 차시나 난도로 보충하지 않는다. 선택한 유형마다 한 문항씩 만든다. 같은 유형의 다른 조건은 ‘유형 직접 선택’에서 여러 문항으로 연습한다. 학교별 요구 충족이나 실제 정답률을 추정하지 않는다. 풀이를 펼치면 난도 근거와 부분점수 기준을 함께 확인한다. 구조화된 한 문항짜리 채점표는 기존 서술형 풀이 공간과 교사용 채점표 지면에 연결한다.
 
 시험지의 수량 부족 안내에서 ‘같은 차시의 서술형 추론 문제 보기’를 누르면 차시만 가져온다. 생성과 인쇄는 문제은행에 저장하지 않는다. 문제은행 권한이 있는 승인된 원장이 결과에서 문항을 선택하고 ‘검수 대기에 담기’를 눌러야 선택분만 보관한다. 시험지와 교재에 쓰려면 별도 검수 승인이 필요하다. [난도별 공급과 남은 공백](../reports/descriptive-bank-foundations-20261213.md)에 생성 목록과 문제은행 재고를 구분해 기록했다.
 
-현재 진입은 `/exam`의 [ExamStudyEntry](../../src/components/exam-practice/ExamStudyEntry.tsx)이며 독립 경로의 `AppChrome`을 유지한다. `UnifiedWorkspace`의 새 메뉴나 기존 시험지 만들기의 저장 문항 필터를 대체한 것은 아니다. [ExamPracticeWorkspace](../../src/components/exam-practice/ExamPracticeWorkspace.tsx)와 [CSS](../../src/components/exam-practice/ExamPracticeWorkspace.module.css)가 조건·문항 검토를 소유한다.
+수학 작업실의 `기출 대비 연습`에서 연다. 공통 셸이 메뉴·검색·계정·여백을 관리하고 [ExamPracticeWorkspace](../../src/components/exam-practice/ExamPracticeWorkspace.tsx)와 [CSS](../../src/components/exam-practice/ExamPracticeWorkspace.module.css)가 조건과 문항 검토를 관리한다. 승인된 원장의 기존 연습 권한을 확인한다. `/exam/practice`를 열면 검증한 학년과 차시를 작업실로 전달한다. `/exam`의 연습 링크와 시험지 수량 부족 안내도 같은 작업실로 연결한다.
 
 - 조건 `.85fr` + 결과 `1.15fr`, gap 24px이며 named container 860px 이하에서 쌓고 420px 이하에서 세부 조건을 한 열로 배치한다. 공통 제목·토큰·44px 조작·초점 표시를 사용한다.
 - 검토된 학교·학년 범위와 일반 유형 선택을 구분한다. 일반 유형에 입력한 학교 이름은 수학 조건을 바꾸지 않는다. 학교 자료의 확인 범위와 완결/기초 요소/확인 전/미제공 요구를 표시하며, 실제 난도 보정이나 학교 전체 대응률로 설명하지 않는다.

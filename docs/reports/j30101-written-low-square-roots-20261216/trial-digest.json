@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-lower-roots-compare-squared-card-counts",
+      "generationDigest": "f0c94fa4e8a12cbbb3f5165b5c262106f8e55615090fce3ec2892ab332aa53e9",
+      "contentDigest": "74671901486f420b4eb925ea3725c808aa9afae88a74d17d6e5be5b93094cd67",
+      "rowDigest": "dc0ecb9d2c7d758148d8a1263a6a212f5fd450b9014cf83751f43e0c28ab94bc",
+      "stockId": "reasoning:effe18791d04194b1aafdc4c3672d8cff77982e2f47dd3453214c778de6b798b"
+    },
+    {
+      "familyId": "reasoning-m3-lower-roots-middle-distance-reading",
+      "generationDigest": "c21d91ee73d4e98dbf4389de27f9e9867e35f602e83594dda35d62a7c63f961c",
+      "contentDigest": "e11a16255ebce5c7463ac78fb0db0d124669ebcbcc8782102707816db7dc6cd4",
+      "rowDigest": "496929eb634fde7646bc77c97f0db3babba436f976e61d7ce7fe75dbf942424d",
+      "stockId": "reasoning:e312d1eb76265d7c03463c8b758b4b1aed033ec22608f591badae31c1dd0efc9"
+    }
+  ],
+  "digest": "32b27ba16f2c9d523be24bd974fc57c86910eb5ca610a8ceae4783b982354b26"
+}

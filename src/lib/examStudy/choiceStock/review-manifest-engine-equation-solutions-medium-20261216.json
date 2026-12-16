@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T01:18:58.314Z",
+  "entries": [
+    {
+      "id": "mcq-stock-11ed6c35a9af4f27058bd0eb9749e4aabce2ae4f93c275f6b95cffa8606efc53",
+      "candidateDigest": "0a59ab978c2b9b91c7b6fa4cb42453bbd473e44599a8025f54a140198bb86bd2",
+      "proofDigest": "4fabfb6811188704af0848ef592fff09799e79065b26d3bd7b9ca6d5aabad705",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-3c0956088ccef04495242004ace2cf3268163b286b79979aab3cc4a925d13053",
+      "candidateDigest": "822007edaebd1979d9387d5a9c3e32f91a9a1194fd777b8de89cb86ecdf40f90",
+      "proofDigest": "6683c561b52f4a775ea84345def5471cd8ced2ce8d22445eada1037a16863cce",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:exactly-one-of-two-multiplied-equations",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "e9a3b51da48c20b1852bd6a274398418fc76631f47900653f1382a30d2016509"
+}

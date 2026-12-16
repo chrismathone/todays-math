@@ -1,0 +1,13 @@
+{
+  "unitCode": "J10204",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+      "externalId": "mcq-stock-b5df2eaa1fbadde1c3f1bbefafb8da8645bc73097259b2048c6fbbc57564a533",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}

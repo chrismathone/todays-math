@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "J20505",
+    "section": "평행사변형의 성질",
+    "rows": 633,
+    "groupedFamilies": 142
+  },
+  {
+    "unit": "J20506",
+    "section": "평행사변형이 되는 조건",
+    "rows": 545,
+    "groupedFamilies": 62
+  },
+  {
+    "unit": "J20507",
+    "section": "직사각형, 마름모, 정사각형",
+    "rows": 598,
+    "groupedFamilies": 125
+  },
+  {
+    "unit": "J20508",
+    "section": "등변사다리꼴, 여러 가지 사각형",
+    "rows": 576,
+    "groupedFamilies": 37
+  }
+]

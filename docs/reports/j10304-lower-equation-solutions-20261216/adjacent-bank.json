@@ -1,0 +1,501 @@
+{
+  "asOf": "2026-12-16T07:28:47.530Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J10302",
+      "section": "일차식의 뜻Ⅰ",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 203
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 221
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 50
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 70
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 5
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 39
+    },
+    {
+      "code": "J10303",
+      "section": "일차식의 뜻Ⅱ",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 26
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 369
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 40
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 178
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 170
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 199
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 49
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 48
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 7
+    },
+    {
+      "code": "J10304",
+      "section": "방정식과 그 해",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 21
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 45
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 132
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 151
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 105
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 103
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 280
+    },
+    {
+      "code": "J10305",
+      "section": "등식의 성질",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 126
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 123
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 95
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 98
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 36
+    },
+    {
+      "code": "J10306",
+      "section": "일차방정식의 풀이",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 17
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 49
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 32
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 56
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 52
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 36
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 36
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 287
+    }
+  ]
+}

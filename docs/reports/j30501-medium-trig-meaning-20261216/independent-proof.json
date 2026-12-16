@@ -1,0 +1,154 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+      "answer": 610,
+      "exactCoordinateWitness": {
+        "A": [
+          330,
+          0
+        ],
+        "B": [
+          0,
+          600
+        ],
+        "C": [
+          0,
+          0
+        ],
+        "G": [
+          110,
+          200
+        ],
+        "H": [
+          110,
+          0
+        ]
+      },
+      "distanceSquared": 372100,
+      "counterexamples": {
+        "removeCentroid": {
+          "alternativeB": [
+            0,
+            800
+          ],
+          "distanceSquared": 652100
+        },
+        "removeTangent": {
+          "alternativeA": [
+            333,
+            0
+          ],
+          "distanceSquared": 372321
+        },
+        "removeHeight": {
+          "exampleScale": 2,
+          "answer": 1220
+        }
+      },
+      "distractors": {
+        "①": "피타고라스 정리 대신 두 직각변의 길이를 더함",
+        "②": "구하는 빗변 대신 수선의 발까지의 거리 CH를 씀",
+        "③": "CH를 세 배 한 다른 변 AC를 구함",
+        "⑤": "구하는 빗변 대신 직각변 BC를 씀"
+      },
+      "strictSvgSha256": "3b5bb76826bcb381bc8575ee0f1e10364ac61f23fa5f6604dfbc186eb0d30108",
+      "schematicLabels": [
+        "A",
+        "B",
+        "C",
+        "G",
+        "H"
+      ]
+    },
+    {
+      "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+      "answer": 27,
+      "fullTangent": "27/50",
+      "exactCoordinateWitness": {
+        "A": [
+          55,
+          0
+        ],
+        "B": [
+          0,
+          33
+        ],
+        "C": [
+          0,
+          0
+        ],
+        "D": [
+          50,
+          0
+        ],
+        "E": [
+          0,
+          27
+        ]
+      },
+      "doubleAreas": {
+        "ABC": 1815,
+        "ABD": 165,
+        "ABE": 330
+      },
+      "counterexamples": {
+        "removeABDShare": {
+          "alternativeD": [
+            3,
+            0
+          ],
+          "numerator": 9
+        },
+        "removeABEShare": {
+          "alternativeE": [
+            0,
+            1
+          ],
+          "numerator": 1
+        },
+        "removeOriginalTangent": {
+          "verticalStretch": 3,
+          "numerator": 81
+        }
+      },
+      "distractors": {
+        "①": "두 넓이비를 반대쪽 직각변에 적용",
+        "②": "같은 삼각형에서 반대쪽 예각을 기준으로 삼음",
+        "④": "안쪽 삼각형 대신 처음 삼각형의 탄젠트 분자를 고름",
+        "⑤": "남은 CD와 CE 대신 잘려 나간 AD와 BE를 씀"
+      },
+      "strictSvgSha256": "506ab0533a9d030fd425de1b23dddbe21a08d59458cf2fdc4784f4e0402fef58",
+      "schematicLabels": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 192,
+    "new-balanced": 168
+  },
+  "manifestDigest": "0ea6748227060fb4abe3bfff14797bbe5daa9b90f878cbc9b2097dd294f177fb",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+      "candidateDigest": "1e795d3d56626ebe82cf3bede19cb18c0f7f9e544463832bdab34a2f701bf86e",
+      "proofDigest": "31651e3efe358b4281bf1e2055198148a955a948bc06be127e428aa194ad7fa8"
+    },
+    {
+      "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+      "candidateDigest": "4a951c65f11c07bcafad03c877c8ecd51ad97688d6eacf8c477c2e4c309d3f99",
+      "proofDigest": "445f053e620c7800b321a5d1a46a0d48196f42cfee5ca971b8419c0f4721022b"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "f94b4dbb79f47089e1e89f46f8e8712038ae53513ab294b8b51855573971bd9b",
+  "separateRequestDigests": [
+    "0fd1757f8c4ade4184c4c806cc81c7aab146fedc0a763bbb760914bc9d5b925b",
+    "c5ad51da47a1006bc2359cde3871d5c341c227f55ca26009072069d1020d5a8f"
+  ]
+}

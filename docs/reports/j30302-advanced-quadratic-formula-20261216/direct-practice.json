@@ -1,0 +1,29 @@
+[
+  {
+    "seed": 1,
+    "digest": "65d27f85677afc8ff512b7435da2c99b24cd263d2336dcbafd59bade11f96f73",
+    "counts": {
+      "mcq:중3:count-positive-common-roots-when-quadratics-coincide": 4,
+      "mcq:중3:recover-signed-coefficients-from-squared-roots": 3,
+      "legacy:mid:3-1|이차방정식의 활용|53V": 3
+    }
+  },
+  {
+    "seed": 18,
+    "digest": "58818a4c1540a53ff43262987f1c57df981e9b8b92f2cda40cb820593dbde479",
+    "counts": {
+      "mcq:중3:recover-signed-coefficients-from-squared-roots": 4,
+      "mcq:중3:count-positive-common-roots-when-quadratics-coincide": 3,
+      "legacy:mid:3-1|이차방정식의 활용|53V": 3
+    }
+  },
+  {
+    "seed": 79,
+    "digest": "49b0fd054d39a886b75db3926a1b8c91f629eeaaf5a8107871b9b9a59a41aaed",
+    "counts": {
+      "mcq:중3:recover-signed-coefficients-from-squared-roots": 4,
+      "mcq:중3:count-positive-common-roots-when-quadratics-coincide": 3,
+      "legacy:mid:3-1|이차방정식의 활용|53V": 3
+    }
+  }
+]

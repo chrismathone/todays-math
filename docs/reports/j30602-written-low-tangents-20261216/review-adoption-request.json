@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-lower-tangent-bisector-foot",
+      "reasoning-m3-lower-tangent-chord-center-angle"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "78659a7a35672f5fb6e7185f61e917285befb830c575fc10f0ec553601bdaaa2",
+  "itemIds": [
+    "exam-study:e5e3eeb9b16173e4812657715e2fc6e4",
+    "exam-study:d5659dcd736d02c0afb299f776c3269a"
+  ]
+}

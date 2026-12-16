@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-center-rank-and-total"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "cc8f16c4720272778dc01ade1ecf2e6ff56aa85976ca1669f43058744d5a5bfe",
+  "itemIds": [
+    "exam-study:ebea0f919faf6041a463163be280771c"
+  ]
+}

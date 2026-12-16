@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T15:39:33.954Z",
+  "unitCode": "J30203",
+  "totalLessonRowsCompared": 349,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-lower-near-square"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-lower-regrouped-product-bounds",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-lower-rectangle-extension-from-area-polynomials",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

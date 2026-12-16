@@ -1,0 +1,59 @@
+{
+  "queriedAt": "2026-12-15T20:51:23.074Z",
+  "lesson": "J30502",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 5,
+    "pending": 1
+  },
+  "bankRowsCompared": 260,
+  "duplicates": [
+    {
+      "id": "mcq-stock-bc5d24e14df0a47260bc22a971ae3b0f45f39d34e8fb50dc0b8cbb4066950a4c",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-8831f23d463155e74159b8dcba294e6270abac1e168841003dd1399af40ba126",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 25,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-bc5d24e14df0a47260bc22a971ae3b0f45f39d34e8fb50dc0b8cbb4066950a4c",
+        "tangentFromParallelSection": true,
+        "tangentFromNestedHypotenuses": false
+      },
+      {
+        "id": "mcq-stock-8831f23d463155e74159b8dcba294e6270abac1e168841003dd1399af40ba126",
+        "tangentFromParallelSection": false,
+        "tangentFromNestedHypotenuses": true
+      }
+    ],
+    "matches": {
+      "tangentFromParallelSection": 0,
+      "tangentFromNestedHypotenuses": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:stock-optimize-a-special-angle-expression-with-complement-and-order-constraints"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:tangent-from-a-parallel-section-area-ratio",
+      "attempts": 1024,
+      "comparedTo": 260,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:tangent-from-two-nested-hypotenuse-ratios",
+      "attempts": 1024,
+      "comparedTo": 260,
+      "hits": 0
+    }
+  ]
+}

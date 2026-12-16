@@ -1,0 +1,27 @@
+{
+  "unitCode": "J10103",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "reasoning:reasoning-m1-lesson-lower-last-shared",
+      "externalId": "reasoning:abf9afbf0d1c9c1a86b47a4ec6ffee1a7ce2f512f0c98fc008e12a862015c979",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "descriptive"
+    },
+    {
+      "familyKey": "reasoning:reasoning-m1-reach-common-choices",
+      "externalId": "reasoning:39742a3c46ad2703b42fb3e684e3183731c16013ca8c638a0f3e48d58ceb885a",
+      "reviewStatus": "pending",
+      "difficulty": "심화상",
+      "actualFormat": "descriptive"
+    },
+    {
+      "familyKey": "reasoning:reasoning-m1-reach-hidden-greatest",
+      "externalId": "reasoning:0ce20b7c8fed800b88e194a62971909e5657bb95a0a139501896f587817afb78",
+      "reviewStatus": "pending",
+      "difficulty": "심화중",
+      "actualFormat": "descriptive"
+    }
+  ]
+}

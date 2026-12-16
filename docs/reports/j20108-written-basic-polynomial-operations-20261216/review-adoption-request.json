@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-polynomial-cancel-like-terms",
+      "reasoning-m2-basic-polynomial-division-valid-input"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "41f53e9597d2bfc683225d388bf212a04e5ea501c823d66f9f9978f4da61e6b6",
+  "itemIds": [
+    "exam-study:65a60a31fbc995842abe7475263013d2",
+    "exam-study:edc5f09541fbf96ec14e05f7d7887f45"
+  ]
+}

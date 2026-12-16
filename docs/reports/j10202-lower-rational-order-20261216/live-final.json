@@ -1,0 +1,68 @@
+{
+  "queriedAt": "2026-12-16T06:09:27.939Z",
+  "lesson": "J10202",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 2
+  },
+  "bankRowsCompared": 603,
+  "rowsByDifficulty": {
+    "연산": 53,
+    "기본": 261,
+    "응용": 222,
+    "심화하": 31,
+    "심화중": 29,
+    "심화상": 7
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-6a0b635f958549b4517de7aff54f20ef211107122405a6bd138c9ea8d5fb6144",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-cd535652507c7020291682a3b514faa3ef20704d0ab7df37baff9385f802e205",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 603,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-6a0b635f958549b4517de7aff54f20ef211107122405a6bd138c9ea8d5fb6144",
+        "twoComparisonContradictions": false,
+        "leastStrictPairCard": true
+      },
+      {
+        "id": "mcq-stock-cd535652507c7020291682a3b514faa3ef20704d0ab7df37baff9385f802e205",
+        "twoComparisonContradictions": true,
+        "leastStrictPairCard": false
+      }
+    ],
+    "matches": {
+      "twoComparisonContradictions": 0,
+      "leastStrictPairCard": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:rational-window",
+      "mcq:중1:stock-ordered-absolute-values"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:repair-comparison-shared-by-two-contradictions",
+      "attempts": 1024,
+      "comparedTo": 603,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:least-added-card-for-strict-pairs",
+      "attempts": 1024,
+      "comparedTo": 603,
+      "hits": 0
+    }
+  ]
+}

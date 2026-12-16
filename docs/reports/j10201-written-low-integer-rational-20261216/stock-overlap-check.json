@@ -1,0 +1,153 @@
+[
+  {
+    "at": "2026-12-16T06:28:25.423Z",
+    "unitCode": "J10105",
+    "totalLessonRowsCompared": 334,
+    "difficultyCounts": {
+      "기본": 54,
+      "심화중": 9,
+      "심화상": 30,
+      "응용": 185,
+      "심화하": 56
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-pack-shift"
+    ],
+    "newVariants": 48,
+    "exactPrinted": 0,
+    "numericStructure": 0,
+    "fullConditionDemandMethod": 0,
+    "coarseReviewCues": {}
+  },
+  {
+    "at": "2026-12-16T06:28:25.423Z",
+    "unitCode": "J10201",
+    "totalLessonRowsCompared": 678,
+    "difficultyCounts": {
+      "응용": 232,
+      "기본": 365,
+      "심화중": 7,
+      "심화하": 39,
+      "심화상": 25,
+      "연산": 10
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-whole-ticks"
+    ],
+    "newVariants": 48,
+    "exactPrinted": 0,
+    "numericStructure": 0,
+    "fullConditionDemandMethod": 0,
+    "coarseReviewCues": {}
+  },
+  {
+    "at": "2026-12-16T06:28:25.423Z",
+    "unitCode": "J10202",
+    "totalLessonRowsCompared": 605,
+    "difficultyCounts": {
+      "연산": 53,
+      "기본": 261,
+      "응용": 222,
+      "심화하": 33,
+      "심화중": 29,
+      "심화상": 7
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-paired-endpoints"
+    ],
+    "newVariants": 48,
+    "exactPrinted": 0,
+    "numericStructure": 0,
+    "fullConditionDemandMethod": 0,
+    "coarseReviewCues": {}
+  },
+  {
+    "at": "2026-12-16T06:28:25.423Z",
+    "unitCode": "J10203",
+    "totalLessonRowsCompared": 1097,
+    "difficultyCounts": {
+      "연산": 607,
+      "기본": 206,
+      "응용": 228,
+      "심화하": 27,
+      "심화중": 5,
+      "심화상": 24
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-change-sign"
+    ],
+    "newVariants": 48,
+    "exactPrinted": 0,
+    "numericStructure": 0,
+    "fullConditionDemandMethod": 0,
+    "coarseReviewCues": {}
+  },
+  {
+    "at": "2026-12-16T06:28:25.423Z",
+    "unitCode": "J10204",
+    "totalLessonRowsCompared": 966,
+    "difficultyCounts": {
+      "응용": 219,
+      "연산": 405,
+      "기본": 221,
+      "심화상": 6,
+      "심화하": 90,
+      "심화중": 25
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-omit-sign"
+    ],
+    "newVariants": 48,
+    "exactPrinted": 0,
+    "numericStructure": 0,
+    "fullConditionDemandMethod": 0,
+    "coarseReviewCues": {}
+  },
+  {
+    "at": "2026-12-16T06:28:25.423Z",
+    "unitCode": "J10205",
+    "totalLessonRowsCompared": 824,
+    "difficultyCounts": {
+      "기본": 219,
+      "심화중": 4,
+      "심화상": 18,
+      "심화하": 103,
+      "연산": 214,
+      "응용": 266
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning:reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning:reasoning-m1-stock-division-swapped-or-doubled"
+    ],
+    "newVariants": 48,
+    "exactPrinted": 0,
+    "numericStructure": 0,
+    "fullConditionDemandMethod": 0,
+    "coarseReviewCues": {}
+  }
+]

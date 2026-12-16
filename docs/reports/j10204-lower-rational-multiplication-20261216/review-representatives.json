@@ -1,0 +1,52 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-b5df2eaa1fbadde1c3f1bbefafb8da8645bc73097259b2048c6fbbc57564a533",
+      "unit": {
+        "id": "de1d4886-e12d-4f40-9686-2eabeeca13db",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 곱셈"
+      },
+      "familyKey": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "892ee0fbdc1a60762f9e8f1b9a7b8936b8e35c3862904d9905e3e8e1c500d9a6",
+      "proofDigest": "b7eb738cb169f66daa4c22ea30945f8670c88f0570c485b0a9957f38b90a46ac",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$-14$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "반대 부호인 두 수에 부호가 서로 반대인 배율을 곱하면 결과는 원점의 같은 쪽에 놓인다. 결과의 순서로 배율의 부호를 고르고, 두 결과의 거리가 절댓값의 차라는 점으로 배율의 크기를 제한한다."
+      ]
+    },
+    "body": {
+      "unitId": "de1d4886-e12d-4f40-9686-2eabeeca13db",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "첫째 수는 $-2$, 둘째 수는 $4$이다. 첫째 수에는 유리수 $x$를 곱하고, 둘째 수에는 $-x$를 곱했다.\n\n곱한 결과에서 첫째 수가 둘째 수보다 작고, 수직선에서 두 결과 사이의 거리는 처음 두 수 사이의 거리보다 짧다. 그런데 첫째 수에 곱해서 얻은 결과의 절댓값은 처음 첫째 수의 절댓값보다 크다. $x$를 분모가 $5$인 분수로 나타낼 때, 분자는?\n\n① $14$\n② $-15$\n③ $-14$\n④ $-5$\n⑤ $-4$",
+      "answer": "③",
+      "solution": "$x$가 $0$이면 두 결과가 같으므로 첫째 결과가 둘째 결과보다 작을 수 없다. $x$가 양수이면 두 결과는 모두 음수이다. 이때 $4>2$이므로 둘째 결과의 절댓값이 더 커서 둘째 결과가 더 작다. 따라서 첫째 결과가 더 작으려면 $x$는 음수여야 한다. 이때 두 결과는 모두 양수이고, 각각 $2|x|$와 $4|x|$이다.\n\n처음에는 두 수가 원점의 양쪽에 있으므로 두 수 사이의 거리는 $2+4=6$이다. 곱한 뒤에는 두 결과가 원점의 같은 쪽에 있으므로 두 결과 사이의 거리는 절댓값의 차인 $(4-2)|x|=2|x|$이다. 이 거리가 처음보다 짧고 $6=2\\times3$이므로 $|x|<3$이다.\n\n첫째 결과의 절댓값 $2|x|$가 처음의 절댓값 $2$보다 크므로 $|x|>1$이다. 분모가 $5$인 음의 분수에서 절댓값이 $1$보다 크고 $3$보다 작으려면 분자의 절댓값은 $5$보다 크고 $15$보다 작아야 한다. 이 조건을 만족하는 보기의 분자는 $-14$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

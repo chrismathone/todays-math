@@ -1,0 +1,308 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-67fc9f4f099b5eeff1b6fc7ecc16645095bb3cac0ce875e5e9e4594cb8527357",
+      "answer": 63,
+      "cardCounts": [
+        7,
+        8
+      ],
+      "labeledOutcomes": {
+        "both": 56,
+        "firstOnly": 63,
+        "secondOnly": 80,
+        "neither": 90
+      },
+      "counterexamples": {
+        "removeBothObservation": [
+          [
+            2,
+            11
+          ],
+          12
+        ],
+        "removeNeitherObservation": [
+          [
+            4,
+            14
+          ],
+          12
+        ],
+        "removeOrder": {
+          "counts": [
+            8,
+            7
+          ],
+          "k": 80
+        }
+      },
+      "distractors": {
+        "①": "두 장 모두 표시가 없는 관측값을 답으로 씀",
+        "②": "둘째에서만 별 카드가 나오는 사건을 셈",
+        "④": "두 상자 중 어디든 하나에서만 별이 나오면 모두 셈",
+        "⑤": "두 장 모두 별인 관측값을 답으로 씀"
+      }
+    },
+    {
+      "id": "mcq-stock-adca5693d230939dd8b41989294c7e05946b5cc7be299e5e09f2fa6e05c74f63",
+      "answer": 16,
+      "ticketsBySum": {
+        "4": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "5": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "6": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "7": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            1
+          ]
+        ],
+        "8": [
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            1
+          ]
+        ],
+        "9": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      },
+      "winningTickets": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "equalTickets": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "exactProbability": "5/11",
+      "counterexamples": {
+        "removeLowerBound": "4/9",
+        "excludeUpperBound": "11/25",
+        "excludeTiesFromBox": "1/2"
+      },
+      "distractors": {
+        "①": "합이 상한과 같은 번호표를 제외",
+        "②": "같은 수가 적힌 번호표를 추첨 대상에서 빼고 반반으로 계산",
+        "④": "만들지 않은 표까지 분모에 포함",
+        "⑤": "빨간 수와 파란 수가 같아도 당첨으로 셈"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 164,
+    "new-balanced": 163
+  },
+  "manifestDigest": "ec855ca7e1d35ff036efebd3aaa2b0646f1080549e26b8decdf83d407865f05a",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-67fc9f4f099b5eeff1b6fc7ecc16645095bb3cac0ce875e5e9e4594cb8527357",
+      "candidateDigest": "904e4c757bcf5dd0862d33352e31d7d964dfba5a0bf3f50dd79bbbccdeba00ed",
+      "proofDigest": "c80bd245561a8846d1e552a4d0f65e19c8c616230e3a01f5c3f13615ae25c4e7"
+    },
+    {
+      "id": "mcq-stock-adca5693d230939dd8b41989294c7e05946b5cc7be299e5e09f2fa6e05c74f63",
+      "candidateDigest": "f92a3f9648d4848c2189710ea2996d76f357bbef8ff4330ed55a934fea000f4d",
+      "proofDigest": "0941edd64077c7c2c908056d9dcf628ef151a29d3dde4552dd1332b08fdfaca0"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "5d4ad7c66eb2c5025f00ae8999607cc8263e994ec36f2b83188b1a1a5ab40a7e",
+  "separateRequestDigests": [
+    "d9c05f3582c6657dafc12f17b202763cbd1c0d589091ab04a85ad55b9a454aa9",
+    "46936e1c0c843cd9c0c9fc4322a0b47d61f38e77524beab0c1c738faf8ac2da5"
+  ]
+}

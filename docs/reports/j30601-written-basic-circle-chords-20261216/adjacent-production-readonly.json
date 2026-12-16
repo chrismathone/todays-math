@@ -1,0 +1,23 @@
+[
+  {
+    "unitCode": "J30503",
+    "section": "삼각비의 활용",
+    "eligible": 0,
+    "pending": 16,
+    "familyCount": 16
+  },
+  {
+    "unitCode": "J30602",
+    "section": "원의 접선",
+    "eligible": 0,
+    "pending": 29,
+    "familyCount": 28
+  },
+  {
+    "unitCode": "J30603",
+    "section": "원주각",
+    "eligible": 0,
+    "pending": 24,
+    "familyCount": 24
+  }
+]

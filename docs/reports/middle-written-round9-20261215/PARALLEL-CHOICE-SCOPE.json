@@ -1,0 +1,90 @@
+{
+  "observedAt": "2026-12-15T07:04:28.742274+00:00",
+  "state": "authored draft sources only",
+  "targetSections": [
+    "원과 현",
+    "원의 접선"
+  ],
+  "draftsChecked": 12,
+  "sameLesson": 0,
+  "sources": [
+    {
+      "path": "src/lib/examStudy/choiceStock/december15InscribedAngles.ts",
+      "sha256": "61af6c3f09988656369dac2af0872be7405c3a6a631f90e91c6c81a33b42632d",
+      "drafts": [
+        {
+          "title": "관찰점이 다른 원주각의 기록으로 떨어진 두 호의 크기 구하기",
+          "grade": "중3",
+          "section": "원주각"
+        },
+        {
+          "title": "같은 현을 보는 각의 차와 두 관찰점 사이의 각으로 순서쌍 세기",
+          "grade": "중3",
+          "section": "원주각"
+        },
+        {
+          "title": "같은 네 점에서 생긴 안쪽 각과 바깥쪽 각으로 원주각 구하기",
+          "grade": "중3",
+          "section": "원주각의 활용"
+        },
+        {
+          "title": "두 각의 이등분선으로 내심과 호의 중점 사이 길이 알아내기",
+          "grade": "중3",
+          "section": "원주각의 활용"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15NumberAndSavingApplications.ts",
+      "sha256": "c8226ca401874d55a540becdff0cff831704d80f40b0e45b5eb8e287ef2f2fa8",
+      "drafts": [
+        {
+          "title": "두 몫의 합과 나머지의 관계에서 처음 수 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(수)"
+        },
+        {
+          "title": "두 연속 수 목록의 합과 겹치는 부분의 합 비교하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(수)"
+        },
+        {
+          "title": "남은 스티커와 돌려받은 스티커로 처음 재고 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(나이, 과부족, 예금)"
+        },
+        {
+          "title": "입금과 출금이 반복되는 통장에서 잔액에 해당하는 주 찾기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(나이, 과부족, 예금)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15SystemTransformations.ts",
+      "sha256": "9b77c8937a2e8030ffbbac1f7fafc276dddca13d39f570e1432250d0d9353701",
+      "drafts": [
+        {
+          "title": "두 가지 설계 변경에서 넓이 증가량만 보고 세 번째 변경 예측",
+          "grade": "중2",
+          "section": "여러 가지 연립방정식의 풀이"
+        },
+        {
+          "title": "합과 차를 각각 분모로 가진 연립방정식에서 두 수의 곱",
+          "grade": "중2",
+          "section": "여러 가지 연립방정식의 풀이"
+        },
+        {
+          "title": "어느 우변을 바꾸는지에 따라 해의 합 변화가 반대가 되게 하기",
+          "grade": "중2",
+          "section": "연립방정식의 풀이의 응용"
+        },
+        {
+          "title": "두 연립방정식의 해에서 대소 관계가 달라지는 공통 우변",
+          "grade": "중2",
+          "section": "연립방정식의 풀이의 응용"
+        }
+      ]
+    }
+  ]
+}

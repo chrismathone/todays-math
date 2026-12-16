@@ -1,0 +1,111 @@
+{
+  "database": "mcq_adoption_probe",
+  "manifestDigest": "2640866f6b4487b008c61eedf70a0a2f5ea2d16557e27dd63b69f3c07e283bbf",
+  "unauthorized": 401,
+  "denied": [
+    403,
+    403,
+    403,
+    403
+  ],
+  "badCandidateDigest": 409,
+  "badProofDigest": 409,
+  "concurrent": [
+    {
+      "created": 3,
+      "existing": 0,
+      "items": [
+        {
+          "externalId": "mcq-stock-fe4443ad777c3663a4417180eaf3766061e74a157550fbc2bb73c5bab2ae2d1f",
+          "problemId": "18647867-92b2-4d8c-9236-c24c10ac5595",
+          "reviewStatus": "pending"
+        },
+        {
+          "externalId": "mcq-stock-fe56a28393bf178473003273dc2994b7fa065166d51b4f03f29f8607cff42827",
+          "problemId": "dd4bbb93-4c5d-4dfe-93a5-a75e45d758e8",
+          "reviewStatus": "pending"
+        },
+        {
+          "externalId": "mcq-stock-aabc5c5cd09305889ca9159790535514fc32cd820045ddf20fc787d4a3d2eee5",
+          "problemId": "8a0ef9ea-d953-4aee-b87b-398287fd429e",
+          "reviewStatus": "pending"
+        }
+      ]
+    },
+    {
+      "created": 0,
+      "existing": 3,
+      "items": [
+        {
+          "externalId": "mcq-stock-fe4443ad777c3663a4417180eaf3766061e74a157550fbc2bb73c5bab2ae2d1f",
+          "problemId": "18647867-92b2-4d8c-9236-c24c10ac5595",
+          "reviewStatus": "pending"
+        },
+        {
+          "externalId": "mcq-stock-fe56a28393bf178473003273dc2994b7fa065166d51b4f03f29f8607cff42827",
+          "problemId": "dd4bbb93-4c5d-4dfe-93a5-a75e45d758e8",
+          "reviewStatus": "pending"
+        },
+        {
+          "externalId": "mcq-stock-aabc5c5cd09305889ca9159790535514fc32cd820045ddf20fc787d4a3d2eee5",
+          "problemId": "8a0ef9ea-d953-4aee-b87b-398287fd429e",
+          "reviewStatus": "pending"
+        }
+      ]
+    }
+  ],
+  "repeated": {
+    "created": 0,
+    "existing": 3,
+    "items": [
+      {
+        "externalId": "mcq-stock-fe4443ad777c3663a4417180eaf3766061e74a157550fbc2bb73c5bab2ae2d1f",
+        "problemId": "18647867-92b2-4d8c-9236-c24c10ac5595",
+        "reviewStatus": "pending"
+      },
+      {
+        "externalId": "mcq-stock-fe56a28393bf178473003273dc2994b7fa065166d51b4f03f29f8607cff42827",
+        "problemId": "dd4bbb93-4c5d-4dfe-93a5-a75e45d758e8",
+        "reviewStatus": "pending"
+      },
+      {
+        "externalId": "mcq-stock-aabc5c5cd09305889ca9159790535514fc32cd820045ddf20fc787d4a3d2eee5",
+        "problemId": "8a0ef9ea-d953-4aee-b87b-398287fd429e",
+        "reviewStatus": "pending"
+      }
+    ]
+  },
+  "eligibleBeforeReview": 0,
+  "basketStatuses": [
+    422,
+    422,
+    422
+  ],
+  "approvalRetry": {
+    "created": 0,
+    "existing": 1,
+    "items": [
+      {
+        "externalId": "mcq-stock-0113e55956da87908068b7e85ea1511095f46af001bc53d14b35b9db0dfb9e26",
+        "problemId": "6337a03d-8fdb-4a5b-8b80-f96de151beaf",
+        "reviewStatus": "approved"
+      }
+    ]
+  },
+  "retryTampered": 409,
+  "bankConflict": 409,
+  "late": {
+    "created": 1,
+    "existing": 0,
+    "items": [
+      {
+        "externalId": "mcq-stock-02e1a7e960be73c7f376ac18c504893492ec587fedb63dea0102312005cf771c",
+        "problemId": "25db7b44-64ae-4b06-8b9d-020f28332e8d",
+        "reviewStatus": "pending"
+      }
+    ]
+  },
+  "postAfterAdoption": 201,
+  "retryAfterManualDuplicate": 409,
+  "finalRows": 7
+}

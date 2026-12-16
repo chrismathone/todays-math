@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-lower-trig-values-area-angle",
+      "reasoning-m3-lower-trig-values-rhombus-diagonals"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "b4e4172baf7ae49fafc8a78131ba803281a2ded9fcc8341a9a4e92885ee4beee",
+  "itemIds": [
+    "exam-study:25eda01d5455b879650f4c95bae52c7c",
+    "exam-study:0b6905145c2e005aebc62358b96644b2"
+  ]
+}

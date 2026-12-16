@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-7bdeff74e28388a595abd350e6ea3559dbaccfe4bf7546b6079c752674911b45",
+      "unit": {
+        "id": "bd2f6e4b-2822-421c-a67d-855ab4a60103",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각"
+      },
+      "familyKey": "mcq:중3:radius-base-angles-and-remaining-arc-length",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "3a797d0259b6758f74cb5d4492389adc50c1132845b8de28b02b04c43814f2fb",
+      "proofDigest": "6e0899b6dd3a20c99fbaa37d310d6ea5f02eb56d2525b6c2a2205f1a63411cf2",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-a899ee0761399c677ff72a01ed75295867f73a87032434a7342cc140ba8b1701",
+      "unit": {
+        "id": "bd2f6e4b-2822-421c-a67d-855ab4a60103",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각"
+      },
+      "familyKey": "mcq:중3:transferred-angles-and-exterior-bisector",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "5d000d0606475b04a323a4077bdd455cc66adb4a518a4de18090660f16beefb0",
+      "proofDigest": "ab3d7f737031bde482343d845fcdfe8076ba9b6ed58ec9d7fe90c1d41ae8144a",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "13a69824ac65f2e547af53700514e323a6c78e60cfc7df0bcc859fbeb97ad3a1"
+}

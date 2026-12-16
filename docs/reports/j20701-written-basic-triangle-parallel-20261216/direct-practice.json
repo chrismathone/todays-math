@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "reasoning-m2-lesson-parallel-angles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a2e76a4eaed82359a31e9ff4cedd5eaf787bea9e21ffdcc14e5153216631bf57",
+    "counts": {
+      "reasoning-m2-lesson-parallel-angles": 4,
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": 3,
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-parallel-angles",
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "reasoning-m2-lesson-parallel-angles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "0295d02fa8af4a839fb89b2f7513516472c3f7b3e0b80bccb83b7fbbc5e77b80",
+    "counts": {
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": 4,
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": 3,
+      "reasoning-m2-lesson-parallel-angles": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+      "reasoning-m2-lesson-parallel-angles"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "reasoning-m2-lesson-parallel-angles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7ce14c7b4be5aeab7b6ffd55e53a6367ea6f852cc4ed09766df446cec5cbb9e1",
+    "counts": {
+      "reasoning-m2-lesson-parallel-angles": 4,
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": 3,
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-parallel-angles",
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "reasoning-m2-lesson-parallel-angles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "2ab1b9da5eede1a505205f3b5e8aca7e038f6c319e188f14c18d807a75339f43",
+    "counts": {
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": 4,
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": 3,
+      "reasoning-m2-lesson-parallel-angles": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+      "reasoning-m2-lesson-parallel-angles"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "reasoning-m2-lesson-parallel-angles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "dc1279095f56f4aa182ade746e4f8684268c98703485ba400fdbf4ad9d7a6587",
+    "counts": {
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": 4,
+      "reasoning-m2-lesson-parallel-angles": 3,
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+      "reasoning-m2-lesson-parallel-angles",
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "reasoning-m2-lesson-parallel-angles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "73db14f218088c57ddef937c98761c0eaf25625e45d545148f62ab5be8671163",
+    "counts": {
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": 4,
+      "reasoning-m2-lesson-parallel-angles": 3,
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+      "reasoning-m2-lesson-parallel-angles",
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves"
+    ]
+  }
+]

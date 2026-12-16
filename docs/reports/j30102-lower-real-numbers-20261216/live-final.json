@@ -1,0 +1,66 @@
+{
+  "queriedAt": "2026-12-16T05:26:04.553Z",
+  "lesson": "J30102",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 1
+  },
+  "bankRowsCompared": 287,
+  "rowsByDifficulty": {
+    "기본": 67,
+    "심화상": 14,
+    "심화중": 35,
+    "심화하": 26,
+    "응용": 145
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-013beebd100dbdb2119179f6697b99fd24528fe4b526d7fbed8bf65b9c5f83b0",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-cd53eab48d250af0c04c815573babb24effe397839e9d6b271b09d840bdf9d7a",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 287,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-013beebd100dbdb2119179f6697b99fd24528fe4b526d7fbed8bf65b9c5f83b0",
+        "equalSquaredGainGapOrder": true,
+        "alternatingDigitsRationality": false
+      },
+      {
+        "id": "mcq-stock-cd53eab48d250af0c04c815573babb24effe397839e9d6b271b09d840bdf9d7a",
+        "equalSquaredGainGapOrder": false,
+        "alternatingDigitsRationality": true
+      }
+    ],
+    "matches": {
+      "equalSquaredGainGapOrder": 0,
+      "alternatingDigitsRationality": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:stock-two-radical-comparisons-bound-an-integer"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:rank-equal-square-gain-root-gaps",
+      "attempts": 1024,
+      "comparedTo": 287,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:rational-decimal-from-alternating-digit-streams",
+      "attempts": 1024,
+      "comparedTo": 287,
+      "hits": 0
+    }
+  ]
+}

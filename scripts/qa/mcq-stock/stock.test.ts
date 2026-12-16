@@ -21,6 +21,19 @@ import { EXTENSION_LOWER } from "@/lib/examStudy/choiceStock/extensionLower";
 import { EXTENSION_MIDDLE } from "@/lib/examStudy/choiceStock/extensionMiddle";
 import { EXTENSION_UPPER } from "@/lib/examStudy/choiceStock/extensionUpper";
 import { REGISTRATION_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/registrationConstructions";
+import {
+  december15Constructions,
+  december15SecondConstructions,
+  december15ThirdConstructions,
+  december15FourthConstructions,
+  december15FifthConstructions,
+  december15SixthConstructions,
+  december15SeventhConstructions,
+  december15EighthConstructions,
+  december15NinthConstructions,
+  december15TenthConstructions,
+  december15EleventhConstructions,
+} from "@/lib/examStudy/choiceStock/stockConstructions";
 
 const row = (question: string, choices: string[], familyKey = "one") =>
   stockKeys({
@@ -235,6 +248,17 @@ for (const family of [
   ...EXTENSION_LOWER,
   ...EXTENSION_MIDDLE,
   ...EXTENSION_UPPER,
+  ...december15Constructions,
+  ...december15SecondConstructions,
+  ...december15ThirdConstructions,
+  ...december15FourthConstructions,
+  ...december15FifthConstructions,
+  ...december15SixthConstructions,
+  ...december15SeventhConstructions,
+  ...december15EighthConstructions,
+  ...december15NinthConstructions,
+  ...december15TenthConstructions,
+  ...december15EleventhConstructions,
 ]) {
   test(
     family.id + " solves the printed prompt and rejects all four distractors",

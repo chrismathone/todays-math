@@ -1,0 +1,95 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "x",
+      "x",
+      "-12",
+      "\\dfrac{18}{5}",
+      "x",
+      "-4",
+      "6",
+      "-24",
+      "-9",
+      "-15",
+      "-8",
+      "-1"
+    ],
+    "solutionMath": [
+      "ax+b",
+      "a",
+      "x",
+      "x",
+      "a<0",
+      "x",
+      "-12",
+      "-4",
+      "a\\{-4-(-12)\\}=a\\times(8)",
+      "\\dfrac{18}{5}",
+      "-6",
+      "6",
+      "-6<\\dfrac{18}{5}<6",
+      "-6",
+      "a\\times(-12)+b=\\dfrac{18}{5}",
+      "a\\times(-4)+b=-6",
+      "(8)a=(-6)-\\left(\\dfrac{18}{5}\\right)=-\\dfrac{48}{5}",
+      "a=-\\dfrac{6}{5}",
+      "x",
+      "a\\{x-(-12)\\}",
+      "0",
+      "\\left(\\dfrac{18}{5}\\right)+\\left(-\\dfrac{6}{5}\\right)\\{x-(-12)\\}=0",
+      "x-(-12)=\\dfrac{-18}{-6}=3",
+      "x=-9"
+    ],
+    "questionText": "한 일차방정식의 양변을 각각 정리했을 때 x\\displaystyle xx⁠의 계수는 좌변이 우변보다 작다. x\\displaystyle xx⁠의 값이 −12\\displaystyle -12−12⁠일 때 좌변에서 우변을 뺀 값은 185\\displaystyle \\dfrac{18}{5}518​⁠이다. x\\displaystyle xx⁠의 값이 −4\\displaystyle -4−4⁠일 때 양변의 차의 절댓값은 6\\displaystyle 66⁠이다. 이 일차방정식의 해를 구하시오.①−24\\displaystyle -24−24②−9\\displaystyle -9−9③−15\\displaystyle -15−15④−8\\displaystyle -8−8⑤−1\\displaystyle -1−1",
+    "printedChoices": [
+      "①−24\\displaystyle -24−24",
+      "②−9\\displaystyle -9−9",
+      "③−15\\displaystyle -15−15",
+      "④−8\\displaystyle -8−8",
+      "⑤−1\\displaystyle -1−1"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "\\dfrac{7x+38}{2}=\\dfrac{3x+42}{6}",
+      "t",
+      "t",
+      "4",
+      "t",
+      "72",
+      "24",
+      "-18",
+      "36",
+      "18"
+    ],
+    "solutionMath": [
+      "r",
+      "r+4",
+      "r",
+      "12",
+      "6(7r+38)=2(3r+42)",
+      "r",
+      "(42-6)r=84-228",
+      "36r=-144",
+      "r+4",
+      "6\\{7(r+4)+38-t\\}=2\\{3(r+4)+42+t\\}",
+      "r+4",
+      "36(r+4)=(2+6)t-144",
+      "t",
+      "8",
+      "36r=-144",
+      "\\left(36\\right)\\times4=8t",
+      "8t=144",
+      "t",
+      "t=18"
+    ],
+    "questionText": "일차방정식 7x+382=3x+426\\displaystyle \\dfrac{7x+38}{2}=\\dfrac{3x+42}{6}27x+38​=63x+42​⁠이 있다. 왼쪽 분자에서 수 t\\displaystyle tt⁠를 빼고 오른쪽 분자에 t\\displaystyle tt⁠를 더하여 새 일차방정식을 만들었다. 새 방정식의 해에서 처음 방정식의 해를 뺀 값이 4\\displaystyle 44⁠일 때, t\\displaystyle tt⁠의 값을 구하시오.①72\\displaystyle 7272②24\\displaystyle 2424③−18\\displaystyle -18−18④36\\displaystyle 3636⑤18\\displaystyle 1818",
+    "printedChoices": [
+      "①72\\displaystyle 7272",
+      "②24\\displaystyle 2424",
+      "③−18\\displaystyle -18−18",
+      "④36\\displaystyle 3636",
+      "⑤18\\displaystyle 1818"
+    ]
+  }
+]

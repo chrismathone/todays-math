@@ -1,0 +1,400 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "한쪽 안쪽 각의 두 부분을 비로 나타내고, 다른 쪽 각까지 주어진 차와 배수로 같은 문자에 연결하여 평각의 합에서 복원한다."
+      ],
+      "content": "서로 평행한 두 수평선 위에 각각 점 $\\mathrm{A}$, $\\mathrm{B}$가 있고, $\\mathrm{A}$가 위쪽이다. 위 수평선의 $\\mathrm{A}$ 오른쪽에 점 $\\mathrm{P}$, 아래 수평선의 $\\mathrm{B}$ 오른쪽에 점 $\\mathrm{Q}$를 잡는다. 반직선 $\\overrightarrow{\\mathrm{AX}}$는 $\\angle\\mathrm{BAP}$의 내부에, 반직선 $\\overrightarrow{\\mathrm{BY}}$는 $\\angle\\mathrm{ABQ}$의 내부에 있다. $\\angle\\mathrm{BAX}:\\angle\\mathrm{XAP}=1:2$이고 $\\angle\\mathrm{YBQ}$의 크기는 $\\angle\\mathrm{ABY}$의 크기의 $2$배이다. $\\angle\\mathrm{ABY}$의 크기는 $\\angle\\mathrm{BAX}$의 크기보다 $16^{\\circ}$만큼 크다. $\\angle\\mathrm{XAP}$와 $\\angle\\mathrm{YBQ}$의 크기를 각각 구하고 그 까닭을 설명하시오. 그림은 반직선의 위치를 보여 주며 각의 실제 크기와 다를 수 있다.",
+      "answer": "$\\angle\\mathrm{XAP}=44^{\\circ}$, $\\angle\\mathrm{YBQ}=76^{\\circ}$",
+      "solution": "$\\angle\\mathrm{BAP}$와 $\\angle\\mathrm{ABQ}$는 평행한 두 수평선 사이에서 직선 $\\overleftrightarrow{\\mathrm{AB}}$의 같은 쪽에 있다. $\\angle\\mathrm{BAP}$의 엇각은 $\\angle\\mathrm{ABQ}$와 이웃하여 평각을 이루므로 두 각의 크기의 합은 $180^{\\circ}$이다.\n윗각의 비 한 몫을 $x^{\\circ}$라 두면 위쪽 두 부분의 크기는 $x^{\\circ}$와 $2x^{\\circ}$이다. 아래쪽 첫 부분은 $(x+16)^{\\circ}$이고 나머지는 그 $2$배이다. 따라서 네 부분의 합에서 $3x+3(x+16)=180$이다.\n왼쪽을 전개하여 $x$가 있는 항만 남기면 $6x=180-48=132$이다. 따라서 $x=22$이다.\n이에 따라 $\\angle\\mathrm{XAP}=(2\\times22)^{\\circ}=44^{\\circ}$이다. $\\angle\\mathrm{ABY}=(1\\times22+16)^{\\circ}=38^{\\circ}$이므로 $\\angle\\mathrm{YBQ}=(2\\times38)^{\\circ}=76^{\\circ}$이다.\n따라서 답은 $\\angle\\mathrm{XAP}=44^{\\circ}$, $\\angle\\mathrm{YBQ}=76^{\\circ}$이다.",
+      "parameters": {
+        "m": 1,
+        "n": 2,
+        "r": 2,
+        "gap": 16
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 19
+        },
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            58.143,
+            159.748
+          ],
+          "P": [
+            165,
+            0
+          ],
+          "Q": [
+            223.143,
+            159.748
+          ],
+          "X": [
+            44.606,
+            47.279
+          ],
+          "Y": [
+            76.785,
+            97.479
+          ]
+        },
+        "labels": {
+          "A": {
+            "text": "A",
+            "dx": -12,
+            "dy": -12
+          },
+          "B": {
+            "text": "B",
+            "dx": -10,
+            "dy": 14
+          },
+          "P": {
+            "text": "P",
+            "dx": 9,
+            "dy": -11
+          },
+          "Q": {
+            "text": "Q",
+            "dx": 9,
+            "dy": 13
+          },
+          "X": {
+            "text": "X",
+            "dx": 12,
+            "dy": -4
+          },
+          "Y": {
+            "text": "Y",
+            "dx": 13,
+            "dy": 2
+          }
+        },
+        "segments": {
+          "AP": [
+            "A",
+            "P"
+          ],
+          "BQ": [
+            "B",
+            "Q"
+          ],
+          "AB": [
+            "A",
+            "B"
+          ],
+          "AX": [
+            "A",
+            "X"
+          ],
+          "BY": [
+            "B",
+            "Y"
+          ]
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "윗각의 비 한 몫을 $x^{\\circ}$라 두면 위쪽 두 부분의 크기는 $x^{\\circ}$와 $2x^{\\circ}$이다. 아래쪽 첫 부분은 $(x+16)^{\\circ}$이고 나머지는 그 $2$배이다. 따라서 네 부분의 합에서 $3x+3(x+16)=180$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "평각에서 먼저 위쪽 전체를 빼고, 남은 크기가 아래쪽 첫 부분의 몇 배인지 적용해도 된다."
+            ],
+            "errors": [
+              "평행하므로 같은 쪽의 두 안쪽 각도 크기가 같다고 보았다."
+            ],
+            "scoring": {
+              "full": "윗각의 비 한 몫을 $x^{\\circ}$라 두면 위쪽 두 부분의 크기는 $x^{\\circ}$와 $2x^{\\circ}$이다. 아래쪽 첫 부분은 $(x+16)^{\\circ}$이고 나머지는 그 $2$배이다. 따라서 네 부분의 합에서 $3x+3(x+16)=180$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "윗각과 아랫각의 합이 평각임을 설명했거나, 위쪽 두 부분을 한 몫으로 바르게 표현했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "이에 따라 $\\angle\\mathrm{XAP}=(2\\times22)^{\\circ}=44^{\\circ}$이다. $\\angle\\mathrm{ABY}=(1\\times22+16)^{\\circ}=38^{\\circ}$이므로 $\\angle\\mathrm{YBQ}=(2\\times38)^{\\circ}=76^{\\circ}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "아랫각 전체를 먼저 구한 뒤 그 크기를 아래쪽 두 부분의 비로 나누어도 된다."
+            ],
+            "errors": [
+              "위쪽 크기 차를 아래쪽의 두 번째 부분에 바로 더하거나 뺐다."
+            ],
+            "scoring": {
+              "full": "이에 따라 $\\angle\\mathrm{XAP}=(2\\times22)^{\\circ}=44^{\\circ}$이다. $\\angle\\mathrm{ABY}=(1\\times22+16)^{\\circ}=38^{\\circ}$이므로 $\\angle\\mathrm{YBQ}=(2\\times38)^{\\circ}=76^{\\circ}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 몫을 구해 두 요구 각 중 하나만 정확히 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\angle\\mathrm{XAP}=44^{\\circ}$, $\\angle\\mathrm{YBQ}=76^{\\circ}$",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:bda6e44db95a74088ed3dc8b4fb68d12",
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "familyVersion": "1-3834a25dec5e",
+      "title": "평행선 안쪽의 두 각을 각기 다른 비로 나누기",
+      "course": "중1",
+      "unitSections": [
+        "평행선"
+      ],
+      "logicalKey": "reasoning-m1-lower-parallel-interior-sector-ratios@1-3834a25dec5e:{\"gap\":16,\"m\":1,\"n\":2,\"r\":2}",
+      "contentDigest": "17ce92ae4760b2a0d977a84aa158b07738c7020a6998faaa6a2a8dfcbbc5d0b1",
+      "seed": 12,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 290.659 234.019\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"290.659\" height=\"234.019\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"35.125\" y1=\"35.524\" x2=\"200.125\" y2=\"35.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"93.268\" y1=\"195.272\" x2=\"258.268\" y2=\"195.272\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"35.125\" y1=\"35.524\" x2=\"93.268\" y2=\"195.272\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"35.125\" y1=\"35.524\" x2=\"79.731\" y2=\"82.803\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"93.268\" y1=\"195.272\" x2=\"111.91\" y2=\"133.003\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    \n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"23.125\" data-y=\"29.604\" data-base=\"29.604\" data-px=\"35.125\" data-py=\"35.524\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"13.604\" data-d=\"0.000\" transform=\"translate(16.000 29.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"83.268\" data-y=\"215.352\" data-base=\"215.352\" data-px=\"93.268\" data-py=\"195.272\" data-fs=\"19.000\" data-w=\"13.452\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(76.542 215.352) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"P\" data-anchor=\"middle\" data-x=\"209.125\" data-y=\"30.604\" data-base=\"30.604\" data-px=\"200.125\" data-py=\"35.524\" data-fs=\"19.000\" data-w=\"12.939\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(202.655 30.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\"></path></g></g></g></g></g>\n    <g data-label=\"Q\" data-anchor=\"middle\" data-x=\"267.268\" data-y=\"214.352\" data-base=\"214.352\" data-px=\"258.268\" data-py=\"195.272\" data-fs=\"19.000\" data-w=\"14.782\" data-a=\"13.395\" data-d=\"3.667\" transform=\"translate(259.877 214.352) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"51\" d=\"M56 341Q56 499 157 602T388 705Q521 705 621 601T722 341Q722 275 703 218T660 127T603 63T555 25T525 9Q524 8 524 8H523Q524 5 526 -1T537 -21T555 -47T581 -67T615 -76Q653 -76 678 -56T706 -3Q707 10 716 10Q721 10 728 5L727 -13Q727 -88 697 -140T606 -193Q563 -193 538 -166T498 -83Q483 -23 483 -8L471 -11Q459 -14 435 -18T388 -22Q254 -22 155 81T56 341ZM607 339Q607 429 586 496T531 598T461 649T390 665T318 649T248 598T192 496T170 339Q170 143 277 57Q301 39 305 39L304 42Q304 44 304 46Q301 53 301 68Q301 101 325 128T391 155Q454 155 495 70L501 58Q549 91 578 164Q607 234 607 339ZM385 18Q404 18 425 23T459 33T472 40Q471 47 468 57T449 88T412 115Q398 117 386 117Q367 117 353 102T338 67Q338 48 351 33T385 18Z\"></path></g></g></g></g></g>\n    <g data-label=\"X\" data-anchor=\"middle\" data-x=\"91.731\" data-y=\"84.883\" data-base=\"84.883\" data-px=\"79.731\" data-py=\"82.803\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(84.606 84.883) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"58\" d=\"M270 0Q252 3 141 3Q46 3 31 0H23V46H40Q129 50 161 88Q165 94 244 216T324 339Q324 341 235 480T143 622Q133 631 119 634T57 637H37V683H46Q64 680 172 680Q297 680 318 683H329V637H324Q307 637 286 632T263 621Q263 618 322 525T384 431Q385 431 437 511T489 593Q490 595 490 599Q490 611 477 622T436 637H428V683H437Q455 680 566 680Q661 680 676 683H684V637H667Q585 634 551 599Q548 596 478 491Q412 388 412 387Q412 385 514 225T620 62Q628 53 642 50T695 46H726V0H717Q699 3 591 3Q466 3 445 0H434V46H440Q454 46 476 51T499 64Q499 67 463 124T390 238L353 295L350 292Q348 290 343 283T331 265T312 236T286 195Q219 88 218 84Q218 70 234 59T272 46H280V0H270Z\"></path></g></g></g></g></g>\n    <g data-label=\"Y\" data-anchor=\"middle\" data-x=\"124.910\" data-y=\"141.083\" data-base=\"141.083\" data-px=\"111.910\" data-py=\"133.003\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(117.785 141.083) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"59\" d=\"M518 0Q497 3 374 3Q253 3 232 0H221V46H254Q313 47 321 58Q324 62 324 167V273L221 446Q117 620 114 623Q106 631 91 634T31 637H11V683H20Q29 680 148 680Q273 680 294 683H305V637H287Q239 636 236 621Q236 619 321 475L407 332L483 460Q502 492 527 534Q563 594 563 604Q563 632 517 637H508V683H517H525Q533 683 545 683T571 682T600 681T626 681Q695 681 731 683H738V637H723Q640 633 613 588Q612 587 517 427L425 273V169V95Q425 66 428 59T444 49Q459 46 506 46H528V0H518Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "평행선의 같은 쪽 안쪽 각에서 보각을 얻고, 만날 때 만들어질 두 후보의 밑각 합을 평각과 비교하여 교점이 놓일 반평면을 결정한다."
+      ],
+      "content": "서로 평행한 두 수평선이 있다. 위 수평선에는 점 $\\mathrm{A}$, $\\mathrm{B}$가, 아래 수평선에는 점 $\\mathrm{C}$, $\\mathrm{D}$가 각각 왼쪽부터 차례로 놓여 있다. 두 직선 $\\overleftrightarrow{\\mathrm{AC}}$와 $\\overleftrightarrow{\\mathrm{BD}}$를 연장하면 두 수평선 사이가 아닌 곳에서 만난다. $\\angle\\mathrm{BAC}=60^{\\circ}$, $\\angle\\mathrm{CDB}=52^{\\circ}$이다. 교점이 두 수평선의 위쪽과 아래쪽 중 어느 쪽에 있는지 밝히고, 교점에서 두 직선이 이루는 작은 각의 크기를 구하시오. 그림은 선분의 위치 관계만 보여 주며 교점과 각의 크기는 나타내지 않는다.",
+      "answer": "두 평행선의 위쪽, $8^{\\circ}$",
+      "solution": "직선 $\\overleftrightarrow{\\mathrm{AC}}$가 평행한 두 수평선을 가로지르므로 $\\angle\\mathrm{BAC}$의 엇각은 $\\angle\\mathrm{ACD}$와 붙어서 평각을 이룬다. 직선 $\\overleftrightarrow{\\mathrm{BD}}$가 가로지르는 두 수평선에서도 $\\angle\\mathrm{CDB}$와 $\\angle\\mathrm{ABD}$의 합은 $180^{\\circ}$이다.\n따라서 아래 수평선에서 $\\angle\\mathrm{ACD}=(180-60)^{\\circ}=120^{\\circ}$이고, 위 수평선에서 $\\angle\\mathrm{ABD}=(180-52)^{\\circ}=128^{\\circ}$이다. 아래쪽에서 만난다면 $\\overline{\\mathrm{AB}}$를 밑변으로 하는 삼각형의 밑각 합은 $(60+128)^{\\circ}=188^{\\circ}$이다. 위쪽에서 만난다면 $\\overline{\\mathrm{CD}}$를 밑변으로 하는 삼각형의 밑각 합은 $(120+52)^{\\circ}=172^{\\circ}$이다.\n만나는 점에서 밑변과 평행한 선을 그으면 밑각과 크기가 같은 엇각이 꼭짓점의 안쪽 각 양옆에 놓여 다 함께 평각을 이룬다. 꼭짓점의 안쪽 각이 남으려면 두 밑각의 합은 $180^{\\circ}$보다 작아야 한다.\n$180^{\\circ}$보다 작은 밑각의 합은 $172^{\\circ}$뿐이므로 두 직선은 위쪽에서 만난다. 만나는 점에서 삼각형의 안쪽 각은 $(180-172)^{\\circ}=8^{\\circ}$이다.\n이 각은 $90^{\\circ}$보다 작으므로 두 직선이 이루는 작은 각이다. 답은 두 평행선의 위쪽, $8^{\\circ}$이다.",
+      "parameters": {
+        "alpha": 60,
+        "beta": 52
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 19
+        },
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            153,
+            0
+          ],
+          "C": [
+            24,
+            108
+          ],
+          "D": [
+            214,
+            108
+          ]
+        },
+        "labels": {
+          "A": {
+            "text": "A",
+            "dx": -12,
+            "dy": -12
+          },
+          "B": {
+            "text": "B",
+            "dx": 12,
+            "dy": -12
+          },
+          "C": {
+            "text": "C",
+            "dx": -12,
+            "dy": 13
+          },
+          "D": {
+            "text": "D",
+            "dx": 12,
+            "dy": 13
+          }
+        },
+        "segments": {
+          "AB": [
+            "A",
+            "B"
+          ],
+          "CD": [
+            "C",
+            "D"
+          ],
+          "AC": [
+            "A",
+            "C"
+          ],
+          "BD": [
+            "B",
+            "D"
+          ]
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "따라서 아래 수평선에서 $\\angle\\mathrm{ACD}=(180-60)^{\\circ}=120^{\\circ}$이고, 위 수평선에서 $\\angle\\mathrm{ABD}=(180-52)^{\\circ}=128^{\\circ}$이다. 아래쪽에서 만난다면 $\\overline{\\mathrm{AB}}$를 밑변으로 하는 삼각형의 밑각 합은 $(60+128)^{\\circ}=188^{\\circ}$이다. 위쪽에서 만난다면 $\\overline{\\mathrm{CD}}$를 밑변으로 하는 삼각형의 밑각 합은 $(120+52)^{\\circ}=172^{\\circ}$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "엇각으로 각을 읽고 그 각에 붙은 이웃각을 구하는 과정을 따로 적어도 된다."
+            ],
+            "errors": [
+              "같은 쪽에 놓인 안쪽 각이 둘 다 엇각이라고 보고 같게 두었다."
+            ],
+            "scoring": {
+              "full": "따라서 아래 수평선에서 $\\angle\\mathrm{ACD}=(180-60)^{\\circ}=120^{\\circ}$이고, 위 수평선에서 $\\angle\\mathrm{ABD}=(180-52)^{\\circ}=128^{\\circ}$이다. 아래쪽에서 만난다면 $\\overline{\\mathrm{AB}}$를 밑변으로 하는 삼각형의 밑각 합은 $(60+128)^{\\circ}=188^{\\circ}$이다. 위쪽에서 만난다면 $\\overline{\\mathrm{CD}}$를 밑변으로 하는 삼각형의 밑각 합은 $(120+52)^{\\circ}=172^{\\circ}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 직선이 가로지르는 두 평행선의 안쪽 각에서 보각을 찾아 한쪽 밑각 합을 계산했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$180^{\\circ}$보다 작은 밑각의 합은 $172^{\\circ}$뿐이므로 두 직선은 위쪽에서 만난다. 만나는 점에서 삼각형의 안쪽 각은 $(180-172)^{\\circ}=8^{\\circ}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "불가능한 쪽을 먼저 제외하고, 평각에서 가능한 삼각형의 두 밑각을 차례로 빼도 된다."
+            ],
+            "errors": [
+              "밑각의 합이 평각을 넘는 쪽에서도 만날 수 있다고 보았다."
+            ],
+            "scoring": {
+              "full": "$180^{\\circ}$보다 작은 밑각의 합은 $172^{\\circ}$뿐이므로 두 직선은 위쪽에서 만난다. 만나는 점에서 삼각형의 안쪽 각은 $(180-172)^{\\circ}=8^{\\circ}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "어느 쪽의 밑각 합이 평각보다 작은지 바르게 판정했으나 교점의 각을 구하지 못했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "두 평행선의 위쪽, $8^{\\circ}$",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:4f82fa6d8eb40c71c3c3ac784eee539a",
+      "familyId": "reasoning-m1-lower-parallel-strip-unseen-intersection",
+      "familyVersion": "1-c52b8f6a61a5",
+      "title": "평행선 양쪽의 밑각을 비교해 보이지 않는 교점 찾기",
+      "course": "중1",
+      "unitSections": [
+        "평행선"
+      ],
+      "logicalKey": "reasoning-m1-lower-parallel-strip-unseen-intersection@1-c52b8f6a61a5:{\"alpha\":60,\"beta\":52}",
+      "contentDigest": "e959507162024a77bdd9bb23d0581ebd3344ad2ba75bbe4c303e7928aea917f8",
+      "seed": 29,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 284.383 179.003\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"284.383\" height=\"179.003\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"35.125\" y1=\"35.524\" x2=\"188.125\" y2=\"35.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"59.125\" y1=\"143.524\" x2=\"249.125\" y2=\"143.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"35.125\" y1=\"35.524\" x2=\"59.125\" y2=\"143.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"188.125\" y1=\"35.524\" x2=\"249.125\" y2=\"143.524\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    \n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"23.125\" data-y=\"29.604\" data-base=\"29.604\" data-px=\"35.125\" data-py=\"35.524\" data-fs=\"19.000\" data-w=\"14.250\" data-a=\"13.604\" data-d=\"0.000\" transform=\"translate(16.000 29.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"200.125\" data-y=\"29.604\" data-base=\"29.604\" data-px=\"188.125\" data-py=\"35.524\" data-fs=\"19.000\" data-w=\"13.452\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(193.399 29.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"C\" data-anchor=\"middle\" data-x=\"47.125\" data-y=\"162.604\" data-base=\"162.604\" data-px=\"59.125\" data-py=\"143.524\" data-fs=\"19.000\" data-w=\"13.718\" data-a=\"13.395\" data-d=\"0.399\" transform=\"translate(40.266 162.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g></g></g></g></g>\n    <g data-label=\"D\" data-anchor=\"middle\" data-x=\"261.125\" data-y=\"162.604\" data-base=\"162.604\" data-px=\"249.125\" data-py=\"143.524\" data-fs=\"19.000\" data-w=\"14.516\" data-a=\"12.977\" data-d=\"0.000\" transform=\"translate(253.867 162.604) scale(0.019000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"44\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H228Q399 682 419 682T461 676Q504 667 546 641T626 573T685 470T708 336Q708 210 634 116T442 3Q429 1 228 0H27V46H60Q102 47 111 49T130 61V622ZM593 338Q593 439 571 501T493 602Q439 637 355 637H322H294Q238 637 234 628Q231 624 231 344Q231 62 232 59Q233 49 248 48T339 46H350Q456 46 515 95Q561 133 577 191T593 338Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    }
+  ]
+}

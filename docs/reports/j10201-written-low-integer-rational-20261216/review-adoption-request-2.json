@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-integer-rational-classification-swaps"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "a79560e7cc6957277587baac04358f8fcc0fa467759bd9061992f121677ded55",
+  "itemIds": [
+    "exam-study:a91b4523284c5b0b3b64450271f233a2"
+  ]
+}

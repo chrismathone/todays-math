@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "J10402",
+    "section": "순서쌍과 좌표평면(응용)",
+    "rows": 499,
+    "familyCount": 95
+  },
+  {
+    "unit": "J10403",
+    "section": "그래프의 이해",
+    "rows": 596,
+    "familyCount": 105
+  },
+  {
+    "unit": "J10404",
+    "section": "정비례 관계 y=ax의 그래프",
+    "rows": 568,
+    "familyCount": 299
+  },
+  {
+    "unit": "J10405",
+    "section": "반비례 관계 y=a/x의 그래프",
+    "rows": 546,
+    "familyCount": 282
+  }
+]

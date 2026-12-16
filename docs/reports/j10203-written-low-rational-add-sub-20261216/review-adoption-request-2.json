@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 20,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-add-sub-thermostat-feedback"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "af767e6a2c1f34e038a973c4ba39414f93341659b0390a27c910555712ea3e35",
+  "itemIds": [
+    "exam-study:8d637d1c2b88ab8e32ba44f99e5ee612"
+  ]
+}

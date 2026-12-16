@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-match-axes",
+        "reasoning-m3-basic-quadratic-shift-intercept-level",
+        "reasoning-m3-lesson-standard"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "e8879a4c9017a55e899834b8e2c727f98d710f33dc5cf12c4896c644ba2cf07e",
+    "counts": {
+      "reasoning-m3-lesson-standard": 4,
+      "reasoning-m3-basic-quadratic-match-axes": 3,
+      "reasoning-m3-basic-quadratic-shift-intercept-level": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-standard",
+      "reasoning-m3-basic-quadratic-match-axes",
+      "reasoning-m3-basic-quadratic-shift-intercept-level"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-match-axes",
+        "reasoning-m3-basic-quadratic-shift-intercept-level",
+        "reasoning-m3-lesson-standard"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5ad451f1b48d7cd818f315b1443cad55d715604c5ee38ffe6662b7e2c713354d",
+    "counts": {
+      "reasoning-m3-basic-quadratic-shift-intercept-level": 4,
+      "reasoning-m3-basic-quadratic-match-axes": 3,
+      "reasoning-m3-lesson-standard": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-shift-intercept-level",
+      "reasoning-m3-basic-quadratic-match-axes",
+      "reasoning-m3-lesson-standard"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-match-axes",
+        "reasoning-m3-basic-quadratic-shift-intercept-level",
+        "reasoning-m3-lesson-standard"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "fecd5857727b62cb82fdb6115e8d2911ba92cfa9b1b46448a79a51b86ce309af",
+    "counts": {
+      "reasoning-m3-basic-quadratic-match-axes": 4,
+      "reasoning-m3-basic-quadratic-shift-intercept-level": 3,
+      "reasoning-m3-lesson-standard": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-match-axes",
+      "reasoning-m3-basic-quadratic-shift-intercept-level",
+      "reasoning-m3-lesson-standard"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-match-axes",
+        "reasoning-m3-basic-quadratic-shift-intercept-level",
+        "reasoning-m3-lesson-standard"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "293783ce1da30162ff090ed709e9551f424c2c4ccd7410b2eed275bd18a1e017",
+    "counts": {
+      "reasoning-m3-basic-quadratic-match-axes": 4,
+      "reasoning-m3-lesson-standard": 3,
+      "reasoning-m3-basic-quadratic-shift-intercept-level": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-match-axes",
+      "reasoning-m3-lesson-standard",
+      "reasoning-m3-basic-quadratic-shift-intercept-level"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-match-axes",
+        "reasoning-m3-basic-quadratic-shift-intercept-level",
+        "reasoning-m3-lesson-standard"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "91e93d9a0b215dd111a104cbd458d63e0181aed6376af221f053c8a0e5ef1d6a",
+    "counts": {
+      "reasoning-m3-basic-quadratic-shift-intercept-level": 4,
+      "reasoning-m3-basic-quadratic-match-axes": 3,
+      "reasoning-m3-lesson-standard": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-shift-intercept-level",
+      "reasoning-m3-basic-quadratic-match-axes",
+      "reasoning-m3-lesson-standard"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-match-axes",
+        "reasoning-m3-basic-quadratic-shift-intercept-level",
+        "reasoning-m3-lesson-standard"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7d9ea47211849dbc6e8de04dfe6f283f9af279d2e4c1030cf4bb97664847bb14",
+    "counts": {
+      "reasoning-m3-basic-quadratic-match-axes": 4,
+      "reasoning-m3-basic-quadratic-shift-intercept-level": 3,
+      "reasoning-m3-lesson-standard": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-match-axes",
+      "reasoning-m3-basic-quadratic-shift-intercept-level",
+      "reasoning-m3-lesson-standard"
+    ]
+  }
+]

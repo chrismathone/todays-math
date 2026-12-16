@@ -1,0 +1,516 @@
+{
+  "asOf": "2026-12-16T00:17:48.802Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J10401",
+      "section": "순서쌍과 좌표평면(기본)",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 50
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 53
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 174
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 160
+        },
+        {
+          "difficulty": "기본",
+          "format": "unknown",
+          "rows": 4
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 49
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 54
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 1
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 86
+    },
+    {
+      "code": "J10402",
+      "section": "순서쌍과 좌표평면(응용)",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 70
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 99
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 7
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 104
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 117
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 20
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 253
+    },
+    {
+      "code": "J10403",
+      "section": "그래프의 이해",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 48
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 48
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 58
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 36
+        },
+        {
+          "difficulty": "기본",
+          "format": "unknown",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 148
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 126
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 48
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 48
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 295
+    },
+    {
+      "code": "J10404",
+      "section": "정비례 관계 y=ax의 그래프",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 66
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 105
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 133
+        },
+        {
+          "difficulty": "기본",
+          "format": "unknown",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 9
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 73
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 94
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 151
+    },
+    {
+      "code": "J10405",
+      "section": "반비례 관계 y=a/x의 그래프",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 42
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 82
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 142
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 93
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 94
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 25
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 67
+    }
+  ]
+}

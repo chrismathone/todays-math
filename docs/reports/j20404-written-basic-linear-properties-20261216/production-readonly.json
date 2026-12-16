@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T23:57:01.363Z",
+  "unitCode": "J20404",
+  "totalLessonRowsCompared": 507,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-table-sign"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-linear-order-across-shared-zero",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

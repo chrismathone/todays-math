@@ -1,0 +1,427 @@
+{
+  "base": "4e68400d1",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "f62b578aa1893fcb644e4481e2a19b6134460c2f28088ccca5fd56be080c9e74",
+      "bytes": 249066
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "86a4fbd6e2a742fa9d2b526eb13476dbb048abd1837c02f7788335a405f453d8",
+      "bytes": 250026
+    },
+    "reviewedStock": {
+      "count": 565,
+      "sha256": "50abca20036314c8251cb32af4c830e0ab9ea4edc475e4a22a9d53d72394cdd3",
+      "bytes": 188713
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "91f84b3c2557508843a485317f11113b1bf4f6681d82dc43ce7983d08306342d",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "c3344329a31e6a7c173ec6ae9b79baf9c0f1d4230e2aba8f4835998d11714fb6",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "669d9bd3a76a0da5d9fd8589413b91e99d7a5804fca43800206337b4703c20c4",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "45889dd72d2339b2d3292cf8df5176c7a69ddec9692c5e78be39f870199c45e2",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "0c48e2e7f6e269c476e3ae91d7b96a6b8ff5a442f61c2a1759181e38f301adf0",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "9d60f4b38b91325a0452215c320abbf34c5f681a50677d7125f198eb71cb4d4c",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "d5cf91e281f571d73d2acf46fdd5352718aab1410dcde823fc40e7eb343bc507",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "5cc870a6863c1e0359789d68118f3fa8a589e21711267f2250a589d2d6dbd112",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "7020facabb135f4a2051c977040418f0fb34c3df5a878b0a99e4e28f7fc48e39",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "a387904844b9a37ddb3ac5db90c37dc81eeb14872d5ee04c172150eec3d46194",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "6abf140f17cc728e2780a724f8551cd3212d4f6313eb0ba0f809e41a32376006",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "f72bd310ee43ea9a341c6b0a716e9cbf09bd00186ad3a19f29b4f4eaf0f3d01b",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "a479d991d9090565bd6ea362633846e191dcd15028aea1457b66258bbe607894",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "15b10bce1367d286f53a53883c6824de16c914c573c20619fdfafdd08f8a1c59",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "9dca2ec2391a59b0e43f0afe2eebf09c728bfe5f74b8cdb14f2138cdd695ffdf",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "4265856080ca614718b11a65e82707dcde82faf7bfa76215735dcbe176200113",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "8af400826f23a44362314c89ebaff9b820a46ea91fed13806b801020a9ef22d5",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "854465a750bf4e1f8bddf3a9c4d571cf8a1782b91c7dc11f4a1be7fe0fe0e9fb",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "d5839a013915c4c737b4050cafb340f990c719e8a5ead23a631d32f5b70a91c5",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "ed7df036e8b569f52b725f2ad338210fce06b35c1c6c3e69ecac19085a4924e3",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "cb4a5148a3239ab26049871d9ab22db5a769a28302265fd1739450451059b43b",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "8957b5dce3770d7617289c46801f32c128063b1edf8296158574300c5ffadb16",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "057c0485e0ea7dd12acdab1acd91ce536a9a91ef85c30ee149e8cc89052cd65f",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "40bba61cdf8906ac0a620ac92a2a90d2403a2fea14353980f7700f452ff1a889",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "2385d9172931aacbb474c2689724021093e7e4d71fa17ddc48f1e5ffc53e17f5",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "5db2b9ec467a4339c2a16d8ce6fc0dbc00dc209182d58b9a9ae725d981f50bb2",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "2c07dc09abd932f17783388f987939f6c68435d9ac1b5fa8a2a369051775af46",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "91abe3e57d97b9467d2e6141391eed814e9ea66ea46671e74359c08868023459",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "1ccc7335c2e616c5d7a54d6ee365f335fa53f684ca40112955b343d9206cbef8",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "921954edf9bfd93e6d56f376c582719acf66b56506d604c07f66a26fab0caea4",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "9b3d53e642f3f8a01b61c6303f005bd2d6d57f24f9ea9fba8db31270080f4eac",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "ba3cc6e88feac2fffcdc0c32832873e7f4ef5d2e25672c397cb12ca4cf0a284b",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "0048d6f8b46f77295754c14276ac4bfa809fdeda3e1d56cf8301aa09cbd0c287",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "febd99bb0b4d11bd1d2ad068f0573e736ea64c42108a442697b998bf9430a2ca",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "2faccfd0d8994fad4b4c30d431f4224d6c3877c59e225d33228180ce494d6770",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "a95118765a55b45036ac376e2553b0eb9655567d6479584b77e478c2fe8606f0",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "65b59fcec1dc5a29fe156a9a1d46738e9e357c00585614c8f176278450ef007c",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "9f797429be7b35b828e89389f248fb0f643be3222d5017bb0712ad4c04672736",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "09b5f74f9e9b1e53eae122fa3161224813282f3e0b315f4f65612b7e2eda437e",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "fa8350f1d379c84f63064d1946b4e721cdaecd4fce16b67c6f6402ee8f367ae2",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "1386430e1da34edb9d152e7818a5eb64f0238fb9e9d57e29707c8bdb10a2746d",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "fb40d80caacc06e0b25d8886fadd57664b5de64c6e1ba121f40fb49319d67e08",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "c686fa3ac6d6997a90c564920979168882830e372602d14d6a6c30724e1dfaed",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "7a0dfc69f5d2301b4c3e8411231904d47236ed7844e6952ad341b8c44507b0fb",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "ebb7d3cd081658f434d45c90a37ed3697c8872cee658eaf5094fa53b81a9ff8c",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "2d92341257cbc1fd3b0f8073b940277fdaac010eb02b629d94fe7afcbd575150",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "1b19981f2779971916d51be907d5bda306ddaf8e9d581809d837bbba6d521408",
+          "familyCounts": {
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 4,
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "c922ea5094b5d6da8cd95dd8693ce87506091abe97e0d41a20ddc88d6bdbd245",
+          "familyCounts": {
+            "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd": 4,
+            "mcq:중1:common-divisor-restore-gcd-from-divisor-groups": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|31T": 3
+          }
+        }
+      }
+    }
+  }
+}

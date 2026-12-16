@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T16:24:21.412Z",
+  "unitCode": "J30302",
+  "totalLessonRowsCompared": 275,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-formula"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-lower-quadratic-root-distance-location",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-lower-quadratic-division-by-a-root-factor",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

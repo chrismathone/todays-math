@@ -1,0 +1,17 @@
+{
+  "previousManifestVersion": "exam-study-manifest-f66c920110b55b6a7930158b",
+  "manifestVersion": "exam-study-manifest-cf1ef5edbd13b56a3e684023",
+  "releaseSignature": "cfd3f9117186fbad7a3118b02f38b23236a9daeb26f8d319c0c40d39d637c906",
+  "reissued": 1039,
+  "changed": 1039,
+  "stillCurrent": 0,
+  "verifiedUnchanged": [
+    "stockId",
+    "lessonKey",
+    "difficulty",
+    "familyVersion",
+    "contentDigest"
+  ],
+  "identitiesSignature": "6b631693774af657dd5b5297bbb7af246435a5b61d6880813c7016dbdda42725",
+  "literalBodiesSignature": "97be15119ab802693ae777553bfcabbee64dd8b3e87f78b2cd73909796fbbd47"
+}

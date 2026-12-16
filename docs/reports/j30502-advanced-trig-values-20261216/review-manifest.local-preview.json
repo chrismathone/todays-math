@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T15:17:03.000Z",
+  "entries": [
+    {
+      "id": "mcq-stock-60f24e13af2cac9694a684600389a840153bdb2421ade942a446b3cd72800831",
+      "candidateDigest": "f023d25ee3027b483a21585fe8defdbb9ed4aa06dd5d5ee8b68357b5563b9275",
+      "proofDigest": "feb4bcd22d9b0d8b5425530cf5675e1ab5bcfb6449e1761656b88081c7461eb3",
+      "unit": {
+        "id": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine",
+      "familyVersion": "1",
+      "seed": 1265175151,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8caf96c357fb42a46c704b6087fd32e4635e29ddc1045ddba4e4d0bca72af973",
+      "candidateDigest": "afd2fe7b0aee467b5ba805bddcc6ebfb76f007dd15a88dca3bfdb264146a4e20",
+      "proofDigest": "3e911de920b65d21ed9b5042d27ec35f21add37ce8f3bf4e585928f12e4a2b0b",
+      "unit": {
+        "id": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality",
+      "familyVersion": "1",
+      "seed": 291125819,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "10305fcc45a2fbe81588229e64ec4a769ea3ba6ace389aa692b12b4b9b4b2c67"
+}

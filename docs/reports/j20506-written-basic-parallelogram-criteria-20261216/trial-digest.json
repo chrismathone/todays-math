@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+      "generationDigest": "74252e802dca66fd5073d1a2244baae396d7a777bc349d20b5abded2d3f6f216",
+      "contentDigest": "9e8d0d57962f56610f66555a465c79db123b93cfcc398d2dbd2f405a27489059",
+      "rowDigest": "3ef470d9c399853f587b24bbfee10720f5febd8d7ac3b76c4dcdacdb9149f402",
+      "stockId": "reasoning:0470b5968ce927e0d2972b79d653cfe137097924ddeb7f4c6218ad80629fc8ab"
+    },
+    {
+      "familyId": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "generationDigest": "619d50cc9a974a61666b2e821c2b71fbc9a21222c7e272e022abbee4f9efcea6",
+      "contentDigest": "05533c6acf1eaa0a71e764a50b6de58ce03b4e0e0429164efce4d00c51c92767",
+      "rowDigest": "c9c69a8bd3276fa1c8094926f93c4badbca28aa377dfec4afe37863111b1ce15",
+      "stockId": "reasoning:4f70847267c654dee3b984dbb2448f6160960e4bbec8008ad57f03fdf67bfa0b"
+    }
+  ],
+  "digest": "ee30acb8042fe7cce083e6ef4944588ac9344d7b96b74e047f46427428840ba3"
+}

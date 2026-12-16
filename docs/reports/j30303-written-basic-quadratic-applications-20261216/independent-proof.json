@@ -1,0 +1,37 @@
+{
+  "engineCases": 64,
+  "caseCounts": [32, 32],
+  "representatives": [
+    {
+      "seed": 1,
+      "leftOriginPositions": ["t^2", "40-3t"],
+      "algebraicRoots": [-8, 5],
+      "recordingWindow": [0, 4],
+      "positionsAtRecordingEnd": [16, 28],
+      "positionsAtPositiveRoot": [25, 25],
+      "answer": "기록 구간 안에 나란한 시각이 없다.",
+      "conditionRemoval": [
+        {"omit": "기록을 4초에 끝냄", "witness": "같은 운동을 5초까지 기록하면 기록의 마지막 순간에 두 위치가 모두 25 m이다."},
+        {"omit": "반대쪽 끝에서 출발", "witness": "두 로봇이 모두 왼쪽에서 출발하면 출발 순간부터 위치가 같고, t=3에서도 각각 9 m이다."},
+        {"omit": "동시 출발", "witness": "둘째 로봇을 4초 먼저 출발시키면 첫째 로봇 출발 4초 후에 두 위치가 모두 16 m이다."}
+      ]
+    },
+    {
+      "seed": 12,
+      "initialWon": 20000,
+      "afterDiscountWon": 17000,
+      "firstDecreaseWon": 3000,
+      "secondIncreaseWon": 2550,
+      "finalWon": 19550,
+      "algebraicRoots": [-15, 15],
+      "ratePercent": 15,
+      "independentCheck": "처음 가격에서 3000원을 내리고, 그 결과의 15%인 2550원을 올리면 19550원이다.",
+      "conditionRemoval": [
+        {"omit": "같은 비율", "witness": "10%를 내리면 18000원이다. 여기에서 100×1550/18000%를 올려도 마지막 가격은 19550원이다."},
+        {"omit": "인하 뒤 인상의 순서", "witness": "15%를 먼저 올리면 중간 가격은 23000원이고, 그 후 15%를 내리면 마지막 가격은 19550원으로 같다."},
+        {"omit": "양의 비율", "witness": "부호 있는 −15%를 허용하면 두 변화의 방향을 반대로 적용해 중간 가격이 23000원이 된다."},
+        {"omit": "두 번째의 바뀐 가격 기준", "witness": "두 번 모두 20000원을 기준으로 하면 내린 금액과 올린 금액이 같아 마지막 가격은 항상 20000원이다."}
+      ]
+    }
+  ]
+}

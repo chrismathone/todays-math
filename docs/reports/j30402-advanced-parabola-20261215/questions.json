@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T13:19:50.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-ae96f205f0b5a2dc31c8793b7dc39270fcb46578ea79cfc316f2edb7783f364f",
+      "unitId": "03097b76-d9cb-4525-a520-b70c03a45c77",
+      "grade": "중3",
+      "chapter": "4. 이차함수",
+      "lesson": "이차함수 y=ax^2+bx+c의 그래프",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:translated-parabola-crossing-select-an-intercept",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:translated-parabola-crossing-select-an-intercept",
+      "seed": 723418981,
+      "variant": 0,
+      "question": "이차함수 $f(x)=2x^2+bx+c$와 $g(x)=f(x-2)+8$의 그래프는 한 점 $(4,-24)$에서 만난다. $y=f(x)$의 그래프와 $x$축의 두 교점 중, 같은 $x$좌표에서 $y=g(x)$의 그래프보다 위에 있는 점의 $x$좌표를 구하시오.",
+      "choices": [
+        "$2$",
+        "$8$",
+        "$4$",
+        "$-2$",
+        "$6$"
+      ],
+      "answer": "⑤",
+      "correctChoice": "$6$",
+      "solution": "교점에서 $f(4)=g(4)=-24$이다. $g(4)=f(2)+8$이므로 $f(4)-f(2)=8$이다. 일반형을 대입하고 두 식에서 같은 상수항을 빼면 $2\\bigl(4^2-2^2\\bigr)+\\bigl(4-2\\bigr)b=8$이다. 따라서 $24+2b=8$, $b=-8$이다. $f(4)=-24$에 대입하면 $c=-24-2\\times4^2+8\\times4=-24$이다.\n\n이제 $f(x)=2(x-2)^2+-24-2\\times2^2=2(x-2)^2-32$이다. $x$축 위에서는 $f(x)=0$이므로 $(x-2)^2=16$이다. $\\bigl((x-2)-4\\bigr)\\bigl((x-2)+4\\bigr)=0$이므로 두 교점의 $x$좌표는 $2-4=-2$와 $2+4=6$이다.\n\n같은 $x$에서 어느 그래프가 위에 있는지는 $f(x)-g(x)$의 부호로 결정된다. $f(x)-g(x)=f(x)-f(x-2)-8$에서 $f(x)-f(x-2)=2(2\\times2x-4)-8\\times2$이므로 이차항이 소거된다. 이 차는 기울기가 $8$인 일차식이고 $x=4$일 때 $0$이므로 $f(x)-g(x)=8(x-4)$이다. 기울기가 양수이므로 $f(x)>g(x)$인 쪽은 $x>4$이다. $-2<4<6$이므로 조건에 맞는 교점의 $x$좌표는 $6$이다.",
+      "difficultyBasis": [
+        "두 포물선의 공통 교점을 일반형에 대입하여 계수를 복원하고, 이차항이 소거된 높이 차의 부호로 두 x절편 중 한 점을 선택한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-aa18fc436cbbdbfdda33f60b194b7f9d8210c03b0ff1f922b6b84b4660beac73",
+      "unitId": "03097b76-d9cb-4525-a520-b70c03a45c77",
+      "grade": "중3",
+      "chapter": "4. 이차함수",
+      "lesson": "이차함수 y=ax^2+bx+c의 그래프",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:parabola-and-line-recover-chord-from-two-axes",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:parabola-and-line-recover-chord-from-two-axes",
+      "seed": 12014892,
+      "variant": 0,
+      "question": "이차함수 $f(x)=ax^2+bx+c$ ($a>0$)의 그래프의 대칭축은 $x=4$이다. 이 그래프와 직선 $y=-12x+5$가 만나는 서로 다른 두 점의 $x$좌표의 평균은 $2$이다. $x=2$에서 $y=f(x)$의 그래프가 이 직선보다 $27$만큼 아래에 있을 때, 두 교점의 $x$좌표의 차의 절댓값을 구하시오.",
+      "choices": [
+        "$6$",
+        "$12$",
+        "$54$",
+        "$3$",
+        "$10$"
+      ],
+      "answer": "①",
+      "correctChoice": "$6$",
+      "solution": "직선의 식을 뺀 함수 $H(x)=f(x)-(-12x+5)$를 생각하자. $H(x)=0$을 만족하는 $x$가 두 교점의 $x$좌표이다. 이 두 값은 포물선 $y=H(x)$에서 높이가 모두 $0$인 서로 다른 두 점의 $x$좌표이므로, 그 평균 $2$가 $y=H(x)$의 대칭축의 $x$좌표이다. 또 $H(2)=-27$이고 직선을 빼도 이차항의 계수는 $a$이므로 $H(x)=a(x-2)^2-27$이다.\n\n처음 포물선의 대칭축은 $x=4$이므로 $f(x)=a(x-4)^2+k$로 쓸 수 있다. 이를 전개하면 일차항의 계수는 $-8a$이다. 따라서 직선의 식을 뺀 $H(x)$의 일차항의 계수는 $-8a-(-12)$이다. 한편 $a(x-2)^2-27$을 전개한 일차항의 계수는 $-4a$이다. 두 계수가 같으므로 $2(2-4)a=-12$, $a=\\dfrac{-12}{-4}=3$이다.\n\n따라서 $H(x)=0$은 $3(x-2)^2-27=0$, 즉 $(x-2)^2=9$이다. 두 해는 $2-3=-1$와 $2+3=5$이다. 두 점의 $x$좌표의 차의 절댓값은 $(2+3)-(2-3)=6$이다.",
+      "difficultyBasis": [
+        "원래 포물선의 축과 직선을 뺀 식의 축을 구별해 이차항 계수를 복원하고, 중앙의 높이 차로 두 교점의 가로 간격을 계산한다."
+      ]
+    }
+  ]
+}

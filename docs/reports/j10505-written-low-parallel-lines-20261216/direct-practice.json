@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 1,
+    "digest": "aaaed9059b4e8641ef70adb8128a515396ff99daedd64f0883422b2640b76e12",
+    "counts": {
+      "reasoning-m1-lower-parallel-interior-sector-ratios": 4,
+      "reasoning-m1-lesson-c-broken": 3,
+      "reasoning-m1-lower-parallel-strip-unseen-intersection": 3
+    }
+  },
+  {
+    "seed": 18,
+    "digest": "e47ddec23c3f2bbdfcfe729b54603aee8b86ed01d34ea4e4e16ecc0616e7b165",
+    "counts": {
+      "reasoning-m1-lower-parallel-interior-sector-ratios": 4,
+      "reasoning-m1-lesson-c-broken": 3,
+      "reasoning-m1-lower-parallel-strip-unseen-intersection": 3
+    }
+  },
+  {
+    "seed": 79,
+    "digest": "e6e6fa4473c25c4ce727e4a5484ab147d55c25b31f2cb56f425e010a981b3674",
+    "counts": {
+      "reasoning-m1-lower-parallel-strip-unseen-intersection": 4,
+      "reasoning-m1-lower-parallel-interior-sector-ratios": 3,
+      "reasoning-m1-lesson-c-broken": 3
+    }
+  },
+  {
+    "seed": 3,
+    "digest": "2dcf6de28bf8b05d54b97043667eeb926cc27943d641f3c4a9ec664ed7a1d2a6",
+    "counts": {
+      "reasoning-m1-lower-parallel-strip-unseen-intersection": 4,
+      "reasoning-m1-lower-parallel-interior-sector-ratios": 3,
+      "reasoning-m1-lesson-c-broken": 3
+    }
+  },
+  {
+    "seed": 37,
+    "digest": "e3297c1d006f8fa32a65f0dadffa4827240d0b4506064c97edc071f561ae966b",
+    "counts": {
+      "reasoning-m1-lesson-c-broken": 4,
+      "reasoning-m1-lower-parallel-interior-sector-ratios": 3,
+      "reasoning-m1-lower-parallel-strip-unseen-intersection": 3
+    }
+  },
+  {
+    "seed": 102,
+    "digest": "eec258d0da17cfdf895ded6ba4ea7857bdd22922d6577f62cfa831bd4441c353",
+    "counts": {
+      "reasoning-m1-lesson-c-broken": 4,
+      "reasoning-m1-lower-parallel-interior-sector-ratios": 3,
+      "reasoning-m1-lower-parallel-strip-unseen-intersection": 3
+    }
+  }
+]

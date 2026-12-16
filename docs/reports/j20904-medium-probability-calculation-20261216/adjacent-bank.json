@@ -1,0 +1,375 @@
+{
+  "asOf": "2026-12-15T22:09:13.597Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J20901",
+      "section": "경우의 수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 8
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 14
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 52
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 57
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 19
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 20
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 7
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 5
+        }
+      ]
+    },
+    {
+      "code": "J20902",
+      "section": "여러 가지 경우의 수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 4
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 4
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 22
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 31
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 35
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 40
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 11
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 10
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "code": "J20903",
+      "section": "확률의 뜻과 성질",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 20
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 36
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 97
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 131
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 78
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 92
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 17
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 16
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "code": "J20904",
+      "section": "확률의 계산",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 10
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 10
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 28
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 49
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 11
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 78
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 74
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 29
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 30
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 5
+        }
+      ]
+    }
+  ]
+}

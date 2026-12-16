@@ -1,0 +1,22 @@
+{
+  "releaseCount": 533,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 7,
+  "existingCompared": 187,
+  "comparisons": 382976,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:relative-frequency-of-overlap-among-participants",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 556,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:shared-new-group-from-equal-relative-frequencies",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 802,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

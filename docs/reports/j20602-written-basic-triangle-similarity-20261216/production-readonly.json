@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T00:25:44.603Z",
+  "unitCode": "J20602",
+  "totalLessonRowsCompared": 368,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-c-sss"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-similarity-sas-audit-angle-record",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-scatter-coordinate-counterexample"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "d0d21b85238937f13c36862c993f1c338c62522dfdc07ff81d86cdd127df8215",
+  "itemIds": [
+    "exam-study:40370cc1e946652cef48eb06e3520909"
+  ]
+}

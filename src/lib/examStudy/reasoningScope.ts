@@ -13,6 +13,7 @@ const grades = [
 ] as const satisfies readonly ExamStudyCourse[];
 type Grade = (typeof grades)[number];
 export type ReasoningScope = { course: Grade; lessons: string[] };
+export const EXAM_PRACTICE_VIEW = "exam-practice";
 type Lesson = { chapter: string; section: string };
 export const lessonKey = (c: Lesson) => c.chapter + "::" + c.section;
 
@@ -55,9 +56,14 @@ export function reasoningScopeHref(
     ),
   });
   if (!range) return;
-  const params = new URLSearchParams({ grade: range.course });
-  for (const lesson of range.lessons) params.append("lesson", lesson);
-  const path = "/exam/practice?" + params.toString();
+  const path = examPracticeHref(range);
   // Never truncate a selection and silently present the remaining lessons.
   return path.length <= 6000 ? path : undefined;
+}
+
+export function examPracticeHref(scope?: ReasoningScope): string {
+  if (!scope) return `/#${EXAM_PRACTICE_VIEW}`;
+  const params = new URLSearchParams({ grade: scope.course });
+  for (const lesson of scope.lessons) params.append("lesson", lesson);
+  return `/?${params}#${EXAM_PRACTICE_VIEW}`;
 }

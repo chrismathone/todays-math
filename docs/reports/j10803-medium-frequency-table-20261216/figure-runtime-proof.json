@@ -1,0 +1,14 @@
+[
+  {
+    "id": "mcq:중1:frequency-table-minimum-multiples-by-capacity",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "603c2392ad07ea10d3c20b12a60e44485f4c0a8a8d8eca381ac3bdcb3e39ab76"
+  },
+  {
+    "id": "mcq:중1:frequency-table-tripled-values-from-two-views",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "a141ff94f8026260a678834971277c881503dd0259a7233cf23fff1ab650292d"
+  }
+]

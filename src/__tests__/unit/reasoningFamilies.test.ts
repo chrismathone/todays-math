@@ -13,6 +13,39 @@ import {
   reasoningAuthors,
   REASONING_STUDY_FAMILIES,
 } from "@/lib/examStudy/families/reasoning";
+import {
+  m3DecemberEighthStockFamilies,
+  m3DecemberEleventhStockFamilies,
+  m3DecemberFifthStockFamilies,
+  m3DecemberFourthStockFamilies,
+  m3DecemberNinthStockFamilies,
+  m3DecemberSecondStockFamilies,
+  m3DecemberSeventhStockFamilies,
+  m3DecemberSixthStockFamilies,
+  m3DecemberStockFamilies,
+  m3DecemberTenthStockFamilies,
+  m3DecemberThirdStockFamilies,
+  m3DecemberTwelfthStockFamilies,
+} from "@/lib/examStudy/families/reasoning/middle3";
+import { m1m2ReviewedGeometryStock } from "@/lib/examStudy/families/reasoning/stock/reviewed07";
+
+const singleQuestionStock = new Set(
+  [
+    ...m1m2ReviewedGeometryStock,
+    ...m3DecemberStockFamilies,
+    ...m3DecemberSecondStockFamilies,
+    ...m3DecemberThirdStockFamilies,
+    ...m3DecemberFourthStockFamilies,
+    ...m3DecemberFifthStockFamilies,
+    ...m3DecemberSixthStockFamilies,
+    ...m3DecemberSeventhStockFamilies,
+    ...m3DecemberEighthStockFamilies,
+    ...m3DecemberNinthStockFamilies,
+    ...m3DecemberTenthStockFamilies,
+    ...m3DecemberEleventhStockFamilies,
+    ...m3DecemberTwelfthStockFamilies,
+  ].map(({ id }) => id),
+);
 
 function checkTypesetting(text: string) {
   expect(text).not.toMatch(/undefined|NaN|Infinity|\$\$|\\\\[a-zA-Z]/);
@@ -42,7 +75,16 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
         ),
         author.section,
       ).toBe(true);
-      expect(author.cases.length).toBeGreaterThanOrEqual(12);
+      for (const c of author.cases) {
+        const normalized = c.content.replace(/[\s$]/g, "");
+        expect(seen.has(normalized), c.content).toBe(false);
+        seen.add(normalized);
+      }
+      if (singleQuestionStock.has(author.id)) {
+        expect(author.cases, author.id).toHaveLength(1);
+        continue;
+      }
+      expect(author.cases.length, author.id).toBeGreaterThanOrEqual(12);
       expect(
         new Set(author.cases.map((x) => x.branch)).size,
       ).toBeGreaterThanOrEqual(2);
@@ -63,11 +105,6 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
         expect(entry.branch, author.id + " 풀이 갈래 연속").not.toEqual(
           next.branch,
         );
-      }
-      for (const c of author.cases) {
-        const normalized = c.content.replace(/[\s$]/g, "");
-        expect(seen.has(normalized), c.content).toBe(false);
-        seen.add(normalized);
       }
     }
   });

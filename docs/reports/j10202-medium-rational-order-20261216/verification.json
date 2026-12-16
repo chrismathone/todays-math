@@ -1,0 +1,22 @@
+{
+  "releaseCount": 569,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "existingCompared": 1118,
+  "comparisons": 2289664,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:first-stop-before-opposite-and-step",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 438,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:retain-negative-with-increasing-magnitudes",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 939,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

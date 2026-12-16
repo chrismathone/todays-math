@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "familyKey": "mcq:중1:first-stop-before-opposite-and-step",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "444b518bc6c7497197d34a6550ed42cdcfe6a5e343087e4c1d75a47b52160fef",
+      "proofDigest": "67fd4921723335a2a26c65f4998c8f8c96d9e08e41b09a3f12c8a41f2956025c",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$9$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "원점의 반대편으로 옮기면 수의 부호와 두 점의 순서가 바뀐다. 두 조작의 순서에 따른 도착 위치를 구간의 두 경계와 대조해 첫 이동 직후의 위치를 복원한다."
+      ]
+    },
+    "body": {
+      "unitId": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "수직선에서 눈금 한 칸의 길이는 $\\dfrac{1}{8}$이다. 절댓값이 $\\dfrac{5}{8}$인 눈금에서 출발해, 원점을 사이에 두고 원점까지의 거리가 같은 점으로 옮기는 동작과 오른쪽으로 $14$칸 옮기는 동작을 각각 한 번씩 한다. 두 동작을 마친 위치의 수는 $-\\dfrac{19}{8}$보다 크고 $0$보다 작다. 첫 동작을 마친 위치의 수를 분모가 $8$인 분수로 나타낼 때, 분자는?\n\n① $5$\n② $9$\n③ $19$\n④ $-5$\n⑤ $14$",
+      "answer": "②",
+      "solution": "절댓값은 원점까지의 거리이므로 출발점은 원점에서 왼쪽이나 오른쪽으로 $5$칸 떨어져 있다. 각 위치의 수를 분모가 $8$인 분수로 나타내면, 분자의 절댓값은 원점까지의 칸 수이고 분자의 부호는 원점의 어느 쪽에 있는지를 나타낸다.\n\n원점 반대쪽으로 먼저 옮기면 첫 위치의 분자는 $-5$ 또는 $5$이다. 그 뒤 오른쪽으로 $14$칸 옮기면, 첫 위치가 원점 왼쪽일 때는 $5$칸을 가서 원점을 지나고 나머지 $14-5=9$칸만큼 오른쪽으로 간다. 첫 위치가 원점 오른쪽일 때는 원점에서 오른쪽으로 $5+14=19$칸 떨어진 곳에 도착한다. 따라서 이 순서의 도착 위치의 분자는 $9$ 또는 $19$이다.\n\n오른쪽으로 먼저 옮기면 첫 위치는 앞에서 구한 두 오른쪽 눈금 중 하나이므로 분자는 $9$ 또는 $19$이다. 그 뒤 원점 반대쪽으로 옮기면 원점까지의 거리는 그대로이고 부호가 바뀌므로 도착 위치의 분자는 $-9$ 또는 $-19$이다.\n\n같은 분모로 나타냈으므로 도착 위치의 분자는 $-19$보다 크고 $0$보다 작아야 한다. 끝값과 같은 위치는 제외하므로 네 도착 위치 중 $-9$만 그 사이에 있다. 이 위치에 도착하려면 원점 오른쪽에서 반대쪽으로 옮기는 동작이 나중에 와야 한다. 이 동작 직전에는 원점 오른쪽 $9$칸에 있으므로 첫 위치의 분자는 $9$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "familyKey": "mcq:중1:retain-negative-with-increasing-magnitudes",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "84c6e885c7e2987a538824db6ae9eb85dfd70b8ebdf19338e2d0f7b5155079cd",
+      "proofDigest": "7e632a64d7a20f6fc4ccaea4801d9346a576095c1352f1b04d7d7e03f85109d9",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$6$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "음수끼리 수의 순서와 절댓값의 순서가 반대임을 이용해 남길 음수의 수를 제한한다. 남긴 음수의 절댓값과 비교해 양수를 가장 많이 보존하는 경우를 찾는다."
+      ]
+    },
+    "body": {
+      "unitId": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "수 카드에 $-\\dfrac{10}{8},\\;\\dfrac{1}{8},\\;\\dfrac{2}{8},\\;\\dfrac{7}{8},\\;\\dfrac{8}{8},\\;\\dfrac{11}{8},\\;\\dfrac{14}{8},\\;\\dfrac{18}{8},\\;-\\dfrac{15}{8},\\;0,\\;-\\dfrac{7}{8}$가 한 장에 하나씩 적혀 있다. 몇 장을 빼고 남은 카드를 적힌 수가 작은 것부터 차례로 놓는다. 서로 이웃한 두 카드에서는 오른쪽 카드의 절댓값이 왼쪽 카드의 절댓값보다 커야 하며, 음수가 적힌 카드를 적어도 한 장 남겨야 한다. 두 조건을 만족시키려면 카드를 최소 몇 장 빼야 하는가?\n\n① $10$\n② $9$\n③ $3$\n④ $5$\n⑤ $6$",
+      "answer": "⑤",
+      "solution": "음수는 수가 작을수록 절댓값이 크다. 음수 카드 두 장을 남기면 적힌 수가 작은 카드가 왼쪽에 오지만 절댓값은 왼쪽 카드가 더 크다. 그러므로 음수는 한 장만 남길 수 있다. 그 오른쪽에 오는 $0$은 절댓값이 음수의 절댓값보다 작으므로 뺀다.\n\n남긴 음수의 오른쪽에 오는 양수의 절댓값은 모두 그 음수의 절댓값보다 커야 한다. 음수의 절댓값은 작은 것부터 $\\dfrac{7}{8},\\;\\dfrac{10}{8},\\;\\dfrac{15}{8}$이므로 $-\\dfrac{7}{8}$가 적힌 카드를 남길 때 함께 둘 수 있는 양수가 가장 많다. 이를 남기면 $\\dfrac{1}{8},\\;\\dfrac{2}{8},\\;\\dfrac{7}{8}$는 절댓값이 더 작거나 같으므로 빼고, $\\dfrac{8}{8},\\;\\dfrac{11}{8},\\;\\dfrac{14}{8},\\;\\dfrac{18}{8}$는 절댓값이 더 크므로 모두 남긴다. 이 양수들을 작은 수부터 놓으면 절댓값도 차례로 커진다.\n\n따라서 뺄 카드의 최소 개수는 나머지 음수 $2$장, $0$이 적힌 카드 $1$장, 양수 $3$장을 합한 $2+1+3=6$장이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

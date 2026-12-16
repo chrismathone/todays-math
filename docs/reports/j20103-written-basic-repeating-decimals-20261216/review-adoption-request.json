@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-repeating-match-first-shift",
+      "reasoning-m2-basic-repeating-subtract-integer-parts"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "067d8064c488d990f0c4a4ba4d12e8db3e6cb010e29ab647304ab0b08399fcbf",
+  "itemIds": [
+    "exam-study:88467af13d68a6d01cb4cf88a74c0ee9",
+    "exam-study:f3a14211017f229d8537c02cb3ade0d8"
+  ]
+}

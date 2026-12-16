@@ -1,0 +1,470 @@
+{
+  "manifestVersion": "exam-study-manifest-37731903eb35870cc42e0c1d",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-capped-linear-bonus"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "d319b99876a592bb833509cbb4f3c9d5caa58e2983fbe1735ccccd4c869d057b",
+        "itemIds": [
+          "exam-study:a51cbf2ccb2f3cf3441af6b2319c9853"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:6f4367685179b703c9c797ecb4e8caeff880720fa261850aa4f4ad119610a630",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "difficulty": "심화중",
+          "familyVersion": "1-a2530c934c34",
+          "contentDigest": "bc1094aca4de01893a6f40631503815da53148447b1ab7e4e510c675d1607638"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-capped-linear-bonus"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "0c67e04bb467f97b27bc41f585b82048b851c763e1818cea50037de0df1816a7",
+        "itemIds": [
+          "exam-study:15242980dbda6c25982b081eee0366b1"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-restore-score-weight"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "d07dcfddb7103b433968a97d8956e250d7ba62f5f9e0cb60c426838e2bb2788b",
+        "itemIds": [
+          "exam-study:c50673478f69cbda9d01abf5c675e516"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:f66b2e3b23f26c3373007475420e2a1e673a3e80e6644a7036e16cc7fe207ad9",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "difficulty": "심화중",
+          "familyVersion": "1-883af8b52e12",
+          "contentDigest": "08b50b7516f76b6bdfe1a7656a0022051803e95c3d5a289e3f917c0d7c0731b7"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-restore-score-weight"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "ef549dec89226c29551032a90a4a0177d71c0714051797f07fe426d798df4436",
+        "itemIds": [
+          "exam-study:2543b2f429bc464527b57b797fec6f05"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-total-two-target-errors"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "b9f3ee47a5f454b598c7d59642f2e02cee0f33895d6cf1b08a0d04963c18f802",
+        "itemIds": [
+          "exam-study:ef1486140dad0f59928033880d8cfaa4"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:81877786dcb1a7ac903e9b3f9ccbbdd8f081e4b8b47e90d0e9c5666d504f4870",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "difficulty": "심화상",
+          "familyVersion": "1-b6123c98c058",
+          "contentDigest": "cad3d41af25703e4075f53fb6f18f722a4d68046b9f80e90fe7587cc30229538"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-total-two-target-errors"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "b730164b90f05e69d5e62bb888ca68f6f05eee624f1ebc476a4c1e935ddb99f3",
+        "itemIds": [
+          "exam-study:0460e82aeab1a7189e304a468b50970d"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-uniform-correction-balance"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "bb174b584231c4ebf586a82b604e07537667cf6f3d0aec80e833544f136ba810",
+        "itemIds": [
+          "exam-study:e797bcfbea4fac9008ec087bd37b3107"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:688d04f4a03c83b00241daeaa9d3acb1a68d01c330cc55735cbd6742b66ff36f",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "difficulty": "심화상",
+          "familyVersion": "1-4da4cfce376a",
+          "contentDigest": "d771aa8c3137a8af6b951c032b0262c28a5e4a3aa549c2721ad073ea550a9329"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-uniform-correction-balance"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "46bc96fef9e6624390e3dac7c3551658530ede49890a56c8fd54f8ec774f1486",
+        "itemIds": [
+          "exam-study:41895e8152a40572d97a436fe247b4d4"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-two-ratios-one-length"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "1d1389f54d5cb92f78818541720de6ba428ad92bb9afef755bb442a6cef0f5d3",
+        "itemIds": [
+          "exam-study:32be75154fc1d771240bacc323eae2a0"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:6672d49e48554e6354de32d4ab0fd9655680b8042e50fcf3188e5182f0bb27a5",
+          "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+          "difficulty": "심화상",
+          "familyVersion": "1-bc610464723b",
+          "contentDigest": "fcdde2206cf9ee4d8616040e8228dd7611deafab1d7ea40abae7cbaa13dd1e0a"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-two-ratios-one-length"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "232c2be7a1a821bffd9bea17fab2d9690fbd7b98e46626ae153d9f6bf115cfe2",
+        "itemIds": [
+          "exam-study:557e0fe4e8db6a2734c8bc10a3e0db75"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-quarter-product-bound"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "9a22de0dc85d2f461e27425cdd1a52cb75ca2c98b3a33ad24d812f2564a36d5b",
+        "itemIds": [
+          "exam-study:12b3eee13a1b682ec2af9eaf9ea59899"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:dc4a9c88ebb232d64678644a8249b2bb95e59f3d55be9ef551c4028588230123",
+          "lessonKey": "중3::5. 삼각비::삼각비의 값",
+          "difficulty": "심화상",
+          "familyVersion": "1-0e125ef83c94",
+          "contentDigest": "e4134dfb1caf6109700a50ad5135a7f1a62ab09832590a69b96faf7ccf5221e1"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-quarter-product-bound"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "bfe0b08699b96548a2083ad2497f92a6aefe664c818778a3c272f364fbff954b",
+        "itemIds": [
+          "exam-study:429281bd7eca2815e0f446a057b40e87"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-reconstruct-synchronized-legs"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "fc27e278485462161b1ab4b56f9ff524a1b26a9bed827531bd81c4bc05bbb67e",
+        "itemIds": [
+          "exam-study:8a69bd4717297c69006bbbf0988fcf44"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:f79fa59384b9e231d2732300c07fc3ae9dfa0f16ea0ccc2a8155627a3bfb5a6f",
+          "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+          "difficulty": "심화중",
+          "familyVersion": "1-0b3f8b375337",
+          "contentDigest": "6ba312307f105cbde58b45ef521656d323d1d691991252cf70aa7637e61bee0b"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-reconstruct-synchronized-legs"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "e126f79ee7782e0ed7bd2b371b675d23afe01cacb78374495b1331cafbf10181",
+        "itemIds": [
+          "exam-study:a0d6541a3d040838b093d581ed2a4011"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-distance-to-fixed-point"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "5382190562d64f056d1bef2b75ab37a9ac551b7a108307f593966d27217789fe",
+        "itemIds": [
+          "exam-study:ad86261810a27b77d80ac8a25297974c"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:f82bd4808f2354bb2a5976e67ab43e16d55dca9de278abca8a0393e0503428c4",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화중",
+          "familyVersion": "1-b71da8c80fe5",
+          "contentDigest": "e4776a818ac325c7471326f0121782b307406dd1d2e005ed13b14d0a5a5450de"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-distance-to-fixed-point"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "5fd9e65245a5cc47b0455aab7617535b36443e15028860b0487bb99dcc904104",
+        "itemIds": [
+          "exam-study:c90736f0f00b1eab0a35db58ea86dd2c"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangents-shared-altitude-inradii"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "ffa359b6d07eef40925dff7b61f7eb3eac3058c45be5f2f493d7498b805af49c",
+        "itemIds": [
+          "exam-study:024efc872fcc3ca58bd67463670050ac"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:c02fa72defe54ae279aae8468b70e81ce23c815208f5852096032f37b2215474",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화중",
+          "familyVersion": "1-617f146fc5dc",
+          "contentDigest": "852cafbcbb124f3c7ea33af015a3fbe37181ff58d44aeb4d08b10116348e2e81"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangents-shared-altitude-inradii"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "15250b2b074cb1f385ea8af737c5a053641f4eabf240ed3664a6498739ea6229",
+        "itemIds": [
+          "exam-study:98dc7e0aa16d6904711bc2e5008719e5"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-angle-bisector-arcs"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "eb4393341312bfa1271be9fae0736d06cc8eb650a61331662383b8281bf332dc",
+        "itemIds": [
+          "exam-study:3f80ce9c7d81be9432d05d7ccdcced1f"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:4833187a1d518599c7ffaac9cc354aaa15c7593af3529a9cb156a30dd4b86960",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-1fa2b9c8d567",
+          "contentDigest": "d3fedd3f6172cef7072bfc332b802d720a7863c2f3194f6530eac6da02cf78b4"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-angle-bisector-arcs"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "ead9b8d61df656b1302bff5d158268fefacf783db85fc152ee31d50f23dde78c",
+        "itemIds": [
+          "exam-study:6a09eb35283eae47be77e3734ef7327e"
+        ]
+      }
+    }
+  ]
+}

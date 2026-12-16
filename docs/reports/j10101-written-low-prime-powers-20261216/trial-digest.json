@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m1-lower-prime-neighboring-product-claim",
+      "generationDigest": "2253edd9c2660f9ef843d45f9576ce4c7f8d4989cc4749027518947fa9c7aa57",
+      "contentDigest": "52e95654147451de1f82cb5967c15697c5f39c224a32fed3bcb33078596f92b9",
+      "rowDigest": "167fbb7b4612e79f9d7c57cb1d48f8d455007c23a31c312dc89233093364ab5c",
+      "stockId": "reasoning:835f413acc340ed8a2be897c1b749e2fb04afedd304923b71aea4060f597afd3"
+    },
+    {
+      "familyId": "reasoning-m1-lower-powers-colors-per-position-or-row",
+      "generationDigest": "5efecf66fc378e4f9ebd4ae18fb268baa08f8479215678c74699e2b6fbf340d7",
+      "contentDigest": "e3950db4654a6fa1629443724d2dd94ee1cb82efca004b5d541b249a786ec53f",
+      "rowDigest": "a038738a833adc63e1c145ee963b1d3c430fb83de337756ba56d7b80429b6a97",
+      "stockId": "reasoning:b47ff28ebcef938b5bf48975f22ed62fbbc18e99c5badeac258f5379b2302b9a"
+    }
+  ],
+  "digest": "180ff5c95bb44805dcc8196c128690ced4c1c421bd6645a51b03956169ab71eb"
+}

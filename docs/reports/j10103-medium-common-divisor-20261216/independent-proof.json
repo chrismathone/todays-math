@@ -1,0 +1,296 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-5c55a04e4698a383e84955d12e69d5881fa30fe0f6d105bb9b9b458ddb61a0a2",
+      "answer": 648,
+      "verifiedPair": [
+        648,
+        1296
+      ],
+      "divisorsWithoutFirstPrime": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "divisorsWithFirstPrimeSquared": [
+        9,
+        18,
+        27,
+        36,
+        54,
+        72,
+        81,
+        108,
+        162,
+        216,
+        324,
+        648
+      ],
+      "counterexamples": {
+        "withoutFirstCount": 972,
+        "withoutSecondCount": 1944,
+        "withoutPrimeSet": 10125
+      },
+      "distractors": {
+        "①": "두 소인수의 지수를 서로 뒤바꿈",
+        "②": "제곱의 배수 부류에서 지수 2를 포함하는 것을 빠뜨려 p의 지수를 한 단계 낮춤",
+        "④": "제곱의 배수에서 가능한 지수가 2부터 a까지임에도 경우의 수에 2를 그대로 더함",
+        "⑤": "지수 0을 한 경우로 세지 않아 q의 지수를 한 단계 높임"
+      }
+    },
+    {
+      "id": "mcq-stock-5f966066d26c7454a5ca93e73d0d7da60f711c4f255cd263fc0aba3b1087d246",
+      "answer": 240,
+      "originalGcd": 2880,
+      "candidateGcdChecks": [
+        {
+          "divider": 1,
+          "gcdAfterDivision": 2880,
+          "gcdWithReference": 1
+        },
+        {
+          "divider": 2,
+          "gcdAfterDivision": 1440,
+          "gcdWithReference": 2
+        },
+        {
+          "divider": 3,
+          "gcdAfterDivision": 960,
+          "gcdWithReference": 3
+        },
+        {
+          "divider": 4,
+          "gcdAfterDivision": 720,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 5,
+          "gcdAfterDivision": 576,
+          "gcdWithReference": 1
+        },
+        {
+          "divider": 6,
+          "gcdAfterDivision": 480,
+          "gcdWithReference": 6
+        },
+        {
+          "divider": 8,
+          "gcdAfterDivision": 360,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 9,
+          "gcdAfterDivision": 320,
+          "gcdWithReference": 9
+        },
+        {
+          "divider": 10,
+          "gcdAfterDivision": 288,
+          "gcdWithReference": 2
+        },
+        {
+          "divider": 12,
+          "gcdAfterDivision": 240,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 15,
+          "gcdAfterDivision": 192,
+          "gcdWithReference": 3
+        },
+        {
+          "divider": 16,
+          "gcdAfterDivision": 180,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 18,
+          "gcdAfterDivision": 160,
+          "gcdWithReference": 18
+        },
+        {
+          "divider": 20,
+          "gcdAfterDivision": 144,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 24,
+          "gcdAfterDivision": 120,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 30,
+          "gcdAfterDivision": 96,
+          "gcdWithReference": 6
+        },
+        {
+          "divider": 32,
+          "gcdAfterDivision": 90,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 36,
+          "gcdAfterDivision": 80,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 40,
+          "gcdAfterDivision": 72,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 45,
+          "gcdAfterDivision": 64,
+          "gcdWithReference": 9
+        },
+        {
+          "divider": 48,
+          "gcdAfterDivision": 60,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 60,
+          "gcdAfterDivision": 48,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 64,
+          "gcdAfterDivision": 45,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 72,
+          "gcdAfterDivision": 40,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 80,
+          "gcdAfterDivision": 36,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 90,
+          "gcdAfterDivision": 32,
+          "gcdWithReference": 18
+        },
+        {
+          "divider": 96,
+          "gcdAfterDivision": 30,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 120,
+          "gcdAfterDivision": 24,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 144,
+          "gcdAfterDivision": 20,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 160,
+          "gcdAfterDivision": 18,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 180,
+          "gcdAfterDivision": 16,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 192,
+          "gcdAfterDivision": 15,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 240,
+          "gcdAfterDivision": 12,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 288,
+          "gcdAfterDivision": 10,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 320,
+          "gcdAfterDivision": 9,
+          "gcdWithReference": 4
+        },
+        {
+          "divider": 360,
+          "gcdAfterDivision": 8,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 480,
+          "gcdAfterDivision": 6,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 576,
+          "gcdAfterDivision": 5,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 720,
+          "gcdAfterDivision": 4,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 960,
+          "gcdAfterDivision": 3,
+          "gcdWithReference": 12
+        },
+        {
+          "divider": 1440,
+          "gcdAfterDivision": 2,
+          "gcdWithReference": 36
+        },
+        {
+          "divider": 2880,
+          "gcdAfterDivision": 1,
+          "gcdWithReference": 36
+        }
+      ],
+      "counterexamples": {
+        "withoutGcdEquality": 2880,
+        "withChangedReference": {
+          "reference": 4,
+          "divider": 720
+        }
+      },
+      "distractors": {
+        "①": "작은 공통 지수를 몫 쪽 대신 나눈 수에 적용",
+        "②": "나눈 수 대신 두 몫의 최대공약수를 답으로 고름",
+        "③": "비교하는 수에도 들어 있는 첫 소인수를 전부 나눈 수에 배정",
+        "⑤": "비교하는 수에 없는 소인수를 나눈 수에 넣지 않음"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 192,
+    "new-balanced": 168
+  },
+  "manifestDigest": "d4a0b4e50925b22e0856e2c54386dcfc2bc210ebee618c9fc3fa41bda80adfdb",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-5c55a04e4698a383e84955d12e69d5881fa30fe0f6d105bb9b9b458ddb61a0a2",
+      "candidateDigest": "c944c3569471cbf18dd23e33d48eaab12a527be31e3894b743585e3c9e713c75",
+      "proofDigest": "19b2a1682d38ebc8a6062e1cb130a2982a6b83cb559bc3590a2c9cc52137a3ce"
+    },
+    {
+      "id": "mcq-stock-5f966066d26c7454a5ca93e73d0d7da60f711c4f255cd263fc0aba3b1087d246",
+      "candidateDigest": "9824b0bce61cd1a86a8c79ce6e88bf38e3c0a5d0f11068998eb20523cc4c1d77",
+      "proofDigest": "7fc689bedf5e3203f69edd6c54521372e76900ce478a7e4b737bfda755bf800a"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "6ac742a6fb54dd5ae05301bb72a03da3f31f54f09b18df9ec2af9c09d63733fb",
+  "separateRequestDigests": [
+    "1ab3273670b77e11e2ef61169cb26983e42ddaf6284747850a8149bcc3d7d4ee",
+    "46cd3de4d23afba849aaabd5a0a1e955051e76b1860fd6eacc6ac87900306e52"
+  ]
+}

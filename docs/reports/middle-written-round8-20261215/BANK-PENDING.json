@@ -1,0 +1,119 @@
+{
+  "observedAt": "2026-12-15T06:48:07.241Z",
+  "isolation": "repeatable read, read only",
+  "eligibleStatements": 0,
+  "pendingStatements": 38,
+  "unclassified": 0,
+  "cells": [
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "기본",
+      "bankRows": 1,
+      "distinctBank": 1
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "응용",
+      "bankRows": 1,
+      "distinctBank": 1
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화하",
+      "bankRows": 2,
+      "distinctBank": 2
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "bankRows": 4,
+      "distinctBank": 4
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "bankRows": 7,
+      "distinctBank": 7
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "기본",
+      "bankRows": 1,
+      "distinctBank": 1
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "응용",
+      "bankRows": 3,
+      "distinctBank": 3
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화하",
+      "bankRows": 3,
+      "distinctBank": 3
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "bankRows": 4,
+      "distinctBank": 4
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "bankRows": 7,
+      "distinctBank": 7
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "reasoning:98dc8d43b91837e7de08a8f69cdaf303e5d38193e0e1518a78b4812948e131ce",
+      "scanned": 18,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:424a85138d9d8b4698537bfd298f04f15cb5e4f155d772d154825cf81c1ac5f5",
+      "scanned": 18,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:72360ce8b88947d905534824408d31a6e3ae6af47d642c463d407d9afe3cd191",
+      "scanned": 18,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:1924ef05d0a7e73af83cd03a827f02a22505fddb3705f9011028f534453b530d",
+      "scanned": 20,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:d0b373e8f5ef5c437736a3b5e9b4a441c79d48e8905bb6b146f8dcd64c82f398",
+      "scanned": 20,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:08b5ec5e4c68615f2aced4069775b3a601779a1b594676c571b32c8d9b4369ca",
+      "scanned": 20,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    }
+  ]
+}

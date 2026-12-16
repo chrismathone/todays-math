@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 4,
+    "course": "중2",
+    "familyIds": ["reasoning-m2-basic-pythagoras-square-areas-line-alignment"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "0d13e4aa30ca7527b7971934671cdd5ac7584b643fedd8f14f03ffa566bcadca",
+  "itemIds": ["exam-study:431687a6492c20e07eeb4bd22f8b3f17"]
+}

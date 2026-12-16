@@ -1,0 +1,378 @@
+{
+  "manifestVersion": "exam-study-manifest-999577c98d3ca1ccb0065fb9",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-opposite-rays-perpendicular"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "e9a847c91b9b2ae3cdd759dbcaaeca6469eb35665f1f66e55d575500b641378c",
+        "itemIds": [
+          "exam-study:3cf558cf041bd5cc17aca2abe20ba445"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:00379ace7a3626fa9572d42dc0ab87676e2ad5f197b9fb5eafcd57d43df38f01",
+          "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+          "difficulty": "심화상",
+          "familyVersion": "1-edba266c3963",
+          "contentDigest": "f024089829324874462d87826bfbe8b0b9a4b1c7915d4daac182d2c682371270"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-opposite-rays-perpendicular"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "48202203f07717285a0985c81bb62d11ec7220176dc22dd7291a3b9df3be28fa",
+        "itemIds": [
+          "exam-study:1ed22fd98089a591af4af0c493986214"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-projection-shortfall-equation"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "43f7cdffae2589086aacb7dd3fd700145b88a0475f28c4189dec874f3d7bdaf2",
+        "itemIds": [
+          "exam-study:8a509edc593d90101f42af1c747dd004"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:be18344e93d12f66339684b8f8cfff8a4c82a3849f52dc4027c879c96c708596",
+          "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+          "difficulty": "심화상",
+          "familyVersion": "1-3f50ffd54c2b",
+          "contentDigest": "f17d6214c965b44501d5c620635699d5ca8a090f78d6a2e77a69a410bd43bc11"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-projection-shortfall-equation"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "51b16f86c11c0c0ea23711485a7cfd472a168cfafefb231608c6ef684c683039",
+        "itemIds": [
+          "exam-study:8ed64c1b7ce54ccafb05dfe54bb53599"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-fifteen-from-triangle-area"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "0ca67866671a1f424840eea7ee555ee3e1dd86fa3964fe3ac39226623eb90e1b",
+        "itemIds": [
+          "exam-study:a24f70aa1634130bf0a89616415035c5"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:5bb19852c603c087f921c22f77eefcb2eaac33fc23135c43b421e1fa68f3cc8e",
+          "lessonKey": "중3::5. 삼각비::삼각비의 값",
+          "difficulty": "심화상",
+          "familyVersion": "1-50e854c8472a",
+          "contentDigest": "01b22b27788598a042d6903616738ba69fbc01fdd7bc4f014e26d008411e2982"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-fifteen-from-triangle-area"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "a89054bf74dd33f4f3dbac6e7f6a28b5db893d3fea711f7f163b33ea8b526b7f",
+        "itemIds": [
+          "exam-study:adc9857f4e704ebe4586744bbcbcd9d8"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-common-chord-centers"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "e986961ac123dde8a6acb3f9ff76e2163aca89aa15cd9b72256b17fbd170db1f",
+        "itemIds": [
+          "exam-study:efcd8cc784143059297a51e97110c956"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:f29e8f0322c6fd9d0f2487ed9e09af16d2b91eea0e8bc5549ab8c7bfdd048e28",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-ff6fcd3046a9",
+          "contentDigest": "2d3d3be86a27499da7a0b97c1186b39ca747ee277e180548ecdf85de03754938"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-common-chord-centers"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "ae46ae3ebdb0170e6d892bfba9d1b92eaded4d345155cc2cb539a9bf605d25ef",
+        "itemIds": [
+          "exam-study:fd177b14cefd633ea544a5854d2d7299"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-area-observers-tangent-limit"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "a69ee722d11d3681e23e3740b913dfe56cecf8991759b06b6e666b1d50df1b54",
+        "itemIds": [
+          "exam-study:590eea2c9f6a1b7ed099e554a49507c5"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:ce73fbb549ac0d9993e64e03f29e6aec2f108cbb562e8c4fde7da9e660bfa750",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-992a20f04c8e",
+          "contentDigest": "ff52a4b32227aff6a719551d1e88beea8b0cac79d7d7637e16f5d499763915b0"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-area-observers-tangent-limit"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "a677658d83b7927a3a0e8737ce85e255cdc2498044642e9a2a39d85c4addda1e",
+        "itemIds": [
+          "exam-study:4f076b2cac7a49db5f26f95cfddbf1bb"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-quadratic-single-wrong-reading"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "4884fa24a83618fcb7590a69e54782689da0fc24590afdbe9ea2b0cadf350ec5",
+        "itemIds": [
+          "exam-study:2f1e3d04b743ee88a3853f7e30988d78"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d4718b5d293b5052a177a2a6e4735ba9ab1a0713b36f16c4e9d5e9c4733067cb",
+          "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+          "difficulty": "심화상",
+          "familyVersion": "1-fa89d1732326",
+          "contentDigest": "a6daa59176c79eb7ced7691e3c5f3b4ff50d26f21657345b70b8887dc1ff80e8"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-quadratic-single-wrong-reading"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "55e96841bcfdba4d782eef84a165240004a47f3ff6bd8ce9a8335a846ea44f29",
+        "itemIds": [
+          "exam-study:2f748768f490ffb9a916edfa38ed7172"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-quadratic-vertex-trace-from-linear-coefficient"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "1ec97355e0fa0088042a2594624c1ad7ed295a938f2099e7421b17536c2b6303",
+        "itemIds": [
+          "exam-study:a3232c259fd49be2c6a43dfb255d1649"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:a01f92c6224438d962c4f83fa2e438dc6878f604a7f91d9645baf457b703f66e",
+          "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+          "difficulty": "심화상",
+          "familyVersion": "1-ff9425bac0c7",
+          "contentDigest": "b3968e49a23f9492b229a7daf002ccd93615ee81eea1e624157559ad1b6a564b"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-quadratic-vertex-trace-from-linear-coefficient"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "b607e8fc6fbb3b0c3f217419bcefccaa8a6074c66cad1dbf5f024d050dd56422",
+        "itemIds": [
+          "exam-study:be3194aed69b568f2cb4fadeff424923"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-supplementary-parallelogram-diagonal"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "9a46dccac2b1793d673ab6ab6e48f6505cbe85aeb6ac65b8612b2d3e6471edc8",
+        "itemIds": [
+          "exam-study:6c781ae6b75868232eb0e52910834982"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:c5d5244e5bc5795cef2de4eea160dda564fcf23ffa485d60ce6bb830df845784",
+          "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+          "difficulty": "심화상",
+          "familyVersion": "1-b154d0b2b5d9",
+          "contentDigest": "2fb35710aaf08fea67c7b0476f7f16ec9e8fe3990a31cc6ef4446967c777ebb3"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-supplementary-parallelogram-diagonal"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "f6068fca22d3a40a7638a47fa37c367137f010c5309a445014f6ab704cd32b13",
+        "itemIds": [
+          "exam-study:85552f09ba198be9f4370cad3771d7a8"
+        ]
+      }
+    }
+  ]
+}

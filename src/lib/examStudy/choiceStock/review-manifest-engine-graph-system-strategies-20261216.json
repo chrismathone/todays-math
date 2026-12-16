@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T15:39:41.407Z",
+  "entries": [
+    {
+      "id": "mcq-stock-56d71ced56f93387b234d58ef6bd18877d21add72e25beeb0437c816d247e863",
+      "candidateDigest": "34dab46aa51ad0bd677c6956f1ee1521df2e5ef50550ce42f9a0f25e2405764a",
+      "proofDigest": "a04dcef2f0eb9e799791da789f22e9039e2fad1e1a63567044108896876dacb6",
+      "unit": {
+        "id": "52effd18-3020-4706-a26b-621db166ce67",
+        "grade": "중2",
+        "chapter": "4. 함수",
+        "section": "일차함수의 그래프와 연립방정식의 해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:intersection-from-signed-vertical-gaps",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-af3d6d4f0e18f15e023c0676d0150413864d2c23cb30d8b843ea1b5458da85f4",
+      "candidateDigest": "f8f5b38213fd5b45f60f0f5e570d671827ac01babf1556423150d3f67bafd2f0",
+      "proofDigest": "5f7500ed1f55d91edb23ba95cced3580c0b43290a66201ab957bdc248008bb16",
+      "unit": {
+        "id": "52effd18-3020-4706-a26b-621db166ce67",
+        "grade": "중2",
+        "chapter": "4. 함수",
+        "section": "일차함수의 그래프와 연립방정식의 해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:intersection-from-averaged-system-readings",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "82c41dedd6f20046ae1175c26191771e0dfc9f4813386b7f4db1097d96ea6e38"
+}

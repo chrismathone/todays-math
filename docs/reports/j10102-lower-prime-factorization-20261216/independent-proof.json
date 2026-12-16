@@ -1,0 +1,53 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:divisor-growth-equality-recovers-prime-exponents",
+      "answer": 24,
+      "exponents": [
+        3,
+        5
+      ],
+      "withoutGivenSum": [
+        5,
+        8
+      ],
+      "withoutEqualCounts": [
+        2,
+        6
+      ]
+    },
+    {
+      "familyId": "mcq:중1:minimum-prime-factor-swaps-to-equalize",
+      "answer": 4,
+      "targetExponents": [
+        3,
+        4,
+        2,
+        4
+      ],
+      "exchanges": [
+        [
+          5,
+          2
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          3
+        ]
+      ],
+      "withExtraUnpairedPrime": "impossible"
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "minimum-prime-factor-swaps-to-equalize": 180,
+    "divisor-growth-equality-recovers-prime-exponents": 180
+  }
+}

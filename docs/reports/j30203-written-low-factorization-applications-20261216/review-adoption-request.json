@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials",
+      "reasoning-m3-lower-regrouped-product-bounds"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "444e909a60d872cae11c0250ca4d6f5a0f0a4e3024768b71d98547388b371324",
+  "itemIds": [
+    "exam-study:3a04f61abc624c8d78f8db4f10398eba",
+    "exam-study:9b0704c294c7d367bebc77b3746fa453"
+  ]
+}

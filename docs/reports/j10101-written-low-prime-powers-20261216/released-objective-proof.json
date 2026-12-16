@@ -1,0 +1,20 @@
+{
+  "unitCode": "J10101",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중1:power-distance-on-a-shared-scale",
+      "externalId": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    },
+    {
+      "familyKey": "mcq:중1:second-composite-after-skipping-one-sieve-prime",
+      "externalId": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}

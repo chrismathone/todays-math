@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 1,
+    "digest": "3359b1c54cf24f4898d68ec49e272b1b3dd349e848d16918c6a8af63e925bade",
+    "counts": {
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence": 4,
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences": 3,
+      "reasoning-m2-lesson-lower-diagonal-perimeters": 3
+    }
+  },
+  {
+    "seed": 18,
+    "digest": "a217d3494a20bce3a1025838d2a1297859bea15e4a12b8a102e0c1efeea226ad",
+    "counts": {
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence": 4,
+      "reasoning-m2-lesson-lower-diagonal-perimeters": 3,
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences": 3
+    }
+  },
+  {
+    "seed": 79,
+    "digest": "784a571f234790a764ac3e9d87bc6b0a9e4d0c785b8fd97bb480829a8f60ab69",
+    "counts": {
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences": 4,
+      "reasoning-m2-lesson-lower-diagonal-perimeters": 3,
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence": 3
+    }
+  },
+  {
+    "seed": 3,
+    "digest": "f6cf5fdeebea278f6ae60751a9859ba1589da5172bb2ad626eaa8346e43dbf4a",
+    "counts": {
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences": 4,
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence": 3,
+      "reasoning-m2-lesson-lower-diagonal-perimeters": 3
+    }
+  },
+  {
+    "seed": 37,
+    "digest": "c31145c1e0358c5349cbf897092a86a6f50556f70570bfea5b437a816a21a723",
+    "counts": {
+      "reasoning-m2-lesson-lower-diagonal-perimeters": 4,
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences": 3,
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence": 3
+    }
+  },
+  {
+    "seed": 102,
+    "digest": "5fa96a91265f021f1d65f13a4074aaa56425bece1a4d8c27f95c5b101663a63b",
+    "counts": {
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences": 4,
+      "reasoning-m2-lesson-lower-diagonal-perimeters": 3,
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence": 3
+    }
+  }
+]

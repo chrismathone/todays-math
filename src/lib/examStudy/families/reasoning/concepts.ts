@@ -43,6 +43,10 @@ export const m2DepthAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-lower-radical-product-principal-root-sign": ["m3-01-03-c3", "m3-01-03-c6"],
+  "reasoning-m3-lower-radical-common-rationalizing-factor": ["m3-01-03-c2", "m3-01-03-c4"],
+  "reasoning-m3-lower-roots-compare-squared-card-counts": ["m3-01-01-c1", "m3-01-01-c5"],
+  "reasoning-m3-lower-roots-middle-distance-reading": ["m3-01-01-c9", "m3-01-01-c10"],
   "reasoning-m3-root-census": ["m3-01-01-c5", "m3-01-01-c8"],
   "reasoning-m3-sign-audit": ["m3-01-01-c10"],
   "reasoning-m3-largest-pair": ["m3-01-01-c9", "m3-01-01-c10"],
@@ -168,6 +172,22 @@ export const g3MeasureAnchors: Readonly<Record<string, readonly string[]>> = {
 
 export const m1StatisticsAnchors: Readonly<Record<string, readonly string[]>> =
   {
+    "reasoning-m2-lower-circumcenter-recover-second-midpoint": [
+      "m2-05-03-c4",
+      "m2-05-03-c5",
+    ],
+    "reasoning-m2-lower-circumcenter-select-on-bisector": [
+      "m2-05-03-c4",
+      "m2-05-03-c7",
+    ],
+    "reasoning-m1-lower-representatives-equal-pair-average": [
+      "m1-08-01-c3",
+      "m1-08-01-c6",
+    ],
+    "reasoning-m1-lower-representatives-floor-unique-mode": [
+      "m1-08-01-c3",
+      "m1-08-01-c5",
+    ],
     "reasoning-m1-statistics-corrections": ["m1-08-01-c5", "m1-08-01-c6"],
     "reasoning-m1-statistics-mode-totals": ["m1-08-01-c5", "m1-08-01-c7"],
     "reasoning-m1-statistics-score-gaps": ["m1-08-02-c3", "m1-08-02-c4"],
@@ -230,6 +250,16 @@ export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-pythagoras-compare-extension-growth": ["m2-08-01-c1", "m2-08-01-c2"],
+  "reasoning-m2-basic-pythagoras-square-areas-line-alignment": ["m2-08-01-c1", "m2-08-01-c5"],
+  "reasoning-m2-basic-similarity-area-equal-total-border": ["m2-07-06-c1", "m2-07-06-c4"],
+  "reasoning-m2-basic-similarity-volume-equal-height-increase": ["m2-07-06-c5", "m2-07-06-c6"],
+  "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves": ["m2-07-01-c2"],
+  "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset": ["m2-07-01-c3"],
+  "reasoning-m2-basic-bisector-check-two-interior-candidates": ["m2-07-02-c2"],
+  "reasoning-m2-basic-bisector-compare-shares-of-common-base": ["m2-07-02-c2"],
+  "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": ["m2-05-02-c5"],
+  "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": ["m2-05-02-c4"],
   "reasoning-m2-plane-two-parallels": ["m2-05-01-c7", "m2-05-01-c9"],
   "reasoning-m2-plane-axis-point": ["m2-05-01-c7", "m2-05-01-c8"],
   "reasoning-m2-plane-ray-distances": ["m2-05-02-c4", "m2-05-02-c7"],
@@ -240,6 +270,12 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-plane-cut-corner": ["m2-05-04-c7", "m2-05-04-c12"],
   "reasoning-m2-plane-central-cut": ["m2-05-05-c5", "m2-05-05-c7"],
   "reasoning-m2-plane-opposite-bisectors": ["m2-05-05-c5"],
+  "reasoning-m2-basic-parallelogram-center-sliding-diagonal": [
+    "m2-05-06-c5",
+  ],
+  "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": [
+    "m2-05-06-c3",
+  ],
   "reasoning-m2-plane-three-completions": ["m2-05-06-c5"],
   "reasoning-m2-plane-new-vertices": ["m2-05-06-c5", "m2-05-06-c8"],
   "reasoning-m2-plane-diagonal-distances": ["m2-05-07-c4", "m2-05-07-c5"],
@@ -251,6 +287,14 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1EquationsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-expression-directed-marker-moves": [
+    "m1-03-01-c1",
+    "m1-03-01-c4",
+  ],
+  "reasoning-m1-lower-expression-reserve-and-share": [
+    "m1-03-01-c1",
+    "m1-03-01-c6",
+  ],
   "reasoning-m1-equations-arrangements": ["m1-03-01-c4", "m1-03-01-c7"],
   "reasoning-m1-equations-observations": ["m1-03-01-c4", "m1-03-01-c7"],
   "reasoning-m1-equations-powers": ["m1-03-02-c4", "m1-03-02-c8"],
@@ -285,6 +329,89 @@ export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-basic-box-quartiles-as-observations": [
+    "m3-07-03-c1",
+    "m3-07-03-c4",
+    "m3-07-03-c5",
+    "m3-07-03-c6",
+  ],
+  "reasoning-m3-basic-box-full-and-middle-spread": [
+    "m3-07-03-c4",
+    "m3-07-03-c7",
+    "m3-07-03-c8",
+  ],
+  "reasoning-m3-basic-quadratic-opposite-rail-starts": [
+    "m3-03-03-c1",
+    "m3-03-03-c2",
+  ],
+  "reasoning-m3-basic-quadratic-opposite-price-percents": [
+    "m3-03-03-c1",
+    "m3-03-03-c2",
+  ],
+  "reasoning-m3-basic-quadratic-match-axes": ["m3-04-02-c3", "m3-04-02-c5"],
+  "reasoning-m3-basic-quadratic-shift-intercept-level": [
+    "m3-04-02-c2",
+    "m3-04-02-c4",
+  ],
+  "reasoning-m3-basic-spread-zero-and-both-sides": [
+    "m3-07-01-c4",
+    "m3-07-01-c6",
+  ],
+  "reasoning-m3-basic-center-rank-and-total": ["m3-07-01-c3"],
+  "reasoning-m3-basic-scatter-coordinate-counterexample": [
+    "m3-07-02-c1",
+    "m3-07-02-c2",
+  ],
+  "reasoning-m3-basic-scatter-directions-by-group": [
+    "m3-07-02-c1",
+    "m3-07-02-c3",
+    "m3-07-02-c4",
+  ],
+  "reasoning-m3-basic-tangent-test-three-lengths": ["m3-06-02-c1", "m3-06-02-c2"],
+  "reasoning-m3-basic-tangent-locate-second-contact": [
+    "m3-06-02-c3",
+    "m3-06-02-c4",
+  ],
+  "reasoning-m3-basic-inscribed-joined-arc-diameter": [
+    "m3-06-03-c2",
+    "m3-06-03-c3",
+    "m3-06-03-c4",
+  ],
+  "reasoning-m3-basic-inscribed-chord-distance-bisector": [
+    "m3-06-03-c2",
+    "m3-06-03-c4",
+    "m3-06-03-c5",
+  ],
+  "reasoning-m3-basic-trig-tangent-reference-record": [
+    "m3-05-01-c3",
+    "m3-05-01-c6",
+  ],
+  "reasoning-m3-basic-trig-tangent-angle-match": [
+    "m3-05-01-c3",
+    "m3-05-01-c7",
+  ],
+  "reasoning-m3-basic-chord-midpoint-and-radius": [
+    "m3-06-01-c2",
+    "m3-06-01-c7",
+  ],
+  "reasoning-m3-basic-chord-nearer-from-unequal-lengths": [
+    "m3-06-01-c2",
+    "m3-06-01-c7",
+  ],
+  "reasoning-m3-basic-extrema-vertex-or-endpoint": ["m3-04-03-c3"],
+  "reasoning-m3-basic-extrema-match-opposite-value": [
+    "m3-04-03-c1",
+    "m3-04-03-c2",
+    "m3-04-03-c3",
+  ],
+  "reasoning-m3-basic-quadratic-square-sign": [
+    "m3-03-01-c2",
+    "m3-03-01-c7",
+  ],
+  "reasoning-m3-basic-quadratic-moving-constant": [
+    "m3-03-01-c2",
+    "m3-03-01-c5",
+  ],
   "reasoning-m3-reach-swapped-terms": ["m3-02-01-c7"],
   "reasoning-m3-reach-largest-coefficient": ["m3-02-01-c7"],
   "reasoning-m3-reach-two-repairs": ["m3-02-02-c8"],
@@ -316,6 +443,18 @@ export const m3RangeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-range-two-samples": ["m3-07-02-c1", "m3-07-02-c8"],
   "reasoning-m3-range-box-insertion": ["m3-07-03-c7", "m3-07-03-c1"],
   "reasoning-m3-range-box-records": ["m3-07-03-c7", "m3-07-03-c1"],
+};
+
+const m3ScatterAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-scatter-minimum-deletion": ["m3-07-02-c1", "m3-07-02-c3"],
+  "reasoning-m3-scatter-minimum-strip": ["m3-07-02-c1", "m3-07-02-c6"],
+};
+
+const m3SpreadAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-spread-modal-score-transfer": ["m3-07-01-c10"],
+  "reasoning-m3-spread-variance-after-score-cap": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-spread-rounded-variance-frequencies": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-spread-minimax-group-variance": ["m3-07-01-c6", "m3-07-01-c8"],
 };
 
 export const m3LayersAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -370,6 +509,8 @@ export const m2MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-ride-plans": ["m2-04-07-c3"],
   "reasoning-m2-equal-area-times": ["m2-04-07-c5"],
   "reasoning-m2-marked-triangle": ["m2-06-01-c6", "m2-06-01-c5"],
+  "reasoning-m2-basic-similarity-exterior-angle-aa-order": ["m2-06-02-c4"],
+  "reasoning-m2-basic-similarity-sas-audit-angle-record": ["m2-06-02-c3"],
   "reasoning-m2-shared-angle": ["m2-06-02-c3", "m2-06-02-c9"],
   "reasoning-m2-area-bands": ["m2-07-06-c1", "m2-07-06-c4"],
   "reasoning-m2-parallel-squares": ["m2-08-02-c1"],
@@ -482,6 +623,16 @@ export const g6BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-repeating-subtract-integer-parts": [
+    "m2-01-03-c2",
+    "m2-01-03-c4",
+  ],
+  "reasoning-m2-basic-repeating-match-first-shift": ["m2-01-03-c2"],
+  "reasoning-m2-basic-polynomial-cancel-like-terms": [
+    "m2-01-08-c1",
+    "m2-01-08-c4",
+  ],
+  "reasoning-m2-basic-polynomial-division-valid-input": ["m2-01-08-c5"],
   "reasoning-m2-bridge-fraction-window": ["m2-01-03-c2", "m2-01-03-c3"],
   "reasoning-m2-bridge-last-digit": ["m2-01-03-c2", "m2-01-03-c4"],
   "reasoning-m2-bridge-same-pair": ["m2-03-04-c4", "m2-03-04-c1"],
@@ -514,12 +665,33 @@ export const g3BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-basic-parallel-alternate-and-adjacent": [
+    "m1-05-05-c2",
+    "m1-05-05-c3",
+    "m1-05-05-c5",
+  ],
+  "reasoning-m1-basic-parallel-vertical-to-corresponding": [
+    "m1-05-05-c1",
+    "m1-05-05-c4",
+  ],
   "reasoning-m1-bridge-panels": ["m1-04-05-c3", "m1-04-05-c7"],
   "reasoning-m1-bridge-offset": ["m1-04-05-c3", "m1-04-05-c7"],
   "reasoning-m1-bridge-sign-rows": ["m1-02-04-c1", "m1-02-04-c4"],
   "reasoning-m1-bridge-quotient-gap": ["m1-02-05-c1", "m1-02-05-c4"],
   "reasoning-m1-bridge-brackets": ["m1-03-03-c5", "m1-03-03-c6"],
   "reasoning-m1-bridge-turns": ["m1-06-02-c1", "m1-06-02-c3"],
+  "reasoning-m1-basic-triangle-interior-record": ["m1-06-02-c1"],
+  "reasoning-m1-basic-triangle-adjacent-exterior": ["m1-06-02-c3"],
+  "reasoning-m1-basic-sector-area-share-to-angle": [
+    "m1-06-05-c3",
+    "m1-06-05-c4",
+    "m1-06-05-c6",
+  ],
+  "reasoning-m1-basic-sector-radius-scale-from-arc": [
+    "m1-06-05-c2",
+    "m1-06-05-c3",
+    "m1-06-05-c4",
+  ],
   "reasoning-m1-bridge-digit-swap": ["m1-03-08-c2", "m1-03-08-c5"],
   "reasoning-m1-bridge-construction": ["m1-05-06-c6", "m1-05-06-c7"],
   "reasoning-m1-bridge-correspondence": ["m1-05-07-c3", "m1-05-07-c6"],
@@ -561,6 +733,11 @@ export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 export const m2InequalitiesAnchors: Readonly<
   Record<string, readonly string[]>
 > = {
+  "reasoning-m2-basic-inequality-translate-both-sides": ["m2-02-02-c2"],
+  "reasoning-m2-basic-inequality-endpoint-inclusion": [
+    "m2-02-02-c3",
+    "m2-02-02-c4",
+  ],
   "reasoning-m2-inequalities-paired-inputs": ["m2-02-02-c6", "m2-02-02-c7"],
   "reasoning-m2-inequalities-truth-ranges": [
     "m2-02-02-c5",
@@ -568,6 +745,8 @@ export const m2InequalitiesAnchors: Readonly<
     "m2-02-02-c7",
   ],
   "reasoning-m2-inequalities-lost-counts": ["m2-02-03-c1", "m2-02-03-c5"],
+  "reasoning-m2-lower-print-pause-capacity": ["m2-02-03-c1", "m2-02-03-c5"],
+  "reasoning-m2-lower-water-level-alarm": ["m2-02-03-c1", "m2-02-03-c5"],
   "reasoning-m2-inequalities-matching-rays": [
     "m2-02-03-c3",
     "m2-02-03-c4",
@@ -611,6 +790,16 @@ export const m2SystemsAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2FunctionsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-linear-unequal-table-input": ["m2-04-05-c2", "m2-04-05-c3"],
+  "reasoning-m2-basic-linear-order-across-shared-zero": [
+    "m2-04-04-c1",
+    "m2-04-04-c3",
+  ],
+  "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": [
+    "m2-04-04-c2",
+    "m2-04-04-c6",
+  ],
+  "reasoning-m2-basic-linear-shared-axis-scaled-change": ["m2-04-05-c1"],
   "reasoning-m2-functions-repeated-inputs": ["m2-04-01-c2", "m2-04-01-c3"],
   "reasoning-m2-functions-linear-test": ["m2-04-01-c3", "m2-04-01-c8"],
   "reasoning-m2-functions-lost-intercept": ["m2-04-02-c4", "m2-04-02-c5"],
@@ -658,6 +847,27 @@ export const m3CyclicAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-isosceles-exterior-record": [
+    "m2-05-01-c5",
+    "m2-05-01-c7",
+    "m2-05-01-c9",
+  ],
+  "reasoning-m2-basic-isosceles-two-bisector-candidates": [
+    "m2-05-01-c1",
+    "m2-05-01-c8",
+    "m2-05-01-c10",
+  ],
+  "reasoning-m2-basic-graph-system-point-records": ["m2-04-09-c1"],
+  "reasoning-m2-basic-graph-system-axis-and-sum": ["m2-04-09-c1"],
+  "reasoning-m2-basic-special-system-zero-multiplier": [
+    "m2-03-05-c2",
+    "m2-03-05-c3",
+  ],
+  "reasoning-m2-basic-special-system-shared-coordinate-witnesses": [
+    "m2-03-05-c2",
+  ],
+  "reasoning-m2-basic-system-distribution-sign-repair": ["m2-03-03-c1"],
+  "reasoning-m2-basic-system-isolate-after-collecting": ["m2-03-03-c1"],
   "reasoning-m2-reach-image-range": ["m2-02-01-c9", "m2-02-01-c10"],
   "reasoning-m2-reach-universal": ["m2-02-01-c9", "m2-02-01-c10"],
   "reasoning-m2-reach-recorded-mean": ["m2-02-04-c2", "m2-02-04-c3"],
@@ -688,6 +898,87 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": [
+    "m1-03-02-c3",
+    "m1-03-02-c7",
+    "m1-03-02-c8",
+  ],
+  "reasoning-m1-lower-linear-meaning-repair-partial-rules": [
+    "m1-03-02-c4",
+    "m1-03-02-c8",
+    "m1-03-02-c10",
+  ],
+  "reasoning-m1-lower-rational-division-input-relative-multipliers": [
+    "m1-02-05-c2",
+    "m1-02-05-c4",
+  ],
+  "reasoning-m1-lower-rational-multiplication-between-its-factors": [
+    "m1-02-04-c1",
+  ],
+  "reasoning-m1-lower-rational-multiplication-scale-and-offset-order": [
+    "m1-02-04-c1",
+    "m1-02-04-c6",
+  ],
+  "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise": [
+    "m1-02-03-c3",
+    "m1-02-03-c5",
+  ],
+  "reasoning-m1-lower-rational-add-sub-thermostat-feedback": [
+    "m1-02-03-c3",
+    "m1-02-03-c5",
+  ],
+  "reasoning-m1-lower-rational-order-negative-bounds": [
+    "m1-02-02-c1",
+    "m1-02-02-c5",
+    "m1-02-02-c6",
+  ],
+  "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions":
+    ["m1-02-02-c3", "m1-02-02-c5"],
+  "reasoning-m1-lower-integer-rational-signs-from-linked-distances": [
+    "m1-02-01-c7",
+    "m1-02-01-c8",
+  ],
+  "reasoning-m1-lower-integer-rational-classification-swaps": [
+    "m1-02-01-c2",
+    "m1-02-01-c4",
+    "m1-02-01-c8",
+  ],
+  "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": [
+    "m1-01-02-c5",
+    "m1-01-02-c6",
+  ],
+  "reasoning-m1-lower-factorization-product-of-prime-power-divisors": [
+    "m1-01-02-c2",
+    "m1-01-02-c4",
+    "m1-01-02-c5",
+  ],
+  "reasoning-m1-lower-gcd-sum-difference-parity": ["m1-01-03-c2", "m1-01-03-c3", "m1-01-03-c5"],
+  "reasoning-m1-lower-gcd-common-divisor-list-inclusion": ["m1-01-03-c3", "m1-01-03-c5"],
+  "reasoning-m1-lower-prime-neighboring-product-claim": ["m1-01-01-c1", "m1-01-01-c2"],
+  "reasoning-m1-lower-powers-colors-per-position-or-row": ["m1-01-01-c5", "m1-01-01-c6", "m1-01-01-c8"],
+  "reasoning-m1-basic-graph-equal-endpoints": ["m1-04-03-c3", "m1-04-03-c4"],
+  "reasoning-m1-basic-graph-reading-gap-and-change": [
+    "m1-04-03-c3",
+    "m1-04-03-c4",
+  ],
+  "reasoning-m1-basic-inverse-proportion-record-rejection": [
+    "m1-04-05-c2",
+    "m1-04-05-c3",
+    "m1-04-05-c4",
+  ],
+  "reasoning-m1-basic-inverse-proportion-ordinate-window": [
+    "m1-04-05-c2",
+    "m1-04-05-c3",
+  ],
+  "reasoning-m1-basic-direct-proportion-origin-record": [
+    "m1-04-04-c2",
+    "m1-04-04-c3",
+    "m1-04-04-c4",
+  ],
+  "reasoning-m1-basic-direct-proportion-signed-horizontal-span": [
+    "m1-04-04-c3",
+    "m1-04-04-c7",
+  ],
   "reasoning-m1-reach-prime-sums": ["m1-01-01-c1", "m1-01-01-c3"],
   "reasoning-m1-reach-prime-ring": ["m1-01-01-c1", "m1-01-01-c3"],
   "reasoning-m1-reach-divisor-rows": ["m1-01-02-c5", "m1-01-02-c6"],
@@ -806,6 +1097,8 @@ export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
     "m1-06-03-c5",
   ],
   "reasoning-m2-foundation-decimal": ["m2-01-01-c4", "m2-01-01-c5"],
+  "reasoning-m2-lower-decimal-termination-exponent-bound": ["m2-01-01-c4", "m2-01-01-c5"],
+  "reasoning-m2-lower-decimal-possible-terminating-endpoints": ["m2-01-01-c4", "m2-01-01-c6"],
   "reasoning-m2-foundation-parallel": ["m2-04-05-c2", "m2-04-05-c4"],
   "reasoning-m2-foundation-roles": ["m2-09-02-c4"],
   "reasoning-m3-foundation-square": ["m3-02-01-c1", "m3-02-01-c2"],
@@ -860,11 +1153,79 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4MotionAnchors,
     ...g4DataRulesAnchors,
     ...m2PlaneAnchors,
+    "reasoning-m1-lower-parallel-interior-sector-ratios": ["m1-05-05-c3"],
+    "reasoning-m1-lower-parallel-strip-unseen-intersection": [
+      "m1-05-05-c2",
+      "m1-05-05-c3",
+    ],
+    "reasoning-m1-lower-sector-perimeter-difference": [
+      "m1-06-04-c4",
+      "m1-06-04-c7",
+    ],
+    "reasoning-m1-lower-sector-exterior-chord-angle": [
+      "m1-06-04-c4",
+      "m1-06-04-c7",
+    ],
+    "reasoning-m2-lower-parallelogram-diagonal-angle-differences": [
+      "m2-05-05-c8",
+      "m2-05-05-c9",
+    ],
+    "reasoning-m2-lower-parallelogram-offset-triangle-congruence": [
+      "m2-05-05-c5",
+      "m2-05-05-c6",
+    ],
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
+    "reasoning-m3-lower-tangent-chord-center-angle": [
+      "m3-06-02-c1",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-lower-tangent-bisector-foot": [
+      "m3-06-02-c1",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-lower-trig-values-rhombus-diagonals": [
+      "m3-05-02-c3",
+      "m3-05-02-c6",
+    ],
+    "reasoning-m3-lower-trig-values-area-angle": [
+      "m3-05-02-c3",
+      "m3-05-02-c6",
+    ],
+    "reasoning-m3-lower-trig-parallel-cross-section": [
+      "m3-05-01-c1",
+      "m3-05-01-c3",
+    ],
+    "reasoning-m3-lower-trig-extended-base": [
+      "m3-05-01-c3",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m2-lower-graph-system-added-line": [
+      "m2-04-09-c1",
+      "m2-04-09-c2",
+    ],
+    "reasoning-m2-lower-graph-system-axis-reflection": [
+      "m2-04-09-c1",
+      "m2-04-09-c3",
+    ],
+    "reasoning-m3-lower-quadratic-root-distance-location": [
+      "m3-03-02-c5",
+      "m3-03-02-c6",
+    ],
+    "reasoning-m3-lower-quadratic-division-by-a-root-factor": [
+      "m3-03-02-c3",
+      "m3-03-02-c4",
+    ],
+    "reasoning-m3-lower-regrouped-product-bounds": ["m3-02-03-c4"],
+    "reasoning-m3-lower-rectangle-extension-from-area-polynomials": [
+      "m3-02-03-c4",
+      "m3-02-03-c5",
+    ],
     ...m3RangeAnchors,
     ...m3LayersAnchors,
+    ...m3SpreadAnchors,
+    ...m3ScatterAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,
@@ -872,6 +1233,421 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3DepthAnchors,
     ...m2DepthAnchors,
     ...g5DepthAnchors,
+    "reasoning-m2-stock-panel-common-height": ["m2-08-02-c1", "m2-08-02-c7"],
+    "reasoning-m2-stock-isosceles-same-area-side-audit": [
+      "m2-08-02-c2",
+      "m2-08-02-c6",
+    ],
+    "reasoning-m2-stock-altitude-one-projection": [
+      "m2-08-02-c3",
+      "m2-08-02-c6",
+    ],
+    "reasoning-m2-stock-two-fixed-crossings": ["m2-08-02-c1", "m2-08-02-c9"],
+    "reasoning-m2-stock-box-rod-clearance": ["m2-08-02-c1", "m2-08-02-c6"],
+    "reasoning-m2-stock-foot-outside-endpoints": ["m2-08-02-c1", "m2-08-02-c6"],
+    "reasoning-m2-stock-same-hypotenuse-other-legs": [
+      "m2-08-01-c2",
+      "m2-08-01-c3",
+      "m2-08-01-c4",
+    ],
+    "reasoning-m2-stock-fixed-sum-triangle-classification": [
+      "m2-08-01-c5",
+      "m2-08-01-c9",
+    ],
+    "reasoning-m2-stock-square-area-entry-correction": [
+      "m2-08-01-c1",
+      "m2-08-01-c5",
+    ],
+    "reasoning-m1-stock-three-cubes-l-footprint": [
+      "m1-07-01-c2",
+      "m1-07-01-c4",
+      "m1-07-01-c7",
+    ],
+    "reasoning-m1-stock-off-axis-vs-center-spin": [
+      "m1-07-03-c1",
+      "m1-07-03-c7",
+      "m1-07-03-c8",
+    ],
+    "reasoning-m1-stock-prism-cut-fixed-halves": ["m1-07-04-c2", "m1-07-04-c3"],
+    "reasoning-m3-stock-inset-square-half": ["m3-01-03-c3", "m3-01-03-c5"],
+    "reasoning-m3-stock-conjugate-reciprocal-threshold": [
+      "m3-01-03-c2",
+      "m3-01-03-c4",
+    ],
+    "reasoning-m3-stock-radical-balance-four-cards": [
+      "m3-01-03-c5",
+      "m3-01-03-c7",
+    ],
+    "reasoning-m3-stock-graph-display-procedures": ["m3-04-01-c8"],
+    "reasoning-m3-stock-opposite-parabola-one-crossing": [
+      "m3-04-01-c6",
+      "m3-04-01-c15",
+      "m3-04-01-c16",
+    ],
+    "reasoning-m3-stock-quadratic-even-odd-readings": [
+      "m3-04-02-c1",
+      "m3-04-02-c5",
+    ],
+    "reasoning-m3-stock-quadratic-sign-only-samples": [
+      "m3-04-02-c1",
+      "m3-04-02-c6",
+    ],
+    "reasoning-m3-stock-extrema-open-end-attainment": [
+      "m3-04-03-c3",
+      "m3-04-03-c4",
+    ],
+    "reasoning-m3-stock-extrema-output-deviation": [
+      "m3-04-03-c3",
+      "m3-04-03-c6",
+    ],
+    "reasoning-m3-stock-altitude-sine-area-share": [
+      "m3-05-01-c1",
+      "m3-05-01-c7",
+    ],
+    "reasoning-m3-stock-trig-smaller-angle-records": [
+      "m3-05-01-c3",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m3-stock-trig-rounded-limit-reversal": [
+      "m3-05-02-c2",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-cancel-compare-special": [
+      "m3-05-02-c3",
+      "m3-05-02-c9",
+    ],
+    "reasoning-m3-stock-trig-shadow-union-topology": ["m3-05-03-c1"],
+    "reasoning-m3-stock-trig-two-screen-line-of-sight": ["m3-05-03-c1"],
+    "reasoning-m3-stock-chords-shared-endpoint-projection": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-even-spacing-centre-side": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangents-two-circles-label-recovery": [
+      "m3-06-02-c2",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-stock-tangent-finite-corner-contacts": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-inscribed-angle-joint-observer": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-acute-triangles-gaps": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-level-spans-ratio": ["m3-04-01-c3", "m3-04-01-c15"],
+    "reasoning-m3-stock-clipped-graph-table": ["m3-04-01-c4", "m3-04-01-c15"],
+    "reasoning-m3-stock-graph-erased-integer-inputs": [
+      "m3-04-01-c3",
+      "m3-04-01-c13",
+    ],
+    "reasoning-m3-stock-graph-shift-from-moving-mean": [
+      "m3-04-01-c15",
+      "m3-04-01-c16",
+    ],
+    "reasoning-m3-stock-extrema-fixed-total-separated": ["m3-04-03-c6"],
+    "reasoning-m3-stock-extrema-median-shifted-inputs": ["m3-04-03-c6"],
+    "reasoning-m3-stock-trig-shared-leg-extension": [
+      "m3-05-01-c1",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m3-stock-trig-bisector-sine-comparison": [
+      "m3-05-01-c1",
+      "m3-05-01-c6",
+    ],
+    "reasoning-m3-stock-trig-projection-balance-pairs": [
+      "m3-05-02-c1",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-rounding-two-readings": [
+      "m3-05-02-c2",
+      "m3-05-02-c4",
+    ],
+    "reasoning-m3-stock-chords-concentric-bands": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-midpoint-network-parallel": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-tangent-triangle-shortest-arc": [
+      "m3-06-02-c2",
+      "m3-06-02-c7",
+    ],
+    "reasoning-m3-stock-tangent-cut-corner-excircle": [
+      "m3-06-02-c3",
+      "m3-06-02-c6",
+    ],
+    "reasoning-m3-stock-inscribed-angles-parallel-counterexample": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-crossing-exterior-arcs": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-extrema-capped-linear-bonus": ["m3-04-03-c6"],
+    "reasoning-m3-stock-extrema-restore-score-weight": ["m3-04-03-c5"],
+    "reasoning-m3-stock-extrema-total-two-target-errors": ["m3-04-03-c6"],
+    "reasoning-m3-stock-extrema-uniform-correction-balance": [
+      "m3-04-03-c3",
+      "m3-04-03-c6",
+    ],
+    "reasoning-m3-stock-trig-two-ratios-one-length": [
+      "m3-05-01-c1",
+      "m3-05-01-c2",
+    ],
+    "reasoning-m3-stock-trig-quarter-product-bound": [
+      "m3-05-02-c5",
+      "m3-05-02-c7",
+    ],
+    "reasoning-m3-stock-trig-reconstruct-synchronized-legs": ["m3-05-03-c1"],
+    "reasoning-m3-stock-chords-distance-to-fixed-point": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangents-shared-altitude-inradii": ["m3-06-02-c7"],
+    "reasoning-m3-stock-inscribed-two-angle-bisector-arcs": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-trig-equal-areas-hypotenuses": [
+      "m3-05-01-c3",
+      "m3-05-01-c7",
+    ],
+    "reasoning-m3-stock-trig-unequal-stretch-two-measurements": [
+      "m3-05-01-c3",
+      "m3-05-01-c7",
+    ],
+    "reasoning-m3-stock-trig-perimeter-product-invariant": [
+      "m3-05-01-c1",
+      "m3-05-01-c2",
+    ],
+    "reasoning-m3-stock-trig-weighted-path-inclination": [
+      "m3-05-02-c3",
+      "m3-05-02-c9",
+    ],
+    "reasoning-m3-stock-trig-two-projections-different-horizontal": [
+      "m3-05-02-c1",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-equivalent-expressions-boundary": [
+      "m3-05-02-c4",
+      "m3-05-02-c6",
+    ],
+    "reasoning-m3-stock-inscribed-observer-count-identifies-chord": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-ray-order-from-three-readings": [
+      "m3-06-03-c2",
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-arc-sweeps-past-observer": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-trig-two-routes-synchronized-height": ["m3-05-03-c1"],
+    "reasoning-m3-stock-trig-opposite-rays-perpendicular": [
+      "m3-05-01-c1",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m3-stock-trig-projection-shortfall-equation": [
+      "m3-05-01-c1",
+      "m3-05-01-c3",
+    ],
+    "reasoning-m3-stock-trig-fifteen-from-triangle-area": [
+      "m3-05-02-c3",
+      "m3-05-02-c7",
+    ],
+    "reasoning-m3-stock-inscribed-common-chord-centers": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-area-observers-tangent-limit": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-quadratic-single-wrong-reading": [
+      "m3-04-02-c1",
+      "m3-04-02-c7",
+    ],
+    "reasoning-m3-stock-quadratic-vertex-trace-from-linear-coefficient": [
+      "m3-04-02-c3",
+      "m3-04-02-c5",
+    ],
+    "reasoning-m3-stock-trig-supplementary-parallelogram-diagonal": [
+      "m3-05-03-c5",
+      "m3-05-03-c7",
+    ],
+    "reasoning-m3-stock-trig-table-average-angle-order": [
+      "m3-05-02-c3",
+      "m3-05-02-c9",
+    ],
+    "reasoning-m3-stock-trig-two-small-chords-tape-threshold": [
+      "m3-05-02-c1",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-triangular-plot-largest-rectangle": [
+      "m3-05-03-c3",
+      "m3-05-03-c6",
+    ],
+    "reasoning-m3-stock-trig-reflection-shortest-stop": [
+      "m3-05-03-c1",
+      "m3-05-03-c6",
+    ],
+    "reasoning-m3-stock-trig-inclined-trough-fill-branches": [
+      "m3-05-03-c1",
+      "m3-05-03-c8",
+    ],
+    "reasoning-m3-stock-tangent-wedge-two-touching-circles": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-chords-perpendicular-half-square-invariant": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-equal-opposite-areas": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-three-midpoints-recover-endpoint": [
+      "m3-06-01-c2",
+    ],
+    "reasoning-m3-stock-chords-folds-from-reflected-centers": ["m3-06-01-c2"],
+    "reasoning-m3-stock-tangent-circles-common-floor-product": ["m3-06-02-c2"],
+    "reasoning-m3-stock-tangent-two-inner-discs-cap-packing": ["m3-06-02-c2"],
+    "reasoning-m3-stock-tangent-two-observers-shared-line": [
+      "m3-06-02-c2",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-stock-chords-from-opposite-diameter-ends": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-integer-inscribed-rectangle-sides": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-crossing-lines-center-count": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangent-opposite-base-circles-restore-triangle": [
+      "m3-06-02-c2",
+      "m3-06-02-c7",
+    ],
+    "reasoning-m3-stock-tangent-perpendicular-lines-two-observers": [
+      "m3-06-02-c2",
+    ],
+    "reasoning-m3-stock-tangent-ratio-one-point-two-circles": [
+      "m3-06-02-c2",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-stock-chords-matching-fixed-length-marked-ends": [
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-parallel-crossed-diagonals-position": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-rectangle-frame-corners-count": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangent-two-triangles-shared-base-contact": [
+      "m3-06-02-c3",
+      "m3-06-02-c7",
+    ],
+    "reasoning-m3-stock-tangent-disc-center-path-outer-corner": ["m3-06-02-c2"],
+    "reasoning-m3-stock-tangent-enclose-center-with-one-arc": [
+      "m3-06-02-c2",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-stock-chords-circumcenters-three-apex-heights": [
+      "m3-06-01-c2",
+    ],
+    "reasoning-m3-stock-chords-disjoint-regular-polygons-marked-circle": [
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-two-arch-rises-common-radius": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangent-common-tangent-intersections-distance": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-tangent-reconstruct-disc-between-parallel-rails": [
+      "m3-06-02-c2",
+    ],
+    "reasoning-m3-stock-tangent-parallel-second-lines-on-common-base": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-inscribed-two-leg-diameters-second-intersection": [
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-exterior-bisector-arc-endpoint": [
+      "m3-06-03-c2",
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-reflect-viewpoints-across-chord": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-inscribed-right-angle-threshold-on-ray": [
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-two-viewing-angles-maximal-areas": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-inscribed-two-loci-crossing-perpendiculars": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-inscribed-pentagon-record-feasibility-interval": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-three-chords-complementary-observers": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-cyclic-tangent-secant-two-distances": [
+      "m3-06-04-c1",
+      "m3-06-04-c2",
+    ],
+    "reasoning-m3-stock-cyclic-parallel-bases-leg-projection-options": [
+      "m3-06-04-c6",
+    ],
+    "reasoning-m3-stock-cyclic-two-circles-tangents-opposite-ends": [
+      "m3-06-04-c1",
+      "m3-06-04-c7",
+    ],
+    "reasoning-m3-stock-cyclic-diameter-diagonals-two-leg-assignments": [
+      "m3-06-04-c5",
+      "m3-06-04-c6",
+    ],
+    "reasoning-m3-stock-cyclic-three-feet-two-diameter-circles": [
+      "m3-06-04-c5",
+      "m3-06-04-c6",
+    ],
+    "reasoning-m3-stock-cyclic-three-corner-circles-common-point": [
+      "m3-06-04-c6",
+      "m3-06-04-c7",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

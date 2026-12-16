@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-15T14:02:38.473Z",
+  "totalLessonRowsCompared": 342,
+  "sharedAdvancedHighMultipleChoice": {
+    "eligible": 5,
+    "pending": 2
+  },
+  "pendingDemand": [
+    {
+      "threeSuccesses": false,
+      "draws": true,
+      "colorDependentReturn": true,
+      "endColorRule": false,
+      "cyclicNeighbors": false,
+      "gridCheckpoints": false
+    },
+    {
+      "threeSuccesses": false,
+      "draws": false,
+      "colorDependentReturn": false,
+      "endColorRule": true,
+      "cyclicNeighbors": false,
+      "gridCheckpoints": false
+    }
+  ],
+  "collisions": [
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ]
+}

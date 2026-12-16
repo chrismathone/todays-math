@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-cancel-radicals",
+        "reasoning-m3-lower-radical-common-rationalizing-factor",
+        "reasoning-m3-lower-radical-product-principal-root-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "0dbe3b755989727a331d4320780f3704747efef70be1c86f0c860ed135873a57",
+    "counts": {
+      "reasoning-m3-lower-radical-common-rationalizing-factor": 4,
+      "reasoning-m3-lesson-lower-cancel-radicals": 3,
+      "reasoning-m3-lower-radical-product-principal-root-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-radical-common-rationalizing-factor",
+      "reasoning-m3-lesson-lower-cancel-radicals",
+      "reasoning-m3-lower-radical-product-principal-root-sign"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-cancel-radicals",
+        "reasoning-m3-lower-radical-common-rationalizing-factor",
+        "reasoning-m3-lower-radical-product-principal-root-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "3cff902d92df03f40a84c957a544b7325cf9c16f8a19e454816784dbc218e1fb",
+    "counts": {
+      "reasoning-m3-lesson-lower-cancel-radicals": 4,
+      "reasoning-m3-lower-radical-product-principal-root-sign": 3,
+      "reasoning-m3-lower-radical-common-rationalizing-factor": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-lower-cancel-radicals",
+      "reasoning-m3-lower-radical-product-principal-root-sign",
+      "reasoning-m3-lower-radical-common-rationalizing-factor"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-cancel-radicals",
+        "reasoning-m3-lower-radical-common-rationalizing-factor",
+        "reasoning-m3-lower-radical-product-principal-root-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d2472a2373772dda0432b2f4e7906a99d020ec0bd005c41daa53d3ec2b35ca93",
+    "counts": {
+      "reasoning-m3-lesson-lower-cancel-radicals": 4,
+      "reasoning-m3-lower-radical-common-rationalizing-factor": 3,
+      "reasoning-m3-lower-radical-product-principal-root-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-lower-cancel-radicals",
+      "reasoning-m3-lower-radical-common-rationalizing-factor",
+      "reasoning-m3-lower-radical-product-principal-root-sign"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-cancel-radicals",
+        "reasoning-m3-lower-radical-common-rationalizing-factor",
+        "reasoning-m3-lower-radical-product-principal-root-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b2d34bbc19b3ddef8ffe109d30c76e9ab4a8473d7cc74eb217a34af927595cce",
+    "counts": {
+      "reasoning-m3-lower-radical-common-rationalizing-factor": 4,
+      "reasoning-m3-lower-radical-product-principal-root-sign": 3,
+      "reasoning-m3-lesson-lower-cancel-radicals": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-radical-common-rationalizing-factor",
+      "reasoning-m3-lower-radical-product-principal-root-sign",
+      "reasoning-m3-lesson-lower-cancel-radicals"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-cancel-radicals",
+        "reasoning-m3-lower-radical-common-rationalizing-factor",
+        "reasoning-m3-lower-radical-product-principal-root-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b3ac67273187dc6e8e8796af0674894eb6d6054406da245cbe4aea028ebf4ea9",
+    "counts": {
+      "reasoning-m3-lower-radical-product-principal-root-sign": 4,
+      "reasoning-m3-lower-radical-common-rationalizing-factor": 3,
+      "reasoning-m3-lesson-lower-cancel-radicals": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-radical-product-principal-root-sign",
+      "reasoning-m3-lower-radical-common-rationalizing-factor",
+      "reasoning-m3-lesson-lower-cancel-radicals"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-cancel-radicals",
+        "reasoning-m3-lower-radical-common-rationalizing-factor",
+        "reasoning-m3-lower-radical-product-principal-root-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f877d7f3d85fb5ab7a3c402c735c8451197febfa930b2ff8fccd7d480e7da724",
+    "counts": {
+      "reasoning-m3-lower-radical-common-rationalizing-factor": 4,
+      "reasoning-m3-lesson-lower-cancel-radicals": 3,
+      "reasoning-m3-lower-radical-product-principal-root-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-radical-common-rationalizing-factor",
+      "reasoning-m3-lesson-lower-cancel-radicals",
+      "reasoning-m3-lower-radical-product-principal-root-sign"
+    ]
+  }
+]

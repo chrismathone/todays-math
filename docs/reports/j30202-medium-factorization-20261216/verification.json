@@ -1,0 +1,22 @@
+{
+  "releaseCount": 555,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 30,
+  "existingCompared": 1013,
+  "comparisons": 2074624,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:factorization-square-with-balanced-terms",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 537,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:factorization-distribute-common-content-between-factors",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 600,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

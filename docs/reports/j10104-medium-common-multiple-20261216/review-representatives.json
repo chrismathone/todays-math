@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-037d632c253629f3c0f9bac997a460e6efba80f3c651edae99025530527a6ffc",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "familyKey": "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "2aee7d1163b9b8e361b67dd99b27a7d525b6320d889ad638cd3e9507385e0290",
+      "proofDigest": "7a24fb833433c42a6216390e5383981cc9653c112b62ab56964f6d4212781dc2",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$20$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "공배수를 최소공배수의 배수로 나타낸 뒤 최대공약수 조건을 배수의 번호가 서로소라는 조건으로 바꾸어 짝을 센다."
+      ]
+    },
+    "body": {
+      "unitId": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "두 자연수 $24$, $32$의 양의 공배수 중에서 서로 다른 두 수를 고른다. 고른 두 수의 합은 $9600$이고, 고른 두 수의 최대공약수는 $192$보다 작다. 고르는 순서만 다른 경우를 같은 방법으로 셀 때, 가능한 방법은 모두 몇 가지인가?\n\n① $16$\n② $25$\n③ $49$\n④ $40$\n⑤ $20$",
+      "answer": "⑤",
+      "solution": "두 수를 $24=8\\times3$, $32=8\\times4$로 나타내면 $3$와 $4$는 서로소이다. 두 몫의 최소공배수는 두 몫의 곱이다. 원래 두 수의 공배수는 두 몫의 공배수에 나누었던 수를 다시 곱한 것이므로, $24$와 $32$의 최소공배수는 $8\\times3\\times4=96$이다. 두 공배수는 각각 $96u$, $96v$로 나타낼 수 있다. 두 수의 합은 $96(u+v)=9600$이므로 $u+v=9600\\div96=100$이다. 고른 두 수가 모두 $96$의 배수이므로 두 수의 최대공약수도 $96$의 배수이다. 이 최대공약수가 $192$보다 작으므로 $96$이다. 따라서 공통인 수 $96$을 나눈 $u$와 $v$는 서로소이다.\n\n$u$와 $v$의 공약수는 $u$와 $u+v$의 공약수와 같다. 두 수를 모두 나누는 수는 그 합도 나누고, 합과 한 수를 나누는 수는 그 차인 다른 수도 나누기 때문이다. 따라서 $u$와 $100$이 서로소여야 한다. $100=2^{2}\\times5^{2}$이므로 $u$는 $2$의 배수도, $5$의 배수도 아니어야 한다.\n\n작은 쪽의 번호를 $u$로 정하면 $u<v$이므로 $u$는 $1$부터 $49$까지이다. 이 중 $2$의 배수는 $24$개, $5$의 배수는 $9$개이다. 두 목록에 모두 들어 있는 $10$의 배수 $4$개는 두 번 빼게 되므로 한 번 다시 더한다. 따라서 가능한 방법은 $49-24-9+4=20$가지이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-b883a87cc6be7c2e830e61ac9d7ff5dd345cd6f25b31b6985c39d4ce5b4b4270",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "familyKey": "mcq:중1:common-multiple-restore-from-two-prime-multiplications",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "7806f30c3a1b4d159b88354b6ed938974a5ac7c450d691ddf7445fadcd8174be",
+      "proofDigest": "3a68416e2046d6148785a9e8123036e3d206f63edd829f0e9fb63aa385ddb5b8",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$750$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "같은 수에 서로 다른 소수의 거듭제곱을 곱했을 때 바뀐 최소공배수의 지수를 비교해 가려진 소인수의 지수를 각각 복원한다."
+      ]
+    },
+    "body": {
+      "unitId": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "자연수 $3^{1}\\times5^{4}$와 $x$의 최소공배수는 $3^{1}\\times5^{4}\\times2$이다. $x$ 대신 $3x$를 쓰면 두 수의 최소공배수는 처음의 $3$배가 된다. 처음의 $x$ 대신 $5^{2}x$를 쓰면 두 수의 최소공배수는 처음의 $5$배가 된다. 처음의 자연수 $x$를 구하시오.\n\n① $375$\n② $250$\n③ $750$\n④ $150$\n⑤ $3750$",
+      "answer": "③",
+      "solution": "처음 최소공배수 $3^{1}\\times5^{4}\\times2$은 $x$의 배수이다. 따라서 $x$에는 $3$, $5$, $2$ 이외의 소인수가 들어갈 수 없다. 주어진 수의 소인수는 $3$와 $5$뿐이다. 따라서 처음 최소공배수에 들어 있는 소인수 $2$의 지수는 $x$에서도 $1$이어야 한다.\n\n$x$ 대신 $3x$를 쓰면 최소공배수가 $3^{2}\\times5^{4}\\times2$이 된다. 주어진 수에서 $3$의 지수는 $1$이므로, 이때 더 큰 지수 $2$은 $3x$에서 나와야 한다. $3$를 한 번 곱해서 얻은 지수이므로 처음 $x$에서 $3$의 지수는 $2-1=1$이다.\n\n처음의 $x$ 대신 $5^{2}x$를 쓰면 최소공배수가 $3^{1}\\times5^{5}\\times2$이 된다. 주어진 수보다 큰 지수 $5$은 $5^{2}x$에서 나와야 한다. $5$를 두 번 곱해서 얻은 지수이므로 처음 $x$에서 $5$의 지수는 $5-2=3$이다. 따라서 처음 수는 $x=3\\times5^{3}\\times2=750$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

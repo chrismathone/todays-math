@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T17:43:11.692Z",
+  "entries": [
+    {
+      "id": "mcq-stock-76a1bab4f49765239042f1734af5033b3419280b9f4bec1976fff494c44af1a7",
+      "candidateDigest": "8b22516c4cee669824330b6c2375dd5aaaf36743d6b3365c863e37d38837443e",
+      "proofDigest": "898d13f8e1499bef170a263baf76e85cabd07c3d59ad31b4d990330f27a06044",
+      "unit": {
+        "id": "8c976c58-49fe-4a11-acca-cc2e10eb9f2c",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "두 직선의 위치 관계"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:folded-sheets-shared-trace-pairs",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c4c5cb557f858b5e35b3630a38c3a76aaed8cf80c78f12accf6792c77643744e",
+      "candidateDigest": "a7bd0be3db138b6e6503b16d529d396fbaf2b608c9bf2bb77fa7aebf6a5ab826",
+      "proofDigest": "dcc9bc2930cd89611ddea733fdbbb378e5d28b0b1a4cb8e30794e9833398884b",
+      "unit": {
+        "id": "8c976c58-49fe-4a11-acca-cc2e10eb9f2c",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "두 직선의 위치 관계"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:parallel-layer-crossings-by-ordered-ends",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "be9f189dc96b6786350c1f63f0f1455ebb15b7573b4eb2bfc87e2c70a0498f53"
+}

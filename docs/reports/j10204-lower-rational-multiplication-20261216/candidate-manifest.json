@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T06:34:00.745Z",
+  "entries": [
+    {
+      "id": "mcq-stock-b5df2eaa1fbadde1c3f1bbefafb8da8645bc73097259b2048c6fbbc57564a533",
+      "candidateDigest": "892ee0fbdc1a60762f9e8f1b9a7b8936b8e35c3862904d9905e3e8e1c500d9a6",
+      "proofDigest": "b7eb738cb169f66daa4c22ea30945f8670c88f0570c485b0a9957f38b90a46ac",
+      "unit": {
+        "id": "de1d4886-e12d-4f40-9686-2eabeeca13db",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 곱셈"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "adba56c7355bef166d6261cada33152c174ab5f3f14cc8bae6539a23bb8f8cd0"
+}

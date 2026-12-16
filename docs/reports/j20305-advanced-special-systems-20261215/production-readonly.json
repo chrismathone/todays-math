@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-15T14:44:34.301Z",
+  "totalLessonRowsCompared": 295,
+  "sharedAdvancedHighMultipleChoice": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "pendingDemand": [],
+  "collisions": [
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ]
+}

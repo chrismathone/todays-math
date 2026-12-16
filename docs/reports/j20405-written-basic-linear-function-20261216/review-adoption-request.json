@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-linear-shared-axis-scaled-change",
+      "reasoning-m2-basic-linear-unequal-table-input"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "ae3e2f6fc822169e254c3d228e9fb6cf7ffc1481c4a971617d46d1a63963745f",
+  "itemIds": [
+    "exam-study:9091bc50e34f957b659649f8f3ae1f49",
+    "exam-study:f0ddfbfb035109b4cc840ca010917c55"
+  ]
+}

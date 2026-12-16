@@ -24,6 +24,7 @@ export const CRUSH_DIFFICULTIES = {
     colors: 3,
     mixChance: 0,
     tripleShare: 0,
+    manyStep: 10,
   },
   easy: {
     label: "쉬움",
@@ -33,6 +34,7 @@ export const CRUSH_DIFFICULTIES = {
     colors: 4,
     mixChance: 0,
     tripleShare: 0,
+    manyStep: 15,
   },
   normal: {
     label: "보통",
@@ -42,6 +44,7 @@ export const CRUSH_DIFFICULTIES = {
     colors: 4,
     mixChance: 0.1,
     tripleShare: 0,
+    manyStep: 20,
   },
   hard: {
     label: "어려움",
@@ -51,6 +54,7 @@ export const CRUSH_DIFFICULTIES = {
     colors: 5,
     mixChance: 0.12,
     tripleShare: 0,
+    manyStep: 25,
   },
   veryHard: {
     label: "아주 어려움",
@@ -60,6 +64,7 @@ export const CRUSH_DIFFICULTIES = {
     colors: 6,
     mixChance: 0.15,
     tripleShare: 0.35,
+    manyStep: 30,
   },
 } as const;
 export type CrushDifficulty = keyof typeof CRUSH_DIFFICULTIES;
@@ -90,6 +95,27 @@ export const CRUSH_LIT_MS = 20_000;
  * 블록이 적으면 같은 색 셋이 이어지기 어려워 켠 블록이 묶음을 못 이루고 사라진다.
  */
 export const CRUSH_REFILL_BELOW = 12;
+/**
+ * 덤 점수 셋(원장님 2026-12-15 «콤보 · 한번에 많이 깨기 · 연쇄»). 묶음 하나의 기본 점수는 10 × 블록 수 × (블록 수 − 2).
+ * - 콤보: 정답을 연달아 맞히면 맞힐 때마다 `CRUSH_COMBO_EACH` × (콤보 − 1), 열한 번째부터 100 그대로. 헛입력이면 0 부터.
+ * - 한번에: 한 번에 터진 블록이 넷 · 다섯 · 여섯 … 으로 늘 때마다 `manyStep` · 2배 · 3배 … 를 더한다
+ *   (넷 = 1, 다섯 = 3, 여섯 = 6, 일곱 = 10 × `manyStep`). 어려운 단계일수록 `manyStep` 이 크다.
+ * - 연쇄: 터진 자리로 켜진 블록이 내려와 다시 묶음을 이뤄 터지면 그 단계의 기본 점수 × (연쇄 − 1).
+ */
+export const CRUSH_COMBO_EACH = 10;
+export const CRUSH_COMBO_CAP = 11;
+
+export function crushComboPoints(combo: number): number {
+  return CRUSH_COMBO_EACH * Math.max(0, Math.min(combo, CRUSH_COMBO_CAP) - 1);
+}
+
+export function crushManyPoints(
+  difficulty: CrushDifficulty,
+  blocks: number,
+): number {
+  const over = Math.max(0, blocks - CRUSH_GROUP_MIN);
+  return (CRUSH_DIFFICULTIES[difficulty].manyStep * over * (over + 1)) / 2;
+}
 /** 단계마다 앞에서부터 이만큼 쓴다(`colors`). 세 색은 빨강 · 노랑 · 파랑 — 가장 잘 갈리는 셋. */
 export const CRUSH_COLORS = [
   "red",
@@ -136,6 +162,9 @@ type CrushCounts = {
 };
 export type CrushSummary = CrushCounts & { readonly reason: CrushEndReason };
 export type CrushState = CrushCounts & {
+  /** 틀리지 않고 연달아 맞힌 수(켜기 · 터뜨리기). 헛입력이면 0. */
+  readonly combo: number;
+  readonly maxCombo: number;
   readonly columns: CrushBoard;
   readonly seed: number;
   readonly grade: string;
@@ -150,10 +179,12 @@ export type CrushState = CrushCounts & {
 export type CrushResult =
   | { kind: "ignored"; state: CrushState }
   | { kind: "miss"; state: CrushState }
-  | { kind: "lit"; state: CrushState; block: CrushBlock }
+  | { kind: "lit"; state: CrushState; block: CrushBlock; comboBonus: number }
   | {
       kind: "burst";
       state: CrushState;
+      /** 이 정답의 콤보 덤(단계 점수 밖). */
+      comboBonus: number;
       stages: CrushBurstStage[];
       /** 터진 뒤 판이 모자라 바로 보탠 블록(놓인 자리 그대로). */
       refilled: CrushPosition[];
@@ -163,7 +194,11 @@ export type CrushBurstStage = {
   /** Board at the start of this stage, before its groups are removed. */
   columns: CrushBoard;
   groups: CrushPosition[][];
+  /** 이 단계의 점수 전부 = 기본 + 연쇄 + 한번에 + 콤보. */
   score: number;
+  base: number;
+  chainBonus: number;
+  manyBonus: number;
 };
 
 /** 시간이 흘러 생긴 일 — 사라진 켜진 블록과, 그 자리로 내려온 블록이 만든 터짐. */
@@ -328,6 +363,8 @@ export function crushStart(
     largestGroup: 0,
     level: 1,
     misses: 0,
+    combo: 0,
+    maxCombo: 0,
   };
   for (let i = 0; i < CRUSH_COLUMNS * startRows; i++) {
     state = addBlock(state, i % CRUSH_COLUMNS, blockRng(state));
@@ -358,13 +395,22 @@ function settle(
       (group) => group.length >= CRUSH_GROUP_MIN,
     );
     if (completed.length === 0) break;
-    const multiplier = stages.length + 1;
-    const stageScore = completed.reduce(
-      (total, { length: size }) => total + 10 * size * (size - 2) * multiplier,
+    const base = completed.reduce(
+      (total, { length: size }) => total + 10 * size * (size - 2),
       0,
     );
-    stages.push({ columns, groups: completed, score: stageScore });
     const cleared = new Set(completed.flat().map(({ block }) => block.id));
+    const chainBonus = base * stages.length;
+    const manyBonus = crushManyPoints(state.difficulty, cleared.size);
+    const stageScore = base + chainBonus + manyBonus;
+    stages.push({
+      columns,
+      groups: completed,
+      score: stageScore,
+      base,
+      chainBonus,
+      manyBonus,
+    });
     score += stageScore;
     clearedBlocks += cleared.size;
     clearedGroups += completed.length;
@@ -520,7 +566,7 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
     return {
       kind: "miss",
       state: addBlock(
-        { ...state, misses: state.misses + 1 },
+        { ...state, misses: state.misses + 1, combo: 0 },
         rng.int(0, CRUSH_COLUMNS - 1),
         rng,
       ),
@@ -549,12 +595,23 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
         : cell,
     ),
   );
-  const settled = settle(state, columns);
+  const combo = state.combo + 1;
+  const comboBonus = crushComboPoints(combo);
+  const settled = settle(
+    {
+      ...state,
+      combo,
+      maxCombo: Math.max(state.maxCombo, combo),
+      score: state.score + comboBonus,
+    },
+    columns,
+  );
   if (!settled.stages.length)
-    return { kind: "lit", block, state: settled.state };
+    return { kind: "lit", block, comboBonus, state: settled.state };
   const filled = refill(settled.state);
   return {
     kind: "burst",
+    comboBonus,
     stages: settled.stages,
     state: filled.state,
     refilled: filled.refilled,

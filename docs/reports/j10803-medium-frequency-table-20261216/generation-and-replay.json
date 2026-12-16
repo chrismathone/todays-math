@@ -1,0 +1,99 @@
+{
+  "baseline": "2c5f17cb9",
+  "lesson": "J10803",
+  "selectionLimitPerFamily": 4,
+  "beforeSeed18": {
+    "counts": {
+      "mcq:중1:combined-frequency-with-partial-totals": 4
+    },
+    "printDigest": "f0898236d6cd0204c62033e4cff5f3694eed6022609d1ae2faa6e394b7f1be16"
+  },
+  "batches": {
+    "new": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중1:combined-frequency-with-partial-totals": 3,
+          "mcq:중1:frequency-table-minimum-multiples-by-capacity": 3,
+          "mcq:중1:frequency-table-tripled-values-from-two-views": 4
+        },
+        "printDigest": "69400cadd1da3a4bea5936ecb2d9fba36cac4663a3faabceed935d5fabfcc260"
+      }
+    },
+    "new-balanced": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중1:combined-frequency-with-partial-totals": 3,
+          "mcq:중1:frequency-table-minimum-multiples-by-capacity": 3,
+          "mcq:중1:frequency-table-tripled-values-from-two-views": 4
+        },
+        "printDigest": "802b5ac1f6fd314a96b408741219f51870f135d7107c09cef98e466ca35da1d8"
+      }
+    }
+  },
+  "oldRecipeByteHashes": {
+    "ordinary": "1fe4d8b9594a2e072549529481b50a0f1c84d20434e040998d0c24bd61f8610c",
+    "balanced": "0b80d990d264f846a87225ddad85dded73137f9a8df45e628d3d9cfb49417b4e"
+  },
+  "oldReplayStockCount": 541,
+  "oldReplayStockByteHash": "e0a5980d3bc67b418d8db09500b44cba686aff22539997a24c702dec410ff670"
+}

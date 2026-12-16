@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "reasoning-m1-lower-parallel-strip-unseen-intersection"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "62c2768f2c866562c2a970b3f34256ba5c0190fb4f3d821b6588d2d0bc05c383",
+  "itemIds": [
+    "exam-study:bda6e44db95a74088ed3dc8b4fb68d12",
+    "exam-study:4f82fa6d8eb40c71c3c3ac784eee539a"
+  ]
+}

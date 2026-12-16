@@ -1,0 +1,100 @@
+{
+  "baseline": "f229e50b2",
+  "lesson": "J20904",
+  "selectionLimitPerFamily": 4,
+  "beforeSeed18": {
+    "counts": {
+      "mcq:중2:draw-without-replacement-two-color-event": 4
+    },
+    "printDigest": "5fe531da87bd98eda5328737fac60b3e0a8b91f079b24056f101739ba66d2433"
+  },
+  "batches": {
+    "new": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "2/4/4": 1,
+        "3/3/4": 23
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중2:draw-without-replacement-two-color-event": 3,
+          "mcq:중2:probability-recover-card-counts-from-both-and-neither": 3,
+          "mcq:중2:probability-symmetric-tickets-within-sum-range": 4
+        },
+        "printDigest": "0efc47ee1839d2c08aefc7fa17b41127e732b4b9ee2adbe971d70b61f63d2114"
+      }
+    },
+    "new-balanced": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중2:draw-without-replacement-two-color-event": 3,
+          "mcq:중2:probability-recover-card-counts-from-both-and-neither": 3,
+          "mcq:중2:probability-symmetric-tickets-within-sum-range": 4
+        },
+        "printDigest": "32ff6340c763f83de035414b508cfc9f4972d5e74f00342eaa267587111af691"
+      }
+    }
+  },
+  "oldRecipeByteHashes": {
+    "ordinary": "d3c996446b5d73a4fe04f61b11997adcf60b4e88bf5ec19e01517cacd3f2bb52",
+    "balanced": "92e817549f3e1d53711c57c378346c225c9ffac22473df8702beae359550260c"
+  },
+  "oldReplayStockCount": 543,
+  "oldReplayStockByteHash": "1abf9a020a6f8b6cd8ef730e5e7b651ee8d5df1be6725527d4dcd2ee3b002d60"
+}

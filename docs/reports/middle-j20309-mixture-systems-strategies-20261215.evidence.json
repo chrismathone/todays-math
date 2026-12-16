@@ -1,0 +1,321 @@
+{
+  "baselineCommit": "6cdc70e140b88dae2746dd61243f2f64fcf5b381",
+  "lesson": "J20309",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "b8455bceddaa82dc3df2f0a48ca4ec5ff5e8ca422d33d803b3e9cdcbaf4640b3",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 4,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 3,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "62727c2575992a237a1de35d68968ed0b422c755f3de576507d04f9bfd42e60d",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 4,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 3,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "3e99248af9c9fa3fdcc1e9d07cc6daa6976f4a1963da42fad1becc7e5ad7976d",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 3,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 3,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "e0a7955558cbbb5a8320aea1f735084a341b7cc22af16447854bc5590abd53cf",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 3,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 4,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 3
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "49e2d8787a5ee450fb0ae91a26a88316dc90207e181519d618681a64a93e5685",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 4,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 3,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "d7685ab818527335b03d837007e22f2328738552e0819b7aa1f4c10ed91adefd",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 4,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 3,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "a4d26bf67df21c224076fd4936102a386da564a59512837b65c756b948423039",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 3,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 3,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "305994ada5ef2451be90911e9eaadff6cb9bdb5914b102ef46d40319a20abe11",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:alloy-component-ratio-and-tin-share": 3,
+            "mcq:중2:exchange-brine-and-recover-concentrations": 4,
+            "mcq:중2:mixture-two-withdrawals-and-refills": 3
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18],
+    "alloyTablePercentagesInPaperProblemView": [
+      [75, 15, 10],
+      [60, 20, 20]
+    ]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 465,
+    "writtenReleaseCompared": 5,
+    "existingCompared": 168,
+    "comparisons": 344064,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중2:mixture-two-withdrawals-and-refills",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 140,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중2:alloy-component-ratio-and-tin-share",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 371,
+        "rejectedWrongChoices": 4096
+      }
+    ]
+  },
+  "independentConservationAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 139,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 21,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 22,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 22,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "61dff46ece56ad1ac3efb1ca3f1e0ab8c52d708d20b066bd1ddc931ab6c6619b",
+    "before-balanced.json": "1637b94bf81719251232f65a5177200b56c4dbe8321cf5ebc7201bb183cd341b",
+    "after.json": "b470b1bc8278a755e4c40b779ababa9f44effa2fbd1ff450d34aacc3181b6abc",
+    "after-balanced.json": "87cb0551cb67e37bf25b7dc0d803f6f8add1577d5fdc5dcbe17d75f2ca1d4454",
+    "after-old.json": "61dff46ece56ad1ac3efb1ca3f1e0ab8c52d708d20b066bd1ddc931ab6c6619b",
+    "after-old-balanced.json": "1637b94bf81719251232f65a5177200b56c4dbe8321cf5ebc7201bb183cd341b",
+    "review-candidate-manifest.json": "df167cfb3f136a1e74d6acec1eac0d453981ffdc94f1f1393025ca84f1ed849f",
+    "review-adoption-request.json": "15a3ae102eadb0b7c656fefe7ba8206002d2f00adbad580a2f6e1cf5eabffd7b",
+    "review-representatives.json": "e83c2ecc53cf79ae5ba4a38b1948c28e0bb6e69b22b4b9fbbf1ebe8a83390198",
+    "table-1.html": "55149fcd2226c7fedda32349acd8574dd4f67f33fd0ce5c2fa88b0f547e02b01"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-d3d973328a3c02d754afb11f7ddd146235803652a7e727706760e56d4e2696b6",
+        "unit": {
+          "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(농도, 비율, 합금)"
+        },
+        "familyKey": "mcq:중2:mixture-two-withdrawals-and-refills",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "ace2bd299dc30f502916d5b1fa206257b2a294b627f781835c0bec3dcb1b0e3e",
+        "proofDigest": "d52946a699a5b74cba54902551d92fa668117ea0fb4c1f5e4815c550c78064cf",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-47051419e39073d10389cd3a1c983f3fb7b17426c19d73e2ce155aa12c36b69d",
+        "unit": {
+          "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(농도, 비율, 합금)"
+        },
+        "familyKey": "mcq:중2:alloy-component-ratio-and-tin-share",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "003304290e2dd1ec45c0d98f5a3e0ede3a2846dc56f4c00725eb77b949168ea2",
+        "proofDigest": "18294e383177f3856742ec1490352457c5a6288f808d38f8f5d059a613ce3684",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "bbe143c163d9f3059d771462a4f6014bb6adfbdd2717945f8b51e49ceb9e0fd3"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "bbe143c163d9f3059d771462a4f6014bb6adfbdd2717945f8b51e49ceb9e0fd3",
+    "items": [
+      {
+        "id": "mcq-stock-d3d973328a3c02d754afb11f7ddd146235803652a7e727706760e56d4e2696b6",
+        "candidateDigest": "ace2bd299dc30f502916d5b1fa206257b2a294b627f781835c0bec3dcb1b0e3e",
+        "proofDigest": "d52946a699a5b74cba54902551d92fa668117ea0fb4c1f5e4815c550c78064cf"
+      },
+      {
+        "id": "mcq-stock-47051419e39073d10389cd3a1c983f3fb7b17426c19d73e2ce155aa12c36b69d",
+        "candidateDigest": "003304290e2dd1ec45c0d98f5a3e0ede3a2846dc56f4c00725eb77b949168ea2",
+        "proofDigest": "18294e383177f3856742ec1490352457c5a6288f808d38f8f5d059a613ce3684"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-d3d973328a3c02d754afb11f7ddd146235803652a7e727706760e56d4e2696b6",
+        "unit": {
+          "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(농도, 비율, 합금)"
+        },
+        "familyKey": "mcq:중2:mixture-two-withdrawals-and-refills",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "ace2bd299dc30f502916d5b1fa206257b2a294b627f781835c0bec3dcb1b0e3e",
+        "proofDigest": "d52946a699a5b74cba54902551d92fa668117ea0fb4c1f5e4815c550c78064cf",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$18\\%$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "처음과 중간에 덜어 낸 소금물에 두 원래 용액이 얼마나 들어가는지 추적하여 두 통의 소금량 보존식으로 농도를 구한다."
+        ]
+      },
+      "body": {
+        "unitId": "063a81fa-a34f-4744-9ab4-a60b41184735",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "가 통과 나 통에 농도가 서로 다른 소금물이 있다. 가 통에 처음 있던 소금물은 $400\\,\\mathrm{g}$이고, 다 통은 비어 있다. 가 통에서 $100\\,\\mathrm{g}$을 다 통으로 먼저 옮긴 뒤, 나 통에서 $100\\,\\mathrm{g}$을 가 통에 넣고 고르게 섞었다. 그다음 가 통에서 $200\\,\\mathrm{g}$을 다 통으로 옮겨 다 통의 소금물과 섞었다. 마지막으로 나 통에서 같은 소금물 $100\\,\\mathrm{g}$을 더 덜어 가 통에 넣고 섞었다. 마지막 농도는 다 통이 $8\\%$, 가 통이 $12\\%$이다. 나 통의 원래 농도는?\n\n① $8\\%$\n② $18\\%$\n③ $6\\%$\n④ $12\\%$\n⑤ $20\\%$",
+        "answer": "②",
+        "solution": "가와 나에 처음 있던 소금물의 농도를 각각 $x\\%$, $y\\%$라고 하자. 다 통으로 먼저 옮긴 것은 처음 가의 소금물 $100\\,\\mathrm{g}$이다. 그 뒤 가에 남은 소금물 $300\\,\\mathrm{g}$에 나의 소금물 $100\\,\\mathrm{g}$을 넣었으므로, 이때 가 통에는 모두 $400\\,\\mathrm{g}$이 있다. 그중 절반인 $200\\,\\mathrm{g}$을 다로 옮기므로, 고르게 섞인 각 원래 소금물도 절반씩 옮겨진다. 이때 옮겨진 것은 원래 가에서 온 $150\\,\\mathrm{g}$과 나에서 온 $50\\,\\mathrm{g}$이다.\n\n따라서 다 통에는 가에서 온 $100+150=250\\,\\mathrm{g}$과 나에서 온 $50\\,\\mathrm{g}$이 있다. 전체 $300\\,\\mathrm{g}$의 농도가 $8\\%$이므로 소금량을 비교하면 $\\dfrac{250x+50y}{100}=\\dfrac{300\\times8}{100}$이다. 양변에 $100$을 곱하면 공통 인수가 $50$이다. 이 수로 양변을 나누면 $5x+y=48$이다. 가 통에는 중간에 다로 옮긴 것과 같은 양이 남는다. 여기에 나에서 온 $100\\,\\mathrm{g}$을 더하므로 가와 나에서 온 양이 각각 $150\\,\\mathrm{g}$이다. 마지막 가 통의 농도는 $12\\%$이므로 $\\dfrac{150x+150y}{100}=\\dfrac{300\\times12}{100}$에서 $x+y=24$이다.\n\n위의 두 식에서 첫째 식과 둘째 식의 차를 구하면 $4x=48-24=24$이다. 따라서 $x=6$이고 $y=24-6=18$이다. 이 값을 두 식에 넣으면 $5\\times6+18=48$, $6+18=24$이 되어 두 관측값을 모두 만족한다. 따라서 나 통의 원래 농도는 $18\\%$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-47051419e39073d10389cd3a1c983f3fb7b17426c19d73e2ce155aa12c36b69d",
+        "unit": {
+          "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(농도, 비율, 합금)"
+        },
+        "familyKey": "mcq:중2:alloy-component-ratio-and-tin-share",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "003304290e2dd1ec45c0d98f5a3e0ede3a2846dc56f4c00725eb77b949168ea2",
+        "proofDigest": "18294e383177f3856742ec1490352457c5a6288f808d38f8f5d059a613ce3684",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$280\\,\\mathrm{g}$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "구리와 아연만 비교하는 무게비로 두 합금의 비를 얻고, 따로 더한 주석이 포함된 전체 무게를 분모로 삼아 처음 무게를 확정한다."
+        ]
+      },
+      "body": {
+        "unitId": "063a81fa-a34f-4744-9ab4-a60b41184735",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "가와 나 두 합금의 성분은 구리, 아연, 주석뿐이다. 표의 수는 각 합금의 무게에서 해당 성분이 차지하는 백분율이다.\n\n$$\n\\begin{array}{c|rrr}\\text{합금}&\\text{구리}&\\text{아연}&\\text{주석}\\\\\\hline\n\\text{가}&75\\%&15\\%&10\\%\\\\\n\\text{나}&60\\%&20\\%&20\\%\\end{array}\n$$\n\n가와 나의 합금을 모두 녹이고 순수한 주석 $104\\,\\mathrm{g}$을 더해 고르게 섞었다. 이 과정에서 금속은 줄어들지 않았다. 완성된 합금에 든 구리와 아연의 무게비는 $37:9$이고, 전체 무게 중 주석은 $30\\%$이다. 가 합금이 처음에 몇 그램이었는가?\n\n① $168\\,\\mathrm{g}$\n② $280\\,\\mathrm{g}$\n③ $112\\,\\mathrm{g}$\n④ $448\\,\\mathrm{g}$\n⑤ $552\\,\\mathrm{g}$",
+        "answer": "②",
+        "solution": "처음 가와 나의 합금 무게를 각각 $x\\,\\mathrm{g}$, $y\\,\\mathrm{g}$이라 하자. 주석을 더해도 구리와 아연의 무게는 그대로이다. 완성된 합금에서 구리는 $\\dfrac{75x+60y}{100}$그램, 아연은 $\\dfrac{15x+20y}{100}$그램이다. 구리와 아연의 무게비가 $37:9$이므로 $9(75x+60y)=37(15x+20y)$이다. 구리와 아연에 해당하는 항을 전개해 정리하면 $120x=200y$이다. 따라서 $x:y=200:120=5:3$이다.\n\n완성된 합금의 무게는 처음 두 합금과 보탠 주석을 합한 $x+y+104$그램이다. 그중 주석은 $\\dfrac{10x+20y}{100}+104$그램이다. 주석이 전체의 $30\\%$이므로 $\\dfrac{10x+20y}{100}+104=\\dfrac{30(x+y+104)}{100}$이다. 양변에 $100$을 곱해 전개한 뒤 정리하면 $20x+10y=70\\times104=7280$이다.\n\n$x:y=5:3$이므로 $x=5t$, $y=3t$라 놓는다. 주석 식에 넣으면 $(20\\times5+10\\times3)t=7280$이므로 $130t=7280$이다. 따라서 $t=56$이고 처음 가와 나의 무게는 각각 $280\\,\\mathrm{g}$과 $168\\,\\mathrm{g}$이다. 두 값은 모두 양수이다. 계산한 구리와 아연의 무게비는 $310.8:75.6=37:9$이고, 주석의 백분율은 $\\dfrac{165.6}{552}\\times100=30$이다. 따라서 처음 가의 무게는 $280\\,\\mathrm{g}$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}

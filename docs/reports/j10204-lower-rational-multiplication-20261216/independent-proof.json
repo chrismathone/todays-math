@@ -1,0 +1,64 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude",
+      "answer": -14,
+      "denominator": 5,
+      "originalValues": [
+        -2,
+        4
+      ],
+      "resultingValues": [
+        "28/5",
+        "56/5"
+      ],
+      "originalGap": 6,
+      "resultingGap": "28/5",
+      "withoutOrder": [
+        -14,
+        14
+      ],
+      "withoutShorterGap": [
+        -15,
+        -14
+      ],
+      "withoutLargerFirstMagnitude": [
+        -14,
+        -5,
+        -4
+      ],
+      "withCommonMultiplier": [],
+      "optionConditions": {
+        "-15": [
+          true,
+          false,
+          true
+        ],
+        "-14": [
+          true,
+          true,
+          true
+        ],
+        "-5": [
+          true,
+          true,
+          false
+        ],
+        "-4": [
+          true,
+          true,
+          false
+        ],
+        "14": [
+          false,
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "directSelectionTrials": {
+    "after-new.json": 96,
+    "after-new-balanced.json": 96
+  }
+}

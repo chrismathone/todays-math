@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T19:02:06.210Z",
+  "unitCode": "J10602",
+  "totalLessonRowsCompared": 572,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-access-outer-angle"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-basic-triangle-interior-record",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-basic-triangle-adjacent-exterior",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

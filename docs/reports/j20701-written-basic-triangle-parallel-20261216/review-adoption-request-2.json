@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "5c590d838f8b2d025cf61ddb4deeb1fa24a9fafff4101251d2ca1c921fd3643a",
+  "itemIds": [
+    "exam-study:99d311b9320d9faa1fd0b946ebf83c58"
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T07:37:06.089Z",
+  "entries": [
+    {
+      "id": "mcq-stock-4c0b90ad8502122506df846301fb844e5c4f21244c3950aee07b08f467a6fd94",
+      "candidateDigest": "2efbc09c36bc10647aa8b4c7d3c40948d8628e6820f6986c37c0f8ccb3d6cf62",
+      "proofDigest": "08588e3ba8b50a907792bcb1df208985c85f28b98860b1b08fab4b1aa8ec38e3",
+      "unit": {
+        "id": "31f6c9a1-e7c4-438b-aeae-fe8cc3601e2d",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(도형, 농도, 일)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-solve-a-split-when-water-is-added-to-one-part-and-evaporates-from-the-other",
+      "familyVersion": "1",
+      "seed": 58168388,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-76ffe3ce1f06b2a896012f6979534a20761167b513d6e33c6ed6e59df88492de",
+      "candidateDigest": "86179d937732a5e8326b029441465118685f1284928ad7da640e20dc87971c59",
+      "proofDigest": "33f8a4a614ff444d1c200b50971c3ed884a21ed03cadaa01edfc7f1c08f83e44",
+      "unit": {
+        "id": "31f6c9a1-e7c4-438b-aeae-fe8cc3601e2d",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(도형, 농도, 일)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-infer-rejected-prints-from-an-uninterrupted-two-machine-schedule",
+      "familyVersion": "1",
+      "seed": 1433925336,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-860f92c983e155638f7083477c12d5bfb12293ec7830a4dcacde251bf6897378",
+      "candidateDigest": "13bae8f2d1d063490a894456c4687989833eb536315cda2c851557b6a6162623",
+      "proofDigest": "12ef24b574dcd74ca9c8dd4cc44552f7750fb28ae2594bef83f2918a9ddee545",
+      "unit": {
+        "id": "7a810236-5d27-475a-afc4-7281c591904d",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(비율, 시계, 규칙)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-recover-the-first-angle-when-clock-hands-exchange-their-order",
+      "familyVersion": "1",
+      "seed": 1263428822,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-9a79af1680a7f16720255a7a58fc9bda7b1659f77a12efbe1a29a32cfc143f07",
+      "candidateDigest": "d74008c75f161d3546ba3c334956ecebe46e71d75276212b7693c29573396f1c",
+      "proofDigest": "e5a0b799a42c888518152c8f418cb797e595293af6511f0165d24ce84f3dd960",
+      "unit": {
+        "id": "31f6c9a1-e7c4-438b-aeae-fe8cc3601e2d",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(도형, 농도, 일)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-recover-a-rectangular-notch-area-from-the-change-in-outer-perimeter",
+      "familyVersion": "1",
+      "seed": 1928265309,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-9f4755ec1fac56fb95e3dbf920da1fa2b71057c6c07099af5a96e5abebd184b2",
+      "candidateDigest": "1e592c7a9f2bc98d324361536fc1b0ce368f27f7960c78cbae138f54d31ac910",
+      "proofDigest": "7db2a9e454e7ab7cd84575b0af1d170ede29852e8274980663fc06d96f530f02",
+      "unit": {
+        "id": "31f6c9a1-e7c4-438b-aeae-fe8cc3601e2d",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(도형, 농도, 일)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-restore-a-divider-height-from-compartments-with-a-partially-blocked-cross-section",
+      "familyVersion": "1",
+      "seed": 608006555,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-afb9244c4199d811e4d52776a6dac2da59b7bbc86815c7654a79efdd60c34318",
+      "candidateDigest": "c628982f20f64f348d16da99fefaa83713781db52b73fb40794d0311931b889c",
+      "proofDigest": "0be42908934be2844cf0222c617b8e59904de9c5bda54cb442cff7fafe9cb0e7",
+      "unit": {
+        "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(일, 속력)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-recover-work-rates-and-count-overlap-when-reviewers-start-at-opposite-ends",
+      "familyVersion": "1",
+      "seed": 706223639,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b2e0a8b6714a3f97c6902ef3e065f7645593efa1de746e05a85570bc85ef7daf",
+      "candidateDigest": "72709221f2e4e35fd7ce703096508db615d542f5ce1a9b9a5a967eedfdd07fda",
+      "proofDigest": "80b954f7c315f1e68a86126040afd931dcfd48763e0fcc2aadb883d695773c7f",
+      "unit": {
+        "id": "7a810236-5d27-475a-afc4-7281c591904d",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(비율, 시계, 규칙)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-restore-a-pattern-length-from-exclusive-colors-and-an-incomplete-period",
+      "familyVersion": "1",
+      "seed": 1700917454,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e4af862aaa72bff09f27e5b854d31d256f3c12653a5a25eec5b315d622fef589",
+      "candidateDigest": "8c8b286c378b90030f4c54dfc08598584e74ece307f9f94bb93a475fae314b6b",
+      "proofDigest": "4b2405544a8c94e6e816cdd4e3a092a1f94f34aeeffbb6caeb95bb70de1c2fea",
+      "unit": {
+        "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(농도, 비율, 합금)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-recover-original-zinc-from-alloys-with-different-zinc-loss-fractions",
+      "familyVersion": "1",
+      "seed": 1338984466,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f07dc4f7656e3074126111a1f7687b8a3e21c93fd651d1ba8effae36747e6df2",
+      "candidateDigest": "223708a47cc4eb628c3e657bf5a4380a0f47e548a389d8a8f9d764ec93fe19eb",
+      "proofDigest": "3c39f02086e696f24bc3c8ff41db95f8235868c8bcef01e3a82cf38f14ce037d",
+      "unit": {
+        "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(일, 속력)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-restore-river-speeds-from-a-boat-returning-to-a-drifting-object",
+      "familyVersion": "1",
+      "seed": 706814030,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f31c448029fe89319658e585a3524db0b13aed0f84c02ca4d872b3a13839b73f",
+      "candidateDigest": "63165f96dba99967e3f081b50857a43b04ece8b021eb58236db83e155257d52b",
+      "proofDigest": "4423ae43c67452c8a0ba6d4d81b9b943a36920cd9c51052d5e54dd7755e961b6",
+      "unit": {
+        "id": "5fce621a-7280-4e0b-9e53-2c52025fc1a1",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(가격, 개수, 증감, 도형)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-recover-either-basket-size-from-discounts-on-matched-pairs",
+      "familyVersion": "1",
+      "seed": 876770611,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f4c62a7b70c896bc129f4fd53f6b9249015ba87c8ef34ae3ac8eadab035e0755",
+      "candidateDigest": "936527eecd716b261652f875035b6600cddd75ad61eca9e29c91c31e830cb5aa",
+      "proofDigest": "828040e104ae3c8af1b2072514d38752cd6527f2aa49f20f5fba7bbb999f247e",
+      "unit": {
+        "id": "5fce621a-7280-4e0b-9e53-2c52025fc1a1",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(가격, 개수, 증감, 도형)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-recover-sheet-area-from-two-perimeters-after-joining-congruent-rectangles",
+      "familyVersion": "1",
+      "seed": 693708504,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f83ad891621789b9615d4a77d97620304723c52965ec33cf118cfb3ce6719a6d",
+      "candidateDigest": "e6f6eb35c86b1c75e6e1302f36f60ff658c495d37ad27cbb7b59b2481588606a",
+      "proofDigest": "404513761cd9abf31a4aeb255594a1f38fac76343870a2d164d31c65a0440c82",
+      "unit": {
+        "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(농도, 비율, 합금)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-infer-original-brine-by-comparing-pure-salt-and-pure-water-trials",
+      "familyVersion": "1",
+      "seed": 215788038,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "b21e0cfefc6e4fecf592dadbe940114ecf8f81efb525f6bba47b92b69914cb4d"
+}

@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-trig-tangent-reference-record",
+      "generationDigest": "8a42e7fe685d8f901e380645adc9a592fbb25a92586c724c21ce194cd19b13c9",
+      "contentDigest": "bd50a129bde1bc4af2071338c0ee5b5552fdcec2a13fcbb8f29f7b71c688a47d",
+      "rowDigest": "85f8aa1ff74e2349a21e94117ed9e348ecf18e263c056b3cb1b80b5a7bbad96b",
+      "stockId": "reasoning:4b6769431f9b54c645aaec607cc3e5ab7dfb7f092866c1ab93a542f89ea26345"
+    },
+    {
+      "familyId": "reasoning-m3-basic-trig-tangent-angle-match",
+      "generationDigest": "4f47effedc48cf5846da41cc7b10592960e6d2a278e56b7c7f7c11dce2d949ed",
+      "contentDigest": "2c6ae2e4398890302a422f3ae1ff7b2d061049e90b49b9fe51b78820788ccdc3",
+      "rowDigest": "c780b029d1b0f7e4f3223a869ed5a85d5d5ac414a30ea3bb7b926695e4fd4f4f",
+      "stockId": "reasoning:c1cc2b543c4706ac01dda8282f89b23196137dea175941d1e239e474a8b527c9"
+    }
+  ],
+  "digest": "c44ba2fdb002373cda0e2ef2b98dcb44cc23d00ae976542af40e2278d8a8169f"
+}

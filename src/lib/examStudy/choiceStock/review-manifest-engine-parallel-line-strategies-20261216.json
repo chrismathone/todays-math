@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T15:27:26.880Z",
+  "entries": [
+    {
+      "id": "mcq-stock-3bd150ce3cd15d37afda214c8ef074ee7c984654a2014954ed46c5a381ed5e74",
+      "candidateDigest": "b267748d47b3506112e18f4b7483f79e8c5d13b0b255eaf1edd44f0f4b634112",
+      "proofDigest": "5c398b589bb914f7954e30637f65edfe8194dd6788a1fe6ac24ff819f5682983",
+      "unit": {
+        "id": "cce5e825-71d2-4739-95a5-c90f496eb7f2",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "평행선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:parallel-pairs-after-matched-turns",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-40b97f964807f51e4cbf1c21e2e7a5343e6fb402c509e8bd87e50480a00aa580",
+      "candidateDigest": "52b5e5d0503731500938d1757eb30525c024d5e9b4d3cccb6a0bc4e5b529e4de",
+      "proofDigest": "245e6965625c2f1ece06f91cfecbceea374ec4a09fb18fb304ce9930affd6c30",
+      "unit": {
+        "id": "cce5e825-71d2-4739-95a5-c90f496eb7f2",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "평행선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:parallel-crossing-record-repair",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "cf1ddac88c51e649a224d2e51d2565ccc283e1cf70a0f593e20735f36ea4be3f"
+}

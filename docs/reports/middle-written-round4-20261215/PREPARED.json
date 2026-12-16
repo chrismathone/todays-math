@@ -1,0 +1,332 @@
+{
+  "release": {
+    "written": 982,
+    "choice": 288,
+    "signature": "65ecb23804851e5adf24b3a996676cdb02f0f6158d536f47144be856bbffd1d3",
+    "relevantWritten": 73,
+    "priorWritten": 47,
+    "newestChoice": 20,
+    "newestChoiceLessons": [
+      "중1::2. 정수와 유리수::수의 대소관계",
+      "중1::2. 정수와 유리수::정수와 유리수",
+      "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "중2::1. 수와 식::유리수와 소수",
+      "중3::1. 실수와 그 계산::무리수와 실수",
+      "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈"
+    ],
+    "newestChoiceManifestDigest": "f01dea0663951d5a602127d0c7b4c7abdb77394e06f34f64c51039aaeb9f37df",
+    "parallelChoice": {
+      "count": 19,
+      "manifestDigest": "0e2348f9e2d174634d367a18047e623caa8208f8f6b5179c40a7cc9623ca14d0",
+      "lessons": [
+        "중1::2. 정수와 유리수::유리수의 곱셈",
+        "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+        "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+        "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+        "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+        "중3::2. 다항식의 곱셈과 인수분해::인수분해"
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-trig-equal-areas-hypotenuses",
+      "id": "reasoning:4a059ef6fc410e594acc47ba7a83b1d9faa34eaf18072f2db40cc5450be435d4",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "넓이가 같은",
+          "직각삼각형",
+          "탄젠트|\\\\tan"
+        ],
+        [
+          "빗변",
+          "비"
+        ],
+        [
+          "어느 쪽|더 긴"
+        ]
+      ],
+      "writtenCompared": 5,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-unequal-stretch-two-measurements",
+      "id": "reasoning:3e18541091e1e36d1ef73a78ba287cac5c8cd4af50505b8ea309a0eb8a6b8be4",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 직각변|맞은편 직각변",
+          "탄젠트",
+          "넓이"
+        ],
+        [
+          "배율"
+        ],
+        [
+          "같은 비율|같은 배율",
+          "배"
+        ]
+      ],
+      "writtenCompared": 5,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-perimeter-product-invariant",
+      "id": "reasoning:80a6e476388d6d7499eb10a70f3233c4f45739e8b0c18e6ea436f092aa20b9da",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "직각삼각형",
+          "빗변",
+          "둘레"
+        ],
+        [
+          "\\\\sin t\\\\cos t"
+        ],
+        [
+          "어느 예각|예각을 바꾸"
+        ]
+      ],
+      "writtenCompared": 5,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-weighted-path-inclination",
+      "id": "reasoning:b0777ceb63d1548cdbae1f3e1db1363e079617b1fb77590d7ced29b0a98513bb",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 구간",
+          "30",
+          "60"
+        ],
+        [
+          "수평 거리.*비"
+        ],
+        [
+          "45",
+          "같게|같은"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-two-projections-different-horizontal",
+      "id": "reasoning:1d9ddbf16e04b400ea4d70a49d0a41ba1210954d007f6f7d6c502c6f66b41639",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "반직선",
+          "수선의 발",
+          "30"
+        ],
+        [
+          "\\\\overline\\{\\\\mathrm\\{OR\\}\\}",
+          "\\\\overline\\{\\\\mathrm\\{OS\\}\\}"
+        ],
+        [
+          "60",
+          "수평 반직선"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-equivalent-expressions-boundary",
+      "id": "reasoning:df2226097b363ef89abc709834b409584d2dfbc5357e3fb1b691c8dac7b3bb30",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "\\\\sin",
+          "\\\\cos",
+          "90"
+        ],
+        [
+          "각을 찾|각을 구"
+        ],
+        [
+          "계산",
+          "맞바꾸|같은 식|항상"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-observer-count-identifies-chord",
+      "id": "reasoning:2eaf4c15894b41cf8595c345cb49b38ad911c4219bb197f75376a8c2d3838df8",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "같은 간격|등분",
+          "둔각"
+        ],
+        [
+          "현.*몇 개인지|현.*개수",
+          "원주각.*크기"
+        ],
+        [
+          "표시점|관찰",
+          "끝점"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-ray-order-from-three-readings",
+      "id": "reasoning:8a8796dec3e79984fe45f3875631535877ee7a0a18382d1a894f1de65efe0b23",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "원 위",
+          "\\\\angle"
+        ],
+        [
+          "호.*내부|순서"
+        ],
+        [
+          "원둘레",
+          "조각|나뉜"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-arc-sweeps-past-observer",
+      "id": "reasoning:d65cb36994e510bbbf5570c115b708c4ed6ceb981dc7ffd78cd54c3ef368a615",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "시계 방향",
+          "원둘레",
+          "길이.*s"
+        ],
+        [
+          "범위"
+        ],
+        [
+          "원주각|\\\\angle",
+          "끝|포함"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-two-routes-synchronized-height",
+      "id": "reasoning:91946a183e433a09e1450aff575d3cbc752387e169b07d80115a9fcbbbbd3a2a",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "상승",
+          "하강"
+        ],
+        [
+          "시간",
+          "수평 거리"
+        ],
+        [
+          "높이.*같",
+          "반대"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 47,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

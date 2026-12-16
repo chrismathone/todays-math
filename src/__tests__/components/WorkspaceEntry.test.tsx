@@ -29,6 +29,8 @@ vi.mock("@/components/unified/UnifiedWorkspace", () => ({
 import MainPage from "@/app/(main)/page";
 import WorkspacePage from "@/components/unified/WorkspacePage";
 import ExamReportPage from "@/app/(main)/exam-reports/[testId]/page";
+import LegacyExamPracticePage from "@/app/(main)/exam/practice/page";
+import { examPracticeHref } from "@/lib/examStudy/reasoningScope";
 
 /** 작업실 페이지는 그리기 전 스크립트와 작업실을 함께 낸다(2026-12-08 — 새로고침에 수학이 비치지 않게) — 작업실 요소만 꺼낸다 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,6 +54,32 @@ beforeEach(() => {
 });
 
 describe("public landing and authenticated main entry", () => {
+  it("기존 기출 대비 연습 주소에서 차시를 새 작업실 메뉴로 전달한다", async () => {
+    const scope = {
+      course: "중3" as const,
+      lessons: ["7. 통계::대푯값과 산포도"],
+    };
+    const searchParams = Promise.resolve({
+      grade: scope.course,
+      lesson: scope.lessons,
+    });
+    await expect(LegacyExamPracticePage({ searchParams })).rejects.toThrow(
+      `redirect:${examPracticeHref(scope)}`,
+    );
+    const page = await MainPage({ searchParams });
+    const workspace = workspaceOf(await WorkspacePage(page.props));
+    expect(workspace.props.examPracticeAllowed).toBe(true);
+    expect(workspace.props.examPracticeScope).toEqual(scope);
+
+    mocks.auth.mockResolvedValue({ user: { ...user, role: "teacher" } });
+    await expect(LegacyExamPracticePage({ searchParams })).rejects.toThrow(
+      "redirect:/",
+    );
+    expect(
+      workspaceOf(await WorkspacePage(page.props)).props.examPracticeAllowed,
+    ).toBe(false);
+  });
+
   it.each(WORKSPACE_OUTPUT_MENUS)(
     "opens a report from %s access without the retired export flag",
     async (source) => {

@@ -1,0 +1,12 @@
+{
+  "kinds": [
+    "questions",
+    "questions",
+    "descriptive-rubric",
+    "descriptive-rubric"
+  ],
+  "figures": 2,
+  "rubrics": 2,
+  "segmentBars": 69,
+  "alerts": 0
+}

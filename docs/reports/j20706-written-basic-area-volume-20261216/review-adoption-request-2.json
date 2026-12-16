@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 4,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-similarity-volume-equal-height-increase"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "404273ff8c7443103cdc8a5b977f502ba4f9207aef39fdc9420ff86795566d37",
+  "itemIds": [
+    "exam-study:f84f26ed3f84250595803ed37e5cf2ce"
+  ]
+}

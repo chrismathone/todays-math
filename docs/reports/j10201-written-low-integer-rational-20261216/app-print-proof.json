@@ -1,0 +1,21 @@
+{
+  "kinds": [
+    "questions",
+    "questions",
+    "descriptive-rubric",
+    "descriptive-rubric"
+  ],
+  "figures": 0,
+  "rubrics": 2,
+  "fractions": 73,
+  "alerts": 0,
+  "size": "A4",
+  "totalScore": 14,
+  "repeatedRasterByteExact": true,
+  "pageRasterSha256": [
+    "cab6d3f659d8e674b9c8e3c41178bcbaceb02240ccb6b4ec6f590215b1400457",
+    "9182d5f1d1e28948f5490a3ca0b28d8b404778cbb93cc65e19f049c4084b1af6",
+    "3f7f5c0b1d81ad4f861a0c3f7a192157ea9a1c6a4ecc6964344110f6a90dc56b",
+    "98a50b079f5a1433b6636f01c394bf508a0588aeff62dfaf28b246392952e1fb"
+  ]
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-inscribed-chord-distance-bisector",
+        "reasoning-m3-basic-inscribed-joined-arc-diameter",
+        "reasoning-m3-lesson-radius-exterior"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "1b1b5899a40ac63f2d8b9aac74a372d583a03d91d8eefb11391179939368c116",
+    "counts": {
+      "reasoning-m3-lesson-radius-exterior": 4,
+      "reasoning-m3-basic-inscribed-chord-distance-bisector": 3,
+      "reasoning-m3-basic-inscribed-joined-arc-diameter": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-radius-exterior",
+      "reasoning-m3-basic-inscribed-chord-distance-bisector",
+      "reasoning-m3-basic-inscribed-joined-arc-diameter"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-inscribed-chord-distance-bisector",
+        "reasoning-m3-basic-inscribed-joined-arc-diameter",
+        "reasoning-m3-lesson-radius-exterior"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "37027dc88ca5cc9911122aa1c97898a757781175fd8f22c22af5b6d3e243e59f",
+    "counts": {
+      "reasoning-m3-basic-inscribed-joined-arc-diameter": 4,
+      "reasoning-m3-lesson-radius-exterior": 3,
+      "reasoning-m3-basic-inscribed-chord-distance-bisector": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-inscribed-joined-arc-diameter",
+      "reasoning-m3-lesson-radius-exterior",
+      "reasoning-m3-basic-inscribed-chord-distance-bisector"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-inscribed-chord-distance-bisector",
+        "reasoning-m3-basic-inscribed-joined-arc-diameter",
+        "reasoning-m3-lesson-radius-exterior"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "56b4f5553ee92ff027b96f911a739269356926a89679c3912189bd68ff178008",
+    "counts": {
+      "reasoning-m3-basic-inscribed-chord-distance-bisector": 4,
+      "reasoning-m3-basic-inscribed-joined-arc-diameter": 3,
+      "reasoning-m3-lesson-radius-exterior": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-inscribed-chord-distance-bisector",
+      "reasoning-m3-basic-inscribed-joined-arc-diameter",
+      "reasoning-m3-lesson-radius-exterior"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-inscribed-chord-distance-bisector",
+        "reasoning-m3-basic-inscribed-joined-arc-diameter",
+        "reasoning-m3-lesson-radius-exterior"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7c4d2b5690658962a68904a9d6a014435b0dfacddeb43e58818743cb2d1ee36b",
+    "counts": {
+      "reasoning-m3-basic-inscribed-joined-arc-diameter": 4,
+      "reasoning-m3-lesson-radius-exterior": 3,
+      "reasoning-m3-basic-inscribed-chord-distance-bisector": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-inscribed-joined-arc-diameter",
+      "reasoning-m3-lesson-radius-exterior",
+      "reasoning-m3-basic-inscribed-chord-distance-bisector"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-inscribed-chord-distance-bisector",
+        "reasoning-m3-basic-inscribed-joined-arc-diameter",
+        "reasoning-m3-lesson-radius-exterior"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "560214e4e6291f2776799f522a44b9b735a7794093b7a23ff0a262d9a90c7684",
+    "counts": {
+      "reasoning-m3-basic-inscribed-joined-arc-diameter": 4,
+      "reasoning-m3-basic-inscribed-chord-distance-bisector": 3,
+      "reasoning-m3-lesson-radius-exterior": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-inscribed-joined-arc-diameter",
+      "reasoning-m3-basic-inscribed-chord-distance-bisector",
+      "reasoning-m3-lesson-radius-exterior"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-inscribed-chord-distance-bisector",
+        "reasoning-m3-basic-inscribed-joined-arc-diameter",
+        "reasoning-m3-lesson-radius-exterior"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "ffc237a1c28a279c4423ee85a8ec32b882313e57ea75a1c38eada12935aab510",
+    "counts": {
+      "reasoning-m3-basic-inscribed-joined-arc-diameter": 4,
+      "reasoning-m3-basic-inscribed-chord-distance-bisector": 3,
+      "reasoning-m3-lesson-radius-exterior": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-inscribed-joined-arc-diameter",
+      "reasoning-m3-basic-inscribed-chord-distance-bisector",
+      "reasoning-m3-lesson-radius-exterior"
+    ]
+  }
+]

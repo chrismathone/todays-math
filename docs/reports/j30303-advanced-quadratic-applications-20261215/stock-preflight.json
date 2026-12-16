@@ -1,0 +1,35 @@
+{
+  "verifiedTotals": [
+    {
+      "approved": 289,
+      "grade": "중2",
+      "pending": 9,
+      "rejected": 0,
+      "rows": 298,
+      "section": "직각삼각형의 합동"
+    },
+    {
+      "approved": 493,
+      "grade": "중3",
+      "pending": 12,
+      "rejected": 0,
+      "rows": 505,
+      "section": "이차방정식의 활용"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "mcq-stock-21f2a3b2d62cec10d9c948b84be93fa301e4f112a11ded7d1c4f16a7fa2f3960",
+      "candidateDigest": "6d1ebd3877c155b13307616c28147e6e9d6c5ccf03b4b8787982df44ea4613d6",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-60995335eae3a56275de92b01934774cfa31f3f76694ca745a60fc5eee7f59e0",
+      "candidateDigest": "17c299ae87c9bb6bfb8336559d4759def1c1198f8bb1638b57c0b519080094c4",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "candidates": 2
+}

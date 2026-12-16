@@ -1,0 +1,241 @@
+{
+  "release": {
+    "written": 1000,
+    "choice": 325,
+    "signature": "c21987c1b1e1832e920135a996239694db7c32475b04ca350bd9b28932573a2e",
+    "relevantWritten": 95,
+    "priorWritten": 65,
+    "newestChoice": 18,
+    "newestChoiceLessons": [
+      "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "중1::3. 방정식::문자의 사용과 식의 값",
+      "중2::2. 부등식::부등식",
+      "중2::2. 부등식::일차부등식의 풀이",
+      "중3::3. 이차방정식::이차방정식의 활용",
+      "중3::4. 이차함수::이차함수와 그래프"
+    ],
+    "newestChoiceManifestDigest": "4926c8e700f74679349f241af66394db0046b5553e71c521e94969470e7d2bf6"
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-trig-table-average-angle-order",
+      "id": "reasoning:61bff0568e76df6bafe943d8316f2e5c0fef632086e3c8c8eb305d7c5f668835",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "삼각비 표",
+          "사인",
+          "코사인",
+          "평균"
+        ],
+        [
+          "각|u,v",
+          "사이"
+        ],
+        [
+          "45",
+          "u\\+v|두 각"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-two-small-chords-tape-threshold",
+      "id": "reasoning:ab659146f645c5053c30c04b4f32512965897d2b977f187ed11655b729f846cb",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "반지름",
+          "두 현",
+          "30"
+        ],
+        [
+          "가장 짧|최소",
+          "자연수"
+        ],
+        [
+          "줄",
+          "부족|직전|앞 자연수"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-triangular-plot-largest-rectangle",
+      "id": "reasoning:232f9ac0895debcddccfcb02b524e09552c121fc4250b59857ecfb36a62eae9b",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "삼각형",
+          "직사각형",
+          "30",
+          "60"
+        ],
+        [
+          "넓이가 가장 큰|최대 넓이|넓이의 최댓값"
+        ],
+        [
+          "가로",
+          "높이",
+          "꼭짓점.*위"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-reflection-shortest-stop",
+      "id": "reasoning:49c7088ca8c9e69f501de4b85f17a8ee975ebb2da0a5c18c41ee681b9ee443d4",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "바닥",
+          "시선|수평",
+          "30",
+          "60"
+        ],
+        [
+          "가장 짧|최단"
+        ],
+        [
+          "거쳐|경유",
+          "하나|유일"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-inclined-trough-fill-branches",
+      "id": "reasoning:80b4e23f95eee0ee7323fda9a160e993a7cbe63b00326d2514bea6d266151180",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "바닥",
+          "물",
+          "30"
+        ],
+        [
+          "깊이",
+          "닿"
+        ],
+        [
+          "높은 쪽",
+          "단면",
+          "넓이"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-wedge-two-touching-circles",
+      "id": "reasoning:db78eeb89d8c0619d2af6f3d2ad1f7d8c8e6711179bbdf300781ffa8c0adb58b",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 반직선",
+          "두 원",
+          "접"
+        ],
+        [
+          "큰 원의 반지름",
+          "길이"
+        ],
+        [
+          "바깥쪽",
+          "서로도|서로 접"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-perpendicular-half-square-invariant",
+      "id": "reasoning:f06bd4d2a1b7792ea0fb10c6b3b2e1901ed468b680e1a927674a2d32d2fa910b",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 현",
+          "수직",
+          "중심"
+        ],
+        [
+          "제곱합",
+          "지름|선분"
+        ],
+        [
+          "반쪽|반현",
+          "돌려도|일정|바뀌지"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 65,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 6,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

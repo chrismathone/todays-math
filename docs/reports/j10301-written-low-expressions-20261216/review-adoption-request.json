@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-expression-directed-marker-moves",
+      "reasoning-m1-lower-expression-reserve-and-share"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "0af775467b76d98b8be52023acbf1967e46a2f2394934e78834adcc3e950ef41",
+  "itemIds": [
+    "exam-study:0700c47134378b0f4b725f291faeecdc",
+    "exam-study:85d68f19ce8fd4ffc9af5490cd3c9d0d"
+  ]
+}

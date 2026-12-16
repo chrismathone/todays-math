@@ -1,0 +1,427 @@
+{
+  "base": "71acd76ec",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "783b11227a40030f501b2700b8221b6fed1eeab0899682d2694a96b5ea358fbe",
+      "bytes": 239474
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "0beb320d6f60d67d796dac8109b7172e139cf0e5d158257a98f1fc349b33f74e",
+      "bytes": 240434
+    },
+    "reviewedStock": {
+      "count": 559,
+      "sha256": "325ac3e73398561d32a8f14a536cf155f17e8254204313187ce45099c20fd843",
+      "bytes": 186709
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "6bd10f4a9836bdb67ffbc28791b0c1cfaa0c45771a9c727bc02c030e6ff88525",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "98367c262d4c144047733812e056ebebbf066c418f6464095c4e1ac2c8c0806b",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "7e0a622f93b03863be33615bd723971a52a2b368002d0331a7f378c042d0991c",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "b44f09d376b7fad51657a9e76d77a5dd41098778bfc06937ef843d72d6a608e9",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "155d1f2cf88e300dc146ef3bedd93830cb2d4834ae528a84edffc3f2ce66d951",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "71de0283f02280cd0d5a05a8648dbaf2538da2d2f006a88a5744f8ed7c7a6aab",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "16bb7ad7b5712a440aa42426ed85fd5459d0fdea7a642635ed323274499896e7",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "a7143f08eeccd21949855dd883c4dd1c9941395b48d020bd001fd8826f042cbb",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "24e987126d1ad8421d3f6e87aa17bd79239ebcc2a7e6f03501f70bb07832a663",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "bc90f63be26436afdd3f53fe27ff4986283038ed97dbbf91896b50c54af215b0",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "1d4f9d4671c344abe8489965d45b3376f6a8c7a3a0c628474b1083cc683376e2",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "540f5899ba260de2d117716e4e26685c163b55382e7252371ba6911101d7daba",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "218dac203c388936f81fe12da55abac52ff4ff62c7fe6b6374ec5a7adb54db8c",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "9fe563ddce94285b0509ebe7286c013a1afb8a3f9c0478251e1e0037c4541a69",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "7f1a5b38db65a05ac3af6c5e02573f1e67d5938c0e018e5a42d98fd65b28c724",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "72120edd8d748d96882695039748644b2371aa6c86b8dc81107473baf6522fad",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "6bb21cce0e216a3e6badb51648b9fd055de10977266f1f5e0b7d8f448a649e51",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "6211a6c49978161469933493632d6afa5802a707824ef8cb288e083ee5b2551d",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "ede6396c980752dd71f44d7046497e063c262809e555f14c20982b2d9ec80fde",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "ac417ef02ae597004dc93348541af56568ed79710cd4256cf591abaf9d9c5268",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "7b3724e6202158e2df182bc312c7a77232d7f21855afea6554e3b1a3638acb8e",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "a7e5afe020f21ada3ac0790109007f5b1a04fdce7deb1c28d748d220d84f58e5",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "5f628b9dc6335521117d76559844d64ac794f522222f96fe779241c80c007009",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "e6932ea5f71d09156860b66901aa903a7eb55d3ded7c00a500d896746f0cc303",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "8b1f0f83e1a72a5c8e02953b34b29f6f0cc765aeeeafe26e0d03406fa415d97c",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "759e6b25307103eaa342fd9a5ddcded499fb2f9eaa61a028447d035f2ce48709",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "6e94149656c909a0480ebd911ab4c8ae42d95d3b93e775630cc0296aaaa7bf76",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "870f5e408154ec19ca17cbfba2453a21ff9c027f85b40d9bbefbf2d10cd3bd18",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "ed5074a0f3b445ccc5d33d7685a5e30eaea7ac5ceb79de59b424587bc01ff201",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "f4a176d6fb14d8c8f6a7c5e4913e66a87c767d34f0e4c6b7b36295b79fac0f85",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "a30e9b83e369748230019c99554eb18e92da39fea41551e9ba8096cea3b6be52",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "d5af8c14c084c2c478f1751658a00877b6815d9d32310d7c8406fb6b1dddf2a1",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "f06c21d418bde064cf0fcf3b70cd0b659d1bc384952bbd9a77e36a3687a19ff3",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "9256eac4f7664da3b18bfbce3e27d8aa14fa944fd737a45de1791a418adf411c",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "28b684d5d8adcbe545fd64f71e0883f12b80734c8c1a6f752606c686156d2156",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "175b1e838fba593f3d3ba26f5f870a528d7415529a654f36a4107f55e61bd622",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "a94052644d6509dc843f54ade75780cdce8020db1ff96fadb914dedcbbeca47c",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "ee7c2af7021fa5f56f2034077cd57d2ec125bf96aa347fd9fa88f4fc3a4f41eb",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "8828f91a0009f72f3ff86f9cce696c40a8d774f1a00a2e8a7c27c9597e24b6de",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "4bdb0eca5c1a2800f76d62925c12ce1a6577a0b3e59fcee4553fe47221867c91",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "e80600da51b968e828ff9afb65f17a8d3046fb09e8fb55e45376dec964bc094c",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "f10c8f54d2b6f3d4efd5f56a139e3421f0270b07ac73995f6c0bde9356a26f00",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "f661566bebb03890801622bacbbe57909e79930bcbb89607f004842c9034f3ab",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "28066617d8e6516a34a66d410973fcfd62e6459305e0edb9679feb9970ab1d42",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "f060a9a8a9a8ebbfdde892a7fa420e1bdb614123acb8f96c71c1dbf925257bab",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "77b0dcba9b3b7d091550c17c76fae8620bbd9fee7a24f6e8374a3cac7f751f61",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 4,
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d038910086e4a056191008c5790a31fde3ce9565d3ba7d289d0e45f0bc2bec94",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "56619dcc434fbe092d6433779bac05b027342faf7534d9ba90c0d5d0951be228",
+          "familyCounts": {
+            "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer": 4,
+            "mcq:중1:linear-equation-solving-signed-gap-from-two-trials": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|94T": 3
+          }
+        }
+      }
+    }
+  }
+}

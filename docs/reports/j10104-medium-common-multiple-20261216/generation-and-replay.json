@@ -1,0 +1,427 @@
+{
+  "base": "d8efca262",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "0062d39a2a5fd7108e826e33f670d198e69a201fbc01d6d2e59882727b51edff",
+      "bytes": 308493
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "65eff8773f3ede40275714455b4ee721d6be22cbc7cd960975fecca16f18ec07",
+      "bytes": 309453
+    },
+    "reviewedStock": {
+      "count": 563,
+      "sha256": "e8dbcae6ae50db54ee288bc1c21f1b931487ce208272bf9c69b9cd309c57f71d",
+      "bytes": 188045
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "e03db3ef33e5c20ec06287ca23edacdff66dcb1e0789f84580e6258dd20d3972",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "0af94affbab697149bda9569edc0ad52eefbfffe5963e01c1fb09a687189f7d2",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "880bd14cc512239fe482604da8b3a58953a09321440f126c1fae18088c692d7c",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "e91fa947dc3918342397686d37f9b4f09c64a4c20117a2af7c631a4322a3d127",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "446b51bd2a48473059b9e6616579434ac932c42d6f9b035e360210d13351c099",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "3c695c486f9bef089e5e62e22672f34d9487fd6d52703a6258f04851907f3970",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "d02cb06f5f4077b7cc5e0a7442fae4719125ad75932090c4e423e8c9cd9578e2",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "71c71914579d4e9611096faf999032aa59c2f4a4f896a7c1318d31036a9aa20c",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "3713bfd8407d8560e1a01e22cafd3ae340204c4f1e7e722040c9e89683abc3f5",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "5a7efc1ae715c4f2d469375ad2ecdbeb97d2a299108887365ff2e4b592bbf16b",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "19eb0593754b31a8ef7832fda4974bf7806ee95ee8adc698bc242bda989d3f0f",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "a1e627368c444c07552a87a39c9ed0c98f40bb1d1c81efa5a4032cd57f59cf97",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "0a122296e3d059a43134d930daca2b7f6176e97d6de9ab3b192c389cfa87ca65",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "bd379b52a4df1cc444d325b062e3debea33e1316dcf0f48119a1d207af8fc2d0",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "419e0658c4e163cf0f409b89d40e008ddeccbac31dbd1ae5559e6ab79f5ccbea",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "56e818d474cd5977b326c3199adb4f2dc6e6c00d5c45c6c4aac9a7726f9b6fec",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "b0655254a02d885c4ac091758e0405ea9881b78f03fe3cccb572629dd84247ca",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "772679592ac3af7f6b68c492f745b9f3e6587ad7088030d60228380de586b3be",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "063e5d0e47ea6d8492579f55310b4172776fed77fcabfcfde51e8df458fa1c7d",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "be177c297af86a807c9736a982ffd1b70546404b25aaf72471dcffa62ac96f5a",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "6ac9ae8c21313b501b4a5ddd9c3b6c56da8727be1356d85bfa68c76a6b0e3ca4",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "e3eb5d9442aa454f1adf9d298eb7a8b1007c2edfb542535eec501877cdb50aea",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "4132d7d4845589903f98883832c1fb3481d64e69c19ca4a306e9ba5d10c6dbc4",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "0674e8041b83ef108caa39756a273ef31606bf31ed27d28ce1064d36dedca61a",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "f4c419c3474fb37eb72757786f5648a2bfc8da13cf7bcf7883670cb3c0eca648",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "f538351a0ce85dec56bba126c3ba32a07973cad5df9ee98cdf74b6fd6f3c01f3",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "33c2c83bc9cb26b0afd5c66dcbf92e73b64615eed7d10225b52c7bcc4c166cd6",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "d2d9e6df55799c696f9be1a1ba298fbdf9959908b82850c9e361960daac911ae",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "ccda7524ac674f6f546ce1a9d3fbbe67978f27446bbe736e1b62dbeaa2e94b12",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "c583ba8f0d646fbd283429a671ab100652f38f391b3cee8ba9d0d929496b7a99",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "e443d3e61ff1c970f5aa04614f28a7c7b4c86ad896a7effb40ac2a8bb77557f9",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "c8d90f4ea2c1fda0cce3a189bc929a699d0247d6906bae5c27c0cf944f34e573",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "85696930ede0b4a0c183d163295c5376eb52cb2edb12de442b7c1c247fa6ab36",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "9629dc08523d2546138b589f83874d304b894183736118a586641d018b72bf8a",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "7cad28cf9cbbbeb88af819b4ec9855f0e3cb0102a113281a589f2317b48e470f",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "d2d3ff6d28769db32496df58268954f688951854fb80c16845fd292d46957596",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "e4dd63ad7856fc9bbf374c1c54ba797a06fafea583cf9a0565bf62f377d8bf7d",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "5316b565f5a37ad330af25b38f0bacfb510bd62ca72019a0cae14bc20cd4cb15",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "0eb15d568dfe0619bb997d84b78af53bbfa8f894965e8404f7886098daa53426",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "5ed7189c121e26c8290659d2f2e059a88cbcf022538eb9a0a5e5863cc3133e37",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "d956a8a6bf931fe4077a87bae3931508ff2967e722e65f44625d6396307ee7b9",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "e9885b736a8d06a8be7d68f25576f22cbfa0cd5994111014d853994c510f9c68",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "64cd0057994545684eff828db6d980a943bb0bebe3cf5bca173769d7c74ec2ef",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "b5059b08c77dc83e92447a26abf96d03b556d9f2f7134fe2cedc6bc138c54388",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "a2b4eb9b4b7a8504f65fdcafb674ae24fae1d32039df3a09b1b0fcf8cef01827",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "c79f4e53fad84c795fdb9a6cd0a3bde2483ac22da193e191117188447c2ec92e",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "aade0c38f27c97f17445d34ff34ff80980be24bf7739ab88cfe3062503698967",
+          "familyCounts": {
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 4,
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "4c64de5005c90ea7f5ed22856a6d1ed76a2b84d313a8e8ed597ec60ff4a759e9",
+          "familyCounts": {
+            "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd": 4,
+            "mcq:중1:common-multiple-restore-from-two-prime-multiplications": 3,
+            "legacy:mid:1-1|최대공약수와 최소공배수|51V": 3
+          }
+        }
+      }
+    }
+  }
+}

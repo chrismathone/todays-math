@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-64e7086590fb60b203a8b0ac5556b238509e5e5b97e1e25d5f5886974049e5dd",
+      "unit": {
+        "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "최대공약수와 최소공배수의 활용"
+      },
+      "familyKey": "mcq:중1:reduce-common-divisor-by-divider",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "b493032c592fa4f145725d843e2af0c96f4ee6c0ac56e4e49f53f8fcf68e4986",
+      "proofDigest": "5314258c5b31535a1ca40c6fac31a330bc8ac72bfb0006a0a5f10e299d164c24",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-4ff0316ca43db9c66e147554510af0a414e392ee036db135e1589246801bb31e",
+      "unit": {
+        "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "최대공약수와 최소공배수의 활용"
+      },
+      "familyKey": "mcq:중1:exclude-calibration-from-common-signals",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "599ded338a7f6a276f17097a9a4d37628ab6b1eb3156a9436cf2ff13854a0cbf",
+      "proofDigest": "ce3218f927543baf6165a6646c3b077c1a4076213cec0b709383880fbfc39f6a",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "2be2fbee1f774acbb98ed1bea29ff28043d608343e6615924daf701667e831bf"
+}

@@ -1,0 +1,177 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-037d632c253629f3c0f9bac997a460e6efba80f3c651edae99025530527a6ffc",
+      "answer": 20,
+      "leastCommonMultiple": 96,
+      "acceptablePairs": [
+        [
+          96,
+          9504
+        ],
+        [
+          288,
+          9312
+        ],
+        [
+          672,
+          8928
+        ],
+        [
+          864,
+          8736
+        ],
+        [
+          1056,
+          8544
+        ],
+        [
+          1248,
+          8352
+        ],
+        [
+          1632,
+          7968
+        ],
+        [
+          1824,
+          7776
+        ],
+        [
+          2016,
+          7584
+        ],
+        [
+          2208,
+          7392
+        ],
+        [
+          2592,
+          7008
+        ],
+        [
+          2784,
+          6816
+        ],
+        [
+          2976,
+          6624
+        ],
+        [
+          3168,
+          6432
+        ],
+        [
+          3552,
+          6048
+        ],
+        [
+          3744,
+          5856
+        ],
+        [
+          3936,
+          5664
+        ],
+        [
+          4128,
+          5472
+        ],
+        [
+          4512,
+          5088
+        ],
+        [
+          4704,
+          4896
+        ]
+      ],
+      "counterexamples": {
+        "withoutGcdLimit": [
+          192,
+          9408
+        ],
+        "withoutCommonMultipleCondition": [
+          1,
+          9599
+        ],
+        "withoutSum": [
+          96,
+          192
+        ]
+      },
+      "distractors": {
+        "①": "두 목록의 공통 배수를 두 번 제외",
+        "②": "작은 쪽의 번호에서 짝수만 제외",
+        "③": "합을 만족하는 모든 공배수의 짝을 세고 최대공약수 조건을 적용하지 않음",
+        "④": "작은 쪽의 번호에서 홀수 소수의 배수만 제외"
+      }
+    },
+    {
+      "id": "mcq-stock-b883a87cc6be7c2e830e61ac9d7ff5dd345cd6f25b31b6985c39d4ce5b4b4270",
+      "answer": 750,
+      "originalCandidates": [
+        2,
+        6,
+        10,
+        30,
+        50,
+        150,
+        250,
+        750,
+        1250,
+        3750
+      ],
+      "firstAlterationMatches": [
+        6,
+        30,
+        150,
+        750,
+        3750
+      ],
+      "secondAlterationMatches": [
+        250,
+        750
+      ],
+      "threeLeastCommonMultiplesAtAnswer": [
+        3750,
+        11250,
+        18750
+      ],
+      "counterexamples": {
+        "withoutOriginalLcm": 375,
+        "withoutFirstAlteration": 250,
+        "withoutSecondAlteration": 150
+      },
+      "distractors": {
+        "①": "주어진 수에 없고 처음 최소공배수에 있는 소인수를 빠뜨림",
+        "②": "첫 곱셈에서 높아지는 지수를 처음 수가 이미 채웠어야 한다는 점을 놓침",
+        "④": "두 번째 곱셈에서 주어진 수의 지수를 넘어야 한다는 점을 놓침",
+        "⑤": "두 번째 곱셈 전에 원래 최소공배수의 지수를 이미 갖는다고 판단"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 192,
+    "new-balanced": 168
+  },
+  "manifestDigest": "b441960153c94b3599bc53f197ee00c40cc0bb4757d4ab8472f880a2c12c8808",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-037d632c253629f3c0f9bac997a460e6efba80f3c651edae99025530527a6ffc",
+      "candidateDigest": "2aee7d1163b9b8e361b67dd99b27a7d525b6320d889ad638cd3e9507385e0290",
+      "proofDigest": "7a24fb833433c42a6216390e5383981cc9653c112b62ab56964f6d4212781dc2"
+    },
+    {
+      "id": "mcq-stock-b883a87cc6be7c2e830e61ac9d7ff5dd345cd6f25b31b6985c39d4ce5b4b4270",
+      "candidateDigest": "7806f30c3a1b4d159b88354b6ed938974a5ac7c450d691ddf7445fadcd8174be",
+      "proofDigest": "3a68416e2046d6148785a9e8123036e3d206f63edd829f0e9fb63aa385ddb5b8"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "726dda3c303202eaad75efadb249e4a622506e586750de0b8e73842fe89e005e",
+  "separateRequestDigests": [
+    "78924ecca7e6440b756f5f11fe8ef716352e11e6e3753e837965fc1259e7f638",
+    "4e782ea676d4db55205e1353dc0347018782bfbf3227e4c9d17c2254d246b1de"
+  ]
+}

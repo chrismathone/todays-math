@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+      "generationDigest": "aec75802ca82c34fbbeec23030ed7c8687e4a65ad334714cd1fff9a11afd40d4",
+      "contentDigest": "15468448897677120c2ce0171f641e1a0a43b00e0ac3f40e21afe3f46b35faee",
+      "rowDigest": "1bc2d940928ca071a18aa1a354434b3024662b4bfd7c9a7430dcf99a09b892fc",
+      "stockId": "reasoning:a99f5ef087f842df17fcb04400c54fb9f86e18a30da0e04b2f51cee3c5db9204"
+    },
+    {
+      "familyId": "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "generationDigest": "8ac7caa937b2c98a67532ec82fccb935e871b86ce2cba5a6211a9d81af4bc2a7",
+      "contentDigest": "3ac71a09cf114b11c83a2746eb5bdd5642b33810ebce7a28dde7e3b839846ae6",
+      "rowDigest": "e60de631479ee209604c7e2f7dbc68748eb0308dbf96d4d16c28a1c595d26fb0",
+      "stockId": "reasoning:63285a4bef413f5e44c9feca4cbc2f8e644d420950f2967953acc65340592fbb"
+    }
+  ],
+  "digest": "675fb7f5725fc54a66090f53cff7c466d1e934688e4cf42f3e9fc0ebd887211c"
+}

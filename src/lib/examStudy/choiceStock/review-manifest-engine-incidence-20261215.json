@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T08:34:19.706Z",
+  "entries": [
+    {
+      "id": "mcq-stock-31a07e3cf3525ca3b5331f153ada4cfa7a9aefa507b075ddf43180bb9617fd6e",
+      "candidateDigest": "40f6578f6eb4bb5935ce24bfc1a3812d4f28dd50b5aaaa158932f21030bea202",
+      "proofDigest": "d3c5d2d9867edb2a6ddb977303cb96ade537653c1a37c365ed0a3ef1a68f0cab",
+      "unit": {
+        "id": "91b815cc-6fcd-4d22-898c-17f127ed010a",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "점, 선, 면"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:inner-collinear-gap-from-all-six-distances",
+      "familyVersion": "1",
+      "seed": 1349413941,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e6b464a09fd320abd589a718518defdead1830b61327580e1343ebed26a8b8c3",
+      "candidateDigest": "8b833ea5d5994d0735a9ef07db33da172019f1cb6fcf567167bb75e9e98a3318",
+      "proofDigest": "9fc168e0ec56a12c91c2beb5bc01611d0560fb4925362a20f0d47ad11a326743",
+      "unit": {
+        "id": "91b815cc-6fcd-4d22-898c-17f127ed010a",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "점, 선, 면"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:new-point-lines-excluding-existing-secants",
+      "familyVersion": "1",
+      "seed": 776798386,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "257671d59258caf0a9d6de2db569a7fda1ac331b077485577b027ce7df8def74"
+}

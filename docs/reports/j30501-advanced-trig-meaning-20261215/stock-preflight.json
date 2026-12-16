@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 20,
+  "legacyCandidatesReplayed": 425,
+  "frozenCandidatesInTargetLesson": 3,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-e40415a247dff0aef18c04a85ab2fa6e5ad8c5d767593d9d141ea3691753f02e",
+      "candidateDigest": "0ff3f214f004e311eb0616d44f344fabaf8e8c15c9e665767fe855897aa1cc2e",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-956106835402b64b55f59ddcea91c07ea3a1ea96d85d49564e267a6812ff3510",
+      "candidateDigest": "744d30dd6466f534ef8d1b95238059ca830190f0f986bf3b6d3d881bc67f9523",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "삼각비의 뜻",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "삼각비의 뜻",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}

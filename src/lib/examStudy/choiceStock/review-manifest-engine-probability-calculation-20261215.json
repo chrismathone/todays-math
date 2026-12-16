@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:10:28.952Z",
+  "entries": [
+    {
+      "id": "mcq-stock-4006797d8fb228ba267ff6bc6bc765ca8eb57e3eed1e8e23415dd7a55523b9cc",
+      "candidateDigest": "341ae8947bc75b44639ccc486a8f45fce09a5c3a9220c25540f36f38312942ac",
+      "proofDigest": "5cad2e05861ff4512227a297d8e280cf91be63e133ad582f241f454d2ad4ffec",
+      "unit": {
+        "id": "17b77ecc-bed4-46e4-af24-9b8da95b5359",
+        "grade": "중2",
+        "chapter": "9. 확률",
+        "section": "확률의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:four-spin-ring-adjacent-color-complement",
+      "familyVersion": "1",
+      "seed": 1046275356,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-523f7fa69d71b2cdaa1040b9077eeb15ac7d76403191cca2ae561be73e068a9a",
+      "candidateDigest": "72f8cfab532e57314768bf47a879607fdfbe6b016215da080176a3e4ad56d856",
+      "proofDigest": "08b0dc9357be3b00202bd04c3d179ff259281938588c8a2efed02e6a116bc446",
+      "unit": {
+        "id": "17b77ecc-bed4-46e4-af24-9b8da95b5359",
+        "grade": "중2",
+        "chapter": "9. 확률",
+        "section": "확률의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:uniform-grid-route-one-checkpoint-and-avoid-third",
+      "familyVersion": "1",
+      "seed": 583033906,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "d31003caa38bc02047443fad3d31fe09406ce17adbf158e4351bc4c83a551951"
+}

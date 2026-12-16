@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-b190cbb6a6dfd048073fa4555b0e3713720a235de82da81e9ce18f7dc965c2f4",
+      "unit": {
+        "id": "b00ee45e-4eec-4b9d-a3ee-f592d25ec10d",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수를 포함한 식의 계산"
+      },
+      "familyKey": "mcq:중2:least-repeating-decimal-piece-count-for-equal-length",
+      "familyVersion": "1",
+      "seed": 304,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "dd4f73ee63b0af113f083afafc137411ad0f762ce40c95e3f02e6878c84c594b",
+      "proofDigest": "f6b751673a52e3f6ea5eaaf7c26764e67441ef6418def16148f733d4b57f816b",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-f0319956ddab458e6e46e6704b066850d357980fcda34183ed91c39dc6963d23",
+      "unit": {
+        "id": "b00ee45e-4eec-4b9d-a3ee-f592d25ec10d",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수를 포함한 식의 계산"
+      },
+      "familyKey": "mcq:중2:equal-output-after-two-decimal-adjustments-and-quotients",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "67a916a25452835aaa9e29f613a14e2b9b6c43d61a98b8a8b057dc47503b6b50",
+      "proofDigest": "1292a0601a3b597d4be025a37cbe8d5bdd1722b14b18c1b14e0b5eb4269b7942",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "20c735498999efa0a3eaf693f8e8dc76e77ce988cb0ede601249004d10187f91"
+}

@@ -1,0 +1,167 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-4b79936605163547a82df9095f840fd500fac75226947416c9237e401aa0dbf8",
+      "answer": 351,
+      "consistentWithRootWithoutOrder": [
+        {
+          "b": 19,
+          "c": 351,
+          "doubleRoot": 19,
+          "rootsOfLinearEdit": [
+            13,
+            27
+          ]
+        },
+        {
+          "b": 35,
+          "c": 1215,
+          "doubleRoot": 35,
+          "rootsOfLinearEdit": [
+            27,
+            45
+          ]
+        }
+      ],
+      "counterexamples": {
+        "removeDoubleRoot": {
+          "b": 20,
+          "c": 405,
+          "otherRoot": 15
+        },
+        "removeReportedRoot": {
+          "b": 20,
+          "c": 390
+        },
+        "removeLargerRootRequirement": {
+          "b": 35,
+          "c": 1215,
+          "otherRoot": 45
+        }
+      },
+      "distractors": {
+        "①": "상수항 대신 계수를 정하는 문자 b를 고름",
+        "②": "기록된 수가 작은 근인 경우를 고름",
+        "④": "상수항을 늘린 첫 식에서 상수항을 읽음",
+        "⑤": "늘린 양을 빼는 대신 다시 더함"
+      }
+    },
+    {
+      "id": "mcq-stock-bff2a58302609d816df862865e817543a4e8d1170d1d46035a08cb2c33d89ec6",
+      "answer": 119,
+      "branches": {
+        "quadraticEqualsLine": [
+          {
+            "pivot": 3,
+            "sign": -1,
+            "radicand": 67,
+            "tOpenInterval": [
+              -6,
+              -5
+            ],
+            "accepted": false
+          },
+          {
+            "pivot": 3,
+            "sign": 1,
+            "radicand": 67,
+            "tOpenInterval": [
+              11,
+              12
+            ],
+            "accepted": true
+          }
+        ],
+        "quadraticEqualsNegativeLine": [
+          {
+            "pivot": -3,
+            "sign": -1,
+            "radicand": 61,
+            "tOpenInterval": [
+              -11,
+              -10
+            ],
+            "accepted": false
+          },
+          {
+            "pivot": -3,
+            "sign": 1,
+            "radicand": 61,
+            "tOpenInterval": [
+              4,
+              5
+            ],
+            "accepted": true
+          }
+        ]
+      },
+      "rightSideNonnegativeAtT": "-1/2",
+      "integersBetweenTheActualRoots": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "counterexamples": {
+        "dropAbsoluteValue": 204,
+        "ignoreNonnegativeRightSide": {
+          "extraTCandidates": [
+            {
+              "pivot": 3,
+              "sign": -1,
+              "radicand": 67,
+              "tOpenInterval": [
+                -6,
+                -5
+              ],
+              "accepted": false
+            },
+            {
+              "pivot": -3,
+              "sign": -1,
+              "radicand": 61,
+              "tOpenInterval": [
+                -11,
+                -10
+              ],
+              "accepted": false
+            }
+          ]
+        },
+        "removeRightSideConstant": 85
+      },
+      "distractors": {
+        "①": "작은 근 바로 위의 첫 정수를 빠뜨림",
+        "③": "치환한 t의 정수만 더하고 x로 환원하지 않음",
+        "④": "큰 근 바로 위의 정수도 포함",
+        "⑤": "절댓값을 제거한 한 식의 두 근을 그대로 사용"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 159,
+    "new-balanced": 159
+  },
+  "manifestDigest": "22922a8a5324e5aa7c689ca77ad70b6eb09d7389f35a52d97f3f122ca94392dd",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-4b79936605163547a82df9095f840fd500fac75226947416c9237e401aa0dbf8",
+      "candidateDigest": "4c0fc0f793aa07f60a875368dbb61522a0e251908bddacaf98b39456248399f6",
+      "proofDigest": "89bc0e4ba847da662ea4639b7d4eadefca8b458034d1a4db338112f1d6ab4677"
+    },
+    {
+      "id": "mcq-stock-bff2a58302609d816df862865e817543a4e8d1170d1d46035a08cb2c33d89ec6",
+      "candidateDigest": "736f6f90028bf51565d85432eac1f3d3a1e3180a993bc00abc15443a6a708e88",
+      "proofDigest": "25eaa758c8901d554c9d7be93fb5c3c23e5b875815d9bd0745b4ea487041ad9b"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "629c14b1b066be09bd2d86155ba7444635b8aafe8bf2c0230283f02ebe034947",
+  "separateRequestDigests": [
+    "4b6a5b82647d7ed0bc3b403e1466c1808caac6c4d1aa5aab338248f77f7ab27f",
+    "585ef484aadc4d4e0988f03c58a1b93c8f6a445c8faeba1e939512a3360ce8f5"
+  ]
+}

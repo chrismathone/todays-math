@@ -1,0 +1,322 @@
+{
+  "baselineCommit": "27b6da55c9f56fa73007b385dd69f3e6e872490e",
+  "lesson": "J10506",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "2 / 4 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "89e86c6fea55304be1b36295452782515466be42a4381baa2a3d61cb7ab26fb1",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 2,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "fe6a329882cde498159b9a61b429a4a1258048d0500b49a5a86a17b37c5c7103",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 2,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "3b1865400cbd1069620ae1d28d67dc361ab8ab60dadd6b5a0e6721af728fb307",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 2,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "11ab77e0104bd6ea270f2749fde64807c850f9618ce01e96044129d1ca319c95",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 2,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 4
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "004e77fd94b785b98c40a2585f37cf327d985aa511b26b0679dbaf841e923719",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 3,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "9f7d08bec470e491852a53ac25884773252f05d4c5c97ef366cbb1feaafd2732",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 3,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "70380c61f5b51ce4c6d403fdc834099ac113768829b9103b105cc51bbf976252",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 3,
+            "mcq:중1:construction-copied-length-on-circle-arc": 4,
+            "mcq:중1:construction-two-contacts-recover-openings": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "b07ef48058eae658fc1ad481dfa04df03392e4a56cfcb8059d8e215ca76f3561",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-2|작도와 합동|94X": 3,
+            "mcq:중1:construction-copied-length-on-circle-arc": 3,
+            "mcq:중1:construction-two-contacts-recover-openings": 4
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 437,
+    "writtenReleaseCompared": 6,
+    "existingCompared": 160,
+    "comparisons": 327680,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중1:construction-two-contacts-recover-openings",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 391,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중1:construction-copied-length-on-circle-arc",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 60,
+        "rejectedWrongChoices": 4096
+      }
+    ],
+    "checkedAngles": [
+      36, 42, 48, 49, 54, 56, 60, 63, 64, 66, 70, 72, 77, 80, 81, 84, 88, 90,
+      96, 99, 100, 108, 110, 120, 121, 132
+    ]
+  },
+  "independentGeometryAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 142,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 18,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 18,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 19,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "ab0cd456d25d5adb6d809d2d135b4e5eda95cd01c6b9704900a9e27caedd0de9",
+    "before-balanced.json": "c57bc48b273eb19101cc6f163804c1cc34959de6006c6099ee350cf9a549a2bd",
+    "after.json": "81dad1baf6707a24df833691e2bf4af714814fff6c0cc5605f0fb92c669edaf9",
+    "after-balanced.json": "0ba2293e2cf0db4439fa7f374c87c6a20984d95e4cc38c851447fb1705e94e73",
+    "after-old.json": "ab0cd456d25d5adb6d809d2d135b4e5eda95cd01c6b9704900a9e27caedd0de9",
+    "after-old-balanced.json": "c57bc48b273eb19101cc6f163804c1cc34959de6006c6099ee350cf9a549a2bd",
+    "review-candidate-manifest.json": "332c65f7695d25557b6036470ed5be589ab8c0c9f2ac1e59c1bc27ffe730d714",
+    "review-adoption-request.json": "9fe1f4f5dafce9837d2ebd63f6a8927da8f8c460060b39c4447c20621e16aea7",
+    "review-representatives.json": "cb431c0b5a459a2f39f9ee314240faa2bb8fbd2bb48bd6f82004c1cc76f647ad",
+    "middle-j10506-construction-strategies-20261215.svg": "06f9aa134c789c91a64aab0575d6146da31864e6c63940b8c6ea37c20c9c0931"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-511d82f233ec78298ce3d98359cd1f06d261b7aa1635fecdd8b5695f336452d6",
+        "unit": {
+          "id": "47afab47-8727-4185-8832-8942cecc9562",
+          "grade": "중1",
+          "chapter": "5. 기본 도형",
+          "section": "작도"
+        },
+        "familyKey": "mcq:중1:construction-two-contacts-recover-openings",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d32004657883c1cd17f811e54a2692fa306bf0190aa37edca9b49b0350b7b0e7",
+        "proofDigest": "83a977ce5b8ffa8760ce076b5bcaa1d38296fb14380042c218855b91751be1b9",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-7378ca128c1bf2c94ce7c97ca09f3778b7a7d005c34c13f7531efe09a4696be7",
+        "unit": {
+          "id": "47afab47-8727-4185-8832-8942cecc9562",
+          "grade": "중1",
+          "chapter": "5. 기본 도형",
+          "section": "작도"
+        },
+        "familyKey": "mcq:중1:construction-copied-length-on-circle-arc",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d9673e73d8c9764459d1bf1967a39b131e53690ea96d5ad872e358cd00b09900",
+        "proofDigest": "4ac06f7a797e6489e4cd5a6a1ca0a071e9e2199eb85a3b46b5535e6f628f0179",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "f97a4266db2169c848151fdb9a3a5c62d601655f75d31bf1405b7f2f7e8f46ad"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "f97a4266db2169c848151fdb9a3a5c62d601655f75d31bf1405b7f2f7e8f46ad",
+    "items": [
+      {
+        "id": "mcq-stock-511d82f233ec78298ce3d98359cd1f06d261b7aa1635fecdd8b5695f336452d6",
+        "candidateDigest": "d32004657883c1cd17f811e54a2692fa306bf0190aa37edca9b49b0350b7b0e7",
+        "proofDigest": "83a977ce5b8ffa8760ce076b5bcaa1d38296fb14380042c218855b91751be1b9"
+      },
+      {
+        "id": "mcq-stock-7378ca128c1bf2c94ce7c97ca09f3778b7a7d005c34c13f7531efe09a4696be7",
+        "candidateDigest": "d9673e73d8c9764459d1bf1967a39b131e53690ea96d5ad872e358cd00b09900",
+        "proofDigest": "4ac06f7a797e6489e4cd5a6a1ca0a071e9e2199eb85a3b46b5535e6f628f0179"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-511d82f233ec78298ce3d98359cd1f06d261b7aa1635fecdd8b5695f336452d6",
+        "unit": {
+          "id": "47afab47-8727-4185-8832-8942cecc9562",
+          "grade": "중1",
+          "chapter": "5. 기본 도형",
+          "section": "작도"
+        },
+        "familyKey": "mcq:중1:construction-two-contacts-recover-openings",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d32004657883c1cd17f811e54a2692fa306bf0190aa37edca9b49b0350b7b0e7",
+        "proofDigest": "83a977ce5b8ffa8760ce076b5bcaa1d38296fb14380042c218855b91751be1b9",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$460\\,\\mathrm{cm}$",
+        "rejectedChoiceMarks": ["①", "②", "③", "④"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "접점이 중심 사이에 있는지 바깥에 있는지에 따라 두 반지름의 합과 차를 복원하고, 옮겨 이은 길이가 삼각형을 이루는 범위를 구한다."
+        ]
+      },
+      "body": {
+        "unitId": "47afab47-8727-4185-8832-8942cecc9562",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "정해진 두 가지 컴퍼스 벌림을 그대로 써서 원 두 개를 그린다. 길이가 $17\\,\\mathrm{cm}$인 선분 $\\overline{\\mathrm{AB}}$의 양 끝을 중심으로 큰 원과 작은 원을 각각 그리면, 두 원은 $\\mathrm{A}$와 $\\mathrm{B}$ 사이의 한 점에서만 만난다. 길이가 $7\\,\\mathrm{cm}$인 선분 $\\overline{\\mathrm{CD}}$의 양 끝을 중심으로 큰 원과 작은 원을 각각 그리면, 두 원은 반직선 $\\overrightarrow{\\mathrm{CD}}$ 위의 한 점에서만 만나며, 이 점은 $\\mathrm{D}$보다 $\\mathrm{C}$에서 더 멀리 있다.\n\n길이가 $30\\,\\mathrm{cm}$인 선분 $\\overline{\\mathrm{EF}}$를 밑변으로 삼는다. 반직선 $\\overrightarrow{\\mathrm{EF}}$ 위에서 $\\mathrm{E}$부터 원래의 작은 벌림을 연달아 두 번 옮긴 뒤, 길이가 $x\\,\\mathrm{cm}$인 선분을 같은 방향으로 이어 새 벌림을 만든다. 새 벌림은 이어 붙인 길이 전체이며, 이어 붙인 끝점이 $\\mathrm{F}$를 넘어도 된다. 점 $\\mathrm{E}$를 중심으로 원래 큰 벌림으로, 점 $\\mathrm{F}$를 중심으로 새 벌림으로 원을 그린다. $x$가 자연수일 때, 두 원의 교점이 정확히 두 개가 되도록 이어 붙일 수 있는 길이 $x\\,\\mathrm{cm}$를 모두 더한 값은?\n\n① $23\\,\\mathrm{cm}$\n② $492\\,\\mathrm{cm}$\n③ $468\\,\\mathrm{cm}$\n④ $451\\,\\mathrm{cm}$\n⑤ $460\\,\\mathrm{cm}$",
+        "answer": "⑤",
+        "solution": "큰 벌림을 $R\\,\\mathrm{cm}$, 작은 벌림을 $r\\,\\mathrm{cm}$라 하자. 첫 작도에서는 만나는 점이 두 중심 사이에 있으므로 두 중심에서 그 점까지의 길이를 더하면 $\\overline{\\mathrm{AB}}$의 길이가 된다. 따라서 $R+r=17$이다. 다른 작도에서는 $\\mathrm{C}$에서 만나는 점까지의 길이 $R$에서 $\\mathrm{D}$에서 만나는 점까지의 길이 $r$을 빼면 $\\overline{\\mathrm{CD}}$의 길이가 된다. 따라서 $R-r=7$이다. 두 식을 더하면 $2R=17+7=24$이므로 $R=12$이고, $r=17-12=5$이다.\n\n작은 벌림을 두 번 옮긴 길이는 $2\\times5=10$이므로 새 벌림은 $(10+x)\\,\\mathrm{cm}$이다. 두 원의 교점이 두 개 있으려면 각 교점이 밑변을 포함하는 직선 위에 있지 않아 세 길이 $30,12,10+x$가 삼각형의 세 변이 되어야 한다. $30>12$이므로 길이 $12$인 변은 다른 두 변의 합보다 항상 짧다. 나머지 두 조건은 $30<12+(10+x)$와 $10+x<30+12$이다. 두 조건을 만족하면 밑변을 포함하는 직선의 양쪽에 교점이 하나씩 생긴다. 부등식을 정리하면 $8<x<32$이다. 양 끝에서는 세 점이 한 직선에 놓여 두 원이 한 점에서만 만난다.\n\n따라서 가능한 자연수는 $9$부터 $31$까지 $31-9+1=23$개이다. 이 수들을 작은 수부터 한 번, 큰 수부터 한 번 써서 같은 자리에 있는 수를 더하면 매번 $9+31=40$이다. 구하는 합은 그 전체의 절반인 $\\dfrac{23\\times40}{2}=460$이므로 $460\\,\\mathrm{cm}$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-7378ca128c1bf2c94ce7c97ca09f3778b7a7d005c34c13f7531efe09a4696be7",
+        "unit": {
+          "id": "47afab47-8727-4185-8832-8942cecc9562",
+          "grade": "중1",
+          "chapter": "5. 기본 도형",
+          "section": "작도"
+        },
+        "familyKey": "mcq:중1:construction-copied-length-on-circle-arc",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d9673e73d8c9764459d1bf1967a39b131e53690ea96d5ad872e358cd00b09900",
+        "proofDigest": "4ac06f7a797e6489e4cd5a6a1ca0a071e9e2199eb85a3b46b5535e6f628f0179",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$4$",
+        "rejectedChoiceMarks": ["①", "②", "③", "④"],
+        "checks": [
+          "independent-solution",
+          "visual-information",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "두 교점이 주는 양쪽 각에 각 옮기기 작도를 적용하고, 두 방향으로 옮긴 횟수의 차가 만드는 서로 다른 도착점만 센다."
+        ]
+      },
+      "body": {
+        "unitId": "47afab47-8727-4185-8832-8942cecc9562",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "그림에서 원의 중심은 $\\mathrm{O}$이고, 원 위의 두 점 $\\mathrm{A},\\mathrm{B}$에 대하여 $\\angle\\mathrm{AOB}=72^\\circ$이다. 그림과 별도로 크기가 $8^\\circ$인 각을 하나 준비한다. 그 각의 꼭짓점을 중심으로 그림의 원과 같은 반지름의 원을 그려 각의 두 변을 만나는 점을 각각 $\\mathrm{U},\\mathrm{V}$라 하고, 컴퍼스 벌림을 $\\overline{\\mathrm{UV}}$의 길이로 정한다.\n\n그림의 $\\mathrm{A}$에서 출발하여, 현재 점을 중심으로 이 벌림의 원을 그린 뒤 그림의 원과 만나는 두 점 중 하나를 골라 그 점으로 옮겨 간다. 바로 앞에 있던 점으로 돌아오는 선택도 할 수 있다. 이 이동을 정확히 $13$번 했을 때, $\\mathrm{O}$에서 마지막 점을 지나는 반직선이 $\\angle\\mathrm{AOB}$의 내부에 있도록 하는 서로 다른 마지막 점은 몇 개인가? 각의 두 변 위에 있는 점은 세지 않는다.\n\n① $9$\n② $5$\n③ $3$\n④ $8$\n⑤ $4$",
+        "answer": "⑤",
+        "solution": "각을 옮기는 작도에서는 먼저 같은 반지름으로 원을 그리고, 그 원과 각의 두 변이 만나는 점 사이의 길이 $\\overline{\\mathrm{UV}}$를 컴퍼스로 옮긴다. 이 문제에서 현재 점은 그림의 원 위에 있으므로, 그 점을 중심으로 옮긴 벌림의 원을 그리면 현재 반직선의 양쪽에 각각 새 교점이 하나씩 생긴다. 어느 쪽으로 옮겨도 중심 $\\mathrm{O}$에서 보는 각의 변화량은 원래 각과 같은 $8^\\circ$이다.\n\n$\\overrightarrow{\\mathrm{OA}}$에서 각의 내부를 지나 $\\overrightarrow{\\mathrm{OB}}$로 향하는 회전 방향으로 옮긴 횟수를 $p$라 하면, 반대 방향으로 옮긴 횟수는 $13-p$이다. 같은 방향을 양으로 세어 모두 합하면 각의 변화량은 $[p-(13-p)]\\times8$도, 즉 $(2p-13)\\times8$도이다. 두 방향을 고르는 순서에는 제한이 없으므로 $p$는 $0$부터 $13$까지의 모든 정수가 될 수 있다. 각 변화량의 크기는 최대 $13\\times8=104$도로 평각보다 작다. 따라서 반대 방향으로 돌아간 점은 각의 내부에 들어오지 않는다.\n\n내부에 있으려면 $0<(2p-13)\\times8<72$여야 한다. $72=9\\times8$이므로 $0<2p-13<9$이고, $13<2p<22$이다. 이 조건을 만족하는 $p$는 $7$부터 $10$까지이다. 순서가 달라도 같은 $p$라면 같은 각만큼 돌아 같은 점에 도착하고, 서로 다른 $p$라면 각이 달라 도착점도 다르다. 따라서 마지막 점은 $10-7+1=4$개이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}

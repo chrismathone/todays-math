@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-isosceles-exterior-record",
+        "reasoning-m2-basic-isosceles-two-bisector-candidates",
+        "reasoning-m2-lesson-c-isosceles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "cc3ef6c690d7e28140fbd7779986197b17b456938167c151f6137669cd4964f6",
+    "counts": {
+      "reasoning-m2-basic-isosceles-two-bisector-candidates": 4,
+      "reasoning-m2-lesson-c-isosceles": 3,
+      "reasoning-m2-basic-isosceles-exterior-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "reasoning-m2-lesson-c-isosceles",
+      "reasoning-m2-basic-isosceles-exterior-record"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-isosceles-exterior-record",
+        "reasoning-m2-basic-isosceles-two-bisector-candidates",
+        "reasoning-m2-lesson-c-isosceles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "dbf48515b36f797b202a2643f59722587d0b4f4d0862a857bfd982647e8deae3",
+    "counts": {
+      "reasoning-m2-lesson-c-isosceles": 4,
+      "reasoning-m2-basic-isosceles-exterior-record": 3,
+      "reasoning-m2-basic-isosceles-two-bisector-candidates": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-c-isosceles",
+      "reasoning-m2-basic-isosceles-exterior-record",
+      "reasoning-m2-basic-isosceles-two-bisector-candidates"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-isosceles-exterior-record",
+        "reasoning-m2-basic-isosceles-two-bisector-candidates",
+        "reasoning-m2-lesson-c-isosceles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "165f99d151cf93e60481c56ffd6fab93aca2b94d27c4f3aad376271ad4c8f0ec",
+    "counts": {
+      "reasoning-m2-basic-isosceles-two-bisector-candidates": 4,
+      "reasoning-m2-basic-isosceles-exterior-record": 3,
+      "reasoning-m2-lesson-c-isosceles": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "reasoning-m2-basic-isosceles-exterior-record",
+      "reasoning-m2-lesson-c-isosceles"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-isosceles-exterior-record",
+        "reasoning-m2-basic-isosceles-two-bisector-candidates",
+        "reasoning-m2-lesson-c-isosceles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "69488f73c21bd7b7d00aa08582e8ce39706edc4d54e7547e0c46386821d0c4ed",
+    "counts": {
+      "reasoning-m2-basic-isosceles-exterior-record": 4,
+      "reasoning-m2-basic-isosceles-two-bisector-candidates": 3,
+      "reasoning-m2-lesson-c-isosceles": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-isosceles-exterior-record",
+      "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "reasoning-m2-lesson-c-isosceles"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-isosceles-exterior-record",
+        "reasoning-m2-basic-isosceles-two-bisector-candidates",
+        "reasoning-m2-lesson-c-isosceles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f6976c3a09e99140e743e6b8b2805547ea153b99b389523624db3fb570789a07",
+    "counts": {
+      "reasoning-m2-basic-isosceles-exterior-record": 4,
+      "reasoning-m2-basic-isosceles-two-bisector-candidates": 3,
+      "reasoning-m2-lesson-c-isosceles": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-isosceles-exterior-record",
+      "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "reasoning-m2-lesson-c-isosceles"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-isosceles-exterior-record",
+        "reasoning-m2-basic-isosceles-two-bisector-candidates",
+        "reasoning-m2-lesson-c-isosceles"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "27b19a71cda5b2c016bbfdc157b8ac3bf38fa5f89a7c39383517da96cee090ab",
+    "counts": {
+      "reasoning-m2-basic-isosceles-exterior-record": 4,
+      "reasoning-m2-basic-isosceles-two-bisector-candidates": 3,
+      "reasoning-m2-lesson-c-isosceles": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-isosceles-exterior-record",
+      "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "reasoning-m2-lesson-c-isosceles"
+    ]
+  }
+]

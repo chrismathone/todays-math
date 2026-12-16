@@ -101,6 +101,9 @@ function adapter(client: Client) {
   return {
     $queryRaw: (sql: Prisma.Sql) =>
       bindPrismaPglite(client).query(sql.text, sql.values),
+    $executeRaw: async (sql: Prisma.Sql) => {
+      await bindPrismaPglite(client).query(sql.text, sql.values);
+    },
     problem: {
       // Only the existing review-status endpoint uses this Prisma model call.
       async update({ where, data }: ById & { data: { reviewStatus: string } }) {
@@ -214,6 +217,7 @@ it.skipIf(!stockManifest)(
       requests: {
         grade: string;
         request: unknown;
+        reseededRequest?: unknown;
         expected: {
           stockId: string;
           lessonKey: string;
@@ -292,6 +296,23 @@ it.skipIf(!stockManifest)(
           [row!.unit.grade, row!.unit.chapter, row!.unit.section].join("::"),
         ).toBe(expected.lessonKey);
         expect(problemIneligibleCode(row!)).toBe("notApproved");
+        const metadata = await pg.query(
+          "SELECT content_domain, ability_domain, type_key, provenance, details FROM public.problem_metadata WHERE problem_id=$1::uuid",
+          [row!.id],
+        );
+        expect(metadata.rows).toEqual([
+          {
+            content_domain: selected[index].metadata.contentDomain,
+            ability_domain: "reasoning",
+            type_key: selected[index].metadata.typeKey,
+            provenance: "engine",
+            details: selected[index].metadata.details,
+          },
+        ]);
+        expect(selected[index].metadata.details.rubric).toBeDefined();
+        expect(
+          selected[index].metadata.details.conceptLinks?.length,
+        ).toBeGreaterThan(0);
         expect(await bankPage(row!.unitId, true)).toContainEqual({
           id: row!.id,
         });
@@ -307,10 +328,26 @@ it.skipIf(!stockManifest)(
         data: { created: 0, existing: saved.length },
       });
       expect(await read(pg, Prisma.sql`TRUE`)).toEqual(bankBeforeRetry);
+      let reseededResult;
+      if (group.reseededRequest !== undefined) {
+        const reseeded = reasoningAdoptionRequestSchema.parse(
+          group.reseededRequest,
+        );
+        expect(reseeded.recipe.seed).not.toEqual(body.recipe.seed);
+        expect(reseeded.expectedDigest).not.toEqual(body.expectedDigest);
+        const response = await submit(reseeded);
+        expect(response.status).toBe(200);
+        reseededResult = await response.json();
+        expect(reseededResult).toEqual({
+          data: { created: 0, existing: saved.length },
+        });
+        expect(await read(pg, Prisma.sql`TRUE`)).toEqual(bankBeforeRetry);
+      }
       evidence.push({
         grade: group.grade,
         first: firstResult.data,
         retry: retryResult.data,
+        ...(reseededResult ? { reseeded: reseededResult.data } : {}),
         pending: saved.length,
         eligible: 0,
       });

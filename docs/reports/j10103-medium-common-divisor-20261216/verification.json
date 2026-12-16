@@ -1,0 +1,22 @@
+{
+  "releaseCount": 565,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "existingCompared": 1170,
+  "comparisons": 2396160,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:common-divisor-restore-gcd-from-divisor-groups",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 76,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 185,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

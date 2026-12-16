@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T18:24:12.119Z",
+  "unitCode": "J10301",
+  "totalLessonRowsCompared": 796,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-lower-negative-table"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-lower-expression-directed-marker-moves",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-lower-expression-reserve-and-share",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-quadratic-opposite-price-percents"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "b0266e623083a1a04834ece903ac96ceaa55de8703fda2ecb1fea53804928818",
+  "itemIds": [
+    "exam-study:3b76cf08081cf2fd92dbf0854769798a"
+  ]
+}

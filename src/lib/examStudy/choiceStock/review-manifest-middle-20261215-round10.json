@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T07:20:22.495Z",
+  "entries": [
+    {
+      "id": "mcq-stock-018480c9e80e7072615a4e2b753d33eab260a16e015901f125393631d21170a8",
+      "candidateDigest": "e7302ccb0770324da2e7395c665c87ed0c4067c64b0f29335e83d382f37b765d",
+      "proofDigest": "71fa2b170de86f66eb66f8dfb645bf0ca732b5452cdceb590260aecbfdb4ee2b",
+      "unit": {
+        "id": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "대푯값과 산포도"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-identify-the-value-repeated-in-a-data-set-from-the-mean-and-median-order",
+      "familyVersion": "1",
+      "seed": 1422335136,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-299f3d98599e7e84d43394cff9c1978d501016427cf5ba6589b02448bfb6d2f4",
+      "candidateDigest": "4b9028002beb5b40a2d1ae09902ab883535865bbb9faa2e2d51d09f95babe66f",
+      "proofDigest": "b1594a15f78366527a0389a271d260f67f7925d7c4e4cd9a17a3cebabcf689d5",
+      "unit": {
+        "id": "6209acdc-9fcf-498a-af2e-13f614d0f277",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "산점도와 상관관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-infer-the-least-linear-correction-that-reverses-all-scatter-orderings",
+      "familyVersion": "1",
+      "seed": 224851232,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-3d0081d0d2a067b9f56c39b12fcd0f7eab8ab52c7f7a50b4ca9ea4f360c50b5b",
+      "candidateDigest": "7fa7d1dc9d848cd740831ab3df68dd40ad967c1c02832a1a91e49db35db85459",
+      "proofDigest": "b110c69f6a35a5675cba1c5f75ba06ade7b54adce1967bba206abf6c66c09c79",
+      "unit": {
+        "id": "f5d3c22d-bff3-4fca-a2b0-328b40ec5283",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(수, 평균, 나이)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-recover-group-size-by-removing-overlapping-people-from-a-weighted-mean",
+      "familyVersion": "1",
+      "seed": 1534159248,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-55c8c68c5e2d9a902d8e89aae0441f927b8eadfef4ef80991aded58f01ab9232",
+      "candidateDigest": "e8f4e8593fc70fb05e900edb1b0f1ae279c0b571b27227e8938b0fddf2ca0fb4",
+      "proofDigest": "aed18cbee9cee9d63bebe38f44e9aba1795495a8c3619ae0ef7848e8227cfdac",
+      "unit": {
+        "id": "3846fb9d-c1d5-44cd-8945-79a7e32e55a6",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(거리, 속력, 시간)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-separate-walking-and-being-carried-on-a-moving-walkway",
+      "familyVersion": "1",
+      "seed": 367957224,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6e8c91be09b6089ff7813542316f777e60b3175576abd0b57328b3a511e8f0a6",
+      "candidateDigest": "1399ebc3b6979abeed39dfd6b0ef8022cbe68dc050ea77cf89987066ea4de57b",
+      "proofDigest": "6214ed3525e163bd62abfe59d7c54d2c8337f61708178d0cb2dfc72193496be8",
+      "unit": {
+        "id": "7e255010-9345-4a03-baac-fdea766ed988",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(증가와 감소, 원가와 정가)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-reconstruct-returned-sales-from-two-refunds-and-unrefunded-shipping",
+      "familyVersion": "1",
+      "seed": 401217927,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-78d2b78f4b0037fb01ab5d76267a6079cd98f9828b637e76a196b744d70d508b",
+      "candidateDigest": "67b56aca6370f4943d8dc4ee830082280f1881792057846d4d87acfd6596f98f",
+      "proofDigest": "d22f981d5343c6bd943df0177fac92745311537398d1b5d822bb291637761dfa",
+      "unit": {
+        "id": "6209acdc-9fcf-498a-af2e-13f614d0f277",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "산점도와 상관관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-find-when-repeating-one-group-overturns-the-combined-direction-of-point-pairs",
+      "familyVersion": "1",
+      "seed": 657586281,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-7cca1ba0ba2eb06dcbf372c5dd63e0915e106ff49f90d3cf12375b41a6f4557e",
+      "candidateDigest": "54498df2891d4662f49f95eed4d04c5ecc8bc308a83a2254b9c718258c08f66d",
+      "proofDigest": "2868bc837aa18db5d5d0d85ba24b4e96bd90980a09360f89b7ee3e090035c300",
+      "unit": {
+        "id": "b107b8ef-1798-4878-aaaf-7bdf4eac5489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "해가 특수한 연립방정식"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-distinguish-inconsistent-and-identical-rows-when-two-coefficient-pairs-align",
+      "familyVersion": "1",
+      "seed": 1551582417,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-826deaabcce414f31a875cb2459e1f8e495fbc35169d66aa801537a27423a977",
+      "candidateDigest": "5064b53c0554505487177c484e513f0421cbb0ef6ec89a3674b7f5bfc0aab127",
+      "proofDigest": "c7e018ee270fff4105c984ada61cba43505d324b476574a6eea94edc89e5fa0f",
+      "unit": {
+        "id": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "대푯값과 산포도"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-compare-variance-after-replacing-two-overlapping-subsets-by-their-own-means",
+      "familyVersion": "1",
+      "seed": 116831726,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-9fbbd5dda49329292daefd4a8ba58ee38d62f6599836a775a16900b9821adae4",
+      "candidateDigest": "96591a63eafcc8f7da754c310287fa299c3255befef65ddacbb1b8bb2f3b18d5",
+      "proofDigest": "1334c1a68271079f4056aa04933f8329dc97e9a6546c9fe4e3c5b5c7666b4bb6",
+      "unit": {
+        "id": "b107b8ef-1798-4878-aaaf-7bdf4eac5489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "해가 특수한 연립방정식"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-select-a-bounded-natural-solution-on-an-infinite-solution-line",
+      "familyVersion": "1",
+      "seed": 902698074,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-aaff035028d57fb82ef15723a97a431136bdfdc4434c868c6213005eb4ed80bd",
+      "candidateDigest": "c8c958fcd4476d0b63153feff1321b4cfd633caf906a856d70d07c6866f68cf0",
+      "proofDigest": "38c7fcf7f3b39f0bf20ab75756c6f36cf0d23ca9de4f17ced4362a85948a2023",
+      "unit": {
+        "id": "f5d3c22d-bff3-4fca-a2b0-328b40ec5283",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(수, 평균, 나이)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-infer-the-age-gap-when-two-recorded-times-are-defined-by-ages",
+      "familyVersion": "1",
+      "seed": 1840381974,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-deb71796017142da388dc99c5b1a9bf361dcf8e751b626d776ab1c0e6eb300c7",
+      "candidateDigest": "28288397ab52bd819943fcdeac18d06d31c22c8c865418e7b245d36e1767fa80",
+      "proofDigest": "481ef02bdf23eb43c312bd6e16a651795367462e8525ae0c6d497837d45c1207",
+      "unit": {
+        "id": "7e255010-9345-4a03-baac-fdea766ed988",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(증가와 감소, 원가와 정가)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-infer-profit-when-the-cost-markup-and-sale-discount-have-different-bases",
+      "familyVersion": "1",
+      "seed": 1684551914,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fab0bd3a0d29fdb6d096611d1bb95cb28a6c8b0bac61b6d603ce7c0dbc739dda",
+      "candidateDigest": "d32fc84c9284041cf8325834d2ce9e329cee5345679ffefe352f337fc645f302",
+      "proofDigest": "9c3866b35bc1ae51df53e96d0cbd47dd50595c48e78206e37802e1f3a9fddae4",
+      "unit": {
+        "id": "3846fb9d-c1d5-44cd-8945-79a7e32e55a6",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(거리, 속력, 시간)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-infer-bridge-length-when-a-train-slows-at-the-midpoint",
+      "familyVersion": "1",
+      "seed": 482808560,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "d38a13459d55d3455f1e7b4580b1d6f6145e9d8d2cc33ec41f5c43b742c73ae4"
+}

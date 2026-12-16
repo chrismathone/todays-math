@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m1-basic-direct-proportion-origin-record",
+      "generationDigest": "23f77dd4e989010a2c4bbdf53a11b149434cd452248fcd5d3d49b80336841428",
+      "contentDigest": "c35f99ab924002f44b66597557aae7b5e6e11c098d95aa47fc34208338625654",
+      "rowDigest": "02bb6f46672a4e77f5743a5a72403fa4c893cf29da1f24f6aae57257b0a33214",
+      "stockId": "reasoning:270e1d08f5e0a6eee2e8992307e3bfab045d34a81c828c6f18ca84a48dbb83e8"
+    },
+    {
+      "familyId": "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "generationDigest": "d7c994b24d3d783ae4ecaf98ba3d28ef98eed915cc89e19c3c98c613fce25d03",
+      "contentDigest": "6236e899fcb4eca991409a072131722ec8d3bc8d9eedd178c368ffda2701fefc",
+      "rowDigest": "6bdb290117c687b17cf35c1557dd349fe792c3fe63cdbfcf27bef3ab193ea8e1",
+      "stockId": "reasoning:0a5eebcbe05e97ab542cc5c20d04513bf9b392e6123b36f7659ece78e8834f45"
+    }
+  ],
+  "digest": "b29d8a80249a1013df1f507e60a107faa601781d64decc109adc04aca8398a5b"
+}

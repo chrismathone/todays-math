@@ -114,8 +114,12 @@ export function StockImport({
       const waiting = batches
         .map((batch, index) => ({ batch, index }))
         .filter(({ index }) => !outcomes[index]?.ok);
-      for (let offset = 0; offset < waiting.length; offset += 3) {
-        const group = waiting.slice(offset, offset + 3);
+      for (let offset = 0; offset < waiting.length;) {
+        // Choice batches can lock many of the same lessons while they check
+        // bank collisions. Send those one at a time to avoid timeouts.
+        const parallel = waiting[offset].batch.format === "객관식" ? 1 : 3;
+        const group = waiting.slice(offset, offset + parallel);
+        offset += group.length;
         const results = await Promise.all(
           group.map(
             async ({ batch, index }) => [index, await stage(batch)] as const,

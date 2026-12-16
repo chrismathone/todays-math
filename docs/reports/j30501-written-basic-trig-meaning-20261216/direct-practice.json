@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-trig-tangent-angle-match",
+        "reasoning-m3-basic-trig-tangent-reference-record",
+        "reasoning-m3-lesson-sides"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "215f15c922a025e0d5f5158f2e00af26b51cf15d28afd817d24932940a0c8df6",
+    "counts": {
+      "reasoning-m3-basic-trig-tangent-reference-record": 4,
+      "reasoning-m3-lesson-sides": 3,
+      "reasoning-m3-basic-trig-tangent-angle-match": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-trig-tangent-reference-record",
+      "reasoning-m3-lesson-sides",
+      "reasoning-m3-basic-trig-tangent-angle-match"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-trig-tangent-angle-match",
+        "reasoning-m3-basic-trig-tangent-reference-record",
+        "reasoning-m3-lesson-sides"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d6a2d1f48832b12a1f8c6ff07a607d92da90b071c2444f3c8d0ae0cfe8d5ef05",
+    "counts": {
+      "reasoning-m3-basic-trig-tangent-reference-record": 4,
+      "reasoning-m3-lesson-sides": 3,
+      "reasoning-m3-basic-trig-tangent-angle-match": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-trig-tangent-reference-record",
+      "reasoning-m3-lesson-sides",
+      "reasoning-m3-basic-trig-tangent-angle-match"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-trig-tangent-angle-match",
+        "reasoning-m3-basic-trig-tangent-reference-record",
+        "reasoning-m3-lesson-sides"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "16ffa879b4b07ae98d62979d1f17df26b3e840ee58e93661bbaf407de0122057",
+    "counts": {
+      "reasoning-m3-basic-trig-tangent-angle-match": 4,
+      "reasoning-m3-lesson-sides": 3,
+      "reasoning-m3-basic-trig-tangent-reference-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-trig-tangent-angle-match",
+      "reasoning-m3-lesson-sides",
+      "reasoning-m3-basic-trig-tangent-reference-record"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-trig-tangent-angle-match",
+        "reasoning-m3-basic-trig-tangent-reference-record",
+        "reasoning-m3-lesson-sides"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f3a0cb92894e6b1b56f1f93505da095676417b5d585d98d8cdc60057894e126a",
+    "counts": {
+      "reasoning-m3-basic-trig-tangent-reference-record": 4,
+      "reasoning-m3-lesson-sides": 3,
+      "reasoning-m3-basic-trig-tangent-angle-match": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-trig-tangent-reference-record",
+      "reasoning-m3-lesson-sides",
+      "reasoning-m3-basic-trig-tangent-angle-match"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-trig-tangent-angle-match",
+        "reasoning-m3-basic-trig-tangent-reference-record",
+        "reasoning-m3-lesson-sides"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "10886b3749508a59700bbd59a5141a1dd9b280f277c9f492fcd3e7d9ebe198c4",
+    "counts": {
+      "reasoning-m3-lesson-sides": 4,
+      "reasoning-m3-basic-trig-tangent-angle-match": 3,
+      "reasoning-m3-basic-trig-tangent-reference-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-sides",
+      "reasoning-m3-basic-trig-tangent-angle-match",
+      "reasoning-m3-basic-trig-tangent-reference-record"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-trig-tangent-angle-match",
+        "reasoning-m3-basic-trig-tangent-reference-record",
+        "reasoning-m3-lesson-sides"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "38bd887ec304c926eb7345eca7336bbf4c8836d753054ce42a32c1cc0f80b9bd",
+    "counts": {
+      "reasoning-m3-lesson-sides": 4,
+      "reasoning-m3-basic-trig-tangent-angle-match": 3,
+      "reasoning-m3-basic-trig-tangent-reference-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-sides",
+      "reasoning-m3-basic-trig-tangent-angle-match",
+      "reasoning-m3-basic-trig-tangent-reference-record"
+    ]
+  }
+]

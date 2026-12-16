@@ -1,0 +1,101 @@
+[
+  {
+    "at": "2026-12-16T05:38:27.638Z",
+    "unitCode": "J30101",
+    "totalLessonRowsCompared": 860,
+    "difficultyCounts": {
+      "응용": 422,
+      "기본": 86,
+      "심화하": 174,
+      "심화중": 12,
+      "심화상": 80,
+      "연산": 86
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m3-lesson-lower-lost-sign",
+      "reasoning:reasoning-m3-lower-roots-compare-squared-card-counts",
+      "reasoning:reasoning-m3-lower-roots-middle-distance-reading"
+    ],
+    "overlap": {
+      "reasoning-m3-lower-radical-product-principal-root-sign": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m3-lower-radical-common-rationalizing-factor": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:38:27.638Z",
+    "unitCode": "J30102",
+    "totalLessonRowsCompared": 289,
+    "difficultyCounts": {
+      "기본": 67,
+      "심화상": 14,
+      "심화하": 28,
+      "심화중": 35,
+      "응용": 145
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m3-lesson-lower-near-half"],
+    "overlap": {
+      "reasoning-m3-lower-radical-product-principal-root-sign": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m3-lower-radical-common-rationalizing-factor": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:38:27.638Z",
+    "unitCode": "J30103",
+    "totalLessonRowsCompared": 366,
+    "difficultyCounts": {
+      "기본": 36,
+      "심화상": 28,
+      "심화중": 13,
+      "심화하": 80,
+      "연산": 48,
+      "응용": 161
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m3-lesson-lower-cancel-radicals"],
+    "overlap": {
+      "reasoning-m3-lower-radical-product-principal-root-sign": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m3-lower-radical-common-rationalizing-factor": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  }
+]

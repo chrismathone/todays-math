@@ -1,0 +1,29 @@
+[
+  {
+    "seed": 1,
+    "digest": "2443f4b075c36f027c204577b3245457669b40666c97a58424d727299edf750f",
+    "counts": {
+      "mcq:중3:recover-replacement-score-range-from-paired-box-plots": 4,
+      "mcq:중3:maximize-variance-under-two-quartile-block-sums": 3,
+      "legacy:mid:3-2|상자그림과 산점도|57W": 3
+    }
+  },
+  {
+    "seed": 18,
+    "digest": "9c5aba181ad1ffed4c11688287aa81a32e20d51dde3d97b881409c35cbbc0530",
+    "counts": {
+      "mcq:중3:maximize-variance-under-two-quartile-block-sums": 4,
+      "mcq:중3:recover-replacement-score-range-from-paired-box-plots": 3,
+      "legacy:mid:3-2|상자그림과 산점도|57W": 3
+    }
+  },
+  {
+    "seed": 79,
+    "digest": "5ed149c08cb72e3d609d41157aa49d447419a2a509befdb547358d4a457b360e",
+    "counts": {
+      "mcq:중3:maximize-variance-under-two-quartile-block-sums": 4,
+      "mcq:중3:recover-replacement-score-range-from-paired-box-plots": 3,
+      "legacy:mid:3-2|상자그림과 산점도|57W": 3
+    }
+  }
+]

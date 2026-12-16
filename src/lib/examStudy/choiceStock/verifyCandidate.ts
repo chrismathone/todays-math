@@ -46,6 +46,7 @@ export function verifyCandidate(
   variant: number,
   difficulty: ReasoningDifficulty,
   allowStockDistractors = true,
+  allowNativeFigure = false,
 ) {
   if (allowStockDistractors) base = withLegacyDistractors(family.id, base);
   if (
@@ -62,9 +63,15 @@ export function verifyCandidate(
     !verification.checks.includes("independent-solution")
   )
     return;
-  // The first review batch is text-only. A legacy short answer may be
-  // repackaged only if its generator supplies the four intentional mistakes.
-  if (base.figureSpec || base.difficulty !== difficulty) return;
+  if (base.difficulty !== difficulty) return;
+  if (
+    base.figureSpec &&
+    (!allowNativeFigure ||
+      family.representation !== "figure-required" ||
+      base.questionType !== "객관식" ||
+      !verification.checks.includes("visual-information"))
+  )
+    return;
   if (base.questionType === "서술형") return;
   const derived = base.questionType === "단답형";
   if (derived && base.distractors?.length !== 4) return;

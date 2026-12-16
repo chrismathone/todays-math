@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-15T15:24:24.718Z",
+  "totalLessonRowsCompared": 256,
+  "sharedAdvancedHighMultipleChoice": {
+    "eligible": 0,
+    "pending": 2
+  },
+  "pendingDemand": [
+    {
+      "familyKey": "mcq:중3:special-angle-rational-irrational-coefficients",
+      "statesRightTriangle": false,
+      "referencesSpecialAngles": true,
+      "setsSameHypotenuse": false,
+      "comparesTwoRatiosToOneBenchmark": false
+    },
+    {
+      "familyKey": "mcq:중3:stock-infer-the-invariant-angle-sum-from-a-product-of-special-tangents",
+      "statesRightTriangle": false,
+      "referencesSpecialAngles": true,
+      "setsSameHypotenuse": false,
+      "comparesTwoRatiosToOneBenchmark": false
+    }
+  ],
+  "numericOnlyMatches": [
+    0,
+    0
+  ],
+  "collisions": [
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ]
+}

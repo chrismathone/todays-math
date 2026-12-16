@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T21:25:57.567Z",
+  "entries": [
+    {
+      "id": "mcq-stock-b77948505897c49ea34d63eb3cf07b4957e25956c4444b3ad8253a944dfa81b3",
+      "candidateDigest": "87d32c39c32efec155d8d53ca83e1e48d808949c22d603f0ed33233b1375f0d7",
+      "proofDigest": "1b19bc817a00f537f8bd822b966ed76d3047170dcdae3668b5d3ea896f5762b9",
+      "unit": {
+        "id": "15159337-0978-459e-ae02-d823cff74b39",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "도수분포다각형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:frequency-polygon-count-rank-trims",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e0f4f32ba11e9cbd99178644eb7e4cc7703fed7341ba60000ef29a2272666a30",
+      "candidateDigest": "dcde24468e834019f67449a98acb82fb5910e4c1aaa23b9fdb794c2af948f364",
+      "proofDigest": "a221e88e009fe0a01c5ce2d96fec5c613bb41aca7d5310572c5f4babfd1260e5",
+      "unit": {
+        "id": "15159337-0978-459e-ae02-d823cff74b39",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "도수분포다각형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:frequency-polygon-max-disjoint-symmetric-pairs",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "e4a3d6e70d1779ea3d03b41a6d97960a6334fe91eb195394fda6c0b91dfad369"
+}

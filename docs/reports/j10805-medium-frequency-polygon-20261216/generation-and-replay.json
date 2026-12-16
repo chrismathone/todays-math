@@ -1,0 +1,99 @@
+{
+  "baseline": "3420afbf5",
+  "lesson": "J10805",
+  "selectionLimitPerFamily": 4,
+  "beforeSeed18": {
+    "counts": {
+      "mcq:중1:frequency-polygon-area-gap": 4
+    },
+    "printDigest": "f37cc1af82305ff9bd7929de0df718626314339deac21590da7869aaadb648a2"
+  },
+  "batches": {
+    "new": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중1:frequency-polygon-area-gap": 3,
+          "mcq:중1:frequency-polygon-count-rank-trims": 4,
+          "mcq:중1:frequency-polygon-max-disjoint-symmetric-pairs": 3
+        },
+        "printDigest": "ad6712fae794b5fc3f586514ce49aa516e49e4643e64a754671dee862642abcf"
+      }
+    },
+    "new-balanced": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중1:frequency-polygon-area-gap": 3,
+          "mcq:중1:frequency-polygon-count-rank-trims": 4,
+          "mcq:중1:frequency-polygon-max-disjoint-symmetric-pairs": 3
+        },
+        "printDigest": "2cac89bfa9d2e9a3c9acb761fffc0ca6f1d8ccd268574d9724ab996e7a134209"
+      }
+    }
+  },
+  "oldRecipeByteHashes": {
+    "ordinary": "27eedbf3cb37854243abe4d2880a034defd415b5dbed0946ab9e8489eaa2c5e1",
+    "balanced": "25259151feeab0143423f380717fea7b3941a68bc2bee079fb7d39026fd0288d"
+  },
+  "oldReplayStockCount": 537,
+  "oldReplayStockByteHash": "0862114c37767e13923c401c7bc8cb40cd09021c6ea582b7ce19a1c0ad0c8c02"
+}

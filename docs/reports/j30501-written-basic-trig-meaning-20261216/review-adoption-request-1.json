@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 8,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-trig-tangent-reference-record"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "8a42e7fe685d8f901e380645adc9a592fbb25a92586c724c21ce194cd19b13c9",
+  "itemIds": [
+    "exam-study:4774fd437e73b49b68c8a4fca639458e"
+  ]
+}

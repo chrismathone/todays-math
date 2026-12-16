@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": ["reasoning-m1-lower-gcd-sum-difference-parity"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "ce15942e33b07de44910de73ed01ca87f392f7e4bfc08866d04d32600b2f0409",
+  "itemIds": ["exam-study:b06db99570862c5c389cfbdaa212b580"]
+}

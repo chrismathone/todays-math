@@ -1,0 +1,21 @@
+{
+  "inputDigest": "e50b6b202355169faa3bc1bf43f9aaa2fe7aa4a71cfdbc79868f47d6f6d36324",
+  "checkedAt": "2026-12-16T06:38:34.616Z",
+  "unitCount": 130,
+  "rowsCompared": 966,
+  "decisions": [
+    {
+      "id": "mcq-stock-b5df2eaa1fbadde1c3f1bbefafb8da8645bc73097259b2048c6fbbc57564a533",
+      "candidateDigest": "892ee0fbdc1a60762f9e8f1b9a7b8936b8e35c3862904d9905e3e8e1c500d9a6",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "origins": {
+    "registered-replay": 1
+  },
+  "states": {
+    "manual-pending-input": 1
+  },
+  "invalid": []
+}

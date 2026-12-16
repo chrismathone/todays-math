@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 24,
+  "legacyCandidatesReplayed": 433,
+  "frozenCandidatesInTargetLesson": 4,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-07dd9c1332b9d232fe7e99167854245c0db1d553ff89eb3990e9a2162c193c9a",
+      "candidateDigest": "c17205d3a75b23f5c50d1727685442a1915dc3027523fa5ff29aa0de01cbe499",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-7d2dac61a6459ab358f055309ef4d7d09509286a6002df7acf05244ff7a07f6d",
+      "candidateDigest": "c61d294cf80aa422f1bd623f4a97d8f2a50bcdc0c37bfb3e9a9bb43fbd7d6a49",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "원의 접선",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "원의 접선",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}

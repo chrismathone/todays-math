@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 1,
+    "digest": "8051a1e4102bffcd03526e1c93478de35d78d89af23be22dfab168df1cd39d1b",
+    "counts": {
+      "reasoning-m3-lower-regrouped-product-bounds": 4,
+      "reasoning-m3-lesson-lower-near-square": 3,
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials": 3
+    }
+  },
+  {
+    "seed": 18,
+    "digest": "92842f034e5f6f87f1c1aaecdc4604c30dac26b86b9d6a93f98c4c2220b42a42",
+    "counts": {
+      "reasoning-m3-lower-regrouped-product-bounds": 4,
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials": 3,
+      "reasoning-m3-lesson-lower-near-square": 3
+    }
+  },
+  {
+    "seed": 79,
+    "digest": "384020f8a167219e87f814d5c22f7c0cc040cb8ffcc3e102f63b752f6e08b05e",
+    "counts": {
+      "reasoning-m3-lower-regrouped-product-bounds": 4,
+      "reasoning-m3-lesson-lower-near-square": 3,
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials": 3
+    }
+  },
+  {
+    "seed": 3,
+    "digest": "0750c048343ba27b8fe4143633e65824296407608438b91ce6f418f709c9b002",
+    "counts": {
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials": 3,
+      "reasoning-m3-lower-regrouped-product-bounds": 4,
+      "reasoning-m3-lesson-lower-near-square": 3
+    }
+  },
+  {
+    "seed": 37,
+    "digest": "214e6ca0f4e0136f548fd978313137e867aa100cfeb06f0db23fc6eeb205c6a4",
+    "counts": {
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials": 4,
+      "reasoning-m3-lower-regrouped-product-bounds": 3,
+      "reasoning-m3-lesson-lower-near-square": 3
+    }
+  },
+  {
+    "seed": 102,
+    "digest": "2de91facafc812d18deaaf1fc1cd9556354c76b26a3872d10886bf12720fc129",
+    "counts": {
+      "reasoning-m3-lesson-lower-near-square": 4,
+      "reasoning-m3-lower-regrouped-product-bounds": 3,
+      "reasoning-m3-lower-rectangle-extension-from-area-polynomials": 3
+    }
+  }
+]

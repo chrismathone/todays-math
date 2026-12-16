@@ -1,0 +1,22 @@
+{
+  "releaseCount": 559,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 27,
+  "existingCompared": 966,
+  "comparisons": 1978368,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:linear-equation-solving-signed-gap-from-two-trials",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1013,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1004,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

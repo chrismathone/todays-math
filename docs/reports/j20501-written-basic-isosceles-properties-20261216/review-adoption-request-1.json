@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 8,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-isosceles-exterior-record"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "f5ce1126a6e67826a28c8f4354eebd5017a0c547ee767e6d3784ef929871bf63",
+  "itemIds": [
+    "exam-study:3a1d90746af8918e64d5b524d2538c00"
+  ]
+}

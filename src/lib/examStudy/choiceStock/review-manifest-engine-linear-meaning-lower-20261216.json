@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T07:01:15.880Z",
+  "entries": [
+    {
+      "id": "mcq-stock-2422e12e2b981f3d96f7e8d86c70f8b24b06f6977e2cdfe2ec74aed31e1bdaa7",
+      "candidateDigest": "7d845b813d0476ab4c79e9673be519d0d2b18a766705f5a4704e77d4049cfcd0",
+      "proofDigest": "8215785f2b34cb70789b15071bffa59aedc350d0352450c273b5d57874918e85",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-3d67a28f35f476a8a5a38a44cec825141a811f422816cd33989fc9f3a1a3fcac",
+      "candidateDigest": "1acb73fc69e857ef7b5af263c45c95a9bbef559d29f6e78c9870a6eda4e210d7",
+      "proofDigest": "426439cce97f669079fe0e795291d9d77ebed344926c1751d194498616122561",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:one-term-deletion-keeps-linear-and-constant",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "86940057cfd35b21c154aff606bb928f1cfd30905d31eec819f1441394d6031c"
+}

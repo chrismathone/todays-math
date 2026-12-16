@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T17:32:35.556Z",
+  "entries": [
+    {
+      "id": "mcq-stock-26e8178a46dacc83819d5e78e11edbf0641605a55345ea776c14445ac78e77bc",
+      "candidateDigest": "ea30ddefcfe923a8e1940fb03a95dad80af49eaccc7d769e1e3055f8a94b3f0d",
+      "proofDigest": "f92c2402d62d0a2534d100d494cc7e3ee65a917f87f11a3d4e55b40e00fa1b89",
+      "unit": {
+        "id": "ee97d9ac-cab6-4152-b2c2-e1827e5efacd",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "평행사변형의 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:parallel-grid-area-ratio",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c0c16e129b70ef0b892e7a9fbc87e413c2586e5c326d436b1e1b80a4078f5731",
+      "candidateDigest": "a70ca18cae91ab6db5d098ff3a27a690ea2acfb1b1562d2d7b554bc20a8ecaa3",
+      "proofDigest": "d7caf7acb1159b6b9d7e7b364f18e7793ffbd6b3e5c101fa1802e16a2812d156",
+      "unit": {
+        "id": "ee97d9ac-cab6-4152-b2c2-e1827e5efacd",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "평행사변형의 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:exterior-rays-sss-parallelogram-angle",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "7b5cfb5cd9190b9adb4ae79a3e5c80732af3f53af75830a9bab67df20c261439"
+}

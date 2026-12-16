@@ -1,0 +1,8 @@
+{
+  "variants": 32,
+  "strictSVG": true,
+  "integerSourceCoordinates": true,
+  "defaultAndJitlessMatch": true,
+  "digest": "119c2546b3aacef5d42a5f02394ce50ca6c7581467449d3197d4ae8cf9c97358",
+  "runtimeOS": "macOS"
+}

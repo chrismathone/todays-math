@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "fd00b31d3f13ab35fd3e1c1e75c4d40bb2622820dda411dbaf0b32b3df6f38d5",
+    "counts": {
+      "reasoning-m1-basic-sector-area-share-to-angle": 4,
+      "reasoning-m1-basic-sector-radius-scale-from-arc": 3,
+      "reasoning-m1-lesson-equal-arc": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "26a38ed140858672a009e02b90573b47aa7498771a3112139fc01271762cb1a0",
+    "counts": {
+      "reasoning-m1-lesson-equal-arc": 4,
+      "reasoning-m1-basic-sector-radius-scale-from-arc": 3,
+      "reasoning-m1-basic-sector-area-share-to-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "bb3f633ec533a5b1c9bbeef84fbe1ec51beb75a861d68d5bf3b52f40ffa17eaf",
+    "counts": {
+      "reasoning-m1-lesson-equal-arc": 4,
+      "reasoning-m1-basic-sector-radius-scale-from-arc": 3,
+      "reasoning-m1-basic-sector-area-share-to-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "7a1f84547ebcc26384ee61cfcddd110144d365fdc7e6e0c8bfb81d592fa7be01",
+    "counts": {
+      "reasoning-m1-basic-sector-area-share-to-angle": 4,
+      "reasoning-m1-lesson-equal-arc": 3,
+      "reasoning-m1-basic-sector-radius-scale-from-arc": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "24fbd71be58ad20bb0b72cc8243966aeb0d4749a667d78b09dd61d77853df124",
+    "counts": {
+      "reasoning-m1-basic-sector-radius-scale-from-arc": 4,
+      "reasoning-m1-lesson-equal-arc": 3,
+      "reasoning-m1-basic-sector-area-share-to-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "920377747df44d27b4c079055840fb3812d175a21f913c87850736f557b86bc5",
+    "counts": {
+      "reasoning-m1-basic-sector-radius-scale-from-arc": 4,
+      "reasoning-m1-lesson-equal-arc": 3,
+      "reasoning-m1-basic-sector-area-share-to-angle": 3
+    }
+  }
+]

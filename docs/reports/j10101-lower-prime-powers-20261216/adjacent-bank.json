@@ -1,0 +1,521 @@
+{
+  "asOf": "2026-12-16T05:02:49.451Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J10101",
+      "section": "소수와 거듭제곱",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 16
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 53
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 102
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 75
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 54
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 66
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 7
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 257
+    },
+    {
+      "code": "J10102",
+      "section": "소인수분해",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 17
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 51
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 105
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 79
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 77
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 74
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 276
+    },
+    {
+      "code": "J10103",
+      "section": "공약수와 최대공약수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 7
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 20
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 94
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 60
+        },
+        {
+          "difficulty": "기본",
+          "format": "unknown",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 77
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 72
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 25
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 5
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 282
+    },
+    {
+      "code": "J10104",
+      "section": "공배수와 최소공배수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 7
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 71
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 64
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 57
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 52
+        },
+        {
+          "difficulty": "응용",
+          "format": "unknown",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 37
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 42
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 4
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 312
+    },
+    {
+      "code": "J10105",
+      "section": "최대공약수와 최소공배수의 활용",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 26
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 25
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 7
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 83
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 95
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 26
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 29
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 108
+    }
+  ]
+}

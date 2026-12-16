@@ -1,0 +1,23 @@
+{
+  "releaseCount": 595,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 29,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1083,
+  "comparisons": 2217984,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:linked-inputs-for-two-equations",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 126,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:area-equation-root-with-positive-remaining-sides",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 96,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

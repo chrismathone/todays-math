@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T17:51:05.945Z",
+  "unitCode": "J10604",
+  "totalLessonRowsCompared": 338,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-arc"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-lower-sector-perimeter-difference",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-lower-sector-exterior-chord-angle",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

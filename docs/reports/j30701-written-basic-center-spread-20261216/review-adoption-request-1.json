@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-spread-zero-and-both-sides"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "7acdb6a645a4ac14c9c4e1237a46e531f7e1a827585bd61b35cfa52c7e5b7c34",
+  "itemIds": [
+    "exam-study:be9cefb5407db36ae7ae822f0c503365"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "queriedAt": "2026-12-15T20:36:52.000Z",
+  "lesson": "J20201",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 9,
+    "pending": 1
+  },
+  "bankRowsCompared": 388,
+  "duplicates": [
+    {
+      "id": "mcq-stock-d7a1437404d8afa23378a6c221bd7f359814531193e2459584f5f8e44461d817",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-ba2e0fdf3e0ace445be88aa29fae4cb37e420df82bc9bc1dec61ddf6306dc875",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 33,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-d7a1437404d8afa23378a6c221bd7f359814531193e2459584f5f8e44461d817",
+        "signedBandShift": true,
+        "intervalFromTruthReports": false
+      },
+      {
+        "id": "mcq-stock-ba2e0fdf3e0ace445be88aa29fae4cb37e420df82bc9bc1dec61ddf6306dc875",
+        "signedBandShift": false,
+        "intervalFromTruthReports": true
+      }
+    ],
+    "matches": {
+      "signedBandShift": 0,
+      "intervalFromTruthReports": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중2:stock-largest-universal-margin-from-the-smallest-integer-gap"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중2:integer-shifts-that-fit-a-signed-band",
+      "attempts": 1024,
+      "comparedTo": 388,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중2:recover-interval-from-universal-and-existential-reports",
+      "attempts": 1024,
+      "comparedTo": 388,
+      "hits": 0
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T19:15:37.826Z",
+  "unitCode": "J20202",
+  "totalLessonRowsCompared": 380,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-access-negative-direction"
+  ],
+  "families": [
+    {
+      "familyId": "reasoning-m2-basic-inequality-endpoint-inclusion",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0
+    },
+    {
+      "familyId": "reasoning-m2-basic-inequality-translate-both-sides",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0
+    }
+  ]
+}

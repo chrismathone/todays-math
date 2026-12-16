@@ -1,0 +1,53 @@
+{
+  "representativePreparation": {
+    "replay": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "generationDigest": "11e8cb9a09160de6194f9f17c68520ee291efabc130167ae10a4938960e28664",
+        "contentDigest": "e45b5128007e7c9f510d718bd6f7378704f92a893285533ea449a21143b547a0",
+        "rowDigest": "c098005fe9ca76cfb79f666d55414c3e3a14fd14845e34e0b9e81909fab80df3",
+        "stockId": "reasoning:ca50ff44a4cdd645882c4b4f6177091db3bd9e6dda46b861b4c774be7da76f1d"
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "generationDigest": "7f06f6bd56cf4659be0d4ed00883611cf10faa6fc5e7f690fa427cd6bd3c4366",
+        "contentDigest": "68d5b3f0533fa86ce3ca49531a83a06a24c2c42bb82f356b6e033a6a2b587945",
+        "rowDigest": "535b005fc30d095a7c6f6f7c4aa8e0c3a208d9df046745c69e3643b64f8e5765",
+        "stockId": "reasoning:0d7fac6b2976001497faddaf69746386148242c98026de2f3fe060b21ea4aed1"
+      }
+    ],
+    "digest": "5f7f5687341217ad9e67ee1c1df7ba3581fdcd055ef1a2047e5b4f88354780dd"
+  },
+  "isolation": {
+    "store": "in-memory PGlite",
+    "nonDirectorStatus": 403,
+    "requests": [
+      {
+        "grade": "중1",
+        "first": {
+          "created": 1,
+          "existing": 0
+        },
+        "retry": {
+          "created": 0,
+          "existing": 1
+        },
+        "pending": 1,
+        "eligible": 0
+      },
+      {
+        "grade": "중1",
+        "first": {
+          "created": 1,
+          "existing": 0
+        },
+        "retry": {
+          "created": 0,
+          "existing": 1
+        },
+        "pending": 1,
+        "eligible": 0
+      }
+    ]
+  }
+}

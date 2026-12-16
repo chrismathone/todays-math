@@ -1,0 +1,21 @@
+{
+  "releaseCount": 529,
+  "writtenReleaseCompared": 7,
+  "existingCompared": 212,
+  "comparisons": 434176,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중2:integer-shifts-that-fit-a-signed-band",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 967,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중2:recover-interval-from-universal-and-existential-reports",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 695,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

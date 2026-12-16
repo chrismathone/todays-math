@@ -1,0 +1,101 @@
+{
+  "lessonCode": "J30702",
+  "manifestVersion": "exam-study-manifest-cb762b11bd8393940342ed4d",
+  "coverage": [
+    {
+      "id": "reasoning-m3-scatter-minimum-deletion",
+      "difficulty": "심화중",
+      "verifiedCases": 24,
+      "branches": {
+        "같은 점을 포함한 두 위반": 12,
+        "서로 겹치지 않는 두 위반": 12
+      },
+      "seeds": [
+        {
+          "seed": 20261215,
+          "branch": "같은 점을 포함한 두 위반",
+          "stockId": "reasoning:f5f0b3c6d746b3e0ab3bc9caaf0356d9610a9241c4e37be7e190356406955967",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화중",
+          "familyVersion": "1-6435c6aa5a85",
+          "contentDigest": "dd5086d1331e8b206a04a7309bf6ab6f9b9ad69a36a371a267548ebcdc3de0f1"
+        },
+        {
+          "seed": 20261216,
+          "branch": "서로 겹치지 않는 두 위반",
+          "stockId": "reasoning:e7c784ed35399bcb3cfebfbeb272a8c65b9e7ee608d7ef1f1d78565a75094fde",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화중",
+          "familyVersion": "1-6435c6aa5a85",
+          "contentDigest": "4af171bfa06f906e983440d54f4b97001020fc28d8479ee5751a434d93d18b8f"
+        },
+        {
+          "seed": 20261217,
+          "branch": "같은 점을 포함한 두 위반",
+          "stockId": "reasoning:4d4856c7b44e471684965514b04e1ccf820e18735d260dab529d2e60b48b480c",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화중",
+          "familyVersion": "1-6435c6aa5a85",
+          "contentDigest": "4c555190ae21d8b00aefce26ef109ba4453258d010c042ba9339cc71aa5c074c"
+        },
+        {
+          "seed": 20261218,
+          "branch": "서로 겹치지 않는 두 위반",
+          "stockId": "reasoning:52c34702bf74fbd2e9a823a5a7f8c0d81f2a2b25e577aad60b43756f37b55241",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화중",
+          "familyVersion": "1-6435c6aa5a85",
+          "contentDigest": "423a04969bdcc5ef66e9729786839dc50ba1b8cee7fe73d9417ad4f7ff3d724b"
+        }
+      ]
+    },
+    {
+      "id": "reasoning-m3-scatter-minimum-strip",
+      "difficulty": "심화상",
+      "verifiedCases": 36,
+      "branches": {
+        "한 기울기와 정수 중앙값 하나": 12,
+        "한 기울기에서 양옆 정수 둘": 12,
+        "두 기울기가 같은 최소 거리": 12
+      },
+      "seeds": [
+        {
+          "seed": 20261215,
+          "branch": "한 기울기와 정수 중앙값 하나",
+          "stockId": "reasoning:9e3ee3f4e4f0f1a331f5277a7905ff212f136f519184936d5c887cd74acad94f",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화상",
+          "familyVersion": "1-e0a80470b3fc",
+          "contentDigest": "253851c73da8e7c344147f2c671700f0f7db45ae0ef52d8a9fc290edf23cdf84"
+        },
+        {
+          "seed": 20261216,
+          "branch": "한 기울기에서 양옆 정수 둘",
+          "stockId": "reasoning:3347e30c9e39266683fa533a4d29554d8c075553301325b3ee7579e0233d6115",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화상",
+          "familyVersion": "1-e0a80470b3fc",
+          "contentDigest": "ec1b4bdb38d723253366a7b6a25466361227b0fd46d36c300110ab24a03650ba"
+        },
+        {
+          "seed": 20261217,
+          "branch": "두 기울기가 같은 최소 거리",
+          "stockId": "reasoning:d34a293e9856846d3117aa63672b128dfdb86e59b528fc652fc7cdceb4f546c1",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화상",
+          "familyVersion": "1-e0a80470b3fc",
+          "contentDigest": "6d9008d05d6a91fc30fcda47e182d8969d13583eb8468d825581d42a2b4df2c6"
+        },
+        {
+          "seed": 20261218,
+          "branch": "한 기울기와 정수 중앙값 하나",
+          "stockId": "reasoning:9e36cf4e0df3716ea5806e9da99ccb555f01578fa8b6452f715e260b27087163",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "difficulty": "심화상",
+          "familyVersion": "1-e0a80470b3fc",
+          "contentDigest": "1efa70d8e0c7bc607c395c1f0751b5a8a6629d08c34e3cbb56d8732d2e7dd9b8"
+        }
+      ]
+    }
+  ]
+}

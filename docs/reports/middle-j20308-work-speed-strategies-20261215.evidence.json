@@ -1,0 +1,328 @@
+{
+  "base": "db86c93c9b0d4783feb1c191c4f7e34fcf1cee89",
+  "unit": {
+    "lessonId": "J20308",
+    "grade": "중2",
+    "section": "연립방정식의 활용(일, 속력)",
+    "difficulty": "심화상",
+    "format": "객관식",
+    "productionEligibleProvided": 0,
+    "pendingReviewProvided": 3
+  },
+  "generation": {
+    "seeds": [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54, 79,
+      302, 20261215, 2147483647
+    ],
+    "requestedCount": 10,
+    "maxPerFamily": 4,
+    "matchedLegacyResponses": 48,
+    "baselineSha256": {
+      "default": "119a785c263bd4949409b046bdafb355bd1b9be21d102cf06786d75e0da644ef",
+      "preferDistinctFamilies": "0a091314bd8106dd9e6aefa239791a5e9e791dc4b95ee7643177cb0e735351f4"
+    },
+    "newResponseSha256": {
+      "default": "08b1a82ba87426961156317ca8560f64aaa7ab087271d2e9049e806d644a9d42",
+      "preferDistinctFamilies": "0c9aeb67c4eb308aaaa4a5bbc902b1108e408893907b12548f145959537b8b30"
+    },
+    "sampleResponses": {
+      "before": [
+        {
+          "seed": 1,
+          "digest": "c274a5a3ba13420357a99d95bdfff6d11a76563eb87b0751346fc75c370674ba",
+          "counts": {
+            "mcq:중2:two-pumps-fill-then-drain": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "bd47042397579ce623b2289f1d35e93e362a55400470493991ca529a5e483157",
+          "counts": {
+            "mcq:중2:two-pumps-fill-then-drain": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "07412263a066d46b26a2b29e61fae7234c6b1d5011669a6df5e4b20f634423ab",
+          "counts": {
+            "mcq:중2:two-pumps-fill-then-drain": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "669d633fb67479438eb301427ecf6b087b76c7110db5a7c7d8c6ee6fa0960ef8",
+          "counts": {
+            "mcq:중2:two-pumps-fill-then-drain": 4
+          }
+        }
+      ],
+      "after": [
+        {
+          "seed": 1,
+          "digest": "8a4979edd9047d68be2e7a781f1059820c873cdc36bfc51219a5465f6abf1443",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 3,
+            "mcq:중2:returning-runner-second-meeting": 3,
+            "mcq:중2:two-pumps-fill-then-drain": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "631bb4c17f0bbaf0f15ffd9f371373822b4d9dc0f595873b38f7f4f8352ea861",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 4,
+            "mcq:중2:returning-runner-second-meeting": 3,
+            "mcq:중2:two-pumps-fill-then-drain": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "2f2ae96d9525804fd1f20f7b82f8ab3cabafafc04deaf7d8908e74937e0d38d2",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 3,
+            "mcq:중2:returning-runner-second-meeting": 4,
+            "mcq:중2:two-pumps-fill-then-drain": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "b00ecef6cf82656bbfed12d13d916d1481a8125c2689e1cd7ae22dbc3cc05722",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 3,
+            "mcq:중2:returning-runner-second-meeting": 4,
+            "mcq:중2:two-pumps-fill-then-drain": 3
+          }
+        }
+      ],
+      "after-balanced": [
+        {
+          "seed": 1,
+          "digest": "8e31b388ba433d450d2bc0d686772e11cee6d32b1449da677aa5977a2f275e18",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 3,
+            "mcq:중2:returning-runner-second-meeting": 3,
+            "mcq:중2:two-pumps-fill-then-drain": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "a5c69cb8e0f0b475079d9e765464130207a297af7679bf2d42fac98062bd99a6",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 4,
+            "mcq:중2:returning-runner-second-meeting": 3,
+            "mcq:중2:two-pumps-fill-then-drain": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "82b373f26003a3ed5ac6fc220358f21980d393fa37ed3ba13788f6abe1fb74fe",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 3,
+            "mcq:중2:returning-runner-second-meeting": 4,
+            "mcq:중2:two-pumps-fill-then-drain": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "4658e665ffd960e6de07101222534e5b4a13a075cc83afaf29b86d5e4595a276",
+          "counts": {
+            "mcq:중2:cable-inspection-backlog": 3,
+            "mcq:중2:returning-runner-second-meeting": 4,
+            "mcq:중2:two-pumps-fill-then-drain": 3
+          }
+        }
+      ]
+    }
+  },
+  "verification": {
+    "releaseCount": 473,
+    "writtenReleaseCompared": 6,
+    "existingCompared": 169,
+    "comparisons": 346112,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중2:cable-inspection-backlog",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 935,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중2:returning-runner-second-meeting",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 330,
+        "rejectedWrongChoices": 4096
+      }
+    ],
+    "independentTimingExamples": 512,
+    "regressionTestsPassed": 300
+  },
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 22,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 23,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 23,
+      "session": null
+    }
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-47ad73fda84611a0ab60405a444eb76a4bd96749ae4306d0938cc0f14ffb2321",
+        "unit": {
+          "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(일, 속력)"
+        },
+        "familyKey": "mcq:중2:cable-inspection-backlog",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "c4ec682e7235de70332ecf3628317eb6e6ca6f8a7d735d14a1051dac3cbea856",
+        "proofDigest": "e5c6c4d637b91a1910f4ad726bcc2e7d49c0a3ef36483e7d2af1dcfd3d084589",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-f2ad88750d171e892cbb7f344b117913889982c6bff112b3e3d52d0cdc4714a9",
+        "unit": {
+          "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(일, 속력)"
+        },
+        "familyKey": "mcq:중2:returning-runner-second-meeting",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "54c0eb4f0125b3cb626ad0be5006bf0482d59c37deb62b9d245eac8d3050b55a",
+        "proofDigest": "1345e6cf7ebe9fa8a5648acfaafec424ed217d9b02b9d50298a8b426dfc8d1e8",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "635e5dfe63672b8b27b73697f20ad73a92d3fcea2f96151a7b99a8561074d427"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "635e5dfe63672b8b27b73697f20ad73a92d3fcea2f96151a7b99a8561074d427",
+    "items": [
+      {
+        "id": "mcq-stock-47ad73fda84611a0ab60405a444eb76a4bd96749ae4306d0938cc0f14ffb2321",
+        "candidateDigest": "c4ec682e7235de70332ecf3628317eb6e6ca6f8a7d735d14a1051dac3cbea856",
+        "proofDigest": "e5c6c4d637b91a1910f4ad726bcc2e7d49c0a3ef36483e7d2af1dcfd3d084589"
+      },
+      {
+        "id": "mcq-stock-f2ad88750d171e892cbb7f344b117913889982c6bff112b3e3d52d0cdc4714a9",
+        "candidateDigest": "54c0eb4f0125b3cb626ad0be5006bf0482d59c37deb62b9d245eac8d3050b55a",
+        "proofDigest": "1345e6cf7ebe9fa8a5648acfaafec424ed217d9b02b9d50298a8b426dfc8d1e8"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-47ad73fda84611a0ab60405a444eb76a4bd96749ae4306d0938cc0f14ffb2321",
+        "unit": {
+          "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(일, 속력)"
+        },
+        "familyKey": "mcq:중2:cable-inspection-backlog",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "c4ec682e7235de70332ecf3628317eb6e6ca6f8a7d735d14a1051dac3cbea856",
+        "proofDigest": "e5c6c4d637b91a1910f4ad726bcc2e7d49c0a3ef36483e7d2af1dcfd3d084589",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$40\\,\\mathrm{m}$",
+        "rejectedChoiceMarks": ["①", "②", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "같은 전선에 대한 생산 완료량과 검사 완료량이 같다는 조건으로 두 속력의 비를 잡고, 작업 중 아직 검사하지 못한 길이에서 두 속력을 복원한다."
+        ]
+      },
+      "body": {
+        "unitId": "c967065d-b309-4431-9d15-f6b12671ee6a",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "한 공장에서 생산기가 만든 전선을 다른 기계가 같은 순서로 검사한다. 두 기계는 각자 일정한 속력으로 작동한다. 생산을 시작한 지 $8$분에 검사기가 작동하기 시작했다. 생산 시작 후 $21$분에 아직 검사하지 못한 전선이 $55\\,\\mathrm{m}$ 있었다. 생산기는 생산 시작 후 $24$분에 멈췄고, 검사기는 생산 시작 후 $26$분에 만들어진 전선을 모두 검사하고 멈췄다. 검사기는 이미 만들어진 전선만 검사할 수 있으며 작동을 시작한 뒤에는 끝날 때까지 쉬지 않았다. 생산기가 멈춘 순간, 아직 검사하지 못한 전선의 길이는?\n\n① $30\\,\\mathrm{m}$\n② $70\\,\\mathrm{m}$\n③ $40\\,\\mathrm{m}$\n④ $110\\,\\mathrm{m}$\n⑤ $55\\,\\mathrm{m}$",
+        "answer": "③",
+        "solution": "생산기와 검사기가 분당 처리하는 전선의 길이를 미터 단위로 각각 $x,y$라 하자. 생산기는 $24$분간 전선을 만들었고, 검사기는 $26-8=18$분간 그 전선을 모두 검사했다. 전체 길이는 같으므로 $24x=18y$이다. 양변을 $6$으로 나누면 $4x=3y$이므로 $x=3k$, $y=4k$로 놓을 수 있다.\n\n생산 시작 후 $21$분에는 검사기가 $21-8=13$분 동안 작동했다. 이때 아직 검사하지 못한 길이는 그때까지 생산한 길이에서 검사한 길이를 뺀 것이다. 따라서 $21x-13y=55$이다. 대입하면 $(21\\times3-13\\times4)k=55$이고, $11k=55$에서 $k=5$이다. 생산기는 분당 $15\\,\\mathrm{m}$, 검사기는 분당 $20\\,\\mathrm{m}$를 처리한다.\n\n생산이 멈추고 나면 검사기는 그때까지 남은 전선만 검사한다. 남은 검사 시간은 $26-24=2$분이고 이 동안 매분 $20\\,\\mathrm{m}$를 검사하므로, 생산기가 멈춘 순간의 미검사 길이는 $2\\times20=40\\,\\mathrm{m}$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-f2ad88750d171e892cbb7f344b117913889982c6bff112b3e3d52d0cdc4714a9",
+        "unit": {
+          "id": "c967065d-b309-4431-9d15-f6b12671ee6a",
+          "grade": "중2",
+          "chapter": "3. 방정식",
+          "section": "연립방정식의 활용(일, 속력)"
+        },
+        "familyKey": "mcq:중2:returning-runner-second-meeting",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "54c0eb4f0125b3cb626ad0be5006bf0482d59c37deb62b9d245eac8d3050b55a",
+        "proofDigest": "1345e6cf7ebe9fa8a5648acfaafec424ed217d9b02b9d50298a8b426dfc8d1e8",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$186\\,\\mathrm{m}$",
+        "rejectedChoiceMarks": ["①", "②", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "돌아서기 전에는 서로를 향해 이동한 거리의 합을, 돌아선 뒤에는 되돌아간 거리를 빼서 얻은 위치를 식으로 나타낸다."
+        ]
+      },
+      "body": {
+        "unitId": "c967065d-b309-4431-9d15-f6b12671ee6a",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "길이가 $432\\,\\mathrm{m}$인 곧은 길의 양 끝에서 가와 나가 서로를 향해 동시에 출발했다. 가와 나는 각자 일정한 속력으로 달린다. 가는 출발점에서 $298\\,\\mathrm{m}$ 떨어진 표지에 도착하자마자 속력을 바꾸지 않고 자기 출발점 쪽으로 돌아섰다. 나는 방향을 바꾸지 않았다. 두 사람은 가가 표지에 도착하기 전인 출발 후 $54$초에 처음 만났다. 가가 돌아선 뒤, 두 사람이 다시 만난 것은 출발 후 $1$분 $22$초였다. 두 번째로 만난 곳은 가의 출발점에서 얼마나 떨어져 있는가?\n\n① $84\\,\\mathrm{m}$\n② $298\\,\\mathrm{m}$\n③ $186\\,\\mathrm{m}$\n④ $270\\,\\mathrm{m}$\n⑤ $246\\,\\mathrm{m}$",
+        "answer": "③",
+        "solution": "가와 나가 1초에 달리는 거리를 미터 단위로 각각 $x,y$라 하자. 처음 만날 때는 두 사람이 서로를 향해 달렸으므로 두 이동 거리의 합이 길 전체의 길이이다. 따라서 $54x+54y=432$이고, 양변을 $54$로 나누면 $x+y=8$이다.\n\n두 번째로 만난 때는 출발 후 $60+22=82$초이다. 가는 표지까지 $298\\,\\mathrm{m}$를 달렸으므로 되돌아온 거리는 전체 이동 거리에서 이를 뺀 $(82x-298)\\,\\mathrm{m}$이다. 따라서 가의 출발점을 기준으로 두 번째 만난 곳까지는 $298-(82x-298)=596-82x$ 미터이다. 나는 반대쪽 끝에서 계속 다가왔으므로 같은 거리를 $432-82y$ 미터로 나타낼 수 있다.\n\n두 식이 나타내는 위치가 같으므로 $596-82x=432-82y$이다. 정리하면 $82(x-y)=164$에서 $x-y=2$이다. 이 식과 $x+y=8$을 더하면 $2x=10$이므로 $x=5$이고, $y=8-5=3$이다. 따라서 두 번째 만난 곳은 가의 출발점에서 $432-82\\times3=186\\,\\mathrm{m}$ 떨어져 있다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}

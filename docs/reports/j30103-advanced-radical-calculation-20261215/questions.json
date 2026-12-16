@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T12:38:58.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-391a22b3a621d46f1e19247c9357d7665950f2b004bf31775d90bc9f772f0a96",
+      "unitId": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+      "grade": "중3",
+      "chapter": "1. 실수와 그 계산",
+      "lesson": "근호를 포함한 식의 계산",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:bounded-radical-quotient-across-a-sign-change",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:bounded-radical-quotient-across-a-sign-change",
+      "seed": 837675363,
+      "variant": 0,
+      "question": "$-22\\le n\\le 22$인 정수 $n$에 대하여 $F(n)=\\dfrac{n-\\sqrt{125}}{n-\\sqrt{245}}$이다. $\\dfrac12< F(n)\\le 2$를 만족하는 $n$은 몇 개인가?",
+      "choices": [
+        "$40$",
+        "$29$",
+        "$31$",
+        "$2$",
+        "$36$"
+      ],
+      "answer": "③",
+      "correctChoice": "$31$",
+      "solution": "$\\sqrt{125}=5\\sqrt{5}$, $\\sqrt{245}=7\\sqrt{5}$이다. $\\sqrt{5}$는 무리수이므로 정수 $n$에서 분모 $n-7\\sqrt{5}$는 $0$이 아니다. 분자를 $(n-7\\sqrt{5})+2\\sqrt{5}$로 쓰면 $F(n)=1+\\dfrac{2\\sqrt{5}}{n-7\\sqrt{5}}$이다.\n\n분모가 음수이면 $F(n)<1$이라 상한 $2$는 항상 만족한다. $\\dfrac12< F(n)$의 양변에 음수인 $2(n-7\\sqrt{5})$를 곱하면 부등호 방향이 바뀌어 $n-7\\sqrt{5}>2(n-5\\sqrt{5})$이다. 정리하면 $n< 3\\sqrt{5}$이다. 이 경계는 $7\\sqrt{5}$보다 작아 분모가 음수인 범위에 있다.\n\n분모가 양수이면 $F(n)>1$이라 하한 조건은 항상 만족한다. $F(n)\\le2$의 양변에 양수인 분모를 곱하면 $n-5\\sqrt{5}\\le 2(n-7\\sqrt{5})$이므로 $n\\ge 9\\sqrt{5}$이다. 이 경계는 $7\\sqrt{5}$보다 커서 분모가 양수인 범위에 있다.\n\n왼쪽 경계를 정수와 비교한다. $6^2=36<45<49=7^2$이므로 $6<3\\sqrt{5}<7$이다. 따라서 정수 $n$은 $6$ 이하이다. 오른쪽 경계도 정수와 비교한다. $20^2=400<405<441=21^2$이므로 $20<9\\sqrt{5}<21$이다. 따라서 정수 $n$은 $21$ 이상이다. 주어진 범위에서 $-22$부터 $6$까지 $29$개, $21$부터 $22$까지 $2$개이므로 합하면 $31$개이다.",
+      "difficultyBasis": [
+        "분수를 1과 비교한 뒤 분모의 두 부호에서 실제로 남는 부등식을 각각 풀고, 근호 경계를 정수 범위로 바꾼다."
+      ]
+    },
+    {
+      "id": "mcq-stock-4ef33638557c80bb236342a1571fcc4432410085ab63f4200de091859674c676",
+      "unitId": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+      "grade": "중3",
+      "chapter": "1. 실수와 그 계산",
+      "lesson": "근호를 포함한 식의 계산",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:radical-cancellation-and-integer-value-of-pair",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:radical-cancellation-and-integer-value-of-pair",
+      "seed": 1528804874,
+      "variant": 0,
+      "question": "자연수 $x,y$가 $x+y\\le 83$을 만족한다. $x\\sqrt{50}-y\\sqrt{32}+\\sqrt{2}+\\dfrac{x+y-34}{2}$의 값이 음이 아닌 정수가 되는 순서쌍 $(x,y)$의 첫째 수 $x$를 모두 더한 값은?",
+      "choices": [
+        "$38$",
+        "$54$",
+        "$69$",
+        "$76$",
+        "$150$"
+      ],
+      "answer": "③",
+      "correctChoice": "$69$",
+      "solution": "근호를 정리하면 주어진 식은 $(5x-4y+1)\\sqrt{2}+\\dfrac{x+y-34}{2}$이다. 식의 값이 정수라면 마지막 분수를 뺀 값도 유리수이다. 이때 $\\sqrt{2}$의 계수가 $0$이 아니면, 분수를 뺀 값을 그 정수 계수로 나누어 무리수 $\\sqrt{2}$를 유리수로 나타내게 된다. 따라서 $5x-4y+1=0$이어야 한다.\n\n$t=y-x$라 놓으면 $x+1=4t$이고 $x=4t-1$, $y=x+t=5t-1$이다. 정수 $t$가 $0$ 이하이면 $x\\le-1<0$이다. $t\\ge1$이면 $x\\ge 4-1=3>0$이고 $y=x+t>0$이므로 두 수 모두 자연수이다. $x+y=9t-2$이므로 $x+y\\le 83$에서 $9t\\le 85=9\\times 9+4$이고 $0<4<9$이므로 정수 $t$는 $9$ 이하이다.\n\n남은 분수는 $\\dfrac{9t-2-34}{2}=\\dfrac{9(t-4)}{2}$이다. $9$와 $2$는 서로소이므로 이 값이 음이 아닌 정수가 되려면 $t-4$의 값이 $0$ 또는 $2$의 양의 배수여야 한다. $t\\le 9$도 적용하면 가능한 $t$는 $4, 6, 8$이다. 이때의 $x$는 $15, 23, 31$이므로 구하는 합은 $15+23+31=69$이다.",
+      "difficultyBasis": [
+        "무리수 항의 계수를 없애 두 자연수를 차 하나로 나타내고, 남은 유리수 부분이 음이 아닌 정수가 되는 경우만 고른다."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:overlap-subtotal-from-signed-total",
+      "answer": -2,
+      "denominator": 3,
+      "oneDailyRecord": [
+        "6",
+        "0",
+        "-2/3",
+        "0",
+        "-20/3",
+        "0"
+      ],
+      "withoutLowerDirection": [
+        -10,
+        -2
+      ],
+      "withoutEitherIntervalReport": [
+        -2,
+        -1
+      ]
+    },
+    {
+      "familyId": "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums",
+      "answer": -4,
+      "denominator": 5,
+      "oneMixedList": [
+        "6/5",
+        "-2/5",
+        "6/5",
+        "-2/5"
+      ],
+      "withoutSign": [
+        -12,
+        -4
+      ],
+      "withoutMagnitudeSum": [
+        -5,
+        -4
+      ],
+      "withoutSignedSum": [
+        -5,
+        -4
+      ]
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "overlap-subtotal-from-signed-total": 181,
+    "negative-subtotal-from-magnitude-and-signed-sums": 179
+  }
+}

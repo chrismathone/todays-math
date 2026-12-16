@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 42,
+  "legacyCandidatesReplayed": 469,
+  "frozenCandidatesInTargetLesson": 4,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-30fad14f1fbae9c81ea010798ca07ca07eea0f40c6978357e8c78fa7b17a008d",
+      "candidateDigest": "19faff0f2bb6e670a5fa81ae85f26f959b1184805e97a3bcff80c95147ae47d1",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-1a16633afc82dfc6bad6d8607d2b7670243606967a1f8b16a6072258c4eddc93",
+      "candidateDigest": "d1d2551aea4896c2bc16ecd32913542470ff0896470db42286bec4fae08b020c",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "해가 특수한 연립방정식",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "해가 특수한 연립방정식",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}

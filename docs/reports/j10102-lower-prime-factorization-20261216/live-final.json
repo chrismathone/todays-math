@@ -1,0 +1,67 @@
+{
+  "queriedAt": "2026-12-16T05:41:15.375Z",
+  "lesson": "J10102",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 1
+  },
+  "bankRowsCompared": 474,
+  "rowsByDifficulty": {
+    "연산": 68,
+    "기본": 187,
+    "응용": 157,
+    "심화하": 28,
+    "심화중": 7,
+    "심화상": 27
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-569df7a4368e98b823c270e1743b212f2f082607a3d89b2bfe7d39e9eeb7fb42",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-d6116c5b4dc734ca4ad27bcdf9729a5a885550ee6775f5085878cf6e460688e4",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 474,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-569df7a4368e98b823c270e1743b212f2f082607a3d89b2bfe7d39e9eeb7fb42",
+        "divisorCountGrowthEquality": true,
+        "minimalFactorSwap": false
+      },
+      {
+        "id": "mcq-stock-d6116c5b4dc734ca4ad27bcdf9729a5a885550ee6775f5085878cf6e460688e4",
+        "divisorCountGrowthEquality": false,
+        "minimalFactorSwap": true
+      }
+    ],
+    "matches": {
+      "divisorCountGrowthEquality": 0,
+      "minimalFactorSwap": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:stock-prime-exponents-square-and-cube-quotients"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:divisor-growth-equality-recovers-prime-exponents",
+      "attempts": 1024,
+      "comparedTo": 474,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:minimum-prime-factor-swaps-to-equalize",
+      "attempts": 1024,
+      "comparedTo": 474,
+      "hits": 0
+    }
+  ]
+}

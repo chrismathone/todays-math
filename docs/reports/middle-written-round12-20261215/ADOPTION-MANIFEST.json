@@ -1,0 +1,286 @@
+{
+  "manifestVersion": "exam-study-manifest-0541cacfeef68fedda009c49",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-tangent-secant-two-distances"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "8307dd8de2efe753fd7bdacaf7fa6bcb1579894e80f80659947278e55c5a83ee",
+        "itemIds": [
+          "exam-study:a275bcfa880adec652af4ff157e53bda"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:c1adf710af79ecbe8d5101b1a74e803443bf74f2f0a390a3e3310429809b30e1",
+          "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+          "difficulty": "심화중",
+          "familyVersion": "1-67ad948c178e",
+          "contentDigest": "7404c75d57d51c3a32080a8d3d9f51b0fd863d5b405bd506780b0237bca128d4"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-tangent-secant-two-distances"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "18a511fe7b403d0fd5f75b37f85b6405eeb527f978caed2c5bdf5f5c5c6fdf8a",
+        "itemIds": [
+          "exam-study:deec53cb93f4cfb567baa8332f614a44"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-parallel-bases-leg-projection-options"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "a15e1b935b28f7d3754c9738b36fbb159effef2b156ff0de83738bb552ba0b73",
+        "itemIds": [
+          "exam-study:681135ea94d4ec53736b2816a95e9a02"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:cbfc970cffd176741a1752d0e293eea3aff163e16714cff0d32c45a75386dd04",
+          "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+          "difficulty": "심화중",
+          "familyVersion": "1-1d1e0e7f0e78",
+          "contentDigest": "ef2d9dde114828d444d8e7012696527490267f47f0f949507150f77b2458f131"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-parallel-bases-leg-projection-options"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "e0741f3eeab8848e003129d6240ba9cb5aa203ebd60e82b3b5ed9850e39acc46",
+        "itemIds": [
+          "exam-study:41c8d30cf5c514ef93fa7af86bf9cb07"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-two-circles-tangents-opposite-ends"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "a6491910a5a011d46cea49159feca779df44cae06d75bbcef215d350437e518b",
+        "itemIds": [
+          "exam-study:fcd11c9387c4ff9e6db2acfe31677e47"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:eadd4c259fc4bae4f4c6e7c1017848d9297e01e3d2f5ef80f656a05cb096a599",
+          "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+          "difficulty": "심화중",
+          "familyVersion": "1-79447514b671",
+          "contentDigest": "b16edd2e05a967ec68a365f043da262379da11a3420778976264d303c0a8dfb6"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-two-circles-tangents-opposite-ends"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "4284c96017c5bed1961761f4857130f3adab5ea4814a1f165aefe7ab0c76578f",
+        "itemIds": [
+          "exam-study:94a329fb9ca999b6691956e5d24dc911"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-diameter-diagonals-two-leg-assignments"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "68cafc7d2ba4a52ecc1774f721e6e08f4303041a35685ffeed5ec4008ac7042f",
+        "itemIds": [
+          "exam-study:07d15583a49e8d2e7f4cd01d7b51bf7e"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:57e5b69eceafb092e838737431755406988aa7defeab69de4b5bc28547ad3196",
+          "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+          "difficulty": "심화상",
+          "familyVersion": "1-bec81c28e796",
+          "contentDigest": "344d1685934f8dae9d5ced582762c4bdc97fc7518e173a6efd03d2951d1c76bb"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-diameter-diagonals-two-leg-assignments"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "730799da43359158632ea7d9aa38ec9477344722d3c3ef10052a74cc97406299",
+        "itemIds": [
+          "exam-study:e0b29411eea58a97f2daf85db152a5b3"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-three-feet-two-diameter-circles"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "c5e798292b9fb48f10e7ffb70213b2dec4bd7349438ef843187c48ca9c6ec39c",
+        "itemIds": [
+          "exam-study:3225493c35cfa59279357e90d4a363f9"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:bd2f3a2294a4dcd7a30d5ebd4bc05dbfebaf21fe00525f49cf048cc789959e5f",
+          "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+          "difficulty": "심화상",
+          "familyVersion": "1-898a2382caf6",
+          "contentDigest": "4ae9512da95d8b3c0059241aa0fad2fe0359303ecc7222970b539c8eede861ee"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-three-feet-two-diameter-circles"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "9765b414ddbfcb17f2a155ecdbc905a8a7793c0e281185bfece4277637587c4c",
+        "itemIds": [
+          "exam-study:bff7ab92af2f597360219019f2d90f9b"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-three-corner-circles-common-point"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "b0a2c61dc5ced5e00d70703af51b21cb0e1ac40e5c9dba5604163bbedcdce829",
+        "itemIds": [
+          "exam-study:f73d89e05746927a524f1ac59b51bf20"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:0bbb27de94180a380b491c6e06a4f6726e30e38dd170d07b45809a433e67a271",
+          "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+          "difficulty": "심화상",
+          "familyVersion": "1-1799eb557f83",
+          "contentDigest": "e02dd9e6fce5e3f96788c3e05434f32ac80e3e21b9b6a89996052685b87f21ae"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-cyclic-three-corner-circles-common-point"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "4d6fdeaaf4419432b0e5c0199ceb358f98eb49c7192496e7d9ca51e4ccfb145c",
+        "itemIds": [
+          "exam-study:fa5a9c53c3998a369179b65157d38058"
+        ]
+      }
+    }
+  ]
+}

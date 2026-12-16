@@ -1,0 +1,22 @@
+{
+  "releaseCount": 563,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "existingCompared": 1152,
+  "comparisons": 2359296,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 521,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:common-multiple-restore-from-two-prime-multiplications",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 201,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

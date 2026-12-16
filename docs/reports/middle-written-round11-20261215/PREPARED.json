@@ -1,0 +1,278 @@
+{
+  "release": {
+    "written": 1031,
+    "choice": 387,
+    "signature": "1e3c40e13a258f4a40d0dc0ddfc027bbbf8c1840bf8d9363723af29d84a3af49",
+    "relevantWritten": 102,
+    "priorWritten": 96,
+    "newestChoice": 12,
+    "newestChoiceLessons": [
+      "중1::3. 방정식::일차방정식의 활용(거리, 속력, 시간)",
+      "중1::3. 방정식::일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "중2::3. 방정식::연립방정식의 활용(수, 평균, 나이)",
+      "중2::3. 방정식::해가 특수한 연립방정식",
+      "중3::7. 통계::대푯값과 산포도",
+      "중3::7. 통계::산점도와 상관관계"
+    ],
+    "newestChoiceManifestDigest": "d38a13459d55d3455f1e7b4580b1d6f6145e9d8d2cc33ec41f5c43b742c73ae4"
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-inscribed-two-leg-diameters-second-intersection",
+      "id": "reasoning:8ee1f92ad9fed796b02858b0c50d44109a7fc1516ac335a34c93021a65269e07",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "삼각형",
+          "90",
+          "지름으로 하는 원.*지름으로 하는 원"
+        ],
+        [
+          "제외하고 만나는 점",
+          "거리"
+        ],
+        [
+          "두 원",
+          "AB",
+          "AC"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-exterior-bisector-arc-endpoint",
+      "id": "reasoning:81cb070e51dcc04247a3607bb06762dd65a9731f5f280ee7d89976e0529377b9",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "내각의 이등분선",
+          "외각의 이등분선",
+          "다시 만나는 점"
+        ],
+        [
+          "호.*어디에",
+          "EBA"
+        ],
+        [
+          "외각",
+          "원과 다시 만나는 점",
+          "세 꼭짓점"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-reflect-viewpoints-across-chord",
+      "id": "reasoning:834c9165597c467d1e28340c8bb9e456ab57e17844d08d5a29742ae00e8e917c",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "현",
+          "긴 호 내부",
+          "짧은 호 내부"
+        ],
+        [
+          "내부와 외부",
+          "중심 사이 거리"
+        ],
+        [
+          "대칭이동한 점",
+          "대칭이동한 원"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-right-angle-threshold-on-ray",
+      "id": "reasoning:76f0bd8edcebf5c71a427bc99fcf3ab65ff6122c7492dec5a25a479908090615",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "반직선",
+          "30",
+          "점.*움직"
+        ],
+        [
+          "둔각",
+          "직각",
+          "예각",
+          "범위"
+        ],
+        [
+          "빠짐없이",
+          "AP"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-two-viewing-angles-maximal-areas",
+      "id": "reasoning:d6a112fd5f816e3fa3634fe4389685ee256b7c946f1602c9936dcf6ba0ef6d73",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "한 원|원 위",
+          "현",
+          "45",
+          "135"
+        ],
+        [
+          "넓이의 최댓값",
+          "놓이는 곳"
+        ],
+        [
+          "삼각형",
+          "경우 각각"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-two-loci-crossing-perpendiculars",
+      "id": "reasoning:75a17292e0bb4949cec5df72136e7b71a24c93deb4f79f14ca0926235afd0380",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 점|선분",
+          "중점",
+          "지나는 수직선.*지나는 수직선"
+        ],
+        [
+          "개수",
+          "30",
+          "150"
+        ],
+        [
+          "각 수직선",
+          "길이는",
+          "순서로"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-pentagon-record-feasibility-interval",
+      "id": "reasoning:d43d73f55fc76d9ab5dc6c6da9b05040a0bdf143856fddd2b55ac346a4fb75cc",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "다섯 점",
+          "오각형",
+          "내각"
+        ],
+        [
+          "실수.*범위",
+          "겹치게 되는 꼭짓점"
+        ],
+        [
+          "기록",
+          "105\\+t",
+          "95-t"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-three-chords-complementary-observers",
+      "id": "reasoning:692390966a4aff02e4c304f561141c09363e97583b34eeef0e689a1469b8f777",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "원둘레",
+          "표시점",
+          "현 세 개"
+        ],
+        [
+          "최소 몇 점",
+          "조합의 수"
+        ],
+        [
+          "세 현 각각",
+          "예각",
+          "둔각"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 96,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

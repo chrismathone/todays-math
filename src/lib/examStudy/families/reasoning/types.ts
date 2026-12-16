@@ -33,6 +33,8 @@ export interface ReasoningFamily {
   id: string;
   grade: ReasoningGrade;
   section: string;
+  /** Exclude this family from versioning recipes that cannot select it. */
+  directSelectionOnly?: true;
   /** Only points in the diagram and possible auxiliary construction. */
   geometryPoints?: string;
   title: string;
@@ -44,5 +46,8 @@ export interface ReasoningFamily {
    * Do not consult cases, generator answers, seeds, or the author's solving helper. */
   solve(content: string, figureSpec?: Record<string, unknown>): string;
   /** Ordered mathematical evidence for each method, derived from the printed givens. */
-  methodEvidence?(content: string): readonly (readonly string[])[];
+  methodEvidence?(
+    content: string,
+    figureSpec?: Record<string, unknown>,
+  ): readonly (readonly string[])[];
 }

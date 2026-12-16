@@ -1,0 +1,74 @@
+[
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "6715eae8ae9ae554d073034c2ccf6c0ae1dbedc9d69f8f59fca1a36f9c643cb4",
+    "counts": {
+      "reasoning-m3-lesson-incircle": 3,
+      "reasoning-m3-lower-tangent-bisector-foot": 3,
+      "reasoning-m3-stock-tangent-radius-and-contact-chord": 2,
+      "reasoning-m3-lower-tangent-chord-center-angle": 2
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "f7e4e9a09524ccbe4e8b2f1e884e28a5a43103d581e5f90b00ecbf6acba16d2b",
+    "counts": {
+      "reasoning-m3-lower-tangent-bisector-foot": 3,
+      "reasoning-m3-lesson-incircle": 3,
+      "reasoning-m3-lower-tangent-chord-center-angle": 2,
+      "reasoning-m3-stock-tangent-radius-and-contact-chord": 2
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "dd826292a6ec1089555d5503a14f4ae33782d2b040444075070e17fd4622c386",
+    "counts": {
+      "reasoning-m3-lower-tangent-chord-center-angle": 3,
+      "reasoning-m3-stock-tangent-radius-and-contact-chord": 3,
+      "reasoning-m3-lower-tangent-bisector-foot": 2,
+      "reasoning-m3-lesson-incircle": 2
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "9a9a876f678da77974238e01550ba25374810356cdfcfa9cafabd270bae65d9f",
+    "counts": {
+      "reasoning-m3-lower-tangent-bisector-foot": 3,
+      "reasoning-m3-stock-tangent-radius-and-contact-chord": 3,
+      "reasoning-m3-lesson-incircle": 2,
+      "reasoning-m3-lower-tangent-chord-center-angle": 2
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "3ff56f6f554239ec2886dea1171552d1a346e4a3043291b4fb34607200037d5d",
+    "counts": {
+      "reasoning-m3-lower-tangent-bisector-foot": 3,
+      "reasoning-m3-lower-tangent-chord-center-angle": 3,
+      "reasoning-m3-stock-tangent-radius-and-contact-chord": 2,
+      "reasoning-m3-lesson-incircle": 2
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "7cbdc4cd5f4f5266b5b8a4e9fea79eafb41431db600394097c0c001c4077ab8a",
+    "counts": {
+      "reasoning-m3-lower-tangent-bisector-foot": 3,
+      "reasoning-m3-lesson-incircle": 3,
+      "reasoning-m3-lower-tangent-chord-center-angle": 2,
+      "reasoning-m3-stock-tangent-radius-and-contact-chord": 2
+    }
+  }
+]

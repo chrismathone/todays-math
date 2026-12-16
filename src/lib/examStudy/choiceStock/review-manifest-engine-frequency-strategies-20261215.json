@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T13:17:12.387Z",
+  "entries": [
+    {
+      "id": "mcq-stock-3bfd04c01eee8b278775dc2df40f78ba8f1fb98ba394b4bb8f742d8b5d2192bf",
+      "candidateDigest": "affe1c3921cceed501eb55b56f3f08a85dba76e2b142736b2e07931bec56cdf1",
+      "proofDigest": "9fc5e733d7a87e7864024918eea658ac4e52ab122fa2c025e39e3a3e0ff8305d",
+      "unit": {
+        "id": "71bd9c28-143d-4afb-959a-fb3c1d37b9ff",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "도수분포표"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:frequency-matching-cumulative-gaps",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-76054f14a7aadf1fcf92ce2717af229468eb0ff5b383e68acdc0f65b7038c064",
+      "candidateDigest": "04e438ce6986a2d315602152aa26cc03889b377f490ff5db9474f60ceaa72c5b",
+      "proofDigest": "524c7fa3f5f93b022247ca78aa656dd4031c1938c4f78e73a0c906e277fbb1a6",
+      "unit": {
+        "id": "71bd9c28-143d-4afb-959a-fb3c1d37b9ff",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "도수분포표"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:frequency-boundary-crossing-corrections",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "359a07d4bd6e2ff5dfd1b92c611dc3262c0f76a5532d87861d59a00941651628"
+}

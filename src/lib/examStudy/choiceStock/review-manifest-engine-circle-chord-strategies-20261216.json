@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T17:02:17.544Z",
+  "entries": [
+    {
+      "id": "mcq-stock-13d6ea3a4a52b1e4afb83d456ad28130c8aa8f32804d7de15cb32e2724fe401f",
+      "candidateDigest": "5abd097d6709a66fd524d7cfd56d041ccc1f8cf005571707457d99168f823c9e",
+      "proofDigest": "b1c7cdf465d2388013593c50ee84079dc85350f17b5a35943496a6a8d8b6c645",
+      "unit": {
+        "id": "43b3be19-badc-47cf-8e0d-edf19766e62c",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원과 현"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:equal-area-chords-swap-legs",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-379bea98aff273ed01cf534feb8d3c6358903f7d360c68abba42b46ebfc73ec2",
+      "candidateDigest": "4d53dc7067b407a21c467a98def34adaa1a7bf1972dab5ceb7cf251c1b92c4ec",
+      "proofDigest": "42e3b5523329479e7b50392bd4292ec92eccd2fbf81061d747f99190d05ea6aa",
+      "unit": {
+        "id": "43b3be19-badc-47cf-8e0d-edf19766e62c",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원과 현"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:equal-chord-midpoint-altitude",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "78f4dad981052da299363a98e0391fe6b42a5d207f542f34b42aed513e73fe4b"
+}

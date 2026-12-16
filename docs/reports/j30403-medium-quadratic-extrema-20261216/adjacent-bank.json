@@ -1,0 +1,379 @@
+{
+  "asOf": "2026-12-15T22:50:21.883Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J30303",
+      "section": "이차방정식의 활용",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 23
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 23
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 34
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 139
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 139
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 41
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 41
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 0
+    },
+    {
+      "code": "J30401",
+      "section": "이차함수와 그래프",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 43
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 72
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 131
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 132
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 4
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 1
+    },
+    {
+      "code": "J30402",
+      "section": "이차함수 y=ax^2+bx+c의 그래프",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 21
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 22
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 88
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 88
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 22
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 11
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 5
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 0
+    },
+    {
+      "code": "J30403",
+      "section": "이차함수의 최댓값과 최솟값",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 15
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 20
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 50
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 50
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 31
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 30
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 6
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 2
+    }
+  ]
+}

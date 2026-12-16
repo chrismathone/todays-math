@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:23:45.041Z",
+  "entries": [
+    {
+      "id": "mcq-stock-7439a8ca74a30cfe418f2b5688c81fe8932f94f3de5c2dc4fcbfadb74c3a9831",
+      "candidateDigest": "a49c7c0d0e1d808739381554c03f571d37752c90a520d3ae6e881c9b31cb2657",
+      "proofDigest": "abb57fae8bc6a16e38a827b04bdb07edbb47e53fb5c2eb708789e057cffbc7d5",
+      "unit": {
+        "id": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:orthocenter-reflection-and-crossing-chord-length",
+      "familyVersion": "1",
+      "seed": 137985380,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d4c116dc051d13e156279146d7d0e2544ba5a3a156ad74d105e9ac7d503e2414",
+      "candidateDigest": "99352f0c9313e04f9171dc6bf301d076e59ace02f6ec77f3eecd52fc6c245bf2",
+      "proofDigest": "93e9d95cf1a70a8cb229bed446cd1df393a58c85fc7d9b6f9c4356925a92d66b",
+      "unit": {
+        "id": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:three-tangents-vertex-ratio-and-inscribed-reading",
+      "familyVersion": "1",
+      "seed": 548314969,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "dda254e5eb40ace01f6173d455941791711a1433a1b15406f449d593799eb49b"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "unit": "J20402",
+    "section": "일차함수의 그래프와 절편",
+    "rows": 358,
+    "groupedFamilies": 107
+  },
+  {
+    "unit": "J20403",
+    "section": "일차함수의 그래프와 기울기",
+    "rows": 276,
+    "groupedFamilies": 49
+  },
+  {
+    "unit": "J20404",
+    "section": "일차함수의 그래프의 성질",
+    "rows": 507,
+    "groupedFamilies": 97
+  },
+  {
+    "unit": "J20405",
+    "section": "일차함수의 식 구하기",
+    "rows": 590,
+    "groupedFamilies": 101
+  }
+]

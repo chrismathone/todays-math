@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "74252e802dca66fd5073d1a2244baae396d7a777bc349d20b5abded2d3f6f216",
+  "itemIds": [
+    "exam-study:4aebbce6604da12d560c92d7608ccd5e"
+  ]
+}

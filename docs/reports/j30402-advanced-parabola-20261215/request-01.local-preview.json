@@ -1,0 +1,15 @@
+{
+  "manifestDigest": "b6782cdda457dddb318e1dcf229a4bc0618dcd0d45668fdffad2742a2ba9353b",
+  "items": [
+    {
+      "id": "mcq-stock-aa18fc436cbbdbfdda33f60b194b7f9d8210c03b0ff1f922b6b84b4660beac73",
+      "candidateDigest": "f3de3dab2bb897c448f61e69e3496d9b9c2fde56e5fe3a8bf03765290578bc96",
+      "proofDigest": "d2fbd85aa45baebb518c408aabeb3b68b1e0d8596ec7a2983abcda431a91c150"
+    },
+    {
+      "id": "mcq-stock-ae96f205f0b5a2dc31c8793b7dc39270fcb46578ea79cfc316f2edb7783f364f",
+      "candidateDigest": "6ba48c8d3276384a75c047804418303fdbcbce557b135f9087c794eb3a07e00d",
+      "proofDigest": "daaedad5ac90a3d7d1d470b343b1fbd7e3d8b66d89b78246d8cedbd238b1f951"
+    }
+  ]
+}

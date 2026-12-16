@@ -1,0 +1,286 @@
+{
+  "manifestVersion": "exam-study-manifest-0846c1850d094ba41c78c97a",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-from-opposite-diameter-ends"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "bbe166da4394e8f554c9deb89410d632379507e93cdb89c7730f468f14ddc2b8",
+        "itemIds": [
+          "exam-study:0400139fdf131bdc5620ff4708e46eab"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:98dc8d43b91837e7de08a8f69cdaf303e5d38193e0e1518a78b4812948e131ce",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화상",
+          "familyVersion": "1-06c7ce8dcba1",
+          "contentDigest": "3df5b4b1facf761329f8834dd613ce108fc8119a9d7d457d12b451c3b82afa30"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-from-opposite-diameter-ends"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "f582cfc74fbc6b39a124d237e635fe27ab577a360c58c23ebdb743b9129eed4c",
+        "itemIds": [
+          "exam-study:135263eaf0a0e92c848658ed7fa04f7f"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-integer-inscribed-rectangle-sides"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "dd49560120cfc8e099ab4aacbbd15fea06723c9c48fd2bd15a9603e519209a3b",
+        "itemIds": [
+          "exam-study:786111838843ce61c3a294f949b3afbc"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:424a85138d9d8b4698537bfd298f04f15cb5e4f155d772d154825cf81c1ac5f5",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화상",
+          "familyVersion": "1-0af555a39b79",
+          "contentDigest": "2b19d60a7831f5465fb2365bb27b7928ee5f989bb6373b871eb9b150624de63b"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-integer-inscribed-rectangle-sides"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "db5ea7cc608e1392f4333cb9c11b17be65756f603003b4cf6ccda1b02313590b",
+        "itemIds": [
+          "exam-study:3165900d938c606794d7ac130fbd809b"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-crossing-lines-center-count"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "35dfc355597aef60c3dd0994a8583cdbd8d7a67629c2948a847dd6f5c918a8c3",
+        "itemIds": [
+          "exam-study:eb9bc44cd3d71a92cfb4db24bb207232"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:72360ce8b88947d905534824408d31a6e3ae6af47d642c463d407d9afe3cd191",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화상",
+          "familyVersion": "1-cd80b8bfee7e",
+          "contentDigest": "3f15b6caeca87ab498bc9ea2f52894a70e101dece82b94438da04af5fc593002"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-crossing-lines-center-count"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "ebfd208286fae1c3e53dfa4ada788431e97cd1b876f47002a9b84a60cee4ca64",
+        "itemIds": [
+          "exam-study:88da2b2ee10413ff859b760fcfb18173"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-opposite-base-circles-restore-triangle"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "85caf5791e893cc39e7b0f2097e70bb087b1e42e9d8620fb41bc4154aa9172b6",
+        "itemIds": [
+          "exam-study:ecd042a77c55d1ee9c681df0b0b8cb79"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:1924ef05d0a7e73af83cd03a827f02a22505fddb3705f9011028f534453b530d",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화상",
+          "familyVersion": "1-7d21b3fd7a53",
+          "contentDigest": "4757d25bebe780eea7ac3051818ddb57d9f6119d87e484bf6a1f45d972d9295c"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-opposite-base-circles-restore-triangle"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "e3daefc4fe76409ff352ff62ce2acb6caf9994d4bf045301ebaddd2608c79afd",
+        "itemIds": [
+          "exam-study:6f2b1a15d35555cb04db71bc1784848f"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-perpendicular-lines-two-observers"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "8dcea9db23f834b1fb4dc364a74a72ebe9de7a599fd97781210a4ca4c7bee69e",
+        "itemIds": [
+          "exam-study:07155413caef08ee61170180332209b3"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d0b373e8f5ef5c437736a3b5e9b4a441c79d48e8905bb6b146f8dcd64c82f398",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화상",
+          "familyVersion": "1-b0fa826c2b14",
+          "contentDigest": "b2f190c4508c761726d15aa8196cb2ffaa7063d9688e18082962cff6d063933b"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-perpendicular-lines-two-observers"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "dbc3ab8beb2caa7865c80976e8de22d5725311254df504a33962fccec09d6d21",
+        "itemIds": [
+          "exam-study:3b823fcf5dca3ae10b8f7f4a967d6b52"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-ratio-one-point-two-circles"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "3313ed5f12a50e46fb5fe30f671909ad6050d6013e5a3a99bbac1fbbef407dc5",
+        "itemIds": [
+          "exam-study:a78e3a830cbdb767b518ac3b67beab99"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:08b5ec5e4c68615f2aced4069775b3a601779a1b594676c571b32c8d9b4369ca",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화상",
+          "familyVersion": "1-56544e7f6f6b",
+          "contentDigest": "887099eae6db496a3674cb6287b645297e74b47ca2b27bd80313750a9d6850ba"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-ratio-one-point-two-circles"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "0e3339ed8aacd422f8e1d06b14d92dcc51d577f10aa360667d4d7d6d8f0c0b50",
+        "itemIds": [
+          "exam-study:bdde27dcfc8af6660846c2a491d7016c"
+        ]
+      }
+    }
+  ]
+}

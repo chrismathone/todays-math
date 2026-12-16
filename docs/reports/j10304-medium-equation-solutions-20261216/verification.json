@@ -1,0 +1,22 @@
+{
+  "releaseCount": 571,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 55,
+  "existingCompared": 1936,
+  "comparisons": 3964928,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 572,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:exactly-one-of-two-multiplied-equations",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 907,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

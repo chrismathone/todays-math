@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T11:02:54.900Z",
+  "entries": [
+    {
+      "id": "mcq-stock-22f690a5b23e67a8dcb8e42939c4e4408f913eb61acea4a3b108029ce01908cb",
+      "candidateDigest": "795e80c5d72d13eccdc9a8701b0a61c50e01dcf97b3d8cce64ef74d569b0abf5",
+      "proofDigest": "b60c5fb2c0ded545b14d7575a9388b3063087e1fd761249cc1361b9e337ef11c",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:square-factor-with-cube-quotient",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-39e8c76d71c00ff0e576f922b31c4279d1eee7eab283615eaaa71fcd394d0121",
+      "candidateDigest": "ed2a375876f2c55cb3949eaa99857c6b710d4331f4ea72198411e5197afb310a",
+      "proofDigest": "a7d33f2c5a394bd45a4030e29bd711d479f8fe0ca008eb7cbd347fff902e13a7",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:prime-first-power-in-one-square-in-other",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8316c47b3c70e50e78f006f1e4f558bbf57aba621f605615e0efa3727b3b81c0",
+      "candidateDigest": "fc035eae26800ca734c7116dbfd8d04c68e33291321772758c1821f3c898c098",
+      "proofDigest": "dcebefde1e09e5241bc38c2ee973e4b6fb4010d1151b5ea6d0de005834862514",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:repair-proportional-system-with-fixed-total",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-dba7ffbb5f9037c992dc73d9e7786aef403cbd4221e9e5c98a3ea55a1e011017",
+      "candidateDigest": "72d5eb942a12b010dc190633a2740e0ee2516b8aac8f0f4553c1bebda1166547",
+      "proofDigest": "3fcadf265e2651a610f780290113efa58991587b9da5700d5f6e4a1eb1fe35a8",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:recover-shared-total-from-integer-solution-gap",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "e05de5e498ba2c5881c7e307bcb1f1fb668bedd3dd9280b1e5820e625a1f7f38"
+}

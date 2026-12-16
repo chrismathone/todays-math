@@ -1,0 +1,254 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "전개된 항을 두 일차식의 곱으로 되돌리고 공통인수를 묶어, 두 합의 차를 간단한 일차식으로 나타낸 뒤 자연수 경계를 판정한다."
+      ],
+      "content": "자연수 $t$와 문자 $x$에 대하여 $P=(x+4)(x+7+t)+(x+9)(x+7)$이고 $Q=x^2+11x+28+(x+9)(x+7+t)$이다. $Q-P$를 인수분해하여 간단히 나타내고, 모든 $x$에 대해 $20\\le Q-P<30$을 만족시키는 자연수 $t$를 모두 구하시오.",
+      "answer": "$Q-P=5t$, $t=4,5$",
+      "solution": "두 수 $4$와 $7$의 합은 $11$이고 곱은 $28$이다. 곱셈 공식을 거꾸로 쓰면 $x^2+11x+28=(x+4)(x+7)$이다.\n$Q-P$에서 $x+9$가 들어 있는 두 곱을 묶고, $x+4$가 들어 있는 나머지 두 곱을 묶으면 $(x+9)\\{(x+7+t)-(x+7)\\}-(x+4)\\{(x+7+t)-(x+7)\\}$이다. 두 중괄호가 모두 $t$이므로 다시 묶으면 $Q-P=t\\{(x+9)-(x+4)\\}=5t$이다.\n따라서 차는 $x$가 무엇이든 같다. 처음 부등식에서 이 차를 대신 넣을 수 있다.\n$20\\le 5t<30$에서 세 부분을 양수 $5$로 나누면 $4\\le t<6$이다. 자연수의 첫 값은 $4$이고 마지막 값은 $5$이다.\n이 범위의 자연수는 모두 원래 부등식을 만족한다. 따라서 가능한 값은 $4,5$이다.",
+      "parameters": {
+        "a": 4,
+        "b": 9,
+        "c": 7,
+        "low": 20,
+        "high": 30,
+        "includeLower": true
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$Q-P$에서 $x+9$가 들어 있는 두 곱을 묶고, $x+4$가 들어 있는 나머지 두 곱을 묶으면 $(x+9)\\{(x+7+t)-(x+7)\\}-(x+4)\\{(x+7+t)-(x+7)\\}$이다. 두 중괄호가 모두 $t$이므로 다시 묶으면 $Q-P=t\\{(x+9)-(x+4)\\}=5t$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 식을 각각 전개해 같은 항을 지운 뒤 남은 일차식에서 공통인수를 찾아도 된다."
+            ],
+            "errors": [
+              "두 번째 묶음 앞의 빼기 부호를 빠뜨렸다."
+            ],
+            "scoring": {
+              "full": "$Q-P$에서 $x+9$가 들어 있는 두 곱을 묶고, $x+4$가 들어 있는 나머지 두 곱을 묶으면 $(x+9)\\{(x+7+t)-(x+7)\\}-(x+4)\\{(x+7+t)-(x+7)\\}$이다. 두 중괄호가 모두 $t$이므로 다시 묶으면 $Q-P=t\\{(x+9)-(x+4)\\}=5t$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "$Q$의 세 항을 $(x+4)(x+7)$로 바꾸거나 두 곱에서 공통인수 하나를 바르게 묶었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$20\\le 5t<30$에서 세 부분을 양수 $5$로 나누면 $4\\le t<6$이다. 자연수의 첫 값은 $4$이고 마지막 값은 $5$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 경계에 해당하는 값을 직접 대입해 허용되는 정수의 첫 값과 마지막 값을 확인해도 된다."
+            ],
+            "errors": [
+              "두 경계의 등호 포함 여부를 서로 바꾸었다."
+            ],
+            "scoring": {
+              "full": "$20\\le 5t<30$에서 세 부분을 양수 $5$로 나누면 $4\\le t<6$이다. 자연수의 첫 값은 $4$이고 마지막 값은 $5$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "차를 주어진 부등식에 넣거나 자연수 범위의 한 끝만 바르게 판정했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$Q-P=5t$, $t=4,5$",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:3a04f61abc624c8d78f8db4f10398eba",
+      "familyId": "reasoning-m3-lower-regrouped-product-bounds",
+      "familyVersion": "1-6d32097379cd",
+      "title": "네 인수의 짝을 바꾼 곱의 차로 자연수 범위 구하기",
+      "course": "중3",
+      "unitSections": [
+        "인수분해의 응용"
+      ],
+      "logicalKey": "reasoning-m3-lower-regrouped-product-bounds@1-6d32097379cd:{\"a\":4,\"b\":9,\"c\":7,\"high\":30,\"includeLower\":true,\"low\":20}",
+      "contentDigest": "df4abae934199cf43a66fed3a0010fd85f493682910e6fe237a52956c84eba98",
+      "seed": 21,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "원래 넓이를 인수분해해 두 변을 복원하고, 넓이의 차를 띠 모양의 직사각형 넓이로 해석해 변하지 않은 방향을 알아낸다."
+      ],
+      "content": "$x$가 자연수일 때 한 직사각형의 가로와 세로 길이는 각각 $x$에 서로 다른 자연수를 더한 길이이고 원래 가로가 세로보다 길다. 원래 넓이는 $x^2+11x+24$이다. 두 방향 중 한쪽 길이만 늘렸더니 넓이가 $x^2+13x+40$이 되었다. 어느 쪽 길이를 얼마만큼 늘렸는지 밝히고, 늘린 뒤의 가로와 세로 길이를 각각 구하시오.",
+      "answer": "세로 $2$만큼 증가, 가로 $x+8$, 세로 $x+5$",
+      "solution": "넓이는 가로와 세로의 곱이다. 곱셈 공식 $(x+a)(x+b)=x^2+(a+b)x+ab$에서 원래 두 길이에 더한 수의 합은 $11$, 곱은 $24$이다.\n$3+8=11$이고 $3\\times8=24$이다. 가능한 약수의 짝 $(1,24),(2,12),(3,8),(4,6)$ 중 합이 $11$인 것은 $(3,8)$뿐이다. 따라서 원래 넓이는 $(x+3)(x+8)$이다. 원래 가로가 더 길어서 가로는 $x+8$, 세로는 $x+3$이다.\n늘어난 부분은 한쪽 변에 붙은 직사각형이다. 그 넓이는 변하지 않은 길이와 늘린 길이의 곱이다.\n넓이의 차에서 $x^2$항을 지우면 $(13-11)x+(40-24)=2(x+8)$이다. 변하지 않은 길이의 $x$의 계수가 $1$이므로 늘린 길이는 $2$이고, 그대로인 변은 $x+8$이다.\n따라서 세로를 $2$만큼 늘렸다. 늘린 뒤 가로는 $x+8$, 세로는 $x+5$이고, 이 두 식의 곱은 주어진 새 넓이와 같다.",
+      "parameters": {
+        "oldLinear": 11,
+        "oldConstant": 24,
+        "newLinear": 13,
+        "newConstant": 40
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$3+8=11$이고 $3\\times8=24$이다. 가능한 약수의 짝 $(1,24),(2,12),(3,8),(4,6)$ 중 합이 $11$인 것은 $(3,8)$뿐이다. 따라서 원래 넓이는 $(x+3)(x+8)$이다. 원래 가로가 더 길어서 가로는 $x+8$, 세로는 $x+3$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "상수항의 자연수 약수 쌍에서 합이 일차항의 계수인 쌍을 골라도 된다."
+            ],
+            "errors": [
+              "두 상수의 곱 대신 두 상수의 차를 상수항으로 보았다."
+            ],
+            "scoring": {
+              "full": "$3+8=11$이고 $3\\times8=24$이다. 가능한 약수의 짝 $(1,24),(2,12),(3,8),(4,6)$ 중 합이 $11$인 것은 $(3,8)$뿐이다. 따라서 원래 넓이는 $(x+3)(x+8)$이다. 원래 가로가 더 길어서 가로는 $x+8$, 세로는 $x+3$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "합과 곱 중 한 조건으로 맞는 두 수를 찾았거나, 인수분해하고 어느 쪽이 가로인지 쓰지 않았다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "넓이의 차에서 $x^2$항을 지우면 $(13-11)x+(40-24)=2(x+8)$이다. 변하지 않은 길이의 $x$의 계수가 $1$이므로 늘린 길이는 $2$이고, 그대로인 변은 $x+8$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "바뀐 넓이도 두 일차식의 곱으로 나타낸 다음 원래 넓이와 공통인 인수를 찾아도 된다."
+            ],
+            "errors": [
+              "차의 괄호 안에 있는 길이를 늘어난 변으로 잘못 보았다."
+            ],
+            "scoring": {
+              "full": "넓이의 차에서 $x^2$항을 지우면 $(13-11)x+(40-24)=2(x+8)$이다. 변하지 않은 길이의 $x$의 계수가 $1$이므로 늘린 길이는 $2$이고, 그대로인 변은 $x+8$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "넓이 차를 바르게 구했거나 인수분해했으나 그대로인 방향을 설명하지 못했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "세로 $2$만큼 증가, 가로 $x+8$, 세로 $x+5$",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:9b0704c294c7d367bebc77b3746fa453",
+      "familyId": "reasoning-m3-lower-rectangle-extension-from-area-polynomials",
+      "familyVersion": "1-5afaf8701a7b",
+      "title": "넓이식 두 개를 인수분해해 늘어난 직사각형의 변 복원",
+      "course": "중3",
+      "unitSections": [
+        "인수분해의 응용"
+      ],
+      "logicalKey": "reasoning-m3-lower-rectangle-extension-from-area-polynomials@1-5afaf8701a7b:{\"newConstant\":40,\"newLinear\":13,\"oldConstant\":24,\"oldLinear\":11}",
+      "contentDigest": "a73be2773ffa493c5da9c8172bbd41fea7a61829ef9d7b78916456d762618793",
+      "seed": 18,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

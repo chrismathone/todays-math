@@ -1,0 +1,99 @@
+{
+  "baseline": "9e950ae1f",
+  "lesson": "J30102",
+  "selectionLimitPerFamily": 4,
+  "beforeSeed18": {
+    "counts": {
+      "legacy:mid:3-1|무리수와 실수|56W": 4
+    },
+    "printDigest": "d2e882cc46ab1749fc20f0b7e521af4d022eae65baa45832d6248ceec0ff11b2"
+  },
+  "batches": {
+    "new": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "2/4/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "legacy:mid:3-1|무리수와 실수|56W": 2,
+          "mcq:중3:real-numbers-reduced-denominator-between-negative-roots": 4,
+          "mcq:중3:real-numbers-signed-nested-root-rationality": 4
+        },
+        "printDigest": "988bdc5490fffff02ffeb29f7f88bb3876c6f8fcf16f7fe028b68daa61e21037"
+      }
+    },
+    "new-balanced": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "legacy:mid:3-1|무리수와 실수|56W": 3,
+          "mcq:중3:real-numbers-reduced-denominator-between-negative-roots": 3,
+          "mcq:중3:real-numbers-signed-nested-root-rationality": 4
+        },
+        "printDigest": "5a3b72e50f4e9f0d55ee923e911f0c3b98d39cf5f764c490302670884d23e321"
+      }
+    }
+  },
+  "oldRecipeByteHashes": {
+    "ordinary": "a2cd0fdb03494260fa39c54716b7201ea29a0be7c6731b1c61e394553bfb5b41",
+    "balanced": "0ef347c8e2fb80f95a032c186160933212b1827a31811ce27f205985cecf6980"
+  },
+  "oldReplayStockCount": 545,
+  "oldReplayStockByteHash": "251d23c805f58ec9769290e1d544117ab9280db4050ee32ad2c675830d963051"
+}

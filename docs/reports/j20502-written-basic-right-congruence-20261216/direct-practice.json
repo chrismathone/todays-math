@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "reasoning-m2-lesson-access-right-correspondence"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "cda1e05e98551ca7bdb8f568b48a04f314ab60672076bc89c2b32f3642841290",
+    "counts": {
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": 4,
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": 3,
+      "reasoning-m2-lesson-access-right-correspondence": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "reasoning-m2-lesson-access-right-correspondence"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "reasoning-m2-lesson-access-right-correspondence"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "eb49da5105fa69eb3fce9fd31efa3f64e8299486782b87ec698b4a06ac926c5f",
+    "counts": {
+      "reasoning-m2-lesson-access-right-correspondence": 4,
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": 3,
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-access-right-correspondence",
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "reasoning-m2-lesson-access-right-correspondence"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "21eb77cc05f744a693b88736565e74522ae2725daeec72c87bdadd04dd30db3e",
+    "counts": {
+      "reasoning-m2-lesson-access-right-correspondence": 4,
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": 3,
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-access-right-correspondence",
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "reasoning-m2-lesson-access-right-correspondence"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f441c58f0ff353d5edc90a740b0fa799bc0b1ca0896eee847b69852ff290b19f",
+    "counts": {
+      "reasoning-m2-lesson-access-right-correspondence": 4,
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": 3,
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-access-right-correspondence",
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "reasoning-m2-lesson-access-right-correspondence"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "77de2a8ecf1aaad201571d1b2ea057107533ad10f4ab69e12c37604c412cee4b",
+    "counts": {
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": 4,
+      "reasoning-m2-lesson-access-right-correspondence": 3,
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "reasoning-m2-lesson-access-right-correspondence",
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+        "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+        "reasoning-m2-lesson-access-right-correspondence"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "8ed1138432788877def1bcb01aa2bb68b7e617843469c77dd00e8d052974c896",
+    "counts": {
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum": 4,
+      "reasoning-m2-lesson-access-right-correspondence": 3,
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "reasoning-m2-lesson-access-right-correspondence",
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel"
+    ]
+  }
+]

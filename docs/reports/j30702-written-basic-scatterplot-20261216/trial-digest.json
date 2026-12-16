@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-scatter-coordinate-counterexample",
+      "generationDigest": "d0d21b85238937f13c36862c993f1c338c62522dfdc07ff81d86cdd127df8215",
+      "contentDigest": "76f9b729358e107e836839a3bd41be0c01cff104cedfb977696c9182a7b1e0a2",
+      "rowDigest": "9399176bfd8832a178ef97aaf3c8cf2e49d83866b6806568eb292b089feb1129",
+      "stockId": "reasoning:27d80b01f1e86aa7fbe5ab1dc245151026248a3e7ae71cbadd13a2753ebd12cf"
+    },
+    {
+      "familyId": "reasoning-m3-basic-scatter-directions-by-group",
+      "generationDigest": "13b1ea451105e2ab64aa040844d297a5683fdfd020cc1d0611062b0f2163a409",
+      "contentDigest": "579c1782d1b3c3ccff8509560930cf0b73deccada57d1d00d74fddcb5bb5e350",
+      "rowDigest": "9af4adf9c7cea559a5d59238ac5a31a2bd280dba90eb729e2fe025f99d06e83d",
+      "stockId": "reasoning:ef3fe308affb92c493ed8808c32e8e4576768c3412fa146deb7efa81fb6888ed"
+    }
+  ],
+  "digest": "2061d73edd5697307f76b62969c06dda16443a57f48141b936ebcf27e875a828"
+}

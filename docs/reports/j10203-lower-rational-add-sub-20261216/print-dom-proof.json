@@ -1,0 +1,56 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "\\dfrac{16}{3}\\,\\mathrm{m}",
+      "-\\dfrac{22}{3}\\,\\mathrm{m}",
+      "\\dfrac{4}{3}\\,\\mathrm{m}",
+      "3",
+      "2",
+      "-10",
+      "-2",
+      "-6",
+      "-4"
+    ],
+    "solutionMath": [
+      "-\\dfrac{4}{3}\\,\\mathrm{m}",
+      "3",
+      "16+(-22)-(-4)=-2",
+      "-2"
+    ],
+    "questionText": "수조의 수위를 매일 같은 시각에 재었다. 전날보다 높으면 변화량을 양수로, 낮으면 음수로 기록했다. 첫째 날부터 넷째 날까지 기록한 변화량의 합은 163 m\\displaystyle \\dfrac{16}{3}\\,\\mathrm{m}316​m⁠이고, 셋째 날부터 여섯째 날까지 기록한 변화량의 합은 −223 m\\displaystyle -\\dfrac{22}{3}\\,\\mathrm{m}−322​m⁠이다.\n여섯째 날에 잰 수위는 기록을 시작하기 전날에 잰 수위보다 43 m\\displaystyle \\dfrac{4}{3}\\,\\mathrm{m}34​m 낮았다. 셋째 날과 넷째 날의 변화량의 합을 분모가 3\\displaystyle 33⁠인 분수로 나타낼 때, 분자는?①2\\displaystyle 22②−10\\displaystyle -10−10③−2\\displaystyle -2−2④−6\\displaystyle -6−6⑤−4\\displaystyle -4−4",
+    "printedChoices": [
+      "①2\\displaystyle 22",
+      "②−10\\displaystyle -10−10",
+      "③−2\\displaystyle -2−2",
+      "④−6\\displaystyle -6−6",
+      "⑤−4\\displaystyle -4−4"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "\\dfrac{16}{5}",
+      "\\dfrac{8}{5}",
+      "5",
+      "-8",
+      "-4",
+      "-12",
+      "-16",
+      "4"
+    ],
+    "solutionMath": [
+      "\\dfrac{8}{5}",
+      "\\dfrac{16}{5}-\\dfrac{8}{5}=\\dfrac{8}{5}",
+      "\\dfrac{4}{5}",
+      "-\\dfrac{4}{5}",
+      "-4"
+    ],
+    "questionText": "양수와 음수가 섞인 수 목록을 두 방법으로 더했다. 각 수의 절댓값을 더한 값은 165\\displaystyle \\dfrac{16}{5}516​⁠이다. 목록에 적힌 부호 그대로 수를 더한 값은 양수이고, 그 절댓값은 85\\displaystyle \\dfrac{8}{5}58​⁠이다. 목록에서 음수만 골라 더한 값을 분모가 5\\displaystyle 55⁠인 분수로 나타낼 때, 분자는?①−8\\displaystyle -8−8②−4\\displaystyle -4−4③−12\\displaystyle -12−12④−16\\displaystyle -16−16⑤4\\displaystyle 44",
+    "printedChoices": [
+      "①−8\\displaystyle -8−8",
+      "②−4\\displaystyle -4−4",
+      "③−12\\displaystyle -12−12",
+      "④−16\\displaystyle -16−16",
+      "⑤4\\displaystyle 44"
+    ]
+  }
+]

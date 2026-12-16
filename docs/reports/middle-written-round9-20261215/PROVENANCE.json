@@ -1,0 +1,50 @@
+{
+  "baselineCommit": "7dfcac43ac59ad7edb61793ed9262ab5ab95526f",
+  "generatorCommit": "cc4c44e00f71d6340ebdb6e59532867e929db754",
+  "generatorSourceTree": "47a3d317bd89e8f55d3da90857f63be4ecf8f5a2",
+  "validationScriptTree": "a56976f4c693fb576e0dcdbdbeb4d59b1bf2f99b",
+  "sharedRelease": {
+    "path": "src/app/review/stock/release-20261214.json",
+    "sha256": "105f352764cea55a202b606b166b501b0b5667dd50ccf58d037c34b99d666e18",
+    "canonicalDigest": "baef45233043d709a6d34d59066b6135183fd189e1dead2202e5b19552ebce69"
+  },
+  "choiceManifest": {
+    "path": "src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round8.json",
+    "sha256": "d7fa8afe4b911235222fb9d3c03b460437e26316333fbe2591d63d2b105d44ff",
+    "canonicalDigest": "4405649514ae23def2bb29a92ea92ca9f6dd52b25178f76ad1cd4e270aadfc11"
+  },
+  "previousRegistryVersion": "exam-study-manifest-0846c1850d094ba41c78c97a",
+  "finalRegistryVersion": "exam-study-manifest-3e65a65cfc79effae17f01a2",
+  "baselineIdentities": {
+    "file": "기준-등록부-내용-확인.json",
+    "count": 1019,
+    "sha256": "6014e4c691a301db42fd5465e985406aa6da812671f0ce78e7d0c5fe2a98d615"
+  },
+  "reissuedRequests": {
+    "file": "서술형-기존-1019-재발급.json",
+    "count": 1019,
+    "sha256": "bc24bab3a0fa472a849f8ed251bab5602d28198a9eb4ceea5b3dc46bde832551",
+    "changedRequestItemIds": 1019,
+    "changedExpectedDigests": 1019,
+    "verifiedUnchanged": [
+      "stockId",
+      "lessonKey",
+      "difficulty",
+      "familyVersion",
+      "contentDigest"
+    ]
+  },
+  "reviewPacket": {
+    "file": "문항-풀이-채점표.md",
+    "sha256": "9743360d3fe1c92981341e57e8520752f961236737ea3eb0e849a5cb6e62c8e4"
+  },
+  "evidenceSha256": {
+    "ADOPTION-MANIFEST.json": "b0bfa3a0da57518d4a6e07c617c1cf335f73e0edc4ca607048c1a12e11973fd3",
+    "ADOPTION-PROOF.json": "70729514e35c79b9c0ec1093794e2e1d7e95182abdb3009f949f5cabf848344b",
+    "TOKENS.json": "7457c9d0309d5ad82817b6657ac7f2d4520f7347772941ab33e7dcfa05c553be",
+    "PREPARED.json": "d438450de746b3cf3922c0d1c28713e14989443af3067567c66e818ad80ff88a",
+    "BANK.json": "be93cd4c7b4e5bc926d40682ae03ef207d283409bfd843d5c7545d48c68f2626",
+    "BANK-PENDING.json": "6569c94c1b8c54f008cc16fa099bfee7a3f25976c91cc371743015646862d01f",
+    "PARALLEL-CHOICE-SCOPE.json": "fe19a182a9397ceb495c8b589e2144944513fe9aee0ea4a17d318fce0e3a0e83"
+  }
+}

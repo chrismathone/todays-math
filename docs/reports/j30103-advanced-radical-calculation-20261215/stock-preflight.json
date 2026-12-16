@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 26,
+  "legacyCandidatesReplayed": 437,
+  "frozenCandidatesInTargetLesson": 4,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-391a22b3a621d46f1e19247c9357d7665950f2b004bf31775d90bc9f772f0a96",
+      "candidateDigest": "8ec3dfe70ba6611db92a76dcb21532f717e61858ebe4c3e19a5299ec4b075a39",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-4ef33638557c80bb236342a1571fcc4432410085ab63f4200de091859674c676",
+      "candidateDigest": "4d60e7cbaba97021c1517b6aacdf573b34473a86c4c882adcb0cc79e7ffa090a",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "근호를 포함한 식의 계산",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "근호를 포함한 식의 계산",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-special-system-zero-multiplier",
+      "generationDigest": "97a7f2bf9e482dbb6ba7d21e3ad63d3b984aadd2096bc53899a03165447483f3",
+      "contentDigest": "39adaacdefc04da973f0a5c5cf734c3d53aecdd76d2e132e59c390591ac974c1",
+      "rowDigest": "00c3ee249054cb86717c1054a7d8065fd807716c4c7f87b6644f377a838ee1b7",
+      "stockId": "reasoning:bbf61af200019277d746aeb94968dd87f51f06d9facb6833f1a85fe8859a6abc"
+    },
+    {
+      "familyId": "reasoning-m2-basic-special-system-shared-coordinate-witnesses",
+      "generationDigest": "479073275ee33fe4c2c115d9fdb69048af0bc92d6ab9ec4aa3ab444151ea739f",
+      "contentDigest": "5fbf7a5d25410a2b22f08de3bcb3cef24e5485ac4545ea781e9ce206c1130b69",
+      "rowDigest": "b18b5ab434e29dab6ec3d2bd413ad2108203b31ec0cd94aa0734c411713701a0",
+      "stockId": "reasoning:5f99358670f370b91aa63b5e24bc187f095627a8d7e952594c068220361e0fa2"
+    }
+  ],
+  "digest": "9d998fd60d8326bfe857e6d18372c75e079656b7cc69401cc5b072edc7625a85"
+}

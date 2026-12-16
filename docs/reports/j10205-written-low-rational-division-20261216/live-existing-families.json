@@ -1,0 +1,14 @@
+[
+  {
+    "family": "reasoning:reasoning-m1-lesson-lower-signed-reciprocal",
+    "difficulty": "심화하",
+    "count": 1,
+    "example": "어떤 유리수로 $6$을 나눈 몫은 $-3$이고 그 유리수의 역수로 같은 수를 나눈 몫은 $-12$이다. 두 기록이 서로 맞는지 그 유리수와 역수를 각각 구해 설명하고, 같은 수를 이 두 수로 차례로 나눈 결과도 구하시오."
+  },
+  {
+    "family": "reasoning:reasoning-m1-stock-division-swapped-or-doubled",
+    "difficulty": "심화하",
+    "count": 2,
+    "example": "$-2$를 양의 유리수로 나누는 계산에서, 한 기록은 나누는 수만 두 배로 바꾼 계산의 몫이고 다른 기록은 나누어지는 수와 나누는 수의 순서를 서로 바꾼 계산의 몫이다. 두 기록은 $-\\frac{3}{4}$과 $-\\frac{2}{3}$이며 어느 기록이 어느 계산인지는 표시되어 있지 않다. 원래 나누는 수가 $\\frac{3}{2}$ 미만일 때, 원래 몫과 나누는 수를 구하고 두 기록이 각각 어느 계산에 해당하는지 설명하시오."
+  }
+]

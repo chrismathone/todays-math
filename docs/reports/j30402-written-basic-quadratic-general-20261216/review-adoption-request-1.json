@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-quadratic-match-axes"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "3bca9d1405ba45a0972fa34be4e8b20eee88f2984c17356193ef4c9a47e31259",
+  "itemIds": [
+    "exam-study:a1db33925e688a4e2315a895a5fe586c"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T12:26:50.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-07dd9c1332b9d232fe7e99167854245c0db1d553ff89eb3990e9a2162c193c9a",
+      "unitId": "635abab8-4a87-452b-ad6c-d59065822f29",
+      "grade": "중3",
+      "chapter": "6. 원의 성질",
+      "lesson": "원의 접선",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:three-circles-on-one-tangent-fit-a-length",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:three-circles-on-one-tangent-fit-a-length",
+      "seed": 683852897,
+      "variant": 0,
+      "question": "첫째, 둘째, 셋째 원이 한 직선의 같은 쪽에 놓여 이 직선에 각각 $\\mathrm{A},\\mathrm{B},\\mathrm{C}$에서 접한다. $\\mathrm{B}$는 $\\mathrm{A}$와 $\\mathrm{C}$ 사이에 있다. 첫째 원은 둘째 원과, 둘째 원은 셋째 원과 각각 바깥쪽에서 접한다. 첫째 원의 반지름은 $36$, 셋째 원의 반지름은 $144$이다. 첫째 원과 셋째 원은 내부가 겹치지 않아야 하며 서로 접하는 것은 허용한다. $\\overline{\\mathrm{AC}}\\le 270$일 때 둘째 원의 반지름으로 가능한 자연수는 몇 개인가?",
+      "choices": [
+        "$56$",
+        "$40$",
+        "$41$",
+        "$16$",
+        "$42$"
+      ],
+      "answer": "③",
+      "correctChoice": "$41$",
+      "solution": "둘째 원의 반지름을 $x$라 하자. 반지름은 접점에서 공통접선에 수직이므로 첫째 원과 둘째 원의 중심을 잇는 선분을 빗변으로 하는 직각삼각형의 두 직각변 길이는 $\\overline{\\mathrm{AB}}$와 두 반지름의 차의 절댓값이다. 두 원은 바깥쪽에서 접하여 중심 사이의 거리가 $36+x$이므로 $\\overline{\\mathrm{AB}}^2=(36+x)^2-(36-x)^2=144x$이다. 같은 이유로 $\\overline{\\mathrm{BC}}^2=(144+x)^2-(144-x)^2=576x$이다. 반지름이 같은 두 원에서는 중심을 잇는 선분이 접선과 평행하여 중심 사이의 거리와 접점 사이의 거리가 같으므로 같은 식이 성립한다. 따라서 $\\overline{\\mathrm{AB}}=12\\sqrt{x}$, $\\overline{\\mathrm{BC}}=24\\sqrt{x}$이고 $\\mathrm{B}$가 두 점 사이에 있어 $\\overline{\\mathrm{AC}}=36\\sqrt{x}$이다.\n\n첫째 원과 셋째 원의 중심 사이 거리의 제곱은 $\\overline{\\mathrm{AC}}^2+(144-36)^2$이다. 두 중심 사이 거리가 두 반지름의 합 $180$ 이상이어야 한다. 따라서 $\\overline{\\mathrm{AC}}^2 \\ge(144+36)^2-(144-36)^2=20736$이다. $\\overline{\\mathrm{AC}}=36\\sqrt{x}$를 넣고 양변을 $4$로 나누면 $324x \\ge5184$이다. $x=15$이면 왼쪽은 $4860<5184$이므로 조건에 맞지 않고, $x=16$이면 $5184=5184$이므로 조건에 맞는다. 따라서 이 조건을 만족하는 가장 작은 자연수는 $16$이다.\n\n또 $2\\times 18\\sqrt{x}\\le 270$에서 $\\sqrt{x}\\le 7+\\dfrac12$이다. 제곱하면 $x\\le 56+\\dfrac14$이므로 자연수 $x$는 $56$ 이하이다. 따라서 $x$는 $16$부터 $56$까지다. 이 각각에 대해 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{BC}}$를 위 길이대로 잡고 같은 쪽에 원을 놓으면 이웃한 두 원씩 바깥쪽에서 접하고 양끝 원과 $\\overline{\\mathrm{AC}}$의 조건도 성립한다. 그러므로 가능한 자연수는 $56-16+1=41$개이다.",
+      "difficultyBasis": [
+        "접점에서의 수직과 외접한 중심 거리를 이용해 접점 사이의 길이를 구하고, 양끝 원이 겹치지 않는 조건과 접점 전체 길이의 상한을 함께 적용한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-7d2dac61a6459ab358f055309ef4d7d09509286a6002df7acf05244ff7a07f6d",
+      "unitId": "635abab8-4a87-452b-ad6c-d59065822f29",
+      "grade": "중3",
+      "chapter": "6. 원의 성질",
+      "lesson": "원의 접선",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:two-oblique-tangents-between-parallel-tangents",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:two-oblique-tangents-between-parallel-tangents",
+      "seed": 1805189194,
+      "variant": 0,
+      "question": "중심이 $\\mathrm{O}$인 원에서 지름의 양 끝점 $\\mathrm{A},\\mathrm{B}$를 지나는 두 접선이 있다. $\\mathrm{A}$에서의 접선 위에 $\\mathrm{P},\\mathrm{Q}$가 있고 $\\mathrm{B}$에서의 접선 위에 $\\mathrm{R},\\mathrm{S}$가 있다. 네 점은 모두 직선 $\\overleftrightarrow{\\mathrm{AB}}$의 같은 쪽에 있으며, 직선 $\\overleftrightarrow{\\mathrm{PR}}$과 $\\overleftrightarrow{\\mathrm{QS}}$도 이 원에 접한다. $\\overline{\\mathrm{PQ}}=60$, $\\overline{\\mathrm{RS}}=30$, $\\overline{\\mathrm{PR}}=57$일 때, 원의 넓이는?",
+      "choices": [
+        "$3042\\pi$",
+        "$1404\\pi$",
+        "$702\\pi$",
+        "$1845\\pi$",
+        "$162\\pi$"
+      ],
+      "answer": "③",
+      "correctChoice": "$702\\pi$",
+      "solution": "원의 반지름을 $r$, $\\overline{\\mathrm{AP}}=u$, $\\overline{\\mathrm{BR}}=v$라 하고, 직선 $\\overleftrightarrow{\\mathrm{PR}}$의 접점을 $\\mathrm{T}$라 하자. $\\mathrm{T}$는 두 평행한 접선 사이에 있으므로 선분 $\\overline{\\mathrm{PR}}$ 위에 있다. 한 외부 점에서 그은 두 접선의 길이는 같으므로 $\\overline{\\mathrm{PT}}=u$, $\\overline{\\mathrm{RT}}=v$이다. 따라서 $u+v=57$이다.\n\n접점의 반지름은 접선과 수직이다. 직각삼각형 $\\mathrm{OAP}$와 $\\mathrm{OTP}$는 빗변이 같고 반지름 길이가 같아 합동이므로 $\\overrightarrow{\\mathrm{PO}}$는 $\\angle\\mathrm{APR}$를 이등분한다. 같은 이유로 $\\overrightarrow{\\mathrm{RO}}$는 $\\angle\\mathrm{PRB}$를 이등분한다. $\\mathrm{A}$와 $\\mathrm{B}$에서의 접선은 평행하므로 두 각의 합은 $180^{\\circ}$이고, 따라서 $\\angle\\mathrm{OPR}+\\angle\\mathrm{PRO}=90^{\\circ}$이다. 그러므로 $\\angle\\mathrm{POR}=90^{\\circ}$이다.\n\n$\\mathrm{P}$와 $\\mathrm{R}$이 지름의 같은 쪽에 있으므로 $\\angle\\mathrm{AOP}+\\angle\\mathrm{BOR}=90^{\\circ}$이다. 또 직각삼각형 $\\mathrm{RBO}$에서 $\\angle\\mathrm{BRO}+\\angle\\mathrm{BOR}=90^{\\circ}$이므로 $\\angle\\mathrm{AOP}=\\angle\\mathrm{BRO}$이다. 따라서 $\\triangle\\mathrm{OAP}\\sim\\triangle\\mathrm{RBO}$이고 $u:r=r:v$에서 $uv=r^2$이다. 접선 $\\overleftrightarrow{\\mathrm{QS}}$에 대해서도 같은 논리로 $\\overline{\\mathrm{AQ}}\\times \\overline{\\mathrm{BS}}=r^2$이다.\n\n$u<57<60=\\overline{\\mathrm{PQ}}$이므로 $\\mathrm{Q}$는 $\\mathrm{A}$에서 볼 때 $\\mathrm{P}$보다 멀다. 따라서 $\\overline{\\mathrm{AQ}}=u+60$이다. 두 길이의 곱이 $uv$와 같으려면 $\\overline{\\mathrm{BS}}<v$이어야 한다. $\\mathrm{R}$과 $\\mathrm{S}$가 같은 쪽에 있으므로 $\\overline{\\mathrm{BS}}=v-30$이다. 이제 등식 $uv=(u+60)(v-30)$을 전개해 $60v-30u=1800$를 얻는다. $v=57-u$를 대입하면 $90u=1620$이므로 $u=18$, $v=57-18=39$이다. 원의 넓이는 $r^2\\pi=18\\times 39\\pi=702\\pi$이다.",
+      "difficultyBasis": [
+        "서로 평행한 두 접선과 비스듬한 접선이 만드는 각의 이등분선으로 닮음을 얻고, 두 접선에서 같은 반지름 제곱이 나오는 조건을 연결한다."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "release": {
+    "written": 1007,
+    "choice": 325,
+    "signature": "5d25e47645e2202a4d4d8dee85c9943000de32ac6e734a55925cdc7e912085ba",
+    "relevantWritten": 87,
+    "priorWritten": 72,
+    "newestChoice": 18,
+    "newestChoiceLessons": [
+      "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "중1::3. 방정식::문자의 사용과 식의 값",
+      "중2::2. 부등식::부등식",
+      "중2::2. 부등식::일차부등식의 풀이",
+      "중3::3. 이차방정식::이차방정식의 활용",
+      "중3::4. 이차함수::이차함수와 그래프"
+    ],
+    "newestChoiceManifestDigest": "4926c8e700f74679349f241af66394db0046b5553e71c521e94969470e7d2bf6",
+    "parallelChoice": {
+      "count": 12,
+      "manifestDigest": "8894f3dd7611080f7bb8d27f0ba02845c7335168f25a12ccceabd2d3bf0f3ec5",
+      "lessons": [
+        "중1::3. 방정식::일차식의 뜻Ⅰ",
+        "중1::3. 방정식::일차식의 뜻Ⅱ",
+        "중2::2. 부등식::일차부등식의 응용",
+        "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+        "중3::5. 삼각비::삼각비의 뜻"
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-chords-equal-opposite-areas",
+      "id": "reasoning:eb3f337f31c529bd6efb07d7c969eca0cd508d7e08b31c2eca4cbabb05eb253e",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 현|교점",
+          "두 삼각형",
+          "넓이가 같"
+        ],
+        [
+          "현|CD",
+          "평행한 두 변"
+        ],
+        [
+          "교점",
+          "넓이가 같"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 72,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-three-midpoints-recover-endpoint",
+      "id": "reasoning:5ad99cdeb241742d6a45d91667a74e90ed23be7a10ba44a44c68dbcefe2edbd7",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "서로 다른 네 점|공통인 점",
+          "중점"
+        ],
+        [
+          "반지름",
+          "AC"
+        ],
+        [
+          "MN",
+          "NP",
+          "MP",
+          "AM"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 72,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-folds-from-reflected-centers",
+      "id": "reasoning:02823704684c80c7535d38e88486e7c7d52778662a1241a4aad9f90aabfc5d50",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "접힌 자국|접으면",
+          "원 둘레",
+          "중심"
+        ],
+        [
+          "교차|만나|교점",
+          "내부|원 안|둘레"
+        ],
+        [
+          "옮겨|대칭",
+          "세 경우|각각"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 72,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-circles-common-floor-product",
+      "id": "reasoning:c62441e18feac11915581e8c61b33c46da4c663f85065f0f8c9deccc00223119",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 원",
+          "같은 쪽",
+          "서로.*접"
+        ],
+        [
+          "반지름",
+          "어느 비|분할"
+        ],
+        [
+          "수선의 발|투영",
+          "나누는지|분할"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 72,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-two-inner-discs-cap-packing",
+      "id": "reasoning:79fb6aadf9b94dbf95aa911d58880b22613842084d4b99e206968744d647d998",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "큰 원",
+          "직선",
+          "같은 크기"
+        ],
+        [
+          "가장 큰|최대",
+          "정수|자연수",
+          "반지름"
+        ],
+        [
+          "안쪽에서 접|내접",
+          "내부.*겹치지|서로 겹치지"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 72,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-two-observers-shared-line",
+      "id": "reasoning:f526970cf8afbd5a3c843d47dee226e7e8336fbc810b77dcf4017c97bebd86f8",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 점|두 관측점",
+          "접선의 길이"
+        ],
+        [
+          "접할 수|직선.*접",
+          "접점.*두 점 사이|접점.*위치"
+        ],
+        [
+          "거리 기록",
+          "기록 자체|배치.*가능"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 72,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

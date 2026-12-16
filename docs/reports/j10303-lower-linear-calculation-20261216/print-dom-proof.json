@@ -1,0 +1,43 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "x",
+      "\\mathrm{A}",
+      "\\mathrm{B}",
+      "\\mathrm{C}",
+      "\\mathrm{D}",
+      "A-B=-9x-12",
+      "C-B=12x+9",
+      "C-D=20x+6",
+      "(A+B)-(C+D)",
+      "x",
+      "11",
+      "14",
+      "17",
+      "-11",
+      "23"
+    ],
+    "solutionMath": [
+      "(A+B)-(C+D)=(A-C)+(B-D)",
+      "A-C=(A-B)+(B-C)",
+      "B-D=(B-C)+(C-D)",
+      "(A-B)+2(B-C)+(C-D)",
+      "C-B",
+      "2(B-C)=-2(C-B)",
+      "(-9x-12)-2(12x+9)+(20x+6)",
+      "x",
+      "(-9)-2\\times12+20=-13",
+      "(-12)-2\\times9+6=-24",
+      "-13x-24",
+      "-13-(-24)=11"
+    ],
+    "questionText": "x\\displaystyle xx⁠에 대한 네 일차식 A\\displaystyle \\mathrm{A}A, B\\displaystyle \\mathrm{B}B, C\\displaystyle \\mathrm{C}C, D\\displaystyle \\mathrm{D}D⁠를 두 개씩 비교한 결과는 A−B=−9x−12\\displaystyle A-B=-9x-12A−B=−9x−12, C−B=12x+9\\displaystyle C-B=12x+9C−B=12x+9, C−D=20x+6\\displaystyle C-D=20x+6C−D=20x+6⁠이다. (A+B)−(C+D)\\displaystyle (A+B)-(C+D)(A+B)−(C+D)⁠를 정리하고, x\\displaystyle xx⁠의 계수에서 상수항을 뺀 값을 구하시오.①11\\displaystyle 1111②14\\displaystyle 1414③17\\displaystyle 1717④−11\\displaystyle -11−11⑤23\\displaystyle 2323",
+    "printedChoices": [
+      "①11\\displaystyle 1111",
+      "②14\\displaystyle 1414",
+      "③17\\displaystyle 1717",
+      "④−11\\displaystyle -11−11",
+      "⑤23\\displaystyle 2323"
+    ]
+  }
+]

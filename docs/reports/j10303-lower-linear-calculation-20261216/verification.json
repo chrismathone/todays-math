@@ -1,0 +1,17 @@
+{
+  "releaseCount": 594,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 32,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1127,
+  "comparisons": 1154048,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:group-difference-from-directed-linear-comparisons",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1022,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

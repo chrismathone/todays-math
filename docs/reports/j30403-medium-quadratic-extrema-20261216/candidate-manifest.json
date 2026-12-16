@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T22:42:45.995Z",
+  "entries": [
+    {
+      "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+      "candidateDigest": "b93889f83015021040043ba77f926f94ef69d036fafdbcc5b322ebc03e05558c",
+      "proofDigest": "5fa5a253ea49a5bde7e51418271d099544f85ec8aebb32b6669a1f723a561c16",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+      "candidateDigest": "7d499a15314a676fece3d45a0412c014693c20f35582a94b002905ccd381ffaa",
+      "proofDigest": "f52ee93b7a2eae03f0b1543592a4e74af5fe3d6ed08914890cd29c4548bf9842",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:quadratic-extrema-divisible-outputs",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "10d817c7fc688a7d67528f329720382bbf7ef53799c3ab18c27cc147f1adbee3"
+}

@@ -1,0 +1,90 @@
+{
+  "observedAt": "2026-12-15T07:21:10.844802+00:00",
+  "state": "authored draft sources only",
+  "targetSections": [
+    "원과 현",
+    "원의 접선"
+  ],
+  "draftsChecked": 12,
+  "sameLesson": 0,
+  "sources": [
+    {
+      "path": "src/lib/examStudy/choiceStock/december15PriceAndMotion.ts",
+      "sha256": "6521a4bfb5ab5fc06ffbb312b1eeba79ee2a24ef85b20e76d8a27455b80a6693",
+      "drafts": [
+        {
+          "title": "원가 인상 뒤 정가 기준과 할인 기준을 구분해 이익 계산",
+          "grade": "중1",
+          "section": "일차방정식의 활용(증가와 감소, 원가와 정가)"
+        },
+        {
+          "title": "손님과 공급업체의 환불 금액을 모두 반영해 반품 수 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(증가와 감소, 원가와 정가)"
+        },
+        {
+          "title": "열차 앞이 중간에 도달할 때 감속하고 열차 뒤가 지나가는 다리",
+          "grade": "중1",
+          "section": "일차방정식의 활용(거리, 속력, 시간)"
+        },
+        {
+          "title": "무빙워크에서 걷지 않는 시간에도 이동하는 거리 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(거리, 속력, 시간)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15SpecialSystemsAndGroups.ts",
+      "sha256": "4a33618acf9cbe4afda1b7b642e021534a1106805b5f11b3d731dbec0e5c5710",
+      "drafts": [
+        {
+          "title": "두 계수의 비가 같은 경우 중 해가 없는 연립방정식 가려내기",
+          "grade": "중2",
+          "section": "해가 특수한 연립방정식"
+        },
+        {
+          "title": "해가 무수히 많은 연립방정식에서 조건에 맞는 자연수 해 고르기",
+          "grade": "중2",
+          "section": "해가 특수한 연립방정식"
+        },
+        {
+          "title": "겹치는 학생을 한 번만 센 전체 평균으로 모둠 인원 구하기",
+          "grade": "중2",
+          "section": "연립방정식의 활용(수, 평균, 나이)"
+        },
+        {
+          "title": "몇 년 전과 몇 년 뒤가 두 사람의 나이로 정해지는 기록",
+          "grade": "중2",
+          "section": "연립방정식의 활용(수, 평균, 나이)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15StatisticsAndScatter.ts",
+      "sha256": "e3c109e1a13269e871e924e6174ae845bfe2e4dc62476f41f8fdd23aae8a9b8e",
+      "drafts": [
+        {
+          "title": "평균으로 바꾸는 세 자료가 달라질 때 분산의 차",
+          "grade": "중3",
+          "section": "대푯값과 산포도"
+        },
+        {
+          "title": "기록을 반복해서 추가한 뒤 평균과 중앙값으로 반복값 가려내기",
+          "grade": "중3",
+          "section": "대푯값과 산포도"
+        },
+        {
+          "title": "한 모둠의 관측을 반복할 때 전체 증가·감소 짝의 수 비교",
+          "grade": "중3",
+          "section": "산점도와 상관관계"
+        },
+        {
+          "title": "가로값에 비례해 세로값을 보정하여 모든 짝에서 순서 뒤집기",
+          "grade": "중3",
+          "section": "산점도와 상관관계"
+        }
+      ]
+    }
+  ]
+}

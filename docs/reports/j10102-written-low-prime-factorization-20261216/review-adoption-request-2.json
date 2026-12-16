@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 4,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "7655ae657082b2acd8422d3d305ddee8cf66dc10539d8e97e8c8ab533ba72e1c",
+  "itemIds": [
+    "exam-study:9b216f776f4666ac581d0af6775d8b74"
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "base": "93f9446e1",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "b9ba89f34c8c54e5de2db203485f0c72abc1e4a8e88d40459d1f9644036a11af",
+      "bytes": 189309
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "04f6249ebad6d57955bd1b32f130c6eab4376ff0ec343e12ebd99dbf7ff95fad",
+      "bytes": 190269
+    },
+    "reviewedStock": {
+      "count": 585,
+      "sha256": "596373d554cff4c8d47aeebbdd138871d438b9d8d68bf2e845b276119212d12f",
+      "bytes": 195393
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 22,
+        "2,4,4": 2
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "284ea8c12f13db39bfebb9f370b4c228b238b243f0773bfdba20137ddc604457",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "cf8ad3126603d93a7624711fb4d544aebabf03e89e624f195d0dc137b8c286b6",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "aa39102d22c6e0a35dc9bd361badf8725227e492851a7d24bc461c55439337f3",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "5a5a46828bb0af33d28bf471762f12f6ed3660f1ea2a2eb26332ecf67838a36d",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "692f3a25e42cc6fb29a05ce01c0bb6c34f3389628a2b245395d0e399bfbeff45",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "90475d4aeb4ada6b223c716714a26e6469ec1c43335e38f1deab54e419b9f035",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "131de49569c5f7cc32356b5d288f81dd6c5d89ed6d80bfa2bc7367fbef944a0b",
+          "familyCounts": {
+            "mcq:중1:rational-window": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "235f70445989eedaa8e393f19cff8a366b6453dff015f00c3c11f6c4645f55e0",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "155cc38900c4e1b5f3bdbafea75af82e8d4518e7a36e674fc777f4be7dad0268",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "263e20393afd4f0c6229ab96c46ad90b90b90045a19985ea47266893109ad935",
+          "familyCounts": {
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "32e155bed7427a00c375f56051b9cfcb6454dfa53fdd31ac0c0ea80fee2c7ac5",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "d52e559f8a4b138845f27132ea7380aa6aa1db916268082fcf7ab43a25851da5",
+          "familyCounts": {
+            "mcq:중1:rational-window": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "b9e065a22bffd0fb70fd090df700e14359a561e63b2e1f6c9641e74b614cc3b2",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "83a1c9a04dddf9393a8b1731078f97f718ec05f2561af8aa8f0a6e471b87fb44",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "fbda9d64460e0dd14c57aad0545a93327812033bf3811ad6336a41e8e2ab0c25",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "2829c00b4fdf1e98e7a2f97fe7846f81e478ba8b5b27031d1d98c172bb017581",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:rational-window": 2,
+            "mcq:중1:least-added-card-for-strict-pairs": 4
+          }
+        },
+        "16": {
+          "sheetDigest": "f04ce6299fedb10a8dda36ae57984c65c8a671ad27fd6980acec82a83f174d82",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "5293ea5185f53813db8894eb6b8ef1281197dadddb58621948af8144430c799c",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "1cfc111e4d0543a8425976e5ff0de6aafbddc63b1b811c8c8bc56d7e55a2dbcc",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "e422f5b2bf9b8c93f94abc3f81c8d861592b607cf2f2f1060a8304625b8e661f",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "e6cf1a2103b9afcdbe947c67526902c049fae19ec93230d95bc733bb93da27d2",
+          "familyCounts": {
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "bfe1851551addadb7e31869926ccb4ff37fbc51f2bb8eae7d0041c91a9ac5d33",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d586ea42678e27b77b6c4290ea7f5aa2220a5a26b47449b34692036b460e377d",
+          "familyCounts": {
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "3f8890c67d26ed7d9cb601e5f222443378c94e6c0234b1026938408d24512cfd",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "31570755b50b9cceed34f67a37e36c86f19a54b9c5fb62e4a3129c25fed240ea",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "3125a073fe9dc642d6f66edec137a0724e1c999e87accf86702c8715744fecc1",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "b2bf4a3daa5a7058d2e950582bd389a39e20a725a64593196584e06d5515a323",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "9b6eac314adb1770006177d825dffda59a3812c05b9c693fd3df8d6647706eca",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "90422283ac0485b96dc814c5d96b1165883f1e951e016ec083e0a335a64369dd",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "b8023e1328150aec0069215324e27320b345e14f5102b75b77b8a7241334be64",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "7a88fee4b4aaf71180041ecd864a5ec3bbaeedaeb5bfa9293c82dbf3df3e3c91",
+          "familyCounts": {
+            "mcq:중1:rational-window": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "195a47bb75cf90ecadb45a17c018a24691d67af8737662ba460a91913a50b822",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "29124be6c48bbfb9d11a62ebbc4b0d8206901b32839d5adf9fe319b91d813a9f",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "d60a6d492a24627f51535a8fc048c2113ce759d7c48efb2a6e6f9a08539f4c65",
+          "familyCounts": {
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "d89b0d4b8c1fff159299964233d14b9550af3564693dba625664db50b6281b23",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "48e93d683467dd00cf090ff929d6c32813bed30c26b667d2f9db887b480c04a8",
+          "familyCounts": {
+            "mcq:중1:rational-window": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "f7f8aebc4416bb63da98c39f8aaec5fb63587333850b42cc8259dae26d0ea597",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "769265908d9e38971ccf6e710aec072f15dea7b800d2509c44d5a9cd4d9e22cf",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "50554f93fb08895fc2789b10460c2b50f668203044afd7f365114cbee0ff9253",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "4d2e27bf305c25f739e4bc84728134bfe341da7b6a124790aa94d5430cc5c9aa",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "e43898bcb6fdd728331832fb91ed10fd43b5687fb3458065d7dfd62d4512bcbc",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "73117ef7568a3c32e4d6455d495daefc683ccfcc20b992d20ccd657cdd0f1c4b",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "9acdbd70e689fd04d2f3607eac49d75bd5ffde798f6dc4e54f13db6c7c11fa25",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3,
+            "mcq:중1:rational-window": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "737037b24c325eb99b7050e7f61fc163a85a2688ff7da4c7b57a1ff0de91b9fc",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "e2900aa63639a59780768250c511f46182a9f02a70f5a90c72e6f54534ecec00",
+          "familyCounts": {
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "52c7facc41b0279268a918df1041acb4fd8e88831d2ee3e88e7c0eda48274fca",
+          "familyCounts": {
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "063bf391eb88dc0c8e5e52c68b4250c1e4586ecae8cf0a6c9977cd060c3760a0",
+          "familyCounts": {
+            "mcq:중1:rational-window": 3,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 4,
+            "mcq:중1:least-added-card-for-strict-pairs": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "61c82b16ccf97efe9ec3f1377d41b6d084d3d166414aa16065fe7ec5de61980f",
+          "familyCounts": {
+            "mcq:중1:least-added-card-for-strict-pairs": 4,
+            "mcq:중1:repair-comparison-shared-by-two-contradictions": 3,
+            "mcq:중1:rational-window": 3
+          }
+        }
+      }
+    }
+  }
+}

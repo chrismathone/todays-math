@@ -1,0 +1,22 @@
+{
+  "releaseCount": 545,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 22,
+  "existingCompared": 355,
+  "comparisons": 727040,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:real-numbers-reduced-denominator-between-negative-roots",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 143,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:real-numbers-signed-nested-root-rationality",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 537,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T16:40:16.521Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0e94c391e04d1b3ea34f887721a84a7873aea1a682c2e069c72d2c859223d42a",
+      "candidateDigest": "ebccb7a8449e7af6eef53c27541331b67e5d74080afa0c8657cb9a22dc88a7ef",
+      "proofDigest": "85ec3ed85f1b21797348fd9e30c0f0cbb14cfa18f5472030b09d990adf6a3292",
+      "unit": {
+        "id": "b4280ff2-d725-42bc-bec0-bf4d09df0c48",
+        "grade": "중1",
+        "chapter": "6. 평면도형",
+        "section": "원과 부채꼴"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:equal-sector-areas-split-arc-total",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-12512070ff562d71fbc8646e402073f7ce168fbd5f343dc07bb1c4e4029a8f3e",
+      "candidateDigest": "c9e5932c0925799a1c852d6bbb04b70193ab28091959245963c3a3eee55a7834",
+      "proofDigest": "b017a82ff6834238847171512343fd269cb7d2c4dbae56311d8b715b7a0d600d",
+      "unit": {
+        "id": "b4280ff2-d725-42bc-bec0-bf4d09df0c48",
+        "grade": "중1",
+        "chapter": "6. 평면도형",
+        "section": "원과 부채꼴"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:overlapping-bisectors-arc-ratio",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "e298f31f295b9b7b53babbac2bfd6c52ab26502b943fd97749ef52ab9e3f430c"
+}

@@ -1,0 +1,427 @@
+{
+  "base": "044e3016e",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "ffb7070abfbcd69ae25b7c9dcce842a39491c1c270c6bc22be53b929631cdac0",
+      "bytes": 203753
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "a166e8479ed7c4156c63fa736b676e874d37393b5c3df3ce3261ec19524f9bd2",
+      "bytes": 204713
+    },
+    "reviewedStock": {
+      "count": 595,
+      "sha256": "4f19656ae0cc672d32faff598813b39faf3371078de19da1e76f055505d1ba1c",
+      "bytes": 198733
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "00e6c60c956d57e82999eef2d0252ba9d612aaa54cf18d688d0800d5a35b43d0",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "888378db1769b414b67ea4e310899ff9265143e350522ee4d942af9dbcc98d4a",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "7ab60c07e59bb3501ad32d09e5d3e08d9a9e9c5600f94cab9a0ff7860a29d1d6",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "2d0a4ec9968e5998d9ef112a1cfcf35928bfc85d1fb1af2e2216077669cba0de",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "6f7ac20c825e5a351f98030e6ffeb7f8e1690af74ebbbcf555937085055fad79",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "c6391f799e6f957b55909c7dc16e4df62908502e3f510118582595d72f5661e6",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "b4976741038342e04330e4e1ed839fe6baa1e7c35c3d075d070bf20926afac8c",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "9e8666e8af0519c50d8e9f5d18e2d8519983c25dcada97f30d174b6d154dce4a",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "c3a5556acd098eb365c4aa393375060fed82cdaf3684e8412970f17a38e75584",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "bcdc7d72699c911f7d1a8b70751771dace1e8f45a6ad7828f2cc6d431a338d90",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "69aba6adc863045cd82d79ab63e672e0410d9edea6be3a649a2dca1f7f9541f5",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "26f0d671326266943123fe91e75600407654fa51dc75bb98a1f6d95faca620d2",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "08ae108ac8567ec587eb6eee51fe8db426a95cb405f0da460a7b362aad6fde9b",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "20be2c70687b0cd1b0024065e185082beae480d7435700983d771878da7b65f1",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "11346f3573f5006711b7b1cd4353712060f60e367e3427ec8190dae603aa844f",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "81ceafc3f70f0064f9a724294d11f58abc7118eeaef524de960eaa924e305dd7",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "7c16cd54e6b33fbadaf81481aa42119174796b815ec18dd57a9c8aec7548939c",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "2c4c4960aaebd114fe0e411af3ec30d1853ee35d64adf1fe88cbb3f895c29d69",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "61c917124f454a4321b7d1e1c72abc8469ae41c95cce627d0f3d641461b4e8a2",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "e4dae41930099ddb860fe4fa1a3c33a08815a9ca87f8239b65a14c560ed8a9fb",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "5ed189bedb2eefe8ef117b41a7b14d041d20b7652a775b5910ee87019ea5c54d",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "236e0f0dea71a5a7ebd5bcf2902a5c3019cad570ff2832e17031c461d88c2488",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "0e4decde827f18b149cc01e96c3d91cad4d8559c568485afd3c7c9b2177c76e1",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "0c2cc77fce5ff1ac54da711dca95816cee7e1aa9b01282268460752204bf8dd1",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "5c484ad2f9216d1cc75a3491992243db9898556aa8cdc31839f3a1d05955f01a",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "01212974c461d0af2312e4ed50c7adb25d9dce8c6bb893ec8d50a437c089c64b",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "6df14f1e5fd1aa445bd7480dca35b5d8acfae678c9e97c9775b8509a10e51be7",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "6df5680b0bd3d7a69c960b2f0aa4bad81a1d1f08ec80f1e4d924a6fd84ade56d",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "5b0f18461b080fe8bbbd5310ba3cf9efa7db7e3b8966d49650d58bc57d92d251",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "64e7d6aad1e86d6516b8bac9c646b7b6247ee02b325b48a87604d2075dce7b04",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "0ec065abc9b7f2b5a1f5d11fe4cc1cf85e6130cac779fe4e8cf273a897777882",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "90ce99cb6a283585438dac5be18c1a2ed02b8d7c9bfc736c257cda6faf56bdce",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "b1a07a8df3bea339e039d9be8bbca369280720620ffcbacd3f842d4faff6b1f4",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "1a89b80cf624c5918546d7cc0708bad34ba11c05032c2c4cd95381ff4fc5c821",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "d0c3fcdd0966478c05a0c26bbb9c0804111a37f7b3447cbd27444a7734b08c7e",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "ea4f8003ba750a66ca170fdce8d3740fb441fe00232cc6aca5df039ac83ebc26",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "91943d62aa4a6a35e11da64347bc53a1799325de20446742e655b106ac5fb2dd",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "b97d2e699ecbed1c915642e703999d56155a7f62430fae38cbdec93bcf00c611",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "5e73ae9a747d01029b5cfc777f2af8ac6ac3d75fdca80639cd269b70c92693d4",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "46a3c90dfef6b374eb2c3ad57939e285ad83452babe97489bd7012e8b78a4fcb",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "1d5277981318bc7a7e81aa2f1a270f3b81d137c31218652acb1663e298c519b8",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "3ea877732f43d003b098b21dbb34ed88e3f5c82d495fbd88282618a360bc7938",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "ae3cbc2598f92010d2e560b115d2acf6f5144470f9b1410a2b068743dd83e31e",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "8d64ec6e0b34a81b24e56d325b6d24fde826ef7110adb54840be39f8d2b73188",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "600bed622f823a00fa0a6ed6a17a1deb0156c77917db5486f060c276e6ea8265",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "f454b262f69fadca5e3f80b9501aa6ef3a9beafd9f1ab57da9229345b35e47b3",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "c31b9025a931ab8041844682c0bb69a43262e86a4cf9f74f46f281a11c39b0ce",
+          "familyCounts": {
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 4,
+            "mcq:중1:linked-inputs-for-two-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "6c87465b1b6ebc5a9767c138cb81a7d87287b16cf912d1e9a7d83cd63fe5816a",
+          "familyCounts": {
+            "mcq:중1:linked-inputs-for-two-equations": 4,
+            "mcq:중1:area-equation-root-with-positive-remaining-sides": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|91": 3
+          }
+        }
+      }
+    }
+  }
+}

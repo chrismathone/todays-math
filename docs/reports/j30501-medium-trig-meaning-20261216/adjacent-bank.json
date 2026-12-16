@@ -1,0 +1,292 @@
+{
+  "asOf": "2026-12-15T23:41:20.315Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J30501",
+      "section": "삼각비의 뜻",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 41
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 36
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 55
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 48
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 5
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 104
+    },
+    {
+      "code": "J30502",
+      "section": "삼각비의 값",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 40
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 40
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 62
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 50
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 15
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 15
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 8
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 7
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 4
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 25
+    },
+    {
+      "code": "J30503",
+      "section": "삼각비의 활용",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 6
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 107
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 96
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 52
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 52
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 8
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 6
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 122
+    }
+  ]
+}

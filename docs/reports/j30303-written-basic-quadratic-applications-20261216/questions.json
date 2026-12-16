@@ -1,0 +1,250 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "서로 다른 출발점을 기준으로 잰 두 거리를 더해 같은 위치를 식으로 나타내고, 두 해를 실제 기록 범위와 비교한다."
+      ],
+      "content": "같은 길이의 나란한 두 직선 레일에 로봇이 한 대씩 있다. 두 레일의 왼쪽 끝끼리, 오른쪽 끝끼리 위치가 나란하고 각 레일의 길이는 $40\\,\\mathrm{m}$이다. 두 로봇은 서로 반대쪽 끝에서 동시에 출발해 맞은편 끝을 향해 움직인다. 출발하고 $t$초가 되었을 때 각 로봇이 자기 출발점에서 움직인 거리는 각각 $t^2\\,\\mathrm{m}$와 $3t\\,\\mathrm{m}$이다. 출발 순간부터 출발 후 $4$초인 순간까지 기록한다. 기록하는 동안 두 로봇이 나란한 위치에 오는 시각이 있는지 판단하고, 있다면 출발 후 몇 초인지 구하시오. 이동거리로 방정식을 세우고 그 해를 모두 검토하시오.",
+      "answer": "기록하는 동안 두 로봇이 나란한 위치에 오는 시각은 없다.",
+      "solution": "출발하고 지난 시간을 $t$초라 놓는다. 출발 순간과 기록이 끝나는 순간을 모두 포함하므로 조사할 범위는 $0\\le t\\le 4$이다.\n한 로봇은 왼쪽 끝에서, 다른 로봇은 오른쪽 끝에서 이동거리를 잰다. 두 위치가 나란하면 왼쪽 끝에서 그 위치까지의 거리와 그 위치에서 오른쪽 끝까지의 거리의 합이 레일의 길이가 된다. 따라서 $t^2+3t=40$이다.\n식을 정리하면 $t^2+3t-40=0$, 즉 $(t-5)(t+8)=0$이다. 따라서 두 해는 $t=5$ 또는 $t=-8$이다.\n$t=-8$은 출발 전이고, $t=5$는 $4$보다 커 기록 종료 뒤에 해당한다. 기록 구간 $0\\le t\\le 4$에 들어가는 해가 없다.\n기록하는 동안 두 로봇이 나란한 위치에 오는 시각은 없다.",
+      "parameters": {
+        "length": 40,
+        "rate": 3,
+        "end": 4
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "한 로봇은 왼쪽 끝에서, 다른 로봇은 오른쪽 끝에서 이동거리를 잰다. 두 위치가 나란하면 왼쪽 끝에서 그 위치까지의 거리와 그 위치에서 오른쪽 끝까지의 거리의 합이 레일의 길이가 된다. 따라서 $t^2+3t=40$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "왼쪽 끝을 공통 기준으로 두어 두 위치의 식을 같게 놓아도 된다."
+            ],
+            "errors": [
+              "출발점이 서로 다른데 두 로봇의 이동거리를 바로 같게 놓았다."
+            ],
+            "scoring": {
+              "full": "한 로봇은 왼쪽 끝에서, 다른 로봇은 오른쪽 끝에서 이동거리를 잰다. 두 위치가 나란하면 왼쪽 끝에서 그 위치까지의 거리와 그 위치에서 오른쪽 끝까지의 거리의 합이 레일의 길이가 된다. 따라서 $t^2+3t=40$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "같은 위치에서 두 이동거리의 합이 레일 길이와 같음을 설명했거나 올바른 이차방정식을 세웠다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$t=-8$은 출발 전이고, $t=5$는 $4$보다 커 기록 종료 뒤에 해당한다. 기록 구간 $0\\le t\\le 4$에 들어가는 해가 없다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "양의 해가 기록의 마지막 순간과 같은지 또는 그 뒤인지 수직선으로 판단해도 된다."
+            ],
+            "errors": [
+              "양의 해라는 이유만으로 기록 시간 안에 있다고 판단했다."
+            ],
+            "scoring": {
+              "full": "$t=-8$은 출발 전이고, $t=5$는 $4$보다 커 기록 종료 뒤에 해당한다. 기록 구간 $0\\le t\\le 4$에 들어가는 해가 없다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "방정식의 두 해를 모두 구했거나, 둘 중 하나가 기록 범위에 속하는지 바르게 판단했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "기록하는 동안 두 로봇이 나란한 위치에 오는 시각은 없다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:0a709d54507b93097bfb6babaa4c5ea2",
+      "familyId": "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "familyVersion": "1-be549fcf359b",
+      "title": "양 끝에서 출발한 로봇의 이동거리와 기록 시간",
+      "course": "중3",
+      "unitSections": [
+        "이차방정식의 활용"
+      ],
+      "logicalKey": "reasoning-m3-basic-quadratic-opposite-rail-starts@1-be549fcf359b:{\"end\":4,\"length\":40,\"rate\":3}",
+      "contentDigest": "63af6a886631284d623913393d6442b700e6991cebfb9b76741d445098adfa59",
+      "seed": 10,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "두 번째 백분율의 기준을 바뀐 가격으로 잡아 두 비율의 곱을 세우고, 제곱의 양쪽 해 가운데 가격 조건에 맞는 값을 고른다."
+      ],
+      "content": "가격 변경을 연습하는 모의 상점에서 상품의 처음 가격은 $20000$원이다. 이 가격을 어떤 비율로 먼저 내린 뒤, 바뀐 가격에서 처음에 적용한 비율과 같은 비율로 올렸다. 두 번 모두 적용한 비율은 $0\\%$보다 크고 $100\\%$보다 작다. 마지막 가격은 $19550$원이다. 두 변경에 공통으로 적용한 비율과 첫 번째 변경을 마친 뒤의 가격을 구하시오. 각각 어느 가격을 기준으로 비율을 적용했는지 설명하시오.",
+      "answer": "공통으로 적용한 비율은 $15\\%$이고 첫 번째 변경을 마친 뒤의 가격은 $17000$원이다.",
+      "solution": "두 변경에 공통으로 적용한 비율을 $x\\%$라 놓으면 $0<x<100$이다. 첫 번째 변경은 처음 가격 $20000$원을 기준으로 하므로, 바뀐 가격은 $20000\\left(1-\\frac{x}{100}\\right)$원이다.\n두 번째 변경의 기준은 첫 번째에 바뀐 가격이다. 여기에 $1+\\frac{x}{100}$을 곱한 결과가 마지막 가격이므로 $20000\\left(1-\\frac{x}{100}\\right)\\left(1+\\frac{x}{100}\\right)=19550$이다.\n합과 차의 곱을 쓰면 $20000\\left(1-\\frac{x^2}{10000}\\right)=19550$이다. 따라서 $2x^2=20000-19550=450$이고 $x^2=225$이다.\n방정식의 두 해는 $x=15$ 또는 $x=-15$이다. 범위 $0<x<100$에 들어가는 값은 $15$뿐이다. 이때 첫 번째 변경 뒤에는 $20000\\cdot\\frac{85}{100}=17000$원이고, 두 번째 변경 뒤에는 $17000\\cdot\\frac{115}{100}=19550$원이어서 조건에 맞는다.\n공통으로 적용한 비율은 $15\\%$이고 첫 번째 변경을 마친 뒤의 가격은 $17000$원이다.",
+      "parameters": {
+        "original": 20000,
+        "final": 19550,
+        "raiseFirst": false
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 번째 변경의 기준은 첫 번째에 바뀐 가격이다. 여기에 $1+\\frac{x}{100}$을 곱한 결과가 마지막 가격이므로 $20000\\left(1-\\frac{x}{100}\\right)\\left(1+\\frac{x}{100}\\right)=19550$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "바뀐 가격에서 그 가격의 일정 비율에 해당하는 금액을 더하거나 빼도 된다."
+            ],
+            "errors": [
+              "두 번 모두 처음 가격을 기준으로 변화 금액을 계산했다."
+            ],
+            "scoring": {
+              "full": "두 번째 변경의 기준은 첫 번째에 바뀐 가격이다. 여기에 $1+\\frac{x}{100}$을 곱한 결과가 마지막 가격이므로 $20000\\left(1-\\frac{x}{100}\\right)\\left(1+\\frac{x}{100}\\right)=19550$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "첫 번째 변경의 가격을 미지수로 나타냈거나 두 번째 변경의 기준 가격을 올바르게 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "방정식의 두 해는 $x=15$ 또는 $x=-15$이다. 범위 $0<x<100$에 들어가는 값은 $15$뿐이다. 이때 첫 번째 변경 뒤에는 $20000\\cdot\\frac{85}{100}=17000$원이고, 두 번째 변경 뒤에는 $17000\\cdot\\frac{115}{100}=19550$원이어서 조건에 맞는다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 가격을 실제 변화 금액으로 검산해도 된다."
+            ],
+            "errors": [
+              "음의 해도 지시된 인상이나 인하에 사용할 수 있다고 판단했다."
+            ],
+            "scoring": {
+              "full": "방정식의 두 해는 $x=15$ 또는 $x=-15$이다. 범위 $0<x<100$에 들어가는 값은 $15$뿐이다. 이때 첫 번째 변경 뒤에는 $20000\\cdot\\frac{85}{100}=17000$원이고, 두 번째 변경 뒤에는 $17000\\cdot\\frac{115}{100}=19550$원이어서 조건에 맞는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "방정식의 해를 둘 다 구했거나 비율의 범위에 맞는 해를 근거와 함께 골랐다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "공통으로 적용한 비율은 $15\\%$이고 첫 번째 변경을 마친 뒤의 가격은 $17000$원이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:3b76cf08081cf2fd92dbf0854769798a",
+      "familyId": "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "familyVersion": "1-d0059dc1fad2",
+      "title": "기준이 바뀌는 같은 비율의 인상과 인하",
+      "course": "중3",
+      "unitSections": [
+        "이차방정식의 활용"
+      ],
+      "logicalKey": "reasoning-m3-basic-quadratic-opposite-price-percents@1-d0059dc1fad2:{\"final\":19550,\"original\":20000,\"raiseFirst\":false}",
+      "contentDigest": "95f406333a8bf859204100c06f7611d35e53ddb119c944dd3d72a538e149654e",
+      "seed": 5,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

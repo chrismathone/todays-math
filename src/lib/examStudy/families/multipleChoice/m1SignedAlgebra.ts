@@ -1,10 +1,12 @@
 import { intBetween } from "@/lib/elementary/rng";
+import { M1_LINEAR_MEANING_MCQ } from "./m1LinearMeaning";
 import { nativeNumericChoice, readNumbers } from "./shared";
 
 const pairsOf = (values: readonly number[]) =>
   values.flatMap((a, i) => values.slice(i + 1).map((b) => [a, b] as const));
 
 export const M1_SIGNED_ALGEBRA_MCQ = [
+  ...M1_LINEAR_MEANING_MCQ,
   nativeNumericChoice({
     key: "corrected-signed-fraction-log",
     title: "두 이동의 부호가 바뀐 기록에서 최종 위치 보정",

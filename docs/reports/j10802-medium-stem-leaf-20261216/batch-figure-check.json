@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "new",
+    "seeds": 24,
+    "checked": 163,
+    "artifactDigest": "b6d7d185cc76c98208b1bc55d3fc31fb5cf3c77dd18fb23ff9ee084e90e7e222"
+  },
+  {
+    "kind": "new-balanced",
+    "seeds": 24,
+    "checked": 162,
+    "artifactDigest": "0c1f5209299430e1f8042bd6f60a199254eb6a32244f612d99dbd240094c8944"
+  }
+]

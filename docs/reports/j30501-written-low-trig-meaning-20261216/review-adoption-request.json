@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-lower-trig-extended-base",
+      "reasoning-m3-lower-trig-parallel-cross-section"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "d9857b66b28c7f66b3dd3c0943ed3d56a7bcfe65488993c21667903a5a462f67",
+  "itemIds": [
+    "exam-study:01a8874464556e9292f231c87be44d51",
+    "exam-study:78f468a19b3a76c910314f41538777ba"
+  ]
+}

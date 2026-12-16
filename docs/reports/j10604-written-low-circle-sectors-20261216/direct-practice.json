@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "4931fc429f404ec4a509df55a85e15996118391d2fcd22bf36fdb5ed3099a68d",
+    "counts": {
+      "reasoning-m1-lower-sector-perimeter-difference": 4,
+      "reasoning-m1-lower-sector-exterior-chord-angle": 3,
+      "reasoning-m1-lesson-arc": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "5550ab4db68d5a81da4c8fb1d78e697cad53629d9dd7ff94583108a935713ff7",
+    "counts": {
+      "reasoning-m1-lower-sector-exterior-chord-angle": 4,
+      "reasoning-m1-lesson-arc": 3,
+      "reasoning-m1-lower-sector-perimeter-difference": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "a43add73356bf65a4e164a98fa1d72a537413286bea390a9e8ed2733a1b32e5c",
+    "counts": {
+      "reasoning-m1-lower-sector-exterior-chord-angle": 4,
+      "reasoning-m1-lower-sector-perimeter-difference": 3,
+      "reasoning-m1-lesson-arc": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "9b87ce40c4f031fb313b46e53dce7001f9d8a71c61ee729a8d70866ac83e9d1d",
+    "counts": {
+      "reasoning-m1-lower-sector-exterior-chord-angle": 4,
+      "reasoning-m1-lesson-arc": 3,
+      "reasoning-m1-lower-sector-perimeter-difference": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "44edb63bc68384fb5fdee5e2522dd6e6acfc89b61d59cbd6556c2d237d547c7e",
+    "counts": {
+      "reasoning-m1-lower-sector-perimeter-difference": 4,
+      "reasoning-m1-lesson-arc": 3,
+      "reasoning-m1-lower-sector-exterior-chord-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "2180c41d1b65c9dc26ef5adf1ed2aca85683a8d88482788614c35b3967bc3802",
+    "counts": {
+      "reasoning-m1-lower-sector-exterior-chord-angle": 4,
+      "reasoning-m1-lesson-arc": 3,
+      "reasoning-m1-lower-sector-perimeter-difference": 3
+    }
+  }
+]

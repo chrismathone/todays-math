@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-graph-system-point-records",
+      "generationDigest": "2f3beb9ff94ec1917175f047a7fa4e0c4e95c6406fdec75575bbf904ce801c0c",
+      "contentDigest": "b6dbf09e2176d011ba3c94e6b2a66c533ad286e26490b924c7a70a6f9e787bea",
+      "rowDigest": "33636288020bde9c4a53e491b1816c1fb52c937eae9c8545706f7301ae7bf06a",
+      "stockId": "reasoning:45841025365ac2f12d2152164cd86c50e54f5582326a28f6cd3d3f28555ca5ec"
+    },
+    {
+      "familyId": "reasoning-m2-basic-graph-system-axis-and-sum",
+      "generationDigest": "eb77aeea451c2d638a138ba7b8a5a203fea9d3283180d32077738e69a6a5b20c",
+      "contentDigest": "90975db1ebe16381d891d48b0277b32fb69bd21b69ef2bb75e24211bd7acd261",
+      "rowDigest": "5020450ec857faad2e025df0ac89d2a6200d13e594b3297c70804f635a1a7985",
+      "stockId": "reasoning:7834a501b3364819ff92667620537369ebb3cf8d6e0350f7e2d1690b4aca2aa1"
+    }
+  ],
+  "digest": "8a9919dedcf0898a7fa1d7af0514619d812f1bd7e3d7a8495a04bc4b379dae06"
+}

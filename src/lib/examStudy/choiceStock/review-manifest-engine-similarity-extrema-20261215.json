@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T11:58:24.029Z",
+  "entries": [
+    {
+      "id": "mcq-stock-1247f2593ea4fc03c18424bfd24178ca06fe05bbda74c2a8446dfe7388464e6f",
+      "candidateDigest": "e146fd05c9727f0535f4964a904e64e365ab36b78b778b2c075a4770d79b7a7c",
+      "proofDigest": "ea364cf53a4dfc7de978a3df603a3deec275a33a10463a2d13ac4fda474b7c54",
+      "unit": {
+        "id": "59f2ac80-14f8-4618-80d1-fbdbcb1b184d",
+        "grade": "중2",
+        "chapter": "6. 도형의 닮음",
+        "section": "삼각형의 닮음 조건"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:similarity-two-angle-patterns-with-hidden-order",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b2b71e9dcd2fbbc4a0f4bb35df1712de283f6d31fbe2a98f40fe3c5a902570a2",
+      "candidateDigest": "cc03b6d251c53bc92d62e25c6b369d5e08ddd4e701ee824f2beab0ca61e136f0",
+      "proofDigest": "4b3d7e727e535b7ebb5dcabeea339eea26bbcfaa94d5485c3fd6feadf893b808",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:common-quadratic-height-diagonal-and-reflection",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c648b283182ebaf872d95bd2155d071684b5465160d10e9e295e9f86093b7748",
+      "candidateDigest": "66cab9e9356572098ce63fd7349dbffd77025332a528be0577917ef0d7f54a6a",
+      "proofDigest": "d750d21c9a6a83672a6c6cc8e725b984b5f99077cd16014ebf0052a2b95ed1d8",
+      "unit": {
+        "id": "59f2ac80-14f8-4618-80d1-fbdbcb1b184d",
+        "grade": "중2",
+        "chapter": "6. 도형의 닮음",
+        "section": "삼각형의 닮음 조건"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:similarity-observations-with-one-or-two-triangles",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-db83a8a6e960202fcae40c849c6e6a52067bd13750995ac1f4cf80b12b8f2915",
+      "candidateDigest": "69fcefec13357e62d02d1fe617c3c820561180cb535442b83b57db45e789a9fd",
+      "proofDigest": "58efb2ae7fb3aec51d3c4809b74935f9ee0c4fe10e530ff2da6edf0a706ba78f",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:minimize-after-splitting-an-absolute-product",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "d2ee1c7a117bc9a766efb414214309bbadde590ea25d6c67d28b5be4a1d33c46"
+}

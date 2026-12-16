@@ -1,0 +1,50 @@
+[
+  {
+    "unit": "J10502",
+    "section": "각",
+    "rows": 237,
+    "groupedFamilies": 95
+  },
+  {
+    "unit": "J10503",
+    "section": "두 직선의 위치 관계",
+    "rows": 190,
+    "groupedFamilies": 80
+  },
+  {
+    "unit": "J10505",
+    "section": "평행선",
+    "rows": 374,
+    "groupedFamilies": 181
+  },
+  {
+    "unit": "J10507",
+    "section": "합동",
+    "rows": 612,
+    "groupedFamilies": 99
+  },
+  {
+    "unit": "J20501",
+    "section": "이등변삼각형의 성질",
+    "rows": 345,
+    "groupedFamilies": 115
+  },
+  {
+    "unit": "J20502",
+    "section": "직각삼각형의 합동",
+    "rows": 303,
+    "groupedFamilies": 106
+  },
+  {
+    "unit": "J20503",
+    "section": "삼각형의 외심",
+    "rows": 258,
+    "groupedFamilies": 109
+  },
+  {
+    "unit": "J20504",
+    "section": "삼각형의 내심",
+    "rows": 609,
+    "groupedFamilies": 141
+  }
+]

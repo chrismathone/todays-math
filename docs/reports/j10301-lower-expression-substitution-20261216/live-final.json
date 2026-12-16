@@ -1,0 +1,67 @@
+{
+  "queriedAt": "2026-12-16T06:51:11.663Z",
+  "lesson": "J10301",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 1
+  },
+  "bankRowsCompared": 798,
+  "rowsByDifficulty": {
+    "기본": 291,
+    "심화상": 5,
+    "심화하": 28,
+    "심화중": 25,
+    "응용": 146,
+    "연산": 303
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-9174b93291953ccaf57ab22cc05f8e77e7d65525c2e445896f5a428d05d5326d",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-f68fad47051e6c0e7303a2e1e27dba123a46f86bf3092e885d870495247751de",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 798,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-9174b93291953ccaf57ab22cc05f8e77e7d65525c2e445896f5a428d05d5326d",
+        "compareTransfers": true,
+        "oppositeInputs": false
+      },
+      {
+        "id": "mcq-stock-f68fad47051e6c0e7303a2e1e27dba123a46f86bf3092e885d870495247751de",
+        "compareTransfers": false,
+        "oppositeInputs": true
+      }
+    ],
+    "matches": {
+      "compareTransfers": 0,
+      "oppositeInputs": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:stock-expression-value-from-a-single-combination"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:compare-count-differences-under-opposite-transfers",
+      "attempts": 1024,
+      "comparedTo": 798,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:two-thresholds-after-opposite-substitutions",
+      "attempts": 1024,
+      "comparedTo": 798,
+      "hits": 0
+    }
+  ]
+}

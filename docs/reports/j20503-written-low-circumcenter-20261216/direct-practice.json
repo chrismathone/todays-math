@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "861b567e365593ae1276d660edbe42fe0f69a1a95f512004013872ccbc3e199b",
+    "counts": {
+      "reasoning-m2-lesson-lower-circumcenter-record": 4,
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3,
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "815defc101e3f227c7c50ac9f22a613ef4c5e60b8be723799cc2b79b05e39ce2",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 4,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3,
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "5a8c5cc64c86f422363a11d28ce230ed5efd620be9c0069db8252ba5389c15bb",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 4,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3,
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "ff42dedcd5d458ade3cbfd8827ee3f36f970fa273b094f33be37890b71134d12",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 4,
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "b1bd191087e895a311201df64ab7c78bde11dc882bec649d04f210a3ec52d3d6",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 4,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3,
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "a82ee9307d553b5686151242f100ba72a1a70ab387891e7e1cee2b8203d6391b",
+    "counts": {
+      "reasoning-m2-lesson-lower-circumcenter-record": 4,
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 3,
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3
+    }
+  }
+]

@@ -1,0 +1,379 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "반지름이 직선에 수직이라는 조건을 세 변의 제곱으로 확인해 접선인지 판정한다."
+      ],
+      "content": "중심이 $\\mathrm{O}$인 원 위에 점 $\\mathrm{T}$가 있고, 원 밖에 점 $\\mathrm{P}$가 있다. $\\overline{\\mathrm{OT}}=14$, $\\overline{\\mathrm{TP}}=13$, $\\overline{\\mathrm{OP}}=15$이다. 세 길이를 이용하여 직선 $\\overleftrightarrow{\\mathrm{PT}}$가 점 $\\mathrm{T}$에서 이 원에 접하는지 이유를 써서 판정하시오.",
+      "answer": "직선 $\\overleftrightarrow{\\mathrm{PT}}$는 점 $\\mathrm{T}$에서 이 원에 접하지 않는다.",
+      "solution": "점 $\\mathrm{T}$는 원 위에 있으므로 $\\overline{\\mathrm{OT}}$는 반지름이다. 접선이라면 점 $\\mathrm{T}$에서 이 반지름과 직선이 수직이다.\n점 $\\mathrm{T}$에서 직각이라면 마주 보는 변 $\\overline{\\mathrm{OP}}$가 빗변이다. 주어진 길이에서 $14^2+13^2=365$이고 $15^2=225$이다.\n이 두 값을 비교하여 직선 $\\overleftrightarrow{\\mathrm{PT}}$와 반지름 $\\overline{\\mathrm{OT}}$가 이루는 각이 직각인지 확인한다.\n두 값이 다르므로 점 $\\mathrm{T}$에서 직각이라면 성립해야 하는 피타고라스 정리의 등식이 성립하지 않는다. 따라서 $\\angle\\mathrm{OTP}\\ne90^\\circ$이고 반지름 $\\overline{\\mathrm{OT}}$에 수직이 아니므로 그 점에서 원에 접하지 않는다.\n직선 $\\overleftrightarrow{\\mathrm{PT}}$는 점 $\\mathrm{T}$에서 이 원에 접하지 않는다.",
+      "parameters": {
+        "radius": 14,
+        "fromContact": 13,
+        "fromCenter": 15
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "font_size": 15,
+          "padding": 16
+        },
+        "points": {
+          "O": {
+            "x": 0,
+            "y": 0,
+            "dot": true
+          },
+          "T": {
+            "x": 70,
+            "y": 0,
+            "dot": true
+          },
+          "P": {
+            "x": 45,
+            "y": -60,
+            "dot": true
+          }
+        },
+        "circles": {
+          "disk": {
+            "center": "O",
+            "radius": 70
+          }
+        },
+        "segments": {
+          "OT": [
+            "O",
+            "T"
+          ],
+          "TP": [
+            "T",
+            "P"
+          ],
+          "OP": [
+            "O",
+            "P"
+          ]
+        },
+        "labels": {
+          "O": {
+            "text": "O",
+            "position": "SW"
+          },
+          "T": {
+            "text": "T",
+            "position": "E"
+          },
+          "P": {
+            "text": "P",
+            "position": "N"
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "점 $\\mathrm{T}$에서 직각이라면 마주 보는 변 $\\overline{\\mathrm{OP}}$가 빗변이다. 주어진 길이에서 $14^2+13^2=365$이고 $15^2=225$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "세 변의 제곱을 구해 가장 긴 변이 직각의 맞은편인지 확인해도 된다."
+            ],
+            "errors": [
+              "직각의 맞은편이 아닌 선분을 빗변으로 삼았다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{T}$에서 직각이라면 마주 보는 변 $\\overline{\\mathrm{OP}}$가 빗변이다. 주어진 길이에서 $14^2+13^2=365$이고 $15^2=225$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "직각이라면 빗변이 되는 변을 찾았거나 비교할 두 값을 바르게 계산했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "두 값이 다르므로 점 $\\mathrm{T}$에서 직각이라면 성립해야 하는 피타고라스 정리의 등식이 성립하지 않는다. 따라서 $\\angle\\mathrm{OTP}\\ne90^\\circ$이고 반지름 $\\overline{\\mathrm{OT}}$에 수직이 아니므로 그 점에서 원에 접하지 않는다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "접선이라고 가정한 뒤 피타고라스 정리에 맞는지 확인해도 된다."
+            ],
+            "errors": [
+              "직선이 원 위의 점을 지난다는 사실만으로 접선이라 했다."
+            ],
+            "scoring": {
+              "full": "두 값이 다르므로 점 $\\mathrm{T}$에서 직각이라면 성립해야 하는 피타고라스 정리의 등식이 성립하지 않는다. 따라서 $\\angle\\mathrm{OTP}\\ne90^\\circ$이고 반지름 $\\overline{\\mathrm{OT}}$에 수직이 아니므로 그 점에서 원에 접하지 않는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "피타고라스 정리로 직각 여부를 바르게 판정했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "직선 $\\overleftrightarrow{\\mathrm{PT}}$는 점 $\\mathrm{T}$에서 이 원에 접하지 않는다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:7664d482c72f0d1d456daeb383e43e1b",
+      "familyId": "reasoning-m3-basic-tangent-test-three-lengths",
+      "familyVersion": "1-6e9ebc01c865",
+      "title": "세 길이로 직선이 원에 접하는지 판정하기",
+      "course": "중3",
+      "unitSections": [
+        "원의 접선"
+      ],
+      "logicalKey": "reasoning-m3-basic-tangent-test-three-lengths@1-6e9ebc01c865:{\"fromCenter\":15,\"fromContact\":13,\"radius\":14}",
+      "contentDigest": "ee7877ecb68427ab58dd0aa43300eb90fd909d5792237788bd1f1ef8fd75fbba",
+      "seed": 1,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 188.765 178.795\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"188.765\" height=\"178.795\" fill=\"#ffffff\" />\n  <g>\n    <circle cx=\"86.95\" cy=\"91.845\" r=\"70\" fill=\"none\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"86.95\" y1=\"91.845\" x2=\"156.95\" y2=\"91.845\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"156.95\" y1=\"91.845\" x2=\"131.95\" y2=\"31.845\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"86.95\" y1=\"91.845\" x2=\"131.95\" y2=\"31.845\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <circle cx=\"86.95\" cy=\"91.845\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"131.95\" cy=\"31.845\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"156.95\" cy=\"91.845\" r=\"2.1\" fill=\"#111111\" />\n  </g>\n  <g>\n    <g data-label=\"O\" data-anchor=\"middle\" data-x=\"73.762\" data-y=\"109.833\" data-base=\"109.833\" data-px=\"86.950\" data-py=\"91.845\" data-fs=\"15.000\" data-w=\"11.670\" data-a=\"10.575\" data-d=\"0.330\" transform=\"translate(67.927 109.833) scale(0.015000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"4F\" d=\"M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z\"></path></g></g></g></g></g>\n    <g data-label=\"P\" data-anchor=\"middle\" data-x=\"131.950\" data-y=\"26.245\" data-base=\"26.245\" data-px=\"131.950\" data-py=\"31.845\" data-fs=\"15.000\" data-w=\"10.215\" data-a=\"10.245\" data-d=\"0.000\" transform=\"translate(126.842 26.245) scale(0.015000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\"></path></g></g></g></g></g>\n    <g data-label=\"T\" data-anchor=\"middle\" data-x=\"167.350\" data-y=\"96.645\" data-base=\"96.645\" data-px=\"156.950\" data-py=\"91.845\" data-fs=\"15.000\" data-w=\"10.830\" data-a=\"10.155\" data-d=\"0.000\" transform=\"translate(161.935 96.645) scale(0.015000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"54\" d=\"M36 443Q37 448 46 558T55 671V677H666V671Q667 666 676 556T685 443V437H645V443Q645 445 642 478T631 544T610 593Q593 614 555 625Q534 630 478 630H451H443Q417 630 414 618Q413 616 413 339V63Q420 53 439 50T528 46H558V0H545L361 3Q186 1 177 0H164V46H194Q264 46 283 49T309 63V339V550Q309 620 304 625T271 630H244H224Q154 630 119 601Q101 585 93 554T81 486T76 443V437H36V443Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "같은 바깥 점에서 잰 접선 길이를 기준으로 삼아, 일직선에 놓인 두 후보까지의 거리를 각각 따져 실제 접점을 찾는다."
+      ],
+      "content": "원 밖의 점 $\\mathrm{P}$에서 중심이 $\\mathrm{O}$인 원에 두 접선을 그었다. 한 접선의 접점은 $\\mathrm{A}$이다. 다른 접선 위에 점 $\\mathrm{P}$, $\\mathrm{B}$, $\\mathrm{C}$가 이 순서로 있고, 이 접선의 접점은 반직선 $\\overrightarrow{\\mathrm{PB}}$ 위에 있다. $\\overline{\\mathrm{PA}}=9$, $\\overline{\\mathrm{PB}}=6$, $\\overline{\\mathrm{BC}}=6$일 때 두 후보까지의 거리를 비교하여 $\\mathrm{B}$, $\\mathrm{C}$ 중 접점인 점이 있는지 설명하고, 있다면 그 점을 쓰시오.",
+      "answer": "$\\mathrm{B}$와 $\\mathrm{C}$는 모두 다른 접선의 접점이 아니다.",
+      "solution": "접선의 길이는 원 밖의 점에서 그 접선의 접점까지 잰 거리이다.\n같은 원 밖의 점 $\\mathrm{P}$에서 그은 두 접선의 길이는 서로 같다. 첫 접점 $\\mathrm{A}$까지의 거리가 $\\overline{\\mathrm{PA}}=9$이므로 다른 접점도 점 $\\mathrm{P}$에서 $9$만큼 떨어져 있다.\n반직선 $\\overrightarrow{\\mathrm{PB}}$ 위에서 점 $\\mathrm{P}$로부터 그 거리만큼 떨어진 점은 하나뿐이며 그 점이 접점이다.\n점 $\\mathrm{B}$는 $\\mathrm{P}$와 $\\mathrm{C}$ 사이에 있으므로 $\\overline{\\mathrm{PC}}=\\overline{\\mathrm{PB}}+\\overline{\\mathrm{BC}}=6+6=12$이다. $\\overline{\\mathrm{PB}}=6$, $\\overline{\\mathrm{PC}}=12$를 비교한다. 두 값이 모두 $9$와 다르므로 두 점 모두 점 $\\mathrm{P}$에서 $9$만큼 떨어져 있지 않다.\n$\\mathrm{B}$와 $\\mathrm{C}$는 모두 다른 접선의 접점이 아니다.",
+      "parameters": {
+        "length": 9,
+        "near": 6,
+        "gap": 6
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "font_size": 16,
+          "padding": 16,
+          "segment_width": 2
+        },
+        "points": {
+          "O": {
+            "x": 0,
+            "y": 0,
+            "dot": true
+          },
+          "A": {
+            "x": 40.5,
+            "y": -54,
+            "dot": true
+          },
+          "P": {
+            "x": 112.5,
+            "y": 0,
+            "dot": true
+          },
+          "B": {
+            "x": 64.5,
+            "y": 36,
+            "dot": true
+          },
+          "C": {
+            "x": 16.5,
+            "y": 72,
+            "dot": true
+          }
+        },
+        "circles": {
+          "disk": {
+            "center": "O",
+            "radius": 67.5
+          }
+        },
+        "segments": {
+          "PA": [
+            "P",
+            "A"
+          ],
+          "PC": [
+            "P",
+            "C"
+          ]
+        },
+        "labels": {
+          "O": {
+            "text": "O",
+            "position": "W"
+          },
+          "P": {
+            "text": "P",
+            "position": "E"
+          },
+          "A": {
+            "text": "A",
+            "position": "N"
+          },
+          "B": {
+            "text": "B",
+            "position": "SE"
+          },
+          "C": {
+            "text": "C",
+            "position": "SE"
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "같은 원 밖의 점 $\\mathrm{P}$에서 그은 두 접선의 길이는 서로 같다. 첫 접점 $\\mathrm{A}$까지의 거리가 $\\overline{\\mathrm{PA}}=9$이므로 다른 접점도 점 $\\mathrm{P}$에서 $9$만큼 떨어져 있다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "공통 빗변과 두 반지름을 이용해 두 직각삼각형의 합동을 설명해도 된다."
+            ],
+            "errors": [
+              "접점 사이의 거리를 접선의 길이로 보았다."
+            ],
+            "scoring": {
+              "full": "같은 원 밖의 점 $\\mathrm{P}$에서 그은 두 접선의 길이는 서로 같다. 첫 접점 $\\mathrm{A}$까지의 거리가 $\\overline{\\mathrm{PA}}=9$이므로 다른 접점도 점 $\\mathrm{P}$에서 $9$만큼 떨어져 있다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 점에서 같은 원에 그은 두 접선의 길이가 같다는 성질을 밝혔다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "점 $\\mathrm{B}$는 $\\mathrm{P}$와 $\\mathrm{C}$ 사이에 있으므로 $\\overline{\\mathrm{PC}}=\\overline{\\mathrm{PB}}+\\overline{\\mathrm{BC}}=6+6=12$이다. $\\overline{\\mathrm{PB}}=6$, $\\overline{\\mathrm{PC}}=12$를 비교한다. 두 값이 모두 $9$와 다르므로 두 점 모두 점 $\\mathrm{P}$에서 $9$만큼 떨어져 있지 않다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 후보에 필요한 접선 길이를 각각 대입해도 된다."
+            ],
+            "errors": [
+              "점 $\\mathrm{P}$에서 잰 거리에 선분 $\\overline{\\mathrm{BC}}$ 대신 다른 선분 길이를 더했다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{B}$는 $\\mathrm{P}$와 $\\mathrm{C}$ 사이에 있으므로 $\\overline{\\mathrm{PC}}=\\overline{\\mathrm{PB}}+\\overline{\\mathrm{BC}}=6+6=12$이다. $\\overline{\\mathrm{PB}}=6$, $\\overline{\\mathrm{PC}}=12$를 비교한다. 두 값이 모두 $9$와 다르므로 두 점 모두 점 $\\mathrm{P}$에서 $9$만큼 떨어져 있지 않다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 점까지의 거리 중 식으로 구해야 하는 거리를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\mathrm{B}$와 $\\mathrm{C}$는 모두 다른 접선의 접점이 아니다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:c8ab59979884566b58d712d3f087c24a",
+      "familyId": "reasoning-m3-basic-tangent-locate-second-contact",
+      "familyVersion": "1-77a102d6274b",
+      "title": "두 후보 중 다른 접선의 접점 찾기",
+      "course": "중3",
+      "unitSections": [
+        "원의 접선"
+      ],
+      "logicalKey": "reasoning-m3-basic-tangent-locate-second-contact@1-77a102d6274b:{\"gap\":6,\"length\":9,\"near\":6}",
+      "contentDigest": "6c85cf17262b10d805a01740261fdb303f9640c36a344f1faa4e97a74594d91e",
+      "seed": 5,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 229.028 194.076\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"229.028\" height=\"194.076\" fill=\"#ffffff\" />\n  <g>\n    <circle cx=\"84.5\" cy=\"86.916\" r=\"67.5\" fill=\"none\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"197\" y1=\"86.916\" x2=\"125\" y2=\"32.916\" stroke=\"#111111\" stroke-width=\"2\" />\n    <line x1=\"197\" y1=\"86.916\" x2=\"101\" y2=\"158.916\" stroke=\"#111111\" stroke-width=\"2\" />\n  </g>\n  <g>\n    <circle cx=\"125\" cy=\"32.916\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"149\" cy=\"122.916\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"101\" cy=\"158.916\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"84.5\" cy=\"86.916\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"197\" cy=\"86.916\" r=\"2.1\" fill=\"#111111\" />\n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"125.000\" data-y=\"27.456\" data-base=\"27.456\" data-px=\"125.000\" data-py=\"32.916\" data-fs=\"16.000\" data-w=\"12.000\" data-a=\"11.456\" data-d=\"0.000\" transform=\"translate(119.000 27.456) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"162.704\" data-y=\"141.740\" data-base=\"141.740\" data-px=\"149.000\" data-py=\"122.916\" data-fs=\"16.000\" data-w=\"11.328\" data-a=\"10.928\" data-d=\"0.000\" transform=\"translate(157.040 141.740) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"C\" data-anchor=\"middle\" data-x=\"114.704\" data-y=\"177.740\" data-base=\"177.740\" data-px=\"101.000\" data-py=\"158.916\" data-fs=\"16.000\" data-w=\"11.552\" data-a=\"11.280\" data-d=\"0.336\" transform=\"translate(108.928 177.740) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g></g></g></g></g>\n    <g data-label=\"O\" data-anchor=\"middle\" data-x=\"65.120\" data-y=\"92.036\" data-base=\"92.036\" data-px=\"84.500\" data-py=\"86.916\" data-fs=\"16.000\" data-w=\"12.448\" data-a=\"11.280\" data-d=\"0.352\" transform=\"translate(58.896 92.036) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"4F\" d=\"M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z\"></path></g></g></g></g></g>\n    <g data-label=\"P\" data-anchor=\"middle\" data-x=\"207.580\" data-y=\"92.036\" data-base=\"92.036\" data-px=\"197.000\" data-py=\"86.916\" data-fs=\"16.000\" data-w=\"10.896\" data-a=\"10.928\" data-d=\"0.000\" transform=\"translate(202.132 92.036) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    }
+  ]
+}

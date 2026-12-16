@@ -1,0 +1,22 @@
+{
+  "releaseCount": 541,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 7,
+  "existingCompared": 204,
+  "comparisons": 417792,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:frequency-table-minimum-multiples-by-capacity",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 441,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:frequency-table-tripled-values-from-two-views",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

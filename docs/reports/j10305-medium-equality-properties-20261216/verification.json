@@ -1,0 +1,22 @@
+{
+  "releaseCount": 573,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 55,
+  "existingCompared": 1954,
+  "comparisons": 4001792,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:eliminate-a-shared-term-for-a-universal-equality",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 574,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:maximum-gap-hidden-by-three-quotient-records",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 397,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-add-sub-greatest-chronological-rise"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "543fb51ab225d8b0e601c0ed59ceaf345d9caf293608ffc3104383e729f76557",
+  "itemIds": [
+    "exam-study:0cd8d822e4df42a5e07ca1ae05289fa8"
+  ]
+}

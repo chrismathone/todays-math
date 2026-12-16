@@ -1,0 +1,364 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "가감법으로 얻은 세로선은 교점을 지나지만 원래 두 식을 모두 만족해야 하므로, 같은 세로선의 다른 점이 해가 되는지 대입해 확인한다."
+      ],
+      "content": "두 직선 $2x+y=9$와 $3x-y=16$의 교점을 $\\mathrm{P}$라 한다. 두 식의 양변을 각각 더해 얻은 식의 그래프가 $x$축과 만나는 점을 $\\mathrm{Q}$라 한다. $\\mathrm{P}$와 $\\mathrm{Q}$의 좌표를 구하고, $\\mathrm{Q}$의 좌표가 원래 두 식의 공통해가 되는지 설명하시오. 그림은 점과 직선의 위치 관계를 나타낸다.",
+      "answer": "$\\mathrm{P}(5,-1)$, $\\mathrm{Q}(5,0)$. $\\mathrm{Q}$는 공통해를 나타내지 않는다.",
+      "solution": "두 직선의 교점인 $\\mathrm{P}$의 좌표는 원래 두 식을 모두 만족한다.\n두 식의 양변을 각각 더하면 $y$항이 없어져 $(2+3)x=9+16$, 즉 $5x=25$이다. 따라서 $x=5$이다. 이를 첫째 식에 대입하면 $y=9-2\\times5=-1$이므로 $\\mathrm{P}(5,-1)$이다.\n둘째 식에서도 $3\\times5-(-1)=16$이다. 그러므로 구한 점은 두 직선에 모두 속한다.\n더한 식의 그래프는 $x=5$인 세로 직선이다. $x$축 위의 점은 $y=0$이므로 그 직선과 $x$축의 교점은 $\\mathrm{Q}(5,0)$이다.\n$\\mathrm{Q}$의 좌표를 첫째 식의 왼쪽에 넣으면 $2\\times5+0=10$으로 오른쪽의 $9$와 다르다. 원래 두 식의 공통해가 되려면 두 식을 모두 만족해야 하므로 $\\mathrm{Q}$는 공통해를 나타내지 않는다.",
+      "parameters": {
+        "a": 2,
+        "b": 3,
+        "c": 9,
+        "d": 16
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 15,
+          "font_size": 18
+        },
+        "points": {
+          "P": {
+            "x": 110,
+            "y": 33,
+            "dot": true
+          },
+          "Q": {
+            "x": 110,
+            "y": 0,
+            "dot": true
+          },
+          "A0": [
+            -20,
+            -45
+          ],
+          "A1": [
+            200,
+            87
+          ],
+          "B0": [
+            -20,
+            137
+          ],
+          "B1": [
+            200,
+            -39
+          ],
+          "X0": [
+            -42,
+            0
+          ],
+          "X1": [
+            231,
+            0
+          ],
+          "Y0": [
+            0,
+            112
+          ],
+          "Y1": [
+            0,
+            -112
+          ],
+          "V0": [
+            110,
+            96
+          ],
+          "V1": [
+            110,
+            -96
+          ]
+        },
+        "segments": {
+          "xAxis": {
+            "points": [
+              "X0",
+              "X1"
+            ],
+            "arrows": "end"
+          },
+          "yAxis": {
+            "points": [
+              "Y0",
+              "Y1"
+            ],
+            "arrows": "end"
+          },
+          "first": [
+            "A0",
+            "A1"
+          ],
+          "second": [
+            "B0",
+            "B1"
+          ],
+          "added": {
+            "points": [
+              "V0",
+              "V1"
+            ],
+            "dash": "5 4"
+          }
+        },
+        "labels": {
+          "P": {
+            "text": "P",
+            "dx": 32,
+            "dy": 3
+          },
+          "Q": {
+            "text": "Q",
+            "dx": -18,
+            "dy": -14
+          },
+          "X1": {
+            "text": "x",
+            "dx": 19,
+            "dy": 13
+          },
+          "Y1": {
+            "text": "y",
+            "dx": -19,
+            "dy": -15
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 식의 양변을 각각 더하면 $y$항이 없어져 $(2+3)x=9+16$, 즉 $5x=25$이다. 따라서 $x=5$이다. 이를 첫째 식에 대입하면 $y=9-2\\times5=-1$이므로 $\\mathrm{P}(5,-1)$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 식을 각각 y에 대하여 정리해 같은 높이가 되는 점을 구해도 된다."
+            ],
+            "errors": [
+              "$x=5$만 구하고 교점의 세로 좌표를 정하지 않았다."
+            ],
+            "scoring": {
+              "full": "두 식의 양변을 각각 더하면 $y$항이 없어져 $(2+3)x=9+16$, 즉 $5x=25$이다. 따라서 $x=5$이다. 이를 첫째 식에 대입하면 $y=9-2\\times5=-1$이므로 $\\mathrm{P}(5,-1)$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 식의 양변을 각각 더해 $x=5$를 얻었거나, 원래 두 식에 공통으로 맞는 교점의 좌표를 확인했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$\\mathrm{Q}$의 좌표를 첫째 식의 왼쪽에 넣으면 $2\\times5+0=10$으로 오른쪽의 $9$와 다르다. 원래 두 식의 공통해가 되려면 두 식을 모두 만족해야 하므로 $\\mathrm{Q}$는 공통해를 나타내지 않는다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "둘째 식에 대입하여 모순을 보이거나, 더한 식과 원래 식 하나를 함께 써서 세로 좌표가 하나로 정해짐을 밝혀도 된다."
+            ],
+            "errors": [
+              "더한 식을 만족한다는 사실만으로 원래 두 식의 공통해라고 판단했다."
+            ],
+            "scoring": {
+              "full": "$\\mathrm{Q}$의 좌표를 첫째 식의 왼쪽에 넣으면 $2\\times5+0=10$으로 오른쪽의 $9$와 다르다. 원래 두 식의 공통해가 되려면 두 식을 모두 만족해야 하므로 $\\mathrm{Q}$는 공통해를 나타내지 않는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "$x$축 위의 점은 $y=0$임을 이용해 $\\mathrm{Q}$를 구했거나, 그 좌표가 원래 식에 맞는지 한 식에 바르게 대입했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\mathrm{P}(5,-1)$, $\\mathrm{Q}(5,0)$. $\\mathrm{Q}$는 공통해를 나타내지 않는다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:ddb5394627bc9c9a01c882936c11435b",
+      "familyId": "reasoning-m2-lower-graph-system-added-line",
+      "familyVersion": "1-c467bbe4d809",
+      "title": "두 식을 더해 얻은 직선과 원래 두 직선의 교점 비교",
+      "course": "중2",
+      "unitSections": [
+        "일차함수의 그래프와 연립방정식의 해"
+      ],
+      "logicalKey": "reasoning-m2-lower-graph-system-added-line@1-c467bbe4d809:{\"a\":2,\"b\":3,\"c\":9,\"d\":16}",
+      "contentDigest": "4c2a7fb1fd5284db5b5942fda662e2fcf10043c77ad728a8829f60512e0243db",
+      "seed": 14,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 328.53 297.146\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"328.53\" height=\"297.146\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"15.95\" y1=\"144.196\" x2=\"288.95\" y2=\"144.196\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <polygon points=\"288.95,144.196 280.95,147.796 280.95,140.596\" fill=\"#111111\" />\n    <line x1=\"57.95\" y1=\"256.196\" x2=\"57.95\" y2=\"32.196\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <polygon points=\"57.95,32.196 61.55,40.196 54.35,40.196\" fill=\"#111111\" />\n    <line x1=\"37.95\" y1=\"99.196\" x2=\"257.95\" y2=\"231.196\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"37.95\" y1=\"281.196\" x2=\"257.95\" y2=\"105.196\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"167.95\" y1=\"240.196\" x2=\"167.95\" y2=\"48.196\" stroke=\"#111111\" stroke-width=\"1.9\" stroke-dasharray=\"5 4\" />\n  </g>\n  <g>\n    <circle cx=\"167.95\" cy=\"177.196\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"167.95\" cy=\"144.196\" r=\"2.1\" fill=\"#111111\" />\n  </g>\n  <g>\n    <g data-label=\"P\" data-anchor=\"middle\" data-x=\"199.950\" data-y=\"185.956\" data-base=\"185.956\" data-px=\"167.950\" data-py=\"177.196\" data-fs=\"18.000\" data-w=\"12.258\" data-a=\"12.294\" data-d=\"0.000\" transform=\"translate(193.821 185.956) scale(0.018000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\"></path></g></g></g></g></g>\n    <g data-label=\"Q\" data-anchor=\"middle\" data-x=\"149.950\" data-y=\"135.956\" data-base=\"135.956\" data-px=\"167.950\" data-py=\"144.196\" data-fs=\"18.000\" data-w=\"14.004\" data-a=\"12.690\" data-d=\"3.474\" transform=\"translate(142.948 135.956) scale(0.018000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"51\" d=\"M56 341Q56 499 157 602T388 705Q521 705 621 601T722 341Q722 275 703 218T660 127T603 63T555 25T525 9Q524 8 524 8H523Q524 5 526 -1T537 -21T555 -47T581 -67T615 -76Q653 -76 678 -56T706 -3Q707 10 716 10Q721 10 728 5L727 -13Q727 -88 697 -140T606 -193Q563 -193 538 -166T498 -83Q483 -23 483 -8L471 -11Q459 -14 435 -18T388 -22Q254 -22 155 81T56 341ZM607 339Q607 429 586 496T531 598T461 649T390 665T318 649T248 598T192 496T170 339Q170 143 277 57Q301 39 305 39L304 42Q304 44 304 46Q301 53 301 68Q301 101 325 128T391 155Q454 155 495 70L501 58Q549 91 578 164Q607 234 607 339ZM385 18Q404 18 425 23T459 33T472 40Q471 47 468 57T449 88T412 115Q398 117 386 117Q367 117 353 102T338 67Q338 48 351 33T385 18Z\"></path></g></g></g></g></g>\n    <g data-label=\"x\" data-anchor=\"middle\" data-x=\"307.950\" data-y=\"162.956\" data-base=\"162.956\" data-px=\"288.950\" data-py=\"144.196\" data-fs=\"18.000\" data-w=\"10.296\" data-a=\"7.956\" data-d=\"0.198\" transform=\"translate(302.802 162.956) scale(0.018000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mi\"><path data-c=\"1D465\" d=\"M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z\"></path></g></g></g></g>\n    <g data-label=\"y\" data-anchor=\"middle\" data-x=\"38.950\" data-y=\"22.956\" data-base=\"22.956\" data-px=\"57.950\" data-py=\"32.196\" data-fs=\"18.000\" data-w=\"8.820\" data-a=\"7.956\" data-d=\"3.690\" transform=\"translate(34.540 22.956) scale(0.018000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mi\"><path data-c=\"1D466\" d=\"M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z\"></path></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "x축에 대한 대칭이동에서 세로 좌표의 부호만 바뀐다는 사실을 두 직선의 식과 교점의 좌표에 같은 방식으로 적용한다."
+      ],
+      "content": "두 직선 $y=2x+7$과 $2x+y=-1$의 교점을 $\\mathrm{P}$라 한다. $\\mathrm{P}$의 $x$좌표는 $-2$이다. 두 직선을 모두 $x$축에 대하여 대칭이동하였다. 옮긴 두 직선의 식과 그 교점 $\\mathrm{P}'$의 좌표를 구하고, 그 좌표가 옮긴 두 식의 공통해인 이유를 설명하시오.",
+      "answer": "옮긴 두 직선의 식은 $y=-2x-7$, $2x-y=-1$이고, 교점은 $\\mathrm{P}'(-2,-3)$이다.",
+      "solution": "$\\mathrm{P}$는 첫째 직선 위에 있으므로 $x=-2$를 첫째 식에 대입하면 $y=2\\times(-2)+7=3$이다. 따라서 $\\mathrm{P}(-2,3)$이다.\n$x$축에 대한 대칭이동은 $x$좌표를 그대로 두고 $y$좌표의 부호만 바꾼다. 옮긴 점이 $(x,y)$이면 원래 점은 $(x,-y)$이다. 원래 두 식의 $y$자리에 $-y$를 넣으면 $-y=2x+7$과 $2x+(-y)=-1$이므로, 옮긴 두 직선의 식은 $y=-2x-7$과 $2x-y=-1$이다.\n$\\mathrm{P}$를 옮길 때에도 같은 좌표 변화를 적용하면 가로 좌표는 $-2$이고 세로 좌표는 $-3$이다.\n원래 교점 $\\mathrm{P}$는 두 직선에 모두 속하므로 그 대칭점 $\\mathrm{P}'(-2,-3)$도 옮긴 두 직선에 모두 속한다. 실제로 첫째 식의 오른쪽은 $-2\\times(-2)-7=-3$이고, 둘째 식의 왼쪽은 $2\\times(-2)-(-3)=-1$이어서 두 식을 모두 만족한다.\n대칭이동을 한 번 더 하면 원래 점으로 돌아간다. 옮긴 두 직선이 다른 점에서도 만난다면 원래 두 직선도 다른 점에서 만나게 되므로, 이 공통해는 한 쌍뿐이다.",
+      "parameters": {
+        "a": 2,
+        "b": 7,
+        "d": 2,
+        "e": -1,
+        "x": -2
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$x$축에 대한 대칭이동은 $x$좌표를 그대로 두고 $y$좌표의 부호만 바꾼다. 옮긴 점이 $(x,y)$이면 원래 점은 $(x,-y)$이다. 원래 두 식의 $y$자리에 $-y$를 넣으면 $-y=2x+7$과 $2x+(-y)=-1$이므로, 옮긴 두 직선의 식은 $y=-2x-7$과 $2x-y=-1$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "원래 각 직선 위의 두 점을 옮긴 뒤 그 두 점을 지나는 직선의 식을 구해도 된다."
+            ],
+            "errors": [
+              "x축 대칭에서 가로 좌표의 부호를 바꾸었다."
+            ],
+            "scoring": {
+              "full": "$x$축에 대한 대칭이동은 $x$좌표를 그대로 두고 $y$좌표의 부호만 바꾼다. 옮긴 점이 $(x,y)$이면 원래 점은 $(x,-y)$이다. 원래 두 식의 $y$자리에 $-y$를 넣으면 $-y=2x+7$과 $2x+(-y)=-1$이므로, 옮긴 두 직선의 식은 $y=-2x-7$과 $2x-y=-1$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "x축 대칭으로 바뀌는 좌표 성분을 설명했거나 옮긴 직선의 식을 하나 바르게 썼다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "원래 교점 $\\mathrm{P}$는 두 직선에 모두 속하므로 그 대칭점 $\\mathrm{P}'(-2,-3)$도 옮긴 두 직선에 모두 속한다. 실제로 첫째 식의 오른쪽은 $-2\\times(-2)-7=-3$이고, 둘째 식의 왼쪽은 $2\\times(-2)-(-3)=-1$이어서 두 식을 모두 만족한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "옮긴 두 식을 연립하여 나온 해가 새 교점임을 설명해도 된다."
+            ],
+            "errors": [
+              "옮긴 교점의 좌표를 원래 직선에만 대입하였다."
+            ],
+            "scoring": {
+              "full": "원래 교점 $\\mathrm{P}$는 두 직선에 모두 속하므로 그 대칭점 $\\mathrm{P}'(-2,-3)$도 옮긴 두 직선에 모두 속한다. 실제로 첫째 식의 오른쪽은 $-2\\times(-2)-7=-3$이고, 둘째 식의 왼쪽은 $2\\times(-2)-(-3)=-1$이어서 두 식을 모두 만족한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "옮긴 교점의 좌표를 바르게 구했거나, 그 좌표가 옮긴 식 중 하나를 만족하는지 대입해 확인했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "옮긴 두 직선의 식은 $y=-2x-7$, $2x-y=-1$이고, 교점은 $\\mathrm{P}'(-2,-3)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:635986159249b79b0f8e27a0b01ce96d",
+      "familyId": "reasoning-m2-lower-graph-system-axis-reflection",
+      "familyVersion": "1-ca53c629871b",
+      "title": "좌표축에 대칭이동한 두 직선의 공통해",
+      "course": "중2",
+      "unitSections": [
+        "일차함수의 그래프와 연립방정식의 해"
+      ],
+      "logicalKey": "reasoning-m2-lower-graph-system-axis-reflection@1-ca53c629871b:{\"a\":2,\"b\":7,\"d\":2,\"e\":-1,\"x\":-2}",
+      "contentDigest": "f393fb14e292724acc2f85b616d66d41fbd97203b4bd41abaf5eaddece485fd2",
+      "seed": 15,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

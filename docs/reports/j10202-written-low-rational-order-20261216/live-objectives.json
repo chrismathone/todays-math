@@ -1,0 +1,20 @@
+{
+  "unitCode": "J10202",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중1:least-added-card-for-strict-pairs",
+      "externalId": "mcq-stock-6a0b635f958549b4517de7aff54f20ef211107122405a6bd138c9ea8d5fb6144",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    },
+    {
+      "familyKey": "mcq:중1:repair-comparison-shared-by-two-contradictions",
+      "externalId": "mcq-stock-cd535652507c7020291682a3b514faa3ef20704d0ab7df37baff9385f802e205",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중3:rank-equal-square-gain-root-gaps",
+      "answer": 124,
+      "decreasingLengths": [
+        61,
+        63,
+        65,
+        69
+      ],
+      "scale": 100000000,
+      "boundsInScaledUnits": [
+        [
+          [
+            37510309,
+            37510311
+          ],
+          61
+        ],
+        [
+          [
+            36936992,
+            36936994
+          ],
+          63
+        ],
+        [
+          [
+            36389202,
+            36389204
+          ],
+          65
+        ],
+        [
+          [
+            35363016,
+            35363018
+          ],
+          69
+        ]
+      ],
+      "answerWithLastStartGivenDoubleGain": 130
+    },
+    {
+      "familyId": "mcq:중3:rational-decimal-from-alternating-digit-streams",
+      "answer": 4,
+      "rationalBlock": "473846374836",
+      "rationalValue": "5317604/11222211",
+      "recordsWhenOneIrrationalSourceIsReplacedWithARepeatingOne": {
+        "x": [
+          1,
+          4,
+          5
+        ],
+        "y": [
+          3,
+          4
+        ]
+      }
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "rank-equal-square-gain-root-gaps": 179,
+    "rational-decimal-from-alternating-digit-streams": 181
+  },
+  "alternatingDigitsRationalRecordPositions": {
+    "4": 29,
+    "5": 33,
+    "2": 48,
+    "1": 43,
+    "3": 28
+  }
+}

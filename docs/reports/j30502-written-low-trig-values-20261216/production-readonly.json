@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T17:23:40.669Z",
+  "unitCode": "J30502",
+  "totalLessonRowsCompared": 258,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-quarter"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-lower-trig-values-rhombus-diagonals",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-lower-trig-values-area-angle",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

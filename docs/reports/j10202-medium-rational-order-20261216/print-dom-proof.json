@@ -1,0 +1,76 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "\\dfrac{1}{8}",
+      "\\dfrac{5}{8}",
+      "14",
+      "-\\dfrac{19}{8}",
+      "0",
+      "8",
+      "5",
+      "9",
+      "19",
+      "-5",
+      "14"
+    ],
+    "solutionMath": [
+      "5",
+      "8",
+      "-5",
+      "5",
+      "14",
+      "5",
+      "14-5=9",
+      "5+14=19",
+      "9",
+      "19",
+      "9",
+      "19",
+      "-9",
+      "-19",
+      "-19",
+      "0",
+      "-9",
+      "9",
+      "9"
+    ],
+    "questionText": "수직선에서 눈금 한 칸의 길이는 18\\displaystyle \\dfrac{1}{8}81​⁠이다. 절댓값이 58\\displaystyle \\dfrac{5}{8}85​⁠인 눈금에서 출발해, 원점을 사이에 두고 원점까지의 거리가 같은 점으로 옮기는 동작과 오른쪽으로 14\\displaystyle 1414칸 옮기는 동작을 각각 한 번씩 한다. 두 동작을 마친 위치의 수는 −198\\displaystyle -\\dfrac{19}{8}−819​⁠보다 크고 0\\displaystyle 00⁠보다 작다. 첫 동작을 마친 위치의 수를 분모가 8\\displaystyle 88⁠인 분수로 나타낼 때, 분자는?①5\\displaystyle 55②9\\displaystyle 99③19\\displaystyle 1919④−5\\displaystyle -5−5⑤14\\displaystyle 1414",
+    "printedChoices": [
+      "①5\\displaystyle 55",
+      "②9\\displaystyle 99",
+      "③19\\displaystyle 1919",
+      "④−5\\displaystyle -5−5",
+      "⑤14\\displaystyle 1414"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "-\\dfrac{10}{8},\\;\\dfrac{1}{8},\\;\\dfrac{2}{8},\\;\\dfrac{7}{8},\\;\\dfrac{8}{8},\\;\\dfrac{11}{8},\\;\\dfrac{14}{8},\\;\\dfrac{18}{8},\\;-\\dfrac{15}{8},\\;0,\\;-\\dfrac{7}{8}",
+      "10",
+      "9",
+      "3",
+      "5",
+      "6"
+    ],
+    "solutionMath": [
+      "0",
+      "\\dfrac{7}{8},\\;\\dfrac{10}{8},\\;\\dfrac{15}{8}",
+      "-\\dfrac{7}{8}",
+      "\\dfrac{1}{8},\\;\\dfrac{2}{8},\\;\\dfrac{7}{8}",
+      "\\dfrac{8}{8},\\;\\dfrac{11}{8},\\;\\dfrac{14}{8},\\;\\dfrac{18}{8}",
+      "2",
+      "0",
+      "1",
+      "3",
+      "2+1+3=6"
+    ],
+    "questionText": "수 카드에 −108,  18,  28,  78,  88,  118,  148,  188,  −158,  0,  −78\\displaystyle -\\dfrac{10}{8},\\;\\dfrac{1}{8},\\;\\dfrac{2}{8},\\;\\dfrac{7}{8},\\;\\dfrac{8}{8},\\;\\dfrac{11}{8},\\;\\dfrac{14}{8},\\;\\dfrac{18}{8},\\;-\\dfrac{15}{8},\\;0,\\;-\\dfrac{7}{8}−810​,81​,82​,87​,88​,811​,814​,818​,−815​,0,−87​⁠가 한 장에 하나씩 적혀 있다. 몇 장을 빼고 남은 카드를 적힌 수가 작은 것부터 차례로 놓는다. 서로 이웃한 두 카드에서는 오른쪽 카드의 절댓값이 왼쪽 카드의 절댓값보다 커야 하며, 음수가 적힌 카드를 적어도 한 장 남겨야 한다. 두 조건을 만족시키려면 카드를 최소 몇 장 빼야 하는가?①10\\displaystyle 1010②9\\displaystyle 99③3\\displaystyle 33④5\\displaystyle 55⑤6\\displaystyle 66",
+    "printedChoices": [
+      "①10\\displaystyle 1010",
+      "②9\\displaystyle 99",
+      "③3\\displaystyle 33",
+      "④5\\displaystyle 55",
+      "⑤6\\displaystyle 66"
+    ]
+  }
+]

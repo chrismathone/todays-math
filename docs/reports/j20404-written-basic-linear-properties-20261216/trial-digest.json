@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-linear-order-across-shared-zero",
+      "generationDigest": "c533e05eb5d12bfddbc32324b362f2fc29348c586dc8985bb4470672e6125351",
+      "contentDigest": "02199e4c5ca59937267b588503d3e01ead8d729d5b2b837c036726810a8cc6ce",
+      "rowDigest": "d0188f3d4fb63c8d91bd0b19ffdf64a90f3eb0744528fdd60417a97f34e357ce",
+      "stockId": "reasoning:3ad8c5cde07f6af1bc42c2805d9045979f5a4c739e301e0a47e74d1296bae245"
+    },
+    {
+      "familyId": "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+      "generationDigest": "5036b4a5e562f64739bb82c19748174baae8b49a856c9bf8f812750698565398",
+      "contentDigest": "6b33884d16642eb84a64c281e82e11ca390ac4c3c3fff90e30e592702faad823",
+      "rowDigest": "664074fa740afc5909e728ab5f04fb4924e0d6bdb98cda77a113d964f9bf1e63",
+      "stockId": "reasoning:bfb5011cbda9f1e49a0580d6be92395dd0fcf5571d2866878b66d83dd3f7d1ce"
+    }
+  ],
+  "digest": "85ba1068fb9d7aac598813e5a252d8bf4b9ae81a46410bfcb8dac2e6b8b60750"
+}

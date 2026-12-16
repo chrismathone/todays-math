@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T05:50:49.924Z",
+  "entries": [
+    {
+      "id": "mcq-stock-04ad1551036cfc04d7000d96de6d16eb64a352d54a9d9504ff6178dedf63c065",
+      "candidateDigest": "15193e2e64e07e9f9222a2c97791ab5a034ea00c70fa4ecacc419e5b11fd4fde",
+      "proofDigest": "925e558ee050cd018a2d0f70162773fb78d38481bbf5aaf9f3b067551b6aa4b5",
+      "unit": {
+        "id": "b00ee45e-4eec-4b9d-a3ee-f592d25ec10d",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수를 포함한 식의 계산"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-reverse-a-repeated-affine-operation-on-recurring-decimals",
+      "familyVersion": "1",
+      "seed": 1246372202,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-0645c245b3758a43ad500503739dd601271080ff747e3092e04edaac91405065",
+      "candidateDigest": "20e9ff646b432a0e27c379c11e568395e2dbc89d82e43b9813b814402d80eae5",
+      "proofDigest": "7bc5d2fcebce1f470dd89d3357203c0fcb2a3140e5879b5bc47e1e39c0b53790",
+      "unit": {
+        "id": "d6fe1191-1cb0-4aec-a340-6185b332098f",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-minimum-sum-of-pair-differences-in-a-rational-list",
+      "familyVersion": "1",
+      "seed": 1410272321,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-1a98c5235b13a0e814d60f08d056a9e9c68a337547556ba8b50a1a4bf4cfd24c",
+      "candidateDigest": "d72adf07d92cffda44c3820bafd8a93fce7a68b457b22320b8a5d1203f11e836",
+      "proofDigest": "5616e2bbbf98c4ae6c1e99ab2d34b6ea371399caf73a7e1e7e413ec5536880a9",
+      "unit": {
+        "id": "068bcc39-0927-4f43-a919-24b61ca425f9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-regroup-four-factors-to-match-two-linear-coefficients",
+      "familyVersion": "1",
+      "seed": 69200970,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-233ba509eeb2f240e65de2dbf2924ff4943649871960e970407a74df230bb679",
+      "candidateDigest": "f449f2eeba6f121d86ec03df21817ab4d1c6380c3d70cbadcbe8be801b55c610",
+      "proofDigest": "00ca566d412b5682bef5e79e8ae437da245097f67df1072bcf359855dbb15ec9",
+      "unit": {
+        "id": "839c2c6c-9ca5-48a5-9139-8973559f0624",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-choose-an-adjustment-so-two-polynomial-operations-commute",
+      "familyVersion": "1",
+      "seed": 1270161778,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-2e3d1cb9650a836be9eff845a59b909dbce3cd5bd4061bf5914a09c6581ed8d1",
+      "candidateDigest": "378b82cbe9718630240a1e67820811e42ef4314212b21a2e86dcd0ce1daf71dd",
+      "proofDigest": "8272a4e8288e7a773ffa3e8e55a13ba9dfaa26e216042ebd36bb3c475d80b84e",
+      "unit": {
+        "id": "d6fe1191-1cb0-4aec-a340-6185b332098f",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-minimum-initial-lead-from-two-running-score-records",
+      "familyVersion": "1",
+      "seed": 562358725,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-380ecdd29b44abed4ab567a8d2de5f2e6147603cdfa8a9b081c6ce6ced56a65e",
+      "candidateDigest": "3bd737dd6aff3abb2d779141aaebfaf8a30d464fd4eb95cb2d779a91ef1a6c28",
+      "proofDigest": "ab2ab9854f62d172e4bca0a42b9bbe5543edabfbd3e1df2436922e4ff780273a",
+      "unit": {
+        "id": "de1d4886-e12d-4f40-9686-2eabeeca13db",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-largest-sum-when-each-signed-column-product-is-negative",
+      "familyVersion": "1",
+      "seed": 394930790,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-49c6ef5322eb5d95c18a85d24d2bf178ceeee7932ce7d8cd4ee86c8b90454d90",
+      "candidateDigest": "ce8d7722e411f73a16ce80fa17eed2ee0043fb5150b7d32e6b75e4d74db4c3bc",
+      "proofDigest": "cf93c73a214e488804fa237621224b77a89e04b995f51b15c81e3d8d99ebc01f",
+      "unit": {
+        "id": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "근호를 포함한 식의 계산"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-compare-squared-sum-and-difference-of-nested-radicals",
+      "familyVersion": "1",
+      "seed": 1167422902,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-5c87c3e7e81aa8433f987d5840314e38538e8228b7d5939e22fb77d5b29fceb7",
+      "candidateDigest": "3dbf04085d61e4adc33cc55c74866e191c824b06cd546f12b64101af8da9f201",
+      "proofDigest": "60ba056e7253a560927de6b10e8db1647b124cb3c480d684c1a54aea27877f99",
+      "unit": {
+        "id": "068bcc39-0927-4f43-a919-24b61ca425f9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-shared-factor-from-the-constant-gap-and-the-two-other-roots",
+      "familyVersion": "1",
+      "seed": 1052998711,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6b56cd1dec6c77b98e21dca7a63843afe0751d9286f8485b7e50d81d547a1eb3",
+      "candidateDigest": "e308ea798ab2797328c91eb5f9e686e53b64ac16a57324465ae0cf94fa37301e",
+      "proofDigest": "3675f9c2aa3afa841e576de70446e48e85e6eecb109b94ff8ee9e036c51af430",
+      "unit": {
+        "id": "839c2c6c-9ca5-48a5-9139-8973559f0624",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-recover-a-sum-of-two-polynomials-from-two-quotient-records",
+      "familyVersion": "1",
+      "seed": 1010255683,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-733db93df26e5a8b884a327ca2a27c574ff0de1054b3c1ab55a4752705333c93",
+      "candidateDigest": "466fd8d3aa2dd59546d9122a029861b8f204ba9920428479e54554bc01df41b0",
+      "proofDigest": "3b08ee58a21329c57112f97ca396cb2b64b3068806d46c4d0ebda4de0b262c44",
+      "unit": {
+        "id": "068bcc39-0927-4f43-a919-24b61ca425f9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-repeated-linear-factor-from-both-sides-of-a-square-difference",
+      "familyVersion": "1",
+      "seed": 171402618,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-760f53769bb678f2d49e66c9139eac13ca342d8605525efcb1976f043e359c99",
+      "candidateDigest": "ef8568beb23bc86515be481d4374476954076dc08ebd9c0e5a5acba84a0c7dcd",
+      "proofDigest": "9aa9ac2077fadddd1f5b1aa4669630404e39bbfa36ad1fd517e4e23e85619b9d",
+      "unit": {
+        "id": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "근호를 포함한 식의 계산"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-multiply-the-exact-errors-of-a-radical-and-its-reciprocal",
+      "familyVersion": "1",
+      "seed": 1837224084,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ac1f9b617b0ed7519bf38cb65111840a6a88258c756b56da1443b59b3e40e370",
+      "candidateDigest": "c0db1e6f07f54419b9cc9ae6dc5c0d5c1dd75819b3e1b72ef62fd71838b98d14",
+      "proofDigest": "e9ae82180c938b2905af1c04c9e767709721d9c904e256de1ccbfbf0b84db0e6",
+      "unit": {
+        "id": "839c2c6c-9ca5-48a5-9139-8973559f0624",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-recover-a-coefficient-hidden-by-input-scaling-and-division",
+      "familyVersion": "1",
+      "seed": 1964288921,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-bd25d4d21aa717a7b73f4ef28d23bb7b1e98bc75b08b63e6ab511c334ff88de3",
+      "candidateDigest": "023819fbdf55af5a53d5d468077d38c38d4d196452a4f9e3d269b2031f2abafa",
+      "proofDigest": "37f46b26e7eb7ac21d47797cc5db8aca0ec0a4e97d651a764c080b19224c8e23",
+      "unit": {
+        "id": "de1d4886-e12d-4f40-9686-2eabeeca13db",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-factor-orders-with-integer-intermediate-products",
+      "familyVersion": "1",
+      "seed": 1859610021,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d75272984097af710b0f4f1f798420ed3dd55e542fe2d617b123d9aea59baa2b",
+      "candidateDigest": "fc84f243741b76bbb57ae6d41ab40bfa7bf507c14b2ef391a8b7c9ef41c73939",
+      "proofDigest": "31fb30bda0490b55d037b0e2fdbf12327d78ef65c0b3a99d8d078469c3fd1618",
+      "unit": {
+        "id": "de1d4886-e12d-4f40-9686-2eabeeca13db",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-recover-equal-end-factors-from-a-chain-of-three-products",
+      "familyVersion": "1",
+      "seed": 299423841,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e3a8abc7d3ab57910b0b2a46aee962779fb4ae53bf1b6471a5b26aa0c47c46fb",
+      "candidateDigest": "0d6334259798d1856393e7432200bab0947495fdce422511ea9d5383f8a8e453",
+      "proofDigest": "7776b2721a5fa9c7800cd5b2dfa3585d2f16226cc7e87463b575e826a7ec6dff",
+      "unit": {
+        "id": "839c2c6c-9ca5-48a5-9139-8973559f0624",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-pairs-allowed-by-the-original-polynomial-quotient",
+      "familyVersion": "1",
+      "seed": 761966071,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e4c8cc2bdee285eac9ed8a04b0dbdca1cba172279547f4a4b0f5386f8b84c0d1",
+      "candidateDigest": "d16194b09835e3300eb247a860e5e2e4271a89188169dac0054c521dba730fb2",
+      "proofDigest": "dd8c5a9ab4d84d151887d6fda99530fc6d1023b85346ca6af9211de6149fec9b",
+      "unit": {
+        "id": "b00ee45e-4eec-4b9d-a3ee-f592d25ec10d",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수를 포함한 식의 계산"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-first-step-count-that-accumulates-a-recurring-decimal-roundoff-gap",
+      "familyVersion": "1",
+      "seed": 475239471,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ec57c038b689fb5a2d81d96c3757eac0314fd1528d495722db3c75599cdaeb90",
+      "candidateDigest": "252a9c478cfa8fb6e056b485fe4d27d58579137763fb07ac93d1a5415752f89a",
+      "proofDigest": "14429fe76c026d66ec8296a675d76f32d1403cd8991ab965929a5dea5e749f32",
+      "unit": {
+        "id": "b00ee45e-4eec-4b9d-a3ee-f592d25ec10d",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수를 포함한 식의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-exactly-one-integer-from-two-recurring-decimal-weighted-quotients",
+      "familyVersion": "1",
+      "seed": 1106577675,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f392ed80a1eb075d5f143522ccf4c5ab69ec5e2d877a1e7b6aff3422169ca095",
+      "candidateDigest": "e3bc2fd15852e7f87674ace0be12184760e457c1bfc255eb7eed0cf081c26ff6",
+      "proofDigest": "3436d278cdaeded6365d786d036292b7f0b636044ba5ee89d71dd51e7fa34665",
+      "unit": {
+        "id": "d6fe1191-1cb0-4aec-a340-6185b332098f",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-maximize-a-rational-expression-by-grouping-one-subtraction",
+      "familyVersion": "1",
+      "seed": 148467470,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f79acd6e15da69ba6a0d358b4e61cc62ede97e03651d4f2e316f48f58bf28cb1",
+      "candidateDigest": "0594973baee31306b28c219fc623c65c8c1b6acced9bd213a55d5c7b49b525a1",
+      "proofDigest": "827e6b454325556f24b16432588f82894b564be1be3d6bf1a54625908c8a67df",
+      "unit": {
+        "id": "068bcc39-0927-4f43-a919-24b61ca425f9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-factor-two-multivariate-expressions-before-reading-quotient-values",
+      "familyVersion": "1",
+      "seed": 268858890,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "0e2348f9e2d174634d367a18047e623caa8208f8f6b5179c40a7cc9623ca14d0"
+}

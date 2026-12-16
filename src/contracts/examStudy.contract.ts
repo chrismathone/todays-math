@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DIFFICULTY_LADDER, type Difficulty } from "./difficulty";
 import type { NativeRubric } from "./nativeDescriptive.contract";
+import type { ProblemMetadata } from "./problemMetadata.contract";
 
 /** School-independent mathematical demands; school names never enter this vocabulary. */
 export const STUDY_REQUIREMENT_IDS = [
@@ -131,6 +132,10 @@ export interface ExamStudyFamily {
   id: string;
   /** Dedicated general practice collection, independent of school evidence. */
   practiceGroup?: "reasoning";
+  /** Add this family to the replay manifest only when the request can select it. */
+  recipeScopedVersion?: true;
+  /** Generation may use this family only when the recipe explicitly lists its ID. */
+  directSelectionOnly?: true;
   version: string;
   title: string;
   course: ExamStudyCourse;
@@ -155,6 +160,13 @@ export interface ExamStudyFamily {
       }
     | { kind: "sampled"; description: string; maxAttempts: number };
   evidence?: ExamStudyEvidence;
+  /** Author-supplied classification when the task's method establishes it. */
+  instructional?: {
+    abilityDomain?: NonNullable<ProblemMetadata["abilityDomain"]>;
+    abilityEvidence?: string;
+    typeKey?: string;
+    conceptLinks?: ProblemMetadata["details"]["conceptLinks"];
+  };
   generate(seed: number, variant: number): ExamStudyDraft;
   canonicalParams(item: ExamStudyDraft): CanonicalParams;
   /** Independent checks read the printed task/spec; generator answer/facts are not an oracle. */
@@ -186,6 +198,7 @@ export interface ExamStudyProfile {
 export const EXAM_STUDY_LIMITS = {
   maxQuestions: 30,
   maxFamilies: 40,
+  maxExcludedContentDigests: 120,
   maxAttempts: 360,
   maxRenderRetries: 2,
   maxConcurrentRenders: 2,
@@ -193,6 +206,7 @@ export const EXAM_STUDY_LIMITS = {
 } as const;
 
 const unique = (xs: readonly string[]) => new Set(xs).size === xs.length;
+const examStudyDigest = z.string().regex(/^[a-f0-9]{64}$/);
 export const examStudyGenerateRequestSchema = z
   .object({
     course: examStudyCourseSchema,
@@ -215,6 +229,12 @@ export const examStudyGenerateRequestSchema = z
     format: z.enum(["혼합", "객관식", "단답형", "서술형"]).default("혼합"),
     difficulty: z.enum(DIFFICULTY_LADDER).optional(),
     seed: z.number().int().min(0).max(2_147_483_647),
+    /** Request-local history from previously delivered questions in this practice series. */
+    excludeContentDigests: z
+      .array(examStudyDigest)
+      .max(EXAM_STUDY_LIMITS.maxExcludedContentDigests)
+      .refine(unique)
+      .optional(),
     /** Explicit practice repetition; logical/content duplicates remain prohibited. */
     maxPerFamily: z
       .number()
@@ -222,6 +242,8 @@ export const examStudyGenerateRequestSchema = z
       .min(1)
       .max(EXAM_STUDY_LIMITS.maxQuestions)
       .default(1),
+    /** Opt in for direct family practice; omitted recipes keep their selection order. */
+    preferDistinctFamilies: z.literal(true).optional(),
   })
   .strict();
 export type ExamStudyGenerateRequest = z.infer<
@@ -241,6 +263,8 @@ export interface ExamStudyItem extends ExamStudyDraft {
   variant: number;
   requirements: readonly StudyRequirementId[];
   figureSvg: string | null;
+  /** Added to generated output without changing the mathematical replay identity. */
+  metadata?: ProblemMetadata;
 }
 
 export interface ExamStudyRequirementResult {
@@ -316,6 +340,6 @@ export interface ExamStudyGenerateOptions {
 export const examStudyResolveRequestSchema = z
   .object({
     recipe: examStudyGenerateRequestSchema,
-    expectedDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    expectedDigest: examStudyDigest,
   })
   .strict();

@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T05:34:58.491Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0b3f8bb4f76d50dfdfc196913553679789342cdcfe1609c0e87826a2f5818e63",
+      "candidateDigest": "6476b664dbb8ee24167474ccb666badc963ed6ed44268fd9f121fef652fd964b",
+      "proofDigest": "81a6b4a841f4595a1d2fb7486976965cf5771980fd57b07625a3aa85a08cb376",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-original-ranks-moving-two-places-after-reciprocation",
+      "familyVersion": "1",
+      "seed": 759835583,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-295616250c9dbd573d9ebb8f53f7d322c493c97d5890ea41bfb1a5cec50bce36",
+      "candidateDigest": "04d79898245a1c475f39e087563e0601be4cbe33947e8287195939fb6f223d63",
+      "proofDigest": "9dfa1d3c925747435033db26d1504b0b838ee465a892e040d24fa1fe896d466f",
+      "unit": {
+        "id": "28032bdd-3db3-4788-9e7a-2f1909233fdb",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "무리수와 실수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-classify-sums-and-quotients-of-a-shifted-nonperiodic-decimal",
+      "familyVersion": "1",
+      "seed": 1714507615,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-302de8e5df19d02ee49ce881ea500df95d0cbad5e57770e25d0309f9abbad0fe",
+      "candidateDigest": "ebf481bb11c1691646bfe11d30951967624b944e26cdfb1a29c90bacd0789a47",
+      "proofDigest": "75d77b7a2957e6cb9dfef4044d6acc2c3cd2c5b11b2e6cf72380572a20d4d188",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-opposed-nearer-point-conditions-with-two-midpoints",
+      "familyVersion": "1",
+      "seed": 859270156,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-38950d647a14a937eda4885a42e4f8a34e767db74755d42fbacc03d333472b2a",
+      "candidateDigest": "68abb7a797ce75f7d59fd316a4e07281b4c658737e4d54965d6c4c4d9359faf6",
+      "proofDigest": "776c410298c8fbed1e2c4588fd35a47bc9b99319e39e10935e3869d7ee8f2dbb",
+      "unit": {
+        "id": "71261bd2-bd55-4202-afae-57f8b11c0fe7",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-recover-polynomial-signs-from-unsigned-coefficients",
+      "familyVersion": "1",
+      "seed": 1729481276,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-3dc1567183f2412295a814978b08cc64ec7f4e8cb504d6b1c2483347532d8492",
+      "candidateDigest": "68760c237da82f25d4330c113e1cb1b9da3100c6bde4c5c2e6e918226827eff6",
+      "proofDigest": "8b05e4bf36cab7f361ec73edb326b0e08d1d455cbe2304abb83f7179991cfb35",
+      "unit": {
+        "id": "da7a052e-597d-4a48-a7c8-295c17e0c911",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "유리수와 소수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-one-fraction-ends-in-two-places-and-the-other-in-three",
+      "familyVersion": "1",
+      "seed": 724967276,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-400166397420c92995e61454a47948f39dcb0e0ce365838cf1a60643638927db",
+      "candidateDigest": "ba57924c743e6bfc4827e3770c216dd2272cf93f0a1d50d96c5dd2dfc67afb92",
+      "proofDigest": "50dd2e5c614ca646e86eaede6e30b309020010904cf3bcbb7b8ee9adf7fc2dc7",
+      "unit": {
+        "id": "e63d61c6-2b41-4c83-a74b-a605fd343c42",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "다항식의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-cancel-the-first-three-nonconstant-terms-of-a-product",
+      "familyVersion": "1",
+      "seed": 972393300,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-42d5a1bf1058ea752b19e52acf4a572a5050ddeb8312dc1034ef24de75491349",
+      "candidateDigest": "d4d0b399de1bb8b159ad0a9c7db1d860091cdcb984e3753b2883a8581611778b",
+      "proofDigest": "f77ce4a27a19bec43f134025a2376d2d0ad42f87b998cf60c0981113c98783e1",
+      "unit": {
+        "id": "28032bdd-3db3-4788-9e7a-2f1909233fdb",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "무리수와 실수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-odd-powers-cancel-in-a-difference-of-irrational-powers",
+      "familyVersion": "1",
+      "seed": 1319351449,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-54d44cc2c99cc7c1ae134dd4efa73c0c841a8ffda14e1430261a08b67b4e63d0",
+      "candidateDigest": "c54572d69217180a01b671b123ba10f28a8a94a409b0733b0e01582dc2abccd1",
+      "proofDigest": "12b146c0a67e471f0a108c6ca5b96adcd2355684c9db2578b62bd52ad01a04a4",
+      "unit": {
+        "id": "71261bd2-bd55-4202-afae-57f8b11c0fe7",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-coefficient-after-an-argument-shift-and-polynomial-difference",
+      "familyVersion": "1",
+      "seed": 904237410,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-5a65506e76b26fcfe3376ae808d37e88df02c2e8aac7f2a3b20aeacdb4e9e741",
+      "candidateDigest": "123bcd2c5cf8f0c7f3254d2111a8b2e6be691873145bc9f5280e30a48e12f007",
+      "proofDigest": "0d78f1c5c890358013c6214414db9f8b55e049ecebde2d9d0d58f6062fd9c6a6",
+      "unit": {
+        "id": "e63d61c6-2b41-4c83-a74b-a605fd343c42",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "다항식의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-coefficient-of-three-linear-factors-with-a-fixed-sum-and-product",
+      "familyVersion": "1",
+      "seed": 283502429,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-663215cb5362161628b6c9694cbda38ecd72e3f920f3981d1f2e042b457f0e3d",
+      "candidateDigest": "e8a864b9ec7ba1eb0402c4a419d999093f811e27d676aaf0c9316dfe201fa28c",
+      "proofDigest": "e5439e4ee78a1576a10b408633c5ba36f72e74dd48e9f8ea43ca23541e0250c9",
+      "unit": {
+        "id": "71261bd2-bd55-4202-afae-57f8b11c0fe7",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-polynomials-between-coefficient-bounds-with-a-fixed-value",
+      "familyVersion": "1",
+      "seed": 172259187,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-8dfbf9f83fc8806660b8302729b883d0a60dd913224c629e4160f62472eaeb7f",
+      "candidateDigest": "7b33616a9b9647cf55966ae4c21f979f18c18ae34b309a939128a9784f7b3558",
+      "proofDigest": "496284f3744a22fa5d9cfb5905c58824f216000d7fdf2572cc41a28a35732b6c",
+      "unit": {
+        "id": "28032bdd-3db3-4788-9e7a-2f1909233fdb",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "무리수와 실수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-make-a-quotient-of-two-surd-expressions-rational",
+      "familyVersion": "1",
+      "seed": 2079706888,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-8ed5a699329795bd8f17f90c98d5a7b29863fe29b1c3a5a7abe7a37fa63ec36d",
+      "candidateDigest": "2494351a9f626007d38404f96fa88f503ef405d80e109d2474cb2075ac36108b",
+      "proofDigest": "badedd9113aff2ba11727b48e7ece5c5e7f4b1170ccb2054a10dec10b6f40713",
+      "unit": {
+        "id": "e63d61c6-2b41-4c83-a74b-a605fd343c42",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "다항식의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-correct-one-middle-coefficient-from-constant-and-value",
+      "familyVersion": "1",
+      "seed": 710430538,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-bbb05d418532c31773970179ccea2f9b3cb6f12473ad6c48869086e032fd89cd",
+      "candidateDigest": "097d16bda94cfd12cf55414e6b7acec053c93ad22830f536d6e3223e5c1f386d",
+      "proofDigest": "15737d5a948817201312c7668a898c98b48a794a509864a7001b16800bb85ba8",
+      "unit": {
+        "id": "da7a052e-597d-4a48-a7c8-295c17e0c911",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "유리수와 소수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-two-nonterminating-fractions-with-a-terminating-sum",
+      "familyVersion": "1",
+      "seed": 125990197,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-be236c756c16819f20ced1bd5b0ec924fd511ca38d4059d47e9aeaf1ce6a7b57",
+      "candidateDigest": "619b7cd906f7db5b0d2212eaef3ce8b92c5b505453dc9f1f929171b7655563ff",
+      "proofDigest": "4e7b5870431c9400c1df32f3469a2525e70611189881a3132b1e8d0d756bf702",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-rank-order-extensions-with-an-adjacent-pair",
+      "familyVersion": "1",
+      "seed": 1068402810,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c1fdab6674e71fa35921649aa6937b64cffede80cf8e9795d87f58cc1c09be04",
+      "candidateDigest": "fcfba374f32e72e24ac83e460f8d590f25c0251212955721de944654ee076141",
+      "proofDigest": "3267cdc40ccfbca147e1b2cca09b2637998d0073a38a01283be80a08ff11f7b8",
+      "unit": {
+        "id": "e63d61c6-2b41-4c83-a74b-a605fd343c42",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "다항식의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-degrees-with-exactly-two-contributions-in-a-polynomial-product",
+      "familyVersion": "1",
+      "seed": 774295718,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c558074fb3f6b4957259d57c0f1b2335023daeb04233a749b1f7869a6d5102a1",
+      "candidateDigest": "a6e0c7916c42edf95e476fd69f18a8b550005794458edf50272171b86bbf3d6d",
+      "proofDigest": "f08b8ed698ec3b4af197913acc3ea229500cf53b7693f89b64c61eaa3333e939",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-distinct-negative-nonintegers-from-signed-cards",
+      "familyVersion": "1",
+      "seed": 2096594611,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d274ac9cae52982384350b5a840aadebc76e4daf1f8806efe840b51bcb1afcd9",
+      "candidateDigest": "ba40ae84104011292658e75544ab0fcf4be43622bc0e8c2bcf3dad3000a07910",
+      "proofDigest": "b41c86a0a604f9499e76b9ef32c68081e7df65394d811cc33cd47dab3dc7602b",
+      "unit": {
+        "id": "da7a052e-597d-4a48-a7c8-295c17e0c911",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "유리수와 소수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-first-precision-where-two-rounded-fractions-disagree",
+      "familyVersion": "1",
+      "seed": 401358976,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-dfee89b7307befc1f086b4659637858f292437542d0dea68fb69c7c0c479a73b",
+      "candidateDigest": "966b1eb9f4a6674bddd1b3afbf87c0567129ee2f0874579162a8a2a66904b0ce",
+      "proofDigest": "bd31db0b9564f0611b5b5632207a846e80c84799c0d0d766afae9a76afc4490b",
+      "unit": {
+        "id": "71261bd2-bd55-4202-afae-57f8b11c0fe7",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "다항식의 덧셈과 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-locate-the-wrong-pairwise-polynomial-sum",
+      "familyVersion": "1",
+      "seed": 1992044733,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ecd21b5810f312daac4efb292da6b2d49971c5693ba58de5e7d155688cf641f1",
+      "candidateDigest": "e9bacd37bede7397d8c6c1c20f0dda0518dac2f8281ec82c41f8ea0cffd8612c",
+      "proofDigest": "496acb4d44f4cc794a1a6dc91823decae0559a1339586277a4362dca06af6579",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-common-translation-to-a-specific-integer-sign-census",
+      "familyVersion": "1",
+      "seed": 1025179889,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f287c20cb9b6fe1e05cd68f095e650c5b205e0f54ee1cefa2cc1bfd296d30d08",
+      "candidateDigest": "7f8697cedeb4e51836e4042e5009a4917aa8ffee2857b42c47cf03da845ccc9d",
+      "proofDigest": "97a8804c2f5c5d9fd38ebf6481824e5eaafde6829fd89bdfa00bef23b4197bee",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-rewrite-a-negative-fraction-until-a-shift-makes-it-an-integer",
+      "familyVersion": "1",
+      "seed": 263075546,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "f01dea0663951d5a602127d0c7b4c7abdb77394e06f34f64c51039aaeb9f37df"
+}

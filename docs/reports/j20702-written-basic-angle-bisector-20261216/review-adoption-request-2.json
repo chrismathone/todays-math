@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-bisector-compare-shares-of-common-base"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "4b7e7dda04b55807ff3df2c2eee3db540824275ac823e4a45f9048192562f1b9",
+  "itemIds": [
+    "exam-study:bdf63111d2527ce4f321244d73278461"
+  ]
+}

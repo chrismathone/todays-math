@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import {
+  examPracticeHref,
   reasoningScopeHref,
   readReasoningScope,
 } from "@/lib/examStudy/reasoningScope";
@@ -20,7 +21,8 @@ it("차시 이름과 학년만 새 창으로 전달한다", () => {
   expect(path).toBeTruthy();
   expect(path).not.toContain("private");
   const url = new URL(path!, "http://localhost");
-  expect(url.pathname).toBe("/exam/practice");
+  expect(url.pathname).toBe("/");
+  expect(url.hash).toBe("#exam-practice");
   const lessons = labels.map((label) => "1. 실수와 그 계산::" + label);
   expect(
     readReasoningScope({
@@ -35,6 +37,10 @@ it("차시 이름과 학년만 새 창으로 전달한다", () => {
   expect(
     readReasoningScope({ grade: "중3", lesson: [...lessons, lessons[0]] }),
   ).toEqual({ course: "중3", lessons });
+});
+
+it("차시 범위가 없는 연습은 작업실 메뉴로 연결한다", () => {
+  expect(examPracticeHref()).toBe("/#exam-practice");
 });
 it("혼합 학년, 범위 일부 누락, 너무 긴 범위는 임의로 축소해 전달하지 않는다", () => {
   expect(reasoningScopeHref([])).toBeUndefined();

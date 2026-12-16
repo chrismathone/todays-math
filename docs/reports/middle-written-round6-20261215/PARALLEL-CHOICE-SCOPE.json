@@ -1,0 +1,34 @@
+{
+  "sourceType": "parallel authored constructions",
+  "files": [
+    {
+      "source": "december15GraphsAndTrigonometry.ts",
+      "sha256": "4e3d962953fb02b006da5f3cf8d154cf580d53beab27bd14e9906e9399ba04cf",
+      "count": 4,
+      "lessons": {
+        "이차함수 y=ax^2+bx+c의 그래프": 2,
+        "삼각비의 뜻": 2
+      }
+    },
+    {
+      "source": "december15InequalityApplications.ts",
+      "sha256": "8612badb6fb1f54e0e70d8f84a2dc5c008c222c23d43c95540e1dbe49db4c43e",
+      "count": 4,
+      "lessons": {
+        "일차부등식의 응용": 2,
+        "일차부등식의 활용(수, 평균, 정가)": 2
+      }
+    },
+    {
+      "source": "december15LinearExpressions.ts",
+      "sha256": "fa998282a4798faa6ec0f34e6d86a89220c864024c287323f7a8b0829cd9b6f7",
+      "count": 4,
+      "lessons": {
+        "일차식의 뜻Ⅰ": 2,
+        "일차식의 뜻Ⅱ": 2
+      }
+    }
+  ],
+  "count": 12,
+  "overlappingTargetLessons": []
+}

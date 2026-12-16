@@ -1,0 +1,22 @@
+{
+  "releaseCount": 553,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 30,
+  "existingCompared": 995,
+  "comparisons": 2037760,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:factorization-applications-nested-difference-quotient",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 957,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:factorization-applications-intersect-prime-remainders",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 646,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

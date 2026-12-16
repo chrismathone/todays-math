@@ -1,0 +1,22 @@
+{
+  "releaseCount": 551,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 32,
+  "existingCompared": 959,
+  "comparisons": 1964032,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:quadratic-formula-restore-constant-from-two-edits",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 355,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:quadratic-formula-absolute-equation-integer-sum",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 770,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

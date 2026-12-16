@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:25:11.119Z",
+  "entries": [
+    {
+      "id": "mcq-stock-b4721aafe0300bf242bf37db49403d7fbe44940c4969c1f29b373ca1a7cf315e",
+      "candidateDigest": "1f02922be3e133fed3d6b19534db90e20e064b18ce65cb968ed00b735fb4c690",
+      "proofDigest": "1db5c4abfff65371944a3317847be320d7991b98f8379be68812499cd6253224",
+      "unit": {
+        "id": "a2a83df3-1209-4e35-bc8e-06ac918e6736",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "반비례 관계 y=a/x의 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:inverse-proportion-shared-target-axis-shifts",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c73abd63afbd86a010640b324faa2332ce682d18a8fda4c339905e3733c74657",
+      "candidateDigest": "160e7db0e96b2a16454ec98df74ca14eaeb10baddef302dbac8ca8caa93a76a8",
+      "proofDigest": "ad00704a1733d3687b9dfe65119e48309a4ddc5b34ab76dd1c39172c4e3c2985",
+      "unit": {
+        "id": "a2a83df3-1209-4e35-bc8e-06ac918e6736",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "반비례 관계 y=a/x의 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:inverse-proportion-ordinate-ratio-by-branch",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "c5a82d0ce04d23b5d4cf69793b8f41d3414e4c98ed782e523a72b867c4369c1a"
+}

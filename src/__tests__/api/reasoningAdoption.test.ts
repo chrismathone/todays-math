@@ -113,6 +113,30 @@ afterEach(() => {
 });
 
 describe("교사가 선택한 서술형 보관", () => {
+  it("이전 문항을 제외해 만든 묶음을 같은 레시피로 재현한 경우에만 담는다", async () => {
+    const excludeContentDigests = preview.questions.map((q) => q.contentDigest);
+    const current = await generateExamStudy({
+      ...recipe,
+      excludeContentDigests,
+    });
+    expect(current.status).toBe("complete");
+    const item = current.questions[0];
+    expect(excludeContentDigests).not.toContain(item.contentDigest);
+    const input = {
+      recipe: current.recipe,
+      expectedDigest: current.digest,
+      itemIds: [item.id],
+    };
+    expect(
+      (await POST(request({ ...input, recipe: preview.recipe }))).status,
+    ).toBe(409);
+    expect(fixture.store).not.toHaveBeenCalled();
+    expect((await POST(request(input))).status).toBe(200);
+    expect(fixture.store).toHaveBeenCalledWith(teacher.id, [
+      expect.objectContaining({ content: item.content }),
+    ]);
+  });
+
   it.each([
     ["기본", "rows"],
     ["응용", "legend"],

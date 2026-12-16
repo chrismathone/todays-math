@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T06:21:32.967Z",
+  "entries": [
+    {
+      "id": "mcq-stock-09a2d308ce47f3929767d7c7b130e9c14e18288f3911ae48090439397b271750",
+      "candidateDigest": "eba506afe4e670dd75e71667f2b1d5ada616102e939985fbe52a2fae363e8564",
+      "proofDigest": "69f5a52ab3e6b4fe4b628a10920574fa40fe714a8c003c47ac553e7101378778",
+      "unit": {
+        "id": "80c82517-7cad-43a7-af08-cca80a46251e",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅱ"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-recover-an-operation-from-reversing-the-order-of-two-linear-rules",
+      "familyVersion": "1",
+      "seed": 89319114,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-172ab2e21f0bf0b5fb4066c52dee31f61629c2d2948f7889b7f4cdc09bbfe3b3",
+      "candidateDigest": "68bc683b3bc57b462c175b33f7d147265e67d76f1b9e2a0ac4777a131a878385",
+      "proofDigest": "3d077057aee4c42ee610300068ea31d365775221dae86fa19018147ec9f9f867",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-partition-term-cards-with-a-shared-linear-coefficient",
+      "familyVersion": "1",
+      "seed": 931430299,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-2bb4e9d8505201d83b26aab8df7c9fab23b6a6110835a6829694b2706f47b095",
+      "candidateDigest": "f7e14b9444d132fc31f98f8b753eff50174421c1f9ac57c712905c701691d059",
+      "proofDigest": "48cd69138f2661c581a6d14fe6a3950f2712694c615b9e4680fff5e7ee21a226",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-determine-total-rise-of-two-ramps-by-integer-side-scale",
+      "familyVersion": "1",
+      "seed": 2139449316,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-3df6d7665ce9e068fd8727f73524d3980c86e5f0714eba17bee7e2fcb5259971",
+      "candidateDigest": "c012832c894819f14276180ea067a7ccf6d8c099cd0797413ef12e681a64f1a6",
+      "proofDigest": "1a0df6f136895e02a127db18a132075aa0c6b8362f2789bbe383c386fa784b78",
+      "unit": {
+        "id": "03097b76-d9cb-4525-a520-b70c03a45c77",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수 y=ax^2+bx+c의 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-recover-a-parabola-from-two-lines-each-meeting-it-once",
+      "familyVersion": "1",
+      "seed": 1216950530,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6f0de6dd1754bee86be72bc74cbfb2cfd1e5b4966ef744a61604a5c661125502",
+      "candidateDigest": "3264f6fcc1859aead3bec2051b96f12426d49bcd4502628b789204d15e4abf81",
+      "proofDigest": "30dec371440fb4c9285b0bd45f18d30ca94f16cb60f9653dd7d2cc6d77cfc7be",
+      "unit": {
+        "id": "cb30c90c-62f7-49ed-ada8-cda4c1735097",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(수, 평균, 정가)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-choose-a-list-price-under-the-larger-of-two-automatic-discounts",
+      "familyVersion": "1",
+      "seed": 1789677416,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-818971231bc35dcb266716b08348ca41a4b9f1a46b36eb89d003eb7b7466d0f2",
+      "candidateDigest": "245294902978eddee51f5a24309affa6b7c68c44747fb86e45ef5d19b90fa40f",
+      "proofDigest": "0f6d4f4a79266c5e9b035db6bb7a637d4cbaecde3c10acc652de26310e18c355",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-restore-a-constant-from-opposite-readings-of-equal-magnitude",
+      "familyVersion": "1",
+      "seed": 671571510,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-937305546a9421bfe22b0766dc87b54099b08793a7523f9fa376e989c9b4dc85",
+      "candidateDigest": "58092f3e6f22a93e72293fd260fc6f42f5e16b0f8ff9efca18d5539763f1a2e5",
+      "proofDigest": "a379e164c4bd5b71a2651ba99408e1cd8bc3cef37bcf1389a8994c84c66e5844",
+      "unit": {
+        "id": "80c82517-7cad-43a7-af08-cca80a46251e",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅱ"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-group-an-alternating-sum-of-indexed-linear-expressions",
+      "familyVersion": "1",
+      "seed": 1322423066,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-a6a8c5974150c8b59e18681247085ee591f9d1702a1cf2abaef21f4310ae92a6",
+      "candidateDigest": "3bdb953d5c3b9422a4b8571332a5c94327cece3edff90572e8b3e7f9486b041a",
+      "proofDigest": "b40c426bf3671f215ccb4b2727ca732af02c54facb5b1cb7c719fa789cae854a",
+      "unit": {
+        "id": "8c236b87-c017-4979-892d-9d161e5c6cd6",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-cover-the-real-line-with-two-inequalities-overlapping-at-one-integer",
+      "familyVersion": "1",
+      "seed": 469378124,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b86b7d182ca2d7e94c2129d8cbdbd03848f0e5f66041f7dcf8d109e7f2c52c62",
+      "candidateDigest": "24ff8deb33ffce173724b69f21e7c832706c4c438ee1313618a53f5fbc57e028",
+      "proofDigest": "b056185be0608ca42b33d19b5b396e3888b5841a3b142f2c4d91fe4726986a7d",
+      "unit": {
+        "id": "03097b76-d9cb-4525-a520-b70c03a45c77",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수 y=ax^2+bx+c의 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-infer-a-parabola-from-its-crossings-with-its-own-forward-difference",
+      "familyVersion": "1",
+      "seed": 1942886038,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c78f40b78f857a2a27566098f89ae6e1338ae171d50044fe04ae09c1153b96c7",
+      "candidateDigest": "50540f49234dccc485bda68f397f80b29712eac6fd48889a53d8e9ae969215c0",
+      "proofDigest": "4a0639b1d14c2b910ddf467e782e26bb22366e5c97e50b3682ee3a2d0ee124ca",
+      "unit": {
+        "id": "8c236b87-c017-4979-892d-9d161e5c6cd6",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-separate-the-sign-of-a-common-variable-factor-in-an-inequality",
+      "familyVersion": "1",
+      "seed": 2033919844,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e60ba865dea2e48dc1f4a65ee0a3e7539f3434a915de510e5cc4a3e7796d1dc5",
+      "candidateDigest": "208afbcc24fa865d8a45f2871fbdd95451d480415886f25ad05949b3dcec82fa",
+      "proofDigest": "a794165240a56057f550ba0b5ebc1514d16123513d432f2af6c7b729a6a6af98",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-find-an-integral-ramp-under-two-different-trigonometric-limits",
+      "familyVersion": "1",
+      "seed": 1705969055,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fa338141897350b5f7f918e4bd8d66902b8998f833e3d0aa554347bc6fdae0a3",
+      "candidateDigest": "e3ec0acb862bed90ce2dab98381ba96c51a6436bd97da081b2ab2d56df16de30",
+      "proofDigest": "cd24bcc5681404cce777f080b84d39ca75357b5251ad7bf0614c54454f5516c5",
+      "unit": {
+        "id": "cb30c90c-62f7-49ed-ada8-cda4c1735097",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(수, 평균, 정가)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-bound-one-transferred-score-using-two-changed-team-means",
+      "familyVersion": "1",
+      "seed": 1819814357,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "8894f3dd7611080f7bb8d27f0ba02845c7335168f25a12ccceabd2d3bf0f3ec5"
+}

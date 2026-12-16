@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T15:14:53.288Z",
+  "entries": [
+    {
+      "id": "mcq-stock-57e2466883287b85d1bd85a2dc164c813b53426463108e1fc524d8be2b6d20b3",
+      "candidateDigest": "0c6e4216c7afb9c72d5ecdda78203d7f3eaec47ce93b6e7095623918ccec3712",
+      "proofDigest": "2639141d3852aea5c8a48867253ddf0b2b45733d2d6a85661522fe23eaba6242",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:count-positive-common-roots-when-quadratics-coincide",
+      "familyVersion": "1",
+      "seed": 1463257687,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c7fa26bc1636bb66a1ae0fbe603c2eec11ef6e5654ce9578bd558e3b057edb66",
+      "candidateDigest": "6fc097c00fad97a130e8b68d9677975339a714f88fe9f98259e12fcce046c8f6",
+      "proofDigest": "b674d7268474c2622c3feed910c84a76beae9a633fb806afb1f2b955b054bb14",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:recover-signed-coefficients-from-squared-roots",
+      "familyVersion": "1",
+      "seed": 598078085,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "f53eb286324d0b632e07c57a233f2b0c75be704fddd3f2fe394739d484402dbe"
+}

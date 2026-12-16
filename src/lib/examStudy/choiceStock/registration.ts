@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
 import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
+import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
+import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import type { ChoiceStockRecipe } from "@/contracts/choiceStockAdoption.contract";
 import { problemCreateRequestSchema } from "@/contracts/problem.contract";
 import { deriveQuestionType } from "@/lib/ai/questionType";
 import { BLANK_SECTIONS, sectionKeyOf } from "@/lib/concept-blank/sections";
 import { figurelessPointer } from "@/lib/engine/figurelessRow";
-import { sha256 } from "@/lib/examStudy/identity";
+import { contentDigest, sha256 } from "@/lib/examStudy/identity";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { classifyFormat } from "@/lib/problem/provenance";
@@ -86,6 +88,7 @@ function replay(
     row.variant,
     row.tier,
     allowStockDistractors,
+    !allowStockDistractors,
   );
   if (
     verified?.question === row.question &&
@@ -128,7 +131,8 @@ export function proveRegistration(
     row.selectionFamilyKey !== selectionKey(family.id, demand)
   )
     throw Error("STOCK_IDENTITY_MISMATCH");
-  if (figurelessPointer(false, verified.item.content))
+  const figureSpec = verified.item.figureSpec;
+  if (figurelessPointer(!!figureSpec, verified.item.content))
     throw Error("MISSING_REQUIRED_FIGURE");
 
   const body = problemCreateRequestSchema.parse({
@@ -185,25 +189,65 @@ export function proveRegistration(
     variant: row.variant,
     origin,
   };
+  const proof = {
+    correctChoice: verified.correctChoice,
+    rejectedChoiceMarks: CHOICE_MARKS.filter((mark) => mark !== body.answer),
+    checks: [
+      ...verified.verification,
+      "five-distinct-choices",
+      "four-distractors-rejected",
+      "d100-3",
+      "latex-escapes",
+      "katex",
+    ],
+    difficultyBasis: row.difficultyBasis,
+    ...(demand ? { distinctDemand: demand } : {}),
+  };
+  const metadata: ProblemMetadata = {
+    schemaVersion: 1,
+    provenance: "engine",
+    contentDomain: curriculumContentDomain(unit),
+    abilityDomain: family.instructional?.abilityDomain ?? null,
+    typeKey: family.instructional?.typeKey ?? family.id,
+    details: {
+      typeLabel: family.title,
+      ...(family.instructional?.abilityEvidence && {
+        abilityEvidence: family.instructional.abilityEvidence,
+      }),
+      ...(family.instructional?.conceptLinks?.length && {
+        conceptLinks: family.instructional.conceptLinks,
+      }),
+      difficultyBasis: proof.difficultyBasis,
+      representation: family.representation,
+      ...(family.figureKinds.length && { figureKinds: family.figureKinds }),
+      verification: proof.checks,
+      distractorMarks: proof.rejectedChoiceMarks,
+      generation: {
+        engine: "choice-stock",
+        familyId: family.id,
+        familyVersion: family.version,
+        origin,
+        seed: row.seed,
+        variant: row.variant,
+        parameters: family.canonicalParams(verified.item),
+        contentDigest: contentDigest(verified.item),
+        proofDigest: sha256(proof),
+      },
+    },
+  };
   return {
     ...identity,
-    candidateDigest: sha256(["mcq-pending-registration-v1", identity, body]),
+    candidateDigest: sha256([
+      "mcq-pending-registration-v1",
+      identity,
+      body,
+      ...(figureSpec ? [figureSpec] : []),
+    ]),
+    ...(figureSpec && { figureSpec }),
     pendingGate,
     body,
-    proof: {
-      correctChoice: verified.correctChoice,
-      rejectedChoiceMarks: CHOICE_MARKS.filter((mark) => mark !== body.answer),
-      checks: [
-        ...verified.verification,
-        "five-distinct-choices",
-        "four-distractors-rejected",
-        "d100-3",
-        "latex-escapes",
-        "katex",
-      ],
-      difficultyBasis: row.difficultyBasis,
-      ...(demand ? { distinctDemand: demand } : {}),
-    },
+    proof,
+    metadata,
   };
 }
 export type Registration = ReturnType<typeof proveRegistration>;

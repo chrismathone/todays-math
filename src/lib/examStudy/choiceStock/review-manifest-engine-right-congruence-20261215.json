@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T13:05:00.142Z",
+  "entries": [
+    {
+      "id": "mcq-stock-4a84c854c6a580743d016f71a408b7dbdcb9212b50c96b38e7a335555e1efce1",
+      "candidateDigest": "c7bb6f4d5bed2a23ea98a84cffb79e9114e9eb41c97113f00b81ef6d4d688bcb",
+      "proofDigest": "2bb7054f6d768947091f840f482b378c2f467fa59bf743481524ab5909c58eec",
+      "unit": {
+        "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "직각삼각형의 합동"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:right-congruence-crossed-legs-isosceles-extension",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6a48b507b2536efb3da86ad51eb9bf3a0ae63f64a360a2ad20e760fc457c27eb",
+      "candidateDigest": "d63f20e11c063f801c7694be4e6713fbf0191e94e7c5701c35bc0db4a18d9dac",
+      "proofDigest": "d50ce82c87447d0f89d08407f68d42f16e48c1b398c6d5406b348b6983ca8a27",
+      "unit": {
+        "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "직각삼각형의 합동"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:right-congruence-parallel-opposite-rays",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "8d4f8b802f130d7847ab3233fa3ad06d6def282f49f51b9e43c8b3bf7ac471d7"
+}

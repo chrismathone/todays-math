@@ -5,6 +5,7 @@ import MathMotion from "@/components/brand/MathMotion";
 import WorkspacePage from "@/components/unified/WorkspacePage";
 import { MATH_WORKSPACE_TITLE } from "@/components/unified/workspaceTitle";
 import { getAccountAccess } from "@/lib/accountAccess";
+import { readReasoningScope } from "@/lib/examStudy/reasoningScope";
 import {
   LOGIN_ENTRY_PARAM,
   isLoginEntry,
@@ -21,7 +22,7 @@ export const metadata = {
 export default async function MainPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ [LOGIN_ENTRY_PARAM]?: string | string[] }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 } = {}) {
   await connection();
   const account = await getAccountAccess();
@@ -41,7 +42,13 @@ export default async function MainPage({
   )
     redirect("/review");
   // D-140 ⑶ — 로그인 직후 한 번만 첫 화면을 고른다(강사 → 내 반). 표지 없이 온 `/` 는 누구에게나 작업실이다.
-  if (isLoginEntry((await searchParams)?.[LOGIN_ENTRY_PARAM]))
+  const params = (await searchParams) ?? {};
+  if (isLoginEntry(params[LOGIN_ENTRY_PARAM]))
     redirect(landingAfterLogin(account));
-  return <WorkspacePage user={account} />;
+  return (
+    <WorkspacePage
+      user={account}
+      examPracticeScope={readReasoningScope(params)}
+    />
+  );
 }

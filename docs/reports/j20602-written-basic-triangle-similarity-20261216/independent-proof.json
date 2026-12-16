@@ -1,0 +1,33 @@
+{
+  "engineCases": 64,
+  "caseCounts": [32, 32],
+  "strictSchematicCount": 1,
+  "representatives": [
+    {
+      "seed": 1,
+      "exteriorAtB": 124,
+      "firstAnglesInOrderABC": [44, 56, 80],
+      "secondAnglesInOrderDEF": [44, 80, 56],
+      "uniqueSecondOrder": "DFE",
+      "independentCheck": "외각을 이루는 기준 반직선의 방향을 뒤집으면 BA와 이루는 각의 코사인 부호가 바뀐다. 정수 각을 대조하면 안쪽 각은 56도이고 남은 두 각은 80도끼리 대응한다.",
+      "conditionRemoval": [
+        {"omit": "B의 외각의 크기", "witness": "ABC의 세 각이 (44,80,56)인 삼각형도 존재하며, 이때 같은 삼각형 DEF의 대응 순서는 DEF이다."},
+        {"omit": "X가 C에서 B 너머로 연장한 부분 위에 있음", "witness": "ABC의 각을 (44,80,56)으로 두고 BX를 별도로 정해 AB와 124도를 이루게 할 수 있다. 그러면 124도가 내각 ABC와 이웃한 외각이어야 한다는 근거가 사라진다."}
+      ]
+    },
+    {
+      "seed": 3,
+      "includedAngle": 65,
+      "sides": {"AB": 9, "AC": 12, "DE": 18, "DF": 24},
+      "similarityRatio": "1:2",
+      "uniqueSecondOrder": "DEF",
+      "actualAngleEqualToABC": "DEF",
+      "recordedAngleEqualToABC": "DFE",
+      "independentCheck": "A=(0,0), B=(9,0), C=(12 cos 65°,12 sin 65°)와 D=(0,0), E=(18,0), F=(24 cos 65°,24 sin 65°)를 비교했다. 세 대응변이 모두 두 배이고, 두 번째 삼각형에서 E와 F의 각의 코사인은 서로 다르다.",
+      "conditionRemoval": [
+        {"omit": "끼인각의 같음", "witness": "둘째의 끼인각이 75도여도 두 변 길이 18과 24는 그대로이다. 이때 나머지 변은 첫째에서 대응하는 변의 두 배가 되지 않는다."},
+        {"omit": "끼인각의 양옆 변 길이가 서로 다름", "witness": "첫째에서 두 변을 모두 9, 둘째에서 두 변을 모두 18로 두면 두 변의 비와 끼인각은 유지된다. 둘째 삼각형의 E와 F의 각이 같아져 그 두 꼭짓점을 한 순서로만 확정할 수 없다."}
+      ]
+    }
+  ]
+}

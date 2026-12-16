@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:38:45.031Z",
+  "entries": [
+    {
+      "id": "mcq-stock-07dd9c1332b9d232fe7e99167854245c0db1d553ff89eb3990e9a2162c193c9a",
+      "candidateDigest": "c17205d3a75b23f5c50d1727685442a1915dc3027523fa5ff29aa0de01cbe499",
+      "proofDigest": "11dec445276482c2aaa48e79e384e7c0efd993c6f3198a573833d1f8c8e06c26",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:three-circles-on-one-tangent-fit-a-length",
+      "familyVersion": "1",
+      "seed": 683852897,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7d2dac61a6459ab358f055309ef4d7d09509286a6002df7acf05244ff7a07f6d",
+      "candidateDigest": "c61d294cf80aa422f1bd623f4a97d8f2a50bcdc0c37bfb3e9a9bb43fbd7d6a49",
+      "proofDigest": "eb906a5450877e16a6c688b073412ccd312c4d3afd761554ed89233b1f5aed09",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:two-oblique-tangents-between-parallel-tangents",
+      "familyVersion": "1",
+      "seed": 1805189194,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "ce04aa510b3e35fd0832d35c826f0722e072ad4a9c998a96b9cf9cb8044eb7b7"
+}

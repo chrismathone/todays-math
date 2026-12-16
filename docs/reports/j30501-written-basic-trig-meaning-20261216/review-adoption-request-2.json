@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 79,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-trig-tangent-angle-match"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "4f47effedc48cf5846da41cc7b10592960e6d2a278e56b7c7f7c11dce2d949ed",
+  "itemIds": [
+    "exam-study:c1f24e188ae470eff4354e0ab5800525"
+  ]
+}

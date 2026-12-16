@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-lower-decimal-termination-exponent-bound",
+      "generationDigest": "552171f2fa235f867bcdffb47c52483d22cf51ed0b722765176b53f1592fd49b",
+      "contentDigest": "9aa8f9f76bbf538b9390b10ea8065fd32ef744958300d88968d070581b800261",
+      "rowDigest": "02805da12659e6a1de4c331a3162c838026c8488af58309bd08f30d0019c5025",
+      "stockId": "reasoning:379ad4da3f93a94d7460171d5d26faa94e30d7652de79784a91a74822e8e423b"
+    },
+    {
+      "familyId": "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "generationDigest": "6ea260465c5e0afe436f2eef2d0c8b75cd28aa8f3fbc527a922dd63f4da59992",
+      "contentDigest": "95fe02e0fc9c2a65c74c41bab1cc9ef0483db9d7bf0321d360f9406f6f3ad4da",
+      "rowDigest": "7165d5d796ca1b4d068485b680b6cee37ee4906775028521cab1e88ef6aa73b2",
+      "stockId": "reasoning:25c57e35c77f747abaa9e6ead7414ef264ab4ab8f53b202c0231025327d56c0c"
+    }
+  ],
+  "digest": "5fc342e058bc450c8bc46decfd706d2236272815bd25b32119796c92b1eee4f3"
+}

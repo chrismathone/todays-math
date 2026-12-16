@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 6,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-integer-rational-signs-from-linked-distances"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "0df2f7c771ee4c141a6067115a5c05c5d666a3817a7ceb050e5ae37a457ade7f",
+  "itemIds": [
+    "exam-study:1b7750cb174dc25c38d8685a72ae9ac2"
+  ]
+}

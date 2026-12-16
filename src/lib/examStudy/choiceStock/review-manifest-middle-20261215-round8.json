@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T06:51:33.084Z",
+  "entries": [
+    {
+      "id": "mcq-stock-06d935d04eb9e17934b52fbb2d81d743c596cda0fda401b3ff2783247e4d4744",
+      "candidateDigest": "93db3fc9d452f32f932a1d88e85fa3b82ba5e0d32110f599bc341dd2041779a6",
+      "proofDigest": "622350a89d2f167c2821850f2c3fc78094a05f9d54a894708e130261f987d06d",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-isolate-two-object-weights-by-canceling-an-unweighed-common-bag",
+      "familyVersion": "1",
+      "seed": 1816025751,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-1187806211279e0f2809c6c047aac51b94a04719803fecfa089a90645544c259",
+      "candidateDigest": "9510cac632b64c88b4ad622703cf72086979362527331b2f1c1ba2551adccb2b",
+      "proofDigest": "1e5cda6994e27583c016b80a7b0dae47e2b5b248161ca0261605c4fd6305015e",
+      "unit": {
+        "id": "503d321e-904b-4e9f-ac73-cb63e2881bb0",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(해의 응용)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-infer-a-parameter-by-rounding-a-root-and-its-double",
+      "familyVersion": "1",
+      "seed": 1665558886,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-1cfa7a321449dd267afecfc33bbf2290189fceacbfb17002278ca84e4e3571b5",
+      "candidateDigest": "16dd271f2e974e4ce4a042ae8f0c52697b852c27908f9c29f03bdfde63fa7697",
+      "proofDigest": "f03671b5ef5b534400aefb389a20d20bf956aaf0a2bbe61bb838a5aec12f89b3",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-infer-an-incircle-radius-of-a-right-trapezoid-from-perimeter-and-short-base",
+      "familyVersion": "1",
+      "seed": 1771524196,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-2dd457661ee3d38d910c7cd04acb1c1df364d80f06473f5e31d1b91cc2455e60",
+      "candidateDigest": "661dc581184f9890586c95a8b0b490eb115f0d792c345b40aae86736e9e553bd",
+      "proofDigest": "3e10fd82c0ec28b41b69356986b5756a2d3e8c9ac855e0da60f0a9750dd287d6",
+      "unit": {
+        "id": "3720cee6-c70c-48e9-b0b7-7b008e6787f1",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-restore-two-denominators-from-solving-two-differently-misread-equations",
+      "familyVersion": "1",
+      "seed": 367015604,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-34ed96dc0a27def53ec7ac447352e0a284ef1103e42143e9f23c7048ef84b4c5",
+      "candidateDigest": "231f20f16d81f15da6a8dec5af9b4dd71d5f9c02eb6e632e511e3d0db4f60dee",
+      "proofDigest": "401512be247df481f0884674b4f5f58171a6ffdd25c13eaea1b9a940d5dc8b0d",
+      "unit": {
+        "id": "503d321e-904b-4e9f-ac73-cb63e2881bb0",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(해의 응용)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-restore-an-original-root-from-separately-doubling-each-parameter",
+      "familyVersion": "1",
+      "seed": 588512867,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-553249f29fe87997014f263d61917ee8a5b4b412b0c46d72906ed19a1e085721",
+      "candidateDigest": "69c3ffc978b52394705f6677788c17bf39dbf574e02d164400973e7bcae1317c",
+      "proofDigest": "de8180ce919ff4e19f067e334fb7d681926067731502ad03756c8d0667ffe7f2",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-connect-a-tangent-point-to-the-end-of-a-chord-parallel-to-a-radius",
+      "familyVersion": "1",
+      "seed": 1922385890,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-678ad43dabdf0ad212152831e3b42b125cdd2edce920fe2d88d2d95cc3f29dd9",
+      "candidateDigest": "b2d8a294496817ee42aabcc14eef3af8fd86a94eec4bd58180f1645bcbeaac8f",
+      "proofDigest": "c3b350b9ea1b9f60ddd6d0dc82fd25d7b6000f69a4f483629481e256f578e538",
+      "unit": {
+        "id": "43b3be19-badc-47cf-8e0d-edf19766e62c",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원과 현"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-recover-a-common-chord-from-the-overlap-on-the-line-of-centers",
+      "familyVersion": "1",
+      "seed": 2025859142,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-787ea59856405dd19248c71fc505fa9897f53312d5f561e24204cfc404dda530",
+      "candidateDigest": "7beb6ca061e9f39e0614645183ccad3e2bfa9e986a36de80e217a1beddda18b4",
+      "proofDigest": "00c91ee594bf1d6e2995dc1a9271ef12872b57d27c27976a270621f59d6e80cc",
+      "unit": {
+        "id": "136d07ea-9333-4864-8195-3b53128cc7e8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(농도)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-bound-evaporation-from-a-fixed-sample-that-is-later-diluted",
+      "familyVersion": "1",
+      "seed": 1630224508,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-a308f715328dc944cc730310a51404c61c7bf60970c96420f9660c9583e4f8ff",
+      "candidateDigest": "316e0695c87497fed9a90c8c980ab2756f5507c004fe2e1035a205aeff91e57c",
+      "proofDigest": "8af7bbdac19505c337093ae252c5ab2977a4ddef2cc9061658268776a9edd744",
+      "unit": {
+        "id": "136d07ea-9333-4864-8195-3b53128cc7e8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(농도)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-meet-two-final-concentration-limits-by-returning-some-of-the-mixed-liquid",
+      "familyVersion": "1",
+      "seed": 77698887,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b8a433dadbda2b4d652b9fd7413ac3af666409ee683912ac4c14e6616a87966b",
+      "candidateDigest": "5c239a5be1b0aaf8dfdafa01feda32eef5fdd992f4f2d7ff102505240d8723b1",
+      "proofDigest": "7d528a204a8a14f1a0d0926b53cfd8b52925521c015035307e5093bf5b3e17dd",
+      "unit": {
+        "id": "43b3be19-badc-47cf-8e0d-edf19766e62c",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원과 현"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-infer-a-chord-whose-midpoint-lies-on-another-chord",
+      "familyVersion": "1",
+      "seed": 1970625874,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c6d3e241753b8f0baf0d5647e3c32f9814ff9352c0f9f6aa2d6e3ecbb54584fd",
+      "candidateDigest": "909653a806b7cfa2d6e95a87a38f30c8ee1841dc96a0d91eb3ca85801807b59c",
+      "proofDigest": "cd9a6cb811a9d60b66ff0ae20af556f442b20e7852e7ba04546bd9f05b5d4db0",
+      "unit": {
+        "id": "3720cee6-c70c-48e9-b0b7-7b008e6787f1",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-maximize-an-integer-equation-root-by-restoring-one-pair-of-parentheses",
+      "familyVersion": "1",
+      "seed": 136206742,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f57a8f917e308203de3fb6350b77d174901136788f16c3893e499dd5b46e6df9",
+      "candidateDigest": "a4f0eb1167eb83d5deb200eaffd149188f4412b0b1dbe8552a234579913ad549",
+      "proofDigest": "ffc4785c9a278515865d40d15ee2fc8c17abf07d24440f31a61802ac38c67a24",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-solve-two-linear-systems-from-an-unordered-distance-between-unknowns",
+      "familyVersion": "1",
+      "seed": 408898319,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fe8deb7547973f0df2e7ab5ed449ce434e79730694276c9d42b28c50ff469c2a",
+      "candidateDigest": "6a4097847d027d2bcb3fa19517eaad3b577bd3066b76bc13ae6739362c85f7ed",
+      "proofDigest": "639b41e519cc67eeb6bf83aedbf71d6f2f7ec0520a6bac30c47e2feb483c4cac",
+      "unit": {
+        "id": "43b3be19-badc-47cf-8e0d-edf19766e62c",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원과 현"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-find-both-circle-radii-from-equal-chords-and-their-intersection-angle",
+      "familyVersion": "1",
+      "seed": 1530090532,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "4405649514ae23def2bb29a92ea92ca9f6dd52b25178f76ad1cd4e270aadfc11"
+}

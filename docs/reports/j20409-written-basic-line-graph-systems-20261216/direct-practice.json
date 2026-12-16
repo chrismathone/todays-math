@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-graph-system-axis-and-sum",
+        "reasoning-m2-basic-graph-system-point-records",
+        "reasoning-m2-lesson-c-intersection"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5a98d695e4d3c5de172a0ec01394a34b6ae3ea242637613212a2b84f52a49f2b",
+    "counts": {
+      "reasoning-m2-basic-graph-system-axis-and-sum": 4,
+      "reasoning-m2-lesson-c-intersection": 3,
+      "reasoning-m2-basic-graph-system-point-records": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-graph-system-axis-and-sum",
+      "reasoning-m2-lesson-c-intersection",
+      "reasoning-m2-basic-graph-system-point-records"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-graph-system-axis-and-sum",
+        "reasoning-m2-basic-graph-system-point-records",
+        "reasoning-m2-lesson-c-intersection"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "cdf8421f08246b32ba23f01a6f280457ecd5cd918baedac0832073b0bd4e88b8",
+    "counts": {
+      "reasoning-m2-basic-graph-system-point-records": 4,
+      "reasoning-m2-lesson-c-intersection": 3,
+      "reasoning-m2-basic-graph-system-axis-and-sum": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-graph-system-point-records",
+      "reasoning-m2-lesson-c-intersection",
+      "reasoning-m2-basic-graph-system-axis-and-sum"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-graph-system-axis-and-sum",
+        "reasoning-m2-basic-graph-system-point-records",
+        "reasoning-m2-lesson-c-intersection"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b603b5157b93a6105c1bd28da05013f52a304d200c42f03f4e1ca551b3a74f37",
+    "counts": {
+      "reasoning-m2-lesson-c-intersection": 4,
+      "reasoning-m2-basic-graph-system-point-records": 3,
+      "reasoning-m2-basic-graph-system-axis-and-sum": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-c-intersection",
+      "reasoning-m2-basic-graph-system-point-records",
+      "reasoning-m2-basic-graph-system-axis-and-sum"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-graph-system-axis-and-sum",
+        "reasoning-m2-basic-graph-system-point-records",
+        "reasoning-m2-lesson-c-intersection"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a55f9ca0f0aa01b4df5a651812ef34c85b6c8c606e758c3fca9dc55fb09313e2",
+    "counts": {
+      "reasoning-m2-basic-graph-system-axis-and-sum": 4,
+      "reasoning-m2-lesson-c-intersection": 3,
+      "reasoning-m2-basic-graph-system-point-records": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-graph-system-axis-and-sum",
+      "reasoning-m2-lesson-c-intersection",
+      "reasoning-m2-basic-graph-system-point-records"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-graph-system-axis-and-sum",
+        "reasoning-m2-basic-graph-system-point-records",
+        "reasoning-m2-lesson-c-intersection"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "dcd5dafa76880a0cd54c05f13d1adb53187841f961c1275ae6dc0cd11d21a2d5",
+    "counts": {
+      "reasoning-m2-basic-graph-system-axis-and-sum": 4,
+      "reasoning-m2-basic-graph-system-point-records": 3,
+      "reasoning-m2-lesson-c-intersection": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-graph-system-axis-and-sum",
+      "reasoning-m2-basic-graph-system-point-records",
+      "reasoning-m2-lesson-c-intersection"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-graph-system-axis-and-sum",
+        "reasoning-m2-basic-graph-system-point-records",
+        "reasoning-m2-lesson-c-intersection"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a01d6ea8a5b3e497274677bfcbd4dbbc3ab56b8d27436c910ed378e33af3d4c7",
+    "counts": {
+      "reasoning-m2-basic-graph-system-point-records": 4,
+      "reasoning-m2-basic-graph-system-axis-and-sum": 3,
+      "reasoning-m2-lesson-c-intersection": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-graph-system-point-records",
+      "reasoning-m2-basic-graph-system-axis-and-sum",
+      "reasoning-m2-lesson-c-intersection"
+    ]
+  }
+]

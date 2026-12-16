@@ -1,0 +1,183 @@
+{
+  "lessonCode": "J30701",
+  "manifestVersion": "exam-study-manifest-cf1ef5edbd13b56a3e684023",
+  "coverage": [
+    {
+      "familyId": "reasoning-m3-spread-modal-score-transfer",
+      "difficulty": "심화중",
+      "distinctStructures": 1,
+      "verifiedNumericCases": 16,
+      "branches": {
+        "최빈값의 바로 아래 점수 정정": 8,
+        "최빈값보다 두 눈금 낮은 점수 정정": 8
+      },
+      "seeds": [
+        {
+          "seed": 20261215,
+          "stockId": "reasoning:d47fa5fa284060d2a51b4d077f860bfe5de3d800eb4f69667fbb0cdc30adb339",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-a43b61ed24a5",
+          "contentDigest": "13a1ecddfdc240b5f164bb1577b72cc12804a80edff10d381d3fc0f297f72c12"
+        },
+        {
+          "seed": 20261216,
+          "stockId": "reasoning:0caee4617057c29a585ccb06a0ddd6301f3140547b72b1375358c376102f92de",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-a43b61ed24a5",
+          "contentDigest": "063950221484d3390d12e91897af559f50f63d0facb3ef57d571df0741578af8"
+        },
+        {
+          "seed": 20261217,
+          "stockId": "reasoning:a20c82cb2d396fae34496d09864746d3d2bb1e99ba3e8ae8563010b45bb8d1dc",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-a43b61ed24a5",
+          "contentDigest": "48259069cfc6326f14f4e768b7677076a03d7ae16bd368dae7948420c98d4717"
+        },
+        {
+          "seed": 20261218,
+          "stockId": "reasoning:25830d8561d9751ebb73ff40281df7fb3e83f1b49e3c8db727c5c854a32fb4ec",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-a43b61ed24a5",
+          "contentDigest": "3472bfd1ae15e08955c6bcf266531b4972963d5133a5388893b9403bb4c026ce"
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m3-spread-variance-after-score-cap",
+      "difficulty": "심화중",
+      "distinctStructures": 1,
+      "verifiedNumericCases": 24,
+      "branches": {
+        "기준이 관측값과 일치": 12,
+        "기준이 두 관측값 사이": 12
+      },
+      "seeds": [
+        {
+          "seed": 20261215,
+          "stockId": "reasoning:bcf690a2b24c490446d567b80faaf845e8ed8c81fe3630b2d08effb0be8282ed",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-4595d7dd03ef",
+          "contentDigest": "1bdec1099cdea9ee09f81422c6343d3ca3a66c5764e261f4335108125265634a"
+        },
+        {
+          "seed": 20261216,
+          "stockId": "reasoning:38e23efa29cc752e6dbefd267ebb5a75ac8af32092083e5f4bb091fa3af213e1",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-4595d7dd03ef",
+          "contentDigest": "6684deb4a0d71681972458e3ddc89b9c2c67277c89fd2a307a1a126e35df57f6"
+        },
+        {
+          "seed": 20261217,
+          "stockId": "reasoning:a82819760450c64591d05a9ec3a8487e5ad7f721cbacc578ffaa953c02042a8c",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-4595d7dd03ef",
+          "contentDigest": "0adb4deafa084848aee5ce13c5fd9969ab178b1e80589f543b27eb33b4fb0e09"
+        },
+        {
+          "seed": 20261218,
+          "stockId": "reasoning:a4da5ef1b5bfaede23640834964345929c0648b2dccc3168ea82ce6be31209a0",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화중",
+          "familyVersion": "1-4595d7dd03ef",
+          "contentDigest": "cbfad12b221de432d8c939019639a684c9481e82f25e840e37ce5d6b32aad2e7"
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m3-spread-rounded-variance-frequencies",
+      "difficulty": "심화상",
+      "distinctStructures": 1,
+      "verifiedNumericCases": 17,
+      "branches": {
+        "반올림 구간에 정수 도수 2가지": 8,
+        "반올림 하한 포함": 2,
+        "반올림 구간에 정수 도수 3가지": 7
+      },
+      "seeds": [
+        {
+          "seed": 20261215,
+          "stockId": "reasoning:afdab1eac43cf461f20ab3256e43ac42f7393c1d8b53adb7205ae2030b552592",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-83419cc68326",
+          "contentDigest": "5d281faa6ce182f891118c3f62cced9b64dd1d3df69796b53f2a06b9ab99b4e2"
+        },
+        {
+          "seed": 20261216,
+          "stockId": "reasoning:9e0f8aedeff3bc02f1f2e293a8b147c1d54624b41bfac90cd325c03871b4a68c",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-83419cc68326",
+          "contentDigest": "16f9321b095922456fd31756b9be81c5bd0bc63fb50cc4f614535352f979f071"
+        },
+        {
+          "seed": 20261217,
+          "stockId": "reasoning:7d1e9e8075964172621625f42f5474a89620d63ed59e62baf8dfaca75ac2d005",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-83419cc68326",
+          "contentDigest": "33789598660bf1d269df2f26e4fc98f8e4fc7426993f9e603b2d44eab8bc2bba"
+        },
+        {
+          "seed": 20261218,
+          "stockId": "reasoning:47c17f96e6d0144502f3775fa90678b9d7fbd3f91e8f2a0f3fb1d5bfb645f758",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-83419cc68326",
+          "contentDigest": "5f69cc6e93de7223885709207f99c6e3d37b252d4a8156c887f06924d33f1f1e"
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m3-spread-minimax-group-variance",
+      "difficulty": "심화상",
+      "distinctStructures": 1,
+      "verifiedNumericCases": 24,
+      "branches": {
+        "세 편차의 합이 최대 편차와 같아 추가 분할 가능": 12,
+        "반대 편차 쌍으로만 분할 가능": 12
+      },
+      "seeds": [
+        {
+          "seed": 20261215,
+          "stockId": "reasoning:e7d12cd9c02df741aee1c522d68a9eaf43a225378475f937a04ca5a189845757",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-422ea96446c7",
+          "contentDigest": "94fc06d08a53daf9562d377dd616189abf4deaa25d26c651b0afa846251ba443"
+        },
+        {
+          "seed": 20261216,
+          "stockId": "reasoning:782aa7498584671bcad33e785ed1d4a4bdd6a9ca8f6dbf04042cc29f80d6e4aa",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-422ea96446c7",
+          "contentDigest": "ed3b5c881886ad19ff91c4579d731fe137e8f7c0fc6b53a6995f2191b470f412"
+        },
+        {
+          "seed": 20261217,
+          "stockId": "reasoning:0878e545e48639a03d3f9db6bb812b19811d188dd09aef69270a185d44527a52",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-422ea96446c7",
+          "contentDigest": "389d3cb014acfec8f24f7fdf0fce7b950caefc90de058d1d10ac6b685e0df6cf"
+        },
+        {
+          "seed": 20261218,
+          "stockId": "reasoning:a4d12c9fc36d88411414bc9611c647ba2f2a698198af774fb49f53271e864298",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "difficulty": "심화상",
+          "familyVersion": "1-422ea96446c7",
+          "contentDigest": "31dcc044a7f1db6f5c9b1eed5bc3e7419d43ea5c77ef3d4783fca4d1b7e87741"
+        }
+      ]
+    }
+  ]
+}

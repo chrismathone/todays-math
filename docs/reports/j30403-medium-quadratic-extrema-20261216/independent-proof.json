@@ -1,0 +1,153 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+      "answer": 88,
+      "exactSamples": 81,
+      "signedEndGaps": [
+        -72,
+        88
+      ],
+      "winningInputs": [
+        20,
+        22
+      ],
+      "counterexamples": {
+        "removeSpacing": {
+          "inputs": [
+            10,
+            22
+          ],
+          "gap": 288
+        },
+        "removeLeftBound": {
+          "inputs": [
+            -3,
+            -1
+          ],
+          "gap": 96
+        },
+        "removeRightBound": {
+          "inputs": [
+            21,
+            23
+          ],
+          "gap": 96
+        }
+      },
+      "distractors": {
+        "①": "반대쪽 끝의 절댓값을 선택",
+        "②": "거리의 합에서 먼 끝의 거리 항을 빠뜨림",
+        "④": "먼 끝 바깥으로 간격을 적용한 값",
+        "⑤": "고정 간격을 무시하고 꼭짓점과 먼 끝을 비교"
+      }
+    },
+    {
+      "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+      "answer": 1920,
+      "testedIntegerInputs": 77,
+      "allowedIntegerPairs": [
+        [
+          -34,
+          1968
+        ],
+        [
+          -30,
+          1632
+        ],
+        [
+          -22,
+          1056
+        ],
+        [
+          -18,
+          816
+        ],
+        [
+          -10,
+          432
+        ],
+        [
+          -6,
+          288
+        ],
+        [
+          2,
+          96
+        ],
+        [
+          6,
+          48
+        ],
+        [
+          14,
+          48
+        ],
+        [
+          18,
+          96
+        ],
+        [
+          26,
+          288
+        ],
+        [
+          30,
+          432
+        ]
+      ],
+      "extrema": [
+        48,
+        1968
+      ],
+      "counterexamples": {
+        "removeMultipleOfEight": {
+          "gap": 2499
+        },
+        "removeMultipleOfThree": {
+          "gap": 2304
+        },
+        "removeIntegerInput": {
+          "extrema": [
+            48,
+            2520
+          ],
+          "gap": 2472
+        },
+        "removeInterval": {
+          "input": -42,
+          "output": 2736
+        }
+      },
+      "distractors": {
+        "①": "최댓값을 구한 뒤 최솟값을 빼지 않음",
+        "②": "3의 배수 조건을 빠뜨림",
+        "④": "정수 입력 제한을 빠뜨림",
+        "⑤": "8의 배수 조건을 빠뜨림"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 161,
+    "new-balanced": 161
+  },
+  "manifestDigest": "10d817c7fc688a7d67528f329720382bbf7ef53799c3ab18c27cc147f1adbee3",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-9a09abc1af751e030b1995be476afdee774475e39dc69aaecbfda7f23c3409ac",
+      "candidateDigest": "b93889f83015021040043ba77f926f94ef69d036fafdbcc5b322ebc03e05558c",
+      "proofDigest": "5fa5a253ea49a5bde7e51418271d099544f85ec8aebb32b6669a1f723a561c16"
+    },
+    {
+      "id": "mcq-stock-9c532105303def2152e16d14cddb6b9b9a765a3c6000737761ef9b8a70bccda6",
+      "candidateDigest": "7d499a15314a676fece3d45a0412c014693c20f35582a94b002905ccd381ffaa",
+      "proofDigest": "f52ee93b7a2eae03f0b1543592a4e74af5fe3d6ed08914890cd29c4548bf9842"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "2e5521d12b9204987e2ddc936ddb85071fce15743db977d038b17153831a51a6",
+  "separateRequestDigests": [
+    "84f23ce13f686a54f5da1a750e15f085cae10b26b4a52136b73da25d53d4b7ca",
+    "63d7afd850e254613e733b59436b970bb7cdbb01a4651a7a616ba4966ae4e6d4"
+  ]
+}

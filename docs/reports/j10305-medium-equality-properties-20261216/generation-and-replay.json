@@ -1,0 +1,427 @@
+{
+  "base": "0e860fe6a",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "ed01a1cc05f0e87995e74244d3e4f1adfbb286cdf2baa18516e91e13af5a3d6e",
+      "bytes": 269487
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "4562d237f48a0fb4f0824f3debb9de16dab950c2855878444decc3ef84645889",
+      "bytes": 270447
+    },
+    "reviewedStock": {
+      "count": 573,
+      "sha256": "aed097a782b2017388f969e54c69725f9c6284d4e557603818faa99fa778d885",
+      "bytes": 191385
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "50a8d6dfa882408c4601d9c279861fce10f0d281db88bed1ffc562a9624cb705",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "822f7d74d9736c642f954efbcddabdada936c3d58a63f528fd39889d44dd6fa7",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "690f0b43505ec122e2309592746403f0efc372f0734eba933339c10289b5ca82",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "a4a93749b66d18f8f87ec5f55039d633f544f326eb38d47a0ba5938d08d5c24b",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "aaedfca02445036b64f10518599ca262cb6f90d45e162f3b81075bacd03b5374",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "a546fe1d32edc77daac12393044ad4570a1643f9a68f871464af4c2860c80625",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "9bec4fb800d5ac919e08aa920cf2a34e40ebfe8547a4fff5450de919226a1012",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "a47ab874ab4cd2975b7961c89f1d73b7e1d4c464454684bdc17d0fc85c958f63",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "aeee0ff65d78979cd3c9b7018f4b2320cba695b889b2c39933f5a0ae2b0ff301",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "f019443b823b8643630dd351b2d2cf93bd470036be950df105aade8d57e731e5",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "e86b7c17b4c2e2e67cdf9a99625932673b063c2c1ed89bf8752569ea70705489",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "c55907eb89f3022858c4aa2b54ecae238ba809c6efcc340c5b678ba83514024b",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "2c1c87efdba4e3a3349e3e64b9920a385b0217b678af4a1ba423637fade1c733",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "7e002d4b96b937f252108ea9f1bea6705d31c1820c93577028182301257a89de",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "e2fa13a62abf8517cdfce704f245d3b752f57824193c53307dea3e8bbd2c1c3e",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "e01cba046e13be1186f28b666b71b9d053eeb8b9b0a23d201379cea9329416ab",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "324ec79d5888e5c6a5fde73fc9dc8362c102f17475f67f5ceb23f8f3951d66f0",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "30b4623848c87ac19ad27033dec926d76e54df3a5b8a7b227e869d2982c40548",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "cb5b191cbc8f37328457ffbcc1de5925eb1b7f773a5787d88dcaa1c4a2d27c78",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "6258fe4b8749162c6a39cc4acd65f7bca896b4ab0e02d91bb7f7b84ee339e70f",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "c8206e3c5218eca02efbd93f1f479471e171aae913d6be08aa7c4530d63d0bed",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "e2921524413603863883381f4bec0fd71780524240a956efaf12bb3a6bf1bf87",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "0a77f26c7190d5cae21ed9dde6cd7aaa199628bb0c21bcc7a8ecd3013e2c615e",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "5860b831f9394e6de13f6d253b7ab8ec2493fb27e44ea4c7739486161961a856",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "e4c91f3ae1bac69b231912e33910d84483502716479df4f9b4fb73680573d6d8",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "c87030fb5c36ea0643ab6af1114fe0d382e4af3bb58d8b97dec1548395c165bc",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "7784cf7c14e1bf6b614a6f7d19acd33f460876031b98a1ed9768a47e000c32c8",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "ce5d68dcd63307a1516a47cbf4734b521757f3d4f5f8784267f4177b0ac6dc68",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "bae3fa7d51d360890f1a982d72decb57a4fa15aac9bf8040b368db165515102c",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "e71f849e28e4713f995b37e53160c4a8f2f9014b2242908d8e6e6f59772de47b",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "425f000a31ac2a346d9c046fedacd6b4e8a66e6354e097593494995122677423",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "0d6b459963418f20f92bd90e3aed13982310ff6a55e65e62e12a598e89ae339b",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "26d67b1fe299fd13be48e477d134a7ed17e2b809a2ffe8de2101efcb0344a4ff",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "a50c72ce977dfaf3369b9c1171d15e11cd574bb40fa74da82ae1c53d87b46e69",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "9df69189484c5c77d4064c92d017117265b9e998057456ae358b2bb5fc8bf769",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "2996daf824d129f39c5c14fed60e66a2f15bdb1bd771e59c928a1e5dae1b6d0f",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "f30d78ad1ccfcad17d2b088718ad054d7c3e4a86193ff02c86a1d249d6f4fc83",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "08a644f95b6390bfab7f2b32286a4713cbbc1956ef387d7f327bcaeeecf40d5a",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "fbd763de50af30eb94be86c289bc5972a1ceb5a5237535a64546c1266aa9f773",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "185995cbd135b0f0ab41479f1da5231bd878d8c4df84aa958885324c337c0b10",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "a0af136255239f96cf48ccd61645a99e20feeadaa903c470e27efe1490f01e23",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "965f4f2f8b6466291550f79471d20b00b031cfce8532bde3b1fc941018e7f103",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "a891428f679dcbcf6d8a6f14808cbffb19be451b3bcd59ad0ba558ea32c68006",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "c563bea89a8739224a0bce0b64ea94f9345080eb02f99976702c836a5ec36d14",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "d9b5b7f9ca9878cd78072f92906ee71422ff6a091af28746c3b5b6259d402629",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "d3c9eebd197103c0cfc2ce03d923acbe6ffacb8e4a0f95f555f703a90e7c440d",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "c3e190e74ff081a648aa4f899f3c5eaee30205fc6cf3cc97c1495e0c25aa333f",
+          "familyCounts": {
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 4,
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "ad6773f10611d9904a55c02c6673deba15807c861ea3c244d715a59c4e67f6d0",
+          "familyCounts": {
+            "mcq:중1:eliminate-a-shared-term-for-a-universal-equality": 4,
+            "mcq:중1:maximum-gap-hidden-by-three-quotient-records": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|96X": 3
+          }
+        }
+      }
+    }
+  }
+}

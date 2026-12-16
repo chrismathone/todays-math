@@ -1,0 +1,39 @@
+{
+  "manifestsReplayed": 44,
+  "legacyCandidatesReplayed": 473,
+  "frozenCandidatesInTargetLesson": 3,
+  "frozenTargetFamilies": [
+    "mcq:중3:stock-quartiles-after-two-opposite-shifts",
+    "mcq:중3:stock-box-quartile-after-middle-change",
+    "mcq:중3:quartiles-after-adding-extremes"
+  ],
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-99350f2bc3312bd7b3d2233c7ee57ce573438d23e9e04081a2477209d2e4d3be",
+      "candidateDigest": "4e755c9c1e1c65577eeba5d668f44a73fb5af90724432a0c9c008c79dc152bdd",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-ca10131667355e1f43747eb8733edda6e89d2987b6cddd42c0123b185db9519e",
+      "candidateDigest": "a3b556c6612dc738fe88d74cb016af7a95c81c76b9b2447f66cd5033fd268208",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "상자그림",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "상자그림",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}

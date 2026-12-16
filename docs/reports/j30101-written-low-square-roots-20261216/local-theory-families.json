@@ -1,0 +1,797 @@
+[
+  {
+    "section": "제곱근의 뜻과 성질",
+    "families": [
+      {
+        "id": "reasoning-m3-signed-circuit",
+        "title": "다섯 합의 제곱근에서 네 실수 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-extra-solution",
+        "title": "잘못 읽어서 얻은 두 해로 원래 방정식 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-bar-length",
+        "title": "근호가 덮는 범위가 달라도 두 값이 모두 정수인 경우",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-negative-total",
+        "title": "두 조건에서 음의 제곱근의 합 되찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-negative-counts",
+        "title": "두 줄에서 제곱근을 골라 정해진 합 만들기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-ordered-gaps",
+        "title": "세 수의 간격으로 두 가지 제곱근 표현 구별하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-nested-squares",
+        "title": "서로의 제곱근을 넣은 두 식이 모두 자연수가 되는 경우",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-erased-sum",
+        "title": "음의 제곱근을 두 개씩 더한 기록에서 사라진 합 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-smallest-sums",
+        "title": "양수인 합의 순서로 세 제곱근 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-neighbour-flips",
+        "title": "이웃한 제곱근을 함께 바꾸어 정해진 합 만들기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-forbidden-roots",
+        "title": "제곱근을 읽는 두 방식에 따라 달라지는 최소 삭제 수",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-root-claim",
+        "title": "두 제곱근에 관한 주장을 끝값으로 판단하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-single-input",
+        "title": "두 식이 정해지는 범위에서 원래 수가 하나뿐인 값",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-return-range",
+        "title": "같은 제곱근 계산을 두 번 하면 처음으로 돌아오는 범위",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-integer-window",
+        "title": "두 근호 사이에 들어온 정수의 개수와 합",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-root-census",
+        "title": "두 번 구한 제곱근의 개수로 처음 수 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-sign-audit",
+        "title": "근호를 잘못 벗겨도 값이 같아지는 경우",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-largest-pair",
+        "title": "두 칸의 합 중 가장 큰 값을 최소로 만들기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-lesson-lower-lost-sign",
+        "title": "제곱 뒤 근호를 씌운 기록으로 부호 복원",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "title": "두 카드의 제곱근 개수가 바뀌는 범위 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m3-lower-roots-middle-distance-reading",
+        "title": "세 제곱근 중 지정한 값이 가운데 오는 범위 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m3-lesson-access-root-reading",
+        "title": "근호 하나와 두 제곱근을 구분하기",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m3-lesson-access-square-border",
+        "title": "넓이 제한에 맞는 정사각형의 한 변",
+        "formats": ["서술형"],
+        "difficulties": ["응용"]
+      },
+      {
+        "id": "mcq:중3:two-square-roots-one-shift",
+        "title": "두 제곱근이 자연수가 되는 제곱수 후보",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|01",
+        "title": "제곱근의 뜻",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|02",
+        "title": "제곱근의 표현",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|03",
+        "title": "근호를 사용하지 않고 나타내기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|04",
+        "title": "제곱근 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|05",
+        "title": "제곱근과 도형",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|06",
+        "title": "제곱근의 성질",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|07",
+        "title": "제곱근의 성질을 이용한 식의 계산",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|08",
+        "title": "의 성질",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|09",
+        "title": "의 꼴을 포함한 식을 간단히 하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|10",
+        "title": "의 꼴을 포함한 식을 간단히 하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|11",
+        "title": "가 자연수가 되도록 하는 자연수 의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|12",
+        "title": "가 자연수가 되도록 하는 자연수 의",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|13",
+        "title": "가 자연수가 되도록 하는 자연수 의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|14",
+        "title": "가 정수 또는 자연수가 되도록 하는 자연수 의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|15",
+        "title": "제곱근의 대소 관계",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|16",
+        "title": "제곱근의 성질과 대소 관계",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|17",
+        "title": "제곱근을 포함한 부등식",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|18",
+        "title": "이하의 자연수 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|41U",
+        "title": "근호 안의 부호가 나뉘는 방정식의 해를 모두 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|제곱근의 뜻과 성질|130X",
+        "title": "두 근호가 동시에 자연수가 되는 수를 모두 찾기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      }
+    ]
+  },
+  {
+    "section": "무리수와 실수",
+    "families": [
+      {
+        "id": "reasoning-m3-balanced-distances",
+        "title": "유리수가 되는 거리의 합",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-decimal-census",
+        "title": "네 수의 소수 표현과 겹치는 조건",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-midpoint-arrival",
+        "title": "유리수 좌표가 처음 생기는 때",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-rounded-signs",
+        "title": "제곱근표의 두 어림값으로 알 수 있는 범위와 실제 부호",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-integer-slots",
+        "title": "부호와 실수의 분류로 정수가 되는 자리 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-sign-balance",
+        "title": "합과 절댓값의 합으로 세 실수의 부호 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-rational-product",
+        "title": "합과 곱이 동시에 유리수가 되는 실수 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-square-difference",
+        "title": "제곱의 차와 부호로 두 실수의 후보 좁히기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-table-guarantee",
+        "title": "제곱근표의 두 열로 모든 경우에 맞는 정수 경계 세우기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-product-pairs",
+        "title": "곱의 부호와 종류가 맞는 쌍의 두 끝값 만들기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-negative-factors",
+        "title": "모든 음의 무리수에서 세 인수의 곱이 음수가 되는 조건",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-distance-groups",
+        "title": "수직선에서 거리의 종류로 정수 좌표를 가장 많이 배치하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-domain-extremum",
+        "title": "양의 실수를 유리수와 무리수로 나누었을 때의 끝값",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-compass",
+        "title": "수직선에서 교점과 기준점 사이의 정수 세기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-decimal-parts",
+        "title": "소수 부분의 몇 배를 더하거나 뺀 식에서 원래 수 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-marked-digits",
+        "title": "같은 자리에 표시한 두 무한소수에서 유리수 만들기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-least-denominator",
+        "title": "두 무리수 사이에 들어가는 가장 작은 분모",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-rational-chain",
+        "title": "이웃한 합과 차로 동시에 가능한 유리수 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-fractional-drops",
+        "title": "소수 부분만 남길 때 수가 작아지는 횟수",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-lesson-lower-near-half",
+        "title": "정수 사이의 두 점과 가운데 눈금",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m3-lesson-access-recurrence-gap",
+        "title": "같은 숫자가 끝없이 나오면 순환소수인지 판단하기",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m3-lesson-access-nearer-end",
+        "title": "수직선에서 무리수와 가까운 쪽 끝 정하기",
+        "formats": ["서술형"],
+        "difficulties": ["응용"]
+      },
+      {
+        "id": "mcq:중3:exactly-two-irrational",
+        "title": "제곱근 세 개 중 정확히 두 개가 무리수가 되는 경우",
+        "formats": ["객관식"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "mcq:중3:real-numbers-reduced-denominator-between-negative-roots",
+        "title": "음의 무리수 사이에서 기약분모가 지정된 분수 세기",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "mcq:중3:real-numbers-signed-nested-root-rationality",
+        "title": "짝수 여부로 정한 제곱근에서 실수와 무리수 조건 함께 판정하기",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|01",
+        "title": "유리수와 무리수의 구별",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|02",
+        "title": "무리수의 이해",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|03",
+        "title": "실수의 이해",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|04",
+        "title": "무리수를 수직선 위에 나타내기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|05",
+        "title": "실수와 수직선",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|06",
+        "title": "수직선에서 대응하는 점 찾기",
+        "formats": ["단답형"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|07",
+        "title": "두 실수의 대소 관계",
+        "formats": ["단답형"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|08",
+        "title": "세 실수의 대소 관계",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|09",
+        "title": "제곱근표를 이용하여 제곱근의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|10",
+        "title": "두 실수 사이의 수",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|무리수와 실수|56W",
+        "title": "무리수의 소수 부분을 구하지 않고 식의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:manual-20261018|무리수와 실수|R01",
+        "title": "유한한 근삿값으로 무리수를 분류한 오류",
+        "formats": ["객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:manual-20261018|무리수와 실수|R02",
+        "title": "두 무리수의 합에 관한 주장의 반례",
+        "formats": ["객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:manual-20261018|무리수와 실수|R03",
+        "title": "유리수 변환의 결과에서 원래 실수 분류",
+        "formats": ["객관식"],
+        "difficulties": []
+      }
+    ]
+  },
+  {
+    "section": "근호를 포함한 식의 계산",
+    "families": [
+      {
+        "id": "reasoning-m3-conjugate-divisors",
+        "title": "분수의 제곱에서 무리수 항이 사라질 때",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-sum-boundary",
+        "title": "두 근호를 잘못 합쳤을 때 달라지는 정수 해",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-offcuts",
+        "title": "남김없이 잘린 끈과 자투리 길이로 한 조각의 길이 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-joined-square",
+        "title": "맞닿은 변과 늘어난 둘레로 두 도형의 넓이 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-rational-quotient",
+        "title": "근호가 섞인 분수의 값이 유리수가 되는 정수",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-equal-sums",
+        "title": "두 근호의 합이 같을 때 근호 안의 두 수 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-diagonal-tiles",
+        "title": "근호로 주어진 길이와 대각선이 지난 타일 수로 배열 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-neighbour-squares",
+        "title": "이웃한 두 수의 합의 제곱으로 나열한 횟수 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-root-counterexamples",
+        "title": "두 근호의 합에 관한 주장의 반례를 빠짐없이 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-nearest-gap",
+        "title": "근호가 섞인 세 수의 순서와 가장 가까운 짝",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-fixed-area",
+        "title": "두 직사각형에서 변하지 않는 넓이의 합 또는 차",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-optimal-sum",
+        "title": "분모를 유리화한 뒤 두 자연수의 합을 가장 작게 또는 크게 만들기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-missing-run",
+        "title": "남은 합으로 연속해서 빠진 근호 카드 복원하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-radical-split",
+        "title": "두 근호의 합이 무리수인 한 근호가 되는 모든 경우",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-radical-pairing",
+        "title": "근호가 있는 분수의 크기를 고려한 최선의 짝짓기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-lesson-lower-cancel-radicals",
+        "title": "유리화한 뒤 남는 무리수 부분",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m3-lesson-access-like-radicals",
+        "title": "두 근호를 더할 때 잘못 옮긴 곱셈 법칙",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m3-lesson-access-share-radical",
+        "title": "분모가 다른 두 몫이 같은 길이 단위인지 확인하기",
+        "formats": ["서술형"],
+        "difficulties": ["응용"]
+      },
+      {
+        "id": "reasoning-m3-stock-inset-square-half",
+        "title": "남은 넓이가 절반인 정사각형 테두리",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m3-stock-conjugate-reciprocal-threshold",
+        "title": "두 근호의 차와 합이 만드는 엄격한 경계",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m3-stock-radical-balance-four-cards",
+        "title": "두 종류의 근호 계수를 맞춰 네 카드 나누기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "mcq:중3:paired-conjugate-cancellation",
+        "title": "두 분모를 유리화한 뒤 가운데 근호 소거",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "mcq:중3:bounded-radical-quotient-across-a-sign-change",
+        "title": "근호가 섞인 분수의 분모 부호로 정수 범위 가르기",
+        "formats": ["객관식"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "mcq:중3:radical-cancellation-and-integer-value-of-pair",
+        "title": "무리수 부분의 소거와 정수 조건을 함께 만족하는 두 수",
+        "formats": ["객관식"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "mcq:중3:common-addend-for-two-integer-roots",
+        "title": "두 제곱근을 자연수로 만드는 공통 증가량",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "mcq:중3:reverse-square-scaling-extension-order",
+        "title": "정사각형 변을 늘리는 두 순서에서 원래 넓이 찾기",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|01",
+        "title": "제곱근의 곱셈",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|02",
+        "title": "제곱근의 나눗셈",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|03",
+        "title": "를 이용한 식의 변형",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|04",
+        "title": "를 이용한 식의 변형",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|05",
+        "title": "제곱근표에 없는 수의 제곱근의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|06",
+        "title": "제곱근을 문자를 사용하여 나타내기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|07",
+        "title": "분모의 유리화",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|08",
+        "title": "제곱근의 곱셈과 나눗셈의 혼합 계산",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|09",
+        "title": "제곱근의 곱셈과 나눗셈의 도형에의 활용",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|10",
+        "title": "제곱근의 덧셈과 뺄셈",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|11",
+        "title": "를 이용한 제곱근의 덧셈과 뺄셈",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|12",
+        "title": "분모의 유리화를 이용한 제곱근의 덧셈과 뺄셈",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|13",
+        "title": "제곱근의 덧셈과 뺄셈의 수직선에의 활용",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|14",
+        "title": "분배법칙을 이용한 근호를 포함한 식의 계산",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|15",
+        "title": "분배법칙을 이용한 분모의 유리화",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|16",
+        "title": "근호를 포함한 식의 혼합 계산",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|17",
+        "title": "제곱근의 계산 결과가 유리수가 될 조건",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|18",
+        "title": "제곱근의 덧셈과 뺄셈의 도형에의 활용",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|19",
+        "title": "실수의 대소 관계",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|20",
+        "title": "무리수의 정수 부분과 소수 부분",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:3-1|근호를 포함한 식의 계산|54V",
+        "title": "분모를 유리화한 식이 자연수가 되도록 하는 수를 모두 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      }
+    ]
+  }
+]

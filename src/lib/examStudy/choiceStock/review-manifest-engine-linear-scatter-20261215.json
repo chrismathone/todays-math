@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T11:29:09.919Z",
+  "entries": [
+    {
+      "id": "mcq-stock-14514ca80a3c738297f34318d9cc49be8985c85f04364b952daf460c0009e318",
+      "candidateDigest": "f9a28f736e209d075234d7a92feb434fbba2f0f47be31a1cc01022096226059c",
+      "proofDigest": "e8082032a08a3c8c0f473620de0c88d242a79889514d4854199d534dc877cb48",
+      "unit": {
+        "id": "6209acdc-9fcf-498a-af2e-13f614d0f277",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "산점도와 상관관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:scatter-three-median-bands-after-correction",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d3f27e6cb84093a2a092f9a432b5d40e04f034368194837a8850b09dec6adebd",
+      "candidateDigest": "14ed2989e2997b5b5629e0e0b697b131f2ff2a1e4aa0cd9f56fb95b4afc0f2a6",
+      "proofDigest": "09e37cbdf9d1e0d6e8596efe67ef999a3af305be10571d1d3bd28f2fabc38fcb",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:count-identical-linear-expressions-after-one-shift",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ec488de26b593f978a27ca74c81ae4f6744315eb2288ac111b86a23cd38d7b7c",
+      "candidateDigest": "7edf43303de29a6a747c3e9c5e006eb49a072c2d846afd81d0a88131a07bf734",
+      "proofDigest": "1fe84692cb416237a8e7429332e92e01fdf809637791aca6afd21a0807f3ea72",
+      "unit": {
+        "id": "6209acdc-9fcf-498a-af2e-13f614d0f277",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "산점도와 상관관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:scatter-cutoffs-with-opposite-majorities",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f9719612dcf04dea7b5567029442072ad4d9f472daa8aea5c97f089c7325206b",
+      "candidateDigest": "7100c979309fb05a988b186ffeeb38380ebdbbc0e4ece497a06342a21d6ab2e1",
+      "proofDigest": "0127e3c6b7c94012146e5ef43216678b34b2f9753afa18ac5d0904d7e71d6181",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:recover-coefficient-after-swapping-with-constant",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "d0f3a9dca22e5413ff33a5985029cd18d04dc1713a7975e8c80300cae6a4a428"
+}

@@ -3,6 +3,7 @@ import {
   examStudyGenerateRequestSchema,
   type CanonicalParams,
   type ExamStudyDraft,
+  type ExamStudyEvidenceCheck,
   type ExamStudyFamily,
   type ExamStudyGenerateOptions,
   type ExamStudyGenerateRequest,
@@ -40,6 +41,7 @@ import {
   validateStudyFamilies,
 } from "./registryCore";
 import { REQUIREMENT_BY_ID } from "./requirements";
+import { examStudyItemMetadata } from "./problemMetadata";
 
 export class ExamStudyRequestError extends Error {
   readonly name = "ExamStudyRequestError";
@@ -155,6 +157,7 @@ function validateProfiles(profiles: readonly ExamStudyProfile[]): void {
 interface Candidate {
   family: ExamStudyFamily;
   draft: ExamStudyDraft;
+  checks: readonly ExamStudyEvidenceCheck[];
   params: CanonicalParams;
   levels: ReadonlyMap<StudyRequirementId, StudyCoverageLevel>;
   full: StudyRequirementId[];
@@ -175,12 +178,19 @@ export async function generateExamStudy(
   options: ExamStudyGenerateOptions = {},
 ): Promise<ExamStudyGeneration> {
   const request = parseExamStudyRequest(input);
+  if (
+    request.preferDistinctFamilies &&
+    (!request.familyIds || request.profileId || request.requirementIds)
+  )
+    throw new ExamStudyRequestError(
+      "invalid-request",
+      "문형을 고르게 섞으려면 일반 연습 유형을 직접 선택해 주세요.",
+    );
   const all = options.families ?? (await loadStudyFamilies());
   if (options.families) validateStudyFamilies(all);
   const profiles = options.profiles ?? EXAM_STUDY_PROFILES;
   validateProfiles(profiles);
   const profile = resolveProfile(request, profiles);
-  const manifestVersion = studyManifestVersion(all);
   const byId = new Map(all.map((f) => [f.id, f]));
   if (request.familyIds) {
     for (const id of request.familyIds) {
@@ -220,8 +230,11 @@ export async function generateExamStudy(
         `원자료에서 미확인 또는 판독이 확정되지 않은 문항 ${profile.scope.unknownCount}개는 검토 범위 충족에 포함하지 않습니다.`,
       );
   }
-  const recipe: ExamStudyGenerateRequest = {
-    ...request,
+  const { excludeContentDigests, ...generationRequest } = request;
+  const excluded = new Set([...(excludeContentDigests ?? [])].sort(sortText));
+  const history = excluded.size ? { excludeContentDigests: [...excluded] } : {};
+  const generationRecipe: ExamStudyGenerateRequest = {
+    ...generationRequest,
     ...(profile ? { profileId: profile.id } : {}),
     ...(request.familyIds
       ? { familyIds: [...request.familyIds].sort(sortText) }
@@ -230,8 +243,9 @@ export async function generateExamStudy(
       ? { requirementIds: [...request.requirementIds].sort(sortText) }
       : {}),
   };
-  const { schoolName: _displayOnly, ...mathRecipe } = recipe;
+  const { schoolName: _displayOnly, ...mathRecipe } = generationRecipe;
   void _displayOnly;
+  const { preferDistinctFamilies, ...seedRecipe } = mathRecipe;
   const profileMath = profile
     ? {
         id: profile.id,
@@ -240,11 +254,6 @@ export async function generateExamStudy(
         requirements: selectedRequirements,
       }
     : null;
-  const seedMaterial = {
-    manifestVersion,
-    recipe: mathRecipe,
-    profile: profileMath,
-  };
   const familyCap = (family: ExamStudyFamily) =>
     Math.min(
       request.count,
@@ -258,9 +267,8 @@ export async function generateExamStudy(
   let eligible = all.filter(
     (f) =>
       f.course === request.course &&
-      // A school or an unfiltered practice request never silently opts into
-      // these new written strategies. Their general picker sends explicit IDs.
-      (f.practiceGroup !== "reasoning" || !!request.familyIds) &&
+      (!(f.directSelectionOnly || f.practiceGroup === "reasoning") ||
+        !!request.familyIds) &&
       (!request.familyIds || request.familyIds.includes(f.id)) &&
       (!ids.length || f.fulfills.some((r) => ids.includes(r.requirement))),
   );
@@ -285,6 +293,18 @@ export async function generateExamStudy(
     }
     return true;
   });
+  const manifestVersion = studyManifestVersion(
+    all.filter(
+      (family) => !family.recipeScopedVersion || eligible.includes(family),
+    ),
+  );
+  // History filters candidates, and selection orders them. Keep both out of
+  // the seed so retained questions keep their IDs, but bind both to print replay.
+  const seedMaterial = {
+    manifestVersion,
+    recipe: seedRecipe,
+    profile: profileMath,
+  };
   const intentScore = (f: ExamStudyFamily) =>
     ids.reduce(
       (s, id) =>
@@ -433,6 +453,10 @@ export async function generateExamStudy(
         }
         const key = logicalKey(family, params),
           digest = contentDigest(base);
+        if (excluded.has(digest)) {
+          note(family, "이전 회차에서 생성한 문항을 제외했습니다.");
+          continue;
+        }
         if (keys.has(key) || digests.has(digest)) {
           note(family, "동일 논리 문항 또는 같은 과제의 형식·별칭 중복입니다.");
           continue;
@@ -442,6 +466,7 @@ export async function generateExamStudy(
         candidates.push({
           family,
           draft,
+          checks: verification.checks,
           params,
           levels,
           full: ids.filter((id) => levels.get(id) === "full"),
@@ -470,7 +495,7 @@ export async function generateExamStudy(
     selected.forEach((c) =>
       familyCounts.set(c.family.id, (familyCounts.get(c.family.id) ?? 0) + 1),
     );
-    const rest = pool.filter((c) => !selected.includes(c));
+    let rest = pool.filter((c) => !selected.includes(c));
     // Fill only within selected mathematical demands. Such practice never meets
     // full quotas merely because a count or a component label is available.
     rest.sort(
@@ -479,6 +504,18 @@ export async function generateExamStudy(
         (b.family.source === "authored" ? 1 : 0) -
           (a.family.source === "authored" ? 1 : 0),
     );
+    if (preferDistinctFamilies) {
+      const nextTurn = new Map(familyCounts);
+      rest = rest
+        .map((candidate) => {
+          const id = candidate.family.id;
+          const turn = nextTurn.get(id) ?? 0;
+          nextTurn.set(id, turn + 1);
+          return { candidate, turn };
+        })
+        .sort((a, b) => a.turn - b.turn)
+        .map(({ candidate }) => candidate);
+    }
     for (const candidate of rest) {
       if (selected.length >= request.count) break;
       if (
@@ -568,22 +605,30 @@ export async function generateExamStudy(
         DIFFICULTY_LADDER.indexOf(b.draft.difficulty),
     );
   }
-  const questions: ExamStudyItem[] = selected.map((c) => ({
-    ...c.draft,
-    parameters: c.params,
-    id: `exam-study:${sha256({ seedMaterial, logicalKey: c.key, content: c.digest }).slice(0, 32)}`,
-    familyId: c.family.id,
-    familyVersion: c.family.version,
-    title: c.family.title,
-    course: c.family.course,
-    unitSections: c.family.unitSections,
-    logicalKey: c.key,
-    contentDigest: c.digest,
-    seed: c.seed,
-    variant: c.variant,
-    requirements: c.full,
-    figureSvg: prepared.get(c.key) ?? null,
-  }));
+  const questions: ExamStudyItem[] = selected.map((c) => {
+    const item: ExamStudyItem = {
+      ...c.draft,
+      parameters: c.params,
+      id: `exam-study:${sha256({ seedMaterial, logicalKey: c.key, content: c.digest }).slice(0, 32)}`,
+      familyId: c.family.id,
+      familyVersion: c.family.version,
+      title: c.family.title,
+      course: c.family.course,
+      unitSections: c.family.unitSections,
+      logicalKey: c.key,
+      contentDigest: c.digest,
+      seed: c.seed,
+      variant: c.variant,
+      requirements: c.full,
+      figureSvg: prepared.get(c.key) ?? null,
+    };
+    item.metadata = examStudyItemMetadata(c.family, item, {
+      engineVersion: EXAM_STUDY_ENGINE_VERSION,
+      manifestVersion,
+      checks: c.checks,
+    });
+    return item;
+  });
   const requirements = quotas.map((q) => {
     const delivered = fullDelivered(selected, q.id);
     const levels = selected
@@ -635,6 +680,10 @@ export async function generateExamStudy(
     warnings.push(
       `요청한 ${request.count}문항 중 ${questions.length}문항을 만들었습니다. 같은 유형의 출제 한도와 중복 제한을 유지했습니다.`,
     );
+    if (excluded.size)
+      warnings.push(
+        "이전 문항을 제외한 뒤 요청 범위에서 새 문항이 부족합니다.",
+      );
     if (incompleteGrid)
       warnings.push(
         "모눈 위의 점이나 직선의 위치 또는 통계 자료를 확인할 수 없는 문항은 제외했습니다.",
@@ -653,7 +702,7 @@ export async function generateExamStudy(
   const digest = sha256({
     engineVersion: EXAM_STUDY_ENGINE_VERSION,
     manifestVersion,
-    recipe: mathRecipe,
+    recipe: { ...mathRecipe, ...history },
     profile: profileMath,
     status,
     questions: questions.map((q) => ({
@@ -682,7 +731,7 @@ export async function generateExamStudy(
     manifestVersion,
     profileId: profile?.id ?? null,
     profileVersion: profile?.version ?? null,
-    recipe,
+    recipe: { ...generationRecipe, ...history },
     digest,
     status,
     requestedCount: request.count,

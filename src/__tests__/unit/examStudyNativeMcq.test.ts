@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import katex from "katex";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { NATIVE_MC_STUDY_FAMILIES } from "@/lib/examStudy/families/multipleChoice";
+import { M2_PROBABILITY_CORE_MCQ } from "@/lib/examStudy/families/multipleChoice/m2ProbabilityCore";
 import { studyCatalogFor } from "@/lib/examStudy/registryCore";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { verifyDraft } from "@/lib/examStudy/evidence";
+import { mathematicalFigure, stableStringify } from "@/lib/examStudy/identity";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 
@@ -21,7 +23,10 @@ describe("native lesson multiple-choice families", () => {
         expect(result.checks).toContain("independent-solution");
         const { question, choices } = parseProblemContent(item.content);
         expect(new Set(choices).size).toBe(5);
-        questions.add(question);
+        // Printed figure data can provide givens even when the words match.
+        questions.add(
+          stableStringify([question, mathematicalFigure(item.figureSpec)]),
+        );
         positions.add(item.answer);
 
         const wrongAnswer = CHOICE_MARKS.find((mark) => mark !== item.answer)!;
@@ -54,7 +59,12 @@ describe("native lesson multiple-choice families", () => {
         count: 5,
         maxPerFamily: 5,
       };
-      const generated = await generateExamStudy(request);
+      const generated = await generateExamStudy(request, {
+        prepare: async () => ({
+          ok: true,
+          figureSvg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+        }),
+      });
       expect(generated.questions).toHaveLength(request.count);
       for (const item of generated.questions) {
         expect(item.familyId).toBe(family.id);
@@ -76,4 +86,33 @@ describe("native lesson multiple-choice families", () => {
       expect(wrongTier.questions).toHaveLength(0);
     },
   );
+});
+
+it("중2 확률의 계산 기본을 서로 다른 두 문형으로 10문항 출제한다", async () => {
+  const request = {
+    course: "중2",
+    familyIds: M2_PROBABILITY_CORE_MCQ.map((family) => family.id),
+    format: "객관식",
+    difficulty: "기본",
+    count: 10,
+    maxPerFamily: 5,
+  };
+  const first = await generateExamStudy({ ...request, seed: 1 });
+  const second = await generateExamStudy({ ...request, seed: 20261215 });
+  for (const result of [first, second]) {
+    expect(result.status).toBe("complete");
+    expect(result.questions).toHaveLength(10);
+    expect(
+      new Set(result.questions.map((item) => item.contentDigest)).size,
+    ).toBe(10);
+    for (const familyId of request.familyIds) {
+      expect(
+        result.questions.filter((item) => item.familyId === familyId),
+      ).toHaveLength(5);
+    }
+  }
+  expect(
+    new Set(first.questions.map((item) => item.contentDigest)),
+  ).not.toEqual(new Set(second.questions.map((item) => item.contentDigest)));
+  expect((await generateExamStudy(first.recipe)).digest).toBe(first.digest);
 });

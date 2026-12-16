@@ -1,0 +1,22 @@
+{
+  "releaseCount": 575,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "existingCompared": 1206,
+  "comparisons": 2469888,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:power-distance-on-a-shared-scale",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 199,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:second-composite-after-skipping-one-sieve-prime",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 251,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

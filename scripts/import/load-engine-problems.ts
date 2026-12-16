@@ -41,7 +41,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
+import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
+import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
+import { classifyFormat } from "@/lib/problem/provenance";
 import {
   assignProvenEngineQuestionGroups,
   type QuestionTransactionHost,
@@ -202,6 +205,17 @@ export type Plan = {
   sourceReferences?: EngineSourceReference[];
 };
 
+type Generation = Omit<
+  NonNullable<ProblemMetadata["details"]["generation"]>,
+  "engine" | "origin"
+>;
+type EngineMetadata = Pick<ProblemMetadata, "typeKey"> & {
+  details: Pick<
+    ProblemMetadata["details"],
+    "typeLabel" | "conceptLinks" | "difficultyBasis"
+  > & { generation: Generation };
+};
+
 export type Row = {
   externalId: string;
   /**
@@ -266,7 +280,11 @@ export function exactSelection<T>(
   return items.filter((item) => want.has(keyOf(item)));
 }
 
-export function buildElemRows(t: ElemTarget, seedBase: number): Row[] {
+export function buildElemRows(
+  t: ElemTarget,
+  seedBase: number,
+  evidence?: Map<string, EngineMetadata>,
+): Row[] {
   const units = elementaryUnits().filter(
     (u) =>
       u.grade === t.grade &&
@@ -324,6 +342,7 @@ export function buildElemRows(t: ElemTarget, seedBase: number): Row[] {
             problemType,
             figureSpec: p.figureSpec,
             seed,
+            variant: v,
           };
         },
         variants,
@@ -338,9 +357,21 @@ export function buildElemRows(t: ElemTarget, seedBase: number): Row[] {
         const it = item as typeof item & {
           figureSpec: Record<string, unknown> | null;
           seed: number;
+          variant: number;
         };
+        const externalId = `engine-elem:${unit.grade}|${unit.chapter}|${unit.section}|f${form.id}|${it.questionType}|s${it.seed}`;
+        evidence?.set(externalId, {
+          typeKey: familyKey,
+          details: {
+            generation: {
+              familyId: form.id,
+              seed: it.seed,
+              variant: it.variant,
+            },
+          },
+        });
         rows.push({
-          externalId: `engine-elem:${unit.grade}|${unit.chapter}|${unit.section}|f${form.id}|${it.questionType}|s${it.seed}`,
+          externalId,
           variantKey: `elem:${unit.grade}|${unit.section}|f${form.id}|s${it.seed}`,
           familyKey,
           unitKey: `${unit.grade} / ${unit.chapter} / ${unit.section}`,
@@ -368,7 +399,11 @@ export function buildElemRows(t: ElemTarget, seedBase: number): Row[] {
 let elemSkippedMcq = 0;
 const elemShort: string[] = [];
 
-export function buildMiddleRows(t: MiddleTarget, seedBase: number): Row[] {
+export function buildMiddleRows(
+  t: MiddleTarget,
+  seedBase: number,
+  evidence?: Map<string, EngineMetadata>,
+): Row[] {
   let types = typesForSection(t.unitSection).filter((e) => e.grade === t.grade);
   if (types.length === 0)
     throw new Error(
@@ -403,6 +438,7 @@ export function buildMiddleRows(t: MiddleTarget, seedBase: number): Row[] {
         difficulty: p.difficulty,
         figureSpec: (p.figureSpec as Record<string, unknown> | null) ?? null,
         variant: v,
+        facts: p.facts,
       };
     }, variants);
     midSkippedMcq += got.skippedMcq;
@@ -411,9 +447,23 @@ export function buildMiddleRows(t: MiddleTarget, seedBase: number): Row[] {
         difficulty: Difficulty;
         figureSpec: Record<string, unknown> | null;
         variant: number;
+        facts: Record<string, number>;
       };
+      const externalId = `engine-mid:${entry.key}|s${seedBase}|v${it.variant}|${it.questionType}`;
+      evidence?.set(externalId, {
+        typeKey: entry.key,
+        details: {
+          typeLabel: entry.rpmTitle,
+          generation: {
+            familyId: entry.key,
+            seed: seedBase,
+            variant: it.variant,
+            parameters: numericParameters(it.facts),
+          },
+        },
+      });
       rows.push({
-        externalId: `engine-mid:${entry.key}|s${seedBase}|v${it.variant}|${it.questionType}`,
+        externalId,
         variantKey: `mid:${entry.key}|s${seedBase}|v${it.variant}`,
         familyKey,
         unitKey: `${entry.grade} / ${entry.unitSection}`,
@@ -444,7 +494,11 @@ export function buildMiddleRows(t: MiddleTarget, seedBase: number): Row[] {
  * ⚠️ 결합형에는 `figureSpec` 이 없다(`MidComboProblem` 에 그 필드가 없다).
  *    나중에 생기면 여기도 같이 고쳐야 한다 — 안 그러면 그림이 조용히 안 나간다.
  */
-export function buildComboRows(t: ComboTarget, seedBase: number): Row[] {
+export function buildComboRows(
+  t: ComboTarget,
+  seedBase: number,
+  evidence?: Map<string, EngineMetadata>,
+): Row[] {
   const defs = middleComboDefinitions();
   const want = t.ids ? new Set(t.ids) : null;
   const picked = want ? defs.filter((d) => want.has(d.id)) : defs;
@@ -472,6 +526,8 @@ export function buildComboRows(t: ComboTarget, seedBase: number): Row[] {
           p.difficulty === "연산" || p.difficulty === "기본" ? "계산" : "활용",
         difficulty: p.difficulty,
         variant: v,
+        generatedFamilyId: p.familyId,
+        facts: p.facts,
       };
     }, variants);
     midSkippedMcq += got.skippedMcq;
@@ -480,11 +536,32 @@ export function buildComboRows(t: ComboTarget, seedBase: number): Row[] {
         difficulty: Difficulty;
         problemType: string;
         variant: number;
+        generatedFamilyId: string;
+        facts: Record<string, number>;
       };
+      // 🔴 `comboId` 를 그대로 싣는다 — `checkUnloadedTypes` 가
+      //    `externalId.includes(id)` 로 「나갔나」를 묻는다.
+      const externalId = `engine-mid-combo:${def.id}|s${seedBase}|v${it.variant}|${it.questionType}`;
+      evidence?.set(externalId, {
+        typeKey: def.id,
+        details: {
+          // With alternate anchor types the definition lists sources across forms.
+          ...(def.conceptKeys.length === 2 && {
+            conceptLinks: [
+              { id: def.conceptKeys[0], role: "target" },
+              { id: def.conceptKeys[1], role: "prerequisite" },
+            ],
+          }),
+          generation: {
+            familyId: it.generatedFamilyId,
+            seed: seedBase,
+            variant: it.variant,
+            parameters: numericParameters(it.facts),
+          },
+        },
+      });
       rows.push({
-        // 🔴 `comboId` 를 그대로 싣는다 — `checkUnloadedTypes` 가
-        //    `externalId.includes(id)` 로 「나갔나」를 묻는다.
-        externalId: `engine-mid-combo:${def.id}|s${seedBase}|v${it.variant}|${it.questionType}`,
+        externalId,
         variantKey: `mid-combo:${def.id}|s${seedBase}|v${it.variant}`,
         familyKey,
         unitKey: `${def.anchorGrade} / ${def.anchorSection}`,
@@ -517,6 +594,7 @@ export function buildJudgeRows(
   t: JudgeTarget,
   seedBase: number,
   registry: JudgeRegistry = defaultJudgeRegistry(),
+  evidence?: Map<string, EngineMetadata>,
 ): Row[] {
   const defs = registry.definitions();
   const want = t.keys ? new Set(t.keys) : null;
@@ -546,6 +624,7 @@ export function buildJudgeRows(
           p.difficulty === "연산" || p.difficulty === "기본" ? "계산" : "활용",
         difficulty: p.difficulty,
         variant: v,
+        facts: p.facts,
       };
     }, variants);
     midSkippedMcq += got.skippedMcq;
@@ -553,15 +632,34 @@ export function buildJudgeRows(
       const it = item as typeof item & {
         difficulty: Difficulty;
         variant: number;
+        facts: Record<string, number>;
       };
+      const externalId = judgeExternalId({
+        judgeKey: def.key,
+        ruleVersion: def.ruleVersion,
+        seed: seedBase,
+        variant: it.variant,
+        questionType: it.questionType,
+      });
+      evidence?.set(externalId, {
+        typeKey: def.key,
+        details: {
+          typeLabel: def.title,
+          difficultyBasis: [def.difficultyBasis],
+          ...(def.sources.length === 1 && {
+            conceptLinks: [{ id: def.sources[0], role: "supporting" }],
+          }),
+          generation: {
+            familyId: def.familyId,
+            familyVersion: `r${def.ruleVersion}`,
+            seed: seedBase,
+            variant: it.variant,
+            parameters: numericParameters(it.facts),
+          },
+        },
+      });
       rows.push({
-        externalId: judgeExternalId({
-          judgeKey: def.key,
-          ruleVersion: def.ruleVersion,
-          seed: seedBase,
-          variant: it.variant,
-          questionType: it.questionType,
-        }),
+        externalId,
         variantKey: `mid-judge:${def.key}|r${def.ruleVersion}|s${seedBase}|v${it.variant}`,
         familyKey,
         unitKey: `${def.grade} / ${def.unitSection}`,
@@ -591,17 +689,17 @@ export function buildJudgeRows(
 export function buildTargetRows(
   t: Target,
   seedBase: number,
-  deps: { judges?: JudgeRegistry } = {},
+  deps: { judges?: JudgeRegistry; evidence?: Map<string, EngineMetadata> } = {},
 ): Row[] {
   switch (t.engine) {
     case "elem":
-      return buildElemRows(t, seedBase);
+      return buildElemRows(t, seedBase, deps.evidence);
     case "middle":
-      return buildMiddleRows(t, seedBase);
+      return buildMiddleRows(t, seedBase, deps.evidence);
     case "combo":
-      return buildComboRows(t, seedBase);
+      return buildComboRows(t, seedBase, deps.evidence);
     case "judge":
-      return buildJudgeRows(t, seedBase, deps.judges);
+      return buildJudgeRows(t, seedBase, deps.judges, deps.evidence);
     case "native-descriptive":
       return buildNativeDescriptiveRows(t, seedBase);
     default: {
@@ -655,10 +753,54 @@ export function buildNativeDescriptiveRows(
 /** 중등에서 객관식을 못 만들어 건너뛴 수 — 계획 보고에 찍는다. */
 let midSkippedMcq = 0;
 
+function numericParameters(facts: Record<string, number> | undefined) {
+  const entries = Object.entries(facts ?? {}).filter(([, value]) =>
+    Number.isFinite(value),
+  );
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
 // ────────────────────────────── 그림 ──────────────────────────────
 
 /** 한 스펙을 그린 결과 — **뺀 치수 이름을 함께** 들고 온다. */
 type FigureDraw = { svg: string; dropped: readonly string[] };
+
+function problemMetadata(
+  row: Row,
+  unit: { grade: string; chapter: string; section: string },
+  drawing: FigureDraw | null,
+  evidence: EngineMetadata | undefined,
+): ProblemMetadata {
+  const verification = [
+    `actual-format: ${classifyFormat(row)}`,
+    `declared-tier: ${row.difficulty}`,
+  ];
+  if (row.figureSpec) {
+    verification.push(drawing ? "figure-rendered" : "figure-render-failed");
+    for (const dimension of drawing?.dropped ?? [])
+      verification.push(`figure-dimension-dropped: ${dimension}`);
+  }
+  const figureKind = row.figureSpec?.kind;
+  return {
+    schemaVersion: 1,
+    contentDomain: curriculumContentDomain(unit),
+    // The loader's legacy problemType is assigned from difficulty.
+    abilityDomain: null,
+    typeKey: evidence?.typeKey ?? null,
+    provenance: "engine",
+    details: {
+      ...evidence?.details,
+      ...(drawing &&
+        typeof figureKind === "string" && { figureKinds: [figureKind] }),
+      verification,
+      generation: {
+        engine: "legacy-math",
+        ...evidence?.details.generation,
+        origin: row.origin,
+      },
+    },
+  };
+}
 
 /**
  * FigureSpec → SVG. **제품 함수를 그대로 부른다.**
@@ -723,7 +865,13 @@ function arg(name: string): string | undefined {
 
 type EngineImportClient = {
   unit: Pick<PrismaClient["unit"], "findMany">;
-  problem: Pick<PrismaClient["problem"], "findMany" | "create">;
+  problem: Pick<PrismaClient["problem"], "findMany">;
+  $transaction: <T>(
+    work: (
+      tx: Pick<Prisma.TransactionClient, "problem" | "$executeRaw">,
+    ) => Promise<T>,
+    options: { timeout: number },
+  ) => Promise<T>;
 };
 
 /** New reviewed families must never acquire arbitrary seeds through historical bulk plans. */
@@ -773,8 +921,10 @@ export async function applyEnginePlan(
   );
 
   const rows: Row[] = [];
+  // Keep the rows serialized by refresh and verified-batch consumers byte-exact.
+  const evidence = doApply ? new Map<string, EngineMetadata>() : undefined;
   for (const t of plan.targets) {
-    const made = buildTargetRows(t, seedBase);
+    const made = buildTargetRows(t, seedBase, { evidence });
     console.log(
       `   · ${
         t.engine === "elem"
@@ -890,23 +1040,23 @@ export async function applyEnginePlan(
   }
 
   // 단원 연결 — 못 찾은 것은 **세어서 찍는다**. 조용히 빼면 「전부 넣었다」로 읽힌다.
-  const db = client ?? engineImportPrisma();
+  const db: EngineImportClient = client ?? engineImportPrisma();
   const units = await db.unit.findMany({
     select: { id: true, grade: true, chapter: true, section: true },
   });
   const byElem = new Map(
-    units.map((u) => [`${u.grade}|${u.chapter}|${u.section}`, u.id]),
+    units.map((u) => [`${u.grade}|${u.chapter}|${u.section}`, u]),
   );
-  const byMid = new Map(units.map((u) => [`${u.grade}|${u.section}`, u.id]));
+  const byMid = new Map(units.map((u) => [`${u.grade}|${u.section}`, u]));
 
-  const ready: (Row & { unitId: string })[] = [];
+  const ready: (Row & { unitId: string; unit: (typeof units)[number] })[] = [];
   const unmatched: string[] = [];
   for (const r of rows) {
-    const id = r.chapter
+    const unit = r.chapter
       ? byElem.get(`${r.grade}|${r.chapter}|${r.section}`)
       : byMid.get(`${r.grade}|${r.section}`);
-    if (!id) unmatched.push(r.unitKey);
-    else ready.push({ ...r, unitId: id });
+    if (!unit) unmatched.push(r.unitKey);
+    else ready.push({ ...r, unitId: unit.id, unit });
   }
   if (unmatched.length > 0) {
     console.log(`\n🔴 단원을 못 찾은 문항 ${unmatched.length}건 —`);
@@ -953,7 +1103,7 @@ export async function applyEnginePlan(
   //    `externalId` 로 걸러진 «새 행»뿐이라 재적재에서는 몇 건 안 된다.)
   let drawn = 0;
   let failed = 0;
-  const svgs = new Map<string, string>();
+  const drawings = new Map<string, FigureDraw>();
   /**
    * 🔴 **같은 스펙을 두 번 그리지 않는다** (2026-09-02).
    *
@@ -988,7 +1138,7 @@ export async function applyEnginePlan(
       bySpec.set(key, drawing);
     }
     if (drawing) {
-      svgs.set(r.externalId, drawing.svg);
+      drawings.set(r.externalId, drawing);
       drawn += 1;
       if (drawing.dropped.length > 0) {
         dimDroppedFigures += 1;
@@ -1069,7 +1219,7 @@ export async function applyEnginePlan(
   const dbRun = dedupeByVariant(
     fresh,
     (stem) =>
-      `${norm(stem.content)}||${norm(stem.answer)}||${svgs.get(stem.externalId) ?? ""}`,
+      `${norm(stem.content)}||${norm(stem.answer)}||${drawings.get(stem.externalId)?.svg ?? ""}`,
     (key) => seenInDb.get(key),
   );
   for (const d of dbRun.dropped)
@@ -1100,7 +1250,7 @@ export async function applyEnginePlan(
   //    같은 문항이 새 번호로 되살아나는 셈이라, 사람이 볼 수 있어야 한다.
   const 잠긴것과겹침 = [...keptStems.values()].filter((stem) =>
     blockedKeys.has(
-      `${norm(stem.content)}||${norm(stem.answer)}||${svgs.get(stem.externalId) ?? ""}`,
+      `${norm(stem.content)}||${norm(stem.answer)}||${drawings.get(stem.externalId)?.svg ?? ""}`,
     ),
   );
   if (잠긴것과겹침.length > 0) {
@@ -1111,7 +1261,7 @@ export async function applyEnginePlan(
     for (const s of 잠긴것과겹침.slice(0, 5))
       console.log(
         `      ${s.origin} ← 잠긴 ${blockedKeys.get(
-          `${norm(s.content)}||${norm(s.answer)}||${svgs.get(s.externalId) ?? ""}`,
+          `${norm(s.content)}||${norm(s.answer)}||${drawings.get(s.externalId)?.svg ?? ""}`,
         )}`,
       );
     if (잠긴것과겹침.length > 5)
@@ -1187,6 +1337,7 @@ export async function applyEnginePlan(
     return;
   }
 
+  const { storeProblemMetadata } = await import("@/lib/problem/metadata/store");
   const prev = readLedger(ledgerFile);
   const created: LedgerRow[] = [];
   // 흘려 쓸 때마다 시각을 새로 찍으면 회차 줄이 매번 달라진다 — 한 번만 찍는다.
@@ -1233,22 +1384,23 @@ export async function applyEnginePlan(
   /** 넣기를 **요청한** 값. 되읽기는 「전부 참인가」가 아니라 이것과 견준다. */
   const expected = new Map<string, ExpectedEngineImport>();
 
-  for (const r of fresh) {
-    const svg = svgs.get(r.externalId) ?? null;
-    const pointer = figurelessPointer(svg !== null, r.content);
-    const figureless = r.figureSpec !== null && pointer !== null;
-    if (figureless) {
-      lockedFigureless += 1;
-      if (lockedSamples.length < 3)
-        lockedSamples.push(`${r.externalId} — 「${pointer}」`);
-    }
-    // Referencing an original does not make this synthetic row an exam/book item.
-    const originProblemId = sourceReferences.get(r.externalId) ?? null;
-    const review = engineSourceReviewState(originProblemId, figureless);
-    // exam-wiring: 기출아님 — 우리 엔진이 낸 **자작** 문항이다(`source=manual`).
-    // 원본 시험지가 아예 없으므로 `Exam` 을 세울 것도, 되돌릴 링크도 없다.
-    const made = await db.problem.create({
-      data: {
+  for (let start = 0; start < fresh.length; start += FLUSH_EVERY) {
+    const batch = fresh.slice(start, start + FLUSH_EVERY).map((r) => {
+      const drawing = drawings.get(r.externalId) ?? null;
+      const svg = drawing?.svg ?? null;
+      const pointer = figurelessPointer(svg !== null, r.content);
+      const figureless = r.figureSpec !== null && pointer !== null;
+      if (figureless) {
+        lockedFigureless += 1;
+        if (lockedSamples.length < 3)
+          lockedSamples.push(`${r.externalId} — 「${pointer}」`);
+      }
+      // Referencing an original does not make this synthetic row an exam/book item.
+      const originProblemId = sourceReferences.get(r.externalId) ?? null;
+      const review = engineSourceReviewState(originProblemId, figureless);
+      // exam-wiring: 기출아님 — 우리 엔진이 낸 **자작** 문항이다(`source=manual`).
+      // 원본 시험지가 아예 없으므로 `Exam` 을 세울 것도, 되돌릴 링크도 없다.
+      const data = {
         unitId: r.unitId,
         source: "manual", // 자작 — 우리 엔진이 낸 결정론적 문항이다 (AI 아님)
         originProblemId,
@@ -1267,27 +1419,64 @@ export async function applyEnginePlan(
         ...review,
         pool: "shared",
         solutionSource: "none",
+      } satisfies Prisma.ProblemUncheckedCreateInput;
+      return {
+        data,
+        metadata: problemMetadata(
+          r,
+          r.unit,
+          drawing,
+          evidence?.get(r.externalId),
+        ),
+        origin: r.origin,
+        unitKey: r.unitKey,
+      };
+    });
+    const persisted = await db.$transaction(
+      async (tx) => {
+        const records: { problemId: string; metadata: ProblemMetadata }[] = [];
+        for (const { data, metadata } of batch) {
+          const { id } = await tx.problem.create({
+            data,
+            select: { id: true },
+          });
+          records.push({ problemId: id, metadata });
+        }
+        await storeProblemMetadata(tx, records);
+        return records;
       },
-      select: { id: true },
-    });
-    expected.set(made.id, {
-      externalId: r.externalId,
-      unitId: r.unitId,
-      familyKey: r.familyKey,
-      originProblemId,
-      ...review,
-    });
-    created.push({
-      externalId: r.externalId,
-      problemId: made.id,
-      origin: r.origin,
-      unitKey: r.unitKey,
-      ...(originProblemId ? { originProblemId } : {}),
-    });
-    if (created.length % FLUSH_EVERY === 0) flush();
+      { timeout: 120_000 },
+    );
+
+    for (const [index, { problemId }] of persisted.entries()) {
+      const { data, origin, unitKey } = batch[index];
+      const {
+        externalId,
+        unitId,
+        familyKey,
+        originProblemId,
+        reviewStatus,
+        directUseAllowed,
+      } = data;
+      expected.set(problemId, {
+        externalId,
+        unitId,
+        familyKey,
+        originProblemId,
+        reviewStatus,
+        directUseAllowed,
+      });
+      created.push({
+        externalId,
+        problemId,
+        origin,
+        unitKey,
+        ...(originProblemId ? { originProblemId } : {}),
+      });
+    }
+    flush();
   }
 
-  flush();
   console.log(`적재 ${created.length}건 · 원장 ${ledgerFile}`);
 
   // 🔴 **믿지 않고 잰다** — 넣은 값 그대로인가. 트리거가 뒤집으면 여기서 잡힌다.

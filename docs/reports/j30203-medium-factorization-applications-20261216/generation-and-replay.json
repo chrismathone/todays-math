@@ -1,0 +1,427 @@
+{
+  "base": "716052fd9",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "b93ba8172b3bfcc15cb947e139b97074ae53c07115e1df0530018feae3665e0d",
+      "bytes": 226492
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "1abc7f2a8adcbd5023580f60b14793caaa1d51b6148bc45e9b09f76b56240e7d",
+      "bytes": 227452
+    },
+    "reviewedStock": {
+      "count": 553,
+      "sha256": "f195bc9955dfab00418fd637757bc2f0d8c448612286ee70462f05bc9d677971",
+      "bytes": 184705
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "c42ad9cd7f3af67b885e7e13bc5abe903e48db6bbcc2707b984a3a11dae0e062",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "0910d1e151d7aa6e389ada391c1da02612d5e1c9c10d6ebb065e1fc679f60fe3",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "37563cd3c34667352cec173d4d0d3ae7e6b6d3cef08555142e06210815a5243f",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "515f87ee7939464374ca0222ff59af1f5c6e9e57308d4740a64478647022e4aa",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "585c010dbf1e18546d915874b63bd0d8ee08ade959aaab79ef6675497dd9213e",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "1f61c8474efec5ef78e1b867dc48a54a7c5407c19368f6bb9ed07bfdb0747e7e",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "a4fc7d94c62e4b12bbad293ed4c3b549e3fdc0cae99d70c60c07e0010e4922f0",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "a2e0dec0c31ee3f371d3670eac0aa6c8590f5606b006bbf2d2833961cfae6d83",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "056e930efd1b90a572806383e01b9d679960715499c402a322b51581317149f1",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "d6c02dfbc11ecd13f6f02622de7d009658098a959c569501e8fe43591b3c2b44",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "6ec13723e309503666aa414b1e8dec82f285d75c4988a851dcc2f638b13cca02",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "afc452b34dbe20d7043d3622e2895dc9b89a3618e31fb9a44782d3eefd3b23f5",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "3e750e7cff7664c0d1f3b738434efa5c0c515a418a6ee7bd6a131d8bc75311a7",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "9fe2dc82c935c52969dd72ed203ce4ebfe2df95f638f5dcb83ca7a3eab889d4a",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "ea759a26016bce30c1e444c76b9d25e21e32dfc666f7cbfb62941893c337b3fe",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "3ceaca5a5244ecfdf887647db3d116f3f96f5d5245762ea0c8b529bd8ec53516",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "886f4f7ea4ad220ca735eaaf689cfdaa41b64b2b36ce20539acda3b2d36b6c63",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "89bf696f9b0e833985bf71cd962b5af602794753dbb72d5573bb0be10b4d8a5d",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "df05e36e578226035d2fbd0050636ee8d76f648cbc3b1220c1f89d32fe782ace",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "78ad4e23f87df7d4316c1d1e1302311550aee3eda7d75852ac066788af90ba77",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "ecb24b56d5bb73fc80a4d1272f952099fd7bbb9a4a89ded020da7f2bae7b674d",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "ea8e40ca77ea3f5ecd18967148c1581d1b28a75c0465b8034896f42a8af7df9e",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "42852a55ee4d4474a682b331ae680a50b39367d6807e8903c36ea97ad2633f61",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "8ce892ca355523dde7707db8379ba683f9cd6a77bbdce3b00c14ca5b5e025e97",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "eeb088042b8939c3244c6ee161d7759f97da4624f544ac7ea6352254b1ffe6b0",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "2d69146f51a0f72a8cda71f521cf1cd825ef2dccfd94debab0f919c86ba5e159",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "75151c7ae8830dbd4d1cccacc546d4ffa36b56d7045a2b0aabc2d672a091a0e6",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "6dc03e1faf6f95765f905e003d27e4bbb1c45c21b5220d937835f2da3dfc60ad",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "37bd9dcfc40fa82c2c35a3645155006943e8b51c0e08478e007636f383357c5c",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "5f127cf2cd7c4b0556789c22dfb6c6052ca0311e2782f01561f0cf30f32526d6",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "172eb95a5bbbfd3d6ea01ef97852a9b9383ed30a6792a702c0740c6a0369f588",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "afafa529c7798c3bd260495bbd9708bdf44d1d75dc9b3acd791843b9973f5960",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "e3ee49555a0947b12455c2d84ada3937b70db051c286feff5515980d57ef3b01",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "e4d78144b74f42217362a5b2a6ee420f4dc25f39b7514a2973f81be1530e6831",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "e7ce0ed384a904c8f9e46ffd2e241d95bd82299ff50e5d5c2d65839d89035b4a",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "e812988432684bccd893fd0d1926c53d7fad83628773d47a0942a521813f6c3f",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "3a4865c7457c65dc38bcb71140bb16be730c5f2114f5e26912bdc9316af1e0cd",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "b6bb2fc321c85ab0235563cd59910808ec37c728f62ccfaf974c06ad8a27672c",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "fb65feeab29793dd1caed71815d96c82db35bea203a255e1bddc87e877cd9be7",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "d4d6e8ae3228fa2786ca7d8c12ce41fcf15065487103c9bdd67caf25d672d299",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-nested-difference-quotient": 4,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "92cfd375df67aa48de9cbf9022dd7fc7e6146820087db719cb86a510b4bdd1c9",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "0d54c6a585e05f576f5adf0e33e6cbae8473f6a7eeabd20d67e0111a6f59f9ef",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "5cedddf33a159339235e19e241bf59c355cc91662adc8b542f90e838e68c94cc",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "20eeea6cc3ce6dbb743a20afe5a6f6593be150efb5ed97993eca83df5da91c10",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "252981076ab2a59235093a8e7920623c7df30d8d85b7b70bd30c97e705ed02e1",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "30bbe71f36a0f2cda9ac6ef94845e4a3000e1e13d540adc86fab04009b85e922",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "ff71e269d4fff4f09af3fe06648065c1428b99b26f4bc061197fb815d861d61d",
+          "familyCounts": {
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 4,
+            "mcq:중3:two-squares-area-via-factor-pairs": 3,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "8f4f8f673d7273aa6ff97b16dc9760fb23692c879122134125100242ad383de3",
+          "familyCounts": {
+            "mcq:중3:two-squares-area-via-factor-pairs": 4,
+            "mcq:중3:factorization-applications-nested-difference-quotient": 3,
+            "mcq:중3:factorization-applications-intersect-prime-remainders": 3
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T19:57:46.335Z",
+  "unitCode": "J10505",
+  "totalLessonRowsCompared": 372,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-three-crossings"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-basic-parallel-alternate-and-adjacent",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-basic-parallel-vertical-to-corresponding",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

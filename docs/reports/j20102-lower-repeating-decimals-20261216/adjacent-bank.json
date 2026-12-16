@@ -1,0 +1,531 @@
+{
+  "asOf": "2026-12-16T05:14:26.218Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J20101",
+      "section": "유리수와 소수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 13
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 100
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 60
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 75
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 71
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 27
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 6
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 12
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 358
+    },
+    {
+      "code": "J20102",
+      "section": "순환소수",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 9
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 17
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 57
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 64
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 2
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 63
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 76
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 4
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 318
+    },
+    {
+      "code": "J20103",
+      "section": "순환소수의 분수 표현",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 14
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 16
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 78
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 70
+        },
+        {
+          "difficulty": "기본",
+          "format": "unknown",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 7
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 58
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 66
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 15
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 8
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 7
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 1
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 328
+    },
+    {
+      "code": "J20104",
+      "section": "순환소수를 포함한 식의 계산",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 23
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 23
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 43
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 27
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 61
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 62
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 28
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 14
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 8
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 7
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 82
+    },
+    {
+      "code": "J20105",
+      "section": "지수법칙",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 32
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 101
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 2
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 58
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 49
+        },
+        {
+          "difficulty": "기본",
+          "format": "unknown",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 4
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 67
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 94
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 36
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 37
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 3
+        }
+      ],
+      "dedup": [
+        {
+          "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+          "numericOnlyHit": false
+        },
+        {
+          "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+          "numericOnlyHit": false
+        }
+      ],
+      "reviewedStructuralPeerCount": 10
+    }
+  ]
+}

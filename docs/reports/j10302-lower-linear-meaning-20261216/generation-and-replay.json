@@ -1,0 +1,427 @@
+{
+  "base": "3d881468b",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "f337f948802379726344b51431360147428d793e6fd393c28ba0cf7b20ba4c1a",
+      "bytes": 193824
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "c7b430ef37d6446da392788782141d4979294de105c3f8ca07c1523f300d73a5",
+      "bytes": 194784
+    },
+    "reviewedStock": {
+      "count": 592,
+      "sha256": "60c03283969c69105f9eb1fd19b1b76715af2206ffe39af532e343ad23840d36",
+      "bytes": 197731
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "718733dee7eee42d6f38011cf918b994a5636cb9781e113fee0c349850a2a2a3",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "fc419b6ca3803bc90817d05e7e3368aa7d8b7367833b40652f0a30f3b38d99f0",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "3e7f554b9ba687d59ce92941fa89307d982202a87d6b270617af12e9d7724e43",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "6eda54a7ec96227229ca12d74161b05dcaac8355ac1cd9d870cf1a09c8079601",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "622ed1d1a31e9ec6335176282c3c1a86faffb85b6d855924b0fecb2a801aaac6",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "b7c7d532af05655c68717cef21b6c41bd5fc61e8143e415d6fc084fc2e84421c",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "b4afc8174866bee4ce685d98753dc97f3af5a7dc37fb95f5fb6a309040419f61",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "8c7012ab6401b096fe4f3e1c0c5d5614bdb38e59a9db3362263d7fee65d50776",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "0e7ac89f1ca8b8458163c8dbc16c3c25ea13f85a9c870c3e22061c33ba084375",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "5714864619168f37b35c5f7b6a2fd646e3c1ec340c0be586398e97dc2d646348",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "f0d953db0e1a7a0eb4091a98180394cb8466443467390fce596651c23b50abe2",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "e813a370802e153640c38fc1e326f82e1ec8b93326bbaf0422f0c74ca914e19d",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "9d35b6eeb50b36ecc802b517a3562539d856996c3039ea7158fdee2003aa60a3",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "318c22e74267ffd6b0e94a2d7aff70d0b386a22a3476b2d0c7c5343540150056",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "6ab8bb8a8fb5eb1107c7bd8ba97a630035cb51b5e8d0ec87357581d2fd70b1a9",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "65df280c764d232d9ab2ffa445b68bc9a0fefc26736145c43e754afefd844b96",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "8910f9d03854cb969f322901ae082e59d12e6082d96f562f53b15eae8d01c046",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "97d389b9fc36bb4886523a455f47f0acdcc7757d5d364ec2dc426885c9ff7d6b",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "67c62a7073477874408bbcc70d32e3340bc423d64f6bbf72e81c77024f19f207",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "913696a8652db493df9adf4881cc80f3d9477e7570daed0d4743af92601d446c",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "b635d144bd87353a288c4375e1fcf98ed56ee06f5e7a5041ff7a5b1b3ac899fd",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "7c81466adbdafbb81cb2d4cf0f49998c4ae1d603dcb9c7d0f17797b8aeec3047",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "90248a1a0f5ae37bc4907b1102fabe1a1cefbc59d3c079dd252bb5e0a31f1c93",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "6b0bc536c9126a1713ff415cbf322b23b667fc5b649c0c360f2ca7ad4526863a",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "862bf61a2d93b7a52279bc179415036067f271171f83911e2742480c09b038ae",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "cf3b619606d04db65586288e8e1ae581056c32d1b9701b33603f6bdc7ea64abc",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "0a55d23dd63396fc3100daaecbae8b508fbdfbb6e04a7ab302a1027079e9fa13",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "b24d4e637adff7d90d88834751c45251474a77a4c03f67d06b673c02afa6914e",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "09d32349345d63af9fe2cb1e5709e2c0297d2647a07ba2c542fe36b4838b2c29",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "7a76060794c0a1615683c819cd129e2dac1bfb9f9c89d4a168fb9ead27b02cb4",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "aed2c810bcccf000bb7179c4af28f19748c4b1be5e3e8b804c0c9b92d69b7186",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "6bdae1fe462f1ae01cd577d226b28cb0fec7fd2628cf0e327252e9c3b711dcb3",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "ce61b36191df8965bd39b0a238dc565c10f9f7cd51581aa8a8cdc2053d5a059d",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "0358b11d13ac85a4f5189a60902def48ec35800d90bf06d6d7d919f80a3a439a",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "aa2585f3a1969847431768f9a1237f83ea137ae6812c19eb71fa14a74e2149d7",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "75f5509e0a256aa7d04721142d821216043b5ee01fea423c92e0b64a472ff430",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "0128ba6ac2896b2ac7d836076b27b986b103f5de1e6e16f29c72a00618583800",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "b73798255e281afb83061bc94191a0d55a72d292be24d1b13395e6e09ec61a3b",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "205bf3250c4ee38756aacea3ad588b2fcb6b442434e6933c81f18e6ca7ef6115",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "a4a09f273e5497eff7f5526087b616401d057985e666bbdaeb68f86d52b6ca22",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "199e3172c59f0a2b20fd9a71bc3cd5f37a4a21619053b5f39cc45a2948cf8c44",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "c3c2eb5e84cca24cb69327fb074f99a5302120409d68a261d0de1a08d7be2426",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "10b59ef35a15e524b3df3ae149f1b321ff5f132cfa0084ea0e1525ef061609cc",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "c5e3f695ba9cdabf3d20889365340e666568b3646079073207500ff2187af238",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "332ebaa3979aca5792aa3c2efdd6bd083fc4a1fa5a12a8e87c0ab85ebf61ae0b",
+          "familyCounts": {
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 4,
+            "mcq:중1:linear-degree-constant": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "dd113053f5b37d0c27e87c48251cd45a2699202090f387649b9fb9eda6d29d2d",
+          "familyCounts": {
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:linear-degree-constant": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "c40f97c541b995182360bf97c4ef50363efe9515314d6172d8faa97b8ed5ba0b",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "4e464126f5184b7bb853e2e834a4f6ad52771d0446f377e360366d9f7e56ac14",
+          "familyCounts": {
+            "mcq:중1:linear-degree-constant": 4,
+            "mcq:중1:one-term-deletion-keeps-linear-and-constant": 3,
+            "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 3
+          }
+        }
+      }
+    }
+  }
+}

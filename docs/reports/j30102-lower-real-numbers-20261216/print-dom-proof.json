@@ -1,0 +1,87 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "x",
+      "69, 61, 63, 65",
+      "\\sqrt{x}",
+      "\\sqrt{x+6}",
+      "x",
+      "126",
+      "124",
+      "128",
+      "130",
+      "134"
+    ],
+    "solutionMath": [
+      "\\sqrt{x+6}-\\sqrt{x}",
+      "\\sqrt{x+6}+\\sqrt{x}",
+      "(x+6)-x=6",
+      "x",
+      "\\sqrt{x}",
+      "\\sqrt{x+6}",
+      "x",
+      "61",
+      "63",
+      "61+63=124"
+    ],
+    "questionText": "x\\displaystyle xx⁠가 69,61,63,65\\displaystyle 69, 61, 63, 6569,61,63,65 중 하나일 때, 수직선에서 x\\displaystyle \\sqrt{x}x​⁠와 x+6\\displaystyle \\sqrt{x+6}x+6​⁠에 각각 대응하는 두 점을 선분으로 이었다. 이렇게 만든 네 선분 중 길이가 가장 긴 선분과 두 번째로 긴 선분을 고른다. 두 선분에 각각 쓰인 x\\displaystyle xx⁠의 값의 합은?①126\\displaystyle 126126②124\\displaystyle 124124③128\\displaystyle 128128④130\\displaystyle 130130⑤134\\displaystyle 134134",
+    "printedChoices": [
+      "①126\\displaystyle 126126",
+      "②124\\displaystyle 124124",
+      "③128\\displaystyle 128128",
+      "④130\\displaystyle 130130",
+      "⑤134\\displaystyle 134134"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "0",
+      "1",
+      "a",
+      "b",
+      "x",
+      "y",
+      "a",
+      "b",
+      "43",
+      "786",
+      "x",
+      "y",
+      "0",
+      "1",
+      "(a,x)",
+      "2",
+      "(x,y)",
+      "3",
+      "(y,b)",
+      "4",
+      "(a,b)",
+      "5",
+      "(x,x)",
+      "1",
+      "5",
+      "2",
+      "3",
+      "4"
+    ],
+    "solutionMath": [
+      "0",
+      "p",
+      "2p",
+      "p",
+      "(a,b)",
+      "a",
+      "b",
+      "473846374836",
+      "4"
+    ],
+    "questionText": "0\\displaystyle 00⁠과 1\\displaystyle 11 사이의 네 실수 a\\displaystyle aa, b\\displaystyle bb, x\\displaystyle xx, y\\displaystyle yy⁠가 있다. a\\displaystyle aa⁠와 b\\displaystyle bb⁠는 소수점 아래 첫째 자리부터 각각 43\\displaystyle 4343⁠과 786\\displaystyle 786786⁠이 반복되고, x\\displaystyle xx⁠와 y\\displaystyle yy⁠는 무리수이다. 기록에 있는 순서쌍마다 첫째 수의 소수점 아래 숫자를 새 소수의 홀수 번째 자리에, 둘째 수의 소수점 아래 숫자를 새 소수의 짝수 번째 자리에 첫째 자리부터 차례대로 옮겨 적는다. 새 소수의 정수 부분은 0\\displaystyle 00⁠이다.\n기록 1\\displaystyle 11⁠은 (a,x)\\displaystyle (a,x)(a,x), 기록 2\\displaystyle 22⁠는 (x,y)\\displaystyle (x,y)(x,y), 기록 3\\displaystyle 33⁠은 (y,b)\\displaystyle (y,b)(y,b), 기록 4\\displaystyle 44⁠는 (a,b)\\displaystyle (a,b)(a,b), 기록 5\\displaystyle 55⁠는 (x,x)\\displaystyle (x,x)(x,x)⁠이다. 새 소수가 유리수가 되는 기록의 번호는?①1\\displaystyle 11②5\\displaystyle 55③2\\displaystyle 22④3\\displaystyle 33⑤4\\displaystyle 44",
+    "printedChoices": [
+      "①1\\displaystyle 11",
+      "②5\\displaystyle 55",
+      "③2\\displaystyle 22",
+      "④3\\displaystyle 33",
+      "⑤4\\displaystyle 44"
+    ]
+  }
+]

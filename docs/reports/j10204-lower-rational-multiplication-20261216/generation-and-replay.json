@@ -1,0 +1,428 @@
+{
+  "base": "19099fa7e",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 8,
+    "familiesPerSheet": 2
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "be5b96ffc95ff0c90348e42b2e0c69bd49f0c95f4ff86aef2944684719d32170",
+      "bytes": 355843
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "4958732d12d210c4e6e299e0c6f2c8436ba4429debd2b0d44219062daed28b47",
+      "bytes": 356803
+    },
+    "reviewedStock": {
+      "count": 589,
+      "sha256": "8c4760788b4908ed37539fad1be0fadb54ac0701f0c76790eb324a5d4b84dc5f",
+      "bytes": 196729
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 15,
+        "2,4,4": 9
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "3c960b92241827c2cd4096379c6907ac54d296a7eaa28b62636dd8846060ffd3",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "bb5b8d2b630768b4531e94a0490f17c12e76cbe9675d189328307fa20a1ceac1",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "356a95f28b577bb04772b9f3d37d252bfbda9850d9a8beedf7422621590b2910",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "e1414b4ae1266e8ae314cc8846c9245c19d17176e72f4da8c3d727afe8eb6b92",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "a7bdefb0356758a36bbc5d98dfce388995888628928474c698743bff75599f35",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "cbe4450d2d50cc48ddd7bc387d455e9e02f2a856fdfc95c5e042cc3b2cef7f4c",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "da3f9f030758c0afbc91913d4dc481737d283cf05a2da6d282655800afc3e7a0",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "152d908b286fcbb6d1e8e916950da6d35b55c84b717e6e3afa6c72701095b7c2",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "fef0dbfed7e88ece27fb5907381dfcd6f5945b3f26cd7c2a53f48fa74def12c2",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "5290a670750fe638021ec4b685adbb014808d8ccd74cc23ebc40d5f8fd68d9e9",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "0dc57b6397408f254669451312e06888a755a7a3bbdb3dab796340d63250a097",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "55e541e437e646d7290744a61a8ce07af816e85ff5b42b6def115d3b41355296",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "4704be72d4ac703537973e15f695aad6127a54f15cb56d47d275e8085d6c8a64",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "68d17dda86e1f2e1a32a946a56f2c7e0b924880d49cf42ad15651f80a02c5f69",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "38d5a3d7e684473c49e32708f265515c1b2912e7c47e0d59b003066964f6ae45",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "8bbfdd19ec3478b36805f67dd518e231bd07f018c13398f154f6e5ebfa9cd620",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "0f89e08e3f894cb03c166b5f22ac553c86463ac9ac00ce35a6e80f81f095f7b9",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "80cbb3b26d5253a1d774a894580a9e7720cee232864133360e70476c3ab3ea24",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "cd4184550d54c9f7fd3d237375c9315c7171aae548995048e0478b201172c780",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "c6f4b13e0b54a57250c966ded735edaa4d15ef7ad2cfa10055021e087019654a",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "ddafff4d4784136480fe4298f856666c5464cc8e1a3c5642ede2b193b7cc079c",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "203d6d8fec756a57d87aa14c17bedabcfbe198232e5619f590682b3bc7c9558b",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "bfd3102f7af5166e1567820803addc6e4286de0d1cbb42de94a9d6294355d13a",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "2efb8cdc94f795d45d73ef21e33e2ffe5b0ee4d585f82b5e2c9a574f89e64ba3",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "66b34fbd914824f223960122d9f7f2b7ef60b6a812b55fb8c06fb4c8db4097c8",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "99e076504a1ad8812fb14811509015a3e8e9c5c7dcecb3bc5001eedc2c10baea",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "00f50d48cb29a309771f97457c502c4afdb1d2d6f8fc8b1e5e1ee563069bcdcd",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "32042abf104fdda0e1e280627867be8c45b5804fe5868c90246dc39ee56d749f",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "37c96f602ff96e29d7d59647268459ce2bd681623feba7e1a96961e2ec2cc2cf",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "6b055f1f4260764898337dff973d680bda1ff000fe12be9230eec75d6c115f24",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "aea878a1bdfe604675b80a2bf6ff4c8f0cf2203a3782393b64cd849953606846",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "3bbc99ba19d55cea0d8745d31e8bce92bb269884f5e57567533db280b56b9dca",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "7f8bbe4853cd4e8f7545921f38c6bc87efb7f41795bf607681e2def37eb03b44",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "00522334031cc1961cc7b70b7d35b942ef54521f87b673c3ad02ef3208c88cf4",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "b82da02749db977f000b1ed6d5347fb9d66a465f385108109162d2effb58da68",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "85de63bd9230b9a971f31c2d29d54c93e60f8d1594c0cb2d33bb7f65fd720974",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "363a5e78ff4e96f824af7866618cf01c10d99eb6929352d98398e3a3951044c9",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "fcb0902d1d96de55a01cd9ec4098dab979136b3d27d5b7701ec4c0a60d7eacd0",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "e3c9447cf2c92fc61fe46ca70f925e2d34effeb685f1199aff61048be5843109",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "e47962b558fdd1c73116aeb82499b895eacc23ea6ba095ed699fe7f233c191eb",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "45bc0394f9b9eb5bf70b64796e0b8098ec23ef45e32b44a5285a177a0b9c097c",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "b266e36200bd03b0e8a1361e925608bbff5547cd074944f3487103248dc7ec8f",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "aea1183629fd58fdfbe8c53150ac0685b183210ec0e70a0a4b793d844f8db512",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "974c50d63d5270ff1f810799b9bf4deb9802e5484ff06784168edbd5708babc4",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "a13c166051612248e41c23eed4cf69481409481fff72621a0a60ff56bf54bcd6",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "553c1505afdf1adf91c667b9cca97e2ec943144aa3ebef99f1202a399bba43a5",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "cbed3c4ffc20a8d841fef373ca63813e572ed609e447e1bea5df6d93104b6750",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "678608bd115aa74a58d1bdf3ad908dccafb5cf09469c88454e493fe72163555d",
+          "familyCounts": {
+            "mcq:중1:opposite-multipliers-shrink-gap-but-grow-magnitude": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|16": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|14": 3
+          }
+        }
+      }
+    }
+  }
+}

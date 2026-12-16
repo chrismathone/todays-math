@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-15T17:37:02.845Z",
+  "unitCode": "J30602",
+  "totalLessonRowsCompared": 539,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 3
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-incircle",
+    "reasoning:reasoning-m3-stock-tangent-radius-and-contact-chord",
+    "reasoning:reasoning-m3-stock-tangent-radius-and-contact-chord"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-lower-tangent-chord-center-angle",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-lower-tangent-bisector-foot",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

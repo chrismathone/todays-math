@@ -224,6 +224,33 @@ describe("중3 두 수선의 발과 교차하는 현", () => {
     vi.unstubAllEnvs();
   });
 
+  it("keeps the figure specification stable across last-bit math differences", () => {
+    const { sin, cos, hypot } = Math;
+    const perturb = (value: number, direction: number) =>
+      value + direction * Number.EPSILON * Math.max(1, Math.abs(value));
+    for (const direction of [-1, 1]) {
+      const spies = [
+        vi
+          .spyOn(Math, "sin")
+          .mockImplementation((x) => perturb(sin(x), direction)),
+        vi
+          .spyOn(Math, "cos")
+          .mockImplementation((x) => perturb(cos(x), -direction)),
+        vi
+          .spyOn(Math, "hypot")
+          .mockImplementation((...coords) =>
+            perturb(hypot(...coords), direction),
+          ),
+      ];
+      try {
+        for (const { abc, acb, acute, spec } of cases)
+          expect(feetDrawing(abc, acb, acute)).toEqual(spec);
+      } finally {
+        for (const spy of spies) spy.mockRestore();
+      }
+    }
+  });
+
   it("주어진 각과 원문을 그대로 쓰고 점·직선·현은 기존 교정기를 거친다", () => {
     expect(family.id).toBe("reasoning-m3-circle-perpendicular-feet");
     expect(cases).toHaveLength(24);

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:38:11.798Z",
+  "entries": [
+    {
+      "id": "mcq-stock-28c780a666475b8bf941456c56e1697da909c22a02004f4499912f0957acf167",
+      "candidateDigest": "78e884f0970d459924282cd03e6ae860ae4138ac36410d0336094c66851108e6",
+      "proofDigest": "32733d38e9eec4b71f9b5dcfe311893ddacb754d420bc7b80ba2fbd302e057a5",
+      "unit": {
+        "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:inequality-two-ties-and-separated-order-ranges",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7339594a0f05372c5158129fd20d6a255a3ceb91b0cbb9e4740889b3e3a3da20",
+      "candidateDigest": "69e9c5eeb601650dc51412750c7cdd497944f7df13d74cdd91c870ebcb63d4ba",
+      "proofDigest": "e87292e053b6b737e96ae63810d3c42fbe5a12e1303e90418657b7a60a2c2b4e",
+      "unit": {
+        "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:inequality-monthly-ledger-before-and-after",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "2434465a3318fad0651e3f203953806541618efd4df9d25724e0ddfbac003780"
+}

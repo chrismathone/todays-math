@@ -1,0 +1,242 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-f52564f808d6cc38401846f1cc4f3628b9ce519ed3e8e13071f627888177ff64",
+      "svgBytes": "603c2392ad07ea10d3c20b12a60e44485f4c0a8a8d8eca381ac3bdcb3e39ab76",
+      "exactRows": [
+        [
+          16,
+          25,
+          7
+        ],
+        [
+          25,
+          34,
+          7
+        ],
+        [
+          34,
+          43,
+          9
+        ],
+        [
+          43,
+          52,
+          6
+        ]
+      ],
+      "answer": 4,
+      "validRecordsByClass": [
+        [
+          16,
+          17,
+          18,
+          19,
+          21,
+          22,
+          23
+        ],
+        [
+          25,
+          26,
+          27,
+          29,
+          30,
+          31,
+          32
+        ],
+        [
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42
+        ],
+        [
+          43,
+          45,
+          46,
+          47,
+          49,
+          50
+        ]
+      ],
+      "counterexamples": {
+        "dropKnown": 3,
+        "allowRepeat": 1,
+        "withRepetition": [
+          [
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17
+          ],
+          [
+            32,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ],
+          [
+            34,
+            34,
+            34,
+            34,
+            34,
+            34,
+            34,
+            34,
+            34
+          ],
+          [
+            43,
+            43,
+            43,
+            43,
+            43,
+            43
+          ]
+        ]
+      },
+      "distractors": {
+        "①": "서로 다른 쪽수라는 조건을 빼고 주어진 기록만 셈",
+        "②": "주어진 학생이 속한 계급에서 가능한 배수를 모두 기록으로 셈",
+        "④": "각 계급에서 가능한 모든 배수를 실제 기록으로 셈",
+        "⑤": "주어진 학생의 기록을 포함하지 않고 계급별로 채움"
+      }
+    },
+    {
+      "id": "mcq-stock-4a1a08aae5b198c5b38555b33439ab455b28d2603621116b3c4e7a726b3f97bc",
+      "svgBytes": "a141ff94f8026260a678834971277c881503dd0259a7233cf23fff1ab650292d",
+      "exactRows": [
+        [
+          14,
+          23,
+          6,
+          4
+        ],
+        [
+          23,
+          32,
+          6,
+          3
+        ],
+        [
+          32,
+          41,
+          13,
+          6
+        ],
+        [
+          41,
+          50,
+          6,
+          4
+        ]
+      ],
+      "answer": 4,
+      "targetClasses": [
+        [
+          23,
+          32,
+          6,
+          3
+        ],
+        [
+          32,
+          41,
+          13,
+          6
+        ]
+      ],
+      "validMultiplicities": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            2,
+            3,
+            3,
+            3
+          ]
+        ]
+      ],
+      "counterexamples": {
+        "dropSingletonCount": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3
+          ]
+        ],
+        "allowFourOccurrences": [
+          [
+            1,
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            2,
+            2,
+            2,
+            4
+          ]
+        ]
+      },
+      "distractors": {
+        "①": "중복을 정리해 줄어든 전체 도수를 셈",
+        "②": "가능한 배치에서 두 계급 중 첫 계급만 셈",
+        "④": "세 번 나온 서로 다른 쪽수 대신 그 쪽수인 기록 수를 셈",
+        "⑤": "처음에 두 번 이상 나온 모든 쪽수를 셈"
+      }
+    }
+  ],
+  "batchGlyphsAndTableGeometry": {
+    "new": 157,
+    "new-balanced": 157
+  },
+  "manifestDigest": "a22632482c3eec04bd14d6c459c0dd253ffd67d268f974c69b2fc901ca8b5708",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-4a1a08aae5b198c5b38555b33439ab455b28d2603621116b3c4e7a726b3f97bc",
+      "candidateDigest": "c6ce4a613ea02056f24c24cf0437967213647f0b96dc3a30258d1d7e5c923737",
+      "proofDigest": "6f0b0c289fcfb7b77092e172fbfa45cfcaf15c86dc1b0eed7087b66f6194e13f"
+    },
+    {
+      "id": "mcq-stock-f52564f808d6cc38401846f1cc4f3628b9ce519ed3e8e13071f627888177ff64",
+      "candidateDigest": "fce7e772dd55782027a6154accb6cfc137799ac3dd7443f77e42c772422b8a8d",
+      "proofDigest": "2cc6772301ecbc95cd15a9a2b6efec1754b2465ce9a21f55770832be2630c451"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "87e5ac0f5392e2773690869636191979ef5b7a67b7d7afd51e3ea4bd7aeae65e",
+  "separateRequestDigests": [
+    "8556928652f6032dfb03c88d47d814399dcc63659f262f9c1ec8d68bf570e95b",
+    "ab5d545ef16e0bb923fd304e4d371675c9938f2d7b7574b2c621df8ecd26ef33"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-d36790475ada14f9ad9d47ab8a9a9ec7a3da0fa74339e5088a69042a0b57d39e",
+      "answer": -9,
+      "possibleReadings": [
+        {
+          "slope": "-6/5",
+          "intercept": "-54/5",
+          "second": "-6",
+          "root": "-9"
+        },
+        {
+          "slope": "3/10",
+          "intercept": "36/5",
+          "second": "6",
+          "root": "-24"
+        }
+      ],
+      "counterexamples": {
+        "withoutCoefficientOrder": {
+          "slope": "3/10",
+          "intercept": "36/5",
+          "second": "6",
+          "root": "-24"
+        },
+        "withoutFirstReading": {
+          "slope": "-12/5",
+          "intercept": "-78/5",
+          "root": "-13/2"
+        },
+        "withoutSecondReading": {
+          "slope": "-12/5",
+          "intercept": "-126/5",
+          "root": "-21/2"
+        }
+      },
+      "distractors": {
+        "①": "계수의 대소를 사용하지 않고 반대 부호의 기록을 선택",
+        "③": "첫 대입값에서 해까지 이동할 때 차의 부호를 바꾸지 않음",
+        "④": "두 대입 결과의 절댓값이 같다고 가정해 대입값의 중점을 선택",
+        "⑤": "첫 번째 차를 두 번째 대입값과 짝지어 사용"
+      }
+    },
+    {
+      "id": "mcq-stock-3c7d9d3c7dbf25b0c5090b69ac156e92e58c66109c63ecc9e86d7a2baa489322",
+      "answer": 18,
+      "originalRoot": "-4",
+      "newRoot": "0",
+      "newEqualValue": "10",
+      "counterexamples": {
+        "withoutSpecifiedShift": {
+          "alternativeShift": 5,
+          "transfer": "45/2"
+        },
+        "withoutLeftChange": {
+          "alternativeTransfer": "72"
+        },
+        "withoutRightChange": {
+          "alternativeTransfer": "24"
+        }
+      },
+      "distractors": {
+        "①": "분모를 없앤 뒤 각 분자의 조정값에 분모를 곱하지 않음",
+        "②": "왼쪽 분자만 조정하고 오른쪽 분자는 그대로 둠",
+        "③": "두 분자의 조정 방향을 뒤집음",
+        "④": "양쪽 분자에서 같은 수를 뺌"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 192,
+    "new-balanced": 168
+  },
+  "manifestDigest": "ccb17304fc7482406cc7573e7d3403532365d7d43c225d5d3f363ce957b93f5e",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-3c7d9d3c7dbf25b0c5090b69ac156e92e58c66109c63ecc9e86d7a2baa489322",
+      "candidateDigest": "853d33dbc93bf0125156eb8a9a298a56f1195a7a75565893978975078978cb08",
+      "proofDigest": "d940b298bf89051c10061e8b059cd7da236307198c85dbea9f6f9dd515e57963"
+    },
+    {
+      "id": "mcq-stock-d36790475ada14f9ad9d47ab8a9a9ec7a3da0fa74339e5088a69042a0b57d39e",
+      "candidateDigest": "0d139330f2f985cff100e256fea4008a0b1613ab589af2420d7f1e4fc6c906dd",
+      "proofDigest": "dbf885e39e629d2be3bead864ffd6f96e1a992a0c594c184e1b8981a3a1dd78c"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "d6debed64eaa921d959574fc88a92102e2d78d9a592dd606a5c4841fef049ad2",
+  "separateRequestDigests": [
+    "b0535c5626b1f3186825155509497f99bbbcbd89634cb85c0eb372b0efba64cc",
+    "d7d6df6b7ce03b7d22a3eac8f6797b27fea03522b757f58c6b366402db3ccd08"
+  ]
+}

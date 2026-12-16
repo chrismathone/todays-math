@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T05:00:03.034Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0dad27bc75211c35f4008245ddfe991606437577894d778f1bad6243b0ad4c10",
+      "candidateDigest": "87718f5ace1556a582d3536cf7a973054068251fa2d775bb115064a45873ad7a",
+      "proofDigest": "d83f89a0e783160dea27a179bac592c58455f8686f09bc16577d9ba938d080a0",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-valid-prefix-and-repeat-boundaries",
+      "familyVersion": "1",
+      "seed": 1129459745,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-1774f8a36049613f3e1d0d785c3d6d1b3650ecc452499b64e17ff12182f0c371",
+      "candidateDigest": "94c192491efc0b5cff8ef1aa5e40287dd511d5106c419aba8c4d1f913cb726c2",
+      "proofDigest": "6c7c4a8e3128ea7b50056b1c371d68a63c3b5925ee9bc373289b0011f908ea44",
+      "unit": {
+        "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-greatest-divisor-with-a-forbidden-factor",
+      "familyVersion": "1",
+      "seed": 2000406533,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-2f2e140f34335d15ecfaddf39b29cce9a33ee0574b66fed5a7c7b77c74e882f3",
+      "candidateDigest": "18408596aef13e70dc4834f5c3bfc74b5548e4b66a20372cf65a38abd40b2d44",
+      "proofDigest": "e440a4d3c4c7b3b3a971439b188c7399bd6769c7b6b60959f3a46fa7a4a31137",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-overlapping-digit-strings-through-a-period-boundary",
+      "familyVersion": "1",
+      "seed": 757810771,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-3c38bbe8200099ebc1a46b4d081eda8dcfaf29c027ca4cab2e37eef2397cbe0d",
+      "candidateDigest": "a8bf90ccbdd8b7c258f0d68ba545cd2c259ea298c066d24cec54c240db927620",
+      "proofDigest": "ab01f7e6fcbf610aa1a7238f4590968a963a3bf90299bfbd548aec5725162d51",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-minimize-the-larger-of-two-quadratic-costs",
+      "familyVersion": "1",
+      "seed": 1553800605,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-47e242f7ce607851db066c53eec69698f2b74dca4160997b5982f4e8245fe5af",
+      "candidateDigest": "7a3ef949cf2e11d06f032b205cf917bce935f8daf707a8c26ad7edf05177d149",
+      "proofDigest": "1a380703989c6381479528978e6e3bbec6738a5ba85c7937fcfda8256586ef33",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-maximize-a-quadratic-on-a-range-produced-by-another",
+      "familyVersion": "1",
+      "seed": 1337794177,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-4ccc7aa8ac1cccc2e02b66c5e475b4e2ac064e92caac8bdf2c36ff51775fdad3",
+      "candidateDigest": "752857245f82935a01b705a82c58e35a572875d293fa9676be6819a9dbeb84cd",
+      "proofDigest": "108a777117008d4eaf216ff2be7b0b1deaeb4fb099fc8cebfc01e748decad034",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-repair-one-digit-for-a-shortest-three-digit-period",
+      "familyVersion": "1",
+      "seed": 1484050576,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-524ae2f96d70b07e01c0e6f4f47606a6c463098e47d484d09990b55ef3cb0431",
+      "candidateDigest": "4e3e3dcfadb1a8593a5b566cdb1de4ea38ca28aa6c36045b58989520983fb332",
+      "proofDigest": "2445641db08547271bbbbae968426ed1f2d688adfac980349d022f4e1d3777a8",
+      "unit": {
+        "id": "40a7b4e1-88d2-4cc6-8097-6d1b5f0bbbf9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-factor-the-difference-to-order-two-area-expressions",
+      "familyVersion": "1",
+      "seed": 509712670,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-69cf43ae2b40a8453619d73f0b0605ca9bfb25bb888c2b8e34bd66bf033944ea",
+      "candidateDigest": "1af69df2104559ee29215cad54bed82cf0d8a8cedc523fa2e78dc013cdb0f26b",
+      "proofDigest": "323dabca577c01b888f0f1700fdaedbba2ef372b8d154b7a4cf58f8eba46ceb4",
+      "unit": {
+        "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-count-divisors-with-restrictions-on-both-factors",
+      "familyVersion": "1",
+      "seed": 1301472253,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-80d8078e7281e27df6199ea9c59e5b58cc79336d3a37c95998712d349c85f412",
+      "candidateDigest": "ee2c0eac7c58fe1115e4e2912fdaab1277065789a2cc88de6337bc6cb98a5719",
+      "proofDigest": "cca2c005b17490ff7a43dcd0691a88fa44a866ea4c676a83ef2fc49a2572d05c",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-greatest-vertical-shift-under-a-line",
+      "familyVersion": "1",
+      "seed": 1260177839,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-870d7ffb16774113c9e757269fc23ba79732b9bff1f40de8dba72932eaf925b0",
+      "candidateDigest": "3ce22855a5bf16ebd373b5f60be3de329034465d750d5ff0ec3584d5f3f1d28f",
+      "proofDigest": "945b69558f102df4ffac7b7bb21243e5802d3af616169273ef4b5f7e3cee2417",
+      "unit": {
+        "id": "40a7b4e1-88d2-4cc6-8097-6d1b5f0bbbf9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-recover-final-factor-from-telescoping-square-differences",
+      "familyVersion": "1",
+      "seed": 2105854686,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c0708dbf95cb25a2718a60a7ba3045c847480852b174aa474fecad61573a97da",
+      "candidateDigest": "6069bbead64e97e582cdb2e67a83f9b373f9050e8c65d8274b538e80a99c7ede",
+      "proofDigest": "e54a17e039b4bdd4f654ea3eff8f158cdb2605c936864e2749dcb42c3fe2ab32",
+      "unit": {
+        "id": "23c0d8b3-9fb0-4b8f-b76c-42c8db879e3c",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "지수법칙"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-count-permutations-of-four-exponent-cards",
+      "familyVersion": "1",
+      "seed": 234500521,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c6e1c6446ec361ba21be257af0c87029730b95aa17a512f2c2b04ae39b330185",
+      "candidateDigest": "e093bffa0264c5dc5e11642762440971cbdeaf722844616e4bd91266ec20c9dc",
+      "proofDigest": "ac7ec2fc42dfd2e5765983086a001193f58839e7a177a3c470ecefe70192e2c8",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-maximize-difference-and-read-the-sum-at-the-same-point",
+      "familyVersion": "1",
+      "seed": 814136040,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-cc88447850719d6d256e22e6a9d22272b7554f6978673bb268fa534104c28734",
+      "candidateDigest": "e0a4a7d523c1bf10f5fc0543ccb1060379b6fd77414640b978ff41150f83cf38",
+      "proofDigest": "2abefc5313d54fd2453eebf0ce5efbefe7ab8613d7cf4c0b247fdd3f119353c9",
+      "unit": {
+        "id": "23c0d8b3-9fb0-4b8f-b76c-42c8db879e3c",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "지수법칙"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-different-exponents-after-reordering-three-operations",
+      "familyVersion": "1",
+      "seed": 893119773,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d3e6a48d003a8dc5e8a6e45a8410b7447ad7e6a958a55d366b0f54dd611afcfa",
+      "candidateDigest": "7883174dbf6f9c68fe7d0fcc406cc163c0ff40ab7275a9b35a9a542ee3a3692e",
+      "proofDigest": "efbceade2b7c9eeb4d2ced1b34f334a8ece952fb5f9a3ca90517f93b304e2473",
+      "unit": {
+        "id": "23c0d8b3-9fb0-4b8f-b76c-42c8db879e3c",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "지수법칙"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-nested-powers-with-coprime-exponents",
+      "familyVersion": "1",
+      "seed": 1964807348,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d93a86e873a84204919e649471b654cb37cc47a9c6cf6ca80902656a79c2a850",
+      "candidateDigest": "927c86831b7c0748e1de776a39e643664e7953370f34156cc69e556278e7c9fd",
+      "proofDigest": "662f89be850628a3266e8a97883d54fb0cf0baade55a089c70bb4c2f58cda90b",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-ones-digit-of-synchronized-power-sums",
+      "familyVersion": "1",
+      "seed": 1432880081,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ea9ed185a91670d7ded04f4a2c58b5ed7b48b0e317f72c64aaaa5643d243f2bc",
+      "candidateDigest": "e89cd82b478f116290be25c1afed0d2ec58b65b312edd762798a7f4f586b01ce",
+      "proofDigest": "2d65f2a47443e179ed67ba55858b660f75ca2bfdeabda383d637226b25897d7b",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-all-extremizing-integers-after-excluding-nearest-inputs",
+      "familyVersion": "1",
+      "seed": 352012892,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ec374eb06d864eeda989f6c77f02bf1596d139f0a00eda6ceded31f6d35cacee",
+      "candidateDigest": "05d1104b973c032f55dd35a855387e6ad6c535b26e0812b513edad85c16943bd",
+      "proofDigest": "9c64639364b3ff989eca5a65fa40d2836134670ff1d453b7da56382f5373b838",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-fewest-power-summands-with-a-forbidden-power",
+      "familyVersion": "1",
+      "seed": 2095869563,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ecb425f4f5c7e3519455a5fbd8f12ca24894140d2f0e013277ab14e2af7bcf8f",
+      "candidateDigest": "a2b40fbc31d129a41b0f033e9452de258a323a0317c457d849fa403d964b7253",
+      "proofDigest": "0c3f4d66def5476500418b8a69a2ca1a58a74116637803bb1c7d5901a2966407",
+      "unit": {
+        "id": "23c0d8b3-9fb0-4b8f-b76c-42c8db879e3c",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "지수법칙"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-ordering-three-moving-exponents",
+      "familyVersion": "1",
+      "seed": 1772650942,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f354df2579e2ee7e36a9d751b330baf5859f49fa98309668f502348011c0a3b9",
+      "candidateDigest": "01c20e4254d15167a6ab6f50cc5bb6c98ef30057cd8834716a37557d840c560f",
+      "proofDigest": "c28cd06873627ad9dc665f4482f8361d0b104afe7bf36a2d4aff8ad264ef2836",
+      "unit": {
+        "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소인수분해"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-recover-number-from-odd-and-even-divisor-counts",
+      "familyVersion": "1",
+      "seed": 138149654,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ffdfdf69dea14f960269dcc4e45e977da03c52e4c633941b8db255265c914c45",
+      "candidateDigest": "7ce66d16e4afdc4e2a3b8b92cdd065ce5a07de3102cb4c7d323cd56fa8cd8db9",
+      "proofDigest": "bb00351c7c9a6c759aaa03bce62b3f60f31c75b8944e9f9751831b8ba99facf6",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-three-primes-with-sum-span-and-factor",
+      "familyVersion": "1",
+      "seed": 570767709,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "a7ffd5ab6a1c4de03b01c3b0e1b74d0ba9e8446589994ecbac2117ef7969b277"
+}

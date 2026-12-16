@@ -1,0 +1,428 @@
+{
+  "base": "4a3eea4c5",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "f0b38300e201defcaa99c06e30a775c6ec83b0e7fed9893aea159a98e1ca9441",
+      "bytes": 216254
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "814e5a1171b483e9212c44c9e7c2e50ab4f395aa077768ddf38b3ab545d94fc9",
+      "bytes": 217214
+    },
+    "reviewedStock": {
+      "count": 567,
+      "sha256": "33744e9a93d328e09f455a53df261cd6f9c9825fa8042cbd93e5ea3263810f34",
+      "bytes": 189381
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 23,
+        "2,4,4": 1
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "1fc108e0fe37cc019c4c813ad1354dd999dc0574564480f947295701c49908e8",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "157fddc806f41e75ca8f41f3740e8089251730fcda84c7b9cd0c11bb4c342b24",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "cd6bdf2ecf2903d91a0e9a99f4720fbac3069a4c0076468d2d58c6d558f358bd",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "2eed7d9488699519db91572bf8712293583f16b424a4812417c277afbcf3dfc3",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "aaa5b022b6db0df400538eddd66800da0f8254feed06741cabfbcadbde20a305",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "6987ab957bcd17ad2b4533cf2b72aee69d27de9ff99ffb5279d5c6d67fae0063",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "6e5e16bf2b576fa63a734326247965a7722a35916791194fa0b50bca9cc41f26",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "0fa8c4b5c3d6a8e05bd0738780965eb380f57feed8430e5734cd26a1237a639b",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "280f185e94497cfbb8ee08f55d83f0d84aae8c444d50d2f0fb1f0b94ba5c021a",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "61d669294edf64983ed93fb2a8eb360f22311fcb4483c544ba2de611cd7e4ae0",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "c7a65c7e23dda0b4abda18c6e03f48e42617cd4d4e4e70862959b213b35c04c2",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "f34fdc623826b70ed901c3028d06783f1d96936049b980d64c8988c8406f5115",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "f9691111be821ad0bb3c6b989e3a61e0e5286fe691049b8f2fd7520177649771",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "f6e657d38474e8812ffad192a3d5d7d6dea3e7e32f56995ac15e2b210036c3af",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "88118aa0817b8e4c66903bd8fa6d6072768e6fe598702b24643fb5c5c4e8fcd7",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "b427635f9d6a38f6567afbd82b68516b2ae2f3f6e47ab494189344aece941b3c",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "c9408f416ecc107238d33e54caf8e305d3d3b00e993097aad5707fd24157ea7f",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "cde39360957d0edf78f9560844929f7538286c818643018d197177aadbd2e397",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "fd47bc2b7f51218d45af63cbfb4cba821abe4e042b4f65c2f95f2c097c4df22f",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "c79f4ceac3e47d9bbad8867a6eb5c75997b782fe0e63eba76a7227d5d26cd7ab",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "a5e577ae8ba78c9c9ee87f8f5a3c124130d6634406324ef8811ec23e497c23d3",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "d124639f0d0664df83c034d93f4da5613b65170fcf789052b0a254652fd8f6be",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "e0cd51f9266801a3c8bb0ba1145302bbe164e091541de37f712e332cd410806f",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "b106b55cddc9b5cdab7cdcf2a6048a64679309684ca5cc147648ac8561b82fac",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "42392447546831bce588f521bd6520522d342a3da67709903f09c018ee58c986",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "e5f866fc95f68dce9f0691c6d97a0c3a3b57a927fe925b9ee10dbd33ae9b5fe1",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "6d49d732239170ce138b40c9e29fe0938c72f01b6542df05e16c7bd364016129",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "c54f54947e58838ef8d75690c8c69033305bf090b87a2315c82b266cb3c4581b",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "ddf12050c3bc63a8ccdb4ea1674678172268851d4cda08b88c9e569010cc5eec",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "f5bcdb36c8b4dde1228622bded82e7d5493ec15e483baa0e328ec6df12e30bf7",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "3d77a131c4c1218174a3b0c48bafda0af12ee545745a78ef3647dd863f466753",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "54ab715b29ff873bd7e27e8c78efad7c4ba9ba999cb009c8d6b2cc58d7cd3730",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "75f9f0121d67779f1a94cc47206359a63d2dedc647e90d2c639f390a9f30302d",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "b498355521821d0ba9b367d59b7bfddccfd55a2d878acd8da0d402fd00bf18fd",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "fe66913aee1697d686722b706f54a73ddd98251a500f84d4458c04d6c7dc5c23",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "a0623da2a78f2acb40b1feed1234f61e385f8eecc56cd895d89d56faa5f8d00b",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "e77e5d0ed95c7f1030785a42dfc035f5d4b404cd710ef40437ccf6dc890d3f02",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "30af7a5ef173525d786c2978ecb84b865ae1bfda266bed1ce8543dc953bbde19",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "bbe6789e6f892517612e2415e3ed0f9e14666dfde6ebb9b141ddc6447cb33be3",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "7a445b295ca676912cc85e8f7f338e7afa86029655fb3eff67d5b4a9f3e6b119",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "776af050a83aa1148e886ea6fb8f7a5e065a232ba5dd73a42d2fbd05b98ac489",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "eeab5f45fdb92de2b04e0941011cef930a549c48cdf7c614f9363c16b32c9834",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "4f3e0a64ab99ea255b6bf0a6bdfe1f444cc27ef2a008e46bef36dbcfa681a17e",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "c45d1bbe45bc7af01fd708319cdafce94dbd8e5156df399be504ed9490d63cba",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3,
+            "mcq:중1:square-multiple-minimum-multiplier": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "dca583424c37737ac56cf39e23c425bb09ee6030d468d60f0cbe08e78c91993f",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "c7c5ebf3c2f3fff8978c565c04d5d90a35acdd87f35b02dcdb70908594696359",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d4a2c9914d9a6939c724451c70b9cf11103750f2cfb705fca537fb8c0532f5f8",
+          "familyCounts": {
+            "mcq:중1:square-multiple-minimum-multiplier": 4,
+            "mcq:중1:prime-factorization-composite-card-inventory": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "5e1971400657955801990ab14cc3eb15ffdd1277c9c333115922b1678e3ba612",
+          "familyCounts": {
+            "mcq:중1:prime-factorization-composite-card-inventory": 4,
+            "mcq:중1:square-multiple-minimum-multiplier": 3,
+            "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros": 3
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T17:56:00.505Z",
+  "entries": [
+    {
+      "id": "mcq-stock-1d7aa7f1ab7218f876394ee0313e44e85f887f163e05a38b24db812259a67e72",
+      "candidateDigest": "dc39c5668f6bc46ea57248f580d31d47c207dcf9f88928633c323129039dfc71",
+      "proofDigest": "81ba95dd94825939b69f4f676babc698ad0904f471d70304e17f7ed2d33a7fdd",
+      "unit": {
+        "id": "cb30c90c-62f7-49ed-ada8-cda4c1735097",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(수, 평균, 정가)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:commission-profit-list-price-range",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b6b066c364747a84cc2f3ee986e4966b6af260c2b9a75fffa1a8997e209652ed",
+      "candidateDigest": "3e20b2ffb2f7d71ad0fa932affde6f69bfdf7da60da915035f60b2c7307ed007",
+      "proofDigest": "60f43bc55105d2de50b54058e450193069975a23d09999dff4183e912dcc3575",
+      "unit": {
+        "id": "cb30c90c-62f7-49ed-ada8-cda4c1735097",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(수, 평균, 정가)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:added-boxes-mean-window",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "b6c890309b7d341d725ec479385d20cc4914c6b88fd4faccf8c095bebf1005a2"
+}

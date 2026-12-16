@@ -1,0 +1,12 @@
+{
+  "baselineCommit": "30da4e1ab",
+  "registeredBefore": 7024,
+  "registeredAfter": 7026,
+  "unchangedFamilyIdsAndVersions": 7024,
+  "baselineIdentitySha256": "559c8630a7b1db8fa582266df043843471cf630ca31da1c14e3c2a34081f6c2b",
+  "sameIdsInNewRegistrySha256": "559c8630a7b1db8fa582266df043843471cf630ca31da1c14e3c2a34081f6c2b",
+  "additions": {
+    "reasoning-m3-scatter-minimum-deletion": "1-6435c6aa5a85",
+    "reasoning-m3-scatter-minimum-strip": "1-e0a80470b3fc"
+  }
+}

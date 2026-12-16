@@ -1,0 +1,171 @@
+[
+  {
+    "horizontalGaps": [
+      57.879638671875,
+      63.71368408203125,
+      57.87933349609375,
+      63.23309326171875,
+      57.09136962890625,
+      63.233154296875,
+      57.879638671875,
+      63.4061279296875
+    ],
+    "endpointsVisible": true,
+    "headers": [
+      "시작",
+      "끝",
+      "도수"
+    ],
+    "cells": [
+      {
+        "label": "16",
+        "printedDigits": "16"
+      },
+      {
+        "label": "25",
+        "printedDigits": "25"
+      },
+      {
+        "label": "7",
+        "printedDigits": "7"
+      },
+      {
+        "label": "25",
+        "printedDigits": "25"
+      },
+      {
+        "label": "34",
+        "printedDigits": "34"
+      },
+      {
+        "label": "7",
+        "printedDigits": "7"
+      },
+      {
+        "label": "34",
+        "printedDigits": "34"
+      },
+      {
+        "label": "43",
+        "printedDigits": "43"
+      },
+      {
+        "label": "9",
+        "printedDigits": "9"
+      },
+      {
+        "label": "43",
+        "printedDigits": "43"
+      },
+      {
+        "label": "52",
+        "printedDigits": "52"
+      },
+      {
+        "label": "6",
+        "printedDigits": "6"
+      }
+    ],
+    "rowCount": 5,
+    "dividerCount": 2,
+    "keyMath": [
+      "32",
+      "4"
+    ]
+  },
+  {
+    "horizontalGaps": [
+      42.42852783203125,
+      46.7802734375,
+      61.64495849609375,
+      42.531494140625,
+      46.91290283203125,
+      61.88055419921875,
+      42.42852783203125,
+      43.4864501953125,
+      57.6424560546875,
+      43.13604736328125,
+      46.73602294921875,
+      61.64495849609375
+    ],
+    "endpointsVisible": true,
+    "headers": [
+      "시작",
+      "끝",
+      "처음",
+      "정리"
+    ],
+    "cells": [
+      {
+        "label": "14",
+        "printedDigits": "14"
+      },
+      {
+        "label": "23",
+        "printedDigits": "23"
+      },
+      {
+        "label": "6",
+        "printedDigits": "6"
+      },
+      {
+        "label": "4",
+        "printedDigits": "4"
+      },
+      {
+        "label": "23",
+        "printedDigits": "23"
+      },
+      {
+        "label": "32",
+        "printedDigits": "32"
+      },
+      {
+        "label": "6",
+        "printedDigits": "6"
+      },
+      {
+        "label": "3",
+        "printedDigits": "3"
+      },
+      {
+        "label": "32",
+        "printedDigits": "32"
+      },
+      {
+        "label": "41",
+        "printedDigits": "41"
+      },
+      {
+        "label": "13",
+        "printedDigits": "13"
+      },
+      {
+        "label": "6",
+        "printedDigits": "6"
+      },
+      {
+        "label": "41",
+        "printedDigits": "41"
+      },
+      {
+        "label": "50",
+        "printedDigits": "50"
+      },
+      {
+        "label": "6",
+        "printedDigits": "6"
+      },
+      {
+        "label": "4",
+        "printedDigits": "4"
+      }
+    ],
+    "rowCount": 5,
+    "dividerCount": 3,
+    "keyMath": [
+      "23",
+      "41"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-linear-order-across-shared-zero"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "c533e05eb5d12bfddbc32324b362f2fc29348c586dc8985bb4470672e6125351",
+  "itemIds": [
+    "exam-study:7c4dfedb19917721eaa399b70f54d38e"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-lower-print-pause-capacity",
+      "reasoning-m2-lower-water-level-alarm"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "64a15c29acfa90d7204accd4616e7ecd04aa9657b7c8ffdbe20e43771915d7a1",
+  "itemIds": [
+    "exam-study:d15ff331b3d8f9011fc5aaf24e8d764d",
+    "exam-study:fa3e97a4ce20fdb757943ff8e1ae633b"
+  ]
+}

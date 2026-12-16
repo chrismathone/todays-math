@@ -1,0 +1,22 @@
+{
+  "releaseCount": 535,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 6,
+  "existingCompared": 184,
+  "comparisons": 376832,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:histogram-split-by-overlapping-group-totals",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1008,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:histogram-infer-boundaries-after-endpoint-switch",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1020,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-lower-quadratic-division-by-a-root-factor",
+      "reasoning-m3-lower-quadratic-root-distance-location"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "63e726a92a85395c81cef8f2611d88a86b3827e589dd47848ea32d74317ac9a0",
+  "itemIds": [
+    "exam-study:9de6bd00ff5e731711e8d19c7d660835",
+    "exam-study:382c4345bba7d13d6920b097d394bbc4"
+  ]
+}

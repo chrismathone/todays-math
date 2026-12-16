@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": ["reasoning-m2-basic-pythagoras-compare-extension-growth"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "60ed7af006aeae1f6a194627e5784d007b4c944d59d2c4be05c360e232670596",
+  "itemIds": ["exam-study:953d8318f19910542e25be29f66dbeb9"]
+}

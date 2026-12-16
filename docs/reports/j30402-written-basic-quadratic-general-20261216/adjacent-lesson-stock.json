@@ -1,0 +1,20 @@
+[
+  {
+    "unit": "J30401",
+    "section": "이차함수와 그래프",
+    "rows": 460,
+    "groupedFamilies": 44
+  },
+  {
+    "unit": "J30402",
+    "section": "이차함수 y=ax^2+bx+c의 그래프",
+    "rows": 299,
+    "groupedFamilies": 39
+  },
+  {
+    "unit": "J30403",
+    "section": "이차함수의 최댓값과 최솟값",
+    "rows": 227,
+    "groupedFamilies": 42
+  }
+]

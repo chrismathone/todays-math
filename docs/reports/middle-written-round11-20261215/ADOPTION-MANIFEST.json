@@ -1,0 +1,378 @@
+{
+  "manifestVersion": "exam-study-manifest-c7f764c88ff0104c6b69297e",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-leg-diameters-second-intersection"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "97d1c15d5ef2e774173444f46d0b36e362b848d5f30d7c7010005d1cadd6543c",
+        "itemIds": [
+          "exam-study:05d959e60e5625379e8e8f775a5cc833"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:8ee1f92ad9fed796b02858b0c50d44109a7fc1516ac335a34c93021a65269e07",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화중",
+          "familyVersion": "1-a9aa78363965",
+          "contentDigest": "60b0b7d270c9f1a7c365e6f5bb4fab18566a4c0f187e7304ea38ecd6c907ce0a"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-leg-diameters-second-intersection"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "aca4a26bcb9bf68e2cf964ecbc0d71f586c4ec40fa64dbc3fcbadb12addb49a4",
+        "itemIds": [
+          "exam-study:3ceba8de8c42b7ca0c2608437910a501"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-exterior-bisector-arc-endpoint"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "c86c28151d7494e4b14c155bddab83617ccc1e752ee5388f566e22cd9f31b2fa",
+        "itemIds": [
+          "exam-study:0538bbe793db5a47cb23bbcb2511bb9b"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:81cb070e51dcc04247a3607bb06762dd65a9731f5f280ee7d89976e0529377b9",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화중",
+          "familyVersion": "1-4c71e71d24c9",
+          "contentDigest": "b33c1e530b14fb5ea651ce7faff2f70f1329f750d084215ca84b22c72321363b"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-exterior-bisector-arc-endpoint"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "3e0d08d3eb789ab987d4623f061f40d1d7b0afd7312817f6f2ce64774f886c47",
+        "itemIds": [
+          "exam-study:9ef53716a980f1cc24aad8a9a100f2cd"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-reflect-viewpoints-across-chord"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "929d0f9f2c096107ff7c68c2c0f8d35371d6e913d89c85f5e83779b046549516",
+        "itemIds": [
+          "exam-study:a0941d70e68515d5e32742592e52137b"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:834c9165597c467d1e28340c8bb9e456ab57e17844d08d5a29742ae00e8e917c",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화중",
+          "familyVersion": "1-b9719d68f622",
+          "contentDigest": "231e818d15836bc9c1d9f6db5e7a8f8184c1decb19f4bb7e09a64d243989cd23"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-reflect-viewpoints-across-chord"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "e208b4125d108de439450104da2137b3f38f3dbe8fee7c4b4818dda96e638ec2",
+        "itemIds": [
+          "exam-study:70fb32947bbd86cee46764a2e437bb45"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-right-angle-threshold-on-ray"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "76545284ed504cfec1dd2f25b340d1046ac6f9401e60b8b402a64c973dd88108",
+        "itemIds": [
+          "exam-study:c1a14e9291bfc56b9cac106c33829e57"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:76f0bd8edcebf5c71a427bc99fcf3ab65ff6122c7492dec5a25a479908090615",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화중",
+          "familyVersion": "1-ac4d95a5fb49",
+          "contentDigest": "788d5230177091bdcec4e3952cb20acf93b4d625fe40e4482bee22687851a061"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-right-angle-threshold-on-ray"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "27354887282c811bd7ce0276e0f391b0d9ccf0a2322638f54dd2eddd64f0d698",
+        "itemIds": [
+          "exam-study:9feda5689a8edce01c1b51e52a1eb93f"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-viewing-angles-maximal-areas"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "c154044d3cd3b5947e7c7014f20c4c48ef36aa0d9d2305552f5963487aa2cfa6",
+        "itemIds": [
+          "exam-study:b8e30ef7f24a556a706caf749746189a"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d6a112fd5f816e3fa3634fe4389685ee256b7c946f1602c9936dcf6ba0ef6d73",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-5aecda1d46cf",
+          "contentDigest": "d106d23af4c05c348234067584216f7c45da6f64ae7938fa3c67d5c097534018"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-viewing-angles-maximal-areas"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "f5921eb8d5d8990938c27cb9fd7b4165feff1a7ba5398ec819a01d2b5463bd86",
+        "itemIds": [
+          "exam-study:e7805fbea5cd97d3ae452362c87dc0a6"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-loci-crossing-perpendiculars"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "7099f4c90fbb7a93be09a7f11ed8fd1c316452d5e7a43b370557a07759ce02ee",
+        "itemIds": [
+          "exam-study:e13c4b51588223e11e13611446ab8000"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:75a17292e0bb4949cec5df72136e7b71a24c93deb4f79f14ca0926235afd0380",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-a9cb92c96d0b",
+          "contentDigest": "c1bdc94d1c05be665d9077aaba401d1a42e943260f2960824fb9fb367bf00bc7"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-two-loci-crossing-perpendiculars"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "a4a3d2f449a99920b9fc4a1427a4ff9dbc3f5b63ee267a29403d7536b31688d5",
+        "itemIds": [
+          "exam-study:db438d125899350c2fc92fba9f20b8fb"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-pentagon-record-feasibility-interval"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "c0d31037c3815916df923b529a60c8330f2ed90c8f1b1a0c78b18cb78290fcfd",
+        "itemIds": [
+          "exam-study:997a9292a46f6d1adc44ce25c3e3c8d0"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d43d73f55fc76d9ab5dc6c6da9b05040a0bdf143856fddd2b55ac346a4fb75cc",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-988e6e9476b8",
+          "contentDigest": "894090ee8f57b21754c4e1cc7676c698a420e4346197106b71d0c779fa278ebe"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-pentagon-record-feasibility-interval"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "700ea0fa785122b6485b504706a789d5c33c025e620eedb1f14f15573332e8a5",
+        "itemIds": [
+          "exam-study:adc6fb27250cfaf11f5864ef1340f4b0"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-three-chords-complementary-observers"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "23499454beb96edca9b8b6b945cdcef2e08b63389246c7d7b88b05022bb6c5bc",
+        "itemIds": [
+          "exam-study:36cb6eee8a8f64e6e1d6ce8e6908ebda"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:692390966a4aff02e4c304f561141c09363e97583b34eeef0e689a1469b8f777",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-706c1fc4b5ca",
+          "contentDigest": "bd002a3dc0c94d1194fcf424b5601987451adcc175e8c1302a34af5218676c02"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-three-chords-complementary-observers"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "c2d7365a8e6dee1201cda74266ef0906f362964600cb356d63405297340cb5ce",
+        "itemIds": [
+          "exam-study:340d45d3b7d0b23fd8c2d3bceaa9b7be"
+        ]
+      }
+    }
+  ]
+}

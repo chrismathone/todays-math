@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "d93bcc1e612df62787e737ff982fcd940f895a7b622bee4789510b9eb29fb463",
+  "itemIds": [
+    "exam-study:e1e0ec3a938137a26d5ecf8f787e71a3"
+  ]
+}

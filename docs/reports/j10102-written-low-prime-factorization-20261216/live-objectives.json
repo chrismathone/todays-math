@@ -1,0 +1,20 @@
+{
+  "unitCode": "J10102",
+  "productionTransaction": "read-only",
+  "rows": [
+    {
+      "familyKey": "mcq:중1:divisor-growth-equality-recovers-prime-exponents",
+      "externalId": "mcq-stock-569df7a4368e98b823c270e1743b212f2f082607a3d89b2bfe7d39e9eeb7fb42",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    },
+    {
+      "familyKey": "mcq:중1:minimum-prime-factor-swaps-to-equalize",
+      "externalId": "mcq-stock-d6116c5b4dc734ca4ad27bcdf9729a5a885550ee6775f5085878cf6e460688e4",
+      "reviewStatus": "pending",
+      "difficulty": "심화하",
+      "actualFormat": "multiple_choice"
+    }
+  ]
+}

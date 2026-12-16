@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "e3acc72b308e5d6770ba2fee60f5e51670cfc19f624974b2290b76d2d36608c7",
+    "counts": {
+      "reasoning-m2-lower-print-pause-capacity": 4,
+      "reasoning-m2-lesson-lower-integer-agreement": 3,
+      "reasoning-m2-lower-water-level-alarm": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "0a8353a23a103a7d51fbdd97b4de081aedd9bccaca7f587a8ca13d385937f102",
+    "counts": {
+      "reasoning-m2-lesson-lower-integer-agreement": 4,
+      "reasoning-m2-lower-water-level-alarm": 3,
+      "reasoning-m2-lower-print-pause-capacity": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "c8dac0d5aff89e32b44360b41d7e67e4134e36e720a8ac860abf46929045ea4b",
+    "counts": {
+      "reasoning-m2-lesson-lower-integer-agreement": 4,
+      "reasoning-m2-lower-print-pause-capacity": 3,
+      "reasoning-m2-lower-water-level-alarm": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "b7ded62a41c0dd26ad771455ea24d9b91c1dfe1ca8792a75b6c61f8f20314ec4",
+    "counts": {
+      "reasoning-m2-lesson-lower-integer-agreement": 4,
+      "reasoning-m2-lower-print-pause-capacity": 3,
+      "reasoning-m2-lower-water-level-alarm": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "3cf49d2999c78e63607ba6de4eddcc43a8f42c081c2ff7f4503ea8c8fb56dc25",
+    "counts": {
+      "reasoning-m2-lower-water-level-alarm": 4,
+      "reasoning-m2-lesson-lower-integer-agreement": 3,
+      "reasoning-m2-lower-print-pause-capacity": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "d7d0df64a4bf6effc29a68ad7562a44de40363cf9a4c61acd549207cd11d9a09",
+    "counts": {
+      "reasoning-m2-lesson-lower-integer-agreement": 4,
+      "reasoning-m2-lower-water-level-alarm": 3,
+      "reasoning-m2-lower-print-pause-capacity": 3
+    }
+  }
+]

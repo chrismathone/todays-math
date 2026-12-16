@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T18:37:14.493Z",
+  "unitCode": "J20103",
+  "totalLessonRowsCompared": 364,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-access-zero-before-cycle"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-repeating-subtract-integer-parts",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-repeating-match-first-shift",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

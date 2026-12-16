@@ -1,0 +1,344 @@
+[
+  {
+    "seed": 1,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4
+    },
+    "digest": "58b3ee5570fea9e0c4767c0a480cf7605ea390ef643679c7e2fddc9135bffa4e",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lesson-lower-paired-endpoints"
+    ]
+  },
+  {
+    "seed": 1,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "8cede0354677693506b244247c05ac8ba3dbc3da3d8bed3d3babef27db229e3d",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lesson-lower-paired-endpoints"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4
+    },
+    "digest": "765083076e77dbdb376ccb2cbfc32ade7c7f952000ba80a8a0328d3b65f8c85c",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "3e1a82b12daa566ae044c28ea42070117f5c6edb62718410b08130fe64ad4e18",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4
+    },
+    "digest": "f92132f3638713a4176a88b511f235b888fd962b55ce968562ef47fa7732d325",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lesson-lower-paired-endpoints"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4b99df0a567dae69b05e6c7fb35f39886b84f464a90e50f7b163b81ff475b9a4",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lesson-lower-paired-endpoints"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4
+    },
+    "digest": "b37ab08f821642b63aa5bad4226f9248d8f4ee6d2978965bfc81d1f3aa8d6f26",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "2fd4937707396a262826f8f94d1076d8b49948d6cd8a1232a3e1e699757bb4f4",
+    "counts": {
+      "reasoning-m1-lower-rational-order-negative-bounds": 4,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-negative-bounds",
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4
+    },
+    "digest": "b6b73f504d3d78ab334cbc8f38c211da515abe8203e68918c0f1cd0b5f5928a7",
+    "counts": {
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 4,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3,
+      "reasoning-m1-lower-rational-order-negative-bounds": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-negative-bounds"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d89a4af38577978913336ca50e5a4aaced322fe9fef7ddb8f9522d1699f04087",
+    "counts": {
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 4,
+      "reasoning-m1-lesson-lower-paired-endpoints": 3,
+      "reasoning-m1-lower-rational-order-negative-bounds": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-negative-bounds"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4
+    },
+    "digest": "b8ec08b9495fe850d93acf378f407cd6f21fa0dc6caf744648c865f11008591b",
+    "counts": {
+      "reasoning-m1-lesson-lower-paired-endpoints": 4,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3,
+      "reasoning-m1-lower-rational-order-negative-bounds": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lower-rational-order-negative-bounds"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-paired-endpoints",
+        "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+        "reasoning-m1-lower-rational-order-negative-bounds"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "c5a74158b1fc27736d128205b677e45a7fd478b8aba497974f15d1019e412baf",
+    "counts": {
+      "reasoning-m1-lesson-lower-paired-endpoints": 4,
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions": 3,
+      "reasoning-m1-lower-rational-order-negative-bounds": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-paired-endpoints",
+      "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions",
+      "reasoning-m1-lower-rational-order-negative-bounds"
+    ]
+  }
+]

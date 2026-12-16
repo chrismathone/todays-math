@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-inscribed-joined-arc-diameter",
+      "generationDigest": "fc6f558dcf3e02782b4c890848c9fcf555e56b4c327f90642ab71c1589084add",
+      "contentDigest": "0e6839db5a2f7c32153dd1d53e63c31dd43394a272596dbd7dd9a633edbc4866",
+      "rowDigest": "c216ed97492a81cd634a7b9af120cf466a5b823113b1277fd5b9834ff15a5d2f",
+      "stockId": "reasoning:624783534ad85031d9fa88bb0fbb230761a1c605cbad73e32cdcf3271390be88"
+    },
+    {
+      "familyId": "reasoning-m3-basic-inscribed-chord-distance-bisector",
+      "generationDigest": "3252a641714c3f400ec80d73182c364cc0237e83cc883b36ddda507346e1fd15",
+      "contentDigest": "45e1c007a75975793147b1e278e2796471f37b34cd737d9e5fa070184ade72d5",
+      "rowDigest": "462b12fe5c108cd8b88ea0ad4a85f7f3e1eac28590266d1d3334c09d8d290f95",
+      "stockId": "reasoning:3c5a48d746a768cc410400226ad8e12af03def9d490ef2f5b51957784f6d9f51"
+    }
+  ],
+  "digest": "1c159941969c0cab2b0b73e658b6e36aa307d725d9db052bbfdbb56b76a9e27c"
+}

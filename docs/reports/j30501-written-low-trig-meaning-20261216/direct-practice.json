@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "55eae4155819077d2235d39f3bb30a1851ada2221468a5c511c27c6e1f4275cf",
+    "counts": {
+      "reasoning-m3-lower-trig-parallel-cross-section": 4,
+      "reasoning-m3-lower-trig-extended-base": 3,
+      "reasoning-m3-lesson-lower-perimeter-sine": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "6993ba5265b5365ca5204a56fa7c25c0159a3bb212e5290f60b1326e71187e32",
+    "counts": {
+      "reasoning-m3-lesson-lower-perimeter-sine": 4,
+      "reasoning-m3-lower-trig-parallel-cross-section": 3,
+      "reasoning-m3-lower-trig-extended-base": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "4f0fe054f5a5bb9d90f6915e3e0166a3b37476bd2c21076b4763993c39dd8dbf",
+    "counts": {
+      "reasoning-m3-lower-trig-extended-base": 4,
+      "reasoning-m3-lesson-lower-perimeter-sine": 3,
+      "reasoning-m3-lower-trig-parallel-cross-section": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "68964e00851ca4048adc349dccfa8afe1642bff33fc5d16be87ef6f180231fb8",
+    "counts": {
+      "reasoning-m3-lower-trig-extended-base": 4,
+      "reasoning-m3-lower-trig-parallel-cross-section": 3,
+      "reasoning-m3-lesson-lower-perimeter-sine": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "4f339188ad42567cef69ceca0ae99ad21414bd6e85e14bef5586f2d0915fd390",
+    "counts": {
+      "reasoning-m3-lesson-lower-perimeter-sine": 4,
+      "reasoning-m3-lower-trig-extended-base": 3,
+      "reasoning-m3-lower-trig-parallel-cross-section": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "e7705372be0695935292431ed3556955727f11f06e96fa4eef4a11e54c2891f4",
+    "counts": {
+      "reasoning-m3-lesson-lower-perimeter-sine": 4,
+      "reasoning-m3-lower-trig-extended-base": 3,
+      "reasoning-m3-lower-trig-parallel-cross-section": 3
+    }
+  }
+]

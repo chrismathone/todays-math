@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-similarity-sas-audit-angle-record"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "f5989fceeeae3af739416fc5a33ed271bc87745c85e5b9fcb277fe24981ad787",
+  "itemIds": [
+    "exam-study:e350fa34729682c40b097775061da54b"
+  ]
+}

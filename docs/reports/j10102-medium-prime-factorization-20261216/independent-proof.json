@@ -1,0 +1,126 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-b8e92bec1f7a6fb667bad0ea7eb2dfe0fefa571c172f17c77a9ae7c839732ceb",
+      "answer": 10,
+      "primeFactorization": {
+        "2": 15,
+        "5": 13
+      },
+      "chosenInventory": {
+        "primeP": 4,
+        "primeQ": 10,
+        "squareP": 4,
+        "mixed": 3,
+        "cardCount": 21,
+        "squareMinusMixed": 1
+      },
+      "possibleInventoriesFromProduct": 70,
+      "counterexamples": {
+        "withoutCardCount": {
+          "primeP": 10,
+          "primeQ": 12,
+          "squareP": 2,
+          "mixed": 1,
+          "cardCount": 25,
+          "squareMinusMixed": 1
+        },
+        "withoutCardDifference": {
+          "primeP": 3,
+          "primeQ": 11,
+          "squareP": 5,
+          "mixed": 2,
+          "cardCount": 21,
+          "squareMinusMixed": 3
+        },
+        "withoutProduct": {
+          "primeP": 3,
+          "primeQ": 11,
+          "squareP": 4,
+          "mixed": 3,
+          "cardCount": 21,
+          "squareMinusMixed": 1
+        }
+      },
+      "distractors": {
+        "①": "q가 들어 있는 혼합 합성수 카드를 고려하지 않음",
+        "②": "p의 제곱 카드에서 q가 나온 것으로 혼동",
+        "④": "q만 적힌 카드 대신 혼합 합성수 카드 수를 답으로 선택",
+        "⑤": "모든 합성수 카드가 q를 한 번씩 보탠다고 봄"
+      }
+    },
+    {
+      "id": "mcq-stock-47adadf80300a2b80a964e0afc1294ed5617c1deb4e8840f4c236d0924405878",
+      "answer": 20,
+      "originalTwos": 27,
+      "originalFives": 6,
+      "removedFactorExponents": {
+        "2": 2,
+        "5": 1
+      },
+      "productAtAnswer": "603008167973047673299874611200000",
+      "eachChoiceCheck": {
+        "15": {
+          "remainingTwos": 27,
+          "trailingZeros": 5
+        },
+        "12": {
+          "remainingTwos": 25,
+          "trailingZeros": 6
+        },
+        "20": {
+          "remainingTwos": 25,
+          "trailingZeros": 5
+        },
+        "28": {
+          "remainingTwos": 25,
+          "trailingZeros": 6
+        },
+        "10": {
+          "remainingTwos": 26,
+          "trailingZeros": 5
+        }
+      },
+      "counterexamples": {
+        "withoutTwos": [
+          10,
+          15,
+          30
+        ],
+        "withoutTrailingZeros": [
+          12,
+          28
+        ]
+      },
+      "distractors": {
+        "①": "끝의 0 개수만 맞고 빠진 수에 필요한 2의 지수는 맞지 않음",
+        "②": "빠진 수에 필요한 2의 지수만 맞고 끝의 0 개수는 맞지 않음",
+        "④": "빠진 수에 필요한 2의 지수만 맞고 끝의 0 개수는 맞지 않음",
+        "⑤": "끝의 0 개수만 맞고 빠진 수에 필요한 2의 지수는 맞지 않음"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 161,
+    "new-balanced": 160
+  },
+  "manifestDigest": "76b1c2f941b7b933148b09441d690585c07a087e3e5ee1879e368ba621b919bf",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-47adadf80300a2b80a964e0afc1294ed5617c1deb4e8840f4c236d0924405878",
+      "candidateDigest": "1bc4945da32c6975eb854952a0ad86511f858f5b926c46a52cdc7b6505261a71",
+      "proofDigest": "bde16c866557643fc1f7164bf255ff26cc913df170fac2f12a537460fed4c662"
+    },
+    {
+      "id": "mcq-stock-b8e92bec1f7a6fb667bad0ea7eb2dfe0fefa571c172f17c77a9ae7c839732ceb",
+      "candidateDigest": "18e14cbee063eaad84e20b6cb969518288ce6fcf60d60acd443fb17bde5354b4",
+      "proofDigest": "3ee5cadccb59efc62bec2c105f048de945c92611ae8853505e9bf5da2d3f93ad"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "1f4569f63f99146dbbf2e9736b324eb03d994adab56501d09fcb6a99ae343dba",
+  "separateRequestDigests": [
+    "49037a0d68642cda9070c827a7930f2fce4abe03c690af4eeb246eccc2fc978c",
+    "fb6d3986b8ed64b9d6707c001f3e98fc0a451afa84c4938a1d9baff80c0d5537"
+  ]
+}

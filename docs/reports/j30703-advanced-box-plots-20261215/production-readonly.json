@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T15:00:31.858Z",
+  "totalLessonRowsCompared": 278,
+  "sharedAdvancedHighMultipleChoice": {
+    "eligible": 12,
+    "pending": 1
+  },
+  "printedDemandCounts": {
+    "pending:quartile": 1,
+    "approved:mean": 12
+  },
+  "pendingStructure": [
+    {
+      "suppliesFigure": false,
+      "explicitOrder": false,
+      "separateGroupSums": false,
+      "changesRecord": true,
+      "comparesVariance": false,
+      "asksForCount": false
+    }
+  ],
+  "collisions": [
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ]
+}

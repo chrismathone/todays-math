@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-lost-sign",
+        "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "reasoning-m3-lower-roots-middle-distance-reading"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a7ec88143ece49c4ead997b257e9f27d32eca3212c292e7f2f18b67b650e93ed",
+    "counts": {
+      "reasoning-m3-lesson-lower-lost-sign": 4,
+      "reasoning-m3-lower-roots-compare-squared-card-counts": 3,
+      "reasoning-m3-lower-roots-middle-distance-reading": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-lower-lost-sign",
+      "reasoning-m3-lower-roots-compare-squared-card-counts",
+      "reasoning-m3-lower-roots-middle-distance-reading"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-lost-sign",
+        "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "reasoning-m3-lower-roots-middle-distance-reading"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5b6ec69520f41d7e5fad1887b220435ca76b6e375eea14b4b23b14fd57c16405",
+    "counts": {
+      "reasoning-m3-lower-roots-compare-squared-card-counts": 4,
+      "reasoning-m3-lower-roots-middle-distance-reading": 3,
+      "reasoning-m3-lesson-lower-lost-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-roots-compare-squared-card-counts",
+      "reasoning-m3-lower-roots-middle-distance-reading",
+      "reasoning-m3-lesson-lower-lost-sign"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-lost-sign",
+        "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "reasoning-m3-lower-roots-middle-distance-reading"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "01f2d264bb56ef507763f7a2b9238e215a9ed362c1ff0f57e3e481f0e6885e5f",
+    "counts": {
+      "reasoning-m3-lower-roots-middle-distance-reading": 4,
+      "reasoning-m3-lesson-lower-lost-sign": 3,
+      "reasoning-m3-lower-roots-compare-squared-card-counts": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-roots-middle-distance-reading",
+      "reasoning-m3-lesson-lower-lost-sign",
+      "reasoning-m3-lower-roots-compare-squared-card-counts"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-lost-sign",
+        "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "reasoning-m3-lower-roots-middle-distance-reading"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "69e019c83c4770eef3d989cf5ad6303a67f19c34fc0f43ce695d6dccf34b1877",
+    "counts": {
+      "reasoning-m3-lower-roots-middle-distance-reading": 4,
+      "reasoning-m3-lower-roots-compare-squared-card-counts": 3,
+      "reasoning-m3-lesson-lower-lost-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-roots-middle-distance-reading",
+      "reasoning-m3-lower-roots-compare-squared-card-counts",
+      "reasoning-m3-lesson-lower-lost-sign"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-lost-sign",
+        "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "reasoning-m3-lower-roots-middle-distance-reading"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "95ad0817f649c2451aca1899f593f931c28e0fbc01850c881af312e865847fb6",
+    "counts": {
+      "reasoning-m3-lower-roots-middle-distance-reading": 4,
+      "reasoning-m3-lesson-lower-lost-sign": 3,
+      "reasoning-m3-lower-roots-compare-squared-card-counts": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lower-roots-middle-distance-reading",
+      "reasoning-m3-lesson-lower-lost-sign",
+      "reasoning-m3-lower-roots-compare-squared-card-counts"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-lesson-lower-lost-sign",
+        "reasoning-m3-lower-roots-compare-squared-card-counts",
+        "reasoning-m3-lower-roots-middle-distance-reading"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "22ce4f8ee2e52f41280e7c5fc0a10e92af180ba30fc186655138030b57a3e0cf",
+    "counts": {
+      "reasoning-m3-lesson-lower-lost-sign": 4,
+      "reasoning-m3-lower-roots-middle-distance-reading": 3,
+      "reasoning-m3-lower-roots-compare-squared-card-counts": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-lower-lost-sign",
+      "reasoning-m3-lower-roots-middle-distance-reading",
+      "reasoning-m3-lower-roots-compare-squared-card-counts"
+    ]
+  }
+]

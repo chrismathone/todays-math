@@ -1,0 +1,74 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "x",
+      "4(x-6)-a=8x+20",
+      "x=-\\dfrac{9}{4}",
+      "a",
+      "-35",
+      "-33",
+      "-31",
+      "2",
+      "31"
+    ],
+    "solutionMath": [
+      "x=-\\dfrac{9}{4}",
+      "8\\times\\left(-\\dfrac{9}{4}\\right)+20=-18+20=2",
+      "-2",
+      "a",
+      "4\\times\\left(-\\dfrac{9}{4}-6\\right)=-9-4\\times6=-33",
+      "a",
+      "-2",
+      "a=-33-(-2)=-31",
+      "-2",
+      "2"
+    ],
+    "questionText": "x\\displaystyle xx⁠에 대한 등식 4(x−6)−a=8x+20\\displaystyle 4(x-6)-a=8x+204(x−6)−a=8x+20⁠이 있다. x=−94\\displaystyle x=-\\dfrac{9}{4}x=−49​⁠일 때 좌변의 값과 우변의 값은 절댓값이 서로 같지만 등식은 거짓이다. 상수 a\\displaystyle aa⁠의 값은?①−35\\displaystyle -35−35②−33\\displaystyle -33−33③−31\\displaystyle -31−31④2\\displaystyle 22⑤31\\displaystyle 3131",
+    "printedChoices": [
+      "①−35\\displaystyle -35−35",
+      "②−33\\displaystyle -33−33",
+      "③−31\\displaystyle -31−31",
+      "④2\\displaystyle 22",
+      "⑤31\\displaystyle 3131"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "6x+8=-1",
+      "6x+5",
+      "6x-13",
+      "6",
+      "-9",
+      "-1",
+      "18",
+      "8",
+      "13"
+    ],
+    "solutionMath": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "6x=(-1)-8=-9",
+      "x=-\\dfrac{9}{6}",
+      "6x+5",
+      "6x=-5",
+      "x=-\\dfrac{5}{6}",
+      "6x-13",
+      "6x=13",
+      "x=\\dfrac{13}{6}",
+      "-\\dfrac{5}{6}",
+      "\\dfrac{13}{6}",
+      "-\\dfrac{9}{6}",
+      "-5+13=8"
+    ],
+    "questionText": "등식 6x+8=−1\\displaystyle 6x+8=-16x+8=−1⁠의 양변에 6x+5\\displaystyle 6x+56x+5⁠를 곱해 등식 가를 만들고, 처음 등식의 양변에 6x−13\\displaystyle 6x-136x−13⁠을 곱해 등식 나를 만든다. 가와 나 중 정확히 한 등식만 참이 되게 하는 모든 수를 각각 분모가 6\\displaystyle 66⁠인 분수로 나타낼 때, 그 분자들의 합은?①−9\\displaystyle -9−9②−1\\displaystyle -1−1③18\\displaystyle 1818④8\\displaystyle 88⑤13\\displaystyle 1313",
+    "printedChoices": [
+      "①−9\\displaystyle -9−9",
+      "②−1\\displaystyle -1−1",
+      "③18\\displaystyle 1818",
+      "④8\\displaystyle 88",
+      "⑤13\\displaystyle 1313"
+    ]
+  }
+]

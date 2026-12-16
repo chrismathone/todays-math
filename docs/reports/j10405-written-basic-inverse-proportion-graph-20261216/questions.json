@@ -1,0 +1,256 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "기준점에서 곱을 정한 뒤, 가로 좌표가 영인 후보와 곱의 절댓값만 일치하는 후보를 서로 다른 이유로 제외한다."
+      ],
+      "content": "점 $\\mathrm{P}(4,18)$가 반비례 그래프 위에 있다. 같은 그래프 위에 있을 수 있는 점의 후보는 $\\mathrm{Q}(4,-18)$, $\\mathrm{R}(-2,-36)$, $\\mathrm{S}(0,17)$이다. 한 학생은 가로 좌표가 영인 후보도 가능하다고 했고, 다른 학생은 두 좌표를 곱한 값의 절댓값만 기준점과 같으면 된다고 했다. 각 주장이 성립하지 않는 이유를 후보를 들어 설명하고, 실제로 같은 그래프 위에 있는 후보를 구하시오.",
+      "answer": "같은 반비례 그래프 위에 있는 후보는 점 $\\mathrm{R}$뿐이다. 가로 좌표는 영일 수 없고, 곱의 절댓값이 같아도 부호가 다르면 같은 그래프 위에 있지 않다.",
+      "solution": "반비례 관계의 식은 $y=\\frac{a}{x}\\,(a\\ne0,\\ x\\ne0)$이다. 양변에 가로 좌표를 곱하면 $xy=a$이므로 같은 그래프 위의 점은 부호까지 같은 곱을 갖는다.\n기준점 $\\mathrm{P}$의 좌표를 곱하면 $a=4\\times18=72$이다. 점 $\\mathrm{S}$의 가로 좌표는 $x=0$이므로 분모가 영이 되어 이 식의 그래프 위에 있을 수 없다.\n점 $\\mathrm{Q}$에서 두 좌표의 곱은 $4\\times(-18)=-72$이다. 기준점의 곱과 절댓값은 같지만 부호가 달라 제외된다. 점 $\\mathrm{R}$에서 두 좌표의 곱은 $(-2)\\times(-36)=72$이고 가로 좌표도 영이 아니므로 같은 그래프 위에 있다.\n반비례식에 점 $\\mathrm{R}$의 가로 좌표를 넣어도 $\\frac{72}{-2}=-36$으로 세로 좌표와 일치한다.\n같은 반비례 그래프 위에 있는 후보는 점 $\\mathrm{R}$뿐이다. 가로 좌표는 영일 수 없고, 곱의 절댓값이 같아도 부호가 다르면 같은 그래프 위에 있지 않다.",
+      "parameters": {
+        "x": 4,
+        "y": 18,
+        "axisIndex": 2,
+        "oppositeIndex": 0,
+        "axisHeight": 17
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "기준점 $\\mathrm{P}$의 좌표를 곱하면 $a=4\\times18=72$이다. 점 $\\mathrm{S}$의 가로 좌표는 $x=0$이므로 분모가 영이 되어 이 식의 그래프 위에 있을 수 없다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "한 좌표가 영이면 곱이 영이 되어 기준점의 곱과 다름을 설명해도 된다."
+            ],
+            "errors": [
+              "가로 좌표가 영일 때도 나눗셈이 성립한다고 했다."
+            ],
+            "scoring": {
+              "full": "기준점 $\\mathrm{P}$의 좌표를 곱하면 $a=4\\times18=72$이다. 점 $\\mathrm{S}$의 가로 좌표는 $x=0$이므로 분모가 영이 되어 이 식의 그래프 위에 있을 수 없다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "기준점의 두 좌표를 곱해 비례상수를 구하거나, 분모가 영인 후보를 찾아 제외했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "점 $\\mathrm{Q}$에서 두 좌표의 곱은 $4\\times(-18)=-72$이다. 기준점의 곱과 절댓값은 같지만 부호가 달라 제외된다. 점 $\\mathrm{R}$에서 두 좌표의 곱은 $(-2)\\times(-36)=72$이고 가로 좌표도 영이 아니므로 같은 그래프 위에 있다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "기준점에서 구한 반비례식에 가로 좌표를 넣고 세로 좌표가 일치하는지 확인해도 된다."
+            ],
+            "errors": [
+              "두 좌표의 곱에서 부호를 없애고 절댓값만 비교했다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{Q}$에서 두 좌표의 곱은 $4\\times(-18)=-72$이다. 기준점의 곱과 절댓값은 같지만 부호가 달라 제외된다. 점 $\\mathrm{R}$에서 두 좌표의 곱은 $(-2)\\times(-36)=72$이고 가로 좌표도 영이 아니므로 같은 그래프 위에 있다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "후보 하나의 곱을 부호까지 바르게 구하고 기준점의 곱과 비교했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "같은 반비례 그래프 위에 있는 후보는 점 $\\mathrm{R}$뿐이다. 가로 좌표는 영일 수 없고, 곱의 절댓값이 같아도 부호가 다르면 같은 그래프 위에 있지 않다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:e4bb9c3d18b24ee461a8af416f08d4a2",
+      "familyId": "reasoning-m1-basic-inverse-proportion-record-rejection",
+      "familyVersion": "1-e962bca3f51c",
+      "title": "영과 부호 있는 곱으로 반비례 기록 판정하기",
+      "course": "중1",
+      "unitSections": [
+        "반비례 관계 y=a/x의 그래프"
+      ],
+      "logicalKey": "reasoning-m1-basic-inverse-proportion-record-rejection@1-e962bca3f51c:{\"axisHeight\":17,\"axisIndex\":2,\"oppositeIndex\":0,\"x\":4,\"y\":18}",
+      "contentDigest": "9543715ba7e68510fa3728ddeffe760a8a9265bce0b3781e6b5daec1cb228b81",
+      "seed": 31,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "기준점에서 일정한 곱을 구하고 두 세로 좌표에 해당하는 가로 좌표를 각각 복원한다. 끝값을 포함하는 쪽을 확인하여 가능한 점 하나를 고른다."
+      ],
+      "content": "점 $\\mathrm{P}(24,1)$가 반비례 그래프 위에 있다. 같은 그래프 위의 점 $\\mathrm{Q}$의 세로 좌표 후보는 $3$, $4$이며, 가로 좌표의 범위는 $6\\le x<8$이다. 두 세로 좌표 후보에 해당하는 가로 좌표를 각각 구하고, 범위의 끝값이 포함되는지 확인하여 점 $\\mathrm{Q}$의 좌표를 구하시오.",
+      "answer": "점 $\\mathrm{Q}$의 좌표는 $(6,4)$이다.",
+      "solution": "반비례 관계의 식은 $y=\\frac{a}{x}\\,(a\\ne0,\\ x\\ne0)$이다. 같은 그래프 위에서는 두 좌표의 곱이 $a$로 일정하다.\n점 $\\mathrm{P}$에서 $a=24\\times1=24$이다. 세로 좌표가 $3$일 때 가로 좌표는 $24\\div3=8$이고, 세로 좌표가 $4$일 때는 $24\\div4=6$이다.\n가로 좌표의 범위가 $6\\le x<8$이므로 왼쪽 끝값 $6$은 포함하고, 다른 끝값 $8$은 포함하지 않는다. 따라서 가능한 가로 좌표는 $x=6$이고, 이에 대응하는 세로 좌표는 $y=4$이다.\n고른 점의 가로 좌표는 영이 아니고 $6\\times4=24$이므로 같은 반비례 그래프 위에 있다.\n점 $\\mathrm{Q}$의 좌표는 $(6,4)$이다.",
+      "parameters": {
+        "px": 24,
+        "py": 1,
+        "first": 3,
+        "second": 4,
+        "low": 6,
+        "high": 8,
+        "lowClosed": true
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "점 $\\mathrm{P}$에서 $a=24\\times1=24$이다. 세로 좌표가 $3$일 때 가로 좌표는 $24\\div3=8$이고, 세로 좌표가 $4$일 때는 $24\\div4=6$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "일정한 곱이 되도록 두 세로 좌표에 각각 대응하는 인수를 찾아도 된다."
+            ],
+            "errors": [
+              "가로 좌표와 세로 좌표를 더하거나 비례상수를 세로 좌표에 곱했다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{P}$에서 $a=24\\times1=24$이다. 세로 좌표가 $3$일 때 가로 좌표는 $24\\div3=8$이고, 세로 좌표가 $4$일 때는 $24\\div4=6$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "기준점의 곱을 구하거나 두 후보 중 하나의 가로 좌표를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "가로 좌표의 범위가 $6\\le x<8$이므로 왼쪽 끝값 $6$은 포함하고, 다른 끝값 $8$은 포함하지 않는다. 따라서 가능한 가로 좌표는 $x=6$이고, 이에 대응하는 세로 좌표는 $y=4$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 후보를 주어진 부등식에 각각 대입해 판단해도 된다."
+            ],
+            "errors": [
+              "미만이나 초과로 표시된 쪽의 끝값까지 포함했다."
+            ],
+            "scoring": {
+              "full": "가로 좌표의 범위가 $6\\le x<8$이므로 왼쪽 끝값 $6$은 포함하고, 다른 끝값 $8$은 포함하지 않는다. 따라서 가능한 가로 좌표는 $x=6$이고, 이에 대응하는 세로 좌표는 $y=4$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 가로 좌표 후보 중 하나에 대해 범위에 포함되는지 바르게 판단했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "점 $\\mathrm{Q}$의 좌표는 $(6,4)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:6f979ff00c47bde2f6eb8a48e3bc7835",
+      "familyId": "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "familyVersion": "1-97bd1be78ac3",
+      "title": "세로 좌표 후보와 가로 범위로 점 고르기",
+      "course": "중1",
+      "unitSections": [
+        "반비례 관계 y=a/x의 그래프"
+      ],
+      "logicalKey": "reasoning-m1-basic-inverse-proportion-ordinate-window@1-97bd1be78ac3:{\"first\":3,\"high\":8,\"low\":6,\"lowClosed\":true,\"px\":24,\"py\":1,\"second\":4}",
+      "contentDigest": "180894367ca2cc6647ffdb8b1c80630ba0fa04ac7da06b60909d92a7ca127f1f",
+      "seed": 7,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-11ed6c35a9af4f27058bd0eb9749e4aabce2ae4f93c275f6b95cffa8606efc53",
+      "answer": -31,
+      "input": "-9/4",
+      "leftBeforeSubtractingA": -33,
+      "right": 2,
+      "absoluteMagnitudeMatches": {
+        "-35": [
+          2,
+          2
+        ],
+        "-31": [
+          -2,
+          2
+        ]
+      },
+      "counterexamples": {
+        "withoutFalseEquality": -35,
+        "withoutEqualAbsoluteValues": -33,
+        "withoutGivenInput": {
+          "x": 0,
+          "a": -4
+        }
+      },
+      "eachChoiceEvaluation": {
+        "-31": [
+          -2,
+          2
+        ],
+        "-35": [
+          2,
+          2
+        ],
+        "31": [
+          -64,
+          2
+        ],
+        "-33": [
+          0,
+          2
+        ],
+        "2": [
+          -35,
+          2
+        ]
+      },
+      "distractors": {
+        "①": "절댓값의 일치를 좌변과 우변 값 자체의 일치로 판단함",
+        "②": "좌변을 0으로 만드는 상수를 고름",
+        "④": "좌변에서 a를 빼기 전의 값을 빠뜨림",
+        "⑤": "좌변에서 a를 빼는 대신 더하는 식으로 계산함"
+      }
+    },
+    {
+      "id": "mcq-stock-3c0956088ccef04495242004ace2cf3268163b286b79979aab3cc4a925d13053",
+      "answer": 8,
+      "quadraticsAfterExpansion": [
+        [
+          36,
+          84,
+          45
+        ],
+        [
+          36,
+          -24,
+          -117
+        ]
+      ],
+      "rootsA": [
+        "-3/2",
+        "-5/6"
+      ],
+      "rootsB": [
+        "-3/2",
+        "13/6"
+      ],
+      "onlyOneTrue": [
+        "-5/6",
+        "13/6"
+      ],
+      "evaluationByCandidate": {
+        "-3/2": [
+          [
+            "4",
+            "4"
+          ],
+          [
+            "22",
+            "22"
+          ]
+        ],
+        "-5/6": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "-54",
+            "18"
+          ]
+        ],
+        "13/6": [
+          [
+            "378",
+            "-18"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "counterexamples": {
+        "allowingBoth": {
+          "extraValue": "-3/2",
+          "numeratorSum": -1
+        },
+        "checkingOnlyA": {
+          "numeratorSum": -14
+        },
+        "checkingOnlyB": {
+          "numeratorSum": 4
+        }
+      },
+      "distractors": {
+        "①": "한 등식만 참인 수 대신 두 등식에 공통인 수를 고름",
+        "②": "두 등식이 모두 참인 수도 포함함",
+        "③": "가만 참인 수의 음의 분자를 양수로 더함",
+        "⑤": "나만 참인 수만 고르고 가만 참인 음수를 빠뜨림"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 192,
+    "new-balanced": 168
+  },
+  "manifestDigest": "e9a3b51da48c20b1852bd6a274398418fc76631f47900653f1382a30d2016509",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-11ed6c35a9af4f27058bd0eb9749e4aabce2ae4f93c275f6b95cffa8606efc53",
+      "candidateDigest": "0a59ab978c2b9b91c7b6fa4cb42453bbd473e44599a8025f54a140198bb86bd2",
+      "proofDigest": "4fabfb6811188704af0848ef592fff09799e79065b26d3bd7b9ca6d5aabad705"
+    },
+    {
+      "id": "mcq-stock-3c0956088ccef04495242004ace2cf3268163b286b79979aab3cc4a925d13053",
+      "candidateDigest": "822007edaebd1979d9387d5a9c3e32f91a9a1194fd777b8de89cb86ecdf40f90",
+      "proofDigest": "6683c561b52f4a775ea84345def5471cd8ced2ce8d22445eada1037a16863cce"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "5ce13b8f3585f260e39f114bebe97a2f96d629f2638b9239b6a75b903f4010ca",
+  "separateRequestDigests": [
+    "bb24b416f33cd1fd25401755fc4baf3c959a1dedce8ef5d3bbd4ed490014f2b2",
+    "329d27b1fd4ba0590683a39957c47ab93ed2dd66527b893f5cd75fa42fb42928"
+  ]
+}
