@@ -10,6 +10,7 @@ type Open =
       lectureId: string;
       providerVideoId: string;
     }
+  | { lectureCode: string; lectureId: string; providerVideoId: string }
   | { slug: string; providerVideoId: string };
 
 type Signal = Omit<WatchReport, "receivedAtMs">;
@@ -22,7 +23,11 @@ export function createWatchReporter(
   },
 ) {
   const base =
-    "slug" in open ? "/api/learn/textbook/watch" : "/api/learn/watch";
+    "slug" in open
+      ? "/api/learn/textbook/watch"
+      : "lectureCode" in open
+        ? "/api/learn/l/watch"
+        : "/api/learn/watch";
   const queue: (Signal & { sequence: number })[] = [];
   let sequence = 0;
   let sessionId: string | undefined;
@@ -72,7 +77,11 @@ export function createWatchReporter(
       }
       while (queue.length) {
         const head = queue[0]!;
-        const ack = await send("events", { ...head, sessionId });
+        const ack = await send("events", {
+          ...head,
+          sessionId,
+          ...("lectureCode" in open ? { lectureCode: open.lectureCode } : {}),
+        });
         if (ack?.sequence !== head.sequence)
           throw new Error("시청 보고 응답 순번이 다릅니다.");
         queue.shift();

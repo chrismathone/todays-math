@@ -66,7 +66,9 @@ export function StudentMobileNav({
   const pathname = previewPath ?? actualPathname;
   const collection = !previewPath && searchParams.get("view") === "collection";
   const lectures =
-    pathname === "/learn/lectures" || pathname.startsWith("/learn/watch/");
+    pathname === "/learn/lectures" ||
+    pathname.startsWith("/learn/watch/") ||
+    pathname.startsWith("/learn/l/");
   const english =
     pathname === "/learn/english-listening" ||
     pathname.startsWith("/learn/english-listening/");

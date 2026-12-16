@@ -14,7 +14,11 @@ import {
   type QuickCreateComponentOrder,
 } from "@/contracts/textbookQuickCreateLayout.contract";
 import { quickCreatePreviewSchema } from "@/contracts/textbookQuickCreatePreview.contract";
-import { quickCreateSemester } from "@/lib/textbook/server/quickCreate";
+import {
+  createQuickTextbook,
+  quickCreateSemester,
+} from "@/lib/textbook/server/quickCreate";
+import { assembleExchange } from "@/lib/textbook/server/exchange";
 import {
   previewConceptFormatReady,
   previewQuickCreateLesson,
@@ -22,6 +26,8 @@ import {
   refuseWrites,
 } from "@/lib/textbook/server/quickCreate/preview";
 import { quickCreatePreviewHtml } from "@/lib/textbook/quickCreatePreviewHtml";
+import { createTextbookRenderModel } from "@/lib/textbook/render/model";
+import { quickCreateLectureQrBlocks } from "@/lib/textbook/server/quickCreate/lectureQrs";
 import type { TextbookActor } from "@/lib/textbook/access";
 import type { TextbookDb, TextbookSql } from "@/lib/textbook/server/sql";
 import { getTextbookCharacter } from "@/lib/textbook/characters";
@@ -148,6 +154,90 @@ async function counts() {
 }
 
 describe("previewQuickCreateLesson", () => {
+  it("free recall uses the exact published lesson even without captured lecture questions", async () => {
+    const lectureIds = [randomUUID(), randomUUID()];
+    for (const [index, lectureId] of lectureIds.entries()) {
+      await pg.query(
+        `INSERT INTO "concept_lecture" ("id","unit_id","title","status","video_url","seconds","published_at","updated_at")
+         VALUES ($1,$2,'개념 강의','published','https://www.youtube.com/watch?v=ABCDEFGHIJK',100,now(),now())`,
+        [lectureId, ids.get(seedKey(m1[index]!))],
+      );
+    }
+    const choice = input({
+      insertLectureQr: true,
+      components: components({ conceptBlankTest: true }),
+    });
+    const before = await counts();
+    const preview = await previewQuickCreateLesson(
+      readOnly(db),
+      actor,
+      choice,
+      deps,
+    );
+    expect(await counts()).toEqual(before);
+    expect(preview.exchange.config.insertLectureQr).toBe(true);
+    expect(
+      Object.values(preview.exchange.config.lectureQrBlocks ?? {}),
+    ).toEqual([["J31000"]]);
+    expect(
+      quickCreatePreviewHtml(preview, "conceptBlankTest", undefined),
+    ).toContain(
+      'data-lecture-qr-url="https://today.aywa.co.kr/learn/l/J31000"',
+    );
+    const headings = (variant: "student" | "teacher" | "answers") =>
+      createTextbookRenderModel(preview.exchange, variant).sections.flatMap(
+        (section) =>
+          section.blocks.flatMap((block) =>
+            block.kind === "heading" && block.lectureQrUrl
+              ? [block.lectureQrUrl]
+              : [],
+          ),
+      );
+    expect(headings("teacher")).toEqual(headings("student"));
+    expect(headings("answers")).toEqual([]);
+
+    const created = await createQuickTextbook(
+      db,
+      actor,
+      {
+        ...choice,
+        endUnitId: choice.startUnitId,
+      },
+      deps,
+    );
+    const saved = await assembleExchange(db, created.book.draftEditionId!, {
+      exportedAt: preview.exchange.exportedAt,
+    });
+    expect(saved.config.insertLectureQr).toBe(true);
+    expect(Object.values(saved.config.lectureQrBlocks ?? {})).toEqual([
+      ["J31000"],
+    ]);
+
+    const blockId = randomUUID();
+    expect(
+      await quickCreateLectureQrBlocks(db, [
+        {
+          blockId,
+          exactUnitId: choice.startUnitId,
+          lectureIds: [lectureIds[1]!, lectureIds[0]!, lectureIds[1]!],
+        },
+      ]),
+    ).toEqual({ [blockId]: ["J31001", "J31000"] });
+
+    const unmatched = await previewQuickCreateLesson(
+      readOnly(db),
+      actor,
+      {
+        ...choice,
+        startUnitId: ids.get(seedKey(m1[2]!))!,
+      },
+      deps,
+    );
+    expect(
+      quickCreatePreviewHtml(unmatched, "conceptBlankTest", undefined),
+    ).not.toContain("data-lecture-qr-url");
+  });
+
   it("assembles the first lesson of the range and writes nothing", async () => {
     const before = await counts();
     const preview = await previewQuickCreateLesson(

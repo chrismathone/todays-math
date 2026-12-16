@@ -172,6 +172,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "조판 HTML 에서 일반 1번이 강의 상자 밖에 있는지, 일반 문항 수가 고른 수와 같은지 센다. 흑백 구별은 textbook-lecture-check-head 출력본에서 같이 본다.",
     paperExtra: [3],
   },
+  "textbook-lecture-qr-free-recall": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "자유 개념 백지 우상단 20mm 강의 QR 이 폰으로 읽혀 그 차시 강의가 열린다",
+    prep: "강의 QR 삽입을 켜고 게시 강의가 있는 소단원으로 자유 개념 백지를 실제 크기 흑백 A4 로 출력",
+    how: "QR 폭 20mm · 큰 번호·제목과 겹침 0 · 300dpi 래스터 해독 = 소단원 주소는 작업자가 쟀다(PDF 대역). 남는 것은 실제 프린터 흑백 출력과 폰 카메라 판독 · 학생 로그인 뒤 재생 또는 차시 목록이 열리는지다.",
+    paper: [5],
+  },
   "textbook-lecture-check-choice-layout": {
     verdict: "내부",
     sheet: "textbook",

@@ -317,6 +317,7 @@ const ACTIVE_RULES: readonly Rule[] = [
   { methods: PAGE, path: "/learn/lectures", why: "내 강의 자료" },
   { methods: PAGE, path: STUDENT_PASSWORD_PAGE, why: "비밀번호 바꾸기 화면" },
   { methods: PAGE, path: "/learn/watch/{id}", why: "재생 화면" },
+  { methods: PAGE, path: "/learn/l/{id}", why: "학생 강의 QR" },
   {
     methods: PAGE,
     path: "/learn/math-srs",
@@ -436,6 +437,16 @@ const ACTIVE_RULES: readonly Rule[] = [
     why: "본인의 강의 시청 증빙",
   },
   { methods: ["POST"], path: "/api/learn/watch", why: "시청 기록" },
+  {
+    methods: ["POST"],
+    path: "/api/learn/l/watch/sessions",
+    why: "강의 QR 시청 세션",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/learn/l/watch/events",
+    why: "강의 QR 시청 증빙",
+  },
   { methods: ["POST"], path: "/api/learn/password", why: "비밀번호 바꾸기" },
   {
     methods: ["POST"],

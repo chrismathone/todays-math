@@ -148,6 +148,7 @@ const quickCreateRequestBase = textbookRequestSchema.extend({
   componentOrder: quickCreateComponentOrderSchema.optional(),
   /** 칸 여섯의 지면 색 — 교재 설정에 저장한다. 없으면 지금 색. */
   theme: textbookThemeSchema.optional(),
+  insertLectureQr: z.boolean().optional(),
   title: textbookTitleSchema
     .transform((title) => title.trim())
     .refine((title) => title.length > 0)

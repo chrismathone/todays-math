@@ -12,13 +12,21 @@ const mock = vi.hoisted(() => ({
   snapshot: vi.fn(),
   conceptVideo: vi.fn(),
   session: vi.fn(),
+  student: vi.fn(),
+  branch: vi.fn(),
+  units: vi.fn(),
 }));
 vi.mock("@/lib/learn/studentRequest", () => ({ requireStudent: mock.gate }));
 vi.mock("@/lib/learn/studentLectures", () => ({
   loadStudentLectureScope: mock.scope,
 }));
 vi.mock("@/lib/db", () => ({
-  db: { lectureWatchSession: { findFirst: mock.session } },
+  db: {
+    lectureWatchSession: { findFirst: mock.session },
+    student: { findUnique: mock.student },
+    branch: { findUnique: mock.branch },
+    unit: { findMany: mock.units },
+  },
 }));
 vi.mock("@/lib/textbook/server/prismaSql", () => ({ textbookDb: {} }));
 vi.mock("@/lib/textbook/studentRead", () => ({
@@ -86,7 +94,7 @@ beforeEach(() => {
   });
   mock.open.mockImplementation(
     async (_student, _id, _video, _context, allowed) =>
-      allowed({ status: "published", unitId: "현재 차시", videoUrl })
+      allowed({ id: _id, status: "published", unitId: "현재 차시", videoUrl })
         ? { id }
         : null,
   );
@@ -99,6 +107,76 @@ beforeEach(() => {
   );
 });
 afterEach(() => vi.unstubAllEnvs());
+
+it("차시 QR은 지점 상한과 현재 게시본을 확인하고 기존 list 세션으로 기록한다", async () => {
+  const code = "J10101";
+  mock.student.mockResolvedValue({
+    name: "학생",
+    branchId: null,
+    class: { name: "수학", branchId: "지점" },
+  });
+  mock.branch.mockResolvedValue({
+    disabledMenus: [],
+    ownerDisabledMenus: ["concept"],
+  });
+  mock.units.mockResolvedValue([
+    {
+      problemCodePrefix: code,
+      conceptLectures: [{ id, videoUrl, status: "published" }],
+    },
+  ]);
+  const open = { lectureCode: code, lectureId: id, providerVideoId: video };
+  expect(
+    (await watchEvidenceRoute(req(open), "lectureQr", "open")).status,
+  ).toBe(200);
+  expect(mock.gate).toHaveBeenCalledWith({ active: true });
+  expect(mock.scope).not.toHaveBeenCalled();
+  expect(mock.open.mock.calls[0]?.[3]).toEqual({ source: "list" });
+  expect(mock.branch).toHaveBeenCalledWith({
+    where: { id: "지점" },
+    select: { disabledMenus: true },
+  });
+
+  const event = {
+    sessionId: id,
+    sequence: 1,
+    kind: "playing",
+    positionMs: 0,
+    playbackRate: 1,
+  };
+  mock.session.mockResolvedValue({ id });
+  mock.record.mockResolvedValue({ sequence: 1, accepted: true, watch: null });
+  expect(
+    (
+      await watchEvidenceRoute(
+        req({ ...event, lectureCode: code }),
+        "lectureQr",
+        "event",
+      )
+    ).status,
+  ).toBe(200);
+  expect(mock.session).toHaveBeenCalledWith({
+    where: { id, studentId: id, lectureId: id, source: "list" },
+    select: { id: true },
+  });
+  expect(mock.record).toHaveBeenCalledWith(id, event, expect.any(Date));
+  mock.units.mockResolvedValue([
+    { problemCodePrefix: code, conceptLectures: [] },
+  ]);
+  expect(
+    (
+      await watchEvidenceRoute(
+        req({ ...event, lectureCode: code }),
+        "lectureQr",
+        "event",
+      )
+    ).status,
+  ).toBe(404);
+  mock.branch.mockResolvedValue({ disabledMenus: ["concept"] });
+  expect(
+    (await watchEvidenceRoute(req(open), "lectureQr", "open")).status,
+  ).toBe(403);
+});
 
 it("스위치가 꺼지면 인가나 저장을 시작하지 않는다", async () => {
   vi.stubEnv("LECTURE_WATCH_EVIDENCE", "");

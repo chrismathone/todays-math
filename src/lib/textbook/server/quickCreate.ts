@@ -85,6 +85,10 @@ import { appendUnitIntro } from "./quickCreate/unitIntro";
 import { coreConceptsForSection } from "../coreConceptBank";
 import { appendIndexes } from "./quickCreate/indexes";
 import { splitLargeAutomaticLesson } from "./quickCreate/lessonSections";
+import {
+  quickCreateLectureQrBlocks,
+  quickCreateLectureQrSource,
+} from "./quickCreate/lectureQrs";
 import { loadQuickCreateAvailability } from "./quickCreate/availability";
 import { quickCreateLectures } from "./lectureChecks";
 import { assembleExchange } from "./exchange";
@@ -244,6 +248,7 @@ export async function createQuickTextbook(
           videoPolicy: "optional",
           studentSolutionPolicy: "never",
           ...(input.theme ? { theme: input.theme } : {}),
+          ...(input.insertLectureQr ? { insertLectureQr: true } : {}),
         });
         await tx.execute(
           `INSERT INTO "textbook" ("id", "user_id", "school_level", "grade", "semester", "volume", "volume_count", "display_code", "title", "updated_at")
@@ -363,6 +368,9 @@ export async function createQuickTextbook(
         };
         appendFrontMatter(ctx);
         orderFrontMatter(ctx);
+        const lectureQrSources: NonNullable<
+          ReturnType<typeof quickCreateLectureQrSource>
+        >[] = [];
         for (const unit of units) {
           if (ctx.chapter !== unit.chapter) {
             if (ctx.chapter) appendRest(ctx);
@@ -405,6 +413,8 @@ export async function createQuickTextbook(
           await appendProblemStages(ctx, lesson);
           orderLessonBlocks(ctx, section);
           placeLectureChecks(ctx, lesson, lectures.get(unit.id));
+          const qrSource = quickCreateLectureQrSource(ctx, lesson);
+          if (qrSource) lectureQrSources.push(qrSource);
           splitLargeAutomaticLesson(ctx, section);
           if (!section.blocks.length)
             sections.splice(sections.indexOf(section), 1);
@@ -456,6 +466,20 @@ export async function createQuickTextbook(
           `UPDATE "textbook_edition" SET "outline"=$2::jsonb,"updated_at"=${SQL_NOW} WHERE "id"=$1::uuid`,
           [editionId, JSON.stringify({ units: outline })],
         );
+        if (lectureQrSources.length) {
+          const lectureQrBlocks = await quickCreateLectureQrBlocks(
+            tx,
+            lectureQrSources,
+          );
+          const updated = textbookConfigSchema.parse({
+            ...config,
+            lectureQrBlocks,
+          });
+          await tx.execute(
+            `UPDATE "textbook_edition" SET "config"=$2::jsonb WHERE "id"=$1::uuid`,
+            [editionId, JSON.stringify(updated)],
+          );
+        }
         for (const asset of assets.values())
           await putAsset(tx, actor.id, asset.asset, asset.kind);
         await linkEditionAssets(tx, editionId, actor.id, [...assets.keys()]);

@@ -1,4 +1,5 @@
 import { EDITORIAL_STAGES, type EditorialStage } from "../editorial";
+import { lectureQrSvg } from "@/lib/learn/lectureQrGraphic";
 import { escapeHtml as esc } from "../markdown";
 
 export interface RenderResources {
@@ -50,5 +51,8 @@ export const qrHtml = (
   id: string,
   url: string,
   lecture?: string,
+  kind?: "lesson",
 ) =>
-  `<figure class="tb-qr" data-qr-id="${esc(id)}" data-qr-url="${esc(url)}"><img src="${attrUrl(resources.qrDataUrl(id, url))}" alt="${lecture ? esc(lecture) : "해설 QR"}">${lecture ? "" : "<figcaption>해설 보기</figcaption>"}</figure>`;
+  kind === "lesson"
+    ? `<figure class="tb-qr tb-lesson-qr" data-lecture-qr-url="${esc(url)}">${lectureQrSvg(url)}<figcaption>${esc(lecture ?? "강의 보기")}</figcaption></figure>`
+    : `<figure class="tb-qr" data-qr-id="${esc(id)}" data-qr-url="${esc(url)}"><img src="${attrUrl(resources.qrDataUrl(id, url))}" alt="${lecture ? esc(lecture) : "해설 QR"}">${lecture ? "" : "<figcaption>해설 보기</figcaption>"}</figure>`;

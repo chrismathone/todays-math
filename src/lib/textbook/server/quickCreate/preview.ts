@@ -58,6 +58,10 @@ import { appendErrorCheck } from "./errorCheck";
 import { appendFrontMatter } from "./frontMatter";
 import { appendIndexes } from "./indexes";
 import { splitLargeAutomaticLesson } from "./lessonSections";
+import {
+  quickCreateLectureQrBlocks,
+  quickCreateLectureQrSource,
+} from "./lectureQrs";
 import { appendPreparation } from "./preparation";
 import {
   appendProblemStages,
@@ -286,6 +290,7 @@ export async function previewQuickCreateLesson(
     section: ctx.addSection(first.section, "auto-lesson", []),
     entries: [...coreConceptsForSection(keyOf(first))],
   };
+  let lectureQrBlocks: Record<string, string[]> | undefined;
   if (
     wantsConceptFamily(components) ||
     components.dialogue ||
@@ -301,6 +306,9 @@ export async function previewQuickCreateLesson(
     await appendProblemStages(ctx, lesson);
     orderLessonBlocks(ctx, lesson.section);
     placeLectureChecks(ctx, lesson, lectures.get(first.id));
+    const qrSource = quickCreateLectureQrSource(ctx, lesson);
+    if (qrSource)
+      lectureQrBlocks = await quickCreateLectureQrBlocks(sql, [qrSource]);
     splitLargeAutomaticLesson(ctx, lesson.section);
     if (!lesson.section.blocks.length)
       sections.splice(sections.indexOf(lesson.section), 1);
@@ -356,6 +364,9 @@ export async function previewQuickCreateLesson(
       videoPolicy: "optional",
       studentSolutionPolicy: "never",
       ...(input.theme ? { theme: input.theme } : {}),
+      ...(input.insertLectureQr
+        ? { insertLectureQr: true, lectureQrBlocks }
+        : {}),
     }),
     edition: {
       editionId,

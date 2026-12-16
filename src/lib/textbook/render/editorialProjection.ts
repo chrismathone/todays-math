@@ -4,6 +4,7 @@ import type {
   TextbookEditorialStage,
 } from "./model";
 import { ACTIVITY_LABELS } from "../activities";
+import { lectureQrUrl } from "@/lib/learn/lectureQrPaths";
 import type { TextbookActivity } from "@/contracts/textbookSemantic.contract";
 
 const ACTIVITY_STAGE: Record<TextbookActivity, TextbookEditorialStage> = {
@@ -48,6 +49,7 @@ const MEMORY_COPY = {
 function semanticProjection(
   section: RenderSection,
   enabledActivities?: readonly TextbookActivity[],
+  lectureQrBlocks?: Readonly<Record<string, string[]>>,
 ): RenderSection {
   const source = section.blocks.filter(
     (block) => block.sourceBlockId !== "section-heading",
@@ -131,6 +133,10 @@ function semanticProjection(
       continue;
     }
     if (activity && activity !== current) {
+      const qrCodes =
+        activity === "conceptBlankTest"
+          ? lectureQrBlocks?.[block.sourceBlockId]
+          : undefined;
       const previous = blocks.at(-1);
       const firstQuestion =
         block.kind === "text" && /^### /.test(block.markdown)
@@ -156,6 +162,7 @@ function semanticProjection(
           unitKey: section.unitKey,
           sectionKey: section.sectionKey,
           kind: "heading",
+          ...(qrCodes ? { lectureQrUrl: lectureQrUrl(qrCodes) } : {}),
           editorialStage: stage,
           semantic: { ...semantic!, node: undefined },
           title:
@@ -339,13 +346,14 @@ function blockStage(
 export function projectEditorialSection(
   section: RenderSection,
   enabledActivities?: readonly TextbookActivity[],
+  lectureQrBlocks?: Readonly<Record<string, string[]>>,
 ): RenderSection {
   if (
     section.blocks.some((block) => block.semantic) &&
     (section.templateKey.startsWith("auto-") ||
       section.templateKey.startsWith("reference-"))
   )
-    return semanticProjection(section, enabledActivities);
+    return semanticProjection(section, enabledActivities, lectureQrBlocks);
   if (section.templateKey !== "auto-lesson") {
     const editorialStage =
       section.templateKey === "rest"

@@ -2,6 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { dataResponseSchema } from "@/contracts/common.contract";
 import {
+  lectureQrWatchEventSchema,
+  lectureQrWatchOpenSchema,
   lectureWatchOpenSchema,
   qrWatchOpenSchema,
   watchEventSchema,
@@ -27,6 +29,7 @@ import { studentTextbookRoute } from "@/lib/textbook/studentRoutes";
 import { textbookDb } from "@/lib/textbook/server/prismaSql";
 import { crossSiteError, noStore } from "./accountRoutes";
 import { lectureOpenToStudent } from "./lectureAccess";
+import { loadLectureQrLessons, loadLectureQrStudent } from "./lectureQr.server";
 import { loadStudentLectureScope } from "./studentLectures";
 import { requireStudent } from "./studentRequest";
 import { watchEvidenceEnabled } from "./watchEvidenceEnabled";
@@ -153,33 +156,97 @@ async function handleEvent(request: Request, qr: boolean, now: Date) {
       if (!scope || !lecture || !scope.progressUnitIds.has(lecture.unitId))
         return notFoundError("강의");
     }
-    try {
-      const result = await saveWatchEvent(studentId, input.data, now);
-      return result
-        ? jsonOk(receiptSchema, { data: result })
-        : notFoundError("시청 세션");
-    } catch (error) {
-      if (error instanceof WatchConflict)
-        return jsonError("CONFLICT", error.message, 409, {
-          expectedSequence: error.expectedSequence,
-        });
-      throw error;
-    }
+    return recordWatchEvent(studentId, input.data, now);
   }
   if (qr) return studentTextbookRoute(request, record);
   const gate = await requireStudent({ active: true, menu: "lectures" });
   return gate.response ?? record(gate.student.studentId);
 }
 
+async function recordWatchEvent(
+  studentId: string,
+  event: z.infer<typeof watchEventSchema>,
+  now: Date,
+) {
+  try {
+    const result = await saveWatchEvent(studentId, event, now);
+    return result
+      ? jsonOk(receiptSchema, { data: result })
+      : notFoundError("시청 세션");
+  } catch (error) {
+    if (error instanceof WatchConflict)
+      return jsonError("CONFLICT", error.message, 409, {
+        expectedSequence: error.expectedSequence,
+      });
+    throw error;
+  }
+}
+
+async function handleLectureQrWatch(
+  request: Request,
+  kind: "open" | "event",
+  now: Date,
+) {
+  const gate = await requireStudent({ active: true });
+  if (gate.response) return gate.response;
+  const { studentId } = gate.student;
+  if (!(await loadLectureQrStudent(studentId)))
+    return jsonError(
+      "FORBIDDEN",
+      "소속 지점에서 강의 이용이 제한되어 있습니다.",
+      403,
+    );
+
+  const body = await readBody(request);
+  if (kind === "open") {
+    const input = lectureQrWatchOpenSchema.safeParse(body);
+    if (!input.success) return validationError(input.error);
+    const { lectureCode, lectureId, providerVideoId } = input.data;
+    const [lesson] = await loadLectureQrLessons([lectureCode]);
+    const chosen = lesson?.lecture;
+    if (chosen?.id !== lectureId) return notFoundError("강의");
+    const session = await openWatchSession(
+      studentId,
+      lectureId,
+      providerVideoId,
+      { source: "list" },
+      (lecture) => lecture.id === chosen.id,
+      now,
+    );
+    return session
+      ? jsonOk(openedSchema, { data: session })
+      : notFoundError("강의");
+  }
+  const input = lectureQrWatchEventSchema.safeParse(body);
+  if (!input.success) return validationError(input.error);
+  const { lectureCode, ...event } = input.data;
+  const [lesson] = await loadLectureQrLessons([lectureCode]);
+  if (!lesson?.lecture) return notFoundError("강의");
+  const session = await db.lectureWatchSession.findFirst({
+    where: {
+      id: event.sessionId,
+      studentId,
+      lectureId: lesson.lecture.id,
+      source: "list",
+    },
+    select: { id: true },
+  });
+  return session
+    ? recordWatchEvent(studentId, event, now)
+    : notFoundError("시청 세션");
+}
+
 export async function watchEvidenceRoute(
   request: Request,
-  qr: boolean,
+  qr: boolean | "lectureQr",
   kind: "open" | "event",
 ) {
   const now = new Date();
   if (!watchEvidenceEnabled()) return noStore(notFoundError("시청 기록"));
   if (!sameOriginMutation(request)) return noStore(crossSiteError());
   return noStore(
-    await (kind === "open" ? handleSession : handleEvent)(request, qr, now),
+    await (qr === "lectureQr"
+      ? handleLectureQrWatch(request, kind, now)
+      : (kind === "open" ? handleSession : handleEvent)(request, qr, now)),
   );
 }

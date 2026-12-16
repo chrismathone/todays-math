@@ -14,7 +14,12 @@ import {
   renderTextbookMarkdown as md,
 } from "../markdown";
 import type { TextbookRenderModel } from "../model";
-import { editorialImage, progressHtml, type RenderResources } from "./shared";
+import {
+  editorialImage,
+  progressHtml,
+  qrHtml,
+  type RenderResources,
+} from "./shared";
 
 export function renderUnitIntroHtml(
   block: Extract<EditorialBlock, { kind: "unit-intro" }>,
@@ -60,7 +65,10 @@ export function renderHeadingHtml(
             sourceProgressTab(block, stage),
           )
       : progressHtml(stage, block.progressSteps, block.semantic?.activity);
-  return `<section class="tb-stage-heading"><header class="tb-stage-head"><div class="tb-kicker">${esc(sourceStageLabel(block, stage))}</div><h2 class="tb-section-heading">${esc(block.title)}</h2>${block.continuedPage ? '<small class="tb-continuation-label" data-continuation>계속</small>' : ""}<p class="tb-stage-subtitle">${esc(heading.subtitle ?? meta.subtitle)}</p>${number.trim() ? `<span class="tb-stage-number" aria-hidden="true">${esc(number)}</span>` : ""}${stage === "rest" ? `<figure class="tb-rest-sprout">${editorialImage(resources, "learning-sprout.png", "책에서 자라는 배움의 새싹")}</figure>` : ""}</header>${progress}</section>`;
+  const qr = block.lectureQrUrl
+    ? qrHtml(resources, block.id, block.lectureQrUrl, "강의 보기", "lesson")
+    : "";
+  return `<section class="tb-stage-heading"><header class="tb-stage-head${qr ? " tb-stage-head-lecture-qr" : ""}"><div class="tb-kicker">${esc(sourceStageLabel(block, stage))}</div><h2 class="tb-section-heading">${esc(block.title)}</h2>${block.continuedPage ? '<small class="tb-continuation-label" data-continuation>계속</small>' : ""}<p class="tb-stage-subtitle">${esc(heading.subtitle ?? meta.subtitle)}</p>${number.trim() ? `<span class="tb-stage-number" aria-hidden="true">${esc(number)}</span>` : ""}${qr}${stage === "rest" ? `<figure class="tb-rest-sprout">${editorialImage(resources, "learning-sprout.png", "책에서 자라는 배움의 새싹")}</figure>` : ""}</header>${progress}</section>`;
 }
 
 function unitHeading(

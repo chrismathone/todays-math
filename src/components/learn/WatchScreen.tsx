@@ -9,6 +9,7 @@ import type { ConceptLectureForStudent } from "@/contracts/conceptLecture.contra
 import type {
   LearnLectureDetail,
   LearnLectureList,
+  LearnStudent,
 } from "@/contracts/studentAccount.contract";
 import { nextLectureAfter, watchState } from "@/lib/learn/lectureGroups";
 
@@ -24,6 +25,50 @@ function seekNote(progress: WatchProgress): string {
   if (progress.maxWatched > 0)
     return `앞으로 감기는 본 곳(${mmss(progress.maxWatched)})까지만 됩니다. 뒤로 감기와 배속은 됩니다.`;
   return "처음부터 봅니다. 앞으로 감기는 본 곳까지만 됩니다.";
+}
+
+export function LectureQrWatchScreen({
+  lecture,
+  student,
+  code,
+  context,
+  evidence,
+}: {
+  lecture: ConceptLectureForStudent;
+  student: LearnStudent;
+  code: string;
+  context: string;
+  evidence: boolean;
+}) {
+  const [watch, setWatch] = useState(lecture.watch);
+  const state = watchState(watch);
+  return (
+    <div className={s.column} data-student-module-content="watch">
+      <LearnTopBar student={student} />
+      <main className={`${s.body} ${s.watchBody} ${s.qrWatchBody}`}>
+        <Link href="/learn" className={s.back}>
+          ‹ 학습 홈
+        </Link>
+        <LecturePlayer
+          lecture={lecture}
+          lectureQr={{ code, evidence }}
+          onWatched={setWatch}
+        />
+        <div className={s.watchHeading}>
+          <h1 className={s.titleLine}>{lecture.title}</h1>
+          <span className={s.meta}>
+            {context} · {mmss(lecture.seconds)}
+            {evidence && (
+              <>
+                {" "}
+                · <span className={s[state.key]}>{state.label}</span>
+              </>
+            )}
+          </span>
+        </div>
+      </main>
+    </div>
+  );
 }
 
 /**

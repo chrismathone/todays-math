@@ -298,8 +298,16 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 179: textbook-three-editions-teacher-20261209 — 학생용·교사용 대응 지면.
     // 180·181: elem-factor-figures · elem-division-frame (2026-12-09).
     // 182: textbook-three-editions-solutions-20261209 — H2 별책.
-    // 198: 강의 확인 문제의 번호 보기와 〈보기〉 상자. 앞서 추가한 강의 지면 8항목도 합계에 포함한다.
-    expect(ITEMS.length).toBe(198);
+    // 학생별 배정지와 여분·채점표, 폰 촬영을 한 항목으로 확인한다.
+    // 강의 확인 문제 8개 · 번호 보기와 〈보기〉 상자 · 자유 개념 백지 QR을 포함한다.
+    expect(ITEMS.length).toBe(199);
+    expect(ITEMS).toContainEqual(
+      expect.objectContaining({
+        id: "textbook-lecture-qr-free-recall",
+        status: "대기",
+        changedOn: "2026-12-16",
+      }),
+    );
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-assigned-print",

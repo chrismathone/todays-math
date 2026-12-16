@@ -110,6 +110,7 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET|HEAD /learn/lectures",
       "GET|HEAD /learn/password",
       "GET|HEAD /learn/watch/{id}",
+      "GET|HEAD /learn/l/{id}",
       "GET|HEAD /learn/math-srs",
       "GET|HEAD /learn/math-srs/algebra",
       "GET|POST /api/learn/math-srs/course",
@@ -137,6 +138,8 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "POST /api/learn/textbook/watch/sessions",
       "POST /api/learn/textbook/watch/events",
       "POST /api/learn/watch",
+      "POST /api/learn/l/watch/sessions",
+      "POST /api/learn/l/watch/events",
       "POST /api/learn/password",
       // 학생 화면에서 난 오류도 모은다(원장님 2026-09-22) — 보내기 하나뿐, 읽는 것은 없다
       "POST /api/logs/client",

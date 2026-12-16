@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UNIT_CODE_PATTERN } from "./problemCode.contract";
 
 export const watchKindSchema = z.enum([
   "playing",
@@ -26,6 +27,15 @@ export const lectureWatchOpenSchema = z.strictObject({
 export const qrWatchOpenSchema = z.strictObject({
   slug: z.string().regex(/^[A-Za-z0-9_-]{16,100}$/),
   providerVideoId: z.string().min(1).max(100),
+});
+const lectureCodeSchema = z.string().regex(new RegExp(UNIT_CODE_PATTERN));
+export const lectureQrWatchOpenSchema = z.strictObject({
+  lectureCode: lectureCodeSchema,
+  lectureId: z.uuid(),
+  providerVideoId: z.string().min(1).max(100),
+});
+export const lectureQrWatchEventSchema = watchEventSchema.extend({
+  lectureCode: lectureCodeSchema,
 });
 export const watchIntervalsSchema = z
   .array(z.tuple([z.number().int().min(0), z.number().int().positive()]))

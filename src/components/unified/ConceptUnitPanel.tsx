@@ -11,6 +11,7 @@
  * - «AI 보충 강의» 고지는 이 화면에만(D-124 ⑹).
  */
 import { useContext, useEffect, useRef, useState } from "react";
+import { ConceptLectureQrButton } from "./ConceptLectureQrButton";
 
 import {
   PlayerFactoryContext,
@@ -185,6 +186,14 @@ export default function ConceptUnitPanel({
           ) : unit ? (
             <UnitFlag unit={unit} />
           ) : null}
+          {unit && (
+            <ConceptLectureQrButton
+              key={unit.code}
+              code={unit.code}
+              title={unit.section}
+              published={unit.lectures.published > 0}
+            />
+          )}
         </div>
         {unit && (
           <>

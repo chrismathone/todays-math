@@ -16,6 +16,10 @@ export const RECOVERY_FRAME_CSS = `
 .tb-source-page-footer>.script-continue>strong{background:#edf4e9;color:var(--tb-accent);padding:.4mm 1.5mm;border-radius:2mm;margin-right:auto;font-size:6.8pt}
 .tb-continuation-label{position:absolute;right:22mm;top:0;font-size:7pt;line-height:1.65;color:var(--tb-accent)}
 .tb-recovery .tb-stage-head{min-height:23mm;padding:0 19mm 0 0}.tb-recovery .tb-kicker{line-height:1.65}.tb-recovery .tb-section-heading{letter-spacing:-1.35px}.tb-recovery .tb-progress{margin-top:3mm;line-height:1.65}.tb-recovery .tb-stage-number{letter-spacing:-3px}
+.tb-stage-heading .tb-stage-head.tb-stage-head-lecture-qr{min-height:25mm;padding-right:47mm}
+.tb-stage-head-lecture-qr .tb-stage-number{right:24mm}
+.tb-stage-head-lecture-qr .tb-lesson-qr{position:absolute;top:0;right:0;width:20mm;margin:0}
+.tb-lesson-qr svg{display:block;width:20mm;height:20mm}
 .tb-recovery.tb-stage-concept .tb-stage-head{min-height:25mm;padding-right:29mm}.tb-recovery.tb-stage-concept .tb-section-heading{font-size:23pt}.tb-recovery.tb-stage-recall .tb-stage-head{min-height:22mm}
 .tb-recovered .tb-header{top:10mm;height:6mm;border:0;padding:0;align-items:center}.tb-recovered .tb-running-context small{display:inline}
 .tb-recovery.tb-stage-opening .tb-stage-head{min-height:25mm;padding:3.5mm 22mm 3.5mm 5mm;border-left:1.5pt solid var(--tb-accent)}

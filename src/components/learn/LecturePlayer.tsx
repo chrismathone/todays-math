@@ -52,15 +52,19 @@ export function LecturePlayer({
   onProgress,
   onWatched,
   evidenceSource,
+  lectureQr,
 }: {
   lecture: ConceptLectureForStudent;
   evidenceSource?: "list" | "student_srs";
+  lectureQr?: { code: string; evidence: boolean };
   /** 본 곳(초 단위) · 완료가 바뀌면 — 안내 문구가 쓴다 */
   onProgress?: (progress: WatchProgress) => void;
   /** 서버가 센 시청 기록 — 상태 알약이 쓴다 */
   onWatched?: (watch: Watch) => void;
 }) {
   const createPlayer = useContext(PlayerFactoryContext);
+  const qrCode = lectureQr?.code;
+  const qrEvidence = lectureQr?.evidence;
   const initialMax = lecture.watch?.maxSeconds ?? 0;
   const initialCompleted = lecture.watch?.completed ?? false;
 
@@ -120,7 +124,7 @@ export function LecturePlayer({
 
   /** 새로 본 곳이 있을 때만 보고한다. 실패하면 조용히 되돌린다 — 다음 보고가 다시 보낸다 */
   const report = useEffectEvent(async (keepalive: boolean) => {
-    if (evidenceSource) return;
+    if (evidenceSource || qrCode) return;
     const max = seekRef.current.maxWatched;
     if (max <= reportedRef.current) return;
     const before = reportedRef.current;
@@ -182,7 +186,7 @@ export function LecturePlayer({
   });
 
   const onPlayerEvent = useEffectEvent((event: PlayerEvent) => {
-    if (event === "buffering" && !evidenceSource) return;
+    if (event === "buffering" && !evidenceSource && !qrEvidence) return;
     const current = playerRef.current;
     playbackRef.current = event === "playing";
     if (current && document.visibilityState !== "hidden")
@@ -218,21 +222,28 @@ export function LecturePlayer({
     if (!host) return;
     let alive = true;
     const videoId = parseYouTubeId(lecture.videoUrl);
-    const evidence =
-      evidenceSource && videoId
-        ? createWatchReporter(
-            {
+    const evidenceOpen = !videoId
+      ? null
+      : qrCode && qrEvidence
+        ? {
+            lectureCode: qrCode,
+            lectureId: lecture.id,
+            providerVideoId: videoId,
+          }
+        : evidenceSource
+          ? {
               source: evidenceSource,
               lectureId: lecture.id,
               providerVideoId: videoId,
-            },
-            {
-              onAccepted: (watch) => {
-                if (alive) receiveEvidenceWatch(watch);
-              },
-            },
-          )
-        : null;
+            }
+          : null;
+    const evidence = evidenceOpen
+      ? createWatchReporter(evidenceOpen, {
+          onAccepted: (watch) => {
+            if (alive) receiveEvidenceWatch(watch);
+          },
+        })
+      : null;
     evidenceRef.current = evidence;
     let handle: PlayerHandle | null = null;
     const start = seekRef.current;
@@ -284,6 +295,8 @@ export function LecturePlayer({
     lecture.title,
     attempt,
     evidenceSource,
+    qrCode,
+    qrEvidence,
   ]);
 
   useEffect(() => {
@@ -382,7 +395,7 @@ export function LecturePlayer({
       >
         <div ref={hostRef} className={s.frameHost} />
       </LectureFrame>
-      <div className={s.bar}>
+      <div className={qrCode ? `${s.bar} ${s.qrBar}` : s.bar}>
         <button
           type="button"
           className={s.playButton}
@@ -391,41 +404,45 @@ export function LecturePlayer({
         >
           {playing ? "멈춤" : "재생"}
         </button>
-        <span
-          className={s.track}
-          style={{ "--played": pct(position) } as CSSProperties}
-        >
-          <input
-            type="range"
-            min={0}
-            max={Math.max(1, Math.round(duration))}
-            step={1}
-            value={Math.min(Math.round(position), Math.round(duration))}
-            onChange={(event) => seek(Number(event.target.value))}
-            aria-label="재생 위치"
-            aria-valuetext={`${mmss(position)} / ${mmss(duration)}`}
-            disabled={!ready}
+        {!qrCode && (
+          <span
+            className={s.track}
             style={{ "--played": pct(position) } as CSSProperties}
-          />
-          <i
-            className={s.seen}
-            style={{ left: pct(maxWatched) }}
-            title="본 곳"
-            aria-hidden="true"
-          />
-        </span>
+          >
+            <input
+              type="range"
+              min={0}
+              max={Math.max(1, Math.round(duration))}
+              step={1}
+              value={Math.min(Math.round(position), Math.round(duration))}
+              onChange={(event) => seek(Number(event.target.value))}
+              aria-label="재생 위치"
+              aria-valuetext={`${mmss(position)} / ${mmss(duration)}`}
+              disabled={!ready}
+              style={{ "--played": pct(position) } as CSSProperties}
+            />
+            <i
+              className={s.seen}
+              style={{ left: pct(maxWatched) }}
+              title="본 곳"
+              aria-hidden="true"
+            />
+          </span>
+        )}
         <span className={s.time}>
           {mmss(position)} / {mmss(duration)}
         </span>
-        <button
-          type="button"
-          className={s.rateButton}
-          onClick={cycleRate}
-          disabled={!ready}
-          aria-label={`재생 속도 ${rate}배`}
-        >
-          {rate}×
-        </button>
+        {!qrCode && (
+          <button
+            type="button"
+            className={s.rateButton}
+            onClick={cycleRate}
+            disabled={!ready}
+            aria-label={`재생 속도 ${rate}배`}
+          >
+            {rate}×
+          </button>
+        )}
       </div>
     </div>
   );

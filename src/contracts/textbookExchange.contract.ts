@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UNIT_CODE_PATTERN } from "./problemCode.contract";
 import {
   textbookLectureCheckSchema,
   textbookLecturePlanSchema,
@@ -222,6 +223,17 @@ export const textbookConfigSchema = z
     studentSolutionPolicy: z.enum(["never", "assigned"]).optional(),
     /** 사용자 지면 색(교재 만들기 «구성 확인»). 없으면 지금 색. */
     theme: textbookThemeSchema.optional(),
+    insertLectureQr: z.boolean().optional(),
+    /** First free-recall block of each matched lesson → stable curriculum codes in print order. */
+    lectureQrBlocks: z
+      .record(
+        z.uuid(),
+        z
+          .array(z.string().regex(new RegExp(UNIT_CODE_PATTERN)))
+          .min(1)
+          .max(50),
+      )
+      .optional(),
   })
   .superRefine((config, ctx) => {
     if (config.volume > config.volumeCount)

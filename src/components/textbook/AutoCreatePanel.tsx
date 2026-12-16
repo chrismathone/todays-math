@@ -188,6 +188,7 @@ export function AutoCreatePanel({
   const [components, setComponents] = useState<QuickCreateComponents>(
     RECOMMENDED_COMPONENTS,
   );
+  const [insertLectureQr, setInsertLectureQr] = useState(false);
   const [cast, setCast] = useState({ ...DEFAULT_TEXTBOOK_CAST });
   const [step, setStep] = useState<Step>("scope");
   const [rangeOpen, setRangeOpen] = useState<"start" | "end" | null>(null);
@@ -316,6 +317,7 @@ export function AutoCreatePanel({
     difficulty,
     problemCountPerUnit: problemComponents ? problemCount : 8,
     ...quickCreateSelectionInput(components),
+    ...(insertLectureQr ? { insertLectureQr: true } : {}),
   };
   /**
    * The creation request: the plan, then what step 2 decided. An untouched order or colour sends
@@ -665,6 +667,21 @@ export function AutoCreatePanel({
                 </span>
               </button>
             ))}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={insertLectureQr}
+              className={styles.toggle}
+              onClick={() => setInsertLectureQr((current) => !current)}
+            >
+              <span>
+                <strong>강의 QR 삽입</strong>
+                <small>자유 개념 백지에 게시된 강의 QR을 넣습니다.</small>
+              </span>
+              <span className={styles.switchTrack} aria-hidden="true">
+                <span />
+              </span>
+            </button>
           </div>
         </section>
         {!contentEnabled ? (

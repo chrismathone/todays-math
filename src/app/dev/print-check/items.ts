@@ -185,6 +185,22 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-12-16",
   },
   {
+    id: "textbook-lecture-qr-free-recall",
+    title: "강의 QR 삽입 — 자유 개념 백지 QR 실물 찍기",
+    changed:
+      "자유 개념 백지의 제목 오른쪽 끝에 20mm 강의 QR을 두고 큰 번호를 왼쪽으로 옮겼습니다.",
+    needs:
+      "강의 QR 삽입을 켠 자유 개념 백지 지면 · 게시 강의가 있는 소단원 · 실제 크기 A4",
+    look: "QR이 큰 번호나 제목과 겹치거나 흑백 A4를 폰으로 찍었을 때 강의 주소를 읽지 못하면 불합격입니다. 학생 로그인 후 해당 차시 재생 또는 소단원 차시 목록이 열리는지 확인합니다.",
+    lookFromSource: true,
+    evidence: [
+      "src/lib/textbook/render/blocks/front.ts",
+      "src/lib/textbook/render/recoveryFrameCss.ts",
+    ],
+    status: "대기",
+    changedOn: "2026-12-16",
+  },
+  {
     id: "concept-blank-assigned-print",
     title: "개념 백지 · 학생별 배정지와 여분, 채점표, 폰 촬영",
     changed:

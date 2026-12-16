@@ -1,9 +1,45 @@
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { QuickCreateComponents } from "@/contracts/textbookQuickCreate.contract";
+import { A4 } from "@/lib/textbook/layout/paginate";
 import type { QuickCreateConceptFormat } from "./quickCreateComponentList";
 import s from "./QuickCreateMiniPage.module.css";
 
 type Component = keyof QuickCreateComponents;
+
+/** The QR-bearing thumbnail uses the same composed heading and SVG as the large view. */
+export function QuickCreateQrMiniPage({ html }: { html: string }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const host = frame.current;
+    const content = paper.current;
+    if (!host || !content) return;
+    const fit = () => {
+      content.style.zoom = String(
+        host.clientWidth / ((A4.widthMm * 96) / 25.4),
+      );
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={frame} className={s.qrPage} aria-hidden="true">
+      <div
+        ref={paper}
+        data-textbook-paper-host
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </div>
+  );
+}
 
 const Line = ({
   w = 100,

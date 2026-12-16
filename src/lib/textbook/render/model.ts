@@ -150,6 +150,7 @@ export type RenderBlock = BlockBase &
         title: string;
         subtitle?: string;
         stageNumber?: string;
+        lectureQrUrl?: string;
       }
     | { kind: "text"; markdown: string }
     | { kind: "image"; assetId: string; caption: string | null }
@@ -707,6 +708,9 @@ export function createTextbookRenderModel(
               ),
             ),
           ],
+          variant !== "answers" && exchange.config.insertLectureQr
+            ? exchange.config.lectureQrBlocks
+            : undefined,
         ),
       ),
     ),

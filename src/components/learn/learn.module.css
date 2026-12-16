@@ -446,6 +446,38 @@
   cursor: not-allowed;
   color: var(--s-ctl);
 }
+.qrBar button.playButton {
+  min-width: 64px;
+  min-height: 44px;
+}
+.qrBar .time {
+  margin-inline-start: auto;
+}
+.qrWatchBody {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+}
+.qrInfo {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.qrLessonList {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.qrLessonList li > span,
+.qrLessonList li > a {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.qrLessonList li > span {
+  color: var(--s-muted);
+}
 .track {
   position: relative;
   flex: 1;
