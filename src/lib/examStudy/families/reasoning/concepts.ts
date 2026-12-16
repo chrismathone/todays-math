@@ -1279,6 +1279,24 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-05-05-c5",
       "m2-05-05-c6",
     ],
+    "reasoning-m2-lower-isosceles-shared-base-angles": [
+      "m2-05-01-c7",
+      "m2-05-01-c8",
+    ],
+    "reasoning-m2-lower-isosceles-parallel-trim": [
+      "m2-05-01-c7",
+      "m2-05-01-c9",
+    ],
+    "reasoning-m2-lower-right-congruence-cable-stations": [
+      "m2-05-02-c1",
+      "m2-05-02-c5",
+    ],
+    "reasoning-m2-lower-parallelogram-split-perimeters": [
+      "m2-05-06-c6",
+    ],
+    "reasoning-m2-lower-parallelogram-diagonal-angle-records": [
+      "m2-05-06-c4",
+    ],
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,

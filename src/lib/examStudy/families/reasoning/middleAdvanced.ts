@@ -23,6 +23,11 @@ import { polynomialTransfer } from "./m2Phase2Written/polynomialTransfer";
 import { removeHighestTerm } from "./m2Phase2Written/removeHighestTerm";
 import { overtakeBetweenMarkers } from "./m2Phase2Written/overtakeBetweenMarkers";
 import { trapezoidCutTolerance } from "./m2Phase2Written/trapezoidCutTolerance";
+import { isoscelesSharedBase } from "./m2Phase2Written/isoscelesSharedBase";
+import { isoscelesParallelTrim } from "./m2Phase2Written/isoscelesParallelTrim";
+import { rightCableStations } from "./m2Phase2Written/rightCableStations";
+import { parallelogramSplitPerimeters } from "./m2Phase2Written/parallelogramSplitPerimeters";
+import { parallelogramDiagonalAngleRecords } from "./m2Phase2Written/parallelogramDiagonalAngleRecords";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
@@ -58,4 +63,9 @@ export const m2Phase2WrittenFamilies = [
   removeHighestTerm,
   overtakeBetweenMarkers,
   trapezoidCutTolerance,
+  isoscelesSharedBase,
+  isoscelesParallelTrim,
+  rightCableStations,
+  parallelogramSplitPerimeters,
+  parallelogramDiagonalAngleRecords,
 ];
