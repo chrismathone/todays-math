@@ -148,6 +148,7 @@ function compile(source: Sources) {
     ...source.m2BasicLinearFunction,
     ...source.m2BasicLinearProperties,
     ...source.m2BasicParallelogramCriteria,
+    ...source.m2BasicTriangleSimilarity,
     ...source.m2BasicVariedSystems,
     ...source.m2BasicSpecialSystems,
     ...source.m2BasicGraphSystems,
