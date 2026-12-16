@@ -279,14 +279,27 @@ const cases: {
     expectedLines: 2,
   },
   {
-    name: "분수와 문장이 든 서술형",
+    name: "텍스트 크기 분수와 문장이 든 서술형",
+    block: {
+      ...problem,
+      teacherAnswer:
+        String.raw`먼저 $\frac{1}{2}$를 구합니다.` +
+        "\n\n다음 자리도 계산합니다.",
+    },
+    expectedLines: 2,
+  },
+  {
+    name: "표시 크기 분수와 문장이 여러 줄인 서술형",
     block: {
       ...problem,
       teacherAnswer:
         String.raw`먼저 $\dfrac{1}{2}$를 구합니다.` +
-        "\n\n다음 자리도 계산합니다.",
+        "\n" +
+        String.raw`이어서 $\displaystyle\frac{3}{4}$를 구합니다.`,
+      layout: { ...problem.layout, preferredWorkLines: 3 },
     },
-    expectedLines: 2,
+    expectedLines: 3,
+    tall: true,
   },
   {
     name: "둘째 줄에 분수가 든 서술형",
@@ -317,9 +330,7 @@ async function answerInk(page: Page, name: string) {
       ".tb-blank,.tb-work-area,.tb-lecture-work",
     )!;
     const rect = container.getBoundingClientRect();
-    const math = answer
-      .querySelector("[data-textbook-math]")
-      ?.getBoundingClientRect();
+    const answerRect = answer.getBoundingClientRect();
     const rules = Array.from(
       container.querySelectorAll(
         ".tb-work-line,.tb-write-line,.tb-lecture-work-line",
@@ -329,17 +340,13 @@ async function answerInk(page: Page, name: string) {
     return {
       left: rect.left,
       right: rect.right,
-      top: Math.min(rect.top, answer.getBoundingClientRect().top - 16),
-      ...(math
-        ? {
-            math: {
-              left: math.left,
-              right: math.right,
-              top: math.top,
-              bottom: math.bottom,
-            },
-          }
-        : {}),
+      top: Math.min(rect.top, answerRect.top - 16),
+      answer: {
+        left: answerRect.left,
+        right: answerRect.right,
+        top: answerRect.top,
+        bottom: answerRect.bottom,
+      },
       rules: rules.map((line) => {
         const bottom = line.getBoundingClientRect().bottom;
         return [
@@ -360,28 +367,24 @@ async function answerInk(page: Page, name: string) {
     .raw()
     .toBuffer({ resolveWithObject: true });
   const scale = info.width / page.viewport()!.width;
-  const coveredRules = geometry.math
-    ? geometry.rules.filter(([y, bottom]) => {
-        const math = geometry.math!;
-        if (y <= math.top || bottom >= math.bottom) return false;
-        const row = Math.floor(((y + bottom) * scale) / 2);
-        const isRule = (x: number) => {
-          const at = (row * info.width + x) * info.channels;
-          return (
-            data[at] === 191 && data[at + 1] === 205 && data[at + 2] === 189
-          );
-        };
-        if (!isRule(Math.round((geometry.right - 2) * scale))) return false;
-        for (
-          let x = Math.ceil(math.left * scale) + 1;
-          x < Math.floor(math.right * scale) - 1;
-          x++
-        ) {
-          if (isRule(x)) return false;
-        }
-        return true;
-      })
-    : [];
+  const coveredRules = geometry.rules.filter(([y, bottom]) => {
+    const answer = geometry.answer;
+    if (y <= answer.top || bottom >= answer.bottom) return false;
+    const row = Math.floor(((y + bottom) * scale) / 2);
+    const isRule = (x: number) => {
+      const at = (row * info.width + x) * info.channels;
+      return data[at] === 191 && data[at + 1] === 205 && data[at + 2] === 189;
+    };
+    if (!isRule(Math.round((geometry.right - 2) * scale))) return false;
+    for (
+      let x = Math.ceil(answer.left * scale) + 1;
+      x < Math.floor(answer.right * scale) - 1;
+      x++
+    ) {
+      if (isRule(x)) return false;
+    }
+    return true;
+  });
   const ink: { top: number; bottom: number }[] = [];
   for (
     let y = Math.max(0, Math.floor(geometry.top * scale));
@@ -489,7 +492,11 @@ describe("교사용 답 글과 쓰기 줄", () => {
       );
       if (tall) {
         expect(coveredRules.length).toBeGreaterThan(0);
-        expect(crosses, JSON.stringify({ rules, ink })).toEqual(coveredRules);
+        expect(crosses.length).toBeGreaterThan(0);
+        expect(
+          crosses.filter((rule) => !coveredRules.includes(rule)),
+          JSON.stringify({ rules, ink }),
+        ).toEqual([]);
         return;
       }
       expect(crosses, JSON.stringify({ rules, ink })).toEqual([]);

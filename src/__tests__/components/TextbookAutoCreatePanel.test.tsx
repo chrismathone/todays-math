@@ -129,13 +129,19 @@ function chooseCast(choose: () => void) {
   choose();
   fireEvent.click(screen.getByRole("button", { name: "닫기" }));
 }
+const LECTURE_QR_SWITCH = /^강의 QR 삽입/;
+function componentSwitches() {
+  const lectureQr = screen.getByRole("switch", { name: LECTURE_QR_SWITCH });
+  return screen
+    .getAllByRole("switch")
+    .filter((control) => control !== lectureQr);
+}
 function enableAllComponents() {
-  const controls = screen.getAllByRole("switch");
+  const controls = componentSwitches();
   expect(controls).toHaveLength(28);
   for (const control of controls)
     if (control.getAttribute("aria-checked") !== "true")
       fireEvent.click(control);
-  return controls;
 }
 
 describe("simple textbook creation", () => {
@@ -144,6 +150,9 @@ describe("simple textbook creation", () => {
     const onCreated = vi.fn(async () => {});
     render(<AutoCreatePanel api={client} onCreated={onCreated} />);
     await loaded();
+    expect(
+      screen.getByRole("switch", { name: LECTURE_QR_SWITCH }),
+    ).toHaveAttribute("aria-checked", "false");
     expect(
       screen.getByText(
         "선택한 난이도의 사용 가능한 문제 수는 만들 때 확인합니다.",
@@ -230,7 +239,7 @@ describe("simple textbook creation", () => {
       const onCreated = vi.fn(async () => {});
       render(<AutoCreatePanel api={client} onCreated={onCreated} />);
       await loaded();
-      const controls = enableAllComponents();
+      enableAllComponents();
       const count = screen.getByRole("spinbutton", {
         name: "소단원당 최대 문제 수",
       });
@@ -283,7 +292,8 @@ describe("simple textbook creation", () => {
       expect(
         screen.queryByRole("button", { name: "이전" }),
       ).not.toBeInTheDocument();
-      for (const control of screen.getAllByRole("switch"))
+      const controls = componentSwitches();
+      for (const control of controls)
         expect(control).toHaveAttribute("aria-checked", "true");
       expect(controls).toHaveLength(28);
       expect(
@@ -447,7 +457,7 @@ describe("simple textbook creation", () => {
   it("prevents creating an empty manuscript when every component is off", async () => {
     render(<AutoCreatePanel api={api()} onCreated={async () => {}} />);
     await loaded();
-    for (const control of screen.getAllByRole("switch"))
+    for (const control of componentSwitches())
       if (control.getAttribute("aria-checked") === "true")
         fireEvent.click(control);
     expect(screen.getByRole("button", { name: NEXT_REVIEW })).toBeDisabled();

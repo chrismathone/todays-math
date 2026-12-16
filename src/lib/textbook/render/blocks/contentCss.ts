@@ -14,8 +14,10 @@ const WRITE_PITCH = "7mm";
 const C = '.tb-source-fragments[data-source-kind^="concept"]';
 const RULED_ANSWER =
   ":is(.tb-work-area,.tb-blank-sentence,.tb-lecture-work):has(:is(.tb-work-line,.tb-write-line,.tb-lecture-work-line))>.tb-teacher-answer";
-const TALL_ANSWER =
-  ":has(.katex-display,.mfrac .mfrac,.sqrt .mfrac,.mtable),.tb-lecture-work>.tb-teacher-answer:has(.mfrac)";
+// KaTeX marks compact fraction operands with mtight. The fraction bar is a sibling of the operands.
+const DISPLAY_FRACTION =
+  ".mfrac>.vlist-t>.vlist-r>.vlist>span>.pstrut+:not(.mtight,.frac-line)";
+const TALL_ANSWER = `:has(.katex-display,.mfrac .mfrac,.sqrt .mfrac,.mtable,${DISPLAY_FRACTION}),.tb-lecture-work>.tb-teacher-answer:has(.mfrac)`;
 
 export const TEXTBOOK_CONTENT_CSS = `
 .tb-work-area{display:block;margin-top:2mm}.tb-work-lines{width:100%;padding:0;background:none}.tb-work-line{height:${WRITE_PITCH};border-bottom:${RULE};background:none}
@@ -36,10 +38,10 @@ ${RULED_ANSWER} :is(ul,ol,blockquote){margin-block:0}
 ${RULED_ANSWER}:not(${TALL_ANSWER}) [data-textbook-math]:has(.mfrac){
   display:inline-grid;block-size:0;align-content:center;vertical-align:calc(var(--tb-answer-pitch)/2 - 2.3mm)
 }
-/* A formula taller than one interval keeps its natural size and flow. The paper behind
-   the formula keeps a rule from cutting through its notation. */
-${RULED_ANSWER}:is(${TALL_ANSWER}){top:0;line-height:var(--tb-overflow-leading,1.5)}
-${RULED_ANSWER}:is(${TALL_ANSWER}) [data-textbook-math]{display:inline-block;background:#fff}
+/* Tall answers keep their natural flow. Back the answer with paper up to its longest
+   line so a writing rule cannot cut through a formula or its surrounding prose. */
+${RULED_ANSWER}:is(${TALL_ANSWER}){top:0;line-height:var(--tb-overflow-leading,1.5);width:fit-content;max-width:100%;background:#fff}
+${RULED_ANSWER}:is(${TALL_ANSWER}) [data-textbook-math]{display:inline-block}
 .tb-problem-main{min-width:0}.tb-problem-has-qr>.tb-problem-main{display:grid;grid-template-columns:minmax(0,1fr) 24mm;column-gap:3mm;align-items:start}.tb-problem-main>.tb-qr{margin:0;align-self:start}
 .tb-problem[data-example-role] .tb-problem-head>span:first-of-type{margin-left:auto}
 .tb-memory{padding:0 0 3mm;border-bottom:.65pt solid var(--tb-light)}
