@@ -126,7 +126,7 @@ describe("단원 도입 원고 — 72개 대단원", () => {
     }
   });
 
-  it("소단원과 개념 ID가 교육과정·정적 원고·핵심 은행 1,657장과 같다", () => {
+  it("소단원과 개념 ID가 교육과정·정적 원고·핵심 은행 1,657장과 같다", async () => {
     const sections = unitOpenings().flatMap((opening) =>
       opening.sections.map((section) => ({ opening, section })),
     );
@@ -134,7 +134,7 @@ describe("단원 도입 원고 — 72개 대단원", () => {
       catalogue.map((section) => section.key),
     );
     for (const { opening, section } of sections) {
-      const script = conceptScriptFor(section.key);
+      const script = await conceptScriptFor(section.key);
       expect(script?.conceptIds).toEqual(section.conceptIds);
       expect(
         coreConceptsForSection(section.key).map((card) => card.id),
@@ -191,7 +191,7 @@ describe("단원 도입 원고 — 72개 대단원", () => {
     );
   });
 
-  it("학기가 대단원 번호·정적 원고와 같고 14개 학년·학기를 모두 덮는다", () => {
+  it("학기가 대단원 번호·정적 원고와 같고 14개 학년·학기를 모두 덮는다", async () => {
     for (const opening of unitOpenings()) {
       const number = isMiddle(opening)
         ? Number(/^(\d+)\./.exec(opening.chapter)?.[1])
@@ -200,7 +200,9 @@ describe("단원 도입 원고 — 72개 대단원", () => {
         isMiddle(opening) ? (number <= 4 ? 1 : 2) : number,
       );
       for (const section of opening.sections)
-        expect(conceptScriptFor(section.key)?.semester).toBe(opening.semester);
+        expect((await conceptScriptFor(section.key))?.semester).toBe(
+          opening.semester,
+        );
     }
     const coverage = conceptScriptSemesterCoverage();
     expect(coverage).toHaveLength(14);

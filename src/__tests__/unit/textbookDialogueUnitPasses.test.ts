@@ -80,20 +80,22 @@ const deps: QuickCreateDependencies = {
     await linkEditionAssets(tx, scope.editionId, scope.userId, [portraitId]);
     return {
       assetIds: [portraitId],
-      dialogueForSection: (sectionKey) =>
-        (conceptScriptForCast(sectionKey, {})?.dialogue ?? []).map((turn) => ({
-          speakerId:
-            turn.role === "teacher"
-              ? scope.cast.teacherId
-              : turn.role === "student1"
-                ? scope.cast.student1Id
-                : scope.cast.student2Id,
-          portraitAssetId: portraitId,
-          ...textbookDialogueSeat(turn.role),
-          expression: turn.expression,
-          markdown: turn.markdown,
-          ...(turn.presentation ? { presentation: turn.presentation } : {}),
-        })),
+      dialogueForSection: async (sectionKey) =>
+        ((await conceptScriptForCast(sectionKey, {}))?.dialogue ?? []).map(
+          (turn) => ({
+            speakerId:
+              turn.role === "teacher"
+                ? scope.cast.teacherId
+                : turn.role === "student1"
+                  ? scope.cast.student1Id
+                  : scope.cast.student2Id,
+            portraitAssetId: portraitId,
+            ...textbookDialogueSeat(turn.role),
+            expression: turn.expression,
+            markdown: turn.markdown,
+            ...(turn.presentation ? { presentation: turn.presentation } : {}),
+          }),
+        ),
       restForUnit: () => null,
     };
   },

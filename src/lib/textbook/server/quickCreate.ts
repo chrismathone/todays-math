@@ -442,7 +442,7 @@ export async function createQuickTextbook(
           };
           appendPreparation(ctx, lesson);
           appendErrorCheck(ctx, lesson);
-          appendConceptAndRecall(ctx, lesson);
+          await appendConceptAndRecall(ctx, lesson);
           await prependConceptFormat(ctx, lesson);
           await appendProblemStages(ctx, lesson);
           orderLessonBlocks(ctx, section);

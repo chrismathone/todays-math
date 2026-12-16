@@ -124,14 +124,14 @@ export function memoryActivityBlocks(input: {
     });
 }
 
-export function additionalConceptActivities(input: {
+export async function additionalConceptActivities(input: {
   entries: readonly ConceptEntry[];
   questionEntries?: readonly ConceptEntry[];
   sectionKey: string;
   checkQuestions?: readonly string[];
   conceptKey: string;
   components: QuickCreateComponents;
-}): ManuscriptBlock[] {
+}): Promise<ManuscriptBlock[]> {
   const { entries, components } = input;
   const blocks: ManuscriptBlock[] = [];
   if (components.dialogueCheck) {
@@ -139,8 +139,8 @@ export function additionalConceptActivities(input: {
     // carries a neutral check prompt shared with legacy material.
     const questions = input.checkQuestions?.length
       ? input.checkQuestions
-      : (conceptScriptFor(input.sectionKey)
-          ?.dialogue.filter((turn) => turn.purpose === "check-question")
+      : ((await conceptScriptFor(input.sectionKey))?.dialogue
+          .filter((turn) => turn.purpose === "check-question")
           .map((turn) => turn.markdown) ?? []);
     if (!questions.length)
       throw new Error(`대화 읽기 확인 원고가 없습니다: ${input.sectionKey}`);

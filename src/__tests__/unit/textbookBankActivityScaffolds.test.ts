@@ -62,15 +62,16 @@ const generate = (
     components,
   });
 type TextBlock = Extract<RenderBlock, { kind: "text" }>;
-const asRender = (block: ReturnType<typeof generate>[number]): TextBlock =>
-  ({ ...base, ...block }) as TextBlock;
+const asRender = (
+  block: Awaited<ReturnType<typeof generate>>[number],
+): TextBlock => ({ ...base, ...block }) as TextBlock;
 const parse = (html: string) =>
   new DOMParser().parseFromString(html, "text/html");
 const sha = (value: unknown) =>
   createHash("sha256").update(canonicalJson(value)).digest("hex");
 
 describe("new bank activity assembly conserves canonical content", () => {
-  it("conserves all 1657 core concepts in all 360 sections, once per selected activity, without changing source bytes", () => {
+  it("conserves all 1657 core concepts in all 360 sections, once per selected activity, without changing source bytes", async () => {
     expect(core).toHaveLength(1657);
     const groups = Map.groupBy(core, (entry) => entry.section);
     expect(groups.size).toBe(360);
@@ -79,7 +80,7 @@ describe("new bank activity assembly conserves canonical content", () => {
       activities.map((activity) => [activity, [] as unknown[]]),
     );
     for (const list of groups.values()) {
-      const blocks = generate(list, {
+      const blocks = await generate(list, {
         ...off,
         conceptBlankTest: true,
         explainActivity: true,
@@ -123,11 +124,11 @@ describe("new bank activity assembly conserves canonical content", () => {
     expect(sha(core)).toBe(before);
   });
 
-  it("keeps all eight selected combinations independent and other 25 toggles cannot couple these activities", () => {
+  it("keeps all eight selected combinations independent and other 25 toggles cannot couple these activities", async () => {
     expect(Object.keys(off)).toHaveLength(28);
     const list = entries(9);
-    const structure = (components: QuickCreateComponents) =>
-      generate(list, components)
+    const structure = async (components: QuickCreateComponents) =>
+      (await generate(list, components))
         .filter((block) =>
           activities.includes(
             block.semantic!.activity as (typeof activities)[number],
@@ -141,20 +142,22 @@ describe("new bank activity assembly conserves canonical content", () => {
       });
       const expected = activities.filter((activity) => components[activity]);
       expect([
-        ...new Set(structure(components).map((semantic) => semantic!.activity)),
+        ...new Set(
+          (await structure(components)).map((semantic) => semantic!.activity),
+        ),
       ]).toEqual(expected);
       for (const toggle of Object.keys(
         off,
       ) as (keyof QuickCreateComponents)[]) {
         if (activities.some((activity) => activity === toggle)) continue;
-        expect(structure({ ...components, [toggle]: true })).toEqual(
-          structure(components),
+        expect(await structure({ ...components, [toggle]: true })).toEqual(
+          await structure(components),
         );
       }
     }
   });
 
-  it("leaves the identical immutable memory rows and partitions intact", () => {
+  it("leaves the identical immutable memory rows and partitions intact", async () => {
     const list = entries(17);
     const input = {
       entries: list,
@@ -172,7 +175,7 @@ describe("new bank activity assembly conserves canonical content", () => {
         blockId: "stable",
       }));
     const before = structure();
-    generate(list, {
+    await generate(list, {
       ...input.components,
       conceptBlankTest: true,
       explainActivity: true,
@@ -187,8 +190,11 @@ describe("new bank activity assembly conserves canonical content", () => {
 describe("native bank activity scaffolds", () => {
   it.each([1, 2, 3, 4, 5, 8, 9, 17])(
     "keeps %i terms ordered across bounded pages with exactly four map slots",
-    (count) => {
-      const blocks = generate(entries(count), { ...off, conceptMap: true });
+    async (count) => {
+      const blocks = await generate(entries(count), {
+        ...off,
+        conceptMap: true,
+      });
       const seen: string[] = [];
       blocks.forEach((block, index) => {
         const dom = parse(renderBankActivityHtml(asRender(block))!);
@@ -218,8 +224,10 @@ describe("native bank activity scaffolds", () => {
     },
   );
 
-  it("restores the recall canvas, cue, watermark, separate checks and deficient-concept field", () => {
-    const block = generate(entries(4), { ...off, conceptBlankTest: true })[0];
+  it("restores the recall canvas, cue, watermark, separate checks and deficient-concept field", async () => {
+    const block = (
+      await generate(entries(4), { ...off, conceptBlankTest: true })
+    )[0];
     const dom = parse(renderBankActivityHtml(asRender(block))!);
     expect(
       dom.querySelectorAll(".tb-bank-recall-canvas .tb-bank-rule"),
@@ -235,8 +243,11 @@ describe("native bank activity scaffolds", () => {
     expect(dom.body.textContent).not.toContain("완료일");
   });
 
-  it("restores oral workflow, listener panels, two-rater three-criterion matrix and repair with bounded two-term groups", () => {
-    const blocks = generate(entries(5), { ...off, explainActivity: true });
+  it("restores oral workflow, listener panels, two-rater three-criterion matrix and repair with bounded two-term groups", async () => {
+    const blocks = await generate(entries(5), {
+      ...off,
+      explainActivity: true,
+    });
     expect(blocks).toHaveLength(3);
     const seen = blocks.flatMap((block) => {
       const dom = parse(renderBankActivityHtml(asRender(block))!);
@@ -262,11 +273,11 @@ describe("native bank activity scaffolds", () => {
     expect(seen).toEqual(entries(5).map((entry) => `${entry.id}.definition`));
   });
 
-  it("typesets safe label math, escapes markup, and refuses forbidden math commands", () => {
+  it("typesets safe label math, escapes markup, and refuses forbidden math commands", async () => {
     const list = entries(2);
     list[0].term = "자리 $n$";
     list[1].term = "<img src=x onerror=alert(1)>";
-    const block = generate(list, { ...off, conceptMap: true })[0];
+    const block = (await generate(list, { ...off, conceptMap: true }))[0];
     const dom = parse(renderBankActivityHtml(asRender(block))!);
     expect(
       dom.querySelectorAll(".tb-bank-map-card [data-textbook-math]"),
@@ -274,14 +285,13 @@ describe("native bank activity scaffolds", () => {
     expect(dom.querySelector("img")).toBeNull();
     expect(dom.body.textContent).toContain(list[1].term);
     list[0].term = "$\\href{https://example.com}{x}$";
-    expect(() =>
-      renderBankActivityHtml(
-        asRender(generate(list, { ...off, explainActivity: true })[0]),
-      ),
-    ).toThrow();
+    const explain = (
+      await generate(list, { ...off, explainActivity: true })
+    )[0];
+    expect(() => renderBankActivityHtml(asRender(explain))).toThrow();
   });
 
-  it("excludes original source projections, unmarked rows and every legacy writing activity", () => {
+  it("excludes original source projections, unmarked rows and every legacy writing activity", async () => {
     for (const activity of activities) {
       const legacy = asRender(
         writingActivity(activity, "기존 저장 원고", ["기존 지시"], 3),
@@ -291,7 +301,7 @@ describe("native bank activity scaffolds", () => {
         'class="tb-writing-activity"',
       );
       const block = asRender(
-        generate(entries(2), { ...off, [activity]: true })[0],
+        (await generate(entries(2), { ...off, [activity]: true }))[0],
       );
       const original = {
         ...block,

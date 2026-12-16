@@ -17,7 +17,7 @@ export async function prependDialogue(
   const { unit, section } = lesson;
   if (components.dialogue) {
     const dialogue = visuals
-      ? { turns: visuals.dialogueForSection(keyOf(unit)), assets: [] }
+      ? { turns: await visuals.dialogueForSection(keyOf(unit)), assets: [] }
       : await deps.dialogueForSection?.(
           keyOf(unit),
           input.cast ?? DEFAULT_QUICK_CREATE_CAST,

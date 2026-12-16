@@ -715,17 +715,19 @@ async function main() {
             };
           }),
         );
-        const sourceScripts = fixture.units.map((unit) => {
-          const key = `${unit.grade}::${unit.chapter}::${unit.section}`;
-          const script = conceptScriptFor(key);
-          assert(script, `Missing canonical script ${key}`);
-          return {
-            sectionKey: key,
-            version: script.version,
-            sha256: sha(JSON.stringify(script)),
-            provenance: script.provenance,
-          };
-        });
+        const sourceScripts = await Promise.all(
+          fixture.units.map(async (unit) => {
+            const key = `${unit.grade}::${unit.chapter}::${unit.section}`;
+            const script = await conceptScriptFor(key);
+            assert(script, `Missing canonical script ${key}`);
+            return {
+              sectionKey: key,
+              version: script.version,
+              sha256: sha(JSON.stringify(script)),
+              provenance: script.provenance,
+            };
+          }),
+        );
         const summary = {
           key: fixture.key,
           status: "exported-checks-pending",

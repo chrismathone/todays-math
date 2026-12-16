@@ -90,10 +90,12 @@ describe("reviewed concept wording is shared by worksheets, recall and new textb
       expect(complete, revision.id).toBe(plain(revision.after));
     }
   });
-  it("updates every affected base-bank teaching explanation while plus entries stay catalog sources", () => {
+  it("updates every affected base-bank teaching explanation while plus entries stay catalog sources", async () => {
     for (const revision of revised.filter((row) => /-c\d+$/.test(row.id))) {
       const entry = entries.get(revision.id)!;
-      const explanation = conceptScriptFor(entry.section)!.dialogue.find(
+      const explanation = (await conceptScriptFor(
+        entry.section,
+      ))!.dialogue.find(
         (turn) =>
           turn.role === "teacher" &&
           turn.purpose === "explanation" &&

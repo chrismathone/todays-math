@@ -8,10 +8,14 @@ import {
   conceptScriptCoverage,
 } from "@/lib/textbook/conceptScripts";
 
-const script = conceptScriptFor("중2::1. 수와 식::지수법칙");
+const script = await conceptScriptFor("중2::1. 수와 식::지수법칙");
 // script?.dialogue: { role, expression, markdown, purpose, conceptIds, source }[]
 const coverage = conceptScriptCoverage(); // coveragePercent: 100
 ```
+
+서버는 처음 요청된 학년의 대본 파일을 읽고 재사용한다. 소단원 열쇠·학기·개념 ID가 바뀌면
+`node scripts/qa/textbook/recovery/build-concept-script-index.mjs`로 목록을 다시 만든다.
+커버리지와 은행 대조는 이 목록을 쓰며, 시험이 일곱 원고와 목록이 같은지 확인한다.
 
 역할은 `teacher`, `student1`, `student2`, 표정은 `neutral`, `question`, `thinking`, `aha`다. 화면의 인물 이름·초상화 선택과 대본 역할은 따로 연결할 수 있다. 수식은 `$TeX$`로 저장한다.
 

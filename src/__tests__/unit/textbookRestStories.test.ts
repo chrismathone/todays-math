@@ -19,9 +19,21 @@ const GRADES = ["초3", "초4", "초5", "초6", "중1", "중2", "중3"] as const
 const BANDS: RestAgeBand[] = ["elementary3-4", "elementary5-6", "middle1-3"];
 const sha = (text: string) =>
   createHash("sha256").update(text, "utf8").digest("hex");
+const books = GRADES.flatMap((grade) =>
+  ([1, 2] as const).map((semester) => ({ grade, semester })),
+);
+const manuscripts = new Map(
+  await Promise.all(
+    books.flatMap(({ grade, semester }) =>
+      conceptScriptSectionKeys(grade, semester).map(
+        async (key) => [key, (await conceptScriptFor(key))!] as const,
+      ),
+    ),
+  ),
+);
 const unitsOf = (grade: string, semester: 1 | 2) =>
   conceptScriptSectionKeys(grade, semester).map((key) => {
-    const script = conceptScriptFor(key)!;
+    const script = manuscripts.get(key)!;
     return { grade, chapter: script.chapter, section: script.title };
   });
 const chaptersOf = (grade: string, semester: 1 | 2) => [
@@ -29,9 +41,6 @@ const chaptersOf = (grade: string, semester: 1 | 2) => [
     unitsOf(grade, semester).map((unit) => [unit.chapter, unit]),
   ).values(),
 ];
-const books = GRADES.flatMap((grade) =>
-  ([1, 2] as const).map((semester) => ({ grade, semester })),
-);
 
 describe("rest stories for a whole book", () => {
   it("keeps the six stories' text and the one-chapter chooser exactly as they were", () => {

@@ -99,17 +99,17 @@ const ALL_KEYS = ["초3", "초4", "초5", "초6", "중1", "중2", "중3"].flatMa
     ...conceptScriptSectionKeys(grade, 2),
   ],
 );
-const lessonOne = (cast: Cast) =>
-  blocksOf(conceptScriptForCast(KEY, studentNames(cast))!, cast).filter(
+const lessonOne = async (cast: Cast) =>
+  blocksOf((await conceptScriptForCast(KEY, studentNames(cast)))!, cast).filter(
     (block) => block.presentation?.lessonKey === "v15:U01:1",
   );
 const attr = (html: string, name: string) =>
   new RegExp(` ${name}="([^"]*)"`).exec(html)?.[1];
 
 describe("a speech turn", () => {
-  it("keeps each cast role in its place and names the chosen speaker, whoever is cast", () => {
+  it("keeps each cast role in its place and names the chosen speaker, whoever is cast", async () => {
     for (const cast of [DEFAULT_CAST, OTHER_CAST]) {
-      const blocks = lessonOne(cast);
+      const blocks = await lessonOne(cast);
       expect(blocks).toHaveLength(14);
       for (const block of blocks.filter(
         (item) => item.presentation!.kind === "speech",
@@ -140,7 +140,7 @@ describe("a speech turn", () => {
       }
     }
     // The teacher's label carries "선생님" once, however the frozen name was written.
-    const [first] = lessonOne(OTHER_CAST);
+    const [first] = await lessonOne(OTHER_CAST);
     for (const speakerName of [
       "지은",
       "지은 선생님",
@@ -153,7 +153,7 @@ describe("a speech turn", () => {
     expect(dialogueSpeakerLabel("선생님", "teacher")).toBe("선생님");
     expect(dialogueSpeakerLabel(" 도현 ", "student")).toBe("도현");
     // A frozen cast name wins over the character table, and only in the label.
-    const student = lessonOne(OTHER_CAST).find(
+    const student = (await lessonOne(OTHER_CAST)).find(
       (block) => block.castRole === "student1",
     )!;
     const renamed = renderDialogueHtml(
@@ -164,17 +164,20 @@ describe("a speech turn", () => {
     expect(renamed).not.toContain(">다은<");
   });
 
-  it("writes the chosen names only where the manuscript anchors them and never inside another word", () => {
-    const html = lessonOne(OTHER_CAST)
+  it("writes the chosen names only where the manuscript anchors them and never inside another word", async () => {
+    const html = (await lessonOne(OTHER_CAST))
       .map((block) => renderDialogueHtml(block, resources))
       .join("");
     expect(html).toContain("다은은 쓰인 모양을, 도현은 그 수의 값을 봤어.");
     expect(html).not.toMatch(/민서|지호/);
     // "짝지은" contains a teacher's name; the renderer replaces nothing in the text.
-    const paired = conceptScriptForCast("중3::7. 통계::산점도와 상관관계", {
-      student1: "지은",
-      student2: "도현",
-    })!;
+    const paired = (await conceptScriptForCast(
+      "중3::7. 통계::산점도와 상관관계",
+      {
+        student1: "지은",
+        student2: "도현",
+      },
+    ))!;
     const turn = blocksOf(paired, OTHER_CAST).find(
       (block) =>
         block.markdown.includes("짝지은") &&
@@ -186,8 +189,8 @@ describe("a speech turn", () => {
     ).toContain("짝지은");
   });
 
-  it("carries the lesson and the size as escaped attributes for QA", () => {
-    const [block] = lessonOne(DEFAULT_CAST);
+  it("carries the lesson and the size as escaped attributes for QA", async () => {
+    const [block] = await lessonOne(DEFAULT_CAST);
     const html = renderDialogueHtml(
       {
         ...block!,
@@ -275,9 +278,9 @@ describe("the second student's seat", () => {
     ).toBe("teacher");
   });
 
-  it("paints the second student's bubble from the same stored fact that turns the portrait", () => {
+  it("paints the second student's bubble from the same stored fact that turns the portrait", async () => {
     for (const cast of [DEFAULT_CAST, OTHER_CAST]) {
-      const speech = lessonOne(cast).filter(
+      const speech = (await lessonOne(cast)).filter(
         (block) => block.presentation!.kind === "speech",
       );
       // The first lesson has both students speaking.
@@ -298,7 +301,7 @@ describe("the second student's seat", () => {
       }
     }
     // A cast role that disagrees with the stored portrait is refused, never painted.
-    const [student1] = lessonOne(DEFAULT_CAST).filter(
+    const [student1] = (await lessonOne(DEFAULT_CAST)).filter(
       (block) => block.castRole === "student1",
     );
     expect(() =>
@@ -318,7 +321,7 @@ describe("the second student's seat", () => {
 });
 
 describe("formulas in a dialogue", () => {
-  it("sets fractions in display style without changing the stored text", () => {
+  it("sets fractions in display style without changing the stored text", async () => {
     expect(displayStyleMath("값은 $\\frac{18}{6}$과 $3$이다.")).toBe(
       "값은 $\\displaystyle \\frac{18}{6}$과 $\\displaystyle 3$이다.",
     );
@@ -328,7 +331,7 @@ describe("formulas in a dialogue", () => {
     expect(displayStyleMath("값 $x")).toBe("값 $x");
     expect(displayStyleMath("수식 없음")).toBe("수식 없음");
     const block = Object.freeze({
-      ...lessonOne(DEFAULT_CAST)[0]!,
+      ...(await lessonOne(DEFAULT_CAST))[0]!,
     }) as DialogueBlock;
     const stored = block.markdown;
     const html = renderDialogueHtml(block, resources);
@@ -364,8 +367,8 @@ describe("emphasis next to a formula", () => {
 });
 
 describe("a board", () => {
-  it("is a board with its own title, formula and note, not a person's bubble", () => {
-    const boards = lessonOne(DEFAULT_CAST).filter(
+  it("is a board with its own title, formula and note, not a person's bubble", async () => {
+    const boards = (await lessonOne(DEFAULT_CAST)).filter(
       (block) => block.presentation!.kind === "board",
     );
     expect(boards).toHaveLength(1);
@@ -385,7 +388,7 @@ describe("a board", () => {
       "분수 모양이면 모두 같은 종류일까?",
     );
     // The board on the next page has a note under its formula.
-    const noted = blocksOf(conceptScriptFor(KEY)!, DEFAULT_CAST).find(
+    const noted = blocksOf((await conceptScriptFor(KEY))!, DEFAULT_CAST).find(
       (block) =>
         block.presentation!.lessonKey === "v15:U01:2" &&
         block.presentation!.kind === "board",
@@ -396,13 +399,14 @@ describe("a board", () => {
       /<div class="tb-board-note"><p>.*이 계속 이어진다\.<\/p><\/div>/,
     );
     // A board taken from a bank statement is prose with its key words, not one formula.
-    const law = ALL_KEYS.flatMap((key) =>
-      blocksOf(conceptScriptFor(key)!, DEFAULT_CAST),
-    ).find(
-      (block) =>
-        block.presentation!.kind === "board" &&
-        block.markdown.startsWith("**덧셈의 교환법칙**"),
-    )!;
+    const scripts = await Promise.all(ALL_KEYS.map(conceptScriptFor));
+    const law = scripts
+      .flatMap((script) => blocksOf(script!, DEFAULT_CAST))
+      .find(
+        (block) =>
+          block.presentation!.kind === "board" &&
+          block.markdown.startsWith("**덧셈의 교환법칙**"),
+      )!;
     expect(law.presentation).toMatchObject({
       kind: "board",
       lessonTitle: "덧셈의 교환법칙",
@@ -421,13 +425,13 @@ describe("a board", () => {
     );
   });
 
-  it("renders every board and every speech turn of the 360 manuscripts", () => {
+  it("renders every board and every speech turn of the 360 manuscripts", async () => {
     let boards = 0;
     let speech = 0;
     expect(ALL_KEYS).toHaveLength(360);
-    const scripts = ALL_KEYS.map((key) => conceptScriptFor(key)!);
+    const scripts = await Promise.all(ALL_KEYS.map(conceptScriptFor));
     for (const script of scripts)
-      for (const block of blocksOf(script, OTHER_CAST)) {
+      for (const block of blocksOf(script!, OTHER_CAST)) {
         const html = renderDialogueHtml(block, resources);
         if (block.presentation!.kind === "board") {
           boards += 1;
@@ -449,7 +453,7 @@ describe("a board", () => {
     expect([boards, speech]).toEqual([187, 7605]);
   });
 
-  it("renders the raw v15 board that a text block carries in its board node", () => {
+  it("renders the raw v15 board that a text block carries in its board node", async () => {
     const block: TextBlock = {
       id: "board-1",
       sourceBlockId: "board-1",
@@ -493,7 +497,7 @@ describe("a board", () => {
     expect(html).not.toMatch(/\[\[|\]\]|\{\{|\}\}|원본 판서/);
     // The same board as the manuscript turn: one shape for both sources.
     const fromTurn = renderDialogueHtml(
-      blocksOf(conceptScriptFor(KEY)!, DEFAULT_CAST).find(
+      blocksOf((await conceptScriptFor(KEY))!, DEFAULT_CAST).find(
         (item) =>
           item.presentation!.lessonKey === "v15:U01:2" &&
           item.presentation!.kind === "board",
@@ -527,14 +531,14 @@ describe("a board", () => {
 });
 
 describe("lessons and the page's helpers", () => {
-  it("separates lessons by title as well as key, because the raw v15 pages share one key", () => {
+  it("separates lessons by title as well as key, because the raw v15 pages share one key", async () => {
     const pages = [
       "분수 모양이면 모두 같은 종류일까?",
       "나눗셈이 끝나지 않는다면?",
       "반복되는 부분에 이름 붙이기",
       "끝까지 쓰지 않고 자리 찾기",
     ];
-    const [turn] = lessonOne(DEFAULT_CAST);
+    const [turn] = await lessonOne(DEFAULT_CAST);
     const raw: EditorialBlock[] = pages.flatMap((lessonTitle, page) => [
       ...[0, 1, 2].map((index): EditorialBlock => ({
         ...turn!,
@@ -570,7 +574,7 @@ describe("lessons and the page's helpers", () => {
     ).toEqual(pages.map((title) => ["U01", title, 5, 4, 1]));
     expect(raw.every(isDialoguePlacement)).toBe(true);
     // The product's manuscript: opening, two v15 pages … each a run of its own.
-    const product = blocksOf(conceptScriptFor(KEY)!, DEFAULT_CAST);
+    const product = blocksOf((await conceptScriptFor(KEY))!, DEFAULT_CAST);
     const runs = dialogueLessonRuns(product);
     expect(runs.slice(0, 3).map((run) => run.lessonKey)).toEqual([
       "section:m2-01-01:open",
@@ -809,7 +813,7 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
         assetUrl: (id) => urls.get(id)!,
         qrDataUrl: () => "data:image/png;base64,AA==",
       };
-      const blocks = [...lessonOne(cast), chalkProbe];
+      const blocks = [...(await lessonOne(cast)), chalkProbe];
       const body = `<main class="tb-measure" style="position:relative;width:${WIDTH_MM}mm">${blocks
         .map(
           (block) =>
