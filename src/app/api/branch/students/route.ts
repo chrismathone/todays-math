@@ -5,7 +5,7 @@ import {
 } from "@/contracts/class.contract";
 import { authorizeAccount } from "@/lib/accountAccess";
 import { forbiddenError, jsonOk, validationError } from "@/lib/apiResponse";
-import { recordAudit } from "@/lib/audit";
+import { registerBranchStudent } from "@/lib/class/branchRoster";
 import {
   currentEnrollmentWhere,
   studentsInClassWhere,
@@ -116,18 +116,11 @@ async function handlePost(request: Request) {
       },
       { status: 400 },
     );
-  const { classId, name, phone } = parsed.data;
-  const target = await db.class.findFirst({
-    where: {
-      id: classId,
-      branchId,
-      eywaBindingId: null,
-      active: true,
-      OR: [{ closedAt: null }, { closedAt: { gt: new Date() } }],
-    },
-    select: { id: true },
-  });
-  if (!target)
+  const student = await registerBranchStudent(
+    { ...access.account, branchId },
+    parsed.data,
+  );
+  if (!student)
     return Response.json(
       {
         error: {
@@ -137,17 +130,6 @@ async function handlePost(request: Request) {
       },
       { status: 404 },
     );
-  const phoneLast4 = phone ? phone.replace(/[^0-9]/g, "").slice(-4) : null;
-  const student = await db.student.create({
-    data: { classId, branchId, name, phoneLast4 },
-  });
-  await recordAudit({
-    userId: access.account.id,
-    actorId: access.account.id,
-    action: "student.register",
-    outcome: "success",
-    details: { studentId: student.id, classId },
-  });
   return Response.json(
     { data: { id: student.id, name: student.name, classId: student.classId } },
     { status: 201, headers: { "Cache-Control": "no-store" } },

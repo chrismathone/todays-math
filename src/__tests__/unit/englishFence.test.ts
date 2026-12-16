@@ -342,9 +342,8 @@ const learnerDatabase = (abs: string) => {
   );
 };
 
-// Existing server page authentication/theme/test-account reads (not a directory-wide exemption).
-// These exact edges may reach DB for existing student account/theme behavior. The
-// unfiltered English/teacher-contract graph above is still checked for every edge.
+// Exact edges for server-side student reads. The unfiltered English/teacher-contract
+// graph above is still checked for every edge.
 const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/english-listening/layout.tsx → src/lib/learn/studentRequest.ts",
   // 듣기평가 연습의 학생 페이지(2026-12-11 · 학생 화면 2차 검토 S2-4) — 위 layout 과 같은 세션 읽기 하나다(학생 번호로 이 기기의
@@ -352,6 +351,12 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/english-listening/practice/page.tsx → src/lib/learn/studentRequest.ts",
   // «오늘의 기억»의 학생 페이지(2026-10-06) — 다른 학생 서버 페이지와 같은 세션 읽기 하나다(문이 꺼져 있으면 그 전에 404).
   "src/app/learn/fading/page.tsx → src/lib/learn/studentRequest.ts",
+  // 강의 QR 서버 페이지 — 학생 세션과 교사 안내에 필요한 교사 계정 여부를 읽는다.
+  "src/app/learn/l/[key]/page.tsx → src/lib/learn/studentRequest.ts",
+  // 강의 QR 서버 페이지 — 학생의 소속 지점에서 강의가 열려 있는지 확인하고 게시된 차시 강의를 읽는다.
+  "src/app/learn/l/[key]/page.tsx → src/lib/learn/lectureQr.server.ts",
+  // 강의 QR 서버 페이지 — 시청 기록 기능이 켜져 있을 때 해당 학생의 현재 게시 영상 시청 기록을 읽는다.
+  "src/app/learn/l/[key]/page.tsx → src/lib/learn/watchEvidenceStore.ts",
   "src/app/learn/layout.tsx → src/lib/learn/studentRequest.ts",
   // 학생별 추가 메뉴(2026-10-07) — 세션 학생 자신의 허용 메뉴를 읽는 server-only 설정 읽기 하나다(관문도 같은 함수를 부른다).
   "src/app/learn/layout.tsx → src/lib/learn/studentLearningMenusStore.ts",
