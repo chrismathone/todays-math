@@ -6,10 +6,12 @@ import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { planMeasuredTextbookChunks } from "@/lib/textbook/render/chunkPlan.server";
 import { createTextbookRenderModel } from "@/lib/textbook/render/model";
 import { renderTextbookChunk } from "@/lib/textbook/render/server";
+import { qaDraftPageFlow as draftPageFlow } from "../textbook/draft-page-flow";
 import { censusCases, localFixture } from "./fixtures";
 import { rasterPdf } from "./ink";
 
 async function main() {
+  assert(draftPageFlow, "Run with TEXTBOOK_PAGE_FLOW=on");
   const browser = await launchExportBrowser();
   const fixture = await localFixture();
   try {
@@ -37,10 +39,12 @@ async function main() {
       browser,
       officialOrigin: "https://textbook.invalid",
       mode: "draft" as const,
+      draftPageFlow,
     };
     const chunks = await planMeasuredTextbookChunks(
       { ...shared, publicationContract: 2 },
       browser,
+      draftPageFlow,
     );
     let next = exchange.config.print.firstPhysicalPageIndex;
     for (const sectionIndices of chunks) {

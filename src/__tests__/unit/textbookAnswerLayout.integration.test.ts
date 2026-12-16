@@ -534,6 +534,7 @@ describe.skipIf(!run)("the answer variant of a real automatic book", () => {
       firstPhysicalPageIndex: firstPage,
       browser,
       mode: "draft" as const,
+      draftPageFlow: false,
     };
     const before = JSON.stringify(data.exchange);
     const studentChunk = await renderTextbookChunk({
@@ -624,6 +625,7 @@ describe.skipIf(!run)("the answer variant of a real automatic book", () => {
       ),
       browser,
       mode: "draft" as const,
+      draftPageFlow: false,
     };
     const studentChunk = await renderTextbookChunk({
       ...input,

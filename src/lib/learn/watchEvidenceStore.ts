@@ -37,7 +37,12 @@ export class WatchConflict extends Error {
   }
 }
 
-function videoOf(lecture: ConceptLecture | null) {
+type LectureVideo = Pick<
+  ConceptLecture,
+  "status" | "videoUrl" | "seconds" | "publishedAt"
+>;
+
+function videoOf(lecture: LectureVideo | null) {
   if (
     !lecture ||
     lecture.status !== "published" ||
@@ -54,7 +59,7 @@ function videoOf(lecture: ConceptLecture | null) {
 
 function sameVideo(
   revision: { providerVideoId: string; durationMs: number; publishedAt: Date },
-  lecture: ConceptLecture | null,
+  lecture: LectureVideo | null,
 ) {
   const video = videoOf(lecture);
   return (
@@ -63,6 +68,8 @@ function sameVideo(
     (!lecture?.publishedAt || lecture.publishedAt <= revision.publishedAt)
   );
 }
+
+export { sameVideo as matchesWatchVideoRevision };
 
 function compatibilityWatch(
   revision: { durationMs: number },

@@ -89,7 +89,9 @@ describe.skipIf(process.env.TEXTBOOK_BANK_ACTIVITY_PDF_QA !== "1")(
         });
         const frozen = canonicalJson(exchange);
         textbookExchangeSchema.parse(exchange);
-        expect(planTextbookChunks(exchange)).toEqual([[0]]);
+        expect(
+          planTextbookChunks(exchange, 4, { draftPageFlow: false }),
+        ).toEqual([[0]]);
         expect(section.blocks.length).toBeLessThanOrEqual(300);
         const manifest: unknown[] = [];
         const studentPages: Awaited<
@@ -103,6 +105,7 @@ describe.skipIf(process.env.TEXTBOOK_BANK_ACTIVITY_PDF_QA !== "1")(
             browser,
             variant,
             mode: "draft",
+            draftPageFlow: false,
             sectionIndices: [0],
             firstPhysicalPageIndex: 1,
             officialOrigin: SYNTHETIC_ORIGIN,

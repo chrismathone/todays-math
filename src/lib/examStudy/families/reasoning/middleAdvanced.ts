@@ -17,12 +17,33 @@ import { truncatedDifference } from "./m2Phase2Written/truncatedDifference";
 import { transferToTargetGap } from "./m2Phase2Written/transferToTargetGap";
 import { containedSolutionRay } from "./m2Phase2Written/containedSolutionRay";
 import { cancelledInequalityCoefficient } from "./m2Phase2Written/cancelledInequalityCoefficient";
+import { exponentEqualityBases } from "./m2Phase2Written/exponentEqualityBases";
+import { powerSumDivisibility } from "./m2Phase2Written/powerSumDivisibility";
+import { polynomialTransfer } from "./m2Phase2Written/polynomialTransfer";
+import { removeHighestTerm } from "./m2Phase2Written/removeHighestTerm";
+import { overtakeBetweenMarkers } from "./m2Phase2Written/overtakeBetweenMarkers";
+import { trapezoidCutTolerance } from "./m2Phase2Written/trapezoidCutTolerance";
+import { isoscelesSharedBase } from "./m2Phase2Written/isoscelesSharedBase";
+import { isoscelesParallelTrim } from "./m2Phase2Written/isoscelesParallelTrim";
+import { rightCableStations } from "./m2Phase2Written/rightCableStations";
+import { parallelogramSplitPerimeters } from "./m2Phase2Written/parallelogramSplitPerimeters";
+import { parallelogramDiagonalAngleRecords } from "./m2Phase2Written/parallelogramDiagonalAngleRecords";
+import { rectangleFoldBoundary } from "./m2Phase2Written/rectangleFoldBoundary";
+import { trapezoidCrossedParallels } from "./m2Phase2Written/trapezoidCrossedParallels";
+import { similarityNotchCorrespondence } from "./m2Phase2Written/similarityNotchCorrespondence";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
 export { m1WrittenPhase2ThirdFamilies } from "./m1WrittenPhase2Third";
 export { m1WrittenPhase2FourthFamilies } from "./m1WrittenPhase2Fourth";
+export { m1WrittenPhase2FifthFamilies } from "./m1WrittenPhase2Fifth";
+export { m1WrittenPhase2SixthFamilies } from "./m1WrittenPhase2Sixth";
+export { m1WrittenPhase2SeventhFamilies } from "./m1WrittenPhase2Seventh";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
+export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";
+export { m3WrittenPhase2SixthFamilies } from "./m3WrittenPhase2Sixth";
+export { m3WrittenPhase2SeventhFamilies } from "./m3WrittenPhase2Seventh";
+export { m3WrittenPhase2SeventhStatsFamilies } from "./m3WrittenPhase2SeventhStats";
 
 export const m2Phase2WrittenFamilies = [
   coefficientProducts,
@@ -43,4 +64,18 @@ export const m2Phase2WrittenFamilies = [
   transferToTargetGap,
   containedSolutionRay,
   cancelledInequalityCoefficient,
+  exponentEqualityBases,
+  powerSumDivisibility,
+  polynomialTransfer,
+  removeHighestTerm,
+  overtakeBetweenMarkers,
+  trapezoidCutTolerance,
+  isoscelesSharedBase,
+  isoscelesParallelTrim,
+  rightCableStations,
+  parallelogramSplitPerimeters,
+  parallelogramDiagonalAngleRecords,
+  rectangleFoldBoundary,
+  trapezoidCrossedParallels,
+  similarityNotchCorrespondence,
 ];

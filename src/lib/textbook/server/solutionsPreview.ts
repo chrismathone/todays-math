@@ -1,4 +1,5 @@
 import "server-only";
+import { teacherFeatureEnabled } from "@/lib/teacherFeatureSwitch.server";
 
 import type { TextbookSolutionsPreview } from "@/contracts/textbookServer.contract";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
@@ -48,7 +49,10 @@ export async function solutionsPreview(
     assets.set(id, loading);
     return loading;
   };
-  const pageFlow = textbookPageFlowForEdition(exchange);
+  const draftPageFlow =
+    access.status === "draft" &&
+    teacherFeatureEnabled("TEXTBOOK_PAGE_FLOW", access.ownerId);
+  const pageFlow = textbookPageFlowForEdition(exchange, draftPageFlow);
   const bounded = access.status === "draft" && pageFlow;
 
   async function preview(
@@ -77,6 +81,7 @@ export async function solutionsPreview(
               publicationContract: publishDeps().publicationContract ?? 1,
             },
             browser,
+            draftPageFlow,
           );
         } else {
           // Published page flow solves from the measured cuts stored at reservation.
@@ -127,6 +132,7 @@ export async function solutionsPreview(
             firstPhysicalPageIndex: next,
             variant: "student",
             mode: "draft",
+            draftPageFlow,
             ...(reserved
               ? { referencePages, reservedPages: reserved[index]!.pages }
               : {}),

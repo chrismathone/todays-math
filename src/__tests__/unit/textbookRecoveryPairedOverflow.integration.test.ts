@@ -238,6 +238,7 @@ describe.skipIf(!run)(
         variant,
         browser,
         mode: "draft",
+        draftPageFlow: false,
         ...(studentPages ? { studentPages } : {}),
       });
       expect(paginated.length).toBe(before + 1);

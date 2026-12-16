@@ -84,6 +84,7 @@ describe.skipIf(process.env.TEXTBOOK_PDF_TEST !== "1")(
           firstPhysicalPageIndex: 1,
           variant: "student",
           mode: "draft",
+          draftPageFlow: false,
           browser,
         });
         const final = await renderTextbookChunk({
@@ -94,6 +95,7 @@ describe.skipIf(process.env.TEXTBOOK_PDF_TEST !== "1")(
           firstPhysicalPageIndex: 1,
           variant: "student",
           mode: "draft",
+          draftPageFlow: false,
           browser,
           referencePages: reserve.pages,
           reservedPages: reserve.pages,

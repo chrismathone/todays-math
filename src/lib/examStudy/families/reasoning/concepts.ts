@@ -1,6 +1,13 @@
+import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
+import { m3WrittenPhase2SeventhTargets } from "./m3WrittenPhase2Seventh/targets";
+import { m3WrittenPhase2SeventhStatsTargets } from "./m3WrittenPhase2SeventhStats/targets";
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
+import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
+import { m1WrittenPhase2SixthAnchors } from "./m1WrittenPhase2Sixth/anchors";
+import { m1WrittenPhase2SeventhAnchors } from "./m1WrittenPhase2Seventh/anchors";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
+import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
 
 /**
  * Keep this index data-only: approved bank and textbook selection must not
@@ -511,8 +518,6 @@ export const m2MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-ride-plans": ["m2-04-07-c3"],
   "reasoning-m2-equal-area-times": ["m2-04-07-c5"],
   "reasoning-m2-marked-triangle": ["m2-06-01-c6", "m2-06-01-c5"],
-  "reasoning-m2-basic-similarity-exterior-angle-aa-order": ["m2-06-02-c4"],
-  "reasoning-m2-basic-similarity-sas-audit-angle-record": ["m2-06-02-c3"],
   "reasoning-m2-shared-angle": ["m2-06-02-c3", "m2-06-02-c9"],
   "reasoning-m2-area-bands": ["m2-07-06-c1", "m2-07-06-c4"],
   "reasoning-m2-parallel-squares": ["m2-08-02-c1"],
@@ -1146,7 +1151,11 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2NextAnchors,
     ...m1WrittenPhase2ThirdAnchors,
     ...m1WrittenPhase2FourthAnchors,
+    ...m1WrittenPhase2FifthAnchors,
+    ...m1WrittenPhase2SixthAnchors,
+    ...m1WrittenPhase2SeventhAnchors,
     ...m3WrittenPhase2FourthTargets,
+    ...m3WrittenPhase2FifthTargets,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
@@ -1161,6 +1170,9 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g3BridgeAnchors,
     ...m2BridgeAnchors,
     ...g6BridgeAnchors,
+    ...m3WrittenPhase2SixthTargets,
+    ...m3WrittenPhase2SeventhTargets,
+    ...m3WrittenPhase2SeventhStatsTargets,
     ...m3IntervalsAnchors,
     ...m3RealsAnchors,
     ...m3RadicalsAnchors,
@@ -1169,6 +1181,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4MediumAnchors,
     ...g6MediumAnchors,
     ...m2MediumAnchors,
+    "reasoning-m2-basic-similarity-exterior-angle-aa-order": ["m2-06-02-c4"],
+    "reasoning-m2-basic-similarity-sas-audit-angle-record": ["m2-06-02-c3"],
     ...g3MediumAnchors,
     ...m3MediumAnchors,
     ...g6DepthAnchors,
@@ -1201,6 +1215,12 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-02-02-c3",
       "m2-02-02-c7",
     ],
+    "reasoning-m2-lower-exponent-equality-bases": ["m2-01-05-c4", "m2-01-05-c5"],
+    "reasoning-m2-lower-power-sum-divisibility": ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c6"],
+    "reasoning-m2-lower-polynomial-transfer": ["m2-01-07-c4"],
+    "reasoning-m2-lower-remove-highest-term": ["m2-01-07-c1", "m2-01-07-c2", "m2-01-07-c4"],
+    "reasoning-m2-lower-overtake-between-markers": ["m2-02-06-c1"],
+    "reasoning-m2-lower-trapezoid-cut-tolerance": ["m2-02-06-c4"],
     "reasoning-m2-high-special-system-coefficient-products": [
       "m2-03-05-c2",
       "m2-03-05-c3",
@@ -1266,6 +1286,37 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     "reasoning-m2-lower-parallelogram-offset-triangle-congruence": [
       "m2-05-05-c5",
       "m2-05-05-c6",
+    ],
+    "reasoning-m2-lower-isosceles-shared-base-angles": [
+      "m2-05-01-c7",
+      "m2-05-01-c8",
+    ],
+    "reasoning-m2-lower-isosceles-parallel-trim": [
+      "m2-05-01-c7",
+      "m2-05-01-c9",
+    ],
+    "reasoning-m2-lower-right-congruence-cable-stations": [
+      "m2-05-02-c1",
+      "m2-05-02-c5",
+    ],
+    "reasoning-m2-lower-parallelogram-split-perimeters": [
+      "m2-05-06-c6",
+    ],
+    "reasoning-m2-lower-parallelogram-diagonal-angle-records": [
+      "m2-05-06-c4",
+    ],
+    "reasoning-m2-lower-rectangle-fold-boundary": [
+      "m2-05-07-c1",
+      "m2-05-07-c6",
+    ],
+    "reasoning-m2-lower-trapezoid-crossed-parallels": [
+      "m2-05-08-c1",
+      "m2-05-08-c2",
+    ],
+    "reasoning-m2-lower-similarity-notch-correspondence": [
+      "m2-06-01-c3",
+      "m2-06-01-c5",
+      "m2-06-01-c6",
     ],
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,

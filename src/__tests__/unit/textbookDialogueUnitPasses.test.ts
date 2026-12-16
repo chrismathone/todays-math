@@ -245,6 +245,7 @@ describe.skipIf(process.env.TEXTBOOK_PDF_TEST !== "1")(
           return new Uint8Array(row.bytes);
         },
         mode: "draft",
+        draftPageFlow: false,
         sectionIndices: [index],
         firstPhysicalPageIndex: 1,
         variant: "student",

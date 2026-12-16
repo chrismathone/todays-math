@@ -217,6 +217,7 @@ export async function previewQuickCreateLesson(
     [first.id],
     deps.loadFigure,
     false,
+    actor.id,
   );
   // The first lesson's chapter, as far as the range reaches: the unit opening names its sections.
   const units = catalog

@@ -26,17 +26,21 @@ const planningDeadlineMs = 180_000;
  */
 export async function planMeasuredTextbookChunks(
   input: MeasuredChunkPlanInput,
-  suppliedBrowser?: Browser,
+  suppliedBrowser: Browser | undefined,
+  draftPageFlow: boolean,
 ): Promise<number[][]> {
-  if (!textbookPageFlowForEdition(input.exchange))
-    return planTextbookChunks(input.exchange);
+  if (!textbookPageFlowForEdition(input.exchange, draftPageFlow))
+    return planTextbookChunks(input.exchange, 4, { draftPageFlow });
 
   const { officialOrigin, publicationContract } = input;
   const signal = input.signal
     ? AbortSignal.any([input.signal, AbortSignal.timeout(planningDeadlineMs)])
     : AbortSignal.timeout(planningDeadlineMs);
   const exchange = withMeasurementQrs(input.exchange, officialOrigin);
-  const plan = planTextbookChunks(exchange, 4, true);
+  const plan = planTextbookChunks(exchange, 4, {
+    measurePageBudget: true,
+    draftPageFlow,
+  });
   const manuscript = exchange.units.flatMap(({ sections }) => sections);
   const student = createTextbookRenderModel(exchange, "student").sections;
   const companion = publicationContract === 2 ? "teacher" : "answers";
@@ -92,6 +96,7 @@ export async function planMeasuredTextbookChunks(
       signal,
       sectionIndices: indices,
       mode: "draft" as const,
+      draftPageFlow,
       maxPages: TEXTBOOK_CHUNK_MAX_PAGES,
     };
     // Apart from the first chunk, a saved cut must work for either start side:

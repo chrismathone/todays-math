@@ -7,13 +7,11 @@ export const TEXTBOOK_TEMPLATE_VERSION =
 // The renderer remains v5. The template identity pins page flow for each
 // publication and prevents reservations from resuming under another layout.
 export const TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v1`;
-export function textbookPageFlowEnabled(): boolean {
-  return process.env.TEXTBOOK_PAGE_FLOW === "on";
-}
 export function textbookPageFlowForEdition(
   exchange: TextbookExchange,
+  draftPageFlow: boolean,
 ): boolean {
   return exchange.edition.status === "draft"
-    ? textbookPageFlowEnabled()
+    ? draftPageFlow
     : exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION;
 }

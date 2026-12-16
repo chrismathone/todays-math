@@ -25,6 +25,7 @@ vi.mock("@/lib/errorLog/withErrorLog", () => ({
 const gate = vi.hoisted(() => ({
   actor: null as TextbookActor | null,
   db: null as TextbookDb | null,
+  publishFor: vi.fn(),
 }));
 vi.mock("@/lib/textbook/server/authorize", () => ({
   TEXTBOOK_MENU: "textbook",
@@ -45,6 +46,10 @@ vi.mock("@/lib/textbook/publish/deps.server", async (original) => {
   return {
     ...(await original<typeof import("@/lib/textbook/publish/deps.server")>()),
     publishDeps: () => fake,
+    publishDepsForTeacher: (id: string) => {
+      gate.publishFor(id);
+      return fake;
+    },
   };
 });
 
@@ -488,6 +493,10 @@ describe("한 권의 일생 — 모든 성공 응답이 계약을 지난다", ()
     }>(postFinalize(send("POST", { requestId }), params({ editionId })));
     expect(published.status).toBe("published");
     await ok(postFinalize(send("POST", { requestId }), params({ editionId })));
+    expect(gate.publishFor).toHaveBeenCalled();
+    expect(
+      gate.publishFor.mock.calls.every(([id]) => id === gate.actor?.id),
+    ).toBe(true);
     for (const artifact of published.artifacts) {
       const response = await getArtifact(
         get(),

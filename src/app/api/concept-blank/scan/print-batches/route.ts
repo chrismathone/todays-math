@@ -83,7 +83,7 @@ async function handlePost(request: Request) {
       return json(await readPrintRecords(actor, input.id, scanDatabase));
     if (input.action === "roster")
       return json(await readPrintRoster(actor, input.classId, scanDatabase));
-    requireAssignedPrint();
+    requireAssignedPrint(actor.id);
     const origin = new URL(
       process.env.AUTH_URL || process.env.NEXTAUTH_URL || request.url,
     ).origin;

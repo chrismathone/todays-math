@@ -302,6 +302,15 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 학생별 배정지와 여분·채점표, 폰 촬영을 한 항목으로 확인한다.
     // 강의 확인 문제 8개 · 번호 보기와 〈보기〉 상자 · 자유 개념 백지 QR을 포함한다.
     expect(ITEMS.length).toBe(200);
+    for (const id of [
+      "textbook-lesson-page-flow-20261216",
+      "textbook-lecture-check-head",
+      "concept-blank-assigned-print",
+    ]) {
+      expect(ITEMS.find((item) => item.id === id)?.needs).toContain(
+        "운영에서 검수 계정 하나만",
+      );
+    }
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "textbook-lecture-qr-free-recall",

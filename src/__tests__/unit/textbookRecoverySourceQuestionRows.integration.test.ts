@@ -126,6 +126,7 @@ describe.skipIf(!run)("native source question rows in real Chromium", () => {
       firstPhysicalPageIndex,
       variant,
       mode: "draft",
+      draftPageFlow: false,
       browser: witnessBrowser(wrap(browser), log),
     });
     const evaluations = log.flatMap((page) => page.evaluations);

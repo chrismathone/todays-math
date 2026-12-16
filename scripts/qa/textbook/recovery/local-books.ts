@@ -14,8 +14,16 @@ import { createQuickTextbook } from "../../../../src/lib/textbook/server/quickCr
 import { conceptScriptFor } from "../../../../src/lib/textbook/conceptScripts";
 import { prepareQuickCreateVisuals } from "../../../../src/lib/textbook/server/quickCreate/visuals";
 import { createFigureLoader } from "../../../../src/lib/textbook/server/figureBytes";
-import { assembleExchange } from "../../../../src/lib/textbook/server/exchange";
-import { codexRenderer } from "../../../../src/lib/textbook/publish/codexRenderer";
+import {
+  assembleExchange,
+  orderedSectionIds,
+} from "../../../../src/lib/textbook/server/exchange";
+import { codexRendererForPageFlow } from "../../../../src/lib/textbook/publish/codexRenderer";
+import {
+  artifactRenderSteps,
+  loadSteps,
+} from "../../../../src/lib/textbook/publish/job";
+import { qaDraftPageFlow } from "../draft-page-flow";
 import { reservePublish } from "../../../../src/lib/textbook/publish/reserve";
 import { publishDeps } from "../../../../src/lib/textbook/publish/deps.server";
 import { officialOriginIssue } from "../../../../src/lib/textbook/publish/rendererAdapter";
@@ -31,10 +39,7 @@ import {
   renderTextbookChunk,
   mergeTextbookPdfs,
 } from "../../../../src/lib/textbook/render/server";
-import {
-  TEXTBOOK_RENDERER_VERSION,
-  TEXTBOOK_TEMPLATE_VERSION,
-} from "../../../../src/lib/textbook/render/versions";
+import { TEXTBOOK_RENDERER_VERSION } from "../../../../src/lib/textbook/render/versions";
 import type { TextbookPage } from "../../../../src/lib/textbook/layout/paginate";
 import { withTextbookPageReferences } from "../../../../src/lib/textbook/render/pageReferences";
 import type { TextbookExchange } from "../../../../src/contracts/textbookExchange.contract";
@@ -66,6 +71,7 @@ type Fixture = {
   problems: (ProblemSourceRow & { source: string })[];
 };
 async function main() {
+  const renderer = codexRendererForPageFlow(qaDraftPageFlow);
   const [
     outputDirectory,
     mainRoot,
@@ -246,7 +252,7 @@ async function main() {
           editionId,
           reservationInput,
           sha(JSON.stringify(reservationInput)),
-          { ...publishDeps(codexRenderer), officialOrigin },
+          { ...publishDeps(renderer), officialOrigin },
         );
         await writeFile(
           path.join(folder, "publish-reservation.json"),
@@ -358,8 +364,29 @@ async function main() {
             raw,
           );
         }
-        const publisherPlan = codexRenderer.planChunks?.(exchange);
-        assert(publisherPlan, "Actual publisher planner unavailable");
+        const order = new Map(
+          (await orderedSectionIds(sql, editionId)).map((id, index) => [
+            id,
+            index,
+          ]),
+        );
+        const steps = await loadSteps(
+          sql,
+          actor.id,
+          reservationInput.requestId,
+        );
+        const publisherPlan = artifactRenderSteps(steps, "student").map(
+          (step) =>
+            step.sectionIds.map((id) => {
+              const index = order.get(id);
+              assert(
+                index !== undefined,
+                "Unknown section in the reserved plan",
+              );
+              return index;
+            }),
+        );
+        assert(publisherPlan.length, "Actual publisher planner unavailable");
         const studentModel = createTextbookRenderModel(exchange, "student"),
           indices = studentModel.sections.map((_, i) => i),
           manuscriptSections = exchange.units.flatMap((unit) => unit.sections),
@@ -776,7 +803,7 @@ async function main() {
           },
           rendererGitCommit,
           rendererVersion: TEXTBOOK_RENDERER_VERSION,
-          templateVersion: TEXTBOOK_TEMPLATE_VERSION,
+          templateVersion: renderer.templateVersion,
           exports,
           limits: [
             "Local PGlite automatic books from actual bank rows; no production write or real-account claim.",

@@ -1,4 +1,5 @@
 import "server-only";
+import { teacherFeatureEnabled } from "@/lib/teacherFeatureSwitch.server";
 import { randomUUID } from "node:crypto";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import {
@@ -96,10 +97,7 @@ import { loadQuickCreateAvailability } from "./quickCreate/availability";
 import { quickCreateLectures } from "./lectureChecks";
 import { assembleExchange } from "./exchange";
 import { compareLectures } from "./lectureComparison";
-import {
-  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
-  textbookPageFlowEnabled,
-} from "../render/versions";
+import { TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION } from "../render/versions";
 
 export {
   DEFAULT_QUICK_CREATE_CAST,
@@ -189,9 +187,11 @@ export async function createQuickTextbook(
     operation: "textbook-quick-create",
     bodyHash: canonicalHash(JSON.parse(JSON.stringify(idempotentInput))),
   };
-  const enabled = textbookPageFlowEnabled();
+  const fillEnabled =
+    teacherFeatureEnabled("TEXTBOOK_PAGE_FLOW", actor.id) &&
+    teacherFeatureEnabled("TEXTBOOK_EXERCISE_FILL", actor.id);
   const measureUntil = deadline - 10_000;
-  const fillSignal = enabled
+  const fillSignal = fillEnabled
     ? AbortSignal.timeout(
         Math.max(0, Math.floor(measureUntil - performance.now())),
       )
@@ -226,6 +226,7 @@ export async function createQuickTextbook(
           units.map((u) => u.id),
           deps.loadFigure,
           true,
+          actor.id,
         );
         if (
           stages.length &&

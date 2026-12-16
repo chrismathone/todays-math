@@ -2,7 +2,10 @@
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { latestClassProgressSql } from "@/lib/concept/latestClassProgress";
+import {
+  latestClassProgressSql,
+  recentDistinctClassProgressSql,
+} from "@/lib/concept/latestClassProgress";
 
 describe("concept board batch latest progress (actual PostgreSQL)", () => {
   const db = new PGlite();
@@ -76,4 +79,82 @@ describe("concept board batch latest progress (actual PostgreSQL)", () => {
       expect((await db.query(sql.text, sql.values)).rows).toEqual([]);
     }
   });
+});
+
+it("같은 날의 같은 차시를 먼저 합친 뒤 최근 여섯 차시를 읽는다", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`CREATE TABLE unit (id uuid PRIMARY KEY, section text NOT NULL);
+      CREATE TABLE progress (
+        id uuid PRIMARY KEY, class_id uuid NOT NULL, student_id uuid, unit_id uuid NOT NULL REFERENCES unit,
+        recorded_at date NOT NULL, created_at timestamp NOT NULL, retired_at timestamp
+      )`);
+    const classId = randomUUID();
+    const unit = randomUUID();
+    const otherUnit = randomUUID();
+    const newest = randomUUID();
+    const sameDayOtherUnit = randomUUID();
+    const records = [
+      ...Array.from({ length: 6 }, (_, i) => ({
+        id: randomUUID(),
+        unit,
+        date: "2026-12-17",
+        created: `2026-12-17T0${i}:00:00`,
+      })),
+      { id: newest, unit, date: "2026-12-17", created: "2026-12-17T07:00:00" },
+      {
+        id: sameDayOtherUnit,
+        unit: otherUnit,
+        date: "2026-12-17",
+        created: "2026-12-17T06:00:00",
+      },
+      ...[16, 15, 14, 13, 12].map((d) => ({
+        id: randomUUID(),
+        unit,
+        date: `2026-12-${d}`,
+        created: `2026-12-${d}T00:00:00`,
+      })),
+    ];
+    await db.query("INSERT INTO unit VALUES ($1, '가능성'), ($2, '평균')", [
+      unit,
+      otherUnit,
+    ]);
+    for (const entry of records)
+      await db.query(
+        "INSERT INTO progress VALUES ($1, $2, NULL, $3, $4, $5, NULL)",
+        [entry.id, classId, entry.unit, entry.date, entry.created],
+      );
+    await db.query(
+      "INSERT INTO progress VALUES ($1, $2, $3, $4, '2026-12-18', '2026-12-18', NULL), ($5, $2, NULL, $4, '2026-12-18', '2026-12-18', '2026-12-18'), ($6, $7, NULL, $4, '2026-12-18', '2026-12-18', NULL)",
+      [
+        randomUUID(),
+        classId,
+        randomUUID(),
+        unit,
+        randomUUID(),
+        randomUUID(),
+        randomUUID(),
+      ],
+    );
+    const sql = recentDistinctClassProgressSql(classId);
+    const { rows } = await db.query<{
+      id: string;
+      recordedDate: string;
+      title: string;
+    }>(sql.text, sql.values);
+    expect(rows.map(({ recordedDate }) => recordedDate)).toEqual([
+      "2026-12-17",
+      "2026-12-17",
+      "2026-12-16",
+      "2026-12-15",
+      "2026-12-14",
+      "2026-12-13",
+    ]);
+    expect(rows.slice(0, 2).map(({ id, title }) => ({ id, title }))).toEqual([
+      { id: newest, title: "가능성" },
+      { id: sameDayOtherUnit, title: "평균" },
+    ]);
+  } finally {
+    await db.close();
+  }
 });
