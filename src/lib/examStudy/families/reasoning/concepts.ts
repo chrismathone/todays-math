@@ -898,6 +898,16 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": [
+    "m1-03-02-c3",
+    "m1-03-02-c7",
+    "m1-03-02-c8",
+  ],
+  "reasoning-m1-lower-linear-meaning-repair-partial-rules": [
+    "m1-03-02-c4",
+    "m1-03-02-c8",
+    "m1-03-02-c10",
+  ],
   "reasoning-m1-lower-rational-division-input-relative-multipliers": [
     "m1-02-05-c2",
     "m1-02-05-c4",

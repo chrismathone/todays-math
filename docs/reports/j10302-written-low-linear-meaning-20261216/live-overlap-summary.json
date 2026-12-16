@@ -1,0 +1,233 @@
+[
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10205",
+    "totalLessonRowsCompared": 825,
+    "difficultyCounts": {
+      "연산": 214,
+      "기본": 219,
+      "심화하": 104,
+      "응용": 266,
+      "심화중": 4,
+      "심화상": 18
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 4
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10301",
+    "totalLessonRowsCompared": 800,
+    "difficultyCounts": {
+      "기본": 291,
+      "심화상": 5,
+      "심화하": 30,
+      "심화중": 25,
+      "응용": 146,
+      "연산": 303
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10302",
+    "totalLessonRowsCompared": 611,
+    "difficultyCounts": {
+      "연산": 24,
+      "기본": 430,
+      "응용": 121,
+      "심화하": 5,
+      "심화중": 25,
+      "심화상": 6
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10303",
+    "totalLessonRowsCompared": 1120,
+    "difficultyCounts": {
+      "기본": 223,
+      "연산": 395,
+      "응용": 374,
+      "심화상": 5,
+      "심화하": 98,
+      "심화중": 25
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10304",
+    "totalLessonRowsCompared": 643,
+    "difficultyCounts": {
+      "연산": 66,
+      "기본": 288,
+      "심화상": 4,
+      "심화하": 49,
+      "응용": 209,
+      "심화중": 27
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10305",
+    "totalLessonRowsCompared": 528,
+    "difficultyCounts": {
+      "기본": 252,
+      "심화중": 27,
+      "심화상": 4,
+      "심화하": 3,
+      "연산": 48,
+      "응용": 194
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  },
+  {
+    "at": "2026-12-16T07:32:24.979Z",
+    "unitCode": "J10306",
+    "totalLessonRowsCompared": 329,
+    "difficultyCounts": {
+      "기본": 85,
+      "심화상": 4,
+      "심화중": 27,
+      "응용": 109,
+      "연산": 31,
+      "심화하": 73
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "families": [
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      {
+        "familyId": "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+        "variants": 24,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    ]
+  }
+]
