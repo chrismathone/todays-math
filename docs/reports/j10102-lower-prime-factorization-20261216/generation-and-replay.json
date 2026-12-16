@@ -1,0 +1,427 @@
+{
+  "base": "9076c988c",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "5be856d6b8321814dc869af4b21bf914d4400dfa9eefc2449d6e121c46d38643",
+      "bytes": 207445
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "5177fd28d2dc914ab2acf6879a2a5d83698871c086017257f03f0c1ec78b76e3",
+      "bytes": 208405
+    },
+    "reviewedStock": {
+      "count": 581,
+      "sha256": "73cac32af9241cb871b4ecfcf4113d6c0a08e66bb0d8b3a9fc22fabfbac55fb7",
+      "bytes": 194057
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "51bebf2f503156b5c8af089fc898ce7eda25ae60330437f8774acdf9dc4ef7fe",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "f78f86cb1cb55f13703a026f6125a4cf6da4ad19fa956351e85954b11716d306",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "946e8c41776c30bccd86827a1143962ebe379bae31d5efd0a637b7cc4ba0d4e5",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "a54919444f425690c5e015c61d1e7ce3504ea4c6acc0ce73bb821ca07bd7f429",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "0eb45de51acf8e1db41890b1ae6c3ac1c11d12e2afd742e9c46ae8ab07509afa",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "b8c3f6e9a685e3df682d9c49f569c2d04264b9b39fae11bfa3bade6a409fe4db",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "ac700aa1446e71056da077bedbdd2568ea13805d9aadd8540978fde322626487",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "bb5eda8edb38e9cd9d358d8d4aa8ff0c689cca1454ad8462c54559f78badacb9",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "5bab61e8565a9e257fb036ff12e11c09e2ee7d9729cdca2e7a366944d105efc9",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "8bf30cea6c5053c179c52ec0b4e91785c75e1b17ddf7095c9b69df0d56054048",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "005b0f6cfdae110e9f85acaaa3df1d29b62704cd6a67b2e09579fde3ec74e9b2",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "752f35d29ea7c0f705c657d8f640e0770a69ba963de01245c7e7ea9454b96f40",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "ebaa76e828343777cfc8e38432b3092ff7474ccc0abbc20235b6e2169a24bda3",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "a4fa9ec6c98d3d21e55309b71dd9baac209ba17e9a0460f23f0fed6c5de4bd7b",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "5e7673a5c97016a63606a3db51a4110c7ebf83fe247d3e770ee90ff244fac24e",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "3afd7a5714138c7980e7b2ef3aee94facedfcdaa9a2c152ef40feb45c89ab398",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "dcc7e6bc24145241ffe3bf638959915f182216f0a83a2f215d42249c21b18c35",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "ba52b440a313aa205848af91b6dc330dc629a4109d5832f0f80c0c7b838b121c",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "acb98cf4a00a0df95a629927a949cf2d0f2ce0a7d74ed00753f33a678181f135",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "6d6056fb5d663c792bc5d458245de22a2e25f7c9a040ff0357ac5339c7a6388f",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "45c21535a5b9b1f08881183b6ce8b7d4ff4cc4bf9618e29d7784033ae439b754",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "0d64ecd0f9564bb0b1dfad7d06a79d5a6c0cec0c7673ad9f7613519ae035091c",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "52e0e88ecde2054aeb46697aa976640883f71af6e0208f9b5f71c5dc4fb9cf22",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "c44fa42718c43b6de1a2946e7bcaf5b7b146d8f37961d4f6bdba800c0e561f86",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "legacy:mid:1-1|소인수분해|10": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "0d8c60fbac2d3258a3e6b4aa14ebfd8167bb24600a66cccb9692c71f1b15e787",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "19f4485681ba0d5019d011b462650683cb5d055e309ed31f84623abe433f4204",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "ea680b601299d2dbcb53a0137d3388a1be586c8ee8b85eeb9da66290fed4fc98",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "3938433a9dcc35298662e7608bdebc5df213759dbe24675eec7a5253828ee490",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "d47728d392369999793db04b1ce3ace126bc4c614c44f3933bef49d1a65de596",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "39ac8fc10da95731289425d7f637b8cd446a96384d4336c70a36631701f80eba",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "95621db4a010b46efd8cc5e9c6b6b696db291125d6ba0f7bc522013c1dfee2af",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "f902733c9957a5990b6241bdadfea9d0239ca43e124789fd6a183b1e59414545",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "e3d12836c420bab7d590ee2113be9edd43d60852fd50252fb5a171f859fa3c4e",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "8c5ae500865b54d838cd28c8ce806bd2def30747e104ae89e0d05369b653c7bd",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "354dbafdc4ac17f92c41fdce2be3de3b921092103796570199b24ece9ce17f89",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "fb062e0a57067079c8614caff829ee0a8747078a97534f17009f59af370302a8",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "89013ae01c8439b9dfcd1cccb04cb192ec88b93b39ccb8557d227556cea805da",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "71836fede2c015e540d8c5d9ee5acdb1c66aa488e3d138e9594187c7045ba41d",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "c9bef50311e1613970f16b16bbd2c72c607d7fc770fca548fb64ede51f7ff899",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "7b18fbcc8a59bfb83819b1fbfd106be28b306d3eb4a175b6d2a3a3f46074d0c6",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "9e1d296dd80ec72b60d304322e433add791d0327d57deb8a5785b326ace04c3d",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "f1f846f6ab6b9ec1da75e0083282a861921704201e541b3ffc743053091664b5",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "e2de296a4a4795e45681fff783a3d2deb833df543f0d61a303d958bf350f7859",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "a4959554058a9094025d8e255af83c35037d9d972298e0365617f94f70300684",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "8a00ca8b30ef0d31ff37c4734788cdda04f5a81315693b11b9ec6f8c58877a0a",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "59a6369fdb9e218478bf38cf26a16a4ea18379f9314e1c1d430d025141344998",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "c02752d8e10b03f88c153968dbedd6ad2aef29526bf680e656e6cff66c661ba7",
+          "familyCounts": {
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 4,
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "d0e485d6cfe162c355d48b2be2d58be363596cd071dc218779ca2ee3003d6d15",
+          "familyCounts": {
+            "mcq:중1:divisor-growth-equality-recovers-prime-exponents": 4,
+            "mcq:중1:minimum-prime-factor-swaps-to-equalize": 3,
+            "legacy:mid:1-1|소인수분해|10": 3
+          }
+        }
+      }
+    }
+  }
+}

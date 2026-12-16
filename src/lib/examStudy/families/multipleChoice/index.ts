@@ -33,6 +33,7 @@ import { M1_PLATONIC_STRATEGIES_MCQ } from "./m1PlatonicStrategies";
 import { M1_POLYHEDRA_MCQ } from "./m1Polyhedra";
 import { M1_POLYGON_ANGLE_MCQ } from "./m1PolygonAngles";
 import { M1_PRIME_FACTORIZATION_MEDIUM_STRATEGIES_MCQ } from "./m1PrimeFactorizationMediumStrategies";
+import { M1_PRIME_FACTORIZATION_LOWER_STRATEGIES_MCQ } from "./m1PrimeFactorizationLowerStrategies";
 import { M1_PRIME_FACTORIZATION_STRATEGIES_MCQ } from "./m1PrimeFactorizationStrategies";
 import { M1_PRIME_POWERS_LOWER_STRATEGIES_MCQ } from "./m1PrimePowersLowerStrategies";
 import { M1_RELATIVE_FREQUENCY_STRATEGIES_MCQ } from "./m1RelativeFrequencyStrategies";
@@ -162,6 +163,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_PRIME_FACTORIZATION_STRATEGIES_MCQ,
   ...M1_PRIME_POWERS_LOWER_STRATEGIES_MCQ,
   ...M1_PRIME_FACTORIZATION_MEDIUM_STRATEGIES_MCQ,
+  ...M1_PRIME_FACTORIZATION_LOWER_STRATEGIES_MCQ,
   ...M1_RELATIVE_FREQUENCY_STRATEGIES_MCQ,
   ...M1_POLYHEDRA_MCQ,
   ...M1_SIGNED_ALGEBRA_MCQ,
