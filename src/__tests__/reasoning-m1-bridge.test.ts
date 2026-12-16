@@ -7,12 +7,18 @@ import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapte
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import {
-  m1BridgeAnchors,
+  m1BridgeAnchors as allM1MappedAnchors,
   m1BridgeFamilies,
 } from "@/lib/examStudy/families/reasoning/m1Bridge";
 import { m1DepthFamilies } from "@/lib/examStudy/families/reasoning/m1Depth";
 import { m1MediumFamilies } from "@/lib/examStudy/families/reasoning/m1Medium";
 import { exploreFamilies } from "@/lib/examStudy/families/reasoning/explore";
+
+const m1BridgeAnchors = Object.fromEntries(
+  Object.entries(allM1MappedAnchors).filter(([id]) =>
+    id.startsWith("reasoning-m1-bridge-"),
+  ),
+);
 
 function family(suffix: string) {
   const f = m1BridgeFamilies.find(

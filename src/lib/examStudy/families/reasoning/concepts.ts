@@ -1000,6 +1000,13 @@ const m1WrittenPhase2Anchors = {
   "reasoning-m1-phase2-crossed-readings": ["m1-04-04-c3", "m1-04-04-c7"],
 };
 
+const m1WrittenPhase2NextAnchors = {
+  "reasoning-m1-phase2-card-order": ["m1-03-05-c1", "m1-03-05-c3"],
+  "reasoning-m1-phase2-common-scaled-value": ["m1-03-05-c1", "m1-03-05-c3"],
+  "reasoning-m1-phase2-perpendicular-landings": ["m1-06-02-c3"],
+  "reasoning-m1-phase2-adjacent-overlaps": ["m1-06-02-c1"],
+};
+
 export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-reach-covered-digits": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
   "reasoning-g4-reach-closest-cards": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
@@ -1128,6 +1135,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4ReachAnchors,
     ...m1ReachAnchors,
     ...m1WrittenPhase2Anchors,
+    ...m1WrittenPhase2NextAnchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
@@ -1181,6 +1189,19 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     "reasoning-m2-high-graph-system-segment-crossings": [
       "m2-04-09-c1",
       "m2-04-09-c2",
+    ],
+    "reasoning-m2-high-slope-balanced-travel": [
+      "m2-04-03-c4",
+      "m2-04-03-c5",
+    ],
+    "reasoning-m2-high-slope-reference-signs": [
+      "m2-04-03-c3",
+      "m2-04-03-c5",
+    ],
+    "reasoning-m2-high-isosceles-axis-area-balance": ["m2-05-01-c8"],
+    "reasoning-m2-high-isosceles-exterior-angle-chain": [
+      "m2-05-01-c7",
+      "m2-05-01-c9",
     ],
     "reasoning-m1-lower-parallel-interior-sector-ratios": ["m1-05-05-c3"],
     "reasoning-m1-lower-parallel-strip-unseen-intersection": [
