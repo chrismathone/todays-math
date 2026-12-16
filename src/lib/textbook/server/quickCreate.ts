@@ -95,7 +95,7 @@ import { quickCreateLectures } from "./lectureChecks";
 import { assembleExchange } from "./exchange";
 import { compareLectures } from "./lectureComparison";
 import {
-  TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
   textbookPageFlowEnabled,
 } from "../render/versions";
 
@@ -780,7 +780,7 @@ async function persistExerciseFill(
     [
       editionId,
       JSON.stringify({ units: outline }),
-      TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
+      TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
     ],
   );
 }

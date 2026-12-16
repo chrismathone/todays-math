@@ -342,3 +342,68 @@ v5에서는 개념 정리·개념 학습·개념 대화가 위에 있고 기본 
 - 발행·별책·채움 `src/app/api/textbook/editions/[editionId]/publish/reserve/route.ts`, `src/lib/textbook/publish/{codexRenderer,preflight,rendererAdapter,reserve}.ts`, `src/lib/textbook/server/{solutionsPreview,quickCreate}.ts`, `src/lib/textbook/server/quickCreate/exerciseFill.ts`
 - 회귀 시험 `src/__tests__/unit/textbookPageFlow.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`
 - 재측정 `scripts/qa/textbook-page-fill/{boundary-audit,measured-flow-evidence,run}.ts` 및 이 보고서
+
+## 6차 · 준비 학습 뒤 오류 점검과 단일 판
+
+준비 학습이 위에 있고 오류 점검이 바로 아래일 때 같은 소단원 안에서 이어 싣는다. 준비 학습은 «아직 모르겠어요»를 허용하며 오류 점검의 학생용 문장에는 참·거짓이 표시되지 않는다. 준비 학습의 마지막 면에 오류 점검 전체가 들어갈 자리가 있어야 한다. 같은 면의 다른 활동에서 답이 보이면 그 면을 그대로 나눈다. 오류 점검 → 준비 학습, 오류 점검 ↔ 개념 정리·개념 학습·개념 대화, 대화 → 대화 읽기 확인은 이전과 같이 나눈다. [순서와 답 노출 검사](../../../../src/lib/textbook/layout/pageFlow.ts) · [면 안의 앞 활동 검사](../../../../src/lib/textbook/layout/paginate.ts)
+
+리드의 운영 조회에서 저장된 템플릿은 기존 `injaewon.textbook.template.v1` 3권, `injaewon.textbook.a4.v15.editorial.v2` 2권이었다. 쪽 채움으로 발행되거나 예약된 운영 판본은 0권이었다. 새 기능은 `TEXTBOOK_PAGE_FLOW=on`에서 하나의 `injaewon.textbook.a4.v15.editorial.v2.page-flow.v1`로 식별한다. 소단원과 앞뒤 두 쌍의 이어 싣기, 문항 채움, 답 노출 검사, 실측 묶음, 큰 머리말 높이를 그 판에 함께 묶었다. 스위치가 꺼진 새 조판은 기존 판을 선택한다. 이미 발행한 판은 저장된 파일과 판을 사용하고, 열린 예약의 조판판이 실행기와 다르면 조판을 시작하기 전에 중단한다. [판 선택](../../../../src/lib/textbook/render/versions.ts) · [예약](../../../../src/lib/textbook/publish/reserve.ts) · [발행 걸음](../../../../src/lib/textbook/publish/step.ts)
+
+### 18건 재측정
+
+5차와 같은 학생용·교사용·별책 발행 계약으로 18건을 모두 측정했다. 각 칸은 물리 쪽 / 50% 미만 / 이어 실린 경계 / 추가 문항 / 공급 부족 쪽 순이다. 50% 미만은 같은 잉크 범위 기준이다.
+
+| 사례               |                          3차 |                          5차 |                          6차 |
+| ------------------ | ---------------------------: | ---------------------------: | ---------------------------: |
+| g1-book            |           32 / 9 / 4 / 2 / 0 |          33 / 11 / 3 / 2 / 0 |           32 / 9 / 4 / 2 / 0 |
+| g1-dialogue        |          29 / 10 / 8 / 0 / 0 |          30 / 12 / 7 / 0 / 0 |          29 / 10 / 8 / 0 / 0 |
+| g1-lecture         |         71 / 22 / 19 / 0 / 0 |         74 / 28 / 16 / 0 / 0 |         71 / 22 / 19 / 0 / 0 |
+| g2-book            |         74 / 19 / 20 / 0 / 0 |         78 / 26 / 16 / 0 / 0 |         75 / 20 / 19 / 0 / 0 |
+| g2-dialogue        |         74 / 18 / 20 / 0 / 0 |         78 / 25 / 16 / 0 / 0 |         75 / 19 / 19 / 0 / 0 |
+| g2-lecture         |           39 / 8 / 4 / 2 / 0 |          40 / 10 / 3 / 2 / 0 |           39 / 8 / 4 / 2 / 0 |
+| g3-book            |           43 / 4 / 6 / 0 / 0 |           43 / 4 / 6 / 0 / 0 |           43 / 4 / 6 / 0 / 0 |
+| g3-dialogue        |           48 / 4 / 2 / 2 / 0 |           48 / 4 / 2 / 2 / 0 |           48 / 4 / 2 / 2 / 0 |
+| g3-lecture         |        107 / 16 / 17 / 0 / 0 |        109 / 20 / 15 / 0 / 0 |        107 / 16 / 17 / 0 / 0 |
+| g4-book            |         102 / 18 / 3 / 6 / 0 |         103 / 20 / 2 / 6 / 0 |         102 / 18 / 3 / 6 / 0 |
+| g4-dialogue        |         91 / 20 / 15 / 0 / 0 |         92 / 22 / 14 / 0 / 0 |         91 / 20 / 15 / 0 / 0 |
+| g4-lecture         |           38 / 7 / 6 / 0 / 0 |           39 / 9 / 5 / 0 / 0 |           39 / 9 / 5 / 0 / 0 |
+| practice-14        |            4 / 0 / 0 / 2 / 0 |            4 / 0 / 0 / 2 / 0 |            4 / 0 / 0 / 2 / 0 |
+| practice-2         |            1 / 0 / 0 / 4 / 0 |            1 / 0 / 0 / 4 / 0 |            1 / 0 / 0 / 4 / 0 |
+| practice-scarce    |            1 / 0 / 0 / 0 / 1 |            1 / 0 / 0 / 0 / 1 |            1 / 0 / 0 / 0 / 1 |
+| recommended-many   |          34 / 15 / 4 / 6 / 0 |          34 / 15 / 4 / 6 / 0 |          34 / 15 / 4 / 6 / 0 |
+| recommended-scarce |           14 / 6 / 3 / 0 / 0 |           14 / 6 / 3 / 0 / 0 |           14 / 6 / 3 / 0 / 0 |
+| recommended-short  |           15 / 7 / 2 / 2 / 0 |           15 / 7 / 2 / 2 / 0 |           15 / 7 / 2 / 2 / 0 |
+| **합계**           | **817 / 183 / 133 / 26 / 1** | **836 / 219 / 114 / 26 / 1** | **820 / 187 / 130 / 26 / 1** |
+
+5차에서 사라졌던 준비 학습 → 오류 점검 16개를 9개 표본에서 모두 되찾았다. 물리 쪽은 836쪽에서 820쪽으로, 50% 미만은 219쪽에서 187쪽으로 줄었다. 추가한 문항 26개와 공급 부족 1쪽은 같았다. 3차와 비교해 남은 세 경계는 오류 점검 → 개념 정리 두 개와 8구획 상한 한 개다. [6차 쪽별 실측 기록](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-final)
+
+### 예시와 회귀 시험
+
+초3 전 구성 대화형 표본(`g1-dialogue`)의 12쪽에서 준비 학습의 계속 지면 아래에 오류 점검이 이어졌다. 학생용 ○·×는 둘 다 표시되지 않았으며 교사용은 같은 자리에 해설을 표시했다. 학생용과 교사용의 조판 좌표는 시험 도구에서 일치했다.
+
+- [학생용 12쪽 · 준비 학습과 오류 점검](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-final/examples/학생용-준비학습-오류점검-같은쪽.png)
+- [교사용 12쪽 · 같은 배치와 해설](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-final/examples/교사용-준비학습-오류점검-같은쪽.png)
+
+준비 학습 → 오류 점검이 붙고 `.page-flow.v1`이 선택되는지 보는 두 시험은 5차 코드에서 각각 실패했다. 아래 시험과 측정으로 기존 조판과 발행 경로도 확인했다.
+
+| 지켜야 할 동작                      | 시험·증거                                                                                                                                                                                                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 스위치 끔의 PDF 바이트              | `flow-off-proof.ts`의 `practice-2` 실제 PDF SHA-256 비교. Chromium의 생성·수정 시각 필드만 정규화한 뒤 기존 바이트와 일치했다. `32c71c914d32e12c19b32ec07a170c7014dbece769cb4a8b735b5ea4bcdeed62`                                                         |
+| 열린 예약의 판 불일치와 발행본 보존 | `textbookPublish`에서 다른 판의 실행기는 조판을 호출하지 않는다. `textbookPublishArtifacts`에서 저장된 PDF 바이트·쪽 대응표·manifest·렌더러·템플릿이 동일하다.                                                                                            |
+| 생성과 예약의 트랜잭션 밖 실측      | `textbookExerciseFill.integration`에서 기본 초안 커밋 후 문항을 재고, 동시에 초안이 바뀌면 채움을 버린다. 발행 묶음은 거래 잠금 밖에서 재고, 재는 중 리비전이 바뀌면 예약과 QR이 생기지 않는다.                                                           |
+| 묶음 한도와 큰 머리                 | `textbookPageFlow` 및 `textbookExerciseFill.integration`에서 문제 활동 7개가 32쪽을 넘으면 묶음을 나누고, 문항이 짧으면 한 묶음으로 둔다. 기존 8구획·원고 300블록·투영 600블록·180초 상한을 유지했다. 더 긴 큰 머리가 다른 묶음에 있어도 높이가 일치한다. |
+| 답 노출과 두 쌍의 이어 싣기         | `textbookPageFlow`에서 준비 학습 → 오류 점검과 개념 → 기본 확인은 한 방향만 허용한다. 한 면에 다른 활동의 답이 보이면 차단한다. `textbookFrontBackFlow.integration`에서 앞뒤 지정 쌍을 확인한다.                                                          |
+| 중등 전 구성 발행                   | `textbookQuickCreateIntegration`은 스위치를 끈 중등 전 구성이 정확히 68걸음을 예약하는지, 매 걸음 완료 수가 1씩 늘어 발행되는지 확인한다.                                                                                                                 |
+
+관련 Vitest 9파일 113건을 `--maxWorkers=2`로 통과했다. 위 표의 시험 외에 `textbookPublishReal.integration`, `textbookPageReferences`, `textbookAutomaticPagination`도 돌렸다. PDF 시험은 헤드리스 Chromium과 로컬 PGlite에서 실행했다. 중등 표본은 파일 안의 앞선 범위 시험과 같은 문항 은행을 쓰던 상태에서 84걸음이 잡혔다. 중등 발행 표본의 은행을 분리하고 두 스위치를 명시적으로 꺼, 68걸음 전체와 최종 발행을 고정했다.
+
+`npm run type-check`, 변경 TypeScript의 ESLint(경고 0)·Prettier, 보고서 6차 절의 Prettier, `git diff --check`가 통과했다. 운영 환경과 실물 인쇄는 로컬 검증 범위 밖이다.
+
+### 변경 파일과 줄 수
+
+제품 코드 10파일에서 44줄을 더하고 159줄을 덜어 **115줄 순감**했다. 시험과 증거 도구까지 포함한 TypeScript 14파일은 169줄 추가, 334줄 삭제로 **165줄 순감**했다. 이 보고서 추가분은 줄 수에서 뺐다.
+
+- 조판과 판형 `src/lib/textbook/layout/{pageFlow,paginate}.ts`, `src/lib/textbook/render/{chunkPlan.server,html,server,versions}.ts`
+- 발행과 생성 `src/lib/textbook/publish/{codexRenderer,reserve}.ts`, `src/lib/textbook/server/{quickCreate,solutionsPreview}.ts`
+- 시험 `src/__tests__/api/textbookQuickCreateIntegration.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`, `src/__tests__/unit/textbookPageFlow.test.ts`
+- PNG 재현 `scripts/qa/textbook-page-fill/measured-flow-evidence.ts`와 이 보고서. 5차 PNG 생성에 쓴 도구는 5차 커밋 `08c669553`에 있다.

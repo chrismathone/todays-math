@@ -112,6 +112,8 @@ const request = (input: QuickCreateInput) =>
   });
 beforeAll(async () => {
   vi.stubEnv("TEXTBOOK_RECOVERY_WRITER_ENABLED", "true");
+  vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
+  vi.stubEnv("TEXTBOOK_THREE_EDITIONS", "off");
   pg = await openTextbookDb();
   gate.db = pgliteTextbookDb(pg);
   gate.actor = await insertTeacher(pg);
@@ -385,25 +387,20 @@ describe("quick create prepared script and frozen visual integration", () => {
     async (schoolLevel) => {
       gate.bundledAssets = true;
       try {
-        let targetId = schoolLevel === "elementary" ? unitId : randomUUID();
+        const targetId = schoolLevel === "elementary" ? unitId : randomUUID();
         if (schoolLevel === "middle") {
           const middle = CURRICULUM_UNITS.find((unit) => unit.grade === "중2")!;
-          const existing = await pg.query<{ id: string }>(
-            `SELECT "id" FROM "unit" WHERE "grade"=$1 AND "chapter"=$2 AND "section"=$3 LIMIT 1`,
-            [middle.grade, middle.chapter, middle.section],
+          // The earlier range test seeds an independent bank for this topic.
+          await pg.query(
+            `INSERT INTO "unit" ("id","grade","chapter","section","order_index","problem_code_prefix") VALUES ($1,$2,$3,$4,$5,'J32999')`,
+            [
+              targetId,
+              middle.grade,
+              middle.chapter,
+              middle.section,
+              middle.orderIndex,
+            ],
           );
-          if (existing.rows[0]) targetId = existing.rows[0].id;
-          else
-            await pg.query(
-              `INSERT INTO "unit" ("id","grade","chapter","section","order_index","problem_code_prefix") VALUES ($1,$2,$3,$4,$5,'J32999')`,
-              [
-                targetId,
-                middle.grade,
-                middle.chapter,
-                middle.section,
-                middle.orderIndex,
-              ],
-            );
         }
         for (let index = 0; index < 8; index++)
           await insertBankProblem(pg, targetId, {
@@ -450,8 +447,8 @@ describe("quick create prepared script and frozen visual integration", () => {
           canonicalHash({ requestId, expectedRevision: preflight.revision }),
           deps,
         );
-        // The middle-school fixture reserves 68 steps with front/back references.
         const plannedSteps = job.totalSteps;
+        if (schoolLevel === "middle") expect(plannedSteps).toBe(68);
         for (
           let step = 0;
           step < plannedSteps && job.status !== "ready";

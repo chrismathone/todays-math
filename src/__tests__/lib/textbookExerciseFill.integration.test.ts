@@ -19,15 +19,7 @@ import { publishDeps } from "@/lib/textbook/publish/deps.server";
 import { finalizePublish } from "@/lib/textbook/publish/finalize";
 import { reservePublish } from "@/lib/textbook/publish/reserve";
 import { runNextStep } from "@/lib/textbook/publish/step";
-import {
-  TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
-  TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
-  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
-  TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
-  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
-  textbookFrontBackFlowForEdition,
-  textbookPageFlowForEdition,
-} from "@/lib/textbook/render/versions";
+import { TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION } from "@/lib/textbook/render/versions";
 import {
   controlCases,
   localFixture,
@@ -210,9 +202,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       supplyShortPages: 0,
       measured: true,
     });
-    expect(exchange.templateVersion).toBe(
-      TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
-    );
+    expect(exchange.templateVersion).toBe(TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
     expect(exchange.qrTargets).toEqual([]);
     expect(exchange.pageMap).toEqual([]);
     expect(exchange.items.map(({ displayNumber }) => displayNumber)).toEqual([
@@ -292,25 +282,11 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       exchange.exportedAt,
     );
     expect(frozen.edition.manifestHash).toBe(done.manifestHash);
-    expect(frozen.templateVersion).toBe(
-      TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION,
-    );
+    expect(frozen.templateVersion).toBe(TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
     expect(frozen.pageMap).toHaveLength(6);
     expect(frozen.qrTargets.map(({ itemId }) => itemId).sort()).toEqual(
       frozen.items.map(({ itemId }) => itemId).sort(),
     );
-    for (const templateVersion of [
-      TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
-      TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
-      TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
-      TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
-    ]) {
-      const old = { ...frozen, templateVersion };
-      expect(textbookPageFlowForEdition(old)).toBe(true);
-      expect(textbookFrontBackFlowForEdition(old)).toBe(
-        templateVersion !== TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
-      );
-    }
     const filled = frozen.items[2];
     const studentPage = frozen.pageMap.find(
       ({ itemId }) => itemId === filled.itemId,
@@ -442,7 +418,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
     vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
     const exchange = textbookFixture(9, 0);
     exchange.config.print.coverMode = "separate";
-    exchange.templateVersion = TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION;
+    exchange.templateVersion = TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION;
     for (const [index, section] of exchange.units[0].sections.entries()) {
       section.templateKey = "auto-lesson";
       section.startPolicy = "continue";
@@ -550,7 +526,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       "reasoning",
     ] as const;
     const large = textbookFixture(roles.length, 12);
-    large.templateVersion = TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION;
+    large.templateVersion = TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION;
     large.config.print.coverMode = "separate";
     const unit = large.units[0];
     const practice = filled.units
@@ -662,7 +638,6 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
     }
     expect(physical - 1).toBeGreaterThan(32);
     const compact = structuredClone(large);
-    compact.templateVersion = TEXTBOOK_MEASURED_FLOW_TEMPLATE_VERSION;
     for (const item of compact.items)
       item.layout = {
         ...item.layout,

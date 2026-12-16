@@ -10,7 +10,7 @@ import { artifactRenderSteps, loadSteps } from "../publish/job";
 import { editionAssetReader } from "../publish/step";
 import { RESOURCE_ORIGIN } from "../render/bundle.server";
 import { hasTextbookPageReferences } from "../render/pageReferences";
-import { textbookMeasuredFlowForEdition } from "../render/versions";
+import { textbookPageFlowForEdition } from "../render/versions";
 import { planMeasuredTextbookChunks } from "../render/chunkPlan.server";
 import { measureTextbookChunk, renderSolutionsPdf } from "../render/server";
 import { TextbookError, revisionMismatch } from "./errors";
@@ -46,7 +46,7 @@ export async function solutionsPreview(
   try {
     const officialOrigin = textbookPublicOrigin() ?? RESOURCE_ORIGIN;
     let plan: number[][];
-    if (textbookMeasuredFlowForEdition(exchange)) {
+    if (textbookPageFlowForEdition(exchange)) {
       if (access.status === "draft") {
         plan = await planMeasuredTextbookChunks(
           {
@@ -59,7 +59,7 @@ export async function solutionsPreview(
           browser,
         );
       } else {
-        // Published v5 solves from the measured cuts stored at reservation.
+        // Published page flow solves from the measured cuts stored at reservation.
         // Replanning could change a page at a boundary even with identical content.
         const [published] = await db.query<{
           requestId: string;

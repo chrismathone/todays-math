@@ -442,7 +442,6 @@ export function measurementHtml(
   model: TextbookRenderModel,
   resources: RenderResources,
   pageFlow = false,
-  frontBackFlow = false,
 ): string {
   return `<main class="tb-measure">${model.sections
     .flatMap((section) =>
@@ -466,7 +465,7 @@ export function measurementHtml(
             : "") +
           (pageFlow &&
           (automaticLessonKey(section) ||
-            (frontBackFlow && frontBackHeadingSlot(section, block))) &&
+            frontBackHeadingSlot(section, block)) &&
           inlineHeadingCandidate(block, section)
             ? `<div class="tb-measure-block" data-inline-heading-measure style="width:${blockWidthMm(model.config, block)}mm">${renderInlineHeadingHtml(block)}</div>`
             : pageFlow && automaticLessonKey(section) && block.kind === "recall"

@@ -113,7 +113,6 @@ function introducesBasicCheck(left: TextbookActivity, right: TextbookActivity) {
 export function flowProtectedPair(
   left: TextbookActivity,
   right: TextbookActivity,
-  conceptBeforeBasicCheck = false,
 ): boolean {
   return (
     left === right ||
@@ -122,26 +121,26 @@ export function flowProtectedPair(
     right === "dialogue" ||
     (left === "dialogue" &&
       right !== "dialogueCheck" &&
-      !(conceptBeforeBasicCheck && introducesBasicCheck(left, right)))
+      !introducesBasicCheck(left, right))
   );
 }
 
 export function flowMayExposeAnswer(
   left: TextbookActivity,
   right: TextbookActivity,
-  allConceptActivities = true,
-  conceptBeforeBasicCheck = false,
 ): boolean {
-  if (conceptBeforeBasicCheck && introducesBasicCheck(left, right))
+  // Preparation and unmarked true/false statements are both pre-study diagnostics.
+  if (
+    introducesBasicCheck(left, right) ||
+    (left === "preparation" && right === "errorCheck")
+  )
     return false;
   const exposes = (source: TextbookActivity, task: TextbookActivity) => {
-    if (openConcept.has(source) && recall.has(task)) return true;
     if (
       task === "assessment" &&
       (source === "workedExamples" || openConcept.has(source))
     )
       return true;
-    if (!allConceptActivities) return false;
     return (
       (openConcept.has(source) && conceptTasks.has(task)) ||
       (source === "errorCheck" && conceptTasks.has(task)) ||
@@ -175,8 +174,6 @@ export function inlineHeadingCandidate(
 export function shareAutomaticLessonChunk(
   left: RenderSection | undefined,
   right: RenderSection,
-  allConceptActivities = true,
-  conceptBeforeBasicCheck = false,
 ): boolean {
   if (!left) return false;
   const key = automaticLessonKey(left);
@@ -188,16 +185,7 @@ export function shareAutomaticLessonChunk(
     previous &&
     incoming &&
     inlineHeadingCandidate(incoming) &&
-    !flowProtectedPair(
-      previous,
-      incoming.semantic!.activity,
-      conceptBeforeBasicCheck,
-    ) &&
-    !flowMayExposeAnswer(
-      previous,
-      incoming.semantic!.activity,
-      allConceptActivities,
-      conceptBeforeBasicCheck,
-    ),
+    !flowProtectedPair(previous, incoming.semantic!.activity) &&
+    !flowMayExposeAnswer(previous, incoming.semantic!.activity),
   );
 }

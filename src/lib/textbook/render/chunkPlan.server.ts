@@ -15,7 +15,7 @@ import {
   TEXTBOOK_CHUNK_MAX_MANUSCRIPT_BLOCKS,
   TEXTBOOK_CHUNK_MAX_PAGES,
 } from "./server";
-import { textbookMeasuredFlowForEdition } from "./versions";
+import { textbookPageFlowForEdition } from "./versions";
 
 const planningDeadlineMs = 180_000;
 
@@ -48,7 +48,7 @@ export async function planMeasuredTextbookChunks(
   input: MeasuredChunkPlanInput,
   suppliedBrowser?: Browser,
 ): Promise<number[][]> {
-  if (!textbookMeasuredFlowForEdition(input.exchange))
+  if (!textbookPageFlowForEdition(input.exchange))
     return planTextbookChunks(input.exchange);
 
   const { officialOrigin, publicationContract } = input;
@@ -56,7 +56,7 @@ export async function planMeasuredTextbookChunks(
     ? AbortSignal.any([input.signal, AbortSignal.timeout(planningDeadlineMs)])
     : AbortSignal.timeout(planningDeadlineMs);
   const exchange = withMeasurementQrs(input.exchange, officialOrigin);
-  const plan = planTextbookChunks(exchange, 4, undefined, undefined, true);
+  const plan = planTextbookChunks(exchange, 4, true);
   const manuscript = exchange.units.flatMap(({ sections }) => sections);
   const student = createTextbookRenderModel(exchange, "student").sections;
   const companion = publicationContract === 2 ? "teacher" : "answers";

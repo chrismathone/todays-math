@@ -208,9 +208,6 @@ export function paginateTextbookSections(
     previousTemplateKey?: string;
     maxPages?: number;
     pageFlow?: boolean;
-    allConceptActivities?: boolean;
-    conceptBeforeBasicCheck?: boolean;
-    frontBackFlow?: boolean;
   } = {},
 ): TextbookLayout {
   let next =
@@ -222,7 +219,6 @@ export function paginateTextbookSections(
   const flowDecisions: PageFlowReason[] | undefined = options.pageFlow
     ? []
     : undefined;
-  const frontBackFlow = options.pageFlow && (options.frontBackFlow ?? true);
   const flowOwners = options.pageFlow
     ? new Map(
         sections.flatMap((section) =>
@@ -700,9 +696,7 @@ export function paginateTextbookSections(
         const owner = prior && flowOwners.get(prior.blockId);
         const key = automaticLessonKey(section);
         const matterPair =
-          frontBackFlow &&
-          blockIndex === 0 &&
-          shareFrontBackPair(owner?.section, section);
+          blockIndex === 0 && shareFrontBackPair(owner?.section, section);
         if (
           candidate &&
           owner &&
@@ -727,12 +721,7 @@ export function paginateTextbookSections(
             !priorActivity ||
             !compact ||
             !inlineHeadingCandidate(block, matterPair ? section : undefined) ||
-            (!matterPair &&
-              flowProtectedPair(
-                priorActivity,
-                incoming,
-                options.conceptBeforeBasicCheck,
-              )) ||
+            (!matterPair && flowProtectedPair(priorActivity, incoming)) ||
             run
               .slice(1)
               .some(
@@ -747,15 +736,7 @@ export function paginateTextbookSections(
             candidate.blocks.some((placement) => {
               const activity = flowOwners.get(placement.blockId)?.block.semantic
                 ?.activity;
-              return (
-                activity &&
-                flowMayExposeAnswer(
-                  activity,
-                  incoming,
-                  options.allConceptActivities,
-                  options.conceptBeforeBasicCheck,
-                )
-              );
+              return activity && flowMayExposeAnswer(activity, incoming);
             })
           ) {
             flowDecisions.push("answer-visible");

@@ -11,10 +11,8 @@ import { flowMayExposeAnswer } from "@/lib/textbook/layout/pageFlow";
 import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
 import { renderInlineHeadingHtml } from "@/lib/textbook/render/blocks/front";
 import {
-  TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
-  textbookFrontBackFlowForEdition,
   textbookPageFlowForEdition,
 } from "@/lib/textbook/render/versions";
 import type { RenderBlock, RenderSection } from "@/lib/textbook/render/model";
@@ -55,12 +53,7 @@ function part(sectionKey: string, blocks: RenderBlock[]): RenderSection {
   };
 }
 
-function render(
-  sections: RenderSection[],
-  height: number,
-  enabled = true,
-  conceptBeforeBasicCheck = false,
-) {
+function render(sections: RenderSection[], height: number, enabled = true) {
   const measures = sections.flatMap((section) =>
     section.blocks.map((block) => ({
       blockId: block.id,
@@ -72,7 +65,6 @@ function render(
   const options = {
     firstPhysicalPageIndex: 2,
     pageFlow: enabled,
-    conceptBeforeBasicCheck,
   };
   return paginateTextbookSections(sections, measures, config, options);
 }
@@ -86,8 +78,6 @@ describe("automatic lesson page flow", () => {
     ["errorCheck", "conceptStudy"],
     ["errorCheck", "dialogue"],
     ["errorCheck", "sentenceRecall"],
-    ["errorCheck", "preparation"],
-    ["concepts", "basicCheck"],
     ["concepts", "explainActivity"],
     ["conceptStudy", "conceptMap"],
     ["dialogue", "dialogueCheck"],
@@ -116,23 +106,49 @@ describe("automatic lesson page flow", () => {
   );
 
   it.each(["concepts", "conceptStudy", "dialogue"] as const)(
-    "allows %s to precede basic confirmation under the new policy alone",
+    "allows %s to precede basic confirmation in one direction",
     (concept) => {
       const sections = (a: TextbookActivity, b: TextbookActivity) => [
         part("lesson", [...activity("lesson", a), ...activity("lesson", b)]),
       ];
-      expect(render(sections(concept, "basicCheck"), 40).pages).toHaveLength(2);
+      expect(render(sections(concept, "basicCheck"), 40).pages).toHaveLength(1);
+      expect(render(sections("basicCheck", concept), 40).pages).toHaveLength(2);
       expect(
-        render(sections(concept, "basicCheck"), 40, true, true).pages,
-      ).toHaveLength(1);
-      expect(
-        render(sections("basicCheck", concept), 40, true, true).pages,
-      ).toHaveLength(2);
-      expect(
-        render(sections("errorCheck", "basicCheck"), 40, true, true).pages,
+        render(sections("errorCheck", "basicCheck"), 40).pages,
       ).toHaveLength(2);
     },
   );
+
+  it("puts preparation above error checking only, including across lesson parts", () => {
+    const sections = (before: TextbookActivity, after: TextbookActivity) => [
+      part("lesson", activity("lesson", before)),
+      part("lesson.part-2", activity("lesson.part-2", after)),
+    ];
+    const forward = sections("preparation", "errorCheck");
+    expect(flowMayExposeAnswer("preparation", "errorCheck")).toBe(false);
+    expect(render(forward, 60).pages[0].blocks.at(-2)).toMatchObject({
+      blockId: "errorCheck-heading",
+      inlineHeading: true,
+    });
+    expect(render(forward, 60).pages).toHaveLength(1);
+    expect(render(forward, 60, false).pages).toHaveLength(2);
+    expect(flowMayExposeAnswer("errorCheck", "preparation")).toBe(true);
+    expect(
+      render(sections("errorCheck", "preparation"), 60).pages,
+    ).toHaveLength(2);
+    expect(
+      render(
+        [
+          part("lesson", [
+            ...activity("lesson", "explainActivity"),
+            ...activity("lesson", "preparation"),
+            ...activity("lesson", "errorCheck"),
+          ]),
+        ],
+        40,
+      ).pageFlowDecisions,
+    ).toEqual(["joined", "answer-visible"]);
+  });
 
   it("bounds optional production chunks by pages and still visits every part", () => {
     vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
@@ -183,7 +199,9 @@ describe("automatic lesson page flow", () => {
       expect(codexRenderer.rendererVersion).toBe(
         "injaewon.textbook.renderer.v5",
       );
-      expect(codexRenderer.templateVersion).not.toBe(TEXTBOOK_TEMPLATE_VERSION);
+      expect(codexRenderer.templateVersion).toBe(
+        TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+      );
     } finally {
       vi.unstubAllEnvs();
     }
@@ -286,17 +304,16 @@ describe("automatic front matter and index pairs", () => {
   it("preserves each published template's own layout regardless of the current switch", () => {
     const exchange = textbookFixture();
     exchange.edition.status = "published";
-    for (const [templateVersion, lesson, pairs] of [
-      [TEXTBOOK_TEMPLATE_VERSION, false, false],
-      [TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION, true, false],
-      [TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION, true, true],
+    for (const [templateVersion, enabled] of [
+      [TEXTBOOK_TEMPLATE_VERSION, false],
+      ["injaewon.textbook.template.v1", false],
+      [TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION, true],
     ] as const) {
       exchange.templateVersion = templateVersion;
       try {
         for (const flag of ["on", "off"]) {
           vi.stubEnv("TEXTBOOK_PAGE_FLOW", flag);
-          expect(textbookPageFlowForEdition(exchange)).toBe(lesson);
-          expect(textbookFrontBackFlowForEdition(exchange)).toBe(pairs);
+          expect(textbookPageFlowForEdition(exchange)).toBe(enabled);
         }
       } finally {
         vi.unstubAllEnvs();

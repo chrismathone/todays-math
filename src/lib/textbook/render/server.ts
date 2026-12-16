@@ -42,10 +42,7 @@ import {
 } from "../layout/exerciseFill";
 import {
   textbookPageFlowForEdition,
-  textbookFrontBackFlowForEdition,
-  isTextbookPageFlowTemplate,
-  textbookBoundedFlowForEdition,
-  textbookMeasuredFlowForEdition,
+  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
 } from "./versions";
 import {
   createTextbookRenderModel,
@@ -569,12 +566,8 @@ async function renderChunk(
   const flow =
     textbookPageFlowForEdition(exchange) &&
     (input.mode === "draft" ||
-      isTextbookPageFlowTemplate(exchange.templateVersion));
-  const boundedFlow = flow && textbookBoundedFlowForEdition(exchange);
-  const conceptBeforeBasicCheck =
-    flow && textbookMeasuredFlowForEdition(exchange);
+      exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
   const pageFlow = flow && input.variant !== "answers";
-  const frontBackFlow = pageFlow && textbookFrontBackFlowForEdition(exchange);
   input.onProgress?.("integrity");
   const integrityIssues = await validateTextbookIntegrity(exchange, {
     mode: input.mode ?? "publish",
@@ -590,21 +583,7 @@ async function renderChunk(
   let wholeModel = createTextbookRenderModel(exchange, input.variant);
   if (
     !input.sectionIndices.length ||
-    (input.sectionIndices.length > MEASUREMENT_MAX_SECTIONS &&
-      (boundedFlow ||
-        !flow ||
-        !input.sectionIndices.slice(1).every((n) => {
-          const section = wholeModel.sections[n];
-          return Boolean(
-            section &&
-            shareAutomaticLessonChunk(
-              wholeModel.sections[n - 1],
-              section,
-              boundedFlow,
-              conceptBeforeBasicCheck,
-            ),
-          );
-        }))) ||
+    input.sectionIndices.length > MEASUREMENT_MAX_SECTIONS ||
     input.sectionIndices.some(
       (n, i) =>
         !Number.isSafeInteger(n) ||
@@ -740,7 +719,7 @@ async function renderChunk(
     // Sibling lessons that do not fit beside this chunk bound the unit font first.
     const measured: BlockMeasurement[] = [];
     const memoryHeadingFloorsMm: Record<string, number> = {};
-    if (boundedFlow) {
+    if (flow) {
       for (const batch of memoryHeadingMeasurementBatches(wholeModel, model)) {
         await loadReady(
           page,
@@ -797,7 +776,7 @@ async function renderChunk(
         page,
         textbookHtmlDocument(
           model.title,
-          measurementHtml(selected, resolver, pageFlow, frontBackFlow),
+          measurementHtml(selected, resolver, pageFlow),
           bundle.fontCss,
           bundle.katexCss,
         ),
@@ -811,8 +790,6 @@ async function renderChunk(
       input.firstPhysicalPageIndex ===
         exchange.config.print.firstPhysicalPageIndex;
     const layoutOptions = {
-      allConceptActivities: boundedFlow,
-      conceptBeforeBasicCheck,
       firstPhysicalPageIndex: input.firstPhysicalPageIndex,
       includeCover,
       previousSectionKey:
@@ -821,7 +798,6 @@ async function renderChunk(
         wholeModel.sections[input.sectionIndices[0] - 1]?.templateKey,
       maxPages: input.maxPages ?? TEXTBOOK_CHUNK_MAX_PAGES,
       pageFlow,
-      frontBackFlow,
     };
     const layout = paginateTextbookSections(
       model.sections,
@@ -1158,8 +1134,6 @@ export async function mergeTextbookPdfVolumes(
 export function planTextbookChunks(
   exchange: TextbookExchange,
   maximumSections = 4,
-  pageFlow = textbookPageFlowForEdition(exchange),
-  frontBackFlow = pageFlow && textbookFrontBackFlowForEdition(exchange),
   measurePageBudget = false,
 ): number[][] {
   if (
@@ -1170,8 +1144,7 @@ export function planTextbookChunks(
     throw new Error("Chunk section limit must be 1–8");
   const sections = createTextbookRenderModel(exchange, "student").sections;
   const manuscripts = exchange.units.flatMap((unit) => unit.sections);
-  const bounded = pageFlow && textbookBoundedFlowForEdition(exchange);
-  const measuredFlow = bounded && textbookMeasuredFlowForEdition(exchange);
+  const pageFlow = textbookPageFlowForEdition(exchange);
   const fitsBudget = (indices: readonly number[], pagesMeasured = false) => {
     // Before DOM measurement, an optional chain reserves one page per projected
     // block plus one page for the cover or the second half of an opening spread.
@@ -1196,19 +1169,16 @@ export function planTextbookChunks(
     const previous = sections[i - 1];
     const mandatory = continuesTextbookSection(previous, section);
     const optional =
-      (pageFlow &&
-        shareAutomaticLessonChunk(previous, section, bounded, measuredFlow)) ||
-      (frontBackFlow && shareFrontBackPair(previous, section));
+      pageFlow &&
+      (shareAutomaticLessonChunk(previous, section) ||
+        shareFrontBackPair(previous, section));
     if (
       mandatory ||
       (optional &&
-        (!bounded ||
-          fitsBudget(
-            [...chains.at(-1)!, i],
-            measurePageBudget &&
-              measuredFlow &&
-              Boolean(automaticLessonKey(section)),
-          )))
+        fitsBudget(
+          [...chains.at(-1)!, i],
+          measurePageBudget && Boolean(automaticLessonKey(section)),
+        ))
     )
       chains.at(-1)!.push(i);
     else chains.push([i]);
@@ -1218,7 +1188,7 @@ export function planTextbookChunks(
     const automaticLesson = chain.some((i) =>
       sections[i].templateKey.startsWith("auto-lesson"),
     );
-    if (chain.length > 8 && !(pageFlow && automaticLesson))
+    if (chain.length > MEASUREMENT_MAX_SECTIONS)
       throw new Error(
         "CHUNK_CONTINUATION: split a chain of more than eight continued sections in the manuscript",
       );
@@ -1228,7 +1198,7 @@ export function planTextbookChunks(
       group.length &&
       (automaticLesson ||
         group.length + chain.length > maximumSections ||
-        (bounded && !fitsBudget([...group, ...chain])))
+        (pageFlow && !fitsBudget([...group, ...chain])))
     ) {
       result.push(group);
       group = [];
