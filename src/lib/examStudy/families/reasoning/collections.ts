@@ -164,6 +164,7 @@ function compile(source: Sources) {
     ...source.m2LowerParallelogramProperties,
     ...source.m3LowerLessons,
     ...source.m3LowerSquareRoots,
+    ...source.m3LowerRadicalCalculation,
     ...source.m3BasicQuadraticSolving,
     ...source.m3BasicQuadraticExtrema,
     ...source.m3BasicCircleChords,

@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중3",
+    "familyIds": ["reasoning-m3-lower-radical-product-principal-root-sign"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "ab4deb117ceb1a3f081b0291ee8ff27561c8e975789ecba9f5108b3e5fcd8b29",
+  "itemIds": ["exam-study:6c5ea69dc6d5859968e200be12b76add"]
+}
