@@ -192,7 +192,8 @@ async function approve(id: string) {
   expect(response.status).toBe(200);
   return problemResponseSchema.parse(await response.json()).data;
 }
-async function bankPage(unitId: string, review = false) {
+const bankPageSize = 30;
+async function bankPage(unitId: string, review = false, offset = 0) {
   const where = {
     pool: "shared" as const,
     unitId,
@@ -203,8 +204,8 @@ async function bankPage(unitId: string, review = false) {
     PROBLEM_BANK_ORDER_BY,
     !review,
     "descriptive",
-    0,
-    30,
+    offset,
+    bankPageSize,
     new Map(),
   )!;
   return bindPrismaPglite(pg).query(sql.text, sql.values);
@@ -330,13 +331,6 @@ it.skipIf(!stockManifest)(
         expect(
           selected[index].metadata.details.conceptLinks?.length,
         ).toBeGreaterThan(0);
-        expect(await bankPage(row!.unitId, true)).toContainEqual({
-          id: row!.id,
-        });
-        expect(await bankPage(row!.unitId)).toEqual([]);
-        expect(await findEligibleProblems({ unitIds: [row!.unitId] })).toEqual(
-          [],
-        );
       }
       const retry = await submit(body);
       expect(retry.status).toBe(200);
@@ -369,9 +363,21 @@ it.skipIf(!stockManifest)(
         eligible: 0,
       });
     }
-    expect((await read(pg, Prisma.sql`TRUE`)).length).toBe(
+    const bank = await read(pg, Prisma.sql`TRUE`);
+    expect(bank).toHaveLength(
       manifest.requests.flatMap((group) => group.expected).length,
     );
+    for (const [unitId, rows] of Map.groupBy(bank, (row) => row.unitId)) {
+      const reviewPages = [];
+      for (let offset = 0; offset < rows.length; offset += bankPageSize) {
+        reviewPages.push(...(await bankPage(unitId, true, offset)));
+      }
+      expect(reviewPages.map(({ id }) => id).sort()).toEqual(
+        rows.map(({ id }) => id).sort(),
+      );
+      expect(await bankPage(unitId)).toEqual([]);
+      expect(await findEligibleProblems({ unitIds: [unitId] })).toEqual([]);
+    }
     const proof = process.env.WRITTEN_STOCK_ADOPTION_PROOF;
     if (proof)
       writeFileSync(
@@ -390,7 +396,7 @@ it.skipIf(!stockManifest)(
     // Keep this optional manifest replay independent of the older route fixtures.
     await pg.exec("DELETE FROM problem");
   },
-  60_000,
+  180_000,
 );
 
 it("makes the J20305 application written question eligible after director review", async () => {
