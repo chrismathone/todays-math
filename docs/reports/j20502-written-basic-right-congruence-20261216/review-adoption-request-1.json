@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "aec75802ca82c34fbbeec23030ed7c8687e4a65ad334714cd1fff9a11afd40d4",
+  "itemIds": [
+    "exam-study:542c11b198a117e2bc9e3e41a7b4c06e"
+  ]
+}
