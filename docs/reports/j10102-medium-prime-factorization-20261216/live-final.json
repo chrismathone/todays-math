@@ -1,0 +1,70 @@
+{
+  "queriedAt": "2026-12-16T00:53:28.234Z",
+  "lesson": "J10102",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 4
+  },
+  "bankRowsCompared": 472,
+  "rowsByDifficulty": {
+    "연산": 68,
+    "기본": 187,
+    "응용": 157,
+    "심화하": 28,
+    "심화중": 5,
+    "심화상": 27
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-47adadf80300a2b80a964e0afc1294ed5617c1deb4e8840f4c236d0924405878",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-b8e92bec1f7a6fb667bad0ea7eb2dfe0fefa571c172f17c77a9ae7c839732ceb",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 231,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-47adadf80300a2b80a964e0afc1294ed5617c1deb4e8840f4c236d0924405878",
+        "compositeCardInventory": false,
+        "omittedFactorFromTrailingZeros": true
+      },
+      {
+        "id": "mcq-stock-b8e92bec1f7a6fb667bad0ea7eb2dfe0fefa571c172f17c77a9ae7c839732ceb",
+        "compositeCardInventory": true,
+        "omittedFactorFromTrailingZeros": false
+      }
+    ],
+    "matches": {
+      "compositeCardInventory": 0,
+      "omittedFactorFromTrailingZeros": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:square-multiple-minimum-multiplier",
+      "mcq:중1:stock-count-divisors-with-restrictions-on-both-factors",
+      "mcq:중1:stock-greatest-divisor-with-a-forbidden-factor",
+      "mcq:중1:stock-recover-number-from-odd-and-even-divisor-counts"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:prime-factorization-composite-card-inventory",
+      "attempts": 1024,
+      "comparedTo": 472,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:prime-factorization-omitted-factor-from-trailing-zeros",
+      "attempts": 1024,
+      "comparedTo": 472,
+      "hits": 0
+    }
+  ]
+}
