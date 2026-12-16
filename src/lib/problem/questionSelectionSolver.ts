@@ -79,7 +79,13 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
   const unitDemand = input.allocations
     ? new Map(input.allocations.map((a) => [a.unitId, a.count]))
     : null;
-  type Demand = { key: string; count: number; accepts: (row: T) => boolean };
+  type Axis = "format" | "difficulty";
+  type Demand = {
+    key: string;
+    count: number;
+    accepts: (row: T) => boolean;
+    axis?: Axis;
+  };
   const demands: Demand[] = [];
   if (unitDemand)
     for (const [unitId, count] of unitDemand)
@@ -92,11 +98,11 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
     keys: readonly K[],
     intent: Partial<Record<K, number>> | undefined,
     value: (r: T) => K,
-    prefix: string,
+    axis: Axis,
   ) {
     if (!intent) return;
     if (Object.keys(intent).some((k) => !keys.includes(k as K)))
-      throw new Error(`Invalid ${prefix} intent`);
+      throw new Error(`Invalid ${axis} intent`);
     const specified = keys.filter((k) => intent[k] !== undefined);
     const sum = specified.reduce((s, k) => s + intent[k]!, 0);
     if (
@@ -104,18 +110,20 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
       sum > total ||
       (specified.length === keys.length && sum !== total)
     )
-      throw new Error(`Invalid ${prefix} allocation`);
+      throw new Error(`Invalid ${axis} allocation`);
     for (const k of specified)
       demands.push({
-        key: `${prefix}:${k}`,
+        key: `${axis}:${k}`,
         count: intent[k]!,
         accepts: (r) => value(r) === k,
+        axis,
       });
     if (specified.length < keys.length)
       demands.push({
-        key: `${prefix}:*`,
+        key: `${axis}:*`,
         count: total - sum,
         accepts: (r) => intent[value(r)] === undefined,
+        axis,
       });
   }
   addIntent(
@@ -194,6 +202,22 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
   }
   if (best.length === total)
     return result("complete", best, "exact_assignment");
+  type Option = (typeof options)[number];
+  const formatDemands = demands.flatMap((d, i) =>
+    d.axis === "format" && d.count > 0 ? [i] : [],
+  );
+  const tierDemands = demands.flatMap((d, i) =>
+    d.axis === "difficulty" && d.count > 0 ? [i] : [],
+  );
+  const mixed = formatDemands.length > 1 && tierDemands.length > 1;
+  function capacity(candidates: Option[]): number {
+    const questions = new Set(candidates.map((o) => o.row.questionId)).size;
+    if (!distinct) return questions;
+    return Math.min(
+      questions,
+      new Set(candidates.map((o) => o.row.familyId)).size,
+    );
+  }
   let limited = false;
   let lastReason = "full_pool_exhausted";
   const maxNodes = Math.max(0, input.maxNodes ?? 50000);
@@ -213,19 +237,29 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
     let target = -1;
     let tightness = Infinity;
     let targetOptions: typeof open = [];
+    const slacks = demands.map(() => Infinity);
     for (let i = 0; i < demands.length; i++) {
       if (!remaining[i]) continue;
       const candidates = open.filter((o) => o.demands.includes(i));
-      const qs = new Set(candidates.map((o) => o.row.questionId)).size;
-      const fs = distinct
-        ? new Set(candidates.map((o) => o.row.familyId)).size
-        : qs;
-      const capacity = Math.min(qs, fs);
-      if (capacity < remaining[i]) {
-        lastReason = `capacity:${demands[i].key}:${capacity}<${remaining[i]}`;
+      let upperBound = capacity(candidates);
+      const axis = demands[i].axis;
+      if (mixed && axis) {
+        // A format can only use as many questions in each tier as that tier
+        // still needs, and vice versa. Summing these ceilings can overcount
+        // shared families/questions, so it is a safe upper bound.
+        const otherDemands = axis === "format" ? tierDemands : formatDemands;
+        const cappedCapacity = otherDemands.reduce((sum, other) => {
+          const cell = candidates.filter((o) => o.demands.includes(other));
+          return sum + Math.min(remaining[other], capacity(cell));
+        }, 0);
+        upperBound = Math.min(upperBound, cappedCapacity);
+      }
+      if (upperBound < remaining[i]) {
+        lastReason = `capacity:${demands[i].key}:${upperBound}<${remaining[i]}`;
         return false;
       }
-      const slack = capacity - remaining[i];
+      const slack = upperBound - remaining[i];
+      slacks[i] = slack;
       if (
         slack < tightness ||
         (slack === tightness && candidates.length < targetOptions.length)
@@ -236,6 +270,19 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
       }
     }
     if (target < 0) return false;
+    if (mixed) {
+      // Among ways to fill the target, first try rows that also fill a
+      // constrained format or tier. Equal scores retain the seeded order.
+      const priority = (option: Option) =>
+        option.demands.reduce(
+          (score, i) =>
+            i !== target && demands[i].axis
+              ? Math.min(score, slacks[i])
+              : score,
+          Infinity,
+        );
+      targetOptions.sort((a, b) => priority(a) - priority(b));
+    }
     // Rows of the same family/profile are interchangeable only if that question
     // cannot also occur under a different family (NULL family legacy fallback).
     const seen = new Set<string>();
@@ -248,8 +295,9 @@ export function solveQuestionSelection<T extends QuestionSelectionCandidate>(
     for (const o of targetOptions) {
       const key = JSON.stringify([
         distinct && questionFamilies.get(o.row.questionId)?.size === 1
-          ? o.row.familyId
+          ? null
           : o.row.questionId,
+        distinct ? o.row.familyId : null,
         o.row.unitId,
         o.row.difficulty,
         o.row.format,
