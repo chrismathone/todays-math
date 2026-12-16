@@ -139,6 +139,7 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
           variant: "student",
           browser,
           mode: "draft",
+          draftPageFlow: false,
           maxPages: 20,
         });
         expect(result.pdf.byteLength).toBeGreaterThan(100_000);

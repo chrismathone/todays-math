@@ -73,6 +73,7 @@ describe.skipIf(process.env.TEXTBOOK_VISUAL_TEST !== "1")(
             variant: "student",
             browser,
             mode: "draft",
+            draftPageFlow: false,
           });
         const withFigure = await print();
         section.blocks = section.blocks.filter(

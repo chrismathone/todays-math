@@ -40,7 +40,7 @@ export default async function WorkspacePage({
         initialData={initialData}
         deferBankMetadata
         storageScope={user.id}
-        assignedPrint={assignedPrintEnabled()}
+        assignedPrint={assignedPrintEnabled(user.id)}
         fadingGate={fadingGate()}
         listeningPractice={listeningPracticeEnabled()}
         examReportTestId={examReportTestId}

@@ -8,7 +8,8 @@ import {
   studentPageMapFromPages,
 } from "@/lib/textbook/layout/paginate";
 import { flowMayExposeAnswer } from "@/lib/textbook/layout/pageFlow";
-import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
+import { publishDepsForTeacher } from "@/lib/textbook/publish/deps.server";
+import { codexRendererForPageFlow } from "@/lib/textbook/publish/codexRenderer";
 import { measurementHtml } from "@/lib/textbook/render/html";
 import { createTextbookRenderModel } from "@/lib/textbook/render/model";
 import { renderInlineHeadingHtml } from "@/lib/textbook/render/blocks/front";
@@ -190,7 +191,7 @@ describe("automatic lesson page flow", () => {
           semantic: { activity: role, title: role },
         });
       }
-      const plan = codexRenderer.planChunks!(exchange);
+      const plan = codexRendererForPageFlow(true).planChunks!(exchange);
       expect(plan.flat()).toEqual([0, 1, 2, 3, 4, 5, 6]);
       expect(plan.length).toBeGreaterThan(1);
       expect(plan.every((group) => group.length <= 2)).toBe(true);
@@ -199,19 +200,23 @@ describe("automatic lesson page flow", () => {
     }
   });
 
-  it("uses the existing renderer and template unless the process explicitly enables page flow", () => {
+  it("pins each teacher's renderer and leaves the old choice ordinary", () => {
+    const pilot = "7a78c5fa-832b-40f6-9f40-d078dd74ffd8";
+    const colleague = "79cf22f7-2e6a-4b3d-a08e-4c816b29a53b";
     try {
-      for (const value of [undefined, "off", "ON"]) {
-        vi.stubEnv("TEXTBOOK_PAGE_FLOW", value);
-        expect(codexRenderer.templateVersion).toBe(TEXTBOOK_TEMPLATE_VERSION);
-      }
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", pilot);
+      const a = publishDepsForTeacher(pilot).renderer;
+      const b = publishDepsForTeacher(colleague).renderer;
       vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
-      expect(codexRenderer.rendererVersion).toBe(
-        "injaewon.textbook.renderer.v5",
+      const nextB = publishDepsForTeacher(colleague).renderer;
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
+      expect(a.templateVersion).toBe(TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
+      expect(b.templateVersion).toBe(TEXTBOOK_TEMPLATE_VERSION);
+      expect(nextB.templateVersion).toBe(TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
+      expect(publishDepsForTeacher(pilot).renderer.templateVersion).toBe(
+        TEXTBOOK_TEMPLATE_VERSION,
       );
-      expect(codexRenderer.templateVersion).toBe(
-        TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
-      );
+      expect(a.rendererVersion).toBe("injaewon.textbook.renderer.v5");
     } finally {
       vi.unstubAllEnvs();
     }
@@ -364,13 +369,10 @@ describe("automatic front matter and index pairs", () => {
       [TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION, true],
     ] as const) {
       exchange.templateVersion = templateVersion;
-      try {
-        for (const flag of ["on", "off"]) {
-          vi.stubEnv("TEXTBOOK_PAGE_FLOW", flag);
-          expect(textbookPageFlowForEdition(exchange)).toBe(enabled);
-        }
-      } finally {
-        vi.unstubAllEnvs();
+      for (const draftPageFlow of [true, false]) {
+        expect(textbookPageFlowForEdition(exchange, draftPageFlow)).toBe(
+          enabled,
+        );
       }
     }
   });

@@ -440,6 +440,7 @@ export async function measureExerciseFill(
           publicationContract: publishDeps().publicationContract ?? 1,
         },
         browser,
+        true,
       );
     const chunks = await plan(original);
     let next = base.config.print.firstPhysicalPageIndex;
@@ -462,6 +463,7 @@ export async function measureExerciseFill(
         officialOrigin: measurementOrigin,
         variant: "student",
         mode: "draft",
+        draftPageFlow: true,
         signal: fill.signal,
         exerciseFill,
       });
@@ -577,6 +579,7 @@ export async function measureExerciseFill(
         officialOrigin: measurementOrigin,
         variant: "student",
         mode: "draft",
+        draftPageFlow: true,
         signal: fill.signal,
         referencePages: references,
       });

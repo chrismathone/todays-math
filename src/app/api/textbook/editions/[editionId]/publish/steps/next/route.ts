@@ -10,7 +10,7 @@ import {
   textbookRequestSchema,
 } from "@/contracts/textbook.contract";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
-import { publishDeps } from "@/lib/textbook/publish/deps.server";
+import { publishDepsForTeacher } from "@/lib/textbook/publish/deps.server";
 import { runNextStep } from "@/lib/textbook/publish/step";
 import {
   data,
@@ -32,7 +32,13 @@ export const POST = withErrorLog(
       const body = await readBody(request, textbookRequestSchema);
       return data(
         textbookPublishJobSchema,
-        await runNextStep(db, actor, editionId, body.requestId, publishDeps()),
+        await runNextStep(
+          db,
+          actor,
+          editionId,
+          body.requestId,
+          publishDepsForTeacher(actor.id),
+        ),
       );
     }),
 );

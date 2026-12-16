@@ -1,4 +1,5 @@
 import "server-only";
+import { teacherFeatureEnabled } from "@/lib/teacherFeatureSwitch.server";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -421,11 +422,11 @@ export async function quickCreateLectures(
   ids: string[],
   loadFigure: FigureLoader,
   lock: boolean,
+  teacherId: string,
 ) {
   const warnings: string[] = [];
-  const lectures =
-    process.env.TEXTBOOK_LECTURE_CHECKS === "on"
-      ? await captureLectures(sql, ids, { lock, loadFigure, warnings })
-      : new Map<string, CapturedLecture>();
+  const lectures = teacherFeatureEnabled("TEXTBOOK_LECTURE_CHECKS", teacherId)
+    ? await captureLectures(sql, ids, { lock, loadFigure, warnings })
+    : new Map<string, CapturedLecture>();
   return { lectures, warnings };
 }

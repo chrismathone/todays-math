@@ -4,6 +4,7 @@ import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { A4, textbookBodyTopMm } from "@/lib/textbook/layout/paginate";
 import { quickCreatePreviewModel } from "@/lib/textbook/quickCreatePreviewHtml";
 import { measureTextbookChunk } from "@/lib/textbook/render/server";
+import { qaDraftPageFlow } from "../textbook/draft-page-flow";
 import { censusCases, controlCases, localFixture } from "./fixtures";
 
 async function main() {
@@ -56,6 +57,7 @@ async function main() {
             officialOrigin: "https://textbook.invalid",
             variant: "student",
             mode: "draft",
+            draftPageFlow: qaDraftPageFlow,
             maxPages: 80,
             firstPhysicalPageIndex: next,
           });

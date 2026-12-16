@@ -128,6 +128,7 @@ describe.skipIf(!run)("printed front and back pairs", () => {
             browser,
             officialOrigin: "https://textbook.invalid",
             mode: "draft",
+            draftPageFlow: true,
             variant: "student",
             sectionIndices,
             firstPhysicalPageIndex: 11,

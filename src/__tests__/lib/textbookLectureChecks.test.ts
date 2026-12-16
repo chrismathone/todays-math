@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -81,7 +82,14 @@ describe("강의가 연결된 차시의 자동 교재", () => {
   it("스위치가 없거나 정확히 켜지지 않으면 일반 문항 확정본 지문과 엄격한 원문이 같다", async () => {
     try {
       const before = [];
-      for (const flag of [undefined, "off", "ON", "on "]) {
+      for (const flag of [
+        undefined,
+        "off",
+        "ON",
+        "on ",
+        randomUUID(),
+        `on,${w.actor.id}`,
+      ]) {
         vi.stubEnv("TEXTBOOK_LECTURE_CHECKS", flag);
         const { exchange } = await w.make(similar, ["practice"]);
         expect(exchange.snapshots).toHaveLength(1);
@@ -113,7 +121,7 @@ describe("강의가 연결된 차시의 자동 교재", () => {
         before.push([snapshot.contentHash, snapshot.snapshotHash]);
       }
       expect(new Set(before.map((pair) => JSON.stringify(pair))).size).toBe(1);
-      vi.stubEnv("TEXTBOOK_LECTURE_CHECKS", "on");
+      vi.stubEnv("TEXTBOOK_LECTURE_CHECKS", w.actor.id);
       const { exchange } = await w.make(similar, ["practice"]);
       expect(exchange.snapshots).toHaveLength(4);
       const last = exchange.snapshots.at(-1)!;

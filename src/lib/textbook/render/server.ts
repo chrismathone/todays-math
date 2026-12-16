@@ -101,7 +101,7 @@ import {
 export const TEXTBOOK_CHUNK_MAX_PAGES = 32;
 export const TEXTBOOK_CHUNK_MAX_MANUSCRIPT_BLOCKS = 300;
 
-export interface RenderTextbookChunkInput {
+export type RenderTextbookChunkInput = {
   exchange: TextbookExchange;
   readAsset: ReadTextbookAsset;
   officialOrigin: string;
@@ -111,7 +111,6 @@ export interface RenderTextbookChunkInput {
   signal?: AbortSignal;
   /** Reuse within a bounded server job; never supplied from a client request. */
   browser?: Browser;
-  mode?: "publish" | "draft";
   maxPages?: number;
   /** Verified server-owned student pages supply source labels only; answers paginate independently. */
   studentPages?: readonly TextbookPage[];
@@ -127,7 +126,10 @@ export interface RenderTextbookChunkInput {
   onProgress?: (
     phase: "integrity" | "measuring" | "layout" | "pdf" | "qr",
   ) => void;
-}
+} & (
+  | { mode: "draft"; draftPageFlow: boolean }
+  | { mode?: "publish"; draftPageFlow?: never }
+);
 
 export interface RenderSolutionsInput {
   exchange: TextbookExchange;
@@ -579,9 +581,9 @@ async function renderChunk(
   if (input.signal?.aborted) throw new Error("Textbook render aborted");
   const { exchange, officialOrigin } = input;
   const flow =
-    textbookPageFlowForEdition(exchange) &&
-    (input.mode === "draft" ||
-      exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
+    input.mode === "draft"
+      ? textbookPageFlowForEdition(exchange, input.draftPageFlow)
+      : exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION;
   const pageFlow = flow && input.variant !== "answers";
   input.onProgress?.("integrity");
   const integrityIssues = await validateTextbookIntegrity(exchange, {
@@ -1148,8 +1150,11 @@ export async function mergeTextbookPdfVolumes(
 
 export function planTextbookChunks(
   exchange: TextbookExchange,
-  maximumSections = 4,
-  measurePageBudget = false,
+  maximumSections: number,
+  {
+    measurePageBudget = false,
+    draftPageFlow,
+  }: { measurePageBudget?: boolean; draftPageFlow: boolean },
 ): number[][] {
   if (
     !Number.isSafeInteger(maximumSections) ||
@@ -1159,7 +1164,7 @@ export function planTextbookChunks(
     throw new Error("Chunk section limit must be 1–8");
   const sections = createTextbookRenderModel(exchange, "student").sections;
   const manuscripts = exchange.units.flatMap((unit) => unit.sections);
-  const pageFlow = textbookPageFlowForEdition(exchange);
+  const pageFlow = textbookPageFlowForEdition(exchange, draftPageFlow);
   const fitsBudget = (indices: readonly number[], pagesMeasured = false) => {
     // Before DOM measurement, an optional chain reserves one page per projected
     // block plus one page for the cover or the second half of an opening spread.

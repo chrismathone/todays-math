@@ -9,12 +9,12 @@ import {
   renderSolutionsPdf,
   renderTextbookChunk,
 } from "@/lib/textbook/render/server";
-import { textbookPageFlowEnabled } from "@/lib/textbook/render/versions";
+import { qaDraftPageFlow as draftPageFlow } from "../textbook/draft-page-flow";
 import { censusCases, localFixture } from "./fixtures";
 import { rasterPdf } from "./ink";
 
 async function main() {
-  assert(textbookPageFlowEnabled());
+  assert(draftPageFlow, "Run with TEXTBOOK_PAGE_FLOW=on");
   const browser = await launchExportBrowser();
   const fixture = await localFixture();
   try {
@@ -25,10 +25,13 @@ async function main() {
       browser,
       officialOrigin: "https://textbook.invalid",
       mode: "draft" as const,
+      draftPageFlow,
     };
     const chunks = [];
     let next = 1;
-    for (const sectionIndices of planTextbookChunks(exchange)) {
+    for (const sectionIndices of planTextbookChunks(exchange, 4, {
+      draftPageFlow,
+    })) {
       const layout = await measureTextbookChunk({
         ...base,
         sectionIndices,

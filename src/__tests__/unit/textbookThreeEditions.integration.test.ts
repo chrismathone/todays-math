@@ -31,6 +31,7 @@ describe("교재 지면 3종의 실제 조판", () => {
         readAsset,
         officialOrigin: SYNTHETIC_ORIGIN,
         mode: "draft" as const,
+        draftPageFlow: false,
         sectionIndices: [0],
         firstPhysicalPageIndex: 1,
       };
@@ -98,6 +99,7 @@ describe("교재 지면 3종의 실제 조판", () => {
           readAsset,
           officialOrigin: SYNTHETIC_ORIGIN,
           mode: "draft",
+          draftPageFlow: false,
           sectionIndices: [0],
           firstPhysicalPageIndex: 1,
           variant: "student",

@@ -113,12 +113,16 @@ it("확인한 학생·반·은행을 다시 검증하고 학생·타 교사·중
   }
   expect(writer).not.toHaveBeenCalled();
 });
-it("한 번 발행, 같은 번호의 재시도·중복 클릭은 같은 QR로 재인쇄하며 꺼도 읽는다", async () => {
-  vi.stubEnv(switchName, "on");
+it("목록 안 교사만 한 번 발행하고 같은 QR은 목록을 닫아도 다시 인쇄한다", async () => {
+  vi.stubEnv(switchName, w.userA);
   const initial = await count(),
     data = await input();
   const writer = vi.fn(render);
   const args = { ...deps(), render: writer };
+  await expect(
+    issuePrintBatch({ kind: "teacher", id: w.userB }, data, args),
+  ).rejects.toMatchObject({ status: 404 });
+  expect(writer).not.toHaveBeenCalled();
   const [receipt, second] = await Promise.all([
     issuePrintBatch(w.teacher, data, args),
     issuePrintBatch(w.teacher, data, args),

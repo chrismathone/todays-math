@@ -1,10 +1,11 @@
 import "server-only";
+import { teacherFeatureEnabled } from "@/lib/teacherFeatureSwitch.server";
 
 import { createTextbookArchive } from "../archive/package.server";
 import type { JsonValue } from "../canonical";
 import { freezeTextbookConcept } from "../concepts";
 import { validateTextbookIntegrity } from "../integrity.server";
-import { codexRenderer } from "./codexRenderer";
+import { codexRenderer, codexRendererForPageFlow } from "./codexRenderer";
 import type {
   PackageArchive,
   PublishDeps,
@@ -86,4 +87,13 @@ export function publishDeps(
     officialOrigin: textbookPublicOrigin(),
     now: () => new Date(),
   };
+}
+
+/** The publish service still checks that this teacher owns the book. */
+export function publishDepsForTeacher(teacherId: string): PublishDeps {
+  return publishDeps(
+    codexRendererForPageFlow(
+      teacherFeatureEnabled("TEXTBOOK_PAGE_FLOW", teacherId),
+    ),
+  );
 }

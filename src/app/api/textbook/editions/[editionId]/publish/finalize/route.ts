@@ -8,7 +8,7 @@ import {
   textbookRequestSchema,
 } from "@/contracts/textbook.contract";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
-import { publishDeps } from "@/lib/textbook/publish/deps.server";
+import { publishDepsForTeacher } from "@/lib/textbook/publish/deps.server";
 import { finalizePublish } from "@/lib/textbook/publish/finalize";
 import {
   data,
@@ -37,7 +37,7 @@ export const POST = withErrorLog(
           actor,
           editionId,
           body.requestId,
-          publishDeps(),
+          publishDepsForTeacher(actor.id),
         ),
       );
     }),

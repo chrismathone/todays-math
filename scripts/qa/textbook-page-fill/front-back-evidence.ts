@@ -15,19 +15,26 @@ import {
   renderTextbookChunk,
   type RenderTextbookChunkInput,
 } from "@/lib/textbook/render/server";
-import { textbookPageFlowEnabled } from "@/lib/textbook/render/versions";
+import { qaDraftPageFlow as draftPageFlow } from "../textbook/draft-page-flow";
 import { censusCases, localFixture } from "./fixtures";
 import { rasterPdf } from "./ink";
 
 type Base = Pick<
-  RenderTextbookChunkInput,
-  "exchange" | "readAsset" | "browser" | "officialOrigin" | "mode"
+  Extract<RenderTextbookChunkInput, { mode: "draft" }>,
+  | "exchange"
+  | "readAsset"
+  | "browser"
+  | "officialOrigin"
+  | "mode"
+  | "draftPageFlow"
 >;
 
 async function reserve(base: Base) {
   const chunks = [];
   let next = 1;
-  for (const sectionIndices of planTextbookChunks(base.exchange)) {
+  for (const sectionIndices of planTextbookChunks(base.exchange, 4, {
+    draftPageFlow: base.draftPageFlow,
+  })) {
     const layout = await measureTextbookChunk({
       ...base,
       sectionIndices,
@@ -77,7 +84,7 @@ function references(block: RenderBlock) {
 }
 
 async function main() {
-  assert(textbookPageFlowEnabled());
+  assert(draftPageFlow, "Run with TEXTBOOK_PAGE_FLOW=on");
   const browser = await launchExportBrowser();
   const fixture = await localFixture();
   try {
@@ -88,6 +95,7 @@ async function main() {
       browser,
       officialOrigin: "https://textbook.invalid",
       mode: "draft" as const,
+      draftPageFlow,
     };
     const model = createTextbookRenderModel(exchange, "student");
     const on = await reserve(base);
@@ -207,15 +215,15 @@ async function main() {
           ),
       );
     assert(answerBlock, "The marked recall question was not found");
-    process.env.TEXTBOOK_PAGE_FLOW = "off";
-    const off = await reserve(base);
+    const offBase = { ...base, draftPageFlow: false };
+    const off = await reserve(offBase);
     const offChunk = off.find(({ layout }) =>
       layout.pages.some((page) =>
         page.blocks.some((block) => block.blockId === answerBlock.id),
       ),
     );
     assert(offChunk, "The same question was not laid out with the switch off");
-    const teacherOff = await render(base, off, offChunk, "teacher");
+    const teacherOff = await render(offBase, off, offChunk, "teacher");
     const offIndex = teacherOff.pages.findIndex((page) =>
       page.blocks.some((block) => block.blockId === answerBlock.id),
     );

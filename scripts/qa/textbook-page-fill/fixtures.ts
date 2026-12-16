@@ -10,6 +10,7 @@ import { distinctArithmetic } from "@/__tests__/helpers/textbookArithmeticFixtur
 import { openTextbookDb, type Db } from "@/__tests__/helpers/textbookPglite";
 import {
   insertBankProblem,
+  insertBranch,
   insertTeacher,
   pgliteTextbookDb,
 } from "@/__tests__/helpers/textbookServerWorld";
@@ -189,10 +190,16 @@ export async function localFixture() {
       db,
       actor,
       close: () => pg.close(),
+      async teacherPair() {
+        const branchId = await insertBranch(pg);
+        const pilot = await insertTeacher(pg, { branchId });
+        const colleague = await insertTeacher(pg, { branchId });
+        return { pilot, colleague };
+      },
       async assemble(
         spec: AuditCase,
         configure?: (input: QuickCreateInput) => void,
-        options?: { db?: TextbookDb; deadline?: number },
+        options?: { db?: TextbookDb; deadline?: number; actor?: typeof actor },
       ) {
         const selected = units.get(spec.grade)!.slice(0, spec.size);
         const input: QuickCreateInput = {
@@ -244,7 +251,7 @@ export async function localFixture() {
         try {
           const made = await createQuickTextbook(
             options?.db ?? db,
-            actor,
+            options?.actor ?? actor,
             input,
             {
               prepareVisuals: prepareQuickCreateVisuals,

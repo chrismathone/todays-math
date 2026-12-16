@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { sha256 } from "@/lib/textbook/hash.server";
 import { renderTextbookChunk } from "@/lib/textbook/render/server";
-import { textbookPageFlowEnabled } from "@/lib/textbook/render/versions";
+import { qaDraftPageFlow as draftPageFlow } from "../textbook/draft-page-flow";
 import { controlCases, localFixture } from "./fixtures";
 
 /** Chromium writes its current wall clock in both metadata fields. Keep byte offsets intact. */
@@ -18,7 +18,7 @@ function normalizeClock(pdf: Uint8Array) {
 }
 
 async function main() {
-  assert(!textbookPageFlowEnabled());
+  assert(!draftPageFlow, "Run with textbook page flow off");
   const browser = await launchExportBrowser();
   const fixture = await localFixture();
   try {
@@ -31,6 +31,7 @@ async function main() {
       browser,
       officialOrigin: "https://textbook.invalid",
       mode: "draft",
+      draftPageFlow,
       variant: "student",
       sectionIndices: [0],
       firstPhysicalPageIndex: 1,
