@@ -74,6 +74,7 @@ export { m2WrittenPhase2TwelfthGraphsFamilies } from "./m2WrittenPhase2TwelfthGr
 export { m2WrittenPhase2ThirteenthMixedFamilies } from "./m2WrittenPhase2ThirteenthMixed";
 export { m2WrittenPhase2ThirteenthSimilarityFamilies } from "./m2WrittenPhase2ThirteenthSimilarity";
 export { m2WrittenPhase2FourteenthFoundationsFamilies } from "./m2WrittenPhase2FourteenthFoundations";
+export { m2WrittenPhase2FifteenthGeometryFamilies } from "./m2WrittenPhase2FifteenthGeometry";
 export { m2WrittenPhase2EleventhFunctionsFamilies } from "./m2WrittenPhase2EleventhFunctions";
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
 
