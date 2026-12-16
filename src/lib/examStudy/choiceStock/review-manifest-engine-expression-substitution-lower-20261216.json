@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T06:48:02.874Z",
+  "entries": [
+    {
+      "id": "mcq-stock-9174b93291953ccaf57ab22cc05f8e77e7d65525c2e445896f5a428d05d5326d",
+      "candidateDigest": "b95fad140d8d107f56e747cac4dc73efa42c0e89531428aaa2cbb81fa6737264",
+      "proofDigest": "8f01511ca02a1163127fcabe6ad1703b6ed2d5d9d5ac38bdaa2abee1944afece",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:compare-count-differences-under-opposite-transfers",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f68fad47051e6c0e7303a2e1e27dba123a46f86bf3092e885d870495247751de",
+      "candidateDigest": "955d16285dc70d99e481bc9e041c2c739d9968e8da0ecd55ca8483456627a521",
+      "proofDigest": "122accb8f753cfa0d63c530244fd4286cb042534d88e150ff899d2b34cfb90f2",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:two-thresholds-after-opposite-substitutions",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "b00cd2357f3b720c210508abba541404fb4b24b78ee3a4e637433bf03d5d62ba"
+}
