@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T01:27:42.467Z",
+  "lesson": "J10304",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 641,
+  "rowsByDifficulty": {
+    "연산": 66,
+    "기본": 288,
+    "심화상": 4,
+    "심화하": 49,
+    "응용": 209,
+    "심화중": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-11ed6c35a9af4f27058bd0eb9749e4aabce2ae4f93c275f6b95cffa8606efc53",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-3c0956088ccef04495242004ace2cf3268163b286b79979aab3cc4a925d13053",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 639,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-11ed6c35a9af4f27058bd0eb9749e4aabce2ae4f93c275f6b95cffa8606efc53",
+        "equalMagnitudesFalseEquation": true,
+        "exactlyOneProductEquation": false
+      },
+      {
+        "id": "mcq-stock-3c0956088ccef04495242004ace2cf3268163b286b79979aab3cc4a925d13053",
+        "equalMagnitudesFalseEquation": false,
+        "exactlyOneProductEquation": true
+      }
+    ],
+    "matches": {
+      "equalMagnitudesFalseEquation": 0,
+      "exactlyOneProductEquation": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation",
+      "attempts": 1024,
+      "comparedTo": 641,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:exactly-one-of-two-multiplied-equations",
+      "attempts": 1024,
+      "comparedTo": 641,
+      "hits": 0
+    }
+  ]
+}

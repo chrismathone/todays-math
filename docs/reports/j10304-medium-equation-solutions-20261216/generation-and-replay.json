@@ -1,0 +1,427 @@
+{
+  "base": "71159555c",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "c13e63ad520d91ce3f0e3813e3ffbb65ed9fc5c92c52e516e1b70ce10b8d5835",
+      "bytes": 289746
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "cd31bd7894f0ddbe0a3853dcc1b33a2af5fcd3dbd02a686ea7c07b30358d1d95",
+      "bytes": 290706
+    },
+    "reviewedStock": {
+      "count": 571,
+      "sha256": "cab068b639f16158b754e3d7b5686f9db1cdbcff1ef6d3c9674dc0b099af0e1a",
+      "bytes": 190717
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "dc25dfa144fefac430827c8fe2608770ed897219fbe2aa947b6871da7a9aed14",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "0b5fd49fcbc59f6f4fddc2d27ff7163249854ed021d1011740f0e882d629282f",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "762152bd01eb99ba6e3fc34c2b38bfb535fb0f2f49989c6904937cb203640957",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "8475e8b00d414a39e4a2b01b8f72c04b517454b14e52770e51a684ced775d175",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "4ed4b59d0fdc1fd1d15876767931a78623c1fa436f8117ba51029e400957d7cf",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "53ba7677c394714475e8cb4264ca7bf8b454ce7cb2beba9906425bda2f3235ec",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "d0983673319af0e9c609450b5472ca9342c92ab78024c0bac39552c51a6995a4",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "7d8ebade187b528a58f117c5d25958de670c415857251d5ae729bb1dfcb4d33a",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "8fa1a19a37dc79f85a48f5510759ee83d720d75558b284bb4ebce34da99e67c5",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "b093732ae3e998b79f7c9733c3a47a452f02afa9fa034a80b28c346591cf3b27",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "d9f25219d31589269488cbe4bcb53ae907e8b5354017d2aeccd595a2d268182b",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "14b493fcd44c921b13a4c11132162abc9ca2bb3c99909e942bff5ede979aab4a",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "cd85273baeb1278cca88e9677402e8c8b2318ee19380f447e7d4d2ba4721742a",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "02bf66a02421687288a23b4944626c20a658c0da8fcc8940e234af9cd084401f",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "5b7845724b24785afb2da680ea916bdab522dca7b5551e29dcf5c6a3496688da",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "385bf010221c669a34d6cc028d224dad49a8c7f0121d7b5a15b078ae10e891e3",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "8a038e28701e6dce1caa358ec4490320c07c096688089e84f1ad842d66465e00",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "138c6177026550c56c394362f80fa42dc4b3b3a42baf9ab3b38716e5ae7ad699",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "dfba3f50df3b4c40a857369f7ea279ee4524bc8979043326c17c51dd351866e1",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "4c0a62ff36b467b372fe59d40ba63898fe2e80ea0e561e489b87936e85cd825d",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "f0bf3055bc0daed6da9df0a6f10c3742572905c8ceae3d2adb575470e115c2a2",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "5d9401af673260fd5390a0cb11f2979178f3af785e1dacda66356615b2966e85",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "2dcd54fda987981e70625c4b6055336bbdb646f39c8c0b04071af4212ab236c2",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "929e6d9e13191ac2465ceac0543f43b3a66b4242ee6460e11dcf993f255696ca",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "899e1cd104281964998fae4dfb09ce5c241e6f2a5242bf298a26c5c5e7b587a4",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "fb1c35b8bd47bc93243f914bb1f4a2be667229167c9923ab4b06d070832d04a9",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "a98ba823e8caf33e6e9ecc56482d69f9c223719436b6a8a33f0eec6452d98983",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "d583fbca71873399d1ff651576a79be30b7854922ce861622deb7192179620ea",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "5f2c42737ee2d3d28863ddc5b35653f19607edf63ea293a2c6bdd3f920b69ac7",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "da8bb18be34f2c6302f34215a4a94131400465c48c93e20ccc9827edcea64eeb",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "2174ad1c0f239f2c62409fca7e6e376ff4e7cf6ae0cb4a374808ccfcb300b63e",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "34898a097a09187c17242c342f56346d8c4760b9123f24d1d7df173fd1ebcf9f",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "1613091696927d84deb38804627429d713694ab2fd1af185431b597422fa7ecc",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "8e40b812d0f31a124232961efe3dfdd80c6630809e616fd81ee4a0c9e5072e8c",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "1ad42d8771e5284dbac3884a5e822d67e82194bf81d9ae7ec430781c35112dc1",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "c35177e882d71f36e2b7abf6b3060116b53ecbab290ba5e65232760c606acd22",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "f9d7222417a5a2a9590088635cde9e4494e171f878803f172185a2e865b2cabc",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "118976e4ff5f5017cc42bbe5acbbf3b32d31ba8e25fee837cab50161f7f8160d",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "9a15220b8f400bfc66e89a1860c9bcb226e80917a3c12a64c0ccae8b57c14647",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "84646bc4300f55e4b7d7d29e026f370f11a10b9e753b0ea9c11f05f192b38828",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "744d6eb264052a0936135344327622154913c285d1800253fd6eaf1098b684be",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "9b818a36fcd4f82cd94da3c376977a27fcf88a4fc159c30c3ca0961bfb7d3bce",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "f53ce0441323a83bf9128bf2986d3f2fc9c7fb7e3ab4537e423989597ffb600b",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "245c5fca050190d14c36f7d2260495731711c07aa9539c4f80a549ad298d3758",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "3aff5a42eb5861ea98350b8e04faa1f4595d93506806b56d02cc4d1fe221eee9",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "a4e94a3d35d64de39bd8a42ac2666aa8d8d427300fc960792f97068b52ddbb3c",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "cfbedf2c7e167bfd3d9d5da14ad8adaa4cdbe5c1a42462b49c9b7dbee25b91e9",
+          "familyCounts": {
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 4,
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "149536b46375b0205042c98cde68aac2f482df1b8d2d61953a8ada7cf458e9ef",
+          "familyCounts": {
+            "mcq:중1:exactly-one-of-two-multiplied-equations": 4,
+            "mcq:중1:recover-constant-from-equal-magnitudes-and-false-equation": 3,
+            "legacy:mid:1-1|일차방정식의 풀이|83X": 3
+          }
+        }
+      }
+    }
+  }
+}
