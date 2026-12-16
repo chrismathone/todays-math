@@ -101,6 +101,7 @@ import engineDirectProportionGraphMediumJson from "./review-manifest-engine-dire
 import engineCommonMultipleMediumJson from "./review-manifest-engine-common-multiple-medium-20261216.json";
 import engineCommonDivisorMediumJson from "./review-manifest-engine-common-divisor-medium-20261216.json";
 import enginePrimeFactorizationMediumJson from "./review-manifest-engine-prime-factorization-medium-20261216.json";
+import engineRationalOrderMediumJson from "./review-manifest-engine-rational-order-medium-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -200,6 +201,7 @@ const manifests = new Map(
     engineCommonMultipleMediumJson,
     engineCommonDivisorMediumJson,
     enginePrimeFactorizationMediumJson,
+    engineRationalOrderMediumJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
