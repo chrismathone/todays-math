@@ -88,6 +88,36 @@ function checkBalancedPairs(content: string, answer: string) {
   expect(expressions(answer)).toEqual([...pairs, String(pairs.length)]);
 }
 
+function checkDivisorSum(content: string, answer: string) {
+  const [, , , maxBase, , , , sum] = expressions(content);
+  const max = Number(maxBase);
+  const total = Number(sum);
+  expect(max).toBeGreaterThan(1);
+  expect(total).toBeGreaterThan(max);
+  const primes = new Set<number>();
+  for (let n = 2; n < total; n++) {
+    if ([...primes].every((p) => n % p !== 0)) primes.add(n);
+  }
+  const results = [];
+  for (let n = 2; n < total; n++) {
+    const meetsPrimeShape = [...primes].some(
+      (p) =>
+        p <= max &&
+        n % (p * p) === 0 &&
+        n / (p * p) !== p &&
+        primes.has(n / (p * p)),
+    );
+    if (!meetsPrimeShape) continue;
+    let divisorSum = 0;
+    for (let d = 1; d <= n; d++) {
+      if (n % d === 0) divisorSum += d;
+    }
+    if (divisorSum === total) results.push(n);
+  }
+  expect(results.length).toBeGreaterThan(0);
+  expect(expressions(answer).map(Number)).toEqual(results);
+}
+
 describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
   const concepts = new Map(
     getConceptBlankCoreGradeBank("중1").concepts.map((concept) => [
@@ -116,6 +146,11 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
       targets: ["m1-01-02-c5"],
       prerequisites: ["m1-01-02-c4", "m1-01-01-c6"],
       check: checkBalancedPairs,
+    },
+    "reasoning-m1-phase2-divisor-sum-recovery": {
+      targets: ["m1-01-02-c5"],
+      prerequisites: ["m1-01-02-c4", "m1-01-01-c1"],
+      check: checkDivisorSum,
     },
   };
   for (const author of authors) {
