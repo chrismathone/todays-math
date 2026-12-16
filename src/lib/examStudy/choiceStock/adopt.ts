@@ -115,6 +115,7 @@ import engineRationalMultiplicationLowerJson from "./review-manifest-engine-rati
 import engineExpressionSubstitutionLowerJson from "./review-manifest-engine-expression-substitution-lower-20261216.json";
 import engineLinearMeaningLowerJson from "./review-manifest-engine-linear-meaning-lower-20261216.json";
 import engineLinearCalculationLowerJson from "./review-manifest-engine-linear-calculation-lower-20261216.json";
+import engineEquationSolutionsLowerJson from "./review-manifest-engine-equation-solutions-lower-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -228,6 +229,7 @@ const manifests = new Map(
     engineExpressionSubstitutionLowerJson,
     engineLinearMeaningLowerJson,
     engineLinearCalculationLowerJson,
+    engineEquationSolutionsLowerJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
