@@ -1,3 +1,4 @@
+import { m2WrittenPhase2TenthSystemsTargets } from "./m2WrittenPhase2TenthSystems/targets";
 import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
 import { m3WrittenPhase2SeventhTargets } from "./m3WrittenPhase2Seventh/targets";
 import { m3WrittenPhase2SeventhStatsTargets } from "./m3WrittenPhase2SeventhStats/targets";
@@ -1234,6 +1235,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m2FunctionsAnchors,
     ...m2InequalitiesAnchors,
     ...m2SystemsAnchors,
+    ...m2WrittenPhase2TenthSystemsTargets,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,

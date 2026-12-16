@@ -33,6 +33,7 @@ function compile(source: Sources) {
     ...source.m2FunctionsFamilies,
     ...source.m2InequalitiesFamilies,
     ...source.m2SystemsFamilies,
+    ...source.m2WrittenPhase2TenthSystemsFamilies,
     ...source.g5BridgeFamilies,
     ...source.g4BridgeFamilies,
     ...source.m1BridgeFamilies,
