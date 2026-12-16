@@ -1,0 +1,407 @@
+[
+  {
+    "section": "유리수와 소수",
+    "families": [
+      {
+        "id": "reasoning-m2-foundation-decimal",
+        "title": "분모가 삼의 배수이면 언제나 무한소수일까",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m2-lesson-c-finite",
+        "title": "소수의 끝과 유리수 여부를 따로 판단하기",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m2-lesson-c-tenths",
+        "title": "분모를 십의 거듭제곱으로 만드는 최소 배수",
+        "formats": ["서술형"],
+        "difficulties": ["응용"]
+      },
+      {
+        "id": "reasoning-m2-lesson-lower-two-terminations",
+        "title": "두 분수를 함께 끝나게 하는 분자",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m2-lower-decimal-termination-exponent-bound",
+        "title": "유한소수 여부가 바뀌는 데서 분자의 인수 범위 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "title": "기록된 차를 두 유한소수로 만들 수 있는지 판단하기",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m2-lesson-middle-exact-hundredths",
+        "title": "정확히 두 자리에서 끝나는 분자 세기",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m2-lesson-high-reciprocal-places",
+        "title": "서로 역수인 두 유한소수의 마지막 자리로 분자 모두 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "mcq:중2:terminating-fractions-after-reduction",
+        "title": "약분 뒤 유한소수가 되는 분자 세기",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "mcq:중2:termination-record-denominator",
+        "title": "유한소수가 되는 분자의 기록으로 분모 복원",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "mcq:중2:dividing-amounts-one-terminates",
+        "title": "한쪽만 유한소수가 되는 최대 봉지 수",
+        "formats": ["객관식"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|01",
+        "title": "유한소수와 무한소수",
+        "formats": ["객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|05",
+        "title": "의 거듭제곱을 이용하여 분수를 유한소수로 나타내기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|06",
+        "title": "유한소수로 나타낼 수 있는 분수",
+        "formats": ["객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|07",
+        "title": "가 유한소수가 되도록 하는 의",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|08",
+        "title": "두 분수가 모두 유한소수가 되도록 하는 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|09",
+        "title": "가 유한소수가 되도록 하는 의",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|10",
+        "title": "유한소수가 되도록 하는 미지수의 값과 기약분수",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|19",
+        "title": "두 분수 사이에 있는 유한소수의 개수",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|36",
+        "title": "분수를 유한소수로 나타내기 (직접 나누기)",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|37",
+        "title": "분모를 10의 거듭제곱으로 만드는 수",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|38",
+        "title": "기약분수의 분모 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|39",
+        "title": "유한소수의 소수점 아래 자릿수",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|31U",
+        "title": "분모의 미지수가 분자와 약분되어 유한소수가 되는 경우",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      }
+    ]
+  },
+  {
+    "section": "순환소수",
+    "families": [
+      {
+        "id": "reasoning-m2-lesson-cycle",
+        "title": "두 번 적힌 순환마디와 마지막 자리 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m2-lesson-c-cycle",
+        "title": "약분하면 달라지는 순환 여부",
+        "formats": ["서술형"],
+        "difficulties": ["응용"]
+      },
+      {
+        "id": "reasoning-m2-lesson-lower-cut-cycle",
+        "title": "순환마디의 중간에서 잘라 낸 숫자의 합",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m2-lesson-middle-matching-cycles",
+        "title": "길이가 다른 순환마디에서 일치하는 자리의 수",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m2-lesson-high-period-record",
+        "title": "중간이 비어 있는 자리 기록으로 가장 짧은 순환마디 복원",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m2-stock-restore-cycle",
+        "title": "서로 떨어진 자리 기록을 이용해 순환마디 복원",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "mcq:중2:period-order-from-two-positions",
+        "title": "멀리 떨어진 두 자리에서 순환마디 되찾기",
+        "formats": ["객관식"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "mcq:중2:three-decimal-streams-exact-agreement",
+        "title": "세 순환소수에서 정확히 두 숫자만 같은 위치",
+        "formats": ["객관식"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|02",
+        "title": "순환소수의 표현",
+        "formats": ["단답형"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|03",
+        "title": "분수를 순환소수로 나타내기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|04",
+        "title": "소수점 아래 번째 자리의 숫자 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|11",
+        "title": "순환소수가 되도록 하는 미지수의 값 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|30",
+        "title": "순환마디 찾기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|31",
+        "title": "순환소수의 기호로 나타내기",
+        "formats": ["단답형"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|32",
+        "title": "순환마디의 길이",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|33",
+        "title": "순환소수의 특정 자리 숫자",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|34",
+        "title": "순환소수의 대소 비교",
+        "formats": ["단답형"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|35",
+        "title": "순환소수의 정수 부분과 순환마디",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|36W",
+        "title": "소수점 아래 첫 n자리 숫자의 합에서 자릿수 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      }
+    ]
+  },
+  {
+    "section": "순환소수의 분수 표현",
+    "families": [
+      {
+        "id": "reasoning-m2-bridge-fraction-window",
+        "title": "순환소수로 나타낸 두 경계와 기약분수",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m2-bridge-last-digit",
+        "title": "원하는 자리에서 끝나게 하는 순환소수의 배수",
+        "formats": ["서술형"],
+        "difficulties": ["심화중"]
+      },
+      {
+        "id": "reasoning-m2-matching-tails",
+        "title": "소수 부분이 두 번 맞아떨어지는 수의 최솟값",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m2-misplaced-dot",
+        "title": "순환이 시작되는 자리가 다를 때의 차와 기약분수",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m2-rotated-sum",
+        "title": "합만 남은 두 순환소수에서 세 숫자 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "reasoning-m2-lesson-c-fraction",
+        "title": "반복되는 꼬리를 없애 유리수임을 보이기",
+        "formats": ["서술형"],
+        "difficulties": ["응용"]
+      },
+      {
+        "id": "reasoning-m2-lesson-lower-decimal-swap",
+        "title": "순환하는 숫자와 앞자리 숫자를 교환한 차",
+        "formats": ["서술형"],
+        "difficulties": ["심화하"]
+      },
+      {
+        "id": "reasoning-m2-basic-repeating-subtract-integer-parts",
+        "title": "같은 순환 부분을 없앨 때 남는 정수 부분",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m2-basic-repeating-match-first-shift",
+        "title": "원래 소수 부분과 처음 일치하는 배수 찾기",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "reasoning-m2-lesson-access-zero-before-cycle",
+        "title": "순환마디 앞의 영과 분모의 영",
+        "formats": ["서술형"],
+        "difficulties": ["기본"]
+      },
+      {
+        "id": "mcq:중2:recurring-block-exact-denominator",
+        "title": "짝수 순환마디를 분수로 바꿨을 때 정확한 분모",
+        "formats": ["객관식"],
+        "difficulties": ["심화상"]
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|12",
+        "title": "순환소수를 분수로 나타내기 의 거듭제곱 이용",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|13",
+        "title": "순환소수를 분수로 나타내기; 공식 이용",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|14",
+        "title": "순환소수에 적당한 수를 곱하여 유한소수 만들기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|15",
+        "title": "기약분수의 분모 분자를 잘못 보고 소수로 나타낸 경우",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|40",
+        "title": "순환마디가 두 자리인 순환소수를 분수로 고치기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|41",
+        "title": "순환하지 않는 자리가 있는 순환소수를 분수로",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|42",
+        "title": "10의 거듭제곱을 곱해 뺀 값",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|43",
+        "title": "정수 부분이 있는 순환소수를 분수로",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|44",
+        "title": "순환소수의 역수",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|45",
+        "title": "순환소수와 분수의 대소 비교",
+        "formats": ["단답형"],
+        "difficulties": []
+      },
+      {
+        "id": "legacy:mid:2-1|유리수와 순환소수|125X",
+        "title": "순환소수를 유한소수로 잘못 보고 곱한 차에서 곱한 수 구하기",
+        "formats": ["단답형", "객관식"],
+        "difficulties": []
+      }
+    ]
+  }
+]

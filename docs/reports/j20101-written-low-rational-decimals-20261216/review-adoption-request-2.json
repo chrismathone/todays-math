@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중2",
+    "familyIds": ["reasoning-m2-lower-decimal-possible-terminating-endpoints"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "6ea260465c5e0afe436f2eef2d0c8b75cd28aa8f3fbc527a922dd63f4da59992",
+  "itemIds": ["exam-study:3edbcc81bba69800fb362d0430424cdf"]
+}

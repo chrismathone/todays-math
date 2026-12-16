@@ -1035,6 +1035,8 @@ export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
     "m1-06-03-c5",
   ],
   "reasoning-m2-foundation-decimal": ["m2-01-01-c4", "m2-01-01-c5"],
+  "reasoning-m2-lower-decimal-termination-exponent-bound": ["m2-01-01-c4", "m2-01-01-c5"],
+  "reasoning-m2-lower-decimal-possible-terminating-endpoints": ["m2-01-01-c4", "m2-01-01-c6"],
   "reasoning-m2-foundation-parallel": ["m2-04-05-c2", "m2-04-05-c4"],
   "reasoning-m2-foundation-roles": ["m2-09-02-c4"],
   "reasoning-m3-foundation-square": ["m3-02-01-c1", "m3-02-01-c2"],

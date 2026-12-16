@@ -1,0 +1,101 @@
+[
+  {
+    "at": "2026-12-16T05:04:33.221Z",
+    "unitCode": "J20101",
+    "totalLessonRowsCompared": 422,
+    "difficultyCounts": {
+      "연산": 25,
+      "기본": 164,
+      "응용": 149,
+      "심화하": 52,
+      "심화중": 7,
+      "심화상": 25
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m2-lesson-lower-two-terminations"],
+    "overlap": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:04:33.221Z",
+    "unitCode": "J20102",
+    "totalLessonRowsCompared": 328,
+    "difficultyCounts": {
+      "기본": 124,
+      "심화하": 6,
+      "심화상": 5,
+      "연산": 26,
+      "응용": 142,
+      "심화중": 25
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 2
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m2-stock-restore-cycle",
+      "reasoning:reasoning-m2-stock-restore-cycle"
+    ],
+    "overlap": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:04:33.221Z",
+    "unitCode": "J20103",
+    "totalLessonRowsCompared": 366,
+    "difficultyCounts": {
+      "연산": 30,
+      "기본": 156,
+      "응용": 131,
+      "심화하": 25,
+      "심화중": 17,
+      "심화상": 7
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m2-lesson-lower-decimal-swap"],
+    "overlap": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  }
+]
