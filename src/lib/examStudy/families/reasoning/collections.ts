@@ -60,6 +60,7 @@ function compile(source: Sources) {
     ...source.m3WrittenPhase2SixthFamilies,
     ...source.m3WrittenPhase2SeventhFamilies,
     ...source.m3WrittenPhase2SeventhStatsFamilies,
+    ...source.m3WrittenPhase2EighthFamilies,
     ...source.m3ReachFamilies,
     ...source.m3RangeFamilies,
     ...source.m3LayersFamilies,
