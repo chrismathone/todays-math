@@ -294,9 +294,9 @@ describe("J20202 basic written inequality solving", () => {
 
     // Already issued recipes from c7feac210 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "4b5bfcc24c2258b636dec4ec0ce6469b793b216ca8f878dcd38c6baa2387e61d"],
-      [18, "13be9004fa91d3084ba2b7b86f79e7c355b21f35f146d3c8d78076a73e47c34b"],
-      [79, "c70d32e5b676729e56a99fdbe6d54b4dde783142da3f2a9548d3a3f3e06ce2d1"],
+      [1, "d4617e73af89a34c8f13dcd0b54e1e60b71886b913093cef4c8f63f717f0902a"],
+      [18, "943c6f63a7bb9babaaf48738d5b45963742054e0fde27485362b631fba1dd771"],
+      [79, "85b179712a773f12b77e3568338135c0071f2ff897f54d34a91eec4d2c6c57f5"],
     ] as const) {
       const recipe = {
         course,

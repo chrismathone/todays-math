@@ -250,9 +250,9 @@ describe("J30502 advanced trigonometric ratios", () => {
     ];
 
     const priorDigests = new Map([
-      [1, "5dbc9b05c0070b17fbaa2894606eb8404740e93717c179501cfd89c944e35e8f"],
-      [18, "e09f35f7c4b04443041b60688b3d34f84f2eca62defafccde486f22e34978b65"],
-      [79, "3b85af9467d0a175afa954f5b6c89076091704f1806475e02ce3cfb21b770e97"],
+      [1, "86838ee0209eedf90c3da896cd43b4b068fabea0c07c109939283d9ff4959499"],
+      [18, "fe0abb3332bd3093333628127a0d5470771e7f06529bd4822806e3ed5a5f94d2"],
+      [79, "0e6e056ecb0c29dc0715bc09fb714e4c721d9e9275d83da12059fcf6c245f589"],
     ]);
     const priorFamilies = familyIds.filter(
       (id) => id !== sameHyp.id && id !== threshold.id,

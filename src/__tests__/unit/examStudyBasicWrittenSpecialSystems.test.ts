@@ -301,9 +301,9 @@ describe("J20305 basic written special systems", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "74a0df3c48b1ef853b897fa6519e5b83136effaf85ff2c930c701a03dcf45ea4"],
-      [18, "756a11a79e170d96f1e572a81840d2b07702d830ba36969acd8254ac0a226995"],
-      [79, "689b78b66335fd6265444aa9a2fe257759c62dd24f51bf09914bf9a1ec6d0122"],
+      [1, "5e5773e7b628917e4ba13dff96b1d311ae5dc4910f79677691db740d7aa8aa3d"],
+      [18, "1d575164e34ab8603565a36bd4d46d1a25efd52cce3c198bf59a37d73be3937b"],
+      [79, "c2cd70e0e915ba982080f94372f31356d42a2904cdbd240f902c63c1e921704c"],
     ] as const) {
       const recipe = {
         course,

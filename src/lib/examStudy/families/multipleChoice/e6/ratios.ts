@@ -75,7 +75,7 @@ const ratios = ratioRows.map(([code, difficulty, type]) =>
             : [second, first + 1, first - 1, first + second],
           solution: high
             ? `처음에는 파란색 $${p}$개와 빨간색 $${q}$개를 한 묶음으로 보면 $${k}$묶음입니다. 파란색을 $${p * removed}$개 더 넣으면 같은 묶음이 $${removed}$개 더 생겨야 합니다. 빨간색도 한 묶음에 $${q}$개씩 늘리므로 모두 $${q * removed}$개를 더 넣습니다.`
-            : `파란색 $${p}$개와 빨간색 $${q}$개를 한 묶음으로 보면 한 묶음에 $${p + q}$개가 들어갑니다. 전체 $${first + second}$개는 $${k}$묶음입니다. 따라서 파란색은 $${p}\times${k}=${first}$개입니다.`,
+            : `파란색 $${p}$개와 빨간색 $${q}$개를 한 묶음으로 보면 한 묶음에 $${p + q}$개가 들어갑니다. 전체 $${first + second}$개는 $${k}$묶음입니다. 따라서 파란색은 $${p}\\times${k}=${first}$개입니다.`,
         };
       }
       if (type === "percent") {

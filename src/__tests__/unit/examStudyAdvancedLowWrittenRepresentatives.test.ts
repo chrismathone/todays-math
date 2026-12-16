@@ -315,9 +315,9 @@ describe("J10801 advanced-low written representative values", () => {
 
     // Already issued recipes from dde77b623 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "2d533a0b705c4e55641fe31cf760530ccfbf4a814c0f1953a7c2995982e82c01"],
-      [18, "e0368fa78f819077f704999d28e37097338cdaa8427f3433f047b6b6c06c0989"],
-      [79, "b4e8a894af327a7199e15c52b5059bf99576f0e7580c8212a0ef0173ea680f9f"],
+      [1, "e35b3f3e817dc2525658a130a5443ec0d79e9c757d42e20ab83b507282e20013"],
+      [18, "4b2804cdcb84644eed1239a01d43f4689e4e1e18f426cc9436293f9110918c12"],
+      [79, "32d809f530ecd3eb10c36a1cb7145f538e592978c057088dd306bc14bec6f828"],
     ] as const) {
       const recipe = {
         course,

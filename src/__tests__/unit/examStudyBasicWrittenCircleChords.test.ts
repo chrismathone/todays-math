@@ -367,9 +367,9 @@ describe("J30601 basic written circle chords", () => {
 
     // Already issued recipes from b5da33552 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "b5e989ffe0f7a47120565aa89eaeb4cb9e0af8e64a03e5578c514384655ab895"],
-      [18, "9e8e997746a3b902e68818d19623b41af58f62a2dddfc333876e8eb3e4fdf750"],
-      [79, "e05078de1f1b18535f37382b7691e7929c02ee06cb59e79a91264682df3d9705"],
+      [1, "873a50417a6e62ba6f290bb981cfe67f86a7775ebd5683e9647d1c6bfb16c674"],
+      [18, "a4972bbc8c0a80a98ca200fe0ae04f953ea4b83ed9c4608fe7af27270f96bd79"],
+      [79, "6a109277cdd8e61d0f435c62f29d8f4b3b7700a937e26ba9910b7e3e8e546e50"],
     ] as const) {
       const recipe = {
         course,

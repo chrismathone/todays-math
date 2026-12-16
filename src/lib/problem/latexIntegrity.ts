@@ -81,10 +81,17 @@ const COMMANDS = new Set([
   "quad",
   "qquad",
   "overrightarrow",
+  "overleftrightarrow",
+  "overset",
 ]);
 
 const CHUNK = /\$([^$]*)\$/g;
 const BARE = /(?<![\\{])\b([A-Za-z]{2,})/g;
+/**
+ * 첨자 중괄호 안의 `circ` — `BARE` 는 `{` 뒤를 «명령의 인자»로 보고 건너뛰므로
+ * `90^{circ}`(역슬래시가 먹힌 `90^{\circ}`)를 못 봤다(2026-12-16, 중3 서술형 8행).
+ */
+const BARE_SCRIPT = /[\^_]\{(circ)\}/g;
 
 /** 이 글에 날 글자 명령이 있으면 그 이름들을 낸다. */
 export function bareCommands(text: string): string[] {
@@ -93,6 +100,7 @@ export function bareCommands(text: string): string[] {
     for (const r of m[1]!.matchAll(BARE)) {
       if (COMMANDS.has(r[1]!)) out.push(r[1]!);
     }
+    for (const r of m[1]!.matchAll(BARE_SCRIPT)) out.push(r[1]!);
   }
   return out;
 }

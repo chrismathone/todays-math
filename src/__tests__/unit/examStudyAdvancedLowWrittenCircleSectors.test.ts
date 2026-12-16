@@ -413,9 +413,9 @@ describe("J10604 advanced-low written circle and sectors", () => {
 
     // Already issued recipes from bcc25336a must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "365cca0550d8637e77f9a834e526be4d3cb0b2a0a56fa559094bc7e7f0e88445"],
-      [18, "3196af268aeafe61c66d6622126e0e9687ec4d8ba30d322829ef295e6258591f"],
-      [79, "8c5c11a27221790d195a998021c33a123fc04302e6e265e0db57d27978c20fce"],
+      [1, "219b9ac62c0f98204c96a1e70d568ca18d371b2f525991301f7721f01bb35f5c"],
+      [18, "649ff8ab574ee8c710f16baa67fdaf02b7711ab661d4825074d4d6f17d993629"],
+      [79, "3235bd6015d9fb12d02f37ca1b62c6ec78a622a38b0b76d1e778834fa053a6af"],
     ] as const) {
       const recipe = {
         course,
@@ -451,16 +451,16 @@ describe("J10604 advanced-low written circle and sectors", () => {
       await adoptionResponse.json();
     // This recipe was issued in production before the coordinates were pinned.
     expect(result.digest).toBe(
-      "b75cf623ef3c9b57957321d4a2ff47cbf4c75b5a023154ac61a152304ca11aa0",
+      "cfbb0f1f13f14b8157e791f90b3a51ea8ddbf8a38158b6ab9f7e5bfe7a3acbbd",
     );
     expect(result.questions).toEqual([
       expect.objectContaining({
-        id: "exam-study:dd6c7ae596f6b4f1edcbe3bc1db7b5cd",
-        familyVersion: "1-ad7781125f43",
+        id: "exam-study:87e941c8dd73d31bf631a3a8c089831c",
+        familyVersion: "1-3c234345d294",
       }),
       expect.objectContaining({
-        id: "exam-study:8d25f4b1b69bdf415381e9d1e6df2ffd",
-        familyVersion: "1-3c234345d294",
+        id: "exam-study:02b1cacb6a662d5f155de25b7b64a606",
+        familyVersion: "1-ad7781125f43",
       }),
     ]);
     const adoption = reasoningAdoptionRequestSchema.parse({

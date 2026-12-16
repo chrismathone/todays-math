@@ -431,9 +431,9 @@ describe("J20602 basic written triangle similarity", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "5d5ce8c32fbca4fd2461531e4e675cc5f724fdaffa461e92ce0b1ddfaa352e3e"],
-      [18, "6d34b1fa7cfaa1f7f2314b4226ced0b7c1d7db753f1bf086506f695ce56301c3"],
-      [79, "ee8b7983db9e0c895fd5918b2cb6c04dd97b9f6a9005395613bb794a58c3db8e"],
+      [1, "bfb9f226218b85d4300577096798ffd9f9c6fb56741f7ee8ac126fbeeb82d7fe"],
+      [18, "a28a29532188436b2c10c36d6fa9db68c8ddc52c00a30bfbed181ca748768f5a"],
+      [79, "424970ae871acc4e02a35ec1f412aa280c3a86b34acd8aefb506f0da4ecd042f"],
     ] as const) {
       const recipe = {
         course,

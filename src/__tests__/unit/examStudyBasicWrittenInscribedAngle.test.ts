@@ -416,9 +416,9 @@ describe("J30603 basic written inscribed angles", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "154fcbf70ebb5e94d220520a85bdf8acf212edd5698e7a76d7be4a8ed3180c5f"],
-      [18, "2d2a93ad2fa8bfa6192c7a36346137a240ce4050c5d76f9166169579086a1f43"],
-      [79, "de83f371344284f2d20671cae77429e9594722c363586e6dbcfe52310246f402"],
+      [1, "feeaf92b1043490229ec1f4b41f4c4b603c7f8c1b3ea9389133138b558c0c0b5"],
+      [18, "02443f9d89f5f94c33ac4223095af588d6ae36c9fd636c8cc741e6e2ee93a9b2"],
+      [79, "4ce058d69ad1752176a97524c05dfefd54331cb7178e9d8ade86230b4fc978c7"],
     ] as const) {
       const recipe = {
         course,

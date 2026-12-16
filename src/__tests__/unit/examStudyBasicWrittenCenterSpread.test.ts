@@ -338,9 +338,9 @@ describe("J30701 basic written center and spread", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "0b247745f4e4ae6e3f405bf4c64371bb0e42d616ace4f95d58676001cab7a4ef"],
-      [18, "5287d6238549b92c1b7d4c1649928e3d45229ec710259b4ecce54968d9fa8d4b"],
-      [79, "35843e22830811e6f7e5200b3452cbcb5114cb85fd391067ebbf5c463e9545bc"],
+      [1, "711418e35e93bc069d64f61648db92bb52bd09b85b8362483cfd1f993468fb5e"],
+      [18, "bd5a9af3599ee594d74b9deacc2848df0128da64e58fd2a7cddf00a9fe2e6d2e"],
+      [79, "ad1a0d27ca28838179c52a26b644c81e4c176ddcca6886d730d2846dc874f82b"],
     ] as const) {
       const recipe = {
         course,

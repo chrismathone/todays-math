@@ -297,9 +297,9 @@ describe("J20303 basic written varied systems", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "e0f18aae102b070bafdd904da270989c8b4c004d045d876ceb9373fc430f4601"],
-      [18, "1905ae5312f18eabe3ae9926999215487c79f3663e417f99e7c96e7cd70b3d55"],
-      [79, "a7db8712e9d29dbc1c4cdfaead0e42f5b02bfb89df78ec4692795880a4d43420"],
+      [1, "fd922bdc5ceccf316f438f0a37be756b0bfd7d22f86b62ce83d4764e26586e99"],
+      [18, "5c3dfe93ee07fd29fe61f46002a4847bef5126c87abbc92c9707f110137acc06"],
+      [79, "42c253ec1a40508105b9c9a02a2722ef1f70a276b7669cb42061ce7962e47065"],
     ] as const) {
       const recipe = {
         course,

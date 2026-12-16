@@ -350,9 +350,9 @@ describe("J10602 basic written triangle angles", () => {
 
     // Already issued recipes from a2fb524ff must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "0da37bd27d87a1a9abe31408a1b196a0dfa47de5ce2056f8646ea0c94fcdbeb4"],
-      [18, "9dc2b9e084517d095f9a52a2930d571cb38bb6a165e3b6ed340b0cfeebad904a"],
-      [79, "b35a69e6cda2b2eb986ee18ed562fe8c930da2a55525947467ae1819d3a42977"],
+      [1, "95f4b17505d81e739980b712b1059587432bd1b0a3229dec27fa9f709db2a101"],
+      [18, "026877e337ee8d472cd1f0f290947e6f3690eb5bd671fae6ed7aec47e65951d0"],
+      [79, "98fdd359a627f1ade0ff96a057a7168262251ede22ca15b37ffe3bf3e63593fe"],
     ] as const) {
       const recipe = {
         course,

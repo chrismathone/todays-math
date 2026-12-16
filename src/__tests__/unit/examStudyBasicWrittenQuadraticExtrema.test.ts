@@ -313,9 +313,9 @@ describe("J30403 basic written quadratic extrema", () => {
 
     // Already issued recipes from f674d2529 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "3aa8ac9cca7c7bbe774e97705cec46d0bc3cb999db6a3431ef52fbcdb03a1357"],
-      [18, "60547d4bd268d2e7e84f73a25284b6c8b4e88af20f68ba5899c0b714dcbc51ff"],
-      [79, "f4c13bb2c1719369430ff759b3208208a1039b81f1ee2c1c7429adde628a0dee"],
+      [1, "6a529cbfb62a2d332dd0e20246e81367553236914ce7d4efada3bc61050503c4"],
+      [18, "331376d324d78f6dfd1d457876177e214dad811f57f4e7abd18f40f62eabf134"],
+      [79, "48b9a30969b97b1ad0fe346c54228d60241398d513eec800c3022e7e96f74e8b"],
     ] as const) {
       const recipe = {
         course,

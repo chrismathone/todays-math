@@ -282,9 +282,9 @@ describe("J10405 basic written inverse proportion graphs", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "c7548a698fea0927ad51f4ba1fe9d821dfb0676558d9a5cb16a8664ffd8971d6"],
-      [18, "3cdbe674717e01ea7a6a77111aa9c6c2fb7ee3b19e01f3d51a2ceb063c0fa97d"],
-      [79, "c356b12f46281af1ae2c8ea49c3ac3a6fa98f16a1e5e2379f553f80bc2b09825"],
+      [1, "6f0bef1d34b0d4b9e85d5f700ca6a460740ee85382ad896d226148a41f5f7385"],
+      [18, "7a3e99b5cc8fcf02e3bedd150d1b2800a20ed5be7e89570fe2b19be310526229"],
+      [79, "c4eaba9ebf6864479994c494fc4b61d64e137ca1cc3ae5665075039ef3865cb9"],
     ] as const) {
       const recipe = {
         course,

@@ -376,9 +376,9 @@ describe("J30602 advanced-low written tangents", () => {
 
     // Already issued recipes from 758204aba must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "e3030420bf163c650317d28afea42cbca9efa08ff2866f29c26e473494ba7a26"],
-      [18, "62757d76f0263a2e8074fb6286206c63b86df51cc48fd303e6b5c23768a00a5b"],
-      [79, "fb6a1cd037d44ce8f1bc03a8c7ccb8021f30d420469cf3ff1dea197e9a19f71d"],
+      [1, "76852462783ae10a181077373d9c5a851a50311544f469363d294ade2d28a1dd"],
+      [18, "e10f2a65fea7b0449a79047c85e018ebda357a441a1da1ad7fa1221121be9243"],
+      [79, "776c75c3012a6466bb46eb38992557d1ac25b6b234450d37974a31a0c8592dbb"],
     ] as const) {
       const recipe = {
         course,

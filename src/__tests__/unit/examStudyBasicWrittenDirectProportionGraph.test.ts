@@ -285,9 +285,9 @@ describe("J10404 basic written direct proportion graphs", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "1cc172e817f236c6d15d9e902a6f8a4b53958cb133b7d1f1f03151ff72a97f02"],
-      [18, "f8fde0562f1af2ca45dc76680456e3229060fdf9e78115b45cc18bb344bb487f"],
-      [79, "a6f124da93239f48073b7b097fc23bebbb155085a5fe6fcd9cc37562694b729b"],
+      [1, "e2172c4b40afa7903a4c375a528d3fba97476c03b828be99095a9a56550ed74b"],
+      [18, "aa271f4c28d8f457230169a19378a57d9991bc3cca146d0772fd7ebac76c3fdf"],
+      [79, "168c37786af0a87f4283c1533b7a77ab8a9fc74c8f6f8085e26f9ee7b17c12e8"],
     ] as const) {
       const recipe = {
         course,

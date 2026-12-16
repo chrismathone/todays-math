@@ -426,9 +426,9 @@ describe("J20506 basic written parallelogram criteria", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "a1c9d320d54c8eb6cbe958b244b7334e626deaaf548ad02fb3992bfd3cb1f67a"],
-      [18, "8667bc95b646bc022e6c08bd04c9f4af2e6f04dc4f6d3fe75ad51dece87a186c"],
-      [79, "f6bf1ce42597e9237823c169ee75521a73b65a5a6ee1815d622ebf95af35a2fb"],
+      [1, "2b233a1fd9a52702c110c0c730f527c35cbb1f6ea194aae01cecc25497f405fb"],
+      [18, "dc5e06f5cdf6b9c9f70f47e518689eca9fa7450e662f3430cb2ba8c7f4bacc4d"],
+      [79, "62344c7f1979a50d29bf4fc3a02a1a3e05d3927f88d65a0fd174d8eedeb29c2c"],
     ] as const) {
       const recipe = {
         course,

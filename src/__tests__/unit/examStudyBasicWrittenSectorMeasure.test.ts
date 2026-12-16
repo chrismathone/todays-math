@@ -309,9 +309,9 @@ describe("J10605 basic written sector measure", () => {
 
     // Already issued recipes from 887844b3e must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "f3be01ef4191c2631b00c24dd48ce0fd5d8abb68d59624f74c7bad042cc838f3"],
-      [18, "3e07c7f9aacadbccc43f65b32b1442180d25041a0754f21a206413484fb05df9"],
-      [79, "b5e4768a4c3eaf30e8c9b30625a5a00e31b1f6902ef74cccb49ee6f69f106600"],
+      [1, "40e5b756b148bb8b04fb7537ce1f2e18f17cb55cfe4c9767598e5651f9aeca35"],
+      [18, "a3b090ea1149520fa54a0080333cc9405c7780d6cbb1cbdbdbc8c53336af6605"],
+      [79, "3e0a41922dea108953c8eb376e1eef0b620e0c65fdebad28edf39cccfd7b67ca"],
     ] as const) {
       const recipe = {
         course,

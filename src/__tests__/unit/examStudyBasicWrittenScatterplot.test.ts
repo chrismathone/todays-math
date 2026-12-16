@@ -390,9 +390,9 @@ describe("J30702 basic written scatterplots", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "6892cea2fd3a9b9c537b715c1ff2a1ad239134d0ff3dbd5733e0d37a75a67507"],
-      [18, "d7763d5f5151e293762b80b724cc5741a75a796d704579e73f9a621a0b0efd03"],
-      [79, "ca774575e7e1f4676673ef3b00e25da90fd9f61707c5d62de945d16a6775af93"],
+      [1, "2673660412ffa70afa5ca8e21d47fbdc884e85801feec9b29b0eda9eb642b634"],
+      [18, "5e31b1b3a1f90b149fb3ea9f7bd0903f711131c037bfbce3e382444b746e74a0"],
+      [79, "99726dc313c26a6fd2e2f1c203abcd8c8b955fce57b875b015a6ead3bf5e7f5d"],
     ] as const) {
       const recipe = {
         course,

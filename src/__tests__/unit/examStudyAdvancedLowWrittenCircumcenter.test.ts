@@ -409,9 +409,9 @@ describe("J20503 advanced-low written circumcenter", () => {
 
     // Already issued recipes from ee91e76c3 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "0c84eced6f1a7e04e2d35eeb17f32c8806b94b40282c306dcd6a1044ba73ab94"],
-      [18, "061f65f964e0cd394b7daa9427abf7eb8a93777bc36b058ea5b5d39ab2040745"],
-      [79, "72043069cb9d55f0c498577b62698d1589ec85e0744447696d729c85ab130c80"],
+      [1, "6f55d1ee84c21ac6f356d4fa9ad42d31a5de887cf1e9570c46f4169c79e4ddb6"],
+      [18, "2134145415d6ca284c81bf5397949850499905021fc724930c3898b3e75277f3"],
+      [79, "c75722e9e32aa76381d852270e0d4337c56f8dc7602244dfe34cc771e22813e1"],
     ] as const) {
       const recipe = {
         course,

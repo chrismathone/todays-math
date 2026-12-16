@@ -316,9 +316,9 @@ describe("J30402 basic written general-form quadratics", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "9a1cbfddb9caf6d38a8fec22a35d237976ae2fc31d9a3a574d419eb5a68e99ad"],
-      [18, "1d285e4838745f90ce66c62640c79e9c0d855f224b013994c1cc3df130adcfdb"],
-      [79, "1ab96d98364cf68a1e94ad4c6814bab498200543a885cdd04b3163ac09897cc8"],
+      [1, "6d9d0d9f68a1d1ebf4b39e451622726d2451d5cef1e8e74aefa4cf777b10d288"],
+      [18, "808feb9f24ddd64b1db8df451fde20fcdad158840aa07c7456a8b1694fe07f5d"],
+      [79, "7832918b2f0cf96fb1fe5d308f400b45bf4b512a3d97486faf919f50a7cd5cb5"],
     ] as const) {
       const recipe = {
         course,

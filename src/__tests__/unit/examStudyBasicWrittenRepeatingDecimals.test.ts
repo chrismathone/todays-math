@@ -288,9 +288,9 @@ describe("J20103 basic written repeating decimals", () => {
 
     // Already issued recipes from 84ad97eab must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "afc4d066af21cd0fb2b28e83aaca22ac5395ba49bdfd507cebc337fde930bb99"],
-      [18, "9828c9735357934ffb7877c1b6ec26d7990152bd358d81eaebec10eff07f8b0e"],
-      [79, "dbfd783019379aec3925f40811aa19937092bcd450057b14da3acae7ea6ec655"],
+      [1, "b627b9f4f5d1ff0fddde7b9e85f0b20627e84fa7566bc564e5525d9c6948bb70"],
+      [18, "d55045ed62d1489b51b72cbdd05777092c673f4a1beaf86c47fb19c0ed54f359"],
+      [79, "a308a86a8c6d8626583d8173dd7f603cb13b0fc824900d97a0e59d63b6ce3c95"],
     ] as const) {
       const recipe = {
         course,

@@ -300,7 +300,7 @@ export const equalChords = m3({
       m`$\overleftrightarrow{\mathrm{AO}}$가 $\overline{\mathrm{BC}}$의 수직이등분선임을 보이고 반현 $6$과 수직거리 $8$을 구한다.`,
       "수직이등분선을 올바르게 찾는다.",
       "두 삼각형의 합동으로 직선에 대한 대칭을 보여도 된다.",
-      "두 현이 같은 길이이므로 $\overline{\mathrm{BC}}$도 그 길이라고 본다.",
+      m`두 현이 같은 길이이므로 $\overline{\mathrm{BC}}$도 그 길이라고 본다.`,
     ),
     mark(
       m`닮음으로 $\overline{\mathrm{AH}}=\frac{36}{5}$와 $\overline{\mathrm{BH}}=\frac{48}{5}$를 구해 지나는 순서와 $\overline{\mathrm{BC}}=\frac{96}{5}$를 확인한다.`,
@@ -540,7 +540,7 @@ export const arcJoint = m3({
     mark(
       m`각각의 반대편 호를 찾아 긴 호의 중심각 $280^{\circ}$, $290^{\circ}$를 구하고 가능한 원주각의 크기를 모두 구한다.`,
       "두 각 중 한 각의 가능한 크기만 모두 구한다.",
-      "짧은 호에서 본 각이 그 밖에서 본 각과 합해서 $180^{\circ}$임을 사용한다.",
+      m`짧은 호에서 본 각이 그 밖에서 본 각과 합해서 $180^{\circ}$임을 사용한다.`,
       "꼭짓점이 놓인 호의 절반을 원주각으로 쓴다.",
     ),
     mark(

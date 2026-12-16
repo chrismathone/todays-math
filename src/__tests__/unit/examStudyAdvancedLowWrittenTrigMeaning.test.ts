@@ -364,9 +364,9 @@ describe("J30501 advanced-low written trigonometric ratios", () => {
 
     // Already issued recipes from ef3656c12 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "c67899e7c5a7d6b53d15d3b409f1ad6ebfb0f63dc21d460015a32d5c7589d789"],
-      [18, "a8b5469072d9fad030dc8e9ceb250c0b95918e844b8006d03798969f0540973d"],
-      [79, "0a8875c77415c8a777c45f33904a396e57b5308ea831f013276d5ab60c63a86d"],
+      [1, "4a5607c17ed8671bb934d060443e9b67a4ccdec5460e7ee1c808e1f076193c59"],
+      [18, "2afa520cf1336c5bc000904571ba470cc5901e2337e799a4ef70976e1f013bc7"],
+      [79, "d0ab8c43efa1fc655eeb4de6a3dff1ff8f2c69b2f8c9861b3333217e87782940"],
     ] as const) {
       const recipe = {
         course,

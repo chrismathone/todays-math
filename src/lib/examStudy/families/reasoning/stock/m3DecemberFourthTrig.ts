@@ -236,7 +236,7 @@ export const steppedProjection = m3({
     mark(
       m`$\overline{\mathrm{OR}}=8\cos60^{\circ}=4$를 구하고 두 비스듬한 반직선 사이의 각이 $30^{\circ}$임을 확인한다.`,
       "직접 내린 수선에서 사용할 코사인 값을 바르게 고른다.",
-      "삼각형 $\mathrm{OPR}$을 특수각 직각삼각형의 길이 비로 해석한다.",
+      m`삼각형 $\mathrm{OPR}$을 특수각 직각삼각형의 길이 비로 해석한다.`,
       "수평선과 두 반직선 각의 합을 두 반직선 사이의 각으로 쓴다.",
     ),
     mark(

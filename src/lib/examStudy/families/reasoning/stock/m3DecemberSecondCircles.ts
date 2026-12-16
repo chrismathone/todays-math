@@ -256,15 +256,15 @@ export const parallelByAngles = m3({
   methods: [
     mark(
       m`$\angle\mathrm{BAC}$와 $\angle\mathrm{ACD}$가 엇각이므로 두 직선이 평행임을 증명한다.`,
-      "공통으로 두 직선을 가로지르는 $\overline{\mathrm{AC}}$를 찾는다.",
-      "호 $\mathrm{AD}$와 $\mathrm{BC}$가 같아 맞은편 엇각이 같다는 순서로 설명한다.",
+      m`공통으로 두 직선을 가로지르는 $\overline{\mathrm{AC}}$를 찾는다.`,
+      m`호 $\mathrm{AD}$와 $\mathrm{BC}$가 같아 맞은편 엇각이 같다는 순서로 설명한다.`,
       "평행과 선분 길이가 같다는 결론을 한 성질로 다룬다.",
     ),
     mark(
       m`두 해당 호의 중심각 $44^{\circ}$, $172^{\circ}$를 구하고 둘 다 반원보다 작아 $172^{\circ}>44^{\circ}$에서 더 긴 현을 고른다.`,
       "한 현에 대한 중심각은 바르게 구한다.",
       "두 중심각의 절반에 대응하는 직각삼각형의 반현을 비교한다.",
-      "$36^{\circ}$ 두 개를 호 $\mathrm{AB}$와 $\mathrm{CD}$에 직접 대응시킨다.",
+      m`$36^{\circ}$ 두 개를 호 $\mathrm{AB}$와 $\mathrm{CD}$에 직접 대응시킨다.`,
     ),
   ],
   calculate(text) {
@@ -303,14 +303,14 @@ export const crossingArcs = m3({
     mark(
       m`$\angle\mathrm{APB}$를 삼각형의 외각으로 나누고 $\mathrm{AB}$와 $\mathrm{CD}$의 중심각 합이 $140^{\circ}$임을 보인다.`,
       "외각의 구성 또는 두 원주각이 바라보는 호를 한 가지 정확히 밝힌다.",
-      "삼각형 $\mathrm{PDA}$의 외각에서 같은 두 호를 찾아도 된다.",
-      "점 $\mathrm{P}$도 원 위라고 보고 호 한 개만 두 배 한다.",
+      m`삼각형 $\mathrm{PDA}$의 외각에서 같은 두 호를 찾아도 된다.`,
+      m`점 $\mathrm{P}$도 원 위라고 보고 호 한 개만 두 배 한다.`,
     ),
     mark(
       m`$84^{\circ}$와 $56^{\circ}$를 구하고 $\angle\mathrm{BCD}$가 보는 호의 중심각 $224^{\circ}$에서 $\angle\mathrm{BCD}=112^{\circ}$를 얻는다.`,
       "비를 이용해 두 호의 중심각만 바르게 구한다.",
-      "전체 호에서 $\mathrm{C}$가 포함된 호를 빼어 같은 각을 구한다.",
-      "꼭짓점 $\mathrm{C}$를 포함하는 호의 절반으로 답을 구한다.",
+      m`전체 호에서 $\mathrm{C}$가 포함된 호를 빼어 같은 각을 구한다.`,
+      m`꼭짓점 $\mathrm{C}$를 포함하는 호의 절반으로 답을 구한다.`,
     ),
   ],
   calculate(text) {

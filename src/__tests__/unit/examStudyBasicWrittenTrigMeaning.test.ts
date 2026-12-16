@@ -304,9 +304,9 @@ describe("J30501 basic written trigonometric ratios", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "f96870305b23e84f306b3c62cc46b15880d9c238cf8f12b98d75fd0b7fef5e6c"],
-      [18, "a10e7bea509620eda5bd0c83eec7e6b4230813492115d7a8b079d07f753e6c0f"],
-      [79, "7c603f5ec43948936849095e7377223646d8fa5ac80a3e3709b7beccb6c617b3"],
+      [1, "1b21e9b98dd21f4bdb4a88bb0cd43e83f6ce90da48e812b7c68e36ccdf1bec41"],
+      [18, "6fe0fc89c36cd4ebfa72173646852ae7c9accc5e0c29e50bd2d61bee16e259b6"],
+      [79, "deadedc982ee0216c293e0e645f5d441158103fa3b643fd898059412ef6e6c85"],
     ] as const) {
       const recipe = {
         course,

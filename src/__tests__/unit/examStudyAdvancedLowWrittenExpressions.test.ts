@@ -280,9 +280,9 @@ describe("J10301 advanced-low written expressions", () => {
 
     // Already issued recipes from a89a36175 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "4a986b2778ca2386ce3f09136852e76cedf4cf7236b85c92eed40ce88eb30bd8"],
-      [18, "60aac2f51a27f90c6fa46e25db82cf2f45a1eb5c37b4ab696a3493c13ed77a58"],
-      [79, "d5bdcd884a2cf6085f74dcf2b7bd89240541093255f8e6b1984718909b1bd236"],
+      [1, "14bbff6c2c13cb491cfb62e0f6794ad542faeb42ab4bc364d67aa20d8705ba36"],
+      [18, "9b8e6d4e192b01aef2e32e4962fa5699360c2966ab9e578c5a61c880e33e1c32"],
+      [79, "f26a2fb4ca2cf11d90dce35a8246cf3e7fc0d02f775cd795b3a515b0f8d2977d"],
     ] as const) {
       const recipe = {
         course,

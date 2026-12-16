@@ -296,9 +296,9 @@ describe("J20203 advanced-low written inequality applications", () => {
 
     // Already issued recipes from cdaba7385 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "32493b00a3a4175b72cafae4d58c3ec1da48bbfd3c3f92525015de8ce50d7008"],
-      [18, "e3c74a522cf6d0617b83235a576be771c7fd44dd3ef3f8c9409e3d5243a41f8d"],
-      [79, "02f60614867b0df9f7da3d45d2f73817430f5d1d73fd6d9027cbce544cf51b81"],
+      [1, "6f5fbc4c1a7a694999acf0d9adea050a046726d54af2d969ea163118b654c582"],
+      [18, "0ed26f7dab115e3a16610549f4b56d1d5652bddccc5c4a1a73dca699c70426d2"],
+      [79, "ab10562fe0ab61139397b2ebc837bdce52adf1288459d160c1186a640a3b2292"],
     ] as const) {
       const recipe = {
         course,

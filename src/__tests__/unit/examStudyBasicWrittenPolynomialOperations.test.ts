@@ -302,9 +302,9 @@ describe("J20108 basic written polynomial operations", () => {
 
     // Already issued recipes from 1ae32513f must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "c0733f48072a9215e78d181baebcf7b5e0e3eefb155622442d6f640fa96c6b88"],
-      [18, "08c1fa0ef0f40cda024c0b905aed0fd5bb702cafa5babc9192933768e552ae64"],
-      [79, "15a75e7a6e12451a0083a3c4a01cd815e562a8852ebfb6514c012b7f7941c19b"],
+      [1, "98539f0613a01f81dcb8a241ed41fdf39796ac3dd9ab7d5e4f1081e954a26fea"],
+      [18, "d411c3b09d8ad5817b9436b6d8687f7f7341d65d0d398399e90609372c290f97"],
+      [79, "9ce2520c6b050a4316b48b9975712626d87bc34e739451c60e7d2156e02d51f9"],
     ] as const) {
       const recipe = {
         course,

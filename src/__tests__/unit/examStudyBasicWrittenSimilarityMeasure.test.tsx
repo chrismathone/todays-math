@@ -358,9 +358,9 @@ describe("J20706 basic written similar measures", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "3abddbc99900840c421c27563296c2e379711f53fcd798746b6e574f73e76a6c"],
-      [18, "a4b20c486125ceedaa8de3e7402addeb12f50bf333d1bcd64b01a59acf15e6ef"],
-      [79, "7e56bf5972adff9d6ea5d1dde219a9eb3c8acd1a7e136b69e149df6920ab6b0e"],
+      [1, "4f72a3936350ae6bf93f14766bdc1316a84d0dc079eab308c735622e0d0d1772"],
+      [18, "9d8f5882cdca29d39ba8f6b0283a0866a21009ed4ab4aef4de0476face669e65"],
+      [79, "89ee5c4da552e6a7db281ac4cd64606014814761ceab393e9d80b5c18f9a383c"],
     ] as const) {
       const recipe = {
         course,

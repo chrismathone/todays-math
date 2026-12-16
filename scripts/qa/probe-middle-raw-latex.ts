@@ -50,7 +50,10 @@ const GAUGE: [name: string, text: string, catches: boolean][] = [
   ["역슬래시가 죽은 각·도", String.raw`$angle C=90^circ$`, true],
   ["역슬래시가 죽은 선분", String.raw`$overline{AB}=5$`, true],
   ["역슬래시가 죽은 분수", String.raw`$x=dfrac{1}{2}$`, true],
+  ["역슬래시가 죽은 첨자 속 도", String.raw`$180^{circ}$`, true],
+  ["역슬래시가 죽은 직선", String.raw`$overleftrightarrow{\mathrm{AB}}$`, true],
   ["🔴 제대로 쓴 각·도는 안 잡는다", String.raw`$\angle C=90^\circ$`, false],
+  ["🔴 첨자 속 제대로 쓴 도는 안 잡는다", String.raw`$180^{\circ}$`, false],
   [
     "🔴 명령의 인자는 안 잡는다 — `\\begin{cases}` 의 cases",
     String.raw`$\begin{cases}x=1\end{cases}$`,

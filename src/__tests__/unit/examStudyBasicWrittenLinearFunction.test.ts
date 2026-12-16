@@ -275,9 +275,9 @@ describe("J20405 basic written linear function", () => {
 
     // Already issued recipes from e6cde527e must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "3b94cd33899f23d783c734a13cb66d8212870e956690d1126adf0b6b64396f02"],
-      [18, "c8436a3e0f46fa6fef39a1ac33d20aa4e3008d3d418e5c323880b3e2fa91b789"],
-      [79, "f280a5f739071742d8dafe302e0999c8a7b85f80d6230b54af678963cd835bc6"],
+      [1, "bd7274c5a20da6c02a9f6a881688f9712beac02fc9989dc5b7b8fe0ea13b3993"],
+      [18, "7e82178b03a924ff4188b6020dbf4c24f9d05b4ff208c5a970c04f3d1b4d00d5"],
+      [79, "7650a3a1eda39da73a1de28ea8a7098a657ae749b7e8cbb23847380120a393a4"],
     ] as const) {
       const recipe = {
         course,

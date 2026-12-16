@@ -414,9 +414,9 @@ describe("J20701 basic written triangle parallel ratios", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "c304954b50823e28d24d1c16daed462190d07274c703a00d550a2cb12bc52f63"],
-      [18, "d9ce0d16cb4f395bf4b0f6022e9e0876cd19aa6f6db051d66a29f4f40204fbd0"],
-      [79, "e7bfb5f438c9a2ccfa12712a723113bb318095b1c08e9707d86971fd1228039a"],
+      [1, "f498ccb50d225e3ac6a8cb122f39a348e4fb1f0afa97fd480af4357428b22ca6"],
+      [18, "3e892f96766cd03aad37b6fb946c067912406e9f58621ce22ad6d6c694878925"],
+      [79, "0f47536ff065f543f5564177c33df72d0078b003cb2832f3585043f9802401dc"],
     ] as const) {
       const recipe = {
         course,

@@ -403,9 +403,9 @@ describe("J30602 basic written circle tangents", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "e986c91c4d94540bde33ab96ca0625bcde07d51ec0dd7fa8788c751047af40f0"],
-      [18, "0e09a377d390c551028e79eb835806d33a0f43fbe548968c0e27d6b614f0c9e9"],
-      [79, "ce5248a28c76ceef1201514e34dd625b58bfa221e0400e37be3934c74bfb00dd"],
+      [1, "03348b7613d0190d8e3d004ea8ae6e390b742a2f14bf148804497424c25a410f"],
+      [18, "6d7d303d1eb5292276e360f870d4ef8988cce8d310e4cb5f37bbd79c6291f3c5"],
+      [79, "746b18185d30a62ea278b1eab3e81991ad4aeb9776c3be5d482a64ae18a9a28f"],
     ] as const) {
       const recipe = {
         course,

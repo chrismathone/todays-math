@@ -314,9 +314,9 @@ describe("J10403 basic written graph reading", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "8a2ed2168ef37a9cf6e59c35b4af373701e831b22104895ffd53cdcff13bc234"],
-      [18, "180abb4d054fb2e66752e0b3e34181a83ab076a4a550c7f7b83a0cc48441c646"],
-      [79, "ead3ccc668f8cdf5eded1482279e316f253cddbb6442ef17e36ff2fc6ffcf446"],
+      [1, "73abd894194d76bd6823c5bd8f1fac1fade984d1942925fd5b98c6f6c0c8e2c0"],
+      [18, "55f5828d9ede432b92fbd63f083e633967332ff4fdb0347dc7d60da284482de8"],
+      [79, "5b5c05d3ca22f44314aeb57df582ad19c269d80e1764e5ee8fd3d7bd588a61be"],
     ] as const) {
       const recipe = {
         course,

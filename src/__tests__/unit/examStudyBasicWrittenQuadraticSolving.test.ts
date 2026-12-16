@@ -279,9 +279,9 @@ describe("J30301 basic written quadratic solving", () => {
 
     // Already issued recipes from 039862263 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "266b26443f3b030cda81e4af0a2071b5e1b107ccebd2b23d2e304466b97e86c3"],
-      [18, "7e059ba81ca0a6a3c84c6d726bf5603f9f7f6c8ad4076f6890063c1707785045"],
-      [79, "dfb282eaeec9c49436beac26525a25aaaa22c9129a3f05af239cab4f71de3f2a"],
+      [1, "9a719eb9bb5601e2c1beb9e46f87e033798599be132aca3600777317245d456d"],
+      [18, "0ee8bcc3b07599f28180771d1e83834e6d81cb79b804b5974abe645296d47aeb"],
+      [79, "3e3e7c137c492d718b82c01b571d978ae94d0aa4431f6b3b162b01be43f5c80e"],
     ] as const) {
       const recipe = {
         course,

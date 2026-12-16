@@ -376,9 +376,9 @@ describe("J20502 basic written right triangle congruence", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "0173f7b5771bb0754cbf4d16e99bcf852ba18f15e94cc77b08083da3097303d6"],
-      [18, "f26bb7d4016b64fd6696926857bb78ebb12adc8ab3ba46ff7e5b6de6cdddafef"],
-      [79, "65014558f042b2c03d7cf037bfddc1fa2745915aaa161e1d8c0d9a4fd996685a"],
+      [1, "46a654faebbfd7e476352ea946930c6247f92f30aac26eb5811d0298eacd525c"],
+      [18, "11a0474ef88343d53a189b23a3bfe0dee79d7646f7ccc71cedf39a3e439b6b24"],
+      [79, "059fed90dc88b77f7655e0940ac88366149fad37e83a7aaa051c80bc19e1aef8"],
     ] as const) {
       const recipe = {
         course,

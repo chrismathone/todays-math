@@ -134,13 +134,13 @@ export const fifteenFromArea = m3({
       m`두 특수각의 직각삼각형에서 $\overline{\mathrm{OA}}=2\sqrt{3}$, $\overline{\mathrm{BC}}=2\sqrt{3}-2$, $\overline{\mathrm{OC}}=2\sqrt{6}$을 구한다.`,
       "특수각을 이용해 바른 선분 길이를 한 종류 구한다.",
       "두 삼각형의 직각변과 빗변의 길이 비를 이용한다.",
-      "삼각형 $\mathrm{OAB}$와 $\mathrm{OAC}$의 빗변이 같다고 본다.",
+      m`삼각형 $\mathrm{OAB}$와 $\mathrm{OAC}$의 빗변이 같다고 본다.`,
     ),
     mark(
       m`넓이의 두 배를 비교해 $h=\sqrt{6}-\sqrt{2}$를 구하고 이를 빗변으로 나눈 $\frac{\sqrt{6}-\sqrt{2}}{4}$를 구한다.`,
       "다른 밑변을 골라 넓이의 식을 세운다.",
-      "삼각형 $\mathrm{OAC}$와 $\mathrm{OAB}$ 넓이의 차를 먼저 구해도 된다.",
-      "가로 길이를 $\angle\mathrm{BOC}$의 맞은편 직각변으로 사용한다.",
+      m`삼각형 $\mathrm{OAC}$와 $\mathrm{OAB}$ 넓이의 차를 먼저 구해도 된다.`,
+      m`가로 길이를 $\angle\mathrm{BOC}$의 맞은편 직각변으로 사용한다.`,
     ),
   ],
   calculate(text) {

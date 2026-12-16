@@ -94,7 +94,7 @@ export const perpendicularObservationTangents = m3({
     mark(
       m`$\mathrm{X}$의 수선의 발은 $\mathrm{A},\mathrm{B}$ 사이에 있고 두 접점의 발은 $\mathrm{O}$에서 $12$ 이내에 있음을 이용해 $\mathrm{X}$가 $\overline{\mathrm{BQ}}$ 위에만 놓임을 보인다.`,
       "두 선분 중 하나에서 교점이 놓이는지 근거와 함께 판단한다.",
-      "직각삼각형의 각을 비교하여 $\mathrm{B}$에서 $\mathrm{Q}$로 가는 도중에 교점을 만남을 보일 수 있다.",
+      m`직각삼각형의 각을 비교하여 $\mathrm{B}$에서 $\mathrm{Q}$로 가는 도중에 교점을 만남을 보일 수 있다.`,
       "접선이 만나는 점은 해당 두 접선분 위에 모두 놓인다고 판단한다.",
     ),
   ],

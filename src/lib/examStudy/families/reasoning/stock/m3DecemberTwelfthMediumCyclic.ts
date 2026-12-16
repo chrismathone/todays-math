@@ -156,7 +156,7 @@ export const crossedTangentsFromSharedChord = m3({
       m`$\angle\mathrm{ATB}=90^{\circ}$와 $30^{\circ}$의 맞은편에서 $\overline{\mathrm{BT}}=5$, 그리고 $\sqrt{10^2-5^2}=5\sqrt{3}$을 구한다.`,
       "교점 각을 찾고 두 변 중 하나의 길이를 근거와 함께 구한다.",
       "특수각의 사인과 코사인으로 두 접선분 길이를 구한다.",
-      "빗변의 절반을 $60^{\circ}$와 마주 보는 변으로 둔다.",
+      m`빗변의 절반을 $60^{\circ}$와 마주 보는 변으로 둔다.`,
     ),
   ],
   calculate(text) {

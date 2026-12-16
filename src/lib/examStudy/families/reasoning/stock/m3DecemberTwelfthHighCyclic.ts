@@ -93,7 +93,7 @@ export const threePerpendicularFeetOnOneLine = m3({
     mark(
       m`두 원에서 $\angle\mathrm{BZX}=\angle\mathrm{BPX}=90^{\circ}-70^{\circ}=20^{\circ}$, $\angle\mathrm{AZY}=\angle\mathrm{APY}=90^{\circ}-70^{\circ}=20^{\circ}$를 얻고, 밑변의 반대쪽에서 두 방향이 평각을 이룸을 보인다.`,
       "두 각 중 하나를 맞히거나 같은 직선이라는 근거를 부분적으로 설명한다.",
-      "직선 한쪽의 세 인접각의 합을 $180^{\circ}$로 계산해 섬세하게 확인한다.",
+      m`직선 한쪽의 세 인접각의 합을 $180^{\circ}$로 계산해 섬세하게 확인한다.`,
       "각 두 개의 수치가 같기만 하면 두 반직선이 서로 반대 방향이라고 단정한다.",
     ),
   ],

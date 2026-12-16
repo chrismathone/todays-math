@@ -307,9 +307,9 @@ describe("J20501 basic written isosceles properties", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "6698bf5f944b6414e97f2ab067ef6d6798cc1a97dab9bb5496558c6c00a9cd22"],
-      [18, "303cf30982358123d2c871e98f7522708c375817f15144ff326c5819876ae860"],
-      [79, "3c4c5a0ec8a799935183c1c59ee4e8c96dbe8ae3472071cf62120eec0c444329"],
+      [1, "d02ffd3c8cb7a3caf290d7c6f91d8dfac28e2a5d5bc3224b1108944b708518db"],
+      [18, "8b304d6830269ea3c6ae47a254cd9048ff11308d8e2904b99e6e8509c3854bbd"],
+      [79, "1dfc73dc6856c5a85c3eb69faffbd0df3218a980af400c728c418d8544cc9ea6"],
     ] as const) {
       const recipe = {
         course,

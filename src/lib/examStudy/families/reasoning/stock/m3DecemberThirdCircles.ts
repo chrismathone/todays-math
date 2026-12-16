@@ -31,7 +31,7 @@ export const midpointExtrema = m3({
     mark(
       m`길이의 합과 차 $7-6=1$, $7+6=13$을 구하고 두 극값의 점 순서를 설명한다.`,
       "합과 차를 얻었으나 그 값을 얻는 배치를 하나만 설명한다.",
-      "중점이 만드는 작은 원을 그리고 직선 $\overleftrightarrow{\mathrm{OP}}$와의 두 교점을 구별한다.",
+      m`중점이 만드는 작은 원을 그리고 직선 $\overleftrightarrow{\mathrm{OP}}$와의 두 교점을 구별한다.`,
       "중심과 바깥 원 사이의 거리로 최댓값을 구한다.",
     ),
   ],
@@ -134,8 +134,8 @@ export const twoBisectors = m3({
     mark(
       m`$\mathrm{A}$를 포함하지 않는 호를 골라 $48^{\circ}+64^{\circ}=112^{\circ}$로부터 각 $56^{\circ}$를 구한다.`,
       "해당 호의 경로를 바르게 고른다.",
-      "$\angle\mathrm{PAC}$와 $\angle\mathrm{CAQ}$의 합을 구해도 된다.",
-      "꼭짓점 $\mathrm{A}$를 포함한 나머지 호를 절반으로 나눈다.",
+      m`$\angle\mathrm{PAC}$와 $\angle\mathrm{CAQ}$의 합을 구해도 된다.`,
+      m`꼭짓점 $\mathrm{A}$를 포함한 나머지 호를 절반으로 나눈다.`,
     ),
   ],
   calculate(text) {

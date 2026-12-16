@@ -258,9 +258,9 @@ describe("J20409 basic written line graphs and systems", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "ac8d0bb40b894e01ed115db15cd2ca08a511c4f76723339aaada79eb2e9658b3"],
-      [18, "f124ea6bc2b1f4d6c4cc80fc6b41277d218053826b09cc5e09cb104a61e9b093"],
-      [79, "d8e44e8c0994e437b77aafb45ae5672ed507549a14c7fa540540c6a95f75c5a2"],
+      [1, "c424c4fe76f5bea8c0a9b05877496ac868db46c76c5ac67994ea6c4ffdd033eb"],
+      [18, "fd0af399974fe1211aedd3131a4ff6a22a0af54e23e329fb217dfb07f291c7f2"],
+      [79, "59cdb9526069980481f61f432e37e0b8647f547d123a2bb13a64c72e0232cc48"],
     ] as const) {
       const recipe = {
         course,

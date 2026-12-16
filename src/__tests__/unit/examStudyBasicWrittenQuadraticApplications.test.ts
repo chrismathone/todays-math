@@ -320,9 +320,9 @@ describe("J30303 basic written quadratic applications", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "4a901ad4cf153e025388c20302a92096064b23be7c3ada2893cd67435afe2165"],
-      [18, "5454057045ee09f57cb94917e4c1b772140a1af1172f95b0de4970711d15ca15"],
-      [79, "37ceaa7b7fa084e543311e65e9d21e53cc3e395b9b92c14ee2641941d4143283"],
+      [1, "182d1a522ba7eae4c5e75da29c10b019b2ae3cf059c3ac804840c66013a3db0c"],
+      [18, "69bd4c9d27c14617f1f530b85bf024076640fdd80f80dcfd25c9ac7a390e0a6b"],
+      [79, "0ddc63475477077cf2ed2148dd8c8fcc2bd1874f989287d8bd39c088b31d02d0"],
     ] as const) {
       const recipe = {
         course,

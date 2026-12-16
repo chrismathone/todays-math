@@ -468,9 +468,9 @@ describe("J30703 basic written boxplots", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "ac136a5d98c475bdbec01eb8d90b7f01163c1bb1a2b148d851315657876ce8ee"],
-      [18, "5c5411873b7d5e4e10041ef23362165f9c28c998bf123b626823a92cec822494"],
-      [79, "3f04b635ec1a4ee217bc286d403da81018263b786db07183ff8c6ddbce29c665"],
+      [1, "e5fd5017093d74b552cf8a3eb29bfcc1d66091339f2fad6c62809343249529a3"],
+      [18, "939710d210be33643795d1e01fcc4aa2599a8c9ec90884b79a7c8f39bda99075"],
+      [79, "8530cd37956a19ddfa071a01c076688ff9b891b2275b0a12f1754aec18c78b7d"],
     ] as const) {
       const recipe = {
         course,

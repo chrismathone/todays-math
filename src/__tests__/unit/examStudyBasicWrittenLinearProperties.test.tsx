@@ -294,9 +294,9 @@ describe("J20404 basic written linear graph properties", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "905607c80e667ea531d19500fa9e2fde04e99f085e968dd09e76d034628f1f10"],
-      [18, "75f5c2cfbc58cf35cb198fb798571157dd1a311cf3a5bfd0fffdfb91d73485d1"],
-      [79, "9c91dd6bfb0eb5348a755ae688ffcc82b1606bb9465941fa041396d89a99fe77"],
+      [1, "f05f2a84054db0071f302cca7d9c4579101b5364704646584e3579563ad040c0"],
+      [18, "d10cd07032e1d2f2f328186797d331116b2f162c15e0031496a8ad5d53a78833"],
+      [79, "b5c9acc6ba39119a1519259f4ed7c3aca04276044a3eafd0e1cc657ba92251fd"],
     ] as const) {
       const recipe = {
         course,

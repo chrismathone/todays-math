@@ -342,9 +342,9 @@ describe("J20702 basic written triangle angle bisectors", () => {
     }
 
     for (const [seed, expectedDigest] of [
-      [1, "6a93be519616d329a8dd8d205efa618aaa8c3751520c27cb85e0ac1a9ee421b8"],
-      [18, "c6afc9b78ab072492c57280b43ce4feb23b47545bb9d20a2fe9ed5289142f0af"],
-      [79, "8e15628a43617f14dd0f23c0aeffd38fa5791134534ae7d8b792f21c5d848405"],
+      [1, "1e8e99e685096a344ff79c384615bd0785b56d697d011dc18cf018b2acc01d0b"],
+      [18, "d4c57eae87fdf7f6e80fe78115869cacdac6e84758145addc8648ec09269342f"],
+      [79, "c1c0575028295c09866069880480e4b701e05ea395962899e97dd0f904b61c82"],
     ] as const) {
       const recipe = {
         course,

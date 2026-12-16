@@ -352,9 +352,9 @@ describe("J10505 basic written parallel lines", () => {
 
     // Already issued recipes from 65dce7ae5 must also resolve on the print route.
     for (const [seed, expectedDigest] of [
-      [1, "bc8476aed66af36a566c30a7afbc815dcbef0dba5b963bcc4fdb3ab203fa38ee"],
-      [18, "781787e1c649f97dfde422218ef6614acf3364dd6cc9d8f8fd9612c00675716e"],
-      [79, "1b46a73a6c53c1a9e905ff5f9fe4eb3daed183e4f37173912a8476ac33f77d75"],
+      [1, "cff8ed9aaa56f8e3e701cf5616d973b65a05148c6030d6a22848210d03b1eaa7"],
+      [18, "8979668a6876fb64fb85f787562ae325623add4ab509c816499e900b13b26898"],
+      [79, "b52f670424af92dec3b2ea91cf58425df7820ea09fa518bd99e0b42e61fe8ae9"],
     ] as const) {
       const recipe = {
         course,
