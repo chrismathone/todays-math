@@ -370,11 +370,36 @@
   animation-name: settle, light-on, none;
 }
 
-/* 터지는 블록은 모두 같은 때 사라진다 — 섞인 블록에 묶음 색이 다 차오른 뒤(터짐 단계 420ms 안). */
+/*
+ * 터지는 블록은 번쩍 부풀었다가 줄어들며 사라지고, 그 자리에서 터짐 그림이 크게 퍼진다.
+ * 블록이 남아 있으면 큰 답 숫자가 터짐 그림을 덮어 이펙트가 죽는다(원장님 12-16 «이펙트가 팍 죽었다»).
+ */
 .tile:where([data-bursting="true"]) {
-  animation-name: none, light-on, dissolve;
-  animation-duration: 310ms, 180ms, 130ms;
-  animation-delay: 0ms, 0ms, 270ms;
+  animation-name: none, none, burst-out;
+  animation-duration: 310ms, 180ms, 230ms;
+  animation-timing-function: ease-out, ease-out, cubic-bezier(0.3, 0, 0.7, 1);
+}
+
+/* 섞인 블록이 든 단계만 묶음 색이 다 차오를 때(260ms)까지 기다렸다가 모두 함께 터진다(원장님 12-15). */
+.board:where([data-filling="true"]) .tile:where([data-bursting="true"]) {
+  animation-delay: 0ms, 0ms, 260ms;
+}
+
+@keyframes burst-out {
+  0% {
+    scale: 1;
+    filter: brightness(1);
+  }
+  30% {
+    scale: 1.14;
+    filter: brightness(1.9);
+    opacity: 1;
+  }
+  100% {
+    scale: 0.35;
+    filter: brightness(2.2);
+    opacity: 0;
+  }
 }
 
 /* 섞인 블록이 다른 색 묶음과 함께 터질 때 — 그 묶음 색의 켜진 그림이 아래에서 위로 차오른다(원장님 12-15). */
@@ -424,22 +449,30 @@
 .burst {
   z-index: 2;
   background: url("../../../public/images/arcade/crush-burst.webp") center /
-    auto 115% no-repeat;
-  animation: pop 420ms ease-out both;
+    auto 135% no-repeat;
+  animation: pop 420ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* 섞인 블록이 차오르는 단계는 블록이 사라지는 때에 맞춰 터진다. */
+.effects:where([data-filling="true"]) .burst {
+  animation-delay: 250ms;
 }
 
 @keyframes pop {
   0% {
     opacity: 0;
-    transform: scale(0.55);
+    transform: scale(0.6);
   }
-  24%,
-  42% {
+  18% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  55% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: scale(1.7);
+    transform: scale(2.4);
   }
 }
 

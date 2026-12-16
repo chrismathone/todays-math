@@ -318,7 +318,15 @@ describe("계산 블록 깨기 화면", () => {
     expect(screen.getByText("점수").nextElementSibling).toHaveTextContent(
       "120",
     );
+    // 섞인 블록이 든 단계는 차오름(260ms)만큼 길다 — 그동안 블록은 판에 남아 함께 터질 때를 기다린다.
+    expect(board()).toHaveAttribute("data-filling", "true");
     act(() => vi.advanceTimersByTime(420));
+    expect(
+      within(board())
+        .getAllByRole("listitem")
+        .filter((item) => item.hasAttribute("data-bursting")),
+    ).toHaveLength(5);
+    act(() => vi.advanceTimersByTime(260));
     expect(within(board()).getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent(
       "블록 5개가 터졌어요 +120 · 한번에 +60",

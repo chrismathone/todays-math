@@ -59,6 +59,12 @@ function colorName(block: CrushBlock): string {
 }
 const TICK_MS = 100;
 const BURST_STAGE_MS = 420;
+/** 섞인 블록에 묶음 색이 차오르는 시간(`crush.module.css` 의 `fill-up`). 그 단계는 이만큼 길다. */
+const FILL_MS = 260;
+const stageFills = (stage?: CrushBurstStage) =>
+  !!stage?.groups.some((group) =>
+    group.some(({ block }) => crushColorsOf(block).length > 1),
+  );
 const FINISH_HOLD_MS = 650;
 /** 사라지기 전 이만큼 동안 흐려진다(`crush.module.css` 의 `--fade`). 그 전에는 또렷하다. */
 const FADE_SPAN_MS = 6_000;
@@ -485,7 +491,10 @@ export function CrushGame({
             nextIndex,
           );
       },
-      reduceMotion ? 0 : BURST_STAGE_MS,
+      reduceMotion
+        ? 0
+        : BURST_STAGE_MS +
+            (stageFills(feedback.stages[stageIndex]) ? FILL_MS : 0),
     );
     return () => window.clearTimeout(timer);
   }, [commit, feedback, reduceMotion, stageIndex, streakAccent]);
@@ -560,6 +569,7 @@ export function CrushGame({
       if (crushColorsOf(block).length > 1 && !fillColorOf.has(block.id))
         fillColorOf.set(block.id, shared[0]);
   }
+  const filling = fillColorOf.size > 0;
   // In reduced motion the board settles at once, so use the largest clear and last chain from this answer.
   const stages = feedback?.stages ?? [];
   const manyStage = reduceMotion
@@ -637,6 +647,7 @@ export function CrushGame({
           <div className={s.playfield}>
             <ul
               className={s.board}
+              data-filling={filling || undefined}
               role="list"
               aria-label="계산 블록 판"
               data-arcade-rect="board"
@@ -688,7 +699,12 @@ export function CrushGame({
               })}
             </ul>
             {stage && (
-              <div key={stageIndex} className={s.effects} aria-hidden="true">
+              <div
+                key={stageIndex}
+                className={s.effects}
+                data-filling={filling || undefined}
+                aria-hidden="true"
+              >
                 {bursting.map((cell) => (
                   <span
                     key={cell.block.id}
