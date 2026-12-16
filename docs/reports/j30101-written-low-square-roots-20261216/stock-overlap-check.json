@@ -1,0 +1,97 @@
+[
+  {
+    "at": "2026-12-16T05:13:35.088Z",
+    "unitCode": "J30101",
+    "totalLessonRowsCompared": 858,
+    "difficultyCounts": {
+      "응용": 422,
+      "기본": 86,
+      "심화하": 172,
+      "심화중": 12,
+      "심화상": 80,
+      "연산": 86
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m3-lesson-lower-lost-sign"],
+    "overlap": {
+      "reasoning-m3-lower-roots-compare-squared-card-counts": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m3-lower-roots-middle-distance-reading": {
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:13:35.088Z",
+    "unitCode": "J30102",
+    "totalLessonRowsCompared": 287,
+    "difficultyCounts": {
+      "기본": 67,
+      "심화상": 14,
+      "심화중": 35,
+      "심화하": 26,
+      "응용": 145
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m3-lesson-lower-near-half"],
+    "overlap": {
+      "reasoning-m3-lower-roots-compare-squared-card-counts": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m3-lower-roots-middle-distance-reading": {
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:13:35.088Z",
+    "unitCode": "J30103",
+    "totalLessonRowsCompared": 366,
+    "difficultyCounts": {
+      "기본": 36,
+      "심화상": 28,
+      "심화중": 13,
+      "심화하": 80,
+      "연산": 48,
+      "응용": 161
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m3-lesson-lower-cancel-radicals"],
+    "overlap": {
+      "reasoning-m3-lower-roots-compare-squared-card-counts": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m3-lower-roots-middle-distance-reading": {
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  }
+]
