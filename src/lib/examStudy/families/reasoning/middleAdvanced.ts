@@ -46,6 +46,7 @@ export { m1WrittenPhase2FifthFamilies } from "./m1WrittenPhase2Fifth";
 export { m1WrittenPhase2SixthFamilies } from "./m1WrittenPhase2Sixth";
 export { m1WrittenPhase2SeventhFamilies } from "./m1WrittenPhase2Seventh";
 export { m1WrittenPhase2EighthFamilies } from "./m1WrittenPhase2Eighth";
+export { m1WrittenPhase2TenthFoundationFamilies } from "./m1WrittenPhase2TenthFoundation";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";
 export { m3WrittenPhase2SixthFamilies } from "./m3WrittenPhase2Sixth";
@@ -59,6 +60,7 @@ export { m3WrittenPhase2NinthQuadraticFamilies } from "./m3WrittenPhase2NinthQua
 export { m3WrittenPhase2NinthStatsFamilies } from "./m3WrittenPhase2NinthStats";
 
 export { m2WrittenPhase2TenthSystemsFamilies } from "./m2WrittenPhase2TenthSystems";
+export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
 
 export const m2Phase2WrittenFamilies = [
   coefficientProducts,
