@@ -898,6 +898,13 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-rational-order-negative-bounds": [
+    "m1-02-02-c1",
+    "m1-02-02-c5",
+    "m1-02-02-c6",
+  ],
+  "reasoning-m1-lower-rational-order-first-denominator-between-unit-fractions":
+    ["m1-02-02-c3", "m1-02-02-c5"],
   "reasoning-m1-lower-integer-rational-signs-from-linked-distances": [
     "m1-02-01-c7",
     "m1-02-01-c8",
