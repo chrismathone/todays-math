@@ -95,10 +95,10 @@ function conceptFor(
   return freezeTextbookConcept(concept);
 }
 
-export function appendConceptAndRecall(
+export async function appendConceptAndRecall(
   ctx: QuickCreateAssembly,
   lesson: QuickCreateLesson,
-): void {
+): Promise<void> {
   const { components, actor, now, concepts, unitKey } = ctx;
   const { unit, section, entries } = lesson;
   if (!wantsConceptFamily(components)) return;
@@ -188,13 +188,13 @@ export function appendConceptAndRecall(
     }),
   );
   section.blocks.push(
-    ...additionalConceptActivities({
+    ...(await additionalConceptActivities({
       entries,
       questionEntries: frozenEntries,
       sectionKey: keyOf(unit),
       checkQuestions: lesson.conceptFormat?.checkQuestions,
       conceptKey: concept.conceptKey,
       components,
-    }),
+    })),
   );
 }

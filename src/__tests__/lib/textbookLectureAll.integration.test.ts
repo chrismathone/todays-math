@@ -97,7 +97,9 @@ describe.skipIf(!run)(
         const studentChunks: StudentSolutionChunk[] = [];
         let firstPhysicalPageIndex = 1,
           codes = 0;
-        for (const sectionIndices of planTextbookChunks(exchange)) {
+        for (const sectionIndices of planTextbookChunks(exchange, 4, {
+          draftPageFlow: false,
+        })) {
           const options = { ...base, sectionIndices, firstPhysicalPageIndex };
           const student = await renderTextbookChunk({
             ...options,

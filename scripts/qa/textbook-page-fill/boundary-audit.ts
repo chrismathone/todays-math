@@ -1,4 +1,5 @@
 // TEXTBOOK_PAGE_FLOW=on TEXTBOOK_BOUNDARY_OUTPUT=... node --conditions=react-server --import tsx scripts/qa/textbook-page-fill/boundary-audit.ts [case-id ...]
+import { qaDraftPageFlow as draftPageFlow } from "../textbook/draft-page-flow";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,7 +11,7 @@ import {
   shareFrontBackPair,
 } from "@/lib/textbook/layout/pageFlow";
 import { measureTextbookChunk } from "@/lib/textbook/render/server";
-import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
+import { codexRendererForPageFlow } from "@/lib/textbook/publish/codexRenderer";
 import {
   censusCases,
   controlCases,
@@ -59,7 +60,7 @@ async function capture(
     }
   }
 
-  const chunks = codexRenderer.planChunks!(exchange);
+  const chunks = codexRendererForPageFlow(draftPageFlow).planChunks!(exchange);
   const boundaries = [];
   let start = 1;
   const browser = await launchExportBrowser();
@@ -72,6 +73,7 @@ async function capture(
         officialOrigin: "https://textbook.invalid",
         variant: "student",
         mode: "draft",
+        draftPageFlow,
         sectionIndices,
         firstPhysicalPageIndex: start,
       });

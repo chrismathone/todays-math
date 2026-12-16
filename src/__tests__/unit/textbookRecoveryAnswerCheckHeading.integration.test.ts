@@ -207,6 +207,7 @@ describe.skipIf(!run)(
         variant,
         browser,
         mode: "draft",
+        draftPageFlow: false,
         ...(variant === "answers"
           ? { studentPages: data.studentChunks.get(chunk.offset)! }
           : {}),

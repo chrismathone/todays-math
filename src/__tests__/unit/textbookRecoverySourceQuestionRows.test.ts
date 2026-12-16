@@ -773,6 +773,7 @@ describe("fixed page note and the renderer's bounds", () => {
         firstPhysicalPageIndex: SOURCE_PAGE,
         variant: "student",
         mode: "draft",
+        draftPageFlow: false,
         browser,
       });
     const section = (index: number, count: number): SourceSectionSpec => ({

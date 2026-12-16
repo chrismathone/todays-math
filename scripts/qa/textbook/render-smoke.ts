@@ -8,10 +8,12 @@ import {
   createTextbookSpreadPdf,
   planTextbookChunks,
 } from "../../../src/lib/textbook/render/server";
+import { TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION } from "../../../src/lib/textbook/render/versions";
 import {
   textbookFixture,
   SYNTHETIC_ORIGIN,
 } from "../../../src/__tests__/helpers/textbookFixture";
+import { qaDraftPageFlow as draftPageFlow } from "./draft-page-flow";
 
 async function main() {
   const browser = await launchExportBrowser(),
@@ -21,9 +23,13 @@ async function main() {
     const large = process.argv.includes("--large"),
       exchange = textbookFixture(large ? 101 : 1),
       chunks = [];
+    if (draftPageFlow)
+      exchange.templateVersion = TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION;
     let next = 1,
       peakNodeRssBytes = process.memoryUsage().rss;
-    for (const sectionIndices of planTextbookChunks(exchange)) {
+    for (const sectionIndices of planTextbookChunks(exchange, 4, {
+      draftPageFlow,
+    })) {
       const chunk = await renderTextbookChunk({
         exchange,
         officialOrigin: SYNTHETIC_ORIGIN,

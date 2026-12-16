@@ -26,6 +26,7 @@ import {
 } from "./dom-witness";
 import { loadFinalDom } from "./load-final-dom";
 import { execFileSync } from "node:child_process";
+import { qaDraftPageFlow } from "../draft-page-flow";
 
 async function main() {
   const [
@@ -238,6 +239,7 @@ async function main() {
           variant,
           browser,
           mode: "draft",
+          draftPageFlow: qaDraftPageFlow,
           ...(variant === "answers" && studentPages.length
             ? { studentPages: studentChunks.get(offset)! }
             : {}),

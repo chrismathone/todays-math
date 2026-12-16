@@ -17,8 +17,8 @@ import {
 } from "@/lib/textbook/render/server";
 import { planMeasuredTextbookChunks } from "@/lib/textbook/render/chunkPlan.server";
 import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
-import { textbookPageFlowEnabled } from "@/lib/textbook/render/versions";
 import { QUICK_CREATE_COMPONENT_LIST } from "@/components/textbook/quickCreateComponentList";
+import { qaDraftPageFlow as pageFlow } from "../textbook/draft-page-flow";
 import {
   censusCases,
   controlCases,
@@ -27,7 +27,6 @@ import {
 } from "./fixtures";
 import { inkProbe, measureInk, pdfFonts, rasterPdf } from "./ink";
 
-const pageFlow = textbookPageFlowEnabled();
 const output = path.resolve(
   process.env.TEXTBOOK_PAGE_FILL_OUTPUT ??
     (pageFlow
@@ -100,6 +99,7 @@ async function runCase(
             process.env.TEXTBOOK_THREE_EDITIONS === "on" ? 2 : 1,
         },
         browser,
+        pageFlow,
       )
     : codexRenderer.planChunks!(exchange);
   let next = 1;
@@ -110,6 +110,7 @@ async function runCase(
     officialOrigin: "https://textbook.invalid",
     variant: "student" as const,
     mode: "draft" as const,
+    draftPageFlow: pageFlow,
     maxPages: TEXTBOOK_CHUNK_MAX_PAGES,
   };
   const reservations: TextbookPage[][] = [];

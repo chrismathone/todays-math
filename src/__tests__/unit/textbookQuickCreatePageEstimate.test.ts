@@ -261,6 +261,7 @@ describe.skipIf(!measure)("measured on the product typesetter", () => {
         variant: "student",
         browser,
         mode: "draft",
+        draftPageFlow: false,
         maxPages: 200,
       });
       printed.push(...chunk.pages);

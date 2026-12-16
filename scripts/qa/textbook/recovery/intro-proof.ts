@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import katex from "katex";
 import type { Browser, Page } from "puppeteer-core";
+import { qaDraftPageFlow } from "../draft-page-flow";
 import type {
   ManuscriptBlock,
   TextbookExchange,
@@ -1042,6 +1043,7 @@ export async function renderIntroChunk(
     firstPhysicalPageIndex,
     variant: "student",
     mode: "draft",
+    draftPageFlow: qaDraftPageFlow,
     browser: witnessBrowser(browser, log),
     ...(options.maxPages ? { maxPages: options.maxPages } : {}),
   });
@@ -1656,6 +1658,7 @@ export async function proveMeasurement(
     firstPhysicalPageIndex: 2,
     variant: renderVariant,
     mode: "draft",
+    draftPageFlow: qaDraftPageFlow,
     browser: witnessBrowser(browser, log),
   });
   const trusted = log[0];
@@ -2288,6 +2291,7 @@ export async function negativeControls(
           firstPhysicalPageIndex: 2,
           variant: "student",
           mode: "draft",
+          draftPageFlow: qaDraftPageFlow,
           browser,
         }),
       );

@@ -443,3 +443,70 @@ v5에서는 개념 정리·개념 학습·개념 대화가 위에 있고 기본 
 - 라우트와 계약 `src/app/api/textbook/quick-create/route.ts`, `src/app/api/textbook/editions/[editionId]/{publish/reserve,solutions-preview}/route.ts`, `src/contracts/textbookQuickCreate.contract.ts`
 - 예약과 조판 `src/lib/textbook/publish/reserve.ts`, `src/lib/textbook/layout/paginate.ts`, `src/lib/textbook/render/{budget.server,chunkPlan.server,html,server}.ts`
 - 생성과 별책 `src/lib/textbook/server/{quickCreate,solutionsPreview}.ts`, `src/lib/textbook/server/quickCreate/{exerciseFill,receipt}.ts` 및 이 보고서
+
+
+## 8차 — 계정 목록 스위치
+
+`origin/main`의 `28f8fcda5`로 빠른 감기한 뒤 구현했다. 네 운영 스위치는 서버에서 정확한 `on` 또는 쉼표 구분 교사 UUID 목록을 읽는다. 빈 값과 잘못된 목록은 닫힌다. 목록은 기존 역할·메뉴·반·교재 소유권 검사를 통과한 요청의 기능 사용 여부를 결정한다. [공용 판정](../../../../src/lib/teacherFeatureSwitch.server.ts)
+
+| 경로                           | 적용                                                                                                                                                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TEXTBOOK_PAGE_FLOW`           | 예약·다음 걸음·확정은 요청 교사가 교재 주인인지 확인한다. 요청에서 선택한 조판 판으로 계획하고, 발행 걸음은 예약에 기록된 판과 맞춰 실행한다. 초안 별책은 책 주인의 선택을, 발행본 별책은 저장된 판과 예약 묶음을 사용한다. |
+| `TEXTBOOK_LECTURE_CHECKS`      | 신규 교재와 첫 차시 미리보기는 생성 요청자로 가른다. 이미 저장한 강의 확인은 발행 때 원천과 대조한다.                                                                                                                       |
+| `TEXTBOOK_EXERCISE_FILL`       | 같은 생성 요청자가 쪽 흐름과 문항 채움 두 스위치에 모두 들어갈 때만 채움 후보를 준비하고 실측한다. 기존 원고의 `pageFillCount`를 계속 읽는다. 채움이 닫혀도 쪽 흐름을 켠 교재는 발행 예약의 묶음 실측을 한다.               |
+| `CONCEPT_BLANK_ASSIGNED_PRINT` | 인쇄 설정·명단·새 학생별 인쇄·발행 전 채점표는 실제 발행 교사의 ID로 가른다. 화면에는 켜짐 여부만 보낸다. 기존 배정지 조회·촬영·채점 대기열·재인쇄는 저장된 자료와 기존 권한을 사용한다.                                    |
+
+### 운영 검수 준비와 켜는 차례
+
+1. 운영에서 검수 교사 한 계정의 UUID만 각 목록에 적는다. 교재 제작은 로그인·승인과 `textbook` 메뉴가 필요하다. 개념 백지 인쇄는 로그인·승인된 교사와 `conceptBlank` 메뉴, 그 교사가 인쇄할 수 있는 현재 운영 반과 수강 명단이 필요하다. 관리형 반은 읽기와 시험 쓰기 권한도 확인한다. [교재 인가](../../../../src/lib/textbook/server/authorize.ts#L22) · [촬영·인쇄 인가](../../../../src/lib/concept-blank/scan/http.ts#L10) · [인쇄할 수 있는 운영 반](../../../../src/lib/concept-blank/scan/printAccess.ts#L121)
+2. 실제 학생 자료와 섞이지 않는 검수 전용 반에 정상 수강 설정을 갖춘 학생 계정 두 명 이상을 준비한다. 학생별 인쇄의 SQL은 `is_test=true` 학생과 퇴원 학생을 제외한다. 이름·반·QR·여분·재인쇄와 폰 인증에는 이 명단을 쓴다. 교재 QR 검수에는 별도로 해당 판본에 배정된 학생 계정과 게시 강의가 필요하다. [학생 선발 SQL](../../../../src/lib/concept-blank/scan/printAccess.ts#L198) · [실물 준비와 판정](../../../../src/app/dev/print-check/items.ts#L206)
+3. 해당 프린터와 폰으로 실물 검수한다. 같은 검수 계정에 쪽 흐름과 문항 채움을 켜고, 두 큰 표본 `g3-lecture`·`g4-book`의 운영 콜드 스타트 생성·예약·초안 별책 시간을 잰다. 가장 느린 생성이 45초 이내면 문항 채움을 전체 전환 대상에 넣는다. 넘으면 채움만 닫고 이어 싣기를 검수한다.
+4. 목록에서 `on`으로 바꾸기 **전에 열린 일반 판 예약을 끝내거나 정리**한다. 현재 판과 열린 예약의 저장 판이 다르면 걸음·확정이 중단된다. 쪽 흐름을 닫은 뒤에는 새 요청 번호로 일반 판에 예약하며, 채운 문항은 그대로 원고에 있다. 사용 이력이 생긴 검수 자료의 정리는 기존 삭제 조건과 보존 절차를 따른다. [열린 예약 판 비교](../../../../src/lib/textbook/publish/step.ts#L237) · [새 예약의 판 기록](../../../../src/lib/textbook/publish/reserve.ts#L445)
+
+### 시험
+
+| 확인        | 결과                                                                                                                                                                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 계정과 권한 | UUID의 정확한 일치·여러 계정·혼합 문법 거절, 목록 안팎의 동시 요청, 같은 지점 관리자·최고관리자의 우회 시도, 본문·헤더의 ID 바꿔치기, 승인·메뉴 거절을 확인했다. 강의 확인도 목록 안의 생성 요청에만 붙었다.                                                                                  |
+| 발행과 별책 | 두 계정의 예약 판을 나눠 기록했다. 목록에서 빠진 교사의 열린 예약은 다음 걸음·확정을 막았고 다른 교사의 일반 예약은 진행했다. 새 요청으로 일반→쪽 흐름과 쪽 흐름→일반을 각각 발행해 저장 판·`pageMap`·문항 보존을 확인했다. 지점에서 공유한 발행본 별책은 보는 교사의 목록과 관계없이 열렸다. |
+| 기존 배정   | 쓰기를 닫은 뒤 저장 기록·학생 QR·촬영 시작과 재개·재인쇄를 확인했다. 이미 대기 중인 학생별 채점은 모의 채점으로 완료했다. 다른 학생·다른 인쇄본·다른 지점에서 온 요청은 기존 권한 시험으로 확인했다.                                                                                          |
+| 문항 채움   | 쪽 흐름만 켬, 채움만 켬, 둘 다 켬을 시험했다. 둘 다 켠 생성만 실측했고 나머지는 Chromium을 띄우지 않았다. 시간 소진과 요청 재시도, 2차 저장 실패, 기존 문항과 응답 계약도 회귀 시험에 넣었다.                                                                                                 |
+
+- 변경한 파일과 함수명을 기준으로 관련 Vitest 82파일을 골랐다. 모두 `--maxWorkers=2`로 실행했다. 일반 시험은 60파일 916개가 통과했고, 건너뛴 파일은 2개, 시험은 32개였다. 실제 Chromium과 PGlite를 쓴 문항 채움·강의 은행 시험 2파일 20개가 통과했다. 최종 변경 뒤 인쇄 라우트 9개와 인쇄 묶음 6개도 각각 다시 통과했다.
+- `TEXTBOOK_PDF_TEST=1`로 기존 PDF 시험 18파일을 임시 폴더에서 실행했다. 11파일 58개 통과, 7파일을 포함해 17개는 실행 조건에 따라 건너뛰었다. 교재 발행, 앞뒤 이어 싣기, 별책, 강의 PDF, 중등 전 구성 68걸음을 확인했다. 작업 폴더의 기존 출력물을 보존했다.
+- 추가로 203쪽 합성본의 QR 404개 검사도 통과했다. 대화 구획·쪽 추산·그림·개념 도형·은행 활동·학생 질문의 선택 시험은 6파일 11개 중 7개가 통과했다. 실패 4개는 변경 전 `origin/main` `28f8fcda5`에서도 같은 사유로 재현됐다. 은행 활동 초3·중2의 개념 연결·고정 질문 검증 2개, 학생 질문의 KaTeX 해석 1개, 대표예제 쪽 추산 오차 1개다. 원본 원고 묶음 경로를 요구하는 비교 시험은 실행 조건에 맞는 표본 없이 건너뛰었다.
+- 스위치를 끈 `practice-2` PDF는 기존 판과 생성·수정 시각 필드를 같은 값으로 맞춘 뒤 바이트가 일치했다. SHA-256은 `32c71c914d32e12c19b32ec07a170c7014dbece769cb4a8b735b5ea4bcdeed62`다.
+- `npm run type-check`, 변경한 TS·TSX의 ESLint `--max-warnings=0`과 Prettier, `git diff --check`가 통과했다.
+- 운영에서의 콜드 스타트 시간과 실물 인쇄·폰 촬영은 검수 계정 목록으로 켜는 단계에 남아 있다.
+
+### 변경 파일
+
+- 스위치와 설정 `src/lib/teacherFeatureSwitch.server.ts`, `.env.example`.
+- 교재 발행 `src/app/api/textbook/editions/[editionId]/publish/{reserve,steps/next,finalize}/route.ts`, `src/lib/textbook/publish/{codexRenderer,deps.server}.ts`, `src/lib/textbook/render/{chunkPlan.server,server,versions}.ts`.
+- 교재 생성과 별책 `src/lib/textbook/server/{lectureChecks,quickCreate,solutionsPreview}.ts`, `src/lib/textbook/server/quickCreate/{exerciseFill,preview}.ts`.
+- 개념 백지 `src/lib/concept-blank/scan/{printBatch,printGate}.ts`, `src/app/api/concept-blank/scan/print-batches/route.ts`, `src/app/(main)/concept-blank/{print,records}/page.tsx`, `src/components/unified/WorkspacePage.tsx`.
+- 실물 확인 `src/app/dev/print-check/{items,triage}.ts`. 준비 문구를 바꿨고, 확인표는 200항목이다.
+- 검수 도구 `scripts/qa/textbook-page-fill/{boundary-audit,fixtures,flow-evidence,flow-off-proof,front-back-evidence,measured-flow-evidence,run}.ts`.
+- 회귀 시험 `src/__tests__/api/{conceptBlankScanPrintRoutes,textbookRouteWalk}.test.ts`, `src/__tests__/components/PrintCheck.test.tsx`, `src/__tests__/lib/{textbookExerciseFill.integration,textbookFrontBackFlow.integration,textbookLectureChecks}.test.ts`, `src/__tests__/unit/{conceptBlankScanJobs,conceptBlankScanPrintBatch,teacherFeatureSwitch,textbookPageFlow}.test.ts`.
+
+### 검수 반영
+
+| 검수 지적                                      | 반영과 확인                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 32블록을 넘는 묶음의 실측이 일반 판으로 돌아감 | 묶음 계획에서 선택한 `draftPageFlow`를 큰 묶음의 학생용·교사용 실측까지 전달했다. 예약·문항 채움·초안 별책이 같은 실측 함수를 쓴다. 40블록 합성 원고에서 켠 초안은 두 실측에 `true`가 전달되고, 끈 초안은 일반 묶음 계획에 `false`가 전달되며 실측을 시작하지 않는다. 저장 판이 쪽 흐름인 발행본에는 초안 선택 `false`를 전달해도 저장 판으로 실측한다. |
+| 초안 판 선택 생략                              | 초안 렌더링에서 `draftPageFlow`를 필수로 만들었다. 직접 쪽 묶음을 짜거나 실측 계획을 호출할 때도 초안 판 선택을 명시한다. 발행 렌더링은 저장된 판으로 정한다.                                                                                                                                                                                           |
+| UUID 대소문자와 설정 오류                      | 유효한 목록과 교사 UUID를 각각 소문자로 맞춰 비교한다. 잘못된 목록은 닫히며, 해당 스위치 이름과 «형식 오류»만 프로세스에서 최초 한 번 경고한다. 빈 값과 `off`는 경고 없이 닫힌다.                                                                                                                                                                       |
+| 검수 도구의 초안 판 전달                       | 검수 스크립트는 `TEXTBOOK_PAGE_FLOW=on`일 때 쪽 흐름을 명시해 조판한다. 머리 시안은 켠 표본의 실제 중간 머리에, 끈 표본은 기존 별도 페이지에서 조합한 중간 머리에 세 디자인을 적용한다. 복구용 발행 검수는 예약에 기록된 학생용 묶음을 읽는다.                                                                                                          |
+
+`run.ts`를 쪽 흐름·문항 채움·세 판본 계약을 켜고 18건에 다시 실행했다. 표본 18건 모두 기존 7차 실측과 표의 지표가 같았고, 공급 부족도 1쪽으로 같았다. [검수 반영 뒤 18건 실측](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-account-review)
+
+| 집계               | 7차 실측 | 검수 반영 뒤 |
+| ------------------ | -------: | -----------: |
+| 물리 쪽            |      820 |          820 |
+| 채움률 50% 미만 쪽 |      187 |          187 |
+| 이어 실린 경계     |      130 |          130 |
+| 채운 문항          |       26 |           26 |
+
+- 회귀 시험은 임시 폴더에서 `TEXTBOOK_PDF_TEST=1`, `--maxWorkers=2`로 실행했다. 28파일에서 200개가 통과했고 선택 옵션이나 원본 표본을 요구하는 시험 17개를 건너뛰었다. 묶음 실측·계정 판정·쪽 흐름, 큰 소단원 문항 채움, 계정별 예약과 별책, 실제 발행과 중등 전 구성 68걸음, 앞뒤 지면 병합, 개념 백지 학생별 인쇄가 포함됐다.
+- 머리 시안 도구와 합성 PDF 스모크를 스위치 켬·끔으로 각각 실행했다. 끈 `practice-2` PDF는 날짜 메타데이터를 정규화한 뒤 기존 바이트와 일치했다.
+- `npm run type-check`, 변경한 TS·TSX의 ESLint `--max-warnings=0`과 Prettier, `git diff --check`가 통과했다.

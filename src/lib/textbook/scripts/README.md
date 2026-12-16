@@ -8,10 +8,16 @@ import {
   conceptScriptCoverage,
 } from "@/lib/textbook/conceptScripts";
 
-const script = conceptScriptFor("중2::1. 수와 식::지수법칙");
+const script = await conceptScriptFor("중2::1. 수와 식::지수법칙");
 // script?.dialogue: { role, expression, markdown, purpose, conceptIds, source }[]
 const coverage = conceptScriptCoverage(); // coveragePercent: 100
 ```
+
+서버는 처음 요청된 학년의 대본 파일을 읽고 재사용한다. 소단원 열쇠·학기·개념 ID가 바뀌면
+`node scripts/qa/textbook/recovery/build-concept-script-index.mjs`로 목록을 다시 만든다.
+커버리지와 은행 대조는 이 목록을 쓰며, 시험이 일곱 원고와 목록이 같은지 확인한다.
+읽은 학년은 서버가 켜져 있는 동안 붙잡아 두므로, 개발 서버에서 원고를 고쳤으면 서버를 다시 켜야 미리보기에 보인다.
+학년 파일을 더하면 `conceptScripts.ts`의 `CONCEPT_SCRIPT_FILES`, 위 생성기의 `sources`, `next.config.ts`의 `textbookDialogueScripts` 셋을 같이 고친다 — 셋째를 빼면 로컬은 초록인데 운영에서만 그 학년이 파일을 못 찾는다. `textbookConceptScriptTrace.test.ts`가 셋을 대조한다.
 
 역할은 `teacher`, `student1`, `student2`, 표정은 `neutral`, `question`, `thinking`, `aha`다. 화면의 인물 이름·초상화 선택과 대본 역할은 따로 연결할 수 있다. 수식은 `$TeX$`로 저장한다.
 

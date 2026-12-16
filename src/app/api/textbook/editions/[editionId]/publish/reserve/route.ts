@@ -7,7 +7,7 @@ import {
   textbookPublishReserveSchema,
 } from "@/contracts/textbook.contract";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
-import { publishDeps } from "@/lib/textbook/publish/deps.server";
+import { publishDepsForTeacher } from "@/lib/textbook/publish/deps.server";
 import { reservePublish } from "@/lib/textbook/publish/reserve";
 import {
   data,
@@ -39,7 +39,7 @@ export const POST = withErrorLog(
         editionId,
         body,
         requestKeyOf(actor, "publish", hashed, { editionId }).bodyHash,
-        publishDeps(),
+        publishDepsForTeacher(actor.id),
         request.signal,
       );
       return data(textbookPublishJobSchema, job, job.replayed ? 200 : 201);

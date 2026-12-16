@@ -239,3 +239,57 @@ it("인쇄의 기본값은 꺼짐이다. 교사만 명단을 볼 수 있으며 �
   expect((await post(roster)).status).toBe(403);
   expect((await post({ action: "records", id: w.batch })).status).toBe(403);
 });
+
+it("운영 검수 목록을 교사 역할이나 다른 계정의 요청으로 넘지 않는다", async () => {
+  vi.stubEnv("CONCEPT_BLANK_ASSIGNED_PRINT", w.userA);
+  const roster = { action: "roster", classId: w.classA };
+  const teacher = (id: string, extra: object = {}) => ({
+    user: {
+      id,
+      role: "director",
+      approvalStatus: "approved",
+      menus: ["conceptBlank"],
+      ...extra,
+    },
+  });
+  mock.auth
+    .mockResolvedValueOnce(teacher(w.userA))
+    .mockResolvedValueOnce(teacher(w.userB));
+  const [owner, colleague] = await Promise.all([
+    setup(call("print-batches")),
+    setup(call("print-batches", undefined, { "x-teacher-id": w.userA })),
+  ]);
+  expect((await owner.json()).data.enabled).toBe(true);
+  expect((await colleague.json()).data).toEqual({ enabled: false });
+  for (const role of [
+    { isAdmin: true, branchId: w.branchId },
+    { isSuperAdmin: true },
+  ]) {
+    mock.auth.mockResolvedValue(teacher(w.userB, role));
+    expect((await (await setup(call("print-batches"))).json()).data).toEqual({
+      enabled: false,
+    });
+    const reply = await print(
+      call("print-batches", roster, { "x-teacher-id": w.userA }),
+    );
+    expect(reply.status).toBe(404);
+  }
+  expect(
+    (await print(call("print-batches", { ...roster, teacherId: w.userA })))
+      .status,
+  ).toBe(400);
+  mock.auth.mockResolvedValue(teacher(w.userA, { approvalStatus: "pending" }));
+  expect((await print(call("print-batches", roster))).status).toBe(403);
+  mock.auth.mockResolvedValue(teacher(w.userA, { menus: [] }));
+  expect((await print(call("print-batches", roster))).status).toBe(403);
+  vi.stubEnv("CONCEPT_BLANK_ASSIGNED_PRINT", "off");
+  mock.auth.mockResolvedValue(teacher(w.userA));
+  expect(
+    (await print(call("print-batches", { action: "records", id: w.batch })))
+      .status,
+  ).toBe(200);
+  mock.auth.mockResolvedValue(student(w.studentA));
+  expect(
+    (await resolve(call("assignments", { assignmentId: w.assigned }))).status,
+  ).toBe(200);
+});

@@ -37,6 +37,7 @@ it("권두 정답표와 본문의 쪽 참조는 배치 ID를 따르고 대표예
         throw new Error("그림이 없는 표본입니다.");
       },
       mode: "draft" as const,
+      draftPageFlow: false,
     };
     const student = await renderTextbookChunk({
       ...base,
@@ -108,6 +109,7 @@ async function renderNotationFixture(
     sectionIndices,
     firstPhysicalPageIndex: 1,
     mode: "draft" as const,
+    draftPageFlow: false,
     officialOrigin: SYNTHETIC_ORIGIN,
     readAsset: async () => {
       throw new Error("그림이 없는 표본입니다.");

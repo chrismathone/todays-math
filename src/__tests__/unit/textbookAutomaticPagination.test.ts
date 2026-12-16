@@ -97,7 +97,7 @@ describe("automatic manuscripts retain all content across pages and export chunk
     };
     exchange.units.push(second);
     first.sections[2].templateKey = "rest";
-    expect(planTextbookChunks(exchange, 4)).toEqual([
+    expect(planTextbookChunks(exchange, 4, { draftPageFlow: false })).toEqual([
       [0, 1, 2],
       [3, 4, 5, 6, 7],
       [8, 9, 10, 11, 12, 13, 14, 15],
@@ -113,12 +113,16 @@ describe("automatic manuscripts retain all content across pages and export chunk
     second.sections.forEach((s) => {
       s.templateKey = "auto-lesson";
     });
-    expect(planTextbookChunks(exchange, 4).at(-1)).toEqual([15]);
+    expect(
+      planTextbookChunks(exchange, 4, { draftPageFlow: false }).at(-1),
+    ).toEqual([15]);
     second.sections.push({ ...second.sections[0], sectionKey: "extra" });
     second.sections.forEach((s) => {
       s.templateKey = "basic";
     });
-    expect(() => planTextbookChunks(exchange, 4)).toThrow(/CHUNK_CONTINUATION/);
+    expect(() =>
+      planTextbookChunks(exchange, 4, { draftPageFlow: false }),
+    ).toThrow(/CHUNK_CONTINUATION/);
   });
   it("starts each automatic lesson on a new actual page while retaining all placements", () => {
     const e = textbookFixture(3, 1);

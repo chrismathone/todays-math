@@ -18,7 +18,7 @@ import {
 import type { QuickCreateCast } from "@/contracts/textbookQuickCreate.contract";
 import { resolveTextbookCast } from "../../characters";
 import { particleAfter } from "../../scripts/roleMentions";
-import type { ConceptScriptParticle } from "../../conceptScripts";
+import type { ConceptScriptParticle } from "../../scripts/types";
 
 const RELEASE = "2026-12";
 const roles = ["teacher", "student1", "student2"] as const;

@@ -23,6 +23,7 @@ import {
 } from "@/contracts/conceptAdmin.contract";
 
 import { isLectureUnitCode } from "@/lib/learn/lectureQrPaths";
+import { ConceptWatchEvidencePanel } from "./ConceptWatchEvidence";
 import ConceptUnitPanel, { type PanelNotice } from "./ConceptUnitPanel";
 import ConceptUnitTree, { catalogDescription } from "./ConceptUnitTree";
 import { ConceptTabs, Flag } from "./ConceptParts";
@@ -64,7 +65,7 @@ export default function ConceptView({
   const embedFromContext = useContext(ConceptVideoEmbedContext);
   const videoEmbed = active && (videoEmbedProp ?? embedFromContext);
   const [board, setBoard] = useState<Load<ConceptBoard>>({ status: "loading" });
-  const [view, setView] = useState<"board" | "tree">("board");
+  const [view, setView] = useState<"board" | "tree" | "watch">("board");
   const [classId, setClassId] = useState<string | null>(null);
   const [units, setUnits] = useState<Load<ConceptUnits> | null>(null);
   const [treeUnitId, setTreeUnitId] = useState<string | null>(null);
@@ -257,7 +258,7 @@ export default function ConceptView({
     setClassId(id);
     setNext(isNext);
   }
-  function changeTab(tab: "board" | "tree") {
+  function changeTab(tab: typeof view) {
     if (writing.current || tab === view) return;
     resetPanel();
     setView(tab);
@@ -380,7 +381,9 @@ export default function ConceptView({
             ? catalogDescription(
                 units?.status === "ready" ? units.data.units : [],
               )
-            : `${formatDayWithWeekday(data.today)} · 공통 진도 있음 ${progressCount}개 반 · 없음 ${data.rows.length - progressCount}개 반 · 최근 진도와 다음 차시에서 겹치는 차시는 한 번만 셉니다.`
+            : view === "board"
+              ? `${formatDayWithWeekday(data.today)} · 공통 진도 있음 ${progressCount}개 반 · 없음 ${data.rows.length - progressCount}개 반 · 최근 진도와 다음 차시에서 겹치는 차시는 한 번만 셉니다.`
+              : "최근 공통 진도 최대 6차시의 강의 시청 기록"
         }
       />
       {retry}
@@ -396,9 +399,10 @@ export default function ConceptView({
             name: "전체 강의 현황",
             count: `${data.unitTotal}차시`,
           },
+          { id: "watch", name: "시청 증빙" },
         ]}
       >
-        {!inTree && (
+        {view === "board" && (
           <section className={s.summary} aria-label="이번 주 요약">
             <b>{summary.units}차시</b>
             <Flag tone="pub">게시 {summary.published}</Flag>
@@ -407,7 +411,13 @@ export default function ConceptView({
           </section>
         )}
       </ConceptTabs>
-      {!inTree ? (
+      {view === "watch" ? (
+        <ConceptWatchEvidencePanel
+          classes={data.rows}
+          initialClassId={selectedId}
+          active={active}
+        />
+      ) : !inTree ? (
         <div className={s.split}>
           <ConceptWeek
             data={data}

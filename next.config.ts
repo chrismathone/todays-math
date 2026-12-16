@@ -45,6 +45,8 @@ const DEV_ONLY_PAGE_EXTENSIONS = ["dev.tsx", "dev.ts"];
 const includeDevOnlyPages =
   process.env.NODE_ENV !== "production" ||
   process.env.INCLUDE_DEV_PAGES === "1";
+const textbookDialogueScripts =
+  "./src/lib/textbook/scripts/{e3,e4,e5,e6,m1,m2,m3}.json";
 
 const nextConfig: NextConfig = {
   pageExtensions: [
@@ -204,6 +206,11 @@ const nextConfig: NextConfig = {
       "./data/concept-blank/*.json",
       "./data/textbook/concept-formats/2026-12/*/*.json",
       "./data/textbook/concept-formats/2026-12/*/voices/*.json",
+      textbookDialogueScripts,
+    ],
+    "/api/textbook/quick-create/preview": [
+      "./data/concept-blank/*.json",
+      textbookDialogueScripts,
     ],
     "/api/textbook/editions/*/concepts/route": ["./data/concept-blank/*.json"],
     "/api/textbook/editions/*/concepts/\\[conceptKey\\]/route": [

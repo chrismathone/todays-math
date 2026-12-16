@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import * as pdfServer from "@/lib/export/pdfServer";
+import { updateBook } from "@/lib/textbook/server/books";
 import { sha256 } from "@/lib/textbook/hash.server";
 import { createQuickTextbook } from "@/lib/textbook/server/quickCreate";
 import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
@@ -13,9 +14,12 @@ import type { QuickCreateInput } from "@/contracts/textbookQuickCreate.contract"
 import { readBlobRange } from "@/lib/textbook/server/blobs";
 import { exportEdition } from "@/lib/textbook/server/exportEdition";
 import { solutionsPreview } from "@/lib/textbook/server/solutionsPreview";
-import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
+import { codexRendererForPageFlow } from "@/lib/textbook/publish/codexRenderer";
 import { measureTextbookChunk } from "@/lib/textbook/render/server";
-import { publishDeps } from "@/lib/textbook/publish/deps.server";
+import {
+  publishDeps,
+  publishDepsForTeacher,
+} from "@/lib/textbook/publish/deps.server";
 import { finalizePublish } from "@/lib/textbook/publish/finalize";
 import { reservePublish } from "@/lib/textbook/publish/reserve";
 import { runNextStep } from "@/lib/textbook/publish/step";
@@ -41,6 +45,7 @@ let fixture: Awaited<ReturnType<typeof localFixture>>;
 beforeAll(async () => {
   if (!shouldRun) return;
   vi.stubEnv("TEXTBOOK_PUBLIC_ORIGIN", origin);
+  vi.stubEnv("TEXTBOOK_EXERCISE_FILL", "on");
   fixture = await localFixture();
 }, 60_000);
 afterAll(async () => {
@@ -183,7 +188,11 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
       expect((await fixture.assemble(spec)).made.pageFill).toBeUndefined();
       expect(spy).not.toHaveBeenCalled();
-      vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", fixture.actor.id);
+      vi.stubEnv("TEXTBOOK_EXERCISE_FILL", randomUUID());
+      expect((await fixture.assemble(spec)).made.pageFill).toBeUndefined();
+      expect(spy).not.toHaveBeenCalled();
+      vi.stubEnv("TEXTBOOK_EXERCISE_FILL", fixture.actor.id);
       const { made, exchange } = await fixture.assemble(spec, undefined, {
         deadline: performance.now() + 10,
       });
@@ -194,6 +203,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       expect(exchange.items).toHaveLength(2);
       expect(spy).not.toHaveBeenCalled();
     } finally {
+      vi.stubEnv("TEXTBOOK_EXERCISE_FILL", "on");
       spy.mockRestore();
     }
   }, 60_000);
@@ -257,14 +267,14 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
         { requestId, expectedRevision: exchange.edition.revision },
         sha256(Buffer.from(requestId)),
         {
-          ...publishDeps(codexRenderer),
+          ...publishDepsForTeacher(actor.id),
           officialOrigin: origin,
           publicationContract: 2,
         },
       );
 
     const deps = {
-      ...publishDeps(codexRenderer),
+      ...publishDepsForTeacher(actor.id),
       officialOrigin: origin,
       publicationContract: 2 as const,
     };
@@ -373,14 +383,17 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
   it.each(["off", "on"] as const)(
     "publishes an existing draft with the %s layout after switching",
     async (next) => {
-      vi.stubEnv("TEXTBOOK_PAGE_FLOW", next === "on" ? "off" : "on");
-      const { db, actor } = fixture;
+      const { db } = fixture;
+      const { pilot: actor, colleague } = await fixture.teacherPair();
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", next === "on" ? "off" : actor.id);
       const { exchange } = await fixture.assemble(
         controlCases.find(({ id }) => id === "practice-2")!,
+        undefined,
+        { actor },
       );
       const id = exchange.edition.editionId;
       const deps = {
-        ...publishDeps(codexRenderer),
+        ...publishDepsForTeacher(actor.id),
         officialOrigin: origin,
         publicationContract: 2 as const,
       };
@@ -407,7 +420,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
         );
       }
 
-      vi.stubEnv("TEXTBOOK_PAGE_FLOW", next);
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", next === "on" ? actor.id : "off");
       const draft = await exportEdition(db, actor, id, exchange.exportedAt);
       const requestId = randomUUID();
       let job = await reservePublish(
@@ -420,7 +433,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
           seenOpenRequestId,
         },
         sha256(Buffer.from(requestId)),
-        { ...deps, renderer: codexRenderer },
+        { ...deps, renderer: publishDepsForTeacher(actor.id).renderer },
       );
       for (
         let step = 0;
@@ -430,12 +443,12 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       )
         job = await runNextStep(db, actor, id, requestId, {
           ...deps,
-          renderer: codexRenderer,
+          renderer: publishDepsForTeacher(actor.id).renderer,
         });
       expect(job.status).toBe("ready");
       await finalizePublish(db, actor, id, requestId, {
         ...deps,
-        renderer: codexRenderer,
+        renderer: publishDepsForTeacher(actor.id).renderer,
       });
       const frozen = await exportEdition(db, actor, id, exchange.exportedAt);
       expect(frozen.templateVersion).toBe(
@@ -447,6 +460,28 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
         exchange.items.map(({ itemId }) => itemId),
       );
       expect(frozen.pageMap).toHaveLength(next === "off" ? 6 : 2);
+      const shareId = randomUUID();
+      await updateBook(
+        db,
+        actor,
+        frozen.config.bookId,
+        {
+          userId: actor.id,
+          requestId: shareId,
+          operation: "textbook-book-update",
+          bodyHash: sha256(Buffer.from(shareId)),
+        },
+        { visibility: "branch" },
+      );
+      await expect(
+        solutionsPreview(
+          db,
+          colleague,
+          id,
+          frozen.edition.revision,
+          new AbortController().signal,
+        ),
+      ).resolves.toHaveProperty("pages");
       // Read displaced columns without rewriting immutable published rows.
       const displaced = {
         ...db,
@@ -473,6 +508,83 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
     90_000,
   );
 
+  it("keeps interleaved owners' reservations separate and stops a removed pilot's open job", async () => {
+    const { db } = fixture;
+    const { pilot, colleague } = await fixture.teacherPair();
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", pilot.id);
+    vi.stubEnv("TEXTBOOK_EXERCISE_FILL", "off");
+    const spec = controlCases.find(({ id }) => id === "practice-2")!;
+    const prepare = async (actor: typeof pilot) => {
+      const { exchange } = await fixture.assemble(spec, undefined, { actor });
+      const id = exchange.edition.editionId;
+      const requestId = randomUUID();
+      const deps = {
+        ...publishDepsForTeacher(actor.id),
+        officialOrigin: origin,
+      };
+      const job = await reservePublish(
+        db,
+        actor,
+        id,
+        {
+          requestId,
+          expectedRevision: exchange.edition.revision,
+        },
+        sha256(Buffer.from(requestId)),
+        deps,
+      );
+      expect(job.status).toBe("reserved");
+      return { id, requestId };
+    };
+    try {
+      const a = await prepare(pilot);
+      const b = await prepare(colleague);
+      const readTemplate = async (id: string) => {
+        const [row] = await db.query<{ template_version: string }>(
+          'SELECT "template_version" FROM "textbook_edition" WHERE "id"=$1::uuid',
+          [id],
+        );
+        return row.template_version;
+      };
+      expect(await readTemplate(a.id)).toBe(
+        TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+      );
+      expect(await readTemplate(b.id)).toBe(TEXTBOOK_TEMPLATE_VERSION);
+      await expect(
+        runNextStep(db, colleague, a.id, a.requestId, {
+          ...publishDepsForTeacher(colleague.id),
+          officialOrigin: origin,
+        }),
+      ).rejects.toMatchObject({ status: 404 });
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
+      const current = (actor: typeof pilot) => ({
+        ...publishDepsForTeacher(actor.id),
+        officialOrigin: origin,
+      });
+      await expect(
+        finalizePublish(db, pilot, a.id, a.requestId, current(pilot)),
+      ).rejects.toMatchObject({ status: 409 });
+      const halted = await runNextStep(
+        db,
+        pilot,
+        a.id,
+        a.requestId,
+        current(pilot),
+      );
+      expect(halted).toMatchObject({ status: "failed", completedSteps: 0 });
+      const kept = await runNextStep(
+        db,
+        colleague,
+        b.id,
+        b.requestId,
+        current(colleague),
+      );
+      expect(kept.completedSteps).toBe(1);
+    } finally {
+      vi.stubEnv("TEXTBOOK_EXERCISE_FILL", "on");
+    }
+  }, 90_000);
+
   it("reports a retryable reservation timeout and passes the caller's cancellation into measurement", async () => {
     vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
     const { db, actor } = fixture;
@@ -493,7 +605,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
         signal.throwIfAborted();
       })
       .mockResolvedValueOnce([[0]]);
-    const renderer = { ...codexRenderer, planMeasuredChunks };
+    const renderer = { ...codexRendererForPageFlow(true), planMeasuredChunks };
     const reserve = (signal?: AbortSignal) =>
       reservePublish(
         db,
@@ -606,7 +718,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       );
       return [[0]];
     });
-    const renderer = { ...codexRenderer, planMeasuredChunks };
+    const renderer = { ...codexRendererForPageFlow(true), planMeasuredChunks };
     await expect(
       reservePublish(
         guardedDb,
@@ -694,6 +806,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
         firstPhysicalPageIndex: 1,
         variant: "student" as const,
         mode: "draft" as const,
+        draftPageFlow: false,
         readAsset: async () => {
           throw new Error("Unexpected asset");
         },
@@ -713,10 +826,12 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
       const first = await measureTextbookChunk({
         ...options,
+        draftPageFlow: true,
         sectionIndices: [0],
       });
       const last = await measureTextbookChunk({
         ...options,
+        draftPageFlow: true,
         sectionIndices: [8],
       });
       expect(first.pages[0].blocks[0].heightMm).toBe(
@@ -826,6 +941,7 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
           };
       }
     }
+    const codexRenderer = codexRendererForPageFlow(true);
     const chunks = await codexRenderer.planMeasuredChunks!({
       exchange: large,
       publicationContract: 2,

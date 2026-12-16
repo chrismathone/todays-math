@@ -161,10 +161,10 @@ describe("in Chromium, a theme repaints and never moves anything", () => {
       assetUrl: (id) => urls.get(id)!,
       qrDataUrl: () => "data:image/png;base64,AA==",
     };
-    const script = conceptScriptForCast(KEY, {
+    const script = (await conceptScriptForCast(KEY, {
       student1: getTextbookCharacter(CAST.student1)!.name,
       student2: getTextbookCharacter(CAST.student2)!.name,
-    })!;
+    }))!;
     const blocks: DialogueBlock[] = script.dialogue
       .map((turn, index) => ({
         sourceBlockId: "dialogue",

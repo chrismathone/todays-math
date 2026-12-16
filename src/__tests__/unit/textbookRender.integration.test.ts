@@ -320,7 +320,9 @@ describe.skipIf(!run)(
             chunks = [],
             peak = { rss: process.memoryUsage().rss };
           let next = 1;
-          for (const sectionIndices of planTextbookChunks(exchange)) {
+          for (const sectionIndices of planTextbookChunks(exchange, 4, {
+            draftPageFlow: false,
+          })) {
             const chunk = await renderTextbookChunk({
               exchange,
               officialOrigin: SYNTHETIC_ORIGIN,

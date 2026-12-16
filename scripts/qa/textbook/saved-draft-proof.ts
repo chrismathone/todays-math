@@ -20,6 +20,7 @@ import {
   planTextbookChunks,
   mergeTextbookPdfs,
 } from "../../../src/lib/textbook/render/server";
+import { qaDraftPageFlow as draftPageFlow } from "./draft-page-flow";
 
 async function main() {
   const [editionId, ownerEmail, outputDirectory] = process.argv.slice(2);
@@ -121,7 +122,7 @@ async function main() {
   const browser = await launchExportBrowser();
   try {
     const students = [];
-    const plans = planTextbookChunks(exchange, 4);
+    const plans = planTextbookChunks(exchange, 4, { draftPageFlow });
     const counts: Record<string, number> = {};
     for (const variant of ["student", "answers"] as const) {
       const chunks = [];
@@ -139,6 +140,7 @@ async function main() {
           firstPhysicalPageIndex: next,
           variant,
           mode: "draft",
+          draftPageFlow,
           browser,
           ...(variant === "answers"
             ? { studentPages: students[index].pages }

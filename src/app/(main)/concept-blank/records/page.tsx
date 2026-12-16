@@ -31,7 +31,7 @@ export default async function ScanRecordsPage({
     return <PrintRecordsApp batch={batch.data} key={batch.data} />;
   }
   const printHistory =
-    assignedPrintEnabled() ||
+    assignedPrintEnabled(session.id) ||
     (await hasPrintedAssignments(scanDatabase, session.id));
   return <ScanRecordsApp printHistory={printHistory} />;
 }

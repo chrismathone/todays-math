@@ -145,8 +145,8 @@ async function previewVisuals(
     }
   return {
     assetIds: [...urls.keys()],
-    dialogueForSection(sectionKey) {
-      const script = conceptScriptForCast(sectionKey, {
+    async dialogueForSection(sectionKey) {
+      const script = await conceptScriptForCast(sectionKey, {
         student1: cast.student1.name,
         student2: cast.student2.name,
       });
@@ -217,6 +217,7 @@ export async function previewQuickCreateLesson(
     [first.id],
     deps.loadFigure,
     false,
+    actor.id,
   );
   // The first lesson's chapter, as far as the range reaches: the unit opening names its sections.
   const units = catalog
@@ -301,7 +302,7 @@ export async function previewQuickCreateLesson(
   ) {
     appendPreparation(ctx, lesson);
     appendErrorCheck(ctx, lesson);
-    appendConceptAndRecall(ctx, lesson);
+    await appendConceptAndRecall(ctx, lesson);
     await prependDialogue(ctx, lesson);
     await appendProblemStages(ctx, lesson);
     orderLessonBlocks(ctx, lesson.section);

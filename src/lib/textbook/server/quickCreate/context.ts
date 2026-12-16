@@ -39,13 +39,14 @@ export const DEFAULT_QUICK_CREATE_CAST: QuickCreateCast = {
   student1Id: "student-f1",
   student2Id: "student-m1",
 };
+type DialogueTurns = Extract<ManuscriptBlock, { kind: "dialogue" }>["turns"];
 export interface QuickCreateDependencies {
   loadFigure: FigureLoader;
   dialogueForSection?: (
     sectionKey: string,
     cast: QuickCreateCast,
   ) => Promise<{
-    turns: Extract<ManuscriptBlock, { kind: "dialogue" }>["turns"];
+    turns: DialogueTurns;
     assets: FrozenAsset[];
   }>;
   prepareVisuals?: (
@@ -64,7 +65,7 @@ export interface QuickCreateDependencies {
     cast?: FrozenTextbookVisualLibrary["cast"];
     dialogueForSection: (
       sectionKey: string,
-    ) => Extract<ManuscriptBlock, { kind: "dialogue" }>["turns"];
+    ) => DialogueTurns | Promise<DialogueTurns>;
     warnings?: readonly string[];
     restForUnit: (unit: UnitRow) => {
       title: string;

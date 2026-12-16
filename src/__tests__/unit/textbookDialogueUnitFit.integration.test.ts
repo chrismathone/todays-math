@@ -127,16 +127,14 @@ describe.skipIf(!run)("bounded dialogue unit in real Chromium", () => {
         request.url().startsWith("https://textbook.invalid/assets/")
       ) {
         const id = decodeURIComponent(request.url().split("/").at(-1)!);
-        void frozen
-          .readAsset(id)
-          .then((bytes) =>
-            request.respond({
-              status: 200,
-              contentType: frozen.exchange.assets.find((a) => a.assetId === id)!
-                .mimeType,
-              body: Buffer.from(bytes),
-            }),
-          );
+        void frozen.readAsset(id).then((bytes) =>
+          request.respond({
+            status: 200,
+            contentType: frozen.exchange.assets.find((a) => a.assetId === id)!
+              .mimeType,
+            body: Buffer.from(bytes),
+          }),
+        );
       } else if (request.url().startsWith("data:")) void request.continue();
       else {
         blocked.push(request.url());
@@ -398,6 +396,7 @@ describe.skipIf(!run)("bounded dialogue unit in real Chromium", () => {
           firstPhysicalPageIndex: 8,
           variant: "student",
           mode: "draft",
+          draftPageFlow: false,
           officialOrigin: new URL(
             frozen.exchange.qrTargets[0]?.url ?? "https://school.example.test",
           ).origin,

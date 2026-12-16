@@ -162,7 +162,7 @@ export default async function ConceptBlankPrintPage({
   const bank = getConceptBlankBankForSections(selection.sections);
   if (query.keys !== undefined) {
     if (
-      !assignedPrintEnabled() ||
+      !assignedPrintEnabled(session.id) ||
       view !== "key" ||
       typeof query.keys !== "string" ||
       !/^[1-9]\d{0,2}$/.test(query.keys) ||

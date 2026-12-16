@@ -45,6 +45,7 @@ import {
 } from "@/lib/textbook/scripts/materialize";
 import { normalizeV15Text } from "@/lib/textbook/scripts/normalizeV15";
 import reference from "@/lib/textbook/scripts/reference-v15.json";
+import manuscriptIndex from "@/lib/textbook/scripts/index.generated.json";
 import {
   V15_ROLE_MENTIONS,
   anchorRoleMentions,
@@ -67,7 +68,9 @@ const independentIds = new Set(
 const sections = BLANK_SECTIONS.filter((section) =>
   (CONCEPT_BLANK_GRADES as readonly string[]).includes(section.grade),
 );
-const scripts = sections.map((section) => conceptScriptFor(section.key)!);
+const scripts = await Promise.all(
+  sections.map(async (section) => (await conceptScriptFor(section.key))!),
+);
 const plain = (text: string) =>
   splitBlankSentence(text)
     .map((piece) => piece.text)
@@ -203,7 +206,7 @@ const priorDialogueSha256 = (
     .digest("hex");
 
 describe("prewritten concept teaching manuscripts", () => {
-  it("covers exactly every supported curriculum section in seven committed grade files", () => {
+  it("covers exactly every supported curriculum section in seven committed grade files", async () => {
     const coverage = conceptScriptCoverage();
     expect(coverage).toMatchObject({
       totalSections: 360,
@@ -233,7 +236,7 @@ describe("prewritten concept teaching manuscripts", () => {
             resolve(`src/lib/textbook/scripts/${code}.json`),
             "utf8",
           ),
-        ) as { sectionKey: string }[],
+        ) as (typeof manuscriptIndex)[number][],
     );
     expect(persisted.map((script) => script.sectionKey).sort()).toEqual(
       sections.map((section) => section.key).sort(),
@@ -241,9 +244,19 @@ describe("prewritten concept teaching manuscripts", () => {
     expect(new Set(persisted.map((script) => script.sectionKey)).size).toBe(
       360,
     );
-    expect(conceptScriptFor("초2::없는 대단원::없는 소단원")).toBeUndefined();
+    expect(manuscriptIndex).toEqual(
+      persisted.map(({ sectionKey, grade, semester, conceptIds }) => ({
+        sectionKey,
+        grade,
+        semester,
+        conceptIds,
+      })),
+    );
     expect(
-      conceptScriptFor("중2::1. 수와 식::존재하지 않는 소단원"),
+      await conceptScriptFor("초2::없는 대단원::없는 소단원"),
+    ).toBeUndefined();
+    expect(
+      await conceptScriptFor("중2::1. 수와 식::존재하지 않는 소단원"),
     ).toBeUndefined();
   });
 
@@ -352,11 +365,11 @@ describe("prewritten concept teaching manuscripts", () => {
     }
   });
 
-  it("retains the question and answer of every original concept example", () => {
+  it("retains the question and answer of every original concept example", async () => {
     const examples = concepts.filter((concept) => concept.example);
     expect(examples).toHaveLength(372);
     for (const concept of examples) {
-      const turns = conceptScriptFor(concept.section)!.dialogue.filter(
+      const turns = (await conceptScriptFor(concept.section))!.dialogue.filter(
         (turn) =>
           turn.source.kind === "bank-example" &&
           turn.source.entryId === concept.id,
@@ -420,11 +433,11 @@ describe("prewritten concept teaching manuscripts", () => {
     expect(authoring).not.toMatch(/bank\.(?:apply|figures)/);
   });
 
-  it("preserves all 298 v15 blocks and their correct curriculum mapping after conversion", () => {
+  it("preserves all 298 v15 blocks and their correct curriculum mapping after conversion", async () => {
     expect(reference.pages).toHaveLength(24);
     let count = 0;
     for (const page of reference.pages) {
-      const script = conceptScriptFor(page.sectionKey)!;
+      const script = (await conceptScriptFor(page.sectionKey))!;
       expect(script.provenance.referenceUnits).toContain(page.unit);
       for (const [blockIndex, block] of page.blocks.entries()) {
         const sourceTurns = script.dialogue.filter(
@@ -498,14 +511,14 @@ describe("prewritten concept teaching manuscripts", () => {
     expect(faults).toEqual([]);
   });
 
-  it("returns independent editable copies", () => {
+  it("returns independent editable copies", async () => {
     const key = sections[0]!.key;
-    const first = conceptScriptFor(key)!;
+    const first = (await conceptScriptFor(key))!;
     const original = first.dialogue[0]!.markdown;
     first.dialogue[0]!.markdown = "edited locally";
     first.conceptIds.length = 0;
-    expect(conceptScriptFor(key)!.dialogue[0]!.markdown).toBe(original);
-    expect(conceptScriptFor(key)!.conceptIds.length).toBeGreaterThan(0);
+    expect((await conceptScriptFor(key))!.dialogue[0]!.markdown).toBe(original);
+    expect((await conceptScriptFor(key))!.conceptIds.length).toBeGreaterThan(0);
   });
 
   it("independently checks numeric equalities in the newly authored worked examples", () => {
@@ -824,11 +837,11 @@ describe("lesson, board and semester metadata on the manuscripts", () => {
           ).not.toThrow();
   });
 
-  it("keeps the 24 original v15 boards as boards and never turns original speech into one", () => {
+  it("keeps the 24 original v15 boards as boards and never turns original speech into one", async () => {
     let boards = 0;
     let speech = 0;
     for (const page of reference.pages) {
-      const script = conceptScriptFor(page.sectionKey)!;
+      const script = (await conceptScriptFor(page.sectionKey))!;
       const lesson = script.dialogue.filter(
         (turn) =>
           turn.presentation!.lessonKey ===
@@ -937,7 +950,7 @@ describe("lesson, board and semester metadata on the manuscripts", () => {
     expect(derivedBoards).toBe(163);
   });
 
-  it("maps all 360 sections and 1657 concepts onto the fourteen grade-semester books", () => {
+  it("maps all 360 sections and 1657 concepts onto the fourteen grade-semester books", async () => {
     const coverage = conceptScriptSemesterCoverage();
     expect(
       coverage.map((row) => [row.grade, row.semester, row.sections]),
@@ -968,7 +981,7 @@ describe("lesson, board and semester metadata on the manuscripts", () => {
     );
     expect(seeded).toHaveLength(360);
     for (const unit of seeded) {
-      const script = conceptScriptFor(
+      const script = await conceptScriptFor(
         `${unit.grade}::${unit.chapter}::${unit.section}`,
       );
       expect(script?.semester, unit.section).toBe(quickCreateSemester(unit));
@@ -1023,16 +1036,16 @@ describe("student names addressed inside the manuscript", () => {
         }
   });
 
-  it("writes the chosen names with the right particle and changes no other turn or math", () => {
-    const source = conceptScriptFor(key)!;
+  it("writes the chosen names with the right particle and changes no other turn or math", async () => {
+    const source = (await conceptScriptFor(key))!;
     expect(
-      conceptScriptForCast(key, { student1: "민서", student2: "지호" }),
+      await conceptScriptForCast(key, { student1: "민서", student2: "지호" }),
     ).toEqual(source);
-    expect(conceptScriptForCast(key, {})).toEqual(source);
-    const cast = conceptScriptForCast(key, {
+    expect(await conceptScriptForCast(key, {})).toEqual(source);
+    const cast = (await conceptScriptForCast(key, {
       student1: "다은",
       student2: "도현",
-    })!;
+    }))!;
     const changed = cast.dialogue.filter(
       (turn, index) => turn.markdown !== source.dialogue[index]!.markdown,
     );
@@ -1058,14 +1071,14 @@ describe("student names addressed inside the manuscript", () => {
     expect(text).not.toMatch(/민서|지호/);
     // Only one role chosen: the other keeps the name written in the manuscript.
     expect(
-      conceptScriptForCast(key, { student2: "건우" })!.dialogue.find(
+      (await conceptScriptForCast(key, { student2: "건우" }))!.dialogue.find(
         (turn) => turn.roleMentions,
       )!.markdown,
     ).toContain("민서는 쓰인 모양을, 건우는 그 수의 값을 봤어.");
-    expect(conceptScriptFor(key)).toEqual(source);
+    expect(await conceptScriptFor(key)).toEqual(source);
   });
 
-  it("follows the final consonant for all ten students and never doubles the teacher's title", () => {
+  it("follows the final consonant for all ten students and never doubles the teacher's title", async () => {
     const withFinalConsonant = ["다은", "하준", "도현"];
     expect(students.map((student) => student.name)).toEqual([
       "민서",
@@ -1085,10 +1098,10 @@ describe("student names addressed inside the manuscript", () => {
     for (const first of students)
       for (const second of students) {
         if (first === second) continue;
-        const cast = conceptScriptForCast(key, {
+        const cast = (await conceptScriptForCast(key, {
           student1: first.name,
           student2: second.name,
-        })!;
+        }))!;
         const line = cast.dialogue.find((item) => item.roleMentions)!.markdown;
         const particle = (name: string) =>
           withFinalConsonant.includes(name) ? "은" : "는";
@@ -1099,8 +1112,8 @@ describe("student names addressed inside the manuscript", () => {
         const whole = cast.dialogue.map((item) => item.markdown).join("\n");
         expect(teacherWord(whole)).toBe(
           teacherWord(
-            conceptScriptFor(key)!
-              .dialogue.map((item) => item.markdown)
+            (await conceptScriptFor(key))!.dialogue
+              .map((item) => item.markdown)
               .join("\n"),
           ),
         );
@@ -1132,7 +1145,7 @@ describe("student names addressed inside the manuscript", () => {
     expect(particleAfter("Mina", "은/는")).toBe("은(는)");
   });
 
-  it("leaves a name inside another word alone, such as 지은 in 짝지은", () => {
+  it("leaves a name inside another word alone, such as 지은 in 짝지은", async () => {
     const paired = scripts.flatMap((script) =>
       script.dialogue
         .filter((turn) => turn.markdown.includes("짝지은"))
@@ -1145,20 +1158,20 @@ describe("student names addressed inside the manuscript", () => {
         { student1: "지은", student2: "도현" },
         { student1: "다은", student2: "지은" },
       ]) {
-        const cast = conceptScriptForCast(script.sectionKey, names)!;
+        const cast = (await conceptScriptForCast(script.sectionKey, names))!;
         expect(cast.dialogue[script.dialogue.indexOf(turn)]!.markdown).toBe(
           turn.markdown,
         );
-        expect(cast).toEqual(conceptScriptFor(script.sectionKey));
+        expect(cast).toEqual(await conceptScriptFor(script.sectionKey));
       }
     }
     // Across all 360 manuscripts a cast change touches the anchored turn only.
     let changed = 0;
     for (const script of scripts) {
-      const cast = conceptScriptForCast(script.sectionKey, {
+      const cast = (await conceptScriptForCast(script.sectionKey, {
         student1: "다은",
         student2: "도현",
-      })!;
+      }))!;
       for (const [index, turn] of cast.dialogue.entries())
         if (turn.markdown !== script.dialogue[index]!.markdown) changed += 1;
     }

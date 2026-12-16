@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
 import QRCode from "qrcode";
+import { assignmentWorld } from "../helpers/conceptBlankAssignment";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { nextScanSheet, scanWorld } from "../helpers/conceptBlankScanFixture";
 import { beginScanJob, runScanJob } from "@/lib/concept-blank/scan/jobs";
@@ -51,21 +52,30 @@ beforeAll(async () => {
 afterAll(async () => {
   await local?.pg.close();
 });
-async function captured() {
-  await nextScanSheet(local, world);
+async function captured(
+  assigned?: Awaited<ReturnType<typeof assignmentWorld>>,
+) {
+  if (!assigned) await nextScanSheet(local, world);
+  const actor = assigned?.student ?? world.student;
+  const printedSheetId = assigned?.sheet ?? world.issued.id;
   const { id } = await beginScanSubmission(
-    world.student,
-    { printedSheetId: world.issued.id, requestId: randomUUID() },
+    actor,
+    {
+      printedSheetId,
+      requestId: randomUUID(),
+      ...(assigned ? { assignmentId: assigned.assigned } : {}),
+    },
     local.db,
   );
-  for (const p of world.snapshot.pages) {
-    const view = await getScanSubmission(world.student, id, local.db);
+  for (const p of (assigned ?? world).snapshot.pages) {
+    const view = await getScanSubmission(actor, id, local.db);
+    const key = assigned ? `a=${assigned.assigned}` : `p=${printedSheetId}`;
     const imageDataUrl = await QRCode.toDataURL(
-      `${origin}/concept-blank/scan?p=${world.issued.id}&page=${p.number}&part=student`,
+      `${origin}/concept-blank/scan?${key}&page=${p.number}&part=student`,
       { width: 700, margin: 4 },
     );
     await addScanPhoto(
-      world.student,
+      actor,
       id,
       { revision: view.revision, imageDataUrl },
       { db: local.db, storage, origin },
@@ -85,14 +95,13 @@ function fakeRead(status: "read" | "unreadable" | "blank" = "read") {
     });
   });
 }
-const begin = async (id: string, kind: "read" | "grade") => {
-  const view = await getScanSubmission(world.student, id, local.db);
-  return beginScanJob(
-    world.student,
-    id,
-    { revision: view.revision, kind },
-    local.db,
-  );
+const begin = async (
+  id: string,
+  kind: "read" | "grade",
+  actor = world.student,
+) => {
+  const view = await getScanSubmission(actor, id, local.db);
+  return beginScanJob(actor, id, { revision: view.revision, kind }, local.db);
 };
 describe("durable reading, input freeze and immediate publication", () => {
   // 원장님 2026-11-25 «지금은 채점만 하면 됨» — 운영 경로는 읽기 뒤 확인 단계 없이 바로 채점한다.
@@ -147,7 +156,7 @@ describe("durable reading, input freeze and immediate publication", () => {
       view.student.className,
     ]);
   });
-  it("keeps a fifth job waiting and finishes it without another student click", async () => {
+  it("finishes an existing assigned-paper job from the queue after the writer closes", async () => {
     const store = createDatabaseScanUsageStore(local.db);
     const held = await Promise.all(
       Array.from({ length: 4 }, () =>
@@ -165,8 +174,9 @@ describe("durable reading, input freeze and immediate publication", () => {
         ),
       ),
     );
-    const id = await captured(),
-      job = await begin(id, "read"),
+    const assigned = await assignmentWorld(local);
+    const id = await captured(assigned),
+      job = await begin(id, "read", assigned.student),
       read = fakeRead();
     const model = (
       key: string,
@@ -196,19 +206,28 @@ describe("durable reading, input freeze and immediate publication", () => {
       });
     const deps = { db: local.db, storage, model, config };
     await runScanJob(job, deps);
-    expect(await getScanSubmission(world.student, id, local.db)).toMatchObject({
+    expect(
+      await getScanSubmission(assigned.student, id, local.db),
+    ).toMatchObject({
       job: { kind: "read", waiting: true },
       lastError: null,
     });
     expect(read).not.toHaveBeenCalled();
     await store.settle(held[0], 0);
-    await runQueuedScanJobs(deps);
-    expect(await getScanSubmission(world.student, id, local.db)).toMatchObject({
+    vi.stubEnv("CONCEPT_BLANK_ASSIGNED_PRINT", randomUUID());
+    try {
+      await runQueuedScanJobs(deps);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(
+      await getScanSubmission(assigned.student, id, local.db),
+    ).toMatchObject({
       state: "checking",
       job: null,
       lastError: null,
     });
-    expect(read).toHaveBeenCalledTimes(world.snapshot.pageCount);
+    expect(read).toHaveBeenCalledTimes(assigned.snapshot.pageCount);
     for (const lease of held.slice(1)) await store.settle(lease, 0);
   });
 

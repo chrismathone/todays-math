@@ -41,8 +41,8 @@ import {
 } from "./printAccess";
 
 import { assignedPrintEnabled } from "./printGate";
-export function requireAssignedPrint() {
-  if (!assignedPrintEnabled())
+export function requireAssignedPrint(teacherId: string) {
+  if (!assignedPrintEnabled(teacherId))
     throw new ScanAccessError("학생별 인쇄가 열려 있지 않습니다.", 404);
 }
 function requireTeacher(actor: ScanIdentity) {
@@ -55,7 +55,7 @@ const digest = (value: unknown) =>
 export async function printSetup(actor: ScanIdentity, sql: ScanSql) {
   requireTeacher(actor);
   // SQL 적용 전에도 구판 화면은 추가 표를 읽지 않는다.
-  if (!assignedPrintEnabled())
+  if (!assignedPrintEnabled(actor.id))
     return printSetupSchema.parse({ enabled: false });
   const viewer = await scanTeacher(sql, actor.id);
   return printSetupSchema.parse({
@@ -70,7 +70,7 @@ export async function readPrintRoster(
   sql: ScanSql,
 ) {
   requireTeacher(actor);
-  requireAssignedPrint();
+  requireAssignedPrint(actor.id);
   const viewer = await scanTeacher(sql, actor.id);
   const roster = await printRoster(sql, viewer, z.uuid().parse(id));
   return printRosterSchema.parse({
@@ -144,7 +144,7 @@ export async function issuePrintBatch(
   },
 ) {
   requireTeacher(actor);
-  requireAssignedPrint();
+  requireAssignedPrint(actor.id);
   const input = conceptBlankPrintInputSchema.parse(raw),
     hash = digest(input);
   const existing = async (sql: ScanSql) => {
@@ -278,7 +278,7 @@ export async function issuePrintBatch(
         "SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1::text,0))",
         ["cb-print:" + actor.id + ":" + input.requestId],
       );
-      requireAssignedPrint();
+      requireAssignedPrint(actor.id);
       const prior = await existing(tx);
       if (prior) return prior;
       const now = await lockPrintRoster(

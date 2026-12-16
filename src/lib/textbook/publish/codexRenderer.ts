@@ -1,4 +1,5 @@
 import "server-only";
+import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
 
 import { planMeasuredTextbookChunks } from "../render/chunkPlan.server";
 import type { TextbookPage } from "../layout/paginate";
@@ -16,7 +17,6 @@ import {
   TEXTBOOK_RENDERER_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
-  textbookPageFlowEnabled,
 } from "../render/versions";
 import type { QrReadback, TextbookRenderer } from "./rendererAdapter";
 
@@ -56,34 +56,35 @@ function chunkCarry(value: unknown): ChunkCarry {
   return carry as ChunkCarry;
 }
 
+// 구획을 많이 묶을수록 걸음이 준다. 블록이 넘치면 덜 묶는다 — 한 구획씩으로도 넘치면 원고를 나눠야 한다
+function planChunks(
+  exchange: TextbookExchange,
+  draftPageFlow: boolean,
+): number[][] {
+  const blocks = exchange.units.flatMap((unit) =>
+    unit.sections.map((section) => section.blocks.length),
+  );
+  for (let size = 4; size >= 1; size -= 1) {
+    const plan = planTextbookChunks(exchange, size, { draftPageFlow });
+    if (
+      plan.every(
+        (chunk) =>
+          chunk.reduce((sum, index) => sum + blocks[index]!, 0) <=
+          TEXTBOOK_CHUNK_MAX_MANUSCRIPT_BLOCKS,
+      )
+    )
+      return plan;
+  }
+  throw new Error("조판 묶음 하나의 블록이 너무 많습니다.");
+}
+
 export const codexRenderer: TextbookRenderer = {
   rendererVersion: TEXTBOOK_RENDERER_VERSION,
-  get templateVersion() {
-    return textbookPageFlowEnabled()
-      ? TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION
-      : TEXTBOOK_TEMPLATE_VERSION;
-  },
+  templateVersion: TEXTBOOK_TEMPLATE_VERSION,
+  planChunks: (exchange) => planChunks(exchange, false),
 
-  // 구획을 많이 묶을수록 걸음이 준다. 블록이 넘치면 덜 묶는다 — 한 구획씩으로도 넘치면 원고를 나눠야 한다
-  planChunks(exchange) {
-    const blocks = exchange.units.flatMap((unit) =>
-      unit.sections.map((section) => section.blocks.length),
-    );
-    for (let size = 4; size >= 1; size -= 1) {
-      const plan = planTextbookChunks(exchange, size);
-      if (
-        plan.every(
-          (chunk) =>
-            chunk.reduce((sum, index) => sum + blocks[index]!, 0) <=
-            TEXTBOOK_CHUNK_MAX_MANUSCRIPT_BLOCKS,
-        )
-      )
-        return plan;
-    }
-    throw new Error("조판 묶음 하나의 블록이 너무 많습니다.");
-  },
-
-  planMeasuredChunks: planMeasuredTextbookChunks,
+  planMeasuredChunks: (input) =>
+    planMeasuredTextbookChunks(input, undefined, false),
 
   async renderChunk(input) {
     if (input.variant !== "student" && input.studentCarry === undefined)
@@ -213,3 +214,17 @@ export const codexRenderer: TextbookRenderer = {
     return new TextEncoder().encode(html);
   },
 };
+
+/** The caller chooses the draft variant once. Publication consumes the saved template. */
+export function codexRendererForPageFlow(
+  draftPageFlow: boolean,
+): TextbookRenderer {
+  if (!draftPageFlow) return codexRenderer;
+  return {
+    ...codexRenderer,
+    templateVersion: TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+    planChunks: (exchange) => planChunks(exchange, true),
+    planMeasuredChunks: (input) =>
+      planMeasuredTextbookChunks(input, undefined, true),
+  };
+}
