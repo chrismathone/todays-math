@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": ["reasoning-m1-lower-prime-neighboring-product-claim"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "2253edd9c2660f9ef843d45f9576ce4c7f8d4989cc4749027518947fa9c7aa57",
+  "itemIds": ["exam-study:aeeb8bd40ead0558bd55a45d0ccde309"]
+}
