@@ -1,8 +1,9 @@
 {
-  "note": "P3a — docs/planning/build-memory-plan-20261128.md. baseline: P2 local clean build (2026-12-01, /dev closed pages out) (Turbopack, maps off). Raise a limit only on purpose, in its own commit.",
+  "note": "P3a — docs/planning/build-memory-plan-20261128.md. baseline: P2 local clean build (2026-12-01, /dev closed pages out) (Turbopack, maps off). B3a reasoning cap: 2.4 times the measured shared maximum of 207160 B. Raise a limit only on purpose, in its own commit.",
   "limits": {
     "serverJsBytes": 110000000,
     "serverMaxChunkBytes": 6000000,
+    "reasoningMaxChunkBytes": 500000,
     "serverMaps": 0,
     "staticJsBytes": 40000000,
     "staticMaxChunkBytes": 3000000,
