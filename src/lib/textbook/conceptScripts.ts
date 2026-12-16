@@ -33,7 +33,10 @@ const bySection = new Map(index.map((entry) => [entry.sectionKey, entry]));
 if (bySection.size !== index.length)
   throw new Error("개념 수업 대본의 소단원 열쇠가 중복되었습니다.");
 
-const filesByGrade = new Map([
+/** Grade manuscripts read at runtime. next.config.ts traces exactly these files
+ * for the quick-create routes; textbookConceptScriptTrace.test.ts keeps the
+ * list, the index generator and the trace globs in step. */
+export const CONCEPT_SCRIPT_FILES = [
   ["초3", "e3.json"],
   ["초4", "e4.json"],
   ["초5", "e5.json"],
@@ -41,8 +44,8 @@ const filesByGrade = new Map([
   ["중1", "m1.json"],
   ["중2", "m2.json"],
   ["중3", "m3.json"],
-]);
-// The two quick-create routes trace these files explicitly in next.config.ts.
+] as const;
+const filesByGrade = new Map<string, string>(CONCEPT_SCRIPT_FILES);
 const manuscriptRoot = join(
   /* turbopackIgnore: true */ process.cwd(),
   "src/lib/textbook/scripts",
@@ -87,7 +90,8 @@ function readManuscripts(grade: string, file: string) {
 export function conceptScriptConceptIds(
   sectionKey: string,
 ): readonly string[] | undefined {
-  return bySection.get(sectionKey)?.conceptIds;
+  // A copy: the index is shared by every request on this server instance.
+  return bySection.get(sectionKey)?.conceptIds.slice();
 }
 
 /** A detached manuscript; callers may adapt it without modifying the shared source. */
