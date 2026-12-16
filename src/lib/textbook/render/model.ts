@@ -69,6 +69,7 @@ type BlockBase = {
   dialogueScriptTotal?: number;
   memoryContinuationTitle?: string;
   continuedPage?: boolean;
+  omitNameDate?: boolean;
   afterLecture?: boolean;
   lectureLesson?: boolean;
   sourceQuestionHeadHeightMm?: number;

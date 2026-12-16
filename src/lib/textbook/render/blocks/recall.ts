@@ -351,7 +351,7 @@ function memoryHtml(
       : "";
   const intro = continuation
     ? ""
-    : `${tabs}<div class="tb-recall-checkbar"><b>${PHASES[phase].ask}</b>${NAME_DATE}</div>`;
+    : `${tabs}<div class="tb-recall-checkbar"><b>${PHASES[phase].ask}</b>${block.omitNameDate ? "" : NAME_DATE}</div>`;
   // Only the study sheet is repeated four times.
   const rounds = phase === "study" && block.repetitionChecks ? ROUNDS : "";
   const code = node.kind === "concept" ? conceptCode(node.conceptId) : "";
@@ -400,7 +400,7 @@ const recallTextHtml = (markdown: string) =>
 function errorCheckHtml(block: RecallBlock): string {
   const instruction = block.continuation
     ? ""
-    : `<div class="tb-recall-checkbar tb-activity-instruction"><b>문장이 옳으면 ○, 틀리면 ×에 표시하고 그 이유를 쓰시오.</b>${NAME_DATE}</div>`;
+    : `<div class="tb-recall-checkbar tb-activity-instruction"><b>문장이 옳으면 ○, 틀리면 ×에 표시하고 그 이유를 쓰시오.</b>${block.omitNameDate ? "" : NAME_DATE}</div>`;
   const items: string[] = [];
   let statement = "";
   const close = (answer: string) => {
@@ -425,7 +425,7 @@ function errorCheckHtml(block: RecallBlock): string {
 function termRecallHtml(block: RecallBlock): string {
   const instruction = block.continuation
     ? ""
-    : `<div class="tb-recall-checkbar tb-activity-instruction"><b>뜻을 읽고 알맞은 용어를 쓰시오.</b>${NAME_DATE}</div>`;
+    : `<div class="tb-recall-checkbar tb-activity-instruction"><b>뜻을 읽고 알맞은 용어를 쓰시오.</b>${block.omitNameDate ? "" : NAME_DATE}</div>`;
   const node = block.semantic?.node;
   let rows: string;
   if (node?.kind === "rows") {
@@ -481,7 +481,7 @@ function legacyHtml(block: RecallBlock): string {
         )
         .join(
           "",
-        )}</div><div class="tb-recall-checkbar"><b>${PHASES[block.phase].subtitle}</b>${NAME_DATE}</div>`;
+        )}</div><div class="tb-recall-checkbar"><b>${PHASES[block.phase].subtitle}</b>${block.omitNameDate ? "" : NAME_DATE}</div>`;
   return `<section class="tb-recall${block.continuation ? " tb-recall-continuation" : ""}" data-phase="${block.phase}">${introduction}<div class="tb-recall-content">${block.pieces.map((p) => (p.kind === "blank" ? (p.scope === "sentence" ? writingLines(3, "문장으로 개념 쓰기", p.teacherAnswer) : keywordBlank(undefined, p.teacherAnswer)) : `<div class="tb-recall-text">${recallTextHtml(p.markdown)}</div>`)).join("")}</div>${block.repetitionChecks ? '<div class="tb-repetition" aria-label="학습 반복 확인">1회 ○　2회 ○　3회 ○　4회 ○</div>' : ""}${block.lastPart === false ? "" : `<p class="tb-study-footer">${block.phase === "study" ? "조건과 예를 함께 확인한다." : "이 단원의 개념학습으로 채점한다."}</p>`}</section>`;
 }
 
@@ -514,7 +514,7 @@ export function renderRecallHtml(
             : semantic?.activity === "sentenceRecall"
               ? "앞에서 같은 물음을 풀었다면 책 없이 다시 답해 보세요."
               : "각 물음을 읽고 책 없이 답을 떠올려 쓰세요.";
-    return `<section class="tb-recall tb-concept-questions" data-activity="${esc(semantic?.activity ?? "termRecall")}" data-question-version="1"><div class="tb-recall-checkbar"><b>${title}${recall.continuation ? " · 계속" : ""}</b>${NAME_DATE}</div>${recall.continuation ? "" : `<p>${instruction}</p>`}${tasks}</section>`;
+    return `<section class="tb-recall tb-concept-questions" data-activity="${esc(semantic?.activity ?? "termRecall")}" data-question-version="1"><div class="tb-recall-checkbar"><b>${title}${recall.continuation ? " · 계속" : ""}</b>${recall.omitNameDate ? "" : NAME_DATE}</div>${recall.continuation ? "" : `<p>${instruction}</p>`}${tasks}</section>`;
   }
   if (semantic?.activity === "errorCheck") return errorCheckHtml(recall);
   if (semantic?.activity === "termRecall") return termRecallHtml(recall);

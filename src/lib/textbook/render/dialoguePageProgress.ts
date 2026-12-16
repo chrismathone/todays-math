@@ -24,12 +24,19 @@ export function dialoguePageProgress(
   );
   if (!currentIds.size) return undefined;
   const key = (value: string) => value.replace(/\.part-\d+$/, "");
-  const lessonPages = pages.filter(
+  const inLesson = pages.filter(
     (candidate) =>
       candidate.kind === "content" &&
       candidate.unitKey === page.unitKey &&
-      key(candidate.sectionKey) === key(page.sectionKey) &&
-      candidate.editorialStage === "opening",
+      key(candidate.sectionKey) === key(page.sectionKey),
+  );
+  const mixed = inLesson.some((candidate) =>
+    candidate.blocks.some((block) => block.inlineHeading),
+  );
+  const lessonPages = inLesson.filter((candidate) =>
+    mixed
+      ? candidate.blocks.some((block) => semanticDialogueIds.has(block.blockId))
+      : candidate.editorialStage === "opening",
   );
   const index = lessonPages.findIndex((candidate) =>
     candidate.blocks.some((block) => currentIds.has(block.blockId)),

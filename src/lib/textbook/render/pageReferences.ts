@@ -146,6 +146,7 @@ export function assertTextbookReferenceLayoutUnchanged(
         !other ||
         block.blockId !== other.blockId ||
         block.itemId !== other.itemId ||
+        block.inlineHeading !== other.inlineHeading ||
         block.column !== other.column ||
         ["xMm", "yMm", "widthMm", "heightMm"].some(
           (key) => Math.abs(block[key as "xMm"] - other[key as "xMm"]) > 0.01,

@@ -13,7 +13,7 @@ import {
   renderTextbookLabel as label,
   renderTextbookMarkdown as md,
 } from "../markdown";
-import type { TextbookRenderModel } from "../model";
+import type { RenderBlock, TextbookRenderModel } from "../model";
 import {
   editorialImage,
   progressHtml,
@@ -69,6 +69,25 @@ export function renderHeadingHtml(
     ? qrHtml(resources, block.id, block.lectureQrUrl, "강의 보기", "lesson")
     : "";
   return `<section class="tb-stage-heading"><header class="tb-stage-head${qr ? " tb-stage-head-lecture-qr" : ""}"><div class="tb-kicker">${esc(sourceStageLabel(block, stage))}</div><h2 class="tb-section-heading">${esc(block.title)}</h2>${block.continuedPage ? '<small class="tb-continuation-label" data-continuation>계속</small>' : ""}<p class="tb-stage-subtitle">${esc(heading.subtitle ?? meta.subtitle)}</p>${number.trim() ? `<span class="tb-stage-number" aria-hidden="true">${esc(number)}</span>` : ""}${qr}${stage === "rest" ? `<figure class="tb-rest-sprout">${editorialImage(resources, "learning-sprout.png", "책에서 자라는 배움의 새싹")}</figure>` : ""}</header>${progress}</section>`;
+}
+
+export function renderInlineHeadingHtml(
+  block: Extract<RenderBlock, { kind: "heading" }>,
+  pageStage?: EditorialStage,
+): string {
+  const activity = block.semantic?.activity;
+  const instruction =
+    activity === "conceptStudy" ||
+    activity === "clozeRecall" ||
+    activity === "sentenceRecall"
+      ? block.subtitle
+      : block.semantic?.subtitle;
+  const stage = block.editorialStage;
+  const stageLabel =
+    stage && stage !== pageStage
+      ? `<small data-inline-stage="${stage}" style="margin-left:3mm;font-size:7.5pt;color:var(--tb-accent)">${esc(EDITORIAL_STAGES[stage].label)}</small>`
+      : "";
+  return `<section class="tb-inline-heading${stage ? ` tb-stage-${stage}` : ""}"><h3 style="margin:0;box-sizing:border-box;min-height:8mm;padding-left:3mm;font:700 12pt/7mm TextbookPretendard;color:var(--tb-dark);border-left:1.25pt solid var(--tb-accent)">${esc(block.title)}${stageLabel}</h3>${instruction ? `<p style="margin:1mm 0 0;font-size:8.5pt;line-height:1.5">${esc(instruction)}</p>` : ""}</section>`;
 }
 
 function unitHeading(

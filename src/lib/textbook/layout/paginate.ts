@@ -8,6 +8,13 @@ import type {
   RenderSection,
   TextbookEditorialStage,
 } from "../render/model";
+import {
+  automaticLessonKey,
+  flowMayExposeAnswer,
+  flowProtectedPair,
+  inlineHeadingCandidate,
+  type PageFlowReason,
+} from "./pageFlow";
 
 export const A4 = Object.freeze({
   widthMm: 210,
@@ -25,6 +32,8 @@ export interface BlockMeasurement {
   widthMm: number;
   introTextFits?: boolean;
   continuedHeightMm?: number;
+  inlineHeadingHeightMm?: number;
+  inlineBodyHeightMm?: number;
 }
 export interface BlockPlacement {
   blockId: string;
@@ -35,6 +44,7 @@ export interface BlockPlacement {
   widthMm: number;
   heightMm: number;
   continuation?: boolean;
+  inlineHeading?: true;
 }
 export interface TextbookPage {
   physicalPageIndex: number;
@@ -52,6 +62,7 @@ export interface TextbookLayout {
   pageMap: PagePlacement[];
   issues: TextbookIssue[];
   nextPhysicalPageIndex: number;
+  pageFlowDecisions?: PageFlowReason[];
 }
 export class TextbookLayoutError extends Error {
   constructor(readonly issues: TextbookIssue[]) {
@@ -195,6 +206,7 @@ export function paginateTextbookSections(
     previousSectionKey?: string;
     previousTemplateKey?: string;
     maxPages?: number;
+    pageFlow?: boolean;
   } = {},
 ): TextbookLayout {
   let next =
@@ -203,6 +215,18 @@ export function paginateTextbookSections(
     pageMap: PagePlacement[] = [],
     issues: TextbookIssue[] = [];
   const measure = new Map(measurements.map((m) => [m.blockId, m]));
+  const flowDecisions: PageFlowReason[] | undefined = options.pageFlow
+    ? []
+    : undefined;
+  const flowOwners = options.pageFlow
+    ? new Map(
+        sections.flatMap((section) =>
+          section.blocks.map(
+            (block) => [block.id, { section, block }] as const,
+          ),
+        ),
+      )
+    : undefined;
   if (measure.size !== measurements.length)
     throw new TextbookLayoutError([
       {
@@ -659,6 +683,116 @@ export function paginateTextbookSections(
     const grouped = new Set<string>();
     for (const [blockIndex, block] of section.blocks.entries()) {
       if (grouped.has(block.id)) continue;
+      if (
+        flowOwners &&
+        flowDecisions &&
+        block.kind === "heading" &&
+        (block.startNewPage || !blockIndex)
+      ) {
+        flush();
+        const candidate = page ?? (!blockIndex ? previousPage : undefined);
+        const prior = candidate?.blocks.at(-1);
+        const owner = prior && flowOwners.get(prior.blockId);
+        const key = automaticLessonKey(section);
+        if (
+          candidate &&
+          owner &&
+          key &&
+          automaticLessonKey(owner.section) === key
+        ) {
+          const incoming = block.semantic?.activity;
+          const priorActivity = owner.block.semantic?.activity;
+          const end = section.blocks.findIndex(
+            (nextBlock, index) =>
+              index > blockIndex && nextBlock.kind === "heading",
+          );
+          const run = section.blocks.slice(
+            blockIndex,
+            end < 0 ? undefined : end,
+          );
+          const compact = measure.get(block.id)?.inlineHeadingHeightMm;
+          if (
+            !incoming ||
+            !priorActivity ||
+            !compact ||
+            !inlineHeadingCandidate(block) ||
+            flowProtectedPair(priorActivity, incoming) ||
+            run
+              .slice(1)
+              .some(
+                (child) =>
+                  child.startNewPage ||
+                  (child.kind === "problem" && child.lectureCheck),
+              )
+          ) {
+            flowDecisions.push("protected");
+          } else if (
+            candidate.blocks.some((placement) => {
+              const activity = flowOwners.get(placement.blockId)?.block.semantic
+                ?.activity;
+              return activity && flowMayExposeAnswer(activity, incoming);
+            })
+          ) {
+            flowDecisions.push("answer-visible");
+          } else {
+            const trial = paginateTextbookSections(
+              [{ ...section, blocks: run }],
+              run.map((child) => {
+                const size = measure.get(child.id)!;
+                return {
+                  ...size,
+                  heightMm:
+                    child === block
+                      ? compact
+                      : (size.inlineBodyHeightMm ?? size.heightMm),
+                };
+              }),
+              config,
+              { firstPhysicalPageIndex: candidate.physicalPageIndex },
+            );
+            const bottomOf = (placement: BlockPlacement) => {
+              const source = flowOwners.get(placement.blockId)?.block;
+              return (
+                placement.yMm +
+                (source?.kind === "text" &&
+                source.semantic?.node?.kind === "exampleGroup"
+                  ? Math.max(102, placement.heightMm)
+                  : placement.heightMm)
+              );
+            };
+            const trialBlocks = trial.pages[0].blocks;
+            const offset =
+              Math.max(...candidate.blocks.map(bottomOf)) +
+              (priorActivity === "dialogue" ? 7 : A4.gapMm) -
+              trialBlocks[0].yMm;
+            const lastY = Math.max(...trialBlocks.map(bottomOf)) + offset;
+            const limit = Math.min(
+              bodyBottom,
+              candidate.editorialStage === "opening" ? 266 : A4.bodyBottomMm,
+            );
+            if (trial.pages.length === 1 && lastY <= limit) {
+              candidate.blocks.push(
+                ...trialBlocks.map((placement): BlockPlacement => ({
+                  ...placement,
+                  yMm: placement.yMm + offset,
+                  ...(placement.blockId === block.id
+                    ? { inlineHeading: true }
+                    : {}),
+                })),
+              );
+              pageMap.push(...trial.pageMap);
+              run.forEach((child) => grouped.add(child.id));
+              page = candidate;
+              cursor = lastY + A4.gapMm;
+              currentHeading = block;
+              kept = undefined;
+              flowDecisions.push("joined");
+              continue;
+            }
+            flowDecisions.push("space");
+          }
+        }
+      }
       if (block.startNewPage) {
         flush();
         if (page?.blocks.length) {
@@ -917,7 +1051,13 @@ export function paginateTextbookSections(
         message: "같은 문항 배치가 여러 쪽에 반복되었습니다.",
       },
     ]);
-  return { pages, pageMap, issues, nextPhysicalPageIndex: next };
+  return {
+    pages,
+    pageMap,
+    issues,
+    nextPhysicalPageIndex: next,
+    ...(flowDecisions ? { pageFlowDecisions: flowDecisions } : {}),
+  };
 }
 
 /** Align corresponding spread rows by adding actual writing space. Overflow remains an explicit editing failure. */
@@ -947,6 +1087,9 @@ export function alignTextbookSpreads(
       right.kind !== "content" ||
       left.unitKey !== right.unitKey ||
       left.editorialStage !== right.editorialStage ||
+      [left, right].some((page) =>
+        page.blocks.some(({ inlineHeading }) => inlineHeading),
+      ) ||
       left.physicalPageIndex % 2 !== 0 ||
       right.physicalPageIndex !== left.physicalPageIndex + 1
     )
@@ -1108,6 +1251,10 @@ export function studentPageMapFromPages(
       if (
         !b ||
         pageSeen.has(p.blockId) ||
+        (p.inlineHeading &&
+          (!inlineHeadingCandidate(b) ||
+            p === page.blocks[0] ||
+            p.continuation)) ||
         (seen.has(p.blockId) && b.kind !== "heading")
       )
         fail(

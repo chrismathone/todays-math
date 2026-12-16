@@ -25,7 +25,9 @@ import type {
 } from "@/lib/textbook/publish/rendererAdapter";
 import { chunksFromPlan, reservePublish } from "@/lib/textbook/publish/reserve";
 import { runNextStep } from "@/lib/textbook/publish/step";
-import { artifactSource } from "@/lib/textbook/server/bytes";
+import { artifactSource, pdfSource } from "@/lib/textbook/server/bytes";
+import { readBlobRange } from "@/lib/textbook/server/blobs";
+import { exportEdition } from "@/lib/textbook/server/exportEdition";
 import { createBook } from "@/lib/textbook/server/books";
 import {
   getEditionDetail,
@@ -280,6 +282,36 @@ const stepsOf = async (requestId: string) =>
   ).rows;
 
 describe("산출물 여덟 가지", () => {
+  it("조판판이 바뀌어도 발행된 PDF 바이트와 쪽 대응표 및 manifest는 고정된다", async () => {
+    const target = await draft();
+    const deps = fakePublishDeps();
+    const { requestId } = await reserveAndRun(target, deps);
+    await finalizePublish(db, owner, target.editionId, requestId, deps);
+    const when = deps.now().toISOString();
+    const before = await exportEdition(db, owner, target.editionId, when);
+    const pdf = await pdfSource(db, owner, target.editionId, "student-pdf");
+    const bytes = await readBlobRange(db, pdf.sha256, 0, pdf.size);
+    expect(bytes).not.toBeNull();
+    expect(sha256(bytes!)).toBe(pdf.sha256);
+    const changed = fakePublishDeps();
+    changed.renderer.templateVersion += ".page-flow.v1";
+    const render = vi.spyOn(changed.renderer, "renderChunk");
+    expect(
+      (await runNextStep(db, owner, target.editionId, requestId, changed))
+        .status,
+    ).toBe("published");
+    await finalizePublish(db, owner, target.editionId, requestId, changed);
+    const after = await exportEdition(db, owner, target.editionId, when);
+    expect(after.pageMap).toEqual(before.pageMap);
+    expect(after.edition.manifestHash).toBe(before.edition.manifestHash);
+    expect(after.rendererVersion).toBe(before.rendererVersion);
+    expect(after.templateVersion).toBe(before.templateVersion);
+    const saved = await pdfSource(db, owner, target.editionId, "student-pdf");
+    expect(saved).toEqual(pdf);
+    expect(await readBlobRange(db, saved.sha256, 0, saved.size)).toEqual(bytes);
+    expect(render).not.toHaveBeenCalled();
+  });
+
   it("조판기가 할 줄 아는 것만 걸음으로 만든다 — 대역 조판기(펼침면 · HTML 없음)는 걸음 넷, 산출물 다섯", async () => {
     const target = await draft();
     const deps = fakePublishDeps();

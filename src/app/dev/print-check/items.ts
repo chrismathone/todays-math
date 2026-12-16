@@ -989,6 +989,21 @@ export const ITEMS: PrintCheckItem[] = [
   },
   { ...textbookPrintCheck, changedOn: "2026-10-03" },
   {
+    id: "textbook-lesson-page-flow-20261216",
+    title: "교재 소단원 이어 싣기와 양면 인쇄",
+    changed:
+      "같은 소단원에서 다음 활동이 통째로 맞으면 짧은 세로선 머리 아래에 이어 싣습니다. 학생용과 교사용이 같은 배치를 쓰고 별책은 최종 학생용 쪽을 가리킵니다.",
+    look: "학생용·교사용·정답과 해설을 A4 100%, 양면 긴 변 넘김으로 출력합니다. 흑백의 세로선과 단계명이 첫 활동과 혼동되거나, 중간 이름·날짜 칸이 반복되거나, 지시 문장·필기 칸·큰 계속 머리가 빠지면 불합격입니다. 대화 배경·각주·제본 여백·수식·그림을 확인합니다. 목차·두 색인·별책 번호를 학생용 실제 쪽과 대조하고, 문항·개념 예약 QR과 자유 개념 백지의 강의 QR 및 강의 확인 상자의 QR을 각각 휴대폰으로 읽습니다.",
+    lookFromSource: true,
+    evidence: [
+      "docs/planning/tracks/reports/textbook-page-fill-consult-20261216.md",
+    ],
+    status: "대기",
+    changedOn: "2026-12-16",
+    needs:
+      "격리 환경에서 TEXTBOOK_PAGE_FLOW=on으로 교재 만들기 → 전 구성과 게시 강의 확인·강의 QR을 포함한 초3 또는 중2를 새 판으로 발행 → 학생용·교사용·정답과 해설 PDF를 내려받습니다. 준비 학습→오류 점검, 넘겨 시작한 활동, 자유 개념 백지, 서술형, 짝·홀수 단원 도입과 목차·두 색인이 든 쪽을 함께 인쇄합니다. 현장 스캔에는 배정 학생과 게시 강의가 필요합니다.",
+  },
+  {
     id: "english-listening-bank-original-crops",
     changedOn: "2026-10-04",
     title: "듣기은행 — 원본 그림·표와 골라 담은 시험지",

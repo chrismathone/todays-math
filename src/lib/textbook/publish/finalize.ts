@@ -214,11 +214,16 @@ export async function finalizePublish(
   requestId: string,
   deps: PublishDeps,
 ): Promise<TextbookPublishJob> {
-  await requireOwnedEdition(db, actor, editionId);
+  const access = await requireOwnedEdition(db, actor, editionId);
   const request = await loadPublishRequest(db, actor.id, editionId, requestId);
   if (request.state === "done") return publishJob(db, request, true);
   if (request.state !== "open")
     throw conflict("그만둔 발행 작업입니다. 발행을 다시 시작해 주세요.");
+  if (
+    access.rendererVersion !== deps.renderer.rendererVersion ||
+    access.templateVersion !== deps.renderer.templateVersion
+  )
+    throw conflict("조판기가 바뀌었습니다. 발행을 다시 시작해 주세요.");
   // ── 트랜잭션 밖의 확인 — 느린 것(자산 바이트 검증)은 잠금 없이 한다. 확정 안에서 revision 을 다시 본다
   const steps = await loadSteps(db, actor.id, requestId);
   if (jobStatus(request, steps) !== "ready") {

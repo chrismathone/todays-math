@@ -60,12 +60,14 @@ let owner: TextbookActor;
 
 beforeAll(async () => {
   if (!run) return;
+  vi.stubEnv("TEXTBOOK_PUBLIC_ORIGIN", ORIGIN);
   pg = await openTextbookDb();
   db = pgliteTextbookDb(pg);
   world = await seedWorld(pg);
   owner = await insertTeacher(pg, { name: "주인" });
 }, 120_000);
 afterAll(async () => {
+  vi.unstubAllEnvs();
   if (run) await pg.close();
 });
 

@@ -908,6 +908,34 @@ describe("사전 검사 · 예약", () => {
 });
 
 describe("조판 걸음", () => {
+  it("다른 조판판에 걸음을 이어 붙이지 않는다", async () => {
+    const target = await draft();
+    const original = harness();
+    const requestId = randomUUID();
+    await reserve(target, original, requestId);
+    const first = await runNextStep(
+      db,
+      owner,
+      target.editionId,
+      requestId,
+      original.deps,
+    );
+    expect(first.completedSteps).toBe(1);
+    const next = harness();
+    next.deps.renderer.templateVersion += ".page-flow.v1";
+    const render = vi.spyOn(next.deps.renderer, "renderChunk");
+    const job = await runNextStep(
+      db,
+      owner,
+      target.editionId,
+      requestId,
+      next.deps,
+    );
+    expect(job.status).toBe("failed");
+    expect(job.completedSteps).toBe(1);
+    expect(render).not.toHaveBeenCalled();
+  });
+
   it("목차를 전체 예약 뒤 한 번 채우고 최종 조각만 발행한다", async () => {
     const target = await draft();
     const source = await getSection(

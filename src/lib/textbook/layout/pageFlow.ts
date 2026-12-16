@@ -1,0 +1,101 @@
+import type { TextbookActivity } from "@/contracts/textbookSemantic.contract";
+import type { RenderBlock, RenderSection } from "../render/model";
+
+const independent = new Set<TextbookActivity>([
+  "conceptBlankTest",
+  "unitIntro",
+  "rest",
+  "cover",
+  "tableOfContents",
+  "questionLog",
+  "learningGuide",
+  "learningPlan",
+  "conceptIndex",
+  "typeIndex",
+]);
+const openConcept = new Set<TextbookActivity>([
+  "dialogue",
+  "concepts",
+  "conceptStudy",
+]);
+const recall = new Set<TextbookActivity>([
+  "termRecall",
+  "clozeRecall",
+  "sentenceRecall",
+]);
+
+export type PageFlowReason =
+  "joined" | "protected" | "answer-visible" | "space";
+
+export function automaticLessonKey(section: RenderSection): string | undefined {
+  if (!/^auto-lesson(?:-part)?$/.test(section.templateKey)) return;
+  if (
+    section.startPolicy !== "continue" ||
+    section.blocks.some((block) => block.semantic?.source)
+  )
+    return;
+  return `${section.unitKey}:${section.sectionKey.replace(/\.part-\d+$/, "")}`;
+}
+
+export function flowProtectedPair(
+  left: TextbookActivity,
+  right: TextbookActivity,
+): boolean {
+  return (
+    left === right ||
+    independent.has(left) ||
+    independent.has(right) ||
+    right === "dialogue" ||
+    (left === "dialogue" && right !== "dialogueCheck")
+  );
+}
+
+export function flowMayExposeAnswer(
+  left: TextbookActivity,
+  right: TextbookActivity,
+): boolean {
+  return (
+    (openConcept.has(left) && recall.has(right)) ||
+    (openConcept.has(right) && recall.has(left)) ||
+    (right === "assessment" &&
+      (left === "workedExamples" || openConcept.has(left))) ||
+    (left === "assessment" &&
+      (right === "workedExamples" || openConcept.has(right)))
+  );
+}
+
+export function inlineHeadingCandidate(
+  block: RenderBlock,
+): block is Extract<RenderBlock, { kind: "heading" }> {
+  return (
+    block.kind === "heading" &&
+    Boolean(
+      block.semantic &&
+      !block.semantic.source &&
+      !independent.has(block.semantic.activity) &&
+      block.semantic.activity !== "dialogue",
+    ) &&
+    !block.afterLecture &&
+    !block.lectureLesson &&
+    !block.lectureQrUrl
+  );
+}
+
+export function shareAutomaticLessonChunk(
+  left: RenderSection | undefined,
+  right: RenderSection,
+): boolean {
+  if (!left) return false;
+  const key = automaticLessonKey(left);
+  const previous = left.blocks.at(-1)?.semantic?.activity;
+  const incoming = right.blocks[0];
+  return Boolean(
+    key &&
+    key === automaticLessonKey(right) &&
+    previous &&
+    incoming &&
+    inlineHeadingCandidate(incoming) &&
+    !flowProtectedPair(previous, incoming.semantic!.activity) &&
+    !flowMayExposeAnswer(previous, incoming.semantic!.activity),
+  );
+}

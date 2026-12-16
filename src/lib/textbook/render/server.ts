@@ -25,8 +25,14 @@ import {
   paginateTextbookSections,
   studentPageMapFromPages,
   type BlockMeasurement,
+  type TextbookLayout,
   type TextbookPage,
 } from "../layout/paginate";
+import { shareAutomaticLessonChunk } from "../layout/pageFlow";
+import {
+  textbookPageFlowForEdition,
+  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+} from "./versions";
 import {
   createTextbookRenderModel,
   type TextbookVariant,
@@ -118,6 +124,7 @@ export interface TextbookChunkResult {
   issues: TextbookIssue[];
   artifactHash: string;
   nextPhysicalPageIndex: number;
+  pageFlowDecisions?: TextbookLayout["pageFlowDecisions"];
   metrics: {
     elapsedMs: number;
     htmlBytes: number;
@@ -128,7 +135,7 @@ export interface TextbookChunkResult {
 
 type TextbookChunkLayout = Pick<
   TextbookChunkResult,
-  "pages" | "pageMap" | "nextPhysicalPageIndex"
+  "pages" | "pageMap" | "nextPhysicalPageIndex" | "pageFlowDecisions"
 >;
 type SolutionsPreviewLayout = {
   sheets: SolutionsSheet[];
@@ -353,6 +360,26 @@ async function measure(page: Page): Promise<BlockMeasurement[]> {
         }
         const continuation = element.nextElementSibling;
         return {
+          ...(continuation?.hasAttribute("data-inline-heading-measure")
+            ? {
+                inlineHeadingHeightMm:
+                  Math.ceil(
+                    ((continuation.getBoundingClientRect().height * 25.4) /
+                      96) *
+                      100,
+                  ) / 100,
+              }
+            : {}),
+          ...(continuation?.hasAttribute("data-inline-body-measure")
+            ? {
+                inlineBodyHeightMm:
+                  Math.ceil(
+                    ((continuation.getBoundingClientRect().height * 25.4) /
+                      96) *
+                      100,
+                  ) / 100,
+              }
+            : {}),
           ...(continuation?.hasAttribute("data-lecture-continuation")
             ? {
                 continuedHeightMm:
@@ -510,6 +537,11 @@ async function renderChunk(
   const started = performance.now();
   if (input.signal?.aborted) throw new Error("Textbook render aborted");
   const { exchange, officialOrigin } = input;
+  const flow =
+    textbookPageFlowForEdition(exchange) &&
+    (input.mode === "draft" ||
+      exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
+  const pageFlow = flow && input.variant !== "answers";
   input.onProgress?.("integrity");
   const integrityIssues = await validateTextbookIntegrity(exchange, {
     mode: input.mode ?? "publish",
@@ -525,7 +557,15 @@ async function renderChunk(
   let wholeModel = createTextbookRenderModel(exchange, input.variant);
   if (
     !input.sectionIndices.length ||
-    input.sectionIndices.length > 8 ||
+    (input.sectionIndices.length > 8 &&
+      (!flow ||
+        !input.sectionIndices.slice(1).every((n) => {
+          const section = wholeModel.sections[n];
+          return Boolean(
+            section &&
+            shareAutomaticLessonChunk(wholeModel.sections[n - 1], section),
+          );
+        }))) ||
     input.sectionIndices.some(
       (n, i) =>
         !Number.isSafeInteger(n) ||
@@ -562,17 +602,22 @@ async function renderChunk(
     throw new Error(
       "Render chunk exceeds 600 projected blocks; split sections before publishing",
     );
-  const recallProbes = recallMeasurementModel(
-    createTextbookRenderModel(exchange, "answers"),
-    model,
-  );
-  const { sizing: sizingModel, batches: dialogueBatches } =
-    dialogueMeasurementPasses(
-      dialogueMeasurementModel(wholeModel, model),
-      model,
+  const answers = createTextbookRenderModel(exchange, "answers");
+  const passes = [];
+  for (let offset = 0; offset < model.sections.length; offset += 8) {
+    const selected = {
+      ...model,
+      sections: model.sections.slice(offset, offset + 8),
+    };
+    const recallProbes = recallMeasurementModel(answers, selected);
+    const { sizing, batches } = dialogueMeasurementPasses(
+      dialogueMeasurementModel(wholeModel, selected),
+      selected,
       recallProbes,
     );
-  assertRecoveryMeasurementBudget(sizingModel, recallProbes);
+    assertRecoveryMeasurementBudget(sizing, recallProbes);
+    passes.push({ selected, sizing, batches, recallProbes });
+  }
   if (
     continuesTextbookSection(
       wholeModel.sections[input.sectionIndices[0] - 1],
@@ -622,46 +667,49 @@ async function renderChunk(
   try {
     input.onProgress?.("measuring");
     // Sibling lessons that do not fit beside this chunk bound the unit font first.
-    const dialogueCeilingsPt = await measureDialogueCeilings(
-      dialogueBatches,
-      async (batch, plan) => {
-        await loadReady(
-          page,
-          textbookHtmlDocument(
-            model.title,
-            measurementHtml(batch, resolver),
-            bundle.fontCss,
-            bundle.katexCss,
-          ),
-        );
-        return page.evaluate(measureRecoveryDom, plan);
-      },
-    );
-    await loadReady(
-      page,
-      textbookHtmlDocument(
-        model.title,
-        measurementHtml(sizingModel, resolver) +
-          recallMeasurementHtml(recallProbes, resolver),
-        bundle.fontCss,
-        bundle.katexCss,
-      ),
-    );
-    const recoveryMeasurements = await page.evaluate(measureRecoveryDom, {
-      ...recoveryMeasurePlan(sizingModel, input.firstPhysicalPageIndex),
-      dialogueCeilingsPt,
-    });
-    applyRecoveryMeasurements(model, recoveryMeasurements);
-    await loadReady(
-      page,
-      textbookHtmlDocument(
-        model.title,
-        measurementHtml(model, resolver),
-        bundle.fontCss,
-        bundle.katexCss,
-      ),
-    );
-    const measured = await measure(page);
+    const measured: BlockMeasurement[] = [];
+    for (const { selected, sizing, batches, recallProbes } of passes) {
+      const dialogueCeilingsPt = await measureDialogueCeilings(
+        batches,
+        async (batch, plan) => {
+          await loadReady(
+            page,
+            textbookHtmlDocument(
+              model.title,
+              measurementHtml(batch, resolver),
+              bundle.fontCss,
+              bundle.katexCss,
+            ),
+          );
+          return page.evaluate(measureRecoveryDom, plan);
+        },
+      );
+      await loadReady(
+        page,
+        textbookHtmlDocument(
+          model.title,
+          measurementHtml(sizing, resolver) +
+            recallMeasurementHtml(recallProbes, resolver),
+          bundle.fontCss,
+          bundle.katexCss,
+        ),
+      );
+      const recoveryMeasurements = await page.evaluate(measureRecoveryDom, {
+        ...recoveryMeasurePlan(sizing, input.firstPhysicalPageIndex),
+        dialogueCeilingsPt,
+      });
+      applyRecoveryMeasurements(selected, recoveryMeasurements);
+      await loadReady(
+        page,
+        textbookHtmlDocument(
+          model.title,
+          measurementHtml(selected, resolver, pageFlow),
+          bundle.fontCss,
+          bundle.katexCss,
+        ),
+      );
+      measured.push(...(await measure(page)));
+    }
     input.onProgress?.("layout");
     const includeCover =
       input.sectionIndices[0] === 0 &&
@@ -680,6 +728,7 @@ async function renderChunk(
         previousTemplateKey:
           wholeModel.sections[input.sectionIndices[0] - 1]?.templateKey,
         maxPages: input.maxPages ?? 32,
+        pageFlow,
       },
     );
     // Writing-space alignment is a student layout constraint, not answer padding.
@@ -739,6 +788,9 @@ async function renderChunk(
         pages: layout.pages,
         pageMap: layout.pageMap,
         nextPhysicalPageIndex: layout.nextPhysicalPageIndex,
+        ...(layout.pageFlowDecisions
+          ? { pageFlowDecisions: layout.pageFlowDecisions }
+          : {}),
       };
     input.onProgress?.("pdf");
     const pdf = await page.pdf({
@@ -790,6 +842,9 @@ async function renderChunk(
       issues: [...integrityIssues, ...layout.issues],
       artifactHash: sha256(pdf),
       nextPhysicalPageIndex: layout.nextPhysicalPageIndex,
+      ...(layout.pageFlowDecisions
+        ? { pageFlowDecisions: layout.pageFlowDecisions }
+        : {}),
       metrics: {
         elapsedMs: performance.now() - started,
         htmlBytes: Buffer.byteLength(html),
@@ -964,6 +1019,7 @@ export async function mergeTextbookPdfVolumes(
 export function planTextbookChunks(
   exchange: TextbookExchange,
   maximumSections = 4,
+  pageFlow = textbookPageFlowForEdition(exchange),
 ): number[][] {
   if (
     !Number.isSafeInteger(maximumSections) ||
@@ -975,7 +1031,10 @@ export function planTextbookChunks(
     result: number[][] = [];
   const chains: number[][] = [];
   sections.forEach((section, i) => {
-    if (continuesTextbookSection(sections[i - 1], section)) {
+    if (
+      continuesTextbookSection(sections[i - 1], section) ||
+      (pageFlow && shareAutomaticLessonChunk(sections[i - 1], section))
+    ) {
       chains.at(-1)!.push(i);
     } else {
       chains.push([i]);
@@ -983,15 +1042,15 @@ export function planTextbookChunks(
   });
   let group: number[] = [];
   for (const chain of chains) {
-    if (chain.length > 8)
+    const automaticLesson = chain.some((i) =>
+      sections[i].templateKey.startsWith("auto-lesson"),
+    );
+    if (chain.length > 8 && !(pageFlow && automaticLesson))
       throw new Error(
         "CHUNK_CONTINUATION: split a chain of more than eight continued sections in the manuscript",
       );
     // Each automatic lesson includes several recall forms and needs its own
     // bounded render job. Manual continuation chains remain together.
-    const automaticLesson = chain.some((i) =>
-      sections[i].templateKey.startsWith("auto-lesson"),
-    );
     if (
       group.length &&
       (automaticLesson || group.length + chain.length > maximumSections)

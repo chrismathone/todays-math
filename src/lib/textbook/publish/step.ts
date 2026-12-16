@@ -243,6 +243,17 @@ export async function runNextStep(
     );
     return report();
   }
+  if (
+    access.rendererVersion !== deps.renderer.rendererVersion ||
+    access.templateVersion !== deps.renderer.templateVersion
+  ) {
+    await abandon(
+      db,
+      request,
+      "조판기가 바뀌었습니다. 발행을 다시 시작해 주세요.",
+    );
+    return report();
+  }
 
   const steps = await loadSteps(db, actor.id, requestId);
   // 진단에 막는 사유가 있으면 더 조판하지 않는다 — 원고를 고쳐 다시 예약한다

@@ -86,7 +86,8 @@ export async function solutionsPreview(
           const original = saved.get(entry.itemId);
           return (
             original?.physicalPageIndex !== entry.physicalPageIndex ||
-            original.printedPageLabel !== entry.printedPageLabel
+            original.printedPageLabel !== entry.printedPageLabel ||
+            original.column !== entry.column
           );
         })
       )

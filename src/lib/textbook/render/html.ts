@@ -1,6 +1,7 @@
 import type { RenderBlock, TextbookRenderModel } from "./model";
 import type { TextbookPage } from "../layout/paginate";
 import { blockWidthMm } from "../layout/paginate";
+import { automaticLessonKey, inlineHeadingCandidate } from "../layout/pageFlow";
 import { escapeHtml as esc, renderTextbookMarkdown as md } from "./markdown";
 import {
   editorialBlock,
@@ -49,6 +50,7 @@ import {
 import {
   renderCoverHtml,
   renderHeadingHtml,
+  renderInlineHeadingHtml,
   renderUnitIntroHtml,
 } from "./blocks/front";
 import { renderProblemHtml } from "./blocks/problem";
@@ -273,6 +275,10 @@ export function renderPageHtml(
     ? `${esc(schoolLabel)} ${esc(model.config.displayCode)} <small> / ${esc(runningUnit)}</small>`
     : `${esc(model.config.displayCode)} · ${esc(model.title)}<small>${esc(page.unitTitle)}</small>`;
   const footerNumber = textbookFooterLabel(page, model);
+  const firstInline = page.blocks.findIndex(
+    (placement) => placement.inlineHeading,
+  );
+  const inlineBlocks = firstInline < 0 ? [] : page.blocks.slice(firstInline);
   const placementHtml = (
     p: TextbookPage["blocks"][number],
     offsetX = 0,
@@ -283,12 +289,22 @@ export function renderPageHtml(
     const blockSection = model.sections.find((s) =>
       s.blocks.some((b) => b.id === block.id),
     );
-    return `<div class="tb-block${p.continuation ? " tb-continuation" : ""}" data-template-key="${esc(templates.get(block.id) ?? "")}" data-block-id="${esc(block.id)}"${block.semantic ? ` data-activity="${esc(block.semantic.activity)}"` : ""}${p.itemId ? ` data-item-id="${esc(p.itemId)}"` : ""} style="left:${p.xMm - offsetX}mm;top:${p.yMm - offsetY}mm;width:${p.widthMm}mm;height:${p.heightMm}mm"><div class="tb-block-inner">${renderBlockHtml(editorialBlock(p.continuation ? { ...block, continuedPage: true } : block, blockSection), resources)}</div></div>`;
+    const inline = p.inlineHeading && block.kind === "heading";
+    const contentBlock =
+      p.continuation || (block.kind === "recall" && inlineBlocks.includes(p))
+        ? {
+            ...block,
+            ...(p.continuation ? { continuedPage: true } : {}),
+            ...(inlineBlocks.includes(p) ? { omitNameDate: true } : {}),
+          }
+        : block;
+    return `<div class="tb-block${p.continuation ? " tb-continuation" : ""}"${inline ? ' data-inline-activity-heading=""' : ""} data-template-key="${esc(templates.get(block.id) ?? "")}" data-block-id="${esc(block.id)}"${block.semantic ? ` data-activity="${esc(block.semantic.activity)}"` : ""}${p.itemId ? ` data-item-id="${esc(p.itemId)}"` : ""} style="left:${p.xMm - offsetX}mm;top:${p.yMm - offsetY}mm;width:${p.widthMm}mm;height:${p.heightMm}mm"><div class="tb-block-inner">${inline ? renderInlineHeadingHtml(block, stage) : renderBlockHtml(editorialBlock(contentBlock, blockSection), resources)}</div></div>`;
   };
   const bodyBlocks = page.blocks.filter(
     (placement) =>
       blocks.get(placement.blockId)?.kind !== "heading" ||
-      blocks.get(placement.blockId)?.afterLecture,
+      blocks.get(placement.blockId)?.afterLecture ||
+      placement.inlineHeading,
   );
   const headingPlacement = page.blocks.find(
     (placement) => blocks.get(placement.blockId)?.kind === "heading",
@@ -405,7 +421,8 @@ export function renderPageHtml(
           .filter(
             (placement) =>
               blocks.get(placement.blockId)?.kind === "heading" &&
-              !blocks.get(placement.blockId)?.afterLecture,
+              !blocks.get(placement.blockId)?.afterLecture &&
+              !placement.inlineHeading,
           )
           .map((placement) => placementHtml(placement))
           .join("") +
@@ -420,6 +437,7 @@ export function renderPageHtml(
 export function measurementHtml(
   model: TextbookRenderModel,
   resources: RenderResources,
+  pageFlow = false,
 ): string {
   return `<main class="tb-measure">${model.sections
     .flatMap((section) =>
@@ -440,7 +458,14 @@ export function measurementHtml(
           block.lectureCheck &&
           block.lectureCheck.ordinal > 1
             ? probe(true)
-            : "")
+            : "") +
+          (pageFlow &&
+          automaticLessonKey(section) &&
+          inlineHeadingCandidate(block)
+            ? `<div class="tb-measure-block" data-inline-heading-measure style="width:${blockWidthMm(model.config, block)}mm">${renderInlineHeadingHtml(block)}</div>`
+            : pageFlow && automaticLessonKey(section) && block.kind === "recall"
+              ? `<div class="tb-measure-block" data-inline-body-measure style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(editorialBlock({ ...block, omitNameDate: true }, section), resources)}</div>`
+              : "")
         );
       }),
     )

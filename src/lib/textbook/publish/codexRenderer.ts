@@ -13,6 +13,8 @@ import {
 import {
   TEXTBOOK_RENDERER_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
+  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+  textbookPageFlowEnabled,
 } from "../render/versions";
 import type { QrReadback, TextbookRenderer } from "./rendererAdapter";
 
@@ -57,7 +59,11 @@ function chunkCarry(value: unknown): ChunkCarry {
 
 export const codexRenderer: TextbookRenderer = {
   rendererVersion: TEXTBOOK_RENDERER_VERSION,
-  templateVersion: TEXTBOOK_TEMPLATE_VERSION,
+  get templateVersion() {
+    return textbookPageFlowEnabled()
+      ? TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION
+      : TEXTBOOK_TEMPLATE_VERSION;
+  },
 
   // 구획을 많이 묶을수록 걸음이 준다. 블록이 넘치면 덜 묶는다 — 한 구획씩으로도 넘치면 원고를 나눠야 한다
   planChunks(exchange) {

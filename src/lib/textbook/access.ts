@@ -27,6 +27,8 @@ export interface EditionAccessRow {
   ownerName: string;
   status: "draft" | "published" | "retired";
   revision: number;
+  rendererVersion: string;
+  templateVersion: string;
   structureRevision: number;
   label: string;
   ordinal: number;
@@ -65,6 +67,7 @@ export function editionReadScope(
 const EDITION_ACCESS_SQL = `
   SELECT e."id" AS "editionId", e."textbook_id" AS "bookId", t."user_id" AS "ownerId", o."name" AS "ownerName",
          e."status", e."revision", e."structure_revision" AS "structureRevision", e."label", e."ordinal",
+         e."renderer_version" AS "rendererVersion", e."template_version" AS "templateVersion",
          ${isoColumn(`e."published_at"`)} AS "publishedAt", e."manifest_hash" AS "manifestHash",
          t."visibility", t."shared_branch_id" AS "sharedBranchId", o."branch_id" AS "ownerBranchId",
          (o."deleted_at" IS NULL AND o."suspended_at" IS NULL AND o."approval_status" = 'approved') AS "ownerActive"
