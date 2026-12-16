@@ -43,6 +43,8 @@ export const m2DepthAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-lower-roots-compare-squared-card-counts": ["m3-01-01-c1", "m3-01-01-c5"],
+  "reasoning-m3-lower-roots-middle-distance-reading": ["m3-01-01-c9", "m3-01-01-c10"],
   "reasoning-m3-root-census": ["m3-01-01-c5", "m3-01-01-c8"],
   "reasoning-m3-sign-audit": ["m3-01-01-c10"],
   "reasoning-m3-largest-pair": ["m3-01-01-c9", "m3-01-01-c10"],

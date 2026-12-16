@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중3",
+    "familyIds": ["reasoning-m3-lower-roots-middle-distance-reading"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "c21d91ee73d4e98dbf4389de27f9e9867e35f602e83594dda35d62a7c63f961c",
+  "itemIds": ["exam-study:e68cd9ccebb9917955e1f3a93571db1e"]
+}
