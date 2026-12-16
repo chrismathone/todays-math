@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "familyKey": "mcq:중1:linked-inputs-for-two-equations",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "cdb649edd92f0ddc0a3a3c42a1fc82dd6d23ff3911f2c7d9cbcdb81410e1754b",
+      "proofDigest": "3b11c41e13b62597f5672274924b96dff8a00e89f96e9c3ae8f5ebc7463bcd2a",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$-1$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "첫 방정식의 해인 후보만 남긴 뒤, 처음 수에 지정된 값을 더하여 만든 다른 입력을 둘째 방정식에 대입한다. 두 방정식을 모두 확인하되 같은 수를 대입하는 것으로 혼동하지 않는다."
+      ]
+    },
+    "body": {
+      "unitId": "99086a79-6c0c-4a0f-9005-c3657b700303",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "방정식 가는 $(x-2)^2=9$이고, 방정식 나는 $(x-3)^2=4$이다. 보기의 수를 가의 $x$에 대입하고, 그 수에 $2$만큼 더한 값을 나의 $x$에 대입한다. 두 등식이 모두 참이 되는 처음 수는?\n\n① $3$\n② $-1$\n③ $5$\n④ $1$\n⑤ $-3$",
+      "answer": "②",
+      "solution": "가에 $x=-1$와 $x=5$를 넣으면 좌변은 각각 $(-1-2)^2=9$, $(5-2)^2=9$이다. 두 값 모두 우변 $9$과 같다. 나머지 보기 $3, 1, -3$를 넣으면 좌변은 차례로 $1, 1, 25$이므로 가의 해는 $-1$, $5$ 두 수만 남는다.\n\n처음 수 $-1$에 $2$만큼 더하면 나에 넣을 수는 $1$이다. 이 수를 대입하면 나의 좌변은 $(1-3)^2=4$이므로 우변과 같다. 처음 수 $5$에 $2$만큼 더하면 나에 넣을 수는 $7$이고, 좌변은 $(7-3)^2=16$이므로 우변과 다르다.\n\n따라서 두 대입에서 모두 등식이 참이 되게 하는 처음 수는 $-1$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "familyKey": "mcq:중1:area-equation-root-with-positive-remaining-sides",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "768b9fb45743be80f4b55d37b0fd0e1816c350a9252a2c32fc58fba60c32b408",
+      "proofDigest": "16a8c98db2224e65dcd244f63824a04bfff5541e363e0fc3bf87bd38e53ba760",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$4$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "후보를 넓이 방정식에 대입하면 두 음수의 곱도 목표 넓이와 같을 수 있다. 식의 양변이 같은 조건과 줄인 뒤 길이가 모두 양수여야 한다는 조건을 따로 확인한다."
+      ]
+    },
+    "body": {
+      "unitId": "99086a79-6c0c-4a0f-9005-c3657b700303",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "가로 $9\\,\\mathrm{cm}$, 세로 $7\\,\\mathrm{cm}$인 직사각형 종이의 두 변의 길이를 각각 $x\\,\\mathrm{cm}$씩 줄여 넓이가 $15\\,\\mathrm{cm}^2$인 새 직사각형을 만들려고 한다. 줄인 뒤의 두 변의 길이는 각각 양수여야 한다.\n\n방정식 $(9-x)(7-x)=15$의 해이면서 실제로 줄일 수 있는 길이를 나타내는 $x$의 값은?\n\n① $7$\n② $4$\n③ $5$\n④ $3$\n⑤ $12$",
+      "answer": "②",
+      "solution": "새 직사각형의 두 변은 $9-x$와 $7-x$이다. 방정식의 해인지 보려면 보기에 나온 수를 대입해 두 변의 식을 곱한 값이 $15$와 같은지 확인한다.\n\n$x=12$이면 두 식의 값은 각각 $-3$, $-5$이다. 곱은 $15$이므로 방정식의 해이지만 두 변의 길이가 모두 음수가 되어 실제로 줄일 수 있는 길이는 아니다. $x=7$이면 짧은 변이 $0$이 되어 넓이도 $0$이다.\n\n$x=5$과 $x=3$을 대입해 두 변의 식을 곱하면 각각 $8$와 $24$이므로 둘 다 방정식의 해가 아니다. $x=4$이면 두 변의 길이는 각각 $5\\,\\mathrm{cm}$, $3\\,\\mathrm{cm}$로 모두 양수이고, 두 값을 곱한 넓이는 $15\\,\\mathrm{cm}^2$이다. 따라서 실제로 줄일 수 있는 길이를 나타내는 $x$는 $4$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

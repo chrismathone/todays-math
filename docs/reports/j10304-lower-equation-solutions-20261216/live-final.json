@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T07:28:43.437Z",
+  "lesson": "J10304",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 24,
+    "pending": 0
+  },
+  "bankRowsCompared": 643,
+  "rowsByDifficulty": {
+    "연산": 66,
+    "기본": 288,
+    "심화상": 4,
+    "심화하": 49,
+    "응용": 209,
+    "심화중": 27
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 643,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+        "linkedInputs": true,
+        "validRectangleRoot": false
+      },
+      {
+        "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+        "linkedInputs": false,
+        "validRectangleRoot": true
+      }
+    ],
+    "matches": {
+      "linkedInputs": 0,
+      "validRectangleRoot": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:linked-inputs-for-two-equations",
+      "attempts": 1024,
+      "comparedTo": 643,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:area-equation-root-with-positive-remaining-sides",
+      "attempts": 1024,
+      "comparedTo": 643,
+      "hits": 0
+    }
+  ]
+}
