@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+      "generationDigest": "d93bcc1e612df62787e737ff982fcd940f895a7b622bee4789510b9eb29fb463",
+      "contentDigest": "8491218aa71f1ecb1352df9cf23042851ff640fc3051cbad21463832498c29ed",
+      "rowDigest": "7907f40d81fa5bccfa3e168bccd4adaa4d0798a13fb8e01873f41000f62fdda7",
+      "stockId": "reasoning:a6f627a6b1e40a82d50cfdd23a2e454347e736f540582be992980c0c096bbe5e"
+    },
+    {
+      "familyId": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+      "generationDigest": "5c590d838f8b2d025cf61ddb4deeb1fa24a9fafff4101251d2ca1c921fd3643a",
+      "contentDigest": "7c807c5736490c7476c64e5a15779e33f37465a179428e3a1e3ef73504fd379b",
+      "rowDigest": "32953d8be1e27ee4c7556a52ccfd19a18d772ad986fabec78f16f3a40b4d198e",
+      "stockId": "reasoning:1ea5d5a23641f827e934228d143149b4ee0ed2093ae08c0dcbff8d82da14fef0"
+    }
+  ],
+  "digest": "ffcec1bef06d5b21351a15ebb45b97810b4d848ac2ef6597899cdb142134b286"
+}

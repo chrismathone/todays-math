@@ -1,0 +1,184 @@
+[
+  {
+    "unitCode": "J20501",
+    "totalLessonRowsCompared": 345,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20504",
+    "totalLessonRowsCompared": 609,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 4
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20602",
+    "totalLessonRowsCompared": 370,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20701",
+    "totalLessonRowsCompared": 410,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20702",
+    "totalLessonRowsCompared": 502,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20703",
+    "totalLessonRowsCompared": 531,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20704",
+    "totalLessonRowsCompared": 509,
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-cancel-common-reading-offset",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-triangle-parallel-compare-endpoint-moves",
+        "variants": 36,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  }
+]
