@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LectureWatchTeacherWire } from "@/app/dev/lecture-watch-teacher-wire/LectureWatchTeacherWire";
+import LectureWatchTeacherWirePage from "@/app/dev/lecture-watch-teacher-wire/page.dev";
 import {
   LESSONS,
   STUDENTS,
@@ -9,6 +10,15 @@ import {
 } from "@/app/dev/lecture-watch-teacher-wire/fixture";
 
 describe("강의 시청 증빙 교사 Wire", () => {
+  it("개발 화면의 기본 주소는 원장님이 선택한 C안을 연다", async () => {
+    render(
+      await LectureWatchTeacherWirePage({ searchParams: Promise.resolve({}) }),
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "차시별 시청 명단" }),
+    ).toBeVisible();
+  });
+
   it.each([
     ["a", "반 × 차시 격자"],
     ["b", "학생별 시청 이력"],

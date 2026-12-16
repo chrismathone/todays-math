@@ -14,7 +14,7 @@ export default async function LectureWatchTeacherWirePage({
   const variants: readonly Variant[] = ["a", "b", "c", "d", "e"];
   return (
     <LectureWatchTeacherWire
-      variant={variants.find((key) => key === wire) ?? "a"}
+      variant={variants.find((key) => key === wire) ?? "c"}
     />
   );
 }

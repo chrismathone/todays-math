@@ -31,7 +31,7 @@
 | **D 진도 계획 달력** · 반 관리의 진도 계획 | 차시를 실제 기록한 날과 그 기한을 두 주 달력에 함께 표시한다. 날짜를 고르면 아래에 해당 차시 명단이 열린다. 수업 계획 우선·실제 진도일 보완·기한 미정이 달력에서 읽힌다. 폰은 주 단위의 날짜순 목록으로 접힌다. | 진도와 기한의 맥락을 읽기 좋지만 특정 학생을 찾으려면 날짜를 먼저 골라야 한다. 학생별 반복 미확인이나 같은 차시를 여러 반에서 비교하는 물음에 약하다. | 선택한 날짜의 진도 기록 패널에서 그 차시의 CSV 및 발행 값 미리보기. | 기존 반 계획 읽기 재사용 및 새 증빙 집계 조회 필요. 실제 진도 ID와 판본을 묶고, 기한의 근거를 서버에서 결정해 내려야 한다. |
 | **E 기존 진도 행** · 오늘 개념의 이번 주 진도 | 반 줄에 ‘기존 완주 표시’와 ‘시청 증빙 보기’를 두고 펼친 명단에서 현재 증빙을 읽는다. 기존 차시 상세 자리와 가까워 일상 확인이 가장 빠르다. 폰은 반 줄 아래에 차시 선택과 명단을 쌓는다. | 옛 값과 새 값의 인원이 왜 다른지 설명이 필요하다. 이 픽스처의 기존 배치를 반 한 개로 단순화했다. 한눈에 6차시 비교나 전체 학생 이력으로는 이어지기 어렵다. | 증빙을 펼친 반·차시에서 CSV 및 학생별 발행 값 미리보기. 기존 QR 내려받기와 위치를 분리한다. | 기존 반·최근 진도 조회는 재사용한다. 펼칠 때 권한 확인된 새 증빙 읽기 계약이 필요하다. 현재 보드의 완주 숫자만으로는 제공할 수 없다. |
 
-**추천은 C안이다.** 기본으로 연 어제 차시에서 12명 중 기한 내 완료 4명, 현재 증빙 없음 4명, 미확인 2분 이상 1명을 곧바로 확인한다. 현재 증빙 없음 4명은 기록 없음 2명·옛 기록만 1명·교체 전 완료 1명으로 서로 구별된다. 교사의 일상 질문 세 가지를 같은 진입점에서 해결하며, 390px에서도 데스크톱과 같은 질문에 답할 수 있다. Wire 선택과 후속 Hi-fi 확정은 원장님께 남긴다.
+**원장님이 Wire C안(차시별 시청 명단)을 선택했다.** 개발 화면의 기본 주소에서 C안을 연다. 어제 차시에서 12명 중 기한 내 완료 4명, 현재 증빙 없음 4명, 미확인 2분 이상 1명을 곧바로 확인한다. 현재 증빙 없음 4명은 기록 없음 2명·옛 기록만 1명·교체 전 완료 1명으로 서로 구별된다. 교사의 일상 질문 세 가지를 같은 진입점에서 해결하며, 390px에서도 같은 명단과 필터를 쓸 수 있다. 후속 Hi-fi 및 실제 제품 연결은 별도 검토 단계다.
 
 ## 픽스처와 발행 검토
 
@@ -49,11 +49,11 @@
 
 | 안 | 개발 화면 | PC 1280px | 폰 390px |
 | --- | --- | --- | --- |
-| A | [반 × 차시](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=a) | [a-1280.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/a-1280.png) | [a-390.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/a-390.png) |
-| B | [학생 이력](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=b) | [b-1280.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/b-1280.png) | [b-390.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/b-390.png) |
-| C | [차시 명단](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=c) | [c-1280.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/c-1280.png) | [c-390.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/c-390.png) |
-| D | [진도 달력](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=d) | [d-1280.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/d-1280.png) | [d-390.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/d-390.png) |
-| E | [기존 진도 행](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=e) | [e-1280.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/e-1280.png) | [e-390.png](/Users/bagsoseon/orca/workspaces/todays-math/watch-teacher-wire/docs/planning/tracks/reports/lecture-watch-teacher-wire-20261216/e-390.png) |
+| A | [반 × 차시](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=a) | [a-1280.png](lecture-watch-teacher-wire-20261216/a-1280.png) | [a-390.png](lecture-watch-teacher-wire-20261216/a-390.png) |
+| B | [학생 이력](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=b) | [b-1280.png](lecture-watch-teacher-wire-20261216/b-1280.png) | [b-390.png](lecture-watch-teacher-wire-20261216/b-390.png) |
+| C | [차시 명단](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=c) | [c-1280.png](lecture-watch-teacher-wire-20261216/c-1280.png) | [c-390.png](lecture-watch-teacher-wire-20261216/c-390.png) |
+| D | [진도 달력](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=d) | [d-1280.png](lecture-watch-teacher-wire-20261216/d-1280.png) | [d-390.png](lecture-watch-teacher-wire-20261216/d-390.png) |
+| E | [기존 진도 행](http://127.0.0.1:3216/dev/lecture-watch-teacher-wire?wire=e) | [e-1280.png](lecture-watch-teacher-wire-20261216/e-1280.png) | [e-390.png](lecture-watch-teacher-wire-20261216/e-390.png) |
 
 ## 확인 결과
 
