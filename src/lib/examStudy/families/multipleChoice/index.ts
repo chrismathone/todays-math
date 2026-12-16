@@ -87,6 +87,7 @@ import { M2_ADVANCED_ISOSCELES_MCQ } from "./m2AdvancedIsosceles";
 import { M2_UPPER_MCQ } from "./m2Upper";
 import { M2_EXPONENT_MEDIUM_STRATEGIES_MCQ } from "./m2ExponentMediumStrategies";
 import { M3_REAL_NUMBERS_MEDIUM_STRATEGIES_MCQ } from "./m3RealNumbersMediumStrategies";
+import { M3_REAL_NUMBERS_LOWER_STRATEGIES_MCQ } from "./m3RealNumbersLowerStrategies";
 import { M3_ALGEBRA_MCQ } from "./m3Algebra";
 import { M3_FACTORIZATION_MEDIUM_STRATEGIES_MCQ } from "./m3FactorizationMediumStrategies";
 import { M3_FACTORIZATION_APPLICATIONS_MEDIUM_STRATEGIES_MCQ } from "./m3FactorizationApplicationsMediumStrategies";
@@ -209,6 +210,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_ADVANCED_ISOSCELES_MCQ,
   ...M3_ALGEBRA_MCQ,
   ...M3_REAL_NUMBERS_MEDIUM_STRATEGIES_MCQ,
+  ...M3_REAL_NUMBERS_LOWER_STRATEGIES_MCQ,
   ...M3_FINAL_MCQ,
   ...M3_FACTORIZATION_APPLICATIONS_MEDIUM_STRATEGIES_MCQ,
   ...M3_FACTORIZATION_MEDIUM_STRATEGIES_MCQ,

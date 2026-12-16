@@ -1,0 +1,427 @@
+{
+  "base": "ef3827ef4",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "3a1e74b48bbed964580b45394aee51702ab891cda19f2855dd72e3eb3fcd37e1",
+      "bytes": 195331
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "f0f4291dcf1a03b195189af56193772aa72e7b17967773d1338cb1e90dbd21b8",
+      "bytes": 196291
+    },
+    "reviewedStock": {
+      "count": 579,
+      "sha256": "045372938b00cf2be0ad370b6439af98e8fe8a79d8b0982edfb0c3b5aa7a7575",
+      "bytes": 193389
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "8a9f4a942a1873c4a5b902d8e7549ee001b3f598953a31ebac0f4eea0272ef2e",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "62ba0d01a156581a35ab21e1f904bde8e25a9be0f32e5d08b913b8e35120308e",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "21be41dae1a012f4474e8662ec3b1adb028c287a9b58799325ad4654205e7704",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "c1b187a38bef4863c1657dd79adda23ec07195d6f1be54366b4a00a74699fad3",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "2f17d3a4370de701f678dee5e0b6734b0cd73c00ab78c2c70b112c045ac5f159",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "45d938f3906a6d740158d1aa7f3c9ae060f2b7cdf7bb7b135379201c89269481",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "ecbc03041383a74ba34e7fd6f03c6790dee7250b70b371cc43a53514c948211b",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "002709fa885b84dfac165632937a2f151665b66e0e5c6dd6a577b9d5760b68f3",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "9c4c3f2303cce827e998dc249816d699e4c86f83be596a4305830fd13cbc17a8",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "467f1379f88aa814ebbf59d8029ce95d86138e3e5c26c396f9744df9dd53b175",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "2ca476fd89404b8bad8f19e2068d51fac889e1d40bd8b35d017898625463f507",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "b1f19d8d120292aec3a469336d1360170c96f614cf44719440e8e88bab3afe46",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "83155e602dd9dd94675292073a4c5acdf41a57f0ed1b4e9e8215ee83264e8f14",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "aa6483469a616abd2464e36fd94a629fae6cd9dc1e257353e7513ca93403d8f5",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "5d71952734680c640ea75997f5668df991300ce0cf059a540f8e2e2a72a0f875",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "fd932b4a52758d441d91394a8eee09f039bd364178b8aa404e24684097a12402",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "792e2744c76b73e2c29da928d8b3346a2f3e656ab3f587047b07a02f29f7032f",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "ffecb0c84ff5ed16a3e62888cfa59e65d0b9a6b76cbbd596a5d7600143cf72e7",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "47ba79f2d8f49fb0597f7544c9ea07ef7b8f776a9ffd88a6bfb9651fc7d65bb0",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "6b2aa6a46eb299b83a93b06fd80905045df56dd60faefa3283fa938e655a9e35",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "8c1e13b98065671331809dbb62f73e4bbcad167d3c43155ccd2d55b875f0882e",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "5b98c04a4a203dacdb55fe9933024d5a525051269474b679537de404ef6762e1",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "dffa5d3bb128226b372ed5c06aea9c61aea040113ac430fb291eed785eea824c",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "0679263ad2965ffbe5d7cf1a4194cb51e18fca14ecd7b2e9f3508ff1f709d0d7",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "legacy:mid:3-1|무리수와 실수|08": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "ea9622012e07b3cac4d9f2d94853f3978b2b0874f8ac8dd7508922e6d3e5e936",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "b8dbf5a3bb5471830580bd790d3f1d360240ec0c052db656b6fd4900d6d786c3",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "3772e9343b93ff6d028497faab7490b0e1e9df9b506a0c5fe0ba02274218820e",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "d3f1116363fa43c0ec1d3bde3b5877456957f41da115258c2a0ac1edb8895400",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "a4984f4a25d801a13b8b05e6b3e1ebd03395452ea49b7a40990bfd4c5609c8cf",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "1b9f507f9ed6551b02515578858329eb9025b069d1eb5766ecb3fc19086f5daf",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "ecea4c53a295c1e1722c8282403a397c92c67c1626b8bc3160c67c3801a480f9",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "373c8c2fa72a6d6ba5990a6f1e0673f3317feded4c932347080ba292ce96a95d",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "1ef34a8de4f6df03064632fe99fe8226e1a6b0c9dcc77da54f7b04c20dd61136",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "db98575ac9b476a0b47642bf810cd7436736f388c17446207e8e0ca0be8b100d",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "35e3d6606af494ef7b8d31309868fa00110172c1bad0f900c2cbaba7e52a4bf9",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "aa3029dafd2962eac0128b0099f5adefe74a6fdb84c33f1c7806159aef74e2e7",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "6ed4e5de30a6714c29c2abe88d9c4f49c3b9be17b2abcab515f230266424eee5",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "bd22bb316b0b4d7272b162a3d958248a7d705ca1eb52c5b057ffe3a0a996803b",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "f3ca99b6a4ad90cefcb924a29bf4ca4f90f9588c9aa29d05e7b864a6bf502151",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "fdb57c3f13ee2691c283680299644d685429795f96fe48529f8a9eefda1e39f9",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "24f8bf8aee2e97e4a850e732bca1a2a22b4defb079bd78f3cd5711206cb409f5",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "656f2a4bfc4a95efc0a205b76a70096cd481137f1af95775a7d36c25786b2b14",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "20c9c9848bd697f5b4774f1a6e846351a5ff8b21f06b75f2ab7eb0b9f587f504",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "a75f4b8fbcc7f2d28fcbb62153f5ab16b9a52807ba31acb3e14fa8c065e1959d",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "65d6993a8b73468c5f1a679a1df7c6e59204a49540549acb80415c7a0cc4c47d",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "3fbaa1fe7f6fd73879a7cd39fd75da145baa4efa0e3276bf37f114073378cf1d",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "4a65b63f5a5c3c62722201e018874dfa52b12de4a77905e971405b64c4594d83",
+          "familyCounts": {
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 4,
+            "mcq:중3:rank-equal-square-gain-root-gaps": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "a051bc07e293268495e6639acfff48bf93a4596ca867c38f3efd7b401305e17d",
+          "familyCounts": {
+            "mcq:중3:rank-equal-square-gain-root-gaps": 4,
+            "mcq:중3:rational-decimal-from-alternating-digit-streams": 3,
+            "legacy:mid:3-1|무리수와 실수|08": 3
+          }
+        }
+      }
+    }
+  }
+}
