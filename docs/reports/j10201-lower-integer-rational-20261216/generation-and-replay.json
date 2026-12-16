@@ -1,0 +1,427 @@
+{
+  "base": "52bff0bdc",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "1c569d25bf26f7638c88f836d7d6ba946188e6b0a59fa19e0e818d8aa4152a69",
+      "bytes": 197475
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "f244d0ff5890eb950000b6c4a84a6aca2d01d84d7db85cbdb830f3724042e624",
+      "bytes": 198435
+    },
+    "reviewedStock": {
+      "count": 583,
+      "sha256": "d08fadeec6993e0a10e8cfff29e99137a5fc17ab700f810e7e4deba23d17b776",
+      "bytes": 194725
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "1d862f4f3dd7a1544a35d5e01560c00f493c2a82239d9a28a160fc99a538882a",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "c4979b31c48f728f2b3f080d11f825f929dd68aac411dddf5761e79069b673be",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "0207aeb302c687e251c3363c5fe511cc74180f9961fd0b7fdccbe45dfa6cada2",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "57a117fa5295654bb47535639f034392c176e96b0c22b0d28890497580d1c46a",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "01cb673735a52131a0681e65c58bfab221a093a94e2931c9421f77cc9d0353e0",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "828141d26b1586ba5708bc5b42628d782b7579b062ff166bc30e85f49335578f",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "5e230f696ffecd1d4677b2e6a4786086085091684535aaaa21208bec3bd72577",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "21d643c69b02f74af1c4570a2d3a3240a85b5f2e5102a804d63af767ef282e63",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "ce6fe88ce4c9edb2255352098a6c602c442046c23b994c488672d734b05051e3",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "29955e6397050cf8fcd7a936db71df811590bb8a368acf2f143550bd1e76da43",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "b5666fc7c5b854694c28f26d3bd35a84a59e168193be7c8ea019e843416fe8e4",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "833a5d2c466fdd29f5fd06dd37a8939637c4225137740f6c4c3c935ef6f9f716",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "4870a92d3cca1ac4922de5be0dd5a2d7e352ac53d4ad50ae27d8ee9ec1db18e1",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "ff6ac09b447df87a2f8eac1d5bf85d15407719a6b1df8a7e9f20260c10fed8cc",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "f59edc2da4678411483d79a78b24dfb15ea417d60171a96a994d85c55b12ba19",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "b6903d5ddad4660bbd9bbd1549b54a8f7f00913513be40ff76abe80e1043f15e",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "ba4c7be38ec9e32b73b177581741df2acde2d3b7de9a52434f4c6334ab1e3550",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "8f7a3d256b0de7aacb013263e47274b1b03a448ac543f1c918fb2aaa446b0ab7",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "1607c8274fcceffe26b8897c90e8147087767b6c320b9a5afb10585e20d799d0",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "611621e6eb333499e67e4751ae0ace0b89db43f87263fbef9702325061023fbb",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "050436efcda715f965be93bfd18788cb74a919a7dfab81dbf552c7de9b755d87",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "f58f2f94fabea1f401917618afa22462116db916ee5c9b4c9b18a2496363b3ec",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "f7a5696bf6fb94ac4c41036e9388783ff4cb700065ceba2f4dbe5322549691e1",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "2ad1bfab93be37f25be6126813ed4d4aa0e6e5c0bd6421ace019ffc7678d1b89",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "39905550e1d34e27fd542c581491124ac96dda0932b89694c7423836f1c70c9a",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "d7974cbfcf32ed0eb234f828e175966d16bffa163812d60856a157bbf9b95ece",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "b119700f3aaace4f55b0f9170030764a08451aead88bbac2d4569caa0b008624",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "6828a37e42a7219ff466148dc540814955b6718104d5a127ab0a9f1446d2e597",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "3a7d02135eddd5d2b29f49c2a91ea07413865948ed814023c65495adc857843f",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "8afc4882804a5899207582d5f7cb4da9e4b0abacd6210628ba8223eda1ba25c2",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "414974cee9f3faad55f83571e9f9c2118bb5e33432b610907600195c166b0643",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "b6a4974badcc95e4ab6980ef0cb090e6dc4222d24b7472bae35be919dde5cd1c",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "4948b1c5ec1e497447b76e432024df5a0d7a41446af80fe811ee0e4f0724b59e",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "ca9f83abcfd211b59770b72b52f1e61c458c2b942a54da23eeb998922d4f74dc",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "64fe2e9e84316ff3dc949d47e1c0505b193e8b6785e5a896696531aef36358a2",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "902a1962eac0c2e061e85e4c716348e93ed187d15526f252913a7c7d99d73421",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "504b12a89d025951df4b3ac9e7f687c459b88cd7943f401097d396358822a207",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "814a9e4b38e50dd1aa18012f4bb4f369780f87fbcda29d09f8fb40270118fc97",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "1fb0e18f350644de9ab2cf7f24b3b2b8cd8070015e1a4e0c330cc0de1ef69b06",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "1c29358ca1e64ccd9ff580cc7242b16848039ef34976c007ba20469827ec5668",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "b2125645e167a202d91fbe1bcd06185821fd49657135705319afceb183354599",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "9478e66d5f347d691d9b24fcf9ff8446d5f7f7b5df8d066aa3a6044d78723008",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "2163629e4c0d3d5c0a32dde17a4723d0d2410d3ca2167e98811ccb6cfb1d3b75",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "d1893a72a055744a2223709f4aa02d3a7335a1b78b825aad9a417822a1202c95",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "327aae037f76407bfd8bca2be5e0a5ec6dc4e8ed2f982dbf574774a0df0239ea",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 4,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "705a91d9773ae0a9e9f7b13fc2494293a557e0444c5d6fad0712ef6c5bf64ccc",
+          "familyCounts": {
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "5d423dbd1bb1a04123692805964bdce7f1b64ff0021f6edbcf5e23b44831f180",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "005c4432adcb1118653727d7b8a3f7e9aa74907c68e50cb49c320833e86d3f4e",
+          "familyCounts": {
+            "mcq:중1:hidden-sign-count-from-absolute-value-record": 4,
+            "mcq:중1:zero-count-from-opposite-sign-conventions": 3,
+            "legacy:mid:1-1|정수와 유리수|14": 3
+          }
+        }
+      }
+    }
+  }
+}

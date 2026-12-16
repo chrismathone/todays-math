@@ -1,0 +1,71 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "\\dfrac{8}{3}",
+      "\\dfrac{33}{3}",
+      "\\dfrac{7}{3}",
+      "1",
+      "2",
+      "5",
+      "13",
+      "\\dfrac{4}{3}",
+      "\\dfrac{7}{3}",
+      "\\dfrac{8}{3}",
+      "\\dfrac{33}{3}",
+      "0",
+      "6",
+      "3",
+      "4",
+      "6",
+      "2",
+      "5"
+    ],
+    "solutionMath": [
+      "0",
+      "0",
+      "0",
+      "\\dfrac{33}{3}",
+      "11",
+      "\\dfrac{8}{3},\\ \\dfrac{7}{3}",
+      "2",
+      "\\dfrac{4}{3}",
+      "6-2=4"
+    ],
+    "questionText": "카드마다 서로 다른 유리수가 하나씩 적혀 있다. 각 카드에 적힌 수의 절댓값을 빠짐없이 기록했더니 다음과 같았다.\n83\\displaystyle \\dfrac{8}{3}38​, 333\\displaystyle \\dfrac{33}{3}333​, 73\\displaystyle \\dfrac{7}{3}37​, 1\\displaystyle 11, 2\\displaystyle 22, 5\\displaystyle 55, 13\\displaystyle 1313, 43\\displaystyle \\dfrac{4}{3}34​, 73\\displaystyle \\dfrac{7}{3}37​, 83\\displaystyle \\dfrac{8}{3}38​, 333\\displaystyle \\dfrac{33}{3}333​, 0\\displaystyle 00.\n절댓값이 한 번만 기록된 카드 중 정수가 아닌 유리수가 적힌 카드는 양수 카드이다. 원래 카드에서 음수가 6\\displaystyle 66개일 때, 그중 음의 정수가 적힌 카드는 몇 장인가?①3\\displaystyle 33②4\\displaystyle 44③6\\displaystyle 66④2\\displaystyle 22⑤5\\displaystyle 55",
+    "printedChoices": [
+      "①3\\displaystyle 33",
+      "②4\\displaystyle 44",
+      "③6\\displaystyle 66",
+      "④2\\displaystyle 22",
+      "⑤5\\displaystyle 55"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "15",
+      "0",
+      "7",
+      "2",
+      "4",
+      "6",
+      "2",
+      "9",
+      "1",
+      "4"
+    ],
+    "solutionMath": [
+      "7",
+      "4",
+      "2",
+      "15-(7+4+2)=2"
+    ],
+    "questionText": "갑과 을이 같은 15\\displaystyle 1515곳의 높이를 같은 기준 높이와 비교하여 기록했다. 두 사람 모두 높이 차의 크기는 같은 단위로 적었다. 갑은 기준보다 높은 곳에 양의 부호를, 낮은 곳에 음의 부호를 붙였다. 을은 기준보다 낮은 곳에 양의 부호를, 높은 곳에 음의 부호를 붙였다. 기준과 같은 높이는 두 사람 모두 0\\displaystyle 00⁠으로 적었다.\n갑의 기록에서 양의 유리수는 7\\displaystyle 77개, 정수가 아닌 음의 유리수는 2\\displaystyle 22개이다. 을의 기록에서 자연수는 4\\displaystyle 44개이다. 기준과 높이가 같은 곳은 몇 곳인가?①6\\displaystyle 66②2\\displaystyle 22③9\\displaystyle 99④1\\displaystyle 11⑤4\\displaystyle 44",
+    "printedChoices": [
+      "①6\\displaystyle 66",
+      "②2\\displaystyle 22",
+      "③9\\displaystyle 99",
+      "④1\\displaystyle 11",
+      "⑤4\\displaystyle 44"
+    ]
+  }
+]

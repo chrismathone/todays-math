@@ -1,0 +1,23 @@
+{
+  "releaseCount": 583,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 26,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 916,
+  "comparisons": 1875968,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:hidden-sign-count-from-absolute-value-record",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:zero-count-from-opposite-sign-conventions",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 144,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}
