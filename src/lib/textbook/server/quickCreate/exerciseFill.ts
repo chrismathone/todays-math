@@ -6,6 +6,7 @@ import type {
   TextbookExchange,
   TextbookItem,
 } from "@/contracts/textbookExchange.contract";
+import type { QuickCreateResult } from "@/contracts/textbookQuickCreate.contract";
 import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import {
@@ -24,6 +25,7 @@ import type { FrozenAsset } from "../../snapshotFromProblem";
 import { assetPackagePath } from "../exchange";
 import { EDITION_MAX_ASSETS } from "../blobs";
 import { CAPTURE_MAX_FIGURE_BYTES, EDITION_MAX_ITEMS } from "../items";
+import type { TextbookSql } from "../sql";
 import { SECTION_MAX_BYTES } from "../sections";
 import { referenceActivityBlocks } from "../quickCreateRecovery";
 import type {
@@ -416,17 +418,11 @@ function supplyShortPages(
 export async function measureExerciseFill(
   ctx: QuickCreateAssembly,
   base: TextbookExchange,
+  sql: TextbookSql,
+  baseStats: NonNullable<QuickCreateResult["pageFill"]>,
 ) {
   const fill = ctx.exerciseFill!;
-  const stats = {
-    targetProblemCount: ctx.units.length * ctx.input.problemCountPerUnit,
-    baseProblemCount: ctx.items.filter(
-      (item) => !item.snapshot.payload.lectureCheck,
-    ).length,
-    addedProblemCount: 0,
-    supplyShortPages: 0,
-    measured: false,
-  };
+  const stats = { ...baseStats };
   const none = { stats, exchange: undefined };
   const capacity = EDITION_MAX_ITEMS - base.items.length;
   if (!fill.anchors.length || fill.signal.aborted || capacity <= 0) return none;
@@ -435,7 +431,7 @@ export async function measureExerciseFill(
   const trial = addProposals(ctx, base, proposals, true);
   const expanded = withMeasurementQrs(trial.exchange);
   const groups = projectProposals(original, expanded, proposals);
-  const readSaved = editionAssetReader(ctx.tx, base.edition.editionId);
+  const readSaved = editionAssetReader(sql, base.edition.editionId);
   const cached = new Map<string, Promise<Uint8Array>>();
   const readAsset = (id: string) => {
     const previous = cached.get(id);

@@ -4,6 +4,7 @@ import type { TextbookPage } from "../layout/paginate";
 import type { QrPixelCheck, QrPlacement } from "../render/qrVerify.server";
 import {
   createTextbookSpreadPdf,
+  TEXTBOOK_CHUNK_MAX_MANUSCRIPT_BLOCKS,
   mergeTextbookPdfs,
   planTextbookChunks,
   renderSolutionsPdf,
@@ -13,7 +14,7 @@ import {
 import {
   TEXTBOOK_RENDERER_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
-  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+  TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
   textbookPageFlowEnabled,
 } from "../render/versions";
 import type { QrReadback, TextbookRenderer } from "./rendererAdapter";
@@ -34,9 +35,6 @@ interface MergedCarry {
   qrPlacements: QrPlacement[];
   artifactHash: string;
 }
-
-/** 조각 하나의 원고 블록 수 — 조판기의 한도(600)보다 넉넉히 작게 */
-const CHUNK_MAX_BLOCKS = 300;
 
 const readback = (check: QrPixelCheck): QrReadback => ({
   qrTargetId: check.qrTargetId,
@@ -61,7 +59,7 @@ export const codexRenderer: TextbookRenderer = {
   rendererVersion: TEXTBOOK_RENDERER_VERSION,
   get templateVersion() {
     return textbookPageFlowEnabled()
-      ? TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION
+      ? TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION
       : TEXTBOOK_TEMPLATE_VERSION;
   },
 
@@ -76,7 +74,7 @@ export const codexRenderer: TextbookRenderer = {
         plan.every(
           (chunk) =>
             chunk.reduce((sum, index) => sum + blocks[index]!, 0) <=
-            CHUNK_MAX_BLOCKS,
+            TEXTBOOK_CHUNK_MAX_MANUSCRIPT_BLOCKS,
         )
       )
         return plan;

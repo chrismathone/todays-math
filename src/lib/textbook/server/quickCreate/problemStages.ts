@@ -357,66 +357,69 @@ export async function appendProblemStages(
   }
   const fill = ctx.exerciseFill;
   if (!fill) return;
-  const loadCandidateFigure: typeof deps.loadFigure = async (url) => {
-    if (fill.signal.aborted) return null;
-    let onAbort = () => {};
-    try {
-      const aborted = new Promise<null>((resolve) => {
-        onAbort = () => resolve(null);
-        fill.signal.addEventListener("abort", onAbort, { once: true });
-      });
-      return await Promise.race([deps.loadFigure(url), aborted]);
-    } catch {
-      return null;
-    } finally {
-      fill.signal.removeEventListener("abort", onAbort);
-    }
-  };
   for (const [index, anchorItemId] of anchors)
     fill.anchors.push({ unitId: unit.id, stage: stages[index], anchorItemId });
 
-  for (const offer of additionalLessonGroups(
-    ordered.filter(({ id }) => !failed.has(id)),
-    activities,
-    QUICK_CREATE_DIFFICULTIES[input.difficulty],
-    plan.selected,
-  )) {
-    if (fill.signal.aborted) break;
-    const snapshots: CapturedSnapshot[] = [];
-    for (const row of offer.rows) {
-      if (failed.has(row.id) || fill.signal.aborted) break;
-      let snapshot = captures.get(row.id);
-      if (!snapshot) {
-        const result = await captureProblemSnapshot(row, loadCandidateFigure);
-        if (!result.ok) {
-          failed.add(row.id);
-          break;
-        }
-        snapshot = result.snapshot;
-        captures.set(row.id, snapshot);
+  fill.prepareOffers.push(async () => {
+    const loadCandidateFigure: typeof deps.loadFigure = async (url) => {
+      if (fill.signal.aborted) return null;
+      let onAbort = () => {};
+      try {
+        const aborted = new Promise<null>((resolve) => {
+          onAbort = () => resolve(null);
+          fill.signal.addEventListener("abort", onAbort, { once: true });
+        });
+        return await Promise.race([deps.loadFigure(url), aborted]);
+      } catch {
+        return null;
+      } finally {
+        fill.signal.removeEventListener("abort", onAbort);
       }
-      snapshots.push(snapshot);
-    }
-    if (snapshots.length !== offer.rows.length) continue;
-    const figures = snapshots
-      .flatMap((snapshot) => snapshot.assets)
-      .filter(
-        ({ assetId }) => !assets.has(assetId) && !fill.assetSizes.has(assetId),
+    };
+    for (const offer of additionalLessonGroups(
+      ordered.filter(({ id }) => !failed.has(id)),
+      activities,
+      QUICK_CREATE_DIFFICULTIES[input.difficulty],
+      plan.selected,
+    )) {
+      if (fill.signal.aborted) break;
+      const snapshots: CapturedSnapshot[] = [];
+      for (const row of offer.rows) {
+        if (failed.has(row.id) || fill.signal.aborted) break;
+        let snapshot = captures.get(row.id);
+        if (!snapshot) {
+          const result = await captureProblemSnapshot(row, loadCandidateFigure);
+          if (!result.ok) {
+            failed.add(row.id);
+            break;
+          }
+          snapshot = result.snapshot;
+          captures.set(row.id, snapshot);
+        }
+        snapshots.push(snapshot);
+      }
+      if (snapshots.length !== offer.rows.length) continue;
+      const figures = snapshots
+        .flatMap((snapshot) => snapshot.assets)
+        .filter(
+          ({ assetId }) =>
+            !assets.has(assetId) && !fill.assetSizes.has(assetId),
+        );
+      const size = figures.reduce(
+        (sum, asset) => sum + asset.bytes.byteLength,
+        0,
       );
-    const size = figures.reduce(
-      (sum, asset) => sum + asset.bytes.byteLength,
-      0,
-    );
-    if (fill.assetBytes + size > CAPTURE_MAX_FIGURE_BYTES) continue;
-    for (const asset of figures)
-      fill.assetSizes.set(asset.assetId, asset.bytes.byteLength);
-    fill.assetBytes += size;
-    fill.offers.push({
-      unitId: unit.id,
-      stage: stages[offer.index],
-      anchorItemId: anchors.get(offer.index)!,
-      keys: offer.keys.map((key) => `${unit.id}:${key}`),
-      snapshots,
-    });
-  }
+      if (fill.assetBytes + size > CAPTURE_MAX_FIGURE_BYTES) continue;
+      for (const asset of figures)
+        fill.assetSizes.set(asset.assetId, asset.bytes.byteLength);
+      fill.assetBytes += size;
+      fill.offers.push({
+        unitId: unit.id,
+        stage: stages[offer.index],
+        anchorItemId: anchors.get(offer.index)!,
+        keys: offer.keys.map((key) => `${unit.id}:${key}`),
+        snapshots,
+      });
+    }
+  });
 }

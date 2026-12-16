@@ -18,8 +18,67 @@ export interface RecoveryMeasurePlan {
   dialogueBottomMm: number;
   /** Largest unit font already allowed by sibling lessons measured in earlier bounded passes. */
   dialogueCeilingsPt?: Record<string, number>;
+  memoryHeadingFloorsMm?: Record<string, number>;
   sourceQuestionGroups?: Array<{ ids: string[]; alignPrompt: boolean }>;
 }
+function memoryHeadingGroup(
+  block: TextbookRenderModel["sections"][number]["blocks"][number],
+) {
+  if (
+    block.kind === "heading" &&
+    ["conceptStudy", "clozeRecall", "sentenceRecall"].includes(
+      block.semantic?.activity ?? "",
+    )
+  )
+    return `${block.unitKey}.memory-heading`;
+}
+
+/** Measure only the headings of units present in this chunk, including siblings drawn elsewhere. */
+export function memoryHeadingMeasurementBatches(
+  whole: TextbookRenderModel,
+  selected: TextbookRenderModel,
+): TextbookRenderModel[] {
+  const groups = new Set(
+    selected.sections.flatMap((section) =>
+      section.blocks.flatMap((block) => memoryHeadingGroup(block) ?? []),
+    ),
+  );
+  const sections = whole.sections.flatMap((section) => {
+    const blocks = section.blocks.filter((block) => {
+      const group = memoryHeadingGroup(block);
+      return group !== undefined && groups.has(group);
+    });
+    const parts = [];
+    for (
+      let offset = 0;
+      offset < blocks.length;
+      offset += MEASUREMENT_MAX_BLOCKS
+    )
+      parts.push({
+        ...section,
+        blocks: blocks.slice(offset, offset + MEASUREMENT_MAX_BLOCKS),
+      });
+    return parts;
+  });
+  const batches: TextbookRenderModel[] = [];
+  let count = 0;
+  for (const section of sections) {
+    let batch = batches.at(-1);
+    if (
+      !batch ||
+      batch.sections.length >= MEASUREMENT_MAX_SECTIONS ||
+      count + section.blocks.length > MEASUREMENT_MAX_BLOCKS
+    ) {
+      batch = { ...whole, sections: [] };
+      batches.push(batch);
+      count = 0;
+    }
+    batch.sections.push(section);
+    count += section.blocks.length;
+  }
+  return batches;
+}
+
 export function recoveryMeasurePlan(
   model: TextbookRenderModel,
   firstPhysicalPageIndex?: number,
@@ -46,11 +105,8 @@ export function recoveryMeasurePlan(
                 memoryGroup: `${section.unitKey}:${node.kind === "concept" ? node.conceptId : (node.groupKey ?? block.sourceBlockId)}`,
               }
             : {}),
-          ...(block.kind === "heading" &&
-          ["conceptStudy", "clozeRecall", "sentenceRecall"].includes(
-            block.semantic?.activity ?? "",
-          )
-            ? { memoryHeading: `${section.unitKey}.memory-heading` }
+          ...(memoryHeadingGroup(block)
+            ? { memoryHeading: memoryHeadingGroup(block) }
             : {}),
           ...((isDialoguePlacement(block) && block.semantic) ||
           block.dialogueLesson
@@ -422,7 +478,7 @@ export function measureRecoveryDom(
     )
       (blank.firstElementChild as HTMLElement).style.height = "100%";
   }
-  const maxima: Record<string, number> = {};
+  const maxima: Record<string, number> = { ...plan.memoryHeadingFloorsMm };
   for (const block of plan.blocks) {
     const group = block.memoryGroup ?? block.memoryHeading,
       element = elements.get(block.id);

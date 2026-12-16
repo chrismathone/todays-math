@@ -38,10 +38,13 @@ function wrap(client: RawSqlClient): TextbookSql {
 export function prismaTextbookDb(client: RawSqlRoot): TextbookDb {
   return {
     ...wrap(client),
-    transaction: (run) =>
-      client.$transaction((tx) => run(wrap(tx)), {
-        timeout: 60_000,
-        maxWait: 10_000,
-      }),
+    transaction: (run, options) =>
+      client.$transaction(
+        (tx) => run(wrap(tx)),
+        options ?? {
+          timeout: 60_000,
+          maxWait: 10_000,
+        },
+      ),
   };
 }

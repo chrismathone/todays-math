@@ -182,6 +182,7 @@ export interface QuickCreateAssembly {
   readonly exerciseFill?: {
     anchors: ExerciseFillAnchor[];
     offers: ExerciseFillOffer[];
+    prepareOffers: (() => Promise<void>)[];
     assetSizes: Map<string, number>;
     assetBytes: number;
     signal: AbortSignal;

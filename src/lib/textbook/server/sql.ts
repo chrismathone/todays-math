@@ -30,7 +30,10 @@ export interface TextbookSql {
 
 export interface TextbookDb extends TextbookSql {
   /** 던지면 전부 되돌린다 */
-  transaction<T>(run: (tx: TextbookSql) => Promise<T>): Promise<T>;
+  transaction<T>(
+    run: (tx: TextbookSql) => Promise<T>,
+    options?: { timeout: number; maxWait: number },
+  ): Promise<T>;
 }
 
 /** TIMESTAMP(3) 칸을 ISO 글자(UTC)로 — 저장소의 시각 칸은 전부 UTC 로 적혀 있다 */

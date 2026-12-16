@@ -6,6 +6,7 @@ import {
   textbookSectionSchema,
   type ManuscriptBlock,
   type TextbookConfig,
+  type TextbookExchange,
 } from "@/contracts/textbookExchange.contract";
 import {
   effectiveQuickCreateComponents,
@@ -28,7 +29,7 @@ import { problemIneligibleReason } from "@/lib/problemEligibility";
 import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
-import type { TextbookActor } from "../access";
+import { requireOwnedDraft, type TextbookActor } from "../access";
 import { canonicalHash } from "../hash.server";
 import type { FrozenAsset } from "../snapshotFromProblem";
 import {
@@ -45,7 +46,7 @@ import {
   insertSnapshots,
   loadProblemRows,
 } from "./items";
-import { runOnce } from "./requests";
+import { runOnce, settleRequestResult } from "./requests";
 import { EDITION_MAX_SECTIONS, SECTION_MAX_BYTES } from "./sections";
 import { sectionLimitMessage } from "./quickCreate/sectionLimit";
 import { SQL_NOW, type TextbookDb, type TextbookSql, uuidList } from "./sql";
@@ -94,7 +95,7 @@ import { quickCreateLectures } from "./lectureChecks";
 import { assembleExchange } from "./exchange";
 import { compareLectures } from "./lectureComparison";
 import {
-  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+  TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
   textbookPageFlowEnabled,
 } from "../render/versions";
 
@@ -159,13 +160,15 @@ export async function listQuickCreateUnits(
   };
 }
 
-/** One transaction owns the receipt and every native row. Failed captures/SQL writes roll back
- * the receipt as well; a retry can succeed, and completed retries don't touch mutable banks. */
+type QuickCreateReceipt = QuickCreateResult & { pageFillUntil?: number };
+
+/** Commit the draft before optional measurement. An interrupted measurement can replay the base receipt. */
 export async function createQuickTextbook(
   db: TextbookDb,
   actor: TextbookActor,
   raw: QuickCreateInput,
   deps: QuickCreateDependencies,
+  deadline = performance.now() + 60_000,
 ): Promise<QuickCreateResult> {
   const input = quickCreateInputSchema.parse(raw);
   const components = effectiveQuickCreateComponents(input);
@@ -176,19 +179,27 @@ export async function createQuickTextbook(
     input.conceptFormat === "book"
       ? DEFAULT_QUICK_CREATE_CAST
       : (input.cast ?? DEFAULT_QUICK_CREATE_CAST);
-  return db.transaction(async (tx) => {
-    const { result } = await runOnce(
+  const key = {
+    userId: actor.id,
+    requestId: input.requestId,
+    operation: "textbook-quick-create",
+    bodyHash: canonicalHash(JSON.parse(JSON.stringify(idempotentInput))),
+  };
+  const enabled = textbookPageFlowEnabled();
+  const measureUntil = deadline - 10_000;
+  const fillSignal = enabled
+    ? AbortSignal.timeout(
+        Math.max(0, Math.floor(measureUntil - performance.now())),
+      )
+    : undefined;
+  const pending: {
+    run?: (baseReceipt: QuickCreateResult) => Promise<QuickCreateResult>;
+  } = {};
+  const { result } = await db.transaction((tx) =>
+    runOnce<QuickCreateReceipt>(
       tx,
-      {
-        userId: actor.id,
-        requestId: input.requestId,
-        operation: "textbook-quick-create",
-        bodyHash: canonicalHash(JSON.parse(JSON.stringify(idempotentInput))),
-      },
+      key,
       async () => {
-        const fillSignal = textbookPageFlowEnabled()
-          ? AbortSignal.timeout(42_000)
-          : undefined;
         const scope = quickCreateScopeSchema.parse({
           schoolLevel: input.schoolLevel,
           grade: input.grade,
@@ -358,6 +369,7 @@ export async function createQuickTextbook(
                 exerciseFill: {
                   anchors: [],
                   offers: [],
+                  prepareOffers: [],
                   assetSizes: new Map(),
                   assetBytes: 0,
                   signal: fillSignal,
@@ -539,94 +551,6 @@ export async function createQuickTextbook(
             ],
           );
         await persistQuickCreateItems(tx, actor, editionId, items);
-        let pageFill: QuickCreateResult["pageFill"];
-        if (ctx.exerciseFill) {
-          const base = await assembleExchange(tx, editionId, {
-            exportedAt: ctx.now,
-            qrStates: [],
-          });
-          const { measureExerciseFill } =
-            await import("./quickCreate/exerciseFill");
-          const result = await measureExerciseFill(ctx, base);
-          pageFill = result.stats;
-          if (result.exchange) {
-            const added = new Map(
-              result.extraItems.map(({ item }) => [item.id, item]),
-            );
-            const original = new Map(items.map((item) => [item.id, item]));
-            for (const asset of result.assets.values())
-              if (!ctx.assets.has(asset.assetId))
-                await putAsset(tx, actor.id, asset, "figure");
-            await linkEditionAssets(tx, editionId, actor.id, [
-              ...result.assets.keys(),
-            ]);
-            const plans: ItemPlan[] = [];
-            for (const item of result.exchange.items) {
-              const proposal = added.get(item.itemId);
-              const orderIndex = result.sectionOrder.get(item.itemId)!;
-              if (proposal) {
-                plans.push({
-                  ...proposal,
-                  orderIndex,
-                  displayNumber: item.displayNumber,
-                });
-                continue;
-              }
-              const previous = original.get(item.itemId)!;
-              if (
-                previous.orderIndex !== orderIndex ||
-                (previous.displayNumber ?? String(previous.orderIndex + 1)) !==
-                  item.displayNumber
-              )
-                await tx.execute(
-                  `UPDATE "textbook_item" SET "order_index"=$2::int, "display_number"=$3::text WHERE "id"=$1::uuid`,
-                  [item.itemId, orderIndex, item.displayNumber],
-                );
-            }
-            await persistQuickCreateItems(tx, actor, editionId, plans);
-            const originalSections = new Map(
-              base.units.flatMap((unit) =>
-                unit.sections.map(
-                  (section) =>
-                    [
-                      section.sectionKey,
-                      JSON.stringify(section.blocks),
-                    ] as const,
-                ),
-              ),
-            );
-            for (const unit of result.exchange.units) {
-              const meta = outline.find(
-                ({ unitKey }) => unitKey === unit.unitKey,
-              );
-              if (meta && unit.lectureChecks)
-                meta.lectureChecks = unit.lectureChecks;
-              for (const section of unit.sections) {
-                if (
-                  JSON.stringify(section.blocks) ===
-                  originalSections.get(section.sectionKey)
-                )
-                  continue;
-                await tx.execute(
-                  `UPDATE "textbook_section" SET "content"=$3::jsonb WHERE "edition_id"=$1::uuid AND "section_key"=$2::text`,
-                  [
-                    editionId,
-                    section.sectionKey,
-                    JSON.stringify({ blocks: section.blocks }),
-                  ],
-                );
-              }
-            }
-            await tx.execute(
-              `UPDATE "textbook_edition" SET "outline"=$2::jsonb, "template_version"=$3::text WHERE "id"=$1::uuid`,
-              [
-                editionId,
-                JSON.stringify({ units: outline }),
-                TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
-              ],
-            );
-          }
-        }
         if (lectures.size) {
           const saved = await assembleExchange(tx, editionId, {
             exportedAt: new Date().toISOString(),
@@ -636,18 +560,229 @@ export async function createQuickTextbook(
           if (checked.issues.length)
             throw invalid(checked.issues[0].message, checked.issues);
         }
-        return quickCreateResultSchema.parse({
+        const stats = ctx.exerciseFill
+          ? {
+              targetProblemCount: units.length * input.problemCountPerUnit,
+              baseProblemCount: items.filter(
+                (item) => !item.snapshot.payload.lectureCheck,
+              ).length,
+              addedProblemCount: 0,
+              supplyShortPages: 0,
+              measured: false,
+            }
+          : undefined;
+        const baseReceipt = quickCreateResultSchema.parse({
           book: await bookSummary(tx, actor, bookId),
           conceptFormat,
-          problemCount: items.length + (pageFill?.addedProblemCount ?? 0),
-          ...(pageFill ? { pageFill } : {}),
+          problemCount: items.length,
+          ...(stats ? { pageFill: stats } : {}),
           conceptCount: concepts.length,
           warnings,
         });
+        const fill = ctx.exerciseFill;
+        if (
+          !stats ||
+          !fill?.anchors.length ||
+          performance.now() >= measureUntil
+        )
+          return baseReceipt;
+        const base = await assembleExchange(tx, editionId, {
+          exportedAt: ctx.now,
+          qrStates: [],
+        });
+        pending.run = async (baseReceipt) => {
+          let receipt = baseReceipt;
+          try {
+            for (const capture of fill.prepareOffers) {
+              fill.signal.throwIfAborted();
+              await capture();
+            }
+            const { measureExerciseFill } =
+              await import("./quickCreate/exerciseFill");
+            fill.signal.throwIfAborted();
+            const measured = await new Promise<
+              Awaited<ReturnType<typeof measureExerciseFill>>
+            >((resolve, reject) => {
+              const abort = () => reject(fill.signal.reason);
+              fill.signal.addEventListener("abort", abort, { once: true });
+              void measureExerciseFill(ctx, base, db, stats)
+                .then(resolve, reject)
+                .finally(() => fill.signal.removeEventListener("abort", abort));
+            });
+            if (!measured.exchange) {
+              receipt = { ...baseReceipt, pageFill: measured.stats };
+            } else if (
+              !fill.signal.aborted &&
+              performance.now() < measureUntil
+            ) {
+              const remaining =
+                Math.floor(deadline - performance.now()) - 1_000;
+              const saved = await db.transaction(
+                async (write) => {
+                  const current = await requireOwnedDraft(
+                    write,
+                    actor,
+                    editionId,
+                  );
+                  if (current.revision !== base.edition.revision) return null;
+                  await persistExerciseFill(
+                    write,
+                    ctx,
+                    base,
+                    measured,
+                    editionId,
+                  );
+                  if (lectures.size) {
+                    const final = await assembleExchange(write, editionId, {
+                      exportedAt: ctx.now,
+                      qrStates: [],
+                    });
+                    if (compareLectures(final, lectures).issues.length)
+                      throw conflict(
+                        "채움 뒤 강의 확인 문제 배치를 검증할 수 없습니다.",
+                      );
+                  }
+                  const committed = quickCreateResultSchema.parse({
+                    ...baseReceipt,
+                    book: await bookSummary(write, actor, bookId),
+                    problemCount:
+                      baseReceipt.problemCount +
+                      measured.stats.addedProblemCount,
+                    pageFill: measured.stats,
+                  });
+                  if (!(await settleRequestResult(write, key, committed)))
+                    throw conflict("쪽 채움 요청의 처리 시간이 지났습니다.");
+                  return committed;
+                },
+                { maxWait: 1_000, timeout: remaining - 1_000 },
+              );
+              if (saved) return saved;
+            }
+          } catch {
+            // Optional work may roll back independently of the already committed draft.
+          }
+          // A retry can close the same fallback after the lease if this function stops early.
+          if (performance.now() + 1_000 < deadline) {
+            try {
+              const settled = await db.transaction(
+                (write) => settleRequestResult(write, key, receipt),
+                {
+                  maxWait: 500,
+                  timeout: Math.min(
+                    2_000,
+                    Math.floor(deadline - performance.now()) - 500,
+                  ),
+                },
+              );
+              if (settled) return receipt;
+            } catch {
+              // The committed base is still recoverable from the open receipt.
+            }
+          }
+          return baseReceipt;
+        };
+        return {
+          ...baseReceipt,
+          pageFillUntil: Date.now() + Math.max(0, deadline - performance.now()),
+        };
       },
-    );
-    return quickCreateResultSchema.parse(withoutRetiredBookKeys(result));
-  });
+      (receipt) => receipt.pageFillUntil,
+    ),
+  );
+  const { pageFillUntil, ...publicResult } = result;
+  const parsed = quickCreateResultSchema.parse(
+    withoutRetiredBookKeys(publicResult),
+  );
+  return pageFillUntil !== undefined && pending.run
+    ? pending.run(parsed)
+    : parsed;
+}
+
+async function persistExerciseFill(
+  tx: TextbookSql,
+  ctx: QuickCreateAssembly,
+  base: TextbookExchange,
+  result: Extract<
+    Awaited<
+      ReturnType<
+        typeof import("./quickCreate/exerciseFill").measureExerciseFill
+      >
+    >,
+    { exchange: TextbookExchange }
+  >,
+  editionId: string,
+) {
+  const { actor, items, outline } = ctx;
+  const added = new Map(result.extraItems.map(({ item }) => [item.id, item]));
+  const original = new Map(items.map((item) => [item.id, item]));
+  for (const asset of result.assets.values())
+    if (!ctx.assets.has(asset.assetId))
+      await putAsset(tx, actor.id, asset, "figure");
+  await linkEditionAssets(tx, editionId, actor.id, [...result.assets.keys()]);
+  const plans: ItemPlan[] = [];
+  for (const item of result.exchange.items) {
+    const proposal = added.get(item.itemId);
+    const orderIndex = result.sectionOrder.get(item.itemId)!;
+    if (proposal) {
+      plans.push({
+        ...proposal,
+        orderIndex,
+        displayNumber: item.displayNumber,
+      });
+      continue;
+    }
+    const previous = original.get(item.itemId)!;
+    if (
+      previous.orderIndex !== orderIndex ||
+      (previous.displayNumber ?? String(previous.orderIndex + 1)) !==
+        item.displayNumber
+    )
+      await tx.execute(
+        `UPDATE "textbook_item" SET "order_index"=$2::int, "display_number"=$3::text,
+              "revision"="revision"+1, "updated_at"=${SQL_NOW} WHERE "id"=$1::uuid`,
+        [item.itemId, orderIndex, item.displayNumber],
+      );
+  }
+  await persistQuickCreateItems(tx, actor, editionId, plans);
+  const originalSections = new Map(
+    base.units.flatMap((unit) =>
+      unit.sections.map(
+        (section) =>
+          [section.sectionKey, JSON.stringify(section.blocks)] as const,
+      ),
+    ),
+  );
+  for (const unit of result.exchange.units) {
+    const meta = outline.find(({ unitKey }) => unitKey === unit.unitKey);
+    if (meta && unit.lectureChecks) meta.lectureChecks = unit.lectureChecks;
+    for (const section of unit.sections) {
+      if (
+        JSON.stringify(section.blocks) ===
+        originalSections.get(section.sectionKey)
+      )
+        continue;
+      await tx.execute(
+        `UPDATE "textbook_section" SET "content"=$3::jsonb,
+                "revision"="revision"+1, "updated_at"=${SQL_NOW}
+          WHERE "edition_id"=$1::uuid AND "section_key"=$2::text`,
+        [
+          editionId,
+          section.sectionKey,
+          JSON.stringify({ blocks: section.blocks }),
+        ],
+      );
+    }
+  }
+  await tx.execute(
+    `UPDATE "textbook_edition" SET "outline"=$2::jsonb, "template_version"=$3::text,
+            "structure_revision"="structure_revision" + CASE WHEN "outline" IS DISTINCT FROM $2::jsonb THEN 1 ELSE 0 END,
+            "updated_at"=${SQL_NOW} WHERE "id"=$1::uuid`,
+    [
+      editionId,
+      JSON.stringify({ units: outline }),
+      TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+    ],
+  );
 }
 
 async function persistQuickCreateItems(

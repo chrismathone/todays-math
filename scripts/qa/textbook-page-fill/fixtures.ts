@@ -17,6 +17,7 @@ import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import { createQuickTextbook } from "@/lib/textbook/server/quickCreate";
 import { DEFAULT_QUICK_CREATE_CAST } from "@/lib/textbook/server/quickCreate/context";
 import { prepareQuickCreateVisuals } from "@/lib/textbook/server/quickCreate/visuals";
+import type { TextbookDb } from "@/lib/textbook/server/sql";
 import { assembleExchange } from "@/lib/textbook/server/exchange";
 
 export const grades = ["초3", "초5", "중1", "중2"] as const;
@@ -191,6 +192,7 @@ export async function localFixture() {
       async assemble(
         spec: AuditCase,
         configure?: (input: QuickCreateInput) => void,
+        options?: { db?: TextbookDb; deadline?: number },
       ) {
         const selected = units.get(spec.grade)!.slice(0, spec.size);
         const input: QuickCreateInput = {
@@ -240,12 +242,18 @@ export async function localFixture() {
         };
         await setEligible(false);
         try {
-          const made = await createQuickTextbook(db, actor, input, {
-            prepareVisuals: prepareQuickCreateVisuals,
-            loadFigure: async () => {
-              throw new Error("Unexpected fixture figure URL");
+          const made = await createQuickTextbook(
+            options?.db ?? db,
+            actor,
+            input,
+            {
+              prepareVisuals: prepareQuickCreateVisuals,
+              loadFigure: async () => {
+                throw new Error("Unexpected fixture figure URL");
+              },
             },
-          });
+            options?.deadline,
+          );
           const exchange = await assembleExchange(
             db,
             made.book.draftEditionId!,

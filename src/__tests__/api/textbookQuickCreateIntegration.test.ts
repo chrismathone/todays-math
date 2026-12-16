@@ -450,7 +450,14 @@ describe("quick create prepared script and frozen visual integration", () => {
           canonicalHash({ requestId, expectedRevision: preflight.revision }),
           deps,
         );
-        for (let step = 0; step < 40 && job.status !== "ready"; step++) {
+        // The middle-school fixture reserves 68 steps with front/back references.
+        const plannedSteps = job.totalSteps;
+        for (
+          let step = 0;
+          step < plannedSteps && job.status !== "ready";
+          step++
+        ) {
+          const completed = job.completedSteps;
           job = await runNextStep(
             gate.db!,
             gate.actor!,
@@ -459,7 +466,12 @@ describe("quick create prepared script and frozen visual integration", () => {
             deps,
           );
           expect(job.issues.filter((i) => i.severity === "error")).toEqual([]);
+          expect(
+            job.completedSteps,
+            `발행 걸음 ${step + 1}/${plannedSteps}`,
+          ).toBe(completed + 1);
         }
+        expect(job.completedSteps).toBe(plannedSteps);
         expect(job.status).toBe("ready");
         const published = await finalizePublish(
           gate.db!,
@@ -480,7 +492,16 @@ describe("quick create prepared script and frozen visual integration", () => {
           created.conceptCount,
         );
         expect(frozen.qrTargets).toHaveLength(created.problemCount);
-        expect(frozen.conceptQrTargets).toHaveLength(created.conceptCount);
+        expect(
+          (frozen.conceptQrTargets ?? [])
+            .map(({ conceptKey }) => conceptKey)
+            .sort(),
+        ).toEqual(
+          (frozen.conceptIntegration?.concepts ?? [])
+            .filter(({ sectionKey }) => sectionKey !== null)
+            .map(({ conceptKey }) => conceptKey)
+            .sort(),
+        );
         expect(
           await validateTextbookIntegrity(frozen, {
             mode: "archive",

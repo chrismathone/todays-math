@@ -10,6 +10,25 @@ export const TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}
 export const TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v2`;
 export const TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v3`;
 
+export const TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v4`;
+
+export function isTextbookPageFlowTemplate(templateVersion: string): boolean {
+  return [
+    TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+    TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
+    TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+    TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+  ].includes(templateVersion);
+}
+
+export function textbookBoundedFlowForEdition(
+  exchange: TextbookExchange,
+): boolean {
+  return exchange.edition.status === "draft"
+    ? textbookPageFlowEnabled()
+    : exchange.templateVersion === TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION;
+}
+
 export function textbookPageFlowEnabled(): boolean {
   return process.env.TEXTBOOK_PAGE_FLOW === "on";
 }
@@ -18,10 +37,7 @@ export function textbookPageFlowForEdition(
 ): boolean {
   return exchange.edition.status === "draft"
     ? textbookPageFlowEnabled()
-    : exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION ||
-        exchange.templateVersion ===
-          TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION ||
-        exchange.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION;
+    : isTextbookPageFlowTemplate(exchange.templateVersion);
 }
 
 export function textbookFrontBackFlowForEdition(
@@ -30,5 +46,6 @@ export function textbookFrontBackFlowForEdition(
   return exchange.edition.status === "draft"
     ? textbookPageFlowEnabled()
     : exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION ||
-        exchange.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION;
+        exchange.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION ||
+        exchange.templateVersion === TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION;
 }

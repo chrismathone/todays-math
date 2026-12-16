@@ -40,6 +40,30 @@ const plan = (blocks: RecoveryMeasurePlan["blocks"]): RecoveryMeasurePlan => ({
   dialogueBottomMm: 263,
 });
 
+it("keeps the unit's tallest long heading in every measurement batch", () => {
+  const mount = (heights: number[]) => {
+    document.body.innerHTML = "";
+    return heights.map((height, index) => {
+      const element = document.createElement("div");
+      element.dataset.measureId = `heading-${index}`;
+      element.getBoundingClientRect = () =>
+        ({ height: height * mm }) as DOMRect;
+      document.body.append(element);
+      return { id: `heading-${index}`, memoryHeading: "unit.memory-heading" };
+    });
+  };
+  const together = measureRecoveryDom(plan(mount([25, 42])));
+  const apart = measureRecoveryDom({
+    ...plan(mount([25])),
+    memoryHeadingFloorsMm: {
+      "unit.memory-heading": together.blockMinHeightsMm["heading-1"],
+    },
+  });
+  expect(apart.blockMinHeightsMm["heading-0"]).toBe(
+    together.blockMinHeightsMm["heading-0"],
+  );
+});
+
 describe("dialogue unit ceilings", () => {
   it("agrees with the single-pass unit font", () => {
     const single = measureRecoveryDom(plan(mountTurns(["a", "b", "c"])));

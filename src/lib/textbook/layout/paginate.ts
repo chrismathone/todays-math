@@ -208,6 +208,7 @@ export function paginateTextbookSections(
     previousTemplateKey?: string;
     maxPages?: number;
     pageFlow?: boolean;
+    allConceptActivities?: boolean;
     frontBackFlow?: boolean;
   } = {},
 ): TextbookLayout {
@@ -740,7 +741,14 @@ export function paginateTextbookSections(
             candidate.blocks.some((placement) => {
               const activity = flowOwners.get(placement.blockId)?.block.semantic
                 ?.activity;
-              return activity && flowMayExposeAnswer(activity, incoming);
+              return (
+                activity &&
+                flowMayExposeAnswer(
+                  activity,
+                  incoming,
+                  options.allConceptActivities,
+                )
+              );
             })
           ) {
             flowDecisions.push("answer-visible");

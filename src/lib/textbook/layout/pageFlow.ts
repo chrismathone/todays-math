@@ -23,6 +23,20 @@ const recall = new Set<TextbookActivity>([
   "clozeRecall",
   "sentenceRecall",
 ]);
+const conceptTasks = new Set<TextbookActivity>([
+  ...recall,
+  "preparation",
+  "explainActivity",
+  "conceptMap",
+  "dialogueCheck",
+  "errorCheck",
+  "basicCheck",
+]);
+const visibleTerms = new Set<TextbookActivity>([
+  "preparation",
+  "explainActivity",
+  "conceptMap",
+]);
 
 export type PageFlowReason =
   "joined" | "protected" | "answer-visible" | "space";
@@ -108,15 +122,25 @@ export function flowProtectedPair(
 export function flowMayExposeAnswer(
   left: TextbookActivity,
   right: TextbookActivity,
+  allConceptActivities = true,
 ): boolean {
-  return (
-    (openConcept.has(left) && recall.has(right)) ||
-    (openConcept.has(right) && recall.has(left)) ||
-    (right === "assessment" &&
-      (left === "workedExamples" || openConcept.has(left))) ||
-    (left === "assessment" &&
-      (right === "workedExamples" || openConcept.has(right)))
-  );
+  const exposes = (source: TextbookActivity, task: TextbookActivity) => {
+    if (openConcept.has(source) && recall.has(task)) return true;
+    if (
+      task === "assessment" &&
+      (source === "workedExamples" || openConcept.has(source))
+    )
+      return true;
+    if (!allConceptActivities) return false;
+    return (
+      (openConcept.has(source) && conceptTasks.has(task)) ||
+      (source === "errorCheck" && conceptTasks.has(task)) ||
+      ((source === "termRecall" || source === "clozeRecall") &&
+        conceptTasks.has(task)) ||
+      (visibleTerms.has(source) && recall.has(task))
+    );
+  };
+  return left !== right && (exposes(left, right) || exposes(right, left));
 }
 
 export function inlineHeadingCandidate(
@@ -141,6 +165,7 @@ export function inlineHeadingCandidate(
 export function shareAutomaticLessonChunk(
   left: RenderSection | undefined,
   right: RenderSection,
+  allConceptActivities = true,
 ): boolean {
   if (!left) return false;
   const key = automaticLessonKey(left);
@@ -153,6 +178,10 @@ export function shareAutomaticLessonChunk(
     incoming &&
     inlineHeadingCandidate(incoming) &&
     !flowProtectedPair(previous, incoming.semantic!.activity) &&
-    !flowMayExposeAnswer(previous, incoming.semantic!.activity),
+    !flowMayExposeAnswer(
+      previous,
+      incoming.semantic!.activity,
+      allConceptActivities,
+    ),
   );
 }

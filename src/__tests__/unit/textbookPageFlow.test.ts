@@ -7,8 +7,9 @@ import {
   paginateTextbookSections,
   studentPageMapFromPages,
 } from "@/lib/textbook/layout/paginate";
-import { renderInlineHeadingHtml } from "@/lib/textbook/render/blocks/front";
+import { flowMayExposeAnswer } from "@/lib/textbook/layout/pageFlow";
 import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
+import { renderInlineHeadingHtml } from "@/lib/textbook/render/blocks/front";
 import {
   TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
@@ -68,6 +69,82 @@ function render(sections: RenderSection[], height: number, enabled = true) {
 }
 
 describe("automatic lesson page flow", () => {
+  it.each([
+    ["clozeRecall", "sentenceRecall"],
+    ["termRecall", "sentenceRecall"],
+    ["termRecall", "clozeRecall"],
+    ["errorCheck", "concepts"],
+    ["errorCheck", "conceptStudy"],
+    ["errorCheck", "dialogue"],
+    ["errorCheck", "sentenceRecall"],
+    ["errorCheck", "preparation"],
+    ["concepts", "basicCheck"],
+    ["concepts", "explainActivity"],
+    ["conceptStudy", "conceptMap"],
+    ["dialogue", "dialogueCheck"],
+    ["preparation", "termRecall"],
+  ] as const)(
+    "keeps visible answers in %s and %s off the same face in both orders",
+    (left, right) => {
+      for (const [before, after] of [
+        [left, right],
+        [right, left],
+      ] as const) {
+        expect(flowMayExposeAnswer(before, after)).toBe(true);
+        expect(
+          render(
+            [
+              part("lesson", [
+                ...activity("lesson", before),
+                ...activity("lesson", after),
+              ]),
+            ],
+            40,
+          ).pages,
+        ).toHaveLength(2);
+      }
+    },
+  );
+
+  it("bounds optional production chunks by pages and still visits every part", () => {
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
+    try {
+      const roles = [
+        "workedExamples",
+        "practice",
+        "written",
+        "review",
+        "assessment",
+        "basicCheck",
+        "reasoning",
+      ] as const;
+      const exchange = textbookFixture(roles.length, 12);
+      for (const [index, section] of exchange.units[0].sections.entries()) {
+        const previousKey = section.sectionKey;
+        section.sectionKey = index ? `lesson.part-${index + 1}` : "lesson";
+        section.templateKey = "auto-lesson-part";
+        section.startPolicy = "continue";
+        for (const item of exchange.items)
+          if (item.sectionKey === previousKey)
+            item.sectionKey = section.sectionKey;
+        const role = roles[index];
+        for (const block of section.blocks) block.semantic = { activity: role };
+        section.blocks.unshift({
+          blockId: `head-${index}`,
+          kind: "text",
+          markdown: `### ${role}`,
+          semantic: { activity: role, title: role },
+        });
+      }
+      const plan = codexRenderer.planChunks!(exchange);
+      expect(plan.flat()).toEqual([0, 1, 2, 3, 4, 5, 6]);
+      expect(plan.length).toBeGreaterThan(1);
+      expect(plan.every((group) => group.length <= 2)).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("uses the existing renderer and template unless the process explicitly enables page flow", () => {
     try {
       for (const value of [undefined, "off", "ON"]) {
@@ -101,7 +178,7 @@ describe("automatic lesson page flow", () => {
   it("measures and places a whole activity after an activity of the same lesson across storage parts", () => {
     const sections = [
       part("s1", activity("s1", "preparation")),
-      part("s1.part-2", activity("s1.part-2", "errorCheck")),
+      part("s1.part-2", activity("s1.part-2", "practice")),
     ];
     const enabled = render(sections, 70);
     expect(enabled.pages).toHaveLength(1);
@@ -112,8 +189,8 @@ describe("automatic lesson page flow", () => {
     expect(enabled.pages[0].blocks.map(({ blockId }) => blockId)).toEqual([
       "preparation-heading",
       "preparation-0",
-      "errorCheck-heading",
-      "errorCheck-0",
+      "practice-heading",
+      "practice-0",
     ]);
     expect(enabled.pages[0].blocks[2]).toMatchObject({
       inlineHeading: true,
@@ -142,7 +219,7 @@ describe("automatic lesson page flow", () => {
     const sections = [
       part("s1", [
         ...activity("s1", "conceptStudy"),
-        ...activity("s1", "preparation"),
+        ...activity("s1", "practice"),
         ...activity("s1", "sentenceRecall"),
       ]),
     ];

@@ -17,7 +17,8 @@ import { prepareQuickCreateVisuals } from "@/lib/textbook/server/quickCreate/vis
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-const writerReady = () => process.env.TEXTBOOK_RECOVERY_WRITER_ENABLED === "true";
+const writerReady = () =>
+  process.env.TEXTBOOK_RECOVERY_WRITER_ENABLED === "true";
 
 /** Scope uses the curriculum's semester mapping, never an invented Unit.semester column. */
 export const GET = withErrorLog(
@@ -44,12 +45,10 @@ export const GET = withErrorLog(
       if (!parsed.success)
         throw invalid("자동 교재는 초3~초6, 중1~중3을 지원합니다.");
       return Response.json(
-        quickCreateCatalogSchema.parse(
-          {
-            ...await listQuickCreateUnits(db, parsed.data),
-            writerReady: writerReady(),
-          },
-        ),
+        quickCreateCatalogSchema.parse({
+          ...(await listQuickCreateUnits(db, parsed.data)),
+          writerReady: writerReady(),
+        }),
         { headers: textbookHeaders },
       );
     }),
@@ -57,18 +56,28 @@ export const GET = withErrorLog(
 
 export const POST = withErrorLog(
   "/api/textbook/quick-create",
-  (request: Request) =>
-    textbookRoute(request, async ({ actor, db }) => {
+  (request: Request) => {
+    const deadline = performance.now() + maxDuration * 1_000;
+    return textbookRoute(request, async ({ actor, db }) => {
       const input = await readBody(request, quickCreateInputSchema);
       if (!writerReady())
-        throw conflict("교재 제작 기능을 업데이트하고 있습니다. 잠시 후 다시 시도해 주세요.");
-      const result = await createQuickTextbook(db, actor, input, {
-        loadFigure: createFigureLoader(),
-        prepareVisuals: prepareQuickCreateVisuals,
-      });
+        throw conflict(
+          "교재 제작 기능을 업데이트하고 있습니다. 잠시 후 다시 시도해 주세요.",
+        );
+      const result = await createQuickTextbook(
+        db,
+        actor,
+        input,
+        {
+          loadFigure: createFigureLoader(),
+          prepareVisuals: prepareQuickCreateVisuals,
+        },
+        deadline,
+      );
       return Response.json(quickCreateResultSchema.parse(result), {
         status: 201,
         headers: textbookHeaders,
       });
-    }),
+    });
+  },
 );

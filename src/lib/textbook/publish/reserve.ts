@@ -33,7 +33,11 @@ import {
 } from "./job";
 import { collectPreflight } from "./preflight";
 import type { PublishDeps } from "./rendererAdapter";
-import { TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION } from "../render/versions";
+import {
+  TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+  isTextbookPageFlowTemplate,
+} from "../render/versions";
 import { hasTextbookPageReferences } from "../render/pageReferences";
 
 /** 조판 걸음 하나에 넣는 구획 수 · 블록 수 — 조판기의 한도(8구획 · 600블록 · 32쪽)보다 넉넉히 작게 */
@@ -204,8 +208,11 @@ export async function reservePublish(
 
     const access = await requireOwnedDraft(tx, actor, editionId);
     if (
-      access.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION &&
-      deps.renderer.templateVersion !== TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION
+      [
+        TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+        TEXTBOOK_BOUNDED_FLOW_TEMPLATE_VERSION,
+      ].includes(access.templateVersion) &&
+      !isTextbookPageFlowTemplate(deps.renderer.templateVersion)
     )
       throw conflict("쪽 채움 판본과 맞는 조판기로 발행을 다시 시작해 주세요.");
     // 리비전보다 먼저 본다 — 앞 예약이 조판기의 판을 적으며 리비전을 올렸어도 «열린 요청»으로 알려야

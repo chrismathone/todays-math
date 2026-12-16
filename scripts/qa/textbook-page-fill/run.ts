@@ -13,8 +13,9 @@ import { quickCreatePreviewModel } from "@/lib/textbook/quickCreatePreviewHtml";
 import {
   measureTextbookChunk,
   renderTextbookChunk,
-  planTextbookChunks,
+  TEXTBOOK_CHUNK_MAX_PAGES,
 } from "@/lib/textbook/render/server";
+import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
 import { textbookPageFlowEnabled } from "@/lib/textbook/render/versions";
 import { QUICK_CREATE_COMPONENT_LIST } from "@/components/textbook/quickCreateComponentList";
 import {
@@ -86,23 +87,7 @@ async function runCase(
       problemType: snapshot.problemType,
     };
   });
-  // All auto sections are isolated. Pack contiguous sections into bounded renderer calls.
-  const chunks: number[][] = pageFlow ? planTextbookChunks(exchange) : [];
-  for (const [index, section] of pageFlow ? [] : model.sections.entries()) {
-    const last = chunks.at(-1);
-    if (
-      last &&
-      last.length < 6 &&
-      last.reduce(
-        (sum, n) => sum + model.sections[n].blocks.length,
-        section.blocks.length,
-      ) <= 250
-    ) {
-      last.push(index);
-    } else {
-      chunks.push([index]);
-    }
-  }
+  const chunks = codexRenderer.planChunks!(exchange);
   let next = 1;
   const base = {
     exchange,
@@ -111,7 +96,7 @@ async function runCase(
     officialOrigin: "https://textbook.invalid",
     variant: "student" as const,
     mode: "draft" as const,
-    maxPages: 80,
+    maxPages: TEXTBOOK_CHUNK_MAX_PAGES,
   };
   const reservations: TextbookPage[][] = [];
   const hasReferences = model.sections.some(
@@ -277,50 +262,52 @@ async function main() {
     : all;
   await mkdir(output, { recursive: true });
   const scratch = await mkdtemp(path.join(tmpdir(), "textbook-page-fill-"));
-  // The launcher uses installed, headless Chromium on macOS. No dev server.
-  const browser = await launchExportBrowser();
+  // A new browser per case keeps a detached measurement frame from affecting
+  // subsequent cases. This is local isolation, not a relaxed renderer limit.
+  let fixture: Awaited<ReturnType<typeof localFixture>> | undefined;
   try {
-    const probe = await inkProbe(browser);
-    try {
-      await writeFile(
-        path.join(output, "font-proof.json"),
-        JSON.stringify(probe.proof, null, 2),
-      );
-      console.log(
-        "글꼴 사전 검증 통과",
-        probe.proof.actual.map(({ fonts }) =>
-          fonts.map(({ postScriptName }) => postScriptName),
-        ),
-      );
-      const fixture = await localFixture();
+    fixture = await localFixture();
+    const failures = [];
+    for (const [index, spec] of cases.entries()) {
+      const browser = await launchExportBrowser();
       try {
-        const failures = [];
-        for (const spec of cases) {
-          try {
-            await runCase(spec, fixture, browser, probe, scratch);
-          } catch (error) {
-            console.error(spec.id, issue(error));
-            failures.push({ id: spec.id, ...issue(error) });
-            for (const name of await readdir(scratch))
-              await rm(path.join(scratch, name));
+        const probe = await inkProbe(browser);
+        try {
+          if (index === 0) {
+            await writeFile(
+              path.join(output, "font-proof.json"),
+              JSON.stringify(probe.proof, null, 2),
+            );
+            console.log(
+              "글꼴 사전 검증 통과",
+              probe.proof.actual.map(({ fonts }) =>
+                fonts.map(({ postScriptName }) => postScriptName),
+              ),
+            );
           }
+          await runCase(spec, fixture, browser, probe, scratch);
+        } finally {
+          await probe.close().catch(() => undefined);
         }
-        await writeFile(
-          path.join(
-            output,
-            `failures-${selected.length ? selected.join("-") : "all"}.json`,
-          ),
-          JSON.stringify(failures, null, 2),
-        );
-        if (failures.length) process.exitCode = 1;
+      } catch (error) {
+        console.error(spec.id, issue(error));
+        failures.push({ id: spec.id, ...issue(error) });
+        for (const name of await readdir(scratch))
+          await rm(path.join(scratch, name));
       } finally {
-        await fixture.close();
+        await browser.close().catch(() => undefined);
       }
-    } finally {
-      await probe.close();
     }
+    await writeFile(
+      path.join(
+        output,
+        `failures-${selected.length ? selected.join("-") : "all"}.json`,
+      ),
+      JSON.stringify(failures, null, 2),
+    );
+    if (failures.length) process.exitCode = 1;
   } finally {
-    await browser.close();
+    await fixture?.close();
     await rm(scratch, { recursive: true, force: true });
   }
 }
