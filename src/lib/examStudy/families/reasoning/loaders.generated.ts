@@ -2,7 +2,7 @@
 
 export async function loadReasoningSources() {
   // prettier-ignore
-  const [g3_01, g3_02, g3_03, g3_04, g3_05, g3_06, g4_01, g4_02, g4_03, g4_04, g4_05, g4_06, g4_07, g5_01, g5_02, g5_03, g5_04, g5_05, g6_01, g6_02, g6_03, g6_04, g6_05, g6_06, m1_01, m1_02, m1_03, m1_04, m1_05, m1_06, m1_07, m1_08, m1_09, m2_01, m2_02, m2_03, m2_04, m2_05, m2_06, m2_07, m2_08, m2_09, m2_10, m2_11, m3_01, m3_02, m3_03, m3_04, m3_05, m3_06, m3_07, m3_08, m3_09, shared_01] = await Promise.all([
+  const [g3_01, g3_02, g3_03, g3_04, g3_05, g3_06, g4_01, g4_02, g4_03, g4_04, g4_05, g4_06, g4_07, g4_08, g5_01, g5_02, g5_03, g5_04, g5_05, g6_01, g6_02, g6_03, g6_04, g6_05, g6_06, g6_07, m1_01, m1_02, m1_03, m1_04, m1_05, m1_06, m1_07, m1_08, m1_09, m2_01, m2_02, m2_03, m2_04, m2_05, m2_06, m2_07, m2_08, m2_09, m2_10, m2_11, m3_01, m3_02, m3_03, m3_04, m3_05, m3_06, m3_07, m3_08, m3_09, m3_10, shared_01] = await Promise.all([
     import("./bins.generated/g3_01"),
     import("./bins.generated/g3_02"),
     import("./bins.generated/g3_03"),
@@ -16,6 +16,7 @@ export async function loadReasoningSources() {
     import("./bins.generated/g4_05"),
     import("./bins.generated/g4_06"),
     import("./bins.generated/g4_07"),
+    import("./bins.generated/g4_08"),
     import("./bins.generated/g5_01"),
     import("./bins.generated/g5_02"),
     import("./bins.generated/g5_03"),
@@ -27,6 +28,7 @@ export async function loadReasoningSources() {
     import("./bins.generated/g6_04"),
     import("./bins.generated/g6_05"),
     import("./bins.generated/g6_06"),
+    import("./bins.generated/g6_07"),
     import("./bins.generated/m1_01"),
     import("./bins.generated/m1_02"),
     import("./bins.generated/m1_03"),
@@ -56,6 +58,7 @@ export async function loadReasoningSources() {
     import("./bins.generated/m3_07"),
     import("./bins.generated/m3_08"),
     import("./bins.generated/m3_09"),
+    import("./bins.generated/m3_10"),
     import("./bins.generated/shared_01"),
   ]);
   return {
@@ -72,6 +75,7 @@ export async function loadReasoningSources() {
     ...g4_05,
     ...g4_06,
     ...g4_07,
+    ...g4_08,
     ...g5_01,
     ...g5_02,
     ...g5_03,
@@ -83,6 +87,7 @@ export async function loadReasoningSources() {
     ...g6_04,
     ...g6_05,
     ...g6_06,
+    ...g6_07,
     ...m1_01,
     ...m1_02,
     ...m1_03,
@@ -112,6 +117,7 @@ export async function loadReasoningSources() {
     ...m3_07,
     ...m3_08,
     ...m3_09,
+    ...m3_10,
     ...shared_01,
   };
 }

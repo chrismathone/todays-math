@@ -1,7 +1,7 @@
-# 추론 로더를 갱신할 때
+# 추론 저작 작업자 안내
 
-1. 기존 모음에 유형을 더할 때 원본 배열을 고칩니다. 새 모음이면 과정별 등록 모듈에서 원본 export를 연결하고 `compile()`에 등록합니다.
-2. 추론 저작을 수정한 뒤 `node --import tsx scripts/qa/sync-reasoning-loaders.ts --write`를 실행하고 `loaders.generated.ts`, `bins.generated/`, `sync.generated.json`의 변경을 함께 커밋합니다.
-3. 병합 충돌은 등록 소스를 먼저 정리하고 같은 명령으로 생성 파일을 다시 맞춥니다. 추론 로더가 있는 브랜치의 푸시 대상 커밋과 운영 빌드에서 원본·생성 파일 해시를 확인합니다.
-
-묶음은 직접 출처의 원본 export를 다시 내보냅니다. 같은 묶음 안에서 전이 추론 저작 원본을 중복 없이 합산해 600,000 B 이하를 유지합니다. 추론 폴더 밖 의존성까지 포함한 산출물은 운영 빌드에서 별도로 1,000,000 B 상한을 확인합니다.
+1. `m2Phase2WrittenFamilies`는 `src/lib/examStudy/families/reasoning/m2WrittenPhase2Collections.ts`에 있습니다.
+2. 병합 충돌이 나면 기존 `middleAdvanced.ts` 배열에 추가한 저작 import와 항목을 새 파일의 같은 배열로 옮깁니다. `middleAdvanced.ts`에는 그 이름의 re-export를 유지합니다.
+3. 기존 모음 배열의 유형 추가와 문구 수정은 원본에서만 합니다. 각 bin의 전이 추론 원본이 800,000 B 이하이면 생성기를 다시 돌릴 필요가 없습니다.
+4. 새 모음은 직접 출처 파일에 정의하고 과정별 등록 모듈에서 re-export한 뒤 `compile()`에 등록합니다. `node --import tsx scripts/qa/sync-reasoning-loaders.ts --write`로 기존 배정을 유지하면서 갱신합니다.
+5. 생성 목표는 600,000 B입니다. 넘은 묶음을 나눌 때도 `--write`를 쓰고, 전체를 재배치할 때만 `--repack`을 씁니다. 운영 산출물의 추론 청크 한도는 1,000,000 B입니다.
