@@ -63,6 +63,7 @@ export { m3WrittenPhase2NinthQuadraticFamilies } from "./m3WrittenPhase2NinthQua
 export { m3WrittenPhase2NinthStatsFamilies } from "./m3WrittenPhase2NinthStats";
 
 export { m2WrittenPhase2TenthSystemsFamilies } from "./m2WrittenPhase2TenthSystems";
+export { m2WrittenPhase2EleventhFunctionsFamilies } from "./m2WrittenPhase2EleventhFunctions";
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
 
 export const m2Phase2WrittenFamilies = [
