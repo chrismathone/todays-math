@@ -9,14 +9,37 @@
  * from the bank keep the defaults above those rules.
  */
 const RULE = ".265mm solid #bfcdbd";
+const WRITE_PITCH = "7mm";
 /** Source-authored concept pages (concept1–3), wrapped by the shared fragment renderer. */
 const C = '.tb-source-fragments[data-source-kind^="concept"]';
+const RULED_ANSWER =
+  ":is(.tb-work-area,.tb-blank-sentence,.tb-lecture-work):has(:is(.tb-work-line,.tb-write-line,.tb-lecture-work-line))>.tb-teacher-answer";
+const TALL_ANSWER =
+  ":has(.katex-display,.mfrac .mfrac,.sqrt .mfrac,.mtable),.tb-lecture-work>.tb-teacher-answer:has(.mfrac)";
 
 export const TEXTBOOK_CONTENT_CSS = `
-.tb-work-area{display:block;margin-top:2mm}.tb-work-lines{width:100%;padding:0;background:none}.tb-work-line{height:7mm;border-bottom:${RULE};background:none}
-.tb-write-line{display:block;flex:none;height:7mm;border-bottom:${RULE}}
+.tb-work-area{display:block;margin-top:2mm}.tb-work-lines{width:100%;padding:0;background:none}.tb-work-line{height:${WRITE_PITCH};border-bottom:${RULE};background:none}
+.tb-write-line{display:block;flex:none;height:${WRITE_PITCH};border-bottom:${RULE}}
 .tb-blank{display:inline-block;vertical-align:-.35em;height:1.5em;min-width:22mm;max-width:100%;margin:0 .6mm;background:none;border:0;border-bottom:.265mm solid #a6b8a5}
 .tb-blank-sentence{display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:auto;min-width:0;margin:0;border:0;background:none;vertical-align:top}.tb-recall-content .tb-blank-sentence{margin:1.5mm 0}
+/* A measured recall box can have extra space above its first rule. Anchor the answer to
+   the rule itself, and set its leading without taking any space in the student layout. */
+:is(.tb-work-area,.tb-blank-sentence,.tb-lecture-work):has(>.tb-teacher-answer){anchor-scope:--tb-answer-rule}
+:is(.tb-work-area:has(>.tb-teacher-answer)>.tb-work-lines>.tb-work-line,.tb-blank-sentence:has(>.tb-teacher-answer)>.tb-write-line,.tb-lecture-work:has(>.tb-teacher-answer)>.tb-lecture-work-line):first-child{anchor-name:--tb-answer-rule}
+${RULED_ANSWER}{
+  --tb-answer-pitch:var(--tb-rule-pitch,${WRITE_PITCH});--tb-answer-offset:calc((var(--tb-answer-pitch) - 1em)/2 - var(--tb-rule-clearance,.9mm));
+  position-anchor:--tb-answer-rule;top:var(--tb-answer-offset);top:calc(anchor(top,0px) + var(--tb-answer-offset));line-height:var(--tb-answer-pitch)
+}
+${RULED_ANSWER} :is(ul,ol,blockquote){margin-block:0}
+.tb-lecture-work:has(>.tb-lecture-work-line)>.tb-teacher-answer{--tb-rule-pitch:calc(10.5 * var(--lecture-unit));--tb-rule-clearance:.4mm;--tb-overflow-leading:1.1}
+/* A fraction that fits between rules must not increase the leading of the surrounding prose. */
+${RULED_ANSWER}:not(${TALL_ANSWER}) [data-textbook-math]:has(.mfrac){
+  display:inline-grid;block-size:0;align-content:center;vertical-align:calc(var(--tb-answer-pitch)/2 - 2.3mm)
+}
+/* A formula taller than one interval keeps its natural size and flow. The paper behind
+   the formula keeps a rule from cutting through its notation. */
+${RULED_ANSWER}:is(${TALL_ANSWER}){top:0;line-height:var(--tb-overflow-leading,1.5)}
+${RULED_ANSWER}:is(${TALL_ANSWER}) [data-textbook-math]{display:inline-block;background:#fff}
 .tb-problem-main{min-width:0}.tb-problem-has-qr>.tb-problem-main{display:grid;grid-template-columns:minmax(0,1fr) 24mm;column-gap:3mm;align-items:start}.tb-problem-main>.tb-qr{margin:0;align-self:start}
 .tb-problem[data-example-role] .tb-problem-head>span:first-of-type{margin-left:auto}
 .tb-memory{padding:0 0 3mm;border-bottom:.65pt solid var(--tb-light)}
