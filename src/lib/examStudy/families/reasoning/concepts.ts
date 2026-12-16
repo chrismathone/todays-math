@@ -1157,6 +1157,23 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-03-05-c2",
       "m2-03-05-c3",
     ],
+    "reasoning-m2-high-special-system-coefficient-products": [
+      "m2-03-05-c2",
+      "m2-03-05-c3",
+      "m2-03-05-c5",
+    ],
+    "reasoning-m2-high-special-system-natural-solution-counts": [
+      "m2-03-05-c2",
+      "m2-03-05-c3",
+    ],
+    "reasoning-m2-high-graph-system-horizontal-triangle-area": [
+      "m2-04-09-c6",
+      "m2-04-09-c8",
+    ],
+    "reasoning-m2-high-graph-system-segment-crossings": [
+      "m2-04-09-c1",
+      "m2-04-09-c2",
+    ],
     "reasoning-m1-lower-parallel-interior-sector-ratios": ["m1-05-05-c3"],
     "reasoning-m1-lower-parallel-strip-unseen-intersection": [
       "m1-05-05-c2",

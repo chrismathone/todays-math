@@ -167,6 +167,7 @@ function compile(source: Sources) {
     ...source.m2BasicVariedSystems,
     ...source.m2BasicSpecialSystems,
     source.boxWeighing,
+    ...source.m2Phase2WrittenFamilies,
     ...source.m2BasicGraphSystems,
     ...source.m2LowerCircumcenter,
     ...source.m2LowerGraphSystem,
@@ -227,7 +228,21 @@ function compile(source: Sources) {
   ];
   return {
     reasoningAuthors,
-    REASONING_STUDY_FAMILIES: reasoningAuthors.map(createReasoningFamily),
+    REASONING_STUDY_FAMILIES: reasoningAuthors.map((author) => {
+      const family = createReasoningFamily(author);
+      // Adoption resolves the lesson from its target concepts. Earlier lessons
+      // belong in the existing prerequisite role on the generated metadata.
+      const prerequisites = source.m2Phase2WrittenPrerequisites.get(author.id);
+      if (prerequisites) {
+        family.instructional = {
+          conceptLinks: prerequisites.map((id) => ({
+            id,
+            role: "prerequisite",
+          })),
+        };
+      }
+      return family;
+    }),
   };
 }
 
