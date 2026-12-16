@@ -207,9 +207,8 @@ export function deadlineStatus({ lesson, current }: Evidence) {
     return current.completed < lesson.deadline
       ? "기한 내 완료"
       : "기한 밖 완료";
-  return lesson.deadline <= AS_OF.slice(5)
-    ? "기한 지남 · 미완료"
-    : "기한 전 · 미완료";
+  const deadlineAt = AS_OF.slice(0, 5) + lesson.deadline.replace(".", "-");
+  return deadlineAt <= AS_OF ? "기한 지남 · 미완료" : "기한 전 · 미완료";
 }
 
 export function lessonEvidence(lesson: Lesson) {
