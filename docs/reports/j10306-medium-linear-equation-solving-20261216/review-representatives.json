@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-d36790475ada14f9ad9d47ab8a9a9ec7a3da0fa74339e5088a69042a0b57d39e",
+      "unit": {
+        "id": "3720cee6-c70c-48e9-b0b7-7b008e6787f1",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 풀이"
+      },
+      "familyKey": "mcq:중1:linear-equation-solving-signed-gap-from-two-trials",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "0d139330f2f985cff100e256fea4008a0b1613ab589af2420d7f1e4fc6c906dd",
+      "proofDigest": "dbf885e39e629d2be3bead864ffd6f96e1a992a0c594c184e1b8981a3a1dd78c",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$-9$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "양변의 차를 일차식으로 보고 계수의 대소로 절댓값만 알려진 기록의 부호를 정한 뒤, 차가 0인 값을 구한다."
+      ]
+    },
+    "body": {
+      "unitId": "3720cee6-c70c-48e9-b0b7-7b008e6787f1",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "한 일차방정식의 양변을 각각 정리했을 때 $x$의 계수는 좌변이 우변보다 작다. $x$의 값이 $-12$일 때 좌변에서 우변을 뺀 값은 $\\dfrac{18}{5}$이다. $x$의 값이 $-4$일 때 양변의 차의 절댓값은 $6$이다. 이 일차방정식의 해를 구하시오.\n\n① $-24$\n② $-9$\n③ $-15$\n④ $-8$\n⑤ $-1$",
+      "answer": "②",
+      "solution": "좌변에서 우변을 뺀 식을 $ax+b$라 하자. $a$는 좌변의 $x$ 계수에서 우변의 $x$ 계수를 뺀 값이므로 $a<0$이다. $x$가 $-12$에서 $-4$로 바뀔 때 이 식의 값은 $a\\{-4-(-12)\\}=a\\times(8)$만큼 변한다. 이 수가 음수이므로 두 번째 값은 첫 번째 값 $\\dfrac{18}{5}$보다 작아야 한다.\n\n두 번째 값의 후보는 $-6$과 $6$이고, $-6<\\dfrac{18}{5}<6$이다. 따라서 두 번째 값은 $-6$이다. 두 대입 결과를 식으로 쓰면 $a\\times(-12)+b=\\dfrac{18}{5}$, $a\\times(-4)+b=-6$이다. 뒤의 등식에서 앞의 등식을 빼면 $(8)a=(-6)-(\\dfrac{18}{5})=-\\dfrac{48}{5}$이다. 따라서 $a=-\\dfrac{6}{5}$이다.\n\n어떤 $x$에서의 양변 차는 첫 번째 차에 $a\\{x-(-12)\\}$를 더한 값이다. 양변의 값이 같으려면 이 차가 $0$이어야 하므로 $(\\dfrac{18}{5})+(-\\dfrac{6}{5})\\{x-(-12)\\}=0$이다. 따라서 $x-(-12)=\\dfrac{-18}{-6}=3$이고, 구하는 해는 $x=-9$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-3c7d9d3c7dbf25b0c5090b69ac156e92e58c66109c63ecc9e86d7a2baa489322",
+      "unit": {
+        "id": "3720cee6-c70c-48e9-b0b7-7b008e6787f1",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 풀이"
+      },
+      "familyKey": "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "853d33dbc93bf0125156eb8a9a298a56f1195a7a75565893978975078978cb08",
+      "proofDigest": "d940b298bf89051c10061e8b059cd7da236307198c85dbea9f6f9dd515e57963",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$18$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "분자의 서로 반대인 변화를 통분해 해의 이동과 연결하고, 두 방정식을 비교해 처음 해에 관한 항을 없앤다."
+      ]
+    },
+    "body": {
+      "unitId": "3720cee6-c70c-48e9-b0b7-7b008e6787f1",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "일차방정식 $\\dfrac{7x+38}{2}=\\dfrac{3x+42}{6}$이 있다. 왼쪽 분자에서 수 $t$를 빼고 오른쪽 분자에 $t$를 더하여 새 일차방정식을 만들었다. 새 방정식의 해에서 처음 방정식의 해를 뺀 값이 $4$일 때, $t$의 값을 구하시오.\n\n① $72$\n② $24$\n③ $-18$\n④ $36$\n⑤ $18$",
+      "answer": "⑤",
+      "solution": "처음 방정식의 해를 $r$이라 하면 새 방정식의 해는 $r+4$이다. 처음 방정식에 $r$을 대입하고 양변에 $12$을 곱하면 $6(7r+38)=2(3r+42)$이다. $r$이 있는 항은 좌변으로, 상수항은 우변으로 모으면 $(42-6)r=84-228$이므로 $36r=-144$이다.\n\n새 방정식에 $r+4$를 대입하고 양변에 같은 수를 곱하면 $6\\{7(r+4)+38-t\\}=2\\{3(r+4)+42+t\\}$이다. $r+4$가 들어 있는 항을 좌변으로 모으면 $36(r+4)=(2+6)t-144$이다. 분자에서 조정한 $t$는 두 분모를 없앨 때 서로 다른 수가 곱해지므로 우변에서 그 계수가 $8$이 된다.\n\n새 등식에서 처음 등식 $36r=-144$을 변끼리 빼면 $\\left(36\\right)\\times4=8t$이다. 따라서 $8t=144$이고, 양변을 $t$의 계수로 나누면 $t=18$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T00:02:09.328Z",
+  "lesson": "J10306",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 327,
+  "rowsByDifficulty": {
+    "기본": 85,
+    "심화상": 4,
+    "응용": 109,
+    "연산": 31,
+    "심화하": 73,
+    "심화중": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-3c7d9d3c7dbf25b0c5090b69ac156e92e58c66109c63ecc9e86d7a2baa489322",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-d36790475ada14f9ad9d47ab8a9a9ec7a3da0fa74339e5088a69042a0b57d39e",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 296,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-3c7d9d3c7dbf25b0c5090b69ac156e92e58c66109c63ecc9e86d7a2baa489322",
+        "signedGapFromTwoTrials": false,
+        "rootShiftAfterNumeratorTransfer": true
+      },
+      {
+        "id": "mcq-stock-d36790475ada14f9ad9d47ab8a9a9ec7a3da0fa74339e5088a69042a0b57d39e",
+        "signedGapFromTwoTrials": true,
+        "rootShiftAfterNumeratorTransfer": false
+      }
+    ],
+    "matches": {
+      "signedGapFromTwoTrials": 0,
+      "rootShiftAfterNumeratorTransfer": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:linear-equation-solving-signed-gap-from-two-trials",
+      "attempts": 1024,
+      "comparedTo": 327,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:linear-equation-solving-root-shift-after-numerator-transfer",
+      "attempts": 1024,
+      "comparedTo": 327,
+      "hits": 0
+    }
+  ]
+}
