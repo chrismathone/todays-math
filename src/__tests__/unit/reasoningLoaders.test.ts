@@ -23,18 +23,8 @@ it("loads the same author objects in the same array order and retries a failed l
   const before = Object.assign({}, ...groups) as Record<string, unknown>;
   const after = await loadReasoningSources();
   expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
-  for (const [key, value] of Object.entries(after)) {
-    const original = before[key];
-    if (Array.isArray(value) && Array.isArray(original)) {
-      expect(value.length, key).toBe(original.length);
-      expect(
-        value.every((item, index) => item === original[index]),
-        key,
-      ).toBe(true);
-    } else {
-      expect(value, key).toBe(original);
-    }
-  }
+  for (const [key, value] of Object.entries(after))
+    expect(value, key).toBe(before[key]);
 
   const error = new Error("test import failure");
   const load = vi.fn(loadReasoningSources).mockRejectedValueOnce(error);

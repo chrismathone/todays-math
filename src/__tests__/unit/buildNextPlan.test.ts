@@ -43,25 +43,31 @@ describe("production build plan", () => {
   });
 
   it("type-checks the shipped code before next build, in its own process", () => {
-    expect(steps).toHaveLength(3);
-    expect(steps[0]!.args.join(" ")).toContain("typescript/bin/tsc");
-    expect(steps[0]!.args).toEqual(
+    expect(steps).toHaveLength(4);
+    expect(steps[0]!.args).toEqual([
+      "--import",
+      "tsx",
+      "/repo/scripts/qa/sync-reasoning-loaders.ts",
+    ]);
+    expect(steps[1]!.args.join(" ")).toContain("typescript/bin/tsc");
+    expect(steps[1]!.args).toEqual(
       expect.arrayContaining(["--noEmit", "--project", "tsconfig.build.json"]),
     );
-    expect(steps[1]!.args.join(" ")).toContain(
+    expect(steps[2]!.args.join(" ")).toContain(
       "next/dist/bin/next build --debug",
     );
   });
 
   it("checks the artifact budget after next build", () => {
-    expect(steps[2]!.args.join(" ")).toContain(
+    expect(steps[3]!.args.join(" ")).toContain(
       "scripts/deploy/check-build-budget.mjs",
     );
   });
 
   it("tells next build to skip its own check only after tsc passed", () => {
     expect(steps[0]!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
-    expect(steps[1]!.env.NEXT_BUILD_TYPECHECKED).toBe("1");
+    expect(steps[1]!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
+    expect(steps[2]!.env.NEXT_BUILD_TYPECHECKED).toBe("1");
     for (const step of steps)
       expect(step.env.NODE_OPTIONS).toBe("--foo --max-old-space-size=8192");
   });
@@ -85,8 +91,8 @@ describe("production build plan", () => {
     );
     // 기록을 남기는 스위치는 부모 설정에 있다 — 꺼지면 위 자리는 빈 채로 남는다.
     expect(readJson("tsconfig.json").compilerOptions.incremental).toBe(true);
-    expect(steps[0]!.label).toBe("타입 검사");
-    expect(steps[0]!.cacheFile).toBe(path.resolve("/repo", TSC_BUILD_INFO));
+    expect(steps[1]!.label).toBe("타입 검사");
+    expect(steps[1]!.cacheFile).toBe(path.resolve("/repo", TSC_BUILD_INFO));
   });
 
   it("does not restore or write the Turbopack build cache", () => {
@@ -132,8 +138,12 @@ describe("native Vercel type check", () => {
   }
 
   it("runs the installed Linux x64 compiler with its own cache and Go limits", () => {
-    const [typeCheck, ...remaining] = planFor("1");
-    const [, ...fallbackRemaining] = planFor("1", "linux", "arm64");
+    const [sync, typeCheck, ...remaining] = planFor("1");
+    const [fallbackSync, , ...fallbackRemaining] = planFor(
+      "1",
+      "linux",
+      "arm64",
+    );
 
     expect(typeCheck!.command).toBe(nativeTsc);
     expect(typeCheck!.args).toContain("--noEmit");
@@ -152,6 +162,7 @@ describe("native Vercel type check", () => {
     });
     expect(typeCheck!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
 
+    expect(sync).toEqual(fallbackSync);
     expect(remaining).toEqual(fallbackRemaining);
     for (const step of remaining) {
       expect(step.command).toBe(execPath);
@@ -171,7 +182,7 @@ describe("native Vercel type check", () => {
     (_, vercel, platform, arch, installed) => {
       if (!installed) rmSync(nativeTsc);
 
-      const [typeCheck] = planFor(vercel, platform, arch);
+      const [, typeCheck] = planFor(vercel, platform, arch);
       expect(typeCheck!.command).toBe(execPath);
       expect(typeCheck!.args).toEqual([
         path.join(cwd, "node_modules/typescript/bin/tsc"),
