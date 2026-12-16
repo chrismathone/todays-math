@@ -135,15 +135,21 @@ it("uses engine availability and saves an applied textbook condition with its ot
   );
 
   const scope = within(screen.getByRole("region", { name: "범위 고르기" }));
-  expect(scope.getByText("출처")).toBeVisible();
-  expect(scope.getByText("엔진")).toBeVisible();
-  expect(scope.queryByRole("button", { name: /출처 변경|교과서/ })).toBeNull();
-  fireEvent.click(scope.getByRole("button", { name: "추가 선택" }));
-  const familyRule = scope.getByRole("checkbox", {
+  const conditions = within(screen.getByRole("region", { name: "구성 조건" }));
+  expect(conditions.getByText("출처")).toBeVisible();
+  expect(conditions.getByText("엔진")).toBeVisible();
+  expect(scope.queryByText("엔진")).toBeNull();
+  expect(
+    conditions.queryByRole("button", { name: /출처 변경|교과서/ }),
+  ).toBeNull();
+  const familyRule = conditions.getByRole("checkbox", {
     name: "같은 문항류는 1문항만",
   });
   expect(familyRule).toBeChecked();
-  expect(scope.queryByRole("button", { name: /자료/ })).toBeNull();
+  expect(conditions.queryByRole("button", { name: /자료/ })).toBeNull();
+  fireEvent.click(conditions.getByRole("button", { name: "구성 조건" }));
+  const composeDialog = screen.getByRole("dialog", { name: "구성 조건" });
+  fireEvent.click(within(composeDialog).getByRole("button", { name: "취소" }));
 
   fireEvent.click(
     await screen.findByRole("button", { name: "저장한 조건 · 1" }),
@@ -166,7 +172,11 @@ it("uses engine availability and saves an applied textbook condition with its ot
     }),
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "조건 저장" }));
+  const saveCondition = conditions.getByRole("button", { name: "조건 저장" });
+  expect(saveCondition.closest("footer")).toBe(
+    conditions.getByRole("button", { name: "문항 검토로" }).closest("footer"),
+  );
+  fireEvent.click(saveCondition);
   fireEvent.click(screen.getByRole("button", { name: /^저장$/ }));
   expect(save).toHaveBeenCalledWith({
     v: 1,

@@ -1,12 +1,7 @@
 .sourceBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   min-width: 0;
-  gap: 8px;
   padding-block: 12px;
-  border-bottom: 1px solid var(--learn-track);
+  border-top: 1px solid var(--learn-track);
 }
 .sourceSummary {
   display: flex;
@@ -20,29 +15,6 @@
   color: var(--learn-muted);
   font-size: var(--text-caption);
 }
-.sourceBar .extraToggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.extraToggle::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-.extraToggle[aria-expanded="true"]::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.extraOptions {
-  flex: 1 1 100%;
-  min-width: 0;
-  font-size: var(--text-body);
-}
-
 .familyRule {
   display: inline-flex;
   align-items: center;
@@ -55,9 +27,8 @@
   height: 16px;
   margin: 0;
 }
-.extraOptions small {
+.sourceBar > small {
   display: block;
-  margin-top: 4px;
   color: var(--learn-muted);
 }
 .reference {

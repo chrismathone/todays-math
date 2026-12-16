@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
+  formatText,
   matchingStep,
   stepLadder,
   stepsSupported,
@@ -19,6 +20,7 @@ export default function QuickConditions({
   ladder,
   recentDays,
   disabled,
+  sourceControls,
   onChange,
 }: {
   value: AppliedConditions;
@@ -28,11 +30,13 @@ export default function QuickConditions({
   ladder: readonly string[];
   recentDays: number;
   disabled: boolean;
+  sourceControls?: ReactNode;
   onChange: (value: AppliedConditions) => void;
 }) {
   const [manual, setManual] = useState(false);
   const count = value.total ?? total;
   const step = matchingStep(value.ladder, count, ladder);
+  const formatSummary = formatText(value);
   const number = (
     label: string,
     current: number | null,
@@ -64,7 +68,6 @@ export default function QuickConditions({
   );
   return (
     <div className={s.quickConditions}>
-      <h3>이번 시험지의 조건</h3>
       {number("총 문항 수", value.total, (total) =>
         onChange({ ...value, total }),
       )}
@@ -116,6 +119,7 @@ export default function QuickConditions({
           </button>
         ))}
       </div>
+      {sourceControls}
       <fieldset className={s.quickLadder} disabled={disabled}>
         <legend>
           난이도 <small>{step === null ? "직접" : `${step + 1}단계`}</small>
@@ -165,7 +169,8 @@ export default function QuickConditions({
       </fieldset>
       <details className={s.quickDisclosure}>
         <summary>
-          형식별 수 <small>객관식 · 단답형 · 서술형</small>
+          형식 · 차례
+          <small>{formatSummary}</small>
         </summary>
         <div className={s.quickNumbers}>
           {QUESTION_FORMATS.map((format) => (
@@ -180,20 +185,6 @@ export default function QuickConditions({
           ))}
         </div>
         <small>‘–’는 지정 없음 · 0은 내지 않음</small>
-      </details>
-      <label className={s.quickCheck}>
-        <input
-          type="checkbox"
-          disabled={disabled}
-          checked={value.recent}
-          onChange={(event) =>
-            onChange({ ...value, recent: event.target.checked })
-          }
-        />
-        최근 {recentDays}일 출제 빼기
-      </label>
-      <details className={s.quickDisclosure}>
-        <summary>추가 선택</summary>
         <label className={s.quickCheck}>
           <input
             type="checkbox"
@@ -206,6 +197,17 @@ export default function QuickConditions({
           객관식을 앞에
         </label>
       </details>
+      <label className={s.quickCheck}>
+        <input
+          type="checkbox"
+          disabled={disabled}
+          checked={value.recent}
+          onChange={(event) =>
+            onChange({ ...value, recent: event.target.checked })
+          }
+        />
+        최근 {recentDays}일 출제 빼기
+      </label>
     </div>
   );
 }

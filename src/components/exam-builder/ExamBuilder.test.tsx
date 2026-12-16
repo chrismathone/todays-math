@@ -505,7 +505,7 @@ describe("shared exam builder workflow", () => {
     expect(panel.getByRole("checkbox", { name: /범위 2/ })).toBeDisabled();
     expect(panel.getByText("출제 가능 수 확인 필요")).toBeInTheDocument();
     fireEvent.click(panel.getByRole("checkbox", { name: /범위 3/ }));
-    fireEvent.click(screen.getByRole("button", { name: "문항 검토 →" }));
+    fireEvent.click(screen.getByRole("button", { name: "문항 검토로" }));
     await waitFor(() =>
       expect(adapter.compose).toHaveBeenCalledWith(
         [{ scopeId: "u3", count: 3 }],
@@ -521,7 +521,7 @@ describe("shared exam builder workflow", () => {
     render(<Harness adapter={adapter} initial={[questions[0]]} />);
     await screen.findByText(/없는 1개 범위를 구성에서 제외/);
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "문항 검토 →" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "문항 검토로" })).toBeDisabled();
     expect(screen.getByLabelText("문항 순서")).toHaveTextContent("a");
     expect(adapter.compose).not.toHaveBeenCalled();
   });
