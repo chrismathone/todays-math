@@ -29,6 +29,7 @@ import { m1WrittenPhase2TwelfthStatisticsTargets } from "./m1WrittenPhase2Twelft
 import { m1WrittenPhase2TwelfthGeometryTargets } from "./m1WrittenPhase2TwelfthGeometry/targets";
 import { m1WrittenPhase2ThirteenthPlaneTargets } from "./m1WrittenPhase2ThirteenthPlane/targets";
 import { m1WrittenPhase2ThirteenthSolidsTargets } from "./m1WrittenPhase2ThirteenthSolids/targets";
+import { m1WrittenPhase2FourteenthTargets } from "./m1WrittenPhase2Fourteenth/targets";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
 
@@ -1248,6 +1249,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2TwelfthGeometryTargets,
     ...m1WrittenPhase2ThirteenthPlaneTargets,
     ...m1WrittenPhase2ThirteenthSolidsTargets,
+    ...m1WrittenPhase2FourteenthTargets,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
     ...g3ReachAnchors,
