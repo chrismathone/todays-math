@@ -59,6 +59,7 @@ export { m2BasicPolynomialOperations } from "./m2BasicPolynomialOperations";
 export { m2BasicLinearFunction } from "./m2BasicLinearFunction";
 export { m2BasicLinearProperties } from "./m2BasicLinearProperties";
 export { m2BasicParallelogramCriteria } from "./m2BasicParallelogramCriteria";
+export { m2BasicRightCongruence } from "./m2BasicRightCongruence";
 export { m2BasicTriangleSimilarity } from "./m2BasicTriangleSimilarity";
 export { m2BasicVariedSystems } from "./m2BasicVariedSystems";
 export { m2BasicSpecialSystems } from "./m2BasicSpecialSystems";

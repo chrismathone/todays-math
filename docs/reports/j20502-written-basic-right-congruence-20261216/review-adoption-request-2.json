@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-right-congruence-vertical-angles-distance-sum"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "8ac7caa937b2c98a67532ec82fccb935e871b86ce2cba5a6211a9d81af4bc2a7",
+  "itemIds": [
+    "exam-study:ff802ac405a9227ae52a7910076e7101"
+  ]
+}
