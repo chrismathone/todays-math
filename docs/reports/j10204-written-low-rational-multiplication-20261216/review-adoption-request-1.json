@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-multiplication-between-its-factors"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "c244f83d6910a5677937c6980176484212de4a401f838bc311321fe37e0528e8",
+  "itemIds": [
+    "exam-study:5cf279b592b2f380fcdc36138052f9df"
+  ]
+}
