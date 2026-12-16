@@ -92,6 +92,66 @@ describe("저장된 교과서 오답 → 지정 변형 → 기존 학습지", ()
     ).toBeEnabled();
   });
 
+  it.each([
+    { twinMode: "numbers", slot: 1, label: "쌍둥이 숫자" },
+    { twinMode: "method", slot: 2, label: "쌍둥이 유형" },
+  ] as const)(
+    "선택한 $label만 요청하고 확인된 문항을 출력한다",
+    async ({ twinMode, slot, label }) => {
+      arm();
+      const sent: unknown[] = [];
+      const original = textbookRetryPlan();
+      const picked = original.picked.filter(
+        (seat) =>
+          seat.wrongProblemId === original.wrongProblemIds[0] &&
+          seat.problem.externalId?.endsWith(`:${slot}`),
+      );
+      const plan = {
+        ...original,
+        twinMode,
+        requestedCount: 2,
+        picked,
+        shortfall: 1,
+        textbookShortfalls: [
+          {
+            wrongProblemId: original.wrongProblemIds[1],
+            required: 1,
+            available: 0,
+          },
+        ],
+      };
+      server.use(
+        http.post(
+          `/api/tests/${RETRY_QA_TEST_ID}/retry`,
+          async ({ request }) => {
+            sent.push(await request.json());
+            return HttpResponse.json({ data: plan });
+          },
+        ),
+      );
+      const user = await openStudent();
+      await user.click(screen.getByRole("radio", { name: new RegExp(label) }));
+      await user.click(screen.getByRole("button", { name: `${label} 출제` }));
+      expect(
+        await screen.findByText(new RegExp(`${label} 1문항이 부족합니다`)),
+      ).toBeInTheDocument();
+      expect(sent).toEqual([
+        {
+          studentId: original.studentId,
+          testResultId: original.testResultId,
+          twinMode,
+        },
+      ]);
+      await user.click(
+        screen.getByRole("button", { name: "양식 구성 · 출력" }),
+      );
+      expect(
+        await screen.findByText(`원문 1번 · ${label}`),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(`원문 2번 · ${label}`)).toBeNull();
+    },
+  );
+
   it("슬롯 1 부재를 슬롯 2로 메우지 않으며 0/2와 1/2 부족을 표시하고 출력을 막는다", async () => {
     arm();
     server.use(
