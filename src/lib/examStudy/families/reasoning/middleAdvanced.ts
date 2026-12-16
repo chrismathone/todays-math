@@ -80,6 +80,7 @@ export { m1WrittenPhase2SixteenthDivisibilityFamilies } from "./m1WrittenPhase2S
 export { m1WrittenPhase2SeventeenthPrimesFamilies } from "./m1WrittenPhase2SeventeenthPrimes";
 export { m1WrittenPhase2EighteenthRationalFamilies } from "./m1WrittenPhase2EighteenthRational";
 export { m1WrittenPhase2NineteenthRationalFamilies } from "./m1WrittenPhase2NineteenthRational";
+export { m1WrittenPhase2TwentiethOrderFamilies } from "./m1WrittenPhase2TwentiethOrder";
 export { m2WrittenPhase2EleventhFunctionsFamilies } from "./m2WrittenPhase2EleventhFunctions";
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
 
