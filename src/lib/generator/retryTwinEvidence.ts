@@ -1,6 +1,7 @@
 import type { RetryTwinMode } from "@/contracts/retry.contract";
 import { numericOnlyKey } from "@/lib/examStudy/choiceStock/keys";
 import { normalizeTaskText } from "@/lib/examStudy/identity";
+import { lineHeadMarks } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { parseQuestionExternalId } from "@/lib/problem/questionPairProof";
 import {
@@ -10,10 +11,22 @@ import {
   type Term,
 } from "@/lib/stepwise/equation";
 import { solvePath } from "@/lib/stepwise/generate";
-import { div, rat, ratEq, sub, type Rat } from "@/lib/stepwise/rational";
+import { div, rat, sub, type Rat } from "@/lib/stepwise/rational";
 import { readEquation } from "@/lib/stepwise/readEquation";
 
 import type { RetryCandidate } from "./planRetry";
+import {
+  ratKey,
+  readTwinScalar,
+  singleTwinAnswer,
+  type VerifiedTwinTask,
+} from "./retryTwinMath";
+import { quadraticTwinTask } from "./retryTwinQuadratics";
+import {
+  rationalDecimalTwinTask,
+  rationalOperationTwinTask,
+} from "./retryTwinRational";
+import { systemTwinTask } from "./retryTwinSystems";
 
 /** A recorded engine identity independently confirms the stored raw family. */
 export function retryEngineFamily(row: RetryCandidate): string | null {
@@ -161,50 +174,43 @@ function calculationTask(math: string): ParsedTask | null {
   };
 }
 
-function scalarAnswer(text: string, linear: boolean): Rat | null {
-  if (/\d\s+\d/.test(text)) return null;
-  const s = text
-    .trim()
-    .replace(/^\$([^$]+)\$$/, "$1")
-    .replace(/[−–]/g, "-")
-    .replace(/\s/g, "");
-  const value = linear ? s.replace(/^x=/, "") : s;
-  if (/^[+-]?\d{1,9}$/.test(value)) return rat(Number(value));
-  const fraction =
-    /^([+-]?)\\(?:[dt]?frac)\{([+-]?\d{1,9})\}\{(\d{1,9})\}$/.exec(value);
-  if (!fraction || !Number(fraction[3])) return null;
-  return rat(
-    (fraction[1] === "-" ? -1 : 1) * Number(fraction[2]),
-    Number(fraction[3]),
-  );
+function withScalarAnswer(task: ParsedTask): VerifiedTwinTask {
+  return {
+    ...task,
+    answer: ratKey(task.answer),
+    readAnswer: (text) => {
+      const answer = singleTwinAnswer(text);
+      if (answer === null) return null;
+      const value = readTwinScalar(
+        task.method.startsWith("linear:") ? answer.replace(/^x=/, "") : answer,
+      );
+      return value && ratKey(value);
+    },
+  };
 }
 
 function verifiedAnswer(
   row: RetryCandidate,
   choices: string[],
-  task: ParsedTask,
+  task: VerifiedTwinTask,
 ) {
-  const linear = task.method.startsWith("linear:");
   const saved = row.answer?.trim() ?? "";
+  if (saved.length > 500) return false;
   if (row.questionType !== "객관식") {
     if (
       choices.length ||
       (row.questionType !== "단답형" && row.questionType !== "서술형")
     )
       return false;
-    const answer = scalarAnswer(saved, linear);
-    return answer !== null && ratEq(answer, task.answer);
+    return task.readAnswer(saved) === task.answer;
   }
   if (choices.length < 2 || !/^[①-⑩]$/.test(saved)) return false;
   const index = saved.charCodeAt(0) - "①".charCodeAt(0);
-  const values = choices.map((choice) => scalarAnswer(choice, linear));
+  const values = choices.map(task.readAnswer);
   return (
-    values.length ===
-      new Set(values.map((value) => value && [value.n, value.d].join("/")))
-        .size &&
+    values.length === new Set(values).size &&
     values.every(
-      (value, i) =>
-        value !== null && ratEq(value, task.answer) === (i === index),
+      (value, i) => value !== null && (value === task.answer) === (i === index),
     ) &&
     index < values.length
   );
@@ -221,13 +227,13 @@ export function retryTwinEvidence(row: RetryCandidate) {
     return null;
   const { question, choices } = parseProblemContent(row.content);
   const spans = [...question.matchAll(/\$([^$\n]+)\$/g)];
-  if (spans.length < 1 || spans.length > 2) return null;
+  if (spans.length < 1 || spans.length > 4) return null;
   const frame = normalizeTaskText(question.replace(/\$([^$\n]+)\$/g, "@"));
   const compactFrame = frame.replace(/[\s.?!]/g, "");
   const listed =
     spans.length === 2 && listedCalculationFrame.exec(compactFrame);
-  if (spans.length === 2 && !listed) return null;
   const rawParts = spans.map((match) => match[1]!);
+  if (rawParts.some((part) => /\d\s+\d/.test(part))) return null;
   if (listed && rawParts.some((part) => !/^\s*[1-9]\d{0,3}\s*$/.test(part)))
     return null;
   // A separated digit sequence is ambiguous. Keep the rest of the given
@@ -239,27 +245,59 @@ export function retryTwinEvidence(row: RetryCandidate) {
         ],
       )
     : rawParts[0]!;
-  if (/\d\s+\d/.test(rawMath)) return null;
-  const math = rawMath
-    .replace(/\\(?:left|right|bigl|bigr)(?=[()[\]])/g, "")
-    .replace(/[−–]/g, "-")
-    .trim();
+  const parts = rawParts.map((part) =>
+    part
+      .replace(/\\(?:left|right|bigl|bigr)(?=[()[\]])/g, "")
+      .replace(/[−–]/g, "-")
+      .trim(),
+  );
+  const math = listed ? rawMath : parts[0]!;
   const blank = /(?:=\s*(?:\\square|\\Box|□))$/.test(math);
-  const task = equationFrame.test(compactFrame)
-    ? (linearTask(math) ?? fractionalLinearTask(math))
-    : listed ||
-        calculationFrame.test(compactFrame) ||
-        (blank && blankCalculationFrame.test(compactFrame))
-      ? calculationTask(math.replace(/=\s*(?:\\square|\\Box|□)$/, ""))
-      : null;
+  const legacy =
+    spans.length === 1 && equationFrame.test(compactFrame)
+      ? (linearTask(math) ?? fractionalLinearTask(math))
+      : listed ||
+          (spans.length === 1 &&
+            (calculationFrame.test(compactFrame) ||
+              (blank && blankCalculationFrame.test(compactFrame))))
+        ? calculationTask(math.replace(/=\s*(?:\\square|\\Box|□)$/, ""))
+        : null;
+  const family = legacy ? null : retryEngineFamily(row);
+  const expanded = family?.startsWith("mid:2-")
+    ? (systemTwinTask(compactFrame, parts) ??
+      rationalDecimalTwinTask(compactFrame, parts))
+    : family?.startsWith("mid:3-") && parts.length === 1
+      ? quadraticTwinTask(compactFrame, math)
+      : family?.startsWith("mid:1-") && parts.length === 1
+        ? rationalOperationTwinTask(compactFrame, math)
+        : null;
+  const task = legacy ? withScalarAnswer(legacy) : expanded;
   if (!task || !verifiedAnswer(row, choices, task)) return null;
+  if (expanded && row.questionType === "객관식") {
+    const marks = lineHeadMarks(row.content);
+    if (
+      marks.length !== choices.length ||
+      marks.some((mark, i) => mark.charCodeAt(0) !== "①".charCodeAt(0) + i)
+    )
+      return null;
+  }
 
+  // In bounded middle-school grammars an exponent identifies a term or an
+  // operation. Mask operands and coefficients while keeping that structure.
+  const mask = (part: string) =>
+    expanded
+      ? part
+          .replace(/\s/g, "")
+          .replace(/\^\{\d+\}|\^\d+|\d+/g, (token) =>
+            token.startsWith("^") ? token.replace(/[{}]/g, "") : "#",
+          )
+      : part.replace(/\s/g, "").replace(/\d+/g, "#");
   return {
-    ...task,
+    method: task.method,
+    topology: task.topology,
+    answer: task.answer,
     identity: JSON.stringify([task.method.split(":")[0], task.identity]),
-    exactTemplate: [frame, math.replace(/\s/g, "").replace(/\d+/g, "#")].join(
-      "\n",
-    ),
+    exactTemplate: [frame, ...(expanded ? parts : [math]).map(mask)].join("\n"),
     // A broader collision guard, used only to reject method candidates. The
     // stock key can discard signs and some powers, so equality proves neither mode.
     numericSiblingKey: numericOnlyKey(
@@ -279,7 +317,8 @@ export function matchesRetryTwin(
   b: Evidence,
 ) {
   if (a.method !== b.method || a.identity === b.identity) return false;
-  if (mode === "numbers") return a.exactTemplate === b.exactTemplate;
+  if (a.exactTemplate === b.exactTemplate) return mode === "numbers";
+  if (mode === "numbers") return false;
   return (
     a.topology !== b.topology && a.numericSiblingKey !== b.numericSiblingKey
   );
