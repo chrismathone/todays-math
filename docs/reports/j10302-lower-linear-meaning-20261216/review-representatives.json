@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-3d67a28f35f476a8a5a38a44cec825141a811f422816cd33989fc9f3a1a3fcac",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "familyKey": "mcq:중1:one-term-deletion-keeps-linear-and-constant",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "1acb73fc69e857ef7b5af263c45c95a9bbef559d29f6e78c9870a6eda4e210d7",
+      "proofDigest": "426439cce97f669079fe0e795291d9d77ebed344926c1751d194498616122561",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$2$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "항 하나를 지워 일차식을 만들려면 이차 이상의 항이 하나뿐이고 일차항이 남아야 한다. 상수항을 보존하면서 계수 비교까지 만족하는지 살핀다."
+      ]
+    },
+    "body": {
+      "unitId": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "아래 다섯 식 중 하나에서 항을 정확히 하나 지운다. 남은 식은 $x$에 대한 일차식이어야 하고, 상수항이 남아 있어야 한다. 또 남은 식의 상수항이 $x$의 계수보다 커야 한다. 이 조건을 만족시킬 수 있는 처음 식의 번호는?\n\n번호 1의 식은 $3x^{2}-2x$이다.\n번호 2의 식은 $8x^{2}-2x-1$이다.\n번호 3의 식은 $8x^{2}-1$이다.\n번호 4의 식은 $5x^{3}+3x^{2}-2x-1$이다.\n번호 5의 식은 $5x^{2}+x-2$이다.\n\n① $4$\n② $1$\n③ $2$\n④ $3$\n⑤ $5$",
+      "answer": "③",
+      "solution": "일차식이 되려면 차수가 $2$ 이상인 항은 모두 없어지고 $x$의 계수가 $0$이 아닌 일차항은 남아 있어야 한다. 이 문제에서는 상수항도 남겨야 하므로 지울 수 있는 항은 차수가 $2$ 이상인 항 하나뿐이다.\n\n식 $1$에는 남길 상수항이 없다.\n식 $2$에서 차수가 $2$ 이상인 항을 지우면 $-2x-1$이 남는다. 상수항은 $-1$, $x$의 계수는 $-2$이므로 상수항이 계수보다 크다.\n식 $3$에는 일차항이 없어 지운 뒤에도 일차식이 될 수 없다.\n식 $4$에는 차수가 $2$ 이상인 항이 두 개 있어서 하나를 지워도 차수가 $2$ 이상이다.\n식 $5$에서 차수가 $2$ 이상인 항을 지우면 $x-2$이 남는다. 상수항은 $-2$, $x$의 계수는 $1$이므로 상수항이 계수보다 작다.\n\n따라서 조건을 만족시킬 수 있는 식은 $2$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-2422e12e2b981f3d96f7e8d86c70f8b24b06f6977e2cdfe2ec74aed31e1bdaa7",
+      "unit": {
+        "id": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차식의 뜻Ⅰ"
+      },
+      "familyKey": "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "7d845b813d0476ab4c79e9673be519d0d2b18a766705f5a4704e77d4049cfcd0",
+      "proofDigest": "8215785f2b34cb70789b15071bffa59aedc350d0352450c273b5d57874918e85",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$5$",
+      "rejectedChoiceMarks": [
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "한 문자를 수로 고정하면 같은 항도 남겨 둔 문자에 따라 차수가 달라진다. 이차항이 없어지는 두 경우를 먼저 가리고, 남은 일차항의 계수 부호를 비교한다."
+      ]
+    },
+    "body": {
+      "unitId": "0a0a2965-0741-46ee-b5c0-5090dab0c5e9",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "식 $3x^2y-4xy^2+4x-5y+4$이 있다. 아래 각 기록에 적힌 대로 한 문자에 수를 대입하고 다른 한 문자는 그대로 둔다. 남은 문자에 대한 일차식이 되고 그 문자의 계수가 음수인 기록의 번호는?\n\n기록 1에는 $y=2$가 적혀 있다.\n기록 2에는 $y=0$가 적혀 있다.\n기록 3에는 $y=-3$가 적혀 있다.\n기록 4에는 $x=-2$가 적혀 있다.\n기록 5에는 $x=0$가 적혀 있다.\n\n① $5$\n② $2$\n③ $1$\n④ $4$\n⑤ $3$",
+      "answer": "①",
+      "solution": "$x$에 $0$이 아닌 수를 넣으면 $-4xy^2$에서 $y^2$의 계수가 $0$이 아니다. 다른 항에는 $y^2$가 없으므로 남는 식의 차수는 $2$이다. $y$에 $0$이 아닌 수를 넣으면 $3x^2y$에서 $x^2$의 계수가 $0$이 아니고 다른 항에는 $x^2$가 없어 역시 차수는 $2$이다.\n\n$x=0$을 넣으면 $x$가 들어 있는 항이 모두 없어져 $-5y+4$가 남는다. 이때 $y$의 계수는 $-5$이다. $y=0$을 넣으면 $y$가 들어 있는 항이 모두 없어져 $4x+4$가 남는다. 이때 $x$의 계수는 $4$이다.\n\n두 경우 모두 일차식이지만 남은 문자의 계수가 음수인 것은 $x=0$을 넣은 경우이다. 따라서 기록 $5$이 조건에 맞는다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

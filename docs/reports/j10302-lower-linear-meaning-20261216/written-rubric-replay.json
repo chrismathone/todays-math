@@ -1,0 +1,268 @@
+{
+  "familyId": "reasoning-m1-lesson-lower-zero-coefficient",
+  "seed": 146,
+  "variants": [
+    {
+      "variant": 0,
+      "question": "수 카드 $0$, $3$을 빈칸에 한 장씩 넣어 $\\square x^2+(4-\\square)x+5$를 만든다. 가능한 두 배치의 차수를 각각 밝히고, 일차식이 되는 배치가 있는지 계수로 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "앞칸에 $3$을 넣으면 $x^2$의 계수가 $3$으로 영이 아니다. 남은 식 $3x^2+4x+5$의 차수는 $2$이다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "차수가 가장 높은 항부터 확인해도 된다."
+          ],
+          "errors": [
+            "상수항이 있으면 일차식이라고 했다."
+          ],
+          "scoring": {
+            "full": "앞칸에 $3$을 넣으면 $x^2$의 계수가 $3$으로 영이 아니다. 남은 식 $3x^2+4x+5$의 차수는 $2$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "이차항의 계수를 찾았다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "앞칸에 $0$을 넣으면 이차항은 사라지고 $x$의 계수는 $4-3=1$이다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "각 항을 따로 계산해도 된다."
+          ],
+          "errors": [
+            "이차항이 없으면 곧바로 일차식으로 정했다."
+          ],
+          "scoring": {
+            "full": "앞칸에 $0$을 넣으면 이차항은 사라지고 $x$의 계수는 $4-3=1$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "이차항을 없애는 배치를 찾았다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "남은 식은 $x+5$로 차수가 $1$이다. 따라서 일차식은 한 개이다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "차수가 일인 항이 실제 남는지 확인해도 된다."
+          ],
+          "errors": [
+            "상수의 차수를 일로 보았다."
+          ],
+          "scoring": {
+            "full": "남은 식은 $x+5$로 차수가 $1$이다. 따라서 일차식은 한 개이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "남은 식을 썼다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "앞칸이 $0$이면 일차식, 앞칸이 $3$이면 이차식, 일차식 $1$개",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    },
+    {
+      "variant": 1,
+      "question": "수 카드 $0$, $3$을 빈칸에 한 장씩 넣어 $\\square x^2+(3-\\square)x+5$를 만든다. 가능한 두 배치의 차수를 각각 밝히고, 일차식이 되는 배치가 있는지 계수로 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "앞칸에 $3$을 넣으면 $x^2$의 계수가 $3$으로 영이 아니다. 남은 식 $3x^2+3x+5$의 차수는 $2$이다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "차수가 가장 높은 항부터 확인해도 된다."
+          ],
+          "errors": [
+            "상수항이 있으면 일차식이라고 했다."
+          ],
+          "scoring": {
+            "full": "앞칸에 $3$을 넣으면 $x^2$의 계수가 $3$으로 영이 아니다. 남은 식 $3x^2+3x+5$의 차수는 $2$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "이차항의 계수를 찾았다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "앞칸에 $0$을 넣으면 이차항은 사라지고 $x$의 계수는 $3-3=0$이다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "각 항을 따로 계산해도 된다."
+          ],
+          "errors": [
+            "이차항이 없으면 곧바로 일차식으로 정했다."
+          ],
+          "scoring": {
+            "full": "앞칸에 $0$을 넣으면 이차항은 사라지고 $x$의 계수는 $3-3=0$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "이차항을 없애는 배치를 찾았다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "상수 $5$만 남아 차수는 $0$이다. 따라서 일차식은 없다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "차수가 일인 항이 실제 남는지 확인해도 된다."
+          ],
+          "errors": [
+            "상수의 차수를 일로 보았다."
+          ],
+          "scoring": {
+            "full": "상수 $5$만 남아 차수는 $0$이다. 따라서 일차식은 없다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "남은 식을 썼다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "앞칸이 $0$이면 상수식, 앞칸이 $3$이면 이차식, 일차식 $0$개",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    }
+  ]
+}

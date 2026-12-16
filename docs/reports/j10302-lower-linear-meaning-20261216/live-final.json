@@ -1,0 +1,68 @@
+{
+  "queriedAt": "2026-12-16T07:06:15.140Z",
+  "lesson": "J10302",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 2
+  },
+  "bankRowsCompared": 609,
+  "rowsByDifficulty": {
+    "연산": 24,
+    "기본": 430,
+    "응용": 121,
+    "심화하": 3,
+    "심화중": 25,
+    "심화상": 6
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-2422e12e2b981f3d96f7e8d86c70f8b24b06f6977e2cdfe2ec74aed31e1bdaa7",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-3d67a28f35f476a8a5a38a44cec825141a811f422816cd33989fc9f3a1a3fcac",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 609,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-2422e12e2b981f3d96f7e8d86c70f8b24b06f6977e2cdfe2ec74aed31e1bdaa7",
+        "removeOneTerm": false,
+        "fixOneLetter": true
+      },
+      {
+        "id": "mcq-stock-3d67a28f35f476a8a5a38a44cec825141a811f422816cd33989fc9f3a1a3fcac",
+        "removeOneTerm": true,
+        "fixOneLetter": false
+      }
+    ],
+    "matches": {
+      "removeOneTerm": 0,
+      "fixOneLetter": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:linear-degree-constant",
+      "mcq:중1:stock-count-linear-polynomials"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:one-term-deletion-keeps-linear-and-constant",
+      "attempts": 1024,
+      "comparedTo": 609,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient",
+      "attempts": 1024,
+      "comparedTo": 609,
+      "hits": 0
+    }
+  ]
+}
