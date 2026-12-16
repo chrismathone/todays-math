@@ -15,7 +15,7 @@ import {
 } from "@/lib/examStudy/adoptReasoning";
 import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
-import { contentDigest, logicalKey } from "@/lib/examStudy/identity";
+import { contentDigest, logicalKey, sha256 } from "@/lib/examStudy/identity";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { actualFormatDigest } from "@/lib/problem/actualFormat";
 import { classifyFormat, classifyOrigin } from "@/lib/problem/provenance";
@@ -77,7 +77,10 @@ const total = families.reduce(
 describe("등록된 추론형을 손실 없이 보관", () => {
   it(`matches all ${families.length} strategies and ${total} variants to one curriculum unit and a unique bank slot`, async () => {
     const seen = new Set<string>();
-    const prompts = new Set<string>();
+    const prompts = new Map<
+      string,
+      { familyKey: string; figureDigests: Set<string | null> }
+    >();
     const grades = new Set<string>();
     for (const family of families) {
       const domain = family.paramDomain;
@@ -124,8 +127,22 @@ describe("등록된 추론형을 손실 없이 보관", () => {
         expect(seen.has(row.externalId), family.id).toBe(false);
         seen.add(row.externalId);
         const prompt = JSON.stringify([row.unit, row.content]);
-        expect(prompts.has(prompt), family.id).toBe(false);
-        prompts.add(prompt);
+        const figureDigest = row.figureSvg ? sha256(row.figureSvg) : null;
+        const previous = prompts.get(prompt);
+        if (previous) {
+          expect(previous.familyKey, family.id).toBe(row.familyKey);
+          expect(figureDigest, family.id).not.toBeNull();
+          expect(previous.figureDigests.has(null), family.id).toBe(false);
+          expect(previous.figureDigests.has(figureDigest), family.id).toBe(
+            false,
+          );
+          previous.figureDigests.add(figureDigest);
+        } else {
+          prompts.set(prompt, {
+            familyKey: row.familyKey,
+            figureDigests: new Set([figureDigest]),
+          });
+        }
         expect(row.actualFormat).toBe("descriptive");
         expect(classifyFormat(row)).toBe(row.actualFormat);
         expect(row.actualFormatDigest).toBe(actualFormatDigest(row));

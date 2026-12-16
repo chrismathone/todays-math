@@ -55,7 +55,7 @@ import {
   ReasoningAdoptionConflict,
 } from "@/lib/examStudy/adoptReasoningStore";
 import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
-import { sha256 } from "@/lib/examStudy/identity";
+import { seedFrom, sha256 } from "@/lib/examStudy/identity";
 import { generate } from "@/lib/examStudyRoutes";
 import { findEligibleProblems } from "@/lib/findEligibleProblems";
 import { balanceDifficulty } from "@/lib/generator/balanceDifficulty";
@@ -771,3 +771,76 @@ describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
     expect(await read(pg, Prisma.sql`u.grade = '초4'`)).toEqual([]);
   });
 });
+
+it("stores same-family graph tasks with different graph conditions and still rejects duplicate material", async () => {
+  const familyId = "reasoning-m1-phase2-missing-graph-rise";
+  const family = REASONING_STUDY_FAMILIES.find(
+    (entry) => entry.id === familyId,
+  )!;
+  expect(family.paramDomain.kind).toBe("finite");
+  if (family.paramDomain.kind !== "finite")
+    throw new Error("Expected a finite family");
+  const { size } = family.paramDomain;
+  const offset = seedFrom(`${familyId}@${family.version}`) % size;
+  const variants = await Promise.all(
+    [3, 5].map((index) =>
+      preview("중1", [familyId], (index - offset + size) % size),
+    ),
+  );
+  const [first, second] = variants.map(({ rows }) => rows[0]);
+  expect(first.content).toBe(second.content);
+  expect(first.answer).not.toBe(second.answer);
+  expect(first.figureSvg).toMatch(/^<svg/);
+  expect(second.figureSvg).toMatch(/^<svg/);
+  expect(first.figureSvg).not.toBe(second.figureSvg);
+  for (const expected of [
+    { created: 1, existing: 0 },
+    { created: 0, existing: 1 },
+  ]) {
+    for (const { input } of variants) {
+      const response = await POST(
+        new Request(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(input),
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ data: expected });
+    }
+  }
+  const stored = await read(pg, Prisma.sql`p.family_key = ${first.familyKey}`);
+  expect(stored).toHaveLength(2);
+  for (const row of [first, second]) {
+    expect(stored).toContainEqual(
+      expect.objectContaining({
+        externalId: row.externalId,
+        content: row.content,
+        answer: row.answer,
+        figureSvg: row.figureSvg,
+        figureSource: "engine",
+        reviewStatus: "pending",
+      }),
+    );
+  }
+  for (const patch of [
+    {},
+    { familyKey: "reasoning:unrelated-strategy" },
+    { figureSvg: null },
+  ]) {
+    const alternate = {
+      ...first,
+      ...patch,
+      externalId: `reasoning:${sha256(patch)}`,
+    };
+    await expect(
+      storeReasoningAdoption(teacher.id, [alternate]),
+    ).rejects.toThrow(ReasoningAdoptionConflict);
+  }
+  expect(
+    await read(
+      pg,
+      Prisma.sql`p.unit_id = ${stored[0].unitId}::uuid AND p.content = ${first.content}`,
+    ),
+  ).toEqual(stored);
+}, 60_000);
