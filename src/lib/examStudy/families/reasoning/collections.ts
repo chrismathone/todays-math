@@ -49,6 +49,7 @@ function compile(source: Sources) {
     ...source.m2WrittenPhase2TwelfthGraphsFamilies,
     ...source.m2WrittenPhase2ThirteenthMixedFamilies,
     ...source.m2WrittenPhase2ThirteenthSimilarityFamilies,
+    ...source.m2WrittenPhase2FourteenthFoundationsFamilies,
     ...source.m2WrittenPhase2EleventhFunctionsFamilies,
     ...source.g5BridgeFamilies,
     ...source.g4BridgeFamilies,
