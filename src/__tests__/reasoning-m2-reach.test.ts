@@ -5,12 +5,18 @@ import { verifyDraft } from "@/lib/examStudy/evidence";
 import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import {
-  m2ReachAnchors,
+  m2ReachAnchors as allM2MappedAnchors,
   m2ReachFamilies,
 } from "@/lib/examStudy/families/reasoning/m2Reach";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { stableStringify } from "@/lib/examStudy/identity";
 import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
+
+const m2ReachAnchors = Object.fromEntries(
+  Object.entries(allM2MappedAnchors).filter(([id]) =>
+    id.startsWith("reasoning-m2-reach-"),
+  ),
+);
 
 const terms: Record<string, string> = {
   "m2-02-01-c9": "부등식의 성질 — 음수를 곱하거나 나눌 때",
