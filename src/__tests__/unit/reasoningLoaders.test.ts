@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, it, vi } from "vitest";
 
-it("keeps the checked-in loader table in sync with the authoring exports", () => {
+it("keeps the checked-in bins and loader table in sync with the authoring exports", () => {
   execFileSync(process.execPath, [
     "--import",
     "tsx",
