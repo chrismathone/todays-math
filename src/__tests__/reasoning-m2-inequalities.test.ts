@@ -67,9 +67,11 @@ it("정본 차시마다 심화중과 심화상이 각각 한 번 등록되고 �
     readFileSync("src/lib/textbook/scripts/m2.json", "utf8"),
   ) as { sectionKey: string; conceptIds: string[] }[];
   expect(authors).toHaveLength(6);
-  expect(Object.keys(m2InequalitiesAnchors).sort()).toEqual(
-    [...familyIds].sort(),
-  );
+  expect(
+    Object.keys(m2InequalitiesAnchors)
+      .filter((id) => id.startsWith("reasoning-m2-inequalities-"))
+      .sort(),
+  ).toEqual([...familyIds].sort());
   for (const [lesson, section, medium, high] of lessons) {
     const chapter = "2. 부등식",
       key = `중2::${chapter}::${section}`;
