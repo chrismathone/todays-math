@@ -1,0 +1,26 @@
+{
+  "releaseCount": 577,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 36,
+  "adjacentWrittenCandidates": [
+    "reasoning-m2-lower-decimal-termination-exponent-bound",
+    "reasoning-m2-lower-decimal-possible-terminating-endpoints"
+  ],
+  "existingCompared": 1094,
+  "comparisons": 2240512,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중2:stride-selects-repeating-digit-positions",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중2:fewest-decimal-places-after-cross-block-rounding",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 925,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

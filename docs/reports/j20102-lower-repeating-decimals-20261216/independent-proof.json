@@ -1,0 +1,48 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중2:stride-selects-repeating-digit-positions",
+      "answer": 102,
+      "complete": [
+        50,
+        52
+      ],
+      "withoutRequired": [
+        50,
+        52,
+        54
+      ],
+      "withoutExcluded": [
+        50,
+        52,
+        53,
+        55
+      ],
+      "withoutRange": 56
+    },
+    {
+      "familyId": "mcq:중2:fewest-decimal-places-after-cross-block-rounding",
+      "answer": 69,
+      "matchingPrecisions": [
+        69,
+        70,
+        71,
+        72,
+        73,
+        74
+      ],
+      "earlierBlockNines": 3,
+      "currentBlockNines": 2,
+      "withoutUpwardDigit": 74,
+      "withoutCrossBlockCarry": 72
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "fewest-decimal-places-after-cross-block-rounding": 154,
+    "stride-selects-repeating-digit-positions": 164
+  },
+  "strideBranchesByValidGaps": {
+    "1": 88,
+    "2": 76
+  }
+}

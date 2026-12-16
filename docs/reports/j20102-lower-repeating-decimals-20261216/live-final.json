@@ -1,0 +1,69 @@
+{
+  "queriedAt": "2026-12-16T05:14:51.381Z",
+  "lesson": "J20102",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 3
+  },
+  "bankRowsCompared": 328,
+  "rowsByDifficulty": {
+    "기본": 124,
+    "심화하": 6,
+    "심화상": 5,
+    "연산": 26,
+    "응용": 142,
+    "심화중": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 328,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+        "repeatingStrideVisit": true,
+        "roundedAcrossRepeatBoundary": false
+      },
+      {
+        "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+        "repeatingStrideVisit": false,
+        "roundedAcrossRepeatBoundary": true
+      }
+    ],
+    "matches": {
+      "repeatingStrideVisit": 0,
+      "roundedAcrossRepeatBoundary": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중2:period-order-from-two-positions",
+      "mcq:중2:stock-first-different-repeating-digit",
+      "mcq:중2:stock-sort-repeating-decimals-by-digit"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중2:stride-selects-repeating-digit-positions",
+      "attempts": 1024,
+      "comparedTo": 328,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중2:fewest-decimal-places-after-cross-block-rounding",
+      "attempts": 1024,
+      "comparedTo": 328,
+      "hits": 0
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-11ba23b81cdb98bdf491c41c50b3e9e9ecb6685b1c01dfbeea74e63300a2336a",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "familyKey": "mcq:중2:stride-selects-repeating-digit-positions",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "40e3595ed6a77401eff2779983e04b3640d7d394c1b41d87c0436e0d6abdd74c",
+      "proofDigest": "c72bfef3f25eec92ab7008dcb8d6f62b3d3f97d34026bf89d6a1b2ca1cd76acf",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$102$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "간격이 같아도 순환마디 길이로 나눈 나머지에 따라 뽑히는 자리의 범위가 달라짐을 이용한다. 나와야 하는 숫자와 나오면 안 되는 숫자를 함께 확인한다."
+      ]
+    },
+    "body": {
+      "unitId": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "순환소수 $0.\\dot{6}1738\\dot{2}$에서 소수점 아래 첫째 자리 숫자를 먼저 뽑는다. 그다음부터는 직전에 뽑은 자리보다 오른쪽으로 $k$칸 떨어진 자리의 숫자를 하나씩 끝없이 뽑는다. $50$ 이상 $55$ 이하인 자연수 $k$ 중 뽑은 숫자에 $7$은 들어 있고 $3$은 들어 있지 않게 하는 모든 $k$의 값의 합은?\n\n① $54$\n② $51$\n③ $102$\n④ $156$\n⑤ $210$",
+      "answer": "③",
+      "solution": "순환마디가 여섯 자리이므로 오른쪽으로 여섯 칸 옮기면 같은 숫자에 놓인다. 따라서 $k$를 $6$으로 나눈 나머지만큼 순환마디 안에서 옮기면 된다. 끝을 지나면 첫 자리부터 다시 센다.\n\n첫 자리에서 출발할 때 나머지가 $0$이면 첫 자리만 뽑는다. $1$ 또는 $5$이면 한 자리씩 앞으로 또는 뒤로 움직이는 것과 같아 여섯 자리 모두를 뽑는다. $2$ 또는 $4$이면 두 자리씩 앞으로 또는 뒤로 움직이는 것과 같아 첫째, 셋째, 다섯째 자리만 뽑는다. $3$이면 첫째 자리와 넷째 자리만 번갈아 뽑는다.\n\n$7$은 순환마디의 $3$번째이고 $3$은 $4$번째이다. 두 숫자에 관한 조건을 함께 만족하려면 $k$를 $6$으로 나눈 나머지가 $2$ 또는 $4$이어야 한다. 주어진 범위에서 이에 맞는 $k$의 값은 $50, 52$이므로 구하는 합은 $50+52=102$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-5cfba864148e7fa0b961e213169fe80651eb3db751df0702c85c03a2c2e5022f",
+      "unit": {
+        "id": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수"
+      },
+      "familyKey": "mcq:중2:fewest-decimal-places-after-cross-block-rounding",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "f8ce14807b4f7a4a77d7c32d3daf42265cb693304fdc35c1f726ba16cdbca615",
+      "proofDigest": "f63acf412e5c310588030edd1c9414ff011d2e959b13113d054093eca9230ce0",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$69$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "반올림할 자리의 위치를 순환마디에서 찾고, 연속하는 9가 앞 마디 끝까지 이어질 때 마지막으로 바뀌는 자리를 판단한다."
+      ]
+    },
+    "body": {
+      "unitId": "e321e4db-e3ac-44e5-b909-6a42c06a80ad",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "순환소수 $0.\\dot{9}977299\\dot{9}$를 반올림하여 소수점 아래 $74$자리까지 나타냈다. 처음 순환소수를 다시 반올림하여 같은 값을 얻으려면 소수점 아래 몇 자리까지 나타내면 되는가? 가장 작은 자릿수를 구하시오. 오른쪽 끝에 붙은 $0$의 개수가 달라도 값이 같으면 같은 수로 본다.\n\n① $72$\n② $71$\n③ $68$\n④ $69$\n⑤ $74$",
+      "answer": "④",
+      "solution": "순환마디는 $8$자리이다. $74=8\\times9+2$이므로 남겨 두는 마지막 자리는 온전한 순환마디가 $9$번 나온 뒤 마디의 $2$번째 자리이다. 그다음 숫자가 $7$이므로 마지막 자리를 올려야 한다.\n\n마지막 자리까지 이어진 $9$는 지금 마디의 앞쪽 $2$개와 바로 앞 마디의 끝쪽 $3$개로, 모두 $2+3=5$개이다. 받아올림을 하면 이 자리들이 모두 $0$이 되고, 그 왼쪽의 $2$만 $3$로 바뀐다. 따라서 결과에서 오른쪽 끝의 $0$을 빼면 소수점 아래 $74-5=69$자리가 남는다.\n\n처음 순환소수를 소수점 아래 $69$자리까지 바로 반올림해도 그다음 숫자가 $9$이므로 같은 자리의 $2$가 $3$로 바뀐다. 결과의 $69$번째 숫자가 $0$이 아니므로 더 적은 자릿수로는 같은 값을 나타낼 수 없다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]
