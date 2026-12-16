@@ -1,5 +1,6 @@
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
+import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 
 /**
@@ -1146,6 +1147,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2NextAnchors,
     ...m1WrittenPhase2ThirdAnchors,
     ...m1WrittenPhase2FourthAnchors,
+    ...m1WrittenPhase2FifthAnchors,
     ...m3WrittenPhase2FourthTargets,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
@@ -1201,6 +1203,12 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-02-02-c3",
       "m2-02-02-c7",
     ],
+    "reasoning-m2-lower-exponent-equality-bases": ["m2-01-05-c4", "m2-01-05-c5"],
+    "reasoning-m2-lower-power-sum-divisibility": ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c6"],
+    "reasoning-m2-lower-polynomial-transfer": ["m2-01-07-c4"],
+    "reasoning-m2-lower-remove-highest-term": ["m2-01-07-c1", "m2-01-07-c2", "m2-01-07-c4"],
+    "reasoning-m2-lower-overtake-between-markers": ["m2-02-06-c1"],
+    "reasoning-m2-lower-trapezoid-cut-tolerance": ["m2-02-06-c4"],
     "reasoning-m2-high-special-system-coefficient-products": [
       "m2-03-05-c2",
       "m2-03-05-c3",

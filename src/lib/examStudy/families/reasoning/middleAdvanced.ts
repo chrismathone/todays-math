@@ -17,11 +17,18 @@ import { truncatedDifference } from "./m2Phase2Written/truncatedDifference";
 import { transferToTargetGap } from "./m2Phase2Written/transferToTargetGap";
 import { containedSolutionRay } from "./m2Phase2Written/containedSolutionRay";
 import { cancelledInequalityCoefficient } from "./m2Phase2Written/cancelledInequalityCoefficient";
+import { exponentEqualityBases } from "./m2Phase2Written/exponentEqualityBases";
+import { powerSumDivisibility } from "./m2Phase2Written/powerSumDivisibility";
+import { polynomialTransfer } from "./m2Phase2Written/polynomialTransfer";
+import { removeHighestTerm } from "./m2Phase2Written/removeHighestTerm";
+import { overtakeBetweenMarkers } from "./m2Phase2Written/overtakeBetweenMarkers";
+import { trapezoidCutTolerance } from "./m2Phase2Written/trapezoidCutTolerance";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
 export { m1WrittenPhase2ThirdFamilies } from "./m1WrittenPhase2Third";
 export { m1WrittenPhase2FourthFamilies } from "./m1WrittenPhase2Fourth";
+export { m1WrittenPhase2FifthFamilies } from "./m1WrittenPhase2Fifth";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 
 export const m2Phase2WrittenFamilies = [
@@ -43,4 +50,10 @@ export const m2Phase2WrittenFamilies = [
   transferToTargetGap,
   containedSolutionRay,
   cancelledInequalityCoefficient,
+  exponentEqualityBases,
+  powerSumDivisibility,
+  polynomialTransfer,
+  removeHighestTerm,
+  overtakeBetweenMarkers,
+  trapezoidCutTolerance,
 ];
