@@ -1,4 +1,5 @@
 import { lessonAnchors } from "./lessons/targets";
+import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 
 /**
  * Keep this index data-only: approved bank and textbook selection must not
@@ -1143,6 +1144,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2Anchors,
     ...m1WrittenPhase2NextAnchors,
     ...m1WrittenPhase2ThirdAnchors,
+    ...m1WrittenPhase2FourthAnchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,

@@ -18,6 +18,7 @@ function compile(source: Sources) {
     ...source.m1WrittenPhase2Families,
     ...source.m1WrittenPhase2NextFamilies,
     ...source.m1WrittenPhase2ThirdFamilies,
+    ...source.m1WrittenPhase2FourthFamilies,
     ...source.g3ReachFamilies,
     ...source.m2ReachFamilies,
     ...source.m3CyclicFamilies,
