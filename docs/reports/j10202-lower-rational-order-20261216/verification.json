@@ -1,0 +1,23 @@
+{
+  "releaseCount": 585,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1154,
+  "comparisons": 2363392,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:repair-comparison-shared-by-two-contradictions",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:least-added-card-for-strict-pairs",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1023,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

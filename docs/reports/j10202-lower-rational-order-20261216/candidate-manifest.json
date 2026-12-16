@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T06:03:20.548Z",
+  "entries": [
+    {
+      "id": "mcq-stock-6a0b635f958549b4517de7aff54f20ef211107122405a6bd138c9ea8d5fb6144",
+      "candidateDigest": "f232d9cefd51ca329ed689d7c43d7284dc7014333f2b9673d19d1b5527e9b517",
+      "proofDigest": "ddd076a115999d858d5f8d91f5d48ffd1c2dd1f2084fba551e220f2cf89485df",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:least-added-card-for-strict-pairs",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-cd535652507c7020291682a3b514faa3ef20704d0ab7df37baff9385f802e205",
+      "candidateDigest": "08ebf2bd3930b6d81f692301788256264c14179cf9cda83840ac31ed22edefe8",
+      "proofDigest": "83cf0971db1e163aaeb7d23b42e201a12e366f8fb7585e485d61fbcf3f2c957c",
+      "unit": {
+        "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "수의 대소관계"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:repair-comparison-shared-by-two-contradictions",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "9d5918cfac1c9f5d40bd2dfd6ee87bbf12e54f04deda243ce43bf3b344114b9d"
+}
