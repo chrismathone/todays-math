@@ -166,6 +166,7 @@ function compile(source: Sources) {
     ...source.m2BasicRightCongruence,
     ...source.m2BasicVariedSystems,
     ...source.m2BasicSpecialSystems,
+    source.boxWeighing,
     ...source.m2BasicGraphSystems,
     ...source.m2LowerCircumcenter,
     ...source.m2LowerGraphSystem,

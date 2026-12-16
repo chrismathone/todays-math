@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import {
   questionCountsSql,
   questionPageSql,
+  questionPredicateSql,
   type CountBucket,
   type CountDimension,
 } from "@/lib/problem/questionCountSql";
@@ -15,6 +16,9 @@ import {
 import { questionBucketsFromRows } from "@/lib/problem/questionCountBuckets";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import type { QuestionFormat } from "@/contracts/questionFormats.contract";
+import { engineProblemWhere } from "@/lib/problem/engineProvenance";
+import { problemEligibleWhere } from "@/lib/problemEligibility";
+import stockManifest from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215.json";
 
 const uuid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -74,7 +78,9 @@ beforeAll(async () => {
     CREATE TABLE problem (id uuid PRIMARY KEY,unit_id uuid,question_group_key text,family_key text,external_id text,
       difficulty difficulty,source problem_source,source_material_id uuid,review_status review_status,
       direct_use_allowed boolean,answer text,pool problem_pool,problem_code text,question_number integer,
-      actual_format text,actual_format_version text);`);
+      actual_format text,actual_format_version text,origin_problem_id uuid,source_file text,exam_id text,
+      question_type text);
+    CREATE TABLE problem_metadata (problem_id uuid PRIMARY KEY,provenance text);`);
   for (const [table, values] of [
     ["unit", units],
     ["source_material", materials],
@@ -239,4 +245,54 @@ it("uses transaction-local memory in a verified READ ONLY snapshot without chang
   expect(
     (await pg.query<{ work_mem: string }>("SHOW work_mem")).rows[0].work_mem,
   ).toBe(setting);
+});
+
+it("counts exact reviewed stock only while its approval and engine evidence are present", async () => {
+  const rows = stockManifest.entries.slice(0, 3).map((entry, i) => ({
+    id: uuid(1000 + i),
+    unit_id: units[0].id,
+    family_key: entry.familyKey,
+    external_id: i === 2 ? `mcq-stock-${"0".repeat(64)}` : entry.id,
+    question_type: "객관식",
+    actual_format: "multiple_choice",
+    actual_format_version: ACTUAL_FORMAT_VERSION,
+    source: "manual",
+    pool: "shared",
+    answer: "①",
+    direct_use_allowed: true,
+    review_status: i === 1 ? "pending" : "approved",
+  }));
+  const where = { AND: [problemEligibleWhere(), engineProblemWhere] };
+  const predicate = questionPredicateSql(where);
+  const ids = async () =>
+    (
+      await pg.query(
+        `SELECT p.id FROM problem p WHERE ${predicate.text}`,
+        predicate.values,
+      )
+    ).rows;
+  const counts = async () =>
+    (await raw(questionCountsSql(where, [], "multiple_choice", formats)!)).find(
+      (bucket) => bucket.axis === "all",
+    )?.available ?? 0;
+
+  await pg.exec("BEGIN");
+  try {
+    await pg.query(
+      "INSERT INTO problem SELECT * FROM jsonb_populate_recordset(NULL::problem,$1::jsonb)",
+      [JSON.stringify(rows)],
+    );
+    await pg.exec(
+      "INSERT INTO problem_metadata SELECT id, 'engine' FROM problem WHERE source_material_id IS NULL",
+    );
+    expect(await ids()).toEqual([{ id: rows[0].id }]);
+    expect(await counts()).toBe(1);
+    await pg.query("DELETE FROM problem_metadata WHERE problem_id=$1", [
+      rows[0].id,
+    ]);
+    expect(await ids()).toEqual([]);
+    expect(await counts()).toBe(0);
+  } finally {
+    await pg.exec("ROLLBACK");
+  }
 });

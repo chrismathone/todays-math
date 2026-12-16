@@ -23,7 +23,7 @@ import { readStrictJson } from "@/lib/textbook/strictJson";
 import { UnifiedBankQueryError } from "@/lib/unifiedPreview";
 import { validateQuestionSelections } from "@/lib/problem/questionQueries";
 import { QuestionSelectionConflict } from "@/lib/problem/questionSelection";
-import { engineProblemWhere } from "@/lib/problem/provenance";
+import { engineProblemWhere } from "@/lib/problem/engineProvenance";
 
 /**
  * 문제은행 P0 읽기 둘 — 출력 직전 재검증 · 교과서 지정 두 슬롯 (`bankReadiness.contract.ts`).

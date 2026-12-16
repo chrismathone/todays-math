@@ -1,5 +1,33 @@
 # 중등 서술형 문제 재고
 
+## J20305 해가 특수한 연립방정식 · 응용
+
+`m2-lesson-c-exception`은 이미 등록된 응용 서술형이다. 주어진 두 식의 계수와 상수를 비교하는 문형이며 16개 사례의 답은 해가 없음과 해가 무수히 많음 두 가지다. 상자 무게 문형은 기록에서 식을 세워 빠진 부품 개수와 상자 무게를 역으로 찾고, 보정한 뒤에도 낱개 무게를 정할 수 없는 까닭을 설명하게 한다. 같은 차시의 중등 RPM 적재기는 단답형과 객관식만 낸다.
+
+검증 명령은 24개 수치 조합과 정답을 전수 확인하고, 시드 `20261216`으로 은행 보관 요청 한 건을 만든다. `.preview`에서 발문, 정답, 해설과 9점 채점 기준을 확인할 수 있다. 이 명령과 PGlite 재현은 로컬에서 실행된다.
+
+```sh
+node --conditions=react-server --import tsx scripts/qa/written-stock/verifyJ20305.ts > /tmp/j20305-preview.json
+jq '.preview | {content, answer, solution, rubric}' /tmp/j20305-preview.json
+WRITTEN_STOCK_ADOPTION_MANIFEST=/tmp/j20305-preview.json \
+WRITTEN_STOCK_ADOPTION_PROOF=/tmp/j20305-adoption-dry-run.json \
+npx vitest run src/__tests__/api/reasoningAdoptionPglite.test.ts -t 'J20305|replays the stock manifest'
+```
+
+배포본의 보관에는 원장 세션이 필요하다. 검수 화면에서 `.requests[0].expected[0]`의 차시, 난도와 발문을 대조하고, 보관된 행의 ID를 `PROBLEM_ID`로 지정하여 승인한다. 승인된 행이 운영 재고에 들어간다.
+
+```sh
+jq -ce '.requests[0].request' /tmp/j20305-preview.json > /tmp/j20305-adoption-request.json
+curl --fail-with-body --cookie "$DIRECTOR_COOKIE_JAR" -H "Origin: $APP_ORIGIN" \
+  -H 'Content-Type: application/json' --data-binary @/tmp/j20305-adoption-request.json \
+  "$APP_ORIGIN/api/problems/reasoning/adopt"
+curl --fail-with-body --cookie "$DIRECTOR_COOKIE_JAR" -H "Origin: $APP_ORIGIN" \
+  -X PATCH -H 'Content-Type: application/json' --data '{"reviewStatus":"approved"}' \
+  "$APP_ORIGIN/api/problems/$PROBLEM_ID/review-status"
+```
+
+## 공통 검토 절차
+
 차시별 기본 · 응용 · 심화하 · 심화중 · 심화상에 각각 10문항을 목표로 잡는다. 기준 재고에는 앱의 공용 문제은행 출제 자격과 실제 서술형 판정을 통과한 문항을 넣는다. 기존 문항은 차시·난도 안에서 앱 문항 그룹과 숫자 정규화 발문으로 묶는다. 그림이 포함된 기존 문항은 자산이 같은 경우에 묶는다. 서로 다른 그림이 같은 수학적 관계를 표현하거나 표현이 아주 다른 문제는 기존 재고의 숫자 대조만으로 확인할 수 없다.
 
 1. `.qa-artifacts/<배치 태그>/plan.json`에 후보를 적는다. 첫 배치의 계획을 복제하거나 앞 배치 항목을 그대로 두고 다음 후보를 뒤에 붙인다. 보존한 항목과 새 후보를 함께 넣으면 차시 안에서 난도와 문형 ID를 가로질러 대조한다. `cases <familyId>`로 현재 생성기의 유한한 사례와 풀이를 오프라인에서 볼 수 있다.

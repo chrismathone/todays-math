@@ -88,6 +88,23 @@ describe("native lesson multiple-choice families", () => {
   );
 });
 
+it("해가 무수히 많은 연립방정식의 정수 답을 정확하게 검산한다", () => {
+  const family = NATIVE_MC_STUDY_FAMILIES.find(
+    (entry) =>
+      entry.id === "mcq:중2:infinite-system-with-cross-scaled-coefficients",
+  )!;
+  // The intercept 68/56 caused a rounding error in the previous solver.
+  const draft = family.generate(18, 1);
+  expect(verifyDraft(family, draft).valid).toBe(true);
+  const { choices } = parseProblemContent(draft.content);
+  expect(choices[CHOICE_MARKS.findIndex((mark) => mark === draft.answer)]).toBe(
+    "$42$",
+  );
+  for (const mark of CHOICE_MARKS.filter((value) => value !== draft.answer)) {
+    expect(verifyDraft(family, { ...draft, answer: mark }).valid).toBe(false);
+  }
+});
+
 it("중2 확률의 계산 기본을 서로 다른 두 문형으로 10문항 출제한다", async () => {
   const request = {
     course: "중2",

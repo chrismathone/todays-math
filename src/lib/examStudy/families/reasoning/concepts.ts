@@ -1153,6 +1153,10 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4MotionAnchors,
     ...g4DataRulesAnchors,
     ...m2PlaneAnchors,
+    "reasoning-m2-application-special-system-box-weighing": [
+      "m2-03-05-c2",
+      "m2-03-05-c3",
+    ],
     "reasoning-m1-lower-parallel-interior-sector-ratios": ["m1-05-05-c3"],
     "reasoning-m1-lower-parallel-strip-unseen-intersection": [
       "m1-05-05-c2",

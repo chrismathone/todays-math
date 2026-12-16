@@ -130,10 +130,9 @@ export const M2_SYSTEMS_UPPER_MCQ = [
         stem,
         /ax-(\d+)y=(\d+)\$, \$(\d+)x-by=(\d+)/,
       );
-      // The two equations must give identical x- and y-intercepts.
-      const xIntercept = s / c;
-      const yIntercept = -r / n;
-      return r / xIntercept - s / yIntercept;
+      // Cross-multiply the equal intercepts before dividing so integral
+      // coefficients stay exact in the comparison with the printed choices.
+      return (r * c) / s + (s * n) / r;
     },
   }),
   nativeNumericChoice({

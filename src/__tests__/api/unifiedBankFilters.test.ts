@@ -26,6 +26,8 @@ import {
   type DifficultyRatio,
 } from "@/contracts/difficulty";
 import { POST as randomBank } from "@/app/api/dev/unified/problems/random/route";
+import stockManifest from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215.json";
+import baseStockManifest from "@/lib/examStudy/choiceStock/review-manifest.json";
 vi.mock("server-only", () => ({}));
 
 // The shared in-memory Prisma double evaluates the real WHERE clauses. Supply
@@ -138,6 +140,35 @@ describe("Math exam builder scoped bank access", () => {
       source: "school_textbook",
       familyKey: "mid:from-textbook",
     });
+    const stock = stockManifest.entries.map(({ id, familyKey }) => ({
+      ...common,
+      externalId: id,
+      familyKey,
+      source: "manual",
+      content: `${marker}\n① $1$\n② $2$\n③ $3$\n④ $4$\n⑤ $5$`,
+      answer: "①",
+      questionType: "객관식",
+      metadata: { provenance: "engine" },
+    }));
+    const authored = await plant(stock[0]);
+    await plant({ ...stock[1], reviewStatus: "pending" });
+    await plant({ ...stock[2], reviewStatus: "rejected" });
+    await plant({ ...stock[3], originProblemId: textbook.id });
+    await plant({ ...stock[4], sourceMaterialId: crypto.randomUUID() });
+    await plant({ ...stock[5], source: "school_textbook" });
+    await plant({ ...stock[6], sourceFile: "retired.pdf" });
+    await plant({ ...stock[7], directUseAllowed: false });
+    await plant({ ...stock[8], metadata: undefined });
+    await plant({ ...stock[9], metadata: { provenance: "reviewed" } });
+    await plant({ ...stock[0], externalId: `mcq-stock-${"0".repeat(64)}` });
+    const adapted = baseStockManifest.entries.find(
+      ({ origin }) => origin === "stock-only-adaptation",
+    )!;
+    await plant({
+      ...stock[0],
+      externalId: adapted.id,
+      familyKey: adapted.familyKey.replace(/^legacy:/, ""),
+    });
     await plant({
       source: "transformed",
       familyKey: "mid:derived",
@@ -148,7 +179,7 @@ describe("Math exam builder scoped bank access", () => {
       familyKey: "mid:attached-to-book",
       sourceMaterialId: crypto.randomUUID(),
     });
-    const expected = [engine.id, written.id].sort();
+    const expected = [engine.id, written.id, authored.id].sort();
     const unitId = MOCK_UNITS[0].id;
     const examQuery = query({
       identity: "question",
@@ -162,8 +193,8 @@ describe("Math exam builder scoped bank access", () => {
         ["families", "1"],
       ]),
     );
-    expect(counts.unitCounts[unitId]).toBe(2);
-    expect(counts.unitFamilies[unitId]).toBe(2);
+    expect(counts.unitCounts[unitId]).toBe(3);
+    expect(counts.unitFamilies[unitId]).toBe(3);
     expect(
       (await loadUnifiedBank(examQuery)).problems.map((row) => row.id).sort(),
     ).toEqual(expected);
@@ -182,7 +213,7 @@ describe("Math exam builder scoped bank access", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           identity: "question",
-          allocations: [{ unitId, count: 3 }],
+          allocations: [{ unitId, count: 4 }],
           filters: query({
             sourceGroup: "school_textbook",
             books: crypto.randomUUID(),
@@ -196,7 +227,7 @@ describe("Math exam builder scoped bank access", () => {
       expected,
     );
     expect(result.allocations).toEqual([
-      { unitId, requested: 3, available: 2, actual: 2 },
+      { unitId, requested: 4, available: 3, actual: 3 },
     ]);
   });
 
