@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T07:23:38.160Z",
+  "entries": [
+    {
+      "id": "mcq-stock-00a6770c3f20795d987a576df45f9564f18020b16868f650a8c41efb73fc485f",
+      "candidateDigest": "cdb649edd92f0ddc0a3a3c42a1fc82dd6d23ff3911f2c7d9cbcdb81410e1754b",
+      "proofDigest": "3b11c41e13b62597f5672274924b96dff8a00e89f96e9c3ae8f5ebc7463bcd2a",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:linked-inputs-for-two-equations",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9be00c4b577ee52456fb26267c728e91d40fa5b7e1034ac64893276e2b6481fb",
+      "candidateDigest": "768b9fb45743be80f4b55d37b0fd0e1816c350a9252a2c32fc58fba60c32b408",
+      "proofDigest": "16a8c98db2224e65dcd244f63824a04bfff5541e363e0fc3bf87bd38e53ba760",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:area-equation-root-with-positive-remaining-sides",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "d3d341847e129302c55666914c7d19144c4b0e76a78d715e375028c064fade5a"
+}

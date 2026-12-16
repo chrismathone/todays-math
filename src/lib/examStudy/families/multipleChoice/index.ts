@@ -56,6 +56,7 @@ import { M1_RATIONAL_ADD_SUB_LOWER_STRATEGIES_MCQ } from "./m1RationalAddSubLowe
 import { M1_RATIONAL_ORDER_STRATEGIES_MCQ } from "./m1RationalOrderStrategies";
 import { M1_RATIONAL_ORDER_LOWER_STRATEGIES_MCQ } from "./m1RationalOrderLowerStrategies";
 import { M1_RATIONAL_ORDER_MEDIUM_STRATEGIES_MCQ } from "./m1RationalOrderMediumStrategies";
+import { M1_EQUATION_SOLUTIONS_LOWER_STRATEGIES_MCQ } from "./m1EquationSolutionsLowerStrategies";
 import { M1_EQUATION_SOLUTIONS_MEDIUM_STRATEGIES_MCQ } from "./m1EquationSolutionsMediumStrategies";
 import { M1_EQUALITY_PROPERTIES_MEDIUM_STRATEGIES_MCQ } from "./m1EqualityPropertiesMediumStrategies";
 import { M2_LOWER_MCQ } from "./m2Lower";
@@ -188,6 +189,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_RATIONAL_ORDER_MEDIUM_STRATEGIES_MCQ,
   ...M1_RATIONAL_ORDER_LOWER_STRATEGIES_MCQ,
   ...M1_EQUATION_SOLUTIONS_MEDIUM_STRATEGIES_MCQ,
+  ...M1_EQUATION_SOLUTIONS_LOWER_STRATEGIES_MCQ,
   ...M1_EQUALITY_PROPERTIES_MEDIUM_STRATEGIES_MCQ,
   ...M2_LOWER_MCQ,
   ...M2_REPEATING_DECIMALS_LOWER_STRATEGIES_MCQ,
