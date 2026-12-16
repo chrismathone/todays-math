@@ -112,6 +112,74 @@ export const SHEET_LABEL: Record<SheetKey, string> = {
 
 /** id → 판정. 통과한 항목은 여기 없다. */
 export const TRIAGE: Record<string, TriageEntry> = {
+  // 강의와 함께 풀기(교재 고정픽) — 스위치 TEXTBOOK_LECTURE_CHECKS 가 꺼져 있다. 켜기 전에 본다.
+  "textbook-lecture-check-head": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "청록 머리 띠가 흑백에서도 윗선·옆선이 갈리고 글이 안 겹친다",
+    prep: "중2 삼각형의 닮음 조건 교재 학생용·교사용을 실제 크기 흑백으로 출력",
+    how: "띠의 선 굵기와 글 겹침은 렌더 DOM 으로 이미 잰다(textbookLectureRender.test.ts). 남는 것은 흑백 프린터에서 옅은 청록이 회색으로 뭉개지는지다.",
+    paper: [3],
+  },
+  "textbook-lecture-check-continued": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "두 쪽에 걸친 묶음은 다음 쪽 머리에 «계속»이 있고 코드는 한 번",
+    prep: "중1 도수분포표 교재를 학생용·교사용으로 조판",
+    how: "조판 HTML 에서 쪽마다 머리·발문·풀이 칸의 쪽 번호를 읽어 머리만 남은 쪽 0, 발문과 풀이 칸이 다른 쪽 0, 둘째 쪽 머리의 «계속» 1, 영상 코드 1을 센다.",
+  },
+  "textbook-lecture-check-shared": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "공통 표는 1번 위와 다음 쪽 2번 앞에 한 번씩만 나온다",
+    prep: "중1 통학 시간 도수분포표와 1~3번을 학생용·교사용으로 조판",
+    how: "조판 HTML 에서 공통 표 블록의 개수와 자리(1번 앞 · «계속» 뒤 2번 앞)를 세고, 두 표의 칸 글이 같은지와 3번 앞에 표가 없는지, «앞쪽 표를 보라» 문구가 없는지 본다.",
+  },
+  "textbook-lecture-check-answers": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "학생용에는 답 점이 없고 교사용과 포개면 좌표가 맞는다",
+    prep: "중1 좌표평면 · 중2 수직선 교재의 학생용 · 교사용 · 별책을 조판",
+    how: "학생용 SVG 에 답 표시 요소 0, 학생용과 교사용의 그림 상자 좌표 차 0.5mm 안, 별책 그림의 글자·눈금 수가 원천과 같은지 렌더로 센다.",
+  },
+  "textbook-lecture-check-code": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "머리 오른쪽 강의 코드가 폰으로 읽혀 같은 강의가 열린다",
+    prep: "강의가 연결된 교재를 실제 발행하고 배정된 학생 계정과 폰을 준비",
+    how: "코드가 한 쪽에 한 번인지는 조판 HTML 로 센다. 실제 발행본의 주소가 열리는지 · 제목과 확인 문제가 교재와 같은지는 폰으로 찍어야 안다.",
+    paper: [5],
+  },
+  "textbook-lecture-check-solutions": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "별책에는 강의 코드가 없고 정답표 번호가 학생용과 같다",
+    prep: "중2 삼각형의 닮음 조건 · 중3 통계 교재의 정답과 해설 별책을 조판",
+    how: "별책 HTML 에서 강의 코드 0, 정답표의 쪽·번호가 학생용 조판과 같은지, 풀이 블록이 단 경계에서 잘린 것 0 을 센다.",
+  },
+  "textbook-lecture-check-only": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "개념·일반 문항을 끈 차시는 확인 문제만 칠판 순서대로 담긴다",
+    prep: "개념과 일반 문제 활동을 모두 끈 중1 좌표평면 교재를 조판",
+    how: "조판 HTML 에서 상자 수 1 이상, 문제 수와 순서가 원천 checks JSON 과 같음, 일반 문항 0 을 센다.",
+  },
+  "textbook-lecture-check-mixed": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "확인 문제와 일반 문항 두 번호 묶음이 한 쪽에서 섞이지 않는다",
+    prep: "중2 닮음 조건 확인 문제 셋과 일반 문항 둘을 고른 교재를 조판",
+    how: "조판 HTML 에서 일반 1번이 강의 상자 밖에 있는지, 일반 문항 수가 고른 수와 같은지 센다. 흑백 구별은 textbook-lecture-check-head 출력본에서 같이 본다.",
+    paperExtra: [3],
+  },
+  "textbook-lecture-check-choice-layout": {
+    verdict: "내부",
+    sheet: "textbook",
+    line: "번호 없는 보기에 ①~, ㄱ·ㄴ 항목은 〈보기〉 상자, 별책 답은 ③, ⑤",
+    prep: "중1 소수와 거듭제곱 · 그래프 · 반비례 교재의 학생용·교사용·별책을 조판",
+    how: "조판 HTML 에서 13문항의 보기 수·순서가 원천 checks JSON 과 같음, 〈보기〉 상자 안 그림이 제 자모 옆, 별책 정답 «③, ⑤»와 풀이 번호가 보기 값과 맞음을 센다.",
+    paperExtra: [3],
+  },
   "concept-blank-assigned-print": {
     verdict: "실물",
     sheet: "concept-blank",
