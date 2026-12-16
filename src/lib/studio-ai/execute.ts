@@ -6,6 +6,7 @@ import { editDevAiFigure } from "@/lib/dev-ai/figure-edit";
 import { dataUrlBytes } from "@/lib/errorLog/describe";
 import { noteErrorLog } from "@/lib/errorLog/scope";
 import { runModelApi, StudioApiError } from "./api";
+import { studioCacheSplit } from "./promptCache";
 import {
   API_KEY_NAMES,
   autoFigureReviewModel,
@@ -116,6 +117,7 @@ export async function executeStudioTask(
             const text = await runModelApi({
               ...inference,
               ...target,
+              ...studioCacheSplit(request, phase, inference.prompt),
               ...(phase === "review" ? { maxOutputTokens: 3000 } : {}),
             });
             outcome = "ok";
@@ -160,7 +162,7 @@ export async function executeStudioTask(
         signal.throwIfAborted();
         return runModelApi({
           ...route,
-          prompt,
+          ...studioCacheSplit(request, "main", prompt),
           imageDataUrl: request.imageDataUrl,
           signal,
           action: request.action,

@@ -47,6 +47,11 @@ type InferenceInput = {
   vendor: ApiVendor;
   model: string;
   prompt: string;
+  /**
+   * 호출마다 같은 긴 지시문 — Claude 는 system 자리에 cache_control 과 함께 싣고(같은 시험지의 다음 문항부터 캐시로 읽는다),
+   * 다른 제공자는 prompt 앞에 이어 붙인다(`promptCache.ts` · 2026-12-16).
+   */
+  cachedInstructions?: string;
   imageDataUrl?: string;
   signal: AbortSignal;
   action?: DevAiAction;
@@ -271,8 +276,16 @@ export async function runModelApi(input: InferenceInput): Promise<string> {
   }
 }
 
-async function runModelApiOnce(input: InferenceInput): Promise<string> {
-  input.signal.throwIfAborted();
+async function runModelApiOnce(given: InferenceInput): Promise<string> {
+  given.signal.throwIfAborted();
+  const input =
+    given.cachedInstructions !== undefined && given.vendor !== "anthropic"
+      ? {
+          ...given,
+          prompt: `${given.cachedInstructions}\n${given.prompt}`,
+          cachedInstructions: undefined,
+        }
+      : given;
   if (
     input.jsonSchema &&
     input.vendor !== "anthropic" &&
@@ -370,6 +383,17 @@ async function runModelApiOnce(input: InferenceInput): Promise<string> {
         {
           model: input.model,
           max_tokens: maxTokens,
+          ...(input.cachedInstructions !== undefined
+            ? {
+                system: [
+                  {
+                    type: "text",
+                    text: input.cachedInstructions,
+                    cache_control: { type: "ephemeral" },
+                  },
+                ],
+              }
+            : {}),
           ...(effort || input.jsonSchema
             ? {
                 output_config: {

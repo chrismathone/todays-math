@@ -201,6 +201,14 @@ describe("authenticated production AI execution", () => {
     expect(
       vi.mocked(runModelApi).mock.calls.map(([arg]) => arg.vendor),
     ).toEqual(["anthropic", "anthropic"]);
+    // 엔진 계약까지는 캐시 자리로, 문항 글은 사용자 글로 — 검수는 그린 사양이 앞에 있어 그대로(2026-12-16)
+    const [generate, review] = vi
+      .mocked(runModelApi)
+      .mock.calls.map(([arg]) => arg);
+    expect(generate.cachedInstructions).toContain("ENGINE CONTRACT:");
+    expect(generate.prompt).toContain("원본 도형 재작도");
+    expect(generate.cachedInstructions).not.toContain("원본 도형 재작도");
+    expect(review.cachedInstructions).toBeUndefined();
     expect(runSubscriptionCli).not.toHaveBeenCalled();
   });
   it("bounds concurrent requests per user and frees admission after cancellation", async () => {
