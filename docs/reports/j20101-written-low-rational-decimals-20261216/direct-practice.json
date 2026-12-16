@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-lesson-lower-two-terminations",
+        "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "reasoning-m2-lower-decimal-termination-exponent-bound"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "342084c8d3477426567cc08e929e6e60afdbea5a5d05510da61beff2adbeec80",
+    "counts": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": 4,
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": 3,
+      "reasoning-m2-lesson-lower-two-terminations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lower-decimal-termination-exponent-bound",
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "reasoning-m2-lesson-lower-two-terminations"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-lesson-lower-two-terminations",
+        "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "reasoning-m2-lower-decimal-termination-exponent-bound"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "ebcfb534965312f51baf0e2af279009b7cca17246e34b352b470ce180136ab5f",
+    "counts": {
+      "reasoning-m2-lesson-lower-two-terminations": 4,
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": 3,
+      "reasoning-m2-lower-decimal-termination-exponent-bound": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-lower-two-terminations",
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "reasoning-m2-lower-decimal-termination-exponent-bound"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-lesson-lower-two-terminations",
+        "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "reasoning-m2-lower-decimal-termination-exponent-bound"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "ef83a615e5cacdf3c2e51aa2463b1fbf15576fc36b3e6d99beedddaa1d893b88",
+    "counts": {
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": 4,
+      "reasoning-m2-lesson-lower-two-terminations": 3,
+      "reasoning-m2-lower-decimal-termination-exponent-bound": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "reasoning-m2-lesson-lower-two-terminations",
+      "reasoning-m2-lower-decimal-termination-exponent-bound"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-lesson-lower-two-terminations",
+        "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "reasoning-m2-lower-decimal-termination-exponent-bound"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d201a85c94c6b25791fd68c9c8b30d17f06bf29ab86d0138726721ff986a5bc1",
+    "counts": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": 4,
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": 3,
+      "reasoning-m2-lesson-lower-two-terminations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lower-decimal-termination-exponent-bound",
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "reasoning-m2-lesson-lower-two-terminations"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-lesson-lower-two-terminations",
+        "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "reasoning-m2-lower-decimal-termination-exponent-bound"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b63b0d43a0330d1e78d4553c8e303986630a93ef68fcc9a1c5f3748a9603027e",
+    "counts": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": 4,
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": 3,
+      "reasoning-m2-lesson-lower-two-terminations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lower-decimal-termination-exponent-bound",
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "reasoning-m2-lesson-lower-two-terminations"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-lesson-lower-two-terminations",
+        "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+        "reasoning-m2-lower-decimal-termination-exponent-bound"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5b1aa0fb1fe66c649b6651e54100bdf015f72e4309f9c0a72e3137ed2c9b5f86",
+    "counts": {
+      "reasoning-m2-lower-decimal-termination-exponent-bound": 4,
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints": 3,
+      "reasoning-m2-lesson-lower-two-terminations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lower-decimal-termination-exponent-bound",
+      "reasoning-m2-lower-decimal-possible-terminating-endpoints",
+      "reasoning-m2-lesson-lower-two-terminations"
+    ]
+  }
+]

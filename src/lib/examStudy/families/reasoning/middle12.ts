@@ -53,6 +53,7 @@ export { m1LowerExpressions } from "./m1LowerExpressions";
 export { m2LowerCircumcenter } from "./m2LowerCircumcenter";
 export { m2LowerLessons } from "./lessons/m2Lower";
 export { m2LowerInequalityApplications } from "./m2LowerInequalityApplications";
+export { m2LowerRationalDecimals } from "./m2LowerRationalDecimals";
 export { m2BasicRepeatingDecimals } from "./m2BasicRepeatingDecimals";
 export { m2BasicInequalitySolving } from "./m2BasicInequalitySolving";
 export { m2BasicPolynomialOperations } from "./m2BasicPolynomialOperations";

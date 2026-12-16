@@ -1,0 +1,16 @@
+{
+  "requests": 1114,
+  "requestedItems": 1137,
+  "matchedItems": 1137,
+  "unresolved": [],
+  "proofDigest": "00982aca72c0c2bfef2a6c934de75a91ab673cd1aa965f1b1a4fb0e7bc3d6df2",
+  "previousReleaseRows": 1135,
+  "previousReleaseProofDigest": "f8fd23dd267fcf5780c29ab381ac61f88f183bd6df9de8e58972dcda9c50b33a",
+  "targetRowsByDifficulty": {
+    "심화하": 1,
+    "기본": 2,
+    "응용": 1,
+    "심화중": 1,
+    "심화상": 1
+  }
+}

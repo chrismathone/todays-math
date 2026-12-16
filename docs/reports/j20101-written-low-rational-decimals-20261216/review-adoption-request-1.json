@@ -1,0 +1,13 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중2",
+    "familyIds": ["reasoning-m2-lower-decimal-termination-exponent-bound"],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "552171f2fa235f867bcdffb47c52483d22cf51ed0b722765176b53f1592fd49b",
+  "itemIds": ["exam-study:0c556024e9e03d03e375f605f8bb9779"]
+}
