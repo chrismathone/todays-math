@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T00:30:59.291Z",
+  "lesson": "J10104",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 373,
+  "rowsByDifficulty": {
+    "연산": 10,
+    "기본": 141,
+    "응용": 111,
+    "심화하": 81,
+    "심화중": 25,
+    "심화상": 5
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-037d632c253629f3c0f9bac997a460e6efba80f3c651edae99025530527a6ffc",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-b883a87cc6be7c2e830e61ac9d7ff5dd345cd6f25b31b6985c39d4ce5b4b4270",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 335,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-037d632c253629f3c0f9bac997a460e6efba80f3c651edae99025530527a6ffc",
+        "pairedMultiplesSumGcd": true,
+        "primeMultiplicationsRecoverNumber": false
+      },
+      {
+        "id": "mcq-stock-b883a87cc6be7c2e830e61ac9d7ff5dd345cd6f25b31b6985c39d4ce5b4b4270",
+        "pairedMultiplesSumGcd": false,
+        "primeMultiplicationsRecoverNumber": true
+      }
+    ],
+    "matches": {
+      "pairedMultiplesSumGcd": 0,
+      "primeMultiplicationsRecoverNumber": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:common-multiple-pairs-with-fixed-sum-and-gcd",
+      "attempts": 1024,
+      "comparedTo": 373,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:common-multiple-restore-from-two-prime-multiplications",
+      "attempts": 1024,
+      "comparedTo": 373,
+      "hits": 0
+    }
+  ]
+}
