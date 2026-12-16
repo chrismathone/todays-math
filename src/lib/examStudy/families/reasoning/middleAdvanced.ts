@@ -30,6 +30,7 @@ export { m1WrittenPhase2ThirdFamilies } from "./m1WrittenPhase2Third";
 export { m1WrittenPhase2FourthFamilies } from "./m1WrittenPhase2Fourth";
 export { m1WrittenPhase2FifthFamilies } from "./m1WrittenPhase2Fifth";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
+export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";
 
 export const m2Phase2WrittenFamilies = [
   coefficientProducts,
