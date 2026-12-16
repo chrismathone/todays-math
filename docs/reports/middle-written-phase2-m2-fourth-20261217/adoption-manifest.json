@@ -1,0 +1,107 @@
+{
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 6,
+          "seed": 20261216,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-lower-cancelled-inequality-coefficient",
+            "reasoning-m2-lower-contained-solution-ray",
+            "reasoning-m2-lower-recover-repeat-start",
+            "reasoning-m2-lower-repeat-from-shift-difference",
+            "reasoning-m2-lower-transfer-to-target-gap",
+            "reasoning-m2-lower-truncated-difference"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "fc3d9a1ad8fe9ceda35539c087094ada34fd9af4befb5ccbc22880f9b832a6b7",
+        "itemIds": [
+          "exam-study:4a93a703fddf81e8eebe6522ee662267",
+          "exam-study:acc79d9d79ad6773e00e1953fac12cc0",
+          "exam-study:cbf872dcd2f7e3915a1d4c806fe9244b",
+          "exam-study:ed32dc4aea3a8ebce695da2a145d1859",
+          "exam-study:5c2d0ce4d9865f20d1d24ad2b600ca22",
+          "exam-study:0afc4e144f88c818f048fa5b0bcb5804"
+        ]
+      },
+      "expected": [
+        {
+          "familyId": "reasoning-m2-lower-cancelled-inequality-coefficient",
+          "stockId": "reasoning:d60714f6a0bfe7f81e751f1684f98e2dca58a9b7a4d2d9d7cef771e635c9ace7",
+          "contentDigest": "914286eb682ad612775a180f0ac140fda7a576a19199e8bd56a1bdfa92fedda4",
+          "difficulty": "심화하",
+          "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+          "lessonCode": "J20202",
+          "caseIndex": 0,
+          "normalizedTaskDigest": "68e8573fdd9c7f5d3785c32ae67aa606401b58fc3d6ba92c0fd09bd9e5a6ae02",
+          "answer": "$k=2$일 때 $x\\ge 0$, $k=4$일 때 모든 실수, $k=7$일 때 $x\\le 5$."
+        },
+        {
+          "familyId": "reasoning-m2-lower-truncated-difference",
+          "stockId": "reasoning:ac7f232e3a95a51273e7b685ab2ab7c35a1011521d3b3d16e4ddc25a96ca2337",
+          "contentDigest": "a28505df92daedf9cacecfc3558d55ab67506cb7bf5aa158a0c00bc817340109",
+          "difficulty": "심화하",
+          "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+          "lessonCode": "J20104",
+          "caseIndex": 7,
+          "normalizedTaskDigest": "85adb24d4ff12c84eb43a30bd4e903807aa47b57d7f153fd8b39f5014d51d927",
+          "answer": "정확한 차는 $\\frac{419}{990}$이며, 소수점 아래 $3$자리까지 남겨 구한 차는 더 작고 $2$자리까지 남겨 구한 차는 더 크다."
+        },
+        {
+          "familyId": "reasoning-m2-lower-repeat-from-shift-difference",
+          "stockId": "reasoning:3bb85e2bb1cfb64dcc58c876fa635d3d15343cd9f0b6f00ca1620941362a9253",
+          "contentDigest": "8585d8606728ab47b2d0ba2de9ef6c3ac538347d9a23505221ee23cb2e6b0a97",
+          "difficulty": "심화하",
+          "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+          "lessonCode": "J20103",
+          "caseIndex": 0,
+          "normalizedTaskDigest": "52347704df7e946147df507673e8012f6df6e4bcc412a64488ed71a7acf09010",
+          "answer": "$x=0.\\overline{03}=\\frac{1}{33}$"
+        },
+        {
+          "familyId": "reasoning-m2-lower-transfer-to-target-gap",
+          "stockId": "reasoning:76a85a284fb38b28665363521a3b7d7c9affe6781745cd31871a6d2a3aa92c0d",
+          "contentDigest": "48d6cd42409e04baaea8a1d33a04ea01fa6d7fac5205bfec125b09283f662e63",
+          "difficulty": "심화하",
+          "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+          "lessonCode": "J20104",
+          "caseIndex": 1,
+          "normalizedTaskDigest": "7377f66ee8214fd377e24a326fa0f15d08ddf8bc2b415853fab8c122c429b1ed",
+          "answer": "가에서 나로 $\\frac{1}{6}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{67}{18}\\,\\mathrm{L}$, 나에는 $\\frac{61}{18}\\,\\mathrm{L}$가 남는다."
+        },
+        {
+          "familyId": "reasoning-m2-lower-recover-repeat-start",
+          "stockId": "reasoning:9aa6fac4eb3daa692a6026125997319ce09ee14d64dcee484ca82416de7421a7",
+          "contentDigest": "afb50321f72de0ae654e635370636ccc0ab97c800907ba585fdd3f4e1f623a97",
+          "difficulty": "심화하",
+          "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+          "lessonCode": "J20103",
+          "caseIndex": 5,
+          "normalizedTaskDigest": "e5a0f92f7e134ab4a1377f19f617d6a701b97aa2f8cb0cca55fe77cbfb79fa6e",
+          "answer": "$(m,n)=(2,4)$, $x=\\frac{1267}{1650}$"
+        },
+        {
+          "familyId": "reasoning-m2-lower-contained-solution-ray",
+          "stockId": "reasoning:fb045a96ce2799d1313bbad0befbc60706f2e4734d2d693c9de131ea0215fe99",
+          "contentDigest": "6f8f6c83703d266b5e0ac5d924e822b26919da5009b3d9f9ba639fbc1f4430f6",
+          "difficulty": "심화하",
+          "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+          "lessonCode": "J20202",
+          "caseIndex": 2,
+          "normalizedTaskDigest": "5a3b37168aa8c24c05fd2c7a8368dcb0d27eed8b7f7a190aac1c21a41d7c10bc",
+          "answer": "$k<7$"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1837 @@
+{
+  "baseline": "be77deef4",
+  "operating": {
+    "observedAt": "2026-12-16T17:09:44.963Z",
+    "isolation": "repeatable read, read only",
+    "snapshotSha256": "ceccd3067d9499ece463d137577fc77470446aaaf542be9912ce0797fe921153",
+    "rows": 1993,
+    "byLesson": [
+      {
+        "code": "J20101",
+        "section": "유리수와 소수",
+        "rows": 273
+      },
+      {
+        "code": "J20102",
+        "section": "순환소수",
+        "rows": 216
+      },
+      {
+        "code": "J20103",
+        "section": "순환소수의 분수 표현",
+        "rows": 245
+      },
+      {
+        "code": "J20104",
+        "section": "순환소수를 포함한 식의 계산",
+        "rows": 243
+      },
+      {
+        "code": "J20201",
+        "section": "부등식",
+        "rows": 291
+      },
+      {
+        "code": "J20202",
+        "section": "일차부등식의 풀이",
+        "rows": 257
+      },
+      {
+        "code": "J20203",
+        "section": "일차부등식의 응용",
+        "rows": 468
+      }
+    ]
+  },
+  "baselineComparisons": [
+    {
+      "lessonCode": "J20103",
+      "section": "순환소수의 분수 표현",
+      "previousAudit": 1,
+      "currentRows": [
+        {
+          "problemCode": "J20103-B03-001",
+          "familyKey": "reasoning:reasoning-m2-lesson-lower-decimal-swap",
+          "stemDigest": "310ab7215b0a95640d7d4f2617d3c164eae63de1052cd373a9648017934890e9"
+        }
+      ],
+      "currentStrategies": 1,
+      "registeredStrategies": [
+        "reasoning-m2-lesson-lower-decimal-swap"
+      ],
+      "registeredUnadopted": [],
+      "candidateStrategies": 2,
+      "projectedAfterApproval": 3
+    },
+    {
+      "lessonCode": "J20104",
+      "section": "순환소수를 포함한 식의 계산",
+      "previousAudit": 1,
+      "currentRows": [
+        {
+          "problemCode": "J20104-A34-001",
+          "familyKey": "reasoning:reasoning-m2-lesson-lower-mean-of-cycles",
+          "stemDigest": "f835f899c6ee9d1294f0566125ee86488068acb5a69698bee95fed6ad95751a7"
+        }
+      ],
+      "currentStrategies": 1,
+      "registeredStrategies": [
+        "reasoning-m2-lesson-lower-mean-of-cycles"
+      ],
+      "registeredUnadopted": [],
+      "candidateStrategies": 2,
+      "projectedAfterApproval": 3
+    },
+    {
+      "lessonCode": "J20202",
+      "section": "일차부등식의 풀이",
+      "previousAudit": 1,
+      "currentRows": [
+        {
+          "problemCode": "J20202-B13-001",
+          "familyKey": "reasoning:reasoning-m2-lesson-lower-negative-bound",
+          "stemDigest": "7cefa474a1c56114ca15d8ac12e03bd794d4e4085e934a3e84eb5b981907d64d"
+        }
+      ],
+      "currentStrategies": 1,
+      "registeredStrategies": [
+        "reasoning-m2-lesson-lower-negative-bound"
+      ],
+      "registeredUnadopted": [],
+      "candidateStrategies": 2,
+      "projectedAfterApproval": 3
+    }
+  ],
+  "comparison": {
+    "previousAuditFile": "/tmp/today-math-parity.9PnKyS/phase2-next-operating-audit.json",
+    "catalogFamilies": 153,
+    "catalogVariants": 4167,
+    "catalogErrors": 0,
+    "previousStockRows": 43,
+    "normalizedStemCollisions": 0,
+    "reviewSignals": {},
+    "reviewRows": []
+  },
+  "pendingOperating": {
+    "observedAt": "2026-12-16T17:22:51.454Z",
+    "isolation": "repeatable read, read only",
+    "rows": 0
+  },
+  "codexWeeklyUsage": {
+    "account": "chrismathone",
+    "authScope": "Orca-managed Codex app-server account",
+    "windowMinutes": 10080,
+    "checkpoints": [
+      {
+        "phase": "before editing",
+        "usedPercent": 68
+      },
+      {
+        "phase": "after J20103",
+        "usedPercent": 69
+      },
+      {
+        "phase": "after J20104",
+        "usedPercent": 69
+      },
+      {
+        "phase": "before local commit",
+        "observedAt": "2026-12-16T17:23:23Z",
+        "usedPercent": 70
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "familyId": "reasoning-m2-lower-recover-repeat-start",
+      "familyVersion": "1-58ea0d52202c",
+      "lessonCode": "J20103",
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "insight": "알려진 두 자리 순환마디를 앞의 숫자와 맞추어 실제 시작을 찾고, 소수 부분이 처음으로 같아지는 최소 이동으로 분수를 구한다.",
+      "targets": [
+        "m2-01-03-c2",
+        "m2-01-03-c4"
+      ],
+      "prerequisites": [
+        "m2-01-02-c2"
+      ],
+      "branches": {
+        "순환하지 않는 부분 1자리": 4,
+        "순환하지 않는 부분 2자리": 4
+      },
+      "size": 8,
+      "rows": [
+        {
+          "caseIndex": 0,
+          "parameters": {
+            "shown": "3171",
+            "later": "71"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $3171$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $71$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(1,3)$, $x=\\frac{157}{495}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $3171$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $71$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.3\\overline{17}"
+            ],
+            [
+              "$1$",
+              "$n=3$"
+            ],
+            [
+              "x=\\frac{157}{495}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261219,
+            "questionId": "exam-study:a687bc84d82f9561d01bb92e02a3300b",
+            "stockId": "reasoning:a772b9f1270fc58dab58474f0eedcf90d438e6ef3451894f952f4c0e6105f8db",
+            "contentDigest": "2f4844b5782431ef280d4e2592c0b16f25b51199b224d550e0db05aba5a93f6d"
+          }
+        },
+        {
+          "caseIndex": 1,
+          "parameters": {
+            "shown": "2426",
+            "later": "26"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $2426$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $26$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(2,4)$, $x=\\frac{1201}{4950}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $2426$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $26$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.24\\overline{26}"
+            ],
+            [
+              "$2$",
+              "$n=4$"
+            ],
+            [
+              "x=\\frac{1201}{4950}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261220,
+            "questionId": "exam-study:757cd7fc901ef2e05d0cfe4c908b1878",
+            "stockId": "reasoning:990a2dfbbf786750c5f97d808f0bbcca6aeaf74a67f864f33e7106c252efdc8c",
+            "contentDigest": "ac05e8fb800e19e4059ce1e48413d41e9905d260eddfeee9f1d6a106234fc462"
+          }
+        },
+        {
+          "caseIndex": 2,
+          "parameters": {
+            "shown": "2686",
+            "later": "86"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $2686$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $86$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(1,3)$, $x=\\frac{133}{495}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $2686$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $86$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.2\\overline{68}"
+            ],
+            [
+              "$1$",
+              "$n=3$"
+            ],
+            [
+              "x=\\frac{133}{495}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261221,
+            "questionId": "exam-study:398997d322b243131cba5c58c5c20f54",
+            "stockId": "reasoning:84b4a74b9a557e7153b8a5deccd01c08d91f2d70a6998477afa645317da82adc",
+            "contentDigest": "dbb40a4862c7840a7482e07e2a444df5281843d985fbf46c44670121a4f944f9"
+          }
+        },
+        {
+          "caseIndex": 3,
+          "parameters": {
+            "shown": "5351",
+            "later": "51"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $5351$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $51$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(2,4)$, $x=\\frac{883}{1650}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $5351$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $51$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.53\\overline{51}"
+            ],
+            [
+              "$2$",
+              "$n=4$"
+            ],
+            [
+              "x=\\frac{883}{1650}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261222,
+            "questionId": "exam-study:7d5edbc76da52d94d6f5f4e0a24e3fb9",
+            "stockId": "reasoning:4f9e78e44838871bd42759bed63cc88fbb23c194baa39a5702e10dfd1ec4fba1",
+            "contentDigest": "d661d1a9a61d95840ebe472a237657029e5f4bbcba1b658bf4f46a061e74c832"
+          }
+        },
+        {
+          "caseIndex": 4,
+          "parameters": {
+            "shown": "5424",
+            "later": "24"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $5424$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $24$가 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(1,3)$, $x=\\frac{179}{330}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $5424$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $24$가 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.5\\overline{42}"
+            ],
+            [
+              "$1$",
+              "$n=3$"
+            ],
+            [
+              "x=\\frac{179}{330}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261223,
+            "questionId": "exam-study:550e72835881528427fde21f7a56c167",
+            "stockId": "reasoning:97477c7d7bade9ed660804bca94475c4ad8397312b017faa1d7efb6a08f900e8",
+            "contentDigest": "d210eb972e9774155a7692b2fa0e42df682154c32ce0231af659ab22ea8add77"
+          }
+        },
+        {
+          "caseIndex": 5,
+          "parameters": {
+            "shown": "7678",
+            "later": "78"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $7678$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $78$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(2,4)$, $x=\\frac{1267}{1650}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $7678$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $78$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.76\\overline{78}"
+            ],
+            [
+              "$2$",
+              "$n=4$"
+            ],
+            [
+              "x=\\frac{1267}{1650}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261216,
+            "questionId": "exam-study:5c2d0ce4d9865f20d1d24ad2b600ca22",
+            "stockId": "reasoning:9aa6fac4eb3daa692a6026125997319ce09ee14d64dcee484ca82416de7421a7",
+            "contentDigest": "afb50321f72de0ae654e635370636ccc0ab97c800907ba585fdd3f4e1f623a97"
+          }
+        },
+        {
+          "caseIndex": 6,
+          "parameters": {
+            "shown": "7838",
+            "later": "38"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $7838$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $38$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(1,3)$, $x=\\frac{388}{495}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $7838$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $38$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.7\\overline{83}"
+            ],
+            [
+              "$1$",
+              "$n=3$"
+            ],
+            [
+              "x=\\frac{388}{495}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261217,
+            "questionId": "exam-study:6b65926b554c1ed429ff9bb074e929e4",
+            "stockId": "reasoning:b7e9a04df56ff0ef84c0411bd6585ed473d0be994018d951a81cfc68d8caab50",
+            "contentDigest": "120651592bd6907d12968c79676b3a6100da3fc40c3344e3cdc7ce45bb9896c5"
+          }
+        },
+        {
+          "caseIndex": 7,
+          "parameters": {
+            "shown": "4843",
+            "later": "43"
+          },
+          "question": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $4843$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $43$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "answer": "$(m,n)=(2,4)$, $x=\\frac{959}{1980}$",
+          "normalizedTask": "순환소수 $x$의 정수 부분은 $0$이고 소수점 아래 처음 네 숫자는 왼쪽부터 $4843$이다. 소수점 아래 다섯째 자리부터는 두 숫자로 된 묶음 $43$이 이 순서로 계속 반복된다. $10^nx-10^mx$가 정수가 되는 음이 아닌 정수 $m,n$ $(m<n)$ 중 $m$이 가장 작고, 그 $m$에서 $n$이 가장 작은 쌍을 구하시오. 이 두 식을 빼서 $x$를 기약분수로 나타내고, 두 지수를 그렇게 정한 이유를 설명하시오.",
+          "stemDigest": "d1c5670cc358ea32331302e89de3e796204bd025f9c005f36cb4c21e7124b396",
+          "facts": [
+            [
+              "0.48\\overline{43}"
+            ],
+            [
+              "$2$",
+              "$n=4$"
+            ],
+            [
+              "x=\\frac{959}{1980}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261218,
+            "questionId": "exam-study:a0035023a3d8d50a799f94f85a17c99f",
+            "stockId": "reasoning:afc91f0bce78b66d7ade7ecce6fe101709ecc0fc1a345c6a059c2c07c3b0f1a6",
+            "contentDigest": "b27293fcd5eba5a62c5e5f08ed13ac33e1961c3643057311e555b58652bf24f8"
+          }
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m2-lower-repeat-from-shift-difference",
+      "familyVersion": "1-32d3c2e7b2d2",
+      "lessonCode": "J20103",
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "insight": "소수점을 옮긴 식의 정수 차에서 앞자리를 복원하고, 그 이동 길이보다 짧은 순환마디가 가능한지 판단한다.",
+      "targets": [
+        "m2-01-03-c1",
+        "m2-01-03-c2"
+      ],
+      "prerequisites": [
+        "m2-01-02-c2"
+      ],
+      "branches": {
+        "순환마디 2자리": 4,
+        "순환마디 4자리": 4
+      },
+      "size": 8,
+      "rows": [
+        {
+          "caseIndex": 0,
+          "parameters": {
+            "difference": 303
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=303$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{03}=\\frac{1}{33}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=303$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$0303$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{1}{33}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261216,
+            "questionId": "exam-study:cbf872dcd2f7e3915a1d4c806fe9244b",
+            "stockId": "reasoning:3bb85e2bb1cfb64dcc58c876fa635d3d15343cd9f0b6f00ca1620941362a9253",
+            "contentDigest": "8585d8606728ab47b2d0ba2de9ef6c3ac538347d9a23505221ee23cb2e6b0a97"
+          }
+        },
+        {
+          "caseIndex": 1,
+          "parameters": {
+            "difference": 208
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=208$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{0208}=\\frac{208}{9999}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=208$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$0208$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{208}{9999}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261217,
+            "questionId": "exam-study:aeb29b399677af351d60bd4634b9c831",
+            "stockId": "reasoning:2167957f518e2faafa9ea91ddba69ce1ef58e9196b61e404591ff597485b501f",
+            "contentDigest": "dbf094f45815e67bdfc055359c885562c5f91c330a0bc22e64c702e89578ba2b"
+          }
+        },
+        {
+          "caseIndex": 2,
+          "parameters": {
+            "difference": 707
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=707$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{07}=\\frac{7}{99}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=707$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$0707$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{7}{99}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261218,
+            "questionId": "exam-study:10226b9f9bfd53d580b70797b9b8dbe9",
+            "stockId": "reasoning:7db228f03f6d099c1e567b40a41d26afa5f3bc13ac24b57cedf37b7598a57572",
+            "contentDigest": "e5ef446957090049ba3c029aeb986d5805700024698875117206fa30396c3ed2"
+          }
+        },
+        {
+          "caseIndex": 3,
+          "parameters": {
+            "difference": 604
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=604$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{0604}=\\frac{604}{9999}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=604$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$0604$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{604}{9999}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261219,
+            "questionId": "exam-study:746cb71bab5d4bb16bbf6bd46717480e",
+            "stockId": "reasoning:094c61072aa1352f6ac9522224ec01e3ea5fc9e0b13b300358d70a26d2a6b8a2",
+            "contentDigest": "92e854de0df534f048f019696a9f71484a32fe2f75a63552ad2c12ac458a9532"
+          }
+        },
+        {
+          "caseIndex": 4,
+          "parameters": {
+            "difference": 1414
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=1414$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{14}=\\frac{14}{99}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=1414$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$1414$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{14}{99}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261220,
+            "questionId": "exam-study:63697bb36e366cd9318bd0bb412c1a3b",
+            "stockId": "reasoning:972fe8df0eb0b9014f9d5bb382d15aae0735e9f7363df63fb47f533ce54a0242",
+            "contentDigest": "867ebc53ae8a9599e499388d83261350f2a42a45c5cc6f4c97d24390e8d71d7b"
+          }
+        },
+        {
+          "caseIndex": 5,
+          "parameters": {
+            "difference": 1201
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=1201$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{1201}=\\frac{1201}{9999}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=1201$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$1201$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{1201}{9999}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261221,
+            "questionId": "exam-study:dd28b043d31a44cbaca54a50adb3bc63",
+            "stockId": "reasoning:0bc6a4dc7432fd3cccfe638ea580db248b0a24496038ae3502a6d289a4d9ed5e",
+            "contentDigest": "bc02f8ab801dd3b6db2ea77966d2967bff1e3c5b1d6fa552b39865ec9e3c6cc5"
+          }
+        },
+        {
+          "caseIndex": 6,
+          "parameters": {
+            "difference": 2525
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=2525$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{25}=\\frac{25}{99}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=2525$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$2525$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{25}{99}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261222,
+            "questionId": "exam-study:f57763d06b01d6f97dd1028be7c3d4e3",
+            "stockId": "reasoning:239c8974ed83fd21a67ba275d231e1bd16c3a39cb93bee337074190e8308621d",
+            "contentDigest": "cc69092a8c1f1525b01a60e18df9124e23fc933c6d26881e3e9fadbd89afaaf7"
+          }
+        },
+        {
+          "caseIndex": 7,
+          "parameters": {
+            "difference": 3435
+          },
+          "question": "순환소수 $x$는 $0<x<1$이고, $10000x-x=3435$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "answer": "$x=0.\\overline{3435}=\\frac{1145}{3333}$",
+          "normalizedTask": "순환소수 $x$는 $0<x<1$이고, $10000x-x=3435$이다. 소수점 아래 첫째 자리부터 되풀이되는 가장 짧은 묶음을 찾아 순환마디로 표시하고, $x$를 기약분수로 나타내시오. 네 자리만큼 소수점을 옮겼다는 사실과 가장 짧은 묶음의 길이가 어떤 관계인지 설명하시오.",
+          "stemDigest": "150119c19e0e363ec5636cfb9a27599b5ca17b996b84ce955959db522ba7c175",
+          "facts": [
+            [
+              "$3435$"
+            ],
+            [
+              "$1$, $2$, $4$"
+            ],
+            [
+              "x=\\frac{1145}{3333}"
+            ]
+          ],
+          "replay": {
+            "seed": 20261223,
+            "questionId": "exam-study:74a74b3ab6cf76d3030322a307d7b8bb",
+            "stockId": "reasoning:a9a4632ff66d62bf341ec6ddb886a922675213945286895c593b58f3fdf41526",
+            "contentDigest": "9294c10d9b8fc63a7cb843ad09ae7bce13da76ffe511d9f0692d276bb5855fa4"
+          }
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m2-lower-truncated-difference",
+      "familyVersion": "1-f4ab88f7e717",
+      "lessonCode": "J20104",
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "insight": "두 수를 함께 줄였을 때 뺄셈 결과의 오차는 버린 부분의 차로 정해지며, 버리기 시작하는 자리에 따라 그 부호가 바뀐다.",
+      "targets": [
+        "m2-01-04-c3",
+        "m2-01-04-c4"
+      ],
+      "prerequisites": [
+        "m2-01-03-c2",
+        "m2-01-02-c3"
+      ],
+      "branches": {
+        "두 자리에서 작고 세 자리에서 큼": 4,
+        "두 자리에서 크고 세 자리에서 작음": 4
+      },
+      "size": 8,
+      "rows": [
+        {
+          "caseIndex": 0,
+          "parameters": {
+            "p": 7,
+            "ab": 28,
+            "q": 3,
+            "cd": 64
+          },
+          "question": "$A=0.7\\overline{28}$, $B=0.3\\overline{64}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{4}{11}$이며, 소수점 아래 $2$자리까지 남겨 구한 차는 더 작고 $3$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.7\\overline{28}$, $B=0.3\\overline{64}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{4}{11}"
+            ],
+            [
+              "\\frac{1}{275}",
+              "D_{2}<D"
+            ],
+            [
+              "-\\frac{1}{2750}",
+              "D_{3}>D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261217,
+            "questionId": "exam-study:beb4f07d278b4813ea951679182e8824",
+            "stockId": "reasoning:4d9b63dc6e2ffa8d9b7b3c0b51e99b744154b444948c240898f15db817ab0776",
+            "contentDigest": "73180ebbf10f48c35b1d6d853a270c44ee515d66726f4f1137175b29bd3c8507"
+          }
+        },
+        {
+          "caseIndex": 1,
+          "parameters": {
+            "p": 6,
+            "ab": 71,
+            "q": 2,
+            "cd": 45
+          },
+          "question": "$A=0.6\\overline{71}$, $B=0.2\\overline{45}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{211}{495}$이며, 소수점 아래 $3$자리까지 남겨 구한 차는 더 작고 $2$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.6\\overline{71}$, $B=0.2\\overline{45}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{211}{495}"
+            ],
+            [
+              "-\\frac{37}{9900}",
+              "D_{2}>D"
+            ],
+            [
+              "\\frac{13}{49500}",
+              "D_{3}<D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261218,
+            "questionId": "exam-study:931bcb18459eb6ba7189441029c7bc19",
+            "stockId": "reasoning:b07d2f8fec0d4e49df65b89c3332154498215163cbe1774f5f57003aed5acb48",
+            "contentDigest": "a73da48c6d9713eaa4b3ed259e8cfe44757d3ffb4df343f855edee20251868f0"
+          }
+        },
+        {
+          "caseIndex": 2,
+          "parameters": {
+            "p": 8,
+            "ab": 39,
+            "q": 4,
+            "cd": 61
+          },
+          "question": "$A=0.8\\overline{39}$, $B=0.4\\overline{61}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{17}{45}$이며, 소수점 아래 $2$자리까지 남겨 구한 차는 더 작고 $3$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.8\\overline{39}$, $B=0.4\\overline{61}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{17}{45}"
+            ],
+            [
+              "\\frac{7}{900}",
+              "D_{2}<D"
+            ],
+            [
+              "-\\frac{1}{4500}",
+              "D_{3}>D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261219,
+            "questionId": "exam-study:79efe3bfbd335891d8976fbe8d448c9b",
+            "stockId": "reasoning:a9b757811a8cf088c3b28e3d9fd01cbf3c49ca24a51d1f4d7295efeec8d4868e",
+            "contentDigest": "6cf672bf48b1f9a334c24c1a5b020de131c77795c3564cf27bdcc89587f9040f"
+          }
+        },
+        {
+          "caseIndex": 3,
+          "parameters": {
+            "p": 5,
+            "ab": 82,
+            "q": 1,
+            "cd": 37
+          },
+          "question": "$A=0.5\\overline{82}$, $B=0.1\\overline{37}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{49}{110}$이며, 소수점 아래 $3$자리까지 남겨 구한 차는 더 작고 $2$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.5\\overline{82}$, $B=0.1\\overline{37}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{49}{110}"
+            ],
+            [
+              "-\\frac{1}{220}",
+              "D_{2}>D"
+            ],
+            [
+              "\\frac{1}{2200}",
+              "D_{3}<D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261220,
+            "questionId": "exam-study:47f9e6e391755361bb2f94ab27279646",
+            "stockId": "reasoning:79302800db5c0f50652ee6a0d961b159d90841e09dde5dcb2008523f8a65c08c",
+            "contentDigest": "bb49fbcc4109b77efad093d254139bea99930712e6a4a71c88941b82182a5bf8"
+          }
+        },
+        {
+          "caseIndex": 4,
+          "parameters": {
+            "p": 7,
+            "ab": 36,
+            "q": 2,
+            "cd": 72
+          },
+          "question": "$A=0.7\\overline{36}$, $B=0.2\\overline{72}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{51}{110}$이며, 소수점 아래 $2$자리까지 남겨 구한 차는 더 작고 $3$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.7\\overline{36}$, $B=0.2\\overline{72}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{51}{110}"
+            ],
+            [
+              "\\frac{1}{275}",
+              "D_{2}<D"
+            ],
+            [
+              "-\\frac{1}{2750}",
+              "D_{3}>D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261221,
+            "questionId": "exam-study:695de3aeadcd40a88b38363fe470fba9",
+            "stockId": "reasoning:ee451d9e90f571f69f318e2371b503d8fcef1c4465fccca0f865037e3609b5b0",
+            "contentDigest": "8688ce465e1477045e56f57109c9ec5f7c3b5d22c23f3c8ec5fd70c04523c9a5"
+          }
+        },
+        {
+          "caseIndex": 5,
+          "parameters": {
+            "p": 9,
+            "ab": 63,
+            "q": 5,
+            "cd": 48
+          },
+          "question": "$A=0.9\\overline{63}$, $B=0.5\\overline{48}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{137}{330}$이며, 소수점 아래 $3$자리까지 남겨 구한 차는 더 작고 $2$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.9\\overline{63}$, $B=0.5\\overline{48}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{137}{330}"
+            ],
+            [
+              "-\\frac{4}{825}",
+              "D_{2}>D"
+            ],
+            [
+              "\\frac{1}{6600}",
+              "D_{3}<D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261222,
+            "questionId": "exam-study:bbd4e223e75c29c566de935aaba88beb",
+            "stockId": "reasoning:3b9ff6648c5307db46b9a7530de4395ee59a5c5d7c422085c0f92e87d2742a7a",
+            "contentDigest": "fb963d52732083730bef2b769dd60cdc2e4c69afefd11f7252d9c0a29b8d5bac"
+          }
+        },
+        {
+          "caseIndex": 6,
+          "parameters": {
+            "p": 6,
+            "ab": 15,
+            "q": 3,
+            "cd": 84
+          },
+          "question": "$A=0.6\\overline{15}$, $B=0.3\\overline{84}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{38}{165}$이며, 소수점 아래 $2$자리까지 남겨 구한 차는 더 작고 $3$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.6\\overline{15}$, $B=0.3\\overline{84}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{38}{165}"
+            ],
+            [
+              "\\frac{1}{3300}",
+              "D_{2}<D"
+            ],
+            [
+              "-\\frac{23}{33000}",
+              "D_{3}>D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261223,
+            "questionId": "exam-study:d5edb8e718b6913aab6a992af91451a5",
+            "stockId": "reasoning:bd346f2fb04efeb124f3be69278d3a02f45416df0d5fd78469d83ee31a99fd31",
+            "contentDigest": "460af0855a81bb0ffdf015c5002eab22409c3f0405b77b1f7211a5f0bcb8d31a"
+          }
+        },
+        {
+          "caseIndex": 7,
+          "parameters": {
+            "p": 8,
+            "ab": 52,
+            "q": 4,
+            "cd": 29
+          },
+          "question": "$A=0.8\\overline{52}$, $B=0.4\\overline{29}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "answer": "정확한 차는 $\\frac{419}{990}$이며, 소수점 아래 $3$자리까지 남겨 구한 차는 더 작고 $2$자리까지 남겨 구한 차는 더 크다.",
+          "normalizedTask": "$A=0.8\\overline{52}$, $B=0.4\\overline{29}$이다. 각각에서 소수점 아래 두 자리까지 남기고 나머지를 버려 뺀 값을 $D_2$, 세 자리까지 남기고 나머지를 버려 뺀 값을 $D_3$이라 한다. 두 경우 모두 $A$에서 $B$를 빼는 순서이다. 정확한 차 $A-B$를 기약분수로 구하시오. 두 값 중 어느 것이 정확한 차보다 크고 어느 것이 작은지, 버리는 부분을 근거로 설명하시오.",
+          "stemDigest": "051597f769acef10d8ef6bef32de72fae7ce7d86420abe43d425c49a96f549ce",
+          "facts": [
+            [
+              "=\\frac{419}{990}"
+            ],
+            [
+              "-\\frac{67}{9900}",
+              "D_{2}>D"
+            ],
+            [
+              "\\frac{23}{99000}",
+              "D_{3}<D"
+            ]
+          ],
+          "replay": {
+            "seed": 20261216,
+            "questionId": "exam-study:acc79d9d79ad6773e00e1953fac12cc0",
+            "stockId": "reasoning:ac7f232e3a95a51273e7b685ab2ab7c35a1011521d3b3d16e4ddc25a96ca2337",
+            "contentDigest": "a28505df92daedf9cacecfc3558d55ab67506cb7bf5aa158a0c00bc817340109"
+          }
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m2-lower-transfer-to-target-gap",
+      "familyVersion": "1-4cfa64e97a3f",
+      "lessonCode": "J20104",
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "insight": "처음 차와 목표 차를 분수로 비교해 이동 방향을 정하고, 같은 양이 한쪽에서 줄고 다른 쪽에서 늘어 차가 두 배로 변함을 이용한다.",
+      "targets": [
+        "m2-01-04-c3"
+      ],
+      "prerequisites": [
+        "m2-01-03-c2",
+        "m1-02-03-c5"
+      ],
+      "branches": {
+        "나에서 가로": 4,
+        "가에서 나로": 4
+      },
+      "size": 8,
+      "rows": [
+        {
+          "caseIndex": 0,
+          "parameters": {
+            "whole": 2,
+            "a": 1,
+            "b": 6,
+            "c": 2
+          },
+          "question": "가 통에는 $2.\\overline{1}\\,\\mathrm{L}$, 나 통에는 $2.\\overline{6}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{2}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "나에서 가로 $\\frac{7}{18}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{5}{2}\\,\\mathrm{L}$, 나에는 $\\frac{41}{18}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $2.\\overline{1}\\mathrm{L}$, 나 통에는 $2.\\overline{6}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{2}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{19}{9}\\,\\mathrm{L}$",
+              "$\\frac{8}{3}\\,\\mathrm{L}$",
+              "$\\frac{2}{9}\\,\\mathrm{L}$"
+            ],
+            [
+              "나에서 가로",
+              "-\\frac{5}{9}"
+            ],
+            [
+              "$\\frac{7}{18}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{5}{2}\\,\\mathrm{L}$",
+              "$\\frac{41}{18}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261223,
+            "questionId": "exam-study:e702998d6919fba941955c0a9a2548b9",
+            "stockId": "reasoning:eafdb3728500a9fc6ec36ee2084b9ae5952114c59b0a7192893e56adf6ba5874",
+            "contentDigest": "ac19ca090e6e9338422104397f9b5f081ad0150c50a8e5cfceb9da517a3d1458"
+          }
+        },
+        {
+          "caseIndex": 1,
+          "parameters": {
+            "whole": 3,
+            "a": 8,
+            "b": 2,
+            "c": 3
+          },
+          "question": "가 통에는 $3.\\overline{8}\\,\\mathrm{L}$, 나 통에는 $3.\\overline{2}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{3}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "가에서 나로 $\\frac{1}{6}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{67}{18}\\,\\mathrm{L}$, 나에는 $\\frac{61}{18}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $3.\\overline{8}\\mathrm{L}$, 나 통에는 $3.\\overline{2}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{3}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{35}{9}\\,\\mathrm{L}$",
+              "$\\frac{29}{9}\\,\\mathrm{L}$",
+              "$\\frac{1}{3}\\,\\mathrm{L}$"
+            ],
+            [
+              "가에서 나로",
+              "\\frac{2}{3}"
+            ],
+            [
+              "$\\frac{1}{6}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{67}{18}\\,\\mathrm{L}$",
+              "$\\frac{61}{18}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261216,
+            "questionId": "exam-study:ed32dc4aea3a8ebce695da2a145d1859",
+            "stockId": "reasoning:76a85a284fb38b28665363521a3b7d7c9affe6781745cd31871a6d2a3aa92c0d",
+            "contentDigest": "48d6cd42409e04baaea8a1d33a04ea01fa6d7fac5205bfec125b09283f662e63"
+          }
+        },
+        {
+          "caseIndex": 2,
+          "parameters": {
+            "whole": 2,
+            "a": 5,
+            "b": 4,
+            "c": 6
+          },
+          "question": "가 통에는 $2.\\overline{5}\\,\\mathrm{L}$, 나 통에는 $2.\\overline{4}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{6}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "나에서 가로 $\\frac{5}{18}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{17}{6}\\,\\mathrm{L}$, 나에는 $\\frac{13}{6}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $2.\\overline{5}\\mathrm{L}$, 나 통에는 $2.\\overline{4}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{6}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{23}{9}\\,\\mathrm{L}$",
+              "$\\frac{22}{9}\\,\\mathrm{L}$",
+              "$\\frac{2}{3}\\,\\mathrm{L}$"
+            ],
+            [
+              "나에서 가로",
+              "\\frac{1}{9}"
+            ],
+            [
+              "$\\frac{5}{18}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{17}{6}\\,\\mathrm{L}$",
+              "$\\frac{13}{6}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261217,
+            "questionId": "exam-study:250d3b0e9f3b6383a4bf4254789639f6",
+            "stockId": "reasoning:93d13d794746b191e57a791531d528a02ad0f9eaf2beed8ffd05856c3d834486",
+            "contentDigest": "6e7cfe319ad295f2eb1e4bebdba7169af202020894c2f45dc3b98a81814d2549"
+          }
+        },
+        {
+          "caseIndex": 3,
+          "parameters": {
+            "whole": 4,
+            "a": 7,
+            "b": 1,
+            "c": 4
+          },
+          "question": "가 통에는 $4.\\overline{7}\\,\\mathrm{L}$, 나 통에는 $4.\\overline{1}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{4}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "가에서 나로 $\\frac{1}{9}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{14}{3}\\,\\mathrm{L}$, 나에는 $\\frac{38}{9}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $4.\\overline{7}\\mathrm{L}$, 나 통에는 $4.\\overline{1}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{4}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{43}{9}\\,\\mathrm{L}$",
+              "$\\frac{37}{9}\\,\\mathrm{L}$",
+              "$\\frac{4}{9}\\,\\mathrm{L}$"
+            ],
+            [
+              "가에서 나로",
+              "\\frac{2}{3}"
+            ],
+            [
+              "$\\frac{1}{9}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{14}{3}\\,\\mathrm{L}$",
+              "$\\frac{38}{9}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261218,
+            "questionId": "exam-study:7527f3aa469d618a44fd27065deb4094",
+            "stockId": "reasoning:b9422fc017809b39acaaace704278640ce5fb3a2f1acc5e3dc844ba3782fb181",
+            "contentDigest": "379cf0bbc8aa0a93af45bcd835d073271c2c5839bc60d0ccbe8a87b704c3721b"
+          }
+        },
+        {
+          "caseIndex": 4,
+          "parameters": {
+            "whole": 3,
+            "a": 2,
+            "b": 7,
+            "c": 4
+          },
+          "question": "가 통에는 $3.\\overline{2}\\,\\mathrm{L}$, 나 통에는 $3.\\overline{7}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{4}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "나에서 가로 $\\frac{1}{2}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{67}{18}\\,\\mathrm{L}$, 나에는 $\\frac{59}{18}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $3.\\overline{2}\\mathrm{L}$, 나 통에는 $3.\\overline{7}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{4}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{29}{9}\\,\\mathrm{L}$",
+              "$\\frac{34}{9}\\,\\mathrm{L}$",
+              "$\\frac{4}{9}\\,\\mathrm{L}$"
+            ],
+            [
+              "나에서 가로",
+              "-\\frac{5}{9}"
+            ],
+            [
+              "$\\frac{1}{2}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{67}{18}\\,\\mathrm{L}$",
+              "$\\frac{59}{18}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261219,
+            "questionId": "exam-study:b3431945a0ff7a03fb9fe1cf07d4bf9b",
+            "stockId": "reasoning:1df17c63e5c15ca0086562ee756ab3407ff3924121cb5ccf61a869840a869ba0",
+            "contentDigest": "0347d6db3711b7a417babd5df3268d07994950f476e93c2fe7a797add6426656"
+          }
+        },
+        {
+          "caseIndex": 5,
+          "parameters": {
+            "whole": 2,
+            "a": 8,
+            "b": 3,
+            "c": 1
+          },
+          "question": "가 통에는 $2.\\overline{8}\\,\\mathrm{L}$, 나 통에는 $2.\\overline{3}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{1}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "가에서 나로 $\\frac{2}{9}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{8}{3}\\,\\mathrm{L}$, 나에는 $\\frac{23}{9}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $2.\\overline{8}\\mathrm{L}$, 나 통에는 $2.\\overline{3}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{1}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{26}{9}\\,\\mathrm{L}$",
+              "$\\frac{7}{3}\\,\\mathrm{L}$",
+              "$\\frac{1}{9}\\,\\mathrm{L}$"
+            ],
+            [
+              "가에서 나로",
+              "\\frac{5}{9}"
+            ],
+            [
+              "$\\frac{2}{9}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{8}{3}\\,\\mathrm{L}$",
+              "$\\frac{23}{9}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261220,
+            "questionId": "exam-study:9985ac61e04ffbfdd3456f29f69e19ae",
+            "stockId": "reasoning:1bd05a59a0a6997942f57508335e60f2bec4cc8a7e375e22345731fe8145469b",
+            "contentDigest": "03cc2fc23705b58b3a93e1c043c42e101cff83de1514280adac66aa0c04d20f6"
+          }
+        },
+        {
+          "caseIndex": 6,
+          "parameters": {
+            "whole": 4,
+            "a": 4,
+            "b": 5,
+            "c": 7
+          },
+          "question": "가 통에는 $4.\\overline{4}\\,\\mathrm{L}$, 나 통에는 $4.\\overline{5}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{7}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "나에서 가로 $\\frac{4}{9}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{44}{9}\\,\\mathrm{L}$, 나에는 $\\frac{37}{9}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $4.\\overline{4}\\mathrm{L}$, 나 통에는 $4.\\overline{5}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{7}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{40}{9}\\,\\mathrm{L}$",
+              "$\\frac{41}{9}\\,\\mathrm{L}$",
+              "$\\frac{7}{9}\\,\\mathrm{L}$"
+            ],
+            [
+              "나에서 가로",
+              "-\\frac{1}{9}"
+            ],
+            [
+              "$\\frac{4}{9}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{44}{9}\\,\\mathrm{L}$",
+              "$\\frac{37}{9}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261221,
+            "questionId": "exam-study:6342665570a22022e6c7cf68fb7478a2",
+            "stockId": "reasoning:7f28dfbd3a1910d7291bfd297b26f8b8af9ed26d01a68521a46c53a8ab455899",
+            "contentDigest": "1ab3a7bc3a5ac21c8c8d0b0df4984e380cc596d8d8b333705c583c5559cb4e94"
+          }
+        },
+        {
+          "caseIndex": 7,
+          "parameters": {
+            "whole": 3,
+            "a": 6,
+            "b": 1,
+            "c": 3
+          },
+          "question": "가 통에는 $3.\\overline{6}\\,\\mathrm{L}$, 나 통에는 $3.\\overline{1}\\,\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{3}\\,\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "answer": "가에서 나로 $\\frac{1}{9}\\,\\mathrm{L}$를 옮기면 가에는 $\\frac{32}{9}\\,\\mathrm{L}$, 나에는 $\\frac{29}{9}\\,\\mathrm{L}$가 남는다.",
+          "normalizedTask": "가 통에는 $3.\\overline{6}\\mathrm{L}$, 나 통에는 $3.\\overline{1}\\mathrm{L}$의 물이 있다. 한 통의 물을 다른 통으로 한 번 옮겨서 가 통의 물이 나 통의 물보다 $0.\\overline{3}\\mathrm{L}$ 더 많게 하려고 한다. 어느 통에서 어느 통으로 얼마를 옮겨야 하는지, 옮긴 뒤 각 통에 얼마가 있는지 구하시오. 옮기는 양과 두 통의 차가 변하는 양 사이의 관계를 설명하고, 모든 양은 기약분수로 쓰시오.",
+          "stemDigest": "4c728587c1774d610818328fe88ebe365d1be60c4a661cbe58d9f63261671244",
+          "facts": [
+            [
+              "$\\frac{11}{3}\\,\\mathrm{L}$",
+              "$\\frac{28}{9}\\,\\mathrm{L}$",
+              "$\\frac{1}{3}\\,\\mathrm{L}$"
+            ],
+            [
+              "가에서 나로",
+              "\\frac{5}{9}"
+            ],
+            [
+              "$\\frac{1}{9}\\,\\mathrm{L}$",
+              "$2$배"
+            ],
+            [
+              "$\\frac{32}{9}\\,\\mathrm{L}$",
+              "$\\frac{29}{9}\\,\\mathrm{L}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261222,
+            "questionId": "exam-study:03a289c8cb487a4133d638b4d152c831",
+            "stockId": "reasoning:58bfcc37de85c926ce2dfd5ef253f59cdb713ddaf742cf093685ff5442be98ba",
+            "contentDigest": "84b7c6d24b0818c983a3b2c51258e909838c854f3fe85ea06e038a611184f1d0"
+          }
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m2-lower-contained-solution-ray",
+      "familyVersion": "1-bcd370cdebfd",
+      "lessonCode": "J20202",
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "insight": "두 일차부등식의 해에서 시작 방향이 같음을 밝히고, 경계 순서와 경계의 포함 여부를 이용해 모든 해를 포함하는 상수를 정한다.",
+      "targets": [
+        "m2-02-02-c3",
+        "m2-02-02-c4",
+        "m2-02-02-c7"
+      ],
+      "prerequisites": [
+        "m2-02-01-c4",
+        "m2-02-01-c6"
+      ],
+      "branches": {
+        "포함된 첫 경계에서 둘째가 엄격함": 4,
+        "열린 첫 경계에서 둘째가 등호를 허용함": 4
+      },
+      "size": 8,
+      "rows": [
+        {
+          "caseIndex": 0,
+          "parameters": {
+            "p": 2,
+            "q": 3,
+            "a": 15,
+            "r": 4,
+            "s": 2,
+            "b": 25,
+            "firstClosed": true
+          },
+          "question": "두 일차부등식 $15-2x\\ge 3x$와 $25-4x>2x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k<7$",
+          "normalizedTask": "두 일차부등식 $15-2x\\ge3x$와 $25-4x>2x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "ba7e6abf5294d5c0b5bf936f834957a43b7409b6f4eac5229dbf79cc19cbb3f2",
+          "facts": [
+            [
+              "$x\\le 3$"
+            ],
+            [
+              "$x<\\frac{25-k}{6}$"
+            ],
+            [
+              "$x=3$",
+              "$3<\\frac{25-k}{6}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261222,
+            "questionId": "exam-study:0dcd7035302ea8ba43b15793752f7bdc",
+            "stockId": "reasoning:6dd64643b31449325e57777f7ef5994016d4b124a151f9f0c9b450dd4e00c5fb",
+            "contentDigest": "b0a8617088fb34e5a0558c6a0e17f19565d5d8f3fa79793811cd435a97afae5e"
+          }
+        },
+        {
+          "caseIndex": 1,
+          "parameters": {
+            "p": 3,
+            "q": 2,
+            "a": 20,
+            "r": 5,
+            "s": 2,
+            "b": 20,
+            "firstClosed": false
+          },
+          "question": "두 일차부등식 $20-3x>2x$와 $20-5x\\ge 2x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k\\le -8$",
+          "normalizedTask": "두 일차부등식 $20-3x>2x$와 $20-5x\\ge2x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "bf54df937e41d2af4a8e96e9b47a26297ce46c534fb903fe749282da048c3a72",
+          "facts": [
+            [
+              "$x<4$"
+            ],
+            [
+              "$x\\le \\frac{20-k}{7}$"
+            ],
+            [
+              "$x=4$",
+              "$4\\le \\frac{20-k}{7}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261223,
+            "questionId": "exam-study:ec75694a25bd6833ee282191d2c5364b",
+            "stockId": "reasoning:4053cb6193e70315c79f4943bd602b6a9558b5718d194a5a000e0e8691a80db6",
+            "contentDigest": "53e96e0b2014ea64eb4609abfb487d56d9de4ec964130b3abd793b99e5ef15c9"
+          }
+        },
+        {
+          "caseIndex": 2,
+          "parameters": {
+            "p": 4,
+            "q": 3,
+            "a": 14,
+            "r": 2,
+            "s": 3,
+            "b": 17,
+            "firstClosed": true
+          },
+          "question": "두 일차부등식 $14-4x\\ge 3x$와 $17-2x>3x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k<7$",
+          "normalizedTask": "두 일차부등식 $14-4x\\ge3x$와 $17-2x>3x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "ba7e6abf5294d5c0b5bf936f834957a43b7409b6f4eac5229dbf79cc19cbb3f2",
+          "facts": [
+            [
+              "$x\\le 2$"
+            ],
+            [
+              "$x<\\frac{17-k}{5}$"
+            ],
+            [
+              "$x=2$",
+              "$2<\\frac{17-k}{5}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261216,
+            "questionId": "exam-study:0afc4e144f88c818f048fa5b0bcb5804",
+            "stockId": "reasoning:fb045a96ce2799d1313bbad0befbc60706f2e4734d2d693c9de131ea0215fe99",
+            "contentDigest": "6f8f6c83703d266b5e0ac5d924e822b26919da5009b3d9f9ba639fbc1f4430f6"
+          }
+        },
+        {
+          "caseIndex": 3,
+          "parameters": {
+            "p": 5,
+            "q": 2,
+            "a": 7,
+            "r": 3,
+            "s": 2,
+            "b": 14,
+            "firstClosed": false
+          },
+          "question": "두 일차부등식 $7-5x>2x$와 $14-3x\\ge 2x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k\\le 9$",
+          "normalizedTask": "두 일차부등식 $7-5x>2x$와 $14-3x\\ge2x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "bf54df937e41d2af4a8e96e9b47a26297ce46c534fb903fe749282da048c3a72",
+          "facts": [
+            [
+              "$x<1$"
+            ],
+            [
+              "$x\\le \\frac{14-k}{5}$"
+            ],
+            [
+              "$x=1$",
+              "$1\\le \\frac{14-k}{5}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261217,
+            "questionId": "exam-study:47ae9bd0b409646df354505252789193",
+            "stockId": "reasoning:f711b4991210f3ed4ca3bc88cf80bffe6d043bba4908be799c7b5a594ad30a7e",
+            "contentDigest": "0fd4b6c645cc20bfd3dc02e8815f86fcacb970d82f623efbad7a778831274791"
+          }
+        },
+        {
+          "caseIndex": 4,
+          "parameters": {
+            "p": 2,
+            "q": 4,
+            "a": 30,
+            "r": 2,
+            "s": 1,
+            "b": 23,
+            "firstClosed": true
+          },
+          "question": "두 일차부등식 $30-2x\\ge 4x$와 $23-2x>1x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k<8$",
+          "normalizedTask": "두 일차부등식 $30-2x\\ge4x$와 $23-2x>1x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "ba7e6abf5294d5c0b5bf936f834957a43b7409b6f4eac5229dbf79cc19cbb3f2",
+          "facts": [
+            [
+              "$x\\le 5$"
+            ],
+            [
+              "$x<\\frac{23-k}{3}$"
+            ],
+            [
+              "$x=5$",
+              "$5<\\frac{23-k}{3}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261218,
+            "questionId": "exam-study:49901dd86af670ab27b4e4627d944ba2",
+            "stockId": "reasoning:acfebf7bb020a01103c7ff1f24406c9ec283494fea1a6c7ee4b7e668dfce3050",
+            "contentDigest": "357cf5ed7824657d83ccb1ad1387b751a60791fce0c4f8d4bfdeea2ae85b3f97"
+          }
+        },
+        {
+          "caseIndex": 5,
+          "parameters": {
+            "p": 3,
+            "q": 5,
+            "a": 16,
+            "r": 4,
+            "s": 3,
+            "b": 9,
+            "firstClosed": false
+          },
+          "question": "두 일차부등식 $16-3x>5x$와 $9-4x\\ge 3x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k\\le -5$",
+          "normalizedTask": "두 일차부등식 $16-3x>5x$와 $9-4x\\ge3x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "bf54df937e41d2af4a8e96e9b47a26297ce46c534fb903fe749282da048c3a72",
+          "facts": [
+            [
+              "$x<2$"
+            ],
+            [
+              "$x\\le \\frac{9-k}{7}$"
+            ],
+            [
+              "$x=2$",
+              "$2\\le \\frac{9-k}{7}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261219,
+            "questionId": "exam-study:8f811e9e6652dff2c2697ec0e5823821",
+            "stockId": "reasoning:cfb19e42edffbff99d4892ca8a8fc6405a213b30f7d7263fd29bd8c7ca131c4e",
+            "contentDigest": "ee774ecb07f3af2c447326715284107220868094d490b824a4da0e7e9c82aeb7"
+          }
+        },
+        {
+          "caseIndex": 6,
+          "parameters": {
+            "p": 4,
+            "q": 2,
+            "a": 24,
+            "r": 3,
+            "s": 1,
+            "b": 20,
+            "firstClosed": true
+          },
+          "question": "두 일차부등식 $24-4x\\ge 2x$와 $20-3x>1x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k<4$",
+          "normalizedTask": "두 일차부등식 $24-4x\\ge2x$와 $20-3x>1x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "ba7e6abf5294d5c0b5bf936f834957a43b7409b6f4eac5229dbf79cc19cbb3f2",
+          "facts": [
+            [
+              "$x\\le 4$"
+            ],
+            [
+              "$x<\\frac{20-k}{4}$"
+            ],
+            [
+              "$x=4$",
+              "$4<\\frac{20-k}{4}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261220,
+            "questionId": "exam-study:3fcb92bbbc8faf981e3c6c927561903a",
+            "stockId": "reasoning:bf9b090aeca5bc2f701fc0ba0ea128f808fd8b933fdbc6b67699773f5c82a465",
+            "contentDigest": "597f03f02b4137d857af8ed9eb0c1f6855c20ba2c5fbc2e8a750278456d285ca"
+          }
+        },
+        {
+          "caseIndex": 7,
+          "parameters": {
+            "p": 5,
+            "q": 4,
+            "a": 27,
+            "r": 2,
+            "s": 4,
+            "b": 14,
+            "firstClosed": false
+          },
+          "question": "두 일차부등식 $27-5x>4x$와 $14-2x\\ge 4x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "answer": "$k\\le -4$",
+          "normalizedTask": "두 일차부등식 $27-5x>4x$와 $14-2x\\ge4x+k$가 있다. 첫째 부등식의 모든 실수인 해가 둘째 부등식의 해가 되도록 하는 실수 $k$의 범위를 구하시오. 두 부등식의 해가 끝나는 위치를 비교하고, 두 위치가 같아질 때도 조건을 만족하는지 설명하시오.",
+          "stemDigest": "bf54df937e41d2af4a8e96e9b47a26297ce46c534fb903fe749282da048c3a72",
+          "facts": [
+            [
+              "$x<3$"
+            ],
+            [
+              "$x\\le \\frac{14-k}{6}$"
+            ],
+            [
+              "$x=3$",
+              "$3\\le \\frac{14-k}{6}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261221,
+            "questionId": "exam-study:89d18aef267964fd12196043a3c0f90b",
+            "stockId": "reasoning:0ef6efc21e4dcdb85d71fa9ec29f25467f6d0451c0dad0d2b7c01c313a623d36",
+            "contentDigest": "b65977de09b0970c81c88526eaf80be4ace103dfb29ac5099db0645a1034f686"
+          }
+        }
+      ]
+    },
+    {
+      "familyId": "reasoning-m2-lower-cancelled-inequality-coefficient",
+      "familyVersion": "1-1fc42492add6",
+      "lessonCode": "J20202",
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "insight": "양변의 공통 부분을 빼면 문자항 계수가 음수, 영, 양수가 되는 세 경우가 드러나며, 문자항이 없어진 비교의 참과 거짓을 따로 판단한다.",
+      "targets": [
+        "m2-02-02-c1",
+        "m2-02-02-c3",
+        "m2-02-02-c7"
+      ],
+      "prerequisites": [
+        "m2-02-01-c4",
+        "m1-03-03-c2"
+      ],
+      "branches": {
+        "모든 실수": 4,
+        "해 없음": 4
+      },
+      "size": 8,
+      "rows": [
+        {
+          "caseIndex": 0,
+          "parameters": {
+            "a": 2,
+            "b": 4,
+            "c": 7,
+            "h": 3,
+            "u": 2,
+            "v": 8
+          },
+          "question": "$k$에 $2$, $4$, $7$을 한 번씩 넣어 부등식 $k(x-3)+2\\le 4(x-3)+8$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=2$일 때 $x\\ge 0$, $k=4$일 때 모든 실수, $k=7$일 때 $x\\le 5$.",
+          "normalizedTask": "$k$에 $2$, $4$, $7$을 한 번씩 넣어 부등식 $k(x-3)+2\\le4(x-3)+8$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=4"
+            ],
+            [
+              "모든 실수가 해이다"
+            ],
+            [
+              "$x\\ge 0$"
+            ],
+            [
+              "$x\\le 5$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261216,
+            "questionId": "exam-study:4a93a703fddf81e8eebe6522ee662267",
+            "stockId": "reasoning:d60714f6a0bfe7f81e751f1684f98e2dca58a9b7a4d2d9d7cef771e635c9ace7",
+            "contentDigest": "914286eb682ad612775a180f0ac140fda7a576a19199e8bd56a1bdfa92fedda4"
+          }
+        },
+        {
+          "caseIndex": 1,
+          "parameters": {
+            "a": 1,
+            "b": 4,
+            "c": 6,
+            "h": 5,
+            "u": 9,
+            "v": 4
+          },
+          "question": "$k$에 $1$, $4$, $6$을 한 번씩 넣어 부등식 $k(x-5)+9\\le 4(x-5)+4$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=1$일 때 $x\\ge \\frac{20}{3}$, $k=4$일 때 해 없음, $k=6$일 때 $x\\le \\frac{5}{2}$.",
+          "normalizedTask": "$k$에 $1$, $4$, $6$을 한 번씩 넣어 부등식 $k(x-5)+9\\le4(x-5)+4$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=4"
+            ],
+            [
+              "해가 없다"
+            ],
+            [
+              "$x\\ge \\frac{20}{3}$"
+            ],
+            [
+              "$x\\le \\frac{5}{2}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261217,
+            "questionId": "exam-study:d44e700823fb0ff77e3190eed7993bef",
+            "stockId": "reasoning:2c3d13e0729a744684f22edc3f1d591a27dddad3d4e5030e59f1ed5d0152e76b",
+            "contentDigest": "e42307160d871eb7e12176cfa41f84d35afeaac2824abfa0632de78326e142e0"
+          }
+        },
+        {
+          "caseIndex": 2,
+          "parameters": {
+            "a": 3,
+            "b": 5,
+            "c": 9,
+            "h": 2,
+            "u": 3,
+            "v": 8
+          },
+          "question": "$k$에 $3$, $5$, $9$를 한 번씩 넣어 부등식 $k(x-2)+3\\le 5(x-2)+8$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=3$일 때 $x\\ge -\\frac{1}{2}$, $k=5$일 때 모든 실수, $k=9$일 때 $x\\le \\frac{13}{4}$.",
+          "normalizedTask": "$k$에 $3$, $5$, $9$를 한 번씩 넣어 부등식 $k(x-2)+3\\le5(x-2)+8$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=5"
+            ],
+            [
+              "모든 실수가 해이다"
+            ],
+            [
+              "$x\\ge -\\frac{1}{2}$"
+            ],
+            [
+              "$x\\le \\frac{13}{4}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261218,
+            "questionId": "exam-study:27af3fa6c7862569aa2335f74618a362",
+            "stockId": "reasoning:0f3b6b1814631bb9e5d7d7773d0d8d96301479b55ae22e248099f193332ab85b",
+            "contentDigest": "83fcb1b7bfce3f7c4477bc1b444284a9231f4f793c91850d70c0b66629eb3cec"
+          }
+        },
+        {
+          "caseIndex": 3,
+          "parameters": {
+            "a": 2,
+            "b": 5,
+            "c": 8,
+            "h": 4,
+            "u": 7,
+            "v": 3
+          },
+          "question": "$k$에 $2$, $5$, $8$을 한 번씩 넣어 부등식 $k(x-4)+7\\le 5(x-4)+3$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=2$일 때 $x\\ge \\frac{16}{3}$, $k=5$일 때 해 없음, $k=8$일 때 $x\\le \\frac{8}{3}$.",
+          "normalizedTask": "$k$에 $2$, $5$, $8$을 한 번씩 넣어 부등식 $k(x-4)+7\\le5(x-4)+3$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=5"
+            ],
+            [
+              "해가 없다"
+            ],
+            [
+              "$x\\ge \\frac{16}{3}$"
+            ],
+            [
+              "$x\\le \\frac{8}{3}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261219,
+            "questionId": "exam-study:a596c730f7800dfffc8cad85cb163ba8",
+            "stockId": "reasoning:fce02184acb6127b44ae5cbcb5339c3ac65cef40494340d9476c613348ec62bf",
+            "contentDigest": "226e9d4932b499be979541c1373e6cb510090f6fe61d6ae92e0f5b1a85f30ee1"
+          }
+        },
+        {
+          "caseIndex": 4,
+          "parameters": {
+            "a": 4,
+            "b": 6,
+            "c": 9,
+            "h": 6,
+            "u": 1,
+            "v": 8
+          },
+          "question": "$k$에 $4$, $6$, $9$를 한 번씩 넣어 부등식 $k(x-6)+1\\le 6(x-6)+8$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=4$일 때 $x\\ge \\frac{5}{2}$, $k=6$일 때 모든 실수, $k=9$일 때 $x\\le \\frac{25}{3}$.",
+          "normalizedTask": "$k$에 $4$, $6$, $9$를 한 번씩 넣어 부등식 $k(x-6)+1\\le6(x-6)+8$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=6"
+            ],
+            [
+              "모든 실수가 해이다"
+            ],
+            [
+              "$x\\ge \\frac{5}{2}$"
+            ],
+            [
+              "$x\\le \\frac{25}{3}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261220,
+            "questionId": "exam-study:d9d26db3bc5d1883f7e582b591ea16fe",
+            "stockId": "reasoning:5e6baf72fe97e5528051b4ab1adc4e4258fe801bf5c09e494bff7c024565c97f",
+            "contentDigest": "e4029099c2dc1b09f662d10760e17cc8610e843d715b32983b7ecefecdb9b51b"
+          }
+        },
+        {
+          "caseIndex": 5,
+          "parameters": {
+            "a": 1,
+            "b": 3,
+            "c": 7,
+            "h": 2,
+            "u": 8,
+            "v": 2
+          },
+          "question": "$k$에 $1$, $3$, $7$을 한 번씩 넣어 부등식 $k(x-2)+8\\le 3(x-2)+2$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=1$일 때 $x\\ge 5$, $k=3$일 때 해 없음, $k=7$일 때 $x\\le \\frac{1}{2}$.",
+          "normalizedTask": "$k$에 $1$, $3$, $7$을 한 번씩 넣어 부등식 $k(x-2)+8\\le3(x-2)+2$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=3"
+            ],
+            [
+              "해가 없다"
+            ],
+            [
+              "$x\\ge 5$"
+            ],
+            [
+              "$x\\le \\frac{1}{2}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261221,
+            "questionId": "exam-study:0b5eac84255a62eadc48801dc196ac53",
+            "stockId": "reasoning:95db71fa73e6b45e3c5b80a5ab50ed15f06954df7c94b73d900a1816c262d891",
+            "contentDigest": "1997548227b47d86f4a40dc50b94edf719b0325795e2e3483989a2e3cace3f08"
+          }
+        },
+        {
+          "caseIndex": 6,
+          "parameters": {
+            "a": 3,
+            "b": 7,
+            "c": 9,
+            "h": 5,
+            "u": 4,
+            "v": 9
+          },
+          "question": "$k$에 $3$, $7$, $9$를 한 번씩 넣어 부등식 $k(x-5)+4\\le 7(x-5)+9$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=3$일 때 $x\\ge \\frac{15}{4}$, $k=7$일 때 모든 실수, $k=9$일 때 $x\\le \\frac{15}{2}$.",
+          "normalizedTask": "$k$에 $3$, $7$, $9$를 한 번씩 넣어 부등식 $k(x-5)+4\\le7(x-5)+9$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=7"
+            ],
+            [
+              "모든 실수가 해이다"
+            ],
+            [
+              "$x\\ge \\frac{15}{4}$"
+            ],
+            [
+              "$x\\le \\frac{15}{2}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261222,
+            "questionId": "exam-study:d5dd8b0e5ea9ea99e867e7b148766761",
+            "stockId": "reasoning:158c6d93d7fd5809b4944ea61c54f21782f29a0c8fbe680bf889b4914b20a94f",
+            "contentDigest": "1290bc016a18efe863b99b768026b035f60992e6cd2951c3fc8b46ede28e51e5"
+          }
+        },
+        {
+          "caseIndex": 7,
+          "parameters": {
+            "a": 2,
+            "b": 4,
+            "c": 8,
+            "h": 3,
+            "u": 9,
+            "v": 2
+          },
+          "question": "$k$에 $2$, $4$, $8$을 한 번씩 넣어 부등식 $k(x-3)+9\\le 4(x-3)+2$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "answer": "$k=2$일 때 $x\\ge \\frac{13}{2}$, $k=4$일 때 해 없음, $k=8$일 때 $x\\le \\frac{5}{4}$.",
+          "normalizedTask": "$k$에 $2$, $4$, $8$을 한 번씩 넣어 부등식 $k(x-3)+9\\le4(x-3)+2$의 해를 조사한다. 세 경우의 실수인 해를 각각 구하시오. 문자항이 없어지는 경우를 찾고, 그때 어떤 수가 해가 되는지 이유와 함께 설명하시오.",
+          "stemDigest": "4027c6d18670edaa5932b4e9a2f371db6b818227b09d41ddaae8a9356532e911",
+          "facts": [
+            [
+              "k=4"
+            ],
+            [
+              "해가 없다"
+            ],
+            [
+              "$x\\ge \\frac{13}{2}$"
+            ],
+            [
+              "$x\\le \\frac{5}{4}$"
+            ]
+          ],
+          "replay": {
+            "seed": 20261223,
+            "questionId": "exam-study:4056ae0e747a825bc309f5dddae39cd2",
+            "stockId": "reasoning:36f4f577dde5ce2982c914783bff734b3c5447df0a6ae2f09ed771489b9ab4f2",
+            "contentDigest": "d0691f671ad1cd44d5437b85654159e867228765e842106c50645403a381b97c"
+          }
+        }
+      ]
+    }
+  ]
+}

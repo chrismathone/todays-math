@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { cancelledInequalityCoefficient } from "@/lib/examStudy/families/reasoning/m2Phase2Written/cancelledInequalityCoefficient";
+import { containedSolutionRay } from "@/lib/examStudy/families/reasoning/m2Phase2Written/containedSolutionRay";
+import { recoveredRepeatStart } from "@/lib/examStudy/families/reasoning/m2Phase2Written/recoveredRepeatStart";
+import { repeatFromShiftDifference } from "@/lib/examStudy/families/reasoning/m2Phase2Written/repeatFromShiftDifference";
+import { transferToTargetGap } from "@/lib/examStudy/families/reasoning/m2Phase2Written/transferToTargetGap";
+import { truncatedDifference } from "@/lib/examStudy/families/reasoning/m2Phase2Written/truncatedDifference";
+import { contentDigest } from "@/lib/examStudy/identity";
+
+describe.each([
+  recoveredRepeatStart,
+  repeatFromShiftDifference,
+  truncatedDifference,
+  transferToTargetGap,
+  containedSolutionRay,
+  cancelledInequalityCoefficient,
+])("$id", (author) => {
+  it("re-solves every printed variant and preserves both reasoning branches", () => {
+    const family = createReasoningFamily(author);
+    const domain = family.paramDomain;
+    if (domain.kind !== "finite") throw Error("Expected a bounded domain");
+    expect(domain.size).toBe(8);
+    const branches = Map.groupBy(author.cases, ({ branch }) => branch);
+    expect([...branches.values()].map((rows) => rows.length)).toEqual([4, 4]);
+
+    const digests = new Set<string>();
+    for (const [index, parameters] of domain.enumerate().entries()) {
+      const item = family.generate(0, index);
+      expect(item.parameters).toEqual(parameters);
+      expect(item.difficulty).toBe("심화하");
+      expect(item.questionType).toBe("서술형");
+      expect(item.figureSpec).toBeNull();
+      expect(family.verify(item)).toEqual({
+        valid: true,
+        checks: ["independent-solution", "native-rubric"],
+        errors: [],
+      });
+      expect(family.verify({ ...item, answer: "$0$" }).valid).toBe(false);
+      expect(item.solution).not.toMatch(/^\s*\d+[.)]/m);
+      if (item.rubric?.revision !== 2) throw Error("Expected a native rubric");
+      const methods = item.rubric.criteria.filter(
+        (row) => row.role === "method",
+      );
+      expect(methods.length).toBeGreaterThanOrEqual(3);
+      for (const [index, row] of methods.entries()) {
+        expect(row.scoring.partial[0]).toMatchObject({ points: 1 });
+        expect(row.carryForward.fromFactKeys).toEqual(
+          methods.slice(0, index).map(({ factKey }) => factKey),
+        );
+      }
+      digests.add(contentDigest(item));
+    }
+    expect(digests.size).toBe(domain.size);
+  });
+});
