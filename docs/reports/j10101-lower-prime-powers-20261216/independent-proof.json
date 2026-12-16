@@ -1,0 +1,46 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:power-distance-on-a-shared-scale",
+      "answer": 48,
+      "positionsAtN1": [
+        3,
+        27,
+        81
+      ],
+      "conditionAlternatives": {
+        "withoutFixedBase": "260/7",
+        "withoutFixedMiddle": "12",
+        "withoutFixedRight": "78/5",
+        "withoutFixedTickCount": "96"
+      }
+    },
+    {
+      "familyId": "mcq:중1:second-composite-after-skipping-one-sieve-prime",
+      "answer": 27,
+      "firstTwo": [
+        9,
+        27
+      ],
+      "nextPrime": 23,
+      "cube": 27,
+      "mixed": 69,
+      "withoutSkip": [
+        529,
+        667
+      ],
+      "withLowerCutoff": [
+        9,
+        15
+      ]
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "power-distance-on-a-shared-scale": 181,
+    "second-composite-after-skipping-one-sieve-prime": 179
+  },
+  "sieveBranches": {
+    "cube": 25,
+    "mixed": 154
+  }
+}

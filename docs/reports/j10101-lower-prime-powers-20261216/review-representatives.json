@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-ffcc9d4a507e437cf73dd8d429b6c2e05171c885e0d593dfeca51e6aa0d3370f",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "familyKey": "mcq:중1:power-distance-on-a-shared-scale",
+      "familyVersion": "1",
+      "seed": 96,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "01660456da61edbeb51705637e9866f4f34ed16c8c2769339be0fabcb369799a",
+      "proofDigest": "2d14d1f72ae28ac46c7d5fe7a2884d5ee11c7f1db82628071c72bbec6c9a6796",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$48$",
+      "rejectedChoiceMarks": [
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "세 거듭제곱에 공통으로 들어 있는 곱을 기준 길이로 삼아 점의 위치를 간단히 나타낸다. 위치를 그대로 비교하지 않고 차를 구해 두 거리의 비를 읽는다."
+      ]
+    },
+    "body": {
+      "unitId": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "수직선 위의 세 점 $A$, $B$, $C$가 나타내는 수가 각각 $3^n$, $3^{n+2}$, $3^{n+3}$이다. $n$은 자연수이다. $A$와 $C$ 사이를 같은 길이의 $156$칸으로 나눌 때, $A$와 $B$ 사이의 거리는 한 칸 길이의 몇 배인가?\n\n① $48$\n② $49$\n③ $54$\n④ $104$\n⑤ $108$",
+      "answer": "①",
+      "solution": "$3^{n+2}$은 $3$을 $n$번 곱한 수에 $3$을 $2$번 더 곱한 수이다. 같은 방법으로 $3^{n+3}$은 $3^n$에 $3^{3}$을 곱한 수이다. 따라서 $3^n$을 단위로 삼으면 세 점이 나타내는 수는 각각 $1$, $3^{2}=9$, $3^{3}=27$이다.\n\n이 단위로 잰 $A$와 $C$ 사이의 거리는 $27-1=26$이고, $A$와 $B$ 사이의 거리는 $9-1=8$이다. $A$와 $C$ 사이의 $26$단위가 $156$칸이므로 한 단위는 $156\\div26=6$칸이다. 따라서 $A$와 $B$ 사이의 거리는 한 칸 길이의 $8\\times6=48$배이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-791af8738b625554bf686cda1ed70a02bb5d74c5ca3d76b7f584e72a694620ba",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "familyKey": "mcq:중1:second-composite-after-skipping-one-sieve-prime",
+      "familyVersion": "1",
+      "seed": 96,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "f5c078b114c14ccc2c360955439731b45abc15c14ee204d7f6a7c749f7d078eb",
+      "proofDigest": "b9f72b8ebd5e8138978fb095fdd8a8009a3f22e8c1f8aa01ef61f02b2a6f0689",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$27$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "지워지지 않은 합성수의 약수에는 건너뛴 소수나 아직 지우지 않은 더 큰 소수만 쓰인다. 작은 소수를 세 번 쓰는 경우와 다른 소수와 짝짓는 경우를 비교한다."
+      ]
+    },
+    "body": {
+      "unitId": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "$2$ 이상의 자연수에서 $19$ 이하인 각 소수의 배수를 그 소수 자신만 남기고 모두 지운다. 단, 소수 $3$의 배수를 지우는 작업은 건너뛴다. 지우고 남은 합성수 중 두 번째로 작은 수는?\n\n① $529$\n② $57$\n③ $69$\n④ $9$\n⑤ $27$",
+      "answer": "⑤",
+      "solution": "남은 합성수는 지우는 데 사용한 소수로 나누어떨어지면 안 된다. 합성수는 소수 자신만 남기는 예외에 해당하지 않기 때문이다. 따라서 남은 합성수의 약수가 될 수 있는 소수는 $3$과 $19$보다 큰 소수뿐이다. $19$와 $23$ 사이의 자연수는 $20=2\\times10$, $21=3\\times7$, $22=2\\times11$처럼 모두 합성수이다. $5^2>23$이므로 $23$이 합성수라면 두 인수 중 하나는 $5$보다 작아야 하며, 그 인수는 $2, 3$ 중 하나로 나누어떨어져야 한다. $23$은 이 소수들로 나누어떨어지지 않으므로 $19$보다 큰 첫 소수이다.\n\n남은 합성수를 $1$보다 큰 두 인수의 곱으로 보자. 두 인수는 각각 $3$ 이상이다. 더 작은 인수가 있다면 그 인수의 소수 약수로 나누는 과정에서 원래 수도 지워졌을 것이다. 따라서 남은 가장 작은 합성수는 $3$을 두 번 곱한 $3^2=9$이다.\n\n그보다 큰 합성수에서는 두 인수 중 적어도 하나가 $3$보다 크다. 그 인수가 소수라면 $23$ 이상이므로 곱은 최소 $3\\times23=69$이다. 그 인수가 합성수라면 그 자체도 지워지지 않은 합성수이므로 $9$ 이상이고, 곱은 최소 $3\\times9=3^3=27$이다. 두 후보 모두 지우는 데 사용한 소수로 나누어떨어지지 않는다. 따라서 $9$ 다음으로 남는 합성수는 두 후보 중 작은 $27$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

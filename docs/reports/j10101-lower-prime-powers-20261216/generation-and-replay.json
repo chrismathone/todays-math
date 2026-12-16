@@ -1,0 +1,427 @@
+{
+  "base": "45ac741bf",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "67fa4a6dcea5cf8b53e2eac1a06186f6d0a7339547582181d2fed6004faa6fdb",
+      "bytes": 181929
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "162324205aaa0a9bd92db59eccfd92ebeb9b2c44f8c42ea3967f28a4180624a0",
+      "bytes": 182889
+    },
+    "reviewedStock": {
+      "count": 575,
+      "sha256": "415ac5a7514666372da9293f343f6270261ef9d860c6cde6c54022277ed48ac6",
+      "bytes": 192053
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "40620c0775e4b4549e0ac8ca759789e78e0645a98481278762c603f2400cc38a",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "45347c0f1a9c4ae69a42ff83062670c8be568c6aaea2660db79b908670d8a296",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "38ac454026873f7b351dfd54015281ec965d8e83b81ad15c4bdb16d8fefb25c2",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "5c2a37e09963020e35a286958da8bead8dcd3d7055bf557bb80e022188b07bd5",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "7e0b1f7e1169ca460593866bed4fbaf818495123883a8f990998078acf8e4e2c",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "9a0c9e3f29c18f294cbe8bd90fca8ccd3c98a7b00c6f287aaabe4728b565d1c2",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "bf5aa14a8e66ab3d29de6100a31e27715c910019927e598f6159732c2947594e",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "a45dd7a4e4e0549c8c94192392d30386def1bb7d8e266b637f856d40a3a2e8d2",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "aacea1fc4c688b602085307163d827c61671c2b0726984ed2e9e7134f1debbdf",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "95784b450e103792d34af3aa2aa65c86c41cc625ebc77dae1b899559ce86baf0",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "387433a2bb20c73a5662fbbdd00a99c72341229c5c32a04822f95c3a76bcebaa",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "169521d126a92908e39f1c08f9292dfb202c51d98a2cb9a3995301696658f828",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "b30a306a487d8b6545db58983f74a1385b2e1f901bb737734d2ddd6cf88a1eb6",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "6ded8c1e81c5eb55bbf9186c9cff107feb728d89f687d1375cc34c8fff622837",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "f43763abd6b064477cbcd483471c021e856e957236ed00caff073a2972dda484",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "0d13fbc3314c6a82c4e52dc900cfa27f0c3d839b2b794c1f608b3a5668511e13",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "ae8bacea60d5a492a7010b21632a9ed6a48fe291043ec72542c0158672df78b9",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "6af013cfb7144aea692fdfab92d1421af7e85cae4653cade7385e106a812bcac",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "e0be2c0e435dcd204c4a7a52d10900a8d3d5ddca3f04f41010d4cbe394bdb878",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "786f5eca1008ee020322e163522a0028133fe6de2467d27d29f7bd33d369948d",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "79e10281a7953c4207ec9b70870d721ab33c3977c70649e7a3c65d49a8886c6c",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "29c1e0f79dce55a4b13f6fdc01839057037e049ba985a563a5197e70fb046990",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "ddf64da14b5566d8f3d6ed56076a63d7b78173dcc55bf347b0bf08c0c66d63c9",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "21f6045a175e876087de69958a34c449394da28f9582d47e86079678deca5235",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "legacy:mid:1-1|소인수분해|17": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "4acbc50c7eba9b7017c3158ed0639b08579328212e7923e8e5ce5330823222b7",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "7f09fff52ada5c2ab98992d5d6d82d11bf489c3c606a6daea423f92f91b0b56a",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "7434b91fee16dc0154d941319787c2408b9a839418237a92a0d6d40e6608b243",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "ec229e028545997a56b0a0fbb8e16809ab0b4543712e821928f0765665351ab2",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "f6f48c5c19d6321e385f0777ce82447e38e4520bbf26cab2838518e5d10edfdc",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "5d8f558987ab8d3625b69fb31a1e4e3524858e64ee9fc478a651de75f67cc131",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "283ccb11bd2ae0feaa41398bb15a40018ff2d406531904ba71b691b2687a2c06",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "300d68fd5c84cffb0117b6dcc406682125a7ebdc2c0890bd0d5b00794b42251c",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "d7f9f76f766e44329b575b0089c8a42ee51daa74cb84a286de075e71529ee7a5",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "21bdc612bd01d2b1c431bcbd57605f522797e027472724e0e7464c6b0bc891ed",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "05c9cd2f13d6d4ebb72013bf499a6c90bff67ba682b4de15dc46531f35149aa8",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "ed78aa9ad55a51f6d614abe397d332706829c795bcbfe70c692322cfbd8b4525",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "ba688919b0a4eb2b9596f3cf5b58f19fa9e0f6718022aedfeb2bbb8fd54807f0",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "f931cfca77465bdc5dbc59120113ed99e69ff0fe3603905e5aecb601b70b46f2",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "ec58cf046ff8e667b01bc95f997567b824dcaa4cd1ce5f3d85988e0fc5ce1695",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "6765e1677e491d7e84b5dc10ca1e91ec9b9a30829d408daeb23b4d87aba476b8",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "ea9f8e4fa996187d7f413f8294cdb1e18b6e7326f57fd559d7eebf509c86e2d6",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "2b0862d0cd5fa3dd3bfc9bb79e2e56fd1412d7adfa49dbeb5e348c50343196f1",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "9a7a0feb10f3a4a760c8cf09d6ea57e7c5d356d57bfabc93904504de870e192e",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "1615bc4f058777cb42aaa388886ae81334e2240939389b95a17a8d49845878d9",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "33f8dc9890fe9112a5817cfd40fe6e15f7d20452fa7a1345a5e359905329c688",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "45df91c770b4f3a43396c977ea4c210955af5e0c506ccd3099bd94eba9052b88",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "994602f28fb58db49bd2ee658514cd3a37d01b891ed1fd4721c2f0e7ab1d7c80",
+          "familyCounts": {
+            "mcq:중1:power-distance-on-a-shared-scale": 4,
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "1b913d1cac4cab04bf5bf8ee4c5b10852ef70c76112fe51c7d55ddd1959d44a2",
+          "familyCounts": {
+            "mcq:중1:second-composite-after-skipping-one-sieve-prime": 4,
+            "mcq:중1:power-distance-on-a-shared-scale": 3,
+            "legacy:mid:1-1|소인수분해|17": 3
+          }
+        }
+      }
+    }
+  }
+}
