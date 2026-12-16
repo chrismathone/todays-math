@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "reasoning-m2-lesson-c-sufficient"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "015d35636df286617106fbf4336cb8c8defc7de75729c761a66a5613b19a6fb4",
+    "counts": {
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": 4,
+      "reasoning-m2-lesson-c-sufficient": 3,
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "reasoning-m2-lesson-c-sufficient",
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "reasoning-m2-lesson-c-sufficient"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a2e1a300edd2861357c5e7d7cef167227e3bc4d4ac091783dd1cf39b06302f11",
+    "counts": {
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": 4,
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal": 3,
+      "reasoning-m2-lesson-c-sufficient": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+      "reasoning-m2-lesson-c-sufficient"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "reasoning-m2-lesson-c-sufficient"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d299b68b0401b6c032edd8dc66660e16bffcf7bc83e9e83aae1fb9d719f49f71",
+    "counts": {
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": 4,
+      "reasoning-m2-lesson-c-sufficient": 3,
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "reasoning-m2-lesson-c-sufficient",
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "reasoning-m2-lesson-c-sufficient"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4da19856bd1253e150e5cd54a08e94d9e92b3133c682d9881291b452666c586f",
+    "counts": {
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal": 4,
+      "reasoning-m2-lesson-c-sufficient": 3,
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+      "reasoning-m2-lesson-c-sufficient",
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "reasoning-m2-lesson-c-sufficient"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "aa61c4f7142600f258b5f2c99c378c9ea401da996e3805576c01f7d4138317e8",
+    "counts": {
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal": 4,
+      "reasoning-m2-lesson-c-sufficient": 3,
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+      "reasoning-m2-lesson-c-sufficient",
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+        "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+        "reasoning-m2-lesson-c-sufficient"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "c6c0a0d18a7c98b170b587b2820a611f0a6931378b6ce1cb1d32cf76424769aa",
+    "counts": {
+      "reasoning-m2-lesson-c-sufficient": 4,
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters": 3,
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-c-sufficient",
+      "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "reasoning-m2-basic-parallelogram-center-sliding-diagonal"
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T00:10:25.483Z",
+  "unitCode": "J20506",
+  "totalLessonRowsCompared": 545,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-c-sufficient"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-parallelogram-center-sliding-diagonal",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-parallelogram-opposite-sides-from-perimeters",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
