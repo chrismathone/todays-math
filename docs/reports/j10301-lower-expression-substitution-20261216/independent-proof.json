@@ -1,0 +1,96 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:compare-count-differences-under-opposite-transfers",
+      "answer": 18,
+      "separateStartingStocks": [
+        {
+          "initial": [
+            2,
+            7
+          ],
+          "differenceA": -9,
+          "differenceB": 9,
+          "result": 18
+        },
+        {
+          "initial": [
+            2,
+            15
+          ],
+          "differenceA": -17,
+          "differenceB": 1,
+          "result": 18
+        },
+        {
+          "initial": [
+            2,
+            19
+          ],
+          "differenceA": -21,
+          "differenceB": -3,
+          "result": 18
+        }
+      ],
+      "ifSequential": [
+        14
+      ]
+    },
+    {
+      "familyId": "mcq:중1:two-thresholds-after-opposite-substitutions",
+      "answer": 4,
+      "lower": 14,
+      "upper": 18,
+      "records": [
+        {
+          "label": 1,
+          "original": 7,
+          "afterBothSignChanges": 11
+        },
+        {
+          "label": 2,
+          "original": 23,
+          "afterBothSignChanges": 27
+        },
+        {
+          "label": 3,
+          "original": 19,
+          "afterBothSignChanges": 13
+        },
+        {
+          "label": 4,
+          "original": 13,
+          "afterBothSignChanges": 19
+        },
+        {
+          "label": 5,
+          "original": 14,
+          "afterBothSignChanges": 18
+        }
+      ],
+      "withoutUpperTest": [
+        1,
+        4
+      ],
+      "withoutLowerTest": [
+        2,
+        4
+      ],
+      "bothBoundariesIncluded": [
+        4,
+        5
+      ],
+      "whenOnlyXSignChanges": []
+    }
+  ],
+  "directSelectionTrials": {
+    "after-new.json": {
+      "mcq:중1:compare-count-differences-under-opposite-transfers": 96,
+      "mcq:중1:two-thresholds-after-opposite-substitutions": 96
+    },
+    "after-new-balanced.json": {
+      "mcq:중1:compare-count-differences-under-opposite-transfers": 85,
+      "mcq:중1:two-thresholds-after-opposite-substitutions": 83
+    }
+  }
+}

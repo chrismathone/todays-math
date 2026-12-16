@@ -1,0 +1,23 @@
+{
+  "releaseCount": 590,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 32,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1091,
+  "comparisons": 2234368,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:compare-count-differences-under-opposite-transfers",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 56,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:two-thresholds-after-opposite-substitutions",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1019,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-9174b93291953ccaf57ab22cc05f8e77e7d65525c2e445896f5a428d05d5326d",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "familyKey": "mcq:중1:compare-count-differences-under-opposite-transfers",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "b95fad140d8d107f56e747cac4dc73efa42c0e89531428aaa2cbb81fa6737264",
+      "proofDigest": "8f01511ca02a1163127fcabe6ad1703b6ed2d5d9d5ac38bdaa2abee1944afece",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$18$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "한쪽에서 빠진 수만큼 다른 쪽이 늘어나므로 두 모둠 수량의 차에는 같은 이동량이 두 번 반영된다. 처음 상태가 같은 두 방법을 비교하면 처음 수량은 없어지고 이동의 효과만 남는다."
+      ]
+    },
+    "body": {
+      "unitId": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "갑 모둠과 을 모둠은 처음에 활동 자료를 각각 $x$장, $y$장 가지고 있다. 두 방법을 각각 처음 상태에서 시작한다.\n\n방법 가에서는 갑에서 을로 자료를 $2$장 옮긴다. 방법 나에서는 을에서 갑으로 자료를 $7$장 옮긴다. 옮긴 뒤 갑의 장수에서 을의 장수를 뺀 값은 방법 가에서 $A$, 방법 나에서 $B$이다. $B-A$는?\n\n① $14$\n② $9$\n③ $10$\n④ $4$\n⑤ $18$",
+      "answer": "⑤",
+      "solution": "방법 가에서 갑은 $2$장 줄고 을은 $2$장 늘어난다. 따라서 $A=(x-2)-(y+2)=x-y-4$이다.\n\n방법 나는 같은 처음 상태에서 시작한다. 갑은 $7$장 늘고 을은 $7$장 줄므로 $B=(x+7)-(y-7)=x-y+14$이다.\n\n두 식에 공통으로 들어 있는 $x-y$는 $B-A$를 계산할 때 서로 없어진다. 방법 나에서 늘어난 차와 방법 가에서 줄어든 차의 크기를 더하면 $B-A=14-(-4)=18$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-f68fad47051e6c0e7303a2e1e27dba123a46f86bf3092e885d870495247751de",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "familyKey": "mcq:중1:two-thresholds-after-opposite-substitutions",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "955d16285dc70d99e481bc9e041c2c739d9968e8da0ecd55ca8483456627a521",
+      "proofDigest": "122accb8f753cfa0d63c530244fd4286cb042534d88e150ff899d2b34cfb90f2",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$4$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "같은 입력표에서 부호를 바꾸어도 제곱되는 항의 값은 유지되고 더하는 항의 부호만 바뀐다. 대입 전후의 서로 다른 두 기준을 모두 통과하는 기록을 가려낸다."
+      ]
+    },
+    "body": {
+      "unitId": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "다섯 기록에 적힌 두 수를 식 $x^2+y$에 대입한다. 그 뒤 같은 기록의 두 수를 각각 부호가 반대인 수로 바꾸어 같은 식에 다시 대입한다.\n\n기록 1에는 $x=3$, $y=-2$가 적혀 있다.\n기록 2에는 $x=5$, $y=-2$가 적혀 있다.\n기록 3에는 $x=4$, $y=3$가 적혀 있다.\n기록 4에는 $x=4$, $y=-3$가 적혀 있다.\n기록 5에는 $x=-4$, $y=-2$가 적혀 있다.\n\n처음 대입한 식의 값은 $14$보다 작고, 부호를 바꾼 뒤 대입한 식의 값은 $18$보다 큰 기록의 번호는?\n\n① $5$\n② $1$\n③ $3$\n④ $2$\n⑤ $4$",
+      "answer": "⑤",
+      "solution": "$x$의 부호를 바꾸어도 $x^2$의 값은 같다. $y$의 부호를 바꾸면 더하는 수가 $-y$가 된다. 따라서 기록마다 $x^2+y$와 $x^2-y$의 값을 이 순서로 비교하면 된다.\n\n기록 1의 값은 부호를 바꾸기 전과 뒤에 각각 $7$, $11$이다.\n기록 2의 값은 부호를 바꾸기 전과 뒤에 각각 $23$, $27$이다.\n기록 3의 값은 부호를 바꾸기 전과 뒤에 각각 $19$, $13$이다.\n기록 4의 값은 부호를 바꾸기 전과 뒤에 각각 $13$, $19$이다.\n기록 5의 값은 부호를 바꾸기 전과 뒤에 각각 $14$, $18$이다.\n\n첫 값이 $14$보다 작으면서 두 번째 값이 $18$보다 큰 것은 기록 $4$이다. 어느 한 값이 기준과 같은 경우는 포함하지 않는다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]
