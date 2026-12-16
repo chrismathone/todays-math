@@ -52,6 +52,7 @@ export { m1WrittenPhase2EleventhModelsFamilies } from "./m1WrittenPhase2Eleventh
 export { m1WrittenPhase2EleventhApplicationsFamilies } from "./m1WrittenPhase2EleventhApplications";
 export { m1WrittenPhase2TwelfthStatisticsFamilies } from "./m1WrittenPhase2TwelfthStatistics";
 export { m1WrittenPhase2TwelfthGeometryFamilies } from "./m1WrittenPhase2TwelfthGeometry";
+export { m1WrittenPhase2ThirteenthPlaneFamilies } from "./m1WrittenPhase2ThirteenthPlane";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";
 export { m3WrittenPhase2SixthFamilies } from "./m3WrittenPhase2Sixth";
