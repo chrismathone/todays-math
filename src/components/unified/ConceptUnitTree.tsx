@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
+import { ConceptLectureQrButton } from "./ConceptLectureQrButton";
 import type { ConceptUnit } from "@/contracts/conceptAdmin.contract";
 import { hasLectures, unitLevel, unitStats } from "@/lib/concept/unitStatus";
 import { recordingPlanned } from "./conceptFormat";
@@ -269,7 +270,14 @@ function UnitList({
                     )}
                   </td>
                   <td>
-                    <UnitFlag unit={u} />
+                    <div className={s.pair}>
+                      <UnitFlag unit={u} />
+                      <ConceptLectureQrButton
+                        code={u.code}
+                        title={u.section}
+                        published={u.lectures.published > 0}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -301,7 +309,9 @@ export default function ConceptUnitTree({
   );
   const [chosen, setChosen] = useState(initial?.grade ?? "중2");
   const [chapter, setChapter] = useState(initial?.chapter ?? "");
-  const [dialog, setDialog] = useState<"search" | "chapter" | null>(null);
+  const [dialog, setDialog] = useState<"search" | "chapter" | null>(
+    selectedId ? "chapter" : null,
+  );
   const opener = useRef<HTMLButtonElement>(null);
   const st = counts(units);
   const byLevel = levels.map((id) => {

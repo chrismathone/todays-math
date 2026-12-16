@@ -49,7 +49,10 @@ import type {
   QuickCreatePreview,
 } from "@/lib/textbook/quickCreateClient";
 import { quickCreatePreviewHtml } from "@/lib/textbook/quickCreatePreviewHtml";
-import { QuickCreateMiniPage } from "./QuickCreateMiniPage";
+import {
+  QuickCreateMiniPage,
+  QuickCreateQrMiniPage,
+} from "./QuickCreateMiniPage";
 import {
   QUICK_CREATE_CONCEPT_FORMATS,
   reviewComponentName,
@@ -319,6 +322,16 @@ export function QuickCreateReview({
     // `previewKey` stands for the request body; the objects are fresh each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, previewKey]);
+  const recallQrThumbnail = useMemo(() => {
+    if (!plan.insertLectureQr || !preview?.exchange.config.insertLectureQr)
+      return "";
+    try {
+      const html = quickCreatePreviewHtml(preview, "conceptBlankTest", theme);
+      return html.includes("data-lecture-qr-url") ? html : "";
+    } catch {
+      return "";
+    }
+  }, [plan.insertLectureQr, preview, theme]);
   const largeHtml = useMemo(() => {
     if (!preview || !selected) return "";
     try {
@@ -420,13 +433,16 @@ export function QuickCreateReview({
     const pagesLabel = pageCountLabel(estimate.pagesOf[key as Component]);
     return {
       key,
-      node: (
-        <QuickCreateMiniPage
-          component={key as Component}
-          title={`${gradeLabel} ${plan.semester}학기`}
-          format={format}
-        />
-      ),
+      node:
+        key === "conceptBlankTest" && recallQrThumbnail ? (
+          <QuickCreateQrMiniPage html={recallQrThumbnail} />
+        ) : (
+          <QuickCreateMiniPage
+            component={key as Component}
+            title={`${gradeLabel} ${plan.semester}학기`}
+            format={format}
+          />
+        ),
       caption: (
         <span className={styles.caption}>
           <span className={styles.captionName}>

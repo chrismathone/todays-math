@@ -22,6 +22,7 @@ import {
   type ConceptWatch,
 } from "@/contracts/conceptAdmin.contract";
 
+import { isLectureUnitCode } from "@/lib/learn/lectureQrPaths";
 import ConceptUnitPanel, { type PanelNotice } from "./ConceptUnitPanel";
 import ConceptUnitTree, { catalogDescription } from "./ConceptUnitTree";
 import { ConceptTabs, Flag } from "./ConceptParts";
@@ -81,6 +82,7 @@ export default function ConceptView({
   const boardVersion = useRef(0);
   const treeVersion = useRef(0);
   const unitsVersion = useRef(0);
+  const openedQrCode = useRef<string | null>(null);
 
   const loadBoard = useCallback(async () => {
     const version = ++boardVersion.current;
@@ -107,9 +109,9 @@ export default function ConceptView({
       const body = conceptUnitsResponseSchema.parse(
         await requestJson("/api/concept/units"),
       );
-      if (version === unitsVersion.current)
-        setUnits({ status: "ready", data: body.data });
-      return true;
+      if (version !== unitsVersion.current) return false;
+      setUnits({ status: "ready", data: body.data });
+      return body.data;
     } catch (error) {
       if (version === unitsVersion.current)
         setUnits({ status: "error", message: messageOf(error) });
@@ -139,6 +141,28 @@ export default function ConceptView({
     // 첫 화면을 불러온다 — 상태는 응답이 온 뒤에만 바뀐다.
     void loadBoard().catch(() => {});
   }, [loadBoard]);
+
+  useEffect(() => {
+    if (!active) return;
+    const code = new URLSearchParams(window.location.search).get("lecture");
+    if (!code || !isLectureUnitCode(code) || openedQrCode.current === code)
+      return;
+    let current = true;
+    void loadUnits().then((catalog) => {
+      if (!current) return;
+      openedQrCode.current = code;
+      setView("tree");
+      const unit =
+        catalog && catalog.units.find((entry) => entry.code === code);
+      if (!unit) return;
+      setTreeUnitId(unit.id);
+      setTreeUnit({ status: "loading" });
+      void loadTreeUnit(unit.id);
+    });
+    return () => {
+      current = false;
+    };
+  }, [active, loadUnits, loadTreeUnit]);
 
   /** 쓰기 뒤 — 지금 보는 것을 다시 불러온다 */
   const refresh = useCallback(async () => {
@@ -398,7 +422,9 @@ export default function ConceptView({
       ) : units?.status === "ready" ? (
         <ConceptUnitTree
           units={units.data.units}
-          initial={recent}
+          initial={
+            units.data.units.find((unit) => unit.id === treeUnitId) ?? recent
+          }
           selectedId={treeUnitId}
           onSelect={selectTreeUnit}
           panel={panel}
