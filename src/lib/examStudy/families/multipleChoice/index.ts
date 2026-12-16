@@ -24,6 +24,7 @@ import { M1_CONSTRUCTION_STRATEGIES_MCQ } from "./m1ConstructionStrategies";
 import { M1_LINES_UPPER_MCQ } from "./m1LinesUpper";
 import { M1_SPATIAL_LINE_STRATEGIES_MCQ } from "./m1SpatialLineStrategies";
 import { M1_PARALLEL_LINE_STRATEGIES_MCQ } from "./m1ParallelLineStrategies";
+import { M1_LINEAR_CALCULATION_LOWER_STRATEGIES_MCQ } from "./m1LinearCalculationLowerStrategies";
 import { M1_LINEAR_MEANING_LOWER_STRATEGIES_MCQ } from "./m1LinearMeaningLowerStrategies";
 import { M1_LOWER_MCQ } from "./m1Lower";
 import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
@@ -161,6 +162,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_LINE_RELATIONSHIP_MCQ,
   ...M1_LOWER_MCQ,
   ...M1_LINEAR_MEANING_LOWER_STRATEGIES_MCQ,
+  ...M1_LINEAR_CALCULATION_LOWER_STRATEGIES_MCQ,
   ...M1_MODELS_UPPER_MCQ,
   ...M1_NUMBERS_UPPER_MCQ,
   ...M1_INTEGER_RATIONAL_STRATEGIES_MCQ,

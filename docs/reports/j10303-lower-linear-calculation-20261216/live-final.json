@@ -1,0 +1,47 @@
+{
+  "queriedAt": "2026-12-16T07:16:01.821Z",
+  "lesson": "J10303",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 48,
+    "pending": 0
+  },
+  "bankRowsCompared": 1119,
+  "rowsByDifficulty": {
+    "기본": 223,
+    "연산": 395,
+    "응용": 374,
+    "심화상": 5,
+    "심화하": 97,
+    "심화중": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-76b52bf9f6e0df46e8ce9b98177b8df1a58704ff8d5bc12cb502e90e013ec287",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 1119,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-76b52bf9f6e0df46e8ce9b98177b8df1a58704ff8d5bc12cb502e90e013ec287",
+        "directedGroupDifference": true
+      }
+    ],
+    "matches": {
+      "directedGroupDifference": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:group-difference-from-directed-linear-comparisons",
+      "attempts": 1024,
+      "comparedTo": 1119,
+      "hits": 0
+    }
+  ]
+}
