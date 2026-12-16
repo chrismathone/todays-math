@@ -54,6 +54,9 @@ const GAUGE: [name: string, text: string, catches: boolean][] = [
   ["역슬래시가 죽은 직선", String.raw`$overleftrightarrow{\mathrm{AB}}$`, true],
   ["🔴 제대로 쓴 각·도는 안 잡는다", String.raw`$\angle C=90^\circ$`, false],
   ["🔴 첨자 속 제대로 쓴 도는 안 잡는다", String.raw`$180^{\circ}$`, false],
+  // 2026-12-16 넓힘 — 붙은 명령 이름 · 글 칸 안의 명령 이름(이것은 정상)
+  ["역슬래시가 죽은 붙은 명령", String.raw`$anglemathrm{\mathrm{BPC}}$`, true],
+  ["🔴 글 칸 안의 명령 이름은 안 잡는다", String.raw`$\text{in}$`, false],
   [
     "🔴 명령의 인자는 안 잡는다 — `\\begin{cases}` 의 cases",
     String.raw`$\begin{cases}x=1\end{cases}$`,

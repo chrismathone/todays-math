@@ -6,13 +6,17 @@ import {
   type GeometryEdit,
 } from "@/lib/math/geometryNotation";
 import katex from "katex";
+import {
+  deadBackslashHits,
+  repairDeadBackslash,
+} from "@/lib/problem/latexIntegrity";
 import { reasoningJosa } from "./reasoningJosa";
 import { josaFaults } from "@/lib/elementary/rules";
 import { typesetCircleMath } from "./circle/typeset";
 import type { MethodMark, ReasoningCase, ReasoningFamily } from "./types";
 
 type EditorialChange = Omit<GeometryEdit, "role"> & {
-  role: GeometryEdit["role"] | "number" | "particle";
+  role: GeometryEdit["role"] | "number" | "particle" | "latex";
 };
 export interface ReasoningEdit extends EditorialChange {
   field: string;
@@ -60,8 +64,13 @@ function printedNumbers(source: string) {
   );
 }
 export function reviewReasoningText(author: ReasoningFamily, value: string) {
+  // 후보정을 도형 표기 교정 **앞**에 둔다 — 2026-12-16 에 따옴표 문자열이 먹은 `$mathrm{OPR}$` 의
+  // 점 이름을 도형 교정이 다시 감싸 `$mathrm{\mathrm{OPR}}$` 로 실렸다. 되돌린 뒤에 감싸야 한 겹이다.
+  const repaired = repairDeadBackslash(value);
   const r: { text: string; issues: string[]; edits: EditorialChange[] } =
-    reviewGeometryText(value, author.geometryPoints);
+    reviewGeometryText(repaired, author.geometryPoints);
+  if (repaired !== value)
+    r.edits.unshift({ role: "latex", before: value, after: repaired });
   if (
     author.id === "reasoning-m3-circle-perpendicular-feet" ||
     author.id === "reasoning-m3-circle-parallel-chord"
@@ -87,6 +96,11 @@ export function reviewReasoningText(author: ReasoningFamily, value: string) {
     r.issues.push("수식 경계 오류");
   if (/이상여야|미만여야/.test(prose))
     r.issues.push("범위 표현 뒤의 잘못된 어미");
+  const dead = deadBackslashHits(r.text);
+  if (dead.length)
+    r.issues.push(
+      `역슬래시가 빠진 수식 명령(${[...new Set(dead)].join(", ")})`,
+    );
   return r;
 }
 

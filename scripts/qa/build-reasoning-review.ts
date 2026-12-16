@@ -65,6 +65,7 @@ function checkMath(field: unknown) {
 const correctionLabel = {
   number: "숫자·단위 수식",
   particle: "조사",
+  latex: "수식 역슬래시",
   angle: "각",
   point: "점 이름",
   segment: "선분",

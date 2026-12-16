@@ -14,6 +14,7 @@ import { figurelessPointer } from "@/lib/engine/figurelessRow";
 import { labelTexts, stripLabels } from "@/lib/figure/svgLabels";
 import { hasRealAnswer } from "@/lib/missingAnswer";
 import { actualFormatDigest } from "@/lib/problem/actualFormat";
+import { deadBackslashHits } from "@/lib/problem/latexIntegrity";
 import { classifyFormat } from "@/lib/problem/provenance";
 import { unsafeSvgReason } from "@/lib/textbook/snapshotFromProblem";
 
@@ -179,6 +180,13 @@ function prepareItem(
     )
   )
     throw new Error("본문, 정답 또는 해설을 그대로 보관할 수 없습니다.");
+  // DB 에 넣기 직전의 마지막 문 — 교정 단계의 후보정을 지나 남은 것은 싣지 않는다.
+  // 2026-12-16 에 이 길로 `$mathrm{\mathrm{OPR}}$` · `$30^{circ}$` 가 20문항에 실려 pre-push 에서야 걸렸다.
+  const dead = Object.values(text).flatMap((value) => deadBackslashHits(value));
+  if (dead.length)
+    throw new Error(
+      `수식 명령의 역슬래시가 빠졌습니다(${[...new Set(dead)].join(", ")}).`,
+    );
 
   const fields = {
     ...text,

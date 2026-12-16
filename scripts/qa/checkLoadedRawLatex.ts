@@ -73,6 +73,10 @@ const NOT_SCANNED: Record<string, string> = {
 function assertDetectorAlive(): void {
   const probes: [string, string][] = [
     ["날 글자 명령", "$angle C=90^circ$"],
+    // 2026-12-16 서술형 적재분에서 옛 판정을 지나간 얼굴 셋 — 붙은 낱말 · 중괄호 뒤 · 중괄호 앞
+    ["붙은 낱말", "$anglemathrm{\\mathrm{BPC}}$"],
+    ["중괄호 뒤", "$30^{circ}$"],
+    ["중괄호 앞 낱말", "$overleftrightarrow{\\mathrm{OP}}$"],
     // 보통 문자열의 "\times" 는 TAB+"imes" 다 — 결함 그 자체를 적었다.
     ["제어문자", "$2\times3$"],
   ];

@@ -4,6 +4,7 @@ import nextTs from "eslint-config-next/typescript";
 import prettierConfig from "eslint-config-prettier/flat";
 
 import affordance from "./src/lint/affordance-plugin.mjs";
+import latex from "./src/lint/latex-escape-plugin.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -14,6 +15,17 @@ const eslintConfig = defineConfig([
     plugins: { affordance },
     rules: {
       "affordance/no-false-affordance": "error",
+    },
+  },
+  {
+    // 문자열 안의 LaTeX 역슬래시가 JS 에 먹히는 것(2026-12-16 서술형 20문항 — `$mathrm{OPR}$`).
+    // 제품 코드와 적재 스크립트만 본다 — 시험은 결함을 일부러 적고(`"$2\times3$"`),
+    // `scripts/qa` 의 탐침은 지면에 안 나간다. 범위를 넓히려면 그 자리의 건수를 먼저 0 으로.
+    files: ["src/**/*.{ts,tsx}", "scripts/import/**/*.{ts,mts}"],
+    ignores: ["src/__tests__/**", "**/*.test.{ts,tsx}"],
+    plugins: { latex },
+    rules: {
+      "latex/no-eaten-backslash": "error",
     },
   },
   {
