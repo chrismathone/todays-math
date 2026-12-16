@@ -1,0 +1,26 @@
+{
+  "releaseCount": 579,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 66,
+  "adjacentWrittenCandidates": [
+    "reasoning-m3-lower-roots-compare-squared-card-counts",
+    "reasoning-m3-lower-roots-middle-distance-reading"
+  ],
+  "existingCompared": 1215,
+  "comparisons": 2488320,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:rank-equal-square-gain-root-gaps",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1013,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:rational-decimal-from-alternating-digit-streams",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}
