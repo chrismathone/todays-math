@@ -74,7 +74,16 @@ if (!captureOnly) {
     root: temp,
     cacheDir: path.join(temp, "vite-cache"),
     logLevel: "error",
-    resolve: { alias: { "@": path.join(root, "src") } },
+    resolve: {
+      alias: [
+        { find: "@", replacement: path.join(root, "src") },
+        { find: /^react$/, replacement: require.resolve("react") },
+        {
+          find: /^react\/jsx-runtime$/,
+          replacement: require.resolve("react/jsx-runtime"),
+        },
+      ],
+    },
     css: { postcss: { plugins: [] } },
     plugins: [
       {
