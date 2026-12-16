@@ -898,6 +898,8 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-gcd-sum-difference-parity": ["m1-01-03-c2", "m1-01-03-c3", "m1-01-03-c5"],
+  "reasoning-m1-lower-gcd-common-divisor-list-inclusion": ["m1-01-03-c3", "m1-01-03-c5"],
   "reasoning-m1-lower-prime-neighboring-product-claim": ["m1-01-01-c1", "m1-01-01-c2"],
   "reasoning-m1-lower-powers-colors-per-position-or-row": ["m1-01-01-c5", "m1-01-01-c6", "m1-01-01-c8"],
   "reasoning-m1-basic-graph-equal-endpoints": ["m1-04-03-c3", "m1-04-03-c4"],

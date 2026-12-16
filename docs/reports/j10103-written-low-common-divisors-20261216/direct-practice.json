@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-last-shared",
+        "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+        "reasoning-m1-lower-gcd-sum-difference-parity"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "479bc888addaf7bb5a29646b7d3cac8f9b54149d4a95aa8c67ad86a41c88c168",
+    "counts": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": 4,
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": 3,
+      "reasoning-m1-lesson-lower-last-shared": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-gcd-sum-difference-parity",
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+      "reasoning-m1-lesson-lower-last-shared"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-last-shared",
+        "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+        "reasoning-m1-lower-gcd-sum-difference-parity"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "9e916324451d64ae920ea42c0372fa97c203907e99e8cfa1a5931de39f9b8f9b",
+    "counts": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": 4,
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": 3,
+      "reasoning-m1-lesson-lower-last-shared": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-gcd-sum-difference-parity",
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+      "reasoning-m1-lesson-lower-last-shared"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-last-shared",
+        "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+        "reasoning-m1-lower-gcd-sum-difference-parity"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "42d696df77cf5ee8b9b5d66221b66e888ba45a943a57905f1814b654f69a57fd",
+    "counts": {
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": 4,
+      "reasoning-m1-lesson-lower-last-shared": 3,
+      "reasoning-m1-lower-gcd-sum-difference-parity": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+      "reasoning-m1-lesson-lower-last-shared",
+      "reasoning-m1-lower-gcd-sum-difference-parity"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-last-shared",
+        "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+        "reasoning-m1-lower-gcd-sum-difference-parity"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "82770db8861c1d031cee30717121887506c0066ff50d060d6a5bb4a8837fcb4b",
+    "counts": {
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": 4,
+      "reasoning-m1-lesson-lower-last-shared": 3,
+      "reasoning-m1-lower-gcd-sum-difference-parity": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+      "reasoning-m1-lesson-lower-last-shared",
+      "reasoning-m1-lower-gcd-sum-difference-parity"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-last-shared",
+        "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+        "reasoning-m1-lower-gcd-sum-difference-parity"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "925a776452abde237a88637cabbc74fb8ef00c5382fb20408ffdae759d7a48b9",
+    "counts": {
+      "reasoning-m1-lesson-lower-last-shared": 4,
+      "reasoning-m1-lower-gcd-sum-difference-parity": 3,
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-last-shared",
+      "reasoning-m1-lower-gcd-sum-difference-parity",
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-last-shared",
+        "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+        "reasoning-m1-lower-gcd-sum-difference-parity"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "710fd37dc08e9c1eabc7d2fe4b6e9e7592226e9b9f48b0e93d946f88dc90d2c1",
+    "counts": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": 4,
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": 3,
+      "reasoning-m1-lesson-lower-last-shared": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-gcd-sum-difference-parity",
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion",
+      "reasoning-m1-lesson-lower-last-shared"
+    ]
+  }
+]

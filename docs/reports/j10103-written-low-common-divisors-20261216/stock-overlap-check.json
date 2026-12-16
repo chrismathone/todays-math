@@ -1,0 +1,170 @@
+[
+  {
+    "at": "2026-12-16T05:49:13.623Z",
+    "unitCode": "J10101",
+    "totalLessonRowsCompared": 438,
+    "difficultyCounts": {
+      "기본": 182,
+      "심화상": 8,
+      "심화하": 30,
+      "심화중": 26,
+      "응용": 123,
+      "연산": 69
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-prime-squares",
+      "reasoning:reasoning-m1-lower-powers-colors-per-position-or-row",
+      "reasoning:reasoning-m1-lower-prime-neighboring-product-claim"
+    ],
+    "overlap": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:49:13.623Z",
+    "unitCode": "J10102",
+    "totalLessonRowsCompared": 474,
+    "difficultyCounts": {
+      "연산": 68,
+      "기본": 187,
+      "응용": 157,
+      "심화하": 28,
+      "심화중": 7,
+      "심화상": 27
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-lesson-lower-square-completion"
+    ],
+    "overlap": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:49:13.623Z",
+    "unitCode": "J10103",
+    "totalLessonRowsCompared": 422,
+    "difficultyCounts": {
+      "연산": 27,
+      "기본": 160,
+      "응용": 152,
+      "심화하": 50,
+      "심화중": 27,
+      "심화상": 6
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m1-lesson-lower-last-shared"],
+    "overlap": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:49:13.623Z",
+    "unitCode": "J10104",
+    "totalLessonRowsCompared": 375,
+    "difficultyCounts": {
+      "연산": 10,
+      "기본": 141,
+      "응용": 111,
+      "심화하": 81,
+      "심화중": 27,
+      "심화상": 5
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 2
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m1-stock-linked-multiples",
+      "reasoning:reasoning-m1-stock-linked-multiples"
+    ],
+    "overlap": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T05:49:13.623Z",
+    "unitCode": "J10105",
+    "totalLessonRowsCompared": 334,
+    "difficultyCounts": {
+      "기본": 54,
+      "심화중": 9,
+      "심화상": 30,
+      "응용": 185,
+      "심화하": 56
+    },
+    "sharedTargetWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m1-lesson-lower-pack-shift"],
+    "overlap": {
+      "reasoning-m1-lower-gcd-sum-difference-parity": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m1-lower-gcd-common-divisor-list-inclusion": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  }
+]
