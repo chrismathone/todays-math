@@ -15,15 +15,15 @@
       "seed": 1,
       "maxPerFamily": 4
     },
-    "digest": "2ac2e4698210ffb6ef74fccb16e62aa56159004aa35ab158192a08b7a925f127",
+    "digest": "695a4238105e5286fe8f1ade8b382a4b73d3920632181ea34d7e081b2678ca3d",
     "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 4,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3,
       "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
     },
     "firstFamilies": [
-      "reasoning-m1-lesson-lower-zero-coefficient",
       "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+      "reasoning-m1-lesson-lower-zero-coefficient",
       "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
     ]
   },
@@ -44,15 +44,15 @@
       "maxPerFamily": 4,
       "preferDistinctFamilies": true
     },
-    "digest": "30a874ec695acd6b9b64c92f98dc74f5cce8cd3cbf9de0503ad9e8fd9c36e2a2",
+    "digest": "ef5ba42d88e7ab856fc1e0e086c9b864974e1c8d27cfaf436ebbfc5089459bc4",
     "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 4,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3,
       "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
     },
     "firstFamilies": [
-      "reasoning-m1-lesson-lower-zero-coefficient",
       "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+      "reasoning-m1-lesson-lower-zero-coefficient",
       "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
     ]
   },
@@ -72,16 +72,16 @@
       "seed": 18,
       "maxPerFamily": 4
     },
-    "digest": "2de070e638adbde244149531472c66d990df67c39453dcc287bf3d73846285d4",
+    "digest": "6f5ddf92bc171b9677b2f48c8d7ce7736c98cea707fe9681198033e5956142fc",
     "counts": {
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 4,
+      "reasoning-m1-lesson-lower-zero-coefficient": 4,
       "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
-      "reasoning-m1-lesson-lower-zero-coefficient": 3
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
     },
     "firstFamilies": [
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+      "reasoning-m1-lesson-lower-zero-coefficient",
       "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lesson-lower-zero-coefficient"
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
     ]
   },
   {
@@ -101,7 +101,92 @@
       "maxPerFamily": 4,
       "preferDistinctFamilies": true
     },
-    "digest": "d24d57ae2df4093f9ad759fc54108ef39bcbdd991e53d79c6e78d52eaa366d06",
+    "digest": "2611a90627506cc16f44ceec954c904778789e54076266219fef17d2c272c06c",
+    "counts": {
+      "reasoning-m1-lesson-lower-zero-coefficient": 4,
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-zero-coefficient",
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-zero-coefficient",
+        "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "reasoning-m1-lower-linear-meaning-repair-partial-rules"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4
+    },
+    "digest": "e2d75231dcef44c837d8104536d36df41b34f85946b93be8a11cad359c33878f",
+    "counts": {
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 4,
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+      "reasoning-m1-lesson-lower-zero-coefficient"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-zero-coefficient",
+        "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "reasoning-m1-lower-linear-meaning-repair-partial-rules"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b520e246235fb97a5664dc58e952a5656ed3f2e83efe8cbd598bedd80842074a",
+    "counts": {
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 4,
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+      "reasoning-m1-lesson-lower-zero-coefficient"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-zero-coefficient",
+        "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+        "reasoning-m1-lower-linear-meaning-repair-partial-rules"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4
+    },
+    "digest": "11bc7cd62750abde3579e78120c3138120ee945d266f47bfac45b645667f4372",
     "counts": {
       "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 4,
       "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
@@ -114,91 +199,6 @@
     ]
   },
   {
-    "seed": 79,
-    "balanced": false,
-    "recipe": {
-      "course": "중1",
-      "familyIds": [
-        "reasoning-m1-lesson-lower-zero-coefficient",
-        "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
-        "reasoning-m1-lower-linear-meaning-repair-partial-rules"
-      ],
-      "count": 10,
-      "format": "서술형",
-      "difficulty": "심화하",
-      "seed": 79,
-      "maxPerFamily": 4
-    },
-    "digest": "f3eec1c1682db0471e751e12200401e7d57e7672617b5d9cae797266d4b065ec",
-    "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
-    },
-    "firstFamilies": [
-      "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
-    ]
-  },
-  {
-    "seed": 79,
-    "balanced": true,
-    "recipe": {
-      "course": "중1",
-      "familyIds": [
-        "reasoning-m1-lesson-lower-zero-coefficient",
-        "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
-        "reasoning-m1-lower-linear-meaning-repair-partial-rules"
-      ],
-      "count": 10,
-      "format": "서술형",
-      "difficulty": "심화하",
-      "seed": 79,
-      "maxPerFamily": 4,
-      "preferDistinctFamilies": true
-    },
-    "digest": "3dee72935adc59f640c0c081fb0ad24706e220495db4c8da35a79d7cb6e095a0",
-    "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
-    },
-    "firstFamilies": [
-      "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
-    ]
-  },
-  {
-    "seed": 3,
-    "balanced": false,
-    "recipe": {
-      "course": "중1",
-      "familyIds": [
-        "reasoning-m1-lesson-lower-zero-coefficient",
-        "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
-        "reasoning-m1-lower-linear-meaning-repair-partial-rules"
-      ],
-      "count": 10,
-      "format": "서술형",
-      "difficulty": "심화하",
-      "seed": 3,
-      "maxPerFamily": 4
-    },
-    "digest": "850f4cfd138305815ab7957dc86745e4035a7e773f5cd442c8532d112a3a5ec9",
-    "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3
-    },
-    "firstFamilies": [
-      "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules"
-    ]
-  },
-  {
     "seed": 3,
     "balanced": true,
     "recipe": {
@@ -215,16 +215,16 @@
       "maxPerFamily": 4,
       "preferDistinctFamilies": true
     },
-    "digest": "76e8e5045a72d1cd6cd96ce2720d22a872589a3d94159410427d5715ae6042b0",
+    "digest": "d66e2ab382104f9eaab731f4e33ade346c98f404fc84465daf39bdf3686d94d4",
     "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 4,
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3
     },
     "firstFamilies": [
-      "reasoning-m1-lesson-lower-zero-coefficient",
       "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules"
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
+      "reasoning-m1-lesson-lower-zero-coefficient"
     ]
   },
   {
@@ -243,16 +243,16 @@
       "seed": 37,
       "maxPerFamily": 4
     },
-    "digest": "7cfb86a4cc1fb026790111aa1b00114dccfe878753a4c8b9d08b75ce4977bca7",
+    "digest": "0f055038afc9cb67d772151982c334bbc5d41f36047f0ebc8d9a45e662cd3196",
     "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 4,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3,
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3
     },
     "firstFamilies": [
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
       "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules"
     ]
   },
   {
@@ -272,16 +272,16 @@
       "maxPerFamily": 4,
       "preferDistinctFamilies": true
     },
-    "digest": "ff266b9515d02abeaf1736285827e027a26db56e8c0362b3c5229383d09671dd",
+    "digest": "fce6a30292718642703405aae8a32d74f0389910fb241a65de993b53a0687a21",
     "counts": {
-      "reasoning-m1-lesson-lower-zero-coefficient": 4,
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 4,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3,
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules": 3
     },
     "firstFamilies": [
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
       "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules"
     ]
   },
   {
@@ -300,16 +300,16 @@
       "seed": 102,
       "maxPerFamily": 4
     },
-    "digest": "e5da1e4d93e67af0581c1ed1ceed7a0945d71a265149183545dbd8bd46299151",
+    "digest": "c274acc2c0011203029ea548c937fbd06f68c16307e526689eca2f94672aafce",
     "counts": {
       "reasoning-m1-lower-linear-meaning-repair-partial-rules": 4,
-      "reasoning-m1-lesson-lower-zero-coefficient": 3,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3
     },
     "firstFamilies": [
       "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+      "reasoning-m1-lesson-lower-zero-coefficient"
     ]
   },
   {
@@ -329,16 +329,16 @@
       "maxPerFamily": 4,
       "preferDistinctFamilies": true
     },
-    "digest": "02df8b8f5cd3ff1b097fdc0f704a3be85c5653baae00c678d9eb53c8ac0e3fa5",
+    "digest": "06343f1a11815e6102ec37f9e11c277ee0423abef110c839d2db066ed8666f4a",
     "counts": {
       "reasoning-m1-lower-linear-meaning-repair-partial-rules": 4,
-      "reasoning-m1-lesson-lower-zero-coefficient": 3,
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget": 3,
+      "reasoning-m1-lesson-lower-zero-coefficient": 3
     },
     "firstFamilies": [
       "reasoning-m1-lower-linear-meaning-repair-partial-rules",
-      "reasoning-m1-lesson-lower-zero-coefficient",
-      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget",
+      "reasoning-m1-lesson-lower-zero-coefficient"
     ]
   }
 ]
