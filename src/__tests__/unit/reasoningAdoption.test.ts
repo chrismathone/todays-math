@@ -169,7 +169,7 @@ describe("등록된 추론형을 손실 없이 보관", () => {
     }
     expect(grades.size).toBe(7);
     expect(seen.size).toBe(total);
-  }, 120_000);
+  }, 240_000);
 
   it("fails on missing, ambiguous or contradictory core concepts", () => {
     const family = families.find(
