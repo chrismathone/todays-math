@@ -1,5 +1,6 @@
 import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
 import { m3WrittenPhase2SeventhTargets } from "./m3WrittenPhase2Seventh/targets";
+import { m3WrittenPhase2SeventhStatsTargets } from "./m3WrittenPhase2SeventhStats/targets";
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
@@ -1173,6 +1174,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g6BridgeAnchors,
     ...m3WrittenPhase2SixthTargets,
     ...m3WrittenPhase2SeventhTargets,
+    ...m3WrittenPhase2SeventhStatsTargets,
     ...m3IntervalsAnchors,
     ...m3RealsAnchors,
     ...m3RadicalsAnchors,
