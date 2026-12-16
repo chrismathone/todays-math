@@ -30,6 +30,7 @@ function compile(source: Sources) {
     ...source.m1WrittenPhase2TwelfthStatisticsFamilies,
     ...source.m1WrittenPhase2TwelfthGeometryFamilies,
     ...source.m1WrittenPhase2ThirteenthPlaneFamilies,
+    ...source.m1WrittenPhase2ThirteenthSolidsFamilies,
     ...source.m3WrittenPhase2FourthFamilies,
     ...source.m3WrittenPhase2FifthFamilies,
     ...source.g3ReachFamilies,
