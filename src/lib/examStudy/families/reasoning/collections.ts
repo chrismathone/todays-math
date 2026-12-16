@@ -150,6 +150,7 @@ function compile(source: Sources) {
     ...source.m2BasicParallelogramCriteria,
     ...source.m2BasicTriangleSimilarity,
     ...source.m2BasicSimilarityMeasure,
+    ...source.m2BasicPythagoras,
     ...source.m2BasicTriangleParallel,
     ...source.m2BasicAngleBisector,
     ...source.m2BasicRightCongruence,

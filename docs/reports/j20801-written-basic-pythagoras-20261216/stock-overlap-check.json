@@ -1,0 +1,170 @@
+[
+  {
+    "at": "2026-12-16T04:49:50.018Z",
+    "unitCode": "J20502",
+    "totalLessonRowsCompared": 305,
+    "difficultyCounts": {
+      "기본": 128,
+      "심화상": 4,
+      "심화하": 25,
+      "응용": 135,
+      "심화중": 13
+    },
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m2-basic-right-congruence-shared-hypotenuse-parallel",
+      "reasoning:reasoning-m2-basic-right-congruence-vertical-angles-distance-sum",
+      "reasoning:reasoning-m2-lesson-access-right-correspondence"
+    ],
+    "overlap": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T04:49:50.018Z",
+    "unitCode": "J20602",
+    "totalLessonRowsCompared": 370,
+    "difficultyCounts": {
+      "기본": 126,
+      "응용": 200,
+      "심화하": 25,
+      "심화중": 15,
+      "심화상": 4
+    },
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m2-lesson-c-sss",
+      "reasoning:reasoning-m2-basic-similarity-exterior-angle-aa-order",
+      "reasoning:reasoning-m2-basic-similarity-sas-audit-angle-record"
+    ],
+    "overlap": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T04:49:50.018Z",
+    "unitCode": "J20706",
+    "totalLessonRowsCompared": 415,
+    "difficultyCounts": {
+      "기본": 171,
+      "심화하": 26,
+      "심화상": 2,
+      "응용": 193,
+      "심화중": 23
+    },
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 3
+    },
+    "pendingFamilies": [
+      "reasoning:reasoning-m2-basic-similarity-area-equal-total-border",
+      "reasoning:reasoning-m2-basic-similarity-volume-equal-height-increase",
+      "reasoning:reasoning-m2-lesson-c-area"
+    ],
+    "overlap": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T04:49:50.018Z",
+    "unitCode": "J20801",
+    "totalLessonRowsCompared": 245,
+    "difficultyCounts": {
+      "기본": 73,
+      "심화중": 2,
+      "응용": 121,
+      "심화하": 32,
+      "심화상": 15,
+      "연산": 2
+    },
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m2-lesson-c-triples"],
+    "overlap": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-16T04:49:50.018Z",
+    "unitCode": "J20802",
+    "totalLessonRowsCompared": 220,
+    "difficultyCounts": {
+      "기본": 53,
+      "심화중": 4,
+      "응용": 71,
+      "심화상": 11,
+      "심화하": 81
+    },
+    "sharedBasicWritten": {
+      "eligible": 0,
+      "pending": 1
+    },
+    "pendingFamilies": ["reasoning:reasoning-m2-lesson-cross-pairs"],
+    "overlap": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      },
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": {
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0
+      }
+    }
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-pythagoras-compare-extension-growth",
+        "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+        "reasoning-m2-lesson-c-triples"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "358c1aa5fd4d138125e07c20409b1875a979ac35170facd97d285d988187841c",
+    "counts": {
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": 4,
+      "reasoning-m2-lesson-c-triples": 3,
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+      "reasoning-m2-lesson-c-triples",
+      "reasoning-m2-basic-pythagoras-compare-extension-growth"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-pythagoras-compare-extension-growth",
+        "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+        "reasoning-m2-lesson-c-triples"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "12d11e4745929f66dc7b845c6823e88f5e095ba78633a1b59364d0a0690cb42e",
+    "counts": {
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": 4,
+      "reasoning-m2-lesson-c-triples": 3,
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+      "reasoning-m2-lesson-c-triples",
+      "reasoning-m2-basic-pythagoras-compare-extension-growth"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-pythagoras-compare-extension-growth",
+        "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+        "reasoning-m2-lesson-c-triples"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7681e6b9198bd0fec2f7996d4b1fecdb4b73fff9c68d042cbda40167eeb8dc8c",
+    "counts": {
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": 4,
+      "reasoning-m2-lesson-c-triples": 3,
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+      "reasoning-m2-lesson-c-triples",
+      "reasoning-m2-basic-pythagoras-compare-extension-growth"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-pythagoras-compare-extension-growth",
+        "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+        "reasoning-m2-lesson-c-triples"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "71906beb2b5b881df3513ed3f50d191f50c8d899051bc7d1553295f25914ccca",
+    "counts": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": 4,
+      "reasoning-m2-lesson-c-triples": 3,
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-pythagoras-compare-extension-growth",
+      "reasoning-m2-lesson-c-triples",
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-pythagoras-compare-extension-growth",
+        "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+        "reasoning-m2-lesson-c-triples"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b45fc3911d07880fbf5cc95482080a04d2181f731d7946faeb26872a3aca28fd",
+    "counts": {
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": 4,
+      "reasoning-m2-lesson-c-triples": 3,
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+      "reasoning-m2-lesson-c-triples",
+      "reasoning-m2-basic-pythagoras-compare-extension-growth"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-pythagoras-compare-extension-growth",
+        "reasoning-m2-basic-pythagoras-square-areas-line-alignment",
+        "reasoning-m2-lesson-c-triples"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "64600dfb2e13a18f0cb329799205c126ddf800b590f1e01af68304d3c6f40639",
+    "counts": {
+      "reasoning-m2-basic-pythagoras-compare-extension-growth": 4,
+      "reasoning-m2-lesson-c-triples": 3,
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-pythagoras-compare-extension-growth",
+      "reasoning-m2-lesson-c-triples",
+      "reasoning-m2-basic-pythagoras-square-areas-line-alignment"
+    ]
+  }
+]

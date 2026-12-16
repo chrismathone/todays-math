@@ -60,6 +60,7 @@ export { m2BasicLinearFunction } from "./m2BasicLinearFunction";
 export { m2BasicLinearProperties } from "./m2BasicLinearProperties";
 export { m2BasicParallelogramCriteria } from "./m2BasicParallelogramCriteria";
 export { m2BasicSimilarityMeasure } from "./m2BasicSimilarityMeasure";
+export { m2BasicPythagoras } from "./m2BasicPythagoras";
 export { m2BasicTriangleParallel } from "./m2BasicTriangleParallel";
 export { m2BasicAngleBisector } from "./m2BasicAngleBisector";
 export { m2BasicRightCongruence } from "./m2BasicRightCongruence";
