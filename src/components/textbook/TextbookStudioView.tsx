@@ -2513,6 +2513,10 @@ export function TextbookStudioView({
           {!creating && books.length > 0 ? (
             <section className={styles.panel}>
               <h2 id="textbook-made-books">만든 교재</h2>
+              <p className={styles.muted}>
+                배정·학습 기록과 다른 교재의 파생 판본이 없는 교재는 발행 후에도
+                삭제할 수 있습니다.
+              </p>
               <BookTable
                 books={books}
                 busy={busy}
@@ -2521,7 +2525,7 @@ export function TextbookStudioView({
                 onDelete={(book) => {
                   if (
                     !window.confirm(
-                      `«${book.title}»을(를) 지웁니다. 구획과 문제 배치도 함께 지워지고 되돌릴 수 없습니다.`,
+                      `«${book.title}» 교재를 삭제하시겠습니까? 삭제한 교재는 복구할 수 없으며, 인쇄한 QR은 더 이상 열리지 않습니다.`,
                     )
                   )
                     return;

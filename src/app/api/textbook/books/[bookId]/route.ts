@@ -1,6 +1,6 @@
 /**
  * PATCH  /api/textbook/books/{bookId} — 목록 제목 · 공유 · 보관. 주인만.
- * DELETE /api/textbook/books/{bookId} — 초안뿐인 교재 지우기. 주인만(2026-12-09).
+ * DELETE /api/textbook/books/{bookId} — 사용 기록이나 다른 교재의 파생 판본이 없는 교재 지우기. 주인만.
  */
 import {
   textbookBookSummarySchema,

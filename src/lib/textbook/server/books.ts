@@ -309,11 +309,7 @@ export async function updateBook(
   });
 }
 
-/**
- * 교재 지우기 — 주인만, 초안뿐인 교재만(2026-12-09 원장님 «삭제도 없네»). 발행본은 학생 · QR 이 기대므로
- * DB 가 지우지 못하게 막는다(`textbook_guard_edition`) — 그 앞에서 까닭을 말로 거절한다.
- * 판본을 먼저 지우면 구획 · 배치 · 개념 · 자산 색인 · 요청 기록이 따라 지워진다(CASCADE).
- */
+/** 주인만 교재를 지운다. 사용 기록은 판본 삭제 트리거와 같은 DB 함수로 센다. */
 export async function deleteBook(
   db: TextbookDb,
   actor: TextbookActor,
@@ -321,23 +317,37 @@ export async function deleteBook(
 ): Promise<void> {
   await db.transaction(async (tx) => {
     await requireOwnedBook(tx, actor, bookId, { lock: true });
-    const [state] = await tx.query<{ published: boolean; derived: boolean }>(
-      `SELECT EXISTS (SELECT 1 FROM "textbook_edition" e
-                       WHERE e."textbook_id" = $1::uuid AND e."status" <> 'draft') AS "published",
-              EXISTS (SELECT 1 FROM "textbook_edition" c
-                        JOIN "textbook_edition" e ON e."id" = c."derived_from_edition_id"
-                       WHERE e."textbook_id" = $1::uuid AND c."textbook_id" <> $1::uuid) AS "derived"`,
+    await tx.query(
+      `SELECT "id" FROM "textbook_edition"
+        WHERE "textbook_id" = $1::uuid ORDER BY "id" FOR UPDATE`,
       [bookId],
     );
-    if (state?.published)
+    const [blockers] = await tx.query<{
+      assignments: number;
+      watchSessions: number;
+      conceptAttempts: number;
+      derivedEditions: number;
+    }>(
+      `SELECT assignments, watch_sessions AS "watchSessions", concept_attempts AS "conceptAttempts",
+              derived_editions AS "derivedEditions"
+         FROM public."textbook_edition_delete_blockers"($1::uuid)`,
+      [bookId],
+    );
+    const reasons = [
+      [blockers.assignments, "배정(회수 포함)"],
+      [blockers.watchSessions, "시청 세션"],
+      [blockers.conceptAttempts, "개념 시도"],
+      [blockers.derivedEditions, "다른 교재의 파생 판본"],
+    ].flatMap(([count, label]) => (count ? [`${label} ${count}건`] : []));
+    if (reasons.length)
       throw conflict(
-        "발행한 판본이 있는 교재는 지울 수 없습니다. 학생과 QR 이 그 판본을 씁니다.",
-      );
-    if (state?.derived)
-      throw conflict(
-        "이 교재를 바탕으로 만든 다른 교재가 있어 지울 수 없습니다.",
+        `${reasons.join(", ")}이 있어 이 교재를 지울 수 없습니다.`,
       );
     try {
+      await tx.query(
+        `SELECT set_config('textbook.delete_book_id', $1::uuid::text, true)`,
+        [bookId],
+      );
       await tx.execute(
         `DELETE FROM "textbook_edition" WHERE "textbook_id" = $1::uuid`,
         [bookId],
@@ -346,9 +356,9 @@ export async function deleteBook(
         bookId,
       ]);
     } catch (error) {
-      if (sqlState(error) === "23503")
+      if (["23001", "23503", "23514"].includes(sqlState(error) ?? ""))
         throw conflict(
-          "조판 중이거나 다른 기록이 이 교재를 가리키고 있어 지울 수 없습니다.",
+          "교재를 참조하는 기록을 확인했습니다. 목록에서 다시 시도해 주세요.",
         );
       throw error;
     }

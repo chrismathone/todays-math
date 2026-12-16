@@ -18,6 +18,7 @@ import { spawnSync } from "node:child_process";
 
 interface Mutation {
   name: string;
+  migration?: string;
   sql?: string;
   replace?: Array<[string, string]>;
 }
@@ -26,6 +27,7 @@ const dropTrigger = (trigger: string, table: string): string =>
   `DROP TRIGGER "${trigger}" ON "${table}";`;
 const dropConstraint = (table: string, constraint: string): string =>
   `ALTER TABLE "${table}" DROP CONSTRAINT "${constraint}";`;
+const activeEditionGuard = "20261216200000_textbook_delete_unused";
 
 const MUTATIONS: Mutation[] = [
   // ── 발행본의 자식을 지키는 트리거 ──
@@ -71,6 +73,7 @@ const MUTATIONS: Mutation[] = [
   // ── 발행으로 넘어갈 때 보는 것 (가드 한 줄씩) ──
   {
     name: "발행 조건 뺌: 서버 발행 작업",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: edition % has no completed server publish job', OLD."id" USING ERRCODE = '23514';`,
@@ -80,15 +83,21 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "발행 조건 뺌: 산출물",
+    migration: activeEditionGuard,
     replace: [
       [
-        `RAISE EXCEPTION 'textbook: edition % is missing published artifacts', OLD."id" USING ERRCODE = '23514';`,
+        `RAISE EXCEPTION 'textbook: edition % is missing published artifacts for contract 1', OLD."id" USING ERRCODE = '23514';`,
+        `NULL;`,
+      ],
+      [
+        `RAISE EXCEPTION 'textbook: edition % is missing published artifacts for contract 2', OLD."id" USING ERRCODE = '23514';`,
         `NULL;`,
       ],
     ],
   },
   {
     name: "발행 조건 뺌: 연결 · 쪽",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: edition % has placed items that are unlinked or unpaged', OLD."id" USING ERRCODE = '23514';`,
@@ -98,6 +107,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "발행 조건 뺌: 남은 예약 QR",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: edition % still has reserved QR targets', OLD."id" USING ERRCODE = '23514';`,
@@ -107,6 +117,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "발행 조건 뺌: 굳지 않은 개념",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: edition % has concepts that are not frozen', OLD."id" USING ERRCODE = '23514';`,
@@ -116,15 +127,17 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "발행 조건 느슨: 끝나지 않은 걸음을 안 본다",
+    migration: activeEditionGuard,
     replace: [
       [
-        `WHERE s."user_id" = r."user_id" AND s."request_id" = r."request_id" AND s."state" <> 'done')`,
-        `WHERE FALSE)`,
+        `WHERE s."user_id" = publish_user AND s."request_id" = publish_request AND s."state" <> 'done'`,
+        `WHERE FALSE`,
       ],
     ],
   },
   {
     name: "판본 가드 느슨: 발행본 불변 비교",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: published edition % is immutable', OLD."id" USING ERRCODE = '23514';`,
@@ -134,6 +147,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "판본 가드 느슨: 종료는 마지막",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: retired edition % is final', OLD."id" USING ERRCODE = '23514';`,
@@ -143,6 +157,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "판본 가드 느슨: revision 뒤로",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: edition % revision cannot go backwards', OLD."id" USING ERRCODE = '23514';`,
@@ -152,9 +167,10 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "판본 가드 느슨: 발행본 삭제",
+    migration: activeEditionGuard,
     replace: [
       [
-        `RAISE EXCEPTION 'textbook: published edition % cannot be deleted', OLD."id" USING ERRCODE = '23514';`,
+        `RAISE EXCEPTION 'textbook: published edition % cannot be deleted without explicit book deletion', OLD."id" USING ERRCODE = '23514';`,
         `NULL;`,
       ],
     ],
@@ -302,6 +318,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "QR 가드 느슨: 지우기",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: QR target % is permanent', OLD."id" USING ERRCODE = '23514';`,
@@ -311,6 +328,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "QR 가드 느슨: 발행본에 예약",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: QR targets are reserved only while edition % is a draft', NEW."edition_id" USING ERRCODE = '23514';`,
@@ -320,6 +338,7 @@ const MUTATIONS: Mutation[] = [
   },
   {
     name: "QR 가드 느슨: 끝난 상태 바꾸기",
+    migration: activeEditionGuard,
     replace: [
       [
         `RAISE EXCEPTION 'textbook: QR target % state % is final', OLD."id", OLD."state" USING ERRCODE = '23514';`,
@@ -488,13 +507,22 @@ function runTests(mutation: Mutation | null): {
 } {
   const result = spawnSync(
     process.execPath,
-    ["node_modules/vitest/vitest.mjs", "run", "src/__tests__/unit/textbookDdl"],
+    [
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--maxWorkers=2",
+      "src/__tests__/unit/textbookDdl",
+    ],
     {
       encoding: "utf8",
       env: {
         ...process.env,
         TEXTBOOK_DDL_MUTATION: mutation
-          ? JSON.stringify({ sql: mutation.sql, replace: mutation.replace })
+          ? JSON.stringify({
+              migration: mutation.migration,
+              sql: mutation.sql,
+              replace: mutation.replace,
+            })
           : "",
       },
       maxBuffer: 64 * 1024 * 1024,

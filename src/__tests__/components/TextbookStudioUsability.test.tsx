@@ -1677,7 +1677,12 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     expect(within(row).getByRole("button", { name: "열기" })).toBeEnabled();
   });
 
-  it("삭제 — 확인을 받고 지운 뒤 목록에서 뺀다 · 남의 교재에는 단추가 없다", async () => {
+  it("삭제 — 보관된 발행본의 인쇄 QR을 안내하고 지운 뒤 목록에서 뺀다", async () => {
+    const published = {
+      ...listed,
+      status: "published" as const,
+      archived: true,
+    };
     const other = {
       ...listed,
       bookId: "other-book",
@@ -1689,7 +1694,10 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(
       <TextbookStudioView
-        api={api({ listBooks: vi.fn(async () => [listed, other]), deleteBook })}
+        api={api({
+          listBooks: vi.fn(async () => [published, other]),
+          deleteBook,
+        })}
       />,
     );
     const table = await screen.findByRole("table", { name: "만든 교재" });
@@ -1700,6 +1708,9 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
       within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
     );
     expect(confirm).toHaveBeenCalledOnce();
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining("인쇄한 QR은 더 이상 열리지 않습니다"),
+    );
     await waitFor(() => expect(deleteBook).toHaveBeenCalledWith(listed.bookId));
     await waitFor(() =>
       expect(within(table).queryByText("중2 1학기 자동 교재")).toBeNull(),
@@ -1721,6 +1732,29 @@ describe("만든 교재 목록 — 같은 제목을 가르는 한 줄 (2026-12-0
       within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
     );
     expect(deleteBook).not.toHaveBeenCalled();
+    confirm.mockRestore();
+  });
+
+  it("삭제 — 사용 중인 발행본의 거절 사유를 표시하고 목록에 남긴다", async () => {
+    const message = "배정(회수 포함) 1건이 있어 이 교재를 지울 수 없습니다.";
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const published = { ...listed, status: "published" as const };
+    render(
+      <TextbookStudioView
+        api={api({
+          listBooks: vi.fn(async () => [published]),
+          deleteBook: vi.fn(async () => {
+            throw new Error(message);
+          }),
+        })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "만든 교재" });
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중2 1학기 자동 교재 삭제" }),
+    );
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(within(table).getByText(published.title)).toBeVisible();
     confirm.mockRestore();
   });
 });

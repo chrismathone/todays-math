@@ -57,6 +57,7 @@ export const fakeHash = (seed: string) => sha256Hex(Buffer.from(seed));
  * 바꿀 글이 **정확히 한 번** 나오지 않으면 던진다 — 죽은 줄에 건 변이가 «안 물었다»로 읽히지 않게.
  */
 interface DdlMutation {
+  migration?: string;
   replace?: Array<[find: string, replacement: string]>;
   sql?: string;
 }
@@ -92,7 +93,10 @@ export async function openTextbookDb(
   for (const dir of migrationDirs()) {
     if (options.until && dir > options.until) break;
     let sql = readFileSync(path.join(MIGRATIONS, dir, "migration.sql"), "utf8");
-    if (dir.includes("textbook"))
+    if (
+      dir.includes("textbook") &&
+      (!mutation?.migration || dir === mutation.migration)
+    )
       for (const [find, replacement] of mutation?.replace ?? []) {
         // 줄끝이 CRLF 로 풀린 작업 폴더에서도 같은 글을 찾는다
         sql = sql.replaceAll("\r\n", "\n");
