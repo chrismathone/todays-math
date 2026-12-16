@@ -216,12 +216,12 @@ export function resolveWatchDueDate(
 ): string | null {
   if (
     plan?.active &&
+    plan.startDate <= recordedDate &&
     plan.weekdays.some((day) => Number.isInteger(day) && day >= 0 && day <= 6)
   ) {
     const tomorrow = addDays(recordedDate, 1);
-    const start = tomorrow > plan.startDate ? tomorrow : plan.startDate;
     for (let offset = 0; offset < 7; offset++) {
-      const day = addDays(start, offset);
+      const day = addDays(tomorrow, offset);
       if (plan.weekdays.includes(weekdayOf(day))) return day;
     }
   }
