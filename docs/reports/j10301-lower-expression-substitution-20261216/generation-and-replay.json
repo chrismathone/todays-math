@@ -1,0 +1,427 @@
+{
+  "base": "8eab3ffff",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "c6c0093431bb4847f5008b75fb57e6ff3e906f3c9ad52b5ec7dd61960efbfd4d",
+      "bytes": 186521
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "9d1fec3165d3b0c68226917187e24c886e67a4a9496d2af88d78866dbc715304",
+      "bytes": 187481
+    },
+    "reviewedStock": {
+      "count": 590,
+      "sha256": "426d83b3a9bd19b763cdaecb3f3ee11594f01b27cb9d08b99f33209bef2e7a49",
+      "bytes": 197063
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "68329588e61681725d7ea34aa3731a906136e425d2a91b56cf02e4f78eafd48d",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "19d5f7e28ffed70c55efe06fec9c94dff574a7b53c11f1dece4c3fc11d73d0c3",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "7788eff301f800c84edbfdbe889b483ca97a15160c58b4ee0565451755c8e7a9",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "5bbb5dfb20715b021caea2c62b2e29bd67c37da0818101e131d0e47caf482466",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "300ddfef1300916c31e7a6fffe298b2cc69bfa20494fe9c9f963954db3021fbb",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "6cfd68f96bd2e48ef6800fae8fecadfdb4cdda14a20f5658e54c7de4617023d9",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "9d37af73157c63efce44aae48fd4f21e0bca4502cb46346df17c9c757f85d054",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "3f6c08f564daaadc2aa7d75d3a4e3ab6b20aefb14b1e60b5a6e617022010bb12",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "aec105c67645ec99da830f3b12321fc491387cf0f3b1945a6772b10ce561f5d9",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "48570d73ab8d68cdeffcc080c15b6a27f3817b3c717924af6c1ac9f3233f4355",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "97f8a48950a2c10cdeab9487cb5f285f0e17ca0fbadb225c0101e9b68875b680",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "07984fbc2cff3852aeccbc2edc7b4be4ac24d063d908178e65cd13b30b2417a1",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "db16cc1c9f2a9be4ca4949352b19ca274e70107e136532b40939c52d481778bc",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "69cdd0d975850c9451578e687240f6ef208610b56d29148000d6726f53e310d1",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "f95e5fcaadd364f178ec11b6b14485fcf0e9637177fb7ba98a21f7b642a1d88f",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "c1036c733be60fefc03c3f5917e7da1de666b6920aa82eee9d43dc4cc0118920",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "7ccb8756361df3e517c2a791cab0b81b37985684edd7f2201256f5724fbf0c4d",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "0d6dbf230b23378f2ac249a45358b1c2f5ecb96402747ca7afed29e3ad6244ae",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "5df18388eb26eaa3f43091198e21e918d8d4e499678da15cd509ba77e571dfeb",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "9fe07fe1b8f01a7d3fc016cc9a2b5e9b246de5a1ce4d1c3a17d1570c5f102977",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "fc9747ffe58703deb75d1ad91b2e3665952d00b84e7079e204a132f8ea893d81",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "a077b57ad3dcba9159fb5c53aec537d2f4a0764faab5de89f4cd3bee287d0234",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "ba1469a3fba634cfb834aee9255d15182511bccbea0c28d1ca990daddef12eb2",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "3b2e4fd4d90f897d19716cf5a85c20be2535db67ab588af9627070d057d2801e",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "5c849e8e2ba59ae3577c27cff4a627ca5b00387364837c547cc420225c678ae5",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "8c9586b9bef57577892c9f5315cabf607e145ac95b9510ce518ec72be64cc195",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "05028752d290b6543b41dd14d074e086992f0b5c825c905d6b59f8f5a4a9ff38",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "ba32588ed4ffb4095db9fdb304c80278e3dc42ec1bd4d92f19f4cce7759498a3",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "9789b8f3317e79c8e1e5c85afe56055ef51a8a4b36a22ff4b447980f0be3007e",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "6a8cdba5ebb12714148d0f576eb775cc8b42e7ed24f0474b95f8c2f87c841acf",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "ea0bfaaa07be8d75959a9798bb83e9885e51c0a27b80c204f976af9677875a83",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "5ee360af7d622f6b0a1f9440217a54110d58b1b64df5679ba9c17a47bb509602",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "e26de75c6621e1d1f996498d7fb8d23375cfded40fe249ff78ad3c2d4007a7bc",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "b9e92f0a411d6425128bf2bdd38c5abfeb3b2608b31d98ba014ad81c56f1265a",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "a1531dec464901b0e2d0da8b80142697f86f8dcc18b6b3bd7d495f1988afb3dc",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "ddfda584711428f4073a31d9fbada3cf1509f044d5d69f27797d269bab30a02d",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "7f68e40594102821b945a640a27729d046217734b7d1c84234d787ff557490ae",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "31f6aea30c1e79d02e3c0aecede269d2db55f1b5267dae86df19d2992b3340fb",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "12bcbf6b305eb8ca330dca9966f2e4263197665ed79f8ebd45f9a00734614261",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "edd590ae4e5a196894bd10b3397029eda3b5ccfc659819075da0c45945d71abb",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "225b6d55e4b0553aa6f9694fb1b9a3844dfdc953308337abdfadf1311aa8fb05",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "334aa6c0a8b17d827bf2c3bd044011395d9c0b4493e75540924b14cc1e4b6883",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "f142526ee84a6c7c5e87474d8217678a9ee8553901a115606217698f91bad952",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "0ec534cfd12b71d1d953dca77a54afe59878082d3375648e244e09ace1cf069f",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "b4c10c697bfbbfbaa7fed98af3b501347e075022b89ca1df4dbf6b7fc727128c",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "d877b207837ba165a59c71a85b2b36a8a8ec974b90dba9fe16037a69f8e25e3a",
+          "familyCounts": {
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 4,
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "b83708bf954dac8e6e2e6c8b7f79b991f3c8ab6a76622345cfa99d03f7d529b3",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "78c69565ec39fe79fa8056e798bec8b26e262b1f1f45a1b334fd7647696b772f",
+          "familyCounts": {
+            "mcq:중1:two-thresholds-after-opposite-substitutions": 4,
+            "mcq:중1:compare-count-differences-under-opposite-transfers": 3,
+            "legacy:mid:1-1|문자의 사용과 식의 계산|51": 3
+          }
+        }
+      }
+    }
+  }
+}
