@@ -3,7 +3,9 @@ import type { ReasoningFamily } from "./types";
 
 type Sources = typeof import("./elementary34") &
   typeof import("./elementary56") &
+  typeof import("./middle1") &
   typeof import("./middle12") &
+  typeof import("./middleAdvanced") &
   typeof import("./middle3");
 
 function compile(source: Sources) {
@@ -245,16 +247,27 @@ export function reasoningCollections(source: Sources) {
 // question banks separate so adding a strategy only changes its own chunk.
 export async function loadReasoningCollections() {
   if (cached) return cached;
-  const [elementary34, elementary56, middle12, middle3] = await Promise.all([
+  const [
+    elementary34,
+    elementary56,
+    middle1,
+    middle12,
+    middleAdvanced,
+    middle3,
+  ] = await Promise.all([
     import("./elementary34"),
     import("./elementary56"),
+    import("./middle1"),
     import("./middle12"),
+    import("./middleAdvanced"),
     import("./middle3"),
   ]);
   return reasoningCollections({
     ...elementary34,
     ...elementary56,
+    ...middle1,
     ...middle12,
+    ...middleAdvanced,
     ...middle3,
   });
 }
