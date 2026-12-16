@@ -48,6 +48,7 @@ export { m1WrittenPhase2SeventhFamilies } from "./m1WrittenPhase2Seventh";
 export { m1WrittenPhase2EighthFamilies } from "./m1WrittenPhase2Eighth";
 export { m1WrittenPhase2TenthFoundationFamilies } from "./m1WrittenPhase2TenthFoundation";
 export { m1WrittenPhase2TenthGraphsFamilies } from "./m1WrittenPhase2TenthGraphs";
+export { m1WrittenPhase2EleventhModelsFamilies } from "./m1WrittenPhase2EleventhModels";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";
 export { m3WrittenPhase2SixthFamilies } from "./m3WrittenPhase2Sixth";
