@@ -31,6 +31,36 @@ function solvePowerReading(content: string) {
   return matches;
 }
 
+function checkPrimeCover(content: string, answer: string) {
+  const numbers = expressions(content).map(Number);
+  const tests = numbers.slice(-4);
+  const cards = numbers.slice(0, -4);
+  expect(tests).toEqual([2, 3, 5, 7]);
+  const primes = cards.filter((card) =>
+    Array.from({ length: card - 2 }, (_, i) => i + 2).every(
+      (divisor) => card % divisor !== 0,
+    ),
+  );
+  const groups = tests.reduce<number[][]>(
+    (all, test) => [...all, ...all.map((group) => [...group, test])],
+    [[]],
+  );
+  const covering = groups.filter((group) => {
+    const left = cards.filter((card) =>
+      group.every((test) => card % test !== 0),
+    );
+    return left.toString() === primes.toString();
+  });
+  const minimum = Math.min(...covering.map((group) => group.length));
+  const optimal = covering.filter((group) => group.length === minimum);
+  const printed = expressions(answer);
+  expect(Number(printed[0])).toBe(minimum);
+  expect(printed.slice(1, 1 + optimal.length).sort()).toEqual(
+    optimal.map((group) => `(${group.join(",")})`).sort(),
+  );
+  expect(printed.slice(1 + optimal.length).map(Number)).toEqual(primes);
+}
+
 describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
   const concepts = new Map(
     getConceptBlankCoreGradeBank("중1").concepts.map((concept) => [
@@ -38,27 +68,43 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
       concept.section.split("::").at(-1),
     ]),
   );
+  const anchors = {
+    "reasoning-m1-phase2-missing-power-reading": {
+      targets: ["m1-01-01-c6"],
+      prerequisites: ["m1-01-01-c5"],
+      check(content: string, answer: string) {
+        const printed = [
+          ...expressions(answer).map(Number),
+          answer.match(/지워진 기록은 (둘째|셋째)$/u)?.[1],
+        ];
+        expect(solvePowerReading(content)).toEqual([printed]);
+      },
+    },
+    "reasoning-m1-phase2-minimum-prime-checks": {
+      targets: ["m1-01-01-c4"],
+      prerequisites: ["m1-01-01-c1", "m1-01-01-c2"],
+      check: checkPrimeCover,
+    },
+  };
   for (const author of authors) {
     it(`checks every printed case, concept and native criterion for ${author.id}`, () => {
       const family = createReasoningFamily(author);
+      const anchor = anchors[author.id as keyof typeof anchors];
       expect(family.directSelectionOnly).toBe(true);
       expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
-      expect(targets[author.id]).toEqual(["m1-01-01-c6"]);
-      expect(author.prerequisites).toEqual(["m1-01-01-c5"]);
-      for (const id of [...targets[author.id], ...author.prerequisites!])
+      expect(targets[author.id]).toEqual(anchor.targets);
+      expect(author.prerequisites).toEqual(anchor.prerequisites);
+      for (const id of [...anchor.targets, ...anchor.prerequisites])
         expect(concepts.get(id)).toBe("소수와 거듭제곱");
 
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
         expect(family.generate(712, index)).toEqual(item);
-        const printed = [
-          ...expressions(item.answer).map(Number),
-          item.answer.match(/지워진 기록은 (둘째|셋째)$/u)?.[1],
-        ];
-        expect(solvePowerReading(item.content)).toEqual([printed]);
+        anchor.check(item.content, item.answer);
         expect(item.figureSpec).toBeNull();
         expect(item.difficulty).toBe("심화중");
-        expect(family.verify(item)).toMatchObject({
+        const verified = family.verify(item);
+        expect(verified, verified.errors.join("\n")).toMatchObject({
           valid: true,
           checks: ["independent-solution", "native-rubric"],
         });

@@ -1,3 +1,7 @@
 import { missingPowerReading } from "./missingPowerReading";
+import { primeCover } from "./primeCover";
 
-export const m1WrittenPhase2SeventeenthPrimesFamilies = [missingPowerReading];
+export const m1WrittenPhase2SeventeenthPrimesFamilies = [
+  missingPowerReading,
+  primeCover,
+];
