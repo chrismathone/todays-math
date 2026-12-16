@@ -208,7 +208,7 @@ async function bankPage(unitId: string, review = false, offset = 0) {
     bankPageSize,
     new Map(),
   )!;
-  return bindPrismaPglite(pg).query(sql.text, sql.values);
+  return bindPrismaPglite(pg).query<{ id: string }>(sql.text, sql.values);
 }
 
 const stockManifest = process.env.WRITTEN_STOCK_ADOPTION_MANIFEST;
