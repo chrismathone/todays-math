@@ -61,6 +61,33 @@ function checkPrimeCover(content: string, answer: string) {
   expect(printed.slice(1 + optimal.length).map(Number)).toEqual(primes);
 }
 
+function countWithMultiplicity(value: number): number {
+  if (value === 1) return 0;
+  for (let divisor = 2; divisor <= value; divisor++) {
+    if (value % divisor === 0)
+      return 1 + countWithMultiplicity(value / divisor);
+  }
+  throw new Error("Expected a positive integer");
+}
+
+function checkBalancedPairs(content: string, answer: string) {
+  const [factorization] = expressions(content);
+  const powers = [...factorization.matchAll(/(\d+)\^\{(\d+)\}/gu)];
+  expect(powers).toHaveLength(3);
+  const n = powers.reduce(
+    (value, [, prime, exponent]) => value * Number(prime) ** Number(exponent),
+    1,
+  );
+  const pairs = [];
+  for (let x = 1; x * x <= n; x++) {
+    const y = n / x;
+    if (!Number.isInteger(y)) continue;
+    if (countWithMultiplicity(x) === countWithMultiplicity(y))
+      pairs.push(`(${x},${y})`);
+  }
+  expect(expressions(answer)).toEqual([...pairs, String(pairs.length)]);
+}
+
 describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
   const concepts = new Map(
     getConceptBlankCoreGradeBank("중1").concepts.map((concept) => [
@@ -85,6 +112,11 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
       prerequisites: ["m1-01-01-c1", "m1-01-01-c2"],
       check: checkPrimeCover,
     },
+    "reasoning-m1-phase2-balanced-factor-pairs": {
+      targets: ["m1-01-02-c5"],
+      prerequisites: ["m1-01-02-c4", "m1-01-01-c6"],
+      check: checkBalancedPairs,
+    },
   };
   for (const author of authors) {
     it(`checks every printed case, concept and native criterion for ${author.id}`, () => {
@@ -94,8 +126,10 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
       expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
       expect(targets[author.id]).toEqual(anchor.targets);
       expect(author.prerequisites).toEqual(anchor.prerequisites);
-      for (const id of [...anchor.targets, ...anchor.prerequisites])
-        expect(concepts.get(id)).toBe("소수와 거듭제곱");
+      for (const id of anchor.targets)
+        expect(concepts.get(id)).toBe(author.section);
+      for (const id of anchor.prerequisites)
+        expect(concepts.has(id)).toBe(true);
 
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
