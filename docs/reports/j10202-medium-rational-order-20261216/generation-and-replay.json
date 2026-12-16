@@ -1,0 +1,427 @@
+{
+  "base": "7abdb6909",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "4b568d86a392e485da00ef4530552cb4fa42f4f9ca0d50cae6b997148b07ab61",
+      "bytes": 248070
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "905f8d1ad3b3cbee789825b7bdde8c9f4d5e2f4e3c9c29a55331d248968e2980",
+      "bytes": 249030
+    },
+    "reviewedStock": {
+      "count": 569,
+      "sha256": "b214a4d400a5ea6efd3d20fe172f51e4ffb54e5fdee0cffb1d2297fb6f6d96a6",
+      "bytes": 190049
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "337c579b187ea1a15a3117fecf4c99eee1d928a21aa2a691b00860d19f503afa",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "e702992af410a7b0fb23bd22ae84dd16fdadba0ea1e7fa4ccd09bd7e07193f8f",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "3d16204b1d7d7d3a167185c03da3d6d20c424613e34cef97a6e493dcefe573c9",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "db1579b0ec9116c6072f41ee221543f88b5385a6349687b52bac0e05b3c0fcc8",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "31f272d4dafcc9067b5fa8c1acb2d42aae9d882b092eedefd70497bf05eab868",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "d0aa9aa62962b90d6667459b7fb5ddf1c021223310a7eb6ef00f5e10428da59c",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "66543a27235ad9e634ea69a87e6b38c2ea072d6cdb4bf94913cdd4f18a9786d2",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "c4c1f2a0a8fff39bbb420344252c44bb6f2e38b66343bb26840f3dc016e2a472",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "4bb86cb51cfd80276cbde667db2f1af30914142896d9f793e627afe6f85119df",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "64ca9abb3ead600a3579a56543712e814c1fb18c540ceb10ab55a329285842f4",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "fa10f428527a5dcf21c9e452eabaf3a80cc3a80c55bea910e25693b2d4fa4ac0",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "a831f94294278901e92e02f6cc1147f1692f7865a845eb51b96f3bf74e0f95ca",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "399f3a781b7bced1df0884eaf2921abfb4ef1c11f5ec18aac3103873185f3349",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "c74ea9b6f21794b3be9620f67c47c6db267e73ca9f8325abadcb16015e0ca0da",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "21e03ec14c37b601224d4435299e00c83f950f240d65f68106037ad5447bfc71",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "354580699a52f0624d38d5fc197e0f08c748279c56161a40b35b928f4df25078",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "6d223226af31df000642bca4e56b8369d7bbac5df142146de356832e242401ab",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "ec05840dab417528b44e13c4e028f1915e672855c509b3056642872becf4ce78",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "86f62861348a5e3290ace58d9075d108b092db2068ce98f7621a7bbae11b4249",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "4699b4df6993e8b0d11c03767d4f7a2fd27973dbe67cebf478c15ff5011dcc55",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "c52501c13abea996b3222ae3a322741238a1a36a0ef925a44438bcb08a284c09",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "936bb56361abe5719bcf0caf9a235968f706d04f29d50e76449bce8fe196bc1b",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "733a7e678dc1c7bb260128dd88eeef8b313a1277dbd318eb270cf33b1b4a3c6d",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "9451fa0fdaee9b44ee51e5181caf9ba03e5bb09c6d3e9c5e726b9fd4cf82309e",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "legacy:mid:1-1|정수와 유리수|95X": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "0c6dbf946a9eea50c997de98e80f05e9d60c1de1ace4ed424c6605680af586d0",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "55ff756369260cb3ae3c2f9170ebb35dbcc99b117d7399c574235e9c0bc51d16",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "6d4f825409bf74c227e7c4f157692fc420373469953c88bcd465dd930a741544",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "758f23f380c018f2ccd9e4f483ff9b1151677fda1ee5f092802e09b9299217f1",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "16bb6e8f8422ffc80197a7e6290c8521dd97d4527d12cbf308f7eeb513529953",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "da02c9939990cc6203bbafc0a1b8badc31a7606377049baadee0e0c23eb444e6",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "f70aca8d422e0ab5b39895b7a7c4c8bf4c97d50fa84ecd3e29db714ad131d1c4",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "59da3630a16166b49f98bd7263670b8367d95d000cd9282875553673e4067d51",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "e1dfb430c353fdae48347e3b26732b239712594a4075743089ea205f5a7ea82f",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "523476b1ea33b1c2fe0d420a1b413fa8e94ff22c4991ef013a5995265347cf9c",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "00a348759b4185d90440cb7221bf00b4971d384aa3cd04970c26b6815eec6eab",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "0625e9bb9481aebffe78a133441afd337a1ec9831a4bb265ed4ea1256a644272",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "023315c4ee9951a55e0db1b418a7065cf29568a4f009bdec851c55032130ecfd",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "ccfa355eab0eae6db32e57c85783f49dd6a5bdad1bfada526edf59d2d9520cbc",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "ffc04a8c313080dc4c895899aa86c5e68028bd0c5cc741c4c5d1472bec275725",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "52f85ac6affb46157f2c6ed24f39305f07a7aa788895ea40a28c5e06b7280ffa",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "c435b1e53892bcde50a3c61c8150bdcc260988fb13a6fcdd25ee87a22b910507",
+          "familyCounts": {
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 4,
+            "mcq:중1:first-stop-before-opposite-and-step": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "6169a09638953ad330afd83ac68c4aa0091c435cde7915894fd3c9bc8dd36f69",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "b352ebaaf0bb5855a4f84d6f03d52ce6aec2529931f35cf431867c619cfebb03",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "4d96a96f41be6475d350a6dfaebd2d8c6b78f3b7d70b98a0bb0c286d804fd93a",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "4db621228418ea80e3f6cebbce91d1bd90f457d13cf400bee6c2b3cf93cf13b3",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "1dfc45cef784942581fe2d497802a4e044ae40449b678068b53daaa47b92940d",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "a4938f0e4764d183dc08965464bc08d3967bb0a86b8042c30b78a771ac691c1c",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "fd546b19db071f0456548c0539288ef900a44b1f31d658fa184cdee082715b1e",
+          "familyCounts": {
+            "mcq:중1:first-stop-before-opposite-and-step": 4,
+            "mcq:중1:retain-negative-with-increasing-magnitudes": 3,
+            "legacy:mid:1-1|정수와 유리수|95X": 3
+          }
+        }
+      }
+    }
+  }
+}

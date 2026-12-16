@@ -1,0 +1,215 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+      "answer": 9,
+      "strictBounds": [
+        "-19/8",
+        "0"
+      ],
+      "paths": [
+        {
+          "start": "-5/8",
+          "order": [
+            "원점 반대쪽",
+            "오른쪽 이동"
+          ],
+          "firstReading": "5/8",
+          "firstNumerator": 5,
+          "rightwardSteps": 14,
+          "finalReading": "19/8"
+        },
+        {
+          "start": "-5/8",
+          "order": [
+            "오른쪽 이동",
+            "원점 반대쪽"
+          ],
+          "firstReading": "9/8",
+          "firstNumerator": 9,
+          "rightwardSteps": 14,
+          "finalReading": "-9/8"
+        },
+        {
+          "start": "5/8",
+          "order": [
+            "원점 반대쪽",
+            "오른쪽 이동"
+          ],
+          "firstReading": "-5/8",
+          "firstNumerator": -5,
+          "rightwardSteps": 14,
+          "finalReading": "9/8"
+        },
+        {
+          "start": "5/8",
+          "order": [
+            "오른쪽 이동",
+            "원점 반대쪽"
+          ],
+          "firstReading": "19/8",
+          "firstNumerator": 19,
+          "rightwardSteps": 14,
+          "finalReading": "-19/8"
+        }
+      ],
+      "counterexamples": {
+        "withoutLowerBound": {
+          "start": "5/8",
+          "order": [
+            "오른쪽 이동",
+            "원점 반대쪽"
+          ],
+          "firstReading": "19/8",
+          "firstNumerator": 19,
+          "rightwardSteps": 14,
+          "finalReading": "-19/8"
+        },
+        "withoutUpperBound": {
+          "start": "-5/8",
+          "order": [
+            "원점 반대쪽",
+            "오른쪽 이동"
+          ],
+          "firstReading": "5/8",
+          "firstNumerator": 5,
+          "rightwardSteps": 14,
+          "finalReading": "19/8"
+        },
+        "includingBoundary": {
+          "start": "5/8",
+          "order": [
+            "오른쪽 이동",
+            "원점 반대쪽"
+          ],
+          "firstReading": "19/8",
+          "firstNumerator": 19,
+          "rightwardSteps": 14,
+          "finalReading": "-19/8"
+        },
+        "withoutStartMagnitude": {
+          "start": "-1/8",
+          "order": [
+            "오른쪽 이동",
+            "원점 반대쪽"
+          ],
+          "firstReading": "13/8",
+          "firstNumerator": 13,
+          "rightwardSteps": 14,
+          "finalReading": "-13/8"
+        },
+        "withoutSpecifiedStepCount": {
+          "start": "5/8",
+          "order": [
+            "원점 반대쪽",
+            "오른쪽 이동"
+          ],
+          "firstReading": "-5/8",
+          "firstNumerator": -5,
+          "rightwardSteps": 1,
+          "finalReading": "-1/2"
+        },
+        "withoutTwoOperations": {
+          "order": [
+            "원점 반대쪽"
+          ],
+          "start": "5/8",
+          "firstNumerator": -5,
+          "finalReading": "-5/8"
+        }
+      },
+      "distractors": {
+        "①": "-5/8에서 원점 반대쪽부터 하면 첫 위치는 맞지만 도착 위치는 19/8이므로 범위를 벗어남",
+        "③": "5/8에서 오른쪽 이동부터 하면 첫 위치는 맞지만 도착 위치는 -19/8이므로 범위를 벗어남",
+        "④": "5/8에서 원점 반대쪽부터 하면 첫 위치는 맞지만 도착 위치는 9/8이므로 범위를 벗어남",
+        "⑤": "출발 위치를 0으로 놓고 오른쪽 이동 칸 수를 바로 답으로 씀"
+      }
+    },
+    {
+      "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+      "answer": 6,
+      "subsetsChecked": 2048,
+      "kept": [
+        "-7/8",
+        "1",
+        "11/8",
+        "7/4",
+        "9/4"
+      ],
+      "counterexamples": {
+        "withoutNegative": [
+          "0",
+          "1/8",
+          "1/4",
+          "7/8",
+          "1",
+          "11/8",
+          "7/4",
+          "9/4"
+        ],
+        "withoutAbsoluteOrder": [
+          "-15/8",
+          "-5/4",
+          "-7/8",
+          "0",
+          "1/8",
+          "1/4",
+          "7/8",
+          "1",
+          "11/8",
+          "7/4",
+          "9/4"
+        ],
+        "withoutSignedOrder": [
+          "0",
+          "1/8",
+          "1/4",
+          "7/8",
+          "1",
+          "-5/4",
+          "11/8",
+          "7/4",
+          "-15/8",
+          "9/4"
+        ],
+        "allowingEquality": [
+          "-7/8",
+          "7/8",
+          "1",
+          "11/8",
+          "7/4",
+          "9/4"
+        ]
+      },
+      "distractors": {
+        "①": "음수 한 장만 남기고 함께 둘 수 있는 양수도 모두 뺌",
+        "②": "절댓값이 가장 큰 음수를 남김",
+        "③": "음수를 남기는 조건을 무시함",
+        "④": "절댓값이 같은 음수와 양수도 함께 남김"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 192,
+    "new-balanced": 168
+  },
+  "manifestDigest": "e0051eb7d441eb70c9e51ccd1094830e57b17f2702c175fc2b5ad5bf1b315ddc",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-7b3ca6b5da5a088321d478d6a96e6d798301f234d8917b8cef9fc6c7d937490b",
+      "candidateDigest": "444b518bc6c7497197d34a6550ed42cdcfe6a5e343087e4c1d75a47b52160fef",
+      "proofDigest": "67fd4921723335a2a26c65f4998c8f8c96d9e08e41b09a3f12c8a41f2956025c"
+    },
+    {
+      "id": "mcq-stock-c6fa300d83b42dc44271d18d63221a32845e65dda7742e09a471ff6b8477da30",
+      "candidateDigest": "84c6e885c7e2987a538824db6ae9eb85dfd70b8ebdf19338e2d0f7b5155079cd",
+      "proofDigest": "7e632a64d7a20f6fc4ccaea4801d9346a576095c1352f1b04d7d7e03f85109d9"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "77542ad01cb9f55247c9cad813495499ee15edea7d486ba841bda0feeae60d3f",
+  "separateRequestDigests": [
+    "24145b3a5009648b325c1de2b5f591bab94d4e852e3e28eea041bf5f6a586468",
+    "f362c6e13db3d587a23e209571252cb3807f5c8bff2a5dd498c3cd6dc873a944"
+  ]
+}
