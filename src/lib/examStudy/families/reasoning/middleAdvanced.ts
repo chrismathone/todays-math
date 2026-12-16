@@ -77,6 +77,7 @@ export { m2WrittenPhase2FourteenthFoundationsFamilies } from "./m2WrittenPhase2F
 export { m2WrittenPhase2FifteenthGeometryFamilies } from "./m2WrittenPhase2FifteenthGeometry";
 export { m2WrittenPhase2FifteenthRatiosFamilies } from "./m2WrittenPhase2FifteenthRatios";
 export { m1WrittenPhase2SixteenthDivisibilityFamilies } from "./m1WrittenPhase2SixteenthDivisibility";
+export { m1WrittenPhase2SeventeenthPrimesFamilies } from "./m1WrittenPhase2SeventeenthPrimes";
 export { m2WrittenPhase2EleventhFunctionsFamilies } from "./m2WrittenPhase2EleventhFunctions";
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
 
