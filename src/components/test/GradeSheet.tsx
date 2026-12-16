@@ -80,7 +80,13 @@ async function readError(res: Response): Promise<string> {
   return body?.error?.message ?? "채점을 저장하지 못했습니다.";
 }
 
-export function GradeSheet({ testId }: { testId: string }) {
+export function GradeSheet({
+  testId,
+  retryResultId,
+}: {
+  testId: string;
+  retryResultId?: string;
+}) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [marks, setMarks] = useState<Record<string, Marking>>({});
   const [saving, setSaving] = useState(false);
@@ -495,7 +501,9 @@ export function GradeSheet({ testId }: { testId: string }) {
       ) : null}
       {students.length > 0 ? (
         <SavedRetryPanel
+          key={retryResultId ?? testId}
           sheet={state.sheet}
+          retryResultId={retryResultId}
           blockedStudentIds={blockedStudentIds}
           onOutputChange={setRetryOutput}
         />

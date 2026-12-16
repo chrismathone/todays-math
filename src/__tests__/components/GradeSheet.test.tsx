@@ -28,6 +28,7 @@ import userEvent from "@testing-library/user-event";
 
 import { GradeSheet } from "@/components/test/GradeSheet";
 import { server } from "@/mocks/server";
+import { textbookRetrySheet } from "@/mocks/textbookRetryFixture";
 
 const TEST_ID = "90000000-0000-4000-8000-000000000050";
 const S = [
@@ -500,6 +501,44 @@ describe("채점 입력 A안 — 표(학생 × 문항)", () => {
     expect(status).toHaveTextContent("김하윤");
     expect(status).not.toHaveTextContent("이서준");
   });
+
+  it.each([true, false])(
+    "복습 링크로 현재 채점만 미리 선택한다 (%s)",
+    async (current) => {
+      const fixture = textbookRetrySheet();
+      const { testId, students } = fixture.data;
+      const student = students[4]!;
+      const retryResultId = current
+        ? student.latest!.testResultId
+        : "90000000-0000-4000-8000-000000000999";
+      server.use(
+        http.get(`/api/tests/${testId}/grade`, () =>
+          HttpResponse.json(fixture),
+        ),
+      );
+      render(<GradeSheet testId={testId} retryResultId={retryResultId} />);
+
+      const panel = await screen.findByRole("region", {
+        name: "저장된 오답 복습",
+      });
+      expect(panel).toHaveAttribute("id", "saved-retry");
+      expect(within(panel).getByLabelText("복습할 학생")).toHaveValue(
+        current ? student.studentId : "",
+      );
+      if (current) {
+        expect(
+          within(panel).getByRole("radio", { name: /쌍둥이 유형/ }),
+        ).toBeEnabled();
+        expect(
+          within(panel).getByRole("radio", { name: /쌍둥이 숫자/ }),
+        ).toBeEnabled();
+      } else {
+        expect(
+          within(panel).getByText(/연결된 채점 기록을 찾을 수 없어요/),
+        ).toBeVisible();
+      }
+    },
+  );
 
   it("대상 학생이 없으면 표 대신 까닭을 적는다", async () => {
     server.use(

@@ -60,15 +60,27 @@ const twinOptions = [
 
 export default function SavedRetryPanel({
   sheet,
+  retryResultId,
   blockedStudentIds,
   onOutputChange,
 }: {
   sheet: GradeSheetResponse["data"];
+  retryResultId?: string;
   blockedStudentIds: Set<string>;
   onOutputChange: (output: boolean) => void;
 }) {
-  const [studentId, setStudentId] = useState("");
+  const [studentId, setStudentId] = useState(
+    () =>
+      (retryResultId &&
+        sheet.students.find((row) => row.latest?.testResultId === retryResultId)
+          ?.studentId) ||
+      "",
+  );
   const [output, setOutput] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (retryResultId) panelRef.current?.scrollIntoView?.({ block: "start" });
+  }, [retryResultId]);
   const student = sheet.students.find((row) => row.studentId === studentId);
   const changeOutput = useCallback(
     (value: boolean) => {
@@ -79,6 +91,8 @@ export default function SavedRetryPanel({
   );
   return (
     <section
+      id="saved-retry"
+      ref={panelRef}
       className={s.panel}
       aria-label="저장된 오답 복습"
       data-output={output}
@@ -116,7 +130,9 @@ export default function SavedRetryPanel({
         />
       ) : (
         <p className={s.hint}>
-          학생을 선택하면 저장된 채점 상태를 확인할 수 있습니다.
+          {retryResultId
+            ? "연결된 채점 기록을 찾을 수 없어요. 복습할 학생을 선택해 주세요."
+            : "학생을 선택하면 저장된 채점 상태를 확인할 수 있습니다."}
         </p>
       )}
     </section>
