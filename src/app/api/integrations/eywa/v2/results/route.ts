@@ -14,7 +14,12 @@ async function get(request: Request) {
     if (params.get("bindingId") !== binding.id)
       throw new EywaAccessError("binding_mismatch");
     return Response.json(
-      await resultDays(binding.id, params.get("from"), params.get("to")),
+      await resultDays(
+        binding.id,
+        params.get("from"),
+        params.get("to"),
+        params.get("diagnostics") === "1",
+      ),
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

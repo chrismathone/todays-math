@@ -39,8 +39,10 @@
  */
 import type { Difficulty } from "@/contracts/difficulty";
 import type { ProblemSource } from "@/contracts/common.contract";
+import type { RetryTwinMode } from "@/contracts/retry.contract";
 
 import { familyIdOf } from "./familyKey";
+import { planTwinRetry } from "./planTwinRetry";
 import { createSeededRandom } from "./seededRandom";
 import {
   parseTextbookSlotExternalId,
@@ -66,6 +68,13 @@ export interface RetryCandidate {
   pool?: string;
   reviewStatus?: string;
   answer?: string;
+  content?: string;
+  questionType?: string | null;
+  problemType?: string;
+  questionGroupKey?: string | null;
+  figureSvg?: string | null;
+  figureUrls?: string[];
+  choiceFigureIndex?: number[];
 }
 
 /** 이 자리가 **왜** 이 문항인가. 화면이 그대로 보여 준다. */
@@ -88,12 +97,14 @@ export interface PlanRetryArgs {
   wrong: readonly RetryCandidate[];
   /** 형제를 찾을 후보 풀. `wrong` 자신이 들어 있어도 된다. */
   pool: readonly RetryCandidate[];
-  /** 전체 자리 상한. 생략하면 교과서 오답당 2, 그 외 오답당 1을 요청한다. */
+  /** 기존 복습의 전체 자리 상한. 생략하면 교과서 오답당 2, 그 외 오답당 1이다. */
   count?: number;
   /** 결정론 — 같은 씨앗이면 같은 형제가 나온다. */
   seed: string;
   /** 형제에서 뺄 문항 id — 지난 복습지와 겹치지 않게 하는 용도. */
   excludeIds?: readonly string[];
+  twinMode?: RetryTwinMode;
+  excludeQuestionGroupKeys?: readonly string[];
 }
 
 export interface PlanRetryResult {
@@ -137,6 +148,7 @@ export function retryRequestedCount(wrong: readonly RetryCandidate[]): number {
 }
 
 export function planRetry(args: PlanRetryArgs): PlanRetryResult {
+  if (args.twinMode) return planTwinRetry(args, args.twinMode);
   const { wrong, pool, seed } = args;
   const count = args.count ?? retryRequestedCount(wrong);
   const excluded = new Set(args.excludeIds ?? []);

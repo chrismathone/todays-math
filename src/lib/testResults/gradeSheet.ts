@@ -44,6 +44,11 @@ import { gradeMarks } from "@/lib/testResults/gradeMarks";
 import { rollupScores } from "@/lib/testResults/scoreRollup";
 import { contentOf } from "@/lib/tests/testProblemContent";
 import { hydrateTestSnapshots } from "@/lib/tests/loadSnapshotAssets";
+import {
+  captureQuestionFacts,
+  diagnosticProblemInclude,
+  snapshotQuestionDiagnostics,
+} from "./questionDiagnostics";
 
 /** 이름을 나열할 때 쓰는 구분자 — 화면 문구(`SaveBar`)와 같다. */
 const NAME_JOIN = " · ";
@@ -69,16 +74,25 @@ async function loadRoster(test: { classId: string; studentId: string | null }) {
   });
 }
 
-async function loadProblems(testId: string) {
+async function loadProblems(testId: string, forGrading = false) {
   const rows = await db.testProblem.findMany({
     where: { testId },
-    include: { problem: true, snapshot: true },
+    include: {
+      problem: forGrading ? { include: diagnosticProblemInclude } : true,
+      snapshot: true,
+    },
     orderBy: { orderIndex: "asc" },
   });
-  return (await hydrateTestSnapshots(rows)).map((row) => ({
-    ...row,
-    problem: contentOf(row),
-  }));
+  return (await hydrateTestSnapshots(rows)).map((row) => {
+    const problem = contentOf(row);
+    return {
+      ...row,
+      problem,
+      facts: forGrading
+        ? captureQuestionFacts(row.orderIndex, row.problem, problem)
+        : null,
+    };
+  });
 }
 
 // ─────────────────────────────────────────────
@@ -186,7 +200,7 @@ export async function saveGradingMarks(
 
   const [roster, testProblems] = await Promise.all([
     loadRoster(owned.data),
-    loadProblems(testId),
+    loadProblems(testId, true),
   ]);
   const rosterIds = new Set(roster.map((s) => s.id));
 
@@ -249,6 +263,7 @@ export async function saveGradingMarks(
     sequence: tp.orderIndex,
   }));
 
+  const questionFacts = testProblems.map((row) => row.facts);
   const byStudent = new Map(
     input.entries.map((e) => [e.studentId, e] as const),
   );
@@ -306,6 +321,10 @@ export async function saveGradingMarks(
           sequence: g.sequence,
         })),
       });
+      const questionDiagnostics = snapshotQuestionDiagnostics(
+        questionFacts,
+        row.graded,
+      );
       await tx.analysisReport.create({
         data: {
           testResultId: testResult.id,
@@ -314,6 +333,7 @@ export async function saveGradingMarks(
           unitScores,
           difficultyDistribution,
           recommendedUnits,
+          ...(questionDiagnostics && { questionDiagnostics }),
         },
       });
     }

@@ -14,6 +14,7 @@ import type { SessionUser } from "@/lib/session";
 import {
   findRetryCandidates,
   RETRY_CANDIDATE_SELECT,
+  RETRY_TWIN_CANDIDATE_SELECT,
   serializeRetryCandidate,
   serializeRetryProblem,
 } from "./retryCandidates";
@@ -80,7 +81,9 @@ export async function planTestRetry(
         where: {
           AND: [generalBankWhere("selected"), { id: { in: [...wrongIds] } }],
         },
-        select: RETRY_CANDIDATE_SELECT,
+        select: input.twinMode
+          ? RETRY_TWIN_CANDIDATE_SELECT
+          : RETRY_CANDIDATE_SELECT,
       })
     : [];
   const originalsById = new Map(originalRows.map((row) => [row.id, row]));
@@ -94,6 +97,7 @@ export async function planTestRetry(
     .filter((p) => wrongIds.has(p.problemId))
     .map((p) => serializeRetryCandidate(originalsById.get(p.problemId)!));
   if (
+    !input.twinMode &&
     wrong.some((p) => p.source === "school_textbook") &&
     input.count !== undefined &&
     input.count < retryRequestedCount(wrong)
@@ -103,13 +107,33 @@ export async function planTestRetry(
       "교과서 오답마다 변형 두 문항이 필요합니다. 문항 수를 줄일 수 없습니다.",
       422,
     );
-  const pool = await findRetryCandidates(wrong);
+  const excludeIds = input.twinMode
+    ? [...new Set([...testIds, ...input.excludeIds])]
+    : input.excludeIds;
+  const [pool, excludedGroups] = await Promise.all([
+    findRetryCandidates(wrong, input.twinMode),
+    input.twinMode && wrong.length && excludeIds.length
+      ? db.problem.findMany({
+          where: {
+            AND: [
+              generalBankWhere("selected"),
+              { id: { in: excludeIds }, questionGroupKey: { not: null } },
+            ],
+          },
+          select: { questionGroupKey: true },
+        })
+      : [],
+  ]);
   const args = {
     wrong,
     pool,
     count: input.count,
     seed: input.seed ?? `${testId}:${result.id}`,
-    excludeIds: input.excludeIds,
+    excludeIds,
+    twinMode: input.twinMode,
+    excludeQuestionGroupKeys: excludedGroups.flatMap((row) =>
+      row.questionGroupKey ? [row.questionGroupKey] : [],
+    ),
   };
   let plan = planRetry(args);
 
@@ -141,6 +165,7 @@ export async function planTestRetry(
       testResultId: result.id,
       wrongProblemIds: wrong.map((p) => p.id),
       requestedCount: plan.requestedCount,
+      ...(input.twinMode && { twinMode: input.twinMode }),
       picked: plan.picked.map((seat) => ({
         ...seat,
         problem: serializeRetryProblem(rowsById.get(seat.problem.id)!),

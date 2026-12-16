@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import dynamic from "next/dynamic";
 import type {
   GradeSheetResponse,
@@ -17,10 +24,12 @@ import {
 } from "@/components/unified/print/types";
 import {
   fetchSavedRetry,
+  RETRY_TWIN_LABELS,
   retryGroups,
   retryWorksheetProblems,
   type RetryGroup,
   type RetryPlan,
+  type RetryTwinMode,
 } from "./retryClient";
 import s from "./SavedRetryPanel.module.css";
 
@@ -31,18 +40,47 @@ const WorksheetEditor = dynamic(
   },
 );
 const noop = () => {};
+const twinOptions = [
+  {
+    mode: undefined,
+    label: "기본 복습",
+    description: "기존 복습 기준으로 출제",
+  },
+  {
+    mode: "method",
+    label: RETRY_TWIN_LABELS.method,
+    description: "같은 풀이 방식으로 푸는 다른 문제",
+  },
+  {
+    mode: "numbers",
+    label: RETRY_TWIN_LABELS.numbers,
+    description: "문제는 같고 숫자만 바뀐 문제",
+  },
+] as const;
 
 export default function SavedRetryPanel({
   sheet,
+  retryResultId,
   blockedStudentIds,
   onOutputChange,
 }: {
   sheet: GradeSheetResponse["data"];
+  retryResultId?: string;
   blockedStudentIds: Set<string>;
   onOutputChange: (output: boolean) => void;
 }) {
-  const [studentId, setStudentId] = useState("");
+  const [studentId, setStudentId] = useState(
+    () =>
+      (retryResultId &&
+        sheet.students.find((row) => row.latest?.testResultId === retryResultId)
+          ?.studentId) ||
+      "",
+  );
   const [output, setOutput] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (retryResultId) panelRef.current?.scrollIntoView?.({ block: "start" });
+  }, [retryResultId]);
   const student = sheet.students.find((row) => row.studentId === studentId);
   const changeOutput = useCallback(
     (value: boolean) => {
@@ -53,16 +91,15 @@ export default function SavedRetryPanel({
   );
   return (
     <section
+      id="saved-retry"
+      ref={panelRef}
       className={s.panel}
       aria-label="저장된 오답 복습"
       data-output={output}
     >
       <div hidden={output} className={s.selection}>
         <h2>오답 복습</h2>
-        <p>
-          저장된 채점을 선택해 교과서 원문마다 지정된 검토 완료 변형 두 문항을
-          확인합니다.
-        </p>
+        <p>저장된 오답으로 복습지를 만듭니다.</p>
         <label htmlFor="retry-student">복습할 학생</label>
         <select
           id="retry-student"
@@ -93,7 +130,9 @@ export default function SavedRetryPanel({
         />
       ) : (
         <p className={s.hint}>
-          학생을 선택하면 저장된 채점 상태를 확인할 수 있습니다.
+          {retryResultId
+            ? "연결된 채점 기록을 찾을 수 없어요. 복습할 학생을 선택해 주세요."
+            : "학생을 선택하면 저장된 채점 상태를 확인할 수 있습니다."}
         </p>
       )}
     </section>
@@ -118,6 +157,9 @@ function StudentRetry({
     | { status: "error"; message: string }
     | { status: "ready"; plan: RetryPlan; groups: RetryGroup[] }
   >({ status: "idle" });
+  const modeGroupId = useId();
+  const [twinMode, setTwinMode] = useState<RetryTwinMode>();
+  const twinLabel = twinMode ? RETRY_TWIN_LABELS[twinMode] : "기본 복습";
   const [title, setTitle] = useState(`${student.name} · 오답 복습`);
   const [options, setOptions] = useState<PrintOptions>(() => ({
     ...DEFAULT_PRINT_OPTIONS,
@@ -165,13 +207,24 @@ function StudentRetry({
     () => (groups ? retryWorksheetProblems(groups) : []),
     [groups],
   );
-  const complete =
+  const canOutput =
     state.status === "ready" &&
-    state.plan.shortfall === 0 &&
     selected.length > 0 &&
-    state.groups.every(
-      (group) => !group.textbook || group.seats.every(Boolean),
+    (twinMode !== undefined ||
+      (state.plan.shortfall === 0 &&
+        state.groups.every(
+          (group) => !group.textbook || group.seats.every(Boolean),
+        )));
+
+  function selectMode(mode?: RetryTwinMode) {
+    if (mode === twinMode) return;
+    controller.current?.abort();
+    setTwinMode(mode);
+    setState({ status: "idle" });
+    setTitle(
+      `${student.name} · ${mode ? RETRY_TWIN_LABELS[mode] : "오답 복습"}`,
     );
+  }
 
   async function load() {
     if (reason || state.status === "loading") return;
@@ -180,7 +233,12 @@ function StudentRetry({
     controller.current = request;
     setState({ status: "loading" });
     try {
-      const plan = await fetchSavedRetry(sheet.testId, student, request.signal);
+      const plan = await fetchSavedRetry(
+        sheet.testId,
+        student,
+        request.signal,
+        twinMode,
+      );
       const nextGroups = retryGroups(plan, sheet.problems);
       if (!request.signal.aborted)
         setState({ status: "ready", plan, groups: nextGroups });
@@ -197,9 +255,14 @@ function StudentRetry({
   }
 
   async function beforeOutput() {
-    if (!complete || reason || state.status !== "ready")
-      throw new Error("완전한 복습 구성을 다시 확인해 주세요.");
-    const current = await fetchSavedRetry(sheet.testId, student);
+    if (!canOutput || reason || state.status !== "ready")
+      throw new Error("복습 구성을 다시 확인해 주세요.");
+    const current = await fetchSavedRetry(
+      sheet.testId,
+      student,
+      undefined,
+      twinMode,
+    );
     retryGroups(current, sheet.problems);
     if (JSON.stringify(current) !== JSON.stringify(state.plan))
       throw new Error(
@@ -233,6 +296,10 @@ function StudentRetry({
             <p className={s.outputNotice}>
               {student.name} · {sheet.className} · {sheet.testDate} 채점 · 오답{" "}
               {state.plan.wrongProblemIds.length}개 → 복습 {selected.length}문항
+              {twinMode && ` · ${twinLabel}`}
+              {twinMode &&
+                state.plan.shortfall > 0 &&
+                ` · 부족 ${state.plan.shortfall}문항`}
             </p>
           }
           beforeOutput={beforeOutput}
@@ -273,6 +340,25 @@ function StudentRetry({
         {reason ??
           `${student.name} · ${new Date(student.latest!.takenAt).toLocaleString("ko-KR")} 저장 · 오답 ${student.latest!.wrongProblemIds.length}개`}
       </p>
+      <fieldset className={s.modes} disabled={Boolean(reason)}>
+        <legend>복습 출제 방식</legend>
+        <div className={s.modeOptions}>
+          {twinOptions.map(({ mode, label, description }) => (
+            <label key={label} className={s.mode}>
+              <input
+                type="radio"
+                name={modeGroupId}
+                checked={mode === twinMode}
+                onChange={() => selectMode(mode)}
+              />
+              <span>
+                <strong>{label}</strong>
+                <small>{description}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <button
         type="button"
         ref={loadButton}
@@ -282,9 +368,11 @@ function StudentRetry({
       >
         {state.status === "loading"
           ? "복습 문항을 불러오는 중…"
-          : state.status === "idle"
-            ? "저장된 오답으로 복습 문항 보기"
-            : "복습 문항 다시 불러오기"}
+          : twinMode
+            ? `${twinLabel} 출제`
+            : state.status === "idle"
+              ? "저장된 오답으로 복습 문항 보기"
+              : "복습 문항 다시 불러오기"}
       </button>
       {state.status === "error" ? (
         <p role="alert" className={s.error}>
@@ -299,8 +387,14 @@ function StudentRetry({
           </p>
           {state.plan.shortfall > 0 ? (
             <p className={s.warning}>
-              복습 문항 {state.plan.shortfall}개가 부족합니다. 두 변형이 모두
-              준비되지 않은 교과서 원문은 출력할 수 없습니다.
+              {twinMode
+                ? [
+                    `${twinLabel} ${state.plan.shortfall}문항이 부족합니다.`,
+                    selected.length
+                      ? "확인된 문항으로 복습지를 만들 수 있습니다."
+                      : "출력할 문항이 없습니다.",
+                  ].join(" ")
+                : `복습 문항 ${state.plan.shortfall}개가 부족합니다. 두 변형이 모두 준비되지 않은 교과서 원문은 출력할 수 없습니다.`}
             </p>
           ) : null}
           {state.plan.foldedWrong > 0 ? (
@@ -323,9 +417,11 @@ function StudentRetry({
                       : s.hint
                   }
                 >
-                  {group.textbook
-                    ? `검토 완료 변형 ${group.seats.filter(Boolean).length} / 2문항`
-                    : "일반 오답 복습"}
+                  {twinMode
+                    ? `${twinLabel} ${group.seats.filter(Boolean).length} / 1문항`
+                    : group.textbook
+                      ? `검토 완료 변형 ${group.seats.filter(Boolean).length} / 2문항`
+                      : "일반 오답 복습"}
                 </p>
                 <div className={s.pair}>
                   {group.seats.map((seat, index) => (
@@ -334,7 +430,9 @@ function StudentRetry({
                       aria-label={`원문 ${group.original.no}번 ${group.textbook ? "변형" : "복습"} ${index + 1}`}
                     >
                       <h4>
-                        {group.textbook ? "변형" : "복습"} {index + 1}
+                        {twinMode
+                          ? twinLabel
+                          : `${group.textbook ? "변형" : "복습"} ${index + 1}`}
                       </h4>
                       {seat ? (
                         <>
@@ -372,7 +470,9 @@ function StudentRetry({
                         </>
                       ) : (
                         <p className={s.warning}>
-                          이 슬롯의 검토 완료 변형이 없습니다.
+                          {twinMode
+                            ? "이 원문의 조건을 만족하는 쌍둥이 문항이 없습니다."
+                            : "이 슬롯의 검토 완료 변형이 없습니다."}
                         </p>
                       )}
                     </article>
@@ -390,12 +490,12 @@ function StudentRetry({
           <button
             type="button"
             className={s.primary}
-            disabled={!complete}
+            disabled={!canOutput}
             onClick={() => onOutputChange(true)}
           >
             양식 구성 · 출력
           </button>
-          {!complete ? (
+          {!canOutput && !twinMode ? (
             <p className={s.hint}>
               부족한 문항을 확인한 뒤 다시 불러와 주세요. 없는 변형을 다른
               원문으로 대체하지 않습니다.

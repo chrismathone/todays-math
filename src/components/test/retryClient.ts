@@ -7,9 +7,15 @@ import type { StudioProblem } from "@/components/unified/types";
 
 export type RetryPlan = RetryPlanResponse["data"];
 export type RetrySeat = RetryPlan["picked"][number];
+export type RetryTwinMode = "method" | "numbers";
+export const RETRY_TWIN_LABELS: Record<RetryTwinMode, string> = {
+  method: "쌍둥이 유형",
+  numbers: "쌍둥이 숫자",
+};
 export type RetryGroup = {
   original: GradeSheetResponse["data"]["problems"][number];
   textbook: boolean;
+  twinMode?: RetryTwinMode;
   seats: (RetrySeat | null)[];
 };
 
@@ -25,6 +31,7 @@ export async function fetchSavedRetry(
   testId: string,
   student: GradeSheetStudent,
   signal?: AbortSignal,
+  twinMode?: RetryTwinMode,
 ): Promise<RetryPlan> {
   const latest = student.latest;
   if (!latest || latest.absent)
@@ -35,6 +42,7 @@ export async function fetchSavedRetry(
     body: JSON.stringify({
       studentId: student.studentId,
       testResultId: latest.testResultId,
+      ...(twinMode && { twinMode }),
     }),
     signal,
   });
@@ -52,6 +60,7 @@ export async function fetchSavedRetry(
     plan.testId !== testId ||
     plan.studentId !== student.studentId ||
     plan.testResultId !== latest.testResultId ||
+    plan.twinMode !== twinMode ||
     plan.wrongProblemIds.length !== latest.wrongProblemIds.length ||
     new Set(plan.wrongProblemIds).size !== plan.wrongProblemIds.length ||
     plan.wrongProblemIds.some((id) => !latest.wrongProblemIds.includes(id))
@@ -89,6 +98,38 @@ export function retryGroups(
       picked.some((seat) =>
         seat.problem.externalId?.startsWith("tb-retry-v1:"),
       );
+    if (plan.twinMode) {
+      if (
+        picked.length > 1 ||
+        picked.some(
+          (seat) =>
+            seat.origin !== "형제" ||
+            plan.wrongProblemIds.includes(seat.problem.id) ||
+            seat.problem.reviewStatus !== "approved" ||
+            !seat.problem.directUseAllowed,
+        )
+      )
+        throw new Error("선택한 쌍둥이 문항의 자격을 확인하지 못했습니다.");
+      if (textbook && picked.length) {
+        const { problem } = picked[0];
+        if (
+          ![1, 2].some(
+            (slot) => problem.externalId === `tb-retry-v1:${id}:${slot}`,
+          ) ||
+          problem.source !== "transformed" ||
+          problem.originProblemId !== id
+        )
+          throw new Error(
+            "교과서 쌍둥이 문항의 원문 연결을 확인하지 못했습니다.",
+          );
+      }
+      return {
+        original,
+        textbook,
+        twinMode: plan.twinMode,
+        seats: [picked[0] ?? null],
+      };
+    }
     if (!textbook) return { original, textbook, seats: picked };
     const seats: (RetrySeat | null)[] = [null, null];
     for (const seat of picked) {
@@ -118,7 +159,12 @@ export function retryWorksheetProblems(groups: RetryGroup[]): StudioProblem[] {
     group.seats.flatMap((seat, index) => {
       if (!seat) return [];
       const p = seat.problem;
-      const label = `원문 ${group.original.no}번 · ${group.textbook ? `변형 ${index + 1}` : seat.origin}`;
+      const kind = group.twinMode
+        ? RETRY_TWIN_LABELS[group.twinMode]
+        : group.textbook
+          ? `변형 ${index + 1}`
+          : seat.origin;
+      const label = `원문 ${group.original.no}번 · ${kind}`;
       return [
         {
           id: p.id,
