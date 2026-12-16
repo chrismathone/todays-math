@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-5c55a04e4698a383e84955d12e69d5881fa30fe0f6d105bb9b9b458ddb61a0a2",
+      "unit": {
+        "id": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공약수와 최대공약수"
+      },
+      "familyKey": "mcq:중1:common-divisor-restore-gcd-from-divisor-groups",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "c944c3569471cbf18dd23e33d48eaab12a527be31e3894b743585e3c9e713c75",
+      "proofDigest": "19b2a1682d38ebc8a6062e1cb130a2982a6b83cb559bc3590a2c9cc52137a3ce",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$648$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "공약수를 최대공약수의 약수로 보고 특정 소인수의 지수가 0인 부류와 2 이상인 부류의 개수로 두 지수를 복원한다."
+      ]
+    },
+    "body": {
+      "unitId": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "두 자연수의 공약수를 모두 모아 보니 공약수에 나타나는 소인수는 $3$, $2$뿐이다. $3$의 배수가 아닌 공약수는 $4$개이고, $3^{2}$의 배수인 공약수는 $12$개이다. 두 자연수의 최대공약수를 구하시오.\n\n① $432$\n② $216$\n③ $648$\n④ $1944$\n⑤ $1296$",
+      "answer": "③",
+      "solution": "두 수의 공약수는 최대공약수의 약수와 정확히 같다. 최대공약수 자신도 공약수이므로 최대공약수를 $3^{a}\\times2^{b}$라 하자. 두 소인수가 모두 나타나므로 $a$와 $b$는 양의 정수이다.\n\n$3$의 배수가 아닌 공약수에서는 $3$의 지수가 $0$이다. 이때 $2$의 지수는 $0$부터 $b$까지이므로 공약수는 $b+1$개이다. 따라서 $b+1=4$이고, $b=3$이다.\n\n$3^{2}$의 배수인 공약수에서 $3$의 지수는 $2$부터 $a$까지여서 $a-1$가지이다. 이 지수를 하나 정할 때마다 $2$의 지수는 $0$부터 $3$까지 $4$가지이다. 따라서 $4(a-1)=12$이다. 양변을 괄호 앞의 계수로 나누면 $a-1=12\\div4=3$이므로 $a=4$이다. 구하는 최대공약수는 $3^{4}\\times2^{3}=648$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-5f966066d26c7454a5ca93e73d0d7da60f711c4f255cd263fc0aba3b1087d246",
+      "unit": {
+        "id": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공약수와 최대공약수"
+      },
+      "familyKey": "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "9824b0bce61cd1a86a8c79ce6e88bf38e3c0a5d0f11068998eb20523cc4c1d77",
+      "proofDigest": "7fc689bedf5e3203f69edd6c54521372e76900ce478a7e4b737bfda755bf800a",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$240$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "공통으로 나눈 뒤의 최대공약수를 원래 최대공약수와 나눈 수의 몫으로 바꾸고, 이를 나눈 수와 주어진 수의 최대공약수와 소인수별로 비교한다."
+      ]
+    },
+    "body": {
+      "unitId": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "두 자연수 $11520$, $14400$ 각각에 대해 같은 자연수 $d$로 나누었을 때 두 몫은 모두 자연수이다. 두 몫의 최대공약수가 $d$와 $36$의 최대공약수와 같을 때, $d$의 값을 구하시오.\n\n① $60$\n② $12$\n③ $720$\n④ $240$\n⑤ $48$",
+      "answer": "④",
+      "solution": "두 수는 각각 $2880\\times4$, $2880\\times5$이고, 같은 인수를 떼어 내면 남는 두 수는 서로소이다. 따라서 두 수의 최대공약수는 $2880=3^{2}\\times2^{6}\\times5$이다. $d$는 두 수의 공약수이므로 $2880$의 약수이다. 두 몫은 각각 $\\dfrac{2880}{d}\\times4$, $\\dfrac{2880}{d}\\times5$이므로 두 몫의 최대공약수는 $\\dfrac{2880}{d}$이다.\n\n한편 $36=3^{2}\\times2^{2}$이다. $d$에 들어 있는 $3$의 지수를 $a$라 하면 $\\dfrac{2880}{d}$에서 $3$의 지수는 $2-a$이다. $a$가 $2$ 이상이면 이 지수는 $0$ 이하인 반면, $d$와 $36$의 최대공약수에서는 $2$이다. 따라서 $a$는 $2$보다 작아서 $d$와 $36$의 최대공약수에서 $3$의 지수가 $a$이다. $2-a=a$이므로 $a=1$이다.\n\n$d$에 들어 있는 $2$의 지수를 $b$라 하면 $\\dfrac{2880}{d}$에서 $2$의 지수는 $6-b$이다. $b$가 $2$ 이하이면 이 지수는 $4$ 이상인데, $d$와 $36$의 최대공약수에서는 $2$을 넘을 수 없다. 따라서 $b$는 $2$보다 커야 하며 $6-b=2$에서 $b=4$이다. $36$에는 소인수 $5$이 없으므로 두 몫의 최대공약수에도 이 소인수가 없다. 따라서 $5$의 지수는 $d$에서 $1$이어야 한다.\n\n구하는 수는 $d=3^{1}\\times2^{4}\\times5=240$이다. 실제로 $\\dfrac{2880}{240}=12$이고, $240$와 $36$의 최대공약수도 $12$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]
