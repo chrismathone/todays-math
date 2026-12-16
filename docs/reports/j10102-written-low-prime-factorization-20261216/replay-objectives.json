@@ -1,0 +1,15 @@
+{
+  "exactReplay": true,
+  "evidence": [
+    {
+      "id": "mcq-stock-569df7a4368e98b823c270e1743b212f2f082607a3d89b2bfe7d39e9eeb7fb42",
+      "candidateDigest": "6247ef014fdaf47fadc1ac4f3bf4e16f88ab484838fe8f611d1fcb1dd2fdaa3b",
+      "proofDigest": "3232cd9f1e6937158d371c4a47ffec9e4d1aa25feaad2f4b6d088537049117a7"
+    },
+    {
+      "id": "mcq-stock-d6116c5b4dc734ca4ad27bcdf9729a5a885550ee6775f5085878cf6e460688e4",
+      "candidateDigest": "eccdc6ac225f90186f9ef6aaf1657671baa5cb324a12362f5153b037bd79d3ac",
+      "proofDigest": "d909a352a11bbbe5cd974a81363bd1b71973f3232f368141ff6092c365a47096"
+    }
+  ]
+}

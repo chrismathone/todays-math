@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 2,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "508c08406a60a02d6072066aaff00bc76d251030aee4c0c0b1eb61519c846ede",
+  "itemIds": [
+    "exam-study:adef0ace36c8fdb8a39a90a1f546d6f7"
+  ]
+}

@@ -122,6 +122,7 @@ function compile(source: Sources) {
     ...source.m3StandardLessons,
     ...source.m1LowerLessons,
     ...source.m1LowerPrimePowers,
+    ...source.m1LowerPrimeFactorization,
     ...source.m1LowerCommonDivisors,
     ...source.m1LowerExpressions,
     ...source.m1LowerRepresentatives,
