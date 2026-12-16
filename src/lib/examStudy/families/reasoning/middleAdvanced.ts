@@ -53,6 +53,8 @@ export { m3WrittenPhase2SeventhFamilies } from "./m3WrittenPhase2Seventh";
 export { m3WrittenPhase2SeventhStatsFamilies } from "./m3WrittenPhase2SeventhStats";
 export { m3WrittenPhase2EighthAlgebraFamilies } from "./m3WrittenPhase2EighthAlgebra";
 export { m3WrittenPhase2EighthFamilies } from "./m3WrittenPhase2Eighth";
+export { m3WrittenPhase2NinthAlgebraFamilies } from "./m3WrittenPhase2NinthAlgebra";
+export { m3WrittenPhase2NinthMediumFamilies } from "./m3WrittenPhase2NinthMedium";
 
 export const m2Phase2WrittenFamilies = [
   coefficientProducts,
