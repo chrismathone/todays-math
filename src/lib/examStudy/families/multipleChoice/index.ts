@@ -48,6 +48,7 @@ import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
 import { M1_CENTRAL_VALUE_STRATEGIES_MCQ } from "./m1CentralValueStrategies";
 import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
 import { M1_UPPER_MCQ } from "./m1Upper";
+import { M1_RATIONAL_MULTIPLICATION_LOWER_STRATEGIES_MCQ } from "./m1RationalMultiplicationLowerStrategies";
 import { M1_RATIONAL_ADD_SUB_LOWER_STRATEGIES_MCQ } from "./m1RationalAddSubLowerStrategies";
 import { M1_RATIONAL_ORDER_STRATEGIES_MCQ } from "./m1RationalOrderStrategies";
 import { M1_RATIONAL_ORDER_LOWER_STRATEGIES_MCQ } from "./m1RationalOrderLowerStrategies";
@@ -176,6 +177,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_SOLIDS_UPPER_MCQ,
   ...M1_UPPER_MCQ,
   ...M1_RATIONAL_ADD_SUB_LOWER_STRATEGIES_MCQ,
+  ...M1_RATIONAL_MULTIPLICATION_LOWER_STRATEGIES_MCQ,
   ...M1_RATIONAL_ORDER_STRATEGIES_MCQ,
   ...M1_RATIONAL_ORDER_MEDIUM_STRATEGIES_MCQ,
   ...M1_RATIONAL_ORDER_LOWER_STRATEGIES_MCQ,
