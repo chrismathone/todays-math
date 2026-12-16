@@ -113,6 +113,30 @@ afterEach(() => {
 });
 
 describe("Math exam builder source", () => {
+  it("carries the engine restriction into candidates, composition and the output check", async () => {
+    const problem = row(readyId);
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(reply({ problems: [problem], total: 1, page: 2 }))
+      .mockResolvedValueOnce(reply({ problems: [problem] }))
+      .mockResolvedValueOnce(reply(ready([readyId])));
+    const source = createMathExamBuilderSource({
+      engineOnly: true,
+      fetch: fetcher,
+    });
+    await source.list(listRequest, signal);
+    await source.compose([{ scopeId: unit.id, count: 1 }], signal);
+    await source.prepareOutput?.([problem], signal);
+    expect(String(fetcher.mock.calls[0][0])).toContain("engineOnly=1");
+    expect(JSON.parse(String(fetcher.mock.calls[1][1]?.body)).filters).toBe(
+      "engineOnly=1",
+    );
+    expect(JSON.parse(String(fetcher.mock.calls[2][1]?.body))).toEqual({
+      ids: [readyId],
+      engineOnly: true,
+    });
+  });
+
   it("shares pending inventory across family-rule changes without letting an old consumer abort the new one", async () => {
     const availabilityCache: MathAvailabilityCache = new Map();
     let finish!: (value: Response) => void;

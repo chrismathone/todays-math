@@ -187,6 +187,15 @@ export const ENGINE_FAMILY_PREFIXES: readonly string[] = ORIGIN_PREFIX.map(
   ([prefix]) => prefix,
 );
 
+/** The exercise builder requires recorded engine provenance and no imported material. */
+export const engineProblemWhere = {
+  source: "manual" as const,
+  sourceMaterialId: null,
+  OR: ENGINE_FAMILY_PREFIXES.map((startsWith) => ({
+    familyKey: { startsWith },
+  })),
+};
+
 /** 저장소가 그림 파일을 두는 뿌리. 실측(2026-08-25) 이 둘 말고는 없다. */
 const SVG_ENGINE_PREFIX = "/figures-svg/";
 const SCAN_PREFIX = "/figures/";

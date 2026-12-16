@@ -7,6 +7,7 @@ import {
   UnifiedBankQueryError,
 } from "@/lib/unifiedPreview";
 import { GET } from "@/app/api/dev/unified/problems/route";
+import { loadQuestionScopeCounts } from "@/lib/bankSourceQuestions";
 import { MOCK_UNITS, USER_TEACHER_ID } from "@/mocks/data";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { provenanceBadges, classifyFormat } from "@/lib/problem/provenance";
@@ -114,6 +115,91 @@ const tierCounts = (counts: Partial<DifficultyRatio> = {}): DifficultyRatio =>
   ) as DifficultyRatio;
 
 describe("Math exam builder scoped bank access", () => {
+  it("uses only certified engine rows for scope counts, candidates and old-client composition", async () => {
+    const common = { sourceMaterialId: null };
+    const engine = await plant({
+      ...common,
+      source: "manual",
+      familyKey: "mid:engine-verified",
+    });
+    const written = await plant({
+      ...common,
+      source: "manual",
+      familyKey: "reasoning:reasoning-m3-engine",
+      questionType: "서술형",
+    });
+    const manual = await plant({
+      ...common,
+      source: "manual",
+      familyKey: "solo:unconfirmed",
+    });
+    const textbook = await plant({
+      ...common,
+      source: "school_textbook",
+      familyKey: "mid:from-textbook",
+    });
+    await plant({
+      source: "transformed",
+      familyKey: "mid:derived",
+      sourceMaterialId: null,
+    });
+    await plant({
+      source: "manual",
+      familyKey: "mid:attached-to-book",
+      sourceMaterialId: crypto.randomUUID(),
+    });
+    const expected = [engine.id, written.id].sort();
+    const unitId = MOCK_UNITS[0].id;
+    const examQuery = query({
+      identity: "question",
+      engineOnly: "1",
+      unitIds: unitId,
+    });
+    const counts = await loadQuestionScopeCounts(
+      new URLSearchParams([
+        ...examQuery,
+        ["view", "scope-counts"],
+        ["families", "1"],
+      ]),
+    );
+    expect(counts.unitCounts[unitId]).toBe(2);
+    expect(counts.unitFamilies[unitId]).toBe(2);
+    expect(
+      (await loadUnifiedBank(examQuery)).problems.map((row) => row.id).sort(),
+    ).toEqual(expected);
+    const bank = await loadUnifiedBank(query({ sourceGroup: "engine" }));
+    expect(bank.problems.map((row) => row.id)).toContain(manual.id);
+    expect(
+      (
+        await loadUnifiedBank(query({ sourceGroup: "school_textbook" }))
+      ).problems.map((row) => row.id),
+    ).toContain(textbook.id);
+
+    vi.stubEnv("NODE_ENV", "development");
+    const response = await randomBank(
+      new Request("http://localhost/api/dev/unified/problems/random", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identity: "question",
+          allocations: [{ unitId, count: 3 }],
+          filters: query({
+            sourceGroup: "school_textbook",
+            books: crypto.randomUUID(),
+          }).toString(),
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result.problems.map((row: { id: string }) => row.id).sort()).toEqual(
+      expected,
+    );
+    expect(result.allocations).toEqual([
+      { unitId, requested: 3, available: 2, actual: 2 },
+    ]);
+  });
+
   it("reuses the shared cached question summary and serves the same metadata from the deferred list API", async () => {
     await plant();
     // This cache case represents the backfilled shared bank. NULL facts must

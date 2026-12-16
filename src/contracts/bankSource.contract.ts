@@ -156,6 +156,7 @@ export const unifiedBankQuerySchema = problemFilterQuerySchema
     pageSize: z.coerce.number().int().min(1).max(100).default(12),
     semester: bankSemesterSchema.optional(),
     sourceGroup: bankSourceGroupSchema.optional(),
+    engineOnly: z.literal("1").optional(),
     books: bankBookIdsParamSchema.optional(),
     materialKinds: bankMaterialKindsParamSchema.optional(),
     materials: bankMaterialIdsParamSchema.optional(),

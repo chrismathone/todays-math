@@ -178,6 +178,7 @@ async function selectedProblems(
 export async function composeUnifiedBankProblems(
   input: unknown,
   context?: BankQueryContext,
+  engineOnly = false,
 ) {
   const parsed = allocationSchema.safeParse(input);
   if (!parsed.success)
@@ -204,6 +205,19 @@ export async function composeUnifiedBankProblems(
       "형식별 문항 수의 합이 구성할 문항 수와 맞지 않습니다. 구성 조건을 다시 확인해 주세요.",
     );
   const params = new URLSearchParams(filters);
+  // Unit allocations are the exam builder action. Normalize source conditions
+  // from tabs opened before the engine-only policy was deployed.
+  if (engineOnly) {
+    for (const key of [
+      "source",
+      "sourceGroup",
+      "books",
+      "materialKinds",
+      "materials",
+    ])
+      params.delete(key);
+    params.set("engineOnly", "1");
+  }
   if (ALLOCATION_SCOPE_KEYS.some((key) => params.has(key)))
     throw new UnifiedBankQueryError(
       "차시 범위는 단원별 할당에서만 정해 주세요.",
@@ -393,7 +407,7 @@ export async function randomBankResponse(
     }
     const result =
       body && typeof body === "object" && "allocations" in body
-        ? await composeUnifiedBankProblems(body, context)
+        ? await composeUnifiedBankProblems(body, context, true)
         : await selectUnifiedBankProblems(body, context);
     return Response.json(result, { headers });
   } catch (error) {

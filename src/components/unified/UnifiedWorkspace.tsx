@@ -1634,8 +1634,10 @@ function UnifiedWorkspaceContent({
     if (!canUseWorksheetDrafts) return false;
     setDismissedSaveError(null);
     setUndo(null);
+    const isBankWorksheet =
+      view === "bank" || draft.workflow?.source === "bank";
     if (
-      (view === "bank" || draft.workflow?.source === "bank") &&
+      isBankWorksheet &&
       !bankEntry.preserveStoredOutput &&
       bankIntentIssue?.draftId === draft.id &&
       bankIntentIssue.issue
@@ -1648,15 +1650,16 @@ function UnifiedWorkspaceContent({
     }
     if (
       !bankEntry.preserveStoredOutput &&
-      selected.some((item) => item.questionId)
+      (isBankWorksheet
+        ? selected.length > 0
+        : selected.some((item) => item.questionId))
     ) {
       try {
         const { createMathExamBuilderSource } =
           await import("@/components/exam-builder/mathSource");
-        await createMathExamBuilderSource().prepareOutput?.(
-          selected,
-          new AbortController().signal,
-        );
+        await createMathExamBuilderSource({
+          engineOnly: isBankWorksheet,
+        }).prepareOutput?.(selected, new AbortController().signal);
       } catch (cause) {
         setNotice(
           cause instanceof Error

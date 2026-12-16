@@ -23,6 +23,7 @@ import { readStrictJson } from "@/lib/textbook/strictJson";
 import { UnifiedBankQueryError } from "@/lib/unifiedPreview";
 import { validateQuestionSelections } from "@/lib/problem/questionQueries";
 import { QuestionSelectionConflict } from "@/lib/problem/questionSelection";
+import { engineProblemWhere } from "@/lib/problem/provenance";
 
 /**
  * 문제은행 P0 읽기 둘 — 출력 직전 재검증 · 교과서 지정 두 슬롯 (`bankReadiness.contract.ts`).
@@ -33,7 +34,7 @@ import { QuestionSelectionConflict } from "@/lib/problem/questionSelection";
 
 const unique = (ids: readonly string[]) => [...new Set(ids)];
 
-/** 담긴 문항이 지금도 출제 가능한가 — 필터와 무관하게 id 로만(섞인 출처의 저장 학습지도 그대로 인쇄된다). */
+/** 담긴 문항의 출제 자격과 새 수학 시험지의 엔진 출처를 확인한다. */
 export async function checkBankProblems(
   input: unknown,
 ): Promise<BankCheckResponse> {
@@ -44,7 +45,13 @@ export async function checkBankProblems(
   if (parsed.data.selections)
     await validateQuestionSelections(parsed.data.selections);
   const rows = await db.problem.findMany({
-    where: { AND: [generalBankWhere("selected"), { id: { in: ids } }] },
+    where: {
+      AND: [
+        generalBankWhere("selected"),
+        { id: { in: ids } },
+        ...(parsed.data.engineOnly ? [engineProblemWhere] : []),
+      ],
+    },
     select: {
       id: true,
       pool: true,

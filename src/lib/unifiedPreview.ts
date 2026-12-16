@@ -24,7 +24,7 @@ import {
 } from "@/lib/problemEligibility";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { findProblemIdsByFormat } from "@/lib/problem/formatQuery";
-import { classifyFormat } from "@/lib/problem/provenance";
+import { classifyFormat, engineProblemWhere } from "@/lib/problem/provenance";
 import { PROBLEM_BANK_ORDER_BY } from "@/lib/problem/problemOrder";
 import { withProblemSourceReferences } from "@/lib/problem/sourceReference";
 import { familyKeyVariants } from "@/lib/generator/familyAliases";
@@ -166,6 +166,7 @@ export async function resolveUnifiedBankQuery(
     ids,
     semester,
     sourceGroup,
+    engineOnly,
     books,
     materialKinds,
     materials,
@@ -220,6 +221,7 @@ export async function resolveUnifiedBankQuery(
   if (difficulty) clauses.push({ difficulty });
   if (problemType) clauses.push({ problemType });
   if (source) clauses.push({ source });
+  if (engineOnly) clauses.push(engineProblemWhere);
   // 학기는 차시의 값이다(D-161) — 학기가 없는 차시(고등 선택 과목)는 학기를 고르면 안 걸린다.
   if (semester) clauses.push({ unit: { semester: Number(semester) } });
   // 출처 줄(H1 ⑴) — 갈래 하나가 출처 값 여럿을 덮는다(엔진 = manual · 그 밖 = 변형 + AI 생성).

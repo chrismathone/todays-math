@@ -45,6 +45,8 @@ interface MathSourceOptions {
   fetch?: typeof fetch;
   /** Same serialized conditions for counts, candidates and composition. */
   filters?: string;
+  /** Restrict new math worksheets to problems with engine provenance. */
+  engineOnly?: boolean;
   refreshAvailability?: boolean;
   onAvailability?: (value: BankSourceAvailability) => void;
   /**
@@ -96,6 +98,9 @@ export function createMathExamBuilderSource(
   const unitsById = new Map<string, UnitEntity>();
   let curriculumUnits = options.initialUnits;
   const distinct = options.distinctFamilies !== false;
+  const sourceParams = new URLSearchParams(options.filters);
+  if (options.engineOnly) sourceParams.set("engineOnly", "1");
+  const filters = sourceParams.toString();
   const endpoint = () => options.problemsUrl ?? getStudioEndpoints().problems;
   const scopeId = (item: StudioProblem) =>
     (item as StudioProblem & { unitId?: string }).unitId ??
@@ -133,7 +138,7 @@ export function createMathExamBuilderSource(
         options.initialUnits,
         options.initialCountUnit === "question" &&
           !options.refreshAvailability &&
-          !options.filters
+          !filters
           ? options.initialUnitCounts
           : undefined,
       )
@@ -190,7 +195,7 @@ export function createMathExamBuilderSource(
     // readers and saved-lesson restoration retain their metadata-only contract.
     const withAvailability = !selection.unitIds && !selection.chapter;
     const params = withAvailability
-      ? new URLSearchParams(options.filters)
+      ? new URLSearchParams(filters)
       : new URLSearchParams();
     legacyParams.forEach((value, key) => params.set(key, value));
     if (withAvailability) params.set("availability", "1");
@@ -260,7 +265,7 @@ export function createMathExamBuilderSource(
     signal: AbortSignal,
   ) {
     if (!ids.length) return [];
-    const params = new URLSearchParams(options.filters);
+    const params = new URLSearchParams(filters);
     params.set("identity", "question");
     params.set("view", "scope-counts");
     params.set("unitIds", [...new Set(ids)].sort().join(","));
@@ -377,6 +382,7 @@ export function createMathExamBuilderSource(
           view: "page",
           ids: option.problemId,
           pageSize: "1",
+          ...(options.engineOnly ? { engineOnly: "1" } : {}),
         });
         const data = await request<BankData>(`${endpoint()}?${params}`, signal);
         requireQuestionRead(data);
@@ -403,7 +409,7 @@ export function createMathExamBuilderSource(
           signal,
         );
       const recent = scopeOptions?.excludeRecent === true;
-      const params = new URLSearchParams(options.filters);
+      const params = new URLSearchParams(filters);
       params.set("identity", "question");
       params.set("view", "available");
       // 최근 출제 빼기 — 계정의 시험지는 서버가 찾는다(id 목록을 싣지 않는다).
@@ -485,7 +491,7 @@ export function createMathExamBuilderSource(
     },
     async list(input, signal) {
       if (!input.scopeIds.length) return { items: [], total: 0 };
-      const params = new URLSearchParams(options.filters);
+      const params = new URLSearchParams(filters);
       params.set("identity", "question");
       params.set("unitIds", [...new Set(input.scopeIds)].join(","));
       params.set("view", "page");
@@ -533,7 +539,7 @@ export function createMathExamBuilderSource(
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           identity: "question",
-          ...(options.filters ? { filters: options.filters } : {}),
+          ...(filters ? { filters: filters } : {}),
           ...(distinct ? {} : { distinctFamilies: false }),
           ...(composeOptions?.excludeRecent ? { recent: true } : {}),
           ...(composeOptions?.difficulty
@@ -678,6 +684,10 @@ export function createMathExamBuilderSource(
       // Old saved drafts predate the eligibility field; the fresh server rows,
       // rather than a cached flag, decide whether they can still be printed.
       const bankItems = items.filter((item) => !localCrop(item));
+      if (options.engineOnly && bankItems.length !== items.length)
+        throw new Error(
+          "엔진 문항만 출제할 수 있습니다. 추출 문항을 빼고 다시 구성해 주세요.",
+        );
       if (!bankItems.length) return items;
       // Save validation also uses a fresh source without calling loadScopes first.
       // Resolve legacy labels here before comparing them with the current bank row.
@@ -699,6 +709,7 @@ export function createMathExamBuilderSource(
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             ids: bankItems.map((item) => item.id),
+            ...(options.engineOnly ? { engineOnly: true } : {}),
             ...(bankItems.every((item) => selectedQuestionFormat(item))
               ? {
                   selections: bankItems.map((item) =>
@@ -712,6 +723,13 @@ export function createMathExamBuilderSource(
       const unavailable = check.items.filter(
         (item) => item.state !== "eligible",
       );
+      if (
+        options.engineOnly &&
+        unavailable.some((item) => item.state === "missing")
+      )
+        throw new Error(
+          "엔진 출처를 확인할 수 없는 문항이 있습니다. 해당 문항을 빼고 다시 구성해 주세요.",
+        );
       if (unavailable.length)
         throw new Error(
           unavailable

@@ -140,6 +140,28 @@ describe("출력 직전 재검증 — id 로만, 까닭과 함께", () => {
     });
   });
 
+  it("checks true engine provenance on new worksheet output without changing legacy reads", async () => {
+    const engine = await plant({
+      familyKey: "elem:verified",
+      sourceMaterialId: null,
+    });
+    const manual = await plant({
+      familyKey: "solo:manual",
+      sourceMaterialId: null,
+    });
+    const textbook = await origin({
+      familyKey: "elem:other",
+      sourceMaterialId: null,
+    });
+    const ids = [engine.id, manual.id, textbook.id];
+    expect((await checkBankProblems({ ids })).counts.eligible).toBe(3);
+    expect(
+      (await checkBankProblems({ ids, engineOnly: true })).items.map(
+        (item) => item.state,
+      ),
+    ).toEqual(["eligible", "missing", "missing"]);
+  });
+
   it("조회 뒤 잠기면 출력 직전에 «출제 불가»로 바뀐다 — 낡은 판정을 들고 있지 않는다", async () => {
     const row = await plant();
     expect((await checkBankProblems({ ids: [row.id] })).counts.eligible).toBe(

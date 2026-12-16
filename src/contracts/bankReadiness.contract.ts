@@ -61,6 +61,7 @@ const idArray = (min: number) =>
 export const bankCheckRequestSchema = z
   .strictObject({
     ids: idArray(1),
+    engineOnly: z.literal(true).optional(),
     selections: z
       .array(questionSelectionSchema)
       .min(1)
