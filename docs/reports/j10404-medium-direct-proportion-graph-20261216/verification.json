@@ -1,0 +1,22 @@
+{
+  "releaseCount": 561,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 42,
+  "existingCompared": 1009,
+  "comparisons": 2066432,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:direct-proportion-graph-midpoint-of-two-lines",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 479,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 934,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

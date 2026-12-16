@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+      "unit": {
+        "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "정비례 관계 y=ax의 그래프"
+      },
+      "familyKey": "mcq:중1:direct-proportion-graph-midpoint-of-two-lines",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "e4a2212960a1e772e8afdf8b42cf2f82b43a722f072cd31acd57ff66d2ba8acf",
+      "proofDigest": "6a5ba9b76cb6ec4f5e860641b43284aa0c6cb11e80600256b0eff45a2a75a6cc",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$48$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "④"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "중점의 세로좌표가 0이면 두 끝점의 세로좌표가 서로 반대이다. 이를 두 정비례식에 적용해 가로좌표의 비를 얻고, 중점의 가로좌표를 이용해 각 좌표를 정한다."
+      ]
+    },
+    "body": {
+      "unitId": "54dea160-6962-4c89-a0ce-730b6b99a977",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "점 $\\mathrm{P}$는 정비례 관계 $y=\\dfrac{1}{4}x$의 그래프 위에 있고, 점 $\\mathrm{Q}$는 정비례 관계 $y=-\\dfrac{2}{3}x$의 그래프 위에 있다. 선분 $\\overline{\\mathrm{PQ}}$의 중점이 $\\mathrm{M}(33,0)$일 때, 점 $\\mathrm{P}$의 가로좌표를 구하시오.\n\n① $96$\n② $-48$\n③ $18$\n④ $33$\n⑤ $48$",
+      "answer": "⑤",
+      "solution": "점 $\\mathrm{P}$와 점 $\\mathrm{Q}$의 가로좌표를 각각 $u$, $v$라 하자. 두 정비례식에 따라 세로좌표는 각각 $\\dfrac{1}{4}u$, $-\\dfrac{2}{3}v$이다. 중점을 중심으로 선분을 반 바퀴 돌리면 두 끝점의 위치가 서로 바뀐다. 따라서 가로좌표와 세로좌표는 각각 중점의 해당 좌표에서 서로 반대 방향으로 같은 만큼 떨어져 있다. 중점의 세로좌표가 $0$이므로 두 끝점의 세로좌표의 합은 $0$이다. 따라서 $\\dfrac{1}{4}u-\\dfrac{2}{3}v=0$이고, 분모를 없애면 $3u=8v$이다. 공약수로 나누면 $3u=8v$이므로 어떤 수 $s$에 대하여 $u=8s$, $v=3s$로 나타낼 수 있다.\n\n중점의 가로좌표는 두 점의 가로좌표의 평균이므로 $u+v=2\\times(33)=66$이다. 앞의 식을 넣으면 $(8+3)s=66$이고, 양변을 $8+3$로 나누면 $s=6$이다. 따라서 점 $\\mathrm{P}$의 가로좌표는 $u=8\\times(6)=48$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+      "unit": {
+        "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "정비례 관계 y=ax의 그래프"
+      },
+      "familyKey": "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "50b00ecfc4875b7f2e25d2389b362dcf97e5dac0c544eefe2a6b898e822eb9fd",
+      "proofDigest": "069da0c896db3388ad5cb9cc46b5accd763a46160eaaa6215c30192149fb072a",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$7$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "정비례식으로 계산한 세로좌표와 실제 세로좌표의 차를 추적한다. 이동 두 번을 묶어 차가 어떻게 쌓이는지 보고, 어느 차례에 그 차가 처음으로 0이 되는지 정한다."
+      ]
+    },
+    "body": {
+      "unitId": "54dea160-6962-4c89-a0ce-730b6b99a977",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "좌표평면에서 점 $\\mathrm{P}$가 원점에서 출발하여 다음 두 이동을 가, 나, 가, 나의 순서로 반복한다. 가에서 가로좌표와 세로좌표의 변화량은 각각 $3$, $-1$이다. 나에서 가로좌표와 세로좌표의 변화량은 각각 $-6$, $-2$이다. 출발한 뒤 점 $\\mathrm{P}$가 정비례 관계 $y=\\dfrac{5}{3}x$의 그래프 위에 처음으로 놓이는 것은 몇 번째 이동을 마친 직후인가?\n\n① $3$\n② $6$\n③ $7$\n④ $8$\n⑤ $4$",
+      "answer": "③",
+      "solution": "점 $\\mathrm{P}$의 실제 세로좌표에서 같은 가로좌표에 대응하는 그래프의 세로좌표를 뺀 값을 차라고 하자. 이 차가 $0$일 때 점 $\\mathrm{P}$는 그래프 위에 있다. 그래프가 원점을 지나므로 출발할 때의 차는 $0$이다.\n\n가를 하면 그래프의 세로좌표는 $(\\dfrac{5}{3})\\times(3)=5$만큼 변하고, 실제 세로좌표는 $-1$만큼 변한다. 따라서 차의 변화량은 $(-1)-(5)=-6$이다. 나를 하면 그래프의 세로좌표는 $(\\dfrac{5}{3})\\times(-6)=-10$만큼 변하므로 차의 변화량은 $(-2)-(-10)=8$이다. 가와 나를 한 번씩 하면 차가 $(-6)+(8)=2$만큼 변한다.\n\n가와 나를 $k$번씩 마쳤다면 차는 $(2)k$이다. 차의 변화량은 $0$이 아니므로 양의 정수 $k$에서 이 값이 $0$이 되는 일은 없다. 이어 가를 한 번 더 하면 차는 $(2)k+(-6)$이다. 이 차가 $0$이 되려면 $(2)k=6$이어야 하므로 $k=3$이다. 홀수 번째 이동 중에서 이때만 차가 $0$이므로 처음 그래프 위에 놓이는 때는 $2\\times3+1=7$번째 이동 직후이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

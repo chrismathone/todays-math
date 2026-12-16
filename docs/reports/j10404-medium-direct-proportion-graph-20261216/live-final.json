@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T00:18:05.348Z",
+  "lesson": "J10404",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 568,
+  "rowsByDifficulty": {
+    "연산": 66,
+    "기본": 246,
+    "응용": 176,
+    "심화하": 51,
+    "심화중": 25,
+    "심화상": 4
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 218,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-98a32a241c0a82e6979a149c7c93a9cd139e57e027b844529e2206c4b5675df9",
+        "midpointOfTwoLines": false,
+        "firstReturnAfterAlternatingMoves": true
+      },
+      {
+        "id": "mcq-stock-d8b7072c843a2f2221d9ef561e234a4f0558cb249068350655dc305d10f62c94",
+        "midpointOfTwoLines": true,
+        "firstReturnAfterAlternatingMoves": false
+      }
+    ],
+    "matches": {
+      "midpointOfTwoLines": 0,
+      "firstReturnAfterAlternatingMoves": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:direct-proportion-graph-midpoint-of-two-lines",
+      "attempts": 1024,
+      "comparedTo": 568,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:direct-proportion-graph-first-return-after-alternating-moves",
+      "attempts": 1024,
+      "comparedTo": 568,
+      "hits": 0
+    }
+  ]
+}
