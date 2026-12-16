@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-df62397f0de04677ec5c96fd8e47c00fc0b2cd03bfaae1ff0643a7a66ff553b6",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "familyKey": "mcq:중1:hidden-sign-count-from-absolute-value-record",
+      "familyVersion": "1",
+      "seed": 146,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "c8e81ac7c5bfff12d17c8918f61a750e9ab77d994a22d1ee203936f6896960a6",
+      "proofDigest": "b164673f724d559f82156156b8176b20ad39ab97ce804ce18c01cfe7d76d1321",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$4$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "서로 다른 두 수의 절댓값이 같으면 두 수의 부호가 반대이다. 절댓값의 중복으로 음수인 분수의 수를 정하고 음의 정수의 수를 복원한다."
+      ]
+    },
+    "body": {
+      "unitId": "56468ec3-5190-485a-a66b-89d0917b8576",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "카드마다 서로 다른 유리수가 하나씩 적혀 있다. 각 카드에 적힌 수의 절댓값을 빠짐없이 기록했더니 다음과 같았다.\n\n$\\dfrac{8}{3}$, $\\dfrac{33}{3}$, $\\dfrac{7}{3}$, $1$, $2$, $5$, $13$, $\\dfrac{4}{3}$, $\\dfrac{7}{3}$, $\\dfrac{8}{3}$, $\\dfrac{33}{3}$, $0$.\n\n절댓값이 한 번만 기록된 카드 중 정수가 아닌 유리수가 적힌 카드는 양수 카드이다. 원래 카드에서 음수가 $6$개일 때, 그중 음의 정수가 적힌 카드는 몇 장인가?\n\n① $3$\n② $4$\n③ $6$\n④ $2$\n⑤ $5$",
+      "answer": "②",
+      "solution": "절댓값이 $0$인 수는 $0$이고, $0$은 음수가 아니다. 양수와 그 앞에 음의 부호를 붙인 수는 절댓값이 같다. 따라서 서로 다른 수가 적힌 두 카드에서 같은 절댓값이 나왔다면 한 카드는 양수이고 다른 카드는 음수이다.\n\n분수로 적힌 $\\dfrac{33}{3}$의 값은 $11$이므로 그 절댓값을 가진 수는 정수이다. 정수가 아닌 유리수에 해당하는 절댓값 중 두 번씩 기록된 것은 $\\dfrac{8}{3},\\ \\dfrac{7}{3}$이다. 이 절댓값마다 음수 카드가 한 장씩 있으므로 $2$장은 음수이면서 정수가 아니다. 한 번만 기록된 $\\dfrac{4}{3}$에 해당하는 카드는 양수이다.\n\n전체 음수 카드에서 정수가 아닌 음수 카드를 빼면 음의 정수가 적힌 카드는 $6-2=4$장이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-f1d896bf28839479dcdbe58876fee0fe4712c65e35c54419710b9728b7fbdf88",
+      "unit": {
+        "id": "56468ec3-5190-485a-a66b-89d0917b8576",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "정수와 유리수"
+      },
+      "familyKey": "mcq:중1:zero-count-from-opposite-sign-conventions",
+      "familyVersion": "1",
+      "seed": 29,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "1442ff86de23e0e6533d92dee08184bdf6f22c5bbe60a2cc8935ab001d489c15",
+      "proofDigest": "a48aa805060a33fefb9f7e4b8a968b3d371ce76e37f587202fde5b9c8c70ec9a",
+      "difficulty": "심화하"
+    },
+    "proof": {
+      "correctChoice": "$2$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "같은 높이 차를 반대 부호로 적었으므로 한 기록의 자연수는 다른 기록의 음의 정수이다. 0을 제외한 세 부류를 빠짐없이 확인해 기준 높이와 같은 지점의 수를 구한다."
+      ]
+    },
+    "body": {
+      "unitId": "56468ec3-5190-485a-a66b-89d0917b8576",
+      "source": "manual",
+      "difficulty": "심화하",
+      "problemType": "활용",
+      "content": "갑과 을이 같은 $15$곳의 높이를 같은 기준 높이와 비교하여 기록했다. 두 사람 모두 높이 차의 크기는 같은 단위로 적었다. 갑은 기준보다 높은 곳에 양의 부호를, 낮은 곳에 음의 부호를 붙였다. 을은 기준보다 낮은 곳에 양의 부호를, 높은 곳에 음의 부호를 붙였다. 기준과 같은 높이는 두 사람 모두 $0$으로 적었다.\n\n갑의 기록에서 양의 유리수는 $7$개, 정수가 아닌 음의 유리수는 $2$개이다. 을의 기록에서 자연수는 $4$개이다. 기준과 높이가 같은 곳은 몇 곳인가?\n\n① $6$\n② $2$\n③ $9$\n④ $1$\n⑤ $4$",
+      "answer": "②",
+      "solution": "갑은 기준보다 높은 곳을 양수로 적었으므로 기준보다 높은 곳은 $7$곳이다.\n\n기준보다 낮은 곳을 갑은 음수로, 을은 절댓값이 같은 양수로 적었다. 따라서 을의 기록에서 자연수인 $4$곳은 갑의 기록에서 음의 정수인 곳과 같다. 기준보다 낮은 나머지 곳은 갑의 기록에서 정수가 아닌 음의 유리수인 $2$곳이다.\n\n기준보다 높은 곳과 낮은 곳은 겹치지 않는다. 전체에서 두 부류를 빼고 남는 곳은 높이가 기준과 같은 곳이다. 따라서 $15-(7+4+2)=2$곳이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

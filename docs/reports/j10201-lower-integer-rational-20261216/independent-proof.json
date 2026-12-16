@@ -1,0 +1,76 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:hidden-sign-count-from-absolute-value-record",
+      "answer": 4,
+      "negativeCards": 6,
+      "doubledNonintegerMagnitudes": 2,
+      "withoutDistinctValues": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "withoutSingleFractionSign": [
+        3,
+        4
+      ],
+      "withoutNegativeCount": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "familyId": "mcq:중1:zero-count-from-opposite-sign-conventions",
+      "answer": 2,
+      "higher": 7,
+      "naturalInOppositeRecord": 4,
+      "lowerNoninteger": 2,
+      "withoutPositiveCount": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "withoutNegativeNonintegerCount": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "withoutNaturalCount": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "withSameOrientation": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "hidden-sign-count-from-absolute-value-record": 181,
+    "zero-count-from-opposite-sign-conventions": 179
+  }
+}
