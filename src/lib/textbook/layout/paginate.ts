@@ -13,6 +13,7 @@ import {
   flowMayExposeAnswer,
   flowProtectedPair,
   inlineHeadingCandidate,
+  shareFrontBackPair,
   type PageFlowReason,
 } from "./pageFlow";
 
@@ -207,6 +208,7 @@ export function paginateTextbookSections(
     previousTemplateKey?: string;
     maxPages?: number;
     pageFlow?: boolean;
+    frontBackFlow?: boolean;
   } = {},
 ): TextbookLayout {
   let next =
@@ -218,6 +220,7 @@ export function paginateTextbookSections(
   const flowDecisions: PageFlowReason[] | undefined = options.pageFlow
     ? []
     : undefined;
+  const frontBackFlow = options.pageFlow && (options.frontBackFlow ?? true);
   const flowOwners = options.pageFlow
     ? new Map(
         sections.flatMap((section) =>
@@ -694,34 +697,41 @@ export function paginateTextbookSections(
         const prior = candidate?.blocks.at(-1);
         const owner = prior && flowOwners.get(prior.blockId);
         const key = automaticLessonKey(section);
+        const matterPair =
+          frontBackFlow &&
+          blockIndex === 0 &&
+          shareFrontBackPair(owner?.section, section);
         if (
           candidate &&
           owner &&
-          key &&
-          automaticLessonKey(owner.section) === key
+          (matterPair || (key && automaticLessonKey(owner.section) === key))
         ) {
           const incoming = block.semantic?.activity;
-          const priorActivity = owner.block.semantic?.activity;
+          const priorActivity =
+            owner.block.semantic?.activity ??
+            (matterPair
+              ? owner.section.blocks[0].semantic?.activity
+              : undefined);
           const end = section.blocks.findIndex(
             (nextBlock, index) =>
               index > blockIndex && nextBlock.kind === "heading",
           );
-          const run = section.blocks.slice(
-            blockIndex,
-            end < 0 ? undefined : end,
-          );
+          const run = matterPair
+            ? section.blocks
+            : section.blocks.slice(blockIndex, end < 0 ? undefined : end);
           const compact = measure.get(block.id)?.inlineHeadingHeightMm;
           if (
             !incoming ||
             !priorActivity ||
             !compact ||
-            !inlineHeadingCandidate(block) ||
-            flowProtectedPair(priorActivity, incoming) ||
+            !inlineHeadingCandidate(block, matterPair ? section : undefined) ||
+            (!matterPair && flowProtectedPair(priorActivity, incoming)) ||
             run
               .slice(1)
               .some(
                 (child) =>
                   child.startNewPage ||
+                  (matterPair && child.kind === "heading") ||
                   (child.kind === "problem" && child.lectureCheck),
               )
           ) {
@@ -1248,11 +1258,14 @@ export function studentPageMapFromPages(
       fail("STUDENT_PAGE_LABEL", "학생용 본문 쪽 참조를 확인하세요.", page);
     for (const p of page.blocks) {
       const b = blocks.get(p.blockId);
+      const owner = sections.find((section) =>
+        section.blocks.some((block) => block.id === p.blockId),
+      );
       if (
         !b ||
         pageSeen.has(p.blockId) ||
         (p.inlineHeading &&
-          (!inlineHeadingCandidate(b) ||
+          (!inlineHeadingCandidate(b, owner) ||
             p === page.blocks[0] ||
             p.continuation)) ||
         (seen.has(p.blockId) && b.kind !== "heading")
@@ -1272,13 +1285,7 @@ export function studentPageMapFromPages(
         p.xMm + p.widthMm > A4.widthMm ||
         p.heightMm <= 0 ||
         Math.abs(p.widthMm - blockWidthMm(config, b!)) > A4.toleranceMm ||
-        p.yMm <
-          textbookBodyTopMm(
-            sections.find((section) =>
-              section.blocks.some((block) => block.id === p.blockId),
-            )!,
-            b!,
-          ) ||
+        p.yMm < textbookBodyTopMm(owner!, b!) ||
         p.yMm + p.heightMm > A4.bodyBottomMm + A4.toleranceMm
       )
         fail(

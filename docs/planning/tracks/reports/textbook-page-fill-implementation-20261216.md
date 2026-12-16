@@ -59,3 +59,53 @@
 - 실물 목록 `src/app/dev/print-check/items.ts`
 - 시험 `src/__tests__/unit/textbookPageFlow.test.ts`, `src/__tests__/lib/{textbookPublish,textbookPublishArtifacts,textbookPublishReal.integration}.test.ts`
 - 측정·시안·증거 `scripts/qa/textbook-page-fill/{run,heading-options,flow-evidence,flow-off-proof}.ts`, `scripts/qa/textbook-page-fill/flow-summary.py`, 협의안 7절과 이 보고서
+
+## 2차 · 학습 안내와 계획, 개념 색인과 유형 색인
+
+`TEXTBOOK_PAGE_FLOW=on`인 새 초안에서 **학습 안내 바로 뒤의 학습 계획**과 **개념 색인 바로 뒤의 유형 색인**만 합칠 수 있다. 다음 구획 전체가 들어갈 때 B안의 세로선 머리를 쓴다. 선택·사용자 순서·원고 구획 키는 유지한다. 발행 `rendererVersion`은 v5이며 새 템플릿은 `.page-flow.v2`로 고정한다. 앞뒤 두 쌍을 붙이지 않던 1차의 `.page-flow.v1`은 발행 당시 방식으로 읽는다. [허용 쌍](../../../../src/lib/textbook/layout/pageFlow.ts) · [템플릿 호환](../../../../src/lib/textbook/render/versions.ts)
+
+### 18건 재측정
+
+18건에서 두 쌍을 **21회** 이어 실었다. 1차 대비 전체 지면은 **826 → 817쪽**, 본문이 절반 미만인 지면은 **206 → 185쪽**이었다. 1차와 달라진 표본 15건만 아래에 실었다.
+
+| 표본 | 물리 쪽 | 50% 미만 | 이어 실린 경계 | 안내·계획 | 개념·유형 색인 |
+|---|---:|---:|---:|---:|---:|
+| g1-book | 33 → 32 | 10 → 9 | 2 → 4 | 1 | 1 |
+| g1-dialogue | 30 → 29 | 11 → 10 | 6 → 8 | 1 | 1 |
+| g1-lecture | 72 → 71 | 24 → 22 | 18 → 19 | 0 | 1 |
+| g2-book | 75 → 74 | 21 → 19 | 19 → 20 | 0 | 1 |
+| g2-dialogue | 75 → 74 | 20 → 18 | 19 → 20 | 0 | 1 |
+| g2-lecture | 40 → 39 | 9 → 8 | 2 → 4 | 1 | 1 |
+| g3-book | 44 → 43 | 6 → 4 | 4 → 6 | 1 | 1 |
+| g3-dialogue | 49 → 48 | 6 → 4 | 0 → 2 | 1 | 1 |
+| g3-lecture | 107 → 107 | 17 → 16 | 16 → 17 | 1 | 0 |
+| g4-book | 102 → 102 | 19 → 18 | 2 → 3 | 1 | 0 |
+| g4-dialogue | 91 → 91 | 21 → 20 | 14 → 15 | 1 | 0 |
+| g4-lecture | 39 → 38 | 8 → 7 | 4 → 6 | 1 | 1 |
+| recommended-many | 34 → 34 | 17 → 15 | 3 → 4 | 1 | 0 |
+| recommended-scarce | 14 → 14 | 7 → 6 | 2 → 3 | 1 | 0 |
+| recommended-short | 15 → 15 | 8 → 7 | 1 → 2 | 1 | 0 |
+| 전 구성 12건 | 757 → 748 | 172 → 155 | 106 → 124 | 9 | 9 |
+| 전체 18건 | 826 → 817 | 206 → 185 | 112 → 133 | 12 | 9 |
+
+전 구성 초3 대화형은 4쪽에 안내·계획이 이어 실렸다. 단원 도입은 이전 홀수 7쪽 한 면에서 새 짝수 6쪽과 홀수 7쪽의 펼침면으로 바뀌었다. 쪽을 줄인 경계와 실제로 줄어드는 총 쪽 수를 따로 센 이유다. 나머지 전후 비교는 1차 PDF를 보존한 상태로 별도 폴더에서 같은 18건을 다시 조판했다. [전후 표 재현](../../../../scripts/qa/textbook-page-fill/front-back-summary.py)
+
+### A4 및 발행 대조
+
+- [학생용 4쪽 · 학습 안내와 학습 계획](</Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-pairs/examples/학생용-학습안내와학습계획.png>)
+- [학생용 29쪽 · 개념 색인과 유형 색인](</Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-pairs/examples/학생용-개념색인과유형색인.png>)
+
+계획표의 예정일·학습일·설명 체크 칸과 두 색인의 제목·항목을 확인했다. 두 쌍의 학생용·교사용 블록 좌표가 일치했다. 목차 두 항목이 각각의 합쳐진 쪽을 가리켰고, 개념 색인은 실제 첫 정의 쪽, 유형 색인은 실제 수록 문항 쪽을 가리켰다. 별책의 문항별 학생용 쪽 인용을 최종 쪽 대응표와 대조했다. 실물은 기존 «교재 소단원 이어 싣기와 양면 인쇄» 항목에서 두 쌍의 찾기 동선과 필기 칸을 함께 확인한다. [헤드리스 재현](../../../../scripts/qa/textbook-page-fill/front-back-evidence.ts) · [실물 목록](../../../../src/app/dev/print-check/items.ts)
+
+### 교사용 답 겹침 대조
+
+스위치를 끈 26쪽에서도 같은 ‘258 + 134’ 문항의 벽돌색 답 둘째 줄에 첫 쓰기선이 겹쳤다. 스위치를 켠 1차의 24쪽에서 같은 답·쓰기선 영역을 잘라 비교한 결과 모든 픽셀이 같았다. [스위치 끔 · 26쪽](</Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-pairs/examples/교사용-답겹침-스위치끔.png>) · [1차 스위치 켬 · 24쪽](</Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on/examples/교사용-같은문제활동.png>)
+
+### 시험과 변경 파일
+
+- 명시적 두 쌍의 기존 조판이 한 쪽으로 합쳐지지 않는 것을 두 회귀 시험에서 먼저 확인했다. 관련 Vitest **9파일 91건 통과**. 대상은 `textbookFrontBackFlow.integration`, `textbookPageFlow`, `textbookPageReferences`, `textbookQuickCreateOrder`, `textbookAutomaticPagination`, `textbookSolutions.integration`, `textbookPublish`, `textbookPublishArtifacts`, `textbookPublishReal.integration`이다. 마지막으로 두 쌍의 통합·단위 시험 **12건**을 다시 통과했다. 전 구성·추천 각각 두 구성 선택, 앞 또는 뒤 하나만 선택, 역순, 길이 초과를 실제 원고로 시험했다.
+- `npm run type-check`, 변경 TypeScript 파일의 ESLint·Prettier, `git diff --check`가 통과했다. 스위치가 꺼진 기존 문제 단독 PDF 대조에서도 생성·수정 시각을 정규화한 뒤 바이트가 모두 일치했다. [끄기 대조 재현](../../../../scripts/qa/textbook-page-fill/flow-off-proof.ts)
+- 조판·호환 `src/lib/textbook/layout/{pageFlow,paginate}.ts`, `src/lib/textbook/render/{html,server,versions}.ts`, `src/lib/textbook/publish/codexRenderer.ts`
+- 실물 목록 `src/app/dev/print-check/items.ts`
+- 시험 `src/__tests__/unit/textbookPageFlow.test.ts`, `src/__tests__/lib/textbookFrontBackFlow.integration.test.ts`
+- 재측정과 증거 `scripts/qa/textbook-page-fill/{fixtures,run,front-back-evidence}.ts`, `scripts/qa/textbook-page-fill/front-back-summary.py`, 이 보고서

@@ -186,7 +186,10 @@ export async function localFixture() {
     }
     return {
       close: () => pg.close(),
-      async assemble(spec: AuditCase) {
+      async assemble(
+        spec: AuditCase,
+        configure?: (input: QuickCreateInput) => void,
+      ) {
         const selected = units.get(spec.grade)!.slice(0, spec.size);
         const input: QuickCreateInput = {
           schoolLevel: spec.grade.startsWith("초") ? "elementary" : "middle",
@@ -212,6 +215,7 @@ export async function localFixture() {
           problemCountPerUnit: spec.quota,
           title: "개념과 유형",
         };
+        configure?.(input);
         const scope = selected.map(({ chapter, section }) => ({
           chapter,
           section,

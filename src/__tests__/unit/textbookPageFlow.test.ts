@@ -5,10 +5,17 @@ import type { TextbookActivity } from "@/contracts/textbookSemantic.contract";
 import {
   blockWidthMm,
   paginateTextbookSections,
+  studentPageMapFromPages,
 } from "@/lib/textbook/layout/paginate";
 import { renderInlineHeadingHtml } from "@/lib/textbook/render/blocks/front";
 import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
-import { TEXTBOOK_TEMPLATE_VERSION } from "@/lib/textbook/render/versions";
+import {
+  TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_TEMPLATE_VERSION,
+  textbookFrontBackFlowForEdition,
+  textbookPageFlowForEdition,
+} from "@/lib/textbook/render/versions";
 import type { RenderBlock, RenderSection } from "@/lib/textbook/render/model";
 import { textbookFixture } from "../helpers/textbookFixture";
 
@@ -168,4 +175,107 @@ describe("automatic lesson page flow", () => {
     ];
     expect(render(sections, 45).pages).toHaveLength(3);
   });
+});
+
+describe("automatic front matter and index pairs", () => {
+  it("preserves each published template's own layout regardless of the current switch", () => {
+    const exchange = textbookFixture();
+    exchange.edition.status = "published";
+    for (const [templateVersion, lesson, pairs] of [
+      [TEXTBOOK_TEMPLATE_VERSION, false, false],
+      [TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION, true, false],
+      [TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION, true, true],
+    ] as const) {
+      exchange.templateVersion = templateVersion;
+      try {
+        for (const flag of ["on", "off"]) {
+          vi.stubEnv("TEXTBOOK_PAGE_FLOW", flag);
+          expect(textbookPageFlowForEdition(exchange)).toBe(lesson);
+          expect(textbookFrontBackFlowForEdition(exchange)).toBe(pairs);
+        }
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    }
+  });
+
+  const pairCases = [
+    {
+      left: "learningGuide",
+      right: "learningPlan",
+      unit: "front-matter",
+      leftTemplate: "auto-learning-guide",
+      rightTemplate: "auto-learning-plan",
+    },
+    {
+      left: "conceptIndex",
+      right: "typeIndex",
+      unit: "indexes",
+      leftTemplate: "auto-concept-index",
+      rightTemplate: "auto-type-index",
+    },
+  ] as const;
+
+  it.each(pairCases)(
+    "joins only the complete $left → $right pair in order",
+    ({ left, right, unit, leftTemplate, rightTemplate }) => {
+      function role(
+        key: string,
+        kind: TextbookActivity,
+        templateKey: string,
+        count = 1,
+      ): RenderSection {
+        return {
+          ...part(key, activity(key, kind, count)),
+          unitKey: unit,
+          templateKey,
+          blocks: activity(key, kind, count).map((block) => ({
+            ...block,
+            unitKey: unit,
+          })),
+        };
+      }
+      const first = role("one", left, leftTemplate);
+      const second = role("two", right, rightTemplate);
+      const joined = render([first, second], 65);
+      expect(joined.pages).toHaveLength(1);
+      expect(joined.pages[0]).toMatchObject({
+        sectionKey: "one",
+        physicalPageIndex: 2,
+      });
+      expect(joined.pages[0].blocks[2]).toMatchObject({
+        blockId: `${right}-heading`,
+        inlineHeading: true,
+      });
+      expect(
+        studentPageMapFromPages([first, second], joined.pages, config),
+      ).toEqual([]);
+      const firstWithTeacherText = {
+        ...first,
+        blocks: first.blocks.map((block, index) =>
+          index === 0 ? block : { ...block, semantic: undefined },
+        ),
+      };
+      expect(render([firstWithTeacherText, second], 65).pages).toHaveLength(1);
+      expect(render([first, second], 65, false).pages).toHaveLength(2);
+      expect(render([second, first], 65).pages).toHaveLength(2);
+      for (const alone of [first, second]) {
+        const pages = render([alone], 65).pages;
+        expect(pages).toHaveLength(1);
+        expect(pages[0].blocks[0].inlineHeading).toBeUndefined();
+      }
+      const fence = role("fence", "questionLog", "auto-question-log");
+      expect(render([first, fence, second], 65).pages).toHaveLength(3);
+      const overflow = render(
+        [first, role("two", right, rightTemplate, 2)],
+        95,
+      );
+      expect(overflow.pages).toHaveLength(2);
+      expect(overflow.pages[0].blocks).toHaveLength(2);
+      expect(overflow.pages[1].blocks[0]).toMatchObject({
+        blockId: `${right}-heading`,
+        heightMm: 30,
+      });
+    },
+  );
 });

@@ -1,7 +1,11 @@
 import type { RenderBlock, TextbookRenderModel } from "./model";
 import type { TextbookPage } from "../layout/paginate";
 import { blockWidthMm } from "../layout/paginate";
-import { automaticLessonKey, inlineHeadingCandidate } from "../layout/pageFlow";
+import {
+  automaticLessonKey,
+  frontBackHeadingSlot,
+  inlineHeadingCandidate,
+} from "../layout/pageFlow";
 import { escapeHtml as esc, renderTextbookMarkdown as md } from "./markdown";
 import {
   editorialBlock,
@@ -438,6 +442,7 @@ export function measurementHtml(
   model: TextbookRenderModel,
   resources: RenderResources,
   pageFlow = false,
+  frontBackFlow = false,
 ): string {
   return `<main class="tb-measure">${model.sections
     .flatMap((section) =>
@@ -460,8 +465,9 @@ export function measurementHtml(
             ? probe(true)
             : "") +
           (pageFlow &&
-          automaticLessonKey(section) &&
-          inlineHeadingCandidate(block)
+          (automaticLessonKey(section) ||
+            (frontBackFlow && frontBackHeadingSlot(section, block))) &&
+          inlineHeadingCandidate(block, section)
             ? `<div class="tb-measure-block" data-inline-heading-measure style="width:${blockWidthMm(model.config, block)}mm">${renderInlineHeadingHtml(block)}</div>`
             : pageFlow && automaticLessonKey(section) && block.kind === "recall"
               ? `<div class="tb-measure-block" data-inline-body-measure style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(editorialBlock({ ...block, omitNameDate: true }, section), resources)}</div>`

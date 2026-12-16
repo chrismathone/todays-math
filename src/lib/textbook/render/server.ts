@@ -28,9 +28,14 @@ import {
   type TextbookLayout,
   type TextbookPage,
 } from "../layout/paginate";
-import { shareAutomaticLessonChunk } from "../layout/pageFlow";
+import {
+  shareAutomaticLessonChunk,
+  shareFrontBackPair,
+} from "../layout/pageFlow";
 import {
   textbookPageFlowForEdition,
+  textbookFrontBackFlowForEdition,
+  TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
 } from "./versions";
 import {
@@ -540,8 +545,10 @@ async function renderChunk(
   const flow =
     textbookPageFlowForEdition(exchange) &&
     (input.mode === "draft" ||
-      exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION);
+      exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION ||
+      exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION);
   const pageFlow = flow && input.variant !== "answers";
+  const frontBackFlow = pageFlow && textbookFrontBackFlowForEdition(exchange);
   input.onProgress?.("integrity");
   const integrityIssues = await validateTextbookIntegrity(exchange, {
     mode: input.mode ?? "publish",
@@ -703,7 +710,7 @@ async function renderChunk(
         page,
         textbookHtmlDocument(
           model.title,
-          measurementHtml(selected, resolver, pageFlow),
+          measurementHtml(selected, resolver, pageFlow, frontBackFlow),
           bundle.fontCss,
           bundle.katexCss,
         ),
@@ -729,6 +736,7 @@ async function renderChunk(
           wholeModel.sections[input.sectionIndices[0] - 1]?.templateKey,
         maxPages: input.maxPages ?? 32,
         pageFlow,
+        frontBackFlow,
       },
     );
     // Writing-space alignment is a student layout constraint, not answer padding.
@@ -1020,6 +1028,7 @@ export function planTextbookChunks(
   exchange: TextbookExchange,
   maximumSections = 4,
   pageFlow = textbookPageFlowForEdition(exchange),
+  frontBackFlow = pageFlow && textbookFrontBackFlowForEdition(exchange),
 ): number[][] {
   if (
     !Number.isSafeInteger(maximumSections) ||
@@ -1033,7 +1042,8 @@ export function planTextbookChunks(
   sections.forEach((section, i) => {
     if (
       continuesTextbookSection(sections[i - 1], section) ||
-      (pageFlow && shareAutomaticLessonChunk(sections[i - 1], section))
+      (pageFlow && shareAutomaticLessonChunk(sections[i - 1], section)) ||
+      (frontBackFlow && shareFrontBackPair(sections[i - 1], section))
     ) {
       chains.at(-1)!.push(i);
     } else {

@@ -27,6 +27,61 @@ const recall = new Set<TextbookActivity>([
 export type PageFlowReason =
   "joined" | "protected" | "answer-visible" | "space";
 
+const frontBackPairs = [
+  {
+    unit: "front-matter",
+    left: ["auto-learning-guide", "learningGuide"],
+    right: ["auto-learning-plan", "learningPlan"],
+  },
+  {
+    unit: "indexes",
+    left: ["auto-concept-index", "conceptIndex"],
+    right: ["auto-type-index", "typeIndex"],
+  },
+] as const;
+
+function matchesMatter(
+  section: RenderSection | undefined,
+  unit: string,
+  [template, activity]: readonly [string, TextbookActivity],
+): boolean {
+  return Boolean(
+    section &&
+    section.unitKey === unit &&
+    section.templateKey === template &&
+    section.startPolicy === "continue" &&
+    section.blocks.length > 1 &&
+    section.blocks[0].semantic?.activity === activity &&
+    section.blocks.every(
+      (block) =>
+        !block.semantic ||
+        (block.semantic.activity === activity && !block.semantic.source),
+    ),
+  );
+}
+
+export function shareFrontBackPair(
+  left: RenderSection | undefined,
+  right: RenderSection,
+): boolean {
+  return frontBackPairs.some(
+    ({ unit, left: before, right: after }) =>
+      matchesMatter(left, unit, before) && matchesMatter(right, unit, after),
+  );
+}
+
+export function frontBackHeadingSlot(
+  section: RenderSection,
+  block: RenderBlock,
+): boolean {
+  return (
+    section.blocks[0] === block &&
+    frontBackPairs.some(({ unit, right }) =>
+      matchesMatter(section, unit, right),
+    )
+  );
+}
+
 export function automaticLessonKey(section: RenderSection): string | undefined {
   if (!/^auto-lesson(?:-part)?$/.test(section.templateKey)) return;
   if (
@@ -66,13 +121,15 @@ export function flowMayExposeAnswer(
 
 export function inlineHeadingCandidate(
   block: RenderBlock,
+  matter?: RenderSection,
 ): block is Extract<RenderBlock, { kind: "heading" }> {
   return (
     block.kind === "heading" &&
     Boolean(
       block.semantic &&
       !block.semantic.source &&
-      !independent.has(block.semantic.activity) &&
+      (!independent.has(block.semantic.activity) ||
+        (matter && frontBackHeadingSlot(matter, block))) &&
       block.semantic.activity !== "dialogue",
     ) &&
     !block.afterLecture &&

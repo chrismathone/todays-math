@@ -27,9 +27,10 @@ import { inkProbe, measureInk, pdfFonts, rasterPdf } from "./ink";
 
 const pageFlow = textbookPageFlowEnabled();
 const output = path.resolve(
-  pageFlow
-    ? "output/pdf/textbook-page-fill-20261216/flow-on"
-    : "output/pdf/textbook-page-fill-20261216",
+  process.env.TEXTBOOK_PAGE_FILL_OUTPUT ??
+    (pageFlow
+      ? "output/pdf/textbook-page-fill-20261216/flow-on"
+      : "output/pdf/textbook-page-fill-20261216"),
 );
 const issue = (error: unknown) =>
   error instanceof Error
