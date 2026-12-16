@@ -106,6 +106,7 @@ import engineEquationSolutionsMediumJson from "./review-manifest-engine-equation
 import engineEqualityPropertiesMediumJson from "./review-manifest-engine-equality-properties-medium-20261216.json";
 import enginePrimePowersLowerJson from "./review-manifest-engine-prime-powers-lower-20261216.json";
 import engineRepeatingDecimalsLowerJson from "./review-manifest-engine-repeating-decimals-lower-20261216.json";
+import engineRealNumbersLowerJson from "./review-manifest-engine-real-numbers-lower-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -210,6 +211,7 @@ const manifests = new Map(
     engineEqualityPropertiesMediumJson,
     enginePrimePowersLowerJson,
     engineRepeatingDecimalsLowerJson,
+    engineRealNumbersLowerJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
