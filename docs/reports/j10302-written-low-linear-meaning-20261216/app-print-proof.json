@@ -1,0 +1,16 @@
+{
+  "kinds": [
+    "questions",
+    "questions",
+    "descriptive-rubric",
+    "descriptive-rubric"
+  ],
+  "figures": 0,
+  "rubrics": 2,
+  "powers": 15,
+  "alerts": 0,
+  "pageFormat": "A4",
+  "pageCount": 4,
+  "rasterReplayExact": true,
+  "visualReviewPassed": true
+}

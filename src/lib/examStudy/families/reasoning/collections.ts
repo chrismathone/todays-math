@@ -122,6 +122,7 @@ function compile(source: Sources) {
     ...source.m3StandardLessons,
     ...source.m1LowerLessons,
     ...source.m1LowerPrimePowers,
+    ...source.m1LowerLinearMeaning,
     ...source.m1LowerRationalDivision,
     ...source.m1LowerRationalMultiplication,
     ...source.m1LowerRationalAddSub,

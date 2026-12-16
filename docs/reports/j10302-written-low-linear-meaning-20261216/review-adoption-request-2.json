@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 7,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-linear-meaning-repair-partial-rules"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "7f06f6bd56cf4659be0d4ed00883611cf10faa6fc5e7f690fa427cd6bd3c4366",
+  "itemIds": [
+    "exam-study:cabd597c6a61078f76e7b8525d2369c7"
+  ]
+}

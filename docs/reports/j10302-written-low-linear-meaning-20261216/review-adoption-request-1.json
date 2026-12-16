@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-linear-meaning-degrees-from-factor-budget"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "11e8cb9a09160de6194f9f17c68520ee291efabc130167ae10a4938960e28664",
+  "itemIds": [
+    "exam-study:0b5a87161f45cb4fb0a3c43b493438c2"
+  ]
+}
