@@ -41,6 +41,7 @@ vi.mock("@/lib/textbook/server/quickCreate", () => ({
   listQuickCreateUnits: gate.list,
   createQuickTextbook: gate.create,
 }));
+import { quickCreateResultSchema } from "@/contracts/textbookQuickCreate.contract";
 import { GET, POST } from "@/app/api/textbook/quick-create/route";
 import { conflict, invalid } from "@/lib/textbook/server/errors";
 const input = () => ({
@@ -156,14 +157,25 @@ describe("automatic textbook route", () => {
       conceptCount: 2,
       warnings: [],
     };
-    gate.create.mockResolvedValue(value);
+    const pageFill = {
+      targetProblemCount: 16,
+      baseProblemCount: 12,
+      addedProblemCount: 4,
+      supplyShortPages: 0,
+      measured: true,
+    };
+    gate.create.mockResolvedValue({ ...value, pageFill });
     const body = input();
     const response = await POST(post(body));
     expect(response.status).toBe(201);
-    expect(await response.json()).toEqual({
+    const result = await response.json();
+    expect(quickCreateResultSchema.parse(result)).toEqual({
       ...value,
       conceptFormat: "dialogue",
     });
+    expect(
+      quickCreateResultSchema.safeParse({ ...result, pageFill }).success,
+    ).toBe(false);
     expect(gate.create).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
@@ -172,6 +184,7 @@ describe("automatic textbook route", () => {
         loadFigure: expect.any(Function),
         prepareVisuals: expect.any(Function),
       }),
+      expect.any(Number),
     );
   });
   it("rejects extra keys, all-off, malformed JSON and duplicate keys before generation", async () => {

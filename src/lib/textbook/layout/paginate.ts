@@ -2,6 +2,7 @@ import type {
   PagePlacement,
   TextbookConfig,
 } from "@/contracts/textbookExchange.contract";
+import { editorialStage } from "../render/editorial";
 import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 import type {
   RenderBlock,
@@ -34,6 +35,7 @@ export interface BlockMeasurement {
   introTextFits?: boolean;
   continuedHeightMm?: number;
   inlineHeadingHeightMm?: number;
+  inlineHeadingSameStageHeightMm?: number;
   inlineBodyHeightMm?: number;
 }
 export interface BlockPlacement {
@@ -715,7 +717,14 @@ export function paginateTextbookSections(
           const run = matterPair
             ? section.blocks
             : section.blocks.slice(blockIndex, end < 0 ? undefined : end);
-          const compact = measure.get(block.id)?.inlineHeadingHeightMm;
+          const first = flowOwners.get(candidate.blocks[0]?.blockId);
+          const headingSize = measure.get(block.id);
+          const compact =
+            block.editorialStage ===
+            editorialStage(first?.block, first?.section)
+              ? (headingSize?.inlineHeadingSameStageHeightMm ??
+                headingSize?.inlineHeadingHeightMm)
+              : headingSize?.inlineHeadingHeightMm;
           if (
             !incoming ||
             !priorActivity ||

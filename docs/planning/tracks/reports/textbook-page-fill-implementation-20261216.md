@@ -407,3 +407,39 @@ v5에서는 개념 정리·개념 학습·개념 대화가 위에 있고 기본 
 - 발행과 생성 `src/lib/textbook/publish/{codexRenderer,reserve}.ts`, `src/lib/textbook/server/{quickCreate,solutionsPreview}.ts`
 - 시험 `src/__tests__/api/textbookQuickCreateIntegration.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`, `src/__tests__/unit/textbookPageFlow.test.ts`
 - PNG 재현 `scripts/qa/textbook-page-fill/measured-flow-evidence.ts`와 이 보고서. 5차 PNG 생성에 쓴 도구는 5차 커밋 `08c669553`에 있다.
+
+
+## 7차 · 병합 전 독립 검수 반영
+
+작업은 리드가 재배치한 `57a1efaec`에서 시작했다. 검수에서 고치기로 합의한 항목을 아래에 정리했다.
+
+| 지적                         | 반영                                                                                                                                                                                                                                                                                                  | 회귀 시험                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1 · 생성 라우트 시험         | 생성기가 받는 다섯째 인자 `deadline`을 `expect.any(Number)`로 확인한다. 기존 시험에서 13건 중 이 시험이 실패하는 것을 먼저 재현했다.                                                                                                                                                                  | `textbookQuickCreateRoute`                                                                                                    |
+| 2 · 스위치 전환 뒤 발행      | 새로 예약할 때 현재 조판기의 템플릿을 초안에 기록한다. 켰다가 끄면 이미 채운 문항을 그대로 일반 조판으로 발행한다. 끈 채 만든 초안을 켜서 새로 예약하면 쪽 흐름으로 발행한다. 기존 열린 요청을 바꾸려면 화면이 확인한 예약 번호가 필요하다. 기존 예약을 그대로 이어 가다 실행기 판과 다르면 중단한다. | `textbookExerciseFill.integration`에서 양방향 실제 발행과 문항 ID·쪽 대응표 확인, `textbookPublish`에서 판 불일치 중단        |
+| 3 · 예약·별책 시간 예산      | 예약은 요청 중단 신호를 묶음 실측에 넘긴다. 실측 시간이 지나면 재시도 가능한 `422 page-plan-timeout`을 반환한다. 쪽 흐름 초안의 별책은 요청 시작 후 290초를 계획·학생용 대조·별책에 함께 쓴다. 요청을 중단하면 측정을 끊고 늦게 열린 Chromium도 닫는다.                                               | `textbookExerciseFill.integration`에서 시간 초과·요청 중단·같은 예약 번호 재시도·만료된 미리보기와 지연된 브라우저 정리       |
+| 4 · 별책의 열 비교           | 보관된 학생용과 별책의 물리 쪽·인쇄 쪽 번호를 대조한다. 열 대조는 쪽 흐름으로 발행한 판에 적용한다.                                                                                                                                                                                                   | `textbookExerciseFill.integration`에서 열만 뒤집은 읽기 결과를 일반 발행본은 받아들이고 쪽 흐름 발행본은 거부                 |
+| 5 · 생성 응답과 화면 계약    | `pageFill`은 서버의 영수증에 저장한다. HTTP 응답은 기존의 엄격한 계약을 지켜 이전 배포에서 열린 화면도 책과 전체 문항 수를 읽는다. 응답 계약과 화면 호출 파일이 `origin/main`과 동일함을 대조했다.                                                                                                    | `textbookQuickCreateRoute`에서 영수증 필드를 제거한 201 응답, `textbookQuickCreateClient`에서 기존 응답 승인과 여분 필드 거부 |
+| 6 · 작은 머리 높이 실측      | 실제 그릴 때와 같은 HTML로 단계명이 있는 꼴과 없는 꼴을 각각 잰다. 페이지 첫 블록의 진행 단계와 같으면 단계명 없는 높이로 들어갈 자리를 판단한다.                                                                                                                                                     | `textbookPageFlow`에서 두 HTML 꼴과 선택 높이 확인, 헤드리스 PDF 재측정                                                       |
+| 7 · 채움 추가 저장 실패 기록 | 기본 초안은 보존한다. 둘째 트랜잭션이 실패하면 서버 경고 한 줄에 교재 ID와 까닭 종류만 남긴다.                                                                                                                                                                                                        | `textbookExerciseFill.integration`에서 실제 쓰기 실패와 동시 편집으로 인한 정상 건너뛰기를 구분                               |
+
+### 스위치 켜기 전 확인
+
+- 리드가 미리보기 배포에서 `g3-lecture`와 `g4-book`을 각각 운영 Chromium 콜드 스타트로 재현한다. 요청 처음부터 **생성**, **발행 예약**, **초안 정답과 해설 미리보기**의 완료 시간과 응답 상태를 각각 기록한다. 생성은 함수 60초 안에 기본 초안 또는 채움까지 반환해야 한다. 예약 묶음 실측은 최대 180초 안에 끝나거나 다시 시도할 수 있는 422를 반환해야 한다. 별책 요청은 내부 290초에 종료해 함수 300초 안에 응답해야 한다.
+- 두 표본에서 예약 중 연결을 끊어 Chromium 작업이 종료되고 새 QR과 예약 걸음이 생기지 않는지 확인한다. 시간 제한을 넘긴 별책 미리보기도 Chromium을 닫는지 본다. 발행 시간과 운영 콜드 스타트 기록은 이번 로컬 측정 범위 밖이다.
+- **되돌림 하한.** 스위치를 한 번 켜면 이번 7차 반영 커밋보다 아래로 되돌리지 않는다. 채운 강의 원고에는 `pageFillCount`가 남고, 스위치를 꺼도 그 원고를 읽어야 한다. 조판을 되돌릴 때는 스위치를 끄고 새로 예약한다.
+
+### 18건 재측정
+
+6차와 같은 학생용·교사용·별책 계약으로 헤드리스 조판 18건을 모두 마쳤다. 820쪽, 50% 미만 187쪽, 합쪽 130곳, 채운 문항 26개, 공급 부족 1쪽으로 사례별 지표가 모두 같았다. 중간 머리가 놓인 물리 쪽과 각 면의 잉크 범위도 같았다. [7차 쪽별 실측 기록](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-review-final)
+
+### 검증과 변경 파일
+
+관련 Vitest 11파일 127건을 `--maxWorkers=2`로 통과했다. 위 표의 시험과 `textbookRouteWalk`, `textbookPublishArtifacts`, `textbookPublishReal.integration`, `textbookFrontBackFlow.integration`, `textbookAutomaticPagination`을 확인했다. `textbookQuickCreateIntegration`에서 스위치를 끈 중등 전 구성이 68걸음을 모두 마쳐 발행됐다. 발행과 PDF 시험은 로컬 PGlite와 헤드리스 Chromium에서 진행했다.
+
+`npm run type-check`, 변경 TypeScript의 ESLint(경고 0)·Prettier, 보고서 7차 절 Prettier, `git diff --check`가 통과했다. 스위치를 끈 `practice-2` PDF는 Chromium 생성·수정 시각 필드를 정규화한 뒤 기존과 바이트가 일치했다. SHA-256은 `32c71c914d32e12c19b32ec07a170c7014dbece769cb4a8b735b5ea4bcdeed62`이다.
+
+- 시험 `src/__tests__/api/textbookQuickCreateRoute.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`, `src/__tests__/unit/{textbookPageFlow,textbookQuickCreateClient}.test.ts`
+- 라우트와 계약 `src/app/api/textbook/quick-create/route.ts`, `src/app/api/textbook/editions/[editionId]/{publish/reserve,solutions-preview}/route.ts`, `src/contracts/textbookQuickCreate.contract.ts`
+- 예약과 조판 `src/lib/textbook/publish/reserve.ts`, `src/lib/textbook/layout/paginate.ts`, `src/lib/textbook/render/{budget.server,chunkPlan.server,html,server}.ts`
+- 생성과 별책 `src/lib/textbook/server/{quickCreate,solutionsPreview}.ts`, `src/lib/textbook/server/quickCreate/{exerciseFill,receipt}.ts` 및 이 보고서

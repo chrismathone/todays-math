@@ -64,20 +64,27 @@ export const POST = withErrorLog(
         throw conflict(
           "교재 제작 기능을 업데이트하고 있습니다. 잠시 후 다시 시도해 주세요.",
         );
-      const result = await createQuickTextbook(
-        db,
-        actor,
-        input,
-        {
-          loadFigure: createFigureLoader(),
-          prepareVisuals: prepareQuickCreateVisuals,
-        },
-        deadline,
+      const { book, conceptFormat, problemCount, conceptCount, warnings } =
+        await createQuickTextbook(
+          db,
+          actor,
+          input,
+          {
+            loadFigure: createFigureLoader(),
+            prepareVisuals: prepareQuickCreateVisuals,
+          },
+          deadline,
+        );
+      return Response.json(
+        quickCreateResultSchema.parse({
+          book,
+          conceptFormat,
+          problemCount,
+          conceptCount,
+          warnings,
+        }),
+        { status: 201, headers: textbookHeaders },
       );
-      return Response.json(quickCreateResultSchema.parse(result), {
-        status: 201,
-        headers: textbookHeaders,
-      });
     });
   },
 );

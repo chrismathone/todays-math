@@ -9,6 +9,8 @@ import {
 } from "@/lib/textbook/layout/paginate";
 import { flowMayExposeAnswer } from "@/lib/textbook/layout/pageFlow";
 import { codexRenderer } from "@/lib/textbook/publish/codexRenderer";
+import { measurementHtml } from "@/lib/textbook/render/html";
+import { createTextbookRenderModel } from "@/lib/textbook/render/model";
 import { renderInlineHeadingHtml } from "@/lib/textbook/render/blocks/front";
 import {
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
@@ -53,13 +55,21 @@ function part(sectionKey: string, blocks: RenderBlock[]): RenderSection {
   };
 }
 
-function render(sections: RenderSection[], height: number, enabled = true) {
+function render(
+  sections: RenderSection[],
+  height: number,
+  enabled = true,
+  headingSizes = {
+    inlineHeadingHeightMm: 8,
+    inlineHeadingSameStageHeightMm: 8,
+  },
+) {
   const measures = sections.flatMap((section) =>
     section.blocks.map((block) => ({
       blockId: block.id,
       heightMm: block.kind === "heading" ? 30 : height,
       widthMm: blockWidthMm(config, block),
-      ...(block.kind === "heading" ? { inlineHeadingHeightMm: 8 } : {}),
+      ...(block.kind === "heading" ? headingSizes : {}),
     })),
   );
   const options = {
@@ -219,6 +229,50 @@ describe("automatic lesson page flow", () => {
     expect(renderInlineHeadingHtml(block, "application")).not.toContain(
       "data-inline-stage",
     );
+  });
+
+  it("measures both compact heading forms and uses the running page stage", () => {
+    const first = part(
+      "lesson",
+      activity("lesson", "preparation").map((block) => ({
+        ...block,
+        editorialStage: "basic",
+      })),
+    );
+    const second = (editorialStage: "basic" | "application") =>
+      part(
+        "lesson.part-2",
+        activity("lesson.part-2", "practice").map((block) => ({
+          ...block,
+          editorialStage,
+        })),
+      );
+    const model = createTextbookRenderModel(textbookFixture(), "student");
+    const html = measurementHtml(
+      { ...model, sections: [first, second("application")] },
+      {
+        assetUrl: () => "",
+        qrDataUrl: () => "",
+      },
+      true,
+    );
+    expect(html).toContain("data-inline-heading-same-stage");
+    expect(html).toMatch(
+      /data-inline-heading-same-stage[^>]*>[^]*?<h3[^>]*>practice<\/h3>/,
+    );
+    const sizes = {
+      inlineHeadingHeightMm: 15,
+      inlineHeadingSameStageHeightMm: 8,
+    };
+    for (const [stage, heightMm] of [
+      ["basic", 8],
+      ["application", 15],
+    ] as const) {
+      const { pages } = render([first, second(stage)], 60, true, sizes);
+      expect(
+        pages[0].blocks.find(({ inlineHeading }) => inlineHeading),
+      ).toMatchObject({ blockId: "practice-heading", heightMm });
+    }
   });
 
   it("measures and places a whole activity after an activity of the same lesson across storage parts", () => {

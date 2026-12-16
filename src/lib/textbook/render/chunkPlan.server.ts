@@ -1,6 +1,6 @@
 import "server-only";
 import type { Browser } from "puppeteer-core";
-import { launchExportBrowser } from "@/lib/export/pdfServer";
+import { launchTextbookBrowser, waitForTextbookRender } from "./budget.server";
 import {
   continuesTextbookSection,
   TextbookLayoutError,
@@ -18,26 +18,6 @@ import {
 import { textbookPageFlowForEdition } from "./versions";
 
 const planningDeadlineMs = 180_000;
-
-async function launchPlanningBrowser(signal: AbortSignal): Promise<Browser> {
-  signal.throwIfAborted();
-  const pending = launchExportBrowser();
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener("abort", abort, { once: true });
-    void pending.then(
-      (browser) => {
-        signal.removeEventListener("abort", abort);
-        if (signal.aborted) void browser.close().catch(() => undefined);
-        else resolve(browser);
-      },
-      (error: unknown) => {
-        signal.removeEventListener("abort", abort);
-        reject(error);
-      },
-    );
-  });
-}
 
 /**
  * Keep ordinary chunks within their existing conservative budget. The larger
@@ -103,7 +83,7 @@ export async function planMeasuredTextbookChunks(
     )
       return true;
 
-    browser ??= await launchPlanningBrowser(signal);
+    browser ??= await launchTextbookBrowser(signal);
     const base = {
       exchange,
       readAsset,
@@ -119,17 +99,21 @@ export async function planMeasuredTextbookChunks(
     const startPages = indices[0] === 0 ? [first] : [first + 1, first + 2];
     try {
       for (const firstPhysicalPageIndex of startPages) {
-        const layout = await measureTextbookChunk({
-          ...base,
-          firstPhysicalPageIndex,
-          variant: "student",
-        });
-        await measureTextbookChunk({
-          ...base,
-          firstPhysicalPageIndex,
-          variant: companion,
-          studentPages: layout.pages,
-        });
+        const layout = await waitForTextbookRender(signal, () =>
+          measureTextbookChunk({
+            ...base,
+            firstPhysicalPageIndex,
+            variant: "student",
+          }),
+        );
+        await waitForTextbookRender(signal, () =>
+          measureTextbookChunk({
+            ...base,
+            firstPhysicalPageIndex,
+            variant: companion,
+            studentPages: layout.pages,
+          }),
+        );
       }
       return true;
     } catch (error) {

@@ -327,15 +327,6 @@ export const quickCreateResultSchema = z.strictObject({
   problemCount: z.number().int().nonnegative(),
   conceptCount: z.number().int().nonnegative(),
   warnings: z.array(z.string().min(1).max(2000)).max(1000),
-  pageFill: z
-    .strictObject({
-      targetProblemCount: z.number().int().nonnegative(),
-      baseProblemCount: z.number().int().nonnegative(),
-      addedProblemCount: z.number().int().nonnegative(),
-      supplyShortPages: z.number().int().nonnegative(),
-      measured: z.boolean(),
-    })
-    .optional(),
 });
 export type QuickCreateCatalog = z.infer<typeof quickCreateCatalogSchema>;
 export type QuickCreateResult = z.infer<typeof quickCreateResultSchema>;

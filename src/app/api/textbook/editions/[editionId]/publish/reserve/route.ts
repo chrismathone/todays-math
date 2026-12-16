@@ -40,6 +40,7 @@ export const POST = withErrorLog(
         body,
         requestKeyOf(actor, "publish", hashed, { editionId }).bodyHash,
         publishDeps(),
+        request.signal,
       );
       return data(textbookPublishJobSchema, job, job.replayed ? 200 : 201);
     }),

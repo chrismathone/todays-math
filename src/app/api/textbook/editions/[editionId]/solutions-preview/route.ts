@@ -11,8 +11,9 @@ type Context = { params: Promise<{ editionId: string }> };
 
 export const GET = withErrorLog(
   "/api/textbook/editions/[editionId]/solutions-preview",
-  (request: Request, context: Context) =>
-    textbookRoute(request, async ({ actor, db }) => {
+  (request: Request, context: Context) => {
+    const deadline = performance.now() + (maxDuration - 10) * 1_000;
+    return textbookRoute(request, async ({ actor, db }) => {
       const editionId = uuidParam((await context.params).editionId, "판본");
       const revision = new URL(request.url).searchParams.get("revision") ?? "";
       const expectedRevision = Number(revision);
@@ -30,7 +31,9 @@ export const GET = withErrorLog(
           editionId,
           expectedRevision,
           request.signal,
+          deadline,
         ),
       );
-    }),
+    });
+  },
 );

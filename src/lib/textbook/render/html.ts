@@ -467,7 +467,7 @@ export function measurementHtml(
           (automaticLessonKey(section) ||
             frontBackHeadingSlot(section, block)) &&
           inlineHeadingCandidate(block, section)
-            ? `<div class="tb-measure-block" data-inline-heading-measure style="width:${blockWidthMm(model.config, block)}mm">${renderInlineHeadingHtml(block)}</div>`
+            ? `<div class="tb-measure-block" data-inline-heading-measure style="width:${blockWidthMm(model.config, block)}mm"><div data-inline-heading-other-stage>${renderInlineHeadingHtml(block)}</div><div data-inline-heading-same-stage>${renderInlineHeadingHtml(block, block.editorialStage)}</div></div>`
             : pageFlow && automaticLessonKey(section) && block.kind === "recall"
               ? `<div class="tb-measure-block" data-inline-body-measure style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(editorialBlock({ ...block, omitNameDate: true }, section), resources)}</div>`
               : "")

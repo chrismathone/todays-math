@@ -19,7 +19,10 @@ import { publishDeps } from "@/lib/textbook/publish/deps.server";
 import { finalizePublish } from "@/lib/textbook/publish/finalize";
 import { reservePublish } from "@/lib/textbook/publish/reserve";
 import { runNextStep } from "@/lib/textbook/publish/step";
-import { TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION } from "@/lib/textbook/render/versions";
+import {
+  TEXTBOOK_TEMPLATE_VERSION,
+  TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+} from "@/lib/textbook/render/versions";
 import {
   controlCases,
   localFixture,
@@ -88,13 +91,26 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
           }
           return actualLaunch();
         });
+      const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
         const { exchange, made } = await fixture.assemble(spec, undefined, {
           db,
         });
         expect(made.pageFill?.addedProblemCount).toBe(0);
         expect(exchange.items).toHaveLength(2);
+        if (concurrentEdit) expect(warning).not.toHaveBeenCalled();
+        else {
+          expect(warning).toHaveBeenCalledTimes(1);
+          expect(warning).toHaveBeenCalledWith(
+            "Textbook exercise fill write failed",
+            {
+              bookId: made.book.id,
+              reason: "transaction-error",
+            },
+          );
+        }
       } finally {
+        warning.mockRestore();
         spy.mockRestore();
       }
     }
@@ -246,9 +262,6 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
           publicationContract: 2,
         },
       );
-    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
-    await expect(reserve()).rejects.toThrow("쪽 채움 판본과 맞는 조판기");
-    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
 
     const deps = {
       ...publishDeps(codexRenderer),
@@ -356,6 +369,213 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       ["worked-example", "concept-check"],
     ]);
   }, 60_000);
+
+  it.each(["off", "on"] as const)(
+    "publishes an existing draft with the %s layout after switching",
+    async (next) => {
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", next === "on" ? "off" : "on");
+      const { db, actor } = fixture;
+      const { exchange } = await fixture.assemble(
+        controlCases.find(({ id }) => id === "practice-2")!,
+      );
+      const id = exchange.edition.editionId;
+      const deps = {
+        ...publishDeps(codexRenderer),
+        officialOrigin: origin,
+        publicationContract: 2 as const,
+      };
+      let seenOpenRequestId: string | undefined;
+      if (next === "off") {
+        expect(exchange.templateVersion).toBe(
+          TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+        );
+        seenOpenRequestId = randomUUID();
+        await reservePublish(
+          db,
+          actor,
+          id,
+          {
+            requestId: seenOpenRequestId,
+            expectedRevision: exchange.edition.revision,
+          },
+          sha256(Buffer.from(seenOpenRequestId)),
+          deps,
+        );
+      } else {
+        expect(exchange.templateVersion).not.toBe(
+          TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+        );
+      }
+
+      vi.stubEnv("TEXTBOOK_PAGE_FLOW", next);
+      const draft = await exportEdition(db, actor, id, exchange.exportedAt);
+      const requestId = randomUUID();
+      let job = await reservePublish(
+        db,
+        actor,
+        id,
+        {
+          requestId,
+          expectedRevision: draft.edition.revision,
+          seenOpenRequestId,
+        },
+        sha256(Buffer.from(requestId)),
+        { ...deps, renderer: codexRenderer },
+      );
+      for (
+        let step = 0;
+        step < job.totalSteps &&
+        ["reserved", "rendering", "verifying"].includes(job.status);
+        step++
+      )
+        job = await runNextStep(db, actor, id, requestId, {
+          ...deps,
+          renderer: codexRenderer,
+        });
+      expect(job.status).toBe("ready");
+      await finalizePublish(db, actor, id, requestId, {
+        ...deps,
+        renderer: codexRenderer,
+      });
+      const frozen = await exportEdition(db, actor, id, exchange.exportedAt);
+      expect(frozen.templateVersion).toBe(
+        next === "on"
+          ? TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION
+          : TEXTBOOK_TEMPLATE_VERSION,
+      );
+      expect(frozen.items.map(({ itemId }) => itemId)).toEqual(
+        exchange.items.map(({ itemId }) => itemId),
+      );
+      expect(frozen.pageMap).toHaveLength(next === "off" ? 6 : 2);
+      // Read displaced columns without rewriting immutable published rows.
+      const displaced = {
+        ...db,
+        query: <T>(sql: string, params?: Parameters<typeof db.query>[1]) =>
+          db.query<T>(
+            sql.replace(
+              'i."page_column" AS "pageColumn"',
+              '(3 - i."page_column") AS "pageColumn"',
+            ),
+            params,
+          ),
+      };
+      const preview = solutionsPreview(
+        displaced,
+        actor,
+        id,
+        frozen.edition.revision,
+        new AbortController().signal,
+      );
+      if (next === "off")
+        await expect(preview).resolves.toHaveProperty("pages");
+      else await expect(preview).rejects.toMatchObject({ status: 422 });
+    },
+    90_000,
+  );
+
+  it("reports a retryable reservation timeout and passes the caller's cancellation into measurement", async () => {
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
+    const { db, actor } = fixture;
+    const { exchange } = await fixture.assemble(
+      controlCases.find(({ id }) => id === "practice-2")!,
+    );
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
+    const editionId = exchange.edition.editionId;
+    const requestId = randomUUID();
+    const controller = new AbortController();
+    const planMeasuredChunks = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new DOMException("fixture expired", "TimeoutError"),
+      )
+      .mockImplementationOnce(async ({ signal }: { signal: AbortSignal }) => {
+        controller.abort();
+        signal.throwIfAborted();
+      })
+      .mockResolvedValueOnce([[0]]);
+    const renderer = { ...codexRenderer, planMeasuredChunks };
+    const reserve = (signal?: AbortSignal) =>
+      reservePublish(
+        db,
+        actor,
+        editionId,
+        { requestId, expectedRevision: exchange.edition.revision },
+        sha256(Buffer.from(requestId)),
+        {
+          ...publishDeps(renderer),
+          officialOrigin: origin,
+          publicationContract: 2,
+        },
+        signal,
+      );
+    await expect(reserve()).rejects.toMatchObject({
+      status: 422,
+      details: { issues: [{ code: "page-plan-timeout" }] },
+    });
+    await expect(reserve(controller.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(planMeasuredChunks.mock.calls[1][0].signal).toBe(controller.signal);
+    expect(
+      await db.query(
+        'SELECT "request_id" FROM "textbook_request" WHERE "request_id"=$1::uuid',
+        [requestId],
+      ),
+    ).toEqual([]);
+    expect((await reserve()).status).toBe("reserved");
+  }, 60_000);
+
+  it("stops a page-flow draft solutions preview before launching Chromium if its budget is spent", async () => {
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "off");
+    const { db, actor } = fixture;
+    const { exchange } = await fixture.assemble(
+      controlCases.find(({ id }) => id === "practice-2")!,
+    );
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
+    const launch = vi.spyOn(pdfServer, "launchExportBrowser");
+    try {
+      await expect(
+        solutionsPreview(
+          db,
+          actor,
+          exchange.edition.editionId,
+          exchange.edition.revision,
+          new AbortController().signal,
+          performance.now() - 1,
+        ),
+      ).rejects.toMatchObject({ status: 422 });
+      expect(launch).not.toHaveBeenCalled();
+      const started = Promise.withResolvers<void>();
+      const pending =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof pdfServer.launchExportBrowser>>
+        >();
+      launch.mockImplementationOnce(() => {
+        started.resolve();
+        return pending.promise;
+      });
+      const controller = new AbortController();
+      const cancelled = expect(
+        solutionsPreview(
+          db,
+          actor,
+          exchange.edition.editionId,
+          exchange.edition.revision,
+          controller.signal,
+        ),
+      ).rejects.toMatchObject({ name: "AbortError" });
+      await started.promise;
+      controller.abort();
+      await cancelled;
+      const close = vi.fn(async () => {});
+      pending.resolve({ close } as unknown as Awaited<
+        ReturnType<typeof pdfServer.launchExportBrowser>
+      >);
+      await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+    } finally {
+      launch.mockRestore();
+    }
+  });
 
   it("discards a plan measured before a concurrent draft edit without writing a reservation", async () => {
     vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");

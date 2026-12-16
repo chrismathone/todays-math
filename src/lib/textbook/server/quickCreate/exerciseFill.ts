@@ -6,7 +6,7 @@ import type {
   TextbookExchange,
   TextbookItem,
 } from "@/contracts/textbookExchange.contract";
-import type { QuickCreateResult } from "@/contracts/textbookQuickCreate.contract";
+import type { QuickCreateReceipt } from "./receipt";
 import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import {
@@ -387,7 +387,7 @@ export async function measureExerciseFill(
   ctx: QuickCreateAssembly,
   base: TextbookExchange,
   sql: TextbookSql,
-  baseStats: NonNullable<QuickCreateResult["pageFill"]>,
+  baseStats: NonNullable<QuickCreateReceipt["pageFill"]>,
 ) {
   const fill = ctx.exerciseFill!;
   const stats = { ...baseStats };

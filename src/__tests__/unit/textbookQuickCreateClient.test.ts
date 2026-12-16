@@ -125,6 +125,28 @@ describe("quick create HTTP client", () => {
       QuickCreateApiError,
     );
   });
+  it("keeps the strict book response and rejects internal page-fill receipt fields", async () => {
+    const pageFill = {
+      targetProblemCount: 8,
+      baseProblemCount: 8,
+      addedProblemCount: 0,
+      supplyShortPages: 0,
+      measured: true,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json(result, { status: 201 }))
+        .mockResolvedValueOnce(
+          Response.json({ ...result, pageFill }, { status: 201 }),
+        ),
+    );
+    await expect(httpQuickCreateApi.create(input)).resolves.toEqual(result);
+    await expect(httpQuickCreateApi.create(input)).rejects.toMatchObject({
+      message: "교재 응답 형식이 올바르지 않습니다.",
+    });
+  });
   it("asks for the read-only preview with the same body and names its own failure", async () => {
     const fetcher = vi
       .fn()

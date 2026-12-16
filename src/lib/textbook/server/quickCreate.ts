@@ -11,11 +11,9 @@ import {
 import {
   effectiveQuickCreateComponents,
   quickCreateInputSchema,
-  quickCreateResultSchema,
   quickCreateScopeSchema,
   type QuickCreateCatalog,
   type QuickCreateInput,
-  type QuickCreateResult,
   type QuickCreateScope,
 } from "@/contracts/textbookQuickCreate.contract";
 import {
@@ -39,7 +37,11 @@ import {
 } from "./books";
 import { linkEditionAssets, putAsset } from "./blobs";
 import type { OutlineUnitMeta } from "./editions";
-import { conflict, invalid } from "./errors";
+import { TextbookError, conflict, invalid } from "./errors";
+import {
+  quickCreateReceiptSchema,
+  type QuickCreateReceipt,
+} from "./quickCreate/receipt";
 import {
   CAPTURE_MAX_FIGURE_BYTES,
   EDITION_MAX_ITEMS,
@@ -160,7 +162,9 @@ export async function listQuickCreateUnits(
   };
 }
 
-type QuickCreateReceipt = QuickCreateResult & { pageFillUntil?: number };
+type PendingQuickCreateReceipt = QuickCreateReceipt & {
+  pageFillUntil?: number;
+};
 
 /** Commit the draft before optional measurement. An interrupted measurement can replay the base receipt. */
 export async function createQuickTextbook(
@@ -169,7 +173,7 @@ export async function createQuickTextbook(
   raw: QuickCreateInput,
   deps: QuickCreateDependencies,
   deadline = performance.now() + 60_000,
-): Promise<QuickCreateResult> {
+): Promise<QuickCreateReceipt> {
   const input = quickCreateInputSchema.parse(raw);
   const components = effectiveQuickCreateComponents(input);
   const { conceptFormat, ...legacyInput } = input;
@@ -193,10 +197,10 @@ export async function createQuickTextbook(
       )
     : undefined;
   const pending: {
-    run?: (baseReceipt: QuickCreateResult) => Promise<QuickCreateResult>;
+    run?: (baseReceipt: QuickCreateReceipt) => Promise<QuickCreateReceipt>;
   } = {};
   const { result } = await db.transaction((tx) =>
-    runOnce<QuickCreateReceipt>(
+    runOnce<PendingQuickCreateReceipt>(
       tx,
       key,
       async () => {
@@ -571,7 +575,7 @@ export async function createQuickTextbook(
               measured: false,
             }
           : undefined;
-        const baseReceipt = quickCreateResultSchema.parse({
+        const baseReceipt = quickCreateReceiptSchema.parse({
           book: await bookSummary(tx, actor, bookId),
           conceptFormat,
           problemCount: items.length,
@@ -617,45 +621,56 @@ export async function createQuickTextbook(
             ) {
               const remaining =
                 Math.floor(deadline - performance.now()) - 1_000;
-              const saved = await db.transaction(
-                async (write) => {
-                  const current = await requireOwnedDraft(
-                    write,
-                    actor,
-                    editionId,
-                  );
-                  if (current.revision !== base.edition.revision) return null;
-                  await persistExerciseFill(
-                    write,
-                    ctx,
-                    base,
-                    measured,
-                    editionId,
-                  );
-                  if (lectures.size) {
-                    const final = await assembleExchange(write, editionId, {
-                      exportedAt: ctx.now,
-                      qrStates: [],
+              const saved = await db
+                .transaction(
+                  async (write) => {
+                    const current = await requireOwnedDraft(
+                      write,
+                      actor,
+                      editionId,
+                    );
+                    if (current.revision !== base.edition.revision) return null;
+                    await persistExerciseFill(
+                      write,
+                      ctx,
+                      base,
+                      measured,
+                      editionId,
+                    );
+                    if (lectures.size) {
+                      const final = await assembleExchange(write, editionId, {
+                        exportedAt: ctx.now,
+                        qrStates: [],
+                      });
+                      if (compareLectures(final, lectures).issues.length)
+                        throw conflict(
+                          "채움 뒤 강의 확인 문제 배치를 검증할 수 없습니다.",
+                        );
+                    }
+                    const committed = quickCreateReceiptSchema.parse({
+                      ...baseReceipt,
+                      book: await bookSummary(write, actor, bookId),
+                      problemCount:
+                        baseReceipt.problemCount +
+                        measured.stats.addedProblemCount,
+                      pageFill: measured.stats,
                     });
-                    if (compareLectures(final, lectures).issues.length)
-                      throw conflict(
-                        "채움 뒤 강의 확인 문제 배치를 검증할 수 없습니다.",
-                      );
-                  }
-                  const committed = quickCreateResultSchema.parse({
-                    ...baseReceipt,
-                    book: await bookSummary(write, actor, bookId),
-                    problemCount:
-                      baseReceipt.problemCount +
-                      measured.stats.addedProblemCount,
-                    pageFill: measured.stats,
+                    if (!(await settleRequestResult(write, key, committed)))
+                      throw conflict("쪽 채움 요청의 처리 시간이 지났습니다.");
+                    return committed;
+                  },
+                  { maxWait: 1_000, timeout: remaining - 1_000 },
+                )
+                .catch((error: unknown) => {
+                  console.warn("Textbook exercise fill write failed", {
+                    bookId,
+                    reason:
+                      error instanceof TextbookError
+                        ? error.code
+                        : "transaction-error",
                   });
-                  if (!(await settleRequestResult(write, key, committed)))
-                    throw conflict("쪽 채움 요청의 처리 시간이 지났습니다.");
-                  return committed;
-                },
-                { maxWait: 1_000, timeout: remaining - 1_000 },
-              );
+                  return null;
+                });
               if (saved) return saved;
             }
           } catch {
@@ -690,7 +705,7 @@ export async function createQuickTextbook(
     ),
   );
   const { pageFillUntil, ...publicResult } = result;
-  const parsed = quickCreateResultSchema.parse(
+  const parsed = quickCreateReceiptSchema.parse(
     withoutRetiredBookKeys(publicResult),
   );
   return pageFillUntil !== undefined && pending.run

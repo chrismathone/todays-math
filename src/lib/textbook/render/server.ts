@@ -266,7 +266,7 @@ export async function renderSolutionsPdf(
   const browser = input.browser ?? (await launchExportBrowser());
   const { page, errors } = await trustedPage(browser, trusted);
   const abort = () => {
-    void page.close();
+    void page.close().catch(() => undefined);
   };
   const timer = setTimeout(abort, 180_000);
   input.signal?.addEventListener("abort", abort, { once: true });
@@ -385,13 +385,28 @@ async function measure(page: Page): Promise<BlockMeasurement[]> {
             );
         }
         const continuation = element.nextElementSibling;
+        const compact = continuation?.hasAttribute(
+          "data-inline-heading-measure",
+        )
+          ? continuation
+          : undefined;
+        const otherStage = compact?.querySelector(
+          "[data-inline-heading-other-stage]",
+        );
+        const sameStage = compact?.querySelector(
+          "[data-inline-heading-same-stage]",
+        );
         return {
-          ...(continuation?.hasAttribute("data-inline-heading-measure")
+          ...(otherStage && sameStage
             ? {
                 inlineHeadingHeightMm:
                   Math.ceil(
-                    ((continuation.getBoundingClientRect().height * 25.4) /
-                      96) *
+                    ((otherStage.getBoundingClientRect().height * 25.4) / 96) *
+                      100,
+                  ) / 100,
+                inlineHeadingSameStageHeightMm:
+                  Math.ceil(
+                    ((sameStage.getBoundingClientRect().height * 25.4) / 96) *
                       100,
                   ) / 100,
               }

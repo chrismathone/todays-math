@@ -40,6 +40,7 @@ import {
 import { collectPreflight } from "./preflight";
 import type { PublishDeps } from "./rendererAdapter";
 import { TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION } from "../render/versions";
+import { textbookRenderTimedOut } from "../render/budget.server";
 import { hasTextbookPageReferences } from "../render/pageReferences";
 
 /** 조판 걸음 하나에 넣는 구획 수 · 블록 수 — 조판기의 한도(8구획 · 600블록 · 32쪽)보다 넉넉히 작게 */
@@ -218,6 +219,7 @@ export async function reservePublish(
   },
   bodyHash: string,
   deps: PublishDeps,
+  signal?: AbortSignal,
 ): Promise<TextbookPublishJob> {
   if (deps.renderer.unavailableReason)
     throw new TextbookError(
@@ -265,6 +267,7 @@ export async function reservePublish(
         "INTERNAL_ERROR",
         "쪽 채움 판본을 조판할 수 없습니다.",
       );
+    signal?.throwIfAborted();
     const exportedAt = deps.now().toISOString();
     const preflight = await collectPreflight(db, editionId, deps, exportedAt);
     if (preflight.issues.some((entry) => entry.severity === "error"))
@@ -277,6 +280,7 @@ export async function reservePublish(
     if (preflight.exchange.edition.revision !== input.expectedRevision)
       throw revisionMismatch("판본", preflight.exchange.edition.revision);
     const before = preflight.afterFreeze ?? preflight.exchange;
+    signal?.throwIfAborted();
     try {
       measured = {
         exportedAt,
@@ -286,9 +290,18 @@ export async function reservePublish(
           readAsset: editionAssetReader(db, editionId),
           officialOrigin: deps.officialOrigin!,
           publicationContract,
+          signal,
         }),
       };
     } catch (error) {
+      if (textbookRenderTimedOut(error)) {
+        const message =
+          "쪽 배치를 재는 시간이 지났습니다. 발행을 다시 시작해 주세요.";
+        throw new TextbookError(422, "VALIDATION_ERROR", message, {
+          issues: [issue("page-plan-timeout", message)],
+          retryable: true,
+        });
+      }
       const issues = manuscriptIssuesOf(error);
       if (issues.length)
         throw new TextbookError(
@@ -299,6 +312,7 @@ export async function reservePublish(
         );
       throw error;
     }
+    signal?.throwIfAborted();
   }
 
   return db.transaction(async (tx) => {
@@ -311,11 +325,6 @@ export async function reservePublish(
     );
     if (replay) return replay;
     const access = await requireOwnedDraft(tx, actor, editionId);
-    if (
-      access.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION &&
-      !pageFlow
-    )
-      throw conflict("쪽 채움 판본과 맞는 조판기로 발행을 다시 시작해 주세요.");
     // 리비전보다 먼저 본다 — 앞 예약이 조판기의 판을 적으며 리비전을 올렸어도 «열린 요청»으로 알려야
     // 화면이 그 요청을 이어 쓴다(codex 넷째 재검토 2)
     // 살아 있는 남의 조판은 끊지 않는다(codex 셋째 재검토 1) — 판본 행을 잠근 채 보므로 두 예약이 엇갈리지 않는다.
