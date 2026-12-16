@@ -1,5 +1,6 @@
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
+import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 
 /**
  * Keep this index data-only: approved bank and textbook selection must not
@@ -1145,6 +1146,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2NextAnchors,
     ...m1WrittenPhase2ThirdAnchors,
     ...m1WrittenPhase2FourthAnchors,
+    ...m3WrittenPhase2FourthTargets,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
@@ -1181,6 +1183,23 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     "reasoning-m2-application-special-system-box-weighing": [
       "m2-03-05-c2",
       "m2-03-05-c3",
+    ],
+    "reasoning-m2-lower-recover-repeat-start": ["m2-01-03-c2", "m2-01-03-c4"],
+    "reasoning-m2-lower-repeat-from-shift-difference": [
+      "m2-01-03-c1",
+      "m2-01-03-c2",
+    ],
+    "reasoning-m2-lower-truncated-difference": ["m2-01-04-c3", "m2-01-04-c4"],
+    "reasoning-m2-lower-transfer-to-target-gap": ["m2-01-04-c3"],
+    "reasoning-m2-lower-contained-solution-ray": [
+      "m2-02-02-c3",
+      "m2-02-02-c4",
+      "m2-02-02-c7",
+    ],
+    "reasoning-m2-lower-cancelled-inequality-coefficient": [
+      "m2-02-02-c1",
+      "m2-02-02-c3",
+      "m2-02-02-c7",
     ],
     "reasoning-m2-high-special-system-coefficient-products": [
       "m2-03-05-c2",

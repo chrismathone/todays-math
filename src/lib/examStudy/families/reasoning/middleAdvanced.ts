@@ -11,11 +11,18 @@ import { sharedRightCorrection } from "./m2Phase2Written/sharedRightCorrection";
 import { swappedEquationLabels } from "./m2Phase2Written/swappedEquationLabels";
 import { parallelMidlineMarks } from "./m2Phase2Written/parallelMidlineMarks";
 import { upperGraphRecord } from "./m2Phase2Written/upperGraphRecord";
+import { recoveredRepeatStart } from "./m2Phase2Written/recoveredRepeatStart";
+import { repeatFromShiftDifference } from "./m2Phase2Written/repeatFromShiftDifference";
+import { truncatedDifference } from "./m2Phase2Written/truncatedDifference";
+import { transferToTargetGap } from "./m2Phase2Written/transferToTargetGap";
+import { containedSolutionRay } from "./m2Phase2Written/containedSolutionRay";
+import { cancelledInequalityCoefficient } from "./m2Phase2Written/cancelledInequalityCoefficient";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
 export { m1WrittenPhase2ThirdFamilies } from "./m1WrittenPhase2Third";
 export { m1WrittenPhase2FourthFamilies } from "./m1WrittenPhase2Fourth";
+export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 
 export const m2Phase2WrittenFamilies = [
   coefficientProducts,
@@ -30,4 +37,10 @@ export const m2Phase2WrittenFamilies = [
   swappedEquationLabels,
   parallelMidlineMarks,
   upperGraphRecord,
+  recoveredRepeatStart,
+  repeatFromShiftDifference,
+  truncatedDifference,
+  transferToTargetGap,
+  containedSolutionRay,
+  cancelledInequalityCoefficient,
 ];
