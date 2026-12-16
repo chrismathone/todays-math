@@ -1,0 +1,111 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:one-term-deletion-keeps-linear-and-constant",
+      "answer": 2,
+      "witnesses": [
+        {
+          "record": 2,
+          "removed": [
+            8,
+            2,
+            0
+          ],
+          "survivingCoefficients": {
+            "1": -2,
+            "0": -1
+          }
+        }
+      ],
+      "allowingMultipleDeletions": [
+        2,
+        4
+      ],
+      "notRequiringConstant": [
+        1,
+        2
+      ],
+      "notComparingCoefficients": [
+        2,
+        5
+      ],
+      "allowingNotLinear": [
+        2,
+        4
+      ]
+    },
+    {
+      "familyId": "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient",
+      "answer": 5,
+      "records": [
+        {
+          "record": 1,
+          "remaining": "x",
+          "degree": 2,
+          "coefficients": {
+            "2": 6,
+            "1": -12,
+            "0": -6
+          }
+        },
+        {
+          "record": 2,
+          "remaining": "x",
+          "degree": 1,
+          "coefficients": {
+            "1": 4,
+            "0": 4
+          }
+        },
+        {
+          "record": 3,
+          "remaining": "x",
+          "degree": 2,
+          "coefficients": {
+            "2": -9,
+            "1": -32,
+            "0": 19
+          }
+        },
+        {
+          "record": 4,
+          "remaining": "y",
+          "degree": 2,
+          "coefficients": {
+            "1": 7,
+            "2": 8,
+            "0": -4
+          }
+        },
+        {
+          "record": 5,
+          "remaining": "y",
+          "degree": 1,
+          "coefficients": {
+            "1": -5,
+            "0": 4
+          }
+        }
+      ],
+      "withoutDegreeCondition": [
+        1,
+        3,
+        5
+      ],
+      "withoutNegativeCoefficient": [
+        2,
+        5
+      ]
+    }
+  ],
+  "directSelectionTrials": {
+    "after-new.json": {
+      "mcq:중1:one-term-deletion-keeps-linear-and-constant": 81,
+      "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 77
+    },
+    "after-new-balanced.json": {
+      "mcq:중1:one-term-deletion-keeps-linear-and-constant": 81,
+      "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient": 77
+    }
+  }
+}

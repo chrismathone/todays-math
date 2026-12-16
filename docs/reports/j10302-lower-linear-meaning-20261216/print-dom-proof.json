@@ -1,0 +1,101 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "x",
+      "x",
+      "3x^{2}-2x",
+      "8x^{2}-2x-1",
+      "8x^{2}-1",
+      "5x^{3}+3x^{2}-2x-1",
+      "5x^{2}+x-2",
+      "4",
+      "1",
+      "2",
+      "3",
+      "5"
+    ],
+    "solutionMath": [
+      "2",
+      "x",
+      "0",
+      "2",
+      "1",
+      "2",
+      "2",
+      "-2x-1",
+      "-1",
+      "x",
+      "-2",
+      "3",
+      "4",
+      "2",
+      "2",
+      "5",
+      "2",
+      "x-2",
+      "-2",
+      "x",
+      "1",
+      "2"
+    ],
+    "questionText": "아래 다섯 식 중 하나에서 항을 정확히 하나 지운다. 남은 식은 x\\displaystyle xx⁠에 대한 일차식이어야 하고, 상수항이 남아 있어야 한다. 또 남은 식의 상수항이 x\\displaystyle xx⁠의 계수보다 커야 한다. 이 조건을 만족시킬 수 있는 처음 식의 번호는?\n번호 1의 식은 3x2−2x\\displaystyle 3x^{2}-2x3x2−2x⁠이다.\n번호 2의 식은 8x2−2x−1\\displaystyle 8x^{2}-2x-18x2−2x−1⁠이다.\n번호 3의 식은 8x2−1\\displaystyle 8x^{2}-18x2−1⁠이다.\n번호 4의 식은 5x3+3x2−2x−1\\displaystyle 5x^{3}+3x^{2}-2x-15x3+3x2−2x−1⁠이다.\n번호 5의 식은 5x2+x−2\\displaystyle 5x^{2}+x-25x2+x−2⁠이다.①4\\displaystyle 44②1\\displaystyle 11③2\\displaystyle 22④3\\displaystyle 33⑤5\\displaystyle 55",
+    "printedChoices": [
+      "①4\\displaystyle 44",
+      "②1\\displaystyle 11",
+      "③2\\displaystyle 22",
+      "④3\\displaystyle 33",
+      "⑤5\\displaystyle 55"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "3x^2y-4xy^2+4x-5y+4",
+      "y=2",
+      "y=0",
+      "y=-3",
+      "x=-2",
+      "x=0",
+      "5",
+      "2",
+      "1",
+      "4",
+      "3"
+    ],
+    "solutionMath": [
+      "x",
+      "0",
+      "-4xy^2",
+      "y^2",
+      "0",
+      "y^2",
+      "2",
+      "y",
+      "0",
+      "3x^2y",
+      "x^2",
+      "0",
+      "x^2",
+      "2",
+      "x=0",
+      "x",
+      "-5y+4",
+      "y",
+      "-5",
+      "y=0",
+      "y",
+      "4x+4",
+      "x",
+      "4",
+      "x=0",
+      "5"
+    ],
+    "questionText": "식 3x2y−4xy2+4x−5y+4\\displaystyle 3x^2y-4xy^2+4x-5y+43x2y−4xy2+4x−5y+4⁠이 있다. 아래 각 기록에 적힌 대로 한 문자에 수를 대입하고 다른 한 문자는 그대로 둔다. 남은 문자에 대한 일차식이 되고 그 문자의 계수가 음수인 기록의 번호는?\n기록 1에는 y=2\\displaystyle y=2y=2⁠가 적혀 있다.\n기록 2에는 y=0\\displaystyle y=0y=0⁠가 적혀 있다.\n기록 3에는 y=−3\\displaystyle y=-3y=−3⁠가 적혀 있다.\n기록 4에는 x=−2\\displaystyle x=-2x=−2⁠가 적혀 있다.\n기록 5에는 x=0\\displaystyle x=0x=0⁠가 적혀 있다.①5\\displaystyle 55②2\\displaystyle 22③1\\displaystyle 11④4\\displaystyle 44⑤3\\displaystyle 33",
+    "printedChoices": [
+      "①5\\displaystyle 55",
+      "②2\\displaystyle 22",
+      "③1\\displaystyle 11",
+      "④4\\displaystyle 44",
+      "⑤3\\displaystyle 33"
+    ]
+  }
+]

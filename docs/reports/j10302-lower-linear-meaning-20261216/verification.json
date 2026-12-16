@@ -1,0 +1,23 @@
+{
+  "releaseCount": 592,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 32,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1109,
+  "comparisons": 2271232,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:one-term-deletion-keeps-linear-and-constant",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:fix-one-letter-and-read-remaining-linear-coefficient",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 1024,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}
