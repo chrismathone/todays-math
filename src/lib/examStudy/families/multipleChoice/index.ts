@@ -4,6 +4,7 @@ import { E4_MCQ } from "./e4";
 import { E5_MCQ } from "./e5";
 import { E6_MCQ } from "./e6";
 import { M1_COVERAGE_MCQ } from "./m1Coverage";
+import { M1_COMMON_DIVISOR_MEDIUM_STRATEGIES_MCQ } from "./m1CommonDivisorMediumStrategies";
 import { M1_COMMON_MULTIPLE_MEDIUM_STRATEGIES_MCQ } from "./m1CommonMultipleMediumStrategies";
 import { M1_COMMON_MULTIPLE_STRATEGIES_MCQ } from "./m1CommonMultipleStrategies";
 import { M1_GCD_LCM_APPLICATION_STRATEGIES_MCQ } from "./m1GcdLcmApplicationStrategies";
@@ -126,6 +127,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_COVERAGE_MCQ,
   ...M1_COMMON_MULTIPLE_STRATEGIES_MCQ,
   ...M1_COMMON_MULTIPLE_MEDIUM_STRATEGIES_MCQ,
+  ...M1_COMMON_DIVISOR_MEDIUM_STRATEGIES_MCQ,
   ...M1_GCD_LCM_APPLICATION_STRATEGIES_MCQ,
   ...M1_DIRECT_PROPORTION_STRATEGIES_MCQ,
   ...M1_DIRECT_PROPORTION_GRAPH_MEDIUM_STRATEGIES_MCQ,

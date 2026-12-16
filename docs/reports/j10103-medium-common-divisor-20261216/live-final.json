@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T00:42:14.321Z",
+  "lesson": "J10103",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 420,
+  "rowsByDifficulty": {
+    "연산": 27,
+    "기본": 160,
+    "응용": 152,
+    "심화하": 50,
+    "심화중": 25,
+    "심화상": 6
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-5c55a04e4698a383e84955d12e69d5881fa30fe0f6d105bb9b9b458ddb61a0a2",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-5f966066d26c7454a5ca93e73d0d7da60f711c4f255cd263fc0aba3b1087d246",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 380,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-5c55a04e4698a383e84955d12e69d5881fa30fe0f6d105bb9b9b458ddb61a0a2",
+        "divisorGroupsRestoreGcd": true,
+        "matchingQuotientAndDividerGcd": false
+      },
+      {
+        "id": "mcq-stock-5f966066d26c7454a5ca93e73d0d7da60f711c4f255cd263fc0aba3b1087d246",
+        "divisorGroupsRestoreGcd": false,
+        "matchingQuotientAndDividerGcd": true
+      }
+    ],
+    "matches": {
+      "divisorGroupsRestoreGcd": 0,
+      "matchingQuotientAndDividerGcd": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:common-divisor-restore-gcd-from-divisor-groups",
+      "attempts": 1024,
+      "comparedTo": 420,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:common-divisor-match-quotient-gcd-to-divider-gcd",
+      "attempts": 1024,
+      "comparedTo": 420,
+      "hits": 0
+    }
+  ]
+}
