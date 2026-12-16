@@ -304,11 +304,11 @@ describe("loader integration with an entirely mocked database", () => {
   const unit = CURRICULUM_UNITS.find(
     (u) => u.grade === judge.grade && u.section === judge.unitSection,
   )!;
-  const target: Target = {
+  const target = {
     engine: "judge",
     keys: [judge.key],
     variants: 2,
-  };
+  } satisfies Target;
   const seedBase = 20261009;
   const rows = buildTargetRows(target, seedBase);
   const linkedId = rows[0].externalId;
