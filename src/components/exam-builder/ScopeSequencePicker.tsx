@@ -54,6 +54,7 @@ export default function ScopeSequencePicker({
   const [page, setPage] = useState(0);
   const [focusRequest, setFocusRequest] = useState(0);
   const frame = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const pathKey = JSON.stringify([stage, group, detail]);
   const [pathResult, setPathResult] = useState<{
     navigation: typeof navigation;
@@ -205,12 +206,14 @@ export default function ScopeSequencePicker({
               onChange={(event) => {
                 setQuery(event.target.value);
                 setPage(0);
+                if (body.current) body.current.scrollTop = 0;
               }}
             />
           </label>
         )}
       </header>
       <div
+        ref={body}
         data-scope-browser
         data-scope-scroll
         className={`${s.scopeBrowser} ${s.scopeCardBody}`}

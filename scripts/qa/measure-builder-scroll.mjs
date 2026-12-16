@@ -4,10 +4,10 @@
  * workspace shell, builder and output editor with in-page fixture APIs — so no
  * DB or account is used. Any request that reaches the network /api fails it.
  *
- * Wide screens (901px+ and taller than 600px): the page itself never scrolls,
- * a column scrolls inside only when its content is taller than the room, and
- * the output preview fits its paper strip — horizontal bar included — inside
- * the column. Narrow and low screens keep their earlier scrolling.
+ * Scope uses equal-height cards with scrollable bodies and a full-width
+ * allocation table reached by document scrolling. On wide, tall screens,
+ * review and output scroll within their columns. The output paper strip and
+ * its horizontal scrollbar fit inside the preview column.
  */
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -35,16 +35,33 @@ function readFrame() {
   const bottom = parseFloat(
     frame.style.getPropertyValue("--builder-viewport-bottom") || "0",
   );
-  const columns = [...frame.children].map((column) => {
-    const rect = column.getBoundingClientRect();
-    return {
-      top: rect.top,
-      bottom: rect.bottom,
-      scrollHeight: column.scrollHeight,
-      clientHeight: column.clientHeight,
-      overflowY: getComputedStyle(column).overflowY,
+  const scopeBodies = frame.querySelectorAll("[data-scope-scroll]");
+  const columns = [...(scopeBodies.length ? scopeBodies : frame.children)].map(
+    (column) => {
+      const rect = column.getBoundingClientRect();
+      return {
+        top: rect.top,
+        bottom: rect.bottom,
+        scrollHeight: column.scrollHeight,
+        clientHeight: column.clientHeight,
+        overflowY: getComputedStyle(column).overflowY,
+      };
+    },
+  );
+  let scope = null;
+  if (scopeBodies.length) {
+    const [left, divider, right] = frame.children;
+    const a = left.getBoundingClientRect();
+    const b = right.getBoundingClientRect();
+    const table = frame.nextElementSibling.getBoundingClientRect();
+    scope = {
+      split: divider.getBoundingClientRect().width > 0,
+      width: frame.getBoundingClientRect().width,
+      left: { bottom: a.bottom, height: a.height },
+      right: { top: b.top, bottom: b.bottom, height: b.height },
+      table: { top: table.top, bottom: table.bottom, width: table.width },
     };
-  });
+  }
   const desk = frame.querySelector("[data-paper-desk]");
   let strip = null;
   if (desk) {
@@ -64,6 +81,7 @@ function readFrame() {
     pageScroll: document.scrollingElement.scrollHeight - innerHeight,
     reserve: Math.max(12, bottom),
     columns,
+    scope,
     strip,
   };
 }
@@ -111,6 +129,46 @@ function assertWide(label, m) {
         Math.abs(c.bottom - limit) <= 1,
         `${label}: column ${i} scrolls before it fills the room ${JSON.stringify(c)}`,
       );
+  }
+}
+
+function assertScope(label, m) {
+  const { scope, columns, viewport, reach } = m;
+  assert.equal(
+    scope.table.width,
+    scope.width,
+    `${label}: table must span the frame`,
+  );
+  assert.ok(
+    scope.table.top >= scope.right.bottom,
+    `${label}: table overlaps the cards`,
+  );
+  assert.ok(
+    reach.y > 0,
+    `${label}: the page must scroll to the allocation table`,
+  );
+  assert.ok(
+    scope.table.bottom <= viewport[1] + reach.y + 1,
+    `${label}: table bottom is unreachable`,
+  );
+  if (scope.split) {
+    assert.equal(
+      scope.left.bottom,
+      scope.right.bottom,
+      `${label}: card bottoms differ`,
+    );
+    assert.equal(
+      scope.left.height,
+      scope.right.height,
+      `${label}: card heights differ`,
+    );
+    assert.ok(columns.every((column) => column.overflowY === "auto"));
+  } else {
+    assert.ok(
+      scope.right.top >= scope.left.bottom,
+      `${label}: cards must stack`,
+    );
+    assert.ok(columns.every((column) => column.overflowY === "visible"));
   }
 }
 
@@ -186,7 +244,7 @@ try {
         .waitFor();
     };
 
-    const compose = page.getByRole("button", { name: "문항 검토 →" });
+    const compose = page.getByRole("button", { name: "문항 검토로" });
     await page.waitForFunction(
       (button) => !button.disabled,
       await compose.elementHandle(),
@@ -212,16 +270,17 @@ try {
     await fold();
     await measure("output-folded");
 
+    assertScope(`${size} scope`, seen.scope);
     if (wide) {
       for (const [step, m] of Object.entries(seen))
-        assertWide(`${size} ${step}`, m);
+        if (step !== "scope") assertWide(`${size} ${step}`, m);
       for (const step of ["output", "output-pages", "output-folded"])
         assertStrip(`${size} ${step}`, seen[step]);
       assert.ok(seen["output-pages"].strip.overflowX > 0, "fixture too short");
     } else if (width > 900) {
-      // Low screens keep the earlier rule for the scope and review columns:
+      // Low screens keep the earlier rule for the review columns:
       // 12px under the viewport, the page scrolling to give them more room.
-      for (const step of ["scope", "review", "review-folded"])
+      for (const step of ["review", "review-folded"])
         for (const c of seen[step].columns)
           if (c.scrollHeight > c.clientHeight + 1)
             assert.ok(Math.abs(c.bottom - (height - 12)) <= 1, step);
@@ -230,7 +289,7 @@ try {
         assert.equal(seen[step].reach.y, 0, `${size} ${step}`);
     } else {
       // Narrow screens stack the columns and scroll the page as before.
-      for (const step of ["scope", "review", "review-folded"]) {
+      for (const step of ["review", "review-folded"]) {
         assert.ok(seen[step].columns.every((c) => c.overflowY === "visible"));
         assert.ok(seen[step].pageScroll > 0);
       }

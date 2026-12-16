@@ -189,12 +189,14 @@ function Harness({
   initial = [],
   initialStep,
   canOutput = true,
+  maxQuestions = 100,
   onIntentIssueChange,
 }: {
   adapter: ExamBuilderSource<Item>;
   initial?: Item[];
   initialStep?: ExamBuilderStep;
   canOutput?: boolean;
+  maxQuestions?: number;
   onIntentIssueChange?: ExamBuilderProps<Item>["onIntentIssueChange"];
 }) {
   const [items, setItems] = useState(initial);
@@ -214,7 +216,7 @@ function Harness({
         canOutput={canOutput}
         onIntentIssueChange={onIntentIssueChange}
         difficulties={DIFFICULTY_LADDER}
-        maxQuestions={100}
+        maxQuestions={maxQuestions}
         renderQuestion={(item) => <p>{item.text}</p>}
         renderOutput={() => (
           <section aria-label="출력 연결">출력 준비 완료</section>
@@ -271,6 +273,69 @@ function outputAdvice(reason?: RegExp) {
 }
 
 describe("H2 범위 설정 두 카드", () => {
+  it("범위를 고르기 전에는 예상과 부족을 표시하지 않고 요청만 표시한다", () => {
+    render(<Harness adapter={source()} />);
+    const summary = conditionCard().getByLabelText("문항 수 요약");
+    expect(summary).toHaveTextContent(/요청\s*0\s*예상\s*–\s*부족\s*–/);
+    fireEvent.click(conditionCard().getByRole("button", { name: "50" }));
+    expect(summary).toHaveTextContent(/요청\s*50\s*예상\s*–\s*부족\s*–/);
+    expect(within(summary).getByText("부족").parentElement).toHaveAttribute(
+      "data-short",
+      "false",
+    );
+  });
+
+  it("조건 카드 바닥에 범위별 배정 안내와 최대 수 안내를 표시한다", () => {
+    render(<Harness adapter={source()} maxQuestions={8} />);
+    const conditions = conditionCard();
+    const footer = within(
+      conditions
+        .getByRole("button", { name: "문항 검토로" })
+        .closest("footer")!,
+    );
+    expect(
+      footer.getByText("모자란 범위는 다른 범위에서 채우지 않습니다."),
+    ).toBeVisible();
+    expect(
+      footer.getByText("고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."),
+    ).toBeVisible();
+
+    fireEvent.click(scopePicker().getByRole("button", { name: "초3" }));
+    fireEvent.click(scopePicker().getByRole("button", { name: chapterA }));
+    fireEvent.click(scopePicker().getByRole("checkbox", { name: /A 차시 01/ }));
+    fireEvent.click(scopePicker().getByRole("checkbox", { name: /A 차시 02/ }));
+    changeNumber(
+      allocations().getByRole("spinbutton", { name: "A 차시 02 구성 수" }),
+      "8",
+    );
+    expect(footer.getByText("최대 8문항으로 맞춰 주세요.")).toBeVisible();
+    expect(
+      footer.queryByText("고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."),
+    ).toBeNull();
+  });
+
+  it.each([
+    {
+      initial: [question(1)],
+      adapter: source(),
+      note: "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다.",
+    },
+    {
+      initial: [],
+      adapter: source({ conditions: undefined }),
+      note: "최대 100문항",
+    },
+  ])(
+    "조건 카드 바닥에 상황별로 $note 문구를 표시한다",
+    ({ initial, adapter, note }) => {
+      render(<Harness adapter={adapter} initial={initial} />);
+      const caption = conditionCard().getByText(note, { selector: "small" });
+      expect(caption.closest("footer")).toContainElement(
+        conditionCard().getByLabelText("문항 수 요약"),
+      );
+    },
+  );
+
   it("범위와 조건 카드 아래에 배정표를 두고, 요약과 검토는 조건 카드 바닥에 둔다", () => {
     render(<Harness adapter={source()} />);
     const tree = screen.getByRole("region", { name: "범위 고르기" });
@@ -300,6 +365,13 @@ describe("H2 범위 설정 두 카드", () => {
         .getByRole("searchbox", { name: "차시 검색" })
         .closest("header"),
     ).not.toBeNull();
+    const body = tree.querySelector<HTMLElement>("[data-scope-scroll]")!;
+    body.scrollTop = 200;
+    fireEvent.change(
+      within(tree).getByRole("searchbox", { name: "차시 검색" }),
+      { target: { value: "01" } },
+    );
+    expect(body.scrollTop).toBe(0);
     fireEvent.click(within(tree).getByRole("checkbox", { name: /A 차시 01/ }));
     fireEvent.click(within(conditions).getByRole("button", { name: "50" }));
     expect(footer).toHaveTextContent(/요청\s*50\s*예상\s*30\s*부족\s*20/);

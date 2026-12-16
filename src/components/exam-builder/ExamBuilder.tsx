@@ -1363,11 +1363,19 @@ export default function ExamBuilder<T>({
     ? "문항 검토로"
     : "문항 검토 →";
   const scopeRequested = applied.total ?? requested;
-  const scopeEstimated = valid || allocations.length === 0 ? requested : null;
+  const scopeEstimated = valid ? requested : null;
   const scopeMissing =
     scopeEstimated === null
       ? null
       : Math.max(0, scopeRequested - scopeEstimated);
+  const scopeFooterNote =
+    requested > maxQuestions
+      ? `최대 ${maxQuestions}문항으로 맞춰 주세요.`
+      : questions.length
+        ? "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다."
+        : conditions
+          ? "고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."
+          : `최대 ${maxQuestions}문항`;
   const scopeFooter = (
     <footer
       className={source.requireScopeCounts ? s.scopeFooter : s.panelFooter}
@@ -1397,19 +1405,17 @@ export default function ExamBuilder<T>({
               <dd>{scopeMissing ?? "–"}</dd>
             </div>
           </dl>
+          <div className={s.scopeFooterNotes}>
+            {conditions && (
+              <small>모자란 범위는 다른 범위에서 채우지 않습니다.</small>
+            )}
+            <small>{scopeFooterNote}</small>
+          </div>
         </>
       ) : (
         <div className={s.compositionTotal}>
           <strong>합계 {requested}문항</strong>
-          <small>
-            {requested > maxQuestions
-              ? `최대 ${maxQuestions}문항으로 맞춰 주세요.`
-              : questions.length
-                ? "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다."
-                : conditions
-                  ? "고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다."
-                  : `최대 ${maxQuestions}문항`}
-          </small>
+          <small>{scopeFooterNote}</small>
         </div>
       )}
       <div className={sc.footActions}>
@@ -1512,7 +1518,7 @@ export default function ExamBuilder<T>({
                 disabled={actionsDisabled}
                 onClick={() => setConditionsOpen(true)}
               >
-                구성 조건
+                전체 조건
               </button>
             )}
           </header>

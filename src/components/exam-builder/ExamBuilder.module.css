@@ -109,6 +109,7 @@
 .scopeStack {
   display: grid;
   gap: 12px;
+  margin-top: 12px;
   min-width: 0;
 }
 .scopeSplit {
@@ -193,6 +194,11 @@
 }
 .scopeReason {
   margin: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.scopeFooterNotes {
+  display: grid;
   overflow-wrap: anywhere;
   word-break: keep-all;
 }

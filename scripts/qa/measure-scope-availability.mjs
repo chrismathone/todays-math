@@ -1,7 +1,9 @@
 /** Actual MathExamBuilder + deterministic API fixture, no live DB or writes.
  * Run once to build, then with --capture after the build process has exited.
+ * Pass --out <directory> to both commands to write elsewhere.
  */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -33,11 +35,20 @@ const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
-const out =
-  process.env.OUT ?? path.join(root, "test-results/exam-builder-h2-1a");
+const outOption = process.argv.indexOf("--out");
+const out = path.resolve(
+  outOption === -1
+    ? (process.env.OUT ??
+        path.join(
+          root,
+          "docs/planning/tracks/reports/scope-availability-20261020",
+        ))
+    : process.argv[outOption + 1],
+);
 await mkdir(out, { recursive: true });
 const captureOnly = process.argv.includes("--capture");
-const pointer = path.join(out, "fixture-location.json");
+const fixtureKey = createHash("sha256").update(out).digest("hex").slice(0, 16);
+const pointer = path.join(os.tmpdir(), `scope-availability-${fixtureKey}.json`);
 const temp = captureOnly
   ? JSON.parse(await readFile(pointer, "utf8")).temp
   : await mkdtemp(path.join(os.tmpdir(), "scope-availability-"));
@@ -195,7 +206,45 @@ try {
     const familyRule = conditions.getByRole("checkbox", {
       name: "같은 문항류는 1문항만",
     });
+    const familyLabel = familyRule.locator("xpath=ancestor::label[1]");
+    const fullConditions = conditions.getByRole("button", {
+      name: "전체 조건",
+    });
     const review = conditions.getByRole("button", { name: "문항 검토로" });
+
+    async function measureCaptions(expected, suffix) {
+      const footer = conditions.locator("footer");
+      for (const wording of [
+        "모자란 범위는 다른 범위에서 채우지 않습니다.",
+        expected,
+      ])
+        await footer.getByText(wording, { exact: true }).waitFor();
+      const captions = await footer.locator("small").evaluateAll((notes) =>
+        notes.map((note) => {
+          const box = note.getBoundingClientRect();
+          const card = note.closest("section").getBoundingClientRect();
+          return {
+            lineHeight: parseFloat(getComputedStyle(note).lineHeight),
+            height: box.height,
+            visible:
+              box.top >= card.top &&
+              box.bottom <= Math.min(card.bottom, innerHeight) &&
+              note.scrollWidth <= note.clientWidth,
+          };
+        }),
+      );
+      assert.equal(captions.length, 2);
+      assert.ok(
+        captions.every(
+          ({ visible, height, lineHeight }) => visible && height >= lineHeight,
+        ),
+      );
+      if (viewport.width === 1280)
+        await conditions.screenshot({
+          path: path.join(out, `${size}-${suffix}.png`),
+        });
+      return captions;
+    }
 
     async function measure() {
       return page.evaluate(() => {
@@ -305,13 +354,21 @@ try {
       body.scrollTop = 0;
     });
     await page.screenshot({ path: path.join(out, `${size}-expanded.png`) });
+    const captions = await measureCaptions(
+      "고정이 아닌 행은 총 문항에 맞춰 다시 나눕니다.",
+      "footer",
+    );
 
     const bar = await separator.boundingBox();
     const x = bar.x + bar.width / 2;
     const y = bar.y + bar.height / 2;
+    const savedWidth = () =>
+      page.evaluate(() => localStorage.getItem("today-math-exam-scope-width"));
+    const widthBeforeDrag = await savedWidth();
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + 95, y, { steps: 10 });
+    assert.equal(await savedWidth(), widthBeforeDrag);
     await page.mouse.up();
     const dragged = await measure();
     const dragDelta = dragged.leftWidth - after.leftWidth;
@@ -320,6 +377,7 @@ try {
     assert.equal(dragged.pageOverflow, 0);
     assert.equal(dragged.conditions.overflow, 0);
     const dragShare = await separator.getAttribute("aria-valuenow");
+    assert.equal(await savedWidth(), dragShare);
     await page.screenshot({ path: path.join(out, `${size}-resized.png`) });
 
     await review.click();
@@ -339,6 +397,10 @@ try {
         .getByRole("spinbutton", { name: "도형 알아보기 01 구성 수" })
         .inputValue(),
       "5",
+    );
+    const recompositionCaptions = await measureCaptions(
+      "다시 구성하면 범위에 남은 문항은 그대로 두고 모자란 자리만 채웁니다.",
+      "footer-recompose",
     );
     const returned = await measure();
     await allocation.scrollIntoViewIfNeeded();
@@ -373,6 +435,8 @@ try {
       bodyScroll,
       searchShift,
       footerShift,
+      captions,
+      recompositionCaptions,
       dragged,
       dragDelta,
       dragShare,
@@ -393,6 +457,17 @@ try {
         assert.ok(
           (await conditions.boundingBox()).y > (await scope.boundingBox()).y,
         );
+        if (width <= 390) {
+          const touchTargets = await Promise.all([
+            familyLabel.boundingBox(),
+            fullConditions.boundingBox(),
+          ]);
+          for (const target of touchTargets) {
+            assert.ok(target && target.height >= 44);
+            assert.ok(target.x >= 0 && target.x + target.width <= width);
+          }
+          stacked.touchTargetHeights = touchTargets.map(({ height }) => height);
+        }
         browserResult.stacked.push({ width, ...stacked });
         await page.screenshot({
           path: path.join(out, `${width}x900-stacked.png`),

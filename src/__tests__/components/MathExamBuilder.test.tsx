@@ -147,9 +147,11 @@ it("uses engine availability and saves an applied textbook condition with its ot
   });
   expect(familyRule).toBeChecked();
   expect(conditions.queryByRole("button", { name: /자료/ })).toBeNull();
-  fireEvent.click(conditions.getByRole("button", { name: "구성 조건" }));
+  const allConditions = conditions.getByRole("button", { name: "전체 조건" });
+  fireEvent.click(allConditions);
   const composeDialog = screen.getByRole("dialog", { name: "구성 조건" });
   fireEvent.click(within(composeDialog).getByRole("button", { name: "취소" }));
+  expect(allConditions).toHaveFocus();
 
   fireEvent.click(
     await screen.findByRole("button", { name: "저장한 조건 · 1" }),
