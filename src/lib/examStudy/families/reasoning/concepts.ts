@@ -10,6 +10,7 @@ import { m2WrittenPhase2FifteenthRatiosTargets } from "./m2WrittenPhase2Fifteent
 import { m1WrittenPhase2SixteenthDivisibilityTargets } from "./m1WrittenPhase2SixteenthDivisibility/targets";
 import { m1WrittenPhase2SeventeenthPrimesTargets } from "./m1WrittenPhase2SeventeenthPrimes/targets";
 import { m1WrittenPhase2EighteenthRationalTargets } from "./m1WrittenPhase2EighteenthRational/targets";
+import { m1WrittenPhase2NineteenthRationalTargets } from "./m1WrittenPhase2NineteenthRational/targets";
 import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
 import { m2WrittenPhase2TenthInequalitiesAnchors } from "./m2WrittenPhase2Tenth/inequalitiesAnchors";
 import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
@@ -1279,6 +1280,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2SixteenthDivisibilityTargets,
     ...m1WrittenPhase2SeventeenthPrimesTargets,
     ...m1WrittenPhase2EighteenthRationalTargets,
+    ...m1WrittenPhase2NineteenthRationalTargets,
     ...m2WrittenPhase2EleventhFunctionsTargets,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
