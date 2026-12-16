@@ -20,6 +20,7 @@ function compile(source: Sources) {
     ...source.m1WrittenPhase2ThirdFamilies,
     ...source.m1WrittenPhase2FourthFamilies,
     ...source.m1WrittenPhase2FifthFamilies,
+    ...source.m1WrittenPhase2SixthFamilies,
     ...source.m3WrittenPhase2FourthFamilies,
     ...source.m3WrittenPhase2FifthFamilies,
     ...source.g3ReachFamilies,

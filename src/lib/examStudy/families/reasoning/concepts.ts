@@ -1,6 +1,7 @@
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
+import { m1WrittenPhase2SixthAnchors } from "./m1WrittenPhase2Sixth/anchors";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
 
@@ -1149,6 +1150,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2ThirdAnchors,
     ...m1WrittenPhase2FourthAnchors,
     ...m1WrittenPhase2FifthAnchors,
+    ...m1WrittenPhase2SixthAnchors,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
     ...g3ReachAnchors,
