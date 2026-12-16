@@ -495,6 +495,8 @@ export const m2MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-ride-plans": ["m2-04-07-c3"],
   "reasoning-m2-equal-area-times": ["m2-04-07-c5"],
   "reasoning-m2-marked-triangle": ["m2-06-01-c6", "m2-06-01-c5"],
+  "reasoning-m2-basic-similarity-exterior-angle-aa-order": ["m2-06-02-c4"],
+  "reasoning-m2-basic-similarity-sas-audit-angle-record": ["m2-06-02-c3"],
   "reasoning-m2-shared-angle": ["m2-06-02-c3", "m2-06-02-c9"],
   "reasoning-m2-area-bands": ["m2-07-06-c1", "m2-07-06-c4"],
   "reasoning-m2-parallel-squares": ["m2-08-02-c1"],

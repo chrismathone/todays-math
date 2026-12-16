@@ -1,0 +1,68 @@
+[
+  {
+    "unitCode": "J20601",
+    "totalLessonRowsCompared": 516,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20701",
+    "totalLessonRowsCompared": 410,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20702",
+    "totalLessonRowsCompared": 500,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-similarity-sas-audit-angle-record",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  }
+]

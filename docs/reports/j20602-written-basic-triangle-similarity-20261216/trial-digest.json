@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-similarity-exterior-angle-aa-order",
+      "generationDigest": "8cf4aad377d5fd666774337846cc9cad040cb82364efca16966a93ee82a12179",
+      "contentDigest": "abe8537a97aa66b83336b1ab25dd99be9a3d59ed5f9983b1e2f72bea13266ac7",
+      "rowDigest": "b5b3969034c7ef0618cf8432583590b15cbbf66b0a297d7a09cba1df73741240",
+      "stockId": "reasoning:f28a306e50a561104e83b423152a0ab9fcb25725e851ce4906f1ce6077f93799"
+    },
+    {
+      "familyId": "reasoning-m2-basic-similarity-sas-audit-angle-record",
+      "generationDigest": "f5989fceeeae3af739416fc5a33ed271bc87745c85e5b9fcb277fe24981ad787",
+      "contentDigest": "5fdeb908f028770a8a7e8343c46e2628d44022986f41f6c626c7045485e1db4f",
+      "rowDigest": "051c69a52ab8bdccb972b97c3ab2547667e2ea7339bf3508b97e1b694df7af0c",
+      "stockId": "reasoning:1051ecbdd51a8c7bb6c0d6ab38e7b7faa16457e1a19ae8bbf3596a99848c0222"
+    }
+  ],
+  "digest": "ff86219e2e30c84b7f519d77d433221d42d4458fb0b2f2e69cce49218466fed7"
+}
