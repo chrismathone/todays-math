@@ -29,12 +29,19 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.primaryButton {
+/* 공용 단계 띠(StudioView `.editorTools button:where(:not(.primaryButton))`, 특정도 0,1,1)는 제 모듈의
+   `.primaryButton` 만 빼고 모든 띠 단추를 흰 바탕 · 회청 글자로 칠한다. 이 모듈의 `.primaryButton` 은
+   다른 해시라 빠지지 않아, 평소엔 흰 단추로 보이고 hover 에는 바탕만 파래져 글자가 안 보였다(원장님 12-16).
+   `.exportContent` 를 앞에 붙여 띠 규칙보다 세게 한다. */
+.exportContent .primaryButton {
   background: var(--editor-accent);
+  border-color: var(--editor-accent);
   color: #fff;
 }
-.primaryButton:hover:not(:disabled) {
+.exportContent .primaryButton:hover:not(:disabled) {
   background: var(--learn-accent-hover, #2448bd);
+  border-color: var(--learn-accent-hover, #2448bd);
+  color: #fff;
 }
 .secondaryButton {
   background: #fff;

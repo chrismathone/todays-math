@@ -1377,6 +1377,12 @@
   background: var(--learn-accent);
   color: var(--learn-on-accent);
 }
+/* 눌린 알약에 마우스를 올리면 바깥 화면의 넓은 button:hover 가 옅은 바탕을 덮어 흰 글자가 사라졌다(12-16). */
+.pill.pill[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--learn-accent-hover);
+  background: var(--learn-accent-hover);
+  color: var(--learn-on-accent);
+}
 .pillCount {
   min-width: 18px;
   padding: 1px 5px;
