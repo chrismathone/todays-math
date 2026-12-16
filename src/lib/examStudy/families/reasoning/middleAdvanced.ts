@@ -31,6 +31,12 @@ import { parallelogramDiagonalAngleRecords } from "./m2Phase2Written/parallelogr
 import { rectangleFoldBoundary } from "./m2Phase2Written/rectangleFoldBoundary";
 import { trapezoidCrossedParallels } from "./m2Phase2Written/trapezoidCrossedParallels";
 import { similarityNotchCorrespondence } from "./m2Phase2Written/similarityNotchCorrespondence";
+import { calibrationReadouts } from "./m2Phase2Written/calibrationReadouts";
+import { bookingDoubleCount } from "./m2Phase2Written/bookingDoubleCount";
+import { swappedLineSnapshots } from "./m2Phase2Written/swappedLineSnapshots";
+import { mirrorSumLine } from "./m2Phase2Written/mirrorSumLine";
+import { twoLabelProbabilityBounds } from "./m2Phase2Written/twoLabelProbabilityBounds";
+import { fairBlankTickets } from "./m2Phase2Written/fairBlankTickets";
 
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
@@ -79,4 +85,10 @@ export const m2Phase2WrittenFamilies = [
   rectangleFoldBoundary,
   trapezoidCrossedParallels,
   similarityNotchCorrespondence,
+  calibrationReadouts,
+  bookingDoubleCount,
+  swappedLineSnapshots,
+  mirrorSumLine,
+  twoLabelProbabilityBounds,
+  fairBlankTickets,
 ];
