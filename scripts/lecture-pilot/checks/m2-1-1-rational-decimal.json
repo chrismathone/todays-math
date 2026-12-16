@@ -199,6 +199,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "①, ③"
+        },
+        "solution": {
+          "markdown": "기약분수로 만들면 분모는 각각 ① $40=2^3\\times5$, ② $12=2^2\\times3$, ③ $8=2^3$이다. 분모의 소인수가 2와 5뿐인 ①과 ③이 유한소수다."
+        }
+      },
       "id": "lecture:m2-1-1-rational-decimal:1",
       "externalId": "lecture:m2-1-1-rational-decimal:1:396239dcc88bef9d86691452",
       "questionType": "객관식",

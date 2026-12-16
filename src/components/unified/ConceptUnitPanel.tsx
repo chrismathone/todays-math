@@ -118,7 +118,6 @@ export default function ConceptUnitPanel({
   videoEmbed,
   busy,
   notice,
-  onOpenBatch,
   picked,
   onPick,
   expanded,
@@ -137,7 +136,6 @@ export default function ConceptUnitPanel({
   videoEmbed: boolean;
   busy: boolean;
   notice: PanelNotice | null;
-  onOpenBatch: () => void;
   picked: string | null;
   onPick: (id: string) => void;
   expanded: string | null;
@@ -226,17 +224,7 @@ export default function ConceptUnitPanel({
             <b>이 차시에는 등록한 강의가 없습니다.</b>
             <span>{unregisteredLectureNote(unit.production)}</span>
           </div>
-          {canEdit ? (
-            <button
-              type="button"
-              className={ws.outlineButton}
-              onClick={onOpenBatch}
-            >
-              제작 목록 보기
-            </button>
-          ) : (
-            <p className={s.sideNote}>관리자만 바꿀 수 있습니다.</p>
-          )}
+          {!canEdit && <p className={s.sideNote}>관리자만 바꿀 수 있습니다.</p>}
         </>
       ) : (
         <>
@@ -308,7 +296,6 @@ export default function ConceptUnitPanel({
               <LectureActions
                 key={selected.id}
                 lecture={selected}
-                onOpenBatch={onOpenBatch}
                 busy={busy}
                 onAction={onAction}
               />
@@ -480,9 +467,7 @@ function LectureActions({
   lecture,
   busy,
   onAction,
-  onOpenBatch,
 }: {
-  onOpenBatch: () => void;
   lecture: ConceptLectureAdmin;
   busy: boolean;
   onAction: (
@@ -565,19 +550,16 @@ function LectureActions({
       ) : null}
       <div className={s.actions}>
         {needsVideo &&
+        !fromList &&
         VIDEO_EDITABLE_STATUSES.includes(status) &&
         !editingVideo ? (
           <button
             type="button"
             className={ws.primaryButton}
             disabled={busy}
-            onClick={fromList ? onOpenBatch : () => setVideoOpen(true)}
+            onClick={() => setVideoOpen(true)}
           >
-            {fromList
-              ? lecture.productionAction === "attach"
-                ? "묶음 등록에서 확인"
-                : "업로드 확인"
-              : "주소 넣기"}
+            주소 넣기
           </button>
         ) : null}
         {!needsVideo && lecture.reviewedAt === null ? (
@@ -604,7 +586,7 @@ function LectureActions({
       {needsVideo ? (
         <p className={s.sideNote}>
           {fromList
-            ? "제작본과 일치하는 영상만 묶음 등록에서 연결합니다."
+            ? "제작본과 일치하는 영상이 확인되면 자동으로 연결됩니다."
             : "올린 영상의 주소를 넣으면 게시할 수 있습니다."}
         </p>
       ) : lecture.reviewedAt === null ? (
@@ -619,62 +601,5 @@ function LectureActions({
         </p>
       ) : null}
     </>
-  );
-}
-
-export function RegisterForm({
-  unit,
-  busy,
-  onSubmit,
-  onCancel,
-}: {
-  unit: ConceptUnit | null;
-  busy: boolean;
-  onSubmit: (raw: string) => Promise<void>;
-  onCancel: () => void;
-}) {
-  const [raw, setRaw] = useState("");
-  return (
-    <form
-      className={s.register}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void onSubmit(raw);
-      }}
-    >
-      <p className={s.sideKicker}>한 편만 등록</p>
-      <h2 className={s.sideTitle}>meta.json으로 초안 등록</h2>
-      <p className={s.sideMeta}>
-        차시는 meta.json 의 unitCode 를 따릅니다.
-        {unit
-          ? ` 없으면 «${unit.section}»(${unit.code})에 붙입니다.`
-          : " 없으면 차시를 먼저 고르세요."}
-      </p>
-      <label className={s.field}>
-        <span>meta.json 내용</span>
-        <textarea
-          value={raw}
-          onChange={(event) => setRaw(event.target.value)}
-          rows={9}
-          spellCheck={false}
-          placeholder='{"lessonTitle": "…", "fps": 30, "totalFrames": …}'
-        />
-      </label>
-      <div className={s.actions}>
-        <button
-          type="submit"
-          className={ws.primaryButton}
-          disabled={busy || !raw.trim()}
-        >
-          초안으로 등록
-        </button>
-        <button type="button" className={ws.outlineButton} onClick={onCancel}>
-          취소
-        </button>
-      </div>
-      <p className={s.sideNote}>
-        등록한 강의는 초안입니다. 게시는 따로 합니다.
-      </p>
-    </form>
   );
 }

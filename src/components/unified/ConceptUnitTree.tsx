@@ -296,7 +296,7 @@ export default function ConceptUnitTree({
   panel: ReactNode;
   busy: boolean;
 }) {
-  const [level, setLevel] = useState<(typeof levels)[number]>(
+  const [preferredLevel, setLevel] = useState<(typeof levels)[number]>(
     initial ? unitLevel(initial.grade) : "중등",
   );
   const [chosen, setChosen] = useState(initial?.grade ?? "중2");
@@ -304,7 +304,21 @@ export default function ConceptUnitTree({
   const [dialog, setDialog] = useState<"search" | "chapter" | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const st = counts(units);
-  const members = units.filter((u) => unitLevel(u.grade) === level);
+  const byLevel = levels.map((id) => {
+    const members = units.filter((u) => unitLevel(u.grade) === id);
+    const { total, uploaded } = unitStats(members);
+    return {
+      id,
+      name: id,
+      count: String(total),
+      disabled: uploaded === 0,
+      members,
+    };
+  });
+  const selectedLevel =
+    byLevel.find(({ id, disabled }) => id === preferredLevel && !disabled) ??
+    byLevel.find(({ disabled }) => !disabled);
+  const members = selectedLevel?.members ?? [];
   const grade = members.some((u) => u.grade === chosen)
     ? chosen
     : (members[0]?.grade ?? "");
@@ -350,11 +364,8 @@ export default function ConceptUnitTree({
       </div>
       <ConceptTabs
         label="학교급"
-        selected={level}
-        items={levels.map((id) => ({
-          id,
-          name: `${id} ${units.filter((u) => unitLevel(u.grade) === id).length}`,
-        }))}
+        selected={selectedLevel?.id ?? null}
+        items={byLevel}
         onChange={(value) => {
           setLevel(value);
           setChapter("");
@@ -366,41 +377,47 @@ export default function ConceptUnitTree({
             : `등록에는 초안·내림을 포함합니다.${st.mismatch ? ` 업로드에는 영상 불일치 ${st.mismatch}차시를 포함합니다.` : ""}`}
         </small>
       </ConceptTabs>
-      <div className={s.stats}>
-        <section>
-          <h2>학년별</h2>
-          <StatsTable
-            units={members}
-            active={grade}
-            onPick={(name) => {
-              setChosen(name);
-              setChapter("");
-            }}
-          />
-          <div className={s.info}>
-            <b>
-              {grade} · {gradeUnits.length}차시
-            </b>
-            <p>
-              단원을 누르면 강의가 없는 차시, 업로드 상태와 수록 교재를 볼 수
-              있습니다.
-            </p>
-          </div>
-        </section>
-        <section>
-          <h2>{grade} 단원별</h2>
-          <StatsTable
-            units={gradeUnits}
-            grade={grade}
-            active={chapter}
-            onPick={(name, button) => {
-              opener.current = button;
-              setChapter(name);
-              setDialog("chapter");
-            }}
-          />
-        </section>
-      </div>
+      {selectedLevel ? (
+        <div className={s.stats}>
+          <section>
+            <h2>학년별</h2>
+            <StatsTable
+              units={members}
+              active={grade}
+              onPick={(name) => {
+                setChosen(name);
+                setChapter("");
+              }}
+            />
+            <div className={s.info}>
+              <b>
+                {grade} · {gradeUnits.length}차시
+              </b>
+              <p>
+                단원을 누르면 강의가 없는 차시, 업로드 상태와 수록 교재를 볼 수
+                있습니다.
+              </p>
+            </div>
+          </section>
+          <section>
+            <h2>{grade} 단원별</h2>
+            <StatsTable
+              units={gradeUnits}
+              grade={grade}
+              active={chapter}
+              onPick={(name, button) => {
+                opener.current = button;
+                setChapter(name);
+                setDialog("chapter");
+              }}
+            />
+          </section>
+        </div>
+      ) : st.produced !== "—" ? (
+        <p role="status" className={s.empty}>
+          유튜브에 올린 강의가 없습니다.
+        </p>
+      ) : null}
       {dialog && (
         <PickerDialog
           title={

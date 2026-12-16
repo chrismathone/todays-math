@@ -24,12 +24,10 @@ import {
 
 import ConceptUnitPanel, { type PanelNotice } from "./ConceptUnitPanel";
 import ConceptUnitTree, { catalogDescription } from "./ConceptUnitTree";
-import ConceptBatch from "./ConceptBatch";
 import { ConceptTabs, Flag } from "./ConceptParts";
 import { ConceptWeek } from "./ConceptWeek";
 import { formatDay, formatDayWithWeekday } from "./conceptFormat";
 import { requestJson, messageOf, type Load } from "./conceptRequest";
-import Icon from "./WorkspaceIcon";
 import WorkProgress from "./WorkProgress";
 import WorkspacePageHeader from "./WorkspacePageHeader";
 import ws from "./Workroom.module.css";
@@ -74,9 +72,7 @@ export default function ConceptView({
   );
   const [next, setNext] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
-  const [batchOpen, setBatchOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [registerOpen, setRegisterOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<PanelNotice | null>(null);
   const [refreshError, setRefreshError] = useState<string | null>(null);
@@ -230,7 +226,6 @@ export default function ConceptView({
     setNotice(null);
     setPicked(null);
     setExpanded(null);
-    setRegisterOpen(false);
   }
   function selectClass(id: string, isNext: boolean) {
     if (writing.current) return;
@@ -266,12 +261,6 @@ export default function ConceptView({
     setPicked(lectureId);
     setExpanded(closing ? null : lectureId);
   }
-  function openBatch() {
-    if (writing.current || !data.canEdit) return;
-    resetPanel();
-    setBatchOpen(true);
-  }
-
   async function write(run: () => Promise<unknown>, done: string) {
     if (writing.current) return;
     writing.current = true;
@@ -280,7 +269,6 @@ export default function ConceptView({
     try {
       await run();
       writeOutcome.current = "saved";
-      setRegisterOpen(false);
       setNotice({ kind: "status", text: done });
       await refresh();
     } catch (error) {
@@ -315,17 +303,6 @@ export default function ConceptView({
         : ACTION_DONE[action.action],
     );
 
-  const register = (raw: string) =>
-    write(
-      () =>
-        requestJson("/api/concept/lectures", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ raw, unitId: panelUnit?.id ?? null }),
-        }),
-      "초안으로 등록했습니다.",
-    );
-
   const retry = refreshError ? (
     <div role="alert" className={s.errorPanel}>
       <span>{refreshError}</span>
@@ -339,33 +316,6 @@ export default function ConceptView({
       </button>
     </div>
   ) : null;
-  if (batchOpen && data.canEdit) {
-    return (
-      <div className={s.concept}>
-        {retry}
-        <ConceptBatch
-          unit={panelUnit}
-          busy={busy}
-          notice={notice}
-          manual={registerOpen}
-          onManual={(open) => {
-            setRegisterOpen(open);
-            setNotice(null);
-          }}
-          onRegister={register}
-          onRefresh={async () => {
-            writeOutcome.current = "saved";
-            await refresh();
-          }}
-          onClose={() => {
-            selectTreeUnit(null);
-            setBatchOpen(false);
-            setView("board");
-          }}
-        />
-      </div>
-    );
-  }
   const panel = (
     <ConceptUnitPanel
       key={`${view}:${panelUnit?.id ?? selectedId ?? "none"}`}
@@ -382,7 +332,6 @@ export default function ConceptView({
       videoEmbed={videoEmbed}
       busy={busy}
       notice={notice}
-      onOpenBatch={openBatch}
       onAction={act}
       picked={picked}
       onPick={(id) => {
@@ -409,19 +358,7 @@ export default function ConceptView({
               )
             : `${formatDayWithWeekday(data.today)} · 공통 진도 있음 ${progressCount}개 반 · 없음 ${data.rows.length - progressCount}개 반 · 최근 진도와 다음 차시에서 겹치는 차시는 한 번만 셉니다.`
         }
-      >
-        {data.canEdit && (
-          <button
-            type="button"
-            className={ws.primaryButton}
-            disabled={busy}
-            onClick={openBatch}
-          >
-            <Icon name="plus" size={16} />
-            강의 묶음 등록
-          </button>
-        )}
-      </WorkspacePageHeader>
+      />
       {retry}
       <ConceptTabs
         label="오늘 개념 보기"

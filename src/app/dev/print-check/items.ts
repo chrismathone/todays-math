@@ -167,6 +167,24 @@ const lectureChecks: PrintCheckItem[] = [
 export const ITEMS: PrintCheckItem[] = [
   ...lectureChecks,
   {
+    id: "textbook-lecture-check-choice-layout",
+    title: "강의와 함께 풀기 · 번호 보기와 〈보기〉 상자",
+    needs:
+      "중1 소수와 거듭제곱 1번, 중1 그래프 2·3번, 중1 반비례 2번의 학생용·교사용과 정답과 해설",
+    changed:
+      "번호 없는 선택지에는 ①부터 붙이고, 자모로 구분한 항목은 〈보기〉 상자에 모았습니다. 별책의 정답표와 풀이도 보기 번호를 사용합니다.",
+    look: "학생용과 교사용에서 보기 수와 순서가 같고, 상자에서 각 그래프가 제 자모 옆에 있어야 합니다. 소수 문제의 별책 정답이 ③, ⑤와 다르거나 풀이의 번호가 보기 값과 어긋나면 불합격입니다.",
+    lookFromSource: true,
+    evidence: [
+      "src/lib/textbook/render/blocks/lectureCheck.ts",
+      "scripts/lecture-pilot/checks/m1-1-1-prime-power.json",
+      "scripts/lecture-pilot/checks/m1-4-3-graph.json",
+    ],
+    scale: "13문항",
+    status: "대기",
+    changedOn: "2026-12-16",
+  },
+  {
     id: "concept-blank-assigned-print",
     title: "개념 백지 · 학생별 배정지와 여분, 채점표, 폰 촬영",
     changed:

@@ -9,14 +9,24 @@ it("유튜브 조작을 막고 처음 재생부터 끝날 때까지만 영상을
   const iframe = document.createElement("iframe");
   iframe.allow = "autoplay; encrypted-media";
   type Options = ConstructorParameters<NonNullable<Window["YT"]>["Player"]>[1];
-  let options!: Options;
+  type YouTube = InstanceType<NonNullable<Window["YT"]>["Player"]>;
+  let mock!: { options: Options; youtube: YouTube };
+  const unloadModule = vi.fn();
   vi.stubGlobal("YT", {
     PlayerState: states,
-    Player: class {
+    Player: class implements YouTube {
       constructor(mount: HTMLElement, input: Options) {
-        options = input;
+        mock = { options: input, youtube: this };
         mount.replaceWith(iframe);
       }
+
+      unloadModule = unloadModule;
+      playVideo = vi.fn();
+      pauseVideo = vi.fn();
+      seekTo = vi.fn();
+      getCurrentTime = () => 0;
+      getDuration = () => 0;
+      setPlaybackRate = vi.fn();
 
       getIframe() {
         return iframe;
@@ -36,12 +46,18 @@ it("유튜브 조작을 막고 처음 재생부터 끝날 때까지만 영상을
     onEvent,
   });
   await Promise.resolve();
+  const { options, youtube } = mock;
   const events = options.events!;
   expect(iframe.style.opacity).toBe("0");
   events.onReady?.();
   const player = await opening;
   try {
     expect(options.host).toBe("https://www.youtube-nocookie.com");
+    expect(options.playerVars?.cc_load_policy).toBe(0);
+    expect(unloadModule.mock.calls).toEqual([["captions"], ["cc"]]);
+    unloadModule.mockClear();
+    events.onApiChange?.({ target: youtube });
+    expect(unloadModule.mock.calls).toEqual([["captions"], ["cc"]]);
     expect(iframe).toHaveAttribute("inert");
     expect(iframe.tabIndex).toBe(-1);
     expect(iframe.style.pointerEvents).toBe("none");

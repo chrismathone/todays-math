@@ -1,5 +1,6 @@
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
+import lectureCheckManifest from "./scripts/import/lectureChecks/textbook-manifest.json";
 
 const ontologyTraceAssets = [
   "./ontology/model/tm-owlrl-1.ttl",
@@ -247,6 +248,12 @@ const nextConfig: NextConfig = {
       "./node_modules/katex/dist/katex.min.css",
       "./node_modules/katex/dist/fonts/**/*",
     ],
+    "/api/concept{,/**}": Object.values(lectureCheckManifest).flatMap(
+      (entry) =>
+        "presentation" in entry
+          ? [`./scripts/lecture-pilot/checks/${entry.id}.json`]
+          : [],
+    ),
     "/api/textbook/**": [
       // 강의 확인 문제와 같은 판의 독립 검수 기록은 교재 서버 함수에서만 읽는다.
       "./scripts/lecture-pilot/checks/*.json",

@@ -190,6 +190,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "③, ⑤"
+        },
+        "solution": {
+          "markdown": "① 1은 소수가 아니다. ② 9, ④ 21, ⑥ 39는 각각 3×3, 3×7, 3×13이므로 합성수다. ③ 13과 ⑤ 29는 1과 그 수 이외의 약수가 없다."
+        }
+      },
       "id": "lecture:m1-1-1-prime-power:1",
       "externalId": "lecture:m1-1-1-prime-power:1:da0cd69fd593966e366247b7",
       "questionType": "객관식",

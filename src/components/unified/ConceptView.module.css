@@ -78,8 +78,6 @@
 .exerciseHead,
 .numbers,
 .totalBar,
-.steps,
-.success,
 .publishedActions,
 .errorPanel {
   display: flex;
@@ -96,7 +94,6 @@
 .stack,
 .week,
 .stats > section,
-.register,
 .inlineForm,
 .field,
 .draftActions {
@@ -148,8 +145,7 @@
 .gradeButton,
 .unitButton,
 .tabs [role="tab"],
-.numbers button,
-.tick {
+.numbers button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -206,6 +202,9 @@ a.link:hover,
 .tabs [role="tab"] small {
   color: inherit;
   font-weight: 500;
+}
+.tabs [role="tab"]:disabled {
+  cursor: default;
 }
 .tabs [role="tab"][aria-selected="true"],
 .tabs [role="tab"]:enabled:hover {
@@ -266,8 +265,6 @@ a.link:hover,
 .side,
 .noLog,
 .totalBar,
-.card,
-.success,
 .info {
   min-width: 0;
   border: 1px solid var(--line);
@@ -330,7 +327,6 @@ a.link:hover,
 }
 .split,
 .stats,
-.chooseGrid,
 .compare {
   display: grid;
   align-items: start;
@@ -341,7 +337,6 @@ a.link:hover,
 }
 .split > *,
 .stats > *,
-.chooseGrid > *,
 .compare > *,
 .pair > *,
 .stack > *,
@@ -405,8 +400,7 @@ a.link:hover,
   gap: var(--md);
   padding: var(--lg);
 }
-.sideKicker,
-.bookTitle {
+.sideKicker {
   color: var(--learn-book);
   font-weight: 650;
 }
@@ -738,8 +732,7 @@ a.link:hover,
   grid-template-columns: 36% minmax(0, 1fr);
   gap: var(--xl);
 }
-.statsTable :is(th, td):not(:first-child),
-.sourceTable :is(th, td):not(:first-child) {
+.statsTable :is(th, td):not(:first-child) {
   text-align: right;
 }
 .statsTable td,
@@ -803,84 +796,7 @@ a.link:hover,
   padding-bottom: var(--tight);
 }
 
-/* 제작 목록과 공용 고르기 창 */
-.steps {
-  gap: var(--lg);
-  list-style: none;
-  padding-bottom: var(--lg);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: var(--xl);
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: var(--sm);
-  color: var(--muted);
-  font-weight: 550;
-}
-.steps li + li::before {
-  content: "";
-  width: 28px;
-  border-top: 1px solid var(--learn-control);
-  margin-right: var(--sm);
-}
-.steps b {
-  display: inline-grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border-radius: 5px;
-  background: var(--learn-neutral);
-  font-size: var(--text-caption);
-}
-.steps li[aria-current="step"] {
-  color: var(--link);
-  font-weight: 700;
-}
-.steps li[aria-current="step"] b {
-  background: var(--learn-accent);
-  color: var(--learn-on-accent);
-}
-.steps li[data-complete="true"] b,
-.success {
-  color: var(--learn-done);
-  background: var(--learn-done-bg);
-}
-.success {
-  border-color: var(--learn-done-line);
-  padding: var(--xl);
-  align-items: flex-start;
-  gap: var(--md);
-}
-.chooseGrid {
-  grid-template-columns: minmax(0, 1fr) 35%;
-  gap: var(--xl);
-}
-.chooseGrid > section.stack {
-  gap: var(--md);
-}
-.chooseGrid .info {
-  padding: var(--lg) var(--xl);
-}
-.sourceTable td {
-  font-size: var(--learn-text-label);
-  padding-block: var(--compact-row);
-}
-.card {
-  padding: var(--xl);
-  line-height: 1.65;
-}
-.card:not(.stack) > :is(h3, p, small) + :is(p, small, button) {
-  margin-top: var(--tiny);
-}
-.card.pair {
-  padding-block: var(--lg);
-}
-.card.pair p {
-  color: var(--muted);
-}
 .inlineForm,
-.register,
 .field {
   gap: var(--sm);
 }
@@ -893,7 +809,7 @@ a.link:hover,
   font-size: var(--text-caption);
 }
 .tools select,
-.field :is(textarea, input),
+.field input,
 .search,
 .editions select {
   min-height: var(--hit);
@@ -905,14 +821,11 @@ a.link:hover,
   font-size: var(--text-body);
   font-weight: 550;
 }
-.field :is(textarea, input) {
+.field input {
   width: 100%;
   min-width: 0;
   padding: var(--sm) var(--md);
   font-weight: 400;
-}
-.field textarea {
-  resize: vertical;
 }
 .search {
   flex: 1;
@@ -931,63 +844,6 @@ a.link:hover,
 }
 .concept .search input:focus-visible {
   outline: none;
-}
-.pickCount {
-  margin-block: var(--lg);
-}
-.pickTable {
-  min-width: 710px;
-}
-.pickTable :is(td, th):first-child {
-  width: 62px;
-  text-align: center;
-}
-.pickTable td:first-child {
-  padding: var(--tight);
-}
-.pickTable th:nth-child(3) {
-  width: 158px;
-}
-.pickTable th:nth-child(4) {
-  width: 101px;
-}
-.pickTable th:nth-child(5) {
-  width: 157px;
-}
-.pickTable td {
-  padding-block: var(--compact-row);
-}
-label.tick {
-  width: var(--hit);
-  border-radius: var(--control-radius);
-  cursor: pointer;
-}
-label.tick:hover {
-  background: var(--learn-soft-hover);
-}
-.tick input {
-  accent-color: var(--learn-accent);
-  width: 18px;
-  height: 18px;
-}
-.previewTable th:nth-child(2) {
-  width: 170px;
-}
-.previewTable th:nth-child(3) {
-  width: 138px;
-}
-.previewTable th:last-child {
-  width: 98px;
-}
-.previewTable td > small {
-  overflow-wrap: anywhere;
-}
-.previewTable td > b {
-  display: block;
-  margin-block: var(--tiny);
-}
-.previewTable .link {
-  font-weight: 650;
 }
 @container (max-width:960px) {
   .stats {
@@ -1012,8 +868,7 @@ label.tick:hover {
 }
 @container (max-width:895px) {
   .split,
-  .stats,
-  .chooseGrid {
+  .stats {
     grid-template-columns: minmax(0, 1fr);
   }
   .grade th:not(:first-child),
@@ -1030,9 +885,6 @@ label.tick:hover {
   .catalog > .tabs > small {
     margin-bottom: var(--sm);
   }
-  .previewTable {
-    min-width: 635px;
-  }
 }
 @container (max-width:560px) {
   .weekTable :is(th, td) {
@@ -1048,12 +900,6 @@ label.tick:hover {
   .statsTable {
     min-width: 340px;
   }
-  .sourceTable {
-    min-width: 405px;
-  }
-  .steps li + li::before {
-    display: none;
-  }
   .totalBar > button {
     margin-left: 0;
   }
@@ -1067,7 +913,6 @@ label.tick:hover {
     gap: var(--tiny);
   }
   .concept .side,
-  .card,
   .info {
     padding: var(--md);
   }

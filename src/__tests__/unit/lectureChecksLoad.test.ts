@@ -89,15 +89,22 @@ function verifyContent(file: Lecture, ordinal: number, content: string) {
         : location.alternatives.before!,
     );
     next(after);
-  } else next(q.prompt);
+  } else
+    next(
+      q.presentation?.kind === "numbered"
+        ? (q.presentation.prompt ?? q.prompt)
+        : q.prompt,
+    );
   const choices = q.choiceSourceOrdinal
     ? file.problems[q.choiceSourceOrdinal - 1].choices
     : q.choices;
-  if (q.choicePresentation === "inline") {
+  if (q.choicePresentation === "inline" && !q.presentation) {
     for (const choice of choices) expect(q.prompt).toContain(choice.markdown);
   } else {
-    for (const choice of choices) {
-      if (choice.label) next(choice.label);
+    for (const [i, choice] of choices.entries()) {
+      if (q.presentation?.kind === "numbered")
+        next(String.fromCodePoint(0x2460 + i));
+      else if (choice.label) next(choice.label);
       if (choice.markdown) next(choice.markdown);
     }
   }
@@ -518,8 +525,14 @@ describe("강의 확인 문제 130편 전체 · 저장소 마이그레이션을 
         question_type: question.questionType,
         external_id: question.externalId,
         family_key: question.id + ":" + file.editionRevision,
-        solution: question.solution.markdown,
-        answer: question.answer.shortMarkdown,
+        solution:
+          question.presentation?.kind === "numbered"
+            ? question.presentation.solution.markdown
+            : question.solution.markdown,
+        answer:
+          question.presentation?.kind === "numbered"
+            ? question.presentation.answer.shortMarkdown
+            : question.answer.shortMarkdown,
         pool: "private",
         source: "manual",
         direct_use_allowed: false,
@@ -567,7 +580,18 @@ describe("강의 확인 문제 130편 전체 · 저장소 마이그레이션을 
       expect(row.figure_dims).toEqual(
         extra.flatMap((figure) => [figure.widthPx, figure.heightPx]),
       );
-      if (row.figure_urls.length) {
+      if (question.presentation?.kind === "numbered") {
+        expect(parseProblemContent(row.content).choices).toHaveLength(
+          question.choices.length,
+        );
+      }
+      if (question.presentation?.kind === "box" && row.figure_urls.length) {
+        expect(row.content.match(/> [ㄱ-ㅎ]\. \[그림\d+\]/g)).toEqual([
+          "> ㄱ. [그림1]",
+          "> ㄴ. [그림2]",
+          "> ㄷ. [그림3]",
+        ]);
+      } else if (row.figure_urls.length) {
         const choices = parseProblemContent(row.content).choices;
         expect(
           planChoiceFigures(

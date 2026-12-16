@@ -132,9 +132,14 @@ function promptHtml(
             return `<span data-lecture-choice="${i + 1}">${choice.label ? esc(choice.label) + " " : ""}${label(choice.markdown)}${image}</span>`;
           })
           .join("");
+  const choiceGrid = choices
+    ? `<div class="tb-lecture-choices">${choices}</div>`
+    : "";
   return (
     `<div class="tb-lecture-prompt">${number}<div class="tb-lecture-stem"><div>${md(block.content)}</div>${figures}</div></div>` +
-    (choices ? `<div class="tb-lecture-choices">${choices}</div>` : "")
+    (choices && check.choicePresentation === "box"
+      ? `<fieldset class="tb-lecture-choice-box"><legend>〈보기〉</legend>${choiceGrid}</fieldset>`
+      : choiceGrid)
   );
 }
 

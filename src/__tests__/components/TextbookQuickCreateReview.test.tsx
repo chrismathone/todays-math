@@ -16,6 +16,7 @@ vi.mock("@/lib/textbook/quickCreatePreviewHtml", () => ({
   },
 }));
 import { AutoCreatePanel } from "@/components/textbook/AutoCreatePanel";
+import reviewStyles from "@/components/textbook/QuickCreateReview.module.css";
 import type {
   QuickCreateApi,
   QuickCreatePreview,
@@ -205,6 +206,19 @@ describe("구성 확인", () => {
       grid().querySelectorAll("figure button").length,
     );
     expect(grid().textContent).not.toMatch(/[⠿≡]/);
+    expect(
+      [...grid().querySelectorAll("figure")].every(
+        (el) =>
+          !el.hasAttribute("data-wide") &&
+          el
+            .querySelector("figcaption > span")
+            ?.classList.contains(reviewStyles.caption),
+      ),
+    ).toBe(true);
+    expect(figure("개념 설명")).toHaveAttribute(
+      "title",
+      "개념 설명 · 대화형 ×5",
+    );
     const estimate = estimateQuickCreatePages({
       components: RECOMMENDED_QUICK_CREATE_COMPONENTS,
       lessons: 3,

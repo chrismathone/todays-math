@@ -11,6 +11,14 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ConceptView from "@/components/unified/ConceptView";
+import { ConceptChecks } from "@/components/unified/ConceptChecks";
+import ConceptUnitTree from "@/components/unified/ConceptUnitTree";
+import {
+  projectQuestion,
+  sourceSchema,
+} from "../../../scripts/import/lectureChecks/projection";
+import primeSource from "../../../scripts/lecture-pilot/checks/m1-1-1-prime-power.json";
+import graphSource from "../../../scripts/lecture-pilot/checks/m1-4-3-graph.json";
 import {
   PlayerFactoryContext,
   type CreatePlayer,
@@ -66,7 +74,6 @@ beforeEach(() => {
         const reply = nextWrite ?? { status: 200, body: { data: {} } };
         return json(reply.body, reply.status);
       }
-      if (url === "/api/concept/production") return json({ data: null });
       if (url === "/api/concept") return json(boardBody());
       if (url === "/api/concept/units")
         return json(
@@ -110,16 +117,6 @@ const board = (): ConceptBoard => hifiBoard(boardOptions);
 const gets = (url: string) =>
   calls.filter((c) => c.method === "GET" && c.url === url).length;
 
-async function openSingle() {
-  fireEvent.click(screen.getByRole("button", { name: "강의 묶음 등록" }));
-  await screen.findByText("목록 없음");
-  fireEvent.click(
-    screen.getByRole("button", { name: "제작 목록을 쓸 수 없을 때" }),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "한 편만 등록" }));
-}
-const manual = () =>
-  within(screen.getByRole("region", { name: "한 편만 등록" }));
 const statusTab = () =>
   screen.getByRole("tab", { name: "전체 강의 현황 735차시" });
 async function searchUnit() {
@@ -153,8 +150,8 @@ describe("첫 화면 — H3 교재 머리띠", () => {
       "true",
     );
     expect(
-      screen.getByRole("button", { name: "강의 묶음 등록" }),
-    ).toBeVisible();
+      screen.queryByRole("button", { name: "강의 묶음 등록" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText(/새 강의를 만들지 않습니다/),
     ).not.toBeInTheDocument();
@@ -389,12 +386,9 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
     ).toBeVisible();
   });
 
-  it.each([
-    ["wait", "업로드 확인"],
-    ["attach", "묶음 등록에서 확인"],
-  ] as const)(
-    "제작 목록의 초안 %s에는 수동 주소 칸 대신 목록을 연다",
-    async (productionAction, label) => {
+  it.each(["wait", "attach"] as const)(
+    "제작 목록의 초안 %s에는 영상 자동 연결을 안내한다",
+    async (productionAction) => {
       const data = hifiBoard({ stress: true });
       const draft = data.lectures.find(
         (l) => l.title === "공배수와 최소공배수",
@@ -409,8 +403,14 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
       expect(
         panel().queryByRole("button", { name: "주소 넣기" }),
       ).not.toBeInTheDocument();
-      fireEvent.click(panel().getByRole("button", { name: label }));
-      expect(await screen.findByText("목록 없음")).toBeVisible();
+      expect(
+        panel().queryByRole("button", { name: /업로드 확인|묶음 등록/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        panel().getByText(
+          "제작본과 일치하는 영상이 확인되면 자동으로 연결됩니다.",
+        ),
+      ).toBeVisible();
     },
   );
 
@@ -429,7 +429,7 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
     ).not.toBeInTheDocument();
   });
 
-  it("강의가 없는 차시 — 빈 판과 등록 단추", async () => {
+  it("강의가 없는 차시는 등록 상태를 안내한다", async () => {
     await renderView();
     fireEvent.click(table().getByRole("button", { name: "초3 A반" }));
     expect(
@@ -442,8 +442,8 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
       panel().getByText(/제작 목록이 없어 유튜브 업로드 여부/),
     ).toBeVisible();
     expect(
-      panel().getByRole("button", { name: "제작 목록 보기" }),
-    ).toBeVisible();
+      panel().queryByRole("button", { name: "제작 목록 보기" }),
+    ).not.toBeInTheDocument();
   });
 
   it.each([
@@ -550,6 +550,59 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
       target: { value: "30000000-0000-4000-8000-000000000003" },
     });
     expect(dialog.getByRole("combobox")).toHaveDisplayValue(/1판.*007쪽/);
+  });
+  it("차시 카드와 전체 보기에서 은행의 번호 보기와 그림이 연결된 〈보기〉 상자를 그린다", () => {
+    const prime = sourceSchema.parse(primeSource);
+    const graph = sourceSchema.parse(graphSource);
+    const first = projectQuestion(prime, prime.problems[0]).row;
+    const second = projectQuestion(graph, graph.problems[1]).row;
+    const lecture = {
+      ...board().lectures[0],
+      checks: [
+        { number: 1, content: first.content },
+        { number: 2, content: second.content, figureUrls: second.figure_urls },
+      ],
+    };
+    render(<ConceptChecks lecture={lecture} />);
+    const card = screen
+      .getByRole("heading", { name: "강의와 함께 풀기" })
+      .closest("section")!;
+    const numberedChoices = (root: HTMLElement) => {
+      const grid = root.querySelector("[data-hwpx-grid]");
+      expect(grid?.children).toHaveLength(6);
+      expect(Array.from(grid!.children, (child) => child.textContent)).toEqual([
+        "①1",
+        "②9",
+        "③13",
+        "④21",
+        "⑤29",
+        "⑥39",
+      ]);
+    };
+    const figureChoices = (root: HTMLElement) => {
+      expect(within(root).getByText("〈보기〉")).toBeVisible();
+      const cells = Array.from(root.querySelectorAll("[data-box-item]"));
+      expect(cells.map((cell) => cell.textContent?.trim())).toEqual([
+        "ㄱ.",
+        "ㄴ.",
+        "ㄷ.",
+      ]);
+      expect(
+        cells.map((cell) => cell.querySelector("img")?.getAttribute("src")),
+      ).toEqual(second.figure_urls);
+      expect(root.querySelectorAll("img")).toHaveLength(3);
+    };
+    numberedChoices(card);
+    fireEvent.click(
+      within(card).getByRole("button", { name: "확인 문제 2번" }),
+    );
+    figureChoices(card);
+    fireEvent.click(within(card).getByRole("button", { name: "전체 보기" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "확인 문제와 실린 교재",
+    });
+    numberedChoices(dialog);
+    figureChoices(dialog);
   });
   it.each([true, false])(
     "보류 영상에는 관리자 여부(%s)와 무관하게 재생기나 빈 영상 칸을 그리지 않는다",
@@ -792,61 +845,21 @@ describe("쓰기 — 누르면 서버에 묻고 다시 불러온다", () => {
       videoUrl: "https://youtu.be/dQw4w9WgXcQ",
     });
   });
-
-  it("meta.json 으로 등록 — 지금 고른 차시를 함께 보내고, 실패는 해석기의 «왜»를 그대로", async () => {
-    await renderView();
-    await openSingle();
-    fireEvent.change(
-      manual().getByRole("textbox", { name: "meta.json 내용" }),
-      {
-        target: { value: '{"fps":30}' },
-      },
-    );
-    nextWrite = {
-      status: 422,
-      body: {
-        error: {
-          code: "VALIDATION_ERROR",
-          message:
-            "lessonTitle이 없습니다. 강의 meta.json이 맞는지 확인하세요.",
-        },
-      },
-    };
-    fireEvent.click(manual().getByRole("button", { name: "초안으로 등록" }));
-    expect(await manual().findByRole("alert")).toHaveTextContent(
-      "lessonTitle이 없습니다. 강의 meta.json이 맞는지 확인하세요.",
-    );
-    const post = calls.find((c) => c.method === "POST")!;
-    expect(post.url).toBe("/api/concept/lectures");
-    const u13 = board().rows.find((r) => r.className === "중1 A반")!.progress!
-      .unitId;
-    expect(post.body).toEqual({ raw: '{"fps":30}', unitId: u13 });
-  });
-
-  it("등록이 되면 판을 닫고 표를 다시 불러온다", async () => {
-    await renderView();
-    const before = gets("/api/concept");
-    await openSingle();
-    fireEvent.change(
-      manual().getByRole("textbox", { name: "meta.json 내용" }),
-      {
-        target: { value: "{}" },
-      },
-    );
-    nextWrite = { status: 201, body: { data: {} } };
-    fireEvent.click(manual().getByRole("button", { name: "초안으로 등록" }));
-    await waitFor(() => expect(gets("/api/concept")).toBe(before + 1));
-    expect(
-      manual().queryByRole("textbox", { name: "meta.json 내용" }),
-    ).not.toBeInTheDocument();
-    expect(manual().getByRole("status")).toHaveTextContent(
-      "초안으로 등록했습니다.",
-    );
-  });
 });
 
 describe("전체 차시 735 — 학년 › 단원 › 차시", () => {
   it("학년·단원별 제작·등록·미등록·업로드·게시와 전체 검색을 연다", async () => {
+    const transport = globalThis.fetch;
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) !== "/api/concept/units") return transport(input, init);
+      const data = hifiUnits();
+      data.units.find((unit) => unit.grade === "중2")!.production = {
+        produced: true,
+        uploaded: true,
+        mismatch: false,
+      };
+      return Promise.resolve(json({ data }));
+    });
     await renderView();
     fireEvent.click(statusTab());
     const tree = within(
@@ -859,10 +872,14 @@ describe("전체 차시 735 — 학년 › 단원 › 차시", () => {
     expect(
       counts.getAllByRole("columnheader").map((h) => h.textContent),
     ).toEqual(["학년", "제작", "등록", "미등록", "업로드", "게시"]);
-    expect(tree.getByText(/제작 목록을 받기 전에는/)).toBeVisible();
-    fireEvent.click(tree.getByRole("tab", { name: "고등 245" }));
-    expect(tree.getByRole("button", { name: /공통수학1/ })).toBeVisible();
-    fireEvent.click(tree.getByRole("tab", { name: "중등 130" }));
+    const middle = tree.getByRole("tab", { name: "중등 130" });
+    for (const name of ["초등 360", "고등 245"]) {
+      const tab = tree.getByRole("tab", { name });
+      expect(tab).toBeDisabled();
+      expect(tab).toHaveTextContent(name.replace(" ", ""));
+      fireEvent.click(tab);
+      expect(middle).toHaveAttribute("aria-selected", "true");
+    }
     fireEvent.click(tree.getByRole("button", { name: /중2 56차시/ }));
     const chapters = within(
       tree.getByRole("table", { name: "중2 단원별 현황" }),
@@ -888,6 +905,37 @@ describe("전체 차시 735 — 학년 › 단원 › 차시", () => {
     expect(
       await screen.findByRole("table", { name: "반별 이번 주 차시" }),
     ).toBeVisible();
+  });
+  it("초기 학년군을 열 수 없으면 업로드된 첫 학년군부터 열고 방향키가 비활성 탭을 건너뛴다", () => {
+    const units = hifiUnits().units;
+    const initial = units.find((u) => u.grade === "중2")!;
+    for (const grade of ["초3", "공통수학1"]) {
+      units.find((u) => u.grade === grade)!.production = {
+        produced: true,
+        uploaded: true,
+        mismatch: false,
+      };
+    }
+    render(
+      <ConceptUnitTree
+        units={units}
+        initial={initial}
+        selectedId={null}
+        onSelect={vi.fn()}
+        panel={null}
+        busy={false}
+      />,
+    );
+    const elementary = screen.getByRole("tab", { name: "초등 360" });
+    const middle = screen.getByRole("tab", { name: "중등 130" });
+    const high = screen.getByRole("tab", { name: "고등 245" });
+    expect(elementary).toHaveAttribute("aria-selected", "true");
+    expect(middle).toBeDisabled();
+    fireEvent.keyDown(elementary, { key: "ArrowRight" });
+    expect(high).toHaveFocus();
+    expect(high).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(high, { key: "Home" });
+    expect(elementary).toHaveFocus();
   });
 });
 

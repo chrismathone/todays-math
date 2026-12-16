@@ -1221,6 +1221,9 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "box"
+      },
       "id": "lecture:m1-4-3-graph:2",
       "externalId": "lecture:m1-4-3-graph:2:ab450f7d27bfc266c5aab121",
       "questionType": "객관식",
@@ -1570,6 +1573,9 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "box"
+      },
       "id": "lecture:m1-4-3-graph:3",
       "externalId": "lecture:m1-4-3-graph:3:ab450f7d27bfc266c5aab121",
       "questionType": "객관식",

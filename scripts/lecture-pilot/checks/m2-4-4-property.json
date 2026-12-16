@@ -225,6 +225,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "②"
+        },
+        "solution": {
+          "markdown": "기울기의 크기는 각각 ① $2$, ② $3$, ③ $\\frac12$이다. 가장 큰 $3$인 ②의 그래프가 세로축 방향에 가장 가깝다."
+        }
+      },
       "id": "lecture:m2-4-4-property:2",
       "externalId": "lecture:m2-4-4-property:2:ca830aeda155fd7046d28a2c",
       "questionType": "객관식",

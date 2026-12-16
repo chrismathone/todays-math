@@ -3,6 +3,11 @@ import { loadLectureLinks } from "@/lib/concept/lectureLinks";
 import { readableEditionSql } from "@/lib/textbook/access";
 import type { TextbookSql } from "@/lib/textbook/server/sql";
 import { fakeUnit } from "../helpers/conceptProduction";
+import graphSource from "../../../scripts/lecture-pilot/checks/m1-4-3-graph.json";
+import {
+  projectQuestion,
+  sourceSchema,
+} from "../../../scripts/import/lectureChecks/projection";
 
 const lecture = {
   id: "10000000-0000-4000-8000-000000000001",
@@ -97,6 +102,27 @@ describe("차시 판의 강의와 함께 풀기 · 실린 교재", () => {
       { number: 2, content: "예시 발문 2" },
     ]);
     expect(query.mock.calls[0]?.[0]).toContain('p."figure_svg"');
+  });
+  it("같은 판의 은행 갱신 전후에 그래프와 보기의 짝을 똑같이 보낸다", async () => {
+    const source = sourceSchema.parse(graphSource);
+    const target = { ...lecture, sourceJobId: source.video.registrationJobId };
+    const question = source.problems[1];
+    const before = projectQuestion(source, question, true).row;
+    const after = projectQuestion(source, question).row;
+    for (const row of [before, after]) {
+      const { sql } = sqlRows([
+        { ...q(2), externalId: row.external_id, content: row.content },
+      ]);
+      const links = await loadLectureLinks([target], undefined, sql);
+      expect(links.get(target.id)?.checks).toEqual([
+        {
+          number: 2,
+          content: after.content,
+          figureUrls: after.figure_urls,
+          figureSourceMm: after.figure_source_mm,
+        },
+      ]);
+    }
   });
   it("발행본을 최신순으로 묶고 한 권의 여러 판·여러 쪽을 보존한다", async () => {
     const { sql, query } = sqlRows(

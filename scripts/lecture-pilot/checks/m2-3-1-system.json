@@ -423,6 +423,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "③"
+        },
+        "solution": {
+          "markdown": "세 보기 모두 첫째 식을 만족한다. 둘째 식의 좌변은 ① 0, ② 4, ③ 8이므로 ③만 맞다."
+        }
+      },
       "id": "lecture:m2-3-1-system:2",
       "externalId": "lecture:m2-3-1-system:2:f197d381bc13e6404f7b8645",
       "questionType": "객관식",

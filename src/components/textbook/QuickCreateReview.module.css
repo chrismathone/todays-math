@@ -135,10 +135,19 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  height: 54px;
   font-size: 12px;
   line-height: 1.45;
   text-align: center;
   word-break: keep-all;
+}
+.captionName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 .pages {
   color: var(--learn-muted);

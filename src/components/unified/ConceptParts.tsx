@@ -34,16 +34,19 @@ export function ConceptTabs<T extends string>({
   children,
 }: {
   label: string;
-  items: readonly { id: T; name: string; count?: string }[];
-  selected: T;
+  items: readonly { id: T; name: string; count?: string; disabled?: boolean }[];
+  selected: T | null;
   onChange: (value: T) => void;
   disabled?: boolean;
   children?: ReactNode;
 }) {
+  const enabled = items.flatMap((item, index) =>
+    disabled || item.disabled ? [] : [index],
+  );
   return (
     <div className={s.tabs}>
       <div role="tablist" aria-label={label}>
-        {items.map(({ id, name, count }, i) => (
+        {items.map(({ id, name, count, disabled: unavailable }, i) => (
           <button
             key={id}
             type="button"
@@ -51,15 +54,17 @@ export function ConceptTabs<T extends string>({
             aria-label={count ? name + " " + count : name}
             aria-selected={id === selected}
             tabIndex={selected === id ? 0 : -1}
-            disabled={disabled}
+            disabled={disabled || unavailable}
             onClick={() => onChange(id)}
             onKeyDown={(event) => {
-              const n = items.length;
+              const n = enabled.length;
+              const current = enabled.indexOf(i);
+              if (current < 0) return;
               const next = {
-                ArrowRight: (i + 1) % n,
-                ArrowLeft: (i + n - 1) % n,
-                Home: 0,
-                End: n - 1,
+                ArrowRight: enabled[(current + 1) % n],
+                ArrowLeft: enabled[(current + n - 1) % n],
+                Home: enabled[0],
+                End: enabled[n - 1],
               }[event.key];
               if (next === undefined) return;
               event.preventDefault();

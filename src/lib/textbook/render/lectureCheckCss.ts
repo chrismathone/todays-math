@@ -24,6 +24,9 @@ export const LECTURE_CHECK_CSS = `
 .tb-lecture-stem .tb-lecture-overlay{position:absolute;inset:0}
 .tb-lecture-choices{display:flex;flex-wrap:wrap;gap:calc(5 * var(--lecture-unit));margin:calc(3 * var(--lecture-unit)) 0 0 var(--lecture-gutter)}
 .tb-lecture-choices>[data-lecture-choice]{display:flex;align-items:center;gap:var(--lecture-unit)}
+.tb-lecture-choice-box{min-width:0;margin:calc(3 * var(--lecture-unit)) 0 0 var(--lecture-gutter);padding:calc(3 * var(--lecture-unit));border:1px solid currentColor}
+.tb-lecture-choice-box legend{padding:0 calc(2 * var(--lecture-unit))}
+.tb-lecture-choice-box .tb-lecture-choices{margin:0}
 .tb-lecture-box .katex{font-size:1.07em}
 .tb-lecture-work{display:grid;position:relative;margin:var(--lecture-unit) 0 0 var(--lecture-gutter);grid-auto-rows:1fr}
 .tb-lecture-work-line{min-height:calc(10.5 * var(--lecture-unit));border-bottom:1px solid #b5c6c1}

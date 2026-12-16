@@ -131,6 +131,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "②, ⑤"
+        },
+        "solution": {
+          "markdown": "① $\\sqrt9=3$, ③ $0.\\dot3=\\frac13$, ④ $-\\sqrt{0.16}=-0.4$는 유리수다. ② $\\sqrt7$과 ⑤ $\\pi$는 무리수다."
+        }
+      },
       "id": "lecture:m3-1-2-irrational:1",
       "externalId": "lecture:m3-1-2-irrational:1:bd67cc01433e7f6d59255941",
       "questionType": "객관식",

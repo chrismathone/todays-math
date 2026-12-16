@@ -88,6 +88,14 @@ export const conceptLectureAdminSchema = z.strictObject({
         number: z.int().positive(),
         content: z.string().min(1),
         figureSvg: z.string().min(1).optional(),
+        figureUrls: z
+          .array(
+            z
+              .string()
+              .regex(/^\/figures-svg\/lecture-checks\/[a-f0-9]{64}\.svg$/u),
+          )
+          .optional(),
+        figureSourceMm: z.array(z.number().positive()).optional(),
       }),
     )
     .optional(),

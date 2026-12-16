@@ -4,6 +4,7 @@ import type { ConceptLectureAdmin } from "@/contracts/conceptAdmin.contract";
 import { readableEditionSql, type TextbookActor } from "@/lib/textbook/access";
 import { textbookDb } from "@/lib/textbook/server/prismaSql";
 import { assertSafeSvg } from "@/lib/textbook/assets";
+import { lectureCheckPresentation } from "@/lib/textbook/server/lectureChecks";
 import {
   isoColumn,
   uuidList,
@@ -112,6 +113,17 @@ export async function loadLectureLinks(
   ]);
   const owners = new Map<string, string>();
   const ordinals = new Map<string, number>();
+  const presentation = new Map(
+    (
+      await Promise.all(
+        [...new Set(targets.map((target) => target.lectureId))].map(
+          lectureCheckPresentation,
+        ),
+      )
+    )
+      .flat()
+      .map((row) => [row.current.external_id, row]),
+  );
   for (const { id, unitId, lectureId } of targets) {
     const prefix = LECTURE_CHECK_PREFIX + lectureId + ":";
     const rows = problems.filter(
@@ -135,7 +147,26 @@ export async function loadLectureLinks(
       ordinals.set(p.id, number);
       numbers.add(number);
       versions.add(match[2] ?? "");
-      return [{ number, content: p.content, ...inlineFigure(p.figureSvg) }];
+      const display = presentation.get(p.externalId);
+      const current =
+        display &&
+        (p.content === display.legacy.content ||
+          p.content === display.current.content)
+          ? display.current
+          : null;
+      return [
+        {
+          number,
+          content: current?.content ?? p.content,
+          ...inlineFigure(p.figureSvg),
+          ...(current?.figure_urls.length
+            ? {
+                figureUrls: current.figure_urls,
+                figureSourceMm: current.figure_source_mm,
+              }
+            : {}),
+        },
+      ];
     });
     if (versions.size !== 1 || numbers.size !== rows.length) continue;
     result.set(id, { checks: checks.sort((a, b) => a.number - b.number) });

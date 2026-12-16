@@ -10,6 +10,7 @@ import {
 import {
   bankColumns,
   parseReviews,
+  presentedQuestion,
   projectQuestion,
   questionPrompt,
   sourceSchema,
@@ -49,25 +50,48 @@ export interface CapturedLecture {
   snapshots: CapturedSnapshot[];
 }
 
-const files: Record<string, { id: string; sha256: string }> = manifest;
+type SourceEntry = { id: string; sha256: string; presentation?: boolean };
+const files: Record<string, SourceEntry> = manifest;
+const presentationFiles = new Map(
+  Object.values(files)
+    .filter((file) => file.presentation)
+    .map((file) => [file.id, file]),
+);
 const root = join(/* turbopackIgnore: true */ process.cwd(), "scripts");
 const problem = (title: string, reason: string) =>
   invalid(`«${title}» 강의 확인 문제를 담을 수 없습니다. ${reason}`);
 
-/** 파일 이름은 정본과 대조한 목록에서만 가져온다. 은행의 경로나 강의 제목은 경로로 쓰지 않는다. */
-async function readSource(unit: Published) {
-  const file = files[unit.unitCode];
-  if (!file || !/^m[123]-[a-z0-9-]+$/.test(file.id))
-    throw problem(unit.section, "이 차시의 승인 원천이 없습니다.");
+/** 파일 이름은 정본과 대조한 목록에서만 가져온다. */
+async function readVerifiedSource(file: SourceEntry) {
+  if (!/^m[123]-[a-z0-9-]+$/.test(file.id)) return null;
   const bytes = await readFile(
     join(root, "lecture-pilot/checks", file.id + ".json"),
   ).catch(() => null);
-  if (!bytes || sha256(bytes) !== file.sha256)
-    throw problem(unit.section, "원천 파일이 없거나 검수한 판과 다릅니다.");
+  if (!bytes || sha256(bytes) !== file.sha256) return null;
   const source = sourceSchema.safeParse(JSON.parse(bytes.toString("utf8")));
-  if (!source.success)
-    throw problem(unit.section, "승인 원천의 형식 또는 그림을 확인하세요.");
-  const data = source.data;
+  return source.success ? source.data : null;
+}
+
+/** 운영 은행 갱신 전에도 승인된 원래 발문과 일치하는 행에 새 보기 표기를 쓴다. */
+export async function lectureCheckPresentation(id: string) {
+  const entry = presentationFiles.get(id);
+  if (!entry) return [];
+  const file = await readVerifiedSource(entry);
+  if (!file || file.lecture.id !== id) return [];
+  return file.problems
+    .filter((q) => q.presentation)
+    .map((q) => ({
+      legacy: projectQuestion(file, q, true).row,
+      current: projectQuestion(file, q).row,
+    }));
+}
+
+async function readSource(unit: Published) {
+  const file = files[unit.unitCode];
+  if (!file) throw problem(unit.section, "이 차시의 승인 원천이 없습니다.");
+  const data = await readVerifiedSource(file);
+  if (!data)
+    throw problem(unit.section, "원천 파일이 없거나 검수한 판과 다릅니다.");
   const { id, unitCode, grade, chapter, section } = data.lecture;
   if (
     id !== file.id ||
@@ -115,7 +139,7 @@ function materialRef(
 
 function captureInput(
   file: Lecture,
-  q: Lecture["problems"][number],
+  q: ReturnType<typeof presentedQuestion>,
   video: Video,
   students: LectureCapture["students"],
 ): LectureCapture {
@@ -204,6 +228,7 @@ export async function captureLectures(
     lock?: boolean;
     loadFigure?: FigureLoader;
     warnings?: string[];
+    savedContentHashes?: ReadonlyMap<string, string>;
   } = {},
 ): Promise<Map<string, CapturedLecture>> {
   const result = new Map<string, CapturedLecture>();
@@ -312,16 +337,18 @@ export async function captureLectures(
         );
       }
       const { row, publicAssets, students } = projected;
+      const legacy = q.presentation ? projectQuestion(file, q, true).row : null;
       const stored = bank[index];
+      const sameRow = (expected: typeof row) =>
+        isDeepStrictEqual(stored.bank, { ...expected, unit_id: unitId });
       if (
         q.ordinal !== index + 1 ||
-        !isDeepStrictEqual(stored.bank, { ...row, unit_id: unitId })
+        (!sameRow(row) && !(legacy && sameRow(legacy)))
       )
         throw problem(
           section,
           `${q.ordinal}번 은행 문항의 내용이나 판이 승인 원천과 다릅니다.`,
         );
-      const p = stored.bank;
       // 발행 때는 원격 파일을 다시 받지 않고 원천 바이트로 예상 지문을 만들고 판본 자산과 비교한다.
       const assets = new Map<string, string>(publicAssets);
       const load: FigureLoader = async (url) => {
@@ -338,32 +365,48 @@ export async function captureLectures(
         const svg = assets.get(url);
         return svg ? Buffer.from(svg) : null;
       };
-      const captured = await captureProblemSnapshot(
-        {
-          id: stored.id,
-          problemCode: stored.problemCode,
-          updatedAt: stored.updatedAt,
-          unitId,
-          unitGrade: unit.grade,
-          unitChapter: unit.chapter,
-          unitSection: section,
-          familyKey: p.family_key,
-          difficulty: p.difficulty,
-          problemType: p.problem_type,
-          questionType: p.question_type,
-          score: p.score,
-          content: p.content,
-          answer: p.answer,
-          solution: p.solution,
-          figureSvg: p.figure_svg,
-          figureUrls: p.figure_urls,
-          figureDims: p.figure_dims,
-          figureSourceMm: p.figure_source_mm,
-          choiceFigureIndex: p.choice_figure_index,
-        },
-        load,
-        captureInput(file, q, video, students),
-      );
+      const capture = (
+        p: typeof row,
+        question: ReturnType<typeof presentedQuestion>,
+      ) =>
+        captureProblemSnapshot(
+          {
+            id: stored.id,
+            problemCode: stored.problemCode,
+            updatedAt: stored.updatedAt,
+            unitId,
+            unitGrade: unit.grade,
+            unitChapter: unit.chapter,
+            unitSection: section,
+            familyKey: p.family_key,
+            difficulty: p.difficulty,
+            problemType: p.problem_type,
+            questionType: p.question_type,
+            score: p.score,
+            content: p.content,
+            answer: p.answer,
+            solution: p.solution,
+            figureSvg: p.figure_svg,
+            figureUrls: p.figure_urls,
+            figureDims: p.figure_dims,
+            figureSourceMm: p.figure_source_mm,
+            choiceFigureIndex: p.choice_figure_index,
+          },
+          load,
+          captureInput(file, question, video, students),
+        );
+      let captured = await capture(row, presentedQuestion(q));
+      const savedHash = options.savedContentHashes?.get(stored.id);
+      if (
+        legacy &&
+        savedHash &&
+        captured.ok &&
+        savedHash !== captured.snapshot.contentHash
+      ) {
+        const previous = await capture(legacy, q);
+        if (previous.ok && previous.snapshot.contentHash === savedHash)
+          captured = previous;
+      }
       if (!captured.ok)
         throw problem(section, `${q.ordinal}번 ${captured.reason}`);
       snapshots.push(captured.snapshot);

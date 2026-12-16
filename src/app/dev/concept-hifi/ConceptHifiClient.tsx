@@ -9,7 +9,6 @@
  */
 import { useState } from "react";
 import type { H3Example } from "./h3Example";
-import { batchRequestSchema } from "@/contracts/conceptProduction.contract";
 
 import { ConceptVideoEmbedContext } from "@/components/unified/ConceptView";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
@@ -55,21 +54,6 @@ function installFixtureFetch(options: HifiOptions, example?: H3Example) {
       window.location.origin,
     );
     if (!url.pathname.startsWith("/api/concept")) return original(input, init);
-    if (
-      example &&
-      url.pathname === "/api/concept/batch" &&
-      init?.method === "POST"
-    ) {
-      const body = batchRequestSchema.safeParse(JSON.parse(String(init.body)));
-      if (body.success && body.data.action === "preview") {
-        const ids = new Set(body.data.ids);
-        const rows = example.production.rows.filter(
-          (r) => ids.has(r.lectureId) && (r.ready || r.action === "draft"),
-        );
-        if (rows.length === ids.size)
-          return json({ data: { rows, planId: "b".repeat(64), published: 0 } });
-      }
-    }
     if ((init?.method ?? "GET") !== "GET")
       return json(
         {
@@ -82,8 +66,6 @@ function installFixtureFetch(options: HifiOptions, example?: H3Example) {
       );
     if (url.pathname === "/api/concept")
       return json({ data: example?.board ?? hifiBoard(options) });
-    if (url.pathname === "/api/concept/production")
-      return json({ data: example?.production ?? null });
     if (url.pathname === "/api/concept/units")
       return json({
         data: example?.units ?? hifiUnits(options.canEdit ?? true),

@@ -170,6 +170,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "②"
+        },
+        "solution": {
+          "markdown": "이차항 계수의 절댓값은 각각 ① $1$, ② $2$, ③ $\\frac13$이다. ②의 절댓값이 가장 커서 그래프의 폭이 가장 좁다."
+        }
+      },
       "id": "lecture:m3-4-1-quad-func:2",
       "externalId": "lecture:m3-4-1-quad-func:2:de1544e32c10472b6999a7ce",
       "questionType": "객관식",

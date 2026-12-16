@@ -71,7 +71,6 @@ export type QuickCreateReviewPlan = Omit<
 
 const MORE_LESSONS = "@more-lessons";
 const MORE_UNITS = "@more-units";
-const FILLERS: ReadonlySet<string> = new Set([MORE_LESSONS, MORE_UNITS]);
 const FIT = { minWidth: 96, maxWidth: 150 };
 /** The page's text column: the widest block the large view draws (A4 less both margins). */
 const COLUMN_MM = A4.widthMm - 18 - 13;
@@ -417,6 +416,8 @@ export function QuickCreateReview({
       };
     }
     const fixed = !movable(key);
+    const name = nameOf(key) + (key === "dialogue" ? ` · ${formatLabel}` : "");
+    const pagesLabel = pageCountLabel(estimate.pagesOf[key as Component]);
     return {
       key,
       node: (
@@ -428,12 +429,8 @@ export function QuickCreateReview({
       ),
       caption: (
         <span className={styles.caption}>
-          <span>
-            {nameOf(key)}
-            {key === "dialogue" ? ` · ${formatLabel}` : ""}{" "}
-            <span className={styles.pages}>
-              {pageCountLabel(estimate.pagesOf[key as Component])}
-            </span>
+          <span className={styles.captionName}>
+            {name} <span className={styles.pages}>{pagesLabel}</span>
           </span>
           {fixed ? (
             <span className={styles.tag}>
@@ -442,6 +439,7 @@ export function QuickCreateReview({
           ) : null}
         </span>
       ),
+      title: `${name} ${pagesLabel}`,
       ...(fixed ? {} : { enlargeLabel: `${nameOf(key)} 크게 보기` }),
     };
   });
@@ -478,7 +476,6 @@ export function QuickCreateReview({
         editable={{
           layout: "flow",
           fit: { longest, ...FIT },
-          fillers: FILLERS,
           groupOf: (page) => cards.find((card) => card.key === page.key)?.group,
           selectedKey: selected,
           onSelect: (key) => {
@@ -506,7 +503,10 @@ export function QuickCreateReview({
             movable(page.key)
               ? reorder.handleProps(indexOf.get(page.key)!, { surface: true })
               : {},
-          itemProps: (page) => reorder.itemProps(indexOf.get(page.key)!),
+          itemProps: (page) => ({
+            ...reorder.itemProps(indexOf.get(page.key)!),
+            title: page.title,
+          }),
           after: (
             <section className={styles.colors} aria-label="색">
               <h3>색</h3>

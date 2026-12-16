@@ -1,7 +1,8 @@
 {
   "J10101": {
     "id": "m1-1-1-prime-power",
-    "sha256": "a0cfe914f227331f028de883fce5c9048c8d46cea0f6c0e1194a3d2902c5d938"
+    "sha256": "a477f602dc53213612954bfee21b0b8ba632370d03576652641f5739212a3133",
+    "presentation": true
   },
   "J10102": {
     "id": "m1-1-2-factorization",
@@ -21,7 +22,8 @@
   },
   "J10201": {
     "id": "m1-2-1-integer-rational",
-    "sha256": "18a19614c0d55c529cb48a4904cb07ea8fe12536e50064b1baf0d132b7296e1f"
+    "sha256": "34fe1399037a73f5d7cc13f1b7a3b047acacdc78521b6d54c30e105eefc11da2",
+    "presentation": true
   },
   "J10202": {
     "id": "m1-2-2-compare",
@@ -101,7 +103,8 @@
   },
   "J10403": {
     "id": "m1-4-3-graph",
-    "sha256": "914c51d125caab498bf3d6b7b45b4c1818ca039a9619a78096f5f873fcbe5e22"
+    "sha256": "2bf083866d9b79f282441db7e9f4c0f811c18851e3fdd723112946567894009a",
+    "presentation": true
   },
   "J10404": {
     "id": "m1-4-4-direct",
@@ -109,7 +112,8 @@
   },
   "J10405": {
     "id": "m1-4-5-inverse",
-    "sha256": "7fab1e1f9b4571332d75d543fb46403f461313a684ea45be518752dd24beb549"
+    "sha256": "9c16705f5f97efb08fc640436bcc277ddc06fadf3c347275d79bce0338706735",
+    "presentation": true
   },
   "J10501": {
     "id": "m1-5-1-point-line-plane",
@@ -161,7 +165,8 @@
   },
   "J10701": {
     "id": "m1-7-1-polyhedron",
-    "sha256": "3101833b005e23a39ccb14cc9d2007160ae49525d4832e598328a03653fe5c99"
+    "sha256": "8e3458926fc9efd81dfdf196a2e052d8dbcde0c50b2c47bc3163f07b03ba3b88",
+    "presentation": true
   },
   "J10702": {
     "id": "m1-7-2-regular-polyhedron",
@@ -209,7 +214,8 @@
   },
   "J20101": {
     "id": "m2-1-1-rational-decimal",
-    "sha256": "782a89947a42b3a23196a2cad422cfd61d6c84e116be54e11670c0b9974c292b"
+    "sha256": "54891206e39e6037ac2cb8143d56b22a45aac77950d051fbf3445dd7c626e404",
+    "presentation": true
   },
   "J20102": {
     "id": "m2-1-2-repeating",
@@ -269,7 +275,8 @@
   },
   "J20301": {
     "id": "m2-3-1-system",
-    "sha256": "196837151ae5bafbc606f3ab2b9330933ab18c26c681af8e6071eacd7e550506"
+    "sha256": "0285e168cac8e0362a65a23183db6837654b6e131a8d2d29adf27a9c80043bef",
+    "presentation": true
   },
   "J20302": {
     "id": "m2-3-2-solve",
@@ -285,7 +292,8 @@
   },
   "J20305": {
     "id": "m2-3-5-special",
-    "sha256": "165e7fc8fc9fa3c74b8f994931dda1c47641cf9e9ca8a8628c5e3a76090968c6"
+    "sha256": "31bc6b694640a7bd93f7d87021c3546b261799c4b27481869d81370302b27d8d",
+    "presentation": true
   },
   "J20306": {
     "id": "m2-3-6-number-avg-age",
@@ -317,7 +325,8 @@
   },
   "J20404": {
     "id": "m2-4-4-property",
-    "sha256": "f2860e35eeab523b2fb1c9613c62706f8a9e74c343501fe0e11447678eef6caa"
+    "sha256": "8ba20160f9dd1ed0531b3a6536cd63eec5703dd847f38654c10b46185aec1a3b",
+    "presentation": true
   },
   "J20405": {
     "id": "m2-4-5-equation",
@@ -353,7 +362,8 @@
   },
   "J20504": {
     "id": "m2-5-4-incenter",
-    "sha256": "d0f7ad69a504530d79f917712842c16a7cf3273acff60a5863049f15109f8df6"
+    "sha256": "1fee52bbd1142e80b989dc4cf64131ae71c5b91236ec4fede269823bb4748958",
+    "presentation": true
   },
   "J20505": {
     "id": "m2-5-5-parallelogram",
@@ -437,7 +447,8 @@
   },
   "J30102": {
     "id": "m3-1-2-irrational",
-    "sha256": "ded584766f564544bb213f01535352bbec0e569385c2f596cb66f1c44d7d4b83"
+    "sha256": "84def4e663ee428a0ee398ddfa98307cec8fdc0c5dc23e5d72267a2344c0fce6",
+    "presentation": true
   },
   "J30103": {
     "id": "m3-1-3-radical-calc",
@@ -469,7 +480,8 @@
   },
   "J30401": {
     "id": "m3-4-1-quad-func",
-    "sha256": "4b81a6effd0b03810ca6fce884ea1f3b621dc670a260904e82f7ba5c56d04d76"
+    "sha256": "122819050c10461384dda7b3e09dada8473230bed0024d40939dd9e9b58cee9a",
+    "presentation": true
   },
   "J30402": {
     "id": "m3-4-2-general-form",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { difficultySchema } from "../../../src/contracts/common.contract";
 import { problemTypeSchema } from "../../../src/contracts/problem.contract";
+import { BODY_CHOICE_MARKS } from "../../../src/lib/math/circledNumber";
 import { hasRealAnswer } from "../../../src/lib/missingAnswer";
 import { checkChoiceFigureIndex } from "../../../src/lib/problem/choiceFigureIndex";
 import { LECTURE_CHECK_PREFIX } from "../../../src/lib/problem/lectureCheck";
@@ -145,6 +146,19 @@ export const sourceSchema = z.object({
         ),
         choiceSourceOrdinal: ordinal.optional(),
         choicePresentation: z.literal("inline").optional(),
+        presentation: z
+          .discriminatedUnion("kind", [
+            z.strictObject({
+              kind: z.literal("numbered"),
+              prompt: text.optional(),
+              answer: z.strictObject({
+                shortMarkdown: text,
+              }),
+              solution: z.strictObject({ markdown: text }),
+            }),
+            z.strictObject({ kind: z.literal("box") }),
+          ])
+          .optional(),
         questionType: z.enum(["단답형", "객관식", "서술형"]),
         problemType: problemTypeSchema,
         difficulty: difficultySchema,
@@ -165,6 +179,52 @@ export const sourceSchema = z.object({
 export type Lecture = z.infer<typeof sourceSchema>;
 type Question = Lecture["problems"][number];
 type Material = Lecture["sharedMaterials"][number];
+
+/** 검수한 판서와 은행 키를 보존하고, 보기 표기만 새 화면과 지면에 적용한다. */
+export function presentedQuestion(q: Question) {
+  const display = q.presentation;
+  if (!display) return q;
+  requireValid(
+    q.questionType === "객관식" &&
+      !q.choiceSourceOrdinal &&
+      q.choices.length > 0,
+    "객관식 보기의 표시 방식을 확인하세요.",
+  );
+  if (display.kind === "box") {
+    requireValid(
+      q.choices.every((c) => /^[ㄱ-ㅎ]\.?$/u.test(c.label ?? "")) &&
+        !q.choicePresentation,
+      "〈보기〉 항목의 자모를 확인하세요.",
+    );
+    return {
+      ...q,
+      choicePresentation: "box" as const,
+      choices: q.choices.map((c) => ({
+        ...c,
+        label: c.label!.replace(/\.?$/u, "."),
+      })),
+    };
+  }
+  const labels = BODY_CHOICE_MARKS.slice(0, q.choices.length);
+  const answer = display.answer.shortMarkdown.split(", ");
+  requireValid(
+    q.answer.kind === "text" &&
+      q.choices.length === labels.length &&
+      q.choices.every((c) => c.label === null && !c.figureId) &&
+      (q.choicePresentation === "inline") === Boolean(display.prompt) &&
+      new Set(answer).size === answer.length &&
+      answer.every((label) => labels.includes(label)),
+    "붙인 보기 번호와 정답의 짝을 확인하세요.",
+  );
+  return {
+    ...q,
+    prompt: display.prompt ?? q.prompt,
+    choicePresentation: undefined,
+    choices: q.choices.map((c, i) => ({ ...c, label: labels[i] })),
+    answer: { ...q.answer, ...display.answer },
+    solution: { ...q.solution, ...display.solution },
+  };
+}
 
 function materialText(item: Material, number: number): string {
   if (item.kind === "figure")
@@ -188,7 +248,10 @@ function materialText(item: Material, number: number): string {
   return rows.join("\n");
 }
 
-export function questionPrompt(file: Lecture, q: Question): string {
+export function questionPrompt(
+  file: Lecture,
+  q: ReturnType<typeof presentedQuestion>,
+): string {
   let prompt = q.prompt;
   for (const part of file.textbookSupplements ?? []) {
     if (part.kind !== "position" || part.ordinal !== q.ordinal) continue;
@@ -206,7 +269,10 @@ export function questionPrompt(file: Lecture, q: Question): string {
   return prompt;
 }
 
-function questionText(file: Lecture, q: Question): string {
+function questionText(
+  file: Lecture,
+  q: ReturnType<typeof presentedQuestion>,
+): string {
   let prompt = questionPrompt(file, q);
   if (q.choicePresentation === "inline") return prompt;
   const choices = q.choiceSourceOrdinal
@@ -214,7 +280,8 @@ function questionText(file: Lecture, q: Question): string {
     : q.choices;
   // 은행의 그림 짝은 숫자 순번을 쓴다. 칠판의 ㄱ·ㄴ·ㄷ을 앞에 적어 원래 답과 연결한다.
   const graphical = choices.some((c) => c.figureId);
-  if (graphical)
+  const box = q.choicePresentation === "box";
+  if (graphical && !box)
     prompt += "\n그림 순서　" + choices.map((c) => c.label).join(" · ");
   const lines = choices.map((choice, i) => {
     if (!graphical)
@@ -228,12 +295,26 @@ function questionText(file: Lecture, q: Question): string {
         ),
       "보기 번호와 그림이 다릅니다.",
     );
+    if (box) return `${choice.label} [그림${i + 1}]`;
     return String.fromCodePoint(0x2460 + i) + " " + FIGURE_MARKER;
   });
+  if (box)
+    return [
+      prompt,
+      "",
+      graphical ? "> <보기:cols=2>" : "> <보기>",
+      ">",
+      ...lines.map((line) => "> " + line),
+    ].join("\n");
   return [prompt, ...lines].join("\n");
 }
 
-export function projectQuestion(file: Lecture, q: Question) {
+export function projectQuestion(
+  file: Lecture,
+  question: Question,
+  legacy = false,
+) {
+  const q = legacy ? question : presentedQuestion(question);
   const materials = file.sharedMaterials.filter((m) =>
     m.problemNumbers.includes(q.ordinal),
   );

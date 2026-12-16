@@ -84,7 +84,7 @@ export const textbookLectureCheckSchema = z
         }),
       )
       .max(100),
-    choicePresentation: z.literal("inline").optional(),
+    choicePresentation: z.enum(["inline", "box"]).optional(),
     sharedMaterialIds: z.array(textbookIdSchema).max(100),
     materials: z.array(sharedMaterial).max(100),
     solutionLayout: z.enum(["two-column", "full-width"]),

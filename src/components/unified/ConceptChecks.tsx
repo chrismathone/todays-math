@@ -20,6 +20,8 @@ function Question({ check }: { check: Check }) {
       <ProblemContent
         content={check.content}
         figureSvg={check.figureSvg}
+        figureUrls={check.figureUrls}
+        figureSourceMm={check.figureSourceMm}
         className={check.figureSvg ? s.withFigure : undefined}
       />
     </div>

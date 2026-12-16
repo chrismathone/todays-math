@@ -597,6 +597,16 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "prompt": "다음 중에서 다면체가 아닌 것을 고르시오.",
+        "answer": {
+          "shortMarkdown": "②"
+        },
+        "solution": {
+          "markdown": "② 원뿔은 원형 밑면과 굽은 옆면이 있어 다각형 면만으로 둘러싸인 입체가 아니다."
+        }
+      },
       "id": "lecture:m1-7-1-polyhedron:3",
       "externalId": "lecture:m1-7-1-polyhedron:3:277e01039cece60a41774229",
       "questionType": "객관식",

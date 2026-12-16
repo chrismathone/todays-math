@@ -298,8 +298,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 179: textbook-three-editions-teacher-20261209 — 학생용·교사용 대응 지면.
     // 180·181: elem-factor-figures · elem-division-frame (2026-12-09).
     // 182: textbook-three-editions-solutions-20261209 — H2 별책.
-    // 학생별 배정지와 여분·채점표, 폰 촬영을 한 항목으로 확인한다.
-    expect(ITEMS.length).toBe(189);
+    // 198: 강의 확인 문제의 번호 보기와 〈보기〉 상자. 앞서 추가한 강의 지면 8항목도 합계에 포함한다.
+    expect(ITEMS.length).toBe(198);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "concept-blank-assigned-print",
@@ -339,7 +339,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
   it("근거가 가리키는 파일은 실재한다", () => {
     for (const item of ITEMS) {
       for (const ev of item.evidence) {
-        const path = ev.split(/[\s:(]/)[0];
+        const path = ev.split(/[\s:(#]/)[0];
         if (!path.includes("/") || path.startsWith("커밋")) continue;
         expect(existsSync(path), `${item.id}: ${path}`).toBe(true);
       }
@@ -361,7 +361,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     const paths = [
       ...new Set(
         ITEMS.flatMap((i) => i.evidence)
-          .map((ev) => ev.split(/[\s:(]/)[0])
+          .map((ev) => ev.split(/[\s:(#]/)[0])
           .filter((p) => p.includes("/") && !p.startsWith("커밋")),
       ),
     ];

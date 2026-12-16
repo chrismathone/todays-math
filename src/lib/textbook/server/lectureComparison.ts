@@ -208,9 +208,17 @@ export async function inspectLectures(
   )
     return { issues: [], evidence: [] };
   try {
+    const savedContentHashes = new Map(
+      exchange.snapshots.flatMap((snapshot) =>
+        snapshot.payload.lectureCheck &&
+        snapshot.source.system === "todays-math"
+          ? [[snapshot.source.problemId, snapshot.contentHash] as const]
+          : [],
+      ),
+    );
     return compareLectures(
       exchange,
-      await captureLectures(sql, ids, options),
+      await captureLectures(sql, ids, { ...options, savedContentHashes }),
       options.reserved,
     );
   } catch (error) {

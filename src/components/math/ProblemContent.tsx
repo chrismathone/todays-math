@@ -128,6 +128,14 @@ export function ProblemContent({
   emphasizeNegation = true,
 }: ProblemContentProps) {
   const figures = figureUrls ?? [];
+  // 은행 〈보기〉의 `[그림N]`은 해당 보기 칸에서 그린다.
+  const boxedFigures = new Set(
+    figures.length && /^>[ \t]*<보기(?::cols=\d+)?>[ \t]*$/mu.test(content)
+      ? [...content.matchAll(/^>[ \t]*[ㄱ-ㅎ]\.[ \t]+\[그림(\d+)\][ \t]*$/gmu)]
+          .map((match) => Number(match[1]) - 1)
+          .filter((index) => index >= 0 && index < figures.length)
+      : [],
+  );
   /**
    * 읽는 차례(그림 자리 `[그림:n]` 뽑기 → 파서 → `[그림]` 자국 가리기 → 보기 그림 짝 → 발문 자리 배치)는
    * `slottedProblem` 한 곳이다 — **넘침 자(`estimateProblemPx`)도 같은 함수를 부른다.** 한쪽만 고치면 높이가 갈라진다.
@@ -158,7 +166,7 @@ export function ProblemContent({
     figureMode.mode === "none" && figureMode.unlinkedFigureChoices;
   const stemFigures = (
     choiceFigures?.stem ?? figures.map((_, index) => index)
-  ).filter((index) => !slots.used.has(index));
+  ).filter((index) => !slots.used.has(index) && !boxedFigures.has(index));
   /**
    * 🔴 **넘침 판정과 같은 함수**다(`printOverflow` 도 이걸 부른다). 규칙이 두 벌이 되면
    * 자가 재는 지면과 실제 지면이 갈라지는데, 그건 아무도 모르게 어긋난다.
@@ -248,7 +256,7 @@ export function ProblemContent({
     />
   );
   const questionText = (text: string) =>
-    practiceLayout ? (
+    practiceLayout && !boxedFigures.size ? (
       <PracticeProblemText
         content={text}
         emphasizeNegation={emphasizeNegation}
@@ -256,6 +264,14 @@ export function ProblemContent({
     ) : (
       <MarkdownRenderer
         content={text}
+        nativeFigures={
+          boxedFigures.size
+            ? figures.map((src, index) => ({
+                src,
+                sourceMm: placements[index]?.sourceMm ?? undefined,
+              }))
+            : undefined
+        }
         staticLayout={staticLayout}
         formulaLines
         emphasizeNegation={emphasizeNegation}
@@ -328,7 +344,8 @@ export function ProblemContent({
           (associations[i] === 0 ||
             associations[i] === null ||
             associations[i]! > choices.length) &&
-          !slots.used.has(i)
+          !slots.used.has(i) &&
+          !boxedFigures.has(i)
             ? mappedFigure(url, i)
             : null,
         )

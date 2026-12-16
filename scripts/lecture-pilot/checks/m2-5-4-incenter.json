@@ -483,6 +483,9 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "box"
+      },
       "id": "lecture:m2-5-4-incenter:4",
       "externalId": "lecture:m2-5-4-incenter:4:50899e5b96958d1a7b0a1708",
       "questionType": "객관식",

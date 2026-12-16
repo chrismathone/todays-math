@@ -435,6 +435,15 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "numbered",
+        "answer": {
+          "shortMarkdown": "①, ②, ③, ⑥"
+        },
+        "solution": {
+          "markdown": "② $+\\frac{6}{2}=+3$이다. ① $-3$, ② $+3$, ③ $0$, ⑥ $7$은 정수이며 ④와 ⑤는 연속한 두 정수 사이에 있다."
+        }
+      },
       "id": "lecture:m1-2-1-integer-rational:1",
       "externalId": "lecture:m1-2-1-integer-rational:1:ea62706017ef11a4ac63d442",
       "questionType": "객관식",

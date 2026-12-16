@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  projectQuestion,
+  sourceSchema,
+} from "../../../scripts/import/lectureChecks/projection";
 import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
 import {
   blockWidthMm,
@@ -19,6 +23,7 @@ import {
 import { reservePublish } from "@/lib/textbook/publish/reserve";
 import {
   lectureWorld,
+  lectureSource,
   type LectureWorld,
 } from "../helpers/textbookLectureChecks";
 import {
@@ -33,7 +38,8 @@ const similar = "m2-6-2-similar-triangles",
 const frequency = "m1-8-3-frequency-table",
   numberLine = "m2-2-2-solve";
 const graph = "m1-4-3-graph",
-  single = "m1-1-2-factorization";
+  single = "m1-1-2-factorization",
+  prime = "m1-1-1-prime-power";
 let w: LectureWorld;
 const resources: RenderResources = {
   assetUrl: (id) => "/그림/" + id,
@@ -41,7 +47,15 @@ const resources: RenderResources = {
 };
 beforeAll(async () => {
   w = await lectureWorld();
-  for (const id of [coordinate, similar, frequency, numberLine, graph, single])
+  for (const id of [
+    coordinate,
+    similar,
+    frequency,
+    numberLine,
+    graph,
+    single,
+    prime,
+  ])
     await w.post(id);
   await insertBankProblem(w.pg, w.unit(similar).unitId);
   vi.stubEnv("TEXTBOOK_LECTURE_CHECKS", "on");
@@ -109,11 +123,11 @@ function render(
 }
 
 describe("청록 머리 띠와 세 지면", () => {
-  it("실물 출력 검수 목록에서 여덟 가지 판정 조건을 찾을 수 있다", () => {
+  it("실물 출력 검수 목록에서 아홉 가지 판정 조건을 찾을 수 있다", () => {
     const checks = ITEMS.filter((i) =>
       i.id.startsWith("textbook-lecture-check-"),
     );
-    expect(new Set(checks.map((i) => i.id)).size).toBe(8);
+    expect(new Set(checks.map((i) => i.id)).size).toBe(9);
     expect(
       checks.every(
         (i) =>
@@ -224,10 +238,42 @@ describe("청록 머리 띠와 세 지면", () => {
     const e = await draft(graph);
     const html = render(e, "student").html.join("");
     expect(html.match(/data-lecture-choice=/g)).toHaveLength(6);
+    expect(html.match(/<legend>〈보기〉<\/legend>/g)).toHaveLength(2);
+    for (const snapshot of e.snapshots.filter(
+      (s) => s.payload.lectureCheck?.choicePresentation === "box",
+    )) {
+      const choices = snapshot.payload.lectureCheck!.choices;
+      choices.forEach((choice, i) => {
+        expect(html).toContain(
+          `<span data-lecture-choice="${i + 1}">${choice.label} <img data-textbook-image src="/그림/${choice.figureAssetId}"`,
+        );
+      });
+    }
     for (const { assetId } of e.assets)
       expect(html.split(assetId)).toHaveLength(2);
     const lone = await draft(single);
     const { html: one } = render(lone, "student");
     expect(one.join("")).not.toContain("tb-lecture-number");
+  });
+  it("번호를 붙인 보기는 교재와 별책 정답표 및 풀이에도 같은 번호를 쓴다", async () => {
+    const file = sourceSchema.parse(lectureSource(prime));
+    const before = projectQuestion(file, file.problems[0], true).row;
+    const after = projectQuestion(file, file.problems[0]).row;
+    const setStock = (row: typeof before) =>
+      w.db.execute(
+        "UPDATE problem SET content=$1, answer=$2, solution=$3 WHERE external_id=$4",
+        [row.content, row.answer, row.solution, row.external_id],
+      );
+    await setStock(before);
+    try {
+      const e = await draft(prime);
+      const { html, solution } = render(e, "teacher");
+      expect(html.join("")).toContain('data-lecture-choice="6">⑥ 39');
+      expect(html.join("")).toContain("③, ⑤");
+      expect(solution).toContain("③, ⑤");
+      expect(solution).toContain("③ 13과 ⑤ 29");
+    } finally {
+      await setStock(after);
+    }
   });
 });

@@ -23,6 +23,7 @@ interface YTPlayer {
   getDuration(): number;
   setPlaybackRate(rate: number): void;
   getIframe(): HTMLIFrameElement;
+  unloadModule?(name: string): void;
   destroy(): void;
 }
 interface YTNamespace {
@@ -36,6 +37,7 @@ interface YTNamespace {
       playerVars?: Record<string, number | string>;
       events?: {
         onReady?: () => void;
+        onApiChange?: (event: { target: YTPlayer }) => void;
         onStateChange?: (e: { data: number }) => void;
         onError?: () => void;
       };
@@ -102,6 +104,11 @@ export const createYouTubePlayer: CreatePlayer = async ({
     const mount = document.createElement("div");
     host.appendChild(mount);
     let ready = false;
+    function hideCaptions(player: YTPlayer) {
+      if (typeof player.unloadModule !== "function") return;
+      player.unloadModule("captions");
+      player.unloadModule("cc");
+    }
     const timer = window.setTimeout(() => {
       if (ready) return;
       player.destroy();
@@ -120,15 +127,18 @@ export const createYouTubePlayer: CreatePlayer = async ({
         rel: 0,
         playsinline: 1,
         iv_load_policy: 3,
+        cc_load_policy: 0,
         start: Math.floor(start),
       },
       events: {
         onReady: () => {
+          hideCaptions(player);
           ready = true;
           window.clearTimeout(timer);
           iframe.title = `«${title}» 영상`;
           resolve(handle);
         },
+        onApiChange: ({ target }) => hideCaptions(target),
         onStateChange: (e) => {
           if (e.data === YT.PlayerState.PLAYING) {
             iframe.style.opacity = "1";

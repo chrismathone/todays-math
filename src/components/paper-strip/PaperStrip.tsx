@@ -36,6 +36,8 @@ export type PaperStripPage = {
   node: ReactNode;
   /** 쪽 아래의 글. */
   caption: ReactNode;
+  /** 카드에서 말줄임된 이름의 전체 문구. */
+  title?: string;
   /** 크게 보기 단추의 이름(예: «3쪽 확대»). 없으면 누를 수 없는 자리다 — 아직 조판 중이거나 조판하지 못한 구획. */
   enlargeLabel?: string;
 };

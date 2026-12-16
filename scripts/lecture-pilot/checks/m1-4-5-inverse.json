@@ -290,6 +290,9 @@
           }
         }
       ],
+      "presentation": {
+        "kind": "box"
+      },
       "id": "lecture:m1-4-5-inverse:2",
       "externalId": "lecture:m1-4-5-inverse:2:f8d519c52f663a73ecf2ab8d",
       "questionType": "객관식",

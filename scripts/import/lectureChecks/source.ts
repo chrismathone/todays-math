@@ -90,6 +90,7 @@ export function buildLectureBatch(reviews: unknown = {}) {
         ...file.lecture,
         editionRevision: file.editionRevision,
         approved,
+        presentation: file.problems.some((q) => q.presentation),
         rows: questions.map((q) => q.row),
       };
     } catch (cause) {
