@@ -1,0 +1,23 @@
+{
+  "releaseCount": 587,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 33,
+  "adjacentWrittenCandidates": [],
+  "existingCompared": 1172,
+  "comparisons": 2400256,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중1:overlap-subtotal-from-signed-total",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 876,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 465,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

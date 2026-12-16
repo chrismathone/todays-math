@@ -1,0 +1,427 @@
+{
+  "base": "3f4d71e86",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "95266ae943e420f4ab53adc1d63f8cc497afd9976f7317382a6e80c86b92ba52",
+      "bytes": 202600
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "e0e3e08192e08088a225b731a9bedb2e9365b07190a80554e54bc95daed506c0",
+      "bytes": 203560
+    },
+    "reviewedStock": {
+      "count": 587,
+      "sha256": "27e01d4ed55c0249d739bd2d41d33c7dd9f91be02bb4d53c6bd2dedd6c463139",
+      "bytes": 196061
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "c73f53349f2dda8fccc2f36ad87c7df2943ba63a6da6a686eafc4ebcfc4c3fc9",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "1b964a26d6f740a4220b1f6e638dedd02260406b7b78205c04979fee6af4d16e",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "1f5529ad940589285010b749dfcf15b67c1bda889e26202aed1a71e7fd91de02",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "c05f22f45d7028820ae41ba63b259586229036d17ea02c9daef57e8c361334cf",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "6498065bfde07edd9d9c0d78e7631dc29982af08b788bdf8e89d50dfa25048c7",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "e3d15917fd874956cd62282ab9b3006330b469f2ce444b1dba3e01f5d6c85f5b",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "ddf99bfef5e9eb4d46f619f1660c0884c0cfe33e6424d17f3efbfbb00a6d1d15",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "c6de8e836d634b0c36c7d9aff6113a674cb9b3eed0ce27f4260e47bd6db17eec",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "a4a1079bdae0519b16d3345946c8f75a30616e5562b53aab4fa37988ce782b46",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "e1995592181516449eba6e77ab595f7959bb418962a4d46982a7bb360d23c6ff",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "6fc76953af79447e601e475919d0858b5890022b278857e99b995dffac675b68",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "e607581e3155bf23719d9b8e57dfb2e29a25dceae3482f4dc47dd3a3691d6cc4",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "edeee0c2d1b13402e9eae664c4508976313cdf590dac6dc8e0fe748d7df689e4",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "b4686eb3ae46135f21bd7d2dff523004b674aae702fc4c5eb57ee090b853dbfd",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "90cbff36f36af898699fe6590458352d924d5dbcdc6b0157fe3a063d997c25f6",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "79417081595696aeb60384e1940ada8515ca8484f1bd6c8486e4d7845ecde490",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "89f2cfbb9bdf8d1db24b1da2ec6f0074734583879566f9298a1509429857d51f",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "cfe7e91f46f5a58403b7e8d4735d4e6ea237fff3f25c0d0d684784d5b4d52c3c",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "f25843593023cd5b2f23a877744ff729529b7704269d5d578832d2ecffa4a0ea",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "74f577649f3da7453bab8d5c59fb6f1dbd9aa24a57c47246c77529dd2ebbda7d",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "f57113f870e8f2175df42c349484ec697cb4e0ea35b649e0d8ed9c59375ec966",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "cc005e3529a7daf18b0e19c66e8d0893d8e20cdbe60d1839a8e6a1cac857933b",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "a41cfc9f1942b068c79024e872a14a773c1c7af35e13c832d94fdaff46808e13",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "cb7e7ddd197e5d81cfd8997d0871857bda0fc8ec953e016eccf52d0ff19569aa",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "4215aedaf49b5ba47409448458ea9b21a76ab718c3c16e8b8d505f738bd9b69f",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "21b205d702c2f6ac4a52f7892dd79f2fc3b8faa46b6218c9c4ebecf0a6264b9a",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "c52f8ace7bad332855c2198c2c22a5bc9834f878ba6071ab551d13687952d978",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "c22e4070255975fda3ab4fed4076dabafd18ee98dc7063d7ca6905db38379955",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "39b25cdddf87f28c586d355c41222371b766ce817e6de17467c9fab4ec04af1b",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "5dfaf41c552fa0bde68ea626f027b8b2f9c58cf0df29d13245d013138b156a09",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "e4974ad9bbb7bb6ba4090335b4dcc270dfd24b022351659675c3d73196091a59",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "bacb1b76de7524b30e527b074f565aa094dea5e05859b3d6f5c9c14d25c613af",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "f77d145922d19f16d63fa59c83dd13ba89da435f710b09c6c8ed7ade2f2ae30d",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "7a6eaf0dde199ccb9c0736530b2e625ad5bc1c3fda00be06640b07207dd0b0d1",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "bfe3fb6c7ef5321db825e4ffaf3b5b7046ce9fda66daa3b129282b76096ddfae",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "66b7560b29c4246b281833112679e2da815311e7863206717556ed05e3294a1e",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "5a7a1c808f9337a4f8cf76581375068a0789e8d4dbc5b44b67dec55607c8a806",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "a804b68751601ee73f0d2af17ea3d4e51fc2dbd4a72b2b122fd6e164a8065aa4",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "409f10921eb33455d2b53b78ad9e4320a51582b7743948075f5b98ef4bf2db01",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "5e05b433e5b6466144c920b56bc3e816d94e0e30fee076aaecfb04c6d6920e77",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "bc43aac9c27f8ec94324533453d43923a8b7d4b550fc8c647a02c2c2ffcc2e70",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "2470801adbf74fcbe48e7304ca2cfbeee36950901497ce4280e974f0e5af4004",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "c063d0714dbdaf471df3d56af327d20881c09457ab0259a9c260b24a53f84572",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "849c5525d85705358e9121a16e8b7b732beb6427285ee8ac4add7d0223788f8c",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "635a5c91349a1951129c58e2769c7a17f6687ecdc96b4f275ef79f6b98ad3d9e",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "b5c647be5830379d0eaeeeb0569838047a4410933380f99931fadeda1291db63",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d75fc423a73102765654614457f63f9e96c372218797fa14dd55bafed3d8f370",
+          "familyCounts": {
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 4,
+            "mcq:중1:overlap-subtotal-from-signed-total": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "8989a5fb1f324315b613717c5812fdd181f14ec85e784f9993ec10ae127a6379",
+          "familyCounts": {
+            "mcq:중1:overlap-subtotal-from-signed-total": 4,
+            "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums": 3,
+            "legacy:mid:1-1|정수와 유리수의 계산|11": 3
+          }
+        }
+      }
+    }
+  }
+}

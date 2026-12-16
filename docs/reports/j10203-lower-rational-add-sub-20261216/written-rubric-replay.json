@@ -1,0 +1,268 @@
+{
+  "familyId": "reasoning-m1-lesson-lower-change-sign",
+  "seed": 146,
+  "variants": [
+    {
+      "variant": 0,
+      "question": "$-8-(-4)+8-2$에서 가운데 괄호 앞의 빼기를 더하기로 잘못 읽었다. 원래 값과 잘못 읽은 값을 구하고, 두 값의 차가 괄호 안 수의 절댓값과 다른 이유를 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "$-(-4)=+4$이고 $+(-4)=-4$이다. 따라서 해당 항은 $4$에서 $-4$로 바뀐다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "수직선에서 이동 방향을 표시해도 된다."
+          ],
+          "errors": [
+            "두 부호를 모두 없앴다."
+          ],
+          "scoring": {
+            "full": "$-(-4)=+4$이고 $+(-4)=-4$이다. 따라서 해당 항은 $4$에서 $-4$로 바뀐다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "빼는 음수의 부호를 바꿨다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "양수인 항을 쓰면 $4-2=2$이고 음수인 항을 쓰면 $-4-2=-6$이다. 따라서 원래 값은 $2$이다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "두 식을 왼쪽부터 각각 계산해도 된다."
+          ],
+          "errors": [
+            "뒤의 이까지 부호를 바꾸었다."
+          ],
+          "scoring": {
+            "full": "양수인 항을 쓰면 $4-2=2$이고 음수인 항을 쓰면 $-4-2=-6$이다. 따라서 원래 값은 $2$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "변하지 않는 항의 합을 구했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "음수에서 영까지와 영에서 양수까지의 간격이 각각 $4$이므로 차는 $4+4=8$이다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "큰 값에서 작은 값을 직접 빼도 된다."
+          ],
+          "errors": [
+            "원래 항을 빼는 효과를 빠뜨렸다."
+          ],
+          "scoring": {
+            "full": "음수에서 영까지와 영에서 양수까지의 간격이 각각 $4$이므로 차는 $4+4=8$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "차를 계산했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "원래 $2$, 오독 $-6$, 차 $8$",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    },
+    {
+      "variant": 1,
+      "question": "$-8+(-4)+8-2$에서 가운데 괄호 앞의 더하기를 빼기로 잘못 읽었다. 원래 값과 잘못 읽은 값을 구하고, 두 값의 차가 괄호 안 수의 절댓값과 다른 이유를 설명하시오.",
+      "totalPoints": 7,
+      "criteria": [
+        {
+          "criterionId": "method-1",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-1",
+          "points": 2,
+          "expected": "$-(-4)=+4$이고 $+(-4)=-4$이다. 따라서 해당 항은 $-4$에서 $4$로 바뀐다.",
+          "evidence": "풀이 근거 1",
+          "alternatives": [
+            "수직선에서 이동 방향을 표시해도 된다."
+          ],
+          "errors": [
+            "두 부호를 모두 없앴다."
+          ],
+          "scoring": {
+            "full": "$-(-4)=+4$이고 $+(-4)=-4$이다. 따라서 해당 항은 $-4$에서 $4$로 바뀐다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "빼는 음수의 부호를 바꿨다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-2",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-2",
+          "points": 2,
+          "expected": "양수인 항을 쓰면 $4-2=2$이고 음수인 항을 쓰면 $-4-2=-6$이다. 따라서 원래 값은 $-6$이다.",
+          "evidence": "풀이 근거 2",
+          "alternatives": [
+            "두 식을 왼쪽부터 각각 계산해도 된다."
+          ],
+          "errors": [
+            "뒤의 이까지 부호를 바꾸었다."
+          ],
+          "scoring": {
+            "full": "양수인 항을 쓰면 $4-2=2$이고 음수인 항을 쓰면 $-4-2=-6$이다. 따라서 원래 값은 $-6$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "변하지 않는 항의 합을 구했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "method-3",
+          "requirementId": "reasoning-explain",
+          "role": "method",
+          "factKey": "step-3",
+          "points": 2,
+          "expected": "음수에서 영까지와 영에서 양수까지의 간격이 각각 $4$이므로 차는 $4+4=8$이다.",
+          "evidence": "풀이 근거 3",
+          "alternatives": [
+            "큰 값에서 작은 값을 직접 빼도 된다."
+          ],
+          "errors": [
+            "원래 항을 빼는 효과를 빠뜨렸다."
+          ],
+          "scoring": {
+            "full": "음수에서 영까지와 영에서 양수까지의 간격이 각각 $4$이므로 차는 $4+4=8$이다.",
+            "partial": [
+              {
+                "points": 1,
+                "condition": "차를 계산했다."
+              }
+            ],
+            "zero": "해당 판단의 근거를 찾을 수 없다."
+          },
+          "carryForward": {
+            "fromFactKeys": [
+              "step-1",
+              "step-2"
+            ],
+            "rule": "preserve-method-points",
+            "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+          }
+        },
+        {
+          "criterionId": "answer",
+          "requirementId": "reasoning-explain",
+          "role": "answer",
+          "factKey": "answer",
+          "points": 1,
+          "expected": "원래 $-6$, 오독 $2$, 차 $8$",
+          "evidence": "발문에서 요구한 결론",
+          "alternatives": [
+            "같은 뜻을 나타내는 다른 수학적 표현"
+          ],
+          "errors": [
+            "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+          ],
+          "scoring": {
+            "full": "요구한 답을 빠짐없이 정확히 썼다.",
+            "partial": [],
+            "zero": "답이 없거나 결론이 틀렸다."
+          },
+          "carryForward": {
+            "fromFactKeys": [],
+            "rule": "preserve-method-points",
+            "condition": "결론과 풀이 과정은 각각 채점한다."
+          }
+        }
+      ],
+      "checks": [
+        "independent-solution",
+        "native-rubric"
+      ]
+    }
+  ]
+}
