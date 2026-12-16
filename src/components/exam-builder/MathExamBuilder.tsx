@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  useCallback,
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
   type ComponentProps,
 } from "react";
@@ -15,9 +13,11 @@ import UnifiedProblem from "@/components/unified/UnifiedProblem";
 import type { BankData, StudioProblem } from "@/components/unified/types";
 import { possibleFormats } from "@/lib/problem/questionSelectionClient";
 import WorkProgress from "@/components/unified/WorkProgress";
-import { BankSourceField } from "@/components/unified/BankSourcePicker";
-import type { SourcePick } from "@/components/unified/bankSourcePick";
-import type { UnifiedBankPickerBook } from "@/contracts/unifiedBankBootstrap.contract";
+import { BANK_SOURCE_GROUP_LABEL } from "@/components/problem/labels";
+import type {
+  ExamCondition,
+  ExamConditionSource,
+} from "@/contracts/examCondition.contract";
 import {
   bankTextbookSlotsResponseSchema,
   type BankTextbookSlotReadiness,
@@ -28,11 +28,7 @@ import { useUsageLabels } from "@/components/usage-labels/useUsageLabels";
 import UsageLabel from "@/components/usage-labels/UsageLabel";
 import s from "./MathExamBuilder.module.css";
 import ExamBuilder from "./ExamBuilder";
-import type {
-  ExamBuilderStep,
-  ExamNamedConditions,
-  ExamSavedSelection,
-} from "./types";
+import type { ExamBuilderStep, ExamNamedConditions } from "./types";
 import { createExamConditionsClient } from "./examConditionsClient";
 import SavedLayouts from "@/components/unified/print/SavedLayouts";
 import TitleSuggestions from "@/components/unified/print/TitleSuggestions";
@@ -41,8 +37,6 @@ import type { SheetTag } from "@/contracts/sheetTag.contract";
 import { titleSuggestions } from "@/components/unified/print/suggestTitles";
 import type { PrintPresetsClient } from "@/components/unified/print/printPresetsClient";
 import type { PrintPreset } from "@/contracts/printPreset.contract";
-import DemandMaterialPicker from "./DemandMaterialPicker";
-import SourcePicker, { sourcePickerLabel } from "./SourcePicker";
 import ExamAnswerPanel from "./ExamAnswerPanel";
 import {
   createMathExamBuilderSource,
@@ -50,6 +44,22 @@ import {
   MATH_EXAM_MAX_QUESTIONS,
   type MathAvailabilityCache,
 } from "./mathSource";
+
+const ENGINE_SOURCE: ExamConditionSource = {
+  group: "engine",
+  books: [],
+  kinds: [],
+  materials: [],
+  label: BANK_SOURCE_GROUP_LABEL.engine,
+};
+
+// 목록과 적용에 같은 출처를 사용해야 현재 출제 가능 수로 저장 범위를 복원할 수 있다.
+function withEngineSource(item: ExamCondition): ExamCondition {
+  return {
+    ...item,
+    condition: { ...item.condition, source: ENGINE_SOURCE },
+  };
+}
 
 const loadWorksheetEditor = () =>
   import("@/components/unified/WorksheetEditor");
@@ -91,50 +101,21 @@ export default function MathExamBuilder({
   onStepChange?: (step: ExamBuilderStep) => void;
   onIntentIssueChange?: (issue: string | null) => void;
 }) {
-  const [pick, setPick] = useState<SourcePick>({
-    group: "",
-    books: [],
-    kinds: [],
-  });
-  const [sourceOpen, setSourceOpen] = useState(false);
   const [extraOpen, setExtraOpen] = useState(false);
   const extraId = useId();
   // D-111 — 기본 켜짐, 원장님이 끌 수 있다(2026-10-16). 일일테스트 경로는 늘 켜짐이다.
   const [distinctFamilies, setDistinctFamilies] = useState(true);
   const [availabilityCache] = useState<MathAvailabilityCache>(() => new Map());
-  const [materialIds, setMaterialIds] = useState<string[]>([]);
   const [candidateIds, setCandidateIds] = useState<string[]>([]);
   const usage = useUsageLabels({
     identity: "question",
     problemIds: [...editor.selected.map((item) => item.id), ...candidateIds],
   });
-  const [materialOpen, setMaterialOpen] = useState(false);
-  const materialKey =
-    pick.group === "school_textbook" ? pick.books.join(",") : "";
-  const [sourceBooks, setSourceBooks] = useState<UnifiedBankPickerBook[]>([]);
-  const rememberBooks = useCallback((books: UnifiedBankPickerBook[]) => {
-    setSourceBooks((current) => [
-      ...new Map(
-        [...current, ...books].map((book) => [book.id, book]),
-      ).values(),
-    ]);
-  }, []);
   const [slotResult, setSlotResult] = useState<{
     ids: string;
     items: Record<string, BankTextbookSlotReadiness>;
     failed?: boolean;
   }>();
-  const opener = useRef<HTMLButtonElement>(null);
-  const filters = useMemo(() => {
-    const params = new URLSearchParams();
-    if (pick.group) params.set("sourceGroup", pick.group);
-    if (pick.group === "school_textbook") {
-      if (pick.books.length) params.set("books", pick.books.join(","));
-      if (pick.kinds.length) params.set("materialKinds", pick.kinds.join(","));
-      if (materialIds.length) params.set("materials", materialIds.join(","));
-    }
-    return params.toString();
-  }, [pick, materialIds]);
   const textbookIds = editor.selected
     .filter((item) => item.source === "school_textbook")
     .map((item) => item.id)
@@ -171,18 +152,14 @@ export default function MathExamBuilder({
     return () => controller.abort();
   }, [textbookIds]);
   const slots = slotResult?.ids === textbookIds ? slotResult.items : {};
-  const overlap = Object.values(slots).some((item) =>
-    item.slots.some((slot) =>
-      editor.selected.some((question) => question.id === slot.problemId),
-    ),
-  );
   const source = useMemo(() => {
     const base = createMathExamBuilderSource({
       deferScopes: true,
       initialUnits: initialData.units,
       initialUnitCounts: initialData.unitCounts,
       initialCountUnit: initialData.countUnit,
-      filters,
+      filters: `sourceGroup=${ENGINE_SOURCE.group}`,
+      engineOnly: true,
       refreshAvailability: true,
       distinctFamilies,
       availabilityCache,
@@ -200,36 +177,28 @@ export default function MathExamBuilder({
     initialData.units,
     initialData.unitCounts,
     initialData.countUnit,
-    filters,
     distinctFamilies,
     availabilityCache,
   ]);
-  // W5 «이름 붙인 출제 조건» — 출처 고르기 · 자료 · 같은 문항류 규칙을 조건에 함께 담고, 적용하면 되돌린다.
-  const conditionsClient = useMemo(() => createExamConditionsClient(), []);
-  const sourceLabel = sourcePickerLabel(sourceBooks, pick, materialIds.length);
+  const conditionsClient = useMemo(() => {
+    const client = createExamConditionsClient();
+    return {
+      ...client,
+      list: async (signal) => (await client.list(signal)).map(withEngineSource),
+      touch: async (id) => withEngineSource(await client.touch(id)),
+      rename: async (...args) => withEngineSource(await client.rename(...args)),
+    } satisfies ExamNamedConditions["client"];
+  }, []);
   const namedConditions = useMemo<ExamNamedConditions>(
     () => ({
       selection: {
-        source: {
-          group: pick.group,
-          books: pick.books,
-          kinds: pick.kinds,
-          materials: pick.group === "school_textbook" ? materialIds : [],
-          label: sourceLabel,
-        },
+        source: ENGINE_SOURCE,
         familyRule: distinctFamilies,
       },
-      restore: ({ source: saved, familyRule }: ExamSavedSelection) => {
-        setPick({ group: saved.group, books: saved.books, kinds: saved.kinds });
-        setMaterialIds(
-          saved.group === "school_textbook" ? saved.materials : [],
-        );
-        setMaterialOpen(false);
-        setDistinctFamilies(familyRule);
-      },
+      restore: ({ familyRule }) => setDistinctFamilies(familyRule),
       client: conditionsClient,
     }),
-    [pick, materialIds, sourceLabel, distinctFamilies, conditionsClient],
+    [distinctFamilies, conditionsClient],
   );
   return (
     <ExamBuilder
@@ -251,17 +220,9 @@ export default function MathExamBuilder({
       canOutput={canOutput}
       scopeControls={
         <div className={s.sourceBar}>
-          <BankSourceField
-            text={sourceLabel}
-            compactText={
-              pick.books.length
-                ? sourcePickerLabel([], pick, materialIds.length)
-                : undefined
-            }
-            actionLabel="변경"
-            opener={opener}
-            onOpen={() => setSourceOpen(true)}
-          />
+          <p className={s.sourceSummary}>
+            <span>출처</span> <strong>{ENGINE_SOURCE.label}</strong>
+          </p>
           <button
             type="button"
             className={s.extraToggle}
@@ -271,21 +232,7 @@ export default function MathExamBuilder({
           >
             추가 선택
           </button>
-          <div id={extraId} className={s.extraSources} hidden={!extraOpen}>
-            {materialKey && (
-              <div className={s.materialControl}>
-                <button type="button" onClick={() => setMaterialOpen(true)}>
-                  {materialIds.length
-                    ? `자료 ${materialIds.length}개 선택`
-                    : "자료 고르기"}
-                </button>
-                {materialIds.length > 0 && (
-                  <button type="button" onClick={() => setMaterialIds([])}>
-                    자료 조건 해제
-                  </button>
-                )}
-              </div>
-            )}
+          <div id={extraId} className={s.extraOptions} hidden={!extraOpen}>
             <small title="현재 남아 있는 내 확정·인쇄 시험의 생성일 기준입니다. 시험 5개 이상·사용 문항 2개 이상인 차시의 상위 10위만 표시합니다.">
               {usage.unavailable
                 ? "출제 기록 확인 실패"
@@ -303,47 +250,6 @@ export default function MathExamBuilder({
               같은 문항류는 1문항만
             </label>
           </div>
-          {materialOpen && materialKey && (
-            <DemandMaterialPicker
-              books={pick.books}
-              kinds={pick.kinds}
-              selected={materialIds}
-              bookNames={Object.fromEntries(
-                sourceBooks.map((book) => [
-                  book.id,
-                  [book.grade, book.publisher, book.author]
-                    .filter(Boolean)
-                    .join(" · "),
-                ]),
-              )}
-              onClose={() => setMaterialOpen(false)}
-              onApply={(ids) => {
-                setMaterialIds(ids);
-                setMaterialOpen(false);
-              }}
-            />
-          )}
-          {overlap && (
-            <p role="status">
-              이 학습지에서 이미 연습한 변형이 복습에 다시 나올 수 있습니다.
-            </p>
-          )}
-          {sourceOpen && (
-            <SourcePicker
-              onCatalog={rememberBooks}
-              value={pick}
-              filterGrade={initialGroup ?? ""}
-              returnFocus={opener}
-              onApply={(value) => {
-                if (JSON.stringify(value) !== JSON.stringify(pick))
-                  setMaterialIds([]);
-                setMaterialOpen(false);
-                setPick(value);
-                setSourceOpen(false);
-              }}
-              onCancel={() => setSourceOpen(false)}
-            />
-          )}
         </div>
       }
       onOutputIntent={() => {

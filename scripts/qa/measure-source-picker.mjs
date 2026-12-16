@@ -2,8 +2,7 @@
  * «교과서 이외를 고르면 엄청나게 버튼이 길어진다»).
  * BASE=http://127.0.0.1:3417 OUT=<dir> LABEL=before|after node scripts/qa/measure-source-picker.mjs
  *
- * 두 창이 같은 CSS(`BankSourcePicker.module.css`)를 쓴다:
- *   시험지 만들기 — 새 작업실 `/dev/workspace-alignment#bank`(화면 안 가짜 API)
+ *   시험지 만들기 — 새 작업실 `/dev/workspace-alignment#bank`의 고정 출처와 추가 조건(화면 안 가짜 API)
  *   문제은행     — 옛 작업실 `/dev/unified?design=2`(창이 부르는 API 를 브라우저에서 고정물로 답한다)
  * DB · 계정은 쓰지 않는다. 고정물로 답하지 않은 /api 요청은 막고 센다.
  */
@@ -167,48 +166,31 @@ async function measureGroups(page, tag, results) {
   }
 }
 
-async function verifyBuilderSource(page, source, size) {
-  const dialog = page.getByRole("dialog", { name: "출처 고르기" });
-  await dialog.getByRole("button", { name: /^교과서/ }).click();
-  const book = dialog.getByRole("checkbox", { name: /^가람출판/ }).first();
-  const kind = dialog.getByRole("checkbox", { name: /^형성 평가/ });
-  await book.check();
-  await kind.check();
-  await dialog.getByRole("button", { name: "적용" }).click();
-  const applied = await source.getAttribute("title");
-  assert.match(applied, /교과서.*가람출판.*형성 평가/);
-  const summary = await source.innerText();
-  if (page.viewportSize().width <= 390) {
-    assert.match(summary, /교과서 · 1권 · 형성 평가/);
-  } else {
-    assert.match(summary, /가람출판.*형성 평가/);
-  }
+async function verifyBuilderSource(page, size) {
+  const scope = page.getByRole("region", { name: "범위 고르기" });
+  await scope.getByText("출처", { exact: true }).waitFor();
+  await scope.getByText("엔진", { exact: true }).waitFor();
   assert.equal(
-    await source.evaluate((el) =>
-      [...el.children].every((span) => span.scrollWidth <= span.clientWidth),
-    ),
-    true,
+    await scope.getByRole("button", { name: /^출처 변경/ }).count(),
+    0,
   );
+  const more = scope.getByRole("button", { name: "추가 선택", exact: true });
+  const button = await more.boundingBox();
+  assert.ok(button && button.height >= 44);
+  assert.ok(
+    button.x >= 0 && button.x + button.width <= page.viewportSize().width,
+  );
+  await more.click();
+  await scope
+    .getByRole("checkbox", { name: "같은 문항류는 1문항만" })
+    .waitFor();
   assert.equal(
-    await source.evaluate((el) => document.activeElement === el),
-    true,
+    await scope.getByRole("button", { name: /자료|교과서/ }).count(),
+    0,
   );
   await page.screenshot({
     path: path.join(out, `${label}-summary-${size}.png`),
   });
-  await source.click();
-  await dialog.getByRole("button", { name: "모두 취소" }).click();
-  assert.equal(await book.isChecked(), false);
-  assert.equal(await kind.isChecked(), false);
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
-  assert.equal(await source.getAttribute("title"), applied);
-  await page.getByRole("button", { name: "추가 선택", exact: true }).click();
-  await page
-    .getByRole("button", { name: "자료 고르기", exact: true })
-    .waitFor();
-  assert.equal(await source.count(), 1);
-  assert.equal(await page.getByRole("button", { name: "교과서만" }).count(), 0);
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -234,10 +216,7 @@ try {
         timeout: 600000,
       });
       await page.waitForSelector("[data-scope-layout]");
-      const source = page.getByRole("button", { name: /^출처 변경/ });
-      await source.click();
-      await measureGroups(page, `builder-${size}`, results);
-      await verifyBuilderSource(page, source, size);
+      await verifyBuilderSource(page, size);
       await context.close();
     }
     // ── 문제은행(옛 작업실 · 고정물 API) ──

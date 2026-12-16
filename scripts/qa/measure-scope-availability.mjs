@@ -48,19 +48,15 @@ import React,{useState} from ${JSON.stringify(require.resolve("react"))};
 import {createRoot} from ${JSON.stringify(require.resolve("react-dom/client"))};
 import MathExamBuilder from ${JSON.stringify(path.join(root, "src/components/exam-builder/MathExamBuilder.tsx"))};
 const grades=['초1','초2','초3','초4','초5','초6','중1','중2','중3','공통수학1','공통수학2','대수','미적분Ⅰ','미적분Ⅱ','확률과 통계'];
-const meta={version:2,countUnit:'question',queryKey:'scope-qa'};
 globalThis.__requests=[];
 globalThis.fetch=async(url,init={})=>{
  const text=String(url),p=init.body?new URLSearchParams(JSON.parse(String(init.body))):new URL(text,'http://fixture').searchParams;
  globalThis.__requests.push(Object.fromEntries(p));
  if(text.includes('exam-conditions'))return Response.json({data:[],meta:{limit:50}});
- if(p.get('view')==='picker-groups')return Response.json({view:'picker-groups',...meta,sources:{total:300,engine:200,school_textbook:100,past_exam:0,other:0}});
- if(p.get('view')==='picker-books')return Response.json({view:'picker-books',...meta,grades:['초3'],kinds:[],books:[]});
- if(p.get('view')==='picker-book-counts')return Response.json({view:'picker-book-counts',...meta,books:[]});
- if(p.get('view')==='picker-kind-counts')return Response.json({view:'picker-kind-counts',...meta,kinds:{}});
  if(p.get('view')==='curriculum'){
-  const grade=p.get('grade'),book=p.get('sourceGroup')==='school_textbook';
-  return Response.json({view:'curriculum',grades:grade?[]:grades,chapters:grade?['평면도형']:[],units:[],...(p.has('availability')?{gradeCounts:Object.fromEntries(grades.map(g=>[g,book&&!['초3','초4','초5','초6'].includes(g)?0:20])),chapterCounts:{평면도형:20}}:{})});
+  const grade=p.get('grade');
+  const engine=p.get('sourceGroup')==='engine'&&p.get('engineOnly')==='1';
+  return Response.json({view:'curriculum',grades:grade?[]:grades,chapters:grade?['평면도형']:[],units:[],...(p.has('availability')?{gradeCounts:Object.fromEntries(grades.map(g=>[g,engine&&g==='초1'?0:20])),chapterCounts:{평면도형:20}}:{})});
  }
  throw new Error('Unexpected fixture request '+text);
 };
@@ -121,7 +117,9 @@ if (!captureOnly) {
     await readFile(path.join(root, "public/fonts/PretendardVariable.woff2"))
   ).toString("base64");
   const html = `<!doctype html><html lang="ko"><meta charset="utf-8"><style>${tokens}
-@font-face{font-family:Pretendard;src:url(data:font/woff2;base64,${font});font-weight:100 900}*{box-sizing:border-box}body{margin:0;font:14px/1.5 Pretendard,sans-serif;background:var(--learn-bg);--workspace-sticky-inset:68px}button,input,select{font:inherit}.sidebar{position:fixed;inset:0 auto 0 0;width:240px;padding:24px;background:var(--learn-nav);color:var(--learn-on-nav)}.shellbar{position:fixed;z-index:30;top:0;left:240px;right:0;height:52px;padding:14px 20px;background:var(--learn-surface)}#root{margin-left:240px;padding:84px 20px 20px}${css}</style><aside class="sidebar">오늘의수학</aside><header class="shellbar">시험지 만들기 · 예시 자료 검증</header><main id="root"></main><script>${js.replace(/<\/script/gi, "<\\/script")}</script></html>`;
+@font-face{font-family:Pretendard;src:url(data:font/woff2;base64,${font});font-weight:100 900}*{box-sizing:border-box}body{margin:0;font:14px/1.5 Pretendard,sans-serif;background:var(--learn-bg);--workspace-sticky-inset:68px}button,input,select{font:inherit}.sidebar{position:fixed;inset:0 auto 0 0;width:240px;padding:24px;background:var(--learn-nav);color:var(--learn-on-nav)}.shellbar{position:fixed;z-index:30;top:0;left:240px;right:0;height:52px;padding:14px 20px;background:var(--learn-surface)}#root{margin-left:240px;padding:84px 20px 20px}
+@media(max-width:760px){.sidebar{display:none}.shellbar{left:0}#root{margin-left:0;padding-inline:16px}}
+${css}</style><aside class="sidebar">오늘의수학</aside><header class="shellbar">시험지 만들기 · 예시 자료 검증</header><main id="root"></main><script>${js.replace(/<\/script/gi, "<\\/script")}</script></html>`;
   await writeFile(htmlPath, html);
   await writeFile(pointer, JSON.stringify({ temp }));
   console.log(
@@ -151,19 +149,12 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(pathToFileURL(htmlPath).href);
-  await page.getByRole("button", { name: "초1", exact: true }).waitFor();
-  const source = page.getByRole("button", { name: /^출처 변경/ });
-  const dialog = page.getByRole("dialog", { name: "출처 고르기" });
-  async function chooseSource(name) {
-    await source.click();
-    await dialog.getByRole("button", { name }).click();
-    await dialog.getByRole("button", { name: "적용" }).click();
-    assert.equal(
-      await source.evaluate((el) => el === document.activeElement),
-      true,
-    );
-  }
-  await chooseSource(/^교과서/);
+  const scope = page.getByRole("region", { name: "범위 고르기" });
+  await scope.getByText("엔진", { exact: true }).waitFor();
+  assert.equal(
+    await scope.getByRole("button", { name: /^출처 변경/ }).count(),
+    0,
+  );
   const empty = page.getByRole("button", {
     name: "초1 · 출제 가능 문항 없음",
     exact: true,
@@ -177,23 +168,59 @@ try {
   const cursor = await empty.evaluate((el) => getComputedStyle(el).cursor);
   assert.notEqual(cursor, "pointer");
   await page.screenshot({
-    path: path.join(out, "1366-textbooks-grades.png"),
+    path: path.join(out, "1366-engine-grades.png"),
     fullPage: true,
   });
-  await chooseSource(/^전체/);
-  const restored = page.getByRole("button", { name: "초1", exact: true });
-  await restored.waitFor();
-  assert.equal(await restored.isEnabled(), true);
+  const more = scope.getByRole("button", { name: "추가 선택" });
+  await more.click();
+  const familyRule = scope.getByRole("checkbox", {
+    name: "같은 문항류는 1문항만",
+  });
+  assert.equal(await familyRule.isChecked(), true);
+  await familyRule.uncheck();
+  assert.equal(await familyRule.isChecked(), false);
+  assert.equal(
+    await scope.getByRole("button", { name: /자료 고르기/ }).count(),
+    0,
+  );
+  const mobileWidths = [390, 320];
+  for (const width of mobileWidths) {
+    await page.setViewportSize({ width, height: 844 });
+    const action = await more.boundingBox();
+    assert.ok(action && action.height >= 44);
+    assert.ok(action.x >= 0 && action.x + action.width <= width);
+    assert.equal(
+      await scope.getByText("엔진", { exact: true }).isVisible(),
+      true,
+    );
+    assert.equal(await familyRule.isVisible(), true);
+    await page.screenshot({
+      path: path.join(out, `${width}-engine-options.png`),
+      fullPage: true,
+    });
+  }
   assert.deepEqual(errors, []);
   const requests = await page.evaluate(() => globalThis.__requests);
+  const availability = requests.filter(
+    (request) => request.availability === "1",
+  );
+  assert.ok(availability.length > 0);
+  assert.ok(
+    availability.every(
+      (request) =>
+        request.sourceGroup === "engine" && request.engineOnly === "1",
+    ),
+  );
   await writeFile(
     path.join(out, "browser-checks.json"),
     JSON.stringify(
       {
         viewport: { width: 1366, height: 900 },
+        mobileWidths,
         emptyGradeDisabled: true,
         availableGradeEnabled: true,
-        allSourcesReenabled: true,
+        engineOnly: true,
+        familyRuleToggle: true,
         disabledCursor: cursor,
         pageErrors: errors,
         requests,
@@ -202,7 +229,9 @@ try {
       2,
     ),
   );
-  console.log("PASS: disabled grade, cursor, source reload, zero page errors");
+  console.log(
+    "PASS: engine-only availability, disabled grade and cursor, family rule toggle, zero page errors",
+  );
 } finally {
   await browser.close();
 }
