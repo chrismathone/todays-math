@@ -1198,6 +1198,21 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m2-04-03-c3",
       "m2-04-03-c5",
     ],
+    "reasoning-m2-medium-special-system-shared-right-correction": [
+      "m2-03-05-c2",
+      "m2-03-05-c3",
+    ],
+    "reasoning-m2-medium-special-system-swapped-equation-labels": [
+      "m2-03-05-c2",
+    ],
+    "reasoning-m2-high-linear-properties-parallel-midline-marks": [
+      "m2-04-04-c1",
+      "m2-04-04-c5",
+    ],
+    "reasoning-m2-high-linear-properties-upper-graph-record": [
+      "m2-04-04-c1",
+      "m2-04-04-c3",
+    ],
     "reasoning-m2-high-isosceles-axis-area-balance": ["m2-05-01-c8"],
     "reasoning-m2-high-isosceles-exterior-angle-chain": [
       "m2-05-01-c7",

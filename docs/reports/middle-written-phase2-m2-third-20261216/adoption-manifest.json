@@ -1,0 +1,89 @@
+{
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 2,
+          "seed": 20261216,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-medium-special-system-shared-right-correction",
+            "reasoning-m2-medium-special-system-swapped-equation-labels"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "311f00659411d94ecd0c67230651856960dcaaa3ccfbbe37a8827ad928265d8b",
+        "itemIds": [
+          "exam-study:a6fb4b7fa9ae8149e7f23ba74591c604",
+          "exam-study:b3ea650c762b299e2f9cbc2e08309516"
+        ]
+      },
+      "expected": [
+        {
+          "familyId": "reasoning-m2-medium-special-system-shared-right-correction",
+          "stockId": "reasoning:8c31b8ae33d0b8f6de68fba60273a1e8766ec631e03c6a703c1791cc75170f30",
+          "contentDigest": "db5088e52f2b8e83bd1859b5682b2b3bf8524f6898863d52deb14f50a4222f1d",
+          "difficulty": "심화중",
+          "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+          "lessonCode": "J20305"
+        },
+        {
+          "familyId": "reasoning-m2-medium-special-system-swapped-equation-labels",
+          "stockId": "reasoning:98017c1949f7ae1d73ad020afdfa2a5c787c505dded1795ea3f3a644119be0e8",
+          "contentDigest": "b2a1264eaa6d3938bdfea4e618f600ee6c1468d5f70840240ce9d7084ae7a108",
+          "difficulty": "심화중",
+          "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+          "lessonCode": "J20305"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 2,
+          "seed": 20261217,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-high-linear-properties-parallel-midline-marks",
+            "reasoning-m2-high-linear-properties-upper-graph-record"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "2e02f7d671d68c93d5f2a3b7882981a3ea77869bbb023567b97fb9aca121972d",
+        "itemIds": [
+          "exam-study:75434df32977ae2a50e400358a74e17a",
+          "exam-study:a7ca768cf28898046bbd8715f28f1ceb"
+        ]
+      },
+      "expected": [
+        {
+          "familyId": "reasoning-m2-high-linear-properties-upper-graph-record",
+          "stockId": "reasoning:5a33a93aed0bbebfb5acc70055a4d70fb7dff7291f54844542d694aca9d5e0e5",
+          "contentDigest": "e9fad707297ac2c871c148e35994636af70b565691d333e0e4cca2ffef86d7d6",
+          "difficulty": "심화상",
+          "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+          "lessonCode": "J20404"
+        },
+        {
+          "familyId": "reasoning-m2-high-linear-properties-parallel-midline-marks",
+          "stockId": "reasoning:4c5e241118b5b1e23c456d64cca0139bbd0e6eafdcaa58f66cb9fddf53e825b1",
+          "contentDigest": "38cac9df7bb372374a1ac43c846bcad2de20314fa552e0e21ff7db703247acc1",
+          "difficulty": "심화상",
+          "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+          "lessonCode": "J20404"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "auditSha256": "7994a152011f0216129fe1e72d1f5aa1f52b3a284ef095eca7add1d367c4c088",
+  "approvalSha256": "c3ba81d32aee8deecf60cc0c9c5b7da00d98529933d53d2aeab7469db9367b61",
+  "operatingReadTimestamp": "2026-12-16T12:04:21.377Z",
+  "cells": [
+    {
+      "auditCell": {
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "해가 특수한 연립방정식",
+        "code": "J20305",
+        "difficulty": "심화중",
+        "format": "descriptive",
+        "rows": 1,
+        "questions": 1,
+        "families": 1,
+        "verifiedTen": false,
+        "status": null
+      },
+      "approvalIncumbent": {
+        "id": "00b1be97-3a43-47a8-8f85-cc4bb2f7f0b1",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "해가 특수한 연립방정식",
+        "difficulty": "심화중",
+        "code": "J20305-A39-001",
+        "family": "reasoning:reasoning-m2-reach-equation-cards",
+        "digest": "90e972326a54be8b1113c6f2cfd0fbb4b2a502f6dd4adfa12e5a71fe5c73973b",
+        "updatedAt": "2026-12-15T05:04:17.076Z",
+        "issues": [],
+        "figure": false
+      },
+      "liveMatch": {
+        "id": "00b1be97-3a43-47a8-8f85-cc4bb2f7f0b1",
+        "code": "J20305-A39-001",
+        "family": "reasoning:reasoning-m2-reach-equation-cards",
+        "answer": "$(2,-6)$"
+      },
+      "liveLessonRows": 226
+    },
+    {
+      "auditCell": {
+        "grade": "중2",
+        "chapter": "4. 함수",
+        "section": "일차함수의 그래프의 성질",
+        "code": "J20404",
+        "difficulty": "심화상",
+        "format": "descriptive",
+        "rows": 1,
+        "questions": 1,
+        "families": 1,
+        "verifiedTen": false,
+        "status": null
+      },
+      "approvalIncumbent": {
+        "id": "18bda1f0-1508-4cbe-a4bb-f4688eb503a5",
+        "grade": "중2",
+        "chapter": "4. 함수",
+        "section": "일차함수의 그래프의 성질",
+        "difficulty": "심화상",
+        "code": "J20404-A97-001",
+        "family": "reasoning:reasoning-m2-lesson-high-same-quadrants",
+        "digest": "ee0f7d80ccfe3ad9c7439a330bc57a8baf435b7b5314b1d8f5c86ab35b7c07cf",
+        "updatedAt": "2026-12-15T05:04:45.100Z",
+        "issues": [],
+        "figure": false
+      },
+      "liveMatch": {
+        "id": "18bda1f0-1508-4cbe-a4bb-f4688eb503a5",
+        "code": "J20404-A97-001",
+        "family": "reasoning:reasoning-m2-lesson-high-same-quadrants",
+        "answer": "$k=5,6$, 제$4$사분면"
+      },
+      "liveLessonRows": 431
+    }
+  ]
+}
