@@ -23,6 +23,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
    * 아무도 모른다. 항목을 늘리거나 줄이면 이 숫자도 같이 고쳐야 한다 — 그게 의도다.
    */
   it("항목 수가 바뀌면 알아차린다", () => {
+    // 200: 교재 소단원 이어 싣기와 양면 인쇄(2026-12-16 — textbook-lesson-page-flow-20261216 · 스위치 TEXTBOOK_PAGE_FLOW 뒤).
     // 188: 듣기평가 연습 교사 화면 — 학생 A4(H4) · 반 전체 A4 · 검사표 가로 인쇄(2026-12-11 — listening-practice-*).
     // 185: 성적표 v2 한마디의 글 기호 · 기호 글꼴 Report Symbols(2026-12-09 — exam-report-v2-note-symbols-20261209).
     // 184: 성적표 v2 1쪽 — 소단원이 많을 때(2026-12-09 — exam-report-v2-units-20261209 · 오른쪽 긴 열 · 차례대로 묶음).
@@ -300,7 +301,7 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 182: textbook-three-editions-solutions-20261209 — H2 별책.
     // 학생별 배정지와 여분·채점표, 폰 촬영을 한 항목으로 확인한다.
     // 강의 확인 문제 8개 · 번호 보기와 〈보기〉 상자 · 자유 개념 백지 QR을 포함한다.
-    expect(ITEMS.length).toBe(199);
+    expect(ITEMS.length).toBe(200);
     expect(ITEMS).toContainEqual(
       expect.objectContaining({
         id: "textbook-lecture-qr-free-recall",

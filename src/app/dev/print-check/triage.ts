@@ -590,6 +590,15 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "조판 시험과 PNG에서 쓰기선과 답 글의 y 좌표를 잰다. 종이에서는 초3 ‘258 + 134’ 준비 학습의 둘째 답 줄과 첫 쓰기선을 먼저 보고, 서술형과 오류 점검 이유 칸에서도 첫 답 줄부터 쓰기선 바로 위에 놓이는지 확인한다. 컬러·흑백의 색, 굵기, 글자 크기도 확인한다.",
     hold: "실제 원고의 두 조판 PDF 가 나온 뒤 본다.",
   },
+  // 쪽 채움 — 스위치 TEXTBOOK_PAGE_FLOW 가 운영에서 꺼져 있다. 켜기 전에 본다.
+  "textbook-lesson-page-flow-20261216": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "이어 실린 활동의 세로선 머리 · 두 쌍(학습 계획 · 유형 색인) · 채운 문항이 양면 종이에서 맞는다",
+    prep: "TEXTBOOK_PAGE_FLOW=on 으로 새로 발행한 초3 또는 중2 전 구성 교재의 학생용 · 교사용 · 정답과 해설을 A4 100% 양면 긴 변 넘김으로 출력",
+    how: "조판 시험이 이어 싣기 경계 · 답 노출 조합 · 묶음 상한 · 학생용과 교사용 좌표 · 별책 쪽 인용을 잰다(textbookPageFlow · textbookExerciseFill.integration · textbookFrontBackFlow.integration). 18건 재측정은 docs/planning/tracks/reports/textbook-page-fill-implementation-20261216.md. 종이에서만 볼 것: 흑백에서 세로선 머리가 첫 활동과 갈리는지 · 짝 · 홀수 단원 도입 · 목차 · 색인 · 별책의 쪽을 직접 펴서 맞는지 · 채운 문항의 풀이 칸에 연필로 쓸 수 있는지.",
+    hold: "운영 스위치가 꺼져 있다. 미리보기 배포에서 운영 시간을 잰 뒤 이 출력본으로 본다.",
+  },
   "textbook-three-editions-solutions-20261209": {
     verdict: "실물",
     sheet: "textbook",
