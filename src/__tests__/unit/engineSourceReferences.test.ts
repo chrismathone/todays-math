@@ -18,10 +18,13 @@ const mocks = {
   unitFindMany: vi.fn(),
   findMany: vi.fn(),
   create: vi.fn(),
+  executeRaw: vi.fn(),
+  transaction: vi.fn(),
 };
 const client = {
   unit: { findMany: mocks.unitFindMany },
-  problem: { findMany: mocks.findMany, create: mocks.create },
+  problem: { findMany: mocks.findMany },
+  $transaction: mocks.transaction,
 };
 
 import {
@@ -30,6 +33,7 @@ import {
   type Target,
 } from "../../../scripts/import/load-engine-problems";
 import { defaultJudgeRegistry } from "@/lib/middle/judge/registry";
+import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
 const ORIGINAL = "abcdef01-0000-4000-8000-000000000001";
 const OTHER = "abcdef02-0000-4000-8000-000000000002";
@@ -296,9 +300,13 @@ describe("loader integration with an entirely mocked database", () => {
     "docs/planning/tracks/reports",
     `engine-load-${label}.json`,
   );
+  const judge = defaultJudgeRegistry().definitions()[0];
+  const unit = CURRICULUM_UNITS.find(
+    (u) => u.grade === judge.grade && u.section === judge.unitSection,
+  )!;
   const target: Target = {
     engine: "judge",
-    keys: [defaultJudgeRegistry().definitions()[0].key],
+    keys: [judge.key],
     variants: 2,
   };
   const seedBase = 20261009;
@@ -310,13 +318,13 @@ describe("loader integration with an entirely mocked database", () => {
   let duplicates: Record<string, unknown>[];
   let corruptReadback: boolean;
 
-  function plan(withReferences = true) {
+  function plan(withReferences = true, variants = target.variants) {
     writeFileSync(
       planFile,
       JSON.stringify({
         label,
         seedBase,
-        targets: [target],
+        targets: [{ ...target, variants }],
         ...(withReferences
           ? {
               sourceReferences: [
@@ -349,7 +357,7 @@ describe("loader integration with an entirely mocked database", () => {
         id: UNIT,
         grade: rows[0].grade,
         section: rows[0].section,
-        chapter: "unused",
+        chapter: unit.chapter,
       },
     ]);
     mocks.findMany.mockImplementation(
@@ -384,11 +392,25 @@ describe("loader integration with an entirely mocked database", () => {
         return { id };
       },
     );
+    mocks.executeRaw.mockResolvedValue(rows.length);
+    mocks.transaction.mockImplementation(async (write) => {
+      const start = inserted.length;
+      try {
+        return await write({
+          problem: { create: mocks.create },
+          $executeRaw: mocks.executeRaw,
+        });
+      } catch (error) {
+        inserted.length = start;
+        throw error;
+      }
+    });
   });
 
   it("dry-run prints the explicit origin/review gate and performs no writes", async () => {
     await applyEnginePlan(planFile, false, client);
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.transaction).not.toHaveBeenCalled();
     expect(existsSync(ledgerFile)).toBe(false);
     expect(console.log).toHaveBeenCalledWith(
       expect.stringContaining(`${linkedId} → ${ORIGINAL}`),
@@ -401,6 +423,10 @@ describe("loader integration with an entirely mocked database", () => {
   it("writes only the requested link, preserves native fields, records the origin and verifies readback", async () => {
     await applyEnginePlan(planFile, true, client);
     expect(mocks.create).toHaveBeenCalledTimes(rows.length);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    expect(mocks.executeRaw).toHaveBeenCalledTimes(1);
+    const metadata = JSON.parse(mocks.executeRaw.mock.calls[0][0].values[0]);
+    expect(metadata).toHaveLength(rows.length);
     rows.forEach((row, index) => {
       const data = mocks.create.mock.calls[index][0].data;
       expect(data).toMatchObject({
@@ -425,6 +451,37 @@ describe("loader integration with an entirely mocked database", () => {
         "sourceMaterialId",
       ])
         expect(data).not.toHaveProperty(key);
+      const variant = Number(/\|v(\d+)\|/.exec(row.externalId)?.[1]);
+      expect(metadata[index]).toMatchObject({
+        problemId: inserted[index].id,
+        schemaVersion: 1,
+        provenance: "engine",
+        contentDomain: "number",
+        abilityDomain: null,
+        typeKey: judge.key,
+        details: {
+          typeLabel: judge.title,
+          difficultyBasis: [judge.difficultyBasis],
+          conceptLinks: [{ id: judge.sources[0], role: "supporting" }],
+          verification: [
+            "actual-format: multiple_choice",
+            `declared-tier: ${row.difficulty}`,
+          ],
+          generation: {
+            engine: "legacy-math",
+            familyId: judge.familyId,
+            familyVersion: `r${judge.ruleVersion}`,
+            seed: seedBase,
+            variant,
+            origin: row.origin,
+            parameters: defaultJudgeRegistry().generate(
+              judge.key,
+              seedBase,
+              variant,
+            ).facts,
+          },
+        },
+      });
     });
     const ledger = JSON.parse(readFileSync(ledgerFile, "utf-8"));
     expect(ledger.rows[0]).toMatchObject({
@@ -440,6 +497,24 @@ describe("loader integration with an entirely mocked database", () => {
       sourceMaterialId: true,
     });
     expect(process.exitCode ?? 0).toBe(0);
+  });
+
+  it("rolls back a batch when its metadata fails and keeps the earlier batch in the ledger", async () => {
+    plan(false, 201);
+    mocks.executeRaw
+      .mockResolvedValueOnce(200)
+      .mockRejectedValueOnce(new Error("metadata write failed"));
+    await expect(applyEnginePlan(planFile, true, client)).rejects.toThrow(
+      "metadata write failed",
+    );
+    expect(mocks.create).toHaveBeenCalledTimes(201);
+    expect(mocks.transaction).toHaveBeenCalledTimes(2);
+    expect(mocks.executeRaw).toHaveBeenCalledTimes(2);
+    expect(inserted).toHaveLength(200);
+    const ledger = JSON.parse(readFileSync(ledgerFile, "utf-8"));
+    expect(
+      ledger.rows.map((row: { problemId: string }) => row.problemId),
+    ).toEqual(inserted.map((row) => row.id));
   });
 
   it("rejects an invalid original before any insert or ledger write", async () => {
@@ -489,6 +564,7 @@ describe("loader integration with an entirely mocked database", () => {
     }));
     await applyEnginePlan(planFile, true, client);
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.transaction).not.toHaveBeenCalled();
     expect(existsSync(ledgerFile)).toBe(false);
   });
 
