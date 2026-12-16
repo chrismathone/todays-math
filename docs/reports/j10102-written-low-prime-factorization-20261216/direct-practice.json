@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-square-completion",
+        "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+        "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "54ec91879c2222dbbe72fd891dff1cf53d0cfd5b4b3c11ce80461997bcb37a54",
+    "counts": {
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": 4,
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors": 3,
+      "reasoning-m1-lesson-lower-square-completion": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
+      "reasoning-m1-lesson-lower-square-completion"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-square-completion",
+        "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+        "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "884c120977a52f8354cd3f5fa6bbb2195d6487b21e4f9b7b60d2c540b909df1b",
+    "counts": {
+      "reasoning-m1-lesson-lower-square-completion": 4,
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors": 3,
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-square-completion",
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-square-completion",
+        "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+        "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a1925a70761ba52c14a6bd34f7bb2e2fc6c5aa603c70fcf242e52f4fdc91e78d",
+    "counts": {
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": 4,
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors": 3,
+      "reasoning-m1-lesson-lower-square-completion": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
+      "reasoning-m1-lesson-lower-square-completion"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-square-completion",
+        "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+        "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "228d90cba7fb86f1ef0cc6099a6adf75c8e01f9d8b0c59e515ed1a0d4861266a",
+    "counts": {
+      "reasoning-m1-lesson-lower-square-completion": 4,
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors": 3,
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-square-completion",
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-square-completion",
+        "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+        "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "33b0b2ca4087cb51f2996e300b51f9c75ffa03fe1a3364c1ac6d3eef58d1adb1",
+    "counts": {
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors": 4,
+      "reasoning-m1-lesson-lower-square-completion": 3,
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
+      "reasoning-m1-lesson-lower-square-completion",
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-square-completion",
+        "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+        "reasoning-m1-lower-factorization-product-of-prime-power-divisors"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "03125827064631a579aeb4565fb30b995dc689c8f719a1032a69ab94f0f9bc8f",
+    "counts": {
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": 4,
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors": 3,
+      "reasoning-m1-lesson-lower-square-completion": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-factorization-missing-from-two-divisor-lists",
+      "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
+      "reasoning-m1-lesson-lower-square-completion"
+    ]
+  }
+]

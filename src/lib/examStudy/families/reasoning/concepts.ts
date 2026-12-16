@@ -898,6 +898,15 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-factorization-missing-from-two-divisor-lists": [
+    "m1-01-02-c5",
+    "m1-01-02-c6",
+  ],
+  "reasoning-m1-lower-factorization-product-of-prime-power-divisors": [
+    "m1-01-02-c2",
+    "m1-01-02-c4",
+    "m1-01-02-c5",
+  ],
   "reasoning-m1-lower-gcd-sum-difference-parity": ["m1-01-03-c2", "m1-01-03-c3", "m1-01-03-c5"],
   "reasoning-m1-lower-gcd-common-divisor-list-inclusion": ["m1-01-03-c3", "m1-01-03-c5"],
   "reasoning-m1-lower-prime-neighboring-product-claim": ["m1-01-01-c1", "m1-01-01-c2"],
