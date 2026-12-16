@@ -1,3 +1,4 @@
+import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
@@ -1167,6 +1168,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g3BridgeAnchors,
     ...m2BridgeAnchors,
     ...g6BridgeAnchors,
+    ...m3WrittenPhase2SixthTargets,
     ...m3IntervalsAnchors,
     ...m3RealsAnchors,
     ...m3RadicalsAnchors,

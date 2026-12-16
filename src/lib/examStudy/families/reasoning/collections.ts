@@ -56,6 +56,7 @@ function compile(source: Sources) {
     ...source.g5PartsFamilies,
     ...source.m2PlaneFamilies,
     ...source.g6SpatialFamilies,
+    ...source.m3WrittenPhase2SixthFamilies,
     ...source.m3ReachFamilies,
     ...source.m3RangeFamilies,
     ...source.m3LayersFamilies,
