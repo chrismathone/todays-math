@@ -50,6 +50,7 @@ export { m2BasicIsoscelesProperties } from "./m2BasicIsoscelesProperties";
 export { m1LowerRepresentatives } from "./m1LowerRepresentatives";
 export { m1LowerLessons } from "./lessons/m1Lower";
 export { m1LowerPrimePowers } from "./m1LowerPrimePowers";
+export { m1LowerCommonDivisors } from "./m1LowerCommonDivisors";
 export { m1LowerExpressions } from "./m1LowerExpressions";
 export { m2LowerCircumcenter } from "./m2LowerCircumcenter";
 export { m2LowerLessons } from "./lessons/m2Lower";
