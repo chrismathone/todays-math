@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-16T04:49:28.396Z",
+  "lesson": "J10305",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 526,
+  "rowsByDifficulty": {
+    "연산": 48,
+    "기본": 252,
+    "응용": 194,
+    "심화하": 3,
+    "심화중": 25,
+    "심화상": 4
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-af41c9d54f0e744c9adf2e936d90e39b0e3794f2eec1451ab56bf9dcc18cb4cb",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-e1e815ee80510e416080c319996a82e563ab5210004fa5aac4c1493c7532288c",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 526,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-af41c9d54f0e744c9adf2e936d90e39b0e3794f2eec1451ab56bf9dcc18cb4cb",
+        "universalSharedTermCancellation": true,
+        "agreementOfQuotientsAfterShifts": false
+      },
+      {
+        "id": "mcq-stock-e1e815ee80510e416080c319996a82e563ab5210004fa5aac4c1493c7532288c",
+        "universalSharedTermCancellation": false,
+        "agreementOfQuotientsAfterShifts": true
+      }
+    ],
+    "matches": {
+      "universalSharedTermCancellation": 0,
+      "agreementOfQuotientsAfterShifts": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:eliminate-a-shared-term-for-a-universal-equality",
+      "attempts": 1024,
+      "comparedTo": 526,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:maximum-gap-hidden-by-three-quotient-records",
+      "attempts": 1024,
+      "comparedTo": 526,
+      "hits": 0
+    }
+  ]
+}

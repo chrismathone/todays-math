@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-16T04:44:15.097Z",
+  "entries": [
+    {
+      "id": "mcq-stock-af41c9d54f0e744c9adf2e936d90e39b0e3794f2eec1451ab56bf9dcc18cb4cb",
+      "candidateDigest": "0e9eafcb8604c6a5b22d55573c834d76c0fa7ac1d339ad2120521863f60a221b",
+      "proofDigest": "d15da0248c4094e06a8ecbd2688b1963ab2443b144e67b1bcf5b564b0c681670",
+      "unit": {
+        "id": "0245e8f0-6ef9-476f-985e-44437a909efb",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "등식의 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:eliminate-a-shared-term-for-a-universal-equality",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e1e815ee80510e416080c319996a82e563ab5210004fa5aac4c1493c7532288c",
+      "candidateDigest": "32dd2fe05b4328204dbe0fccb4836f9eb2e25d4723dace42f47ba16c93dbbadb",
+      "proofDigest": "b1be84f045cf65dd1c028c7dbeca18317105d4df45270bf391906256014f2d9b",
+      "unit": {
+        "id": "0245e8f0-6ef9-476f-985e-44437a909efb",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "등식의 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:maximum-gap-hidden-by-three-quotient-records",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "415ddd2ccc38abaa8284e0199ac7f4a845a7c7c30ee4504e16c8bbc9ccbd7a8d"
+}
