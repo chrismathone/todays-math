@@ -1,0 +1,68 @@
+{
+  "queriedAt": "2026-12-16T06:23:11.334Z",
+  "lesson": "J10203",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 2
+  },
+  "bankRowsCompared": 1097,
+  "rowsByDifficulty": {
+    "연산": 607,
+    "기본": 206,
+    "응용": 228,
+    "심화하": 27,
+    "심화중": 5,
+    "심화상": 24
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-a540f9061ae9a6ce15a338f48ac0c05033193bc191d2c1a4fe98aac8c435c3f0",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-de18cd96d04642760688597328b75691c293af6e25ad649813e2883d19ddf86c",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 1097,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-a540f9061ae9a6ce15a338f48ac0c05033193bc191d2c1a4fe98aac8c435c3f0",
+        "sharedIntervalSubtotal": true,
+        "negativeFromMagnitudeSum": false
+      },
+      {
+        "id": "mcq-stock-de18cd96d04642760688597328b75691c293af6e25ad649813e2883d19ddf86c",
+        "sharedIntervalSubtotal": false,
+        "negativeFromMagnitudeSum": true
+      }
+    ],
+    "matches": {
+      "sharedIntervalSubtotal": 0,
+      "negativeFromMagnitudeSum": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:stock-two-recorded-positions:stock-demand:recover-omitted-move",
+      "mcq:중1:stock-two-recorded-positions:stock-demand:recover-start"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:overlap-subtotal-from-signed-total",
+      "attempts": 1024,
+      "comparedTo": 1097,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:negative-subtotal-from-magnitude-and-signed-sums",
+      "attempts": 1024,
+      "comparedTo": 1097,
+      "hits": 0
+    }
+  ]
+}
