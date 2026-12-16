@@ -140,6 +140,7 @@ export const textbookLecturePlanSchema = z
     questionCount: number,
     generalLimit: z.number().int().min(0).max(30),
     generalCount: z.number().int().min(0).max(30),
+    pageFillCount: z.number().int().positive().max(2000).optional(),
   })
   .refine(
     (plan) => plan.generalCount <= plan.generalLimit,

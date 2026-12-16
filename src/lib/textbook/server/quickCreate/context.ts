@@ -131,6 +131,17 @@ export interface ItemPlan {
   conceptKeys: string[];
 }
 
+export interface ExerciseFillAnchor {
+  unitId: string;
+  stage: QuickCreateStage;
+  anchorItemId: string;
+}
+
+export interface ExerciseFillOffer extends ExerciseFillAnchor {
+  keys: string[];
+  snapshots: CapturedSnapshot[];
+}
+
 /** The validated request: schema defaults applied, title trimmed. */
 export type QuickCreateRequest = z.output<typeof quickCreateInputSchema>;
 export type QuickCreateVisuals = Awaited<
@@ -168,6 +179,13 @@ export interface QuickCreateAssembly {
   >;
   readonly outline: OutlineUnitMeta[];
   readonly warnings: string[];
+  readonly exerciseFill?: {
+    anchors: ExerciseFillAnchor[];
+    offers: ExerciseFillOffer[];
+    assetSizes: Map<string, number>;
+    assetBytes: number;
+    signal: AbortSignal;
+  };
   chapter: string;
   unitKey: string;
   /**

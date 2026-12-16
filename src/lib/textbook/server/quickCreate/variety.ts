@@ -404,6 +404,71 @@ function* available<T extends LessonProblem>(
   }
 }
 
+/** Supplements can compete for unused families, but can never move a base seat. */
+export function* additionalLessonGroups<T extends LessonProblem>(
+  rows: readonly T[],
+  activities: readonly TextbookActivity[],
+  difficulties: readonly string[],
+  selected: readonly Selection<T>[][],
+) {
+  const { pools, firstPools } = poolsFor(rows, activities, difficulties);
+  const retained = selected.flatMap((entries, index) =>
+    entries.map(({ row }) => ({
+      index,
+      members: [
+        { row, ...textbookVarietyKeys(row), concepts: approvedConcepts(row) },
+      ],
+    })),
+  );
+  const taken = occupied(retained);
+  const preferred = activities.flatMap((activity, index) =>
+    activity === "written" || activity === "reasoning" ? [index] : [],
+  );
+  const general = activities.flatMap((_, index) =>
+    preferred.includes(index) ? [] : [index],
+  );
+  const passes = [
+    ...preferred.map((index) => ({ index, pool: firstPools[index][0] })),
+    ...preferred.map((index) => ({ index, pool: firstPools[index][1] })),
+    ...general.map((index) => ({ index, pool: pools[index] })),
+  ];
+  for (const { index, pool } of passes) {
+    if (!selected[index].length) continue;
+    const activity = activities[index];
+    const tiers = preferredTiers(difficulties, activity, index, retained);
+    for (const candidate of rankedGroups(
+      [pool],
+      tiers,
+      taken,
+      activity === "workedExamples",
+    )) {
+      const first = candidate[0];
+      if (taken.families.has(first.familyId)) continue;
+      const groups =
+        activity === "workedExamples"
+          ? examplePairs(candidate, taken.stems)
+          : taken.stems.has(first.stemKey)
+            ? []
+            : [candidate];
+      for (const group of groups) {
+        yield {
+          index,
+          rows: group.map(({ row }) => row),
+          keys: [
+            ...new Set(
+              group.flatMap(({ row, familyId, stemKey }) => [
+                `id:${row.id}`,
+                `family:${familyId}`,
+                `stem:${stemKey}`,
+              ]),
+            ),
+          ],
+        };
+      }
+    }
+  }
+}
+
 /** Pass one lesson's eligible rows in stable bank order and tiers from low
  * to high. The caller owns approval and snapshot checks. Each result array
  * follows activities order. A blocked shortage has a repeated family or stem

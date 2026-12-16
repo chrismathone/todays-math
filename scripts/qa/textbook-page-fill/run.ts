@@ -247,6 +247,7 @@ async function runCase(
     ...spec,
     scope,
     problemCount: made.problemCount,
+    ...(made.pageFill ? { exerciseFill: made.pageFill } : {}),
     warnings: made.warnings,
     issues,
     ...(pageFlow ? { pageFlowDecisions } : {}),

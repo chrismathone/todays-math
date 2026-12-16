@@ -8,6 +8,7 @@ export const TEXTBOOK_TEMPLATE_VERSION =
 // publication and prevents reservations from resuming under another layout.
 export const TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v1`;
 export const TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v2`;
+export const TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v3`;
 
 export function textbookPageFlowEnabled(): boolean {
   return process.env.TEXTBOOK_PAGE_FLOW === "on";
@@ -18,7 +19,9 @@ export function textbookPageFlowForEdition(
   return exchange.edition.status === "draft"
     ? textbookPageFlowEnabled()
     : exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION ||
-        exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION;
+        exchange.templateVersion ===
+          TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION ||
+        exchange.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION;
 }
 
 export function textbookFrontBackFlowForEdition(
@@ -26,5 +29,6 @@ export function textbookFrontBackFlowForEdition(
 ): boolean {
   return exchange.edition.status === "draft"
     ? textbookPageFlowEnabled()
-    : exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION;
+    : exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION ||
+        exchange.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION;
 }

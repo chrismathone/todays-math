@@ -1,0 +1,136 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import {
+  fitMeasuredExercises,
+  keepsExercisePage,
+} from "@/lib/textbook/layout/exerciseFill";
+import {
+  blockWidthMm,
+  type BlockPlacement,
+  type TextbookLayout,
+} from "@/lib/textbook/layout/paginate";
+import { createTextbookRenderModel } from "@/lib/textbook/render/model";
+import { textbookFixture } from "../helpers/textbookFixture";
+
+const placement = (id: string, heightMm = 35): BlockPlacement => ({
+  blockId: id,
+  column: 1,
+  xMm: 18,
+  yMm: 30,
+  widthMm: 80,
+  heightMm,
+});
+const layout = (...blocks: BlockPlacement[][]): TextbookLayout => ({
+  pages: blocks.map((values, index) => ({
+    physicalPageIndex: index + 1,
+    printedPageLabel: String(index + 1),
+    unitKey: "one",
+    sectionKey: "one",
+    unitTitle: "단원",
+    sectionTitle: "소단원",
+    kind: "content",
+    blocks: values,
+  })),
+  pageMap: [],
+  issues: [],
+  nextPhysicalPageIndex: blocks.length + 1,
+});
+
+describe("whole-page work space when adding approved exercises", () => {
+  it("only accepts additions on the activity's original last page", () => {
+    const original = layout([placement("a")], [placement("b")]);
+    expect(
+      keepsExercisePage(
+        original,
+        layout([placement("a")], [placement("b"), placement("new")]),
+        ["new"],
+        "b",
+      ),
+    ).toBe(true);
+    expect(
+      keepsExercisePage(
+        original,
+        layout([placement("a"), placement("new")], [placement("b")]),
+        ["new"],
+        "b",
+      ),
+    ).toBe(false);
+    expect(
+      keepsExercisePage(
+        original,
+        layout([placement("a")], [placement("b")], [placement("new")]),
+        ["new"],
+        "b",
+      ),
+    ).toBe(false);
+  });
+
+  it("takes one candidate per bank ID, family or stem within the remaining edition quota", () => {
+    const source = textbookFixture(1, 2);
+    const section = createTextbookRenderModel(source, "student").sections[0];
+    const anchor = section.blocks.findLast((block) => block.kind === "problem");
+    if (anchor?.kind !== "problem") throw new Error("Missing practice fixture");
+    const groups = [
+      ["a", "id:1", "family:1", "stem:1"],
+      ["same-id", "id:1", "family:5", "stem:5"],
+      ["same-family", "id:2", "family:1", "stem:2"],
+      ["same-stem", "id:3", "family:3", "stem:1"],
+      ["b", "id:4", "family:4", "stem:4"],
+      ["over-quota", "id:6", "family:6", "stem:6"],
+    ].map(([id, ...keys]) => ({
+      sectionKey: section.sectionKey,
+      afterBlockId: anchor.id,
+      keys,
+      blocks: [{ ...anchor, id, itemId: id }],
+    }));
+    const measurements = [
+      ...section.blocks,
+      ...groups.flatMap(({ blocks }) => blocks),
+    ].map((block) => ({
+      blockId: block.id,
+      heightMm: 30,
+      widthMm: blockWidthMm(source.config, block),
+    }));
+    const outcome = fitMeasuredExercises({
+      sections: [section],
+      measurements,
+      config: source.config,
+      options: { firstPhysicalPageIndex: 2 },
+      groups,
+      limit: 2,
+      usedKeys: new Set(),
+    });
+    expect(outcome.acceptedBlockIds).toEqual(["a", "b"]);
+    expect(outcome.baseline.pages).toHaveLength(1);
+  });
+
+  it("will not fit by narrowing work space, losing a joined heading, or splitting an example pair", () => {
+    const joined = { ...placement("heading"), inlineHeading: true as const };
+    const original = layout([placement("a"), joined]);
+    expect(
+      keepsExercisePage(
+        original,
+        layout([placement("a", 30), joined, placement("new")]),
+        ["new"],
+        "a",
+      ),
+    ).toBe(false);
+    expect(
+      keepsExercisePage(
+        original,
+        layout([placement("a"), placement("heading"), placement("new")]),
+        ["new"],
+        "a",
+      ),
+    ).toBe(false);
+    expect(
+      keepsExercisePage(
+        original,
+        layout([placement("a"), joined, placement("example")]),
+        ["example", "check"],
+        "a",
+      ),
+    ).toBe(false);
+  });
+});

@@ -13,7 +13,7 @@ import {
 import {
   TEXTBOOK_RENDERER_VERSION,
   TEXTBOOK_TEMPLATE_VERSION,
-  TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
   textbookPageFlowEnabled,
 } from "../render/versions";
 import type { QrReadback, TextbookRenderer } from "./rendererAdapter";
@@ -61,7 +61,7 @@ export const codexRenderer: TextbookRenderer = {
   rendererVersion: TEXTBOOK_RENDERER_VERSION,
   get templateVersion() {
     return textbookPageFlowEnabled()
-      ? TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION
+      ? TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION
       : TEXTBOOK_TEMPLATE_VERSION;
   },
 

@@ -86,7 +86,8 @@ export function compareLectures(
         (item) => snapshots.get(item.snapshotId)?.payload.lectureCheck,
       );
       if (
-        items.length - checks.length !== plan.generalCount ||
+        items.length - checks.length !==
+          plan.generalCount + (plan.pageFillCount ?? 0) ||
         plan.generalCount > plan.generalLimit
       )
         reject("일반 문항 수가 초안에서 확정한 수와 다릅니다.");

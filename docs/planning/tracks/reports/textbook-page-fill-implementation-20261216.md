@@ -109,3 +109,79 @@
 - 실물 목록 `src/app/dev/print-check/items.ts`
 - 시험 `src/__tests__/unit/textbookPageFlow.test.ts`, `src/__tests__/lib/textbookFrontBackFlow.integration.test.ts`
 - 재측정과 증거 `scripts/qa/textbook-page-fill/{fixtures,run,front-back-evidence}.ts`, `scripts/qa/textbook-page-fill/front-back-summary.py`, 이 보고서
+
+## 3차 · 문제 활동의 마지막 쪽 채움
+
+직접 쓰도록 승인된 같은 소단원 문항을 기존 문제 활동의 마지막 쪽에 더 싣는다. 기존 문항과 풀이 칸, 1·2차에서 붙은 활동과 두 쌍, 최종 물리 쪽 수를 보존한다. 새 템플릿은 `.page-flow.v3`이고 렌더러는 v5다. `TEXTBOOK_PAGE_FLOW=on`에서만 새 생성에 채움을 시도한다. 이미 발행된 v1·v2는 각자 저장된 템플릿을 사용한다. 생성 때 채운 v3 초안도 발행할 때 같은 템플릿을 요구한다. [판본 선택](../../../../src/lib/textbook/render/versions.ts) · [발행 예약](../../../../src/lib/textbook/publish/reserve.ts)
+
+### 두 안 비교와 선택
+
+| 기준           | 생성 때 실측 후 저장                                                                                                                                                                                                         | 생성 때 후보 저장, 발행 때 실측                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 실행 위치      | Vercel의 Node.js 생성 함수에서 기존 헤드리스 Chromium과 교재 번들로 잰다. 함수와 DB 트랜잭션의 한도는 각각 60초다. 채움은 생성 시작 뒤 약 42초까지 시도하고, 시간이 모자라거나 Chromium을 쓸 수 없으면 기본 선택을 저장한다. | 발행의 300초 함수와 조판 걸음을 활용할 수 있다. 실제 QR이 필요하면 예약 전에 후보 결정 걸음을 두거나, 사용분만 예약하도록 발행을 다시 나눠야 한다.      |
+| 결정성         | 폭·글꼴·QR 공간을 넣어 고른 문항이 초안에 확정된다. 같은 원고를 읽는 발행은 같은 수록 목록을 사용한다. 처음 생성과 별개의 새 생성에는 은행 승인 상태나 측정 가용성이 영향을 준다.                                            | 후보까지 원고에 고정하면 같은 후보 원고에서 같은 선택을 재현할 수 있다. 발행을 재개할 때 학생용에서 고른 목록·판 ID를 이어 받아야 교사용·별책도 맞는다. |
+| 이어 싣기 순서 | 1·2차가 적용된 기본 원고를 먼저 조판한다. 추가 뒤 활동의 마지막 쪽과 기존 합쪽을 확인하고, 실제 번호·색인까지 넣은 원고를 다시 검사한다.                                                                                     | 후보를 발행의 기존 조판 앞에 배치하면 같은 검사가 가능하다. 어느 걸음이 최종 번호·색인·쪽 대응표를 확정하는지 발행 계약으로 정해야 한다.                |
+| QR·발행        | 측정 QR은 브라우저 안에서만 쓴다. 수록 문항만 저장되므로 기존 예약에서 실제 QR을 만들고 교사용과 별책은 학생용 배치를 이어 받는다.                                                                                           | 떨어진 후보를 QR·색인·별책·쪽 지도에서 모두 배제하려면 최종 수록 결정과 기존 예약을 맞물리게 바꿔야 한다.                                               |
+| 원고 크기      | 확정 문항·자산만 원고에 남는다. 후보는 측정하는 동안만 메모리를 쓴다.                                                                                                                                                        | 후보와 그림까지 동결할수록 생성 원고와 발행 입력이 커진다.                                                                                              |
+| 2단계 미리보기 | 미리보기는 기존 목표를 유지한다. 생성 영수증에 목표·기본 확보·채움 확정 수를 남겨 6단계에서 표시할 수 있다.                                                                                                                  | 생성이 끝날 때는 후보까지 알 수 있다. 확정 채움 수는 발행 조판 뒤에 표시할 수 있다.                                                                     |
+| 시험           | 동일 은행 표본의 생성 전후와 학생용·교사용·별책 실제 발행을 연결해 시험할 수 있다.                                                                                                                                           | 후보 저장, 발행 선택 결과·재개, 버린 후보의 참조 제거를 걸음 사이에서 함께 시험해야 한다.                                                               |
+
+**생성 때 실측 후 저장**을 택했다. 기존 발행의 QR 예약과 학생용 carry를 그대로 활용하고, 생성 결과가 실제 수록 수를 알 수 있다. 운영에서의 Chromium 콜드 스타트 시간은 로컬과 다를 수 있다. 현재 확인 범위는 실제 발행과 같은 번들·헤드리스 조판기를 사용하는 로컬 발행이다. [생성 함수](../../../../src/app/api/textbook/quick-create/route.ts) · [DB 트랜잭션](../../../../src/lib/textbook/server/sqlAdapter.ts) · [Chromium 기동](../../../../src/lib/export/pdfServer.ts) · [Vercel 함수 실행 시간](https://vercel.com/docs/functions/configuring-functions/duration)
+
+### 넣는 규칙과 보존 범위
+
+- 기존 배정 이후의 대표예제와 확인문제, 유형 연습, 서술형, 누적 복습, 단원 평가, 기본 확인, 생각을 설명하기에 적용한다. 같은 소단원·허용 난도·공용 승인·직접 사용 가능 조건과 강의 전용 제외를 기존 선발과 공유한다. 스냅숏에 실패한 후보는 빠진다. ID·문항군·발문 기준을 각각 대조하고, 대표예제와 확인문제는 같은 검증된 묶음으로만 시험한다. 서술형 전용군과 실제 활용 문항을 먼저 각 활동에 시험한 뒤 남은 공유 후보를 검토한다. [선발과 스냅숏](../../../../src/lib/textbook/server/quickCreate/problemStages.ts) · [후보군 순서와 중복](../../../../src/lib/textbook/server/quickCreate/variety.ts)
+- 학생용 실제 너비·글꼴·그림·풀이 칸으로 후보를 재고 A4 조판을 다시 돌린다. 기존 블록의 쪽·머리 형식과 풀이 칸 크기가 유지되고 새 묶음이 원래 마지막 쪽에 모두 들어가야 채택한다. 최종 문항 번호·유형 색인과 QR 자리를 적용한 조판 및 QR 없는 초안도 다시 검사한다. 교재의 2,000문항 한도와 원고·자산·발행 조각의 한도를 지킨다. 검증을 끝낼 수 없거나 최종 원고가 한도를 넘으면 기본 선택을 보존한다. 후보 탐색은 선발 우선순위에 따르며 모든 문항 조합을 탐색하지는 않는다. [실측 및 조판 대조](../../../../src/lib/textbook/server/quickCreate/exerciseFill.ts) · [쪽 보존 판정](../../../../src/lib/textbook/layout/exerciseFill.ts)
+- 확정된 문항만 초안 트랜잭션에 넣고 은행의 승인 여부와 스냅숏의 수정 시각을 다시 대조한다. 유형 색인의 새 유형은 실제 문항을 가리킨다. 강의 확인 문항에 붙은 일반 문제는 원래 목표와 추가 수를 별도로 보관한다. 생성 영수증의 선택 필드 `pageFill`에 일반 문항 목표·기본 확보·추가 수·공급 부족 쪽·실측 여부를 남긴다. DB 스키마 변경은 없고 화면 문구는 합의 순서의 6단계로 남긴다. [영수증 계약](../../../../src/contracts/textbookQuickCreate.contract.ts) · [원고 확정](../../../../src/lib/textbook/server/quickCreate.ts)
+
+### 18건 재측정
+
+2차와 같은 합성 승인 은행·구성 18건을 `TEXTBOOK_PAGE_FLOW=on`으로 다시 조판했다. 8건의 유형 연습에 **26문항**을 더 실었다. 물리 쪽 **817쪽**과 붙은 경계 **133개**를 유지했고, 잉크 범위가 본문의 절반 미만인 쪽은 **185 → 183쪽**이었다.
+
+| 표본               | 물리 쪽 전 → 후 | 50% 미만 전 → 후 | 이어 실린 경계 전 → 후 | 채운 문항 | 공급 부족 쪽 |
+| ------------------ | --------------: | ---------------: | ---------------------: | --------: | -----------: |
+| g1-book            |         32 → 32 |            9 → 9 |                  4 → 4 |         2 |            0 |
+| g1-dialogue        |         29 → 29 |          10 → 10 |                  8 → 8 |         0 |            0 |
+| g1-lecture         |         71 → 71 |          22 → 22 |                19 → 19 |         0 |            0 |
+| g2-book            |         74 → 74 |          19 → 19 |                20 → 20 |         0 |            0 |
+| g2-dialogue        |         74 → 74 |          18 → 18 |                20 → 20 |         0 |            0 |
+| g2-lecture         |         39 → 39 |            8 → 8 |                  4 → 4 |         2 |            0 |
+| g3-book            |         43 → 43 |            4 → 4 |                  6 → 6 |         0 |            0 |
+| g3-dialogue        |         48 → 48 |            4 → 4 |                  2 → 2 |         2 |            0 |
+| g3-lecture         |       107 → 107 |          16 → 16 |                17 → 17 |         0 |            0 |
+| g4-book            |       102 → 102 |          18 → 18 |                  3 → 3 |         6 |            0 |
+| g4-dialogue        |         91 → 91 |          20 → 20 |                15 → 15 |         0 |            0 |
+| g4-lecture         |         38 → 38 |            7 → 7 |                  6 → 6 |         0 |            0 |
+| practice-14        |           4 → 4 |            1 → 0 |                  0 → 0 |         2 |            0 |
+| practice-2         |           1 → 1 |            1 → 0 |                  0 → 0 |         4 |            0 |
+| practice-scarce    |           1 → 1 |            0 → 0 |                  0 → 0 |         0 |            1 |
+| recommended-many   |         34 → 34 |          15 → 15 |                  4 → 4 |         6 |            0 |
+| recommended-scarce |         14 → 14 |            6 → 6 |                  3 → 3 |         0 |            0 |
+| recommended-short  |         15 → 15 |            7 → 7 |                  2 → 2 |         2 |            0 |
+| **합계**           |   **817 → 817** |    **185 → 183** |          **133 → 133** |    **26** |        **1** |
+
+공급 부족은 중복을 빼고 더 시험할 승인 후보가 없으며, 실제로 인쇄된 같은 활동의 끝 문항 또는 완결된 예제·확인 짝 크기로 더 넣을 자리가 있는 쪽이다. 홀수 문항 뒤 같은 행의 빈 칸도 센다. 같은 물리 쪽은 한 번만 센다. `practice-scarce`는 목표 14문항 중 4문항을 확보했고 한 쪽에 추가할 승인 문항이 없었다. `recommended-scarce`는 목표 8문항 중 6문항을 확보했지만 추가 자리로 확인한 쪽은 없었다. `50% 미만`은 2차와 같은 잉크 범위 집계다. [측정 실행](../../../../scripts/qa/textbook-page-fill/run.ts) · [18건의 쪽별 기록](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-exercises)
+
+활동을 하나씩 골라 2문항을 요청한 보조 표본에서도 7종 모두 실제 채움을 확인했다. 대표예제·확인 2문항, 유형 연습 4문항, 서술형 2문항, 누적 복습 4문항, 단원 평가 4문항, 기본 확인 4문항, 생각을 설명하기 2문항이 추가됐다. 대표예제 표본은 원래 한 짝에서 두 짝이 됐다. [활동별 보조 측정](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-exercises/stage-probe.txt)
+
+### A4 발행 표본과 실물 검수
+
+- [학생용 001쪽 · 유형 연습 3~6번 추가](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-exercises/examples/학생용-채운유형연습.png)
+- [교사용 001쪽 · 같은 번호와 배치](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-exercises/examples/교사용-채운유형연습.png)
+- [정답과 해설 · 추가 문항의 학생용 001쪽 인용](/Users/bagsoseon/orca/workspaces/todays-math/page-fill/output/pdf/textbook-page-fill-20261216/flow-on-exercises/examples/정답과해설-채운문항인용.png)
+
+로컬 PGlite와 실제 발행 조판기로 내보낸 PDF다. 실제 예약·확정 뒤 문항 6개의 QR과 학생용 쪽 대응표 각 6건을 확인했다. PDF를 저장한 뒤 스위치를 끄고도 SHA-256과 manifest를 검증했으며, 별책의 3번 인용이 학생용 001쪽으로 연결됐다. D-07의 종이 지면 꼴은 그대로 사용한다. 개발 화면 «실물 출력 검수 목록»의 기존 ‘교재 소단원 이어 싣기와 양면 인쇄’에 추가 문항 번호·연필 풀이 칸·별책 번호를 넣었다. A4 100% 긴 변 양면 실물 검수는 대기다. [발행 시험과 PNG 재현](../../../../src/__tests__/lib/textbookExerciseFill.integration.test.ts) · [실물 목록](../../../../src/app/dev/print-check/items.ts)
+
+### 시험과 검사
+
+- 쪽 경계 판정 회귀 시험을 먼저 추가해 실패를 확인했다. 구현 후 새 단위·헤드리스 통합 시험 2파일 6건이 통과했다. 마지막 쪽·합쪽·풀이 칸 보호, ID·문항군·발문 중복과 총량, 예제·확인 짝, 공급 부족, 학생용·교사용·별책 실제 발행을 시험했다.
+- 함께 돌린 기존 파일은 `textbookQuickCreateVariety`, `textbookPageFlow`, `textbookAutomaticPagination`, `textbookPageReferences`, `textbookQuickCreateIntegration`, `textbookPublish`, `textbookPublishArtifacts`, `textbookPublishReal.integration`, `textbookLecturePublish`, `textbookLecturePdf.integration`, `textbookFrontBackFlow.integration`, `textbookSolutions.integration`이다. 기존 중등 전 구성 발행 대조 한 건을 제외하고 위 14파일 실행의 166건이 통과했다. 이 시험은 40번 호출 뒤에도 `rendering`에서 `ready`로 바뀌지 않았다. 스위치를 끈 현재 코드와 분리한 2차 기준판 `196054d86`에서 같은 실패를 재현했다. [중등 전 구성 발행 시험](../../../../src/__tests__/api/textbookQuickCreateIntegration.test.ts#L463)
+- 스위치를 끈 기존 `practice-2` PDF는 Chromium의 생성·수정 시각 필드를 정규화한 뒤 바이트가 같았다. `npm run type-check`, 변경 TypeScript 파일 ESLint(경고 0)·Prettier, `git diff --check`가 통과했다. Vitest는 관련 파일만 `--maxWorkers=2`로 실행했다. [바이트 대조](../../../../scripts/qa/textbook-page-fill/flow-off-proof.ts)
+
+### 변경 파일
+
+- 생성과 선발 `src/lib/textbook/server/quickCreate.ts`, `src/lib/textbook/server/quickCreate/{context,exerciseFill,problemStages,variety}.ts`, `src/lib/textbook/server/lectureComparison.ts`
+- 조판과 발행 `src/lib/textbook/layout/exerciseFill.ts`, `src/lib/textbook/render/{server,versions}.ts`, `src/lib/textbook/publish/{codexRenderer,reserve}.ts`
+- 계약 `src/contracts/{textbookLectureCheck,textbookQuickCreate}.contract.ts`
+- 실물 검수 `src/app/dev/print-check/items.ts`
+- 시험과 측정 `src/__tests__/unit/textbookExerciseFill.test.ts`, `src/__tests__/lib/textbookExerciseFill.integration.test.ts`, `scripts/qa/textbook-page-fill/{fixtures,run}.ts`, 이 보고서

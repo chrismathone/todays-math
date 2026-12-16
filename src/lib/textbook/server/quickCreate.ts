@@ -93,6 +93,10 @@ import { loadQuickCreateAvailability } from "./quickCreate/availability";
 import { quickCreateLectures } from "./lectureChecks";
 import { assembleExchange } from "./exchange";
 import { compareLectures } from "./lectureComparison";
+import {
+  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
+  textbookPageFlowEnabled,
+} from "../render/versions";
 
 export {
   DEFAULT_QUICK_CREATE_CAST,
@@ -182,6 +186,9 @@ export async function createQuickTextbook(
         bodyHash: canonicalHash(JSON.parse(JSON.stringify(idempotentInput))),
       },
       async () => {
+        const fillSignal = textbookPageFlowEnabled()
+          ? AbortSignal.timeout(42_000)
+          : undefined;
         const scope = quickCreateScopeSchema.parse({
           schoolLevel: input.schoolLevel,
           grade: input.grade,
@@ -346,6 +353,17 @@ export async function createQuickTextbook(
           assets,
           outline,
           warnings,
+          ...(fillSignal && stages.length
+            ? {
+                exerciseFill: {
+                  anchors: [],
+                  offers: [],
+                  assetSizes: new Map(),
+                  assetBytes: 0,
+                  signal: fillSignal,
+                },
+              }
+            : {}),
           chapter: "",
           unitKey: "",
           addSection: (
@@ -520,60 +538,94 @@ export async function createQuickTextbook(
               JSON.stringify(concept.frozen),
             ],
           );
-        if (items.length) {
-          const snapshots = await insertSnapshots(
-            tx,
-            actor.id,
-            items.map((item) => item.snapshot),
-          );
-          // Locks protect the final eligibility decision against concurrent bank moderation.
-          await tx.query(
-            `SELECT "id" FROM "problem" WHERE "id" IN ${uuidList("$1")} FOR SHARE`,
-            [
-              JSON.stringify(
-                items.map((item) => item.snapshot.source.problemId),
+        await persistQuickCreateItems(tx, actor, editionId, items);
+        let pageFill: QuickCreateResult["pageFill"];
+        if (ctx.exerciseFill) {
+          const base = await assembleExchange(tx, editionId, {
+            exportedAt: ctx.now,
+            qrStates: [],
+          });
+          const { measureExerciseFill } =
+            await import("./quickCreate/exerciseFill");
+          const result = await measureExerciseFill(ctx, base);
+          pageFill = result.stats;
+          if (result.exchange) {
+            const added = new Map(
+              result.extraItems.map(({ item }) => [item.id, item]),
+            );
+            const original = new Map(items.map((item) => [item.id, item]));
+            for (const asset of result.assets.values())
+              if (!ctx.assets.has(asset.assetId))
+                await putAsset(tx, actor.id, asset, "figure");
+            await linkEditionAssets(tx, editionId, actor.id, [
+              ...result.assets.keys(),
+            ]);
+            const plans: ItemPlan[] = [];
+            for (const item of result.exchange.items) {
+              const proposal = added.get(item.itemId);
+              const orderIndex = result.sectionOrder.get(item.itemId)!;
+              if (proposal) {
+                plans.push({
+                  ...proposal,
+                  orderIndex,
+                  displayNumber: item.displayNumber,
+                });
+                continue;
+              }
+              const previous = original.get(item.itemId)!;
+              if (
+                previous.orderIndex !== orderIndex ||
+                (previous.displayNumber ?? String(previous.orderIndex + 1)) !==
+                  item.displayNumber
+              )
+                await tx.execute(
+                  `UPDATE "textbook_item" SET "order_index"=$2::int, "display_number"=$3::text WHERE "id"=$1::uuid`,
+                  [item.itemId, orderIndex, item.displayNumber],
+                );
+            }
+            await persistQuickCreateItems(tx, actor, editionId, plans);
+            const originalSections = new Map(
+              base.units.flatMap((unit) =>
+                unit.sections.map(
+                  (section) =>
+                    [
+                      section.sectionKey,
+                      JSON.stringify(section.blocks),
+                    ] as const,
+                ),
               ),
-            ],
-          );
-          // 강의 문항은 전용 조회에서 은행·게시 강의를 잠그고 승인 판과 이미 대조했다.
-          const ordinary = items.filter(
-            (item) => !item.snapshot.payload.lectureCheck,
-          );
-          const live = await loadProblemRows(
-            tx,
-            ordinary.map((item) => item.snapshot.source.problemId),
-          );
-          for (const item of ordinary) {
-            const row = live.get(item.snapshot.source.problemId);
-            if (
-              !row ||
-              problemIneligibleReason(row) ||
-              row.unitId !== item.snapshot.unitId ||
-              row.difficulty !== item.snapshot.difficulty ||
-              row.updatedAt !== item.snapshot.sourceUpdatedAt
-            )
-              throw conflict(
-                "그사이 원본 문항이 바뀌었습니다. 다시 시도해 주세요.",
+            );
+            for (const unit of result.exchange.units) {
+              const meta = outline.find(
+                ({ unitKey }) => unitKey === unit.unitKey,
               );
-          }
-          for (const item of items)
+              if (meta && unit.lectureChecks)
+                meta.lectureChecks = unit.lectureChecks;
+              for (const section of unit.sections) {
+                if (
+                  JSON.stringify(section.blocks) ===
+                  originalSections.get(section.sectionKey)
+                )
+                  continue;
+                await tx.execute(
+                  `UPDATE "textbook_section" SET "content"=$3::jsonb WHERE "edition_id"=$1::uuid AND "section_key"=$2::text`,
+                  [
+                    editionId,
+                    section.sectionKey,
+                    JSON.stringify({ blocks: section.blocks }),
+                  ],
+                );
+              }
+            }
             await tx.execute(
-              `INSERT INTO "textbook_item" ("id","edition_id","user_id","snapshot_id","link_status","unit_key","section_id","learning_stage","order_index","layout","concept_keys","display_number","updated_at")
-          VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,'linked',$5::text,$6::uuid,$7::text,$8::int,$9::jsonb,$10::jsonb,$11::text,${SQL_NOW})`,
+              `UPDATE "textbook_edition" SET "outline"=$2::jsonb, "template_version"=$3::text WHERE "id"=$1::uuid`,
               [
-                item.id,
                 editionId,
-                actor.id,
-                snapshots.get(item.snapshot.snapshotHash)!,
-                item.unitKey,
-                item.sectionId,
-                item.stage,
-                item.orderIndex,
-                JSON.stringify(automaticItemLayout(item)),
-                JSON.stringify(item.conceptKeys),
-                item.displayNumber ?? String(item.orderIndex + 1),
+                JSON.stringify({ units: outline }),
+                TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
               ],
             );
+          }
         }
         if (lectures.size) {
           const saved = await assembleExchange(tx, editionId, {
@@ -587,7 +639,8 @@ export async function createQuickTextbook(
         return quickCreateResultSchema.parse({
           book: await bookSummary(tx, actor, bookId),
           conceptFormat,
-          problemCount: items.length,
+          problemCount: items.length + (pageFill?.addedProblemCount ?? 0),
+          ...(pageFill ? { pageFill } : {}),
           conceptCount: concepts.length,
           warnings,
         });
@@ -595,6 +648,60 @@ export async function createQuickTextbook(
     );
     return quickCreateResultSchema.parse(withoutRetiredBookKeys(result));
   });
+}
+
+async function persistQuickCreateItems(
+  tx: TextbookSql,
+  actor: TextbookActor,
+  editionId: string,
+  items: ItemPlan[],
+) {
+  if (!items.length) return;
+  const snapshots = await insertSnapshots(
+    tx,
+    actor.id,
+    items.map((item) => item.snapshot),
+  );
+  // Locks protect the final eligibility decision against concurrent bank moderation.
+  await tx.query(
+    `SELECT "id" FROM "problem" WHERE "id" IN ${uuidList("$1")} FOR SHARE`,
+    [JSON.stringify(items.map((item) => item.snapshot.source.problemId))],
+  );
+  // 강의 문항은 전용 조회에서 은행·게시 강의를 잠그고 승인 판과 이미 대조했다.
+  const ordinary = items.filter((item) => !item.snapshot.payload.lectureCheck);
+  const live = await loadProblemRows(
+    tx,
+    ordinary.map((item) => item.snapshot.source.problemId),
+  );
+  for (const item of ordinary) {
+    const row = live.get(item.snapshot.source.problemId);
+    if (
+      !row ||
+      problemIneligibleReason(row) ||
+      row.unitId !== item.snapshot.unitId ||
+      row.difficulty !== item.snapshot.difficulty ||
+      row.updatedAt !== item.snapshot.sourceUpdatedAt
+    )
+      throw conflict("그사이 원본 문항이 바뀌었습니다. 다시 시도해 주세요.");
+  }
+  for (const item of items)
+    await tx.execute(
+      `INSERT INTO "textbook_item" ("id","edition_id","user_id","snapshot_id","link_status","unit_key","section_id","learning_stage","order_index","layout","concept_keys","display_number","updated_at")
+  VALUES ($1::uuid,$2::uuid,$3::uuid,$4::uuid,'linked',$5::text,$6::uuid,$7::text,$8::int,$9::jsonb,$10::jsonb,$11::text,${SQL_NOW})`,
+      [
+        item.id,
+        editionId,
+        actor.id,
+        snapshots.get(item.snapshot.snapshotHash)!,
+        item.unitKey,
+        item.sectionId,
+        item.stage,
+        item.orderIndex,
+        JSON.stringify(automaticItemLayout(item)),
+        JSON.stringify(item.conceptKeys),
+        item.displayNumber ?? String(item.orderIndex + 1),
+      ],
+    );
 }
 
 /**

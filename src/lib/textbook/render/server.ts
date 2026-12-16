@@ -1,7 +1,10 @@
 import "server-only";
 import type { Browser, Page } from "puppeteer-core";
 import { PDFDocument } from "pdf-lib";
-import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
+import type {
+  AssetRef,
+  TextbookExchange,
+} from "@/contracts/textbookExchange.contract";
 import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import {
@@ -33,10 +36,15 @@ import {
   shareFrontBackPair,
 } from "../layout/pageFlow";
 import {
+  fitMeasuredExercises,
+  type ExerciseFillGroup,
+} from "../layout/exerciseFill";
+import {
   textbookPageFlowForEdition,
   textbookFrontBackFlowForEdition,
   TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION,
   TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION,
+  TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION,
 } from "./versions";
 import {
   createTextbookRenderModel,
@@ -105,6 +113,13 @@ export interface RenderTextbookChunkInput {
   studentPages?: readonly TextbookPage[];
   referencePages?: readonly TextbookPage[];
   reservedPages?: readonly TextbookPage[];
+  /** Transient student probes. They never enter the rendered document. */
+  exerciseFill?: {
+    groups: readonly ExerciseFillGroup[];
+    assets: readonly AssetRef[];
+    limit: number;
+    usedKeys: ReadonlySet<string>;
+  };
   onProgress?: (
     phase: "integrity" | "measuring" | "layout" | "pdf" | "qr",
   ) => void;
@@ -141,7 +156,9 @@ export interface TextbookChunkResult {
 type TextbookChunkLayout = Pick<
   TextbookChunkResult,
   "pages" | "pageMap" | "nextPhysicalPageIndex" | "pageFlowDecisions"
->;
+> & {
+  exerciseFill?: { acceptedBlockIds: string[]; usedKeys: ReadonlySet<string> };
+};
 type SolutionsPreviewLayout = {
   sheets: SolutionsSheet[];
   pages: TextbookPage[];
@@ -546,7 +563,8 @@ async function renderChunk(
     textbookPageFlowForEdition(exchange) &&
     (input.mode === "draft" ||
       exchange.templateVersion === TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION ||
-      exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION);
+      exchange.templateVersion === TEXTBOOK_FRONT_BACK_FLOW_TEMPLATE_VERSION ||
+      exchange.templateVersion === TEXTBOOK_EXERCISE_FILL_TEMPLATE_VERSION);
   const pageFlow = flow && input.variant !== "answers";
   const frontBackFlow = pageFlow && textbookFrontBackFlowForEdition(exchange);
   input.onProgress?.("integrity");
@@ -643,10 +661,40 @@ async function renderChunk(
     throw new Error(
       "Render chunk exceeds 600 blocks; split sections before publishing",
     );
+  const probes = input.exerciseFill;
+  if (
+    probes &&
+    (!input.layoutOnly || input.variant !== "student" || input.mode !== "draft")
+  )
+    throw new Error("Exercise fill probes are draft student measurements only");
+  const probeSections = model.sections.flatMap((section) => {
+    const blocks =
+      probes?.groups
+        .filter((group) => group.sectionKey === section.sectionKey)
+        .flatMap((group) => group.blocks) ?? [];
+    return blocks.length ? [{ ...section, blocks }] : [];
+  });
   const [bundle, assets, qrs] = await Promise.all([
     loadTextbookLocalBundle(),
-    loadTextbookAssets(model.assets, input.readAsset),
-    generateTextbookQrs(model, officialOrigin),
+    loadTextbookAssets(
+      probes
+        ? [
+            ...new Map(
+              [...model.assets, ...probes.assets].map((asset) => [
+                asset.assetId,
+                asset,
+              ]),
+            ).values(),
+          ]
+        : model.assets,
+      input.readAsset,
+    ),
+    generateTextbookQrs(
+      probeSections.length
+        ? { ...model, sections: [...model.sections, ...probeSections] }
+        : model,
+      officialOrigin,
+    ),
   ]);
   const resources = new Map([...bundle.resources, ...assets]);
   const resolver: RenderResources = {
@@ -667,11 +715,12 @@ async function renderChunk(
   const ownedBrowser = !input.browser;
   const { page, errors } = await trustedPage(browser, resources);
   const abort = () => {
-    void page.close();
+    void page.close().catch(() => undefined);
   };
   const timer = setTimeout(abort, 180_000);
   input.signal?.addEventListener("abort", abort, { once: true });
   try {
+    input.signal?.throwIfAborted();
     input.onProgress?.("measuring");
     // Sibling lessons that do not fit beside this chunk bound the unit font first.
     const measured: BlockMeasurement[] = [];
@@ -723,25 +772,66 @@ async function renderChunk(
       exchange.config.print.coverMode === "included" &&
       input.firstPhysicalPageIndex ===
         exchange.config.print.firstPhysicalPageIndex;
+    const layoutOptions = {
+      firstPhysicalPageIndex: input.firstPhysicalPageIndex,
+      includeCover,
+      previousSectionKey:
+        wholeModel.sections[input.sectionIndices[0] - 1]?.sectionKey,
+      previousTemplateKey:
+        wholeModel.sections[input.sectionIndices[0] - 1]?.templateKey,
+      maxPages: input.maxPages ?? 32,
+      pageFlow,
+      frontBackFlow,
+    };
     const layout = paginateTextbookSections(
       model.sections,
       measured,
       model.config,
-      {
-        firstPhysicalPageIndex: input.firstPhysicalPageIndex,
-        includeCover,
-        previousSectionKey:
-          wholeModel.sections[input.sectionIndices[0] - 1]?.sectionKey,
-        previousTemplateKey:
-          wholeModel.sections[input.sectionIndices[0] - 1]?.templateKey,
-        maxPages: input.maxPages ?? 32,
-        pageFlow,
-        frontBackFlow,
-      },
+      layoutOptions,
     );
     // Writing-space alignment is a student layout constraint, not answer padding.
     if (input.variant !== "answers")
       alignTextbookSpreads(layout.pages, model.sections);
+    let exerciseFill: TextbookChunkLayout["exerciseFill"];
+    if (probes && probeSections.length) {
+      const extra: BlockMeasurement[] = [];
+      for (const section of probeSections) {
+        for (let offset = 0; offset < section.blocks.length; offset += 100) {
+          const batch = {
+            ...model,
+            sections: [
+              {
+                ...section,
+                blocks: section.blocks.slice(offset, offset + 100),
+              },
+            ],
+          };
+          await loadReady(
+            page,
+            textbookHtmlDocument(
+              model.title,
+              measurementHtml(batch, resolver),
+              bundle.fontCss,
+              bundle.katexCss,
+            ),
+          );
+          extra.push(...(await measure(page)));
+        }
+      }
+      const fitted = fitMeasuredExercises({
+        sections: model.sections,
+        measurements: [...measured, ...extra],
+        config: model.config,
+        options: layoutOptions,
+        groups: probes.groups,
+        limit: probes.limit,
+        usedKeys: probes.usedKeys,
+      });
+      exerciseFill = {
+        acceptedBlockIds: fitted.acceptedBlockIds,
+        usedKeys: fitted.usedKeys,
+      };
+    }
     const sourceWritingIds = sourceWritingBlockIds(model);
     if (sourceWritingIds.length) {
       await loadReady(
@@ -796,6 +886,7 @@ async function renderChunk(
         pages: layout.pages,
         pageMap: layout.pageMap,
         nextPhysicalPageIndex: layout.nextPhysicalPageIndex,
+        ...(exerciseFill ? { exerciseFill } : {}),
         ...(layout.pageFlowDecisions
           ? { pageFlowDecisions: layout.pageFlowDecisions }
           : {}),

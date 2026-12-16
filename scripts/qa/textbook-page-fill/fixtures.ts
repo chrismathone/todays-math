@@ -185,6 +185,8 @@ export async function localFixture() {
       units.set(grade, entries);
     }
     return {
+      db,
+      actor,
       close: () => pg.close(),
       async assemble(
         spec: AuditCase,
