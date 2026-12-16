@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-16T00:53:54.087Z",
+  "unitCode": "J20702",
+  "totalLessonRowsCompared": 500,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-half-angle-midpoint"
+  ]
+}

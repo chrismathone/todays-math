@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-bisector-check-two-interior-candidates"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "fb65d6ca0fcc95830babc5e8b5794fc45d0affe66587deedbe9eec8879b457b7",
+  "itemIds": [
+    "exam-study:ee5d3f0e66944d4eaca6293cb339cbdc"
+  ]
+}
