@@ -6,6 +6,7 @@ import { m3WrittenPhase2EighthTargets } from "./m3WrittenPhase2Eighth/targets";
 import { m3WrittenPhase2NinthAlgebraTargets } from "./m3WrittenPhase2NinthAlgebra/targets";
 import { m3WrittenPhase2NinthMediumTargets } from "./m3WrittenPhase2NinthMedium/targets";
 import { m3WrittenPhase2NinthQuadraticTargets } from "./m3WrittenPhase2NinthQuadratic/targets";
+import { m3WrittenPhase2NinthStatsTargets } from "./m3WrittenPhase2NinthStats/targets";
 import { lessonAnchors } from "./lessons/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
@@ -1247,6 +1248,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3WrittenPhase2NinthAlgebraTargets,
     ...m3WrittenPhase2NinthMediumTargets,
     ...m3WrittenPhase2NinthQuadraticTargets,
+    ...m3WrittenPhase2NinthStatsTargets,
     ...m3IntervalsAnchors,
     ...m3RealsAnchors,
     ...m3RadicalsAnchors,

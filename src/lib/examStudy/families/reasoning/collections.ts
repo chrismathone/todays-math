@@ -66,6 +66,7 @@ function compile(source: Sources) {
     ...source.m3WrittenPhase2NinthAlgebraFamilies,
     ...source.m3WrittenPhase2NinthMediumFamilies,
     ...source.m3WrittenPhase2NinthQuadraticFamilies,
+    ...source.m3WrittenPhase2NinthStatsFamilies,
     ...source.m3ReachFamilies,
     ...source.m3RangeFamilies,
     ...source.m3LayersFamilies,
