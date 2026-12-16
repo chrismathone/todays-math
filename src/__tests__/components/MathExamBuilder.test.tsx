@@ -167,7 +167,7 @@ it("uses engine availability and saves an applied textbook condition with its ot
   );
 
   fireEvent.click(screen.getByRole("button", { name: "조건 저장" }));
-  fireEvent.click(screen.getByRole("button", { name: "저장", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: /^저장$/ }));
   expect(save).toHaveBeenCalledWith({
     v: 1,
     name: "새 시험지",
