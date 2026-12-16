@@ -1,0 +1,344 @@
+[
+  {
+    "seed": 1,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4
+    },
+    "digest": "bff06184dfd47d02d2674c45b52ec34163c8ea608dca109d165c2951d2585591",
+    "counts": {
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 4,
+      "reasoning-m1-stock-division-swapped-or-doubled": 3,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lesson-lower-signed-reciprocal"
+    ]
+  },
+  {
+    "seed": 1,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4b8974c73cccf1c25aeb84afa1ec04120f204918f9c2b659c1cb97b6b0b990de",
+    "counts": {
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 4,
+      "reasoning-m1-stock-division-swapped-or-doubled": 3,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lesson-lower-signed-reciprocal"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4
+    },
+    "digest": "19791b4dbd15e6b914434de1f09d63d6820be0e3338cd64f4a5465008576effc",
+    "counts": {
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 4,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3,
+      "reasoning-m1-stock-division-swapped-or-doubled": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning-m1-stock-division-swapped-or-doubled"
+    ]
+  },
+  {
+    "seed": 18,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "248e1dc8904d0113f54d750f5c4916a1522e3f0034d4cc9874b7df8644f60d41",
+    "counts": {
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 4,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3,
+      "reasoning-m1-stock-division-swapped-or-doubled": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning-m1-stock-division-swapped-or-doubled"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4
+    },
+    "digest": "ff742c56bfcdaa918484ab7ca04dd05ab47410ebe98e89f011f653d8001b7bc4",
+    "counts": {
+      "reasoning-m1-lesson-lower-signed-reciprocal": 4,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3,
+      "reasoning-m1-stock-division-swapped-or-doubled": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-stock-division-swapped-or-doubled"
+    ]
+  },
+  {
+    "seed": 79,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "3c81b3bb9760ac45191d01963084ab0b031069f8f4c14070496a5ab73550f174",
+    "counts": {
+      "reasoning-m1-lesson-lower-signed-reciprocal": 4,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3,
+      "reasoning-m1-stock-division-swapped-or-doubled": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-stock-division-swapped-or-doubled"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4
+    },
+    "digest": "81d6c2bd3ad3cb622fdb7de509f7a6009e247eb6d44add82c59cf92147dee981",
+    "counts": {
+      "reasoning-m1-stock-division-swapped-or-doubled": 4,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-lesson-lower-signed-reciprocal"
+    ]
+  },
+  {
+    "seed": 3,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "111b6fbcbe7ef0d3cbdb61b2f4c190bc0c05b821c117893788f53f3bf99a7d4e",
+    "counts": {
+      "reasoning-m1-stock-division-swapped-or-doubled": 4,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-lesson-lower-signed-reciprocal"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4
+    },
+    "digest": "f9211bdf12de2e8c6782fe40beb29350b959f6cdd773fb9db39617d16f3b566b",
+    "counts": {
+      "reasoning-m1-stock-division-swapped-or-doubled": 4,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-lesson-lower-signed-reciprocal"
+    ]
+  },
+  {
+    "seed": 37,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "c9cf237a9814b33e221ffa031991e5343a3d3703f04549e6921df2324134463f",
+    "counts": {
+      "reasoning-m1-stock-division-swapped-or-doubled": 4,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers",
+      "reasoning-m1-lesson-lower-signed-reciprocal"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": false,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4
+    },
+    "digest": "aa131f00db0bda25e7741516a2b2b63cbf5e2cb288de023597993e7741965400",
+    "counts": {
+      "reasoning-m1-stock-division-swapped-or-doubled": 4,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers"
+    ]
+  },
+  {
+    "seed": 102,
+    "balanced": true,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-lesson-lower-signed-reciprocal",
+        "reasoning-m1-lower-rational-division-input-relative-multipliers",
+        "reasoning-m1-stock-division-swapped-or-doubled"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "심화하",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "041990baeb13c3cf63997f0c6d842a7f296f7f7cf98a12dfabb9ca5250ab8c9e",
+    "counts": {
+      "reasoning-m1-stock-division-swapped-or-doubled": 4,
+      "reasoning-m1-lesson-lower-signed-reciprocal": 3,
+      "reasoning-m1-lower-rational-division-input-relative-multipliers": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-stock-division-swapped-or-doubled",
+      "reasoning-m1-lesson-lower-signed-reciprocal",
+      "reasoning-m1-lower-rational-division-input-relative-multipliers"
+    ]
+  }
+]

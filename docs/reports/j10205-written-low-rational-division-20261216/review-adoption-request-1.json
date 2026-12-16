@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 7,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-lower-rational-division-input-relative-multipliers"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "7c758ef9cd0d965712da5b6da57c14280ca3e6e7915880cfa88def1561d5daca",
+  "itemIds": [
+    "exam-study:ab3221743a0033aabf11dfb6b531ea10"
+  ]
+}
