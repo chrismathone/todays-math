@@ -5,6 +5,7 @@ import { segmentCrossings } from "./m2Phase2Written/segmentCrossings";
 
 export { m2ContextFamilies } from "./m2Context";
 export { m1ReachFamilies } from "./m1Reach";
+export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m2ReachFamilies } from "./m2Reach";
 export { m2GraphsFamilies } from "./m2Graphs";
 export { m2FunctionsFamilies } from "./m2Functions";

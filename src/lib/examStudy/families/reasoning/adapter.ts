@@ -124,8 +124,16 @@ function interleave(cases: readonly ReasoningCase[]) {
 export function createReasoningFamily(
   author: ReasoningFamily,
 ): ExamStudyFamily {
-  const { id, grade, section, title, difficulty, solve, methodEvidence } =
-    author;
+  const {
+    id,
+    grade,
+    section,
+    title,
+    difficulty,
+    solve,
+    methodEvidence,
+    prerequisites,
+  } = author;
   if (!REASONING_DIFFICULTIES.includes(difficulty))
     throw new Error(`${id} 서술형 대상 난도가 아닙니다.`);
   if (
@@ -269,12 +277,17 @@ export function createReasoningFamily(
       directSelectionOnly: true,
       recipeScopedVersion: true,
     }),
-    version: `1-${sha256({ id, grade, section, title, difficulty, insight, cases }).slice(0, 12)}`,
+    version: `1-${sha256({ id, grade, section, title, difficulty, insight, cases, ...(prerequisites?.length && { prerequisites }) }).slice(0, 12)}`,
     title,
     course: grade,
     unitIds: [`${grade}|${section}`],
     unitSections: [section],
     source: "authored",
+    ...(prerequisites?.length && {
+      instructional: {
+        conceptLinks: prerequisites.map((id) => ({ id, role: "prerequisite" })),
+      },
+    }),
     fulfills: [],
     formats: ["서술형"],
     difficulties: [difficulty],

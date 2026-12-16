@@ -993,6 +993,13 @@ export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m1-reach-exchanged-equation": ["m1-03-04-c4", "m1-03-04-c7"],
 };
 
+const m1WrittenPhase2Anchors = {
+  "reasoning-m1-phase2-equal-pairs": ["m1-03-04-c4", "m1-03-04-c7"],
+  "reasoning-m1-phase2-nested-distances": ["m1-03-04-c4", "m1-03-04-c5"],
+  "reasoning-m1-phase2-overlapping-marks": ["m1-04-04-c2", "m1-04-04-c3"],
+  "reasoning-m1-phase2-crossed-readings": ["m1-04-04-c3", "m1-04-04-c7"],
+};
+
 export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-reach-covered-digits": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
   "reasoning-g4-reach-closest-cards": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
@@ -1120,6 +1127,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g5ReachAnchors,
     ...g4ReachAnchors,
     ...m1ReachAnchors,
+    ...m1WrittenPhase2Anchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,

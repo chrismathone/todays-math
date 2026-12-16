@@ -13,6 +13,7 @@ function compile(source: Sources) {
     ...source.g5ReachFamilies,
     ...source.g4ReachFamilies,
     ...source.m1ReachFamilies,
+    ...source.m1WrittenPhase2Families,
     ...source.g3ReachFamilies,
     ...source.m2ReachFamilies,
     ...source.m3CyclicFamilies,
