@@ -1,0 +1,56 @@
+{
+  "representatives": [
+    {
+      "familyId": "mcq:중1:eliminate-a-shared-term-for-a-universal-equality",
+      "answer": 20,
+      "k": 4,
+      "n": 16,
+      "withoutFirst": [
+        13,
+        -4,
+        0
+      ],
+      "withoutSecond": [
+        12,
+        -3,
+        0
+      ],
+      "withOnlyCZero": [
+        5,
+        28
+      ]
+    },
+    {
+      "familyId": "mcq:중1:maximum-gap-hidden-by-three-quotient-records",
+      "answer": 9,
+      "maximizingPair": [
+        5,
+        14
+      ],
+      "omittedShiftGapAndPair": [
+        [
+          0,
+          12,
+          15,
+          27
+        ],
+        [
+          8,
+          17,
+          28,
+          45
+        ],
+        [
+          18,
+          14,
+          23,
+          37
+        ]
+      ]
+    }
+  ],
+  "allOrdinaryAndBalancedTrials": {
+    "quotients": 181,
+    "elimination": 179
+  }
+}
