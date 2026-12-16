@@ -1,14 +1,11 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import {
   BLANK_SECTIONS,
   CONCEPT_BLANK_GRADES,
 } from "@/lib/concept-blank/sections";
-import e3 from "./scripts/e3.json";
-import e4 from "./scripts/e4.json";
-import e5 from "./scripts/e5.json";
-import e6 from "./scripts/e6.json";
-import m1 from "./scripts/m1.json";
-import m2 from "./scripts/m2.json";
-import m3 from "./scripts/m3.json";
+import index from "./scripts/index.generated.json";
 import { applyRoleMentions } from "./scripts/roleMentions";
 import type {
   ConceptTeachingScript,
@@ -32,17 +29,75 @@ export type {
   ConceptScriptTurn,
 } from "./scripts/types";
 
-/** Committed, editable teaching manuscripts. No authoring, bank assembly or AI at runtime. */
-const scripts = [e3, e4, e5, e6, m1, m2, m3].flat() as ConceptTeachingScript[];
-const bySection = new Map(scripts.map((script) => [script.sectionKey, script]));
-if (bySection.size !== scripts.length)
+const bySection = new Map(index.map((entry) => [entry.sectionKey, entry]));
+if (bySection.size !== index.length)
   throw new Error("개념 수업 대본의 소단원 열쇠가 중복되었습니다.");
 
-/** A detached manuscript; callers may adapt it without modifying the shared source. */
-export function conceptScriptFor(
+const filesByGrade = new Map([
+  ["초3", "e3.json"],
+  ["초4", "e4.json"],
+  ["초5", "e5.json"],
+  ["초6", "e6.json"],
+  ["중1", "m1.json"],
+  ["중2", "m2.json"],
+  ["중3", "m3.json"],
+]);
+// The two quick-create routes trace these files explicitly in next.config.ts.
+const manuscriptRoot = join(
+  /* turbopackIgnore: true */ process.cwd(),
+  "src/lib/textbook/scripts",
+);
+const manuscripts = new Map<
+  string,
+  Promise<ReadonlyMap<string, ConceptTeachingScript>>
+>();
+
+function readManuscripts(grade: string, file: string) {
+  const cached = manuscripts.get(grade);
+  if (cached) return cached;
+  const reading = readFile(
+    join(/* turbopackIgnore: true */ manuscriptRoot, file),
+    "utf8",
+  )
+    .then((text) => {
+      const scripts = JSON.parse(text) as ConceptTeachingScript[];
+      const sections = new Map<string, ConceptTeachingScript>();
+      for (const script of scripts) {
+        if (
+          script.grade !== grade ||
+          !script.sectionKey.startsWith(`${grade}::`)
+        )
+          throw new Error(
+            `개념 수업 대본의 학년이 다릅니다: ${script.sectionKey}`,
+          );
+        if (sections.has(script.sectionKey))
+          throw new Error("개념 수업 대본의 소단원 열쇠가 중복되었습니다.");
+        sections.set(script.sectionKey, script);
+      }
+      return sections;
+    })
+    .catch((error: unknown) => {
+      manuscripts.delete(grade);
+      throw error;
+    });
+  manuscripts.set(grade, reading);
+  return reading;
+}
+
+export function conceptScriptConceptIds(
   sectionKey: string,
-): ConceptTeachingScript | undefined {
-  const script = bySection.get(sectionKey);
+): readonly string[] | undefined {
+  return bySection.get(sectionKey)?.conceptIds;
+}
+
+/** A detached manuscript; callers may adapt it without modifying the shared source. */
+export async function conceptScriptFor(
+  sectionKey: string,
+): Promise<ConceptTeachingScript | undefined> {
+  const grade = sectionKey.split("::", 1)[0];
+  const file = filesByGrade.get(grade);
+  if (!file) return undefined;
+  const script = (await readManuscripts(grade, file)).get(sectionKey);
   return script ? structuredClone(script) : undefined;
 }
 
@@ -55,11 +110,11 @@ export type ConceptScriptCastNames = { student1?: string; student2?: string };
  * Names are never searched for as text, math is untouched, and "선생님" stays a role word.
  * Do not apply this to dialogue that is already stored in a book.
  */
-export function conceptScriptForCast(
+export async function conceptScriptForCast(
   sectionKey: string,
   names: ConceptScriptCastNames,
-): ConceptTeachingScript | undefined {
-  const script = conceptScriptFor(sectionKey);
+): Promise<ConceptTeachingScript | undefined> {
+  const script = await conceptScriptFor(sectionKey);
   if (!script) return undefined;
   for (const turn of script.dialogue) {
     if (!turn.roleMentions) continue;
@@ -105,7 +160,7 @@ export function conceptScriptCoverage(): ConceptScriptCoverage {
 export function conceptScriptSemesterCoverage(): ConceptScriptSemesterCoverage {
   return CONCEPT_BLANK_GRADES.flatMap((grade) =>
     ([1, 2] as const).map((semester) => {
-      const found = scripts.filter(
+      const found = index.filter(
         (script) => script.grade === grade && script.semester === semester,
       );
       return {
@@ -123,7 +178,7 @@ export function conceptScriptSectionKeys(
   grade: string,
   semester: 1 | 2,
 ): string[] {
-  return scripts
+  return index
     .filter((script) => script.grade === grade && script.semester === semester)
     .map((script) => script.sectionKey);
 }

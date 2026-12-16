@@ -76,7 +76,7 @@ describe.skipIf(process.env.TEXTBOOK_BANK_ACTIVITY_PDF_QA !== "1")(
         section.title = sectionKey.split("::")[2];
         section.templateKey = "auto-lesson";
         section.startPolicy = "continue";
-        section.blocks = additionalConceptActivities({
+        section.blocks = await additionalConceptActivities({
           entries,
           sectionKey,
           conceptKey: `${name}.concept`,

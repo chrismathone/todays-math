@@ -1,0 +1,245 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`preserves preview, creation and fallback recovery output across all grades 1`] = `
+[
+  {
+    "creation": {
+      "dialogue": "d70cf114def69a8aa31d428ac07a64f971828d16abe8349e20a12176c897f949",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "a028bc29a7e67c9202206d519f58c66ebfc106e729f0a6d7a19bd759d9f82f6f",
+      "questions": "75429c7c4bfbd84db3659490f6b73b8b92e0a2ce6a5b28c8614109d8cefe9458",
+    },
+    "grade": "초3",
+    "preview": {
+      "dialogue": "d70cf114def69a8aa31d428ac07a64f971828d16abe8349e20a12176c897f949",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "a028bc29a7e67c9202206d519f58c66ebfc106e729f0a6d7a19bd759d9f82f6f",
+      "questions": "75429c7c4bfbd84db3659490f6b73b8b92e0a2ce6a5b28c8614109d8cefe9458",
+    },
+  },
+  {
+    "creation": {
+      "dialogue": "5eeaf7667d735ebc1108d9b24e62881b9d7272897bab88a421eecc8e36ce1322",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "5b98a31e3d934810b976490f685f39ff67b1667ef38a64c3dbda86bb94c7d4a9",
+      "questions": "5ed1bcd2d67bfa00a9668223d1aa24930ac5e1137a8850feb1ced038565246b9",
+    },
+    "grade": "초4",
+    "preview": {
+      "dialogue": "5eeaf7667d735ebc1108d9b24e62881b9d7272897bab88a421eecc8e36ce1322",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "5b98a31e3d934810b976490f685f39ff67b1667ef38a64c3dbda86bb94c7d4a9",
+      "questions": "5ed1bcd2d67bfa00a9668223d1aa24930ac5e1137a8850feb1ced038565246b9",
+    },
+  },
+  {
+    "creation": {
+      "dialogue": "3515e60819b7de05c7764b83bf08d00fcdf84f78819764ac101d1814c7a446d7",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "6d8884f8b8feae5df40f597986ec7a2474233cd74bf4b555029e410ed9508e41",
+      "questions": "b59f7983d066a7e3e3deb0a22e34f4c7c53fa94912997b6b0cb420681191b8e6",
+    },
+    "grade": "초5",
+    "preview": {
+      "dialogue": "3515e60819b7de05c7764b83bf08d00fcdf84f78819764ac101d1814c7a446d7",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "6d8884f8b8feae5df40f597986ec7a2474233cd74bf4b555029e410ed9508e41",
+      "questions": "b59f7983d066a7e3e3deb0a22e34f4c7c53fa94912997b6b0cb420681191b8e6",
+    },
+  },
+  {
+    "creation": {
+      "dialogue": "b838ad651f6eacec7dfc0fe2f2fdc856d135ec80a1faf79632e1641d44144943",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "d22adf743b62f6a94aaea0dacba4e48b8a84da8c92cae5095b9a463add22da13",
+      "questions": "548334a79a5d2585055c8661cc579be05cd9f498c787d7c516dba94fd14bcae1",
+    },
+    "grade": "초6",
+    "preview": {
+      "dialogue": "b838ad651f6eacec7dfc0fe2f2fdc856d135ec80a1faf79632e1641d44144943",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "d22adf743b62f6a94aaea0dacba4e48b8a84da8c92cae5095b9a463add22da13",
+      "questions": "548334a79a5d2585055c8661cc579be05cd9f498c787d7c516dba94fd14bcae1",
+    },
+  },
+  {
+    "creation": {
+      "dialogue": "d5811506d206d43384ff33e3f9d8c0bd2a1a9a6943cc5f246bdf4c1b9553ea03",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "ef17e67a645d12b18b4d0766c9e77772900db1648af710536da4603e12ec61b0",
+      "questions": "5b85a2dbce3b8a4d8efb606d53bac9a4a2b1746975bbe7e24f14a9562868273f",
+    },
+    "grade": "중1",
+    "preview": {
+      "dialogue": "d5811506d206d43384ff33e3f9d8c0bd2a1a9a6943cc5f246bdf4c1b9553ea03",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "ef17e67a645d12b18b4d0766c9e77772900db1648af710536da4603e12ec61b0",
+      "questions": "5b85a2dbce3b8a4d8efb606d53bac9a4a2b1746975bbe7e24f14a9562868273f",
+    },
+  },
+  {
+    "creation": {
+      "dialogue": "196bc0a7525f5c81554961f5116cfa24e99243bdb36609d3579c325344e5a82d",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "f4d79bb151c5f251e8c4d2d1a99d25cf6cbdfe71049dbe8f534be252fe9ad8bf",
+      "questions": "872cc34a23df4ef8fab910264892af60e657c2672bfa7ffdee2f9f40863a7cd8",
+    },
+    "grade": "중2",
+    "preview": {
+      "dialogue": "196bc0a7525f5c81554961f5116cfa24e99243bdb36609d3579c325344e5a82d",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "f4d79bb151c5f251e8c4d2d1a99d25cf6cbdfe71049dbe8f534be252fe9ad8bf",
+      "questions": "872cc34a23df4ef8fab910264892af60e657c2672bfa7ffdee2f9f40863a7cd8",
+    },
+  },
+  {
+    "creation": {
+      "dialogue": "e9a7e86b0b3854d3eacdbc277a0ea402f242669ec2cc83d50bfce4a6636710c0",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "f6bd24fb9ad2c8670560c7266ecf891ab69ce1e8dfa6e69fcc93d1b2f534ccaa",
+      "questions": "98a61b2154b57a683f352d4d28be4ee1b8c26b326aae7fc0542c9e0a9d4ae0bd",
+    },
+    "grade": "중3",
+    "preview": {
+      "dialogue": "e9a7e86b0b3854d3eacdbc277a0ea402f242669ec2cc83d50bfce4a6636710c0",
+      "figures": "2ffd79512181d313079e3d4136d74f7728fd63c69f94e9a2435403d782c561e9",
+      "pages": "f6bd24fb9ad2c8670560c7266ecf891ab69ce1e8dfa6e69fcc93d1b2f534ccaa",
+      "questions": "98a61b2154b57a683f352d4d28be4ee1b8c26b326aae7fc0542c9e0a9d4ae0bd",
+    },
+  },
+]
+`;
+
+exports[`preserves preview, creation and fallback recovery output across all grades 2`] = `
+{
+  "coverage": {
+    "coveragePercent": 100,
+    "coveredSections": 360,
+    "grades": [
+      {
+        "coveredSections": 56,
+        "grade": "초3",
+        "totalSections": 56,
+      },
+      {
+        "coveredSections": 62,
+        "grade": "초4",
+        "totalSections": 62,
+      },
+      {
+        "coveredSections": 56,
+        "grade": "초5",
+        "totalSections": 56,
+      },
+      {
+        "coveredSections": 56,
+        "grade": "초6",
+        "totalSections": 56,
+      },
+      {
+        "coveredSections": 52,
+        "grade": "중1",
+        "totalSections": 52,
+      },
+      {
+        "coveredSections": 56,
+        "grade": "중2",
+        "totalSections": 56,
+      },
+      {
+        "coveredSections": 22,
+        "grade": "중3",
+        "totalSections": 22,
+      },
+    ],
+    "missingSectionKeys": [],
+    "totalSections": 360,
+  },
+  "semesters": [
+    {
+      "concepts": 108,
+      "grade": "초3",
+      "sections": 31,
+      "semester": 1,
+    },
+    {
+      "concepts": 86,
+      "grade": "초3",
+      "sections": 25,
+      "semester": 2,
+    },
+    {
+      "concepts": 69,
+      "grade": "초4",
+      "sections": 32,
+      "semester": 1,
+    },
+    {
+      "concepts": 76,
+      "grade": "초4",
+      "sections": 30,
+      "semester": 2,
+    },
+    {
+      "concepts": 88,
+      "grade": "초5",
+      "sections": 26,
+      "semester": 1,
+    },
+    {
+      "concepts": 109,
+      "grade": "초5",
+      "sections": 30,
+      "semester": 2,
+    },
+    {
+      "concepts": 95,
+      "grade": "초6",
+      "sections": 27,
+      "semester": 1,
+    },
+    {
+      "concepts": 101,
+      "grade": "초6",
+      "sections": 29,
+      "semester": 2,
+    },
+    {
+      "concepts": 182,
+      "grade": "중1",
+      "sections": 28,
+      "semester": 1,
+    },
+    {
+      "concepts": 180,
+      "grade": "중1",
+      "sections": 24,
+      "semester": 2,
+    },
+    {
+      "concepts": 201,
+      "grade": "중2",
+      "sections": 33,
+      "semester": 1,
+    },
+    {
+      "concepts": 185,
+      "grade": "중2",
+      "sections": 23,
+      "semester": 2,
+    },
+    {
+      "concepts": 99,
+      "grade": "중3",
+      "sections": 12,
+      "semester": 1,
+    },
+    {
+      "concepts": 78,
+      "grade": "중3",
+      "sections": 10,
+      "semester": 2,
+    },
+  ],
+}
+`;

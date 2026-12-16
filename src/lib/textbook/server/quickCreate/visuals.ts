@@ -28,7 +28,7 @@ export function freezeDialogueTurn(
   };
 }
 
-/** Static scripts and validated bundled assets; new creation is the only casting boundary. */
+/** Authored scripts and validated bundled assets; new creation is the casting boundary. */
 export const prepareQuickCreateVisuals: NonNullable<
   QuickCreateDependencies["prepareVisuals"]
 > = async (tx, input) => {
@@ -54,10 +54,10 @@ export const prepareQuickCreateVisuals: NonNullable<
   return {
     assetIds: library.assets.map((asset) => asset.assetId),
     cast: library.cast,
-    dialogueForSection(sectionKey) {
+    async dialogueForSection(sectionKey) {
       const { cast } = library;
       if (!cast) throw invalid("개념 대화의 인물 그림을 읽지 못했습니다.");
-      const script = conceptScriptForCast(sectionKey, {
+      const script = await conceptScriptForCast(sectionKey, {
         student1: cast.student1.name,
         student2: cast.student2.name,
       });
