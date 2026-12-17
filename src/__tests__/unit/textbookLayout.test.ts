@@ -12,6 +12,7 @@ import {
 import { createTextbookRenderModel } from "@/lib/textbook/render/model";
 import {
   recallPieces,
+  renderTextbookLabel,
   renderTextbookMarkdown,
 } from "@/lib/textbook/render/markdown";
 import { textbookFixture } from "../helpers/textbookFixture";
@@ -270,5 +271,86 @@ describe("measured semantic textbook pagination", () => {
       "sentences",
     );
     expect(JSON.stringify(pieces)).not.toContain("공약수라고 한다.");
+  });
+  it("reads two touching inline formulas as the bank pages do", () => {
+    // remark-math reads `$10$$x$` as one formula «10$$x», which KaTeX refuses (10차 — the fill and
+    // publish stopped on such bank texts). The bank pages space them apart (`canonicalizeMathSpans`).
+    for (const [glued, spaced] of [
+      [
+        "$10$$x$와 $x$의 소수 부분이 같아서 $10$$x$에서 $x$를 빼면 없어진다",
+        "$10$ $x$와 $x$의 소수 부분이 같아서 $10$ $x$에서 $x$를 빼면 없어진다",
+      ],
+      ["$\\overline{BD}\\,^{2}$$=7^{2}$", "$\\overline{BD}\\,^{2}$ $=7^{2}$"],
+      ["$(k+2k)$$+\\square ~(k+1)$", "$(k+2k)$ $+\\square ~(k+1)$"],
+      ["| 1 | $2$$a$ |\n|---|---|", "| 1 | $2$ $a$ |\n|---|---|"],
+    ])
+      expect(renderTextbookMarkdown(glued)).toBe(
+        renderTextbookMarkdown(spaced),
+      );
+    // HWP-converted `\mathrm{\left\{ }` keeps its `\left` inside a group KaTeX closes first. The bank
+    // pages draw it sized once the wrapper is gone, and with plain braces when the pair is split.
+    expect(
+      renderTextbookMarkdown(
+        "$\\mathrm{\\left\\{ }\\frac{1}{2}\\times 4\\mathrm{\\right\\} }=2$",
+      ),
+    ).toBe(
+      renderTextbookMarkdown("$\\left\\{ \\frac{1}{2}\\times 4\\right\\} =2$"),
+    );
+    expect(
+      renderTextbookMarkdown(
+        "$\\mathrm{\\left( }\\frac{1}{2}\\times 4$$\\mathrm{\\right) }=2$",
+      ),
+    ).toBe(renderTextbookMarkdown("$( \\frac{1}{2}\\times 4$ $) =2$"));
+    // A `$` that is not a touching pair still stops the page: nothing is guessed.
+    expect(() => renderTextbookMarkdown("$$a$b$$")).toThrow(
+      /KaTeX parse error/,
+    );
+  });
+
+  it("re-reads touching formulas only in a text that stops, and only inside those formulas", () => {
+    // A text that renders keeps its bytes, even with a `$` inside one of its formulas.
+    const kept = renderTextbookMarkdown("$$\\$5$$ 그리고 $$A$$$B$");
+    expect(kept.match(/data-textbook-math/g)).toHaveLength(1);
+    expect(kept).toContain(" 그리고 $$A$$$B$</p>");
+    // Code beside a re-read formula keeps its bytes.
+    for (const [glued, spaced] of [
+      ["`$a$$b$` 와 $10$$x$", "`$a$$b$` 와 $10$ $x$"],
+      ["```\n$a$$b$\n```\n\n$10$$x$", "```\n$a$$b$\n```\n\n$10$ $x$"],
+    ]) {
+      const html = renderTextbookMarkdown(glued);
+      expect(html).toContain("<code>$a$$b$</code>");
+      expect(html).toBe(renderTextbookMarkdown(spaced));
+    }
+    // Labels read touching formulas as their Markdown does.
+    expect(renderTextbookLabel("$10$$x$의 값")).toBe(
+      renderTextbookLabel("$10$ $x$의 값"),
+    );
+    expect(renderTextbookLabel("$$\\$5$$ 그리고 $$A$$$B$")).toContain(
+      " 그리고 $$A$$$B$",
+    );
+  });
+
+  it("draws an unwrapped `\\left` pair sized before it drops one, counting arrows as arrows", () => {
+    expect(
+      renderTextbookMarkdown(
+        "$\\mathrm{\\left\\{ } a \\rightarrow b \\right.$",
+      ),
+    ).toBe(renderTextbookMarkdown("$\\left\\{ a \\rightarrow b \\right.$"));
+    expect(
+      renderTextbookMarkdown("$\\mathrm{\\left( } a \\rightarrow b$"),
+    ).toBe(renderTextbookMarkdown("$( a \\rightarrow b$"));
+    // `\left.` · `\right.` are invisible fences: dropping the command drops its `.` too.
+    expect(renderTextbookMarkdown("$\\left. x$")).toBe(
+      renderTextbookMarkdown("$x$"),
+    );
+    expect(
+      renderTextbookMarkdown(
+        "$\\left. x \\right|_{0}^{1} \\leftarrow \\left( y$",
+      ),
+    ).toBe(renderTextbookMarkdown("$x |_{0}^{1} \\leftarrow ( y$"));
+    // A repair that still fails reports the formula's own error.
+    expect(() => renderTextbookMarkdown("$\\mathrm{\\left( } x^{$")).toThrow(
+      "Expected '\\right', got 'EOF' at position 16",
+    );
   });
 });

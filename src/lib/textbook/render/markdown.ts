@@ -3,6 +3,7 @@ import remarkParse from "remark-parse";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import { unified } from "unified";
+import { separateAdjacentMathSpans } from "@/lib/math/segments";
 import { repeatingDigitsToDots } from "@/lib/math/textPreprocess";
 
 export const escapeHtml = (text: string): string =>
@@ -50,7 +51,60 @@ function breakNestedArithmetic(tex: string): string {
   });
 }
 
+/** `\left` · `\right` 가 같은 `{…}` 묶음 안에서 짝을 못 찾는가(`\leftarrow` 같은 명령은 세지 않는다). */
+export function unpairedLeftRight(tex: string): boolean {
+  const open: number[] = [0];
+  for (let i = 0; i < tex.length; i++) {
+    const command = /^\\(left|right)(?![a-zA-Z])/.exec(tex.slice(i, i + 7));
+    if (command) {
+      if (command[1] === "left") open[open.length - 1]++;
+      else if (open[open.length - 1]-- === 0) return true;
+      i += command[0].length - 1;
+    } else if (tex[i] === "\\") i++;
+    else if (tex[i] === "{") open.push(0);
+    else if (tex[i] === "}" && open.length > 1 && open.pop() !== 0) return true;
+  }
+  return open.some((count) => count !== 0);
+}
+
+/**
+ * KaTeX 가 거절한 수식만 은행 지면 · 화면이 그리는 꼴로 다시 읽는다 — 오늘 그려지는 수식의 바이트는 그대로다.
+ * 한글 문서 변환이 남긴 `\mathrm{\left\{ }` 는 `\left` 를 KaTeX 가 먼저 닫는 묶음 안에 두어 멈췄다(10차 —
+ * 운영 은행 풀이 2글). 껍질만 벗겨 크기 괄호로 그려 보고, 그래도 짝이 어긋나 거절되면 은행 전처리의 마지막
+ * 안전망처럼 평범한 괄호로 둔다. 짝은 `\leftarrow` · `\rightarrow` 를 세지 않고 센다(은행 안전망은 센다).
+ * 고친 수식도 거절되면 원래 수식의 오류를 던진다.
+ */
 function renderMath(tex: string, displayMode: boolean): string {
+  try {
+    return renderKatex(tex, displayMode);
+  } catch (error) {
+    if (!(error instanceof katex.ParseError)) throw error;
+    const unwrapped = tex.replace(
+      /\\mathrm\{\s*(\\(?:left|right)(?![a-zA-Z])\s*(?:\\[{}|]|\\[a-zA-Z]+|[()[\]|./<>]))\s*\}/g,
+      "$1",
+    );
+    let refused: unknown = error;
+    if (unwrapped !== tex)
+      try {
+        return renderKatex(unwrapped, displayMode);
+      } catch (next) {
+        refused = next;
+      }
+    if (refused instanceof katex.ParseError && unpairedLeftRight(unwrapped))
+      try {
+        return renderKatex(
+          // `\left.` · `\right.` 의 `.` 은 보이지 않는 괄호다 — 명령과 함께 걷는다.
+          unwrapped.replace(/\\(?:left|right)(?![a-zA-Z])(?:\s*\.)?/g, ""),
+          displayMode,
+        );
+      } catch {
+        // The formula's own error says where the manuscript is wrong.
+      }
+    throw error;
+  }
+}
+
+function renderKatex(tex: string, displayMode: boolean): string {
   if (
     /\\(?:href|url|includegraphics|html\w*|def|gdef|newcommand|renewcommand)\b/.test(
       tex,
@@ -78,23 +132,28 @@ function renderMath(tex: string, displayMode: boolean): string {
 
 /** A plain-text label with mathematical notation; all non-math bytes stay escaped text. */
 export function renderTextbookLabel(label: string): string {
-  const root = parser.parse(label) as unknown as MarkdownNode;
-  const math: MarkdownNode[] = [];
-  const visit = (node: MarkdownNode) => {
-    if (node.type === "inlineMath" || node.type === "math") math.push(node);
-    else node.children?.forEach(visit);
-  };
-  visit(root);
-  let at = 0,
-    html = "";
-  for (const node of math) {
-    const position = node.position!;
-    html +=
-      escapeHtml(label.slice(at, position.start.offset)) +
-      renderMath(node.value ?? "", false);
-    at = position.end.offset;
-  }
-  return html + escapeHtml(label.slice(at));
+  return renderRead(
+    label,
+    (root, text) => {
+      const math: MarkdownNode[] = [];
+      const visit = (node: MarkdownNode) => {
+        if (node.type === "inlineMath" || node.type === "math") math.push(node);
+        else node.children?.forEach(visit);
+      };
+      visit(root);
+      let at = 0,
+        html = "";
+      for (const node of math) {
+        const position = node.position!;
+        html +=
+          escapeHtml(text.slice(at, position.start.offset)) +
+          renderMath(node.value ?? "", false);
+        at = position.end.offset;
+      }
+      return html + escapeHtml(text.slice(at));
+    },
+    () => false,
+  );
 }
 
 /** Keep paragraphs, formulas, tables and fenced code intact; long lists can cross pages. */
@@ -143,6 +202,64 @@ export function splitRecallMarkdown(source: string): string[] {
     else parts.push(part);
   }
   return parts;
+}
+
+/**
+ * 붙은 두 수식 `$A$$B$` 를 remark-math 는 수식 하나 «A$$B» 로 읽고 KaTeX 는 수식 모드의 `$` 를 거절한다
+ * (채움 · 발행이 그 글에서 멈췄다 — 10차). 은행 지면 · 화면은 두 수식 사이를 한 칸 띄워 그린다
+ * (`canonicalizeMathSpans`). 그렇게 읽혀 거절된 수식의 자리 안에서만 같은 자리를 띄운 글을 돌려준다 — 다시
+ * 읽을 것이 없으면 `undefined`. 수식 밖의 글(코드 · 표)과 그려지는 수식은 한 바이트도 바꾸지 않는다.
+ */
+export function rereadAdjacentMath(
+  markdown: string,
+  root = parser.parse(markdown) as unknown as MarkdownNode,
+  displayOf: (node: MarkdownNode) => boolean = (node) => node.type === "math",
+): string | undefined {
+  let reread = "",
+    at = 0;
+  const visit = (node: MarkdownNode) => {
+    if (node.type !== "inlineMath" && node.type !== "math") {
+      node.children?.forEach(visit);
+      return;
+    }
+    if (!(node.value ?? "").includes("$")) return;
+    try {
+      renderMath(node.value ?? "", displayOf(node));
+      return;
+    } catch {
+      const { start, end } = node.position!;
+      reread +=
+        markdown.slice(at, start.offset) +
+        separateAdjacentMathSpans(markdown.slice(start.offset, end.offset));
+      at = end.offset;
+    }
+  };
+  visit(root);
+  reread += markdown.slice(at);
+  return reread === markdown ? undefined : reread;
+}
+
+/**
+ * 교재가 읽는 마크다운 나무로 그린다. 원래 나무를 먼저 그리고, 던질 때만 붙은 수식을 띄워 다시 읽는다 —
+ * 오늘 그려지는 글의 바이트는 구조로 바뀌지 않는다. 다시 읽은 글도 던지면 원래 글의 오류를 던진다.
+ */
+function renderRead(
+  markdown: string,
+  render: (root: MarkdownNode, markdown: string) => string,
+  displayOf?: (node: MarkdownNode) => boolean,
+): string {
+  const root = parser.parse(markdown) as unknown as MarkdownNode;
+  try {
+    return render(root, markdown);
+  } catch (error) {
+    const reread = rereadAdjacentMath(markdown, root, displayOf);
+    if (reread === undefined) throw error;
+    try {
+      return render(parser.parse(reread) as unknown as MarkdownNode, reread);
+    } catch {
+      throw error;
+    }
+  }
 }
 
 /** A shared semantic Markdown renderer with no raw HTML, URL fetches or user-trusted KaTeX commands. */
@@ -205,7 +322,7 @@ export function renderTextbookMarkdown(markdown: string): string {
         throw new Error(`지원하지 않는 Markdown 요소: ${node.type}`);
     }
   };
-  return render(parser.parse(markdown) as unknown as MarkdownNode);
+  return renderRead(markdown, render);
 }
 
 export type RecallPiece =

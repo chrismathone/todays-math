@@ -914,3 +914,6 @@ elem-specs.json
 /docs/qa/impeccable-audit-2026-10-05.evidence.json
 /docs/qa/impeccable-contrast-2026-10-05.evidence.json
 /docs/qa/impeccable-performance-browser-2026-10-05.json
+
+# QA 산출물(검사 도구 · 통합 시험)
+/output/
