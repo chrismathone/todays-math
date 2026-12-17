@@ -95,6 +95,19 @@ export function fitMeasuredExercises(input: {
   groups: readonly ExerciseFillGroup[];
   limit: number;
   usedKeys: ReadonlySet<string>;
+  /**
+   * Decoded image bytes a group may add, within the renderer's decode budget of one page:
+   * the chunk's page, and the solutions book that decodes every problem figure of the book.
+   * Images the chunk already shows, or an accepted group added, count once.
+   */
+  images?: {
+    pageBytesLeft: number;
+    bookBytesLeft: number;
+    /** Sources the solutions book decodes as well (figures, not the student QR codes). */
+    inBook: (src: string) => boolean;
+    seen: ReadonlySet<string>;
+    of: (group: ExerciseFillGroup) => ReadonlyMap<string, number>;
+  };
 }) {
   const makeLayout = (sections: RenderSection[]) => {
     const result = paginateTextbookSections(
@@ -111,11 +124,29 @@ export function fitMeasuredExercises(input: {
   let left = input.limit;
   const accepted = new Map<string, string[]>();
   const used = new Set(input.usedKeys);
+  const shown = new Set(input.images?.seen);
+  let pageBytesLeft = input.images?.pageBytesLeft ?? Infinity;
+  let bookBytesLeft = input.images?.bookBytesLeft ?? Infinity;
+  let bookImageBytesSpent = 0;
   for (const group of input.groups) {
     const items = group.blocks.flatMap((block) =>
       block.kind === "problem" ? [block.itemId] : [],
     );
-    if (items.length > left || group.keys.some((key) => used.has(key)))
+    const images = [...(input.images?.of(group) ?? [])].filter(
+      ([src]) => !shown.has(src),
+    );
+    const pageBytes = images.reduce((sum, [, size]) => sum + size, 0);
+    const bookBytes = images.reduce(
+      (sum, [src, size]) => sum + (input.images!.inBook(src) ? size : 0),
+      0,
+    );
+    if (
+      items.length > left ||
+      // A group that adds nothing to a budget is never refused by it, even one already spent.
+      (pageBytes > 0 && pageBytes > pageBytesLeft) ||
+      (bookBytes > 0 && bookBytes > bookBytesLeft) ||
+      group.keys.some((key) => used.has(key))
+    )
       continue;
     const previous = accepted.get(group.afterBlockId) ?? [];
     const anchor = previous.at(-1) ?? group.afterBlockId;
@@ -156,11 +187,16 @@ export function fitMeasuredExercises(input: {
     acceptedSections = sections;
     accepted.set(group.afterBlockId, [...previous, ...added]);
     left -= items.length;
+    pageBytesLeft -= pageBytes;
+    bookBytesLeft -= bookBytes;
+    bookImageBytesSpent += bookBytes;
+    images.forEach(([src]) => shown.add(src));
     group.keys.forEach((key) => used.add(key));
   }
   return {
     acceptedBlockIds: [...accepted.values()].flat(),
     baseline,
     usedKeys: used,
+    bookImageBytesSpent,
   };
 }

@@ -105,6 +105,61 @@ describe("whole-page work space when adding approved exercises", () => {
     expect(outcome.baseline.pages).toHaveLength(1);
   });
 
+  it("keeps the decode budget of the page and of the solutions book, counting each image once", () => {
+    const source = textbookFixture(1, 2);
+    const section = createTextbookRenderModel(source, "student").sections[0];
+    const anchor = section.blocks.findLast((block) => block.kind === "problem");
+    if (anchor?.kind !== "problem") throw new Error("Missing practice fixture");
+    const MiB = 2 ** 20;
+    const images: Record<string, [string, number][]> = {
+      "scan-1": [["https://textbook.invalid/assets/x", 40 * MiB]],
+      "scan-2": [["https://textbook.invalid/assets/y", 40 * MiB]],
+      shown: [["https://textbook.invalid/assets/z", 40 * MiB]],
+      plain: [],
+      qr: [["data:image/png;base64,AA", 10 * MiB]],
+    };
+    const groups = Object.keys(images).map((id) => ({
+      sectionKey: section.sectionKey,
+      afterBlockId: anchor.id,
+      keys: [`id:${id}`],
+      blocks: [{ ...anchor, id, itemId: id }],
+    }));
+    const measurements = [
+      ...section.blocks.map((block) => ({ block, heightMm: 30 })),
+      ...groups.flatMap(({ blocks }) =>
+        blocks.map((block) => ({ block, heightMm: 4 })),
+      ),
+    ].map(({ block, heightMm }) => ({
+      blockId: block.id,
+      heightMm,
+      widthMm: blockWidthMm(source.config, block),
+    }));
+    const fit = (pageBytesLeft: number, bookBytesLeft: number) =>
+      fitMeasuredExercises({
+        sections: [section],
+        measurements,
+        config: source.config,
+        options: { firstPhysicalPageIndex: 2 },
+        groups,
+        limit: 10,
+        usedKeys: new Set(),
+        images: {
+          pageBytesLeft,
+          bookBytesLeft,
+          inBook: (src) => !src.startsWith("data:"),
+          seen: new Set(["https://textbook.invalid/assets/z"]),
+          of: (group) => new Map(images[group.blocks[0].id]),
+        },
+      });
+    const roomy = fit(50 * MiB, 50 * MiB);
+    expect(roomy.acceptedBlockIds).toEqual(["scan-1", "shown", "plain", "qr"]);
+    expect(roomy.bookImageBytesSpent).toBe(40 * MiB);
+    // A page or book already past its budget still takes candidates that add no image to it.
+    const spent = fit(-1, -1);
+    expect(spent.acceptedBlockIds).toEqual(["shown", "plain"]);
+    expect(spent.bookImageBytesSpent).toBe(0);
+  });
+
   it("will not fit by narrowing work space, losing a joined heading, or splitting an example pair", () => {
     const joined = { ...placement("heading"), inlineHeading: true as const };
     const original = layout([placement("a"), joined]);

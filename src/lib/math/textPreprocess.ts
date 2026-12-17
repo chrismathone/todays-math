@@ -201,7 +201,7 @@ const leftRightBalanced = (s: string): boolean => {
 };
 
 /** 짝이 어긋나면 크기조절을 포기하고 평범한 괄호로 떨어뜨린다(읽히는 게 우선). */
-const dropUnbalancedLeftRight = (s: string): string =>
+export const dropUnbalancedLeftRight = (s: string): string =>
   leftRightBalanced(s)
     ? s
     : s.replace(/\\left(?![a-zA-Z])|\\right(?![a-zA-Z])/g, "");

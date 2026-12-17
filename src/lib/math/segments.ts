@@ -95,6 +95,23 @@ export function findMathSpans(input: string): MathSpan[] {
   return spans;
 }
 
+/**
+ * `canonicalizeMathSpans` ② 만 — 붙은 두 수식(`$A$$B$` · `$$A$$$B$` · `$A$$$B$$`) 사이를 한 칸 띄운다.
+ * 짝의 시작 자리는 `findMathSpans` 가 정한다. 다른 글자는 그대로다. 교재 마크다운(`renderTextbookMarkdown`)이
+ * remark-math 가 `$A$$B$` 를 수식 하나 «A$$B» 로 읽은 글에만 쓴다(10차).
+ */
+export function separateAdjacentMathSpans(text: string): string {
+  const spans = findMathSpans(text);
+  let out = "";
+  let last = 0;
+  spans.forEach((span, index) => {
+    if (spans[index + 1]?.start !== span.end) return;
+    out += text.slice(last, span.end) + " ";
+    last = span.end;
+  });
+  return out + text.slice(last);
+}
+
 /** 수식 안에서 글자 모드가 되는 묶음 — 이 안의 `$…$` 는 «글 속 수식»이다(TeX·KaTeX 가 그린다). */
 const TEXT_MODE_GROUP =
   /^\\(?:text|textrm|textbf|textit|textsf|textnormal|mbox|hbox)\s*\{/;

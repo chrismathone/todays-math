@@ -12,6 +12,7 @@ import { createQuickTextbook } from "@/lib/textbook/server/quickCreate";
 import { DEFAULT_QUICK_CREATE_CAST } from "@/lib/textbook/server/quickCreate/context";
 import { prepareQuickCreateVisuals } from "@/lib/textbook/server/quickCreate/visuals";
 import type { TextbookDb } from "@/lib/textbook/server/sql";
+import type { FigureLoader } from "@/lib/textbook/snapshotFromProblem";
 import { assembleExchange } from "@/lib/textbook/server/exchange";
 
 import {
@@ -92,7 +93,12 @@ export async function localFixture() {
       async assemble(
         spec: AuditCase,
         configure?: (input: QuickCreateInput) => void,
-        options?: { db?: TextbookDb; deadline?: number; actor?: typeof actor },
+        options?: {
+          db?: TextbookDb;
+          deadline?: number;
+          actor?: typeof actor;
+          loadFigure?: FigureLoader;
+        },
       ) {
         const selected = units.get(spec.grade)!.slice(0, spec.size);
         const input: QuickCreateInput = {
@@ -140,9 +146,11 @@ export async function localFixture() {
             input,
             {
               prepareVisuals: prepareQuickCreateVisuals,
-              loadFigure: async () => {
-                throw new Error("Unexpected fixture figure URL");
-              },
+              loadFigure:
+                options?.loadFigure ??
+                (async () => {
+                  throw new Error("Unexpected fixture figure URL");
+                }),
             },
             options?.deadline,
           );

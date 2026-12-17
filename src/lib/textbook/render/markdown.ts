@@ -3,7 +3,11 @@ import remarkParse from "remark-parse";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
 import { unified } from "unified";
-import { repeatingDigitsToDots } from "@/lib/math/textPreprocess";
+import { separateAdjacentMathSpans } from "@/lib/math/segments";
+import {
+  dropUnbalancedLeftRight,
+  repeatingDigitsToDots,
+} from "@/lib/math/textPreprocess";
 
 export const escapeHtml = (text: string): string =>
   text.replace(
@@ -50,7 +54,32 @@ function breakNestedArithmetic(tex: string): string {
   });
 }
 
+/**
+ * KaTeX 가 거절한 수식만 은행 지면 · 화면이 그리는 꼴로 다시 읽는다 — 오늘 그려지는 수식의 바이트는 그대로다.
+ * 한글 문서 변환이 남긴 `\mathrm{\left\{ }` 는 `\left` 를 KaTeX 가 먼저 닫는 묶음 안에 두어 멈췄다(10차 —
+ * 운영 은행 풀이 2글). 껍질만 벗기고, 그래도 짝이 어긋나면 은행 전처리의 마지막 안전망처럼 평범한 괄호로 둔다.
+ * 은행 안전망은 `\leftarrow` 도 `\left` 로 세므로 거절된 수식에만 쓴다.
+ */
+function bankLeftRight(tex: string): string {
+  return dropUnbalancedLeftRight(
+    tex.replace(
+      /\\mathrm\{\s*(\\(?:left|right)(?![a-zA-Z])\s*(?:\\[{}|]|\\[a-zA-Z]+|[()[\]|./<>]))\s*\}/g,
+      "$1",
+    ),
+  );
+}
+
 function renderMath(tex: string, displayMode: boolean): string {
+  try {
+    return renderKatex(tex, displayMode);
+  } catch (error) {
+    const repaired = bankLeftRight(tex);
+    if (repaired === tex || !(error instanceof katex.ParseError)) throw error;
+    return renderKatex(repaired, displayMode);
+  }
+}
+
+function renderKatex(tex: string, displayMode: boolean): string {
   if (
     /\\(?:href|url|includegraphics|html\w*|def|gdef|newcommand|renewcommand)\b/.test(
       tex,
@@ -145,6 +174,27 @@ export function splitRecallMarkdown(source: string): string[] {
   return parts;
 }
 
+/** remark-math 가 `$` 를 품은 수식으로 읽었는가 — KaTeX 는 수식 모드의 `$` 를 받지 않는다. */
+const mathHoldsDollar = (node: MarkdownNode): boolean =>
+  node.type === "inlineMath" || node.type === "math"
+    ? (node.value ?? "").includes("$")
+    : (node.children ?? []).some(mathHoldsDollar);
+
+/**
+ * 교재가 읽는 마크다운 나무. 붙은 두 수식 `$A$$B$` 는 remark-math 가 수식 하나 «A$$B» 로 읽어 KaTeX 가
+ * 던진다(채움 · 발행이 그 글에서 멈췄다 — 10차). 은행 지면 · 화면은 두 수식 사이를 한 칸 띄워
+ * 그린다(`canonicalizeMathSpans`) — 그렇게 읽힌 글만 같은 자리를 띄워 다시 읽는다. 오늘 그려지는 글은
+ * 그대로 읽으므로 그 바이트는 바뀌지 않는다.
+ */
+function parseRenderedMarkdown(markdown: string): MarkdownNode {
+  const root = parser.parse(markdown) as unknown as MarkdownNode;
+  return mathHoldsDollar(root)
+    ? (parser.parse(
+        separateAdjacentMathSpans(markdown),
+      ) as unknown as MarkdownNode)
+    : root;
+}
+
 /** A shared semantic Markdown renderer with no raw HTML, URL fetches or user-trusted KaTeX commands. */
 export function renderTextbookMarkdown(markdown: string): string {
   const render = (node: MarkdownNode): string => {
@@ -205,7 +255,7 @@ export function renderTextbookMarkdown(markdown: string): string {
         throw new Error(`지원하지 않는 Markdown 요소: ${node.type}`);
     }
   };
-  return render(parser.parse(markdown) as unknown as MarkdownNode);
+  return render(parseRenderedMarkdown(markdown));
 }
 
 export type RecallPiece =

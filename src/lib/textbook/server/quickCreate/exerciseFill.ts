@@ -21,7 +21,16 @@ import { publishDeps } from "../../publish/deps.server";
 import { planMeasuredTextbookChunks } from "../../render/chunkPlan.server";
 import { editionAssetReader } from "../../publish/step";
 import { createTextbookRenderModel } from "../../render/model";
-import { measureTextbookChunk } from "../../render/server";
+import {
+  measureTextbookChunk,
+  OPTIONAL_FIGURE_PAGE_BYTES,
+} from "../../render/server";
+import {
+  editorialResourceUrl,
+  loadTextbookAssets,
+  loadTextbookLocalBundle,
+} from "../../render/bundle.server";
+import { readImageDimensions } from "@/lib/printImageDimensions";
 import type { FrozenAsset } from "../../snapshotFromProblem";
 import { assetPackagePath } from "../exchange";
 import { EDITION_MAX_ASSETS } from "../blobs";
@@ -105,6 +114,92 @@ const assetRef = (asset: FrozenAsset): AssetRef => ({
   widthPx: asset.widthPx,
   heightPx: asset.heightPx,
 });
+
+/** Decoded size of a figure in the renderer's decode budget (natural pixels × 4 bytes). */
+const UNSIZED_RASTER_BYTES = 16 * 1024 * 1024;
+const SVG_UNITS: Record<string, number> = {
+  px: 1,
+  mm: 96 / 25.4,
+  cm: 96 / 2.54,
+  in: 96,
+  pt: 96 / 72,
+};
+function svgLength(root: string, name: "width" | "height") {
+  const value = new RegExp(
+    `\\s${name}\\s*=\\s*["']\\s*([\\d.]+)\\s*(px|mm|cm|in|pt)?\\s*["']`,
+    "i",
+  ).exec(root);
+  return value ? Number(value[1]) * SVG_UNITS[value[2] ?? "px"] : NaN;
+}
+function decodedBytes(asset: FrozenAsset): number {
+  if (asset.widthPx && asset.heightPx)
+    return asset.widthPx * asset.heightPx * 4;
+  if (asset.mimeType !== "image/svg+xml") return UNSIZED_RASTER_BYTES;
+  // An SVG without its own size is 300 × 150 in an image.
+  const root =
+    /<svg\b[^>]*>/i.exec(Buffer.from(asset.bytes).toString("utf8"))?.[0] ?? "";
+  const width = svgLength(root, "width");
+  const height = svgLength(root, "height");
+  return width > 0 && height > 0
+    ? Math.ceil(width) * Math.ceil(height) * 4
+    : 300 * 150 * 4;
+}
+
+/** Candidates whose figures the renderer refuses leave on their own; the rest are measured. */
+async function usableOffers(offers: readonly ExerciseFillOffer[]) {
+  const refused = new Map<string, string>();
+  const assets = new Map(
+    offers.flatMap(({ snapshots }) =>
+      snapshots.flatMap((snapshot) =>
+        snapshot.assets.map((asset) => [asset.assetId, asset] as const),
+      ),
+    ),
+  );
+  for (const asset of assets.values()) {
+    try {
+      await loadTextbookAssets([assetRef(asset)], async () => asset.bytes);
+    } catch (error) {
+      refused.set(
+        asset.assetId,
+        error instanceof Error ? error.message : "unreadable",
+      );
+    }
+  }
+  const usable: ExerciseFillOffer[] = [];
+  const skipped: { offer: ExerciseFillOffer; reason: string }[] = [];
+  for (const offer of offers) {
+    const reason = offer.snapshots
+      .flatMap(({ assets }) => assets)
+      .map(({ assetId }) => refused.get(assetId))
+      .find(Boolean);
+    if (reason) skipped.push({ offer, reason });
+    else usable.push(offer);
+  }
+  return { usable, skipped };
+}
+
+function warnSkippedFigures(
+  skipped: readonly { offer: ExerciseFillOffer; reason: string }[],
+) {
+  if (!skipped.length) return;
+  const reasons: Record<string, number> = {};
+  for (const { reason } of skipped)
+    reasons[reason] = (reasons[reason] ?? 0) + 1;
+  console.warn(
+    "Textbook exercise fill skipped candidates that cannot be rendered",
+    {
+      candidates: skipped.length,
+      reasons,
+      problems: [
+        ...new Set(
+          skipped.flatMap(({ offer }) =>
+            offer.snapshots.map(({ source }) => source.problemCode),
+          ),
+        ),
+      ].slice(0, 20),
+    },
+  );
+}
 
 function addProposals(
   ctx: QuickCreateAssembly,
@@ -310,6 +405,7 @@ type Measured = Awaited<ReturnType<typeof measureTextbookChunk>>;
 
 function supplyShortPages(
   ctx: QuickCreateAssembly,
+  offers: readonly ExerciseFillOffer[],
   base: TextbookExchange,
   layouts: readonly Measured[],
   accepted: readonly Proposal[],
@@ -329,7 +425,7 @@ function supplyShortPages(
   const shortages = new Set<number>();
   for (const anchor of ctx.exerciseFill!.anchors) {
     if (
-      ctx.exerciseFill!.offers.some(
+      offers.some(
         (offer) =>
           offer.anchorItemId === anchor.anchorItemId &&
           offer.keys.every((key) => !used.has(key)),
@@ -394,7 +490,8 @@ export async function measureExerciseFill(
   const none = { stats, exchange: undefined };
   const capacity = EDITION_MAX_ITEMS - base.items.length;
   if (!fill.anchors.length || fill.signal.aborted || capacity <= 0) return none;
-  const proposals = fill.offers.map((offer) => proposalFor(ctx, offer));
+  const { usable: offers, skipped } = await usableOffers(fill.offers);
+  const proposals = offers.map((offer) => proposalFor(ctx, offer));
   const original = withMeasurementQrs(base, measurementOrigin);
   const trial = addProposals(ctx, base, proposals, true);
   const expanded = withMeasurementQrs(trial.exchange, measurementOrigin);
@@ -443,6 +540,24 @@ export async function measureExerciseFill(
         true,
       );
     const chunks = await plan(original);
+    // The solutions book decodes its cover and every figure of the book in one page.
+    const { resources } = await loadTextbookLocalBundle();
+    const cover = readImageDimensions(
+      Buffer.from(resources.get(editorialResourceUrl("cover.png"))!.bytes),
+    );
+    let bookImageBytesLeft =
+      OPTIONAL_FIGURE_PAGE_BYTES -
+      (cover ? cover.width * cover.height * 4 : UNSIZED_RASTER_BYTES) -
+      [...ctx.assets.values()].reduce(
+        (sum, { asset, kind }) =>
+          sum + (kind === "figure" ? decodedBytes(asset) : 0),
+        0,
+      );
+    const proposalOfBlock = new Map(
+      groups.flatMap(({ proposal, group }) =>
+        group.blocks.map(({ id }) => [id, proposal] as const),
+      ),
+    );
     let next = base.config.print.firstPhysicalPageIndex;
     let used = new Set<string>();
     let remaining = capacity;
@@ -492,12 +607,23 @@ export async function measureExerciseFill(
               ],
               limit: remaining,
               usedKeys: used,
+              bookImageBytesLeft,
             }
           : undefined,
       );
       baselines.push(measured);
       next = measured.nextPhysicalPageIndex;
       if (!measured.exerciseFill) continue;
+      bookImageBytesLeft -= measured.exerciseFill.bookImageBytesSpent;
+      for (const { blockId, reason } of measured.exerciseFill.rejected)
+        skipped.push({
+          offer: proposalOfBlock.get(blockId)!.offer,
+          // KaTeX quotes the formula after the position; keep the kind only.
+          reason: reason.replace(
+            / at (?:position \d+|end of input)[\s\S]*$/,
+            "",
+          ),
+        });
       const add = new Set(measured.exerciseFill.acceptedBlockIds);
       const chosen = here.filter(({ group }) =>
         group.blocks.every(({ id }) => add.has(id)),
@@ -510,7 +636,14 @@ export async function measureExerciseFill(
       accepted.push(...chosen);
     }
     stats.measured = true;
-    stats.supplyShortPages = supplyShortPages(ctx, base, baselines, [], false);
+    stats.supplyShortPages = supplyShortPages(
+      ctx,
+      offers,
+      base,
+      baselines,
+      [],
+      false,
+    );
     if (!accepted.length) return none;
     const final = addProposals(
       ctx,
@@ -596,6 +729,7 @@ export async function measureExerciseFill(
     stats.addedProblemCount = capacity - remaining;
     stats.supplyShortPages = supplyShortPages(
       ctx,
+      offers,
       final.exchange,
       verified,
       accepted.map(({ proposal }) => proposal),
@@ -621,6 +755,7 @@ export async function measureExerciseFill(
       );
     return none;
   } finally {
+    warnSkippedFigures(skipped);
     await browser?.close().catch(() => undefined);
   }
 }

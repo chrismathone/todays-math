@@ -49,6 +49,7 @@ import {
   type TextbookVariant,
   type TextbookRenderModel,
 } from "./model";
+import { escapeHtml } from "./markdown";
 import {
   measurementHtml,
   recallMeasurementHtml,
@@ -78,6 +79,7 @@ import {
   loadTextbookLocalBundle,
   shareInlineTextbookImages,
   RESOURCE_ORIGIN,
+  type LocalTextbookBundle,
   type TrustedResource,
 } from "./bundle.server";
 import { generateTextbookQrs, modelQrTargets } from "./qr.server";
@@ -122,6 +124,8 @@ export type RenderTextbookChunkInput = {
     assets: readonly AssetRef[];
     limit: number;
     usedKeys: ReadonlySet<string>;
+    /** Decoded figure bytes the book may still add: the solutions book decodes every figure in one page. */
+    bookImageBytesLeft: number;
   };
   onProgress?: (
     phase: "integrity" | "measuring" | "layout" | "pdf" | "qr",
@@ -163,7 +167,13 @@ type TextbookChunkLayout = Pick<
   TextbookChunkResult,
   "pages" | "pageMap" | "nextPhysicalPageIndex" | "pageFlowDecisions"
 > & {
-  exerciseFill?: { acceptedBlockIds: string[]; usedKeys: ReadonlySet<string> };
+  exerciseFill?: {
+    acceptedBlockIds: string[];
+    usedKeys: ReadonlySet<string>;
+    bookImageBytesSpent: number;
+    /** One block of each candidate group that could not be built or whose image could not load; the group was not offered. */
+    rejected: { blockId: string; reason: string }[];
+  };
 };
 type SolutionsPreviewLayout = {
   sheets: SolutionsSheet[];
@@ -209,9 +219,32 @@ async function trustedPage(
   page.on("pageerror", (error) => errors.push(String(error)));
   return { page, errors };
 }
-async function loadReady(page: Page, html: string): Promise<void> {
+/**
+ * Production Chromium 149 rejects `img.decode()` with «EncodingError: The source image cannot
+ * be decoded.» once one page has decoded its working set of distinct images: 128 MiB below
+ * 4 GiB of memory, 256 MiB above (cc/tiles/image_decode_cache_utils.cc). The set lasts across
+ * `setContent` in the same page; reloading a URL does not count again and a new page starts
+ * empty. Each image decodes alone (Chrome 159 no longer rejects). Pages that may receive
+ * optional figures — a chunk with exercise fill additions, and the solutions book that quotes
+ * every problem figure — keep their distinct images within this many decoded bytes.
+ */
+export const OPTIONAL_FIGURE_PAGE_BYTES = 96 * 1024 * 1024;
+
+type ImageFailure = [key: string, reason: string];
+
+/**
+ * `decode` is the render readiness: every image decodes, or the first failure throws.
+ * `loaded` serves exercise fill probes only: images need their intrinsic size for layout, are not
+ * decoded (no working set is spent), and each image that cannot load is reported by its measured
+ * block instead of stopping the document.
+ */
+async function loadDocument(
+  page: Page,
+  html: string,
+  readiness: "decode" | "loaded",
+): Promise<ImageFailure[]> {
   await page.setContent(html, { waitUntil: "load", timeout: 30_000 });
-  await page.evaluate(async () => {
+  return page.evaluate(async (readiness) => {
     await document.fonts.load(
       "400 13px TextbookPretendard",
       "가나다 수학 ABC 123",
@@ -223,16 +256,254 @@ async function loadReady(page: Page, html: string): Promise<void> {
     await document.fonts.ready;
     if (!document.fonts.check("400 13px TextbookPretendard", "가나다"))
       throw new Error("Local textbook font failed to load");
-    await Promise.all(
-      Array.from(document.images).map(async (image) => {
-        await image.decode();
-        if (!image.naturalWidth || !image.naturalHeight)
-          throw new Error("Image failed to load");
-      }),
-    );
+    const failed: [string, string][] = [];
+    if (readiness === "decode")
+      await Promise.all(
+        Array.from(document.images).map(async (image) => {
+          await image.decode();
+          if (!image.naturalWidth || !image.naturalHeight)
+            throw new Error("Image failed to load");
+        }),
+      );
+    else
+      for (const image of Array.from(document.images))
+        if (!image.complete || !image.naturalWidth || !image.naturalHeight)
+          failed.push([
+            image.closest<HTMLElement>("[data-measure-id]")?.dataset
+              .measureId ?? "",
+            "Image failed to load",
+          ]);
     // A synchronous layout read works with manuscript JavaScript disabled.
     document.documentElement.getBoundingClientRect();
-  });
+    return failed;
+  }, readiness);
+}
+async function loadReady(page: Page, html: string): Promise<void> {
+  await loadDocument(page, html, "decode");
+}
+
+/** Distinct images of the current document and their decoded size (natural pixels × 4 bytes). */
+function documentImageBytes(
+  page: Page,
+): Promise<[src: string, bytes: number][]> {
+  return page.evaluate(() =>
+    Array.from(document.images, (image): [string, number] => [
+      image.currentSrc || image.src,
+      image.naturalWidth * image.naturalHeight * 4,
+    ]),
+  );
+}
+
+/** Each measured block's images, keyed by source, with their decoded size. */
+function blockImageBytes(
+  page: Page,
+): Promise<[blockId: string, images: [string, number][]][]> {
+  return page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>("[data-measure-id]"),
+      (block): [string, [string, number][]] => [
+        block.dataset.measureId!,
+        Array.from(block.querySelectorAll("img"), (image): [string, number] => [
+          image.currentSrc || image.src,
+          image.naturalWidth * image.naturalHeight * 4,
+        ]),
+      ],
+    ),
+  );
+}
+
+const PROBE_BATCH_BLOCKS = 100;
+
+/**
+ * Exercise fill candidates, measured in one page of their own with `loaded` readiness. A
+ * candidate whose markup cannot be built (a formula KaTeX refuses) or whose image cannot load
+ * leaves with its whole group, and the batch is measured again without it: one candidate never
+ * stops the fill. Returns each measured block's images for the decode budget of the filled chunk.
+ */
+async function measureExerciseProbes(
+  browser: Browser,
+  resources: ReadonlyMap<string, TrustedResource>,
+  probeModel: TextbookRenderModel,
+  groups: readonly ExerciseFillGroup[],
+  resolver: RenderResources,
+  bundle: Pick<LocalTextbookBundle, "fontCss" | "katexCss">,
+  signal?: AbortSignal,
+) {
+  const groupOf = new Map(
+    groups.flatMap((group) =>
+      group.blocks.map(({ id }) => [id, group] as const),
+    ),
+  );
+  const rejected = new Map<
+    ExerciseFillGroup,
+    [blockId: string, reason: string]
+  >();
+  const reject = (blockId: string, reason: string) => {
+    const group = groupOf.get(blockId);
+    if (group && !rejected.has(group)) rejected.set(group, [blockId, reason]);
+  };
+  // Each candidate alone first: building the batch would throw for the whole batch.
+  for (const section of probeModel.sections)
+    for (const block of section.blocks) {
+      if (!groupOf.has(block.id)) continue;
+      try {
+        measurementHtml(
+          { ...probeModel, sections: [{ ...section, blocks: [block] }] },
+          resolver,
+        );
+      } catch (error) {
+        reject(block.id, error instanceof Error ? error.message : "unknown");
+      }
+    }
+  const measurements: BlockMeasurement[] = [];
+  const images = new Map<string, [string, number][]>();
+  const { page, errors } = await trustedPage(browser, resources);
+  const abort = () => {
+    void page.close().catch(() => undefined);
+  };
+  signal?.addEventListener("abort", abort, { once: true });
+  try {
+    for (const section of probeModel.sections) {
+      for (
+        let offset = 0;
+        offset < section.blocks.length;
+        offset += PROBE_BATCH_BLOCKS
+      ) {
+        for (let attempt = 0; ; attempt++) {
+          const blocks = section.blocks
+            .slice(offset, offset + PROBE_BATCH_BLOCKS)
+            .filter(({ id }) => {
+              const group = groupOf.get(id);
+              return !group || !rejected.has(group);
+            });
+          if (!blocks.length) break;
+          signal?.throwIfAborted();
+          const failed = await loadDocument(
+            page,
+            textbookHtmlDocument(
+              probeModel.title,
+              measurementHtml(
+                { ...probeModel, sections: [{ ...section, blocks }] },
+                resolver,
+              ),
+              bundle.fontCss,
+              bundle.katexCss,
+            ),
+            "loaded",
+          );
+          if (!failed.length) {
+            measurements.push(...(await measure(page)));
+            for (const [id, list] of await blockImageBytes(page))
+              images.set(id, list);
+            break;
+          }
+          const before = rejected.size;
+          for (const [blockId, reason] of failed) reject(blockId, reason);
+          if (rejected.size === before || attempt >= 2)
+            throw new Error("Exercise fill probe image failed to load");
+          // The failed document is discarded with the requests it made.
+          errors.length = 0;
+        }
+      }
+    }
+    if (errors.length) throw new Error(errors.join("\n"));
+    return {
+      measurements,
+      images,
+      groups: groups.filter((group) => !rejected.has(group)),
+      rejected: [...rejected.values()].map(([blockId, reason]) => ({
+        blockId,
+        reason,
+      })),
+    };
+  } finally {
+    signal?.removeEventListener("abort", abort);
+    await page.close().catch(() => undefined);
+  }
+}
+
+const FIGURE_SCREEN_BATCH = 40;
+
+/**
+ * Bank figure census (`scripts/qa/textbook-page-fill/figure-decode-census.ts`): the textbook
+ * asset validation of each figure, then the render readiness decode in fresh pages that stay
+ * within the decode working set. A figure larger than the optional page budget is reported
+ * as such: no page that may carry it can decode it within that budget.
+ */
+export async function screenTextbookFigures(input: {
+  browser: Browser;
+  assets: readonly AssetRef[];
+  readAsset: ReadTextbookAsset;
+  signal?: AbortSignal;
+}): Promise<Map<string, string>> {
+  const rejected = new Map<string, string>();
+  const batches: { resources: Map<string, TrustedResource>; ids: string[] }[] =
+    [];
+  let bytes = Infinity;
+  for (const asset of input.assets) {
+    input.signal?.throwIfAborted();
+    let loaded: Map<string, TrustedResource>;
+    try {
+      loaded = await loadTextbookAssets([asset], input.readAsset);
+    } catch (error) {
+      rejected.set(
+        asset.assetId,
+        error instanceof Error ? error.message : "unreadable",
+      );
+      continue;
+    }
+    const size =
+      asset.widthPx && asset.heightPx ? asset.widthPx * asset.heightPx * 4 : 0;
+    if (size > OPTIONAL_FIGURE_PAGE_BYTES) {
+      rejected.set(asset.assetId, "Decoded size exceeds the page budget");
+      continue;
+    }
+    if (
+      bytes + size > OPTIONAL_FIGURE_PAGE_BYTES ||
+      batches.at(-1)!.ids.length >= FIGURE_SCREEN_BATCH
+    ) {
+      batches.push({ resources: new Map(), ids: [] });
+      bytes = 0;
+    }
+    const batch = batches.at(-1)!;
+    for (const [url, resource] of loaded) batch.resources.set(url, resource);
+    batch.ids.push(asset.assetId);
+    bytes += size;
+  }
+  for (const { resources, ids } of batches) {
+    input.signal?.throwIfAborted();
+    const { page } = await trustedPage(input.browser, resources);
+    try {
+      await page.setContent(
+        `<!doctype html><html><body>${ids
+          .map(
+            (id) =>
+              `<img data-asset-id="${escapeHtml(id)}" src="${escapeHtml(`${RESOURCE_ORIGIN}/assets/${encodeURIComponent(id)}`)}" alt="">`,
+          )
+          .join("")}</body></html>`,
+        { waitUntil: "load", timeout: 30_000 },
+      );
+      const failed = await page.evaluate(async () => {
+        const out: [string, string][] = [];
+        await Promise.all(
+          Array.from(document.images).map(async (image) => {
+            try {
+              await image.decode();
+              if (!image.naturalWidth || !image.naturalHeight)
+                throw new Error("Image failed to load");
+            } catch (error) {
+              out.push([image.dataset.assetId!, String(error)]);
+            }
+          }),
+        );
+        return out;
+      });
+      for (const [id, reason] of failed) rejected.set(id, reason);
+    } finally {
+      await page.close().catch(() => undefined);
+    }
+  }
+  return rejected;
 }
 
 /** 별책은 검증한 학생용 쪽을 참조하고, 자기 지면은 독립적으로 측정한다. */
@@ -735,6 +1006,8 @@ async function renderChunk(
     input.onProgress?.("measuring");
     // Sibling lessons that do not fit beside this chunk bound the unit font first.
     const measured: BlockMeasurement[] = [];
+    // Distinct images this page decodes (exercise fill probes only).
+    const chunkImages = new Map<string, number>();
     const memoryHeadingFloorsMm: Record<string, number> = {};
     if (flow) {
       for (const batch of memoryHeadingMeasurementBatches(wholeModel, model)) {
@@ -799,6 +1072,9 @@ async function renderChunk(
         ),
       );
       measured.push(...(await measure(page)));
+      if (probes)
+        for (const [src, bytes] of await documentImageBytes(page))
+          chunkImages.set(src, bytes);
     }
     input.onProgress?.("layout");
     const includeCover =
@@ -825,46 +1101,19 @@ async function renderChunk(
     // Writing-space alignment is a student layout constraint, not answer padding.
     if (input.variant !== "answers")
       alignTextbookSpreads(layout.pages, model.sections);
-    let exerciseFill: TextbookChunkLayout["exerciseFill"];
-    if (probes && probeSections.length) {
-      const extra: BlockMeasurement[] = [];
-      for (const section of probeSections) {
-        for (let offset = 0; offset < section.blocks.length; offset += 100) {
-          const batch = {
-            ...model,
-            sections: [
-              {
-                ...section,
-                blocks: section.blocks.slice(offset, offset + 100),
-              },
-            ],
-          };
-          await loadReady(
-            page,
-            textbookHtmlDocument(
-              model.title,
-              measurementHtml(batch, resolver),
-              bundle.fontCss,
-              bundle.katexCss,
-            ),
-          );
-          extra.push(...(await measure(page)));
-        }
-      }
-      const fitted = fitMeasuredExercises({
-        sections: model.sections,
-        measurements: [...measured, ...extra],
-        config: model.config,
-        options: layoutOptions,
-        groups: probes.groups,
-        limit: probes.limit,
-        usedKeys: probes.usedKeys,
-      });
-      exerciseFill = {
-        acceptedBlockIds: fitted.acceptedBlockIds,
-        usedKeys: fitted.usedKeys,
-      };
-    }
+    // Candidates are measured in their own page, without spending this page's decode set.
+    const probed =
+      probes && probeSections.length
+        ? await measureExerciseProbes(
+            browser,
+            resources,
+            { ...model, sections: probeSections },
+            probes.groups,
+            resolver,
+            bundle,
+            input.signal,
+          )
+        : undefined;
     const sourceWritingIds = sourceWritingBlockIds(model);
     if (sourceWritingIds.length) {
       await loadReady(
@@ -914,6 +1163,38 @@ async function renderChunk(
     const qrPlacements = await validateRenderedPages(page, model, layout.pages);
     if (errors.length) throw new Error(errors.join("\n"));
     if (input.signal?.aborted) throw new Error("Textbook render aborted");
+    let exerciseFill: TextbookChunkLayout["exerciseFill"];
+    if (probes && probed) {
+      for (const [src, bytes] of await documentImageBytes(page))
+        chunkImages.set(src, bytes);
+      const chunkBytes = [...chunkImages.values()].reduce((a, b) => a + b, 0);
+      const fitted = fitMeasuredExercises({
+        sections: model.sections,
+        measurements: [...measured, ...probed.measurements],
+        config: model.config,
+        options: layoutOptions,
+        groups: probed.groups,
+        limit: probes.limit,
+        usedKeys: probes.usedKeys,
+        images: {
+          pageBytesLeft: OPTIONAL_FIGURE_PAGE_BYTES - chunkBytes,
+          bookBytesLeft: probes.bookImageBytesLeft,
+          // Student QR codes are inline images; the solutions book carries none.
+          inBook: (src) => !src.startsWith("data:"),
+          seen: new Set(chunkImages.keys()),
+          of: (group) =>
+            new Map(
+              group.blocks.flatMap(({ id }) => probed.images.get(id) ?? []),
+            ),
+        },
+      });
+      exerciseFill = {
+        acceptedBlockIds: fitted.acceptedBlockIds,
+        usedKeys: fitted.usedKeys,
+        bookImageBytesSpent: fitted.bookImageBytesSpent,
+        rejected: probed.rejected,
+      };
+    }
     if (input.layoutOnly)
       return {
         pages: layout.pages,
