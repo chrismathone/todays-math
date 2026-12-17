@@ -36,6 +36,10 @@ export type PreviewResources = {
   assetUrl: (assetId: string) => string;
   qrDataUrl: (qrTargetId: string, url: string) => string;
   editorialAssetUrl?: (name: string) => string;
+  /** 엔진 그림의 라벨 기준 폭(mm) — `prepareBrowserTextbookResources` 가 채운다 */
+  figureWidthMm?: (assetId: string) => number | null;
+  /** 객관식 그림 자리의 글 폭(mm) — 칸 판이 준다(81). 없으면 옛 판 꼴 */
+  figureTextWidthMm?: number;
 };
 
 export type SectionPreview =

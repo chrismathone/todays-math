@@ -3,6 +3,7 @@ import { studentPageMapFromPages, type TextbookPage } from "../layout/paginate";
 import { ACTIVITY_LABELS } from "../activities";
 import { createTextbookRenderModel, type RenderBlock } from "./model";
 import {
+  bindMathPunctuation,
   escapeHtml as esc,
   renderTextbookLabel as label,
   renderTextbookMarkdown as md,
@@ -162,17 +163,17 @@ function conceptAnswer(
   )
     return "";
   const title = block.phase === "keywords" ? "빈칸 문항" : "책 없이 답 쓰기";
-  return (
+  return bindMathPunctuation(
     '<section class="tb-solutions-concept"><h3>' +
-    title +
-    "<small>학생용 " +
-    esc(pageLabel) +
-    "쪽</small></h3>" +
-    (blankRows.length ? "<ol>" + blankRows.join("") + "</ol>" : "") +
-    examples.join("") +
-    sentences.join("") +
-    legacy.join("") +
-    "</section>"
+      title +
+      "<small>학생용 " +
+      esc(pageLabel) +
+      "쪽</small></h3>" +
+      (blankRows.length ? "<ol>" + blankRows.join("") + "</ol>" : "") +
+      examples.join("") +
+      sentences.join("") +
+      legacy.join("") +
+      "</section>",
   );
 }
 
@@ -214,7 +215,9 @@ function problemAnswer(
           resources,
           figure.assetId,
           figure.altText ?? "문제 그림",
-          figure.sourceWidthMm ?? undefined,
+          figure.sourceWidthMm ??
+            resources.figureWidthMm?.(figure.assetId) ??
+            undefined,
         ) +
         (figure.choiceIndex
           ? "<figcaption>" + figure.choiceIndex + "번 보기</figcaption>"
@@ -257,8 +260,8 @@ function problemAnswer(
     (example ? "—" : label(block.answer ?? "")) +
     "</td></tr>";
   return {
-    html,
-    key,
+    html: bindMathPunctuation(html),
+    key: bindMathPunctuation(key),
     wide: lecture
       ? lecture.solutionLayout === "full-width"
       : !example && (block.learningStage === "written" || Boolean(figures)),
@@ -295,16 +298,17 @@ function lectureTable(lesson: Lesson): Atom {
   return {
     key: "lecture-" + lesson.rows[0].key,
     wide: true,
-    html:
+    html: bindMathPunctuation(
       '<table class="tb-solutions-table tb-solutions-lecture"><thead><tr><th>차시 · 묶음</th><th>학생용 쪽</th>' +
-      headers +
-      "</tr></thead><tbody><tr><td>" +
-      label(lesson.title) +
-      "<br>강의와 함께 풀기</td><td>" +
-      esc(pages) +
-      "</td>" +
-      cells +
-      "</tr></tbody></table>",
+        headers +
+        "</tr></thead><tbody><tr><td>" +
+        label(lesson.title) +
+        "<br>강의와 함께 풀기</td><td>" +
+        esc(pages) +
+        "</td>" +
+        cells +
+        "</tr></tbody></table>",
+    ),
   };
 }
 

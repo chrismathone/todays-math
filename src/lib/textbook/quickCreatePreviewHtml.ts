@@ -10,6 +10,7 @@ import {
   type TextbookRenderModel,
 } from "./render/model";
 import { textbookThemeVariables } from "./render/theme";
+import { textbookFigureWidthFromUrl } from "./render/figureWidth";
 
 type RenderSection = TextbookRenderModel["sections"][number];
 const models = new WeakMap<
@@ -60,11 +61,20 @@ export function quickCreatePreviewHtml(
   theme: TextbookTheme | undefined,
 ): string {
   const { model, owners } = quickCreatePreviewModel(preview);
+  const widths = new Map<string, number | null>();
   const resources: RenderResources = {
     assetUrl: (id) => {
       const url = preview.assetUrls[id];
       if (!url) throw new Error("미리보기 그림을 찾지 못했습니다.");
       return url;
+    },
+    // 미리보기 그림은 data URL 로 온다 — 엔진 SVG 의 라벨 기준 폭을 PDF 와 같은 함수로 셈한다
+    figureWidthMm: (id) => {
+      if (!widths.has(id)) {
+        const url = preview.assetUrls[id];
+        widths.set(id, url ? textbookFigureWidthFromUrl(url) : null);
+      }
+      return widths.get(id) ?? null;
     },
     qrDataUrl: () => "data:image/png;base64,AA==",
   };
@@ -84,7 +94,7 @@ export function quickCreatePreviewHtml(
   return `<main class="tb-measure"${accent ? ' data-tb-theme="accent"' : ""} style="${esc(style)}">${picked
     .map(
       ({ block, section }) =>
-        `<div class="tb-measure-block" data-template-key="${esc(section.templateKey)}" style="width:${blockWidthMm(model.config, block)}mm;margin-bottom:2.6mm">${renderBlockHtml(editorialBlock(block, section), resources)}</div>`,
+        `<div class="tb-measure-block" data-template-key="${esc(section.templateKey)}" style="width:${blockWidthMm(model.config, block)}mm;margin-bottom:2.6mm">${renderBlockHtml(editorialBlock(block, section), resources, blockWidthMm(model.config, block))}</div>`,
     )
     .join("")}</main>`;
 }

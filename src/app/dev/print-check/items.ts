@@ -4908,6 +4908,48 @@ export const ITEMS: PrintCheckItem[] = [
       "개발 화면 «교사 듣기평가 연습» → 검사표(중2 화목반 · 11월) → «인쇄하기». 컬러 한 번 · 흑백 한 번. " +
       "큰 반 장면 한 장 더: /dev/listening-practice-teacher?scene=big&today=2026-12-31 → 검사표(고1 매일반 · 12월 31칸 × 30명) → «인쇄하기».",
   },
+  {
+    id: "textbook-figure-size-20261217",
+    changedOn: "2026-12-17",
+    title:
+      "교재 — 엔진 그림 크기를 라벨 글자 높이 · 반복 단위로 · 객관식 그림 자리 · «[그림]» 가림",
+    changed:
+      "교재(조판기 v6)의 엔진 그림 폭을 칸 폭에 늘리지 않고 그림 안 라벨 글자 높이로 정한다 — 대문자 2.46mm(기준: 평행사변형 3번 J20505-A74-001 · `FIGURE_LABEL_CAP_MM`). 줄이지 않는다. " +
+      "라벨 없는 그림은 그림 안 반복 단위가 하한 아래면 키운다 — 쌓기나무 모서리 6mm · 모눈 한 칸 5mm · 무늬 · 띠 · 전개도 면 5mm(`FIGURE_UNIT_FLOOR_MM`), 단위를 못 찾으면 기본 폭. " +
+      "객관식 발문 그림 하나는 ① 발문 전체 폭 · 그림은 보기 목록 오른쪽(가장 긴 보기 + 3 + 그림 ≤ 그 판의 실제 글 폭 — 문항 QR 이 있으면 QR 열을 뺀 폭) → ③ 발문 아래(계산으로 정한다 · `textbookFigurePlace`). 발문 폭은 바꾸지 않는다(옛 ② 오른쪽 40mm 열은 독립 검수로 걷었다). 주관식은 아래. " +
+      "정답과 해설 별책의 그림 폭도 같은 라벨 기준으로 바뀐다. " +
+      "폭이 칸을 넘는 그림은 교재 고르기에서 빼기로 했지만 그 빼기는 아직 배선돼 있지 않다 — 그때까지 칸 폭으로 줄어 찍힌다(배선은 따로). " +
+      "발문의 «[그림]» 글자는 그림이 있으면 학습지와 같은 규칙(`hideFigureMarker`)으로 가린다 — 보기 줄의 것은 남긴다. " +
+      "같은 v6 으로 모든 문항 · 해설 별책의 수식 뒤 부호(, . ; : ! ? ) ])를 수식의 마지막 조각에 붙든다(`bindMathPunctuation`) — 좁은 칸에서 «$BD = 8cm$, …» 의 쉼표가 줄 머리로 안 떨어지고, 긴 식은 그대로 안에서 줄을 바꾼다.",
+    look:
+      "(제안) ① 3번과 다른 엔진 그림 문항(중1 · 중2 · 초등 각 한 쪽)의 그림 안 대문자 라벨이 종이에서 같은 높이로 보이는가(자로 재면 2.4 ~ 2.5mm) ② 보기 오른쪽 그림이 보기 글과 겹치지 않고, 그림이 보기 목록보다 길 때 문항이 그만큼 아래로 늘어나는가 " +
+      "③ 보기가 길어 그림이 아래로 간 객관식의 발문 · 보기가 칸 전체 폭 그대로인가(글이 좁은 열로 짓눌리지 않는가) ④ 발문에 «[그림]» 글자가 안 찍히는가 ⑤ 초등 쌓기나무(모서리 6mm)의 개수를 셀 수 있고 모눈(한 칸 5mm)에 그려 넣을 수 있는가 · 라벨 없는 다른 그림(전개도 · 무늬 · 원)이 지나치게 작지 않은가. " +
+      "⑥ 수식 바로 뒤의 쉼표 · 마침표가 줄 머리에 서지 않는가 · 긴 계산식이 칸 밖으로 안 나가고 줄을 바꾸는가 ⑦ 정답과 해설 별책 출력도 본다 — 별책의 그림도 라벨 크기가 본책과 같은가. " +
+      "(칸보다 넓은 그림이 칸 폭으로 줄어 찍힌 것은 지금은 예정된 모습이다 — 빼기 배선 전.) " +
+      "불합격: 라벨 크기가 문항마다 눈에 띄게 다름 · 그림이 글 위로 겹침 · 그림이 칸 밖으로 나감 · «[그림]» 이 찍힘 · 수식 뒤 쉼표가 줄 머리에 섬.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/figurePrintSize.ts(FIGURE_LABEL_CAP_MM · figureSvgLabelWidthMm)",
+      "src/lib/figure/figureLabelSize.ts(svgLabelSize)",
+      "src/lib/figure/figureUnitSize.ts(svgRepeatedUnit · 라벨 없는 그림의 반복 단위)",
+      "src/lib/textbook/render/figureWidth.ts(textbookSvgFigureWidthMm)",
+      "src/lib/textbook/render/figurePlacement.ts(textbookFigurePlace · textbookFigureExclusion)",
+      "src/lib/textbook/render/blocks/problem.ts(자리 · hideTextbookFigureMarker)",
+      "src/__tests__/unit/textbookFigureSize.test.ts",
+      "src/__tests__/unit/textbookFigurePlacement.test.ts",
+      "src/__tests__/unit/figureLabelSize.test.ts",
+      "src/__tests__/unit/figureUnitSize.test.ts",
+      "src/lib/textbook/render/markdown.ts(bindMathPunctuation · 수식 뒤 부호)",
+      "src/__tests__/unit/textbookMathPunctuation.test.ts",
+      "src/__tests__/unit/textbookMathPunctuation.integration.test.ts(Chromium · 제품 글꼴 · 10 ~ 86mm)",
+      "scripts/qa/textbook-figure-size/samples.ts(실제 조판기 표본 — 전 | 후 · 겹침 · 줄어듦 검사 · 라벨 없는 갈래 견본)",
+      "scripts/qa/textbook-figure-size/measure-unit.ts(라벨 없는 3,504장 갈래별 단위 · 크기 · 빠짐)",
+    ],
+    scale: "엔진 그림 문항 19,583 중 교재에 드는 것 전부",
+    status: "대기",
+    needs:
+      "엔진 문항으로 만든 교재 초안(중2 평행사변형 단원 — 3번 · 4번이 든 쪽, 중1 · 초등 그림 단원 한 쪽씩 · 초6 쌓기나무와 초5 대칭(모눈) 쪽 한 장씩)을 새 조판기로 PDF 내보내 인쇄 — 학생용과 정답과 해설 별책 둘 다. 칸 판(.slot.v1)이 서면 그 판으로 한 번 더.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

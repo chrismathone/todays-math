@@ -216,7 +216,7 @@ describe("automatic lesson page flow", () => {
       expect(publishDepsForTeacher(pilot).renderer.templateVersion).toBe(
         TEXTBOOK_TEMPLATE_VERSION,
       );
-      expect(a.rendererVersion).toBe("injaewon.textbook.renderer.v5");
+      expect(a.rendererVersion).toBe("injaewon.textbook.renderer.v6");
     } finally {
       vi.unstubAllEnvs();
     }

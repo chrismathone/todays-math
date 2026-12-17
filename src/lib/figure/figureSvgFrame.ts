@@ -83,11 +83,20 @@ export type FigureSvgSize = "compact" | "mid" | "wide" | "pair";
  */
 const VIEWBOX_WH =
   /viewBox="\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/;
+/** 루트 `<svg …>` 여는 태그 — 앞의 `<?xml?>` 은 건너뛴다 */
+const ROOT_SVG_OPEN = /<svg\b[^>]*>/i;
 
+/**
+ * 🔴 viewBox 는 **루트 여는 태그에서만** 읽는다(독립 검수 2026-12-17). 글 전체에서 첫 viewBox 를 찾으면 루트에 viewBox 가
+ *    없는 그림이 안쪽 MathJax `<svg>`(라벨 글자 상자)의 것을 그림 크기로 읽는다. 바꾸기 전에 운영 엔진 SVG 19,583장으로
+ *    견주어 결과가 바뀐 그림이 0 임을 확인했다(루트에 viewBox 가 없는 그림 0 · 안쪽 `<svg>` 가 든 그림 1 — 루트가 먼저다).
+ */
 export function figureSvgViewBox(
   svg: string,
 ): { width: number; height: number } | null {
-  const match = VIEWBOX_WH.exec(svg);
+  const root = ROOT_SVG_OPEN.exec(svg);
+  if (!root) return null;
+  const match = VIEWBOX_WH.exec(root[0]);
   if (!match) return null;
   const width = Number(match[3]);
   const height = Number(match[4]);

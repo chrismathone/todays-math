@@ -82,6 +82,7 @@ import {
   type LocalTextbookBundle,
   type TrustedResource,
 } from "./bundle.server";
+import { textbookFigureWidthResolver } from "./figureWidth";
 import { generateTextbookQrs, modelQrTargets } from "./qr.server";
 import {
   createSolutionsBook,
@@ -532,6 +533,9 @@ export async function renderSolutionsPdf(
       if (!trusted.has(url)) throw new Error("별책 그림을 찾을 수 없습니다.");
       return url;
     },
+    figureWidthMm: textbookFigureWidthResolver((id) =>
+      assets.get(RESOURCE_ORIGIN + "/assets/" + encodeURIComponent(id)),
+    ),
     qrDataUrl: () => {
       throw new Error("정답과 해설에는 QR을 싣지 않습니다.");
     },
@@ -986,6 +990,9 @@ async function renderChunk(
       if (!resources.has(url)) throw new Error(`Missing asset ${id}`);
       return url;
     },
+    figureWidthMm: textbookFigureWidthResolver((id) =>
+      assets.get(`${RESOURCE_ORIGIN}/assets/${encodeURIComponent(id)}`),
+    ),
     qrDataUrl: (id, url) => {
       const image = qrs.get(id);
       if (!image || image.url !== url)
@@ -1547,6 +1554,9 @@ export async function renderTextbookOfflineHtml(input: {
       if (!r) throw new Error(`Missing offline asset ${id}`);
       return dataUrl(r);
     },
+    figureWidthMm: textbookFigureWidthResolver((id) =>
+      assets.get(`${RESOURCE_ORIGIN}/assets/${encodeURIComponent(id)}`),
+    ),
     qrDataUrl: (id, url) => {
       const q = qrs.get(id);
       if (!q || q.url !== url) throw new Error("Missing offline reserved QR");

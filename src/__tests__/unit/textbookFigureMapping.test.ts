@@ -12,6 +12,7 @@ import {
 } from "@/lib/textbook/render/html";
 import { renderTextbookMarkdown } from "@/lib/textbook/render/markdown";
 import { createTextbookRenderModel } from "@/lib/textbook/render/model";
+import { hideTextbookFigureMarker } from "@/lib/textbook/render/blocks/problem";
 import type { TextbookPage } from "@/lib/textbook/layout/paginate";
 import { UNLINKED_FIGURE_CHOICES_NOTICE as notice } from "@/lib/problem/choiceFigureIndex";
 import { textbookFixture, SYNTHETIC_ORIGIN } from "../helpers/textbookFixture";
@@ -147,8 +148,9 @@ describe("unknown figure links preserve source without hiding invalid mappings",
     const { block } = problemModel(exchange);
     const html = renderBlockHtml(block, resources);
     expectNoFigureNotice(html);
+    // 발문의 «[그림]» 자국은 학습지와 같은 규칙으로 가린다(2026-12-17) — 보기 줄의 것은 그대로
     expect(html).toContain(
-      `<div class="tb-prose">${renderTextbookMarkdown(content)}</div>`,
+      `<div class="tb-prose">${renderTextbookMarkdown(hideTextbookFigureMarker(content, true))}</div>`,
     );
     expect(html.indexOf('alt="first"')).toBeLessThan(
       html.indexOf('alt="second"'),

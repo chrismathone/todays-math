@@ -145,4 +145,20 @@ describe("[figureSvgFrame] 화면·자·지면이 **같은 mm** 를 본다", () 
       figureSvgViewBox(`<svg viewBox="0 0 160 0"><rect/></svg>`),
     ).toBeNull();
   });
+
+  it("viewBox 는 **루트 <svg> 여는 태그**에서만 읽는다 — 안쪽 MathJax <svg> 의 것을 그림의 것으로 읽지 않는다(독립 검수 12-17)", () => {
+    const inner = `<svg viewBox="0 0 12.5 8"><g data-mml-node="math"><path d="M0 0H5"/></g></svg>`;
+    // 루트에 viewBox 가 없으면 «못 읽는다» — 라벨 글자 상자를 그림 크기로 쓰지 않는다
+    expect(
+      figureSvgViewBox(
+        `<?xml version="1.0"?><svg width="160" height="120" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`,
+      ),
+    ).toBeNull();
+    // 루트에 있으면 그것 — 안쪽 것이 몇 개든
+    expect(
+      figureSvgViewBox(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">${inner}${inner}</svg>`,
+      ),
+    ).toEqual({ width: 160, height: 120 });
+  });
 });

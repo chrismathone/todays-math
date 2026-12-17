@@ -7,6 +7,16 @@ export interface RenderResources {
   qrDataUrl: (qrTargetId: string, url: string) => string;
   /** Bundled original v15 art; the PDF renderer supplies embedded data URLs. */
   editorialAssetUrl?: (name: string) => string;
+  /**
+   * 엔진 SVG 그림의 교재 인쇄 폭(mm) — 라벨 글자 크기에서 정한 값(`render/figureWidth.ts`). 그림 바이트를 아는 쪽이 준다.
+   * 표에 없거나(엔진 그림이 아님) 이 함수가 없으면 오늘 그대로(폭 없음). 스냅숏의 `sourceWidthMm` 이 있으면 그것이 먼저다.
+   */
+  figureWidthMm?: (assetId: string) => number | null;
+  /**
+   * 객관식 그림 자리를 판단할 글 폭(mm) — 판이 준다(칸 판은 81). 없으면 옛 판 꼴(문항 QR 열이 있으면 54)로 판단한다
+   * (`figurePlacement.ts` `textbookFigureTextWidthMm`).
+   */
+  figureTextWidthMm?: number;
 }
 export const attrUrl = (url: string) => {
   if (

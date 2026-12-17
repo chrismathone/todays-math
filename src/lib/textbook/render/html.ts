@@ -64,18 +64,24 @@ import { imageHtml, type RenderResources } from "./blocks/shared";
 import { textbookThemeAttributes, TEXTBOOK_THEME_CSS } from "./theme";
 
 export type { RenderResources } from "./blocks/shared";
+/**
+ * 블록 하나의 HTML. `widthMm` 은 이 블록이 놓이는 폭(`blockWidthMm`) — 쪽 배치(`p.widthMm`)와 재기가 같은 값을 준다.
+ * 지금은 객관식 그림 자리를 그 판의 실제 글 폭으로 판정하는 데만 쓴다(`blocks/problem.ts`).
+ */
 export function renderBlockHtml(
   block: RenderBlock,
   resources: RenderResources,
+  widthMm?: number,
 ): string {
   const projected = block as EditorialBlock;
   const stage = editorialStage(projected);
-  return `<div class="tb-editorial${block.semantic || block.dialogueGuide || block.dialogueLesson ? " tb-recovery" : ""} tb-editorial-${block.kind}${block.afterLecture ? " tb-after-lecture" : ""} tb-stage-${stage}" data-editorial-stage="${stage}"${block.semantic?.source ? ` data-source-kind="${esc(block.semantic.source.kind)}"${block.semantic.source.tone ? ` data-source-tone="${block.semantic.source.tone}"` : ""}` : ""}>${renderBlockContent(projected, resources, stage)}</div>`;
+  return `<div class="tb-editorial${block.semantic || block.dialogueGuide || block.dialogueLesson ? " tb-recovery" : ""} tb-editorial-${block.kind}${block.afterLecture ? " tb-after-lecture" : ""} tb-stage-${stage}" data-editorial-stage="${stage}"${block.semantic?.source ? ` data-source-kind="${esc(block.semantic.source.kind)}"${block.semantic.source.tone ? ` data-source-tone="${block.semantic.source.tone}"` : ""}` : ""}>${renderBlockContent(projected, resources, stage, widthMm)}</div>`;
 }
 function renderBlockContent(
   block: EditorialBlock,
   resources: RenderResources,
   stage: EditorialStage,
+  widthMm: number | undefined,
 ): string {
   const intro = renderAutomaticIntroHtml(block, resources);
   if (intro) return intro;
@@ -102,7 +108,7 @@ function renderBlockContent(
     case "recall":
       return renderRecallHtml(block);
     case "problem":
-      return renderProblemHtml(block, resources);
+      return renderProblemHtml(block, resources, widthMm);
   }
 }
 
@@ -152,7 +158,7 @@ ${TEXTBOOK_CONCEPT_FIGURE_CSS}
 ${TEXTBOOK_SOLUTIONS_CSS}
 .tb-paper .repeat-dot,.tb-measure .repeat-dot{position:relative;display:inline-block;padding-top:.38em;line-height:1;vertical-align:baseline}
 .tb-paper .repeat-dot::before,.tb-measure .repeat-dot::before{content:'';position:absolute;top:.02em;left:50%;width:.28em;height:.28em;transform:translateX(-50%);border-radius:50%;background:currentColor;pointer-events:none}
-:is(.tb-solutions,.tb-teacher-answer,.tb-worked-solution) [data-textbook-math]>.katex>.katex-html>.katex-base:has(.mfrac){margin-block:${CHOICE_FORMULA_CLEARANCE_EM}em}
+:is(.tb-solutions,.tb-teacher-answer,.tb-worked-solution) [data-textbook-math]>.katex>.katex-html>.katex-base:has(.mfrac),:is(.tb-solutions,.tb-teacher-answer,.tb-worked-solution) [data-textbook-math]>.katex>.katex-html>span:not([class])>.katex-base:has(.mfrac){margin-block:${CHOICE_FORMULA_CLEARANCE_EM}em}
 .tb-cover-title:has(.tb-cover-teacher){position:relative}
 .tb-cover .tb-cover-teacher{position:absolute;top:100%;left:0;font-size:17pt!important;font-weight:700;line-height:1.15;margin:1mm 0 0!important}
 .tb-work-area:has(>.tb-teacher-answer),.tb-blank:has(>.tb-teacher-answer),.tb-problem-head:has(>.tb-teacher-answer){position:relative}
@@ -302,7 +308,7 @@ export function renderPageHtml(
             ...(inlineBlocks.includes(p) ? { omitNameDate: true } : {}),
           }
         : block;
-    return `<div class="tb-block${p.continuation ? " tb-continuation" : ""}"${inline ? ' data-inline-activity-heading=""' : ""} data-template-key="${esc(templates.get(block.id) ?? "")}" data-block-id="${esc(block.id)}"${block.semantic ? ` data-activity="${esc(block.semantic.activity)}"` : ""}${p.itemId ? ` data-item-id="${esc(p.itemId)}"` : ""} style="left:${p.xMm - offsetX}mm;top:${p.yMm - offsetY}mm;width:${p.widthMm}mm;height:${p.heightMm}mm"><div class="tb-block-inner">${inline ? renderInlineHeadingHtml(block, stage) : renderBlockHtml(editorialBlock(contentBlock, blockSection), resources)}</div></div>`;
+    return `<div class="tb-block${p.continuation ? " tb-continuation" : ""}"${inline ? ' data-inline-activity-heading=""' : ""} data-template-key="${esc(templates.get(block.id) ?? "")}" data-block-id="${esc(block.id)}"${block.semantic ? ` data-activity="${esc(block.semantic.activity)}"` : ""}${p.itemId ? ` data-item-id="${esc(p.itemId)}"` : ""} style="left:${p.xMm - offsetX}mm;top:${p.yMm - offsetY}mm;width:${p.widthMm}mm;height:${p.heightMm}mm"><div class="tb-block-inner">${inline ? renderInlineHeadingHtml(block, stage) : renderBlockHtml(editorialBlock(contentBlock, blockSection), resources, p.widthMm)}</div></div>`;
   };
   const bodyBlocks = page.blocks.filter(
     (placement) =>
@@ -454,7 +460,7 @@ export function measurementHtml(
             continued ? { ...block, continuedPage: true } : block,
             section,
           );
-          return `<div class="tb-measure-block" data-template-key="${esc(section.templateKey)}" ${attr} style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(content, resources)}</div>`;
+          return `<div class="tb-measure-block" data-template-key="${esc(section.templateKey)}" ${attr} style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(content, resources, blockWidthMm(model.config, block))}</div>`;
         };
         return (
           probe(false) +
@@ -469,7 +475,7 @@ export function measurementHtml(
           inlineHeadingCandidate(block, section)
             ? `<div class="tb-measure-block" data-inline-heading-measure style="width:${blockWidthMm(model.config, block)}mm"><div data-inline-heading-other-stage>${renderInlineHeadingHtml(block)}</div><div data-inline-heading-same-stage>${renderInlineHeadingHtml(block, block.editorialStage)}</div></div>`
             : pageFlow && automaticLessonKey(section) && block.kind === "recall"
-              ? `<div class="tb-measure-block" data-inline-body-measure style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(editorialBlock({ ...block, omitNameDate: true }, section), resources)}</div>`
+              ? `<div class="tb-measure-block" data-inline-body-measure style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(editorialBlock({ ...block, omitNameDate: true }, section), resources, blockWidthMm(model.config, block))}</div>`
               : "")
         );
       }),

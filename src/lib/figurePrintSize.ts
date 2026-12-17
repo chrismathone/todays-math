@@ -41,6 +41,15 @@ import {
   figureSvgAngleDrillWidthMm,
 } from "@/lib/figure/figureSvgFrame";
 import { JASEUP_MEASURED_PX } from "@/lib/printGeometry";
+import {
+  MATHJAX_CAP_HEIGHT_EM,
+  svgLabelSize,
+} from "@/lib/figure/figureLabelSize";
+import {
+  svgRepeatedUnit,
+  type FigureUnitKind,
+  type SvgRepeatedUnit,
+} from "@/lib/figure/figureUnitSize";
 
 /**
  * 그림 한 장의 **원본 픽셀 치수**와, 알면 **원본 지면 물리 폭(mm)**.
@@ -419,4 +428,99 @@ export function figureWidthStyle(
 ): { width: string } | undefined {
   if (sourceMm == null) return undefined;
   return { width: `${figurePrintWidthMm(sourceMm, maxWidthMm).toFixed(2)}mm` };
+}
+
+/**
+ * 그림 라벨의 **종이 위 대문자 높이(mm)** — 모든 엔진 그림의 라벨이 이 크기가 되게 폭을 정한다.
+ *
+ * 원장님(2026-12-17, 교재 칸 배치 시안 042쪽): «도형 크기 왜 다 제각각 · 도형 내부의 문자 크기부터
+ * 다르다 · **3번 정도 크기가 딱 맞음**». 3번 = J20505-A74-001(교과서 그림 494×248px · 원본 41.91mm).
+ * 그 그림의 평평한 대문자 B · D 가 잉크 문턱 150 에서 29px — 29 × 41.91 ÷ 494 = **2.46mm**
+ * (둥근 O · C 는 넘침으로 31px · 숫자 8 · 5 는 26~27px · 소문자 c · m · x 는 20~21px).
+ * 문턱 128 ~ 235 사이에서 2.46 ~ 2.63mm 로 움직인다 — 가장자리 반쯤에서 끊은 값을 쓴다.
+ * 잰 도구 `scripts/qa/textbook-figure-size/probe-threshold.ts`.
+ *
+ * 글꼴 크기로는 2.46 ÷ 0.683 = 3.60mm(10.2pt) — 교재 본문 9.6pt 와 같은 급이다.
+ *
+ * 🔴 2.21mm 가 아니다(리드 확정 2026-12-17): 칸 배치 시안(slot-wire)의 2.21 은 같은 그림의 글자 덩어리 13개 높이의
+ * **중앙값**(소문자 · 숫자 · 대문자가 섞여 숫자 높이 26px)이다. 엔진 SVG 는 대문자 윗선(`data-a` = 0.683em)으로 재므로
+ * 같은 것끼리 견주려면 대문자 높이를 써야 한다 — 2.21 을 쓰면 엔진 대문자가 3번 대문자보다 10% 작게 나온다.
+ * 칸 판 · 재작도 · 크기 등급 재기는 모두 이 상수 하나를 쓴다.
+ */
+export const FIGURE_LABEL_CAP_MM = 2.46;
+/** 위 대문자 높이를 내는 **글꼴 크기(mm)**. MathJax TeX 글꼴의 대문자 높이 비(0.683)로 옮긴다. */
+export const FIGURE_LABEL_EM_MM = FIGURE_LABEL_CAP_MM / MATHJAX_CAP_HEIGHT_EM;
+
+/**
+ * 라벨이 **없는** 엔진 그림(무늬 · 수 모형 · 조각 원 …)이 쓸 글꼴 단위.
+ *
+ * 라벨이 없으면 글자로 폭을 정할 수 없다. 그 그림은 «그 엔진이 라벨을 그렸다면 쓸 크기»로 본다 —
+ * 같은 엔진 좌표계의 라벨 있는 그림과 **단위당 mm 가 같아진다.** 2026-12-17 운영 전수(교재 문항 풀
+ * 엔진 SVG 19,583장): 라벨 없는 3,504장 가운데 3,414장(97%)이 초등이고, 초등 라벨 있는 7,608장의
+ * 대표 크기는 13(2,377장)이 가장 많다(중등은 16.8). 전수 `scripts/qa/textbook-figure-size/measure.ts` 의 `census.json`(행마다 `emUnits`).
+ *
+ * 이 폭은 **바닥**이다 — 그림 안 반복 단위(쌓기나무 모서리 · 모눈 칸 …)가 `FIGURE_UNIT_FLOOR_MM` 아래로 내려가면 그 하한이 폭을
+ * 정한다(2026-12-17 리드: 13 만으로는 쌓기나무 모서리 4.4mm). 단위를 못 찾는 그림(원 · 원뿔 · 구 · 한 도형 · 선)만 이 폭 그대로다.
+ */
+export const FIGURE_SVG_DEFAULT_LABEL_UNITS = 13;
+
+/**
+ * 라벨 없는 그림의 **반복 단위 하한(mm)** — 단위가 종이에서 이보다 작으면 그림을 키운다(`figureSvgLabelWidthMm`).
+ *
+ * 리드(2026-12-17): 기본 글꼴 단위(13)만 쓰면 쌓기나무 모서리 4.4mm · 모눈 한 칸 4.4mm 가 되어 세기 · 그리기가 어렵다.
+ * 근거(`docs/planning/tracks/reports/textbook-figure-size-20261217.md` §7):
+ * - 학습지 · 시험지 크기 등급표(지금 인쇄되는 지면)로 같은 그림을 재면 쌓기나무 모서리 p10 5.9 · 중앙 7.0 ~ 7.9mm,
+ *   모눈 한 칸 p10 4.7 · 중앙 5.7mm, 전개도 면 · 무늬 · 분수 띠 칸 p10 5.3 ~ 5.9mm.
+ * - 출판사 교과서 지면(중등 스캔 · 원본 mm 앎): 쌓기나무 모서리 3.3mm(5 × 5 × 5 겉면 세기), 모눈 한 칸 2.6 ~ 3.5mm.
+ *   초등 교재(큐브수학 3-1 진도북 150dpi 오림): 수 모형 일 모형 1.7mm — 떨어진 물건은 작아도 센다.
+ * - 초등 모눈 문항(대칭 · 밀기 · 뒤집기)은 학생이 칸에 **그린다** — 흔한 모눈종이 한 칸 5mm.
+ * 하한은 학습지 p10 을 반올림했다: 지금 학습지가 내는 가장 작은 단위보다 교재가 작지 않게. 쌓기나무는 숨은 쌓기나무를
+ * 면으로 세므로 6mm(학습지 p10 5.9), 모눈 · 칸은 5mm.
+ */
+export const FIGURE_UNIT_FLOOR_MM: Readonly<Record<FigureUnitKind, number>> = {
+  solid: 6,
+  grid: 5,
+  cells: 5,
+};
+
+/**
+ * 엔진 SVG 한 장의 **교재 인쇄 폭(mm)**.
+ *
+ * - 라벨이 있으면 라벨 대문자가 종이에서 `FIGURE_LABEL_CAP_MM` 가 되는 폭 — `폭 = viewBox 폭 × FIGURE_LABEL_EM_MM ÷ 라벨 글꼴 단위`.
+ * - 라벨이 없으면 기본 글꼴 단위(`FIGURE_SVG_DEFAULT_LABEL_UNITS`)로 셈한 폭과, 그림 안 반복 단위(`svgRepeatedUnit`)가
+ *   `FIGURE_UNIT_FLOOR_MM` 이 되는 폭 가운데 **큰 쪽**. 단위를 못 찾으면 기본 폭.
+ *
+ * 상한(칸 폭 · 지면 상한)은 여기서 걸지 않는다 — 측정값과 정책을 같은 칸에 담지 않는다(`FigureDimension.sourceMm`
+ * 머리말과 같은 까닭). 여기서는 줄이지 않는다 — 칸보다 넓은 그림은 교재 고르기에서 빼기로 했다(`textbookFigureExclusion`).
+ * 🔴 그 빼기는 **아직 제품에 배선돼 있지 않다**(전수 도구 `scripts/qa/textbook-figure-size` 만 쓴다 — 배선은 따로).
+ * 그때까지 폭이 칸을 넘는 그림은 지면에서 칸 폭으로 줄어 찍힌다(`<img>` 의 `max-width:100%`).
+ *
+ * `basis`: `label` 라벨 · `unit` 반복 단위 하한이 폭을 정함 · `default` 기본 글꼴 단위. viewBox 를 못 읽으면 `null`.
+ */
+export function figureSvgLabelWidthMm(svg: string): {
+  widthMm: number;
+  basis: "label" | "unit" | "default";
+  emUnits: number;
+  unit: SvgRepeatedUnit | null;
+} | null {
+  const box = figureSvgViewBox(svg);
+  if (!box) return null;
+  const label = svgLabelSize(svg);
+  if (label) {
+    return {
+      widthMm: (box.width * FIGURE_LABEL_EM_MM) / label.emUnits,
+      basis: "label",
+      emUnits: label.emUnits,
+      unit: null,
+    };
+  }
+  const emUnits = FIGURE_SVG_DEFAULT_LABEL_UNITS;
+  const defaultMm = (box.width * FIGURE_LABEL_EM_MM) / emUnits;
+  const unit = svgRepeatedUnit(svg);
+  const floorMm = unit
+    ? (box.width * FIGURE_UNIT_FLOOR_MM[unit.kind]) / unit.unit
+    : 0;
+  return floorMm > defaultMm
+    ? { widthMm: floorMm, basis: "unit", emUnits, unit }
+    : { widthMm: defaultMm, basis: "default", emUnits, unit };
 }

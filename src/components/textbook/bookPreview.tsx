@@ -23,7 +23,7 @@ import type { TextbookPage } from "@/lib/textbook/layout/paginate";
 import { measureTextbookPreview } from "@/lib/textbook/render/browser";
 import type { TextbookRenderModel } from "@/lib/textbook/render/model";
 
-import { withBrowserQrImages } from "./browserQr";
+import { prepareBrowserTextbookResources } from "./browserFigureWidths";
 import { messageOf } from "./measuredPreview";
 import type { EditionDetail, SectionDetail } from "./model";
 import { buildSectionPreview, type PreviewResources } from "./previewModel";
@@ -185,7 +185,7 @@ function useBookEntries(input: {
           conceptSource,
         });
         if (!preview.ok) return { status: "skipped", message: preview.message };
-        const resources = await withBrowserQrImages(
+        const resources = await prepareBrowserTextbookResources(
           preview.model,
           preview.resources,
         );

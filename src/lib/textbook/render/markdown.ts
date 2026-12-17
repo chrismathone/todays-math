@@ -130,6 +130,96 @@ function renderKatex(tex: string, displayMode: boolean): string {
   return `<span data-textbook-math>${html}</span>`;
 }
 
+const MATH_OPEN = "<span data-textbook-math>";
+const KATEX_OPEN = '<span class="katex">';
+const PIECE_OPEN = '<span class="katex-base">';
+const NOWRAP_STYLE = "white-space:nowrap";
+
+/** `from` 에 선 `<span …>` 의 짝인 `</span>` 끝 자리 — 겹친 span 을 센다. 짝이 없으면 -1 */
+function spanEnd(html: string, from: number): number {
+  const tags = /<span\b[^>]*>|<\/span>/g;
+  tags.lastIndex = from;
+  let depth = 0;
+  for (let tag = tags.exec(html); tag; tag = tags.exec(html)) {
+    depth += tag[0] === "</span>" ? -1 : 1;
+    if (depth === 0) return tag.index + tag[0].length;
+  }
+  return -1;
+}
+
+/** `[start, end)` 안의 바로 아래 자식 `<span>` 들의 자리 */
+function childSpans(
+  html: string,
+  start: number,
+  end: number,
+): { at: number; end: number }[] {
+  const kids: { at: number; end: number }[] = [];
+  for (let at = start; at < end;) {
+    const next = html.indexOf("<span", at);
+    if (next < 0 || next >= end) break;
+    const close = spanEnd(html, next);
+    if (close < 0 || close > end) break;
+    kids.push({ at: next, end: close });
+    at = close;
+  }
+  return kids;
+}
+
+/**
+ * 인라인 수식 하나(`<span data-textbook-math>…</span>`)의 줄 끝을 수식에 붙인 HTML — 붙일 수 없는 꼴이면 null.
+ * 조각이 하나면 `.katex` 에 nowrap 을 단다(구조를 안 바꾼다 — 해설의 분수 간격 CSS 가 조각을 `>` 로 찾는다).
+ * 조각이 여럿이면 마지막 조각 하나만 nowrap 상자에 넣는다 — 앞 조각 사이의 줄바꿈 자리(`+` · `=` 뒤)는 그대로다.
+ */
+function pinMathEnd(math: string): string | null {
+  if (!math.startsWith(MATH_OPEN + KATEX_OPEN)) return null;
+  const katexAt = MATH_OPEN.length;
+  const katexEnd = spanEnd(math, katexAt);
+  const html = childSpans(
+    math,
+    katexAt + KATEX_OPEN.length,
+    katexEnd - "</span>".length,
+  );
+  const htmlBox = html.length === 1 ? html[0]! : null;
+  if (!htmlBox || !math.startsWith('<span class="katex-html"', htmlBox.at))
+    return null;
+  const openEnd = math.indexOf(">", htmlBox.at) + 1;
+  const kids = childSpans(math, openEnd, htmlBox.end - "</span>".length);
+  const last = kids.at(-1);
+  if (!last || !math.startsWith(PIECE_OPEN, last.at)) return null;
+  const pieces = kids.filter((k) => math.startsWith(PIECE_OPEN, k.at)).length;
+  if (pieces === 1)
+    return `${MATH_OPEN}<span class="katex" style="${NOWRAP_STYLE}">${math.slice(katexAt + KATEX_OPEN.length)}`;
+  return `${math.slice(0, last.at)}<span style="${NOWRAP_STYLE}">${math.slice(last.at, last.end)}</span>${math.slice(last.end)}`;
+}
+
+/**
+ * 수식 바로 뒤의 문장부호 하나가 줄 머리로 떨어지지 않게 수식의 끝을 붙든다(조판기 v6 · 2026-12-17).
+ *
+ * KaTeX 의 조각(`.katex-base`)은 원자 인라인이라 Chrome 이 그 뒤에서 줄을 끊는다 — 좁은 칸에서 «$BD = 8\text{cm}$, …» 의
+ * 쉼표가 다음 줄 머리에 섰다. 줄바꿈 금지 글자(U+2060)로는 안 막힌다(칸 판 12-17 실측). 마지막 조각을 감싼 상자가
+ * nowrap 이면 막힌다 — 학습지의 `pinLastPiece`(`rehypeMathNowrap.ts`, D-164 ⑴)와 같은 방식이다.
+ * 칸 판 작업본은 수식 전체와 부호를 nowrap 상자로 묶었는데, 그러면 수식 안 줄바꿈 자리도 막혀 칸보다 넓은 식이 칸 밖으로
+ * 나간다(Chromium 실측 · `textbookMathPunctuation.integration.test.ts`). 그래서 끝만 붙든다.
+ * 부호는 수식 밖 본문 글자 그대로다. 블록 수식 · 부호가 뒤따르지 않는 수식 · 이미 붙든 수식은 그대로 둔다.
+ * 그린 HTML 위에서 하는 일이다 — 교재 문항 블록(`renderProblemHtml`)과 해설 별책(`solutions.ts`)의 조각이 부른다.
+ */
+export function bindMathPunctuation(html: string): string {
+  let out = "";
+  let at = 0;
+  for (;;) {
+    const start = html.indexOf(MATH_OPEN, at);
+    if (start < 0) return out + html.slice(at);
+    const end = spanEnd(html, start);
+    if (end < 0) return out + html.slice(at);
+    const math = html.slice(start, end);
+    const pinned = /^[,.;:!?)\]]/.test(html.slice(end, end + 1))
+      ? pinMathEnd(math)
+      : null;
+    out += html.slice(at, start) + (pinned ?? math);
+    at = end;
+  }
+}
+
 /** A plain-text label with mathematical notation; all non-math bytes stay escaped text. */
 export function renderTextbookLabel(label: string): string {
   return renderRead(

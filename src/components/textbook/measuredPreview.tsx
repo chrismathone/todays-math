@@ -14,7 +14,7 @@ import {
   TextbookPaperStyle,
 } from "@/components/textbook/paper/TextbookPaper";
 
-import { withBrowserQrImages } from "./browserQr";
+import { prepareBrowserTextbookResources } from "./browserFigureWidths";
 import type { PreviewResources } from "./previewModel";
 import styles from "./textbook.module.css";
 
@@ -81,7 +81,7 @@ export function SectionMeasure({
   useEffect(() => {
     const controller = new AbortController();
     let cancel = false;
-    withBrowserQrImages(model, resources)
+    prepareBrowserTextbookResources(model, resources)
       .then((prepared) => {
         if (cancel) return null;
         return measureTextbookPreview(model, prepared, {

@@ -1,10 +1,13 @@
 import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
 
-export const TEXTBOOK_RENDERER_VERSION = "injaewon.textbook.renderer.v5";
+// v6(2026-12-17): 엔진 그림 폭을 라벨 글자 크기로 정한다 · 객관식 발문 그림 오른쪽 · 발문 «[그림]» 자국 가림
+// · 문항 · 해설의 수식 뒤 부호를 수식 끝에 붙든다(`bindMathPunctuation` — 줄 머리 쉼표).
+// 발행 예약 도중 배포되면 그 예약은 «조판기가 바뀌었습니다»로 버려진다 — 한 책에 두 크기가 섞이지 않게(step.ts).
+export const TEXTBOOK_RENDERER_VERSION = "injaewon.textbook.renderer.v6";
 export const TEXTBOOK_TEMPLATE_VERSION =
   "injaewon.textbook.a4.v15.editorial.v2";
 
-// The renderer remains v5. The template identity pins page flow for each
+// The renderer version does not carry page flow. The template identity pins page flow for each
 // publication and prevents reservations from resuming under another layout.
 export const TEXTBOOK_PAGE_FLOW_TEMPLATE_VERSION = `${TEXTBOOK_TEMPLATE_VERSION}.page-flow.v1`;
 export function textbookPageFlowForEdition(
