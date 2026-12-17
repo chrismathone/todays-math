@@ -115,8 +115,6 @@ const assetRef = (asset: FrozenAsset): AssetRef => ({
   heightPx: asset.heightPx,
 });
 
-/** Decoded size of a figure in the renderer's decode budget (natural pixels × 4 bytes). */
-const UNSIZED_RASTER_BYTES = 16 * 1024 * 1024;
 const SVG_UNITS: Record<string, number> = {
   px: 1,
   mm: 96 / 25.4,
@@ -131,10 +129,18 @@ function svgLength(root: string, name: "width" | "height") {
   ).exec(root);
   return value ? Number(value[1]) * SVG_UNITS[value[2] ?? "px"] : NaN;
 }
-function decodedBytes(asset: FrozenAsset): number {
+/**
+ * Decoded size of a figure in the renderer's decode budget (natural pixels × 4 bytes). A raster
+ * whose size cannot be read (WebP, or a header the reader does not know) is `undefined`: it is
+ * never guessed.
+ */
+function decodedBytes(asset: FrozenAsset): number | undefined {
   if (asset.widthPx && asset.heightPx)
     return asset.widthPx * asset.heightPx * 4;
-  if (asset.mimeType !== "image/svg+xml") return UNSIZED_RASTER_BYTES;
+  if (asset.mimeType !== "image/svg+xml") {
+    const size = readImageDimensions(Buffer.from(asset.bytes));
+    return size ? size.width * size.height * 4 : undefined;
+  }
   // An SVG without its own size is 300 × 150 in an image.
   const root =
     /<svg\b[^>]*>/i.exec(Buffer.from(asset.bytes).toString("utf8"))?.[0] ?? "";
@@ -540,24 +546,30 @@ export async function measureExerciseFill(
         true,
       );
     const chunks = await plan(original);
-    // The solutions book decodes its cover and every figure of the book in one page.
+    // The solutions book decodes its cover and every figure of the book in one page. A book with
+    // a raster of unknown size has no known room left: it takes no figure candidates.
     const { resources } = await loadTextbookLocalBundle();
     const cover = readImageDimensions(
       Buffer.from(resources.get(editorialResourceUrl("cover.png"))!.bytes),
     );
-    let bookImageBytesLeft =
-      OPTIONAL_FIGURE_PAGE_BYTES -
-      (cover ? cover.width * cover.height * 4 : UNSIZED_RASTER_BYTES) -
-      [...ctx.assets.values()].reduce(
-        (sum, { asset, kind }) =>
-          sum + (kind === "figure" ? decodedBytes(asset) : 0),
-        0,
-      );
+    const bookImages = [
+      cover ? cover.width * cover.height * 4 : undefined,
+      ...[...ctx.assets.values()].flatMap(({ asset, kind }) =>
+        kind === "figure" ? [decodedBytes(asset)] : [],
+      ),
+    ];
+    let bookImageBytesLeft = bookImages.every((bytes) => bytes !== undefined)
+      ? OPTIONAL_FIGURE_PAGE_BYTES -
+        bookImages.reduce<number>((sum, bytes) => sum + bytes!, 0)
+      : 0;
     const proposalOfBlock = new Map(
       groups.flatMap(({ proposal, group }) =>
         group.blocks.map(({ id }) => [id, proposal] as const),
       ),
     );
+    // Candidates the renderer refused are no supply for a short page.
+    const refused = new Set<ExerciseFillOffer>();
+    const supply = () => offers.filter((offer) => !refused.has(offer));
     let next = base.config.print.firstPhysicalPageIndex;
     let used = new Set<string>();
     let remaining = capacity;
@@ -615,15 +627,18 @@ export async function measureExerciseFill(
       next = measured.nextPhysicalPageIndex;
       if (!measured.exerciseFill) continue;
       bookImageBytesLeft -= measured.exerciseFill.bookImageBytesSpent;
-      for (const { blockId, reason } of measured.exerciseFill.rejected)
+      for (const { blockId, reason } of measured.exerciseFill.rejected) {
+        const { offer } = proposalOfBlock.get(blockId)!;
+        refused.add(offer);
         skipped.push({
-          offer: proposalOfBlock.get(blockId)!.offer,
+          offer,
           // KaTeX quotes the formula after the position; keep the kind only.
           reason: reason.replace(
             / at (?:position \d+|end of input)[\s\S]*$/,
             "",
           ),
         });
+      }
       const add = new Set(measured.exerciseFill.acceptedBlockIds);
       const chosen = here.filter(({ group }) =>
         group.blocks.every(({ id }) => add.has(id)),
@@ -638,7 +653,7 @@ export async function measureExerciseFill(
     stats.measured = true;
     stats.supplyShortPages = supplyShortPages(
       ctx,
-      offers,
+      supply(),
       base,
       baselines,
       [],
@@ -729,7 +744,7 @@ export async function measureExerciseFill(
     stats.addedProblemCount = capacity - remaining;
     stats.supplyShortPages = supplyShortPages(
       ctx,
-      offers,
+      supply(),
       final.exchange,
       verified,
       accepted.map(({ proposal }) => proposal),

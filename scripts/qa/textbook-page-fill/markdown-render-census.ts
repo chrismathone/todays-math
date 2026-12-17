@@ -5,8 +5,9 @@
  * 자리 `[그림:n]` 이 있으면 자리 줄만 떼고 나머지 조각을 같은 함수로). 빠른 만들기에는 조판 사전 거름이 없으므로,
  * 이 함수가 던지는 글이 고른 문항에 있으면 그 쪽의 조판(채움 실측 · 발행)이 멈춘다. 세는 것 셋:
  *   ① thrown — 지금 판에서 던지는 글(사유 · 문항 · 칸)
- *   ② reread — 붙은 두 수식 `$A$$B$` 를 remark-math 가 수식 하나 «A$$B» 로 읽어, 10차 고침이 두 수식으로 다시
- *      읽은 글(10차 전에는 전부 «Can't use function '$' in math mode» 로 멈췄다)
+ *   ② reread — 붙은 두 수식 `$A$$B$` 를 remark-math 가 수식 하나 «A$$B» 로 읽어 KaTeX 가 거절하고, 10차 고침이
+ *      그 수식 자리 안에서만 두 수식으로 다시 읽은 글(10차 전에는 전부 «Can't use function '$' in math mode» 로
+ *      멈췄다 — 렌더러와 같은 `rereadAdjacentMath`)
  *   ③ boxInMath — 수식 속 □(U+25A1)로 KaTeX 경고 `No character metrics for '□' …` 를 낸 글(멈추지 않는다 — 기록)
  *   ④ leftRight — 수식 묶음 `{…}` 안에서 짝 없이 열린 `\left` · 닫힌 `\right` 가 있는 글(`\mathrm{\left\{ }` 꼴).
  *      10차부터 KaTeX 가 거절한 수식만 은행 전처리처럼 껍질을 벗기거나 평범한 괄호로 둔다 — 던지지 않아도 센다.
@@ -18,10 +19,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
-import { separateAdjacentMathSpans } from "@/lib/math/segments";
 import {
   parseTextbookMarkdown,
   renderTextbookMarkdown,
+  rereadAdjacentMath,
+  unpairedLeftRight,
 } from "@/lib/textbook/render/markdown";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
 
@@ -30,31 +32,10 @@ type Field = (typeof FIELDS)[number];
 type Row = Record<Field, string | null> & { code: string };
 type Node = { type: string; value?: string; children?: Node[] };
 
-const mathHoldsDollar = (node: Node): boolean =>
-  node.type === "inlineMath" || node.type === "math"
-    ? (node.value ?? "").includes("$")
-    : (node.children ?? []).some(mathHoldsDollar);
-
 const mathValues = (node: Node): string[] =>
   node.type === "inlineMath" || node.type === "math"
     ? [node.value ?? ""]
     : (node.children ?? []).flatMap(mathValues);
-
-/** `\left` · `\right` 가 같은 `{…}` 묶음 안에서 짝을 못 찾는가(`\leftarrow` 같은 명령은 세지 않는다). */
-function unpairedLeftRight(tex: string): boolean {
-  const open: number[] = [0];
-  for (let i = 0; i < tex.length; i++) {
-    const command = /^\\(left|right)(?![a-zA-Z])/.exec(tex.slice(i, i + 7));
-    if (command) {
-      if (command[1] === "left") open[open.length - 1]++;
-      else if (open[open.length - 1]-- === 0) return true;
-      i += command[0].length - 1;
-    } else if (tex[i] === "\\") i++;
-    else if (tex[i] === "{") open.push(0);
-    else if (tex[i] === "}" && open.length > 1 && open.pop() !== 0) return true;
-  }
-  return open.some((count) => count !== 0);
-}
 
 const bump = (record: Record<string, number>, key: string) => {
   record[key] = (record[key] ?? 0) + 1;
@@ -98,13 +79,11 @@ async function main() {
         if (!text?.trim()) continue;
         fields++;
         const place = `${row.code.slice(0, 2)} ${field}`;
-        const parsed = parseTextbookMarkdown(text) as Node;
-        const glued = mathHoldsDollar(parsed);
-        // 렌더러가 읽는 수식 구간 그대로 — 붙은 수식은 띄워 다시 읽은 쪽
+        // 렌더러가 읽는 수식 구간 그대로 — 거절된 붙은 수식은 띄워 다시 읽은 쪽
+        const separated = rereadAdjacentMath(text);
+        const glued = separated !== undefined;
         const spans = mathValues(
-          glued
-            ? (parseTextbookMarkdown(separateAdjacentMathSpans(text)) as Node)
-            : parsed,
+          parseTextbookMarkdown(separated ?? text) as Node,
         );
         boxWarned = false;
         let renders = true;
@@ -116,7 +95,9 @@ async function main() {
           thrown.push({ code: row.code, field, reason: message.slice(0, 160) });
           bump(
             thrownByReason,
-            message.replace(/ at position \d+:[\s\S]*$/, "").slice(0, 80),
+            message
+              .replace(/ at (?:position \d+|end of input)[\s\S]*$/, "")
+              .slice(0, 80),
           );
           bump(thrownByPlace, place);
         }

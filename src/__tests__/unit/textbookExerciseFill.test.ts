@@ -154,6 +154,28 @@ describe("whole-page work space when adding approved exercises", () => {
     const roomy = fit(50 * MiB, 50 * MiB);
     expect(roomy.acceptedBlockIds).toEqual(["scan-1", "shown", "plain", "qr"]);
     expect(roomy.bookImageBytesSpent).toBe(40 * MiB);
+    // Each budget refuses on its own: the solutions book while the page has room, and the page
+    // while the book has room (the student QR adds to the page only).
+    const bookBound = fit(200 * MiB, 50 * MiB);
+    expect(bookBound.acceptedBlockIds).toEqual([
+      "scan-1",
+      "shown",
+      "plain",
+      "qr",
+    ]);
+    expect(bookBound.bookImageBytesSpent).toBe(40 * MiB);
+    const pageBound = fit(50 * MiB, 200 * MiB);
+    expect(pageBound.acceptedBlockIds).toEqual([
+      "scan-1",
+      "shown",
+      "plain",
+      "qr",
+    ]);
+    expect(fit(45 * MiB, 200 * MiB).acceptedBlockIds).toEqual([
+      "scan-1",
+      "shown",
+      "plain",
+    ]);
     // A page or book already past its budget still takes candidates that add no image to it.
     const spent = fit(-1, -1);
     expect(spent.acceptedBlockIds).toEqual(["shown", "plain"]);

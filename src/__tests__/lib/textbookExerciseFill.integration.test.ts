@@ -3,10 +3,13 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import * as pdfServer from "@/lib/export/pdfServer";
+import * as layoutFill from "@/lib/textbook/layout/exerciseFill";
+import * as renderServer from "@/lib/textbook/render/server";
 import { updateBook } from "@/lib/textbook/server/books";
 import { sha256 } from "@/lib/textbook/hash.server";
 import { createQuickTextbook } from "@/lib/textbook/server/quickCreate";
@@ -167,12 +170,128 @@ const fillFailures = (warn: { mock: { calls: unknown[][] } }) =>
       message === "Textbook exercise fill measurement could not complete",
   );
 
+type PageLoad = {
+  page: number;
+  readiness?: "decode" | "loaded";
+  /** Each image of the document once it loaded: source and natural pixels × 4. */
+  images: [src: string, bytes: number][];
+  /** Image sources of each measured block. */
+  blocks: Record<string, string[]>;
+};
+type FillEvent =
+  | ({ kind: "load" } & PageLoad)
+  | {
+      kind: "fit";
+      seen: string[];
+      pageBytesLeft: number;
+      accepted: string[];
+    };
+
+/**
+ * Every document the fill's Chromium pages load, with the readiness each waits for, and the page
+ * budget each chunk fits with: what the renderer decodes, whatever Chromium runs the test.
+ */
+function watchPages() {
+  const launch = pdfServer.launchExportBrowser;
+  const fit = layoutFill.fitMeasuredExercises;
+  const events: FillEvent[] = [];
+  let pages = 0;
+  const launching = vi
+    .spyOn(pdfServer, "launchExportBrowser")
+    .mockImplementation(async () => {
+      const browser = await launch();
+      const newPage = browser.newPage.bind(browser);
+      browser.newPage = async (...args: Parameters<typeof newPage>) => {
+        const page = await newPage(...args);
+        const id = pages++;
+        const setContent = page.setContent.bind(page);
+        const evaluate = page.evaluate.bind(page);
+        page.setContent = async (html, options) => {
+          await setContent(html, options);
+          const [images, blocks] = await evaluate(
+            (): [[string, number][], Record<string, string[]>] => [
+              Array.from(document.images, (image): [string, number] => [
+                image.currentSrc || image.src,
+                image.naturalWidth * image.naturalHeight * 4,
+              ]),
+              Object.fromEntries(
+                Array.from(
+                  document.querySelectorAll<HTMLElement>("[data-measure-id]"),
+                  (block): [string, string[]] => [
+                    block.dataset.measureId!,
+                    Array.from(
+                      block.querySelectorAll("img"),
+                      (image) => image.currentSrc || image.src,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+          events.push({ kind: "load", page: id, images, blocks });
+        };
+        page.evaluate = ((fn: never, ...rest: never[]) => {
+          const readiness = rest[0] as unknown;
+          const load = events.findLast(
+            (event) => event.kind === "load" && event.page === id,
+          );
+          if (
+            load?.kind === "load" &&
+            (readiness === "decode" || readiness === "loaded")
+          )
+            load.readiness = readiness;
+          return evaluate(fn, ...rest);
+        }) as typeof page.evaluate;
+        return page;
+      };
+      return browser;
+    });
+  const fitting = vi
+    .spyOn(layoutFill, "fitMeasuredExercises")
+    .mockImplementation((input) => {
+      const fitted = fit(input);
+      events.push({
+        kind: "fit",
+        seen: [...(input.images?.seen ?? [])],
+        pageBytesLeft: input.images?.pageBytesLeft ?? NaN,
+        accepted: fitted.acceptedBlockIds,
+      });
+      return fitted;
+    });
+  return {
+    events,
+    restore: () => {
+      launching.mockRestore();
+      fitting.mockRestore();
+    },
+  };
+}
+
+/** Chromium the tests launch, read once: production runs 149, whose decode set the fill keeps. */
+let chromiumVersion = "";
+
 beforeAll(async () => {
   if (!shouldRun) return;
   vi.stubEnv("TEXTBOOK_PUBLIC_ORIGIN", origin);
   vi.stubEnv("TEXTBOOK_EXERCISE_FILL", "on");
   fixture = await localFixture();
-}, 60_000);
+  const browser = await pdfServer.launchExportBrowser();
+  chromiumVersion = await browser.version();
+  await browser.close();
+  if (!/\/149\./.test(chromiumVersion))
+    console.warn(
+      [
+        "",
+        "!".repeat(96),
+        `!! 10차: 이 시험은 ${chromiumVersion} 에서 돈다 — 운영 Chromium 149 가 아니다.`,
+        "!! 그림 붙은 후보로 채우는 시험(스캔 셋)은 149 의 쪽 풀기 묶음에서만 고치기 전 판을 잡는다.",
+        "!! 이 판에서는 «후보 쪽은 풀지 않는다» 시험만 그 고침을 지킨다. 149 로 돌리려면:",
+        "!!   PDF_CHROMIUM_EXECUTABLE=<chrome-headless-shell 149.0.7827.155> TEXTBOOK_PDF_TEST=1 npx vitest …",
+        "!".repeat(96),
+        "",
+      ].join("\n"),
+    );
+}, 120_000);
 afterAll(async () => {
   vi.unstubAllEnvs();
   await fixture?.close();
@@ -1369,6 +1488,243 @@ describe.skipIf(!shouldRun)("approved exercise supplements", () => {
       },
     );
   }, 180_000);
+
+  it("never decodes a candidate the fill does not take, and counts every image the chunk page decodes", async () => {
+    // Browser independent: Chrome 159 decodes any number of images, so only the readiness of the
+    // candidates' page shows that they do not spend the chunk's decode set.
+    const spec = censusCases.find(({ id }) => id === "g2-dialogue")!;
+    const scans = new Map<string, Buffer>();
+    await withCandidateFigures(
+      spec,
+      (index) => {
+        const url = `/figures/qa-fill-decode/watch-${index}.png`;
+        scans.set(url, scanPng(1800, 1200, index));
+        return { url, widthMm: 30 };
+      },
+      async (_, candidates) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const watch = watchPages();
+        try {
+          const { made } = await fixture.assemble(spec, undefined, {
+            loadFigure: async (url) => scans.get(url) ?? null,
+          });
+          expect(fillFailures(warn)).toEqual([]);
+          expect(made.pageFill).toMatchObject({ measured: true });
+          const candidateIds = new Set(
+            [...scans.values()].map((bytes) => sha256(bytes)),
+          );
+          const candidateOf = (src: string) =>
+            [...candidateIds].find((id) => src.endsWith(`/assets/${id}`));
+          const loads = watch.events.flatMap((event) =>
+            event.kind === "load" ? [event] : [],
+          );
+          const scansOf = (
+            list: readonly { images: [string, number][] }[],
+          ): Set<string> =>
+            new Set(
+              list.flatMap(({ images }) =>
+                images.flatMap(([src]) => candidateOf(src) ?? []),
+              ),
+            );
+          // Candidates are measured in a page that waits for loading, not for decoding.
+          const probed = scansOf(
+            loads.filter(({ readiness }) => readiness === "loaded"),
+          );
+          expect(probed.size).toBeGreaterThan(0);
+          expect(probed.size).toBeLessThanOrEqual(candidates.length);
+          // Only the candidates a chunk's fit took are ever decoded (its verification renders them).
+          const accepted = new Set(
+            watch.events
+              .flatMap((event) => (event.kind === "fit" ? event.accepted : []))
+              .flatMap((blockId) =>
+                loads.flatMap(({ blocks }) => blocks[blockId] ?? []),
+              )
+              .flatMap((src) => candidateOf(src) ?? []),
+          );
+          expect([...probed].some((id) => !accepted.has(id))).toBe(true);
+          const decoded = scansOf(
+            loads.filter(({ readiness }) => readiness === "decode"),
+          );
+          expect([...decoded].filter((id) => !accepted.has(id))).toEqual([]);
+          // Each chunk fits within what its page decoded over all its documents (sibling lessons
+          // and memory headings measured beside the chunk included).
+          const fits = watch.events.flatMap((event, at) => {
+            if (event.kind !== "fit") return [];
+            const before = watch.events.slice(0, at);
+            const last = before.findLast(
+              (load) => load.kind === "load" && load.readiness === "decode",
+            );
+            const decodedHere = new Map(
+              before.flatMap((load) =>
+                load.kind === "load" &&
+                load.page === (last as PageLoad).page &&
+                load.readiness === "decode"
+                  ? load.images
+                  : [],
+              ),
+            );
+            return [{ event, decodedHere }];
+          });
+          expect(fits.length).toBeGreaterThan(1);
+          for (const { event, decodedHere } of fits) {
+            expect(new Set(event.seen)).toEqual(new Set(decodedHere.keys()));
+            expect(event.pageBytesLeft).toBe(
+              renderServer.OPTIONAL_FIGURE_PAGE_BYTES -
+                [...decodedHere.values()].reduce((a, b) => a + b, 0),
+            );
+          }
+        } finally {
+          watch.restore();
+          warn.mockRestore();
+        }
+      },
+    );
+  }, 300_000);
+
+  it("carries the solutions book's decode budget from chunk to chunk", async () => {
+    vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");
+    const spec = censusCases.find(({ id }) => id === "g4-book")!;
+    const measure = renderServer.measureTextbookChunk;
+    const spent = 7 * 2 ** 20;
+    const lefts: number[] = [];
+    const chunk = vi
+      .spyOn(renderServer, "measureTextbookChunk")
+      .mockImplementation(async (input) => {
+        const measured = await measure(input);
+        if (!input.exerciseFill || !measured.exerciseFill) return measured;
+        lefts.push(input.exerciseFill.bookImageBytesLeft);
+        // As if each chunk had added figures to the solutions book.
+        return {
+          ...measured,
+          exerciseFill: {
+            ...measured.exerciseFill,
+            bookImageBytesSpent: spent,
+          },
+        };
+      });
+    try {
+      const { made } = await fixture.assemble(spec);
+      expect(made.pageFill).toMatchObject({ measured: true });
+    } finally {
+      chunk.mockRestore();
+    }
+    expect(lefts.length).toBeGreaterThan(1);
+    expect(lefts.slice(1)).toEqual(
+      lefts.slice(0, -1).map((left) => left - spent),
+    );
+  }, 300_000);
+
+  it("takes no figure candidate into a book whose solutions hold a raster of unknown size", async () => {
+    const spec = controlCases.find(({ id }) => id === "practice-2")!;
+    const scans = new Map<string, Buffer>();
+    const png = scanPng(900, 600, 1);
+    // WebP carries no size the textbook reads: the solutions book's room is not guessed.
+    const webp = await sharp(png).webp().toBuffer();
+    await withCandidateFigures(
+      spec,
+      (index) => {
+        const url = `/figures/qa-fill-decode/book-room-${index}.png`;
+        scans.set(url, scanPng(600, 400, index));
+        return { url, widthMm: 30 };
+      },
+      async (base) => {
+        const added: Record<string, number> = {};
+        for (const [kind, bytes] of [
+          ["png", png],
+          ["webp", webp],
+        ] as const) {
+          const url = `/figures/qa-fill-decode/base.${kind}`;
+          await fixture.db.execute(
+            `UPDATE "problem" SET "figure_urls"=ARRAY[$2::text], "figure_source_mm"=ARRAY[40]::float8[]
+              WHERE "id"=$1::uuid`,
+            [base[0], url],
+          );
+          const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+          try {
+            const { exchange, made } = await fixture.assemble(spec, undefined, {
+              loadFigure: async (asked) =>
+                asked === url ? bytes : (scans.get(asked) ?? null),
+            });
+            expect(fillFailures(warn)).toEqual([]);
+            expect(made.pageFill).toMatchObject({ measured: true });
+            expect(
+              exchange.assets.filter(
+                ({ mimeType }) => mimeType === `image/${kind}`,
+              ).length,
+            ).toBeGreaterThan(0);
+            added[kind] = made.pageFill!.addedProblemCount;
+          } finally {
+            warn.mockRestore();
+            await fixture.db.execute(
+              `UPDATE "problem" SET "figure_urls"='{}'::text[], "figure_source_mm"='{}'::float8[]
+                WHERE "id"=$1::uuid`,
+              [base[0]],
+            );
+          }
+        }
+        // The same book with a figure of known size takes scanned candidates.
+        expect(added.png).toBeGreaterThan(0);
+        expect(added.webp).toBe(0);
+      },
+    );
+  }, 240_000);
+
+  it("counts a short page when every remaining candidate is refused by the renderer", async () => {
+    const spec = controlCases.find(({ id }) => id === "practice-2")!;
+    await withCandidateFigures(
+      spec,
+      (index) => ({ content: `$x^{${index}$의 값을 구하시오.` }),
+      async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        try {
+          const { made } = await fixture.assemble(spec);
+          expect(fillFailures(warn)).toEqual([]);
+          expect(made.pageFill).toMatchObject({
+            measured: true,
+            addedProblemCount: 0,
+          });
+          expect(made.pageFill!.supplyShortPages).toBeGreaterThan(0);
+        } finally {
+          warn.mockRestore();
+        }
+      },
+    );
+  }, 180_000);
+
+  it("reproduces production Chromium 149's decode set, which the scan tests above stay within", async ({
+    skip,
+  }) => {
+    if (!/\/149\./.test(chromiumVersion))
+      skip(
+        `운영 Chromium 149 가 아니다(${chromiumVersion}) — 스캔 시험 셋은 이 판에서 고치기 전 판을 못 잡는다. PDF_CHROMIUM_EXECUTABLE 에 149 를 주고 다시 돌린다.`,
+      );
+    const browser = await pdfServer.launchExportBrowser();
+    try {
+      const page = await browser.newPage();
+      // 3940 × 2598 scans decode to 39 MiB each: past 128 MiB the page refuses the next one.
+      const scans = Array.from({ length: 8 }, (_, index) =>
+        scanPng(3940, 2598, index).toString("base64"),
+      );
+      await page.setContent(
+        scans
+          .map((data) => `<img src="data:image/png;base64,${data}">`)
+          .join(""),
+        { waitUntil: "load" },
+      );
+      const refused = await page.evaluate(async () => {
+        const results = await Promise.allSettled(
+          Array.from(document.images, (image) => image.decode()),
+        );
+        return results.flatMap((result) =>
+          result.status === "rejected" ? [String(result.reason)] : [],
+        );
+      });
+      expect(refused.length).toBeGreaterThan(0);
+      expect(refused[0]).toContain("The source image cannot be decoded");
+    } finally {
+      await browser.close();
+    }
+  }, 120_000);
 
   it("keeps a short last page when distinct approved candidates run out", async () => {
     vi.stubEnv("TEXTBOOK_PAGE_FLOW", "on");

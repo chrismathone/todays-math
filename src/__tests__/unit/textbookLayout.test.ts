@@ -12,6 +12,7 @@ import {
 import { createTextbookRenderModel } from "@/lib/textbook/render/model";
 import {
   recallPieces,
+  renderTextbookLabel,
   renderTextbookMarkdown,
 } from "@/lib/textbook/render/markdown";
 import { textbookFixture } from "../helpers/textbookFixture";
@@ -303,6 +304,44 @@ describe("measured semantic textbook pagination", () => {
     // A `$` that is not a touching pair still stops the page: nothing is guessed.
     expect(() => renderTextbookMarkdown("$$a$b$$")).toThrow(
       /KaTeX parse error/,
+    );
+  });
+
+  it("re-reads touching formulas only in a text that stops, and only inside those formulas", () => {
+    // A text that renders keeps its bytes, even with a `$` inside one of its formulas.
+    const kept = renderTextbookMarkdown("$$\\$5$$ 그리고 $$A$$$B$");
+    expect(kept.match(/data-textbook-math/g)).toHaveLength(1);
+    expect(kept).toContain(" 그리고 $$A$$$B$</p>");
+    // Code beside a re-read formula keeps its bytes.
+    for (const [glued, spaced] of [
+      ["`$a$$b$` 와 $10$$x$", "`$a$$b$` 와 $10$ $x$"],
+      ["```\n$a$$b$\n```\n\n$10$$x$", "```\n$a$$b$\n```\n\n$10$ $x$"],
+    ]) {
+      const html = renderTextbookMarkdown(glued);
+      expect(html).toContain("<code>$a$$b$</code>");
+      expect(html).toBe(renderTextbookMarkdown(spaced));
+    }
+    // Labels read touching formulas as their Markdown does.
+    expect(renderTextbookLabel("$10$$x$의 값")).toBe(
+      renderTextbookLabel("$10$ $x$의 값"),
+    );
+    expect(renderTextbookLabel("$$\\$5$$ 그리고 $$A$$$B$")).toContain(
+      " 그리고 $$A$$$B$",
+    );
+  });
+
+  it("draws an unwrapped `\\left` pair sized before it drops one, counting arrows as arrows", () => {
+    expect(
+      renderTextbookMarkdown(
+        "$\\mathrm{\\left\\{ } a \\rightarrow b \\right.$",
+      ),
+    ).toBe(renderTextbookMarkdown("$\\left\\{ a \\rightarrow b \\right.$"));
+    expect(
+      renderTextbookMarkdown("$\\mathrm{\\left( } a \\rightarrow b$"),
+    ).toBe(renderTextbookMarkdown("$( a \\rightarrow b$"));
+    // A repair that still fails reports the formula's own error.
+    expect(() => renderTextbookMarkdown("$\\mathrm{\\left( } x^{$")).toThrow(
+      "Expected '\\right', got 'EOF' at position 16",
     );
   });
 });

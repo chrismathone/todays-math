@@ -378,6 +378,7 @@ async function measureExerciseProbes(
             });
           if (!blocks.length) break;
           signal?.throwIfAborted();
+          const reported = errors.length;
           const failed = await loadDocument(
             page,
             textbookHtmlDocument(
@@ -401,8 +402,8 @@ async function measureExerciseProbes(
           for (const [blockId, reason] of failed) reject(blockId, reason);
           if (rejected.size === before || attempt >= 2)
             throw new Error("Exercise fill probe image failed to load");
-          // The failed document is discarded with the requests it made.
-          errors.length = 0;
+          // The failed document is discarded with the requests it made; earlier documents' stay.
+          errors.length = reported;
         }
       }
     }
@@ -1006,13 +1007,18 @@ async function renderChunk(
     input.onProgress?.("measuring");
     // Sibling lessons that do not fit beside this chunk bound the unit font first.
     const measured: BlockMeasurement[] = [];
-    // Distinct images this page decodes (exercise fill probes only).
+    // Distinct images this page decodes, in every document it loads (exercise fill probes only).
     const chunkImages = new Map<string, number>();
+    const loadPage = async (html: string) => {
+      await loadReady(page, html);
+      if (probes)
+        for (const [src, bytes] of await documentImageBytes(page))
+          chunkImages.set(src, bytes);
+    };
     const memoryHeadingFloorsMm: Record<string, number> = {};
     if (flow) {
       for (const batch of memoryHeadingMeasurementBatches(wholeModel, model)) {
-        await loadReady(
-          page,
+        await loadPage(
           textbookHtmlDocument(
             model.title,
             measurementHtml(batch, resolver),
@@ -1034,8 +1040,7 @@ async function renderChunk(
       const dialogueCeilingsPt = await measureDialogueCeilings(
         batches,
         async (batch, plan) => {
-          await loadReady(
-            page,
+          await loadPage(
             textbookHtmlDocument(
               model.title,
               measurementHtml(batch, resolver),
@@ -1046,8 +1051,7 @@ async function renderChunk(
           return page.evaluate(measureRecoveryDom, plan);
         },
       );
-      await loadReady(
-        page,
+      await loadPage(
         textbookHtmlDocument(
           model.title,
           measurementHtml(sizing, resolver) +
@@ -1062,8 +1066,7 @@ async function renderChunk(
         memoryHeadingFloorsMm,
       });
       applyRecoveryMeasurements(selected, recoveryMeasurements);
-      await loadReady(
-        page,
+      await loadPage(
         textbookHtmlDocument(
           model.title,
           measurementHtml(selected, resolver, pageFlow),
@@ -1072,9 +1075,6 @@ async function renderChunk(
         ),
       );
       measured.push(...(await measure(page)));
-      if (probes)
-        for (const [src, bytes] of await documentImageBytes(page))
-          chunkImages.set(src, bytes);
     }
     input.onProgress?.("layout");
     const includeCover =
@@ -1116,8 +1116,7 @@ async function renderChunk(
         : undefined;
     const sourceWritingIds = sourceWritingBlockIds(model);
     if (sourceWritingIds.length) {
-      await loadReady(
-        page,
+      await loadPage(
         textbookHtmlDocument(
           model.title,
           layout.pages
@@ -1156,8 +1155,7 @@ async function renderChunk(
         ),
       )
       .join("");
-    await loadReady(
-      page,
+    await loadPage(
       textbookHtmlDocument(model.title, body, bundle.fontCss, bundle.katexCss),
     );
     const qrPlacements = await validateRenderedPages(page, model, layout.pages);
@@ -1165,8 +1163,6 @@ async function renderChunk(
     if (input.signal?.aborted) throw new Error("Textbook render aborted");
     let exerciseFill: TextbookChunkLayout["exerciseFill"];
     if (probes && probed) {
-      for (const [src, bytes] of await documentImageBytes(page))
-        chunkImages.set(src, bytes);
       const chunkBytes = [...chunkImages.values()].reduce((a, b) => a + b, 0);
       const fitted = fitMeasuredExercises({
         sections: model.sections,
