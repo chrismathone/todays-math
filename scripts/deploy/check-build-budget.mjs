@@ -12,6 +12,10 @@ console.log(
     `server maps ${measured.serverMaps} · static JS ${measured.staticJsBytes} B · ` +
     `max static chunk ${measured.staticMaxChunk.bytes} B · large server chunks ${measured.largeServerChunks.length}`,
 );
+console.log(
+  `[build-budget] reasoning chunks ${measured.reasoningChunkCount} · ` +
+    `${measured.reasoningChunkBytes} B total · max ${measured.reasoningMaxChunk?.bytes ?? 0} B`,
+);
 for (const line of warnings) console.warn(`[build-budget] 경고: ${line}`);
 for (const line of failures) console.error(`[build-budget] 초과: ${line}`);
 if (failures.length) process.exitCode = 1;

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative, sep } from "node:path";
 
 /**
  * 운영 빌드 산출물 예산 (P3a — `docs/planning/build-memory-plan-20261128.md`).
@@ -34,6 +34,13 @@ export function measureBuild(dist, { largeChunkBytes = 3_000_000 } = {}) {
   };
   const server = side("server");
   const browser = side("static");
+  // This prefix covers the named reasoning chunks. Shared helpers also appear
+  // in root or broader src chunks, where the global max and large-chunk count apply.
+  const reasoning = server.chunks.filter(
+    (chunk) =>
+      chunk.path.startsWith(`server${sep}chunks${sep}`) &&
+      basename(chunk.path).startsWith("src_lib_examStudy_families_reasoning_"),
+  );
   // 경로마다 같은 내용으로 나온 청크는 한 번만 센다 — 새 데이터가 아니다.
   const large = new Map();
   for (const chunk of server.chunks) {
@@ -50,6 +57,12 @@ export function measureBuild(dist, { largeChunkBytes = 3_000_000 } = {}) {
     staticJsBytes: browser.bytes,
     staticMaxChunk: browser.chunks[0],
     largeServerChunks: [...large.values()],
+    reasoningChunkCount: reasoning.length,
+    reasoningChunkBytes: reasoning.reduce(
+      (total, chunk) => total + chunk.bytes,
+      0,
+    ),
+    reasoningMaxChunk: reasoning[0] ?? null,
   };
 }
 
@@ -70,6 +83,17 @@ export function judgeBuild(measured, { limits, baseline, warnGrowth }) {
     failures.push(
       `서버 청크 ${measured.serverMaxChunk.path} ${mb(measured.serverMaxChunk.bytes)} > 한도 ${mb(limits.serverMaxChunkBytes)} — 데이터가 코드로 묶이지 않았나`,
     );
+  if (limits.reasoningMaxChunkBytes !== undefined) {
+    const largest = measured.reasoningMaxChunk;
+    if (!largest)
+      failures.push(
+        "추론 청크를 찾지 못했습니다. Turbopack 파일 이름과 로더 출력을 확인하세요.",
+      );
+    else if (largest.bytes > limits.reasoningMaxChunkBytes)
+      failures.push(
+        `추론 청크 ${largest.path} ${largest.bytes} B > 한도 ${limits.reasoningMaxChunkBytes} B — 저작 파일 또는 공통 자료의 크기를 확인하세요`,
+      );
+  }
   if (measured.staticJsBytes > limits.staticJsBytes)
     failures.push(
       `브라우저 JS 합계 ${mb(measured.staticJsBytes)} > 한도 ${mb(limits.staticJsBytes)}`,

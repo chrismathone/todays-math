@@ -1,43 +1,4 @@
 // Keep growing written-response batches separate from the legacy catalogs.
-import { coefficientProducts } from "./m2Phase2Written/coefficientProducts";
-import { naturalSolutionCounts } from "./m2Phase2Written/naturalSolutionCounts";
-import { horizontalTriangleArea } from "./m2Phase2Written/horizontalTriangleArea";
-import { segmentCrossings } from "./m2Phase2Written/segmentCrossings";
-import { balancedGraphTravel } from "./m2Phase2Written/balancedGraphTravel";
-import { referenceSlopeSigns } from "./m2Phase2Written/referenceSlopeSigns";
-import { axisAreaBalance } from "./m2Phase2Written/axisAreaBalance";
-import { exteriorAngleChain } from "./m2Phase2Written/exteriorAngleChain";
-import { sharedRightCorrection } from "./m2Phase2Written/sharedRightCorrection";
-import { swappedEquationLabels } from "./m2Phase2Written/swappedEquationLabels";
-import { parallelMidlineMarks } from "./m2Phase2Written/parallelMidlineMarks";
-import { upperGraphRecord } from "./m2Phase2Written/upperGraphRecord";
-import { recoveredRepeatStart } from "./m2Phase2Written/recoveredRepeatStart";
-import { repeatFromShiftDifference } from "./m2Phase2Written/repeatFromShiftDifference";
-import { truncatedDifference } from "./m2Phase2Written/truncatedDifference";
-import { transferToTargetGap } from "./m2Phase2Written/transferToTargetGap";
-import { containedSolutionRay } from "./m2Phase2Written/containedSolutionRay";
-import { cancelledInequalityCoefficient } from "./m2Phase2Written/cancelledInequalityCoefficient";
-import { exponentEqualityBases } from "./m2Phase2Written/exponentEqualityBases";
-import { powerSumDivisibility } from "./m2Phase2Written/powerSumDivisibility";
-import { polynomialTransfer } from "./m2Phase2Written/polynomialTransfer";
-import { removeHighestTerm } from "./m2Phase2Written/removeHighestTerm";
-import { overtakeBetweenMarkers } from "./m2Phase2Written/overtakeBetweenMarkers";
-import { trapezoidCutTolerance } from "./m2Phase2Written/trapezoidCutTolerance";
-import { isoscelesSharedBase } from "./m2Phase2Written/isoscelesSharedBase";
-import { isoscelesParallelTrim } from "./m2Phase2Written/isoscelesParallelTrim";
-import { rightCableStations } from "./m2Phase2Written/rightCableStations";
-import { parallelogramSplitPerimeters } from "./m2Phase2Written/parallelogramSplitPerimeters";
-import { parallelogramDiagonalAngleRecords } from "./m2Phase2Written/parallelogramDiagonalAngleRecords";
-import { rectangleFoldBoundary } from "./m2Phase2Written/rectangleFoldBoundary";
-import { trapezoidCrossedParallels } from "./m2Phase2Written/trapezoidCrossedParallels";
-import { similarityNotchCorrespondence } from "./m2Phase2Written/similarityNotchCorrespondence";
-import { calibrationReadouts } from "./m2Phase2Written/calibrationReadouts";
-import { bookingDoubleCount } from "./m2Phase2Written/bookingDoubleCount";
-import { swappedLineSnapshots } from "./m2Phase2Written/swappedLineSnapshots";
-import { mirrorSumLine } from "./m2Phase2Written/mirrorSumLine";
-import { twoLabelProbabilityBounds } from "./m2Phase2Written/twoLabelProbabilityBounds";
-import { fairBlankTickets } from "./m2Phase2Written/fairBlankTickets";
-
 export { m1WrittenPhase2Families } from "./m1WrittenPhase2";
 export { m1WrittenPhase2NextFamilies } from "./m1WrittenPhase2Next";
 export { m1WrittenPhase2ThirdFamilies } from "./m1WrittenPhase2Third";
@@ -83,44 +44,4 @@ export { m1WrittenPhase2NineteenthRationalFamilies } from "./m1WrittenPhase2Nine
 export { m1WrittenPhase2TwentiethOrderFamilies } from "./m1WrittenPhase2TwentiethOrder";
 export { m2WrittenPhase2EleventhFunctionsFamilies } from "./m2WrittenPhase2EleventhFunctions";
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
-
-export const m2Phase2WrittenFamilies = [
-  coefficientProducts,
-  naturalSolutionCounts,
-  horizontalTriangleArea,
-  segmentCrossings,
-  balancedGraphTravel,
-  referenceSlopeSigns,
-  axisAreaBalance,
-  exteriorAngleChain,
-  sharedRightCorrection,
-  swappedEquationLabels,
-  parallelMidlineMarks,
-  upperGraphRecord,
-  recoveredRepeatStart,
-  repeatFromShiftDifference,
-  truncatedDifference,
-  transferToTargetGap,
-  containedSolutionRay,
-  cancelledInequalityCoefficient,
-  exponentEqualityBases,
-  powerSumDivisibility,
-  polynomialTransfer,
-  removeHighestTerm,
-  overtakeBetweenMarkers,
-  trapezoidCutTolerance,
-  isoscelesSharedBase,
-  isoscelesParallelTrim,
-  rightCableStations,
-  parallelogramSplitPerimeters,
-  parallelogramDiagonalAngleRecords,
-  rectangleFoldBoundary,
-  trapezoidCrossedParallels,
-  similarityNotchCorrespondence,
-  calibrationReadouts,
-  bookingDoubleCount,
-  swappedLineSnapshots,
-  mirrorSumLine,
-  twoLabelProbabilityBounds,
-  fairBlankTickets,
-];
+export { m2Phase2WrittenFamilies } from "./m2WrittenPhase2Collections";

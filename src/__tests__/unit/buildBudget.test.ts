@@ -44,6 +44,7 @@ const limits = {
     ...budget.limits,
     serverJsBytes: 10_000,
     serverMaxChunkBytes: 4_000,
+    reasoningMaxChunkBytes: undefined,
     staticJsBytes: 10_000,
     staticMaxChunkBytes: 4_000,
     largeChunkBytes: 2_500,
@@ -116,6 +117,34 @@ describe("build artifact budget", () => {
       limits: { ...limits.limits, serverJsBytes: 20_000 },
     };
     expect(judgeBuild(measured, roomy).failures).toEqual([]);
+  });
+
+  it("checks the separate reasoning cap on author and shared chunks", () => {
+    const reasoningLimits = {
+      ...limits,
+      limits: { ...limits.limits, reasoningMaxChunkBytes: 800 },
+    };
+    const author =
+      "server/chunks/src_lib_examStudy_families_reasoning_leaf_ts_123._.js";
+    const shared =
+      "server/chunks/src_lib_examStudy_families_reasoning_456._.js";
+    const withinCap = measureBuild(output({ ...healthy, [author]: 800 }));
+    expect(judgeBuild(withinCap, reasoningLimits).failures).toEqual([]);
+    const overCap = measureBuild(
+      output({ ...healthy, [author]: 800, [shared]: 801 }),
+    );
+    expect(overCap).toMatchObject({
+      reasoningChunkCount: 2,
+      reasoningChunkBytes: 1601,
+      reasoningMaxChunk: { bytes: 801 },
+    });
+    expect(judgeBuild(overCap, reasoningLimits).failures).toEqual([
+      expect.stringMatching(/추론 청크 .*801 B > 한도 800 B/),
+    ]);
+    const missing = measureBuild(output(healthy));
+    expect(judgeBuild(missing, reasoningLimits).failures).toEqual([
+      expect.stringMatching(/추론 청크를 찾지 못했습니다/),
+    ]);
   });
 
   it("fails when there is nothing to measure", () => {

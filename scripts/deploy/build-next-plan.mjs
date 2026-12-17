@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 /**
- * 운영 빌드의 차례: 타입 검사(tsc) → next build → 산출물 예산(`check-build-budget.mjs`).
+ * 운영 빌드의 차례: 추론 로더 검사·복구 → 타입 검사(tsc) → next build → 산출물 예산.
  *
  * Next 안의 타입 검사는 Turbopack 이 메모리에 떠 있는 동안 돈다. Vercel(2코어 · 8GB)에서
  * 그 둘이 겹쳐 OOM 이 났다(2026-11-28). 그래서 tsc 를 먼저 따로 돌리고, 통과하면
@@ -47,6 +47,17 @@ export function planBuild({
     existsSync(nativeTsc);
   const checkArgs = ["--noEmit", "--project", "tsconfig.build.json"];
   return [
+    {
+      label: "추론 로더 동기 검사",
+      command: execPath,
+      args: [
+        "--import",
+        "tsx",
+        path.resolve(cwd, "scripts/qa/sync-reasoning-loaders.ts"),
+        "--repair",
+      ],
+      env: base,
+    },
     {
       label: "타입 검사",
       command: native ? nativeTsc : execPath,

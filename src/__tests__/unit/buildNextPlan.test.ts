@@ -7,7 +7,9 @@
  * 그래서 타입 검사는 Next 밖에서 **먼저, 따로** 돌리고, 그것이 통과한 빌드에서만
  * Next 가 같은 검사를 건너뛴다. 타입 오류가 운영 빌드를 막는 것은 그대로다.
  */
+import { spawnSync } from "node:child_process";
 import {
+  appendFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -22,6 +24,7 @@ import {
   planBuild,
 } from "../../../scripts/deploy/build-next-plan.mjs";
 import nextConfig from "../../../next.config";
+import { reasoningLoaderFixture } from "../helpers/reasoningLoaderFixture";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const readJson = (file: string) =>
@@ -43,25 +46,32 @@ describe("production build plan", () => {
   });
 
   it("type-checks the shipped code before next build, in its own process", () => {
-    expect(steps).toHaveLength(3);
-    expect(steps[0]!.args.join(" ")).toContain("typescript/bin/tsc");
-    expect(steps[0]!.args).toEqual(
+    expect(steps).toHaveLength(4);
+    expect(steps[0]!.args).toEqual([
+      "--import",
+      "tsx",
+      "/repo/scripts/qa/sync-reasoning-loaders.ts",
+      "--repair",
+    ]);
+    expect(steps[1]!.args.join(" ")).toContain("typescript/bin/tsc");
+    expect(steps[1]!.args).toEqual(
       expect.arrayContaining(["--noEmit", "--project", "tsconfig.build.json"]),
     );
-    expect(steps[1]!.args.join(" ")).toContain(
+    expect(steps[2]!.args.join(" ")).toContain(
       "next/dist/bin/next build --debug",
     );
   });
 
   it("checks the artifact budget after next build", () => {
-    expect(steps[2]!.args.join(" ")).toContain(
+    expect(steps[3]!.args.join(" ")).toContain(
       "scripts/deploy/check-build-budget.mjs",
     );
   });
 
   it("tells next build to skip its own check only after tsc passed", () => {
     expect(steps[0]!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
-    expect(steps[1]!.env.NEXT_BUILD_TYPECHECKED).toBe("1");
+    expect(steps[1]!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
+    expect(steps[2]!.env.NEXT_BUILD_TYPECHECKED).toBe("1");
     for (const step of steps)
       expect(step.env.NODE_OPTIONS).toBe("--foo --max-old-space-size=8192");
   });
@@ -85,8 +95,8 @@ describe("production build plan", () => {
     );
     // 기록을 남기는 스위치는 부모 설정에 있다 — 꺼지면 위 자리는 빈 채로 남는다.
     expect(readJson("tsconfig.json").compilerOptions.incremental).toBe(true);
-    expect(steps[0]!.label).toBe("타입 검사");
-    expect(steps[0]!.cacheFile).toBe(path.resolve("/repo", TSC_BUILD_INFO));
+    expect(steps[1]!.label).toBe("타입 검사");
+    expect(steps[1]!.cacheFile).toBe(path.resolve("/repo", TSC_BUILD_INFO));
   });
 
   it("does not restore or write the Turbopack build cache", () => {
@@ -96,6 +106,66 @@ describe("production build plan", () => {
     );
     expect(nextConfig.experimental?.turbopackSourceMaps).toBe(false);
   });
+});
+
+describe("production reasoning loader gate", () => {
+  function runFirstStep(cwd: string) {
+    const [gate] = planBuild({
+      cwd,
+      argv: [],
+      env: process.env,
+      execPath: process.execPath,
+    });
+    return spawnSync(gate.command, gate.args, {
+      cwd,
+      env: gate.env,
+      encoding: "utf8",
+    });
+  }
+
+  it("regenerates a missing registered export and removes an empty bin before continuing", () => {
+    const fixture = reasoningLoaderFixture();
+    try {
+      writeFileSync(
+        fixture.source("added.ts"),
+        'export const g3AddedFamilies = [{ grade: "초3" }];\n',
+      );
+      appendFileSync(
+        fixture.source("elementary34.ts"),
+        'export { g3AddedFamilies } from "./added";\n',
+      );
+      writeFileSync(fixture.source("bins.generated/g3_99.ts"), "");
+      const result = runFirstStep(fixture.cwd);
+      expect(result.status).toBe(0);
+      expect(result.stderr).toMatch(
+        /추론 로더를 복구했습니다.*g3AddedFamilies.*커밋/,
+      );
+      expect(fixture.binSnapshot().map(([name]) => name)).not.toContain(
+        "g3_99.ts",
+      );
+      expect(fixture.run().status).toBe(0);
+    } finally {
+      fixture.dispose();
+    }
+  }, 20_000);
+
+  it("stops the build on inline authoring without rewriting the generated bins", () => {
+    const fixture = reasoningLoaderFixture();
+    try {
+      const before = fixture.binSnapshot();
+      appendFileSync(
+        fixture.source("elementary34.ts"),
+        "export const inlineFamilies = [];\n",
+      );
+      const result = runFirstStep(fixture.cwd);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("등록 모듈은 re-export만 하세요");
+      expect(result.stderr).not.toContain("복구했습니다");
+      expect(fixture.binSnapshot()).toEqual(before);
+    } finally {
+      fixture.dispose();
+    }
+  }, 20_000);
 });
 
 describe("native Vercel type check", () => {
@@ -132,8 +202,12 @@ describe("native Vercel type check", () => {
   }
 
   it("runs the installed Linux x64 compiler with its own cache and Go limits", () => {
-    const [typeCheck, ...remaining] = planFor("1");
-    const [, ...fallbackRemaining] = planFor("1", "linux", "arm64");
+    const [sync, typeCheck, ...remaining] = planFor("1");
+    const [fallbackSync, , ...fallbackRemaining] = planFor(
+      "1",
+      "linux",
+      "arm64",
+    );
 
     expect(typeCheck!.command).toBe(nativeTsc);
     expect(typeCheck!.args).toContain("--noEmit");
@@ -152,6 +226,7 @@ describe("native Vercel type check", () => {
     });
     expect(typeCheck!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
 
+    expect(sync).toEqual(fallbackSync);
     expect(remaining).toEqual(fallbackRemaining);
     for (const step of remaining) {
       expect(step.command).toBe(execPath);
@@ -171,7 +246,7 @@ describe("native Vercel type check", () => {
     (_, vercel, platform, arch, installed) => {
       if (!installed) rmSync(nativeTsc);
 
-      const [typeCheck] = planFor(vercel, platform, arch);
+      const [, typeCheck] = planFor(vercel, platform, arch);
       expect(typeCheck!.command).toBe(execPath);
       expect(typeCheck!.args).toEqual([
         path.join(cwd, "node_modules/typescript/bin/tsc"),

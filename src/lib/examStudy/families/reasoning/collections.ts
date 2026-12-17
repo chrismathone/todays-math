@@ -1,4 +1,5 @@
 import { createReasoningFamily } from "./adapter";
+import { loadReasoningSources } from "./loaders.generated";
 import type { ReasoningFamily } from "./types";
 
 type Sources = typeof import("./elementary34") &
@@ -287,29 +288,14 @@ export function reasoningCollections(source: Sources) {
 
 // Server modules import this path, never the static CLI entrypoint. Keep
 // question banks separate so adding a strategy only changes its own chunk.
-export async function loadReasoningCollections() {
-  if (cached) return cached;
-  const [
-    elementary34,
-    elementary56,
-    middle1,
-    middle12,
-    middleAdvanced,
-    middle3,
-  ] = await Promise.all([
-    import("./elementary34"),
-    import("./elementary56"),
-    import("./middle1"),
-    import("./middle12"),
-    import("./middleAdvanced"),
-    import("./middle3"),
-  ]);
-  return reasoningCollections({
-    ...elementary34,
-    ...elementary56,
-    ...middle1,
-    ...middle12,
-    ...middleAdvanced,
-    ...middle3,
-  });
+let pending: Promise<ReturnType<typeof compile>> | undefined;
+export function loadReasoningCollections() {
+  return (pending ??= (
+    cached
+      ? Promise.resolve(cached)
+      : loadReasoningSources().then(reasoningCollections)
+  ).catch((error: unknown) => {
+    pending = undefined;
+    throw error;
+  }));
 }
