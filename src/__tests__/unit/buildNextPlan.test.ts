@@ -7,7 +7,9 @@
  * 그래서 타입 검사는 Next 밖에서 **먼저, 따로** 돌리고, 그것이 통과한 빌드에서만
  * Next 가 같은 검사를 건너뛴다. 타입 오류가 운영 빌드를 막는 것은 그대로다.
  */
+import { spawnSync } from "node:child_process";
 import {
+  appendFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -22,6 +24,7 @@ import {
   planBuild,
 } from "../../../scripts/deploy/build-next-plan.mjs";
 import nextConfig from "../../../next.config";
+import { reasoningLoaderFixture } from "../helpers/reasoningLoaderFixture";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const readJson = (file: string) =>
@@ -48,6 +51,7 @@ describe("production build plan", () => {
       "--import",
       "tsx",
       "/repo/scripts/qa/sync-reasoning-loaders.ts",
+      "--repair",
     ]);
     expect(steps[1]!.args.join(" ")).toContain("typescript/bin/tsc");
     expect(steps[1]!.args).toEqual(
@@ -102,6 +106,66 @@ describe("production build plan", () => {
     );
     expect(nextConfig.experimental?.turbopackSourceMaps).toBe(false);
   });
+});
+
+describe("production reasoning loader gate", () => {
+  function runFirstStep(cwd: string) {
+    const [gate] = planBuild({
+      cwd,
+      argv: [],
+      env: process.env,
+      execPath: process.execPath,
+    });
+    return spawnSync(gate.command, gate.args, {
+      cwd,
+      env: gate.env,
+      encoding: "utf8",
+    });
+  }
+
+  it("regenerates a missing registered export and removes an empty bin before continuing", () => {
+    const fixture = reasoningLoaderFixture();
+    try {
+      writeFileSync(
+        fixture.source("added.ts"),
+        'export const g3AddedFamilies = [{ grade: "초3" }];\n',
+      );
+      appendFileSync(
+        fixture.source("elementary34.ts"),
+        'export { g3AddedFamilies } from "./added";\n',
+      );
+      writeFileSync(fixture.source("bins.generated/g3_99.ts"), "");
+      const result = runFirstStep(fixture.cwd);
+      expect(result.status).toBe(0);
+      expect(result.stderr).toMatch(
+        /추론 로더를 복구했습니다.*g3AddedFamilies.*커밋/,
+      );
+      expect(fixture.binSnapshot().map(([name]) => name)).not.toContain(
+        "g3_99.ts",
+      );
+      expect(fixture.run().status).toBe(0);
+    } finally {
+      fixture.dispose();
+    }
+  }, 20_000);
+
+  it("stops the build on inline authoring without rewriting the generated bins", () => {
+    const fixture = reasoningLoaderFixture();
+    try {
+      const before = fixture.binSnapshot();
+      appendFileSync(
+        fixture.source("elementary34.ts"),
+        "export const inlineFamilies = [];\n",
+      );
+      const result = runFirstStep(fixture.cwd);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("등록 모듈은 re-export만 하세요");
+      expect(result.stderr).not.toContain("복구했습니다");
+      expect(fixture.binSnapshot()).toEqual(before);
+    } finally {
+      fixture.dispose();
+    }
+  }, 20_000);
 });
 
 describe("native Vercel type check", () => {

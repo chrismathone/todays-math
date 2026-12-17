@@ -1,5 +1,5 @@
 {
-  "note": "P3a — docs/planning/build-memory-plan-20261128.md. baseline: P2 local clean build (2026-12-01, /dev closed pages out) (Turbopack, maps off). B3a bins use a 600000 B author source limit and a 1000000 B emitted limit against the measured 813902 B maximum. Raise a limit only on purpose, in its own commit.",
+  "note": "P3a — docs/planning/build-memory-plan-20261128.md. baseline: P2 local clean build (2026-12-01, /dev closed pages out) (Turbopack, maps off). B3a bins target 600000 B with an 800000 B hard limit for exclusive author sources. The emitted limit is 1000000 B against the measured 387156 B maximum. Raise a limit only on purpose, in its own commit.",
   "limits": {
     "serverJsBytes": 110000000,
     "serverMaxChunkBytes": 6000000,

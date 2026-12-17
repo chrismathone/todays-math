@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { basename, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { pathInside } from "./reasoning-loader-path";
 
 const project = fileURLToPath(new URL("../../", import.meta.url));
 const rootPath = "src/lib/examStudy/families/reasoning";
@@ -38,6 +39,15 @@ const requireAuthor = createRequire(import.meta.url);
 type Binding = { file: string; imported: string; name: string };
 type Source = { file: string; bindings: Binding[] };
 type Bin = { name: string; sources: Source[]; dependencies: Set<string> };
+
+class LayoutMismatch extends Error {
+  constructor(
+    readonly diagnostic: string,
+    readonly missing: string[] = [],
+  ) {
+    super(`${diagnostic} ${command}`);
+  }
+}
 
 function fail(message: string): never {
   throw new Error(`${message} ${command}`);
@@ -77,15 +87,15 @@ function sourceGraph(projectRoot: string) {
   }
 
   function resolveAuthor(specifier: string, from: string) {
-    const file = ts.resolveModuleName(
+    const resolved = ts.resolveModuleName(
       specifier,
       from,
       options,
       ts.sys,
       resolutions,
     ).resolvedModule?.resolvedFileName;
-    return file && file.startsWith(`${root}${sep}`) && !file.endsWith(".d.ts")
-      ? file
+    return resolved && !resolved.endsWith(".d.ts")
+      ? pathInside(root, resolved)
       : undefined;
   }
 
@@ -103,7 +113,9 @@ function sourceGraph(projectRoot: string) {
           fail(
             `모음은 …Collections.ts 같은 직접 출처 모듈에 정의하고 등록 모듈은 re-export만 하세요: ${file}.`,
           );
-        fail(`추론 bin에는 이름 있는 re-export만 둘 수 있습니다: ${file}.`);
+        throw new LayoutMismatch(
+          `추론 bin에는 이름 있는 re-export만 둘 수 있습니다: ${file}.`,
+        );
       }
       if (node.isTypeOnly) continue;
       const from = resolveAuthor(node.moduleSpecifier.text, file);
@@ -114,10 +126,11 @@ function sourceGraph(projectRoot: string) {
           registryFiles.has(from) ||
           from === resolve(root, loaderFile) ||
           from.startsWith(`${resolve(root, binsDir)}${sep}`)
-        )
-          fail(
-            `추론 re-export의 직접 출처를 확인하세요: ${node.moduleSpecifier.text}.`,
-          );
+        ) {
+          const message = `추론 re-export의 직접 출처를 확인하세요: ${node.moduleSpecifier.text}.`;
+          if (role === "bin") throw new LayoutMismatch(message);
+          fail(message);
+        }
         entries.push({
           file: from,
           imported: item.propertyName?.text ?? item.name.text,
@@ -169,8 +182,6 @@ function sourceGraph(projectRoot: string) {
     return links.get(file)!;
   }
 
-  // The source limits cover transitive authored files, counted once per bin.
-  // Dependencies elsewhere in the app are covered by the emitted-chunk limit.
   function closure(files: Iterable<string>) {
     const seen = new Set(files);
     for (const file of seen)
@@ -202,6 +213,34 @@ function sourceGraph(projectRoot: string) {
   }
 
   return { root, parse, resolveAuthor, reexports, catalog, closure, bytes };
+}
+
+function exclusiveSources(
+  graph: ReturnType<typeof sourceGraph>,
+  registry: Map<string, Binding>,
+) {
+  const roots = new Set([...registry.values()].map(({ file }) => file));
+  const owners = new Map<string, number>();
+  const sizes = new Map<string, Set<string>>();
+  for (const root of roots) {
+    const files = graph.closure([root]);
+    sizes.set(root, files);
+    for (const file of files) owners.set(file, (owners.get(file) ?? 0) + 1);
+  }
+  // Sharing is decided per direct source, before choosing bins. This keeps
+  // the same byte estimate while placing or splitting bins. A registered file
+  // still pays for its own body even if another source imports it.
+  for (const [root, files] of sizes) {
+    for (const file of files)
+      if (file !== root && (roots.has(file) || owners.get(file)! > 1))
+        files.delete(file);
+    const size = graph.bytes(files);
+    if (size > hardLimit)
+      fail(
+        `추론 직접 출처의 배타 원본이 경성 상한을 넘었습니다: ${root} ${size} B > ${hardLimit} B. 원본 모음을 나누세요.`,
+      );
+  }
+  return sizes;
 }
 
 function binFiles(root: string) {
@@ -259,32 +298,49 @@ function tokens(source: string) {
 function check(projectRoot: string) {
   const graph = sourceGraph(projectRoot);
   const registry = graph.catalog();
+  const exclusive = exclusiveSources(graph, registry);
   const files = binFiles(graph.root);
   const seen = new Set<string>();
+  const matched = new Set<string>();
+  let problem: string | undefined;
   for (const file of files) {
-    const bindings = graph.reexports(file, "bin");
-    if (!bindings.length) fail(`빈 추론 bin입니다: ${basename(file)}.`);
+    let bindings: Binding[];
+    try {
+      bindings = graph.reexports(file, "bin");
+    } catch (error) {
+      if (!(error instanceof LayoutMismatch)) throw error;
+      problem ??= error.diagnostic;
+      continue;
+    }
+    if (!bindings.length) problem ??= `빈 추론 bin입니다: ${basename(file)}.`;
+    const payload = new Set<string>();
     for (const binding of bindings) {
-      const expected = registry.get(binding.name);
-      if (!expected) fail(`등록에 없는 추론 bin 항목입니다: ${binding.name}.`);
       if (seen.has(binding.name))
         fail(`여러 번 담은 추론 export입니다: ${binding.name}.`);
-      if (
+      seen.add(binding.name);
+
+      const expected = registry.get(binding.name);
+      if (!expected) {
+        problem ??= `등록에 없는 추론 bin 항목입니다: ${binding.name}.`;
+      } else if (
         expected.file !== binding.file ||
         expected.imported !== binding.imported
-      )
-        fail(`추론 bin의 re-export 출처가 등록과 다릅니다: ${binding.name}.`);
-      seen.add(binding.name);
+      ) {
+        problem ??= `추론 bin의 re-export 출처가 등록과 다릅니다: ${binding.name}.`;
+      } else {
+        matched.add(binding.name);
+        for (const dep of exclusive.get(binding.file)!) payload.add(dep);
+      }
     }
-    const size = graph.bytes(graph.closure(bindings.map(({ file }) => file)));
+    const size = graph.bytes(payload);
     if (size > hardLimit)
       fail(
-        `추론 bin 전이 원본이 경성 상한을 넘었습니다: ${basename(file)} ${size} B > ${hardLimit} B. 묶음을 재생성하세요.`,
+        `추론 bin 배타 원본이 경성 상한을 넘었습니다: ${basename(file)} ${size} B > ${hardLimit} B. 묶음을 재생성하세요.`,
       );
   }
-  const missing = [...registry.keys()].filter((name) => !seen.has(name));
+  const missing = [...registry.keys()].filter((name) => !matched.has(name));
   if (missing.length)
-    fail(`추론 bin에 없는 등록 export입니다: ${missing.join(", ")}.`);
+    problem ??= `추론 bin에 없는 등록 export입니다: ${missing.join(", ")}.`;
 
   const loader = resolve(graph.root, loaderFile);
   const expected = loaderSource(files.map((file) => basename(file, ".ts")));
@@ -292,7 +348,8 @@ function check(projectRoot: string) {
     !existsSync(loader) ||
     tokens(readFileSync(loader, "utf8")) !== tokens(expected)
   )
-    fail("추론 로더의 import와 bin 목록이 다릅니다.");
+    problem ??= "추론 로더의 import와 bin 목록이 다릅니다.";
+  if (problem) throw new LayoutMismatch(problem, missing);
 }
 
 function registrationOrder(source: ts.SourceFile) {
@@ -341,6 +398,7 @@ function courseOf(source: Source) {
 function write(repack: boolean) {
   const graph = sourceGraph(project);
   const registry = graph.catalog();
+  const exclusive = exclusiveSources(graph, registry);
   const sources = new Map<string, Source>();
   for (const name of new Set([
     ...registrationOrder(graph.parse(resolve(graph.root, "collections.ts"))),
@@ -371,19 +429,15 @@ function write(repack: boolean) {
     bins.push(bin);
     return bin;
   }
-  function attach(bin: Bin, source: Source, deps: Set<string>) {
-    bin.sources.push(source);
+  function attach(
+    bin: Bin,
+    source: Source,
+    deps: Set<string>,
+    index = bin.sources.length,
+  ) {
+    bin.sources.splice(index, 0, source);
     for (const dep of deps) bin.dependencies.add(dep);
     used.add(source.file);
-  }
-  function sourceClosure(source: Source) {
-    const deps = graph.closure([source.file]);
-    const size = graph.bytes(deps);
-    if (size > hardLimit)
-      throw new Error(
-        `추론 직접 출처 ${size} B > ${hardLimit} B: ${source.file}. 원본 모음을 나누세요.`,
-      );
-    return deps;
   }
   const fit = (bin: Bin, deps: Set<string>) =>
     graph.bytes(new Set([...bin.dependencies, ...deps])) <= targetBytes;
@@ -414,7 +468,7 @@ function write(repack: boolean) {
         const from = graph.resolveAuthor(node.moduleSpecifier.text, file);
         const source = from && sources.get(from);
         if (!source || used.has(source.file)) continue;
-        const deps = sourceClosure(source);
+        const deps = exclusive.get(source.file)!;
         if (current.sources.length && !fit(current, deps))
           current = newBin(original.name.split("_")[0]);
         attach(current, source, deps);
@@ -424,16 +478,23 @@ function write(repack: boolean) {
   for (const source of sources.values()) {
     if (used.has(source.file)) continue;
     const course = courseOf(source);
-    const deps = sourceClosure(source);
+    const deps = exclusive.get(source.file)!;
     const bin =
       [...bins]
         .sort((a, b) =>
           a.name.localeCompare(b.name, undefined, { numeric: true }),
         )
         .findLast(
-          (entry) => entry.name.startsWith(`${course}_`) && fit(entry, deps),
+          (entry) =>
+            entry.sources.length > 0 &&
+            entry.name.startsWith(`${course}_`) &&
+            fit(entry, deps),
         ) ?? newBin(course);
-    attach(bin, source, deps);
+    // Insert by public name without reordering any existing export.
+    const after = bin.sources.findIndex(
+      (entry) => entry.bindings[0].name > source.bindings[0].name,
+    );
+    attach(bin, source, deps, after < 0 ? undefined : after);
   }
 
   const dir = resolve(graph.root, binsDir);
@@ -462,9 +523,7 @@ function write(repack: boolean) {
       ].join("\n"),
     ]),
   );
-  for (const file of oldFiles)
-    if (!files.has(file) && readFileSync(file, "utf8").startsWith(header))
-      unlinkSync(file);
+  for (const file of oldFiles) if (!files.has(file)) unlinkSync(file);
   files.set(
     resolve(graph.root, loaderFile),
     loaderSource(active.map(({ name }) => name)),
@@ -473,6 +532,21 @@ function write(repack: boolean) {
     if (!existsSync(file) || readFileSync(file, "utf8") !== text)
       writeFileSync(file, text);
   check(project);
+}
+
+function repairIfNeeded() {
+  try {
+    check(project);
+  } catch (error) {
+    if (!(error instanceof LayoutMismatch)) throw error;
+    write(false);
+    const detail = error.missing.length
+      ? `추가 export ${error.missing.join(", ")}`
+      : "로더와 묶음 정리";
+    console.warn(
+      `[build] 추론 로더를 복구했습니다 (${detail}). ${command} 결과를 커밋에 반영하세요.`,
+    );
+  }
 }
 
 const ref = process.argv.indexOf("--ref");
@@ -496,6 +570,8 @@ if (ref !== -1) {
   process.argv.includes("--repack")
 ) {
   write(process.argv.includes("--repack"));
+} else if (process.argv.includes("--repair")) {
+  repairIfNeeded();
 } else {
   check(project);
 }

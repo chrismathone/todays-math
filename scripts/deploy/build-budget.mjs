@@ -34,8 +34,8 @@ export function measureBuild(dist, { largeChunkBytes = 3_000_000 } = {}) {
   };
   const server = side("server");
   const browser = side("static");
-  // Turbopack names the separate author payloads under this source prefix.
-  // Shared reasoning chunks carry the same prefix and count towards the cap.
+  // This prefix covers the named reasoning chunks. Shared helpers also appear
+  // in root or broader src chunks, where the global max and large-chunk count apply.
   const reasoning = server.chunks.filter(
     (chunk) =>
       chunk.path.startsWith(`server${sep}chunks${sep}`) &&

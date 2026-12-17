@@ -2,6 +2,24 @@
 
 export { m2FollowupStockFamilies } from "../stock/m2Followup";
 // prettier-ignore
+export { m2WrittenPhase2EleventhApplicationsFamilies } from "../m2WrittenPhase2EleventhApplications/index";
+// prettier-ignore
+export { m2WrittenPhase2EleventhFunctionsFamilies } from "../m2WrittenPhase2EleventhFunctions/index";
+// prettier-ignore
+export { m2WrittenPhase2FifteenthGeometryFamilies } from "../m2WrittenPhase2FifteenthGeometry/index";
+// prettier-ignore
+export { m2WrittenPhase2FifteenthRatiosFamilies } from "../m2WrittenPhase2FifteenthRatios/index";
+// prettier-ignore
+export { m2WrittenPhase2FourteenthFoundationsFamilies } from "../m2WrittenPhase2FourteenthFoundations/index";
+// prettier-ignore
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "../m2WrittenPhase2Tenth/index";
 // prettier-ignore
 export { m2WrittenPhase2TenthSystemsFamilies } from "../m2WrittenPhase2TenthSystems/index";
+// prettier-ignore
+export { m2WrittenPhase2ThirteenthMixedFamilies } from "../m2WrittenPhase2ThirteenthMixed/index";
+// prettier-ignore
+export { m2WrittenPhase2ThirteenthSimilarityFamilies } from "../m2WrittenPhase2ThirteenthSimilarity/index";
+// prettier-ignore
+export { m2WrittenPhase2TwelfthGraphsFamilies } from "../m2WrittenPhase2TwelfthGraphs/index";
+// prettier-ignore
+export { m2WrittenPhase2TwelfthModelingFamilies } from "../m2WrittenPhase2TwelfthModeling/index";
