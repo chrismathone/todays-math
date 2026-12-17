@@ -141,6 +141,9 @@ export const createYouTubePlayer: CreatePlayer = async ({
         onApiChange: ({ target }) => hideCaptions(target),
         onStateChange: (e) => {
           if (e.data === YT.PlayerState.PLAYING) {
+            // 자동 자막은 cc_load_policy 0 · 준비 때 걷기로는 안 꺼진다 — 재생이 시작되면 다시 켜진다
+            // (원장님 2026-12-17 «강의 자막을 꺼줘» · 헤드리스 실측: 재생마다 걷어야 0).
+            hideCaptions(player);
             iframe.style.opacity = "1";
             onEvent("playing");
           } else if (e.data === YT.PlayerState.PAUSED) onEvent("paused");

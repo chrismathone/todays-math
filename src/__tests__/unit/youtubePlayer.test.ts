@@ -65,10 +65,14 @@ it("유튜브 조작을 막고 처음 재생부터 끝날 때까지만 영상을
     expect(iframe.style.visibility).toBe("");
     expect(iframe.style.display).toBe("");
     expect(iframe.title).toBe("«최대공약수 구하기» 영상");
+    unloadModule.mockClear();
     events.onStateChange?.({ data: states.BUFFERING });
     expect(iframe.style.opacity).toBe("0");
+    expect(unloadModule).not.toHaveBeenCalled();
+    // 자동 자막은 준비 · API 변경 때 걷어도 재생이 시작되면 다시 켜진다(2026-12-17 헤드리스 실측) — 재생마다 걷는다
     events.onStateChange?.({ data: states.PLAYING });
     expect(iframe.style.opacity).toBe("1");
+    expect(unloadModule.mock.calls).toEqual([["captions"], ["cc"]]);
     events.onStateChange?.({ data: states.PAUSED });
     expect(iframe.style.opacity).toBe("1");
     events.onStateChange?.({ data: states.ENDED });
