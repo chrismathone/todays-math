@@ -2,6 +2,12 @@
 
 // prettier-ignore
 export { m103part1Round2ReviewedFormulaFamilies } from "../reviewedFormula20261217Round2/m103part1";
+// prettier-ignore
+export { m105part1Round4ReviewedFormulaFamilies } from "../reviewedFormula20261217Round4/m105part1";
+// prettier-ignore
+export { m106part1Round4ReviewedFormulaFamilies } from "../reviewedFormula20261217Round4/m106part1";
+// prettier-ignore
+export { m107part1Round4ReviewedFormulaFamilies } from "../reviewedFormula20261217Round4/m107part1";
 export { m1LowerLessons } from "../lessons/m1Lower";
 export { m1LowerPrimePowers } from "../m1LowerPrimePowers";
 export { m1LowerLinearMeaning } from "../m1LowerLinearMeaning";

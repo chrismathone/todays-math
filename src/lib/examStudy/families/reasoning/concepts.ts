@@ -14,6 +14,7 @@ import { m1WrittenPhase2NineteenthRationalTargets } from "./m1WrittenPhase2Ninet
 import { reviewedFormula20261217Targets } from "./reviewedFormula20261217/targets";
 import { reviewedFormula20261217Round2Targets } from "./reviewedFormula20261217Round2/targets";
 import { reviewedFormula20261217Round3Targets } from "./reviewedFormula20261217Round3/targets";
+import { reviewedFormula20261217Round4Targets } from "./reviewedFormula20261217Round4/targets";
 import { m1WrittenPhase2TwentiethOrderTargets } from "./m1WrittenPhase2TwentiethOrder/targets";
 import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
 import { m2WrittenPhase2TenthInequalitiesAnchors } from "./m2WrittenPhase2Tenth/inequalitiesAnchors";
@@ -1288,6 +1289,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...reviewedFormula20261217Targets,
     ...reviewedFormula20261217Round2Targets,
     ...reviewedFormula20261217Round3Targets,
+    ...reviewedFormula20261217Round4Targets,
     ...m1WrittenPhase2TwentiethOrderTargets,
     ...m2WrittenPhase2EleventhFunctionsTargets,
     ...g5BridgeAnchors,
