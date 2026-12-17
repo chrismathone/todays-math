@@ -1,4 +1,18 @@
 import { m2WrittenPhase2TenthSystemsTargets } from "./m2WrittenPhase2TenthSystems/targets";
+import { m2WrittenPhase2EleventhApplicationsTargets } from "./m2WrittenPhase2EleventhApplications/targets";
+import { m2WrittenPhase2TwelfthModelingTargets } from "./m2WrittenPhase2TwelfthModeling/targets";
+import { m2WrittenPhase2TwelfthGraphsTargets } from "./m2WrittenPhase2TwelfthGraphs/targets";
+import { m2WrittenPhase2ThirteenthMixedTargets } from "./m2WrittenPhase2ThirteenthMixed/targets";
+import { m2WrittenPhase2ThirteenthSimilarityTargets } from "./m2WrittenPhase2ThirteenthSimilarity/targets";
+import { m2WrittenPhase2FourteenthFoundationsTargets } from "./m2WrittenPhase2FourteenthFoundations/targets";
+import { m2WrittenPhase2FifteenthGeometryTargets } from "./m2WrittenPhase2FifteenthGeometry/targets";
+import { m2WrittenPhase2FifteenthRatiosTargets } from "./m2WrittenPhase2FifteenthRatios/targets";
+import { m1WrittenPhase2SixteenthDivisibilityTargets } from "./m1WrittenPhase2SixteenthDivisibility/targets";
+import { m1WrittenPhase2SeventeenthPrimesTargets } from "./m1WrittenPhase2SeventeenthPrimes/targets";
+import { m1WrittenPhase2EighteenthRationalTargets } from "./m1WrittenPhase2EighteenthRational/targets";
+import { m1WrittenPhase2NineteenthRationalTargets } from "./m1WrittenPhase2NineteenthRational/targets";
+import { m1WrittenPhase2TwentiethOrderTargets } from "./m1WrittenPhase2TwentiethOrder/targets";
+import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
 import { m2WrittenPhase2TenthInequalitiesAnchors } from "./m2WrittenPhase2Tenth/inequalitiesAnchors";
 import { m3WrittenPhase2SixthTargets } from "./m3WrittenPhase2Sixth/targets";
 import { m3WrittenPhase2SeventhTargets } from "./m3WrittenPhase2Seventh/targets";
@@ -17,6 +31,13 @@ import { m1WrittenPhase2SeventhAnchors } from "./m1WrittenPhase2Seventh/anchors"
 import { m1WrittenPhase2EighthAnchors } from "./m1WrittenPhase2Eighth/anchors";
 import { m1WrittenPhase2TenthFoundationAnchors } from "./m1WrittenPhase2TenthFoundation/anchors";
 import { m1WrittenPhase2TenthGraphsTargets } from "./m1WrittenPhase2TenthGraphs/targets";
+import { m1WrittenPhase2EleventhModelsTargets } from "./m1WrittenPhase2EleventhModels/targets";
+import { m1WrittenPhase2EleventhApplicationsTargets } from "./m1WrittenPhase2EleventhApplications/targets";
+import { m1WrittenPhase2TwelfthStatisticsTargets } from "./m1WrittenPhase2TwelfthStatistics/targets";
+import { m1WrittenPhase2TwelfthGeometryTargets } from "./m1WrittenPhase2TwelfthGeometry/targets";
+import { m1WrittenPhase2ThirteenthPlaneTargets } from "./m1WrittenPhase2ThirteenthPlane/targets";
+import { m1WrittenPhase2ThirteenthSolidsTargets } from "./m1WrittenPhase2ThirteenthSolids/targets";
+import { m1WrittenPhase2FourteenthTargets } from "./m1WrittenPhase2Fourteenth/targets";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
 
@@ -1230,6 +1251,13 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2EighthAnchors,
     ...m1WrittenPhase2TenthFoundationAnchors,
     ...m1WrittenPhase2TenthGraphsTargets,
+    ...m1WrittenPhase2EleventhModelsTargets,
+    ...m1WrittenPhase2EleventhApplicationsTargets,
+    ...m1WrittenPhase2TwelfthStatisticsTargets,
+    ...m1WrittenPhase2TwelfthGeometryTargets,
+    ...m1WrittenPhase2ThirteenthPlaneTargets,
+    ...m1WrittenPhase2ThirteenthSolidsTargets,
+    ...m1WrittenPhase2FourteenthTargets,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
     ...g3ReachAnchors,
@@ -1242,6 +1270,20 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m2WrittenPhase2TenthInequalitiesAnchors,
     ...m2SystemsAnchors,
     ...m2WrittenPhase2TenthSystemsTargets,
+    ...m2WrittenPhase2EleventhApplicationsTargets,
+    ...m2WrittenPhase2TwelfthModelingTargets,
+    ...m2WrittenPhase2TwelfthGraphsTargets,
+    ...m2WrittenPhase2ThirteenthMixedTargets,
+    ...m2WrittenPhase2ThirteenthSimilarityTargets,
+    ...m2WrittenPhase2FourteenthFoundationsTargets,
+    ...m2WrittenPhase2FifteenthGeometryTargets,
+    ...m2WrittenPhase2FifteenthRatiosTargets,
+    ...m1WrittenPhase2SixteenthDivisibilityTargets,
+    ...m1WrittenPhase2SeventeenthPrimesTargets,
+    ...m1WrittenPhase2EighteenthRationalTargets,
+    ...m1WrittenPhase2NineteenthRationalTargets,
+    ...m1WrittenPhase2TwentiethOrderTargets,
+    ...m2WrittenPhase2EleventhFunctionsTargets,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,

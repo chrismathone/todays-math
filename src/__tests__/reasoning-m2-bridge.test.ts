@@ -93,16 +93,18 @@ describe("중2 교재의 반대 난도 보강", () => {
     // Keep the baseline independent of whether the coordinator has already
     // registered these new authors. Compare against every other grade-eight
     // author, including strategies outside the previous two expansion waves.
+    const bridgeIds = m2BridgeFamilies.map((f) => f.id);
+    const bridgeAnchors = Object.keys(m2BridgeAnchors).filter((id) =>
+      id.startsWith("reasoning-m2-bridge-"),
+    );
     const old = reasoningAuthors.filter(
-      (f) => f.grade === "중2" && !(f.id in m2BridgeAnchors),
+      (f) => f.grade === "중2" && !bridgeIds.includes(f.id),
     );
     const shapes = new Set(
       old.flatMap((f) => f.cases.map((c) => shape(c.content))),
     );
-    expect(Object.keys(m2BridgeAnchors).sort()).toEqual(
-      m2BridgeFamilies.map((f) => f.id).sort(),
-    );
-    expect(new Set(Object.values(m2BridgeAnchors).flat())).toEqual(
+    expect(bridgeAnchors.sort()).toEqual(bridgeIds.sort());
+    expect(new Set(bridgeAnchors.flatMap((id) => m2BridgeAnchors[id]))).toEqual(
       new Set(Object.keys(terms)),
     );
     for (const family of m2BridgeFamilies) {

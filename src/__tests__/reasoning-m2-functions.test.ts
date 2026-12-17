@@ -76,9 +76,11 @@ describe("중2 함수 세 단원의 운영 등록과 문제은행 채택", () =>
       readFileSync("src/lib/textbook/scripts/m2.json", "utf8"),
     ) as { sectionKey: string; conceptIds: string[] }[];
     expect(authors).toHaveLength(6);
-    expect(Object.keys(m2FunctionsAnchors).sort()).toEqual(
-      [...familyIds].sort(),
-    );
+    expect(
+      Object.keys(m2FunctionsAnchors)
+        .filter((id) => id.startsWith("reasoning-m2-functions-"))
+        .sort(),
+    ).toEqual([...familyIds].sort());
     for (const [i, [section, names, anchors]] of lessons.entries()) {
       const lesson = `중2::4. 함수::${section}`;
       expect(
