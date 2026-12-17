@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import {
@@ -209,5 +211,24 @@ describe("whole-page work space when adding approved exercises", () => {
         "a",
       ),
     ).toBe(false);
+  });
+});
+
+describe("the chunk page's decode count for exercise fill", () => {
+  it("loads every document of a chunk through the one loader that counts its images", () => {
+    // Local samples load no document outside the final and chosen ones, so a bare `loadReady(page`
+    // in `renderChunk` would leave the page budget short without any sample failing (10차 검수 6번).
+    const source = readFileSync(
+      path.resolve("src/lib/textbook/render/server.ts"),
+      "utf8",
+    );
+    const start = source.indexOf("async function renderChunk(");
+    const end = source.indexOf("\nexport ", start);
+    expect(start).toBeGreaterThan(0);
+    const body = source.slice(start, end);
+    expect(body.match(/\bloadReady\(page\b/g)).toHaveLength(1);
+    expect(body).toMatch(
+      /const loadPage = async \(html: string\) => \{\s*await loadReady\(page, html\);/,
+    );
   });
 });

@@ -93,7 +93,8 @@ function renderMath(tex: string, displayMode: boolean): string {
     if (refused instanceof katex.ParseError && unpairedLeftRight(unwrapped))
       try {
         return renderKatex(
-          unwrapped.replace(/\\(?:left|right)(?![a-zA-Z])/g, ""),
+          // `\left.` · `\right.` 의 `.` 은 보이지 않는 괄호다 — 명령과 함께 걷는다.
+          unwrapped.replace(/\\(?:left|right)(?![a-zA-Z])(?:\s*\.)?/g, ""),
           displayMode,
         );
       } catch {

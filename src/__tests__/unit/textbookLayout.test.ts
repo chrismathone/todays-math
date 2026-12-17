@@ -339,6 +339,15 @@ describe("measured semantic textbook pagination", () => {
     expect(
       renderTextbookMarkdown("$\\mathrm{\\left( } a \\rightarrow b$"),
     ).toBe(renderTextbookMarkdown("$( a \\rightarrow b$"));
+    // `\left.` · `\right.` are invisible fences: dropping the command drops its `.` too.
+    expect(renderTextbookMarkdown("$\\left. x$")).toBe(
+      renderTextbookMarkdown("$x$"),
+    );
+    expect(
+      renderTextbookMarkdown(
+        "$\\left. x \\right|_{0}^{1} \\leftarrow \\left( y$",
+      ),
+    ).toBe(renderTextbookMarkdown("$x |_{0}^{1} \\leftarrow ( y$"));
     // A repair that still fails reports the formula's own error.
     expect(() => renderTextbookMarkdown("$\\mathrm{\\left( } x^{$")).toThrow(
       "Expected '\\right', got 'EOF' at position 16",

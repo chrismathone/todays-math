@@ -142,7 +142,9 @@ export function fitMeasuredExercises(input: {
     );
     if (
       items.length > left ||
-      // A group that adds nothing to a budget is never refused by it, even one already spent.
+      // A group that adds nothing to a budget is never refused by it, even one already spent. On the page
+      // that is rare: each problem carries its student QR (a data: image), so it always adds page bytes;
+      // the book budget leaves data: images out, so a figure-free group is always free there.
       (pageBytes > 0 && pageBytes > pageBytesLeft) ||
       (bookBytes > 0 && bookBytes > bookBytesLeft) ||
       group.keys.some((key) => used.has(key))
