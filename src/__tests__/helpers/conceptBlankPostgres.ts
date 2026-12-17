@@ -31,6 +31,8 @@ export async function openScanPostgres(
     });
   let running = false;
   const clients: PrismaClient[] = [];
+  const databaseUrl = (limit: number) =>
+    `postgresql://postgres@socket.invalid:${port}/postgres?host=${encodeURIComponent(dir)}&connection_limit=${limit}&connect_timeout=3`;
   const close = async () => {
     try {
       await Promise.all(clients.map((c) => c.$disconnect()));
@@ -43,7 +45,7 @@ export async function openScanPostgres(
     const client = new PrismaClient({
       datasources: {
         db: {
-          url: `postgresql://postgres@socket.invalid:${port}/postgres?host=${encodeURIComponent(dir)}&connection_limit=${connectionLimit}&connect_timeout=3`,
+          url: databaseUrl(connectionLimit),
         },
       },
     });
@@ -128,7 +130,13 @@ export async function openScanPostgres(
     const first = await connect();
     const second = await connect();
     if (options.serviceClient) await connect(2);
-    return { first, second, prisma: clients.at(-1)!, close };
+    return {
+      first,
+      second,
+      prisma: clients.at(-1)!,
+      databaseUrl: databaseUrl(4),
+      close,
+    };
   } catch (error) {
     await close();
     throw error;
