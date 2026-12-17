@@ -6,6 +6,11 @@
  *   ⑵ (짧은 트랜잭션) 판본을 잠그고 집계 revision 을 견준 뒤 바이트 · 자산 · 확정본 · 배치를 넣고 구획에 문제 블록을 붙인다
  * 🔴 문제은행의 문항에는 주인이 없다(공용 풀) — `Problem.userId` 로 거르지 않는다. 거르는 것은 **출제 자격**이다
  *    (`problemIneligibleReason` — 자동 출제 · 담기 바구니와 같은 규칙). 걸린 문항은 사유와 함께 빼고, 임의로 풀지 않는다.
+ * 🔴 교재는 **엔진 문항만** 새로 고른다(원장님 2026-12-17 — 조건은 `bankSource.ts` 한 곳). 엔진이 아닌 문항도
+ *    사유(`TEXTBOOK_ENGINE_ONLY_REASON`)와 함께 뺀다. 다시 캡처 · 연결 · 패키지 가져오기도 엔진 조건으로 잇는다
+ *    (다시 고정 · 비교의 거절은 `TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON` — 확정본은 그대로 둔다.
+ *    `loadLinkedProblemRows` 는 «없음»과 «엔진 아님»을 가르는 데와 등록 직후의 확인에만 쓴다.
+ *    손으로 등록한 꼴(`HAND_REGISTERED_SQL`)은 연결의 예외 · 가져오기의 «잇지 않은 배치»에만 쓴다).
  * 🔴 시험지 표는 읽기만 한다. 내용 · 배점 · 순서를 건드리지 않는다.
  * 🔴 시험지 문항에 **확정본이 달려 있으면**(`test_problem.snapshot_id` — 교재에서 다시 출제한 시험지) 그 확정본을 싣는다.
  *    살아 있는 은행 문항의 내용 · 그림을 다시 읽지 않는다 — 그 시험지가 학생에게 나간 내용이 교재에 실려야 한다.
@@ -24,7 +29,6 @@ import { problemIneligibleReason } from "@/lib/problemEligibility";
 import {
   type BankScope,
   NON_LECTURE_PROBLEM_SQL,
-  NON_LECTURE_ROW_SQL,
 } from "@/lib/problem/lectureCheck";
 
 import {
@@ -38,6 +42,13 @@ import {
   type ProblemSourceRow,
   captureProblemSnapshot,
 } from "../snapshotFromProblem";
+import {
+  HAND_REGISTERED_SQL,
+  TEXTBOOK_BANK_PROBLEM_SQL,
+  TEXTBOOK_BANK_ROW_SQL,
+  TEXTBOOK_ENGINE_ONLY_REASON,
+  TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON,
+} from "./bankSource";
 import { linkEditionAssets, putAsset } from "./blobs";
 import { aggregateRevision } from "./editions";
 import {
@@ -92,7 +103,7 @@ type ProblemRow = ProblemSourceRow & {
   directUseAllowed: boolean;
 };
 
-const PROBLEM_SQL = `
+const PROBLEM_COLUMNS = `
   SELECT p."id", p."problem_code" AS "problemCode", p."unit_id" AS "unitId", p."family_key" AS "familyKey",
          p."difficulty"::text AS "difficulty", p."problem_type" AS "problemType", p."question_type" AS "questionType",
          p."content", p."answer", p."solution", p."figure_svg" AS "figureSvg",
@@ -100,22 +111,69 @@ const PROBLEM_SQL = `
          to_jsonb(p."figure_source_mm") AS "figureSourceMm", to_jsonb(p."choice_figure_index") AS "choiceFigureIndex",
          p."score", ${isoColumn(`p."updated_at"`)} AS "updatedAt",
          p."pool"::text AS "pool", p."review_status"::text AS "reviewStatus", p."direct_use_allowed" AS "directUseAllowed",
-         u."grade" AS "unitGrade", u."chapter" AS "unitChapter", u."section" AS "unitSection"
-    FROM "problem" p JOIN "unit" u ON u."id" = p."unit_id"`;
+         u."grade" AS "unitGrade", u."chapter" AS "unitChapter", u."section" AS "unitSection"`;
 
+const byId = (rows: ProblemRow[]) => new Map(rows.map((row) => [row.id, row]));
+
+/**
+ * 교재가 은행에서 **새로 고르는** 문항 — 빠른 만들기의 후보 · 담기 직전의 재확인 · 직접 만들기의 담기.
+ * 조건은 `bankSource.ts` 한 곳이다(강의 확인 문제 제외 + 엔진 문항만, 원장님 2026-12-17).
+ * 조건 밖의 문항은 돌려주지 않는다 — 까닭을 알려야 하는 자리는 `loadLinkedProblemRows` 와 견준다.
+ */
 export async function loadProblemRows(
   sql: TextbookSql,
   problemIds: readonly string[],
   scope: BankScope = "selected",
 ): Promise<Map<string, ProblemRow>> {
   if (!problemIds.length) return new Map();
-  const guard =
-    scope === "list" ? NON_LECTURE_ROW_SQL : NON_LECTURE_PROBLEM_SQL;
-  const rows = await sql.query<ProblemRow>(
-    `${PROBLEM_SQL} WHERE p."id" IN ${uuidList("$1")} AND ${guard}`,
+  return byId(
+    await sql.query<ProblemRow>(
+      `${PROBLEM_COLUMNS}
+         FROM "problem" p JOIN "unit" u ON u."id" = p."unit_id"
+        WHERE p."id" IN ${uuidList("$1")}
+          AND ${scope === "list" ? TEXTBOOK_BANK_ROW_SQL : TEXTBOOK_BANK_PROBLEM_SQL}`,
+      [JSON.stringify([...new Set(problemIds)])],
+    ),
+  );
+}
+
+/**
+ * 은행에 있는 원본 문항 — **잇기가 아니라 정체 확인**이다. 엔진 조건을 걸지 않는다.
+ * 쓰는 자리: ⑴ 엔진 조건으로 안 나온 문항이 «없는 문항»인지 «엔진이 아닌 문항»인지 가른다(담기 · 다시 캡처 · 연결 ·
+ * 패키지 가져오기 — 12-17 전에 담긴 비엔진 배치가 «원본 문항을 찾을 수 없습니다»가 되면 사실과 다르다)
+ * ⑵ 등록이 방금 만든 손 문항을 다시 캡처해 본다 ⑶ 이 배치에서 내가 등록한 후보와 잇는다(`itemLink.ts`).
+ * 강의 확인 문제(부모까지)는 여기서도 뺀다 — 그 문항은 강의 묶음의 전용 조회만 읽는다.
+ */
+export async function loadLinkedProblemRows(
+  sql: TextbookSql,
+  problemIds: readonly string[],
+): Promise<Map<string, ProblemRow>> {
+  if (!problemIds.length) return new Map();
+  return byId(
+    await sql.query<ProblemRow>(
+      `${PROBLEM_COLUMNS}
+         FROM "problem" p JOIN "unit" u ON u."id" = p."unit_id"
+        WHERE p."id" IN ${uuidList("$1")} AND ${NON_LECTURE_PROBLEM_SQL}`,
+      [JSON.stringify([...new Set(problemIds)])],
+    ),
+  );
+}
+
+/**
+ * 손으로 등록한 꼴(`HAND_REGISTERED_SQL`)의 은행 문항 — **정체 확인만** 한다. 잇지 않는다.
+ * 패키지 가져오기가 «은행 문항» 주장 가운데 이 꼴은 빼지 않고 잇지 않은 배치로 싣는다(`imports.ts`).
+ */
+export async function loadHandRegisteredIds(
+  sql: TextbookSql,
+  problemIds: readonly string[],
+): Promise<Set<string>> {
+  if (!problemIds.length) return new Set();
+  const rows = await sql.query<{ id: string }>(
+    `SELECT p."id" FROM "problem" p
+      WHERE ${NON_LECTURE_PROBLEM_SQL} AND ${HAND_REGISTERED_SQL} AND p."id" IN ${uuidList("$1")}`,
     [JSON.stringify([...new Set(problemIds)])],
   );
-  return new Map(rows.map((row) => [row.id, row]));
+  return new Set(rows.map((row) => row.id));
 }
 
 interface SourceEntry {
@@ -374,6 +432,13 @@ async function prepareCapture(
     sql,
     ordered.map((entry) => entry.problemId),
   );
+  // 조건 밖이라 안 나온 문항이 «없는 문항»인지 «엔진이 아닌 문항»인지 가른다 — 조용히 사라지게 하지 않는다
+  const outside = await loadLinkedProblemRows(
+    sql,
+    ordered.flatMap((entry) =>
+      rows.has(entry.problemId) ? [] : [entry.problemId],
+    ),
+  );
   const frozenSources = await loadFrozenSources(
     sql,
     ordered.flatMap((entry) =>
@@ -392,7 +457,9 @@ async function prepareCapture(
     if (!row) {
       excluded.push({
         problemId: entry.problemId,
-        reason: "문항을 찾을 수 없습니다.",
+        reason: outside.has(entry.problemId)
+          ? TEXTBOOK_ENGINE_ONLY_REASON
+          : "문항을 찾을 수 없습니다.",
       });
       continue;
     }
@@ -715,10 +782,18 @@ async function recaptured(
   if (current.sourceSystem !== "todays-math")
     return { blocked: "은행 문항과 연결되지 않은 배치입니다." };
   if (!current.problemId) return { blocked: "원본 문항이 지워졌습니다." };
+  // 다시 캡처는 새로 잇는 일이다 — 엔진 조건으로 읽는다(원장님 2026-12-17). 조건 밖이면 «없다»가 아니라 그 까닭을 낸다
   const row = (await loadProblemRows(sql, [current.problemId])).get(
     current.problemId,
   );
-  if (!row) return { blocked: "원본 문항을 찾을 수 없습니다." };
+  if (!row)
+    return {
+      blocked: (await loadLinkedProblemRows(sql, [current.problemId])).has(
+        current.problemId,
+      )
+        ? TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON
+        : "원본 문항을 찾을 수 없습니다.",
+    };
   const ineligible = problemIneligibleReason(row);
   if (ineligible) return { blocked: ineligible };
   const outcome = await captureProblemSnapshot(row, loadFigure);

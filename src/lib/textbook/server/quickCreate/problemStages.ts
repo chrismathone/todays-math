@@ -6,7 +6,7 @@ import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
-import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
+import { TEXTBOOK_BANK_ROW_SQL } from "../bankSource";
 import {
   captureProblemSnapshot,
   type CapturedSnapshot,
@@ -208,7 +208,7 @@ export async function appendProblemStages(
     `SELECT "id" FROM "problem" p WHERE "unit_id" = $1::uuid AND "difficulty"::text IN
      (SELECT value FROM jsonb_array_elements_text($2::jsonb)) AND "pool"::text = $3::text
      AND "review_status"::text = 'approved' AND "direct_use_allowed" = true AND "answer" <> $4::text
-     AND ${NON_LECTURE_ROW_SQL}
+     AND ${TEXTBOOK_BANK_ROW_SQL}
      ORDER BY "problem_code", "id"`,
     [
       unit.id,

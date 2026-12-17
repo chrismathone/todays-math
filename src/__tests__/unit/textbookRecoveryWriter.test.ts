@@ -356,7 +356,7 @@ async function seed(name: string, unit: string, row: Seed): Promise<void> {
   await pg.query(
     `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution",
        "family_key","review_status","direct_use_allowed","pool","updated_at")
-     VALUES ($1,$2,'manual',$3::"difficulty",$4,$5,$6,$7,$8,$9,'approved',true,'shared',$10)`,
+     VALUES ($1,$2,'manual',$3::"difficulty",$4,$5,$6,$7,$8,COALESCE($9, 'mid:fixture-' || gen_random_uuid()::text),'approved',true,'shared',$10)`,
     [
       id,
       unit,

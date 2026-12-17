@@ -1,9 +1,23 @@
-/** Native reasoning tasks. This namespace never belongs to derived elem:/mid: rows. */
+/**
+ * Native reasoning tasks. This namespace never belongs to derived elem:/mid: rows.
+ *
+ * 2026-12-17 (원장님 «다른 문항들과 모든 게 다 일치하도록 · 메타데이터 같은 거» · 리드 결정):
+ * 갈래 키는 엔진 추론 서술형 갈래와 같은 꼴 `reasoning:reasoning-<g4|m3…>-<나머지>` 다. 예전 머리
+ * `native-desc:` 는 운영 30행을 옮기는 도구(`scripts/db/migrate-native-descriptive-to-reasoning.ts`)와
+ * 옛 기록을 읽는 자리만 안다 — 새로 쓰는 쪽은 언제나 `nativeFamilyKey()` 의 새 꼴을 쓴다.
+ * 바깥 열쇠(`engine-native-desc:<정의>|s<씨앗>|v<변형>`)는 문항의 신분이라 그대로 둔다.
+ */
 import type { Difficulty } from "./difficulty";
 
-export const NATIVE_DESCRIPTIVE_FAMILY_PREFIX = "native-desc:";
+/** 2026-12-17 이전의 갈래 머리 — 옛 기록 읽기 · 이전 도구 · 적재 거부 가드만 쓴다 */
+export const LEGACY_NATIVE_DESCRIPTIVE_FAMILY_PREFIX = "native-desc:";
 export const NATIVE_DESCRIPTIVE_EXTERNAL_PREFIX = "engine-native-desc:";
+/** 추론 서술형 갈래(`reasoning:reasoning-…`)와 같은 문항 유형 */
+export const NATIVE_PROBLEM_TYPE = "서술형" as const;
 const DEFINITION_ID = /^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*-r[1-9][0-9]*$/;
+/** 정의 ID 의 학년 머리(`e4-` · `m3-`) ↔ 추론 갈래의 학년 머리(`g4-` · `m3-`) */
+const DEFINITION_GRADE = /^(e[3-6]|m[1-3])-(.+)$/;
+const REASONING_FAMILY = /^reasoning:reasoning-(g[3-6]|m[1-3])-(.+)$/;
 
 export function assertNativeDefinitionId(id: string): void {
   if (typeof id !== "string" || !DEFINITION_ID.test(id))
@@ -16,9 +30,21 @@ export type NativeExternalParts = {
   variant: number;
 };
 
+/** `e4-equilateral-audit-r1` → `reasoning:reasoning-g4-equilateral-audit-r1` (엔진 갈래 머리 아래) */
 export function nativeFamilyKey(definitionId: string): string {
   assertNativeDefinitionId(definitionId);
-  return `${NATIVE_DESCRIPTIVE_FAMILY_PREFIX}${definitionId}`;
+  const grade = DEFINITION_GRADE.exec(definitionId);
+  if (!grade)
+    throw new Error(
+      `Native definitionId needs a grade head (e3-e6, m1-m3): ${definitionId}`,
+    );
+  return `reasoning:reasoning-${grade[1]!.replace(/^e/, "g")}-${grade[2]}`;
+}
+
+/** 2026-12-17 이전 운영 행이 달고 있던 키 — 이전 도구와 옛 기록 읽기만 쓴다 */
+export function legacyNativeFamilyKey(definitionId: string): string {
+  assertNativeDefinitionId(definitionId);
+  return `${LEGACY_NATIVE_DESCRIPTIVE_FAMILY_PREFIX}${definitionId}`;
 }
 
 export function nativeExternalId(p: NativeExternalParts): string {
@@ -45,15 +71,21 @@ export function parseNativeExternalId(id: string): NativeExternalParts | null {
   }
 }
 
+/** 지금 꼴(`reasoning:reasoning-<학년>-…-rN`)의 갈래 키만 정의 ID 로 되돌린다. 옛 `native-desc:` 는 null */
 export function parseNativeFamilyKey(key: string): string | null {
-  if (!key.startsWith(NATIVE_DESCRIPTIVE_FAMILY_PREFIX)) return null;
-  const id = key.slice(NATIVE_DESCRIPTIVE_FAMILY_PREFIX.length);
+  const m = REASONING_FAMILY.exec(key);
+  if (!m) return null;
+  const id = `${m[1]!.replace(/^g/, "e")}-${m[2]}`;
   try {
-    assertNativeDefinitionId(id);
-    return id;
+    return nativeFamilyKey(id) === key ? id : null;
   } catch {
     return null;
   }
+}
+
+/** 옛 머리(`native-desc:`)를 단 키인가 — 적재 거부 가드 · 이전 도구가 쓴다 */
+export function isLegacyNativeFamilyKey(key: string): boolean {
+  return key.startsWith(LEGACY_NATIVE_DESCRIPTIVE_FAMILY_PREFIX);
 }
 
 export type NativeCriterionLegacy = {
@@ -146,7 +178,8 @@ type NativeDescriptiveBase = NativeExternalParts & {
   familyKey: string;
   externalId: string;
   questionType: "서술형";
-  problemType: "개념" | "활용";
+  /** 지금은 `NATIVE_PROBLEM_TYPE`. «개념» · «활용»은 2026-12-17 이전에 얼린 기록에만 있다 */
+  problemType: "개념" | "활용" | typeof NATIVE_PROBLEM_TYPE;
   content: string;
   answer: string;
   modelAnswer: string;
@@ -258,6 +291,28 @@ export function assertNativeRubric(
     throw new Error("Invalid native rubric sum/IDs");
 }
 
+/**
+ * 갈래 키와 문항 유형은 짝으로 읽는다 — 지금 꼴(`reasoning:…` + «서술형») 또는 2026-12-17 이전에 얼린
+ * 기록의 꼴(`native-desc:…` + «개념»/«활용»). 섞인 짝(새 키 + «활용» 따위)은 어느 쪽도 아니라 거절한다.
+ */
+function identityPair(
+  definitionId: string,
+  familyKey: unknown,
+  problemType: unknown,
+): boolean {
+  let current: string | null = null;
+  try {
+    current = nativeFamilyKey(definitionId);
+  } catch {
+    current = null;
+  }
+  if (familyKey === current) return problemType === NATIVE_PROBLEM_TYPE;
+  return (
+    familyKey === legacyNativeFamilyKey(definitionId) &&
+    (problemType === "개념" || problemType === "활용")
+  );
+}
+
 /** Read authored JSON without upgrading legacy payloads or changing stored solution bytes. */
 export function parseNativeDescriptiveProblem(
   value: unknown,
@@ -272,9 +327,8 @@ export function parseNativeDescriptiveProblem(
     p.definitionId !== parts.definitionId ||
     p.seed !== parts.seed ||
     p.variant !== parts.variant ||
-    p.familyKey !== nativeFamilyKey(parts.definitionId) ||
+    !identityPair(parts.definitionId, p.familyKey, p.problemType) ||
     p.questionType !== "서술형" ||
-    !["개념", "활용"].includes(p.problemType as string) ||
     ![p.content, p.answer, p.modelAnswer, p.solution].every(nonempty)
   )
     throw new Error("Invalid native problem");

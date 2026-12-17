@@ -11,14 +11,15 @@
  *   ③ boxInMath — 수식 속 □(U+25A1)로 KaTeX 경고 `No character metrics for '□' …` 를 낸 글(멈추지 않는다 — 기록)
  *   ④ leftRight — 수식 묶음 `{…}` 안에서 짝 없이 열린 `\left` · 닫힌 `\right` 가 있는 글(`\mathrm{\left\{ }` 꼴).
  *      10차부터 KaTeX 가 거절한 수식만 은행 전처리처럼 껍질을 벗기거나 평범한 괄호로 둔다 — 던지지 않아도 센다.
- * 모집단: 승인 · 바로 쓰기 · 공용 · 강의 확인 제외(교재가 고르는 행). SELECT 만, READ ONLY 거래:
+ * 모집단: 승인 · 바로 쓰기 · 공용 · 교재가 고르는 행(`TEXTBOOK_BANK_ROW_SQL` — 강의 확인 제외 · 엔진 문항만, 2026-12-17).
+ * SELECT 만, READ ONLY 거래:
  *   node --env-file=<.env> --conditions=react-server --import tsx scripts/qa/textbook-page-fill/markdown-render-census.ts
  * 결과는 output/qa/textbook-markdown-census/db.json 에 남고 화면에는 개수만 찍는다.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
+import { TEXTBOOK_BANK_ROW_SQL } from "@/lib/textbook/server/bankSource";
 import {
   parseTextbookMarkdown,
   renderTextbookMarkdown,
@@ -49,7 +50,7 @@ async function main() {
       tx.$queryRawUnsafe<Row[]>(
         `SELECT p."problem_code" AS "code", p."content", p."answer", p."solution" FROM "problem" p
           WHERE p."review_status"::text = 'approved' AND p."direct_use_allowed" = true
-            AND p."pool"::text = 'shared' AND ${NON_LECTURE_ROW_SQL}
+            AND p."pool"::text = 'shared' AND ${TEXTBOOK_BANK_ROW_SQL}
           ORDER BY p."problem_code"`,
       ),
     );

@@ -16,6 +16,7 @@ import { BANK_PARTS, PLUS_OF } from "../../../src/lib/concept-blank/bank";
 import { DEFAULT_PROBLEM_POOL } from "../../../src/lib/problemPool";
 import { MISSING_ANSWER } from "../../../src/lib/missingAnswer";
 import { classifyFormat } from "../../../src/lib/problem/provenance";
+import { TEXTBOOK_BANK_ROW_SQL } from "../../../src/lib/textbook/server/bankSource";
 import {
   listQuickCreateUnits,
   quickCreateSemester,
@@ -39,7 +40,9 @@ for (const [part, bank] of Object.entries(BANK_PARTS)) {
 }
 
 /** Frozen pre-sweep reader. Keep its SELECT and first-seen loop unchanged so
- * measurements and API parity tests compare against the original behavior. */
+ * measurements and API parity tests compare against the original behavior.
+ * 모집단만 제품을 따른다 — 교재는 엔진 문항만 고른다(원장님 2026-12-17 · `TEXTBOOK_BANK_ROW_SQL`). 이 조건이
+ * 없으면 운영 견줌이 늘 `QUICK_CREATE_RESPONSE_MISMATCH` 로 멈추고, 시험은 «엔진 아님» 행을 못 가린다. */
 export async function listQuickCreateUnitsBefore(
   sql: TextbookSql,
   input: QuickCreateScope,
@@ -48,7 +51,8 @@ export async function listQuickCreateUnitsBefore(
   const rows = await sql.query<UnitRow>(
     `SELECT u."id", u."grade", u."chapter", u."section", u."order_index" AS "orderIndex",
       (SELECT count(*)::int FROM "problem" p WHERE p."unit_id" = u."id" AND p."pool"::text = $2::text
-       AND p."review_status"::text = 'approved' AND p."direct_use_allowed" = true AND p."answer" <> $3::text) AS "problemCount"
+       AND p."review_status"::text = 'approved' AND p."direct_use_allowed" = true AND p."answer" <> $3::text
+       AND ${TEXTBOOK_BANK_ROW_SQL}) AS "problemCount"
      FROM "unit" u WHERE u."grade" = $1::text ORDER BY u."order_index", u."id"`,
     [gradeLabel(scope), DEFAULT_PROBLEM_POOL, MISSING_ANSWER],
   );
@@ -80,8 +84,9 @@ export async function listQuickCreateUnitsBefore(
     }>(
       `SELECT "unit_id" AS "unitId", "difficulty"::text AS "difficulty", "content", "answer",
       "question_type" AS "questionType", "problem_type"::text AS "problemType", "family_key" AS "familyKey"
-      FROM "problem" WHERE "unit_id" IN ${uuidList("$1")} AND "pool"::text = $2::text
-      AND "review_status"::text = 'approved' AND "direct_use_allowed" = true AND "answer" <> $3::text`,
+      FROM "problem" p WHERE "unit_id" IN ${uuidList("$1")} AND "pool"::text = $2::text
+      AND "review_status"::text = 'approved' AND "direct_use_allowed" = true AND "answer" <> $3::text
+      AND ${TEXTBOOK_BANK_ROW_SQL}`,
       [
         JSON.stringify(units.map((unit) => unit.id)),
         DEFAULT_PROBLEM_POOL,

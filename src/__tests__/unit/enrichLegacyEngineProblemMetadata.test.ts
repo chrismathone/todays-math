@@ -132,6 +132,26 @@ it("takes judge revision from the ID and leaves ambiguous combo subfamilies and 
       familyKey: `native-desc:${native}`,
       externalId: `engine-native-desc:${native}|s20261118|v0`,
     }),
+  ).toEqual(
+    // 2026-12-17 에 옮긴 뒤의 키(추론 갈래의 꼴)도 같은 정의로 읽는다
+    recoverLegacyEngineIdentity({
+      grade: "초4",
+      chapter: "2-2 삼각형",
+      section: "2-2-3 정삼각형의 성질",
+      questionType: "서술형",
+      familyKey: `reasoning:reasoning-g4-equilateral-audit-r1`,
+      externalId: `engine-native-desc:${native}|s20261118|v0`,
+    }),
+  );
+  expect(
+    recoverLegacyEngineIdentity({
+      grade: "초4",
+      chapter: "2-2 삼각형",
+      section: "2-2-3 정삼각형의 성질",
+      questionType: "서술형",
+      familyKey: `native-desc:${native}`,
+      externalId: `engine-native-desc:${native}|s20261118|v0`,
+    }),
   ).toEqual({
     kind: "native",
     typeLabel: "정삼각형 설계안의 길이·각 주장 검토",

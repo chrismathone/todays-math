@@ -1,5 +1,6 @@
 /** 2026-10-18 R2 wave C: authored as reasoning tasks, never asDescriptive/expandFamily. */
 import {
+  NATIVE_PROBLEM_TYPE,
   nativeExternalId,
   nativeFamilyKey,
   serializeNativeSolution,
@@ -368,7 +369,8 @@ export function generateNativeDescriptive(
     externalId,
     familyKey: nativeFamilyKey(definitionId),
     questionType: "서술형",
-    problemType: d.grade === "초4" ? "개념" : "활용",
+    // 2026-12-17: 추론 서술형 갈래와 같은 유형(예전 «개념»/«활용» — 얼린 기록에만 남는다)
+    problemType: NATIVE_PROBLEM_TYPE,
     content,
     answer,
     modelAnswer,

@@ -85,6 +85,7 @@ import {
   seedWorld,
 } from "../helpers/textbookPglite";
 import {
+  engineFixtureFamily,
   insertBankProblem,
   insertBranch,
   insertTeacher,
@@ -333,7 +334,11 @@ describe("문 · 본문 · 응답", () => {
         params({ editionId, sectionId }),
       )
     ).json()) as { data: { aggregateRevision: number } };
-    // 검수 전(pending) 문항이라 자격이 없다
+    // 검수 전(pending) 문항이라 자격이 없다 — 엔진 문항으로 둬야 엔진 사유가 앞서지 않는다(교재는 엔진만, 2026-12-17)
+    await pg.query(`UPDATE "problem" SET "family_key" = $2 WHERE "id" = $1`, [
+      world.problem1.id,
+      engineFixtureFamily(world.problem1.id),
+    ]);
     const response = await postItems(
       json("POST", {
         requestId: randomUUID(),

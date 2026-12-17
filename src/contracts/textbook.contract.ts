@@ -133,6 +133,17 @@ export const textbookCaptureItemsSchema = textbookRequestSchema.extend({
     }),
   ]),
 });
+/**
+ * 담기가 엔진이 아닌 문항을 뺄 때의 사유(원장님 2026-12-17 «교재에는 우리 엔진 문항만»). 화면은 이 사유를 문항마다
+ * 늘어놓지 않고 수를 센 한 줄로 묶는다(`captureExclusionNotice`) — 그래서 서버와 화면이 같은 글자를 이 계약에서 읽는다.
+ */
+export const TEXTBOOK_ENGINE_ONLY_REASON = "교재에는 엔진 문항만 담습니다.";
+/** 이미 실린 배치의 «다시 고정» · «비교»가 엔진이 아닌 은행 문항을 만났을 때의 사유 — 확정본은 그대로 둔다 */
+export const TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON =
+  "엔진 문항이 아니라 다시 고정하지 않습니다.";
+/** 엔진이 아니라 뺀 문항 수의 한 줄 — 담기(화면)와 패키지 가져오기(서버의 알림)가 같은 글자를 쓴다 */
+export const textbookEngineOnlyNotice = (count: number) =>
+  `엔진 문항이 아닌 ${count}문항은 담지 않았습니다.`;
 export const textbookCaptureResultSchema = z.strictObject({
   items: z.array(textbookItemSchema),
   excluded: z.array(

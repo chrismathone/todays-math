@@ -257,8 +257,9 @@ describe("강의 확인 문제는 일반 원고와 시험지에 담지 않는다
       expect(await available()).toBe(before + 1);
       await restrictToLecture(problem.id, variant);
       if (variant) {
-        // 부모만 가리키는 손상 행은 운영 점검 대상이다. 정상 변형은 문항류를 물려받는다.
-        expect(await available()).toBe(before + 1);
+        // 변형(`transformed`)은 엔진 문항이 아니라 교재 후보 수에 처음부터 없다(원장님 2026-12-17).
+        // 부모 검사는 아래 직접 담기의 사유로 본다 — 엔진 조건만이면 «엔진 문항만»이 나온다.
+        expect(await available()).toBe(before);
         await pg.query(
           "UPDATE problem SET family_key = 'lecture:inherited' WHERE id = $1",
           [problem.id],
@@ -283,8 +284,9 @@ describe("강의 확인 문제는 일반 원고와 시험지에 담지 않는다
         loadFigure,
       );
       expect(result.items).toHaveLength(0);
-      expect(result.excluded.map((item) => item.problemId)).toEqual([
-        problem.id,
+      // 강의 확인 문제(변형이면 그 부모)는 «엔진 아님»이 아니라 은행 밖이다 — 사유가 그것을 가른다
+      expect(result.excluded).toEqual([
+        { problemId: problem.id, reason: "문항을 찾을 수 없습니다." },
       ]);
     },
   );

@@ -222,6 +222,13 @@ beforeAll(async () => {
       questionType: "서술형",
       ...patch,
     });
+  // 교재는 엔진 문항만 고른다(2026-12-17) — 옛 판독기도 같은 모집단으로 견줘야 이 행이 양쪽에서 빠진다.
+  await problem(semanticUnit, {
+    content: "엔진이 아닌 물음",
+    difficulty: "기본",
+    questionType: "서술형",
+    familyKey: null,
+  });
   await pg.query(
     `INSERT INTO unit(id, grade, chapter, section, order_index, problem_code_prefix)
       VALUES ($1, '중2', '비교육과정', '제외 단원', -1, 'J29999')`,

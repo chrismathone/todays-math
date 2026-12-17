@@ -1930,8 +1930,43 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ],
   };
 
+/**
+ * 본래 서술형 여섯 정의(`src/lib/engine/nativeDescriptive20261018.ts`)의 개념 연결 — 2026-12-17.
+ *
+ * 이 여섯은 시험 공부 갈래(`reasoningAuthors`)가 아니라서 위 대장(`reasoningConceptIds` — 대장과 짝이
+ * 맞는지 시험이 본다)에 넣지 않는다. 갈래 키가 `reasoning:reasoning-<학년>-…` 로 옮겨 가 교재의 «개념
+ * 근거»(`conceptsOfStrategy`)와 문항 메타데이터의 `conceptLinks` 가 여기를 읽는다. 개념은 그 정의의 차시
+ * 핵심 개념에서만 고른다(`nativeReasoningConcepts.test.ts` 가 차시 소속을 본다).
+ */
+export const nativeReasoningConceptIds: Readonly<
+  Record<string, readonly string[]>
+> = {
+  // 정삼각형 설계안의 길이·각 주장 검토 — 정삼각형의 성질 · 각이 60° 인 까닭
+  "reasoning-g4-equilateral-audit-r1": ["e4-2-2-3-c2", "e4-2-2-3-c3"],
+  // 두 기준 분류와 불가능한 교집합 설명 — 삼각형 분류의 두 기준
+  "reasoning-g4-triangle-dual-proof-r1": ["e4-2-2-5-c1"],
+  // 평행 조건의 충분성과 길이 조건의 반례 — 사다리꼴 · 사다리꼴 확인하기
+  "reasoning-g4-trapezoid-sufficiency-r1": ["e4-2-4-4-c1", "e4-2-4-4-c2"],
+  // 인수분해 오류 진단과 항등식 검산 — 인수분해 · x²+(a+b)x+ab 의 인수분해
+  "reasoning-m3-factor-error-proof-r1": ["m3-02-02-c2", "m3-02-02-c7"],
+  // 넓이 모델링과 해의 적합성 검토 — 방정식의 뜻 · 문제의 뜻에 맞는 해 · 넓이에 관한 활용
+  "reasoning-m3-quadratic-domain-r1": [
+    "m3-03-03-c1",
+    "m3-03-03-c2",
+    "m3-03-03-c5",
+  ],
+  // 자료 이동과 퍼짐을 구분하여 선택 — 편차 · 분산 · 변화된 변량의 평균 · 분산
+  "reasoning-m3-statistics-shift-spread-r1": [
+    "m3-07-01-c4",
+    "m3-07-01-c6",
+    "m3-07-01-c10",
+  ],
+};
+
 export function conceptsOfStrategy(familyId: string): readonly string[] {
-  return Object.hasOwn(reasoningConceptIds, familyId)
-    ? reasoningConceptIds[familyId]
+  if (Object.hasOwn(reasoningConceptIds, familyId))
+    return reasoningConceptIds[familyId];
+  return Object.hasOwn(nativeReasoningConceptIds, familyId)
+    ? nativeReasoningConceptIds[familyId]
     : [];
 }

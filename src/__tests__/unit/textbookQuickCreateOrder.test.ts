@@ -132,7 +132,7 @@ beforeAll(async () => {
       await pg.query(
         `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","content","answer","solution",
            "family_key","review_status","direct_use_allowed","pool","updated_at")
-         VALUES ($1,$2,'manual','기본'::"difficulty",'계산',$3,$4,$5,$6,'approved'::"review_status",true,'shared',$7)`,
+         VALUES ($1,$2,'manual','기본'::"difficulty",'계산',$3,$4,$5,COALESCE($6, 'mid:fixture-' || gen_random_uuid()::text),'approved'::"review_status",true,'shared',$7)`,
         [
           randomUUID(),
           ids.get(seedKey(unit))!,

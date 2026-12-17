@@ -53,6 +53,10 @@ import {
   generateNativeDescriptive,
   nativeDescriptiveDefinition,
 } from "../../src/lib/engine/nativeDescriptive20261018";
+import {
+  isLegacyNativeFamilyKey,
+  parseNativeFamilyKey,
+} from "../../src/contracts/nativeDescriptive.contract";
 
 import { expandFamily } from "../../src/lib/engine/expandEngine";
 import { reinforcementForms20261018 } from "../../src/lib/elementary/reinforcementForms20261018";
@@ -891,7 +895,9 @@ export function assertLegacyEngineWriteAllowed(
   if (
     rows.some(
       (row) =>
-        row.familyKey.startsWith("native-desc:") ||
+        // 옛 머리(`native-desc:`)와 2026-12-17 의 새 꼴(`reasoning:reasoning-<학년>-…-rN`) 둘 다 막는다
+        isLegacyNativeFamilyKey(row.familyKey) ||
+        parseNativeFamilyKey(row.familyKey) !== null ||
         protectedFamilies.has(row.familyKey),
     )
   )

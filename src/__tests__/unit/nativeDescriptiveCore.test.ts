@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
+  NATIVE_PROBLEM_TYPE,
+  legacyNativeFamilyKey,
+  nativeFamilyKey,
   parseNativeDescriptiveProblem,
   serializeNativeSolution,
   type NativeDescriptiveProblemR2,
@@ -31,8 +34,25 @@ describe("native descriptive r2 — legacy reader and rubric evidence", () => {
         frozen.seed,
         frozen.variant,
       );
-      expect(parseNativeDescriptiveProblem(frozen)).toMatchObject(p);
+      // 2026-12-17: 갈래 키 · 유형만 추론 갈래의 꼴로 옮겼다. 얼린 기록(옛 짝)도 그대로 읽힌다
+      expect(frozen.familyKey).toBe(legacyNativeFamilyKey(frozen.definitionId));
+      expect([p.familyKey, p.problemType]).toEqual([
+        nativeFamilyKey(frozen.definitionId),
+        NATIVE_PROBLEM_TYPE,
+      ]);
+      expect(parseNativeDescriptiveProblem(frozen)).toMatchObject({
+        ...p,
+        familyKey: frozen.familyKey,
+        problemType: frozen.problemType,
+      });
       expect(parseNativeDescriptiveProblem(frozen)).toBe(frozen);
+      // 섞인 짝(새 키 + 옛 유형 · 옛 키 + 새 유형)은 어느 쪽도 아니다
+      expect(() =>
+        parseNativeDescriptiveProblem({ ...frozen, familyKey: p.familyKey }),
+      ).toThrow();
+      expect(() =>
+        parseNativeDescriptiveProblem({ ...p, familyKey: frozen.familyKey }),
+      ).toThrow();
       expect(serializeNativeSolution(p.modelAnswer, p.rubric)).toBe(
         frozen.solution,
       );
@@ -87,14 +107,17 @@ describe("native descriptive r2 — legacy reader and rubric evidence", () => {
     p.steps[1]!.inputFactKeys = ["points"];
     p.rubric.criteria[1]!.carryForward.fromFactKeys = [];
     expect(() => parseNativeDescriptiveProblem(p)).not.toThrow();
-    expect(() => serializeNativeSolution(p.modelAnswer, p.rubric)).not.toThrow();
+    expect(() =>
+      serializeNativeSolution(p.modelAnswer, p.rubric),
+    ).not.toThrow();
   });
+  // 2026-12-17 에 한 번 바꿨다 — 유형 한 줄(«개념»/«활용» → `NATIVE_PROBLEM_TYPE`). 본문 · 답 · 풀이를 만드는 줄은 그대로다
   it("does not change the registered definition source", () => {
     const sha = createHash("sha256")
       .update(readFileSync("src/lib/engine/nativeDescriptive20261018.ts"))
       .digest("hex");
     expect(sha).toBe(
-      "ab312bcf46eaddc2b934feb88f370f6e83969b774e1e03e7dc48d98ba19d1483",
+      "7a3b970ff5c7ced7b65dd9fd2d0ba6c6a669afc93945397bb04ac6c59b29e1d7",
     );
   });
 });

@@ -200,17 +200,18 @@ interface SourcedProblem {
   /** 계산 · 개념 · 활용 · 서술형 — the recorded type axis, not the answer format. */
   problemType?: string;
   questionType?: string | null;
-  /** Recorded engine provenance (`elem:` / `mid:`). Absent: the insert trigger makes it solo. */
+  /** Recorded engine provenance (`elem:` / `mid:`). Absent: a fresh `mid:fixture-…` key (its own engine family). */
   familyKey?: string | null;
   reviewStatus?: string;
 }
-/** A real, distinct question with its recorded family and type (the shared helper has neither). */
+/** A real, distinct question with its recorded family and type (the shared helper has neither).
+ * The family key marks it as an engine problem — textbooks take only those (2026-12-17). */
 async function insertSourced(unitId: string, row: SourcedProblem) {
   const id = randomUUID();
   await pg.query(
     `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution",
        "family_key","review_status","direct_use_allowed","pool","updated_at")
-     VALUES ($1,$2,'manual',$3::"difficulty",$4,$5,$6,$7,$8,$9,$10::"review_status",true,'shared',$11)`,
+     VALUES ($1,$2,'manual',$3::"difficulty",$4,$5,$6,$7,$8,COALESCE($9, 'mid:fixture-' || gen_random_uuid()::text),$10::"review_status",true,'shared',$11)`,
     [
       id,
       unitId,
@@ -1726,6 +1727,50 @@ describe("quick create failure and idempotency", () => {
     await expect(
       createQuickTextbook(db, actor, { ...body, title: "새 제목" }, deps),
     ).rejects.toMatchObject({ status: 409 });
+  });
+  it("확정 직전의 재확인은 엔진 조건으로 읽는다 — 후보를 고른 뒤 비엔진이 된 문항은 담지 않고 409", async () => {
+    // 후보를 다 고른 뒤, 확정 직전 잠금(FOR SHARE) 바로 앞에서 그 문항들의 갈래 키를 엔진 밖으로 바꾼다.
+    // 갱신 시각은 그대로 둔다 — 시각 대조가 아니라 엔진 조건만이 이 변화를 잡게.
+    let flipped = 0;
+    const racing: TextbookDb = {
+      ...db,
+      transaction: (run) =>
+        db.transaction((tx) =>
+          run({
+            ...tx,
+            query: async (text, params) => {
+              if (
+                /^SELECT "id" FROM "problem" WHERE "id" IN .* FOR SHARE$/.test(
+                  text,
+                )
+              )
+                flipped += await tx.execute(
+                  `UPDATE "problem" SET "family_key" = 'manual:' || "id"::text
+                    WHERE "id" IN (SELECT jsonb_array_elements_text($1::jsonb)::uuid)`,
+                  [params![0]!],
+                );
+              return tx.query(text, params);
+            },
+          }),
+        ),
+    };
+    const before = await counts();
+    await expect(
+      createQuickTextbook(racing, actor, input(), deps),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: "그사이 원본 문항이 바뀌었습니다. 다시 시도해 주세요.",
+    });
+    expect(flipped).toBeGreaterThan(0);
+    // 거래째 버렸다 — 은행도 교재도 그대로
+    expect(await counts()).toEqual(before);
+    expect(
+      (
+        await pg.query(
+          `SELECT count(*)::int AS n FROM "problem" WHERE "family_key" LIKE 'manual:%'`,
+        )
+      ).rows,
+    ).toEqual([{ n: 0 }]);
   });
   it("replays a receipt saved by f1f06135e (book.publishing: false) — the old key is dropped, not refused", async () => {
     const body = input();

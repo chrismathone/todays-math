@@ -134,7 +134,19 @@ export interface BankProblemInput {
   figureSourceMm?: number[];
   choiceFigureIndex?: number[];
   score?: number | null;
+  externalId?: string | null;
+  source?:
+    "manual" | "transformed" | "ai_generated" | "past_exam" | "school_textbook";
+  /**
+   * 문항류 표지. 기본은 **엔진 문항**(`mid:fixture-<id>` — 문항마다 다른 류) — 교재는 엔진 문항만 고른다
+   * (원장님 2026-12-17 · 정의는 `engineProblemWhere` 하나). `null` · 엔진 표지가 아닌 값을 주거나 `source` 를 바꾸면
+   * 교재가 고르지 않는 문항이 된다.
+   */
+  familyKey?: string | null;
 }
+
+/** 엔진 문항의 문항류 표지 꼴 — 시험이 «교재에 들어가는 문항»을 만들 때 쓴다 */
+export const engineFixtureFamily = (id: string) => `mid:fixture-${id}`;
 
 /** 출제 자격이 있는 은행 문항(기본값) — 칸을 덮어써 자격을 잃게 하거나 그림을 단다 */
 export async function insertBankProblem(
@@ -146,11 +158,11 @@ export async function insertBankProblem(
   const { rows } = await db.query<{ problem_code: string }>(
     `INSERT INTO "problem" ("id", "unit_id", "source", "difficulty", "problem_type", "question_type", "content", "answer",
         "solution", "figure_svg", "figure_urls", "figure_dims", "figure_source_mm", "choice_figure_index", "score",
-        "review_status", "direct_use_allowed", "pool", "updated_at")
-     VALUES ($1, $2, 'manual', $3::"difficulty", '단답형', $4, $5, $6, $7, $8,
+        "review_status", "direct_use_allowed", "pool", "updated_at", "external_id", "family_key")
+     VALUES ($1, $2, $19::"problem_source", $3::"difficulty", '단답형', $4, $5, $6, $7, $8,
              ARRAY(SELECT jsonb_array_elements_text($9::jsonb)), ARRAY(SELECT (jsonb_array_elements_text($10::jsonb))::int),
              ARRAY(SELECT (jsonb_array_elements_text($11::jsonb))::float8), ARRAY(SELECT (jsonb_array_elements_text($12::jsonb))::int),
-             $13, $14::"review_status", $15, $16::"problem_pool", $17)
+             $13, $14::"review_status", $15, $16::"problem_pool", $17, $18, $20)
      RETURNING "problem_code"`,
     [
       id,
@@ -170,6 +182,9 @@ export async function insertBankProblem(
       input.directUseAllowed ?? true,
       input.pool ?? "shared",
       sqlNow(),
+      input.externalId ?? null,
+      input.source ?? "manual",
+      input.familyKey === undefined ? engineFixtureFamily(id) : input.familyKey,
     ],
   );
   return { id, code: rows[0]!.problem_code };

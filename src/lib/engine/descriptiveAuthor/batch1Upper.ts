@@ -8,6 +8,7 @@ import type {
 } from "../../../contracts/descriptiveAuthor.contract";
 import {
   nativeExternalId,
+  NATIVE_PROBLEM_TYPE,
   nativeFamilyKey,
   serializeNativeSolution,
   type NativeCriterionR2,
@@ -221,7 +222,8 @@ const repairPlan: AuthorPlan = {
       alternatives: ["두 식의 차가 영다항식임을 보여 검산"],
       errors: ["x=0에서만 같으면 항등식이라고 함"],
       full: "바른 곱과 전개 검산을 제시하고 한 점 대입의 한계를 설명",
-      carry: "선행 복원식이 틀리면 이 규정을 우선한다. 자기 식의 인수분해를 전개하여 전체 계수를 비교하고 한 점 대입의 한계까지 바르게 설명하면 검토 1점을 보존한다. 나머지 정답 1점은 실제 바른 인수분해일 때만 인정한다.",
+      carry:
+        "선행 복원식이 틀리면 이 규정을 우선한다. 자기 식의 인수분해를 전개하여 전체 계수를 비교하고 한 점 대입의 한계까지 바르게 설명하면 검토 1점을 보존한다. 나머지 정답 1점은 실제 바른 인수분해일 때만 인정한다.",
       partial: [
         {
           points: 1,
@@ -480,7 +482,7 @@ function assemble(
     familyKey: nativeFamilyKey(plan.id),
     externalId: nativeExternalId({ definitionId: plan.id, ...context }),
     questionType: "서술형",
-    problemType: "활용",
+    problemType: NATIVE_PROBLEM_TYPE,
     content: `${stem}\n${plan.prompts.map((s, i) => `(${i + 1}) ${s}`).join("\n")}`,
     answer,
     modelAnswer,

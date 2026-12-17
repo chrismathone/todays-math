@@ -22,6 +22,7 @@ import {
   applyEditionEdits,
   conceptManuscriptChanged,
   initialEditionFromLocation,
+  captureExclusionNotice,
   lectureRefsFor,
   manuscriptLocked,
   mergeCapturedSection,
@@ -3528,18 +3529,11 @@ export function TextbookStudioView({
                                     }
                                   : current,
                               );
-                              if (result.excluded.length > 0) {
-                                setNotice(
-                                  warning(
-                                    result.excluded
-                                      .map(
-                                        (item) =>
-                                          `${item.problemId}: ${item.reason}`,
-                                      )
-                                      .join(" "),
-                                  ),
-                                );
-                              }
+                              const excludedNotice = captureExclusionNotice(
+                                result.excluded,
+                              );
+                              if (excludedNotice)
+                                setNotice(warning(excludedNotice));
                               // 문항은 서버에 담겼다 — 지금 화면이 그 구획이 아니면 그 구획을 다시 열 때 보인다
                               if (!here()) return;
                               try {

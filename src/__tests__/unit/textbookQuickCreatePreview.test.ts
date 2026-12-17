@@ -477,8 +477,8 @@ describe("previewQuickCreateLesson", () => {
       ].entries())
         await pg.query(
           `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution",
-             "review_status","direct_use_allowed","pool","updated_at")
-           VALUES ($1,$2,'manual','기본'::"difficulty",$3,$4,$5,$6,$7,'approved'::"review_status",true,'shared',$8)`,
+             "review_status","direct_use_allowed","pool","updated_at","family_key")
+           VALUES ($1,$2,'manual','기본'::"difficulty",$3,$4,$5,$6,$7,'approved'::"review_status",true,'shared',$8,'mid:fixture-' || gen_random_uuid()::text)`,
           [
             randomUUID(),
             unit,

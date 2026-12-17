@@ -16,7 +16,13 @@ vi.mock("@prisma/client", () => ({
   },
 }));
 import { nativeDescriptiveDefinitions } from "@/lib/engine/nativeDescriptive20261018";
-import { nativeExternalId } from "@/contracts/nativeDescriptive.contract";
+import {
+  NATIVE_PROBLEM_TYPE,
+  legacyNativeFamilyKey,
+  nativeExternalId,
+  nativeFamilyKey,
+  parseNativeExternalId,
+} from "@/contracts/nativeDescriptive.contract";
 import {
   APPROVED_REINFORCEMENT_PLAN_SHA256,
   assertReferenceCoverage,
@@ -266,15 +272,30 @@ describe("R2-1/2/5 frozen identity and actual-byte digest", () => {
       parsed.every(
         (r: Record<string, string>) =>
           r.payloadSha256.length === 64 &&
-          r.familyKey.startsWith("native-desc:"),
+          r.familyKey.startsWith("reasoning:reasoning-") &&
+          r.problemType === NATIVE_PROBLEM_TYPE,
       ),
     ).toBe(true);
-    expect(
+    // 얼린 미리보기(2026-10-18)는 옛 갈래 키 · 유형의 기록이다. 2026-12-17 에 키와 유형만 추론 갈래의 꼴로
+    // 옮겼다 — 본문 · 답 · 풀이 · 그림의 바이트 지문(payloadSha256)과 나머지 칸은 그대로여야 한다.
+    const frozen = JSON.parse(
       readFileSync(
         "docs/planning/tracks/reports/math-bank-reinforcement-20261018/native-manifest-preview-r5.json",
         "utf8",
       ),
-    ).toBe(serializeManifest(candidates));
+    ) as Record<string, string>[];
+    expect(
+      frozen.map((r) => {
+        const id = parseNativeExternalId(r.externalId)!.definitionId;
+        expect(r.familyKey).toBe(legacyNativeFamilyKey(id));
+        expect(["개념", "활용"]).toContain(r.problemType);
+        return {
+          ...r,
+          familyKey: nativeFamilyKey(id),
+          problemType: NATIVE_PROBLEM_TYPE,
+        };
+      }),
+    ).toEqual(parsed);
   });
   it("does not overwrite prewrite artifacts from an earlier run", () => {
     const f = fixture();

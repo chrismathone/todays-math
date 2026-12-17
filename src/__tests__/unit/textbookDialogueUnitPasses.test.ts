@@ -127,8 +127,8 @@ beforeAll(async () => {
     );
     for (let k = 0; k < 4; k++)
       await pg.query(
-        `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution","review_status","direct_use_allowed","pool","updated_at")
-         VALUES ($1,$2,'manual','기본'::"difficulty",'계산','단답형',$3,$4,$5,'approved'::"review_status",true,'shared',$6)`,
+        `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution","review_status","direct_use_allowed","pool","updated_at","family_key")
+         VALUES ($1,$2,'manual','기본'::"difficulty",'계산','단답형',$3,$4,$5,'approved'::"review_status",true,'shared',$6,'mid:fixture-' || gen_random_uuid()::text)`,
         [
           randomUUID(),
           id,

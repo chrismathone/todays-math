@@ -25,7 +25,6 @@ import { CURRICULUM_UNITS } from "../../../../prisma/seed-data/units";
 import { sectionTitleTex } from "@/lib/concept-blank/sections";
 import { textbookConceptFormatGradeSchema } from "@/contracts/textbookConceptFormats.contract";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
-import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { requireOwnedDraft, type TextbookActor } from "../access";
@@ -36,6 +35,7 @@ import {
   DRAFT_RENDERER_VERSION,
   DRAFT_TEMPLATE_VERSION,
 } from "./books";
+import { TEXTBOOK_BANK_ROW_SQL } from "./bankSource";
 import { linkEditionAssets, putAsset } from "./blobs";
 import type { OutlineUnitMeta } from "./editions";
 import { TextbookError, conflict, invalid } from "./errors";
@@ -131,7 +131,7 @@ export async function scopedUnits(
     `SELECT u."id", u."grade", u."chapter", u."section", u."order_index" AS "orderIndex",
       (SELECT count(*)::int FROM "problem" p WHERE p."unit_id" = u."id" AND p."pool"::text = $2::text
        AND p."review_status"::text = 'approved' AND p."direct_use_allowed" = true AND p."answer" <> $3::text
-       AND ${NON_LECTURE_ROW_SQL}) AS "problemCount"
+       AND ${TEXTBOOK_BANK_ROW_SQL}) AS "problemCount"
      FROM "unit" u WHERE u."grade" = $1::text ORDER BY u."order_index", u."id"${lock ? " FOR SHARE OF u" : ""}`,
     [gradeLabel(scope), DEFAULT_PROBLEM_POOL, MISSING_ANSWER],
   );

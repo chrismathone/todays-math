@@ -161,7 +161,7 @@ describe.skipIf(!measure)("measured on the product typesetter", () => {
         await pg.query(
           `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution",
              "family_key","review_status","direct_use_allowed","pool","updated_at")
-           VALUES ($1,$2,'manual','기본'::"difficulty",'계산',$3,$4,$5,$6,$7,'approved'::"review_status",true,'shared',$8)`,
+           VALUES ($1,$2,'manual','기본'::"difficulty",'계산',$3,$4,$5,$6,COALESCE($7, 'mid:fixture-' || gen_random_uuid()::text),'approved'::"review_status",true,'shared',$8)`,
           [
             randomUUID(),
             ids.get(`${first.grade}::${first.chapter}::${first.section}`)!,
@@ -179,8 +179,8 @@ describe.skipIf(!measure)("measured on the product typesetter", () => {
       for (let n = 0; n < 12; n++)
         await pg.query(
           `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","question_type","content","answer","solution",
-             "review_status","direct_use_allowed","pool","updated_at")
-           VALUES ($1,$2,'manual','기본'::"difficulty",'활용','서술형',$3,$4,$5,'approved'::"review_status",true,'shared',$6)`,
+             "review_status","direct_use_allowed","pool","updated_at","family_key")
+           VALUES ($1,$2,'manual','기본'::"difficulty",'활용','서술형',$3,$4,$5,'approved'::"review_status",true,'shared',$6,'mid:fixture-' || gen_random_uuid()::text)`,
           [
             randomUUID(),
             ids.get(`${first.grade}::${first.chapter}::${first.section}`)!,

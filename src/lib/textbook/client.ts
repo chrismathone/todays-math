@@ -44,7 +44,6 @@ import {
   studentListResponseSchema,
 } from "@/contracts/class.contract";
 import { dataResponseSchema } from "@/contracts/common.contract";
-import { problemListResponseSchema } from "@/contracts/problem.contract";
 import { testListResponseSchema } from "@/contracts/test.contract";
 import { unitListResponseSchema } from "@/contracts/unit.contract";
 import {
@@ -468,6 +467,14 @@ function parseWhole<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
   if (!parsed.success) fail(LOAD_ERROR);
   return parsed.data;
 }
+
+/** 문제은행(학습지) 목록의 한 쪽 — 교재가 쓰는 칸만 읽고, 쪽 읽기(`readAllPages`)의 꼴로 옮긴다 */
+const engineBankPageSchema = z
+  .object({
+    problems: z.array(z.object({ id: z.uuid(), problemCode: z.string() })),
+    total: z.number().int().nonnegative(),
+  })
+  .transform(({ problems, total }) => ({ data: problems, meta: { total } }));
 
 async function readAllPages<T>(
   fetchImpl: typeof fetch,
@@ -1531,12 +1538,19 @@ export function createTextbookApi(
             : `${row.testDate} 확인테스트`,
       }));
     },
+    // 교재에는 엔진 문항만(원장님 2026-12-17) — 학습지의 «엔진만» 길을 그대로 쓴다: 엔진 정의(`engineProblemWhere`)
+    // 와 출제 자격이 둘 다 걸린 목록이라, 여기 나온 문항은 담기가 전부 받는다. 엔진이 아닌 문항은 보이지 않아 고를 수 없다.
     async listUnitProblems(unitId) {
       const rows = await readAllPages(
         fetchImpl,
-        problemListResponseSchema,
+        engineBankPageSchema,
         (page) =>
-          `/api/problems?unitId=${encodeURIComponent(unitId)}&page=${page}&pageSize=100`,
+          `/api/studio/problems?${new URLSearchParams({
+            unitIds: unitId,
+            engineOnly: "1",
+            page: String(page),
+            pageSize: "100",
+          })}`,
       );
       return rows.map((row) => ({ id: row.id, label: row.problemCode }));
     },

@@ -29,6 +29,7 @@ import {
   type TextbookStudioApi,
 } from "@/lib/textbook/client";
 import type { QuickCreateApi } from "@/lib/textbook/quickCreateClient";
+import { TEXTBOOK_ENGINE_ONLY_REASON } from "@/contracts/textbook.contract";
 import type {
   QuickCreateCatalog,
   QuickCreateResult,
@@ -1569,6 +1570,49 @@ describe("B01 · B02 보완 — 저장 후 이동 · 가져오기가 남기는 �
     fireEvent.click(screen.getByRole("button", { name: "문항 가져오기" }));
     expect(await screen.findByText(/새 문항/)).toBeVisible();
     expect(screen.getByText(/기존 문항/)).toBeVisible();
+  });
+
+  it("시험지를 통째로 가져올 때 섞인 엔진 아닌 문항은 빼고 담고, 수를 센 한 줄로 알린다(원장님 2026-12-17)", async () => {
+    const [first, second] = [
+      "00000000-0000-4000-8000-0000000000c1",
+      "00000000-0000-4000-8000-0000000000c2",
+    ];
+    const captureItems = vi.fn(async () => ({
+      items: [],
+      excluded: [first, second].map((problemId) => ({
+        problemId,
+        reason: TEXTBOOK_ENGINE_ONLY_REASON,
+      })),
+      aggregateRevision: 10,
+    }));
+    await openStudio(
+      api({
+        captureItems:
+          captureItems as unknown as TextbookStudioApi["captureItems"],
+        listClasses: vi.fn(async () => [{ id: "class-a", label: "A반" }]),
+        listStudents: vi.fn(async () => []),
+        listOwnedTests: vi.fn(async () => [
+          { id: "00000000-0000-4000-8000-0000000000d1", label: "A반 시험지" },
+        ]),
+      }),
+    );
+    await openTextbookTool("문항");
+    fireEvent.click(
+      screen.getByRole("button", { name: "시험지에서 가져오기" }),
+    );
+    await screen.findByRole("option", { name: "A반 시험지" });
+    fireEvent.click(screen.getByRole("button", { name: "문항 가져오기" }));
+    expect(
+      await screen.findByText("엔진 문항이 아닌 2문항은 담지 않았습니다."),
+    ).toBeVisible();
+    // 문항 번호를 늘어놓지 않는다
+    expect(screen.queryByText(new RegExp(first))).not.toBeInTheDocument();
+    expect(captureItems).toHaveBeenCalledWith(
+      expect.objectContaining({
+        testId: "00000000-0000-4000-8000-0000000000d1",
+        problemIds: [],
+      }),
+    );
   });
 });
 

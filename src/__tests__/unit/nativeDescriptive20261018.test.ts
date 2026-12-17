@@ -11,6 +11,8 @@ import {
   nativeDescriptiveDefinitions,
 } from "@/lib/engine/nativeDescriptive20261018";
 import {
+  NATIVE_PROBLEM_TYPE,
+  legacyNativeFamilyKey,
   nativeExternalId,
   nativeFamilyKey,
   parseNativeExternalId,
@@ -397,8 +399,15 @@ describe("native exact contract and three source consumers", () => {
         actual.seed,
         actual.variant,
       );
+      // 얼린 기록은 2026-12-17 이전의 갈래 키 · 유형이다 — 그 둘만 추론 갈래의 꼴로 옮겼다
+      expect([actual.familyKey, p.familyKey]).toEqual([
+        legacyNativeFamilyKey(actual.definitionId),
+        nativeFamilyKey(actual.definitionId),
+      ]);
+      expect(p.problemType).toBe(NATIVE_PROBLEM_TYPE);
       for (const [key, value] of Object.entries(p))
-        expect(actual[key]).toEqual(value);
+        if (key !== "familyKey" && key !== "problemType")
+          expect(actual[key]).toEqual(value);
     }
   });
   it("never calls an ending conversion or expandFamily to author native tasks", () => {
@@ -543,6 +552,13 @@ describe("legacy bulk imports cannot bypass the final reinforcement gate", () =>
     expect(() =>
       assertLegacyEngineWriteAllowed(
         [{ familyKey: "native-desc:new-reasoning-r1" }],
+        true,
+      ),
+    ).toThrow(/verified-engine-batch/);
+    // 2026-12-17 이후의 꼴(추론 갈래 머리 아래)도 같은 문으로만 들어간다
+    expect(() =>
+      assertLegacyEngineWriteAllowed(
+        [{ familyKey: nativeFamilyKey("m3-new-reasoning-r1") }],
         true,
       ),
     ).toThrow(/verified-engine-batch/);

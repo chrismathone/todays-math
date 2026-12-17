@@ -6,7 +6,12 @@
  *    이으면 배치는 새 확정본(출처 = 그 은행 문항)을 가리키고, 가져올 때의 확정본은 그대로 남는다.
  * 새 문항으로 등록하기(`register`)는 여기 없다 — 은행에 문항을 만드는 일은 기존 등록 · 검수 정책을 지나야 하고,
  *    검수 전의 문항은 출제 자격이 없어 «연결됨»이 될 수 없다.
+ * 🔴 교재에는 엔진 문항만(원장님 2026-12-17) — 잇는 은행 문항은 엔진 조건을 지나야 한다. **예외는 하나**: 이 배치에서
+ *    내가 «새 문항으로 등록»한 후보(원고에서 직접 쓴 문항). 등록은 갈래 키 없는 손 문항을 만들므로 엔진 조건을 지날 수 없고,
+ *    여기서 막으면 등록 → 검수 → 연결의 길이 영영 닫힌다. 그 문항의 내용은 이미 교재에 있는 배치 그대로다(해시가 같아야 잇는다).
+ *    남이 등록한 문항 · 가져온 원고가 주장한 비엔진 문항은 후보여도 잇지 않는다.
  */
+import { TEXTBOOK_ENGINE_ONLY_REASON } from "@/contracts/textbook.contract";
 import type { TextbookItemDetail } from "@/contracts/textbookServer.contract";
 import type { TextbookItem } from "@/contracts/textbookExchange.contract";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
@@ -21,10 +26,16 @@ import {
   type FigureLoader,
   captureProblemSnapshot,
 } from "../snapshotFromProblem";
+import { HAND_REGISTERED_SQL } from "./bankSource";
 import { linkEditionAssets, putAsset } from "./blobs";
 import { aggregateRevision } from "./editions";
 import { conflict, notFound, revisionMismatch } from "./errors";
-import { insertSnapshots, loadProblemRows, placedItems } from "./items";
+import {
+  insertSnapshots,
+  loadLinkedProblemRows,
+  loadProblemRows,
+  placedItems,
+} from "./items";
 import { type RequestKey, runOnce } from "./requests";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "./sql";
 
@@ -51,6 +62,26 @@ async function loadLinkState(
   );
   if (!row) throw notFound("배치");
   return row;
+}
+
+/**
+ * 이 배치에서 내가 «새 문항으로 등록»한 후보인가 — 셋이 다 맞아야 한다: 이 배치의 후보 목록에 있다 · 내가 올린 줄이다 ·
+ * 손으로 등록한 꼴이다(`HAND_REGISTERED_SQL` — 가져오기가 남기는 꼴과 같은 정의 하나).
+ */
+async function registeredHere(
+  sql: TextbookSql,
+  actor: TextbookActor,
+  candidates: readonly Candidate[],
+  problemId: string,
+): Promise<boolean> {
+  if (!candidates.some((candidate) => candidate.problemId === problemId))
+    return false;
+  const [row] = await sql.query<{ ok: number }>(
+    `SELECT 1 AS "ok" FROM "problem" p
+      WHERE p."id" = $1::uuid AND p."user_id" = $2::uuid AND ${HAND_REGISTERED_SQL}`,
+    [problemId, actor.id],
+  );
+  return !!row;
 }
 
 /** 배치 하나와 그 연결 후보 — 후보는 교환 형식의 배치에 싣지 않으므로 여기서 따로 낸다 */
@@ -87,10 +118,16 @@ export async function linkItem(
   await requireOwnedEdition(db, actor, editionId);
   const before = await loadLinkState(db, editionId, itemId);
   if (before.linkStatus === "linked") throw conflict("이미 연결된 문항입니다.");
-  const row = (await loadProblemRows(db, [input.problemId])).get(
-    input.problemId,
-  );
-  if (!row) throw notFound("은행 문항");
+  const inBank = await loadLinkedProblemRows(db, [input.problemId]);
+  const row =
+    (await loadProblemRows(db, [input.problemId])).get(input.problemId) ??
+    ((await registeredHere(db, actor, before.linkCandidates, input.problemId))
+      ? inBank.get(input.problemId)
+      : undefined);
+  if (!row)
+    throw inBank.has(input.problemId)
+      ? conflict(TEXTBOOK_ENGINE_ONLY_REASON)
+      : notFound("은행 문항");
   const ineligible = problemIneligibleReason(row);
   if (ineligible) throw conflict(ineligible);
   const captured = await captureProblemSnapshot(row, loadFigure);

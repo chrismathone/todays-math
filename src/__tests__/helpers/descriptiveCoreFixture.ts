@@ -1,4 +1,5 @@
 import {
+  NATIVE_PROBLEM_TYPE,
   nativeExternalId,
   nativeFamilyKey,
   serializeNativeSolution,
@@ -14,7 +15,7 @@ export function fixtureProblem(
   seed: number,
   variant: number,
 ): NativeDescriptiveProblemR2 {
-  const definitionId = "fixture-linear-r2",
+  const definitionId = "m1-fixture-linear-r2",
     b = seed + 2,
     m = variant === 0 ? 1 : -1;
   const height = b + 2 * m,
@@ -69,7 +70,7 @@ export function fixtureProblem(
     familyKey: nativeFamilyKey(definitionId),
     externalId: nativeExternalId({ definitionId, seed, variant }),
     questionType: "서술형",
-    problemType: "활용",
+    problemType: NATIVE_PROBLEM_TYPE,
     content: `그림의 두 점을 지나는 직선입니다. 단위는 cm입니다. ${texts.join(" ")}`,
     answer: `${result} cm`,
     modelAnswer,

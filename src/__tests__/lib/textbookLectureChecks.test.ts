@@ -33,6 +33,8 @@ vi.mock("node:fs/promises", { spy: true });
 const coordinate = "m1-4-1-coordinate";
 const similar = "m2-6-2-similar-triangles";
 const frequency = "m1-8-3-frequency-table";
+/** 엔진만 고르기 시험이 게시하는 차시 — 다른 시험이 쓰지 않는 차시다 */
+const compare = "m1-2-2-compare";
 let w: LectureWorld;
 
 beforeAll(async () => {
@@ -427,6 +429,43 @@ describe("강의가 연결된 차시의 자동 교재", () => {
       ),
     ).toEqual([]);
   });
+  it("교재가 엔진 문항만 골라도 강의 확인 문제는 그대로 싣는다 — 일반 문항만 엔진으로 거른다(원장님 2026-12-17)", async () => {
+    const id = compare;
+    await w.post(id);
+    const unitId = w.unit(id).unitId;
+    const engine = await insertBankProblem(w.pg, unitId, {
+      content: "$-3$ 과 $2$ 중 더 큰 수를 쓰시오.",
+      answer: "$2$",
+    });
+    for (const [n, other] of [
+      {
+        source: "school_textbook" as const,
+        externalId: `tb-0123456789abcdef-${randomUUID()}`,
+      },
+      { familyKey: "native-desc:m3-factor-error-proof-r1" },
+      { familyKey: null },
+    ].entries())
+      await insertBankProblem(w.pg, unitId, {
+        content: `엔진이 아닌 문항 ${n + 1}`,
+        answer: "1",
+        ...other,
+      });
+    const { exchange } = await w.make(id, ["practice"], 8);
+    const snapshots = exchange.items.map((item) =>
+      exchange.snapshots.find((s) => s.snapshotId === item.snapshotId)!,
+    );
+    expect(
+      snapshots.filter((s) => s.payload.lectureCheck).map((s) => s.source),
+    ).toHaveLength(lectureSource(id).problems.length);
+    expect(
+      snapshots
+        .filter((s) => !s.payload.lectureCheck)
+        .map((s) => (s.source as { problemId?: string }).problemId),
+    ).toEqual([engine.id]);
+    expect(exchange.units[0].lectureChecks).toMatchObject([
+      { questionCount: lectureSource(id).problems.length, generalCount: 1 },
+    ]);
+  });
   it("공통 표에 같은 판의 지문과 적용 범위, 윗첨자를 보존하고 바꿔치기는 거부한다", async () => {
     const { exchange } = await w.make(frequency);
     expect(exchange.snapshots.length).toBe(3);
@@ -506,7 +545,8 @@ describe("강의가 연결된 차시의 자동 교재", () => {
   it("게시된 130차시 400문항의 은행과 판, 학생·교사용 그림 및 칠판 번호를 빠짐없이 대조한다", async () => {
     const ids = w.batch.lectures.map((l) => l.id);
     for (const id of ids)
-      if (![coordinate, similar, frequency].includes(id)) await w.post(id);
+      if (![coordinate, similar, frequency, compare].includes(id))
+        await w.post(id);
     const checked = await captureLectures(
       w.db,
       ids.map((id) => w.unit(id).unitId),

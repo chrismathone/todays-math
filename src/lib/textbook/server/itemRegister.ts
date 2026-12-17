@@ -31,7 +31,7 @@ import {
   notFound,
   revisionMismatch,
 } from "./errors";
-import { loadProblemRows, placedItems } from "./items";
+import { loadLinkedProblemRows, placedItems } from "./items";
 import { type RequestKey, runOnce } from "./requests";
 import { type TextbookDb, type TextbookSql, SQL_NOW, uuidList } from "./sql";
 
@@ -204,7 +204,9 @@ export async function registerItemProblem(
 
         // 방금 만든 은행 문항을 다시 캡처한다 — 내용 해시가 배치의 확정본과 같아야 뒤에 이어질 수 있다.
         // 다르면 던진다(트랜잭션이 은행의 줄까지 되돌린다). 그림 파일이 없는 문항이라 그림을 읽을 일이 없다
-        const row = (await loadProblemRows(tx, [problemId])).get(problemId);
+        const row = (await loadLinkedProblemRows(tx, [problemId])).get(
+          problemId,
+        );
         const recaptured = row
           ? await captureProblemSnapshot(row, async () => null)
           : null;

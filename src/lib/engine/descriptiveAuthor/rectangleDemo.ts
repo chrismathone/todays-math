@@ -6,6 +6,7 @@ import type {
 } from "../../../contracts/descriptiveAuthor.contract";
 import {
   nativeExternalId,
+  NATIVE_PROBLEM_TYPE,
   nativeFamilyKey,
   serializeNativeSolution,
   type NativeCriterionR2,
@@ -232,7 +233,7 @@ export const rectangleAuthor: NativePrimaryAuthor = {
       familyKey: nativeFamilyKey(definitionId),
       externalId: nativeExternalId({ definitionId, seed, variant }),
       questionType: "서술형",
-      problemType: "활용",
+      problemType: NATIVE_PROBLEM_TYPE,
       content: `직사각형 모양의 ${variant === 0 ? "전시판" : "공지판"}을 만들려고 한다. 판의 둘레는 $${p}$ cm이고 가로는 세로보다 $${d}$ cm 길다. 그림은 길이의 비율과 관계없는 개략도이다.\n${prompts.map((text, i) => `(${i + 1}) ${text}`).join("\n")}`,
       answer: `${area} cm²`,
       modelAnswer,

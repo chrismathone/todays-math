@@ -6,6 +6,7 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { CURRICULUM_UNITS } from "../../prisma/seed-data/units";
 import {
+  legacyNativeFamilyKey,
   nativeFamilyKey,
   parseNativeExternalId,
 } from "@/contracts/nativeDescriptive.contract";
@@ -196,7 +197,9 @@ export function recoverLegacyEngineIdentity(row: Stock): Identity | null {
     !authored ||
     !definition ||
     questionType !== "서술형" ||
-    familyKey !== nativeFamilyKey(authored.definitionId) ||
+    // 2026-12-17 이전 키(`native-desc:`)와 옮긴 뒤의 키(`reasoning:…`) 둘 다 같은 정의다
+    (familyKey !== nativeFamilyKey(authored.definitionId) &&
+      familyKey !== legacyNativeFamilyKey(authored.definitionId)) ||
     row.grade !== definition.grade ||
     row.chapter !== definition.chapter ||
     row.section !== definition.unitSection

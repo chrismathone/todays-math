@@ -31,6 +31,8 @@ import {
   recaptureItem,
   updateItem,
 } from "@/lib/textbook/server/items";
+import { TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON } from "@/contracts/textbook.contract";
+import { TEXTBOOK_ENGINE_ONLY_REASON } from "@/lib/textbook/server/bankSource";
 import { getSection, saveSection } from "@/lib/textbook/server/sections";
 import type { TextbookDb } from "@/lib/textbook/server/sql";
 import type { FigureLoader } from "@/lib/textbook/snapshotFromProblem";
@@ -253,6 +255,67 @@ describe("담기 — 문항 목록", () => {
     expect(rows).toEqual([]);
   });
 
+  it("엔진이 아닌 문항(교과서 · 변형 · native 서술형 · 표지 없음 · AI)은 사유와 함께 빼고 엔진 문항만 담는다 — 원장님 2026-12-17", async () => {
+    const target = await draft();
+    const engine = await problem({ content: "엔진 문항" });
+    const schoolbook = await problem({
+      source: "school_textbook",
+      externalId: `tb-0123456789abcdef-${randomUUID()}`,
+    });
+    const retry = await problem({
+      source: "transformed",
+      externalId: `tb-retry-v1-${randomUUID()}`,
+    });
+    // 엔진 표지 목록 밖의 예외 표지 — 메타데이터를 엔진 꼴로 옮기기 전까지는 엔진이 아니다(리드 결정 12-17)
+    const native = await problem({
+      familyKey: "native-desc:m3-factor-error-proof-r1",
+      externalId: `engine-native-desc:m3-factor-error-proof-r1|s${randomUUID()}|v0`,
+    });
+    const unmarked = await problem({ familyKey: null });
+    const ai = await problem({ source: "ai_generated" });
+    const ghost = randomUUID();
+    const nonEngine = [schoolbook, retry, native, unmarked, ai];
+    const result = await capture(target, {
+      kind: "problems",
+      problemIds: [
+        schoolbook.id,
+        engine.id,
+        ...nonEngine.slice(1).map((p) => p.id),
+        ghost,
+      ],
+    });
+    expect(result.items).toHaveLength(1);
+    expect((await snapshotRow(result.items[0]!.snapshotId)).problem_id).toBe(
+      engine.id,
+    );
+    // 조용히 사라지지 않는다 — 문항마다 «담을 수 없는 문항» 사유가 나간다. 없는 문항은 원래 사유 그대로다
+    expect(result.excluded).toEqual([
+      ...nonEngine.map((p) => ({
+        problemId: p.id,
+        reason: TEXTBOOK_ENGINE_ONLY_REASON,
+      })),
+      { problemId: ghost, reason: "문항을 찾을 수 없습니다." },
+    ]);
+    const { rows } = await pg.query(
+      `SELECT 1 FROM "textbook_problem_snapshot" WHERE "problem_id" = ANY($1::uuid[])`,
+      [nonEngine.map((p) => p.id)],
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("엔진이 아니면서 출제 자격도 없는 문항은 엔진 사유로 뺀다 — 고칠 길이 없는 쪽을 먼저 말한다", async () => {
+    const target = await draft();
+    const locked = await problem({ familyKey: null, directUseAllowed: false });
+    const result = await capture(target, {
+      kind: "problems",
+      problemIds: [locked.id],
+    });
+    expect(result.items).toEqual([]);
+    expect(result.excluded).toEqual([
+      { problemId: locked.id, reason: TEXTBOOK_ENGINE_ONLY_REASON },
+    ]);
+  });
+
   it("같은 요청이 다시 오면 그때의 결과를 돌려주고 두 번 담지 않는다", async () => {
     const target = await draft();
     const a = await problem();
@@ -392,6 +455,28 @@ describe("담기 — 시험지", () => {
     expect(result.items).toHaveLength(1);
     expect(result.excluded).toEqual([
       { problemId: locked.id, reason: "출제가 잠긴 문항입니다." },
+    ]);
+  });
+
+  it("시험지에서 담아도 엔진이 아닌 문항은 사유와 함께 빼고 엔진 문항만 담는다", async () => {
+    const target = await draft();
+    const [engine, schoolbook] = [
+      await problem({ content: "엔진" }),
+      await problem({
+        source: "school_textbook",
+        externalId: `tb-fedcba9876543210-${randomUUID()}`,
+      }),
+    ];
+    const paper = await test(owner, [engine.id, schoolbook.id]);
+    const result = await capture(target, {
+      kind: "test",
+      testId: paper.testId,
+    });
+    expect(result.items.map((item) => item.sourceTestProblemId)).toEqual([
+      paper.testProblemIds[0],
+    ]);
+    expect(result.excluded).toEqual([
+      { problemId: schoolbook.id, reason: TEXTBOOK_ENGINE_ONLY_REASON },
     ]);
   });
 });
@@ -786,6 +871,48 @@ describe("확정본은 살아 있는 문항을 다시 읽지 않는다", () => {
     expect(fresh.snapshot_hash).not.toBe(old.snapshot_hash);
     expect(fresh.source_metadata).toMatchObject({ originalScore: 5 });
     expect(old.source_metadata).toMatchObject({ originalScore: 3 });
+  });
+
+  it("다시 캡처도 엔진 문항으로만 잇는다 — 옛 초안의 비엔진 문항은 견주기에서 까닭을 보이고 확정본은 그대로(원장님 2026-12-17)", async () => {
+    const target = await draft();
+    const a = await problem({ content: "옛 초안 1차" });
+    const first = await capture(target, {
+      kind: "problems",
+      problemIds: [a.id],
+    });
+    // 12-17 전에 담긴 비엔진 문항을 흉내 낸다 — 같은 배치 · 같은 원본, 문항류 표지만 엔진이 아니다
+    await pg.query(
+      `UPDATE "problem" SET "family_key" = $2, "content" = '옛 초안 2차', "updated_at" = $3 WHERE "id" = $1`,
+      [a.id, "book:legacy-page-12", sqlNow()],
+    );
+    const diff = await diffItem(
+      db,
+      owner,
+      target.editionId,
+      first.items[0]!.itemId,
+      loadFigure,
+    );
+    expect(diff).toMatchObject({
+      blocked: TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON,
+    });
+    const error = await refusal(
+      recaptureItem(
+        db,
+        owner,
+        target.editionId,
+        first.items[0]!.itemId,
+        requestKey(owner, "recapture"),
+        { expectedRevision: first.aggregateRevision },
+        loadFigure,
+      ),
+    );
+    expect(error).toMatchObject({
+      status: 409,
+      message: "엔진 문항이 아니라 다시 고정하지 않습니다.",
+    });
+    expect(
+      (await snapshotRow(first.items[0]!.snapshotId)).payload.content,
+    ).toBe("옛 초안 1차");
   });
 
   it("자격을 잃은 문항은 다시 캡처하지 못한다 — 배치는 옛 확정본을 그대로 쓴다", async () => {

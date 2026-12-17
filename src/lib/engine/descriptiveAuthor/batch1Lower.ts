@@ -7,6 +7,7 @@ import type {
 } from "../../../contracts/descriptiveAuthor.contract";
 import {
   nativeExternalId,
+  NATIVE_PROBLEM_TYPE,
   nativeFamilyKey,
   serializeNativeSolution,
   type NativeCriterionR2,
@@ -140,7 +141,7 @@ function primaryAuthor(plan: Plan): NativePrimaryAuthor {
         seed,
         variant,
         questionType: "서술형",
-        problemType: "활용",
+        problemType: NATIVE_PROBLEM_TYPE,
         content: `${values.introduction}\n${rows.map((r, i) => `(${i + 1}) ${r.prompt}`).join("\n")}`,
         answer: values.answer,
         modelAnswer,

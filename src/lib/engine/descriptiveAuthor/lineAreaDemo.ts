@@ -6,6 +6,7 @@ import type {
 } from "../../../contracts/descriptiveAuthor.contract";
 import {
   nativeExternalId,
+  NATIVE_PROBLEM_TYPE,
   nativeFamilyKey,
   serializeNativeSolution,
   type NativeCriterionR2,
@@ -310,7 +311,7 @@ export const lineAreaAuthor: NativePrimaryAuthor = {
       familyKey: nativeFamilyKey(definitionId),
       externalId: nativeExternalId({ definitionId, seed, variant }),
       questionType: "서술형",
-      problemType: "활용",
+      problemType: NATIVE_PROBLEM_TYPE,
       content: `그림의 두 직선 $l: ${equation(m1, b1)}$, $m: ${equation(m2, b2)}$와 y축으로 둘러싸인 삼각형을 생각하자. 두 좌표축에서 눈금 한 칸의 길이는 1 cm이다. A, B는 각각 l, m과 y축의 교점이고 P는 두 직선의 교점이다.\n${prompts.map((text, i) => `(${i + 1}) ${text}`).join("\n")}`,
       answer: `${area} cm²`,
       modelAnswer,

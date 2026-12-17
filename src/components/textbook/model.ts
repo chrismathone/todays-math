@@ -5,7 +5,11 @@
  */
 import type { Difficulty } from "@/contracts/difficulty";
 import type { ProblemType } from "@/contracts/problem.contract";
-import type { TextbookArtifact } from "@/contracts/textbook.contract";
+import {
+  TEXTBOOK_ENGINE_ONLY_REASON,
+  textbookEngineOnlyNotice,
+  type TextbookArtifact,
+} from "@/contracts/textbook.contract";
 import type {
   TextbookDialoguePresentation,
   TextbookSemantic,
@@ -877,4 +881,26 @@ export function youtubeVideoId(input: string): string | null {
       id = second ?? null;
   }
   return id && YOUTUBE_ID.test(id) ? id : null;
+}
+
+/**
+ * 담기가 뺀 문항의 알림 한 줄 — 없으면 `null`.
+ *
+ * 엔진이 아닌 문항(원장님 2026-12-17 «교재에는 우리 엔진 문항만»)은 문항마다 늘어놓지 않고 수를 센 한 줄로 묶는다.
+ * 직접 만들기 목록에는 엔진 문항만 보여 이 사유가 나올 일이 없고, 시험지를 통째로 가져올 때 섞여 들어온 문항을
+ * 조용히 버리지 않으려고 쓴다. 다른 사유(검수 · 잠금 · 정답 없음 …)는 지금처럼 문항마다 그대로 둔다.
+ */
+export function captureExclusionNotice(
+  excluded: readonly { problemId: string; reason: string }[],
+): string | null {
+  const engine = excluded.filter(
+    (item) => item.reason === TEXTBOOK_ENGINE_ONLY_REASON,
+  ).length;
+  const parts = [
+    ...(engine > 0 ? [textbookEngineOnlyNotice(engine)] : []),
+    ...excluded
+      .filter((item) => item.reason !== TEXTBOOK_ENGINE_ONLY_REASON)
+      .map((item) => `${item.problemId}: ${item.reason}`),
+  ];
+  return parts.length > 0 ? parts.join(" ") : null;
 }

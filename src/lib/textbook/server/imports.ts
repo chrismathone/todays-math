@@ -7,12 +7,19 @@
  *    🔴 패키지의 «연결됨» 주장은 믿지 않는다. 은행 문항이라고 적힌 것은 **지금의 은행 문항으로 다시 캡처해 내용 해시가
  *       같을 때만** 연결로 받는다. 다르거나 없으면 그 주장은 후보로만 남기고(`needs-review`), 확정본의 출처는
  *       «가져온 것»으로 적는다 — 확인 안 된 문항 id 가 은행 문항의 정체로 굳지 않게(시험지의 확정본 칸이 그 정체를 믿는다).
+ *    🔴 «은행 문항»이라 적힌 배치 가운데 **지금 은행에 있는데 엔진 문항이 아닌 것은 잇지도 싣지도 않는다**(원장님 2026-12-17 —
+ *       교재에는 엔진 문항만). 배치 · 확정본 · 원고의 문제 블록을 함께 빼고 «엔진 문항이 아닌 n문항은 담지 않았습니다.» 한 줄로 알린다.
+ *       뺀 배치를 가리키는 예제 묶음 · 참조가 남은 구획은 구획마다 경고 하나로 알린다(묶음 · 참조는 그대로 — 편집기에서 고친다).
+ *       **손으로 등록한 꼴**(`HAND_REGISTERED_SQL` — 원고에서 직접 쓴 문항을 «새 문항으로 등록»한 줄)은 빼지 않는다(원장님
+ *       «직접 쓴 원고 문항의 등록은 그대로») — 잇지 않은 배치(후보 없음)로 싣고, 확정본의 글은 패키지의 것 그대로다. 알림 수에 안 센다.
+ *       은행에서 없어진 문항은 엔진인지 알 수 없으므로 전처럼 검수 후보로 남긴다.
  *    🔴 다른 계정이 찍은 개념 연결의 «확인됨»은 후보로 되돌린다. 굳은 개념 내용 · QR · 쪽 · 영상 연결은 가져오지 않는다 —
  *       새 원고는 발행할 때 서버가 새로 만든다.
  * 패키지의 검증(ZIP 한도 · 경로 · 파일별 해시 · 참조 · 내용 해시)은 주입받은 `readArchive` 가 한다(Codex 의 판독기).
  */
 import { randomUUID } from "node:crypto";
 
+import { textbookEngineOnlyNotice } from "@/contracts/textbook.contract";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import type {
   ManuscriptBlock,
@@ -44,7 +51,12 @@ import {
 import { DRAFT_RENDERER_VERSION, DRAFT_TEMPLATE_VERSION } from "./books";
 import { EDITION_MAX_CONCEPTS } from "./conceptRows";
 import { invalid, issue } from "./errors";
-import { EDITION_MAX_ITEMS, loadProblemRows } from "./items";
+import {
+  EDITION_MAX_ITEMS,
+  loadHandRegisteredIds,
+  loadLinkedProblemRows,
+  loadProblemRows,
+} from "./items";
 import { lectureRefFaults, lectureRefsOf } from "./lectureRefs";
 import { inspectLectures } from "./lectureComparison";
 import { type RequestKey, runOnce } from "./requests";
@@ -213,13 +225,126 @@ function demoteReviews(concept: TextbookConcept): TextbookConcept {
   };
 }
 
+/**
+ * 은행 문항이라고 적힌 확정본 가운데 은행에 있는데 엔진 조건 밖인 것 — 뺄 확정본 · 그것을 가리키는 배치,
+ * 그리고 빼지 않을 손으로 등록한 꼴의 확정본(`handRegistered` — 잇지 않은 배치로 싣는다)
+ */
+async function nonEngineClaims(
+  tx: TextbookSql,
+  exchange: TextbookExchange,
+): Promise<{
+  snapshots: Set<string>;
+  items: Set<string>;
+  handRegistered: Set<string>;
+}> {
+  const claimedSnapshots = exchange.snapshots.flatMap((snapshot) =>
+    !snapshot.payload.lectureCheck && snapshot.source.system === "todays-math"
+      ? [
+          {
+            snapshotId: snapshot.snapshotId,
+            problemId: snapshot.source.problemId,
+          },
+        ]
+      : [],
+  );
+  const claimed = claimedSnapshots.map(({ problemId }) => problemId);
+  const inBank = await loadLinkedProblemRows(tx, claimed);
+  const engine = await loadProblemRows(tx, claimed);
+  const outside = claimedSnapshots.filter(
+    ({ problemId }) => inBank.has(problemId) && !engine.has(problemId),
+  );
+  const hand = await loadHandRegisteredIds(
+    tx,
+    outside.map(({ problemId }) => problemId),
+  );
+  const handRegistered = new Set(
+    outside
+      .filter(({ problemId }) => hand.has(problemId))
+      .map(({ snapshotId }) => snapshotId),
+  );
+  const snapshots = new Set(
+    outside
+      .filter(({ problemId }) => !hand.has(problemId))
+      .map(({ snapshotId }) => snapshotId),
+  );
+  const items = new Set(
+    exchange.items
+      .filter((item) => snapshots.has(item.snapshotId))
+      .map((item) => item.itemId),
+  );
+  return { snapshots, items, handRegistered };
+}
+
+/** 예제 묶음 · 참조가 이 배치들 가운데 하나를 가리키는가 */
+function pointsAt(
+  node: NonNullable<ManuscriptBlock["semantic"]>["node"],
+  itemIds: ReadonlySet<string>,
+): boolean {
+  if (node?.kind === "exampleGroup")
+    return (
+      itemIds.has(node.exampleItemId) ||
+      node.confirmItemIds.some((id) => itemIds.has(id))
+    );
+  if (node?.kind === "references")
+    return node.entries.some(
+      (entry) => !!entry.targetItemId && itemIds.has(entry.targetItemId),
+    );
+  return false;
+}
+
+/** 뺀 배치를 가리키는 예제 묶음 · 참조가 남은 구획 — 구획마다 한 번. 묶음 · 참조는 고치지 않는다 */
+function sectionsPointingAt(
+  exchange: TextbookExchange,
+  itemIds: ReadonlySet<string>,
+): Array<{ unitKey: string; sectionKey: string; title: string }> {
+  if (!itemIds.size) return [];
+  return exchange.units.flatMap((unit) =>
+    unit.sections
+      .filter((section) =>
+        section.blocks.some((block) => pointsAt(block.semantic?.node, itemIds)),
+      )
+      .map((section) => ({
+        unitKey: unit.unitKey,
+        sectionKey: section.sectionKey,
+        title: section.title || section.sectionKey,
+      })),
+  );
+}
+
+/** 뺀 배치 · 확정본 · 그 배치의 문제 블록이 없는 교환본 — 나머지는 같은 객체를 그대로 쓴다 */
+function withoutItems(
+  exchange: TextbookExchange,
+  dropped: { snapshots: ReadonlySet<string>; items: ReadonlySet<string> },
+): TextbookExchange {
+  if (!dropped.snapshots.size && !dropped.items.size) return exchange;
+  return {
+    ...exchange,
+    snapshots: exchange.snapshots.filter(
+      (snapshot) => !dropped.snapshots.has(snapshot.snapshotId),
+    ),
+    items: exchange.items.filter((item) => !dropped.items.has(item.itemId)),
+    units: exchange.units.map((unit) => ({
+      ...unit,
+      sections: unit.sections.map((section) => ({
+        ...section,
+        blocks: section.blocks.filter(
+          (block) =>
+            !(block.kind === "problem" && dropped.items.has(block.itemId)),
+        ),
+      })),
+    })),
+  };
+}
+
 async function copyAsDraft(
   tx: TextbookSql,
   actor: TextbookActor,
   archive: VerifiedArchive,
   loadFigure: FigureLoader,
 ): Promise<ImportResult> {
-  const { exchange } = archive;
+  // 교재에는 엔진 문항만 — 엔진이 아닌 은행 문항의 배치는 처음부터 없는 것으로 복사한다(대응표에도 싣지 않는다)
+  const dropped = await nonEngineClaims(tx, archive.exchange);
+  const exchange = withoutItems(archive.exchange, dropped);
   const sections = exchange.units.flatMap((unit) =>
     unit.sections.map((section, orderIndex) => ({ unit, section, orderIndex })),
   );
@@ -258,7 +383,15 @@ async function copyAsDraft(
     ),
   );
 
-  const issues: TextbookIssue[] = [];
+  const issues: TextbookIssue[] = dropped.items.size
+    ? [
+        issue(
+          "engine-only-dropped",
+          textbookEngineOnlyNotice(dropped.items.size),
+          { severity: "warning" },
+        ),
+      ]
+    : [];
   const idMap: ImportResult["idMap"] = [];
   const map = (namespace: string, from: string, to: string) => {
     idMap.push({ namespace, from, to });
@@ -401,7 +534,8 @@ async function copyAsDraft(
       [editionId, actor.id, JSON.stringify([...new Set(assetIds.values())])],
     );
 
-  // ── 확정본 — 은행 문항이라는 주장은 지금의 은행 문항으로 다시 캡처해 내용 해시가 같을 때만 받는다
+  // ── 확정본 — 은행 문항이라는 주장은 지금의 은행 문항으로 다시 캡처해 내용 해시가 같을 때만 받는다.
+  //    잇는 쪽은 엔진 조건으로 읽는다(위에서 비엔진은 이미 뺐다 — 남은 것은 엔진이거나 은행에서 없어진 문항)
   const claimed = exchange.snapshots.flatMap((snapshot) =>
     !snapshot.payload.lectureCheck && snapshot.source.system === "todays-math"
       ? [snapshot.source.problemId]
@@ -440,9 +574,13 @@ async function copyAsDraft(
       originalScore: null,
     };
     let linked = false;
+    // 손으로 등록한 꼴 — 잇지도 후보로 남기지도 않는다. 글은 패키지의 것 그대로, 출처는 «가져온 것»
+    const handRegistered = dropped.handRegistered.has(snapshot.snapshotId);
     if (snapshot.source.system === "todays-math" && payload.lectureCheck) {
       linked = true;
       problemId = snapshot.source.problemId;
+    } else if (handRegistered) {
+      source = { system: "legacy-studio", legacyId: snapshot.snapshotId };
     } else if (snapshot.source.system === "todays-math") {
       const row = live.get(snapshot.source.problemId);
       const recaptured = row
@@ -475,7 +613,7 @@ async function copyAsDraft(
       id,
       linked,
       claim:
-        snapshot.source.system === "todays-math" && !linked
+        snapshot.source.system === "todays-math" && !linked && !handRegistered
           ? snapshot.source
           : null,
     });
@@ -577,6 +715,20 @@ async function copyAsDraft(
       content: sectionContent(section, section.blocks.map(remapBlock)),
     };
   });
+  for (const pointing of sectionsPointingAt(exchange, dropped.items))
+    issues.push(
+      issue(
+        "engine-only-dropped-ref",
+        `구획 «${pointing.title}»의 예제 묶음 · 참조가 담지 않은 문항을 가리킵니다. 편집기에서 고쳐 주세요.`,
+        {
+          severity: "warning",
+          sectionId: sectionIds.get(
+            `${pointing.unitKey}/${pointing.sectionKey}`,
+          ),
+          path: ["units", pointing.unitKey, "sections", pointing.sectionKey],
+        },
+      ),
+    );
   if (sectionRows.length)
     await tx.execute(
       `INSERT INTO "textbook_section" ("id", "edition_id", "unit_key", "section_key", "order_index", "title",

@@ -16,7 +16,8 @@
  *
  * 파일 그림(공유 그림 목록 전체, 로컬 public 사본 — 목록의 sha256 과 대조한다):
  *   node --conditions=react-server --import tsx scripts/qa/textbook-page-fill/figure-decode-census.ts --files
- * 은행 인라인 SVG(`problem.figure_svg`, 승인 · 바로 쓰기 · 공용 · 강의 확인 제외). SELECT 만, READ ONLY 거래:
+ * 은행 인라인 SVG(`problem.figure_svg`, 승인 · 바로 쓰기 · 공용 · 교재가 고르는 행 `TEXTBOOK_BANK_ROW_SQL` — 강의 확인 제외 ·
+ * 엔진 문항만, 2026-12-17). SELECT 만, READ ONLY 거래:
  *   node --env-file=<.env> --conditions=react-server --import tsx scripts/qa/textbook-page-fill/figure-decode-census.ts --db
  * 결과는 output/qa/textbook-figure-decode-census/ 에 JSON 으로 남고, 화면에는 개수만 찍는다.
  */
@@ -31,7 +32,7 @@ import {
   freezeFigureBytes,
   type FrozenAsset,
 } from "@/lib/textbook/snapshotFromProblem";
-import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
+import { TEXTBOOK_BANK_ROW_SQL } from "@/lib/textbook/server/bankSource";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
 
 type Entry = { key: string; bytes: Uint8Array; isSvg: boolean };
@@ -74,7 +75,7 @@ async function dbEntries(): Promise<Entry[]> {
       tx.$queryRawUnsafe<{ code: string; svg: string }[]>(
         `SELECT p."problem_code" AS "code", p."figure_svg" AS "svg" FROM "problem" p
           WHERE p."figure_svg" IS NOT NULL AND p."figure_svg" <> '' AND p."review_status"::text = 'approved'
-            AND p."direct_use_allowed" = true AND p."pool"::text = 'shared' AND ${NON_LECTURE_ROW_SQL}
+            AND p."direct_use_allowed" = true AND p."pool"::text = 'shared' AND ${TEXTBOOK_BANK_ROW_SQL}
           ORDER BY p."problem_code"`,
       ),
     );

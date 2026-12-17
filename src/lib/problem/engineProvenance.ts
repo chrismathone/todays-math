@@ -2,7 +2,19 @@ import "server-only";
 
 import type { Prisma } from "@prisma/client";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
-import { engineProblemWhere as legacyEngineProblemWhere } from "./provenance";
+import {
+  ENGINE_FAMILY_PREFIXES,
+  engineProblemWhere as legacyEngineProblemWhere,
+} from "./provenance";
+
+/**
+ * 검수된 공식 키 — `provenance.ts` 의 «엔진 표지» where 가 쥔 **바로 그 배열**을 꺼낸다(목록을 한 벌 더 적지 않는다).
+ * `provenance.ts` 는 형식 판정 지문(`formatRuleVersion`)에 들어가는 파일이라 여기서 꺼내 쓰고 고치지 않는다.
+ */
+export const REVIEWED_FORMULA_FAMILY_KEYS: readonly string[] =
+  legacyEngineProblemWhere.OR.flatMap(({ familyKey }) =>
+    "in" in familyKey ? familyKey.in : [],
+  );
 
 const reviewedRecipes = liveChoiceStockManifests.flatMap(
   ({ entries }) => entries,
@@ -15,6 +27,11 @@ const authoredChoiceStock = reviewedRecipes.filter(
 const stockOnlyAdaptationIds = reviewedRecipes
   .filter(({ origin }) => origin === "stock-only-adaptation")
   .map(({ id }) => id);
+const CHOICE_STOCK_GRADES = ["중1", "중2", "중3"] as const;
+const authoredChoiceStockIds = (grade: string) =>
+  authoredChoiceStock
+    .filter(({ unit }) => unit.grade === grade)
+    .map(({ id }) => id);
 
 /** Adoption stores the replayed recipe's unique external ID and engine evidence.
  * Content edits invalidate that evidence. Approval and issue eligibility are
@@ -41,14 +58,70 @@ export const engineProblemWhere = {
       sourceFile: null,
       examId: null,
       metadata: { provenance: "engine" },
-      OR: ["중1", "중2", "중3"].map((grade) => ({
+      OR: CHOICE_STOCK_GRADES.map((grade) => ({
         familyKey: { startsWith: `mcq:${grade}:` },
-        externalId: {
-          in: authoredChoiceStock
-            .filter(({ unit }) => unit.grade === grade)
-            .map(({ id }) => id),
-        },
+        externalId: { in: authoredChoiceStockIds(grade) },
       })),
     },
   ],
 } satisfies Prisma.ProblemWhereInput;
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * 같은 정의의 원시 SQL 판 — 교재 질의(`src/lib/textbook/server/bankSource.ts`)가 쓴다.
+ *
+ * 리드 결정 2026-12-17: «엔진» 정의는 두 벌로 두지 않는다. 원장님이 문제은행에서 보시는 «엔진» 라벨 · 학습지
+ * «엔진만»과 교재가 고르는 범위가 같아야 한다. 그래서 위 Prisma 판과 **같은 목록**(엔진 표지 머리 ·
+ * 검수된 공식 키 · 재고 매니페스트)에서 만들고, `engineProvenanceSql.test.ts` 가 실제 Prisma 엔진의 문장과
+ * 같은 픽스처에서 같은 답을 내는지 본다. 한쪽에만 갈래를 더하면 그 시험이 운다.
+ *
+ * 값은 전부 코드의 상수(매니페스트 · 등록 목록)라 글자로 넣는다 — 사람 입력이 아니다. 작은따옴표는 겹쳐 쓴다.
+ * 바깥 문항의 별칭은 `p` 로 고정한다.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
+const anyOf = (parts: readonly string[]) =>
+  parts.length ? `(${parts.join(" OR ")})` : "FALSE";
+const inList = (column: string, values: readonly string[]) =>
+  values.length ? `${column} IN (${values.map(literal).join(", ")})` : "FALSE";
+
+const ENGINE_FAMILY_SQL = anyOf([
+  ...ENGINE_FAMILY_PREFIXES.map(
+    (prefix) => `starts_with(p."family_key", ${literal(prefix)})`,
+  ),
+  inList(`p."family_key"`, REVIEWED_FORMULA_FAMILY_KEYS),
+]);
+const NOT_STOCK_ONLY_SQL = stockOnlyAdaptationIds.length
+  ? `(p."external_id" IS NULL OR NOT ${inList(`p."external_id"`, stockOnlyAdaptationIds)})`
+  : "TRUE";
+const AUTHORED_CHOICE_STOCK_SQL = `(
+    p."question_type" = '객관식'
+    AND p."origin_problem_id" IS NULL
+    AND p."source_file" IS NULL
+    AND p."exam_id" IS NULL
+    AND EXISTS (
+      SELECT 1 FROM "problem_metadata" engine_meta
+      WHERE engine_meta."problem_id" = p."id" AND engine_meta."provenance" = 'engine'
+    )
+    AND ${anyOf(
+      CHOICE_STOCK_GRADES.map(
+        (grade) =>
+          `(starts_with(p."family_key", ${literal(`mcq:${grade}:`)}) AND ${inList(
+            `p."external_id"`,
+            authoredChoiceStockIds(grade),
+          )})`,
+      ),
+    )}
+  )`;
+
+/**
+ * `engineProblemWhere` 의 SQL 판 — 별칭 `p`. 참 · 거짓만 낸다: 갈래 키가 NULL 인 manual 행은 `starts_with` · `IN` 이
+ * NULL 을 내므로 `COALESCE(…, FALSE)` 로 감싼다(`NOT (…)` 으로 «엔진 아님»을 셀 때 그 행이 양쪽에서 빠지지 않게).
+ */
+export const ENGINE_PROBLEM_SQL = `COALESCE((
+  p."source" = 'manual'
+  AND p."source_material_id" IS NULL
+  AND (
+    (${ENGINE_FAMILY_SQL} AND ${NOT_STOCK_ONLY_SQL})
+    OR ${AUTHORED_CHOICE_STOCK_SQL}
+  )
+), FALSE)`;
