@@ -70,6 +70,8 @@
  * `figureUrls` 가 `/figures-svg/` 와 `/figures/` 를 섞는 일도 없다(실측 0건).
  */
 
+import { reviewedFormula20261217Targets } from "@/lib/examStudy/families/reasoning/reviewedFormula20261217/targets";
+import { reviewedFormula20261217Round2Targets } from "@/lib/examStudy/families/reasoning/reviewedFormula20261217Round2/targets";
 import { ANSWER_CIRCLED_CLASS } from "@/lib/math/circledNumber";
 
 import { parseProblemContent } from "./parseProblemContent";
@@ -187,13 +189,24 @@ export const ENGINE_FAMILY_PREFIXES: readonly string[] = ORIGIN_PREFIX.map(
   ([prefix]) => prefix,
 );
 
+// The first formula releases used lesson codes in their IDs. Preserve the
+// exact registered keys in saved approvals and recipes.
+const reviewedFormulaFamilyKeys = [
+  ...Object.keys(reviewedFormula20261217Targets),
+  ...Object.keys(reviewedFormula20261217Round2Targets),
+].map((id) => `reasoning:${id}`);
+const reviewedFormulaFamilyKeySet = new Set(reviewedFormulaFamilyKeys);
+
 /** The exercise builder requires recorded engine provenance and no imported material. */
 export const engineProblemWhere = {
   source: "manual" as const,
   sourceMaterialId: null,
-  OR: ENGINE_FAMILY_PREFIXES.map((startsWith) => ({
-    familyKey: { startsWith },
-  })),
+  OR: [
+    ...ENGINE_FAMILY_PREFIXES.map((startsWith) => ({
+      familyKey: { startsWith },
+    })),
+    { familyKey: { in: reviewedFormulaFamilyKeys } },
+  ],
 };
 
 /** 저장소가 그림 파일을 두는 뿌리. 실측(2026-08-25) 이 둘 말고는 없다. */
@@ -228,6 +241,7 @@ export function classifyOrigin(problem: ProvenanceInput): ProblemOrigin {
   if (problem.source === "past_exam") return "past_exam";
 
   const family = problem.familyKey ?? "";
+  if (reviewedFormulaFamilyKeySet.has(family)) return "middle_engine";
   for (const [prefix, origin] of ORIGIN_PREFIX) {
     if (family.startsWith(prefix)) return origin;
   }

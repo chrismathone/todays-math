@@ -22,7 +22,7 @@ import {
   BANK_SOURCE_GROUP_SOURCES,
   BANK_SOURCE_GROUPS,
 } from "../../../src/contracts/bankSource.contract";
-import { ENGINE_FAMILY_PREFIXES } from "../../../src/lib/problem/provenance";
+import { engineProblemWhere } from "../../../src/lib/problem/provenance";
 import { problemEligibleWhere } from "../../../src/lib/problemEligibility";
 import { problemVisibleWhere } from "../../../src/lib/problemPool";
 import {
@@ -275,9 +275,7 @@ async function sources(tx: Tx) {
         { familyKey: null },
         {
           NOT: {
-            OR: ENGINE_FAMILY_PREFIXES.map((prefix) => ({
-              familyKey: { startsWith: prefix },
-            })),
+            OR: engineProblemWhere.OR,
           },
         },
       ],

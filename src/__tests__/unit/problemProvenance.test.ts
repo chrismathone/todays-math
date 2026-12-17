@@ -22,6 +22,7 @@ import {
   classifyFigure,
   classifyFormat,
   classifyOrigin,
+  engineProblemWhere,
   FIGURE_ORIGINS,
   PROBLEM_FORMATS,
   PROBLEM_ORIGINS,
@@ -191,6 +192,22 @@ describe("[출처] 대리 규칙(문항 코드 모양)과 갈리는 자리", () 
     expect(classifyOrigin(SHAPES.초등)).toBe("elem_engine");
     expect(코드로판정("manual", "J31402-A01-001")).toBe("middle_engine");
     expect(classifyOrigin(SHAPES.중등)).toBe("middle_engine");
+  });
+
+  it("keeps the released formula IDs eligible without accepting other formula-shaped keys", () => {
+    const familyKey = "reasoning:reasoning-j10201-formula-5eded9c5b517";
+    expect(classifyOrigin({ ...SHAPES.손등록, familyKey })).toBe(
+      "middle_engine",
+    );
+    expect(
+      classifyOrigin({ ...SHAPES.손등록, familyKey: familyKey + "-other" }),
+    ).toBe("unknown");
+    expect(
+      engineProblemWhere.OR.some(
+        (rule) =>
+          "in" in rule.familyKey && rule.familyKey.in.includes(familyKey),
+      ),
+    ).toBe(true);
   });
 
   // 🔴 손 등록에서 갈린다. 코드 트리거는 **어느 경로로 들어오든** 새 형식을 붙인다.
