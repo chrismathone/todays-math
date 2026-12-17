@@ -1,0 +1,3492 @@
+{
+  "kind": "native-descriptive-to-reasoning",
+  "createdAt": "2026-12-17T08:33:23.872Z",
+  "plan": {
+    "rows": [
+      {
+        "id": "eb0f186c-2e76-40ce-9324-ef8b485446e8",
+        "externalId": "engine-native-desc:e4-equilateral-audit-r1|s20261018|v0",
+        "problemCode": "E40803-A13-001",
+        "grade": "초4",
+        "section": "2-2-3 정삼각형의 성질",
+        "bodySha256": "fea873c284268b3330a13b9a221c66786144fa464100ee65dc04ed813cb92748",
+        "before": {
+          "familyKey": "native-desc:e4-equilateral-audit-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ec16e2a539b716eb9916cac0a3b7cd33867585b6620eb35e5c43994530464184",
+          "metadata": {
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "e4-equilateral-audit-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:05.223250Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-equilateral-audit-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "bae9b35b662eb1d3c1a2516fac46ae3cb24e6a20ac5171f87b78150e057e26df",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-equilateral-audit-r1",
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-3-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-2-3-c3",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "두 주장을 성질로 반박하고 둘레·내각합으로 재확인"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "length",
+                    "points": 2,
+                    "expected": "세 변이 같음을 근거로 각각 12 cm로 정정",
+                    "alternatives": [
+                      "같은 길이 세 개를 더해 둘레 조건으로 역확인"
+                    ],
+                    "errors": [
+                      "둘레를 2로 나누거나 세 변이 다른 값을 제시"
+                    ]
+                  },
+                  {
+                    "criterionId": "angle",
+                    "points": 2,
+                    "expected": "세 각이 같고 합이 180도이므로 60도로 정정",
+                    "alternatives": [
+                      "정삼각형의 한 각이 60도라는 성질을 직접 사용"
+                    ],
+                    "errors": [
+                      "같은 각이라는 조건만으로 주어진 잘못된 각을 수용"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "둘레 36 cm와 내각합 180도를 모두 확인",
+                    "alternatives": [
+                      "세 변/세 각을 각각 3배하여 검산"
+                    ],
+                    "errors": [
+                      "맞음/틀림만 쓰고 근거와 확인 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-equilateral-audit-r1",
+                "seed": 20261018,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "8fda7860-72f1-4af2-bfdc-dc792dfe3537",
+        "externalId": "engine-native-desc:e4-equilateral-audit-r1|s20261018|v1",
+        "problemCode": "E40803-A13-002",
+        "grade": "초4",
+        "section": "2-2-3 정삼각형의 성질",
+        "bodySha256": "52d43604a06a6fa7125c7c362af40f815b15e6ad20990f4a9c38efbcf343ee61",
+        "before": {
+          "familyKey": "native-desc:e4-equilateral-audit-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ac079881a2660a2ceada9dfd10291b60c803b5868c71bbfe9a045175749caaf1",
+          "metadata": {
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "e4-equilateral-audit-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.256256Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-equilateral-audit-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "1e6a0284ae08d84ab497d5fbc6a9aeb0d7355cddc6fc77beb391f8024d6a2752",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-equilateral-audit-r1",
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-3-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-2-3-c3",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "두 주장을 성질로 반박하고 둘레·내각합으로 재확인"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "length",
+                    "points": 2,
+                    "expected": "세 변이 같음을 근거로 각각 5 cm로 정정",
+                    "alternatives": [
+                      "주어진 한 변과 세 변의 길이가 모두 같음을 확인"
+                    ],
+                    "errors": [
+                      "주어진 한 변을 다시 3으로 나누거나 세 변이 다른 값을 제시"
+                    ]
+                  },
+                  {
+                    "criterionId": "angle",
+                    "points": 2,
+                    "expected": "세 각이 같고 합이 180도이므로 60도로 정정",
+                    "alternatives": [
+                      "정삼각형의 한 각이 60도라는 성질을 직접 사용"
+                    ],
+                    "errors": [
+                      "같은 각이라는 조건만으로 주어진 잘못된 각을 수용"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "둘레 15 cm와 내각합 180도를 모두 확인",
+                    "alternatives": [
+                      "세 변/세 각을 각각 3배하여 검산"
+                    ],
+                    "errors": [
+                      "맞음/틀림만 쓰고 근거와 확인 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-equilateral-audit-r1",
+                "seed": 20261018,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "3ae177c9-c2b0-445f-8afb-9b7853c0e591",
+        "externalId": "engine-native-desc:e4-equilateral-audit-r1|s20261118|v0",
+        "problemCode": "E40803-A13-003",
+        "grade": "초4",
+        "section": "2-2-3 정삼각형의 성질",
+        "bodySha256": "0257da9be13008631fa6d10e10f44eeca87ffa8ed8cdd246965563cf70b1f19c",
+        "before": {
+          "familyKey": "native-desc:e4-equilateral-audit-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ca4d18b3e7f727e7aa8f0464020a26c63a7d68e3d6e29a4ab94f2b406f0817f7",
+          "metadata": {
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "e4-equilateral-audit-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:03.387563Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-equilateral-audit-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "c289f37ac7cf824ba1b17d3ad7f1e8a836a9dc70286f45062e0a55b3e1d82b4c",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-equilateral-audit-r1",
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-3-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-2-3-c3",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "두 주장을 성질로 반박하고 둘레·내각합으로 재확인"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "length",
+                    "points": 2,
+                    "expected": "세 변이 같음을 근거로 각각 3 cm로 정정",
+                    "alternatives": [
+                      "같은 길이 세 개를 더해 둘레 조건으로 역확인"
+                    ],
+                    "errors": [
+                      "둘레를 2로 나누거나 세 변이 다른 값을 제시"
+                    ]
+                  },
+                  {
+                    "criterionId": "angle",
+                    "points": 2,
+                    "expected": "세 각이 같고 합이 180도이므로 60도로 정정",
+                    "alternatives": [
+                      "정삼각형의 한 각이 60도라는 성질을 직접 사용"
+                    ],
+                    "errors": [
+                      "같은 각이라는 조건만으로 주어진 잘못된 각을 수용"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "둘레 9 cm와 내각합 180도를 모두 확인",
+                    "alternatives": [
+                      "세 변/세 각을 각각 3배하여 검산"
+                    ],
+                    "errors": [
+                      "맞음/틀림만 쓰고 근거와 확인 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-equilateral-audit-r1",
+                "seed": 20261118,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "065dfe67-020c-4bb1-a4dd-44b4fb24acc5",
+        "externalId": "engine-native-desc:e4-equilateral-audit-r1|s20261118|v1",
+        "problemCode": "E40803-A13-004",
+        "grade": "초4",
+        "section": "2-2-3 정삼각형의 성질",
+        "bodySha256": "a8179a84fff15a661f07f523eaa0868818d11e3125a85c69407892cb1a3171a8",
+        "before": {
+          "familyKey": "native-desc:e4-equilateral-audit-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "10f6fcf744a2b474a347eb424ed84611c55c78855721ac0a39383bc0405adbb1",
+          "metadata": {
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "e4-equilateral-audit-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:02.297008Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-equilateral-audit-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "70d688653156b7e9b79438f2637abbde6a9d5e3b16db3e131f473016f79cb591",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-equilateral-audit-r1",
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-3-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-2-3-c3",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "두 주장을 성질로 반박하고 둘레·내각합으로 재확인"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "length",
+                    "points": 2,
+                    "expected": "세 변이 같음을 근거로 각각 12 cm로 정정",
+                    "alternatives": [
+                      "주어진 한 변과 세 변의 길이가 모두 같음을 확인"
+                    ],
+                    "errors": [
+                      "주어진 한 변을 다시 3으로 나누거나 세 변이 다른 값을 제시"
+                    ]
+                  },
+                  {
+                    "criterionId": "angle",
+                    "points": 2,
+                    "expected": "세 각이 같고 합이 180도이므로 60도로 정정",
+                    "alternatives": [
+                      "정삼각형의 한 각이 60도라는 성질을 직접 사용"
+                    ],
+                    "errors": [
+                      "같은 각이라는 조건만으로 주어진 잘못된 각을 수용"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "둘레 36 cm와 내각합 180도를 모두 확인",
+                    "alternatives": [
+                      "세 변/세 각을 각각 3배하여 검산"
+                    ],
+                    "errors": [
+                      "맞음/틀림만 쓰고 근거와 확인 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-equilateral-audit-r1",
+                "seed": 20261118,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "d2694ffe-26eb-44ee-bb09-cb1f7db72413",
+        "externalId": "engine-native-desc:e4-equilateral-audit-r1|s20261118|v2",
+        "problemCode": "E40803-A13-005",
+        "grade": "초4",
+        "section": "2-2-3 정삼각형의 성질",
+        "bodySha256": "326c9f33f7b40b7ff166693adfead644be97190c7eb6b50beafb030c3800b498",
+        "before": {
+          "familyKey": "native-desc:e4-equilateral-audit-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "3b919030fc2265657f4f85bd892a56b95a79f221f6e934fdbecae6a4ebe69da5",
+          "metadata": {
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 2,
+                "familyId": "e4-equilateral-audit-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:05.035980Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-equilateral-audit-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "39902ad7ce529d25a47992c710704a901df3632b8aceb988ba6692d8d4211739",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-equilateral-audit-r1",
+            "details": {
+              "typeLabel": "정삼각형 설계안의 길이·각 주장 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-3-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-2-3-c3",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "두 주장을 성질로 반박하고 둘레·내각합으로 재확인"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "length",
+                    "points": 2,
+                    "expected": "세 변이 같음을 근거로 각각 15 cm로 정정",
+                    "alternatives": [
+                      "같은 길이 세 개를 더해 둘레 조건으로 역확인"
+                    ],
+                    "errors": [
+                      "둘레를 2로 나누거나 세 변이 다른 값을 제시"
+                    ]
+                  },
+                  {
+                    "criterionId": "angle",
+                    "points": 2,
+                    "expected": "세 각이 같고 합이 180도이므로 60도로 정정",
+                    "alternatives": [
+                      "정삼각형의 한 각이 60도라는 성질을 직접 사용"
+                    ],
+                    "errors": [
+                      "같은 각이라는 조건만으로 주어진 잘못된 각을 수용"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "둘레 45 cm와 내각합 180도를 모두 확인",
+                    "alternatives": [
+                      "세 변/세 각을 각각 3배하여 검산"
+                    ],
+                    "errors": [
+                      "맞음/틀림만 쓰고 근거와 확인 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-equilateral-audit-r1",
+                "seed": 20261118,
+                "variant": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "28cd611f-e15d-4390-8c17-e0df4ad14d9f",
+        "externalId": "engine-native-desc:e4-trapezoid-sufficiency-r1|s20261018|v0",
+        "problemCode": "E41004-A14-001",
+        "grade": "초4",
+        "section": "2-4-4 사다리꼴",
+        "bodySha256": "7560a3618a6d57036ac8fd45778d6e1e71837bd5cbbae76e74d3ce71686e1d00",
+        "before": {
+          "familyKey": "native-desc:e4-trapezoid-sufficiency-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "18e8753b42d35bf55523e8f77a9f0dfd6791ff11c07a140e13e2e91089365620",
+          "metadata": {
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "e4-trapezoid-sufficiency-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:02.678222Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-trapezoid-sufficiency-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "2021994be8d79fd38925babf75028f26c5b60e5cca4ec3c03bdf8f3fefd28532",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-trapezoid-sufficiency-r1",
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-4-4-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-4-4-c2",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "정의를 두 사례에 적용하고 충분조건·반례를 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "classify",
+                    "points": 2,
+                    "expected": "가의 평행 한 쌍과 나의 평행 0쌍을 정의에 연결",
+                    "alternatives": [
+                      "각각 정의 만족/불만족을 말로 설명"
+                    ],
+                    "errors": [
+                      "같은 길이를 평행으로 취급"
+                    ]
+                  },
+                  {
+                    "criterionId": "counterexample",
+                    "points": 2,
+                    "expected": "나는 주장의 가정을 만족하나 결론은 만족하지 않음을 설명",
+                    "alternatives": [
+                      "같은 길이 두 변 O / 사다리꼴 X를 함께 제시"
+                    ],
+                    "errors": [
+                      "나는 두 변의 길이가 달라서 반례라고 설명"
+                    ]
+                  },
+                  {
+                    "criterionId": "sufficient",
+                    "points": 2,
+                    "expected": "마주 보는 변 한 쌍이 평행하다는 일반 조건 또는 구체적인 변 이름으로 제시",
+                    "alternatives": [
+                      "AB와 CD 또는 AD와 BC가 평행하다는 예시와 일반적인 마주 보는 변 한 쌍 평행을 모두 인정"
+                    ],
+                    "errors": [
+                      "이웃한 변 평행 또는 두 변 길이 같음만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-trapezoid-sufficiency-r1",
+                "seed": 20261018,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "8f5e65f7-7267-487b-98d9-d3182c74075f",
+        "externalId": "engine-native-desc:e4-trapezoid-sufficiency-r1|s20261018|v1",
+        "problemCode": "E41004-A14-002",
+        "grade": "초4",
+        "section": "2-4-4 사다리꼴",
+        "bodySha256": "36c33df3ae718ebc1c51beecb0a79191a6704ea67a23b43895a8c73de78c7a27",
+        "before": {
+          "familyKey": "native-desc:e4-trapezoid-sufficiency-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "883db39866403968e929e6a72045b500328739ca8fa9086bcda7c4100ac331c2",
+          "metadata": {
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "e4-trapezoid-sufficiency-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.256256Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-trapezoid-sufficiency-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "999b80cf50e7fd9bc7ab1d3cd258c61301b09a10213f979119871e0b3a8e07dd",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-trapezoid-sufficiency-r1",
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-4-4-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-4-4-c2",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "정의를 두 사례에 적용하고 충분조건·반례를 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "classify",
+                    "points": 2,
+                    "expected": "가의 평행 한 쌍과 나의 평행 0쌍을 정의에 연결",
+                    "alternatives": [
+                      "각각 정의 만족/불만족을 말로 설명"
+                    ],
+                    "errors": [
+                      "같은 길이를 평행으로 취급"
+                    ]
+                  },
+                  {
+                    "criterionId": "counterexample",
+                    "points": 2,
+                    "expected": "나는 주장의 가정을 만족하나 결론은 만족하지 않음을 설명",
+                    "alternatives": [
+                      "같은 길이 두 변 O / 사다리꼴 X를 함께 제시"
+                    ],
+                    "errors": [
+                      "나는 두 변의 길이가 달라서 반례라고 설명"
+                    ]
+                  },
+                  {
+                    "criterionId": "sufficient",
+                    "points": 2,
+                    "expected": "마주 보는 변 한 쌍이 평행하다는 일반 조건 또는 구체적인 변 이름으로 제시",
+                    "alternatives": [
+                      "AB와 CD 또는 AD와 BC가 평행하다는 예시와 일반적인 마주 보는 변 한 쌍 평행을 모두 인정"
+                    ],
+                    "errors": [
+                      "이웃한 변 평행 또는 두 변 길이 같음만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-trapezoid-sufficiency-r1",
+                "seed": 20261018,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "12aba3ae-97ba-41d4-83c4-dbba3530accd",
+        "externalId": "engine-native-desc:e4-trapezoid-sufficiency-r1|s20261118|v0",
+        "problemCode": "E41004-A14-003",
+        "grade": "초4",
+        "section": "2-4-4 사다리꼴",
+        "bodySha256": "5723357872b9318a1ba32bbbc687bad505fd1a26686edb8f61c44a1d743c23b9",
+        "before": {
+          "familyKey": "native-desc:e4-trapezoid-sufficiency-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "29f57dc1244728ddd87cab7c687ec8f5f5b54e83c7debd9ad1e062f5b7a9015e",
+          "metadata": {
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "e4-trapezoid-sufficiency-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:02.297008Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-trapezoid-sufficiency-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "a87e783c4522f16c1c85fb2105119e1227fe91b4dd44aaf97a72bfe850786653",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-trapezoid-sufficiency-r1",
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-4-4-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-4-4-c2",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "정의를 두 사례에 적용하고 충분조건·반례를 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "classify",
+                    "points": 2,
+                    "expected": "가의 평행 한 쌍과 나의 평행 0쌍을 정의에 연결",
+                    "alternatives": [
+                      "각각 정의 만족/불만족을 말로 설명"
+                    ],
+                    "errors": [
+                      "같은 길이를 평행으로 취급"
+                    ]
+                  },
+                  {
+                    "criterionId": "counterexample",
+                    "points": 2,
+                    "expected": "나는 주장의 가정을 만족하나 결론은 만족하지 않음을 설명",
+                    "alternatives": [
+                      "같은 길이 두 변 O / 사다리꼴 X를 함께 제시"
+                    ],
+                    "errors": [
+                      "나는 두 변의 길이가 달라서 반례라고 설명"
+                    ]
+                  },
+                  {
+                    "criterionId": "sufficient",
+                    "points": 2,
+                    "expected": "마주 보는 변 한 쌍이 평행하다는 일반 조건 또는 구체적인 변 이름으로 제시",
+                    "alternatives": [
+                      "AB와 CD 또는 AD와 BC가 평행하다는 예시와 일반적인 마주 보는 변 한 쌍 평행을 모두 인정"
+                    ],
+                    "errors": [
+                      "이웃한 변 평행 또는 두 변 길이 같음만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-trapezoid-sufficiency-r1",
+                "seed": 20261118,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "a3a13513-7686-4053-b6f1-62a4c3c4da5b",
+        "externalId": "engine-native-desc:e4-trapezoid-sufficiency-r1|s20261118|v1",
+        "problemCode": "E41004-A14-004",
+        "grade": "초4",
+        "section": "2-4-4 사다리꼴",
+        "bodySha256": "70ec1a75eea2e3aacb52b740eba8c7836ba0bac0f3550e3692271089b735fb94",
+        "before": {
+          "familyKey": "native-desc:e4-trapezoid-sufficiency-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "7caa15e0827257322dbbc241dadae5c1a66a335b5435e00776048c1acf6b45b2",
+          "metadata": {
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "e4-trapezoid-sufficiency-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.460888Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-trapezoid-sufficiency-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "6a248e93ed272014f737dcaf6f8cb4589186e54c85951e2ebdd38d765089474c",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-trapezoid-sufficiency-r1",
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-4-4-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-4-4-c2",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "정의를 두 사례에 적용하고 충분조건·반례를 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "classify",
+                    "points": 2,
+                    "expected": "가의 평행 한 쌍과 나의 평행 0쌍을 정의에 연결",
+                    "alternatives": [
+                      "각각 정의 만족/불만족을 말로 설명"
+                    ],
+                    "errors": [
+                      "같은 길이를 평행으로 취급"
+                    ]
+                  },
+                  {
+                    "criterionId": "counterexample",
+                    "points": 2,
+                    "expected": "나는 주장의 가정을 만족하나 결론은 만족하지 않음을 설명",
+                    "alternatives": [
+                      "같은 길이 두 변 O / 사다리꼴 X를 함께 제시"
+                    ],
+                    "errors": [
+                      "나는 두 변의 길이가 달라서 반례라고 설명"
+                    ]
+                  },
+                  {
+                    "criterionId": "sufficient",
+                    "points": 2,
+                    "expected": "마주 보는 변 한 쌍이 평행하다는 일반 조건 또는 구체적인 변 이름으로 제시",
+                    "alternatives": [
+                      "AB와 CD 또는 AD와 BC가 평행하다는 예시와 일반적인 마주 보는 변 한 쌍 평행을 모두 인정"
+                    ],
+                    "errors": [
+                      "이웃한 변 평행 또는 두 변 길이 같음만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-trapezoid-sufficiency-r1",
+                "seed": 20261118,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "85c97cc1-9cec-4c25-9f75-bf285777d1ea",
+        "externalId": "engine-native-desc:e4-trapezoid-sufficiency-r1|s20261118|v2",
+        "problemCode": "E41004-A14-005",
+        "grade": "초4",
+        "section": "2-4-4 사다리꼴",
+        "bodySha256": "10a7bcdbb9da30878add9b5811b7fc379c0a8c06124032b46a1be6ba32ea772e",
+        "before": {
+          "familyKey": "native-desc:e4-trapezoid-sufficiency-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "f4501f05f03426f7ed9401376fce0f08332be0786fbd1ae624b50668938f1cea",
+          "metadata": {
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 2,
+                "familyId": "e4-trapezoid-sufficiency-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.256256Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-trapezoid-sufficiency-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ed7941a609d11c5d38aeeda2b0c65f7fced9ba115414d5d57d9f8fb557216ccc",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-trapezoid-sufficiency-r1",
+            "details": {
+              "typeLabel": "평행 조건의 충분성과 길이 조건의 반례",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-4-4-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "e4-2-4-4-c2",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "정의를 두 사례에 적용하고 충분조건·반례를 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "classify",
+                    "points": 2,
+                    "expected": "가의 평행 한 쌍과 나의 평행 0쌍을 정의에 연결",
+                    "alternatives": [
+                      "각각 정의 만족/불만족을 말로 설명"
+                    ],
+                    "errors": [
+                      "같은 길이를 평행으로 취급"
+                    ]
+                  },
+                  {
+                    "criterionId": "counterexample",
+                    "points": 2,
+                    "expected": "나는 주장의 가정을 만족하나 결론은 만족하지 않음을 설명",
+                    "alternatives": [
+                      "같은 길이 두 변 O / 사다리꼴 X를 함께 제시"
+                    ],
+                    "errors": [
+                      "나는 두 변의 길이가 달라서 반례라고 설명"
+                    ]
+                  },
+                  {
+                    "criterionId": "sufficient",
+                    "points": 2,
+                    "expected": "마주 보는 변 한 쌍이 평행하다는 일반 조건 또는 구체적인 변 이름으로 제시",
+                    "alternatives": [
+                      "AB와 CD 또는 AD와 BC가 평행하다는 예시와 일반적인 마주 보는 변 한 쌍 평행을 모두 인정"
+                    ],
+                    "errors": [
+                      "이웃한 변 평행 또는 두 변 길이 같음만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-trapezoid-sufficiency-r1",
+                "seed": 20261118,
+                "variant": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "c17a153e-dbd4-4892-a3d7-b289a3cbdb77",
+        "externalId": "engine-native-desc:e4-triangle-dual-proof-r1|s20261018|v0",
+        "problemCode": "E40805-A13-001",
+        "grade": "초4",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+        "bodySha256": "0a4034b8d1c3a4ebbe8efe9c234c848a2a84b9e438d6fa1fc6fc081f058637e0",
+        "before": {
+          "familyKey": "native-desc:e4-triangle-dual-proof-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "0ab6cee4d55f15b14ecaf21a29bc071763a3b2517763dd9c059e3cf135fa16b8",
+          "metadata": {
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "e4-triangle-dual-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.848611Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-triangle-dual-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "0233f23334a1bc49ce3fe9ee64da28d95b6283975cfcd219a0dc72aa5822c711",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-triangle-dual-proof-r1",
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-5-c1",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "변·각 분류의 근거를 분리하고 불가능한 결합을 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "sides",
+                    "points": 2,
+                    "expected": "이등변이면서 정삼각형은 아님을 두 조건과 연결",
+                    "alternatives": [
+                      "정삼각형의 각 성질로 정삼각형 제외"
+                    ],
+                    "errors": [
+                      "이등변이면 정삼각형이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "angles",
+                    "points": 2,
+                    "expected": "둔각삼각형을 가장 큰 각과 연결하고 내각합 확인",
+                    "alternatives": [
+                      "세 각을 각각 90도와 비교"
+                    ],
+                    "errors": [
+                      "이등변이면 언제나 예각이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "impossible",
+                    "points": 2,
+                    "expected": "60도와 90도 조건이 양립 불가임을 설명",
+                    "alternatives": [
+                      "직각 하나와 나머지 두 각의 합 90도를 이용"
+                    ],
+                    "errors": [
+                      "그런 그림을 못 보았다는 이유만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-triangle-dual-proof-r1",
+                "seed": 20261018,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "5a1534a7-73cd-4328-86d3-2bd6a7511fed",
+        "externalId": "engine-native-desc:e4-triangle-dual-proof-r1|s20261018|v1",
+        "problemCode": "E40805-A13-002",
+        "grade": "초4",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+        "bodySha256": "409f7bd2a5300c280040812db57eecbc56eb9a5e945747afa4f3836fb63989d9",
+        "before": {
+          "familyKey": "native-desc:e4-triangle-dual-proof-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "c920d8b34829f92af6685fff28aa91705f9b668efdd1d2e60095f169240402da",
+          "metadata": {
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "e4-triangle-dual-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:03.601448Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-triangle-dual-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "f42e4811b94322f2126c1efcd3ec9ec7fccd3ab12ab1eadab5c2cb64fd8be1f1",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-triangle-dual-proof-r1",
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-5-c1",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "변·각 분류의 근거를 분리하고 불가능한 결합을 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "sides",
+                    "points": 2,
+                    "expected": "이등변이면서 정삼각형은 아님을 두 조건과 연결",
+                    "alternatives": [
+                      "정삼각형의 각 성질로 정삼각형 제외"
+                    ],
+                    "errors": [
+                      "이등변이면 정삼각형이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "angles",
+                    "points": 2,
+                    "expected": "예각삼각형을 가장 큰 각과 연결하고 내각합 확인",
+                    "alternatives": [
+                      "세 각을 각각 90도와 비교"
+                    ],
+                    "errors": [
+                      "이등변이면 언제나 예각이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "impossible",
+                    "points": 2,
+                    "expected": "60도와 90도 조건이 양립 불가임을 설명",
+                    "alternatives": [
+                      "직각 하나와 나머지 두 각의 합 90도를 이용"
+                    ],
+                    "errors": [
+                      "그런 그림을 못 보았다는 이유만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-triangle-dual-proof-r1",
+                "seed": 20261018,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "b0d55e9d-d9cd-429a-b3b6-1f78b2254ca4",
+        "externalId": "engine-native-desc:e4-triangle-dual-proof-r1|s20261118|v0",
+        "problemCode": "E40805-A13-003",
+        "grade": "초4",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+        "bodySha256": "00b290f2e6686ce172342f117c7c36c0ebd5e11e0b4b21652c811767a86e98ef",
+        "before": {
+          "familyKey": "native-desc:e4-triangle-dual-proof-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "23ebc46b658d4ce5a93ad9710038a0493f7b90bcb6e4dbda760a947e6ba921af",
+          "metadata": {
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "e4-triangle-dual-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.656848Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-triangle-dual-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "a788cd60d3e15a7c9ff49b410ccb8640ccedcc05dc8c0818222dc4a4f85854ee",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-triangle-dual-proof-r1",
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-5-c1",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "변·각 분류의 근거를 분리하고 불가능한 결합을 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "sides",
+                    "points": 2,
+                    "expected": "이등변이면서 정삼각형은 아님을 두 조건과 연결",
+                    "alternatives": [
+                      "정삼각형의 각 성질로 정삼각형 제외"
+                    ],
+                    "errors": [
+                      "이등변이면 정삼각형이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "angles",
+                    "points": 2,
+                    "expected": "둔각삼각형을 가장 큰 각과 연결하고 내각합 확인",
+                    "alternatives": [
+                      "세 각을 각각 90도와 비교"
+                    ],
+                    "errors": [
+                      "이등변이면 언제나 예각이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "impossible",
+                    "points": 2,
+                    "expected": "60도와 90도 조건이 양립 불가임을 설명",
+                    "alternatives": [
+                      "직각 하나와 나머지 두 각의 합 90도를 이용"
+                    ],
+                    "errors": [
+                      "그런 그림을 못 보았다는 이유만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-triangle-dual-proof-r1",
+                "seed": 20261118,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "c1f553b1-3544-4129-a1fe-ce47e88e8f06",
+        "externalId": "engine-native-desc:e4-triangle-dual-proof-r1|s20261118|v1",
+        "problemCode": "E40805-A13-004",
+        "grade": "초4",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+        "bodySha256": "bcfc7ae827924d1fb54ee2ae3393dc6d4a6698986db4c21009c8fe1c199ceb96",
+        "before": {
+          "familyKey": "native-desc:e4-triangle-dual-proof-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "130626adf2ac4b79753cf553fca99fb34150b573f3ac994a3a0012ee45ad323f",
+          "metadata": {
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "e4-triangle-dual-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.848611Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-triangle-dual-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "7d7c8214f429754255e7b110169d0a8977e43d2827ab821e4198b1a239b32f29",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-triangle-dual-proof-r1",
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-5-c1",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "변·각 분류의 근거를 분리하고 불가능한 결합을 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "sides",
+                    "points": 2,
+                    "expected": "이등변이면서 정삼각형은 아님을 두 조건과 연결",
+                    "alternatives": [
+                      "정삼각형의 각 성질로 정삼각형 제외"
+                    ],
+                    "errors": [
+                      "이등변이면 정삼각형이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "angles",
+                    "points": 2,
+                    "expected": "예각삼각형을 가장 큰 각과 연결하고 내각합 확인",
+                    "alternatives": [
+                      "세 각을 각각 90도와 비교"
+                    ],
+                    "errors": [
+                      "이등변이면 언제나 예각이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "impossible",
+                    "points": 2,
+                    "expected": "60도와 90도 조건이 양립 불가임을 설명",
+                    "alternatives": [
+                      "직각 하나와 나머지 두 각의 합 90도를 이용"
+                    ],
+                    "errors": [
+                      "그런 그림을 못 보았다는 이유만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-triangle-dual-proof-r1",
+                "seed": 20261118,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "7473f83d-7ea9-4107-99b4-111313c2c7db",
+        "externalId": "engine-native-desc:e4-triangle-dual-proof-r1|s20261118|v2",
+        "problemCode": "E40805-A13-005",
+        "grade": "초4",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+        "bodySha256": "3af0d23e25fb7ebf93f2b90103ef067f40dcd4a23eeb991405589fa5cf00f54f",
+        "before": {
+          "familyKey": "native-desc:e4-triangle-dual-proof-r1",
+          "problemType": "개념",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "c1295a6ef8b78860d5991bd9db9d04e68456cabb7c6ca78cb25a0ec216231572",
+          "metadata": {
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 2,
+                "familyId": "e4-triangle-dual-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:08:04.040007Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "shape_measure",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-g4-triangle-dual-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "1fc3026dab7134056bd5be6e9f27bbd493f5fc6294c2ebae674fead79f019a23",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "shape_measure",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-g4-triangle-dual-proof-r1",
+            "details": {
+              "typeLabel": "두 기준 분류와 불가능한 교집합 설명",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "e4-2-2-5-c1",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "변·각 분류의 근거를 분리하고 불가능한 결합을 설명"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "sides",
+                    "points": 2,
+                    "expected": "이등변이면서 정삼각형은 아님을 두 조건과 연결",
+                    "alternatives": [
+                      "정삼각형의 각 성질로 정삼각형 제외"
+                    ],
+                    "errors": [
+                      "이등변이면 정삼각형이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "angles",
+                    "points": 2,
+                    "expected": "직각삼각형을 가장 큰 각과 연결하고 내각합 확인",
+                    "alternatives": [
+                      "세 각을 각각 90도와 비교"
+                    ],
+                    "errors": [
+                      "이등변이면 언제나 예각이라고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "impossible",
+                    "points": 2,
+                    "expected": "60도와 90도 조건이 양립 불가임을 설명",
+                    "alternatives": [
+                      "직각 하나와 나머지 두 각의 합 90도를 이용"
+                    ],
+                    "errors": [
+                      "그런 그림을 못 보았다는 이유만 제시"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "e4-triangle-dual-proof-r1",
+                "seed": 20261118,
+                "variant": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "c268c132-9044-4559-9ea9-d9b8692bef2c",
+        "externalId": "engine-native-desc:m3-factor-error-proof-r1|s20261018|v0",
+        "problemCode": "J30202-A15-001",
+        "grade": "중3",
+        "section": "인수분해",
+        "bodySha256": "f18c606c305eb089d01f507a67faf71053893e1203138962126299ae00c92b16",
+        "before": {
+          "familyKey": "native-desc:m3-factor-error-proof-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "d096e75b9233e7ecc679ce3c57d473dc3ede172b64cd5650e7aae96f48c588fc",
+          "metadata": {
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "m3-factor-error-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.354855Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-factor-error-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "b11f1da00348837ede014001d313b279ca8f46a064c73087ee45588694958fd6",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-factor-error-proof-r1",
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-02-02-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-02-02-c7",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "잘못된 곱을 전개하여 항별 오류를 진단하고 정정식을 검산"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "diagnose",
+                    "points": 2,
+                    "expected": "잘못된 곱 전개 후 일차항·상수항 불일치 진단",
+                    "alternatives": [
+                      "분배법칙의 각 곱을 표시해 부호 오류 설명"
+                    ],
+                    "errors": [
+                      "상수항만 확인하고 일차항을 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "repair",
+                    "points": 2,
+                    "expected": "$(x+5)(x+9)$ 제시하고 전개로 모든 계수 확인",
+                    "alternatives": [
+                      "곱과 합으로 후보를 찾은 뒤 항별 비교"
+                    ],
+                    "errors": [
+                      "인수분해식만 쓰고 검산 생략"
+                    ]
+                  },
+                  {
+                    "criterionId": "verify",
+                    "points": 2,
+                    "expected": "대입값 77 확인과 수치 확인의 한계 설명",
+                    "alternatives": [
+                      "두 다른 식이 한 점에서 일치하는 예를 제시"
+                    ],
+                    "errors": [
+                      "한 번의 대입만으로 항등식 증명이 된다고 주장"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-factor-error-proof-r1",
+                "seed": 20261018,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "0849de0b-d8bd-4969-9877-f06599e99daf",
+        "externalId": "engine-native-desc:m3-factor-error-proof-r1|s20261018|v1",
+        "problemCode": "J30202-A15-002",
+        "grade": "중3",
+        "section": "인수분해",
+        "bodySha256": "98b5fc850fb544febd8ff58d55b9ea108b8437e037b7e4687d27b0fa613d52e7",
+        "before": {
+          "familyKey": "native-desc:m3-factor-error-proof-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "91ea438369e8ae5248ddddd14be249ae973d83996ac3f64d1f65104d9903da53",
+          "metadata": {
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "m3-factor-error-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:38.301202Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-factor-error-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "638d38831357d67157adab04177de4a13337d4e706349ff4c79a6aeb5f0427c2",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-factor-error-proof-r1",
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-02-02-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-02-02-c7",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "잘못된 곱을 전개하여 항별 오류를 진단하고 정정식을 검산"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "diagnose",
+                    "points": 2,
+                    "expected": "잘못된 곱 전개 후 일차항·상수항 불일치 진단",
+                    "alternatives": [
+                      "분배법칙의 각 곱을 표시해 부호 오류 설명"
+                    ],
+                    "errors": [
+                      "상수항만 확인하고 일차항을 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "repair",
+                    "points": 2,
+                    "expected": "$(x-2)(x-3)$ 제시하고 전개로 모든 계수 확인",
+                    "alternatives": [
+                      "곱과 합으로 후보를 찾은 뒤 항별 비교"
+                    ],
+                    "errors": [
+                      "인수분해식만 쓰고 검산 생략"
+                    ]
+                  },
+                  {
+                    "criterionId": "verify",
+                    "points": 2,
+                    "expected": "대입값 0 확인과 수치 확인의 한계 설명",
+                    "alternatives": [
+                      "두 다른 식이 한 점에서 일치하는 예를 제시"
+                    ],
+                    "errors": [
+                      "한 번의 대입만으로 항등식 증명이 된다고 주장"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-factor-error-proof-r1",
+                "seed": 20261018,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "0e8d1f4f-6d52-401e-b960-9b465eec10f1",
+        "externalId": "engine-native-desc:m3-factor-error-proof-r1|s20261118|v0",
+        "problemCode": "J30202-A15-003",
+        "grade": "중3",
+        "section": "인수분해",
+        "bodySha256": "98881a8e997999da815bf921d02b0dd2aeed710158492d1c228e7272918056c7",
+        "before": {
+          "familyKey": "native-desc:m3-factor-error-proof-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "7836e49f9bc131277d0c28841d45c680dc9037aba5ce04038e28be0eaa76dec9",
+          "metadata": {
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "m3-factor-error-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:38.301202Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-factor-error-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "fa45bb31cc19d82eb36a384881c72d0476aecfc93fd01de7adf0ea6660bdfac8",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-factor-error-proof-r1",
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-02-02-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-02-02-c7",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "잘못된 곱을 전개하여 항별 오류를 진단하고 정정식을 검산"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "diagnose",
+                    "points": 2,
+                    "expected": "잘못된 곱 전개 후 일차항·상수항 불일치 진단",
+                    "alternatives": [
+                      "분배법칙의 각 곱을 표시해 부호 오류 설명"
+                    ],
+                    "errors": [
+                      "상수항만 확인하고 일차항을 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "repair",
+                    "points": 2,
+                    "expected": "$(x+2)(x+3)$ 제시하고 전개로 모든 계수 확인",
+                    "alternatives": [
+                      "곱과 합으로 후보를 찾은 뒤 항별 비교"
+                    ],
+                    "errors": [
+                      "인수분해식만 쓰고 검산 생략"
+                    ]
+                  },
+                  {
+                    "criterionId": "verify",
+                    "points": 2,
+                    "expected": "대입값 12 확인과 수치 확인의 한계 설명",
+                    "alternatives": [
+                      "두 다른 식이 한 점에서 일치하는 예를 제시"
+                    ],
+                    "errors": [
+                      "한 번의 대입만으로 항등식 증명이 된다고 주장"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-factor-error-proof-r1",
+                "seed": 20261118,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "b4f49a20-9d78-401b-9a36-67870742a3d5",
+        "externalId": "engine-native-desc:m3-factor-error-proof-r1|s20261118|v1",
+        "problemCode": "J30202-A15-004",
+        "grade": "중3",
+        "section": "인수분해",
+        "bodySha256": "1b9784ce0e954fee80fa47f83fef3d87d0d6b4170ba19e6003034e851b92cd84",
+        "before": {
+          "familyKey": "native-desc:m3-factor-error-proof-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "fc55a0f7366a0da848d05f5c29e0b3fa265d865f41e312c2b568ee338248a310",
+          "metadata": {
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "m3-factor-error-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.354855Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-factor-error-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "79c4e304e82e19c9c28d48f1764a806a79f37891cee0109b162e3ec51fa77ace",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-factor-error-proof-r1",
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-02-02-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-02-02-c7",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "잘못된 곱을 전개하여 항별 오류를 진단하고 정정식을 검산"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "diagnose",
+                    "points": 2,
+                    "expected": "잘못된 곱 전개 후 일차항·상수항 불일치 진단",
+                    "alternatives": [
+                      "분배법칙의 각 곱을 표시해 부호 오류 설명"
+                    ],
+                    "errors": [
+                      "상수항만 확인하고 일차항을 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "repair",
+                    "points": 2,
+                    "expected": "$(x-4)(x-5)$ 제시하고 전개로 모든 계수 확인",
+                    "alternatives": [
+                      "곱과 합으로 후보를 찾은 뒤 항별 비교"
+                    ],
+                    "errors": [
+                      "인수분해식만 쓰고 검산 생략"
+                    ]
+                  },
+                  {
+                    "criterionId": "verify",
+                    "points": 2,
+                    "expected": "대입값 12 확인과 수치 확인의 한계 설명",
+                    "alternatives": [
+                      "두 다른 식이 한 점에서 일치하는 예를 제시"
+                    ],
+                    "errors": [
+                      "한 번의 대입만으로 항등식 증명이 된다고 주장"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-factor-error-proof-r1",
+                "seed": 20261118,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "dd1fa434-6eee-465b-b8aa-10c5c906194c",
+        "externalId": "engine-native-desc:m3-factor-error-proof-r1|s20261118|v2",
+        "problemCode": "J30202-A15-005",
+        "grade": "중3",
+        "section": "인수분해",
+        "bodySha256": "81d4083f9b8aca74f149897b049a6c74c61f3a7572e4bd346e778b27546a148e",
+        "before": {
+          "familyKey": "native-desc:m3-factor-error-proof-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "2318c55e2c65ec972fdd5aaaf41de8de0419c09b0e62bde55d1d17d7f6ebdcf6",
+          "metadata": {
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 2,
+                "familyId": "m3-factor-error-proof-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.535162Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-factor-error-proof-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "5e4508dfc73b46bb17a9f407f0cf8515c940c8a66d96c1ff460590d9423b856e",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-factor-error-proof-r1",
+            "details": {
+              "typeLabel": "인수분해 오류 진단과 항등식 검산",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-02-02-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-02-02-c7",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "잘못된 곱을 전개하여 항별 오류를 진단하고 정정식을 검산"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "diagnose",
+                    "points": 2,
+                    "expected": "잘못된 곱 전개 후 일차항·상수항 불일치 진단",
+                    "alternatives": [
+                      "분배법칙의 각 곱을 표시해 부호 오류 설명"
+                    ],
+                    "errors": [
+                      "상수항만 확인하고 일차항을 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "repair",
+                    "points": 2,
+                    "expected": "$(x+6)(x+8)$ 제시하고 전개로 모든 계수 확인",
+                    "alternatives": [
+                      "곱과 합으로 후보를 찾은 뒤 항별 비교"
+                    ],
+                    "errors": [
+                      "인수분해식만 쓰고 검산 생략"
+                    ]
+                  },
+                  {
+                    "criterionId": "verify",
+                    "points": 2,
+                    "expected": "대입값 99 확인과 수치 확인의 한계 설명",
+                    "alternatives": [
+                      "두 다른 식이 한 점에서 일치하는 예를 제시"
+                    ],
+                    "errors": [
+                      "한 번의 대입만으로 항등식 증명이 된다고 주장"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-factor-error-proof-r1",
+                "seed": 20261118,
+                "variant": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "ea652161-3e42-4ce2-9c45-be99db427f32",
+        "externalId": "engine-native-desc:m3-quadratic-domain-r1|s20261018|v0",
+        "problemCode": "J30303-A15-001",
+        "grade": "중3",
+        "section": "이차방정식의 활용",
+        "bodySha256": "5223c82c96740aa37e820d7896fe1520bfb90fc6138d444430b8972c7e145938",
+        "before": {
+          "familyKey": "native-desc:m3-quadratic-domain-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "137b0ffd6043e93e1800386e230e0a957425ddd1a8e03ca5331645d1bebeedfe",
+          "metadata": {
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "m3-quadratic-domain-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.728481Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-quadratic-domain-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "898fa43ec5a012f00b086d829c3fa031a274513d25364da0e3f0c84545d736d0",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-quadratic-domain-r1",
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-03-03-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c5",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "미지수·방정식·두 해·정의역·원조건 확인을 분리"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "model",
+                    "points": 2,
+                    "expected": "x>0, 가로 x+5, x(x+5)=176를 연결",
+                    "alternatives": [
+                      "가로를 미지수로 놓고 그에 맞는 정의역·식 제시"
+                    ],
+                    "errors": [
+                      "넓이를 길이 합으로 모델링"
+                    ]
+                  },
+                  {
+                    "criterionId": "roots",
+                    "points": 2,
+                    "expected": "두 해 11, -16를 구하고 길이 조건으로 음수 제외",
+                    "alternatives": [
+                      "근의 공식 또는 완전제곱식 사용"
+                    ],
+                    "errors": [
+                      "음수라는 이유 없이 한 해를 누락하거나 절댓값으로 변경"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "가로·세로 및 단위를 쓰고 차와 곱 모두 확인",
+                    "alternatives": [
+                      "원래 문장 두 조건에 각각 대입"
+                    ],
+                    "errors": [
+                      "방정식만 확인하고 가로 길이나 원조건 검산 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-quadratic-domain-r1",
+                "seed": 20261018,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "e340d01c-cd65-4a27-9bc5-21e123962317",
+        "externalId": "engine-native-desc:m3-quadratic-domain-r1|s20261018|v1",
+        "problemCode": "J30303-A15-002",
+        "grade": "중3",
+        "section": "이차방정식의 활용",
+        "bodySha256": "5e8d210cce763163b30748baddbec40df1da164b757eae5be778b41ee576592e",
+        "before": {
+          "familyKey": "native-desc:m3-quadratic-domain-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "90d4cb3a754a75b876a36248ffa18af220c2794dedc6f61aea4b4b691ed767fa",
+          "metadata": {
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "m3-quadratic-domain-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.728481Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-quadratic-domain-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "d4bf6da117fb5a6c5883b3698a5ea884789649b4ccb5cad6cde30ada24ae8fff",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-quadratic-domain-r1",
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-03-03-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c5",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "미지수·방정식·두 해·정의역·원조건 확인을 분리"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "model",
+                    "points": 2,
+                    "expected": "x>0, 가로 x+2, x(x+2)=48를 연결",
+                    "alternatives": [
+                      "가로를 미지수로 놓고 그에 맞는 정의역·식 제시"
+                    ],
+                    "errors": [
+                      "넓이를 길이 합으로 모델링"
+                    ]
+                  },
+                  {
+                    "criterionId": "roots",
+                    "points": 2,
+                    "expected": "두 해 6, -8를 구하고 길이 조건으로 음수 제외",
+                    "alternatives": [
+                      "근의 공식 또는 완전제곱식 사용"
+                    ],
+                    "errors": [
+                      "음수라는 이유 없이 한 해를 누락하거나 절댓값으로 변경"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "가로·세로 및 단위를 쓰고 차와 곱 모두 확인",
+                    "alternatives": [
+                      "원래 문장 두 조건에 각각 대입"
+                    ],
+                    "errors": [
+                      "방정식만 확인하고 가로 길이나 원조건 검산 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-quadratic-domain-r1",
+                "seed": 20261018,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "8c1e2d5f-b414-41a0-87e5-28440b867d58",
+        "externalId": "engine-native-desc:m3-quadratic-domain-r1|s20261118|v0",
+        "problemCode": "J30303-A15-003",
+        "grade": "중3",
+        "section": "이차방정식의 활용",
+        "bodySha256": "af72a652638ce4a1aaaa0a8092673f61daf271bebb9d4227a0d6481dd2a75aa4",
+        "before": {
+          "familyKey": "native-desc:m3-quadratic-domain-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "904734a31ebdad5702ef4dd91ee00e5dcff5d90dedacfed90c5ddaf1ce4f6956",
+          "metadata": {
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "m3-quadratic-domain-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.171578Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-quadratic-domain-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "9fee8c073bcd04bee1ae1d2fc8919321d9c40d40453d6cdc4586f60fcbbdbfde",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-quadratic-domain-r1",
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-03-03-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c5",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "미지수·방정식·두 해·정의역·원조건 확인을 분리"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "model",
+                    "points": 2,
+                    "expected": "x>0, 가로 x+3, x(x+3)=28를 연결",
+                    "alternatives": [
+                      "가로를 미지수로 놓고 그에 맞는 정의역·식 제시"
+                    ],
+                    "errors": [
+                      "넓이를 길이 합으로 모델링"
+                    ]
+                  },
+                  {
+                    "criterionId": "roots",
+                    "points": 2,
+                    "expected": "두 해 4, -7를 구하고 길이 조건으로 음수 제외",
+                    "alternatives": [
+                      "근의 공식 또는 완전제곱식 사용"
+                    ],
+                    "errors": [
+                      "음수라는 이유 없이 한 해를 누락하거나 절댓값으로 변경"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "가로·세로 및 단위를 쓰고 차와 곱 모두 확인",
+                    "alternatives": [
+                      "원래 문장 두 조건에 각각 대입"
+                    ],
+                    "errors": [
+                      "방정식만 확인하고 가로 길이나 원조건 검산 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-quadratic-domain-r1",
+                "seed": 20261118,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "7ad6f4c3-7a41-4c33-ba7b-9818fb2041f7",
+        "externalId": "engine-native-desc:m3-quadratic-domain-r1|s20261118|v1",
+        "problemCode": "J30303-A15-004",
+        "grade": "중3",
+        "section": "이차방정식의 활용",
+        "bodySha256": "9b0d07b9108fb9fdfa754886af6d485667dd20b99eb4296b646f3b97a3f1b404",
+        "before": {
+          "familyKey": "native-desc:m3-quadratic-domain-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ab3054d1b1af74ed2fc75106db0937b3c19a3c01e7ee3c1663c813f3eeb8779e",
+          "metadata": {
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "m3-quadratic-domain-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:38.979321Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-quadratic-domain-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "5a404d08c9a823ced63dd3bb3272f2483a5e9e95dedab71b58ec73edacde38e5",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-quadratic-domain-r1",
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-03-03-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c5",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "미지수·방정식·두 해·정의역·원조건 확인을 분리"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "model",
+                    "points": 2,
+                    "expected": "x>0, 가로 x+3, x(x+3)=130를 연결",
+                    "alternatives": [
+                      "가로를 미지수로 놓고 그에 맞는 정의역·식 제시"
+                    ],
+                    "errors": [
+                      "넓이를 길이 합으로 모델링"
+                    ]
+                  },
+                  {
+                    "criterionId": "roots",
+                    "points": 2,
+                    "expected": "두 해 10, -13를 구하고 길이 조건으로 음수 제외",
+                    "alternatives": [
+                      "근의 공식 또는 완전제곱식 사용"
+                    ],
+                    "errors": [
+                      "음수라는 이유 없이 한 해를 누락하거나 절댓값으로 변경"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "가로·세로 및 단위를 쓰고 차와 곱 모두 확인",
+                    "alternatives": [
+                      "원래 문장 두 조건에 각각 대입"
+                    ],
+                    "errors": [
+                      "방정식만 확인하고 가로 길이나 원조건 검산 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-quadratic-domain-r1",
+                "seed": 20261118,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "84f5ca6a-400b-4ec6-a723-c3adffb744c2",
+        "externalId": "engine-native-desc:m3-quadratic-domain-r1|s20261118|v2",
+        "problemCode": "J30303-A15-005",
+        "grade": "중3",
+        "section": "이차방정식의 활용",
+        "bodySha256": "87eb513eeca13d57fb1683189d5aa9738438a3d8614ea77b5c2a018d959f49aa",
+        "before": {
+          "familyKey": "native-desc:m3-quadratic-domain-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ed3f09ff9b4c19cc9c558c5ab60f907bc3477ac257344737c00291a1b6c4dd1c",
+          "metadata": {
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 2,
+                "familyId": "m3-quadratic-domain-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.171578Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "change_relation",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-quadratic-domain-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ba440b74bb6d719a6911fa816b1ad4b5da2f7ddc934c5d4714d42e65846dd030",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "change_relation",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-quadratic-domain-r1",
+            "details": {
+              "typeLabel": "넓이 모델링과 해의 적합성 검토",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-03-03-c1",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c2",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-03-03-c5",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "미지수·방정식·두 해·정의역·원조건 확인을 분리"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "model",
+                    "points": 2,
+                    "expected": "x>0, 가로 x+4, x(x+4)=221를 연결",
+                    "alternatives": [
+                      "가로를 미지수로 놓고 그에 맞는 정의역·식 제시"
+                    ],
+                    "errors": [
+                      "넓이를 길이 합으로 모델링"
+                    ]
+                  },
+                  {
+                    "criterionId": "roots",
+                    "points": 2,
+                    "expected": "두 해 13, -17를 구하고 길이 조건으로 음수 제외",
+                    "alternatives": [
+                      "근의 공식 또는 완전제곱식 사용"
+                    ],
+                    "errors": [
+                      "음수라는 이유 없이 한 해를 누락하거나 절댓값으로 변경"
+                    ]
+                  },
+                  {
+                    "criterionId": "check",
+                    "points": 2,
+                    "expected": "가로·세로 및 단위를 쓰고 차와 곱 모두 확인",
+                    "alternatives": [
+                      "원래 문장 두 조건에 각각 대입"
+                    ],
+                    "errors": [
+                      "방정식만 확인하고 가로 길이나 원조건 검산 생략"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-quadratic-domain-r1",
+                "seed": 20261118,
+                "variant": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "0ecd52b8-ce14-4193-be5f-c045e5964398",
+        "externalId": "engine-native-desc:m3-statistics-shift-spread-r1|s20261018|v0",
+        "problemCode": "J30701-A17-001",
+        "grade": "중3",
+        "section": "대푯값과 산포도",
+        "bodySha256": "f540fc8f3cc371ba1c8c47428624347e17ca1784254ab1d8a7546c71fe3b198a",
+        "before": {
+          "familyKey": "native-desc:m3-statistics-shift-spread-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "25657dfeeaefb5cb1766032ba26f345208c5e5b382b919f1c6eaa27c08275bb4",
+          "metadata": {
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "m3-statistics-shift-spread-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:38.301202Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "data_possibility",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-statistics-shift-spread-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "0d3bda9531161a78b0643caf682935dd9f34901245e3f2e4404733332b284e48",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "data_possibility",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-statistics-shift-spread-r1",
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-07-01-c4",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c6",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c10",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "세 자료의 평균·분산을 비교하고 선택 및 과도한 일반화 반박"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "means",
+                    "points": 2,
+                    "expected": "평균 17, 21, 17 계산",
+                    "alternatives": [
+                      "합÷자료 개수로 각각 계산"
+                    ],
+                    "errors": [
+                      "자료 이동에도 평균이 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "spread",
+                    "points": 2,
+                    "expected": "분산 18, 18, 72와 편차 변화 설명",
+                    "alternatives": [
+                      "각 자료의 제곱합/개수에서 평균제곱을 뺌"
+                    ],
+                    "errors": [
+                      "분산을 표준편차와 혼동하거나 n-1로 나눔"
+                    ]
+                  },
+                  {
+                    "criterionId": "judge",
+                    "points": 2,
+                    "expected": "분산 비교로 A 선택, 원래/A를 반례로 주장을 부정",
+                    "alternatives": [
+                      "평균과 산포도가 다른 특성임을 수치로 설명"
+                    ],
+                    "errors": [
+                      "평균이 큰 A의 분산도 더 크다고 판단"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-statistics-shift-spread-r1",
+                "seed": 20261018,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "afa19b10-104e-4ca7-9863-458fc8d01f3a",
+        "externalId": "engine-native-desc:m3-statistics-shift-spread-r1|s20261018|v1",
+        "problemCode": "J30701-A17-002",
+        "grade": "중3",
+        "section": "대푯값과 산포도",
+        "bodySha256": "00cc54a8e45513597b6b0484a298e4a69d9c222a001af627beffa02b22dd6234",
+        "before": {
+          "familyKey": "native-desc:m3-statistics-shift-spread-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "338cc55075016e1c907396ea01294b967ac2104f434384a8490a795f9d97b131",
+          "metadata": {
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "generation": {
+                "seed": 20261018,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "m3-statistics-shift-spread-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.354855Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "data_possibility",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-statistics-shift-spread-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "4f5d9d0348fad7a6f743c39f91c72c3da3db55c09df74a88983b807184652b13",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "data_possibility",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-statistics-shift-spread-r1",
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-07-01-c4",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c6",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c10",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "세 자료의 평균·분산을 비교하고 선택 및 과도한 일반화 반박"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "means",
+                    "points": 2,
+                    "expected": "평균 13, 18, 13 계산",
+                    "alternatives": [
+                      "합÷자료 개수로 각각 계산"
+                    ],
+                    "errors": [
+                      "자료 이동에도 평균이 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "spread",
+                    "points": 2,
+                    "expected": "분산 5, 5, 20와 편차 변화 설명",
+                    "alternatives": [
+                      "각 자료의 제곱합/개수에서 평균제곱을 뺌"
+                    ],
+                    "errors": [
+                      "분산을 표준편차와 혼동하거나 n-1로 나눔"
+                    ]
+                  },
+                  {
+                    "criterionId": "judge",
+                    "points": 2,
+                    "expected": "분산 비교로 A 선택, 원래/A를 반례로 주장을 부정",
+                    "alternatives": [
+                      "평균과 산포도가 다른 특성임을 수치로 설명"
+                    ],
+                    "errors": [
+                      "평균이 큰 A의 분산도 더 크다고 판단"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-statistics-shift-spread-r1",
+                "seed": 20261018,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "9506968e-4513-4d44-a803-178f8208fd20",
+        "externalId": "engine-native-desc:m3-statistics-shift-spread-r1|s20261118|v0",
+        "problemCode": "J30701-A17-003",
+        "grade": "중3",
+        "section": "대푯값과 산포도",
+        "bodySha256": "51a3cb18074e06d3fb20a53c85b4b3271342f5d4f9e90706dccfa93b17de6d0b",
+        "before": {
+          "familyKey": "native-desc:m3-statistics-shift-spread-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "fcefd7a00d45c4372f19cd5ca798640813209ad6c69e84a80f8c50c5c15e425a",
+          "metadata": {
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 0,
+                "familyId": "m3-statistics-shift-spread-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.171578Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "data_possibility",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-statistics-shift-spread-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "8170e836011facbc9a4706f2ad5de2679f884dced31ad216aeaa383af9bd5361",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "data_possibility",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-statistics-shift-spread-r1",
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-07-01-c4",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c6",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c10",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "세 자료의 평균·분산을 비교하고 선택 및 과도한 일반화 반박"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "means",
+                    "points": 2,
+                    "expected": "평균 12, 15, 12 계산",
+                    "alternatives": [
+                      "합÷자료 개수로 각각 계산"
+                    ],
+                    "errors": [
+                      "자료 이동에도 평균이 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "spread",
+                    "points": 2,
+                    "expected": "분산 2, 2, 8와 편차 변화 설명",
+                    "alternatives": [
+                      "각 자료의 제곱합/개수에서 평균제곱을 뺌"
+                    ],
+                    "errors": [
+                      "분산을 표준편차와 혼동하거나 n-1로 나눔"
+                    ]
+                  },
+                  {
+                    "criterionId": "judge",
+                    "points": 2,
+                    "expected": "분산 비교로 A 선택, 원래/A를 반례로 주장을 부정",
+                    "alternatives": [
+                      "평균과 산포도가 다른 특성임을 수치로 설명"
+                    ],
+                    "errors": [
+                      "평균이 큰 A의 분산도 더 크다고 판단"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-statistics-shift-spread-r1",
+                "seed": 20261118,
+                "variant": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "98880b38-6813-43fa-8eda-b6a04f47e05b",
+        "externalId": "engine-native-desc:m3-statistics-shift-spread-r1|s20261118|v1",
+        "problemCode": "J30701-A17-004",
+        "grade": "중3",
+        "section": "대푯값과 산포도",
+        "bodySha256": "482057e88bad4abff49798e09c18590be303ac3537688d5aebca95102008110b",
+        "before": {
+          "familyKey": "native-desc:m3-statistics-shift-spread-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "8bc0eccc60d4fd11512e04a20e3b497f5c8a452c5d77e7ba4c1b90cb590534af",
+          "metadata": {
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 1,
+                "familyId": "m3-statistics-shift-spread-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.171578Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "data_possibility",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-statistics-shift-spread-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "9869187ed8c05e0ed6d365ac253935c46362f9d2c93fce5d17001e2d3983e349",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "data_possibility",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-statistics-shift-spread-r1",
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-07-01-c4",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c6",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c10",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "세 자료의 평균·분산을 비교하고 선택 및 과도한 일반화 반박"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "means",
+                    "points": 2,
+                    "expected": "평균 17, 19, 17 계산",
+                    "alternatives": [
+                      "합÷자료 개수로 각각 계산"
+                    ],
+                    "errors": [
+                      "자료 이동에도 평균이 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "spread",
+                    "points": 2,
+                    "expected": "분산 5, 5, 20와 편차 변화 설명",
+                    "alternatives": [
+                      "각 자료의 제곱합/개수에서 평균제곱을 뺌"
+                    ],
+                    "errors": [
+                      "분산을 표준편차와 혼동하거나 n-1로 나눔"
+                    ]
+                  },
+                  {
+                    "criterionId": "judge",
+                    "points": 2,
+                    "expected": "분산 비교로 A 선택, 원래/A를 반례로 주장을 부정",
+                    "alternatives": [
+                      "평균과 산포도가 다른 특성임을 수치로 설명"
+                    ],
+                    "errors": [
+                      "평균이 큰 A의 분산도 더 크다고 판단"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-statistics-shift-spread-r1",
+                "seed": 20261118,
+                "variant": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "e0312edb-da42-4bf5-8ce8-cdc261406624",
+        "externalId": "engine-native-desc:m3-statistics-shift-spread-r1|s20261118|v2",
+        "problemCode": "J30701-A17-005",
+        "grade": "중3",
+        "section": "대푯값과 산포도",
+        "bodySha256": "4f6097832e043471dd25681f4b2fcaded3063dc90f52da7d084cb442885c9be5",
+        "before": {
+          "familyKey": "native-desc:m3-statistics-shift-spread-r1",
+          "problemType": "활용",
+          "solutionSource": "none",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "b6402884fa19464afe5c53abf4ca7a695c2fe67e21f1ef91a231a9a8328e2411",
+          "metadata": {
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "generation": {
+                "seed": 20261118,
+                "engine": "legacy-math",
+                "variant": 2,
+                "familyId": "m3-statistics-shift-spread-r1"
+              }
+            },
+            "typeKey": null,
+            "updatedAt": "2026-12-16T08:07:39.535162Z",
+            "provenance": "existing_bank",
+            "abilityDomain": null,
+            "contentDomain": "data_possibility",
+            "schemaVersion": 1
+          }
+        },
+        "after": {
+          "familyKey": "reasoning:reasoning-m3-statistics-shift-spread-r1",
+          "problemType": "서술형",
+          "solutionSource": "original",
+          "actualFormat": "descriptive",
+          "actualFormatVersion": "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+          "actualFormatDigest": "ef4de0c83f7d83eb16ab60a1efc0aa7ce461732abe94dc3eea99e458dc0b6c44",
+          "metadata": {
+            "schemaVersion": 1,
+            "provenance": "engine",
+            "contentDomain": "data_possibility",
+            "abilityDomain": "reasoning",
+            "typeKey": "reasoning-m3-statistics-shift-spread-r1",
+            "details": {
+              "typeLabel": "자료 이동과 퍼짐을 구분하여 선택",
+              "abilityEvidence": "reviewed-reasoning-method",
+              "conceptLinks": [
+                {
+                  "id": "m3-07-01-c4",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c6",
+                  "role": "target"
+                },
+                {
+                  "id": "m3-07-01-c10",
+                  "role": "target"
+                }
+              ],
+              "difficultyBasis": [
+                "세 자료의 평균·분산을 비교하고 선택 및 과도한 일반화 반박"
+              ],
+              "representation": "text",
+              "rubric": {
+                "totalPoints": 6,
+                "criteria": [
+                  {
+                    "criterionId": "means",
+                    "points": 2,
+                    "expected": "평균 19, 24, 19 계산",
+                    "alternatives": [
+                      "합÷자료 개수로 각각 계산"
+                    ],
+                    "errors": [
+                      "자료 이동에도 평균이 같다고 판단"
+                    ]
+                  },
+                  {
+                    "criterionId": "spread",
+                    "points": 2,
+                    "expected": "분산 8, 8, 32와 편차 변화 설명",
+                    "alternatives": [
+                      "각 자료의 제곱합/개수에서 평균제곱을 뺌"
+                    ],
+                    "errors": [
+                      "분산을 표준편차와 혼동하거나 n-1로 나눔"
+                    ]
+                  },
+                  {
+                    "criterionId": "judge",
+                    "points": 2,
+                    "expected": "분산 비교로 A 선택, 원래/A를 반례로 주장을 부정",
+                    "alternatives": [
+                      "평균과 산포도가 다른 특성임을 수치로 설명"
+                    ],
+                    "errors": [
+                      "평균이 큰 A의 분산도 더 크다고 판단"
+                    ]
+                  }
+                ]
+              },
+              "verification": [
+                "independent-solution",
+                "native-rubric"
+              ],
+              "generation": {
+                "engine": "legacy-math",
+                "familyId": "m3-statistics-shift-spread-r1",
+                "seed": 20261118,
+                "variant": 2
+              }
+            }
+          }
+        }
+      }
+    ],
+    "families": [
+      {
+        "unitId": "068bcc39-0927-4f43-a919-24b61ca425f9",
+        "before": "native-desc:m3-factor-error-proof-r1",
+        "after": "reasoning:reasoning-m3-factor-error-proof-r1",
+        "familyCode": "A15",
+        "nextSeq": 6
+      },
+      {
+        "unitId": "0a069c2f-244d-4f9e-832f-3e0f8969ba21",
+        "before": "native-desc:e4-triangle-dual-proof-r1",
+        "after": "reasoning:reasoning-g4-triangle-dual-proof-r1",
+        "familyCode": "A13",
+        "nextSeq": 6
+      },
+      {
+        "unitId": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "before": "native-desc:m3-statistics-shift-spread-r1",
+        "after": "reasoning:reasoning-m3-statistics-shift-spread-r1",
+        "familyCode": "A17",
+        "nextSeq": 6
+      },
+      {
+        "unitId": "5599a8d2-15d4-4160-9a59-741fc9541b64",
+        "before": "native-desc:e4-trapezoid-sufficiency-r1",
+        "after": "reasoning:reasoning-g4-trapezoid-sufficiency-r1",
+        "familyCode": "A14",
+        "nextSeq": 6
+      },
+      {
+        "unitId": "c8d1b160-ffb6-4da1-9c54-a3522ffcf134",
+        "before": "native-desc:e4-equilateral-audit-r1",
+        "after": "reasoning:reasoning-g4-equilateral-audit-r1",
+        "familyCode": "A13",
+        "nextSeq": 6
+      },
+      {
+        "unitId": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "before": "native-desc:m3-quadratic-domain-r1",
+        "after": "reasoning:reasoning-m3-quadratic-domain-r1",
+        "familyCode": "A15",
+        "nextSeq": 6
+      }
+    ]
+  }
+}
