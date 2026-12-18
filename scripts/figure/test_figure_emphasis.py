@@ -68,8 +68,9 @@ class FigureEmphasis(unittest.TestCase):
     def test_omitted_emphasis_keeps_svg_bytes(self):
         svg = render_figure_spec(triangle())
         # 2026-12-09 «높이» 가 정자로 선 뒤의 값(한글 기울임 고침 — test_label_markup_hangul.py).
+        # 2026-12-18 변 이음 — 옛 92ea8691… 에서 끝의 이음 <path> 하나만 더해졌다.
         self.assertEqual(hashlib.sha256(svg.encode()).hexdigest(),
-                         "92ea869185dd1323d9924be40dc0d14428f450439f8bfcdd2faa1021762e8c6d")
+                         "8f0b19dcbe790ad6656fba0e1d70e3b204a5323d79f72812d059332b84669ca1")
 
     def test_invalid_slots_name_the_element_and_allowed_values(self):
         for key, element, value in (("angles", "a", True), ("angles", "a", 0),

@@ -207,7 +207,7 @@ _TAG_ATTRS = {
     "ellipse": _COMMON_ATTRS | {"cx", "cy", "rx", "ry"},
     "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2", "data-figure-emphasis"},
     "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis", "data-figure-tone",
-                             "data-leader"},
+                             "data-leader", "data-figure-role"},
     "polygon": _COMMON_ATTRS | {"points", "data-leader"},
     "polyline": _COMMON_ATTRS | {"points"},
     "rect": _COMMON_ATTRS | {"x", "y", "width", "height", "rx", "ry"},
@@ -620,6 +620,10 @@ def _validate_attr(tag: str, name: str, value: str) -> None:
             raise SvgSecurityError("data-leader is too long")
         if any(char in value for char in "<>&\"'"):
             raise SvgSecurityError("data-leader must not contain markup characters")
+    elif name == "data-figure-role":
+        # v2 변 이음 조각(2026-12-18 «모서리 홈») — 도형 표지를 세는 자리가 빼고 센다.
+        if (tag, value) != ("path", "corner-join"):
+            raise SvgSecurityError("data-figure-role must be corner-join on a path")
     elif name == "data-figure-emphasis":
         if value not in {"1", "2"}:
             raise SvgSecurityError("data-figure-emphasis must be 1 or 2")
