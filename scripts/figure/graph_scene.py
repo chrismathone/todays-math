@@ -21,11 +21,11 @@ CONTRACT = {
         'width': 'optional 240..640 default 520', 'height': 'optional 200..640 default 460',
         'axes': 'optional boolean default true; arrows + x,y labels only, NO automatic ticks or O label',
         'marginRight': 'optional 0..240 pixels added to the right of the canvas for labels beside the plot; the plot scale is unchanged',
-        'curves': 'list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:"inverse",k:number,domain:[xmin,xmax]}; OR {type:"exponential"|"logarithm",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean for all curve types.',
+        'curves': 'list of {coefficients:[a,b,c,...],domain:[xmin,xmax]} for polynomial a*x^n+b*x^(n-1)+...; OR {type:"inverse",k:number,domain:[xmin,xmax]}; OR {type:"exponential"|"logarithm",base:number,domain:[xmin,xmax],amplitude?:1,xScale?:1,xShift?:0,yShift?:0}. Exponential: y=amplitude*base^(xScale*(x-xShift))+yShift. Logarithm: y=amplitude*log_base(xScale*(x-xShift))+yShift. Base must be positive and not 1; amplitude and xScale nonzero; every number finite with absolute value <=10000. Native exp/log domain is required, strictly increasing, wholly inside xRange, wholly valid (log argument >0), and its entire curve must fit yRange; choose visible endpoints explicitly, never cross an asymptote. No automatic clipping, expressions, eval, sampled point substitute or silent omission. Optional dashed:boolean and tone:"gray" (printed mid-gray #777777) for all curve types.',
         'horizontalBands': 'list of {leftCurve:integer,rightCurve:integer,yRange:[ymin,ymax],fill?:"#eeeeee"}. Indexes reference two distinct exponential entries in curves, zero-based, in left-to-right order at every height. The engine analytically inverts their equations and fills the exact curve-bounded horizontal band, with horizontal end edges; no rectangle/polygon approximation supplied by the caller. Both heights must be inside graph yRange and both curve domains must cover the full band. Invalid, crossing, offscreen, degenerate or unsupported boundaries fail. Maximum 100 bands; deterministic bounded sampling is rendering only.',
-        'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean,strokeWidth?:0.8–5 screen units default 1.7}; finite visible segments only',
+        'segments': 'list of {from:[x,y],to:[x,y],dashed?:boolean,arrow?:boolean,strokeWidth?:0.8–5 screen units default 1.7,tone?:"gray"}; finite visible segments only. tone "gray" draws the line in the printed mid-gray (#777777) — for a reference line set apart from the black ones.',
         'polygons': 'list of {points:[[x,y],...],fill?:"#eeeeee",dashed?:boolean,hatch?:"up"|"down"}. Hatch is pale and clipped to the polygon. Up rises left to right, down falls; keep hatched vertices inside the graph ranges.',
-        'circles': 'list of {center:[x,y],radius:number,dashed?:boolean}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points',
+        'circles': 'list of {center:[x,y],radius:number,dashed?:boolean,arc?:[startDeg,endDeg],tone?:"gray",strokeWidth?:0.8–5}; a geometric circle in DATA units (stretches to an ellipse when x/y scales differ) — never use it for printed dots; use points. arc draws only the part from startDeg counter-clockwise to endDeg (degrees in data space, 0 = +x, 90 = +y; e.g. [0,90] is the first-quadrant quarter circle); the span must be between 0 and 360 exclusive. tone "gray" is the printed mid-gray.',
         'points': 'list of {at:[x,y],radius?:pixels 1..6 default 3,open?:boolean,stone?:boolean}; small printed dots at graph points (vertices, endpoints, intersections) in fixed screen pixels, filled black or open (white inside). stone: dark #333333 fill with ink rim that stays dark on the chalkboard (black go stones); not with open',
         'labels': 'list of {at:[x,y],text:string,dx?:pixels,dy?:pixels,size?:pixels,anchor?:"start"|"middle"|"end",muted?:boolean}; only printed labels; math can use $...$ LaTeX and is typeset as vector glyphs. Korean text cannot be typeset: write a label containing Korean as plain text without $ (e.g. "x(초)"). muted lightens secondary labels such as quadrant names in both textbook styles.',
         'axisBreaks': 'list of {at:[x,y],axis?:"x"|"y",size?:pixels 10..24 default 14}; the printed wavy ∿ axis-break mark (물결선) ON an axis line where the axis skips values (e.g. between O and the first tick of a scatter plot whose data start far from 0). at = centre of the mark placed ON that axis line (same y as the x-axis line, same x as the y-axis line); axis = which axis it cuts, default "x"; size = its length along the axis in fixed screen pixels. The engine draws a smooth wave and blanks the axis line under it — never imitate it with short segments or curves',
@@ -66,11 +66,11 @@ CONTRACT['fields']['curves'] += (
 # build_catalog.py 가 둘을 견줘, 여기 있는데 설명에 없는 칸이 있으면 카탈로그를 안 만든다(설명서에만 없는 기능).
 FIELDS = {
     'curves': {'coefficients', 'domain', 'type', 'k', 'dashed', 'base', 'amplitude', 'xScale', 'xShift', 'yShift',
-               'period', 'phase', 'strokeWidth'},
+               'period', 'phase', 'strokeWidth', 'tone'},
     'horizontalBands': {'leftCurve', 'rightCurve', 'yRange', 'fill'},
-    'segments': {'from', 'to', 'dashed', 'arrow', 'strokeWidth'},
+    'segments': {'from', 'to', 'dashed', 'arrow', 'strokeWidth', 'tone'},
     'polygons': {'points', 'fill', 'dashed', 'hatch'},
-    'circles': {'center', 'radius', 'dashed'},
+    'circles': {'center', 'radius', 'dashed', 'arc', 'tone', 'strokeWidth'},
     'points': {'at', 'radius', 'open', 'stone'},
     'labels': {'at', 'text', 'dx', 'dy', 'size', 'anchor', 'muted'},
     'axisBreaks': {'at', 'axis', 'size'},
@@ -164,6 +164,48 @@ def _graph_grid(grid, screen, x_range, y_range):
             lines.append(f'<line x1="{start[0]:.3f}" y1="{start[1]:.3f}" x2="{end[0]:.3f}" y2="{end[1]:.3f}" '
                          f'stroke="{GRID}" stroke-width="{GRID_SW:g}" stroke-opacity="0.56"/>')
     return lines
+
+
+#: 선 · 곡선 · 원의 회색(엔진 9차 2026-12-19) — v2 `_STROKE_TONES["gray"]` 와 같은 값.
+GRAY_TONE = '#777777'
+
+
+def _tone(obj, what):
+    """`tone` 칸 → 잉크 색. 없으면 None(예전 검정 그대로 — 바이트 불변)."""
+    if 'tone' not in obj:
+        return None
+    if obj['tone'] != 'gray':
+        raise ValueError(f'{what}.tone 은 "gray" 만 받습니다.')
+    return GRAY_TONE
+
+
+def _toned(svg, color):
+    """엔진 부품이 낸 한 요소의 선 색을 바꾼다(검정 `#000` · `#111`)."""
+    if color is None:
+        return svg
+    for black in (' stroke="#000"', ' stroke="#111"'):
+        if black in svg:
+            return svg.replace(black, f' stroke="{color}"', 1)
+    raise ValueError('tone 을 걸 선 색이 없습니다.')
+
+
+def _circle_arc(circle, screen, rx, ry):
+    """`circles[].arc` — [시작각, 끝각](데이터 공간 · 반시계 · 도)의 호를 SVG 타원 호로."""
+    arc = circle['arc']
+    if (not isinstance(arc, list) or len(arc) != 2
+            or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in arc)):
+        raise ValueError('circles.arc 는 [시작각, 끝각](도) 입니다.')
+    start, end = float(arc[0]), float(arc[1])
+    span = end - start
+    if not 0 < span < 360:
+        raise ValueError('circles.arc 는 시작각에서 반시계로 0~360도 사이(끝 제외)만 받습니다 — 온 원은 arc 를 빼세요.')
+    cx, cy = circle['center']
+    r = circle['radius']
+    a = screen([cx + r * math.cos(math.radians(start)), cy + r * math.sin(math.radians(start))])
+    b = screen([cx + r * math.cos(math.radians(end)), cy + r * math.sin(math.radians(end))])
+    large = 1 if span > 180 else 0
+    # 화면 y 가 아래로 자라므로 데이터의 반시계 = 화면의 반시계 = sweep 0.
+    return (f'M {a[0]:.3f} {a[1]:.3f} A {rx:.3f} {ry:.3f} 0 {large} 0 {b[0]:.3f} {b[1]:.3f}')
 
 
 def _curve_style(curve):
@@ -371,15 +413,15 @@ def render_graph(spec, *, frame=None):
         analytic = None
         if kind in (*NATIVE_TYPES, 'sine'):
             cls = SineCurve if kind == 'sine' else NativeCurve
-            analytic = cls.parse({k: v for k, v in curve.items() if k != 'strokeWidth'},
+            analytic = cls.parse({k: v for k, v in curve.items() if k not in ('strokeWidth', 'tone')},
                                  (xlo, xhi), (ylo, yhi))
         native.append(analytic)
 
-    def sampled_path(points, fill='none', dashed=False, close=False, dash_offset=0, sw=2):
+    def sampled_path(points, fill='none', dashed=False, close=False, dash_offset=0, sw=2, color='#111'):
         # Short paths stay below the sanitizer's attribute limit. Unlike the
         # legacy curve_path helper, these never discard intermediate samples.
         d = 'M ' + ' L '.join(f'{x:.3f} {y:.3f}' for x, y in points) + (' Z' if close else '')
-        stroke = 'none' if close else '#111'
+        stroke = 'none' if close else color
         dash = f' stroke-dasharray="6 4" stroke-dashoffset="{-dash_offset:.3f}"' if dashed else ''
         out.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw:g}"{dash}/>')
 
@@ -425,11 +467,12 @@ def render_graph(spec, *, frame=None):
             dash_offset = 0
             for start in range(0, len(points) - 1, 64):
                 chunk = points[start:start+65]
-                sampled_path(chunk, dashed=curve.get('dashed', False), dash_offset=dash_offset, sw=width)
+                sampled_path(chunk, dashed=curve.get('dashed', False), dash_offset=dash_offset, sw=width,
+                             color=_tone(curve, 'curves') or '#111')
                 dash_offset += sum(math.hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(chunk, chunk[1:]))
             continue
-        allowed = ({'type', 'k', 'domain', 'dashed', 'strokeWidth'} if curve.get('type') == 'inverse'
-                   else {'type', 'coefficients', 'domain', 'dashed', 'strokeWidth'})
+        allowed = ({'type', 'k', 'domain', 'dashed', 'strokeWidth', 'tone'} if curve.get('type') == 'inverse'
+                   else {'type', 'coefficients', 'domain', 'dashed', 'strokeWidth', 'tone'})
         if set(curve) - allowed:
             raise ValueError('곡선 종류와 맞지 않는 필드가 있습니다.')
         lo,hi=point(curve.get('domain',[xlo,xhi]));lo=max(lo,xlo);hi=min(hi,xhi)
@@ -460,17 +503,32 @@ def render_graph(spec, *, frame=None):
                 points=[];continue
             points.append(screen([x,y]))
         if len(points)>1:runs.append(points)
-        for points in runs:out.append(curve_path(points,w=width,dash='6 4' if curve.get('dashed') else None))
+        for points in runs:out.append(_toned(curve_path(points,w=width,dash='6 4' if curve.get('dashed') else None),_tone(curve,'curves')))
     for segment in items('segments'):
         # strokeWidth(엔진 5차 (J) 2026-12-09, 초4 1-4): 깃대 · 접는 굵은 점선 — 없으면 옛 1.7 그대로.
         sw = segment.get('strokeWidth', 1.7)
         if isinstance(sw, bool) or not isinstance(sw, (int, float)) or not 0.8 <= sw <= 5:
             raise ValueError('segment.strokeWidth must be 0.8–5 screen units.')
+        color = _tone(segment, 'segments')
+        before = len(out)
         line(segment.get('from'),segment.get('to'),segment,sw=sw)
+        if color is not None:
+            out[before] = _toned(out[before], color)
+            for i in range(before + 1, len(out)):
+                out[i] = out[i].replace('fill="#111"', f'fill="{color}"', 1)
     for circle in items('circles'):
         cx,cy=screen(circle.get('center'));r=num(circle.get('radius'))
         if r<=0:raise ValueError('원의 반지름은 양수여야 합니다.')
-        out.append(f'<ellipse cx="{cx:.3f}" cy="{cy:.3f}" rx="{r/(xhi-xlo)*(w-2*pad):.3f}" ry="{r/(yhi-ylo)*(h-2*pad):.3f}" fill="none" stroke="#111" stroke-width="1.7"{style(circle)}/>')
+        rx=r/(xhi-xlo)*(w-2*pad);ry=r/(yhi-ylo)*(h-2*pad)
+        color=_tone(circle,'circles') or '#111'
+        csw=circle.get('strokeWidth',1.7)
+        if isinstance(csw,bool) or not isinstance(csw,(int,float)) or not 0.8<=csw<=5:
+            raise ValueError('circles.strokeWidth 는 0.8~5 입니다.')
+        if 'arc' in circle:
+            d=_circle_arc({'arc':circle['arc'],'center':point(circle.get('center')),'radius':r},screen,rx,ry)
+            out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{csw:g}"{style(circle)}/>')
+        else:
+            out.append(f'<ellipse cx="{cx:.3f}" cy="{cy:.3f}" rx="{rx:.3f}" ry="{ry:.3f}" fill="none" stroke="{color}" stroke-width="{csw:g}"{style(circle)}/>')
     # 축 생략 물결 — 선(축·선분·곡선) **뒤**라 그 자리의 축을 가리고, 점·글자 **앞**이라 그것들은 안 가린다.
     # 굵기는 밑의 축과 같게 — 자동 축(0 위, 1.4) 이면 1.4, 아니면 선분 축(1.7). 다르면 이음매에 턱이 진다.
     for mark in items('axisBreaks'):
