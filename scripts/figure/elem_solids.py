@@ -91,6 +91,18 @@ LEADER_HEAD = (6.0, 2.0)      # 촉 길이 · 반폭(v2 비율 3:1)
 _SIDES = {"left": (-1.0, 0.0), "right": (1.0, 0.0), "above": (0.0, -1.0), "below": (0.0, 1.0)}
 MARK_KEYS = ("measures", "lines")
 
+# 엔진 13차(2026-12-19, b0045 J20706-A46): 라벨 폭을 **조판 폭**으로 잰다.
+# 서버(`withLabelMetrics`)가 TeX 표기가 든 입체 라벨(`\mathrm{O}^{\prime}` 등)을 MathJax 로 재서
+# `label_metrics` 로 넘긴다 — 없으면 날 글자 길이로 재 O′ 하나에 viewBox 가 340 폭으로 부풀었다.
+# 한 그림을 그리는 동안만 쥔다(render_row 가 세우고 걷는다). 주지 않으면 None — 예전 셈 그대로.
+_METRICS = None
+
+
+def _tb(svg):
+    """입체 라벨의 글 상자들 — 받은 조판 치수가 있으면 그것으로(`_text_bboxes` 한 자)."""
+    from elementary import _text_bboxes
+    return _text_bboxes(svg, _METRICS)
+
 
 def _halo(label):
     """글 둘레 종이색 테 — 점선 · 선을 끊고 앉는다(centerLabel 빗금 갈래와 같은 테)."""
@@ -180,9 +192,8 @@ def _gapped_curve(a, b, side, bow, box):
 
 def _leader(text_svg, target, bend):
     from core.figure_scene import leader_curve
-    from elementary import _text_bboxes
 
-    box = _text_bboxes(text_svg)[0][:4]
+    box = _tb(text_svg)[0][:4]
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     stem, heads = leader_curve((cx, cy), target, bend, "end", (box[0] - 1.5, box[1] - 1.5, box[2] + 1.5, box[3] + 1.5),
                                what="leader", head_length=LEADER_HEAD[0], head_half=LEADER_HEAD[1])
@@ -199,8 +210,7 @@ def _below_rims(x, y, text, rims):
 
     엔진 11차(2026-12-19, b0045 J20802-A30): 납작한 밑면은 반지름과 앞 테 사이가 글 높이보다 좁아
     값이 테 위에 앉아 테를 끊었다(바탕색 테로 끊어도 게이트는 닿음으로 잰다). 그때만 테 밖으로."""
-    from elementary import _text_bboxes
-    box = _text_bboxes(_label(x, y, text, size=MEASURE_FS))[0]
+    box = _tb(_label(x, y, text, size=MEASURE_FS))[0]
     x0, x1 = box[0] - 1.0, box[2] + 1.0
     half = 0.4 * MEASURE_FS
     for rim in rims:
@@ -248,8 +258,7 @@ def _solid_marks(spec, anchors, rims=()):
             if {"leaderAt", "bend"} & set(m):
                 raise ValueError(f"{what}: leaderAt and bend belong to label leader.")
             # 곡선 가운데에 앉히되, 글 상자가 잰 선(현)에 닿으면 그만큼 바깥으로 — 선을 글이 덮지 않는다.
-            from elementary import _text_bboxes
-            box = _text_bboxes(_label(0, 0, m["text"], size=MEASURE_FS))[0]
+            box = _tb(_label(0, 0, m["text"], size=MEASURE_FS))[0]
             reach = (box[2] - box[0]) / 2 * abs(normal[0]) + (box[3] - box[1]) / 2 * abs(normal[1]) + 2.0
             lift = max(0.0, reach - bow)
             x, y = middle[0] + normal[0] * lift, middle[1] + normal[1] * lift
@@ -257,7 +266,7 @@ def _solid_marks(spec, anchors, rims=()):
                 y = _below_rims(x, y, m["text"], rims)
             labels.append(_halo(_label(x, y, m["text"], size=MEASURE_FS)))
             if gap:
-                parts[curve_at] = _gapped_curve(a, b, m["side"], bow, _text_bboxes(labels[-1])[0][:4])
+                parts[curve_at] = _gapped_curve(a, b, m["side"], bow, _tb(labels[-1])[0][:4])
         elif how == "leader":
             at = m.get("leaderAt")
             if (not isinstance(at, list) or len(at) != 2
@@ -810,12 +819,26 @@ def _ball(spec, u):
             # 이름이 앞 호에 닿았다(테로 끊어도 게이트는 닿음). 사이에 안 들면 뒤 호 위로 올린다.
             equator = [sec for sec in spec.get("sections", []) if isinstance(sec, dict)
                        and math.isclose(float(sec.get("at", -1)), r, abs_tol=1e-9)]
+            halo = True
             if equator:
-                ry = R * ratio * math.sqrt(max(0.0, 1 - (5 / R) ** 2))
-                if 0.4 * 13 + 2.5 > ry - 1:
-                    y, lifted = -R - ry - 2.5 - 0.42 * 13, True
+                # 엔진 13차(2026-12-19, A46 재검수): 글자 **잉크** 높이(조판 치수 — 없으면 대문자 어림)와
+                # 이름이 차지하는 가로 끝에서의 적도 앞뒤 호 사이를 견준다. 들면 잉크 가운데를 중심 줄에 —
+                # 원본처럼 점 바로 옆 · 테 없이(틈이 있으니 끊을 선이 없다 — 게이트는 테를 글로 잰다). 안 들면 11차대로 올린다.
+                text = spec["centerLabel"]
+                box = _tb(_text(5, 0, text, size=13, weight="400", anchor="start"))[0]
+                ascent, descent = (_METRICS[text][1], _METRICS[text][2]) if _METRICS and text in _METRICS else (0.72, 0.03)
+                half_ink = (ascent + descent) / 2 * 13
+                far = min(box[2], R - 0.5)
+                ry = R * ratio * math.sqrt(max(0.0, 1 - (far / R) ** 2))
+                room = ry - 0.6 - half_ink          # 호 선 굵기 반 · 잉크 반 높이를 뺀 틈
+                if box[2] < R - 2 and room >= 1.5:
+                    # MathJax 가운데 기준선: 기준선 = y + 0.333em · 잉크 = 기준선 − ascent … + descent.
+                    y = -R - 0.333 * 13 + (ascent - descent) / 2 * 13
+                    halo = False   # 잉크가 호에서 1.5px 넘게 떨어진다 — 테가 할 일이 없다
+                else:
+                    y, lifted = -R - R * ratio * math.sqrt(max(0.0, 1 - (5 / R) ** 2)) - 2.5 - 0.42 * 13, True
             label = _text(5, y, spec["centerLabel"], size=13, weight="400", anchor="start")
-            if not lifted:
+            if not lifted and halo:
                 # 올린 이름은 선과 떨어져 테가 필요 없다 — 회색 구 위 테는 게이트가 «다른 잉크»로 잰다.
                 paper = PAINTS.get(spec.get("fill", "none"), "#ffffff")
                 label = label.replace("<text ", f'<text paint-order="stroke" stroke="{paper}" stroke-width="3" '
@@ -1181,7 +1204,7 @@ def _size(spec):
 
 
 def _bounds(body):
-    boxes = [b for b in (_body_bbox(body), _text_extent(body, None)) if b]
+    boxes = [b for b in (_body_bbox(body), _text_extent(body, _METRICS)) if b]
     return min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)
 
 
@@ -1195,8 +1218,21 @@ def _pour_arrow(x1, x2, y1, y2):
     return _path(d, width=1.25) + f'<polygon points="{head}" fill="{INK}"/>'
 
 
-def render_row(spec, *, connector=None, rimGuide=False):
+def render_row(spec, *, connector=None, rimGuide=False, label_metrics=None):
     """Fit all panel bodies, including annotations, at a single physical scale."""
+    global _METRICS
+    if "label_metrics" in spec:
+        from elementary import _validate_label_metrics
+        _validate_label_metrics(spec)
+        label_metrics = spec["label_metrics"] or None
+    held, _METRICS = _METRICS, label_metrics
+    try:
+        return _render_row(spec, connector=connector, rimGuide=rimGuide)
+    finally:
+        _METRICS = held
+
+
+def _render_row(spec, *, connector, rimGuide):
     panels = _tape_list(spec["panels"], "panels", 1, 4)
     # 엔진 5차(2026-12-09, 초6 2-6): 칸 아래 이름 caption · 칸 사이 화살표 connector · 한 칸에 구 쌓기 stack
     if "connector" in spec:
@@ -1297,7 +1333,7 @@ def render_row(spec, *, connector=None, rimGuide=False):
             if "caption" in panel:
                 result.append(_label((a + b) / 2, cap_y, panel["caption"], size=14))
         y_bottom += 30
-    return _svg(x - gap + pad, floor + y_bottom + pad, "".join(stroke + result))
+    return _svg(x - gap + pad, floor + y_bottom + pad, "".join(stroke + result), label_metrics=_METRICS)
 
 
 def _stack_body(panel, size, u):
@@ -1337,8 +1373,11 @@ def render_single(spec):
     view = spec["view"]
     if not isinstance(view, dict) or set(view) & {"kind", "version", "r", "h", "l", "pieces"}:
         raise ValueError("view must be an object of drawing options.")
-    item = {k: v for k, v in spec.items() if k not in ("version", "view")}
-    return render_row({"panels": [{"items": [{**item, **view}]}]})
+    item = {k: v for k, v in spec.items() if k not in ("version", "view", "label_metrics")}
+    row = {"panels": [{"items": [{**item, **view}]}]}
+    if "label_metrics" in spec:  # 엔진 13차 — 서버가 잰 조판 치수(위 `_METRICS`)
+        row["label_metrics"] = spec["label_metrics"]
+    return render_row(row)
 
 
 def round_vessels(spec):

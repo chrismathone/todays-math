@@ -6812,21 +6812,22 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     # `panels` · `width` — 엔진 5차 교과서 꼴 판(2026-12-09, 초6 2-3 gen/stack_2_3.py 를 엔진으로).
     "stackCubes": frozenset({"views", "panels", "width", "floor"}),
     # connector — 칸 사이 화살표(엔진 5차 2026-12-09, 초6 2-6-2)
-    "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels", "connector"}),
-    "netCylinder": frozenset({"pi", "layout", "view"}),
+    # label_metrics — 엔진 13차(2026-12-19): 서버가 잰 TeX 라벨 조판 치수(입체 라벨 폭 · 틀).
+    "solidRow": frozenset({"heightGuides", "maxWidth", "align", "equalPanels", "connector", "label_metrics"}),
+    "netCylinder": frozenset({"pi", "layout", "view", "label_metrics"}),
     "areaPoly": frozenset({"top", "d2"}),
-    "cylinder": frozenset({"view"}),
-    "cone": frozenset({"view"}),
-    "sphere": frozenset({"view"}),
+    "cylinder": frozenset({"view", "label_metrics"}),
+    "cone": frozenset({"view", "label_metrics"}),
+    "sphere": frozenset({"view", "label_metrics"}),
     "prism": frozenset({"net"}),
-    "revolvePlan": frozenset({"gap", "view"}),
+    "revolvePlan": frozenset({"gap", "view", "label_metrics"}),
     "linearGraph": frozenset({"marks", "grid"}),
     # `lines` — 곡선과 겹쳐 그리는 직선(정비례·교점 유형). `linearGraph` 와 같은 문법이다.
     # `marks`·`grid` 도 같다 — 좌표평면 규칙은 **한 벌**이다.
     "curveGraph": frozenset({"lines", "marks", "grid"}),
     # `labels` — 무엇을 적을지. "slant"·"angle"·"radius" 의 부분집합이고 값은 **엔진이 쓴다**
     # (스펙이 글자를 실어 나르면 그림이 r·l 과 다른 말을 할 수 있다). 기본은 슬랜트+중심각.
-    "netCone": frozenset({"labels", "arcEmphasis", "view"}),
+    "netCone": frozenset({"labels", "arcEmphasis", "view", "label_metrics"}),
     # `total` — 도수의 총합. 합과 다르면 **던진다**(그림이 곧 검산).
     # `hidden` — 찢어져 안 보이는 계급 번호. 쓰면 `total` 이 **있어야 한다**.
     # `series2`·`label` — 두 집단 비교. 둘 다 이름이 있어야 한다.

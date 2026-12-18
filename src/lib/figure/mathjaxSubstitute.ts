@@ -97,7 +97,13 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
       kind === "tableStack" ? record.tables : [record],
     );
   else if (includeV2 && record.version === 2) labels = collectLabels(record);
-  else return spec;
+  else if (includeV2 && isSolidLayout(record)) {
+    // 엔진 13차(2026-12-19, b0045 J20706-A46): 입체 라벨은 날 글자 길이로 재 `\mathrm{O}^{\prime}`
+    // 하나에 틀이 340 폭으로 부풀었다. **TeX 표기가 든 라벨만** 조판 폭을 넘긴다 —
+    // 평범한 «O» · «5 cm» 는 넘기지 않아 예전 틀 그대로다(넘기면 높이 셈도 바뀐다).
+    labels = collectSolidTexLabels(record);
+    if (labels.size === 0) return spec;
+  } else return spec;
   const metrics: Record<string, [number, number, number]> = {};
   for (const label of labels) {
     const laid =
@@ -106,6 +112,43 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
   }
   if (Object.keys(metrics).length === 0) return spec;
   return { ...record, label_metrics: metrics };
+}
+
+/** 엔진이 `render_row`(elem_solids) 로 그리는 입체 요청문 — solidRow, 또는 `view` 를 단 한 입체. */
+const SOLID_VIEW_KINDS = new Set([
+  "cylinder",
+  "cone",
+  "sphere",
+  "netCylinder",
+  "netCone",
+  "revolvePlan",
+]);
+
+function isSolidLayout(record: Record<string, unknown>): boolean {
+  if (record.version !== "elem-1") return false;
+  if (record.kind === "solidRow") return true;
+  return (
+    typeof record.kind === "string" &&
+    SOLID_VIEW_KINDS.has(record.kind) &&
+    record.view !== undefined
+  );
+}
+
+/** TeX 표기(`\` `^` `_` `{` `}`)가 든 글 — 날 글자 수가 조판 폭과 크게 다르다. */
+const TEX_MARKUP_RE = /[\\^_{}]/;
+
+function collectSolidTexLabels(
+  value: unknown,
+  into = new Set<string>(),
+  depth = 0,
+): Set<string> {
+  if (depth > 8 || !value || typeof value !== "object") return into;
+  for (const item of Object.values(value as Record<string, unknown>)) {
+    if (typeof item === "string") {
+      if (item.length <= 200 && TEX_MARKUP_RE.test(item)) into.add(item);
+    } else collectSolidTexLabels(item, into, depth + 1);
+  }
+  return into;
 }
 
 function collectBalanceLabels(spec: Record<string, unknown>): Set<string> {

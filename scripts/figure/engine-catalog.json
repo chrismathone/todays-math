@@ -864,6 +864,7 @@
         "connector",
         "equalPanels",
         "heightGuides",
+        "label_metrics",
         "maxWidth"
       ],
       "help": "Shared-scale composition of 1–4 panels, each {title?,items:[{kind,...}]}.\n\nUse cylinder, cone, sphere, cuboid, netCylinder, netCone, revolvePlan or circleRow in items.\nA panel may overlay a sphere and a transparent cylinder with matching dimensions.\nSections, fills and selected dimensions belong to each item. heightGuides links the\ncenters of the top and bottom levels for equal-height solids. align is floor (default)\nor center, equalPanels spaces panel axes evenly, and maxWidth is 240–480.\ncircleRow takes {kind:\"circleRow\",r,gap,fill,coverage}, with 1–6 coverage entries\n\"nearFull\", \"half\" or \"empty\". r and gap share the solids' scale. Filled circles use\nrounded pieces with narrow gaps. fill can be blue, yellow, gray or orange.\nSee the figure-engine guide for the options accepted by each solid type."
@@ -1100,6 +1101,7 @@
         "r"
       ],
       "optional": [
+        "label_metrics",
         "view"
       ],
       "help": "Cylinder. Optional view selects the shared solidRow rendering and its annotations.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: topCenter · bottomCenter · top@각 · bottom@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\n엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 밑면 · 윗면 · 단면 타원의 세로/가로 비(원본이 덜 납작하면) ·\nmeasures `gap: true`(label on 만) — 값 글 상자 둘레에서 곡선을 끊는다(낱말 사이로 점선이 지나가지 않게)."
@@ -1110,6 +1112,7 @@
         "r"
       ],
       "optional": [
+        "label_metrics",
         "view"
       ],
       "help": "Cone. Optional view supports topRadius, removed, sections and selective dimensions.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: apex · center · rim@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\n엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 밑면 · 윗면 · 단면 타원의 세로/가로 비(원본이 덜 납작하면) ·\nmeasures `gap: true`(label on 만) — 값 글 상자 둘레에서 곡선을 끊는다(낱말 사이로 점선이 지나가지 않게)."
@@ -1119,6 +1122,7 @@
         "r"
       ],
       "optional": [
+        "label_metrics",
         "view"
       ],
       "help": "Sphere. Optional view supports sections, center, radius dimensions and a hemisphere.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: center · equator@각 · outline@각(온 구만) — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\nsolidRow 의 구 `centerLabelSide` \"left\"(기본)|\"right\" — 중심 이름을 점 오른쪽에(온 구만).\n엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 적도 · 단면 타원의 세로/가로 비 · measures `gap: true`."
@@ -1143,6 +1147,7 @@
         "r"
       ],
       "optional": [
+        "label_metrics",
         "layout",
         "pi",
         "view"
@@ -1185,6 +1190,7 @@
       ],
       "optional": [
         "gap",
+        "label_metrics",
         "view"
       ],
       "help": "Plan of revolution. Optional view pairs a single profile with its resulting solid."
@@ -1221,6 +1227,7 @@
       ],
       "optional": [
         "arcEmphasis",
+        "label_metrics",
         "labels",
         "view"
       ],
