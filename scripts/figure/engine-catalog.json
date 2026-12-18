@@ -1102,7 +1102,7 @@
       "optional": [
         "view"
       ],
-      "help": "Cylinder. Optional view selects the shared solidRow rendering and its annotations.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: topCenter · bottomCenter · top@각 · bottom@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위)."
+      "help": "Cylinder. Optional view selects the shared solidRow rendering and its annotations.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: topCenter · bottomCenter · top@각 · bottom@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\n엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 밑면 · 윗면 · 단면 타원의 세로/가로 비(원본이 덜 납작하면) ·\nmeasures `gap: true`(label on 만) — 값 글 상자 둘레에서 곡선을 끊는다(낱말 사이로 점선이 지나가지 않게)."
     },
     "cone": {
       "required": [
@@ -1112,7 +1112,7 @@
       "optional": [
         "view"
       ],
-      "help": "Cone. Optional view supports topRadius, removed, sections and selective dimensions.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: apex · center · rim@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위)."
+      "help": "Cone. Optional view supports topRadius, removed, sections and selective dimensions.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: apex · center · rim@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\n엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 밑면 · 윗면 · 단면 타원의 세로/가로 비(원본이 덜 납작하면) ·\nmeasures `gap: true`(label on 만) — 값 글 상자 둘레에서 곡선을 끊는다(낱말 사이로 점선이 지나가지 않게)."
     },
     "sphere": {
       "required": [
@@ -1121,7 +1121,7 @@
       "optional": [
         "view"
       ],
-      "help": "Sphere. Optional view supports sections, center, radius dimensions and a hemisphere.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: center · equator@각 · outline@각(온 구만) — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\nsolidRow 의 구 `centerLabelSide` \"left\"(기본)|\"right\" — 중심 이름을 점 오른쪽에(온 구만)."
+      "help": "Sphere. Optional view supports sections, center, radius dimensions and a hemisphere.\n\n엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·\n`measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,\n`side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` \"on\"(기본 — 값이 곡선 가운데를\n끊고 앉는다) | \"leader\"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).\n점 이름: center · equator@각 · outline@각(온 구만) — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).\nsolidRow 의 구 `centerLabelSide` \"left\"(기본)|\"right\" — 중심 이름을 점 오른쪽에(온 구만).\n엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 적도 · 단면 타원의 세로/가로 비 · measures `gap: true`."
     },
     "netCuboid": {
       "required": [
@@ -1240,13 +1240,14 @@
         "textWeight",
         "tickSize",
         "title",
+        "topTickLabel",
         "total",
         "xLabel",
         "yLabel",
         "yMax",
         "yStep"
       ],
-      "help": "Histogram. 엔진 10차(2026-12-19) 원본 꼴 칸 — 주지 않으면 예전 그대로:\ntextWeight \"bold\"(기본)|\"normal\" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자\n«6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나\n(첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나."
+      "help": "Histogram. 엔진 10차(2026-12-19) 원본 꼴 칸 — 주지 않으면 예전 그대로:\ntextWeight \"bold\"(기본)|\"normal\" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자\n«6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나\n(첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나.\n엔진 12차: topTickLabel false — 맨 위 눈금(yStep 배수로 올린 모눈 끝)에 숫자 · 눈금 표지를 안 단다(원본 꼴)."
     },
     "freqPolygon": {
       "required": [
@@ -1262,13 +1263,14 @@
         "textWeight",
         "tickSize",
         "title",
+        "topTickLabel",
         "total",
         "xLabel",
         "yLabel",
         "yMax",
         "yStep"
       ],
-      "help": "Frequency polygon. 엔진 10차(2026-12-19) 원본 꼴 칸 — 주지 않으면 예전 그대로:\ntextWeight \"bold\"(기본)|\"normal\" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자\n«6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나\n(첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나."
+      "help": "Frequency polygon. 엔진 10차(2026-12-19) 원본 꼴 칸 — 주지 않으면 예전 그대로:\ntextWeight \"bold\"(기본)|\"normal\" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자\n«6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나\n(첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나.\n엔진 12차: topTickLabel false — 맨 위 눈금(yStep 배수로 올린 모눈 끝)에 숫자 · 눈금 표지를 안 단다(원본 꼴)."
     },
     "dotPlot": {
       "required": [

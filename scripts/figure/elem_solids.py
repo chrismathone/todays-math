@@ -26,6 +26,14 @@ def _number(value, name, lo=0.4, hi=80):
     return float(value)
 
 
+def _rim_ratio(spec):
+    """엔진 12차(2026-12-19, b0045 J10706-A74 · A76 · J20706-A32 · A57 · A64): 둥근 테(밑면 · 윗면 · 적도 · 단면)
+    타원의 세로/가로 비. 주지 않으면 0.15(예전 그대로) — 원본이 덜 납작하면(0.25~0.4) 그 비를 준다."""
+    if "rimRatio" not in spec:
+        return ROUND_RATIO
+    return _number(spec["rimRatio"], "rimRatio", 0.1, 0.45)
+
+
 def _flag(spec, key):
     value = spec.get(key, False)
     if not isinstance(value, bool):
@@ -132,6 +140,44 @@ def _measure_curve(a, b, side, bow):
             f'stroke-dasharray="{MEASURE_DASH}"/>'), middle, (nx, ny)
 
 
+def _gapped_curve(a, b, side, bow, box):
+    """엔진 12차(2026-12-19, b0045 J20801-A61): `gap: true` — 값 글 상자(+2px) 안을 지나는 곡선 토막을 지운다.
+    바탕 테는 글자 둘레만 덮어 낱말 사이(«17 · cm») 틈으로 점선 한 토막이 보였다. 곡선 식은 `_measure_curve` 와 같다."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(dx, dy)
+    nx, ny = -dy / length, dx / length
+    sx, sy = _SIDES[side]
+    if nx * sx + ny * sy < 0:
+        nx, ny = -nx, -ny
+    c = ((a[0] + b[0]) / 2 + 2 * bow * nx, (a[1] + b[1]) / 2 + 2 * bow * ny)
+    x0, y0, x1, y1 = box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2
+
+    def at(t):
+        u = 1 - t
+        return (u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1])
+
+    def piece(t0, t1):
+        # [t0, t1] 토막의 2차 곡선 제어점(드 카스텔조) — 같은 곡선 위를 그대로 따른다.
+        p0, p1 = at(t0), at(t1)
+        q = ((1 - t0) * ((1 - t1) * a[0] + t1 * c[0]) + t0 * ((1 - t1) * c[0] + t1 * b[0]),
+             (1 - t0) * ((1 - t1) * a[1] + t1 * c[1]) + t0 * ((1 - t1) * c[1] + t1 * b[1]))
+        return f"M {_pt(p0)} Q {_pt(q)} {_pt(p1)}"
+
+    steps = 400
+    inside = [x0 <= at(i / steps)[0] <= x1 and y0 <= at(i / steps)[1] <= y1 for i in range(steps + 1)]
+    runs, start = [], None
+    for i, hit in enumerate(inside):
+        if not hit and start is None:
+            start = i
+        if (hit or i == steps) and start is not None:
+            end = i if not hit else i - 1
+            if end > start:
+                runs.append(piece(start / steps, end / steps))
+            start = None
+    return (f'<path d="{" ".join(runs)}" fill="none" stroke="{INK}" stroke-width="{_n(MEASURE_SW)}" '
+            f'stroke-dasharray="{MEASURE_DASH}"/>')
+
+
 def _leader(text_svg, target, bend):
     from core.figure_scene import leader_curve
     from elementary import _text_bboxes
@@ -181,7 +227,7 @@ def _solid_marks(spec, anchors, rims=()):
     labels = []
     for i, m in enumerate(_tape_list(spec.get("measures", []), "measures", 0, 6)):
         what = f"measures[{i}]"
-        _tape_object(m, what, {"from", "to", "text", "side"}, {"bow", "label", "leaderAt", "bend"})
+        _tape_object(m, what, {"from", "to", "text", "side"}, {"bow", "label", "leaderAt", "bend", "gap"})
         a = _anchor_point(anchors, m["from"], f"{what}.from")
         b = _anchor_point(anchors, m["to"], f"{what}.to")
         if m["side"] not in _SIDES:
@@ -192,8 +238,12 @@ def _solid_marks(spec, anchors, rims=()):
         bow = m.get("bow", max(5.0, min(16.0, 0.16 * length)))
         bow = _number(bow, f"{what}.bow", 2, 60)
         curve, middle, normal = _measure_curve(a, b, m["side"], bow)
+        curve_at = len(parts)
         parts.append(curve)
         how = m.get("label", "on")
+        gap = _flag(m, "gap")
+        if gap and how != "on":
+            raise ValueError(f"{what}.gap belongs to label on.")
         if how == "on":
             if {"leaderAt", "bend"} & set(m):
                 raise ValueError(f"{what}: leaderAt and bend belong to label leader.")
@@ -206,6 +256,8 @@ def _solid_marks(spec, anchors, rims=()):
             if rims:
                 y = _below_rims(x, y, m["text"], rims)
             labels.append(_halo(_label(x, y, m["text"], size=MEASURE_FS)))
+            if gap:
+                parts[curve_at] = _gapped_curve(a, b, m["side"], bow, _text_bboxes(labels[-1])[0][:4])
         elif how == "leader":
             at = m.get("leaderAt")
             if (not isinstance(at, list) or len(at) != 2
@@ -352,7 +404,7 @@ def _point_label(at, text, toward, gap=11.0):
 
 
 def _tangent(lower, upper):
-    slope = ROUND_RATIO * (upper.r - lower.r) / (lower.y - upper.y)
+    slope = lower.ratio * (upper.r - lower.r) / (lower.y - upper.y)
     if abs(slope) >= 1:
         raise ValueError("The height is too short to separate the rounded solid's rims in this view.")
     return math.degrees(math.asin(slope))
@@ -406,7 +458,7 @@ def _axis(top, floor=0):
             + _label(0, top - 22, "$l$"))
 
 
-def _sections(spec, u, h, radius_at, *, sphere=False):
+def _sections(spec, u, h, radius_at, *, sphere=False, ratio=ROUND_RATIO):
     parts = []
     for i, section in enumerate(_tape_list(spec.get("sections", []), "sections", 0, 4)):
         _tape_object(section, f"sections[{i}]", {"at"}, {"radius", "fill", "full"})
@@ -416,8 +468,8 @@ def _sections(spec, u, h, radius_at, *, sphere=False):
             raise ValueError("A section must have positive radius.")
         if "radius" in section and not math.isclose(r, _number(section["radius"], "section.radius"), abs_tol=1e-7):
             raise ValueError("section.radius must match the solid at its given height.")
-        y = (-(h / 2) - (at - h / 2) * math.sqrt(1 - ROUND_RATIO**2)) if sphere else -at
-        rim = Rim(r * u, y * u)
+        y = (-(h / 2) - (at - h / 2) * math.sqrt(1 - ratio**2)) if sphere else -at
+        rim = Rim(r * u, y * u, ratio)
         parts.append(_path(rim.disk(), width=0, fill=section.get("fill", "none")))
         parts.append(rim.outline(full=_flag(section, "full"), width=1.05))
     return "".join(parts)
@@ -469,7 +521,7 @@ def _round(spec, u):
                  "radiusLabel", "cutDimensions",
                  # 엔진 5차(2026-12-09, 초6 2-6): 빗금 면 · 면 이름표 · 높이 화살표 · 통 · 원뿔 선 긋기 · 점 이름
                  "hatchFaces", "faceLabels", "heightArrows", "bulge", "rulings", "surface", "points",
-                 "generators", "radiusTo", *MARK_KEYS})
+                 "generators", "radiusTo", "rimRatio", *MARK_KEYS})
     polar = kind == "cone"
     r, h = (_number(spec[key], key) for key in ("r", "h"))
     # 위가 넓은 뿔대(컵) — topRadius 가 밑면보다 크면 위로 벌어진다(잘라 낸 원뿔과 함께 쓰지 않는다).
@@ -480,6 +532,7 @@ def _round(spec, u):
         raise ValueError("bulge and heightArrows are cylinder options.")
     if not polar and ({"rulings", "surface", "points", "generators", "radiusTo"} & set(spec)):
         raise ValueError("rulings, surface, points, generators and radiusTo are cone options.")
+    ratio = _rim_ratio(spec)
     if "bulge" in spec:
         return _barrel(spec, u, r, h)
     if polar and "surface" in spec and not _flag(spec, "surface"):
@@ -496,7 +549,7 @@ def _round(spec, u):
     if removed:
         allowed += ["topRadius", "fullHeight", "cutHeight", "fullSlant", "cutSlant"]
     dims = _choices(spec.get("dimensions", []), allowed, "dimensions")
-    lower, upper = Rim(r * u, 0), Rim(r2 * u, -h * u)
+    lower, upper = Rim(r * u, 0, ratio), Rim(r2 * u, -h * u, ratio)
     section_shade, section_outline = "", ""
     if "axialAngle" in spec and "axialFill" not in spec:
         raise ValueError("axialAngle requires axialFill.")
@@ -512,14 +565,14 @@ def _round(spec, u):
         hatch_d += _hatch_ellipse(0, upper.y, upper.r, upper.r * upper.ratio)
     parts = [hatch_d + _shell(lower, upper, fill=spec.get("fill", "none"), topFill=spec.get("topFill", "none"),
                     width=0.95 if _flag(spec, "thin") else SOLID_SW, hidden_top=removed, under_edges=section_shade)]
-    parts.append(_sections(spec, u, h, lambda at: r + (r2 - r) * at / h))
+    parts.append(_sections(spec, u, h, lambda at: r + (r2 - r) * at / h, ratio=ratio))
     parts.append(section_outline)
     top = upper.y
     if removed:
         full = h * r / (r - r2)
         top = -u * full
         tip = (0, top)
-        tangent = _tangent(upper, Rim(0, top))
+        tangent = _tangent(upper, Rim(0, top, ratio))
         for t in (tangent, 180 - tangent):
             parts.append(_path("M " + _pt(tip) + " L " + _pt(upper.point(t)), width=0.9, ghost=True))
         measures = [("fullHeight", lower, full, 33), ("cutHeight", upper, full - h, 13),
@@ -706,11 +759,12 @@ def _ball(spec, u):
     _tape_object(spec, kind, {"kind", "r"}, {"hemisphere", "fill", "topFill", "sections", "dimensions",
                  "center", "centerLabel", "axis", "radiusLabel",
                  # 엔진 5차(2026-12-09, 초6 2-6-4): 겉면 · 자른 면 둘레 점과 중심에서 긋는 선 · 자른 면 빗금
-                 "rimPoints", "radii", "hatchFaces", "centerLabelSide", *MARK_KEYS})
+                 "rimPoints", "radii", "hatchFaces", "centerLabelSide", "rimRatio", *MARK_KEYS})
     r = _number(spec["r"], "r")
     half = _flag(spec, "hemisphere")
     h, R = (r if half else 2 * r), r * u
-    rim = Rim(R, -R)
+    ratio = _rim_ratio(spec)
+    rim = Rim(R, -R, ratio)
     fill = spec.get("fill", "none")
     parts = []
     if half:
@@ -729,7 +783,8 @@ def _ball(spec, u):
         if fill != "none":
             parts.append(_path(Rim(R, -R, 1).disk(), width=0, fill=fill))
         parts.append(_circle(0, -R, R))
-        parts.append(_sections(spec, u, h, lambda at: math.sqrt(max(0, r * r - (at - r)**2)), sphere=True))
+        parts.append(_sections(spec, u, h, lambda at: math.sqrt(max(0, r * r - (at - r)**2)), sphere=True,
+                               ratio=ratio))
     if _flag(spec, "axis"):
         parts.append(_axis(-h * u))
     center = _flag(spec, "center")
@@ -756,7 +811,7 @@ def _ball(spec, u):
             equator = [sec for sec in spec.get("sections", []) if isinstance(sec, dict)
                        and math.isclose(float(sec.get("at", -1)), r, abs_tol=1e-9)]
             if equator:
-                ry = R * ROUND_RATIO * math.sqrt(max(0.0, 1 - (5 / R) ** 2))
+                ry = R * ratio * math.sqrt(max(0.0, 1 - (5 / R) ** 2))
                 if 0.4 * 13 + 2.5 > ry - 1:
                     y, lifted = -R - ry - 2.5 - 0.42 * 13, True
             label = _text(5, y, spec["centerLabel"], size=13, weight="400", anchor="start")
