@@ -92,8 +92,10 @@ class SphereRightName(unittest.TestCase):
     def test_name_that_fits_stays_between_the_arcs(self):
         cy, ry, label = equator_and_label(render_elementary(sphere_row(3)))   # 혼자면 크게 — 적도 사이에 든다
         self.assertGreater(ry, 9)
-        self.assertAlmostEqual(float(label["y"]), cy + 1, places=2)   # 10차 자리 그대로
-        self.assertEqual(label.get("stroke"), "#eeeeee")
+        # 엔진 13차: 잉크 가운데(MathJax 기준선 y+0.333em · 대문자 어림 0.72/0.03 em)가 중심 줄 — 점 바로 옆.
+        # 잉크가 호에서 1.5px 넘게 떨어지니 테 없음(10 · 11차는 y = 중심+1 · 회색 테 — 이 갈래는 A46 하나뿐이었다).
+        self.assertAlmostEqual(float(label["y"]) + 0.333 * 13 - (0.72 - 0.03) / 2 * 13, cy, delta=0.01)
+        self.assertNotIn("stroke", label)
 
 
 class FlatBaseMeasure(unittest.TestCase):
