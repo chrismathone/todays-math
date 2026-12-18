@@ -632,9 +632,20 @@ def _validate_dash(value: Any, what: str) -> None:
             "positive length")
 
 
-#: 바깥 모서리 이음의 miter 상한 — 꼭짓점에서 꼭지까지가 반 굵기의 이 배를 넘으면
-#: (안쪽 각 약 29° 미만) 둥근 이음.  SVG 기본 stroke-miterlimit 4 와 같은 비.
-_CORNER_MITER_LIMIT = 4.0
+#: 바깥 모서리 이음의 두 꼴을 가르는 안쪽 각(2026-12-18 리드 결정 — 예각 miter 끝이 꼭짓점
+#: 라벨 세리프에 닿았다: b0009 J10507-A70 «D» · b0016 J20502-A41 «A» 등 0em 다섯 장).
+#:   · 이 각 이상(직각 · 둔각): miter 를 **이등분선 방향 반 굵기 H 에서 평평하게** 자른다 — 모서리가
+#:     각져 보이고(직각 꼭지 1.414H → H) 홈은 메워진다.
+#:   · 이 각 미만(예각): **순수 bevel**(두 butt 바깥 모서리 c1–c2 를 잇는 현) — 이음 잉크가
+#:     옛 잉크(두 butt 선의 볼록 껍질) 안이라 라벨과의 틈이 이음 전과 같다.
+#: 경계를 «(B) 의 잘린 끝이 옛 볼록 껍질 밖으로 나가기 시작하는 각»으로 잡으려 했으나 그 각은 없다 —
+#: 이등분선 위 옛 잉크의 끝은 현 c1–c2(꼭짓점에서 H·sin(θ/2))이고 H 에서 자른 끝은 늘 그 밖이다
+#: (θ < 180°). 그래서 리드 결정의 «직각 · 둔각은 (B), 예각은 (A)» 그대로 90° 로 둔다. 90° 에서
+#: (B) 가 옛 현보다 이등분선 쪽으로 더 나가는 길이는 (1 − sin 45°)·H = 0.29H(≈ 0.28 단위 ·
+#: 기본 라벨 0.017em)이고, 60° 면 0.5H · 30° 면 0.74H 로 빨리 는다.
+_CORNER_BEVEL_BELOW = math.pi / 2.0
+#: 직각을 직각으로 읽는 여유 — 스캔 요청문의 좌표가 소수로 반올림돼 89.99° 로 나오는 직각.
+_CORNER_RIGHT_SLACK = math.radians(0.5)
 
 
 def _fmt(value: float) -> str:
@@ -2425,8 +2436,9 @@ class FigureScene:
         변은 끝이 butt 인 ``<line>`` 하나씩이라, 두 변이 한 꼭짓점에서 만나면
         바깥 모서리에 반 굵기만큼 홈이 난다.  선분은 그대로 두고(끝점 · 길이 ·
         다른 도구의 ``<line>`` 읽기가 안 바뀐다) 꼭짓점마다 **바깥 쪽 틈**만
-        miter 꼴 조각으로 메운다.  miter 가 굵기 반의 ``_CORNER_MITER_LIMIT`` 배를
-        넘는 뾰족한 각은 꼭지가 튀지 않게 둥근 이음(반지름 = 반 굵기)으로 바꾼다.
+        조각으로 메운다.  조각은 꼭짓점 밖으로 반 굵기(H)를 넘어 나가지 않는다
+        (``_CORNER_BEVEL_BELOW`` — 직각 · 둔각은 miter 를 이등분선 방향 H 에서 평평하게
+        자르고, 예각은 c1–c2 순수 bevel).  뾰족한 miter 끝이 꼭짓점 라벨에 닿지 않게.
 
         조각을 다는 곳 — 같은 색 · 실선 · 그 끝에 화살촉 없는 변이 둘 이상
         끝나는 꼭짓점에서, 방향을 돌려 세웠을 때 180° 를 넘는 틈(바깥)을
@@ -2434,7 +2446,7 @@ class FigureScene:
         이루는 두 변(틈 = 180°)과 외톨이 끝은 건드리지 않는다.
 
         출력은 색마다 ``<path>`` 하나 — ``<svg>`` 바로 아래, 문서 **맨 끝**에 둔다.
-        경로는 암묵 lineto(``M x y x y … Z``)와 호(``A``)로만 쓴다.  지면 · 채택
+        경로는 암묵 lineto(``M x y x y … Z``)로만 쓴다(호 ``A`` · 곡선 없음).  지면 · 채택
         검사가 «첫 ``<path>``» · «``svg > g > path`` = 직각 표지» · «채운
         ``<circle>`` = 점» · «``M … L … L …`` = 꺾인 표지»로 읽으므로 그 어느
         것과도 섞이지 않게 하려는 것이다.
@@ -2486,21 +2498,32 @@ class FigureScene:
                     rx, ry = c2[0] - c1[0], c2[1] - c1[1]
                     t = (rx * (-u2[1]) - ry * (-u2[0])) / det
                     tip = (c1[0] + t * u1[0], c1[1] + t * u1[1])
-                limit = _CORNER_MITER_LIMIT * max(h1, h2)
-                if tip is None or math.hypot(tip[0] - vx, tip[1] - vy) > limit:
-                    r = min(h1, h2)
-                    cx, cy = vx + tx, vy + ty
-                    # 원은 베지어 넷으로 — 호(``A``)는 각 표시로 읽힌다.
-                    k = 0.5523 * r
-                    q = ((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0))
-                    curve = [f'M {_fmt(cx + r)} {_fmt(cy)}']
-                    for (x0, y0), (x1, y1) in zip(q, q[1:]):
-                        curve.append(
-                            f'C {_fmt(cx + x0 - k * (y0 / r))} {_fmt(cy + y0 + k * (x0 / r))} '
-                            f'{_fmt(cx + x1 + k * (y1 / r))} {_fmt(cy + y1 - k * (x1 / r))} '
-                            f'{_fmt(cx + x1)} {_fmt(cy + y1)}')
-                    by_paint.setdefault(p1, []).append(" ".join(curve) + " Z")
-                    continue
+                if tip is None or theta < _CORNER_BEVEL_BELOW - _CORNER_RIGHT_SLACK:
+                    # 예각 — 순수 bevel(현 c1–c2). 옛 잉크의 볼록 껍질 안.
+                    corner: tuple[tuple[float, float], ...] = (c1, c2)
+                else:
+                    # 직각 · 둔각 — 바깥 이등분선 b 위로 H 를 넘는 끝을 평평하게 자른다.
+                    mid = a1 + gap / 2.0
+                    b = (math.cos(mid), math.sin(mid))
+                    cap = max(h1, h2)
+                    reach = (tip[0] - vx) * b[0] + (tip[1] - vy) * b[1]
+                    if reach <= cap + 1e-9:
+                        corner = (c1, tip, c2)
+                    else:
+                        # c_i − s·u_i 의 이등분선 위 자리가 cap 이 되는 s (−u_i·b = cos(θ/2) > 0).
+                        rate = math.cos(theta / 2.0)
+                        cut = []
+                        for (cx_, cy_), (ux_, uy_) in ((c1, u1), (c2, u2)):
+                            proj = (cx_ - vx) * b[0] + (cy_ - vy) * b[1]
+                            step = max(0.0, (cap - proj) / rate)
+                            cut.append((cx_ - ux_ * step, cy_ - uy_ * step))
+                        corner = (c1, cut[0], cut[1], c2)
+                    # 굵기가 다른 두 변이 거의 한 직선(θ ≈ 180°)으로 만나면 두 바깥 가장자리가 거의
+                    # 평행이라 miter 꼭지 · 자름 점이 멀리 달아난다(b0010 J10602-A31 — 1.9 · 1.1 변이
+                    # 179.99° 로 만나 (−7368, 4394) 까지 뻗었다). 직각 miter 꼭지(√2·H)보다 멀면 bevel.
+                    if any(math.hypot(x - vx, y - vy) > math.sqrt(2.0) * cap + 1e-9
+                           for x, y in corner):
+                        corner = (c1, c2)
                 # 조각은 두 변 안으로 반 굵기만큼 물려 둔다 — 맞닿기만 하면
                 # 래스터에서 이음매에 안티앨리어싱 실금이 남는다.
                 e1, e2 = min(h1, l1 / 2.0), min(h2, l2 / 2.0)
@@ -2510,7 +2533,7 @@ class FigureScene:
                 o2 = (c2[0] + u2[0] * e2, c2[1] + u2[1] * e2)
                 by_paint.setdefault(p1, []).append(
                     'M ' + ' '.join(f'{_fmt(x + tx)} {_fmt(y + ty)}'
-                                    for x, y in (in1, o1, c1, tip, c2, o2, in2)) + ' Z')
+                                    for x, y in (in1, o1, *corner, o2, in2)) + ' Z')
         return [f'<path d="{" ".join(by_paint[paint])}" fill="{paint}" stroke="none" data-figure-role="corner-join"/>'
                 for paint in sorted(by_paint)]
 
