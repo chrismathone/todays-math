@@ -1,0 +1,27 @@
+<svg viewBox="0 0 150.034 138.83" xmlns="http://www.w3.org/2000/svg">
+  <rect width="150.034" height="138.83" fill="#ffffff" />
+  <g>
+    <path d="M 28.671 110.73 L 43.259 110.73 A 14.587 14.587 0 0 0 35.852 98.032 L 28.671 110.73 Z" fill="#d9d9d9" stroke="none" data-region="sb" />
+    <path d="M 121.245 110.73 L 113.998 98.07 A 14.587 14.587 0 0 0 106.658 110.73 L 121.245 110.73 Z" fill="#d9d9d9" stroke="none" data-region="sc" />
+  </g>
+  <g>
+    <line x1="74.678" y1="29.377" x2="28.671" y2="110.73" stroke="#111111" stroke-width="1.9" />
+    <line x1="74.678" y1="29.377" x2="121.245" y2="110.73" stroke="#111111" stroke-width="1.9" />
+    <line x1="28.671" y1="110.73" x2="74.678" y2="110.73" stroke="#111111" stroke-width="1.9" />
+    <line x1="74.678" y1="110.73" x2="121.245" y2="110.73" stroke="#111111" stroke-width="1.9" />
+    <line x1="74.678" y1="29.377" x2="74.678" y2="110.73" stroke="#111111" stroke-width="1.9" />
+    <path d="M 43.259 110.73 A 14.587 14.587 0 0 0 35.852 98.032" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 113.998 98.07 A 14.587 14.587 0 0 0 106.658 110.73" fill="none" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <circle cx="70.189" cy="45.086" r="2.1" fill="#111111" />
+    <circle cx="79.166" cy="45.086" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    <g data-label="A" data-anchor="middle" data-x="74.678" data-y="24.029" data-base="24.029" data-px="74.678" data-py="29.377" data-fs="16.800" data-w="12.600" data-a="12.029" data-d="0.000" transform="translate(68.378 24.029) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="41" d="M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z"></path></g></g></g></g></g>
+    <g data-label="B" data-anchor="middle" data-x="17.947" data-y="116.106" data-base="116.106" data-px="28.671" data-py="110.730" data-fs="16.800" data-w="11.894" data-a="11.474" data-d="0.000" transform="translate(12.000 116.106) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="42" d="M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z"></path></g></g></g></g></g>
+    <g data-label="C" data-anchor="middle" data-x="131.969" data-y="116.106" data-base="116.106" data-px="121.245" data-py="110.730" data-fs="16.800" data-w="12.130" data-a="11.844" data-d="0.353" transform="translate(125.904 116.106) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="43" d="M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z"></path></g></g></g></g></g>
+    <g data-label="D" data-anchor="middle" data-x="74.678" data-y="126.830" data-base="126.830" data-px="74.678" data-py="110.730" data-fs="16.800" data-w="12.835" data-a="11.474" data-d="0.000" transform="translate(68.260 126.830) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="44" d="M130 622Q123 629 119 631T103 634T60 637H27V683H228Q399 682 419 682T461 676Q504 667 546 641T626 573T685 470T708 336Q708 210 634 116T442 3Q429 1 228 0H27V46H60Q102 47 111 49T130 61V622ZM593 338Q593 439 571 501T493 602Q439 637 355 637H322H294Q238 637 234 628Q231 624 231 344Q231 62 232 59Q233 49 248 48T339 46H350Q456 46 515 95Q561 133 577 191T593 338Z"></path></g></g></g></g></g>
+  </g>
+  <path d="M 29.621 110.73 29.621 111.68 28.671 111.68 27.844 110.262 28.312 109.435 29.139 109.903 Z M 74.21 30.204 73.383 29.736 73.851 28.909 75.502 28.905 75.974 29.729 75.15 30.201 Z M 120.773 109.905 121.598 109.433 122.07 110.258 121.245 111.68 120.295 111.68 120.295 110.73 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>

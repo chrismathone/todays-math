@@ -1,0 +1,43 @@
+<svg viewBox="0 0 320.158 305.9" xmlns="http://www.w3.org/2000/svg">
+  <rect width="320.158" height="305.9" fill="#ffffff" />
+  <g>
+    <line x1="12.95" y1="12.95" x2="12.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="12.95" x2="292.95" y2="12.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="40.95" y1="12.95" x2="40.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="40.95" x2="292.95" y2="40.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="68.95" y1="12.95" x2="68.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="68.95" x2="292.95" y2="68.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="96.95" y1="12.95" x2="96.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="96.95" x2="292.95" y2="96.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="124.95" y1="12.95" x2="124.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="124.95" x2="292.95" y2="124.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="152.95" y1="12.95" x2="152.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="152.95" x2="292.95" y2="152.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="180.95" y1="12.95" x2="180.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="208.95" y1="12.95" x2="208.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="208.95" x2="292.95" y2="208.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="236.95" y1="12.95" x2="236.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="236.95" x2="292.95" y2="236.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="264.95" y1="12.95" x2="264.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="264.95" x2="292.95" y2="264.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="292.95" y1="12.95" x2="292.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="292.95" x2="292.95" y2="292.95" stroke="#111111" stroke-width="0.6" />
+    <line x1="12.95" y1="180.95" x2="292.95" y2="180.95" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <circle cx="68.95" cy="124.95" r="2.1" fill="#111111" />
+    <circle cx="124.95" cy="68.95" r="2.1" fill="#111111" />
+    <circle cx="208.95" cy="96.95" r="2.1" fill="#111111" />
+    <circle cx="152.95" cy="208.95" r="2.1" fill="#111111" />
+    <circle cx="236.95" cy="236.95" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    <g data-label="A" data-anchor="middle" data-x="55.950" data-y="119.326" data-base="119.326" data-px="68.950" data-py="124.950" data-fs="16.800" data-w="12.600" data-a="12.029" data-d="0.000" transform="translate(49.650 119.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="41" d="M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z"></path></g></g></g></g></g>
+    <g data-label="B" data-anchor="middle" data-x="111.950" data-y="63.326" data-base="63.326" data-px="124.950" data-py="68.950" data-fs="16.800" data-w="11.894" data-a="11.474" data-d="0.000" transform="translate(106.003 63.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="42" d="M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z"></path></g></g></g></g></g>
+    <g data-label="C" data-anchor="middle" data-x="195.950" data-y="91.326" data-base="91.326" data-px="208.950" data-py="96.950" data-fs="16.800" data-w="12.130" data-a="11.844" data-d="0.353" transform="translate(189.885 91.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="43" d="M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z"></path></g></g></g></g></g>
+    <g data-label="D" data-anchor="middle" data-x="139.950" data-y="227.326" data-base="227.326" data-px="152.950" data-py="208.950" data-fs="16.800" data-w="12.835" data-a="11.474" data-d="0.000" transform="translate(133.532 227.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="44" d="M130 622Q123 629 119 631T103 634T60 637H27V683H228Q399 682 419 682T461 676Q504 667 546 641T626 573T685 470T708 336Q708 210 634 116T442 3Q429 1 228 0H27V46H60Q102 47 111 49T130 61V622ZM593 338Q593 439 571 501T493 602Q439 637 355 637H322H294Q238 637 234 628Q231 624 231 344Q231 62 232 59Q233 49 248 48T339 46H350Q456 46 515 95Q561 133 577 191T593 338Z"></path></g></g></g></g></g>
+    <g data-label="E" data-anchor="middle" data-x="223.950" data-y="255.326" data-base="255.326" data-px="236.950" data-py="236.950" data-fs="16.800" data-w="11.441" data-a="11.424" data-d="0.000" transform="translate(218.230 255.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="45" d="M128 619Q121 626 117 628T101 631T58 634H25V680H597V676Q599 670 611 560T625 444V440H585V444Q584 447 582 465Q578 500 570 526T553 571T528 601T498 619T457 629T411 633T353 634Q266 634 251 633T233 622Q233 622 233 621Q232 619 232 497V376H286Q359 378 377 385Q413 401 416 469Q416 471 416 473V493H456V213H416V233Q415 268 408 288T383 317T349 328T297 330Q290 330 286 330H232V196V114Q232 57 237 52Q243 47 289 47H340H391Q428 47 452 50T505 62T552 92T584 146Q594 172 599 200T607 247T612 270V273H652V270Q651 267 632 137T610 3V0H25V46H58Q100 47 109 49T128 61V619Z"></path></g></g></g></g></g>
+    <g data-label="$l$" data-anchor="middle" data-x="302.950" data-y="186.326" data-base="186.326" data-px="292.950" data-py="180.950" data-fs="16.800" data-w="5.006" data-a="11.659" data-d="0.185" transform="translate(300.447 186.326) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D459" d="M117 59Q117 26 142 26Q179 26 205 131Q211 151 215 152Q217 153 225 153H229Q238 153 241 153T246 151T248 144Q247 138 245 128T234 90T214 43T183 6T137 -11Q101 -11 70 11T38 85Q38 97 39 102L104 360Q167 615 167 623Q167 626 166 628T162 632T157 634T149 635T141 636T132 637T122 637Q112 637 109 637T101 638T95 641T94 647Q94 649 96 661Q101 680 107 682T179 688Q194 689 213 690T243 693T254 694Q266 694 266 686Q266 675 193 386T118 83Q118 81 118 75T117 65V59Z"></path></g></g></g></g>
+  </g>
+  <path d="M 12.95 13.25 12.65 13.25 12.65 12.95 12.65 12.826 12.826 12.65 12.95 12.65 13.25 12.65 13.25 12.95 Z M 13.25 292.95 13.25 293.25 12.95 293.25 12.826 293.25 12.65 293.074 12.65 292.95 12.65 292.65 12.95 292.65 Z M 292.65 12.95 292.65 12.65 292.95 12.65 293.074 12.65 293.25 12.826 293.25 12.95 293.25 13.25 292.95 13.25 Z M 292.95 292.65 293.25 292.65 293.25 292.95 293.25 293.074 293.074 293.25 292.95 293.25 292.65 293.25 292.65 292.95 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>

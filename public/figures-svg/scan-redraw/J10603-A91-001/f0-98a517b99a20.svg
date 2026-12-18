@@ -1,0 +1,37 @@
+<svg viewBox="0 0 223.1 224.9" xmlns="http://www.w3.org/2000/svg">
+  <rect width="223.1" height="224.9" fill="#ffffff" />
+  <g>
+    <path d="M 12.95 12.95 L 210.15 12.95 L 210.15 211.95 L 12.95 211.95 L 12.95 12.95 Z" fill="#e5e5e5" stroke="none" data-region="bg" />
+    <path d="M 90.95 58.95 L 137.15 85.95 L 137.15 139.35 L 90.95 165.95 L 44.95 139.35 L 44.95 85.95 L 90.95 58.95 Z" fill="#fcfcfc" stroke="none" data-region="hex" />
+    <path d="M 90.95 58.95 L 117.55 12.95 L 163.95 39.55 L 137.15 85.95 L 90.95 58.95 Z" fill="#f0f0f0" stroke="none" data-region="sq1" />
+    <path d="M 137.15 139.35 L 163.95 185.55 L 117.55 211.95 L 90.95 165.95 L 137.15 139.35 Z" fill="#f0f0f0" stroke="none" data-region="sq3" />
+    <path d="M 44.95 85.95 L 12.95 85.95 L 12.95 139.35 L 44.95 139.35 L 44.95 85.95 Z" fill="#f0f0f0" stroke="none" data-region="sq5" />
+    <path d="M 117.55 12.95 L 210.15 12.95 L 163.95 39.55 L 117.55 12.95 Z" fill="#fcfcfc" stroke="none" data-region="tr1" />
+    <path d="M 117.55 211.95 L 163.95 185.55 L 210.15 211.95 L 117.55 211.95 Z" fill="#fcfcfc" stroke="none" data-region="tr3" />
+  </g>
+  <g>
+    <line x1="90.95" y1="58.95" x2="137.15" y2="85.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="137.15" y1="85.95" x2="137.15" y2="139.35" stroke="#111111" stroke-width="1.9" />
+    <line x1="137.15" y1="139.35" x2="90.95" y2="165.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="90.95" y1="165.95" x2="44.95" y2="139.35" stroke="#111111" stroke-width="1.9" />
+    <line x1="44.95" y1="139.35" x2="44.95" y2="85.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="44.95" y1="85.95" x2="90.95" y2="58.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="90.95" y1="58.95" x2="117.55" y2="12.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="117.55" y1="12.95" x2="163.95" y2="39.55" stroke="#111111" stroke-width="1.9" />
+    <line x1="163.95" y1="39.55" x2="137.15" y2="85.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="137.15" y1="139.35" x2="163.95" y2="185.55" stroke="#111111" stroke-width="1.9" />
+    <line x1="163.95" y1="185.55" x2="117.55" y2="211.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="117.55" y1="211.95" x2="90.95" y2="165.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="44.95" y1="85.95" x2="12.95" y2="85.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="44.95" y1="139.35" x2="12.95" y2="139.35" stroke="#111111" stroke-width="1.9" />
+    <line x1="163.95" y1="39.55" x2="210.15" y2="12.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="163.95" y1="185.55" x2="210.15" y2="211.95" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    
+  </g>
+  <g>
+    
+  </g>
+  <path d="M 117.074 13.772 116.252 13.297 116.728 12.474 116.924 12.135 117.682 11.931 118.022 12.126 118.847 12.598 118.374 13.422 Z M 118.376 211.48 118.846 212.306 118.02 212.776 117.679 212.969 116.924 212.765 116.728 212.426 116.252 211.603 117.074 211.128 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>
