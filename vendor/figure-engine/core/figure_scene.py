@@ -93,6 +93,18 @@ _BOTH_MARKS_SHIFT = 6.0     # 한 선분에 tick·» 둘 다면 중점에서 서
 # 직각 마크는 검산을 겸한다 — 두 변이 90°±0.5° 밖이면 그림이 거짓말이므로 던진다.
 _RIGHT_ANGLE_COS_TOL = math.cos(math.radians(89.5))
 
+# ── v2 `leaders` — 가는 굽은 지시 화살표 (2026-12-18, 스캔 다시 그리기) ──────────
+# 원본의 «2x° → 각 호» 화살표는 **표시 굵기**(각 호 · 치수와 같은 `mark_width`)의 줄기에
+# 작은 채운 촉이다. `arcs` + `segments.arrows` 로 흉내 내면 줄기가 도형 선 굵기(1.9)이고
+# 촉(길이 8 · 폭 7.2)이 커서 검수에서 13장이 같은 흠으로 걸렸다.
+# 촉 치수는 평행 » 한 획(`_CHEVRON_ARM` 6.5)과 같은 무리 — RPM 화살촉 5.4×3.4pt 비율.
+_LEADER_HEAD_LENGTH = 6.0   # 촉 꼭짓점 → 밑동 가운데
+_LEADER_HEAD_HALF = 2.0     # 촉 밑변 반폭 (전폭 4.0)
+_LEADER_LABEL_GAP_EM = 0.25  # 라벨에서 시작할 때 라벨 상자와 줄기 사이 틈(글자 크기 배)
+_LEADER_MAX_BEND = 1.0      # |bend| 상한 — 현 길이 배. 그 너머는 고리가 된다
+_LEADER_MIN_STEM = 3.0      # 촉을 빼고 남는 줄기의 최소 현 길이
+_LEADER_DEFAULT_BEND = 0.25
+
 
 class GeometryValidationError(ValueError):
     """Raised when a scene is geometrically invalid or internally inconsistent."""
@@ -292,6 +304,25 @@ class ArcStroke:
 
 
 @dataclass(frozen=True, slots=True)
+class LeaderArrow:
+    """A thin curved pointer arrow (v2 ``leaders``) from ``start`` to ``end``.
+
+    Each end is a geometry name or an ``(x, y)`` pair.  A name that owns a
+    label (a point label, or an angle's value label) starts the stem at that
+    label's box; an angle name as ``end`` points at its arc (``at`` 0..1 along
+    the arc, default the middle).  ``bend`` is the signed bow as a fraction of
+    the chord — positive bows to the right of the travel direction on screen.
+    """
+
+    name: str
+    start: str | tuple[float, float]
+    end: str | tuple[float, float]
+    bend: float = _LEADER_DEFAULT_BEND
+    head: str = "end"
+    at: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class RegionPiece:
     """One boundary piece of a filled region: a segment or a circular arc.
 
@@ -438,6 +469,9 @@ class ResolvedScene:
     #: 좁은 각은 라벨이 안쪽에 못 들어가므로(배율로 안 풀린다) 밖에 놓고 지시선으로
     #: 임자를 밝힌다 — 원장님 지시 2026-08-27.
     angle_leaders: Mapping[str, tuple[tuple[float, float], tuple[float, float]]] =         field(default_factory=dict)
+    #: v2 `leaders` 이름 → (줄기 (시작, 조절점, 끝), 촉 삼각형들). 장면 좌표.
+    leaders: Mapping[str, tuple[tuple[tuple[float, float], ...],
+                                tuple[tuple[tuple[float, float], ...], ...]]] =         field(default_factory=dict)
 
     @property
     def width(self) -> float:
@@ -821,6 +855,27 @@ def _quadratic_samples(name: str, start: Point, control: Point, end: Point,
     return tuple(samples)
 
 
+def _quad_at(p0: tuple[float, float], p1: tuple[float, float],
+             p2: tuple[float, float], t: float) -> tuple[float, float]:
+    mt = 1.0 - t
+    return (mt * mt * p0[0] + 2.0 * mt * t * p1[0] + t * t * p2[0],
+            mt * mt * p0[1] + 2.0 * mt * t * p1[1] + t * t * p2[1])
+
+
+def _quad_sub(p0: tuple[float, float], p1: tuple[float, float],
+              p2: tuple[float, float], a: float, b: float
+              ) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
+    """The exact quadratic piece of ``p0 p1 p2`` between parameters ``a`` and ``b``
+    (blossom: the new control point is ``B(a, b)``)."""
+
+    def blossom(u: float, v: float) -> tuple[float, float]:
+        w0, w1, w2 = (1.0 - u) * (1.0 - v), (1.0 - u) * v + u * (1.0 - v), u * v
+        return (w0 * p0[0] + w1 * p1[0] + w2 * p2[0],
+                w0 * p0[1] + w1 * p1[1] + w2 * p2[1])
+
+    return blossom(a, a), blossom(a, b), blossom(b, b)
+
+
 def _arc_point_samples(name: str, center: Point, radius: float, start_deg: float,
                        signed_sweep_deg: float,
                        count: int = _ARC_SAMPLE_COUNT) -> tuple[Point, ...]:
@@ -1029,6 +1084,9 @@ class FigureScene:
     dot_points: set[str] = field(default_factory=set, init=False)
     # 엔진 5차 (H) 2026-12-09(초6 1-2-2): 선분 끝 화살촉 — {선분 이름: "start"|"end"|"both"}.
     segment_arrows: dict[str, str] = field(default_factory=dict, init=False)
+    # v2 `leaders` — 가는 굽은 지시 화살표(2026-12-18). 이름은 제 표 안에서만 겹치지 않으면 된다
+    # (라벨처럼 다른 것이 이름으로 부르지 않는다).
+    leaders: dict[str, LeaderArrow] = field(default_factory=dict, init=False)
     #: 라벨 → (폭em, 밑선 위em, 밑선 아래em).  **TS 가 MathJax 로 잰 값**이다.
     #: 비어 있으면 예전 어림으로 물러선다(파이썬만 직접 부르는 QA 도구용).
     label_metrics: dict[str, tuple[float, float, float]] = field(
@@ -1070,6 +1128,7 @@ class FigureScene:
         scene.dimensions.update(self.dimensions)
         scene.labels.update(self.labels)
         scene.label_metrics.update(self.label_metrics)
+        scene.leaders.update(self.leaders)
         return scene
 
     def _ensure_global_new(self, name: str, kind: str) -> None:
@@ -1190,6 +1249,31 @@ class FigureScene:
             _name(p1, "arc endpoint"), _name(p2, "arc endpoint"),
             str(direction).strip().lower(),
             None if dash is None else str(dash))
+        return self
+
+    def add_leader(self, name: str, start: str | Sequence[Number],
+                   end: str | Sequence[Number], *, bend: Number = _LEADER_DEFAULT_BEND,
+                   head: str = "end", at: Number | None = None) -> "FigureScene":
+        """Add a thin curved pointer arrow (see :class:`LeaderArrow`)."""
+
+        leader_name = _name(name, "leader name")
+        if leader_name in self.leaders:
+            raise GeometryValidationError(f"duplicate leader name {leader_name!r}")
+
+        def ref(value: Any, what: str) -> str | tuple[float, float]:
+            if isinstance(value, str):
+                return _name(value, what)
+            if (isinstance(value, Sequence) and not isinstance(value, (str, bytes))
+                    and len(value) == 2):
+                return (_finite(value[0], what), _finite(value[1], what))
+            raise GeometryValidationError(f"{what} must be a name or [x, y]")
+
+        self.leaders[leader_name] = LeaderArrow(
+            leader_name, ref(start, f"leader {leader_name!r}.from"),
+            ref(end, f"leader {leader_name!r}.to"),
+            _finite(bend, f"leader {leader_name!r}.bend"),
+            str(head).strip().lower(),
+            None if at is None else _finite(at, f"leader {leader_name!r}.at"))
         return self
 
     def add_region(self, name: str, boundary: Sequence[RegionPiece],
@@ -1784,6 +1868,154 @@ class FigureScene:
                     label.font_size, f"label {label.point!r}.font_size") <= 0:
                 raise GeometryValidationError(
                     f"label {label.point!r} font_size must be positive")
+        for leader in self.leaders.values():
+            self._validate_leader(leader)
+
+    def _validate_leader(self, leader: LeaderArrow) -> None:
+        what = f"leader {leader.name!r}"
+        for side, value in (("from", leader.start), ("to", leader.end)):
+            if isinstance(value, str) and value not in self.points \
+                    and value not in self.angles:
+                raise GeometryValidationError(
+                    f"{what}.{side} {value!r} is not a point or angle name")
+        if leader.head not in ("start", "end", "both"):
+            raise GeometryValidationError(f"{what}.head must be start, end or both")
+        if abs(_finite(leader.bend, f"{what}.bend")) > _LEADER_MAX_BEND:
+            raise GeometryValidationError(
+                f"{what}.bend must be between -{_fmt(_LEADER_MAX_BEND)} and "
+                f"{_fmt(_LEADER_MAX_BEND)}")
+        if leader.at is not None:
+            if not (isinstance(leader.end, str) and leader.end in self.angles):
+                raise GeometryValidationError(f"{what}.at needs an angle name as to")
+            if self.angles[leader.end].right:
+                raise GeometryValidationError(
+                    f"{what}.at cannot move along a right-angle square")
+            if not 0.0 <= leader.at <= 1.0:
+                raise GeometryValidationError(f"{what}.at must be between 0 and 1")
+        if leader.start == leader.end:
+            raise GeometryValidationError(f"{what} starts and ends at the same place")
+
+    def _leader_anchor(self, ref: str | tuple[float, float],
+                       at: float | None = None) -> tuple[float, float]:
+        """A leader end in scene coordinates: a point, a spot on an angle mark, or [x, y]."""
+
+        if not isinstance(ref, str):
+            return ref
+        if ref in self.points:
+            point = self.points[ref]
+            return (point.x, point.y)
+        angle = self.angles[ref]
+        if angle.right:
+            square = self._angle_mark_polylines(angle)
+            if not square:
+                raise GeometryValidationError(f"angle {ref!r} has no mark to point at")
+            corner = square[0][1]
+            return (corner.x, corner.y)
+        vertex, p1, p2 = (self.points[angle.vertex], self.points[angle.p1],
+                          self.points[angle.p2])
+        radius = self.style.angle_radius if angle.radius is None else angle.radius
+        a0 = math.atan2(p1.y - vertex.y, p1.x - vertex.x)
+        a1 = math.atan2(p2.y - vertex.y, p2.x - vertex.x)
+        delta = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
+        theta = a0 + delta * (0.5 if at is None else at)
+        return (vertex.x + radius * math.cos(theta), vertex.y + radius * math.sin(theta))
+
+    def _leader_label_key(self, ref: str | tuple[float, float]) -> tuple[str, float] | None:
+        """(label_boxes key, font size) of the label a leader starts from, if any."""
+
+        if not isinstance(ref, str):
+            return None
+        if ref in self.labels:
+            label = self.labels[ref]
+            return ref, (self.style.font_size if label.font_size is None
+                         else label.font_size)
+        if ref in self.angles and self.angles[ref].label:
+            return f"angle:{ref}", self.style.angle_font_size
+        return None
+
+    def _leader_geometry(
+        self, leader: LeaderArrow, label_boxes: Mapping[str, Box],
+    ) -> tuple[tuple[tuple[float, float], ...], tuple[tuple[tuple[float, float], ...], ...]]:
+        """줄기(2차 곡선 세 점)와 촉 삼각형들. **촉 꼭짓점이 끝점이고 줄기는 밑동 가운데서 끝난다.**
+
+        흉내 낸 화살표의 흠 ② «줄기 끝이 촉 밖으로 삐져나온다»는 줄기를 끝점까지 긋고 촉을
+        그 위에 얹었기 때문이다. 여기서는 곡선을 촉 길이만큼 **잘라 내고**, 촉은 잘린 자리 →
+        끝점 방향으로 세운다 — 줄기 끝 = 밑변 한가운데라 굵기가 밑변보다 가는 한 밖으로 못 나간다.
+        """
+
+        what = f"leader {leader.name!r}"
+        from_label = self._leader_label_key(leader.start)
+        end = self._leader_anchor(leader.end, leader.at)
+        box: Box | None = None
+        if from_label is not None and from_label[0] in label_boxes:
+            raw = label_boxes[from_label[0]]
+            box = _expand_box(raw, _LEADER_LABEL_GAP_EM * from_label[1])
+            start = ((raw[0] + raw[2]) / 2.0, (raw[1] + raw[3]) / 2.0)
+            if _point_in_box(end[0], end[1], box):
+                raise GeometryValidationError(f"{what} target lies inside its own label")
+        else:
+            start = self._leader_anchor(leader.start)
+        length = math.hypot(end[0] - start[0], end[1] - start[1])
+        if length <= _EPS:
+            raise GeometryValidationError(f"{what} starts and ends at the same place")
+        ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
+        control = ((start[0] + end[0]) / 2.0 - leader.bend * length * uy,
+                   (start[1] + end[1]) / 2.0 + leader.bend * length * ux)
+
+        def at(t: float) -> tuple[float, float]:
+            return _quad_at(start, control, end, t)
+
+        def bisect(lo: float, hi: float, inside_lo) -> float:
+            # inside_lo(t) 가 lo 쪽에서 참, hi 쪽에서 거짓인 경계를 찾는다.
+            for _ in range(60):
+                mid = (lo + hi) / 2.0
+                if inside_lo(mid):
+                    lo = mid
+                else:
+                    hi = mid
+            return (lo + hi) / 2.0
+
+        steps = 400
+        t_lo, t_hi = 0.0, 1.0
+        if box is not None:
+            inside = lambda t: _point_in_box(*at(t), box)  # noqa: E731
+            last = max(i for i in range(steps + 1) if inside(i / steps))
+            t_lo = bisect(last / steps, (last + 1) / steps, inside)
+        tips: list[tuple[float, float]] = []  # (촉 꼭짓점의 매개변수, 줄기 안쪽으로 가는 부호)
+        if leader.head in ("start", "both"):
+            tips.append((t_lo, 1.0))
+        if leader.head in ("end", "both"):
+            tips.append((t_hi, -1.0))
+        cut = {t_lo: t_lo, t_hi: t_hi}
+        for tip_t, sign in tips:
+            tip = at(tip_t)
+            near = lambda t, tip=tip: math.hypot(  # noqa: E731
+                at(t)[0] - tip[0], at(t)[1] - tip[1]) < _LEADER_HEAD_LENGTH
+            far_t = None
+            for i in range(1, steps + 1):
+                t = tip_t + sign * (t_hi - t_lo) * i / steps
+                if not near(t):
+                    far_t = t
+                    break
+            if far_t is None:
+                raise GeometryValidationError(f"{what} is too short for its arrowhead")
+            # 꼭짓점에서 정확히 촉 길이만큼 떨어진 곡선 위 자리 = 밑동 가운데 = 줄기의 끝.
+            cut[tip_t] = bisect(tip_t, far_t, near)
+        stem_a, stem_b = cut[t_lo], cut[t_hi]
+        if stem_b <= stem_a:
+            raise GeometryValidationError(f"{what} is too short for its arrowheads")
+        stem = _quad_sub(start, control, end, stem_a, stem_b)
+        if math.hypot(stem[2][0] - stem[0][0], stem[2][1] - stem[0][1]) < _LEADER_MIN_STEM:
+            raise GeometryValidationError(f"{what} is too short for its arrowheads")
+        heads: list[tuple[tuple[float, float], ...]] = []
+        for tip_t, _sign in tips:
+            tip = at(tip_t)
+            base = at(cut[tip_t])
+            vx, vy = tip[0] - base[0], tip[1] - base[1]
+            norm = math.hypot(vx, vy)
+            nx, ny = -vy / norm * _LEADER_HEAD_HALF, vx / norm * _LEADER_HEAD_HALF
+            heads.append((tip, (base[0] + nx, base[1] + ny), (base[0] - nx, base[1] - ny)))
+        return stem, tuple(heads)
 
     def _angle_mark_polylines(self, angle: AngleMark) -> list[tuple[Point, ...]]:
         """각 표시(호 또는 직각 사각형)의 **잉크**를 폴리라인으로 돌려준다.
@@ -2789,6 +3021,26 @@ class FigureScene:
             label_positions[label.point], label_boxes[label.point] = pos, box
             occupied.append(box)
 
+        # v2 `leaders` — 라벨 자리가 정해진 **뒤에** 긋는다(라벨에서 시작하는 화살표가 있다).
+        # 라벨을 피해 가는 것이 아니라 **지나가면 던진다** — 지면에 글자를 긋는 선을 내지 않는다.
+        leader_geometry: dict[str, tuple[tuple[tuple[float, float], ...],
+                                         tuple[tuple[tuple[float, float], ...], ...]]] = {}
+        for leader_name in sorted(self.leaders):
+            leader = self.leaders[leader_name]
+            stem, heads = self._leader_geometry(leader, label_boxes)
+            own = self._leader_label_key(leader.start)
+            own_key = own[0] if own is not None and own[0] in label_boxes else None
+            stem_samples = _quadratic_samples(f"leader:{leader_name}", *(
+                Point("", x, y) for x, y in stem))
+            for key, box in label_boxes.items():
+                if key == own_key:
+                    continue
+                if _polyline_intersects_box(stem_samples, box) or any(
+                        _point_in_box(x, y, box) for head in heads for x, y in head):
+                    raise GeometryValidationError(
+                        f"leader {leader_name!r} crosses label {key!r}")
+            leader_geometry[leader_name] = (stem, heads)
+
         bounds: list[Box] = []
         stroke_pad = max(self.style.circle_width, self.style.segment_width,
                          self.style.mark_width) / 2.0
@@ -2842,6 +3094,12 @@ class FigureScene:
             r = self.style.angle_radius if angle.radius is None else angle.radius
             bounds.append((vertex.x - r - stroke_pad, vertex.y - r - stroke_pad,
                            vertex.x + r + stroke_pad, vertex.y + r + stroke_pad))
+        for stem, heads in leader_geometry.values():
+            leader_pad = self.style.mark_width / 2.0
+            samples = _quadratic_samples("", *(Point("", x, y) for x, y in stem))
+            bounds.append(_expand_box(_merge_bounds(
+                (p.x, p.y, p.x, p.y) for p in samples), leader_pad))
+            bounds.extend((x, y, x, y) for head in heads for x, y in head)
         bounds.extend(label_boxes.values())
         content = _merge_bounds(bounds)
 
@@ -2865,7 +3123,7 @@ class FigureScene:
             MappingProxyType(dict(self.points)), MappingProxyType(label_positions),
             MappingProxyType(label_boxes), MappingProxyType(dimension_layouts),
             (0.0, 0.0, width, height), translation, content,
-            MappingProxyType(angle_leaders))
+            MappingProxyType(angle_leaders), MappingProxyType(leader_geometry))
 
     def render_svg(self) -> str:
         """Render a standalone SVG with deterministic main/marks/labels layers."""
@@ -3028,6 +3286,22 @@ class FigureScene:
                 f'{_fmt(ex + tx)} {_fmt(ey + ty)}" fill="none" '
                 f'stroke="{paint}" '
                 f'stroke-width="{_fmt(style.mark_width)}" stroke-linecap="round"{emphasis}/>')
+        # ── v2 `leaders` — 가는 굽은 지시 화살표 ─────────────────────────────────
+        # 줄기는 표시 굵기 · 끝은 잘린 그대로(butt) — 둥근 끝은 밑동 너머로 반 굵기만큼 나간다.
+        for leader_name in sorted(resolved.leaders):
+            stem, heads = resolved.leaders[leader_name]
+            (sx, sy), (cx, cy), (ex, ey) = stem
+            tag = escape(leader_name, quote=True)
+            marks.append(
+                f'<path d="M {_fmt(sx + tx)} {_fmt(sy + ty)} '
+                f'Q {_fmt(cx + tx)} {_fmt(cy + ty)} {_fmt(ex + tx)} {_fmt(ey + ty)}" '
+                f'fill="none" stroke="{escape(style.stroke, quote=True)}" '
+                f'stroke-width="{_fmt(style.mark_width)}" data-leader="{tag}"/>')
+            for head in heads:
+                points = " ".join(f"{_fmt(x + tx)},{_fmt(y + ty)}" for x, y in head)
+                marks.append(
+                    f'<polygon points="{points}" '
+                    f'fill="{escape(style.stroke, quote=True)}" data-leader="{tag}"/>')
         for dimension_name in sorted(self.dimensions):
             dimension = self.dimensions[dimension_name]
             layout = resolved.dimension_layouts[dimension.name]
@@ -3311,6 +3585,20 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
 
     Region boundaries must connect end-to-start by point name and close; a
     broken chain raises.  Fills must be light (:data:`REGION_MIN_LUMINANCE`).
+
+    Thin curved pointer arrows (``2x°`` → its angle arc) use ``leaders``::
+
+        "leaders": {"L1": {"from": "K", "to": "a2", "bend": 0.4, "head": "end"}}
+
+    ``from``/``to`` are point or angle names or ``[x, y]``.  A ``from`` whose
+    name owns a label (point label, or an angle's value label) starts just
+    outside that label's box; an angle as ``to`` puts the tip on its arc
+    (``at`` 0..1 along the arc, default 0.5).  ``bend`` (−1..1, default 0.25)
+    bows the curve by that fraction of its chord — positive to the right of
+    the travel direction.  ``head`` is ``end`` (default), ``start`` or ``both``.
+    The stem is the thin mark width, the head a small filled triangle whose
+    tip is exactly on the target; a leader crossing another label is an error.
+    Do not fake these with ``arcs`` + short arrowed ``segments``.
     Unknown fields and references are errors; no placeholder geometry is made.
     """
 
@@ -3320,7 +3608,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         raise FigureSpecError("FigureSpec must be a mapping")
     allowed_top = {"version", "theme", "canvas", "background", "style",
                    "points", "circles", "segments", "arcs", "regions",
-                   "angles", "dimensions", "labels", "label_metrics"}
+                   "angles", "dimensions", "labels", "label_metrics", "leaders"}
     _strict_keys(spec, allowed_top, "FigureSpec")
     if "version" not in spec:
         raise FigureSpecError("FigureSpec requires version: 2")
@@ -3377,6 +3665,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
     region_records = _named_records(spec.get("regions"), "regions")
     angle_records = _named_records(spec.get("angles"), "angles")
     dimension_records = _named_records(spec.get("dimensions"), "dimensions")
+    leader_records = _named_records(spec.get("leaders"), "leaders")
 
     raw_points: list[tuple[str, Any]] = []
     constructed_points: list[tuple[str, Mapping[str, Any], str]] = []
@@ -3644,6 +3933,32 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                     font_size=None if item.get("font_size") is None else _spec_number(
                         item["font_size"], f"labels.{point_name}.font_size"),
                     italic=italic, emphasis=item.get("emphasis"))
+        for name, item in leader_records:
+            if not isinstance(item, Mapping):
+                raise FigureSpecError(f"leaders.{name} must be an object")
+            _strict_keys(item, {"from", "to", "bend", "head", "at"}, f"leaders.{name}")
+            if "from" not in item or "to" not in item:
+                raise FigureSpecError(f"leaders.{name} requires from and to")
+            for side in ("from", "to"):
+                value = item[side]
+                if not isinstance(value, str) and not (
+                        isinstance(value, Sequence) and not isinstance(value, (str, bytes))
+                        and len(value) == 2):
+                    raise FigureSpecError(
+                        f"leaders.{name}.{side} must be a point/angle name or [x, y]")
+            scene.add_leader(
+                name,
+                item["from"] if isinstance(item["from"], str) else (
+                    _spec_number(item["from"][0], f"leaders.{name}.from[0]"),
+                    _spec_number(item["from"][1], f"leaders.{name}.from[1]")),
+                item["to"] if isinstance(item["to"], str) else (
+                    _spec_number(item["to"][0], f"leaders.{name}.to[0]"),
+                    _spec_number(item["to"][1], f"leaders.{name}.to[1]")),
+                bend=_spec_number(item.get("bend", _LEADER_DEFAULT_BEND),
+                                  f"leaders.{name}.bend"),
+                head=str(item.get("head", "end")),
+                at=None if item.get("at") is None else _spec_number(
+                    item["at"], f"leaders.{name}.at"))
         scene.dot_points = set(dotted)
         scene.segment_arrows = dict(segment_arrows)
         scene.validate()
@@ -3705,7 +4020,7 @@ def intersecting_chords_template(*, width: Number = 187, height: Number = 171,
 
 __all__ = [
     "AngleMark", "ArcStroke", "Canvas", "Circle", "DimensionLayout",
-    "DimensionMark", "FigureScene", "FigureSpec",
+    "DimensionMark", "FigureScene", "FigureSpec", "LeaderArrow",
     "FigureSpecError", "GeometryValidationError", "Point", "PointLabel",
     "Region", "RegionPiece", "REGION_MIN_LUMINANCE",
     "ResolvedScene", "Segment", "StyleProfile", "compile_figure_spec",
