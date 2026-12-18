@@ -100,6 +100,26 @@ _DIMENSION_DOT_DASH = "0 2.1"
 # 끝이 꼭짓점에 닿으면 곡선이 그 꼭짓점의 변 · 꼭짓점 라벨 · 직각 표지에 «닿는» 것은 원본도
 # 그렇다 — 꼭짓점에서 이 거리 안의 곡선은 충돌로 세지 않는다(값 글자는 그대로 센다).
 _DIMENSION_TOUCH_CLEAR = 12.0
+# `label_at: "on"`(2026-12-18 스캔 다시 그리기 — 짧은 변 치수): 값이 곡선 가운데를 끊고 앉되
+# 값 양쪽에 곡선 팔이 보이게. 짧은 현에서 값 글자(16.8px · 4 cm ≈ 35px)가 곡선을 거의 다 덮어
+# 끝의 점 한두 개만 남던 흠 — 원본은 곡선이 값을 감싸고 양 끝이 꼭짓점까지 보인다.
+# 팔 하나의 최소 길이(곡선 위 길이) — 점 간격 2.1 의 넷 남짓.
+_DIMENSION_ON_MIN_ARM = 8.0
+# 휨(꼭대기 거리 ÷ 현)을 주지 않았을 때 고르는 사다리 — 얕은 것부터.
+_DIMENSION_ON_BOWS = (0.22, 0.28, 0.35, 0.42, 0.5, 0.6, 0.72, 0.85)
+# 값 자리(곡선 위 t) — 가운데부터 바깥으로.
+_DIMENSION_ON_TS = (0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68)
+# 값을 곡선에서 법선으로 비키는 몫(값 상자 법선 반폭의 배) — 걸친 채로만.
+_DIMENSION_ON_SHIFTS = (0.0, 0.35, -0.35, 0.65, -0.65)
+_DIMENSION_ON_SAMPLES = 121
+# 같은 각 표지(angles 의 `mark`, 2026-12-18 스캔 다시 그리기 — 원본은 같은 각을 호가 아니라
+# 각 안의 점 · 가위표 · 겹점으로 적는다). 호를 대신해 이등분선 위에 앉는다.
+_ANGLE_SYMBOLS = frozenset({"dot", "cross", "dots"})
+_ANGLE_DOT_RADIUS = 1.35       # 점 반지름(채운 원 — 베지어 넷, `<circle>` 은 «점»으로 읽힌다)
+_ANGLE_CROSS_HALF = 2.1        # 가위표 팔 반길이(꼭짓점 쪽 · 바깥 쪽 대각)
+_ANGLE_DOTS_GAP = 3.6          # 겹점 두 점의 중심 사이(호 방향)
+_ANGLE_SYMBOL_DEPTH = 0.72     # 이등분선 위 거리 = 각 반지름의 이 배(좁은 각은 더 멀리)
+_ANGLE_SYMBOL_CLEAR = 1.6      # 표지 잉크와 두 변(굵기 반 포함) 사이 틈
 _BOTH_MARKS_SHIFT = 6.0     # 한 선분에 tick·» 둘 다면 중점에서 서로 반대로 비킨다
 # 직각 마크는 검산을 겸한다 — 두 변이 90°±0.5° 밖이면 그림이 거짓말이므로 던진다.
 _RIGHT_ANGLE_COS_TOL = math.cos(math.radians(89.5))
@@ -381,6 +401,8 @@ class Segment:
     parallel: int = 0
     emphasis: int | None = None
     stroke_width: float | None = None
+    #: 표지 자리(p1→p2 의 비, 0~1). 없으면 얹힌 점을 피한 가장 넓은 빈 구간의 한복판.
+    mark_at: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -403,6 +425,8 @@ class AngleMark:
     arcs: int = 1
     right: bool = False
     emphasis: int | None = None
+    #: 같은 각 표지 — "dot"(•) · "cross"(×) · "dots"(••). 주면 호 대신 이것을 그린다.
+    mark: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -458,6 +482,8 @@ class DimensionLayout:
     tick_line: tuple[tuple[float, float], tuple[float, float]] | None = None
     #: 같음 표지가 둘 이상일 때 전부(첫째가 `tick_line`). 하나면 비어 있다.
     tick_lines: tuple[tuple[tuple[float, float], tuple[float, float]], ...] = ()
+    #: `label_at: "on"` — 곡선이 값 상자에 드나드는 t 구간(틈). 없으면 종전 틈 셈.
+    gap: tuple[float, float] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -964,6 +990,38 @@ def _lerp_point(name: str, first: Point, second: Point, t: float) -> Point:
                  first.y + (second.y - first.y) * t)
 
 
+def _on_curve_arms(dense: Sequence[Point], box: Box) -> tuple[int, int] | None:
+    """곡선 샘플이 상자에 드는 첫 · 끝 번호 — 한 번만 들고 양쪽 팔이 넉넉할 때만."""
+
+    inside = [index for index, sample in enumerate(dense)
+              if _point_in_box(sample.x, sample.y, box)]
+    if not inside or inside[-1] - inside[0] + 1 != len(inside):
+        return None
+    first, last = inside[0], inside[-1]
+    if first == 0 or last == len(dense) - 1:
+        return None
+
+    def run(points: Sequence[Point]) -> float:
+        return sum(math.hypot(b.x - a.x, b.y - a.y) for a, b in zip(points, points[1:]))
+
+    if (run(dense[:first]) < _DIMENSION_ON_MIN_ARM
+            or run(dense[last + 1:]) < _DIMENSION_ON_MIN_ARM):
+        return None
+    return first, last
+
+
+def _on_curve_gap(start: Point, control: Point, end: Point,
+                  box: Box) -> tuple[float, float] | None:
+    """`label_at: "on"` 의 틈 — 곡선이 값 상자에 드나드는 t(샘플 경계의 가운데)."""
+
+    dense = _quadratic_samples("on-gap", start, control, end, _DIMENSION_ON_SAMPLES)
+    arms = _on_curve_arms(dense, box)
+    if arms is None:
+        return None
+    step = 1.0 / (len(dense) - 1)
+    return ((arms[0] - 0.5) * step, (arms[1] + 0.5) * step)
+
+
 def _dimension_gapped_path(layout: DimensionLayout, tx: float, ty: float) -> str:
     """Return two smooth quadratic subpaths with a real label-width gap.
 
@@ -980,17 +1038,21 @@ def _dimension_gapped_path(layout: DimensionLayout, tx: float, ty: float) -> str
             f"{_fmt(layout.end.x + tx)} {_fmt(layout.end.y + ty)}"
         )
 
-    dx, dy = layout.end.x - layout.start.x, layout.end.y - layout.start.y
-    visible_length = max(_EPS, math.hypot(dx, dy))
-    ux, uy = dx / visible_length, dy / visible_length
-    box_width = layout.label_box[2] - layout.label_box[0]
-    box_height = layout.label_box[3] - layout.label_box[1]
-    half_projection = (abs(ux) * box_width + abs(uy) * box_height) / 2.0
-    delta = min(0.42, max(0.04, half_projection / visible_length + 0.015))
-    # 틈은 **값이 앉은 자리**에 낸다 — 한가운데로 박아 두면 값을 옆으로 옮겼을 때
-    # 틈과 값이 갈라져, 값 밑에는 점선이 그대로 지나가고 엉뚱한 데가 비어 있다.
-    centre = min(1.0 - delta, max(delta, layout.label_t))
-    left_t, right_t = centre - delta, centre + delta
+    if layout.gap is not None:
+        # `label_at: "on"` — 곡선이 값 상자에 드나드는 자리 그대로(팔 길이를 엔진이 쟀다).
+        left_t, right_t = layout.gap
+    else:
+        dx, dy = layout.end.x - layout.start.x, layout.end.y - layout.start.y
+        visible_length = max(_EPS, math.hypot(dx, dy))
+        ux, uy = dx / visible_length, dy / visible_length
+        box_width = layout.label_box[2] - layout.label_box[0]
+        box_height = layout.label_box[3] - layout.label_box[1]
+        half_projection = (abs(ux) * box_width + abs(uy) * box_height) / 2.0
+        delta = min(0.42, max(0.04, half_projection / visible_length + 0.015))
+        # 틈은 **값이 앉은 자리**에 낸다 — 한가운데로 박아 두면 값을 옆으로 옮겼을 때
+        # 틈과 값이 갈라져, 값 밑에는 점선이 그대로 지나가고 엉뚱한 데가 비어 있다.
+        centre = min(1.0 - delta, max(delta, layout.label_t))
+        left_t, right_t = centre - delta, centre + delta
 
     left_01 = _lerp_point("left:01", layout.start, layout.control, left_t)
     left_12 = _lerp_point("left:12", layout.control, layout.end, left_t)
@@ -1248,7 +1310,8 @@ class FigureScene:
     def add_segment(self, name: str, p1: str, p2: str | None = None,
                     *, dashed: str | None = None, ticks: int = 0,
                     parallel: int = 0, emphasis: int | None = None,
-                    stroke_width: float | None = None) -> "FigureScene":
+                    stroke_width: float | None = None,
+                    mark_at: float | None = None) -> "FigureScene":
         """Add a named segment.
 
         Both ``add_segment('AC', 'A', 'C')`` and the compact
@@ -1265,12 +1328,22 @@ class FigureScene:
             segment_name = _name(name, "segment name")
             endpoint1, endpoint2 = _name(p1, "segment endpoint"), _name(p2, "segment endpoint")
         self._ensure_global_new(segment_name, "segment")
+        ticks_value = _mark_count(ticks, 3, f"segment {segment_name!r} ticks")
+        parallel_value = _mark_count(parallel, 2, f"segment {segment_name!r} parallel")
+        if mark_at is not None:
+            if (isinstance(mark_at, bool) or not isinstance(mark_at, (int, float))
+                    or not math.isfinite(mark_at) or not 0.0 < float(mark_at) < 1.0):
+                raise GeometryValidationError(
+                    f"segment {segment_name!r} mark_at must be a number between 0 and 1")
+            if not ticks_value and not parallel_value:
+                raise GeometryValidationError(
+                    f"segment {segment_name!r} mark_at needs ticks or parallel")
+            mark_at = float(mark_at)
         self.segments[segment_name] = Segment(
-            segment_name, endpoint1, endpoint2, dashed,
-            _mark_count(ticks, 3, f"segment {segment_name!r} ticks"),
-            _mark_count(parallel, 2, f"segment {segment_name!r} parallel"),
+            segment_name, endpoint1, endpoint2, dashed, ticks_value, parallel_value,
             _checked_emphasis(emphasis, f"segments.{segment_name}.emphasis"),
-            _checked_segment_width(stroke_width, f"segments.{segment_name}.stroke_width"))
+            _checked_segment_width(stroke_width, f"segments.{segment_name}.stroke_width"),
+            mark_at)
         return self
 
     def add_arc(self, name: str, circle: str, p1: str, p2: str,
@@ -1394,7 +1467,8 @@ class FigureScene:
         #    실측 `1-2|위치 관계|12`: 평행 표시 » 가 t 와의 교점 바로 위에 앉아
         #    **t 의 화살촉처럼** 읽혔다. 중점 표시(M)·교점은 흔히 한복판에 있다.
         #    비키는 자리는 「가장 넓은 빈 구간의 한복판」이다 — 문턱을 지어내지 않는다.
-        center = self._segment_mark_center(segment, a, length, ux, uy, nx, ny)
+        center = (length * segment.mark_at if segment.mark_at is not None
+                  else self._segment_mark_center(segment, a, length, ux, uy, nx, ny))
         mid_x, mid_y = a.x + center * ux, a.y + center * uy
         both = bool(segment.ticks) and bool(segment.parallel)
         lines: list[tuple[tuple[float, float], tuple[float, float]]] = []
@@ -1500,7 +1574,8 @@ class FigureScene:
     def add_angle(self, name: str, vertex: str, p1: str, p2: str,
                   *, radius: Number | None = None, label: str | None = None,
                   label_distance: Number | None = None, arcs: int = 1,
-                  right: bool = False, emphasis: int | None = None) -> "FigureScene":
+                  right: bool = False, emphasis: int | None = None,
+                  mark: str | None = None) -> "FigureScene":
         """Add a small-angle arc between rays ``vertex->p1`` and ``vertex->p2``.
 
         ``arcs=2`` draws a double arc; ``right=True`` draws the square
@@ -1520,11 +1595,19 @@ class FigureScene:
         if right and arcs_value != 1:
             raise GeometryValidationError(
                 f"angle {name!r}: right=True replaces the arc; arcs must stay 1")
+        if mark is not None:
+            if not isinstance(mark, str) or mark not in _ANGLE_SYMBOLS:
+                raise GeometryValidationError(
+                    f"angle {name!r} mark must be 'dot', 'cross' or 'dots'")
+            if right or arcs_value != 1:
+                raise GeometryValidationError(
+                    f"angle {name!r}: mark replaces the arc — not with right or arcs")
         self.angles[name] = AngleMark(
             name, _name(vertex, "angle vertex"), _name(p1, "angle ray ref"),
             _name(p2, "angle ray ref"), None if radius is None else float(radius),
             label, None if label_distance is None else float(label_distance),
-            arcs_value, right, _checked_emphasis(emphasis, f"angles.{name}.emphasis"))
+            arcs_value, right, _checked_emphasis(emphasis, f"angles.{name}.emphasis"),
+            mark)
         return self
 
     def add_dimension(self, name: str, p1: str, p2: str, label: str | None = None,
@@ -1596,16 +1679,16 @@ class FigureScene:
                     raise GeometryValidationError(f"{what}.label_at must be 0~1")
             elif isinstance(label_at, str):
                 label_at_value = label_at.strip().lower()
-                if label_at_value not in {"in", "out"}:
+                if label_at_value not in {"in", "out", "on"}:
                     raise GeometryValidationError(
-                        f"{what}.label_at must be 0~1, 'in', 'out' or [dx, dy]")
+                        f"{what}.label_at must be 0~1, 'in', 'out', 'on' or [dx, dy]")
             elif (isinstance(label_at, Sequence) and len(label_at) == 2
                     and not any(isinstance(v, bool) for v in label_at)):
                 label_at_value = (_finite(label_at[0], f"{what}.label_at"),
                                   _finite(label_at[1], f"{what}.label_at"))
             else:
                 raise GeometryValidationError(
-                    f"{what}.label_at must be 0~1, 'in', 'out' or [dx, dy]")
+                    f"{what}.label_at must be 0~1, 'in', 'out', 'on' or [dx, dy]")
         stroke_value = "dash"
         if stroke is not None:
             stroke_value = str(stroke).strip().lower()
@@ -2155,6 +2238,53 @@ class FigureScene:
             heads.append((tip, (base[0] + nx, base[1] + ny), (base[0] - nx, base[1] - ny)))
         return stem, tuple(heads)
 
+    def _angle_symbol_ink(self, angle: AngleMark) -> list[tuple[tuple[float, float], ...]]:
+        """같은 각 표지(`mark`)의 잉크 — 점은 열두 꼭짓점 다각형, 가위표는 두 획.
+
+        이등분선 위 거리는 각 반지름의 `_ANGLE_SYMBOL_DEPTH` 배이되, 좁은 각에서는 표지가
+        두 변(굵기 반 + `_ANGLE_SYMBOL_CLEAR`)에 닿지 않을 만큼 더 멀리 간다.
+        그리기와 충돌이 이 한 좌표를 쓴다(`_angle_mark_polylines`).
+        """
+
+        vertex, p1, p2 = (self.points[angle.vertex], self.points[angle.p1],
+                          self.points[angle.p2])
+        radius = self.style.angle_radius if angle.radius is None else angle.radius
+        a0 = math.atan2(p1.y - vertex.y, p1.x - vertex.x)
+        a1 = math.atan2(p2.y - vertex.y, p2.x - vertex.x)
+        delta = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
+        mid = a0 + delta / 2.0
+        bx, by = math.cos(mid), math.sin(mid)
+        ox, oy = -by, bx  # 호 방향(이등분선에 수직)
+        half = abs(delta) / 2.0
+        if angle.mark == "cross":
+            # 지면 대각이라 이등분선에 대해 어느 쪽으로든 팔 길이까지 옆으로 간다.
+            lateral = _ANGLE_CROSS_HALF + self.style.mark_width / 2.0
+        elif angle.mark == "dots":
+            lateral = _ANGLE_DOTS_GAP / 2.0 + _ANGLE_DOT_RADIUS
+        else:
+            lateral = _ANGLE_DOT_RADIUS
+        ray_half = self.style.segment_width / 2.0
+        need = (lateral + ray_half + _ANGLE_SYMBOL_CLEAR) / max(math.sin(half), 1e-6)
+        depth = max(_ANGLE_SYMBOL_DEPTH * radius, need)
+        cx, cy = vertex.x + bx * depth, vertex.y + by * depth
+
+        def disc(x: float, y: float) -> tuple[tuple[float, float], ...]:
+            return tuple((x + _ANGLE_DOT_RADIUS * math.cos(k * math.pi / 6.0),
+                          y + _ANGLE_DOT_RADIUS * math.sin(k * math.pi / 6.0))
+                         for k in range(13))
+
+        if angle.mark == "cross":
+            # 원본의 × 는 각 방향과 상관없이 지면 대각이다(이등분선 따라 돌리면 «+» 로 읽힌다).
+            arm = _ANGLE_CROSS_HALF
+            d1 = (math.sqrt(0.5), math.sqrt(0.5))
+            d2 = (math.sqrt(0.5), -math.sqrt(0.5))
+            return [((cx - d1[0] * arm, cy - d1[1] * arm), (cx + d1[0] * arm, cy + d1[1] * arm)),
+                    ((cx - d2[0] * arm, cy - d2[1] * arm), (cx + d2[0] * arm, cy + d2[1] * arm))]
+        if angle.mark == "dots":
+            g = _ANGLE_DOTS_GAP / 2.0
+            return [disc(cx - ox * g, cy - oy * g), disc(cx + ox * g, cy + oy * g)]
+        return [disc(cx, cy)]
+
     def _angle_mark_polylines(self, angle: AngleMark) -> list[tuple[Point, ...]]:
         """각 표시(호 또는 직각 사각형)의 **잉크**를 폴리라인으로 돌려준다.
 
@@ -2182,6 +2312,10 @@ class FigureScene:
                       vertex.y + side * (u1y + u2y)),
                 Point(f"{angle.name}@2", vertex.x + side * u2x, vertex.y + side * u2y),
             )]
+        if angle.mark is not None:
+            return [tuple(Point(f"{angle.name}@m{i}:{j}", x, y)
+                          for j, (x, y) in enumerate(stroke))
+                    for i, stroke in enumerate(self._angle_symbol_ink(angle))]
         a0 = math.atan2(p1.y - vertex.y, p1.x - vertex.x)
         a1 = math.atan2(p2.y - vertex.y, p2.x - vertex.x)
         delta = (a1 - a0 + math.pi) % (2.0 * math.pi) - math.pi
@@ -2901,6 +3035,39 @@ class FigureScene:
                 anchors.append((0.5, position, box))
         return anchors  # 비면 이 후보(쪽 · 벌어짐)는 버린다
 
+    def _dimension_on_curve_anchors(
+            self, dimension: DimensionMark, start: Point, control: Point, end: Point,
+            font_size: float, out_x: float, out_y: float,
+    ) -> list[tuple[float, tuple[float, float], Box]]:
+        """`label_at: "on"` — 값이 곡선을 끊고 앉되 **양쪽 팔이 보이는** 자리들.
+
+        곡선 위 t(가운데부터) × 법선 비킴(걸친 채로만)을 훑어, 곡선이 값 상자에
+        **한 번** 들어갔다 나오고 그 앞뒤 곡선(팔)이 둘 다 `_DIMENSION_ON_MIN_ARM`
+        이상인 자리만 남긴다. 비면 이 휨 · 쪽은 버린다(휨 사다리의 다음 단이 받는다).
+        """
+
+        label = dimension.label or ""
+        pad = self.style.dimension_halo_width / 2.0 + 0.5
+        dense = _quadratic_samples(dimension.name, start, control, end,
+                                   _DIMENSION_ON_SAMPLES)
+        anchors: list[tuple[float, tuple[float, float], Box]] = []
+        for t in _DIMENSION_ON_TS:
+            on = _quad_at((start.x, start.y), (control.x, control.y), (end.x, end.y), t)
+            base = _expand_box(
+                _text_box(on[0], on[1] + 0.32 * font_size, label, font_size,
+                          self.label_metrics), pad)
+            half_normal = (abs(out_x) * (base[2] - base[0])
+                           + abs(out_y) * (base[3] - base[1])) / 2.0
+            for part in _DIMENSION_ON_SHIFTS:
+                shift = part * half_normal
+                position = (on[0] + out_x * shift, on[1] + out_y * shift + 0.32 * font_size)
+                box = (base[0] + out_x * shift, base[1] + out_y * shift,
+                       base[2] + out_x * shift, base[3] + out_y * shift)
+                if _on_curve_arms(dense, box) is None:
+                    continue
+                anchors.append((t, position, box))
+        return anchors
+
     def _dimension_layout(self, dimension: DimensionMark, occupied: Sequence[Box],
                           earlier: Sequence[DimensionLayout]) -> DimensionLayout:
         """Choose the shortest collision-free side/curvature candidate."""
@@ -2957,6 +3124,9 @@ class FigureScene:
             # `bow` — 요청문이 휨을 **비로** 정했다(`_scale` 이 px 오프셋은 안 곱한다).
             # 사다리로 밀어내지 않는다: 그 자리가 막히면 거절한다.
             offsets = [dimension.bow * length]
+        elif dimension.label_at == "on":
+            # 휨도 팔 길이와 함께 고른다 — 짧은 현은 휨이 커야 곡선이 값보다 길어진다.
+            offsets = [bow * length for bow in _DIMENSION_ON_BOWS]
         sides = ([dimension.side] if dimension.side in {"left", "right"}
                  else ["left", "right"])
         cross_all = dimension.cross is True
@@ -3057,6 +3227,9 @@ class FigureScene:
                             for x, y in line
                         ), self.style.mark_width / 2.0)
                         anchors = [(0.5, (apex.x, apex.y), tick_box)]
+                    elif dimension.label_at == "on":
+                        anchors = self._dimension_on_curve_anchors(
+                            dimension, start, control, end, font_size, nx * sign, ny * sign)
                     elif dimension.label_at is not None:
                         anchors = self._dimension_label_anchors(
                             dimension, samples, apex, anchor_at, font_size,
@@ -3121,6 +3294,8 @@ class FigureScene:
                             dimension.name, side, start, control, end,
                             label_position, label_box, samples, font_size, label_t, tick_line,
                             tick_lines,
+                            gap=(_on_curve_gap(start, control, end, label_box)
+                                 if dimension.label_at == "on" else None),
                         )
 
                         curve_box = _expand_box(_merge_bounds(
@@ -3678,6 +3853,34 @@ class FigureScene:
                     f'stroke="{paint}" '
                     f'stroke-width="{_fmt(style.mark_width)}"{emphasis}/>')
                 continue
+            if angle.mark is not None:
+                ink = self._angle_symbol_ink(angle)
+                if angle.mark == "cross":
+                    # 두 획 — 암묵 lineto 로만(«M … L … L …» 는 직각 표지로 읽힌다).
+                    data = " ".join(
+                        f"M {_fmt(a[0] + tx)} {_fmt(a[1] + ty)} {_fmt(b[0] + tx)} {_fmt(b[1] + ty)}"
+                        for a, b in ink)
+                    marks.append(
+                        f'<path d="{data}" fill="none" stroke="{paint}" '
+                        f'stroke-width="{_fmt(style.mark_width)}" '
+                        f'stroke-linecap="round"{emphasis}/>')
+                else:
+                    # 채운 원은 베지어 넷으로 — `<circle>` 은 점(dot)으로 읽힌다.
+                    parts = []
+                    r = _ANGLE_DOT_RADIUS
+                    k = 0.5523 * r
+                    for polygon in ink:
+                        x = sum(px for px, _ in polygon[:12]) / 12.0 + tx
+                        y = sum(py for _, py in polygon[:12]) / 12.0 + ty
+                        parts.append(
+                            f"M {_fmt(x + r)} {_fmt(y)} "
+                            f"C {_fmt(x + r)} {_fmt(y + k)} {_fmt(x + k)} {_fmt(y + r)} {_fmt(x)} {_fmt(y + r)} "
+                            f"C {_fmt(x - k)} {_fmt(y + r)} {_fmt(x - r)} {_fmt(y + k)} {_fmt(x - r)} {_fmt(y)} "
+                            f"C {_fmt(x - r)} {_fmt(y - k)} {_fmt(x - k)} {_fmt(y - r)} {_fmt(x)} {_fmt(y - r)} "
+                            f"C {_fmt(x + k)} {_fmt(y - r)} {_fmt(x + r)} {_fmt(y - k)} {_fmt(x + r)} {_fmt(y)} Z")
+                    marks.append(
+                        f'<path d="{" ".join(parts)}" fill="{paint}" stroke="none"{emphasis}/>')
+                continue
             for arc_index in range(angle.arcs):
                 path_data = angle_arc(
                     vertex.x + tx, vertex.y + ty,
@@ -3986,8 +4189,15 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         },
         "angles": {
           "a": {"vertex": "C", "points": ["A", "D"], "arcs": 2},   // 이중 호
-          "r": {"vertex": "T", "points": ["O", "P"], "right": true} // 직각기호
+          "r": {"vertex": "T", "points": ["O", "P"], "right": true}, // 직각기호
+          "s": {"vertex": "B", "points": ["A", "C"], "mark": "dot"}  // 같은 각 • (cross ×, dots ••)
         }
+
+    ``segments.*.mark_at`` (0~1) pins tick/» marks to that fraction of the segment
+    (default: the middle of the widest stretch free of points lying on it).
+    ``dimensions.*.label_at: "on"`` seats the value on the curve, breaking it, with
+    both arms visible to the endpoints (the engine picks t, shift and — without
+    ``bow`` — the bend).
 
     ``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)
     and doubles as a check — the rays must actually be perpendicular.
@@ -4208,7 +4418,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 segment_arrows[name] = arrow
                 item = {k: v for k, v in item.items() if k != "arrows"}
             _strict_keys(item, {"points", "p1", "p2", "dash", "dashed",
-                                "ticks", "parallel", "emphasis", "stroke_width"}, f"segments.{name}")
+                                "ticks", "parallel", "emphasis", "stroke_width", "mark_at"},
+                         f"segments.{name}")
             if "points" in item:
                 if "p1" in item or "p2" in item:
                     raise FigureSpecError(f"segments.{name}: use points or p1/p2, not both")
@@ -4221,7 +4432,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             scene.add_segment(name, p1, p2, dashed=None if dash is None else str(dash),
                               ticks=item.get("ticks", 0),
                               parallel=item.get("parallel", 0),
-                              emphasis=item.get("emphasis"), stroke_width=item.get("stroke_width"))
+                              emphasis=item.get("emphasis"), stroke_width=item.get("stroke_width"),
+                              mark_at=item.get("mark_at"))
 
         for name, item, kind in constructed_points:
             if kind == "intersection":
@@ -4243,7 +4455,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"angles.{name} must be an object")
             _strict_keys(item, {"vertex", "points", "p1", "p2", "radius", "label",
-                                "label_distance", "arcs", "right", "emphasis"}, f"angles.{name}")
+                                "label_distance", "arcs", "right", "emphasis", "mark"},
+                         f"angles.{name}")
             if "vertex" not in item:
                 raise FigureSpecError(f"angles.{name} requires vertex")
             if "points" in item:
@@ -4260,6 +4473,9 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if right_value and "arcs" in item:
                 raise FigureSpecError(
                     f"angles.{name}: right:true replaces the arc — do not give arcs")
+            if "mark" in item and ("arcs" in item or right_value):
+                raise FigureSpecError(
+                    f"angles.{name}: mark replaces the arc — do not give arcs or right")
             scene.add_angle(
                 name, str(item["vertex"]), p1, p2,
                 radius=None if item.get("radius") is None else _spec_number(
@@ -4268,7 +4484,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 label_distance=None if item.get("label_distance") is None else _spec_number(
                     item["label_distance"], f"angles.{name}.label_distance"),
                 arcs=item.get("arcs", 1),
-                right=right_value, emphasis=item.get("emphasis"))
+                right=right_value, emphasis=item.get("emphasis"),
+                mark=item.get("mark"))
 
         for name, item in dimension_records:
             if not isinstance(item, Mapping):
