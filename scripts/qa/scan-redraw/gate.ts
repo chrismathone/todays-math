@@ -410,19 +410,11 @@ const plain = (text: string) =>
     .replace(/[\s\u3000]+/g, " ")
     .trim();
 
-/**
- * 본문 하나를 지면처럼 그려 ⑥ 날 표기 · ⑦ 줄 합쳐짐을 센다.
- * `boxLines` — 제 문단으로 서야 하는 글 상자의 줄(`textBoxLines`).
- */
-export function textBoxRenderFlags(
-  content: string,
-  boxLines: readonly string[],
-): { literal: string[]; merged: string[] } {
-  const markdown = parseProblemContent(layoutQuotedBoxes(content)).question;
-  const html = renderToStaticMarkup(
+/** 지면에 보이는 글 — 제품 렌더러로 그려 태그를 걷는다. */
+function visibleText(markdown: string): string {
+  return renderToStaticMarkup(
     createElement(MarkdownRenderer, { content: markdown }),
-  );
-  const visible = html
+  )
     .replace(/<annotation\b[\s\S]*?<\/annotation>/g, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&lt;/g, "<")
@@ -430,9 +422,35 @@ export function textBoxRenderFlags(
     .replace(/&quot;/g, '"')
     .replace(/&#x27;/g, "'")
     .replace(/&amp;/g, "&");
-  const literal = [
-    ...new Set([...visible.matchAll(LITERAL_BOX_TAG)].map((m) => m[0])),
-  ];
+}
+
+const tagsOf = (visible: string): string[] =>
+  [...visible.matchAll(LITERAL_BOX_TAG)].map((m) => m[0]);
+
+/**
+ * 본문 하나를 지면처럼 그려 ⑥ 날 표기 · ⑦ 줄 합쳐짐을 센다.
+ * `boxLines` — 제 문단으로 서야 하는 글 상자의 줄(`textBoxLines`).
+ */
+export function textBoxRenderFlags(
+  content: string,
+  boxLines: readonly string[],
+  original?: string,
+): { literal: string[]; merged: string[] } {
+  const markdown = parseProblemContent(layoutQuotedBoxes(content)).question;
+  // 날 표기는 «상자에서 새로 샌 것»만 센다 — 발문의 «다음을 <보기>에서 고르시오»처럼 원래 본문에
+  // 보이던 표기는 그 수만큼 뺀다(b0005 J10503-A62 가 이것으로 거짓 걸림, 12-18).
+  const expected = new Map<string, number>();
+  if (original !== undefined)
+    for (const tag of tagsOf(
+      visibleText(parseProblemContent(layoutQuotedBoxes(original)).question),
+    ))
+      expected.set(tag, (expected.get(tag) ?? 0) + 1);
+  const literal: string[] = [];
+  for (const tag of tagsOf(visibleText(markdown))) {
+    const left = expected.get(tag) ?? 0;
+    if (left > 0) expected.set(tag, left - 1);
+    else if (!literal.includes(tag)) literal.push(tag);
+  }
   // 문단 = 빈 줄(인용 안의 빈 `>` 줄 포함)로 갈린 덩어리. 렌더러는 문단 안의 줄바꿈을 빈칸으로 잇는다.
   const paragraphs = new Set(
     markdown.split(/\n[ \t]*>?[ \t]*\n/).map((block) =>
@@ -471,7 +489,11 @@ export function gateTextConversion(
     const box = textBoxLines(text);
     return box.ok ? box.lines : [];
   });
-  const { literal, merged } = textBoxRenderFlags(converted.content, lines);
+  const { literal, merged } = textBoxRenderFlags(
+    converted.content,
+    lines,
+    content,
+  );
   const flags: string[] = [];
   if (literal.length) flags.push("글로 옮김: 날 표기가 글자로");
   if (merged.length) flags.push("글로 옮김: 줄이 합쳐짐");

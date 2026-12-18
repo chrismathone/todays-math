@@ -1,0 +1,23 @@
+<svg viewBox="0 0 305.942 176.209" xmlns="http://www.w3.org/2000/svg">
+  <rect width="305.942" height="176.209" fill="#ffffff" />
+  <g>
+    <line x1="36.4" y1="66.723" x2="292.992" y2="66.723" stroke="#111111" stroke-width="1.9" />
+    <line x1="36.4" y1="126.066" x2="292.992" y2="126.066" stroke="#111111" stroke-width="1.9" />
+    <line x1="75.683" y1="29.948" x2="75.683" y2="163.259" stroke="#111111" stroke-width="1.9" />
+    <line x1="253.292" y1="29.948" x2="253.292" y2="163.259" stroke="#111111" stroke-width="1.9" />
+    <line x1="119.981" y1="29.948" x2="208.994" y2="163.259" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <path d="M 63.583 66.723 L 63.583 78.823 L 75.683 78.823" fill="none" stroke="#111111" stroke-width="0.72" />
+    <path d="M 63.583 126.066 L 63.583 113.966 L 75.683 113.966" fill="none" stroke="#111111" stroke-width="0.72" />
+    <path d="M 241.192 66.723 L 241.192 78.823 L 253.292 78.823" fill="none" stroke="#111111" stroke-width="0.72" />
+    <path d="M 241.192 126.066 L 241.192 113.966 L 253.292 113.966" fill="none" stroke="#111111" stroke-width="0.72" />
+  </g>
+  <g>
+    <text x="75.683" y="24.6" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="75.683" data-py="29.948" data-mj="다"><tspan font-style="normal">다</tspan></text>
+    <text x="20.4" y="72.099" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="36.4" data-py="66.723" data-mj="가"><tspan font-style="normal">가</tspan></text>
+    <text x="253.292" y="24.6" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="253.292" data-py="29.948" data-mj="마"><tspan font-style="normal">마</tspan></text>
+    <text x="20.4" y="131.442" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="36.4" data-py="126.066" data-mj="나"><tspan font-style="normal">나</tspan></text>
+    <text x="119.981" y="24.6" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="119.981" data-py="29.948" data-mj="라"><tspan font-style="normal">라</tspan></text>
+  </g>
+</svg>
