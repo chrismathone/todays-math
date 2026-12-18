@@ -274,6 +274,70 @@ describe("글로 옮김 — 제품 렌더 경로로 그려 본다", () => {
     }
   });
 
+  // J10604-A71 f1 — 원본은 상자 없이 항목 네 줄(글은 같은 꼴로 지어 썼다)
+  const LIST = {
+    content:
+      "다음 그림의 원 $\\mathrm{O}$에서 옳은 것에는 ◯표, 옳지 않은 것에는 ×표를 하시오.\n[그림]",
+    text:
+      "(1) $\\overline{\\mathrm{AC}}=\\overline{\\mathrm{BC}}$　(　　　)\n" +
+      "(2) 두 호의 길이가 같다.　(　　　)\n" +
+      "(3) 두 현의 길이가 같다.　(　　　)\n" +
+      "(4) 부채꼴의 넓이가 같다.　(　　　)",
+  };
+
+  it("머리 없는 항목 줄 목록은 제목 · 테두리 없는 칸 묶음 <나란히> 로 넣어 줄마다 선다", () => {
+    const box = textBoxLines(LIST.text);
+    expect(box.ok && box.headless).toBe(true);
+    const converted = composeTextConversion(
+      LIST.content,
+      1,
+      [0],
+      new Map([[0, LIST.text]]),
+    );
+    if (!converted.ok) throw new Error(converted.why);
+    expect(converted.content).toBe(
+      LIST.content.replace("[그림]", "") +
+        "> <나란히>\n" +
+        LIST.text
+          .split("\n")
+          .map((line) => `> ${line}`)
+          .join("\n"),
+    );
+    expect(
+      gateTextConversion(LIST.content, 1, [0], new Map([[0, LIST.text]])),
+    ).toEqual({ flags: [], literal: [], merged: [] });
+    const html = renderToStaticMarkup(
+      createElement(ProblemContent, {
+        content: converted.content,
+        figureUrls: [],
+        choiceFigureIndex: [],
+        staticLayout: true,
+      }),
+    );
+    const visible = html
+      .replace(/<annotation\b[\s\S]*?<\/annotation>/g, "")
+      .replace(/<[^>]*>/g, "¦")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">");
+    expect(visible).not.toMatch(/<\/?\s*(보기|조건|상자|나란히)/);
+    const cells = visible
+      .split("¦")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    for (const line of LIST.text.split("\n").slice(1)) expect(cells).toContain(line);
+  });
+
+  it("머리 없는 목록은 줄마다 항목 표지가 있고 둘 이상일 때만 — 상자 표기가 섞이면 받지 않는다", () => {
+    for (const text of [
+      "(1) 한 줄뿐",
+      "(1) 첫 줄\n표지 없는 둘째 줄",
+      "(1) 첫 줄\n(2) <보기> 가 섞인 줄",
+    ])
+      expect(textBoxLines(text).ok).toBe(false);
+    for (const text of ["① 가\n② 나", "ㄱ. 가\nㄴ. 나", "1. 가\n2. 나"])
+      expect(textBoxLines(text).ok).toBe(true);
+  });
+
   it("머리가 없거나 상자 안에 상자 표기가 있으면 본문에 넣지 않는다 — 기계 문이 그 까닭으로 건다", () => {
     for (const text of [
       "줄넘기 기록\n$1$　$2$",
