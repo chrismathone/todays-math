@@ -15,6 +15,11 @@ import { reviewedFormula20261217Targets } from "./reviewedFormula20261217/target
 import { reviewedFormula20261217Round2Targets } from "./reviewedFormula20261217Round2/targets";
 import { reviewedFormula20261217Round3Targets } from "./reviewedFormula20261217Round3/targets";
 import { reviewedFormula20261217Round4Targets } from "./reviewedFormula20261217Round4/targets";
+import { reviewedFormula20261218Wave1Targets } from "./reviewedFormula20261218Wave1/targets";
+import { reviewedFormula20261218Wave2Targets } from "./reviewedFormula20261218Wave2/targets";
+import { reviewedFormula20261218Wave3Targets } from "./reviewedFormula20261218Wave3/targets";
+import { reviewedFormula20261218Wave4Targets } from "./reviewedFormula20261218Wave4/targets";
+import { reviewedFormula20261218Wave7Targets } from "./reviewedFormula20261218Wave7/targets";
 import { m1WrittenPhase2TwentiethOrderTargets } from "./m1WrittenPhase2TwentiethOrder/targets";
 import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
 import { m2WrittenPhase2TenthInequalitiesAnchors } from "./m2WrittenPhase2Tenth/inequalitiesAnchors";
@@ -1290,6 +1295,11 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...reviewedFormula20261217Round2Targets,
     ...reviewedFormula20261217Round3Targets,
     ...reviewedFormula20261217Round4Targets,
+    ...reviewedFormula20261218Wave1Targets,
+    ...reviewedFormula20261218Wave2Targets,
+    ...reviewedFormula20261218Wave3Targets,
+    ...reviewedFormula20261218Wave4Targets,
+    ...reviewedFormula20261218Wave7Targets,
     ...m1WrittenPhase2TwentiethOrderTargets,
     ...m2WrittenPhase2EleventhFunctionsTargets,
     ...g5BridgeAnchors,

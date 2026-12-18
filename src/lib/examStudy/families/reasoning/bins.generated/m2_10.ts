@@ -3,6 +3,8 @@
 // prettier-ignore
 export { m201part1Round2ReviewedFormulaFamilies } from "../reviewedFormula20261217Round2/m201part1";
 // prettier-ignore
+export { m202part1Wave2ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave2/m202part1";
+// prettier-ignore
 export { m203part1Round2ReviewedFormulaFamilies } from "../reviewedFormula20261217Round2/m203part1";
 // prettier-ignore
 export { m204part1Round3ReviewedFormulaFamilies } from "../reviewedFormula20261217Round3/m204part1";

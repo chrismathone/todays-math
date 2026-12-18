@@ -5,6 +5,8 @@ export { m102part1Round3ReviewedFormulaFamilies } from "../reviewedFormula202612
 // prettier-ignore
 export { m103part1Round3ReviewedFormulaFamilies } from "../reviewedFormula20261217Round3/m103part1";
 // prettier-ignore
+export { m104part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m104part1";
+// prettier-ignore
 export { m108part1Round2ReviewedFormulaFamilies } from "../reviewedFormula20261217Round2/m108part1";
 export { m1DepthFamilies } from "../m1Depth";
 export { m1Foundations } from "../foundations/m1";

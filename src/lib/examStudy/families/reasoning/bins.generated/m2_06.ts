@@ -11,6 +11,10 @@ export { m203part1Round4ReviewedFormulaFamilies } from "../reviewedFormula202612
 // prettier-ignore
 export { m204part1Round4ReviewedFormulaFamilies } from "../reviewedFormula20261217Round4/m204part1";
 // prettier-ignore
+export { m204part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m204part1";
+// prettier-ignore
+export { m204part1Wave3ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave3/m204part1";
+// prettier-ignore
 export { m205part1Round4ReviewedFormulaFamilies } from "../reviewedFormula20261217Round4/m205part1";
 // prettier-ignore
 export { m207part1Round3ReviewedFormulaFamilies } from "../reviewedFormula20261217Round3/m207part1";

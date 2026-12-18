@@ -3,5 +3,13 @@
 // prettier-ignore
 export { m103part1Round4ReviewedFormulaFamilies } from "../reviewedFormula20261217Round4/m103part1";
 // prettier-ignore
+export { m103part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m103part1";
+// prettier-ignore
+export { m105part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m105part1";
+// prettier-ignore
 export { m107part1Round3ReviewedFormulaFamilies } from "../reviewedFormula20261217Round3/m107part1";
+// prettier-ignore
+export { m107part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m107part1";
+// prettier-ignore
+export { m108part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m108part1";
 export { m1MediumFamilies } from "../m1Medium";
