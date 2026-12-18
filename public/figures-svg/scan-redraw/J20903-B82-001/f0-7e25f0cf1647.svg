@@ -1,0 +1,30 @@
+<svg viewBox="0 0 249.9 249.9" xmlns="http://www.w3.org/2000/svg">
+  <rect width="249.9" height="249.9" fill="#ffffff" />
+  <g>
+    <path d="M 124.95 12.95 A 112 112 0 0 0 124.95 236.95 A 112 112 0 0 0 124.95 12.95 Z" fill="#e3e3e3" stroke="none" data-region="r3" />
+    <path d="M 124.95 50.281 A 74.669 74.669 0 0 0 124.95 199.619 A 74.669 74.669 0 0 0 124.95 50.281 Z" fill="#e9e9e9" stroke="none" data-region="r2" />
+    <path d="M 124.95 87.619 A 37.331 37.331 0 0 0 124.95 162.281 A 37.331 37.331 0 0 0 124.95 87.619 Z" fill="#f0f0f0" stroke="none" data-region="r1" />
+  </g>
+  <g>
+    <circle cx="124.95" cy="124.95" r="37.331" fill="none" stroke="#111111" stroke-width="1.9" />
+    <circle cx="124.95" cy="124.95" r="74.669" fill="none" stroke="#111111" stroke-width="1.9" />
+    <circle cx="124.95" cy="124.95" r="112" fill="none" stroke="#111111" stroke-width="1.9" />
+    <line x1="124.95" y1="124.95" x2="162.281" y2="124.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="162.281" y1="124.95" x2="199.619" y2="124.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="199.619" y1="124.95" x2="236.95" y2="124.95" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <line x1="142.115" y1="120.95" x2="142.115" y2="128.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="145.115" y1="120.95" x2="145.115" y2="128.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="179.45" y1="120.95" x2="179.45" y2="128.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="182.45" y1="120.95" x2="182.45" y2="128.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="216.784" y1="120.95" x2="216.784" y2="128.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="219.784" y1="120.95" x2="219.784" y2="128.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <circle cx="124.95" cy="124.95" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    <text x="124.95" y="223.426" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="124.95" data-py="218.05" data-mj="1점"><tspan font-style="normal">1점</tspan></text>
+    <text x="124.95" y="187.026" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="124.95" data-py="181.65" data-mj="2점"><tspan font-style="normal">2점</tspan></text>
+    <text x="124.95" y="150.626" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="124.95" data-py="145.25" data-mj="3점"><tspan font-style="normal">3점</tspan></text>
+  </g>
+</svg>

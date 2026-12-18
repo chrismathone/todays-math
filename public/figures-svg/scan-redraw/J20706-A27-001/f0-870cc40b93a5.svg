@@ -1,0 +1,26 @@
+<svg viewBox="0 0 238.3 238.3" xmlns="http://www.w3.org/2000/svg">
+  <rect width="238.3" height="238.3" fill="#ffffff" />
+  <g>
+    <path d="M 225.35 119.15 A 106.2 106.2 0 0 0 12.95 119.15 A 106.2 106.2 0 0 0 225.35 119.15 Z" fill="#cacaca" stroke="none" data-region="disc" />
+  </g>
+  <g>
+    <circle cx="119.15" cy="119.15" r="35.4" fill="none" stroke="#111111" stroke-width="1.9" />
+    <circle cx="119.15" cy="119.15" r="70.8" fill="none" stroke="#111111" stroke-width="1.9" />
+    <circle cx="119.15" cy="119.15" r="106.2" fill="none" stroke="#111111" stroke-width="1.9" />
+    <line x1="119.15" y1="119.15" x2="154.55" y2="119.15" stroke="#111111" stroke-width="1.9" />
+    <line x1="154.55" y1="119.15" x2="189.95" y2="119.15" stroke="#111111" stroke-width="1.9" />
+    <line x1="189.95" y1="119.15" x2="225.35" y2="119.15" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <line x1="135.35" y1="115.15" x2="135.35" y2="123.15" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="138.35" y1="115.15" x2="138.35" y2="123.15" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="170.75" y1="115.15" x2="170.75" y2="123.15" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="173.75" y1="115.15" x2="173.75" y2="123.15" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="206.15" y1="115.15" x2="206.15" y2="123.15" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="209.15" y1="115.15" x2="209.15" y2="123.15" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <circle cx="119.15" cy="119.15" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    
+  </g>
+</svg>
