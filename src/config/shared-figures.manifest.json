@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "5a2ffbd248a96390b0f8ed27e462715840214d5c",
+  "sourceCommit": "5bdde4fcaedee7b541b216b0e4575428ac71bad9",
   "entries": {
     "/figures-svg/1318/q10.svg": {
       "objectPath": "v1/70834fda98386e848b39a64db9af92c9350e3890c71f51dec26845f6d7c32412/figures-svg/1318/q10.svg",
@@ -16003,6 +16003,852 @@
       "mimeType": "image/svg+xml",
       "size": 19090,
       "sha256": "9d9e7f991b2c668e3afd9b541b68e913313c72a9909db6eeb290c966c75e6e71"
+    },
+    "/figures-svg/scan-redraw/J10502-A72-001/f0-8dec3c230550.svg": {
+      "objectPath": "v1/8dec3c2305501722363ad15df3910384c2fed79528cb4847c866a3b9073378bd/figures-svg/scan-redraw/J10502-A72-001/f0-8dec3c230550.svg",
+      "mimeType": "image/svg+xml",
+      "size": 24455,
+      "sha256": "8dec3c2305501722363ad15df3910384c2fed79528cb4847c866a3b9073378bd"
+    },
+    "/figures-svg/scan-redraw/J10502-A73-001/f0-bc8f60f434f8.svg": {
+      "objectPath": "v1/bc8f60f434f80f8a38430c42a0f6caa1ce417e8ccb99cbef304e1626df033416/figures-svg/scan-redraw/J10502-A73-001/f0-bc8f60f434f8.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5273,
+      "sha256": "bc8f60f434f80f8a38430c42a0f6caa1ce417e8ccb99cbef304e1626df033416"
+    },
+    "/figures-svg/scan-redraw/J10502-A74-001/f0-6fba139bb87a.svg": {
+      "objectPath": "v1/6fba139bb87ada8b8691b42faa34af881b5f9437e2e13ace45598d8ce0b4c57f/figures-svg/scan-redraw/J10502-A74-001/f0-6fba139bb87a.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14439,
+      "sha256": "6fba139bb87ada8b8691b42faa34af881b5f9437e2e13ace45598d8ce0b4c57f"
+    },
+    "/figures-svg/scan-redraw/J10502-A75-001/f0-7e3bc84fd006.svg": {
+      "objectPath": "v1/7e3bc84fd0066a302f5ebb7446c6b064b2ef1d460da61d6e76cb70c913db7d15/figures-svg/scan-redraw/J10502-A75-001/f0-7e3bc84fd006.svg",
+      "mimeType": "image/svg+xml",
+      "size": 17550,
+      "sha256": "7e3bc84fd0066a302f5ebb7446c6b064b2ef1d460da61d6e76cb70c913db7d15"
+    },
+    "/figures-svg/scan-redraw/J10502-A76-001/f0-9163a7df0ecc.svg": {
+      "objectPath": "v1/9163a7df0ecca0a092ce7af1817518519b1495b7c2e203703da18f87b9172d25/figures-svg/scan-redraw/J10502-A76-001/f0-9163a7df0ecc.svg",
+      "mimeType": "image/svg+xml",
+      "size": 22687,
+      "sha256": "9163a7df0ecca0a092ce7af1817518519b1495b7c2e203703da18f87b9172d25"
+    },
+    "/figures-svg/scan-redraw/J10502-A78-001/f0-f9716769c01d.svg": {
+      "objectPath": "v1/f9716769c01d9863e9a754ebfb4ca1e5b18068b70d991b6e1a6bde284239fa9f/figures-svg/scan-redraw/J10502-A78-001/f0-f9716769c01d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 34409,
+      "sha256": "f9716769c01d9863e9a754ebfb4ca1e5b18068b70d991b6e1a6bde284239fa9f"
+    },
+    "/figures-svg/scan-redraw/J10502-A79-001/f0-ff41a8ac3b85.svg": {
+      "objectPath": "v1/ff41a8ac3b859cab2a6a661d4c5b781281661e77195995e66a2c80c83f6cc4f6/figures-svg/scan-redraw/J10502-A79-001/f0-ff41a8ac3b85.svg",
+      "mimeType": "image/svg+xml",
+      "size": 22258,
+      "sha256": "ff41a8ac3b859cab2a6a661d4c5b781281661e77195995e66a2c80c83f6cc4f6"
+    },
+    "/figures-svg/scan-redraw/J10502-A81-001/f0-d84d71e3a5d5.svg": {
+      "objectPath": "v1/d84d71e3a5d5074aa6d25e0e2d2db81eb7a935abe834df9b975748a423768e2e/figures-svg/scan-redraw/J10502-A81-001/f0-d84d71e3a5d5.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7238,
+      "sha256": "d84d71e3a5d5074aa6d25e0e2d2db81eb7a935abe834df9b975748a423768e2e"
+    },
+    "/figures-svg/scan-redraw/J10502-A82-001/f0-e2f24dcb624d.svg": {
+      "objectPath": "v1/e2f24dcb624df5cad11efd953da0478d147c5dbb94b8b131cfa19d38e5be4b4e/figures-svg/scan-redraw/J10502-A82-001/f0-e2f24dcb624d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5831,
+      "sha256": "e2f24dcb624df5cad11efd953da0478d147c5dbb94b8b131cfa19d38e5be4b4e"
+    },
+    "/figures-svg/scan-redraw/J10502-A82-001/f1-92bcf5dc8051.svg": {
+      "objectPath": "v1/92bcf5dc805110b7158680984723bc3357e4770d313bc870ed8c26376076b0bc/figures-svg/scan-redraw/J10502-A82-001/f1-92bcf5dc8051.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6177,
+      "sha256": "92bcf5dc805110b7158680984723bc3357e4770d313bc870ed8c26376076b0bc"
+    },
+    "/figures-svg/scan-redraw/J10502-A82-001/f2-57482444ab06.svg": {
+      "objectPath": "v1/57482444ab067430112acdb64bbcf3a077a958d599bd4e5997d7695959ea15d2/figures-svg/scan-redraw/J10502-A82-001/f2-57482444ab06.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9918,
+      "sha256": "57482444ab067430112acdb64bbcf3a077a958d599bd4e5997d7695959ea15d2"
+    },
+    "/figures-svg/scan-redraw/J10503-A19-001/f0-932ee9c46a07.svg": {
+      "objectPath": "v1/932ee9c46a077f8d3c7f26bcb7a537177bf1cd7bd5c76fa05836c70cfd806176/figures-svg/scan-redraw/J10503-A19-001/f0-932ee9c46a07.svg",
+      "mimeType": "image/svg+xml",
+      "size": 17449,
+      "sha256": "932ee9c46a077f8d3c7f26bcb7a537177bf1cd7bd5c76fa05836c70cfd806176"
+    },
+    "/figures-svg/scan-redraw/J10503-A21-001/f0-9dc30455499a.svg": {
+      "objectPath": "v1/9dc30455499a0fe59e7fdfb05492421db2cac0ebb0af0f07183d279f2d47c42d/figures-svg/scan-redraw/J10503-A21-001/f0-9dc30455499a.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6126,
+      "sha256": "9dc30455499a0fe59e7fdfb05492421db2cac0ebb0af0f07183d279f2d47c42d"
+    },
+    "/figures-svg/scan-redraw/J10503-A25-001/f0-852365dbe267.svg": {
+      "objectPath": "v1/852365dbe2671c2f6229be66f14c27f9a12c94521646a570f784e763803b421c/figures-svg/scan-redraw/J10503-A25-001/f0-852365dbe267.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5657,
+      "sha256": "852365dbe2671c2f6229be66f14c27f9a12c94521646a570f784e763803b421c"
+    },
+    "/figures-svg/scan-redraw/J10503-A26-001/f0-a9cd43d7b2da.svg": {
+      "objectPath": "v1/a9cd43d7b2dabb30024113f0b334209a008187a66d3face0c9a63ff5fe637018/figures-svg/scan-redraw/J10503-A26-001/f0-a9cd43d7b2da.svg",
+      "mimeType": "image/svg+xml",
+      "size": 2332,
+      "sha256": "a9cd43d7b2dabb30024113f0b334209a008187a66d3face0c9a63ff5fe637018"
+    },
+    "/figures-svg/scan-redraw/J10503-A27-001/f0-413e57818e28.svg": {
+      "objectPath": "v1/413e57818e2857c3ffc8ee4d4f544bcee4c7480f4594f57f135446729cec80f7/figures-svg/scan-redraw/J10503-A27-001/f0-413e57818e28.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4022,
+      "sha256": "413e57818e2857c3ffc8ee4d4f544bcee4c7480f4594f57f135446729cec80f7"
+    },
+    "/figures-svg/scan-redraw/J10503-A29-001/f0-1824636f424f.svg": {
+      "objectPath": "v1/1824636f424f2aaa90f2fe027d9cb91095156f197811db63f3df9b9711d1f10a/figures-svg/scan-redraw/J10503-A29-001/f0-1824636f424f.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7684,
+      "sha256": "1824636f424f2aaa90f2fe027d9cb91095156f197811db63f3df9b9711d1f10a"
+    },
+    "/figures-svg/scan-redraw/J10503-A30-001/f0-97587a52f271.svg": {
+      "objectPath": "v1/97587a52f27127161dfc97efaba1501bd44595604264e6c7085e18026fe35cf1/figures-svg/scan-redraw/J10503-A30-001/f0-97587a52f271.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7876,
+      "sha256": "97587a52f27127161dfc97efaba1501bd44595604264e6c7085e18026fe35cf1"
+    },
+    "/figures-svg/scan-redraw/J10503-A31-001/f0-957a2f2b3433.svg": {
+      "objectPath": "v1/957a2f2b34336150ca05e5bb6d2eb993179e0ca7d158e5f4058026964116014b/figures-svg/scan-redraw/J10503-A31-001/f0-957a2f2b3433.svg",
+      "mimeType": "image/svg+xml",
+      "size": 20169,
+      "sha256": "957a2f2b34336150ca05e5bb6d2eb993179e0ca7d158e5f4058026964116014b"
+    },
+    "/figures-svg/scan-redraw/J10503-A34-001/f0-919ed54ff5a9.svg": {
+      "objectPath": "v1/919ed54ff5a9418d089e0e47721d49970de70db40a994a88e5f24e4b88689da1/figures-svg/scan-redraw/J10503-A34-001/f0-919ed54ff5a9.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4814,
+      "sha256": "919ed54ff5a9418d089e0e47721d49970de70db40a994a88e5f24e4b88689da1"
+    },
+    "/figures-svg/scan-redraw/J10503-A35-001/f0-125be22b6db7.svg": {
+      "objectPath": "v1/125be22b6db7e633191029b181c92f136af32a7a6d001d560ab30e157a9a339d/figures-svg/scan-redraw/J10503-A35-001/f0-125be22b6db7.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4233,
+      "sha256": "125be22b6db7e633191029b181c92f136af32a7a6d001d560ab30e157a9a339d"
+    },
+    "/figures-svg/scan-redraw/J10503-A36-001/f0-8cb68a47086e.svg": {
+      "objectPath": "v1/8cb68a47086e25724a2dd11029ac902ed3132c2198bea536566be86452ef4f23/figures-svg/scan-redraw/J10503-A36-001/f0-8cb68a47086e.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8308,
+      "sha256": "8cb68a47086e25724a2dd11029ac902ed3132c2198bea536566be86452ef4f23"
+    },
+    "/figures-svg/scan-redraw/J10503-A37-001/f0-306bc06ef4c3.svg": {
+      "objectPath": "v1/306bc06ef4c36691429cfdd72f61d42b24583a11dac09582f505965b7393ddcc/figures-svg/scan-redraw/J10503-A37-001/f0-306bc06ef4c3.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4253,
+      "sha256": "306bc06ef4c36691429cfdd72f61d42b24583a11dac09582f505965b7393ddcc"
+    },
+    "/figures-svg/scan-redraw/J10503-A43-001/f0-071f956f51c1.svg": {
+      "objectPath": "v1/071f956f51c197b1ce17ced7ef6531900a3a93143ca6a999eb51bdc67af669e6/figures-svg/scan-redraw/J10503-A43-001/f0-071f956f51c1.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4928,
+      "sha256": "071f956f51c197b1ce17ced7ef6531900a3a93143ca6a999eb51bdc67af669e6"
+    },
+    "/figures-svg/scan-redraw/J10503-A44-001/f0-18afdf192ea3.svg": {
+      "objectPath": "v1/18afdf192ea30ad1a58a702d9b8f25d942f5e484a177eda111e7635d5f56677d/figures-svg/scan-redraw/J10503-A44-001/f0-18afdf192ea3.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5502,
+      "sha256": "18afdf192ea30ad1a58a702d9b8f25d942f5e484a177eda111e7635d5f56677d"
+    },
+    "/figures-svg/scan-redraw/J10503-A45-001/f0-e7d332cf2693.svg": {
+      "objectPath": "v1/e7d332cf26935b1d0689a6e292f96fc044e2fc986f32627e88440ec86230998b/figures-svg/scan-redraw/J10503-A45-001/f0-e7d332cf2693.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6498,
+      "sha256": "e7d332cf26935b1d0689a6e292f96fc044e2fc986f32627e88440ec86230998b"
+    },
+    "/figures-svg/scan-redraw/J10503-A46-001/f0-071f956f51c1.svg": {
+      "objectPath": "v1/071f956f51c197b1ce17ced7ef6531900a3a93143ca6a999eb51bdc67af669e6/figures-svg/scan-redraw/J10503-A46-001/f0-071f956f51c1.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4928,
+      "sha256": "071f956f51c197b1ce17ced7ef6531900a3a93143ca6a999eb51bdc67af669e6"
+    },
+    "/figures-svg/scan-redraw/J10503-A47-001/f0-18afdf192ea3.svg": {
+      "objectPath": "v1/18afdf192ea30ad1a58a702d9b8f25d942f5e484a177eda111e7635d5f56677d/figures-svg/scan-redraw/J10503-A47-001/f0-18afdf192ea3.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5502,
+      "sha256": "18afdf192ea30ad1a58a702d9b8f25d942f5e484a177eda111e7635d5f56677d"
+    },
+    "/figures-svg/scan-redraw/J10503-A48-001/f0-e7d332cf2693.svg": {
+      "objectPath": "v1/e7d332cf26935b1d0689a6e292f96fc044e2fc986f32627e88440ec86230998b/figures-svg/scan-redraw/J10503-A48-001/f0-e7d332cf2693.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6498,
+      "sha256": "e7d332cf26935b1d0689a6e292f96fc044e2fc986f32627e88440ec86230998b"
+    },
+    "/figures-svg/scan-redraw/J10503-A49-001/f0-b3a2853c87a6.svg": {
+      "objectPath": "v1/b3a2853c87a6ff9d3c5c77c071074548dac9d812a1a0cb843be9f81f72a5512d/figures-svg/scan-redraw/J10503-A49-001/f0-b3a2853c87a6.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4028,
+      "sha256": "b3a2853c87a6ff9d3c5c77c071074548dac9d812a1a0cb843be9f81f72a5512d"
+    },
+    "/figures-svg/scan-redraw/J10503-A50-001/f0-03b200f98417.svg": {
+      "objectPath": "v1/03b200f98417b89ed83fcd7fed183e5c463295465dc78ad6eb8e37302a20c399/figures-svg/scan-redraw/J10503-A50-001/f0-03b200f98417.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4014,
+      "sha256": "03b200f98417b89ed83fcd7fed183e5c463295465dc78ad6eb8e37302a20c399"
+    },
+    "/figures-svg/scan-redraw/J10503-A54-001/f0-5fb36268a836.svg": {
+      "objectPath": "v1/5fb36268a8362e7a425314c6f10e689831036097ae2d559e4e5c3b19800e3623/figures-svg/scan-redraw/J10503-A54-001/f0-5fb36268a836.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4251,
+      "sha256": "5fb36268a8362e7a425314c6f10e689831036097ae2d559e4e5c3b19800e3623"
+    },
+    "/figures-svg/scan-redraw/J10503-A57-001/f0-336f7a6f418e.svg": {
+      "objectPath": "v1/336f7a6f418eb04645f8be754d3a6fe5aa132aed59f5e38435bd726ff0e34d5b/figures-svg/scan-redraw/J10503-A57-001/f0-336f7a6f418e.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5637,
+      "sha256": "336f7a6f418eb04645f8be754d3a6fe5aa132aed59f5e38435bd726ff0e34d5b"
+    },
+    "/figures-svg/scan-redraw/J10503-A63-001/f0-bd78632c3fd5.svg": {
+      "objectPath": "v1/bd78632c3fd5f6b5b4a0e971ca102056817a057ce1b4ab0d95ce97f5a65299dd/figures-svg/scan-redraw/J10503-A63-001/f0-bd78632c3fd5.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4020,
+      "sha256": "bd78632c3fd5f6b5b4a0e971ca102056817a057ce1b4ab0d95ce97f5a65299dd"
+    },
+    "/figures-svg/scan-redraw/J10505-A13-001/f0-ef04fc82057c.svg": {
+      "objectPath": "v1/ef04fc82057c4faf3c71b64b0e546a96c18cca52bd6cc08c97e1d16d9bb97df5/figures-svg/scan-redraw/J10505-A13-001/f0-ef04fc82057c.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14435,
+      "sha256": "ef04fc82057c4faf3c71b64b0e546a96c18cca52bd6cc08c97e1d16d9bb97df5"
+    },
+    "/figures-svg/scan-redraw/J10505-A14-001/f0-e8f695a723ac.svg": {
+      "objectPath": "v1/e8f695a723ac3b2661833153d714dacc68591e55581ed79827ddc8d288253ddc/figures-svg/scan-redraw/J10505-A14-001/f0-e8f695a723ac.svg",
+      "mimeType": "image/svg+xml",
+      "size": 20871,
+      "sha256": "e8f695a723ac3b2661833153d714dacc68591e55581ed79827ddc8d288253ddc"
+    },
+    "/figures-svg/scan-redraw/J10505-A15-001/f0-12da9446c9aa.svg": {
+      "objectPath": "v1/12da9446c9aaa17580912fb43a92a8bb28d4bb981435288488ab9430ac40ebff/figures-svg/scan-redraw/J10505-A15-001/f0-12da9446c9aa.svg",
+      "mimeType": "image/svg+xml",
+      "size": 12244,
+      "sha256": "12da9446c9aaa17580912fb43a92a8bb28d4bb981435288488ab9430ac40ebff"
+    },
+    "/figures-svg/scan-redraw/J10505-A16-001/f0-44de5ba85c98.svg": {
+      "objectPath": "v1/44de5ba85c98da995d13ae3e054dddc75c66a41c4c0fe0e721a7871e806c21f8/figures-svg/scan-redraw/J10505-A16-001/f0-44de5ba85c98.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14061,
+      "sha256": "44de5ba85c98da995d13ae3e054dddc75c66a41c4c0fe0e721a7871e806c21f8"
+    },
+    "/figures-svg/scan-redraw/J10505-A17-001/f0-7da4243b2dfe.svg": {
+      "objectPath": "v1/7da4243b2dfeb10b1ee17af5d581d610d1ec285d182188219bcd4c39e0144709/figures-svg/scan-redraw/J10505-A17-001/f0-7da4243b2dfe.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10612,
+      "sha256": "7da4243b2dfeb10b1ee17af5d581d610d1ec285d182188219bcd4c39e0144709"
+    },
+    "/figures-svg/scan-redraw/J10505-A18-001/f0-0df58e960d85.svg": {
+      "objectPath": "v1/0df58e960d85fbebb5665a86032e917ca6daeae943e05fb0e1b74604fbcc952f/figures-svg/scan-redraw/J10505-A18-001/f0-0df58e960d85.svg",
+      "mimeType": "image/svg+xml",
+      "size": 15216,
+      "sha256": "0df58e960d85fbebb5665a86032e917ca6daeae943e05fb0e1b74604fbcc952f"
+    },
+    "/figures-svg/scan-redraw/J10505-A19-001/f0-70de817d4e43.svg": {
+      "objectPath": "v1/70de817d4e43a57ef7e66dd40124b204c84158f3cf8671c7cde00e9d121f5c0b/figures-svg/scan-redraw/J10505-A19-001/f0-70de817d4e43.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7167,
+      "sha256": "70de817d4e43a57ef7e66dd40124b204c84158f3cf8671c7cde00e9d121f5c0b"
+    },
+    "/figures-svg/scan-redraw/J10505-A23-001/f0-b6b0c96563f5.svg": {
+      "objectPath": "v1/b6b0c96563f50b921bad2d715d30baa3e40eb1fa37f21c02c5b73934380f06fb/figures-svg/scan-redraw/J10505-A23-001/f0-b6b0c96563f5.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14173,
+      "sha256": "b6b0c96563f50b921bad2d715d30baa3e40eb1fa37f21c02c5b73934380f06fb"
+    },
+    "/figures-svg/scan-redraw/J10505-A24-001/f0-5a7f642d3ab0.svg": {
+      "objectPath": "v1/5a7f642d3ab03c834681151db40fed9f4cc1f991c1ead240a1b0b7f33fae5cd0/figures-svg/scan-redraw/J10505-A24-001/f0-5a7f642d3ab0.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9940,
+      "sha256": "5a7f642d3ab03c834681151db40fed9f4cc1f991c1ead240a1b0b7f33fae5cd0"
+    },
+    "/figures-svg/scan-redraw/J10505-A25-001/f0-3877ff4ab5b8.svg": {
+      "objectPath": "v1/3877ff4ab5b8c4736f5ec53cbcc8bc5f51ece78a30a833be5cd58b7d637d6fb2/figures-svg/scan-redraw/J10505-A25-001/f0-3877ff4ab5b8.svg",
+      "mimeType": "image/svg+xml",
+      "size": 15004,
+      "sha256": "3877ff4ab5b8c4736f5ec53cbcc8bc5f51ece78a30a833be5cd58b7d637d6fb2"
+    },
+    "/figures-svg/scan-redraw/J10505-A26-001/f0-f6b78252cce2.svg": {
+      "objectPath": "v1/f6b78252cce2c19bc1f8575886ffb6d712d5f248ddd5b32af6791f0f5b8c41de/figures-svg/scan-redraw/J10505-A26-001/f0-f6b78252cce2.svg",
+      "mimeType": "image/svg+xml",
+      "size": 15339,
+      "sha256": "f6b78252cce2c19bc1f8575886ffb6d712d5f248ddd5b32af6791f0f5b8c41de"
+    },
+    "/figures-svg/scan-redraw/J10505-A27-001/f0-e61bede9804f.svg": {
+      "objectPath": "v1/e61bede9804faad22d08b3d5b4d0560c1b1286a354d090e17a1af7c97cc9fdec/figures-svg/scan-redraw/J10505-A27-001/f0-e61bede9804f.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9657,
+      "sha256": "e61bede9804faad22d08b3d5b4d0560c1b1286a354d090e17a1af7c97cc9fdec"
+    },
+    "/figures-svg/scan-redraw/J10505-A29-001/f0-f40650802d44.svg": {
+      "objectPath": "v1/f40650802d4401e295f3ae20f1390535e2044ca9bfe2ccd91aede5fd04fab770/figures-svg/scan-redraw/J10505-A29-001/f0-f40650802d44.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8049,
+      "sha256": "f40650802d4401e295f3ae20f1390535e2044ca9bfe2ccd91aede5fd04fab770"
+    },
+    "/figures-svg/scan-redraw/J10505-A30-001/f0-7f658e0a7ff0.svg": {
+      "objectPath": "v1/7f658e0a7ff0d8f6381dfc97f285701e6793003ac198d8d1fabb100f149dde13/figures-svg/scan-redraw/J10505-A30-001/f0-7f658e0a7ff0.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14705,
+      "sha256": "7f658e0a7ff0d8f6381dfc97f285701e6793003ac198d8d1fabb100f149dde13"
+    },
+    "/figures-svg/scan-redraw/J10505-A31-001/f0-7f658e0a7ff0.svg": {
+      "objectPath": "v1/7f658e0a7ff0d8f6381dfc97f285701e6793003ac198d8d1fabb100f149dde13/figures-svg/scan-redraw/J10505-A31-001/f0-7f658e0a7ff0.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14705,
+      "sha256": "7f658e0a7ff0d8f6381dfc97f285701e6793003ac198d8d1fabb100f149dde13"
+    },
+    "/figures-svg/scan-redraw/J10505-A32-001/f0-7f658e0a7ff0.svg": {
+      "objectPath": "v1/7f658e0a7ff0d8f6381dfc97f285701e6793003ac198d8d1fabb100f149dde13/figures-svg/scan-redraw/J10505-A32-001/f0-7f658e0a7ff0.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14705,
+      "sha256": "7f658e0a7ff0d8f6381dfc97f285701e6793003ac198d8d1fabb100f149dde13"
+    },
+    "/figures-svg/scan-redraw/J10505-A33-001/f0-9e422c0da604.svg": {
+      "objectPath": "v1/9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0/figures-svg/scan-redraw/J10505-A33-001/f0-9e422c0da604.svg",
+      "mimeType": "image/svg+xml",
+      "size": 18050,
+      "sha256": "9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0"
+    },
+    "/figures-svg/scan-redraw/J10505-A34-001/f0-9e422c0da604.svg": {
+      "objectPath": "v1/9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0/figures-svg/scan-redraw/J10505-A34-001/f0-9e422c0da604.svg",
+      "mimeType": "image/svg+xml",
+      "size": 18050,
+      "sha256": "9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0"
+    },
+    "/figures-svg/scan-redraw/J10505-A35-001/f0-9e422c0da604.svg": {
+      "objectPath": "v1/9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0/figures-svg/scan-redraw/J10505-A35-001/f0-9e422c0da604.svg",
+      "mimeType": "image/svg+xml",
+      "size": 18050,
+      "sha256": "9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0"
+    },
+    "/figures-svg/scan-redraw/J10505-A36-001/f0-9e422c0da604.svg": {
+      "objectPath": "v1/9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0/figures-svg/scan-redraw/J10505-A36-001/f0-9e422c0da604.svg",
+      "mimeType": "image/svg+xml",
+      "size": 18050,
+      "sha256": "9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0"
+    },
+    "/figures-svg/scan-redraw/J10505-A37-001/f0-9e422c0da604.svg": {
+      "objectPath": "v1/9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0/figures-svg/scan-redraw/J10505-A37-001/f0-9e422c0da604.svg",
+      "mimeType": "image/svg+xml",
+      "size": 18050,
+      "sha256": "9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0"
+    },
+    "/figures-svg/scan-redraw/J10505-A38-001/f0-9e422c0da604.svg": {
+      "objectPath": "v1/9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0/figures-svg/scan-redraw/J10505-A38-001/f0-9e422c0da604.svg",
+      "mimeType": "image/svg+xml",
+      "size": 18050,
+      "sha256": "9e422c0da6040e9cc8d83cd18afc8d8d58488b915f9510e3b130077f9f9b38b0"
+    },
+    "/figures-svg/scan-redraw/J10505-A39-001/f0-49ec6824519d.svg": {
+      "objectPath": "v1/49ec6824519dff888e1458a857a0008af98432fe7358f0d7fe7f89a90f963c4c/figures-svg/scan-redraw/J10505-A39-001/f0-49ec6824519d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8077,
+      "sha256": "49ec6824519dff888e1458a857a0008af98432fe7358f0d7fe7f89a90f963c4c"
+    },
+    "/figures-svg/scan-redraw/J10505-A40-001/f0-74ad10775516.svg": {
+      "objectPath": "v1/74ad10775516410a8c446670cae7a6668a8ffff234f682ec3109532b92551c33/figures-svg/scan-redraw/J10505-A40-001/f0-74ad10775516.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7645,
+      "sha256": "74ad10775516410a8c446670cae7a6668a8ffff234f682ec3109532b92551c33"
+    },
+    "/figures-svg/scan-redraw/J10505-A41-001/f0-37a6a52fc582.svg": {
+      "objectPath": "v1/37a6a52fc582ccae991b75bdc6988464d193bdf184543bab8ceb641dd2c6710e/figures-svg/scan-redraw/J10505-A41-001/f0-37a6a52fc582.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8070,
+      "sha256": "37a6a52fc582ccae991b75bdc6988464d193bdf184543bab8ceb641dd2c6710e"
+    },
+    "/figures-svg/scan-redraw/J10505-A42-001/f0-cc93d17778d9.svg": {
+      "objectPath": "v1/cc93d17778d909d87b0e9ca021bfc9ae33017b49d1586d8b0b53d9118ef36a42/figures-svg/scan-redraw/J10505-A42-001/f0-cc93d17778d9.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8162,
+      "sha256": "cc93d17778d909d87b0e9ca021bfc9ae33017b49d1586d8b0b53d9118ef36a42"
+    },
+    "/figures-svg/scan-redraw/J10505-A43-001/f0-a4571fddd0e3.svg": {
+      "objectPath": "v1/a4571fddd0e32579cdc5bdaa49feda986ab9766d11be0708220542224258e55d/figures-svg/scan-redraw/J10505-A43-001/f0-a4571fddd0e3.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7923,
+      "sha256": "a4571fddd0e32579cdc5bdaa49feda986ab9766d11be0708220542224258e55d"
+    },
+    "/figures-svg/scan-redraw/J10505-A44-001/f0-fd57d744574b.svg": {
+      "objectPath": "v1/fd57d744574b46d0d12762090e57025175a579eb60b1c13b55ad24095b913219/figures-svg/scan-redraw/J10505-A44-001/f0-fd57d744574b.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8081,
+      "sha256": "fd57d744574b46d0d12762090e57025175a579eb60b1c13b55ad24095b913219"
+    },
+    "/figures-svg/scan-redraw/J10505-A45-001/f0-b784fb4bd387.svg": {
+      "objectPath": "v1/b784fb4bd3873f0770073e66b5026ac55ee5e3914e00e45cc6232fb626edeebd/figures-svg/scan-redraw/J10505-A45-001/f0-b784fb4bd387.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10277,
+      "sha256": "b784fb4bd3873f0770073e66b5026ac55ee5e3914e00e45cc6232fb626edeebd"
+    },
+    "/figures-svg/scan-redraw/J10505-A46-001/f0-bb7393bdb3a4.svg": {
+      "objectPath": "v1/bb7393bdb3a48c4f11745a718f3c6da0ae8c2a2c23fadbf76b0d32c493bbc85e/figures-svg/scan-redraw/J10505-A46-001/f0-bb7393bdb3a4.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10002,
+      "sha256": "bb7393bdb3a48c4f11745a718f3c6da0ae8c2a2c23fadbf76b0d32c493bbc85e"
+    },
+    "/figures-svg/scan-redraw/J10505-A47-001/f0-ba4d02311be0.svg": {
+      "objectPath": "v1/ba4d02311be02c43d2f8c3278d3b7e1c336e6d7f4cc32d617e6ee13ff8db6f79/figures-svg/scan-redraw/J10505-A47-001/f0-ba4d02311be0.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10372,
+      "sha256": "ba4d02311be02c43d2f8c3278d3b7e1c336e6d7f4cc32d617e6ee13ff8db6f79"
+    },
+    "/figures-svg/scan-redraw/J10505-A48-001/f0-ae4870adfeb2.svg": {
+      "objectPath": "v1/ae4870adfeb2b139ef587eeb62273175191c8d91a5e6a191527433bebc66f4a7/figures-svg/scan-redraw/J10505-A48-001/f0-ae4870adfeb2.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10132,
+      "sha256": "ae4870adfeb2b139ef587eeb62273175191c8d91a5e6a191527433bebc66f4a7"
+    },
+    "/figures-svg/scan-redraw/J10505-A49-001/f0-3db4e898354f.svg": {
+      "objectPath": "v1/3db4e898354f2bbbc138fe384c39b29de3f10e668a5d88dd2894c7045afe57cb/figures-svg/scan-redraw/J10505-A49-001/f0-3db4e898354f.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11569,
+      "sha256": "3db4e898354f2bbbc138fe384c39b29de3f10e668a5d88dd2894c7045afe57cb"
+    },
+    "/figures-svg/scan-redraw/J10505-A50-001/f0-6773cb2b1348.svg": {
+      "objectPath": "v1/6773cb2b134854fe750a0bc095e6369ccb1d1797771d81baaf04d5ebf550c0ab/figures-svg/scan-redraw/J10505-A50-001/f0-6773cb2b1348.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10762,
+      "sha256": "6773cb2b134854fe750a0bc095e6369ccb1d1797771d81baaf04d5ebf550c0ab"
+    },
+    "/figures-svg/scan-redraw/J10505-A51-001/f0-f99ec4172bb9.svg": {
+      "objectPath": "v1/f99ec4172bb98cbc29d825b55ea75cae21e064b30b31060e61076010e5362a2f/figures-svg/scan-redraw/J10505-A51-001/f0-f99ec4172bb9.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10845,
+      "sha256": "f99ec4172bb98cbc29d825b55ea75cae21e064b30b31060e61076010e5362a2f"
+    },
+    "/figures-svg/scan-redraw/J10505-A52-001/f0-806e724ba431.svg": {
+      "objectPath": "v1/806e724ba4313021019fd5e660be41d04bbeeab02a31aeca0b20dbd739e598ca/figures-svg/scan-redraw/J10505-A52-001/f0-806e724ba431.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11651,
+      "sha256": "806e724ba4313021019fd5e660be41d04bbeeab02a31aeca0b20dbd739e598ca"
+    },
+    "/figures-svg/scan-redraw/J10505-A53-001/f0-81369a1d4994.svg": {
+      "objectPath": "v1/81369a1d4994bc4267605c8b6c0f80d6b344418c57eb8afa2d9852884d2c4db5/figures-svg/scan-redraw/J10505-A53-001/f0-81369a1d4994.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13940,
+      "sha256": "81369a1d4994bc4267605c8b6c0f80d6b344418c57eb8afa2d9852884d2c4db5"
+    },
+    "/figures-svg/scan-redraw/J10505-A54-001/f0-ba5f65e918b1.svg": {
+      "objectPath": "v1/ba5f65e918b1c57c91ec472a7740ae71f20c1c745420a8ccc8bb54ea9f9d5101/figures-svg/scan-redraw/J10505-A54-001/f0-ba5f65e918b1.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14356,
+      "sha256": "ba5f65e918b1c57c91ec472a7740ae71f20c1c745420a8ccc8bb54ea9f9d5101"
+    },
+    "/figures-svg/scan-redraw/J10505-A55-001/f0-d42020613b4d.svg": {
+      "objectPath": "v1/d42020613b4d17ee3bb0b71b4a209a16fc72cb7315fa5124967128af96c6254a/figures-svg/scan-redraw/J10505-A55-001/f0-d42020613b4d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14418,
+      "sha256": "d42020613b4d17ee3bb0b71b4a209a16fc72cb7315fa5124967128af96c6254a"
+    },
+    "/figures-svg/scan-redraw/J10505-A56-001/f0-79d738e455e2.svg": {
+      "objectPath": "v1/79d738e455e295e251536c2f572d9f4237fda6983aac7c1f93c0808576a28f1b/figures-svg/scan-redraw/J10505-A56-001/f0-79d738e455e2.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13344,
+      "sha256": "79d738e455e295e251536c2f572d9f4237fda6983aac7c1f93c0808576a28f1b"
+    },
+    "/figures-svg/scan-redraw/J10505-A57-001/f0-fa08fd9fa7cf.svg": {
+      "objectPath": "v1/fa08fd9fa7cf5ebe2afac176ded62153645f907c36ef8eab9c884e88075f3cdb/figures-svg/scan-redraw/J10505-A57-001/f0-fa08fd9fa7cf.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14672,
+      "sha256": "fa08fd9fa7cf5ebe2afac176ded62153645f907c36ef8eab9c884e88075f3cdb"
+    },
+    "/figures-svg/scan-redraw/J10505-A58-001/f0-f81a4d804fbd.svg": {
+      "objectPath": "v1/f81a4d804fbdc34b8d833d5cd68df592ab192fd4a7a89e3e9b664c52ca6a4d3c/figures-svg/scan-redraw/J10505-A58-001/f0-f81a4d804fbd.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14593,
+      "sha256": "f81a4d804fbdc34b8d833d5cd68df592ab192fd4a7a89e3e9b664c52ca6a4d3c"
+    },
+    "/figures-svg/scan-redraw/J10505-A59-001/f0-dd2860c5d7b5.svg": {
+      "objectPath": "v1/dd2860c5d7b593b7456830e8294e32f6af7da549637620d51f30d253dd7d1db0/figures-svg/scan-redraw/J10505-A59-001/f0-dd2860c5d7b5.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13636,
+      "sha256": "dd2860c5d7b593b7456830e8294e32f6af7da549637620d51f30d253dd7d1db0"
+    },
+    "/figures-svg/scan-redraw/J10505-A60-001/f0-443bafe2d706.svg": {
+      "objectPath": "v1/443bafe2d706b9d80dbd47f084349cd918ce0e98814119dce54f77f95a5c2be3/figures-svg/scan-redraw/J10505-A60-001/f0-443bafe2d706.svg",
+      "mimeType": "image/svg+xml",
+      "size": 12110,
+      "sha256": "443bafe2d706b9d80dbd47f084349cd918ce0e98814119dce54f77f95a5c2be3"
+    },
+    "/figures-svg/scan-redraw/J10505-A61-001/f0-af5265628816.svg": {
+      "objectPath": "v1/af52656288166b409a09c0ceacc804a30f6b03ca087e7ff045d358ba501bb560/figures-svg/scan-redraw/J10505-A61-001/f0-af5265628816.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8297,
+      "sha256": "af52656288166b409a09c0ceacc804a30f6b03ca087e7ff045d358ba501bb560"
+    },
+    "/figures-svg/scan-redraw/J10505-A62-001/f0-5c25f6bf4903.svg": {
+      "objectPath": "v1/5c25f6bf490352f44572dccbc89209fc121d39fa6342cf6572b43534c105ec26/figures-svg/scan-redraw/J10505-A62-001/f0-5c25f6bf4903.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9427,
+      "sha256": "5c25f6bf490352f44572dccbc89209fc121d39fa6342cf6572b43534c105ec26"
+    },
+    "/figures-svg/scan-redraw/J10505-A63-001/f0-4f61299117ea.svg": {
+      "objectPath": "v1/4f61299117ea614e43f29113b2d28084153cc8461dbf41b5ec171e218a43e69e/figures-svg/scan-redraw/J10505-A63-001/f0-4f61299117ea.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8624,
+      "sha256": "4f61299117ea614e43f29113b2d28084153cc8461dbf41b5ec171e218a43e69e"
+    },
+    "/figures-svg/scan-redraw/J10505-A64-001/f0-9c80bdc0e23e.svg": {
+      "objectPath": "v1/9c80bdc0e23e110b9c1fde9118b10c8be889d10036da62c9e86d27659ae18716/figures-svg/scan-redraw/J10505-A64-001/f0-9c80bdc0e23e.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11710,
+      "sha256": "9c80bdc0e23e110b9c1fde9118b10c8be889d10036da62c9e86d27659ae18716"
+    },
+    "/figures-svg/scan-redraw/J10505-A65-001/f0-2d18e61a9bf3.svg": {
+      "objectPath": "v1/2d18e61a9bf363bf8fe044afd15a435e12ae1d02e82f8b47d2ecf1ef554da2a1/figures-svg/scan-redraw/J10505-A65-001/f0-2d18e61a9bf3.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9911,
+      "sha256": "2d18e61a9bf363bf8fe044afd15a435e12ae1d02e82f8b47d2ecf1ef554da2a1"
+    },
+    "/figures-svg/scan-redraw/J10505-A66-001/f0-ef2d984ebcea.svg": {
+      "objectPath": "v1/ef2d984ebceab634aac35092fcabf8b9f8d9cdfaa7f85935c053015344bc0c06/figures-svg/scan-redraw/J10505-A66-001/f0-ef2d984ebcea.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10640,
+      "sha256": "ef2d984ebceab634aac35092fcabf8b9f8d9cdfaa7f85935c053015344bc0c06"
+    },
+    "/figures-svg/scan-redraw/J10505-A68-001/f0-4e9627ba2518.svg": {
+      "objectPath": "v1/4e9627ba251833cf18c4f83557fd01cdd5320d05213e1bf3d36a843d42f1a595/figures-svg/scan-redraw/J10505-A68-001/f0-4e9627ba2518.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7933,
+      "sha256": "4e9627ba251833cf18c4f83557fd01cdd5320d05213e1bf3d36a843d42f1a595"
+    },
+    "/figures-svg/scan-redraw/J10505-A69-001/f0-dc600736286d.svg": {
+      "objectPath": "v1/dc600736286d6b9c02e7499798a0f19f9cbd72edf6feb8aa9c20cab894a81d00/figures-svg/scan-redraw/J10505-A69-001/f0-dc600736286d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11683,
+      "sha256": "dc600736286d6b9c02e7499798a0f19f9cbd72edf6feb8aa9c20cab894a81d00"
+    },
+    "/figures-svg/scan-redraw/J10505-A70-001/f0-1b59e525c189.svg": {
+      "objectPath": "v1/1b59e525c18911e8e7067dccfae376885482fa965cec8ba10ba44b93e387c6e3/figures-svg/scan-redraw/J10505-A70-001/f0-1b59e525c189.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13663,
+      "sha256": "1b59e525c18911e8e7067dccfae376885482fa965cec8ba10ba44b93e387c6e3"
+    },
+    "/figures-svg/scan-redraw/J10505-A71-001/f0-fa5ce6dfa690.svg": {
+      "objectPath": "v1/fa5ce6dfa690189d4f6be4a6c7840d2b8146920d6ec5640b7dfd46972a0240dc/figures-svg/scan-redraw/J10505-A71-001/f0-fa5ce6dfa690.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13060,
+      "sha256": "fa5ce6dfa690189d4f6be4a6c7840d2b8146920d6ec5640b7dfd46972a0240dc"
+    },
+    "/figures-svg/scan-redraw/J10505-A72-001/f0-d91d407309fd.svg": {
+      "objectPath": "v1/d91d407309fd35f22ffad399f38f006ca9446a034c1b04097bac6021cc55ba83/figures-svg/scan-redraw/J10505-A72-001/f0-d91d407309fd.svg",
+      "mimeType": "image/svg+xml",
+      "size": 14526,
+      "sha256": "d91d407309fd35f22ffad399f38f006ca9446a034c1b04097bac6021cc55ba83"
+    },
+    "/figures-svg/scan-redraw/J10505-A73-001/f0-6fc038656788.svg": {
+      "objectPath": "v1/6fc038656788e4fad4a3c25018b1dbba4318f6ecf10f9e938cc588d932d46563/figures-svg/scan-redraw/J10505-A73-001/f0-6fc038656788.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13281,
+      "sha256": "6fc038656788e4fad4a3c25018b1dbba4318f6ecf10f9e938cc588d932d46563"
+    },
+    "/figures-svg/scan-redraw/J10505-A74-001/f0-833d8b1a04c3.svg": {
+      "objectPath": "v1/833d8b1a04c33e76ef2c5f53205b287141993b3e20f85bfcfbbe2a8942327ed1/figures-svg/scan-redraw/J10505-A74-001/f0-833d8b1a04c3.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13238,
+      "sha256": "833d8b1a04c33e76ef2c5f53205b287141993b3e20f85bfcfbbe2a8942327ed1"
+    },
+    "/figures-svg/scan-redraw/J10505-A75-001/f0-1f4c9912e412.svg": {
+      "objectPath": "v1/1f4c9912e412634f1c5e99ad741861e6044ecf1c3e5ab9f46a48ab30b702ced1/figures-svg/scan-redraw/J10505-A75-001/f0-1f4c9912e412.svg",
+      "mimeType": "image/svg+xml",
+      "size": 15759,
+      "sha256": "1f4c9912e412634f1c5e99ad741861e6044ecf1c3e5ab9f46a48ab30b702ced1"
+    },
+    "/figures-svg/scan-redraw/J10505-A76-001/f0-9eab1734778c.svg": {
+      "objectPath": "v1/9eab1734778cb916ae4fb3e7540a2c9fbbdc4ab21d343356bb41ba64e88a39f7/figures-svg/scan-redraw/J10505-A76-001/f0-9eab1734778c.svg",
+      "mimeType": "image/svg+xml",
+      "size": 12194,
+      "sha256": "9eab1734778cb916ae4fb3e7540a2c9fbbdc4ab21d343356bb41ba64e88a39f7"
+    },
+    "/figures-svg/scan-redraw/J10505-A77-001/f0-9e590f1cf145.svg": {
+      "objectPath": "v1/9e590f1cf145ad32862c343eea286b61bd6ca5ae8302b5b547ff50a6e568c740/figures-svg/scan-redraw/J10505-A77-001/f0-9e590f1cf145.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11735,
+      "sha256": "9e590f1cf145ad32862c343eea286b61bd6ca5ae8302b5b547ff50a6e568c740"
+    },
+    "/figures-svg/scan-redraw/J10505-A78-001/f0-750c5c9ca590.svg": {
+      "objectPath": "v1/750c5c9ca590b93d74986c3b31f9441e9d95bc3157f8c42909474056e57d00c9/figures-svg/scan-redraw/J10505-A78-001/f0-750c5c9ca590.svg",
+      "mimeType": "image/svg+xml",
+      "size": 15443,
+      "sha256": "750c5c9ca590b93d74986c3b31f9441e9d95bc3157f8c42909474056e57d00c9"
+    },
+    "/figures-svg/scan-redraw/J10505-A79-001/f0-54beac98a758.svg": {
+      "objectPath": "v1/54beac98a758d493ce23a1f9dfb5689b3695cf548aebe0f1e8fcb5a9f25cbcf2/figures-svg/scan-redraw/J10505-A79-001/f0-54beac98a758.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13410,
+      "sha256": "54beac98a758d493ce23a1f9dfb5689b3695cf548aebe0f1e8fcb5a9f25cbcf2"
+    },
+    "/figures-svg/scan-redraw/J10505-A80-001/f0-62a548d491b8.svg": {
+      "objectPath": "v1/62a548d491b80a6561454612b06c70fd76ecd25295018b67c424f0fe33d08b31/figures-svg/scan-redraw/J10505-A80-001/f0-62a548d491b8.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7340,
+      "sha256": "62a548d491b80a6561454612b06c70fd76ecd25295018b67c424f0fe33d08b31"
+    },
+    "/figures-svg/scan-redraw/J10505-A81-001/f0-e07485cb43c1.svg": {
+      "objectPath": "v1/e07485cb43c19a9f1a98f998e904330a917f5fcbf9623e5c522171296dd766ea/figures-svg/scan-redraw/J10505-A81-001/f0-e07485cb43c1.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4556,
+      "sha256": "e07485cb43c19a9f1a98f998e904330a917f5fcbf9623e5c522171296dd766ea"
+    },
+    "/figures-svg/scan-redraw/J10505-A82-001/f0-c101e5bd175c.svg": {
+      "objectPath": "v1/c101e5bd175cddae3e871b449f6b3b8359bc364557846bcfe1dab6396660105a/figures-svg/scan-redraw/J10505-A82-001/f0-c101e5bd175c.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4845,
+      "sha256": "c101e5bd175cddae3e871b449f6b3b8359bc364557846bcfe1dab6396660105a"
+    },
+    "/figures-svg/scan-redraw/J10505-A83-001/f0-9c9d366a0291.svg": {
+      "objectPath": "v1/9c9d366a0291b64519e044b31b3206837decf57ac13297f5f30fb94ef71efb71/figures-svg/scan-redraw/J10505-A83-001/f0-9c9d366a0291.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4866,
+      "sha256": "9c9d366a0291b64519e044b31b3206837decf57ac13297f5f30fb94ef71efb71"
+    },
+    "/figures-svg/scan-redraw/J10505-A84-001/f0-94c049a34513.svg": {
+      "objectPath": "v1/94c049a34513d95261d2211e34ea4b9ab8bb529314a9a95ff46668ec532e80b5/figures-svg/scan-redraw/J10505-A84-001/f0-94c049a34513.svg",
+      "mimeType": "image/svg+xml",
+      "size": 5375,
+      "sha256": "94c049a34513d95261d2211e34ea4b9ab8bb529314a9a95ff46668ec532e80b5"
+    },
+    "/figures-svg/scan-redraw/J10505-A85-001/f0-78cb3c8b4209.svg": {
+      "objectPath": "v1/78cb3c8b42091f2f3381bc8df316bdea140534ad60a0b254470bf24ef184c396/figures-svg/scan-redraw/J10505-A85-001/f0-78cb3c8b4209.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4760,
+      "sha256": "78cb3c8b42091f2f3381bc8df316bdea140534ad60a0b254470bf24ef184c396"
+    },
+    "/figures-svg/scan-redraw/J10505-A86-001/f0-4f810e546b25.svg": {
+      "objectPath": "v1/4f810e546b25a915d493d15d02dbc6269c59e394f67b6b9f060cb9d2e3505f96/figures-svg/scan-redraw/J10505-A86-001/f0-4f810e546b25.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4307,
+      "sha256": "4f810e546b25a915d493d15d02dbc6269c59e394f67b6b9f060cb9d2e3505f96"
+    },
+    "/figures-svg/scan-redraw/J10505-A87-001/f0-007ecc2a4376.svg": {
+      "objectPath": "v1/007ecc2a437675b3f45ead349325f7a5b2a52c2d7309dc08d0abb6d0a3076ca2/figures-svg/scan-redraw/J10505-A87-001/f0-007ecc2a4376.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4358,
+      "sha256": "007ecc2a437675b3f45ead349325f7a5b2a52c2d7309dc08d0abb6d0a3076ca2"
+    },
+    "/figures-svg/scan-redraw/J10505-A88-001/f0-c4a08cdde318.svg": {
+      "objectPath": "v1/c4a08cdde3188f18f0cf7cff835ef345f992c60d90d57547a7c0bf03caae8540/figures-svg/scan-redraw/J10505-A88-001/f0-c4a08cdde318.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6446,
+      "sha256": "c4a08cdde3188f18f0cf7cff835ef345f992c60d90d57547a7c0bf03caae8540"
+    },
+    "/figures-svg/scan-redraw/J10505-A89-001/f0-8f4c87d0ae45.svg": {
+      "objectPath": "v1/8f4c87d0ae45e2f64abf7b99202e4adad176ee921716825e8815832997a2d174/figures-svg/scan-redraw/J10505-A89-001/f0-8f4c87d0ae45.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6272,
+      "sha256": "8f4c87d0ae45e2f64abf7b99202e4adad176ee921716825e8815832997a2d174"
+    },
+    "/figures-svg/scan-redraw/J10505-A90-001/f0-9921ac503846.svg": {
+      "objectPath": "v1/9921ac50384697689e5666a5d5e11027ea61747e608194821d2f28b1ae3cb9f0/figures-svg/scan-redraw/J10505-A90-001/f0-9921ac503846.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6139,
+      "sha256": "9921ac50384697689e5666a5d5e11027ea61747e608194821d2f28b1ae3cb9f0"
+    },
+    "/figures-svg/scan-redraw/J10505-A91-001/f0-56f64e60fd01.svg": {
+      "objectPath": "v1/56f64e60fd01fe16db38538593558c96aa7a920646ef2f0fe534b9bcf42cbf4a/figures-svg/scan-redraw/J10505-A91-001/f0-56f64e60fd01.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6143,
+      "sha256": "56f64e60fd01fe16db38538593558c96aa7a920646ef2f0fe534b9bcf42cbf4a"
+    },
+    "/figures-svg/scan-redraw/J10505-A92-001/f0-65b28ef1a1f2.svg": {
+      "objectPath": "v1/65b28ef1a1f2cf65701de9cbd1d8412c6902ca63a98ebd87d5852daef24d9241/figures-svg/scan-redraw/J10505-A92-001/f0-65b28ef1a1f2.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6752,
+      "sha256": "65b28ef1a1f2cf65701de9cbd1d8412c6902ca63a98ebd87d5852daef24d9241"
+    },
+    "/figures-svg/scan-redraw/J10505-A93-001/f0-5c5ec7ec008f.svg": {
+      "objectPath": "v1/5c5ec7ec008f816fbe9ce07e5a1ec494dea7fa98c861fa95f8408872de7746b2/figures-svg/scan-redraw/J10505-A93-001/f0-5c5ec7ec008f.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10292,
+      "sha256": "5c5ec7ec008f816fbe9ce07e5a1ec494dea7fa98c861fa95f8408872de7746b2"
+    },
+    "/figures-svg/scan-redraw/J10505-A94-001/f0-287eee694470.svg": {
+      "objectPath": "v1/287eee694470b2af47a6f601e4bd53539024d9cbaf3e10a5a838a73659252169/figures-svg/scan-redraw/J10505-A94-001/f0-287eee694470.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9766,
+      "sha256": "287eee694470b2af47a6f601e4bd53539024d9cbaf3e10a5a838a73659252169"
+    },
+    "/figures-svg/scan-redraw/J10505-A95-001/f0-0c66d8efe6f5.svg": {
+      "objectPath": "v1/0c66d8efe6f5c318d3b992f3739c0846791b17a2581e9ac3c3b3b1fb5d243f67/figures-svg/scan-redraw/J10505-A95-001/f0-0c66d8efe6f5.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10097,
+      "sha256": "0c66d8efe6f5c318d3b992f3739c0846791b17a2581e9ac3c3b3b1fb5d243f67"
+    },
+    "/figures-svg/scan-redraw/J10505-A96-001/f0-68e9507dd724.svg": {
+      "objectPath": "v1/68e9507dd724480f04b85a31a4dc46b79f082e7b855d18e1e13e9668e3309191/figures-svg/scan-redraw/J10505-A96-001/f0-68e9507dd724.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13144,
+      "sha256": "68e9507dd724480f04b85a31a4dc46b79f082e7b855d18e1e13e9668e3309191"
+    },
+    "/figures-svg/scan-redraw/J10505-A97-001/f0-da34996eb8e8.svg": {
+      "objectPath": "v1/da34996eb8e837d11dd5d8cb810e4e46cb5dc8d4501193fb75570f5005788757/figures-svg/scan-redraw/J10505-A97-001/f0-da34996eb8e8.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8493,
+      "sha256": "da34996eb8e837d11dd5d8cb810e4e46cb5dc8d4501193fb75570f5005788757"
+    },
+    "/figures-svg/scan-redraw/J10505-A98-001/f0-06606ef0c65b.svg": {
+      "objectPath": "v1/06606ef0c65b9b78b64b30fcd0eb93fa335ac2205e18be212ab657a5b639e4b6/figures-svg/scan-redraw/J10505-A98-001/f0-06606ef0c65b.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9016,
+      "sha256": "06606ef0c65b9b78b64b30fcd0eb93fa335ac2205e18be212ab657a5b639e4b6"
+    },
+    "/figures-svg/scan-redraw/J10505-B01-001/f0-9f1bce644c69.svg": {
+      "objectPath": "v1/9f1bce644c69cfa26debedf57f62b610203813e99ea01b80d8b7fff3983dd2f4/figures-svg/scan-redraw/J10505-B01-001/f0-9f1bce644c69.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10257,
+      "sha256": "9f1bce644c69cfa26debedf57f62b610203813e99ea01b80d8b7fff3983dd2f4"
+    },
+    "/figures-svg/scan-redraw/J10505-B02-001/f0-8ca86f6674e6.svg": {
+      "objectPath": "v1/8ca86f6674e64b76606549bc96f25256550d95c3c20f5d7a59d2b00fb519ab21/figures-svg/scan-redraw/J10505-B02-001/f0-8ca86f6674e6.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6477,
+      "sha256": "8ca86f6674e64b76606549bc96f25256550d95c3c20f5d7a59d2b00fb519ab21"
+    },
+    "/figures-svg/scan-redraw/J10505-B03-001/f0-818fa54d707d.svg": {
+      "objectPath": "v1/818fa54d707d25f022acf64516b586d49fd12992ff221c75a45d4cc6b8d1b442/figures-svg/scan-redraw/J10505-B03-001/f0-818fa54d707d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10212,
+      "sha256": "818fa54d707d25f022acf64516b586d49fd12992ff221c75a45d4cc6b8d1b442"
+    },
+    "/figures-svg/scan-redraw/J10505-B05-001/f0-9c59ceff323e.svg": {
+      "objectPath": "v1/9c59ceff323ec6961604486a63d7ee045b6b86eed8990771d438331e287d829a/figures-svg/scan-redraw/J10505-B05-001/f0-9c59ceff323e.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7534,
+      "sha256": "9c59ceff323ec6961604486a63d7ee045b6b86eed8990771d438331e287d829a"
+    },
+    "/figures-svg/scan-redraw/J10505-B06-001/f0-e2bda0a7bb46.svg": {
+      "objectPath": "v1/e2bda0a7bb4647d2f913164402ccaa47557c9acf6a5936cb65ab1b0643680717/figures-svg/scan-redraw/J10505-B06-001/f0-e2bda0a7bb46.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7767,
+      "sha256": "e2bda0a7bb4647d2f913164402ccaa47557c9acf6a5936cb65ab1b0643680717"
+    },
+    "/figures-svg/scan-redraw/J10505-B08-001/f0-e3f00d1d13ba.svg": {
+      "objectPath": "v1/e3f00d1d13baaa9a0eefdb9189fc6e4739974b84588c9adb13ab057c0dfe6a99/figures-svg/scan-redraw/J10505-B08-001/f0-e3f00d1d13ba.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10522,
+      "sha256": "e3f00d1d13baaa9a0eefdb9189fc6e4739974b84588c9adb13ab057c0dfe6a99"
+    },
+    "/figures-svg/scan-redraw/J10505-B10-001/f0-3cc4d1e00ac1.svg": {
+      "objectPath": "v1/3cc4d1e00ac1041be6134bd0292c4f2362cc8c7574ee8452a1fd2cbf2d4b0d70/figures-svg/scan-redraw/J10505-B10-001/f0-3cc4d1e00ac1.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7014,
+      "sha256": "3cc4d1e00ac1041be6134bd0292c4f2362cc8c7574ee8452a1fd2cbf2d4b0d70"
+    },
+    "/figures-svg/scan-redraw/J10505-B12-001/f0-ba7618d59ece.svg": {
+      "objectPath": "v1/ba7618d59eced195563723b6b1b4d9f272deb03b568553c19d1711560065a187/figures-svg/scan-redraw/J10505-B12-001/f0-ba7618d59ece.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6712,
+      "sha256": "ba7618d59eced195563723b6b1b4d9f272deb03b568553c19d1711560065a187"
+    },
+    "/figures-svg/scan-redraw/J10505-B13-001/f0-ad083d617be6.svg": {
+      "objectPath": "v1/ad083d617be639111eb52d95a533d4892dc022fa54e3e7d7828a994e03851d7c/figures-svg/scan-redraw/J10505-B13-001/f0-ad083d617be6.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11785,
+      "sha256": "ad083d617be639111eb52d95a533d4892dc022fa54e3e7d7828a994e03851d7c"
+    },
+    "/figures-svg/scan-redraw/J10505-B14-001/f0-d0383ba24b67.svg": {
+      "objectPath": "v1/d0383ba24b6764dc1d69a3dcc3ff19cb179a11042c4c461ba50877759d59a580/figures-svg/scan-redraw/J10505-B14-001/f0-d0383ba24b67.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7969,
+      "sha256": "d0383ba24b6764dc1d69a3dcc3ff19cb179a11042c4c461ba50877759d59a580"
+    },
+    "/figures-svg/scan-redraw/J10505-B16-001/f0-5f8525cc5b15.svg": {
+      "objectPath": "v1/5f8525cc5b1540d9124a32dc87a4c777325e3d4207535ca42a770bc50e7a824b/figures-svg/scan-redraw/J10505-B16-001/f0-5f8525cc5b15.svg",
+      "mimeType": "image/svg+xml",
+      "size": 12100,
+      "sha256": "5f8525cc5b1540d9124a32dc87a4c777325e3d4207535ca42a770bc50e7a824b"
+    },
+    "/figures-svg/scan-redraw/J10505-B17-001/f0-cb8ad4f5df95.svg": {
+      "objectPath": "v1/cb8ad4f5df953255cb66b763bbb7ca5378a0122e357cf4f0ebc80afc83a7c0f9/figures-svg/scan-redraw/J10505-B17-001/f0-cb8ad4f5df95.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11103,
+      "sha256": "cb8ad4f5df953255cb66b763bbb7ca5378a0122e357cf4f0ebc80afc83a7c0f9"
+    },
+    "/figures-svg/scan-redraw/J10505-B18-001/f0-87d057c798bf.svg": {
+      "objectPath": "v1/87d057c798bf2b84849e28bcfc69d29dbba18384070d16d703d8017d86997688/figures-svg/scan-redraw/J10505-B18-001/f0-87d057c798bf.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9491,
+      "sha256": "87d057c798bf2b84849e28bcfc69d29dbba18384070d16d703d8017d86997688"
+    },
+    "/figures-svg/scan-redraw/J10505-B19-001/f0-f6d99dba2907.svg": {
+      "objectPath": "v1/f6d99dba29077489de626f2a21b63d63318ca180d76ef0ae9aa48f5eb7b48739/figures-svg/scan-redraw/J10505-B19-001/f0-f6d99dba2907.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9464,
+      "sha256": "f6d99dba29077489de626f2a21b63d63318ca180d76ef0ae9aa48f5eb7b48739"
+    },
+    "/figures-svg/scan-redraw/J10505-B21-001/f0-63926f44fffd.svg": {
+      "objectPath": "v1/63926f44fffdc8d965c5f2f7b75526a1bb9a7f7359185d998e7cc8db1c42af46/figures-svg/scan-redraw/J10505-B21-001/f0-63926f44fffd.svg",
+      "mimeType": "image/svg+xml",
+      "size": 10648,
+      "sha256": "63926f44fffdc8d965c5f2f7b75526a1bb9a7f7359185d998e7cc8db1c42af46"
+    },
+    "/figures-svg/scan-redraw/J10505-B22-001/f0-879534f5876c.svg": {
+      "objectPath": "v1/879534f5876ccfb061f1e7045851b06cc10fb9209057aa94e37622b99176284e/figures-svg/scan-redraw/J10505-B22-001/f0-879534f5876c.svg",
+      "mimeType": "image/svg+xml",
+      "size": 13636,
+      "sha256": "879534f5876ccfb061f1e7045851b06cc10fb9209057aa94e37622b99176284e"
+    },
+    "/figures-svg/scan-redraw/J10505-B23-001/f0-f82b743e2858.svg": {
+      "objectPath": "v1/f82b743e2858761adcfd3371f214a219df34874fca3604eaa82605bb54f991ba/figures-svg/scan-redraw/J10505-B23-001/f0-f82b743e2858.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7831,
+      "sha256": "f82b743e2858761adcfd3371f214a219df34874fca3604eaa82605bb54f991ba"
+    },
+    "/figures-svg/scan-redraw/J10505-B25-001/f0-b376bcff83d7.svg": {
+      "objectPath": "v1/b376bcff83d7cd45070fee317efd4fef8f8aec0c7d903b8cbb3a63865915f8f0/figures-svg/scan-redraw/J10505-B25-001/f0-b376bcff83d7.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4527,
+      "sha256": "b376bcff83d7cd45070fee317efd4fef8f8aec0c7d903b8cbb3a63865915f8f0"
+    },
+    "/figures-svg/scan-redraw/J10505-B26-001/f0-c8d34466b762.svg": {
+      "objectPath": "v1/c8d34466b76296484c8a48aff6151323732ba892a0eac516641815f18e79696b/figures-svg/scan-redraw/J10505-B26-001/f0-c8d34466b762.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9126,
+      "sha256": "c8d34466b76296484c8a48aff6151323732ba892a0eac516641815f18e79696b"
+    },
+    "/figures-svg/scan-redraw/J10505-B27-001/f0-c1965b178906.svg": {
+      "objectPath": "v1/c1965b1789063f510969237d48f51404e52b935126b9ada634b50ed7b5095427/figures-svg/scan-redraw/J10505-B27-001/f0-c1965b178906.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8273,
+      "sha256": "c1965b1789063f510969237d48f51404e52b935126b9ada634b50ed7b5095427"
+    },
+    "/figures-svg/scan-redraw/J10505-B28-001/f0-323be6ea453d.svg": {
+      "objectPath": "v1/323be6ea453d2922120c7df25523f4cc8a6c770236789255f4afd39fdc35ca15/figures-svg/scan-redraw/J10505-B28-001/f0-323be6ea453d.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8745,
+      "sha256": "323be6ea453d2922120c7df25523f4cc8a6c770236789255f4afd39fdc35ca15"
+    },
+    "/figures-svg/scan-redraw/J10505-B29-001/f0-a9b06e665263.svg": {
+      "objectPath": "v1/a9b06e6652630e54817615bd1824191a5aae273f773e442b820cefcf735ca3e9/figures-svg/scan-redraw/J10505-B29-001/f0-a9b06e665263.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7960,
+      "sha256": "a9b06e6652630e54817615bd1824191a5aae273f773e442b820cefcf735ca3e9"
+    },
+    "/figures-svg/scan-redraw/J10505-B29-001/f1-18b569aaacc4.svg": {
+      "objectPath": "v1/18b569aaacc4c8fd05569c786275ebf2112089d1f6dc6ba6722f876e7d4b1332/figures-svg/scan-redraw/J10505-B29-001/f1-18b569aaacc4.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6265,
+      "sha256": "18b569aaacc4c8fd05569c786275ebf2112089d1f6dc6ba6722f876e7d4b1332"
+    },
+    "/figures-svg/scan-redraw/J10505-B30-001/f0-633a2e56d332.svg": {
+      "objectPath": "v1/633a2e56d332ab7d557999abe62e7f2ca2f4e7ed15aeb7ef7e97dfff891741f7/figures-svg/scan-redraw/J10505-B30-001/f0-633a2e56d332.svg",
+      "mimeType": "image/svg+xml",
+      "size": 9646,
+      "sha256": "633a2e56d332ab7d557999abe62e7f2ca2f4e7ed15aeb7ef7e97dfff891741f7"
+    },
+    "/figures-svg/scan-redraw/J10505-B30-001/f1-54a0a1716bcb.svg": {
+      "objectPath": "v1/54a0a1716bcb40a94541188d35a171c8214a9a4cd2850b054e60535de1d7bbb2/figures-svg/scan-redraw/J10505-B30-001/f1-54a0a1716bcb.svg",
+      "mimeType": "image/svg+xml",
+      "size": 8208,
+      "sha256": "54a0a1716bcb40a94541188d35a171c8214a9a4cd2850b054e60535de1d7bbb2"
+    },
+    "/figures-svg/scan-redraw/J10505-B31-001/f0-dcbb5ef53aeb.svg": {
+      "objectPath": "v1/dcbb5ef53aebd98b6133b7cfd8b2aeec54d0f7482da32ab2b767d1544a8fbca4/figures-svg/scan-redraw/J10505-B31-001/f0-dcbb5ef53aeb.svg",
+      "mimeType": "image/svg+xml",
+      "size": 7632,
+      "sha256": "dcbb5ef53aebd98b6133b7cfd8b2aeec54d0f7482da32ab2b767d1544a8fbca4"
     },
     "/figures-svg/scan-redraw/J10507-A58-001/f0-fd0fc3a2267e.svg": {
       "objectPath": "v1/fd0fc3a2267e0ff149af61863ef0e25192ec873eb70a0c12e6e17837d8384bd3/figures-svg/scan-redraw/J10507-A58-001/f0-fd0fc3a2267e.svg",
