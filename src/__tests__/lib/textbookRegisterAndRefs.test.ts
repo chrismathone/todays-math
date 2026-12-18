@@ -66,7 +66,7 @@ import {
   pgliteTextbookDb,
   requestKey,
   sampleConfig,
-  tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db;
@@ -192,8 +192,9 @@ async function importedDraft(
   } = {},
 ) {
   const draft = await emptyDraft(from);
-  const path = `/figures/register/${randomUUID()}.png`;
-  if (options.figure) figures.set(path, tinyPng(40, 30, path));
+  // 열린 그림 문항이어야 담긴다 — 스캔(래스터) 그림은 출제에 열 수 없어(DB CHECK) SVG 그림으로 둔다
+  const path = `/figures-svg/register/${randomUUID()}.svg`;
+  if (options.figure) figures.set(path, tinySvg(40, 30, path));
   const problem = await insertBankProblem(pg, world.unitId, {
     content: "가져온 원고의 발문",
     answer: "42",

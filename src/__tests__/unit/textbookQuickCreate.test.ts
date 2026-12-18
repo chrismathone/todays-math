@@ -49,6 +49,7 @@ import {
   insertBankProblem,
   pgliteTextbookDb,
   tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db, db: TextbookDb, actor: TextbookActor;
@@ -101,12 +102,14 @@ const formatDeps: QuickCreateDependencies = {
     loadTextbookConceptFormat(grade, format, cast, readFormatFixture),
 };
 const png = tinyPng(30, 40, "portrait");
+// 문항 그림은 SVG — 스캔(래스터) 그림 문항은 출제에 열 수 없어(DB CHECK problem_raster_figure_locked) 열린 은행 문항에 PNG 를 달지 않는다
+const proofFigure = tinySvg(30, 40, "proof");
 const portraitId = sha256(png);
 // 원고는 늘 시험 고정 자료(중1 01-01 승인 견본)에서 읽는다. 운영 data/ 에 중2 원고가
 // 저장되자 «중2 일곱 소단원» 시험이 그 원고를 읽어 등장인물 그림을 요구하며 깨졌다.
 const deps: QuickCreateDependencies = {
   loadConceptFormat: formatDeps.loadConceptFormat,
-  loadFigure: async () => png,
+  loadFigure: async () => proofFigure,
   dialogueForSection: vi.fn<
     NonNullable<QuickCreateDependencies["dialogueForSection"]>
   >(async (_key, cast) => ({
@@ -282,7 +285,7 @@ beforeAll(async () => {
       await insertBankProblem(pg, id, {
         difficulty,
         content: `${difficulty} 문제`,
-        figureUrls: ["/figures/proof.png"],
+        figureUrls: ["/figures-svg/proof.svg"],
         figureDims: [30, 40],
         figureSourceMm: [35],
         choiceFigureIndex: [0],
@@ -2145,7 +2148,7 @@ describe("quick create adapts to real bank availability", () => {
       familyKey,
     });
     await pg.query(
-      `UPDATE "problem" SET "figure_urls"=ARRAY['/figures/lost.png'] WHERE "id"=$1`,
+      `UPDATE "problem" SET "figure_urls"=ARRAY['/figures-svg/lost.svg'] WHERE "id"=$1`,
       [broken],
     );
     const intact = [
@@ -2177,7 +2180,7 @@ describe("quick create adapts to real bank availability", () => {
     expect(loadFigure).toHaveBeenCalledTimes(1);
     expect(result.problemCount).toBe(3);
     expect(result.warnings).toEqual([
-      expect.stringContaining("/figures/lost.png"),
+      expect.stringContaining("/figures-svg/lost.svg"),
       expect.stringContaining("숫자만 바꾼 문항"),
       expect.stringContaining(
         "요청한 최대 4문항 중 출제 가능한 서로 다른 3문항",

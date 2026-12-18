@@ -41,7 +41,7 @@ import {
   pgliteTextbookDb,
   requestKey,
   sampleConfig,
-  tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db;
@@ -179,9 +179,10 @@ describe("서버가 조립한 원고 ↔ 실제 검증기", () => {
     expect(preflight.canPublish).toBe(true);
   });
 
-  it("짝을 모르는 스캔 그림은 경고로 알리고 발행을 막지 않는다 — 짝을 지어내지 않는다", async () => {
-    const path = `/figures/validator/${randomUUID()}.png`;
-    figures.set(path, tinyPng(40, 30, path));
+  it("짝을 모르는 그림은 경고로 알리고 발행을 막지 않는다 — 짝을 지어내지 않는다", async () => {
+    // 열린 그림 문항이어야 담긴다 — 스캔(래스터) 그림은 출제에 열 수 없어(DB CHECK) SVG 그림으로 둔다
+    const path = `/figures-svg/validator/${randomUUID()}.svg`;
+    figures.set(path, tinySvg(40, 30, path));
     // 짝 배열이 비어 있다(은행의 기본값 = «짝을 모른다»)
     const unknown = await draft([
       [{ figureUrls: [path], figureDims: [40, 30] }],
@@ -198,8 +199,8 @@ describe("서버가 조립한 원고 ↔ 실제 검증기", () => {
     expect(exchange.snapshots[0]!.payload.figures[0]!.choiceIndex).toBeNull();
 
     // 발문의 그림이라고 적혀 있어도(0) 지난다 — 그때는 경고도 없다
-    const path2 = `/figures/validator/${randomUUID()}.png`;
-    figures.set(path2, tinyPng(40, 30, path2));
+    const path2 = `/figures-svg/validator/${randomUUID()}.svg`;
+    figures.set(path2, tinySvg(40, 30, path2));
     const known = await draft([
       [{ figureUrls: [path2], figureDims: [40, 30], choiceFigureIndex: [0] }],
     ]);

@@ -55,6 +55,7 @@ import {
   requestKey,
   sampleConfig,
   tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db;
@@ -219,8 +220,9 @@ async function draft(options: { blockedConcept?: boolean } = {}) {
       )
     ).aggregateRevision;
 
-  const figurePath = `/figures/preview/${randomUUID()}.png`;
-  figures.set(figurePath, tinyPng(50, 40, figurePath));
+  // 열린 그림 문항이어야 담긴다 — 스캔(래스터) 그림은 출제에 열 수 없어(DB CHECK) SVG 그림으로 둔다
+  const figurePath = `/figures-svg/preview/${randomUUID()}.svg`;
+  figures.set(figurePath, tinySvg(50, 40, figurePath));
   const problems = [
     await insertBankProblem(pg, world.unitId, {
       content: "첫 구획의 그림 문항",

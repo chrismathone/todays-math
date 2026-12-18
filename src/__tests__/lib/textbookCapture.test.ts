@@ -35,7 +35,10 @@ import { TEXTBOOK_ENGINE_ONLY_RECAPTURE_REASON } from "@/contracts/textbook.cont
 import { TEXTBOOK_ENGINE_ONLY_REASON } from "@/lib/textbook/server/bankSource";
 import { getSection, saveSection } from "@/lib/textbook/server/sections";
 import type { TextbookDb } from "@/lib/textbook/server/sql";
-import type { FigureLoader } from "@/lib/textbook/snapshotFromProblem";
+import {
+  captureProblemSnapshot,
+  type FigureLoader,
+} from "@/lib/textbook/snapshotFromProblem";
 
 import {
   type Db,
@@ -52,6 +55,7 @@ import {
   requestKey,
   sampleConfig,
   tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db;
@@ -484,14 +488,19 @@ describe("담기 — 시험지", () => {
 describe("확정본은 손실 없이 담긴다", () => {
   it("그림 바이트를 얼리고, 원본 배열 넷을 글자 그대로 남긴다", async () => {
     const target = await draft();
+    // 열린 그림 문항이어야 담긴다 — 스캔(래스터) 그림은 출제에 열 수 없어(DB CHECK) SVG 그림으로 둔다.
+    // 래스터 바이트의 형식 · 치수 재기는 아래 «래스터 바이트는 …» 시험이 DB 없이 본다
     const [stem, choice] = [
-      tinyPng(640, 480, "stem"),
-      tinyPng(200, 100, "choice"),
+      tinySvg(640, 480, "stem"),
+      tinySvg(200, 100, "choice"),
     ];
-    figures.set("/figures/9001/stem.png", stem);
-    figures.set("/figures/9001/choice.png", choice);
+    figures.set("/figures-svg/9001/stem.svg", stem);
+    figures.set("/figures-svg/9001/choice.svg", choice);
     const a = await problem({
-      figureUrls: ["/figures/9001/stem.png", "/figures/9001/choice.png"],
+      figureUrls: [
+        "/figures-svg/9001/stem.svg",
+        "/figures-svg/9001/choice.svg",
+      ],
       figureDims: [640, 480, 200, 100],
       figureSourceMm: [82.5, 30],
       choiceFigureIndex: [0, 3],
@@ -504,7 +513,10 @@ describe("확정본은 손실 없이 담긴다", () => {
     });
     const row = await snapshotRow(result.items[0]!.snapshotId);
     expect(row.raw_source).toEqual({
-      figureUrls: ["/figures/9001/stem.png", "/figures/9001/choice.png"],
+      figureUrls: [
+        "/figures-svg/9001/stem.svg",
+        "/figures-svg/9001/choice.svg",
+      ],
       figureDims: [640, 480, 200, 100],
       figureSourceMm: [82.5, 30],
       choiceFigureIndex: [0, 3],
@@ -537,32 +549,28 @@ describe("확정본은 손실 없이 담긴다", () => {
       problemId: a.id,
       problemCode: a.code,
     });
-    // 바이트가 내용 해시로 들어갔고, 주인의 손잡이와 판본의 색인이 생겼다. 치수는 원본 칸이 아니라 바이트에서 잰 값이다
+    // 바이트가 내용 해시로 들어갔고, 주인의 손잡이와 판본의 색인이 생겼다. SVG 는 치수를 원본 칸에서 지어내지 않는다(null)
     const assets = await pg.query<{
       id: string;
-      width_px: number;
-      height_px: number;
+      width_px: number | null;
+      height_px: number | null;
       mime_type: string;
     }>(
       `SELECT a."id", a."width_px", a."height_px", a."mime_type" FROM "textbook_edition_asset" ea
          JOIN "textbook_asset" a ON a."user_id" = ea."user_id" AND a."id" = ea."asset_id"
-        WHERE ea."edition_id" = $1 ORDER BY a."width_px"`,
+        WHERE ea."edition_id" = $1 ORDER BY a."id"`,
       [target.editionId],
     );
-    expect(assets.rows).toEqual([
-      {
-        id: sha256(choice),
-        width_px: 200,
-        height_px: 100,
-        mime_type: "image/png",
-      },
-      {
-        id: sha256(stem),
-        width_px: 640,
-        height_px: 480,
-        mime_type: "image/png",
-      },
-    ]);
+    expect(assets.rows).toEqual(
+      [stem, choice]
+        .map((bytes) => ({
+          id: sha256(bytes),
+          width_px: null,
+          height_px: null,
+          mime_type: "image/svg+xml",
+        }))
+        .sort((x, y) => (x.id < y.id ? -1 : 1)),
+    );
     const blob = await pg.query<{ bytes: Uint8Array }>(
       `SELECT "bytes" FROM "textbook_blob" WHERE "sha256" = $1`,
       [sha256(stem)],
@@ -570,12 +578,74 @@ describe("확정본은 손실 없이 담긴다", () => {
     expect(Buffer.from(blob.rows[0]!.bytes)).toEqual(stem);
   });
 
+  it("래스터 바이트는 형식 · 치수를 주소가 아니라 바이트에서 잰다(DB 없이 — 열린 문항에는 래스터가 없다)", async () => {
+    // 래스터 그림 문항은 출제에 열 수 없어(DB CHECK problem_raster_figure_locked) 은행에서 담기까지 못 온다.
+    // 그래도 얼리는 함수는 래스터를 받을 수 있어야 한다(옛 확정본 · 가져오기) — 그 판정을 함수에 바로 댄다
+    const stem = tinyPng(640, 480, "stem");
+    const choice = tinyPng(200, 100, "choice");
+    const files = new Map<string, Uint8Array>([
+      ["/figures/9001/stem.png", stem],
+      // 확장자가 거짓이어도 바이트가 정한다
+      ["/figures/9001/choice.jpg", choice],
+    ]);
+    const outcome = await captureProblemSnapshot(
+      {
+        id: randomUUID(),
+        problemCode: "RASTER-1",
+        unitId: world.unitId,
+        familyKey: null,
+        difficulty: "기본",
+        problemType: "basic",
+        questionType: "객관식",
+        content: "래스터 그림 문항",
+        answer: "1",
+        solution: null,
+        figureSvg: null,
+        figureUrls: ["/figures/9001/stem.png", "/figures/9001/choice.jpg"],
+        figureDims: [1, 1, 1, 1],
+        figureSourceMm: [82.5, 30],
+        choiceFigureIndex: [0, 3],
+        score: null,
+        updatedAt: "2026-12-17T00:00:00.000Z",
+        unitGrade: "중2",
+        unitChapter: "단원",
+        unitSection: "차시",
+      },
+      async (url) => files.get(url) ?? null,
+    );
+    if (!outcome.ok) throw new Error(outcome.reason);
+    expect(
+      outcome.snapshot.assets.map(
+        ({ assetId, mimeType, widthPx, heightPx }) => ({
+          assetId,
+          mimeType,
+          widthPx,
+          heightPx,
+        }),
+      ),
+    ).toEqual([
+      {
+        assetId: sha256(stem),
+        mimeType: "image/png",
+        widthPx: 640,
+        heightPx: 480,
+      },
+      {
+        assetId: sha256(choice),
+        mimeType: "image/png",
+        widthPx: 200,
+        heightPx: 100,
+      },
+    ]);
+    expect(Buffer.from(outcome.snapshot.assets[0]!.bytes)).toEqual(stem);
+  });
+
   it("길이가 안 맞는 원본 배열도 고치지 않는다 — 지면용 해석만 «모름»이 된다", async () => {
     const target = await draft();
-    figures.set("/figures/9002/a.png", tinyPng(10, 10, "a"));
-    figures.set("/figures/9002/b.png", tinyPng(10, 10, "b"));
+    figures.set("/figures-svg/9002/a.svg", tinySvg(10, 10, "a"));
+    figures.set("/figures-svg/9002/b.svg", tinySvg(10, 10, "b"));
     const a = await problem({
-      figureUrls: ["/figures/9002/a.png", "/figures/9002/b.png"],
+      figureUrls: ["/figures-svg/9002/a.svg", "/figures-svg/9002/b.svg"],
       figureDims: [10, 10, 10],
       figureSourceMm: [40],
       choiceFigureIndex: [1, 1],
@@ -661,9 +731,9 @@ describe("확정본은 손실 없이 담긴다", () => {
 
   it("그림을 하나라도 못 읽으면 그 문항을 담지 않는다 — 그림 없는 확정본을 만들지 않는다", async () => {
     const target = await draft();
-    figures.set("/figures/9003/ok.png", tinyPng(5, 5, "ok"));
+    figures.set("/figures-svg/9003/ok.svg", tinySvg(5, 5, "ok"));
     const a = await problem({
-      figureUrls: ["/figures/9003/ok.png", "/figures/9003/missing.png"],
+      figureUrls: ["/figures-svg/9003/ok.svg", "/figures-svg/9003/missing.svg"],
     });
     const result = await capture(target, {
       kind: "problems",
@@ -673,7 +743,7 @@ describe("확정본은 손실 없이 담긴다", () => {
     expect(result.excluded).toEqual([
       {
         problemId: a.id,
-        reason: "그림 파일을 읽지 못했습니다: /figures/9003/missing.png",
+        reason: "그림 파일을 읽지 못했습니다: /figures-svg/9003/missing.svg",
       },
     ]);
     const { rows } = await pg.query(
@@ -697,9 +767,9 @@ describe("확정본은 손실 없이 담긴다", () => {
 
   it("저장된 payload 로 다시 계산한 해시가 적힌 해시와 같다", async () => {
     const target = await draft();
-    figures.set("/figures/9004/x.png", tinyPng(7, 9, "x"));
+    figures.set("/figures-svg/9004/x.svg", tinySvg(7, 9, "x"));
     const a = await problem({
-      figureUrls: ["/figures/9004/x.png"],
+      figureUrls: ["/figures-svg/9004/x.svg"],
       figureDims: [7, 9],
       figureSourceMm: [12.25],
       choiceFigureIndex: [0],
@@ -1022,10 +1092,10 @@ describe("배치 고치기", () => {
 describe("교환 형식 조립", () => {
   it("엄격한 계약을 통과하고, 같은 판본은 언제 조립해도 같은 manifest 해시를 낸다", async () => {
     const target = await draft();
-    figures.set("/figures/9005/f.png", tinyPng(30, 20, "f"));
+    figures.set("/figures-svg/9005/f.svg", tinySvg(30, 20, "f"));
     const [a, b] = [
       await problem({
-        figureUrls: ["/figures/9005/f.png"],
+        figureUrls: ["/figures-svg/9005/f.svg"],
         figureDims: [30, 20],
       }),
       await problem({ content: "둘째" }),
@@ -1042,9 +1112,9 @@ describe("교환 형식 조립", () => {
     expect(parsed.units[0]!.sections[0]!.blocks).toHaveLength(2);
     expect(parsed.assets).toHaveLength(1);
     expect(parsed.assets[0]!).toMatchObject({
-      widthPx: 30,
-      heightPx: 20,
-      mimeType: "image/png",
+      widthPx: null,
+      heightPx: null,
+      mimeType: "image/svg+xml",
     });
     expect(parsed.qrTargets).toEqual([]);
     expect(parsed.pageMap).toEqual([]);

@@ -36,7 +36,7 @@ import {
   insertBankProblem,
   insertTeacher,
   pgliteTextbookDb,
-  tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 /**
@@ -49,7 +49,8 @@ const seedKey = (u: { grade: string; chapter: string; section: string }) =>
 const m1 = CURRICULUM_UNITS.filter(
   (u) => u.grade === "중1" && quickCreateSemester(u) === 1,
 );
-const png = tinyPng(30, 40, "figure");
+// 문항 그림은 SVG — 스캔(래스터) 그림 문항은 출제에 열 수 없어(DB CHECK problem_raster_figure_locked) 열린 은행 문항에 PNG 를 달지 않는다
+const figure = tinySvg(30, 40, "figure");
 const allOff = Object.fromEntries(
   Object.keys(DEFAULT_QUICK_CREATE_COMPONENTS).map((key) => [key, false]),
 ) as QuickCreateComponents;
@@ -103,7 +104,7 @@ const readOnly = (sql: TextbookSql): TextbookSql => ({
     throw new Error(`write in a dry run: ${text.slice(0, 60)}`);
   },
 });
-const deps = { loadFigure: async () => png };
+const deps = { loadFigure: async () => figure };
 
 beforeAll(async () => {
   pg = await openTextbookDb();
@@ -133,7 +134,7 @@ beforeAll(async () => {
       solution: "약수가 1과 자기 자신뿐인 수를 고른다.",
       ...(n === 0
         ? {
-            figureUrls: ["/figures/preview.png"],
+            figureUrls: ["/figures-svg/preview.svg"],
             figureDims: [30, 40],
             figureSourceMm: [35],
           }
@@ -324,9 +325,9 @@ describe("previewQuickCreateLesson", () => {
     const urls = Object.values(preview.assetUrls);
     for (const id of ["teacher-f2", "student-f3", "student-m2"])
       expect(urls).toContain(getTextbookCharacter(id)!.src);
-    expect(urls.some((url) => url.startsWith("data:image/png;base64,"))).toBe(
-      true,
-    );
+    expect(
+      urls.some((url) => url.startsWith("data:image/svg+xml;base64,")),
+    ).toBe(true);
     expect(urls.some((url) => url.startsWith("/textbook/illustrations/"))).toBe(
       true,
     );

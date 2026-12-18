@@ -75,7 +75,12 @@ import { dirname, join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
 
-import { deadBackslashHits } from "../../qa/probe-middle-raw-latex";
+import {
+  blatantNote,
+  leftoverNote,
+  textFlaws,
+  usableSolution,
+} from "./holdReasons";
 import {
   sourceBookSchema,
   sourceMaterialSchema,
@@ -97,13 +102,9 @@ import {
 } from "../../../src/lib/import/schoolTextbook/figurePlacement";
 import {
   cleanContent,
-  hwpLeftovers,
   tidyHwpNotation,
 } from "../../../src/lib/import/schoolTextbook/hwpNotation";
-import {
-  blatantWords,
-  createRenamer,
-} from "../../../src/lib/import/schoolTextbook/neutralNames";
+import { createRenamer } from "../../../src/lib/import/schoolTextbook/neutralNames";
 import {
   findDesignatedSlotRows,
   lockDesignatedSlotsArgs,
@@ -115,11 +116,11 @@ import {
   planRefresh,
   type RefreshColumns,
 } from "../../../src/lib/import/schoolTextbook/refreshPlan";
+import { scanFigureHoldNote } from "../../../src/lib/import/schoolTextbook/scanFigureHold";
 import {
   buildVocabulary,
   unsplitWords,
 } from "../../../src/lib/import/schoolTextbook/unsplitWords";
-import { renderMathHtml } from "../../../src/lib/math/renderMathHtml";
 
 const DIR = process.argv[2];
 const optionValues = (name: string): string[] =>
@@ -204,7 +205,6 @@ function writeWritten(written: Map<string, string>): void {
   );
 }
 /** 본문 · 정답 · 해설의 길이 상한 — `toLoadRows` 의 것과 같다 */
-const TEXT_MAX = 10_000;
 const DIFFICULTIES = [
   "연산",
   "기본",
@@ -344,33 +344,8 @@ function readJsonl<T>(path: string): T[] {
     .map((line) => JSON.parse(line) as T);
 }
 
-/** 제품 렌더러가 포기했거나 날 LaTeX 가 지면에 나가는가 — `fix-exam-solutions.ts` 의 판정과 같은 표지 */
-function renderFlaws(text: string): string[] {
-  const html = renderMathHtml(text);
-  const flaws: string[] = [];
-  if (html.includes("math-raw")) flaws.push("KaTeX 가 포기했다");
-  if (html.includes("#cc0000") || html.includes("katex-error"))
-    flaws.push("붉은 글씨");
-  const plain = html.replace(/<[^>]+>/g, "");
-  const raw =
-    /\\(?:frac|dfrac|sqrt|overline|angle|triangle|mathrm|times|div|left|right|begin|end)/.exec(
-      plain,
-    );
-  if (raw) flaws.push(`지면에 날 LaTeX ${raw[0]}`);
-  return flaws;
-}
-
-/** 한 칸(본문 · 정답 · 해설)의 흠 — 없으면 빈 배열 */
-function textFlaws(name: string, text: string): string[] {
-  const flaws: string[] = [];
-  if (text.length > TEXT_MAX) flaws.push(`${name}이 ${TEXT_MAX}자를 넘는다`);
-  for (const hit of new Set(deadBackslashHits(text)))
-    flaws.push(`${name}: 죽은 역슬래시 ${hit}`);
-  for (const flaw of renderFlaws(text)) flaws.push(`${name}: ${flaw}`);
-  if (/[\u{E000}-\u{F8FF}\u{F0000}-\u{FFFFD}]/u.test(text))
-    flaws.push(`${name}: 사용자 영역 글자`);
-  return flaws;
-}
+// 본문 · 정답 · 해설의 흠(`textFlaws`) · 남은 한글 수식 표기 · 출판사 이름은 `holdReasons.ts` 한 벌 — 다시 그린 그림을
+// 싣는 도구(`scripts/qa/scan-redraw/apply.ts`)가 문항을 열기 전에 같은 함수를 부른다.
 
 /**
  * 수식 안의 표기만 고친다 — 값은 그대로다. 규칙은 `hwpNotation.ts` 한 곳에 있다(본문 · 정답 · 해설 네 칸에 같이 건다).
@@ -386,12 +361,6 @@ function publisherOf(source: Prepared): string {
   } catch {
     return "";
   }
-}
-
-/** 글에 남은 출판사의 온 이름 — 없으면 null */
-function blatantNote(...texts: Array<string | null>): string | null {
-  const words = blatantWords(texts.filter(Boolean).join(" "));
-  return words.length > 0 ? `출판사 이름이 글에 있다 ${words.join(" ")}` : null;
 }
 
 /**
@@ -423,12 +392,6 @@ function missingFigureFiles(rows: LoadRow[]): string[] {
   return rows
     .filter((row) => row.figures.some((figure) => !existsSync(figure.path)))
     .map((row) => row.externalId);
-}
-
-/** 손질로도 못 고친 표기 — 없으면 null */
-function leftoverNote(name: string, text: string): string | null {
-  const words = hwpLeftovers(text);
-  return words.length > 0 ? `${name}에 남은 표기 ${words.join(" ")}` : null;
 }
 
 interface Skip {
@@ -746,6 +709,10 @@ function buildRowsOf(
       const choiceNote = figureChoiceNote(content, figures.length, index);
       if (choiceNote) figureNotes.push(choiceNote);
       choiceFigureIndex = choiceNote ? [] : (index ?? []);
+      // 🔴 스캔(래스터) 그림이 남은 문항은 잠근 채 싣는다(원장님 2026-12-17 · DB CHECK problem_raster_figure_locked).
+      //    엔진으로 다시 그려 검수를 지난 뒤 `scripts/qa/scan-redraw/apply.ts` 가 그림을 바꾸며 연다.
+      const scanNote = scanFigureHoldNote(figures.map((figure) => figure.url));
+      if (scanNote) figureNotes.push(scanNote);
     } else if (countMarkers(content) > 0) {
       skip("본문에 [그림] 표지가 있는데 그림이 없다");
       continue;
@@ -758,8 +725,7 @@ function buildRowsOf(
     // 후보: 교과서 풀이(쓸 수 있는 꼴이면) → 없으면 첫 검토자가 쓴 해설. 지면 검토자는 이 후보를 읽고
     //       `keep`(그대로) · `replace`(다시 썼다) · `none`(후보가 없어 새로 썼다)을 낸다.
     const hold: string[] = [];
-    const usable = (text: string): boolean =>
-      textFlaws("해설", text).length === 0 && hwpLeftovers(text).length === 0;
+    const usable = usableSolution;
     const textbook =
       !review.needSolution && source.solution && !source.solutionFigure
         ? renamer.fix(unsplit(tidy(finish?.solution ?? source.solution)))

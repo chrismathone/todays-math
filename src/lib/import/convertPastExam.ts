@@ -65,6 +65,13 @@ function subQuestionParts(subs: PastExamQuestion["sub_questions"]): {
   return { parts, hasFigure };
 }
 
+/**
+ * 원본 기출(`source = past_exam`)은 출제에 열지 않는다 — 이관 · 분석용으로만 보존한다.
+ * 변환기와 다시 그린 그림을 싣는 도구(`scripts/qa/scan-redraw/apply.ts`)가 이 값 하나를 같이 읽는다
+ * (그림을 다시 그렸다고 기출을 열지 않는다).
+ */
+export const PAST_EXAM_DIRECT_USE_ALLOWED = false;
+
 export function convertPastExamQuestion(
   question: PastExamQuestion,
   answer: PastExamAnswer | undefined,
@@ -96,7 +103,7 @@ export function convertPastExamQuestion(
     externalId: `${paper.meta?.exam_id ?? "exam"}-${question.number}`,
     source: "past_exam",
     // 원본 기출은 이관·분석용으로 보존하고, 학생 출제에는 직접 사용하지 않는다.
-    directUseAllowed: false,
+    directUseAllowed: PAST_EXAM_DIRECT_USE_ALLOWED,
     difficulty: mapDifficultyLabel(
       question.difficulty || answer?.difficulty,
       question.score,

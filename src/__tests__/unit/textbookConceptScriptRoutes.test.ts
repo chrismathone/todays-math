@@ -29,7 +29,7 @@ import {
   insertBankProblem,
   insertTeacher,
   pgliteTextbookDb,
-  tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db, db: TextbookDb, actor: TextbookActor;
@@ -39,8 +39,9 @@ const units = grades.map((grade) =>
 );
 const unitId = (i: number) => `00000000-0000-4000-8000-00000000000${i + 1}`;
 const exportedAt = "2026-12-17T00:00:00.000Z";
-const png = tinyPng(30, 40, "dialogue-regression");
-const loadFigure = async () => png;
+// 문항 그림은 SVG — 스캔(래스터) 그림 문항은 출제에 열 수 없어(DB CHECK problem_raster_figure_locked) 열린 은행 문항에 PNG 를 달지 않는다
+const figure = tinySvg(30, 40, "dialogue-regression");
+const loadFigure = async () => figure;
 const allOff = Object.fromEntries(
   Object.keys(DEFAULT_QUICK_CREATE_COMPONENTS).map((key) => [key, false]),
 ) as QuickCreateComponents;
@@ -79,7 +80,7 @@ beforeAll(async () => {
       ],
     );
     await insertBankProblem(pg, unitId(i), {
-      figureUrls: ["/figures/concept-script-regression.png"],
+      figureUrls: ["/figures-svg/concept-script-regression.svg"],
       figureDims: [30, 40],
       figureSourceMm: [35],
     });

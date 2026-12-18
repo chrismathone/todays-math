@@ -51,7 +51,7 @@ import {
   pgliteTextbookDb,
   requestKey,
   sampleConfig,
-  tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db;
@@ -180,8 +180,9 @@ async function publishedBook(
   options: { shared?: boolean } = {},
 ) {
   const draft = await emptyDraft(actor);
-  const path = `/figures/frozen/${randomUUID()}.png`;
-  figures.set(path, tinyPng(50, 40, path));
+  // 열린 그림 문항이어야 담긴다 — 스캔(래스터) 그림은 출제에 열 수 없어(DB CHECK) SVG 그림으로 둔다
+  const path = `/figures-svg/frozen/${randomUUID()}.svg`;
+  figures.set(path, tinySvg(50, 40, path));
   const problem = await insertBankProblem(pg, world.unitId, {
     content: "교재에 실린 발문",
     answer: "교재의 정답",
@@ -424,7 +425,7 @@ describe("재출제한 시험지에서 다시 담기", () => {
           exchange.assets[0]!.assetId,
         )
       ).mimeType,
-    ).toBe("image/png");
+    ).toBe("image/svg+xml");
   });
 
   it("동료가 공유본으로 낸 시험지에서 담으면 확정본이 동료의 것으로 복제된다 — 내용 · 해시는 그대로", async () => {

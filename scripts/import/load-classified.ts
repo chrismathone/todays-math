@@ -34,6 +34,11 @@ export interface LoadResult {
   skippedOversized: number;
   skippedDuplicates: number;
   heldForGradeReview: number;
+  /**
+   * 스캔(래스터) 그림이 남아 **잠근 채** 실은 수 — 출제에 못 연다(DB CHECK `problem_raster_figure_locked`).
+   * `toLoadRows` 의 `scanHeld`. 다시 그려 검수를 지난 뒤 `scripts/qa/scan-redraw/apply.ts` 가 연다.
+   */
+  heldForScanFigure: number;
   reason: string;
   selectedSource: string;
   selectedKind: string;
@@ -135,6 +140,7 @@ export async function loadClassifiedAtomically(
   alreadyPresent: number;
   skippedOversized: number;
   heldForGradeReview: number;
+  heldForScanFigure: number;
   examSync: SyncExamResult;
 }> {
   return prisma.$transaction(
@@ -176,7 +182,7 @@ export async function loadClassifiedAtomically(
 
       // 그림 치수를 **적재 때** 채운다. 판정은 브라우저에서 돌아 파일을 못 읽으므로
       // 여기서 안 채우면 그 문항은 영원히 «모른다»가 된다(적대적 리뷰 ④ C).
-      const { rows, skipped, held } = toLoadRows(remapped, user.id, {
+      const { rows, skipped, held, scanHeld } = toLoadRows(remapped, user.id, {
         resolveDimensions: readFigureDimensions,
         unitGradeById: new Map(dbUnits.map((unit) => [unit.id, unit.grade])),
       });
@@ -229,6 +235,7 @@ export async function loadClassifiedAtomically(
         alreadyPresent: rows.length - missing.length,
         skippedOversized: skipped.length,
         heldForGradeReview: held.length,
+        heldForScanFigure: scanHeld.length,
         examSync,
       };
     },
@@ -258,6 +265,7 @@ export async function runLoadIfLocal(outDir: string): Promise<LoadResult> {
       skippedOversized: 0,
       skippedDuplicates: 0,
       heldForGradeReview: 0,
+      heldForScanFigure: 0,
       reason: reasons.filter(Boolean).join(" / "),
       ...base,
     };
@@ -326,7 +334,7 @@ export async function runLoadIfLocal(outDir: string): Promise<LoadResult> {
     };
     await writeJson(path.join(outDir, "load-result.json"), result);
     console.log(
-      `[load] inserted=${load.inserted} existing=${load.alreadyPresent} skipped=${load.skippedOversized} grade-hold=${load.heldForGradeReview}`,
+      `[load] inserted=${load.inserted} existing=${load.alreadyPresent} skipped=${load.skippedOversized} grade-hold=${load.heldForGradeReview} scan-figure-hold=${load.heldForScanFigure}`,
     );
     const sync = load.examSync;
     console.log(

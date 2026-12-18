@@ -10,8 +10,11 @@
  * 끝의 «어긋남»은 0 이어야 한다:
  *   - 교과서 문항인데 자료(`source_material_id`)가 없는 행 — CHECK 가 막지 않는다(자료 없는 교과서 문항은 허용 꼴이다)
  *   - 정답이 빈 행 · 승인되지 않은 행 · 격리된 행
+ *   - 스캔(래스터) 그림인데 출제에 열린 행 — **모든 출처**를 센다(`rasterFigure.ts` · DB CHECK 와 같은 글). 0 이 아니면 종료 코드 1
  */
 import { PrismaClient } from "@prisma/client";
+
+import { rasterFigureSql } from "../../../src/lib/problem/rasterFigure";
 
 const prisma = new PrismaClient();
 
@@ -76,6 +79,15 @@ async function main(): Promise<void> {
       ),
     ),
     어긋남: {
+      // 🔴 출처를 가리지 않는다 — 스캔(래스터) 그림이 남은 문항은 어느 출처든 출제에 열리면 안 된다
+      //    (DB CHECK problem_raster_figure_locked · 원장님 2026-12-17). 0 이 아니면 종료 코드 1.
+      스캔_그림인데_출제_열림_전체_출처: Number(
+        (
+          await rows(
+            `SELECT count(*) AS n FROM problem p WHERE p.direct_use_allowed AND ${rasterFigureSql("p.figure_urls")}`,
+          )
+        )[0].n,
+      ),
       책_학년_불일치: Number(
         (await rows(`SELECT count(*) AS n ${FROM} AND b.grade <> u.grade`))[0]
           .n,
@@ -129,6 +141,7 @@ async function main(): Promise<void> {
     },
   };
 
+  if (census.어긋남.스캔_그림인데_출제_열림_전체_출처 > 0) process.exitCode = 1;
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(census, null, 1));
     return;

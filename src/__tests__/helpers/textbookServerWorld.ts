@@ -119,6 +119,18 @@ export function tinyPng(width: number, height: number, seed = ""): Buffer {
   return Buffer.concat([head, Buffer.from(seed)]);
 }
 
+/**
+ * 작은 SVG 그림 — 출제에 열린 그림 문항의 그림(`/figures-svg/…svg`)으로 쓴다. 내용은 `seed` 로 가른다.
+ * 🔴 스캔(래스터) 그림 문항은 출제에 열 수 없다(DB CHECK `problem_raster_figure_locked`) — 열린 문항에 PNG 를 달지 않는다.
+ */
+export function tinySvg(width: number, height: number, seed = ""): Buffer {
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+      `<rect width="${width}" height="${height}" fill="none" stroke="#000"/><desc>${seed.replace(/[<>&"]/g, "")}</desc></svg>`,
+    "utf8",
+  );
+}
+
 export interface BankProblemInput {
   content?: string;
   answer?: string;

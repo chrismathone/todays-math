@@ -84,6 +84,7 @@ import {
   requestKey,
   sampleConfig,
   tinyPng,
+  tinySvg,
 } from "../helpers/textbookServerWorld";
 
 let pg: Db;
@@ -242,8 +243,9 @@ async function book(
         },
       )
     ).aggregateRevision;
-  const figurePath = `/figures/flows/${randomUUID()}.png`;
-  figures.set(figurePath, tinyPng(40, 30, figurePath));
+  // 열린 그림 문항이어야 담긴다 — 스캔(래스터) 그림은 출제에 열 수 없어(DB CHECK) SVG 그림으로 둔다
+  const figurePath = `/figures-svg/flows/${randomUUID()}.svg`;
+  figures.set(figurePath, tinySvg(40, 30, figurePath));
   const problems = [
     await insertBankProblem(pg, world.unitId, {
       content: "가",
@@ -1306,7 +1308,11 @@ describe("올리기와 자산 읽기", () => {
     });
     const assetId = exchange.assets[0]!.assetId;
     const source = await editionAssetSource(db, owner, made.editionId, assetId);
-    expect(source).toMatchObject({ sha256: assetId, mimeType: "image/png" });
+    // 판본의 자산은 문항 그림(열린 문항이라 SVG)이다
+    expect(source).toMatchObject({
+      sha256: assetId,
+      mimeType: "image/svg+xml",
+    });
     // 지점에 공유된 발행본이면 동료도 그 판본의 자산을 읽는다
     expect(
       (await editionAssetSource(db, colleague, made.editionId, assetId)).size,
@@ -1337,8 +1343,9 @@ describe("올리기와 자산 읽기", () => {
       `bytes 0-7/${source.size}`,
     );
     expect(response.headers.get("cache-control")).toBe("private, no-store");
+    // 첫 8바이트 — 문항 그림(SVG) 글의 머리
     expect(Buffer.from(await response.arrayBuffer())).toEqual(
-      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.from("<svg xml", "utf8"),
     );
     const whole = await serveBytes(db, new Request("https://x.test/a"), source);
     expect(whole.status).toBe(200);

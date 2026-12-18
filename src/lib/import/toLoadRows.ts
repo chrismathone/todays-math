@@ -1,5 +1,6 @@
 import { allowNonFinalSource, isFinalSource } from "./finalSource";
 import { elementaryContentHoldReason } from "./elementaryContentGuard";
+import { scanFigureHoldNote } from "./schoolTextbook/scanFigureHold";
 import type { ImportDraft } from "./types";
 
 /** Prisma Problem.createMany에 넣을 최소 행. DB 클라이언트를 여기서 import하지 않는다. */
@@ -74,10 +75,17 @@ export function toLoadRows(
   classified: Array<ImportDraft & { unitId: string }>,
   userId: string,
   options: ToLoadRowsOptions = {},
-): { rows: ImportLoadRow[]; skipped: LoadRowSkip[]; held: GradeReviewHold[] } {
+): {
+  rows: ImportLoadRow[];
+  skipped: LoadRowSkip[];
+  held: GradeReviewHold[];
+  /** 스캔(래스터) 그림이 있어 잠근 채 싣는 행 — 까닭은 «스캔 그림 — 엔진으로 다시 그리기 전». */
+  scanHeld: LoadRowSkip[];
+} {
   const rows: ImportLoadRow[] = [];
   const skipped: LoadRowSkip[] = [];
   const held: GradeReviewHold[] = [];
+  const scanHeld: LoadRowSkip[] = [];
 
   for (const draft of classified) {
     if (!draft.content.trim()) {
@@ -126,6 +134,13 @@ export function toLoadRows(
       });
     }
 
+    // 스캔(래스터) 그림이 남은 행은 출제에 열지 않는다 — DB CHECK `problem_raster_figure_locked` 와 같은 판정.
+    // 열린 채 넣으면 그 CHECK 가 적재를 거절한다. 거절 대신 잠근 채 싣는다(리드 2026-12-17).
+    // 검수 상태는 그대로 — 글이 의심스러운 것이 아니라 그림을 엔진으로 다시 그려야 하는 것이다.
+    const scanNote = scanFigureHoldNote(draft.figureUrls ?? []);
+    if (scanNote)
+      scanHeld.push({ externalId: draft.externalId, reason: scanNote });
+
     rows.push({
       userId,
       unitId: draft.unitId,
@@ -137,7 +152,7 @@ export function toLoadRows(
       solution: draft.solution,
       // 의심 문항은 적재는 보존하되, 사람 검수 전까지 자동 출제에서 뺀다.
       reviewStatus: holdReason ? "pending" : "approved",
-      directUseAllowed: holdReason ? false : draft.directUseAllowed,
+      directUseAllowed: holdReason || scanNote ? false : draft.directUseAllowed,
       pool: "shared",
       externalId: draft.externalId || null,
       sourceFile: draft.sourceFile ?? null,
@@ -152,7 +167,7 @@ export function toLoadRows(
     });
   }
 
-  return { rows, skipped, held };
+  return { rows, skipped, held, scanHeld };
 }
 
 /**
