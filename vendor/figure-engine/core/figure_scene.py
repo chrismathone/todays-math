@@ -89,6 +89,9 @@ _RIGHT_ANGLE_MIN_SIDE = 6.0
 # 치수 값 글자의 하한. 지면 등급 240px · viewBox 220 안팎에서 10 단위는 약 11px 이라
 # 본문(12.5px) 아래다 — 그래서 «더 줄이지 말고 던진다» 는 뜻의 바닥이다.
 _DIMENSION_MIN_FONT = 10.0
+# 2026-12-18 치수 배치 넓히기 — side 에 «도형 바깥/안» 을 더한다 · 같음 표지는 셋까지.
+_DIMENSION_SIDES = frozenset({"auto", "left", "right", "in", "out"})
+_DIMENSION_MAX_TICKS = 3
 _BOTH_MARKS_SHIFT = 6.0     # 한 선분에 tick·» 둘 다면 중점에서 서로 반대로 비킨다
 # 직각 마크는 검산을 겸한다 — 두 변이 90°±0.5° 밖이면 그림이 거짓말이므로 던진다.
 _RIGHT_ANGLE_COS_TOL = math.cos(math.radians(89.5))
@@ -415,6 +418,15 @@ class DimensionMark:
     inset: float = 0.0
     font_size: float | None = None
     tick: bool = False
+    # ── 2026-12-18 치수 배치 넓히기(스캔 다시 그리기 «C 치수 배치») — 기본값이면 종전 그대로 ──
+    #: 곡선이 건너도 되는 이름들(선분 · 각 · 호 · 원 · 점 · 다른 치수). True 는 전부.
+    cross: tuple[str, ...] | bool = ()
+    #: 꼭대기와 현 사이 거리 ÷ 현 길이. 주면 벌어짐 사다리 없이 그 자리 하나.
+    bow: float | None = None
+    #: 값 자리 — 0~1(곡선 위) · "out" · "in" · (dx, dy)(꼭대기에서).
+    label_at: float | str | tuple[float, float] | None = None
+    #: 같음 표지 수(`tick` 일 때만).
+    tick_count: int = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -434,6 +446,8 @@ class DimensionLayout:
     # 종전에는 틈이 늘 한가운데라, 값을 옆으로 옮기면 틈과 값이 갈라졌다.
     label_t: float = 0.5
     tick_line: tuple[tuple[float, float], tuple[float, float]] | None = None
+    #: 같음 표지가 둘 이상일 때 전부(첫째가 `tick_line`). 하나면 비어 있다.
+    tick_lines: tuple[tuple[tuple[float, float], tuple[float, float]], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1490,7 +1504,11 @@ class FigureScene:
     def add_dimension(self, name: str, p1: str, p2: str, label: str | None = None,
                       *, side: str = "auto", offset: Number | None = None,
                       curvature: Number | None = None, inset: Number = 0.0,
-                      font_size: Number | None = None, tick: bool = False) -> "FigureScene":
+                      font_size: Number | None = None, tick: bool = False,
+                      cross: bool | Sequence[str] | None = None,
+                      bow: Number | None = None,
+                      label_at: Any = None,
+                      ticks: int | None = None) -> "FigureScene":
         """Attach a collision-aware curved dashed length mark.
 
         ``side='auto'`` evaluates both normals and several increasing offsets,
@@ -1501,21 +1519,73 @@ class FigureScene:
 
         dimension_name = _name(name, "dimension name")
         self._ensure_global_new(dimension_name, "dimension")
+        what = f"dimension {dimension_name!r}"
+        tick_count = 1
+        if ticks is not None:
+            # `ticks` 는 같음 표지 수다 — 주면 `tick` 이 켜진다(값과 함께 못 쓴다).
+            if isinstance(ticks, bool) or not isinstance(ticks, int) \
+                    or not 1 <= ticks <= _DIMENSION_MAX_TICKS:
+                raise GeometryValidationError(
+                    f"{what}.ticks must be an integer 1~{_DIMENSION_MAX_TICKS}")
+            tick, tick_count = True, ticks
         _validate_dimension_annotation(label, tick)
         normalized_side = str(side).strip().lower()
-        if normalized_side not in {"auto", "left", "right"}:
+        if normalized_side not in _DIMENSION_SIDES:
             raise GeometryValidationError(
                 "dimension side must be 'auto', 'left', or 'right'")
         if offset is not None and curvature is not None:
             raise GeometryValidationError(
                 "dimension provides both offset and curvature; use only one")
         chosen_offset = offset if offset is not None else curvature
+        cross_value: tuple[str, ...] | bool = ()
+        if cross is not None:
+            if cross is True:
+                cross_value = True
+            elif (isinstance(cross, Sequence) and not isinstance(cross, (str, bytes))
+                    and cross and all(isinstance(item, str) for item in cross)):
+                cross_value = tuple(_name(item, f"{what}.cross") for item in cross)
+            else:
+                raise GeometryValidationError(
+                    f"{what}.cross must be true or a non-empty list of names")
+        bow_value = None
+        if bow is not None:
+            if chosen_offset is not None:
+                raise GeometryValidationError(
+                    f"{what} provides both bow and offset/curvature; use only one")
+            if isinstance(bow, bool) or not isinstance(bow, (int, float)):
+                raise GeometryValidationError(f"{what}.bow must be a number")
+            bow_value = _finite(bow, f"{what}.bow")
+            if not 0.0 < bow_value <= 1.0:
+                raise GeometryValidationError(f"{what}.bow must be in (0, 1]")
+        label_at_value: float | str | tuple[float, float] | None = None
+        if label_at is not None:
+            if tick:
+                raise GeometryValidationError(f"{what}.label_at needs a label, not a tick")
+            if isinstance(label_at, bool):
+                raise GeometryValidationError(f"{what}.label_at is invalid")
+            if isinstance(label_at, (int, float)):
+                label_at_value = _finite(label_at, f"{what}.label_at")
+                if not 0.0 <= label_at_value <= 1.0:
+                    raise GeometryValidationError(f"{what}.label_at must be 0~1")
+            elif isinstance(label_at, str):
+                label_at_value = label_at.strip().lower()
+                if label_at_value not in {"in", "out"}:
+                    raise GeometryValidationError(
+                        f"{what}.label_at must be 0~1, 'in', 'out' or [dx, dy]")
+            elif (isinstance(label_at, Sequence) and len(label_at) == 2
+                    and not any(isinstance(v, bool) for v in label_at)):
+                label_at_value = (_finite(label_at[0], f"{what}.label_at"),
+                                  _finite(label_at[1], f"{what}.label_at"))
+            else:
+                raise GeometryValidationError(
+                    f"{what}.label_at must be 0~1, 'in', 'out' or [dx, dy]")
         self.dimensions[dimension_name] = DimensionMark(
             dimension_name, _name(p1, "dimension endpoint"),
             _name(p2, "dimension endpoint"), label,
             normalized_side,
             None if chosen_offset is None else float(chosen_offset),
-            float(inset), None if font_size is None else float(font_size), tick)
+            float(inset), None if font_size is None else float(font_size), tick,
+            cross_value, bow_value, label_at_value, tick_count)
         return self
 
     def add_point_label(self, point: str, text: str | None = None,
@@ -1824,7 +1894,7 @@ class FigureScene:
                 if ref not in self.points:
                     raise GeometryValidationError(
                         f"dimension {dimension.name!r} has unknown point ref {ref!r}")
-            if dimension.side not in {"auto", "left", "right"}:
+            if dimension.side not in _DIMENSION_SIDES:
                 raise GeometryValidationError(
                     f"dimension {dimension.name!r} has invalid side {dimension.side!r}")
             _validate_dimension_annotation(dimension.label, dimension.tick)
@@ -1851,6 +1921,15 @@ class FigureScene:
                 raise GeometryValidationError(
                     f"dimension {dimension.name!r} font_size is too small for "
                     "the configured halo")
+            if isinstance(dimension.cross, tuple):
+                for ref in dimension.cross:
+                    if ref == dimension.name or not any(
+                            ref in table for table in (
+                                self.segments, self.angles, self.arcs, self.circles,
+                                self.points, self.dimensions)):
+                        raise GeometryValidationError(
+                            f"dimension {dimension.name!r}.cross {ref!r} is not a "
+                            "segment, angle, arc, circle, point or other dimension")
 
         valid_positions = {"AUTO", "RADIAL", "N", "NE", "E", "SE",
                            "S", "SW", "W", "NW"}
@@ -1875,7 +1954,7 @@ class FigureScene:
         what = f"leader {leader.name!r}"
         for side, value in (("from", leader.start), ("to", leader.end)):
             if isinstance(value, str) and value not in self.points \
-                    and value not in self.angles:
+                    and value not in self.angles and value not in self.dimensions:
                 raise GeometryValidationError(
                     f"{what}.{side} {value!r} is not a point or angle name")
         if leader.head not in ("start", "end", "both"):
@@ -1885,22 +1964,42 @@ class FigureScene:
                 f"{what}.bend must be between -{_fmt(_LEADER_MAX_BEND)} and "
                 f"{_fmt(_LEADER_MAX_BEND)}")
         if leader.at is not None:
-            if not (isinstance(leader.end, str) and leader.end in self.angles):
+            if isinstance(leader.end, str) and leader.end in self.dimensions:
+                if not 0.0 <= leader.at <= 1.0:
+                    raise GeometryValidationError(f"{what}.at must be between 0 and 1")
+            elif not (isinstance(leader.end, str) and leader.end in self.angles):
                 raise GeometryValidationError(f"{what}.at needs an angle name as to")
-            if self.angles[leader.end].right:
+            elif self.angles[leader.end].right:
                 raise GeometryValidationError(
                     f"{what}.at cannot move along a right-angle square")
             if not 0.0 <= leader.at <= 1.0:
                 raise GeometryValidationError(f"{what}.at must be between 0 and 1")
-        if leader.start == leader.end:
+        if leader.start == leader.end and not (
+                isinstance(leader.start, str) and leader.start in self.dimensions):
+            # 치수 이름 하나는 «제 값 글자 → 제 곡선» 이라 같은 이름이 정상이다.
             raise GeometryValidationError(f"{what} starts and ends at the same place")
+        for side, value in (("from", leader.start), ("to", leader.end)):
+            if isinstance(value, str) and value in self.dimensions \
+                    and self.dimensions[value].tick and side == "from":
+                raise GeometryValidationError(
+                    f"{what}.from {value!r} is a tick dimension without a value label")
 
     def _leader_anchor(self, ref: str | tuple[float, float],
-                       at: float | None = None) -> tuple[float, float]:
-        """A leader end in scene coordinates: a point, a spot on an angle mark, or [x, y]."""
+                       at: float | None = None,
+                       dimension_layouts: Mapping[str, DimensionLayout] | None = None,
+                       ) -> tuple[float, float]:
+        """A leader end in scene coordinates: a point, a spot on an angle mark or a
+        dimension curve, or [x, y]."""
 
         if not isinstance(ref, str):
             return ref
+        if ref in self.dimensions:
+            layout = (dimension_layouts or {}).get(ref)
+            if layout is None:
+                raise GeometryValidationError(f"dimension {ref!r} is not laid out yet")
+            return _quad_at((layout.start.x, layout.start.y),
+                            (layout.control.x, layout.control.y),
+                            (layout.end.x, layout.end.y), 0.5 if at is None else at)
         if ref in self.points:
             point = self.points[ref]
             return (point.x, point.y)
@@ -1931,10 +2030,13 @@ class FigureScene:
                          else label.font_size)
         if ref in self.angles and self.angles[ref].label:
             return f"angle:{ref}", self.style.angle_font_size
+        if ref in self.dimensions and not self.dimensions[ref].tick:
+            return f"dimension:{ref}", self.style.dimension_font_size
         return None
 
     def _leader_geometry(
         self, leader: LeaderArrow, label_boxes: Mapping[str, Box],
+        dimension_layouts: Mapping[str, DimensionLayout] | None = None,
     ) -> tuple[tuple[tuple[float, float], ...], tuple[tuple[tuple[float, float], ...], ...]]:
         """줄기(2차 곡선 세 점)와 촉 삼각형들. **촉 꼭짓점이 끝점이고 줄기는 밑동 가운데서 끝난다.**
 
@@ -1945,7 +2047,7 @@ class FigureScene:
 
         what = f"leader {leader.name!r}"
         from_label = self._leader_label_key(leader.start)
-        end = self._leader_anchor(leader.end, leader.at)
+        end = self._leader_anchor(leader.end, leader.at, dimension_layouts)
         box: Box | None = None
         if from_label is not None and from_label[0] in label_boxes:
             raw = label_boxes[from_label[0]]
@@ -2571,6 +2673,91 @@ class FigureScene:
         self._shape_hull_cache = hull
         return hull
 
+    def _side_faces_shape(self, dimension: DimensionMark, x: float, y: float,
+                          dx: float, dy: float) -> bool:
+        """`side: "in"/"out"` 이 묻는 «그쪽이 도형 안인가».
+
+        현 한가운데 곁(x, y)에서 그 쪽 법선(dx, dy)으로 반직선을 쏘아 **그려지는 선**
+        (선분 · 호 · 원)에 닿으면 안쪽, 아무것도 안 만나고 빠져나가면 바깥이다.
+        볼록 껍질로 재면 오목한 도형(ㄴ자 · 계단 — 스캔 다시 그리기 J20107-B22 ·
+        J10301-D14)의 패인 자리가 «안»으로 읽혀 바깥 변에 «out» 이 사라진다.
+        잰 현 위에 놓인 선분(제 변)은 세지 않는다.
+        """
+
+        far = 4.0 * max(1.0, max((abs(p.x) + abs(p.y) for p in self.points.values()),
+                                 default=1.0))
+        probe_a = Point("side-probe:a", x, y)
+        probe_b = Point("side-probe:b", x + dx * far, y + dy * far)
+        first, second = self.points[dimension.p1], self.points[dimension.p2]
+        for segment in self.segments.values():
+            a, b = self.points[segment.p1], self.points[segment.p2]
+            if (_distance_point_line(a, first, second) <= 0.25
+                    and _distance_point_line(b, first, second) <= 0.25):
+                continue
+            if _segments_intersect(probe_a, probe_b, a, b):
+                return True
+        ray = (probe_a, probe_b)
+        for arc_name in sorted(self.arcs):
+            if _polyline_intersects_segment(
+                    self._arc_stroke_samples(self.arcs[arc_name]), *ray):
+                return True
+        for circle_obj in self.circles.values():
+            if not circle_obj.draw:
+                continue
+            center = self.points[circle_obj.center]
+            if _distance_xy_to_segment(center.x, center.y, *ray) <= circle_obj.radius:
+                return True
+        return False
+
+    def _dimension_label_anchors(
+            self, dimension: DimensionMark, samples: Sequence[Point], apex: Point,
+            anchor_at, font_size: float, out_x: float, out_y: float,
+    ) -> list[tuple[float, tuple[float, float], Box]]:
+        """`label_at` 이 정한 값 자리 후보들 — (label_t, 글자 기준점, 충돌 상자).
+
+        - 0~1: 곡선 위 그 자리(점선의 틈이 거기 난다).
+        - "out"/"in": 꼭대기에서 곡선 바깥 · 곡선과 현 사이로 — 곡선과 안 겹치는 거리들,
+          가까운 것부터(점선은 끊기지 않는다).
+        - (dx, dy): 꼭대기에서 그만큼(px — 점 이름표의 dx/dy 와 같은 단위).
+        """
+
+        label = dimension.label or ""
+        pad = self.style.dimension_halo_width / 2.0 + 0.5
+
+        def box_at(position: tuple[float, float]) -> Box:
+            return _expand_box(
+                _text_box(*position, label, font_size, self.label_metrics), pad)
+
+        where = dimension.label_at
+        if isinstance(where, float):
+            on = _quad_at((samples[0].x, samples[0].y), (
+                2.0 * apex.x - (samples[0].x + samples[-1].x) / 2.0,
+                2.0 * apex.y - (samples[0].y + samples[-1].y) / 2.0),
+                (samples[-1].x, samples[-1].y), where)
+            position = (on[0], on[1] + 0.32 * font_size)
+            return [(where, position, box_at(position))]
+        if isinstance(where, tuple):
+            position = (apex.x + where[0], apex.y + where[1] + 0.32 * font_size)
+            return [(0.5, position, box_at(position))]
+        direction = 1.0 if where == "out" else -1.0
+        anchors: list[tuple[float, tuple[float, float], Box]] = []
+        for factor in (0.6, 0.75, 1.0, 1.3, 1.65, 2.0, 2.5, 3.1, 3.8, 4.6):
+            shift = direction * (factor * font_size
+                                 + self.style.dimension_halo_width / 2.0)
+            position = (apex.x + out_x * shift,
+                        apex.y + out_y * shift + 0.32 * font_size)
+            box = box_at(position)
+            # 꼭대기와 값 사이에 선이 끼면 값이 다른 칸으로 넘어간 것이다 — 임자가 흐려진다
+            # (J20501-A86: «8 cm» 가 변 AB 를 넘어 도형 밖에 앉았다). 그 뒤는 더 멀다.
+            reach = (Point("label-reach:a", apex.x, apex.y),
+                     Point("label-reach:b", position[0], position[1] - 0.32 * font_size))
+            if any(_segments_intersect(*reach, self.points[s.p1], self.points[s.p2])
+                   for s in self.segments.values()):
+                break
+            if not _polyline_intersects_box(samples, box):
+                anchors.append((0.5, position, box))
+        return anchors  # 비면 이 후보(쪽 · 벌어짐)는 버린다
+
     def _dimension_layout(self, dimension: DimensionMark, occupied: Sequence[Box],
                           earlier: Sequence[DimensionLayout]) -> DimensionLayout:
         """Choose the shortest collision-free side/curvature candidate."""
@@ -2589,6 +2776,12 @@ class FigureScene:
         midpoint_x = (first.x + second.x) / 2.0
         midpoint_y = (first.y + second.y) / 2.0
         if dimension.tick:
+            font_size = self.style.dimension_font_size
+            fonts = [font_size]
+        elif dimension.font_size is None and dimension.label_at is not None \
+                and not isinstance(dimension.label_at, float):
+            # 값을 곡선 **밖**에 앉혔다("out"/"in"/[dx, dy]) — 현 길이에 맞춰 줄일 까닭이
+            # 없다. 짧은 변에서 값만 작아지던 흠(스캔 다시 그리기 J20501-A75 · J10507-A87).
             font_size = self.style.dimension_font_size
             fonts = [font_size]
         elif dimension.font_size is None:
@@ -2616,8 +2809,17 @@ class FigureScene:
         # 만들면 `offset_rank` 가 후보끼리 다른 것을 가리켜 비교가 안 된다.
         offset_step = max(4.0, 0.55 * font_size)
         offsets = [base_offset + index * offset_step for index in range(6)]
-        sides = ([dimension.side] if dimension.side != "auto"
+        if dimension.bow is not None:
+            # `bow` — 요청문이 휨을 **비로** 정했다(`_scale` 이 px 오프셋은 안 곱한다).
+            # 사다리로 밀어내지 않는다: 그 자리가 막히면 거절한다.
+            offsets = [dimension.bow * length]
+        sides = ([dimension.side] if dimension.side in {"left", "right"}
                  else ["left", "right"])
+        cross_all = dimension.cross is True
+        cross_names = frozenset(() if cross_all else dimension.cross)
+
+        def crossable(ref: str) -> bool:
+            return cross_all or ref in cross_names
 
         candidates: list[tuple[tuple[int, int, int, int, int, int,
                                           float, float, float, int, int, int, int],
@@ -2654,6 +2856,10 @@ class FigureScene:
                                          inside_probe_x, inside_probe_y) > 0.0
                         else 0
                     )
+                    if dimension.side in {"in", "out"} and self._side_faces_shape(
+                            dimension, inside_probe_x, inside_probe_y,
+                            nx * sign, ny * sign) != (dimension.side == "in"):
+                        continue
                     control = Point(
                         f"{dimension.name}:control",
                         midpoint_x + nx * sign * 2.0 * offset,
@@ -2673,14 +2879,31 @@ class FigureScene:
 
                     apex = samples[len(samples) // 2]
                     tick_line = None
+                    tick_lines: tuple = ()
                     if dimension.tick:
                         # The tangent of this symmetric quadratic at t=0.5
                         # is parallel to its chord. Reuse the segment tick.
                         tick_line = _tick_endpoints(apex.x, apex.y, nx, ny)
+                        if dimension.tick_count > 1:
+                            # 같음 표지 둘 · 셋 — 선분 표지와 같은 간격(`_MARK_GAP`)으로
+                            # 꼭대기의 접선(= 현 방향)을 따라 나란히.
+                            tick_lines = tuple(
+                                _tick_endpoints(
+                                    apex.x + (index - (dimension.tick_count - 1) / 2.0)
+                                    * _MARK_GAP * ux,
+                                    apex.y + (index - (dimension.tick_count - 1) / 2.0)
+                                    * _MARK_GAP * uy, nx, ny)
+                                for index in range(dimension.tick_count))
+                            tick_line = tick_lines[0]
                         tick_box = _expand_box(_merge_bounds(
-                            (x, y, x, y) for x, y in tick_line
+                            (x, y, x, y) for line in (tick_lines or (tick_line,))
+                            for x, y in line
                         ), self.style.mark_width / 2.0)
                         anchors = [(0.5, (apex.x, apex.y), tick_box)]
+                    elif dimension.label_at is not None:
+                        anchors = self._dimension_label_anchors(
+                            dimension, samples, apex, anchor_at, font_size,
+                            nx * sign, ny * sign)
                     else:
                         label_position, label_box = anchor_at(0.5)
                         projected_label_width = (
@@ -2721,6 +2944,7 @@ class FigureScene:
                         layout = DimensionLayout(
                             dimension.name, side, start, control, end,
                             label_position, label_box, samples, font_size, label_t, tick_line,
+                            tick_lines,
                         )
 
                         curve_box = _expand_box(_merge_bounds(
@@ -2750,9 +2974,9 @@ class FigureScene:
                                 # segments/circles are checked separately below.
                                 continue
                             if (_point_in_box(point.x, point.y, label_box, 1.0)
-                                    or min(_distance_xy_to_segment(
-                                        point.x, point.y, a, b)
-                                           for a, b in zip(samples, samples[1:])) < 2.25):
+                                    or (not crossable(point_name) and min(
+                                        _distance_xy_to_segment(point.x, point.y, a, b)
+                                        for a, b in zip(samples, samples[1:])) < 2.25)):
                                 point_collisions += 1
 
                         geometry_crossings = 0
@@ -2813,6 +3037,12 @@ class FigureScene:
                                 if _segment_intersects_box(a, b, label_clearance):
                                     geometry_crossings += 1
                                 continue
+                            if crossable(segment.name):
+                                # 요청문이 «이 선분은 건넌다»고 열었다 — 곡선은 지나가도
+                                # 되지만 **값 글자**는 여전히 그 선을 덮지 못한다.
+                                if self._segment_hits_label(segment, label_box):
+                                    geometry_crossings += 1
+                                continue
                             if (_polyline_intersects_segment(samples, a, b)
                                     or self._segment_hits_label(segment, label_box)):
                                 geometry_crossings += 1
@@ -2831,7 +3061,8 @@ class FigureScene:
                                     self._segment_mark_lines(marked_segment)):
                                 ma = Point(f"dim-mark:{i}:a", mx1, my1)
                                 mb = Point(f"dim-mark:{i}:b", mx2, my2)
-                                if (_polyline_intersects_segment(samples, ma, mb)
+                                if ((not crossable(marked_segment.name)
+                                        and _polyline_intersects_segment(samples, ma, mb))
                                         or _segment_intersects_box(ma, mb, label_box)):
                                     geometry_crossings += 1
 
@@ -2849,7 +3080,8 @@ class FigureScene:
                         for angle_name in sorted(self.angles):
                             for polyline in self._angle_mark_polylines(
                                     self.angles[angle_name]):
-                                if (_polylines_intersect(samples, polyline)
+                                if ((not crossable(angle_name)
+                                        and _polylines_intersect(samples, polyline))
                                         or _polyline_intersects_box(
                                             polyline, _expand_box(label_box, 1.0))):
                                     geometry_crossings += 1
@@ -2857,6 +3089,11 @@ class FigureScene:
 
                         for arc_name in sorted(self.arcs):
                             arc_samples = self._arc_stroke_samples(self.arcs[arc_name])
+                            if crossable(arc_name):
+                                if _polyline_intersects_box(arc_samples,
+                                                            _expand_box(label_box, 1.0)):
+                                    geometry_crossings += 1
+                                continue
                             if (_polylines_intersect(samples, arc_samples)
                                     or _polyline_intersects_box(arc_samples,
                                                                 _expand_box(label_box, 1.0))):
@@ -2878,6 +3115,8 @@ class FigureScene:
                             center = self.points[circle_obj.center]
                             if _box_intersects_circle(label_box, center, circle_obj.radius, 0.75):
                                 circle_crossings += 1
+                            elif crossable(circle_obj.name):
+                                continue
                             else:
                                 residuals = [
                                     math.hypot(sample.x - center.x, sample.y - center.y)
@@ -2892,12 +3131,21 @@ class FigureScene:
 
                         earlier_collisions = 0
                         for other in earlier:
+                            # 치수 곡선끼리의 건너기는 **짝**으로 본다 — 어느 쪽 요청문에
+                            # 적어도 연다(놓는 차례는 이름 차례라 요청문이 모른다).
+                            other_mark = self.dimensions.get(other.name)
+                            pair_open = crossable(other.name) or (
+                                other_mark is not None and (
+                                    other_mark.cross is True
+                                    or (isinstance(other_mark.cross, tuple)
+                                        and dimension.name in other_mark.cross)))
                             if (_boxes_overlap(label_box, other.label_box, gap=1.0)
                                     or _polyline_intersects_box(samples,
                                                                 _expand_box(other.label_box, 1.0))
                                     or _polyline_intersects_box(other.path_samples,
                                                                 _expand_box(label_box, 1.0))
-                                    or _polylines_intersect(samples, other.path_samples)):
+                                    or (not pair_open
+                                        and _polylines_intersect(samples, other.path_samples))):
                                 earlier_collisions += 1
 
                         side_crowding = 0
@@ -2923,6 +3171,12 @@ class FigureScene:
                         )
                         candidates.append((score, layout))
 
+        if not candidates:
+            # side "in"/"out" 인데 그쪽이 없다(도형 안을 지나는 대각선의 «바깥» 등)
+            # 또는 label_at "in"/"out" 의 글자가 곡선 옆에 들어갈 자리가 없다.
+            raise GeometryValidationError(
+                f"dimension {dimension.name!r} has no layout for side "
+                f"{dimension.side!r} / label_at {dimension.label_at!r}")
         score, layout = min(candidates, key=lambda item: item[0])
         if any(score[:6]):
             raise GeometryValidationError(
@@ -3027,7 +3281,7 @@ class FigureScene:
                                          tuple[tuple[tuple[float, float], ...], ...]]] = {}
         for leader_name in sorted(self.leaders):
             leader = self.leaders[leader_name]
-            stem, heads = self._leader_geometry(leader, label_boxes)
+            stem, heads = self._leader_geometry(leader, label_boxes, dimension_layouts)
             own = self._leader_label_key(leader.start)
             own_key = own[0] if own is not None and own[0] in label_boxes else None
             stem_samples = _quadratic_samples(f"leader:{leader_name}", *(
@@ -3312,8 +3566,8 @@ class FigureScene:
                 f'stroke-width="{_fmt(style.dimension_width)}" '
                 f'stroke-dasharray="{escape(style.dimension_dash, quote=True)}" '
                 f'stroke-linecap="round"/>')
-            if layout.tick_line is not None:
-                (x1, y1), (x2, y2) = layout.tick_line
+            for (x1, y1), (x2, y2) in (layout.tick_lines or (
+                    (layout.tick_line,) if layout.tick_line is not None else ())):
                 marks.append(
                     f'<line x1="{_fmt(x1 + tx)}" y1="{_fmt(y1 + ty)}" '
                     f'x2="{_fmt(x2 + tx)}" y2="{_fmt(y2 + ty)}" '
@@ -3599,6 +3853,27 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
     The stem is the thin mark width, the head a small filled triangle whose
     tip is exactly on the target; a leader crossing another label is an error.
     Do not fake these with ``arcs`` + short arrowed ``segments``.
+    A dimension name also works: ``from`` starts at its value label and ``to``
+    points at its curve (``at`` 0..1, default 0.5) — the same name in both is
+    «this value → its own curve».
+
+    Dimension placement fields (all optional; omitted = unchanged output)::
+
+        "dimensions": {"d": {"points": ["A", "C"], "label": "10",
+                             "bow": 0.12, "side": "out", "cross": ["BD"],
+                             "label_at": 0.7}}
+
+    ``bow`` (0 < bow ≤ 1) puts the curve apex that fraction of the chord away
+    from it — exactly there, no offset ladder (use instead of px ``offset`` /
+    ``curvature``, which ``_scale`` does not multiply).  ``side`` also takes
+    ``"out"``/``"in"`` (away from / toward the drawn shape, judged by a ray
+    from the chord).  ``cross`` (``true`` or names of segments, angles, arcs,
+    circles, points or other dimensions) lets the dashed curve cross that ink;
+    the value label still may not cover anything.  ``label_at`` places the
+    value: 0..1 along the curve, ``"out"`` beside the curve away from the
+    chord, ``"in"`` between curve and chord, or ``[dx, dy]`` from the apex —
+    a value set off the curve keeps the full font size.  ``ticks`` (1..3)
+    replaces the value with that many equal-length ticks.
     Unknown fields and references are errors; no placeholder geometry is made.
     """
 
@@ -3812,10 +4087,14 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"dimensions.{name} must be an object")
             _strict_keys(item, {"points", "p1", "p2", "label", "side",
-                                "offset", "curvature", "inset", "font_size", "tick"},
+                                "offset", "curvature", "inset", "font_size", "tick",
+                                "cross", "bow", "label_at", "ticks"},
                          f"dimensions.{name}")
-            if "label" not in item and "tick" not in item:
+            if "label" not in item and "tick" not in item and "ticks" not in item:
                 raise FigureSpecError(f"dimensions.{name} requires label or tick")
+            if "ticks" in item and item.get("tick", True) is not True:
+                raise FigureSpecError(
+                    f"dimensions.{name}.ticks cannot be used with tick: false")
             if "points" in item:
                 if "p1" in item or "p2" in item:
                     raise FigureSpecError(
@@ -3840,7 +4119,9 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                                     f"dimensions.{name}.inset"),
                 font_size=None if item.get("font_size") is None else _spec_number(
                     item["font_size"], f"dimensions.{name}.font_size"),
-                tick=item.get("tick", False))
+                tick=item.get("tick", False),
+                cross=item.get("cross"), bow=item.get("bow"),
+                label_at=item.get("label_at"), ticks=item.get("ticks"))
 
         for name, item in arc_records:
             if not isinstance(item, Mapping):
