@@ -25,3 +25,5 @@ export { m209part1ExtraWave1ReviewedFormulaFamilies } from "../reviewedFormula20
 // prettier-ignore
 export { m209part1ExtraWave5ReviewedFormulaFamilies } from "../reviewedFormula20261218ExtraWave5/m209part1";
 export { m2BridgeFamilies } from "../m2Bridge";
+// prettier-ignore
+export { m2ClaudeSubscriptionGeometry20261218Families } from "../m2ClaudeSubscriptionGeometry20261218/index";

@@ -181,6 +181,7 @@ function compile(source: Sources) {
     ...source.m208part1ExtraWave5ReviewedFormulaFamilies,
     ...source.m209part1ExtraWave5ReviewedFormulaFamilies,
     ...source.m204part1ExtraWave6ReviewedFormulaFamilies,
+    ...source.m2ClaudeSubscriptionGeometry20261218Families,
     ...source.m1WrittenPhase2TwentiethOrderFamilies,
     ...source.m2WrittenPhase2EleventhFunctionsFamilies,
     ...source.g5BridgeFamilies,
