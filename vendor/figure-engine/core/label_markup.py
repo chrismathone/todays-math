@@ -215,7 +215,16 @@ def _flatten_fracs(text: str, label: str) -> str:
     return "".join(out)
 
 
-def _romanize_word_runs(pieces: list[Piece]) -> list[Piece]:
+#: 수식(`$…$`) 라벨 안에서 정자체로 두는 소문자 낱말 — 단위 · 함수 이름(2026-12-19, 스캔 다시 그리기 9차).
+#: `$…$` 안의 그 밖의 소문자 이어짐(`$y=ax$` 의 `ax`)은 **변수 곱**이라 기울인다.
+#: TS 조판(`src/lib/figure/labelTex.ts` 의 `MATH_WORDS`)과 같은 표다 — 둘을 같이 고친다.
+_MATH_WORDS = frozenset({
+    "cm", "mm", "km", "kg", "mg", "ml", "dl", "kl", "cal", "kcal", "sec", "min", "hr",
+    "sin", "cos", "tan", "cot", "csc", "log", "ln", "lg", "exp", "lim", "max", "deg", "rad",
+})
+
+
+def _romanize_word_runs(pieces: list[Piece], math: bool = False) -> list[Piece]:
     """**소문자가 둘 이상 이어지면 낱말이다** — 단위·함수 이름이라 정자체로 그린다.
 
     RPM 실측: `5 cm` 의 `cm` 은 `EHhabu-**Plain**`(정자체)이다. 수학 조판에서
@@ -234,11 +243,14 @@ def _romanize_word_runs(pieces: list[Piece]) -> list[Piece]:
             continue
         buffer = ""
         run = ""
+        def word(run: str) -> bool:
+            return len(run) >= 2 and (not math or run in _MATH_WORDS)
+
         for ch in piece.text:
             if ch.islower() and ch.isascii():
                 run += ch
                 continue
-            if len(run) >= 2:
+            if word(run):
                 _emit(out, buffer, italic=True, shift=piece.shift,
                       overline=piece.overline)
                 _emit(out, run, italic=False, shift=piece.shift,
@@ -248,7 +260,7 @@ def _romanize_word_runs(pieces: list[Piece]) -> list[Piece]:
                 buffer += run
             run = ""
             buffer += ch
-        if len(run) >= 2:
+        if word(run):
             _emit(out, buffer, italic=True, shift=piece.shift, overline=piece.overline)
             _emit(out, run, italic=False, shift=piece.shift, overline=piece.overline)
         else:
@@ -368,7 +380,9 @@ def parse_label(label: str) -> list[Piece]:
                   arrow=arrow)
         pending = None
 
-    out = _romanize_word_runs(out)
+    stripped = label.strip()
+    out = _romanize_word_runs(
+        out, math=len(stripped) >= 2 and stripped.startswith("$") and stripped.endswith("$"))
 
     if stack:
         raise LabelMarkupError(f"라벨의 중괄호가 안 닫혔다: {label!r}")

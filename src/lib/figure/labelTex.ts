@@ -45,6 +45,24 @@ const HAS_PROSE_MARK = /[\u2018\u2019\u2010\u2011\u2013\u2014]/;
 const PROSE_WORD_RE =
   /[A-Za-z0-9]+(?:[\u2018\u2019\u2010\u2011\u2013\u2014][A-Za-z0-9]*)+|[\u2018\u2019][A-Za-z]+/g;
 
+/**
+ * 수식(`$…$`) 라벨 안에서 **정자체로 두는 소문자 낱말** — 단위 · 함수 이름(2026-12-19 스캔 다시 그리기 9차).
+ *
+ * 종전에는 `$…$` 안의 영문 두 글자 이상을 전부 `\mathrm` 으로 묶었다. 그러면 `$y=ax$` 의 `ax` 가
+ * 정자체로 찍혔다 — 수식 안의 소문자 곱은 변수(기울임)다(b0037 · b0039 — 그리는 쪽이 `a{x}` 로 우회했다).
+ * 이제 `$…$` 안에서는 **소문자만으로 된 이어짐은 변수 곱**이고, 이 표에 있는 것만 정자체다.
+ * 대문자가 든 이어짐(`AB` 점 이름 · `mL`)은 예전대로 정자체다. `$` 없는 글 라벨은 그대로다.
+ * 같은 규칙이 파이썬 물러선 조판에도 있다(`label_markup._MATH_WORDS`) — 둘을 같이 고친다.
+ */
+export const MATH_WORDS = new Set([
+  "cm", "mm", "km", "kg", "mg", "ml", "dl", "kl", "cal", "kcal", "sec", "min", "hr",
+  "sin", "cos", "tan", "cot", "csc", "log", "ln", "lg", "exp", "lim", "max", "deg", "rad",
+]);
+
+function isMathVariableRun(word: string): boolean {
+  return /^[a-z]+$/.test(word) && !MATH_WORDS.has(word);
+}
+
 export function toTex(label: string): string {
   let text = label.trim();
   // `$…$` 로 감싼 것은 **「이건 수식이다」는 뜻**이다 — 아래 «점 이름은 정자체»
@@ -82,7 +100,9 @@ export function toTex(label: string): string {
   if (!wasMath) text = text.replace(/([A-Za-z])\.(?=[A-Za-z\s]|$)/g, "$1{.}");
   const romanized = (
     wasMath
-      ? text.replace(/[A-Za-z]{2,}/g, (word) => `\\mathrm{${word}}`)
+      ? text.replace(/[A-Za-z]{2,}/g, (word) =>
+          isMathVariableRun(word) ? word : `\\mathrm{${word}}`,
+        )
       : text.replace(
           /\u0000([A-Za-z]+)\u0001|[A-Za-z]{2,}|[A-Z]/g,
           (word, run?: string) => `\\mathrm{${run ?? word}}`,
