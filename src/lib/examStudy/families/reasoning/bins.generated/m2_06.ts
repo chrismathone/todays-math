@@ -25,4 +25,3 @@ export { m2Foundations } from "../foundations/m2";
 export { m2Lessons } from "../lessons/m2";
 export { m2ExpressionsLessons } from "../lessons/m2Expressions";
 export { m2EquationsLessons } from "../lessons/m2Equations";
-export { m2GraphLessons } from "../lessons/m2Graph";

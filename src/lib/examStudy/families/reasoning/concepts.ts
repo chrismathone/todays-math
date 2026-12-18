@@ -26,6 +26,7 @@ import { reviewedFormula20261218ExtraWave3Targets } from "./reviewedFormula20261
 import { reviewedFormula20261218ExtraWave5Targets } from "./reviewedFormula20261218ExtraWave5/targets";
 import { reviewedFormula20261218ExtraWave6Targets } from "./reviewedFormula20261218ExtraWave6/targets";
 import { m2ClaudeSubscriptionOther20261218Targets } from "./m2ClaudeSubscriptionOther20261218/targets";
+import { m2ClaudeSubscriptionGeometry20261218Targets } from "./m2ClaudeSubscriptionGeometry20261218/targets";
 import { m1WrittenPhase2TwentiethOrderTargets } from "./m1WrittenPhase2TwentiethOrder/targets";
 import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
 import { m2WrittenPhase2TenthInequalitiesAnchors } from "./m2WrittenPhase2Tenth/inequalitiesAnchors";
@@ -1314,6 +1315,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...reviewedFormula20261218ExtraWave5Targets,
     ...reviewedFormula20261218ExtraWave6Targets,
     ...m2ClaudeSubscriptionOther20261218Targets,
+    ...m2ClaudeSubscriptionGeometry20261218Targets,
     ...m1WrittenPhase2TwentiethOrderTargets,
     ...m2WrittenPhase2EleventhFunctionsTargets,
     ...g5BridgeAnchors,

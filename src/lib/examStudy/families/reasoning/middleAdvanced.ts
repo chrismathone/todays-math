@@ -167,6 +167,7 @@ export { m208part1ExtraWave5ReviewedFormulaFamilies } from "./reviewedFormula202
 export { m209part1ExtraWave5ReviewedFormulaFamilies } from "./reviewedFormula20261218ExtraWave5/m209part1";
 export { m204part1ExtraWave6ReviewedFormulaFamilies } from "./reviewedFormula20261218ExtraWave6/m204part1";
 export { m2ClaudeSubscriptionOther20261218Families } from "./m2ClaudeSubscriptionOther20261218";
+export { m2ClaudeSubscriptionGeometry20261218Families } from "./m2ClaudeSubscriptionGeometry20261218";
 export { m1WrittenPhase2TwentiethOrderFamilies } from "./m1WrittenPhase2TwentiethOrder";
 export { m2WrittenPhase2EleventhFunctionsFamilies } from "./m2WrittenPhase2EleventhFunctions";
 export { m2WrittenPhase2TenthInequalitiesFamilies } from "./m2WrittenPhase2Tenth";
