@@ -136,7 +136,12 @@ catalog = {
         'dot:true to draw a visible filled dot there (printed dots on arcs, segments or alone) '
         'without connecting it to anything. Joined solid segments of one color get filled outer '
         'corners automatically (right and obtuse corners mitered then cut flat at half the stroke width, acute corners beveled) — never add extra segments or dots to '
-        'patch a corner. Leave style unset unless the original clearly differs.'
+        'patch a corner. dimensions.label_at:"on" lets the engine seat the value ON the curve '
+        '(it breaks the curve) while both arms stay visible to the endpoints — use it for short '
+        'chords and omit bow there so the engine picks the bend. angles.mark "dot"/"cross"/"dots" '
+        'draws the equal-angle sign (•, ×, ••) inside the angle instead of an arc. '
+        'segments.mark_at (0~1) pins tick/parallel marks to that fraction of the segment instead '
+        'of dodging points lying on it. Leave style unset unless the original clearly differs.'
     ),
     'v2_example': {
         'version': 2,
