@@ -161,9 +161,9 @@ describe("opt-in triangle angle drills", () => {
     const result = await renderFigureSpec(spec, { strict: true });
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error(result.error);
-    // 2026-12-18 변 이음 — 옛 40c4c41d… 에서 끝의 이음 <path> 하나만 더해졌다.
+    // 2026-12-18 변 이음 — 옛 40c4c41d… 에서 끝의 이음 <path> 하나만 더해졌다(같은 날 이음 끝을 반 굵기 안으로 자름).
     expect(createHash("sha256").update(result.svg).digest("hex")).toBe(
-      "1a52a7d31c131082fec5b22685543ed2592ca4db62c6f25e7a52eaa651b63601",
+      "69a1e2fa9b35029f0e3296ee1eb362ea64ac15d6ae90d94bc136422dea58fcc9",
     );
     const disabled = await renderFigureSpec(
       { ...spec, style: { clear_angle_labels: false } },

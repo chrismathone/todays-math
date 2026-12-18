@@ -2,8 +2,9 @@
 
 변은 끝이 butt 인 ``<line>`` 하나씩이라 두 변이 만나는 바깥 모서리에 반 굵기 홈이 났다.
 여기서 못 박는 것(잉크 덮임을 기하로 잰다 — 래스터 없이):
-① 직각 · 둔각 모서리의 바깥 꼭지가 잉크로 찬다(miter)
-② 뾰족한 각(miter 비 4 초과)은 둥근 이음 — 꼭지가 튀어나가지 않는다
+① 직각 · 둔각 모서리의 홈이 잉크로 찬다 — miter 를 바깥 이등분선 위 반 굵기 H 에서 평평하게 자른 꼴
+② 예각은 순수 bevel(c1–c2) — 이음 잉크가 옛 잉크(두 butt 선의 볼록 껍질) 안이다.
+   어느 각이든 이음 끝은 꼭짓점에서 이등분선 위 H 안(2026-12-18 — 예각 miter 끝이 라벨에 닿았다)
 ③ 선분 ``<line>`` 의 끝점 좌표는 그대로 · 외톨이 끝은 butt 그대로(끝 너머 잉크 없음)
 ④ 한 직선 · 점선 · 색이 다른 변 · 화살촉 끝에는 조각을 달지 않는다
 """
@@ -111,35 +112,84 @@ class CornerJoinTest(unittest.TestCase):
     def test_right_angle_outer_corner_is_filled(self):
         pts = {"A": [60, 40], "B": [60, 200], "C": [260, 200]}
         svg = svg_of(pts, {"AB": ["A", "B"], "BC": ["B", "C"]})
-        # 직각의 바깥 꼭지는 꼭짓점에서 √2·H — 그 안쪽 0.95 배 자리가 잉크여야 한다.
-        x, y = corner_probe(svg, pts["A"], pts["B"], pts["A"], pts["C"], math.sqrt(2) * 0.95)
+        # 홈(현 c1–c2 · 꼭짓점에서 H/√2)을 넘어 H 바로 안까지 찬다 — 그 밖은 잘렸다.
+        x, y = corner_probe(svg, pts["A"], pts["B"], pts["A"], pts["C"], 0.95)
         self.assertTrue(covered(x, y, ink(svg)), "직각 바깥 모서리에 홈이 남았다")
-        x, y = corner_probe(svg, pts["A"], pts["B"], pts["A"], pts["C"], math.sqrt(2) * 1.1)
-        self.assertFalse(covered(x, y, ink(svg)), "직각 이음이 꼭지 밖으로 넘쳤다")
+        x, y = corner_probe(svg, pts["A"], pts["B"], pts["A"], pts["C"], 1.05)
+        self.assertFalse(covered(x, y, ink(svg)), "직각 이음이 반 굵기 밖으로 넘쳤다")
+        # 각진 모서리: 바깥 두 가장자리를 따라 꼭짓점 쪽 끝(c1 · c2)에서 0.3H 더 나간 자리도 찬다.
+        tx, ty = vertex_of(svg, pts["A"])
+        self.assertTrue(covered(60 + tx - H * 0.98, 200 + ty + H * 0.3, ink(svg)))
+        self.assertTrue(covered(60 + tx - H * 0.3, 200 + ty + H * 0.98, ink(svg)))
 
-    def test_obtuse_and_acute_within_limit_are_mitered(self):
-        for c in ([260, 120], [200, 60]):  # 둔각 · 약 52°
+    def test_obtuse_is_cut_flat_at_half_width(self):
+        for c in ([260, 120], [300, 170]):  # 둔각 약 120° · 약 166°
             pts = {"A": [40, 200], "B": [180, 200], "C": c}
             svg = svg_of(pts, {"AB": ["A", "B"], "BC": ["B", "C"]})
             v, a, b = pts["B"], pts["A"], pts["C"]
-            ua = math.atan2(a[1] - v[1], a[0] - v[0])
-            ub = math.atan2(b[1] - v[1], b[0] - v[0])
-            theta = abs((ua - ub + math.pi) % (2 * math.pi) - math.pi)
-            ratio = 1.0 / math.sin(theta / 2.0)
-            x, y = corner_probe(svg, pts["A"], v, a, b, ratio * 0.95)
-            self.assertTrue(covered(x, y, ink(svg)), f"{c}: miter 꼭지가 안 찼다")
-            x, y = corner_probe(svg, pts["A"], v, a, b, ratio * 1.08)
-            self.assertFalse(covered(x, y, ink(svg)), f"{c}: miter 가 꼭지 밖으로 넘쳤다")
+            theta = _theta(v, a, b)
+            reach = min(1.0, 1.0 / math.sin(theta / 2.0))
+            x, y = corner_probe(svg, pts["A"], v, a, b, reach * 0.97)
+            self.assertTrue(covered(x, y, ink(svg)), f"{c}: 둔각 홈이 안 찼다")
+            x, y = corner_probe(svg, pts["A"], v, a, b, reach * 1.04)
+            self.assertFalse(covered(x, y, ink(svg)), f"{c}: 이음이 반 굵기 밖으로 넘쳤다")
 
-    def test_sharp_angle_is_round_without_spike(self):
-        # 약 10° — miter 비 11.5 > 4 → 둥근 이음: 반 굵기 안쪽은 차고 그 밖은 비어야 한다.
-        pts = {"A": [30, 200], "B": [300, 200], "C": [30, 152.4]}
-        svg = svg_of(pts, {"AB": ["A", "B"], "BC": ["B", "C"]})
-        v, a, b = pts["B"], pts["A"], pts["C"]
-        x, y = corner_probe(svg, pts["A"], v, a, b, 0.9)
-        self.assertTrue(covered(x, y, ink(svg)), "뾰족한 각의 끝이 비었다(둥근 이음 없음)")
-        x, y = corner_probe(svg, pts["A"], v, a, b, 1.3)
-        self.assertFalse(covered(x, y, ink(svg)), "뾰족한 각에서 꼭지가 튀어나갔다")
+    def test_acute_is_pure_bevel(self):
+        for c in ([100, 60], [80, 100], [30, 152.4]):  # 약 60° · 약 24° · 약 10°
+            pts = {"A": [30, 200], "B": [300, 200], "C": c} if c[0] < 100 else \
+                  {"A": [40, 200], "B": [180, 200], "C": c}
+            svg = svg_of(pts, {"AB": ["A", "B"], "BC": ["B", "C"]})
+            v, a, b = pts["B"], pts["A"], pts["C"]
+            theta = _theta(v, a, b)
+            self.assertLess(theta, math.pi / 2)
+            chord = math.sin(theta / 2.0)  # 현 c1–c2 의 이등분선 위 자리(H 단위)
+            x, y = corner_probe(svg, pts["A"], v, a, b, chord * 0.9)
+            self.assertTrue(covered(x, y, ink(svg)), f"{c}: 예각 홈이 안 찼다")
+            x, y = corner_probe(svg, pts["A"], v, a, b, chord + 0.08)
+            self.assertFalse(covered(x, y, ink(svg)), f"{c}: 예각 이음이 현 밖으로 나갔다")
+
+    def test_join_tip_stays_within_half_width_on_bisector(self):
+        """이음 끝은 꼭짓점에서 바깥 이등분선 위 H 안 — 모든 각(10° ~ 170°)."""
+        for deg in (10, 20, 30, 45, 60, 75, 89.8, 90, 100, 120, 150, 170):
+            v, a = (180.0, 160.0), (40.0, 160.0)
+            r = 120.0
+            c = (v[0] - r * math.cos(math.radians(deg)), v[1] - r * math.sin(math.radians(deg)))
+            pts = {"A": list(a), "B": list(v), "C": [round(c[0], 4), round(c[1], 4)]}
+            svg = svg_of(pts, {"AB": ["A", "B"], "BC": ["B", "C"]})
+            tx, ty = vertex_of(svg, pts["A"])
+            vx, vy = v[0] + tx, v[1] + ty
+            theta = _theta(v, a, c)
+            mid = _outer_bisector(v, a, c)
+            polys = [p[1] for p in ink(svg) if p[0] == "poly"]
+            self.assertEqual(len(polys), 1, deg)
+            far = max((px - vx) * mid[0] + (py - vy) * mid[1] for px, py in polys[0])
+            self.assertLessEqual(far, H + 1e-3, f"{deg}°: 이음 끝이 이등분선 위 {far / H:.3f}H")
+            if theta < math.pi / 2 - math.radians(0.5):
+                # 예각 — 옛 잉크(두 butt 선)의 볼록 껍질 안
+                hull = _hull(_rect(v, a, H) + _rect(v, c, H))
+                for px, py in polys[0]:
+                    self.assertTrue(_in_convex(px - tx, py - ty, hull, 1e-3),
+                                    f"{deg}°: 예각 이음이 옛 잉크 껍질 밖 ({px - tx:.3f}, {py - ty:.3f})")
+
+    def test_unequal_widths_nearly_straight_stay_near_vertex(self):
+        # 굵은 변과 가는 변이 거의 한 직선(179.99°)으로 만나고 셋째 변이 아래로 — 자른 끝이 달아나지 않는다.
+        v = (200.0, 100.0)
+        d = (v[0] - 120 * math.cos(math.radians(30)), v[1] + 120 * math.sin(math.radians(30)))
+        k = math.radians(30 - 0.01)
+        x = (v[0] + 60 * math.cos(k), v[1] - 60 * math.sin(k))
+        pts = {"V": list(v), "D": [round(d[0], 4), round(d[1], 4)],
+               "X": [round(x[0], 4), round(x[1], 4)], "C": [200.0, 220.0]}
+        svg = svg_of(pts, {"DV": ["D", "V"], "VX": {"points": ["V", "X"], "stroke_width": 1.1},
+                           "VC": ["V", "C"]})
+        tx, ty = vertex_of(svg, pts["D"])
+        for p in ink(svg):
+            if p[0] != "poly":
+                continue
+            for px, py in p[1]:
+                if math.dist((px - tx, py - ty), v) < 30:
+                    self.assertLessEqual(math.dist((px - tx, py - ty), v), math.sqrt(2) * H + 1e-3,
+                                         f"이음 점 ({px - tx:.3f}, {py - ty:.3f}) 이 꼭짓점에서 멀다")
+                self.assertLess(math.dist((px - tx, py - ty), v), 300, "이음 점이 그림 밖으로 달아났다")
 
     def test_line_endpoints_and_lone_ends_unchanged(self):
         pts = {"A": [60, 40], "B": [60, 200], "C": [260, 200]}
@@ -204,6 +254,55 @@ class CornerJoinTest(unittest.TestCase):
                     ok.replace("<path d=\"M 0 0 1 0 1 1 Z\"", '<circle cx="1" cy="1" r="1"')):
             with self.assertRaises(SvgSecurityError):
                 sanitize_svg(bad)
+
+
+def _theta(v, a, b):
+    ua = math.atan2(a[1] - v[1], a[0] - v[0])
+    ub = math.atan2(b[1] - v[1], b[0] - v[0])
+    return abs((ua - ub + math.pi) % (2 * math.pi) - math.pi)
+
+
+def _outer_bisector(v, a, b):
+    ua = ((a[0] - v[0]), (a[1] - v[1]))
+    ub = ((b[0] - v[0]), (b[1] - v[1]))
+    la, lb = math.hypot(*ua), math.hypot(*ub)
+    bx, by = -(ua[0] / la + ub[0] / lb), -(ua[1] / la + ub[1] / lb)
+    lbis = math.hypot(bx, by)
+    return bx / lbis, by / lbis
+
+
+def _rect(p, q, h):
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    length = math.hypot(dx, dy)
+    nx, ny = -dy / length * h, dx / length * h
+    return [(p[0] + nx, p[1] + ny), (p[0] - nx, p[1] - ny),
+            (q[0] + nx, q[1] + ny), (q[0] - nx, q[1] - ny)]
+
+
+def _hull(points):
+    pts = sorted(set(points))
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def _in_convex(x, y, hull, eps):
+    for (x1, y1), (x2, y2) in zip(hull, hull[1:] + hull[:1]):
+        length = math.hypot(x2 - x1, y2 - y1)
+        if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / length < -eps:
+            return False
+    return True
 
 
 def _joins(svg):
