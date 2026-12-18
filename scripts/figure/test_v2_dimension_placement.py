@@ -10,6 +10,8 @@
 - `side`      : 기존 left/right/auto 에 "out"(도형 바깥 쪽) · "in"(도형 안쪽) 을 더한다.
 - `ticks`     : 1~3 — 값 대신 같음 표지를 그 수만큼(`tick: true` 는 1).
 - `leaders`   : `from`/`to` 에 치수 이름 — 값 글자에서 · 곡선 위(`at`, 기본 0.5)로.
+- `stroke`    : "dot" — 원본 꼴(가는 둥근 점 · 두 끝이 꼭짓점에 정확히 닿음 · 값은 곡선 가운데를
+                끊고 제 크기로 앉음). 꼭짓점 둘레 곡선은 그 꼭짓점의 변 · 표지와 닿아도 된다.
 """
 
 import math
@@ -299,6 +301,91 @@ class LeaderToDimensionTest(unittest.TestCase):
     def test_same_point_leader_still_rejected(self):
         with self.assertRaises(REJECTED):
             render_figure_spec(triangle(leaders={"L": {"from": "A", "to": "A"}}))
+
+
+def _path_ends(svg, dash):
+    """그 dasharray 를 쓴 치수 곡선의 두 끝(부분 경로의 마지막 점들)."""
+    root = ElementTree.fromstring(svg)
+    paths = [el for el in root.iter(f"{SVG}path")
+             if el.get("stroke-dasharray") == dash]
+    ends = []
+    for el in paths:
+        for part in el.get("d").split("M")[1:]:
+            numbers = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", part)]
+            ends.append((numbers[0], numbers[1], numbers[-2], numbers[-1]))
+    return paths, ends
+
+
+def right_corner(**dimension):
+    return {
+        "version": 2,
+        "points": {"P": [100, 40], "Q": [100, 140], "R": [180, 140]},
+        "segments": {"PQ": ["P", "Q"], "QR": ["Q", "R"]},
+        "angles": {"r": {"vertex": "Q", "points": ["P", "R"], "right": True, "radius": 12}},
+        "labels": {"P": "P", "Q": "Q", "R": "R"},
+        "dimensions": {"d": {"points": ["Q", "R"], "label": "8", **dimension}},
+    }
+
+
+class StrokeDotTest(unittest.TestCase):
+    def test_dot_is_thin_round_dots_and_default_is_unchanged(self):
+        spec = triangle(dimensions={"d": {"points": ["B", "C"], "label": "10",
+                                          "side": "left", "bow": 0.1}})
+        paths, _ = _path_ends(render_figure_spec(spec), "5 3")
+        self.assertEqual(len(paths), 1)
+        spec["dimensions"]["d"]["stroke"] = "dot"
+        svg = render_figure_spec(spec)
+        self.assertEqual(len(_path_ends(svg, "5 3")[0]), 0)
+        paths, _ = _path_ends(svg, "0 2.1")
+        self.assertEqual(len(paths), 1)
+        self.assertEqual(paths[0].get("stroke-linecap"), "round")
+        self.assertLessEqual(float(paths[0].get("stroke-width")), 1.0)
+
+    def test_dot_reaches_both_vertices_exactly(self):
+        # 원장님 원칙(12-18): 치수선은 꼭짓점에서 꼭짓점까지.
+        spec = triangle(dimensions={"d": {"points": ["B", "C"], "label": "10",
+                                          "side": "left", "bow": 0.1, "stroke": "dot"}})
+        lay = layout_of(spec, "d")
+        self.assertEqual((lay.start.x, lay.start.y), (30.0, 230.0))
+        self.assertEqual((lay.end.x, lay.end.y), (270.0, 230.0))
+        # 지면에 그려진 두 끝 사이도 현 길이 그대로(240) — 평행 이동과 상관없이.
+        _, ends = _path_ends(render_figure_spec(spec), "0 2.1")
+        tips = [(e[2], e[3]) for e in ends]
+        span = max(math.hypot(a[0] - b[0], a[1] - b[1]) for a in tips for b in tips)
+        self.assertAlmostEqual(span, 240.0, places=1)
+        # 종전(dash)은 양끝을 3 씩 띄운다.
+        spec["dimensions"]["d"].pop("stroke")
+        self.assertAlmostEqual(layout_of(spec, "d").start.x, 33.0)
+
+    def test_dot_may_touch_the_vertex_edge_and_right_mark(self):
+        # 띄움 0 의 종전 곡선은 꼭짓점에서 이웃 변에 닿아 거절된다 — 원본 꼴은 그것이 정상.
+        for side, bow in (("left", 0.15), ("right", 0.25)):
+            with self.subTest(side=side), self.assertRaises(REJECTED):
+                render_figure_spec(right_corner(side=side, bow=bow, inset=0))
+            render_figure_spec(right_corner(side=side, bow=bow, stroke="dot"))
+
+    def test_dot_value_sits_on_the_curve_at_full_size(self):
+        # 원장님(12-18) «x 가 치수선 밖에 있는 게 아쉽다» — 짧은 현에서도 값은 곡선 가운데.
+        spec = triangle(dimensions={"d": {"points": ["B", "D"], "label": "x cm",
+                                          "side": "left", "bow": 0.3}})
+        spec["points"]["D"] = [75, 230]
+        moved = layout_of(spec, "d")
+        spec["dimensions"]["d"]["stroke"] = "dot"
+        lay = layout_of(spec, "d")
+        self.assertAlmostEqual(lay.font_size, 16.8)
+        self.assertEqual(lay.label_t, 0.5)
+        apex_y = 0.25 * lay.start.y + 0.5 * lay.control.y + 0.25 * lay.end.y
+        self.assertAlmostEqual(lay.label_position[1] - 0.32 * lay.font_size, apex_y, places=6)
+        self.assertNotAlmostEqual(moved.label_position[1] - 0.32 * moved.font_size,
+                                  apex_y, places=1)
+
+    def test_dot_rules(self):
+        base = {"points": ["B", "C"], "label": "10", "side": "left", "bow": 0.1}
+        for extra in ({"stroke": "dot", "inset": 3}, {"stroke": "dotted"},
+                      {"stroke": 1}):
+            with self.subTest(extra=extra), self.assertRaises(REJECTED):
+                render_figure_spec(triangle(dimensions={"d": {**base, **extra}}))
+        render_figure_spec(triangle(dimensions={"d": {**base, "stroke": "dash"}}))
 
 
 if __name__ == "__main__":
