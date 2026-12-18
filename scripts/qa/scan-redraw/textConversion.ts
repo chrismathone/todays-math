@@ -2,6 +2,7 @@
  * «글로 옮김» — 그림이 아니라 글 상자(<보기> ㄱ~ㄹ · 자료 상자)였던 스캔 그림을 **본문 글**로 바꾼다.
  *
  * 그린 쪽이 쓰는 글(`f<n>.text.md`)은 `<보기>` · `<조건>` · `<상자>` 머리 한 줄(머리 뒤에 제목을 붙여도 된다) · 줄마다 한 칸.
+ * 머리 없이 항목 표지((1) · ① …)로 시작하는 줄만 늘어선 목록도 받는다 — 제목 · 테두리 없는 칸 묶음 `<나란히>` 로 넣는다.
  * 본문에는 그것을 **인용 상자**(`> <보기>` · 줄마다 `> `)로 바꿔 넣는다 — 편집기 · 인식이 쓰는 꼴이고, 제품 렌더러
  * (`layoutQuotedBoxes` · `parseProblemContent` → `MarkdownRenderer`)가 **줄 하나를 칸 하나로** 지킨다(`boxBlock.ts` `native`).
  * 맨 `<상자>` 를 본문에 그대로 붙이면 첫 묶음(2026-12-17)에서 세 장이 지면에서 깨졌다:
@@ -16,7 +17,11 @@
  *   · `[그림:k]` 자리 줄 — k 번 그림의 자리 줄을 글로 바꾸고, 남은 자리 번호를 당긴다(`renumberFigureSlots`).
  * 보기 그림(«① [그림]»)을 글로 옮기는 것은 받지 않는다 — 보기 줄의 꼴이 바뀌어 손으로 다룰 일이다.
  */
-import { parseBoxHeader } from "../../../src/lib/math/boxHeader";
+import {
+  boxHeaderMarkdown,
+  parseBoxHeader,
+  SIDE_BY_SIDE_LABEL,
+} from "../../../src/lib/math/boxHeader";
 import { renumberFigureSlots } from "../../../src/lib/problem/figureSlots";
 
 /** 상자 표기(여는 꼴 · 닫는 꼴) — 칸 글 안에 있으면 받지 않는다. */
@@ -25,7 +30,20 @@ const BOX_TAG = /<\/?\s*(보기|조건|상자|나열|나란히)[^<>\n]*>/;
 const CLOSING_TAG = /\s*<\/\s*(보기|조건|상자)\s*>\s*$/;
 
 export type TextBox =
-  { ok: true; header: string; lines: string[] } | { ok: false; why: string };
+  | { ok: true; header: string; lines: string[]; headless?: true }
+  | { ok: false; why: string };
+
+/**
+ * 머리 없는 줄 목록(2026-12-19 — 원본 J10604-A71 f1 은 상자 없이 «(1) … (　)» 네 줄).
+ * 줄마다 항목 표지((1) · ① · ㄱ. · 1.)로 시작하는 줄이 둘 이상이면 받는다 — 표지 없는 맨 글
+ * («줄넘기 기록 …»)은 머리를 빠뜨린 자료 상자일 수 있어 여전히 받지 않는다.
+ * 본문에는 제품의 «칸 묶음» `<나란히>`(제목 · 테두리 없이 줄 하나가 칸 하나, `boxHeader.ts`)로 넣는다 —
+ * 맨 줄을 붙이면 렌더러가 한 문단으로 잇는다.
+ */
+const HEADLESS_ITEM = /^(?:\(\d{1,2}\)|\d{1,2}[.)]|[①-⑳]|[ㄱ-ㅎ]\.)/;
+const HEADLESS_HEADER = boxHeaderMarkdown(SIDE_BY_SIDE_LABEL, 1);
+const isHeadlessList = (lines: readonly string[]) =>
+  lines.length >= 2 && lines.every((line) => HEADLESS_ITEM.test(line));
 
 /** 그린 쪽의 글 상자 → 머리(`<보기>` …)와 칸 줄들. 머리 뒤에 붙은 제목은 첫 칸 줄이 된다. */
 export function textBoxLines(text: string): TextBox {
@@ -37,6 +55,17 @@ export function textBoxLines(text: string): TextBox {
   const first = raw[0];
   if (!first) return { ok: false, why: "글이 비었다" };
   const header = parseBoxHeader(first);
+  if (!header && isHeadlessList(raw)) {
+    const nestedItem = raw.find(
+      (line) => BOX_TAG.test(line) || line.startsWith(">"),
+    );
+    if (nestedItem)
+      return {
+        ok: false,
+        why: `상자 안에 상자 · 인용 표기가 있다: ${nestedItem}`,
+      };
+    return { ok: true, header: HEADLESS_HEADER, lines: raw, headless: true };
+  }
   if (!header || !["보기", "조건", "상자"].includes(header.label))
     return {
       ok: false,

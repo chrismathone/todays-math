@@ -88,6 +88,9 @@ _PARALLEL_FILLED_HALF = 3.0     # 밑 반폭
 _PARALLEL_FILLED_NOTCH = 0.28   # 밑 가운데가 촉 쪽으로 파인 몫(길이의 배)
 _PARALLEL_FILLED_GAP = 7.0      # 이중 촉 꼭짓점 사이(원본처럼 겹쳐 붙는다)
 _PARALLEL_HEADS = frozenset({"open", "filled"})
+# 작도 호 · 원의 잉크(`tone`, 2026-12-19 스캔 다시 그리기 — 원본 J10506-A38 … 의 컴퍼스 자국은 가는 회색).
+# 이름 하나만 — 흑백 지면에서 검은 선과 갈리는 회색. 원본 잉크 심 밝기 실측 80~110(0~255).
+_STROKE_TONES = {"gray": "#777777"}
 _RIGHT_ANGLE_SCALE = 0.55   # 직각기호 한 변 = 호 반지름 × 0.55 (실측 0.45~0.55)
 # 짧은 변에 맞춰 줄일 때의 비율과, 「이보다 작아지면 못 읽는다」는 바닥 (2026-09-02).
 # 0.85 는 기호가 변 끝을 안 넘게 하는 값이고, 6.0px 는 지면 등급 240px 에서 눈에 보이는 하한이다.
@@ -123,6 +126,14 @@ _DIMENSION_ON_SHIFTS = (0.0, 0.35, -0.35, 0.65, -0.65)
 #    "on" 은 검수를 지난 그림의 바이트 때문에 옛 꼴 그대로 두고, 엄한 꼴은 새 값으로 받는다.
 #    자리가 없으면 비켜 앉히지 않고 거절한다 — 그리는 쪽이 bow · side 를 바꾼다.
 _DIMENSION_ON_MODES = frozenset({"on", "on_center"})
+# `label_at: "in_along"/"out_along"`(2026-12-19) — "in"/"out" 은 꼭대기(t=0.5) 한 자리에서만 곡선
+# 옆을 찾아 좁은 쐐기(J20705-A46 ∠GCB 안 «12 cm»)에서 다 막혔다. 곡선 위 t 를 가운데부터 바깥으로
+# 미끄러지며 같은 거리 사다리를 본다. "in"/"out" 의 출력은 그대로 두려고 새 값으로 받는다.
+_DIMENSION_ALONG_TS = tuple(round(0.5 + sign * 0.03 * k, 2) for k in range(12)
+                            for sign in ((1,) if k == 0 else (-1, 1)))
+_DIMENSION_ALONG = {"in_along": "in", "out_along": "out"}
+# 값 상자 법선 반폭 너머로 더 띄우는 거리(px) — 가까운 것부터.
+_DIMENSION_ALONG_STEPS = (1.0, 2.5, 4.5, 7.0, 10.0, 14.0, 19.0, 25.0, 32.0)
 _DIMENSION_ON_SAMPLES = 121
 # 같은 각 표지(angles 의 `mark`, 2026-12-18 스캔 다시 그리기 — 원본은 같은 각을 호가 아니라
 # 각 안의 점 · 가위표 · 겹점으로 적는다). 호를 대신해 이등분선 위에 앉는다.
@@ -330,6 +341,8 @@ class Circle:
     draw: bool = True
     #: 원 둘레 굵기(0.6~5). 없으면 `style.circle_width` — ○ 같음 표지는 가는 선(원본).
     stroke_width: float | None = None
+    #: 잉크 — None 은 `style.stroke`, "gray" 는 작도 자국의 회색(`_STROKE_TONES`).
+    tone: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -346,6 +359,10 @@ class ArcStroke:
     p2: str
     direction: str = "ccw"
     dash: str | None = None
+    #: 호 굵기(0.6~5). 없으면 `style.segment_width`.
+    stroke_width: float | None = None
+    #: 잉크 — None 은 `style.stroke`, "gray" 는 작도 자국의 회색.
+    tone: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -609,6 +626,15 @@ def _emphasis_paint(level: int | None, ordinary: str) -> tuple[str, str]:
     if level is None:
         return escape(ordinary, quote=True), ""
     return _EMPHASIS_PAINTS[level], f' data-figure-emphasis="{level}"'
+
+
+def _checked_tone(value: Any, path: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or value not in _STROKE_TONES:
+        raise GeometryValidationError(
+            f"{path} must be one of {sorted(_STROKE_TONES)}")
+    return value
 
 
 def _checked_segment_width(value: Any, path: str) -> float | None:
@@ -1271,7 +1297,8 @@ class FigureScene:
 
     def add_circle(self, name: str, center: str | Point | Sequence[Number],
                    radius: Number, *, draw: bool = True,
-                   stroke_width: float | None = None) -> "FigureScene":
+                   stroke_width: float | None = None,
+                   tone: str | None = None) -> "FigureScene":
         """Add a circle.
 
         ``center`` normally names a point.  A :class:`Point` or ``(x, y)`` is
@@ -1305,7 +1332,8 @@ class FigureScene:
             raise GeometryValidationError("circle center must be a point ref or (x, y)")
         self.circles[name] = Circle(
             name, center_name, float(radius), draw,
-            _checked_segment_width(stroke_width, f"circles.{name}.stroke_width"))
+            _checked_segment_width(stroke_width, f"circles.{name}.stroke_width"),
+            _checked_tone(tone, f"circles.{name}.tone"))
         return self
 
     def point_on_circle(self, name: str, circle: str, angle: Number) -> "FigureScene":
@@ -1376,7 +1404,9 @@ class FigureScene:
         return self
 
     def add_arc(self, name: str, circle: str, p1: str, p2: str,
-                *, direction: str = "ccw", dash: str | None = None) -> "FigureScene":
+                *, direction: str = "ccw", dash: str | None = None,
+                stroke_width: float | None = None,
+                tone: str | None = None) -> "FigureScene":
         """Add a stroked arc along ``circle`` from point ``p1`` to ``p2``.
 
         ``direction`` is ``ccw`` (mathematical, counter-clockwise on screen)
@@ -1390,7 +1420,9 @@ class FigureScene:
             arc_name, _name(circle, "arc circle ref"),
             _name(p1, "arc endpoint"), _name(p2, "arc endpoint"),
             str(direction).strip().lower(),
-            None if dash is None else str(dash))
+            None if dash is None else str(dash),
+            _checked_segment_width(stroke_width, f"arcs.{arc_name}.stroke_width"),
+            _checked_tone(tone, f"arcs.{arc_name}.tone"))
         return self
 
     def add_leader(self, name: str, start: str | Sequence[Number],
@@ -1727,7 +1759,8 @@ class FigureScene:
                     raise GeometryValidationError(f"{what}.label_at must be 0~1")
             elif isinstance(label_at, str):
                 label_at_value = label_at.strip().lower()
-                if label_at_value not in {"in", "out", "on", "on_center"}:
+                if label_at_value not in {"in", "out", "on", "on_center",
+                                          "in_along", "out_along"}:
                     raise GeometryValidationError(
                         f"{what}.label_at must be 0~1, 'in', 'out', 'on' or [dx, dy]")
             elif (isinstance(label_at, Sequence) and len(label_at) == 2
@@ -3037,6 +3070,7 @@ class FigureScene:
     def _dimension_label_anchors(
             self, dimension: DimensionMark, samples: Sequence[Point], apex: Point,
             anchor_at, font_size: float, out_x: float, out_y: float,
+            curve: tuple[Point, Point, Point] | None = None,
     ) -> list[tuple[float, tuple[float, float], Box]]:
         """`label_at` 이 정한 값 자리 후보들 — (label_t, 글자 기준점, 충돌 상자).
 
@@ -3044,6 +3078,8 @@ class FigureScene:
         - "out"/"in": 꼭대기에서 곡선 바깥 · 곡선과 현 사이로 — 곡선과 안 겹치는 거리들,
           가까운 것부터(점선은 끊기지 않는다).
         - (dx, dy): 꼭대기에서 그만큼(px — 점 이름표의 dx/dy 와 같은 단위).
+        - "out_along"/"in_along": "out"/"in" 과 같되 곡선 위 t 를 가운데부터 미끄러지며(t 마다
+          가까운 거리부터) — 좁은 쐐기에서 꼭대기 옆이 막혀도 넓은 쪽에서 자리를 찾는다.
         """
 
         label = dimension.label or ""
@@ -3064,6 +3100,9 @@ class FigureScene:
         if isinstance(where, tuple):
             position = (apex.x + where[0], apex.y + where[1] + 0.32 * font_size)
             return [(0.5, position, box_at(position))]
+        if where in _DIMENSION_ALONG:
+            return self._dimension_along_anchors(
+                _DIMENSION_ALONG[where], samples, curve, box_at, font_size, out_x, out_y)
         direction = 1.0 if where == "out" else -1.0
         anchors: list[tuple[float, tuple[float, float], Box]] = []
         for factor in (0.6, 0.75, 1.0, 1.3, 1.65, 2.0, 2.5, 3.1, 3.8, 4.6):
@@ -3081,6 +3120,50 @@ class FigureScene:
                 break
             if not _polyline_intersects_box(samples, box):
                 anchors.append((0.5, position, box))
+        return anchors  # 비면 이 후보(쪽 · 벌어짐)는 버린다
+
+    def _dimension_along_anchors(
+            self, where: str, samples: Sequence[Point],
+            curve: tuple[Point, Point, Point] | None, box_at, font_size: float,
+            out_x: float, out_y: float,
+    ) -> list[tuple[float, tuple[float, float], Box]]:
+        """"in_along"/"out_along" — 곡선 위 t 마다 "in"/"out" 과 같은 거리 사다리(곡선과 안 겹치고,
+        곡선 점과 값 사이에 선이 끼지 않는 자리). t 는 가운데부터 바깥으로."""
+
+        if curve is None:
+            raise GeometryValidationError("label_at along needs the curve")
+        start, control, end = curve
+        direction = 1.0 if where == "out" else -1.0
+        anchors: list[tuple[float, tuple[float, float], Box]] = []
+        for t in _DIMENSION_ALONG_TS:
+            on = _quad_at((start.x, start.y), (control.x, control.y), (end.x, end.y), t)
+            # 그 자리 곡선의 법선(현의 법선과 같은 쪽으로) — 꼭대기에서는 현의 법선과 같다.
+            # 휜 곡선의 끝 쪽에서 현의 법선으로 밀면 값이 곡선을 따라 내려가 다른 칸으로 넘어간다.
+            tan_x = 2.0 * (1.0 - t) * (control.x - start.x) + 2.0 * t * (end.x - control.x)
+            tan_y = 2.0 * (1.0 - t) * (control.y - start.y) + 2.0 * t * (end.y - control.y)
+            tan_len = math.hypot(tan_x, tan_y)
+            if tan_len < _EPS:
+                continue
+            norm_x, norm_y = -tan_y / tan_len, tan_x / tan_len
+            if norm_x * out_x + norm_y * out_y < 0.0:
+                norm_x, norm_y = -norm_x, -norm_y
+            # 거리는 값 상자의 법선 반폭부터 — 글자 높이로만 재면 긴 값(«12 cm»)은 옆으로 곡선을 덮어
+            # 좁은 쐐기에서 곡선에 붙여 앉힐 자리가 없다.
+            probe = box_at((on[0], on[1] + 0.32 * font_size))
+            half_normal = (abs(norm_x) * (probe[2] - probe[0])
+                           + abs(norm_y) * (probe[3] - probe[1])) / 2.0
+            for step in _DIMENSION_ALONG_STEPS:
+                shift = direction * (half_normal + step)
+                position = (on[0] + norm_x * shift,
+                            on[1] + norm_y * shift + 0.32 * font_size)
+                box = box_at(position)
+                reach = (Point("label-reach:a", on[0], on[1]),
+                         Point("label-reach:b", position[0], position[1] - 0.32 * font_size))
+                if any(_segments_intersect(*reach, self.points[s.p1], self.points[s.p2])
+                       for s in self.segments.values()):
+                    break
+                if not _polyline_intersects_box(samples, box):
+                    anchors.append((t, position, box))
         return anchors  # 비면 이 후보(쪽 · 벌어짐)는 버린다
 
     def _dimension_on_curve_anchors(
@@ -3296,7 +3379,7 @@ class FigureScene:
                     elif dimension.label_at is not None:
                         anchors = self._dimension_label_anchors(
                             dimension, samples, apex, anchor_at, font_size,
-                            nx * sign, ny * sign)
+                            nx * sign, ny * sign, curve=(start, control, end))
                     else:
                         label_position, label_box = anchor_at(0.5)
                         projected_label_width = (
@@ -3847,7 +3930,7 @@ class FigureScene:
             main.append(
                 f'<circle cx="{_fmt(center.x + tx)}" cy="{_fmt(center.y + ty)}" '
                 f'r="{_fmt(circle_obj.radius)}" fill="none" '
-                f'stroke="{escape(style.stroke, quote=True)}" '
+                f'stroke="{escape(_STROKE_TONES.get(circle_obj.tone or "", style.stroke), quote=True)}" '
                 f'stroke-width="{_fmt(style.circle_width if circle_obj.stroke_width is None else circle_obj.stroke_width)}"/>')
         for segment in self.segments.values():
             a, b = self.points[segment.p1], self.points[segment.p2]
@@ -3879,8 +3962,8 @@ class FigureScene:
             main.append(
                 f'<path d="M {_fmt(start_point.x + tx)} {_fmt(start_point.y + ty)} '
                 f'{arc_fragment(arc.circle, arc.p1, arc.p2, arc.direction, f"arc {arc.name!r}")}" '
-                f'fill="none" stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.segment_width)}"{dash}/>')
+                f'fill="none" stroke="{escape(_STROKE_TONES.get(arc.tone or "", style.stroke), quote=True)}" '
+                f'stroke-width="{_fmt(style.segment_width if arc.stroke_width is None else arc.stroke_width)}"{dash}/>')
 
         for segment_name in sorted(self.segments):
             segment = self.segments[segment_name]
@@ -4271,6 +4354,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
 
     ``segments.*.parallel_head: "filled"`` draws each » as a filled, notched arrowhead.
     ``circles.*.stroke_width`` (0.6~5) sets one circle's line width (thin ○ marks).
+    ``arcs.*.stroke_width`` (0.6~5) and ``arcs.*.tone`` / ``circles.*.tone`` (``"gray"``)
+    draw compass marks as thin gray strokes, as printed construction figures do.
     ``segments.*.mark_at`` (0~1) pins tick/» marks to that fraction of the segment
     (default: the middle of the widest stretch free of points lying on it).
     ``dimensions.*.label_at: "on"`` seats the value on the curve, breaking it, with
@@ -4278,6 +4363,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
     the bend; the value may shift off the curve along its normal while still
     straddling it). ``"on_center"`` is the strict form: the value box center stays
     on the curve, and with no such spot the dimension is refused.
+    ``"in_along"``/``"out_along"`` are ``"in"``/``"out"`` that also slide along the curve
+    (t from the middle outward) to find room in a narrow wedge.
 
     ``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)
     and doubles as a check — the rays must actually be perpendicular.
@@ -4460,17 +4547,20 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         for name, item in circle_records:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"circles.{name} must be an object")
-            _strict_keys(item, {"center", "radius", "draw", "stroke_width"}, f"circles.{name}")
+            _strict_keys(item, {"center", "radius", "draw", "stroke_width", "tone"},
+                         f"circles.{name}")
             if "center" not in item or "radius" not in item:
                 raise FigureSpecError(f"circles.{name} requires center and radius")
             draw = item.get("draw", True)
             if not isinstance(draw, bool):
                 raise FigureSpecError(f"circles.{name}.draw must be boolean")
-            if "stroke_width" in item and not draw:
-                raise FigureSpecError(f"circles.{name}: stroke_width needs a drawn circle")
+            for drawn_only in ("stroke_width", "tone"):
+                if drawn_only in item and not draw:
+                    raise FigureSpecError(f"circles.{name}: {drawn_only} needs a drawn circle")
             scene.add_circle(name, str(item["center"]),
                              _spec_number(item["radius"], f"circles.{name}.radius"),
-                             draw=draw, stroke_width=item.get("stroke_width"))
+                             draw=draw, stroke_width=item.get("stroke_width"),
+                             tone=item.get("tone"))
 
         for name, item, kind in constructed_points:
             if kind == "on_circle":
@@ -4616,7 +4706,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         for name, item in arc_records:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"arcs.{name} must be an object")
-            _strict_keys(item, {"circle", "from", "to", "dir", "dash"},
+            _strict_keys(item, {"circle", "from", "to", "dir", "dash",
+                                "stroke_width", "tone"},
                          f"arcs.{name}")
             for required in ("circle", "from", "to"):
                 if required not in item:
@@ -4625,7 +4716,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             scene.add_arc(
                 name, str(item["circle"]), str(item["from"]), str(item["to"]),
                 direction=str(item.get("dir", "ccw")),
-                dash=None if item.get("dash") is None else str(item["dash"]))
+                dash=None if item.get("dash") is None else str(item["dash"]),
+                stroke_width=item.get("stroke_width"), tone=item.get("tone"))
 
         for name, item in region_records:
             if not isinstance(item, Mapping):
