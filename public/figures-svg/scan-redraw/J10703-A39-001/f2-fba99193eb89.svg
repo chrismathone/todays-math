@@ -1,0 +1,59 @@
+<svg viewBox="0 0 247.15 203.816" xmlns="http://www.w3.org/2000/svg">
+  <rect width="247.15" height="203.816" fill="#ffffff" />
+  <g>
+    <path d="M 12.95 168.366 L 52.7 73.491 L 52.7 168.366 L 12.95 168.366 Z" fill="#dcdcdc" stroke="none" data-region="r" />
+    <path d="M 84.95 116.991 L 104.45 116.991 L 104.45 114.741 L 114.95 119.616 L 104.45 124.491 L 104.45 122.241 L 84.95 122.241 L 84.95 116.991 Z" fill="#cfcfcf" stroke="none" data-region="gaR" />
+    <path d="M 234.2 167.991 L 232.438 164.009 L 227.27 160.304 L 219.042 157.116 L 208.325 154.679 L 195.845 153.141 L 182.45 152.616 L 169.055 153.141 L 156.575 154.679 L 145.857 157.116 L 137.63 160.304 L 132.463 164.009 L 130.7 167.991 L 132.463 171.974 L 137.63 175.679 L 145.857 178.866 L 156.575 181.304 L 169.055 182.841 L 182.45 183.366 L 195.845 182.841 L 208.325 181.304 L 219.042 178.866 L 227.27 175.679 L 232.438 171.974 L 234.2 167.991 Z" fill="#e6e6e6" stroke="none" data-region="cbR" />
+    <path d="M 174.2 73.491 L 190.7 73.491 L 234.2 167.991 L 130.7 167.991 L 174.2 73.491 Z" fill="#e6e6e6" stroke="none" data-region="sideR" />
+    <path d="M 190.7 73.491 L 190.422 71.841 L 189.597 70.304 L 188.285 68.984 L 186.575 67.971 L 184.587 67.334 L 182.45 67.116 L 180.312 67.334 L 178.325 67.971 L 176.615 68.984 L 175.302 70.304 L 174.477 71.841 L 174.2 73.491 L 174.477 75.141 L 175.302 76.679 L 176.615 77.999 L 178.325 79.011 L 180.312 79.649 L 182.45 79.866 L 184.587 79.649 L 186.575 79.011 L 188.285 77.999 L 189.597 76.679 L 190.422 75.141 L 190.7 73.491 Z" fill="#f2f2f2" stroke="none" data-region="ctR" />
+  </g>
+  <g>
+    <line x1="68.45" y1="39.366" x2="68.45" y2="190.866" stroke="#111111" stroke-width="0.9" />
+    <line x1="12.95" y1="168.366" x2="52.7" y2="73.491" stroke="#111111" stroke-width="1.9" />
+    <line x1="52.7" y1="73.491" x2="52.7" y2="168.366" stroke="#111111" stroke-width="1.9" />
+    <line x1="52.7" y1="168.366" x2="12.95" y2="168.366" stroke="#111111" stroke-width="1.9" />
+    <line x1="174.2" y1="73.491" x2="130.7" y2="167.991" stroke="#111111" stroke-width="1.9" />
+    <line x1="190.7" y1="73.491" x2="234.2" y2="167.991" stroke="#111111" stroke-width="1.9" />
+    <path d="M 234.2 167.991 A 10.2 10.2 0 0 0 227.27 160.304" fill="none" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <path d="M 227.27 160.304 A 67.927 67.927 0 0 0 208.325 154.679" fill="none" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <path d="M 208.325 154.679 A 155.788 155.788 0 0 0 182.45 152.616" fill="none" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <path d="M 182.45 152.616 A 155.788 155.788 0 0 0 156.575 154.679" fill="none" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <path d="M 156.575 154.679 A 67.927 67.927 0 0 0 137.63 160.304" fill="none" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <path d="M 137.63 160.304 A 10.2 10.2 0 0 0 130.7 167.991" fill="none" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <path d="M 130.7 167.991 A 10.2 10.2 0 0 0 137.63 175.679" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 137.63 175.679 A 67.927 67.927 0 0 0 156.575 181.304" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 156.575 181.304 A 155.788 155.788 0 0 0 182.45 183.366" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 182.45 183.366 A 155.788 155.788 0 0 0 208.325 181.304" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 208.325 181.304 A 67.927 67.927 0 0 0 227.27 175.679" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 227.27 175.679 A 10.2 10.2 0 0 0 234.2 167.991" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 190.7 73.491 A 5.268 5.268 0 0 0 189.597 70.304" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 189.597 70.304 A 7.607 7.607 0 0 0 186.575 67.971" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 186.575 79.011 A 7.607 7.607 0 0 0 189.597 76.679" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 189.597 76.679 A 5.268 5.268 0 0 0 190.7 73.491" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 186.575 67.971 A 10.153 10.153 0 0 0 182.45 67.116" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 182.45 67.116 A 10.153 10.153 0 0 0 178.325 67.971" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 178.325 67.971 A 7.607 7.607 0 0 0 175.302 70.304" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 175.302 70.304 A 5.268 5.268 0 0 0 174.2 73.491" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 174.2 73.491 A 5.268 5.268 0 0 0 175.302 76.679" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 175.302 76.679 A 7.607 7.607 0 0 0 178.325 79.011" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 178.325 79.011 A 10.153 10.153 0 0 0 182.45 79.866" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 182.45 79.866 A 10.153 10.153 0 0 0 186.575 79.011" fill="none" stroke="#111111" stroke-width="1.9" />
+    <path d="M 73.085 52.371 A 42.251 42.251 0 0 0 63.815 52.371" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 63.815 52.371 A 24.299 24.299 0 0 0 56.315 54.284" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 56.315 54.284 A 4.071 4.071 0 0 0 53.45 57.366" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 53.45 57.366 A 4.071 4.071 0 0 0 56.315 60.449" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 56.315 60.449 A 24.299 24.299 0 0 0 63.815 62.361" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 63.815 62.361 A 42.251 42.251 0 0 0 73.085 62.361" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 73.085 62.361 A 24.299 24.299 0 0 0 80.585 60.449" fill="none" stroke="#111111" stroke-width="1.2" />
+    <path d="M 80.585 60.449 A 4.071 4.071 0 0 0 83.45 57.366" fill="none" stroke="#111111" stroke-width="1.2" />
+  </g>
+  <g>
+    <path d="M 40.6 168.366 L 40.6 156.266 L 52.7 156.266" fill="none" stroke="#111111" stroke-width="0.72" />
+    <path d="M 83.45 57.366 Q 81.424 55.091 78.901 53.846" fill="none" stroke="#111111" stroke-width="0.72" data-leader="rL" />
+    <polygon points="73.085,52.371 79.393,51.908 78.409,55.785" fill="#111111" data-leader="rL" />
+  </g>
+  <g>
+    <g data-label="$l$" data-anchor="middle" data-x="76.033" data-y="23.659" data-base="23.659" data-px="68.450" data-py="25.866" data-fs="16.800" data-w="5.006" data-a="11.659" data-d="0.185" transform="translate(73.530 23.659) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D459" d="M117 59Q117 26 142 26Q179 26 205 131Q211 151 215 152Q217 153 225 153H229Q238 153 241 153T246 151T248 144Q247 138 245 128T234 90T214 43T183 6T137 -11Q101 -11 70 11T38 85Q38 97 39 102L104 360Q167 615 167 623Q167 626 166 628T162 632T157 634T149 635T141 636T132 637T122 637Q112 637 109 637T101 638T95 641T94 647Q94 649 96 661Q101 680 107 682T179 688Q194 689 213 690T243 693T254 694Q266 694 266 686Q266 675 193 386T118 83Q118 81 118 75T117 65V59Z"></path></g></g></g></g>
+  </g>
+  <path d="M 13.9 168.366 13.9 169.316 12.95 169.316 12.074 167.999 12.441 167.123 13.317 167.49 Z M 52.333 74.367 51.457 74 51.824 73.124 53.65 73.491 53.65 74.441 52.7 74.441 Z M 52.7 167.416 53.65 167.416 53.65 168.366 53.65 168.76 53.094 169.316 52.7 169.316 51.75 169.316 51.75 168.366 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>

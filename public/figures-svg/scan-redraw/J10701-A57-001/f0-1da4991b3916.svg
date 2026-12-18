@@ -1,0 +1,44 @@
+<svg viewBox="0 0 119.347 100.452" xmlns="http://www.w3.org/2000/svg">
+  <rect width="119.347" height="100.452" fill="#ffffff" />
+  <g>
+    <path d="M 53.599 16.95 L 80.699 63.673 L 26.967 63.673 L 53.599 16.95 Z" fill="#dcdcdc" stroke="none" data-region="f0" />
+    <path d="M 26.967 16.95 L 53.599 16.95 L 26.967 63.673 L 12.95 39.844 L 26.967 16.95 Z" fill="#dcdcdc" stroke="none" data-region="f1" />
+    <path d="M 53.599 16.95 L 80.699 16.95 L 93.548 40.312 L 80.699 63.673 L 53.599 16.95 Z" fill="#dcdcdc" stroke="none" data-region="f2" />
+    <path d="M 26.967 63.673 L 80.699 63.673 L 67.616 87.502 L 39.582 87.502 L 26.967 63.673 Z" fill="#dcdcdc" stroke="none" data-region="f3" />
+    <path d="M 80.699 16.95 L 106.397 16.95 L 93.548 40.312 L 80.699 16.95 Z" fill="#dcdcdc" stroke="none" data-region="f4" />
+  </g>
+  <g>
+    <line x1="53.599" y1="16.95" x2="80.699" y2="63.673" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="26.967" y1="63.673" x2="80.699" y2="63.673" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="26.967" y1="63.673" x2="53.599" y2="16.95" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="26.967" y1="16.95" x2="53.599" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="12.95" y1="39.844" x2="26.967" y2="63.673" stroke="#111111" stroke-width="1.9" />
+    <line x1="26.967" y1="16.95" x2="12.95" y2="39.844" stroke="#111111" stroke-width="1.9" />
+    <line x1="53.599" y1="16.95" x2="80.699" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="80.699" y1="16.95" x2="93.548" y2="40.312" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="93.548" y1="40.312" x2="80.699" y2="63.673" stroke="#111111" stroke-width="1.9" />
+    <line x1="67.616" y1="87.502" x2="80.699" y2="63.673" stroke="#111111" stroke-width="1.9" />
+    <line x1="67.616" y1="87.502" x2="39.582" y2="87.502" stroke="#111111" stroke-width="1.9" />
+    <line x1="39.582" y1="87.502" x2="26.967" y2="63.673" stroke="#111111" stroke-width="1.9" />
+    <line x1="106.397" y1="16.95" x2="80.699" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="106.397" y1="16.95" x2="93.548" y2="40.312" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <line x1="38.783" y1="12.95" x2="38.783" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="41.783" y1="12.95" x2="41.783" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="69.929" y1="74.978" x2="76.942" y2="78.828" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="71.373" y1="72.348" x2="78.386" y2="76.198" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="30.441" y1="78.785" x2="37.512" y2="75.042" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="29.038" y1="76.134" x2="36.108" y2="72.391" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="22.646" y1="48.438" x2="15.75" y2="52.494" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="24.167" y1="51.024" x2="17.271" y2="55.08" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="65.649" y1="12.95" x2="65.649" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="68.649" y1="12.95" x2="68.649" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="91.351" y1="52.606" x2="84.341" y2="48.751" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="89.905" y1="55.235" x2="82.896" y2="51.379" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+  </g>
+  <g>
+    
+  </g>
+  <path d="M 13.432 40.663 12.613 41.145 12.131 40.326 11.998 40.099 12.002 39.573 12.14 39.348 12.636 38.538 13.446 39.034 Z M 26.471 17.76 25.661 17.264 26.157 16.454 26.286 16.242 26.719 16 26.967 16 27.917 16 27.917 16.95 Z M 26.485 62.855 27.304 62.373 27.786 63.192 27.791 63.201 27.802 63.219 27.807 63.229 28.251 64.068 27.411 64.513 Z M 40.532 87.502 40.532 88.452 39.582 88.452 39.318 88.452 38.866 88.18 38.743 87.947 38.298 87.107 39.138 86.663 Z M 68.074 86.67 68.906 87.127 68.449 87.959 68.324 88.187 67.876 88.452 67.616 88.452 66.666 88.452 66.666 87.502 Z M 80.242 64.506 79.409 64.049 79.866 63.216 79.866 63.216 79.866 63.216 79.866 63.216 80.324 62.383 81.157 62.841 Z M 105.447 16.95 105.447 16 106.397 16 107.229 17.408 106.771 18.24 105.939 17.782 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>
