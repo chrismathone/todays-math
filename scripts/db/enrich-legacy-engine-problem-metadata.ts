@@ -2,6 +2,13 @@
  * npx tsx --env-file=<env> scripts/db/enrich-legacy-engine-problem-metadata.ts
  * ALLOW_SHARED_IMPORT=1 npx tsx --env-file=<env> scripts/db/enrich-legacy-engine-problem-metadata.ts --apply
  * Run the historical metadata backfill first to give legacy rows an existing_bank record.
+ *
+ * 추론 갈래(`reasoning:reasoning-*`) 행 — 메타데이터가 아예 없는 행을 채택 길 그대로 채운다(2026-12-17):
+ *   node --conditions=react-server --import tsx --env-file=<env> scripts/db/enrich-legacy-engine-problem-metadata.ts --reasoning
+ *   ALLOW_SHARED_IMPORT=1 … --reasoning --apply --expect-rows <드라이런의 fill> [--backup <실행 기록 파일>]
+ *   ALLOW_SHARED_IMPORT=1 … --reasoning --revert <실행 기록 파일>
+ * 이 도구의 옛 갈래(engine-* 바깥 열쇠 · existing_bank 메타데이터를 고치기만)는 그 행들을 못 덮는다 — 본문은
+ * `enrich-reasoning-problem-metadata.ts`.
  */
 import { Prisma, PrismaClient } from "@prisma/client";
 import { CURRICULUM_UNITS } from "../../prisma/seed-data/units";
@@ -399,13 +406,27 @@ async function reportGrade(
   return { grade, ...counts, coverage };
 }
 
+/** `--reasoning` 이 맨 앞에 오면 추론 갈래 채우기로 — 나머지 인자는 그쪽이 읽는다 */
+export function legacyEnrichMode(args: readonly string[]) {
+  return args[0] === "--reasoning" ? "reasoning" : "legacy";
+}
+
 async function main() {
-  const { apply, grades, batchSize, help } = parseMetadataBackfillArgs(
-    process.argv.slice(2),
-  );
+  const argv = process.argv.slice(2);
+  if (legacyEnrichMode(argv) === "reasoning") {
+    // 채택 길(`server-only`)을 그대로 쓰므로 그 갈래에서만 싣는다
+    const { runReasoningMetadata } =
+      await import("./enrich-reasoning-problem-metadata");
+    await runReasoningMetadata(argv.slice(1));
+    return;
+  }
+  const { apply, grades, batchSize, help } = parseMetadataBackfillArgs(argv);
   if (help) {
     console.log(
       "Usage: tsx --env-file=<env> scripts/db/enrich-legacy-engine-problem-metadata.ts [--grades 중1,중2,중3] [--batch-size 500] [--apply]",
+    );
+    console.log(
+      "       node --conditions=react-server --import tsx --env-file=<env> scripts/db/enrich-legacy-engine-problem-metadata.ts --reasoning [--apply --expect-rows N [--backup F] | --revert F]",
     );
     console.log(
       "Audit is the default. Apply requires ALLOW_SHARED_IMPORT=1 and existing_bank metadata.",
@@ -445,7 +466,11 @@ async function main() {
 
 if (isDirectScript(import.meta.url)) {
   main().catch((error: unknown) => {
-    console.error(safeCode(error));
+    console.error(
+      error instanceof Error && error.message.startsWith("REASONING_")
+        ? error.message
+        : safeCode(error),
+    );
     process.exitCode = 1;
   });
 }
