@@ -1628,6 +1628,11 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
     lead, tail = (spec.get(key, False) for key in ("leadGap", "tailGap"))
     if not isinstance(lead, bool) or not isinstance(tail, bool):
         raise ValueError("leadGap · tailGap 은 참·거짓입니다")
+    # 엔진 12차(2026-12-19, b0045 J10804-A14 · A33 · J10805-A25): topTickLabel false — 맨 위 눈금(모눈 끝)에
+    # 숫자 · 눈금 표지를 안 단다. 교과서는 모눈을 한 칸 더 올리되 그 숫자는 안 적는다(원본에 없는 «10» 이 붙었다).
+    top_label = spec.get("topTickLabel", True)
+    if not isinstance(top_label, bool):
+        raise ValueError("topTickLabel 은 참·거짓입니다")
 
     # ⑴ 가로 범위. 다각형은 계급 하나 바깥까지 — 거기서 도수 0 으로 내려 닫는다.
     pad_cls = width if kind == "freqPolygon" else 0.0
@@ -1644,7 +1649,8 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
     ylab, xlab = str(spec.get("yLabel", "")), str(spec.get("xLabel", ""))
     title = str(spec.get("title", ""))
     x_frac = (classes[-1] - x_lo) / (x_hi - x_lo)
-    left, plot_w = _stat_frame(y_labels, x_labels, ylab, xlab, x_frac)
+    left, plot_w = _stat_frame(y_labels if top_label else y_labels[:-1] or y_labels,
+                               x_labels, ylab, xlab, x_frac)
     _assert_ticks_fit(x_labels, plot_w, round((x_hi - x_lo) / width),
                       digit_w=TICK_DIGIT_W * tick_fs / 14)
     top = 50.0 if title else 30.0
@@ -1722,6 +1728,8 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
         y = py(val_i / k)
         if lead and val_i == 0:
             continue   # 0 은 가로축 원점에 한 번만(원본 꼴)
+        if not top_label and val_i == top_i and val_i != 0:
+            continue   # 맨 위는 모눈만(topTickLabel false)
         parts.append(_line((left - 4, y), (left, y), sw=0.9))
         parts.append(_text(left - 7, y, y_labels[i], size=tick_fs, anchor="end"))
     for c, lab in zip(classes, x_labels):
@@ -1770,6 +1778,7 @@ def _histogram(spec: Mapping[str, Any]) -> str:
     textWeight "bold"(기본)|"normal" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자
     «6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나
     (첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나.
+    엔진 12차: topTickLabel false — 맨 위 눈금(yStep 배수로 올린 모눈 끝)에 숫자 · 눈금 표지를 안 단다(원본 꼴).
     """
     return _stat_chart(spec, "histogram")
 
@@ -1779,6 +1788,7 @@ def _freq_polygon(spec: Mapping[str, Any]) -> str:
     textWeight "bold"(기본)|"normal" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자
     «6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나
     (첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나.
+    엔진 12차: topTickLabel false — 맨 위 눈금(yStep 배수로 올린 모눈 끝)에 숫자 · 눈금 표지를 안 단다(원본 꼴).
     """
     return _stat_chart(spec, "freqPolygon")
 
@@ -4261,6 +4271,8 @@ def _cylinder(spec: Mapping[str, Any]) -> str:
     `side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` "on"(기본 — 값이 곡선 가운데를
     끊고 앉는다) | "leader"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).
     점 이름: topCenter · bottomCenter · top@각 · bottom@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).
+    엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 밑면 · 윗면 · 단면 타원의 세로/가로 비(원본이 덜 납작하면) ·
+    measures `gap: true`(label on 만) — 값 글 상자 둘레에서 곡선을 끊는다(낱말 사이로 점선이 지나가지 않게).
     """
     if "view" in spec:
         from elem_solids import render_single
@@ -4329,6 +4341,8 @@ def _cone(spec: Mapping[str, Any]) -> str:
     `side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` "on"(기본 — 값이 곡선 가운데를
     끊고 앉는다) | "leader"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).
     점 이름: apex · center · rim@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).
+    엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 밑면 · 윗면 · 단면 타원의 세로/가로 비(원본이 덜 납작하면) ·
+    measures `gap: true`(label on 만) — 값 글 상자 둘레에서 곡선을 끊는다(낱말 사이로 점선이 지나가지 않게).
     """
     if "view" in spec:
         from elem_solids import render_single
@@ -4370,6 +4384,7 @@ def _sphere(spec: Mapping[str, Any]) -> str:
     끊고 앉는다) | "leader"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).
     점 이름: center · equator@각 · outline@각(온 구만) — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).
     solidRow 의 구 `centerLabelSide` "left"(기본)|"right" — 중심 이름을 점 오른쪽에(온 구만).
+    엔진 12차: `rimRatio` 0.1~0.45(기본 0.15) — 적도 · 단면 타원의 세로/가로 비 · measures `gap: true`.
     """
     if "view" in spec:
         from elem_solids import render_single
@@ -6817,12 +6832,12 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     # `series2`·`label` — 두 집단 비교. 둘 다 이름이 있어야 한다.
     "histogram": frozenset(
         {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "hidden", "series2", "label",
-         "textWeight", "tickSize", "leadGap", "tailGap"}
+         "textWeight", "tickSize", "leadGap", "tailGap", "topTickLabel"}
     ),
     # `bars` — 히스토그램을 깔고 그 위에 겹쳐 그린다(넓이가 같다는 것을 보이는 그림).
     "freqPolygon": frozenset(
         {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "bars", "series2", "label",
-         "textWeight", "tickSize", "leadGap", "tailGap"}
+         "textWeight", "tickSize", "leadGap", "tailGap", "topTickLabel"}
     ),
     "dotPlot": frozenset({"axisLabelStep"}),
     "boxPlot": frozenset({"series2", "label", "xLabel", "axisLabelStep", "xLabelPosition", "maxWidth"}),
