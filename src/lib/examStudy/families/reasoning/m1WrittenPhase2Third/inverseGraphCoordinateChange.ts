@@ -19,9 +19,15 @@ function make(u: number, v: number, ratio: number): ReasoningCase {
   const answer = coincides ? negative : `${negative}, ${positive}`;
   return {
     parameters: { u, v, ratio },
+    // The "both signs" cases are split by the quadrant of A so that no
+    // branch holds more than half of the cases; otherwise the cyclic
+    // branch order (reasoningFamilies.test) cannot avoid repeats. Labels
+    // only: content, answer, steps and parameters are unchanged.
     branch: coincides
       ? "양의 가로 좌표가 기준점과 겹침"
-      : "가로 좌표의 두 부호가 모두 가능",
+      : v > 0
+        ? "점 A가 제1사분면에 있고 가로 좌표의 두 부호가 모두 가능"
+        : "점 A가 제4사분면에 있고 가로 좌표의 두 부호가 모두 가능",
     content: tex`점 $\mathrm{A}(${u},${v})$는 반비례 관계 $y=\frac{a}{x}$의 그래프 위에 있다. 같은 그래프 위에서 $\mathrm{A}$와 다른 점을 $\mathrm{B}$라 한다. $\mathrm{B}$의 가로와 세로 좌표에서 각각 $\mathrm{A}$의 가로와 세로 좌표를 뺀 값을 가로 변화량, 세로 변화량이라 한다. 세로 변화량의 절댓값이 가로 변화량의 절댓값의 $${ratio}$배가 되는 점 $\mathrm{B}$의 좌표를 모두 구하고 그 이유를 설명하시오.`,
     answer,
     steps: [

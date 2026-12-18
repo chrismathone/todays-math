@@ -292,12 +292,13 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
     grade: "중1",
     section: "순서쌍과 좌표평면(응용)",
     difficulty: "심화중",
+    normalizePointTags: true,
     title: "부호 조건과 좌표축 위의 점 조건을 결합한 정수 순서쌍의 개수",
     insight:
       "대칭이동 후 사분면을 원래 부호로 되돌리는 역추론과 곱과 합의 부호 분석을 결합해야 한다. 좌표축 위의 점은 사분면에 속하지 않는다는 개념에서 원점 제외와 겹치는 경우의 제거까지 판단하므로 단순 열거로 끝나지 않는다.",
     prerequisites: ["m1-04-01-c8", "m1-02-02-c1", "m1-02-02-c5"],
     template:
-      "두 정수 $a$, $b$는 $|a|\\le [[r]]$, $|b|\\le [[r]]$를 만족한다. 점 $\\mathrm{P}(a+b,ab)$를 원점에 대하여 대칭이동한 점이 제$2$사분면 위에 있고, 점 $\\mathrm{Q}(|a|-[[p]],b-([[q]]))$는 좌표축 위의 점이지만 원점은 아니다. 이를 모두 만족하는 순서쌍 $(a,b)$의 개수를 구하시오.",
+      "두 정수 $a$, $b$는 $|a|\\le [[r]]$, $|b|\\le [[r]]$를 만족한다. 점 $\\mathrm{P}(a+b,ab)$를 원점에 대하여 대칭이동한 점이 제$2$사분면 위에 있고, 점 $\\mathrm{Q}(|a|-[[p]],b[[-q]])$는 좌표축 위의 점이지만 원점은 아니다. 이를 모두 만족하는 순서쌍 $(a,b)$의 개수를 구하시오.",
     parameters: ["p", "q", "r"],
     domains: [
       { name: "x", low: ["neg", ["var", "r"]], high: ["var", "r"] },

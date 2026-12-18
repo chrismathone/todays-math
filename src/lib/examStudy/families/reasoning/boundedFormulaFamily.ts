@@ -58,6 +58,13 @@ export type BoundedFormulaBlueprint = {
   score: Formula;
   reduction: Reduction;
   editions: readonly Edition[];
+  /**
+   * Drop point tags such as `($2$점)` that only repeat the points the rubric
+   * slot already prints (2 for full, 1 for partial). Opt-in per family: the
+   * mark text is part of the stored solution, so turning it on changes the
+   * family version and the solution a re-adoption would write.
+   */
+  normalizePointTags?: true;
 };
 type Value = Rational | boolean;
 type State = Map<string, Rational>;
@@ -199,7 +206,98 @@ function reduce(
   }
   throw new Error("발문 조건에서 정답을 확정할 수 없습니다.");
 }
-const placeholder = /\[\[([a-z][a-z0-9]{0,11})\]\]/gu;
+/**
+ * `[[n]]` prints the value as it is. Signed forms keep a printed expression
+ * already evaluated, so a template never shows `x+(5)` or `a-(4)`:
+ * `[[+n]]` prints a term to add (`+5`, `-2`), `[[-n]]` a term to subtract
+ * (`-5`, `+2`) and `[[(n)]]` wraps only a negative value (`5`, `(-2)`).
+ * A signed term is never zero; such an edition must be written differently.
+ */
+const placeholder = /\[\[([+\-(]?)([a-z][a-z0-9]{0,11})(\)?)\]\]/gu;
+type Sign = "" | "+" | "-" | "(";
+const DIGITS = "(?:[1-9]\\d{0,6})";
+const printedPattern: Record<Sign, string> = {
+  "": "(-?(?:0|" + DIGITS + "))",
+  "+": "([+-]" + DIGITS + ")",
+  "-": "([+-]" + DIGITS + ")",
+  "(": "(\\(-" + DIGITS + "\\)|0|" + DIGITS + ")",
+};
+function signOf(match: RegExpMatchArray): Sign {
+  const [, sign, , close] = match;
+  if ((sign === "(") !== (close === ")"))
+    throw new Error("발문 자리 표시의 괄호가 맞지 않습니다.");
+  return sign as Sign;
+}
+export function printSigned(sign: Sign, value: number): string {
+  if (!Number.isSafeInteger(value))
+    throw new Error("발문에 넣을 값은 정수여야 합니다.");
+  if ((sign === "+" || sign === "-") && value === 0)
+    throw new Error("부호를 붙여 쓰는 항은 0일 수 없습니다.");
+  switch (sign) {
+    case "":
+      return String(value);
+    case "+":
+      return value > 0 ? `+${value}` : `-${-value}`;
+    case "-":
+      return value > 0 ? `-${value}` : `+${-value}`;
+    case "(":
+      return value < 0 ? `(${value})` : String(value);
+  }
+}
+function readSigned(sign: Sign, text: string): bigint {
+  switch (sign) {
+    case "":
+      return BigInt(text);
+    case "+":
+      return BigInt(text);
+    case "-":
+      return -BigInt(text);
+    case "(":
+      return BigInt(text.replace(/[()]/gu, ""));
+  }
+}
+/**
+ * Printed givens must already be evaluated. These shapes are arithmetic a
+ * template left for the student: `P_{5-1}`, `\le 20-1`, `x+(5)`, `\times(2)`
+ * and a sum or difference with a parenthesized negative after a letter
+ * coefficient (`ax+(-5)y`). A deliberate `x-(-2)` stays allowed.
+ */
+const UNEVALUATED: ReadonlyArray<readonly [string, RegExp]> = [
+  ["첨자 속 계산", /_\{\s*\d+\s*[-+]\s*\d+\s*\}/u],
+  ["범위 끝의 계산", /(?:\\le|\\ge|<|>)\s*\d+\s*[-+]\s*\d+(?![\d.a-zA-Z\\{(^_])/u],
+  ["괄호로 감싼 양수", /(?:[-+]|\\times|\\div|\\cdot)\s*\(\s*\d+(?:\.\d+)?\s*\)/u],
+  ["계수 뒤 음수 괄호", /[a-z]\s*[-+]\s*\(\s*-\s*\d+\s*\)\s*[a-z]/u],
+];
+export function unevaluatedArithmetic(text: string): readonly string[] {
+  return UNEVALUATED.flatMap(([name, pattern]) => {
+    const hit = pattern.exec(text);
+    return hit ? [`${name}: ${hit[0]}`] : [];
+  });
+}
+/**
+ * Strip a point tag that repeats the rubric slot's own points. The printed
+ * rubric already reads «만점: …» with the slot's points, so «$2$점: …» or
+ * «… ($2$점)» says the same number twice. Tags with other numbers, and
+ * sentences such as «…쓰면 $1$점이다.», stay: they carry meaning.
+ */
+export function stripSlotPointTag(text: string, points: number): string {
+  const n = `\\$${points}\\$점`;
+  const rules = [
+    new RegExp(`^\\s*(?:항목\\s*\\$\\d+\\$\\s*)?[(\\[]${n}[)\\]]\\s*:?\\s*`, "u"),
+    new RegExp(`^\\s*${n}\\s*:\\s*`, "u"),
+    new RegExp(`\\s*[(\\[]${n}[)\\]]\\s*$`, "u"),
+  ];
+  let out = text;
+  for (const rule of rules) out = out.replace(rule, "");
+  return out === text || out.trim() === "" ? text : out.trim();
+}
+function normalizeMethodPointTags(mark: MethodMark): MethodMark {
+  return {
+    ...mark,
+    full: stripSlotPointTag(mark.full, 2),
+    partial: stripSlotPointTag(mark.partial, 1),
+  };
+}
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 function formatAnswer(answers: readonly string[]) {
   if (!answers.length) return "없다";
@@ -214,10 +312,12 @@ function createPrintedReader(template: string) {
   const fields: string[] = [];
   let pattern = "";
   let end = 0;
+  const signs: Sign[] = [];
   for (const match of template.matchAll(placeholder)) {
-    pattern +=
-      escape(template.slice(end, match.index)) + "(-?(?:0|[1-9]\\d{0,6}))";
-    fields.push(match[1]!);
+    const sign = signOf(match);
+    pattern += escape(template.slice(end, match.index)) + printedPattern[sign];
+    fields.push(match[2]!);
+    signs.push(sign);
     end = match.index + match[0].length;
   }
   const printed = new RegExp(
@@ -230,7 +330,7 @@ function createPrintedReader(template: string) {
       throw new Error("인쇄된 발문의 조건을 확인해야 합니다.");
     const state: State = new Map();
     fields.forEach((field, index) => {
-      const value = rational(BigInt(groups[index + 1]!));
+      const value = rational(readSigned(signs[index]!, groups[index + 1]!));
       const previous = state.get(field);
       if (
         abs(value[0]) > PRINTED_LIMIT ||
@@ -260,15 +360,32 @@ export function createBoundedFormulaFamily(
       const parameters = Object.fromEntries(
         blueprint.parameters.map((p, i) => [p, edition.values[i]!]),
       );
+      const content = blueprint.template.replace(
+        placeholder,
+        (...match: string[]) =>
+          printSigned(
+            signOf(match as unknown as RegExpMatchArray),
+            parameters[match[2]!]!,
+          ),
+      );
+      const unevaluated = unevaluatedArithmetic(content);
+      if (unevaluated.length)
+        throw new Error(
+          `${blueprint.id} 발문에 계산하지 않은 식이 남았습니다(${unevaluated.join(", ")}).`,
+        );
       return {
         parameters,
         branch: edition.branch,
-        content: blueprint.template.replace(placeholder, (_, key: string) =>
-          String(parameters[key]),
-        ),
+        content,
         answer: formatAnswer(edition.answer),
         steps: edition.steps,
-        methods: edition.methods,
+        methods: blueprint.normalizePointTags
+          ? ([
+              normalizeMethodPointTags(edition.methods[0]),
+              normalizeMethodPointTags(edition.methods[1]),
+              normalizeMethodPointTags(edition.methods[2]),
+            ] as const)
+          : edition.methods,
       };
     }),
     solve(content, figure) {

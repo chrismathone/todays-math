@@ -9,6 +9,7 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
     grade: "중2",
     section: "삼각형의 각의 이등분선",
     difficulty: "심화상",
+    normalizePointTags: true,
     title:
       "외각·내각 이등분선이 만드는 선분 DE가 정수가 되는 AC의 값 모두 구하기",
     insight:
@@ -80,39 +81,30 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
         answer: ["8"],
         branch: "조건을 만족하는 경우 1가지",
         steps: [
-          "삼각형이 만들어지려면 한 변의 길이가 나머지 두 변의 길이의 합보다 작고 차보다 커야 하므로 $12-10<x<12+10$이다. 따라서 $2<x<22$이다. 내각과 외각의 이등분선은 모두 대변을 $\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=12:x$로 나눈다.",
-          "점 $\\mathrm{E}$의 위치는 $x$와 $12$의 크기로 구분한다. $x=12$이면 외각의 이등분선이 $\\overline{\\mathrm{BC}}$와 평행하여 점 $\\mathrm{E}$가 없다. $x>12$이면 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 쪽 연장선 위에 놓여 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. $x<12$이면 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 놓여 조건 (가)를 만족한다. 따라서 $3\\le x\\le 11$이다.",
-          "내각의 이등분선에서 $\\overline{\\mathrm{BD}}=\\frac{10\\cdot 12}{12+x}=\\frac{120}{12+x}$이다. 외각의 이등분선에서 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=12:x$이고 $\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BE}}-10$이므로 $x\\overline{\\mathrm{BE}}=12\\overline{\\mathrm{BE}}-120$이다. 따라서 $\\overline{\\mathrm{BE}}=\\frac{120}{12-x}$이다. 그러므로 $\\overline{\\mathrm{DE}}=\\overline{\\mathrm{BE}}-\\overline{\\mathrm{BD}}=\\frac{240x}{144-x^2}$이다.",
-          "$x=3,4,5,6,7,9,10,11$일 때 $\\overline{\\mathrm{DE}}$의 값은 차례로 $\\frac{16}{3}$, $\\frac{15}{2}$, $\\frac{1200}{119}$, $\\frac{40}{3}$, $\\frac{336}{19}$, $\\frac{240}{7}$, $\\frac{600}{11}$, $\\frac{2640}{23}$이다. 이 값들은 모두 기약분수이고 분모가 $1$이 아니므로 자연수가 아니어서 탈락한다. $x=8$만 남는다.",
-          "$x=8$일 때 $\\overline{\\mathrm{DE}}=\\frac{240\\cdot 8}{144-64}=\\frac{1920}{80}=24$이다. 이 값은 자연수이고 $3\\le 8\\le 11$이므로 조건 (가), (나)를 모두 만족한다. 따라서 구하는 값은 $8$이다.",
+          "삼각형이 만들어지려면 한 변의 길이가 나머지 두 변의 길이의 차보다 크고 합보다 작아야 하므로 $12-10<x<12+10$, 곧 $2<x<22$이다. 또 내각의 이등분선의 성질에서 $\\overline{\\mathrm{BD}}:\\overline{\\mathrm{DC}}=\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=12:x$이므로 $\\overline{\\mathrm{BD}}=\\frac{12}{12+x}\\times10=\\frac{120}{12+x}$이고, 점 $\\mathrm{D}$는 변 $\\mathrm{BC}$ 위에 있다.",
+          "점 $\\mathrm{C}$를 지나 직선 $\\mathrm{AE}$와 평행한 직선이 변 $\\mathrm{AB}$와 만나는 점을 $\\mathrm{F}$라 하면, 외각을 이등분한 두 각은 크기가 같고 평행선에서 그 두 각은 각각 $\\angle\\mathrm{AFC}$(동위각), $\\angle\\mathrm{ACF}$(엇각)와 같으므로 $\\angle\\mathrm{AFC}=\\angle\\mathrm{ACF}$이고 $\\overline{\\mathrm{AF}}=\\overline{\\mathrm{AC}}=x$이다. 평행선 사이의 선분의 길이의 비에 의해 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BA}}:\\overline{\\mathrm{FA}}=12:x$이다. $x=12$이면 이등변삼각형이 되어 외각의 이등분선이 직선 $\\mathrm{BC}$와 평행하므로 점 $\\mathrm{E}$가 없다.",
+          "$x<12$이면 $\\overline{\\mathrm{CE}}<\\overline{\\mathrm{BE}}$이므로 점 $\\mathrm{E}$는 점 $\\mathrm{B}$보다 점 $\\mathrm{C}$에 가까운 쪽, 곧 점 $\\mathrm{C}$ 너머의 연장선 위에 있고, 점 $\\mathrm{D}$가 변 $\\mathrm{BC}$ 위에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있다. $x>12$이면 $\\overline{\\mathrm{BE}}<\\overline{\\mathrm{CE}}$이어서 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 너머에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. 따라서 조건 (가)에서 $3\\le x\\le 11$이고, 이때 $\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BE}}-10$을 $\\overline{\\mathrm{BE}}:(\\overline{\\mathrm{BE}}-10)=12:x$에 넣으면 $x\\times\\overline{\\mathrm{BE}}=12\\times\\overline{\\mathrm{BE}}-120$, 곧 $\\overline{\\mathrm{BE}}=\\frac{120}{12-x}$이다.",
+          "$\\overline{\\mathrm{DE}}=\\overline{\\mathrm{BE}}-\\overline{\\mathrm{BD}}=\\frac{120}{12-x}-\\frac{120}{12+x}$이므로 후보를 차례로 넣으면 $x=3$일 때 $\\frac{40}{3}-8=\\frac{16}{3}$, $x=4$일 때 $15-\\frac{15}{2}=\\frac{15}{2}$, $x=5$일 때 $\\frac{120}{7}-\\frac{120}{17}=\\frac{1200}{119}$, $x=6$일 때 $20-\\frac{20}{3}=\\frac{40}{3}$, $x=7$일 때 $24-\\frac{120}{19}=\\frac{336}{19}$, $x=8$일 때 $30-6=24$, $x=9$일 때 $40-\\frac{40}{7}=\\frac{240}{7}$, $x=10$일 때 $60-\\frac{60}{11}=\\frac{600}{11}$, $x=11$일 때 $120-\\frac{120}{23}=\\frac{2640}{23}$이다. $x=3,4,5,6,7,9,10,11$일 때는 기약분수의 분모가 $1$이 아니어서 자연수가 아니므로 탈락한다.",
+          "$x=8$이면 $\\overline{\\mathrm{BD}}=6$, $\\overline{\\mathrm{BE}}=30$이므로 $\\overline{\\mathrm{DE}}=24$로 자연수이다. 이 $x$의 값은 $3$ 이상 $11$ 이하라서 조건 (가)도 만족한다. 따라서 구하는 $x$의 값은 $8$뿐이다.",
         ],
         methods: [
           {
-            full: "($2$점) $2<x<22$를 구하고 $x=12$일 때 점 $\\mathrm{E}$가 없음, $x>12$일 때 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 없음을 밝혀 $3\\le x\\le 11$을 얻는다.",
-            partial:
-              "($1$점) 삼각형 조건 $2<x<22$ 또는 $x<12$ 중 하나만 옳게 쓰거나 $x=12$ 처리를 빠뜨린다.",
-            alternative:
-              "외각의 이등분선과 $\\overline{\\mathrm{BC}}$의 교점이 $\\overline{\\mathrm{BC}}$의 연장선 위 점 $\\mathrm{C}$ 쪽에 있는 조건을 $\\overline{\\mathrm{AC}}<\\overline{\\mathrm{AB}}$로 바꾸어 설명해도 인정한다.",
-            error:
-              "$x=2$와 $x=22$를 포함하거나, $x=12$에서도 점 $\\mathrm{E}$가 있다고 쓴다.",
+            full: "삼각형의 조건 $2<x<22$을 구하고, $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=12:x$에서 $x<12$일 때만 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 있음을 근거로 $3\\le x\\le 11$를 얻는다.",
+            partial: "삼각형의 조건과 $x<12$ 중 하나만 옳게 쓰거나, 점 $\\mathrm{E}$의 위치를 까닭 없이 단정한다.",
+            alternative: "$x=12$, $x>12$, $x<12$으로 나누어 점 $\\mathrm{E}$의 위치를 그림으로 비교해도 근거가 드러나면 인정한다.",
+            error: "$x=12$에서도 점 $\\mathrm{E}$가 있다고 하거나, $x>12$인 경우도 후보에 넣는다.",
           },
           {
-            full: "($2$점) $\\overline{\\mathrm{BD}}=\\frac{120}{12+x}$, $\\overline{\\mathrm{BE}}=\\frac{120}{12-x}$을 구하고 $\\overline{\\mathrm{DE}}=\\frac{240x}{144-x^2}$를 얻는다.",
-            partial:
-              "($1$점) $\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나 최종 식에서 계산 실수가 있다.",
-            alternative:
-              "$\\overline{\\mathrm{DC}}$와 $\\overline{\\mathrm{CE}}$를 각각 $x$로 나타내어 더해도 같은 식이면 인정한다.",
-            error:
-              "외각의 이등분선의 비를 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{EC}}=12:x$ 대신 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{BC}}=12:x$로 쓴다.",
+            full: "내각의 이등분선에서 $\\overline{\\mathrm{BD}}=\\frac{120}{12+x}$, 외각의 이등분선의 비(평행선 보조선으로 근거를 밝힘)에서 $\\overline{\\mathrm{BE}}=\\frac{120}{12-x}$을 구한다.",
+            partial: "$\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나, 외각의 이등분선의 비를 근거 없이 쓴다.",
+            alternative: "$\\overline{\\mathrm{DC}}=\\frac{10x}{12+x}$, $\\overline{\\mathrm{CE}}=\\frac{10x}{12-x}$을 구해 더하는 풀이도 인정한다.",
+            error: "외각의 이등분선의 비를 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{BC}}=12:x$로 쓴다.",
           },
           {
-            full: "($2$점) $x=3$부터 $11$까지 후보를 모두 조사하여 자연수가 되는 값이 $x=8$뿐임을 밝히고 $\\overline{\\mathrm{DE}}=24$를 확인한다.",
-            partial:
-              "($1$점) 일부 후보만 조사하거나 $x=8$만 대입하고 나머지 탈락 이유를 쓰지 않는다.",
-            alternative:
-              "표를 만들어 각 $x$에 대한 $\\overline{\\mathrm{DE}}$의 값을 제시해도 인정한다.",
-            error:
-              "분수를 약분하지 않고 소수 근삿값만 쓰거나 $x=12$ 이상을 후보에 넣는다.",
+            full: "$3\\le x\\le 11$의 후보마다 $\\overline{\\mathrm{DE}}$를 구해 $x=8$만 자연수임을 밝히고 나머지를 탈락시킨다.",
+            partial: "일부 후보만 조사하거나 답만 확인하고 나머지의 탈락 이유를 쓰지 않는다.",
+            alternative: "표를 만들어 후보마다 $\\overline{\\mathrm{BD}}$, $\\overline{\\mathrm{BE}}$, $\\overline{\\mathrm{DE}}$를 정리해도 인정한다.",
+            error: "분수를 약분하지 않고 판단하거나 $x=12$ 이상을 후보에 넣는다.",
           },
         ],
       },
@@ -121,39 +113,30 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
         answer: ["5"],
         branch: "조건을 만족하는 경우 1가지",
         steps: [
-          "삼각형이 만들어지려면 $15-12<x<15+12$이므로 $3<x<27$이다. 내각과 외각의 이등분선은 모두 대변을 $\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=15:x$로 나눈다.",
-          "$x=15$이면 외각의 이등분선이 $\\overline{\\mathrm{BC}}$와 평행하여 점 $\\mathrm{E}$가 없다. $x>15$이면 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 쪽 연장선 위에 놓여 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. $x<15$이면 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 놓이므로 $4\\le x\\le 14$이다.",
-          "$\\overline{\\mathrm{BD}}=\\frac{180}{15+x}$이다. 외각의 이등분선에서 $x\\overline{\\mathrm{BE}}=15(\\overline{\\mathrm{BE}}-12)$이므로 $\\overline{\\mathrm{BE}}=\\frac{180}{15-x}$이다. 그러므로 $\\overline{\\mathrm{DE}}=\\frac{360x}{225-x^2}$이다.",
-          "$x=4,6,7,8,9,10,11,12,13,14$일 때 $\\overline{\\mathrm{DE}}$의 값은 차례로 $\\frac{1440}{209}$, $\\frac{80}{7}$, $\\frac{315}{22}$, $\\frac{2880}{161}$, $\\frac{45}{2}$, $\\frac{144}{5}$, $\\frac{495}{13}$, $\\frac{160}{3}$, $\\frac{585}{7}$, $\\frac{5040}{29}$이다. 이 값들은 모두 기약분수이고 분모가 $1$이 아니므로 자연수가 아니어서 탈락한다. $x=5$만 남는다.",
-          "$x=5$일 때 $\\overline{\\mathrm{DE}}=\\frac{360\\cdot 5}{225-25}=\\frac{1800}{200}=9$이다. 이 값은 자연수이고 $4\\le 5\\le 14$이므로 두 조건을 모두 만족한다. 따라서 구하는 값은 $5$이다.",
+          "삼각형이 만들어지려면 한 변의 길이가 나머지 두 변의 길이의 차보다 크고 합보다 작아야 하므로 $15-12<x<15+12$, 곧 $3<x<27$이다. 또 내각의 이등분선의 성질에서 $\\overline{\\mathrm{BD}}:\\overline{\\mathrm{DC}}=\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=15:x$이므로 $\\overline{\\mathrm{BD}}=\\frac{15}{15+x}\\times12=\\frac{180}{15+x}$이고, 점 $\\mathrm{D}$는 변 $\\mathrm{BC}$ 위에 있다.",
+          "점 $\\mathrm{C}$를 지나 직선 $\\mathrm{AE}$와 평행한 직선이 변 $\\mathrm{AB}$와 만나는 점을 $\\mathrm{F}$라 하면, 외각을 이등분한 두 각은 크기가 같고 평행선에서 그 두 각은 각각 $\\angle\\mathrm{AFC}$(동위각), $\\angle\\mathrm{ACF}$(엇각)와 같으므로 $\\angle\\mathrm{AFC}=\\angle\\mathrm{ACF}$이고 $\\overline{\\mathrm{AF}}=\\overline{\\mathrm{AC}}=x$이다. 평행선 사이의 선분의 길이의 비에 의해 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BA}}:\\overline{\\mathrm{FA}}=15:x$이다. $x=15$이면 이등변삼각형이 되어 외각의 이등분선이 직선 $\\mathrm{BC}$와 평행하므로 점 $\\mathrm{E}$가 없다.",
+          "$x<15$이면 $\\overline{\\mathrm{CE}}<\\overline{\\mathrm{BE}}$이므로 점 $\\mathrm{E}$는 점 $\\mathrm{B}$보다 점 $\\mathrm{C}$에 가까운 쪽, 곧 점 $\\mathrm{C}$ 너머의 연장선 위에 있고, 점 $\\mathrm{D}$가 변 $\\mathrm{BC}$ 위에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있다. $x>15$이면 $\\overline{\\mathrm{BE}}<\\overline{\\mathrm{CE}}$이어서 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 너머에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. 따라서 조건 (가)에서 $4\\le x\\le 14$이고, 이때 $\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BE}}-12$를 $\\overline{\\mathrm{BE}}:(\\overline{\\mathrm{BE}}-12)=15:x$에 넣으면 $x\\times\\overline{\\mathrm{BE}}=15\\times\\overline{\\mathrm{BE}}-180$, 곧 $\\overline{\\mathrm{BE}}=\\frac{180}{15-x}$이다.",
+          "$\\overline{\\mathrm{DE}}=\\overline{\\mathrm{BE}}-\\overline{\\mathrm{BD}}=\\frac{180}{15-x}-\\frac{180}{15+x}$이므로 후보를 차례로 넣으면 $x=4$일 때 $\\frac{180}{11}-\\frac{180}{19}=\\frac{1440}{209}$, $x=5$일 때 $18-9=9$, $x=6$일 때 $20-\\frac{60}{7}=\\frac{80}{7}$, $x=7$일 때 $\\frac{45}{2}-\\frac{90}{11}=\\frac{315}{22}$, $x=8$일 때 $\\frac{180}{7}-\\frac{180}{23}=\\frac{2880}{161}$, $x=9$일 때 $30-\\frac{15}{2}=\\frac{45}{2}$, $x=10$일 때 $36-\\frac{36}{5}=\\frac{144}{5}$, $x=11$일 때 $45-\\frac{90}{13}=\\frac{495}{13}$, $x=12$일 때 $60-\\frac{20}{3}=\\frac{160}{3}$, $x=13$일 때 $90-\\frac{45}{7}=\\frac{585}{7}$, $x=14$일 때 $180-\\frac{180}{29}=\\frac{5040}{29}$이다. $x=4,6,7,8,9,10,11,12,13,14$일 때는 기약분수의 분모가 $1$이 아니어서 자연수가 아니므로 탈락한다.",
+          "$x=5$이면 $\\overline{\\mathrm{BD}}=9$, $\\overline{\\mathrm{BE}}=18$이므로 $\\overline{\\mathrm{DE}}=9$로 자연수이다. 이 $x$의 값은 $4$ 이상 $14$ 이하라서 조건 (가)도 만족한다. 따라서 구하는 $x$의 값은 $5$뿐이다.",
         ],
         methods: [
           {
-            full: "($2$점) $3<x<27$을 구하고 $x=15$일 때 점 $\\mathrm{E}$가 없음, $x>15$일 때 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 없음을 밝혀 $4\\le x\\le 14$를 얻는다.",
-            partial:
-              "($1$점) 삼각형 조건 $3<x<27$ 또는 $x<15$ 중 하나만 옳게 쓰거나 $x=15$ 처리를 빠뜨린다.",
-            alternative:
-              "점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 있을 조건을 $\\overline{\\mathrm{AC}}<\\overline{\\mathrm{AB}}$로 바꾸어 설명해도 인정한다.",
-            error:
-              "$x=3$을 포함하거나 $x=15$에서도 점 $\\mathrm{E}$가 있다고 쓴다.",
+            full: "삼각형의 조건 $3<x<27$을 구하고, $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=15:x$에서 $x<15$일 때만 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 있음을 근거로 $4\\le x\\le 14$를 얻는다.",
+            partial: "삼각형의 조건과 $x<15$ 중 하나만 옳게 쓰거나, 점 $\\mathrm{E}$의 위치를 까닭 없이 단정한다.",
+            alternative: "$x=15$, $x>15$, $x<15$으로 나누어 점 $\\mathrm{E}$의 위치를 그림으로 비교해도 근거가 드러나면 인정한다.",
+            error: "$x=15$에서도 점 $\\mathrm{E}$가 있다고 하거나, $x>15$인 경우도 후보에 넣는다.",
           },
           {
-            full: "($2$점) $\\overline{\\mathrm{BD}}=\\frac{180}{15+x}$, $\\overline{\\mathrm{BE}}=\\frac{180}{15-x}$을 구하고 $\\overline{\\mathrm{DE}}=\\frac{360x}{225-x^2}$를 얻는다.",
-            partial:
-              "($1$점) $\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나 최종 식에서 계산 실수가 있다.",
-            alternative:
-              "$\\overline{\\mathrm{DC}}$와 $\\overline{\\mathrm{CE}}$를 각각 $x$로 나타내어 더해도 같은 식이면 인정한다.",
-            error:
-              "$\\overline{\\mathrm{DE}}=\\overline{\\mathrm{BE}}+\\overline{\\mathrm{BD}}$로 계산한다.",
+            full: "내각의 이등분선에서 $\\overline{\\mathrm{BD}}=\\frac{180}{15+x}$, 외각의 이등분선의 비(평행선 보조선으로 근거를 밝힘)에서 $\\overline{\\mathrm{BE}}=\\frac{180}{15-x}$을 구한다.",
+            partial: "$\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나, 외각의 이등분선의 비를 근거 없이 쓴다.",
+            alternative: "$\\overline{\\mathrm{DC}}=\\frac{12x}{15+x}$, $\\overline{\\mathrm{CE}}=\\frac{12x}{15-x}$을 구해 더하는 풀이도 인정한다.",
+            error: "외각의 이등분선의 비를 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{BC}}=15:x$로 쓴다.",
           },
           {
-            full: "($2$점) $x=4$부터 $14$까지 후보를 모두 조사하여 자연수가 되는 값이 $x=5$뿐임을 밝히고 $\\overline{\\mathrm{DE}}=9$를 확인한다.",
-            partial:
-              "($1$점) 일부 후보만 조사하거나 $x=5$만 대입하고 나머지 탈락 이유를 쓰지 않는다.",
-            alternative:
-              "표로 각 $x$의 $\\overline{\\mathrm{DE}}$ 값을 제시해도 인정한다.",
-            error:
-              "$x=9$에서 $\\frac{45}{2}$를 자연수로 착각하거나 $x=15$ 이상을 후보에 넣는다.",
+            full: "$4\\le x\\le 14$의 후보마다 $\\overline{\\mathrm{DE}}$를 구해 $x=5$만 자연수임을 밝히고 나머지를 탈락시킨다.",
+            partial: "일부 후보만 조사하거나 답만 확인하고 나머지의 탈락 이유를 쓰지 않는다.",
+            alternative: "표를 만들어 후보마다 $\\overline{\\mathrm{BD}}$, $\\overline{\\mathrm{BE}}$, $\\overline{\\mathrm{DE}}$를 정리해도 인정한다.",
+            error: "분수를 약분하지 않고 판단하거나 $x=15$ 이상을 후보에 넣는다.",
           },
         ],
       },
@@ -162,37 +145,30 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
         answer: ["5", "8"],
         branch: "조건을 만족하는 경우 2가지",
         steps: [
-          "삼각형이 만들어지려면 $10-9<x<10+9$이므로 $1<x<19$이다. 내각과 외각의 이등분선은 모두 대변을 $\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=10:x$로 나눈다.",
-          "$x=10$이면 외각의 이등분선이 $\\overline{\\mathrm{BC}}$와 평행하여 점 $\\mathrm{E}$가 없다. $x>10$이면 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 쪽 연장선 위에 놓여 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. $x<10$이면 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 놓이므로 $2\\le x\\le 9$이다.",
-          "$\\overline{\\mathrm{BD}}=\\frac{90}{10+x}$이다. 외각의 이등분선에서 $x\\overline{\\mathrm{BE}}=10(\\overline{\\mathrm{BE}}-9)$이므로 $\\overline{\\mathrm{BE}}=\\frac{90}{10-x}$이다. 그러므로 $\\overline{\\mathrm{DE}}=\\frac{180x}{100-x^2}$이다.",
-          "$x=2,3,4,6,7,9$일 때 $\\overline{\\mathrm{DE}}$의 값은 차례로 $\\frac{15}{4}$, $\\frac{540}{91}$, $\\frac{60}{7}$, $\\frac{135}{8}$, $\\frac{420}{17}$, $\\frac{1620}{19}$이다. 이 값들은 모두 기약분수이고 분모가 $1$이 아니므로 자연수가 아니어서 탈락한다. $x=5$와 $x=8$이 남는다.",
-          "$x=5$일 때 $\\overline{\\mathrm{DE}}=\\frac{180\\cdot 5}{100-25}=\\frac{900}{75}=12$이다. $x=8$일 때 $\\overline{\\mathrm{DE}}=\\frac{180\\cdot 8}{100-64}=\\frac{1440}{36}=40$이다. 두 값 모두 자연수이고 범위 안에 있으므로 구하는 값은 $5$, $8$이다.",
+          "삼각형이 만들어지려면 한 변의 길이가 나머지 두 변의 길이의 차보다 크고 합보다 작아야 하므로 $10-9<x<10+9$, 곧 $1<x<19$이다. 또 내각의 이등분선의 성질에서 $\\overline{\\mathrm{BD}}:\\overline{\\mathrm{DC}}=\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=10:x$이므로 $\\overline{\\mathrm{BD}}=\\frac{10}{10+x}\\times9=\\frac{90}{10+x}$이고, 점 $\\mathrm{D}$는 변 $\\mathrm{BC}$ 위에 있다.",
+          "점 $\\mathrm{C}$를 지나 직선 $\\mathrm{AE}$와 평행한 직선이 변 $\\mathrm{AB}$와 만나는 점을 $\\mathrm{F}$라 하면, 외각을 이등분한 두 각은 크기가 같고 평행선에서 그 두 각은 각각 $\\angle\\mathrm{AFC}$(동위각), $\\angle\\mathrm{ACF}$(엇각)와 같으므로 $\\angle\\mathrm{AFC}=\\angle\\mathrm{ACF}$이고 $\\overline{\\mathrm{AF}}=\\overline{\\mathrm{AC}}=x$이다. 평행선 사이의 선분의 길이의 비에 의해 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BA}}:\\overline{\\mathrm{FA}}=10:x$이다. $x=10$이면 이등변삼각형이 되어 외각의 이등분선이 직선 $\\mathrm{BC}$와 평행하므로 점 $\\mathrm{E}$가 없다.",
+          "$x<10$이면 $\\overline{\\mathrm{CE}}<\\overline{\\mathrm{BE}}$이므로 점 $\\mathrm{E}$는 점 $\\mathrm{B}$보다 점 $\\mathrm{C}$에 가까운 쪽, 곧 점 $\\mathrm{C}$ 너머의 연장선 위에 있고, 점 $\\mathrm{D}$가 변 $\\mathrm{BC}$ 위에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있다. $x>10$이면 $\\overline{\\mathrm{BE}}<\\overline{\\mathrm{CE}}$이어서 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 너머에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. 따라서 조건 (가)에서 $2\\le x\\le 9$이고, 이때 $\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BE}}-9$를 $\\overline{\\mathrm{BE}}:(\\overline{\\mathrm{BE}}-9)=10:x$에 넣으면 $x\\times\\overline{\\mathrm{BE}}=10\\times\\overline{\\mathrm{BE}}-90$, 곧 $\\overline{\\mathrm{BE}}=\\frac{90}{10-x}$이다.",
+          "$\\overline{\\mathrm{DE}}=\\overline{\\mathrm{BE}}-\\overline{\\mathrm{BD}}=\\frac{90}{10-x}-\\frac{90}{10+x}$이므로 후보를 차례로 넣으면 $x=2$일 때 $\\frac{45}{4}-\\frac{15}{2}=\\frac{15}{4}$, $x=3$일 때 $\\frac{90}{7}-\\frac{90}{13}=\\frac{540}{91}$, $x=4$일 때 $15-\\frac{45}{7}=\\frac{60}{7}$, $x=5$일 때 $18-6=12$, $x=6$일 때 $\\frac{45}{2}-\\frac{45}{8}=\\frac{135}{8}$, $x=7$일 때 $30-\\frac{90}{17}=\\frac{420}{17}$, $x=8$일 때 $45-5=40$, $x=9$일 때 $90-\\frac{90}{19}=\\frac{1620}{19}$이다. $x=2,3,4,6,7,9$일 때는 기약분수의 분모가 $1$이 아니어서 자연수가 아니므로 탈락한다.",
+          "$x=5$이면 $\\overline{\\mathrm{BD}}=6$, $\\overline{\\mathrm{BE}}=18$이므로 $\\overline{\\mathrm{DE}}=12$로 자연수이다. $x=8$이면 $\\overline{\\mathrm{BD}}=5$, $\\overline{\\mathrm{BE}}=45$이므로 $\\overline{\\mathrm{DE}}=40$으로 자연수이다. 이 $x$의 값들은 $2$ 이상 $9$ 이하라서 조건 (가)도 만족한다. 따라서 구하는 $x$의 값은 $5$, $8$이다.",
         ],
         methods: [
           {
-            full: "($2$점) $1<x<19$를 구하고 $x=10$일 때 점 $\\mathrm{E}$가 없음, $x>10$일 때 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 없음을 밝혀 $2\\le x\\le 9$를 얻는다.",
-            partial:
-              "($1$점) 삼각형 조건 $1<x<19$ 또는 $x<10$ 중 하나만 옳게 쓰거나 $x=10$ 처리를 빠뜨린다.",
-            alternative:
-              "점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 있을 조건을 $\\overline{\\mathrm{AC}}<\\overline{\\mathrm{AB}}$로 바꾸어 설명해도 인정한다.",
-            error:
-              "$x=1$을 포함하거나 $x=10$에서도 점 $\\mathrm{E}$가 있다고 쓴다.",
+            full: "삼각형의 조건 $1<x<19$을 구하고, $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=10:x$에서 $x<10$일 때만 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 있음을 근거로 $2\\le x\\le 9$를 얻는다.",
+            partial: "삼각형의 조건과 $x<10$ 중 하나만 옳게 쓰거나, 점 $\\mathrm{E}$의 위치를 까닭 없이 단정한다.",
+            alternative: "$x=10$, $x>10$, $x<10$으로 나누어 점 $\\mathrm{E}$의 위치를 그림으로 비교해도 근거가 드러나면 인정한다.",
+            error: "$x=10$에서도 점 $\\mathrm{E}$가 있다고 하거나, $x>10$인 경우도 후보에 넣는다.",
           },
           {
-            full: "($2$점) $\\overline{\\mathrm{BD}}=\\frac{90}{10+x}$, $\\overline{\\mathrm{BE}}=\\frac{90}{10-x}$을 구하고 $\\overline{\\mathrm{DE}}=\\frac{180x}{100-x^2}$를 얻는다.",
-            partial:
-              "($1$점) $\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나 최종 식에서 계산 실수가 있다.",
-            alternative:
-              "$\\overline{\\mathrm{DC}}$와 $\\overline{\\mathrm{CE}}$를 각각 $x$로 나타내어 더해도 같은 식이면 인정한다.",
-            error:
-              "외각의 이등분선에서 $\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BE}}+9$로 잘못 둔다.",
+            full: "내각의 이등분선에서 $\\overline{\\mathrm{BD}}=\\frac{90}{10+x}$, 외각의 이등분선의 비(평행선 보조선으로 근거를 밝힘)에서 $\\overline{\\mathrm{BE}}=\\frac{90}{10-x}$을 구한다.",
+            partial: "$\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나, 외각의 이등분선의 비를 근거 없이 쓴다.",
+            alternative: "$\\overline{\\mathrm{DC}}=\\frac{9x}{10+x}$, $\\overline{\\mathrm{CE}}=\\frac{9x}{10-x}$을 구해 더하는 풀이도 인정한다.",
+            error: "외각의 이등분선의 비를 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{BC}}=10:x$로 쓴다.",
           },
           {
-            full: "($2$점) $x=2$부터 $9$까지 후보를 모두 조사하여 자연수가 되는 값이 $x=5$와 $x=8$뿐임을 밝히고 $\\overline{\\mathrm{DE}}=12$, $40$을 확인한다.",
-            partial: "($1$점) 일부 후보만 조사하거나 해를 하나만 찾는다.",
-            alternative:
-              "표로 각 $x$의 $\\overline{\\mathrm{DE}}$ 값을 제시해도 인정한다.",
-            error: "$x=5$를 찾고 조사를 멈춰 $x=8$을 빠뜨린다.",
+            full: "$2\\le x\\le 9$의 후보마다 $\\overline{\\mathrm{DE}}$를 구해 $x=5$, $x=8$만 자연수임을 밝히고 나머지를 탈락시킨다.",
+            partial: "일부 후보만 조사하거나 답만 확인하고 나머지의 탈락 이유를 쓰지 않는다.",
+            alternative: "표를 만들어 후보마다 $\\overline{\\mathrm{BD}}$, $\\overline{\\mathrm{BE}}$, $\\overline{\\mathrm{DE}}$를 정리해도 인정한다.",
+            error: "분수를 약분하지 않고 판단하거나 $x=10$ 이상을 후보에 넣는다.",
           },
         ],
       },
@@ -201,39 +177,30 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
         answer: ["4"],
         branch: "조건을 만족하는 경우 1가지",
         steps: [
-          "삼각형이 만들어지려면 두 변의 길이의 차가 나머지 한 변보다 작고 합이 나머지 한 변보다 커야 한다. $\\overline{\\mathrm{AB}}=8$, $\\overline{\\mathrm{BC}}=6$이므로 $2<x<14$이다.",
-          "내각의 이등분선은 대변을 두 변의 길이의 비로 나누므로 $\\overline{\\mathrm{BD}}:\\overline{\\mathrm{DC}}=8:x$이고, 외각의 이등분선은 대변의 연장선을 밖에서 같은 비로 나누므로 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{EC}}=8:x$이다. $x=8$이면 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AC}}$여서 외각의 이등분선이 $\\overline{\\mathrm{BC}}$와 평행하므로 점 $\\mathrm{E}$가 존재하지 않는다. $x>8$이면 $\\overline{\\mathrm{BE}}<\\overline{\\mathrm{EC}}$이므로 점 $\\mathrm{E}$는 점 $\\mathrm{B}$ 쪽 연장선 위에 놓여 $\\overline{\\mathrm{DE}}$가 점 $\\mathrm{B}$를 지나고 점 $\\mathrm{C}$를 지나지 않는다. 따라서 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 있으려면 $x<8$이어야 하며, $2<x<8$에서 자연수 후보는 $3$, $4$, $5$, $6$, $7$이다. $x=7$은 $x<8$을 만족하므로 포함된다.",
-          "$\\overline{\\mathrm{DC}}=\\frac{6x}{8+x}$이다. 점 $\\mathrm{E}$는 점 $\\mathrm{C}$ 너머에 있으므로 $\\overline{\\mathrm{BE}}=\\overline{\\mathrm{EC}}+6$이고, 비례식 $(\\overline{\\mathrm{EC}}+6):\\overline{\\mathrm{EC}}=8:x$에서 $\\overline{\\mathrm{EC}}=\\frac{6x}{8-x}$를 얻는다. 따라서 $\\overline{\\mathrm{DE}}=\\overline{\\mathrm{DC}}+\\overline{\\mathrm{CE}}=\\frac{6x}{8+x}+\\frac{6x}{8-x}=\\frac{96x}{64-x^2}$이다.",
-          "후보를 하나씩 계산한다. $x=3$이면 $\\overline{\\mathrm{DE}}=\\frac{288}{55}$이고 $55$는 $288$의 약수가 아니므로 탈락한다. $x=4$이면 $\\overline{\\mathrm{DE}}=\\frac{384}{48}=8$로 자연수이므로 남는다. $x=5$이면 $\\overline{\\mathrm{DE}}=\\frac{480}{39}=\\frac{160}{13}$이고 $160$이 $13$의 배수가 아니므로 탈락한다. $x=6$이면 $\\overline{\\mathrm{DE}}=\\frac{576}{28}=\\frac{144}{7}$이고 $144$가 $7$의 배수가 아니므로 탈락한다. $x=7$이면 $\\overline{\\mathrm{DE}}=\\frac{672}{15}=\\frac{224}{5}$이고 $224$가 $5$의 배수가 아니므로 탈락한다.",
-          "검산한다. $x=4$일 때 $\\overline{\\mathrm{AC}}=4$이고 $2<4<8$이므로 삼각형이 되고 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 있다. $\\overline{\\mathrm{DC}}=\\frac{24}{12}=2$, $\\overline{\\mathrm{CE}}=\\frac{24}{4}=6$이므로 $\\overline{\\mathrm{DE}}=2+6=8$이다. 따라서 구하는 $x$의 값은 $4$뿐이다.",
+          "삼각형이 만들어지려면 한 변의 길이가 나머지 두 변의 길이의 차보다 크고 합보다 작아야 하므로 $8-6<x<8+6$, 곧 $2<x<14$이다. 또 내각의 이등분선의 성질에서 $\\overline{\\mathrm{BD}}:\\overline{\\mathrm{DC}}=\\overline{\\mathrm{AB}}:\\overline{\\mathrm{AC}}=8:x$이므로 $\\overline{\\mathrm{BD}}=\\frac{8}{8+x}\\times6=\\frac{48}{8+x}$이고, 점 $\\mathrm{D}$는 변 $\\mathrm{BC}$ 위에 있다.",
+          "점 $\\mathrm{C}$를 지나 직선 $\\mathrm{AE}$와 평행한 직선이 변 $\\mathrm{AB}$와 만나는 점을 $\\mathrm{F}$라 하면, 외각을 이등분한 두 각은 크기가 같고 평행선에서 그 두 각은 각각 $\\angle\\mathrm{AFC}$(동위각), $\\angle\\mathrm{ACF}$(엇각)와 같으므로 $\\angle\\mathrm{AFC}=\\angle\\mathrm{ACF}$이고 $\\overline{\\mathrm{AF}}=\\overline{\\mathrm{AC}}=x$이다. 평행선 사이의 선분의 길이의 비에 의해 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BA}}:\\overline{\\mathrm{FA}}=8:x$이다. $x=8$이면 이등변삼각형이 되어 외각의 이등분선이 직선 $\\mathrm{BC}$와 평행하므로 점 $\\mathrm{E}$가 없다.",
+          "$x<8$이면 $\\overline{\\mathrm{CE}}<\\overline{\\mathrm{BE}}$이므로 점 $\\mathrm{E}$는 점 $\\mathrm{B}$보다 점 $\\mathrm{C}$에 가까운 쪽, 곧 점 $\\mathrm{C}$ 너머의 연장선 위에 있고, 점 $\\mathrm{D}$가 변 $\\mathrm{BC}$ 위에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있다. $x>8$이면 $\\overline{\\mathrm{BE}}<\\overline{\\mathrm{CE}}$이어서 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 너머에 있으므로 점 $\\mathrm{C}$는 $\\overline{\\mathrm{DE}}$ 위에 있지 않다. 따라서 조건 (가)에서 $3\\le x\\le 7$이고, 이때 $\\overline{\\mathrm{CE}}=\\overline{\\mathrm{BE}}-6$을 $\\overline{\\mathrm{BE}}:(\\overline{\\mathrm{BE}}-6)=8:x$에 넣으면 $x\\times\\overline{\\mathrm{BE}}=8\\times\\overline{\\mathrm{BE}}-48$, 곧 $\\overline{\\mathrm{BE}}=\\frac{48}{8-x}$이다.",
+          "$\\overline{\\mathrm{DE}}=\\overline{\\mathrm{BE}}-\\overline{\\mathrm{BD}}=\\frac{48}{8-x}-\\frac{48}{8+x}$이므로 후보를 차례로 넣으면 $x=3$일 때 $\\frac{48}{5}-\\frac{48}{11}=\\frac{288}{55}$, $x=4$일 때 $12-4=8$, $x=5$일 때 $16-\\frac{48}{13}=\\frac{160}{13}$, $x=6$일 때 $24-\\frac{24}{7}=\\frac{144}{7}$, $x=7$일 때 $48-\\frac{16}{5}=\\frac{224}{5}$이다. $x=3,5,6,7$일 때는 기약분수의 분모가 $1$이 아니어서 자연수가 아니므로 탈락한다.",
+          "$x=4$이면 $\\overline{\\mathrm{BD}}=4$, $\\overline{\\mathrm{BE}}=12$이므로 $\\overline{\\mathrm{DE}}=8$로 자연수이다. 이 $x$의 값은 $3$ 이상 $7$ 이하라서 조건 (가)도 만족한다. 따라서 구하는 $x$의 값은 $4$뿐이다.",
         ],
         methods: [
           {
-            full: "($2$점) 삼각형 조건 $2<x<14$를 구하고, 점 $\\mathrm{E}$의 존재 조건 $x\\neq8$과 점 $\\mathrm{C}$가 $\\overline{\\mathrm{DE}}$ 위에 놓이는 조건 $x<8$을 이유와 함께 써서 후보 $3$부터 $7$을 얻는다.",
-            partial:
-              "($1$점) 삼각형 조건 또는 $x<8$ 중 하나만 맞게 쓰거나, 범위는 맞으나 $x=8$ 제외 및 점 $\\mathrm{E}$의 위치 이유가 없다.",
-            alternative:
-              "$x>8$이면 점 $\\mathrm{E}$가 점 $\\mathrm{B}$ 쪽에 놓인다는 것을 비 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{EC}}=8:x$로 설명해도 인정한다.",
-            error:
-              "$2<x<14$만으로 후보를 정하거나, $x=7$ 등 끝값을 빠뜨리거나, 점 $\\mathrm{E}$가 항상 점 $\\mathrm{C}$ 쪽에 있다고 가정한다.",
+            full: "삼각형의 조건 $2<x<14$을 구하고, $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{CE}}=8:x$에서 $x<8$일 때만 점 $\\mathrm{E}$가 점 $\\mathrm{C}$ 너머에 있음을 근거로 $3\\le x\\le 7$를 얻는다.",
+            partial: "삼각형의 조건과 $x<8$ 중 하나만 옳게 쓰거나, 점 $\\mathrm{E}$의 위치를 까닭 없이 단정한다.",
+            alternative: "$x=8$, $x>8$, $x<8$으로 나누어 점 $\\mathrm{E}$의 위치를 그림으로 비교해도 근거가 드러나면 인정한다.",
+            error: "$x=8$에서도 점 $\\mathrm{E}$가 있다고 하거나, $x>8$인 경우도 후보에 넣는다.",
           },
           {
-            full: "($2$점) 내각과 외각의 이등분선의 비례 관계로 $\\overline{\\mathrm{DC}}=\\frac{6x}{8+x}$, $\\overline{\\mathrm{CE}}=\\frac{6x}{8-x}$를 구하고 $\\overline{\\mathrm{DE}}=\\frac{96x}{64-x^2}$로 정리한다.",
-            partial:
-              "($1$점) 두 비례식은 세웠으나 $\\overline{\\mathrm{CE}}$ 또는 합의 계산에서 오류가 있다.",
-            alternative:
-              "$\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$를 각각 구한 뒤 $\\overline{\\mathrm{BE}}-\\overline{\\mathrm{BD}}$로 $\\overline{\\mathrm{DE}}$를 구해도 인정한다.",
-            error:
-              "$\\overline{\\mathrm{BE}}=\\overline{\\mathrm{EC}}-6$으로 놓아 부호를 틀리거나, 외각의 이등분선에 내분 공식을 적용한다.",
+            full: "내각의 이등분선에서 $\\overline{\\mathrm{BD}}=\\frac{48}{8+x}$, 외각의 이등분선의 비(평행선 보조선으로 근거를 밝힘)에서 $\\overline{\\mathrm{BE}}=\\frac{48}{8-x}$을 구한다.",
+            partial: "$\\overline{\\mathrm{BD}}$와 $\\overline{\\mathrm{BE}}$ 중 하나만 옳게 구하거나, 외각의 이등분선의 비를 근거 없이 쓴다.",
+            alternative: "$\\overline{\\mathrm{DC}}=\\frac{6x}{8+x}$, $\\overline{\\mathrm{CE}}=\\frac{6x}{8-x}$을 구해 더하는 풀이도 인정한다.",
+            error: "외각의 이등분선의 비를 $\\overline{\\mathrm{BE}}:\\overline{\\mathrm{BC}}=8:x$로 쓴다.",
           },
           {
-            full: "($2$점) 후보 $3$, $4$, $5$, $6$, $7$을 모두 계산하여 $x=4$만 $\\overline{\\mathrm{DE}}=8$로 자연수이고 나머지는 분수가 되어 탈락함을 보인다.",
-            partial:
-              "($1$점) 후보 중 일부만 검사했거나, 탈락 이유 없이 값만 나열했다.",
-            alternative:
-              "$96x$가 $64-x^2$의 배수인지 약분하여 판정하는 풀이도 모든 후보를 다루면 인정한다.",
-            error:
-              "$x=4$만 대입하고 다른 후보를 검사하지 않거나, $\\frac{160}{13}$ 등을 자연수로 잘못 판단한다.",
+            full: "$3\\le x\\le 7$의 후보마다 $\\overline{\\mathrm{DE}}$를 구해 $x=4$만 자연수임을 밝히고 나머지를 탈락시킨다.",
+            partial: "일부 후보만 조사하거나 답만 확인하고 나머지의 탈락 이유를 쓰지 않는다.",
+            alternative: "표를 만들어 후보마다 $\\overline{\\mathrm{BD}}$, $\\overline{\\mathrm{BE}}$, $\\overline{\\mathrm{DE}}$를 정리해도 인정한다.",
+            error: "분수를 약분하지 않고 판단하거나 $x=8$ 이상을 후보에 넣는다.",
           },
         ],
       },
@@ -244,12 +211,13 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
     grade: "중2",
     section: "평행선 사이의 선분의 길이의 비",
     difficulty: "심화상",
+    normalizePointTags: true,
     title: "등분점 평행선의 길이가 모두 자연수가 되도록 아랫변 역복원",
     insight:
       "아랫변의 길이를 직접 주지 않고, 등분점을 지나는 모든 평행선의 길이가 자연수라는 조건 (가)에서 아랫변과 윗변의 차가 $n$의 배수임을 먼저 복원해야 한다. 그 뒤 특정 평행선의 길이가 $r$의 배수라는 조건 (나)와 길이 상한 조건 (다)를 결합해 가능한 값을 빠짐없이 찾아야 한다. 값이 하나가 아니므로 후보의 완전성도 확인해야 한다.",
     prerequisites: ["m1-01-04-c2", "m1-03-06-c4"],
     template:
-      "사다리꼴 $\\mathrm{ABCD}$에서 $\\overline{\\mathrm{AB}}\\parallel\\overline{\\mathrm{DC}}$이고 $\\overline{\\mathrm{AB}}=[[a]]$ cm, $\\overline{\\mathrm{DC}}$의 길이는 자연수이며 $\\overline{\\mathrm{AB}}$보다 길다. 변 $\\overline{\\mathrm{AD}}$를 $[[n]]$등분한 점 중 양 끝점을 제외한 점을 $\\mathrm{A}$에서 가까운 순서로 $\\mathrm{P}_1,\\mathrm{P}_2,\\cdots,\\mathrm{P}_{[[n]]-1}$이라 하고, 각 $\\mathrm{P}_k$를 지나 $\\overline{\\mathrm{AB}}$와 평행한 직선이 변 $\\overline{\\mathrm{BC}}$와 만나는 점을 $\\mathrm{Q}_k$라 한다. 다음 조건 (가), (나), (다)를 모두 만족할 때, $\\overline{\\mathrm{DC}}$의 길이로 가능한 값(cm)을 모두 구하시오. (가) 모든 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}$의 길이가 자연수이다. (나) $\\overline{\\mathrm{P}_{[[p]]}\\mathrm{Q}_{[[p]]}}$의 길이가 $[[r]]$의 배수이다. (다) $\\overline{\\mathrm{DC}}$의 길이는 $[[m]]$ cm 이하이다. 답의 근거도 함께 쓰시오.",
+      "사다리꼴 $\\mathrm{ABCD}$에서 $\\overline{\\mathrm{AB}}\\parallel\\overline{\\mathrm{DC}}$이고 $\\overline{\\mathrm{AB}}=[[a]]$ cm, $\\overline{\\mathrm{DC}}$의 길이는 자연수이며 $\\overline{\\mathrm{AB}}$보다 길다. 변 $\\mathrm{AD}$를 $[[n]]$등분하는 점을 $\\mathrm{A}$에서 가까운 것부터 차례로 $\\mathrm{P}_1$, $\\mathrm{P}_2$, $\\cdots$라 하고(점 $\\mathrm{P}_k$의 $k$는 $[[n]]$보다 작은 자연수), 각 $\\mathrm{P}_k$를 지나 $\\overline{\\mathrm{AB}}$와 평행한 직선이 변 $\\mathrm{BC}$와 만나는 점을 $\\mathrm{Q}_k$라 한다. 다음 조건 (가), (나), (다)를 모두 만족할 때, $\\overline{\\mathrm{DC}}$의 길이로 가능한 값(cm)을 모두 구하시오. (가) 모든 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}$의 길이가 자연수이다. (나) $\\overline{\\mathrm{P}_{[[p]]}\\mathrm{Q}_{[[p]]}}$의 길이가 $[[r]]$의 배수이다. (다) $\\overline{\\mathrm{DC}}$의 길이는 $[[m]]$ cm 이하이다. 답의 근거도 함께 쓰시오.",
     parameters: ["a", "n", "p", "r", "m"],
     domains: [{ name: "x", low: ["int", "1"], high: ["int", "200"] }],
     conditions: [
@@ -442,8 +410,8 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
         answer: ["12", "42", "72"],
         branch: "조건을 만족하는 경우 3가지",
         steps: [
-          "$\\overline{\\mathrm{AD}}$를 $6$등분했으므로 $\\overline{\\mathrm{AP}_k}:\\overline{\\mathrm{AD}}=k:6$이다. 점 $\\mathrm{A}$를 지나 $\\overline{\\mathrm{DC}}$와 평행한 직선과 $\\overline{\\mathrm{BC}}$ 방향의 평행선을 이용하면 평행선 사이의 선분의 길이의 비에 의해 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}$는 $\\overline{\\mathrm{AB}}$에서 $\\overline{\\mathrm{DC}}$로 일정하게 변하는 값이 된다. $\\overline{\\mathrm{DC}}=x$ cm로 두면 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}=6+\\dfrac{k(x-6)}{6}$이다.",
-          "조건 (가)에서 $k=1$일 때 $\\dfrac{x-6}{6}$이 자연수 또는 $0$ 이상의 정수여야 한다. $x$가 $6$보다 큰 자연수이므로 $x-6=6t$인 자연수 $t$가 존재하고 $x=6+6t$이다. 반대로 이 형태이면 모든 $k$에서 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}=6+kt$가 자연수이므로 (가)는 이 형태와 같은 조건이다.",
+          "점 $\\mathrm{A}$를 지나 $\\overline{\\mathrm{BC}}$와 평행한 직선이 $\\overline{\\mathrm{DC}}$와 만나는 점을 $\\mathrm{E}$라 하면 사각형 $\\mathrm{ABCE}$는 평행사변형이므로 $\\overline{\\mathrm{EC}}=6$이고, $\\overline{\\mathrm{DC}}=x$ cm로 두면 $\\overline{\\mathrm{DE}}=x-6$이다. $\\overline{\\mathrm{AD}}$를 $6$등분했으므로 $\\overline{\\mathrm{AP}_k}:\\overline{\\mathrm{AD}}=k:6$이고, 삼각형 $\\mathrm{ADE}$에서 평행선 사이의 선분의 길이의 비를 이용하면 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}$ 중 삼각형 안에 있는 부분의 길이는 $\\overline{\\mathrm{DE}}$의 $\\dfrac{k}{6}$배이고, 나머지 부분은 $\\overline{\\mathrm{AB}}=6$과 같다. 따라서 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}=6+\\dfrac{k(x-6)}{6}$이다.",
+          "$k=1$일 때 $\\overline{\\mathrm{P}_1\\mathrm{Q}_1}=6+\\dfrac{x-6}{6}$이 자연수이려면 $x-6$이 $6$의 배수여야 한다. $x>6$이므로 자연수 $t$를 써서 $x=6+6t$로 둘 수 있고, 이때 $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}=6+kt$이므로 $k=2,3,4,5$에서도 모두 자연수이다. 따라서 조건 (가)는 $x=6+6t$인 자연수 $t$와 같은 뜻이다.",
           "조건 (다)에서 $6+6t\\le 90$이므로 $t\\le 14$이다. 등호 $x=90$이 포함되므로 $t=14$까지 후보에 넣는다. 따라서 $t$의 후보는 $1$부터 $14$까지의 자연수이고 $\\overline{\\mathrm{DC}}$의 후보는 $12,18,24,\\cdots,90$이다.",
           "조건 (나)에서 $\\overline{\\mathrm{P}_4\\mathrm{Q}_4}=6+4t$이다. $t=1,2,\\cdots,14$에 대한 값은 차례로 $10,14,18,22,26,30,34,38,42,46,50,54,58,62$이다. 이 중 $5$의 배수는 $t=1$일 때 $10$, $t=6$일 때 $30$, $t=11$일 때 $50$뿐이다. 나머지 $t$는 일의 자리가 $0$ 또는 $5$가 아니므로 탈락한다. $t=14$일 때 $\\overline{\\mathrm{DC}}=90$이지만 $62$는 $5$의 배수가 아니므로 탈락한다.",
           "검산하면 $t=1,6,11$에서 $\\overline{\\mathrm{DC}}=12,42,72$이고 모두 $6$보다 크며 $90$ 이하인 자연수이다. $\\overline{\\mathrm{P}_k\\mathrm{Q}_k}=6+kt$는 자연수이고 $\\overline{\\mathrm{P}_4\\mathrm{Q}_4}$는 각각 $10,30,50$이어서 모두 $5$의 배수이다. 따라서 가능한 $\\overline{\\mathrm{DC}}$의 길이는 $12$ cm, $42$ cm, $72$ cm이다.",
