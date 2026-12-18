@@ -148,7 +148,29 @@ def _leader(text_svg, target, bend):
     return "".join(out)
 
 
-def _solid_marks(spec, anchors):
+def _below_rims(x, y, text, rims):
+    """값 글(가운데 x, y)이 밑면 앞 테를 끊으면 테 아래로 내린 y — 아니면 그대로.
+
+    엔진 11차(2026-12-19, b0045 J20802-A30): 납작한 밑면은 반지름과 앞 테 사이가 글 높이보다 좁아
+    값이 테 위에 앉아 테를 끊었다(바탕색 테로 끊어도 게이트는 닿음으로 잰다). 그때만 테 밖으로."""
+    from elementary import _text_bboxes
+    box = _text_bboxes(_label(x, y, text, size=MEASURE_FS))[0]
+    x0, x1 = box[0] - 1.0, box[2] + 1.0
+    half = 0.4 * MEASURE_FS
+    for rim in rims:
+        if not rim.r:
+            continue
+        lo, hi = max(x0, -rim.r), min(x1, rim.r)
+        if lo >= hi:
+            continue
+        xs = [lo + (hi - lo) * i / 12 for i in range(13)]
+        fronts = [rim.y + rim.r * rim.ratio * math.sqrt(max(0.0, 1 - (v / rim.r) ** 2)) for v in xs]
+        if any(y - half - 1.5 <= f <= y + half + 1.5 for f in fronts):
+            y = max(fronts) + half + 3.0
+    return y
+
+
+def _solid_marks(spec, anchors, rims=()):
     """`lines` · `measures` — 입체의 이름 붙은 점 사이 선과 원본 꼴 치수."""
     parts = []
     for i, line in enumerate(_tape_list(spec.get("lines", []), "lines", 0, 6)):
@@ -181,6 +203,8 @@ def _solid_marks(spec, anchors):
             reach = (box[2] - box[0]) / 2 * abs(normal[0]) + (box[3] - box[1]) / 2 * abs(normal[1]) + 2.0
             lift = max(0.0, reach - bow)
             x, y = middle[0] + normal[0] * lift, middle[1] + normal[1] * lift
+            if rims:
+                y = _below_rims(x, y, m["text"], rims)
             labels.append(_halo(_label(x, y, m["text"], size=MEASURE_FS)))
         elif how == "leader":
             at = m.get("leaderAt")
@@ -304,6 +328,23 @@ def _hatch_faces(spec, allowed):
 
 
 def _point_label(at, text, toward, gap=11.0):
+    if isinstance(text, dict):
+        # 엔진 11차(2026-12-19, b0045 J20601-A47 · J20801-A61): 이름 간격이 고정이라 이름이 점 · 모선 · 직각
+        # 표지에 닿던 것 — 객체꼴 {label, offset:[dx, dy], dot} 로 이름 가운데 자리와 점 찍기를 고른다.
+        _tape_object(text, "point label", {"label"}, {"offset", "dot"})
+        if not _vessel_label(text["label"]):
+            raise ValueError("Point labels must be one-line labels.")
+        off = text.get("offset")
+        if off is None:
+            ln = math.hypot(*toward) or 1.0
+            off = [toward[0] / ln * gap, toward[1] / ln * gap]
+        elif (not isinstance(off, list) or len(off) != 2
+                or not all(_vessel_in_range(v, -60, 60) for v in off) or math.hypot(*off) < 6):
+            raise ValueError("point label offset is [dx, dy] in px (−60…60, at least 6 from the point).")
+        dot = text.get("dot", True)
+        if not isinstance(dot, bool):
+            raise ValueError("point label dot is true or false.")
+        return (_dot(*at) if dot else "") + _label(at[0] + off[0], at[1] + off[1], text["label"])
     if not _vessel_label(text):
         raise ValueError("Point labels must be one-line labels.")
     ln = math.hypot(*toward) or 1.0
@@ -557,7 +598,7 @@ def _round(spec, u):
             anchors = {"apex": (0, top), "center": (0, 0), "rim": lower.point}
         else:
             anchors = {"topCenter": (0, upper.y), "bottomCenter": (0, 0), "top": upper.point, "bottom": lower.point}
-        parts.append(_solid_marks(spec, anchors))
+        parts.append(_solid_marks(spec, anchors, (lower,) if polar else ()))
     return "".join(parts)
 
 
@@ -709,10 +750,21 @@ def _ball(spec, u):
         if side == "right":
             # 엔진 10차(2026-12-19, J20706-A46): 점 오른쪽 — 적도 앞 호에서 떨어진 자리(원본 꼴).
             # 세로는 적도 앞뒤 호 사이 한가운데(중심 줄) · 작은 구에서 호에 닿을 만큼 좁으면 구 바탕색 테가 끊는다.
-            label = _text(5, -R + 1, spec["centerLabel"], size=13, weight="400", anchor="start")
-            paper = PAINTS.get(spec.get("fill", "none"), "#ffffff")
-            label = label.replace("<text ", f'<text paint-order="stroke" stroke="{paper}" stroke-width="3" '
-                                  'stroke-linejoin="round" ', 1)
+            y, lifted = -R + 1, False
+            # 엔진 11차(2026-12-19, b0045 J20706-A46): 적도 타원(세로 R·0.15)은 13px 이름보다 낮아
+            # 이름이 앞 호에 닿았다(테로 끊어도 게이트는 닿음). 사이에 안 들면 뒤 호 위로 올린다.
+            equator = [sec for sec in spec.get("sections", []) if isinstance(sec, dict)
+                       and math.isclose(float(sec.get("at", -1)), r, abs_tol=1e-9)]
+            if equator:
+                ry = R * ROUND_RATIO * math.sqrt(max(0.0, 1 - (5 / R) ** 2))
+                if 0.4 * 13 + 2.5 > ry - 1:
+                    y, lifted = -R - ry - 2.5 - 0.42 * 13, True
+            label = _text(5, y, spec["centerLabel"], size=13, weight="400", anchor="start")
+            if not lifted:
+                # 올린 이름은 선과 떨어져 테가 필요 없다 — 회색 구 위 테는 게이트가 «다른 잉크»로 잰다.
+                paper = PAINTS.get(spec.get("fill", "none"), "#ffffff")
+                label = label.replace("<text ", f'<text paint-order="stroke" stroke="{paper}" stroke-width="3" '
+                                      'stroke-linejoin="round" ', 1)
         if hatched:
             # 빗금 위에 앉는 글 — 종이색 테로 빗금을 끊는다(자리는 그대로, 리드 2026-12-09).
             label = label.replace("<text ", '<text paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" ', 1)

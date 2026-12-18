@@ -498,6 +498,10 @@ class DimensionMark:
     tick_count: int = 1
     #: 선 꼴 — "dash"(종전) · "dot"(원본 꼴: 가는 둥근 점 · 끝이 꼭짓점에 닿음 · 값은 곡선 위).
     stroke: str = "dash"
+    #: 엔진 11차(2026-12-19) — 휨 꼭대기를 현을 따라 민다(−0.4~0.4, 현 길이 비 · 양수 = p2 쪽).
+    #: 0 이면 종전(대칭). 꼭대기를 p1 쪽으로 밀면 p2 쪽 팔은 현에 붙어 나가 이웃 변(좁은 쐐기의
+    #: 다른 변)에서 떨어진다 — J20602-A38 의 DC · J20705-A46 의 GC.
+    lean: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -1874,7 +1878,8 @@ class FigureScene:
                       bow: Number | None = None,
                       label_at: Any = None,
                       ticks: int | None = None,
-                      stroke: str | None = None) -> "FigureScene":
+                      stroke: str | None = None,
+                      lean: Number | None = None) -> "FigureScene":
         """Attach a collision-aware curved dashed length mark.
 
         ``side='auto'`` evaluates both normals and several increasing offsets,
@@ -1955,13 +1960,23 @@ class FigureScene:
                 # 원본 꼴은 꼭짓점에서 꼭짓점까지 — 띄움을 주면 길이가 거짓말을 한다.
                 raise GeometryValidationError(
                     f"{what}: stroke 'dot' reaches both endpoints; inset must be 0")
+        lean_value = 0.0
+        if lean is not None:
+            if isinstance(lean, bool) or not isinstance(lean, (int, float)):
+                raise GeometryValidationError(f"{what}.lean must be a number")
+            lean_value = _finite(lean, f"{what}.lean")
+            if not -0.4 <= lean_value <= 0.4:
+                raise GeometryValidationError(f"{what}.lean must be -0.4~0.4")
+            if tick and lean_value:
+                raise GeometryValidationError(f"{what}.lean cannot be used with a tick")
         self.dimensions[dimension_name] = DimensionMark(
             dimension_name, _name(p1, "dimension endpoint"),
             _name(p2, "dimension endpoint"), label,
             normalized_side,
             None if chosen_offset is None else float(chosen_offset),
             float(inset), None if font_size is None else float(font_size), tick,
-            cross_value, bow_value, label_at_value, tick_count, stroke_value)
+            cross_value, bow_value, label_at_value, tick_count, stroke_value,
+            lean_value)
         return self
 
     def add_point_label(self, point: str, text: str | None = None,
@@ -3466,8 +3481,8 @@ class FigureScene:
                         continue
                     control = Point(
                         f"{dimension.name}:control",
-                        midpoint_x + nx * sign * 2.0 * offset,
-                        midpoint_y + ny * sign * 2.0 * offset,
+                        midpoint_x + nx * sign * 2.0 * offset + ux * dimension.lean * length,
+                        midpoint_y + ny * sign * 2.0 * offset + uy * dimension.lean * length,
                     )
                     samples = _quadratic_samples(dimension.name, start, control, end)
                     full_samples = samples
@@ -4835,7 +4850,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 raise FigureSpecError(f"dimensions.{name} must be an object")
             _strict_keys(item, {"points", "p1", "p2", "label", "side",
                                 "offset", "curvature", "inset", "font_size", "tick",
-                                "cross", "bow", "label_at", "ticks", "stroke"},
+                                "cross", "bow", "label_at", "ticks", "stroke",
+                                "lean"},
                          f"dimensions.{name}")
             if "label" not in item and "tick" not in item and "ticks" not in item:
                 raise FigureSpecError(f"dimensions.{name} requires label or tick")
@@ -4870,7 +4886,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 tick=item.get("tick", False),
                 cross=item.get("cross"), bow=item.get("bow"),
                 label_at=item.get("label_at"), ticks=item.get("ticks"),
-                stroke=item.get("stroke"))
+                stroke=item.get("stroke"), lean=item.get("lean"))
 
         for name, item in arc_records:
             if not isinstance(item, Mapping):
