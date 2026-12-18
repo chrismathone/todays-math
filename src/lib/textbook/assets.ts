@@ -110,6 +110,8 @@ export function assertSafeSvg(
     "data-region",
     "data-figure-emphasis",
     "data-figure-tone",
+    // v2 변 이음 조각(2026-12-18) — 도형 표지를 세는 자리가 빼고 센다.
+    "data-figure-role",
   ]);
   const glyphIds = new Set<string>();
   const references: string[] = [];
@@ -214,6 +216,11 @@ export function assertSafeSvg(
         )
       )
         throw new Error("Unsupported SVG figure tone");
+      if (
+        key === "data-figure-role" &&
+        !(value === "corner-join" && name === "path")
+      )
+        throw new Error("Unsupported SVG figure role");
       if (
         key === "letter-spacing" &&
         (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:px)?$/.test(value) ||

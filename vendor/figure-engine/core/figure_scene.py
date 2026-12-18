@@ -632,6 +632,11 @@ def _validate_dash(value: Any, what: str) -> None:
             "positive length")
 
 
+#: 바깥 모서리 이음의 miter 상한 — 꼭짓점에서 꼭지까지가 반 굵기의 이 배를 넘으면
+#: (안쪽 각 약 29° 미만) 둥근 이음.  SVG 기본 stroke-miterlimit 4 와 같은 비.
+_CORNER_MITER_LIMIT = 4.0
+
+
 def _fmt(value: float) -> str:
     if abs(value) < 0.0000005:
         value = 0.0
@@ -2414,6 +2419,101 @@ class FigureScene:
     def _segment_width(self, segment: Segment) -> float:
         return self.style.segment_width if segment.stroke_width is None else segment.stroke_width
 
+    def _corner_join_fragments(self, tx: float, ty: float) -> list[str]:
+        """이어진 변의 바깥 모서리 이음(2026-12-18 원장님 «모서리 홈»).
+
+        변은 끝이 butt 인 ``<line>`` 하나씩이라, 두 변이 한 꼭짓점에서 만나면
+        바깥 모서리에 반 굵기만큼 홈이 난다.  선분은 그대로 두고(끝점 · 길이 ·
+        다른 도구의 ``<line>`` 읽기가 안 바뀐다) 꼭짓점마다 **바깥 쪽 틈**만
+        miter 꼴 조각으로 메운다.  miter 가 굵기 반의 ``_CORNER_MITER_LIMIT`` 배를
+        넘는 뾰족한 각은 꼭지가 튀지 않게 둥근 이음(반지름 = 반 굵기)으로 바꾼다.
+
+        조각을 다는 곳 — 같은 색 · 실선 · 그 끝에 화살촉 없는 변이 둘 이상
+        끝나는 꼭짓점에서, 방향을 돌려 세웠을 때 180° 를 넘는 틈(바깥)을
+        감싸는 두 변.  180° 이하 틈은 butt 끝끼리 겹쳐 홈이 없다.  한 직선을
+        이루는 두 변(틈 = 180°)과 외톨이 끝은 건드리지 않는다.
+
+        출력은 색마다 ``<path>`` 하나 — ``<svg>`` 바로 아래, 문서 **맨 끝**에 둔다.
+        경로는 암묵 lineto(``M x y x y … Z``)와 호(``A``)로만 쓴다.  지면 · 채택
+        검사가 «첫 ``<path>``» · «``svg > g > path`` = 직각 표지» · «채운
+        ``<circle>`` = 점» · «``M … L … L …`` = 꺾인 표지»로 읽으므로 그 어느
+        것과도 섞이지 않게 하려는 것이다.
+        """
+
+        ends: dict[tuple[float, float], list[tuple[float, float, float, str]]] = {}
+        for segment in self.segments.values():
+            if segment.dashed:
+                continue
+            a, b = self.points[segment.p1], self.points[segment.p2]
+            length = math.hypot(b.x - a.x, b.y - a.y)
+            if length <= 1e-9:
+                continue
+            paint, _ = _emphasis_paint(segment.emphasis, self.style.stroke)
+            half = self._segment_width(segment) / 2.0
+            arrow = self.segment_arrows.get(segment.name)
+            for vertex, other, end in ((a, b, "start"), (b, a, "end")):
+                if arrow in (end, "both"):
+                    continue
+                key = (round(vertex.x, 6), round(vertex.y, 6))
+                angle = math.atan2(other.y - vertex.y, other.x - vertex.x)
+                ends.setdefault(key, []).append((angle, half, length, paint))
+
+        by_paint: dict[str, list[str]] = {}
+        for (vx, vy) in sorted(ends):
+            rays = sorted(ends[(vx, vy)])
+            if len(rays) < 2:
+                continue
+            for index, (a1, h1, l1, p1) in enumerate(rays):
+                a2, h2, l2, p2 = rays[(index + 1) % len(rays)]
+                gap = (a2 - a1) % (2.0 * math.pi)
+                if gap <= math.pi + 1e-6 or p1 != p2:
+                    continue
+                # 틈 a1 → a2(반시계)가 바깥이다.  두 변 사이 안쪽 각 θ = 2π − gap.
+                theta = 2.0 * math.pi - gap
+                if theta <= 1e-6:
+                    continue
+                u1 = (math.cos(a1), math.sin(a1))
+                u2 = (math.cos(a2), math.sin(a2))
+                # 바깥 법선: 변 1 은 틈 쪽(시계 반대 +90°), 변 2 는 −90°.
+                n1 = (-u1[1], u1[0])
+                n2 = (u2[1], -u2[0])
+                c1 = (vx + n1[0] * h1, vy + n1[1] * h1)
+                c2 = (vx + n2[0] * h2, vy + n2[1] * h2)
+                # 두 바깥 가장자리(c1 + t·u1, c2 + s·u2)의 만남 = miter 꼭지.
+                det = u1[0] * (-u2[1]) - u1[1] * (-u2[0])
+                tip = None
+                if abs(det) > 1e-12:
+                    rx, ry = c2[0] - c1[0], c2[1] - c1[1]
+                    t = (rx * (-u2[1]) - ry * (-u2[0])) / det
+                    tip = (c1[0] + t * u1[0], c1[1] + t * u1[1])
+                limit = _CORNER_MITER_LIMIT * max(h1, h2)
+                if tip is None or math.hypot(tip[0] - vx, tip[1] - vy) > limit:
+                    r = min(h1, h2)
+                    cx, cy = vx + tx, vy + ty
+                    # 원은 베지어 넷으로 — 호(``A``)는 각 표시로 읽힌다.
+                    k = 0.5523 * r
+                    q = ((r, 0.0), (0.0, r), (-r, 0.0), (0.0, -r), (r, 0.0))
+                    curve = [f'M {_fmt(cx + r)} {_fmt(cy)}']
+                    for (x0, y0), (x1, y1) in zip(q, q[1:]):
+                        curve.append(
+                            f'C {_fmt(cx + x0 - k * (y0 / r))} {_fmt(cy + y0 + k * (x0 / r))} '
+                            f'{_fmt(cx + x1 + k * (y1 / r))} {_fmt(cy + y1 - k * (x1 / r))} '
+                            f'{_fmt(cx + x1)} {_fmt(cy + y1)}')
+                    by_paint.setdefault(p1, []).append(" ".join(curve) + " Z")
+                    continue
+                # 조각은 두 변 안으로 반 굵기만큼 물려 둔다 — 맞닿기만 하면
+                # 래스터에서 이음매에 안티앨리어싱 실금이 남는다.
+                e1, e2 = min(h1, l1 / 2.0), min(h2, l2 / 2.0)
+                in1 = (vx + u1[0] * e1, vy + u1[1] * e1)
+                in2 = (vx + u2[0] * e2, vy + u2[1] * e2)
+                o1 = (c1[0] + u1[0] * e1, c1[1] + u1[1] * e1)
+                o2 = (c2[0] + u2[0] * e2, c2[1] + u2[1] * e2)
+                by_paint.setdefault(p1, []).append(
+                    'M ' + ' '.join(f'{_fmt(x + tx)} {_fmt(y + ty)}'
+                                    for x, y in (in1, o1, c1, tip, c2, o2, in2)) + ' Z')
+        return [f'<path d="{" ".join(by_paint[paint])}" fill="{paint}" stroke="none" data-figure-role="corner-join"/>'
+                for paint in sorted(by_paint)]
+
     def _segment_hits_label(self, segment: Segment, box: Box) -> bool:
         extra = (self._segment_width(segment) - self.style.segment_width) / 2.0
         return _segment_intersects_box(self.points[segment.p1], self.points[segment.p2],
@@ -3702,6 +3802,9 @@ class FigureScene:
         fills_group = (f'  <g>\n    ' + "\n    ".join(fills) + '\n  </g>\n'
                        if fills else "")
         main_body = "\n    ".join(main)
+        # 변 이음(2026-12-18) — 조각이 없으면 아무것도 안 붙어 옛 바이트 그대로.
+        joins_body = "".join(f"  {fragment}\n"
+                             for fragment in self._corner_join_fragments(tx, ty))
         marks_body = "\n    ".join(marks)
         labels_body = "\n    ".join(labels)
         svg = (
@@ -3711,6 +3814,7 @@ class FigureScene:
             f'  <g>\n    {main_body}\n  </g>\n'
             f'  <g>\n    {marks_body}\n  </g>\n'
             f'  <g>\n    {labels_body}\n  </g>\n'
+            f'{joins_body}'
             f'</svg>')
         # Public scene rendering is a security boundary too: callers may use
         # FigureScene directly rather than passing through figure_generator.

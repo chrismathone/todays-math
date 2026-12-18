@@ -134,7 +134,9 @@ catalog = {
         'segments accept either. points:raw is {x,y} or [x,y]; points:on_circle and '
         'points:intersection are constructed from other objects. Any point record may add '
         'dot:true to draw a visible filled dot there (printed dots on arcs, segments or alone) '
-        'without connecting it to anything. Leave style unset unless the original clearly differs.'
+        'without connecting it to anything. Joined solid segments of one color get filled outer '
+        'corners automatically (miter, round past ratio 4) — never add extra segments or dots to '
+        'patch a corner. Leave style unset unless the original clearly differs.'
     ),
     'v2_example': {
         'version': 2,

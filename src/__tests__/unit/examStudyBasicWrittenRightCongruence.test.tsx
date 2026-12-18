@@ -210,8 +210,11 @@ function checkRightSvg(svg: SVGSVGElement, panel: boolean) {
   }
   const vertex = (name: string) => points.get(name) ?? zero;
   const rightAngles = panel ? ["ACB", "BDA"] : ["PHO", "QKO"];
+  // 변 이음 조각(엔진 2026-12-18 «모서리 홈»)은 직각 표지가 아니다.
   const paths = [...svg.querySelectorAll("path")].filter(
-    (path) => !path.closest("[data-label]"),
+    (path) =>
+      !path.closest("[data-label]") &&
+      path.getAttribute("data-figure-role") !== "corner-join",
   );
   for (const [p, q, r] of rightAngles) {
     const u = subtract(vertex(p!), vertex(q!));
