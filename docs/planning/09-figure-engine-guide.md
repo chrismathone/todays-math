@@ -66,7 +66,7 @@ from core.figure_solid import View                  # 3D 사방투영
 평면도형·원 계열은 전부 여기서 해결된다. 스키마가 엄격해 잘못된 스펙은 **조용히 통과하지 않고 예외**가 난다.
 
 허용 최상위 키: `version`(=2) · `theme` · `canvas` · `background` · `style` ·
-`points` · `circles` · `segments` · `arcs` · `regions` · `angles` · `dimensions` · `labels` · `leaders`(지시 화살표 — 아래)
+`points` · `circles` · `segments` · `arcs` · `regions` · `angles` · `dimensions` · `labels` · `leaders`(지시 화살표 — 아래) · `frame`(틀 — 아래)
 
 **채색 축 (2026-08-23 신설)** — 색칠 넓이·끈 둘레 문항용:
 `regions`(선분·호 사슬로 닫힌 경계를 옅게 채움) · `arcs`(호 조각 스트로크) ·
@@ -104,6 +104,12 @@ svg = compile_figure_spec(spec).render_svg()
 점선 치수 곡선(`dimensions`)과 다른 것이다 — 모서리 옆에 나란히 긋는 곧은 치수에 쓴다.
 
 **변 이음(2026-12-18 원장님 «모서리 홈»)** — v2 엔진은 끝점을 나누는 같은 색 실선 변의 바깥 모서리에 채운 이음 조각(`figure_scene._corner_join_fragments`)을 덧그린다. 🔴 **이음은 꼭짓점 밖으로 반 굵기 H 를 넘지 않는다**(같은 날 — 예각 miter 끝이 꼭짓점 라벨 세리프에 닿아 스캔 다시 그리기에서 0em 닿음 다섯 장): 안쪽 각 90° 이상(직각 · 둔각)은 miter 를 **바깥 이등분선 위 H 에서 평평하게 자른다**(직각 꼭지 1.414H → H · 모서리가 각져 보인다), 90° 미만(예각)은 **순수 bevel**(두 butt 바깥 모서리 c1–c2 를 잇는 현 — 이음 잉크가 옛 두 선의 볼록 껍질 안이라 라벨 틈이 이음 전과 같다). 경계 `_CORNER_BEVEL_BELOW` = 90°(소수 반올림 직각을 위해 0.5° 여유): «H 에서 자른 끝이 옛 볼록 껍질 밖으로 나가기 시작하는 각»은 없다 — 이등분선 위 옛 잉크 끝은 현(H·sin(θ/2))이라 H 에서 자른 끝은 어느 각이든 그 밖이다. 90° 에서 그 차이는 0.29H(기본 라벨 약 0.017em)이고 60° 0.5H · 30° 0.74H 로 빨리 늘어, 리드 결정 «직각 · 둔각은 자름, 예각은 bevel» 을 그대로 90° 에 둔다. 둥근 이음은 없앴다. 변 `<line>` 의 끝점 · 길이는 그대로 · 외톨이 끝은 butt · 점선 · 화살촉 끝 · 색이 다른 변 · 180° 넘는 틈이 없는 갈래(한 직선 · 세 갈래)는 조각 없음. 출력은 색마다 `<path data-figure-role="corner-join">` 하나를 `<svg>` 바로 아래 **맨 끝**에(도형 표지를 세는 검사는 이 속성으로 뺀다 — 허용 목록은 `figure_quality.py` · `src/lib/textbook/assets.ts` · 꼴은 암묵 lineto 뿐 — `<circle>` · 곡선 · 호 `A` · `M … L … L …` 없음 — 첫 `<path>` · `svg > g > path` · 채운 원 = 점으로 읽는 검사와 안 섞인다). 요청문에 칸이 없다(끌 수 없음) — 시험 `scripts/figure/test_v2_corner_joins.py`. v1(`figure_svg.py`) · 초등 엔진은 그대로다.
+
+**그림 틀 `frame`(2026-12-19, 스캔 다시 그리기 8차)** — 기본 `"points"` 는 예전 그대로 모든 점을 틀에 넣는다. `"ink"` 를 주면 **그려지는 것만** 넣는다: 찍지 않는 점(그리지 않는 작도 원 `circles.draw:false` 의 중심 · 다른 점을 짓는 데만 쓴 보조점)은 틀을 키우지 않는다(J20901-A84 — 작도 호의 중심 일곱이 그림 밖 멀리 있어 틀이 텅 빈 채 컸다). 그 점을 지나는 선 · 호 · 라벨은 제 잉크로 틀에 든다. 🔴 기본값은 바꾸지 않았다 — 기본을 바꾸면 스캔 요청문 18장의 틀이 바뀐다(검수를 지난 바이트).
+
+**세 점 호 `arcs.*.through`(같은 날)** — `{"from": "A", "through": "m", "to": "B"}` 는 세 점을 지나는 원호를 엔진이 푼다. 호 끝이 **점 그 자체**라 «그리지 않는 원 + on_circle 끝점»처럼 끝점 각을 어림해 호 끝이 꼭짓점에서 떨어지는 일이 없다(J20901-A80). `circle` · `dir` 은 같이 주지 않는다(방향은 through 를 지나는 쪽) · 세 점이 한 직선이면 거절 · 중심은 숨은 보조점이라 `frame` 과 상관없이 틀에 안 든다 · `dash` · `stroke_width` · `tone` 은 그대로 받는다. 점 `through` 는 곡선 위 한 점(꼭대기 근처)을 원본에서 읽어 준다.
+
+**라벨의 쌓는 분수 · 벡터 화살표(같은 날)** — v2 라벨이 `\frac{a}{b}` · `\dfrac` · `\tfrac` 와 `\vec{a}` · `\overrightarrow{AB}` 를 받는다(종전에는 «모르는 명령»으로 거절). 지면 조판은 MathJax, 자리 잡기는 TS 가 잰 치수(높이 포함)를 쓴다 — 분수 라벨은 위아래로 높아 그만큼 선에서 떨어진다. 🔴 글줄 수식의 `\frac` 은 TeX 대로 **작은 분수**다 — 교과서처럼 본문 크기 분수는 `\dfrac`(HAL0203-A23 · HAL0212-A41). 화살표 `\vec` 은 TeX 의 짧은 화살표, 글자보다 긴 화살표는 `\overrightarrow{a}`(HGE0304-A21 원본 꼴). 점 이름 화살표는 `\overrightarrow{\mathrm{AB}}` — 명령이 든 라벨에는 «대문자는 정자체» 규칙이 안 걸린다(`labelTex.toTex`, 예전부터).
 
 가는 **굽은 지시 화살표**(«2x°» 에서 각 호를 가리키는 화살표)는 `"leaders": {"L1": {"from": "K", "to": "a2", "bend": -0.4, "at": 0.7, "head": "end"}}` 로 쓴다(2026-12-18, 스캔 다시 그리기).
 `from`·`to` 는 점 · 각 이름 또는 `[x, y]` — 라벨이 붙은 이름에서 시작하면 그 라벨 상자에서 틈(0.25em)을 두고, 각 이름을 가리키면 촉 꼭짓점이 그 호 위(`at` 0~1, 기본 0.5 · 직각이면 사각형 바깥 모서리)에 정확히 선다.
@@ -192,6 +198,8 @@ FigureSpec v2의 `segments` 객체에서 `emphasis:1`·`2`로 선분별 교재 �
 굵기도 달리 주고, 점선이 필요한 경우 `dash`와 함께 쓴다. 평행과 같은 길이 표시는 기본색을 쓴다.
 
 `graph-1`의 `grid`는 `xStep`·`yStep`을 따로 받아 옅은 실선을 축과 데이터 뒤에 놓는다.
+`graph-1`의 **`leaders`**(2026-12-19, 스캔 다시 그리기 8차)는 v2 `leaders` 와 같은 꼴의 굽은 지시 화살표다 — `{from:[x,y], to:[x,y], fromOffset?:[dx,dy], toOffset?:[dx,dy], bend?, head?}`. 끝은 그래프 좌표 + 화면 픽셀 비킴(라벨 옆에서 시작하게) · `bend`(−1~1, 기본 0.25, 양수 = 가는 방향 오른쪽) · `head` `end`(기본) · `start` · `both`. 줄기 굵기 1 · 촉 길이 8(축 촉과 같다) · 반폭 8/3. 라벨 «2» → 점근선(HC20311-A30) · «−2/3» → x 절편(HC20107-A23) · «y=f(x)» → 곡선(HC20307-A23).
+**`angleArcs`** 는 `{vertex, from, to, radius?(6~120px, 기본 18), dir?("ccw" 기본 · "cw"), head?}` — 꼭짓점에서 from 쪽 반직선부터 to 쪽 반직선까지 도는 가는 호. `head` 를 주면 그 끝에 leaders 와 같은 촉 — 회전 화살표(α: x축 → OP · HAL0203-A23), 안 주면 각 표시(θ · HAL0212-A41). 그리스 문자는 `labels` 로 둔다.
 읽기 안내선은 `segments[].dashed`로 그린다. 사분면 이름처럼 옅게 표시할 글자는
 `labels[].muted:true`를 쓴다. `curves[]`의 `dashed`·`strokeWidth`는
 곡선마다 적용한다. `type:"sine"`은 `period`, `amplitude`, `phase`(x=0의 위상, 도),

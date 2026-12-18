@@ -33,6 +33,8 @@ CONTRACT = {
         'axisBraces': 'optional list of at most one {from,to,label}. Draws a brace below the x-axis through y=0 from x=from to x=to (both inside xRange, from < to). Leave space for the brace above the label.',
         'braces': 'list of up to 8 {from:[x,y],to:[x,y],side:"above"|"below"|"left"|"right",offset?:pixels 2..60 default 6,label?:string}. A curly brace along a horizontal (above/below) or vertical (left/right) span in graph units, drawn offset pixels outside the span, with its label beyond the tip. Several braces may sit on one side at different offsets (e.g. part braces at 6, the whole at 30). Use for area models and part-whole spans; axisBraces stays for the one brace under the x-axis.',
         'rightAngles': 'list of {vertex:[x,y],points:[[x1,y1],[x2,y2]],size?:pixels 3..12 default 6}. The points indicate the two perpendicular rays from vertex in graph units. The mark follows their displayed directions and fits within the two sides. Give all three points inside the graph ranges.',
+        'leaders': 'list of up to 20 {from:[x,y],to:[x,y],fromOffset?:[dx,dy],toOffset?:[dx,dy],bend?:-1..1 default 0.25,head?:"end"|"start"|"both" default "end"}. A thin curved pointer arrow (the same shape as FigureSpec v2 leaders) from a label to the thing it names — e.g. from the label 2 to an asymptote, or from y=f(x) to its curve. Ends are graph points plus optional screen-pixel offsets (start beside the label, not on it). bend bows the curve by that fraction of its length, positive to the right of the travel direction on screen.',
+        'angleArcs': 'list of up to 20 {vertex:[x,y],from:[x,y],to:[x,y],radius?:pixels 6..120 default 18,dir?:"ccw"|"cw" default "ccw",head?:"end"|"start"|"both"}. A thin angle arc at vertex turning from the ray toward from to the ray toward to (ccw = counter-clockwise on the page). head puts a rotation arrowhead (same head as leaders) on that end — an angle of rotation such as α from the x-axis to OP. Without head it is a plain angle mark (θ between two lines). Put the Greek letter with labels.',
     },
     'example': {'version':'graph-1','xRange':[-4,4],'yRange':[-2,11],
         'curves':[{'coefficients':[-1,0,9],'domain':[-3.4,3.4]}],
@@ -75,6 +77,8 @@ FIELDS = {
     'axisBraces': {'from', 'to', 'label'},
     'braces': {'from', 'to', 'side', 'label', 'offset'},
     'rightAngles': {'vertex', 'points', 'size'},
+    'leaders': {'from', 'to', 'fromOffset', 'toOffset', 'bend', 'head'},
+    'angleArcs': {'vertex', 'from', 'to', 'radius', 'dir', 'head'},
     'grid': {'xStep', 'yStep'},
 }
 
@@ -217,6 +221,84 @@ def _graph_right_angle(mark, point, screen, inside):
     if size < 2:
         raise ValueError('rightAngles needs enough room for a visible mark.')
     return _right_mark(corner, a, b, size=size)
+
+
+# 지시 화살표 · 각 호(2026-12-19, 스캔 다시 그리기 8차) — v2 `leaders` 와 같은 꼴(촉 길이:반폭 = 3:1).
+# graph-1 의 선은 v2 보다 화면 단위가 작게 찍혀(축 촉 8px) 촉 길이도 축 촉과 같은 8 로 둔다.
+MARK_WIDTH = 1.0
+MARK_HEAD_LENGTH = 8.0
+MARK_HEAD_HALF = MARK_HEAD_LENGTH / 3.0
+
+
+def _offset(value, what):
+    if value is None:
+        return 0.0, 0.0
+    if (not isinstance(value, list) or len(value) != 2
+            or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                   or abs(v) > 300 for v in value)):
+        raise ValueError(f'{what} 는 [dx,dy] 픽셀(±300)입니다.')
+    return float(value[0]), float(value[1])
+
+
+def _mark_path(stem, heads):
+    (sx, sy), (cx, cy), (ex, ey) = stem
+    out = [f'<path d="M {sx:.3f} {sy:.3f} Q {cx:.3f} {cy:.3f} {ex:.3f} {ey:.3f}" fill="none" '
+           f'stroke="#111" stroke-width="{MARK_WIDTH:g}"/>']
+    for head in heads:
+        pts = ' '.join(f'{x:.3f},{y:.3f}' for x, y in head)
+        out.append(f'<polygon points="{pts}" fill="#111"/>')
+    return out
+
+
+def _graph_angle_arc(mark, screen):
+    from core.figure_scene import arrow_head
+    vx, vy = screen(mark.get('vertex'))
+    angles = []
+    for key in ('from', 'to'):
+        px, py = screen(mark.get(key))
+        if math.hypot(px - vx, py - vy) < 1e-6:
+            raise ValueError(f'angleArcs.{key} 는 꼭짓점과 다른 점이어야 합니다.')
+        angles.append(math.degrees(math.atan2(-(py - vy), px - vx)))
+    r = mark.get('radius', 18)
+    if isinstance(r, bool) or not isinstance(r, (int, float)) or not 6 <= r <= 120:
+        raise ValueError('angleArcs.radius 는 6~120 픽셀입니다.')
+    direction = mark.get('dir', 'ccw')
+    if direction not in ('ccw', 'cw'):
+        raise ValueError('angleArcs.dir 는 "ccw" 또는 "cw" 입니다.')
+    arrow = mark.get('head')
+    if arrow not in (None, 'start', 'end', 'both'):
+        raise ValueError('angleArcs.head 는 "start" · "end" · "both" 입니다.')
+    a0, a1 = angles
+    sweep = (a1 - a0) % 360.0 if direction == 'ccw' else -((a0 - a1) % 360.0)
+    if abs(sweep) < 1e-6:
+        raise ValueError('angleArcs 의 두 반직선이 겹칩니다.')
+
+    def at(deg):
+        t = math.radians(deg)
+        return vx + r * math.cos(t), vy - r * math.sin(t)
+
+    # 촉의 밑동은 꼭짓점에서 촉 길이만큼 떨어진 호 위 자리(현 길이) — 줄기는 거기서 끝난다.
+    step = math.degrees(2.0 * math.asin(min(1.0, MARK_HEAD_LENGTH / (2.0 * r))))
+    sign = 1.0 if sweep > 0 else -1.0
+    lo, hi = a0, a0 + sweep
+    heads = []
+    if arrow in ('start', 'both'):
+        heads.append(arrow_head(at(lo), at(lo + sign * step), MARK_HEAD_HALF))
+        lo += sign * step
+    if arrow in ('end', 'both'):
+        heads.append(arrow_head(at(hi), at(hi - sign * step), MARK_HEAD_HALF))
+        hi -= sign * step
+    if (hi - lo) * sign <= 0:
+        raise ValueError('angleArcs 가 촉보다 짧습니다 — radius 를 키우세요.')
+    (x0, y0), (x1, y1) = at(lo), at(hi)
+    large = 1 if abs(hi - lo) > 180 else 0
+    flag = 0 if sweep > 0 else 1   # 화면에서 반시계(수학의 +) = SVG sweep-flag 0
+    out = [f'<path d="M {x0:.3f} {y0:.3f} A {r:g} {r:g} 0 {large} {flag} {x1:.3f} {y1:.3f}" '
+           f'fill="none" stroke="#111" stroke-width="{MARK_WIDTH:g}"/>']
+    for head in heads:
+        pts = ' '.join(f'{x:.3f},{y:.3f}' for x, y in head)
+        out.append(f'<polygon points="{pts}" fill="#111"/>')
+    return out
 
 
 def render_graph(spec, *, frame=None):
@@ -407,6 +489,28 @@ def render_graph(spec, *, frame=None):
         out.append(axis_break_path(*screen(at),axis,float(size),1.4 if on_auto else 1.7))
     for mark in items('rightAngles'):
         out.append(_graph_right_angle(mark, point, screen, inside))
+    arcs = items('angleArcs')
+    if len(arcs) > 20: raise ValueError('angleArcs 는 20개까지입니다.')
+    for mark in arcs:
+        out.extend(_graph_angle_arc(mark, screen))
+    leaders = items('leaders')
+    if len(leaders) > 20: raise ValueError('leaders 는 20개까지입니다.')
+    if leaders:
+        from core.figure_scene import leader_curve
+    for index, leader in enumerate(leaders):
+        (fx, fy), (tx, ty) = screen(leader.get('from')), screen(leader.get('to'))
+        fdx, fdy = _offset(leader.get('fromOffset'), 'leaders.fromOffset')
+        tdx, tdy = _offset(leader.get('toOffset'), 'leaders.toOffset')
+        bend = leader.get('bend', 0.25)
+        if isinstance(bend, bool) or not isinstance(bend, (int, float)) or not -1 <= bend <= 1:
+            raise ValueError('leaders.bend 는 -1~1 입니다.')
+        head = leader.get('head', 'end')
+        if head not in ('start', 'end', 'both'):
+            raise ValueError('leaders.head 는 "start" · "end" · "both" 입니다.')
+        stem, heads = leader_curve((fx + fdx, fy + fdy), (tx + tdx, ty + tdy), float(bend), head,
+                                   what=f'leaders[{index}]', head_length=MARK_HEAD_LENGTH,
+                                   head_half=MARK_HEAD_HALF)
+        out.extend(_mark_path(stem, heads))
     # 꺾인점·끝점의 인쇄된 점 — 반지름은 화면 픽셀이다. 2026-09-18 운영: 이 칸이 없어 모델이 circles(데이터
     # 단위)로 점을 흉내 냈고, x 0~180·y 0~4 그래프에서 세로로 긴 타원이 섰다(다른 모델은 점을 빼먹었다).
     for dot in items('points'):

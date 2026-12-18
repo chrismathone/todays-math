@@ -24,7 +24,7 @@ from typing import Any, Iterable, Mapping, Sequence
 # 있어야 한다. 못 실을 글에 붙이면 안전 검사가 그림 전체를 죽인다.
 from core.figure_quality import mj_attr
 from core.figure_svg import angle_arc, circle_pt, isect
-from core.label_markup import (LabelMarkupError, label_pieces_svg,
+from core.label_markup import (LabelMarkupError, label_extent_em, label_pieces_svg,
                                label_width_em)
 
 
@@ -764,6 +764,16 @@ def _text_box(x: float, baseline_y: float, text: str, font_size: float,
         return (x - half, baseline_y - ascent_em * font_size,
                 x + half, baseline_y + descent_em * font_size)
     try:
+        extent = label_extent_em(text)
+    except LabelMarkupError:
+        extent = None
+    if extent is not None:
+        # 쌓는 분수 · 글자 위 화살표 — 위아래로 높다(어림은 MathJax 실측에 맞췄다 · label_markup).
+        width_em, ascent_em, descent_em = extent
+        half = max(0.31, width_em / 2.0) * font_size
+        return (x - half, baseline_y - ascent_em * font_size,
+                x + half, baseline_y + descent_em * font_size)
+    try:
         width_units = label_width_em(text)
     except LabelMarkupError:
         width_units = sum(1.0 if ord(ch) > 0x2FF else 0.61 for ch in text)
@@ -968,6 +978,85 @@ def _quad_at(p0: tuple[float, float], p1: tuple[float, float],
     mt = 1.0 - t
     return (mt * mt * p0[0] + 2.0 * mt * t * p1[0] + t * t * p2[0],
             mt * mt * p0[1] + 2.0 * mt * t * p1[1] + t * t * p2[1])
+
+
+def leader_curve(
+    start: tuple[float, float], end: tuple[float, float], bend: float, head: str,
+    box: Box | None = None, *, what: str = "leader",
+    head_length: float = _LEADER_HEAD_LENGTH, head_half: float = _LEADER_HEAD_HALF,
+) -> tuple[tuple[tuple[float, float], ...], tuple[tuple[tuple[float, float], ...], ...]]:
+    """굽은 지시 화살표의 줄기(2차 곡선 세 점)와 촉 삼각형들 — v2 `leaders` 와 graph-1 `leaders` 가 같이 쓴다.
+
+    ``box`` 를 주면 줄기는 그 상자(라벨) 밖에서 시작한다. 촉 꼭짓점이 끝점이고 줄기는
+    밑동 가운데서 끝난다(`FigureScene._leader_geometry` 의 주석).
+    """
+
+    length = math.hypot(end[0] - start[0], end[1] - start[1])
+    if length <= _EPS:
+        raise GeometryValidationError(f"{what} starts and ends at the same place")
+    ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
+    control = ((start[0] + end[0]) / 2.0 - bend * length * uy,
+               (start[1] + end[1]) / 2.0 + bend * length * ux)
+
+    def at(t: float) -> tuple[float, float]:
+        return _quad_at(start, control, end, t)
+
+    def bisect(lo: float, hi: float, inside_lo) -> float:
+        # inside_lo(t) 가 lo 쪽에서 참, hi 쪽에서 거짓인 경계를 찾는다.
+        for _ in range(60):
+            mid = (lo + hi) / 2.0
+            if inside_lo(mid):
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2.0
+
+    steps = 400
+    t_lo, t_hi = 0.0, 1.0
+    if box is not None:
+        inside = lambda t: _point_in_box(*at(t), box)  # noqa: E731
+        last = max(i for i in range(steps + 1) if inside(i / steps))
+        t_lo = bisect(last / steps, (last + 1) / steps, inside)
+    tips: list[tuple[float, float]] = []  # (촉 꼭짓점의 매개변수, 줄기 안쪽으로 가는 부호)
+    if head in ("start", "both"):
+        tips.append((t_lo, 1.0))
+    if head in ("end", "both"):
+        tips.append((t_hi, -1.0))
+    cut = {t_lo: t_lo, t_hi: t_hi}
+    for tip_t, sign in tips:
+        tip = at(tip_t)
+        near = lambda t, tip=tip: math.hypot(  # noqa: E731
+            at(t)[0] - tip[0], at(t)[1] - tip[1]) < head_length
+        far_t = None
+        for i in range(1, steps + 1):
+            t = tip_t + sign * (t_hi - t_lo) * i / steps
+            if not near(t):
+                far_t = t
+                break
+        if far_t is None:
+            raise GeometryValidationError(f"{what} is too short for its arrowhead")
+        # 꼭짓점에서 정확히 촉 길이만큼 떨어진 곡선 위 자리 = 밑동 가운데 = 줄기의 끝.
+        cut[tip_t] = bisect(tip_t, far_t, near)
+    stem_a, stem_b = cut[t_lo], cut[t_hi]
+    if stem_b <= stem_a:
+        raise GeometryValidationError(f"{what} is too short for its arrowheads")
+    stem = _quad_sub(start, control, end, stem_a, stem_b)
+    if math.hypot(stem[2][0] - stem[0][0], stem[2][1] - stem[0][1]) < _LEADER_MIN_STEM:
+        raise GeometryValidationError(f"{what} is too short for its arrowheads")
+    heads: list[tuple[tuple[float, float], ...]] = []
+    for tip_t, _sign in tips:
+        heads.append(arrow_head(at(tip_t), at(cut[tip_t]), head_half))
+    return stem, tuple(heads)
+
+
+def arrow_head(tip: tuple[float, float], base: tuple[float, float],
+               half: float = _LEADER_HEAD_HALF) -> tuple[tuple[float, float], ...]:
+    """촉 삼각형 — 꼭짓점 ``tip`` · 밑동 가운데 ``base`` · 밑변 반폭 ``half``."""
+
+    vx, vy = tip[0] - base[0], tip[1] - base[1]
+    norm = math.hypot(vx, vy)
+    nx, ny = -vy / norm * half, vx / norm * half
+    return (tip, (base[0] + nx, base[1] + ny), (base[0] - nx, base[1] - ny))
 
 
 def _quad_sub(p0: tuple[float, float], p1: tuple[float, float],
@@ -1231,6 +1320,11 @@ class FigureScene:
     # v2 `leaders` — 가는 굽은 지시 화살표(2026-12-18). 이름은 제 표 안에서만 겹치지 않으면 된다
     # (라벨처럼 다른 것이 이름으로 부르지 않는다).
     leaders: dict[str, LeaderArrow] = field(default_factory=dict, init=False)
+    #: 그림 틀을 무엇으로 재나(2026-12-19, 스캔 다시 그리기 8차). ``"points"`` (기본 · 옛 그대로)는
+    #: 모든 점을 넣고, ``"ink"`` 는 **그려지는 것만** 넣는다 — 찍지 않는 점(작도 원의 중심 등)은 뺀다.
+    frame: str = field(default="points", init=False)
+    #: 엔진이 스스로 지은 보조점(세 점 호 `arcs.*.through` 의 중심) — 잉크가 없어 틀에 안 넣는다.
+    hidden_points: set[str] = field(default_factory=set, init=False)
     #: 라벨 → (폭em, 밑선 위em, 밑선 아래em).  **TS 가 MathJax 로 잰 값**이다.
     #: 비어 있으면 예전 어림으로 물러선다(파이썬만 직접 부르는 QA 도구용).
     label_metrics: dict[str, tuple[float, float, float]] = field(
@@ -1273,6 +1367,8 @@ class FigureScene:
         scene.labels.update(self.labels)
         scene.label_metrics.update(self.label_metrics)
         scene.leaders.update(self.leaders)
+        scene.frame = self.frame
+        scene.hidden_points = set(self.hidden_points)
         return scene
 
     def _ensure_global_new(self, name: str, kind: str) -> None:
@@ -1424,6 +1520,45 @@ class FigureScene:
             _checked_segment_width(stroke_width, f"arcs.{arc_name}.stroke_width"),
             _checked_tone(tone, f"arcs.{arc_name}.tone"))
         return self
+
+    def add_arc_through(self, name: str, p1: str, through: str, p2: str,
+                        *, dash: str | None = None, stroke_width: float | None = None,
+                        tone: str | None = None) -> "FigureScene":
+        """세 점 호 — ``p1`` 에서 ``through`` 를 지나 ``p2`` 까지 가는 원호(2026-12-19).
+
+        스캔을 옮겨 그릴 때 «그리지 않는 원 + on_circle 끝점»으로 호를 지으면 끝점의 각을
+        어림해야 해서 호 끝이 꼭짓점에서 떨어진다(J20901-A80). 여기서는 세 점을 지나는 원을
+        엔진이 풀어 끝이 **점 그 자체**다. 중심 · 원은 숨은 보조물이라 틀에 안 들어간다.
+        """
+
+        arc_name = _name(name, "arc name")
+        names = [_name(n, "arc endpoint") for n in (p1, through, p2)]
+        missing = [n for n in names if n not in self.points]
+        if missing:
+            raise GeometryValidationError(
+                f"arc {arc_name!r} references unknown point(s) {missing!r}")
+        a, m, b = (self.points[n] for n in names)
+        d = 2.0 * (a.x * (m.y - b.y) + m.x * (b.y - a.y) + b.x * (a.y - m.y))
+        span = max(math.hypot(b.x - a.x, b.y - a.y), math.hypot(m.x - a.x, m.y - a.y), 1.0)
+        if abs(d) <= 1.0e-9 * span * span:
+            raise GeometryValidationError(
+                f"arc {arc_name!r} through-point is on the line {p1}{p2} — use a segment")
+        a2, m2, b2 = a.x * a.x + a.y * a.y, m.x * m.x + m.y * m.y, b.x * b.x + b.y * b.y
+        cx = (a2 * (m.y - b.y) + m2 * (b.y - a.y) + b2 * (a.y - m.y)) / d
+        cy = (a2 * (b.x - m.x) + m2 * (a.x - b.x) + b2 * (m.x - a.x)) / d
+        center_name, circle_name = f"{arc_name}.center", f"{arc_name}.circle"
+        self.add_point(center_name, cx, cy)
+        self.hidden_points.add(center_name)
+        self.add_circle(circle_name, center_name, math.hypot(a.x - cx, a.y - cy), draw=False)
+
+        def deg(p: Point) -> float:
+            return math.degrees(math.atan2(-(p.y - cy), p.x - cx))
+
+        # 반시계로 p1 → p2 를 도는 길이 through 를 지나면 ccw, 아니면 cw.
+        ccw = (deg(m) - deg(a)) % 360.0 < (deg(b) - deg(a)) % 360.0
+        return self.add_arc(arc_name, circle_name, p1, p2,
+                            direction="ccw" if ccw else "cw", dash=dash,
+                            stroke_width=stroke_width, tone=tone)
 
     def add_leader(self, name: str, start: str | Sequence[Number],
                    end: str | Sequence[Number], *, bend: Number = _LEADER_DEFAULT_BEND,
@@ -2257,67 +2392,7 @@ class FigureScene:
                 raise GeometryValidationError(f"{what} target lies inside its own label")
         else:
             start = self._leader_anchor(leader.start)
-        length = math.hypot(end[0] - start[0], end[1] - start[1])
-        if length <= _EPS:
-            raise GeometryValidationError(f"{what} starts and ends at the same place")
-        ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
-        control = ((start[0] + end[0]) / 2.0 - leader.bend * length * uy,
-                   (start[1] + end[1]) / 2.0 + leader.bend * length * ux)
-
-        def at(t: float) -> tuple[float, float]:
-            return _quad_at(start, control, end, t)
-
-        def bisect(lo: float, hi: float, inside_lo) -> float:
-            # inside_lo(t) 가 lo 쪽에서 참, hi 쪽에서 거짓인 경계를 찾는다.
-            for _ in range(60):
-                mid = (lo + hi) / 2.0
-                if inside_lo(mid):
-                    lo = mid
-                else:
-                    hi = mid
-            return (lo + hi) / 2.0
-
-        steps = 400
-        t_lo, t_hi = 0.0, 1.0
-        if box is not None:
-            inside = lambda t: _point_in_box(*at(t), box)  # noqa: E731
-            last = max(i for i in range(steps + 1) if inside(i / steps))
-            t_lo = bisect(last / steps, (last + 1) / steps, inside)
-        tips: list[tuple[float, float]] = []  # (촉 꼭짓점의 매개변수, 줄기 안쪽으로 가는 부호)
-        if leader.head in ("start", "both"):
-            tips.append((t_lo, 1.0))
-        if leader.head in ("end", "both"):
-            tips.append((t_hi, -1.0))
-        cut = {t_lo: t_lo, t_hi: t_hi}
-        for tip_t, sign in tips:
-            tip = at(tip_t)
-            near = lambda t, tip=tip: math.hypot(  # noqa: E731
-                at(t)[0] - tip[0], at(t)[1] - tip[1]) < _LEADER_HEAD_LENGTH
-            far_t = None
-            for i in range(1, steps + 1):
-                t = tip_t + sign * (t_hi - t_lo) * i / steps
-                if not near(t):
-                    far_t = t
-                    break
-            if far_t is None:
-                raise GeometryValidationError(f"{what} is too short for its arrowhead")
-            # 꼭짓점에서 정확히 촉 길이만큼 떨어진 곡선 위 자리 = 밑동 가운데 = 줄기의 끝.
-            cut[tip_t] = bisect(tip_t, far_t, near)
-        stem_a, stem_b = cut[t_lo], cut[t_hi]
-        if stem_b <= stem_a:
-            raise GeometryValidationError(f"{what} is too short for its arrowheads")
-        stem = _quad_sub(start, control, end, stem_a, stem_b)
-        if math.hypot(stem[2][0] - stem[0][0], stem[2][1] - stem[0][1]) < _LEADER_MIN_STEM:
-            raise GeometryValidationError(f"{what} is too short for its arrowheads")
-        heads: list[tuple[tuple[float, float], ...]] = []
-        for tip_t, _sign in tips:
-            tip = at(tip_t)
-            base = at(cut[tip_t])
-            vx, vy = tip[0] - base[0], tip[1] - base[1]
-            norm = math.hypot(vx, vy)
-            nx, ny = -vy / norm * _LEADER_HEAD_HALF, vx / norm * _LEADER_HEAD_HALF
-            heads.append((tip, (base[0] + nx, base[1] + ny), (base[0] - nx, base[1] - ny)))
-        return stem, tuple(heads)
+        return leader_curve(start, end, leader.bend, leader.head, box, what=what)
 
     def _angle_symbol_ink(self, angle: AngleMark) -> list[tuple[tuple[float, float], ...]]:
         """같은 각 표지(`mark`)의 잉크 — 점은 열두 꼭짓점 다각형, 가위표는 두 획.
@@ -3837,8 +3912,15 @@ class FigureScene:
             if layout.tick_line is not None:
                 bounds.append(layout.label_box)
         for point in self.points.values():
-            r = (self.style.point_radius if self.style.show_points or point.name in self.dot_points
-                 else stroke_pad)
+            dotted = self.style.show_points or point.name in self.dot_points
+            if point.name in self.hidden_points:
+                continue
+            if not dotted and self.frame == "ink":
+                # `frame: "ink"` — 찍히지 않는 점은 잉크가 없다. 그리지 않는 작도 원의 중심 ·
+                # 다른 점을 짓는 데만 쓴 보조점이 틀을 키우지 않는다. 그 점을 지나는 선 · 호 ·
+                # 라벨은 제 잉크로 위에서 이미 틀에 들어갔다.
+                continue
+            r = (self.style.point_radius if dotted else stroke_pad)
             bounds.append((point.x - r, point.y - r, point.x + r, point.y + r))
         for angle in self.angles.values():
             vertex = self.points[angle.vertex]
@@ -4447,7 +4529,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         raise FigureSpecError("FigureSpec must be a mapping")
     allowed_top = {"version", "theme", "canvas", "background", "style",
                    "points", "circles", "segments", "arcs", "regions",
-                   "angles", "dimensions", "labels", "label_metrics", "leaders"}
+                   "angles", "dimensions", "labels", "label_metrics", "leaders", "frame"}
     _strict_keys(spec, allowed_top, "FigureSpec")
     if "version" not in spec:
         raise FigureSpecError("FigureSpec requires version: 2")
@@ -4480,6 +4562,11 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         scene = FigureScene(style=style, canvas=canvas, background=str(background))
     except (GeometryValidationError, TypeError) as exc:
         raise FigureSpecError(str(exc)) from exc
+
+    if "frame" in spec:
+        if spec["frame"] not in ("points", "ink"):
+            raise FigureSpecError('frame must be "points" or "ink"')
+        scene.frame = spec["frame"]
 
     # TS 가 MathJax 로 잰 라벨 치수 — 배치는 **이 값만** 쓴다(없으면 어림).
     raw_metrics = spec.get("label_metrics")
@@ -4707,8 +4794,21 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"arcs.{name} must be an object")
             _strict_keys(item, {"circle", "from", "to", "dir", "dash",
-                                "stroke_width", "tone"},
+                                "stroke_width", "tone", "through"},
                          f"arcs.{name}")
+            if "through" in item:
+                if "circle" in item or "dir" in item:
+                    raise FigureSpecError(
+                        f"arcs.{name}.through draws the circle through from/through/to"
+                        " — leave out circle and dir")
+                for required in ("from", "to"):
+                    if required not in item:
+                        raise FigureSpecError(f"arcs.{name} requires from and to")
+                scene.add_arc_through(
+                    name, str(item["from"]), str(item["through"]), str(item["to"]),
+                    dash=None if item.get("dash") is None else str(item["dash"]),
+                    stroke_width=item.get("stroke_width"), tone=item.get("tone"))
+                continue
             for required in ("circle", "from", "to"):
                 if required not in item:
                     raise FigureSpecError(
