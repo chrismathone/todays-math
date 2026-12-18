@@ -805,7 +805,8 @@ def _digits_half(value: int) -> float:
     return TICK_DIGIT_W * len(str(int(value))) / 2
 
 
-def _assert_ticks_fit(ticks: list, plot_w: float, intervals: int | None = None) -> None:
+def _assert_ticks_fit(ticks: list, plot_w: float, intervals: int | None = None,
+                      digit_w: float | None = None) -> None:
     """가로형 값 눈금이 **옆으로 늘어서므로** 숫자끼리 겹칠 수 있다.
 
     ⚠️ `intervals` — 눈금 **사이 칸의 수**. 안 주면 `len(ticks) - 1` 로 본다(눈금이
@@ -822,7 +823,7 @@ def _assert_ticks_fit(ticks: list, plot_w: float, intervals: int | None = None) 
     """
     if len(ticks) < 2:
         return
-    widest = TICK_DIGIT_W * max(len(str(t)) for t in ticks)
+    widest = (TICK_DIGIT_W if digit_w is None else digit_w) * max(len(str(t)) for t in ticks)
     pitch = plot_w / (len(ticks) - 1 if intervals is None else intervals)
     if pitch < widest + TICK_MIN_GAP:
         raise ValueError(
@@ -1613,9 +1614,28 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
     if kind == "freqPolygon" and not isinstance(spec.get("bars", False), bool):
         raise ValueError("bars 는 참·거짓이어야 합니다")
 
+    # 교과서 지면 꼴(엔진 10차 2026-12-19, b0045 gap E) — 주지 않으면 예전 그대로.
+    #   textWeight "normal": 눈금 · 단위 · 제목 글자를 보통 굵기로(원본은 굵지 않다).
+    #   tickSize 10~14: 눈금 숫자 크기(기본 14) — 작게 하면 긴 눈금(6.5 · 100)도 들어간다.
+    #   leadGap: 가로축을 0 에서 시작해 한 칸 비우고(그 칸에 물결) 첫 계급을 세운다.
+    #   tailGap: 마지막 계급 오른쪽에 빈 칸 하나.
+    text_weight = spec.get("textWeight", "bold")
+    if text_weight not in ("bold", "normal"):
+        raise ValueError('textWeight 는 "bold" 또는 "normal" 입니다')
+    tick_fs = spec.get("tickSize", 14)
+    if not _vessel_in_range(tick_fs, 10, 14):
+        raise ValueError("tickSize 는 10~14 입니다")
+    lead, tail = (spec.get(key, False) for key in ("leadGap", "tailGap"))
+    if not isinstance(lead, bool) or not isinstance(tail, bool):
+        raise ValueError("leadGap · tailGap 은 참·거짓입니다")
+
     # ⑴ 가로 범위. 다각형은 계급 하나 바깥까지 — 거기서 도수 0 으로 내려 닫는다.
     pad_cls = width if kind == "freqPolygon" else 0.0
     x_lo, x_hi = classes[0] - pad_cls, classes[-1] + pad_cls
+    if lead:
+        x_lo -= width   # 빈 칸 — 값이 아니라 «0 에서 끊었다»는 자리다(물결이 그것을 말한다).
+    if tail:
+        x_hi += width
 
     pool = values + (list(second[0]) if second else [])
     top_i, step_i, k = _stat_axis(pool, spec)
@@ -1625,7 +1645,8 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
     title = str(spec.get("title", ""))
     x_frac = (classes[-1] - x_lo) / (x_hi - x_lo)
     left, plot_w = _stat_frame(y_labels, x_labels, ylab, xlab, x_frac)
-    _assert_ticks_fit(x_labels, plot_w, round((x_hi - x_lo) / width))
+    _assert_ticks_fit(x_labels, plot_w, round((x_hi - x_lo) / width),
+                      digit_w=TICK_DIGIT_W * tick_fs / 14)
     top = 50.0 if title else 30.0
     plot_h = STAT_PLOT_H
     bottom = top + plot_h
@@ -1699,14 +1720,21 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
     parts.append(_line((left, bottom), (left + plot_w, bottom)))
     for i, val_i in enumerate(_tick_values(top_i, step_i)):
         y = py(val_i / k)
+        if lead and val_i == 0:
+            continue   # 0 은 가로축 원점에 한 번만(원본 꼴)
         parts.append(_line((left - 4, y), (left, y), sw=0.9))
-        parts.append(_text(left - 7, y, y_labels[i], size=14, anchor="end"))
+        parts.append(_text(left - 7, y, y_labels[i], size=tick_fs, anchor="end"))
     for c, lab in zip(classes, x_labels):
         x = px(c)
         parts.append(_line((x, bottom), (x, bottom + 4), sw=0.9))
-        parts.append(_text(x, bottom + 14, lab, size=14))
+        parts.append(_text(x, bottom + 14, lab, size=tick_fs))
+    if lead:
+        parts.append(_text(left, bottom + 14, "0", size=tick_fs))
+        # 원점과 첫 칸 사이가 실제 거리가 아니면(0 에서 시작하지 않으면) 빈 칸 가운데 축 위에 물결.
+        if abs(x_lo) > 1e-7:
+            parts.append(_axis_break(px(x_lo + width / 2) - 3.5, bottom))
     # 가로축이 0 에서 시작하지 않으면 **생략 표시**를 단다 (교과서 규약).
-    if x_lo > 1e-7:
+    elif x_lo > 1e-7:
         parts.append(_axis_break(left + 2, bottom - 5))
     # 찢긴 가장자리는 맨 위에 — 막대·모눈·축을 가로질러야 「찢겼다」로 읽힌다.
     for i in hidden:
@@ -1731,14 +1759,27 @@ def _stat_chart(spec: Mapping[str, Any], kind: str) -> str:
             )
         )
         pad_b = 46.0
-    return _stat_svg(bottom + pad_b, "".join(parts))
+    body = "".join(parts)
+    if text_weight == "normal":
+        body = body.replace('font-weight="700"', 'font-weight="400"')
+    return _stat_svg(bottom + pad_b, body)
 
 
 def _histogram(spec: Mapping[str, Any]) -> str:
+    """Histogram. 엔진 10차(2026-12-19) 원본 꼴 칸 — 주지 않으면 예전 그대로:
+    textWeight "bold"(기본)|"normal" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자
+    «6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나
+    (첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나.
+    """
     return _stat_chart(spec, "histogram")
 
 
 def _freq_polygon(spec: Mapping[str, Any]) -> str:
+    """Frequency polygon. 엔진 10차(2026-12-19) 원본 꼴 칸 — 주지 않으면 예전 그대로:
+    textWeight "bold"(기본)|"normal" — 눈금 · 축 이름 글 굵기 · tickSize 10~14(기본 14 — 긴 눈금 숫자
+    «6.5 · 100» 이 칸 폭에 안 들어가 거절될 때 줄인다) · leadGap true — 원점 0 과 첫 계급 사이 빈 칸 하나
+    (첫 계급이 0 이 아니면 그 칸 가운데 축 위 물결) · tailGap true — 끝 계급 뒤 빈 칸 하나.
+    """
     return _stat_chart(spec, "freqPolygon")
 
 
@@ -3548,7 +3589,7 @@ def _cuboid_marked(spec: Mapping[str, Any]) -> str:
         parts.append(_polyline([view(c1), view(c2), view(c3)], sw=1.0))
     return _svg((maxx - minx) + pad_l + pad_r, (maxy - miny) + pad_t + pad_b, "".join(parts))
 
-def _cuboid_parts(view, w, d, h, dimensions, unit, fills, hidden=True):
+def _cuboid_parts(view, w, d, h, dimensions, unit, fills, hidden=True, label_on=False):
     def p(x: float, y: float, z: float) -> tuple[float, float]:
         return view((x, y, z))
 
@@ -3577,7 +3618,8 @@ def _cuboid_parts(view, w, d, h, dimensions, unit, fills, hidden=True):
     if dimensions:
         avoid = _DimSpace(_seen_edges(view, _box_edges(w, d, h)))
         edges = (((0, 0, 0), (w, 0, 0)), ((0, 0, 0), (0, 0, h)), ((w, 0, 0), (w, d, 0)))
-        parts.extend(_cuboid_dim_parts(view, w, d, h, edges, avoid, unit=unit, dimensions=dimensions))
+        parts.extend(_cuboid_dim_parts(view, w, d, h, edges, avoid, unit=unit, dimensions=dimensions,
+                                       label_on=label_on))
     return parts
 
 
@@ -3601,6 +3643,8 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
     Only the front faces are shaded. The engine draws hidden edges as dashed lines.
     Dimensions are bare numbers. dimensions defaults to ["w","h","d"];
     specify ["w"] to label only the front lower edge or [] to omit all dimensions.
+    dimensionLabel "on" seats each value on its dashed curve, breaking it (printed textbook form);
+    captionWeight "normal" prints the captions in regular weight (default bold — 엔진 10차).
     """
     from core.figure_solid import View
 
@@ -3621,6 +3665,10 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
     unit = spec.get("unit", "")
     if unit not in ("", "cm"):
         raise ValueError('unit 은 "cm" 만 쓸 수 있습니다(없으면 수만)')
+    label_on = spec.get("dimensionLabel", "beside")
+    caption_weight = spec.get("captionWeight", "bold")
+    if label_on not in ("beside", "on") or caption_weight not in ("bold", "normal"):
+        raise ValueError('dimensionLabel 은 "beside" · "on", captionWeight 는 "bold" · "normal" 입니다')
     width = spec.get("width", 480)
     if width not in (340, 480):
         raise ValueError("width 는 340 또는 480(원고 size medium · wide)입니다")
@@ -3639,12 +3687,14 @@ def _cuboid_pair(spec: Mapping[str, Any]) -> str:
         cx = (i + 0.5) * panel
         view = View(0.5, 45, scale, (cx - extent * scale / 2, baseline))
         parts.extend(_cuboid_parts(view, w, d, h, dimensions, unit, (FAINT, "none", "none"),
-                                   hidden=item.get("hidden", "dashed") == "dashed"))
+                                   hidden=item.get("hidden", "dashed") == "dashed",
+                                   label_on=label_on == "on"))
         caption = item.get("caption")
         if caption:
             if _label_w_max(caption, 14) > panel - 16:
                 raise ValueError(f"items[{i}].caption 이 그림 폭을 넘습니다")
-            parts.append(_text(cx, caption_y, caption, size=14))
+            parts.append(_text(cx, caption_y, caption, size=14,
+                               **({"weight": "400"} if caption_weight == "normal" else {})))
     height = caption_y + 12 if any("caption" in item for item in items) else baseline + 40
     return _fixed_width_svg(width, height, "".join(parts), "cuboidPair", "치수·설명 자리와 도형 비율을 확인하십시오.")
 
@@ -4204,7 +4254,14 @@ SPHERE_PAD_H = 4.0
 
 
 def _cylinder(spec: Mapping[str, Any]) -> str:
-    """Cylinder. Optional view selects the shared solidRow rendering and its annotations."""
+    """Cylinder. Optional view selects the shared solidRow rendering and its annotations.
+
+    엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·
+    `measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,
+    `side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` "on"(기본 — 값이 곡선 가운데를
+    끊고 앉는다) | "leader"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).
+    점 이름: topCenter · bottomCenter · top@각 · bottom@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).
+    """
     if "view" in spec:
         from elem_solids import render_single
         return render_single(spec)
@@ -4265,7 +4322,14 @@ def _cylinder(spec: Mapping[str, Any]) -> str:
 
 
 def _cone(spec: Mapping[str, Any]) -> str:
-    """Cone. Optional view supports topRadius, removed, sections and selective dimensions."""
+    """Cone. Optional view supports topRadius, removed, sections and selective dimensions.
+
+    엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·
+    `measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,
+    `side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` "on"(기본 — 값이 곡선 가운데를
+    끊고 앉는다) | "leader"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).
+    점 이름: apex · center · rim@각 — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).
+    """
     if "view" in spec:
         from elem_solids import render_single
         return render_single(spec)
@@ -4298,7 +4362,15 @@ def _cone(spec: Mapping[str, Any]) -> str:
 
 
 def _sphere(spec: Mapping[str, Any]) -> str:
-    """Sphere. Optional view supports sections, center, radius dimensions and a hemisphere."""
+    """Sphere. Optional view supports sections, center, radius dimensions and a hemisphere.
+
+    엔진 10차(2026-12-19) view 칸 — 원본 꼴 치수: `lines:[{from,to,dashed?}]`(0~6) ·
+    `measures:[{from,to,text,side,bow?,label?,leaderAt?,bend?}]`(0~6) — 꼭짓점→꼭짓점 가는 굽은 점선,
+    `side` left|right|above|below 쪽으로 `bow`(2~60px) 만큼 휜다 · `label` "on"(기본 — 값이 곡선 가운데를
+    끊고 앉는다) | "leader"(곡선 가운데에서 `leaderAt:[dx,dy]` 떨어진 글 + 지시 화살표, `bend` −1~1).
+    점 이름: center · equator@각 · outline@각(온 구만) — 둘레 점은 `이름@각`(0 오른쪽 · 90 앞, 구 outline 은 90 위).
+    solidRow 의 구 `centerLabelSide` "left"(기본)|"right" — 중심 이름을 점 오른쪽에(온 구만).
+    """
     if "view" in spec:
         from elem_solids import render_single
         return render_single(spec)
@@ -5119,8 +5191,29 @@ def _chain_segs(view, chains) -> list:
     return out
 
 
+def _label_on_curve(a, b, off: float, label: str, fs: float) -> str:
+    """`meas()` 곡선 + 그 **가운데를 끊고 앉은** 값(엔진 10차 2026-12-19 — 원본 꼴, b0045 cuboidPair).
+
+    곡선 가운데는 `mid + n·off`(meas 의 2차 곡선 t=0.5). 글 상자가 잰 모서리(현)에 닿으면 닿지 않을 만큼만
+    바깥으로 민다 — 모서리를 글이 덮지 않는다. 글 둘레의 종이색 테가 점선을 끊는다.
+    """
+    from core.figure_svg import meas
+
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
+    sign = 1.0 if off >= 0 else -1.0
+    plain = _text(0, 0, label, size=fs, weight="400")
+    box = _text_bboxes(plain)[0]
+    reach = (box[2] - box[0]) / 2 * abs(nx) + (box[3] - box[1]) / 2 * abs(ny) + 2.0
+    lift = max(abs(off), reach) * sign
+    x, y = (a[0] + b[0]) / 2 + nx * lift, (a[1] + b[1]) / 2 + ny * lift
+    text = _text(x, y, label, size=fs, weight="400").replace(
+        "<text ", '<text paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" ', 1)
+    return meas(a[0], a[1], b[0], b[1], off) + "\n" + text
+
+
 def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3, avoid=None, *,
-                      unit="cm", dimensions=("w", "h", "d")) -> list[str]:
+                      unit="cm", dimensions=("w", "h", "d"), label_on: bool = False) -> list[str]:
     """직육면체 계열 바깥 치수 세 개 — `_cuboid` 와 같은 자리·같은 `measured()` 한 벌.
 
     edges3 는 (w모서리, h모서리, d모서리) 의 3D 끝점 쌍 — 컷이 그 모서리를 끊었으면
@@ -5135,6 +5228,9 @@ def _cuboid_dim_parts(view, w: float, d: float, h: float, edges3, avoid=None, *,
         a, b = view(a3), view(b3)
         span = math.hypot(b[0] - a[0], b[1] - a[1])
         off = _outward_off(a, b, inside, DIM_OFF if span >= 28 else DIM_OFF + 6)
+        if label_on:
+            parts.append(_label_on_curve(a, b, off, label, DIM_FS))
+            continue
         off, t = _dim_place(a, b, label, off, avoid, DIM_FS)
         mark = _length_mark(a[0], a[1], b[0], b[1], label, off=off, fs=DIM_FS, t=t)
         parts.append(mark)
@@ -6678,7 +6774,7 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
                          # 엔진 6차 덤 B — 치수 하나만(2026-12-09, 초5 2-5-2 f2).
                          "dimensions"}),
     # 엔진 6차 덤 B — 치수에 단위 · 중간 폭 340(2026-12-09, 초5 2-5-2 f1).
-    "cuboidPair": frozenset({"unit", "width"}),
+    "cuboidPair": frozenset({"unit", "width", "dimensionLabel", "captionWeight"}),
     "cuboidSurfacePath": frozenset({"dimensions", "vertexLabels"}),
     # `boxWidth`·`boxHeight`·`split`·`labels` — 엔진 2차(2026-12-09, 초6 1-1-2 f2 «3/5 ÷ 2»).
     # `cell` · `ranges` · `hatch` · `caption` · `brace` · `legend` · `beside` — 엔진 5차 (M) 맞닿은 모눈.
@@ -6720,11 +6816,13 @@ ADV_OPTIONAL: dict[str, frozenset[str]] = {
     # `hidden` — 찢어져 안 보이는 계급 번호. 쓰면 `total` 이 **있어야 한다**.
     # `series2`·`label` — 두 집단 비교. 둘 다 이름이 있어야 한다.
     "histogram": frozenset(
-        {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "hidden", "series2", "label"}
+        {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "hidden", "series2", "label",
+         "textWeight", "tickSize", "leadGap", "tailGap"}
     ),
     # `bars` — 히스토그램을 깔고 그 위에 겹쳐 그린다(넓이가 같다는 것을 보이는 그림).
     "freqPolygon": frozenset(
-        {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "bars", "series2", "label"}
+        {"yMax", "yStep", "yLabel", "xLabel", "title", "total", "bars", "series2", "label",
+         "textWeight", "tickSize", "leadGap", "tailGap"}
     ),
     "dotPlot": frozenset({"axisLabelStep"}),
     "boxPlot": frozenset({"series2", "label", "xLabel", "axisLabelStep", "xLabelPosition", "maxWidth"}),

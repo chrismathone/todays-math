@@ -382,6 +382,8 @@ class LeaderArrow:
     bend: float = _LEADER_DEFAULT_BEND
     head: str = "end"
     at: float | None = None
+    #: "curve"(기본 — 가는 굽은 지시 화살표) · "hollow"(속 빈 곧은 화살표 ⇨, 엔진 10차 2026-12-19).
+    style: str = "curve"
 
 
 @dataclass(frozen=True, slots=True)
@@ -412,6 +414,8 @@ class Region:
     name: str
     boundary: tuple[RegionPiece, ...]
     fill: str
+    #: 모서리를 둥글린 반지름(px) — 곧은 변끼리 만나는 꼭짓점만(엔진 10차 2026-12-19). 0 이면 예전 그대로.
+    round: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -1059,6 +1063,36 @@ def arrow_head(tip: tuple[float, float], base: tuple[float, float],
     return (tip, (base[0] + nx, base[1] + ny), (base[0] - nx, base[1] - ny))
 
 
+def hollow_arrow(
+    start: tuple[float, float], end: tuple[float, float], box: Box | None = None, *, what: str = "leader",
+) -> tuple[tuple[tuple[float, float], ...], tuple[tuple[tuple[float, float], ...], ...]]:
+    """속 빈 곧은 화살표(⇨) — 줄기는 곧은 가운데 선(가로지름 검사용), «촉» 자리에 윤곽 일곱 점을 낸다.
+
+    굵기는 길이에 맞춘다: 줄기 반폭 = 길이의 0.12(2.5~5) · 촉 반폭 = 줄기의 2.2배 · 촉 길이 = 촉 반폭의
+    1.15배(길이의 45% 까지). 교과서의 «바뀐다 · 옮긴다» 화살표(J20902-A65).
+    """
+
+    if box is not None:
+        raise GeometryValidationError(f"{what}: a hollow arrow does not start at a label")
+    length = math.hypot(end[0] - start[0], end[1] - start[1])
+    if length < 8.0:
+        raise GeometryValidationError(f"{what}: a hollow arrow must be at least 8 px long")
+    ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
+    nx, ny = -uy, ux
+    shaft = min(5.0, max(2.5, 0.12 * length))
+    half = 2.2 * shaft
+    head = min(0.45 * length, 1.15 * half)
+    neck = (end[0] - ux * head, end[1] - uy * head)
+
+    def off(p: tuple[float, float], d: float) -> tuple[float, float]:
+        return (p[0] + nx * d, p[1] + ny * d)
+
+    outline = (off(start, shaft), off(neck, shaft), off(neck, half), end,
+               off(neck, -half), off(neck, -shaft), off(start, -shaft))
+    middle = ((start[0] + end[0]) / 2.0, (start[1] + end[1]) / 2.0)
+    return (start, middle, end), (outline,)
+
+
 def _quad_sub(p0: tuple[float, float], p1: tuple[float, float],
               p2: tuple[float, float], a: float, b: float
               ) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
@@ -1562,7 +1596,8 @@ class FigureScene:
 
     def add_leader(self, name: str, start: str | Sequence[Number],
                    end: str | Sequence[Number], *, bend: Number = _LEADER_DEFAULT_BEND,
-                   head: str = "end", at: Number | None = None) -> "FigureScene":
+                   head: str = "end", at: Number | None = None,
+                   style: str = "curve") -> "FigureScene":
         """Add a thin curved pointer arrow (see :class:`LeaderArrow`)."""
 
         leader_name = _name(name, "leader name")
@@ -1582,11 +1617,12 @@ class FigureScene:
             ref(end, f"leader {leader_name!r}.to"),
             _finite(bend, f"leader {leader_name!r}.bend"),
             str(head).strip().lower(),
-            None if at is None else _finite(at, f"leader {leader_name!r}.at"))
+            None if at is None else _finite(at, f"leader {leader_name!r}.at"),
+            str(style))
         return self
 
     def add_region(self, name: str, boundary: Sequence[RegionPiece],
-                   fill: str) -> "FigureScene":
+                   fill: str, *, round: Number = 0.0) -> "FigureScene":
         """Add a filled region bounded by a closed chain of pieces.
 
         ``boundary`` is an ordered sequence of :class:`RegionPiece`.  The chain
@@ -1603,7 +1639,12 @@ class FigureScene:
             raise GeometryValidationError(
                 f"region {region_name!r} boundary must be RegionPiece items")
         color = _region_fill_color(fill, f"region {region_name!r} fill")
-        self.regions[region_name] = Region(region_name, pieces, color)
+        radius = _finite(round, f"region {region_name!r}.round")
+        if not 0.0 <= radius <= 60.0:
+            raise GeometryValidationError(f"region {region_name!r}.round must be 0–60")
+        if radius and any(piece.kind != "seg" for piece in pieces):
+            raise GeometryValidationError(f"region {region_name!r}.round needs straight boundary pieces only")
+        self.regions[region_name] = Region(region_name, pieces, color, radius)
         return self
 
     def _arc_geometry(self, circle_name: str, start_name: str, end_name: str,
@@ -2294,6 +2335,10 @@ class FigureScene:
                     f"{what}.{side} {value!r} is not a point or angle name")
         if leader.head not in ("start", "end", "both"):
             raise GeometryValidationError(f"{what}.head must be start, end or both")
+        if leader.style not in ("curve", "hollow"):
+            raise GeometryValidationError(f"{what}.style must be curve or hollow")
+        if leader.style == "hollow" and (leader.head != "end" or leader.at is not None):
+            raise GeometryValidationError(f"{what}: a hollow arrow points from → to only (no head · at)")
         if abs(_finite(leader.bend, f"{what}.bend")) > _LEADER_MAX_BEND:
             raise GeometryValidationError(
                 f"{what}.bend must be between -{_fmt(_LEADER_MAX_BEND)} and "
@@ -2369,6 +2414,28 @@ class FigureScene:
             return f"dimension:{ref}", self.style.dimension_font_size
         return None
 
+    def _rounded_region_path(self, region: Region, tx: float, ty: float) -> str:
+        """곧은 변 영역의 꼭짓점을 반지름 `round` 로 둥글린 경로 — 꼭짓점마다 두 변 위로 r 만큼(변 절반까지)
+        물러난 두 점을 그 꼭짓점을 조절점으로 잇는다(2차 곡선 — 직각이면 원호와 눈으로 구분이 안 된다)."""
+
+        corners = [self.points[piece.start] for piece in region.boundary]
+        n = len(corners)
+        trimmed = []
+        for i, c in enumerate(corners):
+            prev, nxt = corners[i - 1], corners[(i + 1) % n]
+            pts = []
+            for other in (prev, nxt):
+                d = math.hypot(other.x - c.x, other.y - c.y)
+                k = min(region.round, d / 2.0) / d if d > _EPS else 0.0
+                pts.append((c.x + (other.x - c.x) * k + tx, c.y + (other.y - c.y) * k + ty))
+            trimmed.append((pts[0], (c.x + tx, c.y + ty), pts[1]))
+        parts = [f"M {_fmt(trimmed[0][2][0])} {_fmt(trimmed[0][2][1])}"]
+        for i in range(1, n + 1):
+            a, c, b = trimmed[i % n]
+            parts.append(f"L {_fmt(a[0])} {_fmt(a[1])} Q {_fmt(c[0])} {_fmt(c[1])} {_fmt(b[0])} {_fmt(b[1])}")
+        parts.append("Z")
+        return " ".join(parts)
+
     def _leader_geometry(
         self, leader: LeaderArrow, label_boxes: Mapping[str, Box],
         dimension_layouts: Mapping[str, DimensionLayout] | None = None,
@@ -2392,6 +2459,8 @@ class FigureScene:
                 raise GeometryValidationError(f"{what} target lies inside its own label")
         else:
             start = self._leader_anchor(leader.start)
+        if leader.style == "hollow":
+            return hollow_arrow(start, end, box, what=what)
         return leader_curve(start, end, leader.bend, leader.head, box, what=what)
 
     def _angle_symbol_ink(self, angle: AngleMark) -> list[tuple[tuple[float, float], ...]]:
@@ -3987,6 +4056,12 @@ class FigureScene:
         # 채색이 라벨·치수를 가리면 안 된다.  순서는 스펙에 적힌 순서다
         # (흰 채움으로 앞 영역을 도려내는 지면이 있다).
         for region in self.regions.values():
+            if region.round:
+                fills.append(
+                    f'<path d="{self._rounded_region_path(region, tx, ty)}" '
+                    f'fill="{escape(region.fill, quote=True)}" stroke="none" '
+                    f'data-region="{escape(region.name, quote=True)}"/>')
+                continue
             first = region.boundary[0]
             start_point = self.points[first.start]
             parts = [f'M {_fmt(start_point.x + tx)} {_fmt(start_point.y + ty)}']
@@ -4166,6 +4241,13 @@ class FigureScene:
             stem, heads = resolved.leaders[leader_name]
             (sx, sy), (cx, cy), (ex, ey) = stem
             tag = escape(leader_name, quote=True)
+            if self.leaders[leader_name].style == "hollow":
+                points = " ".join(f"{_fmt(x + tx)},{_fmt(y + ty)}" for x, y in heads[0])
+                marks.append(
+                    f'<polygon points="{points}" fill="#ffffff" '
+                    f'stroke="{escape(style.stroke, quote=True)}" stroke-width="{_fmt(style.mark_width)}" '
+                    f'stroke-linejoin="miter" data-leader="{tag}"/>')
+                continue
             marks.append(
                 f'<path d="M {_fmt(sx + tx)} {_fmt(sy + ty)} '
                 f'Q {_fmt(cx + tx)} {_fmt(cy + ty)} {_fmt(ex + tx)} {_fmt(ey + ty)}" '
@@ -4822,7 +4904,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         for name, item in region_records:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"regions.{name} must be an object")
-            _strict_keys(item, {"boundary", "fill"}, f"regions.{name}")
+            _strict_keys(item, {"boundary", "fill", "round"}, f"regions.{name}")
             if "boundary" not in item or "fill" not in item:
                 raise FigureSpecError(f"regions.{name} requires boundary and fill")
             boundary_value = item["boundary"]
@@ -4857,7 +4939,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                         f"{piece_path} must have exactly one of 'seg' or 'arc'")
             if not isinstance(item["fill"], str):
                 raise FigureSpecError(f"regions.{name}.fill must be text")
-            scene.add_region(name, pieces, item["fill"])
+            scene.add_region(name, pieces, item["fill"],
+                             round=_spec_number(item.get("round", 0), f"regions.{name}.round"))
 
         labels_value = spec.get("labels")
         if labels_value is not None:
@@ -4899,7 +4982,9 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         for name, item in leader_records:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"leaders.{name} must be an object")
-            _strict_keys(item, {"from", "to", "bend", "head", "at"}, f"leaders.{name}")
+            _strict_keys(item, {"from", "to", "bend", "head", "at", "style"}, f"leaders.{name}")
+            if item.get("style") == "hollow" and "bend" in item:
+                raise FigureSpecError(f"leaders.{name}: a hollow arrow is straight — drop bend")
             if "from" not in item or "to" not in item:
                 raise FigureSpecError(f"leaders.{name} requires from and to")
             for side in ("from", "to"):
@@ -4921,7 +5006,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                                   f"leaders.{name}.bend"),
                 head=str(item.get("head", "end")),
                 at=None if item.get("at") is None else _spec_number(
-                    item["at"], f"leaders.{name}.at"))
+                    item["at"], f"leaders.{name}.at"),
+                style=str(item.get("style", "curve")))
         scene.dot_points = set(dotted)
         scene.segment_arrows = dict(segment_arrows)
         scene.validate()
