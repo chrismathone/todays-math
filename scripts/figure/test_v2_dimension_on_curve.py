@@ -55,6 +55,12 @@ def arc_length(layout, t0, t1, steps=400):
     return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
 
 
+def center_off_curve(layout):
+    box = layout.label_box
+    center = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+    return min(math.dist(center, quad_point(layout, i / 400)) for i in range(401))
+
+
 def inside(box, xy):
     return box[0] <= xy[0] <= box[2] and box[1] <= xy[1] <= box[3]
 
@@ -124,6 +130,27 @@ class OnCurveLabelTest(unittest.TestCase):
         self.assertTrue(inside(lay.label_box, quad_point(lay, (left + right) / 2)))
         self.assertFalse(inside(lay.label_box, quad_point(lay, left - 0.01)))
         self.assertFalse(inside(lay.label_box, quad_point(lay, right + 0.01)))
+
+    def test_on_center_box_center_is_on_the_curve(self):
+        # "on_center" — 값은 곡선이 끊긴 자리에 앉는다 — 법선으로 비켜 곡선 밖에 뜨지 않는다
+        # (J20504-A32 «4 cm»).
+        for figure in (short_side(label_at="on_center"),
+                       short_side(label_at="on_center", bow=0.85)):
+            lay = layout_of(figure)
+            self.assertLess(center_off_curve(lay), 0.6)
+            left, right = lay.gap
+            self.assertLess(left, lay.label_t)
+            self.assertGreater(right, lay.label_t)
+
+    def test_on_center_with_no_room_is_refused_not_shifted(self):
+        # 이 휨에서는 값 중심을 곡선 위에 두면 팔이 안 남는다 — 비켜 앉히지 않고 거절한다.
+        with self.assertRaises(REJECTED):
+            render_figure_spec(short_side(label_at="on_center", bow=0.35))
+
+    def test_on_keeps_its_old_shifted_form(self):
+        # "on" 은 검수를 지난 그림 때문에 옛 꼴 그대로다 — 같은 휨에서 법선으로 비켜 선다.
+        lay = layout_of(short_side(label_at="on", bow=0.35))
+        self.assertGreater(center_off_curve(lay), 2.0)
 
     def test_on_needs_a_label(self):
         with self.assertRaises(REJECTED):
