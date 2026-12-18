@@ -1,0 +1,447 @@
+{
+  "assets": [
+    {
+      "slug": "number-card-frame",
+      "label": "빈 수 카드",
+      "file": "number-card-frame.svg",
+      "viewBox": [
+        60,
+        78
+      ],
+      "tags": [
+        "사물",
+        "수카드",
+        "카드",
+        "정수",
+        "유리수",
+        "경우의수",
+        "확률",
+        "게임",
+        "규칙찾기"
+      ]
+    },
+    {
+      "slug": "balance-pan-scale",
+      "label": "접시형 양팔저울",
+      "file": "balance-pan-scale.svg",
+      "viewBox": [
+        240,
+        70
+      ],
+      "tags": [
+        "사물",
+        "접시저울",
+        "저울",
+        "등식",
+        "방정식",
+        "무게",
+        "질량",
+        "평형",
+        "추",
+        "공"
+      ]
+    },
+    {
+      "slug": "scale-weight-cylinder",
+      "label": "손잡이 달린 원기둥 추",
+      "file": "scale-weight-cylinder.svg",
+      "viewBox": [
+        32,
+        48
+      ],
+      "tags": [
+        "사물",
+        "추",
+        "저울",
+        "무게",
+        "질량",
+        "등식",
+        "방정식",
+        "평형",
+        "g",
+        "원기둥"
+      ]
+    },
+    {
+      "slug": "scale-weight-block",
+      "label": "정사각형 추",
+      "file": "scale-weight-block.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "추",
+        "저울",
+        "무게",
+        "질량",
+        "평형",
+        "등식",
+        "방정식",
+        "수모형"
+      ]
+    },
+    {
+      "slug": "plain-ball-white",
+      "label": "흰 공",
+      "file": "plain-ball-white.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "공",
+        "구",
+        "주머니",
+        "확률",
+        "경우의수",
+        "저울",
+        "등식",
+        "수카드",
+        "색깔",
+        "흰색"
+      ]
+    },
+    {
+      "slug": "plain-ball-black",
+      "label": "검은 공",
+      "file": "plain-ball-black.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "공",
+        "구",
+        "주머니",
+        "확률",
+        "경우의수",
+        "저울",
+        "등식",
+        "수카드",
+        "색깔",
+        "검은색"
+      ]
+    },
+    {
+      "slug": "plain-ball-gray",
+      "label": "회색 공",
+      "file": "plain-ball-gray.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "공",
+        "구",
+        "주머니",
+        "확률",
+        "경우의수",
+        "저울",
+        "등식",
+        "수카드",
+        "색깔",
+        "회색"
+      ]
+    },
+    {
+      "slug": "plain-ball-red",
+      "label": "빨간 공",
+      "file": "plain-ball-red.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "공",
+        "구",
+        "주머니",
+        "확률",
+        "경우의수",
+        "저울",
+        "등식",
+        "수카드",
+        "색깔",
+        "빨간색"
+      ]
+    },
+    {
+      "slug": "plain-ball-yellow",
+      "label": "노란 공",
+      "file": "plain-ball-yellow.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "공",
+        "구",
+        "주머니",
+        "확률",
+        "경우의수",
+        "저울",
+        "등식",
+        "수카드",
+        "색깔",
+        "노란색"
+      ]
+    },
+    {
+      "slug": "plain-ball-blue",
+      "label": "파란 공",
+      "file": "plain-ball-blue.svg",
+      "viewBox": [
+        40,
+        40
+      ],
+      "tags": [
+        "사물",
+        "공",
+        "구",
+        "주머니",
+        "확률",
+        "경우의수",
+        "저울",
+        "등식",
+        "수카드",
+        "색깔",
+        "파란색"
+      ]
+    },
+    {
+      "slug": "traffic-sign-speed-limit",
+      "label": "최고 속도 제한 표지 틀",
+      "file": "traffic-sign-speed-limit.svg",
+      "viewBox": [
+        100,
+        100
+      ],
+      "tags": [
+        "사물",
+        "교통표지",
+        "교통안전",
+        "부등식",
+        "범위",
+        "제한",
+        "자동차",
+        "최고속도",
+        "속력"
+      ]
+    },
+    {
+      "slug": "traffic-sign-height-limit",
+      "label": "차 높이 제한 표지 틀",
+      "file": "traffic-sign-height-limit.svg",
+      "viewBox": [
+        100,
+        100
+      ],
+      "tags": [
+        "사물",
+        "교통표지",
+        "교통안전",
+        "부등식",
+        "범위",
+        "제한",
+        "자동차",
+        "높이",
+        "차높이"
+      ]
+    },
+    {
+      "slug": "traffic-sign-min-speed",
+      "label": "최저 속도 제한 표지 틀",
+      "file": "traffic-sign-min-speed.svg",
+      "viewBox": [
+        100,
+        100
+      ],
+      "tags": [
+        "사물",
+        "교통표지",
+        "교통안전",
+        "부등식",
+        "범위",
+        "제한",
+        "자동차",
+        "최저속도",
+        "속력"
+      ]
+    },
+    {
+      "slug": "arrow-right",
+      "label": "오른쪽 진행 화살표",
+      "file": "arrow-right.svg",
+      "viewBox": [
+        80,
+        20
+      ],
+      "tags": [
+        "기호",
+        "화살표",
+        "과정",
+        "순서",
+        "규칙찾기",
+        "변화",
+        "등식"
+      ]
+    },
+    {
+      "slug": "arrow-step-down",
+      "label": "아래 방향 굽은 화살표",
+      "file": "arrow-step-down.svg",
+      "viewBox": [
+        22,
+        54
+      ],
+      "tags": [
+        "기호",
+        "화살표",
+        "풀이",
+        "과정",
+        "순서",
+        "등식",
+        "방정식",
+        "변화"
+      ]
+    },
+    {
+      "slug": "gear-8-teeth",
+      "label": "톱니바퀴(톱니 8개)",
+      "file": "gear-8-teeth.svg",
+      "viewBox": [
+        100,
+        100
+      ],
+      "tags": [
+        "사물",
+        "톱니바퀴",
+        "회전",
+        "비",
+        "비례",
+        "반비례",
+        "규칙찾기",
+        "기계"
+      ]
+    },
+    {
+      "slug": "gear-12-teeth",
+      "label": "톱니바퀴(톱니 12개)",
+      "file": "gear-12-teeth.svg",
+      "viewBox": [
+        100,
+        100
+      ],
+      "tags": [
+        "사물",
+        "톱니바퀴",
+        "회전",
+        "비",
+        "비례",
+        "반비례",
+        "규칙찾기",
+        "기계"
+      ]
+    },
+    {
+      "slug": "gear-24-teeth",
+      "label": "톱니바퀴(톱니 24개)",
+      "file": "gear-24-teeth.svg",
+      "viewBox": [
+        100,
+        100
+      ],
+      "tags": [
+        "사물",
+        "톱니바퀴",
+        "회전",
+        "비",
+        "비례",
+        "반비례",
+        "규칙찾기",
+        "기계"
+      ]
+    },
+    {
+      "slug": "lottery-box-clear",
+      "label": "투명 추첨 상자",
+      "file": "lottery-box-clear.svg",
+      "viewBox": [
+        120,
+        120
+      ],
+      "tags": [
+        "사물",
+        "상자",
+        "추첨",
+        "공",
+        "경우의수",
+        "확률",
+        "직육면체"
+      ]
+    },
+    {
+      "slug": "monitor-frame",
+      "label": "빈 모니터 화면 틀",
+      "file": "monitor-frame.svg",
+      "viewBox": [
+        160,
+        118
+      ],
+      "tags": [
+        "사물",
+        "모니터",
+        "화면",
+        "디스플레이",
+        "좌표",
+        "평면",
+        "도형",
+        "그래프"
+      ]
+    },
+    {
+      "slug": "drawstring-pouch",
+      "label": "빈 끈 주머니",
+      "file": "drawstring-pouch.png",
+      "viewBox": [
+        300,
+        274
+      ],
+      "tags": [
+        "사물",
+        "주머니",
+        "자루",
+        "공",
+        "추첨",
+        "확률",
+        "경우의수",
+        "수카드",
+        "PNG"
+      ]
+    },
+    {
+      "slug": "dice-d20-frame",
+      "label": "빈 정이십면체 주사위 틀",
+      "file": "dice-d20-frame.svg",
+      "viewBox": [
+        100,
+        112
+      ],
+      "tags": [
+        "사물",
+        "주사위",
+        "정이십면체",
+        "정다면체",
+        "다면체",
+        "경우의수",
+        "확률"
+      ]
+    }
+  ]
+}
