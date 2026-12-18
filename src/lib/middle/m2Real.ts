@@ -37,7 +37,15 @@
 import { intBetween, pick } from "../elementary/rng";
 import type { Rng } from "../elementary/types";
 
-import { at, hDim, place, sx, sy, vDim } from "./realScene";
+import {
+  at,
+  hDim,
+  place,
+  sx,
+  sy,
+  vDim,
+  WIDE_SCENE_LABEL_SIZE,
+} from "./realScene";
 import type { AssetScene } from "./realScene";
 import type { MidProblem, TypeEntry } from "./types";
 
@@ -106,7 +114,8 @@ function def(
  */
 function waterTankScene(capacity: number, initial: number): AssetScene {
   const tankW = 140;
-  const tank = place("water-tank", 76, tankW, { y: 26 });
+  // 물 높이 라벨 왼쪽부터 수조 오른쪽까지의 여백만 둔다.
+  const tank = place("water-tank", 52, tankW, { y: 26 });
   const leftX = sx(tank, "water-tank", at(tank, "water-tank", "left"));
   const topY = sy(tank, "water-tank", at(tank, "water-tank", "top"));
   const bottomY = sy(tank, "water-tank", at(tank, "water-tank", "bottom"));
@@ -115,7 +124,7 @@ function waterTankScene(capacity: number, initial: number): AssetScene {
   return {
     version: "elem-1",
     kind: "assetScene",
-    canvas: [280, 158],
+    canvas: [198, 158],
     items: [tank],
     segments: [[leftX - 26, surfaceY, leftX, surfaceY, "dash"]],
     dims: [level.dim],
@@ -145,8 +154,9 @@ function walkTowardScene(
     kind: "assetScene",
     canvas: [300, 150],
     items: [a, b],
+    fontSize: WIDE_SCENE_LABEL_SIZE,
     segments: [[6, groundY, 294, groundY]],
-    dims: [hDim(30, 270, groundY + 22, `${dist} m`)],
+    dims: [hDim(30, 270, groundY + 22, `${dist} m`, WIDE_SCENE_LABEL_SIZE)],
     labels: [
       { x: 34, y: 22, text: "A" },
       { x: 266, y: 22, text: "B" },

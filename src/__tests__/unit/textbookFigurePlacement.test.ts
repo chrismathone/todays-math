@@ -9,6 +9,12 @@ import * as placement from "@/lib/textbook/render/figurePlacement";
 import { EDITORIAL_CSS } from "@/lib/textbook/render/editorialCss";
 import { LECTURE_CHECK_CSS } from "@/lib/textbook/render/lectureCheckCss";
 import { RECOVERY_FRAME_CSS } from "@/lib/textbook/render/recoveryFrameCss";
+import { textbookSvgFigureWidthMm } from "@/lib/textbook/render/figureWidth";
+import {
+  FIGURE_LABEL_CAP_MM,
+  FIGURE_SVG_DEFAULT_LABEL_UNITS,
+  FIGURE_UNIT_FLOOR_MM,
+} from "@/lib/figurePrintSize";
 import {
   TEXTBOOK_FIGURE_GAP_MM,
   TEXTBOOK_SLOT_HEIGHT_MM,
@@ -290,5 +296,135 @@ describe("[교재 그림 자리] 블록 안의 틀을 뺀다 — 대표예제 �
         frame: { worked: "plain", afterLecture: true },
       }),
     ).toBe(59);
+  });
+});
+
+describe("[교재 고르기] 그림이 칸 글 폭을 넘는 문항 — 칸 판에서만 81 로 뺀다(원장님 «억지로 넣지 마» · 리드 (나) 12-17)", () => {
+  // 라벨 글꼴 단위 13 · viewBox 폭 W → 폭 = W × (2.46 ÷ 0.683) ÷ 13 (`figureSvgLabelWidthMm`)
+  const svg = (viewBoxWidth: number) =>
+    `<svg viewBox="0 0 ${viewBoxWidth} 80" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="0" x2="10" y2="10"/><text x="4" y="20" font-size="13">A</text><text x="40" y="20" font-size="13">B</text></svg>`;
+  const row = (
+    over: Partial<placement.TextbookFigureRow> = {},
+  ): placement.TextbookFigureRow => ({
+    figureSvg: null,
+    figureUrls: [],
+    figureSourceMm: [],
+    choiceFigureIndex: [],
+    ...over,
+  });
+
+  it("입력은 `loadProblemRows` 의 행 꼴 그대로 — 엔진 SVG 는 제품 폭 함수(`textbookSvgFigureWidthMm`)로 잰다", () => {
+    const wide = svg(320);
+    const width = textbookSvgFigureWidthMm(wide)!;
+    expect(width).toBeGreaterThan(81);
+    expect(placement.textbookFigureOverflow(row({ figureSvg: wide }))).toEqual({
+      widthMm: width,
+      textWidthMm: TEXTBOOK_SLOT_TEXT_MM,
+    });
+    expect(
+      placement.textbookFigureOverflow(row({ figureSvg: svg(256) })),
+    ).toBeNull();
+  });
+
+  it("경계 — 폭이 글 폭과 같으면 든다 · 빼기 판정(`textbookFigureExclusion` 의 «폭 초과»)과 같은 답", () => {
+    for (const viewBoxWidth of [200, 280, 292, 293, 300, 400]) {
+      const s = svg(viewBoxWidth);
+      const width = textbookSvgFigureWidthMm(s)!;
+      const over = placement.textbookFigureOverflow(
+        row({ figureSvg: s }),
+        width,
+      );
+      expect(over, String(viewBoxWidth)).toBeNull();
+      expect(
+        placement.textbookFigureOverflow(row({ figureSvg: s })) !== null,
+        String(viewBoxWidth),
+      ).toBe(
+        textbookFigureExclusion({
+          figureWidthMm: width,
+          problemHeightMm: null,
+        }) === "폭 초과",
+      );
+    }
+  });
+
+  it("글 폭은 인자 — 칸 판 기본 81, 다른 판은 그 판의 글 폭을 준다", () => {
+    const s = svg(256); // 약 70.9mm
+    expect(placement.textbookFigureOverflow(row({ figureSvg: s }))).toBeNull();
+    expect(
+      placement.textbookFigureOverflow(row({ figureSvg: s }), 59)?.textWidthMm,
+    ).toBe(59);
+  });
+
+  it("스캔 그림은 원본 mm(렌더러와 같은 차례) · 보기 그림도 본다(렌더러가 같은 글 칸에 제 폭으로 그린다) · 원본 mm 를 모르면 판정하지 않는다", () => {
+    const urls = ["/figures/a.png", "/figures/b.png"];
+    expect(
+      placement.textbookFigureOverflow(
+        row({
+          figureUrls: urls,
+          figureSourceMm: [90, 30],
+          choiceFigureIndex: [0, 1],
+        }),
+      ),
+    ).toEqual({ widthMm: 90, textWidthMm: 81 });
+    expect(
+      placement.textbookFigureOverflow(
+        row({
+          figureUrls: urls,
+          figureSourceMm: [30, 90],
+          choiceFigureIndex: [0, 1],
+        }),
+      ),
+    ).toEqual({ widthMm: 90, textWidthMm: 81 });
+    expect(
+      placement.textbookFigureOverflow(
+        row({
+          figureUrls: urls,
+          figureSourceMm: [30, 60],
+          choiceFigureIndex: [0, 1],
+        }),
+      ),
+    ).toBeNull();
+    // 원본 mm 배열이 그림 수와 다르거나 값이 범위 밖이면 렌더러도 안 읽는다(`captureProblemSnapshot` 의 sourceWidthMm)
+    expect(
+      placement.textbookFigureOverflow(
+        row({ figureUrls: urls, figureSourceMm: [90] }),
+      ),
+    ).toBeNull();
+    expect(
+      placement.textbookFigureOverflow(
+        row({ figureUrls: urls, figureSourceMm: [1200, 30] }),
+      ),
+    ).toBeNull();
+  });
+
+  it("엔진 SVG 와 스캔 그림이 같이 있으면 가장 넓은 것 · 그림이 없거나 폭을 모르는 SVG(루트 width)는 null", () => {
+    expect(
+      placement.textbookFigureOverflow(
+        row({
+          figureSvg: svg(320),
+          figureUrls: ["/figures/a.png"],
+          figureSourceMm: [100],
+          choiceFigureIndex: [0],
+        }),
+      )?.widthMm,
+    ).toBe(100);
+    expect(placement.textbookFigureOverflow(row())).toBeNull();
+    expect(
+      placement.textbookFigureOverflow(
+        row({
+          figureSvg:
+            '<svg width="120mm" viewBox="0 0 900 80"><text font-size="13">A</text></svg>',
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it("규칙 판 — 칸 높이 등급 판 이름에 넣을 값. 기준 라벨 높이 · 기본 글꼴 단위 · 반복 단위 하한 · 칸 글 폭에서 만든다", () => {
+    expect(placement.TEXTBOOK_FIGURE_WIDTH_RULE).toBe(
+      `textbook-figure-width.v1:cap-${FIGURE_LABEL_CAP_MM}:units-${FIGURE_SVG_DEFAULT_LABEL_UNITS}:floor-${FIGURE_UNIT_FLOOR_MM.solid}-${FIGURE_UNIT_FLOOR_MM.grid}-${FIGURE_UNIT_FLOOR_MM.cells}:text-${TEXTBOOK_SLOT_TEXT_MM}`,
+    );
+    expect(placement.TEXTBOOK_FIGURE_WIDTH_RULE).toBe(
+      "textbook-figure-width.v1:cap-2.46:units-13:floor-6-5-5:text-81",
+    );
   });
 });

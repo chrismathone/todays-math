@@ -167,7 +167,7 @@ def _num(v: Any, what: str) -> float:
     return float(v)
 
 
-def _dim_arrow(x1: float, y1: float, x2: float, y2: float, label: str) -> str:
+def _dim_arrow(x1: float, y1: float, x2: float, y2: float, label: str, size: float) -> str:
     """원본 지면의 «↔ 길이» 치수 — 양끝 화살촉 + 가운데 라벨."""
     import math
 
@@ -193,7 +193,7 @@ def _dim_arrow(x1: float, y1: float, x2: float, y2: float, label: str) -> str:
     mx, my = (x1 + x2) / 2, (y1 + y2) / 2
     if label:
         parts.append(
-            f'<text x="{_n(mx)}" y="{_n(my - 4)}" font-size="11" text-anchor="middle" fill="{MARK}">{label}</text>'
+            f'<text x="{_n(mx)}" y="{_n(my - 4)}" font-size="{_n(size)}" text-anchor="middle" fill="{MARK}">{label}</text>'
         )
     return "".join(parts)
 
@@ -365,6 +365,9 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
     for k, d in enumerate(spec.get("dims") or []):
         if not isinstance(d, Mapping):
             raise ValueError(f"dims[{k}] 는 객체여야 합니다")
+        size = _num(d.get("size", 11), f"dims[{k}].size")
+        if not 9 <= size <= 18:
+            raise ValueError(f"dims[{k}].size 는 9~18 입니다")
         parts.append(
             _dim_arrow(
                 _num(d.get("x1"), "x1"),
@@ -372,6 +375,7 @@ def render_asset_scene(spec: Mapping[str, Any]) -> str:
                 _num(d.get("x2"), "x2"),
                 _num(d.get("y2"), "y2"),
                 str(d.get("label", "")),
+                size,
             )
         )
 

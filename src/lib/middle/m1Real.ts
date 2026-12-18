@@ -40,7 +40,15 @@
 import { intBetween, pick } from "../elementary/rng";
 import type { Rng } from "../elementary/types";
 
-import { at, hDim, place, sx, sy, vDim } from "./realScene";
+import {
+  at,
+  hDim,
+  place,
+  sx,
+  sy,
+  vDim,
+  WIDE_SCENE_LABEL_SIZE,
+} from "./realScene";
 import type { AssetScene } from "./realScene";
 import type { MidProblem, TypeEntry } from "./types";
 import { eulReul, euroRo } from "./m2Josa";
@@ -125,12 +133,14 @@ function trainBridgeScene(trainLen: number, bridgeLen: number): AssetScene {
         sx(bridge, "bridge", at(bridge, "bridge", "slabR")),
         140,
         `${bridgeLen} m`,
+        WIDE_SCENE_LABEL_SIZE,
       ),
       hDim(
         sx(train, "train-side", 3),
         sx(train, "train-side", 176),
         20,
         `${trainLen} m`,
+        WIDE_SCENE_LABEL_SIZE,
       ),
     ],
   };
@@ -147,6 +157,7 @@ function trainTunnelScene(trainLen: number, tunnelLen: number): AssetScene {
     kind: "assetScene",
     canvas: [300, 150],
     items: [tunnel, train],
+    fontSize: WIDE_SCENE_LABEL_SIZE,
     segments: [[4, 124, 296, 124]],
     dims: [
       hDim(
@@ -154,12 +165,14 @@ function trainTunnelScene(trainLen: number, tunnelLen: number): AssetScene {
         sx(tunnel, "tunnel", at(tunnel, "tunnel", "tail")),
         30,
         `${tunnelLen} m`,
+        WIDE_SCENE_LABEL_SIZE,
       ),
       hDim(
         sx(train, "train-side", 3),
         sx(train, "train-side", 176),
         78,
         `${trainLen} m`,
+        WIDE_SCENE_LABEL_SIZE,
       ),
     ],
     labels: [{ x: sx(tunnel, "tunnel", 100), y: 143, text: "터널" }],

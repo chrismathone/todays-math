@@ -42,6 +42,7 @@ from elementary import (
     _vessel_in_range,
     _vessel_label,
 )
+from engine_path import ensure_on_path
 
 # 🔴 **입체 그림의 획 굵기** — 원장님 확정 2026-08-28 (D-07 · 시안 ②).
 #
@@ -1244,14 +1245,18 @@ def _line_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
     axis_top, step = _axis_top(y_max, data_max, _y_step_spec(spec))
     n = len(values)
     title = str(spec.get("title", ""))
+    fs = 10.0 if compact else 11.0
+    ticks = _tick_values(axis_top, step)
     if compact:
         # 세로형 막대와 같은 이유 — 가로축 라벨 간격이 폭을 정한다.
-        ticks = _tick_values(axis_top, step)
         left = TICK_DIGIT_W * max(len(str(t)) for t in ticks) + 7
-        label_w = max(_label_w_max(str(lab), 10.0) for lab, _ in values)
+        label_w = max(_label_w_max(str(lab), fs) for lab, _ in values)
         plot_w = (label_w + TICK_MIN_GAP) * n
     else:
-        left, plot_w = 46.0, 186.0
+        # 눈금 숫자와 첫 항목에 필요한 만큼만 왼쪽을 비운다.
+        left = max(max(_label_w_max(str(t), 14) for t in ticks) + 11,
+                   _label_w_max(str(values[0][0]), fs) / 2 + 4)
+        plot_w = 186.0
     top, plot_h, pad_b = (56.0 if title else 36.0), 100.0, 28.0
     parts = _plot_axes(left, top, plot_w, plot_h, axis_top, step)
     pts: list[tuple[float, float]] = []
@@ -1259,7 +1264,7 @@ def _line_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
         x = left + (plot_w * i / max(n - 1, 1))
         y = top + plot_h - (0 if axis_top <= 0 else min(plot_h, plot_h * val / axis_top))
         pts.append((x, y))
-        parts.append(_text(x, top + plot_h + 12, lab, size=10))
+        parts.append(_text(x, top + plot_h + 12, lab, size=fs))
     for a, b in zip(pts, pts[1:]):
         parts.append(_line(a, b, sw=1.5))
     for x, y in pts:
@@ -1267,10 +1272,10 @@ def _line_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
     parts.append(_unit_label(left, top, str(spec.get("yLabel", ""))))
     parts.append(_chart_title(title, left + plot_w / 2, plot_w, y=18.0))
     if compact:
-        label_w = max(_label_w_max(str(lab), 10.0) for lab, _ in values)
+        label_w = max(_label_w_max(str(lab), fs) for lab, _ in values)
         w = max(left + plot_w + 8, left + plot_w + label_w / 2 + 2)
     else:
-        w = min(TABLE_VIEWBOX_MAX, left + plot_w + 8)
+        w = left + plot_w + max(8, _label_w_max(str(values[-1][0]), fs) / 2 + 4)
     return _svg(w, top + plot_h + pad_b, "".join(parts))
 
 
@@ -2482,6 +2487,9 @@ def _pie_chart_book(spec: Mapping[str, Any], compact: bool = False) -> str:
 def _strip_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
     if STRIP_BOOK_KEYS & set(spec):
         return _strip_chart_book(spec, compact)
+    ensure_on_path()
+    from core.figure_quality import mj_attr
+
     segs = spec["segments"]
     if not isinstance(segs, list) or not segs or len(segs) > 8:
         raise ValueError("segments 는 1~8개여야 합니다")
@@ -2495,20 +2503,47 @@ def _strip_chart(spec: Mapping[str, Any], compact: bool = False) -> str:
         total += pct
     if abs(total - 100) > 0.6:
         raise ValueError("segments pct 합은 100이어야 합니다")
+    # 🔴 라벨 11 (2026-12-17 교재 칸 판 · 원장님 «너무 큰 그림은 억지로 넣지마») — 9 였다. 교재는 라벨 대문자를 2.46mm 로
+    #    맞춰 그림 폭을 거꾸로 정하므로(`figurePrintSize.figureSvgLabelWidthMm`) 글자 9 면 240 폭이 96mm 로 칸 글 폭 81 을 넘어
+    #    초6 1-5-1 · 1-5-5 띠그래프가 교재 고르기에서 통째로 빠졌다. 11 이면 78.6mm. 조각 안에 들어가나는 «폭 44»(글자 9 의
+    #    어림) 대신 **잰 폭**으로 가른다 — 한 줄 «이름 pct%» → 두 줄(이름 · pct%, 책 꼴 `_strip_chart_book` 과 같은 쌓기) →
+    #    그래도 안 들면 띠 아래. 아래 줄은 조각 번호 자리(8 + i × 56) 대신 차례로 잇는다 — 글자가 커지면 겹친다.
+    fs = 11.0
     x0, y0, bw, bh = 8.0, 8.0, 224.0, 28.0
     parts = [_rect(x0, y0, bw, bh, sw=1.2)]
     x = x0
+    below: list[tuple[str, str]] = []
     for i, (lab, pct) in enumerate(parsed):
         w = bw * pct / 100.0
-        parts.append(_rect(x, y0, w, bh, fill=CHART[i % len(CHART)], sw=0.8))
-        if w >= 44:
-            parts.append(_text(x + w / 2, y0 + bh / 2, f"{lab} {int(pct)}%", size=9))
+        color = CHART[i % len(CHART)]
+        parts.append(_rect(x, y0, w, bh, fill=color, sw=0.8))
+        name, share = lab, f"{int(pct)}%"
+        text = f"{name} {share}"
+        if _label_w_max(text, fs) + 4 <= w:
+            parts.append(_text(x + w / 2, y0 + bh / 2, text, size=fs))
+        elif re.search(r"[가-힣]", name) and max(_label_w_max(name, fs), _label_w_max(share, fs)) + 4 <= w:
+            # 두 줄도 한 라벨이다. 적재본 비교에서 이름과 비율의 짝을 읽을 수 있게 원문을 보존한다.
+            cx, cy = x + w / 2, y0 + bh / 2
+            tag = _text(cx, cy, "", size=fs).partition(">")[0]
+            parts.append(
+                f'{tag}{mj_attr(text)}>'
+                f'<tspan x="{_n(cx)}" y="{_n(cy - (fs + 1) / 2)}">{_esc(name)}</tspan> '
+                f'<tspan x="{_n(cx)}" y="{_n(cy + (fs + 1) / 2)}">{_esc(share)}</tspan></text>'
+            )
+        else:
+            below.append((text, color))
         x += w
-    y = y0 + bh + 14
-    for i, (lab, pct) in enumerate(parsed):
-        if bw * pct / 100.0 < 44:
-            parts.append(_text(8 + i * 56, y, f"{lab} {int(pct)}%", size=9, anchor="start"))
-    return _svg(min(TABLE_VIEWBOX_MAX, 240), y + 10, "".join(parts))
+    y = y0 + bh + 16
+    bx = x0
+    swatch, gap = 8.0, 4.0
+    for text, color in below:
+        tw = swatch + gap + _label_w_max(text, fs)
+        if bx > x0 and bx + tw > x0 + bw:
+            bx, y = x0, y + fs + 5
+        parts.append(_rect(bx, y - swatch / 2, swatch, swatch, fill=color, sw=0.8))
+        parts.append(_text(bx + swatch + gap, y, text, size=fs, anchor="start"))
+        bx += tw + 12
+    return _svg(min(TABLE_VIEWBOX_MAX, 240), (y + 10) if below else (y0 + bh + 8), "".join(parts))
 
 
 def _pie_chart(spec: Mapping[str, Any]) -> str:
@@ -2547,12 +2582,19 @@ def _pie_chart(spec: Mapping[str, Any]) -> str:
             parts.append(_text(cx + r * 0.55 * math.cos(mid), cy + r * 0.55 * math.sin(mid), f"{int(pct)}", size=10))
         start += sweep
     ly = pad
+    right = 0.0
     for i, (lab, pct) in enumerate(parsed):
         lx = pad * 2 + r * 2 + 8
+        text = f"{lab} {int(pct)}%"
         parts.append(_rect(lx, ly, 10, 10, fill=CHART[i % len(CHART)], sw=0.8))
-        parts.append(_text(lx + 14, ly + 6, f"{lab} {int(pct)}%", size=10, anchor="start"))
+        parts.append(_text(lx + 14, ly + 6, text, size=10, anchor="start"))
+        right = max(right, lx + 14 + _label_w_max(text, 10))
         ly += 14
-    return _svg(min(TABLE_VIEWBOX_MAX, 240), max(pad * 2 + r * 2, ly + 4), "".join(parts))
+    # 🔴 폭은 범례 끝까지 (2026-12-17 교재 칸 판) — 240 으로 박아 범례 뒤 70 단위가 비었고, 교재는 라벨 대문자 2.46mm 로
+    #    폭을 거꾸로 정하므로 그 빈자리까지 86.4mm 로 칸 글 폭 81 을 넘어 초6 1-5-3 · 1-5-5 원그래프가 교재 고르기에서 빠졌다.
+    #    학습지 · 시험지 크기 등급(`figureSvgFrame.ts` — viewBox 160 이하는 37mm 틀)으로 떨어지지 않게 168 아래로는 줄이지 않는다.
+    width = min(TABLE_VIEWBOX_MAX, max(168.0, math.ceil(right + pad)))
+    return _svg(width, max(pad * 2 + r * 2, ly + 4), "".join(parts))
 
 
 # 엔진 5차 (D) 2026-12-09(초4 1-2-2): 교과서 꼴 각도기 — 안팎 두 줄 눈금(1도 금 · 10도 수) · 기준 변 왼/오른 ·
@@ -2655,7 +2697,13 @@ def _protractor(spec: Mapping[str, Any]) -> str:
     deg = _num(spec["deg"], "deg", 1, 179)
     if PROTRACTOR_BOOK_KEYS & set(spec):
         return _protractor_book(spec, deg)
-    cx, cy, r = 110.0, 88.0, 72.0
+    # 🔴 좌우 여백을 눈금 수까지 (2026-12-17 교재 칸 판) — 220 폭에 원을 가운데 두어 «0» 왼쪽 25 · «180» 오른쪽 20 단위가
+    #    비었다. 교재는 라벨(눈금 수 9) 대문자 2.46mm 로 폭을 거꾸로 정하므로 88mm 로 칸 글 폭 81 을 넘었다. 눈금 수 바깥 6 단위만 둔다.
+    r = 72.0
+    side = 6.0
+    left_w, right_w = _label_w_max("0", 9) / 2, _label_w_max("180", 9) / 2
+    cx, cy = side + left_w + r + 11, 88.0
+    width = cx + r + 11 + right_w + side
     parts = [
         f'<path d="M{_n(cx - r)} {_n(cy)} A{_n(r)} {_n(r)} 0 0 1 {_n(cx + r)} {_n(cy)}" '
         f'fill="{FAINT}" stroke="{INK}" stroke-width="1.4"/>',
@@ -2674,7 +2722,7 @@ def _protractor(spec: Mapping[str, Any]) -> str:
     parts.append(_line((cx, cy), (cx + r * math.cos(0), cy), sw=1.5))
     parts.append(_line((cx, cy), (cx + r * math.cos(a), cy - r * math.sin(a)), sw=1.5))
     parts.append(f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="2.2" fill="{INK}"/>')
-    return _svg(220, 110, "".join(parts))
+    return _svg(width, 110, "".join(parts))
 
 
 def _transform_cells(cells: list[tuple[int, int]], op: str, n: int) -> list[tuple[int, int]]:

@@ -35,6 +35,11 @@ import {
 import { M1_REAL } from "../../lib/middle/m1Real";
 import { M2_REAL } from "../../lib/middle/m2Real";
 import type { MidProblem } from "../../lib/middle/types";
+import {
+  TEXTBOOK_SLOT_TEXT_MM,
+  textbookFigureOverflow,
+} from "../../lib/textbook/render/figurePlacement";
+import { textbookSvgFigureWidthMm } from "../../lib/textbook/render/figureWidth";
 
 const SEEDS = [20260823, 1, 7777, 424242, 99991];
 const REPO = path.resolve(__dirname, "../../..");
@@ -365,6 +370,19 @@ describe("물결 2D — 실물 맥락 5유형", () => {
           expect(r.ok, `${e.key} seed ${seed}: ${r.ok ? "" : r.error}`).toBe(
             true,
           );
+          if (r.ok && e.rpmType !== "18") {
+            expect(textbookSvgFigureWidthMm(r.svg)).toBeLessThanOrEqual(
+              TEXTBOOK_SLOT_TEXT_MM,
+            );
+            expect(
+              textbookFigureOverflow({
+                figureSvg: r.svg,
+                figureUrls: [],
+                figureSourceMm: [],
+                choiceFigureIndex: [],
+              }),
+            ).toBeNull();
+          }
         }
       }
     }, 60_000);

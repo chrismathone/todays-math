@@ -4696,7 +4696,10 @@ def _point_grid(spec: Mapping[str, Any]) -> str:
         if side not in side_off:
             raise ValueError(f"dots[{i}].side 는 up·down·left·right 여야 합니다")
         ox, oy = side_off[side]
-        parts.append(_text(x + ox, y + oy, label, size=11, weight="700"))
+        # 🔴 이름 13 (2026-12-17 교재 칸 판) — 11 이었다. 교재는 라벨 대문자 2.46mm 로 그림 폭을 거꾸로 정하므로 10칸(256)이면
+        #    83.8mm 로 칸 글 폭 81 을 넘어 초3 1-2-2 · 1-2-3 · 1-2-5 가 교재 고르기에서 빠졌다. 13 은 초등 그림 라벨의 대표 크기다
+        #    (`figurePrintSize.FIGURE_SVG_DEFAULT_LABEL_UNITS`) — 70.9mm.
+        parts.append(_text(x + ox, y + oy, label, size=13, weight="700"))
     return _svg(pad * 2 + cols * cell, pad * 2 + rows * cell, "".join(parts))
 
 

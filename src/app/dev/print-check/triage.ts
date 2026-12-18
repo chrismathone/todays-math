@@ -1430,6 +1430,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     remainder:
       "그림 안 라벨 글자가 문항마다 같은 크기로 읽히는가(자로 2.4 ~ 2.5mm)",
   },
+  "figure-oversize-engine-20261217": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "교재 칸에 그림이 제 폭으로 들어가고 흑백에서 눈금·이름·색 표식이 읽힌다",
+    prep: "갱신된 그래프·점 모눈·각도기·실물 장면이 든 학습지와 교재를 A4 100%로 출력",
+    how: "`test_elem_textbook_fit.py`와 `textbookFigureOversizeEngine.test.ts`로 그림 폭과 라벨 배치를 검사했다. 묶음별 폭과 앞뒤 시안 검수는 `docs/planning/tracks/reports/textbook-figure-oversize-20261217.md`에 있다. 종이에서는 띠 아래 표식과 조각이 짝지어지고 각도기 양끝 눈금과 장면의 치수가 읽히는지 본다.",
+    hold: "학습지는 적재본 갱신 후, 교재는 갱신과 칸 판 배선 후 실제 출력본으로 확인한다.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

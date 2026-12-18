@@ -1,6 +1,7 @@
 """교과서 꼴 막대그래프 `barChart` + gridStep · tickLabels … (엔진 5차 (I), 2026-12-09).
 
-🔴 새 키가 없으면 지금과 **바이트가 같다** — `golden_elem_barchart.json` 은 고치기 전에 뽑았다.
+새 키가 없으면 `golden_elem_barchart.json`의 출력과 같다.
+단독 꺾은선그래프는 교재 81mm 칸에 맞춰 양옆 여백과 항목 글자를 조정했다(2026-12-17).
 """
 import hashlib
 import json

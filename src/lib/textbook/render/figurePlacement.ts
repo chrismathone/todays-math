@@ -1,6 +1,12 @@
+import {
+  FIGURE_LABEL_CAP_MM,
+  FIGURE_SVG_DEFAULT_LABEL_UNITS,
+  FIGURE_UNIT_FLOOR_MM,
+} from "@/lib/figurePrintSize";
 import { displayWidth } from "@/lib/math/displayWidth";
 import { BODY_CHOICE_CLASS } from "@/lib/math/circledNumber";
 import { ANSWER_CASE_COLUMN_GAP_MM } from "./answerLayout";
+import { textbookSvgFigureWidthMm } from "./figureWidth";
 
 /**
  * 교재 그림의 **자리**와 **뺄 문항** 판정 — 원장님 2026-12-17.
@@ -8,8 +14,9 @@ import { ANSWER_CASE_COLUMN_GAP_MM } from "./answerLayout";
  * - «너무 큰 그림은 억지로 넣지 마»: 그림은 줄여서 맞추지 않는다. 폭은 늘 기준 라벨 높이
  *   (`FIGURE_LABEL_CAP_MM` — 3번 J20505-A74-001 의 대문자 2.46mm)에 맞춘 폭이다(`figureWidth.ts`).
  *   그 폭이 칸 글 폭을 넘거나 문항이 세로 두 칸에도 안 들면 그 문항은 교재에서 뺀다(`textbookFigureExclusion` — 학습지 · 시험지는 그대로).
- *   🔴 이 판정은 **아직 제품의 교재 문항 고르기에 배선돼 있지 않다**(`scripts/qa` 의 전수 도구만 쓴다 — 배선은 따로 맡긴다).
- *   그때까지 폭이 칸을 넘는 그림은 칸 폭으로 줄어 찍힌다(`<img>` 의 `max-width:100%`).
+ *   고르기의 판정은 `textbookFigureOverflow`(칸 판에서만 · 글 폭 81 — 리드 (나) 12-17)다.
+ *   🔴 **아직 제품의 교재 문항 고르기에 배선돼 있지 않다** — 배선은 칸 판 작업(slot-wire)이 한다. 그때까지 폭이 칸을 넘는 그림은
+ *   칸 폭으로 줄어 찍힌다(`<img>` 의 `max-width:100%`). 옛 쪽 흐름 판은 배선 뒤에도 줄어 찍힌다(빼지 않는다).
  * - «문제는 그대로 유지하고 보기 우측에만 그림»: 객관식 그림 자리 차례는
  *   ① 발문은 칸 전체 폭 · 그림은 보기 목록 오른쪽(가장 긴 보기 + 사이 + 그림 ≤ 그 판의 실제 글 폭) → ③ 발문 아래.
  *   주관식은 늘 아래. 옛 ② «발문 · 보기 오른쪽 40mm 열»은 걷었다(독립 검수 12-17 — 발문 폭을 바꾸고, 문항 QR 이 있는
@@ -138,6 +145,59 @@ export function textbookFigureExclusion(input: {
   )
     return "두 칸 초과";
   return null;
+}
+
+/**
+ * 교재 고르기에 넘길 그림 칸 — `loadProblemRows`(`src/lib/textbook/server/items.ts`)의 행 꼴 그대로.
+ */
+export interface TextbookFigureRow {
+  figureSvg: string | null;
+  figureUrls: readonly string[];
+  figureSourceMm: readonly number[];
+  choiceFigureIndex: readonly number[];
+}
+
+export interface TextbookFigureOverflow {
+  /** 가장 넓은 그림의 폭(mm) */
+  widthMm: number;
+  textWidthMm: number;
+}
+
+/**
+ * 그림 폭 규칙의 판 — 칸 높이 등급의 판 이름(slot-wire `slotMeasureVersion`)에 넣는다. 규칙의 값이 바뀌면 판이 바뀌어
+ * 옛 규칙으로 잰 등급을 믿지 않는다. 값에서 만들므로 상수를 바꾸면 따라 바뀐다. 셈하는 꼴을 바꾸면 `v1` 을 올린다.
+ */
+export const TEXTBOOK_FIGURE_WIDTH_RULE = `textbook-figure-width.v1:cap-${FIGURE_LABEL_CAP_MM}:units-${FIGURE_SVG_DEFAULT_LABEL_UNITS}:floor-${FIGURE_UNIT_FLOOR_MM.solid}-${FIGURE_UNIT_FLOOR_MM.grid}-${FIGURE_UNIT_FLOOR_MM.cells}:text-${TEXTBOOK_SLOT_TEXT_MM}`;
+
+/**
+ * 교재 고르기 — 이 문항의 그림이 글 폭을 넘나(원장님 12-17 «너무 큰 그림은 억지로 넣지 마»). 넘으면 가장 넓은 그림의 폭,
+ * 들면 `null`. 학습지 · 시험지 출제는 이 판정을 쓰지 않는다.
+ *
+ * - 🔴 **칸 판에서만 쓴다 — 글 폭 81**(리드 (나) 2026-12-17). 옛 쪽 흐름 판은 그대로 둔다(반 단 + 문항 QR 이면 59 —
+ *   그림 문항 셋 중 하나가 빠진다). 배선(칸 판 생성의 후보 · 담기 · 가져오기)은 slot-wire 가 한다.
+ * - 폭은 렌더러가 그리는 폭과 같은 차례로 셈한다. 스캔 그림은 원본 mm(배열이 그림 수와 같고 0 < mm ≤ 1000 일 때만 —
+ *   `captureProblemSnapshot` 의 `sourceWidthMm`)이고, 엔진 SVG(`figureSvg`)는 라벨 기준 폭(`textbookSvgFigureWidthMm`)이다.
+ *   폭을 모르는 그림(원본 mm 없는 스캔 · 루트 width 가 있는 SVG)은 판정하지 않는다 — 오늘 그대로.
+ * - 보기 그림도 본다 — 렌더러는 보기 그림도 같은 글 칸에 제 폭으로 그린다(`blocks/problem.ts`).
+ * - 경계는 `textbookFigureExclusion` 의 «폭 초과»와 같다(폭 = 글 폭이면 든다).
+ */
+export function textbookFigureOverflow(
+  row: TextbookFigureRow,
+  textWidthMm: number = TEXTBOOK_SLOT_TEXT_MM,
+): TextbookFigureOverflow | null {
+  const widths: number[] = [];
+  if (row.figureSvg) {
+    const width = textbookSvgFigureWidthMm(row.figureSvg);
+    if (width !== null) widths.push(width);
+  }
+  if (row.figureSourceMm.length === row.figureUrls.length)
+    for (const width of row.figureSourceMm)
+      if (Number.isFinite(width) && width > 0 && width <= 1000)
+        widths.push(width);
+  const widest = widths.length ? Math.max(...widths) : null;
+  return widest !== null && widest > textWidthMm + 1e-9
+    ? { widthMm: widest, textWidthMm }
+    : null;
 }
 
 const CHOICE_LINE = new RegExp(`^[ \\t]*[${BODY_CHOICE_CLASS}]`);

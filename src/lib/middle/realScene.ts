@@ -45,15 +45,28 @@ export type SceneItem = {
   flip?: boolean;
 };
 
+type SceneDimension = {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  label: string;
+  size?: number;
+};
+
 export type AssetScene = {
   version: "elem-1";
   kind: "assetScene";
   canvas: [number, number];
   items: SceneItem[];
-  dims?: { x1: number; y1: number; x2: number; y2: number; label: string }[];
+  dims?: SceneDimension[];
   segments?: (number | string)[][];
   labels?: { x: number; y: number; text: string }[];
+  fontSize?: number;
 };
+
+/** 폭 300인 장면에서 교재 글 폭 81mm에 드는 라벨 크기. */
+export const WIDE_SCENE_LABEL_SIZE = 14;
 
 /** 소수점 둘째 자리까지 — 엔진이 그대로 좌표로 쓴다(긴 부동소수 방지). */
 function r2(v: number): number {
@@ -117,8 +130,17 @@ export function hDim(
   x2: number,
   y: number,
   label: string,
-): { x1: number; y1: number; x2: number; y2: number; label: string } {
-  return { x1: r2(x1), y1: r2(y), x2: r2(x2), y2: r2(y), label };
+  size?: number,
+): SceneDimension {
+  const dimension: SceneDimension = {
+    x1: r2(x1),
+    y1: r2(y),
+    x2: r2(x2),
+    y2: r2(y),
+    label,
+  };
+  if (size !== undefined) dimension.size = size;
+  return dimension;
 }
 
 /** 세로 치수 — 화살표는 `dims`, 글자는 옆에 `labels` 로 (선이 글자를 관통하지 않게). */
@@ -129,7 +151,7 @@ export function vDim(
   label: string,
   labelDx = 15,
 ): {
-  dim: { x1: number; y1: number; x2: number; y2: number; label: string };
+  dim: SceneDimension;
   label: { x: number; y: number; text: string };
 } {
   return {

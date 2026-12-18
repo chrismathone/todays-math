@@ -4950,6 +4950,34 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "엔진 문항으로 만든 교재 초안(중2 평행사변형 단원 — 3번 · 4번이 든 쪽, 중1 · 초등 그림 단원 한 쪽씩 · 초6 쌓기나무와 초5 대칭(모눈) 쪽 한 장씩)을 새 조판기로 PDF 내보내 인쇄 — 학생용과 정답과 해설 별책 둘 다. 칸 판(.slot.v1)이 서면 그 판으로 한 번 더.",
   },
+  {
+    id: "figure-oversize-engine-20261217",
+    changedOn: "2026-12-17",
+    title: "교재 81mm 칸 — 그래프 · 점 모눈 · 각도기 · 실물 장면",
+    changed:
+      "띠그래프는 항목을 11 크기로 그려 조각 폭에 맞춰 한 줄, 두 줄 또는 같은 색 표식과 함께 띠 아래에 놓는다. 원그래프는 범례 끝, 각도기는 양끝 눈금까지 여백을 줄였다. " +
+      "점 모눈의 이름은 13으로 키우고, 꺾은선그래프는 항목 글자를 11로 키우고 축 양옆 여백을 줄였다. 수조의 좌우 여백을 줄이고 기차와 두 사람 장면의 치수 글자를 14로 키웠다. " +
+      "비교한 학습지 표본의 그림 틀은 64mm다. 적재본에는 갱신 적용 뒤 반영된다.",
+    look:
+      "띠그래프의 조각과 항목이 분명히 짝지어지고, 띠 아래 항목끼리 겹치지 않는지 본다. 원그래프 범례 끝과 각도기의 0·180이 읽혀야 한다. " +
+      "점 모눈의 점·선과 이름 사이, 꺾은선그래프의 축 눈금과 항목 사이, 수조·기차·두 사람 장면의 치수와 그림 사이에 간격이 있는지 본다. 교재에서는 그림이 81mm 칸에 제 폭으로 들어가는지 확인한다.",
+    lookFromSource: false,
+    evidence: [
+      "scripts/figure/elem_advanced.py(_strip_chart · _pie_chart · _protractor · _line_chart)",
+      "scripts/figure/elementary.py(_point_grid)",
+      "scripts/figure/figure_assets.py",
+      "src/lib/middle/m1Real.ts",
+      "src/lib/middle/m2Real.ts",
+      "scripts/figure/test_elem_textbook_fit.py",
+      "src/__tests__/unit/textbookFigureOversizeEngine.test.ts",
+      "docs/planning/tracks/reports/textbook-figure-oversize-20261217.md (묶음별 폭 비교 · 갱신 드라이런)",
+    ],
+    scale:
+      "기존 초과 14묶음 중 13묶음 1,066행이 81mm 안에 든다. 전체 계획 갱신 드라이런에서 그림 변경 1,975행을 확인했다.",
+    status: "대기",
+    needs:
+      "갱신 적용 뒤 초6 띠·원그래프, 초3 점 모눈, 초4 각도기·꺾은선그래프, 중1 기차, 중2 수조·두 사람 그림이 든 학습지를 인쇄한다. 교재 칸 판에서 같은 그림의 폭을 확인한다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

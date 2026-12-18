@@ -25,7 +25,8 @@ class ProtractorBook(unittest.TestCase):
         self.assertEqual(svg.count(">180<"), 1)
 
     def test_old_bytes(self):
-        self.assertIn('viewBox="0 0 220 ', draw())
+        # 새 키가 없으면 옛 꼴 — 2026-12-17 좌우 여백만 눈금 수까지 줄였다(220 → 188.37 · 교재 칸 판 `test_elem_textbook_fit.py`).
+        self.assertIn('viewBox="0 0 188.37 ', draw())
 
     def test_rejects(self):
         for kw in ({"base": "up"}, {"labels": {"foo": "x"}}, {"scales": "single", "labels": {"inner": "안"}},

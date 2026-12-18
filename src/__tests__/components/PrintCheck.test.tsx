@@ -302,7 +302,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 학생별 배정지와 여분·채점표, 폰 촬영을 한 항목으로 확인한다.
     // 강의 확인 문제 8개 · 번호 보기와 〈보기〉 상자 · 자유 개념 백지 QR을 포함한다.
     // 201: textbook-figure-size-20261217 — 교재 엔진 그림 라벨 기준 폭 · 객관식 그림 자리 · «[그림]» 가림.
-    expect(ITEMS.length).toBe(201);
+    // 202: figure-oversize-engine-20261217 — 81mm 교재 칸에 맞춘 엔진 그림과 학습지 출력.
+    expect(ITEMS.length).toBe(202);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
