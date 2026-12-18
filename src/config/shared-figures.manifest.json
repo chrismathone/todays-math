@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "6c5726aae479f5fad9a1ead4c90f38914ea77437",
+  "sourceCommit": "e26554ddbeb63e6cacf87fb356e0871bab96299e",
   "entries": {
     "/figures-svg/1318/q10.svg": {
       "objectPath": "v1/70834fda98386e848b39a64db9af92c9350e3890c71f51dec26845f6d7c32412/figures-svg/1318/q10.svg",
@@ -14839,6 +14839,36 @@
       "mimeType": "image/svg+xml",
       "size": 52143,
       "sha256": "b3f21f6c83277d69217e4d9dd05d558a9b0f3591c9898287a937093d76c7fc43"
+    },
+    "/figures-svg/scan-redraw/HAL0212-A47-001/f0-9dd5fad2c790.svg": {
+      "objectPath": "v1/9dd5fad2c7904883d1ed5d400942f2819416fcebc7e32acdc19253889f97504f/figures-svg/scan-redraw/HAL0212-A47-001/f0-9dd5fad2c790.svg",
+      "mimeType": "image/svg+xml",
+      "size": 4237,
+      "sha256": "9dd5fad2c7904883d1ed5d400942f2819416fcebc7e32acdc19253889f97504f"
+    },
+    "/figures-svg/scan-redraw/HM10208-A09-001/f0-545614f3e075.svg": {
+      "objectPath": "v1/545614f3e075b9fe7543a64e32fb106458441953922b9135bcd067d681959482/figures-svg/scan-redraw/HM10208-A09-001/f0-545614f3e075.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6836,
+      "sha256": "545614f3e075b9fe7543a64e32fb106458441953922b9135bcd067d681959482"
+    },
+    "/figures-svg/scan-redraw/J10502-A30-001/f0-9e0ef12af021.svg": {
+      "objectPath": "v1/9e0ef12af0212c2e3cc6ee6178f2f366a9afc62d81eaf2448f96b243de2501c5/figures-svg/scan-redraw/J10502-A30-001/f0-9e0ef12af021.svg",
+      "mimeType": "image/svg+xml",
+      "size": 11980,
+      "sha256": "9e0ef12af0212c2e3cc6ee6178f2f366a9afc62d81eaf2448f96b243de2501c5"
+    },
+    "/figures-svg/scan-redraw/J10701-A56-001/f0-8e327238769f.svg": {
+      "objectPath": "v1/8e327238769f19bc2201a1ad9632a2c37e149d1b82cd75c517292473cdacb1ff/figures-svg/scan-redraw/J10701-A56-001/f0-8e327238769f.svg",
+      "mimeType": "image/svg+xml",
+      "size": 3249,
+      "sha256": "8e327238769f19bc2201a1ad9632a2c37e149d1b82cd75c517292473cdacb1ff"
+    },
+    "/figures-svg/scan-redraw/J20901-A85-001/f0-611d4d452bb4.svg": {
+      "objectPath": "v1/611d4d452bb4c891057a698ad25278d65beb9858b89350896039a1e6382eedc9/figures-svg/scan-redraw/J20901-A85-001/f0-611d4d452bb4.svg",
+      "mimeType": "image/svg+xml",
+      "size": 6854,
+      "sha256": "611d4d452bb4c891057a698ad25278d65beb9858b89350896039a1e6382eedc9"
     },
     "/figures/1111/q06.png": {
       "objectPath": "v1/e1a21dcdd5edb509dd080ecb5a9138e73394f5818d16dbd230e16789fd31cfb0/figures/1111/q06.png",
