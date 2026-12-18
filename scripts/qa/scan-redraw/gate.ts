@@ -11,6 +11,7 @@
  *   ⑤ 닿음  라벨 글자에서 «보이는 다른 잉크(선 · 다른 라벨)» · 그림 테두리까지의 틈이 `TOUCH_EM` 보다 좁다.
  *      화소로 잰다: 원래 렌더와 «그 라벨만 빨강» 렌더의 차이가 그 라벨의 글자다. 다른 잉크는 빨강 렌더에서 읽는다 —
  *      그래서 그 라벨의 halo 가 지운 자기 치수선은 잉크가 아니고(halo 폭이 곧 틈), 옅은 칠(#e6e6e6 바탕)도 아니다.
+ *      모서리 이음 조각(`corner-join`)은 잉크로 세지 않는다(`withoutCornerJoins`).
  * 못 잡는 것: 치수 호가 부풀어 변을 떠남(기하) · 원본과 다른 꼴(점선 ↔ 실선 · 글자 크기) — 사람 눈의 일이다.
  *
  * **글로 옮김**(`f<n>.text.md` — 묶음 폴더의 `batch.json` 이 있을 때)은 그 글을 본문에 넣은 결과(`composeTextConversion`)를
@@ -308,7 +309,21 @@ export interface Clearance {
   pixels: number;
 }
 
-export async function labelClearances(svg: string): Promise<Clearance[]> {
+/**
+ * 모서리 이음 조각(엔진 `data-figure-role="corner-join"` — 같은 색 실선 변이 만나는 꼭짓점의 틈을 메우는 칠)을 걷는다.
+ * 닿음은 이것을 빼고 잰다(2026-12-18 리드 결정): 엔진의 라벨 자리 고르기도 이음을 모른 채 변의 선으로 자리를 잡으므로,
+ * 기계 문도 같은 잣대로 잰다. 이음을 넣고 재면 꼭짓점 이름 248장이 «닿음»으로 갈려 이미 받은 자리가 다 풀린다.
+ * 변 자체 · 다른 라벨 · 테두리는 그대로 잰다.
+ */
+export function withoutCornerJoins(svg: string): string {
+  return svg.replace(
+    /\n?[ \t]*<path\b[^<>]*\bdata-figure-role="corner-join"[^<>]*\/>/g,
+    "",
+  );
+}
+
+export async function labelClearances(input: string): Promise<Clearance[]> {
+  const svg = withoutCornerJoins(input);
   const spans = labelSpans(svg);
   if (spans.length === 0) return [];
   const base = await rgb(svg);

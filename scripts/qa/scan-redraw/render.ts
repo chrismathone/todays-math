@@ -91,7 +91,7 @@ function scaleSpec(
   return out;
 }
 
-async function pair(
+export async function pair(
   original: string,
   originalMm: number,
   svg: string,

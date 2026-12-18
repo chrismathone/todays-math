@@ -103,6 +103,36 @@ describe("라벨의 틈 — 화소로 잰다", () => {
     expect(b!.edgeEm).toBeGreaterThan(2);
   });
 
+  it("모서리 이음 조각(corner-join)은 잉크로 세지 않는다 — 변 자체가 가까우면 그대로 닿음", async () => {
+    // 글자 아래 1단위(0.05em)까지 오는 이음 조각 · 변은 0.75em 떨어져 있다
+    const join =
+      `<path d="M 45 56 50 56 60 56 65 56 65 60 45 60 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />`;
+    const farLine = `<line x1="10" y1="70.5" x2="190" y2="70.5" stroke="#111111" stroke-width="1"/>`;
+    const [onlyJoin] = await labelClearances(
+      page(farLine + glyph("A", 50, 40, 10, 15) + join),
+    );
+    expect(onlyJoin!.inkEm).toBeGreaterThan(0.7);
+    expect(onlyJoin!.rowEm).toBe(Infinity);
+    // 같은 조각이 표지 없이 그려지면(= 변의 잉크) 닿음
+    const [unmarked] = await labelClearances(
+      page(
+        farLine +
+          glyph("A", 50, 40, 10, 15) +
+          join.replace(' data-figure-role="corner-join"', ""),
+      ),
+    );
+    expect(unmarked!.inkEm).toBeLessThan(0.1);
+    // 변 자체가 0.1em 안이면 이음이 있어도 닿음
+    const [lineNear] = await labelClearances(
+      page(
+        `<line x1="10" y1="57" x2="190" y2="57" stroke="#111111" stroke-width="1"/>` +
+          glyph("A", 50, 40, 10, 15) +
+          join,
+      ),
+    );
+    expect(lineNear!.inkEm).toBeLessThan(0.1);
+  });
+
   it("옅은 칠(구역 바탕 #e6e6e6)은 잉크가 아니다", async () => {
     const [a] = await labelClearances(
       page(
