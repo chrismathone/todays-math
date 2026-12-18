@@ -30,8 +30,14 @@
     수식 감싸개      `$...$` 는 벗겨 낸다 (내용은 위 규칙으로 조판)
     공백             `\\,` `\\;` `~` `\\ `
 
-`\\frac` 같은 **쌓는 조판은 안 받는다** — 받는 척하고 한 줄로 펴면 뜻이 달라진다.
-필요해지면 그때 제대로 만든다(지금 RPM 그림 라벨에는 안 나온다).
+쌓는 분수 `\\frac{a}{b}` · `\\dfrac` · `\\tfrac` 와 글자 위 화살표 `\\vec{a}` ·
+`\\overrightarrow{AB}` 는 받는다(2026-12-19, 스캔 다시 그리기 8차 — 좌표 그림의 `y=\\frac{1}{2}x`,
+벡터 그림의 `\\vec{a}`). 지면의 조판은 MathJax 가 하고(`data-mj`), 자리 잡기는 TS 가 잰
+치수(`label_metrics`)를 쓴다. 여기서 하는 일은 둘이다:
+  · 잰 치수가 없을 때의 **어림 상자** — `label_extent_em` (분수는 위아래로 높다)
+  · 조판이 못 바꾼 경우의 **물러선 글** — 분수는 `(a)/(b)` 로 편다. 괄호를 늘 쳐서
+    한 줄로 펴도 뜻이 같다(종전에 막은 까닭 «펴면 뜻이 달라진다»는 괄호 없는 `a+b/c` 였다).
+    화살표는 글자마다 결합 화살표(U+20D7)를 붙인다.
 """
 
 from __future__ import annotations
@@ -40,7 +46,8 @@ import re
 from dataclasses import dataclass
 from xml.sax.saxutils import escape
 
-__all__ = ["LabelMarkupError", "parse_label", "label_pieces_svg", "label_width_em"]
+__all__ = ["LabelMarkupError", "parse_label", "label_pieces_svg", "label_width_em",
+           "label_extent_em"]
 
 
 class LabelMarkupError(ValueError):
@@ -56,6 +63,8 @@ class Piece:
     #: ``"sup"`` 위첨자 · ``"sub"`` 아래첨자 · ``None`` 본문 줄
     shift: str | None = None
     overline: bool = False
+    #: 글자 위 화살표(`\\vec` · `\\overrightarrow`) — 물러선 글에서만 쓴다.
+    arrow: bool = False
 
 
 #: 명령 → 글자.  **정자체**로 나간다(기호는 기울이지 않는다).
@@ -140,14 +149,70 @@ _TOKEN = re.compile(
 
 
 def _emit(out: list[Piece], text: str, *, italic: bool, shift: str | None,
-          overline: bool) -> None:
+          overline: bool, arrow: bool = False) -> None:
     if not text:
         return
     if out and out[-1].italic == italic and out[-1].shift == shift \
-            and out[-1].overline == overline:
-        out[-1] = Piece(out[-1].text + text, italic, shift, overline)
+            and out[-1].overline == overline and out[-1].arrow == arrow:
+        out[-1] = Piece(out[-1].text + text, italic, shift, overline, arrow)
     else:
-        out.append(Piece(text, italic, shift, overline))
+        out.append(Piece(text, italic, shift, overline, arrow))
+
+
+#: 쌓는 분수 명령 → 지면 크기 배율(MathJax 실측 2026-12-19: 글줄 수식의 `\frac` 은 첨자 크기다).
+_FRACS = {"frac": 0.7, "tfrac": 0.7, "dfrac": 1.0}
+#: 글자 위 화살표 명령.
+_ARROWS = {"vec", "overrightarrow"}
+
+
+def _group(text: str, start: int, label: str) -> tuple[str, int]:
+    """``start`` 에서 인자 하나 — `{…}` (짝 맞춤) 또는 낱글자 · 명령 하나."""
+
+    i = start
+    while i < len(text) and text[i] == " ":
+        i += 1
+    if i >= len(text):
+        raise LabelMarkupError(f"라벨의 분수 인자가 모자란다: {label!r}")
+    if text[i] == "{":
+        depth = 0
+        for j in range(i, len(text)):
+            if text[j] == "{":
+                depth += 1
+            elif text[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    return text[i + 1:j], j + 1
+        raise LabelMarkupError(f"라벨의 중괄호가 안 닫혔다: {label!r}")
+    if text[i] == "\\":
+        m = re.match(r"\\[a-zA-Z]+", text[i:])
+        if m:
+            return m.group(0), i + m.end()
+    return text[i], i + 1
+
+
+def _fracs(text: str, label: str) -> list[tuple[str, str, str, int, int]]:
+    """글 속 분수 — (명령, 분자, 분모, 시작, 끝).  분자 · 분모 안의 분수는 그 안에서 다시 찾는다."""
+
+    found = []
+    for m in re.finditer(r"\\(dfrac|tfrac|frac)(?![a-zA-Z])", text):
+        if found and m.start() < found[-1][4]:
+            continue
+        num, after = _group(text, m.end(), label)
+        den, end = _group(text, after, label)
+        found.append((m.group(1), num, den, m.start(), end))
+    return found
+
+
+def _flatten_fracs(text: str, label: str) -> str:
+    """분수를 `(분자)/(분모)` 로 편다 — 물러선 글 전용."""
+
+    out, last = [], 0
+    for _, num, den, start, end in _fracs(text, label):
+        out.append(text[last:start])
+        out.append(f"({_flatten_fracs(num, label)})/({_flatten_fracs(den, label)})")
+        last = end
+    out.append(text[last:])
+    return "".join(out)
 
 
 def _romanize_word_runs(pieces: list[Piece]) -> list[Piece]:
@@ -164,7 +229,7 @@ def _romanize_word_runs(pieces: list[Piece]) -> list[Piece]:
 
     out: list[Piece] = []
     for piece in pieces:
-        if not piece.italic or len(piece.text) < 2:
+        if not piece.italic or len(piece.text) < 2 or piece.arrow:
             out.append(piece)
             continue
         buffer = ""
@@ -200,12 +265,14 @@ def parse_label(label: str) -> list[Piece]:
     if text.count("$") % 2 != 0:
         raise LabelMarkupError(f"라벨의 `$` 짝이 안 맞는다: {label!r}")
     text = text.replace("$", "")
+    text = _flatten_fracs(text, label)
 
     out: list[Piece] = []
     # (shift, overline, forced_roman) 을 쌓아 둔다.  묶음이 끝나면 되돌린다.
-    stack: list[tuple[str | None, bool, bool]] = []
+    stack: list[tuple[str | None, bool, bool, bool]] = []
     shift: str | None = None
     overline = False
+    arrow = False
     forced_roman = False
     #: 다음 한 덩어리에만 걸리는 첨자 — `x^2` 는 `2` 한 글자에만 붙는다.
     pending: str | None = None
@@ -222,6 +289,9 @@ def parse_label(label: str) -> list[Piece]:
             if command == "overline":
                 pending_group = "overline"
                 continue
+            if command in _ARROWS:
+                pending_group = "arrow"
+                continue
             if command in _ROMAN_CMDS:
                 pending_group = "roman"
                 continue
@@ -235,7 +305,10 @@ def parse_label(label: str) -> list[Piece]:
                 continue
             if command in _GREEK:
                 _emit(out, _GREEK[command], italic=not forced_roman,
-                      shift=pending or shift, overline=overline)
+                      shift=pending or shift, overline=overline,
+                      arrow=arrow or pending_group == "arrow")
+                if pending_group == "arrow":
+                    pending_group = None
                 pending = None
                 continue
             raise LabelMarkupError(
@@ -252,9 +325,11 @@ def parse_label(label: str) -> list[Piece]:
             continue
 
         if open_b is not None:
-            stack.append((shift, overline, forced_roman))
+            stack.append((shift, overline, forced_roman, arrow))
             if pending_group == "overline":
                 overline = True
+            elif pending_group == "arrow":
+                arrow = True
             elif pending_group == "roman":
                 forced_roman = True
             elif pending is not None:
@@ -266,7 +341,7 @@ def parse_label(label: str) -> list[Piece]:
         if close_b is not None:
             if not stack:
                 raise LabelMarkupError(f"라벨의 중괄호 짝이 안 맞는다: {label!r}")
-            shift, overline, forced_roman = stack.pop()
+            shift, overline, forced_roman, arrow = stack.pop()
             continue
 
         if ws is not None:
@@ -284,7 +359,13 @@ def parse_label(label: str) -> list[Piece]:
             continue
         # 한글은 수식 변수가 아니다 — 글자마다 기울어 지면에서 비스듬히 섰다(초6 2-4-4 «양 끝 두 수»).
         italic = (not forced_roman) and (char not in _ROMAN_CHARS) and not _is_hangul(char)
-        _emit(out, char, italic=italic, shift=pending or shift, overline=overline)
+        if pending_group == "arrow":
+            # `\vec a` — 중괄호 없이 낱글자 하나
+            _emit(out, char, italic=italic, shift=pending or shift, overline=overline, arrow=True)
+            pending_group = None
+        else:
+            _emit(out, char, italic=italic, shift=pending or shift, overline=overline,
+                  arrow=arrow)
         pending = None
 
     out = _romanize_word_runs(out)
@@ -380,8 +461,42 @@ def _pieces_with_spacing(pieces: list[Piece]) -> list[Piece]:
                 text += f" {ch} "
             else:
                 text += ch
-        out.append(Piece(text, piece.italic, piece.shift, piece.overline))
+        out.append(Piece(text, piece.italic, piece.shift, piece.overline, piece.arrow))
     return out
+
+
+def label_extent_em(label: str) -> tuple[float, float, float] | None:
+    """쌓는 분수 · 글자 위 화살표가 든 라벨의 어림 (폭em, 밑선 위em, 밑선 아래em).
+
+    그런 것이 없으면 ``None`` — 부르는 쪽은 예전 어림을 그대로 쓴다(출력 불변).
+    잰 치수(`label_metrics`)가 있으면 이것은 안 쓰인다. 값은 MathJax 실측(2026-12-19)에 맞췄다:
+    `\\frac{1}{2}` 0.79 · 0.87 · 0.35 / `\\dfrac{1}{2}` 0.94 · 1.34 · 0.69 / `\\vec{a}` 위 0.85 ·
+    `\\overrightarrow{AB}` 위 1.59.
+    """
+
+    text = label.strip().replace("$", "")
+    fracs = _fracs(text, label)
+    arrows = re.findall(r"\\(vec|overrightarrow)(?![a-zA-Z])", text)
+    if not fracs and not arrows:
+        return None
+    width, ascent, descent = 0.0, 0.75, 0.0
+    rest, last = [], 0
+    for kind, num, den, start, end in fracs:
+        rest.append(text[last:start])
+        last = end
+        ratio = _FRACS[kind]
+        inner = max(label_width_em(_flatten_fracs(num, label)),
+                    label_width_em(_flatten_fracs(den, label)))
+        width += inner * ratio + 0.24
+        ascent = max(ascent, 0.87 if ratio < 1 else 1.37)
+        descent = max(descent, 0.35 if ratio < 1 else 0.70)
+    rest.append(text[last:])
+    plain = "".join(rest)
+    if plain.strip():
+        width += label_width_em(plain)
+    if arrows:
+        ascent = max(ascent, 1.59 if "overrightarrow" in arrows else 1.10)
+    return width, ascent, descent
 
 
 def label_width_em(label: str) -> float:
@@ -428,7 +543,8 @@ def label_pieces_svg(label: str, font_size: float,
             attrs.append(f'dy="{_fmt(font_size * SUB_DROP)}"')
         if piece.overline:
             attrs.append('text-decoration="overline"')
-        out.append(f'<tspan {" ".join(attrs)}>{escape(piece.text)}</tspan>')
+        body = "".join(ch + "\u20d7" for ch in piece.text) if piece.arrow else piece.text
+        out.append(f'<tspan {" ".join(attrs)}>{escape(body)}</tspan>')
         # 첨자 뒤에는 본문 줄로 되돌린다 — `dy` 는 **누적**된다.
         if piece.shift == "deg":
             out.append(f'<tspan dy="{_fmt(font_size * DEG_RISE)}"></tspan>')

@@ -149,7 +149,14 @@ catalog = {
         'in a narrow wedge where "out"/"in" (apex only) are refused. angles.mark "dot"/"cross"/"dots" '
         'draws the equal-angle sign (•, ×, ••) inside the angle instead of an arc. '
         'segments.mark_at (0~1) pins tick/parallel marks to that fraction of the segment instead '
-        'of dodging points lying on it. Leave style unset unless the original clearly differs.'
+        'of dodging points lying on it. Top-level frame:"ink" sizes the canvas from drawn ink only, '
+        'so undotted helper points (centres of draw:false construction circles) do not inflate it; '
+        'omit it to keep the old frame. arcs.through: {from, through, to} draws the circular arc '
+        'through three points (the ends are exactly the points; no circle/dir, no helper centre). '
+        'Labels accept stacked fractions \\frac/\\dfrac/\\tfrac (inline \\frac is small as in TeX; '
+        'use \\dfrac for textbook-size fractions) and vector arrows \\vec{a}, \\overrightarrow{a} '
+        '(write \\overrightarrow{\\mathrm{AB}} for upright point names). '
+        'Leave style unset unless the original clearly differs.'
     ),
     'v2_example': {
         'version': 2,
