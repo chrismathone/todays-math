@@ -14,4 +14,3 @@ export { m107part1Round3ReviewedFormulaFamilies } from "../reviewedFormula202612
 export { m107part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m107part1";
 // prettier-ignore
 export { m108part1Wave1ReviewedFormulaFamilies } from "../reviewedFormula20261218Wave1/m108part1";
-export { m1MediumFamilies } from "../m1Medium";

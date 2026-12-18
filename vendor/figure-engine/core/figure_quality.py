@@ -206,8 +206,9 @@ _TAG_ATTRS = {
     "circle": _COMMON_ATTRS | {"cx", "cy", "r", "data-figure-tone"},
     "ellipse": _COMMON_ATTRS | {"cx", "cy", "rx", "ry"},
     "line": _COMMON_ATTRS | {"x1", "y1", "x2", "y2", "data-figure-emphasis"},
-    "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis", "data-figure-tone"},
-    "polygon": _COMMON_ATTRS | {"points"},
+    "path": _COMMON_ATTRS | {"d", "data-region", "data-figure-emphasis", "data-figure-tone",
+                             "data-leader"},
+    "polygon": _COMMON_ATTRS | {"points", "data-leader"},
     "polyline": _COMMON_ATTRS | {"points"},
     "rect": _COMMON_ATTRS | {"x", "y", "width", "height", "rx", "ry"},
     "text": _COMMON_ATTRS | _TEXT_ATTRS | {"data-figure-emphasis", "data-figure-tone"},
@@ -613,6 +614,12 @@ def _validate_attr(tag: str, name: str, value: str) -> None:
             raise SvgSecurityError("data-region is too long")
         if any(char in value for char in "<>&\"'"):
             raise SvgSecurityError("data-region must not contain markup characters")
+    elif name == "data-leader":
+        # v2 `leaders`(가는 지시 화살표)의 **이름** — 줄기와 촉을 같은 열쇠로 센다(2026-12-18).
+        if len(value) > 120:
+            raise SvgSecurityError("data-leader is too long")
+        if any(char in value for char in "<>&\"'"):
+            raise SvgSecurityError("data-leader must not contain markup characters")
     elif name == "data-figure-emphasis":
         if value not in {"1", "2"}:
             raise SvgSecurityError("data-figure-emphasis must be 1 or 2")

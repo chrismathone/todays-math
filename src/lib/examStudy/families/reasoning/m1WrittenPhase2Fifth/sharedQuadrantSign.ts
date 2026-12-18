@@ -45,6 +45,13 @@ function verifyPossible(content: string, figure?: Record<string, unknown>) {
   return [...witnesses].sort(([a], [b]) => a - b);
 }
 
+function twoQuadrantBranch([first, second]: number[]) {
+  const key = `${first},${second}`;
+  if (key === "1,4" || key === "2,3") return "두 사분면 · 가로 좌표의 부호가 같음";
+  if (key === "1,2" || key === "3,4") return "두 사분면 · 세로 좌표의 부호가 같음";
+  return "두 사분면 · 두 좌표의 부호가 함께 바뀜";
+}
+
 const conclusion = (labels: number[]) =>
   `가능한 사분면은 ${labels.map(name).join(", ")}이다.`;
 
@@ -82,7 +89,11 @@ function make(pChoices: number[], qChoices: number[]): ReasoningCase | null {
     .join(" ");
   return {
     parameters: { pChoices: pChoices.join(","), qChoices: qChoices.join(",") },
-    branch: labels.length === 1 ? "한 사분면" : "두 사분면",
+    // Two-quadrant answers are told apart by which sign of R stays fixed, so
+    // no branch holds more than half of the cases (the cyclic branch order
+    // in reasoningFamilies.test needs that). Labels only: content, answer
+    // and steps are unchanged.
+    branch: labels.length === 1 ? "한 사분면" : twoQuadrantBranch(labels),
     content: tex`${opening} 점 $\mathrm{P}$는 ${pChoices.map(name).join(" 또는 ")}에 있고, 점 $\mathrm{Q}$는 ${qChoices.map(name).join(" 또는 ")}에 있다. ${question}`,
     answer: `${answer} ${examples}`,
     steps: [

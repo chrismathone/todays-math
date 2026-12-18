@@ -25,6 +25,8 @@ import { reviewedFormula20261218ExtraWave2Targets } from "./reviewedFormula20261
 import { reviewedFormula20261218ExtraWave3Targets } from "./reviewedFormula20261218ExtraWave3/targets";
 import { reviewedFormula20261218ExtraWave5Targets } from "./reviewedFormula20261218ExtraWave5/targets";
 import { reviewedFormula20261218ExtraWave6Targets } from "./reviewedFormula20261218ExtraWave6/targets";
+import { m2ClaudeSubscriptionOther20261218Targets } from "./m2ClaudeSubscriptionOther20261218/targets";
+import { m2ClaudeSubscriptionGeometry20261218Targets } from "./m2ClaudeSubscriptionGeometry20261218/targets";
 import { m1WrittenPhase2TwentiethOrderTargets } from "./m1WrittenPhase2TwentiethOrder/targets";
 import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
 import { m2WrittenPhase2TenthInequalitiesAnchors } from "./m2WrittenPhase2Tenth/inequalitiesAnchors";
@@ -51,6 +53,7 @@ import { m1WrittenPhase2TwelfthStatisticsTargets } from "./m1WrittenPhase2Twelft
 import { m1WrittenPhase2TwelfthGeometryTargets } from "./m1WrittenPhase2TwelfthGeometry/targets";
 import { m1WrittenPhase2ThirteenthPlaneTargets } from "./m1WrittenPhase2ThirteenthPlane/targets";
 import { m1WrittenPhase2ThirteenthSolidsTargets } from "./m1WrittenPhase2ThirteenthSolids/targets";
+import { m1ClaudeSubscriptionReinforce20261218Targets } from "./m1ClaudeSubscriptionReinforce20261218/targets";
 import { m1WrittenPhase2FourteenthTargets } from "./m1WrittenPhase2Fourteenth/targets";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
@@ -1271,6 +1274,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2TwelfthGeometryTargets,
     ...m1WrittenPhase2ThirteenthPlaneTargets,
     ...m1WrittenPhase2ThirteenthSolidsTargets,
+    ...m1ClaudeSubscriptionReinforce20261218Targets,
     ...m1WrittenPhase2FourteenthTargets,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
@@ -1310,6 +1314,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...reviewedFormula20261218ExtraWave3Targets,
     ...reviewedFormula20261218ExtraWave5Targets,
     ...reviewedFormula20261218ExtraWave6Targets,
+    ...m2ClaudeSubscriptionOther20261218Targets,
+    ...m2ClaudeSubscriptionGeometry20261218Targets,
     ...m1WrittenPhase2TwentiethOrderTargets,
     ...m2WrittenPhase2EleventhFunctionsTargets,
     ...g5BridgeAnchors,

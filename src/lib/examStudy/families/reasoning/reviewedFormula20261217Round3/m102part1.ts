@@ -276,12 +276,13 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
     grade: "중1",
     section: "유리수의 곱셈",
     difficulty: "심화중",
+    normalizePointTags: true,
     title: "분배법칙과 세 수의 곱의 부호로 정수 세 개 복원하기",
     insight:
       "직접 주어지지 않은 $a\\times c$를 분배법칙으로 찾아야 한다. $a$가 두 수의 공약수라는 판단에는 최대공약수를 쓴다. 세 수의 곱의 부호 조건은 $b\\times c$의 부호를 교환·결합법칙으로 먼저 알아야만 $a$의 부호로 바뀐다. 이 세 판단이 모두 맞물려야 후보가 확정되고, 부호 조건을 빼면 답의 부호가 뒤집힌 값이 함께 남는다. 판본에 따라 값이 겹치거나 하나로 모이는 경우가 있어 단순 대입만으로는 완전성을 보이기 어렵다.",
     prerequisites: ["m1-01-03-c2", "m1-02-03-c5", "m1-02-03-c3"],
     template:
-      "세 정수 $a$, $b$, $c$가 다음 조건을 모두 만족한다. $a\\times b=[[p]]$이고 $a\\times(b+c)=[[q]]$이다. 또 $a\\times b\\times c\\times([[r]])$의 값은 양수이다. 이때 $a+b+c$의 값이 될 수 있는 수를 모두 구하고, 그 밖의 값은 나올 수 없는 이유를 설명하시오.",
+      "세 정수 $a$, $b$, $c$가 다음 조건을 모두 만족한다. $a\\times b=[[p]]$이고 $a\\times(b+c)=[[q]]$이다. 또 $a\\times b\\times c\\times [[(r)]]$의 값은 양수이다. 이때 $a+b+c$의 값이 될 수 있는 수를 모두 구하고, 그 밖의 값은 나올 수 없는 이유를 설명하시오.",
     parameters: ["p", "q", "r"],
     domains: [
       { name: "a", low: ["neg", ["int", "40"]], high: ["int", "40"] },

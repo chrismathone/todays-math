@@ -693,12 +693,13 @@ const definitions: readonly BoundedFormulaBlueprint[] = [
     grade: "중2",
     section: "삼각형의 무게중심",
     difficulty: "심화상",
+    normalizePointTags: true,
     title: "무게중심과 변 위의 분점으로 만든 삼각형 넓이의 정수 조건",
     insight:
       "무게중심이 중선을 $2$:$1$로 나눔을 이용해 삼각형 GBC의 넓이가 전체의 $1$/$3$임을 알아내고, 이를 분점 P에 의한 밑변의 비와 연결해 두 삼각형 GBP, GPC의 넓이를 모두 정수로 만드는 k를 완전하게 찾아야 한다. 여기에 삼각형 ABP와 APC의 넓이 대소 조건이 겹쳐 후보 누락과 조건 결합을 함께 판단해야 한다.",
     prerequisites: ["m1-02-01-c4"],
     template:
-      "$\\triangle\\mathrm{ABC}$의 넓이는 $[[s]]$이고 무게중심은 $\\mathrm{G}$이다. 변 $\\overline{\\mathrm{BC}}$를 $[[n]]$등분하는 점 중 점 $\\mathrm{B}$에서 $k$번째 점을 $\\mathrm{P}$라 하자. 즉 $\\overline{\\mathrm{BP}}:\\overline{\\mathrm{PC}}=k:([[n]]-k)$이고 $k$는 $1\\le k\\le [[n]]-1$인 정수이다. $\\triangle\\mathrm{GBP}$와 $\\triangle\\mathrm{GPC}$의 넓이가 모두 정수이고, $\\triangle\\mathrm{ABP}$의 넓이가 $\\triangle\\mathrm{APC}$의 넓이보다 작을 때, 가능한 $k$의 값을 모두 구하시오. 답의 근거도 쓰시오.",
+      "$\\triangle\\mathrm{ABC}$의 넓이는 $[[s]]$이고 무게중심은 $\\mathrm{G}$이다. 변 $\\mathrm{BC}$를 $[[n]]$등분하는 점 중 점 $\\mathrm{B}$에서 $k$번째 점을 $\\mathrm{P}$라 하자. 즉 $\\overline{\\mathrm{BP}}:\\overline{\\mathrm{PC}}=k:([[n]]-k)$이고 $k$는 $[[n]]$보다 작은 자연수이다. $\\triangle\\mathrm{GBP}$와 $\\triangle\\mathrm{GPC}$의 넓이가 모두 정수이고, $\\triangle\\mathrm{ABP}$의 넓이가 $\\triangle\\mathrm{APC}$의 넓이보다 작을 때, 가능한 $k$의 값을 모두 구하시오. 답의 근거도 쓰시오.",
     parameters: ["s", "n"],
     domains: [{ name: "k", low: ["int", "1"], high: ["int", "39"] }],
     conditions: [
