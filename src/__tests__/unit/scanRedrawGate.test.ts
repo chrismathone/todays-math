@@ -24,6 +24,7 @@ import {
   gateTextConversion,
   labelClearances,
   missingRequestTexts,
+  requestTexts,
   textBoxRenderFlags,
   untypesetMarks,
 } from "../../../scripts/qa/scan-redraw/gate";
@@ -381,5 +382,26 @@ describe("글로 옮김 — 제품 렌더 경로로 그려 본다", () => {
         gateTextConversion(DATA.content, 1, [0], new Map([[0, text]])).flags[0],
       ).toMatch(/^글로 옮김을 본문에 못 넣는다/);
     }
+  });
+});
+
+describe("requestTexts — 입체 measures 의 label 은 값 자리", () => {
+  it("label 이 on/leader 이고 text 가 있으면 label 은 지면 글로 세지 않는다", () => {
+    const req = {
+      solid: {
+        measures: [
+          { from: "apex", to: "rim@180", text: "$17\\,\\mathrm{cm}$", label: "leader" },
+          { from: "O", to: "rim@0", text: "$8\\,\\mathrm{cm}$", label: "on" },
+        ],
+      },
+    };
+    const got = requestTexts(req);
+    expect(got).not.toContain("leader");
+    expect(got).not.toContain("on");
+    expect(got.length).toBe(2);
+  });
+
+  it("text 가 없는 곳의 label 은 그대로 글이다", () => {
+    expect(requestTexts({ points: { A: { label: "on" } } })).toContain("on");
   });
 });

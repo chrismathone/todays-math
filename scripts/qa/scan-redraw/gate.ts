@@ -189,8 +189,16 @@ export function requestTexts(request: unknown): string[] {
         walk(v, key, inList || (key !== null && LIST_KEYS.has(key)));
       return;
     }
-    if (value && typeof value === "object")
-      for (const [k, v] of Object.entries(value)) walk(v, k, false);
+    if (value && typeof value === "object") {
+      // 입체 measures 의 label 은 글이 아니라 값 자리("on" | "leader") — 글은 text 에 있다.
+      const o = value as Record<string, unknown>;
+      const labelIsMode =
+        typeof o.text === "string" && (o.label === "on" || o.label === "leader");
+      for (const [k, v] of Object.entries(o)) {
+        if (labelIsMode && k === "label") continue;
+        walk(v, k, false);
+      }
+    }
   };
   walk(request, null, false);
   return out;
