@@ -15,6 +15,7 @@ export { m1WrittenPhase2TwelfthStatisticsFamilies } from "./m1WrittenPhase2Twelf
 export { m1WrittenPhase2TwelfthGeometryFamilies } from "./m1WrittenPhase2TwelfthGeometry";
 export { m1WrittenPhase2ThirteenthPlaneFamilies } from "./m1WrittenPhase2ThirteenthPlane";
 export { m1WrittenPhase2ThirteenthSolidsFamilies } from "./m1WrittenPhase2ThirteenthSolids";
+export { m1ClaudeSubscriptionReinforce20261218Families } from "./m1ClaudeSubscriptionReinforce20261218";
 export { m1WrittenPhase2FourteenthFamilies } from "./m1WrittenPhase2Fourteenth";
 export { m3WrittenPhase2FourthFamilies } from "./m3WrittenPhase2Fourth";
 export { m3WrittenPhase2FifthFamilies } from "./m3WrittenPhase2Fifth";

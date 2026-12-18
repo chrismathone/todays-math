@@ -12,6 +12,8 @@ export { m107part1ExtraWave2ReviewedFormulaFamilies } from "../reviewedFormula20
 export { m107part1ExtraWave3ReviewedFormulaFamilies } from "../reviewedFormula20261218ExtraWave3/m107part1";
 // prettier-ignore
 export { m108part1ExtraWave2ReviewedFormulaFamilies } from "../reviewedFormula20261218ExtraWave2/m108part1";
+// prettier-ignore
+export { m1ClaudeSubscriptionReinforce20261218Families } from "../m1ClaudeSubscriptionReinforce20261218/index";
 export { m1ReachFamilies } from "../m1Reach";
 export { m1WrittenPhase2Families } from "../m1WrittenPhase2/index";
 export { m1WrittenPhase2NextFamilies } from "../m1WrittenPhase2Next/index";
