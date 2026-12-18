@@ -1,0 +1,52 @@
+<svg viewBox="0 0 306 140" xmlns="http://www.w3.org/2000/svg"><rect width="306" height="140" fill="#fff" /><g transform="translate(6,51) scale(1.2)">
+<path d="M48 17 V33 Q48 41 57 41 H183 Q192 41 192 33 V17" fill="none" stroke="#444" stroke-width="6" stroke-linejoin="round" />
+<path d="M48 17 V33 Q48 41 57 41 H183 Q192 41 192 33 V17" fill="none" stroke="#d7d7d7" stroke-width="3.2" stroke-linejoin="round" />
+<path d="M3 8 Q48 25 93 8 Q89 27 48 27 Q7 27 3 8Z" fill="#e8e8e8" stroke="#444" stroke-width="1.8" />
+<ellipse cx="48" cy="8" rx="45" ry="6" fill="#f7f7f7" stroke="#444" stroke-width="1.8" />
+<path d="M147 8 Q192 25 237 8 Q233 27 192 27 Q151 27 147 8Z" fill="#e8e8e8" stroke="#444" stroke-width="1.8" />
+<ellipse cx="192" cy="8" rx="45" ry="6" fill="#f7f7f7" stroke="#444" stroke-width="1.8" />
+<path d="M96 67 L101 57 H106 V44 A14 14 0 0 1 134 44 V57 H139 L144 67Z" fill="#e3e3e3" stroke="#444" stroke-width="1.8" />
+<circle cx="120" cy="44" r="4.7" fill="#fff" stroke="#555" stroke-width="1.6" />
+</g><g transform="translate(13,18) scale(0.88)">
+<path d="M2 15 V41 C2 48 30 48 30 41 V15Z" fill="#dadada" stroke="#444" stroke-width="1.6" />
+<ellipse cx="16" cy="15" rx="14" ry="5" fill="#eee" stroke="#444" stroke-width="1.6" />
+<path d="M10.5 5 V14 Q16 18 21.5 14 V5Z" fill="#ccc" stroke="#444" stroke-width="1.4" />
+<ellipse cx="16" cy="5" rx="5.5" ry="2.6" fill="#eee" stroke="#444" stroke-width="1.4" />
+<path d="M6 22 V39" fill="none" stroke="#555" stroke-width="1" />
+</g><g transform="translate(46,17) scale(0.8)">
+<circle cx="20" cy="20" r="18.3" fill="#d4d4d4" stroke="#444" stroke-width="1.7" />
+<ellipse cx="13.5" cy="12.5" rx="6" ry="4.3" fill="#f3f3f3" />
+</g><g transform="translate(76,17) scale(0.8)">
+<circle cx="20" cy="20" r="18.3" fill="#d4d4d4" stroke="#444" stroke-width="1.7" />
+<ellipse cx="13.5" cy="12.5" rx="6" ry="4.3" fill="#f3f3f3" />
+</g><g transform="translate(31,29) scale(0.8)">
+<circle cx="20" cy="20" r="18.3" fill="#d4d4d4" stroke="#444" stroke-width="1.7" />
+<ellipse cx="13.5" cy="12.5" rx="6" ry="4.3" fill="#f3f3f3" />
+</g><g transform="translate(62,29) scale(0.8)">
+<circle cx="20" cy="20" r="18.3" fill="#d4d4d4" stroke="#444" stroke-width="1.7" />
+<ellipse cx="13.5" cy="12.5" rx="6" ry="4.3" fill="#f3f3f3" />
+</g><g transform="translate(93,29) scale(0.8)">
+<circle cx="20" cy="20" r="18.3" fill="#d4d4d4" stroke="#444" stroke-width="1.7" />
+<ellipse cx="13.5" cy="12.5" rx="6" ry="4.3" fill="#f3f3f3" />
+</g><g transform="translate(183,28) scale(0.8)">
+<circle cx="20" cy="20" r="18.3" fill="#d4d4d4" stroke="#444" stroke-width="1.7" />
+<ellipse cx="13.5" cy="12.5" rx="6" ry="4.3" fill="#f3f3f3" />
+</g><g transform="translate(213,18) scale(0.88)">
+<path d="M2 15 V41 C2 48 30 48 30 41 V15Z" fill="#dadada" stroke="#444" stroke-width="1.6" />
+<ellipse cx="16" cy="15" rx="14" ry="5" fill="#eee" stroke="#444" stroke-width="1.6" />
+<path d="M10.5 5 V14 Q16 18 21.5 14 V5Z" fill="#ccc" stroke="#444" stroke-width="1.4" />
+<ellipse cx="16" cy="5" rx="5.5" ry="2.6" fill="#eee" stroke="#444" stroke-width="1.4" />
+<path d="M6 22 V39" fill="none" stroke="#555" stroke-width="1" />
+</g><g transform="translate(240,18) scale(0.88)">
+<path d="M2 15 V41 C2 48 30 48 30 41 V15Z" fill="#dadada" stroke="#444" stroke-width="1.6" />
+<ellipse cx="16" cy="15" rx="14" ry="5" fill="#eee" stroke="#444" stroke-width="1.6" />
+<path d="M10.5 5 V14 Q16 18 21.5 14 V5Z" fill="#ccc" stroke="#444" stroke-width="1.4" />
+<ellipse cx="16" cy="5" rx="5.5" ry="2.6" fill="#eee" stroke="#444" stroke-width="1.4" />
+<path d="M6 22 V39" fill="none" stroke="#555" stroke-width="1" />
+</g><g transform="translate(267,18) scale(0.88)">
+<path d="M2 15 V41 C2 48 30 48 30 41 V15Z" fill="#dadada" stroke="#444" stroke-width="1.6" />
+<ellipse cx="16" cy="15" rx="14" ry="5" fill="#eee" stroke="#444" stroke-width="1.6" />
+<path d="M10.5 5 V14 Q16 18 21.5 14 V5Z" fill="#ccc" stroke="#444" stroke-width="1.4" />
+<ellipse cx="16" cy="5" rx="5.5" ry="2.6" fill="#eee" stroke="#444" stroke-width="1.4" />
+<path d="M6 22 V39" fill="none" stroke="#555" stroke-width="1" />
+</g></svg>

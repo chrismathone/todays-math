@@ -1,0 +1,13 @@
+<svg viewBox="0 0 85.909 85.454" xmlns="http://www.w3.org/2000/svg">
+  <rect width="85.909" height="85.454" fill="#ffffff" />
+  <g>
+    <line x1="19.95" y1="65.504" x2="19.95" y2="12.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="19.95" y1="65.504" x2="72.959" y2="65.504" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <path d="M 23.8 65.504 L 23.8 61.654 L 19.95 61.654" fill="none" stroke="#111111" stroke-width="0.72" />
+  </g>
+  <g>
+    
+  </g>
+</svg>

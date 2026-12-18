@@ -1,0 +1,25 @@
+<svg viewBox="0 0 137.211 132.17" xmlns="http://www.w3.org/2000/svg">
+  <rect width="137.211" height="132.17" fill="#ffffff" />
+  <g>
+    <line x1="14.1" y1="53.798" x2="123.111" y2="53.798" stroke="#111111" stroke-width="1.9" />
+    <line x1="68.92" y1="14.1" x2="34.894" y2="118.07" stroke="#111111" stroke-width="1.9" />
+    <line x1="68.92" y1="14.1" x2="102.317" y2="118.07" stroke="#111111" stroke-width="1.9" />
+    <line x1="14.1" y1="53.798" x2="102.317" y2="118.07" stroke="#111111" stroke-width="1.9" />
+    <line x1="123.111" y1="53.798" x2="34.894" y2="118.07" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <circle cx="34.894" cy="118.07" r="2.1" fill="#111111" />
+    <circle cx="102.317" cy="118.07" r="2.1" fill="#111111" />
+    <circle cx="14.1" cy="53.798" r="2.1" fill="#111111" />
+    <circle cx="123.111" cy="53.798" r="2.1" fill="#111111" />
+    <circle cx="68.92" cy="14.1" r="2.1" fill="#111111" />
+    <circle cx="56.318" cy="53.798" r="2.1" fill="#111111" />
+    <circle cx="81.523" cy="53.798" r="2.1" fill="#111111" />
+    <circle cx="47.496" cy="78.372" r="2.1" fill="#111111" />
+    <circle cx="89.714" cy="78.372" r="2.1" fill="#111111" />
+    <circle cx="68.92" cy="93.495" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    
+  </g>
+</svg>

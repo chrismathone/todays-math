@@ -1,0 +1,51 @@
+<svg viewBox="0 0 281.647 117.698" xmlns="http://www.w3.org/2000/svg">
+  <rect width="281.647" height="117.698" fill="#ffffff" />
+  <g>
+    <path d="M 14.285 59.997 L 59.447 15.245 L 104.609 59.997 L 59.447 104.748 L 14.285 59.997 Z" fill="#d9d9d9" stroke="none" data-region="s0" />
+    <path d="M 59.447 59.997 L 104.609 15.245 L 149.771 59.997 L 104.609 104.748 L 59.447 59.997 Z" fill="#d9d9d9" stroke="none" data-region="s1" />
+    <path d="M 104.609 59.997 L 149.771 15.245 L 194.933 59.997 L 149.771 104.748 L 104.609 59.997 Z" fill="#d9d9d9" stroke="none" data-region="s2" />
+    <path d="M 149.771 59.997 L 194.933 15.245 L 240.095 59.997 L 194.933 104.748 L 149.771 59.997 Z" fill="#d9d9d9" stroke="none" data-region="s3" />
+  </g>
+  <g>
+    <line x1="59.447" y1="15.245" x2="59.447" y2="104.748" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="59.447" y1="15.245" x2="82.028" y2="37.621" stroke="#111111" stroke-width="1.9" />
+    <line x1="82.028" y1="37.621" x2="104.609" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="59.447" y1="104.748" x2="82.028" y2="82.372" stroke="#111111" stroke-width="1.9" />
+    <line x1="82.028" y1="82.372" x2="104.609" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="14.285" y1="59.997" x2="59.447" y2="15.245" stroke="#111111" stroke-width="1.9" />
+    <line x1="14.285" y1="59.997" x2="59.447" y2="104.748" stroke="#111111" stroke-width="1.9" />
+    <line x1="104.609" y1="15.245" x2="104.609" y2="104.748" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="104.609" y1="15.245" x2="127.19" y2="37.621" stroke="#111111" stroke-width="1.9" />
+    <line x1="127.19" y1="37.621" x2="149.771" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="104.609" y1="104.748" x2="127.19" y2="82.372" stroke="#111111" stroke-width="1.9" />
+    <line x1="127.19" y1="82.372" x2="149.771" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="59.447" y1="59.997" x2="82.028" y2="37.621" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="82.028" y1="37.621" x2="104.609" y2="15.245" stroke="#111111" stroke-width="1.9" />
+    <line x1="59.447" y1="59.997" x2="82.028" y2="82.372" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="82.028" y1="82.372" x2="104.609" y2="104.748" stroke="#111111" stroke-width="1.9" />
+    <line x1="149.771" y1="15.245" x2="149.771" y2="104.748" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="149.771" y1="15.245" x2="172.352" y2="37.621" stroke="#111111" stroke-width="1.9" />
+    <line x1="172.352" y1="37.621" x2="194.933" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="149.771" y1="104.748" x2="172.352" y2="82.372" stroke="#111111" stroke-width="1.9" />
+    <line x1="172.352" y1="82.372" x2="194.933" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="104.609" y1="59.997" x2="127.19" y2="37.621" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="127.19" y1="37.621" x2="149.771" y2="15.245" stroke="#111111" stroke-width="1.9" />
+    <line x1="104.609" y1="59.997" x2="127.19" y2="82.372" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="127.19" y1="82.372" x2="149.771" y2="104.748" stroke="#111111" stroke-width="1.9" />
+    <line x1="194.933" y1="15.245" x2="194.933" y2="104.748" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="194.933" y1="15.245" x2="240.095" y2="59.997" stroke="#111111" stroke-width="1.9" />
+    <line x1="194.933" y1="104.748" x2="240.095" y2="59.997" stroke="#111111" stroke-width="1.9" />
+    <line x1="149.771" y1="59.997" x2="172.352" y2="37.621" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="172.352" y1="37.621" x2="194.933" y2="15.245" stroke="#111111" stroke-width="1.9" />
+    <line x1="149.771" y1="59.997" x2="172.352" y2="82.372" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="172.352" y1="82.372" x2="194.933" y2="104.748" stroke="#111111" stroke-width="1.9" />
+    <line x1="14.285" y1="59.997" x2="240.095" y2="59.997" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+  </g>
+  <g>
+    <path d="M 14.577 33.834 Q 13.088 43.429 16.416 57.885 M 33.283 15.298 Q 42.891 13.897 57.316 17.357" fill="none" stroke="#111111" stroke-width="0.72" stroke-dasharray="5 3" stroke-linecap="round" />
+  </g>
+  <g>
+    <g data-label="2" data-anchor="middle" data-halo="5.600" data-x="20.508" data-y="26.489" data-base="26.489" data-px="0.000" data-py="0.000" data-fs="16.800" data-w="8.400" data-a="11.189" data-d="0.000" transform="translate(16.308 26.489) scale(0.016800)"><g fill="none" stroke="#ffffff" stroke-width="333.3" stroke-linejoin="round" stroke-linecap="round" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g>
+    <g data-label="$\cdots$" data-anchor="middle" data-x="259.802" data-y="54.649" data-base="54.649" data-px="259.802" data-py="59.997" data-fs="16.800" data-w="19.690" data-a="5.208" data-d="-3.192" transform="translate(249.957 54.649) scale(0.016800)"><g fill="#111111" stroke="none" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mo"><path data-c="22EF" d="M78 250Q78 274 95 292T138 310Q162 310 180 294T199 251Q199 226 182 208T139 190T96 207T78 250ZM525 250Q525 274 542 292T585 310Q609 310 627 294T646 251Q646 226 629 208T586 190T543 207T525 250ZM972 250Q972 274 989 292T1032 310Q1056 310 1074 294T1093 251Q1093 226 1076 208T1033 190T990 207T972 250Z"></path></g></g></g></g>
+  </g>
+</svg>
