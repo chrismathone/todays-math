@@ -92,6 +92,14 @@ _DIMENSION_MIN_FONT = 10.0
 # 2026-12-18 치수 배치 넓히기 — side 에 «도형 바깥/안» 을 더한다 · 같음 표지는 셋까지.
 _DIMENSION_SIDES = frozenset({"auto", "left", "right", "in", "out"})
 _DIMENSION_MAX_TICKS = 3
+# ── 원본 꼴 치수선(`stroke: "dot"`, 2026-12-18 원장님 «치수선이 원본처럼») ──
+# 스캔 원본의 치수선은 **둥근 점이 촘촘한 가는 점선**이고, 두 끝이 **꼭짓점에 정확히
+# 닿는다**(길이를 꼭짓점에서 꼭짓점까지 잰다 — 원장님 원칙). 값은 곡선 가운데를 끊고 앉는다.
+_DIMENSION_DOT_WIDTH = 0.9
+_DIMENSION_DOT_DASH = "0 2.1"
+# 끝이 꼭짓점에 닿으면 곡선이 그 꼭짓점의 변 · 꼭짓점 라벨 · 직각 표지에 «닿는» 것은 원본도
+# 그렇다 — 꼭짓점에서 이 거리 안의 곡선은 충돌로 세지 않는다(값 글자는 그대로 센다).
+_DIMENSION_TOUCH_CLEAR = 12.0
 _BOTH_MARKS_SHIFT = 6.0     # 한 선분에 tick·» 둘 다면 중점에서 서로 반대로 비킨다
 # 직각 마크는 검산을 겸한다 — 두 변이 90°±0.5° 밖이면 그림이 거짓말이므로 던진다.
 _RIGHT_ANGLE_COS_TOL = math.cos(math.radians(89.5))
@@ -427,6 +435,8 @@ class DimensionMark:
     label_at: float | str | tuple[float, float] | None = None
     #: 같음 표지 수(`tick` 일 때만).
     tick_count: int = 1
+    #: 선 꼴 — "dash"(종전) · "dot"(원본 꼴: 가는 둥근 점 · 끝이 꼭짓점에 닿음 · 값은 곡선 위).
+    stroke: str = "dash"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1508,7 +1518,8 @@ class FigureScene:
                       cross: bool | Sequence[str] | None = None,
                       bow: Number | None = None,
                       label_at: Any = None,
-                      ticks: int | None = None) -> "FigureScene":
+                      ticks: int | None = None,
+                      stroke: str | None = None) -> "FigureScene":
         """Attach a collision-aware curved dashed length mark.
 
         ``side='auto'`` evaluates both normals and several increasing offsets,
@@ -1579,13 +1590,22 @@ class FigureScene:
             else:
                 raise GeometryValidationError(
                     f"{what}.label_at must be 0~1, 'in', 'out' or [dx, dy]")
+        stroke_value = "dash"
+        if stroke is not None:
+            stroke_value = str(stroke).strip().lower()
+            if stroke_value not in {"dash", "dot"}:
+                raise GeometryValidationError(f"{what}.stroke must be 'dash' or 'dot'")
+            if stroke_value == "dot" and float(inset) != 0.0:
+                # 원본 꼴은 꼭짓점에서 꼭짓점까지 — 띄움을 주면 길이가 거짓말을 한다.
+                raise GeometryValidationError(
+                    f"{what}: stroke 'dot' reaches both endpoints; inset must be 0")
         self.dimensions[dimension_name] = DimensionMark(
             dimension_name, _name(p1, "dimension endpoint"),
             _name(p2, "dimension endpoint"), label,
             normalized_side,
             None if chosen_offset is None else float(chosen_offset),
             float(inset), None if font_size is None else float(font_size), tick,
-            cross_value, bow_value, label_at_value, tick_count)
+            cross_value, bow_value, label_at_value, tick_count, stroke_value)
         return self
 
     def add_point_label(self, point: str, text: str | None = None,
@@ -2778,8 +2798,9 @@ class FigureScene:
         if dimension.tick:
             font_size = self.style.dimension_font_size
             fonts = [font_size]
-        elif dimension.font_size is None and dimension.label_at is not None \
-                and not isinstance(dimension.label_at, float):
+        elif dimension.font_size is None and (dimension.stroke == "dot" or (
+                dimension.label_at is not None
+                and not isinstance(dimension.label_at, float))):
             # 값을 곡선 **밖**에 앉혔다("out"/"in"/[dx, dy]) — 현 길이에 맞춰 줄일 까닭이
             # 없다. 짧은 변에서 값만 작아지던 흠(스캔 다시 그리기 J20501-A75 · J10507-A87).
             font_size = self.style.dimension_font_size
@@ -2866,18 +2887,31 @@ class FigureScene:
                         midpoint_y + ny * sign * 2.0 * offset,
                     )
                     samples = _quadratic_samples(dimension.name, start, control, end)
+                    full_samples = samples
+                    if dimension.stroke == "dot":
+                        # 끝이 꼭짓점에 닿는다 — 꼭짓점 둘레는 충돌로 세지 않는다.
+                        full_samples = _quadratic_samples(
+                            dimension.name, start, control, end, 49)
+                        clear = min(_DIMENSION_TOUCH_CLEAR, 0.2 * length)
+                        samples = tuple(
+                            sample for sample in full_samples
+                            if math.hypot(sample.x - first.x, sample.y - first.y) > clear
+                            and math.hypot(sample.x - second.x, sample.y - second.y) > clear)
+                        if len(samples) < 2:
+                            samples = full_samples[len(full_samples) // 2 - 1:
+                                                   len(full_samples) // 2 + 2]
 
                     def anchor_at(t: float) -> tuple[tuple[float, float], Box]:
-                        index = min(len(samples) - 1,
-                                    max(0, round(t * (len(samples) - 1))))
-                        on_curve = samples[index]
+                        index = min(len(full_samples) - 1,
+                                    max(0, round(t * (len(full_samples) - 1))))
+                        on_curve = full_samples[index]
                         position = (on_curve.x, on_curve.y + 0.32 * font_size)
                         return position, _expand_box(
                             _text_box(*position, dimension.label, font_size, self.label_metrics),
                             self.style.dimension_halo_width / 2.0 + 0.5,
                         )
 
-                    apex = samples[len(samples) // 2]
+                    apex = full_samples[len(full_samples) // 2]
                     tick_line = None
                     tick_lines: tuple = ()
                     if dimension.tick:
@@ -2911,7 +2945,9 @@ class FigureScene:
                             + abs(uy) * (label_box[3] - label_box[1])
                         )
                         visible_chord = math.hypot(end.x - start.x, end.y - start.y)
-                        if projected_label_width > 0.72 * visible_chord:
+                        if (projected_label_width > 0.72 * visible_chord
+                                and dimension.stroke != "dot"):
+                            # (원본 꼴은 값이 길어도 곡선 가운데를 끊고 앉는다.)
                             # A long value on a short side cannot leave meaningful
                             # curve fragments around an inline gap.  Move it just
                             # beyond the apex and keep the complete dashed curve.
@@ -2938,6 +2974,23 @@ class FigureScene:
                             #    부르는 쪽은 치수를 포기하고 날 `<text>` 를 얹었다.
                             #    틈은 `label_t` 를 따라가므로 값 밑에 정확히 난다.
                             anchors = [(0.5, label_position, label_box)]
+                            if dimension.stroke == "dot":
+                                # 원본 꼴: 값이 현 쪽으로 넘치면(세로 변의 가로 글자 등)
+                                # 곡선 꼭대기에 **걸친 채** 바깥으로 비켜 앉는다 — 원본의
+                                # «3a+b» 처럼 곡선이 글자 안쪽 끝에서 끊긴다. 곡선에서
+                                # 떨어지는 자리는 후보가 아니다(그건 «곡선 밖 값»이다).
+                                half_normal = (abs(nx) * (label_box[2] - label_box[0])
+                                               + abs(ny) * (label_box[3] - label_box[1])) / 2.0
+                                for part in (0.25, 0.5, 0.75, 0.9):
+                                    shift = part * half_normal
+                                    moved = (label_position[0] + nx * sign * shift,
+                                             label_position[1] + ny * sign * shift)
+                                    moved_box = (label_box[0] + nx * sign * shift,
+                                                 label_box[1] + ny * sign * shift,
+                                                 label_box[2] + nx * sign * shift,
+                                                 label_box[3] + ny * sign * shift)
+                                    if _polyline_intersects_box(full_samples, moved_box):
+                                        anchors.append((0.5, moved, moved_box))
                             for slide in (0.35, 0.65, 0.25, 0.75):
                                 anchors.append((slide, *anchor_at(slide)))
                     for anchor_rank, (label_t, label_position, label_box) in enumerate(anchors):
@@ -3560,11 +3613,12 @@ class FigureScene:
             dimension = self.dimensions[dimension_name]
             layout = resolved.dimension_layouts[dimension.name]
             path_data = _dimension_gapped_path(layout, tx, ty)
+            dotted = dimension.stroke == "dot"
             marks.append(
                 f'<path d="{path_data}" '
                 f'fill="none" stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.dimension_width)}" '
-                f'stroke-dasharray="{escape(style.dimension_dash, quote=True)}" '
+                f'stroke-width="{_fmt(_DIMENSION_DOT_WIDTH if dotted else style.dimension_width)}" '
+                f'stroke-dasharray="{escape(_DIMENSION_DOT_DASH if dotted else style.dimension_dash, quote=True)}" '
                 f'stroke-linecap="round"/>')
             for (x1, y1), (x2, y2) in (layout.tick_lines or (
                     (layout.tick_line,) if layout.tick_line is not None else ())):
@@ -3874,6 +3928,12 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
     chord, ``"in"`` between curve and chord, or ``[dx, dy]`` from the apex —
     a value set off the curve keeps the full font size.  ``ticks`` (1..3)
     replaces the value with that many equal-length ticks.
+    ``stroke: "dot"`` draws the textbook look: a thin line of small round
+    dots whose two ends sit exactly on the measured endpoints (``inset`` must
+    stay 0), the value breaking the curve at full size (hugging the apex
+    outward when it is wider than the room).  Near each endpoint the curve may
+    touch that vertex's sides, right-angle mark and label.  Omitted = the
+    dashed curve, unchanged.
     Unknown fields and references are errors; no placeholder geometry is made.
     """
 
@@ -4088,7 +4148,7 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 raise FigureSpecError(f"dimensions.{name} must be an object")
             _strict_keys(item, {"points", "p1", "p2", "label", "side",
                                 "offset", "curvature", "inset", "font_size", "tick",
-                                "cross", "bow", "label_at", "ticks"},
+                                "cross", "bow", "label_at", "ticks", "stroke"},
                          f"dimensions.{name}")
             if "label" not in item and "tick" not in item and "ticks" not in item:
                 raise FigureSpecError(f"dimensions.{name} requires label or tick")
@@ -4115,13 +4175,15 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 side=str(item.get("side", "auto")),
                 offset=offset,
                 curvature=curvature,
-                inset=_spec_number(item.get("inset", 3.0),
-                                    f"dimensions.{name}.inset"),
+                inset=_spec_number(item.get(
+                    "inset", 0.0 if str(item.get("stroke", "")).strip().lower() == "dot"
+                    else 3.0), f"dimensions.{name}.inset"),
                 font_size=None if item.get("font_size") is None else _spec_number(
                     item["font_size"], f"dimensions.{name}.font_size"),
                 tick=item.get("tick", False),
                 cross=item.get("cross"), bow=item.get("bow"),
-                label_at=item.get("label_at"), ticks=item.get("ticks"))
+                label_at=item.get("label_at"), ticks=item.get("ticks"),
+                stroke=item.get("stroke"))
 
         for name, item in arc_records:
             if not isinstance(item, Mapping):
