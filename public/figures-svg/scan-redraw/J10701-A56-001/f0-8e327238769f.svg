@@ -1,0 +1,39 @@
+<svg viewBox="0 0 153.232 124.159" xmlns="http://www.w3.org/2000/svg">
+  <rect width="153.232" height="124.159" fill="#ffffff" />
+  <g>
+    <path d="M 31.554 16.95 L 140.282 16.95 L 87.365 111.209 L 48.09 111.209 L 12.95 49.196 L 31.554 16.95 Z" fill="#e3e3e3" stroke="none" data-region="net" />
+  </g>
+  <g>
+    <line x1="31.554" y1="16.95" x2="67.934" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="67.934" y1="16.95" x2="103.901" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="103.901" y1="16.95" x2="140.282" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="140.282" y1="16.95" x2="122.505" y2="49.196" stroke="#111111" stroke-width="1.9" />
+    <line x1="122.505" y1="49.196" x2="103.901" y2="78.962" stroke="#111111" stroke-width="1.9" />
+    <line x1="103.901" y1="78.962" x2="87.365" y2="111.209" stroke="#111111" stroke-width="1.9" />
+    <line x1="87.365" y1="111.209" x2="48.09" y2="111.209" stroke="#111111" stroke-width="1.9" />
+    <line x1="48.09" y1="111.209" x2="31.554" y2="78.962" stroke="#111111" stroke-width="1.9" />
+    <line x1="31.554" y1="78.962" x2="12.95" y2="49.196" stroke="#111111" stroke-width="1.9" />
+    <line x1="12.95" y1="49.196" x2="31.554" y2="16.95" stroke="#111111" stroke-width="1.9" />
+    <line x1="67.934" y1="16.95" x2="31.554" y2="78.962" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="67.934" y1="16.95" x2="103.901" y2="78.962" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="31.554" y1="78.962" x2="103.901" y2="78.962" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+    <line x1="103.901" y1="16.95" x2="122.505" y2="49.196" stroke="#111111" stroke-width="1.9" stroke-dasharray="4 3" />
+  </g>
+  <g>
+    <line x1="48.244" y1="12.95" x2="48.244" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="51.244" y1="12.95" x2="51.244" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="84.418" y1="12.95" x2="84.418" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="87.418" y1="12.95" x2="87.418" y2="20.95" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="117.39" y1="64.927" x2="110.606" y2="60.687" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="115.8" y1="67.471" x2="109.016" y2="63.231" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="99.877" y1="95.576" x2="92.758" y2="91.925" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="98.508" y1="98.245" x2="91.389" y2="94.595" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="36.947" y1="98.245" x2="44.066" y2="94.595" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="35.578" y1="95.576" x2="42.697" y2="91.925" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="19.655" y1="67.471" x2="26.439" y2="63.231" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+    <line x1="18.065" y1="64.927" x2="24.849" y2="60.687" stroke="#111111" stroke-width="0.72" stroke-linecap="round" />
+  </g>
+  <g>
+    
+  </g>
+</svg>
