@@ -1,0 +1,17 @@
+<svg viewBox="0 0 180.915 206.86" xmlns="http://www.w3.org/2000/svg">
+  <rect width="180.915" height="206.86" fill="#ffffff" />
+  <g>
+    <line x1="90.458" y1="175.91" x2="12.95" y2="32.562" stroke="#111111" stroke-width="1.9" />
+    <line x1="90.458" y1="175.91" x2="167.965" y2="32.562" stroke="#111111" stroke-width="1.9" />
+    <path d="M 12.95 32.562 A 162.96 162.96 0 0 1 167.965 32.562" fill="none" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <path d="M 81.9 160.1 A 18.0 18.0 0 0 1 99.0 160.1" fill="none" stroke="#111111" stroke-width="0.72" />
+    <path d="M 90.458 106.286 Q 90.458 129.098 90.458 151.91" fill="none" stroke="#111111" stroke-width="0.72" data-leader="L" />
+    <polygon points="90.458,157.91 88.458,151.91 92.458,151.91" fill="#111111" data-leader="L" />
+  </g>
+  <g>
+    <text x="90.458" y="102.086" font-family="Cambria Math, HancomEQN, Times New Roman, serif" font-size="16.8" text-anchor="middle" fill="#111111" data-px="90.458" data-py="96.71" data-mj="1라디안"><tspan font-style="normal">1라디안</tspan></text>
+  </g>
+  <path d="M 90.91 175.074 91.745 175.526 91.293 176.362 89.622 176.362 89.17 175.526 90.006 175.074 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>

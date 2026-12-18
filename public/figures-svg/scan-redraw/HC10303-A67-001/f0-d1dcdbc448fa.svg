@@ -1,0 +1,19 @@
+<svg viewBox="0 0 177.467 102.834" xmlns="http://www.w3.org/2000/svg">
+  <rect width="177.467" height="102.834" fill="#ffffff" />
+  <g>
+    <line x1="14.1" y1="88.734" x2="163.367" y2="88.734" stroke="#111111" stroke-width="1.9" />
+    <path d="M 163.367 88.734 A 74.634 74.634 0 0 0 14.1 88.734" fill="none" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    <circle cx="163.367" cy="88.734" r="2.1" fill="#111111" />
+    <circle cx="63.83" cy="88.734" r="2.1" fill="#111111" />
+    <circle cx="113.637" cy="88.734" r="2.1" fill="#111111" />
+    <circle cx="141.508" cy="35.96" r="2.1" fill="#111111" />
+    <circle cx="88.734" cy="14.1" r="2.1" fill="#111111" />
+    <circle cx="35.96" cy="35.96" r="2.1" fill="#111111" />
+    <circle cx="14.1" cy="88.734" r="2.1" fill="#111111" />
+  </g>
+  <g>
+    
+  </g>
+</svg>
