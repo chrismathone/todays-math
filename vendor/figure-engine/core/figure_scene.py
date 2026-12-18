@@ -81,6 +81,13 @@ _MARK_GAP = 3.0             # 이중·삼중 tick 사이 / 이중 호 반지름 
 _CHEVRON_ARM = 6.5          # 평행 » 한 획 길이 (RPM 화살촉 5.4×3.4pt 비율에 맞춤)
 _CHEVRON_HALF_ANGLE_DEG = 30.0
 _CHEVRON_GAP = 4.0          # 이중 » 사이 간격
+# 채운 평행 촉(`parallel_head: "filled"`, 2026-12-19 — 원본 J20505-A94 · J20602-A38 은 » 가 아니라
+# 밑이 오목한 채운 촉이다). 길이는 » 한 획과 같은 무리, 폭은 원본처럼 좁다.
+_PARALLEL_FILLED_LENGTH = 9.0   # 촉 꼭짓점 → 밑 모서리(선분 방향) — 원본은 변의 6~8%
+_PARALLEL_FILLED_HALF = 3.0     # 밑 반폭
+_PARALLEL_FILLED_NOTCH = 0.28   # 밑 가운데가 촉 쪽으로 파인 몫(길이의 배)
+_PARALLEL_FILLED_GAP = 7.0      # 이중 촉 꼭짓점 사이(원본처럼 겹쳐 붙는다)
+_PARALLEL_HEADS = frozenset({"open", "filled"})
 _RIGHT_ANGLE_SCALE = 0.55   # 직각기호 한 변 = 호 반지름 × 0.55 (실측 0.45~0.55)
 # 짧은 변에 맞춰 줄일 때의 비율과, 「이보다 작아지면 못 읽는다」는 바닥 (2026-09-02).
 # 0.85 는 기호가 변 끝을 안 넘게 하는 값이고, 6.0px 는 지면 등급 240px 에서 눈에 보이는 하한이다.
@@ -109,8 +116,13 @@ _DIMENSION_ON_MIN_ARM = 8.0
 _DIMENSION_ON_BOWS = (0.22, 0.28, 0.35, 0.42, 0.5, 0.6, 0.72, 0.85)
 # 값 자리(곡선 위 t) — 가운데부터 바깥으로.
 _DIMENSION_ON_TS = (0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68)
-# 값을 곡선에서 법선으로 비키는 몫(값 상자 법선 반폭의 배) — 걸친 채로만.
+# 값을 곡선에서 법선으로 비키는 몫(값 상자 법선 반폭의 배) — 걸친 채로만. "on" 만 쓴다.
 _DIMENSION_ON_SHIFTS = (0.0, 0.35, -0.35, 0.65, -0.65)
+# 🔴 `label_at: "on_center"`(2026-12-19) — 값 상자 **중심이 곡선 위**. "on" 의 비킴은 값이
+#    곡선 끊긴 자리를 떠나 곡선 밖에 뜰 수 있다(J20504-A32 «4 cm» · J20602-A38 «2 cm»).
+#    "on" 은 검수를 지난 그림의 바이트 때문에 옛 꼴 그대로 두고, 엄한 꼴은 새 값으로 받는다.
+#    자리가 없으면 비켜 앉히지 않고 거절한다 — 그리는 쪽이 bow · side 를 바꾼다.
+_DIMENSION_ON_MODES = frozenset({"on", "on_center"})
 _DIMENSION_ON_SAMPLES = 121
 # 같은 각 표지(angles 의 `mark`, 2026-12-18 스캔 다시 그리기 — 원본은 같은 각을 호가 아니라
 # 각 안의 점 · 가위표 · 겹점으로 적는다). 호를 대신해 이등분선 위에 앉는다.
@@ -316,6 +328,8 @@ class Circle:
     center: str
     radius: float
     draw: bool = True
+    #: 원 둘레 굵기(0.6~5). 없으면 `style.circle_width` — ○ 같음 표지는 가는 선(원본).
+    stroke_width: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -403,6 +417,8 @@ class Segment:
     stroke_width: float | None = None
     #: 표지 자리(p1→p2 의 비, 0~1). 없으면 얹힌 점을 피한 가장 넓은 빈 구간의 한복판.
     mark_at: float | None = None
+    #: 평행 표지 꼴 — None/"open" 은 », "filled" 는 채운 촉.
+    parallel_head: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1254,7 +1270,8 @@ class FigureScene:
         return self
 
     def add_circle(self, name: str, center: str | Point | Sequence[Number],
-                   radius: Number, *, draw: bool = True) -> "FigureScene":
+                   radius: Number, *, draw: bool = True,
+                   stroke_width: float | None = None) -> "FigureScene":
         """Add a circle.
 
         ``center`` normally names a point.  A :class:`Point` or ``(x, y)`` is
@@ -1286,7 +1303,9 @@ class FigureScene:
             self.add_point(center_name, center[0], center[1])
         else:
             raise GeometryValidationError("circle center must be a point ref or (x, y)")
-        self.circles[name] = Circle(name, center_name, float(radius), draw)
+        self.circles[name] = Circle(
+            name, center_name, float(radius), draw,
+            _checked_segment_width(stroke_width, f"circles.{name}.stroke_width"))
         return self
 
     def point_on_circle(self, name: str, circle: str, angle: Number) -> "FigureScene":
@@ -1311,7 +1330,8 @@ class FigureScene:
                     *, dashed: str | None = None, ticks: int = 0,
                     parallel: int = 0, emphasis: int | None = None,
                     stroke_width: float | None = None,
-                    mark_at: float | None = None) -> "FigureScene":
+                    mark_at: float | None = None,
+                    parallel_head: str | None = None) -> "FigureScene":
         """Add a named segment.
 
         Both ``add_segment('AC', 'A', 'C')`` and the compact
@@ -1339,11 +1359,20 @@ class FigureScene:
                 raise GeometryValidationError(
                     f"segment {segment_name!r} mark_at needs ticks or parallel")
             mark_at = float(mark_at)
+        if parallel_head is not None:
+            if not isinstance(parallel_head, str) or parallel_head not in _PARALLEL_HEADS:
+                raise GeometryValidationError(
+                    f"segment {segment_name!r} parallel_head must be 'open' or 'filled'")
+            if not parallel_value:
+                raise GeometryValidationError(
+                    f"segment {segment_name!r} parallel_head needs parallel")
+            if parallel_head == "open":
+                parallel_head = None
         self.segments[segment_name] = Segment(
             segment_name, endpoint1, endpoint2, dashed, ticks_value, parallel_value,
             _checked_emphasis(emphasis, f"segments.{segment_name}.emphasis"),
             _checked_segment_width(stroke_width, f"segments.{segment_name}.stroke_width"),
-            mark_at)
+            mark_at, parallel_head)
         return self
 
     def add_arc(self, name: str, circle: str, p1: str, p2: str,
@@ -1480,7 +1509,26 @@ class FigureScene:
                 cx_, cy_ = mid_x + offset * ux, mid_y + offset * uy
                 lines.append(_tick_endpoints(cx_, cy_, nx, ny))
 
-        if segment.parallel:
+        if segment.parallel and segment.parallel_head == "filled":
+            # 채운 촉 — 잉크 윤곽 네 획(촉→왼 밑 · 촉→오른 밑 · 오른 밑→파인 곳 · 파인 곳→왼 밑).
+            # 그리기는 이 네 점으로 채운 path 를 만든다(`_segment_filled_heads`).
+            depth = _PARALLEL_FILLED_LENGTH
+            wing = _PARALLEL_FILLED_HALF
+            shift = _BOTH_MARKS_SHIFT if both else 0.0
+            for index in range(segment.parallel):
+                tip_off = (shift + depth / 2.0
+                           + (index - (segment.parallel - 1) / 2.0) * _PARALLEL_FILLED_GAP)
+                tip_x, tip_y = mid_x + tip_off * ux, mid_y + tip_off * uy
+                back_x, back_y = tip_x - depth * ux, tip_y - depth * uy
+                left = (back_x + wing * nx, back_y + wing * ny)
+                right = (back_x - wing * nx, back_y - wing * ny)
+                notch = (back_x + _PARALLEL_FILLED_NOTCH * depth * ux,
+                         back_y + _PARALLEL_FILLED_NOTCH * depth * uy)
+                lines.append((left, (tip_x, tip_y)))
+                lines.append(((tip_x, tip_y), right))
+                lines.append((right, notch))
+                lines.append((notch, left))
+        elif segment.parallel:
             half = math.radians(_CHEVRON_HALF_ANGLE_DEG)
             depth = _CHEVRON_ARM * math.cos(half)
             wing = _CHEVRON_ARM * math.sin(half)
@@ -1679,7 +1727,7 @@ class FigureScene:
                     raise GeometryValidationError(f"{what}.label_at must be 0~1")
             elif isinstance(label_at, str):
                 label_at_value = label_at.strip().lower()
-                if label_at_value not in {"in", "out", "on"}:
+                if label_at_value not in {"in", "out", "on", "on_center"}:
                     raise GeometryValidationError(
                         f"{what}.label_at must be 0~1, 'in', 'out', 'on' or [dx, dy]")
             elif (isinstance(label_at, Sequence) and len(label_at) == 2
@@ -3051,21 +3099,36 @@ class FigureScene:
         dense = _quadratic_samples(dimension.name, start, control, end,
                                    _DIMENSION_ON_SAMPLES)
         anchors: list[tuple[float, tuple[float, float], Box]] = []
+        if dimension.label_at == "on":
+            for t in _DIMENSION_ON_TS:
+                on = _quad_at((start.x, start.y), (control.x, control.y), (end.x, end.y), t)
+                base = _expand_box(
+                    _text_box(on[0], on[1] + 0.32 * font_size, label, font_size,
+                              self.label_metrics), pad)
+                half_normal = (abs(out_x) * (base[2] - base[0])
+                               + abs(out_y) * (base[3] - base[1])) / 2.0
+                for part in _DIMENSION_ON_SHIFTS:
+                    shift = part * half_normal
+                    position = (on[0] + out_x * shift,
+                                on[1] + out_y * shift + 0.32 * font_size)
+                    box = (base[0] + out_x * shift, base[1] + out_y * shift,
+                           base[2] + out_x * shift, base[3] + out_y * shift)
+                    if _on_curve_arms(dense, box) is None:
+                        continue
+                    anchors.append((t, position, box))
+            return anchors
         for t in _DIMENSION_ON_TS:
             on = _quad_at((start.x, start.y), (control.x, control.y), (end.x, end.y), t)
-            base = _expand_box(
-                _text_box(on[0], on[1] + 0.32 * font_size, label, font_size,
-                          self.label_metrics), pad)
-            half_normal = (abs(out_x) * (base[2] - base[0])
-                           + abs(out_y) * (base[3] - base[1])) / 2.0
-            for part in _DIMENSION_ON_SHIFTS:
-                shift = part * half_normal
-                position = (on[0] + out_x * shift, on[1] + out_y * shift + 0.32 * font_size)
-                box = (base[0] + out_x * shift, base[1] + out_y * shift,
-                       base[2] + out_x * shift, base[3] + out_y * shift)
-                if _on_curve_arms(dense, box) is None:
-                    continue
-                anchors.append((t, position, box))
+            raw = _text_box(on[0], on[1] + 0.32 * font_size, label, font_size,
+                            self.label_metrics)
+            # 글자 상자 중심을 곡선 점에 맞춘다(기준선 0.32 어림이 아니라 상자 그대로).
+            dy = on[1] - (raw[1] + raw[3]) / 2.0
+            dx = on[0] - (raw[0] + raw[2]) / 2.0
+            position = (on[0] + dx, on[1] + 0.32 * font_size + dy)
+            box = _expand_box((raw[0] + dx, raw[1] + dy, raw[2] + dx, raw[3] + dy), pad)
+            if _on_curve_arms(dense, box) is None:
+                continue
+            anchors.append((t, position, box))
         return anchors
 
     def _dimension_layout(self, dimension: DimensionMark, occupied: Sequence[Box],
@@ -3124,7 +3187,7 @@ class FigureScene:
             # `bow` — 요청문이 휨을 **비로** 정했다(`_scale` 이 px 오프셋은 안 곱한다).
             # 사다리로 밀어내지 않는다: 그 자리가 막히면 거절한다.
             offsets = [dimension.bow * length]
-        elif dimension.label_at == "on":
+        elif dimension.label_at in _DIMENSION_ON_MODES:
             # 휨도 팔 길이와 함께 고른다 — 짧은 현은 휨이 커야 곡선이 값보다 길어진다.
             offsets = [bow * length for bow in _DIMENSION_ON_BOWS]
         sides = ([dimension.side] if dimension.side in {"left", "right"}
@@ -3227,7 +3290,7 @@ class FigureScene:
                             for x, y in line
                         ), self.style.mark_width / 2.0)
                         anchors = [(0.5, (apex.x, apex.y), tick_box)]
-                    elif dimension.label_at == "on":
+                    elif dimension.label_at in _DIMENSION_ON_MODES:
                         anchors = self._dimension_on_curve_anchors(
                             dimension, start, control, end, font_size, nx * sign, ny * sign)
                     elif dimension.label_at is not None:
@@ -3295,7 +3358,7 @@ class FigureScene:
                             label_position, label_box, samples, font_size, label_t, tick_line,
                             tick_lines,
                             gap=(_on_curve_gap(start, control, end, label_box)
-                                 if dimension.label_at == "on" else None),
+                                 if dimension.label_at in _DIMENSION_ON_MODES else None),
                         )
 
                         curve_box = _expand_box(_merge_bounds(
@@ -3785,7 +3848,7 @@ class FigureScene:
                 f'<circle cx="{_fmt(center.x + tx)}" cy="{_fmt(center.y + ty)}" '
                 f'r="{_fmt(circle_obj.radius)}" fill="none" '
                 f'stroke="{escape(style.stroke, quote=True)}" '
-                f'stroke-width="{_fmt(style.circle_width)}"/>')
+                f'stroke-width="{_fmt(style.circle_width if circle_obj.stroke_width is None else circle_obj.stroke_width)}"/>')
         for segment in self.segments.values():
             a, b = self.points[segment.p1], self.points[segment.p2]
             dash = (f' stroke-dasharray="{escape(segment.dashed, quote=True)}"'
@@ -3821,13 +3884,26 @@ class FigureScene:
 
         for segment_name in sorted(self.segments):
             segment = self.segments[segment_name]
-            for (x1, y1), (x2, y2) in self._segment_mark_lines(segment):
+            mark_lines = self._segment_mark_lines(segment)
+            heads: list = []
+            if segment.parallel_head == "filled":
+                cut = len(mark_lines) - 4 * segment.parallel
+                mark_lines, heads = mark_lines[:cut], mark_lines[cut:]
+            for (x1, y1), (x2, y2) in mark_lines:
                 marks.append(
                     f'<line x1="{_fmt(x1 + tx)}" y1="{_fmt(y1 + ty)}" '
                     f'x2="{_fmt(x2 + tx)}" y2="{_fmt(y2 + ty)}" '
                     f'stroke="{escape(style.stroke, quote=True)}" '
                     f'stroke-width="{_fmt(style.mark_width)}" '
                     f'stroke-linecap="round"/>')
+            for index in range(0, len(heads), 4):
+                (left, tip), (_, right), (_, notch), _ = heads[index:index + 4]
+                # 암묵 lineto 로만(«M … L … L …» 는 직각 표지로 읽힌다).
+                data = " ".join(f"{_fmt(x + tx)} {_fmt(y + ty)}"
+                                for x, y in (tip, right, notch, left))
+                marks.append(
+                    f'<path d="M {data} Z" fill="{escape(style.stroke, quote=True)}" '
+                    f'stroke="none"/>')
         for angle_name in sorted(self.angles):
             angle = self.angles[angle_name]
             vertex, p1, p2 = (self.points[angle.vertex], self.points[angle.p1],
@@ -4193,11 +4269,15 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
           "s": {"vertex": "B", "points": ["A", "C"], "mark": "dot"}  // 같은 각 • (cross ×, dots ••)
         }
 
+    ``segments.*.parallel_head: "filled"`` draws each » as a filled, notched arrowhead.
+    ``circles.*.stroke_width`` (0.6~5) sets one circle's line width (thin ○ marks).
     ``segments.*.mark_at`` (0~1) pins tick/» marks to that fraction of the segment
     (default: the middle of the widest stretch free of points lying on it).
     ``dimensions.*.label_at: "on"`` seats the value on the curve, breaking it, with
-    both arms visible to the endpoints (the engine picks t, shift and — without
-    ``bow`` — the bend).
+    both arms visible to the endpoints (the engine picks t and — without ``bow`` —
+    the bend; the value may shift off the curve along its normal while still
+    straddling it). ``"on_center"`` is the strict form: the value box center stays
+    on the curve, and with no such spot the dimension is refused.
 
     ``right: true`` replaces the arc with the small square (호와 함께 못 쓴다)
     and doubles as a check — the rays must actually be perpendicular.
@@ -4380,15 +4460,17 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
         for name, item in circle_records:
             if not isinstance(item, Mapping):
                 raise FigureSpecError(f"circles.{name} must be an object")
-            _strict_keys(item, {"center", "radius", "draw"}, f"circles.{name}")
+            _strict_keys(item, {"center", "radius", "draw", "stroke_width"}, f"circles.{name}")
             if "center" not in item or "radius" not in item:
                 raise FigureSpecError(f"circles.{name} requires center and radius")
             draw = item.get("draw", True)
             if not isinstance(draw, bool):
                 raise FigureSpecError(f"circles.{name}.draw must be boolean")
+            if "stroke_width" in item and not draw:
+                raise FigureSpecError(f"circles.{name}: stroke_width needs a drawn circle")
             scene.add_circle(name, str(item["center"]),
                              _spec_number(item["radius"], f"circles.{name}.radius"),
-                             draw=draw)
+                             draw=draw, stroke_width=item.get("stroke_width"))
 
         for name, item, kind in constructed_points:
             if kind == "on_circle":
@@ -4418,7 +4500,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                 segment_arrows[name] = arrow
                 item = {k: v for k, v in item.items() if k != "arrows"}
             _strict_keys(item, {"points", "p1", "p2", "dash", "dashed",
-                                "ticks", "parallel", "emphasis", "stroke_width", "mark_at"},
+                                "ticks", "parallel", "emphasis", "stroke_width", "mark_at",
+                                "parallel_head"},
                          f"segments.{name}")
             if "points" in item:
                 if "p1" in item or "p2" in item:
@@ -4433,7 +4516,8 @@ def compile_figure_spec(spec: Mapping[str, Any] | FigureSpec) -> FigureScene:
                               ticks=item.get("ticks", 0),
                               parallel=item.get("parallel", 0),
                               emphasis=item.get("emphasis"), stroke_width=item.get("stroke_width"),
-                              mark_at=item.get("mark_at"))
+                              mark_at=item.get("mark_at"),
+                              parallel_head=item.get("parallel_head"))
 
         for name, item, kind in constructed_points:
             if kind == "intersection":
