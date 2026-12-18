@@ -1,0 +1,15 @@
+<svg viewBox="0 0 81.625 69.05" xmlns="http://www.w3.org/2000/svg">
+  <rect width="81.625" height="69.05" fill="#ffffff" />
+  <g>
+    <line x1="42.539" y1="12.95" x2="12.95" y2="56.1" stroke="#111111" stroke-width="1.9" />
+    <line x1="12.95" y1="56.1" x2="68.675" y2="56.1" stroke="#111111" stroke-width="1.9" />
+    <line x1="68.675" y1="56.1" x2="46.977" y2="32.429" stroke="#111111" stroke-width="1.9" />
+  </g>
+  <g>
+    
+  </g>
+  <g>
+    
+  </g>
+  <path d="M 13.9 56.1 13.9 57.05 12.95 57.05 12.167 55.563 12.704 54.779 13.487 55.317 Z M 68.033 55.4 68.734 54.758 69.376 55.458 68.675 57.05 67.725 57.05 67.725 56.1 Z" fill="#111111" stroke="none" data-figure-role="corner-join" />
+</svg>
