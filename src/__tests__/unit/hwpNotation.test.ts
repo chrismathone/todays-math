@@ -365,3 +365,28 @@ describe("hwpLeftovers — 손질 뒤에도 남은 것", () => {
     expect(hwpLeftovers(tidyHwpNotation(text))).toEqual([]);
   });
 });
+
+describe("수식 밖 TeX 명령 — HWP 수식 경계에서 끊긴 관계 기호(2026-12-18)", () => {
+  it.each([
+    [r`두 직선 $l$\parallel $m$ 일 때`, r`두 직선 $l \parallel m$ 일 때`],
+    [
+      r`$\overline{AD}$\parallel $\overline{EF}$\parallel $\overline{BC}$ 이다.`,
+      r`$\overline{AD} \parallel \overline{EF} \parallel \overline{BC}$ 이다.`,
+    ],
+    [
+      r`$\triangle FAE$\backsim $\triangle FCB$ 이므로`,
+      r`$\triangle FAE \backsim \triangle FCB$ 이므로`,
+    ],
+  ])("손질이 한 수식으로 합친다 %s", (text, want) => {
+    expect(tidyHwpNotation(text)).toBe(want);
+    expect(hwpLeftovers(tidyHwpNotation(text))).toEqual([]);
+  });
+
+  it("못 합친 것은 «수식 밖 \\cmd» 로 남는다 — 적재기가 잠근다", () => {
+    expect(hwpLeftovers(r`$a$ 와 \parallel $b$`)).toEqual([
+      r`수식 밖 \parallel`,
+    ]);
+    expect(hwpLeftovers(r`답은 \frac 이다`)).toEqual([r`수식 밖 \frac`]);
+    expect(hwpLeftovers(r`$l$\parallel $m$`)).toEqual([r`수식 밖 \parallel`]);
+  });
+});

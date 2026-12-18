@@ -75,8 +75,14 @@ export function ProblemRegisterForm({
     try {
       const body = await createProblem(input);
       onCreated(1, [body.data]);
-    } catch {
-      onError("등록에 실패했습니다");
+    } catch (error) {
+      // 수식 밖 명령 거절(src/lib/problem/bareTex.ts)만 까닭을 보인다 — 고칠 자리를 알려 주는 문구다
+      const reason = error instanceof Error ? error.message : "";
+      onError(
+        reason.startsWith("수식 밖 명령이 있습니다")
+          ? reason
+          : "등록에 실패했습니다",
+      );
     } finally {
       setPending(false);
     }

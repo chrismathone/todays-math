@@ -1025,3 +1025,85 @@ describe("[S-08] GET /api/problems — 단원 범위", () => {
     for (const p of body.data) expect(p.difficulty).toBe("기본");
   });
 });
+
+/**
+ * 수식 밖 TeX 명령 — 합친 뒤에도 남으면 DB(CHECK `problem_no_bare_tex`)에 보내기 전에 400 으로 거절한다(리드 결정 2026-12-18).
+ * 합칠 수 있는 꼴(«$l$\parallel $m$»)은 합쳐 저장한다.
+ */
+describe("수식 밖 TeX 명령 — 손등록 · 수정", () => {
+  const BARE_MESSAGE =
+    "수식 밖 명령이 있습니다: \\parallel, \\frac — $…$ 안에 넣어 주세요";
+  const created = {
+    unitId: MOCK_PROBLEM_WITH_FRACTION.unitId,
+    source: "manual",
+    difficulty: "기본",
+    problemType: "계산",
+    answer: "1",
+  };
+
+  it("POST — 합칠 수 있으면 합쳐 저장한다", async () => {
+    const res = await createProblem(
+      jsonRequest("http://localhost/api/problems", "POST", {
+        ...created,
+        content: "두 직선 $l$\\parallel $m$ 일 때",
+      }),
+    );
+    expect(res.status).toBe(201);
+    const body = problemResponseSchema.parse(await res.json());
+    expect(body.data.content).toBe("두 직선 $l \\parallel m$ 일 때");
+  });
+
+  it("POST — 남으면 400 · 남은 명령을 쉼표로 · 칸마다 details", async () => {
+    const create = vi.spyOn(db.problem, "create");
+    const res = await createProblem(
+      jsonRequest("http://localhost/api/problems", "POST", {
+        ...created,
+        content: "$a$ 와 \\parallel $b$",
+        solution: "답은 \\frac 이다",
+      }),
+    );
+    expect(res.status).toBe(400);
+    const body = errorResponseSchema.parse(await res.json());
+    expect(body.error.code).toBe("VALIDATION_ERROR");
+    expect(body.error.message).toBe(BARE_MESSAGE);
+    expect(body.error.details).toEqual([
+      { field: "content", message: "수식 밖 명령 \\parallel" },
+      { field: "solution", message: "수식 밖 명령 \\frac" },
+    ]);
+    expect(create).not.toHaveBeenCalled();
+    create.mockRestore();
+  });
+
+  it("PATCH — 남으면 400 · DB 에 보내지 않는다", async () => {
+    const update = vi.spyOn(db.problem, "update");
+    const res = await patchProblem(
+      jsonRequest(
+        `http://localhost/api/problems/${MOCK_PROBLEM_WITH_FRACTION.id}`,
+        "PATCH",
+        { answer: "\\parallel 이다" },
+      ),
+      withId(MOCK_PROBLEM_WITH_FRACTION.id),
+    );
+    expect(res.status).toBe(400);
+    const body = errorResponseSchema.parse(await res.json());
+    expect(body.error.message).toBe(
+      "수식 밖 명령이 있습니다: \\parallel — $…$ 안에 넣어 주세요",
+    );
+    expect(update).not.toHaveBeenCalled();
+    update.mockRestore();
+  });
+
+  it("PATCH — 합칠 수 있으면 합쳐 저장한다", async () => {
+    const res = await patchProblem(
+      jsonRequest(
+        `http://localhost/api/problems/${MOCK_PROBLEM_WITH_FRACTION.id}`,
+        "PATCH",
+        { content: "$\\triangle A$\\backsim $\\triangle B$" },
+      ),
+      withId(MOCK_PROBLEM_WITH_FRACTION.id),
+    );
+    expect(res.status).toBe(200);
+    const body = problemResponseSchema.parse(await res.json());
+    expect(body.data.content).toBe("$\\triangle A \\backsim \\triangle B$");
+  });
+});

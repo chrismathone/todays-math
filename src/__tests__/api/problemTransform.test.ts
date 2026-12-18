@@ -538,6 +538,42 @@ describe("POST /api/problems/transform/adopt — 채택분만 넣는다", () => 
     expect(await prismaTestDouble.problem.count()).toBe(before);
   });
 
+  it("수식 밖 명령이 합친 뒤에도 남으면 400 으로 거부하고 아무것도 저장하지 않는다(리드 결정 2026-12-18)", async () => {
+    const origin = MOCK_PROBLEMS[0]!;
+    const before = await prismaTestDouble.problem.count();
+    const res = await adoptRoute(
+      jsonRequest("http://localhost/api/problems/transform/adopt", {
+        originProblemId: origin.id,
+        items: [
+          adoptItem("$l$\\parallel $m$ 은 합쳐진다"),
+          { ...adoptItem("깨끗한 본문"), solution: "답은 \\frac 이다" },
+        ],
+      }),
+    );
+    expect(res.status).toBe(400);
+    const body = errorResponseSchema.parse(await res.json());
+    expect(body.error.code).toBe("VALIDATION_ERROR");
+    expect(body.error.message).toBe(
+      "수식 밖 명령이 있습니다: \\frac — $…$ 안에 넣어 주세요",
+    );
+    expect(body.error.details).toEqual([
+      { field: "items.1.solution", message: "수식 밖 명령 \\frac" },
+    ]);
+    expect(await prismaTestDouble.problem.count()).toBe(before);
+  });
+
+  it("수식 경계에서 끊긴 관계 기호는 합쳐 저장한다", async () => {
+    const res = await adoptRoute(
+      jsonRequest("http://localhost/api/problems/transform/adopt", {
+        originProblemId: MOCK_PROBLEMS[0]!.id,
+        items: [adoptItem("두 직선 $l$\\parallel $m$ 일 때")],
+      }),
+    );
+    expect(res.status).toBe(201);
+    const body = problemTransformAdoptResponseSchema.parse(await res.json());
+    expect(body.data[0]!.content).toBe("두 직선 $l \\parallel m$ 일 때");
+  });
+
   it("201과 함께 transformed/pending 으로 저장하고, 분류는 원본에서 물려받는다", async () => {
     const origin = MOCK_PROBLEMS[0]!;
 

@@ -17,6 +17,7 @@ import {
   normalizeMathgenAnswer,
   normalizeMathgenText,
 } from "@/lib/math/normalizeMathgenText";
+import { bareTexCommands, joinBareTexRelations } from "@/lib/problem/bareTex";
 
 import { AiParseError } from "./errors";
 
@@ -67,12 +68,29 @@ export function normalizeLatex(text: string): string {
  * 본다. 후보정은 멱등이라 렌더가 한 번 더 돌려도 모양이 안 바뀐다.
  */
 export function normalizeAiText(text: string): string {
-  return normalizeMathgenText(normalizeLatex(text));
+  // 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 한 수식으로 합친다 — DB CHECK `problem_no_bare_tex` 와 같은 판정.
+  // 🔴 후보정 **앞**에서 — 후보정은 수식 밖 명령을 제 수식으로 감싸 «$l$$\parallel$ $m$»(`$$` 가 붙는다)을 만든다.
+  return normalizeMathgenText(joinBareTexRelations(normalizeLatex(text)));
 }
 
 /** 정답 칸 — 작업실 입구의 정답 후보정(목록 쉼표 띄어쓰기 포함)과 같다. */
 export function normalizeAiAnswer(text: string): string {
-  return normalizeMathgenAnswer(normalizeLatex(text));
+  return normalizeMathgenAnswer(joinBareTexRelations(normalizeLatex(text)));
+}
+
+/**
+ * 후보정을 다 거친 글에 수식 밖 TeX 명령(`\parallel` · `\frac` …)이 남았으면 «해석 실패»로 던진다 —
+ * 부르는 쪽의 `withOneRetryOnParseFailure` 가 한 번 다시 부르고, 그래도 남으면 `AiGenerationError` 가 된다.
+ * 저장(DB CHECK `problem_no_bare_tex`)에서 500 이 나기 전에 막는 자리다.
+ */
+export function rejectBareTex(texts: ReadonlyArray<string | null | undefined>) {
+  for (const text of texts) {
+    const commands = bareTexCommands(text);
+    if (commands.length > 0)
+      throw new AiParseError(
+        `AI 글의 수식 밖에 TeX 명령 ${commands.join(" ")} 이 남았습니다.`,
+      );
+  }
 }
 
 /** 마크다운 코드펜스(```json ... ``` 또는 ``` ... ```)를 제거하고 내용만 남긴다. */

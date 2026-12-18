@@ -13,6 +13,8 @@
  * 규칙마다 실제 예가 시험에 있다(`src/__tests__/unit/hwpNotation.test.ts`). 예 없이 규칙을 더하지 않는다.
  */
 
+import { bareTexCommands, joinBareTexRelations } from "../../problem/bareTex";
+
 const MATH = /\$[^$]*\$/g;
 /** 낱말 규칙이 건드리지 않는 묶음 — 곧은 글자 · 글 · 환경 이름 */
 const PROTECTED =
@@ -170,9 +172,13 @@ function tidyBody(body: string): string {
     .replace(/ +$/, "");
 }
 
-/** 본문 · 정답 · 해설 한 칸을 손질한다. 수식 밖의 글자는 그대로다(줄 끝 빈칸 · 끊긴 괄호만). */
+/**
+ * 본문 · 정답 · 해설 한 칸을 손질한다. 수식 밖의 글자는 그대로다(줄 끝 빈칸 · 끊긴 괄호만).
+ * 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 먼저 한 수식으로 합친다(`joinBareTexRelations` — DB CHECK
+ * `problem_no_bare_tex` 와 같은 판정 · 2026-12-18).
+ */
 export function tidyHwpNotation(text: string): string {
-  return text
+  return joinBareTexRelations(text)
     .replace(MATH, (segment) => {
       const body = tidyBody(segment.slice(1, -1));
       // 빈 수식(`$_{}$` · `$\,$`)은 지면에 아무것도 안 그리면서 줄 사이를 벌린다
@@ -247,11 +253,13 @@ const LEFTOVER_WORDS: Array<[RegExp, string | null]> = [
 ];
 
 /**
- * 수식 안에 남은 한글 수식 낱말 · 깨진 꼴 — 없으면 빈 배열.
- * 손질(`tidyHwpNotation`)한 글에 건다. 여기 걸린 것은 규칙으로 못 고친 것이다(세로셈 · 분자 없는 분수 · 모르는 낱말).
+ * 수식 안에 남은 한글 수식 낱말 · 깨진 꼴, 그리고 수식 밖에 남은 TeX 명령(«수식 밖 \parallel») — 없으면 빈 배열.
+ * 손질(`tidyHwpNotation`)한 글에 건다. 여기 걸린 것은 규칙으로 못 고친 것이다(세로셈 · 분자 없는 분수 · 모르는 낱말 ·
+ * 합치지 못한 수식 밖 명령 — 마지막 것은 DB CHECK `problem_no_bare_tex` 가 거절하는 꼴이다).
  */
 export function hwpLeftovers(text: string): string[] {
   const found = new Set<string>();
+  for (const command of bareTexCommands(text)) found.add(`수식 밖 ${command}`);
   for (const segment of text.match(MATH) ?? []) {
     if (/\\begin\{cases\}\s*(?:\\\\\s*)*\\end\{cases\}/.test(segment))
       found.add("빈 cases");

@@ -1,4 +1,9 @@
 import { allowNonFinalSource, isFinalSource } from "./finalSource";
+import {
+  BARE_TEX_CONSTRAINT,
+  bareTexCommands,
+  joinBareTexRelations,
+} from "../problem/bareTex";
 import { elementaryContentHoldReason } from "./elementaryContentGuard";
 import { scanFigureHoldNote } from "./schoolTextbook/scanFigureHold";
 import type { ImportDraft } from "./types";
@@ -87,7 +92,34 @@ export function toLoadRows(
   const held: GradeReviewHold[] = [];
   const scanHeld: LoadRowSkip[] = [];
 
-  for (const draft of classified) {
+  for (const raw of classified) {
+    // 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 한 수식으로 합친다 — DB CHECK `problem_no_bare_tex`.
+    // 못 합친 것은 건너뛴다 — 넣으면 그 CHECK 가 적재 묶음 전체를 거절한다.
+    const draft = {
+      ...raw,
+      content: joinBareTexRelations(raw.content),
+      answer: joinBareTexRelations(raw.answer),
+      solution:
+        raw.solution == null
+          ? raw.solution
+          : joinBareTexRelations(raw.solution),
+    };
+    const bare = (
+      [
+        ["본문", draft.content],
+        ["정답", draft.answer],
+        ["해설", draft.solution],
+      ] as const
+    )
+      .map(([name, text]) => [name, bareTexCommands(text)] as const)
+      .find(([, commands]) => commands.length > 0);
+    if (bare) {
+      skipped.push({
+        externalId: draft.externalId,
+        reason: `${bare[0]}의 수식 밖에 TeX 명령 ${bare[1].join(" ")} 이 남았습니다(${BARE_TEX_CONSTRAINT}).`,
+      });
+      continue;
+    }
     if (!draft.content.trim()) {
       skipped.push({
         externalId: draft.externalId,
