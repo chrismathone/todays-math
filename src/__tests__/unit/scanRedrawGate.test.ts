@@ -194,6 +194,24 @@ describe("글로 옮김 — 제품 렌더 경로로 그려 본다", () => {
     expect(closed.literal).toEqual(["</보기>"]);
   });
 
+  it("발문에 원래 있던 «<보기>에서»는 날 표기로 세지 않는다 — 상자에서 새로 샌 것만 센다", () => {
+    const content =
+      "다음 두 직선에 대한 설명으로 옳은 것을 <보기>에서 모두 고르시오.\n[그림]";
+    const text = "<보기>\nㄱ. 두 직선은 만난다.\nㄴ. 두 직선은 평행하다.";
+    expect(gateTextConversion(content, 1, [0], new Map([[0, text]]))).toEqual({
+      flags: [],
+      literal: [],
+      merged: [],
+    });
+    // 상자에서 샌 날 표기는 발문에 같은 낱말이 있어도 여전히 걸린다
+    const leaked = textBoxRenderFlags(
+      content.replace("[그림]", "</보기>"),
+      [],
+      content,
+    );
+    expect(leaked.literal).toEqual(["</보기>"]);
+  });
+
   it("고친 변환은 인용 상자로 넣어 세 꼴 모두 걸림이 없다", () => {
     for (const c of [DATA, FAMILY, CLOSED]) {
       const result = gateTextConversion(
