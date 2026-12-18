@@ -26,6 +26,7 @@ import { AiGenerationError } from "./errors";
 import {
   normalizeAiAnswer,
   normalizeAiText,
+  rejectBareTex,
   normalizeLatex,
   parseAiJsonArray,
 } from "./jsonRepair";
@@ -150,7 +151,23 @@ export async function transformProblem(
       }),
       // 만들 후보의 난이도(원본에서 한 단계 옮긴 것)가 «심화상»이면 Claude Opus 5.5(원장님 2026-11-11).
       difficulty: shiftDifficulty(origin.difficulty, difficultyShift),
-    }).then((raw) => parseAiJsonArray(raw, transformedItemSchema));
+    }).then((raw) => {
+      const parsed = parseAiJsonArray(raw, transformedItemSchema);
+      // 아래 후보정을 다 거친 글에 수식 밖 TeX 명령이 남으면 «해석 실패» — 한 번 다시 부른다
+      // (DB CHECK `problem_no_bare_tex` · 채택 저장에서 500 이 나기 전에)
+      rejectBareTex(
+        parsed
+          .slice(0, count)
+          .flatMap((item) => [
+            speakWordyOperators(normalizeAiText(item.content)).out,
+            speakWordyOperators(normalizeAiAnswer(item.answer)).out,
+            speakWordyOperatorsOrNull(
+              item.solution ? normalizeAiText(item.solution) : null,
+            ).out,
+          ]),
+      );
+      return parsed;
+    });
 
   const items = await withOneRetryOnParseFailure(attempt);
 

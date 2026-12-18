@@ -18,6 +18,7 @@ import {
   normalizeAiAnswer,
   normalizeAiText,
   parseAiJsonArray,
+  rejectBareTex,
 } from "./jsonRepair";
 import {
   buildGenerateSystemPrompt,
@@ -120,43 +121,54 @@ export async function generateProblems(
         `AI가 요청한 ${count}개보다 적은 ${parsed.length}개를 반환했습니다.`,
       );
     }
-    return parsed;
+    const drafts = parsed
+      .slice(0, count)
+      .map((item) => finalizeDraft(item, unitId, difficulty));
+    rejectBareTex(
+      drafts.flatMap((draft) => [draft.content, draft.answer, draft.solution]),
+    );
+    return drafts;
   };
 
-  const items = await withOneRetryOnParseFailure(attempt);
+  return withOneRetryOnParseFailure(attempt);
+}
 
-  return items.slice(0, count).map((item) => {
-    // ⚠️ **정규화한 뒤에** 형식을 읽는다. 판정이 보는 본문과 DB·지면이 쓰는 본문이
-    //    같아야 보기 칸 수가 갈리지 않는다(CLAUDE.md 2026-08-18).
-    //
-    //    정규화는 작업실 입구와 같은 후보정이다(`normalizeAiText`/`normalizeAiAnswer`,
-    //    2026-09-26 후보정 감사 K). 이제 보기·정답을 **건드린다** — `\textcircled{3}`
-    //    이 `③` 이 되어야 정답이 보기 번호로 읽힌다. 그래서 순서를 시험이 지킨다:
-    //    `aiBankIntakeNormalize.test.ts` 「보기 번호를 정규화한 뒤에 형식을 읽는다」.
-    //    (전에는 `\dfrac`→`\frac` 하나뿐이라 순서를 바꿔도 산출물이 같았다 —
-    //    `scripts/qa/mutate-ai-question-type.sh` 의 같은 자리 주석 참조.)
-    // 「말 대신 기호」를 말로 (원장님 지시 2026-08-26). 프롬프트가 이미 이르지만
-    // **AI 는 지시를 어긴다** — 받은 것을 검사하는 쪽이 여기다. 규칙은 한 곳
-    // (`scripts/qa/wordyOperator.ts`)이 정하고, 못 미더우면 원문을 그대로 둔다.
-    const content = speakWordyOperators(normalizeAiText(item.content)).out;
-    const answer = speakWordyOperators(normalizeAiAnswer(item.answer)).out;
-    return {
-      unitId,
-      difficulty,
-      problemType: item.problemType,
-      questionType: deriveQuestionType({
-        content,
-        answer,
-        problemType: item.problemType,
-      }),
+/** 받은 원소 하나를 저장할 꼴로 — 후보정 · 말 대신 기호 · 형식 읽기 */
+function finalizeDraft(
+  item: z.infer<typeof generatedItemSchema>,
+  unitId: string,
+  difficulty: GenerateProblemsInput["difficulty"],
+): GeneratedProblemDraft {
+  // ⚠️ **정규화한 뒤에** 형식을 읽는다. 판정이 보는 본문과 DB·지면이 쓰는 본문이
+  //    같아야 보기 칸 수가 갈리지 않는다(CLAUDE.md 2026-08-18).
+  //
+  //    정규화는 작업실 입구와 같은 후보정이다(`normalizeAiText`/`normalizeAiAnswer`,
+  //    2026-09-26 후보정 감사 K). 이제 보기·정답을 **건드린다** — `\textcircled{3}`
+  //    이 `③` 이 되어야 정답이 보기 번호로 읽힌다. 그래서 순서를 시험이 지킨다:
+  //    `aiBankIntakeNormalize.test.ts` 「보기 번호를 정규화한 뒤에 형식을 읽는다」.
+  //    (전에는 `\dfrac`→`\frac` 하나뿐이라 순서를 바꿔도 산출물이 같았다 —
+  //    `scripts/qa/mutate-ai-question-type.sh` 의 같은 자리 주석 참조.)
+  // 「말 대신 기호」를 말로 (원장님 지시 2026-08-26). 프롬프트가 이미 이르지만
+  // **AI 는 지시를 어긴다** — 받은 것을 검사하는 쪽이 여기다. 규칙은 한 곳
+  // (`scripts/qa/wordyOperator.ts`)이 정하고, 못 미더우면 원문을 그대로 둔다.
+  const content = speakWordyOperators(normalizeAiText(item.content)).out;
+  const answer = speakWordyOperators(normalizeAiAnswer(item.answer)).out;
+  return {
+    unitId,
+    difficulty,
+    problemType: item.problemType,
+    questionType: deriveQuestionType({
       content,
       answer,
-      solution: speakWordyOperatorsOrNull(
-        item.solution ? normalizeAiText(item.solution) : null,
-      ).out,
-      source: "ai_generated" as const,
-      originProblemId: null,
-      reviewStatus: "pending" as const,
-    };
-  });
+      problemType: item.problemType,
+    }),
+    content,
+    answer,
+    solution: speakWordyOperatorsOrNull(
+      item.solution ? normalizeAiText(item.solution) : null,
+    ).out,
+    source: "ai_generated" as const,
+    originProblemId: null,
+    reviewStatus: "pending" as const,
+  };
 }

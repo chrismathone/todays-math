@@ -35,6 +35,7 @@ import {
   originNeedsFigure,
 } from "@/lib/figure/transformFigureBlock";
 import { db } from "@/lib/db";
+import { bareTexRejection, joinBareTexFields } from "@/lib/problem/bareTex";
 import { requireTransformOrigin } from "@/lib/problem/transformOrigin";
 import { checkFigureSlots } from "@/lib/problem/figureSlots";
 import { serializeProblem } from "@/lib/serializers";
@@ -127,8 +128,31 @@ async function handlePost(request: NextRequest) {
   // 문장이 하나뿐이므로 트랜잭션 래퍼 없이도 전부 아니면 전무다 — 채택 묶음이 반쯤
   // 저장되는 일이 없다. 반환 순서는 입력 순서라 응답 순서도 화면이 보낸 그대로다.
   // exam-wiring: 기출아님 — AI 변형본만 넣는다. 원본 시험지가 없다
+  // 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 한 수식으로 합쳐 싣는다 — DB CHECK `problem_no_bare_tex`.
+  // 미리보기(`transformProblem`)가 이미 거른 글이지만 화면이 돌려보낸 값을 다시 믿지 않는다.
+  const items = parsed.data.items.map((item) => ({
+    ...item,
+    ...joinBareTexFields({
+      content: item.content,
+      answer: item.answer,
+      solution: item.solution,
+    }),
+  }));
+  // 합친 뒤에도 남으면 DB 에 보내기 전에 거절한다(CHECK 의 500 대신 — 리드 결정 2026-12-18)
+  const bare = bareTexRejection(
+    Object.fromEntries(
+      items.flatMap((item, at) =>
+        (["content", "answer", "solution"] as const).map((key) => [
+          `items.${at}.${key}`,
+          item[key],
+        ]),
+      ),
+    ),
+  );
+  if (bare)
+    return jsonError("VALIDATION_ERROR", bare.message, 400, bare.details);
   const created = await db.problem.createManyAndReturn({
-    data: parsed.data.items.map((item, at) => ({
+    data: items.map((item, at) => ({
       userId: session.id,
       unitId: origin.unitId,
       source: "transformed",

@@ -18,6 +18,7 @@ import {
 } from "@/contracts/problem.contract";
 import { findProblemIdsByFormat } from "@/lib/problem/formatQuery";
 import {
+  jsonError,
   jsonOk,
   notFoundError,
   unauthorizedError,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/apiResponse";
 import { deriveQuestionType } from "@/lib/ai/questionType";
 import { db } from "@/lib/db";
+import { bareTexRejection, joinBareTexFields } from "@/lib/problem/bareTex";
 import { withBankReadFingerprint } from "@/lib/bankReadFingerprint";
 import { cachedBankRead, publicBankQueryKey } from "@/lib/bankReadCache";
 import { PROBLEM_CODE_PATTERN } from "@/contracts/problemCode.contract";
@@ -59,6 +61,16 @@ async function handlePost(request: NextRequest) {
   const body = await request.json().catch(() => undefined);
   const parsed = problemCreateRequestSchema.safeParse(body);
   if (!parsed.success) return validationError(parsed.error);
+  // 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 한 수식으로 합쳐 싣는다 — DB CHECK `problem_no_bare_tex`
+  const text = joinBareTexFields({
+    content: parsed.data.content,
+    answer: parsed.data.answer,
+    solution: parsed.data.solution,
+  });
+  // 합친 뒤에도 남으면 DB 에 보내기 전에 거절한다(CHECK 의 500 대신 — 리드 결정 2026-12-18)
+  const bare = bareTexRejection(text);
+  if (bare)
+    return jsonError("VALIDATION_ERROR", bare.message, 400, bare.details);
 
   const unit = await db.unit.findUnique({ where: { id: parsed.data.unitId } });
   if (!unit) return notFoundError("소단원");
@@ -84,13 +96,13 @@ async function handlePost(request: NextRequest) {
         // 「고른 값과 지면이 어긋나는」 새 결함 자리가 생기고, 그 어긋남은
         // 에러 없이 그럴듯한 값으로 나간다.
         questionType: deriveQuestionType({
-          content: parsed.data.content,
-          answer: parsed.data.answer,
+          content: text.content,
+          answer: text.answer,
           problemType: parsed.data.problemType,
         }),
-        content: parsed.data.content,
-        answer: parsed.data.answer,
-        solution: parsed.data.solution ?? null,
+        content: text.content,
+        answer: text.answer,
+        solution: text.solution ?? null,
         pool: parsed.data.pool ?? DEFAULT_PROBLEM_POOL,
       },
     });

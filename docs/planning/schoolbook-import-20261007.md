@@ -123,6 +123,11 @@ HWP ─(한글 COM · 창 없음)→ HWPX ─ hwpx_flow.py → 문단의 흐름(
 1. **전부 잠갔다** — `direct_use_allowed = false`(`hold-school-textbook.ts`). 은행에는 보이고 출제에는 안 뽑힌다. 지우지 않으니 번호 · id 가 그대로다.
    시험지 · 바구니에 담긴 것은 0 이었다.
 2. **표기 손질** — `hwpNotation.ts`. 값은 안 바꾸는 규칙만, 규칙마다 실제 예를 시험에 둔다. 손질 뒤에도 남은 낱말은 `hwpLeftovers` 가 세고 그런 문항은 잠근다.
+   **수식 밖 TeX 명령(2026-12-18)** — 한글 수식이 관계 기호 앞뒤에서 끊긴 «$l$\parallel $m$» · «$\triangle FAE$\backsim $\triangle FCB$» 는
+   손질이 먼저 «$l \parallel m$» 로 합친다(`joinBareTexRelations` — 수식 둘 사이에 명령 하나 · 사이는 빈칸만 · 사슬도).
+   못 합친 수식 밖 명령은 `hwpLeftovers` 가 «수식 밖 \cmd» 로 내고 그 문항은 잠근다. 판정은 `src/lib/problem/bareTex.ts` 한 벌이고,
+   DB CHECK `problem_no_bare_tex`(마이그레이션 `20261218200000_problem_no_bare_tex` · 적용기 `scripts/qa/apply-problem-no-bare-tex-migration.ts`)도 같은 식을 쓴다.
+   🔴 이 규칙으로 손질 결과의 글자가 바뀐 문항은 `--refresh` 에서 지면 검토가 낡아 다시 잠긴다(아래 경고 그대로) — 운영의 해당 행은 리드가 이미 손으로 고쳤다.
 3. **제자리 갱신** — 적재기 `--refresh`. 실린 문항의 본문 · 정답 · 해설 · 해설의 출처 · 잠금 다섯 칸을 계획에 맞춘다. 회차마다 고치기 전 값을 새 원장에(`load/refresh-<시각>.json`).
 4. **지면 검토** — `final-check/`. 검토자가 **실을 글 그대로**를 읽고 ① 본문 · 정답이 지면에 낼 꼴인가(`ok` · `flaw`) ② 해설 후보가 이 문항의 풀이인가
    (`keep` · `replace` + 새 해설 · `none` + 새 해설)를 낸다. 시범 4묶음에 알려진 흠 넷을 넣어 전부 잡는 것을 본 뒤 전체를 돌렸다.

@@ -24,6 +24,7 @@ import {
   validationError,
 } from "@/lib/apiResponse";
 import { db } from "@/lib/db";
+import { bareTexRejection, joinBareTexFields } from "@/lib/problem/bareTex";
 import { requireAccessibleProblem } from "@/lib/ownership";
 import { isPrismaErrorCode } from "@/lib/prismaErrors";
 import { serializeProblem } from "@/lib/serializers";
@@ -113,11 +114,22 @@ async function handlePatch(request: NextRequest, { params }: RouteContext) {
     if (!unit) return notFoundError("소단원");
   }
 
+  // 수식 경계에서 끊긴 관계 기호(«$l$\parallel $m$»)는 한 수식으로 합쳐 싣는다 — DB CHECK `problem_no_bare_tex`.
+  // 합친 뒤에도 남으면 DB 에 보내기 전에 거절한다(CHECK 의 500 대신 — 리드 결정 2026-12-18)
+  const text = joinBareTexFields({
+    content: parsed.data.content,
+    answer: parsed.data.answer,
+    solution: parsed.data.solution,
+  });
+  const bare = bareTexRejection(text);
+  if (bare)
+    return jsonError("VALIDATION_ERROR", bare.message, 400, bare.details);
+
   let updated;
   try {
     updated = await db.problem.update({
       where: { id },
-      data: parsed.data,
+      data: { ...parsed.data, ...text },
     });
   } catch (error) {
     if (parsed.data.unitId && isPrismaErrorCode(error, "P2003")) {

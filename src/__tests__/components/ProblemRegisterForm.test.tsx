@@ -102,6 +102,30 @@ describe("[문제은행 등록] 한글 수식 입력", () => {
     });
   });
 
+  it("서버가 «수식 밖 명령»으로 거절하면 그 까닭을 그대로 알린다 — 다른 실패는 «등록에 실패했습니다»", async () => {
+    const onError = vi.fn();
+    render(
+      <ProblemRegisterForm
+        units={UNITS}
+        defaultUnitId={UNITS[0]!.id}
+        onCreated={vi.fn()}
+        onError={onError}
+      />,
+    );
+    const reason = "수식 밖 명령이 있습니다: \\parallel — $…$ 안에 넣어 주세요";
+    vi.mocked(createProblem).mockRejectedValueOnce(new Error(reason));
+    fireEvent.change(screen.getByLabelText("본문"), { target: { value: "x" } });
+    fireEvent.change(screen.getByLabelText("정답"), { target: { value: "1" } });
+    fireEvent.submit(screen.getByRole("form", { name: "등록" }));
+    await waitFor(() => expect(onError).toHaveBeenCalledWith(reason));
+
+    vi.mocked(createProblem).mockRejectedValueOnce(new Error("내부 오류 문구"));
+    fireEvent.submit(screen.getByRole("form", { name: "등록" }));
+    await waitFor(() =>
+      expect(onError).toHaveBeenLastCalledWith("등록에 실패했습니다"),
+    );
+  });
+
   it("중괄호 짝이 안 맞으면 같은 줄에 덧붙여 알린다", async () => {
     const { user, content } = renderForm();
     await user.click(content);

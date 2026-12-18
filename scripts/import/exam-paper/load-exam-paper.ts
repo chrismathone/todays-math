@@ -39,6 +39,7 @@ import {
 } from "./graphChoiceFigures";
 import { syncExamMetadata } from "../../../src/lib/import/syncExamMetadata";
 import { renderMathHtml } from "../../../src/lib/math/renderMathHtml";
+import { bareTexCommands } from "../../../src/lib/problem/bareTex";
 import { parseProblemContent } from "../../../src/lib/problem/parseProblemContent";
 import { hasUnlinkedFigureChoices } from "../../../src/lib/problem/choiceFigureIndex";
 import { appendSolutionNote, withoutSolutionNote } from "./examDecisions";
@@ -219,6 +220,8 @@ function renderFaults(text: string): string[] {
   const plain = html.replace(/<[^>]+>/g, "");
   const raw = plain.match(/\\[A-Za-z]{2,}/);
   if (raw) bad.push(`날 LaTeX ${raw[0]}`);
+  // DB CHECK `problem_no_bare_tex` 와 같은 판정 — 수식 밖 TeX 명령이 남은 행은 그 CHECK 가 적재를 거절한다
+  for (const command of bareTexCommands(text)) bad.push(`수식 밖 ${command}`);
   return bad;
 }
 
