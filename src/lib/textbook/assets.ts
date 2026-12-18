@@ -106,6 +106,10 @@ export function assertSafeSvg(
     "data-c",
     "data-mml-node",
     "data-mjx-texclass",
+    // 엔진 그림의 영역·색 역할 표식은 원문을 고정한 자산에도 남는다.
+    "data-region",
+    "data-figure-emphasis",
+    "data-figure-tone",
   ]);
   const glyphIds = new Set<string>();
   const references: string[] = [];
@@ -128,9 +132,6 @@ export function assertSafeSvg(
       "word-spacing",
       "rotate",
       "xml:space",
-      "data-region",
-      "data-figure-emphasis",
-      "data-figure-tone",
     ])
       attributes.add(attribute);
   }
@@ -195,6 +196,8 @@ export function assertSafeSvg(
         throw new Error("SVG attribute entities are unsupported");
       if (key === "data-anchor" && !/^(start|middle|end)$/.test(value))
         throw new Error("Unsupported SVG label anchor");
+      if (key === "data-region" && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(value))
+        throw new Error("Unsupported SVG figure region");
       if (
         key === "data-figure-emphasis" &&
         (!/^[12]$/.test(value) || !["line", "path", "text", "g"].includes(name))
