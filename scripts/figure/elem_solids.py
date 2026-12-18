@@ -71,6 +71,134 @@ def _dimension(a, b, value, toward, offset=12, t=0.5):
     return _length_mark(*a, *b, f"{_n(value)} cm", off=_off_towards(a, b, toward, offset), fs=12, t=t)
 
 
+# ── 원본 꼴 치수 · 지시 화살표 · 선(엔진 10차 2026-12-19, b0045 gap C) ──────────────────────────────────
+# 원장님 원칙: 치수 곡선은 **꼭짓점 → 꼭짓점**, **가는 점선**, 얕은 휨, 값은 곡선 가운데를 끊고 앉는다.
+# 값을 곡선 위에 못 앉히면(좁은 반지름) 곡선 바깥에 두고 굽은 지시 화살표로 곡선을 가리킨다(v2 leaders 꼴).
+# 주지 않으면 출력 불변 — 칸이 없으면 아무것도 안 그린다.
+MEASURE_SW = 0.8
+MEASURE_DASH = "3 2.5"
+MEASURE_FS = 12
+LEADER_SW = 0.9
+LEADER_HEAD = (6.0, 2.0)      # 촉 길이 · 반폭(v2 비율 3:1)
+_SIDES = {"left": (-1.0, 0.0), "right": (1.0, 0.0), "above": (0.0, -1.0), "below": (0.0, 1.0)}
+MARK_KEYS = ("measures", "lines")
+
+
+def _halo(label):
+    """글 둘레 종이색 테 — 점선 · 선을 끊고 앉는다(centerLabel 빗금 갈래와 같은 테)."""
+    return label.replace("<text ", '<text paint-order="stroke" stroke="#ffffff" stroke-width="4" '
+                         'stroke-linejoin="round" ', 1)
+
+
+def _anchor_point(anchors, name, what):
+    """«이름» 또는 «이름@각» → 점. 각은 Rim 각(0 오른쪽 · 90 앞 · 180 왼쪽 · 270 뒤) 또는 윤곽 각."""
+    if not isinstance(name, str):
+        raise ValueError(f"{what} must name a point of the solid.")
+    base, _, angle = name.partition("@")
+    if base not in anchors:
+        raise ValueError(f"{what}: unknown point {name!r} — use {', '.join(sorted(anchors))}.")
+    point = anchors[base]
+    if callable(point):
+        if not angle:
+            raise ValueError(f"{what}: {base} needs an angle, as {base}@0.")
+        try:
+            value = float(angle)
+        except ValueError:
+            raise ValueError(f"{what}: {name!r} has no number after @.") from None
+        if not math.isfinite(value) or not 0 <= value <= 360:
+            raise ValueError(f"{what}: angle must be 0–360.")
+        return point(value)
+    if angle:
+        raise ValueError(f"{what}: {base} takes no angle.")
+    return point
+
+
+def _measure_curve(a, b, side, bow):
+    """a → b 얕은 2차 곡선(끝이 두 점에 닿는다) — 가운데 점과 (경로, 가운데 점)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(dx, dy)
+    if length < 4:
+        raise ValueError("A measure needs two points at least 4 px apart.")
+    nx, ny = -dy / length, dx / length
+    sx, sy = _SIDES[side]
+    if nx * sx + ny * sy < 0:
+        nx, ny = -nx, -ny
+    if abs(nx * sx + ny * sy) < 0.2:
+        raise ValueError(f"side {side!r} runs along the measured line — choose a side across it.")
+    control = ((a[0] + b[0]) / 2 + 2 * bow * nx, (a[1] + b[1]) / 2 + 2 * bow * ny)
+    middle = ((a[0] + b[0]) / 2 + bow * nx, (a[1] + b[1]) / 2 + bow * ny)
+    d = f"M {_pt(a)} Q {_pt(control)} {_pt(b)}"
+    return (f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{_n(MEASURE_SW)}" '
+            f'stroke-dasharray="{MEASURE_DASH}"/>'), middle, (nx, ny)
+
+
+def _leader(text_svg, target, bend):
+    from core.figure_scene import leader_curve
+    from elementary import _text_bboxes
+
+    box = _text_bboxes(text_svg)[0][:4]
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    stem, heads = leader_curve((cx, cy), target, bend, "end", (box[0] - 1.5, box[1] - 1.5, box[2] + 1.5, box[3] + 1.5),
+                               what="leader", head_length=LEADER_HEAD[0], head_half=LEADER_HEAD[1])
+    (sx, sy), (qx, qy), (ex, ey) = stem
+    out = [f'<path d="M {_n(sx)} {_n(sy)} Q {_n(qx)} {_n(qy)} {_n(ex)} {_n(ey)}" fill="none" '
+           f'stroke="{INK}" stroke-width="{_n(LEADER_SW)}"/>']
+    for head in heads:
+        out.append(f'<polygon points="{" ".join(f"{_n(x)},{_n(y)}" for x, y in head)}" fill="{INK}"/>')
+    return "".join(out)
+
+
+def _solid_marks(spec, anchors):
+    """`lines` · `measures` — 입체의 이름 붙은 점 사이 선과 원본 꼴 치수."""
+    parts = []
+    for i, line in enumerate(_tape_list(spec.get("lines", []), "lines", 0, 6)):
+        _tape_object(line, f"lines[{i}]", {"from", "to"}, {"dashed"})
+        a = _anchor_point(anchors, line["from"], f"lines[{i}].from")
+        b = _anchor_point(anchors, line["to"], f"lines[{i}].to")
+        parts.append(_seg(a, b, sw=1.05, dash=HIDDEN_DASH if _flag(line, "dashed") else None))
+    labels = []
+    for i, m in enumerate(_tape_list(spec.get("measures", []), "measures", 0, 6)):
+        what = f"measures[{i}]"
+        _tape_object(m, what, {"from", "to", "text", "side"}, {"bow", "label", "leaderAt", "bend"})
+        a = _anchor_point(anchors, m["from"], f"{what}.from")
+        b = _anchor_point(anchors, m["to"], f"{what}.to")
+        if m["side"] not in _SIDES:
+            raise ValueError(f"{what}.side is left, right, above or below.")
+        if not _vessel_label(m["text"]):
+            raise ValueError(f"{what}.text must be a one-line label.")
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        bow = m.get("bow", max(5.0, min(16.0, 0.16 * length)))
+        bow = _number(bow, f"{what}.bow", 2, 60)
+        curve, middle, normal = _measure_curve(a, b, m["side"], bow)
+        parts.append(curve)
+        how = m.get("label", "on")
+        if how == "on":
+            if {"leaderAt", "bend"} & set(m):
+                raise ValueError(f"{what}: leaderAt and bend belong to label leader.")
+            # 곡선 가운데에 앉히되, 글 상자가 잰 선(현)에 닿으면 그만큼 바깥으로 — 선을 글이 덮지 않는다.
+            from elementary import _text_bboxes
+            box = _text_bboxes(_label(0, 0, m["text"], size=MEASURE_FS))[0]
+            reach = (box[2] - box[0]) / 2 * abs(normal[0]) + (box[3] - box[1]) / 2 * abs(normal[1]) + 2.0
+            lift = max(0.0, reach - bow)
+            x, y = middle[0] + normal[0] * lift, middle[1] + normal[1] * lift
+            labels.append(_halo(_label(x, y, m["text"], size=MEASURE_FS)))
+        elif how == "leader":
+            at = m.get("leaderAt")
+            if (not isinstance(at, list) or len(at) != 2
+                    or not all(_vessel_in_range(v, -200, 200) for v in at)):
+                raise ValueError(f"{what}.leaderAt is [dx, dy] in px from the curve middle (−200…200).")
+            bend = m.get("bend", 0.3)
+            if isinstance(bend, bool) or not isinstance(bend, (int, float)) or not -1 <= bend <= 1:
+                raise ValueError(f"{what}.bend is −1…1.")
+            x, y = middle[0] + at[0], middle[1] + at[1]
+            anchor = "start" if at[0] > 6 else "end" if at[0] < -6 else "middle"
+            text = _text(x, y, m["text"], size=MEASURE_FS, weight="400", anchor=anchor)
+            labels.append(text + _leader(text, middle, float(bend)))
+        else:
+            raise ValueError(f"{what}.label is on or leader.")
+    return "".join(parts + labels)
+
+
 @dataclass(frozen=True)
 class Rim:
     r: float
@@ -300,7 +428,7 @@ def _round(spec, u):
                  "radiusLabel", "cutDimensions",
                  # 엔진 5차(2026-12-09, 초6 2-6): 빗금 면 · 면 이름표 · 높이 화살표 · 통 · 원뿔 선 긋기 · 점 이름
                  "hatchFaces", "faceLabels", "heightArrows", "bulge", "rulings", "surface", "points",
-                 "generators", "radiusTo"})
+                 "generators", "radiusTo", *MARK_KEYS})
     polar = kind == "cone"
     r, h = (_number(spec[key], key) for key in ("r", "h"))
     # 위가 넓은 뿔대(컵) — topRadius 가 밑면보다 크면 위로 벌어진다(잘라 낸 원뿔과 함께 쓰지 않는다).
@@ -424,6 +552,12 @@ def _round(spec, u):
         tips = {"bottom": tips["bottom"], "side": ((lower.r * 0.32, mid * 0.75 + lower.r * lower.ratio * 0.3), "right", mid * 0.75),
                 "apex": ((2, top + 2), "right", top - 2)}
     parts.append(_face_labels(spec, tips, reach))
+    if any(key in spec for key in MARK_KEYS):
+        if polar:
+            anchors = {"apex": (0, top), "center": (0, 0), "rim": lower.point}
+        else:
+            anchors = {"topCenter": (0, upper.y), "bottomCenter": (0, 0), "top": upper.point, "bottom": lower.point}
+        parts.append(_solid_marks(spec, anchors))
     return "".join(parts)
 
 
@@ -531,7 +665,7 @@ def _ball(spec, u):
     _tape_object(spec, kind, {"kind", "r"}, {"hemisphere", "fill", "topFill", "sections", "dimensions",
                  "center", "centerLabel", "axis", "radiusLabel",
                  # 엔진 5차(2026-12-09, 초6 2-6-4): 겉면 · 자른 면 둘레 점과 중심에서 긋는 선 · 자른 면 빗금
-                 "rimPoints", "radii", "hatchFaces"})
+                 "rimPoints", "radii", "hatchFaces", "centerLabelSide", *MARK_KEYS})
     r = _number(spec["r"], "r")
     half = _flag(spec, "hemisphere")
     h, R = (r if half else 2 * r), r * u
@@ -569,6 +703,16 @@ def _ball(spec, u):
         # 빗금 자른 면: 중심점 바로 왼쪽 아래 — 테두리에서 떨어진 빗금 안(리드 2026-12-09).
         at = (-11, -R + min(5.0, R * rim.ratio * 0.35)) if hatched else (-13, -R - 6 if half else -R + 1)
         label = _label(*at, spec["centerLabel"])
+        side = spec.get("centerLabelSide", "left")
+        if side not in ("left", "right") or ("centerLabelSide" in spec and (half or hatched)):
+            raise ValueError("centerLabelSide is left or right (whole spheres only).")
+        if side == "right":
+            # 엔진 10차(2026-12-19, J20706-A46): 점 오른쪽 — 적도 앞 호에서 떨어진 자리(원본 꼴).
+            # 세로는 적도 앞뒤 호 사이 한가운데(중심 줄) · 작은 구에서 호에 닿을 만큼 좁으면 구 바탕색 테가 끊는다.
+            label = _text(5, -R + 1, spec["centerLabel"], size=13, weight="400", anchor="start")
+            paper = PAINTS.get(spec.get("fill", "none"), "#ffffff")
+            label = label.replace("<text ", f'<text paint-order="stroke" stroke="{paper}" stroke-width="3" '
+                                  'stroke-linejoin="round" ', 1)
         if hatched:
             # 빗금 위에 앉는 글 — 종이색 테로 빗금을 끊는다(자리는 그대로, 리드 2026-12-09).
             label = label.replace("<text ", '<text paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" ', 1)
@@ -589,6 +733,14 @@ def _ball(spec, u):
             parts.append(_seg((0, -R), at, sw=1.05 if style == "solid" else 0.9,
                               dash=HIDDEN_DASH if style == "dashed" else None))
         parts.append(_point_label(at, item["label"], out, 11))
+    if any(key in spec for key in MARK_KEYS):
+        def outline(angle):
+            a = math.radians(angle)
+            return R * math.cos(a), -R - R * math.sin(a)
+        anchors = {"center": (0, -R), "equator": rim.point}
+        if not half:
+            anchors["outline"] = outline
+        parts.append(_solid_marks(spec, anchors))
     return "".join(parts)
 
 
