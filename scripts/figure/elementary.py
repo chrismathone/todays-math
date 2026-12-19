@@ -4363,7 +4363,7 @@ def _straight_dim(a, b, normal, label: str, *, gap: float = 10.0, fs: float = 12
     p, q = (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy)
     ext = "".join(_seg((e[0] + normal[0] * 2, e[1] + normal[1] * 2),
                        (e[0] + normal[0] * (gap + 3), e[1] + normal[1] * (gap + 3)), sw=0.6) for e in (a, b))
-    arrow = _dim_arrow(*p, *q, "").replace('"#333"', f'"{INK}"')
+    arrow = _dim_arrow(*p, *q, "", fs).replace('"#333"', f'"{INK}"')
     if normal[0]:
         tx, ty = p[0] + normal[0] * (half + 4), (p[1] + q[1]) / 2
     else:
