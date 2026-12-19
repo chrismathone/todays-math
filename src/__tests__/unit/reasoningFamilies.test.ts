@@ -76,7 +76,11 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
         author.section,
       ).toBe(true);
       for (const c of author.cases) {
-        const normalized = c.content.replace(/[\s$]/g, "");
+        // A rendered figure participates in the stem: graph families keep the
+        // wording and move the data into the figure (reasoningFoundations.test).
+        const normalized =
+          c.content.replace(/[\s$]/g, "") +
+          (c.figureSpec ? "\u0000" + JSON.stringify(c.figureSpec) : "");
         expect(seen.has(normalized), c.content).toBe(false);
         seen.add(normalized);
       }

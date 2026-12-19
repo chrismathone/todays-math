@@ -147,6 +147,20 @@ async function openStudio(
   return view;
 }
 
+/**
+ * 저장된 작업은 «원본 가져오기»로 되살아나지 않는다 — 원본이 있으면 «쪽 순서»로 연다(2026-12-13 `4fa5f9daf`).
+ * ①에 서려면 실제 화면처럼 ②에서 «원본 가져오기»를 누른다.
+ */
+async function openAtUpload(crops: StudioCrop[]) {
+  const view = await openStudio(crops, { step: "crop" });
+  fireEvent.click(
+    within(
+      screen.getByRole("navigation", { name: "원본 범위 작업" }),
+    ).getByRole("button", { name: "원본 가져오기" }),
+  );
+  return view;
+}
+
 const bar = () => document.querySelector("[data-studio-band]") as HTMLElement;
 const tabs = () => screen.getByRole("navigation", { name: "제작 단계 이동" });
 const tab = (name: RegExp | string) =>
@@ -175,7 +189,7 @@ describe("1 · 뼈대 — 세 단계가 같은 제목 줄을 쓴다", () => {
   });
 
   it("쪽 순서를 포함한 단계 탭은 넷이고 눌린 것은 정확히 하나다", async () => {
-    await openStudio([crop("c1")], { step: "upload" });
+    await openAtUpload([crop("c1")]);
     expect(within(tabs()).getAllByRole("button")).toHaveLength(4);
     expect(pressed()).toHaveLength(1);
     expect(pressed()[0]).toMatch(/^1 영역 지정$/);
@@ -192,7 +206,7 @@ describe("1 · 뼈대 — 세 단계가 같은 제목 줄을 쓴다", () => {
   });
 
   it("네 단계 어디서나 제목 줄의 구성이 같다 — 제목 하나 · 탭 넷 · 단추 묶음 하나", async () => {
-    await openStudio([crop("c1")], { step: "upload" });
+    await openAtUpload([crop("c1")]);
     const shape = () => ({
       제목: within(bar()).getAllByRole("heading").length,
       탭: within(tabs()).getAllByRole("button").length,
@@ -251,7 +265,7 @@ describe("3 · 확대를 켠 채 ①로 가도 풀 길이 남는다 (2026-09-21 
     screen.queryByRole("dialog", { name: "문제 제작 스튜디오" }) !== null;
 
   it("①에도 «편집창 확대»가 있다", async () => {
-    await openStudio([], { step: "upload" });
+    await openAtUpload([]);
     expect(
       within(bar()).getByRole("button", { name: "편집창 확대" }),
     ).toBeInTheDocument();

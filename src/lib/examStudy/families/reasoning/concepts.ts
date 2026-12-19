@@ -1203,6 +1203,20 @@ const core: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-spread": ["m3-07-01-c6", "m3-07-01-c7"],
 };
 
+/** 중2 유리수와 순환소수의 서술형 추론(2026-12-16) — 기초 21유형(학년 × 기본·응용·심화하 하나씩)이 아니다. */
+export const m2LowerDecimalAnchors: Readonly<
+  Record<string, readonly string[]>
+> = {
+  "reasoning-m2-lower-decimal-termination-exponent-bound": [
+    "m2-01-01-c4",
+    "m2-01-01-c5",
+  ],
+  "reasoning-m2-lower-decimal-possible-terminating-endpoints": [
+    "m2-01-01-c4",
+    "m2-01-01-c6",
+  ],
+};
+
 /** Only skills used in both branches of a new written method. */
 export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-foundation-rows": ["e3-1-3-2-c1", "e3-1-3-2-c2"],
@@ -1229,14 +1243,6 @@ export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
     "m1-06-03-c5",
   ],
   "reasoning-m2-foundation-decimal": ["m2-01-01-c4", "m2-01-01-c5"],
-  "reasoning-m2-lower-decimal-termination-exponent-bound": [
-    "m2-01-01-c4",
-    "m2-01-01-c5",
-  ],
-  "reasoning-m2-lower-decimal-possible-terminating-endpoints": [
-    "m2-01-01-c4",
-    "m2-01-01-c6",
-  ],
   "reasoning-m2-foundation-parallel": ["m2-04-05-c2", "m2-04-05-c4"],
   "reasoning-m2-foundation-roles": ["m2-09-02-c4"],
   "reasoning-m3-foundation-square": ["m3-02-01-c1", "m3-02-01-c2"],
@@ -1252,6 +1258,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
     ...foundationAnchors,
+    ...m2LowerDecimalAnchors,
     ...lessonAnchors,
     ...m2ContextAnchors,
     ...g5DivisibilityAnchors,
