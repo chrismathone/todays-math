@@ -12,6 +12,7 @@ import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapte
 import { g5Reinforce20261221Chapter11Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter11";
 import { g5Reinforce20261221Chapter16Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter16";
 import { g5Reinforce20261221Chapter22Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter22";
+import { g5Reinforce20261221Chapter26Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter26";
 import {
   reasoningAuthors,
   REASONING_STUDY_FAMILIES,
@@ -54,6 +55,7 @@ const fourEditionStock = new Set(
     ...g5Reinforce20261221Chapter11Families,
     ...g5Reinforce20261221Chapter16Families,
     ...g5Reinforce20261221Chapter22Families,
+    ...g5Reinforce20261221Chapter26Families,
   ].map(({ id }) => id),
 );
 
