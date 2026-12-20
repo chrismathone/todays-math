@@ -2,6 +2,7 @@ import "server-only";
 
 import manifestJson from "./review-manifest.json";
 import g6December21Json from "./review-manifest-e6-20261221.json";
+import g5December21Json from "./review-manifest-e5-20261221.json";
 import extensionJson from "./review-manifest-extension-20261214.json";
 import december15Json from "./review-manifest-middle-20261215.json";
 import december15Round2Json from "./review-manifest-middle-20261215-round2.json";
@@ -113,6 +114,7 @@ import { readChoiceStockManifest } from "./manifest";
 export const liveChoiceStockManifests = [
   manifestJson,
   g6December21Json,
+  g5December21Json,
   extensionJson,
   december15Json,
   december15Round2Json,

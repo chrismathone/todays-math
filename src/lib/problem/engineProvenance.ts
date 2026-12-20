@@ -28,7 +28,20 @@ const authoredChoiceStock = reviewedRecipes.filter(
 const stockOnlyAdaptationIds = reviewedRecipes
   .filter(({ origin }) => origin === "stock-only-adaptation")
   .map(({ id }) => id);
-const CHOICE_STOCK_GRADES = choiceStockLessonGrade.options;
+const CHOICE_STOCK_GRADES = choiceStockLessonGrade.options.filter(
+  (grade) => grade !== "초5",
+);
+const gradeFiveChoiceStock = authoredChoiceStock
+  .filter(
+    ({ origin, unit }) =>
+      origin === "registered-replay" && unit.grade === "초5",
+  )
+  .map(({ id, familyKey, unit, difficulty }) => ({
+    externalId: id,
+    familyKey,
+    unitId: unit.id,
+    difficulty,
+  }));
 const authoredChoiceStockIds = (grade: string) =>
   authoredChoiceStock
     .filter(({ unit }) => unit.grade === grade)
@@ -59,10 +72,13 @@ export const engineProblemWhere = {
       sourceFile: null,
       examId: null,
       metadata: { provenance: "engine" },
-      OR: CHOICE_STOCK_GRADES.map((grade) => ({
-        familyKey: { startsWith: `mcq:${grade}:` },
-        externalId: { in: authoredChoiceStockIds(grade) },
-      })),
+      OR: [
+        ...CHOICE_STOCK_GRADES.map((grade) => ({
+          familyKey: { startsWith: `mcq:${grade}:` },
+          externalId: { in: authoredChoiceStockIds(grade) },
+        })),
+        ...gradeFiveChoiceStock,
+      ],
     },
   ],
 } satisfies Prisma.ProblemWhereInput;
@@ -103,15 +119,20 @@ const AUTHORED_CHOICE_STOCK_SQL = `(
       SELECT 1 FROM "problem_metadata" engine_meta
       WHERE engine_meta."problem_id" = p."id" AND engine_meta."provenance" = 'engine'
     )
-    AND ${anyOf(
-      CHOICE_STOCK_GRADES.map(
+    AND ${anyOf([
+      ...CHOICE_STOCK_GRADES.map(
         (grade) =>
           `(starts_with(p."family_key", ${literal(`mcq:${grade}:`)}) AND ${inList(
             `p."external_id"`,
             authoredChoiceStockIds(grade),
           )})`,
       ),
-    )}
+      ...gradeFiveChoiceStock.map(
+        ({ externalId, familyKey, unitId, difficulty }) =>
+          `(p."external_id" = ${literal(externalId)} AND p."family_key" = ${literal(familyKey)}
+          AND p."unit_id" = ${literal(unitId)}::uuid AND p."difficulty" = ${literal(difficulty)})`,
+      ),
+    ])}
   )`;
 
 /**

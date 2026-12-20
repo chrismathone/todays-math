@@ -15,6 +15,8 @@ export async function loadStockReplay() {
     constructionsForStock.map((family) => [family.id, family]),
   );
   const replay = (recipe: ChoiceStockRecipe) => {
+    if (recipe.unit.grade === "초5" && recipe.origin !== "registered-replay")
+      throw Error("G5_NATIVE_CHOICE_REQUIRED");
     if (reviewedOverlapReason(recipe.familyKey))
       throw Error("MCQ_REVIEWED_OVERLAP");
     const native = registered.get(recipe.familyKey);
