@@ -616,16 +616,30 @@ describe("painted cube towers", () => {
         ).toEqual(areas);
         expect(line.includes("때만 맞는다")).toBe(possible.has(group));
       }
-      const examples = steps
-        .filter((s) => s.startsWith("왼쪽부터 앞줄"))
-        .map((line) => tuples(line).flat());
+      const witnesses = steps.filter((s) => s.startsWith("왼쪽부터 앞줄"));
+      const examples = witnesses.map((line) => tuples(line).flat());
       expect(
         new Set(
           examples.map((layout) => [...layout].sort(ascending).join(",")),
         ),
       ).toEqual(possible);
-      for (const layout of examples)
+      for (const [i, layout] of examples.entries()) {
         expect(paintedFaces(layout, 2)).toBe(painted);
+        const line = witnesses[i];
+        const projections =
+          /앞에서 본 높이는 왼쪽부터 \$(\d+)\$층, \$(\d+)\$층이고, 옆에서 본 높이는 앞줄부터 \$(\d+)\$층, \$(\d+)\$층/.exec(
+            line,
+          );
+        expect(projections).not.toBeNull();
+        const [a, b, c, d] = layout;
+        expect(projections!.slice(1).map(Number)).toEqual([
+          Math.max(a, c),
+          Math.max(b, d),
+          Math.max(a, b),
+          Math.max(c, d),
+        ]);
+        expect(line).toContain(`=${painted}$개이다`);
+      }
     },
   );
   it("responds to another paint count and rejects an impossible odd result", () => {
