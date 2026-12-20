@@ -45,3 +45,4 @@ export { g6Reinforce20261221Chapter22Families } from "./g6Reinforce20261221Chapt
 export { g6Reinforce20261221Chapter23Families } from "./g6Reinforce20261221Chapter23";
 export { g6Reinforce20261221Chapter24Families } from "./g6Reinforce20261221Chapter24";
 export { g6Reinforce20261221Chapter26Families } from "./g6Reinforce20261221Chapter26";
+export { g6Reinforce20261221Chapter25Families } from "./g6Reinforce20261221Chapter25";
