@@ -21,6 +21,12 @@ export const EXAM_STUDY_ENGINE_VERSION = "exam-study-1";
 const revisedGradeFiveChoice = new Set(
   E5_MCQ.filter(({ version }) => version === "2"),
 );
+const previousGradeFourWrittenVersions = new Map([
+  ["reasoning-g4-split-triangles", "1-ab4b0df188ba"],
+  ["reasoning-g4-lesson-middle-duplicate-ticket", "1-fb73e64b3c04"],
+  ["reasoning-g4-lesson-middle-parallel-crossings", "1-af00b5407d95"],
+  ["reasoning-g4-lesson-middle-tile-inventory", "1-f9e1dcc22a19"],
+]);
 
 export function assertCanonicalParams(params: CanonicalParams): void {
   const validValue = (value: CanonicalParam): boolean =>
@@ -137,11 +143,16 @@ export function studyManifestVersion(
       .map((f) => {
         // These G5 choices previously contributed version 1 text descriptors
         // to every recipe. Keep that fingerprint for recipes unable to use them.
-        const versionOne =
-          selectable && !selectable.has(f) && revisedGradeFiveChoice.has(f);
+        const unavailable = selectable && !selectable.has(f);
+        const versionOne = unavailable && revisedGradeFiveChoice.has(f);
+        // The revised written families keep their previous fingerprint
+        // in recipes that cannot select them. Their finite domains are unchanged.
+        const previousWrittenVersion = unavailable
+          ? previousGradeFourWrittenVersions.get(f.id)
+          : undefined;
         return {
           id: f.id,
-          version: versionOne ? "1" : f.version,
+          version: versionOne ? "1" : (previousWrittenVersion ?? f.version),
           course: f.course,
           ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
           ...(f.recipeScopedVersion && { recipeScopedVersion: true }),

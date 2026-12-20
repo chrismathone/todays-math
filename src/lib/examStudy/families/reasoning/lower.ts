@@ -124,6 +124,7 @@ export const lowerFamilies: readonly ReasoningFamily[] = [
   {
     id: "reasoning-g4-split-triangles",
     grade: "초4",
+    geometryPoints: "ABCD",
     section: "2-2-2 이등변삼각형의 성질",
     title: "한 선분으로 나눈 두 이등변삼각형",
     difficulty: "심화중",
