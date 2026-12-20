@@ -10,7 +10,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { type FigureFile, planStage } from "../../../scripts/qa/scan-redraw/apply";
+import {
+  type FigureFile,
+  planStage,
+} from "../../../scripts/qa/scan-redraw/apply";
 import {
   type Batch,
   type SolveLine,
@@ -68,11 +71,14 @@ describe("이음 조각 떼기 — 조건", () => {
       classifyRebake(OLD, withJoins(OLD.replace('x2="9"', 'x2="8"'), JOIN)),
     ).toBe("other");
     // 이음이 묶음 안(끝이 아닌 자리)에 들어가 있다
+    expect(classifyRebake(OLD, OLD.replace("  </g>", JOIN + "  </g>"))).toBe(
+      "other",
+    );
     expect(
-      classifyRebake(OLD, OLD.replace("  </g>", JOIN + "  </g>")),
-    ).toBe("other");
-    expect(
-      classifyRebake(OLD, withJoins(OLD, JOIN.replace("corner-join", "marker"))),
+      classifyRebake(
+        OLD,
+        withJoins(OLD, JOIN.replace("corner-join", "marker")),
+      ),
     ).toBe("other");
     // 이음 없이 다른 바이트
     expect(classifyRebake(OLD, OLD.replace("#111111", "#000000"))).toBe(
@@ -328,9 +334,49 @@ describe("이어 붙인 줄 — 싣는 도구의 문을 그대로 지난다", ()
   });
 
   it("마지막 줄이 이미 다른 바이트에 묶였으면(낡은 판정) 이어 붙이지 않는다", () => {
-    const lines = [verdict(0, OLD0, "codex"), verdict(0, sha256Of("x"), "codex")];
+    const lines = [
+      verdict(0, OLD0, "codex"),
+      verdict(0, sha256Of("x"), "codex"),
+    ];
     expect(relinkVerdict(lines, CODE, 0, OLD0, NEW0, "t")).toBeNull();
     expect(relinkVerdict([], CODE, 0, OLD0, NEW0, "t")).toBeNull();
+  });
+
+  it("재풀이 두 손과 그 판정을 새 바이트에도 같은 짝으로 이어 붙인다", () => {
+    const first = answer([OLD0, SHA1], { solvedAnswer: "②", match: false });
+    const a = answer([OLD0, SHA1], {
+      kind: "retry",
+      by: "다른 손 하나",
+      solvedAnswer: "3",
+      match: null,
+      at: "2026-12-17T03:00:00Z",
+    });
+    const b = answer([OLD0, SHA1], {
+      kind: "retry",
+      by: "다른 손 둘",
+      at: "2026-12-17T04:00:00Z",
+    });
+    const yes: SolveLine = {
+      ...a,
+      kind: "match",
+      matchOf: a.at,
+      match: true,
+      why: "③과 3은 같은 보기",
+      at: "2026-12-17T05:00:00Z",
+    };
+    const s = scenes({
+      draw: [verdict(0, OLD0, "codex"), verdict(1, SHA1, "codex")],
+      review: [verdict(0, OLD0, "opus"), verdict(1, SHA1, "opus")],
+      solve: [first, a, b, yes],
+    });
+    expect(s.plan.solve.slice(1)).toMatchObject(
+      [a, b, yes].map((line) => ({
+        ...line,
+        figureSha: { "0": NEW0, "1": SHA1 },
+      })),
+    );
+    expect(s.solve).toEqual({ before: "match", after: "match" });
+    expect(keys(s.staged.after)).toEqual([keyOf(CODE, 0), keyOf(CODE, 1)]);
   });
 
   it("joinOnly 가 아닌 그림은 줄을 짓지 않는다", () => {

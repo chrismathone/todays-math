@@ -21,6 +21,7 @@ import {
   readdirSync,
   rmdirSync,
   unlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -47,6 +48,7 @@ import {
   planRefreshOpen,
   planStage,
   printWidthsMm,
+  readBackslashFixBackups,
   readRefreshMetadataIds,
   revertChanges,
   summarizeRefresh,
@@ -236,6 +238,11 @@ const SLOTS =
   "그림을 보고 물음에 답하시오.\n[그림:1]\n⑴ 넓이를 구하시오.\n[그림:2]\n⑵ 둘레를 구하시오.";
 const BOX =
   "다음 보기 중에서 각뿔대에 대한 설명으로 옳은 것을 모두 고르시오\n[그림]";
+const SYMBOLS_OLD = `$l$\\parallel $m$ 일 때, 그림을 보고 각도를 구하시오.\n[그림:1]\n[그림:2]`;
+const SYMBOLS_FIXED = SYMBOLS_OLD.replace(
+  "$l$\\parallel $m$",
+  "$l \\parallel m$",
+);
 
 function openWithOldSvg(input: ApplyInput): BackupChange[] {
   return planApply(input).changes.map((change) => {
@@ -249,6 +256,25 @@ function openWithOldSvg(input: ApplyInput): BackupChange[] {
     Object.assign(input.db.get(change.id)!, after, { directUseAllowed: true });
     return { ...change, after };
   });
+}
+
+function symbolWorld(i: number, code: string, text?: number[]) {
+  const item = { i, code, text, figures: 2, cfi: [0, 0] };
+  const input = world([{ ...item, content: SYMBOLS_OLD }]);
+  const fixed = world([{ ...item, content: SYMBOLS_FIXED }]);
+  const previous = openWithOldSvg(fixed).map((change) => ({
+    ...change,
+    before: { ...change.before, content: SYMBOLS_OLD },
+    after: {
+      ...change.after,
+      content: change.after.content.replace(
+        "$l \\parallel m$",
+        "$l$\\parallel $m$",
+      ),
+    },
+  }));
+  input.db = fixed.db;
+  return { input, previous };
 }
 
 describe("열린 문항의 SVG 갱신", () => {
@@ -392,6 +418,72 @@ describe("열린 문항의 SVG 갱신", () => {
     fail(input);
     skipped(input, previous, reason);
   });
+
+  it("같은 문항의 옛 본문이 백업되었을 때만 수식 경계 변경을 인정하고 그 본문으로 다음 갱신도 잇는다", () => {
+    const { input, previous } = symbolWorld(1, code);
+    const row = input.db.get(id(1))!;
+    row.content = SYMBOLS_FIXED;
+    const proof = { id: id(1), c: code, content: SYMBOLS_OLD };
+    skipped(input, previous, REASONS.drifted);
+    for (const wrong of [
+      { ...proof, id: id(2) },
+      { ...proof, c: "옛 코드" },
+      { ...proof, content: SYMBOLS_FIXED },
+    ]) {
+      expect([...planRefreshOpen(input, previous, [wrong]).skipped]).toEqual([
+        [REASONS.drifted, [code]],
+      ]);
+    }
+    const plan = planRefreshOpen(input, previous, [proof]);
+    expect(plan.changes).toHaveLength(1);
+    const [change] = plan.changes;
+    expect(change).toMatchObject({
+      before: { content: SYMBOLS_FIXED },
+      after: { content: SYMBOLS_FIXED },
+      contentChanged: false,
+    });
+    Object.assign(row, change!.after);
+    const latest = { ...change!, kind: "refresh-open" as const };
+    expect([
+      ...planRefreshOpen(input, [...previous, latest], [proof]).skipped,
+    ]).toEqual([[REASONS.alreadyNew, [code]]]);
+    row.content = SYMBOLS_FIXED.replace("parallel", "perp");
+    expect([...planRefreshOpen(input, previous, [proof]).skipped]).toEqual([
+      [REASONS.drifted, [code]],
+    ]);
+  });
+
+  it("기호만 고치는 예외로 새 그림을 글로 옮기거나 이미 글로 옮긴 본문의 차이를 들이지 않는다", () => {
+    const { input: svg, previous } = symbolWorld(1, code);
+    const { input: text, previous: converted } = symbolWorld(1, code, [0]);
+    const proof = [{ id: id(1), c: code, content: SYMBOLS_OLD }];
+    expect([
+      ...planRefreshOpen({ ...text, db: svg.db }, previous, proof).skipped,
+    ]).toEqual([[REASONS.drifted, [code]]]);
+    expect([
+      ...planRefreshOpen(text, converted, [
+        ...proof,
+        { ...proof[0]!, content: converted[0]!.after.content },
+      ]).skipped,
+    ]).toEqual([[REASONS.drifted, [code]]]);
+  });
+});
+
+it("재풀이도 그린 손과 달라야 그림을 싣는다", () => {
+  const code = "J10505-B59-001";
+  const input = world([
+    { i: 1, code, content: SLOTS, figures: 2, cfi: [0, 0] },
+  ]);
+  const [first] = input.solve;
+  input.solve = [
+    { ...first!, solvedAnswer: "②", match: false },
+    { ...first!, kind: "retry", by: "다른 손 하나", at: "t1" },
+    { ...first!, kind: "retry", by: "codex", at: "t2" },
+  ];
+  expect([...planApply(input).skipped]).toEqual([[REASONS.sameHands, [code]]]);
+  expect(planStage(input)).toEqual([]);
+  input.solve[2]!.by = "다른 손 둘";
+  expect(planApply(input).changes).toHaveLength(1);
 });
 
 describe("계획 — 다 갖춘 문항은 싣는다", () => {
@@ -925,6 +1017,68 @@ describe("DB — CHECK 가 걸린 표에서 한 거래로 싣는다(Prisma 경�
         [rowId],
       )
     ).rows[0]?.snapshot;
+
+  it("지정한 폴더에서 기호 보정 백업만 읽고, 폴더가 없으면 빈 증거로 본다", () => {
+    expect(readBackslashFixBackups(path.join(backupDir, "없는 폴더"))).toEqual(
+      [],
+    );
+    const proof = {
+      id: id(1100008),
+      c: "J10505-B60-001",
+      content: SYMBOLS_OLD,
+    };
+    const unrelated = { ...proof, id: id(1100009) };
+    writeFileSync(
+      path.join(backupDir, "backslash-fix-2026-12-18.jsonl"),
+      JSON.stringify(proof) + "\n",
+    );
+    writeFileSync(
+      path.join(backupDir, "다른-백업.jsonl"),
+      JSON.stringify(unrelated) + "\n",
+    );
+    expect(readBackslashFixBackups(backupDir)).toEqual([proof]);
+  });
+
+  it("기호가 고쳐진 현재 본문을 CAS 로 지키고 갱신과 되돌리기 뒤에도 메타데이터를 유지한다", async () => {
+    const code = "J10505-B60-001";
+    const rowId = id(1100008);
+    const { input, previous } = symbolWorld(1100008, code);
+    await seed(input);
+    await seedMetadata(rowId);
+    const before = await read(rowId);
+    const metadata = await readMetadata(rowId);
+    const plan = planRefreshOpen(input, previous, [
+      { id: rowId, c: code, content: SYMBOLS_OLD },
+    ]);
+    expect(plan.changes).toHaveLength(1);
+
+    const setContent = (content: string) =>
+      pg.query("UPDATE problem SET content = $2 WHERE id = $1", [
+        rowId,
+        content,
+      ]);
+    await setContent(`${SYMBOLS_FIXED} `);
+    await expect(
+      applyPlan(client, plan, backupPath(id(1100009))),
+    ).rejects.toThrow(code);
+    expect((await read(rowId)).urls).toEqual(before.urls);
+    await setContent(SYMBOLS_FIXED);
+    await seedMetadata(rowId);
+
+    const backup = backupPath(rowId);
+    expect(await applyPlan(client, plan, backup)).toBe(1);
+    expect(await read(rowId)).toMatchObject({
+      open: true,
+      content: SYMBOLS_FIXED,
+      urls: plan.changes[0]!.after.figureUrls,
+    });
+    expect(await readMetadata(rowId)).toBe(metadata);
+    expect(
+      await revertChanges(client, readJsonl<BackupChange>(backup)),
+    ).toEqual({ reverted: 1, skipped: [] });
+    expect(await read(rowId)).toEqual(before);
+    expect(await readMetadata(rowId)).toBe(metadata);
+  });
 
   it("열린 채로 그림을 갱신하고, 본문이 그대로인 문항만 트리거가 지운 행을 즉시 복구한다", async () => {
     const [a, b] = [id(1100001), id(1100002)];

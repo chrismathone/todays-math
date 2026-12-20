@@ -3,7 +3,7 @@
  *
  *   npx tsx --env-file=.env scripts/qa/scan-redraw/apply.ts <묶음 폴더>                   # 드라이런(기본 · 읽기만)
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/qa/scan-redraw/apply.ts <묶음 폴더> --apply
- *   npx tsx --env-file=.env scripts/qa/scan-redraw/apply.ts <묶음 폴더> --refresh-open
+ *   npx tsx --env-file=.env scripts/qa/scan-redraw/apply.ts <묶음 폴더> --refresh-open [--backslash-fix-dir <백업 폴더>]
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/qa/scan-redraw/apply.ts <묶음 폴더> --refresh-open --apply
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=.env scripts/qa/scan-redraw/apply.ts --revert <백업 jsonl> [--apply]
  *   npx tsx scripts/qa/scan-redraw/apply.ts <묶음 폴더> --stage [--write]    # 풀 수 있는 문항의 SVG 를 public/ 에 세운다(DB 안 봄)
@@ -102,12 +102,15 @@ import {
   resolveSolve,
   sha256Of,
   stagedUrl,
+  unknownHand,
 } from "./batchFormat";
 import type { GateResult } from "./gate";
 import { lockListPath, readLockList } from "./lockList";
 import { composeTextConversion } from "./textConversion";
 
 export const BACKUP_DIR = "scripts/qa/reports/scan-redraw-apply";
+const BACKSLASH_FIX_DIR =
+  "/Users/bagsoseon/orca/artifacts/scan-figure-lock-20261217";
 
 /** 문항 표의 지금 값 — 싣는 도구가 보는 칸만. */
 export interface DbRow {
@@ -188,6 +191,12 @@ export interface BackupChange extends ApplyChange {
   metadataBefore?: string | null;
 }
 
+export interface BackslashFixBackup {
+  id: string;
+  c: string;
+  content: string;
+}
+
 export interface ApplyPlan {
   batchId: string;
   total: number;
@@ -227,6 +236,7 @@ export const REASONS = {
   solveMismatch: "풀이 맞대기 불일치",
   solveStale: "풀이 맞대기 뒤에 그림 · 본문이 바뀌었다",
   solvePending: "풀이 맞대기 판정 대기(--match)",
+  solveRetrying: "다른 손의 재풀이 또는 판정 대기(--retry)",
   solveRedone: "같은 그림 · 본문을 다른 답으로 다시 푼 줄이 있다",
   solveUnproven: "정답을 보기 전의 첫 답이 안 남았다(예전 꼴 — 다시 푼다)",
   text: "글로 옮김을 본문에 못 넣는다",
@@ -235,10 +245,6 @@ export const REASONS = {
   stillRaster: "바꾼 뒤에도 래스터가 남는다",
   held: "적재기라면 잠갔다",
 } as const;
-
-/** 손 이름이 비었거나 기본값(«?»)이면 누가 적었는지 모른다 */
-const unknownHand = (by: string | undefined) =>
-  !by?.trim() || by.trim() === "?";
 
 const same = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
@@ -259,6 +265,7 @@ export function planApply(input: ApplyInput): ApplyPlan {
 export function planRefreshOpen(
   input: ApplyInput,
   previousChanges: readonly BackupChange[],
+  backslashFixes: readonly BackslashFixBackup[] = [],
 ): ApplyPlan {
   const history = new Map<string, BackupChange[]>();
   for (const change of previousChanges) {
@@ -266,13 +273,14 @@ export function planRefreshOpen(
     if (entries) entries.push(change);
     else history.set(change.id, [change]);
   }
-  return planWith(input, false, history);
+  return planWith(input, false, history, backslashFixes);
 }
 
 function planWith(
   input: ApplyInput,
   stage: boolean,
   history?: ReadonlyMap<string, BackupChange[]>,
+  backslashFixes: readonly BackslashFixBackup[] = [],
 ): ApplyPlan {
   const changes: ApplyChange[] = [];
   const skipped = new Map<string, string[]>();
@@ -280,7 +288,7 @@ function planWith(
     skipped.set(reason, [...(skipped.get(reason) ?? []), code]);
 
   for (const item of input.batch.items) {
-    const why = decide(item, input, stage, history);
+    const why = decide(item, input, stage, history, backslashFixes);
     if (typeof why === "string") skip(why, item.problemCode);
     else changes.push(why);
   }
@@ -293,11 +301,15 @@ function planWith(
   };
 }
 
+const withoutMathBoundaries = (content: string) =>
+  content.replace(/(?<!\\)\$|\s/g, "");
+
 function refreshDrift(
   item: BatchItem,
   row: DbRow,
   history: readonly BackupChange[],
-): string | undefined {
+  backslashFixes: readonly BackslashFixBackup[],
+): string | { preserveContent: boolean } {
   if (hasRasterFigure(row.figureUrls)) return REASONS.refreshRaster;
   if (
     row.figureSource === "engine" ||
@@ -317,28 +329,58 @@ function refreshDrift(
   )
     return REASONS.refreshOther;
 
-  // 파일에 백업이 남았어도 거래가 끝났는지는 알 수 없다. DB 가 기록된 after 와 정확히 같을 때만 그 결과를 인정한다.
-  const applied: FigureColumns[] = [];
+  const hasOriginal = backslashFixes.some(
+    (entry) =>
+      entry.id === item.problemId &&
+      entry.c === item.problemCode &&
+      entry.content === item.content,
+  );
+  const originalForm = withoutMathBoundaries(item.content);
+  const applied: Array<{ columns: FigureColumns; preserveContent: boolean }> =
+    [];
+  // 백업의 after 와 DB 의 그림 칸은 정확히 같아야 한다. 본문 차이는 옛 바이트가 따로 백업된 기호 보정만 잇는다.
+  const findApplied = (target: FigureColumns) => {
+    const exact = applied.find(({ columns }) => sameColumns(columns, target));
+    if (exact) return exact;
+    if (
+      hasOriginal &&
+      target.content !== item.content &&
+      withoutMathBoundaries(target.content) === originalForm &&
+      applied.some(
+        ({ columns }) =>
+          columns.content === item.content &&
+          columns.figureUrls.length === item.figureUrls.length &&
+          sameFigures(columns, target),
+      )
+    )
+      return { columns: target, preserveContent: true };
+  };
   for (const entry of history) {
     if (entry.code !== item.problemCode || entry.guard.answer !== item.answer)
       continue;
     if (entry.kind === "refresh-open") {
-      if (applied.some((after) => sameColumns(after, entry.before)))
-        applied.push(entry.after);
+      const prior = findApplied(entry.before);
+      if (
+        prior &&
+        (!prior.preserveContent ||
+          (entry.after.content === entry.before.content &&
+            entry.after.figureUrls.length === item.figureUrls.length))
+      )
+        applied.push({
+          columns: entry.after,
+          preserveContent: prior.preserveContent,
+        });
     } else if (
       entry.kind === undefined &&
       sameColumns(item, entry.before) &&
       sha256Of(entry.before.content) === item.contentSha256
     ) {
-      applied.push(entry.after);
+      applied.push({ columns: entry.after, preserveContent: false });
     }
   }
   if (applied.length === 0) return REASONS.refreshHistory;
-  if (
-    row.answer !== item.answer ||
-    !applied.some((after) => sameColumns(row, after))
-  )
-    return REASONS.drifted;
+  const previous = findApplied(row);
+  return row.answer === item.answer && previous ? previous : REASONS.drifted;
 }
 
 /** `stage` — 저장소에 세울 그림을 고를 때(DB 를 안 본다): 잠금 목록 · 출처 · 해설처럼 DB 에서만 아는 문은 건너뛴다. */
@@ -347,6 +389,7 @@ function decide(
   input: ApplyInput,
   stage: boolean,
   history?: ReadonlyMap<string, BackupChange[]>,
+  backslashFixes: readonly BackslashFixBackup[] = [],
 ): string | ApplyChange {
   const row = input.db.get(item.problemId);
   if (!row) return REASONS.noRow;
@@ -356,9 +399,16 @@ function decide(
     return history ? REASONS.refreshNotListed : REASONS.notLocked;
   if (!stage && row.source === "past_exam" && !PAST_EXAM_DIRECT_USE_ALLOWED)
     return REASONS.pastExam;
+  let preserveContent = false;
   if (history) {
-    const why = refreshDrift(item, row, history.get(row.id) ?? []);
-    if (why) return why;
+    const refreshed = refreshDrift(
+      item,
+      row,
+      history.get(row.id) ?? [],
+      backslashFixes,
+    );
+    if (typeof refreshed === "string") return refreshed;
+    preserveContent = refreshed.preserveContent;
   } else if (
     !sameFigures(row, item) ||
     sha256Of(row.content) !== item.contentSha256 ||
@@ -431,6 +481,7 @@ function decide(
     mm[n] = Math.round(printed.newMm * 10) / 10;
   }
 
+  if (preserveContent && texts.size > 0) return REASONS.drifted;
   const converted = composeTextConversion(
     item.content,
     count,
@@ -439,26 +490,33 @@ function decide(
   );
   if (!converted.ok) return REASONS.text;
   const after = {
-    content: converted.content,
+    content: preserveContent ? row.content : converted.content,
     figureUrls: converted.keep.map((n) => urls[n]!),
     figureDims: converted.keep.flatMap((n) => [dims[n * 2]!, dims[n * 2 + 1]!]),
     figureSourceMm: converted.keep.map((n) => mm[n]!),
     choiceFigureIndex: converted.choiceFigureIndex,
   };
 
-  // 풀이 맞대기 — 정답을 보기 전에 적힌 첫 답이 지금 본문 · 그림으로 일치해야 한다(«정답을 보고 다시 부르면 일치»는 안 받는다)
+  // 정답을 보기 전에 적힌 답을 묶음 본문과 현재 그림에 맞댄다. 첫 풀이가 막혔다면 다른 손 두 답이 모두 일치해야 한다.
   const solved = resolveSolve(input.solve, item.problemCode, {
-    contentSha256: sha256Of(after.content),
+    contentSha256: sha256Of(converted.content),
     figureSha: shaByFigure,
   });
   if (solved.status === "none") return REASONS.noSolve;
   if (solved.status === "stale") return REASONS.solveStale;
   if (solved.status === "pending") return REASONS.solvePending;
+  if (solved.status === "retrying") return REASONS.solveRetrying;
   if (solved.status === "redone") return REASONS.solveRedone;
   if (solved.status === "unproven") return REASONS.solveUnproven;
   if (solved.status !== "match") return REASONS.solveMismatch;
+  if (solved.retries?.some((line) => line.publisherAnswer !== item.answer))
+    return REASONS.solveMismatch;
   // 푸는 쪽도 그린 쪽과 다른 손이어야 한다
-  if (unknownHand(solved.first.by) || drawHands.has(solved.first.by.trim()))
+  if (
+    [solved.first, ...(solved.retries ?? [])].some(
+      (line) => unknownHand(line.by) || drawHands.has(line.by.trim()),
+    )
+  )
     return REASONS.sameHands;
 
   // 실린 뒤의 상태로 판다 — «나빠지지 않으면 통과»가 아니다(재작도 4 검수 [막음] 2 (c))
@@ -818,7 +876,11 @@ export async function revertChanges(
             ...compareAndSwap(change, change.after, true),
             ...(refresh ? stillRefreshable(change.code) : {}),
           },
-          data: refresh ? before : { directUseAllowed: false },
+          data: refresh
+            ? change.before.content === change.after.content
+              ? figureData(change.before)
+              : before
+            : { directUseAllowed: false },
         });
         if (swapped.count !== 1) {
           skipped.push(change.code);
@@ -1139,6 +1201,19 @@ function readRefreshHistory(batchId: string): BackupChange[] {
     .flatMap((name) => readJsonl<BackupChange>(path.join(BACKUP_DIR, name)));
 }
 
+export function readBackslashFixBackups(
+  dir = BACKSLASH_FIX_DIR,
+): BackslashFixBackup[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter(
+      (entry) => entry.isFile() && /^backslash-fix-.+\.jsonl$/.test(entry.name),
+    )
+    .flatMap((entry) =>
+      readJsonl<BackslashFixBackup>(path.join(dir, entry.name)),
+    );
+}
+
 /** 기계 문 줄 → (코드#n) 마지막 줄 */
 export function lastGates(
   lines: readonly GateResult[],
@@ -1151,6 +1226,15 @@ async function main(): Promise<void> {
   const APPLY = args.includes("--apply");
   const refreshOpen = args.includes("--refresh-open");
   const revertAt = args.indexOf("--revert");
+  const fixDirAt = args.indexOf("--backslash-fix-dir");
+  const backslashFixDir = fixDirAt >= 0 ? args[fixDirAt + 1] : undefined;
+  if (
+    fixDirAt >= 0 &&
+    (!refreshOpen || !backslashFixDir || backslashFixDir.startsWith("--"))
+  )
+    throw new Error(
+      "--backslash-fix-dir <백업 폴더> 는 --refresh-open 과 함께 쓴다",
+    );
   if (APPLY && process.env.ALLOW_SHARED_IMPORT !== "1") {
     console.error(
       "공유 DB 쓰기가 막혀 있다. ALLOW_SHARED_IMPORT=1 과 --apply 가 둘 다 필요하다.",
@@ -1182,11 +1266,14 @@ async function main(): Promise<void> {
       return;
     }
     const dir = args.find(
-      (a, i) => !a.startsWith("--") && args[i - 1] !== "--locked",
+      (a, i) =>
+        !a.startsWith("--") &&
+        args[i - 1] !== "--locked" &&
+        args[i - 1] !== "--backslash-fix-dir",
     );
     if (!dir)
       throw new Error(
-        "사용: apply.ts <묶음 폴더> [--locked <잠금 목록>] [--refresh-open | --no-manifest] [--apply]",
+        "사용: apply.ts <묶음 폴더> [--locked <잠금 목록>] [--refresh-open [--backslash-fix-dir <백업 폴더>] | --no-manifest] [--apply]",
       );
     const batch = readBatch(dir);
     const files = readFigureFiles(dir, batch);
@@ -1273,7 +1360,11 @@ async function main(): Promise<void> {
       db: rows,
     };
     const plan = refreshOpen
-      ? planRefreshOpen(input, readRefreshHistory(batch.batchId))
+      ? planRefreshOpen(
+          input,
+          readRefreshHistory(batch.batchId),
+          readBackslashFixBackups(backslashFixDir),
+        )
       : planApply(input);
     const refresh = refreshOpen
       ? summarizeRefresh(plan, await readRefreshMetadataIds(prisma, plan))

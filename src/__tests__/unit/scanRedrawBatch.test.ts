@@ -495,6 +495,147 @@ describe("풀이 — 정답을 보기 전의 첫 답이 남고, --match 는 그 
       ).status,
     ).toBe("mismatch");
   });
+
+  const retry = {
+    retry: true,
+    solved: "40^{\\circ}",
+    by: "다른 손 하나",
+    why: "각도를 구했다",
+    at: "t3",
+  };
+  const failedFirst = () => {
+    const first = call([], { solved: "50°" }) as SolveLine;
+    const no = call([first], {
+      match: "no",
+      why: "각도가 다르다",
+      at: "t2",
+    }) as SolveLine;
+    return [first, no];
+  };
+
+  it("불일치 뒤 서로 다른 두 손이 일치해야 열리고, 같은 값의 다른 꼴은 그 손이 판정한다", () => {
+    const initial = failedFirst();
+    const a = call(initial, { ...retry, solved: "40°" }) as SolveLine;
+    expect(a).toMatchObject({ kind: "retry", match: null, by: retry.by });
+    expect(resolveSolve([...initial, a], "J1", view).status).toBe("retrying");
+    const b = call([...initial, a], {
+      ...retry,
+      by: "다른 손 둘",
+      at: "t4",
+    }) as SolveLine;
+    expect(b).toMatchObject({ kind: "retry", match: true });
+    const both = [...initial, a, b];
+    expect(resolveSolve(both, "J1", view).status).toBe("retrying");
+    expect(
+      reviewTodo({ ...view, code: "J1", figureCount: 0 }, new Map(), both),
+    ).toEqual(["재풀이 판정(--retry --match)"]);
+    const grading = {
+      retry: true,
+      match: "yes" as const,
+      why: "각도가 같다",
+      at: "t5",
+    };
+    expect(call(both, { ...grading, by: b.by })).toMatch("이미");
+    expect(
+      call(both, { ...grading, by: a.by, solved: b.solvedAnswer }),
+    ).toMatch("다른 답");
+    const yes = call(both, { ...grading, by: a.by }) as SolveLine;
+    expect(yes).toMatchObject({
+      kind: "match",
+      matchOf: a.at,
+      solvedAnswer: a.solvedAnswer,
+      by: a.by,
+    });
+    expect(
+      resolveSolve([...both, { ...yes, by: b.by }], "J1", view).status,
+    ).toBe("retrying");
+    expect(resolveSolve([...both, yes], "J1", view).status).toBe("match");
+    expect(
+      call([...both, yes], { ...retry, by: "다른 손 셋", at: "t6" }),
+    ).toEqual(expect.any(String));
+  });
+
+  it("현재 보기의 첫 풀이가 정해지기 전과 이름이 겹치는 재풀이를 거절한다", () => {
+    const initial = failedFirst();
+    const older = {
+      ...initial[0]!,
+      by: "옛 손",
+      contentSha256: sha256Of("옛 발문"),
+    };
+    expect(call([], retry)).toEqual(expect.any(String));
+    expect(call(initial.slice(0, 1), retry)).toEqual(expect.any(String));
+    expect(
+      call(initial, {
+        ...retry,
+        view: { ...view, contentSha256: older.contentSha256 },
+      }),
+    ).toEqual(expect.any(String));
+    for (const by of ["", " ? ", "opus", " 옛 손 ", "그린 손"])
+      expect(
+        call([...initial, older], {
+          ...retry,
+          by,
+          drawHands: new Set(["그린 손"]),
+        }),
+      ).toEqual(expect.any(String));
+    const a = call(initial, retry) as SolveLine;
+    expect(
+      call([...initial, a], { ...retry, by: ` ${a.by} `, at: "t4" }),
+    ).toEqual(expect.any(String));
+    expect(
+      resolveSolve([older, ...initial, { ...a, by: older.by }], "J1", view)
+        .status,
+    ).toBe("mismatch");
+    expect(
+      reviewTodo({ ...view, code: "J1", figureCount: 0 }, new Map(), initial),
+    ).toEqual(["재풀이(다른 손 두 명 · --retry)"]);
+    expect(
+      reviewTodo({ ...view, code: "J1", figureCount: 0 }, new Map(), [
+        ...initial,
+        a,
+      ]),
+    ).toEqual(["재풀이(다른 손 한 명 · --retry)"]);
+  });
+
+  it("다시 푼 첫 답도 독립 재풀이 두 번을 받지만, 불일치한 재풀이는 세 번째 답으로 덮지 못한다", () => {
+    const [first] = failedFirst();
+    const redone = [first!, { ...first!, solvedAnswer: "60°", at: "t2" }];
+    const a = call(redone, retry) as SolveLine;
+    const b = call([...redone, a], {
+      ...retry,
+      solved: "70°",
+      by: "다른 손 둘",
+      at: "t4",
+    }) as SolveLine;
+    const both = [...redone, a, b];
+    const no = call(both, {
+      retry: true,
+      match: "no",
+      why: "각도가 다르다",
+      by: b.by,
+      at: "t5",
+    }) as SolveLine;
+    const failed = [...both, no];
+    const third = { ...a, by: "다른 손 셋", at: "t6" };
+    expect(resolveSolve(failed, "J1", view).status).toBe("mismatch");
+    expect(resolveSolve([...failed, third], "J1", view).status).toBe(
+      "mismatch",
+    );
+    expect(call(failed, { ...retry, by: third.by, at: third.at })).toEqual(
+      expect.any(String),
+    );
+    expect(
+      resolveSolve([...redone, a, { ...third, by: a.by }], "J1", view).status,
+    ).toBe("mismatch");
+    expect(resolveSolve([...redone, a, third], "J1", view).status).toBe(
+      "match",
+    );
+    const incomplete = { ...third } as Partial<SolveLine>;
+    delete incomplete.match;
+    expect(
+      resolveSolve([...redone, a, incomplete as SolveLine], "J1", view).status,
+    ).toBe("mismatch");
+  });
 });
 
 describe("기계 문 — 일부 코드만 다시 돌리면 그 코드의 줄만 바뀐다", () => {

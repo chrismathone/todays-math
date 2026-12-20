@@ -92,15 +92,16 @@ export interface VerdictLine {
 /**
  * 문항 하나의 «정답 없이 풀어 맞대기» — 검수 쪽이 다시 그린 그림과 발문만 보고 푼 답을 출판사 정답과 견준다.
  *
- * 줄은 둘이다(재작도 4 — «정답을 보고 다시 부르면 일치»가 안 되게):
+ * 푼 답과 판정을 따로 적는다(재작도 4 — «정답을 보고 다시 부르면 일치»가 안 되게):
  *   · `kind: "answer"` 첫 답 — **정답을 보기 전에** 적힌다. 글자 꼴이 출판사 정답과 같으면 `match: true`, 아니면 `null`(미정).
  *     같은 그림 · 본문(view)으로는 첫 답을 한 번만 적는다.
- *   · `kind: "match"` 판정 — 미정인 첫 답에만 붙는다(`matchOf` = 그 첫 답의 `at` · `solvedAnswer` 가 첫 답 그대로).
+ *   · `kind: "retry"` 재풀이 — 같은 그림 · 본문으로 첫 풀이가 막힌 뒤, 다른 손 둘의 답을 한 번씩만 받는다.
+ *   · `kind: "match"` 판정 — 미정인 답에만 붙는다(`matchOf` = 그 답의 `at` · `solvedAnswer` 가 그 답 그대로).
  * `kind` 가 없는 줄은 예전 도구의 것이다 — 그 도구는 정답을 보여 준 **뒤에** 줄을 적었으므로, 글자 꼴이 같은 «일치»만 믿는다.
  */
 export interface SolveLine {
-  kind?: "answer" | "match";
-  /** 판정 줄이 붙는 첫 답의 `at` */
+  kind?: "answer" | "retry" | "match";
+  /** 판정 줄이 붙는 답의 `at` */
   matchOf?: string;
   code: string;
   /** 풀 때 본 그림들의 해시(그림 번호 → sha256) — 그림이 바뀌면 이 풀이는 낡는다 */
@@ -109,7 +110,7 @@ export interface SolveLine {
   contentSha256: string;
   solvedAnswer: string;
   publisherAnswer: string;
-  /** 첫 답 줄에서 null 이면 «꼴이 달라 미정» — 판정 줄이 정한다 */
+  /** 답 줄에서 null 이면 «꼴이 달라 미정» — 판정 줄이 정한다 */
   match: boolean | null;
   why: string;
   by: string;
@@ -148,18 +149,62 @@ const sameView = (line: SolveLine, view: SolveView) =>
   Object.keys(line.figureSha).length === Object.keys(view.figureSha).length &&
   Object.entries(view.figureSha).every(([n, sha]) => line.figureSha[n] === sha);
 
+export function solvesForView(
+  lines: readonly SolveLine[],
+  code: string,
+  view: SolveView,
+): SolveLine[] {
+  return lines.filter((line) => line.code === code && sameView(line, view));
+}
+
+export const unknownHand = (by: string | undefined) =>
+  !by?.trim() || by.trim() === "?";
+
+export const hasSolvedBy = (
+  lines: readonly SolveLine[],
+  code: string,
+  by: string,
+) =>
+  lines.some(
+    (line) =>
+      line.code === code && line.kind !== "match" && line.by?.trim() === by,
+  );
+
 /**
  * 문항 하나의 풀이 맞대기 상태 — 지금 본문 · 그림(view)에 묶인 줄만 본다.
  *   none     그 문항의 풀이 줄이 없다
  *   stale    줄은 있는데 지금 그림 · 본문으로 푼 줄이 없다
  *   pending  첫 답이 꼴이 달라 미정이고 판정 줄이 아직 없다
  *   redone   같은 view 에 다른 답으로 다시 푼 첫 답이 있다(정답을 보고 고쳐 푼 것일 수 있다)
+ *   retrying 다른 손의 재풀이 두 답 또는 그 판정을 기다린다
  *   unproven 예전 꼴 줄인데 «일치»가 글자 꼴 일치가 아니다 — 정답을 보기 전의 답이 남지 않았다
  *   match · mismatch  정해졌다
  */
+type FirstSolveState =
+  | { status: "none" | "stale" | "pending" | "unproven" }
+  | {
+      status: "match" | "mismatch" | "redone";
+      first: SolveLine;
+      retries?: SolveLine[];
+    };
+
 export type SolveState =
-  | { status: "none" | "stale" | "pending" | "redone" | "unproven" }
-  | { status: "match" | "mismatch"; first: SolveLine };
+  | FirstSolveState
+  | {
+      status: "retrying";
+      retries: SolveLine[];
+      pending: SolveLine[];
+    };
+
+const canRetryFirst = (status: FirstSolveState["status"]) =>
+  status === "mismatch" || status === "redone";
+
+export function canAddRetry(state: SolveState): boolean {
+  if (state.status === "retrying") return state.retries.length < 2;
+  return (
+    (state.status === "mismatch" || state.status === "redone") && !state.retries
+  );
+}
 
 export function resolveSolve(
   lines: readonly SolveLine[],
@@ -168,8 +213,84 @@ export function resolveSolve(
 ): SolveState {
   const mine = lines.filter((line) => line.code === code);
   if (!mine.length) return { status: "none" };
-  const current = mine.filter((line) => sameView(line, view));
+  const current = solvesForView(mine, code, view);
   if (!current.length) return { status: "stale" };
+  const initial = resolveFirstSolve(current);
+  if (initial.status !== "mismatch" && initial.status !== "redone")
+    return initial;
+
+  // 다시 구우며 같은 줄을 옮겨도 원래 손과 답은 그대로다. 그 손을 처음 쓴 시점은 원래 줄에서 확인한다.
+  const retries = current.filter(
+    (line, i) =>
+      line.kind === "retry" &&
+      (!("relink" in line) ||
+        !current.slice(0, i).some((prior) => sameRetry(prior, line))),
+  );
+  if (!retries.length) return initial;
+  const first = initial.first;
+  const failed = { status: "mismatch" as const, first, retries };
+  if (
+    retries.length > 2 ||
+    !canRetryFirst(
+      resolveFirstSolve(current.slice(0, current.indexOf(retries[0]!))).status,
+    ) ||
+    retries.some((line) => {
+      const origin =
+        "relink" in line
+          ? mine.find((prior) => !("relink" in prior) && sameRetry(prior, line))
+          : line;
+      return (
+        !origin ||
+        unknownHand(line.by) ||
+        !line.solvedAnswer.trim() ||
+        line.publisherAnswer !== first.publisherAnswer ||
+        hasSolvedBy(mine.slice(0, mine.indexOf(origin)), code, line.by.trim())
+      );
+    })
+  )
+    return failed;
+
+  const pending: SolveLine[] = [];
+  for (const retry of retries) {
+    const decision =
+      retry.match === null
+        ? (current
+            .slice(current.indexOf(retry) + 1)
+            .find((line) => isRetryDecision(line, retry))?.match ?? null)
+        : retry.match === true &&
+          answerForm(retry.solvedAnswer) === answerForm(retry.publisherAnswer);
+    if (decision === false) return failed;
+    if (decision === null) pending.push(retry);
+  }
+  return retries.length === 2 && pending.length === 0
+    ? { status: "match", first, retries }
+    : { status: "retrying", retries, pending };
+}
+
+function sameRetry(line: SolveLine, retry: SolveLine): boolean {
+  return (
+    line.kind === "retry" &&
+    line.at === retry.at &&
+    line.by === retry.by &&
+    line.solvedAnswer === retry.solvedAnswer &&
+    line.publisherAnswer === retry.publisherAnswer &&
+    line.match === retry.match
+  );
+}
+
+export function isRetryDecision(line: SolveLine, retry: SolveLine): boolean {
+  return (
+    line.kind === "match" &&
+    line.matchOf === retry.at &&
+    line.by?.trim() === retry.by.trim() &&
+    line.solvedAnswer === retry.solvedAnswer &&
+    line.publisherAnswer === retry.publisherAnswer &&
+    typeof line.match === "boolean" &&
+    !!line.why?.trim()
+  );
+}
+
+function resolveFirstSolve(current: readonly SolveLine[]): FirstSolveState {
   const answers = current.filter((line) => line.kind === "answer");
   if (answers.length) {
     const first = answers[0]!;
@@ -179,7 +300,7 @@ export function resolveSolve(
           answerForm(line.solvedAnswer) !== answerForm(first.solvedAnswer),
       )
     )
-      return { status: "redone" };
+      return { status: "redone", first };
     if (first.match === true)
       return answerForm(first.solvedAnswer) ===
         answerForm(first.publisherAnswer)
@@ -204,7 +325,7 @@ export function resolveSolve(
         answerForm(line.solvedAnswer) !== answerForm(legacy[0]!.solvedAnswer),
     )
   )
-    return { status: "redone" };
+    return { status: "redone", first: legacy[0]! };
   const last = legacy.at(-1)!;
   if (last.match === false) return { status: "mismatch", first: last };
   return last.match === true &&
