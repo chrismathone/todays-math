@@ -68,7 +68,7 @@ export const g5ContrastLessons = [
         part = later ? total : total - 8,
         x = part / 4 + (later ? -8 : 0) + 3;
       return response(
-        `남은 표 $${x}$장, ${later ? "나눈 뒤" : "나누기 전"} 반납`,
+        `${later ? `$${n}\\times4\\div4-8+3=${x}$` : `$(${n}\\times4-8)\\div4+3=${x}$`}장, ${later ? "나눈 뒤" : "나누기 전"} 반납`,
         later
           ? "여덟 장은 한 모둠에서만 내므로 나눗셈을 마친 다음에 뺀다."
           : "전체에서 여덟 장을 뺀 결과가 나눌 양이므로 뺄셈까지 괄호로 묶는다.",
@@ -95,7 +95,7 @@ export const g5ContrastLessons = [
         result = n - debt + 3;
       const each = result - 3 + (later ? debt : 0);
       return proof(
-        `남은 표 $${result}$장, ${debt === 8 ? "나눈 뒤" : "나누기 전"} 반납`,
+        `${later ? `$${n}\\times4\\div4-8+3=${result}$` : `$(${n}\\times4-8)\\div4+3=${result}$`}장, ${later ? "나눈 뒤" : "나누기 전"} 반납`,
         later ? `$${n}\\times4\\div4-8+3$` : `$(${n}\\times4-8)\\div4+3$`,
         `=${each}$`,
       );
@@ -351,25 +351,25 @@ export const g5ContrastLessons = [
       "합동인 사각형에서 꼭짓점에 붙은 각의 표시와 두 끝점을 잇는 변의 표시를 구별한다.",
     branches: ["시작 꼭짓점 유지", "시작 꼭짓점이 바뀜"],
     prompt: [
-      "합동인 두 사각형의 꼭짓점 ㄱ, ㄴ, ㄷ, ㄹ이 각각 ㅁ, ㅂ, ㅅ, ㅇ에 포개진다. 각 ㄱ은 $@^{\\circ}$이고 변 ㄱㄹ은 $@$칸이다. 대응각과 대응변을 각각 이름과 크기 또는 길이로 설명하시오.",
-      "합동인 두 사각형의 꼭짓점 ㄱ, ㄴ, ㄷ, ㄹ이 각각 ㅅ, ㅇ, ㅁ, ㅂ에 포개진다. 각 ㄱ은 $@^{\\circ}$이고 변 ㄱㄹ은 $@$칸이다. 대응각과 대응변을 각각 이름과 크기 또는 길이로 설명하시오.",
+      "합동인 두 사각형을 포개면 첫째의 꼭짓점 $\\mathrm{A,B,C,D}$는 차례로 둘째의 꼭짓점 $\\mathrm{P,Q,R,S}$에 포개진다. $\\angle\\mathrm{A}$는 $@^{\\circ}$이고 $\\overline{\\mathrm{AD}}$는 $@$칸이다. 대응각과 대응변을 각각 이름과 크기 또는 길이로 설명하시오.",
+      "합동인 두 사각형을 포개면 첫째의 꼭짓점 $\\mathrm{A,B,C,D}$는 차례로 둘째의 꼭짓점 $\\mathrm{R,S,P,Q}$에 포개진다. $\\angle\\mathrm{A}$는 $@^{\\circ}$이고 $\\overline{\\mathrm{AD}}$는 $@$칸이다. 대응각과 대응변을 각각 이름과 크기 또는 길이로 설명하시오.",
     ],
     givens: (i) => [70 + i, i + 3],
     explain([a, l], shift) {
-      const x = shift ? "ㅅ" : "ㅁ",
-        y = shift ? "ㅂ" : "ㅇ";
+      const x = shift ? "R" : "P",
+        y = shift ? "Q" : "S";
       return response(
-        `각 ${x} $${a}^{\\circ}$, 변 ${x}${y} $${l}$칸`,
+        `$\\angle\\mathrm{${x}}$ $${a}^{\\circ}$, $\\overline{\\mathrm{${x}${y}}}$ $${l}$칸`,
         "두 도형을 포갤 때 서로 만나는 꼭짓점을 먼저 찾는다.",
         mark(
-          `ㄱ이 ${x}에 포개지므로 각 ${x}이 대응각이고 크기는 $${a}^{\\circ}$이다.`,
+          `$\\mathrm{A}$가 $\\mathrm{${x}}$에 포개지므로 $\\angle\\mathrm{${x}}$이 대응각이고 크기는 $${a}^{\\circ}$이다.`,
           "대응하는 꼭짓점만 찾았다.",
           "해당 꼭짓점에 각 표시를 옮겨도 된다.",
           "같은 방향에 있는 각만 골랐다.",
         ),
-        `ㄹ의 대응점은 ${y}이다.`,
+        `$\\mathrm{D}$의 대응점은 $\\mathrm{${y}}$이다.`,
         mark(
-          `두 끝을 함께 옮기면 변 ㄱㄹ은 변 ${x}${y}에 포개지므로 그 길이도 $${l}$칸이다.`,
+          `두 끝을 함께 옮기면 $\\overline{\\mathrm{AD}}$는 $\\overline{\\mathrm{${x}${y}}}$에 포개지므로 그 길이도 $${l}$칸이다.`,
           "한 끝점만 찾았다.",
           "꼭짓점에 차례로 짝을 표시해도 된다.",
           "한 끝만 일치하는 변을 택했다.",
@@ -378,11 +378,11 @@ export const g5ContrastLessons = [
       );
     },
     check([a, l], shift) {
-      const p = "ㅁㅂㅅㅇ",
+      const p = "PQRS",
         j = shift ? 2 : 0,
         edge = p[j] + p[(j + 3) % 4];
       return proof(
-        `각 ${p[j]} $${a}^{\\circ}$, 변 ${edge} $${l}$칸`,
+        `$\\angle\\mathrm{${p[j]}}$ $${a}^{\\circ}$, $\\overline{\\mathrm{${edge}}}$ $${l}$칸`,
         [p[j], `$${a}^{\\circ}$`],
         [edge, l],
       );
