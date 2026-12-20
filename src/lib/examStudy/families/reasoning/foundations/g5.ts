@@ -185,7 +185,7 @@ const crossing = written({
       parameters: { w, h, x, y },
       branch: square ? "square" : "rectangle",
       content: `가로 $${w}$칸, 세로 $${h}$칸인 직사각형 모눈종이에서 서로 이웃한 가로 $${y}$줄을 왼쪽 끝부터 오른쪽 끝까지 칠했다. 이어서 서로 이웃한 세로 $${x}$열을 위에서 아래까지 칠했다. 한 칸의 넓이는 $1\\,\\mathrm{cm}^2$이다. 겹친 부분의 모양과 넓이를 밝히고 두 띠의 넓이를 그대로 더하면 안 되는 까닭을 설명하시오. 남은 흰 부분의 넓이를 구하고 흰 칸만 세어 확인하시오.`,
-      answer: `$${blank}\\,\\mathrm{cm}^2$`,
+      answer: `겹친 부분은 ${x === y ? "정사각형" : "직사각형"} $${x * y}\\,\\mathrm{cm}^2$, 흰 부분은 $${blank}\\,\\mathrm{cm}^2$`,
       steps: [
         `전체는 $${w}\\times${h}=${total}$칸이다. 가로 띠는 ${row}칸, 세로 띠는 ${column}칸이다.`,
         `두 띠는 가로 $${x}$칸, 세로 $${y}$칸인 ${square ? "정사각형" : "직사각형"}에서 겹친다. 겹친 칸은 ${common}칸이므로 넓이는 $${overlap}\\,\\mathrm{cm}^2$이다.`,
@@ -235,7 +235,7 @@ const crossing = written({
       }
     const painted = w * h - blank;
     return {
-      answer: `$${blank}\\,\\mathrm{cm}^2$`,
+      answer: `겹친 부분은 ${x === y ? "정사각형" : "직사각형"} $${x * y}\\,\\mathrm{cm}^2$, 흰 부분은 $${blank}\\,\\mathrm{cm}^2$`,
       methods: [
         [
           `$${w}\\times${y}=${rows}$`,
