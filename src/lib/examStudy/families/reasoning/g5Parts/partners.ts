@@ -49,12 +49,12 @@ function make([students, first, second]: ClassTrip): ReasoningCase {
     ? [
         `${classes[big]} 반이 $${largest}$명으로 가장 많다. 나머지 두 반을 모두 합쳐도 $${students}-${largest}=${rest}$명뿐이다. 한 명은 한 짝에만 들어가므로 ${classes[big]} 반 중 다른 반과 짝을 이룰 수 있는 학생은 많아야 $${rest}$명이다.`,
         `그래도 ${classes[big]} 반이 적어도 $${largest}-${rest}=${left}$명 남아 같은 반끼리 $${left}\\div2=${within}$쌍 이상 만들어야 한다. 이보다 적게 만들 수는 없다.`,
-        `이만큼만 만들려면 나머지 두 반의 학생이 모두 ${classes[big]} 반과 짝을 이루어야 한다. 다른 두 반끼리 먼저 한 쌍이라도 만들면 ${classes[big]} 반이 두 명 더 남기 때문이다. ${pairs.map((s, i) => `${s}는 $${cross[i]}$쌍`).join(", ")}이 된다.`,
+        `이만큼만 만들려면 나머지 두 반의 학생이 모두 ${classes[big]} 반과 짝을 이루어야 한다. 다른 두 반끼리 먼저 한 쌍이라도 만들면 ${classes[big]} 반이 두 명 더 남기 때문이다. ${pairs.map((s, i) => `${s} 사이의 짝은 $${cross[i]}$쌍`).join(", ")}이다.`,
       ]
     : [
         `학생 수가 가장 많은 반도 $${largest}$명으로 짝의 수 $${half}$쌍을 넘지 않는다. 같은 반끼리 만든 짝이 하나도 없다고 하면 어느 한 반의 학생들은 모두 서로 다른 짝에 한 명씩만 들어간다.`,
         `그러면 한 반의 학생이 들어간 짝을 모두 빼고 남는 짝은 반드시 나머지 두 반 사이의 짝이다. 예를 들어 다 반 학생이 없는 짝에는 가 반과 나 반이 한 명씩 있어야 한다.`,
-        `따라서 ${pairs.map((s, i) => `${s}는 $${half}-${sizes[(i + 2) % 3]}=${cross[i]}$쌍`).join(", ")}이 되어야 한다. 세 수 모두 실제로 만들 수 있는지 확인한다.`,
+        `따라서 ${pairs.map((s, i) => `${s} 사이의 짝은 $${half}-${sizes[(i + 2) % 3]}=${cross[i]}$쌍`).join(", ")}이어야 한다. 세 수 모두 실제로 만들 수 있는지 확인한다.`,
       ];
   const answer = `같은 반끼리 $${within}$쌍, 서로 다른 반끼리 차례로 ${tuple(cross)}`;
   return {
