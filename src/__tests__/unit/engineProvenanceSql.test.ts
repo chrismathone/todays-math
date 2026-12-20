@@ -72,6 +72,10 @@ const otherGrade = authored.unit.grade === "중1" ? "중2" : "중1";
 const stockOnly = entries.find(
   ({ origin }) => origin === "stock-only-adaptation",
 )!;
+const g5 = entries.find(({ unit }) => unit.grade === "초5")!;
+const anotherG5 = entries.find(
+  (entry) => entry.unit.grade === "초5" && entry.unit.id !== g5.unit.id,
+)!;
 const formula = REVIEWED_FORMULA_FAMILY_KEYS[0]!;
 
 type Row = {
@@ -86,12 +90,21 @@ type Row = {
   sourceFile?: string | null;
   examId?: string | null;
   metadata?: string | null;
+  unitId?: string;
+  difficulty?: string;
 };
 const mcq = {
   family: authored.familyKey,
   external: authored.id,
   questionType: "객관식",
   metadata: "engine",
+};
+const g5Mcq = {
+  ...mcq,
+  family: g5.familyKey,
+  external: g5.id,
+  unitId: g5.unit.id,
+  difficulty: g5.difficulty,
 };
 /** 엔진 · 추론 · 검수 공식 · 재고 · 교과서 · 변형 · AI · 기출 · 자료 있는 manual · 그 밖의 경계 */
 const ROWS: Row[] = [
@@ -127,6 +140,25 @@ const ROWS: Row[] = [
     external: stockOnly.id,
   },
   { name: "따로 지은 객관식 재고", engine: true, ...mcq },
+  { name: "초5 객관식 — 등록된 행", engine: true, ...g5Mcq },
+  {
+    name: "초5 객관식 — 실제 차시가 다르다",
+    engine: false,
+    ...g5Mcq,
+    unitId: anotherG5.unit.id,
+  },
+  {
+    name: "초5 객관식 — 매니페스트에서 다른 유형의 외부 키를 사용했다",
+    engine: false,
+    ...g5Mcq,
+    external: anotherG5.id,
+  },
+  {
+    name: "초5 객관식 — 등록할 때와 다른 난이도",
+    engine: false,
+    ...g5Mcq,
+    difficulty: "기본",
+  },
   {
     name: "재고 — 엔진 근거(메타데이터)가 다르다",
     engine: false,
@@ -202,14 +234,16 @@ const expected = ROWS.flatMap((row, i) => (row.engine ? [uuid(i + 1)] : []));
 
 beforeAll(async () => {
   await pg.exec(`CREATE TYPE problem_source AS ENUM ('manual','transformed','ai_generated','past_exam','school_textbook');
+    CREATE TYPE difficulty AS ENUM ('기본','심화하','심화중','심화상');
     CREATE TABLE problem (
       id uuid PRIMARY KEY, source problem_source NOT NULL, source_material_id uuid, family_key text,
-      external_id text, question_type text, origin_problem_id uuid, source_file text, exam_id text
+      external_id text, question_type text, origin_problem_id uuid, source_file text, exam_id text,
+      unit_id uuid NOT NULL, difficulty difficulty NOT NULL
     );
     CREATE TABLE problem_metadata (problem_id uuid PRIMARY KEY, provenance text NOT NULL);`);
   for (const [i, row] of ROWS.entries()) {
     await pg.query(
-      `INSERT INTO problem VALUES ($1, $2::problem_source, $3, $4, $5, $6, $7, $8, $9)`,
+      `INSERT INTO problem VALUES ($1, $2::problem_source, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         uuid(i + 1),
         row.source ?? "manual",
@@ -220,6 +254,8 @@ beforeAll(async () => {
         row.origin ? uuid(901) : null,
         row.sourceFile ?? null,
         row.examId ?? null,
+        row.unitId ?? uuid(902),
+        row.difficulty ?? "기본",
       ],
     );
     if (row.metadata)

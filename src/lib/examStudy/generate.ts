@@ -293,10 +293,12 @@ export async function generateExamStudy(
     }
     return true;
   });
+  const selectable = new Set(eligible);
   const manifestVersion = studyManifestVersion(
     all.filter(
-      (family) => !family.recipeScopedVersion || eligible.includes(family),
+      (family) => !family.recipeScopedVersion || selectable.has(family),
     ),
+    selectable,
   );
   // History filters candidates, and selection orders them. Keep both out of
   // the seed so retained questions keep their IDs, but bind both to print replay.

@@ -12,11 +12,15 @@ import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
 import { NATIVE_MC_STUDY_FAMILIES } from "./families/multipleChoice";
+import { E5_MCQ } from "./families/multipleChoice/e5";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
 
 export const EXAM_STUDY_ENGINE_VERSION = "exam-study-1";
+const revisedGradeFiveChoice = new Set(
+  E5_MCQ.filter(({ version }) => version === "2"),
+);
 
 export function assertCanonicalParams(params: CanonicalParams): void {
   const validValue = (value: CanonicalParam): boolean =>
@@ -121,6 +125,7 @@ export function defaultStudyFamilies(
 
 export function studyManifestVersion(
   families: readonly ExamStudyFamily[],
+  selectable?: ReadonlySet<ExamStudyFamily>,
 ): string {
   // Eligibility applies directSelectionOnly before hashing the generation pool.
   // Explicit recipes for the same family version retain their identity.
@@ -129,28 +134,34 @@ export function studyManifestVersion(
     requirements: STUDY_REQUIREMENTS,
     families: [...families]
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      .map((f) => ({
-        id: f.id,
-        version: f.version,
-        course: f.course,
-        ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
-        ...(f.recipeScopedVersion && { recipeScopedVersion: true }),
-        source: f.source,
-        fulfills: f.fulfills,
-        formats: f.formats,
-        difficulties: f.difficulties,
-        representation: f.representation,
-        figureKinds: f.figureKinds,
-        evidence: f.evidence,
-        domain:
-          f.paramDomain.kind === "finite"
-            ? {
-                kind: "finite",
-                size: f.paramDomain.size,
-                parameters: f.paramDomain.enumerate(),
-              }
-            : f.paramDomain,
-      })),
+      .map((f) => {
+        // These G5 choices previously contributed version 1 text descriptors
+        // to every recipe. Keep that fingerprint for recipes unable to use them.
+        const versionOne =
+          selectable && !selectable.has(f) && revisedGradeFiveChoice.has(f);
+        return {
+          id: f.id,
+          version: versionOne ? "1" : f.version,
+          course: f.course,
+          ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
+          ...(f.recipeScopedVersion && { recipeScopedVersion: true }),
+          source: f.source,
+          fulfills: f.fulfills,
+          formats: f.formats,
+          difficulties: f.difficulties,
+          representation: versionOne ? "text" : f.representation,
+          figureKinds: versionOne ? [] : f.figureKinds,
+          evidence: f.evidence,
+          domain:
+            f.paramDomain.kind === "finite"
+              ? {
+                  kind: "finite",
+                  size: f.paramDomain.size,
+                  parameters: f.paramDomain.enumerate(),
+                }
+              : f.paramDomain,
+        };
+      }),
   }).slice(0, 24)}`;
 }
 
@@ -169,6 +180,7 @@ export function studyCatalogFor(
       all.filter(
         (f) => !f.recipeScopedVersion || !course || f.course === course,
       ),
+      course ? new Set(all.filter((f) => f.course === course)) : undefined,
     ),
     courses: EXAM_STUDY_COURSES,
     families: all

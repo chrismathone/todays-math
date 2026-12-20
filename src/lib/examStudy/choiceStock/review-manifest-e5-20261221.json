@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-20T20:01:21.079Z",
+  "entries": [
+    {
+      "id": "mcq-stock-6bfebdba86ca494838066afe7130bf97c54b3b574062ec898edb2ab438e0556d",
+      "candidateDigest": "7a1e2fd60f68c666a405ff2041de8e419e891e94fe3822445c9b912da5a30c7e",
+      "proofDigest": "e852e454716421e18cba77ee86f4e220c81c628dcb93476a0a2835cf0f6a2ee0",
+      "unit": {
+        "id": "7ade7886-463d-4988-9665-4b2da3d09d5b",
+        "grade": "초5",
+        "chapter": "1-1 자연수의 혼합 계산",
+        "section": "1-1-1 덧셈과 뺄셈 / 곱셈과 나눗셈이 섞여 있는 식"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-1-1:심화중",
+      "familyVersion": "2",
+      "seed": 488207045,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-566d18a9c2810f1b496fcc9f27e5a0c1490cf881fa88aeba913d47995563636d",
+      "candidateDigest": "988959f9679b5eeb16a985941da86b83f3630d17833980b087eaa29e1b8b5d3f",
+      "proofDigest": "a8f2d75d05b0214f4881a328ce8e839790e87dbdd33b253fa2416e5db0ab1aaa",
+      "unit": {
+        "id": "7ade7886-463d-4988-9665-4b2da3d09d5b",
+        "grade": "초5",
+        "chapter": "1-1 자연수의 혼합 계산",
+        "section": "1-1-1 덧셈과 뺄셈 / 곱셈과 나눗셈이 섞여 있는 식"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-1-1:심화상",
+      "familyVersion": "2",
+      "seed": 781390947,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7963ea1ecaeb2fd5229c4d50cdf73ea2ea2f209b5198ade14673392d74385c70",
+      "candidateDigest": "7ffbd8d068cf9b8675766b5735a0a4e580be99e47cec9b2fca6d87eae9ff6f1c",
+      "proofDigest": "4d473ed40e2232ab34ad98125976fed9158e72102897d65d3169958bc4edeb61",
+      "unit": {
+        "id": "ce85e170-e067-436f-8e6d-ca2b0060d5a5",
+        "grade": "초5",
+        "chapter": "1-1 자연수의 혼합 계산",
+        "section": "1-1-2 덧셈, 뺄셈, 곱셈(나눗셈)이 섞여 있는 식"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-1-2:심화상",
+      "familyVersion": "2",
+      "seed": 2054673070,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9e32d2096cb742e2ec7604a41658f1c2f7ab37bc8afcdfee3c72d4086539e52b",
+      "candidateDigest": "d2bce98c2884f5e4d0eeeaa32207cf735d6d26246ae440232a3b28979c913860",
+      "proofDigest": "c45e1ca7997eaba3f188b3af1388d5290d8ec8d1d56b9c95a3cc29ea67005627",
+      "unit": {
+        "id": "8cdddb56-06c6-4e9c-afd4-485537e77021",
+        "grade": "초5",
+        "chapter": "1-2 약수와 배수",
+        "section": "1-2-2 약수와 배수의 관계"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-2-2:심화중",
+      "familyVersion": "1",
+      "seed": 1821276078,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-25f867e188e757455e776394dc2d9ec92b8daaf274ba216d71955ac55cde4d38",
+      "candidateDigest": "4ce6724967b770c5978534a8e082aa2d960fbca882ca628bc4039e7e2a1bcb11",
+      "proofDigest": "3b4a1c609949ead6a93ac9bf2b09156e0b027fca0e412213693bf1cc7e12b37b",
+      "unit": {
+        "id": "8cdddb56-06c6-4e9c-afd4-485537e77021",
+        "grade": "초5",
+        "chapter": "1-2 약수와 배수",
+        "section": "1-2-2 약수와 배수의 관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-2-2:심화상",
+      "familyVersion": "1",
+      "seed": 1375983028,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-edbebeaf65f0939a800f44381622047278d4c75d9952237307b20da798319e03",
+      "candidateDigest": "b50d739efd7acd2f74a18de365d540ee474e6edc99a3e830911c967d10a26bc5",
+      "proofDigest": "f743708bfa90320216f1cf8aa1c587736989c67562828f73c102ad6cd5592fa2",
+      "unit": {
+        "id": "a8d1657c-36c4-4e64-a4f2-17356710216d",
+        "grade": "초5",
+        "chapter": "1-2 약수와 배수",
+        "section": "1-2-3 공약수와 최대공약수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-2-3:심화중",
+      "familyVersion": "1",
+      "seed": 949047163,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a7ee2627ff4418fc608997c8db8d658bde3ea48741766f6d403e0df6374e8ed2",
+      "candidateDigest": "1222e8e158fd16f3bec51d0c0338eb75939242eabe9ceea111933ae20e7f35cd",
+      "proofDigest": "2e8c33ac711e3977930165f2712d75ccc971c743a44e46683eef03dbaafc5a8d",
+      "unit": {
+        "id": "a8d1657c-36c4-4e64-a4f2-17356710216d",
+        "grade": "초5",
+        "chapter": "1-2 약수와 배수",
+        "section": "1-2-3 공약수와 최대공약수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-2-3:심화상",
+      "familyVersion": "1",
+      "seed": 1880974782,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b63db9090adebe1d498e08fd95d0c5f2cc06a465750157cef6fbef5ae8bc9689",
+      "candidateDigest": "f316b82b6eaf63b0355b1507a2021cc8cef5ed01d1d1016818b045def4823a58",
+      "proofDigest": "d7f96d829bc2d50f46ed90ad518147817e566bca50298659f6f94efadefe8649",
+      "unit": {
+        "id": "2675f6f1-c1aa-4fca-bf47-a840f9028ff6",
+        "grade": "초5",
+        "chapter": "1-2 약수와 배수",
+        "section": "1-2-5 공배수와 최소공배수"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-2-5:심화중",
+      "familyVersion": "1",
+      "seed": 1221567530,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d49a7f61f2ac8778df06f9e452a6425316bcab38d18b4287a50efaf449af5274",
+      "candidateDigest": "801e1d6fb801b30ba8453c952e19d82dd02b133b90670c57671c9154c93df1a1",
+      "proofDigest": "a3b49d8b9f84d32999e413ed20f8c7bc2db3d9fce1b471df25272a0652ad86fc",
+      "unit": {
+        "id": "2675f6f1-c1aa-4fca-bf47-a840f9028ff6",
+        "grade": "초5",
+        "chapter": "1-2 약수와 배수",
+        "section": "1-2-5 공배수와 최소공배수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-2-5:심화상",
+      "familyVersion": "1",
+      "seed": 1153211619,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1d462904948c4457a01ce242bec540d6da8f7e79f4fa920130ab16a53eca6604",
+      "candidateDigest": "d6ff656d41ccf7744fb27bc880a5a3e23b9b7cfa4ea3ac05fe1645b5995e3936",
+      "proofDigest": "e3ef690c9ad6d65630eee88d6ab69ce4878e565ed88706a4e0a507b16da16ceb",
+      "unit": {
+        "id": "28b5f29c-c996-48c5-99bd-2f7fbcf03477",
+        "grade": "초5",
+        "chapter": "1-3 대응 관계",
+        "section": "1-3-1 두 양 사이의 대응 관계"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-3-1:심화상",
+      "familyVersion": "2",
+      "seed": 331919579,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-2e7717878382b6654405c7b4f62c1a2706c9fbb251b836d3f2c9514b75c22207",
+      "candidateDigest": "2baddaa411fad1f53447a7dfb1e8a191bcc50986114ac6cc739b883afa5c537f",
+      "proofDigest": "bbb10fdede67b55f4d8c86114e78d7a44a6c85764bc7562cfe94335169e187d6",
+      "unit": {
+        "id": "198af52d-541a-4462-bd19-1e55306afe27",
+        "grade": "초5",
+        "chapter": "1-3 대응 관계",
+        "section": "1-3-3 생활 속에서 대응 관계를 찾아 식으로 나타내기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-3-3:심화중",
+      "familyVersion": "2",
+      "seed": 798557194,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-0b318d9b9467f2478388d87f565b86209180f66aa0bc4bb965df13c7e4aab664",
+      "candidateDigest": "18c62a17d0e7a9c2d6cca5c5e1f74e562914c33476ccf1f2efebeca554fec5f1",
+      "proofDigest": "6a40dd8398015743d5f45483eca768d7579fabc5c76095cbe644cec55d70705b",
+      "unit": {
+        "id": "198af52d-541a-4462-bd19-1e55306afe27",
+        "grade": "초5",
+        "chapter": "1-3 대응 관계",
+        "section": "1-3-3 생활 속에서 대응 관계를 찾아 식으로 나타내기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-3-3:심화상",
+      "familyVersion": "2",
+      "seed": 1138802407,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-63d0015f4cacdfc9bf94e1c6a04377affde0ea86f10c635330be6c253104b358",
+      "candidateDigest": "e1bac259b0193572314b69eccfbb2f0afa2cea8483768ffa859b995b6d42914d",
+      "proofDigest": "ad450b4af3218242a03d526cf17dfce533f128e38cf8a33b476d78bcc7553761",
+      "unit": {
+        "id": "8fbbf9b0-a087-48f9-a8e7-dd75935aa968",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-1 크기가 같은 분수 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-4-1:심화중",
+      "familyVersion": "2",
+      "seed": 1146768141,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7eec6d926a7ff4342cb257c68af7ec8429283b939f62a974bcdc6683ba338b86",
+      "candidateDigest": "3fd2b7cea49dc3f050880a0d208d4f7ab1c9e49c6aa49f8769db510d18b38ef3",
+      "proofDigest": "0dd86be4209a2d1b5f46a7bda319623512a7ffa0e7f8183c57bc2dd65a51dbef",
+      "unit": {
+        "id": "8fbbf9b0-a087-48f9-a8e7-dd75935aa968",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-1 크기가 같은 분수 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-4-1:심화상",
+      "familyVersion": "2",
+      "seed": 1015484997,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-980bc56b4ad69a27d8478d0a5adf5d84b7427a0bbbdc313f425e5a83756cf1bb",
+      "candidateDigest": "dd800cab4670677c33671d70aa086410c8add31159030205125d8b456ab523da",
+      "proofDigest": "eb05d536ba9564ed80b309a1eb4d248a4e65dfceaf41aa01ace7abfb2eabad3f",
+      "unit": {
+        "id": "1ddabe93-3f0c-48fd-a149-9001a54b6674",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-2 분수를 간단하게 나타내기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-4-2:심화상",
+      "familyVersion": "2",
+      "seed": 2116104041,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-2d39a2b9a55cda6271dd365fe96fb64344ae010e9f03f9a02a238d75fb670f79",
+      "candidateDigest": "97b10487796b0a4eee2bad35849a1aacabc675036d8ad2430dbd8c07c8a0698e",
+      "proofDigest": "ca0f6395d46a5ed118077a47b28ebbc4c9f2add727c3ba142029c8bcac965f8f",
+      "unit": {
+        "id": "1a7213ff-8f6d-43be-874f-81e9c3220862",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-4 분수의 크기 비교"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-4-4:심화중",
+      "familyVersion": "2",
+      "seed": 529101425,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6d1ea1afaf2f7f9c22b4a107173c07543d1e3aea169f5351ddda00282ec4480a",
+      "candidateDigest": "be1a2ec8df3978ae8387b4ea2f3257e116ffd34e62b449df6b6f5988ba45a662",
+      "proofDigest": "02b9938d5fb2198a9f2f6242f0cac039d0c4c40cdcb7ad99b4421ea82a7cc601",
+      "unit": {
+        "id": "1a7213ff-8f6d-43be-874f-81e9c3220862",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-4 분수의 크기 비교"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-4-4:심화상",
+      "familyVersion": "2",
+      "seed": 1879365615,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-883e4509869616a967f4707fc57a6c54aa68c3a88d3a70800b45f0edd53b6791",
+      "candidateDigest": "e3204d2d2ec8ceb23b68d254c6199eafde0f3fb04d18f4f42981c1b071a4f6a7",
+      "proofDigest": "3d632987b028f9cb777d35232e81e7821eb344c53898ea3cb397528170bb5a9b",
+      "unit": {
+        "id": "502cdf7f-31d8-45d8-9b62-766d1d212bfd",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-5 분수와 소수의 크기 비교"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-4-5:심화중",
+      "familyVersion": "2",
+      "seed": 1822695903,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1df7c51ec41f6d05cca3651444fb263524344a9621d7da8bbc03cf10598d604e",
+      "candidateDigest": "7cd5e6dee8fa87eac4ac889fef8217f7631271b4e9199fac05dc19393096d712",
+      "proofDigest": "2d42c438f75d377ad0d16183ef46e8bc61a899c9d1daaea051c991b42bce4117",
+      "unit": {
+        "id": "502cdf7f-31d8-45d8-9b62-766d1d212bfd",
+        "grade": "초5",
+        "chapter": "1-4 약분과 통분",
+        "section": "1-4-5 분수와 소수의 크기 비교"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-4-5:심화상",
+      "familyVersion": "2",
+      "seed": 1908514651,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-4b657f340a4e130d38e8581e8109e0acb5784046e91b73eb534148a33668fb02",
+      "candidateDigest": "199e7100d96a6a8fca7664d9b38af31034708e8f7df1c80c64378fbb76833113",
+      "proofDigest": "1c86500a84f8e78efa8e69816dac23162cf48aa1b6f2587f80ec7c1a36fb49d9",
+      "unit": {
+        "id": "4b79f028-95cc-4ad7-8db4-1e51debd6df8",
+        "grade": "초5",
+        "chapter": "1-5 분수의 덧셈과 뺄셈",
+        "section": "1-5-1 진분수의 덧셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-5-1:심화상",
+      "familyVersion": "2",
+      "seed": 1045960439,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a845e850ab5aaaaa3110a4e64f47136760f002f8675b1444060a3235897c43b4",
+      "candidateDigest": "362dc1a91132fdc30067a07d0a311fc27e23f9d4bce1720776dec56cd43194bb",
+      "proofDigest": "f3af44fecf54e321e402f6e9df2c46b2b3802ac0908c1c729f3bfc6c5bd4d867",
+      "unit": {
+        "id": "8ab36c36-59e7-4b91-99e8-bfa42de5e846",
+        "grade": "초5",
+        "chapter": "1-5 분수의 덧셈과 뺄셈",
+        "section": "1-5-2 대분수의 덧셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-5-2:심화중",
+      "familyVersion": "2",
+      "seed": 1780051047,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d57874d0458b2920ffd562d2b2060e70ebf5a39496b8bd15970b72f531292d8e",
+      "candidateDigest": "bcfeb7d4d455b0c170395f7fab69baaf7d7690efdaeb56def04504264ae8d19e",
+      "proofDigest": "3619f748c9839770856087cee584f83fb16159865d54533b5224a99021a17e5f",
+      "unit": {
+        "id": "8ab36c36-59e7-4b91-99e8-bfa42de5e846",
+        "grade": "초5",
+        "chapter": "1-5 분수의 덧셈과 뺄셈",
+        "section": "1-5-2 대분수의 덧셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-5-2:심화상",
+      "familyVersion": "2",
+      "seed": 2111429229,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-84995f430dee3aff472bc276c9757838b76c934f1851e728f7bb6e3bd15e0dae",
+      "candidateDigest": "e3e7e6db8171416cadab354d1592bf956cb4548f4b0f67b67e9564f6748f1094",
+      "proofDigest": "a5a45f368ddd0fcdcae61c2955349abc954ec2293b8163a8abc3a947c3077300",
+      "unit": {
+        "id": "dfdafc07-462e-4659-8191-f33cb4f54467",
+        "grade": "초5",
+        "chapter": "1-6 다각형의 둘레와 넓이",
+        "section": "1-6-2 1cm², 직사각형과 정사각형의 넓이"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-6-2:심화중",
+      "familyVersion": "2",
+      "seed": 1408994641,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e6c5102fa206f9af83ad8dd68df420eeee1c9eadc1792bad45927bb57e95d455",
+      "candidateDigest": "cad8b3537e6d0ccd021e87d5831ea58cbe7ad531fff0008817828f65231fcf4c",
+      "proofDigest": "043e776f33e470e71391f23374d5bbef63c856807d23a40397419c61d5d6824e",
+      "unit": {
+        "id": "3097e1ea-4ac7-4135-942d-8bc5a37e70a2",
+        "grade": "초5",
+        "chapter": "1-6 다각형의 둘레와 넓이",
+        "section": "1-6-3 1cm²보다 더 큰 넓이의 단위"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:1-6-3:심화중",
+      "familyVersion": "2",
+      "seed": 1613500869,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e64925837d653e6a94be85085097fa089ef1061713a4399f331d10c5ecefc4ce",
+      "candidateDigest": "954cf0afc90fc4b8f3a2cdba8947b5d89090e38577cc8c4ac7c1d64414442a3c",
+      "proofDigest": "daea7c540478151ab06cbae2d4aa27f1d15628d44abdc8485ab0aabca55051b9",
+      "unit": {
+        "id": "3097e1ea-4ac7-4135-942d-8bc5a37e70a2",
+        "grade": "초5",
+        "chapter": "1-6 다각형의 둘레와 넓이",
+        "section": "1-6-3 1cm²보다 더 큰 넓이의 단위"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:1-6-3:심화상",
+      "familyVersion": "2",
+      "seed": 519789726,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-fc8e5fa5500deac8e4a54d891ec6a6bc9a4d5900de67e691324af4a049157c23",
+      "candidateDigest": "c780076796ad2120357651ffdcbb42e5a570eec89c071eb4249e6d7432398fd5",
+      "proofDigest": "54f336ff7f030e3cee03a2e976d463b31eaead1ad5a300bcf5d673f4e0bf3df5",
+      "unit": {
+        "id": "d32b3290-b45a-4945-ab3e-7797fba24935",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-1 이상과 이하 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-1-1:심화상",
+      "familyVersion": "2",
+      "seed": 1488548705,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ed87393c5fada2fd6b6e8ad493368570799b5ebd6c997d1591bd4f1121537ce0",
+      "candidateDigest": "de22ae0b2a925b5cd1f824100ef52f4628b706fc849d7b803bb0366092ff158e",
+      "proofDigest": "bc4b3ae9c3d4e758bad9f7fbb7c75b0065e8c77cc4aab075b0d6b3168349e874",
+      "unit": {
+        "id": "ca9bdd29-8cf2-4c5e-8b51-8870b0a7d9f2",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-2 초과와 미만 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-1-2:심화중",
+      "familyVersion": "2",
+      "seed": 1156608057,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-48d3360ceaaa7a04ef8aa5bf32ff430cda9c40183459b9bc78a28c409da20740",
+      "candidateDigest": "cee383353486e27957877b655fe7cec9c2031cd0faa41cd7b4bbe619e635da7b",
+      "proofDigest": "00e8344820f395aa0e93643c70c13b20ddf84ae073b997500fd5ef98a441ed66",
+      "unit": {
+        "id": "ca9bdd29-8cf2-4c5e-8b51-8870b0a7d9f2",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-2 초과와 미만 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-1-2:심화상",
+      "familyVersion": "2",
+      "seed": 1347092062,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-3eabd6228cf85a2daeee213df534660f06c2f6544e44dd181d2f8310767ae166",
+      "candidateDigest": "38c5226334358b3a1360003afc0d457b1d4009a2dd5d515a97ffca2c01254685",
+      "proofDigest": "4ed090109451937e9c12213b62bffeebef46a25ae0b1ad96db74e660f25ca155",
+      "unit": {
+        "id": "529d0cfe-db6c-418b-b9d5-bf5bc177f331",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-3 수의 범위를 알고 문제 해결하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-1-3:심화중",
+      "familyVersion": "2",
+      "seed": 1147121339,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-93f27c05c038eaf1e1a0503e41cad2af13589c03e112db119f79ed403a504904",
+      "candidateDigest": "170e678bd43b0442ae243359511fbcd247104a6a3a8b60c6b3d2bc87c34f031e",
+      "proofDigest": "7c7bb5a45a72c5d9ddef20b7e29ffbe60be0b2b2073c36c57c983f7b4fb1cd61",
+      "unit": {
+        "id": "529d0cfe-db6c-418b-b9d5-bf5bc177f331",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-3 수의 범위를 알고 문제 해결하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-1-3:심화상",
+      "familyVersion": "2",
+      "seed": 682267942,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d4c79e72b38106dcd22f8c1357b0abda0fffbd94651f4866a92e4b7b7064a62e",
+      "candidateDigest": "234eeb67100e8924c3fb63834a37e46ee36ebc9b74f1e4393790a37731b56c35",
+      "proofDigest": "6bf8075b9c3d432a84d1ee7a667ecbf2d2aca85b24ca93eac7932d434e8d1af5",
+      "unit": {
+        "id": "1f3c89f5-2b6e-4b4b-b437-db2119d152c4",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-5 버림 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-1-5:심화중",
+      "familyVersion": "2",
+      "seed": 11535883,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-21f9b27a00b7f9e0d0dfe26e67adc6ed59ce31d66d0fc8c220c7d62a337a5295",
+      "candidateDigest": "255e6bafc8222cfbb931954312417d3065c8214ccb3641304eca3c2ead68c9e9",
+      "proofDigest": "1c9684c6b5075b56e021a9d7102436fceb42bac35c944255e46c1744834bccd2",
+      "unit": {
+        "id": "1f3c89f5-2b6e-4b4b-b437-db2119d152c4",
+        "grade": "초5",
+        "chapter": "2-1 수의 범위와 어림하기",
+        "section": "2-1-5 버림 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-1-5:심화상",
+      "familyVersion": "2",
+      "seed": 1902218968,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1d1c4f49b59bed020a5c36a37bef0fc03fcd10ff4e85ed672b6040369bceef15",
+      "candidateDigest": "0e761d999f0043a252584e2ead79794775b597f299dae610e309e960ba24a45b",
+      "proofDigest": "529b7e09ab166eb8800799ea8f61e2ec90e5656942c24c75839380b5d630e85c",
+      "unit": {
+        "id": "d583be25-29e8-42a7-8e03-d7708247f452",
+        "grade": "초5",
+        "chapter": "2-2 분수의 곱셈",
+        "section": "2-2-1 (분수)×(자연수)의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-2-1:심화상",
+      "familyVersion": "2",
+      "seed": 575085976,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1d3e5cd42a5eae7e63f46e64eb8df8a9922c74f2e6d8d23a35d60eef2d276e47",
+      "candidateDigest": "a608f4bc4130c261b9e65e561b28d2de86cf78b5b1e41f414bbe10b510a66867",
+      "proofDigest": "ae0e33c463225907a31304532a0856cb28769facb4abc1106546fe0943e980bc",
+      "unit": {
+        "id": "f11aa5be-eed8-4129-af1a-35cd6beedfd0",
+        "grade": "초5",
+        "chapter": "2-2 분수의 곱셈",
+        "section": "2-2-2 (자연수)×(분수)의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-2-2:심화상",
+      "familyVersion": "2",
+      "seed": 417625846,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-0a51d02d21385da46aef6d12ebc26b0b0350d9012d3c9d1ec3e049b409441c80",
+      "candidateDigest": "c4979368e450214b5702251e243693c5c8865ab8658b522b5ba163bee5aef824",
+      "proofDigest": "806f07c210dc67837e979fbc87d54df418b5a50faf6e4b7a31f124ca1b0152ce",
+      "unit": {
+        "id": "55cf7dac-2236-413a-ab03-2ce689d3f46a",
+        "grade": "초5",
+        "chapter": "2-2 분수의 곱셈",
+        "section": "2-2-4 여러 가지 분수의 곱셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-2-4:심화상",
+      "familyVersion": "2",
+      "seed": 1295936346,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e68201de2306a23909ef2dd49dc57bc3168d64193b5ac04df458063deeba6b7e",
+      "candidateDigest": "c54b5810b0c28bab1223a3fb66ca4ee3f6203369a7ea4e6b6e252867e20a2ac1",
+      "proofDigest": "ec6c5dd4032e0bd3a06a5540d394b71097c8c4d778aa48495e9768f83838f001",
+      "unit": {
+        "id": "aa3fd4ea-6ff4-4db8-af72-ad78f1782c75",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-1 도형의 합동 알아보기"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초5:2-3-1:심화하",
+      "familyVersion": "2",
+      "seed": 1909022660,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-982bb0f3201bd5a0783b85a2ee1ade508e569d83252d16342301999fc2dfe3d6",
+      "candidateDigest": "952bbfc6f8de84eedf43a31e363edcb2045d325767d7921d8242c54ad073891a",
+      "proofDigest": "b3f200be836f128157c75ed2447da54518364857a288bd8816112ca8a9b61aca",
+      "unit": {
+        "id": "aa3fd4ea-6ff4-4db8-af72-ad78f1782c75",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-1 도형의 합동 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-3-1:심화중",
+      "familyVersion": "2",
+      "seed": 1725027043,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-58bd545128463b4f9396153043b905f95b828350d877d5a74009622b8546380b",
+      "candidateDigest": "2b6f13837eb70a18e9fed55fb90f8c919a3e7535754424d39f8a5d95b3ae04bb",
+      "proofDigest": "ec6c5dd4032e0bd3a06a5540d394b71097c8c4d778aa48495e9768f83838f001",
+      "unit": {
+        "id": "aa3fd4ea-6ff4-4db8-af72-ad78f1782c75",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-1 도형의 합동 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-3-1:심화상",
+      "familyVersion": "2",
+      "seed": 1150780873,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-128597af6b9cb4b69ac4a4a5c2b3469cf94165e1b0160b8f03a263b8fe32f9b0",
+      "candidateDigest": "fb26663a9e210b1ca38b1c4c383e2ec75582ea5aa36cfafc2a716cf26065ebb2",
+      "proofDigest": "2c8f75bdec6b1f7276a12842235ea7d26bedb974f109cd031c0edbcb0768696e",
+      "unit": {
+        "id": "f1fc063c-75c8-4c34-b864-5a0f480d82a6",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-2 합동인 도형의 성질 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-3-2:심화중",
+      "familyVersion": "2",
+      "seed": 2019123890,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-37772413d0ea63a3c106ad4d8383460db1aaa643c99a6015e7c35389b0babac1",
+      "candidateDigest": "c3b849f51694b969f7871ba2c4dd78d27854b2de767cf9598fc726a1fbc66567",
+      "proofDigest": "868431b1b67faa7f05d37562be489b9aa3d0a64732e97db95ffd124f2410ab2b",
+      "unit": {
+        "id": "f1fc063c-75c8-4c34-b864-5a0f480d82a6",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-2 합동인 도형의 성질 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-3-2:심화상",
+      "familyVersion": "2",
+      "seed": 423827183,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9784b2d56b1cb9eb38c902ca48e6024f3c7e97ff16639a203e399e5669744d4b",
+      "candidateDigest": "ba7bfa2fbe005e980a7c110802733558619605ad8c8d52f8c11c579687b4aef9",
+      "proofDigest": "d8904fc9411d4b90481abd5e9698cfaddc49e6b901a8f8fd0ab7508b243dc4d1",
+      "unit": {
+        "id": "dc4ca06a-b6dd-4ed2-8477-2383c7516463",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-3 선대칭도형과 그 성질 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-3-3:심화중",
+      "familyVersion": "2",
+      "seed": 1111218295,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-2070082102bae4f304bee0fb62d45034194f9f29efc28bac85b8a3af1716036f",
+      "candidateDigest": "40eab6e4a86cf8d2406d064db5a9859510dda08f1f9d0eb25cc8b74cb447d6df",
+      "proofDigest": "fa4425f5cef6da8dece3f90e6b1e89557d9f21ed02cec1df752c63d1a0040602",
+      "unit": {
+        "id": "dc4ca06a-b6dd-4ed2-8477-2383c7516463",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-3 선대칭도형과 그 성질 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-3-3:심화상",
+      "familyVersion": "2",
+      "seed": 1907115241,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f41ffd2f0647a8b121627b00aba14049a3d30478e0bfdc29e4f7939cee90051d",
+      "candidateDigest": "a2558120004b9533cad920ac4c8bbc343a5ef56aa0f343686d75fbf3736099f8",
+      "proofDigest": "c9899283117e8b8600d38a7f2d91b888b3b879160ec3c1f48e2456d96ef0cfc4",
+      "unit": {
+        "id": "86516ee7-e8e2-4f22-8d93-23f02e81a65d",
+        "grade": "초5",
+        "chapter": "2-3 합동과 대칭",
+        "section": "2-3-4 점대칭도형과 그 성질 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-3-4:심화상",
+      "familyVersion": "2",
+      "seed": 485584201,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5eca9eaf85bb503b54f0b938dfa52d5a76b133c4bfe7dcc0a64590ace130e296",
+      "candidateDigest": "0c05d34037aea605a56d2900aef81c541eab0b943916e1afb58e5e85b49fe49e",
+      "proofDigest": "9279763b524d1d477c127e8a2c28a0dc65b0c7affca523412f84e2bdfa256bba",
+      "unit": {
+        "id": "1274505c-a93d-42ae-abf8-ceca36fc5d39",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-1 직사각형 6개로 둘러싸인 도형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-5-1:심화중",
+      "familyVersion": "2",
+      "seed": 515020433,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-dc8447ed03799f858603c6166d4f1905ddc0de72e045f1249e977fe8f9a3f62f",
+      "candidateDigest": "2a6db6dba2b1260f769f9c33d89ba8e3d463243ac446dc14011868ec18c8a0b7",
+      "proofDigest": "cf1762135aaed774e3e0511c8f29b0204c86bc105b4a9634b4a6b4df62479264",
+      "unit": {
+        "id": "1274505c-a93d-42ae-abf8-ceca36fc5d39",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-1 직사각형 6개로 둘러싸인 도형"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-5-1:심화상",
+      "familyVersion": "2",
+      "seed": 1243195008,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-978e5765e19a9c7561ab27748e7462962f8144b95ce52c61a9e3a988b08df532",
+      "candidateDigest": "e3d1e3a3a86ed7074922d8424722e57d0fcd9a88a6269fcd900866a39a3dfa27",
+      "proofDigest": "6727608816608e0f85d58a281acbcf55444ed86b489399a13323ed6fd863cc9a",
+      "unit": {
+        "id": "25942506-e2d4-4e2b-9c94-ff43ea1edb05",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-2 정사각형 6개로 둘러싸인 도형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-5-2:심화중",
+      "familyVersion": "2",
+      "seed": 855998252,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c304d06b7349f58160d0ebbd77bd84297a6ff9069ee09a153cf564248e52cee5",
+      "candidateDigest": "b4dd0c128d1c5bb9979afdba22d8fbdd632d3e4502143e7d3743529de390c67a",
+      "proofDigest": "eed5743e1285bc928aadc4269003bda28874c93627e205a9079eec8ab0b28fd4",
+      "unit": {
+        "id": "25942506-e2d4-4e2b-9c94-ff43ea1edb05",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-2 정사각형 6개로 둘러싸인 도형"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-5-2:심화상",
+      "familyVersion": "2",
+      "seed": 95493554,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e1c96dea235f826db5aceec020eb4a17b39b4f9a1732e53f624b28673ca0ea8e",
+      "candidateDigest": "7a91f363dcd233579c32d71ba13d8515a59ed639aa6a83a0cd9a8f4920f764b0",
+      "proofDigest": "7ea26304b2444704aee5de68e7a771429d4376f6676d9080c5e27b3cd8e731a3",
+      "unit": {
+        "id": "9a07affd-e0e4-4ecb-9ff6-d594140eb182",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-3 직육면체의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-5-3:심화상",
+      "familyVersion": "2",
+      "seed": 968158389,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5c9091db1036d289a54157099a2843d933648e15bb5090fc1088bdb0551643fa",
+      "candidateDigest": "33d349ced977435990051bac09d72feeedffc3bf7f407517b113dc4db3f80be2",
+      "proofDigest": "589dba1d3fc3d079001234a83b668de7fedee0d2a66d75071eb2b6e5238af826",
+      "unit": {
+        "id": "fe939e87-9e9b-4c87-838a-a24e48650974",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-4 직육면체의 겨냥도"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-5-4:심화상",
+      "familyVersion": "2",
+      "seed": 1908025185,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-537eb5485ef692cae3c5610eb7d165664a9e9f2ca946d63bb25dc86fcc815267",
+      "candidateDigest": "fdf75cf2df1bf3ca231012e14db1b3407b4b470cff448392ebfa8e2af0e2893b",
+      "proofDigest": "e475ddcd83009a59e5824af22fa88314a6c967b62c4b10601a973ff44e31cf7f",
+      "unit": {
+        "id": "89b14126-de63-4a64-a7f4-93bffee57833",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-5 정육면체의 전개도"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-5-5:심화중",
+      "familyVersion": "2",
+      "seed": 725714118,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-721bda20c9fbaa84c439d262ec458036eef22c6d848f1024b1c43f3c3f37439e",
+      "candidateDigest": "440160e3f4a41ce6b6b98193783f65dc2d089de7fbc95915ce39affc9da5a04d",
+      "proofDigest": "9fc8cf101102c9a7b2b8fd3a1211daaadca76321754d8855b9ea76000c6f0d4f",
+      "unit": {
+        "id": "89b14126-de63-4a64-a7f4-93bffee57833",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-5 정육면체의 전개도"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-5-5:심화상",
+      "familyVersion": "2",
+      "seed": 971566641,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ac820637c3e36e64587100dd23b9a639005f131ac26eb1d2110f0c8491b3bf57",
+      "candidateDigest": "600f13a7bee31d0a9d851adf010b28ca1c2876a0a010cf0597269a808c0032b5",
+      "proofDigest": "323061db5680f4ce7d09dd0ff6c60343cac1dc79e3d275806b206a3f08e393ab",
+      "unit": {
+        "id": "eaf7a7f5-5cd1-4fca-baf4-159394f5dc68",
+        "grade": "초5",
+        "chapter": "2-5 직육면체",
+        "section": "2-5-6 직육면체의 전개도"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초5:2-5-6:심화중",
+      "familyVersion": "2",
+      "seed": 438291849,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7341807c7b68fed4770c56a83dbc10f7c0ca022ec4ffb150157fda3e167dac01",
+      "candidateDigest": "5c1c97a4d9b09c5aad2983d7e1bca240637537074452580284660e7942dac12b",
+      "proofDigest": "a67047fabee1462a1070b01900e20b13ce4d4d3d6ec2200238a99bc83d250e9c",
+      "unit": {
+        "id": "2ac0f2e2-d6fd-4428-98f2-b4b73c48e99b",
+        "grade": "초5",
+        "chapter": "2-6 평균과 가능성",
+        "section": "2-6-1 평균 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-6-1:심화상",
+      "familyVersion": "2",
+      "seed": 367620313,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-08bdf473e6dcedf70e1070deb900b5433793afd50839b204b897db5ebfccebc0",
+      "candidateDigest": "34907bd636b16d76af51575261c75ebfc048f0ef2fa41bcbe8a524a7c5236477",
+      "proofDigest": "862c7d726a447486c7a20ce5a8162e5b2f5c84387e2a826264c8b8f33e889823",
+      "unit": {
+        "id": "6f7a3919-bc68-471b-9259-77cb16fbeaf7",
+        "grade": "초5",
+        "chapter": "2-6 평균과 가능성",
+        "section": "2-6-2 평균을 이용하여 문제해결하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초5:2-6-2:심화상",
+      "familyVersion": "2",
+      "seed": 1166293908,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "13352285dbf569d1edca4fbdb1e9eb540c360af2b0d40f50ebfc184fe8f61663"
+}

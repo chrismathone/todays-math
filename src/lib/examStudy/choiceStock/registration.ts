@@ -5,6 +5,7 @@ import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import {
   choiceStockLessonGrade,
+  isReviewedElementaryChoice,
   type ChoiceStockRecipe,
 } from "@/contracts/choiceStockAdoption.contract";
 import { problemCreateRequestSchema } from "@/contracts/problem.contract";
@@ -121,6 +122,25 @@ export function proveRegistration(
   if (!lessons.has(lesson(row))) throw Error("UNKNOWN_CURRICULUM_LESSON");
   const original = registered.get(row.familyKey);
   const native = replay(original, row, false);
+  if (
+    row.grade === "초5" &&
+    (!native ||
+      !original ||
+      original.id !== row.familyKey ||
+      original.source !== "authored" ||
+      original.formats.length !== 1 ||
+      original.formats[0] !== "객관식" ||
+      original.difficulties.length !== 1 ||
+      original.difficulties[0] !== row.tier ||
+      original.unitSections.length !== 1 ||
+      !isReviewedElementaryChoice({
+        grade: row.grade,
+        section: row.lesson,
+        difficulty: row.tier,
+        familyKey: row.familyKey,
+      }))
+  )
+    throw Error("G5_NATIVE_CHOICE_REQUIRED");
   const author = authored.get(row.familyKey);
   const extended = original && extendStockLegacy(original);
   const family = native ? original : (author ?? extended);

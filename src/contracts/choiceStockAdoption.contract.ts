@@ -10,7 +10,34 @@ const selection = z.strictObject({
   candidateDigest: digest,
   proofDigest: digest,
 });
-export const choiceStockLessonGrade = z.enum(["초6", "중1", "중2", "중3"]);
+export const choiceStockLessonGrade = z.enum([
+  "초5",
+  "초6",
+  "중1",
+  "중2",
+  "중3",
+]);
+
+export function isReviewedElementaryChoice({
+  grade,
+  section,
+  difficulty,
+  familyKey,
+}: {
+  grade: "초5" | "초6";
+  section: string;
+  difficulty: string;
+  familyKey: string;
+}) {
+  const lessonCode = section.split(" ", 1)[0];
+  return (
+    (difficulty === "심화중" ||
+      difficulty === "심화상" ||
+      (grade === "초5" && lessonCode === "2-3-1" && difficulty === "심화하")) &&
+    /^\d-\d-\d+$/.test(lessonCode) &&
+    familyKey === `mcq:${grade}:${lessonCode}:${difficulty}`
+  );
+}
 
 export const choiceStockAdoptionRequestSchema = z.strictObject({
   manifestDigest: digest,
@@ -46,13 +73,15 @@ const recipe = selection
     ]),
   })
   .refine(({ unit, familyKey, difficulty, origin }) => {
-    if (unit.grade !== "초6") return true;
-    const lessonCode = unit.section.split(" ", 1)[0];
+    if (unit.grade !== "초5" && unit.grade !== "초6") return true;
     return (
       origin === "registered-replay" &&
-      (difficulty === "심화중" || difficulty === "심화상") &&
-      /^\d-\d-\d+$/.test(lessonCode) &&
-      familyKey === `mcq:초6:${lessonCode}:${difficulty}`
+      isReviewedElementaryChoice({
+        ...unit,
+        grade: unit.grade,
+        difficulty,
+        familyKey,
+      })
     );
   });
 
