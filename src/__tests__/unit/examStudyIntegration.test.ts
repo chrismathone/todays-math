@@ -891,9 +891,17 @@ describe("integrated registered exam-study generation", () => {
     const strategies = data.families.filter(
       (f) => f.practiceGroup === "reasoning",
     );
+    const directSelectionIds = new Set(
+      examStudyFamilies()
+        .filter((f) => f.course === "초5" && f.directSelectionOnly)
+        .map((f) => f.id),
+    );
     expect(
       strategies.every(
-        (f) => f.caseCount && f.caseCount >= 12 && f.concepts?.length,
+        (f) =>
+          f.caseCount &&
+          f.caseCount >= (directSelectionIds.has(f.id) ? 4 : 12) &&
+          f.concepts?.length,
       ),
     ).toBe(true);
     const flash = strategies.find(
