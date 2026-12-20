@@ -37,3 +37,4 @@ export { g6HighLessons } from "./lessons/g6High";
 export { g6StandardLessons } from "./lessons/g6Standard";
 export { g6Reinforce20261221Chapter11Families } from "./g6Reinforce20261221Chapter11";
 export { g6Reinforce20261221Chapter12Families } from "./g6Reinforce20261221Chapter12";
+export { g6Reinforce20261221Chapter21Families } from "./g6Reinforce20261221Chapter21";
