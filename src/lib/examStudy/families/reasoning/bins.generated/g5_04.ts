@@ -5,6 +5,8 @@ export { g5GeometryLessons } from "../lessons/g5Geometry";
 export { g5Reinforce20261221Chapter14Families } from "../g5Reinforce20261221Chapter14/index";
 // prettier-ignore
 export { g5Reinforce20261221Chapter15Families } from "../g5Reinforce20261221Chapter15/index";
+// prettier-ignore
+export { g5Reinforce20261221Chapter16Families } from "../g5Reinforce20261221Chapter16/index";
 export { g5SolidDataLessons } from "../lessons/g5SolidData";
 export { g5ContrastLessons } from "../lessons/g5Contrast";
 export { g5StandardLessons } from "../lessons/g5Standard";

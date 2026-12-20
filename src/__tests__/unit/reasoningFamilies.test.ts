@@ -10,6 +10,7 @@ import { stableStringify, contentDigest } from "@/lib/examStudy/identity";
 import { validateStudyFamilies } from "@/lib/examStudy/registry";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { g5Reinforce20261221Chapter11Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter11";
+import { g5Reinforce20261221Chapter16Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter16";
 import {
   reasoningAuthors,
   REASONING_STUDY_FAMILIES,
@@ -47,8 +48,11 @@ const singleQuestionStock = new Set(
     ...m3DecemberTwelfthStockFamilies,
   ].map(({ id }) => id),
 );
-const g5MixedCalculationStock = new Set(
-  g5Reinforce20261221Chapter11Families.map(({ id }) => id),
+const fourEditionStock = new Set(
+  [
+    ...g5Reinforce20261221Chapter11Families,
+    ...g5Reinforce20261221Chapter16Families,
+  ].map(({ id }) => id),
 );
 
 function checkTypesetting(text: string) {
@@ -92,7 +96,7 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
         expect(author.cases, author.id).toHaveLength(1);
         continue;
       }
-      if (g5MixedCalculationStock.has(author.id)) {
+      if (fourEditionStock.has(author.id)) {
         expect(author.directSelectionOnly, author.id).toBe(true);
         expect(author.cases, author.id).toHaveLength(4);
         expect(new Set(author.cases.map((c) => c.answer)).size).toBe(4);
