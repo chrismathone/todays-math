@@ -145,13 +145,16 @@ function writeTower(
             [d, b],
             [a, c],
           ];
+    const frontHeights = front.map((h, i) => Math.max(h, back[i]));
+    const sideHeights = [Math.max(...front), Math.max(...back)];
+    const sideFaces = [...frontHeights, ...sideHeights].join("+");
     const check =
       clue === "known"
         ? `$${height}$층 기둥도 있다.`
         : clue === "span"
           ? `가장 높은 기둥과 가장 낮은 기둥의 차이도 $${d}-${a}=${height}$층이다.`
           : `가운데 두 높이의 차이도 $${c}-${b}=${height}$층이다.`;
-    return `왼쪽부터 앞줄 ${tuples([front])}, 뒷줄 ${tuples([back])} 순으로 쌓으면 위에서 찾은 대로 $${painted}$개가 칠해진다. 쌓기나무는 $${heights.join("+")}=${total}$개이고 ${check}`;
+    return `왼쪽부터 앞줄 ${tuples([front])}, 뒷줄 ${tuples([back])} 순으로 쌓는다. 앞에서 본 높이는 왼쪽부터 $${frontHeights[0]}$층, $${frontHeights[1]}$층이고, 옆에서 본 높이는 앞줄부터 $${sideHeights[0]}$층, $${sideHeights[1]}$층이다. 반대쪽에서 본 높이는 순서만 달라지므로 윗면 네 개와 네 방향의 옆면을 더하면 $4+2\\times(${sideFaces})=${painted}$개이다. 쌓기나무는 $${heights.join("+")}=${total}$개이고 ${check}`;
   });
   return {
     parameters: { total, [clue]: height, painted },
@@ -166,6 +169,7 @@ function writeTower(
       "두 번째로 낮은 기둥의 높이까지는 한 층에 세 개 이상이 있다. 그 위부터 세 번째 높이까지는 높은 두 기둥만 남고, 그보다 위는 한 기둥뿐이다. 두 개씩 있는 층에는 매번 같은 두 기둥만 남으므로 두 기둥이 이웃하는지 대각선에 있는지도 층마다 같다.",
       "각 높이 묶음에서 한 층에 세 개 이상, 두 개, 한 개가 있는 층수를 차례로 구한다. 이웃한 경우의 면 수에 두 개씩 놓인 층마다 두 면을 더하면 대각선인 경우의 면 수가 된다.",
       ...trials.map((t) => t.detail),
+      "맞는 배치를 앞과 옆에서 보아 면 수를 검산한다. 앞에서 보면 앞뒤 두 기둥 중 높은 쪽까지 보이고, 옆에서 보면 같은 줄의 두 기둥 중 높은 쪽까지 보인다. 한 방향에서 그쪽을 향한 칠한 옆면은 보이는 작은 정사각형 수와 같다.",
       ...confirm,
       `어느 자리에 놓아도 높은 두 기둥은 이웃하거나 대각선에 있다. 모든 높이 묶음에 대해 두 배치를 확인했으므로 가능한 높이는 ${answer}뿐이다.`,
     ],
