@@ -57,6 +57,7 @@ import { m1WrittenPhase2ThirteenthPlaneTargets } from "./m1WrittenPhase2Thirteen
 import { m1WrittenPhase2ThirteenthSolidsTargets } from "./m1WrittenPhase2ThirteenthSolids/targets";
 import { m1ClaudeSubscriptionReinforce20261218Targets } from "./m1ClaudeSubscriptionReinforce20261218/targets";
 import { g6Reinforce20261221Chapter11Targets } from "./g6Reinforce20261221Chapter11/targets";
+import { g6Reinforce20261221Chapter22Targets } from "./g6Reinforce20261221Chapter22/targets";
 import { m1WrittenPhase2FourteenthTargets } from "./m1WrittenPhase2Fourteenth/targets";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
@@ -1287,6 +1288,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2ThirteenthSolidsTargets,
     ...m1ClaudeSubscriptionReinforce20261218Targets,
     ...g6Reinforce20261221Chapter11Targets,
+    ...g6Reinforce20261221Chapter22Targets,
     ...m1WrittenPhase2FourteenthTargets,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
