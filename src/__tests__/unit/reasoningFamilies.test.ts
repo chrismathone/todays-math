@@ -9,6 +9,7 @@ import { verifyDraft } from "@/lib/examStudy/evidence";
 import { stableStringify, contentDigest } from "@/lib/examStudy/identity";
 import { validateStudyFamilies } from "@/lib/examStudy/registry";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { g5Reinforce20261221Chapter11Families } from "@/lib/examStudy/families/reasoning/g5Reinforce20261221Chapter11";
 import {
   reasoningAuthors,
   REASONING_STUDY_FAMILIES,
@@ -45,6 +46,9 @@ const singleQuestionStock = new Set(
     ...m3DecemberEleventhStockFamilies,
     ...m3DecemberTwelfthStockFamilies,
   ].map(({ id }) => id),
+);
+const g5MixedCalculationStock = new Set(
+  g5Reinforce20261221Chapter11Families.map(({ id }) => id),
 );
 
 function checkTypesetting(text: string) {
@@ -86,6 +90,12 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
       }
       if (singleQuestionStock.has(author.id)) {
         expect(author.cases, author.id).toHaveLength(1);
+        continue;
+      }
+      if (g5MixedCalculationStock.has(author.id)) {
+        expect(author.directSelectionOnly, author.id).toBe(true);
+        expect(author.cases, author.id).toHaveLength(4);
+        expect(new Set(author.cases.map((c) => c.answer)).size).toBe(4);
         continue;
       }
       expect(author.cases.length, author.id).toBeGreaterThanOrEqual(12);
