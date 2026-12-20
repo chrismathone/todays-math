@@ -204,6 +204,7 @@ function compile(source: Sources) {
     ...source.m3MediumFamilies,
     ...source.g6DepthFamilies,
     ...source.g6RatiosFamilies,
+    ...source.g6Reinforce20261221Chapter13Families,
     ...source.g3SharesFamilies,
     ...source.g3MeasureFamilies,
     ...source.m1StatisticsFamilies,
