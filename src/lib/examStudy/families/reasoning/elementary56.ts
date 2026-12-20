@@ -34,6 +34,7 @@ export { g5HighLessons } from "./lessons/g5High";
 export { g5Reinforce20261221Chapter12Families } from "./g5Reinforce20261221Chapter12";
 export { g5Reinforce20261221Chapter13Families } from "./g5Reinforce20261221Chapter13";
 export { g5Reinforce20261221Chapter15Families } from "./g5Reinforce20261221Chapter15";
+export { g5Reinforce20261221Chapter23Families } from "./g5Reinforce20261221Chapter23";
 export { g6AccessLessons } from "./lessons/g6Access";
 export { g6MiddleLessons } from "./lessons/g6Middle";
 export { g6HighLessons } from "./lessons/g6High";
