@@ -291,6 +291,7 @@ function compile(source: Sources) {
     ...source.g4StandardLessons,
     ...source.g5StandardLessons,
     ...source.g6StandardLessons,
+    ...source.g6Reinforce20261221Chapter12Families,
     ...source.m1StandardLessons,
     ...source.m2StandardLessons,
     ...source.m3StandardLessons,
