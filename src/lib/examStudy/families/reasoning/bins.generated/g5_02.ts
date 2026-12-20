@@ -2,3 +2,5 @@
 
 export { g5BridgeFamilies } from "../g5Bridge";
 export { g5PartsFamilies } from "../g5Parts";
+// prettier-ignore
+export { g5Reinforce20261221Chapter24Families } from "../g5Reinforce20261221Chapter24/index";
