@@ -40,6 +40,7 @@ export { g5Reinforce20261221Chapter22Families } from "./g5Reinforce20261221Chapt
 export { g5Reinforce20261221Chapter23Families } from "./g5Reinforce20261221Chapter23";
 export { g5Reinforce20261221Chapter26Families } from "./g5Reinforce20261221Chapter26";
 export { g5Reinforce20261221Chapter24Families } from "./g5Reinforce20261221Chapter24";
+export { g5Reinforce20261221Chapter25Families } from "./g5Reinforce20261221Chapter25";
 export { g6AccessLessons } from "./lessons/g6Access";
 export { g6MiddleLessons } from "./lessons/g6Middle";
 export { g6HighLessons } from "./lessons/g6High";
