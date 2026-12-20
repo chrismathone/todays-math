@@ -1175,7 +1175,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-stopped-game": ["m2-09-04-c1"],
   "reasoning-g5-book-means": ["e5-2-6-2-c1", "e5-2-6-2-c2"],
   "reasoning-g5-half-turn": ["e5-2-3-4-c2", "e5-2-3-4-c3"],
-  "reasoning-g6-survey-graphs": ["e6-1-5-5-c1", "e6-1-5-5-c3"],
+  "reasoning-g6-survey-graphs": ["e6-1-5-5-c3"],
   "reasoning-g6-painted-towers": ["e6-2-3-4-c2", "e6-2-3-4-c3"],
   "reasoning-m3-cyclic-angle-gaps": ["m3-06-04-c1", "m3-06-04-c4"],
   "reasoning-m3-tower-sightlines": ["m3-05-03-c1", "m3-05-03-c6"],
