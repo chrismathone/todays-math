@@ -1,7 +1,10 @@
 import "server-only";
 
 import type { Prisma } from "@prisma/client";
-import { choiceStockLessonGrade } from "@/contracts/choiceStockAdoption.contract";
+import {
+  choiceStockLessonGrade,
+  requiresExactNativeChoice,
+} from "@/contracts/choiceStockAdoption.contract";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
 import {
   ENGINE_FAMILY_PREFIXES,
@@ -29,12 +32,12 @@ const stockOnlyAdaptationIds = reviewedRecipes
   .filter(({ origin }) => origin === "stock-only-adaptation")
   .map(({ id }) => id);
 const CHOICE_STOCK_GRADES = choiceStockLessonGrade.options.filter(
-  (grade) => grade !== "초5",
+  (grade) => !requiresExactNativeChoice(grade),
 );
-const gradeFiveChoiceStock = authoredChoiceStock
+const exactNativeChoiceStock = authoredChoiceStock
   .filter(
     ({ origin, unit }) =>
-      origin === "registered-replay" && unit.grade === "초5",
+      origin === "registered-replay" && requiresExactNativeChoice(unit.grade),
   )
   .map(({ id, familyKey, unit, difficulty }) => ({
     externalId: id,
@@ -77,7 +80,7 @@ export const engineProblemWhere = {
           familyKey: { startsWith: `mcq:${grade}:` },
           externalId: { in: authoredChoiceStockIds(grade) },
         })),
-        ...gradeFiveChoiceStock,
+        ...exactNativeChoiceStock,
       ],
     },
   ],
@@ -127,7 +130,7 @@ const AUTHORED_CHOICE_STOCK_SQL = `(
             authoredChoiceStockIds(grade),
           )})`,
       ),
-      ...gradeFiveChoiceStock.map(
+      ...exactNativeChoiceStock.map(
         ({ externalId, familyKey, unitId, difficulty }) =>
           `(p."external_id" = ${literal(externalId)} AND p."family_key" = ${literal(familyKey)}
           AND p."unit_id" = ${literal(unitId)}::uuid AND p."difficulty" = ${literal(difficulty)})`,

@@ -12,14 +12,15 @@ import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
 import { NATIVE_MC_STUDY_FAMILIES } from "./families/multipleChoice";
+import { E4_MCQ } from "./families/multipleChoice/e4";
 import { E5_MCQ } from "./families/multipleChoice/e5";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
 
 export const EXAM_STUDY_ENGINE_VERSION = "exam-study-1";
-const revisedGradeFiveChoice = new Set(
-  E5_MCQ.filter(({ version }) => version === "2"),
+const revisedElementaryChoice = new Set(
+  [...E4_MCQ, ...E5_MCQ].filter(({ version }) => version === "2"),
 );
 const previousGradeFourWrittenVersions = new Map([
   ["reasoning-g4-split-triangles", "1-ab4b0df188ba"],
@@ -141,10 +142,10 @@ export function studyManifestVersion(
     families: [...families]
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((f) => {
-        // These G5 choices previously contributed version 1 text descriptors
+        // These choices previously contributed version 1 text descriptors
         // to every recipe. Keep that fingerprint for recipes unable to use them.
         const unavailable = selectable && !selectable.has(f);
-        const versionOne = unavailable && revisedGradeFiveChoice.has(f);
+        const versionOne = unavailable && revisedElementaryChoice.has(f);
         // The revised written families keep their previous fingerprint
         // in recipes that cannot select them. Their finite domains are unchanged.
         const previousWrittenVersion = unavailable

@@ -1,4 +1,7 @@
-import type { ChoiceStockRecipe } from "@/contracts/choiceStockAdoption.contract";
+import {
+  requiresExactNativeChoice,
+  type ChoiceStockRecipe,
+} from "@/contracts/choiceStockAdoption.contract";
 import { sha256 } from "@/lib/examStudy/identity";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { reviewedDemand, reviewedOverlapReason } from "./distinctDemands";
@@ -15,8 +18,15 @@ export async function loadStockReplay() {
     constructionsForStock.map((family) => [family.id, family]),
   );
   const replay = (recipe: ChoiceStockRecipe) => {
-    if (recipe.unit.grade === "초5" && recipe.origin !== "registered-replay")
-      throw Error("G5_NATIVE_CHOICE_REQUIRED");
+    if (
+      requiresExactNativeChoice(recipe.unit.grade) &&
+      recipe.origin !== "registered-replay"
+    )
+      throw Error(
+        recipe.unit.grade === "초4"
+          ? "G4_NATIVE_CHOICE_REQUIRED"
+          : "G5_NATIVE_CHOICE_REQUIRED",
+      );
     if (reviewedOverlapReason(recipe.familyKey))
       throw Error("MCQ_REVIEWED_OVERLAP");
     const native = registered.get(recipe.familyKey);

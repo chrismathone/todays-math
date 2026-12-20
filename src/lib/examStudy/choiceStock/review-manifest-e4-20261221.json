@@ -1,0 +1,1622 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-20T22:16:38.865Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0fa4954127dbe5230be2cf1ae5f5da7107c51e1370b3008fe05ebe363a775f51",
+      "candidateDigest": "19afd1f5be6bd922423f6ee230ad69df7a38a26c1b94fa05564e07431b02ed72",
+      "proofDigest": "315a88573d3b7ecf489c27d8c5a65d171f5e912a41f735b9c919bd1207a36036",
+      "unit": {
+        "id": "a3f12bb4-4ff4-4aa6-9327-b2f12c311f45",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-1 1000이 10개인 수 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-1:심화중",
+      "familyVersion": "1",
+      "seed": 1476167859,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-695eff1860d4620a638b29d486ad9abf97109e75f400dcc292c232352635f2b7",
+      "candidateDigest": "782babc26e49a50e833cf725ab416ab439b9ca5b72d004e383d2631245152809",
+      "proofDigest": "da3687780ad8697257917d5f908992be6bca59a3fcd81229c6abf4df0299d93d",
+      "unit": {
+        "id": "a3f12bb4-4ff4-4aa6-9327-b2f12c311f45",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-1 1000이 10개인 수 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-1:심화상",
+      "familyVersion": "1",
+      "seed": 648705089,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8f761a660f83e43040f077ea185784bccb99834e6904b060510bb814ab856055",
+      "candidateDigest": "bd6ff12fc99d9ca5d9e3557cf8b2aa4b039dc22535e110268e6821e35c2bbaec",
+      "proofDigest": "b7946866095dc900e7269ad54ce45e8f11a3e2542ed286f30ab3eea15942d54f",
+      "unit": {
+        "id": "b4cb93a3-d5b2-4650-9ded-1a5ea4375fdb",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-2 다섯 자리 수 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-2:심화중",
+      "familyVersion": "1",
+      "seed": 1220849403,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-bfd4a9e19e44ca48bf0bd0b8ff898facf1ff764355a01ee69f53e8a68fd53173",
+      "candidateDigest": "f96b6df948aabb9557fcd67d79c1cd21759872e073456522c5ff68f6a3f9eec8",
+      "proofDigest": "99ad882f268e56e15b5659f11cd11b949c16da5886321a1a9ff1210b1f1b6baf",
+      "unit": {
+        "id": "b4cb93a3-d5b2-4650-9ded-1a5ea4375fdb",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-2 다섯 자리 수 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-2:심화상",
+      "familyVersion": "1",
+      "seed": 508537088,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f5369667b8e8640007fcb7ea465bd143b6bea714f9fc433e77712bedf682f7b9",
+      "candidateDigest": "291647fba03db3a2d826196a3f99c95d02d1fbb198edb32eef556292e5828ad1",
+      "proofDigest": "4e0533396ed3cedbcab89c739402dbe474b7f3e3b8e814a2486306aa8e6a645b",
+      "unit": {
+        "id": "0e7a39ec-31eb-47a0-b748-473adbc26937",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-3 10000이 몇십 개, 몇백 개, 몇천 개인 수 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-3:심화중",
+      "familyVersion": "2",
+      "seed": 1305301998,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1757f56642deedad193a234938b5aa9440657a470ac1175423260284ab4d6cf8",
+      "candidateDigest": "7ec9ccb466faef37a7837c6c9ed45db14a1f12af97d0c9e75a47268cc695b88b",
+      "proofDigest": "23596155cafa59feada95eb0947d7191de0714d807b80a11bba67f9a26ad214f",
+      "unit": {
+        "id": "0e7a39ec-31eb-47a0-b748-473adbc26937",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-3 10000이 몇십 개, 몇백 개, 몇천 개인 수 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-3:심화상",
+      "familyVersion": "2",
+      "seed": 101451832,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8d67b4e7a6fd57f5603cd45f0c94970877d5652d89b45fd267ca32a9a09d5acc",
+      "candidateDigest": "1e6688633dc72d66f79db39df9ba2a0d173f790d2a98bf77b7bc611154d2763d",
+      "proofDigest": "bdd061c6c2ad47dde89e8fa963349f195b3b39b1226a9fa78d736c6b6a28f5a9",
+      "unit": {
+        "id": "87318a1d-9503-479c-a4a2-de09a68f7f2e",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-4 억 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-4:심화중",
+      "familyVersion": "2",
+      "seed": 962148889,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-462a79db16fc0e375916a46657a316a5a8f708bce1a1bcb80f3ccca25dc1e654",
+      "candidateDigest": "71da28eaf895d78d95114337a2e27a870b8554d2f229609942bb5e92a397dd88",
+      "proofDigest": "e8137d93c4a3bfadb8b162e5e654c536be07e5e881bd1ec9e53711eaa386ce7c",
+      "unit": {
+        "id": "87318a1d-9503-479c-a4a2-de09a68f7f2e",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-4 억 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-4:심화상",
+      "familyVersion": "2",
+      "seed": 737437809,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a2b2979b40840ad2340b1acb43f5a1e009037f04ba0c1dfdf4e39c98517222f1",
+      "candidateDigest": "4d0173b4c3fe90aa0aadfb02347af417c8380dd77a26e37f946095f87f5f9ea2",
+      "proofDigest": "78b51d74eeecf21d68712d5a3e7a308658eaaae3c4ede8ccdce3290b86e5de56",
+      "unit": {
+        "id": "26720c41-f087-4c0a-a80a-79ddbf75acc9",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-5 조 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-5:심화중",
+      "familyVersion": "2",
+      "seed": 1775050731,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a20e7e72173eda96e795e8f6fdedf4141a0eff945a753246df2bba781b53b4a0",
+      "candidateDigest": "135b79d35b91564ee0a196578856fc77c6e0c75a70f6749729d46a533ea69260",
+      "proofDigest": "d72e385620a286285ad449c4878556e49990f9770616daa5305c6a6e4cc8f5c0",
+      "unit": {
+        "id": "26720c41-f087-4c0a-a80a-79ddbf75acc9",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-5 조 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-5:심화상",
+      "familyVersion": "2",
+      "seed": 1321260715,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8263c8baa9aeb5352889e0c80c7618bdccc855adba157ee4ffea6942b6a1b7c2",
+      "candidateDigest": "682669b0179dbd7d064251a5ce1223c36e70c870834aa95e186ed14a08aef91c",
+      "proofDigest": "0aea434c8aa3616519ce693889bd1497a64f179b91f13c7cc28baf5f48ca7dd8",
+      "unit": {
+        "id": "3e18fcf1-68a0-47cb-9872-ca2b188daf13",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-6 수 뛰어서 세기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-6:심화중",
+      "familyVersion": "1",
+      "seed": 1849600282,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d2876dc62c43baf3466396d0b2adc8f54d3cecb51a7ea2e80ad48186285f9f4d",
+      "candidateDigest": "fdc3fdb44f2890c5aab4e2eaf25eca4d190513edd44ee89d2a861445afad5ab2",
+      "proofDigest": "38d1a7bb2d9f24df0e82fe7913f7618c9f91640ceb77acb1fd94b055219035ac",
+      "unit": {
+        "id": "3e18fcf1-68a0-47cb-9872-ca2b188daf13",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-6 수 뛰어서 세기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-6:심화상",
+      "familyVersion": "1",
+      "seed": 1023929483,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6a206be587e3daed49a7dc7038ca814b50492f6bcc662bebe9ab0b607b92ed4a",
+      "candidateDigest": "f204f8b825feb5cc5466e526693866a5db2e347cf80eba28c34e02a8cae420f0",
+      "proofDigest": "f01807bd0d57af0580bf09f4cc2c74309a82b31db789f333701756255e056a09",
+      "unit": {
+        "id": "75f1f43a-b4ca-4f62-b52f-1180b9592fb6",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-7 수의 크기 비교"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-1-7:심화중",
+      "familyVersion": "1",
+      "seed": 214769009,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-964333a2049660bb2b61979122fecf21d6b83d4f954d2172089963f8ad547d68",
+      "candidateDigest": "542d035fa7b52fc09183bf5d2cc5dadc6908a369eb26a29d37c5516aec9e4c26",
+      "proofDigest": "9585c3d096392a768f20a8470c20c2304980fcbc37aa02e7c10cb30a207c0136",
+      "unit": {
+        "id": "75f1f43a-b4ca-4f62-b52f-1180b9592fb6",
+        "grade": "초4",
+        "chapter": "1-1 큰 수",
+        "section": "1-1-7 수의 크기 비교"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-1-7:심화상",
+      "familyVersion": "1",
+      "seed": 1742104554,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a99d5a77ba03628291a9dfea27ffac695f569ec6ca3f54e85e01fd362356449f",
+      "candidateDigest": "25c9be3e35b064800e609898edf3cb71be18452005e35068438d29bf253e9c09",
+      "proofDigest": "b30a438cde4fe960701107de5151b76a994ce89e7fb4094860c219f3b9b94184",
+      "unit": {
+        "id": "d2a6a8a1-1cc7-4df3-a320-6ddad09c6e54",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-1 각의 크기 비교하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-2-1:심화중",
+      "familyVersion": "1",
+      "seed": 1648314209,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-3a986269c30b292526b5135e8b5fd4dffb26ea70d6f83b001b87e94df76bdbde",
+      "candidateDigest": "7b89061eac6234b61fb4dce3ddd1b1c53be11490fd1f0871b4bb8718858bdae4",
+      "proofDigest": "d7289d9ed1252440645dda08b1ff75d3707473dc06199a50f0fb8173d24e33ce",
+      "unit": {
+        "id": "d2a6a8a1-1cc7-4df3-a320-6ddad09c6e54",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-1 각의 크기 비교하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-2-1:심화상",
+      "familyVersion": "1",
+      "seed": 995421931,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-74a12d0886b299145d99467b2efe50bb607be5a518315fac4f38e9625ddb5b4b",
+      "candidateDigest": "276fe4ed54d303d857531ff05ac0f4aaa865e3517e76fad0718dad54954247f0",
+      "proofDigest": "1ba271886c1d744b75adad29023f29514785dc9a94f07126e8572ecae52a8fe4",
+      "unit": {
+        "id": "c8aefdd5-d264-4f70-a09b-be5aab46272a",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-2 각의 크기 재기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-2-2:심화중",
+      "familyVersion": "2",
+      "seed": 385521433,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7140c42cec9693cd32728309055550f929456a99ce658e10213ec3e3b52ca908",
+      "candidateDigest": "13916e839a3eda8bb8400a4b182c2007fe44136a669f225c16ae6a382b047d42",
+      "proofDigest": "632d90279bf6661ffa60eacd2b8ed20ad1ca420e3f38ea2bc377590f845a711b",
+      "unit": {
+        "id": "c8aefdd5-d264-4f70-a09b-be5aab46272a",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-2 각의 크기 재기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-2-2:심화상",
+      "familyVersion": "2",
+      "seed": 1955149430,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ccee11a692f0973be2bcea4e6e48fc9b9ab87225364567f363ef74178fb16333",
+      "candidateDigest": "256c6503df00cf11526eff8d656a50b53c0027d0b6612a03259fb010aceed8f6",
+      "proofDigest": "6bdeca606b2bf8e3571a72b97a369f5a8b0e10e48d2f222b69e5de68c7443d1a",
+      "unit": {
+        "id": "3d1507fa-4bb0-4ad4-acf7-3ccb1efa4b9f",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-3 각의 크기에 따라 분류하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-2-3:심화중",
+      "familyVersion": "1",
+      "seed": 845474043,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-084e51c4112463865a3c665a3c53d71c8b362ba6384dc86f0afb003b2f174465",
+      "candidateDigest": "2f8f3975c3d524d32846e51293842b8309a3da2167cc9eeed18fa63967f65e1f",
+      "proofDigest": "ba56e1c84436733d6c6c133377c772ed09e70a5f0d6f0b0454084a3eeb6d7c84",
+      "unit": {
+        "id": "3d1507fa-4bb0-4ad4-acf7-3ccb1efa4b9f",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-3 각의 크기에 따라 분류하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-2-3:심화상",
+      "familyVersion": "1",
+      "seed": 353889727,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f66cb15e2c2c92a9a1501b1c36fa3a0cfb3167e4a3828a7f2b0e1d61a64cb7ef",
+      "candidateDigest": "2c8b0744449023c5bf4acc82f6d193dcc986b162afccd0ae0178935110f52d66",
+      "proofDigest": "8139ab5c1de8af5012f5e5b54795d9e97548db4138a6efa51ddd35d67d72b38e",
+      "unit": {
+        "id": "d5f5b19d-0e68-4142-90bc-915dce47c2a0",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-4 각의 크기를 어림하고 각도의 합과 차 계산하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-2-4:심화중",
+      "familyVersion": "1",
+      "seed": 239651920,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a029898cdd2880280d6065a37fec143240b1a2a62a667aec49f5c9c02ec17b70",
+      "candidateDigest": "a152f3493d2097ac80d7393be4ffc78299678990cbcea8b086ca5a54fb238f43",
+      "proofDigest": "4854dd960fd787e9a030d4be5619719340ff9f02db232706b3628d5f4f3df795",
+      "unit": {
+        "id": "d5f5b19d-0e68-4142-90bc-915dce47c2a0",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-4 각의 크기를 어림하고 각도의 합과 차 계산하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-2-4:심화상",
+      "familyVersion": "1",
+      "seed": 1335859572,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e1f2fbd974e9950c921a640d90d1ffda06336799a31e6bfff4412606e4a81d77",
+      "candidateDigest": "f15ccc09ca56203d279a310c0acb1b396262058df8e5f3092154aa50597d7ac2",
+      "proofDigest": "f03d1e7cf2a85d423c3294f1aa8fb7d4634a894b9922662150d5ac5f4d5524cd",
+      "unit": {
+        "id": "d18ffb18-a253-4065-ba31-d3f7d53ef12c",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-5 삼각형의 세 각의 크기의 합"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-2-5:심화중",
+      "familyVersion": "1",
+      "seed": 492262941,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6c7029edbab0630f77e4477daab3b7686636ed35f9672b4bae31692e7d3a191c",
+      "candidateDigest": "b276423427ce21c7410ce7be4dfe9a8ddb4eb446263b8350aa65463f4b5b4a79",
+      "proofDigest": "e5de39ad71f5f86931b37237ed667da901e1ef982f04a2f323009f8702e4edb9",
+      "unit": {
+        "id": "d18ffb18-a253-4065-ba31-d3f7d53ef12c",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-5 삼각형의 세 각의 크기의 합"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-2-5:심화상",
+      "familyVersion": "1",
+      "seed": 1121918221,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-800663c7af0a2fa171ffde206d1ebaa9e300b08de0ec73a7e04f0809889940d1",
+      "candidateDigest": "d1cfaa8cf6f32d4a8464bd0f316d671750a74f53b758c01c34350da154120820",
+      "proofDigest": "89c512a783d1c08d11d3068117dee8be23fdcacce4962c33512b691b0f758bc6",
+      "unit": {
+        "id": "a9fa30b7-223f-4f49-9aae-510686d9d880",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-6 사각형의 네 각의 크기의 합 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-2-6:심화중",
+      "familyVersion": "2",
+      "seed": 333351675,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9d68dd875d69773ea75fd3d2de5a69b623b270d0fbb0a6639602a92f6849b90c",
+      "candidateDigest": "060d0262a7b0ef60060fe9471a25e87a1643f5a2b3bf724d6be1425ddd28c9e2",
+      "proofDigest": "3f9f825b81aa5e7460c8e31924ca46f127c0e8a1f47a8f75bf6f1ac72166b498",
+      "unit": {
+        "id": "a9fa30b7-223f-4f49-9aae-510686d9d880",
+        "grade": "초4",
+        "chapter": "1-2 각도",
+        "section": "1-2-6 사각형의 네 각의 크기의 합 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-2-6:심화상",
+      "familyVersion": "2",
+      "seed": 2084819580,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-252df3ad5f9493142ec3f065159834f167fc39aaf5c980fc48bc5e879f440382",
+      "candidateDigest": "e4f0d12719c36d5d18538aad910e85e31dad3cd5da4a54333981df8ea89f2d0f",
+      "proofDigest": "7806875117481ca8e25464e2e8c69505d6b364253aa5c94e5ca5d6087f9437ae",
+      "unit": {
+        "id": "9b2e224f-8f80-4466-8515-7e9d7f1f389c",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-1 점의 이동"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-4-1:심화중",
+      "familyVersion": "2",
+      "seed": 1620131514,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1bf34049855e967c5241f6d0e925ba6ce2ed65ffe18bce451fcfe9665eca5030",
+      "candidateDigest": "59b3c73def485c9cef0beaf40ded66d6411ffd10697727a695d397c6323a358d",
+      "proofDigest": "40b40208d7e7c4bcd3b98c6eb474d56db46c1c1d50015ff5940abc9456f45e81",
+      "unit": {
+        "id": "9b2e224f-8f80-4466-8515-7e9d7f1f389c",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-1 점의 이동"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-4-1:심화상",
+      "familyVersion": "2",
+      "seed": 1821307712,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c8fb2188b10e60248619de0aaa5e9f07098e0c6ed8350481353d36ed797a0bfa",
+      "candidateDigest": "f29e6078a2946b7285069bf64d643843b10927e7ef448f31b3bc939b00ed9bb7",
+      "proofDigest": "ed30837bc11fd4e962314049a45578e84856797126eadba853a8ac80c4873db9",
+      "unit": {
+        "id": "e984636a-28da-4ff9-94a9-e5c845cd703e",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-2 평면도형 밀기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-4-2:심화중",
+      "familyVersion": "2",
+      "seed": 974374587,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-16d2c50fcf5f3d9933cade557d3ea5727014775ed2ca35433eaf23fea94abf02",
+      "candidateDigest": "500cdaf6f73e0927b1989ce92bb1bd7fca36708aea3029a52f7fa7df6b86d4bc",
+      "proofDigest": "ccbd98d11ecfe615e79cef55973a20e581147e23e8584acb1e1eba844daba318",
+      "unit": {
+        "id": "e984636a-28da-4ff9-94a9-e5c845cd703e",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-2 평면도형 밀기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-4-2:심화상",
+      "familyVersion": "2",
+      "seed": 287630704,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-98f3c2221fa48ada6b8c3fc4b113c640976409b340f4c2dbe51b0e2aaedff308",
+      "candidateDigest": "909e528c286839faf451399ac04f3f9f398f65437b4d725c2c3669a5ac6a90e6",
+      "proofDigest": "8e63f6e240e14071aecb96ed180f1b97230b0724734385e19799f6c2adb455ea",
+      "unit": {
+        "id": "59fcd72c-c0ae-40a7-8826-c3ccdc1e81c1",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-3 평면도형 뒤집기"
+      },
+      "difficulty": "기본",
+      "familyKey": "mcq:초4:1-4-3:기본",
+      "familyVersion": "2",
+      "seed": 110778218,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-80b9b38411aa4fe1898aecc1ba78e301904705301e3cd6d4e0c8431c4a404a30",
+      "candidateDigest": "c56d994fa99086263b9a36ec26e2d05dc7ed8091893df7fd050f83554e1377b0",
+      "proofDigest": "c346a4a20b49cd22a5d0458de5db7751d1996a143e76026ec986265a80d37a96",
+      "unit": {
+        "id": "59fcd72c-c0ae-40a7-8826-c3ccdc1e81c1",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-3 평면도형 뒤집기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-4-3:심화중",
+      "familyVersion": "2",
+      "seed": 2077315133,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8888ee24d05cf2c6a7cd045c8e8c4da13330c37ca914b2299bac712ad3dac7de",
+      "candidateDigest": "e9c008a294b0adcb71e9d3494849c94165bad35ccc06787f470cb4ca4305ba88",
+      "proofDigest": "f6ba1a7fbb503b58dc3cb3f6fbe4f9b74b69c12671db1d094f1bd6241afad216",
+      "unit": {
+        "id": "59fcd72c-c0ae-40a7-8826-c3ccdc1e81c1",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-3 평면도형 뒤집기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-4-3:심화상",
+      "familyVersion": "2",
+      "seed": 1869686667,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-68e18cf514d485ddc02526c89b595a1fc46cf14f1af7a43baa75759fe42b2fb8",
+      "candidateDigest": "5ac62d20572c5e60404808b2e07b9221bf291c3608a8c4c0dd32d8c93b5f0eef",
+      "proofDigest": "41e3f5ac441bcd097ca185e787f0a208cc3efd1eabfb2952d06a041af9f50d65",
+      "unit": {
+        "id": "c9dde391-afdc-4422-84ab-da5e50f15bff",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-4 평면도형 돌리기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-4-4:심화중",
+      "familyVersion": "2",
+      "seed": 1903616023,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d3ae2893b384aaa456669126047431c7c437ef62ae83c2deeb5fde0c7bfebef3",
+      "candidateDigest": "b50f8ed4c4af6d675dbf98ae91ab6ee89a539fdf328c77ed0346ba4b03ddad3c",
+      "proofDigest": "af7ea0a9f0dc5a6d748855793f27608020820058e508cb08c7994b9d4cc94bcb",
+      "unit": {
+        "id": "c9dde391-afdc-4422-84ab-da5e50f15bff",
+        "grade": "초4",
+        "chapter": "1-4 평면도형의 이동",
+        "section": "1-4-4 평면도형 돌리기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-4-4:심화상",
+      "familyVersion": "2",
+      "seed": 1746576339,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9e1b95af2bc0d2a9ccc0ee15549a1c8699484cc2b45494a3a3cd0db4b054f314",
+      "candidateDigest": "8dc3b0ada5c19cfac66f71075af5a09343f33949642e4ee5d5a0f1aadc92f3b9",
+      "proofDigest": "9e47affa924d9c17b9f20e24b5ca6eb1674ad59ca4b78149b66f9aacd5756eec",
+      "unit": {
+        "id": "777dac75-0ef5-4856-b366-d432c83fdd50",
+        "grade": "초4",
+        "chapter": "1-5 막대그래프",
+        "section": "1-5-1 막대그래프 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-5-1:심화상",
+      "familyVersion": "2",
+      "seed": 1583826185,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-452c101a1e1669334ccbbfe3afa2d6ae0708a175b2774b8c955c3e8d08d62171",
+      "candidateDigest": "ad3ca504301d6a9f0fbae706396939f25cc13e1ba5562c246b7cababbfd5eadf",
+      "proofDigest": "5b4bd0e7657b8dd4e39a4b476395dfb9b64eda36a82488ba4d6b7d8edd8e2e6d",
+      "unit": {
+        "id": "0e7133a9-3ae1-4aa9-97d9-2bdd38d4abab",
+        "grade": "초4",
+        "chapter": "1-5 막대그래프",
+        "section": "1-5-2 막대그래프 그리기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-5-2:심화중",
+      "familyVersion": "2",
+      "seed": 2028263216,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-88bcc528a57c18261865ac979308d15e7261826fa7dca9179d1ae19f67b1a75b",
+      "candidateDigest": "f9be92eae953d338e025782f6277a59296933a14f715997b41fe17a782a00103",
+      "proofDigest": "54e4e02ca5ce56237c3ea2a867654a9f96b0d9405f0b4a6075b8438dd1c1ca26",
+      "unit": {
+        "id": "0e7133a9-3ae1-4aa9-97d9-2bdd38d4abab",
+        "grade": "초4",
+        "chapter": "1-5 막대그래프",
+        "section": "1-5-2 막대그래프 그리기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-5-2:심화상",
+      "familyVersion": "2",
+      "seed": 792131311,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-568669bc08b9cc7e9c62db6f99d3f5ac7aa168cb59e057b81735f36e07e6575a",
+      "candidateDigest": "9e90a2a2e8755883d9a8a6efb1383bd2b24bcc00f2d665281aedc3c15844f49d",
+      "proofDigest": "402717caa4a731998366b1b15c8952a92bf0bb556c7b4df92812029fee642596",
+      "unit": {
+        "id": "7045cf8f-5c24-46bc-9968-011e62d877fd",
+        "grade": "초4",
+        "chapter": "1-5 막대그래프",
+        "section": "1-5-3 막대그래프의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-5-3:심화중",
+      "familyVersion": "2",
+      "seed": 988705855,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-25b01a06dcb5784b7d9f6d60806db2c03ef6993d22e613fa7029da01b9c9e48c",
+      "candidateDigest": "abf97974f481379b889966c0aa4dc4af2b02fab1df3cbbe20b37a48805dcfd4a",
+      "proofDigest": "f394a7f01449de0cb831858479b68b82a22275bfc6bd84261fcd8b4acbd7efe5",
+      "unit": {
+        "id": "7045cf8f-5c24-46bc-9968-011e62d877fd",
+        "grade": "초4",
+        "chapter": "1-5 막대그래프",
+        "section": "1-5-3 막대그래프의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-5-3:심화상",
+      "familyVersion": "2",
+      "seed": 1848085998,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-8e98f68ca2fd45d15445a38f4b8b821f855b5376c990b585bd2a1e59db96d948",
+      "candidateDigest": "2436d5a91c0be4a37b5d5a6cda12f626c6534299fccdda87c10814fdb840e611",
+      "proofDigest": "354877e4cee3401c5b68cb1e084bdaf2096ff331aff79906410e8c96b7e30fee",
+      "unit": {
+        "id": "3d3fd3d8-7296-431b-9879-47d56e8fd10a",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-1 수의 배열에서 규칙 찾기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-6-1:심화상",
+      "familyVersion": "1",
+      "seed": 1720089830,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-74eb5893be956f1fe6ca9c833e0e37323bbf670d3d5eb18de27e2c525e916642",
+      "candidateDigest": "fc88a4ffa1f7c1f5f8de5a0dd00e920f5e8426dfa77e82f59768d6803b843b66",
+      "proofDigest": "14dac19a39213782b224d5c9109ea5a6d6514c3b97f21c87f18adb87fea6eb4d",
+      "unit": {
+        "id": "79dbdc3c-f74d-4536-845b-9c1ed6908723",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-2 도형의 배열에서 규칙 찾기"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초4:1-6-2:심화하",
+      "familyVersion": "2",
+      "seed": 1932815669,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d05863dda0a24ac8c54774478515af237652ad9e53133564d1a34a83eb4d3624",
+      "candidateDigest": "ba850cd830d84fea423d685d1939aec67be31c9dd6952de124745f418d26a1ce",
+      "proofDigest": "dd69c3205b93526b9316730a8fae8eddd2414145df4bbb01247a2c0afc18aa16",
+      "unit": {
+        "id": "79dbdc3c-f74d-4536-845b-9c1ed6908723",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-2 도형의 배열에서 규칙 찾기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-6-2:심화중",
+      "familyVersion": "2",
+      "seed": 613451805,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d71bc8028d4da421fcf32ca01219b5cd8341d958a8317f508fe0df707df7f97d",
+      "candidateDigest": "6df8a0d128a54de86fce8df8149af91d6a0b674444188d9dc926a06088f2fbf4",
+      "proofDigest": "ecbce98f099803a96db476dcc407dfa9ee43a652c39b71c9a43510466e10bbc0",
+      "unit": {
+        "id": "79dbdc3c-f74d-4536-845b-9c1ed6908723",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-2 도형의 배열에서 규칙 찾기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-6-2:심화상",
+      "familyVersion": "2",
+      "seed": 1578458123,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-72705bf2e1cd2147ccb0b8d2d0ae5b67ba6d85edb15eb103e6aa0e9ae7433c18",
+      "candidateDigest": "878547b9acd806bd7cc2b663483f96ea3c49d25dd0bc7517d58b467bd2f28413",
+      "proofDigest": "4bc19007c915d27bbdbe5f9ca6106e296b38b593536710f9d437b0eaf1d70ff4",
+      "unit": {
+        "id": "6a091383-64ea-4c25-aae5-d1ff8beeb2e3",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-3 계산식에서 규칙 찾기"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초4:1-6-3:심화하",
+      "familyVersion": "1",
+      "seed": 86583099,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b010dce2d2919c0be03c0a685f489273529bf33f3f3193e7accdc406b5d49da1",
+      "candidateDigest": "2279987261a0f550a24e2f1fdffb8be1bc53600fde1ec6012bc203f83f52386e",
+      "proofDigest": "94e930d10745f122c99ba44d89f634b3e14b5220948cc8e7d524659df56a88fa",
+      "unit": {
+        "id": "6a091383-64ea-4c25-aae5-d1ff8beeb2e3",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-3 계산식에서 규칙 찾기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-6-3:심화중",
+      "familyVersion": "1",
+      "seed": 499872384,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-550e6a7780d4db6ba945eec6bc7d502466c675b1a166eaf4bc47b4ca255c8bf0",
+      "candidateDigest": "1fb43894f40e2f4f3c138047400476371d0bb82d578606f025d2b39c1b1307b5",
+      "proofDigest": "b31cc76571b178b242627aea09626061e809754faaddf4e6913b3721e1187228",
+      "unit": {
+        "id": "6a091383-64ea-4c25-aae5-d1ff8beeb2e3",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-3 계산식에서 규칙 찾기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-6-3:심화상",
+      "familyVersion": "1",
+      "seed": 2089311373,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-eb8d94ed784b0ec4ea92abf58d3a1197ca843580c4db94c40c7b48a04148fae8",
+      "candidateDigest": "7a8182f427398f3dc86dd29d88b3778c7c8a61d411602e3b18d307d7b65c61b5",
+      "proofDigest": "43363b60e40deefd2d73447b1819a979adabc9f2374bcfc3a734f108e84563c6",
+      "unit": {
+        "id": "3cdd059d-dd54-4d1a-84bd-333e064654b5",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-4 규칙적인 계산식 찾기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-6-4:심화중",
+      "familyVersion": "2",
+      "seed": 2077343522,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ee86005c0c8473b25b14e9312a3f73301aa3d64ed55322c237e93e78b66e590b",
+      "candidateDigest": "5f54f1844f412c190520042e402618f75602d2ffeeb05005a665f62461b03830",
+      "proofDigest": "04b31575a22f7b452ce2ec917ee7ed88c48e42293bcf09b7c29f8e867b3edd98",
+      "unit": {
+        "id": "3cdd059d-dd54-4d1a-84bd-333e064654b5",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-4 규칙적인 계산식 찾기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-6-4:심화상",
+      "familyVersion": "2",
+      "seed": 54768525,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-3118dd69c54eec657b4d86fa342b9d2da84b93bcff338d41d9842fe9c04a099b",
+      "candidateDigest": "9c153f3dcb59f15b759975d9be2349903e16ea3d4e98a4c2f18c658acfddb0de",
+      "proofDigest": "827bfeb1e0b96ced12b9c946a951cd11f31a7f43b576c84a3a23c8ac7ac395c1",
+      "unit": {
+        "id": "82e0a7c0-078e-4188-b5d3-59e939210dfe",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-5 등호(=)를 사용하여 나타내기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:1-6-5:심화중",
+      "familyVersion": "1",
+      "seed": 2124026299,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1ec9a0c3d4656e96acfb2e4c03fd1fafa4b1fd6895153a7dc2c4cdc076f1151f",
+      "candidateDigest": "7c4b11184f88772bd9ac86fd7257cf7eb1467a5d9fc2541757d3794cb1e6f2ae",
+      "proofDigest": "c6d0870eb928cdd9190be8de9c42c057b5c1f659f22f9e034099db28e0b4e7f3",
+      "unit": {
+        "id": "82e0a7c0-078e-4188-b5d3-59e939210dfe",
+        "grade": "초4",
+        "chapter": "1-6 규칙 찾기",
+        "section": "1-6-5 등호(=)를 사용하여 나타내기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:1-6-5:심화상",
+      "familyVersion": "1",
+      "seed": 951529088,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d63f9f434843bb6c6b49e90937412df496d0c07a1a3a69c3dbc8acc3d888f757",
+      "candidateDigest": "307dc9adc6f52bb2292cb46f6f34a7912b399b58f0206ba69058a7d9477c49a2",
+      "proofDigest": "91b0b61404f30e56a145be066162ccaa66f3efbf602a24147951ebd1d6d7037f",
+      "unit": {
+        "id": "cbcd09c1-da09-487e-aa88-f7d8591db110",
+        "grade": "초4",
+        "chapter": "2-1 분수의 덧셈과 뺄셈",
+        "section": "2-1-1 진분수의 덧셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-1-1:심화상",
+      "familyVersion": "2",
+      "seed": 762720771,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c78a4e04aee3f2af39954883fbc515f7924aea57f8aa837241e929eb1ac2dfbf",
+      "candidateDigest": "0190584ffec1ed2b071bd6ec261663d3e4d958c1cb98040ce080053cabdcaa6d",
+      "proofDigest": "4c3380bdbf49774238cda292f1b98bcf0054b3fe544c1d27878385562bf2f9df",
+      "unit": {
+        "id": "a8ce4463-49f8-40c2-acb9-2fe5ef552c7a",
+        "grade": "초4",
+        "chapter": "2-1 분수의 덧셈과 뺄셈",
+        "section": "2-1-3 대분수의 덧셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-1-3:심화상",
+      "familyVersion": "2",
+      "seed": 248622572,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-0dbe90744d01b6d44147833b17b84d924bc03c7892bdf6d64ce6b158401ebd08",
+      "candidateDigest": "823217b9e87394adfdaa7a60ceca20c5f93d3fb84c92536b924dfad71a863f35",
+      "proofDigest": "acad27e5ac454103b3d838e230ef22d53176feda48bc5ee8237e63fd4a443c1f",
+      "unit": {
+        "id": "055dbd6a-5245-4cc3-8b86-4f6add71d299",
+        "grade": "초4",
+        "chapter": "2-1 분수의 덧셈과 뺄셈",
+        "section": "2-1-4 대분수의 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-1-4:심화상",
+      "familyVersion": "2",
+      "seed": 994708727,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e5ad09566e4f5978211edd0d88e3c9489bcf5a7e9ef1074cb424b7ecf745cc4b",
+      "candidateDigest": "7ec6e6e10046cf76c5c21149e336b8ebe3d1dd9ca0740b016ebd85f69d816de9",
+      "proofDigest": "31a87a80bdd0ad0e90918e3ce9b34a8991b9edbd636a808c6d3a7fdff37fd5ab",
+      "unit": {
+        "id": "644e9161-1865-4194-b565-eb473606aa06",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-1 삼각형을 변의 길이에 따라 분류하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-2-1:심화상",
+      "familyVersion": "1",
+      "seed": 955502175,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9c284a2b273cc050f2f85723e40412dec88e5a5d48ced665e734448a00586676",
+      "candidateDigest": "1a34106bb1c4536def559b5084cb8775d6c61c26f7a0e32949c263ee84632a02",
+      "proofDigest": "7018171c3441c7f061832227df50db8bd90abdfe2e5ed89fa5592afa6450da58",
+      "unit": {
+        "id": "142fa3ff-cee9-4022-8eb4-e6581c1632e0",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-2 이등변삼각형의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-2-2:심화상",
+      "familyVersion": "1",
+      "seed": 1956754079,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7eaf72222756703c47bc7bd603d96f8d5abc925f4af50c75f83bb52478586ced",
+      "candidateDigest": "abcd402fc30fb7b97771558f883c19d43446962c76985702deb6201e9f500755",
+      "proofDigest": "0580c5ae84cc4594eaef3354be11e99406a96018a4a578b4ebd89f405a6bc554",
+      "unit": {
+        "id": "c8d1b160-ffb6-4da1-9c54-a3522ffcf134",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-3 정삼각형의 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-2-3:심화중",
+      "familyVersion": "1",
+      "seed": 1024616754,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b70847a26f6a7244bb83f3812830d3126d221804b761f594ea2e0b1a29c179e8",
+      "candidateDigest": "60fd76e6783bab720e43f63449f6ac27654aa38a84e771ab99263f935b8d6f13",
+      "proofDigest": "e5f31b6576545a32fd3f7c0739575f31224039d3a00b8869cc7877df6f26c319",
+      "unit": {
+        "id": "c8d1b160-ffb6-4da1-9c54-a3522ffcf134",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-3 정삼각형의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-2-3:심화상",
+      "familyVersion": "1",
+      "seed": 1698603313,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-de47df6c88d410100b0f39153692abfe113fef2f1d614ac5f88c083bbda69d12",
+      "candidateDigest": "63a6e877d6add6b11e977d3f2cf7d69e5d6606da169f4b7543c5638a8a9456c3",
+      "proofDigest": "affa1953332e4f3ee361a82f074cb5bbf18152ae622881b06f23fa8945f6471b",
+      "unit": {
+        "id": "2bbd8e4a-07fd-42db-85c8-e082cb85bff0",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-4 삼각형을 각의 크기에 따라 분류하기"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초4:2-2-4:심화하",
+      "familyVersion": "1",
+      "seed": 617753751,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-2603ae88fbce290ef56620d1e3d510adf645dc967a2af9225d2769f071b81afa",
+      "candidateDigest": "3e0b441673c532bc83c741a4201e4e29004dd0e0da29941855b5c9c4e88c1e67",
+      "proofDigest": "ecf6a0bb344ac00fc21cce69df4f24ff9b128c4b23af2ccdc52b68187d32913a",
+      "unit": {
+        "id": "2bbd8e4a-07fd-42db-85c8-e082cb85bff0",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-4 삼각형을 각의 크기에 따라 분류하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-2-4:심화중",
+      "familyVersion": "1",
+      "seed": 170543943,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a73c9d57fc8e1d38fb1c0d5195ced635c755bc192a28271dbbe6690d25c2ba75",
+      "candidateDigest": "9a8498862539e01d23bc0731577f97c10eb6106614543de5201dcd73f71ef5c6",
+      "proofDigest": "c3933caf75ff2d5a7f31b224be3268780603aeb1a64b311edec15282bb7eb3a5",
+      "unit": {
+        "id": "2bbd8e4a-07fd-42db-85c8-e082cb85bff0",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-4 삼각형을 각의 크기에 따라 분류하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-2-4:심화상",
+      "familyVersion": "2",
+      "seed": 618311786,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-3c228121e2cf8970e8317b01ac4729d3f32e9f5012c9ca2765d53048a29faff7",
+      "candidateDigest": "10759488224a430542374cc7d7d8296b6e94e2d81da41abbc50601d4ef8ef888",
+      "proofDigest": "cc9720d25c3e3185a5966c982065ca5ffe5ed6040e54788d1c3988f216b5b94c",
+      "unit": {
+        "id": "0a069c2f-244d-4f9e-832f-3e0f8969ba21",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-2-5:심화중",
+      "familyVersion": "1",
+      "seed": 1080136767,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9e356d699e0bab15b20c63b1220b865ab5091b28ca4b801889f530441d023cd8",
+      "candidateDigest": "951f7ea19bbf7a44eedb500ea4270e8b3c24f329e44ee20208c54b4463c24bfe",
+      "proofDigest": "2318b88418f1fe9ec614592e123c4ca262cf2d3a390bf8303175180216d67b50",
+      "unit": {
+        "id": "0a069c2f-244d-4f9e-832f-3e0f8969ba21",
+        "grade": "초4",
+        "chapter": "2-2 삼각형",
+        "section": "2-2-5 삼각형을 두 가지 기준으로 분류하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-2-5:심화상",
+      "familyVersion": "1",
+      "seed": 1858578774,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5dbb407bb1dab9b492c912cfedd5dfdaf0519f7bb134dc04894bd77edccff4bb",
+      "candidateDigest": "24e23f7c797267f109373f092b3fb06b5158909e1655e3de70891ba63e0c3eec",
+      "proofDigest": "fc00182da9b359d795749bcd0f046a4e4025702155214e178db129a4b80ed604",
+      "unit": {
+        "id": "83b0bcb7-b099-4503-9472-fc75bec861d1",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-1 소수 두 자리 수, 세 자리 수 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-3-1:심화상",
+      "familyVersion": "1",
+      "seed": 554075653,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-050b9765ff0a76da24091a78326ab3f73fc4439b0a29aaf78ca282403c731351",
+      "candidateDigest": "0dd395e77bf7c961732f2abf70498668a70e9678146cb05332bd1507f0ecaf38",
+      "proofDigest": "8317525ea7b43aab641b14a2e54b3643f95043b389c889448c147e27c246f2b3",
+      "unit": {
+        "id": "4979df87-15d0-45f6-b3db-e237d8a02a1e",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-2 소수의 크기 비교하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-3-2:심화중",
+      "familyVersion": "1",
+      "seed": 650077861,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a3b9086c8a8978f0a1d3712d01715361e4981b9fc7b881dd96cb1deebc4db4b3",
+      "candidateDigest": "0c48f311a83a4b26495fb4f63f3a64218f9c7ef0f604b1d08eb332c49db31f71",
+      "proofDigest": "bc22673831f21ead7f8db03a94ecd2e84c386653695d4431deb7d3229a404260",
+      "unit": {
+        "id": "4979df87-15d0-45f6-b3db-e237d8a02a1e",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-2 소수의 크기 비교하기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-3-2:심화상",
+      "familyVersion": "1",
+      "seed": 143518279,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-fccdc76c1a650c373a8a0361c95e5032012b7af7fbfd54a73e508899d08a8861",
+      "candidateDigest": "abebd82655a7037b48ac088e904021eebba262cd160b5d5431049b7d99eefe9d",
+      "proofDigest": "fdf46d001e8a9be956ff538eead5cceb3f50584f0346a83e8d7c792675018b0f",
+      "unit": {
+        "id": "1e4de77f-a37a-422b-a916-cb37b6e5f97a",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-4 소수 한 자리 수의 덧셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-3-4:심화상",
+      "familyVersion": "2",
+      "seed": 1101758401,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-0cee34acd88abc793fb847c9efd329f4e9b0935b6adb103fa63062cc7bf30d10",
+      "candidateDigest": "f8a9f4edec6e5d6e8605b423f12126e371c6800420ae7e8e5937cc1117dcf2a1",
+      "proofDigest": "2ce9fa9d707f3a034845a4b9c04fcdce0ce5b0346f0675a5ada11ef7d9c140a8",
+      "unit": {
+        "id": "ade251b2-36f9-4369-a4b1-b0bb80d87cfe",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-5 소수 한 자리 수의 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-3-5:심화상",
+      "familyVersion": "2",
+      "seed": 2146948991,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-be646b97ec9033d5c676a127b95b865c01237c8494eaf4d7b161820b70a1033a",
+      "candidateDigest": "ea4f50262df1c969f81ebea9cab7856b6f3c7fe2c834ed159d25c835eba17d60",
+      "proofDigest": "257f80fdbb8b09029bc65f940a1251a78573404368ae16ced18e9e0870652c3d",
+      "unit": {
+        "id": "95265576-5840-4c21-87a5-b906721c42d1",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-6 소수 두 자리 수의 덧셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-3-6:심화상",
+      "familyVersion": "2",
+      "seed": 2086170273,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c28fd005ba7940a88dfba8c40f6b9bc2a6abd2448805efb6b64f2600939c8400",
+      "candidateDigest": "9a2ab0270b851a4129afbac1bedeba017cb257f14956be17058baa73b1bd32f8",
+      "proofDigest": "03153c04b849bd6076596b6827ae99b70f0969fd8ed13f0e9e6ed7ec2febcc9e",
+      "unit": {
+        "id": "4df9cf5e-0e3d-466f-95d7-722277fd36e9",
+        "grade": "초4",
+        "chapter": "2-3 소수의 덧셈과 뺄셈",
+        "section": "2-3-7 소수 두 자리 수의 뺄셈"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-3-7:심화상",
+      "familyVersion": "2",
+      "seed": 1973147644,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1b6806520d83edbcf38ec5b856ce166f8f03b5d62c24a47a97a6d5f2d773e54b",
+      "candidateDigest": "882544ffa95169c37c50aa0b69aab0a954444572ca02bd8cacca1ede3c073899",
+      "proofDigest": "f4f5391c1301e135956de19a3ed5ec8d7929a87508f146e342ba1992433eec2d",
+      "unit": {
+        "id": "79b10dc0-9ee2-4ed1-8a04-cd8f5094394d",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-1 수직과 수선"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-4-1:심화중",
+      "familyVersion": "1",
+      "seed": 256562304,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9949619d50ed3a166e4aa1539a01b7c1fc52d2467841683b4f5faff61d30b4b1",
+      "candidateDigest": "cea689efeb5554c241ada38c0141316b22609b1788ad547c5f188df8d3d8ed43",
+      "proofDigest": "260421b67d2f5adcc6f1152cb65cb0e8f84726d4d49cc51dddf5d6590eadcb60",
+      "unit": {
+        "id": "79b10dc0-9ee2-4ed1-8a04-cd8f5094394d",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-1 수직과 수선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-1:심화상",
+      "familyVersion": "2",
+      "seed": 673193964,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-360bf71d83a32914e12bd075cd429a9ef5e07dff08acc8dab59ac515e053e625",
+      "candidateDigest": "2ede063c10f45fab958bc6fb3ad76696b58f0dcd93214200b0a033d240414e90",
+      "proofDigest": "d29967909d66ed8203e9dc2992788d534e401c82e76f844e2b3f41bd0b3a9f83",
+      "unit": {
+        "id": "abb7989e-15ae-4dec-9ac0-983dee08a700",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-2 평행과 평행선"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초4:2-4-2:심화하",
+      "familyVersion": "2",
+      "seed": 748011697,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-4b1fe262c5a7c8bd330064ebcc2a5f53048e6375f2811a9fdbaa8745ec1660e2",
+      "candidateDigest": "0d474eb421fb879d00a99b7259ad86695f424f5e2fcfead963865422bd3f3a57",
+      "proofDigest": "eac777d30ac429cb100c942fc528788c7927704ad307834a605f630d45338020",
+      "unit": {
+        "id": "abb7989e-15ae-4dec-9ac0-983dee08a700",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-2 평행과 평행선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-2:심화상",
+      "familyVersion": "1",
+      "seed": 1250891876,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-aa1d317c011db9f1080a5dd31a9233bbc8a0801629f44ea7433e3dad34f409fe",
+      "candidateDigest": "4865f037e2a522763da591193e3f6de7a80d76c4674cdfa7e243182ed29d24fd",
+      "proofDigest": "5a3ad3809cfa701d4a7ba1428d3058a9c9b27dababf8a068e16ef08d7c6d23aa",
+      "unit": {
+        "id": "52fd6639-29a8-43d4-aafb-5b7c91987c3b",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-3 평행선 사이의 거리"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-3:심화상",
+      "familyVersion": "1",
+      "seed": 1574977368,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-091df78830a0a0eae91edd89090ef186064780f2624dd9ced9cf965293523d01",
+      "candidateDigest": "2af65f94e31c1ebcd4b952f801189825c04601219e58b71b2aedddfc4f8d4a4d",
+      "proofDigest": "a6312c5cc7e162537a651e54d9494ef4108336918bb7da13c498cbfdc87eab7e",
+      "unit": {
+        "id": "5599a8d2-15d4-4160-9a59-741fc9541b64",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-4 사다리꼴"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-4-4:심화중",
+      "familyVersion": "1",
+      "seed": 426826936,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-729a6b92aa3b0bba819f5deffacea8fd940efbfda9edc04091ede4dd07c335b5",
+      "candidateDigest": "d545e6a51d4fa0cad46c7e5262ef4a46aa9ae5b97ebf4ecde78d2ecc26bd56e3",
+      "proofDigest": "5c99fbea8caf0e620bc8ec8d57fce46c07abe23c093f9aa53ef23e95de389206",
+      "unit": {
+        "id": "5599a8d2-15d4-4160-9a59-741fc9541b64",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-4 사다리꼴"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-4:심화상",
+      "familyVersion": "1",
+      "seed": 582095433,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5e0ca94429c613a59e6ccfacf62866a63643dfff8c1cb86a67bd9d292beccf64",
+      "candidateDigest": "acba8786da869da36a57c42b6bc1ff3c4107132d21ca8e3863b1f00222f4d1bf",
+      "proofDigest": "8f9a06eb1b46329d2f3dd24a10e68f83ddeff8b8b72e2c775d44da83a034b4f7",
+      "unit": {
+        "id": "f57a5c27-6591-467c-a6ca-f4bf63028530",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-5 평행사변형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-4-5:심화중",
+      "familyVersion": "1",
+      "seed": 336516924,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6ea28c5b9f20380d0367d0a4f73f30a89b34d10e5242cef511f53bee10de2ee5",
+      "candidateDigest": "1ce407cde9d57a0333b8b0e5a7107672abc12f92c80ffbc5379898912a3d7756",
+      "proofDigest": "cc96e170b7f3c0fabb04290da7795a0af865ff1a37f71b7e7988ff207a19f08e",
+      "unit": {
+        "id": "f57a5c27-6591-467c-a6ca-f4bf63028530",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-5 평행사변형"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-5:심화상",
+      "familyVersion": "1",
+      "seed": 143522886,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-b267ef727919a35c1435d2e122d4b4fd79ee6dcaad768cc54c50c5f66dfc90ac",
+      "candidateDigest": "0e02f175801020ce5e668c3da8245afa2230707cfe1746b8992373af378af638",
+      "proofDigest": "78e143fdee635f99a0fef42e15bf8a28120ca92ae0d83de6e0c6e824b58bc97b",
+      "unit": {
+        "id": "5e9a78db-4eb0-4240-8714-52e311f5bd1f",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-6 마름모"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-4-6:심화중",
+      "familyVersion": "1",
+      "seed": 1753221548,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c12146643d28bf8ca5d8cdecc7a289ecfa5261ba3066154b66ccc418c7b1eb82",
+      "candidateDigest": "55cdc30a122bcee25fa78878730fec42645e921edd6d2d062377662a0fb36a7c",
+      "proofDigest": "504333a2afe3309745e3d07734de5ecf58b3abdca7aa63bc5d17631a6ab5eb78",
+      "unit": {
+        "id": "5e9a78db-4eb0-4240-8714-52e311f5bd1f",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-6 마름모"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-6:심화상",
+      "familyVersion": "1",
+      "seed": 84736616,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-90ff01a48adce924ed61e927d0bff7033837cfa8c8368a8a44839ccfe4d496d6",
+      "candidateDigest": "05bbfcc04619b471c78b379007278ae2b7ae83b797d5b1243aa00c2f87023e14",
+      "proofDigest": "b72fba8ac5316de663bbd7be69daf4f6855591c38b59be51fbf1d5a27bb66ecc",
+      "unit": {
+        "id": "75f31459-8fc7-425e-91e0-ba60e2b88d59",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-7 여러 가지 사각형"
+      },
+      "difficulty": "기본",
+      "familyKey": "mcq:초4:2-4-7:기본",
+      "familyVersion": "2",
+      "seed": 974470823,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6f943b5f4eaa58308705c0f735d101ce3003ef9896b0dead0e6b8ccbc302a1a9",
+      "candidateDigest": "cea86bba3814b9ed8813e62c6c52bd8626dad18e6b4562b32bebfb18994ce05c",
+      "proofDigest": "8c55e314b3d59276537cab2ef859fd8963e09c1a22a2a48717a55d4a896fdcdb",
+      "unit": {
+        "id": "75f31459-8fc7-425e-91e0-ba60e2b88d59",
+        "grade": "초4",
+        "chapter": "2-4 사각형",
+        "section": "2-4-7 여러 가지 사각형"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-4-7:심화상",
+      "familyVersion": "1",
+      "seed": 839073508,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-43bc4dc4c6ad169f0d5f3f6d37d9fb662aa3475dd9a1781f115eeac1c573142c",
+      "candidateDigest": "76b8f6d595736872edf0124ea1e669a55f1969e04605fd181c45f4da4c1914b3",
+      "proofDigest": "4793499e096cf5fc2ec8e5a6c130650b96c33915d85313036db201c594c97900",
+      "unit": {
+        "id": "afdcc2d4-c2f9-45aa-b6ea-4186c9c45e82",
+        "grade": "초4",
+        "chapter": "2-5 꺾은선그래프",
+        "section": "2-5-1 꺾은선그래프 알아보기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-5-1:심화중",
+      "familyVersion": "2",
+      "seed": 626514015,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-c71955a2a7aaa6efac77db9c602e6b9f944ed67fa8fa7d585bcbcbe55bf57b68",
+      "candidateDigest": "bfb04fd96e92d15bec90914f74eaaae8e667f77b7996259f25b060506ea4a6a8",
+      "proofDigest": "2c41f3d7786126eebb52419a0850241f05253a3c54514b67fa6feaa7841649c9",
+      "unit": {
+        "id": "afdcc2d4-c2f9-45aa-b6ea-4186c9c45e82",
+        "grade": "초4",
+        "chapter": "2-5 꺾은선그래프",
+        "section": "2-5-1 꺾은선그래프 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-5-1:심화상",
+      "familyVersion": "2",
+      "seed": 602115107,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-34a00268703a09fa39295500e7aff711a00fce2d42f089b0816ce34fc8e87885",
+      "candidateDigest": "a278a133b0e4a16a4b5bd71e2f5563c26d71af344f7fb02a398ac591bcbbd904",
+      "proofDigest": "f232eb3da91bcd09f2afc028fb047183366a3af5e7bfefee864e33fd990da740",
+      "unit": {
+        "id": "b0eb3993-cffc-4ff1-a175-904549ba56d7",
+        "grade": "초4",
+        "chapter": "2-5 꺾은선그래프",
+        "section": "2-5-2 꺾은선그래프 내용 알아보기"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-5-2:심화상",
+      "familyVersion": "2",
+      "seed": 343205873,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-029786a5c0701a3818e2b72ef00ca9f3381b9c6c1ab64c8f3f23e8c1a61791d1",
+      "candidateDigest": "323eba4b2f8b5c2f3f618d90d4ccd4f8fa2faaafbf285632cc8ede3c2d41605c",
+      "proofDigest": "59446d582ebe2354ad6b5b31d6afd7da1c23da8e44cac436e9f5f614c0ddf6ca",
+      "unit": {
+        "id": "733ed0bf-e097-4522-b250-93104c0099e9",
+        "grade": "초4",
+        "chapter": "2-5 꺾은선그래프",
+        "section": "2-5-3 꺾은선그래프 그리기와 활용하기"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-5-3:심화중",
+      "familyVersion": "2",
+      "seed": 1485257042,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a9898c3bf2bb8acbe8ac70aa990ca2b3207eb27b8c4ed42811d39893ad73a7e8",
+      "candidateDigest": "faf1ab26ec8ede2e38e8de832fc2ac1120132f6e0870df9eafcf5c2c16f6ef6f",
+      "proofDigest": "5c7d18436402884ed905c349124e9dd52ff99ac7c20d60e26cb0ec3d339afe67",
+      "unit": {
+        "id": "7b9afb97-3313-49f9-a4ae-46cb3321c2c0",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-1 다각형"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초4:2-6-1:심화하",
+      "familyVersion": "2",
+      "seed": 1353558095,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-5932b115b6ce830ca88ba468db3d49ed319c6dc3254bf5a2a43c01855b1fb51d",
+      "candidateDigest": "dba8a50dbd35b73dbc48c42528641b28ebc23ec178dc8dd488d1448d8f5e4e29",
+      "proofDigest": "f9202387e3da050b703ede1e214dfe9b4b206b776a4fd3307885071cb6cf6a58",
+      "unit": {
+        "id": "7b9afb97-3313-49f9-a4ae-46cb3321c2c0",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-1 다각형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-6-1:심화중",
+      "familyVersion": "2",
+      "seed": 1777374351,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-2e6a9fcdf3ded007fa187679636cc0c3985509d1af3c66e75c90090a6d76773a",
+      "candidateDigest": "8776b42b43713e0a51f5c6472596a55ea1aed2d4a51cb16bbca8dedf1dc22e87",
+      "proofDigest": "22dde4e8f535404fe9afa368d94c91a0d2f0173b646e22e29671ad5b700931f6",
+      "unit": {
+        "id": "7b9afb97-3313-49f9-a4ae-46cb3321c2c0",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-1 다각형"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-6-1:심화상",
+      "familyVersion": "2",
+      "seed": 1346562016,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-a7e350e887ff6e8de5bfd6d43704359317d06848fd10134802a08252b08c8af5",
+      "candidateDigest": "773b16ce0eb2b8a6fd18f343769bf1e93183ceb69a5f2d533afdfb47b071f2d1",
+      "proofDigest": "0a526d4b684f257bd464d89034f726d1757f213e537f95da2b2a7a1aa27ddc1f",
+      "unit": {
+        "id": "14ac8687-bb97-48e7-a5f6-a6f77003a768",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-2 정다각형"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:초4:2-6-2:심화하",
+      "familyVersion": "2",
+      "seed": 1789778593,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-36e2a30f1294e6d7a7bb43a33f8b350320d37bf0c298a78567a7227bcf12eaa0",
+      "candidateDigest": "ba3106262318f41f37e99e33100eb401b1220d73f5243a79cffcdcd1719dde1b",
+      "proofDigest": "c3f75e9b88468fd3784b8b00ac628df08a000a738f53a6778de60da27fd8e070",
+      "unit": {
+        "id": "14ac8687-bb97-48e7-a5f6-a6f77003a768",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-2 정다각형"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-6-2:심화중",
+      "familyVersion": "2",
+      "seed": 1177879623,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-61a13af4e4648876a3d2bb76a7ad06c41e7342733432da4a60a737bd83b2acb0",
+      "candidateDigest": "c45dafc32ee26897e795219c30b5c7ab15a59cb6983cba794fbc68f05e8a8352",
+      "proofDigest": "b284baeee227e6f3dd57efb1026836bbaf0f8b34a3b6c04f9e2a5d254b68428a",
+      "unit": {
+        "id": "14ac8687-bb97-48e7-a5f6-a6f77003a768",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-2 정다각형"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-6-2:심화상",
+      "familyVersion": "2",
+      "seed": 2054207128,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-1fe5e834d05128224860caf7b9010adf0d33f3d973f4af70a04640b1d4b210af",
+      "candidateDigest": "b30fb291d115bb42326a491d61717d4f8941682830d0b4e8669eab26fb436047",
+      "proofDigest": "847b1f39f3a4cfc37ed1cfc4d7012d36b71ca7ad92225cbffc05f2a2faedad4e",
+      "unit": {
+        "id": "7bfb66ce-bbb5-467a-9c57-06a97f00deb2",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-3 대각선"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:초4:2-6-3:심화중",
+      "familyVersion": "2",
+      "seed": 876149583,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-215c7dbf4bfb1e5a53d245f279e11b8f8c50d4b5773bdd53e5750e017759e0e2",
+      "candidateDigest": "78f3e7c140194e13d143011fcd351cb293b25112895881b7e3fa9eb4d3c76235",
+      "proofDigest": "d70ba89d0f52c934a692a0fd70a7f3b84e2b02ec5eee368e9d34b83c929173a7",
+      "unit": {
+        "id": "7bfb66ce-bbb5-467a-9c57-06a97f00deb2",
+        "grade": "초4",
+        "chapter": "2-6 다각형",
+        "section": "2-6-3 대각선"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:초4:2-6-3:심화상",
+      "familyVersion": "2",
+      "seed": 1771285821,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "943b6b8801841c4a91f0569bab9f5fb58a03ebdeba2be69c31dbb737a197b1ca"
+}

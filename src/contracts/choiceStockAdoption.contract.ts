@@ -11,6 +11,7 @@ const selection = z.strictObject({
   proofDigest: digest,
 });
 export const choiceStockLessonGrade = z.enum([
+  "초4",
   "초5",
   "초6",
   "중1",
@@ -18,22 +19,50 @@ export const choiceStockLessonGrade = z.enum([
   "중3",
 ]);
 
+const G4_REVIEWED_LESSONS: Readonly<Record<string, readonly string[]>> = {
+  기본: ["1-4-3", "2-4-7"],
+  심화하: ["1-6-2", "1-6-3", "2-2-4", "2-4-2", "2-6-1", "2-6-2"],
+  심화중: (
+    "1-1-1 1-1-2 1-1-3 1-1-4 1-1-5 1-1-6 1-1-7 " +
+    "1-2-1 1-2-2 1-2-3 1-2-4 1-2-5 1-2-6 1-4-1 1-4-2 1-4-3 1-4-4 " +
+    "1-5-2 1-5-3 1-6-2 1-6-3 1-6-4 1-6-5 2-2-3 2-2-4 2-2-5 2-3-2 " +
+    "2-4-1 2-4-4 2-4-5 2-4-6 2-5-1 2-5-3 2-6-1 2-6-2 2-6-3"
+  ).split(" "),
+  심화상: (
+    "1-1-1 1-1-2 1-1-3 1-1-4 1-1-5 1-1-6 1-1-7 " +
+    "1-2-1 1-2-2 1-2-3 1-2-4 1-2-5 1-2-6 1-4-1 1-4-2 1-4-3 1-4-4 " +
+    "1-5-1 1-5-2 1-5-3 1-6-1 1-6-2 1-6-3 1-6-4 1-6-5 2-1-1 2-1-3 2-1-4 " +
+    "2-2-1 2-2-2 2-2-3 2-2-4 2-2-5 2-3-1 2-3-2 2-3-4 2-3-5 2-3-6 2-3-7 " +
+    "2-4-1 2-4-2 2-4-3 2-4-4 2-4-5 2-4-6 2-4-7 2-5-1 2-5-2 2-6-1 2-6-2 2-6-3"
+  ).split(" "),
+};
+
+export function requiresExactNativeChoice(
+  grade: string,
+): grade is "초4" | "초5" {
+  return grade === "초4" || grade === "초5";
+}
+
 export function isReviewedElementaryChoice({
   grade,
   section,
   difficulty,
   familyKey,
 }: {
-  grade: "초5" | "초6";
+  grade: "초4" | "초5" | "초6";
   section: string;
   difficulty: string;
   familyKey: string;
 }) {
   const lessonCode = section.split(" ", 1)[0];
   return (
-    (difficulty === "심화중" ||
-      difficulty === "심화상" ||
-      (grade === "초5" && lessonCode === "2-3-1" && difficulty === "심화하")) &&
+    (grade === "초4"
+      ? G4_REVIEWED_LESSONS[difficulty]?.includes(lessonCode) === true
+      : difficulty === "심화중" ||
+        difficulty === "심화상" ||
+        (grade === "초5" &&
+          lessonCode === "2-3-1" &&
+          difficulty === "심화하")) &&
     /^\d-\d-\d+$/.test(lessonCode) &&
     familyKey === `mcq:${grade}:${lessonCode}:${difficulty}`
   );
@@ -73,7 +102,8 @@ const recipe = selection
     ]),
   })
   .refine(({ unit, familyKey, difficulty, origin }) => {
-    if (unit.grade !== "초5" && unit.grade !== "초6") return true;
+    if (!requiresExactNativeChoice(unit.grade) && unit.grade !== "초6")
+      return true;
     return (
       origin === "registered-replay" &&
       isReviewedElementaryChoice({

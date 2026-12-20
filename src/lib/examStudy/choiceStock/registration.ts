@@ -6,6 +6,7 @@ import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import {
   choiceStockLessonGrade,
   isReviewedElementaryChoice,
+  requiresExactNativeChoice,
   type ChoiceStockRecipe,
 } from "@/contracts/choiceStockAdoption.contract";
 import { problemCreateRequestSchema } from "@/contracts/problem.contract";
@@ -85,9 +86,11 @@ function replay(
     !family.unitSections.includes(row.lesson)
   )
     return;
+  const draft = family.generate(row.seed, row.variant);
+  if (row.grade === "초4" && draft.questionType !== "객관식") return;
   const verified = verifyCandidate(
     family,
-    family.generate(row.seed, row.variant),
+    draft,
     row.seed,
     row.variant,
     row.tier,
@@ -123,7 +126,7 @@ export function proveRegistration(
   const original = registered.get(row.familyKey);
   const native = replay(original, row, false);
   if (
-    row.grade === "초5" &&
+    requiresExactNativeChoice(row.grade) &&
     (!native ||
       !original ||
       original.id !== row.familyKey ||
@@ -133,6 +136,9 @@ export function proveRegistration(
       original.difficulties.length !== 1 ||
       original.difficulties[0] !== row.tier ||
       original.unitSections.length !== 1 ||
+      (row.grade === "초4" &&
+        (original.unitIds.length !== 1 ||
+          original.unitIds[0] !== `초4|${row.lesson}`)) ||
       !isReviewedElementaryChoice({
         grade: row.grade,
         section: row.lesson,
@@ -140,7 +146,11 @@ export function proveRegistration(
         familyKey: row.familyKey,
       }))
   )
-    throw Error("G5_NATIVE_CHOICE_REQUIRED");
+    throw Error(
+      row.grade === "초4"
+        ? "G4_NATIVE_CHOICE_REQUIRED"
+        : "G5_NATIVE_CHOICE_REQUIRED",
+    );
   const author = authored.get(row.familyKey);
   const extended = original && extendStockLegacy(original);
   const family = native ? original : (author ?? extended);

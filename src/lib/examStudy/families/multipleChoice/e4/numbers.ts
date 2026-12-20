@@ -7,30 +7,6 @@ const values = (stem: string) =>
 
 const bundles = [
   ["1-1-1", "천 묶음과 만 묶음", "1000짜리 묶음", "10000짜리 묶음", 10, 1],
-  [
-    "1-1-3",
-    "만 묶음의 자리 바꾸기",
-    "1만 원짜리 묶음",
-    "100만 원짜리 묶음",
-    100,
-    10,
-  ],
-  [
-    "1-1-4",
-    "억을 만 묶음으로 바꾸기",
-    "100만 개짜리 상자",
-    "1억 개짜리 상자",
-    100,
-    10,
-  ],
-  [
-    "1-1-5",
-    "조를 억 묶음으로 바꾸기",
-    "10억 개짜리 상자",
-    "1조 개짜리 상자",
-    1000,
-    100,
-  ],
 ] as const;
 
 const regrouping = bundles.flatMap(
@@ -96,6 +72,170 @@ const regrouping = bundles.flatMap(
       }),
     ),
 );
+
+const revisedBundles = [
+  elementaryChoice("초4", "1-1-3", {
+    version: "2",
+    difficulty: "심화중",
+    title: "백만 묶음으로 교환하고 남는 만 묶음",
+    basis: "받은 만 묶음을 합친 뒤 백만 묶음을 만들고 남은 만 묶음을 센다.",
+    make(rng) {
+      const a = intBetween(rng, 4, 9);
+      const x = intBetween(rng, 52, 75);
+      const y = intBetween(rng, 52, 80);
+      const answer = x + y - 100;
+      return {
+        parameters: { a, x, y },
+        stem: `창고에 $1$만 개짜리 묶음이 $${100 * a + x}$개 있습니다. $1$만 개짜리 묶음 $${y}$개를 더 받고, 모두 꺼내 $100$만 개짜리 묶음을 최대한 만들었습니다. 끝까지 남는 $1$만 개짜리 묶음은 몇 개입니까?`,
+        answer,
+        distractors: [x + 100, y, x + y, answer + 1000],
+        solution: `$1$만 개짜리 묶음이 $100$개 모이면 $100$만 개입니다. 처음의 $${100 * a}$개를 묶고 나면 $${x}$개와 새로 받은 $${y}$개가 있습니다. 여기서 $100$개를 한 번 더 묶으면 $${answer}$개가 남습니다.`,
+      };
+    },
+    solve(stem) {
+      const [, a, , b] = values(stem);
+      let loose = a + b;
+      while (loose >= 100) loose -= 100;
+      return loose;
+    },
+  }),
+  elementaryChoice("초4", "1-1-3", {
+    version: "2",
+    difficulty: "심화상",
+    title: "크기가 다른 두 묶음에 같은 양 담기",
+    basis: "백만 단위와 십만 단위를 만 단위로 맞추고 양쪽 차를 동시에 줄인다.",
+    make(rng) {
+      const a = intBetween(rng, 2, 6);
+      const b = intBetween(rng, 3, 7);
+      const move = intBetween(rng, 6, 9);
+      const loose = b * 10 + 2 * move;
+      return {
+        parameters: { a, b, move },
+        stem: `두 창고에 $1$만 개짜리 묶음이 있습니다. 첫째에는 $${a}$백만 개와 $${loose}$만 개만 있고, 둘째에는 $${a}$백만 개와 $${b}$십만 개만 있습니다. 첫째의 $1$만 개짜리 묶음 몇 개를 둘째로 옮기면 두 창고의 개수가 같아집니까?`,
+        answer: move,
+        distractors: [2 * move, move - 1, move + 1, loose],
+        solution: `두 창고의 백만 단위는 같습니다. 둘째에 더 들어 있는 십만 단위를 만 단위로 고치면 $${10 * b}$만 개이므로, 첫째가 $${2 * move}$만 개 많습니다. 묶음 하나를 옮길 때마다 그 차가 $2$만 개씩 줄어 $${move}$개를 옮기면 같습니다.`,
+      };
+    },
+    solve(stem, choices) {
+      const [, a, b, c, d] = values(stem);
+      return (
+        choices.find((m) => a * 100 + b - m === c * 100 + d * 10 + m) ?? NaN
+      );
+    },
+  }),
+  elementaryChoice("초4", "1-1-4", {
+    version: "2",
+    difficulty: "심화중",
+    title: "억의 경계를 지나갈 때 필요한 만 묶음",
+    basis: "억과 만의 관계를 이용해 다음 억의 경계까지 남은 양을 구한다.",
+    make(rng) {
+      const a = intBetween(rng, 2, 7);
+      const p = intBetween(rng, 3, 9) * 100;
+      const q = intBetween(rng, 8, 17);
+      const answer = p - q;
+      return {
+        parameters: { a, p, q },
+        stem: `현재 적립금은 $${a}$억 $${10000 - p}$만 원입니다. $1$만 원권 $${q}$장을 방금 더 받았습니다. 적립금이 $${a + 1}$억 원이 되려면 $1$만 원권이 몇 장 더 필요합니까?`,
+        answer,
+        distractors: [p, p + q, q, answer + 100],
+        solution: `만 원이 $10000$개 모이면 $1$억 원입니다. 현재 적립금에서 다음 억의 경계까지는 $${p}$만 원이었고, 그중 $${q}$만 원을 받았으므로 $${answer}$만 원이 더 필요합니다.`,
+      };
+    },
+    solve(stem) {
+      const [a, tail, , received, goal] = values(stem);
+      const current = a * 10000 + tail + received;
+      return goal * 10000 - current;
+    },
+  }),
+  elementaryChoice("초4", "1-1-4", {
+    version: "2",
+    difficulty: "심화상",
+    title: "억 단위 목표와 만 단위 묶음을 함께 만족하는 줄",
+    basis:
+      "윗 단위에서 모자란 양을 만으로 고치고 같은 묶음 수의 범위를 찾는다.",
+    make(rng) {
+      const a = intBetween(rng, 4, 8);
+      const per = intBetween(rng, 9, 18);
+      const n = intBetween(rng, 12, 24);
+      const short = per * n - intBetween(rng, 1, per - 1);
+      return {
+        parameters: { a, per, short },
+        stem: `목표는 $${a}$억 개입니다. 지금까지 $${a - 1}$억 $${10000 - short}$만 개를 만들었습니다. 기계를 한 번 켤 때마다 $${per}$만 개를 더 만들며, 중간에 멈출 수는 없습니다. 목표에 처음 도달하거나 넘어서는 것은 기계를 몇 번 켤 때입니까?`,
+        answer: n,
+        distractors: [n - 1, n + 1, n + 2, short],
+        solution: `억과 만을 같은 단위로 맞추면 목표까지 $${short}$만 개가 모자랍니다. $${n - 1}$번 만들어도 $${(n - 1) * per}$만 개라 부족하고, $${n}$번 만들면 $${n * per}$만 개가 되어 처음으로 목표에 도달하거나 넘어섭니다.`,
+      };
+    },
+    solve(stem) {
+      const [goal, a, tail, per] = values(stem);
+      let current = a * 10000 + tail;
+      let times = 0;
+      while (current < goal * 10000) {
+        current += per;
+        times++;
+      }
+      return times;
+    },
+  }),
+  elementaryChoice("초4", "1-1-5", {
+    version: "2",
+    difficulty: "심화중",
+    title: "조와 억을 섞어 두 금액의 차 비교",
+    basis: "조의 자리가 다른 두 수의 차를 억 단위로, 한 조를 빌려 표현한다.",
+    make(rng) {
+      const a = intBetween(rng, 2, 8);
+      const b = intBetween(rng, 86, 97) * 100;
+      const c = intBetween(rng, 4, 12) * 100;
+      const answer = 10000 - b + c;
+      return {
+        parameters: { a, b, c },
+        stem: `가 지역의 한 해 예산은 $${a}$조 $${b}$억 원, 나 지역은 $${a + 1}$조 $${c}$억 원입니다. 나 지역의 예산은 가 지역보다 몇 억 원 더 많습니까?`,
+        answer,
+        distractors: [10000 - b, b - c, answer + c, 10000 + c],
+        solution: `나 지역의 예산에서 $1$조 원을 $10000$억 원으로 바꾸면 두 지역의 조 단위를 같게 맞출 수 있습니다. 억 단위로 차는 $10000+${c}-${b}=${answer}$입니다.`,
+      };
+    },
+    solve(stem) {
+      const [a, b, c, d] = values(stem);
+      return (
+        (c * 10 ** 12 + d * 10 ** 8 - a * 10 ** 12 - b * 10 ** 8) / 10 ** 8
+      );
+    },
+  }),
+  elementaryChoice("초4", "1-1-5", {
+    version: "2",
+    difficulty: "심화상",
+    title: "조와 억을 나누어 적은 금액의 합에서 옮겨 적힌 양 찾기",
+    basis:
+      "두 장부의 조 단위를 합치고 실제 합의 조가 한 단위 늘어나는 경우를 확인한다.",
+    make(rng) {
+      const a = intBetween(rng, 3, 8);
+      const b = intBetween(rng, 2, 5);
+      const first = intBetween(rng, 5, 8) * 1000;
+      const second =
+        intBetween(rng, 10 - first / 1000, 9) * 1000 +
+        intBetween(rng, 1, 9) * 100;
+      const tail = first + second - 10000;
+      return {
+        parameters: { a, b, first, second },
+        stem: `두 사업의 지출 합계는 $${a + b + 1}$조 $${tail}$억 원입니다. 가 사업의 지출은 $${a}$조 $${first}$억 원이고 나 사업의 지출은 $${b}$조와 몇 억 원입니다. 나 사업에서 조를 제외한 억의 묶음은 몇 개입니까?`,
+        answer: second,
+        distractors: [second + 10000, tail, first + 10000, second - 100],
+        solution: `각 사업의 조 단위를 합하면 $${a + b}$조입니다. 실제 합계에서 $1$조가 더 생겼으므로, 두 사업에 따로 적힌 억의 묶음은 합해 $${10000 + tail}$개입니다. 가 사업의 $${first}$개를 빼면 나 사업은 $${second}$개입니다.`,
+      };
+    },
+    solve(stem, choices) {
+      const [total, tail, a, first, b] = values(stem);
+      return (
+        choices.find(
+          (n) =>
+            n < 10000 && (a + b) * 10000 + first + n === total * 10000 + tail,
+        ) ?? NaN
+      );
+    },
+  }),
+];
 
 const digits = tiers.map((difficulty) =>
   elementaryChoice("초4", "1-1-2", {
@@ -267,4 +407,10 @@ const compare = tiers.map((difficulty) =>
   }),
 );
 
-export const E4_NUMBER_MCQ = [...regrouping, ...digits, ...skip, ...compare];
+export const E4_NUMBER_MCQ = [
+  ...regrouping,
+  ...revisedBundles,
+  ...digits,
+  ...skip,
+  ...compare,
+];
