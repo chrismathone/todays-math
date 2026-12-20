@@ -93,7 +93,7 @@ export function solveBalance(content: string) {
 export function solveSplitTriangle(content: string) {
   const [givenB, givenC, target] = read(
     content,
-    /^삼각형 ㄱㄴㄷ의 변 ㄴㄷ 위에 두 끝점이 아닌 점 ㄹ을 찍었습니다\. 점 ㄱ과 점 ㄹ을 이었더니 삼각형 ㄱㄴㄹ과 삼각형 ㄱㄷㄹ이 모두 이등변삼각형이 되었습니다\.\n\n각 ㄱㄴㄹ은 \$([1-9]\d{0,2})\$도이고 각 ㄱㄷㄹ은 \$([1-9]\d{0,2})\$도입니다\. (각 ㄴㄱㄹ과 각 ㄹㄱㄷ|각 ㄴㄹㄱ과 각 ㄱㄹㄷ|두 작은 삼각형에서 가장 큰 각을 하나씩 골랐습니다\. 고른 두 각)의 크기는 몇 도 차이가 나는지 그 까닭과 함께 쓰세요\.$/,
+    /^삼각형 \$\\mathrm\{ABC\}\$의 변인 선분 \$\\overline\{\\mathrm\{BC\}\}\$ 위에서 두 끝점 사이에 점 \$\\mathrm\{D\}\$를 찍었습니다\. 선분 \$\\overline\{\\mathrm\{AD\}\}\$로 나눈 두 삼각형 \$\\mathrm\{ABD\}\$, \$\\mathrm\{ACD\}\$는 모두 이등변삼각형입니다\.\n\n각 \$\\mathrm\{ABD\}\$의 크기는 \$([1-9]\d{0,2})\$도이고 각 \$\\mathrm\{ACD\}\$의 크기는 \$([1-9]\d{0,2})\$도입니다\. (각 \$\\mathrm\{BAD\}\$와 각 \$\\mathrm\{DAC\}\$|각 \$\\mathrm\{BDA\}\$와 각 \$\\mathrm\{ADC\}\$|두 작은 삼각형에서 가장 큰 각을 하나씩 골랐습니다\. 고른 두 각)의 크기는 몇 도 차이가 나는지 그 까닭과 함께 쓰세요\.$/,
   );
   // Sweep the split at ㄱ. With integral givens every possible isosceles
   // angle is an integer or a half-integer, including off-bank questions.
@@ -113,9 +113,7 @@ export function solveSplitTriangle(content: string) {
         Math.abs(Math.max(a1, +givenB, d1) - Math.max(a2, +givenC, d2)),
       );
     } else {
-      answers.add(
-        target.startsWith("각 ㄴㄱ") ? Math.abs(a1 - a2) : Math.abs(d1 - d2),
-      );
+      answers.add(target.includes("{BAD}") ? Math.abs(a1 - a2) : Math.abs(d1 - d2));
     }
   }
   return `$${unique(answers)}$도`;

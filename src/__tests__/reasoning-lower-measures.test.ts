@@ -385,12 +385,12 @@ it.each(triangles.cases)(
     const [atB, atC] = numbers(item.content);
     const target = item.content.includes("가장 큰 각")
       ? "largest"
-      : item.content.includes("각 ㄴㄱㄹ과 각 ㄹㄱㄷ")
+      : item.content.includes("각 $\\mathrm{BAD}$와 각 $\\mathrm{DAC}$")
         ? "ㄱ"
         : "ㄹ";
     expect(item.parameters).toEqual({ atB, atC, target });
     // For these even givens all possible angles are whole degrees. Independently
-    // vary the two angles at ㄹ and check the complete triples for equal angles.
+    // vary the two angles at D and check the complete triples for equal angles.
     expect([atB % 2, atC % 2]).toEqual([0, 0]);
     const iso = (a: number, b: number, c: number) =>
       a === b || b === c || a === c;
@@ -600,7 +600,10 @@ it("reads the requested angles and substitution rules, including off-bank counts
   expect(triangles.solve(triangle.replace("$46$도", "$22$도"))).toBe("$92$도");
   expect(
     triangles.solve(
-      triangle.replace("각 ㄴㄹㄱ과 각 ㄱㄹㄷ", "각 ㄴㄱㄹ과 각 ㄹㄱㄷ"),
+      triangle.replace(
+        "각 $\\mathrm{BDA}$와 각 $\\mathrm{ADC}$",
+        "각 $\\mathrm{BAD}$와 각 $\\mathrm{DAC}$",
+      ),
     ),
   ).toBe("$2$도");
   expect(() => triangles.solve(triangle.replace("$46$도", "$45$도"))).toThrow();
@@ -608,7 +611,7 @@ it("reads the requested angles and substitution rules, including off-bank counts
     triangles.solve(triangle.replace("$44$도", "$134$도")),
   ).toThrow();
   expect(() =>
-    triangles.solve(triangle.replace("변 ㄴㄷ", "변 ㄱㄷ")),
+    triangles.solve(triangle.replace("\\overline{\\mathrm{BC}}", "\\overline{\\mathrm{AC}}")),
   ).toThrow();
 
   const strip = rows.cases[0].content;
