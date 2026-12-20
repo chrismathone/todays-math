@@ -8,4 +8,6 @@ export { g6Reinforce20261221Chapter12Families } from "../g6Reinforce20261221Chap
 // prettier-ignore
 export { g6Reinforce20261221Chapter13Families } from "../g6Reinforce20261221Chapter13/index";
 // prettier-ignore
+export { g6Reinforce20261221Chapter14Families } from "../g6Reinforce20261221Chapter14/index";
+// prettier-ignore
 export { g6Reinforce20261221Chapter16Families } from "../g6Reinforce20261221Chapter16/index";
