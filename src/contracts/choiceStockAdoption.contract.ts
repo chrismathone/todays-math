@@ -10,6 +10,7 @@ const selection = z.strictObject({
   candidateDigest: digest,
   proofDigest: digest,
 });
+export const choiceStockLessonGrade = z.enum(["초6", "중1", "중2", "중3"]);
 
 export const choiceStockAdoptionRequestSchema = z.strictObject({
   manifestDigest: digest,
@@ -25,24 +26,35 @@ export type ChoiceStockAdoptionRequest = z.infer<
   typeof choiceStockAdoptionRequestSchema
 >;
 
-const recipe = selection.extend({
-  unit: z.strictObject({
-    id: uuidSchema,
-    grade: z.enum(["중1", "중2", "중3"]),
-    chapter: z.string().min(1),
-    section: z.string().min(1),
-  }),
-  difficulty: z.enum(REASONING_DIFFICULTIES),
-  familyKey: z.string().min(1),
-  familyVersion: z.string().min(1),
-  seed: z.number().int(),
-  variant: z.number().int().nonnegative(),
-  origin: z.enum([
-    "registered-replay",
-    "separately-authored",
-    "stock-only-adaptation",
-  ]),
-});
+const recipe = selection
+  .extend({
+    unit: z.strictObject({
+      id: uuidSchema,
+      grade: choiceStockLessonGrade,
+      chapter: z.string().min(1),
+      section: z.string().min(1),
+    }),
+    difficulty: z.enum(REASONING_DIFFICULTIES),
+    familyKey: z.string().min(1),
+    familyVersion: z.string().min(1),
+    seed: z.number().int(),
+    variant: z.number().int().nonnegative(),
+    origin: z.enum([
+      "registered-replay",
+      "separately-authored",
+      "stock-only-adaptation",
+    ]),
+  })
+  .refine(({ unit, familyKey, difficulty, origin }) => {
+    if (unit.grade !== "초6") return true;
+    const lessonCode = unit.section.split(" ", 1)[0];
+    return (
+      origin === "registered-replay" &&
+      (difficulty === "심화중" || difficulty === "심화상") &&
+      /^\d-\d-\d+$/.test(lessonCode) &&
+      familyKey === `mcq:초6:${lessonCode}:${difficulty}`
+    );
+  });
 
 export const choiceStockManifestSchema = z.strictObject({
   version: z.literal(1),

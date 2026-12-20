@@ -24,12 +24,14 @@ export type NumericFamily = {
   grade: "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3";
   section: string;
   difficulty: Exclude<Difficulty, "연산">;
+  version?: string;
   recipeScopedVersion?: true;
   directSelectionOnly?: true;
   instructional?: ExamStudyFamily["instructional"];
   basis: string;
   choiceUnit?: string;
   figure?: "figure-v2" | "elem-1";
+  figureKind?: string;
   make: (rng: Rng) => NumericTask;
   solve: (
     printedStem: string,
@@ -58,7 +60,7 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
     source: "authored",
     unitIds: [`${config.grade}|${config.section}`],
     unitSections: [config.section],
-    version: "1",
+    version: config.version ?? "1",
     ...((config.recipeScopedVersion || config.directSelectionOnly) && {
       recipeScopedVersion: true,
     }),
@@ -68,7 +70,7 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
     formats: ["객관식"],
     difficulties: [config.difficulty],
     representation: config.figure ? "figure-required" : "text",
-    figureKinds: config.figure ? [config.figure] : [],
+    figureKinds: config.figure ? [config.figureKind ?? config.figure] : [],
     paramDomain: {
       kind: "sampled",
       description: "정수 조건을 바꾸는 객관식 문형",
@@ -123,7 +125,10 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
         (mark) => mark === item.answer,
       );
       const figureVersion = config.figure === "figure-v2" ? 2 : config.figure;
-      if (figureVersion && item.figureSpec?.version !== figureVersion)
+      if (
+        (figureVersion && item.figureSpec?.version !== figureVersion) ||
+        (config.figureKind && item.figureSpec?.kind !== config.figureKind)
+      )
         errors.push("필요한 도형을 확인할 수 없습니다.");
       if (
         values[answerIndex] !== config.solve(question, values, item.figureSpec)
