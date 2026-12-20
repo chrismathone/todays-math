@@ -161,7 +161,7 @@ describe("기본부터 심화하까지 처음부터 서술형인 추론 과제",
       [
         "g6-foundation-wheels",
         [["$13\\,", "$12\\,"]],
-        "빨간 바퀴, $12\\,\\mathrm{cm}$",
+        "원주는 빨간 $48\\,\\mathrm{cm}$, 파란 $36\\,\\mathrm{cm}$. 이동 거리는 빨간 $192\\,\\mathrm{cm}$, 파란 $180\\,\\mathrm{cm}$. 빨간 바퀴가 $12\\,\\mathrm{cm}$ 더 멀리 감.",
       ],
       [
         "m1-foundation-change",

@@ -116,7 +116,7 @@ const wheels = written({
       parameters: { r, small },
       branch: large ? "larger-wheel" : "more-turns",
       content: `빨간 바퀴의 반지름은 $${r}\\,\\mathrm{cm}$, 파란 바퀴의 지름은 $${small}\\,\\mathrm{cm}$이다. 미끄러지지 않고 곧게 가는 동안 빨간 바퀴는 네 바퀴, 파란 바퀴는 다섯 바퀴 굴렀다. 원주율을 $3$으로 하여 두 바퀴의 원주와 이동 거리를 각각 구하시오. 회전 수만으로 비교할 수 없는 까닭을 설명하고 어느 쪽이 얼마나 더 멀리 갔는지 쓰시오.`,
-      answer: `${side} 바퀴, $${gap}\\,\\mathrm{cm}$`,
+      answer: `원주는 빨간 $${wide}\\,\\mathrm{cm}$, 파란 $${narrow}\\,\\mathrm{cm}$. 이동 거리는 빨간 $${wide * 4}\\,\\mathrm{cm}$, 파란 $${narrow * 5}\\,\\mathrm{cm}$. ${side} 바퀴가 $${gap}\\,\\mathrm{cm}$ 더 멀리 감.`,
       steps: [
         `길이를 센티미터 단위로 나타낸다. 빨간 바퀴의 지름은 반지름의 두 배이므로 ${diameter}이다.`,
         `지름에 원주율을 곱하면 빨간 바퀴의 원주는 ${first}, 파란 바퀴의 원주는 ${second}이다.`,
@@ -149,16 +149,15 @@ const wheels = written({
     const x = r + r,
       a = x + x + x,
       b = d + d + d;
-    const diff = a + a + a + a - b - b - b - b - b;
+    const redDistance = a + a + a + a;
+    const blueDistance = b + b + b + b + b;
+    const diff = redDistance - blueDistance;
     requireCondition(diff !== 0);
     return {
-      answer: `${diff > 0 ? "빨간" : "파란"} 바퀴, $${Math.abs(diff)}\\,\\mathrm{cm}$`,
+      answer: `원주는 빨간 $${a}\\,\\mathrm{cm}$, 파란 $${b}\\,\\mathrm{cm}$. 이동 거리는 빨간 $${redDistance}\\,\\mathrm{cm}$, 파란 $${blueDistance}\\,\\mathrm{cm}$. ${diff > 0 ? "빨간" : "파란"} 바퀴가 $${Math.abs(diff)}\\,\\mathrm{cm}$ 더 멀리 감.`,
       methods: [
         [`$${r}\\times2=${x}$`, `$${x}\\times3=${a}$`, `$${d}\\times3=${b}$`],
-        [
-          `$${a}\\times4=${a + a + a + a}$`,
-          `$${b}\\times5=${b + b + b + b + b}$`,
-        ],
+        [`$${a}\\times4=${redDistance}$`, `$${b}\\times5=${blueDistance}$`],
       ],
     };
   },
