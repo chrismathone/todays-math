@@ -4,3 +4,5 @@ export { g6MiddleLessons } from "../lessons/g6Middle";
 export { g6HighLessons } from "../lessons/g6High";
 // prettier-ignore
 export { g6Reinforce20261221Chapter15Families } from "../g6Reinforce20261221Chapter15/index";
+// prettier-ignore
+export { g6Reinforce20261221Chapter21Families } from "../g6Reinforce20261221Chapter21/index";
