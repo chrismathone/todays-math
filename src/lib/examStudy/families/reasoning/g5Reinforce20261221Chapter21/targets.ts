@@ -1,0 +1,45 @@
+const targets = (lesson: number, ...numbers: number[]) =>
+  numbers.map((n) => `e5-2-1-${lesson}-c${n}`);
+
+export const g5Reinforce20261221Chapter21Targets: Readonly<
+  Record<string, readonly string[]>
+> = Object.fromEntries(
+  Object.entries({
+    "calibration-stamps": targets(1, 1, 2, 3),
+    "two-exits": targets(1, 1, 2),
+    "hidden-inclusive-limits": targets(1, 1, 2, 3),
+    "common-crates": targets(1, 1, 2, 3),
+    "guaranteed-transfer": targets(1, 1, 2, 3),
+    "triplet-readings": targets(1, 1, 2, 3),
+    "decimal-edge": targets(2, 1, 2, 3),
+    "escape-adjustments": targets(2, 1, 2, 3),
+    "open-factor-pairs": targets(2, 1, 2, 3),
+    "equal-pass-counts": targets(2, 1, 2, 3),
+    "largest-drill-spacing": targets(2, 1, 2, 3),
+    "strict-route-order": targets(2, 1, 2, 3),
+    "nearest-slot": targets(3, 2, 3),
+    "allowed-tray": targets(3, 2),
+    "budget-bags": targets(3, 2, 3),
+    "minimum-refill": targets(3, 2, 3),
+    "rental-cost": targets(3, 2, 3),
+    "temperature-pairs": targets(3, 2, 3),
+    "supply-unit": targets(4, 1, 2),
+    "before-after-stock": targets(4, 1, 2, 3),
+    "sequential-slot-budget": targets(4, 1, 2, 3),
+    "ceiling-gap-multiples": targets(4, 1, 3),
+    "maximum-cargo": targets(4, 2, 3),
+    "ceiling-ledger": targets(4, 1, 2, 3),
+    "odometer-difference": targets(5, 1, 2),
+    "guaranteed-bundles": targets(5, 1, 2, 3),
+    "one-display-falls": targets(5, 1, 2),
+    "floor-balance": targets(5, 1, 3),
+    "coupon-bounds": targets(5, 1, 2, 3),
+    "label-recovery": targets(5, 1, 2, 3),
+    "largest-rounding-error": targets(6, 1, 2),
+    "accurate-tags": targets(6, 1),
+    "hundreds-digits": targets(6, 1, 2, 3),
+    "opposite-estimates": targets(6, 1, 3),
+    "safer-sign": targets(6, 1, 2, 3),
+    "matched-rounds": targets(6, 1, 3),
+  }).map(([key, ids]) => [`reasoning-g5-r20261221-ch21-${key}`, ids]),
+);
