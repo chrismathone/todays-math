@@ -3,7 +3,10 @@ import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
 import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
-import type { ChoiceStockRecipe } from "@/contracts/choiceStockAdoption.contract";
+import {
+  choiceStockLessonGrade,
+  type ChoiceStockRecipe,
+} from "@/contracts/choiceStockAdoption.contract";
 import { problemCreateRequestSchema } from "@/contracts/problem.contract";
 import { deriveQuestionType } from "@/lib/ai/questionType";
 import { BLANK_SECTIONS, sectionKeyOf } from "@/lib/concept-blank/sections";
@@ -32,7 +35,7 @@ export const stockExport = z.object({
     z.object({
       id: idSchema,
       unitId: z.uuid(),
-      grade: z.enum(["중1", "중2", "중3"]),
+      grade: choiceStockLessonGrade,
       chapter: text,
       lesson: text,
       tier: z.enum(REASONING_DIFFICULTIES),
@@ -177,6 +180,14 @@ export function proveRegistration(
     : author
       ? "separately-authored"
       : "stock-only-adaptation";
+  if (
+    row.grade === "초6" &&
+    (!native ||
+      family.source !== "authored" ||
+      family.formats.length !== 1 ||
+      family.formats[0] !== "객관식")
+  )
+    throw Error("G6_NATIVE_CHOICE_REQUIRED");
   const identity = {
     id: row.id,
     unit,

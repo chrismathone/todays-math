@@ -21,6 +21,7 @@ const ratioRows = [
 const ratios = ratioRows.map(([code, difficulty, type]) =>
   elementaryChoice("초6", code, {
     difficulty,
+    version: "2",
     title:
       type === "comparison"
         ? "차와 비에 따라 달라지는 수 비교"
@@ -97,7 +98,7 @@ const ratios = ratioRows.map(([code, difficulty, type]) =>
         const part = 5 * step;
         const total = 20 * k;
         const group = k * step;
-        const extra = intBetween(rng, 2, 5);
+        const extra = intBetween(rng, 2, Math.min(5, k - 1));
         const another = group + extra * step;
         if (type === "rate")
           return {
@@ -115,17 +116,31 @@ const ratios = ratioRows.map(([code, difficulty, type]) =>
         const compare = type === "useRate" && !high;
         return {
           parameters: { group, total, extra },
-          stem: `학교 행사에 신청한 학생 $${total}$명 중 $${group}$명이 자원봉사를 희망합니다. ${compare ? `다른 행사에는 학생이 $${20 * extra}$명 더 신청했습니다. 자원봉사 희망 비율이 같은 경우 다른 행사에서 희망하는 학생은 몇 명입니까?` : `자원봉사 희망 비율을 ${type === "usePercent" ? "백분율로" : "그대로"} 유지하며 신청자 수를 $${20 * extra}$명 줄이려면 자원봉사 희망자는 몇 명 줄어야 합니까?`}`,
-          answer: compare ? another : extra * step,
-          distractors: compare
-            ? [group, another - 1, another + 1, 20 * extra + group]
-            : [
-                extra * step - 1,
-                extra * step + 1,
-                20 * extra,
-                group + extra * step + 20 * extra,
-              ],
-          solution: `전체와 희망 학생 수의 비는 $${total}:${group}$이고 이를 줄이면 $20:${step}$입니다.${type === "usePercent" ? ` 희망 비율은 $100$명 중 $${5 * step}$명인 $${part}\\%$입니다.` : ""} 신청자가 $20$명씩 변할 때 희망자는 $${step}$명씩 변합니다. ${compare ? `따라서 희망자는 $${group}+${extra * step}=${another}$명입니다.` : `줄어드는 희망자는 $${extra * step}$명입니다.`}`,
+          stem:
+            type === "usePercent"
+              ? `학교 행사에 신청한 학생 $${total}$명 중 $${group}$명이 자원봉사를 희망합니다. 신청자 수를 $${20 * extra}$명 늘립니다. 자원봉사 희망 비율을 백분율로 나타냈을 때 처음 백분율의 수에 $${part}$를 더한 비율이 되도록 하려면, 희망자가 모두 몇 명이어야 합니까?`
+              : `학교 행사에 신청한 학생 $${total}$명 중 $${group}$명이 자원봉사를 희망합니다. ${compare ? `다른 행사에는 학생이 $${20 * extra}$명 더 신청했습니다. 자원봉사 희망 비율이 같은 경우 다른 행사에서 희망하는 학생은 몇 명입니까?` : `자원봉사 희망 비율을 그대로 유지하며 신청자 수를 $${20 * extra}$명 줄이려면 자원봉사 희망자는 몇 명 줄어야 합니까?`}`,
+          answer:
+            type === "usePercent"
+              ? 2 * another
+              : compare
+                ? another
+                : extra * step,
+          distractors:
+            type === "usePercent"
+              ? [another, 2 * group, 2 * another + 1, 3 * another]
+              : compare
+                ? [group, another - 1, another + 1, 20 * extra + group]
+                : [
+                    extra * step - 1,
+                    extra * step + 1,
+                    20 * extra,
+                    group + extra * step + 20 * extra,
+                  ],
+          solution:
+            type === "usePercent"
+              ? `처음 희망 비율은 $${group}\\div${total}\\times100=${part}$이므로 $${part}\\%$입니다. 백분율을 $${part}$만큼 높이면 $${2 * part}\\%$가 됩니다. 늘어난 신청자는 모두 $${total + 20 * extra}$명이므로 이 중 $${2 * part}\\%$는 $${total + 20 * extra}\\times\\dfrac{${2 * part}}{100}=${2 * another}$명입니다.`
+              : `전체와 희망 학생 수의 비는 $${total}:${group}$이고 이를 줄이면 $20:${step}$입니다. 신청자가 $20$명씩 변할 때 희망자는 $${step}$명씩 변합니다. ${compare ? `따라서 희망자는 $${group}+${extra * step}=${another}$명입니다.` : `줄어드는 희망자는 $${extra * step}$명입니다.`}`,
         };
       }
       if (type === "property" || type === "simplify") {
@@ -165,7 +180,10 @@ const ratios = ratioRows.map(([code, difficulty, type]) =>
           type === "proportion"
             ? [x, y, x + y + 1, x + y + a]
             : [y, y + 2 * adj, y + 3 * adj + p, y + adj + x],
-        solution: `비례식의 외항끼리의 곱과 내항끼리의 곱은 같습니다. 외항을 곱하면 $${a * x}$입니다. 이를 내항의 하나인 $${b}$로 나누면 다른 내항은 $${y}$입니다. ${type === "proportion" ? `오른쪽 두 항의 합은 $${x}+${y}=${x + y}$입니다.` : `여기에 $${adj}$를 더하면 $${y + adj}$입니다.`}`,
+        solution:
+          type === "proportion"
+            ? `왼쪽 두 항을 모두 $${k}$로 나누면 $${p}:${q}$입니다. 오른쪽의 둘째 항 $${x}$는 $${q}$의 $${m}$배이므로 첫째 항도 $${p}$의 $${m}$배인 $${y}$입니다. 오른쪽 두 항의 합은 $${x}+${y}=${x + y}$입니다.`
+            : `비례식의 외항끼리의 곱과 내항끼리의 곱은 같습니다. 외항을 곱하면 $${a * x}$입니다. 이를 내항의 하나인 $${b}$로 나누면 다른 내항은 $${y}$입니다. 여기에 $${adj}$를 더하면 $${y + adj}$입니다.`,
       };
     },
     solve(stem) {
@@ -176,7 +194,8 @@ const ratios = ratioRows.map(([code, difficulty, type]) =>
       if (type === "comparison")
         return difficulty === "심화상" ? (b * c) / a - d : d - c + e - (b - a);
       if (type === "rate") return b + ((a + c) * b) / a;
-      if (type === "useRate" || type === "usePercent") {
+      if (type === "usePercent") return ((a + c) * ((100 * b) / a + d)) / 100;
+      if (type === "useRate") {
         if (type === "useRate" && difficulty === "심화중")
           return ((a + c) * b) / a;
         return (c * b) / a;
@@ -204,9 +223,56 @@ const graphRows = [
   ["1-5-5", "심화중", "비교"],
   ["1-5-5", "심화상", "비교"],
 ] as const;
+type Part = { pct: number; text?: string; label?: string };
+const strip = (segments: Part[]) => ({
+  version: "elem-1",
+  kind: "stripChart",
+  segments,
+  scale: true,
+  width: 340,
+});
+const pie = (slices: Part[]) => ({
+  version: "elem-1",
+  kind: "pieChart",
+  slices,
+  center: true,
+});
+function readChart(
+  figure: Record<string, unknown> | null,
+  circle: boolean,
+  labels: readonly string[],
+) {
+  const parts = figure?.[circle ? "slices" : "segments"];
+  if (
+    figure?.kind !== (circle ? "pieChart" : "stripChart") ||
+    !Array.isArray(parts) ||
+    parts.length !== labels.length ||
+    parts.some(({ pct, text, label }, index) => {
+      const expected = labels[index];
+      return (
+        !Number.isInteger(pct) ||
+        pct <= 0 ||
+        pct >= 100 ||
+        (index === labels.length - 1 && labels.length === 3
+          ? text !== expected
+          : circle && labels.length === 3
+            ? text !== `${expected} ${(pct * 18) / 5}°`
+            : label !== expected)
+      );
+    }) ||
+    parts.reduce((total, { pct }) => total + pct, 0) !== 100
+  )
+    throw Error("그래프 항목, 이름 및 전체 비율이 일치해야 합니다.");
+  return parts.map(({ pct }) => Number(pct));
+}
 const graphs = graphRows.map(([code, difficulty, name]) =>
   elementaryChoice("초6", code, {
     difficulty,
+    version: "2",
+    ...(!["1-5-2", "1-5-4"].includes(code) && {
+      figure: "elem-1" as const,
+      figureKind: name === "띠그래프" ? "stripChart" : "pieChart",
+    }),
     title:
       name === "비교"
         ? "띠그래프와 원그래프를 다른 전체의 자료와 함께 비교"
@@ -226,12 +292,16 @@ const graphs = graphRows.map(([code, difficulty, name]) =>
         const k = high ? a + b : b - a;
         return {
           parameters: { n, m, p, q },
-          stem: `갑 반 응답자는 $${n}$명이며, 띠그래프에서 찬성은 $${5 * p}$ 퍼센트입니다. 을 반 응답자는 $${m}$명이며 원그래프에서 찬성은 $${5 * q}$ 퍼센트입니다. 두 반에서 찬성한 사람 수의 ${high ? "합" : "차"}는 몇 명입니까?`,
+          stem: `갑 반 응답자는 $${n}$명이며, 갑 반의 띠그래프에서 찬성 구간의 길이는 전체의 $${5 * p}$%입니다. 그림은 응답자가 $${m}$명인 을 반의 원그래프입니다. 두 반에서 찬성한 사람 수의 ${high ? "합" : "차"}는 몇 명입니까?`,
+          figureSpec: pie([
+            { pct: 5 * q, label: "찬성" },
+            { pct: 100 - 5 * q, label: "반대" },
+          ]),
           answer: k,
           distractors: high
             ? [a, b, p + q, k + p + q]
             : [q - p, 5 * (q - p), a + b, b],
-          solution: `갑 반 찬성은 $${a}$명이고, 을 반 찬성은 $${b}$명입니다. 두 그래프의 전체 인원이 서로 달라서 비율을 실제 인원으로 바꿉니다. 따라서 두 찬성 인원의 ${high ? "합" : "차"}는 $${k}$명입니다.`,
+          solution: `갑 반은 전체 $${n}$명의 $${5 * p}\\%$가 찬성하여 $${n}\\times\\dfrac{${5 * p}}{100}=${a}$명입니다. 원그래프에서 을 반은 전체 $${m}$명의 $${5 * q}\\%$가 찬성하여 $${m}\\times\\dfrac{${5 * q}}{100}=${b}$명입니다. 두 반의 실제 인원을 ${high ? "더하면" : "비교하면"} $${high ? a : b}${high ? "+" : "-"}${high ? b : a}=${k}$명입니다.`,
         };
       }
       const circle = name === "원그래프";
@@ -256,23 +326,43 @@ const graphs = graphRows.map(([code, difficulty, name]) =>
       const ans = high ? (20 - p - q) * unit : b - a;
       return {
         parameters: { total, p, q },
-        stem: `전체 $${total}$개의 물품을 가, 나, 다 세 가지로 분류한 ${name}가 있습니다. ${circle ? `원의 중심에서 잰 부채꼴 각도는 가가 $${p * scale}$도, 나가 $${q * scale}$도` : `띠 길이에서 가는 $${p * scale}$ 퍼센트, 나는 $${q * scale}$ 퍼센트`}입니다. ${high ? "다의 실제 물품은 몇 개입니까?" : "나의 실제 물품 수는 가보다 몇 개 많습니까?"}`,
+        stem: `그림의 ${name}는 전체 $${total}$개의 물품을 가, 나, 다 세 가지로 분류한 것입니다. ${high ? "다의 실제 물품은 몇 개입니까?" : "나의 실제 물품 수는 가보다 몇 개 많습니까?"}`,
+        figureSpec: circle
+          ? pie([
+              { pct: 5 * p, text: `가 ${p * scale}°` },
+              { pct: 5 * q, text: `나 ${q * scale}°` },
+              { pct: 5 * rem, text: "다" },
+            ])
+          : strip([
+              { pct: 5 * p, label: "가" },
+              { pct: 5 * q, label: "나" },
+              { pct: 5 * rem, text: "다" },
+            ]),
         answer: ans,
         distractors: high
           ? [ans + unit, ans + a, ans + b, total]
           : [ans - 1, ans + 1, b, a + b],
-        solution: `전체 물품 수가 $${total}$개이므로 ${circle ? "전체 각도를 $360$도로" : "전체 띠를 $100$ 퍼센트로"} 보고 각 부분을 실제 개수로 환산합니다. 가는 $${a}$개, 나는 $${b}$개입니다. ${high ? `전체에서 둘을 빼면 다는 $${ans}$개입니다.` : `나에서 가를 빼면 $${ans}$개입니다.`}`,
+        solution: `전체 물품 수는 $${total}$개입니다. 그림에서 가는 $${p * scale}$${circle ? "도" : "%"}, 나는 $${q * scale}$${circle ? "도" : "%"}입니다. 가는 $${total}\\times\\dfrac{${p * scale}}{${circle ? 360 : 100}}=${a}$개, 나는 $${total}\\times\\dfrac{${q * scale}}{${circle ? 360 : 100}}=${b}$개입니다. ${high ? `전체에서 둘을 빼면 다는 $${total}-${a}-${b}=${ans}$개입니다.` : `나에서 가를 빼면 $${b}-${a}=${ans}$개입니다.`}`,
       };
     },
-    solve(stem) {
-      const [a, b, c, d] = numbers(stem);
+    solve(stem, _choices, figure) {
+      const [a, b, c] = numbers(stem);
       const high = difficulty === "심화상";
-      if (name === "비교")
-        return (c * d) / 100 + ((high ? 1 : -1) * a * b) / 100;
+      if (name === "비교") {
+        const [yes] = readChart(figure, true, ["찬성", "반대"]);
+        return (c * yes + (high ? 1 : -1) * a * b) / 100;
+      }
       const scale = name === "원그래프" ? 360 : 100;
       if (code === "1-5-2" || code === "1-5-4")
         return ((a - b - (high ? 0 : c)) * scale) / a;
-      return high ? ((scale - b - c) * a) / scale : ((c - b) * a) / scale;
+      const [first, second] = readChart(figure, name === "원그래프", [
+        "가",
+        "나",
+        "다",
+      ]);
+      return high
+        ? ((100 - first - second) * a) / 100
+        : ((second - first) * a) / 100;
     },
   }),
 );

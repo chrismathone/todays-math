@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@prisma/client";
+import { choiceStockLessonGrade } from "@/contracts/choiceStockAdoption.contract";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
 import {
   ENGINE_FAMILY_PREFIXES,
@@ -27,7 +28,7 @@ const authoredChoiceStock = reviewedRecipes.filter(
 const stockOnlyAdaptationIds = reviewedRecipes
   .filter(({ origin }) => origin === "stock-only-adaptation")
   .map(({ id }) => id);
-const CHOICE_STOCK_GRADES = ["중1", "중2", "중3"] as const;
+const CHOICE_STOCK_GRADES = choiceStockLessonGrade.options;
 const authoredChoiceStockIds = (grade: string) =>
   authoredChoiceStock
     .filter(({ unit }) => unit.grade === grade)

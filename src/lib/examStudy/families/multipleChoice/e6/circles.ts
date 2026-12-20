@@ -14,6 +14,7 @@ const rows = [
 const circles = rows.map(([code, difficulty, kind]) =>
   elementaryChoice("초6", code, {
     difficulty,
+    ...(kind === "estimate" && difficulty === "심화상" && { version: "2" }),
     title:
       kind === "pi"
         ? "원둘레와 지름 비의 변화에서 지름 관계 확인"
@@ -63,14 +64,34 @@ const circles = rows.map(([code, difficulty, kind]) =>
         const count = intBetween(rng, 3, 7);
         const small = (2 * r) ** 2 / 2,
           large = (2 * r) ** 2;
-        const min = high ? count * small : small;
-        const max = high ? count * large : large;
+        if (high) {
+          const radius = 2 * r + g;
+          const largerLower = 2 * radius * radius;
+          const largerUpper = 4 * radius * radius;
+          const max = largerUpper - 2 * small;
+          const min = largerLower - 2 * large;
+          const answer = max - min;
+          return {
+            parameters: { r, radius },
+            stem: `반지름이 $${r}$ cm인 작은 원 두 개와 반지름이 $${radius}$ cm인 큰 원 한 개가 있습니다. 각 원의 넓이에 대해, 그 원에 꼭 맞는 바깥 정사각형의 넓이를 위쪽 어림값으로 씁니다. 그 정사각형의 네 변의 가운데를 이어 만든 안쪽 정사각형의 넓이를 아래쪽 어림값으로 씁니다. 큰 원의 넓이에서 작은 원 두 개의 넓이의 합을 뺀 값을 어림합니다. 이 뺄셈의 위쪽 어림값과 아래쪽 어림값은 몇 cm²만큼 차이가 납니까?`,
+            answer,
+            distractors: [
+              answer - 1,
+              answer + 1,
+              max,
+              largerUpper - largerLower,
+            ],
+            solution: `바깥 정사각형의 한 변은 원의 지름입니다. 바깥 정사각형의 네 모서리에서 잘라 낸 직각삼각형 넷의 넓이를 합하면 바깥 정사각형의 절반이므로, 안쪽 정사각형의 넓이도 그 절반입니다. 작은 원 하나의 아래쪽·위쪽 어림값은 $${small}$ cm²와 $${large}$ cm²이고, 큰 원은 $${largerLower}$ cm²와 $${largerUpper}$ cm²입니다. 뺄셈의 결과가 가장 커지는 쪽은 큰 원을 위쪽 값으로, 빼는 작은 원을 아래쪽 값으로 적용한 $${largerUpper}-2\\times${small}=${max}$ cm²입니다. 반대로 작은 값이 되는 쪽은 $${largerLower}-2\\times${large}=${min}$ cm²입니다. 두 어림값의 차는 $${max}-${min}=${answer}$ cm²입니다.`,
+          };
+        }
+        const min = small;
+        const max = large;
         return {
           parameters: { r, count },
-          stem: `반지름이 $${r}$ cm인 원에 꼭 맞는 바깥 정사각형과, 네 꼭짓점이 원 위에 놓인 안쪽 정사각형을 그립니다. 안쪽 정사각형의 꼭짓점은 바깥 정사각형 각 변의 가운데에 있습니다. ${high ? `같은 크기의 원 $${count}$개의 넓이를 합합니다. 이 넓이의` : "원 하나의 넓이의"} 위쪽 어림값과 아래쪽 어림값의 차는 몇 cm²입니까? 어림값으로 두 정사각형의 넓이를 씁니다.`,
+          stem: `반지름이 $${r}$ cm인 원에 꼭 맞는 바깥 정사각형과, 네 꼭짓점이 원 위에 놓인 안쪽 정사각형을 그립니다. 안쪽 정사각형의 꼭짓점은 바깥 정사각형 각 변의 가운데에 있습니다. 원 하나의 넓이의 위쪽 어림값과 아래쪽 어림값의 차는 몇 cm²입니까? 어림값으로 두 정사각형의 넓이를 씁니다.`,
           answer: max - min,
           distractors: [max, max + min, max - min - 1, max - min + 1],
-          solution: `바깥 정사각형의 한 변은 지름인 $${2 * r}$ cm이고 넓이는 $${large}$ cm²입니다. 안쪽 정사각형의 양쪽에 있는 네 직각삼각형을 합하면 바깥 정사각형의 절반이므로, 안쪽 넓이는 $${small}$ cm²입니다. ${high ? `원 $${count}$개의 상한과 하한도 각각 같은 수만큼 커져 차는 $${max - min}$ cm²입니다.` : `원 하나의 어림값 차는 $${max - min}$ cm²입니다.`}`,
+          solution: `바깥 정사각형의 한 변은 지름인 $${2 * r}$ cm이고 넓이는 $${large}$ cm²입니다. 안쪽 정사각형의 양쪽에 있는 네 직각삼각형을 합하면 바깥 정사각형의 절반이므로, 안쪽 넓이는 $${small}$ cm²입니다. 원 하나의 어림값 차는 $${max - min}$ cm²입니다.`,
         };
       }
       const big = r + g,
@@ -93,7 +114,8 @@ const circles = rows.map(([code, difficulty, kind]) =>
       if (kind === "pi")
         return difficulty === "심화상" ? (c * a) / b - a : ((c - a) * b) / a;
       if (kind === "length") return b / (a * c) + d;
-      if (kind === "estimate") return 2 * a * a * (b ?? 1);
+      if (kind === "estimate")
+        return difficulty === "심화상" ? 2 * b * b + 4 * a * a : 2 * a * a;
       return c * (b + a) * (b - a);
     },
   }),

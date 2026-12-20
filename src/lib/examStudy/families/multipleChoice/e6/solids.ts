@@ -14,6 +14,8 @@ const prismRows = [
 const prisms = prismRows.map(([code, difficulty, type]) =>
   elementaryChoice("초6", code, {
     difficulty,
+    version: "2",
+    ...(type === "net" && { figure: "elem-1" as const, figureKind: "prism" }),
     title:
       type === "net"
         ? "각기둥 전개도에서 이어 붙인 모서리와 겉둘레"
@@ -44,34 +46,42 @@ const prisms = prismRows.map(([code, difficulty, type]) =>
       if (type === "names") {
         return {
           parameters: { n, a },
-          stem: `각기둥에서 모든 모서리가 $${n * 3}$개이고, 두 밑면을 잇는 모서리의 길이는 $${a}$ cm입니다. 전개도를 그릴 때 이 각기둥의 이름을 정하는 데 쓰이는 밑면 모양의 꼭짓점은 몇 개입니까?`,
+          stem: `어떤 각기둥의 모든 모서리 수는 $${n * 3 - 2}$개보다 많고 $${n * 3 + 2}$개보다 적습니다. 이 각기둥의 이름을 정하는 데 쓰이는 밑면 하나의 꼭짓점은 몇 개입니까?`,
           answer: n,
           distractors: [n - 1, n + 1, 2 * n, 3 * n],
-          solution: `두 밑면 각각의 모서리 수와 두 밑면을 잇는 모서리 수가 같습니다. 전체 모서리 수를 세 묶음으로 나누면 밑면 하나에는 $${n * 3}\\div3=${n}$개의 모서리가 있습니다. 밑면의 꼭짓점 수는 변의 수와 같아 $${n}$개입니다.`,
+          solution: `두 밑면에 있는 모서리 수와 두 밑면을 잇는 모서리 수가 서로 같습니다. 전체는 밑면 모서리 수의 세 배입니다. $${n * 3 - 2}$와 $${n * 3 + 2}$ 사이의 자연수 중 $3$의 배수는 $${n * 3}$ 하나입니다. 밑면 하나에는 $${n * 3}\\div3=${n}$개의 모서리가 있고, 꼭짓점도 $${n}$개입니다.`,
         };
       }
       if (type === "net") {
-        const answer = 2 * (n * a + k) + 2 * (n - 2) * a;
+        const sides = n > 8 ? n - 5 : n;
+        const answer = 2 * (sides * a + k) + 2 * (sides - 2) * a;
         return {
-          parameters: { n, a, k },
-          stem: `한 변이 $${a}$ cm인 정다각형을 밑면으로 하고, 밑면의 변이 $${n}$개인 각기둥이 있습니다. 높이는 $${k}$ cm입니다. 전개도에서 옆면을 가로 한 줄로 붙이고, 그중 첫 옆면의 위와 아래에 밑면을 하나씩 붙입니다. 이 전개도의 바깥 둘레는 몇 cm입니까?`,
+          parameters: { sides, a, k },
+          stem: `그림은 밑면이 정다각형인 각기둥의 전개도입니다. 밑면 한 변은 $${a}$ cm이고, 각 직사각형 옆면의 세로 길이는 $${k}$ cm입니다. 그림의 모양만 참고할 때, 점선을 제외한 전개도의 바깥 둘레는 몇 cm입니까?`,
+          figureSpec: {
+            version: "elem-1",
+            kind: "prism",
+            sides,
+            h: k,
+            net: true,
+          },
           answer,
           distractors: [
             answer - 2 * a,
             answer + 2 * a,
             answer + 4 * a,
-            answer + 4 * a + 2 * (n - 1) * k,
+            answer + 4 * a + 2 * (sides - 1) * k,
           ],
-          solution: `옆면을 이은 줄의 가로 길이는 $${n * a}$ cm, 세로 길이는 $${k}$ cm입니다. 밑면 하나를 붙이면 원래 줄에서 한 변이 빠지고 밑면의 나머지 $${n - 1}$변이 붙으므로 둘레는 $${(n - 2) * a}$ cm 늘어납니다. 두 밑면을 모두 붙인 전개도의 둘레는 $${answer}$ cm입니다.`,
+          solution: `그림에서 옆면이 $${sides}$개이므로 이들을 이은 줄의 가로는 $${sides}\\times${a}=${sides * a}$ cm, 세로는 $${k}$ cm입니다. 밑면 하나를 붙이면 바깥 둘레에서 붙이는 한 변을 빼고 밑면의 나머지 $${sides - 1}$개 변을 더하므로 $${(sides - 2) * a}$ cm가 늘어납니다. 두 밑면을 모두 붙이면 $2\\times(${sides * a}+${k})+2\\times${(sides - 2) * a}=${answer}$ cm입니다.`,
         };
       }
       if (type === "pyramid") {
         return {
           parameters: { n, a },
-          stem: `밑면의 변이 $${n}$개인 각뿔을 나무 막대로 만들었습니다. 옆면은 모두 삼각형이고 밑면의 모서리는 각각 $${a}$ cm입니다. 각뿔 꼭짓점에서 밑면으로 뻗어 있는 막대의 개수와 옆면의 개수를 더하면 얼마입니까?`,
+          stem: `밑면의 모든 변이 $${a}$ cm인 각뿔이 있습니다. 밑면의 둘레는 $${n * a}$ cm입니다. 밑면에 붙어 있는 삼각형 면의 개수와 각뿔 꼭짓점에서 밑면으로 뻗은 모서리의 개수를 더하면 얼마입니까?`,
           answer: 2 * n,
           distractors: [n, n + 1, 2 * n + 1, 3 * n],
-          solution: `밑면의 각 꼭짓점에서 각뿔 꼭짓점으로 막대 하나가 뻗습니다. 따라서 그런 막대는 $${n}$개입니다. 밑면의 변마다 삼각형 옆면이 하나씩 생기므로 옆면도 $${n}$개입니다. 합은 $${2 * n}$입니다.`,
+          solution: `밑면의 변은 $${n * a}\\div${a}=${n}$개입니다. 밑면의 변에 붙는 삼각형은 변마다 하나씩 있어 $${n}$개입니다. 밑면 꼭짓점마다 각뿔 꼭짓점으로 모서리가 하나씩 이어져 그것도 $${n}$개입니다. 합은 $${n}+${n}=${2 * n}$입니다.`,
         };
       }
       return {
@@ -82,14 +92,35 @@ const prisms = prismRows.map(([code, difficulty, type]) =>
         solution: `각뿔의 밑면 모서리 수와 꼭짓점으로 뻗는 모서리 수는 같으므로 밑면에는 변이 $${n}$개입니다. 각뿔 하나에는 밑면 꼭짓점과 꼭대기를 합한 꼭짓점 $${n + 1}$개, 밑면과 옆면을 합한 면 $${n + 1}$개가 있습니다. 높이가 바뀌어도 개수는 같으므로 두 각뿔에서 모두 $${4 * n + 4}$개입니다.`,
       };
     },
-    solve(stem) {
-      const [a, b, c] = nums(stem);
+    solve(stem, _choices, figure) {
+      const [a, b] = nums(stem);
       if (type === "faces")
         return difficulty === "심화상" ? b * (a + 2) - (b - 1) * 2 : a + 2;
-      if (type === "names") return a / 3;
-      if (type === "net")
-        return b * (2 * a + 2 * c) + 2 * a * b - (b - 1) * 2 * c - 4 * a;
-      if (type === "pyramid") return a + a;
+      if (type === "names") {
+        const counts = Array.from(
+          { length: b - a - 1 },
+          (_, i) => i + a + 1,
+        ).filter((n) => n % 3 === 0);
+        if (counts.length !== 1)
+          throw Error("모서리 수가 하나로 정해져야 합니다.");
+        return counts[0] / 3;
+      }
+      if (type === "net") {
+        const sides = Number(figure?.sides);
+        if (
+          figure?.kind !== "prism" ||
+          figure.net !== true ||
+          figure.h !== b ||
+          !Number.isInteger(sides) ||
+          sides < 3 ||
+          sides > 8
+        )
+          throw Error("각기둥 전개도가 발문에 맞아야 합니다.");
+        return (
+          sides * (2 * a + 2 * b) + 2 * a * sides - (sides - 1) * 2 * b - 4 * a
+        );
+      }
+      if (type === "pyramid") return (2 * b) / a;
       return (a + 2) * 2;
     },
   }),
@@ -131,6 +162,11 @@ const roundRows = [
 const round = roundRows.map(([code, difficulty, kind]) =>
   elementaryChoice("초6", code, {
     difficulty,
+    version: "2",
+    ...(kind === "cylinderNet" && {
+      figure: "elem-1" as const,
+      figureKind: "netCylinder",
+    }),
     title:
       kind === "cylinder"
         ? "원기둥에서 두 밑면이 놓이는 위치의 차 확인"
@@ -148,17 +184,29 @@ const round = roundRows.map(([code, difficulty, kind]) =>
       if (kind === "cylinder")
         return {
           parameters: { a, b, c },
-          stem: `원기둥의 두 원 모양 밑면은 지름이 $${2 * a}$ cm입니다. 바닥에 세웠을 때 두 밑면 사이의 거리는 $${b}$ cm입니다. 높이가 같은 원기둥 $${c}$개를 밑면끼리 맞닿게 세로로 쌓습니다. 맨 아래 밑면 중심에서 맨 위 밑면 중심까지의 거리는 몇 cm입니까?`,
-          answer: b * c,
-          distractors: [b - 1, b * (c - 1), b * (c + 1), b * (c + 2) + 2 * a],
-          solution: `원기둥 높이는 두 밑면 사이의 거리와 같습니다. 밑면끼리 맞대 쌓으면 높이가 $${b}$ cm씩 더해집니다. 두 끝 밑면의 중심은 같은 수직선 위에 있으므로 거리는 $${b * c}$ cm입니다.`,
+          stem: `두 밑면 사이의 거리가 $${b}$ cm인 큰 원기둥 $${c}$개와, 큰 원기둥보다 높이가 $${a}$ cm 더 높은 원기둥 한 개가 있습니다. 큰 원기둥을 모두 한 줄로 똑바로 쌓고, 그 맨 위에 더 높은 원기둥을 놓습니다. 맞닿는 두 밑면의 중심을 서로 맞추었습니다. 맨 아래 밑면 중심에서 맨 위 밑면 중심까지는 몇 cm입니까?`,
+          answer: b * (c + 1) + a,
+          distractors: [
+            b * c,
+            b * (c + 1),
+            b * (c + 1) + a - 1,
+            b * (c + 2) + a,
+          ],
+          solution: `원기둥의 높이는 두 밑면 사이의 거리입니다. 큰 원기둥 $${c}$개를 쌓은 높이는 $${b}\\times${c}=${b * c}$ cm입니다. 나머지 한 개의 높이는 $${b}+${a}=${b + a}$ cm입니다. 두 끝 밑면의 중심은 같은 수직선 위에 있으므로 $${b * c}+${b + a}=${b * (c + 1) + a}$ cm입니다.`,
         };
       if (kind === "cylinderNet") {
         const wrap = 6 * a;
         const answer = 2 * (wrap + b) - 2 * c;
         return {
           parameters: { a, b, c },
-          stem: `원기둥의 밑면 반지름은 $${a}$ cm, 높이는 $${b}$ cm입니다. 원주율을 $3$으로 계산하여 전개도의 직사각형 옆면을 자릅니다. 직사각형 둘레에 테이프를 붙이다가 같은 두 세로변에서 각각 $${c}$ cm씩 남겨 둡니다. 지금 붙인 테이프 길이는 몇 cm입니까?`,
+          stem: `그림은 밑면 반지름이 $${a}$ cm, 높이가 $${b}$ cm인 원기둥의 전개도입니다. 원주율은 $3$으로 계산합니다. 전개도의 직사각형 둘레에 테이프를 붙이다가 두 세로변에서 각각 $${c}$ cm씩 남겨 둡니다. 지금 붙인 테이프 길이는 몇 cm입니까?`,
+          figureSpec: {
+            version: "elem-1",
+            kind: "netCylinder",
+            r: a,
+            h: b,
+            pi: 3,
+          },
           answer,
           distractors: [
             2 * (wrap + b),
@@ -172,10 +220,10 @@ const round = roundRows.map(([code, difficulty, kind]) =>
       if (kind === "cone")
         return {
           parameters: { a, b, c },
-          stem: `높이가 $${a}$ cm인 원뿔과 높이가 $${b}$ cm인 다른 원뿔을 바닥에 나란히 세웁니다. 두 꼭짓점과 각 밑면 중심 사이의 세로 거리를 각각 잽니다. 그 후 첫 원뿔을 받침대 위에 올려 꼭짓점의 높이가 $${c}$ cm 더 커지게 했습니다. 두 꼭짓점의 바닥으로부터 높이를 더하면 몇 cm입니까?`,
-          answer: a + b + c,
-          distractors: [a + b, a + b + 2 * c, a + b + c + 1, a + b + c + 6],
-          solution: `원뿔의 높이는 꼭짓점에서 밑면 중심까지의 수직 거리입니다. 받침을 포함한 처음 꼭짓점은 바닥에서 $${a + c}$ cm이고, 다른 꼭짓점은 $${b}$ cm입니다. 합은 $${a + b + c}$ cm입니다.`,
+          stem: `두 원뿔의 밑면을 바닥에 놓았습니다. 첫째 원뿔은 꼭짓점에서 밑면 중심까지가 $${a}$ cm입니다. 둘째 원뿔은 꼭짓점에서 밑면의 가장자리까지가 $${b + c}$ cm이고, 이 길이는 둘째 원뿔의 높이보다 $${c}$ cm 더 깁니다. 높이 $${c + 1}$ cm인 받침을 둘째 원뿔 밑면 아래에 놓으면 두 꼭짓점의 바닥으로부터의 높이의 합은 몇 cm입니까?`,
+          answer: a + b + c + 1,
+          distractors: [a + b, a + b + c, a + b + 2 * c + 1, a + b + c + 2],
+          solution: `원뿔의 높이는 꼭짓점에서 밑면 중심까지의 수직 거리입니다. 첫째 높이는 $${a}$ cm입니다. 둘째에서 꼭짓점부터 가장자리까지는 모선이므로, 실제 높이는 $${b + c}-${c}=${b}$ cm입니다. 받침을 포함한 둘째 꼭짓점은 바닥에서 $${b}+${c + 1}=${b + c + 1}$ cm 위에 있으므로 두 높이의 합은 $${a}+${b + c + 1}=${a + b + c + 1}$ cm입니다.`,
         };
       const high = difficulty === "심화상";
       const answer = 2 * a * c + (high ? b * (c - 1) : 0);
@@ -189,11 +237,22 @@ const round = roundRows.map(([code, difficulty, kind]) =>
         solution: `직선 방향으로 각 구가 차지하는 길이는 지름인 $${2 * a}$ cm입니다. $${c}$개이므로 구들만의 폭은 $${2 * a * c}$ cm입니다. ${high ? `사이의 빈 곳이 $${c - 1}$개이므로 $${b * (c - 1)}$ cm를 더해 $${answer}$ cm입니다.` : `구 사이에 빈틈이 없으므로 벽 사이는 $${answer}$ cm입니다.`}`,
       };
     },
-    solve(stem) {
+    solve(stem, _choices, figure) {
       const [a, b, c, d] = nums(stem);
-      if (kind === "cylinder") return b * c;
-      if (kind === "cylinderNet") return 2 * (2 * a * c + b - d);
-      if (kind === "cone") return a + b + c;
+      if (kind === "cylinder") return a * b + (a + c);
+      if (kind === "cylinderNet") {
+        if (
+          figure?.kind !== "netCylinder" ||
+          figure.r !== a ||
+          figure.h !== b ||
+          figure.pi !== c
+        )
+          throw Error(
+            "원기둥의 전개도에서 반지름과 높이가 발문과 일치해야 합니다.",
+          );
+        return 4 * a * c + 2 * (b - d);
+      }
+      if (kind === "cone") return a + b - c + d;
       let length = 2 * a;
       for (let i = 1; i < b; i++) length += 2 * a + (c ?? 0);
       return length;
