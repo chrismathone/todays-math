@@ -5,3 +5,5 @@ export { g6MediumFamilies } from "../g6Medium";
 export { g6Reinforce20261221Chapter11Families } from "../g6Reinforce20261221Chapter11/index";
 // prettier-ignore
 export { g6Reinforce20261221Chapter12Families } from "../g6Reinforce20261221Chapter12/index";
+// prettier-ignore
+export { g6Reinforce20261221Chapter13Families } from "../g6Reinforce20261221Chapter13/index";

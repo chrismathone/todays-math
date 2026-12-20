@@ -6,6 +6,7 @@ export { g6BridgeFamilies } from "./g6Bridge";
 export { g6MediumFamilies } from "./g6Medium";
 export { g6DepthFamilies } from "./g6Depth";
 export { g6RatiosFamilies } from "./g6Ratios";
+export { g6Reinforce20261221Chapter13Families } from "./g6Reinforce20261221Chapter13";
 export { g5PartsFamilies } from "./g5Parts";
 export { g6SpatialFamilies } from "./g6Spatial";
 export { g5MediumFamilies } from "./g5Medium";
