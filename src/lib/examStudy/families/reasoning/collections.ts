@@ -380,6 +380,7 @@ function compile(source: Sources) {
     ...source.g5MiddleLessons,
     ...source.g5HighLessons,
     ...source.g5Reinforce20261221Chapter12Families,
+    ...source.g5Reinforce20261221Chapter13Families,
     ...source.g6AccessLessons,
     ...source.g6MiddleLessons,
     ...source.g6HighLessons,
