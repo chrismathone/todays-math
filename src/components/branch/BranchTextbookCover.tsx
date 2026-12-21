@@ -67,9 +67,15 @@ async function request(init?: RequestInit): Promise<Load & { status: number }> {
 }
 
 const MM = 96 / 25.4;
-/** 넓은 화면의 조각 창 폭(mm) — 쪽 폭 210 에서 양옆 12 를 뺀 자리. 이보다 좁으면 이름 둘레 88mm 만 */
+/** 넓은 화면의 조각 창 폭(mm) — 쪽 폭 210 에서 양옆 12 를 뺀 자리까지 실제 크기로. */
 const WIDE_MM = 186;
+/** 칸이 이보다 좁으면(폰) 이름 둘레 88mm 만 칸 폭에 맞춰 줄여 보인다 */
+const WIDE_MIN_MM = 150;
 const NARROW_MM = 88;
+
+/** 넓은 화면이면 실제 크기 창의 폭(mm), 좁으면 null */
+const wideWindowMm = (widthPx: number): number | null =>
+  widthPx / MM >= WIDE_MIN_MM ? Math.min(WIDE_MM, widthPx / MM) : null;
 
 type Slot = {
   key: string;
@@ -77,6 +83,8 @@ type Slot = {
   page: Exclude<keyof AcademySamplePages, "spine">;
   /** 세로로 보일 자리 */
   selector: string;
+  /** 좁은 화면에서 창을 맞출 이름의 잉크 — 자리 안의 요소, "text" 면 자리의 첫 글 마디. 없으면 자리 전체 */
+  ink?: string;
   padTop: number;
   padBottom: number;
   /** 좁은 화면에서 창을 맞출 쪽 */
@@ -99,6 +107,7 @@ const NAME_SLOTS: (Slot | "spine")[] = [
     caption: "본문 머리말 · 모든 쪽",
     page: "body",
     selector: ".tb-header",
+    ink: ".tb-running-brand",
     padTop: 3,
     padBottom: 3,
     align: "start",
@@ -109,8 +118,8 @@ const NAME_SLOTS: (Slot | "spine")[] = [
     caption: "뒷표지 · 정보 첫 줄",
     page: "back",
     selector: ".tb-bind-academy",
-    padTop: 10,
-    padBottom: 2,
+    padTop: 9,
+    padBottom: 0.5,
     align: "start",
   },
 ];
@@ -120,6 +129,7 @@ const LATIN_SLOTS: Slot[] = [
     caption: "앞표지 · 맨 위 줄",
     page: "front",
     selector: ".tb-cover-top",
+    ink: "text",
     padTop: 3,
     padBottom: 3,
     align: "start",
@@ -129,6 +139,7 @@ const LATIN_SLOTS: Slot[] = [
     caption: "앞표지 · 맨 아래",
     page: "front",
     selector: ".tb-cover-bottom",
+    ink: "b",
     padTop: 3,
     padBottom: 3,
     align: "end",
@@ -138,6 +149,7 @@ const LATIN_SLOTS: Slot[] = [
     caption: "본문 꼬리말 · 모든 쪽",
     page: "body",
     selector: ".tb-footer",
+    ink: ".tb-footer-brand",
     padTop: 3,
     padBottom: 3,
     align: "end",
@@ -154,7 +166,10 @@ const LATIN_SLOTS: Slot[] = [
   },
 ];
 
-/** 조각 창 — 지면 한 장을 깔고, 고른 자리의 둘레만 보인다(창의 크기 · 자리는 그려진 지면에서 잰다) */
+/**
+ * 조각 창 — 지면 한 장을 깔고, 고른 자리의 둘레만 보인다. 창의 높이 · 자리는 그려진 지면에서 잰다(글의 잉크는 Range 로).
+ * 넓으면 쪽 폭 186mm 를 실제 크기로, 좁으면 이름 둘레(88mm 이상 · 이름이 길면 그만큼)를 칸 폭에 맞춰 보인다.
+ */
 function SlotCrop({
   slot,
   html,
@@ -164,11 +179,17 @@ function SlotCrop({
   html: string;
   widthPx: number;
 }) {
-  const wide = widthPx >= WIDE_MM * MM;
-  const windowMm = slot.full || wide ? WIDE_MM : NARROW_MM;
-  const k = Math.min(1, widthPx > 0 ? widthPx / (windowMm * MM) : 1);
+  const wideMm = wideWindowMm(widthPx);
+  // 워터마크는 늘 칸 전체(좁으면 쪽 폭 186mm 를 칸 폭에 맞춰 줄인다)
+  const fixedMm = wideMm ?? (slot.full ? WIDE_MM : null);
   const page = useRef<HTMLDivElement>(null);
-  const [region, setRegion] = useState({ x: 12, y: 0, h: 16 });
+  const [region, setRegion] = useState({
+    x: (210 - WIDE_MM) / 2,
+    y: 0,
+    h: 16,
+    w: fixedMm ?? NARROW_MM,
+  });
+  const k = Math.min(1, widthPx > 0 ? widthPx / (region.w * MM) : 1);
   useLayoutEffect(() => {
     const host = page.current;
     if (!host) return;
@@ -177,27 +198,48 @@ function SlotCrop({
       if (!target) return;
       const base = host.getBoundingClientRect();
       const box = target.getBoundingClientRect();
-      if (!box.height) return;
-      const scale = base.width / (210 * MM) || 1;
-      const left = (box.left - base.left) / scale / MM;
-      const right = (box.right - base.left) / scale / MM;
-      const top = (box.top - base.top) / scale / MM;
-      const bottom = (box.bottom - base.top) / scale / MM;
-      const x =
-        windowMm === WIDE_MM
-          ? (210 - WIDE_MM) / 2
-          : slot.align === "start"
-            ? Math.max(0, left - 4)
-            : Math.min(210 - windowMm, right + 4 - windowMm);
+      if (!box.height || !base.width) return;
+      const range = document.createRange();
+      const inkNode =
+        slot.ink === "text"
+          ? ([...target.childNodes].find(
+              (node) =>
+                node.nodeType === Node.TEXT_NODE &&
+                (node.textContent ?? "").trim(),
+            ) ?? target)
+          : slot.ink
+            ? (target.querySelector(slot.ink) ?? target)
+            : target;
+      range.selectNodeContents(inkNode);
+      const ink = range.getBoundingClientRect();
+      const scale = base.width / (210 * MM);
+      const mm = (px: number) => px / scale / MM;
+      const inkLeft = mm((ink.width ? ink : box).left - base.left);
+      const inkRight = mm((ink.width ? ink : box).right - base.left);
+      const top = mm(box.top - base.top);
+      const bottom = mm(box.bottom - base.top);
+      const w =
+        fixedMm ??
+        Math.min(WIDE_MM, Math.max(NARROW_MM, inkRight - inkLeft + 8));
+      const x = fixedMm
+        ? (210 - fixedMm) / 2
+        : Math.max(
+            0,
+            Math.min(
+              210 - w,
+              slot.align === "start" ? inkLeft - 4 : inkRight + 4 - w,
+            ),
+          );
       const next = {
         x,
         y: top - slot.padTop,
         h: bottom - top + slot.padTop + slot.padBottom,
+        w,
       };
       setRegion((old) =>
-        Math.abs(old.x - next.x) < 0.1 &&
-        Math.abs(old.y - next.y) < 0.1 &&
-        Math.abs(old.h - next.h) < 0.1
+        (Object.keys(next) as (keyof typeof next)[]).every(
+          (key) => Math.abs(old[key] - next[key]) < 0.1,
+        )
           ? old
           : next,
       );
@@ -210,14 +252,15 @@ function SlotCrop({
     return () => {
       alive = false;
     };
-  }, [html, slot, windowMm]);
+  }, [html, slot, fixedMm]);
   return (
     <figure className={s.slot} data-academy-slot={slot.key}>
       <figcaption>{slot.caption}</figcaption>
       <div
         className={s.crop}
+        data-academy-crop
         style={{
-          width: `${windowMm * k}mm`,
+          width: `${region.w * k}mm`,
           height: `${region.h * k}mm`,
         }}
       >
@@ -238,10 +281,10 @@ function SlotCrop({
 
 /** 책등 아래쪽을 눕혀 보인다 — 아래 끝이 오른쪽(이름이 오른쪽 끝) */
 function SpineCrop({ html, widthPx }: { html: string; widthPx: number }) {
-  const wide = widthPx >= WIDE_MM * MM;
-  const length = wide ? 147 : 71;
-  const windowPx = wide
-    ? WIDE_MM * MM
+  const wideMm = wideWindowMm(widthPx);
+  const length = wideMm ? 147 : 71;
+  const windowPx = wideMm
+    ? wideMm * MM
     : Math.min(widthPx || NARROW_MM * MM, NARROW_MM * MM);
   const k = windowPx / (length * MM);
   const start = BINDING_SPEC.bleedMm + 297 - length;
@@ -250,6 +293,7 @@ function SpineCrop({ html, widthPx }: { html: string; widthPx: number }) {
       <figcaption>책등 아래쪽 · 눕혀서 보임</figcaption>
       <div
         className={s.crop}
+        data-academy-crop
         style={{
           width: `${length * k}mm`,
           height: `${ACADEMY_SAMPLE_SPINE_MM * k}mm`,
@@ -268,11 +312,11 @@ function SpineCrop({ html, widthPx }: { html: string; widthPx: number }) {
   );
 }
 
+/** 칸의 안쪽 폭 — 칸이 불러오기 뒤에야 서므로 ref 가 붙을 때 잰다 */
 function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
+  const [el, ref] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    const el = ref.current;
     if (!el) return;
     const measure = () => {
       const style = getComputedStyle(el);
@@ -287,7 +331,7 @@ function useWidth() {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [el]);
   return { ref, width };
 }
 

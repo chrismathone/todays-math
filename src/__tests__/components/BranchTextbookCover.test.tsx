@@ -81,8 +81,11 @@ describe("지점관리 → 교재 표지", () => {
     ]);
     // 조각은 교재 렌더 함수가 그린 지면이다
     const line = document.querySelector('[data-academy-slot="cover-line"]')!;
-    expect(line.querySelector(".tb-cover-title>p")?.textContent).toBe(
-      "인재원 수학",
+    // 미리보기는 늦춘 값(useDeferredValue)으로 그린다 — 다 그려질 때까지 기다린다
+    await waitFor(() =>
+      expect(line.querySelector(".tb-cover-title>p")?.textContent).toBe(
+        "인재원 수학",
+      ),
     );
     const top = document.querySelector('[data-academy-slot="cover-top"]')!;
     expect(top.querySelector(".tb-cover-top")?.textContent).toContain(
