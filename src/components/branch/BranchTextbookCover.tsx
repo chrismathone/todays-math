@@ -691,7 +691,11 @@ export default function BranchTextbookCover() {
           onClose={() => setSheetsOpen(false)}
           returnFocus={sheetsButton}
         >
-          <PaperStrip label="교재 표지 지면" pages={sheets} />
+          <PaperStrip
+            label="교재 표지 지면"
+            hint={`옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다. · ${sheets.length}쪽`}
+            pages={sheets}
+          />
         </PickerDialog>
       ) : null}
     </section>
