@@ -31,7 +31,16 @@ for (const step of planBuild({
   const result = spawnSync(step.command, step.args, {
     stdio: "inherit",
     env: step.env,
+    timeout: step.timeoutMs,
+    killSignal: "SIGKILL",
   });
+  if (result.error?.code === "ETIMEDOUT") {
+    console.error(
+      `[build] ${step.label}: ${step.timeoutMs / 60_000}분 초과 — 검사 메모리와 실행 상태를 확인하세요.`,
+    );
+    process.exitCode = 1;
+    break;
+  }
   if (result.error) throw result.error;
   console.log(
     `[build] ${step.label}: ${((Date.now() - startedAt) / 1000).toFixed(1)}s` +
