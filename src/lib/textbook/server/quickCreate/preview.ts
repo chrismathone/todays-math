@@ -35,6 +35,8 @@ import { planRestStories } from "../../restStories";
 import type { FrozenAsset } from "../../snapshotFromProblem";
 import { DRAFT_RENDERER_VERSION, DRAFT_TEMPLATE_VERSION } from "../books";
 import type { OutlineUnitMeta } from "../editions";
+import { academyConfigEntry } from "../../academy";
+import { actorTextbookAcademy } from "../academy";
 import { invalid } from "../errors";
 import { assetPackagePath } from "../exchange";
 import { scopedUnits } from "../quickCreate";
@@ -365,6 +367,8 @@ export async function previewQuickCreateLesson(
       videoPolicy: "optional",
       studentSolutionPolicy: "never",
       ...(input.theme ? { theme: input.theme } : {}),
+      // 미리보기 지면도 만들 교재와 같은 학원 이름
+      ...academyConfigEntry(await actorTextbookAcademy(sql, actor)),
       ...(input.insertLectureQr
         ? { insertLectureQr: true, lectureQrBlocks }
         : {}),

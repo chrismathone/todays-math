@@ -50,6 +50,7 @@ import {
 } from "./blobs";
 import { DRAFT_RENDERER_VERSION, DRAFT_TEMPLATE_VERSION } from "./books";
 import { EDITION_MAX_CONCEPTS } from "./conceptRows";
+import { withActorAcademy } from "./academy";
 import { invalid, issue } from "./errors";
 import {
   EDITION_MAX_ITEMS,
@@ -478,7 +479,11 @@ async function copyAsDraft(
   // ── 책과 초안
   const bookId = map("book", exchange.config.bookId, randomUUID());
   const editionId = map("edition", exchange.edition.editionId, randomUUID());
-  const config = { ...exchange.config, bookId };
+  // 꾸러미의 학원 이름은 해시 검증에만 쓴다 — 가져온 초안은 가져오는 사람의 지점 이름으로 찍는다
+  const config = await withActorAcademy(tx, actor, {
+    ...exchange.config,
+    bookId,
+  });
   await tx.execute(
     `INSERT INTO "textbook" ("id", "user_id", "school_level", "grade", "semester", "volume", "volume_count",
                              "display_code", "title", "updated_at")
