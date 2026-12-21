@@ -5026,7 +5026,9 @@ export const ITEMS: PrintCheckItem[] = [
       "src/lib/textbook/server/academy.ts(초안에 얼리기)",
       "src/components/branch/BranchTextbookCover.tsx(지점관리 «교재 표지» 탭)",
       "src/__tests__/unit/textbookAcademyName.integration.test.ts(실제 Chromium — 20자 · W/M 16자 넘침 0 · 워터마크 칸 안)",
-      "docs/planning/tracks/reports/textbook-academy-name-impl-20261221.md(시안 Wire B · Hi-fi H3)",
+      "docs/planning/tracks/reports/textbook-academy-name-impl-20261221.md(구현 계획 · 화소 대조 · 원장님 결정)",
+      "docs/design/mockups/textbook-academy-name-wire-20261221.html(Wire B)",
+      "docs/design/mockups/textbook-academy-name-hifi-20261221.html(Hi-fi H3)",
     ],
     scale:
       "지점이 이름을 바꾼 뒤 만드는 교재 — 이미 만든 교재 · 발행한 교재 · 그 제본소 파일은 그대로(기본 이름)",
