@@ -15,6 +15,7 @@ import {
 } from "@/lib/problem/actualFormat";
 import { questionBucketsFromRows } from "@/lib/problem/questionCountBuckets";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
+import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import type { QuestionFormat } from "@/contracts/questionFormats.contract";
 import { engineProblemWhere } from "@/lib/problem/engineProvenance";
 import { problemEligibleWhere } from "@/lib/problemEligibility";
@@ -35,7 +36,7 @@ const rows = Array.from({ length: 90 }, (_, i) => ({
   unit_id: units[i % 2].id,
   question_group_key: i % 11 === 0 ? null : `q:${Math.floor(i / 3)}`,
   family_key: i % 5 === 0 ? null : `mid:family-${i % 7}`,
-  difficulty: ["기초", "기본", "심화"][i % 3],
+  difficulty: DIFFICULTY_LADDER[i % DIFFICULTY_LADDER.length],
   source: ["manual", "school_textbook", "past_exam", "transformed"][i % 4],
   source_material_id: materials[i % 2].id,
   review_status: i % 13 === 0 ? "pending" : "approved",
@@ -72,7 +73,7 @@ beforeAll(async () => {
   await pg.exec(`CREATE TYPE problem_pool AS ENUM ('shared','private');
     CREATE TYPE problem_source AS ENUM ('manual','school_textbook','past_exam','transformed','ai_generated');
     CREATE TYPE review_status AS ENUM ('pending','approved','rejected');
-    CREATE TYPE difficulty AS ENUM ('기초','기본','심화');
+    CREATE TYPE difficulty AS ENUM (${DIFFICULTY_LADDER.map((tier) => `'${tier}'`).join(",")});
     CREATE TABLE unit (id uuid PRIMARY KEY,grade text,order_index integer);
     CREATE TABLE source_material (id uuid PRIMARY KEY,book_id uuid,kind text);
     CREATE TABLE problem (id uuid PRIMARY KEY,unit_id uuid,question_group_key text,family_key text,external_id text,
@@ -250,7 +251,8 @@ it("uses transaction-local memory in a verified READ ONLY snapshot without chang
 it("counts exact reviewed stock only while its approval and engine evidence are present", async () => {
   const rows = stockManifest.entries.slice(0, 3).map((entry, i) => ({
     id: uuid(1000 + i),
-    unit_id: units[0].id,
+    unit_id: entry.unit.id,
+    difficulty: entry.difficulty,
     family_key: entry.familyKey,
     external_id: i === 2 ? `mcq-stock-${"0".repeat(64)}` : entry.id,
     question_type: "객관식",
