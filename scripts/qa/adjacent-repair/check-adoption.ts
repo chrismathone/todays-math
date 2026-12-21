@@ -4,18 +4,18 @@ import type {
   CanonicalParams,
   ExamStudyFamily,
   ExamStudyGenerateRequest,
-} from "../src/contracts/examStudy.contract";
+} from "../../../src/contracts/examStudy.contract";
 import {
   reasoningAdoptionRequestSchema,
   type ReasoningAdoptionRequest,
-} from "../src/contracts/reasoningAdoption.contract";
-import { serializeNativeSolution } from "../src/contracts/nativeDescriptive.contract";
-import { loadReasoningChecks } from "../src/lib/examStudy/adoptReasoningCore";
-import { loadReasoningCollections } from "../src/lib/examStudy/families/reasoning/collections";
-import { generateExamStudy } from "../src/lib/examStudy/generate";
-import { seedFrom, stableStringify } from "../src/lib/examStudy/identity";
-import { loadStudyFamilies } from "../src/lib/examStudy/runtime";
-import { generate } from "../src/lib/examStudy/serve";
+} from "../../../src/contracts/reasoningAdoption.contract";
+import { serializeNativeSolution } from "../../../src/contracts/nativeDescriptive.contract";
+import { loadReasoningChecks } from "../../../src/lib/examStudy/adoptReasoningCore";
+import { loadReasoningCollections } from "../../../src/lib/examStudy/families/reasoning/collections";
+import { generateExamStudy } from "../../../src/lib/examStudy/generate";
+import { seedFrom, stableStringify } from "../../../src/lib/examStudy/identity";
+import { loadStudyFamilies } from "../../../src/lib/examStudy/runtime";
+import { generate } from "../../../src/lib/examStudy/serve";
 
 type Case = { key: string; digest: string; stock: string };
 type Family = { id: string; version: string; cycle: Case[] };

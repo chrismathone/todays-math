@@ -131,10 +131,10 @@
 아래는 순차 실행이다. 참고용 원본 로그, 가족별 위치·정규 파라미터·해시·정답·갈래가 포함된 `comparison.json`, 신규 SVG 검산, 채택 준비, 베이스와 교정 패치는 Downloads의 동명 폴더에 있다.
 
 ```sh
-node --import tsx adjacent-repair/audit.ts /tmp/adjacent-latest-after.json /tmp/adjacent-latest-before.json
-python3 adjacent-repair/compare.py /tmp/adjacent-latest-before.json /tmp/adjacent-latest-after.json /tmp/adjacent-latest-comparison.json
-STUDIO_ENGINE_URL='' VERCEL='' node --import tsx adjacent-repair/check-figures.ts /tmp/adjacent-latest-before.json /tmp/adjacent-figures.json
-STUDIO_ENGINE_URL='' VERCEL='' node --conditions=react-server --import tsx adjacent-repair/check-adoption.ts /tmp/adjacent-latest-before.json /tmp/adjacent-latest-after.json /tmp/adjacent-latest-adoption.json
+node --import tsx scripts/qa/adjacent-repair/audit.ts /tmp/adjacent-latest-after.json /tmp/adjacent-latest-before.json
+python3 scripts/qa/adjacent-repair/compare.py /tmp/adjacent-latest-before.json /tmp/adjacent-latest-after.json /tmp/adjacent-latest-comparison.json
+STUDIO_ENGINE_URL='' VERCEL='' node --import tsx scripts/qa/adjacent-repair/check-figures.ts /tmp/adjacent-latest-before.json /tmp/adjacent-figures.json
+STUDIO_ENGINE_URL='' VERCEL='' node --conditions=react-server --import tsx scripts/qa/adjacent-repair/check-adoption.ts /tmp/adjacent-latest-before.json /tmp/adjacent-latest-after.json /tmp/adjacent-latest-adoption.json
 ./node_modules/.bin/vitest run src/__tests__/unit/reasoningFamilies.test.ts -t 'uses genuine course sections, distinct ids, distinct mathematical prompts' --maxWorkers=1
 node --import tsx scripts/qa/sync-reasoning-loaders.ts
 git diff --check
