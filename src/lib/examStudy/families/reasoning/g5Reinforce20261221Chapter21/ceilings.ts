@@ -161,7 +161,7 @@ const sequentialSlotBudget = family({
         "정리 시간을 빼기 전에 결제 가능한 시간을 넘겼다.",
       ],
       [
-        `이때 실제 지불액은 ${m(`${fixed}+${units}\\\\times${fee}=${bill}`)}원이다. 작업을 한 분 더 하면 결제액이 ${m(bill + fee)}원으로 예산을 넘긴다.`,
+        `이때 실제 지불액은 ${m(`${fixed}+${units}\\times${fee}=${bill}`)}원이다. 작업을 한 분 더 하면 결제액이 ${m(bill + fee)}원으로 예산을 넘긴다.`,
         "지불액 또는 바로 바깥의 경우를 확인했다.",
         "결제액에서 준비비와 시간 요금을 따로 계산할 수 있다.",
         "예산을 반드시 모두 쓴다고 했다.",
@@ -284,7 +284,7 @@ const maximumCargo = family({
         "가 차량만 빌리는 경우도 포함했다.",
       ],
       [
-        `가 차량 대수별로 예산 ${m(budget)}원에서 가 차량 값을 뺀다. ${rows.map(({ v, w, remaining, cap }) => `가 ${m(v)}대이면 ${m(remaining)}원이 남아 나 ${m(w)}대까지 빌리고 ${m(cap)}개까지 실을 수 있다.`).join(" ")} ${rows.length < limit + 1 ? "나머지 가 차량 대수는 나 차량 한 대도 빌릴 수 없어 제외된다." : ""} 가장 큰 적재량은 ${m(best.cap)}개이고 이때 비용은 ${m(`${best.v}\\\\times${x}+${best.w}\\\\times${y}=${best.cost}`)}원이다.`,
+        `가 차량 대수별로 예산 ${m(budget)}원에서 가 차량 값을 뺀다. ${rows.map(({ v, w, remaining, cap }) => `가 ${m(v)}대이면 ${m(remaining)}원이 남아 나 ${m(w)}대까지 빌리고 ${m(cap)}개까지 실을 수 있다.`).join(" ")} ${rows.length < limit + 1 ? "나머지 가 차량 대수는 나 차량 한 대도 빌릴 수 없어 제외된다." : ""} 가장 큰 적재량은 ${m(best.cap)}개이고 이때 비용은 ${m(`${best.v}\\times${x}+${best.w}\\times${y}=${best.cost}`)}원이다.`,
         "한 후보의 예산과 적재량을 구했다.",
         "나 차량을 한 대씩 추가하여 예산 내 최대를 찾을 수 있다.",
         "차량당 상자 수나 비용을 두 종류에 똑같이 적용했다.",
