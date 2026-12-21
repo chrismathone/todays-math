@@ -373,6 +373,7 @@ function compile(source: Sources) {
     ...source.g3AccessLessons,
     ...source.g3MiddleLessons,
     ...source.g3HighLessons,
+    ...source.g3Reinforce20261221Chapter11Families,
     ...source.g4AccessLessons,
     ...source.g4MiddleLessons,
     ...source.g4HighLessons,
