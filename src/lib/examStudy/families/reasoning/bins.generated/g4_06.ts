@@ -2,3 +2,5 @@
 
 export { g4AccessLessons } from "../lessons/g4Access";
 export { g4MiddleLessons } from "../lessons/g4Middle";
+// prettier-ignore
+export { g4Reinforce20261221Chapter24Families } from "../g4Reinforce20261221Chapter24/index";
