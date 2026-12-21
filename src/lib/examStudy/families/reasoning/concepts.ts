@@ -76,6 +76,7 @@ import { g3Reinforce20261221Chapter14Targets } from "./g3Reinforce20261221Chapte
 import { g3Reinforce20261221Chapter15Targets } from "./g3Reinforce20261221Chapter15/targets";
 import { g3Reinforce20261221Chapter16Targets } from "./g3Reinforce20261221Chapter16/targets";
 import { g3Reinforce20261221Chapter21Targets } from "./g3Reinforce20261221Chapter21/targets";
+import { g3Reinforce20261221Chapter22Targets } from "./g3Reinforce20261221Chapter22/targets";
 import { g5Reinforce20261221Chapter11Targets } from "./g5Reinforce20261221Chapter11/targets";
 import { g6Reinforce20261221Chapter11Targets } from "./g6Reinforce20261221Chapter11/targets";
 import { g5Reinforce20261221Chapter12Targets } from "./g5Reinforce20261221Chapter12/targets";
@@ -1345,6 +1346,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g3Reinforce20261221Chapter15Targets,
     ...g3Reinforce20261221Chapter16Targets,
     ...g3Reinforce20261221Chapter21Targets,
+    ...g3Reinforce20261221Chapter22Targets,
     ...g5Reinforce20261221Chapter11Targets,
     ...g6Reinforce20261221Chapter11Targets,
     ...g5Reinforce20261221Chapter12Targets,
