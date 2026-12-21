@@ -32,6 +32,12 @@
  * 판정형)로 **그대로 다시 돌려** 나온 `externalId` 로 맞댄다. 못 맞댄 행 수는 반드시 찍는다.
  *
  * ## 원장은 DB 보다 먼저 · 누적만 · 되돌릴 때는 «지금 값이 내가 쓴 값일 때만»
+ *
+ * ## 부가 정보(`problem_metadata`) — DB 트리거가 그림 · 본문 칸이 바뀐 문항의 행을 지운다
+ * 2026-12-18 그림만 덮은 1,975행에서 유형 키 · 유형 이름 · 내용 영역 · 생성 씨앗이 지워졌다(원장에도 그 칸이 없었다).
+ * 이제 그림만 바뀐 행은 같은 거래에서 같은 값을 되넣는다(되돌림도 같다). 본문 · 정답 · 풀이가 바뀐 행은 트리거의 뜻대로
+ * 비우고, 커밋 뒤 되읽어 빈 행이 있으면 정본 도구(backfill → enrich) 이름과 함께 알리고 종료 코드 1 로 끝낸다
+ * (`src/lib/problem/metadata/keep.ts` — 스캔 그림 도구와 같은 함수).
  */
 import { gunzipSync, gzipSync } from "node:zlib";
 import {
@@ -53,8 +59,18 @@ import {
 import type { JudgeRegistry } from "../../src/lib/middle/judge/registry";
 import { parseNativeExternalId } from "../../src/contracts/nativeDescriptive.contract";
 import { renderFigureSpec } from "../../src/lib/figure/renderFigureSpec";
+import {
+  metadataFate,
+  metadataRefillAlert,
+  missingProblemMetadata,
+  readProblemMetadata,
+} from "../../src/lib/problem/metadata/keep";
 import { deadBackslashHits } from "./probe-middle-raw-latex";
-import { readReplayManifest, replayRequestedIds, replayRows } from "./refreshReplay";
+import {
+  readReplayManifest,
+  replayRequestedIds,
+  replayRows,
+} from "./refreshReplay";
 import {
   appendLedger,
   brokenChoiceReason,
@@ -66,7 +82,8 @@ import {
   figureSourceAfter,
   revertStep,
   sameSnapshot,
-  writeSnapshotsCas,
+  triggerFields,
+  writeSnapshotsKeepingMetadata,
   type BrokenReason,
   type DiffClass,
   type Ledger,
@@ -291,29 +308,46 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
   const replayFile = arg("--replay");
   const replayFiles = [
     ...(has("--all-plans") && !has("--no-replays") && existsSync(REPLAYS)
-      ? readdirSync(REPLAYS).filter((f) => f.endsWith(".json")).sort().map((f) => path.join(REPLAYS, f))
+      ? readdirSync(REPLAYS)
+          .filter((f) => f.endsWith(".json"))
+          .sort()
+          .map((f) => path.join(REPLAYS, f))
       : []),
     ...(replayFile ? [replayFile] : []),
   ];
   const replayIds = new Set<string>();
   let replayMissing: ReturnType<typeof replayRows>["missing"] = [];
   if (replayFiles.length) {
-    const manifest = { version: 1 as const, label: replayFiles.map((f) => path.basename(f)).join(" + "), entries: replayFiles.flatMap((f) => readReplayManifest(f).entries) };
-    console.log(`되만들기 목록 ${replayFiles.map((f) => path.basename(f)).join(" · ")}`);
+    const manifest = {
+      version: 1 as const,
+      label: replayFiles.map((f) => path.basename(f)).join(" + "),
+      entries: replayFiles.flatMap((f) => readReplayManifest(f).entries),
+    };
+    console.log(
+      `되만들기 목록 ${replayFiles.map((f) => path.basename(f)).join(" · ")}`,
+    );
     const replay = replayRows(manifest);
     replayMissing = replay.missing;
     // 겹침은 목록의 **요청 열쇠 전부**로 본다 — 못 되만든 열쇠가 계획 쪽으로 조용히 넘어가지 않게.
     for (const id of replayRequestedIds(manifest))
-      if (made.has(id)) throw new Error(`되만들기 목록의 열쇠를 계획도 낸다 — 어느 쪽이 적재본인지 모른다: ${id}`);
+      if (made.has(id))
+        throw new Error(
+          `되만들기 목록의 열쇠를 계획도 낸다 — 어느 쪽이 적재본인지 모른다: ${id}`,
+        );
     for (const [id, r] of replay.made) {
       made.set(id, r);
       replayIds.add(id);
     }
     // 🔴 승인된 행을 하나라도 못 되만들면 적용하지 않는다 — 그 행이 «못 맞댐»으로 떨어져 잠금 쪽으로 가면 결정(④ 잠그지 않는다)과 어긋난다.
     if (doApply && replayMissing.length)
-      throw new Error(`되만들기 목록 가운데 ${replayMissing.length}행을 못 되만들었다 — 확정 목록과 다르다. 적용하지 않는다`);
-    console.log(`계획 밖 승인 행 되만듦 ${replayIds.size} · 못 되만듦 ${replayMissing.length}`);
-    for (const m of replayMissing.slice(0, 10)) console.log(`   🔴 ${m.externalId} — ${m.reason}`);
+      throw new Error(
+        `되만들기 목록 가운데 ${replayMissing.length}행을 못 되만들었다 — 확정 목록과 다르다. 적용하지 않는다`,
+      );
+    console.log(
+      `계획 밖 승인 행 되만듦 ${replayIds.size} · 못 되만듦 ${replayMissing.length}`,
+    );
+    for (const m of replayMissing.slice(0, 10))
+      console.log(`   🔴 ${m.externalId} — ${m.reason}`);
   }
   for (const f of failures.slice(0, 20)) console.log(`   🔴 ${f}`);
   if (failures.length > 20) console.log(`   … ${failures.length - 20}건 더`);
@@ -629,9 +663,14 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
     if (sameSnapshot(b, after)) return null;
     // 그림만 다시 그린 행도 문지기를 지난다 — 라벨이 달라지면 그림이 주는 정보가 바뀐 것이다.
     // 되만든 행은 **다시 읽은 앞 값**으로 보기 다섯을 한 번 더 본다 — 처음 읽은 뒤 오답 보기만 바뀌어도 막는다(«같은 문제» 목록으로 못 지나간다).
-    const replayChoice = replayIds.has(t.db.externalId!) ? choicesRisk(b, after) : null;
+    const replayChoice = replayIds.has(t.db.externalId!)
+      ? choicesRisk(b, after)
+      : null;
     const figureRisk = replayChoice ?? identityRisk(b, after);
-    if (figureRisk !== null && (replayChoice !== null || !confirmedSame.has(t.db.externalId!))) {
+    if (
+      figureRisk !== null &&
+      (replayChoice !== null || !confirmedSame.has(t.db.externalId!))
+    ) {
       bump(refusedBy, figureRisk);
       refused.push({
         externalId: t.db.externalId!,
@@ -673,6 +712,26 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
   for (const s of skipped.slice(0, 20)) console.log(`   ⚠️ ${s}`);
   if (skipped.length > 20) console.log(`   … ${skipped.length - 20}건 더`);
 
+  // 부가 정보(problem_metadata) — DB 트리거가 지우는 행 가운데 그림만 바뀐 것은 같은 거래에서 같은 값으로 되넣고,
+  // 본문 · 정답 · 풀이가 바뀐 것은 비운다(`src/lib/problem/metadata/keep.ts` · 2026-12-18 1,975행 사고).
+  const metadataBefore = await readProblemMetadata(
+    prisma,
+    changes.map((c) => c.problemId),
+  );
+  const metadataPlan = { restore: 0, drop: 0 };
+  for (const c of changes) {
+    if (!metadataBefore.has(c.problemId)) continue;
+    const fate = metadataFate(triggerFields(c.before), triggerFields(c.after));
+    if (fate === "restore") metadataPlan.restore += 1;
+    else if (fate === "dropped") metadataPlan.drop += 1;
+  }
+  console.log(
+    `부가 정보: 그림만 바뀌어 같은 값으로 되넣을 ${metadataPlan.restore}행 · 본문 · 정답 · 풀이가 바뀌어 비울 ${metadataPlan.drop}행` +
+      (metadataPlan.drop
+        ? " — 적용 뒤 정본 도구(backfill → enrich)로 다시 채운다"
+        : ""),
+  );
+
   // 바뀌는 행 전부의 전후(글 · 그림 유무 · 그림 라벨) — 드라이런 묶음을 사람이 행마다 읽게(그림 본문은 안 쓴다).
   const dumpFile = arg("--dump-changes");
   if (dumpFile) {
@@ -689,8 +748,16 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
           familyKey: famOfId(c.problemId),
           confirmedSame: confirmedSame.has(c.externalId),
           wouldRefuse: refusedSet.get(c.externalId) ?? null,
-          before: { ...c.before, figureSvg: undefined, figureLabels: fig(c.before.figureSvg) },
-          after: { ...c.after, figureSvg: undefined, figureLabels: fig(c.after.figureSvg) },
+          before: {
+            ...c.before,
+            figureSvg: undefined,
+            figureLabels: fig(c.before.figureSvg),
+          },
+          after: {
+            ...c.after,
+            figureSvg: undefined,
+            figureLabels: fig(c.after.figureSvg),
+          },
         })),
       ),
     );
@@ -736,9 +803,14 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
         fresh: top(fresh, 500),
         buildFailures: failures,
         replay: replayFiles.length
-          ? { files: replayFiles.map((f) => path.basename(f)), made: replayIds.size, missing: replayMissing }
+          ? {
+              files: replayFiles.map((f) => path.basename(f)),
+              made: replayIds.size,
+              missing: replayMissing,
+            }
           : null,
         changes: changes.length,
+        metadata: metadataPlan,
         skipped,
         identityRefused: refused,
         families: [...perFamily.entries()]
@@ -800,19 +872,29 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
   );
 
   // 쓰는 순간 «앞» 값인 행만 쓴다 — 한 행이라도 어긋나면 그 100행 거래를 되돌리고 멈춘다(앞 거래들은 원장으로 되돌린다).
+  // 같은 거래에서 그림만 바뀐 행의 부가 정보를 같은 값으로 되넣는다(트리거가 지운다 — `keep.ts`).
   let written = 0;
+  let restored = 0;
+  const hadMetadata = new Map<string, string>();
   for (let i = 0; i < changes.length; i += 100) {
     const part = changes.slice(i, i + 100);
-    written += await prisma.$transaction(
+    const kept = await prisma.$transaction(
       (tx) =>
-        writeSnapshotsCas(
+        writeSnapshotsKeepingMetadata(
           tx,
-          part.map((c) => ({ problemId: c.problemId, from: c.before, to: c.after })),
+          part.map((c) => ({
+            problemId: c.problemId,
+            from: c.before,
+            to: c.after,
+          })),
         ),
       { timeout: 120_000, maxWait: 20_000 },
     );
+    written += kept.result;
+    restored += kept.restored.length;
+    for (const [id, snapshot] of kept.snapshots) hadMetadata.set(id, snapshot);
   }
-  console.log(`덮음 ${written}행`);
+  console.log(`덮음 ${written}행 · 부가 정보 되넣음 ${restored}행`);
 
   // ── 🔴 믿지 않고 다시 읽는다 ──────────────────────────────────────────────
   let wrong = 0;
@@ -839,6 +921,33 @@ async function run(planFiles: string[], doApply: boolean): Promise<void> {
   if (wrong > 0)
     throw new Error(`되읽으니 ${wrong}행이 쓴 값과 다르다 — 확인이 필요하다`);
   console.log(`✅ 되읽기 ${changes.length}행 전부 일치`);
+  await reportMissingMetadata(
+    hadMetadata,
+    new Map(changes.map((c) => [c.problemId, c.problemCode ?? c.externalId])),
+  );
+}
+
+/**
+ * 커밋 뒤 되읽기 — 바꾸기 전에 부가 정보가 있던 문항 가운데 지금 빈 것을 센다(들어간 것이 아니라 남은 것).
+ * 0 이 아니면 정본 도구 이름과 함께 크게 알리고 종료 코드 1 로 끝낸다(적용은 끝났다 — 채우는 일이 남았다).
+ */
+async function reportMissingMetadata(
+  snapshots: ReadonlyMap<string, string>,
+  labels: ReadonlyMap<string, string>,
+): Promise<void> {
+  const missing = await missingProblemMetadata(prisma, [...snapshots.keys()]);
+  console.log(
+    `부가 정보 되읽기 — 바꾸기 전에 있던 ${snapshots.size}행 가운데 빈 행 ${missing.length}`,
+  );
+  const alert = metadataRefillAlert(
+    missing.map((id) => ({
+      id,
+      label: labels.get(id),
+      snapshot: snapshots.get(id),
+    })),
+  );
+  for (const line of alert) console.log(line);
+  if (alert.length) process.exitCode = 1;
 }
 
 async function revert(ledgerFile: string): Promise<void> {
@@ -851,10 +960,16 @@ async function revert(ledgerFile: string): Promise<void> {
   // 같은 행이 여러 회차에 걸치면 **처음의 before** 로 되돌린다. 지금 값을 기록의 «뒤» 가운데 어느 것과 같은지로 읽는다 —
   // 원장은 쓰기 **전에** 적으니, 거래가 실패한 회차의 «뒤»는 DB 에 없다(`revertStep`).
   const entries = new Map<string, LedgerRow[]>();
-  for (const r of led.rows) entries.set(r.problemId, [...(entries.get(r.problemId) ?? []), r]);
+  for (const r of led.rows)
+    entries.set(r.problemId, [...(entries.get(r.problemId) ?? []), r]);
   const ids = [...entries.keys()];
   let restored = 0;
   let skipped = 0;
+  let metadataRestored = 0;
+  const hadMetadata = new Map<string, string>();
+  const labels = new Map(
+    led.rows.map((r) => [r.problemId, r.problemCode ?? r.externalId]),
+  );
   for (let i = 0; i < ids.length; i += 200) {
     const now = await prisma.problem.findMany({
       where: { id: { in: ids.slice(i, i + 200) } },
@@ -876,12 +991,22 @@ async function revert(ledgerFile: string): Promise<void> {
         continue;
       }
       // 읽은 뒤 쓰기 전에 남이 고쳤을 수 있다 — 쓰는 순간에도 «지금 값»일 때만 되돌린다.
-      restored += await prisma.$transaction((tx) =>
-        writeSnapshotsCas(tx, [{ problemId: p.id, from: step.from, to: step.to }]),
+      // 되돌림도 그림 칸을 바꾼다 — 같은 거래에서 그림만 되돌린 행의 부가 정보를 되넣는다(`keep.ts`).
+      const kept = await prisma.$transaction((tx) =>
+        writeSnapshotsKeepingMetadata(tx, [
+          { problemId: p.id, from: step.from, to: step.to },
+        ]),
       );
+      restored += kept.result;
+      metadataRestored += kept.restored.length;
+      for (const [id, snapshot] of kept.snapshots)
+        hadMetadata.set(id, snapshot);
     }
   }
-  console.log(`되돌림 ${restored} · 남이 고쳐서 건너뜀 ${skipped}`);
+  console.log(
+    `되돌림 ${restored} · 남이 고쳐서 건너뜀 ${skipped} · 부가 정보 되넣음 ${metadataRestored}`,
+  );
+  await reportMissingMetadata(hadMetadata, labels);
 }
 
 async function main(): Promise<void> {

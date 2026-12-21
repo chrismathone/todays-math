@@ -6,6 +6,12 @@
  *   ⑵ 이 보기는 고쳐야 하는 보기인가 (`brokenChoiceReason`)
  *   ⑶ 그래서 덮는가 (`shouldApply`) — 고치기로 한 문항류 · 고치기로 한 갈래만
  */
+import type { Prisma } from "@prisma/client";
+
+import {
+  keepProblemMetadata,
+  type KeptMetadata,
+} from "../../src/lib/problem/metadata/keep";
 import { parseProblemContent } from "../../src/lib/problem/parseProblemContent";
 
 export type Cols = {
@@ -227,8 +233,11 @@ export function choicesRisk(db: Cols, made: Cols): "보기" | null {
   if (a.length !== b.length) return "보기";
   // 보기는 수의 자리 · 차례가 뜻이다(«3-2» 와 «2-3» · «\frac{2}{3}» 과 «\frac{3}{2}») — 정렬하거나 수를 지우지 않고, 공백만 뺀 글자 그대로 견준다.
   const plain = (c: string) => c.replace(/\s+/g, "");
-  for (let i = 0; i < a.length; i++) if (plain(a[i]!) !== plain(b[i]!)) return "보기";
-  return db.answer.trim() === made.answer.trim() || a.length === 0 ? null : "보기";
+  for (let i = 0; i < a.length; i++)
+    if (plain(a[i]!) !== plain(b[i]!)) return "보기";
+  return db.answer.trim() === made.answer.trim() || a.length === 0
+    ? null
+    : "보기";
 }
 
 /**
@@ -304,7 +313,9 @@ export function sameSnapshot(a: Snapshot, b: Snapshot): boolean {
     a.solution === b.solution &&
     a.figureSvg === b.figureSvg &&
     a.directUseAllowed === b.directUseAllowed &&
-    (a.figureSource === undefined || b.figureSource === undefined || a.figureSource === b.figureSource)
+    (a.figureSource === undefined ||
+      b.figureSource === undefined ||
+      a.figureSource === b.figureSource)
   );
 }
 
@@ -315,7 +326,12 @@ export function snapshotData(s: Snapshot) {
     answer: s.answer,
     solution: s.solution,
     figureSvg: s.figureSvg,
-    figureSource: s.figureSource !== undefined ? s.figureSource : s.figureSvg ? "engine" : null,
+    figureSource:
+      s.figureSource !== undefined
+        ? s.figureSource
+        : s.figureSvg
+          ? "engine"
+          : null,
     directUseAllowed: s.directUseAllowed,
   };
 }
@@ -334,8 +350,12 @@ export function snapshotWhere(id: string, s: Snapshot) {
 }
 
 /** 덮은 뒤의 그림 출처 — 그림을 다시 그렸으면 엔진, 그대로면 앞의 출처를 둔다. */
-export function figureSourceAfter(before: Snapshot, figureSvg: string | null): string | null {
-  if (figureSvg === before.figureSvg && before.figureSource !== undefined) return before.figureSource;
+export function figureSourceAfter(
+  before: Snapshot,
+  figureSvg: string | null,
+): string | null {
+  if (figureSvg === before.figureSvg && before.figureSource !== undefined)
+    return before.figureSource;
   return figureSvg ? "engine" : null;
 }
 
@@ -344,9 +364,16 @@ export function figureSourceAfter(before: Snapshot, figureSvg: string | null): s
  * 마지막 기록만 견주면 «쓰기 전에 원장에 적고 거래가 실패한» 회차 때문에 앞 회차의 값을 «남이 고쳤다»로 읽는다
  * (Codex 2026-10-21). 어느 «뒤»와도 다르면 그 사이 남이 고친 것이다 — null.
  */
-export function revertStep(entries: readonly LedgerRow[], now: Snapshot): { from: Snapshot; to: Snapshot } | null {
+export function revertStep(
+  entries: readonly LedgerRow[],
+  now: Snapshot,
+): { from: Snapshot; to: Snapshot } | null {
   for (let i = entries.length - 1; i >= 0; i--)
-    if (sameSnapshot(now, entries[i]!.after)) return { from: { ...entries[i]!.after, figureSource: now.figureSource }, to: entries[0]!.before };
+    if (sameSnapshot(now, entries[i]!.after))
+      return {
+        from: { ...entries[i]!.after, figureSource: now.figureSource },
+        to: entries[0]!.before,
+      };
   return null;
 }
 
@@ -381,6 +408,39 @@ export async function writeSnapshotsCas(
     written += count;
   }
   if (written !== rows.length)
-    throw new Error(`CAS_COUNT ${written}/${rows.length} — 기대 갱신 수와 다르다`);
+    throw new Error(
+      `CAS_COUNT ${written}/${rows.length} — 기대 갱신 수와 다르다`,
+    );
   return written;
+}
+
+/** 이 도구가 쓰는 칸 가운데 부가 정보 트리거가 보는 것(드라이런의 예보와 쓰기가 같은 함수를 본다). */
+export const triggerFields = (s: Snapshot) => ({
+  content: s.content,
+  answer: s.answer,
+  solution: s.solution,
+  figureSvg: s.figureSvg,
+});
+
+/**
+ * 🔴 **적용 · 되돌림의 쓰기는 이것으로**(`writeSnapshotsCas` 를 맨손으로 부르지 않는다 — 배선 시험이 본다).
+ *
+ * 2026-12-18 그림만 덮은 1,975행에서 DB 트리거가 부가 정보(유형 키 · 유형 이름 · 내용 영역 · 생성 씨앗)를 지웠다.
+ * 이 도구는 문항의 신분(단원 · 문항류 · 바깥 열쇠)을 안 바꾸므로, 그림만 바뀐 행은 같은 거래에서 같은 값을 되넣는다.
+ * 본문 · 정답 · 풀이가 바뀐 행은 트리거의 뜻대로 비우고 `dropped` 로 돌려준다 — 부르는 쪽이 커밋 뒤 되읽어 알린다.
+ */
+export async function writeSnapshotsKeepingMetadata(
+  tx: CasClient &
+    Pick<Prisma.TransactionClient, "$queryRawUnsafe" | "$executeRawUnsafe">,
+  rows: readonly { problemId: string; from: Snapshot; to: Snapshot }[],
+): Promise<KeptMetadata<number>> {
+  return keepProblemMetadata(
+    tx,
+    rows.map((r) => ({
+      id: r.problemId,
+      before: triggerFields(r.from),
+      after: triggerFields(r.to),
+    })),
+    () => writeSnapshotsCas(tx, rows),
+  );
 }
