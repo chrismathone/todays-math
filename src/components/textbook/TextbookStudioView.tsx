@@ -75,6 +75,8 @@ import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { simpleSectionLabels } from "@/components/textbook/simpleNavigation";
 import styles from "@/components/textbook/textbook.module.css";
 import { AutoCreatePanel, CreateBar, CreateFrame } from "./AutoCreatePanel";
+import { BindingFilesButton } from "./binding/BindingDialog";
+import type { BindingCoverFields } from "@/lib/textbook/binding/spread";
 import { BookTable } from "./BookTable";
 import {
   httpQuickCreateApi,
@@ -2602,6 +2604,12 @@ export function TextbookStudioView({
                           {label} PDF 내려받기
                         </a>
                       ))}
+                    <BindingFilesButton
+                      api={api}
+                      editionId={edition.editionId}
+                      cover={bindingCover(edition.structureSource?.config)}
+                      className={styles.button}
+                    />
                   </>
                 ) : null}
               </>
@@ -3978,6 +3986,14 @@ export function TextbookStudioView({
                             </a>
                           ))
                       : null}
+                    {published ? (
+                      <BindingFilesButton
+                        api={api}
+                        editionId={edition.editionId}
+                        cover={bindingCover(edition.structureSource?.config)}
+                        className={styles.button}
+                      />
+                    ) : null}
                   </CreateBar>
                 }
               >
@@ -4005,4 +4021,28 @@ function SectionName({ label }: { label: string }) {
       <i> · {label.slice(at + 3)}</i>
     </>
   );
+}
+
+/** «제본소 파일» 창이 앞표지 · 책등에 싣는 교재 설정 — 발행한 판본의 설정에서 */
+function bindingCover(
+  config:
+    | {
+        title: string;
+        displayCode: string;
+        schoolLevel: BindingCoverFields["schoolLevel"];
+        grade: number;
+        semester: 1 | 2;
+        volume: number;
+      }
+    | undefined,
+): BindingCoverFields | null {
+  if (!config) return null;
+  return {
+    title: config.title,
+    displayCode: config.displayCode,
+    schoolLevel: config.schoolLevel,
+    grade: config.grade,
+    semester: config.semester,
+    volume: config.volume,
+  };
 }

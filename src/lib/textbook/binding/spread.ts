@@ -58,6 +58,18 @@ export const BINDING_EDITION_LABEL: Record<BindingEdition, string> = {
   solutions: "정답과 해설",
 };
 
+/** 내려받는 묶음의 이름 — 파일 이름에 못 쓰는 글자는 빈칸으로 */
+export function bindingZipName(
+  displayCode: string,
+  edition: BindingEdition,
+): string {
+  const code = displayCode
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${code} ${BINDING_EDITION_LABEL[edition]} 제본소 묶음.zip`;
+}
+
 const mm = (value: number) => String(Math.round(value * 100) / 100);
 const floor2 = (value: number) => Math.floor(value * 100) / 100;
 const gradeTerm = (cover: BindingCoverFields) =>

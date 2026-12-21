@@ -9,7 +9,7 @@ import {
   type BindingEdition,
   type TextbookBindingInfo,
 } from "@/contracts/textbookBinding.contract";
-import { BINDING_EDITION_LABEL } from "./spread";
+export { bindingZipName } from "./spread";
 
 /** 발행 산출물 종류 → 판 — 옛 «정답 PDF»(`answer-pdf`)는 제본 대상이 아니다 */
 export const BINDING_ARTIFACT_KIND: Record<BindingEdition, string> = {
@@ -98,16 +98,4 @@ export function bindingZip(body: Uint8Array, cover: Uint8Array): Uint8Array {
     "본문.pdf": [body, { level: 0 }],
     "표지펼침.pdf": [cover, { level: 0 }],
   });
-}
-
-/** 내려받는 묶음의 이름 — 파일 이름에 못 쓰는 글자는 빈칸으로 */
-export function bindingZipName(
-  displayCode: string,
-  edition: BindingEdition,
-): string {
-  const code = displayCode
-    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return `${code} ${BINDING_EDITION_LABEL[edition]} 제본소 묶음.zip`;
 }
