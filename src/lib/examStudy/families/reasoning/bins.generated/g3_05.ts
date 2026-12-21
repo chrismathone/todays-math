@@ -5,3 +5,5 @@ export { g3AccessLessons } from "../lessons/g3Access";
 export { g3MiddleLessons } from "../lessons/g3Middle";
 // prettier-ignore
 export { g3Reinforce20261221Chapter15Families } from "../g3Reinforce20261221Chapter15/index";
+// prettier-ignore
+export { g3Reinforce20261221Chapter16Families } from "../g3Reinforce20261221Chapter16/index";
