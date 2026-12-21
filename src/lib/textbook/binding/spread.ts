@@ -5,12 +5,14 @@
  * 앞표지는 지금 표지 함수(`renderCoverHtml` · `renderSolutionsCoverHtml`)를 그대로 부른다 — 발행본을 다시 조판하지 않는다.
  * 원장님 결정(2026-12-21 · Hi-fi H1 확정판): 책등 꼴 넷 · 눕힌 글 / 세운 글 · 뒷표지 항목 켜고 끄기 · 5mm 미만은 글자 없음.
  */
+import type { TextbookAcademyConfig } from "@/contracts/textbookAcademy.contract";
 import type {
   BindingEdition,
   BindingSpineStyle,
   BindingTextDirection,
   TextbookBindingSettings,
 } from "@/contracts/textbookBinding.contract";
+import { academyLatinLine, textbookAcademyOf } from "../academy";
 import { escapeHtml as esc } from "../render/markdown";
 import { renderCoverHtml } from "../render/blocks/front";
 import type { RenderResources } from "../render/blocks/shared";
@@ -28,15 +30,15 @@ export interface BindingCoverFields {
   grade: number;
   semester: 1 | 2;
   volume: number;
+  /**
+   * 판본 설정의 학원 이름(없으면 기본 이름 — `academy.ts`). 키는 꼭 적는다 —
+   * 표지 펼침 필드를 짓는 곳이 판본의 이름을 빠뜨리면 다른 학원 이름이 찍힌다.
+   */
+  academy: TextbookAcademyConfig | undefined;
 }
 
-/** 앞표지와 같은 글자(`render/blocks/front.ts`) */
-const BRAND = {
-  name: "인재원 수학",
-  latin: "INJAEWON MATHEMATICS",
-  mark: "INJAEWON",
-  slogan: "개념을 읽고, 풀이를 설명하다",
-} as const;
+/** 앞표지와 같은 글자(`render/blocks/front.ts`) — 학원 이름은 판본의 것(`academy.ts`) */
+const SLOGAN = "개념을 읽고, 풀이를 설명하다";
 /** 앞표지 색(`render/editorialCss.ts` 의 `.tb-cover`) — 사용자 지면 색은 표지에 닿지 않는다 */
 const COLOR = {
   bg: "#073f3b",
@@ -157,8 +159,9 @@ export function bindingSpineHtml(input: BindingSpineInput): string {
   const len = (value: string, size: number) =>
     verticalLengthEm(value, direction) * size;
   const title = bindingSpineTitle(cover, edition);
-  const academySize = sub(BRAND.name);
-  const academyLen = len(BRAND.name, academySize);
+  const academyName = textbookAcademyOf(cover).name;
+  const academySize = sub(academyName);
+  const academyLen = len(academyName, academySize);
   let inner = "";
   let pad = "";
   if (style === "band") {
@@ -188,7 +191,7 @@ export function bindingSpineHtml(input: BindingSpineInput): string {
         ? space(10) +
           vText("title", title, titleSize, COLOR.ink, direction) +
           GROW +
-          vText("academy", BRAND.name, academySize, COLOR.soft, direction, 600)
+          vText("academy", academyName, academySize, COLOR.soft, direction, 600)
         : "");
   } else if (style === "title") {
     if (text) {
@@ -227,7 +230,7 @@ export function bindingSpineHtml(input: BindingSpineInput): string {
     pad = `padding-top:${EDGE_MM}mm`;
     inner =
       (text
-        ? vText("academy", BRAND.name, academySize, COLOR.lime, direction) +
+        ? vText("academy", academyName, academySize, COLOR.lime, direction) +
           space(9) +
           vText("title", title, titleSize, COLOR.ink, direction) +
           space(7) +
@@ -269,7 +272,7 @@ export function bindingSpineHtml(input: BindingSpineInput): string {
         ? space(10) +
           vText("title", title, titleSize, COLOR.ink, direction) +
           GROW +
-          vText("academy", BRAND.name, academySize, COLOR.soft, direction, 600)
+          vText("academy", academyName, academySize, COLOR.soft, direction, 600)
         : "");
   }
   const place =
@@ -290,6 +293,7 @@ export function bindingBackCoverHtml({
   back,
 }: BindingBackInput): string {
   const on = back.items;
+  const academy = textbookAcademyOf(cover);
   const contact = on.contact ? back.contact.trim() : "";
   const intro = on.intro ? back.intro.trim() : "";
   const meta = [
@@ -299,7 +303,7 @@ export function bindingBackCoverHtml({
   ].filter(Boolean);
   const info = [
     on.academy
-      ? `<p class="tb-bind-academy" data-back-item="academy">${esc(BRAND.name)}</p>`
+      ? `<p class="tb-bind-academy" data-back-item="academy">${esc(academy.name)}</p>`
       : "",
     on.title
       ? `<p class="tb-bind-title" data-back-item="title">${esc(cover.title)}</p>`
@@ -318,7 +322,7 @@ export function bindingBackCoverHtml({
     info || code
       ? `<div class="tb-bind-back-row"><div class="tb-bind-back-info">${info}</div>${code}</div>`
       : "";
-  return `<article class="tb-paper tb-cover tb-bind-back" data-bind-back><div class="tb-cover-top">${on.academy ? BRAND.latin : ""}<span></span></div>${intro ? `<p class="tb-bind-intro" data-back-item="intro">${esc(intro)}</p>` : ""}<i class="tb-bind-back-fill"></i>${row}<div class="tb-cover-bottom"><span>${BRAND.slogan}</span><b>${on.academy ? BRAND.mark : ""}</b></div></article>`;
+  return `<article class="tb-paper tb-cover tb-bind-back" data-bind-back><div class="tb-cover-top">${on.academy ? esc(academyLatinLine(academy) ?? "") : ""}<span></span></div>${intro ? `<p class="tb-bind-intro" data-back-item="intro">${esc(intro)}</p>` : ""}<i class="tb-bind-back-fill"></i>${row}<div class="tb-cover-bottom"><span>${SLOGAN}</span><b>${on.academy ? esc(academy.latin ?? "") : ""}</b></div></article>`;
 }
 
 /** 앞표지 — 발행한 표지와 같은 함수 */
@@ -340,6 +344,7 @@ export function bindingFrontCoverHtml(
         grade: cover.grade,
         semester: cover.semester,
         volume: cover.volume,
+        academy: cover.academy,
       },
     },
     resources,

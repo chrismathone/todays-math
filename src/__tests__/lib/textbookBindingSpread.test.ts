@@ -19,6 +19,7 @@ const cover: BindingCoverFields = {
   grade: 2,
   semester: 1,
   volume: 2,
+  academy: undefined,
 };
 const resources: RenderResources = {
   assetUrl: () => {

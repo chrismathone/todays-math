@@ -6,6 +6,7 @@ import {
 } from "./textbookLectureCheck.contract";
 import { textbookConceptIntegrationSchema } from "./textbookConcept.contract";
 import { textbookThemeSchema } from "./textbookQuickCreateLayout.contract";
+import { textbookAcademyConfigSchema } from "./textbookAcademy.contract";
 import { textbookRenderedConceptFigureSchema } from "./textbookConceptFormats.contract";
 import {
   textbookDialoguePresentationSchema,
@@ -223,6 +224,11 @@ export const textbookConfigSchema = z
     studentSolutionPolicy: z.enum(["never", "assigned"]).optional(),
     /** 사용자 지면 색(교재 만들기 «구성 확인»). 없으면 지금 색. */
     theme: textbookThemeSchema.optional(),
+    /**
+     * 지면의 학원 이름 — 초안을 만든 때 지점의 값을 얼린다(발행하면 잠긴다). 없으면 기본 이름.
+     * 기본 이름이면 적지 않는다 — 이 키가 든 판본은 이 키를 모르는 옛 배포판이 거절한다(되돌림 하한).
+     */
+    academy: textbookAcademyConfigSchema.optional(),
     insertLectureQr: z.boolean().optional(),
     /** First free-recall block of each matched lesson → stable curriculum codes in print order. */
     lectureQrBlocks: z

@@ -43,6 +43,7 @@ const cover: BindingCoverFields = {
   grade: 2,
   semester: 1,
   volume: 2,
+  academy: undefined,
 };
 const editions: TextbookBindingInfo["editions"] = [
   { edition: "student", pageCount: 213, coverIsFirstPage: true },

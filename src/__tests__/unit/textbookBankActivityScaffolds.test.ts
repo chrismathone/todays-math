@@ -235,8 +235,10 @@ describe("native bank activity scaffolds", () => {
     expect(dom.querySelector(".tb-bank-recall-canvas small")!.textContent).toBe(
       "정의 → 예 → 판단 이유 → 풀이 방법",
     );
-    expect(dom.querySelector(".tb-bank-watermark")!.textContent).toBe(
-      "INJAEWON",
+    // 글은 판본의 학원 이름 — 쪽 변수가 없으면 지금 글(`academy.ts` · textbookAcademyName.test.ts)
+    expect(dom.querySelector(".tb-bank-watermark")!.textContent).toBe("");
+    expect(BANK_ACTIVITY_CSS).toContain(
+      '.tb-bank-watermark::before{content:var(--tb-academy-mark,"INJAEWON")}',
     );
     expect(dom.querySelectorAll(".tb-bank-recall-checks>div")).toHaveLength(2);
     expect(dom.querySelector('[aria-label="부족한 개념"]')).not.toBeNull();

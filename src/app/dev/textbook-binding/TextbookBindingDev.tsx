@@ -11,6 +11,7 @@ const COVER: BindingCoverFields = {
   grade: 2,
   semester: 1,
   volume: 2,
+  academy: undefined,
 };
 
 /** 학생용 212쪽 · 교사용 252쪽 · 정답과 해설 48쪽 — 발행 PDF 의 쪽 수(앞표지 포함)를 흉내 낸다 */

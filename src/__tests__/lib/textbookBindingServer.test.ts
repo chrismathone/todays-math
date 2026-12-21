@@ -29,6 +29,8 @@ vi.mock("@/lib/textbook/server/editions", () => ({
       grade: 2,
       semester: 1,
       volume: 2,
+      // 판본에 얼린 학원 이름 — 제본소 표지 펼침도 이 이름을 찍는다
+      academy: { name: "모멘텀 수학", latin: "MOMENTUM" },
       print: { coverMode: world.coverMode },
     },
     outline: { units: [] },
@@ -164,6 +166,10 @@ describe("제본소 묶음", () => {
     expect(world.render).toHaveBeenCalledWith(
       expect.objectContaining({ edition: "student", spineMm: 0.7 }),
     );
+    expect(world.render.mock.calls[0]![0].cover.academy).toEqual({
+      name: "모멘텀 수학",
+      latin: "MOMENTUM",
+    });
   });
   it("표지를 따로 내는 교재는 본문이 발행 PDF 그대로", async () => {
     world.coverMode = "separate";

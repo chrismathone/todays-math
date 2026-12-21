@@ -4033,6 +4033,7 @@ function bindingCover(
         grade: number;
         semester: 1 | 2;
         volume: number;
+        academy?: BindingCoverFields["academy"];
       }
     | undefined,
 ): BindingCoverFields | null {
@@ -4044,5 +4045,6 @@ function bindingCover(
     grade: config.grade,
     semester: config.semester,
     volume: config.volume,
+    academy: config.academy,
   };
 }

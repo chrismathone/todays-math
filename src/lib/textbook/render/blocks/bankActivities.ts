@@ -2,6 +2,7 @@ import type {
   TextbookSemantic,
   TextbookSemanticRow,
 } from "@/contracts/textbookSemantic.contract";
+import { ACADEMY_MARK_CSS_FALLBACK } from "../../academy";
 import type { RenderBlock } from "../model";
 import {
   escapeHtml as esc,
@@ -27,7 +28,7 @@ function status(body: string): string {
 }
 
 function freeRecall(instruction: string): string {
-  return `${note("작성 방법", md(instruction))}<div class="tb-bank-recall-canvas"><small>정의 → 예 → 판단 이유 → 풀이 방법</small><span class="tb-bank-watermark" aria-hidden="true">INJAEWON</span>${rules(18)}</div><div class="tb-bank-recall-checks"><div><strong>스스로 점검</strong><span>□ 정의의 조건을 빠뜨리지 않았다.</span><span>□ 예와 판단 이유를 설명했다.</span></div><div><strong>선생님과 확인</strong><span>□ 정의와 예의 관계를 확인했다.</span><span>□ 빠뜨린 조건을 찾아 보완했다.</span></div></div>${status('부족한 개념 번호를 적는다: <span class="tb-bank-field" aria-label="부족한 개념"></span>')}`;
+  return `${note("작성 방법", md(instruction))}<div class="tb-bank-recall-canvas"><small>정의 → 예 → 판단 이유 → 풀이 방법</small><span class="tb-bank-watermark" aria-hidden="true"></span>${rules(18)}</div><div class="tb-bank-recall-checks"><div><strong>스스로 점검</strong><span>□ 정의의 조건을 빠뜨리지 않았다.</span><span>□ 예와 판단 이유를 설명했다.</span></div><div><strong>선생님과 확인</strong><span>□ 정의와 예의 관계를 확인했다.</span><span>□ 빠뜨린 조건을 찾아 보완했다.</span></div></div>${status('부족한 개념 번호를 적는다: <span class="tb-bank-field" aria-label="부족한 개념"></span>')}`;
 }
 
 function oral(rows: readonly TextbookSemanticRow[]): string {
@@ -104,9 +105,9 @@ export const BANK_ACTIVITY_CSS = `
 .tb-bank-activity .tb-bank-note{display:flex;align-items:baseline;gap:2mm;background:#fbf8ef;border-radius:0 2mm 2mm 2mm;padding:2.3mm 3mm;color:#666453}
 .tb-bank-note>strong{flex:none;color:#7a693e;font-size:7.3pt;border-bottom:1.5pt solid #e4cd91;padding-bottom:.3mm}.tb-bank-note>span{min-width:0}.tb-bank-note p{margin:0}
 .tb-bank-rules{width:100%;position:relative;z-index:1}.tb-bank-rule{display:block;width:100%;height:7mm;border-bottom:.265mm solid #dfe6d9}
-.tb-bank-recall-canvas{position:relative;padding:4mm;border:.265mm solid var(--tb-light);border-top:.565mm solid var(--tb-accent);border-radius:0 5mm 0 0;background:white}
+.tb-bank-recall-canvas{position:relative;padding:4mm;border:.265mm solid var(--tb-light);border-top:.565mm solid var(--tb-accent);border-radius:0 5mm 0 0;background:white;container-type:var(--tb-academy-container,normal)}
 .tb-bank-recall-canvas>small{position:relative;z-index:1;display:block;font-size:7pt;color:var(--tb-accent);margin-bottom:2mm}
-.tb-bank-watermark{position:absolute;left:0;right:0;top:65mm;text-align:center;font-size:38pt;font-weight:700;letter-spacing:5px;color:#f3f6f0;line-height:1;z-index:0}
+.tb-bank-watermark{position:absolute;left:0;right:0;top:65mm;text-align:center;font-size:var(--tb-academy-mark-size,38pt);font-weight:700;letter-spacing:5px;color:#f3f6f0;line-height:1;z-index:0}.tb-bank-watermark::before{content:var(--tb-academy-mark,${ACADEMY_MARK_CSS_FALLBACK})}
 .tb-bank-recall-checks{display:grid;grid-template-columns:1fr 1fr;gap:5mm;border-top:.265mm solid var(--tb-light);padding-top:2mm}.tb-bank-recall-checks>div{display:flex;flex-direction:column}
 .tb-bank-status{display:flex;justify-content:space-between;gap:3mm;align-items:baseline;border-top:.265mm solid var(--tb-light);padding-top:2mm;color:var(--tb-accent);font-size:7pt}.tb-bank-status>span{flex:none;white-space:nowrap;font-weight:400;color:#82918e}.tb-bank-field{display:inline-block;vertical-align:baseline;width:28mm;border-bottom:.265mm solid #aabcb9;height:4mm}
 .tb-bank-oral-route{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:1mm}.tb-bank-oral-route>span{border-bottom:.265mm solid var(--tb-light);padding-bottom:3mm}.tb-bank-oral-route b{font-size:18pt;color:var(--tb-accent);margin-right:3mm;line-height:1}
