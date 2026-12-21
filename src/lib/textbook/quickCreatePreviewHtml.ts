@@ -9,6 +9,7 @@ import {
   type RenderBlock,
   type TextbookRenderModel,
 } from "./render/model";
+import { academyMarkStyle, textbookAcademyOf } from "./academy";
 import { textbookThemeVariables } from "./render/theme";
 import { textbookFigureWidthFromUrl } from "./render/figureWidth";
 
@@ -87,9 +88,12 @@ export function quickCreatePreviewHtml(
   const width = Math.max(
     ...picked.map(({ block }) => blockWidthMm(model.config, block)),
   );
+  // 기억해 쓰기 칸 워터마크 — 판본에 얼린 학원 이름(쪽 뿌리와 같은 변수 · 기본 이름이면 없음)
+  const mark = academyMarkStyle(textbookAcademyOf(model.config));
   const style = [
     ...variables.map(([name, value]) => `${name}:${value}`),
     `position:relative;width:${width}mm`,
+    ...(mark ? [mark] : []),
   ].join(";");
   return `<main class="tb-measure"${accent ? ' data-tb-theme="accent"' : ""} style="${esc(style)}">${picked
     .map(

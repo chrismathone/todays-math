@@ -129,6 +129,7 @@ export async function buildBindingBundle(
     grade: config.grade,
     semester: config.semester,
     volume: config.volume,
+    academy: config.academy,
   };
   const published = await readWholeBlob(sql, artifact.sha256, artifact.size);
   const [body, spread] = await Promise.all([

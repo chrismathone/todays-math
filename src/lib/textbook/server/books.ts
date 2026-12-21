@@ -23,6 +23,7 @@ import {
   requireOwnedBook,
 } from "../access";
 import { remapSemanticRefs } from "../semanticRefs";
+import { withActorAcademy } from "./academy";
 import { getEditionDetail } from "./editions";
 import { conflict, invalid, notFound } from "./errors";
 import { type RequestKey, runOnce } from "./requests";
@@ -218,7 +219,11 @@ export async function createBook(
   return db.transaction(async (tx) => {
     const { result, replayed } = await runOnce(tx, key, async () => {
       const bookId = randomUUID();
-      const config: TextbookConfig = { ...input.config, bookId };
+      // 학원 이름은 화면이 보낸 값이 아니라 지금 지점의 값을 얼린다
+      const config: TextbookConfig = await withActorAcademy(tx, actor, {
+        ...input.config,
+        bookId,
+      });
       await tx.execute(
         `INSERT INTO "textbook" ("id", "user_id", "school_level", "grade", "semester", "volume", "volume_count",
                                  "display_code", "title", "updated_at")
@@ -409,7 +414,9 @@ export async function createEdition(
         userId: actor.id,
         ordinal: latest.ordinal + 1,
         label: input.label,
-        config: (source ?? latest).config,
+        // 새 판 · 복사본은 원본 판본의 설정을 옮기되, 학원 이름은 지금 지점의 값으로 다시 얼린다
+        // — «이 뒤에 만드는 교재부터 바뀐다»(원장님 2026-12-21 · 계획 §2.3 여쭐 것 ①). 원본 판본은 그대로다
+        config: await withActorAcademy(tx, actor, (source ?? latest).config),
         outline: source ? source.outline : { units: [] },
         derivedFromEditionId: source?.id ?? null,
       });

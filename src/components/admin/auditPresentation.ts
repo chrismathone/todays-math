@@ -14,6 +14,7 @@ export type AuditDetailRow = {
 const ACTION_LABELS: Record<string, string> = {
   "account.settings_changed": "계정 설정 변경",
   "branch.owner_menus_changed": "지점 사용 메뉴 변경",
+  "branch.textbook_cover_changed": "교재 표지 변경",
   "admin.private_material_view": "관리자 자료 열람 요청",
   "admin.account_view": "관리자 계정 열람",
   "admin.bootstrap": "관리자 계정 설정",

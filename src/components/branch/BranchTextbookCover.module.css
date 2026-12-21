@@ -1,0 +1,252 @@
+/* 지점관리 → 교재 표지(2026-12-21 · Wire B · Hi-fi H3 «자리 조각 — 실제 크기») — 사용 메뉴 탭과 같은 상자 · 바닥 띠 */
+.panel {
+  display: grid;
+  gap: 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.box {
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+  overflow: hidden;
+  min-width: 0;
+}
+.boxHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.boxHead h2 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.link {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--learn-accent);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.link:hover:not(:disabled) {
+  background: var(--learn-soft);
+}
+.body {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+.fieldset {
+  display: grid;
+  gap: 16px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.help {
+  margin: 0;
+  color: var(--learn-muted);
+}
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.fieldHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.fieldHead label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.fieldHead small {
+  font-size: 12px;
+  color: var(--learn-muted);
+}
+.count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--learn-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.countBad {
+  color: var(--learn-danger);
+  font-weight: 700;
+}
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink);
+  font: inherit;
+  font-size: 15px;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--learn-accent);
+  box-shadow: 0 0 0 3px #93c5fd66;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--learn-danger);
+  box-shadow: 0 0 0 3px #b4231822;
+}
+.latin {
+  letter-spacing: 0.04em;
+}
+.use {
+  margin: 0;
+  font-size: 12px;
+  color: var(--learn-muted);
+}
+.bad {
+  margin: 0;
+  font-size: 12px;
+  color: var(--learn-danger);
+  font-weight: 600;
+}
+.info {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 13px;
+}
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--learn-danger);
+  background: var(--learn-danger-bg);
+}
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--learn-done);
+  background: var(--learn-done-bg);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: 8px;
+}
+.summary {
+  margin-right: auto;
+  min-width: 0;
+  font-size: var(--text-caption);
+  color: var(--learn-muted);
+}
+.summary strong {
+  color: var(--learn-ink);
+}
+
+/* 오른쪽 — 찍히는 자리 */
+.slots {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+  background: #fbfcfd;
+  min-width: 0;
+}
+.group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.group h3 {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--learn-track);
+  font-size: 13px;
+  font-weight: 700;
+}
+.group h3 span {
+  font-weight: 600;
+  color: var(--learn-muted);
+}
+.gone {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--learn-warning);
+  background: var(--learn-warning-bg);
+}
+.slot {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+.slot figcaption {
+  font-size: 12px;
+  color: var(--learn-muted);
+}
+/* 조각 창 — 지면 한 장을 실제 크기로 깔고 자리만 보인다(누르는 곳이 아니다 · D-30) */
+.crop {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  max-width: 100%;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 1px 4px #172c4522;
+}
+.cropPage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.cropPage > :global(.tb-paper) {
+  margin: 0;
+  box-shadow: none;
+}
+
+/* 지면 전체 보기 — 공용 지면 띠의 쪽 */
+.stripPage {
+  width: calc(210mm * var(--paper-strip-scale, 1));
+  height: calc(297mm * var(--paper-strip-scale, 1));
+  overflow: hidden;
+  background: #fff;
+}
+.stripPage > div {
+  width: 210mm;
+  height: 297mm;
+  transform: scale(var(--paper-strip-scale, 1));
+  transform-origin: top left;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import TodayMathMark from "@/components/brand/TodayMathMark";
 import BranchAccounts from "@/components/branch/BranchAccounts";
 import BranchMenus from "@/components/branch/BranchMenus";
+import BranchTextbookCover from "@/components/branch/BranchTextbookCover";
 import AdminSignOut from "@/components/admin/AdminSignOut";
 import TeachingView from "@/components/unified/TeachingView";
 import RouteLinkStatus from "@/components/ui/RouteLinkStatus";
@@ -27,12 +28,12 @@ export default async function BranchPage({
     redirect(account.isSuperAdmin ? "/admin" : "/");
   const isOwner = account.branchRole === "owner";
   const requestedTab = (await searchParams)?.tab;
-  // 사용 메뉴는 원장만(원장님 2026-10-19) — 관리자에게는 탭도 없고 주소로 와도 계정 관리로.
+  // 사용 메뉴 · 교재 표지는 원장만(원장님 2026-10-19 · 2026-12-21) — 관리자에게는 탭도 없고 주소로 와도 계정 관리로.
   const tab =
     requestedTab === "classes" || requestedTab === "students"
       ? requestedTab
-      : requestedTab === "menus" && isOwner
-        ? "menus"
+      : (requestedTab === "menus" || requestedTab === "cover") && isOwner
+        ? requestedTab
         : "accounts";
 
   return (
@@ -112,10 +113,20 @@ export default async function BranchPage({
               <RouteLinkStatus />
             </Link>
           )}
+          {isOwner && (
+            <Link
+              href="/branch?tab=cover"
+              aria-current={tab === "cover" ? "page" : undefined}
+            >
+              교재 표지
+              <RouteLinkStatus />
+            </Link>
+          )}
         </nav>
         {tab === "classes" && <TeachingView embedded />}
         {tab === "menus" && <BranchMenus />}
-        {account.branchId && tab !== "menus" && (
+        {tab === "cover" && <BranchTextbookCover />}
+        {account.branchId && tab !== "menus" && tab !== "cover" && (
           <BranchAccounts
             canCreateManagers={account.branchRole === "owner"}
             section={tab}

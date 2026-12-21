@@ -59,6 +59,12 @@ vi.mock("@/components/admin/AdminUserDetail", () => ({
 vi.mock("@/components/unified/TeachingView", () => ({
   default: () => <span>branch-screen</span>,
 }));
+vi.mock("@/components/branch/BranchTextbookCover", () => ({
+  default: () => <span>textbook-cover-screen</span>,
+}));
+vi.mock("@/components/branch/BranchMenus", () => ({
+  default: () => <span>branch-menus-screen</span>,
+}));
 vi.mock("@/components/approval-pending/ApprovalPending", () => ({
   default: () => <span>pending-screen</span>,
 }));
@@ -140,6 +146,54 @@ describe("account page server gates", () => {
       "aria-current",
       "page",
     );
+  });
+  it("교재 표지 탭은 지점 원장만 — 관리자는 주소로 와도 계정 관리", async () => {
+    const branch = {
+      ...adminAccount,
+      isSuperAdmin: false,
+      branchId: "55555555-5555-4555-8555-555555555555",
+    };
+    access.mockResolvedValue({ ...branch, branchRole: "owner" });
+    const owner = render(
+      await BranchPage({ searchParams: Promise.resolve({ tab: "cover" }) }),
+    );
+    const ownerTabs = within(
+      screen.getByRole("navigation", { name: "지점관리 세부 메뉴" }),
+    );
+    expect(
+      ownerTabs.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/branch?tab=classes",
+      "/branch?tab=students",
+      "/branch?tab=accounts",
+      "/branch?tab=menus",
+      "/branch?tab=cover",
+    ]);
+    expect(ownerTabs.getByRole("link", { name: "교재 표지" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByText("textbook-cover-screen")).toBeInTheDocument();
+    // 계정 관리 화면은 같이 그리지 않는다
+    expect(
+      screen.queryByRole("heading", { name: "직원 계정 발급" }),
+    ).not.toBeInTheDocument();
+    owner.unmount();
+
+    access.mockResolvedValue({ ...branch, branchRole: "manager" });
+    render(
+      await BranchPage({ searchParams: Promise.resolve({ tab: "cover" }) }),
+    );
+    expect(screen.queryByText("textbook-cover-screen")).not.toBeInTheDocument();
+    const managerTabs = within(
+      screen.getByRole("navigation", { name: "지점관리 세부 메뉴" }),
+    );
+    expect(
+      managerTabs.queryByRole("link", { name: "교재 표지" }),
+    ).not.toBeInTheDocument();
+    expect(
+      managerTabs.getByRole("link", { name: "계정 관리" }),
+    ).toHaveAttribute("aria-current", "page");
   });
   it("opens class management within the branch tabs", async () => {
     access.mockResolvedValue({

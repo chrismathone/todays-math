@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { newRequestId } from "@/lib/textbook/client";
+import type { TextbookAcademyConfig } from "@/contracts/textbookAcademy.contract";
 import type { QuickCreateApi } from "@/lib/textbook/quickCreateClient";
 import {
   RECOMMENDED_QUICK_CREATE_COMPONENTS,
@@ -204,9 +205,24 @@ export function AutoCreatePanel({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
+  const [academy, setAcademy] = useState<TextbookAcademyConfig | null>(null);
   const request = useRef<{ plan: string; id: string } | null>(null);
   const schoolLevel = gradeLabel.startsWith("초") ? "elementary" : "middle";
   const grade = Number(gradeLabel.slice(1));
+
+  // 표지 학원 이름 — 지점관리 «교재 표지»의 값(만들 때 판본에 얼린다). 못 읽으면 안내 줄을 비운다.
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .academy?.()
+      .then((next) => {
+        if (!cancelled) setAcademy(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [api]);
 
   useEffect(() => {
     let cancelled = false;
@@ -563,6 +579,15 @@ export function AutoCreatePanel({
             })}
           </div>
         </div>
+        {academy ? (
+          <p className={styles.academyNote}>
+            표지 학원 이름:{" "}
+            {academy.latin
+              ? `${academy.name} · ${academy.latin}`
+              : academy.name}
+            (지점관리에서 바꿈)
+          </p>
+        ) : null}
         {selected.length > 0 && problemComponents > 0 ? (
           <div
             id="quick-create-availability"

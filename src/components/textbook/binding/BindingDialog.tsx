@@ -39,6 +39,7 @@ import {
   spineWidthMm,
   spreadGeometry,
 } from "@/lib/textbook/binding/geometry";
+import { textbookAcademyOf } from "@/lib/textbook/academy";
 import { BINDING_PAPERS, BINDING_SPEC } from "@/lib/textbook/binding/spec";
 import {
   BINDING_EDITION_LABEL,
@@ -123,9 +124,12 @@ function Scaled({
 function MiniSpine({
   style,
   edition,
+  academyName,
 }: {
   style: BindingSpineStyle;
   edition: BindingEdition;
+  /** 그 판본의 학원 이름 — 막대 길이가 글 길이를 따른다 */
+  academyName: string;
 }) {
   const k = 0.17;
   const S = 30;
@@ -156,6 +160,7 @@ function MiniSpine({
       grade: 2,
       semester: 1,
       volume: 2,
+      academy: undefined,
     },
     edition,
   );
@@ -182,7 +187,7 @@ function MiniSpine({
         {gap(10)}
         {bar(title, t, "#f7f5e9")}
         <i className={s.grow} />
-        {bar("인재원 수학", sub, "#dceac0")}
+        {bar(academyName, sub, "#dceac0")}
         {gap(16)}
       </>
     );
@@ -200,7 +205,7 @@ function MiniSpine({
     body = (
       <>
         {gap(16)}
-        {bar("인재원 수학", sub, "#d6ed75")}
+        {bar(academyName, sub, "#d6ed75")}
         {gap(9)}
         {bar(title, t, "#f7f5e9")}
         {gap(7)}
@@ -226,7 +231,7 @@ function MiniSpine({
         {gap(10)}
         {bar(title, t, "#f7f5e9")}
         <i className={s.grow} />
-        {bar("인재원 수학", sub, "#dceac0")}
+        {bar(academyName, sub, "#dceac0")}
         {gap(16)}
       </>
     );
@@ -375,6 +380,7 @@ export function BindingDialog({
   onClose,
   returnFocus,
 }: BindingDialogProps) {
+  const academyName = textbookAcademyOf(cover).name;
   const [settings, setSettings] = useState(() => storedSettings(editionId));
   const [view, setView] = useState<BindingEdition>(
     editions[0]?.edition ?? "student",
@@ -637,8 +643,16 @@ export function BindingDialog({
               onClick={() => update((now) => ({ ...now, style }))}
             >
               <span className={s.swth}>
-                <MiniSpine style={style} edition="student" />
-                <MiniSpine style={style} edition="teacher" />
+                <MiniSpine
+                  style={style}
+                  edition="student"
+                  academyName={academyName}
+                />
+                <MiniSpine
+                  style={style}
+                  edition="teacher"
+                  academyName={academyName}
+                />
               </span>
               <span className={s.swtx}>
                 <b>{STYLE_TEXT[style].name}</b>

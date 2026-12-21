@@ -62,6 +62,7 @@ import { renderRecallHtml } from "./blocks/recall";
 import { TEXTBOOK_SOLUTIONS_CSS } from "./solutionsCss";
 import { imageHtml, type RenderResources } from "./blocks/shared";
 import { textbookThemeAttributes, TEXTBOOK_THEME_CSS } from "./theme";
+import { academyMarkStyle, textbookAcademyOf } from "../academy";
 
 export type { RenderResources } from "./blocks/shared";
 /**
@@ -194,6 +195,7 @@ export function renderPageHtml(
   if (page.kind === "cover") {
     return renderCoverHtml(page, model, resources);
   }
+  const academy = textbookAcademyOf(model.config);
   const blocks = new Map(
     model.sections.flatMap((s) => s.blocks).map((b) => [b.id, b]),
   );
@@ -441,7 +443,22 @@ export function renderPageHtml(
   const sourceTone = section?.blocks.find(
     (block) => block.semantic?.source?.tone,
   )?.semantic?.source?.tone;
-  return `<article class="tb-paper${recovered ? " tb-recovered" : ""} tb-stage-${stage} tb-page-${page.physicalPageIndex % 2 === 0 ? "even" : "odd"}" data-editorial-stage="${stage}" data-textbook-page="${page.physicalPageIndex}" data-section-key="${esc(page.sectionKey)}" data-template-key="${esc(section?.templateKey ?? "")}"${sourceTone ? ` data-source-tone="${sourceTone}"` : ""}${textbookThemeAttributes(model.config.theme)}><header class="tb-header" style="left:${left}mm;right:${right}mm"><span class="tb-running-brand"><i aria-hidden="true"></i>인재원 수학</span><span class="tb-running-context">${running}</span></header><aside class="tb-edge-tab" aria-label="현재 학습 단계">${esc(model.variant === "answers" ? "정답과 해설" : stageLabel)}</aside>${backdrop}${content}${sourceFooterHtml}${continueNote}<footer class="tb-footer" style="left:${left}mm;right:${right}mm"><strong>${esc(footerNumber)}</strong><span>${esc(recovered ? page.unitTitle : EDITORIAL_STAGES[stage].label)}</span><span class="tb-footer-brand">INJAEWON<i aria-hidden="true"></i></span></footer></article>`;
+  return `<article class="tb-paper${recovered ? " tb-recovered" : ""} tb-stage-${stage} tb-page-${page.physicalPageIndex % 2 === 0 ? "even" : "odd"}" data-editorial-stage="${stage}" data-textbook-page="${page.physicalPageIndex}" data-section-key="${esc(page.sectionKey)}" data-template-key="${esc(section?.templateKey ?? "")}"${sourceTone ? ` data-source-tone="${sourceTone}"` : ""}${pageRootAttributes(model.config)}><header class="tb-header" style="left:${left}mm;right:${right}mm"><span class="tb-running-brand"><i aria-hidden="true"></i>${esc(academy.name)}</span><span class="tb-running-context">${running}</span></header><aside class="tb-edge-tab" aria-label="현재 학습 단계">${esc(model.variant === "answers" ? "정답과 해설" : stageLabel)}</aside>${backdrop}${content}${sourceFooterHtml}${continueNote}<footer class="tb-footer" style="left:${left}mm;right:${right}mm"><strong>${esc(footerNumber)}</strong><span>${esc(recovered ? page.unitTitle : EDITORIAL_STAGES[stage].label)}</span><span class="tb-footer-brand">${esc(academy.latin ?? "")}<i aria-hidden="true"></i></span></footer></article>`;
+}
+
+/**
+ * 쪽 뿌리의 속성 — 지면 색(테마)과 학원 이름 워터마크 변수를 한 style 에 싣는다.
+ * 둘 다 기본값이면 빈 글(지금 지면과 같은 바이트).
+ */
+function pageRootAttributes(config: TextbookRenderModel["config"]): string {
+  const theme = textbookThemeAttributes(config.theme);
+  const mark = academyMarkStyle(textbookAcademyOf(config));
+  if (!mark) return theme;
+  const css = esc(mark);
+  const styled = / style="([^"]*)"$/.exec(theme);
+  return styled
+    ? `${theme.slice(0, styled.index)} style="${styled[1]};${css}"`
+    : `${theme} style="${css}"`;
 }
 
 export function measurementHtml(

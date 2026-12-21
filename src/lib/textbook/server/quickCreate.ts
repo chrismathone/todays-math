@@ -37,6 +37,8 @@ import {
 } from "./books";
 import { TEXTBOOK_BANK_ROW_SQL } from "./bankSource";
 import { linkEditionAssets, putAsset } from "./blobs";
+import { actorTextbookAcademy } from "./academy";
+import { academyConfigEntry } from "../academy";
 import type { OutlineUnitMeta } from "./editions";
 import { TextbookError, conflict, invalid } from "./errors";
 import {
@@ -239,6 +241,8 @@ export async function createQuickTextbook(
           editionId = randomUUID();
         const title =
           input.title ?? `${gradeLabel(scope)} ${input.semester}학기 자동 교재`;
+        // 지면의 학원 이름 — 지금 지점의 값을 판본에 얼린다(기본 이름이면 적지 않는다)
+        const academy = await actorTextbookAcademy(tx, actor);
         const config: TextbookConfig = textbookConfigSchema.parse({
           bookId,
           schoolLevel: scope.schoolLevel,
@@ -271,6 +275,7 @@ export async function createQuickTextbook(
           videoPolicy: "optional",
           studentSolutionPolicy: "never",
           ...(input.theme ? { theme: input.theme } : {}),
+          ...academyConfigEntry(academy),
           ...(input.insertLectureQr ? { insertLectureQr: true } : {}),
         });
         await tx.execute(

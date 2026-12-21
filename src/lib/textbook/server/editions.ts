@@ -17,6 +17,7 @@ import {
   requireOwnedDraft,
   requireReadableEdition,
 } from "../access";
+import { withAcademy } from "./academy";
 import { bookSummary } from "./books";
 import { invalid, issue, revisionMismatch } from "./errors";
 import {
@@ -157,10 +158,15 @@ export async function saveStructure(
 
       // 개념 강의 참조 — **새로 더한 것만** 확인한다. 전부터 있던 참조(그사이 강의가 내려갔을 수 있다)가
       // 관계없는 목차 저장을 막지 않게. 남은 것은 발행 사전 검사가 전부 본다
-      const [stored] = await tx.query<{ outline: StoredOutline }>(
-        `SELECT "outline" FROM "textbook_edition" WHERE "id" = $1::uuid`,
+      const [stored] = await tx.query<{
+        outline: StoredOutline;
+        config: TextbookConfig;
+      }>(
+        `SELECT "outline", "config" FROM "textbook_edition" WHERE "id" = $1::uuid`,
         [editionId],
       );
+      // 학원 이름은 초안을 만든 때 얼린 값 그대로 — 편집기가 보낸 값으로 바꾸지 않는다
+      const config = withAcademy(input.config, stored?.config.academy);
       // 편집기의 목차에는 누락 검사에 쓰는 강의 기대값을 고칠 권한이 없다.
       const plans = new Map(
         (stored?.outline.units ?? []).flatMap((unit) =>
@@ -259,7 +265,7 @@ export async function saveStructure(
         `UPDATE "textbook_edition" SET "config" = $2::jsonb, "outline" = $3::jsonb,
                 "structure_revision" = "structure_revision" + 1, "revision" = "revision" + 1, "updated_at" = ${SQL_NOW}
           WHERE "id" = $1::uuid AND "status" = 'draft'`,
-        [editionId, JSON.stringify(input.config), JSON.stringify(outline)],
+        [editionId, JSON.stringify(config), JSON.stringify(outline)],
       );
       // 목록이 보여 주는 권 · 학기는 지금 초안의 설정을 따른다(목록 제목은 따로다)
       await tx.execute(

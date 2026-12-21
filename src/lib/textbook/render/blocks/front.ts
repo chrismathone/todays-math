@@ -1,3 +1,4 @@
+import { academyLatinLine, textbookAcademyOf } from "../../academy";
 import type { TextbookPage } from "../../layout/paginate";
 import {
   EDITORIAL_STAGES,
@@ -105,7 +106,7 @@ export type CoverRenderModel = Pick<
 > & {
   config: Pick<
     TextbookRenderModel["config"],
-    "schoolLevel" | "displayCode" | "grade" | "semester" | "volume"
+    "schoolLevel" | "displayCode" | "grade" | "semester" | "volume" | "academy"
   >;
 };
 
@@ -134,5 +135,9 @@ export function renderCoverHtml(
       : model.variant === "answers"
         ? '<p class="tb-cover-edition">정답과 해설</p>'
         : "";
-  return `<article class="tb-paper tb-cover" data-textbook-page="${page.physicalPageIndex}" style="--tb-cover-title-size:${titleSize}pt;--tb-cover-code-size:${codeSize}pt"><div class="tb-cover-top">INJAEWON MATHEMATICS<span>${school}</span></div><div class="tb-cover-title"><p>인재원 수학</p><h1>${esc(model.title)}</h1><div class="tb-cover-code">${esc(model.config.displayCode)}</div><p class="tb-cover-sub">${model.config.grade}학년 · ${model.config.semester}학기 · ${model.config.volume}권</p>${edition}</div><figure class="tb-cover-art">${editorialImage(resources, "cover.png", "종이와 유리 재질의 수학 조형 정원")}</figure><div class="tb-cover-equations"><span>개념 · 유형 · 설명</span><i aria-hidden="true"></i><span>${esc(model.config.displayCode)}</span></div><div class="tb-cover-bottom"><span>개념을 읽고, 풀이를 설명하다</span><b>INJAEWON</b></div></article>`;
+  const academy = textbookAcademyOf(model.config);
+  const latinLine = academyLatinLine(academy);
+  // 영문이 없으면 빈 자리표 — 학교급 글은 오른쪽에, 줄 높이는 그대로
+  const top = latinLine ? esc(latinLine) : '<i aria-hidden="true">&nbsp;</i>';
+  return `<article class="tb-paper tb-cover" data-textbook-page="${page.physicalPageIndex}" style="--tb-cover-title-size:${titleSize}pt;--tb-cover-code-size:${codeSize}pt"><div class="tb-cover-top">${top}<span>${school}</span></div><div class="tb-cover-title"><p>${esc(academy.name)}</p><h1>${esc(model.title)}</h1><div class="tb-cover-code">${esc(model.config.displayCode)}</div><p class="tb-cover-sub">${model.config.grade}학년 · ${model.config.semester}학기 · ${model.config.volume}권</p>${edition}</div><figure class="tb-cover-art">${editorialImage(resources, "cover.png", "종이와 유리 재질의 수학 조형 정원")}</figure><div class="tb-cover-equations"><span>개념 · 유형 · 설명</span><i aria-hidden="true"></i><span>${esc(model.config.displayCode)}</span></div><div class="tb-cover-bottom"><span>개념을 읽고, 풀이를 설명하다</span><b>${esc(academy.latin ?? "")}</b></div></article>`;
 }

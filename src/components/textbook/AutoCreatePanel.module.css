@@ -321,6 +321,12 @@ button.barButton {
   font-size: 12px;
   font-weight: 500;
 }
+/* 표지 학원 이름 안내 한 줄(2026-12-21) — 형태 줄과 같은 글씨 */
+.academyNote {
+  margin: 0;
+  font-size: 13px;
+  color: var(--learn-muted);
+}
 .formatRow {
   display: flex;
   flex-direction: column;

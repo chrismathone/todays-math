@@ -1,5 +1,6 @@
 import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
 import { studentPageMapFromPages, type TextbookPage } from "../layout/paginate";
+import { academyLatinLine, textbookAcademyOf } from "../academy";
 import { ACTIVITY_LABELS } from "../activities";
 import { createTextbookRenderModel, type RenderBlock } from "./model";
 import {
@@ -491,11 +492,21 @@ function takeColumns(
 
 /** 정답과 해설 별책의 앞표지 — 별책 PDF 와 표지 펼침(`binding/spread.ts`)이 같이 쓴다 */
 export function renderSolutionsCoverHtml(
-  config: Pick<TextbookExchange["config"], "displayCode" | "title" | "volume">,
+  config: Pick<
+    TextbookExchange["config"],
+    "displayCode" | "title" | "volume" | "academy"
+  >,
   resources: RenderResources,
 ): string {
+  const academy = textbookAcademyOf(config);
+  const latinLine = academyLatinLine(academy);
   return (
-    '<article class="tb-paper tb-cover tb-solutions-cover" data-textbook-page="1"><div class="tb-cover-top">INJAEWON MATHEMATICS</div><div class="tb-cover-title"><p>인재원 수학</p><h1>정답과 해설</h1><div class="tb-cover-code">' +
+    '<article class="tb-paper tb-cover tb-solutions-cover" data-textbook-page="1"><div class="tb-cover-top">' +
+    // 영문이 없으면 줄 높이만 남긴다(맨 위 금은 그대로)
+    (latinLine ? esc(latinLine) : "&nbsp;") +
+    '</div><div class="tb-cover-title"><p>' +
+    esc(academy.name) +
+    '</p><h1>정답과 해설</h1><div class="tb-cover-code">' +
     esc(config.displayCode) +
     '</div><p class="tb-cover-sub">' +
     esc(config.title) +
@@ -503,7 +514,10 @@ export function renderSolutionsCoverHtml(
     config.volume +
     '권</p></div><figure class="tb-cover-art">' +
     editorialImage(resources, "cover.png", "수학 조형물") +
-    '</figure><div class="tb-cover-bottom"><b>INJAEWON</b></div></article>'
+    '</figure><div class="tb-cover-bottom"><b>' +
+    // 영문이 없으면 줄 높이만 남긴다(맨 아래 금이 올라가지 않게 — 이 줄에는 다른 글이 없다)
+    (academy.latin ? esc(academy.latin) : "&nbsp;") +
+    "</b></div></article>"
   );
 }
 
@@ -515,6 +529,7 @@ export function paginateSolutions(
 ): SolutionsSheet[] {
   const sheets: SolutionsSheet[] = [];
   const config = exchange.config;
+  const academy = textbookAcademyOf(config);
   const height = (key: string) => {
     const measured = measurements.get(key);
     if (!measured || measured.overflow)
@@ -555,14 +570,18 @@ export function paginateSolutions(
         parity +
         '" data-textbook-page="' +
         physical +
-        '"><header class="tb-header"><strong class="tb-running-brand"><i></i>인재원 수학</strong><span>' +
+        '"><header class="tb-header"><strong class="tb-running-brand"><i></i>' +
+        esc(academy.name) +
+        "</strong><span>" +
         esc(config.displayCode) +
         ' · 정답과 해설</span></header><aside class="tb-edge-tab">정답과 해설</aside><main class="tb-solutions-content">' +
         heading(unit, title) +
         body +
         '</main><footer class="tb-footer"><strong>' +
         printed +
-        '</strong><span>정답과 해설</span><span class="tb-footer-brand">INJAEWON<i></i></span></footer></article>',
+        '</strong><span>정답과 해설</span><span class="tb-footer-brand">' +
+        esc(academy.latin ?? "") +
+        "<i></i></span></footer></article>",
     });
   }
   if (!book.tables.length)
