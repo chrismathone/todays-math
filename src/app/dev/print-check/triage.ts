@@ -1438,6 +1438,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "`test_elem_textbook_fit.py`와 `textbookFigureOversizeEngine.test.ts`로 그림 폭과 라벨 배치를 검사했다. 묶음별 폭과 앞뒤 시안 검수는 `docs/planning/tracks/reports/textbook-figure-oversize-20261217.md`에 있다. 종이에서는 띠 아래 표식과 조각이 짝지어지고 각도기 양끝 눈금과 장면의 치수가 읽히는지 본다.",
     hold: "학습지는 적재본 갱신 후, 교재는 갱신과 칸 판 배선 후 실제 출력본으로 확인한다.",
   },
+  "textbook-binding-spread-20261221": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "제본한 책의 책등이 접는 선 사이에 들고 가장자리에 흰 줄이 없다",
+    prep: "스위치를 켠 계정의 발행 교재에서 «제본소 파일» 학생용 묶음을 받아 제본(표지 펼침은 A3 이상)",
+    how: "코드로 끝낸 것: `textbookBindingGeometry.test.ts` 가 책등 공식 · 펼침 치수(210 + 책등 + 210 + 6 × 303)를, `textbookBindingSpread.test.ts` 가 꼴 넷의 차례 · 교사용 «· 교사용» · 5mm 미만 글자 없음 · 뒷표지 켠 항목만을, `textbookBindingVerticalText.test.ts` 가 세운 글 숫자 묶음(1자 한 칸 · 2 ~ 3자 줄인 한 칸 · 4자 이상 눕힘 · 빈칸 0.3em)을 잰다. `textbookBindingSpread.integration.test.ts` 가 실제 Chromium PDF 의 쪽 수 · 쪽 크기 · 글꼴(Noto Sans KR 만 · 이름 없는 Type3 없음)을 본다. 종이에만 남는 것: 실제 종이 두께가 어림값(80g 0.10mm)과 맞아 책등이 접는 선에 드는가 · 재단 여백 3mm 로 흰 줄이 안 남는가 · 유광 코팅 위 글자가 읽히는가.",
+    hold: "제본소 · 표지 종이(미색 · 백색 모조지 + 유광 코팅)로 실제 책을 한 권 만들어야 보인다 — 원장님 실물 검수.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

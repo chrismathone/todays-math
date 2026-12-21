@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>교재 책등 · «제본소 파일» 창 — Hi-fi 다섯 안 (2026-12-21)</title>
+<style>
+@font-face{font-family:"PretendardMock";src:url("../../../public/fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"TbPaper";src:url("../../../public/textbook/editorial/fonts/NotoSansKR-400.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"TbPaper";src:url("../../../public/textbook/editorial/fonts/NotoSansKR-700.ttf") format("truetype");font-weight:700}
+/*
+ * 값의 출처(제품 CSS)
+ *  색        src/app/globals.css :root --learn-*(수학 기준색 #3B82F6 · hover #2563EB — DESIGN.md 표의 #3159DF 는 옛 값)
+ *  옆 메뉴   src/components/unified/Workroom.module.css .sidebar(240px · #14243D) — 앞 시안 textbook-detail-edit-hifi-20261210.html 과 같은 틀
+ *  교재 화면 src/components/textbook/textbook.module.css .button · .primary(44px · 8px · #B8C4D6) · .simpleHead · .stack
+ *  창        src/components/picker-dialog/picker-dialog.module.css(기본 880 · 넓은 1200 · 높이 최대 min(850, 100dvh-48) · 모서리 14 · 머리 16/20 · 바탕 #10213FB3 · 바닥 12px 글)
+ *  지면 띠   src/components/paper-strip/paper-strip.module.css(.frame #EDF0F6 · 10px · .desk 16px · 쪽 사이 24px · 확대 창 1080px)
+ *  표지      src/lib/textbook/render/blocks/front.ts renderCoverHtml · editorialCss.ts:66-76(#073F3B · 연두 #D6ED75 · Noto Sans KR) · 그림 public/textbook/editorial/cover.png
+ *  정답 표지 src/lib/textbook/render/solutions.ts:517-526
+ */
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3b82f6; --accent-hover:#2563eb;
+  --bg:#f4f6fa; --surface:#fff; --nav:#14243d; --soft:#eff6ff; --soft-hover:#dbeafe; --line:#bfdbfe; --wash:#f5f9ff;
+  --neutral:#edf0f6; --track:#dde3ec; --control:#b8c4d6; --focus:#93c5fd;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --cv:#073f3b; --cv-lime:#d6ed75; --cv-ink:#f7f5e9; --cv-soft:#dceac0; --cv-rule:#5b8066; --brick:#8a3b12;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{width:1440px;background:#e3e7ee;color:var(--ink);font:14px/1.5 "PretendardMock","Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ───────── 문서(시안 설명) ───────── */
+.doc{padding:36px 40px 8px}
+.doc>h1{font-size:26px;margin:0 0 8px}
+.doc>p{margin:4px 0;color:var(--muted);max-width:1340px}
+.doc>p b{color:var(--ink)}
+.card{background:#fff;border:1px solid var(--track);border-radius:12px;padding:18px 22px;min-width:0}
+.card h2{font-size:18px;margin:0 0 10px}
+.card h3{font-size:15px;margin:14px 0 6px}
+.card p{margin:4px 0}
+.card ul,.card ol{margin:4px 0;padding-left:20px}
+.card li{margin:3px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:20px 0}
+.full{margin:0 0 20px}
+table.plain{border-collapse:collapse;width:100%;font-size:13px}
+table.plain th,table.plain td{border-bottom:1px solid var(--track);padding:7px 10px;text-align:left;vertical-align:top}
+table.plain thead th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+table.plain tbody th{white-space:nowrap;font-weight:700}
+table.plain td.num,table.plain th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rec td,tr.rec th{background:var(--wash)}
+code{font-size:12px;background:var(--neutral);border-radius:4px;padding:0 4px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.recmark{display:inline-flex;align-items:center;border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;background:var(--accent);color:#fff;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.formula{font-size:16px;font-weight:700;background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.formula small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.optsec{padding:44px 40px 12px}
+.optsec .oh{display:flex;align-items:center;gap:12px}
+.optsec .tag{background:var(--nav);color:#fff;border-radius:8px;padding:2px 12px;font-weight:700;font-size:15px}
+.optsec h2{font-size:22px;margin:0}
+.optsec>p{margin:6px 0;color:var(--muted);max-width:1340px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0;max-width:1360px}
+.pc>div{background:#fff;border:1px solid var(--track);border-radius:10px;padding:8px 12px;font-size:13px}
+.pc b{display:inline-block;margin-right:6px}
+.pc .good{color:var(--done)} .pc .bad{color:var(--danger)}
+.scene{width:1440px;margin:0 0 28px}
+.scene>.cap{display:flex;align-items:baseline;gap:12px;width:1440px;padding:14px 40px 12px;background:#fff;border-top:1px solid var(--track)}
+.scene>.cap b{font-size:16px}
+.scene>.cap span{color:var(--muted);font-size:13px}
+
+/* ───────── 화면 틀(1440 × 900) ───────── */
+.scr{position:relative;width:1440px;height:900px;overflow:hidden;background:var(--bg)}
+.side{position:absolute;inset:0 auto 0 0;width:240px;padding:18px;background:#14243d;color:#c5d0e4;border-right:1px solid #172e4f;display:flex;flex-direction:column}
+.side .sh{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 8px;color:#fff;font-weight:700;font-size:15px}
+.side .mark{width:34px;height:34px;border-radius:9px;border:2px solid #fff;display:grid;place-items:center;font:700 17px/1 Georgia,serif;flex:none}
+.side .sh .chev{color:#8fa3c0;font-size:12px;margin-left:-4px}
+.side nav{display:flex;flex-direction:column;gap:5px;margin-top:16px}
+.side nav .nb{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 12px;border-radius:8px;color:#b9c7dd}
+.side nav .nb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.side nav .nb.on{background:#304362;color:#fff;font-weight:600}
+.side nav .gs{border-top:1px solid #2c3c55;margin:6px 4px}
+.side .foot{margin-top:auto;border-top:1px solid #2c3c55;padding:12px 7px 0;display:flex;align-items:center;gap:10px}
+.side .foot .av{width:30px;height:30px;border-radius:50%;background:#304362;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.side .foot strong{display:block;font-size:12px;color:#d2def1}
+.side .foot small{display:block;font-size:12px;color:#8196b7}
+.exmark{position:absolute;left:14px;bottom:66px;z-index:50;font-size:11px;color:#bdcbe3;background:#1d3050;border:1px solid #2b3d5c;border-radius:6px;padding:1px 8px}
+.mainv{position:absolute;top:0;bottom:0;left:240px;right:0;padding:16px 20px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.thead{display:flex;align-items:center;gap:12px;min-height:44px}
+.thead .tm{color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--track);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.shead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.shead h2,.phead h2{margin:0;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative}
+.phead{display:flex;align-items:center;gap:12px}
+.where{margin:0}
+.hint{margin:0;color:var(--muted);font-size:14px}
+.frame{border-radius:10px;background:var(--neutral);overflow:hidden}
+.desk{padding:16px;display:flex;gap:24px;align-items:flex-start}
+.thumbi{display:flex;flex-direction:column;align-items:center;flex:none}
+.thumbi .pg{box-shadow:0 2px 10px #172c4514;background:#fff}
+.pnum{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:10px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pnum strong{color:var(--ink);font-size:16px}
+.gpage{width:126px;height:178px;padding:12px 11px;display:flex;flex-direction:column;gap:6px}
+.gpage i{display:block;height:4px;border-radius:2px;background:var(--track)}
+.gpage i.h{height:9px;width:62%;background:#086c61}
+.gpage i.b{height:30px;background:#edf5f0}
+.gpage i.s{width:55%}
+.newmark{position:absolute;right:-6px;top:-14px;font-size:11px;font-weight:700;color:var(--accent);background:#fff;border:1px dashed var(--accent);border-radius:6px;padding:0 6px;z-index:2}
+
+/* 조작 */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--control);border-radius:8px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.b.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.b.p:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.b.n4{font-weight:400}
+.b.txt{border-color:transparent;background:transparent;color:var(--accent);padding:0 8px}
+.b.focus{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.b:disabled{background:var(--neutral);color:var(--muted);border-color:var(--track);cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden;flex:none;background:#fff;vertical-align:middle}
+.seg button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-right:1px solid var(--control);background:#fff;font-size:14px;font-weight:500;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button small{font-size:12px;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+.seg button[aria-pressed="true"] small{color:var(--accent)}
+.seg.wrap{display:grid;grid-template-columns:1fr 1fr}
+.seg.wrap button{border-bottom:1px solid var(--control);justify-content:center}
+.seg.wrap button:nth-child(2n){border-right:0}
+.seg.wrap button:nth-last-child(-n+2){border-bottom:0}
+.seg.eds button{padding:0 12px}
+.seg.eds button small{font-variant-numeric:tabular-nums}
+/* 글자 방향 아이콘 — 가나를 눕히거나 세운 모양 */
+.dg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:30px;border-radius:3px;background:var(--cv);color:var(--cv-ink);font:700 9.5px/1 "TbPaper",sans-serif;writing-mode:vertical-rl;flex:none}
+.dg.sd{text-orientation:sideways}
+.dg.up{text-orientation:upright;letter-spacing:-.5px}
+/* 켜고 끄기 */
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 2px;border:0;background:none;border-radius:8px;font-size:13px;font-weight:600}
+.tg i{display:inline-block;width:40px;height:24px;border-radius:12px;background:var(--control);position:relative;flex:none}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #172b4d40}
+.tg[aria-checked="true"] i{background:var(--accent)}
+.tg[aria-checked="true"] i::after{left:19px}
+.tg span{color:var(--muted);min-width:14px}
+.tg[aria-checked="true"] span{color:var(--ink)}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0 4px 0 0;font-size:14px;font-weight:500}
+.chk i{width:18px;height:18px;border-radius:4px;border:1.6px solid var(--control);background:#fff;display:grid;place-items:center;flex:none;font-style:normal;font-size:12px;color:#fff;line-height:1}
+.chk[aria-checked="true"] i{background:var(--accent);border-color:var(--accent)}
+.chk[aria-checked="true"] i::before{content:"✓"}
+.flag{display:inline-flex;align-items:center;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.flag.mute{background:var(--neutral);color:var(--muted)}
+.flag.done{background:var(--done-bg);color:var(--done)}
+.warnline{display:flex;gap:8px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border:1px solid #f0d9a8;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45}
+.warnline b{color:var(--warn)}
+.infoline{display:flex;gap:8px;align-items:flex-start;background:var(--neutral);color:var(--muted);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45}
+.infoline b{color:var(--ink);font-weight:600}
+.lbl{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+.lbl small{font-weight:500;font-size:12px;margin-left:6px}
+.fld{display:flex;flex-direction:column;min-width:0}
+
+/* ───────── 창(PickerDialog) ───────── */
+.backdrop{position:absolute;inset:0;background:#10213fb3;z-index:10}
+.backdrop.z2{z-index:30;background:#10213fcc}
+.pdwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;pointer-events:none}
+.pdwrap.z2{z-index:40}
+.pd{pointer-events:auto;display:flex;flex-direction:column;background:#fff;border:1px solid var(--track);border-radius:14px;overflow:hidden;box-shadow:0 18px 60px #14243d26;color:var(--ink)}
+.pd>header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--track);flex:none}
+.pd>header h2{margin:0;font-size:17px;font-weight:700;white-space:nowrap}
+.pd>header .aside{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pd>header .hacts{display:flex;gap:8px;margin-left:auto;flex:none}
+.pd .notice{flex:none;margin:12px 20px 0;padding:10px 14px;border:1px solid #b9dcc8;border-radius:10px;background:var(--done-bg);color:var(--done);font-size:14px;font-weight:600}
+.pd .notice.warn{border-color:#f0d9a8;background:var(--warn-bg);color:var(--warn)}
+.pd .pbody{flex:1;min-height:0;overflow:hidden;padding:16px 20px}
+.pd>footer{flex:none;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 20px;border-top:1px solid var(--track);font-size:12px;color:var(--muted)}
+
+/* 판 표 */
+table.et{border-collapse:collapse;width:100%;font-size:14px}
+table.et th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:0 10px;height:32px;border-bottom:1px solid var(--track);white-space:nowrap}
+table.et td{padding:4px 10px;height:56px;border-bottom:1px solid var(--track);vertical-align:middle;white-space:nowrap}
+table.et.dense td{height:50px;padding:3px 10px}
+table.et tr.off td{color:var(--muted)}
+table.et .num,.num{font-variant-numeric:tabular-nums}
+.mm{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:6px}
+.mm.dim{color:var(--muted);font-weight:600}
+table.et td.c-file{text-align:right}
+table.et th.c-file{text-align:right}
+.gauge{display:inline-flex;align-items:center;gap:10px}
+.gauge .gt{position:relative;width:120px;height:10px;border-radius:5px;background:var(--track);flex:none}
+.gauge .gf{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.gauge .gf.thin{background:#d9a441}
+.gauge .gf.offf{background:var(--control)}
+.gauge .g5{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px solid var(--ink)}
+.gauge .g5::after{content:"5";position:absolute;top:-15px;left:-3px;font-size:10px;color:var(--muted);font-weight:700}
+
+/* 표지 펼침 그림 */
+.sprw{display:flex;flex-direction:column;gap:2px;flex:none}
+.dimtop{position:relative;height:30px}
+.dimtop span{position:absolute;top:6px;height:22px;border-left:1px solid var(--accent);border-right:1px solid var(--accent);display:flex;justify-content:center;font-size:11.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+.dimtop span::after{content:"";position:absolute;left:0;right:0;bottom:5px;border-top:1px solid var(--accent)}
+.dimtop span.sp em{position:absolute;bottom:21px;left:50%;transform:translateX(-50%);font-style:normal;background:#fff;padding:0 4px;white-space:nowrap;font-weight:700}
+.sprrow{display:flex;align-items:stretch;gap:6px}
+.spr{position:relative;background:var(--cv);flex:none;overflow:hidden}
+.pnl{position:absolute}
+.scl{overflow:hidden;position:relative;flex:none}
+.scl-in{transform-origin:0 0;width:max-content}
+.trim{position:absolute;border:1px dashed #ffffffd0;pointer-events:none}
+.fold{position:absolute;width:0;border-left:1px dotted #e9f5b8;display:block}
+.pbadge{position:absolute;font-size:11px;font-weight:700;color:#fff;background:#14243dcc;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.dimright{width:34px;position:relative;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);flex:none}
+.dimright::before{content:"";position:absolute;left:8px;top:0;bottom:0;border-left:1px solid var(--accent)}
+.dimright span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:600;color:var(--accent);writing-mode:vertical-rl;white-space:nowrap}
+.dimbot{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px;white-space:nowrap}
+.dimbot b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{display:inline-block;width:20px;height:12px;background:var(--cv);position:relative}
+.legend i.lt::after{content:"";position:absolute;inset:5px 0 auto;border-top:1px dashed #fff}
+.legend i.lf::after{content:"";position:absolute;left:9px;top:0;bottom:0;border-left:1px dotted #e9f5b8}
+.offwrap{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+/* 표지 · 책등 바탕(1mm = 4px 으로 그리고 줄여 보인다) — 지면 글꼴 Noto Sans KR */
+.cv{width:840px;height:1188px;background:var(--cv);color:var(--cv-ink);display:flex;flex-direction:column;padding:68px 72px 76px;font-family:"TbPaper",sans-serif}
+.cv p{margin:0}
+.cv-top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-size:12.7px;line-height:1.6;letter-spacing:1.9px;border-top:1.4px solid #cce984;padding-top:20px}
+.cv-top span{font-size:11.3px;letter-spacing:1px;color:var(--cv-lime)}
+.cv-title{margin-top:96px}
+.cv-title>p:first-child{font-size:22.6px;color:var(--cv-lime);margin:0 0 20px}
+.cv-title h1{line-height:1.15;letter-spacing:-1.9px;margin:0;color:var(--cv-ink);font-weight:700}
+.cv-code{font-size:63.5px;font-weight:700;line-height:1.25;letter-spacing:-1px;color:var(--cv-lime);margin-top:32px}
+.cv-sub{font-size:14.1px;line-height:1.8;margin-top:28px!important;color:var(--cv-soft)}
+.cv-ed{font-size:10.6px;color:var(--cv-lime);margin-top:8px!important}
+.cv-art{flex:1;min-height:0;max-height:464px;margin:12px -36px;display:flex;align-items:center;justify-content:center}
+.cv-art img{width:100%;height:100%;object-fit:contain;display:block}
+.cv-eq{display:flex;align-items:center;gap:20px;font-size:15.5px;color:var(--cv-soft);line-height:1.6;margin-top:12px}
+.cv-eq i{height:1px;background:var(--cv-rule);flex:1}
+.cv-bot{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-bottom:.8px solid #9fbaaa;padding:20px 0;font-size:12px;line-height:1.6;margin-top:8px}
+.cv-bot b{letter-spacing:1.5px}
+.bk-info{border-top:1px solid var(--cv-rule);padding-top:28px}
+.bk-info .bb{font-size:22.6px;color:var(--cv-lime);font-weight:700;margin:0 0 12px}
+.bk-info .bt{font-size:19.8px;color:var(--cv-ink);font-weight:700;margin:0 0 8px}
+.bk-info .bm{font-size:14.1px;color:var(--cv-soft);line-height:1.8}
+.spb{height:1188px;background:var(--cv);position:relative;overflow:hidden;font-family:"TbPaper",sans-serif}
+.sc{display:flex;flex-direction:column;align-items:center;height:100%}
+.sc>.grow{flex:1;display:block}
+.sband{align-self:stretch;display:flex;align-items:center;justify-content:center;flex:none}
+.sband.col{flex-direction:column;gap:4px}
+.vt{display:block;white-space:nowrap;line-height:1.12;writing-mode:vertical-rl;flex:none}
+.vt.sd{text-orientation:sideways}
+.vt.up{text-orientation:mixed;letter-spacing:.02em}
+.tcy{text-combine-upright:all}
+.vbar{display:block;flex:none;border-radius:999px;opacity:.9}
+.safe{position:absolute;top:0;bottom:0;border-left:2px dotted #d6ed7599;display:block}
+
+/* 책등 크게 · 세 판 · 책장 */
+.sbig{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.sbig .sbt{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sbig .sbt b{color:var(--ink)}
+.sbig .sbs{box-shadow:0 2px 8px #172b4d33}
+.trio{display:flex;gap:18px;align-items:flex-start;justify-content:center}
+.trio .tc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;border:0;background:none;padding:6px 6px 4px;border-radius:10px}
+.trio .tc .tsp{box-shadow:0 2px 8px #172b4d33}
+.trio .tc b{font-size:13px;margin-top:4px;white-space:nowrap}
+.trio .tc span{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.trio .tc[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--wash)}
+.trio .tc[aria-pressed="true"] b{color:var(--accent)}
+.offsp{border:1.5px dashed var(--control);background:repeating-linear-gradient(135deg,#fff 0 5px,#eef1f6 5px 10px)}
+.callout{position:relative;font-size:12px;color:var(--warn);background:var(--warn-bg);border:1px dashed #d9a441;border-radius:8px;padding:6px 9px;line-height:1.4;max-width:150px;white-space:normal}
+
+/* H1 견본 카드 */
+.swc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swcard{display:flex;gap:12px;align-items:flex-start;padding:8px 10px 8px 8px;border:1px solid var(--control);border-radius:8px;background:#fff;text-align:left;min-width:0}
+.swcard .swth{display:flex;gap:6px;justify-content:center;align-items:flex-start;background:var(--neutral);border-radius:6px;padding:7px 9px;flex:none}
+.swcard .swtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.swcard b{font-size:14px;line-height:1.3;margin-top:2px}
+.swcard .swo{font-size:12px;color:var(--muted);line-height:1.4;white-space:normal}
+.flist{display:flex;flex-direction:column}
+.flist .fr{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--track);padding:3px 0}
+.flist .fr:last-child{border-bottom:0}
+.flist .fr .ft{display:flex;flex-direction:column;min-width:0;flex:1}
+.flist .fr .ft b{font-size:14px}
+.flist .fr .ft span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swcard[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--wash)}
+.swcard[aria-checked="true"] b{color:var(--accent)}
+.swcard[aria-checked="true"] .swth{background:#e3ecfb}
+
+/* H2 한 줄 + 바꾸기 · 고르기 창 카드 */
+.oneline{display:flex;align-items:center;gap:12px;min-height:60px;border:1px solid var(--track);border-radius:10px;padding:6px 8px 6px 14px}
+.oneline .k{font-size:13px;color:var(--muted);font-weight:600;width:62px;flex:none}
+.oneline .v{display:flex;flex-direction:column;min-width:0;flex:1}
+.oneline .v b{font-size:15px}
+.oneline .v span{font-size:12px;color:var(--muted);white-space:normal}
+.pkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pkcard{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--control);border-radius:10px;background:#fff;text-align:left}
+.pkcard .ph{display:flex;align-items:center;gap:10px}
+.pkcard .ph b{font-size:15px}
+.pkcard .po{font-size:12px;color:var(--muted);line-height:1.4;min-height:34px;white-space:normal}
+.pkcard .pt{display:flex;gap:16px;justify-content:center;background:var(--neutral);border-radius:8px;padding:12px 0 8px}
+.pkcard .pt .pc1{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.pkcard[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--wash)}
+.pkcard[aria-checked="true"] .pt{background:#e3ecfb}
+.dot{width:18px;height:18px;border-radius:50%;border:1.8px solid var(--control);background:#fff;flex:none}
+[aria-checked="true"] .dot{border-color:var(--accent);box-shadow:inset 0 0 0 4px #fff;background:var(--accent)}
+
+/* H3 견본 띠 · 책장 */
+.swlist{display:flex;flex-direction:column;gap:8px}
+.swline{display:grid;grid-template-columns:18px 1fr;gap:6px 12px;align-items:center;padding:8px 12px 10px;border:1px solid var(--control);border-radius:8px;background:#fff;text-align:left}
+.swline .t{display:flex;align-items:baseline;gap:10px;min-width:0}
+.swline .t b{font-size:14px;white-space:nowrap}
+.swline .t span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swline .fl{grid-column:2;box-shadow:0 1px 3px #172b4d33}
+.swline[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--wash)}
+.swline[aria-checked="true"] .t b{color:var(--accent)}
+.flatw{position:relative;overflow:hidden;flex:none}
+.shelf{display:flex;flex-direction:column;align-items:center}
+.shelf .books{display:flex;align-items:flex-end;gap:2px;padding:0 24px}
+.shelf .bk{position:relative;box-shadow:inset -1px 0 0 #ffffff22,0 1px 2px #0b1f1d55}
+.shelf .bk.ghost{opacity:.55}
+.shelf .board{height:12px;width:100%;background:linear-gradient(#c9d2df,#b3bfcf);border-radius:2px;box-shadow:0 3px 6px #172b4d22}
+.shelf .tags{display:flex;gap:2px;padding:0 24px;align-items:flex-start;margin-top:8px}
+.shelf .tags span{font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;line-height:1.35}
+.shelf .tags span b{display:block;color:var(--ink);font-size:12px}
+
+/* H4 펼친 줄 */
+table.et tr.xp>td{height:auto;padding:0 0 14px;white-space:normal;border-bottom:1px solid var(--track)}
+.xpanel{display:grid;gap:20px;align-items:start;background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.xpanel .set{display:flex;flex-direction:column;gap:12px}
+table.et tr.open>td{border-bottom:0;background:var(--wash)}
+table.et tr.open>td:first-child{border-radius:10px 0 0 0}
+.sum{font-size:13px;color:var(--muted);white-space:nowrap}
+.sum b{color:var(--ink);font-weight:600}
+.rowwarn{margin:0 0 4px}
+
+/* H5 지면 띠 · 확대 창 */
+.pstrip{display:flex;flex-direction:column;gap:8px}
+.pstrip .frame .desk{overflow:hidden}
+.psitem{display:flex;flex-direction:column;align-items:center;flex:none}
+.psitem button{border:0;padding:0;background:none;box-shadow:0 2px 10px #172c4514;border-radius:0}
+.psitem .pnum{font-size:13px;flex-direction:column;align-items:center;gap:0;padding-top:8px}
+.psitem .pnum strong{font-size:14px}
+.swmini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.swmini button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;border:1px solid var(--control);border-radius:8px;background:#fff;text-align:left;min-height:44px}
+.swmini button .r{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.swmini button[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--wash)}
+.swmini button[aria-checked="true"] .r{color:var(--accent)}
+.zd{pointer-events:auto;width:1080px;height:868px;display:flex;flex-direction:column;background:#fff;border:1px solid #cdd8e7;border-radius:14px;overflow:hidden}
+.zd>header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #dbe3ee;flex:none}
+.zd>header h2{margin:0;font-size:15px}
+.zd .zoom{display:flex;align-items:center;gap:8px;font-size:14px}
+.zd .zoom .sel{min-height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid var(--control);border-radius:8px;background:#fff}
+.zd .nav{display:flex;align-items:center;gap:10px;margin-left:auto}
+.zd .nav span{min-width:64px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.zd .zb{min-width:44px;min-height:44px;padding:6px 12px;border:1px solid #cdd8e7;border-radius:7px;background:#fff;color:#305cf0}
+.zd .zb:disabled{color:#a5b0c0;cursor:default}
+.zd .zf{flex:1;min-height:0;background:var(--neutral);display:flex;align-items:center;justify-content:center;padding:16px}
+
+/* 공통 절 — 견본 넷 · 치수 */
+.stygrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stycard{border:1px solid var(--track);border-radius:12px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:8px;min-width:0}
+.stycard h3{margin:0;font-size:16px;display:flex;align-items:baseline;gap:8px}
+.stycard h3 small{font-size:12px;color:var(--muted);font-weight:500}
+.stycard ol{margin:0;padding-left:18px;font-size:13px}
+.stycard .two{display:flex;gap:18px;justify-content:center;background:var(--neutral);border-radius:10px;padding:12px 6px 8px}
+.stycard .grp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stycard .grp>b{font-size:12px;color:var(--ink)}
+.stycard .grp .three{display:flex;gap:10px;align-items:flex-start}
+.stycard .grp .cl{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);white-space:nowrap}
+.dimgrid{display:grid;grid-template-columns:500px minmax(0,1fr);gap:28px;align-items:start}
+
+/* ───────── H1 확정판(2026-12-21) ─────────
+ * 세운 글: Chromium 의 text-combine-upright 는 앞뒤 글에 따라 숫자가 칸 가운데에서 0.1 ~ 0.2em 옆으로 밀렸다
+ * (원장님 지적 «중2 의 2 위치») — 1em 칸을 직접 짜서 가운데 세운다. 제품 src/lib/textbook/binding/verticalText.ts 와 같은 규칙. */
+.vt.upf{text-orientation:upright;letter-spacing:0;line-height:1}
+.ucell{display:inline-flex;writing-mode:horizontal-tb;width:1em;height:1em;line-height:1;justify-content:center;align-items:center;vertical-align:top}
+.ucell>span{display:inline-block;white-space:nowrap}
+.usd{text-orientation:sideways}
+.ugap{display:inline-block;inline-size:.3em;block-size:1px}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;padding-right:6px}
+.bkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.lcol .swcard{padding:6px 10px 6px 6px}
+.lcol .swcard .swth{padding:5px 7px}
+.bkgrid .chk{min-height:40px;font-size:13px;white-space:nowrap}
+.tinw{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tinw label{font-size:12px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.tin{min-height:44px;border:1px solid var(--control);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);background:#fff;width:100%}
+.tin:focus{outline:2px solid var(--focus);outline-offset:1px}
+.bk-intro{font-size:16.9px;line-height:1.75;color:var(--cv-soft);margin-top:112px!important;max-width:560px}
+.bk-row{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;border-top:1px solid var(--cv-rule);padding-top:28px}
+.bk-row .bk-info{border-top:0;padding-top:0;min-width:0}
+.bk-contact{font-size:12.7px;color:var(--cv-soft);margin-top:10px!important;line-height:1.6}
+.bk-code{width:152px;height:88px;background:#fff;flex:none}
+.fixcmp{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.fixcol{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);max-width:120px;text-align:center}
+.fixcol b{color:var(--ink);font-size:13px}
+.fixstrip{position:relative;background:var(--cv);color:var(--cv-ink);width:64px;height:440px;display:flex;justify-content:center;padding-top:14px;font-family:"TbPaper",sans-serif;font-weight:700}
+.fixstrip::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #ff8a7a}
+.fixstrip .vt{font-size:36px}
+.hfsec{padding:0 40px}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>교재 책등 · «제본소 파일» 창 — Hi-fi 다섯 안</h1>
+<p><b>2026-12-21 — H1 을 고르셨다.</b> 짚어 주신 둘(세운 글의 «중2» 숫자 자리 · 뒷표지 항목 켜고 끄기)을 고친 <a href="#H1F"><b>H1 확정판</b></a>을 아래 공통 절 다음에 더했다. 다섯 안은 그대로 둔다.</p>
+<p>앞 단계: Wire 다섯 안 가운데 <b>E안</b>(발행 뒤 내려받기 줄 옆 «제본소 파일» 창)을 고르셨다(2026-12-21). 함께 주신 답 — <b>책등 꼴은 고를 수 있게</b> · <b>글자 방향(눕힌 글 / 세운 글)도 고르고 미리보기</b> · <b>종이 80 · 90 · 100g 셋(기본 80g)</b> · <b>정답과 해설은 책등 기본 꺼짐(켤 수 있음)</b> · <b>판마다 책등 켜고 끄기</b>.</p>
+<p>다섯 안 모두 E 짜임 그대로다 — 발행한 교재의 «제본소 파일» 창, 판마다 한 줄 표, 판별 켜고 끄기, 종이, 두께, «표지 펼침 만들기». 안끼리는 <b>책등 꼴을 고르는 모양 · 미리보기의 모양 · 판별 설정을 한 번에 하나 판마다 하나 · 얇은 판 알림의 모양</b>만 다르다. 창은 공용 «고르기 창»(PickerDialog) 틀이다 — 머리에 [닫기] [표지 펼침 만들기], 바닥에 작은 설명 줄.</p>
+<p>화면은 눌러 볼 수 있다 — 꼴 · 글자 방향 · 종이 · 판 켜고 끄기 · 보기를 누르면 그 화면의 미리보기가 바로 바뀐다. 각 안은 두 장면(처음 연 모습 / 세운 글 등 다른 상태)으로 그렸다.</p>
+<p><b>예시</b> — 교재 «중2 부등식과 연립방정식» · 학원 «○○ 수학» · 권 코드 «M2-1·B» · 쪽수(학생용 · 교사용 212쪽, 정답과 해설 48쪽) · 옆 권 이름은 모두 지어낸 값이다. 두께는 원장님 공식 그대로 계산했다.</p>
+
+<div class="grid2">
+  <div class="card">
+    <h2>원장님께 여쭐 것</h2>
+    <ol>
+      <li><b>어느 안으로 갈까요?</b> 추천은 <b>H1</b> — 까닭은 오른쪽 표 아래.</li>
+      <li><b>책등 꼴의 기본값</b> — 시안은 <b>«판 색 띠»</b>를 처음 골라 두었다(학생용 · 교사용은 두께 · 제목이 같아 책장에서 띠 색으로 가른다). «제목 중심» · «학원 이름 위» · «권 번호 띠» 가운데 다른 것을 기본으로 둘까요? 넷 가운데 빼거나 더할 꼴이 있나요?</li>
+      <li><b>글자 방향의 기본값</b> — 시안은 <b>눕힌 글</b>(책을 꽂으면 고개를 오른쪽으로 기울여 위 → 아래로 읽음 · 11mm 책등에서 제목이 더 크게 들어감). 세운 글을 기본으로 둘까요?</li>
+      <li><b>뒷표지에 넣을 것</b> — 지금 코드에 뒷표지가 없다. 시안은 학원 이름 · 교재 이름 · 권 코드 · 학년 학기 권 · 판 이름을 <b>가정</b>해 그렸다. 더할 것(학원 연락처 · 소개 글 · 바코드 자리)이나 뺄 것이 있나요?</li>
+      <li><b>거래 제본소의 사양표</b>가 있나요? — 종이 한 장 두께(㎛) · 책등 여유(지금 0.5mm) · 재단 여백(지금 3mm) · <b>무선 제본을 받는 가장 얇은 책등</b>(시안은 4mm 미만이면 «제본소에 확인» 알림) · 판마다 본문 PDF 와 표지 펼침 PDF 둘로 받는지.</li>
+      <li><b>표지 종이</b>(평량 · 코팅) — 공식의 «+ 0.5mm»가 여기서 정해진다.</li>
+      <li><b>책등을 끈 판은 무엇을 내보낼까요?</b> 시안은 <b>지금 PDF 그대로</b>(앞표지가 첫 쪽 · 표지 펼침 없음). 중철로 묶을 판이면 «뒷표지 | 앞표지만 붙인 펼침»이 필요할 수 있다.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>다섯 안 한눈에</h2>
+    <table class="plain">
+      <thead><tr><th style="width:40px">안</th><th>책등 꼴 고르기</th><th>미리보기</th><th>판별 설정</th><th>얇은 판 알림</th></tr></thead>
+      <tbody>
+        <tr class="rec"><th>H1<span class="recmark">추천</span></th><td>견본 카드 넷(창에 늘 보임)</td><td>창 오른쪽 큰 표지 펼침 + 책등 크게</td><td>모두 같게 — 판마다는 켜고 끄기만</td><td>두께 칸 표지 + 표 아래 안내 줄</td></tr>
+        <tr><th>H2</th><td>«지금 고른 꼴» 한 줄 + [바꾸기] → 고르기 창</td><td>세 판 책등 나란히(누르면 그 판 펼침)</td><td>종이만 판마다</td><td>책등 그림 옆 점선 말</td></tr>
+        <tr><th>H3</th><td>견본 띠(실제 글자의 눕힌 책등) 넷</td><td>[책장에 꽂은 모습 | 표지 펼침] 바꿔 보기</td><td>모두 같게 + «판마다 따로» 체크</td><td>두께 막대(5mm 눈금)</td></tr>
+        <tr><th>H4</th><td>글 칩 넷(그림 없음)</td><td>판 줄을 펼치면 그 판의 펼침</td><td>판마다 따로(«학생용과 같게» 기본)</td><td>줄에 붙는 경고 띠</td></tr>
+        <tr><th>H5</th><td>작은 라디오 넷</td><td>세 판 펼침을 지면 띠로 · 누르면 확대</td><td>모두 같게</td><td>창 머리의 알림 줄</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px"><b>H1 을 추천하는 까닭</b> — ① 꼴 · 글자 방향 · 종이와 결과(펼침 · 책등 크게)가 창 하나에 함께 있어 누르는 대로 바로 바뀐다 — 두 번째 창이 없다. ② 판마다 다른 것은 원장님 답대로 «켜고 끄기» 하나 — 학생용 · 교사용이 서로 다른 종이로 나가는 실수가 생기지 않는다. ③ 펼침 치수(437.1 × 303mm)와 책등 mm 가 그림 위에 적혀 제본소에 그대로 불러 줄 수 있다. 둘째로는 <b>H5</b> — 다른 지면 미리보기와 같은 지면 띠 · 확대 창을 쓴다(규칙 11). 대신 책등 글자는 확대해야 읽힌다.</p>
+    <p class="small muted">안마다의 장단점은 각 안 머리에 두 줄로 적었다.</p>
+  </div>
+</div>
+
+<div class="card full">
+  <h2>책등 꼴 후보 넷 — 위 → 아래 차례 <span class="muted small" style="font-weight:500">(Wire 의 책등 배치에서 가져옴 · 80g · 학생용 · 교사용 11.1mm, 정답과 해설 2.9mm · 1mm = 1.6px)</span></h2>
+  <p class="small muted" style="margin:0 0 12px">Wire B 의 «세운 글 · 교사용 상자»는 따로 고르는 «글자 방향»이 되었다 — 넷 모두 눕힌 글 · 세운 글로 그릴 수 있다. 정답과 해설은 5mm 보다 얇아 어느 꼴이든 글자 없이 띠 · 색만 남는다.</p>
+  <div class="stygrid" data-slot="stys"></div>
+</div>
+
+<div class="card full">
+  <h2>두께와 표지 펼침 치수 — 실제 계산값</h2>
+  <div class="dimgrid">
+    <div>
+      <div class="formula">책등(mm) = ⌈본문 쪽수 ÷ 2⌉ × 한 장 두께 + 0.5mm<small>한 장 두께(대략) 80g 0.10 · 90g 0.11 · 100g 0.12mm · 소수 첫째 자리에서 반올림 · 펼침 폭 = 210 + 책등 + 210, 재단 여백 3mm 를 둘레에 더해 + 6</small></div>
+      <div data-slot="dimtable"></div>
+      <ul class="small" style="margin-top:10px">
+        <li>책등이 <b>5mm 보다 얇으면 글자를 넣지 않는다</b>(원장님 답 3) — 띠 · 색만.</li>
+        <li><b>4mm 보다 얇으면</b>(3mm 안팎) «무선 제본이 되는지 제본소에 확인하세요» 한 줄 — 4mm 는 시안의 가정(여쭐 것 5).</li>
+        <li>책등 글자는 접는 선에서 1mm 안쪽까지만 둔다(크게 본 책등의 연두 점선).</li>
+        <li>판마다 «제본소 묶음» = 본문 PDF(발행한 PDF 에서 앞표지 쪽만 뺌 · 지면은 그대로) + 표지 펼침 PDF.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="small" style="margin:0 0 6px"><b>학생용 · 80g · 본문 212쪽 · 판 색 띠 · 눕힌 글</b> <span class="muted">— 뒷표지는 가정(여쭐 것 4)</span></p>
+      <div data-slot="dimspread"></div>
+      <div class="legend"><span><i class="lt"></i>재단선(흰 점선 — 잘리는 자리)</span><span><i class="lf"></i>접는 선(연두 점선 — 책등 양쪽)</span><span>바깥 3mm 는 재단 여백 — 색 · 그림을 여기까지 칠한다</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ================= H1 확정판 ================= -->
+<section class="optsec" id="H1F">
+  <div class="oh"><span class="tag">H1 확정판</span><h2>세운 글의 숫자 · 뒷표지 항목 — 원장님 지적 둘을 반영</h2><span class="recmark">확정</span></div>
+  <p>H1 을 고르신 뒤(2026-12-21) 짚어 주신 둘만 고쳤다. 창의 짜임 · 판 표 · 종이 · 글자 방향 · 꼴 견본 카드 넷 · 큰 표지 펼침 · «책등 크게»는 H1 그대로다.</p>
+  <div class="pc"><div><b class="good">① 세운 글의 숫자</b>«중2»의 2 가 글자 칸 가운데에 서지 않았다. 붙어 있는 숫자 · 영문 묶음을 한 칸에 가로로 모아 가운데 세운다 — 두 · 세 자는 폭을 줄여 한 칸에, 네 자 이상은 눕혀 쓴다. 빈칸은 0.3em 로 좁힌다. 미리보기와 PDF 가 같은 함수를 쓴다.</div><div><b class="good">② 뒷표지 항목</b>학원 이름 · 교재 이름 · 권 코드 · 학년 학기 권 · 판 이름 · 학원 연락처 · 교재 소개 글 · 바코드 · QR 자리 — 항목마다 켜고 끄면 오른쪽 펼침이 바로 바뀐다. 처음에는 앞의 다섯만 켠다. 연락처(40자) · 소개 글(80자)은 켜면 입력 칸이 선다. 세 판이 같은 설정을 쓴다.</div></div>
+</section>
+<div class="hfsec"><div class="card full">
+  <h2>세운 글의 숫자 — 고치기 전과 고친 뒤 <span class="muted small" style="font-weight:500">(지면 글꼴 Noto Sans KR 700 · 붉은 점선이 칸 가운데)</span></h2>
+  <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start">
+    <div class="fixcmp" data-slot="fixcmp"></div>
+    <div>
+      <table class="plain">
+        <thead><tr><th>묶음</th><th>예</th><th>세운 글에서</th></tr></thead>
+        <tbody>
+          <tr><th>한 자</th><td>중<b>2</b> · <b>2</b>권 · 가운뎃점 «·»</td><td>한 칸(1em) 가운데에 그대로 세운다</td></tr>
+          <tr><th>두 · 세 자</th><td><b>12</b>권 · 제<b>100</b>회 · <b>A-1</b></td><td>한 칸에 가로로 모으고 폭만 줄여 가운데에 — 높이는 한 글자</td></tr>
+          <tr><th>네 자 이상</th><td><b>M2-1·B</b> · <b>2026</b></td><td>한 칸에 넣으면 읽을 수 없을 만큼 줄어든다 — 묶음째 눕혀 위 → 아래로 쓴다</td></tr>
+          <tr><th>빈칸</th><td>2학년 · 1학기</td><td>0.3em 로 좁힌다(세운 글의 빈칸은 한 글자만큼 벌어진다). 한글과 숫자 사이에는 빈칸을 넣지 않는다</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:8px">묶음 = 붙어 있는 영문 · 숫자 · 기호(<code>- . / · : + % # &amp; ( )</code>). 처음 생각한 CSS <code>text-combine-upright: all</code> 은 Chromium(제품 조판기와 같은 엔진)에서 앞뒤 글에 따라 숫자가 0.1 ~ 0.2em 옆으로 밀려 쓰지 않는다 — 1em 칸을 직접 짠다. 눕힌 글은 바꾸지 않는다.</p>
+    </div>
+  </div>
+</div></div>
+<div class="scene"><div class="cap"><b>확정-1</b><span>처음 연 모습 — 판 색 띠 · 눕힌 글 · 80g · 정답과 해설 책등 꺼짐 · 뒷표지 기본 다섯 켬</span></div><div class="scr" data-scene="hf1"></div></div>
+<div class="scene"><div class="cap"><b>확정-2</b><span>학원 이름 위 · 세운 글 — 뒷표지에 연락처 · 소개 글 · 바코드 · QR 자리를 켜고 글을 넣은 모습(왼쪽은 아래로 내려 본 것)</span></div><div class="scr" data-scene="hf2"></div></div>
+
+<!-- ================= H1 ================= -->
+<section class="optsec" id="H1">
+  <div class="oh"><span class="tag">H1</span><h2>한 창에 다 — 견본 카드 · 큰 표지 펼침</h2><span class="recmark">추천</span></div>
+  <p>넓은 창(1200px). 왼쪽에 판 표 · 종이 · 책등 꼴 견본 카드 넷 · 글자 방향, 오른쪽에 고른 판의 표지 펼침(치수)과 «책등 크게». 판 탭(학생용 · 교사용 · 정답과 해설)을 누르면 그 판을 본다. 판마다 다른 것은 켜고 끄기뿐이다.</p>
+  <div class="pc"><div><b class="good">장점</b>고르는 것과 결과가 한 화면 — 누르는 대로 펼침과 책등이 바뀐다 · 두 번째 창이 없다 · 판마다 종이가 갈려 나가는 실수가 없다 · 만든 뒤 내려받기도 같은 표에서.</div><div><b class="bad">단점</b>창이 넓다 — 좁은 화면에서는 미리보기가 아래로 내려간다 · 견본 카드는 작아 글자는 «책등 크게»에서 읽는다 · 판마다 종이를 달리할 수 없다.</div></div>
+</section>
+<div class="scene"><div class="cap"><b>H1-1</b><span>처음 연 모습 — 판 색 띠 · 눕힌 글 · 80g · 정답과 해설은 책등 꺼짐(기본)</span></div><div class="scr" data-scene="h1a"></div></div>
+<div class="scene"><div class="cap"><b>H1-2</b><span>권 번호 띠 · 세운 글로 바꾸고 «표지 펼침 만들기»를 누른 뒤 — 판마다 «묶음 내려받기»</span></div><div class="scr" data-scene="h1b"></div></div>
+
+<!-- ================= H2 ================= -->
+<section class="optsec" id="H2">
+  <div class="oh"><span class="tag">H2</span><h2>한 줄 + 바꾸기 — 고르기 창 · 세 판 책등 나란히</h2></div>
+  <p>책등 꼴은 «지금 고른 꼴» 한 줄과 [바꾸기] 단추(규칙 11 의 고르기 창). 누르면 고르기 창에서 꼴 넷을 세 판 책등째 크게 견준다. 미리보기는 세 판 책등을 나란히 세우고, 책등을 누르면 그 판의 펼침이 왼쪽에 선다. 종이는 판마다 고른다.</p>
+  <div class="pc"><div><b class="good">장점</b>꼴을 고를 때 학생 · 교사 · 해설 세 판이 어떻게 갈리는지 한 번에 본다 · 창 첫 화면이 차분하다 · 해설만 100g 처럼 판마다 종이를 달리할 수 있다.</div><div><b class="bad">단점</b>꼴을 바꾸려면 창을 하나 더 연다 · 종이 칸이 셋 — 학생용 · 교사용을 서로 다르게 고를 수도 있다 · 펼침 그림이 H1 보다 작다.</div></div>
+</section>
+<div class="scene"><div class="cap"><b>H2-1</b><span>처음 연 모습 — 세 판 책등 나란히 · 학생용 펼침 · 판마다 종이</span></div><div class="scr" data-scene="h2a"></div></div>
+<div class="scene"><div class="cap"><b>H2-2</b><span>글자 방향을 세운 글로 바꾸고 [바꾸기]를 누른 모습 — 고르기 창에서 «학원 이름 위»를 고르는 중</span></div><div class="scr" data-scene="h2b"></div></div>
+
+<!-- ================= H3 ================= -->
+<section class="optsec" id="H3">
+  <div class="oh"><span class="tag">H3</span><h2>견본 띠 — 책장에 꽂은 모습 ↔ 표지 펼침</h2></div>
+  <p>꼴 넷을 눕힌 책등 띠(실제 글자 · 왼쪽이 책의 위)로 늘어놓고 고른다. 오른쪽 보기는 [책장에 꽂은 모습 | 표지 펼침]을 바꿔 본다 — 책장에는 옆 권(1권 · 3권, 예시)을 함께 꽂아 권이 여럿일 때를 본다. 두께는 표 안의 막대로, 5mm 눈금보다 짧으면 노랗다.</p>
+  <div class="pc"><div><b class="good">장점</b>견본이 실제 글자라 이름을 읽지 않고도 고른다 · 꽂았을 때 권 · 판이 갈리는지 바로 본다 · 얇은 판이 막대 길이로 한눈에 보인다.</div><div><b class="bad">단점</b>펼침 치수는 보기를 바꿔야 보인다 · 옆 권 그림은 같은 이름의 교재가 더 있어야 뜻이 있다(없으면 세 판만) · 견본 띠가 세로로 자리를 많이 쓴다.</div></div>
+</section>
+<div class="scene"><div class="cap"><b>H3-1</b><span>처음 연 모습 — 책장에 꽂은 모습 · 판 색 띠 · 눕힌 글</span></div><div class="scr" data-scene="h3a"></div></div>
+<div class="scene"><div class="cap"><b>H3-2</b><span>보기를 «표지 펼침»으로 · 세운 글 · 정답과 해설 책등을 켠 모습 — 4mm 미만 확인 알림</span></div><div class="scr" data-scene="h3b"></div></div>
+
+<!-- ================= H4 ================= -->
+<section class="optsec" id="H4">
+  <div class="oh"><span class="tag">H4</span><h2>판 줄을 펼쳐서 — 판마다 따로</h2></div>
+  <p>표의 판 줄에 [펼치기]가 있다. 펼치면 그 판의 종이 · 꼴 · 글자 방향과 펼침 미리보기 · 책등 크게가 줄 아래에 선다. 교사용 · 정답과 해설은 «학생용과 같게»가 기본이고, 풀면 판마다 따로 고른다. 꼴은 글 칩 넷 — 그림은 미리보기가 맡는다.</p>
+  <div class="pc"><div><b class="good">장점</b>판마다 다르게 해야 할 때(교사용만 세운 글 · 해설만 100g) 가장 자연스럽다 · 접은 줄에도 설정 요약이 한 줄로 보인다.</div><div><b class="bad">단점</b>칸이 가장 많다 · 꼴 견본 그림이 없어 눌러 봐야 안다 · 한 번에 한 판만 펼쳐 세 판을 나란히 견주지 못한다.</div></div>
+</section>
+<div class="scene"><div class="cap"><b>H4-1</b><span>처음 연 모습 — 학생용 줄을 펼침 · 판 색 띠 · 눕힌 글</span></div><div class="scr" data-scene="h4a"></div></div>
+<div class="scene"><div class="cap"><b>H4-2</b><span>교사용 줄을 펼쳐 «학생용과 같게»를 풀고 세운 글로 — 정답과 해설은 켜서 줄에 경고 띠</span></div><div class="scr" data-scene="h4b"></div></div>
+
+<!-- ================= H5 ================= -->
+<section class="optsec" id="H5">
+  <div class="oh"><span class="tag">H5</span><h2>보통 폭 창 — 세 판 펼침을 지면 띠로</h2></div>
+  <p>보통 폭 창(880px). 판 표 · 종이 · 글자 방향 · 꼴(작은 라디오 넷) 아래에 세 판의 표지 펼침을 지면 띠(PaperStrip)로 옆으로 넘겨 보고, 누르면 공용 «지면 확대 보기»로 크게 본다. 얇은 판 알림은 창 머리의 알림 줄(고르기 창의 notice).</p>
+  <div class="pc"><div><b class="good">장점</b>다른 지면 미리보기와 같은 부품 · 같은 손버릇(규칙 11) · 세 판 펼침이 한 띠에 · 확대하면 책등 글자를 실제에 가깝게 본다.</div><div><b class="bad">단점</b>띠의 펼침이 작아 책등 글자는 확대해야 읽힌다 · 창이 세로로 빽빽하다 · 꼴 견본이 작다.</div></div>
+</section>
+<div class="scene"><div class="cap"><b>H5-1</b><span>처음 연 모습 — 세 판 펼침 지면 띠 · 머리에 얇은 판 알림</span></div><div class="scr" data-scene="h5a"></div></div>
+<div class="scene"><div class="cap"><b>H5-2</b><span>세운 글로 바꾸고 학생용 펼침을 누른 모습 — 공용 «지면 확대 보기»</span></div><div class="scr" data-scene="h5b"></div></div>
+<div style="height:40px"></div>
+
+<script>
+/* ───────── 예시 값(지어낸 것) ───────── */
+const BOOK = "중2 부등식과 연립방정식";
+const CODE = "M2-1·B";
+const SUBL = "2학년 · 1학기 · 2권";
+const BRAND = "○○ 수학";
+const BRAND_EN = "○○ MATHEMATICS";
+const IMG = "../../../public/textbook/editorial/cover.png";
+const EDS = ["student", "teacher", "answers"];
+const EDN = {student: "학생용", teacher: "교사용", answers: "정답과 해설"};
+const PAGES = {student: 212, teacher: 212, answers: 48};
+const VOLS = {1: {code: "M2-1·A", title: "중2 수와 식"}, 2: {code: CODE, title: BOOK}, 3: {code: "M2-1·C", title: "중2 일차함수"}};
+const TH = {80: 0.10, 90: 0.11, 100: 0.12};
+const C = {bg: "#073f3b", lime: "#d6ed75", ink: "#f7f5e9", soft: "#dceac0", brick: "#8a3b12"};
+/* 원장님 공식: ⌈쪽 ÷ 2⌉ × 한 장 두께 + 0.5mm */
+const spineMm = (pages, g) => Math.round((Math.ceil(pages / 2) * TH[g] + 0.5) * 10) / 10;
+const f1 = v => v.toFixed(1);
+const STY = {
+  band:  {n: "판 색 띠",     o: ["판 색 띠(권 코드)", "제목", "학원 이름"], w: "Wire D"},
+  title: {n: "제목 중심",    o: ["제목", "권 코드"], w: "Wire E"},
+  brand: {n: "학원 이름 위", o: ["학원 이름", "제목", "학년 · 학기 · 권", "교사용은 아래 벽돌색 띠"], w: "Wire A"},
+  vol:   {n: "권 번호 띠",   o: ["권 번호 띠", "제목", "학원 이름"], w: "Wire C"},
+};
+const STYS = ["band", "title", "brand", "vol"];
+const FOOT = "책등 ≈ 장수 × 한 장 두께(80g 0.10 · 90g 0.11 · 100g 0.12mm) + 0.5mm — 종이 두께는 대략 값입니다. 발행한 PDF의 실제 쪽수로 셉니다. 5mm보다 얇으면 책등에 글자를 넣지 않습니다.";
+
+/* ───────── 옆 메뉴 ───────── */
+const IC = {
+  home:'<path d="M3 9.5 10 4l7 5.5V17H3z"/><path d="M8 17v-4h4v4"/>',
+  doc:'<rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/>',
+  scan:'<path d="M3 7V4h3M14 4h3v3M17 13v3h-3M6 16H3v-3"/><path d="M6 10h8"/>',
+  chart:'<path d="M3 17h14"/><path d="M6 14V9M10 14V5M14 14v-3"/>',
+  folder:'<path d="M2.5 6V15a1.5 1.5 0 0 0 1.5 1.5h12A1.5 1.5 0 0 0 17.5 15V8A1.5 1.5 0 0 0 16 6.5H9.5L8 4.5H4A1.5 1.5 0 0 0 2.5 6z"/>',
+  calc:'<rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 6h6M7 10h.01M10 10h.01M13 10h.01M7 13.5h.01M10 13.5h.01M13 13.5h.01"/>',
+  book:'<path d="M3 4.5A1.5 1.5 0 0 1 4.5 3H9v14H4.5A1.5 1.5 0 0 1 3 15.5z"/><path d="M17 4.5A1.5 1.5 0 0 0 15.5 3H11v14h4.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  board:'<rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 17l3-3.5 3 3.5"/>',
+  users:'<circle cx="7.5" cy="7" r="2.6"/><path d="M2.8 16a4.7 4.7 0 0 1 9.4 0"/><path d="M13 4.6a2.6 2.6 0 0 1 0 5M14.5 11.6a4.7 4.7 0 0 1 2.7 4.4"/>',
+  play:'<circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2 13 10l-4.5 2.8z"/>',
+  blank:'<rect x="3.5" y="3" width="13" height="14" rx="1.5"/><path d="M6.5 7.5h7M6.5 11h3"/>',
+  mem:'<path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16 3.5v3h-3"/>',
+  cards:'<rect x="5" y="4" width="11" height="13" rx="1.5"/><path d="M3 14V5a2 2 0 0 1 2-2"/>',
+};
+const NAV = [["home","오늘의 작업"],["doc","시험지 만들기"],["scan","문제 추출"],["chart","기출분석"],["folder","내 시험지"],null,["calc","연산대장"],["book","교재 제작",1],["board","수업"],["users","학생 관리"],["play","오늘의 개념"],["blank","개념 백지"],["mem","오늘의 기억"],["cards","SRS"]];
+const SIDE = `<aside class="side"><div class="sh"><span class="mark">오</span>오늘의 수학 <span class="chev">▾</span></div><nav>${NAV.map(n=>n?`<div class="nb ${n[2]?"on":""}"><svg viewBox="0 0 20 20">${IC[n[0]]}</svg>${n[1]}</div>`:`<div class="gs"></div>`).join("")}</nav><div class="foot"><span class="av">김</span><span><strong>김원장</strong><small>원장 · 본점</small></span></div></aside><span class="exmark">예시 자료 · 지어낸 이름</span>`;
+
+/* ───────── 표지 · 뒷표지 · 책등(1mm = 4px) ───────── */
+const PT = 1.411; // 1pt 를 1mm = 4px 바탕에서 px 로
+const tcy = s => s.replace(/(\d{1,2})/g, '<span class="tcy">$1</span>');
+function frontHTML(ed) {
+  const ans = ed === "answers";
+  const tsize = ans ? 68 : 40; // front.ts: 7자 이하 68pt · 18자 이하 40pt
+  return `<div class="cv"><div class="cv-top">${BRAND_EN}${ans ? "" : "<span>중등수학</span>"}</div>
+<div class="cv-title"><p>${BRAND}</p><h1 style="font-size:${(tsize * PT).toFixed(1)}px">${ans ? "정답과 해설" : BOOK}</h1>
+<div class="cv-code">${CODE}</div><p class="cv-sub">${ans ? `${BOOK} · 2권` : SUBL}</p>${ed === "teacher" ? `<p class="cv-ed">교사용</p>` : ""}</div>
+<figure class="cv-art"><img src="${IMG}" alt=""></figure>
+${ans ? "" : `<div class="cv-eq"><span>개념 · 유형 · 설명</span><i></i><span>${CODE}</span></div>`}
+<div class="cv-bot">${ans ? "<span></span>" : "<span>개념을 읽고, 풀이를 설명하다</span>"}<b>○○</b></div></div>`;
+}
+function backHTML(ed) {
+  return `<div class="cv"><div class="cv-top">${BRAND_EN}<span></span></div><div style="flex:1"></div>
+<div class="bk-info"><p class="bb">${BRAND}</p><p class="bt">${BOOK}</p><p class="bm">${CODE} · ${SUBL} · ${EDN[ed]}</p></div>
+<div class="cv-bot"><span>개념을 읽고, 풀이를 설명하다</span><b>○○</b></div></div>`;
+}
+/* 책등 한 줄 — sty: band · title · brand · vol / dir: sd(눕힌 글) · up(세운 글) */
+function spine(S, ed, sty, dir, o = {}) {
+  const thin = S < 5, up = dir === "up", mini = !!o.mini;
+  const vol = VOLS[o.vol || 2];
+  const tMm = up ? Math.min(S * 0.52, 6.6) : Math.min(S * 0.46, 7);
+  const sMm = up ? Math.min(S * 0.3, 3.4) : Math.min(S * 0.27, 3.2);
+  const tx = (t, mm, col, wt = 700, raw = false) => {
+    if (mini) {
+      const len = [...t].reduce((a, ch) => a + (ch === " " ? 0.35 : /[\x21-\x7e·]/.test(ch) ? 0.58 : 0.95), 0);
+      return `<i class="vbar" style="width:${(mm * 4 * 0.8).toFixed(1)}px;height:${(len * mm * 4).toFixed(1)}px;background:${col}"></i>`;
+    }
+    const vcls = up ? (o.f ? "upf" : "up") : "sd";
+    const vbody = up ? (o.f ? upHTML(t) : !raw ? tcy(t) : t) : t;
+    return `<span class="vt ${vcls}" style="font-size:${(mm * 4).toFixed(1)}px;color:${col};font-weight:${wt}">${vbody}</span>`;
+  };
+  const gap = mm => `<i style="display:block;height:${mm * 4}px;flex:none"></i>`;
+  const grow = `<i class="grow"></i>`;
+  const title = ed === "answers" ? `${vol.title} 정답과 해설` : vol.title;
+  let h = "";
+  if (sty === "title") {
+    h = thin ? "" : `<div class="sc" style="padding:${18 * 4}px 0">${tx(title, tMm, C.ink)}${ed === "teacher" ? gap(6) + tx("교사용", sMm * 1.15, C.lime) : ""}${grow}${tx(vol.code, sMm, C.soft, 600, true)}</div>`;
+  } else if (sty === "brand") {
+    h = `<div class="sc" style="padding-top:${16 * 4}px">${thin ? "" : tx(BRAND, sMm, C.lime) + gap(9) + tx(title, tMm, C.ink) + gap(7) + tx(SUBL.replace("2권", (o.vol || 2) + "권"), sMm, C.soft, 500)}${grow}${ed === "teacher" ? `<div class="sband" style="height:${42 * 4}px;background:${C.brick}">${thin ? "" : tx("교사용", sMm * 1.15, "#fff")}</div>` : gap(16)}</div>`;
+  } else if (sty === "vol") {
+    const n = o.vol || 2;
+    h = `<div class="sc" style="padding-bottom:${16 * 4}px"><div class="sband col" style="height:${30 * 4}px;background:${C.lime}">${thin ? "" : mini ? `<i class="vbar" style="width:${(S * 2).toFixed(0)}px;height:${(S * 2.2).toFixed(0)}px;background:${C.bg}"></i>` : `<b style="font-family:TbPaper;font-size:${(Math.min(S * 0.6, 8.5) * 4).toFixed(1)}px;color:${C.bg};line-height:1">${n}</b><span style="font-size:${(sMm * 0.95 * 4).toFixed(1)}px;color:${C.bg};font-weight:700;line-height:1.2">권</span>`}</div>${thin ? "" : gap(10) + tx(title, tMm, C.ink) + (ed === "teacher" ? gap(6) + tx("교사용", sMm * 1.15, C.lime) : "") + grow + tx(BRAND, sMm, C.soft, 600)}</div>`;
+  } else {
+    const b = {student: [C.lime, C.bg, vol.code, true], teacher: [C.brick, "#fff", "교사용 " + vol.code, true], answers: [C.soft, C.bg, vol.code, true]}[ed];
+    h = `<div class="sc" style="padding-bottom:${16 * 4}px"><div class="sband" style="height:${42 * 4}px;background:${b[0]}">${thin ? "" : tx(b[2], sMm * 1.15, b[1], 700, b[3])}</div>${thin ? "" : gap(10) + tx(title, tMm, C.ink) + grow + tx(BRAND, sMm, C.soft, 600)}</div>`;
+  }
+  const safe = o.safe && !thin ? `<i class="safe" style="left:4px"></i><i class="safe" style="right:4px"></i>` : "";
+  return `<div class="spb" style="width:${(S * 4).toFixed(1)}px">${h}${safe}</div>`;
+}
+const scaled = (html, wmm, hmm, k) => `<div class="scl" style="width:${(wmm * k).toFixed(2)}px;height:${(hmm * k).toFixed(2)}px"><div class="scl-in" style="transform:scale(${(k / 4).toFixed(5)})">${html}</div></div>`;
+/* 눕혀 본 책등(왼쪽이 책의 위) */
+function flatSpine(S, ed, sty, dir, k, o = {}) {
+  const w = 297 * k, h = S * k;
+  return `<div class="flatw ${o.cls || ""}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px"><div style="position:absolute;left:0;top:0;transform:translateY(${h.toFixed(2)}px) rotate(-90deg);transform-origin:0 0">${scaled(spine(S, ed, sty, dir, o), S, 297, k)}</div></div>`;
+}
+/* 표지 펼침(뒷표지 | 책등 | 앞표지 + 재단 여백 3mm) */
+function spread({S, ed, sty, dir, k, dims = true, badge = true, legend = false}) {
+  const W = (426 + S) * k, H = 303 * k, px = mm => (mm * k).toFixed(2) + "px";
+  const body = `<div class="spr" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px">
+<div class="pnl" style="left:${px(3)};top:${px(3)}">${scaled(backHTML(ed), 210, 297, k)}</div>
+<div class="pnl" style="left:${px(213)};top:${px(3)}">${scaled(spine(S, ed, sty, dir), S, 297, k)}</div>
+<div class="pnl" style="left:${px(213 + S)};top:${px(3)}">${scaled(frontHTML(ed), 210, 297, k)}</div>
+<i class="trim" style="left:${px(3)};top:${px(3)};width:${px(420 + S)};height:${px(297)}"></i>
+<i class="fold" style="left:${px(213)};top:${px(3)};height:${px(297)}"></i><i class="fold" style="left:${px(213 + S)};top:${px(3)};height:${px(297)}"></i>
+${badge ? `<span class="pbadge" style="left:${px(9)};top:${px(9)}">뒷표지 — 가정</span>` : ""}</div>`;
+  if (!dims) return body;
+  return `<div class="sprw"><div class="dimtop" style="width:${W.toFixed(1)}px">
+<span style="left:${px(3)};width:${px(210)}">뒷표지 210</span>
+<span class="sp" style="left:${px(213)};width:${px(S)}"><em>책등 ${f1(S)}</em></span>
+<span style="left:${px(213 + S)};width:${px(210)}">앞표지 210</span></div>
+<div class="sprrow">${body}<div class="dimright"><span>303 = 297 + 3 + 3</span></div></div>
+<div class="dimbot">펼침 <b>${f1(426 + S)} × 303mm</b> · 재단 여백 3mm 포함 · 재단 뒤 ${f1(420 + S)} × 297mm</div>
+${legend ? `<div class="legend"><span><i class="lt"></i>재단선</span><span><i class="lf"></i>접는 선</span><span>바깥 3mm 재단 여백</span></div>` : ""}</div>`;
+}
+/* 책등을 끈 판 — 지금 PDF 그대로 */
+function frontOnly(ed, k) {
+  return `<div class="offwrap"><div class="infoline" style="max-width:${Math.max(300, 210 * k + 120).toFixed(0)}px"><span><b>${EDN[ed]} 책등 꺼짐</b> — 표지 펼침을 만들지 않습니다. 지금 PDF 그대로(앞표지가 첫 쪽)입니다.</span></div>${scaled(frontHTML(ed), 210, 297, k)}<div class="dimbot">A4 210 × 297mm · 지금과 같음</div></div>`;
+}
+function spineBig(S, ed, sty, dir, k) {
+  return `<div class="sbig"><span class="sbt"><b>책등 크게</b></span><span class="sbt">↑ 위</span><div class="sbs">${scaled(spine(S, ed, sty, dir, {safe: true}), S, 297, k)}</div><span class="sbt"><b>${f1(S)}mm</b></span></div>`;
+}
+
+/* ───────── 상태 · 계산 ───────── */
+function eff(st, ed) {
+  if (st.ed) {
+    const e = ed !== "student" && st.ed[ed].same ? st.ed.student : st.ed[ed];
+    return {paper: e.paper, sty: e.sty, dir: e.dir};
+  }
+  return {paper: st.pp ? st.pp[ed] : st.paper, sty: st.sty, dir: st.dir};
+}
+const S_of = (st, ed) => spineMm(PAGES[ed], eff(st, ed).paper);
+
+/* ───────── 조작 부품 ───────── */
+const A = (sid, act) => `data-sid="${sid}" data-act="${act}"`;
+const seg = (sid, items, cls = "") => `<div class="seg ${cls}">${items.map(([a, l, p, s]) => `<button type="button" aria-pressed="${!!p}" ${A(sid, a)}>${l}${s ? `<small>${s}</small>` : ""}</button>`).join("")}</div>`;
+const paperSeg = (sid, cur, act = "paper") => seg(sid, [80, 90, 100].map(g => [`${act}:${g}`, `${g}g`, cur === g, g === 80 ? "기본" : ""]));
+const dirSeg = (sid, cur, act = "dir") => seg(sid, [[`${act}:sd`, `<span class="dg sd">가나</span>눕힌 글`, cur === "sd"], [`${act}:up`, `<span class="dg up">가나</span>세운 글`, cur === "up"]]);
+const toggle = (sid, ed, on) => `<button type="button" class="tg" role="switch" aria-checked="${on}" aria-label="${EDN[ed]} 책등" ${A(sid, "on:" + ed)}><i></i><span>${on ? "켬" : "끔"}</span></button>`;
+const thickCell = (S, on) => `<span class="mm${on ? "" : " dim"}">${f1(S)}mm</span>${S < 5 ? `<span class="flag${on ? "" : " mute"}">5mm 미만 · 글자 없음</span>` : ""}`;
+function gaugeCell(S, on) {
+  const max = 15, w = 120;
+  return `<span class="gauge"><span class="mm${on ? "" : " dim"}" style="min-width:58px">${f1(S)}mm</span><span class="gt"><span class="gf ${on ? (S < 5 ? "thin" : "") : "offf"}" style="width:${(Math.min(S, max) / max * w).toFixed(1)}px"></span><span class="g5" style="left:${(5 / max * w).toFixed(1)}px"></span></span>${S < 5 ? `<span class="flag${on ? "" : " mute"}">글자 없음</span>` : ""}</span>`;
+}
+function edTable(st, sid, cols, o = {}) {
+  const head = {name: "판", pages: "본문", on: "책등", paper: "종이", thick: "두께(대략)", gauge: "두께(대략)", file: "제본소 묶음"};
+  const cell = (ed, c) => {
+    const S = S_of(st, ed), on = st.on[ed], p = PAGES[ed];
+    if (c === "name") return `<b>${EDN[ed]}</b>`;
+    if (c === "pages") return `<span class="num">${p}쪽</span> <span class="muted num">· ${Math.ceil(p / 2)}장</span>`;
+    if (c === "on") return toggle(sid, ed, on);
+    if (c === "paper") return paperSeg(sid, eff(st, ed).paper, "pp:" + ed);
+    if (c === "thick") return thickCell(S, on);
+    if (c === "gauge") return gaugeCell(S, on);
+    if (c === "file") return st.made ? (on ? `<button type="button" class="b" ${A(sid, "noop")}>묶음 내려받기</button>` : `<span class="muted">지금 PDF 그대로</span>`) : `<span class="muted">—</span>`;
+    return "";
+  };
+  return `<table class="et${o.dense ? " dense" : ""}"><thead><tr>${cols.map(c => `<th class="c-${c}">${head[c]}</th>`).join("")}</tr></thead><tbody>${EDS.map(ed => `<tr class="${st.on[ed] ? "" : "off"}">${cols.map(c => `<td class="c-${c}">${cell(ed, c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+/* 얇은 판 안내 — 꺼져 있으면 회색 줄, 켜면 노란 줄 */
+function thinLine(st) {
+  const S = S_of(st, "answers");
+  if (S >= 5) return "";
+  if (!st.on.answers) return `<div class="infoline"><span><b>정답과 해설 ${f1(S)}mm</b> — 책등을 꺼 두었습니다(기본). 켜면 5mm보다 얇아 글자 없이 색만 들어갑니다.</span></div>`;
+  return `<div class="warnline"><span><b>정답과 해설 ${f1(S)}mm</b> — 글자 없이 색만 들어갑니다. ${S < 4 ? "무선 제본이 되는지 제본소에 확인하세요." : ""}</span></div>`;
+}
+
+/* ───────── 뒤 화면 — 발행한 교재의 완성 보기 ───────── */
+const gpage = () => `<div class="pg gpage"><i class="h"></i><i></i><i class="s"></i><i class="b"></i><i></i><i></i><i class="s"></i><i class="b"></i><i></i><i class="s"></i></div>`;
+const BG = SIDE + `<div class="mainv">
+<div class="thead"><span class="b txt">← 교재 목록</span><span class="tm">교재 제작</span></div>
+<section class="panel"><div class="shead"><h2>${BOOK}</h2><div class="row"><span class="b n4">세부 편집</span><span class="b p n4">학생용 PDF 내려받기</span><span class="b n4">교사용 PDF 내려받기</span><span class="b n4">정답과 해설 PDF 내려받기</span><span class="b n4 focus" style="position:relative">제본소 파일<span class="newmark">새로</span></span></div></div></section>
+<section class="panel" style="flex:1;min-height:0"><div class="phead"><h2>미리보기</h2><div class="seg"><button type="button" aria-pressed="true" tabindex="-1">학생용</button><button type="button" tabindex="-1">교사용</button><button type="button" tabindex="-1">정답과 해설</button></div></div>
+<p class="where"><span class="muted">지금</span> 표지</p><p class="hint">옆으로 넘겨 보고, 쪽을 누르면 크게 볼 수 있습니다. · 213쪽</p>
+<div class="frame"><div class="desk">
+<div class="thumbi"><div class="pg">${scaled(frontHTML("student"), 210, 297, 0.6)}</div><div class="pnum"><strong>1</strong>표지</div></div>
+${[2, 3, 4, 5, 6, 7].map(n => `<div class="thumbi">${gpage()}<div class="pnum"><strong>${n}</strong>쪽</div></div>`).join("")}
+</div></div></section></div>`;
+
+/* ───────── 창 틀(PickerDialog) ───────── */
+function pd({sid, w = 1200, h = 852, title = "제본소 파일", aside = `${BOOK} · 발행한 판본`, cancel = "닫기", done = "표지 펼침 만들기", doneAct = "make", cancelAct = "noop", notice = "", tone = "done", body, foot = FOOT}) {
+  return `<div class="pd" style="width:${w}px;${h ? `height:${h}px;` : ""}">
+<header><h2>${title}</h2>${aside ? `<span class="aside">${aside}</span>` : ""}<div class="hacts">${cancel ? `<button type="button" class="b" ${A(sid, cancelAct)}>${cancel}</button>` : ""}<button type="button" class="b p" ${A(sid, doneAct)}>${done}</button></div></header>
+${notice ? `<div class="notice ${tone === "warn" ? "warn" : ""}">${notice}</div>` : ""}
+<div class="pbody">${body}</div>${foot ? `<footer>${foot}</footer>` : ""}</div>`;
+}
+const MADE = "표지 펼침을 만들었습니다. 판마다 묶음(본문 PDF · 표지 펼침 PDF)을 내려받으세요.";
+
+/* ================= H1 ================= */
+const thumbs = (s) => `<span class="swth">${scaled(spine(30, "student", s, "sd", {mini: true}), 30, 297, 0.3)}${scaled(spine(30, "teacher", s, "sd", {mini: true}), 30, 297, 0.3)}</span>`;
+function buildH1(st, sid) {
+  const v = st.view, e = eff(st, v), S = S_of(st, v);
+  const kb = st.made ? 1.86 : 2.0;
+  const cards = `<div class="swc" role="radiogroup" aria-label="책등 꼴">${STYS.map(s => `<button type="button" class="swcard" role="radio" aria-checked="${st.sty === s}" ${A(sid, "sty:" + s)}>${thumbs(s)}<span class="swtx"><b>${STY[s].n}</b><span class="swo">${STY[s].o.join(" · ")}</span></span></button>`).join("")}</div>`;
+  const left = `<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+${edTable(st, sid, ["name", "pages", "on", "thick"], {dense: true})}
+${thinLine(st)}
+<div style="display:flex;gap:18px;align-items:flex-end"><div class="fld"><div class="lbl">종이 <small>세 판 모두</small></div><div>${paperSeg(sid, st.paper)}</div></div><div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, st.dir)}</div></div></div>
+<div class="fld"><div class="lbl">책등 꼴 <small>견본은 두께를 부풀린 약도 — 글자는 오른쪽 «책등 크게»에서</small></div>${cards}</div></div>`;
+  const tabs = `<div>${seg(sid, EDS.map(ed => [`view:${ed}`, EDN[ed], v === ed, st.on[ed] ? `${f1(S_of(st, ed))}mm` : "꺼짐"]), "eds")}</div>`;
+  const k = st.made ? 1.16 : 1.25;
+  const files = st.made
+    ? `<div class="flist">${EDS.map(ed => { const s = S_of(st, ed); return `<div class="fr"><span class="ft"><b>${EDN[ed]} 제본소 묶음</b><span>${st.on[ed] ? `본문 A4 ${PAGES[ed]}쪽(앞표지 쪽 뺌) · 표지 펼침 ${f1(426 + s)} × 303mm` : "책등 꺼짐 — 지금 PDF 그대로"}</span></span>${st.on[ed] ? `<button type="button" class="b" ${A(sid, "noop")}>묶음 내려받기</button>` : ""}</div>`; }).join("")}</div>`
+    : `<div class="infoline"><span><b>${EDN[v]} 제본소 묶음</b> — 본문.pdf A4 ${PAGES[v]}쪽(발행한 PDF 에서 앞표지 쪽만 뺌 · 지면 그대로) · 표지펼침.pdf ${f1(426 + S)} × 303mm</span></div>`;
+  const main = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${tabs}${st.on[v] ? spread({S, ed: v, sty: e.sty, dir: e.dir, k, legend: true}) : frontOnly(v, 1.3)}${files}</div>`;
+  const big = st.on[v] ? (S >= 5 ? spineBig(S, v, e.sty, e.dir, kb) : `<div class="sbig"><span class="sbt"><b>책등</b></span><span class="sbt">↑ 위</span>${scaled(spine(S, v, e.sty, e.dir), S, 297, kb)}<span class="sbt"><b>${f1(S)}mm</b></span></div>`) : "";
+  const right = `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;min-width:0;align-items:start">${main}${big}</div>`;
+  return pd({sid, notice: st.made ? MADE : "", body: `<div style="display:grid;grid-template-columns:468px minmax(0,1fr);gap:24px;height:100%">${left}${right}</div>`});
+}
+
+/* ================= H2 ================= */
+function buildH2(st, sid) {
+  const v = st.view, e = eff(st, v), S = S_of(st, v);
+  const one = `<div class="oneline" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 10px 12px 14px"><span class="k" style="width:auto;align-self:center">책등 꼴</span><button type="button" class="b" ${A(sid, "picker")}>바꾸기</button><span class="v" style="grid-column:1 / -1"><b>${STY[st.sty].n}</b><span>위 → 아래: ${STY[st.sty].o.join(" · ")}</span></span><span style="grid-column:1 / -1;margin-top:4px">${flatSpine(30, "student", st.sty, "sd", 0.84, {mini: true})}</span></div>`;
+  const left = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${one}
+<div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, st.dir)}</div></div>
+<div class="infoline"><span>종이는 판마다 표에서 고릅니다. 꼴과 글자 방향은 세 판에 같이 들어갑니다.</span></div></div>`;
+  const k = 1.16;
+  const mid = `<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div class="lbl" style="margin:0">${EDN[v]} 표지 펼침 <small>오른쪽 책등을 누르면 그 판</small></div>${st.on[v] ? spread({S, ed: v, sty: e.sty, dir: e.dir, k, legend: true}) : frontOnly(v, 1.2)}</div>`;
+  const kt = 1.16;
+  const trio = `<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div class="lbl" style="margin:0">세 판 책등 — 세워 본 모습</div><div class="trio" role="group" aria-label="미리 볼 판">${EDS.map(ed => {
+    const s = S_of(st, ed), on = st.on[ed], ee = eff(st, ed);
+    const sp = on ? `<div class="tsp">${scaled(spine(s, ed, ee.sty, ee.dir), s, 297, kt)}</div>` : `<div class="offsp" style="width:${Math.max(s * kt, 10).toFixed(1)}px;height:${(297 * kt).toFixed(1)}px"></div>`;
+    return `<button type="button" class="tc" aria-pressed="${v === ed}" ${A(sid, "view:" + ed)}>${sp}<b>${EDN[ed]}</b><span>${f1(s)}mm${on ? "" : " · 꺼짐"}</span></button>`;
+  }).join("")}</div>${S_of(st, "answers") < 5 ? `<div class="callout" style="max-width:250px">정답과 해설 ${f1(S_of(st, "answers"))}mm — 5mm 미만이라 켜도 글자 없이 색만${S_of(st, "answers") < 4 ? " · 4mm 미만이라 무선 제본이 되는지 제본소 확인" : ""}</div>` : ""}</div>`;
+  let html = pd({sid, body: `<div style="display:flex;flex-direction:column;gap:14px;height:100%">${edTable(st, sid, ["name", "pages", "on", "paper", "thick"], {dense: true})}<div style="display:grid;grid-template-columns:286px minmax(0,1fr) 262px;gap:22px;min-height:0">${left}${mid}${trio}</div></div>`});
+  return html;
+}
+function buildH2Picker(st, sid) {
+  const k = 1.42, d = st.dir;
+  const cards = STYS.map(s => `<button type="button" class="pkcard" role="radio" aria-checked="${st.pick === s}" ${A(sid, "pick:" + s)}><span class="ph"><span class="dot"></span><b>${STY[s].n}</b></span><span class="po">위 → 아래: ${STY[s].o.join(" · ")}</span><span class="pt">${EDS.map(ed => { const S = S_of(st, ed); return `<span class="pc1">${scaled(spine(S, ed, s, d), S, 297, k)}<span>${ed === "answers" ? "해설" : EDN[ed].replace("용", "")}</span></span>`; }).join("")}</span></button>`).join("");
+  return pd({sid, w: 1200, h: 0, title: "책등 꼴 고르기", aside: `세 판 · ${d === "up" ? "세운 글" : "눕힌 글"} · 80g`, cancel: "취소", cancelAct: "pickno", done: "적용", doneAct: "pickok", body: `<div class="pkgrid" role="radiogroup" aria-label="책등 꼴">${cards}</div>`, foot: "고른 꼴은 세 판에 같이 들어갑니다. 정답과 해설처럼 5mm보다 얇은 판은 띠 · 색만 남습니다."});
+}
+
+/* ================= H3 ================= */
+function shelfHTML(st) {
+  const k = 1.86;
+  const items = [];
+  const one = (S, ed, vol, ghost, on) => ({S, ed, vol, ghost, on});
+  items.push(one(spineMm(196, st.paper), "student", 1, true, true));
+  EDS.forEach(ed => items.push(one(S_of(st, ed), ed, 2, false, st.on[ed])));
+  items.push(one(spineMm(180, st.paper), "student", 3, true, true));
+  const books = items.map(b => b.on ? `<div class="bk${b.ghost ? " ghost" : ""}">${scaled(spine(b.S, b.ed, st.sty, st.dir, {vol: b.vol}), b.S, 297, k)}</div>` : `<div class="bk offsp" style="width:${(b.S * k).toFixed(1)}px;height:${(297 * k).toFixed(1)}px"></div>`).join("");
+  return `<div class="shelf" style="width:340px"><div class="books">${books}</div><div class="board"></div></div>
+<div style="display:flex;gap:4px 18px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted);max-width:520px">${items.map(b => `<span style="white-space:nowrap"><b style="color:var(--ink)">${b.ghost ? `${b.vol}권` : EDN[b.ed]}</b> ${b.ghost ? "옆 권(예시)" : `${f1(b.S)}mm${b.on ? "" : " · 책등 꺼짐"}`}</span>`).join("")}</div>`;
+}
+function buildH3(st, sid) {
+  const v = st.view, e = eff(st, v), S = S_of(st, v);
+  const list = `<div class="swlist" role="radiogroup" aria-label="책등 꼴">${STYS.map(s => `<button type="button" class="swline" role="radio" aria-checked="${st.sty === s}" ${A(sid, "sty:" + s)}><span class="dot"></span><span class="t"><b>${STY[s].n}</b><span>${STY[s].o.join(" · ")}</span></span>${flatSpine(S_of(st, "student"), "student", s, "sd", 1.66, {cls: "fl"})}</button>`).join("")}</div>`;
+  const left = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+${edTable(st, sid, ["name", "pages", "on", "gauge"], {dense: true})}
+${st.on.answers && S_of(st, "answers") < 5 ? thinLine(st) : ""}
+<div class="fld"><div class="lbl">책등 꼴 <small>띠는 눕혀 그린 학생용 — 왼쪽이 책의 위</small></div>${list}</div>
+<div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap"><div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, st.dir)}</div></div><div class="fld"><div class="lbl">종이</div><div>${paperSeg(sid, st.paper)}</div></div></div>
+<button type="button" class="chk" role="checkbox" aria-checked="false" ${A(sid, "noop")}><i></i>판마다 따로 정하기 <span class="muted small">— 켜면 표에 종이 · 꼴 칸이 생긴다</span></button></div>`;
+  const vs = seg(sid, [["mode:shelf", "책장에 꽂은 모습", st.mode === "shelf"], ["mode:spread", "표지 펼침", st.mode === "spread"]]);
+  let pv;
+  if (st.mode === "shelf") pv = shelfHTML(st);
+  else pv = `<div style="display:flex;flex-direction:column;gap:10px"><div>${seg(sid, EDS.map(ed => [`view:${ed}`, EDN[ed], v === ed, st.on[ed] ? `${f1(S_of(st, ed))}mm` : "꺼짐"]), "eds")}</div>${st.on[v] ? spread({S, ed: v, sty: e.sty, dir: e.dir, k: 1.14, legend: true}) : frontOnly(v, 1.3)}${st.on[v] ? `<div class="infoline" style="background:#fff"><span><b>${EDN[v]} 제본소 묶음</b> — 본문.pdf A4 ${PAGES[v]}쪽(앞표지 쪽만 뺌) · 표지펼침.pdf ${f1(426 + S)} × 303mm</span></div>` : ""}</div>`;
+  const right = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0;align-items:stretch">${vs}<div style="background:var(--neutral);border-radius:12px;padding:16px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:${st.mode === "shelf" ? "flex-end" : "flex-start"}">${pv}</div></div>`;
+  return pd({sid, body: `<div style="display:grid;grid-template-columns:544px minmax(0,1fr);gap:24px;height:100%">${left}${right}</div>`});
+}
+
+/* ================= H4 ================= */
+function buildH4(st, sid) {
+  const cols = 8;
+  const sumRow = ed => {
+    const e = eff(st, ed), S = S_of(st, ed), on = st.on[ed], open = st.open === ed;
+    const same = ed !== "student" && st.ed[ed].same;
+    const sty = same ? `<span class="sum">학생용과 같게</span>` : `<span class="sum"><b>${STY[e.sty].n}</b></span>`;
+    return `<tr class="${on ? "" : "off"}${open ? " open" : ""}"><td><b>${EDN[ed]}</b></td><td><span class="num">${PAGES[ed]}쪽</span> <span class="muted num">· ${Math.ceil(PAGES[ed] / 2)}장</span></td><td>${toggle(sid, ed, on)}</td><td><span class="sum"><b>${e.paper}g</b></span></td><td>${sty}</td><td><span class="sum">${same ? "같게" : `<b>${e.dir === "up" ? "세운 글" : "눕힌 글"}</b>`}</span></td><td>${thickCell(S, on)}</td><td style="text-align:right"><button type="button" class="b" aria-expanded="${open}" ${A(sid, "open:" + ed)}>${open ? "접기" : "펼치기"}</button></td></tr>`;
+  };
+  const warnRow = ed => {
+    const S = S_of(st, ed);
+    if (!(st.on[ed] && S < 5) || st.open === ed) return "";
+    return `<tr class="xp"><td colspan="${cols}"><div class="warnline rowwarn"><span><b>${EDN[ed]} ${f1(S)}mm</b> — 5mm보다 얇아 책등에 글자 없이 판 색만 들어갑니다. ${S < 4 ? "무선 제본이 되는지 제본소에 확인하세요." : ""}</span></div></td></tr>`;
+  };
+  const panel = ed => {
+    if (st.open !== ed) return "";
+    const e = eff(st, ed), S = S_of(st, ed), on = st.on[ed];
+    const same = ed !== "student" && st.ed[ed].same;
+    const sets = same
+      ? `<button type="button" class="chk" role="checkbox" aria-checked="true" ${A(sid, "same:" + ed)}><i></i>학생용과 같게</button><p class="small muted" style="margin:0">${e.paper}g · ${STY[e.sty].n} · ${e.dir === "up" ? "세운 글" : "눕힌 글"}</p>`
+      : `${ed !== "student" ? `<button type="button" class="chk" role="checkbox" aria-checked="false" ${A(sid, "same:" + ed)}><i></i>학생용과 같게</button>` : ""}
+<div class="fld"><div class="lbl">종이</div><div>${paperSeg(sid, e.paper, "ep:" + ed)}</div></div>
+<div class="fld"><div class="lbl">책등 꼴</div>${seg(sid, STYS.map(s => [`es:${ed}:${s}`, STY[s].n, e.sty === s]), "wrap")}</div>
+<div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, e.dir, "ed:" + ed)}</div></div>`;
+    const pv = on
+      ? `${spread({S, ed, sty: e.sty, dir: e.dir, k: 1.1})}${S >= 5 ? spineBig(S, ed, e.sty, e.dir, 1.2) : `<div class="sbig"><span class="sbt"><b>책등</b></span><span class="sbt">↑ 위</span>${scaled(spine(S, ed, e.sty, e.dir), S, 297, 1.2)}<span class="sbt"><b>${f1(S)}mm</b></span></div>`}`
+      : frontOnly(ed, 1.1);
+    return `<tr class="xp"><td colspan="${cols}"><div class="xpanel" style="display:flex;gap:28px"><div class="set" style="width:262px;flex:none">${sets}${on && S < 5 ? `<div class="warnline"><span><b>${f1(S)}mm</b> — 글자 없이 판 색만. ${S < 4 ? "무선 제본이 되는지 제본소에 확인하세요." : ""}</span></div>` : ""}</div>${pv}</div></td></tr>`;
+  };
+  const head = ["판", "본문", "책등", "종이", "책등 꼴", "글자 방향", "두께(대략)", ""];
+  const table = `<table class="et dense"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${EDS.map(ed => sumRow(ed) + panel(ed) + warnRow(ed)).join("")}</tbody></table>`;
+  return pd({sid, body: table});
+}
+
+/* ================= H5 ================= */
+function stripItems(st, sid) {
+  return EDS.map((ed, i) => {
+    const e = eff(st, ed), S = S_of(st, ed), on = st.on[ed];
+    const k = 0.555;
+    const pic = on ? spread({S, ed, sty: e.sty, dir: e.dir, k, dims: false, badge: false}) : `<div style="width:${(426 * k).toFixed(1)}px;height:${(303 * k).toFixed(1)}px;display:flex;align-items:center;justify-content:center;background:#fff">${scaled(frontHTML(ed), 210, 297, k * 0.95)}</div>`;
+    return `<div class="psitem"><button type="button" aria-label="${EDN[ed]} 표지 펼침 크게 보기" ${A(sid, "zoom:" + i)}>${pic}</button><div class="pnum"><strong>${EDN[ed]}</strong><span>${on ? `책등 ${f1(S)}mm${S < 5 ? " · 글자 없음" : ""} · ${f1(426 + S)} × 303mm` : `책등 꺼짐 · A4 표지 그대로`}</span></div></div>`;
+  }).join("");
+}
+function buildH5(st, sid) {
+  const Sa = S_of(st, "answers");
+  const notice = Sa < 5 ? (st.on.answers ? `정답과 해설은 책등 ${f1(Sa)}mm — 글자 없이 색만 들어갑니다.${Sa < 4 ? " 무선 제본이 되는지 제본소에 확인하세요." : ""}` : `정답과 해설은 책등 ${f1(Sa)}mm — 5mm보다 얇아 꺼 두었습니다. 켜면 글자 없이 색만 들어갑니다.`) : "";
+  const mini = STYS.map(s => `<button type="button" role="radio" aria-checked="${st.sty === s}" ${A(sid, "sty:" + s)}><span class="r"><span class="dot"></span>${STY[s].n}</span>${flatSpine(26, "student", s, "sd", 0.52, {mini: true})}</button>`).join("");
+  const body = `<div style="display:flex;flex-direction:column;gap:12px">
+${edTable(st, sid, ["name", "pages", "on", "thick"], {dense: true})}
+<div style="display:flex;gap:20px;flex-wrap:wrap"><div class="fld"><div class="lbl">종이</div><div>${paperSeg(sid, st.paper)}</div></div><div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, st.dir)}</div></div></div>
+<div class="fld"><div class="lbl">책등 꼴</div><div class="swmini" role="radiogroup" aria-label="책등 꼴">${mini}</div></div>
+<div class="pstrip"><p class="hint" style="font-size:13px">옆으로 넘겨 보고, 펼침을 누르면 크게 볼 수 있습니다. · 표지 펼침 3장</p><div class="frame"><div class="desk" style="padding:14px 16px 10px">${stripItems(st, sid)}</div></div></div></div>`;
+  return pd({sid, w: 880, h: 852, notice, tone: "warn", body, foot: "책등 ≈ 장수 × 한 장 두께 + 0.5mm(80g 0.10 · 90g 0.11 · 100g 0.12mm, 대략). 5mm보다 얇으면 책등에 글자를 넣지 않습니다."});
+}
+function buildH5Zoom(st, sid) {
+  const ed = EDS[st.zoom], e = eff(st, ed), S = S_of(st, ed), on = st.on[ed];
+  const k = 2.12;
+  const pv = on ? spread({S, ed, sty: e.sty, dir: e.dir, k, legend: true}) : frontOnly(ed, 2.2);
+  return `<div class="zd"><header><h2>지면 확대 보기</h2><label class="zoom">확대 <span class="sel">한 쪽 맞춤 <span class="muted">▾</span></span></label><div class="nav"><button type="button" class="zb" aria-label="이전 페이지" ${st.zoom === 0 ? "disabled" : ""} ${A(sid, "zgo:-1")}>←</button><span>${st.zoom + 1} / 3쪽</span><button type="button" class="zb" aria-label="다음 페이지" ${st.zoom === 2 ? "disabled" : ""} ${A(sid, "zgo:1")}>→</button></div><button type="button" class="zb" ${A(sid, "zclose")}>닫기</button></header><div class="zf">${pv}</div></div>`;
+}
+
+/* ───────── 장면 ───────── */
+const base = () => ({sty: "band", dir: "sd", paper: 80, on: {student: true, teacher: true, answers: false}, view: "student", made: false});
+const SC = {
+  h1a: {st: base(), b: buildH1},
+  h1b: {st: {...base(), sty: "vol", dir: "up", made: true}, b: buildH1},
+  h2a: {st: {...base(), pp: {student: 80, teacher: 80, answers: 80}}, b: buildH2},
+  h2b: {st: {...base(), dir: "up", pp: {student: 80, teacher: 80, answers: 80}, picker: true, pick: "brand"}, b: buildH2},
+  h3a: {st: {...base(), mode: "shelf"}, b: buildH3},
+  h3b: {st: {...base(), mode: "spread", dir: "up", on: {student: true, teacher: true, answers: true}}, b: buildH3},
+  h4a: {st: {...base(), open: "student", ed: {student: {paper: 80, sty: "band", dir: "sd"}, teacher: {same: true, paper: 80, sty: "band", dir: "sd"}, answers: {same: true, paper: 80, sty: "band", dir: "sd"}}}, b: buildH4},
+  h4b: {st: {...base(), open: "teacher", on: {student: true, teacher: true, answers: true}, ed: {student: {paper: 80, sty: "band", dir: "sd"}, teacher: {same: false, paper: 80, sty: "band", dir: "up"}, answers: {same: true, paper: 80, sty: "band", dir: "sd"}}}, b: buildH4},
+  h5a: {st: {...base(), zoom: -1}, b: buildH5},
+  h5b: {st: {...base(), dir: "up", zoom: 0}, b: buildH5},
+};
+function render(sid) {
+  const sc = SC[sid], st = sc.st, el = document.querySelector(`[data-scene="${sid}"]`);
+  let html = BG + `<div class="backdrop"></div><div class="pdwrap">${sc.b(st, sid)}</div>`;
+  if (sc.b === buildH2 && st.picker) html += `<div class="backdrop z2"></div><div class="pdwrap z2">${buildH2Picker(st, sid)}</div>`;
+  if (sc.b === buildH5 && st.zoom >= 0) html += `<div class="backdrop z2"></div><div class="pdwrap z2">${buildH5Zoom(st, sid)}</div>`;
+  const keep = el.querySelector(".lcol")?.scrollTop;
+  el.innerHTML = html;
+  if (keep) el.querySelector(".lcol").scrollTop = keep;
+}
+function apply(st, act) {
+  const [k, a, b] = act.split(":");
+  if (k === "sty") st.sty = a;
+  else if (k === "dir") st.dir = a;
+  else if (k === "paper") st.paper = +a;
+  else if (k === "pp") st.pp[a] = +b;
+  else if (k === "on") st.on[a] = !st.on[a];
+  else if (k === "view") st.view = a;
+  else if (k === "make") st.made = true;
+  else if (k === "mode") st.mode = a;
+  else if (k === "open") st.open = st.open === a ? null : a;
+  else if (k === "same") st.ed[a].same = !st.ed[a].same;
+  else if (k === "ep") (st.ed[a].paper = +b);
+  else if (k === "es") (st.ed[a].sty = b);
+  else if (k === "ed") (st.ed[a].dir = b);
+  else if (k === "picker") { st.picker = true; st.pick = st.sty; }
+  else if (k === "pick") st.pick = a;
+  else if (k === "pickok") { st.sty = st.pick; st.picker = false; }
+  else if (k === "pickno") st.picker = false;
+  else if (k === "zoom") st.zoom = +a;
+  else if (k === "zgo") st.zoom = Math.max(0, Math.min(2, st.zoom + +a));
+  else if (k === "zclose") st.zoom = -1;
+  else if (k === "bk") st.back.on[a] = !st.back.on[a];
+  if (["sty", "dir", "paper", "pp", "on", "ep", "es", "ed", "same", "pickok", "bk"].includes(k)) st.made = false;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-act]");
+  if (!t || !t.dataset.sid) return;
+  apply(SC[t.dataset.sid].st, t.dataset.act);
+  render(t.dataset.sid);
+});
+Object.keys(SC).forEach(render);
+
+/* ───────── 공통 절 ───────── */
+document.querySelector('[data-slot="stys"]').innerHTML = STYS.map(s => {
+  const k = 1.6;
+  const grp = d => `<div class="grp"><b>${d === "sd" ? "눕힌 글" : "세운 글"}</b><div class="three">${EDS.map(ed => { const S = spineMm(PAGES[ed], 80); return `<div class="cl">${scaled(spine(S, ed, s, d), S, 297, k)}<span>${ed === "answers" ? "해설" : EDN[ed].replace("용", "")}</span></div>`; }).join("")}</div></div>`;
+  return `<div class="stycard"><h3>${STY[s].n}<small>${STY[s].w}${s === "band" ? " · 시안 기본" : ""}</small></h3><ol>${STY[s].o.map(x => `<li>${x}</li>`).join("")}</ol><div class="two">${grp("sd")}${grp("up")}</div></div>`;
+}).join("");
+const rowsD = [80, 90, 100].map(g => {
+  const a = spineMm(212, g), b = spineMm(48, g);
+  return `<tr${g === 80 ? ' class="rec"' : ""}><th>${g}g${g === 80 ? " · 기본" : ""}</th><td class="num"><b>${f1(a)}mm</b></td><td class="num">${f1(426 + a)} × 303</td><td class="num"><b>${f1(b)}mm</b> <span class="flag">${b < 4 ? "4mm 미만" : "5mm 미만"}</span></td><td class="num">${f1(426 + b)} × 303</td></tr>`;
+}).join("");
+document.querySelector('[data-slot="dimtable"]').innerHTML = `<table class="plain"><thead><tr><th>종이</th><th class="num">학생용 · 교사용<br>212쪽 · 106장</th><th class="num">펼침(mm)</th><th class="num">정답과 해설<br>48쪽 · 24장</th><th class="num">펼침(mm)</th></tr></thead><tbody>${rowsD}</tbody></table>
+<p class="small muted" style="margin-top:6px">펼침은 재단 여백 3mm 포함 값. 재단 뒤는 폭에서 6 · 높이 297. 책등을 끈 판은 표지 펼침을 만들지 않는다(여쭐 것 7).</p>`;
+document.querySelector('[data-slot="dimspread"]').innerHTML = spread({S: spineMm(212, 80), ed: "student", sty: "band", dir: "sd", k: 1.72});
+
+/* ================= H1 확정판 ================= */
+/* 세운 글 — 붙어 있는 영문 · 숫자 · 기호 묶음: 1자는 한 칸, 2 ~ 3자는 한 칸에 폭을 줄여, 4자 이상은 눕혀. 빈칸은 0.3em.
+   제품 src/lib/textbook/binding/verticalText.ts 와 같은 규칙(글자 폭 어림 표 · 0.9em 안에 넣기). */
+const UP_GROUP = /[0-9A-Za-z\-./·:+%#&()]+/g;
+const CHW = ch => /[0-9]/.test(ch) ? .58 : /[A-Z]/.test(ch) ? .66 : /[a-z]/.test(ch) ? .54 : ch === "·" ? .28 : ch === "-" ? .36 : ch === "." ? .26 : .5;
+const ugap = s => s.replace(/\s+/g, '<span class="ugap"></span>');
+function upHTML(t) {
+  let out = "", last = 0;
+  for (const m of t.matchAll(UP_GROUP)) {
+    out += ugap(t.slice(last, m.index));
+    const g = m[0], n = [...g].length;
+    if (n <= 3) {
+      const w = [...g].reduce((a, c) => a + CHW(c), 0), s = Math.min(1, 0.9 / w);
+      out += `<span class="ucell"><span${s < 1 ? ` style="transform:scaleX(${s.toFixed(3)})"` : ""}>${g}</span></span>`;
+    } else out += `<span class="usd">${g}</span>`;
+    last = m.index + g.length;
+  }
+  return out + ugap(t.slice(last));
+}
+const escH = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const BKI = [["brand", "학원 이름"], ["title", "교재 이름"], ["code", "권 코드"], ["meta", "학년 학기 권"], ["edition", "판 이름"], ["contact", "학원 연락처"], ["intro", "교재 소개 글"], ["barcode", "바코드 · QR 자리"]];
+const BK_DEF = () => ({on: {brand: true, title: true, code: true, meta: true, edition: true, contact: false, intro: false, barcode: false}, contact: "", intro: ""});
+/* 뒷표지 — 켠 항목만 */
+function backF(ed, b) {
+  const on = b.on;
+  const meta = [on.code ? CODE : "", on.meta ? SUBL : "", on.edition ? EDN[ed] : ""].filter(Boolean).join(" · ");
+  const info = on.brand || on.title || meta || (on.contact && b.contact)
+    ? `<div class="bk-info">${on.brand ? `<p class="bb">${BRAND}</p>` : ""}${on.title ? `<p class="bt">${BOOK}</p>` : ""}${meta ? `<p class="bm">${meta}</p>` : ""}${on.contact && b.contact ? `<p class="bk-contact">${escH(b.contact)}</p>` : ""}</div>` : "<span></span>";
+  const row = info !== "<span></span>" || on.barcode ? `<div class="bk-row">${info}${on.barcode ? `<span class="bk-code"></span>` : ""}</div>` : "";
+  return `<div class="cv"><div class="cv-top">${on.brand ? BRAND_EN : ""}<span></span></div>
+${on.intro && b.intro ? `<p class="bk-intro">${escH(b.intro)}</p>` : ""}<div style="flex:1"></div>${row}
+<div class="cv-bot"><span>개념을 읽고, 풀이를 설명하다</span><b>${on.brand ? "○○" : ""}</b></div></div>`;
+}
+function spreadF({S, ed, sty, dir, k, back}) {
+  const W = (426 + S) * k, H = 303 * k, px = mm => (mm * k).toFixed(2) + "px";
+  const body = `<div class="spr" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px">
+<div class="pnl" style="left:${px(3)};top:${px(3)}">${scaled(backF(ed, back), 210, 297, k)}</div>
+<div class="pnl" style="left:${px(213)};top:${px(3)}">${scaled(spine(S, ed, sty, dir, {f: true}), S, 297, k)}</div>
+<div class="pnl" style="left:${px(213 + S)};top:${px(3)}">${scaled(frontHTML(ed), 210, 297, k)}</div>
+<i class="trim" style="left:${px(3)};top:${px(3)};width:${px(420 + S)};height:${px(297)}"></i>
+<i class="fold" style="left:${px(213)};top:${px(3)};height:${px(297)}"></i><i class="fold" style="left:${px(213 + S)};top:${px(3)};height:${px(297)}"></i></div>`;
+  return `<div class="sprw"><div class="dimtop" style="width:${W.toFixed(1)}px">
+<span style="left:${px(3)};width:${px(210)}">뒷표지 210</span>
+<span class="sp" style="left:${px(213)};width:${px(S)}"><em>책등 ${f1(S)}</em></span>
+<span style="left:${px(213 + S)};width:${px(210)}">앞표지 210</span></div>
+<div class="sprrow">${body}<div class="dimright"><span>303 = 297 + 3 + 3</span></div></div>
+<div class="dimbot">펼침 <b>${f1(426 + S)} × 303mm</b> · 재단 여백 3mm 포함 · 재단 뒤 ${f1(420 + S)} × 297mm</div>
+<div class="legend"><span><i class="lt"></i>재단선</span><span><i class="lf"></i>접는 선</span><span>바깥 3mm 재단 여백</span></div></div>`;
+}
+const thumbsF = s => `<span class="swth">${scaled(spine(30, "student", s, "sd", {mini: true}), 30, 297, 0.17)}${scaled(spine(30, "teacher", s, "sd", {mini: true}), 30, 297, 0.17)}</span>`;
+function buildHF(st, sid) {
+  const v = st.view, e = eff(st, v), S = S_of(st, v), b = st.back;
+  const kb = st.made ? 1.86 : 2.0;
+  const cards = `<div class="swc" role="radiogroup" aria-label="책등 꼴">${STYS.map(s => `<button type="button" class="swcard" role="radio" aria-checked="${st.sty === s}" ${A(sid, "sty:" + s)}>${thumbsF(s)}<span class="swtx"><b>${STY[s].n}</b><span class="swo">${STY[s].o.join(" · ")}</span></span></button>`).join("")}</div>`;
+  const field = (key, label, max, ph) => b.on[key] ? `<div class="tinw"><label for="${sid}-${key}"><span>${label}</span><span class="num">${[...b[key]].length}/${max}</span></label><input id="${sid}-${key}" class="tin" maxlength="${max}" placeholder="${ph}" value="${escH(b[key])}" data-sid="${sid}" data-field="${key}"></div>` : "";
+  const back = `<div class="fld"><div class="lbl">뒷표지 <small>켜고 끄면 오른쪽 펼침이 바로 바뀐다 · 세 판 같이</small></div><div class="bkgrid">${BKI.map(([k, l]) => `<button type="button" class="chk" role="checkbox" aria-checked="${b.on[k]}" ${A(sid, "bk:" + k)}><i></i>${l}</button>`).join("")}</div>${field("contact", "학원 연락처", 40, "예: 02-000-0000 · ○○시 ○○구")}${field("intro", "교재 소개 글", 80, "예: 개념을 읽고 풀이를 설명하는 교재")}</div>`;
+  const left = `<div class="lcol">
+${edTable(st, sid, ["name", "pages", "on", "thick"], {dense: true})}
+${thinLine(st)}
+<div style="display:flex;gap:18px;align-items:flex-end"><div class="fld"><div class="lbl">종이 <small>세 판 모두</small></div><div>${paperSeg(sid, st.paper)}</div></div><div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, st.dir)}</div></div></div>
+<div class="fld"><div class="lbl">책등 꼴 <small>견본은 약도 — 글자는 오른쪽 «책등 크게»에서</small></div>${cards}</div>
+${back}</div>`;
+  const tabs = `<div>${seg(sid, EDS.map(ed => [`view:${ed}`, EDN[ed], v === ed, st.on[ed] ? `${f1(S_of(st, ed))}mm` : "꺼짐"]), "eds")}</div>`;
+  const k = st.made ? 1.16 : 1.25;
+  const files = st.made
+    ? `<div class="flist">${EDS.map(ed => { const s = S_of(st, ed); return `<div class="fr"><span class="ft"><b>${EDN[ed]} 제본소 묶음</b><span>${st.on[ed] ? `본문 A4 ${PAGES[ed]}쪽(앞표지 쪽 뺌) · 표지 펼침 ${f1(426 + s)} × 303mm` : "책등 꺼짐 — 지금 PDF 그대로"}</span></span>${st.on[ed] ? `<button type="button" class="b" ${A(sid, "noop")}>묶음 내려받기</button>` : ""}</div>`; }).join("")}</div>`
+    : `<div class="infoline"><span><b>${EDN[v]} 제본소 묶음</b> — 본문.pdf A4 ${PAGES[v]}쪽(발행한 PDF 에서 앞표지 쪽만 뺌 · 지면 그대로) · 표지펼침.pdf ${f1(426 + S)} × 303mm</span></div>`;
+  const main = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${tabs}${st.on[v] ? spreadF({S, ed: v, sty: e.sty, dir: e.dir, k, back: b}) : frontOnly(v, 1.3)}${files}</div>`;
+  const big = st.on[v] ? `<div class="sbig"><span class="sbt"><b>${S >= 5 ? "책등 크게" : "책등"}</b></span><span class="sbt">↑ 위</span><div class="sbs">${scaled(spine(S, v, e.sty, e.dir, {safe: S >= 5, f: true}), S, 297, kb)}</div><span class="sbt"><b>${f1(S)}mm</b></span></div>` : "";
+  const right = `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;min-width:0;align-items:start">${main}${big}</div>`;
+  return pd({sid, notice: st.made ? MADE : "", body: `<div style="display:grid;grid-template-columns:468px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;height:100%">${left}${right}</div>`});
+}
+SC.hf1 = {st: {...base(), back: BK_DEF()}, b: buildHF};
+SC.hf2 = {st: {...base(), sty: "brand", dir: "up", back: {on: {...BK_DEF().on, contact: true, intro: true, barcode: true}, contact: "02-000-0000 · ○○시 ○○구 ○○로 12", intro: "개념을 읽고, 풀이를 설명하는 중2 1학기 교재 — 단원마다 개념 · 유형 · 설명 쓰기"}}, b: buildHF};
+render("hf1");
+render("hf2");
+document.querySelector('[data-scene="hf2"] .lcol').scrollTop = 9999;
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (!t.dataset || !t.dataset.sid || !t.dataset.field) return;
+  const st = SC[t.dataset.sid].st;
+  st.back[t.dataset.field] = t.value;
+  st.made = false;
+  const pos = t.selectionStart;
+  render(t.dataset.sid);
+  const n = document.querySelector(`[data-scene="${t.dataset.sid}"] [data-field="${t.dataset.field}"]`);
+  n.focus();
+  n.setSelectionRange(pos, pos);
+});
+/* 고치기 전 · 고친 뒤 */
+const strip = (html, cls) => `<div class="fixstrip"><span class="vt ${cls}">${html}</span></div>`;
+document.querySelector('[data-slot="fixcmp"]').innerHTML = [
+  ["고치기 전", "H1 — 중2 의 2 가 오른쪽으로", strip(tcy(BOOK), "up")],
+  ["고친 뒤", "한 자 · 한 칸 가운데", strip(upHTML(BOOK), "upf")],
+  ["고친 뒤", "학년 학기 권 · 두 자", strip(upHTML("2학년 · 1학기 · 12권"), "upf")],
+  ["고친 뒤", "세 자 · 네 자 이상", strip(upHTML("제100회 M2-1·B"), "upf")],
+].map(([a, b, s]) => `<div class="fixcol">${s}<b>${a}</b><span>${b}</span></div>`).join("");
+</script>
+</body>
+</html>

@@ -44,6 +44,11 @@ import {
   studentListResponseSchema,
 } from "@/contracts/class.contract";
 import { dataResponseSchema } from "@/contracts/common.contract";
+import {
+  textbookBindingInfoSchema,
+  type BindingEdition,
+  type TextbookBindingInfo,
+} from "@/contracts/textbookBinding.contract";
 import { testListResponseSchema } from "@/contracts/test.contract";
 import { unitListResponseSchema } from "@/contracts/unit.contract";
 import {
@@ -324,6 +329,14 @@ export interface TextbookStudioApi {
     revision: number,
     signal: AbortSignal,
   ): Promise<TextbookSolutionsPreview>;
+  /** «제본소 파일» — 판마다 발행 PDF 의 쪽 수. 스위치 `TEXTBOOK_SPINE` 이 닫혀 있으면 `enabled: false` */
+  readBinding?(editionId: string): Promise<TextbookBindingInfo>;
+  /** 판 하나의 제본소 묶음(ZIP) — 설정은 `encodeBindingSettings` 값 */
+  fetchBindingBundle?(
+    editionId: string,
+    edition: BindingEdition,
+    settingsToken: string,
+  ): Promise<Blob>;
   saveConcept(input: {
     editionId: string;
     conceptKey: string;
@@ -1553,6 +1566,28 @@ export function createTextbookApi(
           })}`,
       );
       return rows.map((row) => ({ id: row.id, label: row.problemCode }));
+    },
+    async readBinding(editionId) {
+      return parseData(
+        textbookBindingInfoSchema,
+        await request(fetchImpl, `${BASE}/editions/${editionId}/binding`),
+      );
+    },
+    async fetchBindingBundle(editionId, edition, settingsToken) {
+      const response = await fetchImpl(
+        `${BASE}/editions/${editionId}/binding/bundle?edition=${edition}&s=${settingsToken}`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) {
+        let body: unknown = null;
+        try {
+          body = await response.json();
+        } catch {
+          body = null;
+        }
+        throw errorMessage(body, response.status);
+      }
+      return response.blob();
     },
     async readSolutionsPreview(editionId, revision, signal) {
       return parseData(

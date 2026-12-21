@@ -6,6 +6,8 @@ type TeacherFeatureSwitch =
   | "TEXTBOOK_PAGE_FLOW"
   | "TEXTBOOK_LECTURE_CHECKS"
   | "TEXTBOOK_EXERCISE_FILL"
+  /** 발행한 교재의 «제본소 파일»(책등 · 표지 펼침) — 2026-12-21 원장님 Wire E · Hi-fi H1 확정판 */
+  | "TEXTBOOK_SPINE"
   | "CONCEPT_BLANK_ASSIGNED_PRINT";
 
 const uuid = z.uuid();
