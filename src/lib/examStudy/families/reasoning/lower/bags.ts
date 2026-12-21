@@ -52,15 +52,16 @@ function bagCase([red, blue, difference, canFill]: BagClues): ReasoningCase {
   const clue = canFill
     ? "한데 모으면 한 봉지를 더 채울 수 있습니다"
     : "한데 모아도 한 봉지를 채우기에는 모자랍니다";
-  const checks = sameGap.map((s) => {
-    const extra = spare(s) - s;
-    const comparison =
-      extra === 0
-        ? "딱 맞음"
-        : extra < 0
-          ? `${-extra}개 모자람`
-          : `${extra}개 더 남음`;
-    return `${s}개씩이면 ${spare(s)}개(${comparison})`;
+  const checks = sizes.map((s) => {
+    const redCount = Math.floor(red / s);
+    const blueCount = Math.floor(blue / s);
+    const redLeft = red % s;
+    const blueLeft = blue % s;
+    const division = `${s}개씩 담으면 빨간 구슬은 $${s}\\times${redCount}+${redLeft}=${red}$에서 ${redLeft}개, 파란 구슬은 $${s}\\times${blueCount}+${blueLeft}=${blue}$에서 ${blueLeft}개가 남습니다.`;
+    if (redLeft - blueLeft !== difference)
+      return `${division} 빨간 구슬이 ${difference}개 더 남는다는 조건에 맞지 않습니다.`;
+    const fill = spare(s) >= s;
+    return `${division} 두 나머지의 합은 $${redLeft}+${blueLeft}=${spare(s)}$개입니다. ${fill ? "봉지를 하나 더 채울 수 있습니다." : "한 봉지를 채우기에는 모자랍니다."} ${fill === canFill ? "따라서 이 크기는 두 조건에 모두 맞습니다." : "따라서 이 크기는 두 번째 조건에 맞지 않습니다."}`;
   });
 
   return {
@@ -75,9 +76,8 @@ function bagCase([red, blue, difference, canFill]: BagClues): ReasoningCase {
     steps: [
       `빨간 구슬은 적어도 ${difference}개 남았습니다. 나머지는 한 봉지를 채우는 수보다 작으므로 한 봉지에는 ${difference + 1}개부터 9개까지 들어갈 수 있습니다.`,
       `두 색의 봉지를 하나씩 짝지어 빼고, 더 남은 빨간 구슬도 빼면 짝이 없는 빨간 봉지에 든 구슬은 $${red}-${blue}-${difference}=${unmatched}$개입니다. 앞에서 정한 범위에서 이 수를 나머지 없이 나누는 수는 ${sizes.join(", ")}입니다.`,
-      `실제로 나누어 빨강, 파랑 순으로 남는 구슬 수를 확인하면 ${sizes.map((s) => `${s}개씩일 때 ${red % s}개와 ${blue % s}개`).join(", ")}입니다.`,
-      `빨강이 ${difference}개 더 남는 경우에 두 색의 나머지를 합치면 ${checks.join(", ")}입니다. 따라서 한 봉지에 ${size}개씩 담았습니다.`,
-      `빨간 봉지는 $${red}\\div${size}$의 몫인 ${redBags}봉지, 파란 봉지는 $${blue}\\div${size}$의 몫인 ${blueBags}봉지이므로 모두 ${answer}입니다.`,
+      ...checks,
+      `따라서 한 봉지에 ${size}개씩 담았습니다. 가득 채운 봉지는 빨간색 ${redBags}봉지와 파란색 ${blueBags}봉지이므로 모두 $${redBags}+${blueBags}=${redBags + blueBags}$봉지입니다.`,
     ],
     methods: [
       {

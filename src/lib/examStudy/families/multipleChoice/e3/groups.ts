@@ -1,4 +1,4 @@
-import { intBetween, pick } from "@/lib/elementary/rng";
+import { intBetween } from "@/lib/elementary/rng";
 import { elementaryChoice, type NumericTask } from "../elementary";
 import { readNumbers } from "../shared";
 
@@ -131,6 +131,7 @@ const multiplicationRelation = (
 
 const tableChoices = (code: string, difficulty: "심화중" | "심화상") =>
   elementaryChoice("초3", code, {
+    ...(difficulty === "심화상" && { version: "2" }),
     difficulty,
     title:
       difficulty === "심화중"
@@ -165,7 +166,7 @@ const tableChoices = (code: string, difficulty: "심화중" | "심화상") =>
       const a = intBetween(rng, 2, 4),
         c = 2 * a;
       const first = 2 * intBetween(rng, 0, 2) + 1;
-      const last = 2 * intBetween(rng, (first + 3) / 2, 4) + 1;
+      const last = 2 * intBetween(rng, (first + 1) / 2, 4) + 1;
       const min = a * first,
         max = a * last;
       const both = totals(min, max).filter((i) => i % c === 0);
@@ -205,6 +206,7 @@ const tableChoices = (code: string, difficulty: "심화중" | "심화상") =>
 
 const tensProduct = (difficulty: "심화중" | "심화상") =>
   elementaryChoice("초3", "1-4-1", {
+    ...(difficulty === "심화상" && { version: "2" }),
     difficulty,
     title:
       difficulty === "심화중"
@@ -229,7 +231,7 @@ const tensProduct = (difficulty: "심화중" | "심화상") =>
         };
       }
       const group = intBetween(rng, 3, 6),
-        k = intBetween(rng, 2, 4);
+        k = intBetween(rng, 3, 7);
       const lo = (a + b) * group + a,
         hi = (a + b) * group + a * k;
       return {
@@ -259,6 +261,7 @@ const tensProduct = (difficulty: "심화중" | "심화상") =>
   });
 
 const twoDigitProducts = elementaryChoice("초3", "2-1-4", {
+  version: "2",
   difficulty: "심화상",
   title: "같은 차이의 두 자리 인수로 만드는 곱",
   basis:
@@ -266,7 +269,7 @@ const twoDigitProducts = elementaryChoice("초3", "2-1-4", {
   make(rng): NumericTask {
     const a = intBetween(rng, 12, 17),
       d = intBetween(rng, 11, 15),
-      span = intBetween(rng, 3, 5);
+      span = intBetween(rng, 3, 8);
     const lo = (a + 1) * (a + 1 + d),
       hi = (a + span) * (a + span + d);
     const choices = totals(a, a + span + 1).filter(
@@ -295,12 +298,49 @@ const twoDigitProducts = elementaryChoice("초3", "2-1-4", {
   },
 });
 
+const recoverDivisor = elementaryChoice("초3", "1-3-3", {
+  version: "2",
+  difficulty: "심화상",
+  title: "곱셈으로 묶음 크기를 찾고 바뀐 몫 확인하기",
+  basis:
+    "묶음 크기를 몫으로 거꾸로 찾은 뒤, 두 번째 몫과 나머지를 같은 묶음 크기로 검토한다.",
+  make(rng): NumericTask {
+    const size = intBetween(rng, 4, 8);
+    const packages = intBetween(rng, 3, 7);
+    const extra = intBetween(rng, 1, packages - 1);
+    const remainder = intBetween(rng, 1, size - 1);
+    const initial = size * packages;
+    const total = initial + size * extra + remainder;
+    return {
+      parameters: { size, packages, extra, remainder },
+      stem: `찰흙 $${initial}$개를 바구니 $${packages}$개에 남김없이 똑같이 담았습니다. 찰흙이 모두 $${total}$개가 되었을 때 한 바구니에 처음보다 한 개 더 담습니다. 가득 채운 바구니는 몇 개입니까?`,
+      answer: Math.floor(total / (size + 1)),
+      distractors: [
+        Math.floor(total / (size + 1)) - 1,
+        Math.floor(total / (size + 1)) + 1,
+        Math.floor(total / (size + 1)) + 2,
+        initial,
+      ],
+      solution: `처음에는 한 바구니에 $${initial}\\div${packages}=${size}$개이므로 이제 $${size + 1}$개씩 담습니다. $${total}$개를 넣다 보면 가득 찬 바구니에 $${Math.floor(total / (size + 1)) * (size + 1)}$개가 들어가고 $${total % (size + 1)}$개가 남습니다. 따라서 가득 찬 바구니는 $${Math.floor(total / (size + 1))}$개입니다.`,
+    };
+  },
+  solve(stem) {
+    const [initial, packages, total] = readNumbers(
+      stem,
+      /찰흙 \$(\d+)\$개를 바구니 \$(\d+)\$개.*모두 \$(\d+)\$개/,
+    );
+    const size = totals(1, initial).find((n) => packages * n === initial);
+    if (size === undefined) return NaN;
+    return totals(1, total).find((n) => n * (size + 1) > total)! - 1;
+  },
+});
+
 export const E3_GROUPS_MCQ = [
   share,
   shareOptions,
   multiplicationRelation("1-3-2", "심화중"),
   multiplicationRelation("1-3-2", "심화상"),
-  multiplicationRelation("1-3-3", "심화상"),
+  recoverDivisor,
   tableChoices("1-3-4", "심화중"),
   tableChoices("1-3-4", "심화상"),
   tensProduct("심화중"),

@@ -56,9 +56,9 @@ function make([small, middle, big, first, second]: Lab): ReasoningCase {
           : `$${small}<${middle}<${pour}<${big}$`;
     const tie =
       pour === middle || pour === big
-        ? ` ${pour}인 통에는 부은 물이 꼭 맞는다.`
+        ? ` 들이가 ${ml(pour)}인 통에는 부은 물이 꼭 맞는다.`
         : "";
-    return `${names}에 ${pour}씩 부을 때 ${chain}이다.${tie} ${one ? `${single}인 통만 넘친다` : `${single}인 통만 넘치지 않는다`}. 따라서 두 통 중 하나는 반드시 ${single}인 통이다.`;
+    return `${names}에 ${ml(pour)}씩 부을 때 밀리리터 수를 비교하면 ${chain}이다.${tie} 들이가 ${ml(single)}인 통만 ${one ? "넘친다" : "넘치지 않는다"}. 따라서 두 통 중 하나는 반드시 그 통이다.`;
   }
   const assignments: number[][] = [];
   const logic: string[] = [];
@@ -69,8 +69,8 @@ function make([small, middle, big, first, second]: Lab): ReasoningCase {
       [others[1], left, others[0]],
     );
     logic.push(
-      `두 번 모두 ${left}인 통이 있어야 한다. 이 들이표는 하나뿐이고 두 번 모두 쓰인 통은 나뿐이다. 따라서 나의 들이는 ${left}이다.`,
-      `가와 다에는 ${others[0]}, ${others[1]}이 남는다. 가에 둘 중 하나를 고르면 다에는 다른 하나가 정해진다. 그러므로 두 가지뿐이다.`,
+      `두 번 모두 들이가 ${ml(left)}인 통이 있어야 한다. 이 들이표는 하나뿐이고 두 번 모두 쓰인 통은 나뿐이다. 따라서 나의 들이는 ${ml(left)}이다.`,
+      `가와 다에는 ${ml(others[0])}와 ${ml(others[1])}가 남는다. 가에 둘 중 하나를 고르면 다에는 다른 하나가 정해진다. 그러므로 두 가지뿐이다.`,
     );
   } else {
     for (const center of labels) {
@@ -80,11 +80,11 @@ function make([small, middle, big, first, second]: Lab): ReasoningCase {
       const c = center === right ? middle : right;
       const reason =
         center === left
-          ? `두 번째에 필요한 ${right}는 다에 있어야 하므로 가에는 ${a}이 남는다`
+          ? `두 번째에 필요한 ${ml(right)}는 다에 있어야 하므로 가에는 ${ml(a)}가 남는다`
           : center === right
-            ? `첫 번째에 필요한 ${left}는 가에 있어야 하므로 다에는 ${c}이 남는다`
-            : `두 실험에 필요한 들이표가 모두 남아 있으므로 가에는 ${a}, 다에는 ${c}을 붙인다`;
-      logic.push(`나의 들이가 ${center}이면 ${reason}.`);
+            ? `첫 번째에 필요한 ${ml(left)}는 가에 있어야 하므로 다에는 ${ml(c)}가 남는다`
+            : `두 실험에 필요한 들이표가 모두 남아 있으므로 가에는 ${ml(a)}, 다에는 ${ml(c)}를 붙인다`;
+      logic.push(`나의 들이가 ${ml(center)}이면 ${reason}.`);
       assignments.push([a, center, c]);
     }
   }
@@ -112,7 +112,7 @@ function make([small, middle, big, first, second]: Lab): ReasoningCase {
       explain("나와 다", second),
       ...logic,
       `가, 나, 다에 들이표를 하나씩 붙여 두 실험의 결과를 확인한다. ${checks.join(" ")}`,
-      `${same ? "가에 남은 들이표를 하나씩 붙여 본" : "나에 세 들이표를 하나씩 붙여 본"} 경우가 전부이므로 답은 ${answer}이다.`,
+      `${same ? "가에 남은 들이표를 하나씩 붙여 본" : "나에 세 들이표를 하나씩 붙여 본"} 경우가 전부이다. 가, 나, 다의 들이를 밀리리터 수로 차례로 쓰면 ${answer}이다.`,
     ],
     methods: [
       mark(

@@ -26,7 +26,7 @@ const rows = written({
       parameters: { lines, width },
       branch: square ? "same" : "different",
       content: `단추를 한 줄에 $${width}$개씩 $${lines}$줄 놓았다. 전체 단추 수를 곱셈식으로 구하시오. 전체를 줄 수로 나눈 식과 한 줄의 단추 수로 나눈 식을 쓰고, 서로 다른 나눗셈식이 몇 개인지 까닭을 설명하시오.`,
-      answer: `${square ? "한 개" : "두 개"} (${list})`,
+      answer: `곱셈식 ${product}, 나눗셈식 ${list}, 서로 다른 식 ${square ? "한 개" : "두 개"}`,
       steps: [
         `한 줄에 $${width}$개씩 같은 수의 단추가 $${lines}$줄 있다.`,
         `전체 단추 수를 나타내는 곱셈식은 ${product}이다.`,
@@ -63,7 +63,7 @@ const rows = written({
     const divisions = [b, a].map((d) => `$${total}\\div${d}=${total / d}$`);
     const distinct = [...new Set(divisions)];
     return {
-      answer: `${distinct.length === 1 ? "한 개" : "두 개"} (${distinct.join(", ")})`,
+      answer: `곱셈식 $${a}\\times${b}=${total}$, 나눗셈식 ${distinct.join(", ")}, 서로 다른 식 ${distinct.length === 1 ? "한 개" : "두 개"}`,
       methods: [[`$${a}\\times${b}=${total}$`, divisions[0]], [divisions[1]]],
     };
   },
@@ -95,7 +95,7 @@ const legend = written({
       parameters: { red, redUnit, blue, blueUnit },
       branch: split ? "split" : "combine",
       content: `두 모둠이 모은 빈 병을 그림그래프로 나타내려고 별을 그렸다. 빨강 모둠은 별 하나에 $${redUnit}$병씩 별 $${red}$개, 파랑 모둠은 별 하나에 $${blueUnit}$병씩 별 $${blue}$개를 그렸다. 별 수만 비교하면 안 되는 까닭을 쓰시오. 두 모둠의 실제 병 수를 구하고, 빨강 모둠의 기준으로 파랑 모둠에 그릴 별 수와 어느 모둠이 몇 병 더 모았는지 설명하시오.`,
-      answer: `별 $${stars}$개, ${winner} 모둠이 $${gap}$병 더 많다.`,
+      answer: `빨강 $${redTotal}$병, 파랑 $${blueTotal}$병, 빨강 기준으로 파랑의 별 $${stars}$개, ${winner} 모둠이 $${gap}$병 더 많다.`,
       steps: [
         "별 하나가 나타내는 병 수가 다르므로 처음 그린 별 수만으로는 병 수를 비교할 수 없다.",
         `빨강 모둠이 모은 병은 $${red}\\times${redUnit}=${redTotal}$병이다.`,
@@ -135,7 +135,7 @@ const legend = written({
     const gap = Math.abs(needed - r) * a;
     const [hi, lo] = needed > r ? [right, left] : [left, right];
     return {
-      answer: `별 $${needed}$개, ${needed > r ? "파랑" : "빨강"} 모둠이 $${gap}$병 더 많다.`,
+      answer: `빨강 $${left}$병, 파랑 $${right}$병, 빨강 기준으로 파랑의 별 $${needed}$개, ${needed > r ? "파랑" : "빨강"} 모둠이 $${gap}$병 더 많다.`,
       methods: [
         [`$${r}\\times${a}=${left}$`, `$${s}\\times${b}=${right}$`],
         [`$${right}\\div${a}=${needed}$`, `$${hi}-${lo}=${gap}$`],

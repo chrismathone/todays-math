@@ -4,10 +4,22 @@ import { svgLabels, type SvgLabel } from "@/lib/figure/svgLabels";
 type Spec = Record<string, unknown>;
 type Point = [number, number];
 
+// The authored vertical bar chart uses the elementary book grid. Legacy
+// choice charts with an independent yStep, missing bars or guides keep
+// their existing path.
+const isBookBarChart = (spec: Spec) =>
+  spec.version === "elem-1" &&
+  spec.kind === "barChart" &&
+  spec.gridStep !== undefined &&
+  spec.yStep === undefined &&
+  typeof spec.yLabel === "string" &&
+  /^\([가-힣]+\)$/.test(spec.yLabel);
+
 export function isStatisticsFigure(spec: Spec) {
   const elementary = spec.version === "elem-1";
   return (
     (spec.version === 2 && spec.kind === "boxPlot") ||
+    isBookBarChart(spec) ||
     (elementary &&
       (spec.kind === "table" ||
         spec.kind === "histogram" ||
@@ -57,7 +69,12 @@ export function statisticsLabelMetrics(l: SvgLabel) {
   return { ...l, width, ascent: l.fontSize * 0.56, descent: l.fontSize * 0.56 };
 }
 
-function withoutLabels(svg: string, labels: SvgLabel[], scatter: boolean) {
+function withoutLabels(
+  svg: string,
+  labels: SvgLabel[],
+  scatter: boolean,
+  bookBars: boolean,
+) {
   // data-label is a source annotation. Require the actual printed digit,
   // decimal or leaf (including □ and spaces), even if the annotation survived.
   let art = svg;
@@ -65,7 +82,7 @@ function withoutLabels(svg: string, labels: SvgLabel[], scatter: boolean) {
     if (!l.typeset) continue;
     if (!/^[0-9□. ]{1,16}$/.test(l.text) && !(scatter && /^[xy]$/.test(l.text)))
       return false;
-    const glyphs = typesetLabel(l.text, true);
+    const glyphs = typesetLabel(l.text, !bookBars);
     if (!glyphs) return false;
     const fragment = placeLabel(
       glyphs,
@@ -98,7 +115,7 @@ function withoutLabels(svg: string, labels: SvgLabel[], scatter: boolean) {
         Number.isFinite(num(tag, "y")) &&
         attr(tag, "font-family") === "Batang, serif" &&
         num(tag, "font-size") === 13 &&
-        [600, 700].includes(num(tag, "font-weight")) &&
+        (bookBars ? [400] : [600, 700]).includes(num(tag, "font-weight")) &&
         ["start", "end", "middle"].includes(attr(tag, "text-anchor")!) &&
         /^[가-힣 ()]+$/.test(text) &&
         attr(tag, "data-mj") === text &&
@@ -109,10 +126,10 @@ function withoutLabels(svg: string, labels: SvgLabel[], scatter: boolean) {
     : false;
 }
 
-function readInk(svg: string, scatter: boolean) {
+function readInk(svg: string, scatter: boolean, bookBars: boolean) {
   const labels = svgLabels(svg);
-  if (!labels.length || labels.length > 20) return;
-  const art = withoutLabels(svg, labels, scatter);
+  if (!labels.length || labels.length > (bookBars ? 70 : 20)) return;
+  const art = withoutLabels(svg, labels, scatter, bookBars);
   if (!art) return;
   const frame =
     /^<svg viewBox="0 0 ([\d.]+) ([\d.]+)" xmlns="http:\/\/www.w3.org\/2000\/svg">([\s\S]*)<\/svg>$/.exec(
@@ -210,6 +227,119 @@ function takeSegment(
   if (index < 0) return false;
   strokes.splice(index, 1);
   return true;
+}
+
+/** Recover the scale and the common zero from the actual grid, then check
+ * each bare bar and its category against that scale. */
+function bookBarMatches(
+  { values, gridStep, tickLabels, yMax, yLabel }: Spec,
+  { width, height, labels, lines, boxes, dots, curves }: Ink,
+) {
+  if (
+    !Array.isArray(values) ||
+    values.length < 2 ||
+    values.length !== boxes.length ||
+    dots.length ||
+    curves.length ||
+    typeof gridStep !== "number" ||
+    gridStep <= 0 ||
+    typeof yMax !== "number" ||
+    !Array.isArray(tickLabels) ||
+    tickLabels.length < 2 ||
+    tickLabels[0] !== 0 ||
+    tickLabels.at(-1) !== yMax ||
+    !tickLabels.every(
+      (tick, i) =>
+        Number.isInteger(tick / gridStep) &&
+        (i === 0 || tick > tickLabels[i - 1]),
+    )
+  )
+    return false;
+  const cells = yMax / gridStep;
+  const [vertical, horizontal] = lines.filter(
+    (tag) => num(tag, "stroke-width") === 1.3,
+  );
+  if (!vertical || !horizontal || lines.length !== cells + 2) return false;
+  const [left, top] = point(vertical, "x1", "y1");
+  const [right, bottom] = point(horizontal, "x2", "y2");
+  const dy = (bottom - top - 4) / yMax;
+  if (!(
+    left > 0 &&
+    right > left &&
+    right < width &&
+    top > 0 &&
+    bottom < height &&
+    dy > 0
+  ))
+    return false;
+  const strokes = [...lines];
+  if (
+    !takeSegment(strokes, left, top, left, bottom, 1.3) ||
+    !takeSegment(strokes, left, bottom, right, bottom, 1.3)
+  )
+    return false;
+  const y = (value: number) => bottom - value * dy;
+  for (let i = 1; i <= cells; i++) {
+    if (
+      !takeSegment(strokes, left, y(i * gridStep), right, y(i * gridStep), 0.45)
+    )
+      return false;
+  }
+  const captions = [...labels];
+  function takeLabel(
+    text: unknown,
+    anchor: SvgLabel["anchor"],
+    x: number,
+    y: number,
+    typeset: boolean,
+  ) {
+    const index = captions.findIndex(
+      (label) =>
+        label.text === text &&
+        label.anchor === anchor &&
+        label.typeset === typeset &&
+        at([label.x, label.y], x, y),
+    );
+    if (index < 0) return false;
+    captions.splice(index, 1);
+    return true;
+  }
+  if (
+    !takeLabel(yLabel, "start", 4, top - 12, false) ||
+    !tickLabels.every((tick) =>
+      takeLabel(String(tick), "end", left - 6, y(tick), true),
+    )
+  )
+    return false;
+  const slot = (right - left) / values.length;
+  const barWidth = Math.min(slot * 0.55, 34);
+  return (
+    values.every((entry, i) => {
+      const { value, label } = entry ?? {};
+      const box = boxes[i];
+      const x = left + (i + 0.5) * slot;
+      if (
+        !Number.isInteger(value / gridStep) ||
+        !(value > 0 && value <= yMax) ||
+        typeof label !== "string" ||
+        attr(box, "fill") !== "#c5d6c2" ||
+        num(box, "rx") !== 0 ||
+        num(box, "stroke-width") !== 1.05 ||
+        !at(point(box, "x", "y"), x - barWidth / 2, y(value)) ||
+        !at(point(box, "width", "height"), barWidth, value * dy)
+      )
+        return false;
+      const [first, ...rest] = label.split(" ");
+      return (
+        takeLabel(label, "middle", x, bottom + 14, false) ||
+        (rest.length > 0 &&
+          takeLabel(first, "middle", x, bottom + 14, false) &&
+          takeLabel(rest.join(" "), "middle", x, bottom + 29, false))
+      );
+    }) &&
+    !captions.length &&
+    !strokes.length
+  );
 }
 
 function tableMatches(
@@ -685,8 +815,10 @@ function boxPlotMatches(
  * and the series legend. These figures have no v2 labels/points arrays. */
 export function matchesStatisticsFigure(spec: Spec, svg: string) {
   if (!isStatisticsFigure(spec)) return false;
-  const ink = readInk(svg, spec.kind === "scatterPlot");
+  const bookBars = isBookBarChart(spec);
+  const ink = readInk(svg, spec.kind === "scatterPlot", bookBars);
   if (!ink) return false;
+  if (bookBars) return bookBarMatches(spec, ink);
   if (spec.kind === "scatterPlot") return scatterMatches(spec, ink);
   if (spec.kind === "boxPlot") return boxPlotMatches(spec, ink);
   return spec.kind === "table"

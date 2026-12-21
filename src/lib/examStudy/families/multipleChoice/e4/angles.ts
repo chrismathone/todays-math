@@ -40,34 +40,63 @@ const size = tiers.map((difficulty) =>
 
 const protractor = tiers.map((difficulty) =>
   elementaryChoice("초4", "1-2-2", {
+    version: "2",
     difficulty,
+    figure: "elem-1",
+    figureKind: "protractor",
     choiceUnit: "^{\\circ}",
-    title: "각도기에서 시작 눈금 바로 잡기",
+    title:
+      difficulty === "심화중"
+        ? "각도기의 다른 눈금으로 잰 착오 찾기"
+        : "각도기에 잰 각을 맞대 새 각을 만들기",
     basis:
-      "각도기의 양쪽 방향 눈금을 구분하고 꼭짓점과 같은 방향 눈금의 차를 읽는다.",
+      difficulty === "심화중"
+        ? "시작하는 변에서 0을 읽는 눈금을 골라 반대 눈금과 비교한다."
+        : "각도기 눈금에서 읽은 각을 직각과 비교하고, 주어진 각과 맞대어 전체 크기를 구한다.",
     make(rng): NumericTask {
-      const a = intBetween(rng, 11, 17);
-      const b = intBetween(rng, 49, 82);
-      const c = intBetween(rng, 110, 115);
+      const angle = 5 * intBetween(rng, 6, 15);
+      const addition = 10 * intBetween(rng, 1, 4) + 5;
       const high = difficulty === "심화상";
-      const p = high ? 180 - a : a;
-      const q = high ? 180 - b : b;
-      const answer = high ? c - a : b - a;
+      const answer = high ? 180 - angle - addition : 180 - 2 * angle;
+      const base = intBetween(rng, 0, 1) === 0 ? "left" : "right";
       return {
-        parameters: { a, b, c },
-        stem: `각도기의 중심을 각의 꼭짓점에 맞추었으나 각의 한 변을 0 눈금에 맞추지 않았습니다. 같은 방향 눈금에서 한 변은 ${deg(p)}, 다른 변은 ${deg(q)}을 지납니다. ${high ? `다른 변이 반대 방향 눈금 ${deg(c)}를 지나도록 움직이되 첫째 변은 고정합니다. 새 각의 크기는 얼마입니까?` : "두 변 사이의 작은 각은 몇 도입니까?"}`,
+        parameters: { angle, addition, base },
+        figureSpec: {
+          version: "elem-1",
+          kind: "protractor",
+          deg: angle,
+          base,
+          scales: "double",
+          width: 340,
+        },
+        stem: high
+          ? `그림에 표시된 각과 ${deg(addition)}인 각을 서로 겹치지 않게 이어 붙였습니다. 각의 바깥쪽 두 변이 한 직선을 이루려면, 이어 붙인 각을 몇 도 더 크게 해야 합니까?`
+          : "그림에 표시된 각을 잴 때, 한 학생은 기준 변에서 0으로 시작하지 않는 눈금을 읽었습니다. 학생이 읽은 값은 바른 값보다 몇 도 더 큽니까?",
         answer,
         distractors: high
-          ? [c, 180 - c, c + a, 180 - c + a]
-          : [b, b + a, 180 - b + a, 180],
+          ? [90 - angle, 180 - angle, angle + addition + 2, answer + 1]
+          : [answer - 5, answer + 5, 90 - angle, 180 - angle],
         solution: high
-          ? `반대 방향에서 읽은 눈금 둘을 더하면 $180^{\\circ}$입니다. 첫째 변을 반대 방향 눈금으로 바꾸면 ${deg(a)}입니다. 같은 방향 눈금에서 큰 수와 작은 수를 빼면 ${deg(c)}에서 ${deg(a)}를 뺀 ${deg(answer)}입니다.`
-          : `두 변 모두 각도기의 같은 방향 눈금에서 읽었습니다. 첫째 변 앞의 ${deg(a)}만큼은 각에 들어 있지 않으므로 ${deg(b)}에서 ${deg(a)}를 빼면 ${deg(answer)}입니다.`,
+          ? `기준 변에서 0부터 시작하는 눈금을 따라 읽으면 그림의 각은 ${deg(angle)}입니다. 이어 붙인 각은 ${deg(angle + addition)}이므로 한 직선이 만드는 ${deg(180)}까지는 ${deg(answer)}를 더 넓혀야 합니다.`
+          : `기준 변에서 0으로 시작하는 눈금을 따라 읽으면 ${deg(angle)}입니다. 반대 눈금에는 ${deg(180 - angle)}라고 표시되므로 잘못 읽은 값이 ${deg(answer)} 더 큽니다.`,
       };
     },
-    solve(stem) {
-      const [a, b, c] = numbers(stem);
-      return c === undefined ? Math.abs(a - b) : Math.abs(180 - c - a);
+    solve(stem, choices, figure) {
+      const angle = Number(figure?.deg);
+      if (
+        !(angle >= 30 && angle <= 75 && angle % 5 === 0) ||
+        !["left", "right"].includes(String(figure?.base))
+      )
+        return NaN;
+      const [added] = numbers(stem);
+      const reading = 180 - angle;
+      return (
+        choices.find((candidate) =>
+          added === undefined
+            ? candidate + angle === reading
+            : angle + candidate + added === 180,
+        ) ?? NaN
+      );
     },
   }),
 );
@@ -185,11 +214,62 @@ const polygons = ([code, total, shape]: readonly [string, number, string]) =>
     }),
   );
 
+const quadrilateralAngles = tiers.map((difficulty) =>
+  elementaryChoice("초4", "1-2-6", {
+    version: "2",
+    difficulty,
+    choiceUnit: "^{\\circ}",
+    title:
+      difficulty === "심화중"
+        ? "각을 바꾸어도 사각형의 각도 합 유지"
+        : "대각선으로 나눈 두 삼각형의 각으로 사각형의 각 복원",
+    basis:
+      difficulty === "심화중"
+        ? "전체가 360도로 일정할 때 다른 각이 변한 만큼을 되돌린다."
+        : "사각형에서 반대쪽에 있는 두 각과 대각선으로 나뉜 같은 꼭짓점의 각을 연결한다.",
+    make(rng): NumericTask {
+      const a = intBetween(rng, 62, 75);
+      const b = intBetween(rng, 79, 92);
+      const c = intBetween(rng, 96, 111);
+      const d = 360 - a - b - c;
+      const more = intBetween(rng, 5, 11);
+      const less = intBetween(rng, 2, 4);
+      if (difficulty === "심화중") {
+        const answer = d - more + less;
+        return {
+          parameters: { a, b, c, more, less },
+          stem: `볼록사각형의 각을 순서대로 재었더니 처음 세 각은 ${deg(a)}, ${deg(b)}, ${deg(c)}였습니다. 새 사각형에서는 같은 순서의 첫째 각이 ${deg(more)} 커지고, 둘째 각이 ${deg(less)} 작아지며, 셋째 각은 같습니다. 새 사각형의 넷째 각은 몇 도입니까?`,
+          answer,
+          distractors: [d, d - more, d + more + less, d + less],
+          solution: `사각형의 네 각의 합은 언제나 ${deg(360)}입니다. 원래 넷째 각은 ${deg(d)}이고, 새 사각형의 처음 세 각의 합은 ${deg(more - less)} 커졌습니다. 그만큼 넷째 각이 작아지므로 ${deg(answer)}입니다.`,
+        };
+      }
+      const portion = intBetween(rng, 41, 53);
+      const answer = 360 - a - b - c - portion;
+      return {
+        parameters: { a, b, c, portion },
+        stem: `볼록사각형 $\\mathrm{ABCD}$에서 $\\angle\\mathrm{A}$, $\\angle\\mathrm{B}$, $\\angle\\mathrm{C}$의 크기는 차례대로 ${deg(a)}, ${deg(b)}, ${deg(c)}입니다. 대각선 $\\overline{\\mathrm{BD}}$를 그으니 $\\angle\\mathrm{ADB}$가 ${deg(portion)}입니다. $\\angle\\mathrm{BDC}$는 몇 도입니까?`,
+        answer,
+        distractors: [d, d + portion, answer - 1, answer + 1],
+        solution: `사각형의 내각의 합이 ${deg(360)}이므로 나머지 $\\angle\\mathrm{D}$는 ${deg(d)}입니다. 대각선이 그 꼭짓점의 각을 두 부분으로 갈랐으므로, 전체에서 $\\angle\\mathrm{ADB}$의 ${deg(portion)}를 빼면 $\\angle\\mathrm{BDC}$는 ${deg(answer)}입니다.`,
+      };
+    },
+    solve(stem) {
+      const [a, b, c, d, e = 0] = numbers(stem);
+      const current =
+        difficulty === "심화중" ? [a + d, b - e, c] : [a, b, c, d];
+      let remains = 360;
+      for (const angle of current) remains -= angle;
+      return remains;
+    },
+  }),
+);
+
 export const E4_ANGLES_MCQ = [
   ...size,
   ...protractor,
   ...classification,
   ...estimated,
   ...polygons(["1-2-5", 180, "삼각형"]),
-  ...polygons(["1-2-6", 360, "사각형"]),
+  ...quadrilateralAngles,
 ];

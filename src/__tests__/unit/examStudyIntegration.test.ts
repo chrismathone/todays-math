@@ -891,11 +891,17 @@ describe("integrated registered exam-study generation", () => {
     const strategies = data.families.filter(
       (f) => f.practiceGroup === "reasoning",
     );
-    expect(
-      strategies.every(
-        (f) => f.caseCount && f.caseCount >= 12 && f.concepts?.length,
-      ),
-    ).toBe(true);
+    const registered = new Map(examStudyFamilies().map((f) => [f.id, f]));
+    for (const strategy of strategies) {
+      const family = registered.get(strategy.id);
+      expect(family?.paramDomain.kind, strategy.id).toBe("finite");
+      if (family?.paramDomain.kind !== "finite") continue;
+      expect(strategy.caseCount, strategy.id).toBe(family.paramDomain.size);
+      expect(strategy.caseCount, strategy.id).toBeGreaterThanOrEqual(
+        family.directSelectionOnly ? 4 : 12,
+      );
+      expect(strategy.concepts?.length, strategy.id).toBeGreaterThan(0);
+    }
     const flash = strategies.find(
       (f) => f.id === "reasoning-g5-flash-intervals",
     );

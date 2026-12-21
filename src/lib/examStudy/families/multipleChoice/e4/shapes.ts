@@ -4,7 +4,6 @@ import { elementaryChoice, type NumericTask } from "../elementary";
 const numbers = (stem: string) =>
   [...stem.matchAll(/\$(\d+)(?:\^\{\\circ\})?\$/g)].map((m) => Number(m[1]));
 const deg = (n: number) => `$${n}^{\\circ}$`;
-const tiers = ["심화중", "심화상"] as const;
 
 const trianglesBySide = [
   ["2-2-1", "심화상", "class"],
@@ -91,6 +90,7 @@ const angleTriangles = [
 ] as const;
 const byAngle = angleTriangles.map(([code, difficulty]) =>
   elementaryChoice("초4", code, {
+    ...(code === "2-2-4" && difficulty === "심화상" && { version: "2" }),
     difficulty,
     title:
       code === "2-2-5"
@@ -132,14 +132,17 @@ const byAngle = angleTriangles.map(([code, difficulty]) =>
         };
       }
       const last = 90 - a + 9;
-      const start = 90 - a - 7;
+      const start = 90 - a - intBetween(rng, 8, 15);
+      const limit = intBetween(rng, 93, 97);
       const stop = 90 - a - 1;
+      const maximum = 180 - a - limit;
+      const answer = maximum - start + 1;
       return {
-        parameters: { a, start, last },
-        stem: `삼각형의 한 각은 ${deg(a)}이고 둘째 각은 ${deg(start)} 이상 ${deg(last)} 이하의 정수 도입니다. 이 삼각형이 둔각삼각형이 되는 둘째 각 중에서 세 번째 각이 $95^{\\circ}$ 이상이 되는 경우는 몇 가지입니까?`,
-        answer: stop - start + 1 - 4,
-        distractors: [stop - start + 1, last - start, 2, 4],
-        solution: `삼각형의 세 각의 합은 $180^{\\circ}$입니다. 세 번째 각이 $95^{\\circ}$ 이상이면 처음 두 각의 합은 $85^{\\circ}$ 이하입니다. 둘째 각은 ${deg(start)} 이상 ${deg(85 - a)} 이하입니다. 이때 세 번째 각은 반드시 둔각이므로 가능한 경우는 모두 $3$가지입니다.`,
+        parameters: { a, start, last, limit },
+        stem: `삼각형의 한 각은 ${deg(a)}이고 둘째 각은 ${deg(start)} 이상 ${deg(last)} 이하의 정수 도입니다. 이 삼각형이 둔각삼각형이 되는 둘째 각 중에서 세 번째 각이 ${deg(limit)} 이상이 되는 경우는 몇 가지입니까?`,
+        answer,
+        distractors: [stop - start + 1, last - start, answer - 1, answer + 1],
+        solution: `삼각형의 세 각의 합은 $180^{\\circ}$입니다. 세 번째 각이 ${deg(limit)} 이상이면 처음 두 각의 합은 ${deg(180 - limit)} 이하입니다. 둘째 각은 ${deg(start)} 이상 ${deg(maximum)} 이하입니다. 이때 세 번째 각은 반드시 둔각이므로 가능한 경우는 모두 $${answer}$가지입니다.`,
       };
     },
     solve(stem) {
@@ -177,37 +180,83 @@ const polygons = [
   ["2-6-3", "심화중", "diagonal"],
   ["2-6-3", "심화상", "diagonal"],
 ] as const;
+const polygonNames = [
+  "pentagon",
+  "hexagon",
+  "heptagon",
+  "octagon",
+  "nonagon",
+] as const;
+
+function polygonFigure(sides: number) {
+  return {
+    version: "elem-1",
+    kind: "markedShape",
+    shape: polygonNames[sides - 5],
+  };
+}
+
+function readPolygon(figure: NumericTask["figureSpec"] | null) {
+  const i = polygonNames.findIndex((name) => name === figure?.shape);
+  if (i < 0) throw Error("그림에서 다각형을 읽을 수 없습니다.");
+  return i + 5;
+}
+
 const polygonFamilies = polygons.map(([code, difficulty, key]) =>
   elementaryChoice("초4", code, {
+    version: "2",
     difficulty,
+    figure: "elem-1",
+    figureKind: "markedShape",
     title:
       key === "poly"
-        ? "나눈 다각형을 붙였을 때의 변의 수"
+        ? "다각형의 경계를 바꾸면 변의 수가 어떻게 달라지는지 찾기"
         : key === "regular"
           ? "정다각형 둘레에서 변의 개수나 길이 역산"
           : "대각선을 중복 없이 그어 두 도형 비교하기",
     basis:
-      "이어 붙일 때 사라지는 변이나 그린 대각선에서 발생하는 중복을 확인한다.",
+      key === "diagonal"
+        ? "꼭짓점을 이을 때 이웃한 꼭짓점과 이미 센 대각선을 제외한다."
+        : "그림에서 변을 읽고 이어 붙이기나 변 길이 조건을 적용한다.",
     make(rng): NumericTask {
-      const n = intBetween(rng, 5, 17);
+      const n = intBetween(rng, 5, 9);
       const m = intBetween(rng, 4, 8);
       const l = intBetween(rng, 3, 8);
       const low = difficulty === "심화하";
       const high = difficulty === "심화상";
+      const figureSpec = polygonFigure(n);
       if (key === "poly") {
-        const count = high ? 3 : low ? 1 : 2;
-        const answer = n + count * (m - 2);
+        if (low) {
+          const answer = n + m - 2;
+          return {
+            parameters: { n, m },
+            figureSpec,
+            stem: `그림의 다각형에 변이 $${m}$개인 다른 다각형을 붙입니다. 두 도형의 변 한 개씩이 완전히 겹치고 안쪽은 서로 겹치지 않습니다. 맞댄 곳 양 끝에서는 바로 이웃한 변이 한 직선 위에 놓이지 않습니다. 붙인 도형의 바깥 변은 몇 개입니까?`,
+            answer,
+            distractors: [answer - 1, answer + 1, answer + 2, answer + 3],
+            solution: `그림의 다각형은 변이 $${n}$개입니다. 붙이는 다각형의 변 $${m}$개를 더한 뒤 맞댄 두 변을 빼면 바깥 변은 $${n}+${m}-2=${answer}$개입니다.`,
+          };
+        }
+        if (!high) {
+          const cuts = intBetween(rng, 2, 4);
+          const answer = n + cuts;
+          return {
+            parameters: { n, cuts },
+            figureSpec,
+            stem: `그림의 다각형에서 꼭짓점 $${cuts}$개를 각각 작게 잘라 냅니다. 잘라 내는 꼭짓점 하나마다 양옆 변의 일부만 짧아지고 잘린 자리에 새로운 변이 하나 생깁니다. 잘라 낸 곳끼리는 만나지 않습니다. 남은 도형의 변은 몇 개입니까?`,
+            answer,
+            distractors: [n, n - cuts, answer + 1, answer + cuts],
+            solution: `그림에는 변이 $${n}$개 있습니다. 잘라내도 원래 변은 짧아질 뿐 남아 있고 잘린 곳마다 변 한 개가 생깁니다. 따라서 $${cuts}$개를 더해 $${answer}$개입니다.`,
+          };
+        }
+        const target = n + m - 2;
         return {
-          parameters: { n, m, count },
-          stem: `처음 다각형에는 변이 $${n}$개 있습니다. 변이 $${m}$개인 다각형을 $${count}$개 차례로 붙입니다. 새 다각형은 붙일 때마다 바깥의 변 한 개와 변 한 개 전체를 맞대고, 이 둘 외에 겹치는 부분은 없습니다. 서로 이웃한 바깥 변은 한 직선 위에 놓이지 않습니다. 마지막 도형의 변은 몇 개입니까?`,
-          answer,
-          distractors: [
-            n + count * m,
-            n + count * (m - 1),
-            answer - 1,
-            n + count * (m + 1),
-          ],
-          solution: `붙이는 도형에는 변이 $${m}$개지만 맞댄 변은 두 도형 중 어느 쪽에서도 바깥에 남지 않습니다. 따라서 한 개를 붙일 때마다 바깥 변은 $${m}-2=${m - 2}$개 늘어납니다. $${count}$개를 붙이면 처음의 $${n}$개에서 늘어 마지막에는 $${answer}$개입니다.`,
+          parameters: { n, m },
+          figureSpec,
+          stem: `그림의 도형과 다른 다각형을 변 하나 전체만 맞대어 붙였습니다. 붙인 모양의 바깥에는 변이 $${target}$개 있습니다. 내부는 서로 겹치지 않고 이웃한 바깥 변은 한 직선 위에 놓이지 않습니다. 붙인 다각형의 변은 몇 개입니까?`,
+          answer: m,
+          distractors: [m - 2, m - 1, m + 1, m + 2],
+          solution: `그림에 있는 다각형의 변은 $${n}$개입니다. 맞댄 변을 두 도형에서 하나씩 빼어 $${target}$개였으므로, 맞댄 두 변까지 세면 $${target + 2}$개입니다. 여기에서 그림 도형의 $${n}$개를 빼면 붙인 도형의 변은 $${m}$개입니다.`,
         };
       }
       if (key === "regular") {
@@ -216,53 +265,57 @@ const polygonFamilies = polygons.map(([code, difficulty, key]) =>
         const ans = low ? l : high ? (n + 1) * longer - length : n + m;
         return {
           parameters: { length, n, l, m },
-          stem: `정다각형의 둘레가 $${length}$ cm이고 변이 $${n}$개입니다. ${low ? "한 변의 길이는 몇 cm입니까?" : high ? `변이 하나 더 많고 한 변이 $${m}$ cm 더 긴 또 다른 정다각형을 만들었습니다. 새 둘레는 처음보다 몇 cm 더 깁니까?` : `같은 길이의 변으로 둘레가 $${length + m * l}$ cm인 다른 정다각형을 만들었습니다. 새 도형의 변은 몇 개입니까?`}`,
+          figureSpec,
+          stem: `그림의 정다각형의 둘레는 $${length}$ cm입니다. ${low ? "한 변의 길이는 몇 cm입니까?" : high ? `변이 하나 더 많고 한 변이 $${m}$ cm 더 긴 또 다른 정다각형을 만들었습니다. 새 둘레는 처음보다 몇 cm 더 깁니까?` : `같은 길이의 변으로 둘레가 $${length + m * l}$ cm인 다른 정다각형을 만들었습니다. 새 도형의 변은 몇 개입니까?`}`,
           answer: ans,
           distractors: low
             ? [l - 1, l + 1, length - n, n * length]
             : high
               ? [n * m, m * (n + 1), n * m + (n + 1) * l, (n + 1) * longer]
               : [n, n + m - 1, n + m + 1, length + m * l],
-          solution: `정다각형은 모든 변의 길이가 같습니다. 처음 한 변은 $${length}\\div${n}=${l}$ cm입니다.${low ? "" : high ? ` 새 도형은 한 변이 $${longer}$ cm이고 변이 $${n + 1}$개입니다. 따라서 새 둘레는 $${(n + 1) * longer}$ cm이며 그 차는 $${ans}$ cm입니다.` : ` 새 도형도 한 변의 길이가 같으므로 새 둘레 $${length + m * l}$ cm를 $${l}$ cm로 나눠 변이 $${ans}$개입니다.`}`,
+          solution: `그림의 다각형은 길이가 같은 변이 $${n}$개입니다. 한 변은 $${length}\\div${n}=${l}$ cm입니다.${low ? "" : high ? ` 새 도형은 한 변이 $${longer}$ cm이고 변이 $${n + 1}$개입니다. 따라서 새 둘레는 $${(n + 1) * longer}$ cm이며 그 차는 $${ans}$ cm입니다.` : ` 새 도형도 한 변의 길이가 같으므로 새 둘레 $${length + m * l}$ cm를 $${l}$ cm로 나누어 변이 $${ans}$개입니다.`}`,
         };
       }
       const diag = (i: number) => (i * (i - 3)) / 2;
-      const ans = high ? diag(n + m) - diag(n) : diag(n);
+      const alreadyDrawn = intBetween(rng, 1, 4);
+      const ans = high ? diag(n + m) - diag(n) : diag(n) - alreadyDrawn;
       return {
-        parameters: { n, m },
+        parameters: high ? { n, m } : { n, alreadyDrawn },
+        figureSpec,
         stem: high
-          ? `볼록다각형 가에는 꼭짓점이 $${n}$개이고 나에는 꼭짓점이 가보다 $${m}$개 더 많습니다. 각 다각형에서 대각선을 모두 그을 때 나는 가보다 대각선이 몇 개 더 많습니까?`
-          : `꼭짓점 $${n}$개인 볼록다각형에서 대각선을 모두 긋습니다. 양 끝이 모두 같은 선분을 하나로 세면 서로 다른 대각선은 몇 개입니까?`,
+          ? `그림의 다각형보다 꼭짓점이 $${m}$개 많은 볼록다각형을 만들었습니다. 각각 대각선을 모두 그을 때, 새 다각형에는 대각선이 몇 개 더 많습니까?`
+          : `그림의 다각형에 서로 다른 대각선을 $${alreadyDrawn}$개 그었습니다. 이 다각형에서 가능한 대각선을 모두 그리려면 앞으로 몇 개를 더 그어야 합니까? 이미 그은 선은 다시 세지 않습니다.`,
         answer: ans,
         distractors: high
           ? [diag(n + m), ans * 2, ans - m, m * (n - 3)]
-          : [2 * ans, 2 * ans + n, ans - 1, ans + 1],
-        solution: `한 꼭짓점에서 자기 자신과 이웃한 두 꼭짓점에는 대각선을 그을 수 없습니다. 꼭짓점이 $p$개이면 한 꼭짓점에서 $p-3$개가 나오고, 전체를 곱하면 각 대각선을 두 끝에서 두 번 셉니다. 따라서 가의 대각선은 $${n}\\times${n - 3}\\div2=${diag(n)}$개입니다.${high ? ` 나는 같은 방법으로 $${diag(n + m)}$개이므로 차는 $${ans}$개입니다.` : ""}`,
+          : [diag(n), diag(n) + 1, ans - 1, ans + 7],
+        solution: `그림의 꼭짓점은 $${n}$개입니다. 한 꼭짓점에서 자기 자신과 이웃한 두 꼭짓점에는 대각선을 그을 수 없습니다. 두 끝에서 센 것을 한 번만 세면 $${n}\\times${n - 3}\\div2=${diag(n)}$개입니다.${high ? ` 새 다각형도 같은 방법으로 세면 $${diag(n + m)}$개이므로 차는 $${ans}$개입니다.` : ` 여기에서 이미 그은 $${alreadyDrawn}$개를 빼면 $${ans}$개를 더 그어야 합니다.`}`,
       };
     },
-    solve(stem) {
-      const [a, b, c] = numbers(stem);
+    solve(stem, choices, figure) {
+      const n = readPolygon(figure);
+      const [a, b] = numbers(stem);
       if (key === "poly") {
-        let n = a;
-        for (let i = 0; i < c; i++) n = n - 1 + (b - 1);
-        return n;
+        if (difficulty === "심화하") return n - 1 + (a - 1);
+        if (difficulty === "심화중") return n + a;
+        return choices.find((m) => n - 1 + (m - 1) === a) ?? NaN;
       }
       if (key === "regular") {
-        const side = a / b;
+        const side = a / n;
         return difficulty === "심화하"
           ? side
           : difficulty === "심화중"
-            ? c / side
-            : (b + 1) * (side + c) - a;
+            ? b / side
+            : (n + 1) * (side + b) - a;
       }
-      function count(n: number) {
+      function count(vertices: number) {
         let k = 0;
-        for (let i = 0; i < n; i++)
-          for (let j = i + 1; j < n; j++)
-            if (j - i !== 1 && j - i !== n - 1) k++;
+        for (let i = 0; i < vertices; i++)
+          for (let j = i + 1; j < vertices; j++)
+            if (j - i !== 1 && j - i !== vertices - 1) k++;
         return k;
       }
-      return difficulty === "심화상" ? count(a + b) - count(a) : count(a);
+      return difficulty === "심화상" ? count(n + a) - count(n) : count(n) - a;
     },
   }),
 );

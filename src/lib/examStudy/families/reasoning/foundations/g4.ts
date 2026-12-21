@@ -90,7 +90,7 @@ const strip = written({
       parameters: { d, red, blue, usedRed, usedBlue },
       branch: reverse ? "reversed" : "kept",
       content: `빨간색과 파란색 테이프는 한 롤의 길이가 같다. 한 롤을 똑같이 $${d}$칸으로 나누었다. 빨간색은 한 롤의 ${f(red)}만큼에서 한 롤의 ${f(usedRed)}만큼을, 파란색은 한 롤의 ${f(blue)}만큼에서 한 롤의 ${f(usedBlue)}만큼을 잘라 냈다. 두 색이 각각 한 롤의 얼마만큼 남았는지 구하시오. 처음 더 길었던 빨간색이 더 많이 남았는지 같은 크기의 칸으로 설명하고, 더 많이 남은 색과 그 차를 분수로 쓰시오.`,
-      answer: `${color}, 한 롤의 ${f(Math.abs(r - b))}`,
+      answer: `빨간색은 한 롤의 ${f(r)}, 파란색은 한 롤의 ${f(b)}, 차는 ${f(Math.abs(r - b))}이며 ${color}이 더 남음`,
       steps: [
         `두 롤의 길이가 같고 한 칸도 모두 한 롤의 ${f(1)}이므로 칸 수끼리 뺄 수 있다.`,
         `빨간색은 ${redEq}칸, 곧 한 롤의 ${f(r)}만큼 남았다.`,
@@ -134,7 +134,7 @@ const strip = written({
     requireCondition(lo < hi);
     const gap = Array(hi).slice(lo).length;
     return {
-      answer: `${left > right ? "빨간색" : "파란색"}, 한 롤의 $\\frac{${gap}}{${d}}$`,
+      answer: `빨간색은 한 롤의 $\\frac{${left}}{${d}}$, 파란색은 한 롤의 $\\frac{${right}}{${d}}$, 차는 $\\frac{${gap}}{${d}}$이며 ${left > right ? "빨간색" : "파란색"}이 더 남음`,
       methods: [
         [
           `$${a}-${x}=${left}$`,

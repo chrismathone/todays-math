@@ -1,8 +1,7 @@
 import { intBetween } from "@/lib/elementary/rng";
 import { elementaryChoice, type NumericTask } from "../elementary";
-import { readNumbers } from "../shared";
+import { E3_UNIT_MEASURES } from "./unitMeasures";
 
-type Depth = "심화중" | "심화상";
 const depths = ["심화중", "심화상"] as const;
 const among = (a: number, b: number) =>
   Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -81,61 +80,48 @@ const mixedUnits = (
     }),
   );
 
-function comparison(code: string, capacity: boolean) {
-  const object = capacity ? "물" : "추";
-  const label = capacity ? "들이" : "무게";
-  const containers = capacity ? "통" : "자루";
-  return depths.map((difficulty) =>
-    elementaryChoice("초3", code, {
-      difficulty,
-      title:
-        difficulty === "심화중"
-          ? `간접 비교로 두 ${containers}의 ${label} 차 찾기`
-          : `기준을 맞추어 두 ${containers}의 ${label} 비교하기`,
-      basis:
-        difficulty === "심화중"
-          ? "서로 다른 기준을 공통 단위로 바꾸고 차를 계산한다."
-          : "한쪽 기준을 더 작은 공통 기준으로 바꾸고, 같아지는 경계와 직접 비교 조건을 적용한다.",
-      make(rng): NumericTask {
-        const x = intBetween(rng, 5, 8),
-          n = intBetween(rng, 3, 7),
-          k = intBetween(rng, 2, 5);
-        const base = capacity
-          ? "큰 계량컵 하나에 작은 계량컵의 물"
-          : "큰 추 하나의 무게는 작은 추";
-        const condition = capacity ? "작은 컵으로 잰 횟수" : "작은 추의 개수";
-        const phrase = capacity
-          ? "가 통을 가득 채우려면 큰 컵으로"
-          : "가 자루와 균형을 이루려면 큰 추";
-        const small = capacity ? "번 부어야 합니다" : "개가 필요합니다";
-        if (difficulty === "심화중") {
-          return {
-            parameters: { x, n, k },
-            stem: `${base} $${k}$${capacity ? "컵이 들어갑니다" : "개의 무게와 같습니다"}. ${phrase} $${x}$${small}. 나 ${containers}의 ${label}는 작은 기준으로 $${k * x - n}$개와 같습니다. 나 ${containers}가 가 ${containers}와 같아지려면 작은 기준으로 몇 개만큼 더 필요합니까?`,
-            answer: n,
-            distractors: [n + 1, n - 1, k * x, k * x + n],
-            solution: `큰 기준 하나는 작은 기준 $${k}$개와 같으므로 가의 ${label}는 작은 기준 $${k * x}$개와 같습니다. 나의 ${label}는 $${k * x - n}$개와 같으므로 차이는 $${k * x}-${k * x - n}=${n}$개입니다.`,
-          };
-        }
-        const lo = k * x - n,
-          hi = k * x + n;
+const capacityComparison = depths.map((difficulty) =>
+  elementaryChoice("초3", "2-5-1", {
+    difficulty,
+    title:
+      difficulty === "심화중"
+        ? `간접 비교로 두 통의 들이 차 찾기`
+        : `기준을 맞추어 두 통의 들이 비교하기`,
+    basis:
+      difficulty === "심화중"
+        ? "서로 다른 기준을 공통 단위로 바꾸고 차를 계산한다."
+        : "한쪽 기준을 더 작은 공통 기준으로 바꾸고, 같아지는 경계와 직접 비교 조건을 적용한다.",
+    make(rng): NumericTask {
+      const x = intBetween(rng, 5, 8),
+        n = intBetween(rng, 3, 7),
+        k = intBetween(rng, 2, 5);
+      if (difficulty === "심화중") {
         return {
           parameters: { x, n, k },
-          stem: `${base} $${k}$${capacity ? "컵이 들어갑니다" : "개의 무게와 같습니다"}. ${phrase} $${x}$${small}. 나 ${containers}의 ${label}를 작은 기준으로 재었더니 $${lo}$개 이상 $${hi}$개 이하였습니다. 나 ${containers}의 ${label}가 가보다 클 때 가능한 ${condition}는 몇 가지입니까?`,
+          stem: `큰 계량컵 하나에 작은 계량컵의 물 $${k}$컵이 들어갑니다. 가 통을 가득 채우려면 큰 컵으로 $${x}$번 부어야 합니다. 나 통의 들이는 작은 기준으로 $${k * x - n}$개와 같습니다. 나 통가 가 통와 같아지려면 작은 기준으로 몇 개만큼 더 필요합니까?`,
           answer: n,
-          distractors: [n - 1, n + 1, 2 * n, 2 * n + 1],
-          solution: `가의 ${label}는 작은 기준 $${k}\\times${x}=${k * x}$개와 같습니다. 나의 ${label}가 더 크려면 $${k * x}$개와 같은 경우를 빼고 $${k * x + 1}$개부터 $${hi}$개까지만 셉니다. 따라서 $${n}$가지입니다.`,
+          distractors: [n + 1, n - 1, k * x, k * x + n],
+          solution: `큰 기준 하나는 작은 기준 $${k}$개와 같으므로 가의 들이는 작은 기준 $${k * x}$개와 같습니다. 나의 들이는 $${k * x - n}$개와 같으므로 차이는 $${k * x}-${k * x - n}=${n}$개입니다.`,
         };
-      },
-      solve(stem) {
-        const [k, x, a, b] = nums(stem);
-        return difficulty === "심화중"
-          ? k * x - a
-          : among(a, b).filter((v) => v > k * x).length;
-      },
-    }),
-  );
-}
+      }
+      const lo = k * x - n,
+        hi = k * x + n;
+      return {
+        parameters: { x, n, k },
+        stem: `큰 계량컵 하나에 작은 계량컵의 물 $${k}$컵이 들어갑니다. 가 통을 가득 채우려면 큰 컵으로 $${x}$번 부어야 합니다. 나 통의 들이를 작은 기준으로 재었더니 $${lo}$개 이상 $${hi}$개 이하였습니다. 나 통의 들이가 가보다 클 때 가능한 작은 컵으로 잰 횟수는 몇 가지입니까?`,
+        answer: n,
+        distractors: [n - 1, n + 1, 2 * n, 2 * n + 1],
+        solution: `가의 들이는 작은 기준 $${k}\\times${x}=${k * x}$개와 같습니다. 나의 들이가 더 크려면 $${k * x}$개와 같은 경우를 빼고 $${k * x + 1}$개부터 $${hi}$개까지만 셉니다. 따라서 $${n}$가지입니다.`,
+      };
+    },
+    solve(stem) {
+      const [k, x, a, b] = nums(stem);
+      return difficulty === "심화중"
+        ? k * x - a
+        : among(a, b).filter((v) => v > k * x).length;
+    },
+  }),
+);
 
 const estimate = depths.map((difficulty) =>
   elementaryChoice("초3", "1-5-3", {
@@ -247,67 +233,102 @@ const times = (subtract: boolean) =>
 
 const pictograph = depths.map((difficulty) =>
   elementaryChoice("초3", "2-6-1", {
+    version: "2",
     difficulty,
+    figure: "elem-1",
+    figureKind: "pictograph",
     title:
       difficulty === "심화중"
-        ? "두 그림의 무게를 읽어 차 계산"
-        : "두 종류의 기호에 숨은 단위 판독",
+        ? "그림그래프에서 모둠별 부족분 비교하기"
+        : "두 줄의 합으로 그림 한 칸의 양을 역산하기",
     basis:
       difficulty === "심화중"
-        ? "두 크기의 그림을 각각 실제 개수로 바꾸고 항목의 차를 비교한다."
-        : "한 항목의 전체로 그림 하나의 단위를 역으로 구해 여러 항목의 그림을 다시 해석한다.",
+        ? "기준 모둠과 나머지 두 모둠의 차를 그림 칸으로 구하고 실제 수량으로 바꾼다."
+        : "합계로 범례를 복원하고 그림 칸을 옮긴 뒤 모둠 간 수의 차를 구한다.",
     make(rng): NumericTask {
-      const c = intBetween(rng, 3, 6),
-        a = c + intBetween(rng, 1, 3),
-        b = intBetween(rng, 1, 3),
-        d = intBetween(rng, 1, 3),
-        k = intBetween(rng, 2, 6);
-      const big = 5 * k,
-        small = k;
-      const A = a * big + b * small,
-        B = c * big + d * small;
-      const graph = `그림그래프에는 가 반 $${"■".repeat(a)}${"□".repeat(b)}$, 나 반 $${"■".repeat(c)}${"□".repeat(d)}$가 나타나 있습니다.`;
-      if (difficulty === "심화중") {
+      const a = intBetween(rng, 2, 3);
+      const b = a + 1;
+      const c = intBetween(rng, a + 3, 7);
+      const unit = intBetween(rng, 2, 6);
+      const isHigh = difficulty === "심화상";
+      const figureSpec = {
+        version: "elem-1",
+        kind: "pictograph",
+        unit,
+        ...(isHigh && { hideUnit: true }),
+        items: [a, b, c].map((count, i) => ({
+          label: ["가", "나", "다"][i],
+          count,
+        })),
+      };
+      if (!isHigh) {
+        const deficit = 2 * c - a - b;
         return {
-          parameters: { a, b, c, d, k },
-          stem: `${graph} ■ 하나는 $${big}$개를, □ 하나는 $${small}$개를 나타냅니다. 가 반과 나 반을 합치면 몇 개입니까?`,
-          answer: A + B,
-          distractors: [A, B, A + B - k, A + B + k],
-          solution: `가 반은 ■ $${a}$개와 □ $${b}$개이므로 $${A}$개입니다. 나 반은 ■ $${c}$개와 □ $${d}$개이므로 $${B}$개입니다. 따라서 두 반을 합하면 $${A + B}$개입니다.`,
+          parameters: { a, b, c, unit },
+          figureSpec,
+          stem: "그림그래프에 세 모둠이 모은 솔방울 수가 나와 있습니다. 가와 나 모둠이 각각 다 모둠과 같은 수가 되려면 솔방울을 두 모둠에 모두 몇 개 더 주어야 합니까?",
+          answer: deficit * unit,
+          distractors: [
+            (c - a) * unit,
+            (c - b) * unit,
+            (a + b) * unit + 1,
+            (deficit + 1) * unit,
+          ],
+          solution: `그림에서 가는 $${a}$칸, 나는 $${b}$칸, 다는 $${c}$칸입니다. 가와 나는 각각 $${c - a}$칸과 $${c - b}$칸만큼 부족합니다. 한 칸이 $${unit}$개이므로 모두 $${deficit}\\times${unit}=${deficit * unit}$개가 필요합니다.`,
         };
       }
+      const after = c - a - 2;
       return {
-        parameters: { a, b, c, d, k },
-        stem: `${graph} ■ 하나는 □ 다섯 개만큼을 나타냅니다. 가 반의 실제 개수는 $${A}$개입니다. 나 반의 실제 개수는 몇 개입니까?`,
-        answer: B,
-        distractors: [B + k, B - k, B + big, B + 2 * k],
-        solution: `가 반의 ■ $${a}$개를 □만으로 나타내면 $${5 * a}$개입니다. 원래 □ $${b}$개를 더하면 전체 그림이 □ $${5 * a + b}$개와 같습니다. 실제 수가 $${A}$개이므로 □ 하나는 $${k}$개를 나타냅니다. 같은 방법으로 나 반의 그림은 □ $${5 * c + d}$개와 같아 $${B}$개입니다.`,
+        parameters: { a, b, c, unit },
+        figureSpec,
+        stem: `그림그래프는 세 모둠이 모은 솔방울 수입니다. 가와 나 모둠이 모은 솔방울은 합하여 $${(a + b) * unit}$개입니다. 다 모둠이 그림 한 칸만큼 가 모둠에 나누어 주면, 다 모둠에 남는 솔방울은 가 모둠보다 몇 개 더 많습니까?`,
+        answer: after * unit,
+        distractors: [
+          (c - a) * unit,
+          (after + 1) * unit,
+          (c - 1) * unit,
+          (after + 1) * unit + 1,
+        ],
+        solution: `가와 나의 그림은 합하여 $${a + b}$칸이므로 한 칸에 $${unit}$개입니다. 다에서 가로 한 칸을 옮기면 가는 $${a + 1}$칸, 다는 $${c - 1}$칸입니다. 차이는 $${after}$칸이므로 솔방울 $${after}\\times${unit}=${after * unit}$개입니다.`,
       };
     },
-    solve(stem) {
-      const labels = [...stem.matchAll(/\$([■□]+)\$/g)].map((x) => x[1]);
-      const count = (label: string, value: number) =>
-        [...label].reduce((s, g) => s + (g === "■" ? 5 : 1) * value, 0);
-      if (!labels[0] || !labels[1]) return NaN;
-      if (difficulty === "심화상")
-        return count(labels[1], nums(stem)[0] / count(labels[0], 1));
-      const [big, small] = nums(stem);
-      return [...labels.join("")].reduce(
-        (s, g) => s + (g === "■" ? big : small),
-        0,
-      );
+    solve(stem, choices, figure) {
+      if (!figure) return NaN;
+      const items = figure.items;
+      if (
+        !Array.isArray(items) ||
+        items.length !== 3 ||
+        items.some(
+          (item, i) =>
+            item.label !== ["가", "나", "다"][i] ||
+            !Number.isSafeInteger(item.count) ||
+            item.count < 1,
+        )
+      )
+        return NaN;
+      const [a, b, c] = items.map(({ count }) => count as number);
+      const copy = (count: number, unit: number) =>
+        Array.from({ length: count }, () => unit).reduce((x, y) => x + y, 0);
+      if (difficulty === "심화중") {
+        if (figure.hideUnit || !Number.isSafeInteger(figure.unit)) return NaN;
+        return (
+          copy(c - a, Number(figure.unit)) + copy(c - b, Number(figure.unit))
+        );
+      }
+      if (figure.hideUnit !== true) return NaN;
+      const [total] = nums(stem);
+      const unit = total / (a + b);
+      return Number.isSafeInteger(unit)
+        ? copy(c - 1, unit) - copy(a + 1, unit)
+        : NaN;
     },
   }),
 );
 
 export const E3_MEASUREMENT_MCQ = [
   ...mixedUnits("1-5-1", "cm", "mm", 10, "종이띠의 길이"),
-  ...mixedUnits("1-5-2", "km", "m", 1000, "이동 거리"),
-  ...mixedUnits("1-5-4", "분", "초", 60, "녹음 시간"),
-  ...mixedUnits("2-5-2", "L", "mL", 1000, "물의 들이"),
-  ...mixedUnits("2-5-5", "kg", "g", 1000, "상자의 무게"),
-  ...comparison("2-5-1", true),
-  ...comparison("2-5-4", false),
+  ...E3_UNIT_MEASURES,
+  ...capacityComparison,
   ...estimate,
   ...times(false),
   ...times(true),

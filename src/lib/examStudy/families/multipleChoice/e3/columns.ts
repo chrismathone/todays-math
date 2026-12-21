@@ -128,6 +128,7 @@ function columns(operation: ColumnOperation) {
     },
   });
   const high = elementaryChoice("초3", code, {
+    version: "2",
     difficulty: "심화상",
     title: `두 범위에서 ${verb}의 자리 조건을 만족하는 후보 개수`,
     basis:
@@ -136,10 +137,10 @@ function columns(operation: ColumnOperation) {
       const domain = makeDomain();
       for (let attempt = 0; attempt < 1024; attempt++) {
         const b = fixed(rng);
-        const start = intBetween(rng, 0, domain.length - 8);
+        const start = intBetween(rng, 0, domain.length - 16);
         const group = domain.slice(
           start,
-          start + intBetween(rng, 7, Math.min(domain.length - start, 12)),
+          start + intBetween(rng, 8, Math.min(domain.length - start, 21)),
         );
         if (result(group[0], b) < 0) continue;
         const ordered = group.map((a) => result(a, b)).sort((a, b) => a - b);
@@ -178,7 +179,7 @@ function columns(operation: ColumnOperation) {
         const step = operation.stride ? `이고 $${stride}$의 배수` : "";
         return {
           parameters: { b, first, last, lower, upper },
-          stem: `${ask(b)} 어떤 수가 $${first}$ 이상 $${last}$ 이하${step}입니다. ${subject}이 $${lower}$ 이상 $${upper}$ 미만이 되게 하는 어떤 수는 몇 개입니까?`,
+          stem: `${ask(b)} 어떤 수가 $${first}$ 이상 $${last}$ 이하${step}입니다. ${subject}${subject === "차" ? "가" : "이"} $${lower}$ 이상 $${upper}$ 미만이 되게 하는 어떤 수는 몇 개입니까?`,
           answer: good.length,
           distractors: [unique[0], unique[1], unique[2], unique[3]],
           solution: `${subject}이 $${lower}$ 이상 $${upper}$ 미만인 후보를 먼저 찾으면 $${byResult.join(", ")}$입니다. 윗경계의 값과 같은 결과는 포함하지 않습니다. 이 후보의 계산에서 자리 조건을 확인하면 ${good.map((a) => check(a, b)).join(", ")}만 조건에 맞습니다. 따라서 모두 $${good.length}$개입니다.`,

@@ -468,7 +468,7 @@ export const g6SpaceLessons = [
     explain([s, n, k, a, b, c]) {
       const cube = a === b && a === c;
       return response(
-        `$${n - k}$개 사용, ${cube ? "크기" : "모양"}가 다름`,
+        `$${n - k}$개 사용, ${cube ? "크기가" : "모양이"} 다름`,
         "한 세트의 쌓기나무는 모양과 크기가 같은 정육면체여야 한다.",
         mark(
           `따로 적힌 길이는 $${a},${b},${c}$센티미터이다. ${cube ? "세 길이가 같아 정육면체이다" : "모서리 길이가 서로 달라 정육면체가 아니다"}.`,
@@ -493,7 +493,7 @@ export const g6SpaceLessons = [
       requireCondition(![a, b, c].every((v) => v === s));
       const count = range(1, n).filter((j) => j > k).length;
       return proof(
-        `$${count}$개 사용, ${dim.size === 1 ? "크기" : "모양"}가 다름`,
+        `$${count}$개 사용, ${dim.size === 1 ? "크기가" : "모양이"} 다름`,
         [
           `$${a},${b},${c}$`,
           dim.size === 1 ? "정육면체이다" : "정육면체가 아니다",

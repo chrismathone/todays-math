@@ -12,11 +12,56 @@ import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
 import { NATIVE_MC_STUDY_FAMILIES } from "./families/multipleChoice";
+import { E3_MCQ } from "./families/multipleChoice/e3";
+import { E4_MCQ } from "./families/multipleChoice/e4";
+import { E5_MCQ } from "./families/multipleChoice/e5";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
 
 export const EXAM_STUDY_ENGINE_VERSION = "exam-study-1";
+const revisedElementaryChoice = new Set(
+  [...E3_MCQ, ...E4_MCQ, ...E5_MCQ].filter(({ version }) => version === "2"),
+);
+const previousWrittenVersions = new Map([
+  ["reasoning-g3-foundation-legend", "1-6121469524b5"],
+  ["reasoning-g3-foundation-rows", "1-821f9269d39e"],
+  ["reasoning-g3-lesson-box", "1-710d14f5ead5"],
+  ["reasoning-g3-lesson-c-first-digit", "1-1ca6d09e243f"],
+  ["reasoning-g3-lesson-c-next-bundle", "1-33887c1b8cce"],
+  ["reasoning-g3-lesson-c-radius", "1-5f0d922b31fd"],
+  ["reasoning-g3-lesson-empty", "1-b0735e6fef49"],
+  ["reasoning-g3-lesson-lower-empty-tens", "1-09e099e1a53d"],
+  ["reasoning-g3-lesson-lower-lost-bundle", "1-7fa0e40ebe7b"],
+  ["reasoning-g3-lesson-lower-quotient-switch", "1-9e198d3fd42b"],
+  ["reasoning-g3-lesson-lower-strip-square", "1-f874cd07ff80"],
+  ["reasoning-g3-lesson-shift", "1-a316c1ba7803"],
+  ["reasoning-g3-lesson-thousand", "1-0ef2c2e8a885"],
+  ["reasoning-g3-lesson-tiles", "1-1f659833901b"],
+  ["reasoning-g3-lesson-trade", "1-af87b398559b"],
+  ["reasoning-g3-lesson-turn", "1-b5bba92727e0"],
+  ["reasoning-g3-lesson-two-records", "1-d17895cb0f63"],
+  ["reasoning-g4-split-triangles", "1-ab4b0df188ba"],
+  ["reasoning-g4-lesson-middle-duplicate-ticket", "1-fb73e64b3c04"],
+  ["reasoning-g4-lesson-middle-parallel-crossings", "1-af00b5407d95"],
+  ["reasoning-g4-lesson-middle-tile-inventory", "1-f9e1dcc22a19"],
+  ["reasoning-g3-measure-jugs", "1-af8e7ba37b96"],
+  ["reasoning-g3-spare-beads", "1-97933ebbaa69"],
+  ["reasoning-g3-lesson-middle-frame-stock", "1-8fe9a81d3af6"],
+  ["reasoning-g3-lesson-middle-digit-share", "1-f53b79b30ed6"],
+]);
+const writtenEditorialVersions = new Map([
+  ["reasoning-g3-reach-tags", "1-18779270bdb5"],
+  ["reasoning-g3-reach-traces", "1-e0c07039079c"],
+  ["reasoning-g3-lesson-high-stock-frames", "1-4c3080494a8a"],
+  ["reasoning-g3-lesson-high-fact-count", "1-04e01c350058"],
+  ["reasoning-g3-lesson-high-compass-tour", "1-b8e1b8454f9c"],
+  ["reasoning-g3-lesson-high-match-carries", "1-678fb8416d18"],
+]);
+
+export function writtenEditorialVersion(familyId: string) {
+  return writtenEditorialVersions.get(familyId);
+}
 
 export function assertCanonicalParams(params: CanonicalParams): void {
   const validValue = (value: CanonicalParam): boolean =>
@@ -121,6 +166,8 @@ export function defaultStudyFamilies(
 
 export function studyManifestVersion(
   families: readonly ExamStudyFamily[],
+  selectable?: ReadonlySet<ExamStudyFamily>,
+  forSelection = false,
 ): string {
   // Eligibility applies directSelectionOnly before hashing the generation pool.
   // Explicit recipes for the same family version retain their identity.
@@ -129,28 +176,41 @@ export function studyManifestVersion(
     requirements: STUDY_REQUIREMENTS,
     families: [...families]
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      .map((f) => ({
-        id: f.id,
-        version: f.version,
-        course: f.course,
-        ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
-        ...(f.recipeScopedVersion && { recipeScopedVersion: true }),
-        source: f.source,
-        fulfills: f.fulfills,
-        formats: f.formats,
-        difficulties: f.difficulties,
-        representation: f.representation,
-        figureKinds: f.figureKinds,
-        evidence: f.evidence,
-        domain:
-          f.paramDomain.kind === "finite"
-            ? {
-                kind: "finite",
-                size: f.paramDomain.size,
-                parameters: f.paramDomain.enumerate(),
-              }
-            : f.paramDomain,
-      })),
+      .map((f) => {
+        // These choices previously contributed version 1 text descriptors
+        // to every recipe. Keep that fingerprint for recipes unable to use them.
+        const unavailable = selectable && !selectable.has(f);
+        const versionOne = unavailable && revisedElementaryChoice.has(f);
+        // The revised written families keep their previous fingerprint
+        // in recipes that cannot select them. Their finite domains are unchanged.
+        const previousWrittenVersion =
+          (unavailable || forSelection
+            ? writtenEditorialVersion(f.id)
+            : undefined) ??
+          (unavailable ? previousWrittenVersions.get(f.id) : undefined);
+        return {
+          id: f.id,
+          version: versionOne ? "1" : (previousWrittenVersion ?? f.version),
+          course: f.course,
+          ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
+          ...(f.recipeScopedVersion && { recipeScopedVersion: true }),
+          source: f.source,
+          fulfills: f.fulfills,
+          formats: f.formats,
+          difficulties: f.difficulties,
+          representation: versionOne ? "text" : f.representation,
+          figureKinds: versionOne ? [] : f.figureKinds,
+          evidence: f.evidence,
+          domain:
+            f.paramDomain.kind === "finite"
+              ? {
+                  kind: "finite",
+                  size: f.paramDomain.size,
+                  parameters: f.paramDomain.enumerate(),
+                }
+              : f.paramDomain,
+        };
+      }),
   }).slice(0, 24)}`;
 }
 
@@ -169,6 +229,7 @@ export function studyCatalogFor(
       all.filter(
         (f) => !f.recipeScopedVersion || !course || f.course === course,
       ),
+      course ? new Set(all.filter((f) => f.course === course)) : undefined,
     ),
     courses: EXAM_STUDY_COURSES,
     families: all

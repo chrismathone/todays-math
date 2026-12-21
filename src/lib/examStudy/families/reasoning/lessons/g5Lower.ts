@@ -243,7 +243,7 @@ export const g5LowerLessons = [
       "평행한 두 직선 사이의 높이는 바뀌지 않으므로 삼각형 밑변을 두 배와 비교한다.",
     branches: ["삼각형이 더 작음", "삼각형이 더 큼"],
     prompt:
-      "평행사변형 $\\mathrm{ABCD}$의 밑변 $\\overline{\\mathrm{AB}}$가 $@$ cm이고 넓이는 $@$ cm²이다. $\\overline{\\mathrm{AB}}$를 $\\mathrm{B}$ 쪽으로 늘여 $\\overline{\\mathrm{BE}}=@$ cm가 되도록 $\\mathrm{E}$를 찍고 $\\overline{\\mathrm{CD}}$ 위에 $\\mathrm{P}$를 잡았다. $\\triangle\\mathrm{AEP}$와 평행사변형 중 넓이가 어느 쪽이 얼마나 더 큰지 구하고 $\\mathrm{P}$를 옮겨도 같은지 설명하시오.",
+      "평행사변형 $\\mathrm{ABCD}$의 밑변 $\\overline{\\mathrm{AB}}$가 $@$ cm이고 넓이는 $@$ cm²이다. $\\overline{\\mathrm{AB}}$를 $\\mathrm{B}$ 쪽으로 늘여 $\\overline{\\mathrm{BE}}$의 길이가 $@$ cm가 되도록 $\\mathrm{E}$를 찍고 $\\overline{\\mathrm{CD}}$ 위에 $\\mathrm{P}$를 잡았다. $\\triangle\\mathrm{AEP}$와 평행사변형 중 넓이가 어느 쪽이 얼마나 더 큰지 구하고 $\\mathrm{P}$를 $\\overline{\\mathrm{CD}}$ 위에서 옮겨도 같은지 설명하시오.",
     givens(i, b) {
       const a = 9 + i,
         h = 2 * (3 + i);
@@ -630,7 +630,7 @@ export const g5LowerLessons = [
       "각 상자의 표를 구할 때에는 한 묶음의 곱과 한 몫의 나눗셈을 각각 먼저 계산한다.",
     branches: ["봉지로 받은 반이 더 많음", "나누어 받은 반이 더 많음"],
     prompt:
-      "가와 나 두 반에 입장권이 $@$장씩 있었다. 가는 한 봉지에 $@$장인 표 $@$봉지를 더 받았고 나는 별도의 표 $@$장을 $@$개 반에 똑같이 나눈 것 중 한 몫을 더 받았다. 두 반 모두 표 $@$장씩을 썼다. 각 반에 남은 양을 괄호 없는 식으로 따로 나타내고, 어느 반에 몇 장 더 남는지 계산 순서와 함께 설명하시오.",
+      "가 반과 나 반에 입장권이 $@$장씩 있었다. 가 반은 한 봉지에 $@$장인 표 $@$봉지를 더 받았고 나 반은 별도의 표 $@$장을 $@$개 반에 똑같이 나눈 것 중 한 몫을 더 받았다. 두 반 모두 표 $@$장씩을 썼다. 각 반에 남은 양을 괄호 없는 식으로 따로 나타내고, 어느 반에 몇 장 더 남는지 계산 순서와 함께 설명하시오.",
     givens(i, b) {
       const a = 12 + i,
         n = 4 + (i % 3),
@@ -641,23 +641,23 @@ export const g5LowerLessons = [
       const p = a + k * n - u,
         q = a + c / d - u;
       return response(
-        `가 $${p}$장, 나 $${q}$장, ${p > q ? "가" : "나"}에 $${Math.abs(p - q)}$장 더 남는다.`,
+        `가 반 $${a}+${k}\\times${n}-${u}=${p}$장, 나 반 $${a}+${c}\\div${d}-${u}=${q}$장, ${p > q ? "가" : "나"} 반에 $${Math.abs(p - q)}$장 더 남는다.`,
         `처음 있던 표와 사용한 표는 두 반에서 같다. 새로 받은 양만 서로 다를 수 있다.`,
         mark(
-          `가는 새로 받은 봉지 안의 표만 곱한다. $${a}+${k}\\times${n}-${u}$에서 $${k}\\times${n}=${k * n}$을 먼저 구하고 $${a}+${k * n}-${u}=${a + k * n}-${u}=${p}$장이다.`,
-          `가의 식에서 봉지에 든 표의 총수를 먼저 구했다.`,
+          `가 반은 새로 받은 봉지 안의 표만 곱한다. $${a}+${k}\\times${n}-${u}$에서 $${k}\\times${n}=${k * n}$을 먼저 구하고 $${a}+${k * n}-${u}=${a + k * n}-${u}=${p}$장이다.`,
+          `가 반의 식에서 봉지에 든 표의 총수를 먼저 구했다.`,
           `봉지를 모아 낱개를 더하는 그림을 그려도 된다.`,
           `처음 있던 표까지 봉지 수만큼 곱했다.`,
         ),
         mark(
-          `나는 여러 반에 나누어 준 것 중 한 몫만 더한다. $${a}+${c}\\div${d}-${u}$에서 $${c}\\div${d}=${c / d}$를 먼저 구하고 $${a}+${c / d}-${u}=${a + c / d}-${u}=${q}$장이다.`,
-          `나의 식에서 나누어 받은 몫을 먼저 구했다.`,
+          `나 반은 여러 반에 나누어 준 것 중 한 몫만 더한다. $${a}+${c}\\div${d}-${u}$에서 $${c}\\div${d}=${c / d}$를 먼저 구하고 $${a}+${c / d}-${u}=${a + c / d}-${u}=${q}$장이다.`,
+          `나 반의 식에서 나누어 받은 몫을 먼저 구했다.`,
           `한 몫을 표시한 뒤 식으로 써도 된다.`,
           `처음 받은 양까지 모두 나누었다.`,
         ),
         `어느 반이든 묶음의 수나 한 몫을 먼저 정해야 그만큼만 더할 수 있다. 이후에는 왼쪽부터 더하고 뺀다.`,
         mark(
-          `$${Math.max(p, q)}-${Math.min(p, q)}=${Math.abs(p - q)}$이므로 ${p > q ? "가" : "나"}에 $${Math.abs(p - q)}$장 더 남는다. 같은 양을 썼으므로 이 차이는 새로 받은 표의 차와 같다.`,
+          `$${Math.max(p, q)}-${Math.min(p, q)}=${Math.abs(p - q)}$이므로 ${p > q ? "가" : "나"} 반에 $${Math.abs(p - q)}$장 더 남는다. 같은 양을 썼으므로 이 차이는 새로 받은 표의 차와 같다.`,
           `남은 표를 비교해 차이와 그 까닭을 밝혔다.`,
           `새로 받은 양만 비교하여 확인해도 된다.`,
           `두 반에서 쓴 표 수를 한꺼번에 뺐다.`,
@@ -668,7 +668,7 @@ export const g5LowerLessons = [
       const p = range(1, n).reduce((s) => s + k, a - u),
         q = only(range(0, 100).filter((x) => (x + u - a) * d === c));
       return proof(
-        `가 $${p}$장, 나 $${q}$장, ${p > q ? "가" : "나"}에 $${Math.abs(p - q)}$장 더 남는다.`,
+        `가 반 $${a}+${k}\\times${n}-${u}=${p}$장, 나 반 $${a}+${c}\\div${d}-${u}=${q}$장, ${p > q ? "가" : "나"} 반에 $${Math.abs(p - q)}$장 더 남는다.`,
         `=${p}$`,
         `=${q}$`,
         Math.abs(k * n - c / d),
@@ -1561,52 +1561,69 @@ export const g5LowerLessons = [
     },
   }),
   lesson("g5-lesson-lower-shared-hours", {
-    title: "두 전시실에 모두 들어갈 수 있는 연속 번호",
+    title: "두 전시실의 공통 번호에서 정지 번호 빼기",
     difficulty: "심화하",
     insight:
-      "두 구간의 겹친 첫 번호와 마지막 번호를 확인한 뒤 양 끝을 모두 센다.",
-    branches: ["공통 구간이 가운데 걸침", "한 구간이 다른 구간 안에 듦"],
+      "두 범위의 공통 번호를 찾고 정지된 번호도 공통 범위 안에 속하는 것만 뺀다.",
+    branches: ["정지 범위가 공통 범위를 가름", "정지 범위가 공통 범위 밖까지 이어짐"],
     prompt:
-      "입장권에는 자연수 번호가 하나씩 있다. 가 전시실은 $@$번 이상 $@$번 이하, 나 전시실은 $@$번 이상 $@$번 이하의 표만 받는다. 두 곳에 모두 들어가는 가장 작은 번호와 가장 큰 번호, 가능한 서로 다른 번호의 개수를 구하고 양 끝을 넣는 까닭을 설명하시오.",
+      "입장권에는 자연수 번호가 하나씩 있다. 가 전시실은 $@$번 이상 $@$번 이하, 나 전시실은 $@$번 이상 $@$번 이하의 표만 받는다. $@$번 이상 $@$번 이하인 표는 두 전시실 모두에서 사용이 정지되었다. 실제로 두 곳에 모두 들어갈 수 있는 번호를 모두 쓰고 몇 개인지 구하시오. 기준과 같은 번호를 어떻게 처리했는지도 설명하시오.",
     givens(i, b) {
       const a = 21 + i,
-        k = 3 + (i % 4);
-      return [a, a + 2 * k, b ? a + 1 : a + k, b ? a + k : a + 3 * k];
+        k = 5 + (i % 4);
+      return [
+        a,
+        a + 2 * k,
+        a + k,
+        a + 3 * k,
+        b ? a + k - 2 : a + k + 2,
+        b ? a + k + 1 : a + k + 3,
+      ];
     },
-    explain([a, c, b, d]) {
-      const l = Math.max(a, b),
-        h = Math.min(c, d);
+    explain([a, b, c, d, firstStop, lastStop]) {
+      const first = Math.max(a, c),
+        last = Math.min(b, d),
+        firstOmitted = Math.max(first, firstStop),
+        lastOmitted = Math.min(last, lastStop),
+        total = last - first + 1,
+        omitted = lastOmitted - firstOmitted + 1,
+        allowed = [
+          ...range(first, firstOmitted - 1),
+          ...range(lastOmitted + 1, last),
+        ];
       return response(
-        `$${l}$번부터 $${h}$번까지 $${h - l + 1}$개`,
-        `두 곳 모두에 들어가려면 아래쪽 기준 두 개와 위쪽 기준 두 개를 한꺼번에 만족해야 한다.`,
+        `$${allowed.join(", ")}$번, $${allowed.length}$개`,
+        "두 곳에 모두 들어가려면 두 전시실의 번호 기준을 모두 만족해야 한다.",
         mark(
-          `아래쪽에서는 $${a}$ 이상이면서 $${b}$ 이상이어야 한다. 둘 중 큰 $${l}$부터 두 조건을 모두 지키므로 가장 작은 번호는 $${l}$이다.`,
-          `두 최솟값 중 더 큰 쪽이 시작인 이유를 설명했다.`,
-          `두 수직선의 공통 시작을 표시해도 된다.`,
-          `작은 쪽부터 전부 넣었다.`,
+          `아래쪽 기준 중 큰 $${first}$번부터 위쪽 기준 중 작은 $${last}$번까지가 두 곳의 공통 범위이다. 이상과 이하는 기준을 포함하므로 양 끝을 세면 $${last}-${first}+1=${total}$개이다.`,
+          "공통 범위의 양 끝 번호를 맞게 구했다.",
+          "두 전시실에 들어갈 수 있는 번호를 각각 적어 공통 번호를 찾아도 된다.",
+          "한 전시실에만 들어갈 수 있는 번호를 공통 번호에 넣었다.",
+        ),
+        "정지 범위의 양 끝도 이상과 이하로 지정했으므로 정지 대상에 들어간다.",
+        mark(
+          `다만 공통 범위에서 뺄 번호는 그 안에 들어 있는 정지 번호뿐이다. $${firstOmitted}$번부터 $${lastOmitted}$번까지 빼므로 $${lastOmitted}-${firstOmitted}+1=${omitted}$개를 뺀다.`,
+          "빼야 하는 정지 번호 가운데 한쪽 끝을 맞게 구했다.",
+          "공통 번호 목록에 정지 표시를 해서 찾아도 된다.",
+          "공통 범위 바깥의 정지 번호까지 뺐다.",
         ),
         mark(
-          `위쪽에서는 $${c}$ 이하이면서 $${d}$ 이하이어야 한다. 작은 $${h}$까지가 두 조건을 모두 지키므로 가장 큰 번호는 $${h}$이다.`,
-          `두 최댓값 중 더 작은 쪽을 끝으로 정했다.`,
-          `조건에 맞지 않기 시작하는 번호를 찾아도 된다.`,
-          `가장 큰 번호까지 포함했다.`,
-        ),
-        `이상과 이하는 각각 기준 수도 포함하므로 $${l}$번과 $${h}$번 모두 들어간다.`,
-        mark(
-          `양 끝의 차 $${h}-${l}=${h - l}$은 번호 사이의 간격 수이다. 첫 번호까지 세면 $${h - l}+1=${h - l + 1}$개이다.`,
-          `양끝을 포함하는 원리로 간격 수와 번호 수를 구분했다.`,
-          `가능한 번호를 모두 적어도 된다.`,
-          `두 끝의 차만 답했다.`,
+          `정지 번호를 빼고 남는 번호는 $${allowed.join(", ")}$번이다. 남는 개수는 $${total}-${omitted}=${allowed.length}$개이다.`,
+          "남는 번호 목록과 개수 중 하나를 맞게 구했다.",
+          "남은 번호를 한 장씩 세어도 된다.",
+          "정지된 번호를 남는 목록에 다시 넣었다.",
         ),
       );
     },
-    check([a, c, b, d]) {
-      const list = range(a, c).filter((x) => x >= b && x <= d);
+    check([a, b, c, d, firstStop, lastStop]) {
+      const both = range(a, b).filter((x) => x >= c && x <= d),
+        blocked = both.filter((x) => firstStop <= x && x <= lastStop),
+        allowed = both.filter((x) => x < firstStop || x > lastStop);
       return proof(
-        `$${list[0]}$번부터 $${list[list.length - 1]}$번까지 $${list.length}$개`,
-        list[0],
-        list[list.length - 1],
-        `=${list.length}$`,
+        `$${allowed.join(", ")}$번, $${allowed.length}$개`,
+        [both[0], both.at(-1)!, `=${both.length}$`],
+        [blocked[0], blocked.at(-1)!, `=${blocked.length}$`],
+        [allowed.join(", "), `=${allowed.length}$`],
       );
     },
   }),

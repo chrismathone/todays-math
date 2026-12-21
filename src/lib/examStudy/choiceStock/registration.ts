@@ -3,7 +3,12 @@ import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
 import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
-import type { ChoiceStockRecipe } from "@/contracts/choiceStockAdoption.contract";
+import {
+  choiceStockLessonGrade,
+  isReviewedElementaryChoice,
+  requiresExactNativeChoice,
+  type ChoiceStockRecipe,
+} from "@/contracts/choiceStockAdoption.contract";
 import { problemCreateRequestSchema } from "@/contracts/problem.contract";
 import { deriveQuestionType } from "@/lib/ai/questionType";
 import { BLANK_SECTIONS, sectionKeyOf } from "@/lib/concept-blank/sections";
@@ -32,7 +37,7 @@ export const stockExport = z.object({
     z.object({
       id: idSchema,
       unitId: z.uuid(),
-      grade: z.enum(["중1", "중2", "중3"]),
+      grade: choiceStockLessonGrade,
       chapter: text,
       lesson: text,
       tier: z.enum(REASONING_DIFFICULTIES),
@@ -81,9 +86,15 @@ function replay(
     !family.unitSections.includes(row.lesson)
   )
     return;
+  const draft = family.generate(row.seed, row.variant);
+  if (
+    (row.grade === "초3" || row.grade === "초4") &&
+    draft.questionType !== "객관식"
+  )
+    return;
   const verified = verifyCandidate(
     family,
-    family.generate(row.seed, row.variant),
+    draft,
     row.seed,
     row.variant,
     row.tier,
@@ -118,6 +129,28 @@ export function proveRegistration(
   if (!lessons.has(lesson(row))) throw Error("UNKNOWN_CURRICULUM_LESSON");
   const original = registered.get(row.familyKey);
   const native = replay(original, row, false);
+  if (
+    requiresExactNativeChoice(row.grade) &&
+    (!native ||
+      !original ||
+      original.id !== row.familyKey ||
+      original.source !== "authored" ||
+      original.formats.length !== 1 ||
+      original.formats[0] !== "객관식" ||
+      original.difficulties.length !== 1 ||
+      original.difficulties[0] !== row.tier ||
+      original.unitSections.length !== 1 ||
+      ((row.grade === "초3" || row.grade === "초4") &&
+        (original.unitIds.length !== 1 ||
+          original.unitIds[0] !== `${row.grade}|${row.lesson}`)) ||
+      !isReviewedElementaryChoice({
+        grade: row.grade,
+        section: row.lesson,
+        difficulty: row.tier,
+        familyKey: row.familyKey,
+      }))
+  )
+    throw Error(`G${row.grade[1]}_NATIVE_CHOICE_REQUIRED`);
   const author = authored.get(row.familyKey);
   const extended = original && extendStockLegacy(original);
   const family = native ? original : (author ?? extended);
@@ -177,6 +210,14 @@ export function proveRegistration(
     : author
       ? "separately-authored"
       : "stock-only-adaptation";
+  if (
+    row.grade === "초6" &&
+    (!native ||
+      family.source !== "authored" ||
+      family.formats.length !== 1 ||
+      family.formats[0] !== "객관식")
+  )
+    throw Error("G6_NATIVE_CHOICE_REQUIRED");
   const identity = {
     id: row.id,
     unit,

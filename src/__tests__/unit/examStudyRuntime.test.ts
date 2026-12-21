@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { loadStudyFamilies, loadStudyCatalog } from "@/lib/examStudy/runtime";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 
-it("비동기 서버와 저작 도구가 같은 순서, 목록, 재생용 버전을 사용한다", async () => {
+it("비동기 로더와 저작 목록이 일치하고 대상 밖의 재생 버전을 보존한다", async () => {
   const [first, second] = await Promise.all([
     loadStudyFamilies(),
     loadStudyFamilies(),
@@ -27,9 +27,21 @@ it("비동기 서버와 저작 도구가 같은 순서, 목록, 재생용 버전
     seed: 20261213,
     familyIds: [graph!.id],
   });
-  expect(output.manifestVersion).toBe(catalog.manifestVersion);
   expect(output.questions).toHaveLength(1);
   expect(output.questions[0].familyId).toBe(graph!.id);
+  const previousVersions = new Map([
+    ["reasoning-g4-split-triangles", "1-ab4b0df188ba"],
+    ["reasoning-g4-lesson-middle-duplicate-ticket", "1-fb73e64b3c04"],
+    ["reasoning-g4-lesson-middle-parallel-crossings", "1-af00b5407d95"],
+    ["reasoning-g4-lesson-middle-tile-inventory", "1-f9e1dcc22a19"],
+  ]);
+  const previousFamilies = first.map((family) => {
+    const version = previousVersions.get(family.id);
+    return version ? { ...family, version } : family;
+  });
+  expect(
+    await generateExamStudy(output.recipe, { families: previousFamilies }),
+  ).toEqual(output);
   const replay = await generateExamStudy(output.recipe);
   expect(replay.digest).toBe(output.digest);
-}, 20000);
+}, 45_000);

@@ -26,6 +26,7 @@ import { reviewedFormula20261218ExtraWave3Targets } from "./reviewedFormula20261
 import { reviewedFormula20261218ExtraWave5Targets } from "./reviewedFormula20261218ExtraWave5/targets";
 import { reviewedFormula20261218ExtraWave6Targets } from "./reviewedFormula20261218ExtraWave6/targets";
 import { m2ClaudeSubscriptionOther20261218Targets } from "./m2ClaudeSubscriptionOther20261218/targets";
+import { g6Reinforce20261221Chapter13Targets } from "./g6Reinforce20261221Chapter13/targets";
 import { m2ClaudeSubscriptionGeometry20261218Targets } from "./m2ClaudeSubscriptionGeometry20261218/targets";
 import { m1WrittenPhase2TwentiethOrderTargets } from "./m1WrittenPhase2TwentiethOrder/targets";
 import { m2WrittenPhase2EleventhFunctionsTargets } from "./m2WrittenPhase2EleventhFunctions/targets";
@@ -40,6 +41,7 @@ import { m3WrittenPhase2NinthMediumTargets } from "./m3WrittenPhase2NinthMedium/
 import { m3WrittenPhase2NinthQuadraticTargets } from "./m3WrittenPhase2NinthQuadratic/targets";
 import { m3WrittenPhase2NinthStatsTargets } from "./m3WrittenPhase2NinthStats/targets";
 import { lessonAnchors } from "./lessons/targets";
+import { g6Reinforce20261221Chapter12Targets } from "./g6Reinforce20261221Chapter12/targets";
 import { m1WrittenPhase2FourthAnchors } from "./m1WrittenPhase2Fourth/anchors";
 import { m1WrittenPhase2FifthAnchors } from "./m1WrittenPhase2Fifth/anchors";
 import { m1WrittenPhase2SixthAnchors } from "./m1WrittenPhase2Sixth/anchors";
@@ -53,7 +55,41 @@ import { m1WrittenPhase2TwelfthStatisticsTargets } from "./m1WrittenPhase2Twelft
 import { m1WrittenPhase2TwelfthGeometryTargets } from "./m1WrittenPhase2TwelfthGeometry/targets";
 import { m1WrittenPhase2ThirteenthPlaneTargets } from "./m1WrittenPhase2ThirteenthPlane/targets";
 import { m1WrittenPhase2ThirteenthSolidsTargets } from "./m1WrittenPhase2ThirteenthSolids/targets";
+import { g6Reinforce20261221Chapter14Targets } from "./g6Reinforce20261221Chapter14/targets";
 import { m1ClaudeSubscriptionReinforce20261218Targets } from "./m1ClaudeSubscriptionReinforce20261218/targets";
+import { g4Reinforce20261221Chapter11Targets } from "./g4Reinforce20261221Chapter11/targets";
+import { g4Reinforce20261221Chapter12Targets } from "./g4Reinforce20261221Chapter12/targets";
+import { g4Reinforce20261221Chapter13Targets } from "./g4Reinforce20261221Chapter13/targets";
+import { g4Reinforce20261221Chapter14Targets } from "./g4Reinforce20261221Chapter14/targets";
+import { g4Reinforce20261221Chapter16Targets } from "./g4Reinforce20261221Chapter16/targets";
+import { g4Reinforce20261221Chapter15Targets } from "./g4Reinforce20261221Chapter15/targets";
+import { g4Reinforce20261221Chapter21Targets } from "./g4Reinforce20261221Chapter21/targets";
+import { g4Reinforce20261221Chapter22Targets } from "./g4Reinforce20261221Chapter22/targets";
+import { g4Reinforce20261221Chapter25Targets } from "./g4Reinforce20261221Chapter25/targets";
+import { g4Reinforce20261221Chapter24Targets } from "./g4Reinforce20261221Chapter24/targets";
+import { g4Reinforce20261221Chapter23Targets } from "./g4Reinforce20261221Chapter23/targets";
+import { g4Reinforce20261221Chapter26Targets } from "./g4Reinforce20261221Chapter26/targets";
+import { g5Reinforce20261221Chapter11Targets } from "./g5Reinforce20261221Chapter11/targets";
+import { g6Reinforce20261221Chapter11Targets } from "./g6Reinforce20261221Chapter11/targets";
+import { g5Reinforce20261221Chapter12Targets } from "./g5Reinforce20261221Chapter12/targets";
+import { g5Reinforce20261221Chapter13Targets } from "./g5Reinforce20261221Chapter13/targets";
+import { g5Reinforce20261221Chapter15Targets } from "./g5Reinforce20261221Chapter15/targets";
+import { g5Reinforce20261221Chapter23Targets } from "./g5Reinforce20261221Chapter23/targets";
+import { g5Reinforce20261221Chapter14Targets } from "./g5Reinforce20261221Chapter14/targets";
+import { g5Reinforce20261221Chapter16Targets } from "./g5Reinforce20261221Chapter16/targets";
+import { g5Reinforce20261221Chapter21Targets } from "./g5Reinforce20261221Chapter21/targets";
+import { g5Reinforce20261221Chapter22Targets } from "./g5Reinforce20261221Chapter22/targets";
+import { g5Reinforce20261221Chapter26Targets } from "./g5Reinforce20261221Chapter26/targets";
+import { g5Reinforce20261221Chapter24Targets } from "./g5Reinforce20261221Chapter24/targets";
+import { g5Reinforce20261221Chapter25Targets } from "./g5Reinforce20261221Chapter25/targets";
+import { g6Reinforce20261221Chapter16Targets } from "./g6Reinforce20261221Chapter16/targets";
+import { g6Reinforce20261221Chapter15Targets } from "./g6Reinforce20261221Chapter15/targets";
+import { g6Reinforce20261221Chapter21Targets } from "./g6Reinforce20261221Chapter21/targets";
+import { g6Reinforce20261221Chapter22Targets } from "./g6Reinforce20261221Chapter22/targets";
+import { g6Reinforce20261221Chapter23Targets } from "./g6Reinforce20261221Chapter23/targets";
+import { g6Reinforce20261221Chapter24Targets } from "./g6Reinforce20261221Chapter24/targets";
+import { g6Reinforce20261221Chapter26Targets } from "./g6Reinforce20261221Chapter26/targets";
+import { g6Reinforce20261221Chapter25Targets } from "./g6Reinforce20261221Chapter25/targets";
 import { m1WrittenPhase2FourteenthTargets } from "./m1WrittenPhase2Fourteenth/targets";
 import { m3WrittenPhase2FourthTargets } from "./m3WrittenPhase2Fourth/targets";
 import { m3WrittenPhase2FifthTargets } from "./m3WrittenPhase2Fifth/targets";
@@ -1175,7 +1211,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-stopped-game": ["m2-09-04-c1"],
   "reasoning-g5-book-means": ["e5-2-6-2-c1", "e5-2-6-2-c2"],
   "reasoning-g5-half-turn": ["e5-2-3-4-c2", "e5-2-3-4-c3"],
-  "reasoning-g6-survey-graphs": ["e6-1-5-5-c1", "e6-1-5-5-c3"],
+  "reasoning-g6-survey-graphs": ["e6-1-5-5-c3"],
   "reasoning-g6-painted-towers": ["e6-2-3-4-c2", "e6-2-3-4-c3"],
   "reasoning-m3-cyclic-angle-gaps": ["m3-06-04-c1", "m3-06-04-c4"],
   "reasoning-m3-tower-sightlines": ["m3-05-03-c1", "m3-05-03-c6"],
@@ -1219,6 +1255,7 @@ export const m2LowerDecimalAnchors: Readonly<
 
 /** Only skills used in both branches of a new written method. */
 export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
+  ...g4Reinforce20261221Chapter22Targets,
   "reasoning-g3-foundation-rows": ["e3-1-3-2-c1", "e3-1-3-2-c2"],
   "reasoning-g3-foundation-legend": ["e3-2-6-2-c2", "e3-2-6-2-c3"],
   "reasoning-g3-foundation-digits": ["e3-1-1-1-c1", "e3-1-1-1-c2"],
@@ -1260,6 +1297,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...foundationAnchors,
     ...m2LowerDecimalAnchors,
     ...lessonAnchors,
+    ...g6Reinforce20261221Chapter12Targets,
     ...m2ContextAnchors,
     ...g5DivisibilityAnchors,
     ...g5ReachAnchors,
@@ -1282,6 +1320,39 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2ThirteenthPlaneTargets,
     ...m1WrittenPhase2ThirteenthSolidsTargets,
     ...m1ClaudeSubscriptionReinforce20261218Targets,
+    ...g4Reinforce20261221Chapter11Targets,
+    ...g4Reinforce20261221Chapter12Targets,
+    ...g4Reinforce20261221Chapter13Targets,
+    ...g4Reinforce20261221Chapter14Targets,
+    ...g4Reinforce20261221Chapter16Targets,
+    ...g4Reinforce20261221Chapter15Targets,
+    ...g4Reinforce20261221Chapter21Targets,
+    ...g4Reinforce20261221Chapter25Targets,
+    ...g4Reinforce20261221Chapter24Targets,
+    ...g4Reinforce20261221Chapter23Targets,
+    ...g4Reinforce20261221Chapter26Targets,
+    ...g5Reinforce20261221Chapter11Targets,
+    ...g6Reinforce20261221Chapter11Targets,
+    ...g5Reinforce20261221Chapter12Targets,
+    ...g5Reinforce20261221Chapter13Targets,
+    ...g5Reinforce20261221Chapter15Targets,
+    ...g5Reinforce20261221Chapter23Targets,
+    ...g5Reinforce20261221Chapter14Targets,
+    ...g5Reinforce20261221Chapter16Targets,
+    ...g5Reinforce20261221Chapter21Targets,
+    ...g5Reinforce20261221Chapter22Targets,
+    ...g5Reinforce20261221Chapter26Targets,
+    ...g5Reinforce20261221Chapter24Targets,
+    ...g5Reinforce20261221Chapter25Targets,
+    ...g6Reinforce20261221Chapter16Targets,
+    ...g6Reinforce20261221Chapter14Targets,
+    ...g6Reinforce20261221Chapter15Targets,
+    ...g6Reinforce20261221Chapter21Targets,
+    ...g6Reinforce20261221Chapter22Targets,
+    ...g6Reinforce20261221Chapter23Targets,
+    ...g6Reinforce20261221Chapter24Targets,
+    ...g6Reinforce20261221Chapter26Targets,
+    ...g6Reinforce20261221Chapter25Targets,
     ...m1WrittenPhase2FourteenthTargets,
     ...m3WrittenPhase2FourthTargets,
     ...m3WrittenPhase2FifthTargets,
@@ -1354,6 +1425,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3MediumAnchors,
     ...g6DepthAnchors,
     ...g6RatiosAnchors,
+    ...g6Reinforce20261221Chapter13Targets,
     ...g3SharesAnchors,
     ...g3MeasureAnchors,
     ...m1StatisticsAnchors,

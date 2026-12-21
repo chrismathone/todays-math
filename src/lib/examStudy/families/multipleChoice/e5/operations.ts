@@ -12,6 +12,7 @@ const mixes = [
 const arithmetic = mixes.map(([code, difficulty]) =>
   elementaryChoice("초5", code, {
     difficulty,
+    version: "2",
     title: "가려진 연산과 괄호 위치가 일치하는 값",
     basis:
       "적용해야 할 연산 순서와 괄호가 바꾸는 결과를 대비하여 빈칸을 역산하거나 수의 범위를 정한다.",
@@ -21,13 +22,14 @@ const arithmetic = mixes.map(([code, difficulty]) =>
       const c = intBetween(rng, 3, 7);
       const x = intBetween(rng, 9, 17);
       if (code === "1-1-2") {
-        const total = a + c * (x - b + 7);
+        const total = a + c * (x + b);
+        const second = a - c + (x + b) * (c + 1);
         return {
           parameters: { a, b, c, x },
-          stem: `어떤 수에 $7$을 더하고 $${b}$를 뺀 뒤 $${c}$을 곱했습니다. 여기에 $${a}$를 더하면 $${total}$입니다. 어떤 수는 얼마입니까?`,
+          stem: `첫째 식 $${a}+${c}\\times(\\square+${b})$의 값은 $${total}$이고, 둘째 식 $${a - c}+(\\square+${b})\\times${c + 1}$의 값은 $${second}$입니다. 두 빈칸에 같은 수가 들어갑니다. 빈칸에 들어갈 수는 얼마입니까?`,
           answer: x,
-          distractors: [x + 7, x + b, x + b + 7, x + c * (b + 7)],
-          solution: `마지막 계산인 더하기부터 되돌립니다. $${total}-${a}=${total - a}$이고, 이를 $${c}$으로 나누면 $${x - b + 7}$입니다. 앞의 뺄셈을 되돌려 $${b}$를 더한 뒤 처음 더한 $7$을 빼면 $${x}$입니다.`,
+          distractors: [x - 1, x + 1, x + b, x + b + c],
+          solution: `두 식의 값 차이는 $${second}-${total}=${second - total}$입니다. 둘째 식은 앞에서 더하는 수가 $${c}$만큼 줄었지만 괄호를 한 번 더 더합니다. 따라서 괄호 안 합은 $${second - total}+${c}=${x + b}$이고, 빈칸은 $${x + b}-${b}=${x}$입니다. 첫째 식에 넣어 확인하면 $${a}+${c}\\times(${x}+${b})=${total}$입니다.`,
         };
       }
       if (difficulty === "심화중") {
@@ -53,9 +55,16 @@ const arithmetic = mixes.map(([code, difficulty]) =>
     solve(stem) {
       const v = ints(stem);
       if (code === "1-1-2") {
-        const [inc, dec, factor, extra, total] = v;
+        const values = stem
+          .match(
+            /\$(\d+)\+(\d+)\\times\(\\square\+(\d+)\)\$의 값은 \$(\d+)\$이고, 둘째 식 \$(\d+)\+\(\\square\+(\d+)\)\\times(\d+)\$의 값은 \$(\d+)\$/,
+          )
+          ?.slice(1)
+          .map(Number);
+        if (!values) return NaN;
+        const [a, p, b, total, c, d, q, second] = values;
         for (let x = 1; x < total; x++)
-          if ((x + inc - dec) * factor + extra === total) return x;
+          if (a + p * (x + b) === total && c + (x + d) * q === second) return x;
         return NaN;
       }
       if (difficulty === "심화중") {
@@ -158,7 +167,13 @@ const relations = [
 const correspondence = relations.map(([code, difficulty]) =>
   elementaryChoice("초5", code, {
     difficulty,
-    title: "두 양의 대응 관계에서 비교 기준의 위치 추정",
+    version: "2",
+    title:
+      code === "1-3-1"
+        ? "한 항이 빠진 대응표를 복원하고 합이 같은 줄 찾기"
+        : difficulty === "심화중"
+          ? "준비비가 다른 두 곳의 비용 차이에서 개수 구하기"
+          : "묶음과 낱개를 따로 세는 두 대응 관계에서 비용 비교",
     basis:
       "처음 값과 한 단위가 늘 때의 변화량을 구별하여 두 실생활 식의 값을 비교한다.",
     make(rng): NumericTask {
@@ -168,10 +183,39 @@ const correspondence = relations.map(([code, difficulty]) =>
       const first = intBetween(rng, 1, 7);
       const second = first + d * x;
       const high = difficulty === "심화상";
-      const ans = code === "1-3-1" ? x : high ? x + 1 : x + 3;
+      if (code === "1-3-1") {
+        const total = 2 * first + (2 * a + d) * x;
+        return {
+          parameters: { first, a, d, x },
+          stem: `같은 번호의 두 상자에 든 구슬 수를 비교합니다. $1$번 상자에 갑은 $${first + a}$개, 을은 $${first + a + d}$개를 넣었습니다. $3$번 상자에 갑은 $${first + 3 * a}$개, 을은 $${first + 3 * (a + d)}$개를 넣었습니다. 번호가 하나 커질 때마다 각 사람이 넣는 구슬 수는 일정하게 늘어납니다. 갑과 을이 넣은 구슬의 합이 $${total}$개인 상자의 번호는 무엇입니까?`,
+          answer: x,
+          distractors: [x - 1, x + 1, 2 * x, 3 * x],
+          solution: `$1$번에서 $3$번까지 번호가 두 번 바뀝니다. 한 번호마다 갑은 $${a}$개, 을은 $${a + d}$개를 늘리므로 두 사람의 합은 $${2 * a + d}$개씩 늘어납니다. $1$번의 합 $${2 * first + 2 * a + d}$개에서 목표까지 늘어나는 횟수는 $${x - 1}$번이므로 번호는 $${x}$입니다.`,
+        };
+      }
+      if (high) {
+        const size = a;
+        const pack = 2 * size - 1;
+        const fee = d;
+        const whole = size + x - fee;
+        const answer = whole * size + (size - 1);
+        return {
+          parameters: { size, pack, fee, x },
+          stem: `갑 가게는 스티커를 $${size}$개 묶음으로 가능한 만큼 먼저 포장합니다. 묶음 하나는 $${pack}$백 원, 남은 낱개는 하나에 $3$백 원입니다. 을 가게는 준비비 $${fee}$백 원에 스티커 하나에 $2$백 원을 받습니다. 갑의 비용이 을보다 $${x + 1}$백 원 싼 경우 중 가장 많은 스티커 수는 몇 개입니까?`,
+          answer,
+          distractors: [
+            answer - size - 1,
+            answer + 1,
+            answer + size,
+            whole * size,
+          ],
+          solution: `스티커를 한 묶음 늘리면 갑의 비용은 $${pack}$백 원, 을의 비용은 $${2 * size}$백 원 늘므로 차는 $1$백 원 줄어듭니다. 낱개를 하나 늘리면 차는 $1$백 원 늘어납니다. 차가 같게 유지되려면 낱개를 하나 늘릴 때 묶음도 하나 늘어야 합니다. 가장 많이 사려면 낱개가 $${size - 1}$개여야 합니다. 준비비까지 빼고 차를 맞추려면 묶음은 $${whole}$개이므로 모두 $${whole}\\times${size}+${size - 1}=${answer}$개입니다.`,
+        };
+      }
+      const ans = x + 3;
       return {
         parameters: { a, d, x, first, second },
-        stem: `갑 상점은 준비비 $${first}$백 원에 물건 한 개당 $${a + d}$백 원을, 을 상점은 준비비 $${second}$백 원에 한 개당 $${a}$백 원을 받습니다. ${code === "1-3-1" ? "구입 개수와 두 상점의 전체 비용 사이의 대응을 비교합니다. 두 상점의 전체 비용이 같아지는 구입 개수는 몇 개입니까?" : high ? "갑 상점의 전체 비용이 을보다 비싸지는 가장 적은 구입 개수는 몇 개입니까?" : `어떤 개수에서 갑의 전체 비용이 을보다 $${3 * d}$백 원 더 나왔습니다. 이때 구입한 물건은 몇 개입니까?`}`,
+        stem: `갑 상점은 준비비 $${first}$백 원에 물건 한 개당 $${a + d}$백 원을, 을 상점은 준비비 $${second}$백 원에 한 개당 $${a}$백 원을 받습니다. 어떤 개수에서 갑의 전체 비용이 을보다 $${3 * d}$백 원 더 나왔습니다. 이때 구입한 물건은 몇 개입니까?`,
         answer: ans,
         distractors: [
           ans - 1,
@@ -179,19 +223,36 @@ const correspondence = relations.map(([code, difficulty]) =>
           second - first,
           Math.floor((second - first) / (a + d)),
         ],
-        solution: `구입하지 않을 때에는 을이 $${second - first}$백 원 더 비쌉니다. 한 개를 더 살 때마다 갑이 개당 $${d}$백 원 더 받으므로 차이는 그만큼 줄어들어 $${x}$개에서 두 비용이 같아집니다.${code === "1-3-1" ? "" : high ? ` 한 개를 더 사면 갑이 비싸지므로 가장 적은 개수는 $${ans}$개입니다.` : ` 같아지는 개수보다 $3$개 더 사면 갑이 $${3 * d}$백 원 더 비싸지므로 구입 개수는 $${ans}$개입니다.`}`,
+        solution: `구입하지 않을 때에는 을이 $${second - first}$백 원 더 비쌉니다. 한 개를 더 살 때마다 갑이 개당 $${d}$백 원 더 받으므로 차이는 그만큼 줄어들어 $${x}$개에서 두 비용이 같아집니다. 같아지는 개수보다 $3$개 더 사면 갑이 $${3 * d}$백 원 더 비싸지므로 구입 개수는 $${ans}$개입니다.`,
       };
     },
     solve(stem) {
+      if (code === "1-3-1") {
+        const [, a, b, , c, d, total] = ints(stem);
+        let sum = a + b;
+        for (let n = 1; sum <= total; n++, sum += (c + d - a - b) / 2)
+          if (sum === total) return n;
+        return NaN;
+      }
+      if (difficulty === "심화상") {
+        const [size, pack, loose, fee, each, target] = ints(stem);
+        let last = NaN;
+        const bound = size * (size + fee + Math.abs(target));
+        for (let n = 0; n <= bound; n++)
+          if (
+            fee +
+              each * n -
+              Math.floor(n / size) * pack -
+              (n % size) * loose ===
+            target
+          )
+            last = n;
+        return last;
+      }
       const [a, p, b, q, extra = 0] = ints(stem);
       for (let n = 0; n < b + extra + 1; n++) {
         const diff = a + p * n - (b + q * n);
-        if (
-          code === "1-3-3" && difficulty === "심화상"
-            ? diff > 0
-            : diff === extra
-        )
-          return n;
+        if (diff === extra) return n;
       }
       return NaN;
     },
