@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { createReasoningFamily } from "../src/lib/examStudy/families/reasoning/adapter";
-import { reasoningAuthors } from "../src/lib/examStudy/families/reasoning";
-import { stableStringify } from "../src/lib/examStudy/identity";
-import { checkStudyGrid } from "../src/lib/examStudy/studyGrid";
-import { renderFigureSpec } from "../src/lib/figure/renderFigureSpec";
+import { createReasoningFamily } from "../../../src/lib/examStudy/families/reasoning/adapter";
+import { reasoningAuthors } from "../../../src/lib/examStudy/families/reasoning";
+import { stableStringify } from "../../../src/lib/examStudy/identity";
+import { checkStudyGrid } from "../../../src/lib/examStudy/studyGrid";
+import { renderFigureSpec } from "../../../src/lib/figure/renderFigureSpec";
 
 type Inventory = { id: string; cycle: { key: string }[] }[];
 

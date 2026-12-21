@@ -23,6 +23,3 @@ export { m1LowerExpressions } from "../m1LowerExpressions";
 export { m1LowerRepresentatives } from "../m1LowerRepresentatives";
 export { m1LowerCircleSectors } from "../m1LowerCircleSectors";
 export { m1BasicTriangleAngles } from "../m1BasicTriangleAngles";
-export { m1BasicSectorMeasure } from "../m1BasicSectorMeasure";
-export { m1BasicParallelLines } from "../m1BasicParallelLines";
-export { m1BasicDirectProportionGraph } from "../m1BasicDirectProportionGraph";
