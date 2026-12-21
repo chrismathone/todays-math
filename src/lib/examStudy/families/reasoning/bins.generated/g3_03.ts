@@ -2,3 +2,5 @@
 
 export { g3MeasureFamilies } from "../g3Measure";
 export { g3DepthFamilies } from "../g3Depth";
+// prettier-ignore
+export { g3Reinforce20261221Chapter25Families } from "../g3Reinforce20261221Chapter25/index";
