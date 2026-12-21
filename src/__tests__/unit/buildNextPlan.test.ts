@@ -35,6 +35,7 @@ type Step = {
   env: Record<string, string | undefined>;
   label: string;
   cacheFile?: string;
+  timeoutMs?: number;
 };
 
 describe("production build plan", () => {
@@ -60,6 +61,15 @@ describe("production build plan", () => {
     expect(steps[2]!.args.join(" ")).toContain(
       "next/dist/bin/next build --debug",
     );
+  });
+
+  it("bounds only the isolated type check so a stalled checker fails the build", () => {
+    expect(steps.map((step) => step.timeoutMs)).toEqual([
+      undefined,
+      600_000,
+      undefined,
+      undefined,
+    ]);
   });
 
   it("checks the artifact budget after next build", () => {
@@ -211,6 +221,8 @@ describe("native Vercel type check", () => {
 
     expect(typeCheck!.command).toBe(nativeTsc);
     expect(typeCheck!.args).toContain("--noEmit");
+    expect(typeCheck!.args).toContain("--singleThreaded");
+    expect(typeCheck!.timeoutMs).toBe(600_000);
     expect(typeCheck!.args.join(" ")).toContain(
       "--project tsconfig.build.json",
     );
@@ -220,6 +232,7 @@ describe("native Vercel type check", () => {
     expect(path.dirname(cacheFile)).toBe(path.join(cwd, ".next/cache/tsc"));
     expect(cacheFile).toBe(typeCheck!.cacheFile);
     expect(cacheFile).not.toBe(path.resolve(cwd, TSC_BUILD_INFO));
+    expect(path.basename(cacheFile)).toBe("ts7-single-threaded.tsbuildinfo");
     expect(typeCheck!.env).toMatchObject({
       GOMEMLIMIT: "5GiB",
       GOMAXPROCS: "2",

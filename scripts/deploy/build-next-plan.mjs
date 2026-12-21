@@ -21,7 +21,11 @@ export const TSC_BUILD_INFO = ".next/cache/tsc/tsconfig.build.tsbuildinfo";
 
 // TS 7은 Vercel 배포 검사에만 쓴다. Next와 개발 도구의 TypeScript 5 설치 및
 // 증분 기록과 분리하고, 선택 패키지가 없는 빌드에서도 기존 검사를 반드시 실행한다.
-const NATIVE_BUILD_INFO = ".next/cache/tsc/ts7.tsbuildinfo";
+// TS7 기본 병렬 checker는 8GB 운영 장비에서 정체됐다.
+// 2026-12-21 동일 운영 tsconfig의 새 기록 검사: 기본 32.81초/RSS 8.35GB,
+// 단일 스레드 17.97초/RSS 5.59GB. 이전 병렬 검사 기록과도 분리한다.
+const NATIVE_BUILD_INFO = ".next/cache/tsc/ts7-single-threaded.tsbuildinfo";
+const TYPECHECK_TIMEOUT_MS = 10 * 60 * 1000;
 
 export function planBuild({
   env,
@@ -62,10 +66,16 @@ export function planBuild({
       label: "타입 검사",
       command: native ? nativeTsc : execPath,
       args: native
-        ? [...checkArgs, "--tsBuildInfoFile", NATIVE_BUILD_INFO]
+        ? [
+            ...checkArgs,
+            "--singleThreaded",
+            "--tsBuildInfoFile",
+            NATIVE_BUILD_INFO,
+          ]
         : [path.resolve(cwd, "node_modules/typescript/bin/tsc"), ...checkArgs],
       env: native ? { ...base, GOMAXPROCS: "2", GOMEMLIMIT: "5GiB" } : base,
       cacheFile: path.resolve(cwd, native ? NATIVE_BUILD_INFO : TSC_BUILD_INFO),
+      timeoutMs: TYPECHECK_TIMEOUT_MS,
     },
     {
       label: "next build",
