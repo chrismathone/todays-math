@@ -4978,6 +4978,35 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "갱신 적용 뒤 초6 띠·원그래프, 초3 점 모눈, 초4 각도기·꺾은선그래프, 중1 기차, 중2 수조·두 사람 그림이 든 학습지를 인쇄한다. 교재 칸 판에서 같은 그림의 폭을 확인한다.",
   },
+  {
+    id: "textbook-binding-spread-20261221",
+    changedOn: "2026-12-21",
+    title: "교재 제본소 파일 — 표지 펼침(뒷표지 | 책등 | 앞표지) · 본문 PDF",
+    changed:
+      "발행한 교재의 «제본소 파일» 창이 판마다 묶음(본문.pdf · 표지펼침.pdf)을 만든다. 본문은 발행 PDF 에서 앞표지 쪽만 뺀다. " +
+      "표지 펼침은 210 + 책등 + 210 + 재단 여백 6 × 303mm 한 장이고, 책등(mm) ≈ ⌈본문 쪽 ÷ 2⌉ × 한 장 두께(80g 0.10 · 90g 0.11 · 100g 0.12) + 0.5. " +
+      "책등 꼴 넷(판 색 띠 · 제목 중심 · 학원 이름 위 · 권 번호 띠) · 눕힌 글 / 세운 글(«중2»의 숫자는 한 칸 가운데) · 5mm 미만은 글자 없음 · 뒷표지 항목 여덟 켜고 끄기. " +
+      "표지는 미색 · 백색 모조지 + 유광 코팅(2026-12-21 원장님) — 코팅은 책등 여유 0.5mm 안.",
+    look:
+      "제본한 책에서 책등이 접는 선 사이에 들어 앞 · 뒤표지로 넘어가지 않는지, 재단 뒤 가장자리에 흰 줄이 남지 않는지(바탕 · 띠가 재단 여백까지 칠해졌는지) 본다. " +
+      "책등 글자가 위 → 아래로 읽히고(눕힌 글은 고개를 오른쪽으로), 세운 글의 «중2» · «2학년»의 숫자가 한글과 같은 줄 가운데에 서는지 본다. " +
+      "앞표지가 지금 발행 PDF 의 표지와 같고, 뒷표지의 켠 항목만 찍혔는지, 바코드 자리가 38 × 22mm 흰 칸인지 본다. 본문 첫 쪽이 표지가 아니라 본문인지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/textbook/binding/spec.ts(제본소 사양 상수 한 곳)",
+      "src/lib/textbook/binding/spread.ts · verticalText.ts · render.server.ts",
+      "src/components/textbook/binding/BindingDialog.tsx",
+      "src/__tests__/unit/textbookBindingSpread.integration.test.ts(실제 Chromium · PDF 글꼴 목록)",
+      "docs/design/mockups/textbook-spine-hifi-20261221.html #H1F",
+      "docs/planning/tracks/reports/textbook-spine-impl-20261221.md",
+    ],
+    scale:
+      "발행한 교재마다 판 셋(정답과 해설은 기본 꺼짐) — 운영 스위치 TEXTBOOK_SPINE 이 켜진 교사만",
+    status: "대기",
+    needs:
+      "스위치를 켠 계정으로 발행한 교재 한 권의 «제본소 파일»에서 학생용 묶음을 받아 제본소(또는 학원 프린터로 표지 펼침을 A3 이상)에 맡긴다. " +
+      "눕힌 글 · 세운 글 두 벌을 견주고, 5mm 미만인 정답과 해설을 켜 색만 들어간 책등도 한 번 본다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

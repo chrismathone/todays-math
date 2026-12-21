@@ -50,6 +50,7 @@ const FEATURE: Row[] = [
   ["commercial-workbooks", "시중교재 채점 실습"],
   ["studio-demo", "문제 추출 시연"],
   ["textbook-create-flow", "교재 만들기 흐름"],
+  ["textbook-binding", "교재 제본소 파일 · 표지 펼침 · 책등"],
   ["unified", "통합 작업실 미리보기"],
   ["arithmetic", "연산대장 미리보기"],
   ["exam-report-v2", "월말평가 성적표 v2", PROD],
