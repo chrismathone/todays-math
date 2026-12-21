@@ -41,3 +41,4 @@ export { g4Reinforce20261221Chapter21Families } from "./g4Reinforce20261221Chapt
 export { g4Reinforce20261221Chapter22Families } from "./g4Reinforce20261221Chapter22";
 export { g4Reinforce20261221Chapter25Families } from "./g4Reinforce20261221Chapter25";
 export { g4Reinforce20261221Chapter24Families } from "./g4Reinforce20261221Chapter24";
+export { g4Reinforce20261221Chapter23Families } from "./g4Reinforce20261221Chapter23";
