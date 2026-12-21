@@ -80,6 +80,62 @@ function verify(content: string, figure?: Record<string, unknown>) {
   return { sizes, classified, answers };
 }
 
+const internalEnd = tex`직선 $\overleftrightarrow{\mathrm{OA}}$의 서로 반대쪽에 있는 두 반직선 사이에서, $\overrightarrow{\mathrm{OA}}$가 지나지 않는 쪽의 크기를 구하시오. 그쪽이 평각 이하인지도 설명하시오.`;
+function internalPrompt(a: number, b: number) {
+  return tex`한 점 $\mathrm{O}$에서 시작하는 세 반직선 $\overrightarrow{\mathrm{OA}}$, $\overrightarrow{\mathrm{OB}}$, $\overrightarrow{\mathrm{OC}}$가 있다. $\angle\mathrm{AOB}=${a}^\circ$, $\angle\mathrm{AOC}=${b}^\circ$이고, $\overrightarrow{\mathrm{OB}}$와 $\overrightarrow{\mathrm{OC}}$는 직선 $\overleftrightarrow{\mathrm{OA}}$의 서로 반대쪽에 있다. ${internalEnd}`;
+}
+const internalAnswer = (value: number) =>
+  `기준 반직선을 지나지 않는 쪽의 크기는 ${degree(value)}이며 평각 이하이다.`;
+
+function internalCase(a: number, b: number): ReasoningCase {
+  const outside = a + b;
+  const inside = 360 - outside;
+  const through = tex`기준 반직선을 지나가는 쪽은 서로 반대 방향에서 기준 반직선까지 잰 두 각을 이어 붙인 것이다. 그 크기는 $${a}^\circ+${b}^\circ=${outside}^\circ$이다.`;
+  const remaining = tex`두 반직선 사이를 두 방향으로 재면 그 합이 한 바퀴이다. 기준 반직선을 지나지 않는 방향으로 재면 남은 크기는 $360^\circ-${outside}^\circ=${inside}^\circ$이다. $${inside}<180$이므로 평각 이하의 쪽에 해당한다.`;
+  const answer = internalAnswer(inside);
+  return {
+    parameters: { a, b, awayFromRay: true },
+    branch: "주어진 배치에서 기준 반직선을 지나지 않는 방향 선택",
+    content: internalPrompt(a, b),
+    answer,
+    steps: [
+      "같은 두 반직선이라도 어느 쪽을 거쳐 재는지에 따라 두 크기가 나올 수 있다.",
+      through,
+      remaining,
+      "기준 반직선을 지나가는 쪽의 크기와 지나지 않는 쪽의 크기를 더하면 한 바퀴를 이루므로 다른 값은 없다.",
+      answer,
+    ],
+    methods: [
+      mark(
+        through,
+        "두 각이 기준 반직선을 사이에 두므로 기준 반직선을 지나는 쪽에서 합해야 함을 밝혔다.",
+        "반직선 배치를 그리고 기준 반직선을 지나는 쪽의 각을 두 부분으로 나누어 계산했다.",
+        "두 반직선이 같은 쪽에 있을 때처럼 두 각의 차를 구했다.",
+      ),
+      mark(
+        remaining,
+        "한 바퀴에서 기준 반직선을 지나는 쪽의 크기를 빼거나 평각과 올바르게 비교했다.",
+        "반대 방향으로 돌 때 지나가는 각을 직선이 이루는 평각에서 차례로 구하여 더했다.",
+        "기준 반직선을 지나는 쪽의 큰 값을 그대로 답했다.",
+      ),
+    ],
+  };
+}
+
+function checkInternal(content: string, figure?: Record<string, unknown>) {
+  const [a, b] = [...content.matchAll(/=(\d+)\^\\circ/g)].map(([, n]) =>
+    Number(n),
+  );
+  if (
+    figure ||
+    !(0 < a && a < 180 && 0 < b && b < 180 && a + b > 180) ||
+    content !== internalPrompt(a, b)
+  )
+    throw Error("기준 반직선에 대한 두 반직선의 위치를 확인해야 합니다.");
+  // The bearings of the two rays are a and 360−b when OA has bearing zero.
+  return 360 - b - a;
+}
+
 export const angleSideRecords: ReasoningFamily = {
   id: "reasoning-m1-phase2-angle-side-records",
   grade: "중1",
@@ -91,17 +147,31 @@ export const angleSideRecords: ReasoningFamily = {
   title: "각의 종류를 단서로 두 반직선의 배치 가려내기",
   insight:
     "같은 기준 반직선에서 잰 두 각이 배치 하나를 정하지 않는다. 같은 쪽과 반대쪽의 가능한 크기를 따로 구하고 기록된 각의 종류로 판정한다.",
-  cases: [20, 30, 35, 45].flatMap((a) =>
-    [60, 70, 110, 135, 145, 160].flatMap((b) =>
-      [...new Set([kindOf(b - a), kindOf(Math.min(a + b, 360 - a - b))])].map(
-        (kind) => make(a, b, kind),
+  cases: [
+    ...[20, 30, 35, 45].flatMap((a) =>
+      [60, 70, 110, 135, 145, 160].flatMap((b) =>
+        [...new Set([kindOf(b - a), kindOf(Math.min(a + b, 360 - a - b))])].map(
+          (kind) => make(a, b, kind),
+        ),
       ),
     ),
-  ),
+    ...[50, 65, 85].flatMap((a) =>
+      [134, 142, 150, 159, 166, 175].map((b) => internalCase(a, b)),
+    ),
+  ],
   solve(content, figure) {
+    if (content.endsWith(internalEnd))
+      return internalAnswer(checkInternal(content, figure));
     return conclusion(verify(content, figure).answers);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(internalEnd)) {
+      const value = checkInternal(content, figure);
+      return [
+        [tex`=${360 - value}^\circ$`],
+        [tex`=${value}^\circ$`, "평각 이하"],
+      ];
+    }
     const { sizes, classified } = verify(content, figure);
     return [
       sizes.map(degree),

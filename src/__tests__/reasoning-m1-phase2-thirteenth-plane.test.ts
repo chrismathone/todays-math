@@ -97,9 +97,14 @@ const checks: Record<string, Check> = {
     expect(length(D, B) / scale).toBeCloseTo(base);
     expect(length(D, Q) / scale).toBeCloseTo(oblique);
   },
-  "reasoning-m1-lower-crossing-pairs"({ content, answer }) {
+  "reasoning-m1-lower-crossing-pairs"({ content, answer, parameters }) {
     const [lost] = input(content);
-    const counts: { n: number; total: number; lost: number }[] = [];
+    const counts: {
+      n: number;
+      total: number;
+      lost: number;
+      overlap: number;
+    }[] = [];
     for (let n = 4; n <= 13; n++) {
       const vertices: XY[] = Array.from({ length: n }, (_, i) => {
         const t = (i * 2 * Math.PI) / n;
@@ -112,6 +117,7 @@ const checks: Record<string, Check> = {
       );
       let total = 0;
       let lost = 0;
+      let overlap = 0;
       for (const [i, [a, b]] of diagonals.entries()) {
         for (const [c, d] of diagonals.slice(i + 1)) {
           if (new Set([a, b, c, d]).size < 4) continue;
@@ -120,15 +126,25 @@ const checks: Record<string, Check> = {
           const cd = (p: XY) => cross(sub(D, C), sub(p, C));
           if (ab(C) * ab(D) < 0 && cd(A) * cd(B) < 0) {
             total++;
-            if ([a, b, c, d].includes(0)) lost++;
+            const endpoints = [a, b, c, d];
+            if (
+              endpoints.includes(0) ||
+              (parameters.twoVertices && endpoints.includes(1))
+            )
+              lost++;
+            if (endpoints.includes(0) && endpoints.includes(1)) overlap++;
           }
         }
       }
-      counts.push({ n, total, lost });
+      counts.push({ n, total, lost, overlap });
     }
     expect(counts.at(-1)!.lost).toBeGreaterThan(lost);
     expect(
-      counts.filter((x) => x.lost === lost).map((x) => [x.n, x.total]),
+      counts
+        .filter((x) => x.lost === lost)
+        .map((x) =>
+          parameters.twoVertices ? [x.n, x.total, x.overlap] : [x.n, x.total],
+        ),
     ).toEqual([output(answer)]);
   },
   "reasoning-m1-lower-shared-apex-turns"(item) {
@@ -150,8 +166,13 @@ const checks: Record<string, Check> = {
     expect(length(D, Q)).toBeGreaterThan(length(D, E));
     expect(length(C, X)).toBeGreaterThan(length(C, B));
     expect(length(B, Y)).toBeGreaterThan(length(B, C));
-    expect(magnitude(A, D, P) + magnitude(A, E, Q)).toBeCloseTo(sum);
-    expect(magnitude(A, B, X) - magnitude(A, C, Y)).toBeCloseTo(difference);
+    if (item.parameters.innerFirst) {
+      expect(magnitude(A, D, E) + magnitude(A, E, D)).toBeCloseTo(sum);
+      expect(magnitude(A, B, X)).toBeCloseTo(difference);
+    } else {
+      expect(magnitude(A, D, P) + magnitude(A, E, Q)).toBeCloseTo(sum);
+      expect(magnitude(A, B, X) - magnitude(A, C, Y)).toBeCloseTo(difference);
+    }
     const figureAngles = [
       magnitude(B, A, C),
       magnitude(A, B, X),
@@ -161,9 +182,20 @@ const checks: Record<string, Check> = {
       expect(figureAngles[i]).toBeCloseTo(v);
     expect(output(item.answer)).toHaveLength(3);
   },
-  "reasoning-m1-lower-clipped-corner-turns"({ content, answer }) {
+  "reasoning-m1-lower-clipped-corner-turns"({ content, answer, parameters }) {
     const [first, second, remaining] = input(content);
     const feasible: number[][] = [];
+    if (parameters.inverse) {
+      const [interior, newTurns] = [first, second];
+      for (let n = 3; n <= 360; n++) {
+        for (let k = 1; k * 2 <= n; k++) {
+          if ((n + k - 2) * 180 === interior && 360 * k === n * newTurns)
+            feasible.push([n, k, interior]);
+        }
+      }
+      expect(feasible).toEqual([output(answer)]);
+      return;
+    }
     // Convert the two new exterior measurements to the corner triangle's
     // base angles, then compare the corner angle to regular polygons.
     const corner = 180 - first - second;
@@ -193,7 +225,15 @@ describe("중1 각·합동·다각형 심화하", () => {
       () => {
         const family = createReasoningFamily(author);
         expect(family.directSelectionOnly).toBe(true);
-        expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+        const size = [
+          "reasoning-m1-lower-overlapping-bases",
+          "reasoning-m1-lower-crossing-pairs",
+          "reasoning-m1-lower-shared-apex-turns",
+          "reasoning-m1-lower-clipped-corner-turns",
+        ].includes(family.id)
+          ? 16
+          : 8;
+        expect(family.paramDomain).toMatchObject({ kind: "finite", size });
         for (const id of targets[family.id])
           expect(concepts.get(id)?.split("::").at(-1)).toBe(author.section);
         for (const id of author.prerequisites ?? []) {
@@ -204,7 +244,7 @@ describe("중1 각·합동·다각형 심화하", () => {
         for (const index of author.cases.keys()) {
           const item = family.generate(0, index);
           expect(item.difficulty).toBe("심화하");
-          expect(family.generate(712, index)).toEqual(item);
+          expect(family.generate(size * 89, index)).toEqual(item);
           checks[family.id](item);
           expect(family.verify(item)).toMatchObject({
             valid: true,

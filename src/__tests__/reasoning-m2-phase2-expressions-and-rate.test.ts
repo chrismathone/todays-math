@@ -17,13 +17,15 @@ describe.each([
   overtakeBetweenMarkers,
   trapezoidCutTolerance,
 ])("$id", (author) => {
-  it("re-solves every printed variant and preserves both reasoning branches", () => {
+  it("re-solves every printed variant and preserves the authored reasoning branches", () => {
     const family = createReasoningFamily(author);
     const domain = family.paramDomain;
     if (domain.kind !== "finite") throw Error("Expected a bounded domain");
-    expect(domain.size).toBe(8);
+    expect(domain.size).toBe(author === overtakeBetweenMarkers ? 10 : 8);
     const branches = Map.groupBy(author.cases, ({ branch }) => branch);
-    expect([...branches.values()].map((rows) => rows.length)).toEqual([4, 4]);
+    expect([...branches.values()].map((rows) => rows.length)).toEqual(
+      author === overtakeBetweenMarkers ? [4, 4, 2] : [4, 4],
+    );
 
     const digests = new Set<string>();
     for (const [index, parameters] of domain.enumerate().entries()) {

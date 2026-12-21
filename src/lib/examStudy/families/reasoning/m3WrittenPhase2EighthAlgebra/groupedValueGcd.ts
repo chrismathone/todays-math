@@ -43,6 +43,61 @@ function make(a: number, b: number, c: number, n: number) {
   };
 }
 
+const dividesEnd =
+  "$P$의 값에 양의 자연수 $k$를 곱했을 때 결과가 $Q$의 값으로 나누어떨어지도록 하는 가장 작은 $k$를 구하시오. 두 다항식의 값을 각각 계산하지 않고 공통인수를 이용하여 설명하시오.";
+const multiplierPrompt = (a: number, b: number, c: number, n: number) =>
+  `$P=x^3+${a}x^2+${b}x+${a * b}$, $Q=x^3+${c}x^2+${b}x+${c * b}$이다. $x=${n}$일 때 ${dividesEnd}`;
+const multiplierAnswer = (k: number) => `가장 작은 자연수 $k$는 $${k}$이다.`;
+
+function makeMultiplier(a: number, b: number, c: number, n: number) {
+  const source = make(a, b, c, n);
+  const p = n + a,
+    q = n + c;
+  const divisor = range(1, c - a).findLast((d) => p % d === 0 && q % d === 0)!;
+  const multiplier = q / divisor;
+  const reduce = `두 식에 대입한 값은 공통으로 $${n * n + b}$가 곱해져 있으므로, 나누어떨어질 조건은 $${q}$가 $${p}k$의 약수인 경우이다. 남은 두 수의 최대공약수는 $${divisor}$이므로 이를 나누면 $${multiplier}$가 $${p / divisor}k$의 약수여야 한다.`;
+  const least = `$${p / divisor}$와 $${multiplier}$는 서로소이다. 따라서 $${multiplier}$의 모든 소인수의 지수는 $k$ 자체에 들어 있어야 한다. 양의 배수 중 가장 작은 것은 $k=${multiplier}$이고 이를 넣으면 실제로 나누어떨어진다.`;
+  const answer = multiplierAnswer(multiplier);
+  return {
+    ...source,
+    parameters: { a, b, c, n, minimalMultiplier: true },
+    branch: "공통인수뿐 아니라 남은 공약수도 나누어 최소 배수 복원",
+    content: multiplierPrompt(a, b, c, n),
+    ...response(
+      answer,
+      source.steps[0],
+      source.methods[0],
+      source.methods[1],
+      mark(
+        `${reduce} ${least}`,
+        "공통인수를 제외하거나 서로소인 두 몫 중 필요한 배수가 무엇인지 밝혔다.",
+        "두 수의 최소공배수를 공통인수와 나머지 인수로 구한 뒤 첫째 수로 나누었다.",
+        "두 수의 최대공약수를 곱해야 할 수라고 판단했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function checkMultiplier(content: string) {
+  const [a, b, constant, c, repeated, other, n] = [...content.matchAll(/\d+/g)]
+    .map(Number)
+    .filter((_, i) => ![0, 2, 5, 7].includes(i));
+  requireCondition(
+    content === multiplierPrompt(a, b, c, n) &&
+      constant === a * b &&
+      repeated === b &&
+      other === b * c &&
+      n > 0 &&
+      n < 100,
+  );
+  const p = n ** 3 + a * n ** 2 + b * n + constant;
+  const q = n ** 3 + c * n ** 2 + b * n + other;
+  const multiplier = range(1, n + c).find((k) => (p * k) % q === 0);
+  requireCondition(multiplier !== undefined);
+  return { a, b, c, n, multiplier };
+}
+
 export const groupedValueGcd = written({
   id: "reasoning-m3-medium-factor-use-grouped-value-gcd",
   grade: "중3",
@@ -54,16 +109,29 @@ export const groupedValueGcd = written({
   insight:
     "각 식의 네 항을 묶어 공통인 이차인수를 얻고, 대입한 뒤 남은 두 수의 공약수를 그 차로 제한한다. 인수분해로 드러난 공통인수에 남은 최대공약수까지 반영한다.",
   cases: [
-    [2, 3, 8, 33],
-    [2, 5, 8, 38],
-    [3, 2, 13, 38],
-    [3, 7, 13, 44],
-    [4, 3, 12, 41],
-    [4, 6, 12, 46],
-    [5, 4, 17, 48],
-    [5, 6, 17, 52],
-  ].map(([a, b, c, n]) => make(a, b, c, n)),
+    ...[
+      [2, 3, 8, 33],
+      [2, 5, 8, 38],
+      [3, 2, 13, 38],
+      [3, 7, 13, 44],
+      [4, 3, 12, 41],
+      [4, 6, 12, 46],
+      [5, 4, 17, 48],
+      [5, 6, 17, 52],
+    ].map(([a, b, c, n]) => make(a, b, c, n)),
+    makeMultiplier(4, 4, 12, 32),
+    makeMultiplier(3, 5, 15, 39),
+  ],
   inspect(content) {
+    if (content.endsWith(dividesEnd)) {
+      const { a, b, c, n, multiplier } = checkMultiplier(content);
+      return proof(
+        multiplierAnswer(multiplier),
+        [`$P=(x+${a})(x^2+${b})$`, `$Q=(x+${c})(x^2+${b})$`],
+        [`$${n + c}-${n + a}=${c - a}$`],
+        [`$k=${multiplier}$`, "서로소"],
+      );
+    }
     const [a, b, constant, c, repeat, other, n] = read(
       content,
       /^\$P=x\^3\+(\d+)x\^2\+(\d+)x\+(\d+)\$, \$Q=x\^3\+(\d+)x\^2\+(\d+)x\+(\d+)\$(?:이다|다)\. \$x=(\d+)\$일 때 \$P\$(?:와|과) \$Q\$의 값의 최대공약수를 구하시오\. 두 다항식의 값을 각각 계산하지 않고, 공통인 인수를 묶은 뒤 남은 두 수의 공약수를 살펴 설명하시오\.$/,

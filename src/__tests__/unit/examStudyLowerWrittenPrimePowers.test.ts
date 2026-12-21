@@ -82,9 +82,30 @@ it("checks the missed divisor and the entire prime certificate in both verdicts"
   const verdicts = new Set<boolean>();
   const prompts = new Set<string>();
   let changedVerdict = false;
-  for (let index = 0; index < 32; index++) {
+  for (let index = 0; index < 42; index++) {
     const item = primeFamily.generate(0, index);
     prompts.add(item.content);
+    if (item.parameters.squarePrimeOrder) {
+      const n = Number(/\$n=(\d+)\$/.exec(item.content)![1]);
+      const square = n * (n + 2) + 1;
+      const prime = properDivisors(square)[0];
+      const [shownPrime, shownExponent] = [
+        ...item.answer.matchAll(/\$(\d+)\$/g),
+      ].map((match) => Number(match[1]));
+      expect(shownPrime).toBe(prime);
+      expect(shownExponent).toBeGreaterThan(0);
+      expect(square % prime ** shownExponent).toBe(0);
+      expect(square % prime ** (shownExponent + 1)).not.toBe(0);
+      expect(primeFamily.verify(item).valid).toBe(true);
+      expect(
+        primeFamily.verify({
+          ...item,
+          content: item.content.replace("가장 작은", "가장 큰"),
+        }).valid,
+      ).toBe(false);
+      checkRubric(item);
+      continue;
+    }
     const n = Number(/\$n=(\d+)\$일 때/.exec(item.content)![1]);
     const base = n * (n + 2);
     const accusedDivisors = [n, n + 2];
@@ -139,16 +160,49 @@ it("checks the missed divisor and the entire prime certificate in both verdicts"
     verdicts.add(prime);
     checkRubric(item);
   }
-  expect(prompts.size).toBe(32);
+  expect(prompts.size).toBe(42);
   expect(verdicts).toEqual(new Set([true, false]));
   expect(changedVerdict).toBe(true);
 });
 
 it("counts color strings independently and checks when the two rules first differ", () => {
   const prompts = new Set<string>();
-  for (let index = 0; index < 32; index++) {
+  for (let index = 0; index < 48; index++) {
     const item = powerFamily.generate(0, index);
     prompts.add(item.content);
+    if (item.parameters.alternating) {
+      const [warm, cool, size] = [...item.content.matchAll(/\$(\d+)\$/g)].map(
+        (match) => Number(match[1]),
+      );
+      const palettes = ["ABCDE".slice(0, warm), "VWXYZ".slice(0, cool)];
+      const expected = palettes.map((_, first) => {
+        let rows = [""];
+        for (let i = 0; i < size; i++)
+          rows = rows.flatMap((row) =>
+            [...palettes[(i + first) % 2]].map((color) => row + color),
+          );
+        return new Set(rows).size;
+      });
+      const shown = [
+        ...item.answer.matchAll(/\$(\d+)\^\{(\d+)\}\\times(\d+)\^\{(\d+)\}\$/g),
+      ].map((match) => {
+        const [a, aCount, b, bCount] = match.slice(1).map(Number);
+        return a ** aCount * b ** bCount;
+      });
+      expect(shown).toEqual(expected);
+      expect(item.answer.endsWith("두 수는 같다.")).toBe(
+        expected[0] === expected[1],
+      );
+      expect(powerFamily.verify(item).valid).toBe(true);
+      expect(
+        powerFamily.verify({
+          ...item,
+          content: item.content.replace("서로 다른 종류", "같은 종류"),
+        }).valid,
+      ).toBe(false);
+      checkRubric(item);
+      continue;
+    }
     const [, warm, cool, length] =
       /\$(\d+)\$가지,.*\$(\d+)\$가지 있다\..*칸이 \$(\d+)\$개일 때/.exec(
         item.content,
@@ -193,7 +247,7 @@ it("counts color strings independently and checks when the two rules first diffe
     ).toBe(false);
     checkRubric(item);
   }
-  expect(prompts.size).toBe(32);
+  expect(prompts.size).toBe(48);
 });
 
 it("serves ten distinct questions across the three written strategies and resolves them for print", async () => {

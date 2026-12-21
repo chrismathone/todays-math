@@ -82,10 +82,12 @@ function readFractions(content: string) {
 it("checks the unique triplet and the necessity of both distances and the negative-integer count", () => {
   const prompts = new Set<string>();
   const signs = new Set<string>();
-  for (let index = 0; index < 24; index++) {
+  for (let index = 0; index < 32; index++) {
     const item = distanceFamily.generate(0, index);
     const [a, b, c, ab, bc] = readFractions(item.content);
-    const count = Number(item.content.match(/정확히 \$(\d)\$개/)![1]);
+    const usesMiddle = item.parameters.middlePositive !== undefined;
+    const count = Number(item.content.match(/정확히 \$(\d)\$개/)?.[1]);
+    const middlePositive = item.content.includes("가운데 점의 좌표는 양수");
     const equal = (left: number, right: number) =>
       Math.abs(left - right) < 1e-10;
     const all = [a, -a].flatMap((x) =>
@@ -95,8 +97,11 @@ it("checks the unique triplet and the necessity of both distances and the negati
           matches: [
             equal(Math.abs(x - y), ab),
             equal(Math.abs(y - z), bc),
-            [x, y, z].filter((v) => Number.isInteger(v) && v < 0).length ===
-              count,
+            usesMiddle
+              ? [x, y, z].sort((left, right) => left - right)[1] > 0 ===
+                middlePositive
+              : [x, y, z].filter((v) => Number.isInteger(v) && v < 0).length ===
+                count,
           ],
         })),
       ),
@@ -106,7 +111,7 @@ it("checks the unique triplet and the necessity of both distances and the negati
     );
     expect(expected).toBeDefined();
     expect(extra).toBeUndefined();
-    for (let omitted = 0; omitted < 3; omitted++) {
+    for (let omitted = usesMiddle ? 2 : 0; omitted < 3; omitted++) {
       expect(
         all.filter(({ matches }) =>
           matches.every((ok, i) => ok || i === omitted),
@@ -120,18 +125,21 @@ it("checks the unique triplet and the necessity of both distances and the negati
       return readFractions(`$${value}$`)[0];
     });
     expect(coordinates).toEqual(expected.coordinates);
-    signs.add(coordinates.map((value) => Math.sign(value)).join(","));
+    if (!usesMiddle)
+      signs.add(coordinates.map((value) => Math.sign(value)).join(","));
     prompts.add(item.content);
     expect(distanceFamily.verify(item).valid).toBe(true);
     expect(
       distanceFamily.verify({
         ...item,
-        content: item.content.replace("음의 정수", "양의 정수"),
+        content: usesMiddle
+          ? item.content.replace("가운데 점의 좌표는", "첫 점의 좌표는")
+          : item.content.replace("음의 정수", "양의 정수"),
       }).valid,
     ).toBe(false);
     checkRubric(item);
   }
-  expect(prompts.size).toBe(24);
+  expect(prompts.size).toBe(32);
   expect(signs.size).toBe(6);
 });
 

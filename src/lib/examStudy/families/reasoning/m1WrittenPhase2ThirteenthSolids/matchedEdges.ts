@@ -46,6 +46,51 @@ function make(difference: number) {
   };
 }
 
+const equalFaceEnd =
+  "어느 모형에 모서리가 더 많은지 밝히고, 각 모형의 밑면의 변 수와 꼭짓점 수를 모두 구하시오.";
+const equalFacePrompt = (difference: number) =>
+  `곧은 각기둥과 각뿔의 모형을 하나씩 만든다. 두 모형의 면 수가 같고 모서리 수는 $${difference}$개 차이가 난다. ${equalFaceEnd}`;
+const equalFaceAnswer = (prism: number, pyramid: number) =>
+  `모서리는 각기둥에 더 많다. 각기둥은 밑면이 $${prism}$각형이고 꼭짓점이 $${2 * prism}$개이다. 각뿔은 밑면이 $${pyramid}$각형이고 꼭짓점이 $${pyramid + 1}$개이다.`;
+
+function equalFaceCase(difference: number) {
+  const prism = difference + 2,
+    pyramid = prism + 1;
+  const faces =
+    "각기둥의 밑면이 $x$각형이면 두 밑면과 $x$개의 옆면이 있다. 각뿔은 밑면이 하나이므로 면 수를 같게 하려면 옆면이 하나 더 많아야 한다. 따라서 각뿔의 밑면은 $(x+1)$각형이다.";
+  const edges = tex`각기둥의 모서리는 두 밑면의 변과 옆모서리를 합하여 $3x$개이다. 각뿔은 한 밑면의 변과 꼭대기에 잇는 변을 합하여 $2(x+1)$개이다. 차이는 $3x-2(x+1)=x-2$개이고 밑면에서 $x\ge3$이므로 각기둥에 더 많다. 따라서 $x-2=${difference}$에서 $x=${prism}$이다.`;
+  const vertices = tex`각기둥은 두 밑면의 꼭짓점을 합하여 $2\times${prism}=${2 * prism}$개이다. 각뿔은 밑면의 꼭짓점에 꼭대기를 더해 $${pyramid}+1=${pyramid + 1}$개이다.`;
+  const answer = equalFaceAnswer(prism, pyramid);
+  return {
+    parameters: { difference, equalFaces: true },
+    branch: "면 수가 같은 조건에서 밑면 변 수의 차가 고정됨",
+    content: equalFacePrompt(difference),
+    ...response(
+      answer,
+      "모형의 면 수를 셀 때 옆면 개수와 밑면 개수를 구별한다.",
+      mark(
+        faces,
+        "밑면 개수 차이에서 두 밑면의 변 수 관계를 얻었다.",
+        "두 모형의 면 수를 각각 문자로 쓰고 같게 놓았다.",
+        "면 수가 같으므로 밑면의 변 수도 같다고 보았다.",
+      ),
+      mark(
+        edges,
+        "각 모형의 모서리 수 중 하나를 올바르게 나타냈다.",
+        "가능한 두 밑면의 쌍마다 모서리 수를 계산하고 차이가 일정하게 바뀜을 확인했다.",
+        "각기둥의 두 밑면을 하나로 세었다.",
+      ),
+      mark(
+        vertices,
+        "어느 한 모형의 꼭짓점 수를 바르게 구했다.",
+        "밑면 각각과 꼭대기 위치를 표시하여 꼭짓점을 분리해 셌다.",
+        "각뿔의 꼭대기를 세지 않았다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const matchedEdges = written({
   id: "reasoning-m1-lower-prism-pyramid-matched-edges",
   grade: "중1",
@@ -56,8 +101,26 @@ export const matchedEdges = written({
   insight:
     "두 모형에 공통으로 들어간 막대를 여섯 개씩 묶으면 밑면의 변 수와 면 수의 차를 같은 묶음 수로 표현할 수 있다.",
   prerequisites: ["m1-07-01-c4", "m1-07-01-c5"],
-  cases: [1, 2, 3, 4, 5, 6, 7, 8].map(make),
+  cases: [1, 2, 3, 4, 5, 6, 7, 8].flatMap((difference) => [
+    make(difference),
+    equalFaceCase(difference + 1),
+  ]),
   inspect(content) {
+    if (content.endsWith(equalFaceEnd)) {
+      const [diff] = readGivens(content, equalFacePrompt);
+      const matches = Array.from({ length: diff + 3 }, (_, i) => i + 3).filter(
+        (prism) => 3 * prism - 2 * (prism + 1) === diff,
+      );
+      if (matches.length !== 1)
+        throw Error("밑면의 변 수가 하나로 정해져야 합니다.");
+      const prism = matches[0];
+      return proof(
+        equalFaceAnswer(prism, prism + 1),
+        "$(x+1)$각형",
+        [`$x-2=${diff}$`, `$x=${prism}$`],
+        [`=${2 * prism}$`, `=${prism + 2}$`],
+      );
+    }
     const [difference] = readGivens(content, print);
     const edges = 6 * (difference + 1);
     const prism = edges / 3;

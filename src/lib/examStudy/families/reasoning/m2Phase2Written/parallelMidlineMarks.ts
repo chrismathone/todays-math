@@ -94,6 +94,110 @@ function make(origin: number, offset: number, trend: number, bump: number) {
   };
 }
 
+const knownGapEnd =
+  "가운데 그래프에 놓인 점과 공통 기울기, 그리고 세 절편을 작은 것부터 차례대로 구하시오.";
+function knownGapPrompt(points: readonly Point[], gap: number) {
+  return `서로 다른 평행한 일차함수의 그래프 세 개가 오른쪽 아래로 향하고, 세 $y$절편을 작은 것부터 놓으면 이웃한 두 절편의 차가 모두 $${gap}$이다. 세 점 ${points.map(point).join(", ")}는 각각 다른 그래프에 놓여 있다. 점 ${name(0)}가 놓인 그래프의 $y$절편은 가장 작다. ${knownGapEnd}`;
+}
+
+function knownGapCase(index: number) {
+  const lowest = 3 + index;
+  const gap = 2 + (index % 3);
+  const slope = -2 - index;
+  const middle = (index % 2) + 1;
+  const intercepts = [lowest, lowest + gap, lowest + 2 * gap];
+  const named = [
+    lowest,
+    ...[1, 2].map((i) => intercepts[i === middle ? 1 : 2]),
+  ];
+  const points: Point[] = [
+    [0, lowest],
+    [2, 2 * slope + named[1]],
+    [3, 3 * slope + named[2]],
+  ];
+  const base = `점 ${name(0)}의 가로 좌표는 $0$이므로 세로 좌표 $${lowest}$가 가장 작은 절편이다. 이웃하는 절편의 차 $${gap}$을 차례로 더하면 세 절편은 ${interceptList(intercepts)}이다.`;
+  const computations = [1, 2]
+    .map((center) => {
+      const b = intercepts[center === 1 ? 1 : 2],
+        c = intercepts[center === 1 ? 2 : 1];
+      return tex`${name(center)}가 가운데이면 두 점 ${name(1)}, ${name(2)}의 절편은 각각 $${b}$, $${c}$이다. 두 점을 함수식에 대입하면 기울기는 각각 $(${points[1][1]}-${b})\div2$, $(${points[2][1]}-${c})\div3$이다. 이 두 식의 값은 ${center === middle ? `같은 음수 $${slope}$이다.` : "서로 다르다."}`;
+    })
+    .join(" ");
+  const answer = answerFor([{ middle, slope, intercepts }]);
+  return {
+    parameters: { points, gap, lowestKnown: true },
+    branch: "알려진 절편 차에서 세 절편을 먼저 정하고 기울기 대조",
+    content: knownGapPrompt(points, gap),
+    ...response(
+      answer,
+      mark(
+        base,
+        "가로 좌표가 영인 점의 세로 좌표로 첫 절편을 구했다.",
+        "가장 작은 절편에 간격을 한 번과 두 번 더해 세 값을 정할 수 있다.",
+        "두 번째와 세 번째 절편도 점의 세로 좌표로 그대로 읽었다.",
+      ),
+      "가장 작은 절편의 그래프는 정해져 있으므로 나머지 두 점에 두 절편을 배정하는 두 가지를 비교한다.",
+      mark(
+        computations,
+        "한 배정에서 두 점과 절편으로 기울기 식을 세웠다.",
+        "한 점에서 구한 기울기로 다른 점의 좌표가 맞는지 확인할 수 있다.",
+        "서로 평행한 그래프에서도 두 점의 기울기가 달라도 된다고 보았다.",
+      ),
+      mark(
+        `결과적으로 가운데에 놓이는 점은 ${name(middle)}이고, 세 그래프가 모두 평행할 때 공통 기울기는 $${slope}$이다. ${answer}`,
+        "검사한 두 배정 중 조건에 맞는 것을 고르거나 공통 기울기를 구했다.",
+        "구한 절편과 기울기를 넣어 세 점이 다른 그래프에 하나씩 놓이는지 확인해도 된다.",
+        "절편은 맞아도 기울기가 다른 배정을 답에 포함했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function inspectKnownGap(content: string) {
+  const points = [...content.matchAll(/\((-?\d+),(-?\d+)\)/g)].map(
+    ([, x, y]): Point => [Number(x), Number(y)],
+  );
+  const gap = Number(/차가 모두 \$(\d+)\$/.exec(content)?.[1]);
+  requireCondition(
+    gap > 0 &&
+      points.length === 3 &&
+      points[0][0] === 0 &&
+      content === reasoningJosa(knownGapPrompt(points, gap)),
+  );
+  const lowest = points[0][1];
+  const bound =
+    Math.abs(lowest) +
+    2 * gap +
+    Math.max(...points.map(([, y]) => Math.abs(y)));
+  const found = range(-bound, -1).flatMap((slope) => {
+    const values = points.map(([x, y]) => y - slope * x);
+    if (
+      values[0] !== lowest ||
+      !values.includes(lowest + gap) ||
+      !values.includes(lowest + 2 * gap)
+    )
+      return [];
+    return [
+      {
+        slope,
+        middle: values.indexOf(lowest + gap),
+        intercepts: [lowest, lowest + gap, lowest + 2 * gap],
+      },
+    ];
+  });
+  requireCondition(found.length === 1);
+  const result = found[0];
+  return {
+    answer: answerFor(found),
+    methods: [
+      [interceptList(result.intercepts)],
+      [`같은 음수 $${result.slope}$`, "서로 다르다"],
+      [name(result.middle), `$${result.slope}$`],
+    ],
+  };
+}
+
 export const parallelMidlineMarks = written({
   id: "reasoning-m2-high-linear-properties-parallel-midline-marks",
   grade: "중2",
@@ -105,11 +209,15 @@ export const parallelMidlineMarks = written({
   title: "간격이 같은 세 평행선에서 가운데 직선 찾기",
   insight:
     "각 점이 정하는 절편을 공통 기울기로 나타내고, 등간격의 가운데 후보 세 가지를 따로 검증한다.",
-  cases: range(0, 7).flatMap((i) => [
-    make(i % 3, 3 + i, 1 + (i % 2), 10),
-    make(i % 3, 3 + i, 3 + (i % 2), 10),
-  ]),
+  cases: [
+    ...range(0, 7).flatMap((i) => [
+      make(i % 3, 3 + i, 1 + (i % 2), 10),
+      make(i % 3, 3 + i, 3 + (i % 2), 10),
+    ]),
+    ...range(0, 7).map(knownGapCase),
+  ],
   inspect(content) {
+    if (content.endsWith(knownGapEnd)) return inspectKnownGap(content);
     const points = [...content.matchAll(/\((-?\d+),(-?\d+)\)/g)].map(
       ([, x, y]): Point => [Number(x), Number(y)],
     );

@@ -88,6 +88,30 @@ function pointsOf(item: ExamStudyDraft) {
 }
 
 function checkDivision(item: ExamStudyDraft) {
+  if (item.parameters.matchingEnds) {
+    const [, m, n] = /=(\d+):(\d+)\$/.exec(item.content)!.map(Number);
+    const r = Number(/\$(\d+)\$배/.exec(item.content)![1]);
+    const { A, B, P, Q, X, Y } = pointsOf(item);
+    expect(cross(A!, P!, B!, Q!)).toBeCloseTo(0, 7);
+    expect(dx(A!, X!)).toBeGreaterThan(0);
+    expect(dx(B!, Y!)).toBeGreaterThan(0);
+    const candidates = Array.from({ length: 179 }, (_, i) => i + 1).flatMap(
+      (last) => {
+        const upperFirst = (last * m) / n;
+        const lowerFirst = last / r;
+        return upperFirst + lowerFirst + 2 * last === 180
+          ? [[upperFirst, last, lowerFirst, last]]
+          : [];
+      },
+    );
+    expect(
+      [...item.answer.matchAll(/=(\d+)\^\{?\\circ\}?/g)].map((match) =>
+        Number(match[1]),
+      ),
+    ).toEqual(candidates[0]);
+    expect(candidates).toHaveLength(1);
+    return;
+  }
   const [, printedM, printedN, printedR, printedGap, direction] =
     /\$\\angle\\mathrm\{BAX\}:\\angle\\mathrm\{XAP\}=(\d+):(\d+)\$이고.*크기의 \$(\d+)\$배이다.*크기보다 \$(\d+)\^\{\\circ\}\$만큼 (크다|작다)/.exec(
       item.content,
@@ -219,11 +243,11 @@ function expectRubric(item: ExamStudyDraft) {
 }
 
 describe("J10505 advanced-low written parallel lines", () => {
-  it("solves all 76 printed combinations, tests removed conditions, and verifies partial credit", () => {
+  it("solves all 92 printed combinations, tests removed conditions, and verifies partial credit", () => {
     const differences = new Set<number>();
     const sides = new Set<boolean>();
     for (const [family, size] of [
-      [divisions, 44],
+      [divisions, 60],
       [intersections, 32],
     ] as const) {
       expect(family.directSelectionOnly).toBe(true);
@@ -236,8 +260,10 @@ describe("J10505 advanced-low written parallel lines", () => {
         expect(draft.questionType).toBe(format);
         expect(draft.solution.split("\n")).toHaveLength(5);
         expect(draft.solution).not.toMatch(/(^|\n)\s*(?:\d+[.)]|[①-⑤])|\?/);
-        if (family === divisions) differences.add(checkDivision(draft));
-        else sides.add(checkCrossing(draft));
+        if (family === divisions) {
+          const sign = checkDivision(draft);
+          if (sign !== undefined) differences.add(sign);
+        } else sides.add(checkCrossing(draft));
         expectRubric(draft);
         expect(family.verify(draft)).toMatchObject({
           valid: true,

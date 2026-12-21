@@ -117,6 +117,82 @@ function coverCase(cards: readonly number[]): ReasoningCase {
   };
 }
 
+const blockedEnd =
+  "소수 카드가 하나도 지워지지 않도록 합성수 카드를 지운다. 그렇게 해도 반드시 남는 합성수를 모두 쓰고, 그 이유를 설명하시오.";
+function blockedPrompt(cards: readonly number[], available: readonly number[]) {
+  return `수 카드에 적힌 수는 ${list(cards)}이다. 사용할 수 있는 검사는 ${list(available)} 각각에 대한 배수 검사이다. 검사를 하나 고르면 그 수의 배수인 카드를 모두 지운다. ${blockedEnd}`;
+}
+const blockedAnswer = (remain: readonly number[]) =>
+  `소수를 지우지 않는 한 남는 합성수는 ${list(remain)}이다.`;
+
+function blockedCase(
+  prime: number,
+  other: number,
+  untouchedPrime: number,
+): ReasoningCase {
+  const square = prime ** 2;
+  const available = [...new Set([...tests, prime])];
+  const cards = [prime, square, other, untouchedPrime].sort((a, b) => a - b);
+  const cannot = `합성수 $${square}$에 들어 있는 소인수는 $${prime}$뿐이다. 따라서 놔둔 검사들 가운데 이 수를 지우는 것은 $${prime}$의 배수 검사 하나뿐이다.`;
+  const filter = `$${prime}$은 소수 카드인데, $${prime}$의 배수 검사를 쓰면 자기 자신도 함께 지워진다. 그러므로 이 검사는 사용할 수 없고 합성수 $${square}$가 반드시 남는다.`;
+  const answer = blockedAnswer([square]);
+  return {
+    parameters: { cards, available, keepAllPrimes: true },
+    branch: "합성수를 지울 검사에 소수 자신도 걸려 남는 합성수",
+    content: blockedPrompt(cards, available),
+    answer,
+    steps: [
+      `두 소수 카드는 $${prime}$과 $${untouchedPrime}$이고 다른 두 카드는 합성수이다.`,
+      cannot,
+      filter,
+      `다른 합성수 $${other}$는 $2$의 배수이고 소수 카드 둘은 홀수이므로 $2$ 검사로 소수를 보존하면서 지워진다.`,
+      answer,
+    ],
+    methods: [
+      mark(
+        cannot,
+        "남게 되는 합성수의 소인수를 바르게 찾았다.",
+        "허용 검사마다 그 합성수가 지워지는지 확인했다.",
+        "그 합성수가 어느 소수의 배수인지를 확인하지 않았다.",
+      ),
+      mark(
+        filter,
+        "필요한 검사로 소수도 같이 지워진다는 충돌을 밝혔다.",
+        "그 검사를 하지 않으면 합성수가 남고, 하면 소수가 지워지는 두 경우를 비교했다.",
+        "소수 카드의 수는 그 수 자체의 배수가 아니라고 보았다.",
+      ),
+      mark(
+        `나머지 합성수 $${other}$는 두 소수가 걸리지 않는 $2$의 검사로 지워지는 것을 설명했다.`,
+        "다른 합성수에서 안전한 검사를 바르게 찾았다.",
+        "소수가 지워지지 않는 검사 전체를 표로 적어 남는 합성수를 확인했다.",
+        "다른 합성수도 확인 없이 남는다고 보았다.",
+      ),
+    ],
+  };
+}
+
+function verifyBlocked(content: string, figure?: Record<string, unknown>) {
+  const [rawCards, rawTests] = read(
+    content,
+    figure,
+    /^수 카드에 적힌 수는 (.+?)이다\. 사용할 수 있는 검사는 (.+?) 각각에 대한 배수 검사이다\. 검사를 하나 고르면 그 수의 배수인 카드를 모두 지운다\. 소수 카드가 하나도 지워지지 않도록 합성수 카드를 지운다\. 그렇게 해도 반드시 남는 합성수를 모두 쓰고, 그 이유를 설명하시오\.$/,
+  );
+  const unpack = (s: string) =>
+    [...s.matchAll(/\$(\d+)\$/g)].map(([, n]) => Number(n));
+  const cards = unpack(rawCards),
+    available = unpack(rawTests);
+  const primes = cards.filter((n) =>
+    Array.from({ length: n - 2 }, (_, i) => i + 2).every((d) => !divides(n, d)),
+  );
+  const safe = available.filter((test) =>
+    primes.every((p) => !divides(p, test)),
+  );
+  const remain = cards.filter(
+    (n) => !primes.includes(n) && safe.every((test) => !divides(n, test)),
+  );
+  return { remain, cards, primes };
+}
+
 export const primeCover = medium({
   id: "reasoning-m1-phase2-minimum-prime-checks",
   section: "소수와 거듭제곱",
@@ -134,12 +210,27 @@ export const primeCover = medium({
     coverCase([24, 49, 55, 65, 79, 107]),
     coverCase([26, 27, 45, 49, 53, 103]),
     coverCase([21, 22, 35, 37, 77, 113]),
+    blockedCase(7, 26, 13),
+    blockedCase(11, 34, 17),
   ],
   solve(content, figure) {
+    if (content.endsWith(blockedEnd))
+      return blockedAnswer(verifyBlocked(content, figure).remain);
     const { minimum, groups, primes } = checkPage(content, figure);
     return answerOf(minimum, groups, primes);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(blockedEnd)) {
+      const { remain, cards, primes } = verifyBlocked(content, figure);
+      const other = cards.find(
+        (n) => !remain.includes(n) && !primes.includes(n),
+      );
+      return [
+        [list(remain), "소인수"],
+        ["소수 카드", "지워진다"],
+        [`$${other}$`, "$2$"],
+      ];
+    }
     const { minimum, groups, primes } = checkPage(content, figure);
     return [[list(primes)], [`$${minimum - 1}$가지 검사`], [sets(groups)]];
   },

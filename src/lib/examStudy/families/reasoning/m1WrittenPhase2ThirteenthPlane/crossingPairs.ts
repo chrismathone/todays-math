@@ -49,6 +49,57 @@ function make(n: number) {
   };
 }
 
+const Q = point("Q");
+const twoEnd =
+  "처음 꼭짓점 수와 처음 교차한 쌍의 수를 구하고, 표시한 두 꼭짓점에 의해 두 번 지워진 것으로 세기 쉬운 쌍을 몇 개로 보정하는지 설명하시오.";
+const twoPrompt = (lost: number) =>
+  `어느 세 꼭짓점도 한 직선 위에 있지 않은 볼록다각형에 모든 대각선을 그었다. 서로 다른 두 대각선이 양 끝점을 제외한 부분에서 만나면 교차하는 한 쌍으로 센다. 만나는 점이 같아도 두 대각선의 짝이 다르면 따로 센다. 이웃한 꼭짓점 ${P}, ${Q} 중 한 점 이상에 끝점을 둔 대각선을 모두 지웠더니 교차 쌍이 $${lost}$쌍 줄었다. ${twoEnd}`;
+const chooseThree = (n: number) => (n * (n - 1) * (n - 2)) / 6;
+const chooseTwo = (n: number) => (n * (n - 1)) / 2;
+const chooseFour = (n: number) => (n * (n - 1) * (n - 2) * (n - 3)) / 24;
+const twoAnswer = (n: number, total: number, overlap: number) =>
+  `${conclusion(n, total)} 두 표시에서 중복해서 세는 것은 $${overlap}$쌍이다.`;
+
+function makeTwo(n: number) {
+  const one = chooseThree(n - 1);
+  const overlap = chooseTwo(n - 2);
+  const lost = 2 * one - overlap;
+  const total = chooseFour(n);
+  const set =
+    "볼록한 다각형에서 네 꼭짓점을 정하면 그 네 점을 둘레 순서로 이은 사각형의 두 대각선만 서로 교차한다. 따라서 네 점의 모임을 하나의 교차 쌍으로 셀 수 있다.";
+  const overlapProof = `한 표시 꼭짓점이 포함된 네 점의 모임은 나머지 $${n - 1}$점에서 세 점을 골라 $${one}$개이다. 두 표시가 모두 포함된 모임은 나머지 $${n - 2}$점에서 두 점을 골라 $${overlap}$개이다. 따라서 없어진 쌍은 $${one}+${one}-${overlap}=${lost}$쌍이다.`;
+  const unique = `꼭짓점을 더하면 두 표시 중 적어도 하나와 새 점을 함께 고르는 네 점의 모임이 새로 생긴다. 따라서 지워지는 수가 계속 증가하여 $${lost}$쌍이 되는 꼭짓점 수는 $${n}$개뿐이다. 이 수의 꼭짓점에서 네 점을 고르면 원래 $${total}$쌍이다.`;
+  const answer = twoAnswer(n, total, overlap);
+  return {
+    parameters: { lost, twoVertices: true },
+    branch: "두 꼭짓점에서 센 중복 교차 쌍을 한 번 뺌",
+    content: twoPrompt(lost),
+    ...response(
+      answer,
+      "교차하는 장소가 같아도 어떤 두 대각선이 만나는지가 다르면 따로 세어야 한다.",
+      mark(
+        set,
+        "교차하는 두 대각선이 서로 다른 네 꼭짓점을 지남을 밝혔다.",
+        "네 점을 둘레 방향으로 정리해 끝점이 번갈아 놓이는 짝만 세었다.",
+        "공통으로 끝점 하나를 갖는 대각선들을 교차 쌍에 넣었다.",
+      ),
+      mark(
+        overlapProof,
+        "두 표시가 모두 있는 쌍이 두 번 센 것임을 밝혔다.",
+        "두 표시 중 어느 하나만 있는 모임과 두 표시를 모두 가진 모임을 따로 세었다.",
+        "한 점에서 없어진 쌍을 두 배로만 하였다.",
+      ),
+      mark(
+        unique,
+        "꼭짓점 수를 찾거나 원래 다각형의 네 점의 모임 수를 구했다.",
+        "두 표시가 모두 없는 네 점의 모임을 전체에서 빼어 확인했다.",
+        "두 표시가 있는 꼭짓점의 순서를 각각 다르게 셌다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const crossingPairs = written({
   id: "reasoning-m1-lower-crossing-pairs",
   grade: "중1",
@@ -58,10 +109,35 @@ export const crossingPairs = written({
   title: "한 꼭짓점의 대각선을 지워 줄어든 교차 쌍",
   insight:
     "교차하는 두 대각선은 네 꼭짓점에 하나씩 대응한다. 한 꼭짓점이 들어가는 네 점의 모임을 역으로 세고, 모든 끝점에서 센 중복을 없앤다.",
-  geometryPoints: "P",
+  geometryPoints: "PQ",
   prerequisites: ["m1-06-01-c2"],
-  cases: range(5, 12).map(make),
+  cases: range(5, 12).flatMap((n) => [make(n), makeTwo(n)]),
   inspect(content) {
+    if (content.endsWith(twoEnd)) {
+      const [lost] = readGivens(content, twoPrompt);
+      const { n, total, overlap } = only(
+        range(5, 12).flatMap((n) => {
+          let total = 0,
+            overlap = 0,
+            removed = 0;
+          for (let a = 0; a < n - 3; a++)
+            for (let b = a + 1; b < n - 2; b++)
+              for (let c = b + 1; c < n - 1; c++)
+                for (let d = c + 1; d < n; d++) {
+                  total++;
+                  if (a <= 1) removed++;
+                  if (a === 0 && b === 1) overlap++;
+                }
+          return removed === lost ? [{ n, total, overlap }] : [];
+        }),
+      );
+      return proof(
+        twoAnswer(n, total, overlap),
+        ["네 꼭짓점", "두 대각선만"],
+        [`-${overlap}=${lost}$`],
+        [`$${n}$개뿐`, `$${total}$쌍`],
+      );
+    }
     const [lost] = readGivens(content, print);
     const n = only(
       range(5, 12).filter((size) => {

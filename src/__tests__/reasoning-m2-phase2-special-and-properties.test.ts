@@ -53,10 +53,13 @@ describe.each(cases)(
       expect(family.formats).toEqual(["서술형"]);
       expect(conceptsOfStrategy(author.id)).toEqual(targets);
       expect(author.prerequisites).toEqual(prerequisites);
-      expect(new Set(author.cases.map(({ branch }) => branch)).size).toBe(2);
+      const expandsMidline = author === parallelMidlineMarks;
+      expect(new Set(author.cases.map(({ branch }) => branch)).size).toBe(
+        expandsMidline ? 3 : 2,
+      );
       const domain = family.paramDomain;
       if (domain.kind !== "finite") throw Error("Expected a finite domain");
-      expect(domain.size).toBe(16);
+      expect(domain.size).toBe(expandsMidline ? 24 : 16);
 
       const stems = new Set<string>();
       for (const [i, parameters] of domain.enumerate().entries()) {
@@ -72,13 +75,14 @@ describe.each(cases)(
         checkSolutionProse(item.solution.split("\n"));
         const { rubric } = item;
         if (rubric?.revision !== 2) throw Error("Expected rubric revision 2");
-        expect(rubric.totalPoints).toBe(2 * methodCount + 1);
+        const criteriaCount = item.parameters.lowestKnown ? 3 : methodCount;
+        expect(rubric.totalPoints).toBe(2 * criteriaCount + 1);
         expect(
           rubric.criteria.slice(0, -1).map(({ points }) => points),
-        ).toEqual(Array(methodCount).fill(2));
+        ).toEqual(Array(criteriaCount).fill(2));
         expect(rubric.criteria.at(-1)?.points).toBe(1);
         for (const [method, row] of rubric.criteria.entries()) {
-          if (method < methodCount) {
+          if (method < criteriaCount) {
             expect(row.scoring.partial[0].points).toBe(1);
             expect(row.carryForward.fromFactKeys).toEqual(
               Array.from({ length: method }, (_, j) => `step-${j + 1}`),
@@ -102,8 +106,13 @@ describe.each(cases)(
       expect(stems.size).toBe(domain.size);
 
       for (const item of author.cases) {
-        expect(item.content).toContain(omitted);
-        expect(() => author.solve(item.content.replace(omitted, ""))).toThrow();
+        const essential = item.parameters.lowestKnown
+          ? "이웃한 두 절편의 차"
+          : omitted;
+        expect(item.content).toContain(essential);
+        expect(() =>
+          author.solve(item.content.replace(essential, "")),
+        ).toThrow();
         expect(() => author.solve(item.content, {})).toThrow();
       }
     });

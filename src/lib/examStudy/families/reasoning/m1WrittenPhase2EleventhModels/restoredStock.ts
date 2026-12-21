@@ -63,6 +63,65 @@ function solvePrinted(content: string, figure?: Record<string, unknown>) {
   return { start, noon, delivery, loss, gain, morning: noon - delivery };
 }
 
+const reverseStem =
+  /^창고의 아침 재고를 기준으로 오전에 그 재고의 \$(\d+)\\%\$만큼 더 들어왔다\. 점심에는 \$(\d+)\$개를 출고했다\. 오후에는 점심 출고 직후 재고의 \$(\d+)\\%\$가 출고되어 아침과 같은 개수가 되었다\. 아침 재고와 점심 출고 직후 재고를 각각 구하고, 세 변화에 적용할 재고 기준을 설명하시오\.$/u;
+const reverseAnswer = (start: number, noon: number) =>
+  `아침 재고는 $${start}$개이고, 점심 출고 직후에는 $${noon}$개이다.`;
+
+function reverseCase(gain: number, loss: number, start: number): ReasoningCase {
+  const morning = (start * (100 + gain)) / 100;
+  const noon = (start * 100) / (100 - loss);
+  const sent = morning - noon;
+  const before = `아침 재고가 $x$개이면 오전에는 그 $${gain}\\%$가 더해져 $\\frac{${100 + gain}}{100}x$개가 된다.`;
+  const balance = `점심 출고 뒤 재고는 $\\frac{${100 + gain}}{100}x-${sent}$이다. 오후에는 이 재고의 $${100 - loss}\\%$가 남고 그 값이 아침과 같으므로 $\\frac{${100 - loss}}{100}\\left(\\frac{${100 + gain}}{100}x-${sent}\\right)=x$이다.`;
+  const solve = `양변에 $10000$을 곱하여 $x$가 있는 항을 모으면 $((${100 - loss}\\times${100 + gain})-10000)x=${100 * (100 - loss) * sent}$이므로 $x=${start}$이다. 따라서 점심 출고 직후의 재고는 $${morning}-${sent}=${noon}$개이다.`;
+  const answer = reverseAnswer(start, noon);
+  return {
+    parameters: { gain, loss, sent, reverse: true },
+    branch: "증가 후 고정 출고량을 빼고 줄어든 재고를 기준으로 감소",
+    content: `창고의 아침 재고를 기준으로 오전에 그 재고의 $${gain}\\%$만큼 더 들어왔다. 점심에는 $${sent}$개를 출고했다. 오후에는 점심 출고 직후 재고의 $${loss}\\%$가 출고되어 아침과 같은 개수가 되었다. 아침 재고와 점심 출고 직후 재고를 각각 구하고, 세 변화에 적용할 재고 기준을 설명하시오.`,
+    answer,
+    steps: [
+      before,
+      balance,
+      solve,
+      `오후에 줄어든 수는 $${noon}-${start}=${noon - start}$이고, 이는 점심 출고 직후 재고의 $${loss}\\%$이다.`,
+      answer,
+    ],
+    methods: [
+      mark(
+        before,
+        "오전 입고 뒤 재고를 처음 수와 변화율로 나타냈다.",
+        "원래 재고와 새로 들어온 입고량의 합으로 썼다.",
+        "처음 재고 대신 점심 출고 뒤 재고에 입고율을 적용했다.",
+      ),
+      mark(
+        balance,
+        "점심 출고량을 뺀 뒤 오후 감소율이 적용되는 재고를 바르게 나타냈다.",
+        "회복 뒤 재고를 고정하고 감소 전 재고를 나눗셈으로 나타냈다.",
+        "고정으로 출고한 수를 마지막에 빼었다.",
+      ),
+      mark(
+        solve,
+        "일차방정식을 풀어 재고를 하나 이상 바르게 구했다.",
+        "오전 입고량이 두 출고량의 합과 같음을 이용해 세웠다.",
+        "오전과 오후의 비율을 그대로 빼어 재고가 달라진 비율로 처리했다.",
+      ),
+    ],
+  };
+}
+
+function checkReverse(content: string, figure?: Record<string, unknown>) {
+  const [gain, sent, loss] = read(content, figure, reverseStem).map(Number);
+  const coefficient = (100 + gain) * (100 - loss) - 10000;
+  const start = (100 * (100 - loss) * sent) / coefficient;
+  const morning = start + (start * gain) / 100;
+  const noon = morning - sent;
+  if (![morning, noon, start].every((n) => Number.isSafeInteger(n) && n > 0))
+    throw Error("회복되는 재고 수를 확인해야 합니다.");
+  return { start, noon, sent, morning, gain, loss };
+}
+
 export const restoredStock: ReasoningFamily = {
   id: "reasoning-m1-phase2-restored-stock",
   grade: "중1",
@@ -82,12 +141,37 @@ export const restoredStock: ReasoningFamily = {
     make(35, 25, 400),
     make(12, 10, 550),
     make(35, 50, 900),
+    ...[
+      [50, 20, 400],
+      [40, 20, 500],
+      [60, 25, 450],
+      [50, 25, 600],
+      [50, 30, 700],
+      [60, 30, 1050],
+      [30, 10, 450],
+      [25, 10, 720],
+    ].map(([gain, loss, start]) => reverseCase(gain, loss, start)),
   ],
   solve(content, figure) {
+    if (reverseStem.test(content)) {
+      const { start, noon } = checkReverse(content, figure);
+      return reverseAnswer(start, noon);
+    }
     const { start, noon } = solvePrinted(content, figure);
     return answer(start, noon);
   },
   methodEvidence(content, figure) {
+    if (reverseStem.test(content)) {
+      const { start, noon, sent, morning, gain, loss } = checkReverse(
+        content,
+        figure,
+      );
+      return [
+        [`\\frac{${100 + gain}}{100}x`],
+        [`\\frac{${100 - loss}}{100}`, `-${sent}`],
+        [`x=${start}`, `${morning}-${sent}=${noon}`],
+      ];
+    }
     const { start, noon, delivery, loss, gain, morning } = solvePrinted(
       content,
       figure,

@@ -83,6 +83,86 @@ function fromPage(content: string, figure?: Record<string, unknown>) {
   throw Error("전체 합에 맞는 연속한 양의 홀수가 없습니다.");
 }
 
+const nearestStem =
+  /^연속하는 양의 홀수 \$(\d+)\$개를 작은 수부터 한 줄에 적었다\. 전체의 합은 \$(\d+)\$이다\. 수 사이 한 곳에 선을 긋고 오른쪽 합에서 왼쪽 합을 뺀다\. 그 값과 \$(\d+)\$의 차의 절댓값이 가장 작아지는 경계를 모두 찾아 선 양옆의 수를 쓰고 이유를 설명하시오\.$/u;
+const nearestAnswer = (pairs: number[][], gap: number) =>
+  `선 양옆의 수는 ${pairs.map(([left, right]) => `$(${left},${right})$`).join(" 또는 ")}이고, 가장 작은 차의 절댓값은 $${gap}$이다.`;
+function nearestCase(
+  first: number,
+  count: number,
+  index: number,
+): ReasoningCase {
+  const values = Array.from({ length: count }, (_, i) => first + 2 * i);
+  const total = values.reduce((a, b) => a + b, 0);
+  const prefix = values
+    .slice(0, -1)
+    .map((_, i) => values.slice(0, i + 1).reduce((a, b) => a + b, 0));
+  const gaps = prefix.map((sum) => total - 2 * sum);
+  const target = (gaps[index] + gaps[index + 1]) / 2;
+  const distance = gaps[index] - target;
+  const answer = nearestAnswer(
+    [values.slice(index, index + 2), values.slice(index + 1, index + 3)],
+    distance,
+  );
+  const recover = `첫 양의 홀수를 $x$라 하면 목록의 합은 ${firstEquation(count, total)}이다. 따라서 $x=${first}$이고 목록은 ${list(values)}이다.`;
+  const order = `왼쪽 합이 $s$인 경계에서 오른쪽 합에서 왼쪽 합을 뺀 값은 $${total}-2s$이다. 경계를 오른쪽으로 옮기면 양의 홀수가 더해져 $s$가 증가하므로 차는 계속 감소한다. 각 경계의 차를 차례로 쓰면 ${list(gaps)}이다.`;
+  const compare = `목표 $${target}$을 끼우는 두 차는 $${gaps[index]}$, $${gaps[index + 1]}$이고 둘 다 목표에서 $${distance}$만큼 떨어져 있다. 앞이나 뒤로 더 옮긴 위치는 차가 단조롭게 변하여 목표에서 더 멀어진다. ${answer}`;
+  return {
+    parameters: { first, count, target, nearest: true },
+    branch: "목표 차를 끼우는 두 경계가 같은 오차를 냄",
+    content: `연속하는 양의 홀수 $${count}$개를 작은 수부터 한 줄에 적었다. 전체의 합은 $${total}$이다. 수 사이 한 곳에 선을 긋고 오른쪽 합에서 왼쪽 합을 뺀다. 그 값과 $${target}$의 차의 절댓값이 가장 작아지는 경계를 모두 찾아 선 양옆의 수를 쓰고 이유를 설명하시오.`,
+    answer,
+    steps: [
+      recover,
+      order,
+      compare,
+      "두 합의 차를 목표값과 비교할 때는 더 큰 쪽과 더 작은 쪽의 거리를 모두 양수로 잰다.",
+      answer,
+    ],
+    methods: [
+      mark(
+        recover,
+        "첫 홀수나 목록의 합에 대한 관계를 올바르게 구했다.",
+        "가운데 수의 평균과 항의 개수에서 처음 홀수를 구했다.",
+        "연속한 양의 홀수의 간격을 일로 놓았다.",
+      ),
+      mark(
+        order,
+        "어떤 경계의 두 합의 차를 올바르게 계산했다.",
+        "선이 한 칸 움직일 때 오른쪽과 왼쪽의 합이 각각 어떻게 바뀌는지 설명했다.",
+        "오른쪽 합과 왼쪽 합이 함께 늘어난다고 보았다.",
+      ),
+      mark(
+        compare,
+        "최소 차의 절댓값 또는 그 값에 해당하는 한 경계를 바르게 찾았다.",
+        "가능한 모든 차의 절댓값을 계산해 최솟값이 되는 위치를 모두 골랐다.",
+        "같은 오차의 경계 중 하나만 골랐다.",
+      ),
+    ],
+  };
+}
+
+function checkNearest(content: string, figure?: Record<string, unknown>) {
+  const [count, total, target] = read(content, figure, nearestStem).map(Number);
+  const first = (total - count * (count - 1)) / count;
+  const lines = Array.from({ length: count }, (_, i) => first + 2 * i);
+  const measurements = lines.slice(0, -1).map((_, i) => ({
+    error: Math.abs(
+      lines.slice(i + 1).reduce((n, a) => n + a, 0) -
+        lines.slice(0, i + 1).reduce((n, a) => n + a, 0) -
+        target,
+    ),
+    pair: lines.slice(i, i + 2),
+  }));
+  const min = Math.min(...measurements.map(({ error }) => error));
+  return {
+    count,
+    total,
+    min,
+    pairs: measurements.filter((m) => m.error === min).map((m) => m.pair),
+  };
+}
+
 export const oddListCut: ReasoningFamily = {
   id: "reasoning-m1-phase2-odd-list-cut",
   grade: "중1",
@@ -94,19 +174,35 @@ export const oddListCut: ReasoningFamily = {
   insight:
     "등간격인 수의 전체 합에서 목록을 복원한 뒤, 두 합의 차를 왼쪽의 목표 합으로 바꾸어 가능한 경계를 검사한다.",
   cases: [
-    [6, 48, 0],
-    [6, 60, 18],
-    [5, 35, 7],
-    [7, 63, 9],
-    [6, 72, 6],
-    [8, 96, 32],
-    [5, 45, 15],
-    [6, 84, 12],
-  ].map(make),
+    ...[
+      [6, 48, 0],
+      [6, 60, 18],
+      [5, 35, 7],
+      [7, 63, 9],
+      [6, 72, 6],
+      [8, 96, 32],
+      [5, 45, 15],
+      [6, 84, 12],
+    ].map(make),
+    nearestCase(3, 5, 1),
+    nearestCase(5, 6, 1),
+  ],
   solve(content, figure) {
+    if (nearestStem.test(content)) {
+      const { pairs, min } = checkNearest(content, figure);
+      return nearestAnswer(pairs, min);
+    }
     return fromPage(content, figure).answer;
   },
   methodEvidence(content, figure) {
+    if (nearestStem.test(content)) {
+      const { count, total, min, pairs } = checkNearest(content, figure);
+      return [
+        [firstEquation(count, total)],
+        [`$${total}-2s$`],
+        [nearestAnswer(pairs, min)],
+      ];
+    }
     const { count, total, gap, answer } = fromPage(content, figure);
     return [[firstEquation(count, total)], [balance(total, gap)], [answer]];
   },

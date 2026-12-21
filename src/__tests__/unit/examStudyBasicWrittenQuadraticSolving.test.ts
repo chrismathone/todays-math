@@ -95,6 +95,27 @@ function checkSquare(item: ExamStudyDraft) {
 }
 
 function checkMoving(item: ExamStudyDraft) {
+  const newEquation = /x\^2\+(\d+)x=(-?\d+)(x?)\$/.exec(item.content);
+  if (item.parameters.negativeRight || item.parameters.zeroConstant) {
+    expect(newEquation).not.toBeNull();
+    const [, linear, right, hasX] = newEquation!;
+    const [coefficient, other] = [Number(linear), Number(right)];
+    const net = hasX ? coefficient - other : coefficient;
+    const constant = hasX ? 0 : -other;
+    const expectedRoots = Array.from(
+      { length: 2 * net + 1 },
+      (_, i) => i - net,
+    ).filter((x) => x ** 2 + coefficient * x === (hasX ? other * x : other));
+    const roots = [...item.answer.matchAll(/\$x=(-?\d+)\$/g)].map((match) =>
+      Number(match[1]),
+    );
+    expect(roots).toEqual(expectedRoots);
+    expect(roots).toHaveLength(2);
+    expect(-(roots[0] + roots[1])).toBe(net);
+    expect(roots[0] * roots[1]).toBe(constant === 0 ? -0 : constant);
+    expect(item.solution).toContain(`x^2+${net}x`);
+    return;
+  }
   const [, linear, targetText, shownLinear, shownTarget] =
     /x\^2\+(\d*)x=(\d+).*x\^2\+(\d*)x\+(\d+)=0/.exec(item.content)!;
   const [, correctedLinear, correctedTarget, negativeRoot, positiveRoot] =
@@ -158,7 +179,8 @@ describe("J30301 basic written quadratic solving", () => {
       expect(family.directSelectionOnly).toBe(true);
       expect(family.recipeScopedVersion).toBe(true);
       const prompts = new Set<string>();
-      for (let variant = 0; variant < 32; variant++) {
+      const size = family === square ? 32 : 64;
+      for (let variant = 0; variant < size; variant++) {
         const draft = family.generate(0, variant);
         prompts.add(draft.content);
         expect(draft.difficulty).toBe(difficulty);
@@ -167,7 +189,10 @@ describe("J30301 basic written quadratic solving", () => {
         expect(draft.solution).not.toMatch(/(^|\n)\s*(?:\d+[.)]|[①-⑤])|\?/);
         expect(draft.figureSpec).toBeNull();
         if (family === square) signs.add(checkSquare(draft));
-        else coefficients.add(checkMoving(draft));
+        else {
+          const coefficient = checkMoving(draft);
+          if (coefficient !== undefined) coefficients.add(coefficient);
+        }
         expectRubric(draft);
         expect(family.verify(draft)).toMatchObject({
           valid: true,
@@ -192,7 +217,7 @@ describe("J30301 basic written quadratic solving", () => {
           ).not.toThrow();
         }
       }
-      expect(prompts.size).toBe(32);
+      expect(prompts.size).toBe(size);
     }
     expect(signs).toEqual(new Set([true, false]));
     expect(coefficients).toEqual(new Set([1, 2, 3, 4]));

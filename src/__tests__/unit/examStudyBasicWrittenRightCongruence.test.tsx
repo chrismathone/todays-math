@@ -138,9 +138,16 @@ function checkPanels(item: ExamStudyDraft) {
 }
 
 function checkRails(item: ExamStudyDraft) {
-  const [oa, ap, ob, bq, ph] = [...item.content.matchAll(/=(\d+)\$/g)].map(
-    ([, value]) => Number(value),
-  ) as [number, number, number, number, number];
+  const [oa, ap, ob, printedBq, printedPh] = [
+    ...item.content.matchAll(/=(\d+)\$/g),
+  ].map(([, value]) => Number(value)) as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+  const inferHypotenuse = item.parameters.inferHypotenuse === true;
   const { A, B, H, K, O, P, Q } = item.figureSpec!.points as Record<
     "A" | "B" | "H" | "K" | "O" | "P" | "Q",
     Point
@@ -152,6 +159,7 @@ function checkRails(item: ExamStudyDraft) {
   expect(cross(subtract(P, O), subtract(Q, O))).toBe(0);
   expect(dot(subtract(P, O), subtract(Q, O))).toBeLessThan(0);
   const unit = length(subtract(P, A)) / ap;
+  const bq = inferHypotenuse ? oa + ap - ob : printedBq;
   expect(length(subtract(O, A)) / unit).toBeCloseTo(oa);
   expect(length(subtract(O, B)) / unit).toBeCloseTo(ob);
   expect(length(subtract(Q, B)) / unit).toBeCloseTo(bq);
@@ -167,6 +175,16 @@ function checkRails(item: ExamStudyDraft) {
   // gives the perpendicular distance without applying congruence.
   const distance = (V: Point) =>
     Math.abs(cross(OH, subtract(V, O))) / length(OH) / unit;
+  if (inferHypotenuse) {
+    const foot = Number(/모두 \$(\d+)\$/.exec(item.content)![1]);
+    expect(length(OH) / unit).toBeCloseTo(foot);
+    expect(length(subtract(K, O)) / unit).toBeCloseTo(foot);
+    expect(distance(P)).toBeCloseTo(Math.sqrt((oa + ap) ** 2 - foot ** 2));
+    expect(distance(Q)).toBeCloseTo(distance(P));
+    expect(item.answer).toContain(String.raw`\overline{\mathrm{BQ}}=${bq}`);
+    return;
+  }
+  const ph = printedPh;
   expect(distance(P)).toBeCloseTo(ph);
   expect(distance(P) + distance(Q)).toBeCloseTo(2 * ph);
   expect(item.answer).toContain(`+${ph}=${2 * ph}$`);
@@ -231,12 +249,12 @@ function checkRightSvg(svg: SVGSVGElement, panel: boolean) {
 }
 
 describe("J20502 basic written right triangle congruence", () => {
-  it("independently checks 64 placements, condition removal, and marking criteria", async () => {
+  it("independently checks 96 placements, condition removal, and marking criteria", async () => {
     for (const family of [proveParallelPairs, sumPerpendicularDistances]) {
       expect(family.directSelectionOnly).toBe(true);
       expect(family.recipeScopedVersion).toBe(true);
       const prompts = new Set<string>();
-      const caseCount = 32;
+      const caseCount = family === proveParallelPairs ? 32 : 64;
       for (let variant = 0; variant < caseCount; variant++) {
         const item = family.generate(0, variant);
         prompts.add(item.content);
@@ -288,8 +306,12 @@ describe("J20502 basic written right triangle congruence", () => {
             content: item.content + " 조건을 바꾸었다.",
           }).valid,
         ).toBe(false);
-        const expectedMethods = panel ? "RHS" : "RHA";
-        expect(item.solution).toContain(String.raw`\text{${expectedMethods}}`);
+        const expectedMethod = panel
+          ? String.raw`\text{RHS}`
+          : item.parameters.inferHypotenuse
+            ? String.raw`\mathrm{ASA}`
+            : String.raw`\text{RHA}`;
+        expect(item.solution).toContain(expectedMethod);
         const printableMath = [
           item.content,
           item.answer,
@@ -300,7 +322,7 @@ describe("J20502 basic written right triangle congruence", () => {
           ]),
         ].join("\n");
         expect(printableMath).toContain(
-          String.raw`\overline{\mathrm{${panel ? "AD" : "QK"}}}`,
+          String.raw`\overline{\mathrm{${panel ? "AD" : item.parameters.inferHypotenuse ? "OK" : "QK"}}}`,
         );
         for (const [, equation] of printableMath.matchAll(/\$([^$]+)\$/g))
           expect(() =>

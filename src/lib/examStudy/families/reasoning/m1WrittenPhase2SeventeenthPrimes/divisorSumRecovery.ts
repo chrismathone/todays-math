@@ -101,6 +101,76 @@ function sumCase(max: number, sum: number): ReasoningCase {
   };
 }
 
+const properPrompt =
+  /^서로 다른 두 소수 \$p,q\$에 대해 자연수 \$N=p\^2q\$가 있다\. \$p\$는 \$(\d+)\$ 이하이고, \$N\$ 자신을 제외한 모든 양의 약수의 합은 \$(\d+)\$이다\. 가능한 \$N\$을 모두 구하고, 약수의 묶음을 이용해 빠진 경우가 없는 이유를 설명하시오\.$/u;
+
+function properCase(max: number, sum: number): ReasoningCase {
+  const choices = primeRange(max);
+  const candidates = choices.map((p) => ({
+    p,
+    q: (sum - 1 - p - p * p) / (1 + p),
+  }));
+  const values = candidates
+    .filter(({ p, q }) => Number.isInteger(q) && prime(q) && p !== q)
+    .map(({ p, q }) => p * p * q)
+    .sort((a, b) => a - b);
+  const answer = list(values);
+  const divisorGroups =
+    "자기 자신을 빼면 약수는 $1,p,p^2$와 $q,pq$ 두 묶음이다. $p^2q$는 더하지 않으므로 두 묶음의 길이가 다르다.";
+  const equation = `따라서 $(1+p+p^2)+(1+p)q=${sum}$이다. $p$가 정해지면 $${sum}$에서 첫 묶음의 합을 빼고 $1+p$로 나누어 $q$ 후보를 얻는다.`;
+  const checks = candidates
+    .map(({ p, q }) =>
+      Number.isInteger(q)
+        ? `$p=${p}$에서 몫은 $q=${q}$이고 ${prime(q) && p !== q ? `조건에 맞아 $N=${p * p * q}$이다` : "서로 다른 두 소수 조건에 맞지 않는다"}.`
+        : `$p=${p}$에서 $${sum - 1 - p - p * p}$는 $${1 + p}$로 나누어떨어지지 않는다.`,
+    )
+    .join(" ");
+  return {
+    parameters: { max, sum, properDivisorsOnly: true },
+    branch: "자기 자신을 뺀 두 약수 묶음의 합에서 소인수 복원",
+    content: `서로 다른 두 소수 $p,q$에 대해 자연수 $N=p^2q$가 있다. $p$는 $${max}$ 이하이고, $N$ 자신을 제외한 모든 양의 약수의 합은 $${sum}$이다. 가능한 $N$을 모두 구하고, 약수의 묶음을 이용해 빠진 경우가 없는 이유를 설명하시오.`,
+    answer,
+    steps: [
+      divisorGroups,
+      equation,
+      `검사할 $p$는 ${list(choices)}이다.`,
+      checks,
+      `가능한 수는 모두 ${answer}이다.`,
+    ],
+    methods: [
+      mark(
+        divisorGroups,
+        "약수 중 자기 자신이 제외됨을 밝혔다.",
+        "두 소수의 지수 범위를 써 다섯 약수를 직접 나열했다.",
+        "자기 자신을 합에 넣었다.",
+      ),
+      mark(
+        equation,
+        "약수의 합에 관한 식을 세우거나 어느 한 후보에서 $q$의 값을 구했다.",
+        "다섯 약수의 합에서 $q$가 든 항끼리 묶었다.",
+        "두 약수 묶음이 항 개수까지 같다고 보았다.",
+      ),
+      mark(
+        `${checks} 가능한 수 ${answer}`,
+        "몫을 구한 후보에서 소수 조건을 바르게 판정했다.",
+        "작은 소수 각각의 경우에 실제 약수의 합을 다시 확인했다.",
+        "몫이 정수이면 모두 서로 다른 소수라고 보았다.",
+      ),
+    ],
+  };
+}
+
+function verifyProper(content: string, figure?: Record<string, unknown>) {
+  const [max, sum] = read(content, figure, properPrompt).map(Number);
+  const values: number[] = [];
+  for (const p of primeRange(max))
+    for (const q of primeRange(sum)) {
+      if (p !== q && [1, p, p * p, q, p * q].reduce((n, a) => n + a, 0) === sum)
+        values.push(p * p * q);
+    }
+  return { sum, values: values.sort((a, b) => a - b) };
+}
+
 export const divisorSumRecovery = medium({
   id: "reasoning-m1-phase2-divisor-sum-recovery",
   section: "소인수분해",
@@ -118,11 +188,23 @@ export const divisorSumRecovery = medium({
     sumCase(11, 1596),
     sumCase(11, 399),
     sumCase(11, 3534),
+    properCase(7, 40),
+    properCase(7, 41),
   ],
   solve(content, figure) {
+    if (properPrompt.test(content))
+      return list(verifyProper(content, figure).values);
     return list(checkPage(content, figure).possible);
   },
   methodEvidence(content, figure) {
+    if (properPrompt.test(content)) {
+      const { sum, values } = verifyProper(content, figure);
+      return [
+        ["$1,p,p^2$", "$q,pq$"],
+        [`$(1+p+p^2)+(1+p)q=${sum}$`],
+        [list(values)],
+      ];
+    }
     const { pChoices, sum } = checkPage(content, figure);
     return [["$1,p,p^2$"], [`$(1+p+p^2)(1+q)=${sum}$`], [list(pChoices)]];
   },

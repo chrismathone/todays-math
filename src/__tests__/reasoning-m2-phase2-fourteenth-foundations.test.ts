@@ -21,7 +21,7 @@ describe("중2 순환소수·단항식·다항식 심화하 서술형", () => {
         const domain = family.paramDomain;
         if (domain.kind !== "finite")
           throw Error("유한한 출제 범위가 필요합니다.");
-        expect(domain.size).toBe(12);
+        expect(domain.size).toBe([16, 12, 12, 12, 14][index]);
         expect(family.directSelectionOnly).toBe(true);
         expect(family.difficulties).toEqual(["심화하"]);
         expect(family.formats).toEqual(["서술형"]);

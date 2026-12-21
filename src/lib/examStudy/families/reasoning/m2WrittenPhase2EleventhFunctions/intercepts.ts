@@ -9,6 +9,69 @@ const sumPattern =
   /^일차함수 \$y=ax\+b\$에서 \$a=(-?\d+)\$이다\. \$x=(-?\d+)\$일 때와 \$x=(-?\d+)\$일 때의 함숫값을 더하면 \$(-?\d+)\$이다\. 이 두 함숫값을 각각 구하지 않고, 두 절편을 어떻게 구할 수 있는지 설명하시오\.$/;
 const sumPrompt = (a: number, k: number, sum: number) =>
   `일차함수 $y=ax+b$에서 $a=${a}$이다. $x=-${k}$일 때와 $x=${k}$일 때의 함숫값을 더하면 $${sum}$이다. 이 두 함숫값을 각각 구하지 않고, 두 절편을 어떻게 구할 수 있는지 설명하시오.`;
+const offsetPattern =
+  /^일차함수 \$y=ax\+b\$에서 \$a=(-?\d+)\$이다\. \$x=(-?\d+)\$일 때와 \$x=(-?\d+)\$일 때의 함숫값을 더하면 \$(-?\d+)\$이다\. 두 입력의 가운데에서 함숫값을 구하고, 그 값으로 두 절편을 구하는 방법을 설명하시오\.$/;
+
+function offsetCase(
+  a: number,
+  b: number,
+  center: number,
+  span: number,
+): ReasoningCase {
+  const left = center - span;
+  const right = center + span;
+  const mean = a * center + b;
+  const sum = 2 * mean;
+  const x = ratio(-b, a);
+  const central = `두 입력의 가운데는 $(${factor(left)}+${factor(right)})\\div 2=${center}$이다. 일차함수에서 양옆으로 같은 거리만큼 움직이면 세로 변화량의 크기는 같고 부호는 반대이다. 따라서 가운데 입력에서의 함숫값은 두 함숫값의 평균 $${factor(sum)}\\div 2=${mean}$이다.`;
+  const constant = `$x=${center}$에서 $a x=${a * center}$이므로 상수항은 $b=${factor(mean)}-${factor(a * center)}=${b}$이다.`;
+  const intercepts = `$x=0$에서는 $y=b=${b}$이다. $y=0$에서는 $${a}x=${-b}$이므로 $x=${x}$이다.`;
+  const answer = `가운데에서의 함숫값은 $${mean}$이다. ${interceptAnswer(x, b)}`;
+  return {
+    parameters: { a, left, right, sum },
+    branch: "영이 아닌 가운데의 함숫값에서 일차항을 뺌",
+    content: `일차함수 $y=ax+b$에서 $a=${a}$이다. $x=${left}$일 때와 $x=${right}$일 때의 함숫값을 더하면 $${sum}$이다. 두 입력의 가운데에서 함숫값을 구하고, 그 값으로 두 절편을 구하는 방법을 설명하시오.`,
+    answer,
+    steps: [
+      "일차함수의 그래프에서는 가로로 같은 거리를 갈 때 세로 변화량의 크기도 같다.",
+      central,
+      constant,
+      intercepts,
+      answer,
+    ],
+    methods: [
+      mark(
+        central,
+        "입력의 가운데 또는 그때의 함숫값이 되는 출력의 평균을 바르게 구했다.",
+        "두 입력을 함수식에 넣어 더한 뒤, 식이 가운데 함숫값의 두 배임을 보였다.",
+        "입력의 가운데가 영이 아닌데도 두 함숫값의 평균을 상수항이라고 했다.",
+      ),
+      mark(
+        `${constant} ${intercepts}`,
+        "가운데 함숫값에서 일차항을 빼거나 어느 한 절편을 바르게 구했다.",
+        "가운데의 점에서 기울기만큼 이동하여 세로축에 닿는 높이를 구한 다음 가로축과 만나는 점을 찾았다.",
+        "가운데 함숫값을 그대로 세로 절편으로 썼다.",
+      ),
+    ],
+  };
+}
+
+function offsetGivens(content: string, figure?: Record<string, unknown>) {
+  const [a, left, right, sum] = read(content, figure, offsetPattern).map(
+    Number,
+  );
+  const center = (left + right) / 2;
+  const mean = sum / 2;
+  if (
+    left >= right ||
+    !a ||
+    !center ||
+    !Number.isInteger(center) ||
+    !Number.isInteger(mean)
+  )
+    throw Error("가운데 입력의 조건을 확인해야 합니다.");
+  return { a, mean, b: (sum - a * left - a * right) / 2 };
+}
 
 function sumCase(a: number, b: number, k: number): ReasoningCase {
   const sum = 2 * b;
@@ -55,14 +118,28 @@ export const interceptFromSymmetricInputs: ReasoningFamily = {
   title: "반대인 입력에서 나온 함숫값의 합으로 절편 구하기",
   insight:
     "서로 반대인 입력에서는 일차항이 합에서 사라진다. 함숫값 두 개를 각각 복원하지 않고 상수항을 바로 되찾아 두 절편을 정할 수 있다.",
-  cases: [-3, -2, 4].flatMap((a) =>
-    [-6, 8].flatMap((b) => [2, 5].map((k) => sumCase(a, b, k))),
-  ),
+  cases: [
+    ...[-3, -2, 4].flatMap((a) =>
+      [-6, 8].flatMap((b) => [2, 5].map((k) => sumCase(a, b, k))),
+    ),
+    offsetCase(-3, 5, 2, 4),
+    offsetCase(2, 7, 1, 3),
+    offsetCase(4, -5, -2, 3),
+    offsetCase(-2, 3, -1, 2),
+  ],
   solve(content, figure) {
+    if (offsetPattern.test(content)) {
+      const { a, b, mean } = offsetGivens(content, figure);
+      return `가운데에서의 함숫값은 $${mean}$이다. ${interceptAnswer(ratio(-b, a), b)}`;
+    }
     const { a, b } = sumGivens(content, figure);
     return interceptAnswer(ratio(-b, a), b);
   },
   methodEvidence(content, figure) {
+    if (offsetPattern.test(content)) {
+      const { a, b, mean } = offsetGivens(content, figure);
+      return [[`=${mean}$`], [`$y=b=${b}$`, `$x=${ratio(-b, a)}$`]];
+    }
     const { a, b, sum } = sumGivens(content, figure);
     return [[`$b=${sum}\\div 2=${b}$`], [`$y=b=${b}$`, `$x=${ratio(-b, a)}$`]];
   },

@@ -44,6 +44,8 @@ export interface ReasoningFamily {
   /** Why the shortest grade-appropriate solution needs this inference. */
   insight: string;
   cases: readonly ReasoningCase[];
+  /** Optional verified cycle, expressed as indices into the authored cases. */
+  practiceOrder?: readonly number[];
   /** Re-solve using only visible givens. Reject malformed prompts by throwing.
    * Do not consult cases, generator answers, seeds, or the author's solving helper. */
   solve(content: string, figureSpec?: Record<string, unknown>): string;

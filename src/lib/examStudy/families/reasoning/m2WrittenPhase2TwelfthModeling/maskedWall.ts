@@ -138,6 +138,81 @@ function make(
   };
 }
 
+function unequalPrompt(
+  width: number,
+  height: number,
+  maskWidth: number,
+  maskHeight: number,
+  gap: number,
+  up: number,
+  down: number,
+) {
+  return prompt(width, height, maskWidth, maskHeight, gap, up).replace(
+    `두 방법 모두 벽의 가로 전체를 따라 칠하는 경계가 수평을 유지하며 매초 $${up}$ 센티미터씩 움직인다.`,
+    `벽의 가로 전체를 따라 칠하는 경계가 수평을 유지하며, 아래에서 칠할 때는 매초 $${up}$ 센티미터, 위에서 칠할 때는 매초 $${down}$ 센티미터씩 움직인다.`,
+  );
+}
+
+function makeUnequal(
+  width: number,
+  height: number,
+  maskWidth: number,
+  maskHeight: number,
+  gap: number,
+  upSpeed: number,
+  downSpeed: number,
+) {
+  const source = make(width, height, maskWidth, maskHeight, gap, 1);
+  const half = (width * height - maskWidth * maskHeight) / 2;
+  const lower = width * gap;
+  const upper = lower + (width - maskWidth) * maskHeight;
+  const cut =
+    half <= lower
+      ? half / width
+      : half >= upper
+        ? gap + maskHeight + (half - upper) / width
+        : gap + (half - lower) / (width - maskWidth);
+  const up = cut / upSpeed,
+    down = (height - cut) / downSpeed;
+  const compare = `같은 수평 경계의 양쪽 넓이가 각각 절반이다. 아래쪽에서의 이동 거리는 $${cut}$ 센티미터이고, 위쪽에서의 이동 거리는 $${height}-${cut}=${height - cut}$ 센티미터이다. 이번에는 두 속력이 다르므로 각각 $${upSpeed}$와 $${downSpeed}$로 나누어야 한다. 아래쪽은 $${up}$초, 위쪽은 $${down}$초이다.`;
+  return {
+    ...source,
+    parameters: {
+      width,
+      height,
+      maskWidth,
+      maskHeight,
+      gap,
+      upSpeed,
+      downSpeed,
+    },
+    branch:
+      "같은 절반 경계까지 서로 다른 속력으로 움직여 걸린 시간을 따로 비교",
+    content: unequalPrompt(
+      width,
+      height,
+      maskWidth,
+      maskHeight,
+      gap,
+      upSpeed,
+      downSpeed,
+    ),
+    ...response(
+      result(up, down),
+      source.steps[0],
+      source.methods[0],
+      source.methods[1],
+      mark(
+        compare,
+        "양쪽 이동 거리 중 하나를 해당 속력으로 나누어 시간을 구했다.",
+        "위아래를 각각 출발점으로 놓고 걸린 시간마다 칠한 넓이를 계산했다.",
+        "거리만 비교하고 속력이 서로 다름을 반영하지 않았다.",
+      ),
+      result(up, down),
+    ),
+  };
+}
+
 export const maskedWall = illustrated({
   id: "reasoning-m2-lower-masked-wall",
   grade: "중2",
@@ -158,8 +233,40 @@ export const maskedWall = illustrated({
     make(24, 16, 12, 8, 2, 2),
     make(20, 15, 10, 8, 3, 1),
     make(24, 14, 8, 8, 5, 2),
+    makeUnequal(16, 14, 8, 8, 2, 2, 4),
+    makeUnequal(20, 12, 10, 4, 1, 2, 1),
+    makeUnequal(24, 16, 12, 8, 2, 3, 2),
+    makeUnequal(24, 14, 8, 8, 5, 2, 1),
   ],
   inspect(content) {
+    if (content.includes("아래에서 칠할 때는 매초")) {
+      const [width, height, maskWidth, maskHeight, gap, upSpeed, downSpeed] =
+        readGivens(content, unequalPrompt);
+      const half = (width * height - maskWidth * maskHeight) / 2;
+      const area = (cut: number) =>
+        width * cut - maskWidth * Math.min(Math.max(0, cut - gap), maskHeight);
+      const cut = Array.from(
+        { length: 4 * height - 1 },
+        (_, i) => (i + 1) / 4,
+      ).find((h) => area(h) === half);
+      requireCondition(
+        cut !== undefined &&
+          upSpeed !== downSpeed &&
+          upSpeed > 0 &&
+          downSpeed > 0,
+      );
+      const up = cut / upSpeed,
+        down = (height - cut) / downSpeed;
+      return {
+        figure: figure(width, height, maskWidth, maskHeight, gap),
+        ...proof(
+          result(up, down),
+          `$${width}\\times${height}-${maskWidth}\\times${maskHeight}=${2 * half}$`,
+          `$h=${cut}$`,
+          [`$${upSpeed}$`, `$${downSpeed}$`, `$${up}$초`, `$${down}$초`],
+        ),
+      };
+    }
     const [width, height, maskWidth, maskHeight, gap, speed] = readGivens(
       content,
       prompt,

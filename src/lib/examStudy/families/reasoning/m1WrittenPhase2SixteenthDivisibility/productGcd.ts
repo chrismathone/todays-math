@@ -68,6 +68,76 @@ function productCase(a: number, gcdB: number, gcdC: number): ReasoningCase {
   };
 }
 
+const meetEnd =
+  "두 수가 처음으로 함께 신호를 내는 시각과 $a$의 최대공약수를 구하고, 두 주기를 각각 알 필요가 없는 까닭을 설명하시오.";
+const meetPrompt = (a: number, gcdB: number, gcdC: number) =>
+  `자연수 $a=${a}$일 때, 장치 두 대가 동시에 처음 신호를 낸 뒤 각각 $b$초, $c$초마다 신호를 낸다. $a$와 $b$의 최대공약수는 $${gcdB}$이고, $a$와 $c$의 최대공약수는 $${gcdC}$이다. 첫 신호 이후만 생각한다. ${meetEnd}`;
+const meetAnswer = (value: number) => `구하는 최대공약수는 $${value}$이다.`;
+
+function meetCase(a: number, gcdB: number, gcdC: number): ReasoningCase {
+  let answer = gcdB;
+  while (answer % gcdC) answer += gcdB;
+  const cap = `처음 함께 신호를 내는 시각은 $b,c$의 최소공배수이다. 소인수별로 두 수에서의 지수 중 큰 쪽을 고른다. 이 시각과 $a$의 최대공약수를 취하면 그 지수가 다시 $a$의 지수로 제한된다.`;
+  const commute = `먼저 $a$의 한도에 맞추어 두 기록을 얻고, 기록 사이에서 더 큰 지수를 골라도 결과가 같다. 한 기록에서 이미 한도에 닿으면 더 큰 쪽도 그대로 그 한도이다. 둘 다 한도보다 작으면 실제 두 지수가 기록과 같으므로 기록에서 곧바로 큰 쪽을 고를 수 있다.`;
+  const last = `따라서 $${gcdB}$와 $${gcdC}$에서 큰 지수를 모두 모은 최소공배수 $${answer}$가 구하는 최대공약수이다.`;
+  return {
+    parameters: { a, gcdB, gcdC, firstSharedSignal: true },
+    branch: "곱셈이 아닌 최소공배수에서 각 지수의 최댓값을 제한",
+    content: meetPrompt(a, gcdB, gcdC),
+    answer: meetAnswer(answer),
+    steps: [
+      cap,
+      commute,
+      last,
+      "두 기록 중 한쪽만으로도 필요한 지수가 충분한 경우와 둘 다 한도에 못 미치는 경우를 모두 따졌다.",
+      meetAnswer(answer),
+    ],
+    methods: [
+      mark(
+        cap,
+        "처음 함께 신호를 낼 때가 두 주기의 최소공배수라고 밝혔다.",
+        "동시에 나타나는 양의 시각은 두 주기의 공배수라는 사실부터 설명했다.",
+        "두 주기를 더하면 처음 겹친다고 판단했다.",
+      ),
+      mark(
+        commute,
+        "한 기록이 한도에 닿으면 그 지수를 그대로 쓸 수 있음을 밝혔다.",
+        "공통으로 가질 수 있는 각 소수의 거듭제곱을 하나씩 확인했다.",
+        "최소공배수에서 두 지수를 합했다.",
+      ),
+      mark(
+        last,
+        "두 기록의 최소공배수를 바르게 계산했다.",
+        "두 기록의 공배수 중 가장 작은 양의 수를 찾았다.",
+        "두 기록의 최대공약수를 답으로 삼았다.",
+      ),
+    ],
+  };
+}
+
+function verifyMeet(content: string, figure?: Record<string, unknown>) {
+  const [a, gcdB, gcdC] = [...content.matchAll(/\$(?:a=)?(\d+)\$/g)].map(
+    ([, n]) => Number(n),
+  );
+  if (figure || a < 1 || a > 180 || content !== meetPrompt(a, gcdB, gcdC))
+    throw Error("기준 수와 주기 기록을 확인해야 합니다.");
+  const divisors = Array.from({ length: a }, (_, i) => i + 1).filter(
+    (d) => a % d === 0,
+  );
+  const withA = (n: number) => divisors.findLast((d) => n % d === 0);
+  const residues = Array.from({ length: a }, (_, i) => i + 1);
+  const answers = new Set<number | undefined>();
+  for (const b of residues.filter((n) => withA(n) === gcdB))
+    for (const c of residues.filter((n) => withA(n) === gcdC)) {
+      let time = b;
+      while (time % c) time += b;
+      answers.add(withA(time));
+    }
+  if (answers.size !== 1)
+    throw Error("두 기록에서 최대공약수가 하나로 결정되어야 합니다.");
+  return { gcdB, gcdC, value: [...answers][0]! };
+}
+
 export const productGcd = medium({
   id: "reasoning-m1-phase2-product-gcd-records",
   section: "공약수와 최대공약수",
@@ -85,11 +155,29 @@ export const productGcd = medium({
     productCase(160, 8, 10),
     productCase(126, 9, 14),
     productCase(150, 10, 15),
+    ...[
+      [72, 8, 18],
+      [90, 9, 15],
+      [120, 8, 12],
+      [108, 6, 9],
+      [160, 8, 10],
+      [126, 9, 14],
+    ].map(([a, b, c]) => meetCase(a, b, c)),
   ],
   solve(content, figure) {
+    if (content.endsWith(meetEnd))
+      return meetAnswer(verifyMeet(content, figure).value);
     return `$${fromPage(content, figure).answer}$`;
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(meetEnd)) {
+      const { gcdB, gcdC, value } = verifyMeet(content, figure);
+      return [
+        ["최소공배수", "큰 쪽"],
+        ["한도", "기록"],
+        [`$${gcdB}$`, `$${gcdC}$`, `$${value}$`],
+      ];
+    }
     const { gcdB, gcdC, answer } = fromPage(content, figure);
     return [
       [`$${gcdB}$`, `$${gcdC}$`],

@@ -207,6 +207,75 @@ function adjustmentEquation(value: number, step: number, d: number) {
   return tex`$${fraction(value, d)}${sign}${fraction(step, d)}=${fraction(value + signedStep, d)}$`;
 }
 
+const toleranceEnd =
+  "장치가 처음 멈출 때의 기록과 그때까지의 조정 횟수를 구하고, 그보다 먼저 멈추지 않는 이유를 설명하시오.";
+function tolerancePrompt(start: number, step: number, d: number) {
+  return tex`어떤 장치가 실제 온도에서 목표 온도를 뺀 값을 기록한다. 기록이 양수이면 실제 온도를 $${fraction(step, d)}$만큼 내리고, 음수이면 같은 양만큼 올린다. 조정 전과 직후마다 기록의 절댓값이 $${fraction(1, d)}$ 이하이면 멈춘다. 처음 기록은 ${reading(start, d)}이다. ${toleranceEnd}`;
+}
+const toleranceAnswer = (count: number, final: number, d: number) =>
+  tex`장치는 조정 $${count}$번 뒤 기록이 ${reading(final, d)}일 때 처음 멈춘다.`;
+
+function toleranceCase(
+  d: number,
+  step: number,
+  sign: number,
+  count: number,
+): ReasoningCase {
+  const start = sign * (count * step - 1);
+  const final = -sign;
+  const previous = sign * (step - 1);
+  const answer = toleranceAnswer(count, final, d);
+  return {
+    parameters: { start, step, d, tolerance: 1 },
+    branch: "영을 지나며 반대 부호의 허용 범위에서 처음 멈춤",
+    content: tolerancePrompt(start, step, d),
+    ...response(
+      answer,
+      mark(
+        tex`기록의 절댓값이 $${fraction(1, d)}$ 이하인지는 원점까지의 거리로 판단한다. 처음 기록의 부호는 ${sign > 0 ? "양수" : "음수"}이므로 첫 조정은 ${adjustmentEquation(start, step, d)}이다.`,
+        "처음 기록에 맞는 조정 방향을 고르거나 멈추는 범위를 바르게 읽었다.",
+        "수직선에 멈추는 범위를 표시하고 처음 위치에서 한 번 이동했다.",
+        "목표값과 정확히 같아야만 멈춘다고 보았다.",
+      ),
+      "같은 부호인 동안은 조정 방향이 바뀌지 않는다.",
+      mark(
+        tex`조정 $${count - 1}$번 뒤에는 기록이 ${reading(previous, d)}이다. 이때 기록의 절댓값은 $${fraction(step - 1, d)}$여서 허용 범위보다 크고, 그 전 기록들의 절댓값은 이보다 더 크다.`,
+        "멈추기 바로 전의 기록을 바르게 구했으나 절댓값을 허용 범위와 비교하지 않았다.",
+        "조정마다 기록을 써 먼저 멈출 수 있는 기록이 없음을 모두 확인했다.",
+        "경계를 확인하기 전에 기록의 부호가 처음 바뀐 때를 정했다.",
+      ),
+      mark(
+        tex`한 번 더 조정하면 ${adjustmentEquation(previous, step, d)}이고 반대 부호가 된다. 이 기록의 절댓값은 $${fraction(1, d)}$이다. 범위가 끝값을 포함하므로 그 즉시 멈춘다.`,
+        "마지막 기록과 부호를 구했거나 허용 범위 끝값에서도 멈춘다고 설명했다.",
+        "수직선에서 원점을 넘어 허용 범위의 반대쪽 끝에 닿음을 보였다.",
+        "범위의 끝값이 포함되는 것을 놓치고 다시 방향을 바꿔 조정했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function checkTolerance(content: string) {
+  const [change, threshold, start] = readFractions(content);
+  const d = change.denominator;
+  const step = change.numerator;
+  requireCondition(
+    step >= 3 &&
+      step <= 9 &&
+      threshold.numerator === 1 &&
+      content === tolerancePrompt(start.numerator, step, d) &&
+      Math.abs(start.numerator) <= 45,
+  );
+  let current = start.numerator;
+  let count = 0;
+  while (Math.abs(current) > 1 && count < 45) {
+    current += current < 0 ? step : -step;
+    count++;
+  }
+  requireCondition(Math.abs(current) <= 1 && count >= 2);
+  return { count, final: current, start: start.numerator, step, d };
+}
+
 const thermostatFeedback: ReasoningFamily = {
   id: "reasoning-m1-lower-rational-add-sub-thermostat-feedback",
   grade: "중1",
@@ -216,79 +285,95 @@ const thermostatFeedback: ReasoningFamily = {
   title: "부호를 따라 온도를 조정하면 멈추는지 판단하기",
   insight:
     "매번 현재 값의 부호로 더할지 뺄지 정한다. 목표를 지나 반대 부호가 되면 다음 조정이 직전 값을 되돌리므로 그 뒤의 반복을 설명할 수 있다.",
-  cases: (
-    [
-      [3, 2],
+  cases: [
+    ...(
+      [
+        [3, 2],
+        [4, 3],
+        [5, 2],
+        [6, 5],
+        [7, 4],
+      ] as const
+    ).flatMap(([d, step]) =>
+      [1, -1].flatMap((sign) =>
+        (
+          [
+            [2, 0],
+            [3, 0],
+            [2, 1],
+          ] as const
+        ).map(([count, residual]) => {
+          const start = sign * (count * step + residual);
+          const first = sign * residual;
+          const second = first - sign * step;
+          const found =
+            residual === 0 ? stopAnswer(count) : cycleAnswer(first, second, d);
+          const trace = range(1, count - 1)
+            .map((index) =>
+              adjustmentEquation(start - index * sign * step, step, d),
+            )
+            .join(", ");
+          return {
+            parameters: { start, step, d },
+            branch:
+              residual === 0
+                ? "목표 온도에 도달함"
+                : sign > 0
+                  ? "양수에서 음수로 건너간 뒤 반복함"
+                  : "음수에서 양수로 건너간 뒤 반복함",
+            content: controlPrompt(start, step, d),
+            ...response(
+              found,
+              mark(
+                tex`처음 기록이 ${sign > 0 ? "양수" : "음수"}이므로 처음에는 ${reading(step, d)}만큼 ${sign > 0 ? "뺀다" : "더한다"}. 처음 조정은 ${adjustmentEquation(start, step, d)}이다.`,
+                "처음 기록의 부호로 조정 방향을 고르고 첫 계산을 시작했다.",
+                "기록이 나타내는 수에서 원점 쪽으로 한 번 이동했다고 설명해도 된다.",
+                "기록의 부호를 확인하지 않고 처음부터 반대 방향으로 조정했다.",
+              ),
+              tex`조정한 값이 처음과 같은 부호이면 다음에도 같은 방향으로 조정한다. $0$에 도달하면 그때 멈춘다.`,
+              mark(
+                tex`이어서 같은 방향으로 조정하는 동안의 계산은 ${trace}이다. ${residual === 0 ? "마지막 조정 전까지 값이 처음과 같은 부호이고 마지막에 $0$이 된다." : tex`조정 $${count}$번 뒤의 기록은 $${fraction(first, d)}$이고 아직 처음과 같은 부호이다. 그다음 조정은 ${adjustmentEquation(first, step, d)}이므로 부호가 바뀐다.`}`,
+                "부호가 그대로인 동안의 조정을 바르게 계산했으나 처음 $0$이 되거나 부호가 바뀌는 때를 확인하지 않았다.",
+                "같은 부호인 동안 조정되는 양을 묶어 계산하고 $0$에 도달하는지 또는 지나가는지 확인해도 된다.",
+                "조정으로 부호가 바뀌었는데도 계속 같은 방향으로 움직인다고 했다.",
+              ),
+              mark(
+                residual === 0
+                  ? tex`조정 $${count - 1}$번까지는 기록이 $0$이 아니고, $${count}$번째에 처음 $0$이 된다. 장치는 이때 멈춘다.`
+                  : tex`새 기록의 부호가 직전과 반대이므로 다음에는 같은 양을 반대 방향으로 조정한다. 실제로 ${adjustmentEquation(second, step, d)}이므로 앞에서 나왔던 값으로 돌아온다. 같은 값에서는 항상 같은 방향으로 조정하고 이 두 값은 모두 $0$이 아니다. 따라서 두 값이 계속 반복되며 장치는 멈추지 않는다.`,
+                residual === 0
+                  ? "장치가 멈춘다고 판단했으나 처음으로 $0$이 되는 조정 횟수를 정확히 적지 않았다."
+                  : "연속한 두 기록이 다시 나타남을 구했으나 이후에도 반복되는 이유를 설명하지 않았다.",
+                residual === 0
+                  ? "조정 전후 기록을 표로 써 처음 $0$이 나온 횟수를 확인해도 된다."
+                  : "음수에서 올리는 양과 양수에서 내리는 양이 같으므로 직전 값으로 돌아온다고 설명해도 된다.",
+                residual === 0
+                  ? "조정 전의 처음 기록을 조정 횟수에 포함했다."
+                  : "부호가 처음 바뀌는 것을 $0$에 도달한 것으로 판단했다.",
+              ),
+              found,
+            ),
+          };
+        }),
+      ),
+    ),
+    ...[
       [4, 3],
-      [5, 2],
+      [5, 4],
       [6, 5],
       [7, 4],
-    ] as const
-  ).flatMap(([d, step]) =>
-    [1, -1].flatMap((sign) =>
-      (
-        [
-          [2, 0],
-          [3, 0],
-          [2, 1],
-        ] as const
-      ).map(([count, residual]) => {
-        const start = sign * (count * step + residual);
-        const first = sign * residual;
-        const second = first - sign * step;
-        const found =
-          residual === 0 ? stopAnswer(count) : cycleAnswer(first, second, d);
-        const trace = range(1, count - 1)
-          .map((index) =>
-            adjustmentEquation(start - index * sign * step, step, d),
-          )
-          .join(", ");
-        return {
-          parameters: { start, step, d },
-          branch:
-            residual === 0
-              ? "목표 온도에 도달함"
-              : sign > 0
-                ? "양수에서 음수로 건너간 뒤 반복함"
-                : "음수에서 양수로 건너간 뒤 반복함",
-          content: controlPrompt(start, step, d),
-          ...response(
-            found,
-            mark(
-              tex`처음 기록이 ${sign > 0 ? "양수" : "음수"}이므로 처음에는 ${reading(step, d)}만큼 ${sign > 0 ? "뺀다" : "더한다"}. 처음 조정은 ${adjustmentEquation(start, step, d)}이다.`,
-              "처음 기록의 부호로 조정 방향을 고르고 첫 계산을 시작했다.",
-              "기록이 나타내는 수에서 원점 쪽으로 한 번 이동했다고 설명해도 된다.",
-              "기록의 부호를 확인하지 않고 처음부터 반대 방향으로 조정했다.",
-            ),
-            tex`조정한 값이 처음과 같은 부호이면 다음에도 같은 방향으로 조정한다. $0$에 도달하면 그때 멈춘다.`,
-            mark(
-              tex`이어서 같은 방향으로 조정하는 동안의 계산은 ${trace}이다. ${residual === 0 ? "마지막 조정 전까지 값이 처음과 같은 부호이고 마지막에 $0$이 된다." : tex`조정 $${count}$번 뒤의 기록은 $${fraction(first, d)}$이고 아직 처음과 같은 부호이다. 그다음 조정은 ${adjustmentEquation(first, step, d)}이므로 부호가 바뀐다.`}`,
-              "부호가 그대로인 동안의 조정을 바르게 계산했으나 처음 $0$이 되거나 부호가 바뀌는 때를 확인하지 않았다.",
-              "같은 부호인 동안 조정되는 양을 묶어 계산하고 $0$에 도달하는지 또는 지나가는지 확인해도 된다.",
-              "조정으로 부호가 바뀌었는데도 계속 같은 방향으로 움직인다고 했다.",
-            ),
-            mark(
-              residual === 0
-                ? tex`조정 $${count - 1}$번까지는 기록이 $0$이 아니고, $${count}$번째에 처음 $0$이 된다. 장치는 이때 멈춘다.`
-                : tex`새 기록의 부호가 직전과 반대이므로 다음에는 같은 양을 반대 방향으로 조정한다. 실제로 ${adjustmentEquation(second, step, d)}이므로 앞에서 나왔던 값으로 돌아온다. 같은 값에서는 항상 같은 방향으로 조정하고 이 두 값은 모두 $0$이 아니다. 따라서 두 값이 계속 반복되며 장치는 멈추지 않는다.`,
-              residual === 0
-                ? "장치가 멈춘다고 판단했으나 처음으로 $0$이 되는 조정 횟수를 정확히 적지 않았다."
-                : "연속한 두 기록이 다시 나타남을 구했으나 이후에도 반복되는 이유를 설명하지 않았다.",
-              residual === 0
-                ? "조정 전후 기록을 표로 써 처음 $0$이 나온 횟수를 확인해도 된다."
-                : "음수에서 올리는 양과 양수에서 내리는 양이 같으므로 직전 값으로 돌아온다고 설명해도 된다.",
-              residual === 0
-                ? "조정 전의 처음 기록을 조정 횟수에 포함했다."
-                : "부호가 처음 바뀌는 것을 $0$에 도달한 것으로 판단했다.",
-            ),
-            found,
-          ),
-        };
-      }),
-    ),
-  ),
+      [8, 5],
+    ].flatMap(([d, step]) => [
+      toleranceCase(d, step, 1, 2),
+      toleranceCase(d, step, -1, 3),
+    ]),
+  ],
   solve(content, figure) {
     requireCondition(figure === undefined);
+    if (content.endsWith(toleranceEnd)) {
+      const { count, final, d } = checkTolerance(content);
+      return toleranceAnswer(count, final, d);
+    }
     const { start, step, d } = controlFacts(content);
     const visited = new Map<number, number>();
     let current = start;
@@ -305,6 +390,15 @@ const thermostatFeedback: ReasoningFamily = {
     return cycleAnswer(cycle[0], cycle[1], d);
   },
   methodEvidence(content) {
+    if (content.endsWith(toleranceEnd)) {
+      const { count, final, start, step, d } = checkTolerance(content);
+      const previous = final + Math.sign(start) * step;
+      return [
+        [adjustmentEquation(start, step, d)],
+        [`$${count - 1}$번`, reading(previous, d)],
+        [adjustmentEquation(previous, step, d)],
+      ];
+    }
     const { start, step } = controlFacts(content);
     return [
       ["처음 기록", "처음 조정은"],

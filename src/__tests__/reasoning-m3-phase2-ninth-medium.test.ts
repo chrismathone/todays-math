@@ -17,10 +17,12 @@ function integers(text: string) {
   return [...text.matchAll(/\d+/g)].map(([n]) => Number(n));
 }
 
-function combinations<T>(values: T[], size: number): T[][] {
+function combinations<T>(values: T[], size: number, repeats = false): T[][] {
   if (size === 0) return [[]];
   return values.flatMap((item, i) =>
-    combinations(values.slice(i + 1), size - 1).map((rest) => [item, ...rest]),
+    combinations(values.slice(i + Number(!repeats)), size - 1, repeats).map(
+      (rest) => [item, ...rest],
+    ),
   );
 }
 
@@ -45,13 +47,13 @@ function same(left: number[], right: number[]) {
   return left.every((x, i) => right[i] === x);
 }
 
-function records(summary: number[], length: number) {
+function records(summary: number[], length: number, repeats = false) {
   const [first, , , , last] = summary;
   const inner = Array.from(
-    { length: last - first - 1 },
-    (_, i) => first + i + 1,
+    { length: last - first - 1 + (repeats ? 2 : 0) },
+    (_, i) => first + i + Number(!repeats),
   );
-  return combinations(inner, length - 2)
+  return combinations(inner, length - 2, repeats)
     .map((middle) => [first, ...middle, last])
     .filter((row) => same(five(row, Math.floor(length / 2)), summary));
 }
@@ -64,10 +66,17 @@ const checks: Record<string, (draft: ExamStudyDraft) => void> = {
     const roots = [(sum - delta) / 2, (sum + delta) / 2];
     expect(roots.every(Number.isInteger)).toBe(true);
     const actual = math(draft.answer).flatMap(integers);
+    const sign = (x: number) => Math.sign(x * x - sum * x + product);
+    if (draft.parameters.exactlyOneZero) {
+      const candidates = Array.from({ length: sum + 1 }, (_, i) => i).filter(
+        (x) => (sign(x) === 0) !== (sign(x + 1) === 0),
+      );
+      expect(actual).toEqual(candidates);
+      return;
+    }
     // The negative interval is open between the two verified roots. Only
     // consecutive integers at its boundaries can straddle it.
     expect(actual).toEqual(delta === 1 ? [] : [roots[0], roots[1] - 1]);
-    const sign = (x: number) => Math.sign(x * x - sum * x + product);
     for (const n of actual)
       expect([sign(n), sign(n + 1)].sort()).toEqual([-1, 0]);
   },
@@ -163,14 +172,17 @@ const checks: Record<string, (draft: ExamStudyDraft) => void> = {
       minimum,
       center,
     ]);
-    const fromA = records(a, 7);
+    const repeats = draft.content.includes(
+      "같은 점수를 받은 사람이 있을 수 있다.",
+    );
+    const fromA = records(a, 7, repeats);
     expect(fromA.length).toBeGreaterThan(0);
     const inner = Array.from(
-      { length: b[4] - b[0] - 1 },
-      (_, i) => b[0] + i + 1,
+      { length: b[4] - b[0] - 1 + (repeats ? 2 : 0) },
+      (_, i) => b[0] + i + Number(!repeats),
     );
     expect(
-      combinations(inner, 5).some((row) =>
+      combinations(inner, 5, repeats).some((row) =>
         same(five([b[0], ...row, b[4]], 4), b),
       ),
     ).toBe(true);
@@ -204,7 +216,12 @@ describe.each(m3WrittenPhase2NinthMediumFamilies)("$id", (author) => {
     const family = createReasoningFamily(author);
     const { paramDomain } = family;
     if (paramDomain.kind !== "finite") throw Error("Expected a finite family");
-    expect(paramDomain.size).toBe(8);
+    const size =
+      author.id === "reasoning-m3-medium-quadratic-neighbor-signs" ||
+      author.id === "reasoning-m3-medium-box-quartile-conventions"
+        ? 10
+        : 8;
+    expect(paramDomain.size).toBe(size);
     expect(family.directSelectionOnly).toBe(true);
     const targets = m3WrittenPhase2NinthMediumTargets[author.id];
     expect(targets.length).toBeGreaterThan(0);
@@ -276,6 +293,6 @@ describe.each(m3WrittenPhase2NinthMediumFamilies)("$id", (author) => {
         expect(author.id).toContain("quadratic");
       }
     }
-    expect(prompts.size).toBe(8);
+    expect(prompts.size).toBe(size);
   });
 });

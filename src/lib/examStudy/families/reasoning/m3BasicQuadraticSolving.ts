@@ -1,5 +1,9 @@
 import { mark, read, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
+import {
+  checkMovingConstantEdition,
+  movingConstantEditions,
+} from "./m3MovingConstantEditions";
 import type { ReasoningFamily } from "./types";
 
 const section = "이차방정식의 풀이";
@@ -129,44 +133,56 @@ const movingConstant: ReasoningFamily = {
   title: "옮긴 상수항의 부호를 고쳐 인수분해하기",
   insight:
     "양변에서 같은 상수를 빼어 오른쪽을 $0$으로 만들고 옮긴 항의 부호를 바로잡는다. 합과 곱이 맞는 두 수로 인수분해한 뒤 원래 식에 대입한다.",
-  cases: range(1, 8).flatMap((positiveRoot) =>
-    range(1, 4).map((coefficient) => {
-      const magnitude = positiveRoot + coefficient;
-      const target = positiveRoot * magnitude;
-      const factorized = `(x-${positiveRoot})(x+${magnitude})=0`;
-      const answer = moveAnswer(coefficient, target, -magnitude, positiveRoot);
-      const verification = tex`원래 식에 $x=-${magnitude}$를 넣으면 왼쪽은 $(-${magnitude})^2+${coefficient}\times(-${magnitude})=${magnitude * magnitude}-${coefficient * magnitude}=${target}$이다. $x=${positiveRoot}$를 넣으면 왼쪽은 $${positiveRoot}^2+${coefficient}\times${positiveRoot}=${positiveRoot * positiveRoot}+${coefficient * positiveRoot}=${target}$이다. 두 경우 모두 오른쪽과 같다.`;
-      return {
-        parameters: { coefficient, target },
-        branch: "상수항의 부호를 고친 뒤 인수분해",
-        content: tex`이차방정식 $x^2+${linearTerm(coefficient)}=${target}$의 풀이 기록에 $x^2+${linearTerm(coefficient)}+${target}=0$이라고 쓰여 있다. 옮긴 상수항의 부호를 바르게 고치고, 인수분해로 해를 모두 구하시오. 구한 해를 원래 식에 대입하여 확인하시오.`,
-        ...response(
-          answer,
-          "오른쪽을 $0$으로 만들어 인수분해하면 곱이 $0$이 되는 조건을 쓸 수 있다.",
-          mark(
-            tex`양변에서 $${target}$을 빼면 오른쪽은 $${target}-${target}=0$이다. 왼쪽에도 같은 수를 빼야 하므로 상수항은 $+${target}$에서 $-${target}$로 고쳐야 한다. 따라서 $x^2+${linearTerm(coefficient)}-${target}=0$이다.`,
-            "양변에서 같은 수를 빼야 한다고 설명했거나 상수항의 부호를 바르게 고쳤다.",
-            "오른쪽의 양의 상수항을 왼쪽으로 이항하면 음의 상수항이 된다고 설명해도 된다.",
-            "오른쪽은 $0$으로 만들고 왼쪽에는 같은 수를 더한다고 했다.",
+  cases: [
+    ...range(1, 8).flatMap((positiveRoot) =>
+      range(1, 4).map((coefficient) => {
+        const magnitude = positiveRoot + coefficient;
+        const target = positiveRoot * magnitude;
+        const factorized = `(x-${positiveRoot})(x+${magnitude})=0`;
+        const answer = moveAnswer(
+          coefficient,
+          target,
+          -magnitude,
+          positiveRoot,
+        );
+        const verification = tex`원래 식에 $x=-${magnitude}$를 넣으면 왼쪽은 $(-${magnitude})^2+${coefficient}\times(-${magnitude})=${magnitude * magnitude}-${coefficient * magnitude}=${target}$이다. $x=${positiveRoot}$를 넣으면 왼쪽은 $${positiveRoot}^2+${coefficient}\times${positiveRoot}=${positiveRoot * positiveRoot}+${coefficient * positiveRoot}=${target}$이다. 두 경우 모두 오른쪽과 같다.`;
+        return {
+          parameters: { coefficient, target },
+          branch: "상수항의 부호를 고친 뒤 인수분해",
+          content: tex`이차방정식 $x^2+${linearTerm(coefficient)}=${target}$의 풀이 기록에 $x^2+${linearTerm(coefficient)}+${target}=0$이라고 쓰여 있다. 옮긴 상수항의 부호를 바르게 고치고, 인수분해로 해를 모두 구하시오. 구한 해를 원래 식에 대입하여 확인하시오.`,
+          ...response(
+            answer,
+            "오른쪽을 $0$으로 만들어 인수분해하면 곱이 $0$이 되는 조건을 쓸 수 있다.",
+            mark(
+              tex`양변에서 $${target}$을 빼면 오른쪽은 $${target}-${target}=0$이다. 왼쪽에도 같은 수를 빼야 하므로 상수항은 $+${target}$에서 $-${target}$로 고쳐야 한다. 따라서 $x^2+${linearTerm(coefficient)}-${target}=0$이다.`,
+              "양변에서 같은 수를 빼야 한다고 설명했거나 상수항의 부호를 바르게 고쳤다.",
+              "오른쪽의 양의 상수항을 왼쪽으로 이항하면 음의 상수항이 된다고 설명해도 된다.",
+              "오른쪽은 $0$으로 만들고 왼쪽에는 같은 수를 더한다고 했다.",
+            ),
+            tex`두 수 $-${positiveRoot}$와 $${magnitude}$의 합은 $-${positiveRoot}+${magnitude}=${coefficient}$이고 곱은 $(-${positiveRoot})\times${magnitude}=-${target}$이다.`,
+            mark(
+              tex`따라서 좌변을 인수분해하면 $${factorized}$이다. 두 인수의 곱이 $0$이므로 $x-${positiveRoot}=0$ 또는 $x+${magnitude}=0$이다. 여기에서 $x=-${magnitude}$ 또는 $x=${positiveRoot}$를 구한다. ${verification}`,
+              "인수분해를 바르게 했거나, 해를 모두 찾았으나 원래 식에서의 대입 확인이 빠졌다.",
+              "고친 식을 전개하여 인수의 곱과 같은지 확인해도 된다.",
+              "두 인수가 동시에 $0$이어야 한다고 생각하거나, 인수에서 해를 읽을 때 부호를 바꾸지 않았다.",
+            ),
+            rootsAnswer(-magnitude, positiveRoot),
           ),
-          tex`두 수 $-${positiveRoot}$와 $${magnitude}$의 합은 $-${positiveRoot}+${magnitude}=${coefficient}$이고 곱은 $(-${positiveRoot})\times${magnitude}=-${target}$이다.`,
-          mark(
-            tex`따라서 좌변을 인수분해하면 $${factorized}$이다. 두 인수의 곱이 $0$이므로 $x-${positiveRoot}=0$ 또는 $x+${magnitude}=0$이다. 여기에서 $x=-${magnitude}$ 또는 $x=${positiveRoot}$를 구한다. ${verification}`,
-            "인수분해를 바르게 했거나, 해를 모두 찾았으나 원래 식에서의 대입 확인이 빠졌다.",
-            "고친 식을 전개하여 인수의 곱과 같은지 확인해도 된다.",
-            "두 인수가 동시에 $0$이어야 한다고 생각하거나, 인수에서 해를 읽을 때 부호를 바꾸지 않았다.",
-          ),
-          rootsAnswer(-magnitude, positiveRoot),
-        ),
-      };
-    }),
-  ),
+        };
+      }),
+    ),
+    ...movingConstantEditions,
+  ],
   solve(content, figure) {
     requireCondition(figure === undefined);
+    const edition = checkMovingConstantEdition(content);
+    if (edition) return edition.answer;
     const { coefficient, target, roots } = readMove(content);
     return moveAnswer(coefficient, target, roots[0], roots[1]);
   },
   methodEvidence(content) {
+    const edition = checkMovingConstantEdition(content);
+    if (edition) return edition.methods;
     const { coefficient, target, roots } = readMove(content);
     return [
       [`x^2+${linearTerm(coefficient)}-${target}=0`],

@@ -129,14 +129,43 @@ it("multiplies the actual prime powers and tests successive divisibility and equ
   const prompts = new Set<string>();
   const exponents = new Set<number>();
   const equality = new Set<boolean>();
-  for (let index = 0; index < 28; index++) {
+  for (let index = 0; index < 48; index++) {
     const item = productFamily.generate(0, index);
     const n = originalValue(item);
     let product = BigInt(1);
-    for (const prime of [BigInt(2), BigInt(3), BigInt(5), BigInt(7)]) {
-      for (let power = prime; n % power === BigInt(0); power *= prime) {
+    const primes = [BigInt(2), BigInt(3), BigInt(5), BigInt(7)];
+    for (const prime of primes) {
+      const stride = item.parameters.oddPowers ? prime ** BigInt(2) : prime;
+      for (let power = prime; n % power === BigInt(0); power *= stride) {
         product *= power;
       }
+    }
+    if (item.parameters.oddPowers) {
+      const [, shown, smallest] =
+        /소인수분해는 \$([^$]+)\$이고, 곱해야 할 가장 작은 자연수는 \$(\d+)\$/.exec(
+          item.answer,
+        )!;
+      expect(readPowerProduct(shown)).toBe(product);
+      const isSquare = (candidate: bigint) => {
+        let rest = candidate;
+        for (const p of primes)
+          while (rest % (p * p) === BigInt(0)) rest /= p * p;
+        return rest === BigInt(1);
+      };
+      const multiplier = Number(smallest);
+      expect(isSquare(product * BigInt(multiplier))).toBe(true);
+      for (let m = 1; m < multiplier; m++)
+        expect(isSquare(product * BigInt(m))).toBe(false);
+      prompts.add(item.content);
+      expect(productFamily.verify(item).valid).toBe(true);
+      expect(
+        productFamily.verify({
+          ...item,
+          content: item.content.replace("홀수인 약수", "짝수인 약수"),
+        }).valid,
+      ).toBe(false);
+      checkRubric(item);
+      continue;
     }
     const read = /\$P=([^$]+)\$이고 가장 큰 \$k\$는 \$(\d+)\$이다/.exec(
       item.answer,
@@ -161,7 +190,7 @@ it("multiplies the actual prime powers and tests successive divisibility and equ
     ).toBe(false);
     checkRubric(item);
   }
-  expect(prompts.size).toBe(28);
+  expect(prompts.size).toBe(48);
   expect(exponents).toEqual(new Set([1, 2]));
   expect(equality).toEqual(new Set([true, false]));
 });

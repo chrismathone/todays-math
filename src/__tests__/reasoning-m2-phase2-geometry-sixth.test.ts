@@ -27,7 +27,7 @@ describe.each(families)("$id", (author) => {
     expect(family.difficulties).toEqual(["심화하"]);
     expect(family.formats).toEqual(["서술형"]);
     expect(family.representation).toBe("text");
-    expect(domain.size).toBe(16);
+    expect(domain.size).toBe(32);
     const printedStems = new Set<string>();
     for (const [index, parameters] of domain.enumerate().entries()) {
       const item = family.generate(0, index);

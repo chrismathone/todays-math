@@ -120,6 +120,73 @@ function readParallel(content: string) {
   return { small, opposite, adjacent, rest: full - small };
 }
 
+const legEnd = tex`두 직각변이 주어진 안쪽 삼각형에서 $${sinA}$을 먼저 구하고, $${bd}$의 길이도 구하시오. 그림은 점과 선분의 위치 관계를 나타낸다.`;
+const legPrompt = (along: number, up: number, outer: number) =>
+  tex`직각삼각형 $${roman("ABC")}$에서 $${ACB}=90^{\circ}$이다. 점 $${D}$는 선분 $${ab}$의 내부에, 점 $${E}$는 선분 $${ac}$의 내부에 있다. $${de}$와 $${bc}$는 서로 평행하다. 안쪽의 직각변 $\overline{\mathrm{AE}}$, $${de}$와 바깥의 직각변 $${bc}$의 길이는 차례로 $${along}$, $${up}$, $${outer}$이다. ${legEnd}`;
+
+function parallelLegCase(
+  adjacent: number,
+  opposite: number,
+  hypotenuse: number,
+  scale: number,
+): ReasoningCase {
+  const [along, up, small, outer, full] = [
+    2 * adjacent,
+    2 * opposite,
+    2 * hypotenuse,
+    scale * opposite,
+    scale * hypotenuse,
+  ];
+  const rest = full - small;
+  const usingLegs = tex`평행 조건으로 $${AED}=90^{\circ}$이다. 안쪽 두 직각변의 길이를 이용하면 $${ad}^2=${along}^2+${up}^2=${small ** 2}$이다. 빗변의 길이는 양수이므로 $${ad}=${small}$이고, $${sinA}=\frac{${up}}{${small}}=${ratio(up, small)}$이다.`;
+  const remaining = tex`작은 삼각형과 큰 삼각형에서 같은 각의 사인이 같으므로 $\frac{${up}}{${small}}=\frac{${outer}}{${ab}}$이다. 따라서 $${ab}=${outer}\times\frac{${small}}{${up}}=${full}$이고 $${bd}=${full}-${small}=${rest}$이다.`;
+  return {
+    parameters: { along, up, outer, innerLegs: true },
+    branch: "안쪽의 두 직각변으로 빗변을 구해 사인으로 옮김",
+    figureSpec: parallelFigure(opposite, adjacent),
+    content: legPrompt(along, up, outer),
+    ...response(
+      parallelAnswer(up, small, rest),
+      "사인을 구하려면 기준각의 맞은편 변과 빗변을 같은 삼각형에서 찾아야 한다.",
+      mark(
+        usingLegs,
+        "주어진 두 직각변으로 빗변을 구하거나 빗변을 써서 사인을 바르게 나타냈다.",
+        "먼저 탄젠트로 두 직각변의 비를 나타낸 다음 피타고라스 정리로 한 단위에 해당하는 빗변을 찾았다.",
+        "두 직각변 길이의 비를 그대로 사인으로 썼다.",
+      ),
+      "두 직각삼각형에서 꼭짓점이 같은 예각이므로 대응하는 변의 비가 같다.",
+      mark(
+        remaining,
+        "사인을 큰 삼각형으로 옮겨 큰 빗변이나 빗변의 차를 구했다.",
+        "두 평행한 직각변의 비에서 닮음비를 구해 빗변 길이의 차를 계산했다.",
+        "두 빗변이 서로 대응한다는 이유만으로 그 길이가 같다고 보았다.",
+      ),
+      "구한 값들은 같은 예각과 평행한 두 단면의 위치를 모두 만족한다.",
+    ),
+  };
+}
+
+function readLegCase(content: string) {
+  const [along, up, outer] = [...content.matchAll(/\$(\d+)\$/g)].map(([, n]) =>
+    Number(n),
+  );
+  requireCondition(
+    along > 0 &&
+      up > 0 &&
+      outer > up &&
+      content === legPrompt(along, up, outer),
+  );
+  const small = Math.round(Math.hypot(along, up));
+  const outerAlong = (along * outer) / up;
+  const full = Math.round(Math.hypot(outerAlong, outer));
+  requireCondition(
+    small ** 2 === along ** 2 + up ** 2 &&
+      Number.isInteger(outerAlong) &&
+      full ** 2 === outerAlong ** 2 + outer ** 2,
+  );
+  return { along, up, small, full, rest: full - small };
+}
+
 const parallelCrossSection: ReasoningFamily = {
   id: "reasoning-m3-lower-trig-parallel-cross-section",
   grade: "중3",
@@ -130,44 +197,56 @@ const parallelCrossSection: ReasoningFamily = {
   difficulty: "심화하",
   insight:
     "평행한 두 선분이 만드는 닮은 직각삼각형에서 같은 예각의 사인을 옮기고, 그 비로 바깥 빗변의 남은 부분을 구한다.",
-  cases: triples.flatMap(([adjacent, opposite, hypotenuse]) =>
-    [3, 4, 5, 6].map((scale) => {
-      const small = hypotenuse * 2,
-        inside = opposite * 2,
-        outside = opposite * scale,
-        full = hypotenuse * scale,
-        rest = full - small;
-      const sin = ratio(inside, small);
-      return {
-        parameters: { small, inside, outside },
-        branch:
-          opposite > adjacent
-            ? "맞은편 직각변이 더 김"
-            : "맞은편 직각변이 더 짧음",
-        figureSpec: parallelFigure(opposite, adjacent),
-        content: tex`직각삼각형 $${roman("ABC")}$에서 $${ACB}=90^{\circ}$이다. 점 $${D}$는 선분 $${ab}$의 내부에, 점 $${E}$는 선분 $${ac}$의 내부에 있다. $${de}$와 $${bc}$는 서로 평행하다. 세 선분 $${ad}$, $${de}$, $${bc}$의 길이는 차례로 $${small}$, $${inside}$, $${outside}$이다. $${sinA}$의 값과 $${bd}$의 길이를 구하고 그 이유를 설명하시오. 그림은 점과 선분의 위치 관계를 나타낸다.`,
-        ...response(
-          parallelAnswer(inside, small, rest),
-          tex`$${de}$가 $${bc}$와 평행하고 $${bc}$가 $${ac}$에 수직이므로 $${AED}=90^{\circ}$이다.`,
-          mark(
-            tex`두 직각삼각형 $${roman("ADE")}$와 $${roman("ABC")}$는 $${BAC}$를 같은 예각으로 갖는다. 기준각의 맞은편은 안쪽에서 $${de}$, 바깥쪽에서 $${bc}$이고, 빗변은 각각 $${ad}$와 $${ab}$이다. 따라서 $${sinA}=\frac{${de}}{${ad}}=\frac{${inside}}{${small}}=${sin}$이다.`,
-            tex`안쪽 삼각형이 직각임을 설명하고 기준각의 맞은편 변과 빗변을 바르게 찾았거나, 같은 예각의 사인을 정확히 계산했다.`,
-            "두 직각과 공통인 예각을 찾아 두 직각삼각형의 닮음을 먼저 설명해도 된다.",
-            tex`$${de}$를 맞은편 변으로 쓰고 빗변은 바깥쪽 삼각형의 것을 사용했다.`,
+  cases: [
+    ...triples.flatMap(([adjacent, opposite, hypotenuse]) =>
+      [3, 4, 5, 6].map((scale) => {
+        const small = hypotenuse * 2,
+          inside = opposite * 2,
+          outside = opposite * scale,
+          full = hypotenuse * scale,
+          rest = full - small;
+        const sin = ratio(inside, small);
+        return {
+          parameters: { small, inside, outside },
+          branch:
+            opposite > adjacent
+              ? "맞은편 직각변이 더 김"
+              : "맞은편 직각변이 더 짧음",
+          figureSpec: parallelFigure(opposite, adjacent),
+          content: tex`직각삼각형 $${roman("ABC")}$에서 $${ACB}=90^{\circ}$이다. 점 $${D}$는 선분 $${ab}$의 내부에, 점 $${E}$는 선분 $${ac}$의 내부에 있다. $${de}$와 $${bc}$는 서로 평행하다. 세 선분 $${ad}$, $${de}$, $${bc}$의 길이는 차례로 $${small}$, $${inside}$, $${outside}$이다. $${sinA}$의 값과 $${bd}$의 길이를 구하고 그 이유를 설명하시오. 그림은 점과 선분의 위치 관계를 나타낸다.`,
+          ...response(
+            parallelAnswer(inside, small, rest),
+            tex`$${de}$가 $${bc}$와 평행하고 $${bc}$가 $${ac}$에 수직이므로 $${AED}=90^{\circ}$이다.`,
+            mark(
+              tex`두 직각삼각형 $${roman("ADE")}$와 $${roman("ABC")}$는 $${BAC}$를 같은 예각으로 갖는다. 기준각의 맞은편은 안쪽에서 $${de}$, 바깥쪽에서 $${bc}$이고, 빗변은 각각 $${ad}$와 $${ab}$이다. 따라서 $${sinA}=\frac{${de}}{${ad}}=\frac{${inside}}{${small}}=${sin}$이다.`,
+              tex`안쪽 삼각형이 직각임을 설명하고 기준각의 맞은편 변과 빗변을 바르게 찾았거나, 같은 예각의 사인을 정확히 계산했다.`,
+              "두 직각과 공통인 예각을 찾아 두 직각삼각형의 닮음을 먼저 설명해도 된다.",
+              tex`$${de}$를 맞은편 변으로 쓰고 빗변은 바깥쪽 삼각형의 것을 사용했다.`,
+            ),
+            tex`두 삼각형은 직각과 예각 하나가 각각 같으므로 닮았다. 같은 예각에 대한 사인이므로 $\frac{${bc}}{${ab}}=\frac{${inside}}{${small}}$이다.`,
+            mark(
+              tex`따라서 $${ab}=${outside}\times\frac{${small}}{${inside}}=${full}$이다. $${D}$는 $${ab}$의 내부에 있으므로 $${bd}=${ab}-${ad}=${full}-${small}=${rest}$이다.`,
+              tex`대응하는 두 변의 비로 바깥 빗변 $${ab}$의 길이를 구했거나, 구한 바깥 빗변에서 안쪽 빗변을 바르게 뺐다.`,
+              tex`닮음비 $${inside}:${outside}$로 안쪽 빗변을 늘린 다음 $${ad}$를 빼도 된다.`,
+              tex`$${ab}$ 전체의 길이를 $${bd}$의 길이로 썼다.`,
+            ),
+            tex`구한 바깥 빗변의 길이는 $${ad}$보다 길고 $${outside}:${full}=${inside}:${small}$이므로 주어진 위치와 두 변의 비에도 맞는다.`,
           ),
-          tex`두 삼각형은 직각과 예각 하나가 각각 같으므로 닮았다. 같은 예각에 대한 사인이므로 $\frac{${bc}}{${ab}}=\frac{${inside}}{${small}}$이다.`,
-          mark(
-            tex`따라서 $${ab}=${outside}\times\frac{${small}}{${inside}}=${full}$이다. $${D}$는 $${ab}$의 내부에 있으므로 $${bd}=${ab}-${ad}=${full}-${small}=${rest}$이다.`,
-            tex`대응하는 두 변의 비로 바깥 빗변 $${ab}$의 길이를 구했거나, 구한 바깥 빗변에서 안쪽 빗변을 바르게 뺐다.`,
-            tex`닮음비 $${inside}:${outside}$로 안쪽 빗변을 늘린 다음 $${ad}$를 빼도 된다.`,
-            tex`$${ab}$ 전체의 길이를 $${bd}$의 길이로 썼다.`,
-          ),
-          tex`구한 바깥 빗변의 길이는 $${ad}$보다 길고 $${outside}:${full}=${inside}:${small}$이므로 주어진 위치와 두 변의 비에도 맞는다.`,
-        ),
-      };
-    }),
-  ),
+        };
+      }),
+    ),
+    ...triples.map(([adjacent, opposite, hypotenuse], index) =>
+      parallelLegCase(adjacent, opposite, hypotenuse, 7 + (index % 4)),
+    ),
+  ],
   solve(content, figure) {
+    if (content.endsWith(legEnd)) {
+      const { along, up, small, rest } = readLegCase(content);
+      requireCondition(
+        stableStringify(figure) === stableStringify(parallelFigure(up, along)),
+      );
+      return parallelAnswer(up, small, rest);
+    }
     const { opposite, adjacent, small, rest } = readParallel(content);
     requireCondition(
       stableStringify(figure) ===
@@ -176,6 +255,13 @@ const parallelCrossSection: ReasoningFamily = {
     return parallelAnswer(opposite, small, rest);
   },
   methodEvidence(content) {
+    if (content.endsWith(legEnd)) {
+      const { along, up, small, full, rest } = readLegCase(content);
+      return [
+        [tex`=${along}^2+${up}^2=${small ** 2}$`, `$${ad}=${small}$`],
+        [`=${full}$`, `=${rest}$`],
+      ];
+    }
     const { opposite, small, rest } = readParallel(content);
     return [[ratio(opposite, small)], [`=${rest}$`]];
   },

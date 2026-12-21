@@ -12,7 +12,9 @@ const tuple = (values: readonly number[]) => `$(${values.join(",")})$`;
 const listed = (groups: readonly (readonly number[])[]) =>
   groups.map(tuple).join(", ");
 const answerOf = (pairs: readonly Pair[]) =>
-  `${listed(pairs)}, 모두 $${pairs.length}$쌍`;
+  pairs.length
+    ? `${listed(pairs)}, 모두 $${pairs.length}$쌍`
+    : "조건에 맞는 약수쌍은 없다.";
 
 function countFactors(value: number) {
   let count = 0;
@@ -66,12 +68,45 @@ function balancedCase(
   ].map(([a, choices]) => `$a=${a}$일 때 ${listed(choices)}`);
   const factorization = `$${p}^{${aMax}}\\times${q}^{${bMax}}\\times${r}^{${cMax}}$`;
   const answer = answerOf(pairs);
+  const content = `자연수 $N=${factorization.slice(1)}이다. 두 자연수 $x,y$에 대해 $x\\le y$이고 $xy=N$이다. 각 수를 소인수분해할 때 같은 소수가 여러 번 곱해지면 그 횟수만큼 센다. 예를 들어 $12=2\\times2\\times3$의 소인수는 이렇게 세면 $3$개이고, $1$은 $0$개이다. 이 방법으로 센 두 수의 소인수 개수가 같아지는 순서쌍 $(x,y)$ 전체와 그 개수를 구하고, 빠진 경우가 없는 이유를 설명하시오.`;
+  if (total % 2) {
+    const answer = answerOf([]);
+    const tally = `같은 소수의 반복도 각각 세면 $N$의 소인수는 $${aMax}+${bMax}+${cMax}=${total}$개이다.`;
+    const parity = `두 수의 곱이 $N$이므로 두 소인수 개수의 합은 $${total}$이다. 같은 두 자연수의 합은 항상 짝수인데 $${total}$은 홀수이므로 두 개수가 같을 수 없다.`;
+    return {
+      parameters: { first, second, third },
+      branch: "총 소인수 개수가 홀수여서 균등 배분 불가",
+      content,
+      answer,
+      steps: [
+        "곱에서 소인수는 없어지거나 새로 생기지 않고 두 수의 목록을 합친 만큼 들어 있다.",
+        tally,
+        parity,
+        "약수쌍을 어떤 순서로 쓰더라도 두 소인수 개수의 합은 바뀌지 않는다.",
+        answer,
+      ],
+      methods: [
+        mark(
+          tally,
+          "전체 개수를 구했으나 홀짝에 미치는 영향을 설명하지 않았다.",
+          "소인수분해 식의 지수를 모두 더했다.",
+          "서로 다른 소인수의 종류만 세었다.",
+        ),
+        mark(
+          parity,
+          "같은 개수씩 배분할 수 없다는 결론을 썼다.",
+          "소인수를 두 묶음에 같은 수만큼 배분한 뒤 한 개가 남음을 보였다.",
+          "소인수를 반 개씩 둘로 나눌 수 있다고 보았다.",
+        ),
+      ],
+    };
+  }
   return {
     parameters: { first, second, third },
     branch: pairs.some(([x, y]) => x === y)
       ? "같은 두 약수도 한 쌍"
       : "모든 쌍의 두 약수가 다름",
-    content: `자연수 $N=${factorization.slice(1)}이다. 두 자연수 $x,y$에 대해 $x\\le y$이고 $xy=N$이다. 각 수를 소인수분해할 때 같은 소수가 여러 번 곱해지면 그 횟수만큼 센다. 예를 들어 $12=2\\times2\\times3$의 소인수는 이렇게 세면 $3$개이고, $1$은 $0$개이다. 이 방법으로 센 두 수의 소인수 개수가 같아지는 순서쌍 $(x,y)$ 전체와 그 개수를 구하고, 빠진 경우가 없는 이유를 설명하시오.`,
+    content,
     answer,
     steps: [
       `곱이 $${n}$으로 고정되어 있으므로 두 수에 들어 있는 소인수 개수를 더하면 $N$에 들어 있는 개수와 같다. 그 개수는 $${aMax}+${bMax}+${cMax}=${total}$이므로 두 수에는 소인수가 각각 $${half}$개씩 있어야 한다.`,
@@ -120,12 +155,16 @@ export const balancedFactorPairs = medium({
     balancedCase([3, 1], [5, 3], [7, 2]),
     balancedCase([2, 2], [3, 4], [7, 2]),
     balancedCase([2, 4], [5, 1], [7, 1]),
+    balancedCase([2, 2], [3, 1], [5, 2]),
+    balancedCase([2, 3], [3, 2], [7, 2]),
   ],
   solve(content, figure) {
     return answerOf(checkPage(content, figure).pairs);
   },
   methodEvidence(content, figure) {
     const { pairs, half } = checkPage(content, figure);
+    if (!Number.isInteger(half))
+      return [[`=${2 * half}$개`], [`합은 $${2 * half}$`, "홀수"]];
     return [[`$${half}$개`], [`$a+b+c=${half}$`], [listed(pairs)]];
   },
 });

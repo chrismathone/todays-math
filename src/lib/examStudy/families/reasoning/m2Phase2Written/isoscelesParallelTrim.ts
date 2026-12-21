@@ -68,6 +68,53 @@ function make(side: number, base: number, before: number, after: number) {
   };
 }
 
+const cutEnd = tex`큰 삼각형과 잘린 작은 삼각형의 같은 각을 찾아, 자른 선분 $${DE}$의 길이와 남은 사각형의 둘레를 구하시오.`;
+const cutPrompt = (leg: number, smallLeg: number, base: number) =>
+  tex`$${AB}=${AC}$인 이등변삼각형 $${ABC}$에서 점 $${D}$는 변 $${AB}$의 내부에, 점 $${E}$는 변 $${AC}$의 내부에 있다. 자르는 선분은 $${DE}\parallel${BC}$이다. 세 선분 $${AB}$, $${AD}$, $${BC}$의 길이는 차례로 $${leg}$ 센티미터, $${smallLeg}$ 센티미터, $${base}$ 센티미터이다. ${cutEnd}`;
+const cutAnswer = (smallBase: number, perimeter: number) =>
+  tex`$${DE}=${cm(smallBase)}$이고 남은 사각형의 둘레는 $${cm(perimeter)}$이다.`;
+
+function makeCut(side: number, base: number, upper: number, lower: number) {
+  const leg = side * (upper + lower),
+    smallLeg = side * upper;
+  const wholeBase = base * (upper + lower),
+    smallBase = base * upper;
+  const difference = leg - smallLeg,
+    perimeter = smallBase + wholeBase + 2 * difference;
+  const matching = tex`평행한 두 밑변 때문에 동위각 $${ade}=${abc}$, $${aed}=${acb}$이다. 큰 삼각형의 밑각이 같으므로 작은 삼각형의 밑각도 같다. 따라서 두 삼각형은 각이 각각 같은 닮은 삼각형이고, 작은 삼각형의 두 옆변 길이는 같다.`;
+  const scale = tex`큰 삼각형과 작은 삼각형의 대응변 $${AB}$와 $${AD}$의 길이는 $${leg}$ 센티미터, $${smallLeg}$ 센티미터이다. 따라서 밑변도 같은 비로 정해져 $${DE}=${wholeBase}\times\frac{${smallLeg}}{${leg}}=${smallBase}$ 센티미터이다.`;
+  const around = tex`남은 두 옆변은 각각 $${leg}-${smallLeg}=${difference}$ 센티미터이다. 두 밑변과 옆변 두 개를 더하면 $${wholeBase}+${smallBase}+2\times${difference}=${perimeter}$ 센티미터이다.`;
+  const answer = cutAnswer(smallBase, perimeter);
+  return {
+    parameters: { leg, smallLeg, wholeBase, fromLengths: true },
+    branch: "평행 절단에서 각과 대응변의 비로 경계를 먼저 계산",
+    content: cutPrompt(leg, smallLeg, wholeBase),
+    ...response(
+      answer,
+      "남은 사각형의 둘레를 알려면 안쪽과 바깥쪽 밑변을 따로 구별해야 한다.",
+      mark(
+        matching,
+        "평행선의 동위각 한 쌍을 정확히 연결했다.",
+        "공통 꼭지각에 동위각 한 쌍을 보태 닮음을 보이고 밑각의 같음을 확인해도 된다.",
+        "두 밑변이 평행하므로 두 길이도 같다고 보았다.",
+      ),
+      mark(
+        scale,
+        "길이가 주어진 한 쌍으로 두 밑변의 비 또는 잘린 선분을 계산했다.",
+        "두 삼각형에서 대응하는 변의 비를 식으로 놓고 비례식으로 풀었다.",
+        "큰 삼각형의 남은 옆변 길이를 안쪽 옆변으로 사용했다.",
+      ),
+      mark(
+        around,
+        "남은 옆변 하나를 구하고 둘레의 경계를 정확히 표시했다.",
+        "큰 삼각형의 둘레에서 두 잘린 옆변을 빼고 새 경계를 한 번 더했다.",
+        "남은 도형에서 자른 경계를 두 번 셌다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const isoscelesParallelTrim = written({
   id: "reasoning-m2-lower-isosceles-parallel-trim",
   grade: "중2",
@@ -79,11 +126,32 @@ export const isoscelesParallelTrim = written({
   title: "평행하게 자른 이등변삼각형의 둘레 기록 읽기",
   insight:
     "세 둘레에서 공통 경계를 복원하고, 평행선을 사이에 둔 두 밑각을 비교하여 잘린 양쪽 변의 길이를 정한다.",
-  cases: range(0, 7).flatMap((i) => [
-    make(5 + i, 6 + i, 1 + (i % 3), 3),
-    make(6 + i, 9 + i, 3, 1 + (i % 2)),
-  ]),
+  cases: [
+    ...range(0, 7).flatMap((i) => [
+      make(5 + i, 6 + i, 1 + (i % 3), 3),
+      make(6 + i, 9 + i, 3, 1 + (i % 2)),
+    ]),
+    ...range(0, 7).flatMap((i) => [
+      makeCut(7 + i, 5 + i, 2, 3),
+      makeCut(9 + i, 8 + i, 3, 2),
+    ]),
+  ],
   inspect(content) {
+    if (content.endsWith(cutEnd)) {
+      const [leg, inner, base] = readGivens(content, cutPrompt);
+      const cut = only(
+        range(1, base - 1).filter((n) => n * leg === base * inner),
+      );
+      const perimeter = base + cut + 2 * (leg - inner);
+      return {
+        answer: cutAnswer(cut, perimeter),
+        methods: [
+          [tex`${ade}=${abc}`, tex`${aed}=${acb}`],
+          [tex`${base}\times\frac{${inner}}{${leg}}=${cut}`],
+          [tex`${base}+${cut}+2\times${leg - inner}=${perimeter}`],
+        ],
+      };
+    }
     const [leg, outer, inner, remaining] = readGivens(content, prompt);
     // Enumerate the possible inner leg lengths. Independently require the
     // inner vertices to lie at the same fraction of the two outer legs.

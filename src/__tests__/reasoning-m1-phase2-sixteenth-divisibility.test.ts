@@ -28,7 +28,12 @@ const solve: Record<string, (content: string) => number[]> = {
     for (let b = 1; b <= a; b++) {
       if (gcd(a, b) !== gcdB) continue;
       for (let c = 1; c <= a; c++) {
-        if (gcd(a, c) === gcdC) seen.add(gcd(a, b * c));
+        if (gcd(a, c) === gcdC) {
+          const combined = content.includes("함께 신호")
+            ? (b * c) / gcd(b, c)
+            : b * c;
+          seen.add(gcd(a, combined));
+        }
       }
     }
     expect(seen.size).toBe(1);
@@ -38,7 +43,8 @@ const solve: Record<string, (content: string) => number[]> = {
     const [a, b, minimum, limit, target] = integers(content);
     const amounts = [];
     for (let amount = minimum; amount <= limit; amount++) {
-      if (gcd(a, b + amount) === target) amounts.push(amount);
+      const updatedA = content.includes("똑같은 개수") ? a + amount : a;
+      if (gcd(updatedA, b + amount) === target) amounts.push(amount);
     }
     return amounts;
   },
@@ -79,7 +85,14 @@ describe("중1 소인수분해 심화중 서술형", () => {
     it(`checks every printed case and its rubric for ${author.id}`, () => {
       const family = createReasoningFamily(author);
       expect(family.directSelectionOnly).toBe(true);
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      const size =
+        (
+          {
+            "reasoning-m1-phase2-product-gcd-records": 14,
+            "reasoning-m1-phase2-exact-gcd-additions": 12,
+          } as Record<string, number>
+        )[author.id] ?? 8;
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       for (const id of targets[author.id])
         expect(concepts.get(id)?.split("::").at(-1)).toBe(author.section);
       for (const id of author.prerequisites ?? []) {
@@ -88,7 +101,7 @@ describe("중1 소인수분해 심화중 서술형", () => {
       }
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
-        expect(family.generate(712, index)).toEqual(item);
+        expect(family.generate(89 * size, index)).toEqual(item);
         expect(item.difficulty).toBe("심화중");
         expect(item.figureSpec).toBeNull();
         const independent = solve[author.id](item.content);

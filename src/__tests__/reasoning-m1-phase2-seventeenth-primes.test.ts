@@ -32,6 +32,22 @@ function solvePowerReading(content: string) {
 }
 
 function checkPrimeCover(content: string, answer: string) {
+  if (content.includes("반드시 남는 합성수")) {
+    const [cardList, testList] = content.split("사용할 수 있는 검사는");
+    const cards = expressions(cardList).map(Number);
+    const tests = expressions(testList).map(Number);
+    const primes = cards.filter((n) => countWithMultiplicity(n) === 1);
+    const allowed = tests.filter((factor) =>
+      primes.every((n) => n % factor !== 0),
+    );
+    const remaining = cards.filter(
+      (n) => !primes.includes(n) && allowed.every((factor) => n % factor !== 0),
+    );
+    expect(
+      expressions(answer).flatMap((row) => row.split(/,\s*/).map(Number)),
+    ).toEqual(remaining);
+    return;
+  }
   const numbers = expressions(content).map(Number);
   const tests = numbers.slice(-4);
   const cards = numbers.slice(0, -4);
@@ -85,10 +101,35 @@ function checkBalancedPairs(content: string, answer: string) {
     if (countWithMultiplicity(x) === countWithMultiplicity(y))
       pairs.push(`(${x},${y})`);
   }
-  expect(expressions(answer)).toEqual([...pairs, String(pairs.length)]);
+  if (pairs.length)
+    expect(expressions(answer)).toEqual([...pairs, String(pairs.length)]);
+  else expect(answer).toBe("조건에 맞는 약수쌍은 없다.");
 }
 
 function checkDivisorSum(content: string, answer: string) {
+  if (content.includes("자신을 제외한")) {
+    const [, , , cap, , sum] = expressions(content);
+    const total = Number(sum);
+    const results = [];
+    for (let p = 2; p <= Number(cap); p++) {
+      if (countWithMultiplicity(p) !== 1) continue;
+      for (let q = 2; q <= total; q++) {
+        if (p === q || countWithMultiplicity(q) !== 1) continue;
+        const value = p * p * q;
+        let sumOfDivisors = 0;
+        for (let d = 1; d * d <= value; d++) {
+          if (value % d !== 0) continue;
+          sumOfDivisors += d;
+          if (d * d !== value) sumOfDivisors += value / d;
+        }
+        if (sumOfDivisors - value === total) results.push(value);
+      }
+    }
+    expect(expressions(answer).map(Number)).toEqual(
+      results.sort((a, b) => a - b),
+    );
+    return;
+  }
   const [, , , maxBase, , , , sum] = expressions(content);
   const max = Number(maxBase);
   const total = Number(sum);
@@ -158,7 +199,9 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
       const family = createReasoningFamily(author);
       const anchor = anchors[author.id as keyof typeof anchors];
       expect(family.directSelectionOnly).toBe(true);
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      const size =
+        author.id === "reasoning-m1-phase2-missing-power-reading" ? 8 : 10;
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       expect(targets[author.id]).toEqual(anchor.targets);
       expect(author.prerequisites).toEqual(anchor.prerequisites);
       for (const id of anchor.targets)
@@ -168,7 +211,7 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
 
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
-        expect(family.generate(712, index)).toEqual(item);
+        expect(family.generate(89 * size, index)).toEqual(item);
         anchor.check(item.content, item.answer);
         expect(item.figureSpec).toBeNull();
         expect(item.difficulty).toBe("심화중");
@@ -182,16 +225,17 @@ describe("중1 소수와 소인수분해 심화중 서술형 17차", () => {
         expect(solution).not.toMatch(/(?:^|\n)\s*(?:\d+[.)]|[①-⑩])|[?？]/u);
         const { rubric } = item;
         if (rubric?.revision !== 2) throw new Error("Expected native rubric");
-        expect(rubric.totalPoints).toBe(7);
+        const shortProof = item.answer === "조건에 맞는 약수쌍은 없다.";
+        expect(rubric.totalPoints).toBe(shortProof ? 5 : 7);
         expect(
           rubric.criteria.map(({ role, points }) => [role, points]),
         ).toEqual([
-          ["method", 2],
+          ...(shortProof ? [] : [["method", 2]]),
           ["method", 2],
           ["method", 2],
           ["answer", 1],
         ]);
-        for (const [i, criterion] of rubric.criteria.slice(0, 3).entries()) {
+        for (const [i, criterion] of rubric.criteria.slice(0, -1).entries()) {
           expect(criterion.scoring.partial).toMatchObject([{ points: 1 }]);
           expect(criterion.carryForward).toMatchObject({
             rule: "preserve-method-points",

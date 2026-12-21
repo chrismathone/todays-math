@@ -125,6 +125,90 @@ function given(content: string, figure?: Record<string, unknown>) {
   return [a, b, c, d, p, q] as const;
 }
 
+const givenWidthEnd =
+  "두 직사각형의 세로 길이가 같다면 두 번째 직사각형의 가로 길이와 두 가로 길이의 차를 구하시오. 두 직사각형의 넓이 식과 맞는 이유도 설명하시오.";
+function givenWidthPrompt(
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  p: number,
+  q: number,
+) {
+  return tex`$x>0$인 모든 $x$에 대하여 두 직사각형의 넓이는 각각 $${area(a, b)}$, $${area(c, d)}$이다. 첫 번째 직사각형의 가로 길이는 $${linear(p, q)}$이며, 세로 길이는 $k$가 자연수인 $kx$로 나타난다. ${givenWidthEnd}`;
+}
+function givenWidthAnswer(
+  k: number,
+  p: number,
+  q: number,
+  r: number,
+  s: number,
+) {
+  return tex`공통 세로 길이는 $${coefficient(k)}x$이고, 두 번째 가로 길이는 $${linear(r, s)}$이다. 두 번째가 첫 번째보다 $${linear(r - p, s - q)}$만큼 길다.`;
+}
+
+function givenWidthCase(
+  k: number,
+  p: number,
+  q: number,
+  r: number,
+  s: number,
+): ReasoningCase {
+  const [a, b, c, d] = [p * k, q * k, r * k, s * k];
+  const vertical = tex`첫 직사각형의 넓이는 가로와 세로를 곱한 $kx(${linear(p, q)})$이다. 넓이의 두 계수로 $k$를 확인하면 $${a}\div${p}=${k}$이고 $${b}\div${q}=${k}$이므로 세로는 $${coefficient(k)}x$로 정해진다.`;
+  const division = tex`두 번째 넓이 $${area(c, d)}$를 공통인 높이 $${coefficient(k)}x$로 나누려면 각 항을 나눈다. 따라서 두 번째 가로는 $${linear(r, s)}$이다.`;
+  const gap = tex`두 가로 길이의 차는 $${linear(r, s)}-(${linear(p, q)})=${linear(r - p, s - q)}$이다. 두 가로 길이에 높이를 각각 곱하면 주어진 넓이로 돌아간다.`;
+  const answer = givenWidthAnswer(k, p, q, r, s);
+  return {
+    parameters: { a, b, c, d, firstWidth: [p, q] },
+    branch: "한 도형의 가로 길이로 공통 높이를 먼저 복원",
+    content: givenWidthPrompt(a, b, c, d, p, q),
+    answer,
+    steps: [
+      "직사각형의 넓이는 가로 길이와 세로 길이의 곱이다.",
+      vertical,
+      division,
+      gap,
+      answer,
+    ],
+    methods: [
+      mark(
+        vertical,
+        "첫 직사각형의 넓이 계수 한 개와 주어진 가로 길이로 높이의 계수를 바르게 구했다.",
+        "첫 넓이를 주어진 가로 길이와 $kx$의 곱으로 나타내고 남은 양의 계수를 읽었다.",
+        "가로 길이를 두 직사각형에 공통이라고 두었다.",
+      ),
+      mark(
+        division,
+        "두 번째 넓이 한 항을 공통 높이로 바르게 나누었다.",
+        "두 번째 넓이에서 공통 세로 길이를 인수로 묶어 나머지 인수를 가로 길이로 보았다.",
+        "한 항만 공통 세로 길이로 나누고 다른 항은 그대로 두었다.",
+      ),
+      mark(
+        gap,
+        "가로 길이의 차를 구하거나 곱으로 넓이 하나를 확인했다.",
+        "넓이 차를 공통 세로 길이로 나눈 값이 가로 길이 차와 같은지 확인했다.",
+        "가로 길이 대신 넓이끼리 뺀 결과를 그대로 썼다.",
+      ),
+    ],
+  };
+}
+
+function verifyGivenWidth(content: string, figure?: Record<string, unknown>) {
+  const [[, a, b], [, c, d], [, p, q]] = [
+    ...content.matchAll(/\$(\d*)x(?:\^2)?\+(\d+)x?\$/g),
+  ].map((match) => [0, Number(match[1] || 1), Number(match[2])]);
+  if (figure || content !== givenWidthPrompt(a, b, c, d, p, q))
+    throw Error("처음 직사각형의 가로 길이와 두 넓이가 필요합니다.");
+  const k = Array.from({ length: a }, (_, i) => i + 1).find(
+    (height) =>
+      height * (2 * p + q) === 2 * a + b && height * (p + q) === a + b,
+  );
+  if (!k || c % k || d % k || c / k <= p || d / k <= q)
+    throw Error("공통 높이와 두 가로 길이를 확인해야 합니다.");
+  return { a, b, p, q, k, r: c / k, s: d / k };
+}
+
 export const areaDifference: ReasoningFamily = {
   id: "reasoning-m2-phase2-rectangle-area-difference",
   grade: "중2",
@@ -135,26 +219,42 @@ export const areaDifference: ReasoningFamily = {
   insight:
     "공통 세로 길이를 넓이 차의 두 계수로 각각 검사한다. 두 계수가 같은 자연수 값을 줄 때만 각각의 가로 길이가 정해진다.",
   prerequisites: ["m1-03-04-c7", "m2-01-07-c3"],
-  cases: (
-    [
-      [6, 9, 12, 21, 2, 4],
-      [8, 4, 20, 13, 3, 2],
-      [5, 10, 8, 16, 2, 4],
-      [12, 8, 16, 20, 1, 3],
-      [6, 5, 11, 11, 3, 2],
-      [7, 4, 12, 14, 2, 4],
-      [9, 12, 24, 18, 5, 2],
-      [8, 16, 21, 25, 3, 2],
-      [13, 8, 20, 22, 4, 8],
-      [10, 5, 30, 20, 4, 3],
-      [9, 3, 18, 12, 3, 4],
-      [4, 2, 8, 8, 2, 3],
-    ] as const
-  ).map(([a, b, c, d, p, q]) => makeCase(a, b, c, d, p, q)),
+  cases: [
+    ...(
+      [
+        [6, 9, 12, 21, 2, 4],
+        [8, 4, 20, 13, 3, 2],
+        [5, 10, 8, 16, 2, 4],
+        [12, 8, 16, 20, 1, 3],
+        [6, 5, 11, 11, 3, 2],
+        [7, 4, 12, 14, 2, 4],
+        [9, 12, 24, 18, 5, 2],
+        [8, 16, 21, 25, 3, 2],
+        [13, 8, 20, 22, 4, 8],
+        [10, 5, 30, 20, 4, 3],
+        [9, 3, 18, 12, 3, 4],
+        [4, 2, 8, 8, 2, 3],
+      ] as const
+    ).map(([a, b, c, d, p, q]) => makeCase(a, b, c, d, p, q)),
+    givenWidthCase(3, 2, 4, 5, 6),
+    givenWidthCase(4, 3, 5, 7, 8),
+  ],
   solve(content, figure) {
+    if (content.endsWith(givenWidthEnd)) {
+      const { k, p, q, r, s } = verifyGivenWidth(content, figure);
+      return givenWidthAnswer(k, p, q, r, s);
+    }
     return dimensions(...given(content, figure)).answer;
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(givenWidthEnd)) {
+      const { a, b, p, q, k, r, s } = verifyGivenWidth(content, figure);
+      return [
+        [tex`$${a}\div${p}=${k}$`, tex`$${b}\div${q}=${k}$`],
+        [`$${linear(r, s)}$`],
+        [`=${linear(r - p, s - q)}$`],
+      ];
+    }
     const { equation, comparison, widthFact } = dimensions(
       ...given(content, figure),
     );

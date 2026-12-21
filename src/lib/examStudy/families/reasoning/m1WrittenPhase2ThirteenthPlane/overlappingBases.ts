@@ -93,6 +93,42 @@ function make(end: number, middle: number, slant: number) {
   };
 }
 
+const innerGiven = `${outside}이다. 두 선분 $${CP}$와 $${BQ}$의 길이는 서로 같고, 두 선분 $${PB}$와 $${QC}$의 길이도 서로 같다`;
+const reversePrint = (end: number, middle: number, slant: number) =>
+  print(end, middle, slant).replace(`${outside}, ${inside}`, innerGiven);
+
+function makeReverse(end: number, middle: number, slant: number) {
+  const source = make(end, middle, slant);
+  const base = end + middle;
+  const innerProof = `작은 두 삼각형의 세 변 중 두 쌍은 ${equal(CP, BQ)}, ${equal(PB, QC)}이고 나머지 한 쌍은 공통인 $${BC}$이다. 따라서 $\\mathrm{SSS}$ 합동으로 ${inner}이며, 대응각은 ${included}이다.`;
+  const outerProof = `반직선 $${ray("CA")}$와 $${ray("CB")}$의 방향이 같고, $${ray("BD")}$와 $${ray("BC")}$의 방향도 같다. 따라서 앞에서 구한 각을 바깥 삼각형에 옮기면 ${inside}이다. 주어진 ${outside}와 밑변의 같음을 함께 쓰면 $\\mathrm{ASA}$ 합동으로 ${outer}이다. 대응변 $${DQ}$는 $${AP}$와 길이가 같아서 $${slant}\\,\\mathrm{cm}$이다.`;
+  const answer = conclusion(base, slant);
+  return {
+    ...source,
+    parameters: { end, middle, slant, innerSidesGiven: true },
+    branch: "안쪽 삼각형의 세 변 합동으로 바깥의 각을 얻음",
+    content: reversePrint(end, middle, slant),
+    ...response(
+      answer,
+      "주어진 같은 길이 두 쌍은 바깥이 아니라 겹친 밑변을 가진 작은 삼각형에 들어 있다.",
+      mark(
+        innerProof,
+        "주어진 변 두 쌍과 공통인 변을 찾아 바르게 대응시켰다.",
+        "작은 두 삼각형의 꼭짓점을 같은 순서로 나열하여 세 변이 각각 같다고 설명했다.",
+        "같다고 주어진 두 쌍만으로 합동을 결론 내렸다.",
+      ),
+      source.methods[0],
+      mark(
+        outerProof,
+        "안쪽의 대응각이 바깥의 밑변 끝 각과 같게 놓인다고 설명했다.",
+        "바깥쪽 삼각형의 각을 같은 반직선의 이름으로 다시 써 대응시켰다.",
+        "작은 삼각형의 하나의 각을 기울기가 다른 변으로 옮겼다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const overlappingBases = illustrated({
   id: "reasoning-m1-lower-overlapping-bases",
   grade: "중1",
@@ -113,8 +149,30 @@ export const overlappingBases = illustrated({
     make(9, 17, 20),
     make(8, 13, 10),
     make(10, 19, 15),
+    ...[
+      [6, 13, 10],
+      [7, 15, 15],
+      [8, 18, 10],
+      [9, 15, 20],
+      [6, 16, 15],
+      [9, 18, 20],
+      [8, 14, 10],
+      [10, 20, 15],
+    ].map(([e, m, s]) => makeReverse(e, m, s)),
   ],
   inspect(content) {
+    if (content.includes(innerGiven)) {
+      const [e, m, s] = readGivens(content, reversePrint);
+      return {
+        figure: figure(e, m, s),
+        ...proof(
+          conclusion(e + m, s),
+          [equal(CP, BQ), equal(PB, QC), "$\\mathrm{SSS}$", inner, included],
+          [equal(AC, DB), `$${e}+${m}=${e + m}\\,\\mathrm{cm}$`],
+          [inside, outside, "$\\mathrm{ASA}$", outer],
+        ),
+      };
+    }
     const [end, middle, slant] = readGivens(content, (e, m, s) =>
       print(e, m, s),
     );

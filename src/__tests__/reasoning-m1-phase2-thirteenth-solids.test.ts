@@ -60,8 +60,24 @@ const independentProof: Record<string, (item: ExamStudyDraft) => void> = {
     content,
     answer,
     solution,
+    parameters,
   }) {
     const [difference] = numbers(content);
+    if (parameters.equalFaces) {
+      const candidates = range(difference + 4).flatMap((prism) => {
+        if (prism < 3) return [];
+        return range(difference + 5).flatMap((pyramid) =>
+          pyramid >= 3 &&
+          prism + 2 === pyramid + 1 &&
+          Math.abs(3 * prism - 2 * pyramid) === difference
+            ? [[prism, 2 * prism, pyramid, pyramid + 1]]
+            : [],
+        );
+      });
+      expect(candidates).toEqual([numbers(answer)]);
+      expect(answer).toContain("모서리는 각기둥에 더 많다");
+      return;
+    }
     // Compare actual face and rod inventories, including the smallest prism
     // and pyramid. Beyond this bound each extra group of rods increases the gap.
     const possibilities = range(6 * (difference + 3)).flatMap((rods) => {
@@ -254,7 +270,9 @@ describe("중1 부채꼴과 입체도형 심화하 서술형", () => {
       const family = createReasoningFamily(author);
       expect(family.course).toBe("중1");
       expect(family.directSelectionOnly).toBe(true);
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      const size =
+        family.id === "reasoning-m1-lower-prism-pyramid-matched-edges" ? 16 : 8;
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       for (const id of targets[family.id])
         expect(concepts.get(id)?.split("::").at(-1)).toBe(author.section);
       for (const id of author.prerequisites ?? []) {
@@ -266,7 +284,7 @@ describe("중1 부채꼴과 입체도형 심화하 서술형", () => {
           (index) => family.generate(seed, index).content,
         );
       expect(new Set(sequence(641))).toEqual(new Set(sequence(0)));
-      expect(new Set(sequence(0)).size).toBe(8);
+      expect(new Set(sequence(0)).size).toBe(size);
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
         expect(family.generate(0, index)).toEqual(item);

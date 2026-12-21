@@ -19,7 +19,7 @@ describe("중2 중점·무게중심·넓이와 부피의 비 심화하 서술형
         const domain = family.paramDomain;
         if (domain.kind !== "finite")
           throw Error("유한한 문항 범위가 필요합니다.");
-        expect(domain.size).toBe(12);
+        expect(domain.size).toBe([16, 14, 12, 24, 12][index]);
         expect(family.course).toBe("중2");
         expect(family.difficulties).toEqual(["심화하"]);
         expect(family.formats).toEqual(["서술형"]);

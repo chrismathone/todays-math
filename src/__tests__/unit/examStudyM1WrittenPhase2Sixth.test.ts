@@ -21,7 +21,7 @@ function nativeRubric({ rubric }: ExamStudyDraft) {
 
 it("checks the plane intersection cases from possible placements on the printed seam", () => {
   const middleLetters = new Set<string>();
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 32; i++) {
     const draft = seam.generate(0, i);
     const [ap, aq, pq] = numbersAfterEquals(draft.content);
     // Place A at the intersection of the three planes and choose a direction
@@ -33,9 +33,18 @@ it("checks the plane intersection cases from possible placements on the printed 
     expect(draft.answer).toContain(
       String.raw`직선 $\overleftrightarrow{\mathrm{PQ}}$`,
     );
-    expect(draft.answer.endsWith("만나지 않는다.")).toBe(q[0] > 0);
+    if (draft.parameters.ray) {
+      expect(q[0]).toBeGreaterThan(0);
+      expect(q[0]).toBeLessThan(ap);
+      expect(draft.answer).toContain(
+        String.raw`반직선 $\overrightarrow{\mathrm{PQ}}$만`,
+      );
+      expect(draft.answer).toContain(`거리는 $${ap}$이다.`);
+    } else expect(draft.answer.endsWith("만나지 않는다.")).toBe(q[0] > 0);
     expect(nativeRubric(draft).criteria[1].scoring.full).toContain(
-      String.raw`$\mathrm{${middle}}$가 나머지 두 점 사이`,
+      draft.parameters.ray
+        ? String.raw`$\mathrm{Q}$가 $\mathrm{P}$와 $\mathrm{A}$ 사이`
+        : String.raw`$\mathrm{${middle}}$가 나머지 두 점 사이`,
     );
     expect(draft.figureSpec).toBeNull();
   }
@@ -44,9 +53,18 @@ it("checks the plane intersection cases from possible placements on the printed 
 
 it("enumerates both signs of both unsigned angles and checks the classification in the rubric", () => {
   const solutionCounts = new Set<number>();
-  for (let i = 0; i < 38; i++) {
+  for (let i = 0; i < 56; i++) {
     const draft = angles.generate(0, i);
     const [a, b] = degrees(draft.content);
+    if (draft.parameters.awayFromRay) {
+      const angle = Math.round(
+        (Math.acos(Math.cos(((a + b) * Math.PI) / 180)) * 180) / Math.PI,
+      );
+      expect(a + b).toBeGreaterThan(180);
+      expect(degrees(draft.answer)).toEqual([angle]);
+      expect(draft.figureSpec).toBeNull();
+      continue;
+    }
     const kind = draft.content.match(/\$는 (예각|직각|둔각|평각)이다/)?.[1];
     const types = new Map<number, string>();
     for (const bSide of [-1, 1])
@@ -114,6 +132,22 @@ async function verifyRenderedExample(draft: ExamStudyDraft) {
   );
   expect(dots).toHaveLength(5);
   for (const point of points.values()) expect(dots).toContainEqual(point);
+  if (draft.parameters.perpendicularBisector) {
+    const [ah, bh, half] = numbersAfterEquals(draft.content);
+    const units = distance(c, h) / half;
+    expect(distance(d, h) / units).toBeCloseTo(half);
+    expect(distance(a, h) / units).toBeCloseTo(ah);
+    expect(distance(b, h) / units).toBeCloseTo(bh);
+    expect(a[0]).toBe(b[0]);
+    expect(c[1]).toBe(d[1]);
+    expect(h[0]).toBe(a[0]);
+    expect(h[1]).toBe(c[1]);
+    expect(distance(a, c)).toBeCloseTo(distance(a, d));
+    expect(distance(b, c)).toBeCloseTo(distance(b, d));
+    expect(draft.answer).toContain("SSS");
+    expect(distance(a, b) / units).toBeCloseTo(ah + bh);
+    return;
+  }
   const lines = [
     ...svg.matchAll(
       /<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" /g,
@@ -168,12 +202,12 @@ async function verifyRenderedExample(draft: ExamStudyDraft) {
 }
 
 it("strictly renders every congruence diagram and checks its labels, segments, right angle and lengths", async () => {
-  for (let i = 0; i < 18; i++)
+  for (let i = 0; i < 36; i++)
     await verifyRenderedExample(congruence.generate(0, i));
 }, 30_000);
 
 it("verifies each answer and partial-credit rubric, including carry-forward and changed payloads", () => {
-  const finite = [24, 38, 18];
+  const finite = [32, 56, 36];
   for (const [familyIndex, family] of [seam, angles, congruence].entries()) {
     expect(family.paramDomain).toMatchObject({
       kind: "finite",
@@ -189,7 +223,8 @@ it("verifies each answer and partial-credit rubric, including carry-forward and 
       });
       expect(draft.rubric).toMatchObject({
         revision: 2,
-        totalPoints: familyIndex === 2 ? 7 : 5,
+        totalPoints:
+          familyIndex === 2 && !draft.parameters.perpendicularBisector ? 7 : 5,
       });
       const criteria = nativeRubric(draft).criteria;
       for (const [index, criterion] of criteria.slice(0, -1).entries()) {

@@ -12,7 +12,9 @@ describe("중1 일차방정식 활용 심화하 서술형", () => {
       const domain = family.paramDomain;
       if (domain.kind !== "finite")
         throw Error("유한한 문항 범위가 필요합니다.");
-      expect(domain.size).toBe(8);
+      expect(domain.size).toBe(
+        author.id === "reasoning-m1-phase2-odd-list-cut" ? 10 : 8,
+      );
       expect(family.course).toBe("중1");
       expect(family.difficulties).toEqual(["심화하"]);
       expect(family.formats).toEqual(["서술형"]);

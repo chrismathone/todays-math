@@ -48,6 +48,49 @@ function make(n: number, removed: number, first: number) {
   };
 }
 
+const inverseEnd =
+  "처음 꼭짓점 수와 잘라 낸 귀퉁이 수를 구하고, 남은 꼭짓점 수와 새 외각의 합이 두 수를 어떻게 정하는지 설명하시오.";
+const inversePrompt = (interior: number, newTurns: number) =>
+  `정다각형의 서로 이웃하지 않은 귀퉁이를 일부 잘랐다. 자를 때 원래 꼭짓점 하나가 사라지고 새 선분 양끝에 꼭짓점이 둘 생긴다. 남은 다각형의 내각의 합은 $${d(interior)}$이고, 새로 생긴 꼭짓점의 외각만 재어 더하면 $${d(newTurns)}$이다. ${inverseEnd}`;
+
+function makeInverse(n: number, removed: number) {
+  const remaining = n + removed;
+  const interior = (remaining - 2) * 180;
+  const turns = (360 * removed) / n;
+  const count = `남은 다각형을 한 꼭짓점에서 삼각형으로 나누면 삼각형은 $${d(interior)}\\div180^\\circ=${remaining - 2}$개이다. 따라서 새 다각형에는 꼭짓점이 $${remaining}$개 있다. 처음 꼭짓점이 $x$개이고 귀퉁이를 $y$개 잘랐다면 한 귀퉁이마다 하나씩 늘어나므로 $x+y=${remaining}$이다.`;
+  const ratio = `한 귀퉁이에서 두 새 외각을 합하면 원래 외각 한 개의 크기가 된다. 이는 잘려 나간 삼각형의 꼭짓점 하나에서 외각을 재는 것과 같다. 원래 외각이 다 같으므로 새 외각의 합을 $360^\\circ$로 나눈 값은 전체 꼭짓점 중 잘라 낸 몫 $\\frac{y}{x}$이다. 따라서 $360y=${turns}x$이다.`;
+  const solve = `두 식을 함께 풀면 $y=${removed}$, $x=${n}$이다. 새 꼭짓점은 $2\\times${removed}$개, 남은 원래 꼭짓점은 $${n}-${removed}$개로 합이 $${remaining}$개이다.`;
+  const answer = conclusion(n, removed, interior);
+  return {
+    parameters: { interior, turns, inverse: true },
+    branch: "새 외각 합의 비율과 잘린 뒤 꼭짓점 수를 동시에 사용",
+    content: inversePrompt(interior, turns),
+    ...response(
+      answer,
+      "남은 다각형에서는 원래부터 있던 꼭짓점과 잘라 내면서 생긴 꼭짓점을 구별한다.",
+      mark(
+        count,
+        "내각의 합에서 새 다각형의 꼭짓점 수를 구했다.",
+        "새 다각형의 내각과 외각의 합을 모두 사용해 꼭짓점 수를 역산했다.",
+        "새 다각형의 꼭짓점 수가 처음 꼭짓점 수와 같다고 보았다.",
+      ),
+      mark(
+        ratio,
+        "새 외각의 합을 잘라 낸 귀퉁이 수의 비와 연결했다.",
+        "새 외각의 합을 정다각형 한 외각의 몇 배인지 나타냈다.",
+        "새 외각의 개수와 잘라 낸 귀퉁이 수가 같다고 보았다.",
+      ),
+      mark(
+        solve,
+        "두 식을 이용하여 처음 꼭짓점 수 또는 잘린 수를 구했다.",
+        "가능한 처음 꼭짓점 수를 차례로 넣어 두 관측이 모두 맞는 것을 찾았다.",
+        "귀퉁이마다 하나씩 늘어난 점을 누락했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const clippedCornerTurns = written({
   id: "reasoning-m1-lower-clipped-corner-turns",
   grade: "중1",
@@ -67,8 +110,30 @@ export const clippedCornerTurns = written({
     make(15, 4, 9),
     make(18, 6, 7),
     make(20, 7, 8),
+    ...[
+      [6, 1],
+      [8, 2],
+      [9, 3],
+      [10, 3],
+      [12, 4],
+      [15, 3],
+      [18, 5],
+      [20, 8],
+    ].map(([n, removed]) => makeInverse(n, removed)),
   ],
   inspect(content) {
+    if (content.endsWith(inverseEnd)) {
+      const [interior, turns] = readGivens(content, inversePrompt);
+      const remaining = (interior + 360) / 180;
+      const n = (remaining * 360) / (360 + turns);
+      const removed = remaining - n;
+      return proof(
+        conclusion(n, removed, interior),
+        `$x+y=${remaining}$`,
+        [`$360y=${turns}x$`],
+        [`$y=${removed}$`, `$x=${n}$`],
+      );
+    }
     const [first, second, remaining] = readGivens(content, print);
     const turning = first + second;
     const n = 360 / turning;

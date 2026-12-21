@@ -138,7 +138,7 @@ function checkDivision(item: ExamStudyDraft) {
   const before = realRoots(-p - q, p * q);
   const after = realRoots(-p - q, p * q - second);
   matchValues(firstText!, before);
-  matchValues(secondText!, after);
+  matchValues(secondText ?? [], after);
   expect(before.filter((x) => x === p)).toEqual([p]);
   expect(before.filter((x) => x !== p)).toEqual([q]);
   expect(after.every((x) => x !== p)).toBe(true);
@@ -147,7 +147,9 @@ function checkDivision(item: ExamStudyDraft) {
   expect((p - p) * (p - q)).toBeCloseTo(0);
   expect((p - p) * (p - q)).not.toBe(second);
   expect(item.answer).toMatch(new RegExp(`\\$${p}\\$(?:을|를) 놓친다`));
-  expect(item.answer).toContain("빠지는 근이 없다");
+  expect(item.answer).toContain(
+    after.length > 0 ? "빠지는 근이 없다" : "실근이 없다",
+  );
   return after.length;
 }
 function expectRubric(item: ExamStudyDraft) {
@@ -176,7 +178,8 @@ describe("J30302 advanced-low written quadratic formula", () => {
       expect(family.directSelectionOnly).toBe(true);
       expect(family.recipeScopedVersion).toBe(true);
       const prompts = new Set<string>();
-      for (let variant = 0; variant < 32; variant++) {
+      const size = family === division ? 48 : 32;
+      for (let variant = 0; variant < size; variant++) {
         const draft = family.generate(0, variant);
         prompts.add(draft.content);
         expect(draft.difficulty).toBe(difficulty);
@@ -210,12 +213,12 @@ describe("J30302 advanced-low written quadratic formula", () => {
           ).not.toThrow();
         }
       }
-      expect(prompts.size).toBe(32);
+      expect(prompts.size).toBe(size);
     }
     expect(locations).toEqual(
       new Set(["true:true", "true:false", "false:true", "false:false"]),
     );
-    expect(counts).toEqual(new Set([1, 2]));
+    expect(counts).toEqual(new Set([0, 1, 2]));
   });
 
   it("delivers three structures on the real practice and print routes and prepares exact review requests", async () => {

@@ -80,6 +80,21 @@ function decimalDigits(numerator: number, denominator: number, places: number) {
 }
 
 function checkSubtraction(item: ExamStudyDraft) {
+  if (item.parameters.prefix !== undefined) {
+    const [, whole, prefix, printedTail] =
+      /\$x=(\d+)\.(\d)(\d{3})\\cdots\$/.exec(item.content)!;
+    const [, difference, numerator, denominator] =
+      /\$90x=(\d+)\$.*\\dfrac\{(\d+)\}\{(\d+)\}/.exec(item.answer)!.map(Number);
+    expect(difference).toBe(numerator);
+    expect(denominator).toBe(90);
+    expect(Math.floor(numerator / denominator)).toBe(Number(whole));
+    expect(decimalDigits(numerator, denominator, 7)).toBe(
+      prefix + printedTail.repeat(2),
+    );
+    expect(((10 - 1) * numerator) % denominator).not.toBe(0);
+    expect(((100 - 10) * numerator) % denominator).toBe(0);
+    return Number(whole);
+  }
   const [, wholeText, tail, shiftedText, shiftedTail, writtenText] =
     /\$x=(\d+)\.(\d{3})\\cdots\$, \$10x=(\d+)\.(\d{3})\\cdots\$.*\$9x=(\d+)\$/.exec(
       item.content,
@@ -167,7 +182,8 @@ describe("J20103 basic written repeating decimals", () => {
       expect(family.directSelectionOnly).toBe(true);
       expect(family.recipeScopedVersion).toBe(true);
       const prompts = new Set<string>();
-      for (let variant = 0; variant < 32; variant++) {
+      const size = family === subtraction ? 64 : 32;
+      for (let variant = 0; variant < size; variant++) {
         const draft = family.generate(0, variant);
         prompts.add(draft.content);
         expect(draft.difficulty).toBe(difficulty);
@@ -201,7 +217,7 @@ describe("J20103 basic written repeating decimals", () => {
           ).not.toThrow();
         }
       }
-      expect(prompts.size).toBe(32);
+      expect(prompts.size).toBe(size);
     }
     expect(integerParts.size).toBe(8);
     expect(periodLengths).toEqual(new Set([2, 3]));

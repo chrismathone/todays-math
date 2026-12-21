@@ -4,6 +4,75 @@ import { mark, numbers, read, tex, written } from "./shared";
 const prompt =
   /두 자리 자연수의 십의 자리 숫자와 일의 자리 숫자는 모두 홀수이고 합은 \$(\d+)\$이다\. 두 숫자의 자리를 바꾼 수에서 처음 수를 뺀 값이 \$(\d+)\$ (이상|초과)이다\. 이 조건을 만족하는 처음 수 중 가장 큰 수를 부등식을 세워 구하시오\./u;
 const answer = (value: number) => tex`처음 수의 최댓값은 $${value}$이다.`;
+const bandPrompt =
+  /^두 자리 자연수의 십의 자리 숫자와 일의 자리 숫자는 모두 홀수이고 합은 \$(\d+)\$이다\. 두 숫자의 자리를 바꾼 수에서 처음 수를 뺀 값은 \$(-?\d+)\$ 이상 \$(-?\d+)\$ 이하이다\. 두 경계를 함께 만족하는 처음 수를 모두 구하고, 부등식으로 설명하시오\.$/u;
+const bandAnswer = (values: number[]) =>
+  `조건을 만족하는 수는 $${values.join(",")}$이다.`;
+
+function makeBand(sum: number, low: number, high: number): ReasoningCase {
+  const minimum = Math.max(1, sum - 9, Math.ceil((9 * sum - high) / 18));
+  const maximum = Math.min(9, sum - 1, Math.floor((9 * sum - low) / 18));
+  const candidates = [1, 3, 5, 7, 9].filter(
+    (x) => minimum <= x && x <= maximum,
+  );
+  const values = candidates.map((x) => 9 * x + sum);
+  const valuesText = bandAnswer(values);
+  const model = tex`십의 자리 숫자를 $x$라 하면 일의 자리 숫자는 $${sum}-x$이다. 처음 수는 $9x+${sum}$이고 바꾼 수는 $${10 * sum}-9x$이므로, 바꾼 수에서 처음 수를 빼면 $${9 * sum}-18x$가 된다.`;
+  const limits = tex`주어진 두 경계에서 $${low}\le ${9 * sum}-18x\le ${high}$이다. 따라서 $${9 * sum - high}\le 18x\le ${9 * sum - low}$이고, 각 자리의 숫자가 $1$ 이상 $9$ 이하인 조건까지 적용하면 정수 $x$는 $${minimum}\le x\le ${maximum}$을 만족해야 한다.`;
+  const final = tex`$x$도 홀수이므로 가능한 십의 자리 숫자는 $${candidates.join(",")}$이다. 각각 $9x+${sum}$에 대입한다. ${valuesText}`;
+  return {
+    parameters: { sum, low, high },
+    branch: "자리 바꿈 차의 양쪽 경계를 함께 적용",
+    content: tex`두 자리 자연수의 십의 자리 숫자와 일의 자리 숫자는 모두 홀수이고 합은 $${sum}$이다. 두 숫자의 자리를 바꾼 수에서 처음 수를 뺀 값은 $${low}$ 이상 $${high}$ 이하이다. 두 경계를 함께 만족하는 처음 수를 모두 구하고, 부등식으로 설명하시오.`,
+    answer: valuesText,
+    steps: [
+      "십의 자리와 일의 자리는 자리값이 서로 다르다.",
+      model,
+      limits,
+      "숫자 합이 짝수이므로 십의 자리 숫자가 홀수일 때 일의 자리 숫자도 홀수이다.",
+      final,
+    ],
+    methods: [
+      mark(
+        model,
+        "처음 수나 바꾼 수 중 한 수를 십의 자리 숫자의 식으로 나타냈다.",
+        "바꾼 수에서 처음 수를 뺀 값이 일의 자리와 십의 자리 숫자의 차에 아홉을 곱한 값임을 증명했다.",
+        "십의 자리 숫자의 자리값도 일의 자리 숫자와 같은 크기로 계산했다.",
+      ),
+      mark(
+        limits,
+        "두 경계 중 하나에서 십의 자리 숫자가 만족하는 부등식을 바르게 세웠다.",
+        "바꾼 수와 처음 수의 차가 십의 자리 숫자가 커질수록 줄어든다는 것을 이용해 두 경계를 각각 구했다.",
+        "차의 아래쪽 경계를 십의 자리 숫자의 아래쪽 경계로 그대로 옮겼다.",
+      ),
+      mark(
+        final,
+        "가능한 홀수 십의 자리 숫자 또는 조건에 맞는 두 자리 수를 하나 이상 바르게 구했다.",
+        "두 부등식이 동시에 허용하는 홀수 값들을 두 자리 수로 바꿔 원래 조건을 확인했다.",
+        "한 경계만 만족하는 두 자리 수를 답으로 썼다.",
+      ),
+    ],
+  };
+}
+
+function verifyBand(content: string, figure?: Record<string, unknown>) {
+  const [sum, low, high] = read(content, figure, bandPrompt).map(Number);
+  const values: number[] = [];
+  for (let integer = 11; integer < 100; integer += 2) {
+    const tens = Math.floor(integer / 10);
+    const units = integer % 10;
+    const difference = 10 * units + tens - integer;
+    if (
+      tens % 2 &&
+      tens + units === sum &&
+      low <= difference &&
+      difference <= high
+    )
+      values.push(integer);
+  }
+  if (!values.length) throw Error("두 경계를 만족하는 수가 있어야 합니다.");
+  return { sum, low, high, values };
+}
 
 function make(sum: number, offset: number): ReasoningCase {
   const tens = 2 * Math.floor((sum - 4) / 4) + 1;
@@ -77,13 +146,37 @@ export const reversedOddDigits = written({
   insight:
     "자리 바꿈 전후의 차를 십의 자리 숫자의 식으로 나타내고, 차의 조건과 홀수 자릿수 조건을 함께 적용해 최댓값을 검산한다.",
   prerequisites: ["m2-02-02-c1"],
-  cases: [8, 10, 12, 14, 16].flatMap((sum) =>
-    [-8, -4, -1, 0].map((offset) => make(sum, offset)),
-  ),
+  cases: [
+    ...[8, 10, 12, 14, 16].flatMap((sum) =>
+      [-8, -4, -1, 0].map((offset) => make(sum, offset)),
+    ),
+    ...[
+      [8, -18, 18],
+      [8, 10, 55],
+      [10, -36, 1],
+      [10, 0, 37],
+      [10, -54, -17],
+      [12, -19, 19],
+      [12, 0, 20],
+      [14, -37, 18],
+      [14, -5, 39],
+      [16, -20, 19],
+    ].map(([sum, low, high]) => makeBand(sum, low, high)),
+  ],
   solve(content, figure) {
+    if (bandPrompt.test(content))
+      return bandAnswer(verifyBand(content, figure).values);
     return answer(solvePrinted(content, figure).n);
   },
   methodEvidence(content, figure) {
+    if (bandPrompt.test(content)) {
+      const { sum, low, high, values } = verifyBand(content, figure);
+      return [
+        [tex`$${9 * sum}-18x$`],
+        [tex`$${low}\le ${9 * sum}-18x\le ${high}$`],
+        [bandAnswer(values)],
+      ];
+    }
     const { n, sum, limit, reversed, closed } = solvePrinted(content, figure);
     return [
       [tex`$${9 * sum}-18x$`],

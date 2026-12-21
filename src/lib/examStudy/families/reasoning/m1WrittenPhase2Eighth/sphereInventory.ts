@@ -87,6 +87,118 @@ function solvePrinted(content: string, figure?: Record<string, unknown>) {
   return matches[0];
 }
 
+const countEnd =
+  "가 상자의 두 종류의 구슬 개수를 구하고, 두 상자 중 부피의 합이 더 큰 쪽과 그 차를 설명하시오.";
+function countPrompt(r: number, large: number, medium: number, count: number) {
+  return tex`가 상자에는 반지름이 $${r}$ cm, $${large}$ cm인 구슬이 두 종류 모두 들어 있다. 나 상자에는 반지름이 $${medium}$ cm인 구슬만 $${count}$개 들어 있다. 가 상자도 구슬이 모두 $${count}$개이고, 두 상자의 구슬 겉넓이 합은 같다. ${countEnd}`;
+}
+
+function countAnswer(small: number, large: number, cubeDifference: number) {
+  const volume =
+    cubeDifference % 3 === 0
+      ? tex`${(4 * cubeDifference) / 3}\pi`
+      : tex`\frac{${4 * cubeDifference}}{3}\pi`;
+  return tex`${conclusion(small, large)} 가 상자의 부피 합이 $${volume}$ $\mathrm{cm}^3$만큼 더 크다.`;
+}
+
+function makeCount(
+  r: number,
+  medium: number,
+  large: number,
+  count: number,
+): ReasoningCase {
+  const smallUnit = r ** 2;
+  const mediumUnit = (r * medium) ** 2;
+  const largeUnit = (r * large) ** 2;
+  const allSmall = count * smallUnit;
+  const allMedium = count * mediumUnit;
+  const increase = largeUnit - smallUnit;
+  const largeCount = (allMedium - allSmall) / increase;
+  const smallCount = count - largeCount;
+  const aCube = smallCount * r ** 3 + largeCount * (r * large) ** 3;
+  const bCube = count * (r * medium) ** 3;
+  const areas = tex`구의 겉넓이에서 공통 인수 $4\pi$를 빼고 반지름의 제곱만 비교한다. 가 상자를 모두 작은 구슬로 채운 경우의 합은 $${allSmall}$이고, 나 상자의 합은 $${allMedium}$이다.`;
+  const replacement = tex`가에서 작은 구슬을 하나 빼고 큰 구슬 하나로 바꾸면 구슬 수는 그대로이고, 겉넓이의 제곱수 합은 $${largeUnit}-${smallUnit}=${increase}$만큼 늘어난다. 필요한 증가량은 $${allMedium}-${allSmall}=${allMedium - allSmall}$이므로 큰 구슬은 $${largeCount}$개, 작은 구슬은 $${smallCount}$개이다.`;
+  const volume = tex`부피는 반지름 세제곱의 합을 각각 구한 뒤 같은 인수 $\frac43\pi$를 곱해 비교한다. 가의 세제곱 합은 $${smallCount}\times${r ** 3}+${largeCount}\times${(r * large) ** 3}=${aCube}$이고, 나의 합은 $${count}\times${(r * medium) ** 3}=${bCube}$이다. 두 합의 차 $${aCube}-${bCube}=${aCube - bCube}$에 $\frac43\pi$를 곱하면 부피 차가 된다.`;
+  const answer = countAnswer(smallCount, largeCount, aCube - bCube);
+  return {
+    parameters: {
+      r,
+      mediumRadius: r * medium,
+      largeRadius: r * large,
+      count,
+      equalCount: true,
+    },
+    branch: "개수를 유지한 채 구슬을 바꾸며 겉넓이를 맞추고 부피 비교",
+    content: countPrompt(r, r * large, r * medium, count),
+    answer,
+    steps: [
+      areas,
+      replacement,
+      volume,
+      "큰 구슬 하나마다 늘어나는 양이 일정하므로 겉넓이를 맞추는 큰 구슬 수는 하나로 정해진다.",
+      answer,
+    ],
+    methods: [
+      mark(
+        areas,
+        "구의 겉넓이를 반지름 제곱의 합으로 바르게 비교했다.",
+        "구의 겉넓이를 각각 직접 구해 공통인 계수만 따로 비교했다.",
+        "겉넓이에 반지름의 세제곱을 사용했다.",
+      ),
+      mark(
+        replacement,
+        "큰 구슬 하나로 바뀔 때의 넓이 차를 구하거나 두 종류의 개수를 바르게 구했다.",
+        "큰 구슬의 개수를 미지수로 두고 전체 개수와 겉넓이 합으로 작은 구슬을 나타내었다.",
+        "작은 구슬을 빼지 않고 큰 구슬만 계속 더했다.",
+      ),
+      mark(
+        volume,
+        "한 상자의 부피 계수를 바르게 계산하거나 부피 차를 구했다.",
+        "각 구의 부피를 따로 계산하여 두 종류의 구슬 수로 각각 곱한 뒤 비교했다.",
+        "겉넓이의 총합이 같으므로 부피도 같다고 결론 내렸다.",
+      ),
+    ],
+  };
+}
+
+function verifyCount(content: string, figure?: Record<string, unknown>) {
+  const [r, large, medium, firstCount, secondCount] = [
+    ...content.matchAll(/\$(\d+)\$/g),
+  ].map(([, n]) => Number(n));
+  if (
+    figure ||
+    !(0 < r && r < medium && medium < large) ||
+    firstCount !== secondCount ||
+    firstCount > 100 ||
+    content !== countPrompt(r, large, medium, firstCount)
+  )
+    throw Error("구슬의 개수와 반지름을 확인해야 합니다.");
+  const matches = Array.from(
+    { length: firstCount - 1 },
+    (_, i) => i + 1,
+  ).filter(
+    (largeCount) =>
+      (firstCount - largeCount) * r ** 2 + largeCount * large ** 2 ===
+      firstCount * medium ** 2,
+  );
+  if (matches.length !== 1) throw Error("구슬 개수가 하나로 정해져야 합니다.");
+  const largeCount = matches[0],
+    smallCount = firstCount - largeCount;
+  const aCube = smallCount * r ** 3 + largeCount * large ** 3;
+  const bCube = firstCount * medium ** 3;
+  if (aCube <= bCube)
+    throw Error("겉넓이가 같을 때의 부피 비교를 확인해야 합니다.");
+  return {
+    allSmall: firstCount * r ** 2,
+    allMedium: firstCount * medium ** 2,
+    largeCount,
+    smallCount,
+    aCube,
+    bCube,
+  };
+}
+
 export const sphereInventory: ReasoningFamily = {
   id: "reasoning-m1-phase2-sphere-inventory",
   grade: "중1",
@@ -96,21 +208,49 @@ export const sphereInventory: ReasoningFamily = {
   title: "겉넓이와 부피가 각각 같은 두 구슬 상자",
   insight:
     "작은 구슬을 기준으로 제곱과 세제곱의 총 배수를 따로 구하고, 두 배수의 차에서 작은 구슬의 기여를 없애 큰 구슬 수를 정한다.",
-  cases: [1, 2, 3, 4, 5].flatMap((radius) =>
-    [
-      [2, 3, 9],
-      [2, 4, 12],
-      [2, 5, 25],
-      [3, 4, 8],
-    ].map(([medium, large, count]) =>
-      make(radius, medium, large, radius % 2 ? count : 2 * count),
+  cases: [
+    ...[1, 2, 3, 4, 5].flatMap((radius) =>
+      [
+        [2, 3, 9],
+        [2, 4, 12],
+        [2, 5, 25],
+        [3, 4, 8],
+      ].map(([medium, large, count]) =>
+        make(radius, medium, large, radius % 2 ? count : 2 * count),
+      ),
     ),
-  ),
+    ...[1, 2, 3, 4, 5].flatMap((r) =>
+      [
+        [2, 3, 8],
+        [2, 4, 5],
+        [2, 5, 8],
+        [3, 4, 15],
+      ].map(([medium, large, count]) =>
+        makeCount(r, medium, large, count * ((r % 2) + 1)),
+      ),
+    ),
+  ],
   solve(content, figure) {
+    if (content.endsWith(countEnd)) {
+      const { smallCount, largeCount, aCube, bCube } = verifyCount(
+        content,
+        figure,
+      );
+      return countAnswer(smallCount, largeCount, aCube - bCube);
+    }
     const { small, large } = solvePrinted(content, figure);
     return conclusion(small, large);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(countEnd)) {
+      const { allSmall, allMedium, smallCount, largeCount, aCube, bCube } =
+        verifyCount(content, figure);
+      return [
+        [`$${allSmall}$`, `$${allMedium}$`],
+        [`$${smallCount}$개`, `$${largeCount}$개`],
+        [`$${aCube}-${bCube}=${aCube - bCube}$`],
+      ];
+    }
     const { small, large } = solvePrinted(content, figure);
     return [
       ["겉넓이의 합은", "부피의 합은"],

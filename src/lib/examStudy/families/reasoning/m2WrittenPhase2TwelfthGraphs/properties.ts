@@ -5,9 +5,17 @@ import type { ReasoningCase, ReasoningFamily } from "../types";
 
 const section = "일차함수의 그래프의 성질";
 const tex = String.raw;
-const windowText = (m: number) =>
-  tex`그림의 굵은 세로 표시 두 개는 각각 일차함수의 그래프가 지나야 할 범위를 나타낸다. 일차함수 $y=${m}x+b$의 그래프가 두 표시를 각각 끝점이 아닌 점에서 지나도록 하는 정수 $b$를 모두 구하고 이유를 설명하시오.`;
-const interval = (low: number, high: number) => tex`$${low}<b<${high}$`;
+const windowText = (m: number, closed = false) =>
+  tex`그림의 굵은 세로 표시 두 개는 각각 일차함수의 그래프가 지나야 할 범위를 나타낸다. 일차함수 $y=${m}x+b$의 그래프가 ${closed ? "끝점을 포함하여 두 표시를 모두" : "두 표시를 각각 끝점이 아닌 점에서"} 지나도록 하는 정수 $b$를 모두 구하고 이유를 설명하시오.`;
+const interval = (
+  low: number,
+  high: number,
+  closed = false,
+  variable = "b",
+) => {
+  const relation = closed ? tex`\le ` : "<";
+  return `$${low}${relation}${variable}${relation}${high}$`;
+};
 const windowAnswer = (values: number[]) =>
   values.length
     ? `가능한 정수 $b$는 ${list(values)}이다.`
@@ -20,6 +28,7 @@ function windowCase(
   bottom: number,
   shift: number,
   change: number,
+  closed = false,
 ): ReasoningCase {
   const top = bottom + Math.abs(m * (r - l) - shift) + change;
   const figure = grid(
@@ -43,43 +52,51 @@ function windowCase(
   figure.labels.B = { text: "B", dx: 12, dy: -10 };
   figure.labels.C = { text: "C", dx: 12, dy: 14 };
   figure.labels.D = { text: "D", dx: -12, dy: 14 };
-  const left = interval(bottom - m * l, top - m * l);
-  const right = interval(bottom + shift - m * r, top + shift - m * r);
+  const left = interval(bottom - m * l, top - m * l, closed);
+  const right = interval(bottom + shift - m * r, top + shift - m * r, closed);
   const lower = Math.max(bottom - m * l, bottom + shift - m * r);
   const upper = Math.min(top - m * l, top + shift - m * r);
+  const edge = closed ? 0 : 1;
   const values = Array.from(
-    { length: Math.max(0, upper - lower - 1) },
-    (_, i) => lower + i + 1,
+    { length: Math.max(0, upper - lower + 1 - 2 * edge) },
+    (_, i) => lower + i + edge,
   );
   const intersection =
-    lower < upper
-      ? tex`두 범위에서 큰 쪽의 하한과 작은 쪽의 상한을 택하면 공통 범위는 ${interval(lower, upper)}이다.`
-      : tex`두 범위에서 큰 쪽의 하한은 $${lower}$이고 작은 쪽의 상한은 $${upper}$이다. 하한이 상한보다 작지 않으므로 공통 범위는 없다.`;
+    closed && lower === upper
+      ? tex`한 범위의 상한과 다른 범위의 하한이 $b=${lower}$에서 일치한다. 양쪽에서 끝점을 허용하므로 이 값 하나가 공통 범위에 남는다.`
+      : lower < upper
+        ? tex`두 범위에서 큰 쪽의 하한과 작은 쪽의 상한을 택하면 공통 범위는 ${interval(lower, upper, closed)}이다.`
+        : tex`두 범위에서 큰 쪽의 하한은 $${lower}$이고 작은 쪽의 상한은 $${upper}$이다. 하한이 상한보다 작지 않으므로 공통 범위는 없다.`;
   const answer = windowAnswer(values);
   return {
-    parameters: { m, l, r, bottom, top, shift },
-    branch:
-      lower < upper
+    parameters: { m, l, r, bottom, top, shift, ...(closed && { closed }) },
+    branch: closed
+      ? "맞닿은 닫힌 경계를 포함함"
+      : lower < upper
         ? "겹치는 범위"
         : lower === upper
           ? "경계만 맞닿는 범위"
           : "떨어진 범위",
-    content: windowText(m),
+    content: windowText(m, closed),
     answer,
     figureSpec: figure,
     steps: [
-      tex`그림에서 두 세로 표시의 $x$좌표는 각각 $${l}$, $${r}$이다. 끝점을 빼면 왼쪽 표시에서 $${bottom}<y<${top}$이고 오른쪽 표시에서 $${bottom + shift}<y<${top + shift}$이다.`,
-      tex`$x=${l}$에서는 $y=${m * l}+b$이다. $${bottom}<${m * l}+b<${top}$에서 $b$의 범위는 ${left}이다.`,
-      tex`$x=${r}$에서는 $y=${m * r}+b$이다. $${bottom + shift}<${m * r}+b<${top + shift}$에서 $b$의 범위는 ${right}이다.`,
+      tex`그림에서 두 세로 표시의 $x$좌표는 각각 $${l}$, $${r}$이다. ${closed ? "끝점을 포함하면" : "끝점을 빼면"} 왼쪽 표시에서 ${interval(bottom, top, closed, "y")}이고 오른쪽 표시에서 ${interval(bottom + shift, top + shift, closed, "y")}이다.`,
+      tex`$x=${l}$에서는 $y=${m * l}+b$이다. ${interval(bottom, top, closed, `${m * l}+b`)}에서 $b$의 범위는 ${left}이다.`,
+      tex`$x=${r}$에서는 $y=${m * r}+b$이다. ${interval(bottom + shift, top + shift, closed, `${m * r}+b`)}에서 $b$의 범위는 ${right}이다.`,
       intersection,
       tex`공통 범위에 든 정수만 두 표시를 모두 지나는 그래프를 만든다. ${answer}`,
     ],
     methods: [
       mark(
         `양쪽 세로 표시의 가로 좌표를 그래프 식에 대입해 ${left}와 ${right}를 얻었다.`,
-        "한 세로 표시에서 끝점을 제외한 세로 좌표의 범위를 올바르게 나타냈다.",
+        closed
+          ? "한 세로 표시에서 끝점을 포함한 세로 좌표의 범위를 올바르게 나타냈다."
+          : "한 세로 표시에서 끝점을 제외한 세로 좌표의 범위를 올바르게 나타냈다.",
         "그래프가 각 표시의 위아래 끝점을 지날 때의 절편을 구하고 그 사이를 취했다.",
-        "끝점도 포함해 등호를 붙였다.",
+        closed
+          ? "끝점을 빼고 범위를 나타냈다."
+          : "끝점도 포함해 등호를 붙였다.",
       ),
       mark(
         `${intersection} 공통 범위에서 가능한 정수를 모두 확인했다.`,
@@ -94,7 +111,8 @@ function windowCase(
 function windowGivens(content: string, figure?: Record<string, unknown>) {
   const match = /일차함수 \$y=(-?\d+)x\+b\$/u.exec(content);
   const m = Number(match?.[1]);
-  if (!m || windowText(m) !== content)
+  const closed = windowText(m, true) === content;
+  if (!m || (!closed && windowText(m) !== content))
     throw Error("그래프의 조건을 확인해야 합니다.");
   const [A, B, C, D] = ["A", "B", "C", "D"].map((name) =>
     plotted(figure, name, true),
@@ -110,7 +128,7 @@ function windowGivens(content: string, figure?: Record<string, unknown>) {
     C[1] >= B[1]
   )
     throw Error("두 세로 표시를 확인해야 합니다.");
-  return { m, A, B, C, D };
+  return { m, A, B, C, D, closed };
 }
 
 export const verticalWindow: ReasoningFamily = {
@@ -124,35 +142,52 @@ export const verticalWindow: ReasoningFamily = {
   title: "그래프가 두 세로 표시 안쪽을 지날 조건",
   insight:
     "기울기는 고정하고 양쪽 세로 표시에서 허용되는 절편의 범위를 각각 구한다. 끝점을 제외한 두 범위의 공통부분을 찾아야 한다.",
-  cases: [-2, 2].flatMap((m) =>
-    (
+  cases: [
+    ...[-2, 2].flatMap((m) =>
+      (
+        [
+          [1, 3, 1, -1],
+          [-1, 2, -2, 2],
+        ] as const
+      ).flatMap(([l, r, bottom, shift]) =>
+        [-1, 0, 3].map((change) => windowCase(m, l, r, bottom, shift, change)),
+      ),
+    ),
+    ...[-2, 2].flatMap((m) =>
       [
         [1, 3, 1, -1],
         [-1, 2, -2, 2],
-      ] as const
-    ).flatMap(([l, r, bottom, shift]) =>
-      [-1, 0, 3].map((change) => windowCase(m, l, r, bottom, shift, change)),
+      ].map(([l, r, bottom, shift]) =>
+        windowCase(m, l, r, bottom, shift, 0, true),
+      ),
     ),
-  ),
+  ],
   solve(content, figure) {
-    const { m, A, B, C, D } = windowGivens(content, figure);
+    const { m, A, B, C, D, closed } = windowGivens(content, figure);
+    const edge = closed ? 0 : 1;
     const values: number[] = [];
-    for (let b = D[1] - m * A[0] + 1; m * A[0] + b < A[1]; b++) {
+    for (let b = D[1] - m * A[0] + edge; m * A[0] + b <= A[1] - edge; b++) {
       const y = m * B[0] + b;
-      if (C[1] < y && y < B[1]) values.push(b);
+      if (C[1] + edge <= y && y <= B[1] - edge) values.push(b);
     }
     return windowAnswer(values);
   },
   methodEvidence(content, figure) {
-    const { m, A, B, C, D } = windowGivens(content, figure);
+    const { m, A, B, C, D, closed } = windowGivens(content, figure);
     const low = Math.max(D[1] - m * A[0], C[1] - m * B[0]);
     const high = Math.min(A[1] - m * A[0], B[1] - m * B[0]);
     return [
       [
-        interval(D[1] - m * A[0], A[1] - m * A[0]),
-        interval(C[1] - m * B[0], B[1] - m * B[0]),
+        interval(D[1] - m * A[0], A[1] - m * A[0], closed),
+        interval(C[1] - m * B[0], B[1] - m * B[0], closed),
       ],
-      [low < high ? interval(low, high) : "공통 범위는 없다."],
+      [
+        closed && low === high
+          ? `$b=${low}$`
+          : low < high
+            ? interval(low, high, closed)
+            : "공통 범위는 없다.",
+      ],
     ];
   },
 };
