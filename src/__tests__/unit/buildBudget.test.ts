@@ -114,9 +114,43 @@ describe("build artifact budget", () => {
     expect(measured.largeServerChunks).toHaveLength(1);
     const roomy = {
       ...limits,
-      limits: { ...limits.limits, serverJsBytes: 20_000 },
+      limits: { ...limits.limits, serverJsBytes: 20_000, largeChunkCopies: 3 },
     };
     expect(judgeBuild(measured, roomy).failures).toEqual([]);
+  });
+
+  it("fails when one large chunk ships as identical copies under different names", () => {
+    // 2026-12-21 — 온톨로지 질의 엔진 4.6MB 청크가 진입 모듈마다 이름만 달리해 네 벌(13.85MB 중복).
+    // 개수 검사는 같은 내용을 한 번만 세서 이 중복을 못 봤다.
+    expect(budget.limits.largeChunkCopies).toBe(1);
+    const root = output(healthy);
+    for (const name of ["x", "y", "z"])
+      writeFileSync(
+        join(root, `server/chunks/${name}.js`),
+        "same".padEnd(3_000, "x"),
+      );
+    const roomy = {
+      ...limits,
+      limits: { ...limits.limits, serverJsBytes: 20_000 },
+    };
+    const measured = measureBuild(root, roomy.limits);
+    expect(measured.largeServerChunks[0].copies).toEqual(
+      ["x", "y", "z"].map((name) => join("server", "chunks", `${name}.js`)),
+    );
+    const { failures } = judgeBuild(measured, roomy);
+    expect(failures).toEqual([
+      expect.stringMatching(
+        /같은 내용의 큰 서버 청크 3벌 > 한도 1: .*x\.js.*y\.js.*z\.js/,
+      ),
+    ]);
+    // 이름이 달라도 내용이 다르면 중복이 아니다.
+    writeFileSync(join(root, "server/chunks/z.js"), "diff".padEnd(3_000, "x"));
+    const { failures: distinct } = judgeBuild(
+      measureBuild(root, roomy.limits),
+      { ...roomy, limits: { ...roomy.limits, largeServerChunks: 2 } },
+    );
+    expect(distinct.join("\n")).toMatch(/같은 내용의 큰 서버 청크 2벌/);
+    expect(distinct.join("\n")).not.toMatch(/z\.js/);
   });
 
   it("checks the separate reasoning cap on author and shared chunks", () => {

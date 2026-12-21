@@ -10,7 +10,8 @@ const { failures, warnings } = judgeBuild(measured, budget);
 console.log(
   `[build-budget] server JS ${measured.serverJsBytes} B · max chunk ${measured.serverMaxChunk.bytes} B · ` +
     `server maps ${measured.serverMaps} · static JS ${measured.staticJsBytes} B · ` +
-    `max static chunk ${measured.staticMaxChunk.bytes} B · large server chunks ${measured.largeServerChunks.length}`,
+    `max static chunk ${measured.staticMaxChunk.bytes} B · large server chunks ${measured.largeServerChunks.length} · ` +
+    `large chunk copies ${Math.max(0, ...measured.largeServerChunks.map((c) => c.copies.length))}`,
 );
 console.log(
   `[build-budget] reasoning chunks ${measured.reasoningChunkCount} · ` +
