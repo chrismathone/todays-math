@@ -1446,6 +1446,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: `textbookBindingGeometry.test.ts` 가 책등 공식 · 펼침 치수(210 + 책등 + 210 + 6 × 303)를, `textbookBindingSpread.test.ts` 가 꼴 넷의 차례 · 교사용 «· 교사용» · 5mm 미만 글자 없음 · 뒷표지 켠 항목만을, `textbookBindingVerticalText.test.ts` 가 세운 글 숫자 묶음(1자 한 칸 · 2 ~ 3자 줄인 한 칸 · 4자 이상 눕힘 · 빈칸 0.3em)을 잰다. `textbookBindingSpread.integration.test.ts` 가 실제 Chromium PDF 의 쪽 수 · 쪽 크기 · 글꼴(Noto Sans KR 만 · 이름 없는 Type3 없음)을 본다. 종이에만 남는 것: 실제 종이 두께가 어림값(80g 0.10mm)과 맞아 책등이 접는 선에 드는가 · 재단 여백 3mm 로 흰 줄이 안 남는가 · 유광 코팅 위 글자가 읽히는가.",
     hold: "제본소 · 표지 종이(미색 · 백색 모조지 + 유광 코팅)로 실제 책을 한 권 만들어야 보인다 — 원장님 실물 검수.",
   },
+  "textbook-academy-name-20261221": {
+    verdict: "실물",
+    sheet: "textbook",
+    line: "긴 학원 이름 · 영문 없음 교재의 열한 자리가 한 줄로 서고 워터마크가 칸 안에 든다",
+    prep: "DB 칸 적용 · 배포 뒤 시험 지점의 «교재 표지»를 한글 20자 · 영문 16자로 바꿔 교재 하나, 영문을 비워 교재 하나를 만든다",
+    how: "코드로 끝낸 것: `textbookAcademyName.test.ts` 가 열한 자리가 한 함수의 값을 쓰는지(하드코딩 전수 grep) · 영문을 비우면 영문 줄이 빠지는지를, `textbookAcademyName.integration.test.ts` 가 실제 Chromium 에서 20자 · W/M 16자의 넘침 0 · 높이가 기본 이름과 같음(줄 바뀜 0) · 워터마크가 칸 폭에 맞춰 줄어 칸 안을, `textbookAcademyFreeze.test.ts` 가 초안에 얼리기 · 발행 잠금을 본다. 인재원 침산 값의 교재는 지금 main 과 화소로 같다(본문 · 정답과 해설 · 표지 펼침 79쪽). 종이에만 남는 것: 인쇄기의 글꼴 · 여백에서 긴 이름이 읽히는가 · 워터마크의 옅은 색이 종이에서 보이는가.",
+    hold: "DB 칸이 운영에 적용되고 배포된 뒤라야 지점 값으로 교재를 만들 수 있다 — 원장님 실물 검수.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */
