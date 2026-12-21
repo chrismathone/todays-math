@@ -98,9 +98,20 @@ function unitHeading(
   return `<section class="tb-unit-heading"><div class="tb-unit-number"><small>UNIT</small><b>${number}</b></div><h2 class="tb-unit-title">${esc(block.title)}</h2><p class="tb-unit-question">이번 단원에서 무엇을 배우게 될까?</p><figure class="tb-unit-art">${editorialImage(resources, editorialUnitAsset(block), "종이와 유리 조형으로 표현한 수학 단원 삽화")}</figure><div class="tb-unit-key"><i aria-hidden="true"></i>개념을 읽고, 풀이를 설명하다</div></section>`;
 }
 
+/** 앞표지가 읽는 것만 — 표지 펼침(`binding/spread.ts`)이 발행 모델 없이 같은 표지를 그린다 */
+export type CoverRenderModel = Pick<
+  TextbookRenderModel,
+  "title" | "variant"
+> & {
+  config: Pick<
+    TextbookRenderModel["config"],
+    "schoolLevel" | "displayCode" | "grade" | "semester" | "volume"
+  >;
+};
+
 export function renderCoverHtml(
-  page: TextbookPage,
-  model: TextbookRenderModel,
+  page: Pick<TextbookPage, "physicalPageIndex">,
+  model: CoverRenderModel,
   resources: RenderResources,
 ): string {
   const school = {

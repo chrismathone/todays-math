@@ -489,6 +489,24 @@ function takeColumns(
   return { count, split, height: Math.max(left, right) };
 }
 
+/** 정답과 해설 별책의 앞표지 — 별책 PDF 와 표지 펼침(`binding/spread.ts`)이 같이 쓴다 */
+export function renderSolutionsCoverHtml(
+  config: Pick<TextbookExchange["config"], "displayCode" | "title" | "volume">,
+  resources: RenderResources,
+): string {
+  return (
+    '<article class="tb-paper tb-cover tb-solutions-cover" data-textbook-page="1"><div class="tb-cover-top">INJAEWON MATHEMATICS</div><div class="tb-cover-title"><p>인재원 수학</p><h1>정답과 해설</h1><div class="tb-cover-code">' +
+    esc(config.displayCode) +
+    '</div><p class="tb-cover-sub">' +
+    esc(config.title) +
+    " · " +
+    config.volume +
+    '권</p></div><figure class="tb-cover-art">' +
+    editorialImage(resources, "cover.png", "수학 조형물") +
+    '</figure><div class="tb-cover-bottom"><b>INJAEWON</b></div></article>'
+  );
+}
+
 export function paginateSolutions(
   exchange: TextbookExchange,
   book: SolutionsBook,
@@ -515,16 +533,7 @@ export function paginateSolutions(
   };
   sheets.push({
     page: cover,
-    html:
-      '<article class="tb-paper tb-cover tb-solutions-cover" data-textbook-page="1"><div class="tb-cover-top">INJAEWON MATHEMATICS</div><div class="tb-cover-title"><p>인재원 수학</p><h1>정답과 해설</h1><div class="tb-cover-code">' +
-      esc(config.displayCode) +
-      '</div><p class="tb-cover-sub">' +
-      esc(config.title) +
-      " · " +
-      config.volume +
-      '권</p></div><figure class="tb-cover-art">' +
-      editorialImage(resources, "cover.png", "수학 조형물") +
-      '</figure><div class="tb-cover-bottom"><b>INJAEWON</b></div></article>',
+    html: renderSolutionsCoverHtml(config, resources),
   });
   function page(unit: string, title: string, body: string) {
     const physical = sheets.length + 1;

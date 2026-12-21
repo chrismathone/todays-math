@@ -182,7 +182,8 @@ type SolutionsPreviewLayout = {
 };
 type SolutionsPdfResult = TextbookChunkResult & SolutionsPreviewLayout;
 
-async function trustedPage(
+/** 조판기와 같은 출입 규칙의 쪽 — 믿는 자원만 내주고 나머지 요청은 막는다(표지 펼침 `binding/render.server.ts` 도 쓴다) */
+export async function trustedPage(
   browser: Browser,
   resources: ReadonlyMap<string, TrustedResource>,
 ): Promise<{ page: Page; errors: string[] }> {
@@ -279,7 +280,7 @@ async function loadDocument(
     return failed;
   }, readiness);
 }
-async function loadReady(page: Page, html: string): Promise<void> {
+export async function loadReady(page: Page, html: string): Promise<void> {
   await loadDocument(page, html, "decode");
 }
 
