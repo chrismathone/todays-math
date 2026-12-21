@@ -8,7 +8,3 @@ export { m205part1Round2ReviewedFormulaFamilies } from "../reviewedFormula202612
 export { m208part1Round2ReviewedFormulaFamilies } from "../reviewedFormula20261217Round2/m208part1";
 export { m2Phase2WrittenFamilies } from "../m2WrittenPhase2Collections";
 export { m2BasicGraphSystems } from "../m2BasicGraphSystems";
-export { m2LowerCircumcenter } from "../m2LowerCircumcenter";
-export { m2LowerGraphSystem } from "../m2LowerGraphSystem";
-// prettier-ignore
-export { m2LowerParallelogramProperties } from "../m2LowerParallelogramProperties";

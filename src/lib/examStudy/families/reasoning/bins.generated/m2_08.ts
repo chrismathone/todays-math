@@ -24,4 +24,3 @@ export { m2BasicAngleBisector } from "../m2BasicAngleBisector";
 export { m2BasicRightCongruence } from "../m2BasicRightCongruence";
 export { m2BasicVariedSystems } from "../m2BasicVariedSystems";
 export { m2BasicSpecialSystems } from "../m2BasicSpecialSystems";
-export { boxWeighing } from "../m2ApplicationBoxWeighing";

@@ -32,9 +32,3 @@ export { m1WrittenPhase2TenthGraphsFamilies } from "../m1WrittenPhase2TenthGraph
 export { m1WrittenPhase2ThirteenthPlaneFamilies } from "../m1WrittenPhase2ThirteenthPlane/index";
 // prettier-ignore
 export { m1WrittenPhase2ThirteenthSolidsFamilies } from "../m1WrittenPhase2ThirteenthSolids/index";
-// prettier-ignore
-export { m1WrittenPhase2TwelfthGeometryFamilies } from "../m1WrittenPhase2TwelfthGeometry/index";
-// prettier-ignore
-export { m1WrittenPhase2TwelfthStatisticsFamilies } from "../m1WrittenPhase2TwelfthStatistics/index";
-// prettier-ignore
-export { m1WrittenPhase2TwentiethOrderFamilies } from "../m1WrittenPhase2TwentiethOrder/index";

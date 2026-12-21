@@ -22,4 +22,3 @@ export { m1BasicGraphReading } from "../m1BasicGraphReading";
 export { m1LowerParallelLines } from "../m1LowerParallelLines";
 export { m1AccessLessons } from "../lessons/m1Access";
 export { m1MiddleLessons } from "../lessons/m1Middle";
-export { m1HighLessons } from "../lessons/m1High";

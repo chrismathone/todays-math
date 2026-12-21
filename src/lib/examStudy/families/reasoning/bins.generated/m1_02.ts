@@ -32,4 +32,3 @@ export { m1WrittenPhase2SixthFamilies } from "../m1WrittenPhase2Sixth/index";
 // prettier-ignore
 export { m1WrittenPhase2SeventhFamilies } from "../m1WrittenPhase2Seventh/index";
 export { m1WrittenPhase2EighthFamilies } from "../m1WrittenPhase2Eighth/index";
-export { m1BridgeFamilies } from "../m1Bridge";
