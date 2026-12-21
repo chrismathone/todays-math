@@ -9,7 +9,7 @@ import {
   stableStringify,
 } from "../../../src/lib/examStudy/identity";
 import { validateStudyFamilies } from "../../../src/lib/examStudy/registry";
-import { CURRICULUM_UNITS } from "../prisma/seed-data/units";
+import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import { verifyDraft } from "../../../src/lib/examStudy/evidence";
 import * as m3 from "../../../src/lib/examStudy/families/reasoning/middle3";
 import { m1m2ReviewedGeometryStock } from "../../../src/lib/examStudy/families/reasoning/stock/reviewed07";
