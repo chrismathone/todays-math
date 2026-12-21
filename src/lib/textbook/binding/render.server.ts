@@ -14,6 +14,7 @@ import type { RenderResources } from "../render/blocks/shared";
 import { loadReady, trustedPage } from "../render/server";
 import { invalid } from "../server/errors";
 import { assertBindingPdfFonts, pdfFontNames } from "./files";
+import { textbookAcademyOf } from "../academy";
 import { missingTextbookGlyphs } from "./glyphs.server";
 import { bindingSpreadDocument, type BindingCoverFields } from "./spread";
 
@@ -39,9 +40,12 @@ export async function renderBindingSpreadPdf(input: {
   browser?: Browser;
 }): Promise<BindingSpreadPdf> {
   const back = input.settings.back;
+  const academy = textbookAcademyOf(input.cover);
   const missing = await missingTextbookGlyphs([
     input.cover.title,
     input.cover.displayCode,
+    academy.name,
+    academy.latin ?? "",
     back.items.contact ? back.contact : "",
     back.items.intro ? back.intro : "",
   ]);
