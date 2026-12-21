@@ -9,3 +9,5 @@ export { g4Reinforce20261221Chapter16Families } from "../g4Reinforce20261221Chap
 export { g4Reinforce20261221Chapter21Families } from "../g4Reinforce20261221Chapter21/index";
 // prettier-ignore
 export { g4Reinforce20261221Chapter22Families } from "../g4Reinforce20261221Chapter22/index";
+// prettier-ignore
+export { g4Reinforce20261221Chapter25Families } from "../g4Reinforce20261221Chapter25/index";
