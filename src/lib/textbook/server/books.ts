@@ -414,8 +414,9 @@ export async function createEdition(
         userId: actor.id,
         ordinal: latest.ordinal + 1,
         label: input.label,
-        // 새 판 · 복사본은 원본 판본의 설정을 그대로 — 학원 이름도 원본 것(계획 §2.3 · 여쭐 것 ①)
-        config: (source ?? latest).config,
+        // 새 판 · 복사본은 원본 판본의 설정을 옮기되, 학원 이름은 지금 지점의 값으로 다시 얼린다
+        // — «이 뒤에 만드는 교재부터 바뀐다»(원장님 2026-12-21 · 계획 §2.3 여쭐 것 ①). 원본 판본은 그대로다
+        config: await withActorAcademy(tx, actor, (source ?? latest).config),
         outline: source ? source.outline : { units: [] },
         derivedFromEditionId: source?.id ?? null,
       });

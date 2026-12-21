@@ -265,7 +265,7 @@ describe("판본에 얼린다", () => {
     });
   });
 
-  it("새 판 · 복사본은 원본 판본의 이름을 옮긴다", async () => {
+  it("새 판 · 복사본은 지금 지점의 이름으로 다시 얼린다 — 원본 판본은 그대로", async () => {
     const branchId = await branch("판 지점", {
       name: "판 이름",
       latin: "EDITION",
@@ -292,6 +292,10 @@ describe("판본에 얼린다", () => {
       { sourceEditionId: editionId, label: "복사본" },
     );
     expect(await storedAcademy(made.edition.edition.editionId)).toEqual({
+      name: "다른 이름",
+      latin: "EDITION",
+    });
+    expect(await storedAcademy(editionId)).toEqual({
       name: "판 이름",
       latin: "EDITION",
     });

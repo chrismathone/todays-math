@@ -62,7 +62,7 @@ academy?: { name: string; latin: string | null }   // textbookConfigSchema 의 �
 | 새 교재(설정을 화면이 보냄) | `server/books.ts` `createBook` | 화면이 보낸 `academy` 는 버리고 지점에서 다시 적는다 |
 | 교환 꾸러미 가져오기 | `server/imports.ts` | 꾸러미의 `academy` 는 해시 검증에만 쓰고, 저장할 설정은 가져오는 사람의 지점에서 다시 적는다(이제 그 학원이 찍는 책이다) |
 | 설정 · 목차 저장 | `server/editions.ts` `saveStructure` | 저장된 `academy` 를 지킨다 — 화면이 보낸 값은 무시(초안도 처음 만든 때의 이름 그대로) |
-| 새 판 · 복사본 | `server/books.ts` `createEdition` | 원본 판본의 설정을 그대로 옮긴다 → 이름도 원본 것 (**원장님께 여쭐 것 ①**) |
+| 새 판 · 복사본 | `server/books.ts` `createEdition` | 원본 판본의 설정을 옮기되 학원 이름은 지금 지점 값으로 다시 얼린다(원장님 2026-12-21 — §8 ①) · 원본 판본은 그대로 |
 | 강의 QR 블록 갱신 | `server/quickCreate.ts` (같은 트랜잭션의 `UPDATE … "config"`) | 설정을 펼쳐 쓰므로 이름이 따라간다 |
 
 지점에서 고르는 규칙(`branchTextbookAcademy`):
@@ -130,11 +130,13 @@ UPDATE "branch" SET "textbook_academy_name" = '인재원 수학', "textbook_acad
 | `src/__tests__/components/BranchTextbookCover.test.tsx` | 탭 화면 — 셈 빨강 · 저장 막음(글은 그대로) · 대문자 안내 · 영문 비움 안내 · 충돌 |
 | 기존 시험 | `textbookV15Editorial` · `textbookBankActivityScaffolds` · `textbookBindingSpread` · `branchOwnerMenus` · `PrintCheck` · `PrintCheckTriage` · `devLauncherRegistry` · 교재 만들기 화면 시험 |
 
-## 8. 원장님께 여쭐 것
+## 8. 원장님 결정(2026-12-21)
 
-1. **새 판 · 복사본의 이름** — 지금은 원본 판본의 이름을 그대로 옮긴다(«만든 교재는 그대로»). 이름을 바꾼 뒤 옛 교재의 새 판을 만들면 옛 이름이 찍힌다. 새 판은 지금 지점 이름으로 바꿀지.
-2. **20자를 넘는 지점 이름** — 값을 안 적은 지점은 지점 이름을 쓰는데, 지점 이름은 100자까지다. 지금은 앞 20자만 쓴다.
-3. **«지점 없는 계정»의 기본 이름** — 최고관리자처럼 지점이 없는 계정은 기본 이름(침산과 같은 글)을 쓴다. 그대로 둘지.
+1. **새 판 · 복사본의 이름 → 지금 지점 이름으로.** 새 판 · 복사본도 «이 뒤에 만드는 교재»다 — `createEdition` 이 `withActorAcademy` 로 다시 얼린다(가져오기와 같은 규칙). 원본 판본은 그대로다.
+2. **20자를 넘는 지점 이름 → 그대로.** 값을 안 적은 지점은 지점 이름 앞 20자 · 영문 없음.
+3. **«지점 없는 계정»의 기본 이름 → 그대로.** 최고관리자처럼 지점이 없는 계정은 기본 이름(침산과 같은 글)을 쓴다.
+
+배포: 원장님 승인 — DB(`20261221120000_branch_textbook_academy`) 먼저 적용 · 확인 → 코드와 시안 두 장을 한 번에 푸시 → Vercel 확인.
 
 ## 9. 결과(2026-12-21)
 
