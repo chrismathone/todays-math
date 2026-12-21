@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교재 책등 · 제본소용 표지 펼침 — Wire 5안 (2026-12-21)</title>
+<style>
+@font-face{font-family:"PretendardMock";src:url("../../../public/fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900}
+/* 값은 지금 작업실 것 — src/app/globals.css :root(기준색 #3b82f6) · AutoCreatePanel.module.css(단계 칩 · 아래 고정 바) · 앞 시안 textbook-detail-edit-wire-b2-20261210.html */
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3b82f6; --accent-hover:#2563eb;
+  --bg:#f4f6fa; --surface:#fff; --nav:#14243d; --soft:#eff6ff; --line:#bfdbfe; --wash:#f5f9ff;
+  --neutral:#edf0f6; --track:#dde3ec; --control:#b8c4d6;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df; --danger:#b42318; --danger-bg:#fff0ee;
+  --on-nav-muted:#bdcbe3;
+  --tb:#086c61; --tb-soft:#edf5f0;
+  /* 지금 표지 색 — src/lib/textbook/render/editorialCss.ts:66 (사용자 지면 색을 따르지 않는다) */
+  --cv:#073f3b; --cv-lime:#d6ed75; --cv-ink:#f7f5e9; --cv-soft:#dceac0; --cv-rule:#5b8066; --brick:#8a3b12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe3ea;color:var(--ink);font:14px/1.55 "PretendardMock","Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+.doc{padding:32px 40px 80px;width:1440px}
+.doc>h1{font-size:24px;margin:0 0 6px}
+.doc>p{margin:4px 0;color:var(--muted);max-width:1340px}
+.doc>p b{color:var(--ink)}
+.card{background:#fff;border:1px solid var(--track);border-radius:12px;padding:16px 18px;min-width:0}
+.card h2{font-size:18px;margin:0 0 10px}
+.card h3{font-size:15px;margin:0 0 8px}
+.card p{margin:4px 0}
+.card ol,.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+table.plain{border-collapse:collapse;width:100%;font-size:13px}
+table.plain th,table.plain td{border-bottom:1px solid var(--track);padding:6px 8px;text-align:left;vertical-align:top}
+table.plain th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px}
+table.plain td.num,table.plain th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-size:12px;background:var(--neutral);border-radius:4px;padding:0 4px;word-break:break-all}
+.muted{color:var(--muted)} .small{font-size:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:20px 0;width:1360px}
+.full{width:1360px;margin:0 0 20px}
+.formula{font-size:16px;font-weight:700;background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.formula small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.recmark{display:inline-flex;align-items:center;border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;background:var(--accent);color:#fff;margin-left:6px;white-space:nowrap}
+tr.rec td{background:var(--wash)}
+
+/* 안 한 벌 */
+.opt{width:1360px;margin:36px 0 0;padding-top:20px;border-top:2px solid #c6cedb}
+.opthead{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.opthead .tag{background:var(--nav);color:#fff;border-radius:8px;padding:2px 12px;font-weight:700;font-size:15px}
+.opthead h2{font-size:20px;margin:0}
+.opthead .extag{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--control);border-radius:6px;padding:1px 8px;background:#fff}
+.optsum{margin:0 0 8px;color:var(--muted);max-width:1340px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.pc>div{background:#fff;border:1px solid var(--track);border-radius:10px;padding:8px 12px;font-size:13px}
+.pc b{display:inline-block;margin-right:6px}
+.pc .good{color:var(--done)} .pc .bad{color:var(--danger)}
+.cap{font-size:13px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.cap span{font-weight:500;color:var(--muted)}
+.row1{display:grid;grid-template-columns:920px minmax(0,1fr);gap:20px;align-items:start}
+.rcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:20px;align-items:start;margin-top:20px}
+
+/* 작업실 틀 — 앞 시안과 같다 */
+.app{display:flex;width:920px;height:600px;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px #172b4d29;background:var(--bg);position:relative}
+.side{width:212px;flex:none;background:var(--nav);color:#fff;padding:14px 12px;display:flex;flex-direction:column;gap:1px}
+.side .brand{display:flex;align-items:center;justify-content:space-between;border:1px solid #2b3d5c;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700;font-size:15px}
+.side .brand small{color:var(--on-nav-muted);font-weight:500;font-size:12px}
+.side .m{display:flex;align-items:center;gap:10px;min-height:30px;padding:0 12px;border-radius:8px;color:var(--on-nav-muted);font-size:13.5px;white-space:nowrap}
+.side .m::before{content:"";width:15px;height:15px;border:1.6px solid currentColor;border-radius:4px;opacity:.7;flex:none}
+.side .m.on{background:#24375a;color:#fff;font-weight:600}
+.side hr{border:0;border-top:1px solid #2b3d5c;margin:7px 4px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.content{flex:1;min-height:0;padding:16px 20px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+
+/* 조작 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--control);background:#fff;color:var(--ink);font:inherit;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.focus{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.btn .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:700;padding:0 5px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.input{min-height:44px;border:1px solid var(--control);border-radius:8px;display:flex;align-items:center;padding:0 12px;background:#fff;white-space:nowrap;overflow:hidden}
+.input.sel::after{content:"▾";margin-left:auto;color:var(--muted);font-size:12px;padding-left:8px}
+.input.ro{background:var(--neutral);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:8px;overflow:hidden;flex:none}
+.seg span{white-space:nowrap;min-height:42px;display:flex;align-items:center;padding:0 14px;border-right:1px solid var(--control);font-weight:600;font-size:13px;background:#fff}
+.seg.sm span{min-height:34px;padding:0 10px;font-size:12.5px}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--soft);color:var(--accent)}
+.seg span small{font-weight:500;color:var(--muted);margin-left:5px;font-size:11.5px}
+.seg span.on small{color:var(--accent)}
+/* 켜고 끄기(토글) — 줄 전체가 누르는 자리, 44px */
+.swrow{display:flex;align-items:center;gap:12px;min-height:44px}
+.swrow b{font-weight:700}
+.sw{display:inline-block;vertical-align:middle;width:40px;height:24px;border-radius:12px;background:var(--control);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #172b4d40}
+.sw.on{background:var(--accent)}
+.sw.on::after{left:19px}
+.sw.on.ok{background:var(--accent)}
+.newtag{display:inline-flex;align-items:center;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;color:var(--accent);border:1px dashed var(--accent);background:#fff;white-space:nowrap;margin-left:6px;vertical-align:middle}
+.flag{display:inline-flex;align-items:center;border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+.flag.done{background:var(--done-bg);color:var(--done)}
+.warnline{display:flex;gap:8px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border:1px solid #f0d9a8;border-radius:8px;padding:8px 12px;font-size:13px}
+
+/* 흐름 머리 · 단계 칩 */
+.flowtop{display:flex;align-items:center;gap:14px}
+.flowtop .back{color:var(--accent);font-weight:600;font-size:14px;display:inline-flex;align-items:center;min-height:36px;white-space:nowrap}
+.flowtop h1{font-size:21px;margin:0;white-space:nowrap}
+.flowtop .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.sb1{display:flex;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.sb1 li{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--track);border-radius:8px;background:#fff;white-space:nowrap}
+.sb1 li b{font-weight:700}
+.sb1 li.cur{border-color:var(--accent);background:var(--soft);color:var(--ink);font-weight:700}
+.sb1 li.done{color:var(--done);border-color:#b9dcc8;background:var(--done-bg)}
+.sb1 .arrow{align-self:center;color:var(--control);font-size:12px;white-space:nowrap}
+.sb1 .arrow em{font-style:normal;color:var(--muted);font-weight:600;border:1px dashed var(--control);border-radius:6px;padding:1px 6px;margin:0 2px}
+.lockband{flex:none;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:13px}
+
+/* 고치는 구획 한 줄 · 판 */
+.cur-line{display:flex;align-items:center;gap:10px;min-height:52px;border:1px solid var(--track);border-radius:10px;padding:0 8px 0 14px;background:#fff;flex:none}
+.cur-line .k{font-size:12px;color:var(--muted);font-weight:600;flex:none}
+.cur-line b{font-size:15px;white-space:nowrap}
+.cur-line .unit{color:var(--muted);font-weight:600;white-space:nowrap;font-size:13px}
+.cur-line .pos{color:var(--muted);font-size:12px;white-space:nowrap}
+.cur-line .end{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.pane{background:#fff;border:1px solid var(--track);border-radius:12px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative}
+.pane>h2{font-size:15px;margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pane>h2 .end{margin-left:auto;display:flex;gap:6px;align-items:center}
+.blk{border:1px solid var(--track);border-radius:10px;background:#fff;flex:none}
+.blk>.bh{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 12px;min-height:44px}
+.blk>.bh .t{font-weight:600;white-space:nowrap}
+.blk>.bh .s{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bigstrip{display:flex;gap:12px;overflow:hidden;padding:12px;background:var(--neutral);border-radius:10px;flex:1;min-height:0;align-items:flex-start}
+.paper{width:150px;height:212px;background:#fff;box-shadow:0 2px 10px #172b4d24;padding:12px;display:flex;flex-direction:column;gap:6px;flex:none}
+.paper i{display:block;height:4px;background:var(--track);border-radius:2px}
+.paper i.h{height:9px;background:var(--tb);width:66%}
+.paper i.b{height:34px;background:var(--tb-soft)}
+.paper i.s{width:58%}
+.field{display:flex;flex-direction:column;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 아래 고정 바 */
+.bar{flex:none;background:#fff;border-top:1px solid var(--track);box-shadow:0 -4px 16px #172b4d0d;display:flex;align-items:center;gap:12px;padding:10px 20px;min-height:66px}
+.bar .sum{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sum strong{font-size:14.5px}
+.bar .sum span{color:var(--muted);font-size:13px}
+.bar .note{color:var(--muted);font-size:12px;max-width:220px;line-height:1.45}
+.bar .end{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+
+/* 창 */
+.scrim{position:absolute;inset:0;background:#14243d73;display:flex;align-items:flex-start;justify-content:center;padding-top:36px;z-index:4}
+.scrim.top{padding-top:6px}
+.dlg{width:560px;background:#fff;border-radius:14px;box-shadow:0 20px 48px #0f1b3044;display:flex;flex-direction:column;overflow:hidden}
+.dlg>.dh{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 20px;border-bottom:1px solid var(--track)}
+.dlg>.dh h3{margin:0;font-size:17px;white-space:nowrap}
+.dlg>.dh .end{margin-left:auto;display:flex;gap:6px}
+.dlg>.db{padding:12px 20px;display:flex;flex-direction:column;gap:8px}
+.dlg>.df{border-top:1px solid var(--track);padding:10px 14px 10px 20px;display:flex;gap:8px;align-items:center}
+.dlg>.df .end{margin-left:auto;display:flex;gap:8px}
+fieldset.grp{border:1px solid var(--line);border-radius:10px;padding:6px 14px 12px;margin:0;display:flex;flex-direction:column;gap:6px;background:#fff}
+fieldset.grp legend{font-size:13px;font-weight:700;padding:0 6px}
+.fieldrow{display:flex;align-items:center;gap:12px}
+.fieldrow .k{font-size:12px;color:var(--muted);font-weight:600;width:56px;flex:none}
+.calc{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.calc .cr{display:grid;grid-template-columns:110px 84px 1fr;gap:10px;align-items:baseline;font-size:13px}
+.calc .cr b{font-size:15px;font-variant-numeric:tabular-nums}
+.calc .cr i{font-style:normal;color:var(--muted);font-size:12px}
+.radio{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--track);border-radius:8px;padding:0 12px}
+.radio::before{content:"";width:16px;height:16px;border-radius:50%;border:1.8px solid var(--control);flex:none;background:#fff}
+.radio.on{border-color:var(--line);background:var(--wash)}
+.radio.on::before{border-color:var(--accent);box-shadow:inset 0 0 0 3.5px #fff;background:var(--accent)}
+.radio .muted{font-size:12.5px}
+.chk{display:inline-flex;align-items:center;gap:7px;min-height:36px;font-size:13px;font-weight:600;white-space:nowrap}
+.chk::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--accent);color:#fff;font-size:11px;flex:none}
+.sub{border-left:3px solid var(--line);margin-left:8px;padding:2px 0 2px 14px;display:flex;flex-direction:column;gap:6px}
+
+/* 책 옆모습(B) */
+.books{display:flex;gap:22px;align-items:flex-end;padding:8px 12px;background:var(--neutral);border-radius:8px}
+.books .bkc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:78px}
+.books .bk{height:58px;background:var(--cv);border-radius:2px;box-shadow:inset -2px 0 0 #ffffff26}
+.books .bk.unk{background:repeating-linear-gradient(135deg,#fff 0 4px,#e6ebf2 4px 8px);border:1.5px dashed var(--control)}
+.books .bkc b{font-size:12.5px;white-space:nowrap}
+.books .bkc span{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* 2단계 카드판(C) */
+.c2{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:12px;flex:1;min-height:0}
+.board{display:flex;gap:10px;flex-wrap:wrap;align-content:flex-start}
+.bc{width:112px;flex:none;border:1px solid var(--track);border-radius:10px;background:#fff;padding:7px;display:flex;flex-direction:column;gap:5px}
+.bc.wide{width:156px;border-color:var(--line);box-shadow:0 0 0 3px var(--wash)}
+.bc .mini{height:66px;border-radius:4px;background:var(--neutral);display:flex;gap:4px;padding:5px;justify-content:center;align-items:center}
+.bc .mini .pp{width:36px;height:52px;background:#fff;border-radius:2px;box-shadow:0 1px 2px #172b4d26;padding:4px;display:flex;flex-direction:column;gap:3px}
+.bc .mini .pp i{display:block;height:2px;background:var(--track);border-radius:1px}
+.bc .mini .pp i.h{height:5px;background:var(--tb);width:70%}
+.bc .mini .pp i.bx{height:12px;background:var(--tb-soft)}
+.bc .nm{font-size:12px;font-weight:600;line-height:1.35;display:flex;justify-content:space-between;gap:4px}
+.bc .nm span{color:var(--muted);font-weight:500}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+
+/* 제본소 파일 표(E) */
+table.bt{border-collapse:collapse;width:100%;font-size:13px}
+table.bt th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:4px 8px;border-bottom:1px solid var(--track)}
+table.bt td{padding:5px 8px;border-bottom:1px solid var(--track);vertical-align:middle;white-space:nowrap}
+table.bt td.num{font-variant-numeric:tabular-nums}
+table.bt td b{font-size:15px;font-variant-numeric:tabular-nums}
+
+/* 나오는 파일 */
+.files{display:flex;flex-direction:column;gap:2px}
+.fg{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 2px}
+.fg:first-child{margin-top:0}
+.file{display:flex;gap:10px;align-items:center;min-height:38px;padding:3px 0;border-bottom:1px solid var(--neutral)}
+.file b{display:block;font-size:13px}
+.file span{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ico{flex:none;position:relative;display:block;border:1.6px solid var(--muted);background:#fff}
+.ico.a4{width:18px;height:25px;border-radius:2px 6px 2px 2px}
+.ico.a4.cover{background:var(--cv);border-color:var(--cv)}
+.ico.spread{width:40px;height:25px;border-radius:2px;background:var(--cv);border-color:var(--cv)}
+.ico.spread::after{content:"";position:absolute;left:17px;top:0;bottom:0;width:3px;background:var(--cv-lime)}
+.ico.zip{width:22px;height:25px;border-radius:2px;background:repeating-linear-gradient(180deg,var(--muted) 0 2px,#fff 2px 5px) 8px 0/3px 12px no-repeat,#fff}
+.ico.txt{width:18px;height:25px;border-radius:2px;background:repeating-linear-gradient(180deg,#fff 0 4px,var(--track) 4px 5.5px)}
+.ico.mixed{width:40px;height:25px;border:0;background:none;display:flex;gap:3px}
+.ico.mixed::before{content:"";width:22px;height:25px;background:var(--cv);border-radius:2px}
+.ico.mixed::after{content:"";width:15px;height:25px;background:#fff;border:1.6px solid var(--muted);border-radius:2px}
+.inside{margin:0 0 0 32px;padding:4px 0 6px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--neutral)}
+
+/* 표지 펼침 그림 */
+.sprw{display:flex;flex-direction:column;gap:2px}
+.dimtop{position:relative;height:30px}
+.dimtop span{position:absolute;top:6px;height:22px;border-left:1px solid var(--accent);border-right:1px solid var(--accent);display:flex;justify-content:center;font-size:11.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+.dimtop span::after{content:"";position:absolute;left:0;right:0;bottom:5px;border-top:1px solid var(--accent)}
+.dimtop span.sp em{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-style:normal;background:#fff;padding:0 4px;white-space:nowrap}
+.sprrow{display:flex;align-items:stretch;gap:6px}
+.spr{position:relative;background:var(--cv);flex:none;overflow:hidden}
+.pnl{position:absolute}
+.scl{overflow:hidden;position:relative}
+.scl-in{transform-origin:0 0;width:max-content}
+.trim{position:absolute;border:1px dashed #ffffffd0;pointer-events:none}
+.fold{position:absolute;top:0;bottom:0;border-left:1px dotted #e9f5b8;display:block}
+.anno{position:absolute;transform:translate(-50%,-50%);background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.dimright{width:34px;position:relative;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent)}
+.dimright::before{content:"";position:absolute;left:8px;top:0;bottom:0;border-left:1px solid var(--accent)}
+.dimright span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:600;color:var(--accent);writing-mode:vertical-rl}
+.dimbot{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:12px;background:var(--cv);position:relative}
+.legend i.lt::after{content:"";position:absolute;inset:3px 0 auto;border-top:1px dashed #fff}
+.legend i.lf::after{content:"";position:absolute;left:10px;top:0;bottom:0;border-left:1px dotted #e9f5b8}
+.legend i.lb{background:var(--cv);box-shadow:inset 0 0 0 3px #0b5a54}
+
+/* 표지 · 책등 바탕(1mm = 4px 으로 그리고 줄여 보인다) */
+.cv{width:840px;height:1188px;background:var(--cv);color:var(--cv-ink);display:flex;flex-direction:column;padding:68px 72px 76px;font-family:inherit}
+.cv p{margin:0}
+.cv-top{display:flex;justify-content:space-between;border-top:1.4px solid #cce984;padding-top:20px;font-size:12.7px;letter-spacing:2.5px}
+.cv-art{flex:1;margin:28px -8px 24px;border:3px dashed var(--cv-rule);border-radius:24px;display:flex;align-items:center;justify-content:center;color:#9fbaaa;font-size:30px}
+.cv-eq{display:flex;align-items:center;gap:20px;font-size:15.5px;color:var(--cv-soft)}
+.cv-eq i{flex:1;height:1px;background:var(--cv-rule)}
+.cv-bot{display:flex;justify-content:space-between;border-bottom:1px solid #9fbaaa;padding:20px 0;font-size:12px;margin-top:8px}
+.spb{height:1188px;background:var(--cv);position:relative;overflow:hidden}
+.sc{display:flex;flex-direction:column;align-items:center;height:100%}
+.sc>i{display:block;flex:none}
+.sc>i.grow{flex:1}
+.sband{align-self:stretch;display:flex;align-items:center;justify-content:center;flex:none}
+.vt{writing-mode:vertical-rl;text-orientation:sideways;white-space:nowrap;line-height:1.15;display:block}
+.vt.up{text-orientation:upright;letter-spacing:.04em}
+.tbox{border:2px solid var(--cv-lime);padding:6px 2px;display:block}
+.safe{position:absolute;top:0;bottom:0;border-left:2px dotted #d6ed7599;display:block}
+
+/* 책등 셋 */
+.trio{display:flex;gap:16px;align-items:flex-start}
+.trio .tc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:74px}
+.trio .tsp{box-shadow:0 2px 8px #172b4d33}
+.trio .tc b{font-size:12.5px;margin-top:4px;white-space:nowrap}
+.trio .tc span{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.notes h4{font-size:13px;margin:12px 0 4px}
+.notes h4:first-child{margin-top:0}
+.notes ol,.notes ul{font-size:13px}
+.notes p{font-size:13px}
+/* 책등 크게 — 눕혀 본 모습(1mm = 4px) */
+.flatcard{margin-top:20px}
+.flat{display:flex;flex-direction:column;gap:10px}
+.flat .fr{display:flex;align-items:center;gap:12px}
+.flat .fl{width:110px;flex:none}
+.flat .fl b{display:block;font-size:13px}
+.flat .fl span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.flat .fs{position:relative;overflow:hidden;box-shadow:0 1px 4px #172b4d33;flex:none}
+.flat .ends{display:flex;justify-content:space-between;margin-left:122px;width:1188px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>교재 책등 · 제본소용 표지 펼침 — Wire 5안</h1>
+<p>원장님 요청(2026-12-21): 무선 제본을 맡길 때 넘기는 표지 PDF 에 <b>책등</b>이 있어야 한다 · 책등은 <b>토글로 켜고 끈다</b> · 종이는 <b>80g 기본, 100g 까지</b> · 두께는 <b>공식으로 대략</b>.</p>
+<p>이번 차례는 짜임(Wire)만이다. 다섯 안은 «토글을 어디에 두나 · 파일을 어떻게 나누나 · 책등에 무엇을 어떤 차례로 넣나 · 쪽수가 다른 세 벌의 두께를 어떻게 보이나»가 서로 다르다. 책등 배치와 파일 나눔은 안끼리 바꿔 끼울 수 있다 — «자리는 E, 책등은 A»처럼 고르셔도 된다.</p>
+<p>색 · 부품은 지금 작업실 값(남색 옆 메뉴 #14243D · 바탕 #F4F6FA · 흰 작업 면 · 실행 단추 #3B82F6 · 조작 44px · 모서리 8px · 글자 14px). 표지 색은 지금 표지 그대로(#073F3B · 연두 #D6ED75). 파란 점선 테의 «새로» 표지는 이번에 새로 생기는 칸을 가리키는 시안 표시다.</p>
+<p><b>예시</b> — 교재 이름 «중2 부등식과 연립방정식» · 학원 이름 «○○ 수학» · 권 코드 «M2-1·B» · 쪽수(학생용 212쪽 · 정답과 해설 48쪽)는 모두 지어낸 값이다.</p>
+
+<div class="grid2">
+  <div class="card">
+    <h2>원장님께 여쭐 것</h2>
+    <ol>
+      <li><b>어느 안으로 갈까요?</b> 추천은 <b>E안</b>(발행 뒤 «제본소 파일» 창) — 까닭은 아래 «다섯 안 한눈에» 표 밑에.</li>
+      <li><b>종이 단계</b> — 80g · 100g 둘로 둘까요, 90g 을 넣어 셋으로 둘까요? 시안은 둘로 그렸다.</li>
+      <li><b>거래 제본소의 사양표</b>가 있나요? 종이 한 장 두께 · 책등 여유 · 재단 여백(3mm 가 맞는지) · 파일을 한 파일로 받는지 따로 받는지. 있으면 공식의 값을 그 표로 바꿉니다.</li>
+      <li><b>표지 종이</b>(예: 250g 아트 · 스노우, 코팅 여부) — 공식의 «표지 여유 0.5mm»가 여기서 정해집니다.</li>
+      <li><b>세 벌을 다 제본하나요?</b> 정답과 해설은 대략 48쪽 · 책등 3mm 안팎이라 무선 제본이 어려울 수 있습니다(중철 · 학생용 뒤에 합본 등).</li>
+      <li><b>책등 글자 방향</b> — 눕힌 글(고개를 오른쪽으로 기울여 위 → 아래로 읽음, A · C · D · E) / 세운 글(한 글자씩 세움, B).</li>
+      <li><b>뒷표지</b> — 지금은 없습니다. 색만 · 학원 이름과 권 코드 · 다른 글 가운데 무엇을 넣을까요? 시안은 학원 이름 · 교재 이름 · 권 코드만 그렸다.</li>
+      <li><b>얇은 책</b> — «책등이 5mm 보다 얇으면 글자를 넣지 않는다»로 둘까요?</li>
+      <li><b>(이번 범위 밖)</b> 본문 PDF 에도 재단 여백 3mm 를 둘까요? 지금 본문은 A4 에 딱 맞아, 바탕색이 쪽 끝까지 가는 단원 도입 쪽은 재단 때 가장자리에 흰 줄이 남을 수 있습니다.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>책등 두께 — 대략 공식</h2>
+    <div class="formula">책등(mm) ≈ ⌈본문 쪽수 ÷ 2⌉ × 종이 한 장 두께 + 0.5mm
+      <small>한 장에 앞뒤 두 쪽 · 본문 쪽수는 표지를 뺀 쪽 · 0.5mm 는 표지 두 겹과 풀 자리의 여유</small></div>
+    <table class="plain">
+      <thead><tr><th>종이(모조지 기준)</th><th class="num">한 장 두께(대략)</th><th class="num">200쪽 · 100장</th><th class="num">300쪽 · 150장</th><th class="num">책등 5mm 가 되는 쪽수</th></tr></thead>
+      <tbody>
+        <tr><td><b>80g</b> · 기본</td><td class="num">0.10mm</td><td class="num"><b>10.5mm</b></td><td class="num"><b>15.5mm</b></td><td class="num">약 90쪽</td></tr>
+        <tr><td>90g · 넣을지 여쭘</td><td class="num">0.11mm</td><td class="num">11.5mm</td><td class="num">17.0mm</td><td class="num">약 82쪽</td></tr>
+        <tr><td><b>100g</b></td><td class="num">0.12mm</td><td class="num"><b>12.5mm</b></td><td class="num"><b>18.5mm</b></td><td class="num">약 76쪽</td></tr>
+      </tbody>
+    </table>
+    <ul style="margin-top:10px;font-size:13px">
+      <li>한 장 두께는 인쇄 쪽에서 흔히 쓰는 어림값이다. 같은 평량도 종이 종류(백색 모조 · 미색 모조 · 아트)마다 두께가 다르다 — 정확한 값은 제본소나 제지사의 두께표(㎛)로.</li>
+      <li>화면에는 «약 11.1mm»처럼 소수 한 자리로 적고 «대략»임을 한 줄로 밝힌다.</li>
+      <li>얇은 책: 5mm 보다 얇으면 책등에 글자를 넣지 않는다(안마다 처리가 다르다). 3mm 안팎보다 얇으면 무선 제본을 받지 않는 제본소도 있다 — 거래처 기준을 여쭐 것.</li>
+      <li>책등 글자는 접는 선에서 1mm 이상 안쪽에 둔다 — 접는 자리가 책마다 조금씩 밀린다(아래 그림의 가는 점선).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card full">
+  <h2>지금 코드는 — 근거 <code>파일:줄</code></h2>
+  <table class="plain">
+    <tbody>
+      <tr><th style="width:170px">판형</th><td>A4 210 × 297mm 하나뿐. 계약 <code>paper: z.literal("A4")</code>(src/contracts/textbookExchange.contract.ts:214) · <code>@page{size:A4;margin:0}</code>(src/lib/textbook/render/html.ts:117) · 쪽 <code>.tb-paper</code> 210 × 297mm(html.ts:119) · PDF <code>format: "A4"</code>(src/lib/textbook/render/server.ts:593-596). <b>재단 여백(도련)은 없다.</b></td></tr>
+      <tr><th>앞표지</th><td>한 쪽. <code>renderCoverHtml</code>(src/lib/textbook/render/blocks/front.ts:101-131) — 학원 이름 · 제목 · 권 코드 · «N학년 · N학기 · N권» · 교사용이면 «교사용»(front.ts:120-125). 학원 이름은 고정 글자(front.ts:130). 색 #073F3B 고정(src/lib/textbook/render/editorialCss.ts:66) — 사용자 지면 색(src/lib/textbook/render/theme.ts)은 표지에 안 닿는다. 정답과 해설은 따로 표지(src/lib/textbook/render/solutions.ts:506-527).</td></tr>
+      <tr><th>표지 포함 / 별도</th><td>설정 <code>coverMode: "included" | "separate"</code>(textbookExchange.contract.ts:218) · «교재 설정» 창의 «표지» 칸(src/components/textbook/parts.tsx:3180-3188). 포함이면 학생용 PDF 의 첫 쪽(src/lib/textbook/layout/paginate.ts:264-277).</td></tr>
+      <tr><th>뒷표지 · 책등 · 표지 펼침</th><td><b>없다</b> — <code>spine · 책등 · 뒷표지 · back-cover</code> 를 src 의 ts · tsx · css 에서 찾으면 0건.</td></tr>
+      <tr><th>세 벌</th><td>발행 계약 2 에서 학생용 · 교사용 · 정답과 해설 PDF 가 <b>따로 셋</b>(src/lib/textbook/publish/finalize.ts:254-264) — 스위치 <code>TEXTBOOK_THREE_EDITIONS</code>(src/lib/textbook/publish/deps.server.ts:83). 교사용은 학생용 배치 그대로라 쪽수가 같다. 그 밖에 «펼침면 PDF»(본문 두 쪽을 나란히 — <code>createTextbookSpreadPdf</code>, server.ts:1349)가 있는데 이것은 <b>표지 펼침이 아니다</b>.</td></tr>
+      <tr><th>쪽수를 아는 때</th><td>2단계 «대략 N쪽»(구성마다 잰 평균, src/lib/textbook/quickCreateEstimate.ts:5-12 · :104 · src/components/textbook/QuickCreateReview.tsx:505) → 3단계는 고른 구획만 «이 구획만 · N쪽»(parts.tsx:2308) → <b>정확한 값은 PDF 를 만든 뒤</b> 판마다 <code>page_count</code>(finalize.ts:359-371). 정답과 해설은 미리 세는 값이 없다.</td></tr>
+      <tr><th>화면</th><td>3단계 «더 보기» = 검수 · 교재 설정 · 내보내기(src/components/textbook/TextbookStudioView.tsx:2348-2353) · «PDF 만들기»(TextbookStudioView.tsx:2577) · 발행 뒤 내려받기 줄(TextbookStudioView.tsx:2583-2602).</td></tr>
+      <tr><th>본문 쪽 끝까지 색</th><td>단원 도입 쪽 바탕 #F2F6EF 가 쪽 전체에 칠해진다(editorialCss.ts:86). 재단 여백이 없어 제본소 재단 때 흰 줄이 남을 수 있다 — 이번 범위 밖, 여쭐 것 9.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card full">
+  <h2>다섯 안 한눈에</h2>
+  <table class="plain">
+    <thead><tr><th style="width:46px">안</th><th style="width:190px">토글 자리</th><th style="width:220px">나오는 파일</th><th style="width:220px">책등 위 차례(위 → 아래)</th><th style="width:190px">세 벌의 두께</th><th>장점</th><th>단점</th></tr></thead>
+    <tbody>
+      <tr><td><b>A</b></td><td>3단계 «더 보기 › 교재 설정» 창</td><td>판마다 본문 PDF + 표지 펼침 PDF(셋 × 둘)</td><td>학원 이름 · 제목 · 학년 학기 권 · 교사용은 아래 벽돌색 띠</td><td>PDF 뒤 내려받기 줄의 표</td><td>이미 있는 «표지 포함 / 별도» 바로 아래 — 화면이 늘지 않는다</td><td>정할 때 보이는 값은 어림뿐 · 발행 뒤 종이를 바꾸려면 새 초안</td></tr>
+      <tr><td><b>B</b></td><td>«PDF 만들기»를 누르면 뜨는 확인 창</td><td>인쇄용 PDF 셋(지금과 같음) + 판마다 «제본소 묶음»(본문 · 표지 펼침 · 사양 메모)</td><td>세운 글 — 학기 권 · 제목 · 교사용 상자 · 학원 이름</td><td>창 안 책 옆모습 셋(폭이 두께)</td><td>만들 때마다 «출력용 / 제본용»을 한 번에 정한다 · 사양 메모가 같이 간다</td><td>PDF 를 만들 때마다 창이 하나 는다 · 해설은 PDF 뒤에야 안다</td></tr>
+      <tr><td><b>C</b></td><td>2단계 «구성 확인»의 «책 모양» 칸 — 표지 카드가 펼침으로</td><td>판마다 한 파일(1쪽 표지 펼침 + 본문)</td><td>권 번호 띠 · 제목 · 학원 이름</td><td>2단계에 학생용 어림 하나 · 나머지는 PDF 뒤</td><td>쪽수를 정하는 자리에서 두께를 같이 본다</td><td>어림이 PDF 뒤 값과 어긋날 수 있다 · 한 파일에 쪽 크기 둘 — 받지 않는 제본소가 있다</td></tr>
+      <tr><td><b>D</b></td><td>3단계 «표지» 구획을 고치는 자리</td><td>표지 펼침 PDF 하나(세 판 한 쪽씩) + 본문 PDF 셋</td><td>판 색 띠에 권 코드 · 제목 · 학원 이름</td><td>지면 판의 판 탭 셋 — 고르면 펼침 폭이 바뀜</td><td>표지를 보면서 켠다 · 세 판을 그림으로 견준다</td><td>«표지» 구획에 새 편집 자리가 든다 · 어림 값</td></tr>
+      <tr class="rec"><td><b>E</b><span class="recmark">추천</span></td><td>발행 뒤 «제본소 파일» 창(내려받기 줄 옆)</td><td>판마다 «제본소 묶음» — 발행한 본문에서 표지 쪽만 빼고, 표지 펼침을 새로</td><td>제목(교사용은 «· 교사용») · 권 코드</td><td>창의 표 한 장 — 실제 쪽 · 장 · 두께, 판마다 켜고 끄기</td><td>실제 쪽수라 «대략»은 종이 두께뿐 · 종이를 바꿔 다시 만들어도 새 판본이 필요 없다</td><td>한 번 더 누르는 창 · 발행 뒤에 표지를 다시 그리는 길을 새로 놓아야 한다</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:10px"><b>E 를 추천하는 까닭</b> — ① 두께는 최종 쪽수에 달려 있는데 정확한 쪽수는 PDF 를 만든 뒤에만 안다(finalize.ts:359-371). E 만 실제 쪽수로 셈하고, 남는 «대략»은 종이 한 장 두께 하나다. ② 발행하면 원고가 잠긴다 — E 는 다시 조판하지 않으므로 제본소 답을 듣고 종이를 바꾸거나 책등을 꺼도 새 초안이 필요 없다. ③ 세 벌이 한 표에 있어 얇은 정답과 해설만 끄기 쉽다. 책등 배치는 E 의 최소안 대신 A 의 배치(학원 이름 · 제목 · 학년 학기 권 · 교사용 띠)를 끼워도 된다.</p>
+</div>
+
+<!-- ================= A ================= -->
+<section class="opt" id="optA">
+  <div class="opthead"><span class="tag">A안</span><h2>«교재 설정» 창에 책등 칸</h2><span class="extag">예시 자료 · 지어낸 이름</span></div>
+  <p class="optsum">3단계 «더 보기 › 교재 설정» 창의 «표지 · 첫 인쇄 쪽» 아래에 «제본소용 표지» 칸을 더한다. 켜 두면 «PDF 만들기» 때 판마다 표지 펼침 PDF 가 같이 나온다.</p>
+  <div class="pc"><div><b class="good">장점</b>표지에 관한 설정이 한 자리에 모인다 · 새 화면 · 새 단추 없음 · 한 번 켜면 그 교재의 모든 PDF 에 적용.</div><div><b class="bad">단점</b>설정할 때는 2단계 어림(대략 210쪽)만 보인다 · 정답과 해설 두께는 PDF 뒤에야 안다 · 발행 뒤 종이를 바꾸려면 새 초안.</div></div>
+  <div class="row1">
+    <div><p class="cap">화면 <span>— 3단계 세부 편집 › 더 보기 › 교재 설정</span></p><div data-slot="A-app"></div></div>
+    <div class="rcol">
+      <div class="card"><h3>나오는 파일 — 판마다 둘</h3><div data-slot="A-files"></div></div>
+      <div class="card"><h3>세 벌의 두께</h3><p class="small">창에는 학생용 · 교사용 어림만. PDF 를 만든 뒤 내려받기 줄의 표가 판마다 실제 값을 보인다.</p><div data-slot="A-three"></div></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>제본소에 넘길 표지 펼침 — 학생용 · 80g · 본문 212쪽</h3><div data-slot="A-spread"></div></div>
+    <div class="card"><h3>책등 셋 — 세워 본 모습</h3><div data-slot="A-trio"></div></div>
+    <div class="card notes">
+      <h4>책등 위 차례(위 → 아래)</h4>
+      <ol><li>학원 이름 — 작게, 연두</li><li>제목 — 가장 크게</li><li>학년 · 학기 · 권</li><li>교사용만 — 아래 40mm 벽돌색 띠(#8A3B12 — 교사용 지면의 답 색)에 «교사용»</li></ol>
+      <h4>글자 방향</h4>
+      <p>눕힌 글. 책을 꽂으면 고개를 오른쪽으로 기울여 위에서 아래로 읽는다.</p>
+      <h4>얇은 책</h4>
+      <p>5mm 보다 얇으면 글자를 자동으로 빼고 표지 색만 둔다. 창의 계산 줄과 내려받기 표에 «글자 없음».</p>
+      <h4>본문 PDF</h4>
+      <p>책등을 켜면 본문 PDF 에서 앞표지 쪽을 뺀다(표지는 펼침 쪽에). 끄면 지금과 같다. 표지를 «별도»로 둔 교재도 켜면 표지 펼침을 만든다.</p>
+      <h4>뒷표지</h4>
+      <p>지금 없다 — 시안은 학원 이름 · 교재 이름 · 권 코드 · 판만(여쭐 것 7).</p>
+    </div>
+  </div>
+  <div class="card flatcard"><h3>책등 크게 — 눕혀 본 모습 <span class="muted small">(왼쪽이 책의 위 · 1mm = 4px, 실제 크기쯤 · 가는 점선은 접는 선에서 1mm 안쪽)</span></h3><div data-slot="A-flat"></div></div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="opt" id="optB">
+  <div class="opthead"><span class="tag">B안</span><h2>«PDF 만들기» 확인 창에서 정한다</h2><span class="extag">예시 자료 · 지어낸 이름</span></div>
+  <p class="optsum">아래 바의 «PDF 만들기»를 누르면 창이 한 번 뜬다. «인쇄용 PDF 만» / «인쇄용 + 제본소 묶음» 가운데 고르고, 제본소 묶음이면 책등 · 종이 · 넣을 판을 정한다.</p>
+  <div class="pc"><div><b class="good">장점</b>PDF 를 만드는 그 순간에 «무엇에 쓸 파일인가»를 정한다 · 인쇄용 PDF 는 지금 그대로 · 묶음 안 사양 메모(쪽수 · 종이 · 책등 mm)를 제본소에 같이 넘긴다.</div><div><b class="bad">단점</b>PDF 를 만들 때마다 창 하나를 지나야 한다 · 정답과 해설 두께는 PDF 뒤에야 안다 · 고른 값은 발행으로 잠긴다.</div></div>
+  <div class="row1">
+    <div><p class="cap">화면 <span>— 3단계 아래 바 «PDF 만들기»를 누른 뒤</span></p><div data-slot="B-app"></div></div>
+    <div class="rcol">
+      <div class="card"><h3>나오는 파일 — 인쇄용 셋 + 제본소 묶음 셋</h3><div data-slot="B-files"></div></div>
+      <div class="card"><h3>세 벌의 두께</h3><p class="small">창 안의 책 옆모습 셋 — 폭이 두께에 비례한다. 아직 모르는 정답과 해설은 빗금 점선. 묶음의 사양 메모에는 PDF 뒤 실제 값이 적힌다.</p></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>제본소에 넘길 표지 펼침 — 학생용 · 80g · 본문 212쪽</h3><div data-slot="B-spread"></div></div>
+    <div class="card"><h3>책등 셋 — 세워 본 모습</h3><div data-slot="B-trio"></div></div>
+    <div class="card notes">
+      <h4>책등 위 차례(위 → 아래)</h4>
+      <ol><li>학기 · 권 — 작게, 연두</li><li>제목 — 세운 글, 가장 크게</li><li>교사용만 — 제목 아래 연두 테 상자 «교사용»</li><li>맨 아래 학원 이름</li></ol>
+      <h4>글자 방향</h4>
+      <p>세운 글 — 한 글자씩 세워 쓴다. 고개를 기울이지 않고 읽지만, 같은 두께에서 글자 한 자가 차지하는 길이가 커져 긴 제목은 자리가 모자랄 수 있다.</p>
+      <h4>얇은 책</h4>
+      <p>창에서 «5mm 보다 얇은 판의 책등»을 고른다 — 글자 없이 색만 / 권 번호만.</p>
+      <h4>사양 메모</h4>
+      <p>묶음마다 글 파일 하나: 판 · 본문 쪽수 · 장수 · 종이 · 책등 mm · 펼침 크기 · 재단 여백.</p>
+    </div>
+  </div>
+  <div class="card flatcard"><h3>책등 크게 — 눕혀 본 모습 <span class="muted small">(왼쪽이 책의 위 · 1mm = 4px, 실제 크기쯤 · 가는 점선은 접는 선에서 1mm 안쪽)</span></h3><div data-slot="B-flat"></div><p class="small muted" style="margin:8px 0 0">세운 글이라 눕힌 그림에서는 글자가 옆으로 누워 보인다 — 책장에 꽂은 모습은 위의 «세워 본 모습».</p></div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="opt" id="optC">
+  <div class="opthead"><span class="tag">C안</span><h2>2단계 «구성 확인»에 «책 모양» 칸</h2><span class="extag">예시 자료 · 지어낸 이름</span></div>
+  <p class="optsum">구성을 켜고 끄며 쪽수를 정하는 2단계에서 책등을 켠다. 켜면 구성 판의 «표지» 카드가 뒷표지 · 책등 · 앞표지 펼침으로 바뀌고, 오른쪽 칸에 어림 두께가 바로 바뀐다.</p>
+  <div class="pc"><div><b class="good">장점</b>쪽수를 정하는 자리에서 두께가 같이 움직인다 — «구성 하나를 빼면 책등이 얼마나 얇아지나»를 바로 본다 · 표지 카드 하나로 결과 모양을 미리 본다.</div><div><b class="bad">단점</b>2단계 값은 구성마다 잰 평균으로 어림한 것이라 PDF 뒤 값과 몇 쪽 어긋날 수 있다 · 판마다 한 파일(쪽 크기 둘)을 받지 않는 제본소가 있다.</div></div>
+  <div class="row1">
+    <div><p class="cap">화면 <span>— 2단계 구성 확인(책등 켬)</span></p><div data-slot="C-app"></div></div>
+    <div class="rcol">
+      <div class="card"><h3>나오는 파일 — 판마다 한 파일</h3><div data-slot="C-files"></div></div>
+      <div class="card"><h3>세 벌의 두께</h3><p class="small">2단계에는 학생용 어림 하나(교사용은 같은 쪽수라 같은 값). 정답과 해설은 PDF 뒤 내려받기 줄에서 «2.9mm · 글자 없음»처럼 판마다 적는다.</p></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>제본소에 넘길 표지 펼침 — 학생용 · 80g · 본문 212쪽</h3><div data-slot="C-spread"></div></div>
+    <div class="card"><h3>책등 셋 — 세워 본 모습</h3><div data-slot="C-trio"></div></div>
+    <div class="card notes">
+      <h4>책등 위 차례(위 → 아래)</h4>
+      <ol><li>위 28mm 연두 띠에 권 번호(가로 숫자) · «권»</li><li>제목</li><li>교사용만 — 제목 아래 «교사용»</li><li>맨 아래 학원 이름</li></ol>
+      <h4>까닭</h4>
+      <p>권이 여럿인 교재를 꽂았을 때 번호 띠로 차례가 한눈에 보인다.</p>
+      <h4>얇은 책</h4>
+      <p>제목 · 학원 이름 · 번호를 빼고 연두 띠만 남긴다.</p>
+      <h4>한 파일</h4>
+      <p>1쪽은 표지 펼침(437.1 × 303mm), 2쪽부터 본문(A4). 한 파일 안에 쪽 크기가 둘이라, 거래처가 받는지 먼저 여쭐 것(여쭐 것 3).</p>
+    </div>
+  </div>
+  <div class="card flatcard"><h3>책등 크게 — 눕혀 본 모습 <span class="muted small">(왼쪽이 책의 위 · 1mm = 4px, 실제 크기쯤 · 가는 점선은 접는 선에서 1mm 안쪽)</span></h3><div data-slot="C-flat"></div></div>
+</section>
+
+<!-- ================= D ================= -->
+<section class="opt" id="optD">
+  <div class="opthead"><span class="tag">D안</span><h2>3단계 «표지» 구획에서 표지 펼침을 보며 켠다</h2><span class="extag">예시 자료 · 지어낸 이름</span></div>
+  <p class="optsum">세부 편집의 «고치는 구획»에서 앞붙이 «표지»를 고르면, 왼쪽 원고 판에 표지 글 · 뒷표지 글 · 책등 칸이, 오른쪽 지면 판에 표지 펼침 그림이 선다. 판 탭(학생용 · 교사용 · 정답과 해설)을 바꾸면 책등 폭이 바뀐다.</p>
+  <div class="pc"><div><b class="good">장점</b>표지 · 뒷표지 · 책등을 한 그림으로 보며 고친다 · 세 판의 두께 차이를 그림으로 견준다 · 지금 «고치는 구획» 틀을 그대로 쓴다.</div><div><b class="bad">단점</b>지금 «표지» 구획에는 고칠 원고가 없다 — 새 편집 자리를 짓는 일이 가장 크다 · 값은 어림 · 해설은 PDF 뒤.</div></div>
+  <div class="row1">
+    <div><p class="cap">화면 <span>— 3단계 세부 편집 › 고치는 구획 «표지»</span></p><div data-slot="D-app"></div></div>
+    <div class="rcol">
+      <div class="card"><h3>나오는 파일 — 표지 펼침 하나 + 본문 셋</h3><div data-slot="D-files"></div></div>
+      <div class="card"><h3>세 벌의 두께</h3><p class="small">지면 판 위의 판 탭 셋에 두께가 적혀 있고, 고르면 펼침 그림의 책등 폭과 띠 색이 바뀐다. 해설 탭은 PDF 전에는 «PDF 뒤».</p></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>제본소에 넘길 표지 펼침 — 학생용 · 80g · 본문 212쪽</h3><div data-slot="D-spread"></div></div>
+    <div class="card"><h3>책등 셋 — 세워 본 모습</h3><div data-slot="D-trio"></div></div>
+    <div class="card notes">
+      <h4>책등 위 차례(위 → 아래)</h4>
+      <ol><li>위 40mm 판 색 띠 — 학생용 연두에 권 코드 · 교사용 벽돌색에 «교사용 권 코드» · 정답과 해설 옅은 초록</li><li>제목</li><li>맨 아래 학원 이름</li></ol>
+      <h4>까닭</h4>
+      <p>띠 색으로 세 벌을 책장에서 가른다. 교사용 벽돌색은 교사용 지면의 답 색(#8A3B12)과 같다.</p>
+      <h4>얇은 책</h4>
+      <p>띠 색만 남기고 글자를 뺀다 — 해설도 색으로는 가려진다.</p>
+      <h4>파일</h4>
+      <p>표지 펼침 PDF 하나에 세 판이 한 쪽씩(쪽마다 폭이 다르다). 본문 PDF 셋은 표지 쪽을 뺀다.</p>
+    </div>
+  </div>
+  <div class="card flatcard"><h3>책등 크게 — 눕혀 본 모습 <span class="muted small">(왼쪽이 책의 위 · 1mm = 4px, 실제 크기쯤 · 가는 점선은 접는 선에서 1mm 안쪽)</span></h3><div data-slot="D-flat"></div></div>
+</section>
+
+<!-- ================= E ================= -->
+<section class="opt" id="optE">
+  <div class="opthead"><span class="tag">E안</span><h2>발행 뒤 «제본소 파일» 창 <span class="recmark">추천</span></h2><span class="extag">예시 자료 · 지어낸 이름</span></div>
+  <p class="optsum">PDF 를 만든(발행한) 뒤 내려받기 줄 옆 «제본소 파일»을 누르면 창이 뜬다. 판마다 실제 쪽수 · 장수 · 두께가 한 표에 있고, 판마다 책등을 켜고 끄고 종이를 고른다. «표지 펼침 만들기»는 발행한 본문에서 표지 쪽만 빼고 표지 펼침을 새로 그린다 — 다시 조판하지 않는다.</p>
+  <div class="pc"><div><b class="good">장점</b>실제 쪽수로 센다 — «대략»은 종이 한 장 두께뿐 · 제본소 답을 듣고 종이를 바꿔 다시 만들어도 새 초안 · 새 판본이 필요 없다 · 세 벌이 한 표 — 얇은 해설만 끄기 쉽다.</div><div><b class="bad">단점</b>PDF 와 별도로 한 번 더 누른다 · 발행 뒤에 표지를 다시 그리는 길(조판기 호출)을 새로 놓아야 한다 · 창 안의 펼침 그림은 작다.</div></div>
+  <div class="row1">
+    <div><p class="cap">화면 <span>— 발행한 교재 › 내려받기 줄 › 제본소 파일</span></p><div data-slot="E-app"></div></div>
+    <div class="rcol">
+      <div class="card"><h3>나오는 파일 — 판마다 묶음 하나</h3><div data-slot="E-files"></div></div>
+      <div class="card"><h3>세 벌의 두께</h3><p class="small">창의 표 한 장. 판 · 실제 본문 쪽수 · 장수 · 책등 켜고 끄기 · 종이 · 두께. 얇은 판은 «글자 없음», 3mm 안팎이면 제본소 확인 알림 한 줄.</p></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="card"><h3>제본소에 넘길 표지 펼침 — 학생용 · 80g · 본문 212쪽</h3><div data-slot="E-spread"></div></div>
+    <div class="card"><h3>책등 셋 — 세워 본 모습</h3><div data-slot="E-trio"></div></div>
+    <div class="card notes">
+      <h4>책등 위 차례(위 → 아래)</h4>
+      <ol><li>제목 — 교사용은 «· 교사용»을 이어 쓴다</li><li>맨 아래 권 코드</li></ol>
+      <p class="muted">학원 이름은 앞표지 · 뒷표지에만. A 의 배치로 바꿔 끼울 수 있다.</p>
+      <h4>까닭</h4>
+      <p>글자가 적어 같은 두께에서 제목이 가장 크다.</p>
+      <h4>얇은 책</h4>
+      <p>글자를 빼고 색만. 3mm 안팎이면 표 아래 «무선 제본이 되는지 제본소에 확인하세요» 한 줄.</p>
+      <h4>본문 PDF</h4>
+      <p>발행한 PDF 에서 앞표지 쪽만 뺀다 — 지면은 한 글자도 바뀌지 않는다(지금 «펼침면 PDF»를 만드는 방식, server.ts:1349 과 같은 PDF 다루기).</p>
+    </div>
+  </div>
+  <div class="card flatcard"><h3>책등 크게 — 눕혀 본 모습 <span class="muted small">(왼쪽이 책의 위 · 1mm = 4px, 실제 크기쯤 · 가는 점선은 접는 선에서 1mm 안쪽)</span></h3><div data-slot="E-flat"></div></div>
+</section>
+</div>
+
+<script>
+/* ---------- 예시 값(지어낸 것) ---------- */
+const BOOK = "중2 부등식과 연립방정식";
+const CODE = "M2-1·B";
+const SUBL = "2학년 · 1학기 · 2권";
+const BRAND = "○○ 수학";
+const BRAND_EN = "○○ MATHEMATICS";
+const ED = {student:"학생용", teacher:"교사용", answers:"정답과 해설"};
+const C = {bg:"#073f3b", lime:"#d6ed75", ink:"#f7f5e9", soft:"#dceac0", brick:"#8a3b12"};
+/* 공식: ⌈쪽 ÷ 2⌉ × 한 장 두께 + 0.5mm */
+const spineMm = (pages, t) => Math.round((Math.ceil(pages / 2) * t + 0.5) * 10) / 10;
+const S_STU = spineMm(212, 0.10);   // 11.1
+const S_ANS = spineMm(48, 0.10);    // 2.9
+const S_EST = spineMm(210, 0.10);   // 11.0 (2단계 어림)
+const f1 = v => v.toFixed(1);
+
+/* ---------- 작업실 틀 ---------- */
+const SIDE = `<nav class="side"><div class="brand">오늘의 수학<small>바꾸기</small></div>
+<div class="m">오늘의 작업</div><div class="m">시험지 만들기</div><div class="m">문제 추출</div><div class="m">기출분석</div><div class="m">시험지 · 내보내기</div><div class="m">내 시험지</div>
+<hr><div class="m">연산대장</div><div class="m">기출 대비 연습</div><div class="m on">교재 제작</div><div class="m">수업 · 학생 관리</div><div class="m">오늘 개념</div><div class="m">개념 백지</div><div class="m">오늘의 기억 · SRS</div><div class="m">지식 작업실</div></nav>`;
+const app = (content, bar = "", overlay = "") => `<div class="app">${SIDE}<div class="main"><div class="content">${content}</div>${bar}</div>${overlay}</div>`;
+const steps = c => {
+  const L = ["범위와 구성", "구성 확인", "세부 편집"];
+  const li = i => `<li class="${i + 1 < c ? "done" : i + 1 === c ? "cur" : ""}"><b>${i + 1 < c ? "✓" : i + 1}</b>${L[i]}</li>`;
+  return `<ol class="sb1">${li(0)}${li(1)}<span class="arrow">${c === 2 ? "→ <em>초안 담기</em> →" : ""}</span>${li(2)}</ol>`;
+};
+const flowtop = (c, extra = "") => `<div class="flowtop"><span class="back">← 교재 목록</span><h1>교재 만들기</h1><div class="end">${extra}</div></div>${steps(c)}`;
+const tools3 = (moreOn = false) => `<span class="btn">책 전체 보기</span><span class="btn${moreOn ? " focus" : ""}">더 보기 <span class="cnt">3</span> ▾</span>`;
+const paper = () => `<div class="paper"><i class="h"></i><i></i><i class="s"></i><i class="b"></i><i></i><i></i><i class="s"></i><i class="b"></i><i></i></div>`;
+const body3 = () => `<div class="cur-line"><span class="k">고치는 구획</span><b>개념 대화</b><span class="unit">2. 부등식 · 일차부등식의 뜻</span><span class="pos">4 / 15</span><div class="end"><span class="btn sm">구획 고르기</span></div></div>
+<div class="cols"><section class="pane"><h2>원고</h2>
+<div class="blk"><div class="bh"><span class="t">대사 1</span><span class="s">선생님 — 오늘은 부등호가 들어간 식을 볼 거야.</span></div></div>
+<div class="blk"><div class="bh"><span class="t">대사 2</span><span class="s">학생 — 등식이랑 무엇이 달라요?</span></div></div>
+<div class="blk"><div class="bh"><span class="t">판서</span><span class="s">a &lt; b 이면 a + c &lt; b + c</span></div></div>
+</section><section class="pane"><h2>지면 <span class="muted small">이 구획만 · 3쪽</span></h2><div class="bigstrip">${paper()}${paper()}</div></section></div>`;
+const bar3 = () => `<div class="bar"><div class="sum"><strong>${BOOK}</strong> <span>· 초안 · 15구획 · 24문제</span></div><div class="end"><span class="note">PDF가 완성되면 이 판본이 발행되어 원고가 잠깁니다.</span><span class="btn pri">PDF 만들기</span></div></div>`;
+
+/* ---------- 표지 · 책등 바탕(1mm = 4px) ---------- */
+function frontBase(ed) {
+  const ans = ed === "answers";
+  return `<div class="cv"><div class="cv-top"><span>${BRAND_EN}</span><span style="color:${C.lime}">중등수학</span></div>
+<div style="margin-top:96px"><p style="font-size:23px;color:${C.lime};margin:0 0 20px">${BRAND}</p>
+<h1 style="font-size:${ans ? 64 : 56}px;line-height:1.15;margin:0;color:${C.ink};letter-spacing:-1.5px;font-weight:700">${ans ? "정답과 해설" : BOOK}</h1>
+<div style="font-size:${ans ? 34 : 64}px;font-weight:700;color:${C.lime};margin-top:32px;line-height:1.2">${ans ? BOOK : CODE}</div>
+<p style="font-size:14px;color:${C.soft};margin-top:28px">${SUBL}</p>
+${ed === "teacher" ? `<p style="font-size:24px;font-weight:700;color:${C.lime};margin-top:6px">교사용</p>` : ""}</div>
+<div class="cv-art">표지 그림</div>
+<div class="cv-eq"><span>개념 · 유형 · 설명</span><i></i><span>${CODE}</span></div>
+<div class="cv-bot"><span>개념을 읽고, 풀이를 설명하다</span><b>○○</b></div></div>`;
+}
+function backBase(ed) {
+  return `<div class="cv"><div class="cv-top"><span>${BRAND_EN}</span><span></span></div><div style="flex:1"></div>
+<div style="border-top:1px solid #5b8066;padding-top:24px"><p style="font-size:23px;color:${C.lime};margin:0 0 10px;font-weight:700">${BRAND}</p>
+<p style="font-size:15px;color:${C.soft}">${BOOK} · ${CODE}</p><p style="font-size:15px;color:${C.soft};margin-top:4px">${SUBL} · ${ED[ed]}</p></div></div>`;
+}
+function spineBase(S, ed, L, close = false) {
+  const w = S * 4, thin = S < 5;
+  const ts = Math.min(S * 0.5, 8) * 4, ss = Math.min(S * 0.3, 3.6) * 4;
+  const v = (t, size, color, wt = 700, up = false) => `<span class="vt${up ? " up" : ""}" style="font-size:${size.toFixed(1)}px;color:${color};font-weight:${wt}">${t}</span>`;
+  const title = ed === "answers" ? `${BOOK} 정답과 해설` : BOOK;
+  const gap = h => `<i style="height:${h}px"></i>`, grow = `<i class="grow"></i>`;
+  let inner = "";
+  if (L === "A") {
+    inner = thin ? "" : `<div class="sc" style="padding:60px 0">${v(BRAND, ss, C.lime)}${gap(40)}${v(title, ts, C.ink)}${gap(28)}${v(SUBL, ss, C.soft, 500)}${grow}${ed === "teacher" ? `<div class="sband" style="height:160px;background:${C.brick};margin-bottom:-60px">${v("교사용", ss * 1.15, "#fff")}</div>` : ""}</div>`;
+  } else if (L === "B") {
+    inner = thin ? "" : `<div class="sc" style="padding:56px 0">${v("1학기·2권", ss, C.lime, 700, true)}${gap(44)}${v(title, ts, C.ink, 700, true)}${ed === "teacher" ? `${gap(24)}<span class="tbox">${v("교사용", ss, C.lime, 700, true)}</span>` : ""}${grow}${v("○○수학", ss, C.soft, 600, true)}</div>`;
+  } else if (L === "C") {
+    inner = `<div class="sc" style="padding:0 0 60px"><div class="sband" style="height:112px;background:${C.lime};flex-direction:column;gap:2px">${thin ? "" : `<b style="font-size:${(S * 0.55 * 4).toFixed(1)}px;color:${C.bg};line-height:1">2</b><span style="font-size:${(ss * 0.8).toFixed(1)}px;color:${C.bg};font-weight:700">권</span>`}</div>${thin ? "" : `${gap(36)}${v(title, ts, C.ink)}${ed === "teacher" ? `${gap(20)}${v("교사용", ss, C.lime)}` : ""}${grow}${v(BRAND, ss, C.soft, 600)}`}</div>`;
+  } else if (L === "D") {
+    const band = {student: [C.lime, C.bg, CODE], teacher: [C.brick, "#fff", `교사용 ${CODE}`], answers: [C.soft, C.bg, CODE]}[ed];
+    inner = `<div class="sc" style="padding:0 0 60px"><div class="sband" style="height:160px;background:${band[0]}">${thin ? "" : v(band[2], ss * 1.1, band[1], 800)}</div>${thin ? "" : `${gap(36)}${v(title, ts, C.ink)}${grow}${v(BRAND, ss, C.soft, 600)}`}</div>`;
+  } else {
+    inner = thin ? "" : `<div class="sc" style="padding:60px 0">${v(title + (ed === "teacher" ? " · 교사용" : ""), ts, C.ink)}${grow}${v(CODE, ss, C.soft, 600)}</div>`;
+  }
+  const safe = close && !thin ? `<i class="safe" style="left:4px"></i><i class="safe" style="right:4px"></i>` : "";
+  return `<div class="spb" style="width:${w.toFixed(1)}px">${inner}${safe}</div>`;
+}
+const scaled = (html, wmm, hmm, k) => `<div class="scl" style="width:${(wmm * k).toFixed(2)}px;height:${(hmm * k).toFixed(2)}px"><div class="scl-in" style="transform:scale(${k / 4})">${html}</div></div>`;
+
+/* ---------- 표지 펼침(뒷표지 | 책등 | 앞표지 + 재단 여백 3mm) ---------- */
+function spread({S, k, ed = "student", L, dims = true, note = true}) {
+  const W = (426 + S) * k, H = 303 * k, px = mm => (mm * k).toFixed(2) + "px";
+  const body = `<div class="spr" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px">
+<div class="pnl" style="left:${px(3)};top:${px(3)}">${scaled(backBase(ed), 210, 297, k)}</div>
+<div class="pnl" style="left:${px(213)};top:${px(3)}">${scaled(spineBase(S, ed, L), S, 297, k)}</div>
+<div class="pnl" style="left:${px(213 + S)};top:${px(3)}">${scaled(frontBase(ed), 210, 297, k)}</div>
+<div class="trim" style="left:${px(3)};top:${px(3)};width:${px(420 + S)};height:${px(297)}"></div>
+<i class="fold" style="left:${px(213)};top:${px(3)};bottom:${px(3)}"></i><i class="fold" style="left:${px(213 + S)};top:${px(3)};bottom:${px(3)}"></i>
+${note ? `<span class="anno" style="left:${px(108)};top:${px(120)}">뒷표지 — 지금 없음 · 새로</span>` : ""}</div>`;
+  if (!dims) return body;
+  return `<div class="sprw"><div class="dimtop" style="width:${W.toFixed(1)}px">
+<span style="left:${px(3)};width:${px(210)}">뒷표지 210</span>
+<span class="sp" style="left:${px(213)};width:${px(S)}"><em>책등 ${f1(S)}</em></span>
+<span style="left:${px(213 + S)};width:${px(210)}">앞표지 210</span></div>
+<div class="sprrow">${body}<div class="dimright"><span>297 + 3 + 3</span></div></div>
+<div class="dimbot">펼침 전체 ${f1(426 + S)} × 303mm(재단 여백 포함) · 재단 뒤 ${f1(420 + S)} × 297mm · 단위 mm</div>
+<div class="legend"><span><i class="lt"></i>재단선(잘리는 자리)</span><span><i class="lf"></i>접는 선(책등 양쪽)</span><span><i class="lb"></i>바깥 3mm 재단 여백 — 색 · 그림을 여기까지 칠한다</span></div></div>`;
+}
+function trio(L, k = 1.8, s = [S_STU, S_STU, S_ANS]) {
+  return `<div class="trio">${["student", "teacher", "answers"].map((ed, i) => `<div class="tc"><div class="tsp">${scaled(spineBase(s[i], ed, L, true), s[i], 297, k)}</div><b>${ED[ed]}</b><span>${f1(s[i])}mm</span>${s[i] < 5 ? `<span class="flag">글자 없음</span>` : `<span>${ed === "answers" ? "" : "212쪽"}</span>`}</div>`).join("")}</div>
+<p class="small muted" style="margin-top:8px;max-width:260px">80g · 학생용 · 교사용 본문 212쪽, 정답과 해설 48쪽. 가는 점선은 접는 선에서 1mm 안쪽.</p>`;
+}
+function flat(L, s = [S_STU, S_STU, S_ANS]) {
+  return `<div class="flat"><div class="ends"><span>← 위(머리)</span><span>아래(꼬리) →</span></div>${["student", "teacher", "answers"].map((ed, i) => `<div class="fr"><div class="fl"><b>${ED[ed]}</b><span>${f1(s[i])}mm${s[i] < 5 ? " · 글자 없음" : ""}</span></div><div class="fs" style="width:1188px;height:${(s[i] * 4).toFixed(1)}px"><div style="transform:translateY(${(s[i] * 4).toFixed(1)}px) rotate(-90deg);transform-origin:0 0;width:max-content">${spineBase(s[i], ed, L, true)}</div></div></div>`).join("")}</div>`;
+}
+const file = (ico, name, spec) => `<div class="file"><i class="ico ${ico}"></i><div><b>${name}</b><span>${spec}</span></div></div>`;
+const sw = (on = true) => `<span class="sw${on ? " on" : ""}" role="switch" aria-checked="${on}"></span>`;
+const paperSeg = (sel = 80, sm = false) => `<div class="seg${sm ? " sm" : ""}"><span class="${sel === 80 ? "on" : ""}">80g<small>기본</small></span><span class="${sel === 100 ? "on" : ""}">100g</span></div>`;
+
+/* ================= A ================= */
+const dlgA = `<div class="scrim"><div class="dlg" style="width:540px">
+<div class="dh"><h3>교재 설정</h3><div class="end"><span class="btn sm">취소</span><span class="btn sm pri">저장</span></div></div>
+<div class="db">
+<p class="muted small" style="margin:0">제목 · 권 코드 · 목표 쪽수 · 영상 · 학생 글 해설 — 지금 칸 그대로(시안에서 줄임)</p>
+<div class="two"><div class="field"><div class="lbl">표지</div><div class="input sel">교재에 포함</div></div><div class="field"><div class="lbl">첫 인쇄 쪽</div><div class="input">1</div></div></div>
+<fieldset class="grp"><legend>제본소용 표지<span class="newtag">새로</span></legend>
+<div class="swrow">${sw(true)}<div><b>책등 넣기</b><div class="muted small">뒷표지 · 책등 · 앞표지를 한 장으로 만듭니다. 재단 여백 3mm.</div></div></div>
+<div class="fieldrow"><span class="k">종이</span>${paperSeg(80)}</div>
+<div class="calc"><div class="cr"><span>학생용 · 교사용</span><b>약 ${f1(S_EST)}mm</b><i>대략 210쪽 · 105장</i></div>
+<div class="cr"><span>정답과 해설</span><b class="muted" style="font-size:13px">PDF 뒤</b><i>미리 세는 값이 없습니다</i></div>
+<p class="muted small" style="margin:4px 0 0">책등 ≈ 장수 × 0.10mm + 0.5mm. 대략 값입니다 — PDF를 만든 뒤 실제 쪽수로 다시 셉니다. 5mm보다 얇으면 책등에 글자를 넣지 않습니다.</p></div>
+</fieldset></div></div></div>`;
+document.querySelector('[data-slot="A-app"]').innerHTML = app(flowtop(3, tools3(true)) + body3(), bar3(), dlgA);
+document.querySelector('[data-slot="A-files"]').innerHTML = `<div class="files">
+<div class="fg">학생용</div>${file("a4", "학생용 PDF", `A4 · 본문 212쪽 · 앞표지 쪽 뺌`)}${file("spread", "학생용 표지 펼침 PDF", `${f1(426 + S_STU)} × 303mm · 1쪽 · 책등 ${f1(S_STU)}mm`)}
+<div class="fg">교사용</div>${file("a4", "교사용 PDF", `A4 · 본문 212쪽 · 앞표지 쪽 뺌`)}${file("spread", "교사용 표지 펼침 PDF", `${f1(426 + S_STU)} × 303mm · 책등에 «교사용» 띠`)}
+<div class="fg">정답과 해설</div>${file("a4", "정답과 해설 PDF", `A4 · 본문 48쪽 · 앞표지 쪽 뺌`)}${file("spread", "정답과 해설 표지 펼침 PDF", `${f1(426 + S_ANS)} × 303mm · 책등 ${f1(S_ANS)}mm · 글자 없음`)}
+</div><p class="small muted" style="margin-top:6px">책등을 끄면 지금과 같다 — 판마다 PDF 하나, 앞표지는 첫 쪽.</p>`;
+document.querySelector('[data-slot="A-three"]').innerHTML = `<table class="plain"><thead><tr><th>판</th><th class="num">본문</th><th class="num">장</th><th class="num">책등</th></tr></thead><tbody>
+<tr><td>학생용</td><td class="num">212쪽</td><td class="num">106</td><td class="num"><b>${f1(S_STU)}mm</b></td></tr>
+<tr><td>교사용</td><td class="num">212쪽</td><td class="num">106</td><td class="num"><b>${f1(S_STU)}mm</b></td></tr>
+<tr><td>정답과 해설</td><td class="num">48쪽</td><td class="num">24</td><td class="num"><b>${f1(S_ANS)}mm</b> <span class="flag">글자 없음</span></td></tr></tbody></table>`;
+document.querySelector('[data-slot="A-spread"]').innerHTML = spread({S: S_STU, k: 1.3, L: "A"});
+document.querySelector('[data-slot="A-trio"]').innerHTML = trio("A");
+document.querySelector('[data-slot="A-flat"]').innerHTML = flat("A");
+
+/* ================= B ================= */
+const bookCol = (label, mm, unk = false) => `<div class="bkc"><span class="chk">${label}</span><div class="bk${unk ? " unk" : ""}" style="width:${unk ? 14 : (mm * 4).toFixed(1)}px"></div><span>${unk ? "PDF 뒤" : `대략 ${f1(mm)}mm`}</span></div>`;
+const dlgB = `<div class="scrim top"><div class="dlg" style="width:580px">
+<div class="dh"><h3>PDF 만들기</h3><div class="end"><span class="btn sm">취소</span></div></div>
+<div class="db">
+<div class="radio"><div><b>인쇄용 PDF</b> <span class="muted">— 학생용 · 교사용 · 정답과 해설(지금과 같음)</span></div></div>
+<div class="radio on"><div><b>인쇄용 PDF + 제본소 묶음</b><span class="newtag">새로</span></div></div>
+<div class="sub">
+<div class="swrow">${sw(true)}<div><b>책등 넣기</b> <span class="muted small">뒷표지 · 책등 · 앞표지 한 장 · 재단 여백 3mm</span></div></div>
+<div class="fieldrow"><span class="k">종이</span>${paperSeg(80, true)}<span class="muted small">책등 ≈ 장수 × 0.10mm + 0.5mm(대략)</span></div>
+<div class="books">${bookCol("학생용", S_EST)}${bookCol("교사용", S_EST)}${bookCol("정답과 해설", 0, true)}</div>
+<div class="fieldrow"><span class="k" style="width:auto">5mm보다 얇은 판의 책등</span><div class="input sel" style="min-height:38px;min-width:170px">글자 없이 색만</div></div>
+</div>
+<div class="warnline">PDF가 완성되면 이 판본이 발행되어 원고가 잠깁니다. 종이와 책등도 함께 잠깁니다.</div>
+</div>
+<div class="df"><span class="muted small">학생용 · 교사용 두께는 2단계 어림(대략 210쪽)입니다.</span><div class="end"><span class="btn pri">PDF 만들기</span></div></div>
+</div></div>`;
+document.querySelector('[data-slot="B-app"]').innerHTML = app(flowtop(3, tools3()) + body3(), bar3(), dlgB);
+document.querySelector('[data-slot="B-files"]').innerHTML = `<div class="files">
+<div class="fg">인쇄용 PDF — 지금과 같음</div>${file("a4 cover", "학생용 · 교사용 · 정답과 해설 PDF", "A4 · 앞표지가 첫 쪽")}
+<div class="fg">제본소 묶음 — 판마다 하나(셋)</div>${file("zip", "학생용 제본소 묶음", "아래 세 파일을 한 번에 내려받기")}
+<div class="inside">본문.pdf — A4 · 212쪽 · 앞표지 쪽 뺌<br>표지펼침.pdf — ${f1(426 + S_STU)} × 303mm · 책등 ${f1(S_STU)}mm<br>사양.txt — 판 · 쪽 · 장 · 종이 · 책등 · 재단 여백</div>
+${file("zip", "교사용 제본소 묶음", "같은 세 파일 · 책등에 «교사용»")}
+${file("zip", "정답과 해설 제본소 묶음", `책등 ${f1(S_ANS)}mm · 글자 없이 색만`)}
+</div>`;
+document.querySelector('[data-slot="B-spread"]').innerHTML = spread({S: S_STU, k: 1.3, L: "B"});
+document.querySelector('[data-slot="B-trio"]').innerHTML = trio("B");
+document.querySelector('[data-slot="B-flat"]').innerHTML = flat("B");
+
+/* ================= C ================= */
+const card = (nm, pages, kind = "") => `<div class="bc"><div class="mini"><div class="pp"><i class="h"></i><i></i>${kind === "box" ? `<i class="bx"></i>` : `<i></i><i></i>`}<i></i></div></div><div class="nm">${nm}<span>×${pages}</span></div></div>`;
+const coverCard = `<div class="bc wide"><div class="mini" style="height:66px">${spread({S: S_EST, k: 0.13, L: "C", dims: false, note: false})}</div><div class="nm">표지 · 펼침<span>책등 ${f1(S_EST)}</span></div></div>`;
+const c2body = `<div class="c2"><div><div class="lbl">구성 — 앞에서부터(표지 · 목차는 앞에 고정)</div><div class="board">${coverCard}${card("목차", 1)}${card("학습 안내", 1)}${card("단원 도입", 4, "box")}${card("개념 대화", 56)}${card("개념 정리", 20, "box")}${card("용어 회상", 32)}${card("확인 문제", 70, "box")}${card("개념 백지", 25)}</div></div>
+<aside class="pane"><h2>책 모양<span class="newtag">새로</span></h2>
+<div class="swrow">${sw(true)}<b>책등 넣기</b></div>
+<div><div class="lbl">종이</div>${paperSeg(80, true)}</div>
+<div><div class="lbl">책등(학생용 · 교사용)</div><div class="big">약 ${f1(S_EST)}mm</div><div class="muted small">대략 210쪽 · 105장</div></div>
+<p class="muted small" style="margin:0">구성을 켜고 끄면 같이 다시 셉니다. 정답과 해설은 PDF를 만든 뒤에 셉니다.</p>
+<p class="muted small" style="margin:0">≈ 장수 × 0.10mm + 0.5mm · 대략 값</p></aside></div>`;
+const bar2 = `<div class="bar"><div class="sum"><strong>${BOOK}</strong> <span>· 구성 9가지 · 대략 210쪽 · 책등 약 ${f1(S_EST)}mm</span></div><div class="end"><span class="btn">이전</span><span class="btn pri">초안 담기</span></div></div>`;
+document.querySelector('[data-slot="C-app"]').innerHTML = app(flowtop(2) + c2body, bar2);
+document.querySelector('[data-slot="C-files"]').innerHTML = `<div class="files">
+<div class="fg">책등을 켰을 때 — 판마다 «제본소용 PDF» 하나</div>
+${file("mixed", "학생용 제본소용 PDF", `1쪽 표지 펼침 ${f1(426 + S_STU)} × 303mm · 2~213쪽 본문 A4`)}
+${file("mixed", "교사용 제본소용 PDF", `1쪽 표지 펼침 · 책등에 «교사용»`)}
+${file("mixed", "정답과 해설 제본소용 PDF", `1쪽 표지 펼침 ${f1(426 + S_ANS)} × 303mm · 2~49쪽 본문`)}
+<div class="fg">그대로</div>${file("a4 cover", "인쇄용 PDF 셋", "지금과 같음 — 앞표지가 첫 쪽")}
+</div><p class="small muted" style="margin-top:6px">한 파일 안에 쪽 크기가 둘 — 거래처가 받는지 먼저 여쭐 것.</p>`;
+document.querySelector('[data-slot="C-spread"]').innerHTML = spread({S: S_STU, k: 1.3, L: "C"});
+document.querySelector('[data-slot="C-trio"]').innerHTML = trio("C");
+document.querySelector('[data-slot="C-flat"]').innerHTML = flat("C");
+
+/* ================= D ================= */
+const dBody = `<div class="cur-line"><span class="k">고치는 구획</span><b>표지</b><span class="unit">교재 사용 안내</span><span class="pos">1 / 16</span><div class="end"><span class="btn sm">구획 고르기</span></div></div>
+<div class="cols" style="grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)">
+<section class="pane"><h2>표지 원고<span class="newtag">새로</span></h2>
+<div class="field"><div class="lbl">제목</div><div class="input">${BOOK}</div></div>
+<div class="field"><div class="lbl">뒷표지 글</div><div class="input ro">비우면 학원 이름 · 권 코드만</div></div>
+<fieldset class="grp"><legend>책등 · 대략 210쪽 → 약 ${f1(S_EST)}mm</legend>
+<div class="swrow">${sw(true)}<b>책등 넣기</b></div>
+<div class="fieldrow"><span class="k">종이</span>${paperSeg(80, true)}</div></fieldset>
+</section>
+<section class="pane"><h2>지면 — 표지 펼침</h2>
+<div class="seg sm"><span class="on">학생용<small>${f1(S_EST)}mm</small></span><span>교사용<small>${f1(S_EST)}mm</small></span><span>정답과 해설<small>PDF 뒤</small></span></div>
+<div style="background:var(--neutral);border-radius:10px;padding:10px;display:flex;justify-content:center">${spread({S: S_EST, k: 0.56, L: "D", dims: false, note: false})}</div>
+<p class="muted small" style="margin:0">흰 점선 재단선 · 연두 점선 접는 선 · 판 탭을 바꾸면 책등 폭과 띠 색이 바뀝니다.</p>
+</section></div>`;
+document.querySelector('[data-slot="D-app"]').innerHTML = app(flowtop(3, tools3()) + dBody, bar3());
+document.querySelector('[data-slot="D-files"]').innerHTML = `<div class="files">
+<div class="fg">표지 펼침 — 파일 하나</div>
+${file("spread", "표지 펼침 PDF", "3쪽 — 판마다 한 쪽, 쪽마다 폭이 다르다")}
+<div class="inside">1쪽 학생용 ${f1(426 + S_STU)} × 303mm<br>2쪽 교사용 ${f1(426 + S_STU)} × 303mm<br>3쪽 정답과 해설 ${f1(426 + S_ANS)} × 303mm(글자 없음)</div>
+<div class="fg">본문 — 판마다 하나(셋)</div>
+${file("a4", "학생용 · 교사용 PDF", "A4 · 본문 212쪽씩 · 앞표지 쪽 뺌")}
+${file("a4", "정답과 해설 PDF", "A4 · 본문 48쪽 · 앞표지 쪽 뺌")}
+</div>`;
+document.querySelector('[data-slot="D-spread"]').innerHTML = spread({S: S_STU, k: 1.3, L: "D"});
+document.querySelector('[data-slot="D-trio"]').innerHTML = trio("D");
+document.querySelector('[data-slot="D-flat"]').innerHTML = flat("D");
+
+/* ================= E ================= */
+const eRow = (ed, pages, mm, extra = "") => `<tr><td><b style="font-size:13px">${ED[ed]}</b></td><td class="num">${pages}쪽 · ${Math.ceil(pages / 2)}장</td><td>${sw(true)}</td><td>${paperSeg(80, true)}</td><td class="num"><b>${f1(mm)}mm</b> ${extra}</td></tr>`;
+const dlgE = `<div class="scrim"><div class="dlg" style="width:660px">
+<div class="dh"><h3>제본소 파일</h3><span class="newtag">새로</span><div class="end"><span class="btn sm">닫기</span></div></div>
+<div class="db">
+<p class="small" style="margin:0">발행한 PDF의 실제 쪽수로 셉니다. 본문 PDF에서 앞표지 쪽을 빼고, 표지 펼침(뒷표지 · 책등 · 앞표지, 재단 여백 3mm)을 새로 만듭니다. 다시 조판하지 않습니다.</p>
+<table class="bt"><thead><tr><th>판</th><th>본문</th><th>책등</th><th>종이</th><th>두께</th></tr></thead><tbody>
+${eRow("student", 212, S_STU)}${eRow("teacher", 212, S_STU)}${eRow("answers", 48, S_ANS, `<span class="flag">글자 없음</span>`)}
+</tbody></table>
+<div class="warnline">정답과 해설은 3mm 안팎입니다. 무선 제본이 되는지 제본소에 확인하세요.</div>
+<p class="muted small" style="margin:0">책등 ≈ 장수 × 한 장 두께(80g 0.10mm · 100g 0.12mm) + 0.5mm. 종이 두께는 대략 값입니다. 5mm보다 얇으면 책등에 글자를 넣지 않습니다.</p>
+</div>
+<div class="df"><span class="muted small">판마다 본문 PDF와 표지 펼침 PDF를 묶어 내려받습니다.</span><div class="end"><span class="btn pri">표지 펼침 만들기</span></div></div>
+</div></div>`;
+const eBar = `<div class="bar"><div class="sum"><strong>${BOOK}</strong> <span>· 발행됨</span></div><div class="end"><span class="btn sm">학생용 PDF</span><span class="btn sm">교사용 PDF</span><span class="btn sm">정답과 해설 PDF</span><span class="btn sm focus">제본소 파일</span></div></div>`;
+document.querySelector('[data-slot="E-app"]').innerHTML = app(flowtop(3, tools3()) + `<div class="lockband"><b>발행한 판본입니다.</b> 원고가 잠겨 있습니다.</div>` + body3(), eBar, dlgE);
+document.querySelector('[data-slot="E-files"]').innerHTML = `<div class="files">
+<div class="fg">판마다 «제본소 묶음» 하나 — 고른 판만</div>
+${file("zip", "학생용 제본소 묶음", `책등 ${f1(S_STU)}mm · 80g`)}
+<div class="inside">본문.pdf — 발행한 학생용 PDF에서 앞표지 쪽만 뺀 212쪽(지면 그대로)<br>표지펼침.pdf — ${f1(426 + S_STU)} × 303mm · 재단 여백 3mm</div>
+${file("zip", "교사용 제본소 묶음", `책등 ${f1(S_STU)}mm · 제목 뒤 «교사용»`)}
+${file("zip", "정답과 해설 제본소 묶음", `책등 ${f1(S_ANS)}mm · 글자 없음`)}
+<div class="fg">그대로</div>${file("a4 cover", "인쇄용 PDF 셋 · 펼침면 PDF", "발행한 그대로 — 바뀌지 않는다")}
+</div><p class="small muted" style="margin-top:6px">종이를 바꿔 다시 만들면 표지 펼침만 새로 그린다 — 새 초안 · 새 판본이 필요 없다.</p>`;
+document.querySelector('[data-slot="E-spread"]').innerHTML = spread({S: S_STU, k: 1.3, L: "E"});
+document.querySelector('[data-slot="E-trio"]').innerHTML = trio("E");
+document.querySelector('[data-slot="E-flat"]').innerHTML = flat("E");
+</script>
+</body>
+</html>
