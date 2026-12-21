@@ -62,6 +62,58 @@ function make(small: number, large: number) {
   };
 }
 
+const ratioEnd = tex`왼쪽 사각형 $${APQD}$의 둘레가 오른쪽 사각형 $${PBCQ}$의 둘레의 두 배일 때, $${AP}$의 길이와 $${Q}$의 위치를 구하고 다른 위치가 불가능함을 설명하시오.`;
+const ratioPrompt = (total: number, side: number) =>
+  tex`평행사변형 $${ABCD}$에서 $${AB}$의 길이는 $${total}$ 센티미터이고 $${AD}$의 길이는 $${side}$ 센티미터이다. 변 $${AB}$의 내부에 점 $${P}$를, 변 $${DC}$의 내부에 점 $${Q}$를 잡고 연결하여 두 조각을 각각 평행사변형으로 만든다. ${ratioEnd}`;
+const ratioAnswer = (left: number) =>
+  tex`$${AP}=${cm(left)}$이고, $${Q}$는 $${DQ}=${cm(left)}$인 점이다.`;
+
+function makeRatio(right: number, side: number) {
+  const left = 2 * right + side;
+  const total = left + right;
+  const placement = tex`왼쪽 부분이 평행사변형이면 대변의 길이가 같으므로 $${AP}=${DQ}$이다. 반대로 두 선분은 이미 평행하므로 길이까지 같으면 왼쪽은 평행사변형이다. 남은 두 선분 $${PB}$와 $${QC}$도 평행하고 길이가 같아 오른쪽 부분도 평행사변형이다.`;
+  const ratio = tex`두 조각의 공통변 $${PQ}$는 원래 옆변과 길이가 모두 $${cm(side)}$이다. 오른쪽 밑변을 $u$ 센티미터라 하면 왼쪽 밑변은 $${total}-u$ 센티미터이다. 둘레 조건으로 $2(${total}-u+${side})=2\times2(u+${side})$이다.`;
+  const solve = tex`공통 인수 $2$를 나누고 정리하면 $3u=${total}-${side}=${3 * right}$이므로 $u=${right}$이다. 따라서 왼쪽 밑변은 $${total}-${right}=${left}$ 센티미터이다. 이는 전체 길이보다 작고 양수이므로 실제로 내부에 점을 잡을 수 있다.`;
+  const answer = ratioAnswer(left);
+  return {
+    parameters: { total, side, perimeterRatio: 2 },
+    branch: "둘레 비에서 공통 옆변의 기여가 남아 절단 위치 하나로 결정",
+    content: ratioPrompt(total, side),
+    ...response(
+      answer,
+      "절단선의 위와 아래 끝이 서로 대응하는 위치에 있어야 두 조각의 대변이 둘씩 평행하다.",
+      mark(
+        placement,
+        "두 평행사변형을 만들려면 절단선 두 끝이 대응하는 위치여야 한다고 밝혔다.",
+        "절단선이 원래 옆변과 평행이어야 함을 이용해서 대응 위치를 찾았다.",
+        "끝점 중 하나만 정하면 두 조각이 언제나 평행사변형이라고 보았다.",
+      ),
+      mark(
+        ratio,
+        "한 조각의 둘레를 밑변과 옆변으로 나타내었거나 두 배인 둘레 조건을 올바르게 썼다.",
+        "둘레 대신 이웃한 두 변의 길이 합을 사용하고 그 합이 두 배라고 썼다.",
+        "공통 옆변을 양쪽에서 없앤 채 밑변 길이만 두 배로 놓았다.",
+      ),
+      mark(
+        solve,
+        "한쪽 밑변을 올바르게 구하고 한 점의 위치를 정했다.",
+        "가능한 한쪽 밑변을 식으로 구하고 두 둘레가 실제로 두 배임을 확인했다.",
+        "둘레가 큰 쪽이 고정되어 있는데도 위치를 서로 바꾸어 두 값을 답으로 썼다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function checkRatio(content: string) {
+  const [total, side] = readGivens(content, ratioPrompt);
+  const found = range(1, total - 1).filter(
+    (left) => left + side === 2 * (total - left + side),
+  );
+  requireCondition(found.length === 1 && side > 0);
+  return { total, side, left: found[0] };
+}
+
 export const parallelogramSplitPerimeters = written({
   id: "reasoning-m2-lower-parallelogram-split-perimeters",
   grade: "중2",
@@ -73,11 +125,29 @@ export const parallelogramSplitPerimeters = written({
   title: "둘레 차가 정해진 두 평행사변형으로 나누기",
   insight:
     "한 쌍의 대변 조건을 두 부분에 적용하고, 둘레 차에서 공통선과 원래 대변을 지워 두 가능한 절단 위치를 정한다.",
-  cases: range(0, 7).flatMap((i) => [
-    make(3 + i, 8 + 2 * i),
-    make(6 + i, 9 + 2 * i),
-  ]),
+  cases: [
+    ...range(0, 7).flatMap((i) => [
+      make(3 + i, 8 + 2 * i),
+      make(6 + i, 9 + 2 * i),
+    ]),
+    ...range(0, 7).flatMap((i) => [
+      makeRatio(4 + i, 3 + i),
+      makeRatio(5 + i, 7 + i),
+    ]),
+  ],
   inspect(content) {
+    if (content.endsWith(ratioEnd)) {
+      const { total, side, left } = checkRatio(content);
+      const right = total - left;
+      return {
+        answer: ratioAnswer(left),
+        methods: [
+          [tex`${AP}=${DQ}`, tex`${PB}`],
+          [tex`2(${total}-u+${side})=2\times2(u+${side})`],
+          [`$u=${right}$`, `${total}-${right}=${left}`],
+        ],
+      };
+    }
     const [total, difference] = readGivens(content, prompt);
     // On horizontal opposite sides of a skew parallelogram, equal shifts
     // from A and D make both side edges translate by the same vector (3, 4).

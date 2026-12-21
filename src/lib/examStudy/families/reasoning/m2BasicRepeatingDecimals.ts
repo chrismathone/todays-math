@@ -33,6 +33,63 @@ function readSubtraction(content: string) {
   };
 }
 
+const transitionStem =
+  /^어떤 학생이 순환소수 \$x=(\d+)\.(\d)(\d{3})\\cdots\$를 분수로 바꾸면서 \$10x-x\$를 계산하려 한다\. 두 소수 부분이 바로 없어지는지 판단하시오\. 필요한 두 배수를 골라 빼고, 약분하기 전의 분수로 나타내시오\.$/;
+
+function transitionAnswer(numerator: number) {
+  return tex`$10x-x$로는 소수 부분이 없어지지 않는다. 바르게 뺀 결과는 $90x=${numerator}$이고, 약분하기 전의 분수는 $\dfrac{${numerator}}{90}$이다.`;
+}
+
+function transitionEdition(whole: number, prefix: number, digit: number) {
+  const tail = String(digit).repeat(3);
+  const low = 10 * whole + prefix;
+  const high = 10 * low + digit;
+  const numerator = high - low;
+  const answer = transitionAnswer(numerator);
+  return {
+    parameters: { whole, prefix, digit },
+    branch: "순환하지 않는 자리까지 옮긴 뒤 같은 꼬리를 소거",
+    content: tex`어떤 학생이 순환소수 $x=${whole}.${prefix}${tail}\cdots$를 분수로 바꾸면서 $10x-x$를 계산하려 한다. 두 소수 부분이 바로 없어지는지 판단하시오. 필요한 두 배수를 골라 빼고, 약분하기 전의 분수로 나타내시오.`,
+    ...response(
+      answer,
+      tex`$x$의 소수점 아래 첫 숫자 $${prefix}$는 뒤에서 반복되는 숫자 $${digit}$와 다르다.`,
+      mark(
+        tex`$10x=${low}.${tail}\cdots$이다. 원래 $x$의 소수점 아래 첫 숫자는 $${prefix}$이고 $10x$의 첫 숫자는 $${digit}$이므로 바로 빼면 소수 부분이 없어지지 않는다.`,
+        "두 소수의 소수점 아래 첫 숫자를 올바르게 비교했다.",
+        "두 수를 세로로 쓴 뒤 소수점 바로 다음 자리부터 값이 달라짐을 보였다.",
+        "반복되는 숫자가 같다는 이유만으로 소수 부분 전체가 같다고 보았다.",
+      ),
+      tex`한 자리 더 옮기면 $100x=${high}.${tail}\cdots$이므로 $10x$와 $100x$는 소수 부분이 모두 같다.`,
+      mark(
+        tex`뺄셈은 $100x-10x$로 한다. 두 정수 부분의 차는 $${high}-${low}=${numerator}$이므로 $90x=${numerator}$가 남는다.`,
+        "두 소수 부분이 같은 배수들을 골랐거나, 두 정수 부분의 차를 올바르게 계산했다.",
+        "먼저 $10x$를 하나의 수로 보고 그 수의 열 배에서 원래 값을 뺐다.",
+        "같은 소수 부분을 가진 두 배수가 아닌 $100x$와 $x$를 바로 뺐다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function checkTransition(content: string) {
+  const [whole, prefix, tail] = read(content, transitionStem);
+  const digit = tail[0];
+  requireCondition(
+    prefix !== digit && tail === digit.repeat(3) && !["0", "9"].includes(digit),
+  );
+  const low = Number(whole + prefix);
+  const high = Number(whole + prefix + digit);
+  // x is whole + prefix/10 + digit/90 from the place values of its tail.
+  const numerator = 90 * Number(whole) + 9 * Number(prefix) + Number(digit);
+  return {
+    answer: transitionAnswer(numerator),
+    methods: [
+      [tex`$10x=${low}.${tail}\cdots$`],
+      [`${high}-${low}=${numerator}`],
+    ],
+  };
+}
+
 const integerParts: ReasoningFamily = {
   id: "reasoning-m2-basic-repeating-subtract-integer-parts",
   grade: "중2",
@@ -42,41 +99,50 @@ const integerParts: ReasoningFamily = {
   title: "같은 순환 부분을 없앨 때 남는 정수 부분",
   insight:
     "계산 기록에 있는 두 소수의 꼬리가 같음을 확인한다. 양쪽에서 같은 소수 부분을 뺀 뒤 남는 두 정수의 차로 분자를 바로잡는다.",
-  cases: range(1, 8).flatMap((whole) =>
-    [2, 3, 5, 7].map((digit) => {
-      const tail = String(digit).repeat(3);
-      const shifted = 10 * whole + digit;
-      const numerator = shifted - whole;
-      return {
-        parameters: { whole, digit },
-        branch: "같은 소수 부분과 두 정수 부분 구별",
-        content: tex`어떤 학생의 계산 기록에 $x=${whole}.${tail}\cdots$, $10x=${shifted}.${tail}\cdots$가 쓰여 있다. 그 아래에 적힌 두 식의 뺄셈 결과는 $9x=${shifted}$이다. 소수 부분이 없어지는 이유를 설명하고, 뺄셈 결과를 고쳐 $x$를 약분하기 전의 분수로 나타내시오.`,
-        ...response(
-          subtractionAnswer(numerator),
-          tex`$x$와 $10x$를 소수점에 맞추어 놓으면 정수 부분은 각각 $${whole}$, $${shifted}$이다.`,
-          mark(
-            tex`두 수의 소수 부분은 모두 $0.${tail}\cdots$로, $${digit}$가 처음 자리부터 끝없이 반복된다. 같은 소수 부분끼리 빼면 그 차는 $0$이다.`,
-            "두 식의 소수 부분이 같다는 사실을 적었다.",
-            "두 식을 세로로 써서 소수점 아래의 각 자리가 같음을 보여도 된다.",
-            "처음 한 자리만 같으면 소수 부분이 없어진다고 보았다.",
+  cases: [
+    ...range(1, 8).flatMap((whole) =>
+      [2, 3, 5, 7].map((digit) => {
+        const tail = String(digit).repeat(3);
+        const shifted = 10 * whole + digit;
+        const numerator = shifted - whole;
+        return {
+          parameters: { whole, digit },
+          branch: "같은 소수 부분과 두 정수 부분 구별",
+          content: tex`어떤 학생의 계산 기록에 $x=${whole}.${tail}\cdots$, $10x=${shifted}.${tail}\cdots$가 쓰여 있다. 그 아래에 적힌 두 식의 뺄셈 결과는 $9x=${shifted}$이다. 소수 부분이 없어지는 이유를 설명하고, 뺄셈 결과를 고쳐 $x$를 약분하기 전의 분수로 나타내시오.`,
+          ...response(
+            subtractionAnswer(numerator),
+            tex`$x$와 $10x$를 소수점에 맞추어 놓으면 정수 부분은 각각 $${whole}$, $${shifted}$이다.`,
+            mark(
+              tex`두 수의 소수 부분은 모두 $0.${tail}\cdots$로, $${digit}$가 처음 자리부터 끝없이 반복된다. 같은 소수 부분끼리 빼면 그 차는 $0$이다.`,
+              "두 식의 소수 부분이 같다는 사실을 적었다.",
+              "두 식을 세로로 써서 소수점 아래의 각 자리가 같음을 보여도 된다.",
+              "처음 한 자리만 같으면 소수 부분이 없어진다고 보았다.",
+            ),
+            tex`소수 부분이 없어지고 두 정수 부분의 차만 남는다.`,
+            mark(
+              tex`$10x-x=9x$이고 정수 부분의 차는 $${shifted}-${whole}=${numerator}$이다. 계산 기록에서 $x$의 정수 부분 $${whole}$도 빼어 $9x=${numerator}$로 고쳐야 한다.`,
+              "정수 부분 두 개를 올바른 순서로 빼는 식을 세웠다.",
+              "두 수에서 공통인 소수 부분을 각각 제외한 뒤 남은 정수를 빼도 된다.",
+              "큰 수의 정수 부분을 그대로 적고 작은 수의 정수 부분을 빼지 않았다.",
+            ),
+            tex`$9x=${numerator}$의 양변을 $9$로 나누면 약분하기 전의 분수는 $x=\dfrac{${numerator}}{9}$이다.`,
           ),
-          tex`소수 부분이 없어지고 두 정수 부분의 차만 남는다.`,
-          mark(
-            tex`$10x-x=9x$이고 정수 부분의 차는 $${shifted}-${whole}=${numerator}$이다. 계산 기록에서 $x$의 정수 부분 $${whole}$도 빼어 $9x=${numerator}$로 고쳐야 한다.`,
-            "정수 부분 두 개를 올바른 순서로 빼는 식을 세웠다.",
-            "두 수에서 공통인 소수 부분을 각각 제외한 뒤 남은 정수를 빼도 된다.",
-            "큰 수의 정수 부분을 그대로 적고 작은 수의 정수 부분을 빼지 않았다.",
-          ),
-          tex`$9x=${numerator}$의 양변을 $9$로 나누면 약분하기 전의 분수는 $x=\dfrac{${numerator}}{9}$이다.`,
-        ),
-      };
-    }),
-  ),
+        };
+      }),
+    ),
+    ...range(1, 4).flatMap((whole) =>
+      range(1, 8).map((prefix) =>
+        transitionEdition(whole, prefix, (prefix % 8) + 1),
+      ),
+    ),
+  ],
   solve(content, figure) {
     requireCondition(figure === undefined);
+    if (transitionStem.test(content)) return checkTransition(content).answer;
     return subtractionAnswer(readSubtraction(content).numerator);
   },
   methodEvidence(content) {
+    if (transitionStem.test(content)) return checkTransition(content).methods;
     const { digit, shifted, first, numerator } = readSubtraction(content);
     return [
       [tex`0.${String(digit).repeat(3)}\cdots`],

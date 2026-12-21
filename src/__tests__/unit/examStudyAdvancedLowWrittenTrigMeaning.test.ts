@@ -122,7 +122,9 @@ function assertDiagram(item: ExamStudyDraft, labels: string) {
 }
 
 function checkParallel(item: ExamStudyDraft) {
-  const [small, height, outer] = givens(item.content);
+  const [inner, height, outer] = givens(item.content);
+  const innerLegs = item.parameters.innerLegs === true;
+  const small = innerLegs ? Math.hypot(inner, height) : inner;
   const [, sineText, restText] =
     /\\sin\\angle\s*\\mathrm\{BAC\}=([^$]+)\$, \$\\overline\{\\mathrm\{BD\}\}=(\d+)/.exec(
       item.answer,
@@ -138,20 +140,25 @@ function checkParallel(item: ExamStudyDraft) {
   expect(sine * small).toBeCloseTo(height);
   expect(sine * full[0]).toBeCloseTo(outer);
 
-  // Drop perpendicularity by removing the parallel condition. Keep all three
-  // lengths and both interior incidences, but put D slightly lower on its
-  // circle about A. The ray AD then reaches the same outer height further on.
-  const dHeight = height * 0.9999;
-  const dX = Math.sqrt(small * small - dHeight * dHeight);
-  const eX = dX - Math.sqrt(height * height - dHeight * dHeight);
-  const cX = (outer * dX) / dHeight;
-  expect(eX).toBeGreaterThan(0);
-  expect(eX).toBeLessThan(cX);
-  expect(Math.hypot(dX, dHeight)).toBeCloseTo(small);
-  expect(Math.hypot(dX - eX, dHeight)).toBeCloseTo(height);
-  const otherRest = Math.hypot(cX, outer) - small;
-  expect(otherRest).toBeGreaterThan(rest);
-  expect(dHeight / small).toBeLessThan(sine);
+  if (innerLegs) {
+    const outerLeg = (inner * outer) / height;
+    expect(Math.hypot(outerLeg, outer) - small).toBeCloseTo(rest);
+  } else {
+    // Drop perpendicularity by removing the parallel condition. Keep all three
+    // lengths and both interior incidences, but put D slightly lower on its
+    // circle about A. The ray AD then reaches the same outer height further on.
+    const dHeight = height * 0.9999;
+    const dX = Math.sqrt(small * small - dHeight * dHeight);
+    const eX = dX - Math.sqrt(height * height - dHeight * dHeight);
+    const cX = (outer * dX) / dHeight;
+    expect(eX).toBeGreaterThan(0);
+    expect(eX).toBeLessThan(cX);
+    expect(Math.hypot(dX, dHeight)).toBeCloseTo(small);
+    expect(Math.hypot(dX - eX, dHeight)).toBeCloseTo(height);
+    const otherRest = Math.hypot(cX, outer) - small;
+    expect(otherRest).toBeGreaterThan(rest);
+    expect(dHeight / small).toBeLessThan(sine);
+  }
 
   const { points, segments, angles } = assertDiagram(item, "ABCDE");
   const { A, B, C, D, E } = points;
@@ -229,7 +236,8 @@ describe("J30501 advanced-low written trigonometric ratios", () => {
       expect(family.directSelectionOnly).toBe(true);
       expect(family.recipeScopedVersion).toBe(true);
       const prompts = new Set<string>();
-      for (let variant = 0; variant < 32; variant++) {
+      const size = family === parallel ? 40 : 32;
+      for (let variant = 0; variant < size; variant++) {
         const draft = family.generate(0, variant);
         prompts.add(draft.content);
         expect(draft.difficulty).toBe(difficulty);
@@ -275,7 +283,7 @@ describe("J30501 advanced-low written trigonometric ratios", () => {
           ).not.toThrow();
         }
       }
-      expect(prompts.size).toBe(32);
+      expect(prompts.size).toBe(size);
     }
     expect(parallelShapes).toEqual(new Set([-1, 1]));
     expect(baseShapes).toEqual(new Set([-1, 0, 1]));

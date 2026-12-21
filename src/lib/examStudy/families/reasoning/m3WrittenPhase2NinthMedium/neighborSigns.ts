@@ -1,5 +1,6 @@
 import { mark, read, requireCondition, written } from "../foundations/shared";
 import { proof, range, response } from "../lessons/shared";
+import type { ReasoningCase } from "../types";
 
 function polynomial(sum: number, product: number, variable = "x") {
   return variable + "^2-" + sum + variable + "+" + product;
@@ -83,6 +84,46 @@ function make(left: number, right: number) {
   };
 }
 
+const zerosStem =
+  /^정수 \$n\$과 그 바로 다음 정수 \$n\+1\$을 각각 식 \$x\^2-(\d+)x\+(\d+)\$에 대입한다\. 두 값 중 정확히 하나만 영이 되는 정수 \$n\$을 모두 구하시오\. 두 값이 모두 영인 경우는 세지 않는다\.$/;
+function makeZeros(left: number): ReasoningCase {
+  const right = left + 1,
+    sum = left + right,
+    product = left * right;
+  const answer = answerFor([left - 1, right]);
+  const factor = `합이 $${sum}$이고 곱이 $${product}$인 두 수는 $${left}$, $${right}$이다. 따라서 주어진 식을 $(x-${left})(x-${right})$로 인수분해할 수 있고, 식이 영이 되는 수는 두 수뿐이다.`;
+  const collect = `두 근이 연속한 정수이므로 $${left}$를 첫 수로 잡으면 $n$과 $n+1$이 모두 근이 된다. 이 경우는 정확히 하나만 영이라는 조건에서 제외된다.`;
+  const conclusion = `첫 근의 바로 앞인 $n=${left - 1}$에서는 두 번째 값만 영이다. 둘째 근을 첫 수로 하는 $n=${right}$에서는 첫 번째 값만 영이다. 다른 경우에는 두 근 중 어느 것도 대입하지 않는다.`;
+  return {
+    parameters: { sum, product, exactlyOneZero: true },
+    branch: "두 근이 이웃해 두 값이 모두 영인 한 경계를 제거",
+    content: `정수 $n$과 그 바로 다음 정수 $n+1$을 각각 식 $${polynomial(sum, product)}$에 대입한다. 두 값 중 정확히 하나만 영이 되는 정수 $n$을 모두 구하시오. 두 값이 모두 영인 경우는 세지 않는다.`,
+    ...response(
+      answer,
+      "식이 영이 되는 대입값은 인수분해로 확인한다.",
+      mark(
+        factor,
+        "인수 하나를 바르게 구하거나 두 근을 확인했다.",
+        "두 근을 대입하고 두 일차식의 곱을 전개해 근이 더 생기지 않음을 확인했다.",
+        "영이 되는 대입값을 찾지 않고 작은 값만 골랐다.",
+      ),
+      mark(
+        collect,
+        "두 근이 이웃하여 두 대입값이 함께 영이 되는 경우가 있음을 확인했다.",
+        "두 근이 각각 첫 수와 둘째 수에 오는 경우를 나열해 겹치는 경우를 지웠다.",
+        "두 값이 영인 대입 쌍도 한 해로 셌다.",
+      ),
+      mark(
+        conclusion,
+        "첫 근 전이나 둘째 근부터 시작하는 경우 중 하나를 바르게 찾았다.",
+        "영이 되는 두 수 앞뒤의 연속 쌍을 직접 확인했다.",
+        "근 자체를 모두 $n$의 답으로 적었다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const neighborSigns = written({
   id: "reasoning-m3-medium-quadratic-neighbor-signs",
   grade: "중3",
@@ -94,16 +135,33 @@ export const neighborSigns = written({
   insight:
     "인수분해로 근을 찾고 곱의 부호로 음수인 정수 범위를 정한다. 연속한 두 정수가 이 범위의 경계를 지나는 경우만 성립한다.",
   cases: [
-    [2, 3],
-    [2, 4],
-    [3, 7],
-    [4, 5],
-    [4, 8],
-    [5, 7],
-    [6, 7],
-    [7, 11],
-  ].map(([a, b]) => make(a, b)),
+    ...[
+      [2, 3],
+      [2, 4],
+      [3, 7],
+      [4, 5],
+      [4, 8],
+      [5, 7],
+      [6, 7],
+      [7, 11],
+    ].map(([a, b]) => make(a, b)),
+    makeZeros(3),
+    makeZeros(8),
+  ],
   inspect(content) {
+    if (zerosStem.test(content)) {
+      const [sum, product] = read(content, zerosStem).map(Number);
+      const evaluate = (x: number) => x * x - sum * x + product;
+      const [left, right] = range(0, sum).filter((x) => evaluate(x) === 0);
+      requireCondition(right === left + 1);
+      const starts = range(-1, sum).filter(
+        (n) => (evaluate(n) === 0) !== (evaluate(n + 1) === 0),
+      );
+      return proof(answerFor(starts), `$(x-${left})(x-${right})$`, "모두 근", [
+        `$n=${left - 1}$`,
+        `$n=${right}$`,
+      ]);
+    }
     const [sum, product] = read(
       content,
       /^정수 \$n\$과 그 바로 다음 정수 \$n\+1\$을 각각 식 \$x\^2-(\d+)x\+(\d+)\$에 대입한다\. 두 식의 값 중 정확히 하나만 음수가 되는 정수 \$n\$을 모두 구하시오\. 값이 \$0\$이면 음수로 세지 않는다\.$/,

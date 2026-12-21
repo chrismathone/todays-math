@@ -15,11 +15,18 @@ describe("Middle 1 advanced-low written strategy variants", () => {
   it.each(entries)(
     "verifies $title and preserves method credit",
     ({ family, drafts }) => {
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 20 });
+      const size = [
+        "reasoning-m1-phase2-exclusive-signals",
+        "reasoning-m1-phase2-sphere-inventory",
+        "reasoning-m1-phase2-sphere-cylinder-match",
+      ].includes(family.id)
+        ? 40
+        : 20;
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       expect(family.directSelectionOnly).toBe(true);
       expect(family.formats).toEqual(["서술형"]);
       expect(family.difficulties).toEqual(["심화하"]);
-      expect(new Set(drafts.map(({ content }) => content)).size).toBe(20);
+      expect(new Set(drafts.map(({ content }) => content)).size).toBe(size);
       for (const draft of drafts) {
         // The verifier re-solves the printed givens, without the author parameters.
         expect(family.verify(draft)).toEqual({

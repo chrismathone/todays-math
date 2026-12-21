@@ -134,6 +134,40 @@ function divisionAnswer(p: number, q: number, second: number, roots: string) {
   return `$k=0$에서는 $x=${Math.min(p, q)},${Math.max(p, q)}$이고 $${p}$을 놓친다. $k=${second}$에서는 $x=${roots}$이고 빠지는 근이 없다.`;
 }
 
+function divisionNoRoots(p: number, q: number, second: number) {
+  return `$k=0$에서는 $x=${Math.min(p, q)},${Math.max(p, q)}$이고 $${p}$을 놓친다. $k=${second}$에서는 실근이 없다.`;
+}
+
+function divisionBelowMinimum(p: number, q: number, below: number) {
+  const center = (p + q) / 2;
+  const h = (p - q) / 2;
+  const second = -(h * h) - below;
+  const answer = divisionNoRoots(p, q, second);
+  return {
+    parameters: { p, q, second },
+    branch: "곱의 최솟값보다 작아 실근이 없음",
+    content: tex`$k=0$과 $k=${second}$인 두 경우에 이차방정식 $(x-${p})(x-${q})=k$를 푼다. 각 경우에 원래 식의 실근을 모두 구하시오. 또 양변을 $x-${p}$로 나누어 $x\ne${p}$인 값만 조사하면 어느 경우에 근을 빠뜨리는지 이유를 설명하시오.`,
+    ...response(
+      answer,
+      tex`$x-${p}$가 영인 경우에는 나눌 수 없다. 이 값은 반드시 원래 식에서 확인한다.`,
+      mark(
+        tex`$k=0$이면 두 인수 중 하나가 영이므로 $x=${p},${q}$이다. 따라서 $x=${p}$를 따로 확인하지 않고 나누면 그 근을 빠뜨린다.`,
+        "곱이 영이라는 조건에서 두 해를 구하거나 나눌 수 없는 값을 밝혀 원래 식에 대입했다.",
+        "두 해를 각각 원래 식과 나눈 식에 대입하여 빠지는 근을 확인했다.",
+        "문자가 들어 있는 인수로 나누어도 언제나 해가 보존된다고 판단했다.",
+      ),
+      tex`$k=${second}$의 경우에는 $x=${p}$를 대입하면 곱이 영이므로 원래 식에 맞지 않는다.`,
+      mark(
+        tex`원래 곱을 완전제곱 꼴로 고치면 $(x-${p})(x-${q})=(x-${center})^2-${h * h}$이다. 따라서 식을 만족하려면 $(x-${center})^2=-${below}$여야 한다. 실수의 제곱은 음수가 될 수 없으므로 실근이 없다.`,
+        "곱을 완전제곱을 이용해 고치거나 실수의 제곱이 음수가 될 수 없다고 설명했다.",
+        "이차방정식의 근의 공식에서 근호 안의 값이 음수임을 보였다.",
+        "근호 안에 음수가 나오면 양의 값으로 바꾸어 근을 적었다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 const divisionChanges = written({
   id: "reasoning-m3-lower-quadratic-division-by-a-root-factor",
   grade: "중3",
@@ -143,45 +177,50 @@ const divisionChanges = written({
   difficulty: "심화하",
   insight:
     "영이 될 수 있는 인수로 나눌 때 제외되는 값을 먼저 검사하고, 인수분해와 근의 공식으로 두 경우의 원래 실근을 각각 확인한다.",
-  cases: divisionProfiles.flatMap(([p, q]) =>
-    [0, 2, 3, 8].map((square) => {
-      const center = (p + q) / 2;
-      const h = Math.abs(p - q) / 2;
-      const second = square - h * h;
-      const roots = secondRoots(center, square);
-      const root = radical(square);
-      return {
-        parameters: { p, q, second },
-        branch:
-          square === 0 ? "제외값과 다른 중근" : "제외값과 다른 두 무리수 근",
-        content: tex`$k=0$과 $k=${second}$인 두 경우에 이차방정식 $(x-${p})(x-${q})=k$를 푼다. 각 경우에 원래 식의 실근을 모두 구하시오. 또 양변을 $x-${p}$로 나누어 $x\ne${p}$인 값만 조사하면 어느 경우에 근을 빠뜨리는지 이유를 설명하시오.`,
-        ...response(
-          divisionAnswer(p, q, second, roots),
-          tex`$x-${p}$로 나누려면 $x\ne${p}$이어야 한다. 그러므로 나누기 전에 $x=${p}$가 원래 식에 맞는지 확인해야 한다.`,
-          mark(
-            tex`$k=0$에서는 $(x-${p})(x-${q})=0$이므로 실근은 $x=${p},${q}$이다. $x\ne${p}$인 값만 조사하면 $x-${q}=0$인 $x=${q}$만 남는다. 따라서 원래 식에 맞는 $x=${p}$를 빠뜨린다.`,
-            tex`$k=0$인 식의 두 근을 구했거나 $x=${p}$에서 나누는 식이 영이 되므로 그 값은 따로 확인해야 한다고 설명했다.`,
-            "나눗셈을 하기 전과 후의 근을 각각 적어 비교해도 된다.",
-            "나누는 식이 영이 되는 경우를 조사하지 않고 두 방정식의 근이 같다고 보았다.",
-          ),
-          tex`$k=${second}$에서는 $x=${p}$를 원래 식에 넣으면 왼쪽은 $0$인데 오른쪽은 $${second}$이다. 따라서 $x=${p}$는 근이 아니어서 나누어도 빠지는 근이 없다.`,
-          mark(
+  cases: [
+    ...divisionProfiles.flatMap(([p, q]) =>
+      [0, 2, 3, 8].map((square) => {
+        const center = (p + q) / 2;
+        const h = Math.abs(p - q) / 2;
+        const second = square - h * h;
+        const roots = secondRoots(center, square);
+        const root = radical(square);
+        return {
+          parameters: { p, q, second },
+          branch:
+            square === 0 ? "제외값과 다른 중근" : "제외값과 다른 두 무리수 근",
+          content: tex`$k=0$과 $k=${second}$인 두 경우에 이차방정식 $(x-${p})(x-${q})=k$를 푼다. 각 경우에 원래 식의 실근을 모두 구하시오. 또 양변을 $x-${p}$로 나누어 $x\ne${p}$인 값만 조사하면 어느 경우에 근을 빠뜨리는지 이유를 설명하시오.`,
+          ...response(
+            divisionAnswer(p, q, second, roots),
+            tex`$x-${p}$로 나누려면 $x\ne${p}$이어야 한다. 그러므로 나누기 전에 $x=${p}$가 원래 식에 맞는지 확인해야 한다.`,
+            mark(
+              tex`$k=0$에서는 $(x-${p})(x-${q})=0$이므로 실근은 $x=${p},${q}$이다. $x\ne${p}$인 값만 조사하면 $x-${q}=0$인 $x=${q}$만 남는다. 따라서 원래 식에 맞는 $x=${p}$를 빠뜨린다.`,
+              tex`$k=0$인 식의 두 근을 구했거나 $x=${p}$에서 나누는 식이 영이 되므로 그 값은 따로 확인해야 한다고 설명했다.`,
+              "나눗셈을 하기 전과 후의 근을 각각 적어 비교해도 된다.",
+              "나누는 식이 영이 되는 경우를 조사하지 않고 두 방정식의 근이 같다고 보았다.",
+            ),
+            tex`$k=${second}$에서는 $x=${p}$를 원래 식에 넣으면 왼쪽은 $0$인데 오른쪽은 $${second}$이다. 따라서 $x=${p}$는 근이 아니어서 나누어도 빠지는 근이 없다.`,
+            mark(
+              square === 0
+                ? tex`이 경우의 식을 전개하면 $x^2-${p + q}x+${p * q - second}=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=${center}\pm\sqrt{${center}^2-${p * q - second}}=${center}\pm\sqrt{0}$이다. 따라서 중근은 $x=${center}$ 하나이며 $${p}$와 다르다.`
+                : tex`이 경우의 식을 전개하면 $x^2-${p + q}x+${p * q - second}=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=${center}\pm\sqrt{${center}^2-${p * q - second}}=${center}\pm\sqrt{${square}}$이다.${square === 8 ? tex` $8=2^2\times2$이므로 $\sqrt{8}=2\sqrt{2}$이다.` : ""} 따라서 서로 다른 두 근은 $x=${roots}$이고, 나누기 전에 대입으로 확인했듯 어느 쪽도 $${p}$가 아니다.`,
+              tex`근호 안의 값을 바르게 구했거나 $k=${second}$에서 $x=${p}$가 근이 아님을 원래 식에 대입해 확인했다.`,
+              "이차식을 완전제곱 꼴로 바꿔 제곱근을 취하고, 나누는 식이 영이 되는 값을 따로 검사해도 된다.",
+              square === 0
+                ? "근호 안이 영인 경우에도 서로 다른 두 근으로 세었다."
+                : "근의 공식에서 제곱근을 더한 근과 뺀 근 중 하나만 구했다.",
+            ),
             square === 0
-              ? tex`이 경우의 식을 전개하면 $x^2-${p + q}x+${p * q - second}=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=${center}\pm\sqrt{${center}^2-${p * q - second}}=${center}\pm\sqrt{0}$이다. 따라서 중근은 $x=${center}$ 하나이며 $${p}$와 다르다.`
-              : tex`이 경우의 식을 전개하면 $x^2-${p + q}x+${p * q - second}=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=${center}\pm\sqrt{${center}^2-${p * q - second}}=${center}\pm\sqrt{${square}}$이다.${square === 8 ? tex` $8=2^2\times2$이므로 $\sqrt{8}=2\sqrt{2}$이다.` : ""} 따라서 서로 다른 두 근은 $x=${roots}$이고, 나누기 전에 대입으로 확인했듯 어느 쪽도 $${p}$가 아니다.`,
-            tex`근호 안의 값을 바르게 구했거나 $k=${second}$에서 $x=${p}$가 근이 아님을 원래 식에 대입해 확인했다.`,
-            "이차식을 완전제곱 꼴로 바꿔 제곱근을 취하고, 나누는 식이 영이 되는 값을 따로 검사해도 된다.",
-            square === 0
-              ? "근호 안이 영인 경우에도 서로 다른 두 근으로 세었다."
-              : "근의 공식에서 제곱근을 더한 근과 뺀 근 중 하나만 구했다.",
+              ? tex`원래 곱에 중근을 넣으면 $(${center}-${p})(${center}-${q})=${second}$로 조건이 맞는다. 근이 빠지는 경우는 $k=0$일 때뿐이다.`
+              : tex`두 근은 각각 $x-${center}=\pm${root}$이므로 원래 곱 $(x-${p})(x-${q})=(x-${center})^2-${h * h}$의 값이 $${square}-${h * h}=${second}$가 된다. 근이 빠지는 경우는 $k=0$일 때뿐이다.`,
           ),
-          square === 0
-            ? tex`원래 곱에 중근을 넣으면 $(${center}-${p})(${center}-${q})=${second}$로 조건이 맞는다. 근이 빠지는 경우는 $k=0$일 때뿐이다.`
-            : tex`두 근은 각각 $x-${center}=\pm${root}$이므로 원래 곱 $(x-${p})(x-${q})=(x-${center})^2-${h * h}$의 값이 $${square}-${h * h}=${second}$가 된다. 근이 빠지는 경우는 $k=0$일 때뿐이다.`,
-        ),
-      };
-    }),
-  ),
+        };
+      }),
+    ),
+    ...divisionProfiles.flatMap(([p, q]) =>
+      [1, 4].map((below) => divisionBelowMinimum(p, q, below)),
+    ),
+  ],
   inspect(content) {
     const [second, p, q, denominator, excluded] = read(
       content,
@@ -199,7 +238,15 @@ const divisionChanges = written({
     const center = (p + q) / 2;
     const offset = center - p;
     const square = second + offset * offset;
-    requireCondition(square >= 0);
+    if (square < 0) {
+      return {
+        answer: divisionNoRoots(p, q, second),
+        methods: [
+          [`$x=${p},${q}$`, "빠뜨린다"],
+          [`$(x-${center})^2=${square}$`, "실근이 없다"],
+        ],
+      };
+    }
     const roots = secondRoots(center, square);
     const candidate =
       square === 0

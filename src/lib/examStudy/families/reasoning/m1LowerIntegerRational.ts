@@ -1,6 +1,6 @@
 import { mark, requireCondition } from "./foundations/shared";
 import { response } from "./lessons/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "정수와 유리수";
 const tex = String.raw;
@@ -88,6 +88,97 @@ function pairReason(
   return tex`${names} 사이의 거리는 원점의 같은 쪽에 있을 때 $${l}-${r}=${fraction(Math.abs(left - right), denominator)}$이고, 서로 다른 쪽에 있을 때 $${l}+${r}=${fraction(left + right, denominator)}$이다. 주어진 거리는 $${fraction(displayedDistance, denominator)}$이므로 두 점은 원점의 ${sameSide ? "같은 쪽" : "서로 다른 쪽"}에 있다.`;
 }
 
+const signEnd =
+  "가운데에 있는 점의 좌표를 먼저 확정하고 가능한 $(a,b,c)$를 모두 구하시오. 다른 부호 배치가 불가능한 이유도 설명하시오.";
+function signsPrompt(
+  lengths: Triple,
+  denominator: number,
+  distances: readonly [number, number],
+  positive: boolean,
+) {
+  const [a, b, c] = lengths.map((n) => fraction(n, denominator));
+  const [ab, bc] = distances.map((n) => fraction(n, denominator));
+  return tex`수직선에서 세 점 $\mathrm{A}$, $\mathrm{B}$, $\mathrm{C}$가 나타내는 수를 각각 $a$, $b$, $c$라 한다. 원점에서 각 점까지의 거리는 이 순서대로 $${a}$, $${b}$, $${c}$이다. 두 점 $\mathrm{A}$와 $\mathrm{B}$ 사이의 거리는 $${ab}$이고, $\mathrm{B}$와 $\mathrm{C}$ 사이의 거리는 $${bc}$이다. 세 점 중 가운데 점의 좌표는 ${positive ? "양수" : "음수"}이다. ${signEnd}`;
+}
+
+function signsCase(
+  d: number,
+  positive: boolean,
+  twoOnLeft: boolean,
+): ReasoningCase {
+  const lengths: Triple = [d + 1, 2 * d, 3 * d + 1];
+  const [a, b, c] = lengths;
+  const abSame = !twoOnLeft;
+  const bcSame = twoOnLeft;
+  const ab = abSame ? b - a : a + b;
+  const bc = bcSame ? c - b : b + c;
+  const positiveB: Triple = [abSame ? a : -a, b, bcSame ? c : -c];
+  const negativeB: Triple = [-positiveB[0], -positiveB[1], -positiveB[2]];
+  const middle = (coordinates: Triple) =>
+    [...coordinates].sort((x, y) => x - y)[1];
+  const found = [negativeB, positiveB].filter(
+    (row) => middle(row) > 0 === positive,
+  );
+  const answer = distanceAnswer(found, d);
+  const placement = tex`$b$의 부호를 양수로 두면 거리 조건에서 좌표는 ${triple(positiveB, d)}이다. $b$를 음수로 두면 같은 거리를 보존하려면 양옆 두 점도 원점에 대해 각각 반대쪽으로 가야 하므로 좌표는 ${triple(negativeB, d)}이다.`;
+  const order = tex`두 배치의 좌표를 작은 순으로 정리하면 가운데 점의 좌표는 각각 $${fraction(middle(positiveB), d)}$와 $${fraction(middle(negativeB), d)}$이다. 가운데 점의 좌표가 ${positive ? "양수" : "음수"}여야 하므로 그 조건을 만족하는 배치만 남는다.`;
+  return {
+    parameters: {
+      lengths,
+      denominator: d,
+      distances: [ab, bc],
+      middlePositive: positive,
+    },
+    branch: "두 반사 배치 중 가운데 점의 부호로 배치 선택",
+    content: signsPrompt(lengths, d, [ab, bc], positive),
+    ...response(
+      answer,
+      "원점의 같은 쪽에서는 두 거리의 차를, 반대쪽에서는 둘의 합을 이용한다.",
+      mark(
+        pairReason(a, b, d, abSame, ab, "AB") +
+          " " +
+          pairReason(b, c, d, bcSame, bc, "BC"),
+        "한 쌍의 거리를 이용하여 원점의 같은 쪽인지 판정했다.",
+        "수직선에 두 거리 후보를 표시해 해당 배치를 찾았다.",
+        "원점을 지나지 않는 거리까지 두 절댓값의 합으로 구했다.",
+      ),
+      mark(
+        placement,
+        "두 거리 조건을 만족하는 반사 배치 중 하나를 구했다.",
+        "가능한 부호를 모두 넣어 두 거리에서 일치하는 결과를 남겼다.",
+        "점 하나의 부호만 뒤집어도 거리 조건이 유지된다고 보았다.",
+      ),
+      mark(
+        order,
+        "가능한 한 배치에서 가운데 점의 좌표를 바르게 골랐다.",
+        "두 배치를 수직선에 각각 표시한 뒤 가운데에 놓인 점의 부호를 확인했다.",
+        "좌표의 이름만 보고 B가 항상 가운데라고 판단했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function checkSigns(content: string) {
+  const records = readFractions(content);
+  requireCondition(records.length === 5);
+  const [[a, d], [b], [c], [ab], [bc]] = records;
+  const positive = content.includes("가운데 점의 좌표는 양수");
+  requireCondition(content === signsPrompt([a, b, c], d, [ab, bc], positive));
+  const rows: Triple[] = [];
+  const middles = [];
+  for (const x of [-a, a])
+    for (const y of [-b, b])
+      for (const z of [-c, c]) {
+        if (Math.abs(x - y) !== ab || Math.abs(y - z) !== bc) continue;
+        const middle = [x, y, z].sort((l, r) => l - r)[1];
+        middles.push(middle);
+        if (middle > 0 === positive) rows.push([x, y, z]);
+      }
+  requireCondition(rows.length === 1 && middles.length === 2);
+  return { rows, middles, d };
+}
+
 const signedDistanceConfigurations: ReasoningFamily = {
   id: "reasoning-m1-lower-integer-rational-signs-from-linked-distances",
   grade: "중1",
@@ -97,67 +188,77 @@ const signedDistanceConfigurations: ReasoningFamily = {
   title: "원점까지의 거리와 두 점 사이의 거리로 가능한 부호 찾기",
   insight:
     "원점의 같은 쪽과 서로 다른 쪽에서 두 점 사이의 거리가 달라진다. 두 관계로 남는 부호 배치에서 음의 정수 개수로 가능한 배치를 고른다.",
-  cases: [3, 4, 5, 6].flatMap((d) =>
-    (
-      [
-        [true, true, 1],
-        [true, true, 0],
-        [false, false, 1],
-        [false, false, 0],
-        [true, false, 1],
-        [false, true, 0],
-      ] as const
-    ).map(([abSame, bcSame, count], index) => {
-      const [a, b, c] = [d + 1, ((index % 2) + 2) * d, 3 * d + 1] as const;
-      const lengths = [a, b, c] as const;
-      const ab = abSame ? Math.abs(a - b) : a + b;
-      const bc = bcSame ? Math.abs(b - c) : b + c;
-      const negativeA: Triple = [
-        -a,
-        abSame ? -b : b,
-        abSame === bcSame ? -c : c,
-      ];
-      const positiveA: Triple = [-negativeA[0], -negativeA[1], -negativeA[2]];
-      const candidates = [negativeA, positiveA];
-      const possible = candidates.filter(
-        (values) => negativeIntegerCount(values, d) === count,
-      );
-      const found = distanceAnswer(possible, d);
-      return {
-        parameters: { lengths, denominator: d, distances: [ab, bc], count },
-        branch:
-          abSame === bcSame ? "A와 C의 부호가 같음" : "A와 C의 부호가 다름",
-        content: distancePrompt(lengths, d, [ab, bc], count),
-        ...response(
-          found,
-          "두 점이 원점의 같은 쪽에 있으면 두 점 사이의 거리는 각각 원점까지 잰 거리의 차이다. 서로 다른 쪽에 있으면 원점을 지나므로 두 거리의 합이다.",
-          mark(
-            pairReason(a, b, d, abSame, ab, "AB") +
-              " " +
-              pairReason(b, c, d, bcSame, bc, "BC"),
-            "한 쌍에 대해 원점의 같은 쪽인지 서로 다른 쪽인지 거리를 근거로 판단했다.",
-            "가능한 부호를 주고 수직선에서 두 거리를 각각 계산하여 비교해도 된다.",
-            "점의 부호에 관계없이 원점까지 잰 두 거리를 항상 더하거나 항상 뺐다.",
+  cases: [
+    ...[3, 4, 5, 6].flatMap((d) =>
+      (
+        [
+          [true, true, 1],
+          [true, true, 0],
+          [false, false, 1],
+          [false, false, 0],
+          [true, false, 1],
+          [false, true, 0],
+        ] as const
+      ).map(([abSame, bcSame, count], index) => {
+        const [a, b, c] = [d + 1, ((index % 2) + 2) * d, 3 * d + 1] as const;
+        const lengths = [a, b, c] as const;
+        const ab = abSame ? Math.abs(a - b) : a + b;
+        const bc = bcSame ? Math.abs(b - c) : b + c;
+        const negativeA: Triple = [
+          -a,
+          abSame ? -b : b,
+          abSame === bcSame ? -c : c,
+        ];
+        const positiveA: Triple = [-negativeA[0], -negativeA[1], -negativeA[2]];
+        const candidates = [negativeA, positiveA];
+        const possible = candidates.filter(
+          (values) => negativeIntegerCount(values, d) === count,
+        );
+        const found = distanceAnswer(possible, d);
+        return {
+          parameters: { lengths, denominator: d, distances: [ab, bc], count },
+          branch:
+            abSame === bcSame ? "A와 C의 부호가 같음" : "A와 C의 부호가 다름",
+          content: distancePrompt(lengths, d, [ab, bc], count),
+          ...response(
+            found,
+            "두 점이 원점의 같은 쪽에 있으면 두 점 사이의 거리는 각각 원점까지 잰 거리의 차이다. 서로 다른 쪽에 있으면 원점을 지나므로 두 거리의 합이다.",
+            mark(
+              pairReason(a, b, d, abSame, ab, "AB") +
+                " " +
+                pairReason(b, c, d, bcSame, bc, "BC"),
+              "한 쌍에 대해 원점의 같은 쪽인지 서로 다른 쪽인지 거리를 근거로 판단했다.",
+              "가능한 부호를 주고 수직선에서 두 거리를 각각 계산하여 비교해도 된다.",
+              "점의 부호에 관계없이 원점까지 잰 두 거리를 항상 더하거나 항상 뺐다.",
+            ),
+            mark(
+              tex`$\mathrm{A}$가 원점의 왼쪽에 있으면 두 관계에 따라 좌표는 ${triple(negativeA, d)}이다. $\mathrm{A}$가 원점의 오른쪽에 있으면 세 좌표의 부호가 모두 반대이므로 ${triple(positiveA, d)}이다. 세 점의 원점까지의 거리가 모두 양수이므로 $\mathrm{A}$가 원점에 있는 경우는 없다.`,
+              "두 쌍의 관계를 이어 가능한 부호 배치 하나를 바르게 구했다.",
+              "각 점의 두 후보에 대하여 거리를 확인하고 조건을 통과한 배치 두 개를 남겨도 된다.",
+              "한 점의 부호만 바꾼 배치도 두 거리 조건을 만족한다고 했다.",
+            ),
+            mark(
+              tex`$|b|=${fraction(b, d)}=${b / d}$이므로 $b$는 정수이다. $|a|$와 $|c|$는 분자가 분모로 나누어떨어지지 않으므로 $a$와 $c$는 정수가 아니다. 앞에서 구한 두 배치의 음의 정수는 차례로 $${negativeIntegerCount(negativeA, d)}$개와 $${negativeIntegerCount(positiveA, d)}$개이다. 정확히 $${count}$개인 배치만 남긴다.`,
+              "정수인 좌표를 바르게 골랐으나 두 배치에서 그 좌표의 부호를 모두 확인하지 않았다.",
+              "두 배치에서 음수에 표시한 뒤 정수만 골라 그 개수를 확인해도 된다.",
+              "정수가 아닌 음의 유리수도 음의 정수로 셌다.",
+            ),
+            found,
           ),
-          mark(
-            tex`$\mathrm{A}$가 원점의 왼쪽에 있으면 두 관계에 따라 좌표는 ${triple(negativeA, d)}이다. $\mathrm{A}$가 원점의 오른쪽에 있으면 세 좌표의 부호가 모두 반대이므로 ${triple(positiveA, d)}이다. 세 점의 원점까지의 거리가 모두 양수이므로 $\mathrm{A}$가 원점에 있는 경우는 없다.`,
-            "두 쌍의 관계를 이어 가능한 부호 배치 하나를 바르게 구했다.",
-            "각 점의 두 후보에 대하여 거리를 확인하고 조건을 통과한 배치 두 개를 남겨도 된다.",
-            "한 점의 부호만 바꾼 배치도 두 거리 조건을 만족한다고 했다.",
-          ),
-          mark(
-            tex`$|b|=${fraction(b, d)}=${b / d}$이므로 $b$는 정수이다. $|a|$와 $|c|$는 분자가 분모로 나누어떨어지지 않으므로 $a$와 $c$는 정수가 아니다. 앞에서 구한 두 배치의 음의 정수는 차례로 $${negativeIntegerCount(negativeA, d)}$개와 $${negativeIntegerCount(positiveA, d)}$개이다. 정확히 $${count}$개인 배치만 남긴다.`,
-            "정수인 좌표를 바르게 골랐으나 두 배치에서 그 좌표의 부호를 모두 확인하지 않았다.",
-            "두 배치에서 음수에 표시한 뒤 정수만 골라 그 개수를 확인해도 된다.",
-            "정수가 아닌 음의 유리수도 음의 정수로 셌다.",
-          ),
-          found,
-        ),
-      };
-    }),
-  ),
+        };
+      }),
+    ),
+    ...[3, 4, 5, 6].flatMap((d) => [
+      signsCase(d, true, true),
+      signsCase(d, false, false),
+    ]),
+  ],
   solve(content, figure) {
     requireCondition(figure === undefined);
+    if (content.endsWith(signEnd)) {
+      const { rows, d } = checkSigns(content);
+      return distanceAnswer(rows, d);
+    }
     const {
       lengths: [a, b, c],
       distances: [ab, bc],
@@ -181,6 +282,14 @@ const signedDistanceConfigurations: ReasoningFamily = {
     return distanceAnswer(matches, denominator);
   },
   methodEvidence(content) {
+    if (content.endsWith(signEnd)) {
+      const { rows, middles, d } = checkSigns(content);
+      return [
+        ["같은 쪽에 있을 때", "서로 다른 쪽에 있을 때"],
+        [triple(rows[0], d)],
+        middles.map((m) => fraction(m, d)),
+      ];
+    }
     distanceFacts(content);
     return [
       ["같은 쪽에 있을 때", "서로 다른 쪽에 있을 때", "주어진 거리는"],

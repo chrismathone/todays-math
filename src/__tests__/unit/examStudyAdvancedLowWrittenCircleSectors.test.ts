@@ -124,6 +124,26 @@ function diagram(item: ExamStudyDraft, labels: string) {
 }
 
 function checkPerimeters(item: ExamStudyDraft) {
+  if (item.parameters.commonRadius) {
+    const [, left, right, sum, arcSum, joined, sameArcSum] =
+      /중심각의 비는 \$(\d+):(\d+)\$이다.*\$(\d+)\+(\d+)\\pi\$이다.*\$(\d+)\+(\d+)\\pi\$이다/
+        .exec(item.content)!
+        .map(Number);
+    const [, arcAB, arcBC, radius] =
+      /길이는 각각 \$(\d+)\\pi\$, \$(\d+)\\pi\$이고, 원의 반지름은 \$(\d+)\$/
+        .exec(item.answer)!
+        .map(Number);
+    const { a, b, c } = diagram(item, "ABCO");
+    expect(angle(a, b) + angle(b, c)).toBeCloseTo(angle(a, c), 8);
+    expect(angle(a, b) / angle(b, c)).toBeCloseTo(left / right, 8);
+    expect(arcSum).toBe(sameArcSum);
+    expect(sum - joined).toBe(2 * radius);
+    expect(joined).toBe(2 * radius);
+    expect(arcAB + arcBC).toBe(arcSum);
+    expect((radius * angle(a, b)) / 180).toBeCloseTo(arcAB);
+    expect((radius * angle(b, c)) / 180).toBeCloseTo(arcBC);
+    return;
+  }
   const [, leftText, rightText, offsetText, multipleText, differenceText] =
     /중심각의 비는 \$(\d+):(\d+)\$이다.*둘레는 \$(\d+)\+(\d+)\\pi\$이고.*이보다 \$(\d+)\\pi\$만큼/.exec(
       item.content,
@@ -277,16 +297,18 @@ describe("J10604 advanced-low written circle and sectors", () => {
       expect(family.directSelectionOnly).toBe(true);
       expect(family.recipeScopedVersion).toBe(true);
       const prompts = new Set<string>();
-      for (let variant = 0; variant < 32; variant++) {
+      const size = family === perimeters ? 48 : 32;
+      for (let variant = 0; variant < size; variant++) {
         const draft = family.generate(0, variant);
         prompts.add(draft.content);
         expect(draft.difficulty).toBe(difficulty);
         expect(draft.questionType).toBe(format);
         expect(draft.solution.split("\n")).toHaveLength(5);
         expect(draft.solution).not.toMatch(/(^|\n)\s*(?:\d+[.)]|[①-⑤])|\?/);
-        if (family === perimeters)
-          perimeterBranches.add(checkPerimeters(draft));
-        else arcOrders.add(checkExterior(draft));
+        if (family === perimeters) {
+          const branch = checkPerimeters(draft);
+          if (branch !== undefined) perimeterBranches.add(branch);
+        } else arcOrders.add(checkExterior(draft));
         const diagramKey = JSON.stringify(draft.figureSpec);
         if (!rendered.has(diagramKey)) {
           const svg = await renderFigureSpec(draft.figureSpec, {
@@ -324,7 +346,7 @@ describe("J10604 advanced-low written circle and sectors", () => {
           ).not.toThrow();
         }
       }
-      expect(prompts.size).toBe(32);
+      expect(prompts.size).toBe(size);
     }
     expect(perimeterBranches).toEqual(new Set([1, 2, 3]));
     expect(arcOrders).toEqual(new Set([true, false]));

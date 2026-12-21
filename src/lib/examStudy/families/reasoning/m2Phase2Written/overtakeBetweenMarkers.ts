@@ -49,6 +49,54 @@ function make(slow: number, fast: number, left: number, right: number) {
   };
 }
 
+const staggeredStem =
+  /^직선 주로에서 첫 주자는 기준선에서 초속 \$(\d+)\\,\\mathrm\{m\}\$로 출발한다\. 둘째 주자는 기준선보다 \$(\d+)\\,\\mathrm\{m\}\$ 뒤에 있는 곳에서 초속 \$(\d+)\\,\\mathrm\{m\}\$로 출발한다\. 둘째 출발은 첫 출발보다 양의 정수 초만큼 늦다\. 처음 만나는 곳이 기준선에서 \$(\d+)\\,\\mathrm\{m\}\$ 이상 \$(\d+)\\,\\mathrm\{m\}\$ 이하 떨어진 곳이 되려면, 출발 시각의 차로 무엇이 가능한지 모두 구하시오\.$/u;
+
+function makeStaggered(
+  slow: number,
+  fast: number,
+  rear: number,
+  left: number,
+  right: number,
+) {
+  const denominator = slow * fast;
+  const lower = (fast - slow) * left - rear * slow;
+  const upper = (fast - slow) * right - rear * slow;
+  const first = Math.max(1, Math.ceil(lower / denominator));
+  const last = Math.floor(upper / denominator);
+  const model = tex`두 사람이 기준선 앞 $d$미터에서 만난다면 앞 주자의 이동 거리는 $d$미터이고 뒤 주자는 뒤쪽 출발점부터 $d+${rear}$미터를 달린다. 출발 간격을 $t$초라 하면 같은 첫 출발을 기준으로 도달 시각은 $\frac{d}{${slow}}$와 $t+\frac{d+${rear}}{${fast}}$이다.`;
+  const interval = tex`두 도달 시각을 같게 하면 $t=\frac{(${fast - slow})d-${rear * slow}}{${denominator}}$이다. 거리가 커질수록 이 값이 커지고 두 표지를 모두 포함하므로, 시간 차는 $\frac{${lower}}{${denominator}}\le t\le\frac{${upper}}{${denominator}}$이다.`;
+  const end = `이 범위의 양의 정수는 $${first}$초부터 $${last}$초까지이다. 두 표지를 포함하므로 정수인 끝값도 가능하다.`;
+  return {
+    parameters: { slow, fast, rear, left, right },
+    branch: "뒤로 떨어진 출발점 때문에 이동 거리에 상수 차가 있음",
+    content: tex`직선 주로에서 첫 주자는 기준선에서 초속 $${slow}\,\mathrm{m}$로 출발한다. 둘째 주자는 기준선보다 $${rear}\,\mathrm{m}$ 뒤에 있는 곳에서 초속 $${fast}\,\mathrm{m}$로 출발한다. 둘째 출발은 첫 출발보다 양의 정수 초만큼 늦다. 처음 만나는 곳이 기준선에서 $${left}\,\mathrm{m}$ 이상 $${right}\,\mathrm{m}$ 이하 떨어진 곳이 되려면, 출발 시각의 차로 무엇이 가능한지 모두 구하시오.`,
+    ...response(
+      answerFor(first, last),
+      mark(
+        model,
+        "뒤 주자의 이동 거리에 출발점의 차를 넣었다.",
+        "뒤 주자가 출발하는 순간의 앞서 있는 거리에서 시작해 두 속력의 차를 적용했다.",
+        "두 주자가 같은 출발점에서 뛰었다고 놓았다.",
+      ),
+      "뒤 주자가 더 빨라 출발한 뒤 한 번만 앞 주자를 따라잡는다.",
+      mark(
+        interval,
+        "두 도착 시각을 같게 두었거나 위치의 범위에서 시간의 범위를 올바르게 옮겼다.",
+        "각 표지에 도착하는 두 주자의 이동 시간을 차례로 비교했다.",
+        "거리의 차를 반대 방향으로 적용했다.",
+      ),
+      mark(
+        end,
+        "가능한 정수의 양쪽 경계 중 하나를 올바르게 확인했다.",
+        "양의 정수 끝값마다 만나게 되는 위치를 도달 시각으로 확인했다.",
+        "두 표지를 모두 제외했다.",
+      ),
+      answerFor(first, last),
+    ),
+  };
+}
+
 export const overtakeBetweenMarkers = written({
   id: "reasoning-m2-lower-overtake-between-markers",
   grade: "중2",
@@ -60,16 +108,45 @@ export const overtakeBetweenMarkers = written({
   directSelectionOnly: true,
   prerequisites: ["m2-02-01-c6", "m2-02-01-c8"],
   cases: [
-    [3, 5, 18, 45],
-    [4, 6, 24, 49],
-    [4, 7, 25, 56],
-    [5, 8, 30, 79],
-    [3, 4, 24, 60],
-    [4, 8, 20, 53],
-    [5, 9, 24, 90],
-    [5, 7, 41, 91],
-  ].map(([slow, fast, left, right]) => make(slow, fast, left, right)),
+    ...[
+      [3, 5, 18, 45],
+      [4, 6, 24, 49],
+      [4, 7, 25, 56],
+      [5, 8, 30, 79],
+      [3, 4, 24, 60],
+      [4, 8, 20, 53],
+      [5, 9, 24, 90],
+      [5, 7, 41, 91],
+    ].map(([slow, fast, left, right]) => make(slow, fast, left, right)),
+    makeStaggered(3, 6, 6, 24, 48),
+    makeStaggered(4, 8, 16, 48, 96),
+  ],
   inspect(content) {
+    if (staggeredStem.test(content)) {
+      const [slow, rear, fast, left, right] = read(content, staggeredStem).map(
+        Number,
+      );
+      const possible = Array.from({ length: right }, (_, i) => i + 1).filter(
+        (t) => {
+          const elapsedAfter = (rear + slow * t) / (fast - slow);
+          const distance = slow * (t + elapsedAfter);
+          return left <= distance && distance <= right;
+        },
+      );
+      requireCondition(possible.length > 0);
+      const first = possible[0],
+        last = possible.at(-1)!;
+      return {
+        answer: answerFor(first, last),
+        methods: [
+          [tex`$t+\frac{d+${rear}}{${fast}}$`],
+          [
+            tex`\frac{${(fast - slow) * left - rear * slow}}{${slow * fast}}\le t`,
+          ],
+          [`$${first}$초`, `$${last}$초`],
+        ],
+      };
+    }
     const [slow, fast, left, right] = read(
       content,
       /^직선 주로에서 두 주자가 같은 출발선에서 같은 방향으로 달린다\. 앞서 출발하는 주자의 속력은 초속 \$(\d+)\\,\\mathrm\{m\}\$, 나중에 출발하는 주자의 속력은 초속 \$(\d+)\\,\\mathrm\{m\}\$로 각각 일정하다\. 두 번째 출발은 첫 출발에서 양의 정수 초만큼 늦다\. 나중에 출발한 주자가 앞 주자와 같은 위치에 처음 도달하는 곳은 출발선에서 \$(\d+)\\,\\mathrm\{m\}\$ 이상 \$(\d+)\\,\\mathrm\{m\}\$ 미만 떨어져야 한다\. 가능한 출발 시각의 차를 모두 구하시오\.$/,

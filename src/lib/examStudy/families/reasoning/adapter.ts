@@ -141,7 +141,26 @@ export function createReasoningFamily(
     !EXTENDING_DIFFICULTIES.some((level) => difficulty === level)
   )
     throw new Error(`${id} 중간값 검산이 필요합니다.`);
-  const original = interleave(structuredClone(author.cases));
+  const authored = structuredClone(author.cases);
+  const order = author.practiceOrder;
+  const original = order
+    ? order.map((index) => authored[index])
+    : interleave(authored);
+  if (
+    order &&
+    (order.length !== authored.length ||
+      new Set(order).size !== authored.length ||
+      original.some((entry, index) => {
+        const next = original[(index + 1) % original.length];
+        return (
+          !entry ||
+          !next ||
+          entry.answer === next.answer ||
+          entry.branch === next.branch
+        );
+      }))
+  )
+    throw new Error(`${id} 순환 출제 차례가 저작 사례와 맞지 않습니다.`);
   const sourceText = new Map<ReasoningCase, string>();
   const cases = original.map((entry) => {
     const { corrected } = prepareReasoningText(author, entry);

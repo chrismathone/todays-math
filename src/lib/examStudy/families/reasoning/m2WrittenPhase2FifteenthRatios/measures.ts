@@ -78,6 +78,87 @@ function spreadGivens(content: string, figure?: Record<string, unknown>) {
   return { perimeter, gap, area };
 }
 
+const unevenEnd =
+  "둘레의 증가량이 감소량보다 작을 때 두 넓이의 변화량을 각각 비교하여, 어느 묶음의 넓이 합이 얼마나 큰지 설명하시오.";
+const unevenPrompt = (
+  perimeter: number,
+  area: number,
+  below: number,
+  above: number,
+) =>
+  tex`서로 닮은 종이 도형 ${P}, ${Q}, ${R}이 있다. ${Q}의 둘레는 ${m(perimeter)}이고 넓이는 ${m(area)}이다. ${P}의 둘레는 ${Q}보다 ${m(below)}만큼 짧고, ${R}의 둘레는 ${Q}보다 ${m(above)}만큼 길다. ${Q} 두 장과 ${P}, ${R} 한 장씩을 두 묶음으로 비교한다. ${unevenEnd}`;
+
+function unevenAnswer(difference: number, divisor: number) {
+  if (difference > 0) return spreadAnswer(frac(difference, divisor));
+  if (!difference) return "두 묶음의 넓이 합은 같다.";
+  return tex`${Q} 두 장의 넓이 합이 ${P}, ${R} 한 장씩의 넓이 합보다 ${m(frac(-difference, divisor))}만큼 크다.`;
+}
+
+function unevenCase(unit: number, step: number): ReasoningCase {
+  const perimeter = 8 * unit;
+  const area = 5 * unit ** 2;
+  const small = unit - step;
+  const large = unit + step - 1;
+  const shrink = area - 5 * small ** 2;
+  const growth = 5 * large ** 2 - area;
+  const lengths = tex`세 둘레는 ${m(perimeter - 8 * step)}, ${m(perimeter)}, ${m(perimeter + 8 * (step - 1))}이고, 대응변의 길이 비도 이 둘레의 비와 같다. 비를 정리하면 ${m(tex`${small}:${unit}:${large}`)}이다.`;
+  const areas = tex`넓이의 비는 길이 비의 제곱이고 가운데 도형의 넓이는 ${m(tex`5\times${unit}^2`)}이다. 작은 도형의 넓이는 ${m(tex`5\times${small}^2=${area - shrink}`)}, 큰 도형의 넓이는 ${m(tex`5\times${large}^2=${area + growth}`)}이다.`;
+  const compare = tex`가운데 도형에 비해 작은 도형에서 ${m(shrink)}만큼 줄고 큰 도형에서 ${m(growth)}만큼 늘어난다. 따라서 두 묶음의 넓이 차는 ${m(tex`${growth}-${shrink}=${growth - shrink}`)}이고 그 부호로 어느 쪽이 큰지 알 수 있다.`;
+  const answer = unevenAnswer(growth - shrink, 1);
+  return {
+    parameters: { perimeter, area, below: 8 * step, above: 8 * (step - 1) },
+    branch: "비대칭 둘레 변화에서 감소한 넓이와 증가한 넓이를 따로 계산",
+    content: unevenPrompt(perimeter, area, 8 * step, 8 * (step - 1)),
+    answer,
+    steps: [
+      lengths,
+      areas,
+      compare,
+      "둘레 증가량만으로 판단하면 늘어나기 전의 길이가 더 길다는 사실을 놓칠 수 있다.",
+      answer,
+    ],
+    methods: [
+      mark(
+        lengths,
+        "작은 도형 또는 큰 도형의 둘레를 바르게 구했다.",
+        "가운데 도형의 둘레를 기준으로 두 도형의 닮음비를 각각 구했다.",
+        "비대칭인 두 둘레 차를 같다고 놓았다.",
+      ),
+      mark(
+        areas,
+        "닮음비를 제곱해 한 도형의 넓이를 바르게 구했다.",
+        "가운데 도형의 넓이에 대응하는 닮음비의 제곱을 나누어 넓이의 기준값을 구했다.",
+        "둘레의 변화 비율을 넓이에 그대로 곱했다.",
+      ),
+      mark(
+        compare,
+        "늘어나거나 줄어든 넓이 중 하나를 바르게 구했다.",
+        "두 묶음의 전체 넓이를 각각 계산해 비교했다.",
+        "늘어난 둘레가 더 짧다는 이유만으로 넓이 증가량도 반드시 작다고 판단했다.",
+      ),
+    ],
+  };
+}
+
+function unevenGivens(content: string, figure?: Record<string, unknown>) {
+  checkFigure(figure);
+  const [perimeter, area, below, above] = givens(content, unevenPrompt, 4);
+  if (!(above < below && below < perimeter))
+    throw Error("서로 다른 둘레의 증감을 확인해야 합니다.");
+  const divisor = perimeter ** 2;
+  const shrinkNumerator = area * (divisor - (perimeter - below) ** 2);
+  const growNumerator = area * ((perimeter + above) ** 2 - divisor);
+  return {
+    perimeter,
+    area,
+    below,
+    above,
+    divisor,
+    shrinkNumerator,
+    growNumerator,
+  };
+}
+
 export const equalPerimeterSpread: ReasoningFamily = {
   ...middleTwo,
   section,
@@ -88,20 +169,32 @@ export const equalPerimeterSpread: ReasoningFamily = {
     "둘레 차가 대칭인 세 닮은 도형에서 제곱을 전개하면 일차항은 상쇄되고 두 간격의 제곱만 남는다. 늘어난 넓이와 줄어든 넓이가 다른 이유를 설명한다.",
   prerequisites: ["m2-01-07-c3"],
   cases: [
-    [4, 1],
-    [5, 2],
-    [5, 3],
-    [6, 1],
-    [6, 2],
-    [7, 3],
-    [7, 4],
-    [8, 2],
-    [8, 5],
-    [9, 4],
-    [9, 5],
-    [10, 6],
-  ].map(([unit, step]) => areaSpread(unit, step)),
+    ...[
+      [4, 1],
+      [5, 2],
+      [5, 3],
+      [6, 1],
+      [6, 2],
+      [7, 3],
+      [7, 4],
+      [8, 2],
+      [8, 5],
+      [9, 4],
+      [9, 5],
+      [10, 6],
+    ].map(([unit, step]) => areaSpread(unit, step)),
+    ...[5, 6, 7, 8].flatMap((unit) =>
+      [2, 3, 4].map((step) => unevenCase(unit, step)),
+    ),
+  ],
   solve(content, figure) {
+    if (content.endsWith(unevenEnd)) {
+      const { divisor, shrinkNumerator, growNumerator } = unevenGivens(
+        content,
+        figure,
+      );
+      return unevenAnswer(growNumerator - shrinkNumerator, divisor);
+    }
     const { perimeter, gap, area } = spreadGivens(content, figure);
     const smaller = (perimeter - gap) ** 2;
     const larger = (perimeter + gap) ** 2;
@@ -110,6 +203,24 @@ export const equalPerimeterSpread: ReasoningFamily = {
     );
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(unevenEnd)) {
+      const {
+        perimeter,
+        area,
+        below,
+        above,
+        divisor,
+        shrinkNumerator,
+        growNumerator,
+      } = unevenGivens(content, figure);
+      const shrink = shrinkNumerator / divisor;
+      const grow = growNumerator / divisor;
+      return [
+        [m(perimeter - below), m(perimeter + above)],
+        [`=${area - shrink}$`, `=${area + grow}$`],
+        [m(`${grow}-${shrink}=${grow - shrink}`)],
+      ];
+    }
     const { perimeter, gap, area } = spreadGivens(content, figure);
     const denominator = perimeter ** 2;
     return [

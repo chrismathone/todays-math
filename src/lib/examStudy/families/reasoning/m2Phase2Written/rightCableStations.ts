@@ -68,6 +68,52 @@ function make(left: number, right: number) {
   };
 }
 
+const spanEnd = tex`두 기둥에서 만들어지는 직각삼각형의 합동을 이용해 양쪽 끝 구간 $${AB}$와 $${DE}$의 길이를 각각 구하시오.`;
+function spanPrompt(total: number, partial: number) {
+  return tex`점 $${A}$, $${B}$, $${C}$, $${D}$, $${E}$는 이 순서로 한 직선 위에 있다. $${BF}\perp${track}$, $${DG}\perp${track}$이고 두 기둥에 연결된 줄의 길이는 $${FA}=${FC}$, $${GC}=${GE}$이다. 두 끝 $${A}$, $${E}$ 사이의 거리는 $${total}$ 센티미터이고, $${A}$에서 둘째 기둥의 밑점 $${D}$까지의 거리는 $${partial}$ 센티미터이다. ${spanEnd}`;
+}
+const spanAnswer = (left: number, right: number) =>
+  tex`$${AB}=${cm(left)}$, $${DE}=${cm(right)}$이다.`;
+
+function makeSpan(left: number, right: number) {
+  const total = 2 * (left + right);
+  const partial = 2 * left + right;
+  const source = make(left, right);
+  const distance = tex`점 $${D}$가 두 끝점 $${A}$와 $${E}$ 사이에 있으므로 오른쪽 끝 구간은 $${DE}=(${total}-${partial})\,\mathrm{cm}=${cm(right)}$이다. 오른쪽 직각삼각형의 합동으로 $${CD}$도 $${cm(right)}$이다. 따라서 $${AC}$는 $${partial}-${right}=${2 * left}$ 센티미터이고, 왼쪽 합동에 의해 $${B}$는 이 구간의 중점이므로 $${AB}=${cm(left)}$이다.`;
+  const answer = spanAnswer(left, right);
+  return {
+    parameters: { total, partial, endToFoot: true },
+    branch: "끝점에서 밑점까지 잰 거리로 한쪽 구간부터 복원",
+    content: spanPrompt(total, partial),
+    ...response(
+      answer,
+      source.steps[0],
+      source.methods[0],
+      source.methods[1],
+      mark(
+        distance,
+        "전체 길이와 부분 길이로 끝 구간 하나를 바르게 구했다.",
+        "왼쪽 끝 구간을 $x$, 오른쪽 끝 구간을 $y$로 놓고 두 기록을 연립해도 된다.",
+        "두 기둥 사이의 거리와 끝점에서 둘째 기둥까지의 거리를 같다고 보았다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function checkSpan(content: string) {
+  const [total, partial] = readGivens(content, spanPrompt);
+  const [left, right] = only(
+    range(1, total - 1).flatMap((l) => {
+      const r = total / 2 - l;
+      return r > 0 && Number.isInteger(r) && 2 * l + r === partial
+        ? [[l, r]]
+        : [];
+    }),
+  );
+  return { total, partial, left, right };
+}
+
 export const rightCableStations = written({
   id: "reasoning-m2-lower-right-congruence-cable-stations",
   grade: "중2",
@@ -79,11 +125,32 @@ export const rightCableStations = written({
   title: "두 기둥의 같은 줄 길이로 가운데 점의 위치 찾기",
   insight:
     "각 기둥의 직각삼각형을 따로 합동으로 대응시켜 두 밑점이 각각 중점임을 알아내고, 바깥 길이의 차를 안쪽 길이의 차로 바꾼다.",
-  cases: range(0, 7).flatMap((i) => [
-    make(9 + 2 * i, 3 + i),
-    make(15 + 2 * i, 11 + i),
-  ]),
+  cases: [
+    ...range(0, 7).flatMap((i) => [
+      make(9 + 2 * i, 3 + i),
+      make(15 + 2 * i, 11 + i),
+    ]),
+    ...range(0, 7).flatMap((i) => [
+      makeSpan(8 + i, 3 + i),
+      makeSpan(17 + i, 7 + i),
+    ]),
+  ],
   inspect(content) {
+    if (content.endsWith(spanEnd)) {
+      const { total, partial, left, right } = checkSpan(content);
+      return {
+        answer: spanAnswer(left, right),
+        methods: [
+          [tex`${AB}=${BC}`, tex`\mathrm{RHS}`],
+          [tex`${CD}=${DE}`, tex`\mathrm{RHS}`],
+          [
+            tex`(${total}-${partial})`,
+            tex`${partial}-${right}=${2 * left}`,
+            cm(left),
+          ],
+        ],
+      };
+    }
     const [span, extra] = readGivens(content, prompt);
     // Place B at coordinate 0 and D at span. For each possible C, reflect
     // it across the two feet; these are the only endpoints at equal cable

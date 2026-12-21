@@ -77,6 +77,83 @@ const givens = [
   [7, 4, 9, 6],
 ];
 
+const equalityEnd =
+  "가능한 $(a,b)$를 모두 구하고, 경계에 놓이는 해가 조건을 만족하는지 설명하시오.";
+const equalityPrompt = (p: number, q: number, d: number, n: number) =>
+  tex`연립방정식 $x+${p}y=a$, $${q}x+${q * p}y=b$에서 $a,b$는 자연수이다. $x,y$가 모두 자연수인 해가 정확히 $${n}$쌍이고, 그중 $x=${d}y$인 해가 있다. ${equalityEnd}`;
+
+function makeEquality(p: number, q: number, d: number, y: number) {
+  const a = (p + d) * y;
+  const n = Math.floor((a - 1) / p);
+  const lower = p * n + 1,
+    upper = p * (n + 1);
+  const limit = tex`첫째 식에서 $x=a-${p}y$가 양수여야 하므로 $${p}y<a$이다. 자연수 해가 정확히 $${n}$쌍이면 마지막으로 되는 $y$는 $${n}$이고 다음 값은 안 된다. 따라서 $a$의 범위는 $${bounds(lower, upper)}$이다.`;
+  const exact = tex`$x=${d}y$인 해를 첫째 식에 넣으면 $a=${p + d}y$이다. 이때 $y$도 자연수이므로 $a$는 $${p + d}$의 배수이다. 앞 범위에 들어 있는 이 배수는 $${a}$뿐이다.`;
+  const confirm = tex`이때 $y=${y}$, $x=${d * y}$가 자연수이고 실제로 $x=${d}y$이며, $b=${q}a=${q * a}$로 두면 두 식을 모두 만족한다.`;
+  const answer = answerFor([`(${a},${q * a})`]);
+  return {
+    parameters: { p, q, d, n, equality: true },
+    branch: "자연수 해의 개수 범위에서 경계 해가 만드는 배수만 남김",
+    content: equalityPrompt(p, q, d, n),
+    ...response(
+      answer,
+      mark(
+        tex`두 번째 식에서 첫째 식의 $${q}$배를 빼면 $b=${q}a$이다. 두 식의 왼쪽이 비례하고 실제로 해가 있으므로 이 관계는 반드시 성립한다.`,
+        "두 식의 상수항이 같은 배수 관계여야 함을 구했다.",
+        "해 하나를 두 식에 대입해 두 상수항의 비를 찾았다.",
+        "왼쪽만 같게 만들면 우변을 확인할 필요가 없다고 보았다.",
+      ),
+      mark(
+        limit,
+        "자연수인 해를 셀 때 마지막으로 허용되는 $y$를 구했다.",
+        "가능한 $y$와 그 바로 다음 값을 첫째 식에 차례로 넣어 부등식을 세웠다.",
+        "자연수 후보에서 $y=0$을 포함했다.",
+      ),
+      mark(
+        exact,
+        "등식 조건의 해를 대입하여 $a$가 만족하는 배수 관계를 구했다.",
+        "앞의 범위 내의 각 후보에 대해 $x$와 $y$의 경계식이 성립하는 자연수 쌍을 찾아도 된다.",
+        "등식으로 주어진 두 양이 한쪽이 더 커야 하는 조건이라고 해석했다.",
+      ),
+      mark(
+        confirm,
+        "가능한 두 상수항을 구하거나 경계 해를 원래 식에 바르게 대입했다.",
+        "두 상수항에서 자연수 해를 직접 나열한 뒤 경계에 놓이는 쌍을 확인했다.",
+        "배수 조건을 만족하는 정수를 범위 확인 없이 전부 답에 썼다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function inspectEquality(content: string) {
+  const [p, q, qp, n, d] = read(
+    content,
+    /^연립방정식 \$x\+(\d+)y=a\$, \$(\d+)x\+(\d+)y=b\$에서 \$a,b\$는 자연수이다\. \$x,y\$가 모두 자연수인 해가 정확히 \$(\d+)\$쌍이고, 그중 \$x=(\d+)y\$인 해가 있다\. 가능한 \$\(a,b\)\$를 모두 구하고, 경계에 놓이는 해가 조건을 만족하는지 설명하시오\.$/,
+  ).map(Number);
+  requireCondition(qp === q * p && p >= 2 && p <= 7 && n >= 2 && n <= 15);
+  const matches = [];
+  for (let a = 1; a <= p * (n + 1); a++) {
+    const solutions = range(1, a - 1).flatMap((x) => {
+      const y = (a - x) / p;
+      return Number.isInteger(y) ? [{ x, y }] : [];
+    });
+    const edge = solutions.find(({ x, y }) => x === d * y);
+    if (solutions.length === n && edge) matches.push({ a, ...edge });
+  }
+  requireCondition(matches.length === 1);
+  const { a, x, y } = matches[0];
+  return {
+    answer: answerFor([`(${a},${q * a})`]),
+    methods: [
+      [`$b=${q}a$`],
+      [bounds(p * n + 1, p * (n + 1))],
+      [`$a=${p + d}y$`],
+      [`$y=${y}$`, `$x=${x}$`],
+    ],
+  };
+}
+
 export const naturalSolutionCounts = written({
   id: "reasoning-m2-high-special-system-natural-solution-counts",
   grade: "중2",
@@ -87,8 +164,19 @@ export const naturalSolutionCounts = written({
   title: "자연수 해의 두 개수 기록으로 우변 복원하기",
   insight:
     "공통해가 있다는 사실로 두 식의 비례를 확정한 뒤, 서로 다른 두 개수에서 별도의 경계를 역산하고 공통으로 허용되는 자연수를 찾는다.",
-  cases: givens.map(([p, d, n, m], i) => make(p, 2 + (i % 3), d, n, m)),
+  cases: [
+    ...givens.map(([p, d, n, m], i) => make(p, 2 + (i % 3), d, n, m)),
+    ...range(0, 13).map((i) =>
+      makeEquality(
+        3 + (i % 5),
+        2 + (i % 3),
+        2 + (i % 4),
+        3 + Math.floor(i / 5),
+      ),
+    ),
+  ],
   inspect(content) {
+    if (content.endsWith(equalityEnd)) return inspectEquality(content);
     const [p, q, qp, n, d, m] = read(
       content,
       /^연립방정식 \$x\+([3-7])y=a\$, \$([2-4])x\+([1-9]\d?)y=b\$에서 \$a,b\$는 자연수이다\. \$x,y\$가 모두 자연수인 해는 정확히 \$([4-9])\$쌍이고, 그중 \$x>([2-5])y\$인 해는 정확히 \$([2-7])\$쌍이다\. 가능한 \$\(a,b\)\$를 모두 구하고 가능한 값을 빠짐없이 찾은 이유를 설명하시오\.$/,

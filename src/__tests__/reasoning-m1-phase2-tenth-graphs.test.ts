@@ -14,7 +14,7 @@ describe("중1 좌표평면·그래프 심화하 서술형", () => {
       const domain = family.paramDomain;
       if (domain.kind !== "finite")
         throw Error("유한한 문항 범위가 필요합니다.");
-      expect(domain.size).toBe([16, 16, 12, 12, 12][index]);
+      expect(domain.size).toBe([16, 16, 14, 16, 12][index]);
       expect(family.course).toBe("중1");
       expect(family.difficulties).toEqual(["심화하"]);
       expect(family.formats).toEqual(["서술형"]);

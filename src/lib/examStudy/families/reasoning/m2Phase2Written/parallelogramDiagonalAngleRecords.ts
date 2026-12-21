@@ -62,6 +62,48 @@ function make(first: number, second: number) {
   };
 }
 
+const correctEnd =
+  "나머지 세 각의 기록을 고정하고 한 각의 기록만 고쳐 평행사변형이 되게 하려면, 어느 각을 몇 도로 바꾸어야 하는지 설명하시오.";
+const correctPrompt = (first: number, second: number, measured: number) =>
+  `볼록사각형 $${shape}$에서 대각선 $${diagonal}$를 긋고 두 삼각형의 각을 각각 재었다. $${bac}$는 $${first}$도, $${cad}$는 $${second}$도, $${acb}$는 $${measured}$도이고 $${dca}$는 $${bac}$와 같다. 현재 기록에서 서로 평행하다고 확인할 수 있는 대변 한 쌍을 찾으시오. ${correctEnd}`;
+const correctAnswer = (second: number, measured: number) =>
+  `현재는 $${segment("AB")}$와 $${segment("CD")}$가 평행하다. $${acb}$를 $${deg(second)}$로 바꾸거나 $${cad}$를 $${deg(measured)}$로 바꾸면 된다.`;
+
+function makeCorrection(first: number, second: number, measured: number) {
+  const known = `대각선 $${diagonal}$를 가로지르는 두 선분 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{CD}}$에서 나온 엇각 $${bac}$와 $${dca}$가 모두 $${deg(first)}$이므로 두 선분은 평행하다.`;
+  const wrong = `나머지 대변이 평행하려면 대각선을 사이에 둔 엇각 $${cad}$와 $${acb}$가 같아야 한다. 현재 두 각은 각각 $${deg(second)}$와 $${deg(measured)}$로 다르므로 그 두 변은 평행하지 않다.`;
+  const fix = `처음 평행한 두 대변에 대응하는 각을 하나만 바꾸면 그 두 변이 더 이상 평행하지 않다. 따라서 다른 엇각 쌍에서 하나만 바꿔야 한다. $${acb}=${deg(second)}$로 맞추거나 $${cad}=${deg(measured)}$로 맞추면 두 쌍이 각각 평행해진다.`;
+  const answer = correctAnswer(second, measured);
+  return {
+    parameters: { first, second, measured, correctRecord: true },
+    branch: "이미 평행한 쌍은 보존하고 다른 대변의 엇각을 고침",
+    content: correctPrompt(first, second, measured),
+    ...response(
+      answer,
+      "대각선을 가로지르는 각에서 대변이 평행할 조건을 각각 확인할 수 있다.",
+      mark(
+        known,
+        "이미 크기가 같은 두 엇각 중 한 쌍의 이름을 바르게 적었다.",
+        "대응하는 두 각을 그림에 표시해 한 쌍의 대변이 평행함을 보였다.",
+        "대각선 양끝의 같은 쪽에 놓인 각들을 엇각으로 짝지었다.",
+      ),
+      mark(
+        wrong,
+        "나머지 대변의 엇각을 정확히 찾아 그 크기가 다름을 확인했다.",
+        "두 각의 크기를 따로 확인하여 이 두 직선이 평행할 수 없음을 설명했다.",
+        "크기가 다른 엇각이 있어도 두 변은 평행하다고 판단했다.",
+      ),
+      mark(
+        fix,
+        "바꿀 각 하나와 새로운 크기를 맞게 썼다.",
+        "두 수정안을 각각 그려 두 쌍의 대변이 모두 평행함을 확인했다.",
+        "이미 평행한 두 대변의 엇각 중 하나만 고쳤다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const parallelogramDiagonalAngleRecords = written({
   id: "reasoning-m2-lower-parallelogram-diagonal-angle-records",
   grade: "중2",
@@ -73,11 +115,55 @@ export const parallelogramDiagonalAngleRecords = written({
   title: "대각선으로 나눈 각의 순서와 평행사변형 판정",
   insight:
     "대각선 양 끝의 전체 각은 각 조각의 순서와 무관하지만, 반대쪽 두 꼭짓점의 각은 같은 삼각형에 묶이는 조각이 달라지면 바뀐다.",
-  cases: range(0, 7).flatMap((i) => [
-    make(27 + i, 42 + i),
-    make(56 + i, 31 + i),
-  ]),
+  cases: [
+    ...range(0, 7).flatMap((i) => [make(27 + i, 42 + i), make(56 + i, 31 + i)]),
+    ...range(0, 7).flatMap((i) => [
+      makeCorrection(24 + i, 40 + i, 46 + i),
+      makeCorrection(52 + i, 33 + i, 29 + i),
+    ]),
+  ],
   inspect(content) {
+    if (content.endsWith(correctEnd)) {
+      const [first, second, measured] = readGivens(content, correctPrompt);
+      requireCondition(
+        first > 0 &&
+          second > 0 &&
+          measured > 0 &&
+          second !== measured &&
+          first + second < 180 &&
+          first + measured < 180,
+      );
+      // Reconstruct opposite interior angles after each possible correction.
+      const records = [first, second, measured, first];
+      const repaired = records.flatMap((record, index) =>
+        range(1, 179).flatMap((replacement) => {
+          if (record === replacement) return [];
+          const [a1, a2, c1, c2] = records.map((value, position) =>
+            position === index ? replacement : value,
+          );
+          const b = 180 - a1 - c1;
+          const d = 180 - a2 - c2;
+          return b > 0 && b === d && a1 + a2 < 180 && a1 + a2 === c1 + c2
+            ? [[index, replacement]]
+            : [];
+        }),
+      );
+      requireCondition(
+        repaired.length === 2 &&
+          repaired[0][0] === 1 &&
+          repaired[0][1] === measured &&
+          repaired[1][0] === 2 &&
+          repaired[1][1] === second,
+      );
+      return {
+        answer: correctAnswer(second, measured),
+        methods: [
+          [deg(first), "엇각", "평행"],
+          [deg(second), deg(measured), "평행하지 않다"],
+          [`${acb}=${deg(second)}`, `${cad}=${deg(measured)}`],
+        ],
+      };
+    }
     const [first, second] = readGivens(content, prompt);
     requireCondition(
       first > 0 &&

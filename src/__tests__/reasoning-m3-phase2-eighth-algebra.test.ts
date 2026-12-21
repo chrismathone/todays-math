@@ -126,6 +126,13 @@ const solveFromPrint: Record<string, (item: ExamStudyDraft) => void> = {
     };
     const first = evaluate(p);
     const second = evaluate(q);
+    if (item.parameters.minimalMultiplier) {
+      const smallest = range(second)
+        .map((i) => i + 1)
+        .find((k) => (first * k) % second === 0);
+      expect(Number(math(item.answer).at(-1))).toBe(smallest);
+      return;
+    }
     const divisors = range(Math.floor(Math.sqrt(first)))
       .map((i) => i + 1)
       .filter((i) => first % i === 0)
@@ -140,7 +147,6 @@ const solveFromPrint: Record<string, (item: ExamStudyDraft) => void> = {
     const [p, q] = numbers(
       printed.find((form) => form.startsWith(String.raw`\frac`))!,
     );
-    const [answer] = numbers(math(item.answer).at(-1)!);
     const product = (end: number) =>
       range(end - start + 1)
         .map((i) => BigInt(i + start))
@@ -151,6 +157,20 @@ const solveFromPrint: Record<string, (item: ExamStudyDraft) => void> = {
           ],
           [BigInt(1), BigInt(1)],
         );
+    if (item.parameters.compareLowerBound) {
+      expect(item.answer).toBe("기준보다 작은 값을 만드는 자연수는 없다.");
+      // Each factor splits into forward and backward ratios. The backward
+      // product always exceeds (start - 1)/start when combined with the forward product.
+      expect(p * start).toBeLessThanOrEqual(q * (start - 1));
+      for (const finish of [start, start + 1, 200]) {
+        const [num, den] = product(finish);
+        expect(num * BigInt(start * finish)).toBe(
+          den * BigInt((start - 1) * (finish + 1)),
+        );
+      }
+      return;
+    }
+    const [answer] = numbers(math(item.answer).at(-1)!);
     expect(answer).toBeGreaterThan(start);
     const [num, den] = product(answer);
     const [prevNum, prevDen] = product(answer - 1);
@@ -170,8 +190,17 @@ describe("중3 다항식·인수분해 심화중 서술형", () => {
   for (const author of authors) {
     it(`verifies all printed cases for ${author.id}`, () => {
       const family = createReasoningFamily(author);
-      expect(new Set(author.cases.map((item) => item.branch)).size).toBe(2);
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      const size =
+        (
+          {
+            "reasoning-m3-medium-factor-use-grouped-value-gcd": 10,
+            "reasoning-m3-medium-factor-use-telescoping-square-product": 12,
+          } as Record<string, number>
+        )[family.id] ?? 8;
+      expect(new Set(author.cases.map((item) => item.branch)).size).toBe(
+        size > 8 ? 3 : 2,
+      );
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       expect(family.directSelectionOnly).toBe(true);
       for (const id of targets[family.id])
         expect(concepts.get(id)?.split("::").at(-1)).toBe(author.section);

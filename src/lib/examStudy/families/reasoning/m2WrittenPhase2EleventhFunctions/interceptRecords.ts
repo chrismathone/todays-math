@@ -164,6 +164,98 @@ function records(content: string, figure?: Record<string, unknown>) {
   return { xs, ys, results };
 }
 
+const missingEnd =
+  "빠진 세로 절편을 복원하고, 가, 나, 다의 두 절편을 가로 절편과 세로 절편의 순서쌍으로 차례로 쓰시오";
+function missingPrompt(
+  xs: readonly number[],
+  ys: readonly number[],
+  known: number,
+) {
+  return `${intro}. $x$절편의 목록은 ${list(xs)}이다. $y$절편의 목록에서 나의 값이 지워져 ${list(ys)}만 남았다. 다의 $y$절편은 $${known}$이다. ${missingEnd}.`;
+}
+
+const missingAnswer = (rows: Pair[]) =>
+  `지워진 값은 $${rows[1][1]}$이다. ${recordAnswer([rows])}`;
+
+function missingCase(a: number, b: number, c: number): ReasoningCase {
+  const xs = [a, b, c].sort((x, y) => x - y);
+  const known = -2 * c;
+  const ys = [-a, known].sort((x, y) => x - y);
+  const ordering = [showPair([a, -a]), showPair([b, b]), showPair([c, known])];
+  const fixed = `다의 세로 절편이 $${known}$이므로 다는 $y=2x+${known}$이다. $y=0$을 넣으면 다의 가로 절편은 $${c}$이다.`;
+  const remaining = `보이는 세로 절편 두 개에서 다의 값을 빼면 가의 세로 절편은 $${-a}$이다. 가는 기울기가 $1$이므로 가로 절편은 그 반대인 $${a}$이다.`;
+  const fill = `가로 절편 목록에서 두 값을 사용하고 남은 값 $${b}$는 나의 가로 절편이다. 나에서는 $y=-x+b$이므로 가로 절편과 세로 절편의 값이 같다. 각 순서쌍은 ${ordering.join(", ")}이다.`;
+  const answer = missingAnswer([
+    [a, -a],
+    [b, b],
+    [c, known],
+  ]);
+  return {
+    parameters: { xs, remainingYs: ys, knownYForDa: known },
+    branch: "기울기로 이미 아는 값의 짝을 대조해 결측 복원",
+    content: missingPrompt(xs, ys, known),
+    answer,
+    steps: [
+      "$y$절편은 상수항이고, $x$절편은 $y$가 영일 때의 $x$ 값이다.",
+      fixed,
+      remaining,
+      fill,
+      answer,
+    ],
+    methods: [
+      mark(
+        `${fixed} ${remaining}`,
+        "가나 다의 절편 한 쌍을 기울기로 확인했다.",
+        "상수항을 두 식에 각각 대입한 뒤 영이 되는 가로 좌표를 구했다.",
+        "이미 쓰인 다의 세로 절편을 가에 다시 배정했다.",
+      ),
+      mark(
+        fill,
+        "남은 가로 절편을 나에 배정하거나 가로 절편과 세로 절편이 같음을 설명했다.",
+        "남은 가로 절편을 나의 식에 넣고 세로 절편을 미지수로 둔 일차식을 풀었다.",
+        "목록에서 남은 가로 절편을 반대 부호로 바꾸어 나의 세로 절편으로 적었다.",
+      ),
+    ],
+  };
+}
+
+function missingGivens(content: string, figure?: Record<string, unknown>) {
+  const [, [rawX], [rawY], [rawKnown]] = read(
+    content,
+    figure,
+    intro,
+    /\$x\$절편의 목록은 (\$-?\d+\$(?:, \$-?\d+\$){2})이다/,
+    /\$y\$절편의 목록에서 나의 값이 지워져 (\$-?\d+\$, \$-?\d+\$)만 남았다/,
+    /^다의 \$y\$절편은 \$(-?\d+)\$이다$/,
+    missingEnd,
+  );
+  const numbers = (s: string) =>
+    [...s.matchAll(/-?\d+/g)].map(([n]) => Number(n));
+  const xs = numbers(rawX),
+    ys = numbers(rawY),
+    known = Number(rawKnown);
+  const results: Pair[][] = [];
+  for (const a of xs)
+    for (const c of xs) {
+      if (
+        a === c ||
+        known !== -2 * c ||
+        !ys.includes(known) ||
+        !ys.includes(-a)
+      )
+        continue;
+      const b = xs.find((x) => x !== a && x !== c)!;
+      results.push([
+        [a, -a],
+        [b, b],
+        [c, known],
+      ]);
+    }
+  if (new Set(xs).size !== 3 || new Set(ys).size !== 2 || results.length !== 1)
+    throw Error("빠진 값이 하나로 정해져야 합니다.");
+  return results[0];
+}
+
 export const assignInterceptRecords: ReasoningFamily = {
   id: "reasoning-m2-phase2-assign-intercept-records",
   grade: "중2",
@@ -174,11 +266,26 @@ export const assignInterceptRecords: ReasoningFamily = {
   title: "세 그래프에 두 절편 목록의 수를 한 번씩 짝짓기",
   insight:
     "각 식에서 두 절편이 만족하는 관계로 가능한 짝을 찾고, 한 그래프가 쓴 수를 다른 그래프에 쓰지 않는 조건을 함께 적용한다.",
-  cases: packs.map(makeCase),
+  cases: [
+    ...packs.map(makeCase),
+    missingCase(-4, -2, -3),
+    missingCase(7, 1, 2),
+    missingCase(-6, 5, -2),
+    missingCase(3, -5, 1),
+  ],
   solve(content, figure) {
+    if (content.endsWith(missingEnd + "."))
+      return missingAnswer(missingGivens(content, figure));
     return recordAnswer(records(content, figure).results);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(missingEnd + ".")) {
+      const [[a, first], [b], [c, third]] = missingGivens(content, figure);
+      return [
+        [`$${third}$`, `$${c}$`, `$${first}$`, `$${a}$`],
+        [`$${b}$`, showPair([b, b])],
+      ];
+    }
     const { xs, ys, results } = records(content, figure);
     return [
       coefficients.map((a, i) => {

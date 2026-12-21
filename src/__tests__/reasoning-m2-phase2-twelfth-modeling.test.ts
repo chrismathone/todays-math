@@ -139,7 +139,15 @@ const independentlySolve: Record<string, (item: ExamStudyDraft) => void> = {
     throw Error("No feasible printed allocation");
   },
   "reasoning-m2-lower-masked-wall"({ content, answer, figureSpec }) {
-    const [width, height, holeWidth, holeHeight, gap, speed] = numbers(content);
+    const [
+      width,
+      height,
+      holeWidth,
+      holeHeight,
+      gap,
+      speed,
+      downSpeed = speed,
+    ] = numbers(content);
     const points = figureSpec?.points as Record<string, [number, number]>;
     const scale = (points.B[0] - points.A[0]) / width;
     expect(scale).toBeGreaterThan(0);
@@ -168,11 +176,13 @@ const independentlySolve: Record<string, (item: ExamStudyDraft) => void> = {
     });
     expect(validHeights).toHaveLength(1);
     const [cut] = validHeights;
-    expect(numbers(answer)).toEqual([cut / speed, (height - cut) / speed]);
+    const up = cut / speed;
+    const down = (height - cut) / downSpeed;
+    expect(numbers(answer)).toEqual([up, down]);
     expect(answer).toContain(
-      2 * cut === height
+      up === down
         ? "시간은 같다"
-        : 2 * cut < height
+        : up < down
           ? "아래에서 칠하는 방법이 더 빠르다"
           : "위에서 칠하는 방법이 더 빠르다",
     );
@@ -187,7 +197,10 @@ describe("중2 연립방정식과 일차함수 활용 심화하 서술형", () =
     it(`checks all printed cases for ${author.id}`, async () => {
       const family = createReasoningFamily(author);
       expect(author.grade).toBe("중2");
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      expect(family.paramDomain).toMatchObject({
+        kind: "finite",
+        size: author.id === "reasoning-m2-lower-masked-wall" ? 12 : 8,
+      });
       expect(family.directSelectionOnly).toBe(true);
       expect(
         new Set(author.cases.map((c) => c.branch)).size,

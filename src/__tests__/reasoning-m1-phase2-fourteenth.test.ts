@@ -13,9 +13,24 @@ function checkTransfer({ content, answer, figureSpec }: ExamStudyDraft) {
   expect(figureSpec).toBeNull();
   const [whole, sentShare, returnedShare, ratio] = math(content);
   const total = Number(whole);
-  const [a, b] = ratio.split(":").map(Number);
   const p = Number(sentShare.match(/^\\frac\{1\}\{(\d+)\}$/u)?.[1]);
   const q = Number(returnedShare.match(/^\\frac\{1\}\{(\d+)\}$/u)?.[1]);
+  if (content.includes("나는 방금 받은 수")) {
+    const matches = [];
+    for (let a = 1; a < total; a++) {
+      const sent = a / p;
+      const returned = sent / q;
+      if (
+        Number.isInteger(sent) &&
+        Number.isInteger(returned) &&
+        a - sent + returned === Number(ratio)
+      )
+        matches.push([a, total - a, returned]);
+    }
+    expect(matches).toEqual([math(answer).map(Number)]);
+    return;
+  }
+  const [a, b] = ratio.split(":").map(Number);
   // Undo the second transfer from its remainder, then the first transfer.
   const finalB = (total * b) / (a + b);
   const sentBack = finalB / (q - 1);
@@ -119,7 +134,8 @@ describe("중1 일차방정식의 활용과 정비례 그래프 심화하", () =
     it(`checks all printed givens and native grading for ${author.id}`, () => {
       const family = createReasoningFamily(author);
       expect(family.directSelectionOnly).toBe(true);
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      const size = author.id === "reasoning-m1-lower-return-transfer" ? 12 : 8;
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       for (const id of targets[author.id])
         expect(concepts.get(id)?.split("::").at(-1)).toBe(author.section);
       for (const id of author.prerequisites ?? []) {
@@ -128,7 +144,7 @@ describe("중1 일차방정식의 활용과 정비례 그래프 심화하", () =
       }
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
-        expect(family.generate(712, index)).toEqual(item);
+        expect(family.generate(89 * size, index)).toEqual(item);
         expect(item.difficulty).toBe("심화하");
         if (author.geometryPoints) checkGraph(item);
         else checkTransfer(item);

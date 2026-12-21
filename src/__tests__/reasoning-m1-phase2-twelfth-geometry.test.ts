@@ -159,8 +159,10 @@ const independentlySolve: Record<string, (item: ExamStudyDraft) => void> = {
         : offsets === 0
           ? [0]
           : [Math.sqrt(offsets), -Math.sqrt(offsets)];
-    const intersections = offsetsToTest.filter(
-      (offset) => C[1] + offset < A[1] - 1e-8,
+    const intersections = offsetsToTest.filter((offset) =>
+      item.parameters.below
+        ? C[1] + offset > A[1] + 1e-8
+        : C[1] + offset < A[1] - 1e-8,
     );
     expect(answers(item.answer)).toEqual([intersections.length]);
   },
@@ -200,7 +202,8 @@ describe("중1 기본 도형과 작도 심화하 서술형", () => {
       const family = createReasoningFamily(author);
       expect(family.course).toBe("중1");
       expect(family.directSelectionOnly).toBe(true);
-      expect(family.paramDomain).toMatchObject({ kind: "finite", size: 8 });
+      const size = author.id === "reasoning-m1-lower-bisector-circle" ? 10 : 8;
+      expect(family.paramDomain).toMatchObject({ kind: "finite", size });
       expect(targets[family.id].length).toBeGreaterThan(0);
       for (const id of targets[family.id])
         expect(concepts.get(id)?.split("::").at(-1)).toBe(author.section);
@@ -210,7 +213,7 @@ describe("중1 기본 도형과 작도 심화하 서술형", () => {
       }
       for (const index of author.cases.keys()) {
         const item = family.generate(0, index);
-        expect(family.generate(912, index)).toEqual(item);
+        expect(family.generate(114 * size, index)).toEqual(item);
         expect(item.difficulty).toBe("심화하");
         independentlySolve[family.id](item);
         expect(family.verify(item)).toMatchObject({

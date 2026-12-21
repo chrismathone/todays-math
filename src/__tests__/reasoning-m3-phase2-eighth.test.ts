@@ -108,7 +108,7 @@ const checks: Record<string, (content: string, answer: string) => void> = {
       (sum - Math.sqrt(delta)) / 2,
       (sum + Math.sqrt(delta)) / 2,
     ].filter((x) => x > 0 && x <= water && 2 * x <= brine + x);
-    expect(feasible).toEqual([mass]);
+    expect([...new Set(feasible)]).toEqual([mass]);
   },
   "reasoning-m3-medium-application-card-probability-difference"(
     content,
@@ -159,7 +159,9 @@ describe.each(m3WrittenPhase2EighthFamilies)("$id", (author) => {
   it("solves every printed case and strictly renders the native partial rubric", () => {
     if (family.paramDomain.kind !== "finite")
       throw Error("Expected a finite domain");
-    expect(family.paramDomain.size).toBe(8);
+    const size =
+      author.id === "reasoning-m3-medium-application-salt-transfer" ? 12 : 8;
+    expect(family.paramDomain.size).toBe(size);
     const prompts = new Set<string>();
     for (const [index, parameters] of family.paramDomain
       .enumerate()
@@ -194,6 +196,6 @@ describe.each(m3WrittenPhase2EighthFamilies)("$id", (author) => {
           });
       }
     }
-    expect(prompts.size).toBe(8);
+    expect(prompts.size).toBe(size);
   });
 });

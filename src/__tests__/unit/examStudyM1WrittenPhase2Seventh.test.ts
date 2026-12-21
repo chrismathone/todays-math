@@ -58,7 +58,7 @@ describe("Middle 1 advanced-low plane geometry written questions", () => {
   });
 
   it("measures all three given angles and the answer in every strict triangle SVG", async () => {
-    for (const draft of drafts(triangle, 24)) {
+    for (const draft of drafts(triangle, 48)) {
       await verifyTriangle(draft);
     }
   }, 30_000);
@@ -102,7 +102,7 @@ describe("Middle 1 advanced-low plane geometry written questions", () => {
   it("runs the native verifier and preserves partial credit and carry-forward across every case", () => {
     for (const [family, size] of [
       [polygon, 20],
-      [triangle, 24],
+      [triangle, 48],
       [sector, 20],
     ] as const) {
       expect(family.directSelectionOnly).toBe(true);
@@ -213,13 +213,26 @@ async function verifyTriangle(draft: ExamStudyDraft) {
   const givens = [...draft.content.matchAll(/=(\d+)\^\\circ/g)].map(
     ([, value]) => Number(value),
   );
-  for (const [index, [start, vertex, end]] of [
-    [a, c, b],
-    [a, d, c],
-    [b, e, c],
-  ].entries()) {
+  const measuredGivens = draft.parameters.innerAngles
+    ? [
+        [a, c, b],
+        [c, a, d],
+        [c, b, e],
+      ]
+    : [
+        [a, c, b],
+        [a, d, c],
+        [b, e, c],
+      ];
+  for (const [index, [start, vertex, end]] of measuredGivens.entries()) {
     expect(measuredAngle(start, vertex, end)).toBeCloseTo(givens[index], 1);
   }
   const measured = Math.round(measuredAngle(d, p, e));
-  expect(draft.answer).toBe(tex`$\angle\mathrm{DPE}=${measured}^\circ$`);
+  const angle = tex`$\angle\mathrm{DPE}=${measured}^\circ$`;
+  const neighbor = Math.round(measuredAngle(e, p, a));
+  expect(draft.answer).toBe(
+    draft.parameters.innerAngles
+      ? tex`${angle}이고 $\angle\mathrm{EPA}=${neighbor}^\circ$이다.`
+      : angle,
+  );
 }

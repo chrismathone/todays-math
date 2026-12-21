@@ -80,6 +80,43 @@ function make(d: number, m: number, r: number) {
   };
 }
 
+const belowEnd = `직선 $${ABLine}$보다 아래에 있는 점만 허용할 때, 가능한 점 ${P}의 개수를 구하시오.`;
+function belowPrompt(d: number, m: number, r: number) {
+  return print(d, m, r).replace(
+    `직선 $${ABLine}$의 위쪽에 있는 점만 허용할 때, 가능한 점 ${P}의 개수를 구하시오.`,
+    belowEnd,
+  );
+}
+
+function makeBelow(d: number, m: number, r: number) {
+  const source = make(d, m, r);
+  const position = `점 ${C}에서 수직이등분선에 내린 수선의 발 ${H}는 ${C}와 같은 높이에 있으므로 직선 $${ABLine}$보다 위쪽이다. ${r === d ? `반지름이 $${CH}$와 같으므로 원은 수직이등분선과 ${H}에서 접한다.` : `반지름이 $${CH}$보다 길어 수직이등분선 위의 교점이 둘 있다. 아래쪽 교점은 ${H}에서 밑변 중점 ${M} 쪽에 있다. $${CM}=${m}$ 센티미터가 반지름 $${r}$ 센티미터보다 길므로 ${M}은 원 밖에 있고 아래쪽 교점도 ${M}보다 위에 있다.`} 따라서 아래에 있는 교점은 없다.`;
+  return {
+    ...source,
+    parameters: { d, m, r, below: true },
+    branch: "작도한 교점 중 기준선 아래에 남는 점을 검사",
+    content: belowPrompt(d, m, r),
+    ...response(
+      result(0),
+      source.steps[0],
+      source.methods[0],
+      mark(
+        `점 ${C}를 중심으로 선분 $${UV}$를 반지름으로 하는 원을 그린다. 두 조건을 모두 만족하는 점은 그 원과 수직이등분선의 교점이다. 그중 직선 $${ABLine}$보다 아래인 점만 고른다.`,
+        "고정 거리 조건에 맞는 원의 중심과 반지름을 올바르게 찾았다.",
+        "수직이등분선과 만나는 위치만 찾는 원호를 그려도 된다.",
+        "원과 직선의 교점을 위아래 조건 없이 모두 세었다.",
+      ),
+      mark(
+        position,
+        "수직이등분선 위의 교점이 기준선의 어느 쪽인지 바르게 확인했다.",
+        "선 아래의 수직이등분선 위 점은 중점보다 C에서 더 멀다는 사실로 반지름과 비교했다.",
+        "원과 수직이등분선의 교점 수를 곧바로 답으로 세었다.",
+      ),
+      result(0),
+    ),
+  };
+}
+
 export const bisectorCircle = illustrated({
   id: "reasoning-m1-lower-bisector-circle",
   grade: "중1",
@@ -100,16 +137,26 @@ export const bisectorCircle = illustrated({
     make(7, 25, 10),
     make(9, 15, 9),
     make(8, 10, 13),
+    makeBelow(5, 13, 5),
+    makeBelow(6, 10, 8),
   ],
   inspect(content) {
-    const [d, m, r] = readGivens(content, print);
+    const below = content.endsWith(belowEnd);
+    const [d, m, r] = readGivens(content, below ? belowPrompt : print);
     const centerHeight = Math.sqrt(m ** 2 - d ** 2);
     const offset = Math.sqrt(r ** 2 - d ** 2);
     const heights = new Set([centerHeight - offset, centerHeight + offset]);
-    const count = [...heights].filter((value) => value > 0).length;
+    const count = [...heights].filter((value) =>
+      below ? value < 0 : value > 0,
+    ).length;
     return {
       figure: figure(d, m, r),
-      ...proof(result(count), "수직이등분선", [C, `$${UV}$`, "원"], [r, count]),
+      ...proof(
+        result(count),
+        "수직이등분선",
+        [C, `$${UV}$`, "원"],
+        below ? ["아래에 있는 교점은 없다"] : [r, count],
+      ),
     };
   },
 });

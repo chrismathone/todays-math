@@ -125,6 +125,79 @@ function solvePrinted(content: string) {
   return { height, top, left, p, q, width, removed, remaining };
 }
 
+const tex = String.raw;
+const stripEnd = tex`$${"\\overline{\\mathrm{AB}}"}$의 길이와 잘라 낸 전체 넓이를 구하시오. 두 띠의 넓이가 겹치지 않는 이유도 설명하시오.`;
+const stripPrompt = (
+  height: number,
+  top: number,
+  left: number,
+  spread: number,
+) =>
+  tex`그림의 직사각형 $\mathrm{ABCD}$에서 $\mathrm{G}$는 변 $\overline{\mathrm{BC}}$의 내부에, $\mathrm{H}$는 변 $\overline{\mathrm{CD}}$의 내부에 있다. 직사각형 $\mathrm{FGCH}$만 남도록 먼저 윗부분 전체를 띠로 자르고, 그다음 남은 종이의 왼쪽 부분을 띠로 자른다. $\overline{\mathrm{BC}}=${height}\,\mathrm{cm}$, $\overline{\mathrm{BG}}=${top}\,\mathrm{cm}$, $\overline{\mathrm{DH}}=${left}\,\mathrm{cm}$이다. 먼저 자른 띠의 넓이가 나중에 자른 띠의 넓이보다 $${spread}\,\mathrm{cm}^2$만큼 크다. ${stripEnd}`;
+
+function stripCase(
+  height: number,
+  top: number,
+  left: number,
+  width: number,
+): ReasoningCase {
+  const second = (height - top) * left;
+  const first = top * width;
+  const spread = first - second;
+  const removed = first + second;
+  const split = tex`첫 띠는 원래 가로 전체와 세로 $\overline{\mathrm{BG}}$를 변으로 가진다. 둘째 띠는 처음 위쪽을 자르고 남은 종이에서만 자르므로 세로는 $${height}-${top}=${height - top}$ 센티미터, 가로는 $${left}$ 센티미터이다. 위쪽 모서리에는 이미 종이가 없으므로 두 띠에는 겹치는 부분이 없다.`;
+  const constrain = tex`둘째 띠의 넓이는 $(${height}-${top})\times${left}=${second}$ 제곱센티미터이다. 첫 띠의 넓이는 이보다 $${spread}$만큼 커서 $${second}+${spread}=${first}$ 제곱센티미터이다.`;
+  const finish = tex`첫 띠의 세로가 $${top}$ 센티미터이므로 원래의 가로는 $${first}\div${top}=${width}$ 센티미터이다. 잘라 낸 전체 넓이는 두 띠를 한 번씩 더한 $${first}+${second}=${removed}$ 제곱센티미터이다.`;
+  return {
+    parameters: { height, top, left, spread, twoStrips: true },
+    branch: "절단 순서에 따라 겹치지 않는 두 띠의 넓이로 원래 가로 복원",
+    content: stripPrompt(height, top, left, spread),
+    figureSpec: drawing(width, height, top, left),
+    answer: answer(width, removed),
+    steps: [
+      split,
+      constrain,
+      finish,
+      "두 번째에 자를 띠의 세로는 원래 세로보다 첫 띠의 세로만큼 짧다.",
+      answer(width, removed),
+    ],
+    methods: [
+      mark(
+        split,
+        "두 번째 띠에서 첫 띠의 세로를 빼는 이유를 설명했다.",
+        "두 색으로 첫 띠와 둘째 띠를 표시하여 겹치지 않는 두 부분으로 나누었다.",
+        "왼쪽의 윗모서리를 두 띠에 모두 포함시켰다.",
+      ),
+      mark(
+        constrain,
+        "한 띠의 넓이를 정확히 구했다.",
+        "첫 띠의 넓이와 둘째 띠의 넓이의 차를 식으로 놓았다.",
+        "넓이의 차를 두 띠의 넓이 합이라고 계산했다.",
+      ),
+      mark(
+        finish,
+        "원래 가로나 잘라 낸 전체 넓이를 바르게 구했다.",
+        "원래 직사각형의 넓이에서 남은 부분을 빼 전체 넓이를 확인했다.",
+        "첫 띠의 넓이만 잘라 낸 넓이로 구했다.",
+      ),
+    ],
+  };
+}
+function verifyStrips(content: string) {
+  const [height, top, left, spread] = [
+    ...content.matchAll(/=(\d+)\\,\\mathrm\{cm\}|\$(\d+)\\,\\mathrm\{cm\}\^2/g),
+  ].map(([, a, b]) => Number(a ?? b));
+  const removedSide = (height - top) * left;
+  const width = (spread + removedSide) / top;
+  if (
+    !(width > left && top < height && Number.isInteger(width)) ||
+    content !== stripPrompt(height, top, left, spread)
+  )
+    throw Error("두 띠의 길이와 넓이 차를 확인해야 합니다.");
+  const removed = height * width - (height - top) * (width - left);
+  return { height, top, left, width, removed, spread, removedSide };
+}
+
 export const cornerMat: ReasoningFamily = {
   id: "reasoning-m1-phase2-corner-mat",
   grade: "중1",
@@ -145,12 +218,29 @@ export const cornerMat: ReasoningFamily = {
     make(14, 2, 4, 16),
     make(9, 3, 3, 15),
     make(16, 4, 5, 20),
+    stripCase(10, 4, 3, 11),
+    stripCase(12, 5, 4, 13),
+    stripCase(15, 5, 5, 17),
+    stripCase(17, 6, 7, 23),
   ],
   solve(content) {
+    if (content.endsWith(stripEnd)) {
+      const { width, removed } = verifyStrips(content);
+      return answer(width, removed);
+    }
     const { width, removed } = solvePrinted(content);
     return answer(width, removed);
   },
   methodEvidence(content) {
+    if (content.endsWith(stripEnd)) {
+      const { height, top, width, removed, spread, removedSide } =
+        verifyStrips(content);
+      return [
+        [`${height}-${top}=${height - top}`, "겹치는 부분이 없다"],
+        [`${removedSide}+${spread}=${top * width}`],
+        [`=${width}$`, `=${removed}$`],
+      ];
+    }
     const { height, top, left, p, q, width, remaining, removed } =
       solvePrinted(content);
     return [

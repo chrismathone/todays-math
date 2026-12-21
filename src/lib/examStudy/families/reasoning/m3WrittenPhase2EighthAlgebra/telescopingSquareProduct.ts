@@ -43,6 +43,36 @@ function make(start: number, p: number, q: number) {
   };
 }
 
+const noneEnd =
+  "곱이 주어진 기준보다 계속 작아질 수 있는지 판정하고, 가능한 자연수 범위를 설명하시오.";
+const nonePrompt = (start: number, p: number, q: number) =>
+  tex`자연수 $n\ge ${start}$에 대하여 $k$에 $${start}$부터 $n$까지의 자연수를 차례로 넣어 얻은 $1-\frac{1}{k^2}$의 값을 모두 곱한 수를 $T$라 한다. 기준은 $\frac{${p}}{${q}}$이다. ${noneEnd}`;
+const noneAnswer = "기준보다 작은 값을 만드는 자연수는 없다.";
+
+function makeNone(start: number, p: number, q: number) {
+  const old = make(start, 2 * start - 1, 2 * start);
+  const compare = tex`정리한 식은 $T=\frac{${start - 1}}{${start}}\left(1+\frac{1}{n}\right)$이다. 유한한 자연수 $n$에 대해 $\frac{1}{n}>0$이므로 곱은 항상 $\frac{${start - 1}}{${start}}$보다 크다. 기준 $\frac{${p}}{${q}}$는 이 값 이하이므로 기준보다 작아질 수 없다.`;
+  return {
+    ...old,
+    parameters: { start, p, q, compareLowerBound: true },
+    branch: "양 끝만 남긴 곱에서 자연수로 닿을 수 없는 하한 판단",
+    content: nonePrompt(start, p, q),
+    ...response(
+      noneAnswer,
+      old.steps[0],
+      old.methods[0],
+      old.methods[1],
+      mark(
+        compare,
+        "곱을 양의 수를 더한 꼴로 고치거나 기준이 하한보다 높지 않음을 설명했다.",
+        "양수인 분모를 곱했을 때 양의 상수가 영 이하가 되어야 하는 모순으로 설명했다.",
+        "매번 감소하므로 아무리 작은 양수 기준도 정수에서 반드시 지난다고 보았다.",
+      ),
+      noneAnswer,
+    ),
+  };
+}
+
 export const telescopingSquareProduct = written({
   id: "reasoning-m3-medium-factor-use-telescoping-square-product",
   grade: "중3",
@@ -54,16 +84,43 @@ export const telescopingSquareProduct = written({
   insight:
     "각 인수를 제곱의 차로 분해하면 이웃한 분자와 분모가 지워진다. 양 끝에 남는 인수로 곱을 나타내어 처음 기준을 만족하는 자연수를 구한다.",
   cases: [
-    [3, 3, 4],
-    [3, 9, 13],
-    [4, 5, 6],
-    [4, 4, 5],
-    [5, 8, 9],
-    [5, 7, 8],
-    [6, 9, 10],
-    [6, 11, 13],
-  ].map(([start, p, q]) => make(start, p, q)),
+    ...[
+      [3, 3, 4],
+      [3, 9, 13],
+      [4, 5, 6],
+      [4, 4, 5],
+      [5, 8, 9],
+      [5, 7, 8],
+      [6, 9, 10],
+      [6, 11, 13],
+    ].map(([start, p, q]) => make(start, p, q)),
+    makeNone(3, 2, 3),
+    makeNone(4, 7, 10),
+    makeNone(5, 4, 5),
+    makeNone(6, 9, 11),
+  ],
   inspect(content) {
+    if (content.endsWith(noneEnd)) {
+      const [start, p, q] = [
+        ...content.matchAll(
+          /\$n\\ge (\d+)\$|기준은 \$\\frac\{(\d+)\}\{(\d+)\}\$/g,
+        ),
+      ]
+        .flatMap((match) => match.slice(1).filter(Boolean))
+        .map(Number);
+      requireCondition(
+        content === nonePrompt(start, p, q) && start > 1 && q > 0,
+      );
+      // The cross-multiplied inequality has a nonpositive coefficient
+      // of n on the larger side and a strictly positive constant right side.
+      requireCondition(start * p - q * (start - 1) <= 0 && q * (start - 1) > 0);
+      return proof(
+        noneAnswer,
+        [tex`=\frac{k-1}{k}\cdot\frac{k+1}{k}$`],
+        [tex`$T=\frac{${start - 1}(n+1)}{${start}n}$`],
+        [tex`$\frac{${p}}{${q}}$`, tex`$\frac{1}{n}>0$`],
+      );
+    }
     const [start, repeat, p, q] = read(
       content,
       /^자연수 \$n\\ge (\d+)\$에 대하여 \$k\$에 \$(\d+)\$부터 \$n\$까지의 자연수를 차례로 넣어 얻은 \$1-\\frac\{1\}\{k\^2\}\$의 값을 모두 곱한 수를 \$T\$라 한다\. \$T\$의 값이 \$\\frac\{(\d+)\}\{(\d+)\}\$ 이하가 되는 \$n\$의 최솟값을 구하시오\. 곱해지는 각 식을 인수분해하여 중간 인수가 약분되는 까닭을 설명하시오\.$/,

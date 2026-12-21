@@ -50,6 +50,50 @@ function make(labels: number, blanks: number) {
   };
 }
 
+const restrictedEnd =
+  "가장 당첨되기 쉬운 번호의 확률을 가능한 한 낮추면 그 확률과 가 번호의 확률은 각각 얼마인지 설명하시오.";
+const restrictedPrompt = (labels: number, blanks: number) =>
+  `서로 다른 당첨 번호가 하나씩 적힌 표 $${labels}$장과 빈 표 $${blanks}$장이 있다. 처음 번호 중 가 번호는 빈 표에 더 적지 않고, 다른 번호는 빈 표에 여러 번 적어도 된다. 모든 빈 표에 번호를 적은 뒤, 각 표가 뽑힐 가능성이 같도록 한 장을 뽑는다. ${restrictedEnd}`;
+const restrictedAnswer = (amount: number, total: number) =>
+  `가장 큰 번호별 확률의 최솟값은 $${fraction(amount, total)}$이고, 가 번호의 확률은 $${fraction(1, total)}$이다.`;
+
+function makeRestricted(labels: number, blanks: number) {
+  const eligible = labels - 1;
+  const total = labels + blanks;
+  const q = Math.floor(blanks / eligible);
+  const r = blanks % eligible;
+  const amount = 1 + q + Number(r > 0);
+  const answer = restrictedAnswer(amount, total);
+  return {
+    parameters: { labels, blanks, restricted: true },
+    branch: "빈 표를 받을 수 없는 번호를 제외하고 나머지의 상한을 낮춤",
+    content: restrictedPrompt(labels, blanks),
+    ...response(
+      answer,
+      "같은 가능성을 갖는 것은 번호가 아니라 표 한 장 한 장이다.",
+      mark(
+        `가 번호가 적힌 표는 계속 $1$장이다. 전체 표는 $${total}$장이므로 가 번호가 당첨될 확률은 $${fraction(1, total)}$이다.`,
+        "가 번호가 적힌 표가 계속 한 장이라고 밝혔다.",
+        "가 번호가 적힌 표 하나를 결과로 갖는 표 전체의 목록을 생각해 한 장의 확률을 구했다.",
+        "빈 표 배정 전에 있었던 표만 분모로 셌다.",
+      ),
+      mark(
+        `빈 표는 가를 제외한 $${eligible}$개의 번호에만 배정한다. $${blanks}=${eligible}\\times${q}+${r}$이다. 먼저 빈 표를 $${q}$장씩 주고 남은 표를 서로 다른 번호에 한 장씩 주면 가장 많은 번호의 표는 처음 표까지 $${amount}$장이다.`,
+        "빈 표 배정에 가 번호를 제외하고 다른 번호에 고르게 배정했다.",
+        "한 번호가 가진 표 수를 다른 번호로 옮기면서 가능한 가장 고른 상태를 만들었다.",
+        "모든 번호가 빈 표를 받을 수 있다고 보고 번호 수 전체로 나누었다.",
+      ),
+      mark(
+        `가 이외의 모든 번호에서 표 수가 $${amount}$장보다 적다면 전체 표 수는 많아도 $1+${eligible}\\times${amount - 1}=${1 + eligible * (amount - 1)}$장이다. 이는 $${total}$장보다 적어 불가능하므로 가장 큰 확률을 $${fraction(amount, total)}$보다 작게 만들 수 없다.`,
+        "더 작은 상한에서 전체 표를 나눌 수 없다는 이유를 밝혔다.",
+        "가 이외의 번호들에서는 가장 큰 표 수가 평균 이상이어야 하므로 올림한 값이 하한이 된다고 설명했다.",
+        "가 번호의 확률이 낮으므로 모든 번호의 확률을 그 값까지 낮출 수 있다고 했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const fairBlankTickets = written({
   id: "reasoning-m2-lower-fair-blank-tickets",
   section: "확률의 뜻과 성질",
@@ -60,10 +104,31 @@ export const fairBlankTickets = written({
   title: "빈 표를 배정해서 가장 큰 확률 낮추기",
   insight:
     "가 방식은 번호를 바꿔 얻는 순서의 짝으로 공평함을 보인다. 나 방식의 같은 가능성은 번호가 아니라 표마다 주어지므로, 표를 가능한 한 고르게 배정해 가장 큰 확률을 줄인다.",
-  cases: range(3, 6).flatMap((labels) =>
-    [labels, labels + 1, 2 * labels - 1].map((blanks) => make(labels, blanks)),
-  ),
+  cases: [
+    ...range(3, 6).flatMap((labels) =>
+      [labels, labels + 1, 2 * labels - 1].map((blanks) =>
+        make(labels, blanks),
+      ),
+    ),
+    ...range(3, 6).map((labels) => makeRestricted(labels, 2 * labels - 3)),
+  ],
   inspect(content) {
+    if (content.endsWith(restrictedEnd)) {
+      const [labels, blanks] = readGivens(content, restrictedPrompt);
+      requireCondition(
+        labels >= 2 && labels <= 10 && blanks > 0 && blanks <= 40,
+      );
+      const total = labels + blanks;
+      const cap = range(1, total).find((n) => 1 + (labels - 1) * n >= total)!;
+      return {
+        answer: restrictedAnswer(cap, total),
+        methods: [
+          [`$${fraction(1, total)}$`],
+          [`$${labels - 1}$개`, `$${cap}$장`],
+          [`$${fraction(cap, total)}$`],
+        ],
+      };
+    }
     const [labels, blanks] = readGivens(content, prompt);
     requireCondition(labels >= 2 && labels <= 10 && blanks > 0 && blanks <= 40);
     // Find the smallest possible ceiling by trying one ticket count at a

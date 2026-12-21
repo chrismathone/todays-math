@@ -109,6 +109,48 @@ function make(sum: number, difference: number) {
   };
 }
 
+const innerEnd = `$${BAC}$, $${ABX}$, $${ACY}$의 크기를 각각 구하고 작은 삼각형의 내각과 큰 삼각형의 외각을 어떻게 연결했는지 설명하시오.`;
+const innerPrint = (smallBaseSum: number, b: number) =>
+  `그림에서 점 ${point("D")}와 점 ${point("E")}는 각각 삼각형 $\\mathrm{ABC}$의 변 $${segment("AB")}$와 변 $${segment("AC")}$의 양 끝점 사이에 있다. 직선 위의 점은 각각 ${"PDEQ".split("").map(point).join(", ")} 순서와 ${"XBCY".split("").map(point).join(", ")} 순서이다. 작은 삼각형 $\\mathrm{ADE}$에서 꼭짓점 ${point("D")}와 ${point("E")}에서의 내각을 더하면 $${d(smallBaseSum)}$이다. 큰 삼각형의 외각 $${ABX}$는 $${d(b)}$이다. ${innerEnd}`;
+
+function makeFromInner(apex: number, b: number) {
+  const smallBaseSum = 180 - apex;
+  const c = 180 + apex - b;
+  const crown = `작은 삼각형에서 두 밑각의 합을 평각에서 빼면 공통 꼭짓점 ${point("A")}의 각은 $${d(180)}-${d(smallBaseSum)}=${d(apex)}$이다. 따라서 $${BAC}=${d(apex)}$이다.`;
+  const adjacent = `직선 위에 ${point("X")}, ${point("B")}, ${point("C")}가 차례로 놓여 있으므로 $${ABC}$는 $${ABX}$와 평각을 이룬다. 따라서 $${ABC}=${d(180)}-${d(b)}=${d(180 - b)}$이다.`;
+  const other = `큰 삼각형의 $${ACB}$는 남은 내각이므로 $${d(180)}-${d(apex)}-${d(180 - b)}=${d(180 - c)}$이다. 이를 다시 평각에서 빼면 $${ACY}=${d(180)}-${d(180 - c)}=${d(c)}$이다.`;
+  const answer = conclusion(apex, b, c);
+  return {
+    parameters: { smallBaseSum, b, innerFirst: true },
+    branch: "작은 내각의 합으로 공통 각을 찾고 큰 외각을 내각으로 바꾸어 계산",
+    content: innerPrint(smallBaseSum, b),
+    figureSpec: figure(b, c),
+    ...response(
+      answer,
+      "작은 삼각형과 큰 삼각형에 공통으로 들어 있는 각을 먼저 정한다.",
+      mark(
+        crown,
+        "작은 삼각형의 내각의 합으로 공통인 각을 계산했다.",
+        "큰 삼각형과 작은 삼각형의 공통인 각이 어떤 반직선으로 이루어지는지 설명했다.",
+        "작은 삼각형의 두 밑각의 합을 공통 각의 크기로 썼다.",
+      ),
+      mark(
+        adjacent,
+        "큰 삼각형에서 외각과 이웃한 내각의 합이 평각임을 밝혔다.",
+        "두 반직선이 서로 반대 방향임을 이용해 이웃한 내각의 크기를 구했다.",
+        "외각을 같은 꼭짓점의 내각과 크기가 같은 것으로 보았다.",
+      ),
+      mark(
+        other,
+        "남은 큰 삼각형의 내각을 바르게 구하거나 이를 기준으로 마지막 외각을 구했다.",
+        "마지막 외각은 이웃하지 않는 두 내각의 합임을 이용해 바로 구했다.",
+        "평각에서 빼지 않고 남은 내각을 외각으로 답했다.",
+      ),
+      answer,
+    ),
+  };
+}
+
 export const sharedApexTurns = illustrated({
   id: "reasoning-m1-lower-shared-apex-turns",
   grade: "중1",
@@ -129,8 +171,32 @@ export const sharedApexTurns = illustrated({
     make(242, 34),
     make(258, 28),
     make(236, 32),
+    ...[
+      [38, 124],
+      [42, 117],
+      [46, 133],
+      [50, 126],
+      [47, 139],
+      [54, 128],
+      [61, 145],
+      [65, 139],
+    ].map(([apex, b]) => makeFromInner(apex, b)),
   ],
   inspect(content) {
+    if (content.endsWith(innerEnd)) {
+      const [smallBaseSum, b] = readGivens(content, innerPrint);
+      const apex = 180 - smallBaseSum;
+      const c = apex + (180 - b);
+      return {
+        figure: figure(b, c),
+        ...proof(
+          conclusion(apex, b, c),
+          [`$${BAC}=${d(apex)}$`],
+          [`$${ABC}=${d(180)}-${d(b)}=${d(180 - b)}$`],
+          [`$${ACY}=${d(180)}-${d(180 - c)}=${d(c)}$`],
+        ),
+      };
+    }
     const [sum, difference] = readGivens(content, print);
     const c = (sum - difference) / 2;
     const b = c + difference;

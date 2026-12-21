@@ -1,7 +1,7 @@
 import { mark, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
 import { primeFactors } from "./m1Depth/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "소인수분해";
 const tex = String.raw;
@@ -201,6 +201,79 @@ function readProduct(content: string) {
   return factors;
 }
 
+const oddProductEnd =
+  "골라낸 약수의 곱을 소인수분해하고, 이 곱에 곱하여 제곱수를 만드는 가장 작은 자연수를 설명하시오.";
+const oddProductPrompt = (factors: readonly Factor[]) =>
+  tex`자연수 $N=${factored(factors)}$의 약수 중 소인수가 한 종류이고 그 지수가 홀수인 약수를 모두 한 번씩 곱한다. ${oddProductEnd}`;
+const oddProductAnswer = (totals: readonly Factor[], multiplier: number) =>
+  tex`약수의 곱의 소인수분해는 $${factored(totals)}$이고, 곱해야 할 가장 작은 자연수는 $${multiplier}$이다.`;
+
+function oddProductEdition(factors: Factor[]): ReasoningCase {
+  const groups = factors.map(([prime, count]) => ({
+    prime,
+    exponents: range(1, count).filter((e) => e % 2 === 1),
+  }));
+  const totals = groups.map(({ prime, exponents }): Factor => [
+    prime,
+    exponents.reduce((sum, e) => sum + e, 0),
+  ]);
+  const missing = totals.filter(([, e]) => e % 2).map(([p]) => p);
+  const multiplier = missing.reduce((product, p) => product * p, 1);
+  const grouping = tex`소인수가 한 종류인 약수 중 지수가 홀수인 것만 모으면 ${groups.map(({ prime, exponents }) => "$" + exponents.map((e) => power(prime, e)).join(", ") + "$").join("와 ")}이다. 밑이 같은 것끼리 곱하면 지수를 더하므로 전체 곱은 $${factored(totals)}$이다.`;
+  const parity = tex`자연수의 제곱은 소인수의 지수가 모두 짝수이다. 전체 곱에서 지수가 홀수인 소인수는 $${missing.join(",")}$이다. 각각 한 번씩 더 곱하면 이 지수들이 모두 짝수가 된다.`;
+  const answer = oddProductAnswer(totals, multiplier);
+  return {
+    parameters: { factors, oddPowers: true },
+    branch: "홀수 지수의 약수만 모아 제곱수에 필요한 지수 보완",
+    content: oddProductPrompt(factors),
+    ...response(
+      answer,
+      "서로 다른 소인수가 두 종류 이상인 약수와 소인수가 없는 일은 고르지 않는다.",
+      mark(
+        grouping,
+        "소수 한 종류에서 조건에 맞는 약수를 모두 골랐거나 곱의 지수를 바르게 계산했다.",
+        "각 지수까지의 홀수 지수를 나열하여 소수별로 직접 더했다.",
+        "지수가 짝수인 약수까지 함께 곱했다.",
+      ),
+      mark(
+        parity,
+        "제곱수의 소인수 지수가 짝수라는 사실을 이용해 부족한 소인수를 하나 이상 찾았다.",
+        "제곱은 똑같은 자연수를 두 번 곱한 것이므로 소인수를 두 묶음으로 짝지었다.",
+        "전체 곱에서 지수가 짝수인 소인수를 한 번 더 곱해야 한다고 보았다.",
+      ),
+      mark(
+        `따라서 필요한 소인수만 각각 한 번씩 곱한 값이 $${multiplier}$이다. 필요한 소인수 하나라도 빼면 홀수 지수가 남고, 다른 소인수를 더 곱하면 더 큰 수가 되므로 이 값이 최소이다.`,
+        "필요한 소인수를 곱해 값을 구했으나 그보다 작은 수는 왜 안 되는지 설명하지 않았다.",
+        "조건을 만족하는 모든 배수가 필요한 소인수들을 가져야 함을 밝혔다.",
+        "홀수 지수인 소인수의 종류 수만 답으로 적었다.",
+      ),
+      answer,
+    ),
+  };
+}
+
+function inspectOddProduct(content: string) {
+  const factors = readFactors(content, 3);
+  requireCondition(content === oddProductPrompt(factors));
+  const selected = listDivisors(valueOf(factors))
+    .map(primeFactors)
+    .filter((items) => items.length % 2 && new Set(items).size === 1);
+  const totals = factors.map(([prime]): Factor => [
+    prime,
+    selected.reduce(
+      (sum, items) => sum + (items[0] === prime ? items.length : 0),
+      0,
+    ),
+  ]);
+  const missing = totals.filter(([, e]) => e % 2).map(([p]) => p);
+  requireCondition(missing.length > 0);
+  return {
+    totals,
+    missing,
+    multiplier: missing.reduce((product, p) => product * p, 1),
+  };
+}
+
 const productOfPrimePowerDivisors: ReasoningFamily = {
   id: "reasoning-m1-lower-factorization-product-of-prime-power-divisors",
   grade: "중1",
@@ -211,86 +284,110 @@ const productOfPrimePowerDivisors: ReasoningFamily = {
   insight:
     "같은 소수의 거듭제곱인 약수를 모아 지수를 더한다. 곱이 원래 수의 몇 제곱으로 나누어떨어지는지 지수별로 확인한다.",
   cases: [
-    [2, 3, 5],
-    [2, 3, 7],
-    [2, 5, 7],
-    [3, 5, 7],
-  ].flatMap((primes) =>
-    (
-      [
-        [4, 4, 4],
-        [3, 3, 3],
-        [1, 3, 2],
-        [2, 2, 4],
-        [3, 4, 4],
-        [4, 2, 3],
-        [4, 3, 1],
-      ] as const
-    ).map((exponents) => {
-      const factors = primes.map((prime, index): Factor => [
-        prime,
-        exponents[index],
-      ]);
-      const totals = factors.map(([prime, exponent]): Factor => [
-        prime,
-        (exponent * (exponent + 1)) / 2,
-      ]);
-      const k = Math.min(
-        ...totals.map(([, sum], index) => Math.floor(sum / exponents[index])),
-      );
-      const limitingIndex = totals.findIndex(
-        ([, sum], index) => sum < (k + 1) * exponents[index],
-      );
-      const [limitingPrime, available] = totals[limitingIndex];
-      const residual = totals
-        .map(([prime, sum], index): Factor => [
+    ...[
+      [2, 3, 5],
+      [2, 3, 7],
+      [2, 5, 7],
+      [3, 5, 7],
+    ].flatMap((primes) =>
+      (
+        [
+          [4, 4, 4],
+          [3, 3, 3],
+          [1, 3, 2],
+          [2, 2, 4],
+          [3, 4, 4],
+          [4, 2, 3],
+          [4, 3, 1],
+        ] as const
+      ).map((exponents) => {
+        const factors = primes.map((prime, index): Factor => [
           prime,
-          sum - k * exponents[index],
-        ])
-        .filter(([, exponent]) => exponent > 0);
-      const equal = residual.length === 0;
-      const answer = productAnswer(totals, k, equal);
-      const groups = factors.map(([prime, exponent], index) => {
-        const parts = range(1, exponent);
-        return tex`$${parts.map((e) => power(prime, e)).join("\\times")}=${power(prime, totals[index][1])}$`;
-      });
-      return {
-        parameters: { factors },
-        branch: equal
-          ? "원래 수의 거듭제곱과 같음"
-          : "나누고 나면 소인수가 남음",
-        content: productPrompt(factors),
-        ...response(
-          answer,
-          "소인수가 한 종류인 약수는 소수 하나의 거듭제곱이다. 각 소수를 밑으로 하고 지수가 $1$부터 $N$에서의 지수까지인 수를 고른다. $1$은 소인수가 없으므로 고르지 않는다.",
-          mark(
-            tex`밑이 같은 거듭제곱을 곱할 때는 지수를 더한다. 소수별로 고른 약수를 곱하면 ${groups.join(", ")}이다. 따라서 $P=${factored(totals)}$이다.`,
-            "소수 한 종류에 해당하는 약수를 빠짐없이 골라 곱의 지수를 바르게 구했다.",
-            "각 소수에서 지수의 합을 따로 구해 곱의 소인수분해를 써도 된다.",
-            "소인수가 둘 이상인 약수까지 곱했거나 밑이 같은 거듭제곱의 지수를 곱했다.",
+          exponents[index],
+        ]);
+        const totals = factors.map(([prime, exponent]): Factor => [
+          prime,
+          (exponent * (exponent + 1)) / 2,
+        ]);
+        const k = Math.min(
+          ...totals.map(([, sum], index) => Math.floor(sum / exponents[index])),
+        );
+        const limitingIndex = totals.findIndex(
+          ([, sum], index) => sum < (k + 1) * exponents[index],
+        );
+        const [limitingPrime, available] = totals[limitingIndex];
+        const residual = totals
+          .map(([prime, sum], index): Factor => [
+            prime,
+            sum - k * exponents[index],
+          ])
+          .filter(([, exponent]) => exponent > 0);
+        const equal = residual.length === 0;
+        const answer = productAnswer(totals, k, equal);
+        const groups = factors.map(([prime, exponent], index) => {
+          const parts = range(1, exponent);
+          return tex`$${parts.map((e) => power(prime, e)).join("\\times")}=${power(prime, totals[index][1])}$`;
+        });
+        return {
+          parameters: { factors },
+          branch: equal
+            ? "원래 수의 거듭제곱과 같음"
+            : "나누고 나면 소인수가 남음",
+          content: productPrompt(factors),
+          ...response(
+            answer,
+            "소인수가 한 종류인 약수는 소수 하나의 거듭제곱이다. 각 소수를 밑으로 하고 지수가 $1$부터 $N$에서의 지수까지인 수를 고른다. $1$은 소인수가 없으므로 고르지 않는다.",
+            mark(
+              tex`밑이 같은 거듭제곱을 곱할 때는 지수를 더한다. 소수별로 고른 약수를 곱하면 ${groups.join(", ")}이다. 따라서 $P=${factored(totals)}$이다.`,
+              "소수 한 종류에 해당하는 약수를 빠짐없이 골라 곱의 지수를 바르게 구했다.",
+              "각 소수에서 지수의 합을 따로 구해 곱의 소인수분해를 써도 된다.",
+              "소인수가 둘 이상인 약수까지 곱했거나 밑이 같은 거듭제곱의 지수를 곱했다.",
+            ),
+            tex`$N^k$의 소인수 지수는 $N$의 각 지수에 $k$를 곱한 값이다. $N^k$가 $P$의 약수이려면 모든 소수에서 이 값이 $P$의 해당 지수 이하여야 한다.`,
+            mark(
+              tex`$N^{${k}}=${factored(factors.map(([prime, exponent]) => [prime, exponent * k]))}$의 각 지수는 $P$에서의 지수 이하이다. 그러나 $N^{${k + 1}}$에서 $${limitingPrime}$의 지수는 $${exponents[limitingIndex]}\times${k + 1}=${exponents[limitingIndex] * (k + 1)}$이고, 이는 $P$에서의 지수 $${available}$보다 크다. $k$가 더 커지면 이 지수도 더 커지므로 $${k}$가 최댓값이다.`,
+              "구한 거듭제곱이 약수임을 보였거나, 다음 거듭제곱이 약수가 아님을 바르게 보였다.",
+              "소인수별로 가능한 가장 큰 지수를 구하고 그중 작은 값이 한계라고 설명해도 된다.",
+              "한 소인수에서만 지수가 충분하다는 사실로 약수임을 판단했다.",
+            ),
+            mark(
+              equal
+                ? "$P$와 $N^k$의 소인수별 지수가 모두 같으므로 두 수는 같다."
+                : tex`$P$를 $N^{${k}}$로 나눈 몫은 $${factored(residual)}$이고 $1$보다 크다. 따라서 두 수는 다르다.`,
+              "두 수가 같은지 바르게 판단했으나 몫이나 소인수별 지수로 설명하지 않았다.",
+              "두 수의 소인수별 지수를 직접 비교하여 같은지 판단해도 된다.",
+              "한쪽이 다른 쪽의 약수라는 사실만으로 두 수가 같다고 판단했다.",
+            ),
+            answer,
           ),
-          tex`$N^k$의 소인수 지수는 $N$의 각 지수에 $k$를 곱한 값이다. $N^k$가 $P$의 약수이려면 모든 소수에서 이 값이 $P$의 해당 지수 이하여야 한다.`,
-          mark(
-            tex`$N^{${k}}=${factored(factors.map(([prime, exponent]) => [prime, exponent * k]))}$의 각 지수는 $P$에서의 지수 이하이다. 그러나 $N^{${k + 1}}$에서 $${limitingPrime}$의 지수는 $${exponents[limitingIndex]}\times${k + 1}=${exponents[limitingIndex] * (k + 1)}$이고, 이는 $P$에서의 지수 $${available}$보다 크다. $k$가 더 커지면 이 지수도 더 커지므로 $${k}$가 최댓값이다.`,
-            "구한 거듭제곱이 약수임을 보였거나, 다음 거듭제곱이 약수가 아님을 바르게 보였다.",
-            "소인수별로 가능한 가장 큰 지수를 구하고 그중 작은 값이 한계라고 설명해도 된다.",
-            "한 소인수에서만 지수가 충분하다는 사실로 약수임을 판단했다.",
-          ),
-          mark(
-            equal
-              ? "$P$와 $N^k$의 소인수별 지수가 모두 같으므로 두 수는 같다."
-              : tex`$P$를 $N^{${k}}$로 나눈 몫은 $${factored(residual)}$이고 $1$보다 크다. 따라서 두 수는 다르다.`,
-            "두 수가 같은지 바르게 판단했으나 몫이나 소인수별 지수로 설명하지 않았다.",
-            "두 수의 소인수별 지수를 직접 비교하여 같은지 판단해도 된다.",
-            "한쪽이 다른 쪽의 약수라는 사실만으로 두 수가 같다고 판단했다.",
-          ),
-          answer,
+        };
+      }),
+    ),
+    ...[
+      [2, 3, 5],
+      [2, 3, 7],
+      [2, 5, 7],
+      [3, 5, 7],
+    ].flatMap((primes) =>
+      [
+        [1, 3, 4],
+        [2, 3, 4],
+        [3, 2, 4],
+        [4, 3, 2],
+        [2, 2, 2],
+      ].map((exponents) =>
+        oddProductEdition(
+          primes.map((prime, i): Factor => [prime, exponents[i]]),
         ),
-      };
-    }),
-  ),
+      ),
+    ),
+  ],
   solve(content, figure) {
     requireCondition(figure === undefined);
+    if (content.endsWith(oddProductEnd)) {
+      const { totals, multiplier } = inspectOddProduct(content);
+      return oddProductAnswer(totals, multiplier);
+    }
     const factors = readProduct(content);
     const value = valueOf(factors);
     const product = listDivisors(value)
@@ -315,6 +412,14 @@ const productOfPrimePowerDivisors: ReasoningFamily = {
     return productAnswer(totals, k, quotient === BigInt(1));
   },
   methodEvidence(content) {
+    if (content.endsWith(oddProductEnd)) {
+      const { totals, missing, multiplier } = inspectOddProduct(content);
+      return [
+        [`$${factored(totals)}$`],
+        [`$${missing.join(",")}$`],
+        [`$${multiplier}$`, "최소"],
+      ];
+    }
     readProduct(content);
     return [["지수를 더한다", "$P="], ["각 지수는", "최댓값이다"], ["두 수는"]];
   },

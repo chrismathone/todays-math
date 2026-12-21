@@ -159,6 +159,80 @@ const chordPrompt = (m: number, n: number, slope: string, length: number) =>
 const chordAnswer = (left: number, right: number) =>
   `$x$좌표 차는 점 ${A}에서 점 ${B}까지 $${left}$, 점 ${B}에서 점 ${C}까지 $${right}$이다.`;
 
+const levelEnd = `점 ${A}와 점 ${C}의 $y$좌표는 같다. 두 구간의 가로 변화량의 비를 먼저 구하고, 각 구간의 가로 변화량을 설명하시오.`;
+function levelPrompt(higher: number, lower: number, length: number) {
+  return `${chordIntro} 직선 ${AB}, ${BC}의 기울기는 각각 $${higher}$, $${lower}$이다. 점 ${C}의 $x$좌표는 점 ${A}의 $x$좌표보다 $${length}$만큼 크다. ${levelEnd}`;
+}
+
+function levelAnswer(
+  higher: number,
+  lower: number,
+  left: number,
+  right: number,
+) {
+  const divisor = gcd(higher, -lower);
+  return `가로 변화량의 비는 $${-lower / divisor}:${higher / divisor}$이다. ${chordAnswer(left, right)}`;
+}
+
+function levelCase(higher: number, fall: number, scale: number): ReasoningCase {
+  const length = scale * (higher + fall);
+  const left = scale * fall;
+  const right = scale * higher;
+  const same = `두 끝점의 높이가 같아 올라간 양과 내려간 양이 같다. 두 구간의 가로 변화량을 $p$, $q$라 하면 $${higher}p=${fall}q$이다.`;
+  const divide = `따라서 $p:q=${fall}:${higher}$이다. 전체 가로 변화량 $${length}$에 이 비를 적용하면 $p=${left}$이고 $q=${right}$이다.`;
+  const answer = levelAnswer(higher, -fall, left, right);
+  return {
+    parameters: { higher, fall, length, levelEndpoints: true },
+    branch: "두 끝점 높이가 같아 상승과 하강의 크기를 맞춤",
+    content: levelPrompt(higher, -fall, length),
+    answer,
+    steps: [
+      `점 ${A}에서 ${B}까지는 올라가고 ${B}에서 ${C}까지는 내려간다.`,
+      same,
+      divide,
+      `이때 세로 변화량은 $${higher * left}$와 $-${fall * right}$이므로 합이 영이다.`,
+      answer,
+    ],
+    methods: [
+      mark(
+        same,
+        "끝점의 높이가 같아 오르내린 높이가 같음을 설명했다.",
+        "부호를 포함한 두 세로 변화량의 합을 영으로 놓았다.",
+        "세로 변화량의 부호를 무시하고 두 높이를 더했다.",
+      ),
+      mark(
+        divide,
+        "가로 변화량의 비를 바르게 구했거나 한 구간의 가로 변화량을 알맞게 구했다.",
+        "공통인 세로 변화량을 두 기울기의 크기로 나누고 가로 변화량의 합을 이용했다.",
+        "가로 변화량의 비를 기울기 크기의 비와 같은 순서로 적었다.",
+      ),
+    ],
+  };
+}
+
+function checkLevel(content: string, figure?: Record<string, unknown>) {
+  const values = [...content.matchAll(/\$(-?\d+)\$/g)].map(([, x]) =>
+    Number(x),
+  );
+  const [higher, lower, length] = values;
+  if (
+    figure ||
+    values.length !== 3 ||
+    higher <= 0 ||
+    lower >= 0 ||
+    length < 2 ||
+    length > 100 ||
+    content !== levelPrompt(higher, lower, length)
+  )
+    throw Error("같은 높이의 끝점 조건을 확인해야 합니다.");
+  const left = Array.from({ length: length - 1 }, (_, i) => i + 1).find(
+    (x) => higher * x + lower * (length - x) === 0,
+  );
+  if (left === undefined)
+    throw Error("정수인 두 가로 변화량을 확인해야 합니다.");
+  return { higher, lower, left, right: length - left };
+}
+
 function chordCase(
   m: number,
   n: number,
@@ -211,23 +285,31 @@ export const splitSlopeTravel: ReasoningFamily = {
   title: "양 끝점의 기울기로 두 구간의 가로 변화량 찾기",
   insight:
     "구간마다 기울기가 다르면 기울기 자체를 더할 수 없다. 부호 있는 세로 변화량이 이어서 더해진다는 성질로 가로 변화량의 배분을 찾는다.",
-  cases: (
-    [
-      [2, -3],
-      [3, -2],
-      [4, -3],
-    ] as const
-  ).flatMap(([m, n]) =>
-    (
+  cases: [
+    ...(
       [
-        [2, 5],
-        [3, 4],
-        [5, 2],
-        [6, 3],
+        [2, -3],
+        [3, -2],
+        [4, -3],
       ] as const
-    ).map(([left, right]) => chordCase(m, n, left, right)),
-  ),
+    ).flatMap(([m, n]) =>
+      (
+        [
+          [2, 5],
+          [3, 4],
+          [5, 2],
+          [6, 3],
+        ] as const
+      ).map(([left, right]) => chordCase(m, n, left, right)),
+    ),
+    levelCase(3, 2, 3),
+    levelCase(2, 5, 2),
+  ],
   solve(content, figure) {
+    if (content.endsWith(levelEnd)) {
+      const { higher, lower, left, right } = checkLevel(content, figure);
+      return levelAnswer(higher, lower, left, right);
+    }
     const { num, den, length, higher, lower } = readChord(content, figure);
     // Intersect the two pointwise height rules after setting A=(0,0).
     const run = ((num - lower * den) * length) / ((higher - lower) * den);
@@ -236,6 +318,10 @@ export const splitSlopeTravel: ReasoningFamily = {
     return chordAnswer(run, length - run);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(levelEnd)) {
+      const { higher, lower, left, right } = checkLevel(content, figure);
+      return [[`$${higher}p=${-lower}q$`], [`$p=${left}$`, `$q=${right}$`]];
+    }
     const { num, den, length, higher, lower } = readChord(content, figure);
     const rise = (num * length) / den;
     return [

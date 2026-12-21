@@ -126,6 +126,61 @@ function projectionGivens(content: string, figure?: Record<string, unknown>) {
   return { half: base / 2, short };
 }
 
+const measuredEnd = tex`${m(pq)}의 길이와 ${m(dx)}의 길이를 각각 구하고, 이 조건에서는 점 ${X}의 위치가 하나로 정해지는 이유를 설명하시오.`;
+function measuredPrompt(base: number, difference: number, leftLong: boolean) {
+  return tex`${abc}에서 ${D}, ${E}는 각각 변 ${m(ab)}, ${m(ac)}의 중점이다. ${m(de)}의 내부에 점 ${X}를 잡는다. ${X}를 지나고 각각 ${m(ab)}, ${m(ac)}에 평행한 두 직선이 변 ${m(bc)}와 만나는 점을 차례로 ${P}, ${Q}라 한다. ${m(bc)}의 길이는 ${m(base)}이고, ${m(bp)}는 ${m(qc)}보다 ${m(difference)}만큼 ${leftLong ? "길다" : "짧다"}. ${measuredEnd}`;
+}
+
+const measuredAnswer = (half: number, dxLength: number) =>
+  tex`${m(tex`${pq}=${half}`)}이고, ${m(tex`${dx}=${dxLength}`)}이다.`;
+
+function measuredCase(
+  half: number,
+  difference: number,
+  leftLong: boolean,
+): ReasoningCase {
+  const base = 2 * half;
+  const offset = (half + (leftLong ? difference : -difference)) / 2;
+  const source = projectionCase(half, Math.min(offset, half - offset));
+  const sum = tex`${m(bp)}와 ${m(qc)}의 합은 ${m(half)}이다. ${m(bp)}가 다른 쪽보다 길면 두 길이의 합에 차를 더한 값이 ${m(bp)}의 두 배이다. ${m(bp)}가 짧으면 합에서 차를 뺀 값이 두 배이다.`;
+  const location = tex`따라서 ${m(bp)}는 ${m(tex`(${half}${leftLong ? "+" : "-"}${difference})\div2=${offset}`)}이다. ${m(dx)}도 이 길이이며, ${D}에서 ${E} 쪽으로 이 길이만큼 떨어진 점은 하나뿐이다.`;
+  const answer = measuredAnswer(half, offset);
+  return {
+    parameters: { base, difference, leftLong },
+    branch: "양끝 조각의 합과 방향 있는 차로 위치 고정",
+    content: measuredPrompt(base, difference, leftLong),
+    figureSpec: projectionFigure(base, offset),
+    answer,
+    steps: [source.steps[0], source.steps[1], sum, location, answer],
+    methods: [
+      source.methods[0],
+      source.methods[1],
+      mark(
+        `${sum} ${location}`,
+        "양끝 조각의 합과 어느 쪽이 더 긴지를 바르게 나타냈다.",
+        "왼쪽 조각의 길이를 미지수로 놓고 오른쪽 조각과의 차에 대한 방정식을 풀었다.",
+        "어느 쪽이 긴지 주어진 경우에도 두 위치가 모두 가능하다고 보았다.",
+      ),
+    ],
+  };
+}
+
+function measuredGivens(content: string, figure?: Record<string, unknown>) {
+  const leftLong = content.includes("만큼 길다.");
+  const [base, difference] = givens(
+    content,
+    (b, d) => measuredPrompt(b, d, leftLong),
+    2,
+  );
+  const half = base / 2;
+  const offset = Array.from({ length: half - 1 }, (_, i) => i + 1).find(
+    (x) => x - (half - x) === (leftLong ? difference : -difference),
+  );
+  if (!offset) throw Error("점의 위치가 중점 연결선의 내부여야 합니다.");
+  checkFigure(figure, projectionFigure(base, offset));
+  return { half, difference, offset, leftLong };
+}
+
 export const midpointProjections: ReasoningFamily = {
   ...middleTwo,
   section,
@@ -136,24 +191,45 @@ export const midpointProjections: ReasoningFamily = {
     "두 방향의 평행선을 그으면 밑변 양끝에서 잘리는 길이의 합이 중점 연결선으로 고정된다. 양끝 길이를 바꾸어 놓아도 실현 가능한지 확인한다.",
   prerequisites: ["m2-05-06-c2", "m2-05-05-c2"],
   cases: [
-    [16, 5],
-    [18, 9],
-    [20, 7],
-    [22, 11],
-    [24, 8],
-    [26, 10],
-    [28, 14],
-    [30, 9],
-    [32, 12],
-    [34, 17],
-    [36, 13],
-    [40, 14],
-  ].map(([half, short]) => projectionCase(half, short)),
+    ...[
+      [16, 5],
+      [18, 9],
+      [20, 7],
+      [22, 11],
+      [24, 8],
+      [26, 10],
+      [28, 14],
+      [30, 9],
+      [32, 12],
+      [34, 17],
+      [36, 13],
+      [40, 14],
+    ].map(([half, short]) => projectionCase(half, short)),
+    measuredCase(19, 5, true),
+    measuredCase(23, 5, false),
+    measuredCase(24, 6, true),
+    measuredCase(28, 8, false),
+  ],
   solve(content, figure) {
+    if (content.endsWith(measuredEnd)) {
+      const { half, offset } = measuredGivens(content, figure);
+      return measuredAnswer(half, offset);
+    }
     const { half, short } = projectionGivens(content, figure);
     return projectionAnswer(half, short, half - short);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(measuredEnd)) {
+      const { half, difference, offset, leftLong } = measuredGivens(
+        content,
+        figure,
+      );
+      return [
+        [tex`${de}=${half}`],
+        [tex`${bc}-${de}=${half}`],
+        [tex`(${half}${leftLong ? "+" : "-"}${difference})\div2=${offset}`],
+      ];
+    }
     const { half, short } = projectionGivens(content, figure);
     return [
       [tex`${de}=${half}`],
@@ -243,6 +319,91 @@ function lengthGivens(content: string, figure?: Record<string, unknown>) {
   return { first, second, values };
 }
 
+const remainderEnd = tex`${m(df)}의 길이로 가능한 자연수 중 최댓값을 구하고, 그보다 큰 값이 불가능한 이유를 설명하시오.`;
+function remainderPrompt(
+  first: number,
+  second: number,
+  divisor: number,
+  remainder: number,
+) {
+  return tex`${abc}에서 ${D}, ${E}, ${F}는 각각 변 ${m(ab)}, ${m(ac)}, ${m(bc)}의 중점이다. ${m(de)}와 ${m(ef)}의 길이는 각각 ${m(first)}, ${m(second)}이다. ${abc}의 둘레를 나누는 수가 ${m(divisor)}일 때 나머지는 ${m(remainder)}이다. ${remainderEnd}`;
+}
+const remainderAnswer = (length: number) =>
+  tex`${m(df)}의 길이의 최댓값은 ${m(length)}이다.`;
+
+function remainderCase(
+  first: number,
+  second: number,
+  halfDivisor: number,
+  halfRemainder: number,
+): ReasoningCase {
+  const sum = first + second;
+  const difference = Math.abs(first - second);
+  const upper = 2 * sum - 1;
+  const last =
+    Math.floor((upper - halfRemainder) / halfDivisor) * halfDivisor +
+    halfRemainder;
+  const longest = last - sum;
+  const reduction = tex`중점 연결선의 성질로 큰 삼각형의 둘레는 ${m(tex`2(${sum}+${df})`)}이다. 이를 ${m(2 * halfDivisor)}로 나눈 나머지가 ${m(2 * halfRemainder)}이면, 중점 삼각형의 둘레를 ${m(halfDivisor)}로 나눈 나머지는 ${m(halfRemainder)}이다.`;
+  const bounds = tex`세 변이 삼각형을 이루려면 ${m(tex`${difference}<${df}<${sum}`)}이다. 따라서 중점 삼각형 둘레의 가능한 최댓값은 먼저 ${m(upper)}로 제한된다.`;
+  const result = tex`${m(upper)} 이하에서 나머지가 맞는 가장 큰 중점 삼각형의 둘레는 ${m(last)}이다. 그러면 ${m(tex`${df}=${last}-${sum}=${longest}`)}이며, 이 값은 두 길이의 차와 합 사이에 있으므로 실제 삼각형에 해당한다.`;
+  const answer = remainderAnswer(longest);
+  return {
+    parameters: {
+      first,
+      second,
+      divisor: 2 * halfDivisor,
+      remainder: 2 * halfRemainder,
+    },
+    branch: "둘레의 나머지를 옮겨 가능한 최대 후보를 찾음",
+    content: remainderPrompt(first, second, 2 * halfDivisor, 2 * halfRemainder),
+    answer,
+    steps: [
+      reduction,
+      bounds,
+      result,
+      "더 긴 후보가 가능하다면 같은 나머지를 가지는 다음 둘레가 나와야 하지만, 그 둘레는 삼각형의 상한을 넘는다.",
+      answer,
+    ],
+    methods: [
+      mark(
+        reduction,
+        "큰 삼각형의 둘레가 중점 삼각형 둘레의 두 배임을 밝혔다.",
+        "큰 삼각형의 둘레를 제수와 나머지가 드러나는 식으로 나타낸 뒤 양변을 이로 나누었다.",
+        "나머지는 반으로 줄이고 제수는 그대로 두었다.",
+      ),
+      mark(
+        bounds,
+        "한쪽 삼각형 부등식 또는 중점 삼각형 둘레의 상한을 구했다.",
+        "가장 긴 변이 나머지 두 변의 합보다 짧아야 한다는 조건을 큰 삼각형에 직접 적용했다.",
+        "두 변의 합과 같은 길이를 포함했다.",
+      ),
+      mark(
+        result,
+        "나머지에 맞는 가장 큰 둘레 또는 그에 해당하는 연결선 길이를 구했다.",
+        "상한에서부터 조건에 맞는 첫 둘레를 찾아 해당 길이가 실제 삼각형을 만드는지 확인했다.",
+        "나머지와 관계없이 가장 큰 자연수 길이를 골랐다.",
+      ),
+    ],
+  };
+}
+
+function remainderGivens(content: string, figure?: Record<string, unknown>) {
+  checkFigure(figure);
+  const [first, second, divisor, remainder] = givens(
+    content,
+    remainderPrompt,
+    4,
+  );
+  if (remainder >= divisor) throw Error("나머지가 제수보다 작아야 합니다.");
+  const sum = first + second;
+  const difference = Math.abs(first - second);
+  for (let side = sum - 1; side > difference; side--)
+    if ((2 * (sum + side)) % divisor === remainder)
+      return { first, second, divisor, remainder, side };
+  throw Error("둘레 조건을 만족하는 삼각형이 없습니다.");
+}
+
 export const midpointPerimeterCandidates: ReasoningFamily = {
   ...middleTwo,
   section,
@@ -253,23 +414,41 @@ export const midpointPerimeterCandidates: ReasoningFamily = {
     "중점 삼각형의 둘레에서 배수 후보를 찾고, 삼각형이 되는 범위를 양쪽에서 제한한 뒤 후보마다 원래 삼각형이 존재함을 보인다.",
   prerequisites: ["m1-05-06-c6"],
   cases: [
-    [4, 7, 5],
-    [6, 9, 6],
-    [3, 8, 7],
-    [5, 10, 5],
-    [4, 9, 4],
-    [7, 12, 7],
-    [5, 8, 9],
-    [8, 11, 6],
-    [6, 7, 7],
-    [8, 13, 9],
-    [9, 14, 8],
-    [7, 9, 5],
-  ].map(([a, b, d]) => lengthCase(a, b, d)),
+    ...[
+      [4, 7, 5],
+      [6, 9, 6],
+      [3, 8, 7],
+      [5, 10, 5],
+      [4, 9, 4],
+      [7, 12, 7],
+      [5, 8, 9],
+      [8, 11, 6],
+      [6, 7, 7],
+      [8, 13, 9],
+      [9, 14, 8],
+      [7, 9, 5],
+    ].map(([a, b, d]) => lengthCase(a, b, d)),
+    remainderCase(5, 8, 4, 1),
+    remainderCase(6, 11, 5, 2),
+  ],
   solve(content, figure) {
+    if (content.endsWith(remainderEnd))
+      return remainderAnswer(remainderGivens(content, figure).side);
     return lengthAnswer(lengthGivens(content, figure).values);
   },
   methodEvidence(content, figure) {
+    if (content.endsWith(remainderEnd)) {
+      const { first, second, remainder, side } = remainderGivens(
+        content,
+        figure,
+      );
+      const sum = first + second;
+      return [
+        [tex`2(${sum}+${df})`, m(remainder / 2)],
+        [tex`${Math.abs(first - second)}<${df}<${sum}`],
+        [tex`${df}=${sum + side}-${sum}=${side}`],
+      ];
+    }
     const { first, second, values } = lengthGivens(content, figure);
     return [
       [tex`${first + second}+${df}`],

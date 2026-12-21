@@ -148,8 +148,34 @@ it("independently finds all chronological rises from the signed readings and che
 it("finds stopping moves and both ordered states of a cycle from quotient and remainder", () => {
   const prompts = new Set<string>();
   const kinds = new Set<string>();
-  for (let index = 0; index < 30; index++) {
+  for (let index = 0; index < 40; index++) {
     const item = controlFamily.generate(0, index);
+    if (item.parameters.tolerance) {
+      const [step, threshold, start] = readFractions(item.content);
+      expect(threshold.denominator).toBe(step.denominator);
+      expect(start.denominator).toBe(step.denominator);
+      let reading = start.ticks;
+      let turns = 0;
+      while (Math.abs(reading) > threshold.ticks && turns < 100) {
+        reading -= Math.sign(reading) * step.ticks;
+        turns++;
+      }
+      expect(Math.abs(reading)).toBeLessThanOrEqual(threshold.ticks);
+      expect(item.answer).toContain(`조정 $${turns}$번`);
+      expect(readFractions(item.answer)).toEqual([
+        { ticks: reading, denominator: start.denominator },
+      ]);
+      expect(controlFamily.verify(item).valid).toBe(true);
+      expect(
+        controlFamily.verify({
+          ...item,
+          content: item.content.replace("이하이면", "미만이면"),
+        }).valid,
+      ).toBe(false);
+      prompts.add(item.content);
+      checkRubric(item);
+      continue;
+    }
     const [{ ticks: step, denominator }, { ticks: start, denominator: base }] =
       readFractions(item.content);
     expect(denominator).toBe(base);
@@ -189,7 +215,7 @@ it("finds stopping moves and both ordered states of a cycle from quotient and re
     prompts.add(item.content);
     checkRubric(item);
   }
-  expect(prompts.size).toBe(30);
+  expect(prompts.size).toBe(40);
   expect(kinds.size).toBe(6);
 });
 it("serves ten distinct written questions across the three lesson strategies and resolves them for print", async () => {

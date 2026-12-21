@@ -28,6 +28,14 @@ import {
   m3DecemberTwelfthStockFamilies,
 } from "@/lib/examStudy/families/reasoning/middle3";
 import { m1m2ReviewedGeometryStock } from "@/lib/examStudy/families/reasoning/stock/reviewed07";
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
+import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
+import { buildUnitCodePrefixes } from "@/lib/problemCode";
+import { establishedShortReasoningDomains } from "../helpers/establishedShortReasoningDomains";
+
+const lessonByCode = new Map(
+  buildUnitCodePrefixes(CURRICULUM_UNITS).map((unit) => [unit.prefix, unit]),
+);
 
 const singleQuestionStock = new Set(
   [
@@ -66,9 +74,32 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
     const seen = new Set<string>();
     for (const author of reasoningAuthors) {
       const prefix = author.grade.replace("초", "g").replace("중", "m");
-      expect(author.id).toMatch(
-        new RegExp("^reasoning-" + prefix + "-[a-z0-9-]+$"),
+      const reviewedFormula = /^reasoning-(j\d{5})-formula-[a-f0-9]{12}$/.exec(
+        author.id,
       );
+      if (reviewedFormula) {
+        const lesson = lessonByCode.get(reviewedFormula[1].toUpperCase());
+        expect(lesson, author.id).toMatchObject({
+          grade: author.grade,
+          section: author.section,
+        });
+        const ids = conceptsOfStrategy(author.id);
+        expect(ids.length, author.id).toBeGreaterThan(0);
+        const linked = getConceptBlankCoreGradeBank(
+          author.grade,
+        ).concepts.filter(({ id }) => ids.includes(id));
+        expect(linked, author.id).toHaveLength(ids.length);
+        for (const concept of linked)
+          expect(concept.section, author.id).toBe(
+            `${author.grade}::${lesson!.chapter}::${author.section}`,
+          );
+        expect(author.directSelectionOnly, author.id).toBe(true);
+        expect(author.cases, author.id).toHaveLength(4);
+      } else {
+        expect(author.id).toMatch(
+          new RegExp("^reasoning-" + prefix + "-[a-z0-9-]+$"),
+        );
+      }
       expect(
         CURRICULUM_UNITS.some(
           (u) => u.grade === author.grade && u.section === author.section,
@@ -96,7 +127,10 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
         ).toBeGreaterThanOrEqual(2);
         continue;
       }
-      expect(author.cases.length, author.id).toBeGreaterThanOrEqual(12);
+      const establishedSize = establishedShortReasoningDomains.get(author.id);
+      if (establishedSize === undefined)
+        expect(author.cases.length, author.id).toBeGreaterThanOrEqual(12);
+      else expect(author.cases, author.id).toHaveLength(establishedSize);
       expect(
         new Set(author.cases.map((x) => x.branch)).size,
       ).toBeGreaterThanOrEqual(2);
@@ -106,6 +140,8 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
       const family = REASONING_STUDY_FAMILIES.find((f) => f.id === author.id)!;
       const cycle = Array.from({ length: author.cases.length }, (_, i) => {
         const task = family.generate(0, i);
+        if (establishedSize !== undefined)
+          expect(verifyDraft(family, task).errors, author.id).toEqual([]);
         return author.cases.find(
           (c) =>
             stableStringify(c.parameters) === stableStringify(task.parameters),

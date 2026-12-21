@@ -2,7 +2,7 @@ import { stableStringify } from "../../identity";
 import { mark, only, read, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
 import { angle, deg, line, roman, segment } from "./m3Cyclic/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const tex = String.raw;
 const section = "평행선";
@@ -139,6 +139,64 @@ function divisionProof(content: string) {
   );
 }
 
+const interceptEnd = tex`두 평행선 사이의 네 각을 모두 구하고, 왜 한 가지 크기로 정해지는지 설명하시오. 그림은 반직선의 위치를 보여 주며 각의 실제 크기와 다를 수 있다.`;
+function matchingPrompt(m: number, n: number, r: number) {
+  return tex`서로 평행한 두 수평선 위에 각각 점 $${roman("A")}$, $${roman("B")}$가 있고, $${roman("A")}$가 위쪽이다. 위 수평선의 $${roman("A")}$ 오른쪽에 점 $${roman("P")}$, 아래 수평선의 $${roman("B")}$ 오른쪽에 점 $${roman("Q")}$를 잡는다. 반직선 $\overrightarrow{\mathrm{AX}}$는 $${bap}$의 내부에, 반직선 $\overrightarrow{\mathrm{BY}}$는 $${abq}$의 내부에 있다. $${bax}:${xap}=${m}:${n}$이고 $${ybq}$의 크기는 $${aby}$의 크기의 $${r}$배이다. 또 $${xap}$와 $${ybq}$의 크기는 같다. ${interceptEnd}`;
+}
+const matchingAnswer = (s: number, t: number, u: number) =>
+  tex`$${bax}=${deg(s)}$, $${xap}=${deg(t)}$, $${aby}=${deg(u)}$, $${ybq}=${deg(t)}$이다.`;
+
+function matchingCase(m: number, n: number, r: number): ReasoningCase {
+  const units = r * (m + n) + (1 + r) * n;
+  const scale = 180 / units;
+  const [s, t, u] = [r * m, r * n, n].map((units) => units * scale);
+  const same = tex`윗부분의 마지막 각과 아랫부분의 마지막 각은 같으므로 둘을 비의 $${r * n}$몫으로 놓을 수 있다. 그러면 윗부분의 첫 각은 비의 $${r * m}$몫이고, 아랫부분의 첫 각은 그곳의 마지막 각을 $${r}$로 나눈 $${n}$몫이다.`;
+  const total = tex`같은 쪽 안쪽 각은 합이 평각이므로 네 각의 합은 $${deg(180)}$이다. 네 몫의 합이 $${r * m}+${r * n}+${n}+${r * n}=${units}$이므로 비의 한 몫은 오직 $180\div${units}$도이다.`;
+  const answer = matchingAnswer(Math.round(s), Math.round(t), Math.round(u));
+  return {
+    parameters: { m, n, r, matchingEnds: true },
+    branch: "크기가 같은 두 끝 각에 몫을 맞추어 네 각의 통합 비",
+    content: matchingPrompt(m, n, r),
+    figureSpec: divisionFigure(Math.round(s), Math.round(t), r),
+    ...response(
+      answer,
+      "윗부분의 두 각과 아랫부분의 두 각은 각각 전체 안쪽 각을 나눈 것이다.",
+      mark(
+        same,
+        "크기가 같은 두 각에 같은 몫을 배정하고 적어도 한 각의 몫을 연결했다.",
+        "두 비를 분수로 놓고 각각 끝 각을 같은 문자로 표시한 뒤 모든 각을 그 문자로 나타냈다.",
+        "위아래 각에서 서로 다른 하나의 몫을 크기가 같은 몫으로 바로 놓았다.",
+      ),
+      mark(
+        total,
+        "네 부분의 합이 평각이라는 것을 설명하거나 한 몫의 크기를 바르게 나타냈다.",
+        "엇각과 이웃한 평각을 그림에 표시한 뒤 네 각의 크기 합을 구했다.",
+        "평행선에서 같은 쪽 안쪽 각이 크기까지 같다고 판단했다.",
+      ),
+      "각의 몫은 정해졌고 그 합이 평각으로 고정되므로 다른 크기의 배치는 생기지 않는다.",
+      answer,
+    ),
+  };
+}
+
+function checkMatching(content: string) {
+  const [, left, right] = /=(\d+):(\d+)\$/.exec(content) ?? [];
+  const [, lower] = /\$(\d+)\$배/.exec(content) ?? [];
+  const [m, n, r] = [left, right, lower].map(Number);
+  requireCondition(
+    m > 0 && n > 0 && r >= 2 && content === matchingPrompt(m, n, r),
+  );
+  const t = only(
+    range(1, 179).filter(
+      (value) =>
+        value % r === 0 &&
+        (value * m) % n === 0 &&
+        (value * m) / n + value + value / r + value === 180,
+    ),
+  );
+  return { s: (t * m) / n, t, u: t / r, r };
+}
+
 const splitSectors: ReasoningFamily = {
   id: "reasoning-m1-lower-parallel-interior-sector-ratios",
   grade: "중1",
@@ -149,39 +207,66 @@ const splitSectors: ReasoningFamily = {
   difficulty: "심화하",
   insight:
     "한쪽 안쪽 각의 두 부분을 비로 나타내고, 다른 쪽 각까지 주어진 차와 배수로 같은 문자에 연결하여 평각의 합에서 복원한다.",
-  cases: divisionCases.map(({ m, n, r, t, u, gap }) => {
-    const first = m * t,
-      last = n * t;
-    const belowLast = r * u;
-    const absGap = Math.abs(gap);
-    const sign = gap < 0 ? "-" : "+";
-    const base = `${m === 1 ? "x" : `${m}x`}${sign}${absGap}`;
-    return {
-      parameters: { m, n, r, gap },
-      branch: gap < 0 ? "아래쪽 첫 각이 작음" : "아래쪽 첫 각이 큼",
-      figureSpec: divisionFigure(first, last, r),
-      content: tex`서로 평행한 두 수평선 위에 각각 점 $${roman("A")}$, $${roman("B")}$가 있고, $${roman("A")}$가 위쪽이다. 위 수평선의 $${roman("A")}$ 오른쪽에 점 $${roman("P")}$, 아래 수평선의 $${roman("B")}$ 오른쪽에 점 $${roman("Q")}$를 잡는다. 반직선 $\overrightarrow{\mathrm{AX}}$는 $${bap}$의 내부에, 반직선 $\overrightarrow{\mathrm{BY}}$는 $${abq}$의 내부에 있다. $${bax}:${xap}=${m}:${n}$이고 $${ybq}$의 크기는 $${aby}$의 크기의 $${r}$배이다. $${aby}$의 크기는 $${bax}$의 크기보다 $${deg(absGap)}$만큼 ${gap > 0 ? "크다" : "작다"}. $${xap}$와 $${ybq}$의 크기를 각각 구하고 그 까닭을 설명하시오. 그림은 반직선의 위치를 보여 주며 각의 실제 크기와 다를 수 있다.`,
-      ...response(
-        divisionAnswer(last, belowLast),
-        tex`$${bap}$와 $${abq}$는 평행한 두 수평선 사이에서 직선 $${line("AB")}$의 같은 쪽에 있다. $${bap}$의 엇각은 $${abq}$와 이웃하여 평각을 이루므로 두 각의 크기의 합은 $${deg(180)}$이다.`,
-        mark(
-          tex`윗각의 비 한 몫을 $x^{\circ}$라 두면 위쪽 두 부분의 크기는 $${deg(`${m === 1 ? "" : m}x`)}$와 $${deg(`${n}x`)}$이다. 아래쪽 첫 부분은 $${deg(`(${base})`)}$이고 나머지는 그 $${r}$배이다. 따라서 네 부분의 합에서 $${m + n}x+${1 + r}(${base})=180$이다.`,
-          "윗각과 아랫각의 합이 평각임을 설명했거나, 위쪽 두 부분을 한 몫으로 바르게 표현했다.",
-          "평각에서 먼저 위쪽 전체를 빼고, 남은 크기가 아래쪽 첫 부분의 몇 배인지 적용해도 된다.",
-          "평행하므로 같은 쪽의 두 안쪽 각도 크기가 같다고 보았다.",
+  cases: [
+    ...divisionCases.map(({ m, n, r, t, u, gap }) => {
+      const first = m * t,
+        last = n * t;
+      const belowLast = r * u;
+      const absGap = Math.abs(gap);
+      const sign = gap < 0 ? "-" : "+";
+      const base = `${m === 1 ? "x" : `${m}x`}${sign}${absGap}`;
+      return {
+        parameters: { m, n, r, gap },
+        branch: gap < 0 ? "아래쪽 첫 각이 작음" : "아래쪽 첫 각이 큼",
+        figureSpec: divisionFigure(first, last, r),
+        content: tex`서로 평행한 두 수평선 위에 각각 점 $${roman("A")}$, $${roman("B")}$가 있고, $${roman("A")}$가 위쪽이다. 위 수평선의 $${roman("A")}$ 오른쪽에 점 $${roman("P")}$, 아래 수평선의 $${roman("B")}$ 오른쪽에 점 $${roman("Q")}$를 잡는다. 반직선 $\overrightarrow{\mathrm{AX}}$는 $${bap}$의 내부에, 반직선 $\overrightarrow{\mathrm{BY}}$는 $${abq}$의 내부에 있다. $${bax}:${xap}=${m}:${n}$이고 $${ybq}$의 크기는 $${aby}$의 크기의 $${r}$배이다. $${aby}$의 크기는 $${bax}$의 크기보다 $${deg(absGap)}$만큼 ${gap > 0 ? "크다" : "작다"}. $${xap}$와 $${ybq}$의 크기를 각각 구하고 그 까닭을 설명하시오. 그림은 반직선의 위치를 보여 주며 각의 실제 크기와 다를 수 있다.`,
+        ...response(
+          divisionAnswer(last, belowLast),
+          tex`$${bap}$와 $${abq}$는 평행한 두 수평선 사이에서 직선 $${line("AB")}$의 같은 쪽에 있다. $${bap}$의 엇각은 $${abq}$와 이웃하여 평각을 이루므로 두 각의 크기의 합은 $${deg(180)}$이다.`,
+          mark(
+            tex`윗각의 비 한 몫을 $x^{\circ}$라 두면 위쪽 두 부분의 크기는 $${deg(`${m === 1 ? "" : m}x`)}$와 $${deg(`${n}x`)}$이다. 아래쪽 첫 부분은 $${deg(`(${base})`)}$이고 나머지는 그 $${r}$배이다. 따라서 네 부분의 합에서 $${m + n}x+${1 + r}(${base})=180$이다.`,
+            "윗각과 아랫각의 합이 평각임을 설명했거나, 위쪽 두 부분을 한 몫으로 바르게 표현했다.",
+            "평각에서 먼저 위쪽 전체를 빼고, 남은 크기가 아래쪽 첫 부분의 몇 배인지 적용해도 된다.",
+            "평행하므로 같은 쪽의 두 안쪽 각도 크기가 같다고 보았다.",
+          ),
+          tex`왼쪽을 전개하여 $x$가 있는 항만 남기면 $${m + n + (1 + r) * m}x=180${gap > 0 ? "-" : "+"}${(1 + r) * absGap}=${(m + n + (1 + r) * m) * t}$이다. 따라서 $x=${t}$이다.`,
+          mark(
+            tex`이에 따라 $${xap}=(${n}\times${t})^{\circ}=${deg(last)}$이다. $${aby}=(${m}\times${t}${sign}${absGap})^{\circ}=${deg(u)}$이므로 $${ybq}=(${r}\times${u})^{\circ}=${deg(belowLast)}$이다.`,
+            "한 몫을 구해 두 요구 각 중 하나만 정확히 구했다.",
+            "아랫각 전체를 먼저 구한 뒤 그 크기를 아래쪽 두 부분의 비로 나누어도 된다.",
+            "위쪽 크기 차를 아래쪽의 두 번째 부분에 바로 더하거나 뺐다.",
+          ),
+          `따라서 답은 ${divisionAnswer(last, belowLast)}이다.`,
         ),
-        tex`왼쪽을 전개하여 $x$가 있는 항만 남기면 $${m + n + (1 + r) * m}x=180${gap > 0 ? "-" : "+"}${(1 + r) * absGap}=${(m + n + (1 + r) * m) * t}$이다. 따라서 $x=${t}$이다.`,
-        mark(
-          tex`이에 따라 $${xap}=(${n}\times${t})^{\circ}=${deg(last)}$이다. $${aby}=(${m}\times${t}${sign}${absGap})^{\circ}=${deg(u)}$이므로 $${ybq}=(${r}\times${u})^{\circ}=${deg(belowLast)}$이다.`,
-          "한 몫을 구해 두 요구 각 중 하나만 정확히 구했다.",
-          "아랫각 전체를 먼저 구한 뒤 그 크기를 아래쪽 두 부분의 비로 나누어도 된다.",
-          "위쪽 크기 차를 아래쪽의 두 번째 부분에 바로 더하거나 뺐다.",
-        ),
-        `따라서 답은 ${divisionAnswer(last, belowLast)}이다.`,
-      ),
-    };
-  }),
+      };
+    }),
+    ...[
+      [1, 1, 3],
+      [1, 2, 2],
+      [2, 1, 2],
+      [5, 1, 2],
+      [1, 4, 4],
+      [3, 2, 4],
+      [5, 2, 2],
+      [1, 5, 5],
+      [3, 1, 7],
+      [5, 3, 3],
+      [7, 2, 2],
+      [5, 7, 2],
+      [1, 8, 8],
+      [3, 7, 7],
+      [7, 2, 8],
+      [7, 5, 5],
+    ].map(([m, n, r]) => matchingCase(m, n, r)),
+  ],
   solve(content, figure) {
+    if (content.endsWith(interceptEnd)) {
+      const { s, t, u, r } = checkMatching(content);
+      requireCondition(
+        stableStringify(figure) === stableStringify(divisionFigure(s, t, r)),
+      );
+      return matchingAnswer(s, t, u);
+    }
     const { s, t, v, lower } = divisionProof(content);
     requireCondition(
       stableStringify(figure) === stableStringify(divisionFigure(s, t, lower)),
@@ -189,6 +274,13 @@ const splitSectors: ReasoningFamily = {
     return divisionAnswer(t, v);
   },
   methodEvidence(content) {
+    if (content.endsWith(interceptEnd)) {
+      const { r } = checkMatching(content);
+      return [
+        [`$${r}$`, "같으므로"],
+        ["합이 평각", `$${deg(180)}$`],
+      ];
+    }
     const data = divisionProof(content);
     return [[`=${180}$`], [`=${deg(data.t)}$`, `=${deg(data.v)}$`]];
   },

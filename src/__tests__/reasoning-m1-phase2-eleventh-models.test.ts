@@ -10,6 +10,16 @@ import katex from "katex";
 const strategies = [
   {
     id: "restored-stock",
+    revised([inRate, dispatch, outRate]: number[]) {
+      return Array.from({ length: 2000 }, (_, i) => i + 1).flatMap((start) => {
+        const noon = start + (start * inRate) / 100 - dispatch;
+        return Number.isInteger(noon) &&
+          noon > 0 &&
+          noon * (100 - outRate) === 100 * start
+          ? [[start, noon]]
+          : [];
+      });
+    },
     solve([out, delivery, inRate]: number[]) {
       const candidates = [];
       // Simulate the inventory ledger in hundredths of a part before
@@ -45,6 +55,12 @@ const strategies = [
   },
   {
     id: "platform-windows",
+    revised([first, time1, second, time2]: number[]) {
+      return Array.from({ length: first }, (_, i) => i + 1).flatMap((train) => {
+        const speed = (first + train) / time1;
+        return speed * time2 === second + train ? [[speed, train]] : [];
+      });
+    },
     solve([platform, whole, inside]: number[]) {
       const candidates = [];
       for (let train = 1; train < platform; train++) {
@@ -64,6 +80,15 @@ const strategies = [
   },
   {
     id: "recovered-delay",
+    revised([total, normal, fast, pause]: number[]) {
+      return Array.from({ length: total - 1 }, (_, i) => i + 1).flatMap(
+        (before) => {
+          const after = total - before;
+          const time = before * normal + pause * normal * fast + after * fast;
+          return time === total * fast ? [[before, after / normal]] : [];
+        },
+      );
+    },
     solve([total, plan, pause, fast]: number[]) {
       const candidates = [];
       for (let checkpoint = 1; checkpoint < total; checkpoint++) {
@@ -78,6 +103,15 @@ const strategies = [
   },
   {
     id: "corner-mat",
+    revised([height, top, left, difference]: number[]) {
+      return Array.from({ length: 100 - left }, (_, i) => left + 1 + i).flatMap(
+        (width) => {
+          const lower = left * (height - top);
+          const upper = top * width;
+          return upper - lower === difference ? [[width, upper + lower]] : [];
+        },
+      );
+    },
     solve([height, top, left, p, q]: number[]) {
       const candidates = [];
       for (let width = left + 1; width <= 100; width++) {
@@ -136,7 +170,16 @@ describe("중1 일차방정식 실생활 모델 심화하 서술형", () => {
       const domain = family.paramDomain;
       if (domain.kind !== "finite")
         throw Error("유한한 문항 범위가 필요합니다.");
-      expect(domain.size).toBe(8);
+      expect(domain.size).toBe(
+        (
+          {
+            "reasoning-m1-phase2-restored-stock": 16,
+            "reasoning-m1-phase2-platform-windows": 16,
+            "reasoning-m1-phase2-recovered-delay": 16,
+            "reasoning-m1-phase2-corner-mat": 12,
+          } as Record<string, number>
+        )[author.id] ?? 8,
+      );
       const stems = new Set<string>();
       for (const [i, parameters] of domain.enumerate().entries()) {
         const item = family.generate(0, i);
@@ -151,7 +194,14 @@ describe("중1 일차방정식 실생활 모델 심화하 서술형", () => {
           author.solve(item.content + " 조건", item.figureSpec ?? undefined),
         ).toThrow();
         const givens = printedNumbers(item.content);
-        const independent = strategy.solve(givens);
+        const revised =
+          "reverse" in parameters ||
+          "t1" in parameters ||
+          "acceleratedBefore" in parameters ||
+          "twoStrips" in parameters;
+        const independent = revised
+          ? strategy.revised!(givens)
+          : strategy.solve(givens);
         expect(independent, item.content).toEqual([
           printedNumbers(item.answer),
         ]);

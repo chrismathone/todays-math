@@ -118,9 +118,11 @@ function histogramPrint(item: ExamStudyDraft, svg: string) {
   });
   const [total] = numbers(item.content);
   const [claimed] = numbers(item.answer);
-  const witness = item
-    .solution!.split("\n")
-    .filter((s) => s.includes("미만인 계급에서는"));
+  const witness = item.parameters.minimum
+    ? (item.solution!.match(
+        /\$\d+\$번 이상 \$\d+\$번 미만인 계급에서 .*?이다\./gu,
+      ) ?? [])
+    : item.solution!.split("\n").filter((s) => s.includes("미만인 계급에서는"));
   expect(witness).toHaveLength(4);
   let sum = 0;
   let atCeiling = 0;
@@ -143,7 +145,10 @@ function histogramPrint(item: ExamStudyDraft, svg: string) {
   // Give the next student a largest possible score while minimizing every other record.
   const least = counts.reduce((a, n, i) => a + n * edges[i], 0);
   const width = edges[1] - edges[0];
-  expect(least + (claimed + 1) * (width - 1)).toBeGreaterThan(total);
+  if (item.parameters.minimum) {
+    const pupils = counts.reduce((sum, n) => sum + n, 0);
+    expect(least + pupils * (width - 2) + claimed - 1).toBeLessThan(total);
+  } else expect(least + (claimed + 1) * (width - 1)).toBeGreaterThan(total);
 }
 
 function polygonPrint(item: ExamStudyDraft, svg: string) {
@@ -199,7 +204,9 @@ describe("중1 도수분포와 상대도수 심화하 서술형", () => {
       ]).toEqual(["중1", [author.section], ["서술형"], ["심화하"]]);
       const domain = family.paramDomain;
       if (domain.kind !== "finite") throw Error("유한 문항군이 필요합니다.");
-      expect(domain.size).toBe(8);
+      expect(domain.size).toBe(
+        author.id === "reasoning-m1-phase2-histogram-budget" ? 10 : 8,
+      );
       for (const [index, parameters] of domain.enumerate().entries()) {
         const item = family.generate(0, index);
         expect(item.parameters).toEqual(parameters);

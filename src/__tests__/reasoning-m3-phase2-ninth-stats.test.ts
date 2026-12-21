@@ -20,6 +20,9 @@ function checkScatter(item: ExamStudyDraft) {
   const [axis, xCounts, yAxis, yCounts] = math(item.content)
     .slice(1, 5)
     .map(integers);
+  const equalCount = /두 점수가 같은 학생은 모두 \$(\d+)\$명/u.exec(
+    item.content,
+  )?.[1];
   expect(axis).toEqual(yAxis);
   // Allocate positive counts to the six visible points directly. No off-diagonal
   // ordering or propagation rule is used to find the feasible assignments.
@@ -44,6 +47,14 @@ function checkScatter(item: ExamStudyDraft) {
       ),
     );
     if (!correct) return;
+    if (
+      equalCount !== undefined &&
+      points.reduce(
+        (total, [x, y], i) => total + (x === y ? assignments[i] : 0),
+        0,
+      ) !== Number(equalCount)
+    )
+      return;
     const uv: [number, number] = [0, 0];
     points.forEach(([x, y], i) => {
       if (x !== y) uv[x < y ? 0 : 1] += assignments[i];
@@ -213,7 +224,9 @@ for (const [
       expect(concepts.get(id)).toBeDefined();
       expect(concepts.get(id)?.endsWith(`::${author.section}`)).toBe(false);
     }
-    expect(new Set(author.cases.map(({ branch }) => branch)).size).toBe(2);
+    expect(new Set(author.cases.map(({ branch }) => branch)).size).toBe(
+      author.id === "reasoning-m3-high-scatter-marginal-multiplicities" ? 3 : 2,
+    );
     const family = createReasoningFamily(author);
     const prompts = new Set<string>();
     for (const index of author.cases.keys()) {

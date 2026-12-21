@@ -8,10 +8,17 @@ const ending =
 const pattern = new RegExp(
   `^${opening} 길이가 \\$(\\d+)\\$분인 구간을 찾는다\\. ${ending}$`,
 );
+const balancedEnding =
+  "시작 시각은 정수인 분으로 고르고, 끝 시각도 그래프에 나타난 범위에 있어야 한다. 두 끝의 물의 양이 같은 구간을 모두 쓰고, 중간에 물의 양이 바뀌어도 조건을 만족할 수 있는 까닭을 설명하시오.";
+const balancedPattern = new RegExp(
+  `^${opening} 길이가 \\$(\\d+)\\$분인 구간을 찾는다\\. ${balancedEnding}$`,
+);
 const tex = String.raw;
 const values = (list: number[]) => `$${list.join(",")}$`;
 const conclusion = (best: number, starts: number[], width: number) =>
   `가장 큰 차는 $${best}$리터이다. 이에 해당하는 구간은 ${starts.map((start) => `$${start}$분부터 $${start + width}$분까지`).join(", ")}이다.`;
+const balancedAnswer = (starts: number[], width: number) =>
+  `물의 양이 다시 같은 구간은 ${starts.map((start) => `$${start}$분부터 $${start + width}$분까지`).join(", ")}이다.`;
 
 function make(levels: number[], width: number): ReasoningCase {
   const dots = Object.fromEntries(
@@ -61,8 +68,45 @@ function make(levels: number[], width: number): ReasoningCase {
   };
 }
 
+function balancedCase(levels: number[], width: number): ReasoningCase {
+  const source = make(levels, width);
+  const changes = levels.slice(width).map((level, i) => level - levels[i]);
+  const starts = changes.flatMap((change, i) => (change === 0 ? [i] : []));
+  const answer = balancedAnswer(starts, width);
+  const relation =
+    "중간에 양이 늘거나 줄어도 두 끝에서 읽은 값이 같으면 된다. 따라서 모든 차 중에서 영인 값만 고른다.";
+  return {
+    ...source,
+    parameters: { ...source.parameters, sameLevel: true },
+    branch: "평평한 구간과 변화 후 같은 높이로 돌아오는 구간을 구별",
+    content: `${opening} 길이가 $${width}$분인 구간을 찾는다. ${balancedEnding}`,
+    answer,
+    steps: [
+      source.steps[0],
+      source.steps[1],
+      source.steps[2],
+      relation,
+      answer,
+    ],
+    methods: [
+      source.methods[0],
+      mark(
+        `${source.steps[2]} ${relation} ${answer}`,
+        "한 구간에서 두 끝의 물의 양을 비교해 같은지 바르게 확인했다.",
+        "길이가 같은 가능한 구간을 시간순으로 표시한 뒤 양 끝의 그래프 높이만 비교했다.",
+        "중간에 물의 양이 달라진 구간은 양 끝의 높이가 같아도 제외했다.",
+      ),
+    ],
+  };
+}
+
 function measure(prompt: string, figure: Record<string, unknown> | undefined) {
-  const [width] = read(prompt, undefined, pattern).map(Number);
+  const balanced = balancedPattern.test(prompt);
+  const [width] = read(
+    prompt,
+    undefined,
+    balanced ? balancedPattern : pattern,
+  ).map(Number);
   const drawing = figure as ReturnType<typeof grid> | undefined;
   if (
     !drawing?.segments ||
@@ -106,6 +150,7 @@ function measure(prompt: string, figure: Record<string, unknown> | undefined) {
     width,
     changes,
     best,
+    balanced,
     starts: changes.flatMap((change, i) => (change === best ? [i] : [])),
   };
 }
@@ -121,15 +166,24 @@ export const windowChange: ReasoningFamily = {
   insight:
     "같은 시간 동안 변한 양은 구간 속에서 가장 높았던 값이 아니라 두 끝에서 읽은 값의 차로 정한다. 최대가 되는 구간이 여러 개일 수 있다.",
   cases: [
-    [2, 4, 3, 6, 4, 7, 5],
-    [3, 5, 1, 6, 5, 7, 4],
-    [2, 6, 4, 3, 5, 4, 7],
-    [4, 2, 5, 5, 3, 7, 6],
-    [3, 5, 4, 7, 6, 8, 3],
-    [4, 2, 5, 3, 6, 4, 7],
-  ].flatMap((levels) => [2, 3].map((width) => make(levels, width))),
+    ...[
+      [2, 4, 3, 6, 4, 7, 5],
+      [3, 5, 1, 6, 5, 7, 4],
+      [2, 6, 4, 3, 5, 4, 7],
+      [4, 2, 5, 5, 3, 7, 6],
+      [3, 5, 4, 7, 6, 8, 3],
+      [4, 2, 5, 3, 6, 4, 7],
+    ].flatMap((levels) => [2, 3].map((width) => make(levels, width))),
+    balancedCase([3, 6, 3, 7, 6, 5, 7], 2),
+    balancedCase([4, 2, 7, 4, 5, 7, 6], 3),
+  ],
   solve(prompt, figure) {
-    const { best, starts, width } = measure(prompt, figure);
+    const { best, starts, width, changes, balanced } = measure(prompt, figure);
+    if (balanced)
+      return balancedAnswer(
+        changes.flatMap((change, i) => (change === 0 ? [i] : [])),
+        width,
+      );
     return conclusion(best, starts, width);
   },
   methodEvidence(prompt, figure) {

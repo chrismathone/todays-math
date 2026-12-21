@@ -3,9 +3,12 @@ import { proof, range, response } from "../lessons/shared";
 import type { ReasoningFamily } from "../types";
 import { boxFigure, list, readBox, type Five } from "./boxFigure";
 
-function prompt(minimum: number, center: number) {
+function prompt(minimum: number, center: number, repeats = false) {
   return (
-    "가와 나가 서로 다른 정수 점수 $7$개짜리 자료를 각각 조사했다. 그림에서 두 자료의 최솟값은 모두 $" +
+    (repeats
+      ? "가와 나가 정수 점수 $7$개짜리 자료를 각각 조사했다. 같은 점수를 받은 사람이 있을 수 있다. "
+      : "가와 나가 서로 다른 정수 점수 $7$개짜리 자료를 각각 조사했다. ") +
+    "그림에서 두 자료의 최솟값은 모두 $" +
     minimum +
     "$점이고 중앙값은 모두 $" +
     center +
@@ -35,21 +38,26 @@ function upperEquation(d: number, q: number) {
   return "$y+" + d + "=" + 2 * q + "$";
 }
 
-function make(a: Five, b: Five) {
+function make(a: Five, b: Five, repeats = false) {
   const [minimum, second, center, sixth, maximum] = a;
   const x = 2 * b[1] - second;
   const y = 2 * b[3] - sixth;
-  const lowerBad = !(second < x && x < center);
-  const upperBad = !(center < y && y < sixth);
+  const lowerBad = repeats
+    ? second > x || x > center
+    : !(second < x && x < center);
+  const upperBad = repeats
+    ? center > y || y > sixth
+    : !(center < y && y < sixth);
   const records = [minimum, second, x, center, y, sixth, maximum];
   const answer = answerFor(records, lowerBad, upperBad);
   return {
-    parameters: { a, b },
-    branch:
-      lowerBad || upperBad
+    parameters: { a, b, ...(repeats && { repeats }) },
+    branch: repeats
+      ? "같은 점수가 허용되어 복원값이 이웃과 같아도 가능"
+      : lowerBad || upperBad
         ? "복원한 자리가 순서에 어긋남"
         : "일곱 자리 모두 복원됨",
-    content: prompt(minimum, center),
+    content: prompt(minimum, center, repeats),
     figureSpec: boxFigure(a, b),
     ...response(
       answer,
@@ -79,28 +87,30 @@ function make(a: Five, b: Five) {
         "나의 세로선을 상자의 양 끝을 계산하는 가운데 두 값 중 하나로 사용했다.",
       ),
       mark(
-        "서로 다른 값을 작은 것부터 적으므로 셋째는 $" +
-          second +
-          "$보다 크고 $" +
-          center +
-          "$보다 작아야 하며, 다섯째는 $" +
-          center +
-          "$보다 크고 $" +
-          sixth +
-          "$보다 작아야 한다. 셋째 후보 $" +
-          x +
-          "$는 " +
-          (lowerBad ? "첫 조건에서 제외된다." : "첫 조건을 만족한다.") +
-          " 다섯째 후보 $" +
-          y +
-          "$는 " +
-          (upperBad ? "둘째 조건에서 제외된다." : "둘째 조건을 만족한다.") +
-          " " +
-          (lowerBad || upperBad
-            ? "정해진 후보의 자리를 바꿀 수 없으므로 같은 일곱 점수는 존재하지 않는다."
-            : "일곱 점수는 " +
-              list(records) +
-              "이다. 이 자료에서 가의 방법으로 둘째와 여섯째를 읽고, 나의 방법으로 가운데 두 값씩 평균을 내면 각각 두 그림의 상자 끝과 같다."),
+        repeats
+          ? `같은 값도 허용하므로 셋째는 $${second}$ 이상 $${center}$ 이하이고 다섯째는 $${center}$ 이상 $${sixth}$ 이하일 수 있다. 셋째 후보 $${x}$와 다섯째 후보 $${y}$는 이 조건에 맞는다. ${list(records)}을 차례로 놓고 두 방법으로 다시 상자 양끝을 계산하면 각각 ${list(a)}와 ${list(b)}의 기록을 얻는다.`
+          : "서로 다른 값을 작은 것부터 적으므로 셋째는 $" +
+              second +
+              "$보다 크고 $" +
+              center +
+              "$보다 작아야 하며, 다섯째는 $" +
+              center +
+              "$보다 크고 $" +
+              sixth +
+              "$보다 작아야 한다. 셋째 후보 $" +
+              x +
+              "$는 " +
+              (lowerBad ? "첫 조건에서 제외된다." : "첫 조건을 만족한다.") +
+              " 다섯째 후보 $" +
+              y +
+              "$는 " +
+              (upperBad ? "둘째 조건에서 제외된다." : "둘째 조건을 만족한다.") +
+              " " +
+              (lowerBad || upperBad
+                ? "정해진 후보의 자리를 바꿀 수 없으므로 같은 일곱 점수는 존재하지 않는다."
+                : "일곱 점수는 " +
+                  list(records) +
+                  "이다. 이 자료에서 가의 방법으로 둘째와 여섯째를 읽고, 나의 방법으로 가운데 두 값씩 평균을 내면 각각 두 그림의 상자 끝과 같다."),
         "앞에서 복원한 두 자리 중 하나가 이웃 값 사이에 들어가는지 확인했다.",
         "가능한 경우에는 복원한 원자료를 각각의 방법으로 다시 요약하여 확인해도 된다.",
         "복원한 값들의 순서를 다시 바꾸어도 이미 정해진 자리와 평균이 그대로일 것으로 보았다.",
@@ -114,18 +124,21 @@ function inspect(content: string, spec: Record<string, unknown> | undefined) {
   const { values: a, other: b } = readBox(spec);
   requireCondition(!!b);
   const [minimum, second, center, sixth, maximum] = a;
+  const repeats = content.includes("같은 점수를 받은 사람이 있을 수 있다.");
   requireCondition(
-    content === prompt(minimum, center) &&
+    content === prompt(minimum, center, repeats) &&
       b[0] === minimum &&
       b[2] === center &&
       b[4] === maximum,
   );
-  const lower = range(second + 1, center - 1).filter(
-    (x) => (second + x) / 2 === b[1],
-  );
-  const upper = range(center + 1, sixth - 1).filter(
-    (y) => (y + sixth) / 2 === b[3],
-  );
+  const lower = range(
+    second + Number(!repeats),
+    center - Number(!repeats),
+  ).filter((x) => (second + x) / 2 === b[1]);
+  const upper = range(
+    center + Number(!repeats),
+    sixth - Number(!repeats),
+  ).filter((y) => (y + sixth) / 2 === b[3]);
   requireCondition(center - second > 1 && sixth - center > 1);
   const records = [minimum, second, lower[0], center, upper[0], sixth, maximum];
   return proof(
@@ -148,42 +161,46 @@ export const quartileConventions: ReasoningFamily = {
   title: "두 가지 상자 끝 규칙으로 요약한 일곱 점수 복원",
   insight:
     "가운데를 빼는 규칙이 알려 주는 자리와 가운데를 포함하는 규칙이 알려 주는 평균을 함께 사용한다. 빈 자리의 수를 복원하고 실제로 정렬 조건을 만족하는지 두 절반을 따로 확인한다.",
-  cases: (
-    [
+  cases: [
+    ...(
       [
-        [1, 3, 8, 13, 16],
-        [1, 4, 8, 12, 16],
-      ],
-      [
-        [2, 4, 9, 14, 17],
-        [2, 4, 9, 13, 17],
-      ],
-      [
-        [3, 5, 10, 15, 18],
-        [3, 6, 10, 15, 18],
-      ],
-      [
-        [4, 6, 11, 16, 19],
-        [4, 9, 11, 13, 19],
-      ],
-      [
-        [5, 8, 14, 19, 21],
-        [5, 10, 14, 18, 21],
-      ],
-      [
-        [6, 9, 15, 20, 22],
-        [6, 8, 15, 20, 22],
-      ],
-      [
-        [7, 10, 16, 21, 23],
-        [7, 12, 16, 20, 23],
-      ],
-      [
-        [8, 11, 17, 22, 24],
-        [8, 13, 17, 19, 24],
-      ],
-    ] as [Five, Five][]
-  ).map(([a, b]) => make(a, b)),
+        [
+          [1, 3, 8, 13, 16],
+          [1, 4, 8, 12, 16],
+        ],
+        [
+          [2, 4, 9, 14, 17],
+          [2, 4, 9, 13, 17],
+        ],
+        [
+          [3, 5, 10, 15, 18],
+          [3, 6, 10, 15, 18],
+        ],
+        [
+          [4, 6, 11, 16, 19],
+          [4, 9, 11, 13, 19],
+        ],
+        [
+          [5, 8, 14, 19, 21],
+          [5, 10, 14, 18, 21],
+        ],
+        [
+          [6, 9, 15, 20, 22],
+          [6, 8, 15, 20, 22],
+        ],
+        [
+          [7, 10, 16, 21, 23],
+          [7, 12, 16, 20, 23],
+        ],
+        [
+          [8, 11, 17, 22, 24],
+          [8, 13, 17, 19, 24],
+        ],
+      ] as [Five, Five][]
+    ).map(([a, b]) => make(a, b)),
+    make([2, 5, 9, 14, 17], [2, 5, 9, 12, 17], true),
+    make([3, 6, 10, 15, 18], [3, 8, 10, 15, 18], true),
+  ],
   solve: (content, spec) => inspect(content, spec).answer,
   methodEvidence: (content, spec) => inspect(content, spec).methods,
 };

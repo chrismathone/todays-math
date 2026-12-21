@@ -96,6 +96,75 @@ function fromPage(content: string, figure?: Record<string, unknown>) {
   return { total, outOf, backOf, ...candidates[0] };
 }
 
+const returnCountStem =
+  /^가 상자와 나 상자의 구슬은 합해서 \$(\d+)\$개이다\. 가가 처음 구슬의 \$\\frac\{1\}\{(\d+)\}\$을 나에 보냈다\. 나는 방금 받은 수의 \$\\frac\{1\}\{(\d+)\}\$만 가에 돌려주었다\. 두 번 옮긴 뒤 가 상자에는 \$(\d+)\$개가 들어 있다\. 처음 두 상자의 구슬 수와 돌려준 구슬 수를 모두 구하고, 두 번째 비율의 기준을 설명하시오\.$/u;
+function returnCountCase(
+  total: number,
+  initialA: number,
+  outOf: number,
+  backOf: number,
+): ReasoningCase {
+  const initialB = total - initialA,
+    sent = initialA / outOf,
+    returned = sent / backOf;
+  const finalA = initialA - sent + returned;
+  const rule = tex`가의 처음 구슬 수를 $x$라 하면 가에서 나로 보낸 양은 $\frac{x}{${outOf}}$이다. 나에서 가로는 나 상자 전체가 아닌 이 양의 $\frac{1}{${backOf}}$만 돌려주므로 $\frac{x}{${outOf * backOf}}$를 보낸다.`;
+  const equation = tex`따라서 가의 마지막 구슬 수는 $x-\frac{x}{${outOf}}+\frac{x}{${outOf * backOf}}=${finalA}$이다. 양변에 $${outOf * backOf}$을 곱해 정리하면 $x=${initialA}$이다.`;
+  const back = tex`처음 나 상자에는 $${total}-${initialA}=${initialB}$개가 있다. 가가 보낸 $${sent}$개 중 $\frac{1}{${backOf}}$인 $${sent}\div${backOf}=${returned}$개만 돌아온다.`;
+  const answer = conclusion(initialA, initialB, returned);
+  return {
+    parameters: { total, outOf, backOf, finalA, receivedOnly: true },
+    branch: "상자 전체가 아닌 방금 받은 구슬만 돌아오는 비율",
+    content: tex`가 상자와 나 상자의 구슬은 합해서 $${total}$개이다. 가가 처음 구슬의 $\frac{1}{${outOf}}$을 나에 보냈다. 나는 방금 받은 수의 $\frac{1}{${backOf}}$만 가에 돌려주었다. 두 번 옮긴 뒤 가 상자에는 $${finalA}$개가 들어 있다. 처음 두 상자의 구슬 수와 돌려준 구슬 수를 모두 구하고, 두 번째 비율의 기준을 설명하시오.`,
+    answer,
+    steps: [
+      rule,
+      equation,
+      back,
+      `가에 최종적으로 $${initialA}-${sent}+${returned}=${finalA}$개가 남으므로 조건을 만족한다.`,
+      answer,
+    ],
+    methods: [
+      mark(
+        rule,
+        "돌려주는 비율의 기준이 받은 구슬 수임을 밝혔다.",
+        "나가 받은 구슬을 작은 묶음으로 나누어 그중 돌려주는 묶음을 나타냈다.",
+        "나의 처음 수 또는 받은 뒤의 전체에 두 번째 비율을 적용했다.",
+      ),
+      mark(
+        equation,
+        "가의 마지막 구슬 수를 처음 구슬 수에서 이동량을 빼고 더한 식으로 나타냈다.",
+        "나에 최종적으로 남은 수에서 시작해 가의 처음 구슬 수를 구했다.",
+        "가가 받은 구슬 수를 빼었다.",
+      ),
+      mark(
+        back,
+        "처음 나의 구슬 수 또는 실제로 돌려준 수를 바르게 구했다.",
+        "답에서 보낸 구슬과 돌아온 구슬의 비를 직접 확인했다.",
+        "받은 양 전체를 돌려준 구슬로 셌다.",
+      ),
+    ],
+  };
+}
+
+function verifyReturnCount(content: string, figure?: Record<string, unknown>) {
+  const [total, outOf, backOf, finalA] = read(
+    content,
+    figure,
+    returnCountStem,
+  ).map(Number);
+  const found = [];
+  for (let x = outOf * backOf; x < total; x += outOf * backOf) {
+    const sent = x / outOf;
+    const returned = sent / backOf;
+    if (x - sent + returned === finalA)
+      found.push({ initialA: x, initialB: total - x, sent, returned });
+  }
+  if (found.length !== 1)
+    throw Error("처음과 두 이동의 구슬 수를 확인해야 합니다.");
+  return { ...found[0], outOf, backOf, finalA };
+}
+
 export const returnTransfer: ReasoningFamily = {
   id: "reasoning-m1-lower-return-transfer",
   grade: "중1",
@@ -107,22 +176,47 @@ export const returnTransfer: ReasoningFamily = {
   insight:
     "두 번째 비율의 기준은 첫 이동으로 달라진다. 전체가 보존되므로 마지막 비에서 한 상자의 수를 정하고, 바뀐 기준을 포함하는 일차방정식으로 처음 수를 복원한다.",
   cases: [
-    [55, 25, 5, 5],
-    [60, 36, 3, 4],
-    [66, 36, 4, 3],
-    [84, 48, 4, 4],
-    [96, 36, 3, 4],
-    [79, 42, 6, 2],
-    [105, 60, 5, 3],
-    [90, 30, 3, 5],
-  ].map(([total, initialA, outOf, backOf]) =>
-    make(total, initialA, outOf, backOf),
-  ),
+    ...[
+      [55, 25, 5, 5],
+      [60, 36, 3, 4],
+      [66, 36, 4, 3],
+      [84, 48, 4, 4],
+      [96, 36, 3, 4],
+      [79, 42, 6, 2],
+      [105, 60, 5, 3],
+      [90, 30, 3, 5],
+    ].map(([total, initialA, outOf, backOf]) =>
+      make(total, initialA, outOf, backOf),
+    ),
+    returnCountCase(68, 36, 3, 2),
+    returnCountCase(75, 48, 4, 3),
+    returnCountCase(93, 60, 5, 2),
+    returnCountCase(107, 84, 7, 3),
+  ],
   solve(content, figure) {
+    if (returnCountStem.test(content)) {
+      const { initialA, initialB, returned } = verifyReturnCount(
+        content,
+        figure,
+      );
+      return conclusion(initialA, initialB, returned);
+    }
     const { initialA, initialB, returned } = fromPage(content, figure);
     return conclusion(initialA, initialB, returned);
   },
   methodEvidence(content, figure) {
+    if (returnCountStem.test(content)) {
+      const { outOf, backOf, finalA, initialA, sent, returned } =
+        verifyReturnCount(content, figure);
+      return [
+        [tex`$\frac{x}{${outOf * backOf}}$`],
+        [
+          tex`$x-\frac{x}{${outOf}}+\frac{x}{${outOf * backOf}}=${finalA}$`,
+          `$x=${initialA}$`,
+        ],
+        [tex`${sent}\div${backOf}=${returned}`],
+      ];
+    }
     const { total, outOf, backOf, finalA, initialA, inB, returned } = fromPage(
       content,
       figure,

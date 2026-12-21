@@ -8,13 +8,15 @@ describe("Middle 2 advanced-low written inequality families", () => {
     "verifies every printed case and rubric of $title",
     (author) => {
       const family = createReasoningFamily(author);
+      const size =
+        author.id === "reasoning-m2-phase2-reversed-odd-digits" ? 30 : 20;
       expect(family).toMatchObject({
         course: "중2",
         formats: ["서술형"],
         difficulties: ["심화하"],
         directSelectionOnly: true,
         representation: "text",
-        paramDomain: { kind: "finite", size: 20 },
+        paramDomain: { kind: "finite", size },
       });
       const targets = m2WrittenPhase2TenthInequalitiesAnchors[author.id];
       expect(targets.length).toBeGreaterThan(0);
@@ -24,7 +26,7 @@ describe("Middle 2 advanced-low written inequality families", () => {
       const drafts = author.cases.map((_, variant) =>
         family.generate(0, variant),
       );
-      expect(new Set(drafts.map((draft) => draft.content)).size).toBe(20);
+      expect(new Set(drafts.map((draft) => draft.content)).size).toBe(size);
       for (const draft of drafts) {
         expect(draft.figureSpec).toBeNull();
         expect(family.verify(draft)).toEqual({

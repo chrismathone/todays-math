@@ -122,6 +122,84 @@ function given(content: string, figure?: Record<string, unknown>) {
   return { pairs: record.split(", "), first, position: Number(index) };
 }
 
+const lostPairStem =
+  /^네 자리 순환마디는 서로 다른 숫자 네 개로 이루어지고, 첫 숫자는 \$(\d)\$이다\. 첫째 자리부터 넷째 자리까지 각 숫자와 바로 다음 숫자를 이어 적은 기록 네 개 중 하나가 지워져 \$(\d{2}, \d{2}, \d{2})\$만 순서 없이 남았다\. 첫 숫자에서 시작해 지워진 기록을 복원하고, 정수 부분이 \$0\$인 순환소수에서 소수점 아래 제\$(\d+)\$자리 숫자를 구하시오\. 지워진 기록이 하나로 정해지는 까닭도 설명하시오\.$/u;
+const lostAnswer = (missing: string, cycle: string, position: number) =>
+  `지워진 기록은 $${missing}$이다. ${answer(cycle, position)}`;
+
+function lostCase(
+  path: string,
+  first: string,
+  position: number,
+): ReasoningCase {
+  const pairs = [path.slice(1, 3), path.slice(2, 4), path.slice(0, 2)];
+  const missing = path[3] + path[0];
+  const cycle =
+    path.slice(path.indexOf(first)) + path.slice(0, path.indexOf(first));
+  const endpoints = `세 기록을 숫자 오른쪽에 다음 숫자가 오도록 이으면 $${[...path].join(tex`\to `)}$이다. 앞 숫자로만 나타나는 것은 $${path[0]}$이고, 뒤 숫자로만 나타나는 것은 $${path[3]}$이다.`;
+  const closure = `완성된 순환에서는 각각의 숫자가 앞뒤로 한 번씩 적혀야 하므로 $${path[3]}$ 바로 다음에 $${path[0]}$가 와야 한다. 따라서 지워진 기록은 $${missing}$이고 이 방법만 네 숫자를 한 번씩 지나 순환한다.`;
+  const reading = `첫 숫자 $${first}$에서 읽으면 순환마디는 $${cycle}$이다. $${position}=4\\times${Math.floor(position / 4)}+${position % 4}$이므로 해당 자리에 오는 숫자는 $${cycle[(position - 1) % 4]}$이다.`;
+  return {
+    parameters: { pairs, first, position, lost: true },
+    branch: "남은 연결의 두 끝을 찾아 지워진 기록 복원",
+    content: `네 자리 순환마디는 서로 다른 숫자 네 개로 이루어지고, 첫 숫자는 $${first}$이다. 첫째 자리부터 넷째 자리까지 각 숫자와 바로 다음 숫자를 이어 적은 기록 네 개 중 하나가 지워져 $${pairs.join(", ")}$만 순서 없이 남았다. 첫 숫자에서 시작해 지워진 기록을 복원하고, 정수 부분이 $0$인 순환소수에서 소수점 아래 제$${position}$자리 숫자를 구하시오. 지워진 기록이 하나로 정해지는 까닭도 설명하시오.`,
+    answer: lostAnswer(missing, cycle, position),
+    steps: [
+      "넷째 자리 바로 다음에는 순환마디의 첫 숫자가 온다.",
+      endpoints,
+      closure,
+      reading,
+      lostAnswer(missing, cycle, position),
+    ],
+    methods: [
+      mark(
+        endpoints,
+        "남은 기록 두 개를 이어 한쪽 끝을 바르게 찾았다.",
+        "앞자리에만 있는 숫자와 뒷자리에만 있는 숫자를 각각 찾았다.",
+        "기록이 인쇄된 순서가 실제 자리 순서라고 보았다.",
+      ),
+      mark(
+        closure,
+        "지워진 기록의 앞자리 또는 뒷자리가 되는 숫자 하나를 근거와 함께 찾았다.",
+        "지워진 기록을 더한 뒤 각 숫자가 앞뒤로 한 번씩 나오는지 확인했다.",
+        "이을 두 숫자는 찾았지만 앞뒤 순서를 뒤집었다.",
+      ),
+      mark(
+        reading,
+        "첫 숫자에 맞춰 순환마디를 쓰거나 자리 번호를 네 개씩 묶어 남는 자리를 찾았다.",
+        "해당 자리 번호에서 사의 배수를 빼어 같은 숫자가 놓이는 작은 자리를 찾았다.",
+        "순환마디를 첫 숫자에 맞추어 돌려 읽지 않았다.",
+      ),
+    ],
+  };
+}
+
+function checkLost(content: string, figure?: Record<string, unknown>) {
+  const match = lostPairStem.exec(content);
+  if (figure || !match) throw Error("남은 순환 기록을 확인해야 합니다.");
+  const [, first, givenPairs, rawPosition] = match;
+  const pairs = givenPairs.split(", ");
+  const digits = [...new Set(pairs.join(""))];
+  const position = Number(rawPosition);
+  const found: { missing: string; cycle: string }[] = [];
+  if (digits.length !== 4 || position < 1)
+    throw Error("순환마디의 범위가 다릅니다.");
+  for (const second of digits)
+    for (const third of digits)
+      for (const fourth of digits) {
+        const cycle = first + second + third + fourth;
+        if (new Set(cycle).size !== 4 || !digits.includes(first)) continue;
+        const edges = [...cycle].map((digit, i) => digit + cycle[(i + 1) % 4]);
+        if (pairs.every((pair) => edges.includes(pair)))
+          found.push({
+            cycle,
+            missing: edges.find((edge) => !pairs.includes(edge))!,
+          });
+      }
+  if (found.length !== 1) throw Error("지워진 기록이 유일해야 합니다.");
+  return { ...found[0], position };
+}
+
 export const cyclePairs: ReasoningFamily = {
   id: "reasoning-m2-phase2-cycle-pairs",
   grade: "중2",
@@ -132,27 +210,45 @@ export const cyclePairs: ReasoningFamily = {
   insight:
     "보이는 자리가 주어진 대신 이어지는 두 숫자가 주어진다. 맨 끝 기록도 첫 숫자에 이어져야 하므로 네 기록이 하나의 순환을 이루는지 검사한다.",
   prerequisites: ["e3-2-2-3-c3"],
-  cases: (
-    [
-      [["47", "21", "72", "14"], "2", 51],
-      [["79", "56", "97", "65"], "5", 56],
-      [["13", "38", "81", "35"], "3", 77],
-      [["94", "69", "42", "26"], "9", 79],
-      [["34", "62", "43", "26"], "6", 91],
-      [["46", "82", "28", "61"], "4", 96],
-      [["43", "34", "16", "61"], "1", 102],
-      [["14", "27", "72", "41"], "7", 105],
-      [["53", "87", "75", "38"], "8", 112],
-      [["98", "59", "83", "35"], "3", 117],
-      [["42", "61", "24", "26"], "4", 122],
-      [["28", "82", "65", "56"], "8", 129],
-    ] as const
-  ).map(([pairs, first, position]) => makeCase(pairs, first, position)),
+  cases: [
+    ...(
+      [
+        [["47", "21", "72", "14"], "2", 51],
+        [["79", "56", "97", "65"], "5", 56],
+        [["13", "38", "81", "35"], "3", 77],
+        [["94", "69", "42", "26"], "9", 79],
+        [["34", "62", "43", "26"], "6", 91],
+        [["46", "82", "28", "61"], "4", 96],
+        [["43", "34", "16", "61"], "1", 102],
+        [["14", "27", "72", "41"], "7", 105],
+        [["53", "87", "75", "38"], "8", 112],
+        [["98", "59", "83", "35"], "3", 117],
+        [["42", "61", "24", "26"], "4", 122],
+        [["28", "82", "65", "56"], "8", 129],
+      ] as const
+    ).map(([pairs, first, position]) => makeCase(pairs, first, position)),
+    lostCase("2045", "4", 45),
+    lostCase("1683", "8", 58),
+    lostCase("9017", "9", 97),
+    lostCase("3028", "8", 104),
+  ],
   solve(content, figure) {
+    if (lostPairStem.test(content)) {
+      const { missing, cycle, position } = checkLost(content, figure);
+      return lostAnswer(missing, cycle, position);
+    }
     const { pairs, first, position } = given(content, figure);
     return answer(trace(pairs, first).cycle, position);
   },
   methodEvidence(content, figure) {
+    if (lostPairStem.test(content)) {
+      const { missing, cycle, position } = checkLost(content, figure);
+      return [
+        [`$${missing[1]}$`, `$${missing[0]}$`],
+        [`$${missing}$`],
+        [`$${cycle}$`, `$${position}=4`],
+      ];
+    }
     const { pairs, first, position } = given(content, figure);
     const { rule, diagnosis, complete } = facts(pairs, first, position);
     return [[rule], [diagnosis], [complete]].map((facts) =>
