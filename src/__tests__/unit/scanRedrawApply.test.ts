@@ -12,6 +12,7 @@
  *  · 글로 옮김은 본문의 그 자리를 <보기> 글로 바꾸고 남은 자리 번호를 당긴다.
  *  · DB CHECK 가 걸린 표에서 «그림 먼저 · 같은 거래에서 연다»가 통과하고, 한 줄이라도 어긋나면 반쪽 없이 되돌린다.
  *    CAS 는 본문 · 정답 · 해설 · 그림 칸 넷을 본다. 메타데이터 수는 실을 문항의 것만.
+ *    그림만 바뀐 문항의 메타데이터는 같은 거래에서 같은 값으로 다시 넣는다(처음 싣기 · 갱신 둘 다 — `keep.ts` · 2026-12-21).
  *  · 🔴 인쇄 크기 — 실린 문항은 학습지 · 시험지 경로(`parseFigureDimensions` → `figurePrintWidthMm`)에서 새 mm 로 찍히고
  *    대문자 라벨이 2.46 mm 다. 옛 스캔 칸(스캔 mm · 픽셀 치수)은 하나도 남지 않는다(20번 문서 2026-09-20 «실어 나르는 칸이 자를 정했다»).
  */
@@ -30,6 +31,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { checkFigureSlots } from "@/lib/problem/figureSlots";
+import { missingProblemMetadata } from "@/lib/problem/metadata/keep";
 
 import { manifestSha256 } from "../../../scripts/storage/shared-figures.mjs";
 import {
@@ -813,6 +815,14 @@ describe("계획 — 까닭 하나로 건너뛴다", () => {
     expect(lines.at(-1)).toBe(
       "문항 메타데이터가 지워질 행(트리거 — 실을 문항 1의 것): 2",
     );
+    // 처음 싣기도 갱신과 같은 규칙 — 그림만 바뀐 문항의 메타데이터는 같은 값으로 다시 넣는다(2026-12-21)
+    const plan = planApply(input);
+    const summary = describePlan(
+      plan,
+      summarizeRefresh(plan, new Set([id(1)])),
+    );
+    expect(summary).toContain("지워졌다 다시 넣을 메타데이터 1행");
+    expect(summary).toContain("본문이 바뀌어 지울 메타데이터 0행");
   });
 });
 
@@ -1230,7 +1240,7 @@ describe("DB — CHECK 가 걸린 표에서 한 거래로 싣는다(Prisma 경�
     expect(await readMetadata(rowId)).toBe(meta);
   });
 
-  it("메타데이터를 백업하고 그림 교체로 지운 뒤, 되돌릴 문항에만 원래 행을 복구한다", async () => {
+  it("메타데이터를 백업하고, 그림만 바뀐 문항은 같은 값으로 다시 넣고 글로 옮긴 문항은 비운다 · 되돌릴 문항에만 원래 행을 복구한다", async () => {
     const input = world([
       {
         i: 21,
@@ -1264,8 +1274,13 @@ describe("DB — CHECK 가 걸린 표에서 한 거래로 싣는다(Prisma 경�
       originalMetadata,
       otherMetadata,
     ]);
-    expect(await readMetadata(id(21))).toBeUndefined();
+    // 2026-12-18 그림 갱신이 그림만 바꾸고 부가 정보를 지운 사고 — 그림만 바뀐 문항은 분류가 그대로다(2026-12-21)
+    expect(await readMetadata(id(21))).toBe(originalMetadata);
+    // 글로 옮겨 본문이 바뀐 문항은 트리거의 뜻대로 비운다 — 커밋 뒤 되읽기가 센다
     expect(await readMetadata(id(22))).toBeUndefined();
+    expect(await missingProblemMetadata(client, [id(21), id(22)])).toEqual([
+      id(22),
+    ]);
     const a = await read(id(21));
     expect(a.open).toBe(true);
     expect(a.urls).toEqual(plan.changes[0]!.after.figureUrls);

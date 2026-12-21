@@ -50,8 +50,11 @@
  * ## 기록
  * `--apply` 는 DB 보다 먼저 백업을 쓴다(`scripts/qa/reports/scan-redraw-apply/<묶음>-<시각>.jsonl` — 회차마다 새 파일,
  * 덮어쓰지 않는다). 되돌리기는 «지금 값이 우리가 쓴 값일 때만»(남이 그 뒤에 고친 것은 덮지 않는다).
- * 그림 칸을 바꾸면 문항 메타데이터(`problem_metadata`)가 DB 트리거로 지워진다(그림이 바뀐 문항의 풀이 · 분류는 낡았다) —
- * 드라이런이 **실을 문항의** 그 수를 적는다. 실을 때 같은 거래에서 변경 전에 원본 행을 백업하고, 되돌릴 때 그림 뒤에 복구한다.
+ * 그림 칸을 바꾸면 문항 메타데이터(`problem_metadata`)가 DB 트리거로 지워진다. 실을 때 같은 거래에서 변경 전에 원본 행을
+ * 백업하고, **그림만 바뀐 문항은 같은 값으로 다시 넣는다**(분류 — 내용 영역 · 유형 · 생성 씨앗 — 는 그대로다. 처음 싣기 · 갱신 둘 다).
+ * 글로 옮겨 본문이 바뀐 문항은 트리거의 뜻대로 비우고, 커밋 뒤 되읽어 빈 행을 정본 도구(backfill → enrich) 이름과 함께 알린다.
+ * 드라이런이 **실을 문항의** 그 두 수를 적는다. 되돌릴 때는 그림 뒤에 원본 행을 복구한다.
+ * 규칙은 갱신 도구(`refresh-engine-content.ts`)와 한 함수다 — `src/lib/problem/metadata/keep.ts`(2026-12-21 · 12-18 1,975행 사고).
  *
  * ## 열린 문항의 SVG 갱신(`--refresh-open`)
  * 잠금 목록에 있고 지금 같은 문항의 재작도 SVG 를 쓰는 열린 행만 본다. 묶음 원본과 맞는 옛 적용 백업의 after
@@ -82,6 +85,14 @@ import {
 import { PAST_EXAM_DIRECT_USE_ALLOWED } from "../../../src/lib/import/convertPastExam";
 import { hasUnlinkedFigureChoices } from "../../../src/lib/problem/choiceFigureIndex";
 import { checkFigureSlots } from "../../../src/lib/problem/figureSlots";
+import {
+  hasProblemMetadataTable,
+  keepProblemMetadata,
+  metadataFate,
+  metadataRefillAlert,
+  missingProblemMetadata,
+  restoreProblemMetadata,
+} from "../../../src/lib/problem/metadata/keep";
 import { parseProblemContent } from "../../../src/lib/problem/parseProblemContent";
 import { hasRasterFigure } from "../../../src/lib/problem/rasterFigure";
 import {
@@ -590,11 +601,19 @@ export function printWidthsMm(figures: {
 
 const list = (values: readonly (number | null)[]) => `[${values.join(",")}]`;
 
-/** 메타데이터 무효화 트리거가 보는 칸. 치수와 인쇄 폭만 바꾸면 기존 행이 남는다. */
-const invalidatesMetadata = ({ before, after }: ApplyChange) =>
-  before.content !== after.content ||
-  !same(before.figureUrls, after.figureUrls) ||
-  !same(before.choiceFigureIndex, after.choiceFigureIndex);
+/** 이 도구가 바꾸는 칸 가운데 메타데이터 무효화 트리거가 보는 것 — 치수와 인쇄 폭은 트리거 밖이다. */
+const metadataFields = ({
+  content,
+  figureUrls,
+  choiceFigureIndex,
+}: FigureColumns) => ({ content, figureUrls, choiceFigureIndex });
+
+/** 갱신 도구와 같은 규칙(`keep.ts`) — kept: 트리거가 안 돈다 · restore: 그림만 바뀌어 같은 값을 되넣는다 · dropped: 본문이 바뀌어 비운다. */
+const fateOf = ({ before, after }: ApplyChange) =>
+  metadataFate(metadataFields(before), metadataFields(after));
+
+/** 메타데이터 무효화 트리거가 도는가. 치수와 인쇄 폭만 바꾸면 기존 행이 남는다. */
+const invalidatesMetadata = (change: ApplyChange) => fateOf(change) !== "kept";
 
 export function summarizeRefresh(
   plan: ApplyPlan,
@@ -616,7 +635,7 @@ export function summarizeRefresh(
     ).length;
     if (change.contentChanged) contentChanged.push(change.code);
     if (metadataIds?.has(change.id) && invalidatesMetadata(change)) {
-      if (change.contentChanged) metadataDropped.push(change.code);
+      if (fateOf(change) === "dropped") metadataDropped.push(change.code);
       else metadataRestored += 1;
     }
     const before = printWidthsMm(change.before);
@@ -661,20 +680,20 @@ export function describePlan(
     throw new Error(
       `🔴 사유 합 ${skippedCount} + ${action} 문항 ${plan.changes.length} 이 분모 ${plan.total} 과 안 맞는다 — 범위가 샜다`,
     );
+  const codes = (values: string[]) =>
+    values.length ? ` (${values.join(" ")})` : "";
+  const metadataLines = (summary: ReturnType<typeof summarizeRefresh>) =>
+    summary.metadataDropped !== undefined
+      ? [
+          `지워졌다 다시 넣을 메타데이터 ${summary.metadataRestored}행`,
+          `본문이 바뀌어 지울 메타데이터 ${summary.metadataDropped.length}행${codes(summary.metadataDropped)}`,
+        ]
+      : ["문항 메타데이터 표가 없어 행을 세지 못했다"];
   if (refresh) {
-    const codes = (values: string[]) =>
-      values.length ? ` (${values.join(" ")})` : "";
     out.push(
       `본문이 바뀔 문항 ${refresh.contentChanged.length}${codes(refresh.contentChanged)}`,
     );
-    if (refresh.metadataDropped !== undefined) {
-      out.push(`지워졌다 다시 넣을 메타데이터 ${refresh.metadataRestored}행`);
-      out.push(
-        `본문이 바뀌어 지울 메타데이터 ${refresh.metadataDropped.length}행${codes(refresh.metadataDropped)}`,
-      );
-    } else {
-      out.push("문항 메타데이터 표가 없어 행을 세지 못했다");
-    }
+    out.push(...metadataLines(refresh));
     out.push(`학습지 인쇄 폭이 바뀔 문항 ${refresh.printWidthChanged.length}`);
     for (const widths of refresh.printWidthChanged)
       out.push(
@@ -706,16 +725,10 @@ export function describePlan(
     out.push(
       `문항 메타데이터가 지워질 행(트리거 — 실을 문항 ${plan.changes.length}의 것): ${metadata}`,
     );
+  // 처음 싣기도 갱신과 같은 규칙(`keep.ts`) — 그림만 바뀐 문항은 같은 값으로 다시 넣는다
+  else if (!refresh && typeof metadata === "object")
+    out.push(...metadataLines(metadata));
   return out;
-}
-
-async function hasMetadataTable(
-  tx: Pick<PrismaClient, "$queryRawUnsafe">,
-): Promise<boolean> {
-  const [row] = await tx.$queryRawUnsafe<{ present: boolean }[]>(
-    "SELECT to_regclass('public.problem_metadata') IS NOT NULL AS present",
-  );
-  return row!.present;
 }
 
 function compareAndSwap(
@@ -759,25 +772,25 @@ function figureData({
   return { figureUrls, figureDims, figureSourceMm, choiceFigureIndex };
 }
 
+/** 백업의 원본 행을 되넣는다(되돌릴 때 — 그림을 되돌리며 트리거가 지금 행을 지운 뒤). */
 async function restoreMetadata(
-  tx: Pick<PrismaClient, "$executeRawUnsafe">,
+  tx: Parameters<typeof restoreProblemMetadata>[0],
   change: BackupChange,
 ) {
   if (change.metadataBefore == null) return;
-  const restored = await tx.$executeRawUnsafe(
-    `INSERT INTO public.problem_metadata
-     SELECT m.* FROM jsonb_populate_record(NULL::public.problem_metadata, $1::jsonb) AS m
-     WHERE m.problem_id = $2::uuid`,
-    change.metadataBefore,
+  await restoreProblemMetadata(
+    tx,
     change.id,
+    change.metadataBefore,
+    change.code,
   );
-  if (restored !== 1)
-    throw new Error(`문항 메타데이터를 복구하지 못했다: ${change.code}`);
 }
 
 /**
  * 한 거래로 싣는다 — 그림 먼저 · 신규 적용은 그다음 한 번에 연다. 갱신은 열림을 유지한다.
  * 한 줄이라도 어긋나면 던져서 거래 전체를 되돌린다(반쪽 싣기 없음).
+ * 메타데이터는 갱신 도구와 같은 함수(`keepProblemMetadata`)로 — 그림만 바뀐 문항은 같은 거래에서 같은 값을 되넣는다
+ * (처음 싣기 · 갱신 둘 다). 본문이 바뀐(글로 옮긴) 문항은 트리거의 뜻대로 비운다 — `main` 이 커밋 뒤 되읽어 알린다.
  */
 export async function applyPlan(
   prisma: Pick<PrismaClient, "$transaction">,
@@ -788,68 +801,64 @@ export async function applyPlan(
   return prisma.$transaction(
     async (tx) => {
       const ids = plan.changes.map((change) => change.id);
-      // FK 가 새 메타데이터를 붙이는 동안에도 원본 스냅샷과 그림 변경 사이가 벌어지지 않도록 문항부터 잠근다.
-      await tx.$queryRawUnsafe(
-        "SELECT id FROM public.problem WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE",
-        ids,
-      );
-      const metadata = (await hasMetadataTable(tx))
-        ? await tx.$queryRawUnsafe<{ id: string; snapshot: string }[]>(
-            `SELECT m.problem_id AS id, to_jsonb(m)::text AS snapshot
-             FROM public.problem_metadata m WHERE m.problem_id = ANY($1::uuid[])
-             ORDER BY m.problem_id FOR UPDATE`,
-            ids,
-          )
-        : [];
-      const snapshots = new Map(
-        metadata.map(({ id, snapshot }) => [id, snapshot]),
-      );
-      const backup: BackupChange[] = plan.changes.map((change) => ({
-        ...change,
-        ...(plan.refreshOpen ? { kind: "refresh-open" } : {}),
-        metadataBefore: snapshots.get(change.id) ?? null,
-      }));
-      writeFileSync(
-        backupPath,
-        backup.map((change) => JSON.stringify(change)).join("\n") + "\n",
-        { flag: "wx", flush: true, mode: 0o600 },
-      );
-      for (const change of backup) {
-        // CAS — 계획한 값(본문 · 정답 · 해설 · 그림 칸 넷)이 그대로일 때만 바꾼다
-        const swapped = await tx.problem.updateMany({
-          where: {
-            ...compareAndSwap(change, change.before, plan.refreshOpen === true),
-            ...(plan.refreshOpen ? stillRefreshable(change.code) : {}),
-          },
-          data: {
-            ...figureData(change.after),
-            ...(change.contentChanged ? { content: change.after.content } : {}),
-          },
-        });
-        if (swapped.count !== 1)
-          throw new Error(
-            `그림을 바꾸지 못했다(그 사이 DB 가 바뀌었다): ${change.code}`,
+      // 문항부터 잠그고 원본 메타데이터를 뜬다(FK 가 새 메타데이터를 붙이는 동안에도 스냅샷과 그림 변경 사이가 안 벌어진다).
+      const kept = await keepProblemMetadata(
+        tx,
+        plan.changes.map((change) => ({
+          id: change.id,
+          before: metadataFields(change.before),
+          after: metadataFields(change.after),
+        })),
+        async (snapshots) => {
+          const backup: BackupChange[] = plan.changes.map((change) => ({
+            ...change,
+            ...(plan.refreshOpen ? { kind: "refresh-open" } : {}),
+            metadataBefore: snapshots.get(change.id) ?? null,
+          }));
+          writeFileSync(
+            backupPath,
+            backup.map((change) => JSON.stringify(change)).join("\n") + "\n",
+            { flag: "wx", flush: true, mode: 0o600 },
           );
-        if (
-          plan.refreshOpen &&
-          !change.contentChanged &&
-          invalidatesMetadata(change)
-        )
-          await restoreMetadata(tx, change);
-      }
-      if (plan.refreshOpen) return plan.changes.length;
-      const opened = await tx.problem.updateMany({
-        where: {
-          id: { in: ids },
-          directUseAllowed: false,
+          for (const change of backup) {
+            // CAS — 계획한 값(본문 · 정답 · 해설 · 그림 칸 넷)이 그대로일 때만 바꾼다
+            const swapped = await tx.problem.updateMany({
+              where: {
+                ...compareAndSwap(
+                  change,
+                  change.before,
+                  plan.refreshOpen === true,
+                ),
+                ...(plan.refreshOpen ? stillRefreshable(change.code) : {}),
+              },
+              data: {
+                ...figureData(change.after),
+                ...(change.contentChanged
+                  ? { content: change.after.content }
+                  : {}),
+              },
+            });
+            if (swapped.count !== 1)
+              throw new Error(
+                `그림을 바꾸지 못했다(그 사이 DB 가 바뀌었다): ${change.code}`,
+              );
+          }
+          if (plan.refreshOpen) return plan.changes.length;
+          const opened = await tx.problem.updateMany({
+            where: {
+              id: { in: ids },
+              directUseAllowed: false,
+            },
+            data: { directUseAllowed: true },
+          });
+          if (opened.count !== plan.changes.length)
+            throw new Error(
+              `연 문항 ${opened.count} 이 계획 ${plan.changes.length} 과 다르다`,
+            );
+          return opened.count;
         },
-        data: { directUseAllowed: true },
-      });
-      if (opened.count !== plan.changes.length)
-        throw new Error(
-          `연 문항 ${opened.count} 이 계획 ${plan.changes.length} 과 다르다`,
-        );
-      return opened.count;
+      );
+      return kept.result;
     },
     { timeout: 120_000, maxWait: 20_000 },
   );
@@ -1160,7 +1169,7 @@ export async function countMetadataRows(
   if (ids.length === 0) return 0;
   return prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe("SET TRANSACTION READ ONLY");
-    if (!(await hasMetadataTable(tx))) return undefined;
+    if (!(await hasProblemMetadataTable(tx))) return undefined;
     const [row] = await tx.$queryRawUnsafe<{ n: number }[]>(
       "SELECT count(*)::int AS n FROM public.problem_metadata WHERE problem_id = ANY($1::uuid[])",
       ids,
@@ -1178,7 +1187,7 @@ export async function readRefreshMetadataIds(
   if (!ids.length) return new Set();
   return prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe("SET TRANSACTION READ ONLY");
-    if (!(await hasMetadataTable(tx))) return undefined;
+    if (!(await hasProblemMetadataTable(tx))) return undefined;
     const rows = await tx.$queryRawUnsafe<{ id: string }[]>(
       "SELECT problem_id AS id FROM public.problem_metadata WHERE problem_id = ANY($1::uuid[])",
       ids,
@@ -1366,16 +1375,13 @@ async function main(): Promise<void> {
           readBackslashFixBackups(backslashFixDir),
         )
       : planApply(input);
-    const refresh = refreshOpen
-      ? summarizeRefresh(plan, await readRefreshMetadataIds(prisma, plan))
-      : undefined;
-    const metadataRows = refreshOpen
-      ? undefined
-      : await countMetadataRows(
-          prisma,
-          plan.changes.map((c) => c.id),
-        );
-    const lines = describePlan(plan, refresh ?? metadataRows);
+    // 처음 싣기 · 갱신 둘 다 같은 규칙 — 그림만 바뀐 문항은 다시 넣고 본문이 바뀐 문항은 비운다(`keep.ts`)
+    const metadata = summarizeRefresh(
+      plan,
+      await readRefreshMetadataIds(prisma, plan),
+    );
+    const refresh = refreshOpen ? metadata : undefined;
+    const lines = describePlan(plan, metadata);
     for (const line of lines) console.log(line);
     const dryrunPath = path.join(
       dir,
@@ -1396,7 +1402,10 @@ async function main(): Promise<void> {
             : { open: plan.changes.map((c) => c.code) }),
           skipped: Object.fromEntries(plan.skipped),
           changes: plan.changes,
-          metadataRows,
+          metadata: {
+            restored: metadata.metadataRestored,
+            dropped: metadata.metadataDropped,
+          },
         },
         null,
         1,
@@ -1414,24 +1423,36 @@ async function main(): Promise<void> {
     const applied = await applyPlan(prisma, plan, backup);
     if (applied > 0)
       console.log(`\n백업 → ${backup} (그림을 바꾸기 전에 썼다)`);
-    if (refreshOpen) {
-      const saved = applied > 0 ? readJsonl<BackupChange>(backup) : [];
-      const snapshots = new Set(
-        saved.filter((c) => c.metadataBefore != null).map((c) => c.id),
-      );
-      const { metadataRestored, metadataDropped } = summarizeRefresh(
-        plan,
-        snapshots,
-      );
-      const codes = metadataDropped?.join(" ");
-      console.log(
-        `열린 문항 갱신 ${applied}건 · 메타데이터 복구 ${metadataRestored}행 · 본문 변경으로 지운 메타데이터 ${metadataDropped?.length}행` +
-          (codes ? ` (${codes})` : "") +
-          " — 이어서 npm run check:figures",
-      );
-    } else {
-      console.log(`실음 · 엶 ${applied}건 — 이어서 npm run check:figures`);
-    }
+    const saved = applied > 0 ? readJsonl<BackupChange>(backup) : [];
+    const withMetadata = saved.filter((c) => c.metadataBefore != null);
+    const { metadataRestored, metadataDropped } = summarizeRefresh(
+      plan,
+      new Set(withMetadata.map((c) => c.id)),
+    );
+    const codes = metadataDropped?.join(" ");
+    console.log(
+      `${refreshOpen ? "열린 문항 갱신" : "실음 · 엶"} ${applied}건 · 메타데이터 복구 ${metadataRestored}행 · 본문 변경으로 지운 메타데이터 ${metadataDropped?.length}행` +
+        (codes ? ` (${codes})` : "") +
+        " — 이어서 npm run check:figures",
+    );
+    // 커밋 뒤 되읽기 — 원본 행이 있던 문항 가운데 지금 빈 것(들어간 것이 아니라 남은 것을 센다)
+    const missing = new Set(
+      await missingProblemMetadata(
+        prisma,
+        withMetadata.map((c) => c.id),
+      ),
+    );
+    const alert = metadataRefillAlert(
+      withMetadata
+        .filter((c) => missing.has(c.id))
+        .map((c) => ({
+          id: c.id,
+          label: c.code,
+          snapshot: c.metadataBefore ?? undefined,
+        })),
+    );
+    for (const line of alert) console.log(line);
+    if (alert.length) process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

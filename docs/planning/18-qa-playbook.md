@@ -133,6 +133,12 @@ ALLOW_SHARED_IMPORT=1 npx tsx --env-file=<.env> scripts/qa/refresh-engine-conten
 - 기출 초안을 고쳤으면 `apply-exam-draft-review.ts` — 원장의 before 와 **글자까지 같을 때만** 덮는다.
   회차마다 `--review <고침 목록> --label <원장 이름>` 을 준다(같은 이름의 원장이 있으면 멈춘다).
 - 그림만 전부 다시 그리는 옛 도구는 `refresh-engine-figures.ts`(계획 하나 · 셰이드).
+- 🔴 **그림 · 본문을 바꾸는 도구는 부가 정보 트리거를 안다**(2026-12-21): DB 트리거 `invalidate_problem_metadata` 는 그림 칸만 바뀌어도 그 문항의
+  `problem_metadata`(유형 키 · 유형 이름 · 내용 영역 · 생성 씨앗)를 지운다 — 12-18 그림만 덮은 1,975행이 그렇게 비었다. 쓰기는
+  `src/lib/problem/metadata/keep.ts` 의 `keepProblemMetadata` 로 감싼다(그림 칸만 바뀌면 같은 거래에서 같은 값을 되넣고, 본문 · 정답 · 풀이가
+  바뀌면 비운 뒤 커밋 뒤 `missingProblemMetadata` 로 되읽어 알린다 — 지금 `refresh-engine-content.ts` · `scan-redraw/apply.ts`).
+  빈 행을 채우는 **정본 도구**는 `scripts/db/backfill-problem-metadata.ts` → `scripts/db/enrich-legacy-engine-problem-metadata.ts`
+  (차례대로 · 드라이런 먼저 · 둘 다 `existing_bank` 로만 채운다 — `engine` · `reviewed` 출처는 되살리지 못한다).
 
 🔴 **문지기(2026-10-03 밤 — 3자 합의 C1)**: 이 도구는 «같은 문제임을 확인하지 못하면» **덮지 않는다.**
 `refreshEngineContentCore.ts` 의 `identityRisk` 가 앞뒤를 견줘 `발문의 수` · `발문의 글` · `정답의 값` · `그림의 라벨` 가운데 먼저 걸리는 것을 낸다
@@ -325,6 +331,8 @@ ALLOW_SHARED_IMPORT=1 npx tsx --env-file=<.env> scripts/qa/refresh-engine-conten
   `git check-ignore -v <파일>` 로 확인한다(종료 1 이면 커밋된다).
 - **되돌릴 때는 지금 값이 «자기가 쓴 값일 때만» 되돌린다.** 같은 컬럼을 두 스크립트가
   잠그면 한쪽 되돌리기가 다른 쪽을 푼다.
+- **문항의 그림 · 본문 칸을 바꾸는 `apply-` 는 부가 정보 트리거를 안다** — 바꾸는 칸이 트리거 목록(`METADATA_TRIGGER_FIELDS`)에
+  들면 `keepProblemMetadata` 로 감싸고, 커밋 뒤 빈 행을 센다(§3.1 · 정본 도구 backfill → enrich).
 - **재개 가능한 배치**: 실패 표시에 **시도 횟수**를 적고 3회 실패해야 포기한다.
   성공하면 표시를 지운다. 최종 집계에 「N회 실패로 포기 M」을 **따로 찍는다** —
   4초 창에 1,065편이 실패 표시를 받고 재시도에서 **전부 성공**한 일이 있다.

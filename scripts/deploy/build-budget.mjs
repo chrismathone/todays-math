@@ -42,14 +42,17 @@ export function measureBuild(dist, { largeChunkBytes = 3_000_000 } = {}) {
       basename(chunk.path).startsWith("src_lib_examStudy_families_reasoning_"),
   );
   // 경로마다 같은 내용으로 나온 청크는 한 번만 센다 — 새 데이터가 아니다.
+  // 다만 그 벌 수(`copies`)는 따로 잰다: 벌마다 서버 JS · 빌드 일이 그만큼 는다(judgeBuild).
   const large = new Map();
   for (const chunk of server.chunks) {
     if (chunk.bytes <= largeChunkBytes) break;
     const digest = createHash("sha256")
       .update(readFileSync(join(dist, chunk.path)))
       .digest("hex");
-    if (!large.has(digest)) large.set(digest, chunk);
+    if (large.has(digest)) large.get(digest).copies.push(chunk.path);
+    else large.set(digest, { ...chunk, copies: [chunk.path] });
   }
+  for (const chunk of large.values()) chunk.copies.sort();
   return {
     serverJsBytes: server.bytes,
     serverMaxChunk: server.chunks[0],
@@ -110,6 +113,16 @@ export function judgeBuild(measured, { limits, baseline, warnGrowth }) {
           .join(", ") +
         " — 새 데이터라면 trace 된 파일로, 정말 코드라면 build-budget.json 을 고쳐 커밋한다",
     );
+  // 2026-12-21 — 온톨로지 질의 엔진 4.6MB 청크가 이름만 다른 같은 내용으로 네 벌이었다(13.85MB).
+  // 라우트가 같은 의존성을 서로 다른 진입 모듈로 부르면 Turbopack 이 진입마다 따로 낸다.
+  if (limits.largeChunkCopies !== undefined)
+    for (const chunk of measured.largeServerChunks)
+      if (chunk.copies.length > limits.largeChunkCopies)
+        failures.push(
+          `같은 내용의 큰 서버 청크 ${chunk.copies.length}벌 > 한도 ${limits.largeChunkCopies}: ` +
+            `${chunk.copies.join(", ")} (${mb(chunk.bytes)}씩) — 라우트들이 그 의존성을 한 진입 모듈로 ` +
+            "부르게 모은다(예: src/lib/math-ontology/routeHandlers.server.ts)",
+        );
   for (const [key, value] of [
     ["serverJsBytes", measured.serverJsBytes],
     ["serverMaxChunkBytes", measured.serverMaxChunk.bytes],
