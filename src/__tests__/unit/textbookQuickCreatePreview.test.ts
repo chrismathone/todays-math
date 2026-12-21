@@ -403,6 +403,22 @@ describe("previewQuickCreateLesson", () => {
     // Answers never reach the student page.
     expect(practice).not.toContain("약수가 1과 자기 자신뿐인 수를 고른다.");
     expect(quickCreatePreviewHtml(preview, "written", theme)).toBe("");
+    // 지점이 없는 계정 — 학원 이름이 기본이라 워터마크 변수를 달지 않는다
+    expect(practice).not.toContain("--tb-academy-mark");
+    // 판본에 얼린 다른 이름이면 쪽 뿌리와 같은 워터마크 변수를 단다
+    const named = {
+      ...preview,
+      exchange: {
+        ...preview.exchange,
+        config: {
+          ...preview.exchange.config,
+          academy: { name: "모멘텀 수학", latin: "MOMENTUM" },
+        },
+      },
+    };
+    expect(quickCreatePreviewHtml(named, "practice", theme)).toMatch(
+      /^<main class="tb-measure"[^>]* style="[^"]*--tb-academy-mark:&quot;MOMENTUM&quot;;--tb-academy-mark-size:min\(38pt, calc\(\(100cqi - 40px\) \/ [0-9.]+\)\);--tb-academy-container:inline-size"/,
+    );
   });
 
   /**

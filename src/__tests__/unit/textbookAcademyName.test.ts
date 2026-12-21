@@ -303,6 +303,21 @@ describe("전수 — 학원 이름 글자는 academy.ts 밖에 없다", () => {
       );
     expect(hits).toEqual([]);
   });
+
+  it("에이와 연동의 지점 이름 자동 바꾸기는 교재 표지 칸을 건드리지 않는다", () => {
+    const source = readFileSync(
+      path.join(ROOT, "src/lib/eywa/managedProvisioning.ts"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/textbook_?[aA]cademy/);
+    // 지점을 만들 때 · 이름을 바꿀 때 적는 칸은 이름뿐이다
+    expect(source).toContain(
+      "tx.branch.create({ data: { id: config.targetBranchId, name } })",
+    );
+    expect(source).toMatch(
+      /tx\.branch\.updateMany\(\{\s*where: \{ id: branch\.id, name: branch\.name \},\s*data: \{ name \},/,
+    );
+  });
 });
 
 const resources = {
