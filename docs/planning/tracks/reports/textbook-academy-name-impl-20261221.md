@@ -124,7 +124,8 @@ UPDATE "branch" SET "textbook_academy_name" = '인재원 수학', "textbook_acad
 |---|---|
 | `src/__tests__/unit/textbookAcademyName.test.ts` | `academy.ts` — 기본값 · 판본 읽기 · 지점 고르기 · 정규화(NFC · 공백 · 대문자) · 상한(코드 포인트) · 판본에 적을 꼴 · 워터마크 변수 · advance 표 = 글꼴 hmtx · **전수 grep**(두 글자가 `academy.ts` 밖에 없다) · 열한 자리가 새 이름을 그린다 · 영문 없음이면 영문 줄이 빠진다 · 기본값이면 지금 HTML 과 같은 글 |
 | `src/__tests__/unit/textbookAcademyName.integration.test.ts` | 실제 Chromium — 20자 한글 · 16자 영문(W · M)에서 자리마다 넘침 0 · 워터마크가 칸 안 |
-| `src/__tests__/integration/textbookAcademyFreeze.pglite.test.ts`(PGlite) | 마이그레이션 CHECK · 침산 데이터 줄 · 얼리기(빨리 만들기 · 새 교재 · 가져오기 · 미리보기 · 구조 저장 보존 · 새 판 복사 · 발행 뒤 잠김) |
+| `src/__tests__/lib/textbookAcademyFreeze.test.ts`(PGlite) | 마이그레이션 CHECK · 침산 데이터 줄 · 얼리기(새 교재 · 가져오기 · 구조 저장 보존 · 새 판 복사 · 발행 뒤 잠김) |
+| `src/__tests__/lib/textbookAcademyQuickCreate.test.ts`(PGlite) | 교재 만들기 · 구성 미리보기가 행위자 지점의 이름을 얼린다 |
 | `src/__tests__/api/branchTextbookCover.test.ts` | `/api/branch/textbook-cover` — 원장만 · 계약 거절(상한 · 글자) · 글꼴에 없는 글자 · 409 · 감사 |
 | `src/__tests__/components/BranchTextbookCover.test.tsx` | 탭 화면 — 셈 빨강 · 저장 막음(글은 그대로) · 대문자 안내 · 영문 비움 안내 · 충돌 |
 | 기존 시험 | `textbookV15Editorial` · `textbookBankActivityScaffolds` · `textbookBindingSpread` · `branchOwnerMenus` · `PrintCheck` · `PrintCheckTriage` · `devLauncherRegistry` · 교재 만들기 화면 시험 |
@@ -133,3 +134,32 @@ UPDATE "branch" SET "textbook_academy_name" = '인재원 수학', "textbook_acad
 
 1. **새 판 · 복사본의 이름** — 지금은 원본 판본의 이름을 그대로 옮긴다(«만든 교재는 그대로»). 이름을 바꾼 뒤 옛 교재의 새 판을 만들면 옛 이름이 찍힌다. 새 판은 지금 지점 이름으로 바꿀지.
 2. **20자를 넘는 지점 이름** — 값을 안 적은 지점은 지점 이름을 쓰는데, 지점 이름은 100자까지다. 지금은 앞 20자만 쓴다.
+3. **«지점 없는 계정»의 기본 이름** — 최고관리자처럼 지점이 없는 계정은 기본 이름(침산과 같은 글)을 쓴다. 그대로 둘지.
+
+## 9. 결과(2026-12-21)
+
+### 9.1 화소 대조 — 침산 값의 지면은 지금 main 과 같다
+
+같은 교재(지역 픽스처 · 초3-1 · 학생용 · 교사용 · 정답과 해설 · 표지 펼침 꼴 둘 × 판 둘)를 main 코드와 이 가지 코드로 찍어 100dpi PNG 로 견주었다 — **79쪽 모두 바이트까지 같다**(300dpi 로는 앞 19쪽을 따로 견주어 같다).
+영문 없을 때 줄 높이를 남기게 고친 뒤(9.3)에도 다시 찍어 79쪽 모두 같다. 침산 · 지점 없는 계정은 판본 설정에 키를 적지 않으므로 둘의 지면은 같은 것이다.
+
+### 9.2 실제 Chromium 으로 잰 것
+
+- `textbookAcademyName.integration.test.ts`(6건 통과) — 한글 20자 «모멘텀수학학원대구광역시북구침산캠퍼스점» × 영문 W 16자 · M 16자 · «WOWMATH MOMENTUM» · 영문 없음: 열한 자리(+ 머리말 이름 · 꼬리말 영문 조각)의 높이가 기본 이름과 같고(줄 바뀜 0) 기본 이름보다 더 넘치지 않는다. 워터마크는 은행 활동 칸 · 원천 활동 칸 둘 다 칸 안이고 W · M · 16자 글은 38pt 보다 작아진다. 기본 이름은 `"INJAEWON"` · 38pt · `container-type: normal`(지금과 같음), 8자 «MOMENTUM» 은 38pt 그대로.
+- 꼬리말은 지금 지면에서도 끝의 마름모 표가 1 ~ 2px 상자 밖으로 나간다(main 과 화소까지 같은 지면) — 시험은 «기본보다 더 넘치지 않는다»로 잰다.
+- 지점관리 탭 `scripts/qa/check-branch-textbook-cover.mjs` — PC 1440 · 폰 390 × (침산 값 · 23자 붙여 넣기 · 20자 + 16자 · 영문 없음)에서 가로 넘침 0 · 두 줄 단추 0 · 조각 창이 이름을 자름 0 · 워터마크 넘침 0. 23자면 저장 단추가 막힌다.
+
+### 9.3 재다가 고친 것
+
+- 영문을 비우면 정답과 해설 표지 맨 아래 · 뒷표지 맨 위 줄이 비어 높이가 줄었다(맨 아래 금이 올라가고, 뒷표지는 위 금 아래 글이 붙는다). 앞표지 맨 위처럼 줄 높이만 남긴다(`&nbsp;`).
+- 지점관리 조각 창이 불러오기 전 칸 폭 0 으로 굳어 넓은 화면에서도 좁은 창(88mm)으로 그렸다 — 칸이 선 뒤에 잰다. 좁은 화면(폰)은 이름의 잉크 둘레만 보인다(시안 H3 의 폰 모습).
+
+### 9.4 기존 실패(이 가지와 무관 — base 에도 같은 실패)
+
+- `branchOwnerMenus.test.ts` «열리지 않은 메뉴는 400 …» — 시험의 손 목록에 `examAnalysis` 가 빠져 있다.
+- `lectureChecksLoad` · `textbookLectureChecks` · `textbookLecturePublish` · `textbookLectureRender` — 시스템 python3 3.9 의 `dataclass(slots=True)` 오류. 3.15 로 돌리면 «그림 엔진 입력과 SVG가 다릅니다»(m2-6-2).
+
+### 9.5 병합 전에 볼 것
+
+- 이 가지는 시안 커밋(`85fd98396` · `edc0581f3`)보다 앞에서 갈라졌다 — 시안 파일은 main 에 있고 이 가지에는 없다. 그래서 print-check 항목의 근거는 이 문서만 가리킨다(근거 파일 실재 시험).
+- `prisma generate` 는 돌리지 않았다 — 새 칸은 원시 SQL 로만 읽고 쓴다(`src/lib/branchTextbookCover.ts` · `src/lib/textbook/server/academy.ts`).
