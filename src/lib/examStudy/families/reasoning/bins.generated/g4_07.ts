@@ -2,4 +2,10 @@
 
 export { g4HighLessons } from "../lessons/g4High";
 // prettier-ignore
+export { g4Reinforce20261221Chapter15Families } from "../g4Reinforce20261221Chapter15/index";
+// prettier-ignore
 export { g4Reinforce20261221Chapter16Families } from "../g4Reinforce20261221Chapter16/index";
+// prettier-ignore
+export { g4Reinforce20261221Chapter21Families } from "../g4Reinforce20261221Chapter21/index";
+// prettier-ignore
+export { g4Reinforce20261221Chapter22Families } from "../g4Reinforce20261221Chapter22/index";

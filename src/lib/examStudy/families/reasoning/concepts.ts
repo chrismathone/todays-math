@@ -62,6 +62,9 @@ import { g4Reinforce20261221Chapter12Targets } from "./g4Reinforce20261221Chapte
 import { g4Reinforce20261221Chapter13Targets } from "./g4Reinforce20261221Chapter13/targets";
 import { g4Reinforce20261221Chapter14Targets } from "./g4Reinforce20261221Chapter14/targets";
 import { g4Reinforce20261221Chapter16Targets } from "./g4Reinforce20261221Chapter16/targets";
+import { g4Reinforce20261221Chapter15Targets } from "./g4Reinforce20261221Chapter15/targets";
+import { g4Reinforce20261221Chapter21Targets } from "./g4Reinforce20261221Chapter21/targets";
+import { g4Reinforce20261221Chapter22Targets } from "./g4Reinforce20261221Chapter22/targets";
 import { g5Reinforce20261221Chapter11Targets } from "./g5Reinforce20261221Chapter11/targets";
 import { g6Reinforce20261221Chapter11Targets } from "./g6Reinforce20261221Chapter11/targets";
 import { g5Reinforce20261221Chapter12Targets } from "./g5Reinforce20261221Chapter12/targets";
@@ -1248,6 +1251,7 @@ export const m2LowerDecimalAnchors: Readonly<
 
 /** Only skills used in both branches of a new written method. */
 export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
+  ...g4Reinforce20261221Chapter22Targets,
   "reasoning-g3-foundation-rows": ["e3-1-3-2-c1", "e3-1-3-2-c2"],
   "reasoning-g3-foundation-legend": ["e3-2-6-2-c2", "e3-2-6-2-c3"],
   "reasoning-g3-foundation-digits": ["e3-1-1-1-c1", "e3-1-1-1-c2"],
@@ -1317,6 +1321,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4Reinforce20261221Chapter13Targets,
     ...g4Reinforce20261221Chapter14Targets,
     ...g4Reinforce20261221Chapter16Targets,
+    ...g4Reinforce20261221Chapter15Targets,
+    ...g4Reinforce20261221Chapter21Targets,
     ...g5Reinforce20261221Chapter11Targets,
     ...g6Reinforce20261221Chapter11Targets,
     ...g5Reinforce20261221Chapter12Targets,
