@@ -39,6 +39,7 @@ import {
   EXAM_STUDY_ENGINE_VERSION,
   studyManifestVersion,
   validateStudyFamilies,
+  writtenEditorialVersion,
 } from "./registryCore";
 import { REQUIREMENT_BY_ID } from "./requirements";
 import { examStudyItemMetadata } from "./problemMetadata";
@@ -294,16 +295,18 @@ export async function generateExamStudy(
     return true;
   });
   const selectable = new Set(eligible);
-  const manifestVersion = studyManifestVersion(
-    all.filter(
-      (family) => !family.recipeScopedVersion || selectable.has(family),
-    ),
-    selectable,
+  const manifestFamilies = all.filter(
+    (family) => !family.recipeScopedVersion || selectable.has(family),
   );
+  const manifestVersion = studyManifestVersion(manifestFamilies, selectable);
   // History filters candidates, and selection orders them. Keep both out of
   // the seed so retained questions keep their IDs, but bind both to print replay.
+  // Wording corrections retain edition positions and peer IDs. The generation
+  // digest still records the current family versions and displayed content.
   const seedMaterial = {
-    manifestVersion,
+    manifestVersion: eligible.some(({ id }) => writtenEditorialVersion(id))
+      ? studyManifestVersion(manifestFamilies, selectable, true)
+      : manifestVersion,
     recipe: seedRecipe,
     profile: profileMath,
   };
@@ -376,7 +379,11 @@ export async function generateExamStudy(
       const seed =
         family.practiceGroup === "reasoning" &&
         family.paramDomain.kind === "finite"
-          ? (seedFrom(identity) + request.seed) % family.paramDomain.size
+          ? (seedFrom(
+              `${family.id}@${writtenEditorialVersion(family.id) ?? family.version}`,
+            ) +
+              request.seed) %
+            family.paramDomain.size
           : seedFrom({ seedMaterial, family: identity });
       try {
         const base = family.generate(seed, variant);

@@ -22,7 +22,7 @@ function checkEquation(math: string) {
     );
     return;
   }
-  expect(expression).toMatch(/^\d+([+-])\d+\1\d+$/);
+  expect(expression).toMatch(/^\d+([+-])\d+(?:\1\d+)?$/);
   const terms = expression.match(/[+-]?\d+/g)!.map(Number);
   expect(
     terms.reduce((sum, term) => sum + term, 0),

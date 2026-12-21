@@ -4,24 +4,38 @@ import { elementaryChoice, type NumericTask } from "../elementary";
 const tiers = ["심화중", "심화상"] as const;
 const values = (s: string) =>
   [...s.matchAll(/\$(\d+)\$/g)].map((m) => Number(m[1]));
-const count = (n: number) => (n * (n - 1)) / 2;
 const lineBasic = elementaryChoice("초3", "1-2-1", {
+  version: "2",
   difficulty: "기본",
+  figure: "elem-1",
+  figureKind: "segmentLine",
   title: "끝점이 정해진 선분 고르기",
   basis: "선분에 끝점이 두 개 있다는 성질을 적용한다.",
   make(rng): NumericTask {
-    const n = intBetween(rng, 6, 20);
+    const n = intBetween(rng, 5, 11);
+    const atStart = intBetween(rng, 0, 1) === 0;
     return {
-      parameters: { n },
-      stem: `한 직선 위의 서로 다른 점 $${n}$개 중 첫 번째 점을 한 끝점으로 하여 선분을 그립니다. 다른 끝점도 표시된 점이어야 할 때 서로 다른 선분은 몇 개입니까?`,
+      parameters: { n, atStart },
+      figureSpec: {
+        version: "elem-1",
+        kind: "segmentLine",
+        ...(atStart ? { startLabel: "A" } : { endLabel: "A" }),
+        segments: Array.from({ length: n - 1 }, () => ({ length: 1 })),
+      },
+      stem: "그림의 짧은 세로 표시마다 점이 하나 있습니다. 점 A를 한 끝점으로 하고 표시된 다른 점을 또 한 끝점으로 하는 선분은 몇 개입니까?",
       answer: n - 1,
       distractors: [n - 2, n, n + 1, 2 * n - 2],
       solution: `첫 번째 점은 이미 한 끝점으로 정했습니다. 나머지 $${n - 1}$점에서 다른 끝점을 하나 고를 때마다 선분 하나가 정해지므로 모두 $${n - 1}$개입니다.`,
     };
   },
-  solve(stem) {
-    const [n] = values(stem);
-    return Array.from({ length: n }, (_, i) => i).filter((i) => i !== 0).length;
+  solve(_stem, _choices, figure) {
+    if (
+      !figure ||
+      (figure.startLabel === "A") === (figure.endLabel === "A") ||
+      !Array.isArray(figure.segments)
+    )
+      return NaN;
+    return figure.segments.length;
   },
 });
 const lines = tiers.map((difficulty) =>
@@ -70,12 +84,13 @@ const lines = tiers.map((difficulty) =>
 
 const rightAngles = tiers.map((difficulty) =>
   elementaryChoice("초3", "1-2-2", {
+    ...(difficulty === "심화상" && { version: "2" }),
     difficulty,
     title: "직각을 이루는 모서리와 부채꼴 모양의 조각 세기",
     basis:
       difficulty === "심화중"
         ? "직각이 어디에 있는지 도형을 나누기 전후로 비교한다."
-        : "각이 생기는 꼭짓점마다 방향을 구별하고 여러 종류의 교점 수를 함께 반영한다.",
+        : "끝나는 선과 끝나지 않는 선이 만날 때 각각 생기는 직각을 구별하고 교점별 수를 합친다.",
     make(rng): NumericTask {
       const a = intBetween(rng, 3, 8),
         b = intBetween(rng, 3, 7);
@@ -88,20 +103,27 @@ const rightAngles = tiers.map((difficulty) =>
           solution: `정사각형 한 칸을 대각선으로 자르면 직각이 하나씩 남아 있는 삼각형 두 개가 생깁니다. 모눈이 $${a}\\times${b}=${a * b}$칸이므로, 모든 조각의 직각은 $2\\times${a * b}=${2 * a * b}$개입니다.`,
         };
       }
+      const short = intBetween(rng, 2, 5);
+      const cross = a * b;
+      const stops = a * short;
       return {
-        parameters: { a, b },
-        stem: `직사각형 종이에 가로 방향 직선 $${a}$개와 세로 방향 직선 $${b}$개를 그어 끝을 모두 테두리에 닿게 했습니다. 테두리의 꼭짓점은 빼고, 두 직선이 만나는 안쪽 점에서 만들어진 가장 작은 직각만 모두 세면 몇 개인가요?`,
-        answer: 4 * a * b,
-        distractors: [2 * a * b, a * b, a * b + a + b, 4 * a * b + 4],
-        solution: `가로 직선 각각은 세로 직선 $${b}$개와 만나므로 안쪽 교점은 $${a * b}$개입니다. 교점마다 오른쪽 위, 왼쪽 위, 왼쪽 아래, 오른쪽 아래에 직각이 하나씩 있으므로 모두 $${a * b}\\times4=${4 * a * b}$개입니다.`,
+        parameters: { a, b, short },
+        stem: `종이 안쪽에 가로로 긴 선분이 $${a}$개 있습니다. 위에서 아래로 내려와 모든 가로 선분을 지나치는 세로 선분을 $${b}$개 그었습니다. 가로 선분마다 위에서 내려와 그 선분에 닿자마자 끝나는 짧은 세로 선도 $${short}$개씩 그었습니다. 짧은 선은 다른 세로 선과 겹치지 않고 다른 가로 선분에는 닿지 않습니다. 가로와 세로가 만나는 점의 직각은 모두 몇 개입니까?`,
+        answer: 4 * cross + 2 * stops,
+        distractors: [
+          4 * cross,
+          4 * (cross + stops),
+          4 * cross + 3 * stops,
+          4 * cross + stops,
+        ],
+        solution: `긴 세로 선이 가로 선과 교차하는 $${cross}$곳에는 직각이 네 개씩 생깁니다. 짧은 선이 끝나는 $${stops}$곳에는 위쪽에만 직각이 두 개씩 생깁니다. 따라서 $${cross}\\times4+${stops}\\times2=${4 * cross + 2 * stops}$개입니다.`,
       };
     },
     solve(stem) {
-      const [a, b] = values(stem);
-      return Array.from({ length: a }, () => b).reduce(
-        (s, x) => s + x * (difficulty === "심화중" ? 2 : 4),
-        0,
-      );
+      const [a, b, short] = values(stem);
+      return Array.from({ length: a }, () =>
+        difficulty === "심화중" ? 2 * b : 2 * (b + short) + 2 * b,
+      ).reduce((sum, n) => sum + n, 0);
     },
   }),
 );
@@ -149,68 +171,60 @@ const triangles = tiers.map((difficulty) =>
   }),
 );
 
-const gridShapes = (square: boolean) =>
-  tiers.map((difficulty) =>
-    elementaryChoice("초3", square ? "1-2-5" : "1-2-4", {
-      difficulty,
-      title: square
-        ? "모눈에 그릴 수 있는 정사각형의 위치"
-        : "길이가 정해진 직사각형의 모눈 위치",
-      basis:
+const gridShapes = tiers.map((difficulty) =>
+  elementaryChoice("초3", "1-2-4", {
+    difficulty,
+    title: "길이가 정해진 직사각형의 모눈 위치",
+    basis:
+      difficulty === "심화중"
+        ? "옮겨 놓을 수 있는 왼쪽 위 위치를 가로와 세로로 나누어 센다."
+        : "한 종류의 크기나 방향마다 들어갈 위치를 따로 세고 겹치지 않는 경우를 더한다.",
+    make(rng): NumericTask {
+      const w = intBetween(rng, 5, 9),
+        h = intBetween(rng, 4, 8);
+      const longer = 3,
+        shorter = 2;
+      const first = (w - longer + 1) * (h - shorter + 1);
+      const second = (w - shorter + 1) * (h - longer + 1);
+      const result = difficulty === "심화중" ? first : first + second;
+      const head = `가로 $${w}$칸, 세로 $${h}$칸인 정사각형 모눈판 위에 도형을 그립니다. 모든 변은 모눈선을 따라갑니다.`;
+      const detail =
         difficulty === "심화중"
-          ? "옮겨 놓을 수 있는 왼쪽 위 위치를 가로와 세로로 나누어 센다."
-          : "한 종류의 크기나 방향마다 들어갈 위치를 따로 세고 겹치지 않는 경우를 더한다.",
-      make(rng): NumericTask {
-        const w = intBetween(rng, 5, 9),
-          h = intBetween(rng, 4, 8);
-        const longer = square ? 2 : 3,
-          shorter = 2;
-        const first = (w - longer + 1) * (h - shorter + 1);
-        const second = square
-          ? (w - 2) * (h - 2)
-          : (w - shorter + 1) * (h - longer + 1);
-        const result = difficulty === "심화중" ? first : first + second;
-        const head = `가로 $${w}$칸, 세로 $${h}$칸인 정사각형 모눈판 위에 도형을 그립니다. 모든 변은 모눈선을 따라갑니다.`;
-        const detail = square
-          ? difficulty === "심화중"
-            ? "한 변이 두 칸인 정사각형을 그릴 수 있는 위치는 몇 곳입니까?"
-            : "한 변이 두 칸 또는 세 칸인 정사각형을 그립니다. 서로 다른 크기는 같은 위치에서도 따로 셀 때, 정사각형은 몇 가지입니까?"
-          : difficulty === "심화중"
-            ? "가로 세 칸, 세로 두 칸인 직사각형을 그릴 수 있는 위치는 몇 곳입니까?"
-            : "한 변은 세 칸, 다른 변은 두 칸인 직사각형을 가로가 길게도, 세로가 길게도 그립니다. 서로 다른 위치와 방향을 모두 세면 몇 가지입니까?";
-        return {
-          parameters: { w, h, square, difficulty },
-          stem: head + " " + detail,
-          answer: result,
-          distractors: [result - 1, result + 1, result + 2, result + w],
-          solution: `가로 $${longer}$칸, 세로 $${shorter}$칸인 모양의 왼쪽 위 꼭짓점은 가로로 $${w - longer + 1}$가지, 세로로 $${h - shorter + 1}$가지 자리가 있으므로 $${first}$가지입니다. ${difficulty === "심화중" ? "따라서 이것이 전체 위치의 수입니다." : square ? `한 변이 $3$칸이라면 가로와 세로에서 시작점이 각각 $${w - 2}$가지, $${h - 2}$가지여서 $${second}$가지입니다. 두 크기를 더하면 $${result}$가지입니다.` : `세로가 긴 방향에도 가로 시작점 $${w - shorter + 1}$가지와 세로 시작점 $${h - longer + 1}$가지가 있어 $${second}$가지입니다. 두 방향을 더하면 $${result}$가지입니다.`}`,
-        };
-      },
-      solve(stem) {
-        const [w, h] = values(stem);
-        const shapes = square
-          ? [
-              [2, 2],
-              [3, 3],
-            ]
-          : [
-              [3, 2],
-              [2, 3],
-            ];
-        let result = 0;
-        for (const [a, b] of shapes.slice(0, difficulty === "심화중" ? 1 : 2)) {
-          for (let i = 0; i + a <= w; i++)
-            for (let j = 0; j + b <= h; j++) result++;
-        }
-        return result;
-      },
-    }),
-  );
+          ? "가로 세 칸, 세로 두 칸인 직사각형을 그릴 수 있는 위치는 몇 곳입니까?"
+          : "한 변은 세 칸, 다른 변은 두 칸인 직사각형을 가로가 길게도, 세로가 길게도 그립니다. 서로 다른 위치와 방향을 모두 세면 몇 가지입니까?";
+      return {
+        parameters: { w, h, square: false, difficulty },
+        stem: head + " " + detail,
+        answer: result,
+        distractors: [result - 1, result + 1, result + 2, result + w],
+        solution: `가로 $${longer}$칸, 세로 $${shorter}$칸인 모양의 왼쪽 위 꼭짓점은 가로로 $${w - longer + 1}$가지, 세로로 $${h - shorter + 1}$가지 자리가 있으므로 $${first}$가지입니다. ${difficulty === "심화중" ? "따라서 이것이 전체 위치의 수입니다." : `세로가 긴 방향에도 가로 시작점 $${w - shorter + 1}$가지와 세로 시작점 $${h - longer + 1}$가지가 있어 $${second}$가지입니다. 두 방향을 더하면 $${result}$가지입니다.`}`,
+      };
+    },
+    solve(stem) {
+      const [w, h] = values(stem);
+      const shapes = [
+        [3, 2],
+        [2, 3],
+      ];
+      let result = 0;
+      for (const [a, b] of shapes.slice(0, difficulty === "심화중" ? 1 : 2)) {
+        for (let i = 0; i + a <= w; i++)
+          for (let j = 0; j + b <= h; j++) result++;
+      }
+      return result;
+    },
+  }),
+);
 
 const circleCenter = (
   ["기본", "응용", "심화하", "심화중", "심화상"] as const
 ).map((difficulty) =>
   elementaryChoice("초3", "2-3-1", {
+    ...(difficulty !== "심화하" && { version: "2" }),
+    ...(difficulty === "기본" && {
+      figure: "elem-1",
+      figureKind: "circleParts",
+    }),
     difficulty,
     title: {
       기본: "원의 지름에서 반지름 찾기",
@@ -231,12 +245,17 @@ const circleCenter = (
     }[difficulty],
     make(rng): NumericTask {
       const a = intBetween(rng, 8, 24),
-        b = intBetween(rng, 5, 7),
-        delta = intBetween(rng, 3, 5);
+        b = intBetween(rng, 7, 9),
+        delta = intBetween(rng, 2, Math.min(a, b) - 1);
       if (difficulty === "기본")
         return {
           parameters: { a },
-          stem: `원의 중심을 지나 원 위의 두 점을 이은 선분의 길이가 $${2 * a}$ cm입니다. 이 원의 반지름은 몇 cm입니까?`,
+          figureSpec: {
+            version: "elem-1",
+            kind: "circleParts",
+            diameter: `${2 * a} cm`,
+          },
+          stem: "그림에 원의 중심을 지나는 선분의 길이가 표시되어 있습니다. 이 원의 반지름은 몇 cm입니까?",
           answer: a,
           distractors: [2 * a, 4 * a, a - 1, a + 1],
           solution: `중심을 지나는 그 선분은 지름입니다. 지름은 반지름 두 개를 이은 길이이므로, $${2 * a}$ cm를 $2$로 나눈 $${a}$ cm가 반지름입니다.`,
@@ -277,9 +296,12 @@ const circleCenter = (
         solution: `두 중심이 $${d}$ cm 떨어져 있고 첫 원은 두 번째 중심 쪽으로 $${a}$ cm까지입니다. 사이의 빈 길이는 $${d - a}$ cm입니다. 두 번째 반지름이 $${d - a + overlap}$ cm이면 $${overlap}$ cm가 겹치고, $${d - a + overlap + extra}$ cm이면 $${overlap + extra}$ cm가 겹칩니다. 그보다 더 커서 첫 원을 통째로 덮을 때에는 $${2 * a}$ cm가 겹치므로, 이 범위의 반지름만 세면 $${extra + 1}$가지입니다.`,
       };
     },
-    solve(stem) {
+    solve(stem, _choices, figure) {
       const [a, b, c, d] = values(stem);
-      if (difficulty === "기본") return a / 2;
+      if (difficulty === "기본") {
+        const match = /^(\d+) cm$/.exec(String(figure?.diameter));
+        return match && !figure?.radius ? Number(match[1]) / 2 : NaN;
+      }
       if (difficulty === "응용") return (a * b) / 2;
       if (difficulty === "심화하") return 4 * a - 2 * a;
       if (difficulty === "심화중")
@@ -338,6 +360,65 @@ const circleProperty = tiers.map((difficulty) =>
   }),
 );
 
+const squareBorders = tiers.map((difficulty) =>
+  elementaryChoice("초3", "1-2-5", {
+    version: "2",
+    difficulty,
+    title:
+      difficulty === "심화중"
+        ? "길이가 다른 막대로 정사각형 테두리 완성하기"
+        : "정사각형 두 개의 공통 변을 빼고 필요한 막대 구하기",
+    basis:
+      difficulty === "심화중"
+        ? "정사각형의 네 변이 같은 길이여야 하므로 긴 막대를 여러 개 이어 붙이는 변과 짧은 막대로 만드는 나머지 세 변을 구분한다."
+        : "두 정사각형에서 공유하는 변을 한 번만 만들고 이어 붙이는 막대와 낱개 막대를 따로 센다.",
+    make(rng): NumericTask {
+      const short = intBetween(rng, 2, 4);
+      const long = short * intBetween(rng, 2, 3);
+      const longCount = intBetween(rng, 2, 4);
+      const side = long * longCount;
+      const pieces = side / short;
+      if (difficulty === "심화중") {
+        const answer = 3 * pieces;
+        return {
+          parameters: { short, long, longCount },
+          stem: `길이가 $${long}$ cm인 막대 $${longCount}$개를 길게 이은 것이 정사각형의 한 변입니다. 나머지 세 변은 길이가 $${short}$ cm인 막대를 이어서 만듭니다. 짧은 막대는 모두 몇 개가 필요합니까?`,
+          answer,
+          distractors: [pieces, 2 * pieces, 4 * pieces, answer + longCount],
+          solution: `정사각형의 네 변은 길이가 같습니다. 한 변은 $${long}\\times${longCount}=${side}$ cm이므로 짧은 막대 $${pieces}$개와 같습니다. 나머지 세 변의 짧은 막대는 $${pieces}\\times3=${answer}$개입니다.`,
+        };
+      }
+      const answer = 5 * pieces + 2 * longCount;
+      return {
+        parameters: { short, long, side },
+        stem: `한 변이 $${side}$ cm인 정사각형 두 개를 나란히 붙여 공통인 변 하나를 공유하는 테두리를 만듭니다. 맞닿은 변과 맨 왼쪽 변은 $${long}$ cm 막대로 만들고, 나머지는 $${short}$ cm 막대로 만듭니다. 공통인 변까지 포함하여 막대는 모두 몇 개 필요합니까?`,
+        answer,
+        distractors: [
+          4 * pieces + 2 * longCount,
+          6 * pieces + 2 * longCount,
+          5 * pieces + longCount,
+          4 * pieces + longCount,
+        ],
+        solution: `각 정사각형에는 변이 네 개지만 하나는 겹치므로 만들어야 할 변은 일곱 개입니다. 그중 두 변에는 $${longCount}$개씩 긴 막대를 놓고, 남은 다섯 변에는 $${pieces}$개씩 짧은 막대를 놓습니다. 막대는 $${2 * longCount}+${5 * pieces}=${answer}$개입니다.`,
+      };
+    },
+    solve(stem) {
+      const [first, second, third] = values(stem);
+      if (difficulty === "심화중")
+        return Array.from({ length: 3 }, () => (first * second) / third).reduce(
+          (a, b) => a + b,
+          0,
+        );
+      const edges = new Set(["a", "b", "c", "shared", "d", "e", "f"]);
+      return [...edges].reduce(
+        (n, edge) =>
+          n + first / (edge === "a" || edge === "shared" ? second : third),
+        0,
+      );
+    },
+  }),
+);
+
 const circleDrawing = tiers.map((difficulty) =>
   elementaryChoice("초3", "2-3-3", {
     difficulty,
@@ -383,8 +464,8 @@ export const E3_GEOMETRY_MCQ = [
   ...lines,
   ...rightAngles,
   ...triangles,
-  ...gridShapes(false),
-  ...gridShapes(true),
+  ...gridShapes,
+  ...squareBorders,
   ...circleCenter,
   ...circleProperty,
   ...circleDrawing,

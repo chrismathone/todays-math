@@ -4,6 +4,7 @@ import manifestJson from "./review-manifest.json";
 import g6December21Json from "./review-manifest-e6-20261221.json";
 import g5December21Json from "./review-manifest-e5-20261221.json";
 import g4December21Json from "./review-manifest-e4-20261221.json";
+import g3December21Json from "./review-manifest-e3-20261221.json";
 import extensionJson from "./review-manifest-extension-20261214.json";
 import december15Json from "./review-manifest-middle-20261215.json";
 import december15Round2Json from "./review-manifest-middle-20261215-round2.json";
@@ -117,6 +118,7 @@ export const liveChoiceStockManifests = [
   g6December21Json,
   g5December21Json,
   g4December21Json,
+  g3December21Json,
   extensionJson,
   december15Json,
   december15Round2Json,

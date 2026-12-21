@@ -72,6 +72,9 @@ const otherGrade = authored.unit.grade === "중1" ? "중2" : "중1";
 const stockOnly = entries.find(
   ({ origin }) => origin === "stock-only-adaptation",
 )!;
+const g3 = entries.find(
+  ({ unit, difficulty }) => unit.grade === "초3" && difficulty === "응용",
+)!;
 const g5 = entries.find(({ unit }) => unit.grade === "초5")!;
 const anotherG5 = entries.find(
   (entry) => entry.unit.grade === "초5" && entry.unit.id !== g5.unit.id,
@@ -105,6 +108,13 @@ const g5Mcq = {
   external: g5.id,
   unitId: g5.unit.id,
   difficulty: g5.difficulty,
+};
+const g3Mcq = {
+  ...mcq,
+  family: g3.familyKey,
+  external: g3.id,
+  unitId: g3.unit.id,
+  difficulty: g3.difficulty,
 };
 /** 엔진 · 추론 · 검수 공식 · 재고 · 교과서 · 변형 · AI · 기출 · 자료 있는 manual · 그 밖의 경계 */
 const ROWS: Row[] = [
@@ -140,6 +150,19 @@ const ROWS: Row[] = [
     external: stockOnly.id,
   },
   { name: "따로 지은 객관식 재고", engine: true, ...mcq },
+  { name: "초3 응용 객관식 — 등록된 행", engine: true, ...g3Mcq },
+  {
+    name: "초3 응용 객관식 — 다른 실제 차시",
+    engine: false,
+    ...g3Mcq,
+    unitId: g5.unit.id,
+  },
+  {
+    name: "초3 응용 객관식 — 다른 난이도",
+    engine: false,
+    ...g3Mcq,
+    difficulty: "기본",
+  },
   { name: "초5 객관식 — 등록된 행", engine: true, ...g5Mcq },
   {
     name: "초5 객관식 — 실제 차시가 다르다",
@@ -234,7 +257,7 @@ const expected = ROWS.flatMap((row, i) => (row.engine ? [uuid(i + 1)] : []));
 
 beforeAll(async () => {
   await pg.exec(`CREATE TYPE problem_source AS ENUM ('manual','transformed','ai_generated','past_exam','school_textbook');
-    CREATE TYPE difficulty AS ENUM ('기본','심화하','심화중','심화상');
+    CREATE TYPE difficulty AS ENUM ('기본','응용','심화하','심화중','심화상');
     CREATE TABLE problem (
       id uuid PRIMARY KEY, source problem_source NOT NULL, source_material_id uuid, family_key text,
       external_id text, question_type text, origin_problem_id uuid, source_file text, exam_id text,

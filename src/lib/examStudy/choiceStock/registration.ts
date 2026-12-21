@@ -87,7 +87,11 @@ function replay(
   )
     return;
   const draft = family.generate(row.seed, row.variant);
-  if (row.grade === "초4" && draft.questionType !== "객관식") return;
+  if (
+    (row.grade === "초3" || row.grade === "초4") &&
+    draft.questionType !== "객관식"
+  )
+    return;
   const verified = verifyCandidate(
     family,
     draft,
@@ -136,9 +140,9 @@ export function proveRegistration(
       original.difficulties.length !== 1 ||
       original.difficulties[0] !== row.tier ||
       original.unitSections.length !== 1 ||
-      (row.grade === "초4" &&
+      ((row.grade === "초3" || row.grade === "초4") &&
         (original.unitIds.length !== 1 ||
-          original.unitIds[0] !== `초4|${row.lesson}`)) ||
+          original.unitIds[0] !== `${row.grade}|${row.lesson}`)) ||
       !isReviewedElementaryChoice({
         grade: row.grade,
         section: row.lesson,
@@ -146,11 +150,7 @@ export function proveRegistration(
         familyKey: row.familyKey,
       }))
   )
-    throw Error(
-      row.grade === "초4"
-        ? "G4_NATIVE_CHOICE_REQUIRED"
-        : "G5_NATIVE_CHOICE_REQUIRED",
-    );
+    throw Error(`G${row.grade[1]}_NATIVE_CHOICE_REQUIRED`);
   const author = authored.get(row.familyKey);
   const extended = original && extendStockLegacy(original);
   const family = native ? original : (author ?? extended);

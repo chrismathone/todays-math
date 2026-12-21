@@ -22,11 +22,7 @@ export async function loadStockReplay() {
       requiresExactNativeChoice(recipe.unit.grade) &&
       recipe.origin !== "registered-replay"
     )
-      throw Error(
-        recipe.unit.grade === "초4"
-          ? "G4_NATIVE_CHOICE_REQUIRED"
-          : "G5_NATIVE_CHOICE_REQUIRED",
-      );
+      throw Error(`G${recipe.unit.grade[1]}_NATIVE_CHOICE_REQUIRED`);
     if (reviewedOverlapReason(recipe.familyKey))
       throw Error("MCQ_REVIEWED_OVERLAP");
     const native = registered.get(recipe.familyKey);
