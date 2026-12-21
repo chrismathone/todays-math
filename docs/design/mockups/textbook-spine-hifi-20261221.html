@@ -361,11 +361,42 @@ table.et tr.open>td:first-child{border-radius:10px 0 0 0}
 .stycard .grp .three{display:flex;gap:10px;align-items:flex-start}
 .stycard .grp .cl{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);white-space:nowrap}
 .dimgrid{display:grid;grid-template-columns:500px minmax(0,1fr);gap:28px;align-items:start}
+
+/* ───────── H1 확정판(2026-12-21) ─────────
+ * 세운 글: Chromium 의 text-combine-upright 는 앞뒤 글에 따라 숫자가 칸 가운데에서 0.1 ~ 0.2em 옆으로 밀렸다
+ * (원장님 지적 «중2 의 2 위치») — 1em 칸을 직접 짜서 가운데 세운다. 제품 src/lib/textbook/binding/verticalText.ts 와 같은 규칙. */
+.vt.upf{text-orientation:upright;letter-spacing:0;line-height:1}
+.ucell{display:inline-flex;writing-mode:horizontal-tb;width:1em;height:1em;line-height:1;justify-content:center;align-items:center;vertical-align:top}
+.ucell>span{display:inline-block;white-space:nowrap}
+.usd{text-orientation:sideways}
+.ugap{display:inline-block;inline-size:.3em;block-size:1px}
+.lcol{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow-y:auto;padding-right:6px}
+.bkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.lcol .swcard{padding:6px 10px 6px 6px}
+.lcol .swcard .swth{padding:5px 7px}
+.bkgrid .chk{min-height:40px;font-size:13px;white-space:nowrap}
+.tinw{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tinw label{font-size:12px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.tin{min-height:44px;border:1px solid var(--control);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);background:#fff;width:100%}
+.tin:focus{outline:2px solid var(--focus);outline-offset:1px}
+.bk-intro{font-size:16.9px;line-height:1.75;color:var(--cv-soft);margin-top:112px!important;max-width:560px}
+.bk-row{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;border-top:1px solid var(--cv-rule);padding-top:28px}
+.bk-row .bk-info{border-top:0;padding-top:0;min-width:0}
+.bk-contact{font-size:12.7px;color:var(--cv-soft);margin-top:10px!important;line-height:1.6}
+.bk-code{width:152px;height:88px;background:#fff;flex:none}
+.fixcmp{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.fixcol{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);max-width:120px;text-align:center}
+.fixcol b{color:var(--ink);font-size:13px}
+.fixstrip{position:relative;background:var(--cv);color:var(--cv-ink);width:64px;height:440px;display:flex;justify-content:center;padding-top:14px;font-family:"TbPaper",sans-serif;font-weight:700}
+.fixstrip::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #ff8a7a}
+.fixstrip .vt{font-size:36px}
+.hfsec{padding:0 40px}
 </style>
 </head>
 <body>
 <div class="doc">
 <h1>교재 책등 · «제본소 파일» 창 — Hi-fi 다섯 안</h1>
+<p><b>2026-12-21 — H1 을 고르셨다.</b> 짚어 주신 둘(세운 글의 «중2» 숫자 자리 · 뒷표지 항목 켜고 끄기)을 고친 <a href="#H1F"><b>H1 확정판</b></a>을 아래 공통 절 다음에 더했다. 다섯 안은 그대로 둔다.</p>
 <p>앞 단계: Wire 다섯 안 가운데 <b>E안</b>(발행 뒤 내려받기 줄 옆 «제본소 파일» 창)을 고르셨다(2026-12-21). 함께 주신 답 — <b>책등 꼴은 고를 수 있게</b> · <b>글자 방향(눕힌 글 / 세운 글)도 고르고 미리보기</b> · <b>종이 80 · 90 · 100g 셋(기본 80g)</b> · <b>정답과 해설은 책등 기본 꺼짐(켤 수 있음)</b> · <b>판마다 책등 켜고 끄기</b>.</p>
 <p>다섯 안 모두 E 짜임 그대로다 — 발행한 교재의 «제본소 파일» 창, 판마다 한 줄 표, 판별 켜고 끄기, 종이, 두께, «표지 펼침 만들기». 안끼리는 <b>책등 꼴을 고르는 모양 · 미리보기의 모양 · 판별 설정을 한 번에 하나 판마다 하나 · 얇은 판 알림의 모양</b>만 다르다. 창은 공용 «고르기 창»(PickerDialog) 틀이다 — 머리에 [닫기] [표지 펼침 만들기], 바닥에 작은 설명 줄.</p>
 <p>화면은 눌러 볼 수 있다 — 꼴 · 글자 방향 · 종이 · 판 켜고 끄기 · 보기를 누르면 그 화면의 미리보기가 바로 바뀐다. 각 안은 두 장면(처음 연 모습 / 세운 글 등 다른 상태)으로 그렸다.</p>
@@ -428,6 +459,33 @@ table.et tr.open>td:first-child{border-radius:10px 0 0 0}
   </div>
 </div>
 </div>
+
+<!-- ================= H1 확정판 ================= -->
+<section class="optsec" id="H1F">
+  <div class="oh"><span class="tag">H1 확정판</span><h2>세운 글의 숫자 · 뒷표지 항목 — 원장님 지적 둘을 반영</h2><span class="recmark">확정</span></div>
+  <p>H1 을 고르신 뒤(2026-12-21) 짚어 주신 둘만 고쳤다. 창의 짜임 · 판 표 · 종이 · 글자 방향 · 꼴 견본 카드 넷 · 큰 표지 펼침 · «책등 크게»는 H1 그대로다.</p>
+  <div class="pc"><div><b class="good">① 세운 글의 숫자</b>«중2»의 2 가 글자 칸 가운데에 서지 않았다. 붙어 있는 숫자 · 영문 묶음을 한 칸에 가로로 모아 가운데 세운다 — 두 · 세 자는 폭을 줄여 한 칸에, 네 자 이상은 눕혀 쓴다. 빈칸은 0.3em 로 좁힌다. 미리보기와 PDF 가 같은 함수를 쓴다.</div><div><b class="good">② 뒷표지 항목</b>학원 이름 · 교재 이름 · 권 코드 · 학년 학기 권 · 판 이름 · 학원 연락처 · 교재 소개 글 · 바코드 · QR 자리 — 항목마다 켜고 끄면 오른쪽 펼침이 바로 바뀐다. 처음에는 앞의 다섯만 켠다. 연락처(40자) · 소개 글(80자)은 켜면 입력 칸이 선다. 세 판이 같은 설정을 쓴다.</div></div>
+</section>
+<div class="hfsec"><div class="card full">
+  <h2>세운 글의 숫자 — 고치기 전과 고친 뒤 <span class="muted small" style="font-weight:500">(지면 글꼴 Noto Sans KR 700 · 붉은 점선이 칸 가운데)</span></h2>
+  <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start">
+    <div class="fixcmp" data-slot="fixcmp"></div>
+    <div>
+      <table class="plain">
+        <thead><tr><th>묶음</th><th>예</th><th>세운 글에서</th></tr></thead>
+        <tbody>
+          <tr><th>한 자</th><td>중<b>2</b> · <b>2</b>권 · 가운뎃점 «·»</td><td>한 칸(1em) 가운데에 그대로 세운다</td></tr>
+          <tr><th>두 · 세 자</th><td><b>12</b>권 · 제<b>100</b>회 · <b>A-1</b></td><td>한 칸에 가로로 모으고 폭만 줄여 가운데에 — 높이는 한 글자</td></tr>
+          <tr><th>네 자 이상</th><td><b>M2-1·B</b> · <b>2026</b></td><td>한 칸에 넣으면 읽을 수 없을 만큼 줄어든다 — 묶음째 눕혀 위 → 아래로 쓴다</td></tr>
+          <tr><th>빈칸</th><td>2학년 · 1학기</td><td>0.3em 로 좁힌다(세운 글의 빈칸은 한 글자만큼 벌어진다). 한글과 숫자 사이에는 빈칸을 넣지 않는다</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:8px">묶음 = 붙어 있는 영문 · 숫자 · 기호(<code>- . / · : + % # &amp; ( )</code>). 처음 생각한 CSS <code>text-combine-upright: all</code> 은 Chromium(제품 조판기와 같은 엔진)에서 앞뒤 글에 따라 숫자가 0.1 ~ 0.2em 옆으로 밀려 쓰지 않는다 — 1em 칸을 직접 짠다. 눕힌 글은 바꾸지 않는다.</p>
+    </div>
+  </div>
+</div></div>
+<div class="scene"><div class="cap"><b>확정-1</b><span>처음 연 모습 — 판 색 띠 · 눕힌 글 · 80g · 정답과 해설 책등 꺼짐 · 뒷표지 기본 다섯 켬</span></div><div class="scr" data-scene="hf1"></div></div>
+<div class="scene"><div class="cap"><b>확정-2</b><span>학원 이름 위 · 세운 글 — 뒷표지에 연락처 · 소개 글 · 바코드 · QR 자리를 켜고 글을 넣은 모습(왼쪽은 아래로 내려 본 것)</span></div><div class="scr" data-scene="hf2"></div></div>
 
 <!-- ================= H1 ================= -->
 <section class="optsec" id="H1">
@@ -549,7 +607,9 @@ function spine(S, ed, sty, dir, o = {}) {
       const len = [...t].reduce((a, ch) => a + (ch === " " ? 0.35 : /[\x21-\x7e·]/.test(ch) ? 0.58 : 0.95), 0);
       return `<i class="vbar" style="width:${(mm * 4 * 0.8).toFixed(1)}px;height:${(len * mm * 4).toFixed(1)}px;background:${col}"></i>`;
     }
-    return `<span class="vt ${up ? "up" : "sd"}" style="font-size:${(mm * 4).toFixed(1)}px;color:${col};font-weight:${wt}">${up && !raw ? tcy(t) : t}</span>`;
+    const vcls = up ? (o.f ? "upf" : "up") : "sd";
+    const vbody = up ? (o.f ? upHTML(t) : !raw ? tcy(t) : t) : t;
+    return `<span class="vt ${vcls}" style="font-size:${(mm * 4).toFixed(1)}px;color:${col};font-weight:${wt}">${vbody}</span>`;
   };
   const gap = mm => `<i style="display:block;height:${mm * 4}px;flex:none"></i>`;
   const grow = `<i class="grow"></i>`;
@@ -822,7 +882,9 @@ function render(sid) {
   let html = BG + `<div class="backdrop"></div><div class="pdwrap">${sc.b(st, sid)}</div>`;
   if (sc.b === buildH2 && st.picker) html += `<div class="backdrop z2"></div><div class="pdwrap z2">${buildH2Picker(st, sid)}</div>`;
   if (sc.b === buildH5 && st.zoom >= 0) html += `<div class="backdrop z2"></div><div class="pdwrap z2">${buildH5Zoom(st, sid)}</div>`;
+  const keep = el.querySelector(".lcol")?.scrollTop;
   el.innerHTML = html;
+  if (keep) el.querySelector(".lcol").scrollTop = keep;
 }
 function apply(st, act) {
   const [k, a, b] = act.split(":");
@@ -846,7 +908,8 @@ function apply(st, act) {
   else if (k === "zoom") st.zoom = +a;
   else if (k === "zgo") st.zoom = Math.max(0, Math.min(2, st.zoom + +a));
   else if (k === "zclose") st.zoom = -1;
-  if (["sty", "dir", "paper", "pp", "on", "ep", "es", "ed", "same", "pickok"].includes(k)) st.made = false;
+  else if (k === "bk") st.back.on[a] = !st.back.on[a];
+  if (["sty", "dir", "paper", "pp", "on", "ep", "es", "ed", "same", "pickok", "bk"].includes(k)) st.made = false;
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-act]");
@@ -869,6 +932,104 @@ const rowsD = [80, 90, 100].map(g => {
 document.querySelector('[data-slot="dimtable"]').innerHTML = `<table class="plain"><thead><tr><th>종이</th><th class="num">학생용 · 교사용<br>212쪽 · 106장</th><th class="num">펼침(mm)</th><th class="num">정답과 해설<br>48쪽 · 24장</th><th class="num">펼침(mm)</th></tr></thead><tbody>${rowsD}</tbody></table>
 <p class="small muted" style="margin-top:6px">펼침은 재단 여백 3mm 포함 값. 재단 뒤는 폭에서 6 · 높이 297. 책등을 끈 판은 표지 펼침을 만들지 않는다(여쭐 것 7).</p>`;
 document.querySelector('[data-slot="dimspread"]').innerHTML = spread({S: spineMm(212, 80), ed: "student", sty: "band", dir: "sd", k: 1.72});
+
+/* ================= H1 확정판 ================= */
+/* 세운 글 — 붙어 있는 영문 · 숫자 · 기호 묶음: 1자는 한 칸, 2 ~ 3자는 한 칸에 폭을 줄여, 4자 이상은 눕혀. 빈칸은 0.3em.
+   제품 src/lib/textbook/binding/verticalText.ts 와 같은 규칙(글자 폭 어림 표 · 0.9em 안에 넣기). */
+const UP_GROUP = /[0-9A-Za-z\-./·:+%#&()]+/g;
+const CHW = ch => /[0-9]/.test(ch) ? .58 : /[A-Z]/.test(ch) ? .66 : /[a-z]/.test(ch) ? .54 : ch === "·" ? .28 : ch === "-" ? .36 : ch === "." ? .26 : .5;
+const ugap = s => s.replace(/\s+/g, '<span class="ugap"></span>');
+function upHTML(t) {
+  let out = "", last = 0;
+  for (const m of t.matchAll(UP_GROUP)) {
+    out += ugap(t.slice(last, m.index));
+    const g = m[0], n = [...g].length;
+    if (n <= 3) {
+      const w = [...g].reduce((a, c) => a + CHW(c), 0), s = Math.min(1, 0.9 / w);
+      out += `<span class="ucell"><span${s < 1 ? ` style="transform:scaleX(${s.toFixed(3)})"` : ""}>${g}</span></span>`;
+    } else out += `<span class="usd">${g}</span>`;
+    last = m.index + g.length;
+  }
+  return out + ugap(t.slice(last));
+}
+const escH = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const BKI = [["brand", "학원 이름"], ["title", "교재 이름"], ["code", "권 코드"], ["meta", "학년 학기 권"], ["edition", "판 이름"], ["contact", "학원 연락처"], ["intro", "교재 소개 글"], ["barcode", "바코드 · QR 자리"]];
+const BK_DEF = () => ({on: {brand: true, title: true, code: true, meta: true, edition: true, contact: false, intro: false, barcode: false}, contact: "", intro: ""});
+/* 뒷표지 — 켠 항목만 */
+function backF(ed, b) {
+  const on = b.on;
+  const meta = [on.code ? CODE : "", on.meta ? SUBL : "", on.edition ? EDN[ed] : ""].filter(Boolean).join(" · ");
+  const info = on.brand || on.title || meta || (on.contact && b.contact)
+    ? `<div class="bk-info">${on.brand ? `<p class="bb">${BRAND}</p>` : ""}${on.title ? `<p class="bt">${BOOK}</p>` : ""}${meta ? `<p class="bm">${meta}</p>` : ""}${on.contact && b.contact ? `<p class="bk-contact">${escH(b.contact)}</p>` : ""}</div>` : "<span></span>";
+  const row = info !== "<span></span>" || on.barcode ? `<div class="bk-row">${info}${on.barcode ? `<span class="bk-code"></span>` : ""}</div>` : "";
+  return `<div class="cv"><div class="cv-top">${on.brand ? BRAND_EN : ""}<span></span></div>
+${on.intro && b.intro ? `<p class="bk-intro">${escH(b.intro)}</p>` : ""}<div style="flex:1"></div>${row}
+<div class="cv-bot"><span>개념을 읽고, 풀이를 설명하다</span><b>${on.brand ? "○○" : ""}</b></div></div>`;
+}
+function spreadF({S, ed, sty, dir, k, back}) {
+  const W = (426 + S) * k, H = 303 * k, px = mm => (mm * k).toFixed(2) + "px";
+  const body = `<div class="spr" style="width:${W.toFixed(1)}px;height:${H.toFixed(1)}px">
+<div class="pnl" style="left:${px(3)};top:${px(3)}">${scaled(backF(ed, back), 210, 297, k)}</div>
+<div class="pnl" style="left:${px(213)};top:${px(3)}">${scaled(spine(S, ed, sty, dir, {f: true}), S, 297, k)}</div>
+<div class="pnl" style="left:${px(213 + S)};top:${px(3)}">${scaled(frontHTML(ed), 210, 297, k)}</div>
+<i class="trim" style="left:${px(3)};top:${px(3)};width:${px(420 + S)};height:${px(297)}"></i>
+<i class="fold" style="left:${px(213)};top:${px(3)};height:${px(297)}"></i><i class="fold" style="left:${px(213 + S)};top:${px(3)};height:${px(297)}"></i></div>`;
+  return `<div class="sprw"><div class="dimtop" style="width:${W.toFixed(1)}px">
+<span style="left:${px(3)};width:${px(210)}">뒷표지 210</span>
+<span class="sp" style="left:${px(213)};width:${px(S)}"><em>책등 ${f1(S)}</em></span>
+<span style="left:${px(213 + S)};width:${px(210)}">앞표지 210</span></div>
+<div class="sprrow">${body}<div class="dimright"><span>303 = 297 + 3 + 3</span></div></div>
+<div class="dimbot">펼침 <b>${f1(426 + S)} × 303mm</b> · 재단 여백 3mm 포함 · 재단 뒤 ${f1(420 + S)} × 297mm</div>
+<div class="legend"><span><i class="lt"></i>재단선</span><span><i class="lf"></i>접는 선</span><span>바깥 3mm 재단 여백</span></div></div>`;
+}
+const thumbsF = s => `<span class="swth">${scaled(spine(30, "student", s, "sd", {mini: true}), 30, 297, 0.17)}${scaled(spine(30, "teacher", s, "sd", {mini: true}), 30, 297, 0.17)}</span>`;
+function buildHF(st, sid) {
+  const v = st.view, e = eff(st, v), S = S_of(st, v), b = st.back;
+  const kb = st.made ? 1.86 : 2.0;
+  const cards = `<div class="swc" role="radiogroup" aria-label="책등 꼴">${STYS.map(s => `<button type="button" class="swcard" role="radio" aria-checked="${st.sty === s}" ${A(sid, "sty:" + s)}>${thumbsF(s)}<span class="swtx"><b>${STY[s].n}</b><span class="swo">${STY[s].o.join(" · ")}</span></span></button>`).join("")}</div>`;
+  const field = (key, label, max, ph) => b.on[key] ? `<div class="tinw"><label for="${sid}-${key}"><span>${label}</span><span class="num">${[...b[key]].length}/${max}</span></label><input id="${sid}-${key}" class="tin" maxlength="${max}" placeholder="${ph}" value="${escH(b[key])}" data-sid="${sid}" data-field="${key}"></div>` : "";
+  const back = `<div class="fld"><div class="lbl">뒷표지 <small>켜고 끄면 오른쪽 펼침이 바로 바뀐다 · 세 판 같이</small></div><div class="bkgrid">${BKI.map(([k, l]) => `<button type="button" class="chk" role="checkbox" aria-checked="${b.on[k]}" ${A(sid, "bk:" + k)}><i></i>${l}</button>`).join("")}</div>${field("contact", "학원 연락처", 40, "예: 02-000-0000 · ○○시 ○○구")}${field("intro", "교재 소개 글", 80, "예: 개념을 읽고 풀이를 설명하는 교재")}</div>`;
+  const left = `<div class="lcol">
+${edTable(st, sid, ["name", "pages", "on", "thick"], {dense: true})}
+${thinLine(st)}
+<div style="display:flex;gap:18px;align-items:flex-end"><div class="fld"><div class="lbl">종이 <small>세 판 모두</small></div><div>${paperSeg(sid, st.paper)}</div></div><div class="fld"><div class="lbl">글자 방향</div><div>${dirSeg(sid, st.dir)}</div></div></div>
+<div class="fld"><div class="lbl">책등 꼴 <small>견본은 약도 — 글자는 오른쪽 «책등 크게»에서</small></div>${cards}</div>
+${back}</div>`;
+  const tabs = `<div>${seg(sid, EDS.map(ed => [`view:${ed}`, EDN[ed], v === ed, st.on[ed] ? `${f1(S_of(st, ed))}mm` : "꺼짐"]), "eds")}</div>`;
+  const k = st.made ? 1.16 : 1.25;
+  const files = st.made
+    ? `<div class="flist">${EDS.map(ed => { const s = S_of(st, ed); return `<div class="fr"><span class="ft"><b>${EDN[ed]} 제본소 묶음</b><span>${st.on[ed] ? `본문 A4 ${PAGES[ed]}쪽(앞표지 쪽 뺌) · 표지 펼침 ${f1(426 + s)} × 303mm` : "책등 꺼짐 — 지금 PDF 그대로"}</span></span>${st.on[ed] ? `<button type="button" class="b" ${A(sid, "noop")}>묶음 내려받기</button>` : ""}</div>`; }).join("")}</div>`
+    : `<div class="infoline"><span><b>${EDN[v]} 제본소 묶음</b> — 본문.pdf A4 ${PAGES[v]}쪽(발행한 PDF 에서 앞표지 쪽만 뺌 · 지면 그대로) · 표지펼침.pdf ${f1(426 + S)} × 303mm</span></div>`;
+  const main = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${tabs}${st.on[v] ? spreadF({S, ed: v, sty: e.sty, dir: e.dir, k, back: b}) : frontOnly(v, 1.3)}${files}</div>`;
+  const big = st.on[v] ? `<div class="sbig"><span class="sbt"><b>${S >= 5 ? "책등 크게" : "책등"}</b></span><span class="sbt">↑ 위</span><div class="sbs">${scaled(spine(S, v, e.sty, e.dir, {safe: S >= 5, f: true}), S, 297, kb)}</div><span class="sbt"><b>${f1(S)}mm</b></span></div>` : "";
+  const right = `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;min-width:0;align-items:start">${main}${big}</div>`;
+  return pd({sid, notice: st.made ? MADE : "", body: `<div style="display:grid;grid-template-columns:468px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;height:100%">${left}${right}</div>`});
+}
+SC.hf1 = {st: {...base(), back: BK_DEF()}, b: buildHF};
+SC.hf2 = {st: {...base(), sty: "brand", dir: "up", back: {on: {...BK_DEF().on, contact: true, intro: true, barcode: true}, contact: "02-000-0000 · ○○시 ○○구 ○○로 12", intro: "개념을 읽고, 풀이를 설명하는 중2 1학기 교재 — 단원마다 개념 · 유형 · 설명 쓰기"}}, b: buildHF};
+render("hf1");
+render("hf2");
+document.querySelector('[data-scene="hf2"] .lcol').scrollTop = 9999;
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (!t.dataset || !t.dataset.sid || !t.dataset.field) return;
+  const st = SC[t.dataset.sid].st;
+  st.back[t.dataset.field] = t.value;
+  st.made = false;
+  const pos = t.selectionStart;
+  render(t.dataset.sid);
+  const n = document.querySelector(`[data-scene="${t.dataset.sid}"] [data-field="${t.dataset.field}"]`);
+  n.focus();
+  n.setSelectionRange(pos, pos);
+});
+/* 고치기 전 · 고친 뒤 */
+const strip = (html, cls) => `<div class="fixstrip"><span class="vt ${cls}">${html}</span></div>`;
+document.querySelector('[data-slot="fixcmp"]').innerHTML = [
+  ["고치기 전", "H1 — 중2 의 2 가 오른쪽으로", strip(tcy(BOOK), "up")],
+  ["고친 뒤", "한 자 · 한 칸 가운데", strip(upHTML(BOOK), "upf")],
+  ["고친 뒤", "학년 학기 권 · 두 자", strip(upHTML("2학년 · 1학기 · 12권"), "upf")],
+  ["고친 뒤", "세 자 · 네 자 이상", strip(upHTML("제100회 M2-1·B"), "upf")],
+].map(([a, b, s]) => `<div class="fixcol">${s}<b>${a}</b><span>${b}</span></div>`).join("");
 </script>
 </body>
 </html>
