@@ -57,6 +57,11 @@ import { m1WrittenPhase2ThirteenthPlaneTargets } from "./m1WrittenPhase2Thirteen
 import { m1WrittenPhase2ThirteenthSolidsTargets } from "./m1WrittenPhase2ThirteenthSolids/targets";
 import { g6Reinforce20261221Chapter14Targets } from "./g6Reinforce20261221Chapter14/targets";
 import { m1ClaudeSubscriptionReinforce20261218Targets } from "./m1ClaudeSubscriptionReinforce20261218/targets";
+import { g4Reinforce20261221Chapter11Targets } from "./g4Reinforce20261221Chapter11/targets";
+import { g4Reinforce20261221Chapter12Targets } from "./g4Reinforce20261221Chapter12/targets";
+import { g4Reinforce20261221Chapter13Targets } from "./g4Reinforce20261221Chapter13/targets";
+import { g4Reinforce20261221Chapter14Targets } from "./g4Reinforce20261221Chapter14/targets";
+import { g4Reinforce20261221Chapter16Targets } from "./g4Reinforce20261221Chapter16/targets";
 import { g5Reinforce20261221Chapter11Targets } from "./g5Reinforce20261221Chapter11/targets";
 import { g6Reinforce20261221Chapter11Targets } from "./g6Reinforce20261221Chapter11/targets";
 import { g5Reinforce20261221Chapter12Targets } from "./g5Reinforce20261221Chapter12/targets";
@@ -1307,6 +1312,11 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1WrittenPhase2ThirteenthPlaneTargets,
     ...m1WrittenPhase2ThirteenthSolidsTargets,
     ...m1ClaudeSubscriptionReinforce20261218Targets,
+    ...g4Reinforce20261221Chapter11Targets,
+    ...g4Reinforce20261221Chapter12Targets,
+    ...g4Reinforce20261221Chapter13Targets,
+    ...g4Reinforce20261221Chapter14Targets,
+    ...g4Reinforce20261221Chapter16Targets,
     ...g5Reinforce20261221Chapter11Targets,
     ...g6Reinforce20261221Chapter11Targets,
     ...g5Reinforce20261221Chapter12Targets,

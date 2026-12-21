@@ -31,3 +31,8 @@ export { g4AccessLessons } from "./lessons/g4Access";
 export { g4MiddleLessons } from "./lessons/g4Middle";
 export { g4HighLessons } from "./lessons/g4High";
 export { g4StandardLessons } from "./lessons/g4Standard";
+export { g4Reinforce20261221Chapter11Families } from "./g4Reinforce20261221Chapter11";
+export { g4Reinforce20261221Chapter12Families } from "./g4Reinforce20261221Chapter12";
+export { g4Reinforce20261221Chapter13Families } from "./g4Reinforce20261221Chapter13";
+export { g4Reinforce20261221Chapter14Families } from "./g4Reinforce20261221Chapter14";
+export { g4Reinforce20261221Chapter16Families } from "./g4Reinforce20261221Chapter16";
