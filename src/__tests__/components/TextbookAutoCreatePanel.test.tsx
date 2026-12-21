@@ -599,4 +599,52 @@ describe("세 단계 흐름 (2026-12-09 Hi-fi H1)", () => {
       "title",
     );
   });
+
+  it("첫 단계에 표지 학원 이름 한 줄 — 영문이 없으면 한글만 · 못 읽으면 줄이 없다", async () => {
+    const first = render(
+      <AutoCreatePanel
+        api={api({
+          academy: vi.fn(async () => ({
+            name: "인재원 수학",
+            latin: "INJAEWON",
+          })),
+        })}
+        onCreated={vi.fn(async () => {})}
+      />,
+    );
+    await loaded();
+    expect(
+      await screen.findByText(
+        "표지 학원 이름: 인재원 수학 · INJAEWON(지점관리에서 바꿈)",
+      ),
+    ).toBeVisible();
+    first.unmount();
+
+    const second = render(
+      <AutoCreatePanel
+        api={api({
+          academy: vi.fn(async () => ({ name: "데모 지점", latin: null })),
+        })}
+        onCreated={vi.fn(async () => {})}
+      />,
+    );
+    await loaded();
+    expect(
+      await screen.findByText("표지 학원 이름: 데모 지점(지점관리에서 바꿈)"),
+    ).toBeVisible();
+    second.unmount();
+
+    render(
+      <AutoCreatePanel
+        api={api({
+          academy: vi.fn(async () => {
+            throw new Error("실패");
+          }),
+        })}
+        onCreated={vi.fn(async () => {})}
+      />,
+    );
+    await loaded();
+    expect(screen.queryByText(/표지 학원 이름/)).not.toBeInTheDocument();
+  });
 });

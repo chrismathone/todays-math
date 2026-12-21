@@ -1,4 +1,8 @@
-import type { z } from "zod";
+import { z } from "zod";
+import {
+  textbookAcademyResponseSchema,
+  type TextbookAcademyConfig,
+} from "@/contracts/textbookAcademy.contract";
 import {
   quickCreateCatalogSchema,
   quickCreateInputSchema,
@@ -26,6 +30,8 @@ export interface QuickCreateApi {
   create(input: QuickCreateInput): Promise<QuickCreateResult>;
   /** 구성 확인의 크게 보기 — 첫 소단원의 마른 실행(저장하지 않는다). 없으면 화면이 크게 보기를 비워 둔다. */
   preview?(input: QuickCreateInput): Promise<QuickCreatePreview>;
+  /** 이 계정이 지금 만들면 표지에 찍힐 학원 이름(지점관리 «교재 표지»). 없으면 안내 줄을 비워 둔다. */
+  academy?(): Promise<TextbookAcademyConfig>;
 }
 export class QuickCreateApiError extends Error {
   constructor(
@@ -110,5 +116,15 @@ export const httpQuickCreateApi: QuickCreateApi = {
       quickCreatePreviewSchema,
       "구성 미리보기를 불러오지 못했습니다.",
     );
+  },
+  async academy() {
+    return readResponse(
+      await fetch("/api/textbook/academy", {
+        credentials: "same-origin",
+        cache: "no-store",
+      }),
+      z.strictObject({ data: textbookAcademyResponseSchema }),
+      "표지 학원 이름을 불러오지 못했습니다.",
+    ).then((body) => body.data);
   },
 };
