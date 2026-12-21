@@ -1,6 +1,6 @@
 import { mark, requireCondition } from "./foundations/shared";
 import { response } from "./lessons/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "정수와 유리수";
 const tex = String.raw;

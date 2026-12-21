@@ -1,7 +1,7 @@
 import { divisors } from "@/lib/elementary/math";
 import { mark, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "소수와 거듭제곱";
 const tex = String.raw;

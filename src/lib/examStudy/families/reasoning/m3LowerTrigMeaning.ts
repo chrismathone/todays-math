@@ -3,7 +3,7 @@ import { mark, read, requireCondition } from "./foundations/shared";
 import { response } from "./lessons/shared";
 import { ratio } from "./m2Depth/shared";
 import { angle, roman, segment } from "./m3Cyclic/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const tex = String.raw;
 const section = "삼각비의 뜻";

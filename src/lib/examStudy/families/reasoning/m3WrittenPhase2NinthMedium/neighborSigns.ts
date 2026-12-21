@@ -1,5 +1,6 @@
 import { mark, read, requireCondition, written } from "../foundations/shared";
 import { proof, range, response } from "../lessons/shared";
+import type { ReasoningCase } from "../types";
 
 function polynomial(sum: number, product: number, variable = "x") {
   return variable + "^2-" + sum + variable + "+" + product;

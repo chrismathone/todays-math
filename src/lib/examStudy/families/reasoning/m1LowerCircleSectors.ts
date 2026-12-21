@@ -6,7 +6,7 @@ import {
   circleSectorPoints,
   exteriorChordExtensions,
 } from "./m1LowerCircleSectorGeometry";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "원과 부채꼴";
 const tex = String.raw;

@@ -5,7 +5,10 @@ import type {
   ExamStudyFamily,
   ExamStudyGenerateRequest,
 } from "../src/contracts/examStudy.contract";
-import { reasoningAdoptionRequestSchema } from "../src/contracts/reasoningAdoption.contract";
+import {
+  reasoningAdoptionRequestSchema,
+  type ReasoningAdoptionRequest,
+} from "../src/contracts/reasoningAdoption.contract";
 import { serializeNativeSolution } from "../src/contracts/nativeDescriptive.contract";
 import { loadReasoningChecks } from "../src/lib/examStudy/adoptReasoningCore";
 import { loadReasoningCollections } from "../src/lib/examStudy/families/reasoning/collections";
@@ -111,7 +114,7 @@ async function main() {
       updated.id,
     );
     const oldStocks = new Set(old.cycle.map(({ stock }) => stock));
-    const choices = [
+    const choices: Case[] = [
       updated.cycle.find(({ stock }) => oldStocks.has(stock))!,
       updated.cycle.find(({ stock }) => !oldStocks.has(stock))!,
       ...matchingHistory
@@ -126,8 +129,13 @@ async function main() {
         (((index - seedFrom(`${updated.id}@${updated.version}`)) % size) +
           size) %
         size;
-      const recipe = {
-        course: registered.course,
+      const course = registered.course;
+      assert(
+        course === "중1" || course === "중2" || course === "중3",
+        updated.id,
+      );
+      const recipe: ReasoningAdoptionRequest["recipe"] = {
+        course,
         count: 1,
         familyIds: [updated.id],
         format: "서술형" as const,

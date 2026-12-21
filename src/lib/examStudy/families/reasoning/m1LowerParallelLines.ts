@@ -2,7 +2,7 @@ import { stableStringify } from "../../identity";
 import { mark, only, read, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
 import { angle, deg, line, roman, segment } from "./m3Cyclic/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const tex = String.raw;
 const section = "평행선";

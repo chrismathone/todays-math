@@ -2,7 +2,7 @@ import { stableStringify } from "../../identity";
 import { angle, roman, segment } from "./challenge/notation";
 import { mark, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "직각삼각형의 합동";
 const tex = String.raw;

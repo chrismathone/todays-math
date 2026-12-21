@@ -1,7 +1,7 @@
 import { mark, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
 import { primeFactors } from "./m1Depth/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "소인수분해";
 const tex = String.raw;

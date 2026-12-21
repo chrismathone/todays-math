@@ -1,6 +1,6 @@
 import { mark, requireCondition } from "./foundations/shared";
 import { range, response } from "./lessons/shared";
-import type { ReasoningFamily } from "./types";
+import type { ReasoningCase, ReasoningFamily } from "./types";
 
 const section = "유리수의 덧셈과 뺄셈";
 const tex = String.raw;
