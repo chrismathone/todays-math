@@ -10,4 +10,6 @@ export { g3ContrastLessons } from "../lessons/g3Contrast";
 export { g3Reinforce20261221Chapter22Families } from "../g3Reinforce20261221Chapter22/index";
 // prettier-ignore
 export { g3Reinforce20261221Chapter23Families } from "../g3Reinforce20261221Chapter23/index";
+// prettier-ignore
+export { g3Reinforce20261221Chapter24Families } from "../g3Reinforce20261221Chapter24/index";
 export { g3StandardLessons } from "../lessons/g3Standard";
