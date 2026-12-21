@@ -515,7 +515,8 @@ export function renderSolutionsCoverHtml(
     '권</p></div><figure class="tb-cover-art">' +
     editorialImage(resources, "cover.png", "수학 조형물") +
     '</figure><div class="tb-cover-bottom"><b>' +
-    esc(academy.latin ?? "") +
+    // 영문이 없으면 줄 높이만 남긴다(맨 아래 금이 올라가지 않게 — 이 줄에는 다른 글이 없다)
+    (academy.latin ? esc(academy.latin) : "&nbsp;") +
     "</b></div></article>"
   );
 }

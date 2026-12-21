@@ -286,6 +286,12 @@ export interface BindingBackInput {
   back: TextbookBindingSettings["back"];
 }
 
+/** 뒷표지 맨 위 줄 — 영문이 없으면 줄 높이만 남긴다(앞표지와 같이 · 아래 글이 올라가지 않게) */
+function backTopLine(academy: ReturnType<typeof textbookAcademyOf>): string {
+  const line = academyLatinLine(academy);
+  return line ? esc(line) : "&nbsp;";
+}
+
 /** 뒷표지 — 켠 항목만. 학원 이름을 끄면 위아래 영문 이름도 뺀다 */
 export function bindingBackCoverHtml({
   cover,
@@ -322,7 +328,7 @@ export function bindingBackCoverHtml({
     info || code
       ? `<div class="tb-bind-back-row"><div class="tb-bind-back-info">${info}</div>${code}</div>`
       : "";
-  return `<article class="tb-paper tb-cover tb-bind-back" data-bind-back><div class="tb-cover-top">${on.academy ? esc(academyLatinLine(academy) ?? "") : ""}<span></span></div>${intro ? `<p class="tb-bind-intro" data-back-item="intro">${esc(intro)}</p>` : ""}<i class="tb-bind-back-fill"></i>${row}<div class="tb-cover-bottom"><span>${SLOGAN}</span><b>${on.academy ? esc(academy.latin ?? "") : ""}</b></div></article>`;
+  return `<article class="tb-paper tb-cover tb-bind-back" data-bind-back><div class="tb-cover-top">${on.academy ? backTopLine(academy) : ""}<span></span></div>${intro ? `<p class="tb-bind-intro" data-back-item="intro">${esc(intro)}</p>` : ""}<i class="tb-bind-back-fill"></i>${row}<div class="tb-cover-bottom"><span>${SLOGAN}</span><b>${on.academy ? esc(academy.latin ?? "") : ""}</b></div></article>`;
 }
 
 /** 앞표지 — 발행한 표지와 같은 함수 */
