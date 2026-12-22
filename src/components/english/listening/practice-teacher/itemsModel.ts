@@ -344,10 +344,10 @@ export const lengthText = (ms: number) => {
   const sec = Math.round(ms / 1000);
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 };
-/** 2분 20초 */
+/** 2분 20초 · 1분이 안 되면 50초 */
 export const minutesText = (ms: number) => {
   const sec = Math.round(ms / 1000);
-  return `${Math.floor(sec / 60)}분 ${sec % 60}초`;
+  return sec < 60 ? `${sec}초` : `${Math.floor(sec / 60)}분 ${sec % 60}초`;
 };
 export function pickedSummary(picks: readonly EnglishItemRow[]): string {
   const known = picks.map(durationOf).filter((ms) => ms !== null);

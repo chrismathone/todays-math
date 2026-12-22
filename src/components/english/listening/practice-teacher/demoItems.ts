@@ -24,7 +24,6 @@ import {
 } from "@/contracts/listeningPractice.contract";
 import { PROBLEM_CODE_ALPHABET } from "@/contracts/problemCode.contract";
 import {
-  demoPrompt,
   demoUuid,
   fabricatedPracticeSet,
   hash,
