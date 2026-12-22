@@ -4,6 +4,8 @@ import {
   englishItemPatchSchema,
   englishItemPaths,
   englishItemQuerySchema,
+  englishItemSetRowSchema,
+  englishListeningMetadataSchema,
   englishPickedItemsSchema,
 } from "@/contracts/englishItem.contract";
 
@@ -46,5 +48,13 @@ describe("영어 문항 계약", () => {
     expect(englishItemPatchSchema.parse({ theme: null })).toEqual({
       theme: null,
     });
+  });
+
+  it("100초가 넘는 문항과 20분짜리 회차의 길이를 받는다", () => {
+    const { audio } = englishListeningMetadataSchema.shape;
+    expect(audio.shape.durationMs.parse(150_000)).toBe(150_000);
+    expect(englishItemSetRowSchema.shape.durationMs.parse(20 * 60 * 1000)).toBe(
+      1_200_000,
+    );
   });
 });

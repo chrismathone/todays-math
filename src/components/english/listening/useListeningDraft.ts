@@ -192,7 +192,9 @@ export function useListeningDraft({
    */
   function speak(
     groupIds: readonly string[],
-    pace: Pick<ListeningSpeechRequest, "grade" | "difficulty">,
+    paceOf: (
+      groupId: string,
+    ) => Pick<ListeningSpeechRequest, "grade" | "difficulty">,
   ) {
     if (!draft || speakingRef.current) return;
     speakingRef.current = true;
@@ -229,7 +231,7 @@ export function useListeningDraft({
               setId: current.id,
               groupId,
               expectedRevision: current.revision,
-              ...pace,
+              ...paceOf(groupId),
             } satisfies ListeningSpeechRequest),
           );
           bought += result.boughtLines;

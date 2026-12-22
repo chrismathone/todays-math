@@ -11,6 +11,7 @@
  * - 모르는 값은 null 이다. 짐작해서 채우지 않는다 — 성취기준 번호는 특히 그렇다(AI 가 지어낸다).
  */
 import { z } from "zod";
+import { LISTENING_MAX_DURATION_MS } from "./englishListeningSource.contract";
 import {
   englishGradeSchema,
   englishQuestionTypeSchema,
@@ -20,6 +21,8 @@ import { PROBLEM_CODE_ALPHABET } from "./problemCode.contract";
 
 const label = z.string().trim().min(1).max(100);
 const count = z.number().int().min(0).max(100_000);
+/** 문항 하나의 길이 — `count` 는 100초에서 끊긴다 */
+const ms = z.number().int().min(0).max(LISTENING_MAX_DURATION_MS);
 const share = z.number().min(0).max(1);
 
 /** `EL21-K7M2` — E · L(듣기) R(지문) · 학교급 1~2(중 · 고)와 학년 · 무작위 4자. 한 번 붙이면 바꾸지 않는다. */
@@ -288,10 +291,10 @@ export const englishListeningMetadataSchema = z.strictObject({
   skill: z.literal("listening"),
   audio: z.strictObject({
     /** 음성을 아직 만들지 않았으면 모두 null */
-    durationMs: count.nullable(),
+    durationMs: ms.nullable(),
     /** 말하는 시간만으로 잰 분당 낱말 수와, 말 사이 쉼의 합 */
     wordsPerMinute: z.number().min(20).max(400).nullable(),
-    pauseMs: count.nullable(),
+    pauseMs: ms.nullable(),
     voice: z.enum(["recorded", "synthetic"]).nullable(),
     voiceVendor: z.string().trim().max(40).nullable(),
     accent: z.enum(["us", "uk", "au", "mixed"]).nullable(),
@@ -430,7 +433,13 @@ export const englishItemSetRowSchema = z.strictObject({
   itemCount: z.number().int().min(1),
   /** 지금 조건에 맞는 문항 수 */
   matched: z.number().int().min(0),
-  durationMs: count.nullable(),
+  /** 묶음 전체 — 문항 길이의 합이라 음원 하나의 상한보다 클 수 있다 */
+  durationMs: z
+    .number()
+    .int()
+    .min(0)
+    .max(8 * LISTENING_MAX_DURATION_MS)
+    .nullable(),
   types: z.array(englishItemTypeSchema).max(30),
   mine: z.boolean(),
   assignable: z.boolean(),
@@ -443,16 +452,20 @@ export type EnglishItemSetRow = z.infer<typeof englishItemSetRowSchema>;
 const facet = z.record(z.string(), count);
 export const englishItemPageSchema = z.strictObject({
   items: z.array(englishItemRowSchema).max(100),
+  /** 어떤 정렬에서도 같은 `family` 의 묶음은 이어서 온다 */
   sets: z.array(englishItemSetRowSchema).max(100),
+  /** 조건에 맞는 전체 수 — `view: "items"` 면 문항, `"sets"` 면 묶음 */
   total: count,
-  /** 칸마다 «그 칸만 풀었을 때»의 수 — 고르기 전에 몇 개인지 보인다 */
+  /** 칸마다 «그 칸만 풀었을 때»의 문항 수(두 보기 모두) — 고르기 전에 몇 개인지 보인다 */
   facets: z.strictObject({
     origins: facet,
     grades: facet,
     difficulties: facet,
     types: facet,
     themes: facet,
+    abilities: facet,
     years: facet,
+    rounds: facet,
   }),
   nextCursor: z.string().max(400).nullable(),
 });

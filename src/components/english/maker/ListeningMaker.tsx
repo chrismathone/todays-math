@@ -104,15 +104,15 @@ export default function ListeningMaker({
   /** AI 초안을 두고 조건을 다시 펴 놓았나 */
   const [composing, setComposing] = useState(false);
   const [madeLine, setMadeLine] = useState("");
-  /** 음성의 빠르기 — 만든 조건의 난이도에서 시작한다 */
-  const [pace, setPace] = useState<ListeningDifficulty>("mid");
+  /** 묶음마다 바꿔 고른 음성의 빠르기 — 안 바꾸면 자료에 적힌 값(`speechPace`)이다 */
+  const [paces, setPaces] = useState<Record<string, ListeningDifficulty>>({});
   const generate = useListeningGenerate({
     defaultGrade,
     onMade: (edit, request) => {
       ai.begin(null, edit, true);
       ai.setNotice("");
       setMadeLine(listeningRequestLine(request));
-      setPace(request.difficulty);
+      setPaces({});
       setComposing(false);
       setGroupIndex(0);
       setInfoOpen(false);
@@ -178,7 +178,7 @@ export default function ListeningMaker({
         signal.throwIfAborted();
         ai.begin(detail);
         setMadeLine("");
-        setPace("mid");
+        setPaces({});
         setComposing(false);
         setGroupIndex(0);
         setInfoOpen(false);
@@ -267,9 +267,22 @@ export default function ListeningMaker({
     ),
   );
   const speechGrade = englishGradeSchema.safeParse(draft?.level);
+  const paceOf = (item?: ListeningEditGroup): ListeningDifficulty =>
+    (item && paces[item.id]) ??
+    item?.transcript.speechPace?.difficulty ??
+    "mid";
   function speak(ids: string[]) {
-    if (speechGrade.success)
-      editor.speak(ids, { grade: speechGrade.data, difficulty: pace });
+    if (!speechGrade.success) return;
+    editor.speak(ids, (id) => {
+      const item = draft?.groups.find((one) => one.id === id);
+      return {
+        // 음성이 있으면 그 음성의 학년으로 — 자료의 학년만 고쳐도 모든 문장을 다시 사지 않는다
+        grade:
+          (item?.audio && item.transcript.speechPace?.grade) ||
+          speechGrade.data,
+        difficulty: paceOf(item),
+      };
+    });
   }
   function useOwnRecording() {
     if (
@@ -688,9 +701,13 @@ export default function ListeningMaker({
                             aria-label="읽는 빠르기"
                             title="앞 음성과 다른 빠르기를 고르면 모든 문장을 다시 만듭니다"
                             className={s.select}
-                            value={pace}
+                            value={paceOf(group)}
                             onChange={(event) =>
-                              setPace(event.target.value as ListeningDifficulty)
+                              setPaces({
+                                ...paces,
+                                [group.id]: event.target
+                                  .value as ListeningDifficulty,
+                              })
                             }
                           >
                             {LISTENING_DIFFICULTIES.map((value) => (
