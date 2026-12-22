@@ -101,7 +101,7 @@
    sha256. 코드(매니페스트 · 분류기 · 자격 규칙)가 바뀌면 판이 달라져 저장 집계를 쓰지 않고 옛 길로 간 뒤, 새로 고치는 쪽이
    전부 다시 센다. 갈래 정체(`familyIdOf`)는 읽을 때 계산하므로 판에 넣지 않는다(저장하는 것은 원래 칸 그대로다).
 5. **새로 고치는 때**: ① 읽는 쪽이 표지나 판 불일치를 보면 응답 뒤(`after`) 한 번 ② 5분 cron
-   `/api/bank/scope-counts/refresh/cron` ③ 리드용 CLI `scripts/db/refresh-bank-scope-counts.ts`(처음 세기 · 큰 적재 뒤).
+   `/api/problems/scope-counts/cron` ③ 리드용 CLI `scripts/db/refresh-bank-scope-counts.ts`(처음 세기 · 큰 적재 뒤).
    한 번에 하나만 돈다(advisory try-lock + 상태 줄 `FOR UPDATE` — 아래 §4.4).
 
 (가)와 견주면 계산 규칙이 한 벌(지금 함수)이고 코드가 바뀌어도 마이그레이션이 없다. (나)와 견주면 무효의 단위가 단원이라
@@ -143,7 +143,7 @@
 
 ### 4.3 새로 고치는 쪽
 
-한 RepeatableRead 거래(제한 120초): ① `pg_try_advisory_xact_lock` — 못 잡으면 «다른 것이 도는 중»으로 끝 ② 상태 · 표지 읽기 —
+한 RepeatableRead 거래(제한 — CLI 120초 · cron 280초): ① `pg_try_advisory_xact_lock` — 못 잡으면 «다른 것이 도는 중»으로 끝 ② 상태 · 표지 읽기 —
 할 일이 없으면 쓰기 없이 끝 ③ 상태 줄 `FOR UPDATE` 와 상태 upsert(충돌 지점) ④ 범위마다: 판이 다르거나 없으면 전부 다시 세어
 바꿔 넣기, 같으면 표지 단원만 ⑤ 읽은 표지 줄을 id 로 지움. 거래가 실패하면 아무것도 안 남는다(표지도 그대로 → 다음에 다시).
 
@@ -204,7 +204,7 @@ PGlite 실측은 §7.
 - 코드 되돌림: 옛 코드는 새 표를 모른다 — 트리거는 표지를 계속 남긴다(덧붙이기 · 작다). 다시 새 코드로 오면 남은 표지를 다시
   센다 → 낡은 수 없음. **되돌림 하한은 생기지 않는다**(새 표에 의존하는 옛 데이터가 없다).
 - 오래 되돌려 둘 때는 표지가 쌓인다(쓰기 문장 × 단원 한 줄). 지우려면 아래 «DB 되돌림» SQL.
-- DB 되돌림(코드에서 끈 뒤): `DROP TRIGGER` 여섯 · `DROP FUNCTION` 둘 · `DROP TABLE` 넷 — 마이그레이션 파일 끝 주석에 적었다.
+- DB 되돌림(코드에서 끈 뒤): `DROP TRIGGER` 여덟 · `DROP FUNCTION` 둘 · `DROP TABLE` 넷 — 마이그레이션 파일 끝 주석에 적었다.
   트리거를 떼었다가 다시 붙이면 저장 집계를 버리고(`DELETE FROM bank_scope_count_state`) 다시 센다.
 
 ### 6.3 남는 위험
@@ -212,12 +212,14 @@ PGlite 실측은 §7.
 - 셈의 정의가 바뀐 배포(매니페스트 · 분류기 · 자격 규칙) 직후: 새로 고치기 전까지 요청이 옛 길이다. 첫 요청의 `after` 가 다시
   세기를 시작하고 5분 cron 이 받친다. 큰 정의 변경 배포 뒤에는 리드가 CLI 로 한 번 세면 창이 없다.
 - 아주 큰 적재 직후 · 새로 고치기 전: 바뀐 단원이 많으면 그만큼 산 셈이 길어진다(좁혀 읽기는 그대로). cron 5분이 상한.
+- 셈의 정의가 다른 옛 코드와 새 코드가 배포 중에 함께 돌면: 서로 판이 다르다고 보고 번갈아 전부 다시 셀 수 있다(어느 쪽도
+  틀린 수는 안 낸다 — 판이 다르면 그 요청은 옛 길). 배포가 끝나면 멎는다.
 
 ### 6.4 적용 뒤 확인할 SQL
 
 ```sql
 SELECT to_regclass('public.bank_scope_count_state') IS NOT NULL AS state_table,
-       (SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'bank_scope_%' AND NOT tgisinternal) AS triggers; -- 6
+       (SELECT count(*) FROM pg_trigger WHERE tgname LIKE 'bank_scope_%' AND NOT tgisinternal) AS triggers; -- 8
 SELECT scope_key, predicate_version, refreshed_at FROM public.bank_scope_count_state;          -- 처음 세기 뒤 engine 한 줄
 SELECT count(*) AS units, sum(available) AS available FROM public.bank_scope_unit_count WHERE scope_key = 'engine';
 SELECT count(*) AS dirty_rows, count(DISTINCT unit_id) AS dirty_units FROM public.bank_scope_dirty_unit;
@@ -226,4 +228,128 @@ SELECT relname, relrowsecurity FROM pg_class WHERE relname LIKE 'bank_scope_%' A
 
 ## 7. 구현 · 실측 기록
 
-(구현 뒤에 채운다.)
+### 7.1 무엇을 넣었나
+
+| 커밋 | 내용 |
+| --- | --- |
+| `940cc796d` | 이 계획 문서(§1~§6) |
+| `e9b5ec1da` | `bankSourceQuestions.ts` 서식만(prettier — 다음 커밋의 뜻 있는 바뀜을 따로 보이게) |
+| `51ad9ac0b` | 마이그레이션 `20261222120000_bank_scope_counts`(표 넷 · 트리거 함수 둘 · 문장 트리거 여덟) · `schema.prisma` 모델 넷(**미적용**) |
+| `9cfcab8e2` | `src/lib/bankScopeCounts.ts`(범위 맞추기 · 판 · 저장소 읽기 · 합치기 · 새로 고치기 · 응답 뒤 예약) · `unifiedPreview.ts` 의 `loadScopeCountBuckets` · `bankSourceQuestions.ts` 배선 · 시험 대역(«표 없음») · PGlite 시험 |
+| `4f3a71ffa` | cron `GET /api/problems/scope-counts/cron`(5분 · `maxDuration` 300) · 계약 `src/contracts/bankScopeCounts.contract.ts` · CLI `scripts/db/refresh-bank-scope-counts.ts` · `vercel.json` |
+| (이 §7 과 같은 커밋) | 운영 읽기 대조 `scripts/qa/bank-scope-counts-parity-live.ts` · 이 §7 |
+
+- 끄는 스위치 `BANK_SCOPE_COUNTS=off` — 저장소를 묻지도 고치지도 않는다(시험이 지킨다).
+- 캐시를 안 쓰는 scope-counts(엔진 범위 · 최근 출제 빼기 — `publicBankQueryKey` 가 null)는 이제 **은행 전체 xmin 지문을 읽지
+  않는다**. 지문은 캐시 열쇠와 «형식 확인 생략»에만 쓰이고 수에 들어가지 않는다(형식 확인은 지문이 없으면 그냥 돈다).
+  이 바뀜은 저장 집계가 없어도(옛 길로 가도) 적용된다 — 운영 대조의 «옛 길»은 바뀌기 전 본문을 그대로 재현해 견줬다.
+- `schema.prisma` 모델 넷은 앱이 쓰지 않는다(raw SQL 만). 마이그레이션 사슬 전부를 적용한 로컬 PostgreSQL 17 과
+  `prisma migrate diff --from-url … --to-schema-datamodel` 로 견줘 `bank_scope_*` 의 차이 0 을 봤다(나머지 848줄은 이번과
+  무관한 기존 차이 — 마이그레이션에만 있는 FK · CHECK 등).
+
+### 7.2 동일성 대조
+
+**PGlite**(`src/__tests__/api/bankScopeCountsPglite.test.ts` — 실제 마이그레이션 사슬 · 실제 트리거 · 실제 Prisma 엔진, 22건 통과):
+쓰기 열두 가지(300행 한 문장 적재 · 잠금 · 검수 상태 · 지움 · 비공개 · 단원 옮김 · 문항류 키 · 비공개끼리 · 메타데이터 넣기 ·
+메타데이터 다른 칸 · provenance 바꿈 · 본문 고침)마다 ⑴ 그 단원에 표지가 남고 ⑵ 표지가 남은 채 새 길 응답 = 같은 DB 의 옛 길
+응답 ⑶ 새로 고치기가 `units` 모드로 그 단원만 세고 ⑷ 그 뒤 저장 집계만으로 낸 응답 = 옛 길 응답 ⑸ 그 응답이 문항 표 셈 SQL 을
+한 번도 안 부른다. 판 다름(→ 전부 다시) · `off` · 최근 출제 빼기 · 난이도 조건(→ 옛 셈) · TRUNCATE(→ 전부 다시) ·
+마이그레이션 전 DB(→ 옛 길 · 새로 고치기 `missing`)도.
+
+변이(RED 확인): 읽는 쪽에서 표지 단원의 산 셈을 빼면 **12건 실패** · 마이그레이션에서 `problem` UPDATE 트리거를 빼면 **12건 실패**.
+
+**운영 읽기 대조**(`scripts/qa/bank-scope-counts-parity-live.ts`, 2026-12-22, 리드 Mac → 운영, 모든 거래 `READ ONLY`):
+
+| 항목 | 값 |
+| --- | --- |
+| 셈의 정의 판 | `v1:04a650ee…0ab524ba` |
+| 저장할 칸(새로 고치는 쪽과 같은 함수로 계산) | 단원 360 · 문항류 8,861 · `available` 합 74,859 (계산 1.8 ~ 2.2초) |
+| 바뀐 단원 시나리오 | 다섯 — 없음 · 몇 단원(엔진 7 + 범위 밖 3) · 한 학년 전부(중1 52) · 전부(735) · 판 다름 |
+| 요청 | 286가지 — 학년 목록 · 학년마다 대단원(16) · 대단원마다 고른 단원(문항류 켬/끔) · 학년 전부 단원 · 최근 출제 빼기(8) · 난이도 조건(8) · 등록 범위가 아닌 필터(3) |
+| 견준 응답 | **1,354 — 다른 것 0** (두 번 돌려 두 번 다 0) |
+| 은행 판(`bank_read_revision`) | 시작 56575 = 끝 56575 (대조 중 운영 쓰기 없음) |
+
+새 표는 운영에 없으므로 저장소는 메모리 판(같은 `BankScopeStore` 꼴)으로 갈아 끼웠다. 저장소 SQL 자체는 아래 §7.3 · §7.5 에서
+로컬 PostgreSQL 로 쟀다.
+
+### 7.3 시간
+
+리드 Mac → 운영(왕복 약 25 ~ 37ms), 따뜻한 쪽, 중앙값(최소 ~ 최대):
+
+| 요청 | 옛 길 | 새 길 |
+| --- | ---: | ---: |
+| 학년 목록(첫 화면) | **1,162ms** (1,152 ~ 1,373, 5회) | **153ms** (151 ~ 165, 10회 — 저장소 왕복 둘을 운영에 실제로 보내 흉내) · 109ms(메모리 저장소) |
+| 학년 → 대단원(16학년) | 356ms (217 ~ 3,015, 20회 · 학년 목록 포함) | 164ms (163 ~ 167, 저장소 왕복 흉내) |
+| 고른 단원 scope-counts(266가지) | 203ms (166 ~ 639) | 62ms (60 ~ 438) |
+| 바뀐 단원이 «전부»일 때(최악 — 처음 세기 전과 같은 일) | — | curriculum 251ms · scope 183ms (옛 길과 같은 급) |
+
+저장소 읽기 SQL(`bankScopeReadSql`) 자체 — 로컬 PostgreSQL 17.12, 운영 크기(단원 360 · 문항류 8,861 · 표 약 1.2MB),
+`shared_buffers` 256MB:
+
+| | 서버 재시작 직후(공유 버퍼 빔) | 따뜻함 |
+| --- | ---: | ---: |
+| 단원 칸 전부(학년 목록) | 1.7ms | 1.5ms |
+| 9단원 + 문항류(고른 단원) | 1.1ms | 1.0ms |
+| 전부 + 문항류 | 12.1ms | 10.5ms |
+
+**차가운 DB**: 운영의 캐시는 비울 수 없어 운영의 차가운 값은 재지 못했다. 대신 새 길이 읽는 것을 셌다 — 표지가 없으면
+`problem` 표를 **한 줄도 읽지 않는다**(PGlite 시험이 SQL 을 잡아 확인). 읽는 것은 `bank_scope_*`(약 1.2MB) · `unit`(735행) ·
+상태 확인 한 줄이다. 옛 길의 30초는 491MB 문항 표(heap 캐시 적중 64%)의 흩어진 읽기에서 났고, 새 길에는 그 읽기가 없다.
+그래서 «차가워도 1초 안팎»은 «작은 표 몇 개를 읽는 시간 + 왕복»으로 보며, 재시작 직후 로컬 값(2ms 미만)이 그 근거다.
+표지가 있는 단원이 있으면 그 단원만 좁혀 센다(운영 10단원 단원+문항류 셈 252ms — §1.2).
+
+### 7.4 쓰기 비용
+
+로컬 PostgreSQL 17.12 에 **마이그레이션 사슬 전부**(이번 것 포함, 파일마다 한 거래)를 적용하고 `EXPLAIN ANALYZE` 로 트리거별
+시간을 쟀다(세 번씩):
+
+| 쓰기 | 문장 전체 | 새 트리거(`bank_scope_*`) | 비교 — 기존 `problem_bank_revision_*` | 비교 — 행 트리거 `problem_code_assign` |
+| --- | ---: | ---: | ---: | ---: |
+| 한 문장 5,000행 INSERT(20단원) | 115 ~ 125ms | **0.65 ~ 0.69ms** | 0.60ms | 54ms |
+| 한 문장 5,000행 UPDATE | 143 ~ 178ms | **1.07 ~ 1.86ms** | 0.95 ~ 1.03ms | — |
+| 한 줄 INSERT | 1.6 ~ 4.2ms | 0.17 ~ 0.22ms | 0.18 ~ 0.20ms | — |
+
+표지 줄 수 = 문장마다 «바뀐 단원 수»(5,000행 · 20단원 한 문장 → 20줄). 표지는 잠그는 줄이 없다(덧붙이기만 — 기존 은행 판
+트리거는 한 줄을 고쳐 모든 쓰기가 거기서 줄을 선다).
+
+### 7.5 실제 PostgreSQL 에서 본 겹침(로컬 17.12)
+
+PGlite 는 연결이 하나라 못 보는 것을 로컬 PostgreSQL(같은 마이그레이션 사슬) · CLI `--apply`(로컬 DB) 로 봤다:
+
+- **새로 고치기 둘**: 다른 세션이 같은 advisory 자물쇠를 쥔 동안 → `{"status":"busy"}`(72ms, 쓰기 없음).
+- **번호는 앞인데 확정은 뒤인 표지**: 세션 W 가 단원 A 를 고치고(표지 A#913 · 미확정) 잠자는 동안, 다른 세션이 단원 X 표지
+  X#914 를 확정 → 새로 고치기가 X 만 보고 `id <= 914` 를 지움 → W 확정 뒤 **A#913 이 남아 있다**(RepeatableRead 의 DELETE 는
+  스냅숏에 안 보이는 줄을 못 지운다) → 다음 새로 고치기가 A 를 세고 `clean`.
+- 문항 쓰기끼리는 기존 은행 판 트리거의 한 줄 때문에 이미 줄을 선다(W 가 열려 있는 동안 다른 INSERT 가 13초 기다림 — 이번
+  바뀜 아님).
+- **스스로 남기는 표지**: 새로 고치기 · 표지 단원의 산 셈이 형식 미계산 행(`actual_format IS NULL`)을 만나면 같은 거래에서
+  형식을 채워 쓴다(`persistMissingFormats` — 지금도 있는 길) → 그 UPDATE 가 표지를 남긴다. 저장값은 그 형식으로 센 것이라
+  틀린 수는 아니고, 다음 새로 고치기가 그 단원을 한 번 더 세면 멎는다(채운 형식은 다시 안 쓴다 — 로컬에서 3만 행 형식 채움 →
+  두 번째에 649줄 소화 → 세 번째 `clean`). 운영은 형식 미계산이 44행뿐이라 드물다.
+
+### 7.6 돌린 시험
+
+모두 `npx vitest run --maxWorkers=2 <파일 목록>`(전체 시험 아님):
+
+- 새 시험: `bankScopeCountsPglite`(22) · `bankScopeCountsCron`(상태 넷 · 503/401 · `vercel.json` · `maxDuration`).
+- 바꾼 길의 기존 시험(최종 코드): bankReadiness · builderSpeedMeasure · builderSpeedParity · builderSpeedPgliteParity ·
+  examBuilderConditions · examBuilderFamilyRule · examBuilderReplace · lectureCheckExclusion · questionBankProjection ·
+  studioBankReadinessRoutes · unifiedBankAvailability · unifiedBankCurriculum · unifiedBankFilters · unifiedBankPickerDemand ·
+  unifiedBankSource · bankReadFingerprint · bankReadRevision · MathExamBuilder · textbookEngineOnlyPicker · vercelCrons ·
+  errorLogRouteCoverage · proxyErrorLog · reasoningAdoptionPglite · choiceStockG5AdoptionPglite · textbookAcademyFreeze
+  → **26파일 통과 · 1 건너뜀, 347건 통과 · 2 건너뜀.**
+- 마이그레이션 목록을 훑는 시험 6파일(textbookSqlStatements · englishSchemaVersionDraft · lectureWatchEvidenceApplier ·
+  problemNoBareTexApplier · problemRasterFigureLockApplier · sourceMaterialMigration) → 62건 통과.
+- `schema.prisma` 를 읽는 시험 7파일 → 63건 통과.
+- `npm run type-check` 통과 · 바꾼 파일 eslint 통과.
+
+## 8. 못 잰 것 · 여쭐 것
+
+- **운영의 차가운 값**: 운영 캐시를 비울 수 없어 못 쟀다(§7.3 의 근거로 갈음). 적용 · 배포 뒤 Vercel 기록에서 학년 목록 요청의
+  시간을 보면 된다.
+- **운영 다중 연결의 실제 경합**: 로컬 PostgreSQL 로 차례를 쟀다(§7.5). 운영 부하 아래의 cron · `after` · 요청 겹침은 안 쟀다.
+- **cron 의 실제 시간**: 운영 드라이런(읽기 전용)으로 범위 전체 셈 2.0초 · 표지 단원만이면 더 작다. 쓰기(바꿔 넣기 2천 줄 단위)는
+  로컬에서만 봤다(전부 다시 세기 20단원 1.6초 · 단원만 0.1초).
+- 여쭐 것: ⑴ 마이그레이션 적용과 처음 세기(`--apply`)를 리드가 할지 — 코드가 먼저 나가도 옛 길이라 차례는 자유롭다(§6.1)
+  ⑵ 5분 cron 하나를 더 두는 것(이미 cron 이 여럿 — `vercel.json`)이 괜찮은지 — 빼도 `after` 가 새로 고치나 한가한 때 표지가
+  쌓인다.
