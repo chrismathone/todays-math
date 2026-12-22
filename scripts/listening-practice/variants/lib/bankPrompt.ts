@@ -5,6 +5,8 @@
  * b1 (2026-12-22) — 처음.
  * b2 (2026-12-22) — 중2 시범 20문항을 읽고: 첫 풀이의 표시 11건이 «보기의 결이 다름» · «영어의 짝이 어색함»이었고,
  *   해설 하나에 제작 사정(«정답을 5번에 두어야 해서»)이 들어갔다. 세 가지를 쓰기 전에 짚게 한다.
+ * b3 (2026-12-22) — 중2 첫 묶음 60문항을 읽고: 표현의 뜻 문항이 «그 표현을 알면 짐작한다»는 표시로 헛돌고(한 칸이 다섯 번),
+ *   검토자가 준 말을 그대로 받아 학년보다 어려운 낱말이 들어오고, 하 · 상의 대본이 목표보다 20% 길었다.
  */
 import { ENGLISH_ITEM_THEMES } from "../../../../src/contracts/englishItem.contract";
 import { LISTENING_SCRIPT_WORDS } from "../../../../src/lib/english/listening/generate/levels";
@@ -17,7 +19,7 @@ import {
 } from "./bankItem";
 import { LEVEL_LABELS, type VariantLevel } from "./paths";
 
-export const BANK_PROMPT_VERSION = "b2";
+export const BANK_PROMPT_VERSION = "b3";
 
 const GRADE_NOTE: Record<BankSlot["grade"], string> = {
   중1: "중학교 1학년(영어를 배운 지 4 ~ 5년) — 현재 · 과거 · 미래, can · should · want to 정도. 관계사 · 현재완료 · 수동태는 쓰지 않는다",
@@ -131,7 +133,7 @@ export function writerPrompt(
         `■ ${slot.id}`,
         `- 발문의 꼴: ${stemFormsFor(slot).join(" 또는 ")}`,
         `- 기능: ${f.note}`,
-        `- ${f.monologue ? `한 사람이 하는 말(말하는 사람 ${f.stem.includes("{S}") ? slot.subject : "M 또는 W"})` : f.form === "scene" || f.form === "odd" ? "짧은 대화 다섯" : "두 사람의 대화"} · 대본 전체 영어 ${Math.round(target)}낱말 안팎(${Math.ceil(target * BANK_LIMITS.words[0])} ~ ${Math.floor(target * BANK_LIMITS.words[1])} 밖이면 버린다)`,
+        `- ${f.monologue ? `한 사람이 하는 말(말하는 사람 ${f.stem.includes("{S}") ? slot.subject : "M 또는 W"})` : f.form === "scene" || f.form === "odd" ? "짧은 대화 다섯" : "두 사람의 대화"} · 대본 전체 영어 ${Math.round(target)}낱말 안팎(${Math.ceil(target * BANK_LIMITS.words[0])} ~ ${Math.floor(target * BANK_LIMITS.words[1])} 밖이면 버린다. 목표보다 늘 길어지는 버릇이 있으니 한 마디 덜 쓴다)`,
         `- 정답 자리: ${slot.answer}번`,
         `- 소재: ${ENGLISH_ITEM_THEMES[slot.theme]}`,
         `- 상황: ${scenario.situation} / ${scenario.relation} / 갈리는 점: ${scenario.pivot}`,
@@ -196,7 +198,7 @@ export function fixPrompt(
       written,
     ),
     "",
-    "[앞서 낸 답과 찾은 문제 — 문제를 모두 고쳐 같은 꼴의 JSON 배열을 다시 냅니다. 문제가 없는 곳은 그대로 둡니다]",
+    "[앞서 낸 답과 찾은 문제 — 문제를 모두 고쳐 같은 꼴의 JSON 배열을 다시 냅니다. 문제가 없는 곳은 그대로 둡니다. 검토자가 준 고친 말은 보기일 뿐입니다 — 그 학년이 아는 쉬운 낱말로 고칩니다]",
     ...fixes.flatMap(({ task, previous, issues }) => [
       "",
       `■ ${task.slot.id}`,
@@ -239,9 +241,9 @@ export const solverPrompt = (items: BankItem[]) =>
     "- answer: 대본을 근거로 고른 답(1 ~ 5). 답이 없으면 0.",
     "- reason: 근거 한 문장(한국어).",
     "- alsoRight: 다른 보기도 맞다고 우길 수 있으면 그 번호와 까닭, 없으면 빈 글. 억지로 찾지 말고 실제로 이의가 들어올 만한 것만.",
-    "- noListening: 대본을 듣지 않고 발문과 보기만 보고도 답을 짐작할 수 있으면 까닭, 없으면 빈 글. 보기 가운데 하나만 결이 다르거나 상식으로 정해지는 경우입니다.",
+    "- noListening: 대본을 듣지 않고 발문과 보기만 보고도 답을 짐작할 수 있으면 까닭, 없으면 빈 글. 보기 가운데 하나만 결이 다르거나 상식으로 정해지는 경우입니다. 대부분의 학생이 실제로 그 보기를 찍을 만할 때만 적습니다. 표현의 의미를 묻는 문항에서 «그 표현을 이미 알면 고른다»는 적지 않습니다(그것이 묻는 것입니다).",
     "- awkward: 원어민이 하지 않을 영어(문법 잘못 · 어색한 짝 · 앞뒤가 안 이어지는 말)가 있으면 그 말과 고친 말, 없으면 빈 글. 취향 차이는 적지 않습니다. 어색한 대화를 고르는 문항에서 정답인 대화의 어긋남은 적지 않습니다.",
-    "- translation: 〔〕 안의 해석이 틀렸거나 말투가 대화 안에서 바뀌면 그 말, 없으면 빈 글. 의역은 잘못이 아닙니다.",
+    "- translation: 〔〕 안의 해석이 틀렸거나 말투가 대화 안에서 바뀌면 그 말, 없으면 빈 글. 의역은 잘못이 아닙니다 — 우리말에 자연스럽게 더한 호칭(누나 · 언니 · 선생님)과 앞뒤로 분명한 낱말의 풀이도 잘못이 아닙니다.",
     "",
     blindSheet(items),
   ].join("\n");
