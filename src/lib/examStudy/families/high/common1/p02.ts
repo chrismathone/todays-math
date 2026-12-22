@@ -54,7 +54,10 @@ export const p02: HighLessonSpecs = {
       ability: "understanding",
       plan: "곱의 최고차항과 상수항은 각각 두 식의 같은 자리의 항만으로 정해진다.",
       why: "곱의 차수와 양 끝 항이 어떤 항의 곱에서 나오는지 이해하면 바로 구할 수 있다.",
-      idle: "가운데 항은 양 끝 항에 닿지 않는다는 점을 가려내게 하려고 주었다.",
+      idle: {
+        slots: [0, 1],
+        why: "곱의 양 끝 항은 가운데 항과 관계없이 정해진다. 이 점을 알아보는 것이 문항의 목표이다.",
+      },
       concepts: [1, 4],
       pre: [EXP, "m2-01-06-c1"],
       prompt:
@@ -420,7 +423,10 @@ export const p02: HighLessonSpecs = {
       ability: "understanding",
       plan: "곱의 차수는 더하고 합의 차수는 큰 쪽을 따른다는 두 규칙을 구별한다.",
       why: "곱과 합의 차수를 정하는 규칙이 다르므로 식의 짜임을 먼저 읽고 규칙을 골라야 한다.",
-      idle: "옳지 않은 진술의 수를 다른 틀린 수로 바꾸어도 참과 거짓이 바뀌지 않는다.",
+      idle: {
+        slots: [2, 3, 4],
+        why: "옳지 않은 진술의 차수를 다른 틀린 수로 바꾸어도 그 진술은 여전히 옳지 않다.",
+      },
       concepts: [4],
       pre: [EXP, SUMS],
       prompt:

@@ -55,7 +55,8 @@ async function main() {
     const { rows } = await pg.query<{ n: number }>(sql);
     return { ms: Math.round(performance.now() - start), n: rows[0]!.n };
   };
-  for (const size of [849, 5_000, 20_000]) {
+  // 849 = 회복 명부, 2,799 = 다항식 원작 1,950문항을 더한 뒤
+  for (const size of [849, 2_799, 5_000, 20_000]) {
     const { sql, where } = engineProvenanceWith(
       Array.from({ length: size }, (_, i) => entry(i)),
     );

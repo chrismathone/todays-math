@@ -1,0 +1,461 @@
+// @vitest-environment node
+/**
+ * 공통수학1 원작 1,950행의 채택 도구를 메모리 PostgreSQL에서 끝까지 돌린다. 운영 DB는 부르지 않는다.
+ *
+ * 회복한 849행이 이미 열린 운영 위에서 시작하고, «엔진 문항» 목록은 채택 명부로 연 상태를 흉내 낸다.
+ * 저장소의 목록 파일은 바꾸지 않는다.
+ *
+ *   HIGH_ITEMS_SAMPLE=<폴더> 를 주면 교재를 운영 조판기로 PDF까지 만든다.
+ */
+import { randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import type { PrismaClient } from "@prisma/client";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const state = vi.hoisted(() => ({ client: null as unknown }));
+vi.mock("@/lib/db", () => ({
+  get db() {
+    return state.client;
+  },
+}));
+vi.mock("@/lib/problem/highItemEntries.json", async () => {
+  const { buildItemEntries, readItemManifest } =
+    await import("../../../scripts/qa/high-items/adoption/entries");
+  return { default: buildItemEntries(readItemManifest()) };
+});
+
+import {
+  releaseType,
+  typesOf,
+  writeType,
+} from "../../../scripts/qa/high-gap-audit/adoption/store";
+import { readItemManifest } from "../../../scripts/qa/high-items/adoption/entries";
+import {
+  replayBatch,
+  type Batch,
+  type ItemManifest,
+} from "../../../scripts/qa/high-items/adoption/manifest";
+import {
+  formatState,
+  inspect,
+  releaseBatch,
+  revertBatch,
+  withdrawBatch,
+  writeBatch,
+  type Absent,
+  type Host,
+} from "../../../scripts/qa/high-items/adoption/store";
+import {
+  availableQuickCreateComponents,
+  quickCreateInputSchema,
+  RECOMMENDED_QUICK_CREATE_COMPONENTS,
+  type QuickCreateScope,
+} from "@/contracts/textbookQuickCreate.contract";
+import type { PendingAdoptionItem } from "@/lib/examStudy/storePendingAdoption";
+import { launchExportBrowser } from "@/lib/export/pdfServer";
+import { familyIdOf } from "@/lib/generator/familyKey";
+import {
+  ENGINE_PROBLEM_SQL,
+  engineProblemWhere,
+  LIVE_HIGH_ENGINE_ENTRIES,
+} from "@/lib/problem/engineProvenance";
+import type { TextbookActor } from "@/lib/textbook/access";
+import {
+  mergeTextbookPdfs,
+  planTextbookChunks,
+  renderSolutionsPdf,
+  renderTextbookChunk,
+  type TextbookChunkResult,
+} from "@/lib/textbook/render/server";
+import { assembleExchange } from "@/lib/textbook/server/exchange";
+import {
+  createQuickTextbook,
+  listQuickCreateUnits,
+} from "@/lib/textbook/server/quickCreate";
+import { QUICK_CREATE_DIFFICULTIES } from "@/lib/textbook/server/quickCreate/context";
+import type { TextbookDb } from "@/lib/textbook/server/sql";
+import { composeUnifiedBankProblems } from "@/lib/unifiedBankSelection";
+import {
+  openHighCommon1World,
+  recoveryManifest,
+} from "../helpers/highCommon1World";
+import { pglitePrisma } from "../helpers/pglitePrisma";
+import type { Db } from "../helpers/textbookPglite";
+import { pgliteTextbookDb } from "../helpers/textbookServerWorld";
+
+const manifest = JSON.parse(readItemManifest()) as ItemManifest;
+const { batches } = manifest;
+const scope: QuickCreateScope = { schoolLevel: "high", grade: 1, semester: 1 };
+const DIFFICULTIES = ["basic", "standard", "challenge"] as const;
+const made = new Map<string, PendingAdoptionItem[]>();
+const ledger: Absent[] = [];
+
+let pg: Db;
+let db: TextbookDb;
+let actor: TextbookActor;
+let client: PrismaClient;
+let host: Host;
+
+const one = async <T>(sql: string, values: unknown[] = []) =>
+  (await pg.query<T>(sql, values)).rows[0]!;
+const write = (b: Batch, into = ledger) =>
+  writeBatch(host, manifest, b, made.get(b.key)!, (rows) => {
+    into.push(...rows);
+  });
+/** 명부 밖의 모든 문항과 메타데이터의 지문. 어떤 명령도 이것을 바꾸면 안 된다. */
+const outside = () =>
+  one<{ n: number; hash: string }>(
+    `SELECT count(*)::int AS n, md5(string_agg(md5(p::text || coalesce(m::text, '')), '' ORDER BY p.id)) AS hash
+     FROM problem p LEFT JOIN problem_metadata m ON m.problem_id = p.id
+     WHERE p.external_id IS NULL OR NOT p.external_id = ANY($1::text[])`,
+    [batches.flatMap((b) => b.rows.map((r) => r.externalId))],
+  );
+const statusOf = (b: Batch) =>
+  one<{ pending: number; approved: number }>(
+    `SELECT count(*) FILTER (WHERE review_status = 'pending')::int AS pending,
+       count(*) FILTER (WHERE review_status = 'approved')::int AS approved
+     FROM problem WHERE external_id = ANY($1::text[])`,
+    [b.rows.map((r) => r.externalId)],
+  );
+const engineCount = async () =>
+  (
+    await one<{ n: number }>(
+      `SELECT count(*)::int AS n FROM problem p WHERE ${ENGINE_PROBLEM_SQL}`,
+    )
+  ).n;
+
+beforeAll(async () => {
+  const world = await openHighCommon1World(undefined, batches);
+  pg = world.pg;
+  actor = world.teacher;
+  db = pgliteTextbookDb(pg);
+  client = pglitePrisma(pg, "high-items-release").client;
+  state.client = client;
+  // 저장 도구도 제품처럼 Prisma 엔진을 지난다.
+  host = client as unknown as Host;
+  for (const type of typesOf(recoveryManifest)) {
+    await writeType(world.host, recoveryManifest, type, () => {});
+    await releaseType(world.host, recoveryManifest, type);
+  }
+  await pg.query(
+    `INSERT INTO bank_read_revision (id, format_version) VALUES (1, $1)
+     ON CONFLICT (id) DO UPDATE SET format_version = $1`,
+    [manifest.formatVersion],
+  );
+  for (const b of batches) made.set(b.key, await replayBatch(b));
+}, 240_000);
+afterAll(async () => {
+  await client?.$disconnect();
+  await pg?.close();
+});
+
+it("형식 판이 다르거나, 표기만 다른 같은 발문이 이미 있으면 넣지 않는다", async () => {
+  const b = batches[0]!;
+  const count = () =>
+    one<{ n: number }>("SELECT count(*)::int AS n FROM problem");
+  const before = await count();
+  const setFormat = (v: string) =>
+    pg.query("UPDATE bank_read_revision SET format_version = $1", [v]);
+  await setFormat("format-v1:다른판");
+  await expect(write(b, [])).rejects.toThrow("형식 판이 다르다");
+  await setFormat(manifest.formatVersion);
+  expect((await formatState(client, manifest)).ok).toBe(true);
+
+  const item = made.get(b.key)!.find((i) => /\^\d/.test(i.content))!;
+  const id = randomUUID();
+  await pg.query(
+    `INSERT INTO problem (id, unit_id, source, difficulty, problem_type, question_type, content, answer,
+       solution, review_status, direct_use_allowed, updated_at)
+     VALUES ($1, $2, 'manual', '기본', '계산', '객관식', $3, '①', '풀이', 'pending', false, now())`,
+    [id, b.unitId, item.content.replace(/\^(\d)/g, "^{$1}")],
+  );
+  await expect(write(b, [])).rejects.toThrow("운영에 같은 발문이 있다");
+  await pg.query("DELETE FROM problem WHERE id = $1", [id]);
+  expect(await count()).toEqual(before);
+  // 다시 만든 문항이 명부와 한 글자라도 다르면 되읽기에서 멈춘다.
+  const wrong = structuredClone(b);
+  wrong.rows[0]!.rowDigest = "0".repeat(64);
+  await expect(replayBatch(wrong)).rejects.toThrow("명부와 다른 문항");
+}, 60_000);
+
+it("1,950행이 검수 대기로 들어가고, 다시 돌려도 늘지 않으며, 다른 행은 그대로다", async () => {
+  const before = await outside();
+  for (const b of batches)
+    expect(await write(b)).toEqual({ created: 50, existing: 0 });
+  expect(new Set(ledger.map((l) => l.externalId)).size).toBe(1950);
+  for (const b of batches.slice(0, 3))
+    expect(await write(b)).toEqual({ created: 0, existing: 50 });
+  expect(ledger).toHaveLength(1950);
+  expect(await outside()).toEqual(before);
+  const report = await inspect(client, manifest, batches, new Map());
+  expect(report).toMatchObject({ missing: 0, pending: 1950, approved: 0 });
+  expect(report.conflicts).toEqual([]);
+  // 출처는 849 + 1,950으로 인정되지만, 검수 대기라 교재 범위에는 849만 보인다.
+  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(2799);
+  expect(await engineCount()).toBe(2799);
+  expect(await client.problem.count({ where: engineProblemWhere })).toBe(2799);
+  const { units } = await listQuickCreateUnits(db, scope);
+  expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(849);
+}, 180_000);
+
+it("잠기거나 고친 행이 하나라도 있으면 묶음 전체가 열리지 않는다", async () => {
+  const b = batches[4]!;
+  const id = b.rows[7]!.externalId;
+  await pg.query(
+    "UPDATE problem SET direct_use_allowed = false WHERE external_id = $1",
+    [id],
+  );
+  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("다른 상태");
+  await pg.query(
+    "UPDATE problem SET direct_use_allowed = true WHERE external_id = $1",
+    [id],
+  );
+  await pg.query(
+    "UPDATE problem SET answer = answer || ' ' WHERE external_id = $1",
+    [id],
+  );
+  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("다른 상태");
+  await expect(revertBatch(host, b, ledger)).rejects.toThrow("다른 상태");
+  expect(await statusOf(b)).toEqual({ pending: 50, approved: 0 });
+  await pg.query("DELETE FROM problem WHERE external_id = $1", [id]);
+  await expect(releaseBatch(host, manifest, b)).rejects.toThrow("넣지 않은 행");
+  expect(await write(b)).toEqual({ created: 1, existing: 49 });
+}, 60_000);
+
+it("되돌리기는 원장에 적힌 검수 대기 행만 지우고, 다시 넣을 수 있다", async () => {
+  const b = batches[5]!;
+  const before = await outside();
+  expect(await revertBatch(host, b, [])).toEqual({ removed: 0, kept: 50 });
+  await releaseBatch(host, manifest, b);
+  await expect(revertBatch(host, b, ledger)).rejects.toThrow("withdraw");
+  expect(await withdrawBatch(host, b)).toEqual({ withdrawn: 50 });
+  expect(await revertBatch(host, b, ledger)).toEqual({ removed: 50, kept: 0 });
+  expect(await outside()).toEqual(before);
+  expect(await write(b)).toEqual({ created: 50, existing: 0 });
+}, 60_000);
+
+type Chosen = {
+  id: string;
+  unitId: string;
+  familyKey: string;
+  difficulty: string;
+  external: string;
+  type: string;
+  groupKey: string | null;
+};
+const rowsOf = async (ids: readonly string[]) =>
+  (
+    await pg.query<Chosen>(
+      `SELECT id::text, unit_id::text AS "unitId", family_key AS "familyKey", difficulty::text,
+         external_id AS external, question_type AS type, question_group_key AS "groupKey"
+       FROM problem WHERE id = ANY($1::uuid[])`,
+      [ids],
+    )
+  ).rows;
+const listed = new Set(LIVE_HIGH_ENGINE_ENTRIES.map((e) => e.externalId));
+const fresh = new Set(batches.flatMap((b) => b.rows.map((r) => r.externalId)));
+/** 승인된 엔진 행만, 한 유형은 한 번만 */
+function expectDistinct(rows: readonly Chosen[]) {
+  expect(rows.filter((r) => !listed.has(r.external))).toEqual([]);
+  expect(new Set(rows.map(familyIdOf)).size).toBe(rows.length);
+}
+
+it("승인하면 13차시의 교재와 시험지가 만들어지고, 거둬도 만든 교재는 남는다", async () => {
+  const before = await outside();
+  for (const b of batches)
+    expect(await releaseBatch(host, manifest, b)).toEqual({
+      opened: 50,
+      rows: 50,
+    });
+  expect(await releaseBatch(host, manifest, batches[0]!)).toEqual({
+    opened: 0,
+    rows: 50,
+  });
+  expect(await outside()).toEqual(before);
+
+  const { units } = await listQuickCreateUnits(db, scope);
+  expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(2799);
+  const ids = new Set(batches.map((b) => b.unitId));
+  const mine = units.filter((u) => ids.has(u.id));
+  expect(mine).toHaveLength(13);
+  for (const u of mine) {
+    expect(u.problemCount).toBeGreaterThanOrEqual(150);
+    for (const d of DIFFICULTIES)
+      // «연산» 난도의 원작은 없다. 나머지 난도마다 여섯 유형이다.
+      expect(u.families![d]).toBeGreaterThanOrEqual(
+        QUICK_CREATE_DIFFICULTIES[d].filter((t) => t !== "연산").length * 6,
+      );
+  }
+
+  const books: Record<
+    string,
+    { id: string; editionId: string; rows: Chosen[] }
+  > = {};
+  for (const difficulty of DIFFICULTIES) {
+    const created = await createQuickTextbook(
+      db,
+      actor,
+      quickCreateInputSchema.parse({
+        ...scope,
+        requestId: randomUUID(),
+        startUnitId: mine[0]!.id,
+        endUnitId: mine.at(-1)!.id,
+        difficulty,
+        problemCountPerUnit: 8,
+        includeConcepts: false,
+        components: availableQuickCreateComponents(
+          "high",
+          RECOMMENDED_QUICK_CREATE_COMPONENTS,
+        ),
+      }),
+      { loadFigure: async () => null },
+    );
+    const { rows } = await pg.query<{ id: string }>(
+      `SELECT s."problem_id"::text AS id FROM "textbook_item" i
+         JOIN "textbook_problem_snapshot" s ON s."id" = i."snapshot_id"
+       WHERE i."edition_id" = $1 ORDER BY i."order_index"`,
+      [created.book.draftEditionId],
+    );
+    const chosen = await rowsOf(rows.map((r) => r.id));
+    expect(chosen).toHaveLength(
+      mine.reduce((n, u) => n + Math.min(8, u.families![difficulty]), 0),
+    );
+    expectDistinct(chosen);
+    const tiers: readonly string[] = QUICK_CREATE_DIFFICULTIES[difficulty];
+    expect(chosen.filter((r) => !tiers.includes(r.difficulty))).toEqual([]);
+    expect(chosen.some((r) => fresh.has(r.external))).toBe(true);
+    books[difficulty] = {
+      id: created.book.id,
+      editionId: created.book.draftEditionId!,
+      rows: chosen,
+    };
+  }
+
+  const exam = await composeUnifiedBankProblems(
+    {
+      identity: "question",
+      allocations: mine.map((u) => ({ unitId: u.id, count: 3 })),
+      filters: "sourceGroup=engine",
+      formats: { 객관식: 13, 단답형: 13, 서술형: 13 },
+    } as Parameters<typeof composeUnifiedBankProblems>[0],
+    { recentProblemIds: async () => [] },
+    true,
+  );
+  const sheet = await rowsOf(exam.problems.map((p) => p.id));
+  expect(sheet).toHaveLength(39);
+  expectDistinct(sheet);
+  for (const f of ["객관식", "단답형", "서술형"])
+    expect(sheet.filter((r) => r.type === f)).toHaveLength(13);
+
+  if (process.env.HIGH_ITEMS_SAMPLE) {
+    const out = path.resolve(process.env.HIGH_ITEMS_SAMPLE);
+    mkdirSync(out, { recursive: true });
+    writeFileSync(
+      path.join(out, "시험지-13차시-3문항씩.md"),
+      `# 공통수학1 다항식 시험지 구성 — 형식마다 13문항\n\n${exam.problems
+        .map(
+          (p, i) =>
+            `## ${i + 1}. ${p.problemCode} · ${p.difficulty}\n\n${p.content}\n\n정답: ${p.answer}\n`,
+        )
+        .join("\n")}`,
+    );
+    const browser = await launchExportBrowser();
+    const report: Record<string, unknown>[] = [];
+    try {
+      for (const difficulty of DIFFICULTIES) {
+        const exchange = await assembleExchange(
+          db,
+          books[difficulty]!.editionId,
+          {
+            exportedAt: new Date().toISOString(),
+          },
+        );
+        const officialOrigin = "https://textbook-qa.example.org";
+        exchange.qrTargets = exchange.items.map((item, i) => {
+          item.qrTargetId = `qr-${i}`;
+          const slug = `sample_target_${String(i).padStart(8, "0")}`;
+          return {
+            qrTargetId: item.qrTargetId,
+            editionId: exchange.edition.editionId,
+            itemId: item.itemId,
+            slug,
+            url: `${officialOrigin}/q/${slug}`,
+          };
+        });
+        const readAsset = async (assetId: string) =>
+          (
+            await one<{ bytes: Uint8Array }>(
+              `SELECT "bytes" FROM "textbook_blob" WHERE "sha256" = $1`,
+              [assetId],
+            )
+          ).bytes;
+        const chunks: (TextbookChunkResult & { sectionIndices: number[] })[] =
+          [];
+        let next = 1;
+        for (const sectionIndices of planTextbookChunks(exchange, 2, {
+          draftPageFlow: false,
+        })) {
+          const chunk = await renderTextbookChunk({
+            exchange,
+            officialOrigin,
+            readAsset,
+            sectionIndices,
+            firstPhysicalPageIndex: next,
+            variant: "student",
+            browser,
+          });
+          next = chunk.nextPhysicalPageIndex;
+          chunks.push({ ...chunk, sectionIndices });
+        }
+        const merged = await mergeTextbookPdfs(chunks, undefined, browser);
+        exchange.pageMap = chunks.flatMap((c) => c.pageMap);
+        const solutions = await renderSolutionsPdf({
+          exchange,
+          readAsset,
+          studentChunks: chunks,
+          browser,
+        });
+        writeFileSync(path.join(out, `교재-${difficulty}.pdf`), merged.pdf);
+        writeFileSync(
+          path.join(out, `교재-${difficulty}-정답과해설.pdf`),
+          solutions.pdf,
+        );
+        report.push({
+          difficulty,
+          problems: exchange.items.length,
+          fresh: books[difficulty]!.rows.filter((r) => fresh.has(r.external))
+            .length,
+          pages: merged.pageCount,
+          solutionPages: solutions.pages.length,
+          issues: [...chunks.flatMap((c) => c.issues), ...solutions.issues],
+        });
+        expect(exchange.pageMap).toHaveLength(exchange.items.length);
+      }
+    } finally {
+      await browser.close();
+    }
+    writeFileSync(
+      path.join(out, "교재-요약.json"),
+      JSON.stringify(report, null, 2) + "\n",
+    );
+  }
+
+  // 거두면 새 출제에서 빠지고, 이미 만든 교재의 문항은 그대로 남는다. 쓰인 문항은 지우지도 않는다.
+  const kept = () =>
+    one<{ hash: string }>(
+      `SELECT md5(string_agg(s::text, '' ORDER BY s.id)) AS hash FROM textbook_problem_snapshot s`,
+    );
+  const snapshots = await kept();
+  for (const b of batches) await withdrawBatch(host, b);
+  expect(await kept()).toEqual(snapshots);
+  const again = await listQuickCreateUnits(db, scope);
+  expect(again.units.reduce((n, u) => n + u.problemCount, 0)).toBe(849);
+  const used = batches.find((b) =>
+    books.standard!.rows.some((r) =>
+      b.rows.some((x) => x.externalId === r.external),
+    ),
+  )!;
+  await expect(revertBatch(host, used, ledger)).rejects.toThrow("쓰인 기록");
+}, 300_000);

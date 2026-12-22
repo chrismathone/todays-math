@@ -34,6 +34,18 @@ const PUT = "m2-01-08-c6";
 const VALUE = "m2-01-08-c3";
 const near = (v: number, why: readonly string[]): Wrong[] =>
   [v + 1, v - 1, v + 2, v - 2, v + 3].map((w, i) => [w, why[i % why.length]]);
+/** x에 대하여 내림차순으로 묶은 식. 항이 둘 이상인 계수는 괄호로 묶는다. */
+const byX = (f: P) =>
+  Array.from({ length: f.deg() + 1 }, (_, i) => f.deg() - i)
+    .map((e) => {
+      const k = f.at("x", e);
+      return e && /[+-]/.test(k.tex.slice(1))
+        ? `(${k.tex})${P.v("x").pow(e).tex}`
+        : k.times(P.v("x").pow(e)).tex;
+    })
+    .filter((t) => t !== "0")
+    .map((t, i) => (i && !t.startsWith("-") ? `+${t}` : t))
+    .join("");
 
 export const p01: HighLessonSpecs = {
   lesson: "HC10101",
@@ -95,7 +107,6 @@ export const p01: HighLessonSpecs = {
       ability: "understanding",
       plan: "정리할 문자가 아닌 문자를 수처럼 보고 묶는다.",
       why: "두 문자 가운데 하나만 변수로 보아야 계수가 식이 된다는 뜻을 이해해야 한다.",
-      idle: "묻지 않은 차수의 항은 모아야 할 항을 가려내게 하려고 주었다.",
       concepts: [1, 4],
       pre: ["m2-01-07-c1", "m1-02-04-c6"],
       prompt:
@@ -119,7 +130,7 @@ export const p01: HighLessonSpecs = {
             `$y$를 수처럼 보고 $x$가 한 번 곱해진 항만 모으면 $${
               f.at("x", 1).times(P.v("x")).tex
             }=(${k.tex})x$이다.`,
-            `따라서 $x$의 계수는 $${k.tex}$이다.`,
+            `다른 차수의 항도 묶어 내림차순으로 정리하면 $${byX(f)}$이다. 따라서 $x$의 계수는 $${k.tex}$이다.`,
           ],
           wrong: [
             [k.at("y", 0).tex, "$y$가 곱해진 항을 $x$의 계수에서 뺐다."],
@@ -133,7 +144,7 @@ export const p01: HighLessonSpecs = {
       },
       check([t]) {
         const k = coef(E(t), "x", 1);
-        return res(k, k);
+        return res(k, k, E(t));
       },
     }),
     spec({
@@ -347,7 +358,6 @@ export const p01: HighLessonSpecs = {
       ability: "understanding",
       plan: "최고차항의 계수가 0이 되는 배수를 정하고 남은 식을 읽는다.",
       why: "배수를 구한 뒤 그 값을 남은 항에 다시 적용하는 두 단계가 필요하다.",
-      idle: "상수항은 일차식의 차수와 일차항의 계수에 닿지 않는다.",
       concepts: [2, 4],
       pre: [DIFF, PUT],
       prompt:
@@ -370,7 +380,7 @@ export const p01: HighLessonSpecs = {
           answer: `$${k + l}$`,
           steps: [
             `$A+kB$의 $x^2$의 계수는 $${a2}${sgn(b2).replace(/1$/, "")}k$이다. 일차식이므로 이 값이 $0$이고 $k=${k}$이다.`,
-            `이때 $x$의 계수는 $l=${a1}+${wrap(k)}\\times ${wrap(b1)}=${l}$이다. 이 값이 $0$이 아니므로 $A+kB$는 일차식이고 $k+l=${k + l}$이다.`,
+            `이때 $x$의 계수는 $l=${a1}+${wrap(k)}\\times ${wrap(b1)}=${l}$이다. 실제로 $A+kB=${p(a).plus(p(b).times(k)).tex}$은 일차식이고 $k+l=${k + l}$이다.`,
           ],
           wrong: [
             [-k + (a1 - k * b1), "$k$의 부호를 반대로 구했다."],
@@ -384,9 +394,10 @@ export const p01: HighLessonSpecs = {
       check([a, b]) {
         const s = plus(E(a), product(E("k"), E(b)));
         const [k] = solve([coef(s, "x", 2)], ["k"]);
-        const l = coef(put(s, "k", rat(k)), "x", 1);
+        const line = put(s, "k", rat(k));
+        const l = coef(line, "x", 1);
         need(l.size > 0);
-        return res(plus(rat(k), l), rat(k), l);
+        return res(plus(rat(k), l), rat(k), l, eq("A+kB", line));
       },
     }),
     spec({
@@ -751,7 +762,10 @@ export const p01: HighLessonSpecs = {
       ability: "understanding",
       plan: "합의 차수가 낮아진 까닭을 최고차항의 계수의 관계로 옮긴다.",
       why: "구체적인 식 없이 최고차항의 계수의 관계만으로 다른 합의 차수를 판단해야 한다.",
-      idle: "옳지 않은 진술의 수를 다른 틀린 수로 바꾸어도 참과 거짓이 바뀌지 않는다.",
+      idle: {
+        slots: [2, 5, 8],
+        why: "옳지 않은 진술의 차수를 다른 틀린 수로 바꾸어도 그 진술은 여전히 옳지 않다.",
+      },
       concepts: [2, 4],
       pre: [SUM, "m1-02-04-c6"],
       prompt:
@@ -809,6 +823,8 @@ export const p01: HighLessonSpecs = {
           ["ㄱ", "ㄴ", "ㄷ"].filter((_, i) => ok[i]).join(", "),
           m,
           real(1, 1),
+          E(`${k}A+${l}B`),
+          E(`${u}A+${v}B`),
         );
       },
     }),
@@ -1068,7 +1084,6 @@ export const p01: HighLessonSpecs = {
       ability: "reasoning",
       plan: "두 합의 최고차항이 없어지는 값을 각각 구하고 겹치는 값에서는 차수를 다시 견준다.",
       why: "제곱이 든 계수의 해가 있는지 가르고, 두 식의 최고차항이 함께 없어지는 값은 답에서 빼야 한다.",
-      idle: "상수항은 두 식을 온전한 이차식으로 주기 위한 것이며 차수에 닿지 않는다.",
       concepts: [2, 4],
       pre: [SUM, PUT, "m3-03-01-c5"],
       prompt:
@@ -1085,7 +1100,8 @@ export const p01: HighLessonSpecs = {
         const u = -at(a, 2) / at(b, 2); // A+kB 의 최고차항이 없어지는 k
         const r = Math.sqrt(u);
         if (u > 0 && !Number.isInteger(r)) throw Error("제곱수가 아님");
-        const one = (k: number) => at(a, 1) + k * at(b, 1);
+        // 최고차항이 없어질 때 B에 곱하는 수는 어느 식에서나 u이다.
+        const low = p(a).plus(p(b).times(u)).tex;
         const list = u < 0 ? [u] : u === 1 ? [-1] : [u, r, -r];
         const v = list.reduce((s, k) => s * k, 1);
         const c = (k: string) =>
@@ -1105,10 +1121,10 @@ export const p01: HighLessonSpecs = {
                 ? `$k^2=${u}$인 실수 $k$는 없으므로 이 식의 차수는 언제나 $2$이다.`
                 : `$k^2=${u}$에서 $k=${r}$ 또는 $k=${-r}$일 때 $0$이다.`),
             u < 0
-              ? `$k=${u}$일 때 $A+kB$의 $x$의 계수는 $${one(u)}$이므로 차수는 $1$이다. 두 차수가 다른 $k$는 $${u}$뿐이므로 구하는 곱은 $${v}$이다.`
+              ? `$k=${u}$일 때 $A+kB$는 $${low}$이므로 차수는 $1$이다. 두 차수가 다른 $k$는 $${u}$뿐이므로 구하는 곱은 $${v}$이다.`
               : u === 1
-                ? `$k=1$이면 $A+kB$와 $A+k^2B$가 같은 식이므로 차수도 같다. $k=-1$이면 $A+k^2B$의 $x$의 계수가 $${one(1)}$이어서 차수가 $1$이고 $A+kB$의 차수는 $2$이다. 두 차수가 다른 $k$는 $-1$뿐이므로 구하는 곱은 $${v}$이다.`
-                : `최고차항이 없어질 때의 $x$의 계수는 $${one(u)}$으로 $0$이 아니므로 차수는 $1$이다. $${u}$, $${r}$, $${-r}$은 서로 다르므로 이 값마다 한 식의 차수는 $1$, 다른 식의 차수는 $2$이다. 따라서 구하는 곱은 $${u}\\times ${r}\\times (${-r})=${v}$이다.`,
+                ? `$k=1$이면 $A+kB$와 $A+k^2B$가 같은 식이므로 차수도 같다. $k=-1$이면 $A+k^2B$는 $${low}$이어서 차수가 $1$이고 $A+kB$의 차수는 $2$이다. 두 차수가 다른 $k$는 $-1$뿐이므로 구하는 곱은 $${v}$이다.`
+                : `최고차항이 없어질 때의 식은 모두 $${low}$이므로 차수는 $1$이다. $${u}$, $${r}$, $${-r}$은 서로 다르므로 이 값마다 한 식의 차수는 $1$, 다른 식의 차수는 $2$이다. 따라서 구하는 곱은 $${u}\\times ${r}\\times (${-r})=${v}$이다.`,
           ],
           wrong: [
             ...(u > 1
@@ -1142,6 +1158,9 @@ export const p01: HighLessonSpecs = {
         return res(
           list.reduce((s, k) => s * k, 1),
           ...list,
+          ...list.map((k) =>
+            plus(E(a), scale(E(b), deg(k) < deg(k * k) ? k : k * k)),
+          ),
         );
       },
     }),
@@ -1153,7 +1172,6 @@ export const p01: HighLessonSpecs = {
       ability: "problem_solving",
       plan: "한 계수의 조건으로 자연수의 쌍을 모두 찾고 다른 계수를 견준다.",
       why: "자연수라는 조건으로 가능한 쌍이 유한해지고 그 안에서만 최댓값을 찾아야 한다.",
-      idle: "상수항은 두 식을 온전한 이차식으로 주기 위한 것이며 물음의 두 계수에 닿지 않는다.",
       concepts: [2, 4],
       pre: ["m1-02-04-c6", "m2-02-03-c1"],
       prompt:
@@ -1184,7 +1202,11 @@ export const p01: HighLessonSpecs = {
           slots: [a, b, t],
           answer: `$${best}$`,
           steps: [
-            `$x^2$의 계수에서 $${
+            `정리하면 $mA+nB=${byX(
+              P.v("m")
+                .times(p(a))
+                .plus(P.v("n").times(p(b))),
+            )}$이다. $x^2$의 계수에서 $${
               P.v("m")
                 .times(c(a, 2))
                 .plus(P.v("n").times(c(b, 2))).tex
@@ -1215,7 +1237,8 @@ export const p01: HighLessonSpecs = {
             if (int(coef(s, "x", 2)) === Number(t))
               values.push(int(coef(s, "x", 1)));
           }
-        return res(Math.max(...values), ...values);
+        const whole = plus(product(E("m"), E(a)), product(E("n"), E(b)));
+        return res(Math.max(...values), eq("mA+nB", whole), ...values);
       },
     }),
     spec({

@@ -66,6 +66,7 @@ function inverse(value: Sum): Sum {
 export function parse(tex: string): Sum {
   const text = tex
     .replace(/\\left|\\right|\\,|\\!|\s/g, "")
+    .replace(/\\([{}])/g, (_, b: string) => (b === "{" ? "(" : ")"))
     .replace(/\\[dt]frac/g, "\\frac")
     .replace(/\\times|\\cdot/g, "*");
   let at = 0;

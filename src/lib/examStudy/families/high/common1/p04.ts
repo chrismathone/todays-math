@@ -1,7 +1,7 @@
 /** HC10104 곱셈공식의 변형 */
 import {
   E,
-  coef,
+  divide,
   eq,
   int,
   need,
@@ -123,38 +123,47 @@ export const p04: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "cube-gap-from-gap-and-product",
+      key: "volume-gap-of-two-cubes",
       format: "단답형",
       difficulty: "기본",
-      title: "차와 곱으로 구하는 세제곱의 차",
-      ability: "calculation",
-      plan: "세제곱의 차를 차와 곱의 식으로 고쳐 값을 대입한다.",
-      why: "변형식에 두 값을 대입하면 되는 직접 적용이다.",
+      title: "직사각형의 두 변으로 만든 정육면체의 부피의 차",
+      ability: "understanding",
+      plan: "두 변의 차와 넓이를 차와 곱으로 읽고 세제곱의 차를 구한다.",
+      why: "길이의 조건을 두 문자의 차와 곱으로 옮기면 변형식에 대입하는 것으로 끝난다.",
       concepts: [2],
       pre: [VALUE],
-      prompt: "$x-y=@$, $xy=@$일 때, $x^3-y^3$의 값을 구하시오.",
+      prompt:
+        "가로의 길이가 세로의 길이보다 $@$만큼 길고 넓이가 $@$인 직사각형이 있다. 가로를 한 모서리로 하는 정육면체의 부피에서 세로를 한 모서리로 하는 정육면체의 부피를 뺀 값을 구하시오.",
       args: [
         [2, 5],
-        [4, -3],
-        [-3, 2],
-        [5, -4],
-        [1, 6],
+        [3, 10],
+        [4, 3],
+        [2, 15],
+        [5, 2],
       ],
       make(d, m) {
         const r = d ** 3 + 3 * m * d;
         return {
-          branch: bySign(m),
+          branch: isSquare(d * d + 4 * m)
+            ? "두 변의 길이가 자연수"
+            : "두 변의 길이가 무리수",
           slots: [d, m],
           answer: `$${r}$`,
           steps: [
-            `$(x-y)^3=x^3-y^3-3xy(x-y)$이므로 $x^3-y^3=(x-y)^3+3xy(x-y)$이다.`,
-            `값을 대입하면 $x^3-y^3=${wrap(d)}^3+3\\times ${wrap(m)}\\times ${wrap(d)}=${d ** 3}${sgn(3 * m * d)}=${r}$이다.`,
+            `가로의 길이를 $x$, 세로의 길이를 $y$라 하면 $x-y=${d}$, $xy=${m}$이고, 구하는 값은 $x^3-y^3$이다.`,
+            `$(x-y)^3=x^3-y^3-3xy(x-y)$이므로 $x^3-y^3=(x-y)^3+3xy(x-y)=${d}^3+3\\times ${m}\\times ${d}=${r}$이다.`,
           ],
         };
       },
       check([d, m]) {
-        const r = int(d) ** 3 + 3 * int(m) * int(d);
-        return res(r, eq("x^3-y^3", r));
+        const [gap, area] = [int(d), int(m)];
+        need(gap > 0 && area > 0);
+        // 세로 y는 y^2+dy-m=0의 양수인 해이다. 이 식으로 차수를 낮추어 (y+d)^3-y^3의 값을 구한다.
+        const wide = E(`y+${gap}`);
+        const f = plus(times(wide, times(wide, wide)), E("y^3"), -1);
+        const [, rest] = divide(f, E(`y^2+${gap}y-${area}`), "y");
+        const r = int(rest);
+        return res(r, eq("x-y", gap), eq("xy", area), eq("x^3-y^3", r));
       },
     }),
     spec({
@@ -358,78 +367,104 @@ export const p04: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "squares-from-sum-and-cubes",
+      key: "gap-square-from-a-factor-of-cubes",
       format: "객관식",
       difficulty: "응용",
-      title: "합과 세제곱의 합에서 제곱의 합으로",
+      title: "세제곱의 합을 나누어 찾는 합과 곱",
       ability: "reasoning",
-      plan: "세제곱의 합의 변형식에서 곱을 구한 뒤 제곱의 합을 구한다.",
-      why: "주어지지 않은 곱을 먼저 찾고 다른 변형식에 이어 써야 한다.",
+      plan: "세제곱의 합이 주어진 식과 합의 곱임을 써서 합을 구하고, 다시 곱을 찾는다.",
+      why: "합도 곱도 주어지지 않아 두 식의 관계에서 합을 먼저 찾고 다른 변형식으로 이어야 한다.",
       concepts: [1, 2],
       pre: [SQUARE_CHANGE, "m2-02-01-c3"],
-      prompt: "$x+y=@$, $x^3+y^3=@$일 때, $x^2+y^2$의 값은?",
+      prompt:
+        "두 실수 $x$, $y$에 대하여 $x^3+y^3=@$, $x^2-xy+y^2=@$일 때, $(x-y)^2$의 값은?",
       args: [
-        [4, 28],
-        [2, 26],
-        [5, 80],
-        [3, 63],
-        [-4, -40],
+        [28, 7],
+        [-26, 13],
+        [35, 7],
+        [45, 15],
+        [-40, 10],
       ],
-      make(s, C) {
-        const m = (s ** 3 - C) / (3 * s);
-        const r = s * s - 2 * m;
+      make(c, t) {
+        const s = c / t;
+        const m = (s * s - t) / 3;
+        const r = s * s - 4 * m;
         return {
           branch: bySign(m),
-          slots: [s, C],
+          slots: [c, t],
           answer: `$${r}$`,
           steps: [
-            `$x^3+y^3=(x+y)^3-3xy(x+y)$에 값을 대입하면 $${C}=${s ** 3}${sgn(-3 * s)}xy$이므로 $xy=${m}$이다.`,
-            `따라서 $x^2+y^2=(x+y)^2-2xy=${wrap(s)}^2-2\\times ${wrap(m)}=${r}$이다.`,
+            `$x^3+y^3=(x+y)(x^2-xy+y^2)$이므로 $${c}=${t}(x+y)$에서 $x+y=${s}$이다.`,
+            `$x^2-xy+y^2=(x+y)^2-3xy$이므로 $${t}=${s * s}-3xy$에서 $xy=${m}$이다.`,
+            `따라서 $(x-y)^2=(x+y)^2-4xy=${s * s}-4\\times ${wrap(m)}=${r}$이다.`,
           ],
           wrong: [
-            [s * s + 2 * m, "곱의 두 배를 빼지 않고 더했다."],
-            [s * s - 4 * m, "차의 제곱을 구했다."],
-            [s * s - m, "곱을 한 번만 뺐다."],
-            [s * s, "곱을 빼는 것을 빠뜨렸다."],
+            [t + m, "제곱의 합을 구했다."],
+            [s * s + 4 * m, "곱의 네 배를 빼지 않고 더했다."],
+            [t - 2 * m, "$x^2-xy+y^2$에서 곱을 한 번 더 뺐다."],
+            [t, "$x^2-xy+y^2$을 차의 제곱으로 보았다."],
             ...near(r, "곱을 구할 때 나눗셈을 잘못했다."),
           ],
         };
       },
-      check([s, C]) {
-        const [a, c] = [int(s), int(C)];
-        const m = (a ** 3 - c) / (3 * a);
-        need(Number.isInteger(m));
-        return res(a * a - 2 * m, eq("xy", m));
+      check([c, t]) {
+        const [cubes, form] = [int(c), int(t)];
+        // 정수인 합과 곱을 모두 넣어 두 조건에 맞는 것을 찾는다.
+        const hits = range(-20, 20).flatMap((s) =>
+          range(-60, 60)
+            .filter(
+              (m) =>
+                s * s - 3 * m === form &&
+                s ** 3 - 3 * m * s === cubes &&
+                s * s >= 4 * m,
+            )
+            .map((m) => [s, m]),
+        );
+        const [s, m] = only(hits);
+        return res(s * s - 4 * m, eq("x+y", s), eq("xy", m));
       },
     }),
     spec({
-      key: "reciprocal-gap-from-equation",
+      key: "cubes-of-two-fractions-with-fixed-product",
       format: "단답형",
       difficulty: "응용",
-      title: "이차방정식에서 얻는 역수와의 차",
+      title: "곱이 일정한 두 분수의 세제곱의 차",
       ability: "understanding",
-      plan: "방정식의 양변을 미지수로 나누어 역수와의 차를 만든다.",
-      why: "근을 구하지 않고 나눌 수 있는 까닭을 밝혀 식을 바꾸어야 한다.",
+      plan: "두 분수의 곱이 문자에 관계없이 일정함을 찾고 세제곱의 차를 차와 곱으로 나타낸다.",
+      why: "두 분수의 곱이 1인 경우와 아닌 경우가 있어 역수의 공식을 그대로 쓰지 못하고 곱의 값을 스스로 찾아야 한다.",
       concepts: [2, 3],
       pre: ["m2-02-01-c3", VALUE],
-      prompt: "$x^2@x-1=0$일 때, $x^3-\\dfrac{1}{x^3}$의 값을 구하시오.",
-      args: [[-2], [3], [-4], [1], [-5]],
-      make(c) {
-        const k = -c;
-        const r = k ** 3 + 3 * k;
+      prompt:
+        "$\\dfrac{x}{@}-\\dfrac{@}{x}=@$일 때, $\\dfrac{x^3}{@}-\\dfrac{@}{x^3}$의 값을 구하시오.",
+      args: [
+        [2, 4, 3],
+        [2, 6, -2],
+        [3, 3, 2],
+        [3, 6, -4],
+        [2, 10, 1],
+      ],
+      make(a, b, k) {
+        const m = b / a;
+        const r = k ** 3 + 3 * m * k;
+        const [u, v] = [`\\dfrac{x}{${a}}`, `\\dfrac{${b}}{x}`];
         return {
-          branch: k > 0 ? "차가 양수" : "차가 음수",
-          slots: [sgn(c)],
+          branch: m === 1 ? "두 분수의 곱이 1" : "두 분수의 곱이 1이 아님",
+          slots: [a, b, k, a ** 3, b ** 3],
           answer: `$${r}$`,
           steps: [
-            `$x=0$을 대입하면 등식이 성립하지 않으므로 $x\\ne 0$이다. 양변을 $x$로 나누면 $x${sgn(c)}-\\dfrac{1}{x}=0$, 곧 $x-\\dfrac{1}{x}=${k}$이다.`,
-            `$x\\times \\dfrac{1}{x}=1$이므로 $x^3-\\dfrac{1}{x^3}=\\left(x-\\dfrac{1}{x}\\right)^3+3\\left(x-\\dfrac{1}{x}\\right)=${wrap(k)}^3+3\\times ${wrap(k)}=${r}$이다.`,
+            `$\\dfrac{x^3}{${a ** 3}}$과 $\\dfrac{${b ** 3}}{x^3}$은 각각 $${u}$와 $${v}$의 세제곱이고, 두 분수의 곱은 $${u}\\times ${v}=\\dfrac{${b}}{${a}}=${m}$으로 $x$의 값에 관계없이 일정하다.`,
+            `따라서 $\\left(${u}\\right)^3-\\left(${v}\\right)^3=\\left(${u}-${v}\\right)^3+3\\times ${m}\\times \\left(${u}-${v}\\right)=${wrap(k)}^3+3\\times ${m}\\times ${wrap(k)}=${r}$이다.`,
           ],
         };
       },
-      check([c]) {
-        const k = -int(coef(E(`x^2${c}x-1`), "x", 1));
-        return res(k ** 3 + 3 * k, eq("x-\\dfrac{1}{x}", k));
+      check([a, b, k, c, d]) {
+        const [p, q, gap] = [int(a), int(b), int(k)];
+        need(int(c) === p ** 3 && int(d) === q ** 3 && q % p === 0);
+        // t=x/a로 놓으면 b/x=(b/a)/t=t-k이다. t^2=kt+b/a로 차수를 낮추어 t^3-(t-k)^3의 값을 구한다.
+        const y = E(`t-(${gap})`);
+        const f = plus(E("t^3"), times(y, times(y, y)), -1);
+        const [, rest] = divide(f, E(`t^2-(${gap})t-${q / p}`), "t");
+        return res(int(rest), eq(`\\dfrac{${q}}{${p}}`, q / p));
       },
     }),
     spec({

@@ -35,7 +35,6 @@ import {
 } from "@/contracts/textbookQuickCreate.contract";
 import { launchExportBrowser } from "@/lib/export/pdfServer";
 import { familyIdOf } from "@/lib/generator/familyKey";
-import { LIVE_HIGH_ENGINE_ENTRIES } from "@/lib/problem/engineProvenance";
 import type { TextbookActor } from "@/lib/textbook/access";
 import {
   mergeTextbookPdfs,
@@ -226,7 +225,7 @@ describe("승인 뒤", () => {
     expect(stocked).toHaveLength(25);
     expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(849);
     expect(new Set(stocked.map((u) => u.id))).toEqual(
-      new Set(LIVE_HIGH_ENGINE_ENTRIES.map((e) => e.unitId)),
+      new Set(manifest.rows.map((r) => r.unitId)),
     );
     for (const u of units.filter((x) => x.problemCount === 0))
       expect(u.families).toEqual({ basic: 0, standard: 0, challenge: 0 });

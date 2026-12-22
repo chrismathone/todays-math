@@ -24,6 +24,21 @@
  * 검수 항목을 남기면 된다. 이제 넷이 `solutionForDisplay` 하나를 지난다.
  */
 
+/** 서술형 풀이 뒤에 이어 적힌 채점 기준표(`serializeNativeSolution`)의 머리 — 여기부터 글 끝까지가 표다. */
+const RUBRIC_TAIL = /\n\s*채점 기준 \(총 \d+점\)[ \t]*(?:\n[\s\S]*)?$/;
+
+/**
+ * 해설지에 실을 풀이 — 뒤에 이어 적힌 채점 기준표를 뺀다(원장님 2026-12-22 «엄청난 길이의 풀이»).
+ * 데이터는 그대로다 — 채점 기준은 문제은행의 풀이와 서술형 채점표 쪽(`DescriptiveRubricPage`)에서 본다.
+ */
+export function solutionWithoutRubric(text: string): string;
+export function solutionWithoutRubric(
+  text: string | null | undefined,
+): string | null | undefined;
+export function solutionWithoutRubric(text: string | null | undefined) {
+  return text ? text.replace(RUBRIC_TAIL, "").trimEnd() : text;
+}
+
 const MARKER = /^(?:[⑴⑵⑶⑷⑸⑹⑺⑻∴]|따라서\s|그러므로\s)/;
 
 /**

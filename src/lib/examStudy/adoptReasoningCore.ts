@@ -21,6 +21,7 @@ import { deadBackslashHits } from "@/lib/problem/latexIntegrity";
 import { classifyFormat } from "@/lib/problem/provenance";
 import { unsafeSvgReason } from "@/lib/textbook/snapshotFromProblem";
 
+import { bankSolution } from "./briefSolution";
 import { verifyDraft } from "./evidence";
 import { loadReasoningCollections } from "./families/reasoning/collections";
 import { conceptsOfStrategy } from "./families/reasoning/concepts";
@@ -175,10 +176,16 @@ function prepareItem(
   )
     throw new Error("문항 검산에 실패했습니다.");
   checkFigure(item, family);
+  // A different seed, selection, manifest or wording must not open a new
+  // slot for the same givens. Any changed material conflicts on readback.
+  const externalId = `reasoning:${sha256([family.id, parameters])}`;
   const text = {
     content: item.content,
     answer: item.answer,
-    solution: serializeNativeSolution(item.solution, item.rubric),
+    solution: serializeNativeSolution(
+      bankSolution(externalId, item.solution),
+      item.rubric,
+    ),
   };
   if (
     !bankText.safeParse(text).success ||
@@ -214,9 +221,7 @@ function prepareItem(
   return {
     unit,
     metadata,
-    // A different seed, selection, manifest or wording must not open a new
-    // slot for the same givens. Any changed material conflicts on readback.
-    externalId: `reasoning:${sha256([family.id, parameters])}`,
+    externalId,
     ...fields,
     difficulty: item.difficulty,
     figureSvg: item.figureSvg,

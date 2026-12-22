@@ -13,6 +13,7 @@ import {
   isReasoningRecipe,
   prepareReasoningAdoption,
 } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { contentDigest, logicalKey, sha256 } from "@/lib/examStudy/identity";
@@ -148,7 +149,10 @@ describe("등록된 추론형을 손실 없이 보관", () => {
         expect(row.actualFormatDigest).toBe(actualFormatDigest(row));
         expect(row.figureSvg).toBe(item.figureSvg);
         expect(row.solution).toBe(
-          serializeNativeSolution(item.solution, item.rubric!),
+          serializeNativeSolution(
+            bankSolution(row.externalId, item.solution),
+            item.rubric!,
+          ),
         );
         expect(row.solution).toContain(
           `채점 기준 (총 ${item.rubric!.totalPoints}점)`,

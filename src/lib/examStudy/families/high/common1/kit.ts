@@ -1,4 +1,5 @@
 /** 공통수학1 저작 파일이 함께 쓰는 작은 도구 */
+import type { P } from "../mp";
 import type { Slot, Wrong } from "../spec";
 
 /** 저작한 오답이 서로 겹칠 때 채우는 이웃한 값. 까닭은 그 유형의 실제 계산 실수로 적는다. */
@@ -21,6 +22,25 @@ export const place = (
   ...first.slice(count),
   ...second.slice(4 - count),
 ];
+/** 수로 된 오답을 정답보다 작은 것과 큰 것으로 나누고, 작은 것을 under개 먼저 쓴다. */
+export function split(
+  v: number,
+  slips: readonly (readonly [number, string])[],
+  under: number,
+): Wrong[] {
+  const all = [
+    ...slips,
+    ...[1, -1, 2, -2, 3, -3, 4, -4].map(
+      (e) => [v + e, slips[slips.length - 1][1]] as const,
+    ),
+  ];
+  const once = all.filter(([w], i) => all.findIndex(([u]) => u === w) === i);
+  return place(
+    once.filter(([w]) => w < v),
+    once.filter(([w]) => w > v),
+    under,
+  );
+}
 /** `<보기>` 셋 가운데 옳은 것을 고르는 문항의 답과 오답 */
 export function boxed(
   ok: readonly boolean[],
@@ -41,6 +61,11 @@ export function boxed(
 }
 export const list = (values: readonly Slot[], sep = ", ") =>
   values.map((v) => `$${v}$`).join(sep);
+/** 앞에 부호를 붙여 이어 쓰는 식 */
+export const tail = (f: P) => (f.tex.startsWith("-") ? f.tex : `+${f.tex}`);
+/** 풀이 갈래의 이름: 어떤 값의 부호 */
+export const sign = (v: number, name: string) =>
+  v > 0 ? `${name}이 양수` : `${name}이 음수`;
 /** 순서쌍 */
 export const pt = (...v: readonly Slot[]) => `(${v.join(", ")})`;
 export const pick = <T>(ok: boolean, a: T, b: T) => (ok ? a : b);

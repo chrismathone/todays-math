@@ -11,10 +11,29 @@ import {
 import type { Manifest } from "../../../scripts/qa/high-gap-audit/adoption/manifest";
 import { countFamilies, familyIdOf } from "@/lib/generator/familyKey";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
-import { LIVE_HIGH_ENGINE_ENTRIES } from "@/lib/problem/engineProvenance";
+import {
+  engineProvenanceWith,
+  LIVE_HIGH_ENGINE_ENTRIES as ALL_LIVE,
+} from "@/lib/problem/engineProvenance";
+import highItemEntries from "@/lib/problem/highItemEntries.json";
+import {
+  buildItemEntries,
+  EMPTY_ENTRIES,
+  ITEM_ENTRIES_PATH,
+  readItemManifest,
+  render,
+} from "../../../scripts/qa/high-items/adoption/entries";
 
 const json = readManifestJson();
 const manifest = JSON.parse(json) as Manifest;
+const itemIds = new Set(
+  (highItemEntries.groups as { externalIds: string[] }[]).flatMap(
+    (g) => g.externalIds,
+  ),
+);
+const LIVE_HIGH_ENGINE_ENTRIES = ALL_LIVE.filter(
+  (e) => !itemIds.has(e.externalId),
+);
 
 it("저장된 목록은 명부에서 다시 만든 것과 글자까지 같다", () => {
   expect(readFileSync(ENTRIES_PATH, "utf8")).toBe(
@@ -73,4 +92,23 @@ it("옛 판과 고친 판은 한 유형으로 센다 — 원 키 78개가 48유�
       );
   expect(families.size).toBeGreaterThan(300);
   expect([...families.values()].filter((f) => f.size > 1)).toEqual([]);
+});
+
+it("새 원작의 목록은 비어 있거나 채택 명부에서 만든 1,950행 그대로다", () => {
+  const made = buildItemEntries(readItemManifest());
+  expect([render(EMPTY_ENTRIES), render(made)]).toContain(
+    readFileSync(ITEM_ENTRIES_PATH, "utf8"),
+  );
+  expect(made.source.rows).toBe(1950);
+  expect(made.groups).toHaveLength(390);
+  // 회복한 행과 외부 ID도 유형 키도 겹치지 않는다.
+  const old = new Set(
+    LIVE_HIGH_ENGINE_ENTRIES.flatMap((e) => [e.externalId, e.familyKey]),
+  );
+  expect(
+    made.groups
+      .flatMap((g) => [g.familyKey, ...g.externalIds])
+      .filter((k) => old.has(k)),
+  ).toEqual([]);
+  expect(() => engineProvenanceWith(ALL_LIVE)).not.toThrow();
 });

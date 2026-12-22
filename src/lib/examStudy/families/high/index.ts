@@ -8,6 +8,14 @@ import { p02 } from "./common1/p02";
 import { p03 } from "./common1/p03";
 import { p04 } from "./common1/p04";
 import { p05 } from "./common1/p05";
+import { p06 } from "./common1/p06";
+import { p07 } from "./common1/p07";
+import { p08 } from "./common1/p08";
+import { p09 } from "./common1/p09";
+import { p10 } from "./common1/p10";
+import { p11 } from "./common1/p11";
+import { p12 } from "./common1/p12";
+import { p13 } from "./common1/p13";
 import { equationLessons } from "./common1/equations";
 import { createHighItemFamily, type HighItemFamily } from "./family";
 import type { HighLessonSpecs } from "./spec";
@@ -18,6 +26,14 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   p03,
   p04,
   p05,
+  p06,
+  p07,
+  p08,
+  p09,
+  p10,
+  p11,
+  p12,
+  p13,
   ...equationLessons,
 ];
 

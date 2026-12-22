@@ -128,8 +128,74 @@ export function solve(
 /** 문자 x의 항등식이 되도록 계수를 모두 뽑는다. */
 export const identity = (a: Sum, letter = "x") =>
   Array.from({ length: degree(a, letter) + 1 }, (_, e) => coef(a, letter, e));
+/** 여러 문자의 항등식이 되도록 모든 항의 계수를 뽑는다. */
+export const cells = (a: Sum, letters: readonly string[]): Sum[] =>
+  letters.reduce<Sum[]>((list, l) => list.flatMap((s) => identity(s, l)), [a]);
+/** 하나뿐인 정수해 */
+export const ints = (rows: readonly Sum[], letters: readonly string[]) =>
+  solve(rows, letters).map((v) => int(rat(v)));
 export const range = (a: number, b: number) =>
   Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+/** 문자에 정수를 대입한 정수값 */
+export const at = (s: Sum, letter: string, v: number) => int(put(s, letter, v));
+/** 양의 약수 */
+export const divisors = (v: number) =>
+  range(1, Math.abs(v)).filter((d) => v % d === 0);
+/** 정수 계수인 한 문자의 식을 답의 글로 쓴다. */
+export const show = (s: Sum, letter = "x") =>
+  `$${
+    identity(s, letter)
+      .map((c, e) => `(${int(c)})${e ? `${letter}^${e}` : ""}`)
+      .join("+") || "0"
+  }$`;
+/** 높은 차수부터의 계수로 만든 식 */
+export const poly = (cs: readonly number[], letter = "x"): Sum =>
+  cs.reduce(
+    (s, c, i) => plus(s, scale(power(parse(letter), cs.length - 1 - i), c)),
+    n(0),
+  );
+/** 인쇄된 일차식이 0이 되는 x의 정수값 */
+export const root = (text: string) => ints([parse(text)], ["x"])[0];
+/** 주어진 수들에서만 0이 되고 최고차항의 계수가 1인 식 */
+export const zeros = (rs: readonly number[]) =>
+  product(n(1), ...rs.map((r) => poly([1, -r])));
+/** 세제곱하면 이 수가 되는 정수 */
+export const cubeRoot = (v: number) =>
+  only(range(-60, 60).filter((k) => k ** 3 === v));
+/** 제곱하면 이 수가 되는 0 이상의 정수. 없으면 undefined */
+export const squareRoot = (v: number) => {
+  const r = v < 0 ? NaN : Math.round(Math.sqrt(v));
+  return r * r === v ? r : undefined;
+};
+/** 서로 다른 소인수 */
+export function primes(v: number): number[] {
+  const out: number[] = [];
+  let rest = Math.abs(v);
+  for (let p = 2; p * p <= rest; p++)
+    if (rest % p === 0) {
+      out.push(p);
+      while (rest % p === 0) rest /= p;
+    }
+  return rest > 1 ? [...out, rest] : out;
+}
+export const isPrime = (v: number) => v > 1 && primes(v)[0] === v;
+/**
+ * 최고차항의 계수가 1인 정수 계수의 사차식을 두 이차식의 곱으로 쓰는 모든 방법.
+ * 상수항의 약수와 일차항의 계수를 모두 넣어 본다. 상수항이 0인 식은 다루지 않는다.
+ */
+export function quadPairs(f: Sum): [Sum, Sum][] {
+  const [e, d, c, b, a] = [0, 1, 2, 3, 4].map((k) => int(coef(f, "x", k)));
+  if (a !== 1 || e === 0 || degree(f) !== 4) throw Error("다루지 않는 사차식");
+  const out: [Sum, Sum][] = [];
+  for (const m of divisors(e).flatMap((v) => [v, -v]))
+    for (const p of range(-60, 60)) {
+      const [w, r] = [e / m, b - p];
+      if (m > w || (m === w && p > r)) continue;
+      if (m + w + p * r === c && p * w + r * m === d)
+        out.push([poly([1, p, m]), poly([1, r, w])]);
+    }
+  return out;
+}
 export const only = <T>(list: readonly T[]): T => {
   if (list.length !== 1) throw Error(`하나가 아니라 ${list.length}개입니다.`);
   return list[0];

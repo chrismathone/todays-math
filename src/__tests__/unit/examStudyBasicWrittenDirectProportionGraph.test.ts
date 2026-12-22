@@ -9,6 +9,7 @@ import type {
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { m1BasicDirectProportionGraph } from "@/lib/examStudy/families/reasoning/m1BasicDirectProportionGraph";
 import type { loadStudyCatalog } from "@/lib/examStudy/runtime";
@@ -341,7 +342,10 @@ describe("J10404 basic written direct proportion graphs", () => {
         difficulty,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
         figureSvg: null,
       });
     }
