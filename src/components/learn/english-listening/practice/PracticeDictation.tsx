@@ -16,9 +16,15 @@
  *  - 한 사건에 여러 글자(붙여넣기 · 자판 추천어 · 음성 입력 · 조합 확정)가 와도 한 글자씩 친 것과 같다(검토 F6).
  *  - 영문 밖 글자(한글 자판)는 칸에 남기지 않고 알림 한 줄(검토 F9 — 문구는 원장님께 묻는 중).
  *  - 입력 칸은 하나다 — 문장이 바뀌면 자리만 옮긴다(폰 자판이 내려갔다 올라오지 않게 · 검토 S8).
+ *  - 수정안(`run.revised`)은 [다시 재생] · [넘기기] 단추와 Space · Enter 가 없다(원장님 2026-12-22) — 문장이 끝나면
+ *    `REPEAT_GAP_MS` 쉬고 같은 문장을 다시 튼다. 맞히면 곧장 다음 문장 · 넘기기는 없다. 소리를 못 틀면 되풀이를 멈추고
+ *    그때만 [다시 재생] 하나.
+ *  - 수정안은 한/영 키를 안 눌러도 된다 — 한글 자판으로 치면 조합이 끝나기를 기다리지 않고 한 타마다 같은 자리의 영문 키로
+ *    판정한다(원장님 2026-12-22 «ㅁㄱㄱㅑㅍㄷㅇ 라고 쳐도 arrived» — 화면이 컴퓨터의 한/영 상태를 바꿀 수는 없다).
  * 빈칸 · 답은 서버가 준 지면(`run.dictation.sheet`) 그대로다 — 화면이 빈칸을 고르지 않는다.
  */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { realClock, type PracticeClock } from "./clock";
 import { sendFailure, type PracticeSource } from "./source";
 import type { SegmentPlayer } from "./segmentPlayer";
 import type {
@@ -42,6 +48,8 @@ const isForeign = (ch: string) => !/\s/.test(ch) && !TYPABLE.test(ch);
 /** 원장님 문구(검토 F9 · 2026-12-11) */
 export const KEYBOARD_NOTICE = "영문 자판으로 바꿔 주세요.";
 const DICTATION_FAILED = "받아쓰기를 보내지 못했습니다.";
+/** 수정안 — 문장 끝에서 다시 틀 때까지 쉬는 틈(원장님 2026-12-22 «1~2초») */
+export const REPEAT_GAP_MS = 1500;
 
 /** 지금 문장의 자리 — 빈칸 · 빈칸마다 맞게 친 글자 수 · 그 칸의 빨간 글자 */
 interface Cursor {
@@ -224,6 +232,7 @@ export function PracticeDictation({
   alert,
   onAudioFail,
   onFailed,
+  clock = realClock,
 }: {
   header: React.ReactNode;
   run: PracticeRunView;
@@ -235,12 +244,16 @@ export function PracticeDictation({
   onAudioFail?: (reason: unknown) => void;
   /** 끝내 못 보냈다 — 흐름의 알림 줄(+ [다시 보내기]) · null 은 걷기 */
   onFailed?: (failed: { line: string; again?: () => void } | null) => void;
+  /** 수정안의 되풀이 틈 — 시험은 손으로 미는 시계를 넣는다 */
+  clock?: PracticeClock;
 }) {
   const dictation = run.dictation!;
   const sheet = dictation.sheet;
   const advanced = dictation.form === "advanced";
   // 수정안은 한글 자판으로 쳐도 같은 자리의 영문 키로 받는다(원장님 2026-12-14) — 안내 줄 없이
   const convertHangul = run.revised === true;
+  // 수정안은 맞힐 때까지 지금 문장을 되풀이한다 — 단추 · Space · Enter 없이(원장님 2026-12-22)
+  const repeat = run.revised === true;
   const scored = sheet.filter((x) => x.answers.length > 0).map((x) => x.index);
   const side = sideOf(sheet.map((x) => x.speaker));
   const named = showSpeakers(sheet.map((x) => x.speaker));
@@ -257,6 +270,8 @@ export function PracticeDictation({
   const [foreign, setForeign] = useState(false);
   // 자판이 낱말을 조합하는 중(compositionstart ~ compositionend — 2차 F2-2)
   const composing = useRef(false);
+  // 수정안 — 칸에 든 글을 영문 키로 푼 것 가운데 이미 판정한 몫(조합 중에도 한 타마다 판정하려고)
+  const fed = useRef("");
   const [armed, setArmed] = useState(false);
   const [sent, setSent] = useState<Submission[]>([]);
   const sentRef = useRef<Submission[]>([]);
@@ -269,9 +284,18 @@ export function PracticeDictation({
   const inputId = useId();
   const chatRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
+  // 수정안 — 다시 틀기를 기다리는 틈(걷는 손) · 소리를 못 틀어 되풀이가 멈췄나
+  const gap = useRef<(() => void) | null>(null);
+  const [halted, setHalted] = useState(false);
+  const stopGap = () => {
+    gap.current?.();
+    gap.current = null;
+  };
 
   const play = useCallback(
-    (index: number) => {
+    function again(index: number) {
+      gap.current?.();
+      gap.current = null;
       const time = run.sentenceTimes.find((t) => t.index === index);
       if (!time) return;
       player
@@ -280,17 +304,39 @@ export function PracticeDictation({
           time.startMs,
           time.endMs,
         )
-        .done.catch((reason: unknown) => onAudioFail?.(reason));
+        .done.then(
+          (finished) => {
+            // 끝까지 들었고 아직 그 문장이면 쉬었다 다시 — 맞혀서 다음 문장으로 가면 이 재생은 멈춤(false)으로 온다
+            if (!repeat || !finished) return;
+            if (curRef.current !== index || submitting.current) return;
+            gap.current = clock.after(REPEAT_GAP_MS, () => {
+              gap.current = null;
+              if (curRef.current === index && !submitting.current) again(index);
+            });
+          },
+          (reason: unknown) => {
+            if (repeat) setHalted(true);
+            onAudioFail?.(reason);
+          },
+        );
     },
     [
+      clock,
       onAudioFail,
       player,
+      repeat,
       run.audio.assetId,
       run.sentenceTimes,
       run.setId,
       source,
     ],
   );
+
+  // 화면을 떠나면 기다리던 다시 틀기도 걷는다
+  useEffect(() => {
+    const waiting = gap;
+    return () => waiting.current?.();
+  }, []);
 
   // 문장이 지금이 되면 그 문장을 튼다 · 하나뿐인 입력 칸을 그 말풍선 자리로 옮기고 초점(폰 자판이 그대로 남는다)
   useEffect(() => {
@@ -349,6 +395,8 @@ export function PracticeDictation({
       setCursor(START);
       setArmed(false);
       setForeign(false);
+      setHalted(false);
+      stopGap();
       const next = scored.find((i) => i > entry.index);
       curRef.current = next ?? null;
       if (next === undefined) {
@@ -400,19 +448,46 @@ export function PracticeDictation({
       setCursor({ ...cursorRef.current, wrong: null });
     } else if (event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
-      if (!event.repeat && cur !== null) play(cur);
+      // 수정안은 저절로 되풀이한다 — Space 로 다시 틀지 않는다
+      if (!repeat && !event.repeat && cur !== null) play(cur);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (event.repeat) return;
+      // 수정안은 넘기기가 없다 — 맞혀야 다음 문장
+      if (repeat || event.repeat) return;
       if (armed) skip();
       else setArmed(true);
     }
+  }
+
+  /**
+   * 수정안 — 칸에 든 글을 영문 키로 풀어 앞서 판정한 몫 뒤만 판정한다. 한글 조합은 키를 칠 때마다 키 줄이 뒤로 늘기만
+   * 한다(딛 → 디디 · ㄱ → ㄳ 도 «e l e» → «e l e l» · «r» → «r t»). 조합 중 지움으로 줄면 빨간 글자를 걷는다.
+   */
+  function feed(value: string) {
+    const keys = hangulToKeys(value);
+    const before = fed.current;
+    let same = 0;
+    while (
+      same < keys.length &&
+      same < before.length &&
+      keys[same] === before[same]
+    )
+      same++;
+    fed.current = keys;
+    if (keys.length > same) letters(keys.slice(same));
+    else if (keys.length < before.length)
+      setCursor({ ...cursorRef.current, wrong: null });
   }
 
   /** 칸에 든 글자를 판정하고 칸을 비운다 */
   function take(box: HTMLInputElement) {
     const text = box.value;
     box.value = "";
+    if (convertHangul) {
+      feed(text);
+      fed.current = "";
+      return;
+    }
     letters(text);
   }
 
@@ -423,8 +498,9 @@ export function PracticeDictation({
       composing.current ||
       (event.nativeEvent as InputEvent).isComposing === true
     ) {
-      if (!convertHangul && Array.from(event.target.value).some(isForeign))
-        setForeign(true);
+      // 수정안 — 한글 조합도 확정을 기다리지 않고 한 타마다(칸은 조합이 끝날 때 비운다)
+      if (convertHangul) feed(event.target.value);
+      else if (Array.from(event.target.value).some(isForeign)) setForeign(true);
       return;
     }
     // 폰 자판은 keydown 이 «Unidentified» 라 글자는 여기서 받는다 · 칸은 늘 비워 둔다
@@ -542,24 +618,44 @@ export function PracticeDictation({
                       한 번 더 누르면 넘깁니다
                     </p>
                   ) : null}
-                  <div className={s.bact}>
-                    <button
-                      type="button"
-                      className={`${s.btn} ${s.sm} ${s.line}`}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => play(x.index)}
-                    >
-                      다시 재생{kbd("Space")}
-                    </button>
-                    <button
-                      type="button"
-                      className={`${s.btn} ${s.sm} ${armed ? s.armed : ""}`}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={skip}
-                    >
-                      넘기기{kbd("Enter")}
-                    </button>
-                  </div>
+                  {repeat ? (
+                    // 수정안 — 단추 없이 되풀이 · 소리를 못 틀어 멈췄을 때만 다시 틀 단추
+                    halted ? (
+                      <div className={s.bact}>
+                        <button
+                          type="button"
+                          className={`${s.btn} ${s.sm} ${s.line}`}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => {
+                            player.unlock();
+                            setHalted(false);
+                            play(x.index);
+                          }}
+                        >
+                          다시 재생
+                        </button>
+                      </div>
+                    ) : null
+                  ) : (
+                    <div className={s.bact}>
+                      <button
+                        type="button"
+                        className={`${s.btn} ${s.sm} ${s.line}`}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => play(x.index)}
+                      >
+                        다시 재생{kbd("Space")}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${s.btn} ${s.sm} ${armed ? s.armed : ""}`}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={skip}
+                      >
+                        넘기기{kbd("Enter")}
+                      </button>
+                    </div>
+                  )}
                 </>
               ) : null}
             </div>
@@ -573,13 +669,17 @@ export function PracticeDictation({
         </p>
       ) : null}
       <p className={s.keys} aria-hidden="true">
-        <span>
-          <kbd>Space</kbd>다시 재생
-        </span>
-        <span>
-          <kbd>Enter</kbd>
-          {armed ? "넘기기 · 두 번" : "넘기기"}
-        </span>
+        {repeat ? null : (
+          <>
+            <span>
+              <kbd>Space</kbd>다시 재생
+            </span>
+            <span>
+              <kbd>Enter</kbd>
+              {armed ? "넘기기 · 두 번" : "넘기기"}
+            </span>
+          </>
+        )}
         <span>맞는 글자만 들어갑니다</span>
       </p>
     </>

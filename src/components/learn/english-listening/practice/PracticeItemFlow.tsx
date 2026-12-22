@@ -859,6 +859,7 @@ export function PracticeItemFlow({
         alert={alert}
         onAudioFail={sentenceTrouble}
         onFailed={setFailed}
+        clock={clock}
       />
     );
   } else if (run.phase === "done" && run.result?.dictation) {

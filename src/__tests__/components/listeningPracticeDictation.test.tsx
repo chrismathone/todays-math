@@ -70,6 +70,29 @@ async function toDictation(form: "기본형" | "심화형" = "기본형") {
   return { audio, clock, net };
 }
 
+/** 수정안(원장님 2026-12-14) — 듣는 동안 고른 답이 틀리면 곧장 받아쓰기(기본형) */
+async function toRevisedDictation() {
+  const clock = testClock();
+  const audio = fakePlayer(clock);
+  const net = flaky(practiceSource(clock));
+  render(
+    <ListeningPracticeApp
+      source={net.source}
+      player={audio.player}
+      clock={clock.clock}
+      revised
+    />,
+  );
+  const row = await screen.findByRole("listitem", { name: "2026 봄" });
+  fireEvent.click(within(row).getByRole("button", { name: "열기" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "시작" }));
+  await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
+  fireEvent.click(await screen.findByRole("radio", { name: /숙제하기/ }));
+  await screen.findByText("받아쓰기 · 기본형");
+  return { audio, clock, net };
+}
+
 const input = () => screen.getByLabelText("받아쓰기 입력");
 const type = (text: string) => {
   for (const ch of text) fireEvent.change(input(), { target: { value: ch } });
@@ -205,6 +228,110 @@ describe("받아쓰기", () => {
     fireEvent.keyDown(input(), { key: " " });
     expect(audio.plays.length).toBe(plays + 1);
     expect(audio.last()).toMatchObject({ startMs: 2000, endMs: 4000 });
+  });
+
+  it("수정안 — [다시 재생] · [넘기기] 단추가 없고 Space · Enter 도 듣지 않는다 · 문장이 끝나면 1.5초 쉬고 같은 문장을 다시(원장님 2026-12-22)", async () => {
+    const { audio, clock } = await toRevisedDictation();
+    const first = () => audio.plays.filter((p) => p.startMs === 0).length;
+    expect(audio.last()).toMatchObject({ startMs: 0, endMs: 2000 });
+    expect(within(current()).queryByRole("button")).toBeNull();
+    expect(document.querySelector("kbd")).toBeNull();
+    // Space 로 다시 틀지 않고 Enter 로 넘기지 않는다
+    const before = audio.plays.length;
+    fireEvent.keyDown(input(), { key: " " });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(audio.plays.length).toBe(before);
+    expect(within(current()).getByText(/· 1 \/ 3$/)).toBeTruthy();
+    expect(
+      within(current()).queryByText("한 번 더 누르면 넘깁니다"),
+    ).toBeNull();
+    // 끝나면 1.5초 쉬고 다시 — 맞히지 않으면 몇 번이고
+    const n = first();
+    await act(async () => audio.last().finish());
+    act(() => clock.tick(1499));
+    expect(first()).toBe(n);
+    act(() => clock.tick(1));
+    expect(first()).toBe(n + 1);
+    expect(audio.last()).toMatchObject({ startMs: 0, endMs: 2000 });
+    await act(async () => audio.last().finish());
+    act(() => clock.tick(1500));
+    expect(first()).toBe(n + 2);
+  });
+
+  it("수정안 — 맞히면 곧장 다음 문장 · 쉬는 틈에 맞혀도 앞 문장을 다시 틀지 않는다", async () => {
+    const { audio, clock } = await toRevisedDictation();
+    const a = answers("basic");
+    const first = () => audio.plays.filter((p) => p.startMs === 0).length;
+    await act(async () => audio.last().finish());
+    const n = first();
+    type(a[0]!.join(""));
+    await waitFor(() =>
+      expect(within(current()).getByText(/· 2 \/ 3$/)).toBeTruthy(),
+    );
+    expect(audio.last()).toMatchObject({ startMs: 2000, endMs: 4000 });
+    act(() => clock.tick(5000));
+    expect(first()).toBe(n);
+    expect(audio.last()).toMatchObject({ startMs: 2000, endMs: 4000 });
+    // 다음 문장도 맞힐 때까지 되풀이
+    await act(async () => audio.last().finish());
+    act(() => clock.tick(1500));
+    expect(audio.plays.filter((p) => p.startMs === 2000)).toHaveLength(2);
+  });
+
+  it("수정안 — 소리를 못 틀면 되풀이를 멈추고 그때만 [다시 재생] 하나 · 누르면 다시 틀고 단추는 걷힌다", async () => {
+    const { audio, clock } = await toRevisedDictation();
+    await act(async () => audio.last().fail("paused"));
+    const again = await within(current()).findByRole("button", {
+      name: "다시 재생",
+    });
+    const before = audio.plays.length;
+    act(() => clock.tick(5000));
+    expect(audio.plays.length).toBe(before);
+    fireEvent.click(again);
+    expect(audio.plays.length).toBe(before + 1);
+    expect(audio.last()).toMatchObject({ startMs: 0, endMs: 2000 });
+    expect(within(current()).queryByRole("button")).toBeNull();
+    await act(async () => audio.last().finish());
+    act(() => clock.tick(1500));
+    expect(audio.plays.length).toBe(before + 2);
+  });
+
+  it("수정안 — 한글 자판으로 쳐도 한 타마다 같은 자리 영문 키로 들어간다 · 마지막 키도 조합 확정을 기다리지 않는다 · 확정 때 다시 세지 않는다(원장님 2026-12-22)", async () => {
+    await toRevisedDictation();
+    expect(answers("basic")[0]).toEqual(["weekend"]);
+    // 두벌식으로 weekend — 앞 낱자가 음절로 묶여도(ㄷ → 다 → 닫 → 다두 → 다둥) 키 줄은 뒤로만 는다
+    const typing = ["ㅈ", "ㅈㄷ", "ㅈㄷㄷ", "ㅈㄷ다", "ㅈㄷ닫", "ㅈㄷ다두"];
+    fireEvent.compositionStart(input());
+    for (const [i, value] of typing.entries()) {
+      fireEvent.change(input(), { target: { value } });
+      expect(cells(current(), "filled")).toBe(i + 1);
+      expect(cells(current(), "bad")).toBe(0);
+    }
+    // 마지막 ㅇ(d) — 조합 중인데도 곧장 다음 문장으로
+    fireEvent.change(input(), { target: { value: "ㅈㄷ다둥" } });
+    await waitFor(() =>
+      expect(within(current()).getByText(/· 2 \/ 3$/)).toBeTruthy(),
+    );
+    // 확정이 와도 앞 문장의 키를 다음 문장에 다시 넣지 않는다
+    fireEvent.compositionEnd(input());
+    expect(cells(current(), "filled")).toBe(0);
+    expect(cells(current(), "bad")).toBe(0);
+  });
+
+  it("수정안 — 한글로 틀린 키는 빨간 영문 글자 · 조합 중 지우면 빨간 글자를 걷는다", async () => {
+    await toRevisedDictation();
+    fireEvent.compositionStart(input());
+    fireEvent.change(input(), { target: { value: "ㅈ" } });
+    fireEvent.change(input(), { target: { value: "자" } });
+    expect(cells(current(), "filled")).toBe(1);
+    expect(current().querySelector("[data-wrong-letter]")?.textContent).toBe(
+      "k",
+    );
+    fireEvent.change(input(), { target: { value: "ㅈ" } });
+    expect(cells(current(), "bad")).toBe(0);
+    fireEvent.change(input(), { target: { value: "ㅈㄷ" } });
+    expect(cells(current(), "filled")).toBe(2);
   });
 
   it("끝 — 점수 · 미달 · 몇 문장 가운데 몇 · 넘긴 문장 번호 · 문장별 보기 · 다음 문항", async () => {
