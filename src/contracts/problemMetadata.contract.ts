@@ -23,6 +23,8 @@ export interface ProblemMetadata {
       id: string;
       role: "target" | "supporting" | "prerequisite";
     }[];
+    /** 공식 성취기준 코드. 고등 원작에만 있고 초3~중3의 저장 꼴은 그대로이다. */
+    achievementStandards?: readonly string[];
     difficultyBasis?: readonly string[];
     requirements?: readonly string[];
     representation?: StudyRepresentation;

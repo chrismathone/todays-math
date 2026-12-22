@@ -8,7 +8,10 @@ import type {
 } from "@/contracts/examStudy.contract";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { problemSchema } from "@/contracts/problem.contract";
-import type { ReasoningAdoptionRequest } from "@/contracts/reasoningAdoption.contract";
+import type {
+  HighReasoningAdoptionRequest,
+  ReasoningAdoptionRequest,
+} from "@/contracts/reasoningAdoption.contract";
 import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
 import { figurelessPointer } from "@/lib/engine/figurelessRow";
 import { labelTexts, stripLabels } from "@/lib/figure/svgLabels";
@@ -21,16 +24,18 @@ import { unsafeSvgReason } from "@/lib/textbook/snapshotFromProblem";
 import { verifyDraft } from "./evidence";
 import { loadReasoningCollections } from "./families/reasoning/collections";
 import { conceptsOfStrategy } from "./families/reasoning/concepts";
+import { highConceptsOfCourse } from "./families/reasoning/high/curriculum";
 import { REASONING_REQUIREMENT_ID } from "./families/reasoning/types";
 import { contentDigest, logicalKey, sha256 } from "./identity";
 import { examStudyItemMetadata } from "./problemMetadata";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 
 type ReasoningIndex = ReadonlyMap<string, ExamStudyFamily>;
+type AdoptionRequest = ReasoningAdoptionRequest | HighReasoningAdoptionRequest;
 
 function matchesRecipe(
   families: ReasoningIndex,
-  recipe: ReasoningAdoptionRequest["recipe"],
+  recipe: AdoptionRequest["recipe"],
 ) {
   return recipe.familyIds.every((id) => {
     const family = families.get(id);
@@ -46,9 +51,11 @@ function matchesRecipe(
 
 function unitOf(family: ExamStudyFamily) {
   const ids = conceptsOfStrategy(family.id);
-  const linked = getConceptBlankCoreGradeBank(family.course).concepts.filter(
-    (term) => ids.includes(term.id),
-  );
+  // 고등은 개념 백지 은행이 없어 고등 차시 조회처의 개념을 쓴다. 나머지 검사는 같다.
+  const concepts: readonly { id: string; section: string }[] =
+    highConceptsOfCourse(family.course) ??
+    getConceptBlankCoreGradeBank(family.course).concepts;
+  const linked = concepts.filter((term) => ids.includes(term.id));
   // All declared core concepts must resolve once, to the same full lesson.
   const [grade, chapter, section, ...extra] =
     linked[0]?.section.split("::") ?? [];
@@ -222,7 +229,7 @@ export type PreparedReasoningItem = ReturnType<typeof prepareItem>;
 /** Only the server's fresh generation can supply bank content. */
 function prepareSelection(
   families: ReasoningIndex,
-  { recipe, expectedDigest, itemIds }: ReasoningAdoptionRequest,
+  { recipe, expectedDigest, itemIds }: AdoptionRequest,
   current: ExamStudyGeneration,
 ): PreparedReasoningItem[] {
   const { questions } = current;
