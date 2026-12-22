@@ -814,3 +814,50 @@ describe("기본 공급자 — Claude Sonnet 5.5 (원장님 2026-11-11 «전부 
     expect(mockCreate).not.toHaveBeenCalled();
   });
 });
+
+describe("개발용 열쇠 스위치 — ENGLISH_DEV_AI=api 를 켠 개발 서버만 운영과 같은 API 길", () => {
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("AUTH_URL", "");
+    vi.stubEnv("NEXTAUTH_URL", "");
+    vi.stubEnv("ENGLISH_AI_VENDOR", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-anthropic-key");
+    mockRun.mockResolvedValue(JSON.stringify(draft));
+  });
+
+  it("켜면 IP 로 연 화면에서도 Claude API 로 만들고 구독 CLI 는 부르지 않는다", async () => {
+    vi.stubEnv("ENGLISH_DEV_AI", "api");
+    const response = await call(body, {
+      url: "http://0.0.0.0:3001",
+      host: "192.0.2.10:3001",
+      origin: "http://192.0.2.10:3001",
+    });
+    expect(response.status).toBe(200);
+    expect(mockRun).toHaveBeenCalledOnce();
+    expect(mockRun.mock.calls[0]![0].vendor).toBe("anthropic");
+    expect(mockCli).not.toHaveBeenCalled();
+  });
+
+  it("켜도 다른 사이트에서 온 요청은 막는다", async () => {
+    vi.stubEnv("ENGLISH_DEV_AI", "api");
+    const response = await call(body, {
+      url: "http://0.0.0.0:3001",
+      host: "192.0.2.10:3001",
+      origin: "http://attacker.example",
+    });
+    expect(response.status).toBe(403);
+    expect(mockRun).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, "", "on", "subscription"])(
+    "값이 %s 이면 전처럼 유료 API 로 가지 않는다",
+    async (value) => {
+      vi.stubEnv("ENGLISH_DEV_AI", value);
+      vi.stubEnv("DEV_AI_MODE", "");
+      const response = await call(body);
+      expect(response.status).toBe(503);
+      expect(mockRun).not.toHaveBeenCalled();
+      expect(mockCreate).not.toHaveBeenCalled();
+    },
+  );
+});

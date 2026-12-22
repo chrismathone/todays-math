@@ -1,6 +1,6 @@
 /**
  * POST /api/english/generate — AI 직접 생성 (D-148 · 25 §3 · §4.3).
- * 개발은 로컬 구독 CLI만, 운영은 `resolveEnglishVendor`의 기존 API 경로를 쓴다.
+ * 개발은 로컬 구독 CLI만, 운영은 `resolveEnglishVendor`의 기존 API 경로를 쓴다(`ENGLISH_DEV_AI=api` 를 켠 개발 서버는 운영과 같다).
  *
  * **저장하지 않는다** — 초안만 돌려주고, 저장은 클라이언트가 `POST /api/english/exams/{id}/sets` 로 한다
  * (변형 미리보기 `api/problems/transform` 과 같은 결: 결과를 보기 전에 쌓이지 않는다).
@@ -44,6 +44,7 @@ import {
 import {
   ENGLISH_DRAFT_REJECTED,
   EnglishDraftRejectedError,
+  englishDevApi,
   englishGenerationModel,
   generateEnglishDraft,
 } from "@/lib/english/generate";
@@ -62,11 +63,13 @@ export const runtime = "nodejs";
 async function handlePost(request: NextRequest) {
   const session = await getSessionUser();
   if (!session) return unauthorizedError();
-  const development = process.env.NODE_ENV === "development";
+  /** 구독 CLI 로만 만드는 개발 서버 */
+  const subscriptionOnly =
+    process.env.NODE_ENV === "development" && !englishDevApi();
   // 개발은 AUTH_URL 대신 실제 loopback Host와 정확히 같은 Origin을 요구한다.
   // Next가 127.0.0.1 URL을 localhost로 정규화하는 경우도 공용 guard가 처리한다.
   if (
-    development
+    subscriptionOnly
       ? rejectDevAiRequest(request) !== null
       : !sameOriginMutation(request)
   )
@@ -110,13 +113,13 @@ async function handlePost(request: NextRequest) {
         );
       });
     }
-    const subscription = development
+    const subscription = subscriptionOnly
       ? await createEnglishSubscriptionTransport(request.signal)
       : undefined;
     const draft = await generateEnglishDraft(parsed.data, grade, {
       transport: subscription?.call,
     });
-    if (development && request.signal.aborted)
+    if (subscriptionOnly && request.signal.aborted)
       return new Response(null, { status: 499 });
     // 200 — 만든 자원이 없다. 저장은 클라이언트가 sets POST 로. 부른 모델 · 프롬프트 판은 «만든 조건»에 실린다
     return jsonOk(englishGenerateResponseSchema, {
@@ -124,7 +127,7 @@ async function handlePost(request: NextRequest) {
       model: subscription?.model ?? englishGenerationModel(),
     });
   } catch (error) {
-    if (development && request.signal.aborted)
+    if (subscriptionOnly && request.signal.aborted)
       return new Response(null, { status: 499 });
     if (error instanceof EnglishBankError) return bankErrorResponse(error);
     if (error instanceof AiCapacityError)
@@ -136,7 +139,7 @@ async function handlePost(request: NextRequest) {
     if (error instanceof AiConfigError)
       return jsonError(
         "AI_GENERATION_FAILED",
-        development
+        subscriptionOnly
           ? "개발용 구독 AI 연결이 설정되지 않았습니다. CLI 설정을 확인해 주세요."
           : "AI 연결이 설정되지 않았습니다.",
         503,
@@ -148,7 +151,7 @@ async function handlePost(request: NextRequest) {
     if (error instanceof AiGenerationError)
       return jsonError(
         "AI_GENERATION_FAILED",
-        development
+        subscriptionOnly
           ? "구독 CLI로 영어 초안을 생성하지 못했습니다. CLI 연결을 확인해 주세요."
           : "AI 지문·문제 생성에 실패했습니다. 다시 시도해 주세요.",
         502,
