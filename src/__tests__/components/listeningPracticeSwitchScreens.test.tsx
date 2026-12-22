@@ -63,6 +63,38 @@ describe("교사 — «듣기평가 연습» 탭", () => {
     ).toBeTruthy();
   });
 
+  it("«학생 화면»의 «선생님»으로 오면(`?listeningArea=practice`) 듣기평가 연습 탭이 열리고 꼬리는 걷힌다", async () => {
+    stubFetch();
+    window.history.replaceState(
+      null,
+      "",
+      "/?listeningArea=practice#english-listening",
+    );
+    render(<ListeningStudio practice />);
+    expect(
+      await screen.findByRole("tablist", { name: "듣기평가 연습" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "듣기평가 연습" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(window.location.search).toBe("");
+    expect(window.location.hash).toBe("#english-listening");
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("스위치가 꺼졌으면 꼬리가 있어도 연습 탭을 열지 않는다", async () => {
+    const fetcher = stubFetch();
+    window.history.replaceState(null, "", "/?listeningArea=practice");
+    render(<ListeningStudio />);
+    await waitFor(() => expect(fetcher).toHaveBeenCalled());
+    expect(screen.queryByRole("tablist", { name: "듣기평가 연습" })).toBeNull();
+    expect(screen.getByRole("button", { name: "듣기 자료" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    window.history.replaceState(null, "", "/");
+  });
+
   it("꺼져 있으면 연습 화면의 탭 줄이 없다", async () => {
     const fetcher = stubFetch();
     render(<ListeningStudio />);

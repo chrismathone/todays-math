@@ -189,6 +189,8 @@ export function englishRouteAllowed(
     )
   )
     return listening && method === "POST";
+  // 듣기평가 연습 — 교사의 «학생 화면»(원장님 2026-12-22). 학생 기록을 적지 않는 미리 보기 · 읽기만 · 영어듣기 메뉴
+  if (path === "/english/listening/practice/student") return listening && read;
   // 듣기평가 연습(D-166) — 이 뿌리 아래는 표 하나(`LISTENING_PRACTICE_TEACHER_RULES`)만 본다 · 영어듣기 메뉴
   if (under(path, LISTENING_PRACTICE_TEACHER_BASE))
     return listening && listeningPracticeTeacherRule(method, path);

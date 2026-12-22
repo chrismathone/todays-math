@@ -345,3 +345,39 @@ describe("역할 게이트 관문", () => {
     expect(new URL(res.headers.get("location") ?? "").search).toBe("");
   });
 });
+
+describe("듣기평가 연습 — 교사의 «학생 화면»(원장님 2026-12-22)", () => {
+  const PATH = "/english/listening/practice/student";
+  const teacher = (over: Record<string, unknown> = {}) => ({
+    user: {
+      id: "u1",
+      approvalStatus: "approved",
+      menus: ["english-listening"],
+      ...over,
+    },
+  });
+
+  it("로그인 안 한 요청은 로그인으로 보낸다(돌아올 곳을 지닌 채)", async () => {
+    session.mockReturnValue(null);
+    for (const method of ["GET", "HEAD"]) {
+      const response = await run(method, PATH);
+      const location = new URL(response.headers.get("location")!);
+      expect(response.status).toBe(307);
+      expect(location.pathname).toBe("/login");
+      expect(location.searchParams.get("callbackUrl")).toBe(PATH);
+    }
+  });
+
+  it("영어듣기 메뉴가 있는 계정의 읽기만 통과 · 메뉴 없음 · 쓰기 · 검수 계정은 되돌린다", async () => {
+    session.mockReturnValue(teacher());
+    expect((await run("GET", PATH)).status).toBe(200);
+    expect((await run("HEAD", PATH)).status).toBe(200);
+    expect((await run("POST", PATH)).status).toBe(307);
+    session.mockReturnValue(teacher({ menus: ["english-bank"] }));
+    expect(
+      new URL((await run("GET", PATH)).headers.get("location")!).pathname,
+    ).toBe("/");
+    session.mockReturnValue(teacher({ role: "reviewer" }));
+    expect((await run("GET", PATH)).status).toBe(307);
+  });
+});
