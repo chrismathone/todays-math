@@ -52,10 +52,14 @@ import {
   FORMAT_TRANSITION_FROM,
   FORMAT_TRANSITION_TO,
   assertTransitionSafe,
+  parseTransitionArgs,
   readTransitionMigration,
   scanTransition,
+  setTransitionLimits,
+  transitionFailure,
   transitionPath,
   transitionStatus,
+  transitionTransactionTimeoutMs,
 } from "../../../scripts/db/apply-bank-format-version-migration";
 import {
   classifyFact,
@@ -504,6 +508,96 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
       await local.close();
     }
   }, 120_000);
+
+  it("takes a bounded statement timeout for --apply only and keeps the earlier limits by default", () => {
+    expect(parseTransitionArgs([])).toEqual({
+      apply: false,
+      report: undefined,
+      statementTimeoutSeconds: 120,
+    });
+    expect(parseTransitionArgs(["--apply"]).statementTimeoutSeconds).toBe(120);
+    expect(transitionTransactionTimeoutMs(120)).toBe(300_000);
+    expect(
+      parseTransitionArgs([
+        "--apply",
+        "--statement-timeout-seconds",
+        "360",
+        "--report",
+        "r.json",
+      ]),
+    ).toEqual({ apply: true, report: "r.json", statementTimeoutSeconds: 360 });
+    expect(transitionTransactionTimeoutMs(360)).toBe(540_000);
+    for (const value of [
+      "0",
+      "119",
+      "901",
+      "3600",
+      "-360",
+      "360.5",
+      "360s",
+      "3e2",
+      " 360",
+      "",
+    ])
+      expect(() =>
+        parseTransitionArgs(["--apply", "--statement-timeout-seconds", value]),
+      ).toThrow("STATEMENT_TIMEOUT_OUT_OF_RANGE");
+    for (const edge of ["120", "900"])
+      expect(
+        parseTransitionArgs(["--apply", "--statement-timeout-seconds", edge])
+          .statementTimeoutSeconds,
+      ).toBe(Number(edge));
+    const flag = "--statement-timeout-seconds";
+    expect(() => parseTransitionArgs(["--apply", flag])).toThrow(
+      "STATEMENT_TIMEOUT_OUT_OF_RANGE",
+    );
+    expect(() =>
+      parseTransitionArgs(["--apply", flag, "360", flag, "600"]),
+    ).toThrow("STATEMENT_TIMEOUT_OUT_OF_RANGE");
+    expect(() => parseTransitionArgs([flag, "360"])).toThrow(
+      "STATEMENT_TIMEOUT_REQUIRES_APPLY",
+    );
+    expect(() => parseTransitionArgs(["--apply", "--force"])).toThrow(
+      "UNKNOWN_ARGUMENT",
+    );
+  });
+
+  it("scopes both limits to the apply transaction", async () => {
+    const limits = async () =>
+      (
+        await pg.query(
+          "SELECT current_setting('lock_timeout') AS lock,current_setting('statement_timeout') AS statement",
+        )
+      ).rows[0];
+    const outside = await limits();
+    for (const end of ["COMMIT", "ROLLBACK"]) {
+      await pg.exec("BEGIN");
+      await setTransitionLimits(client, 360);
+      expect(await limits()).toEqual({ lock: "3s", statement: "6min" });
+      await pg.exec(end);
+      expect(await limits()).toEqual(outside);
+    }
+  });
+
+  it("reports only the SQLSTATE of a failed raw query, never its message", () => {
+    const failure = (code: string, meta?: unknown) =>
+      transitionFailure(
+        Object.assign(new Error("secret row text"), { code, meta }),
+      );
+    expect(
+      failure("P2010", { code: "57014", message: "secret row text" }),
+    ).toBe("P2010 SQLSTATE=57014");
+    expect(failure("P2010", { code: "secret row text" })).toBe("P2010");
+    expect(failure("P2010")).toBe("P2010");
+    expect(failure("P2028", { code: "57014" })).toBe("P2028");
+    expect(transitionFailure(new Error("FORMAT_TRANSITION_FACT_CHANGED"))).toBe(
+      "FORMAT_TRANSITION_FACT_CHANGED",
+    );
+    expect(transitionFailure(new Error("secret row text"))).toBe(
+      "DB_OPERATION_FAILED",
+    );
+    expect(transitionFailure(null)).toBe("DB_OPERATION_FAILED");
+  });
 
   it("chains reviewed classifier transitions from the baked version to the current classifier", () => {
     expect(FORMAT_TRANSITIONS.length).toBeGreaterThan(0);
