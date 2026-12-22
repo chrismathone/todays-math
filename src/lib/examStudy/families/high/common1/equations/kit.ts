@@ -186,6 +186,62 @@ export function quotient(z: Z, w: Z): string {
     zover(top, size(w)),
   );
 }
+/* ── 음수의 제곱근 ─────────────────────────────────────────────────────────── */
+
+/** k√m. m은 제곱인 인수가 없는 자연수이다. */
+export type S = readonly [k: number, m: number];
+export const rt = (v: number | string) => `\\sqrt{${v}}`;
+export function pull(v: number): S {
+  if (!Number.isInteger(v) || v <= 0) throw Error(`근호 안의 수 ${v}`);
+  let [k, m] = [1, v];
+  for (let d = 2; d * d <= m; d++)
+    while (m % (d * d) === 0) [k, m] = [k * d, m / (d * d)];
+  return [k, m];
+}
+/** `2\sqrt{3}`, i를 붙이면 `2\sqrt{3}i` */
+export function surd([k, m]: S, i = false): string {
+  if (!k) return "0";
+  if (m === 1) return i ? cnum(0, k) : `${k}`;
+  return `${k === 1 ? "" : k === -1 ? "-" : k}${rt(m)}${i ? "i" : ""}`;
+}
+/** 근호 안의 음수의 부호만 i로 바꾼 꼴 */
+export const bare = (v: number) =>
+  v > 0 ? rt(v) : v === -1 ? "i" : `${rt(-v)}i`;
+/** `\sqrt{-12}=\sqrt{12}i=2\sqrt{3}i` */
+export const turn = (v: number) => chain(rt(v), bare(v), surd(pull(-v), true));
+
+/* ── 이차방정식의 근 ───────────────────────────────────────────────────────── */
+
+/** (p+k√m i)/d. 허수가 아니면 i를 뺀다. */
+export type Root = {
+  p: number;
+  k: number;
+  m: number;
+  d: number;
+  imaginary: boolean;
+};
+/** 근의 공식으로 구한 근. k가 양수인 쪽을 적는다. */
+export function formula(a: number, b: number, c: number): Root {
+  const D = b * b - 4 * a * c;
+  if (a <= 0 || !D) throw Error("서로 다른 두 근을 갖는 식만 저작합니다.");
+  const [k, m] = pull(Math.abs(D));
+  const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : x);
+  const g = gcd(gcd(Math.abs(b), k), 2 * a);
+  return { p: -b / g || 0, k: k / g, m, d: (2 * a) / g, imaginary: D < 0 };
+}
+/** 근 하나. side가 -1이면 근호 앞의 부호가 반대인 근이다. */
+export function rootText(r: Root, side: 1 | -1 = 1): string {
+  if (!r.imaginary && r.m === 1) return ratio(r.p + side * r.k, r.d);
+  const s = surd([side * r.k, r.m], r.imaginary);
+  const top = r.p ? `${r.p}${s.startsWith("-") ? s : `+${s}`}` : s;
+  return r.d === 1 ? top : `\\dfrac{${top}}{${r.d}}`;
+}
+/** 두 근을 ±로 함께 쓴 꼴 */
+export function bothText(r: Root): string {
+  const top = `${r.p || ""}\\pm ${surd([r.k, r.m], r.imaginary)}`;
+  return r.d === 1 ? top : `\\dfrac{${top}}{${r.d}}`;
+}
+
 /** 답이 복소수인 객관식에서 저작한 오답이 겹칠 때 채우는 값 */
 export const nearz = ([a, b]: Z, why: string): Wrong[] =>
   (

@@ -6,6 +6,7 @@
 import {
   E,
   coef,
+  degree,
   int,
   minus,
   n,
@@ -16,6 +17,7 @@ import {
   rat,
   times,
   val,
+  type Q,
   type Sum,
 } from "../../check";
 
@@ -116,6 +118,63 @@ export function ndiv(a: G, b: G): G {
 }
 export const close = (a: G, b: G) =>
   Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+/* ── 이차방정식 ── 근의 공식을 쓰지 않고 일차항을 없앤 뒤 제곱근을 구하고, 대입하여 확인한다. */
+
+/** 유리수의 제곱근. 음수이면 허수부분이 양수인 쪽이다. */
+export function rootOf(v: Q): Sum {
+  const [top, under] = [Number(v.n), Number(v.d)];
+  if (!top) return n(0);
+  const size = times(E(`\\sqrt{${Math.abs(top * under)}}`), n(1, under));
+  return top < 0 ? times(size, E("i")) : size;
+}
+/** 인쇄된 등식의 좌변에서 우변을 뺀 식 */
+export function gap(text: string): Sum {
+  const sides = text.replace(/\$/g, "").split("=");
+  if (sides.length !== 2) throw Error("등식이 아닙니다.");
+  return minus(E(sides[0]), E(sides[1]));
+}
+export const atRoot = (f: Sum, z: Sum, letter = "x") =>
+  reduce(put(f, letter, z));
+/** 이차식의 최고차항의 계수, (x+h)^2에서의 h, (x+h)^2이 되는 수 */
+export function square(f: Sum, letter = "x") {
+  if (degree(f, letter) !== 2) throw Error("이차식이 아닙니다.");
+  const [c, b, a] = [0, 1, 2].map((e) => val(coef(f, letter, e)));
+  const h = b.div(a.mul(q(2)));
+  return { a, h, v: h.mul(h).add(c.div(a).neg()) };
+}
+/** 이차식의 두 근. 앞의 것이 허수부분이 양수이거나 더 크다. */
+export function quadRoots(f: Sum, letter = "x"): [Sum, Sum] {
+  const { h, v } = square(f, letter);
+  const r = rootOf(v);
+  const two: [Sum, Sum] = [minus(r, rat(h)), minus(rat(h.neg()), r)];
+  if (two.some((z) => atRoot(f, z, letter).size))
+    throw Error("대입한 값이 0이 아닙니다.");
+  return two;
+}
+export const isReal = (z: Sum) => !im(z).size;
+/** 근삿값 */
+export function approx(z: Sum): G {
+  const size = (s: Sum) =>
+    [...s].reduce((t, [k, c]) => {
+      const [r, letters] = k.split("|");
+      if (letters) throw Error("문자가 있는 값");
+      return t + (Number(c.n) / Number(c.d)) * Math.sqrt(Number(r));
+    }, 0);
+  return [size(re(z)), size(im(z))];
+}
+/** 복소수의 값을 답의 글로 쓴다. 분수와 근호가 있어도 된다. */
+export function write(z: Sum): string {
+  const terms = [...reduce(z)].map(([k, c]) => {
+    const [r, letters] = k.split("|");
+    const size = c.n < BigInt(0) ? -c.n : c.n;
+    return `${c.n < BigInt(0) ? "-" : "+"}\\dfrac{${size}}{${c.d}}${r === "1" ? "" : `\\sqrt{${r}}`}${letters}`;
+  });
+  return terms.length ? terms.join("").replace(/^\+/, "") : "0";
+}
+/** 값의 목록인 답 */
+export const writeAll = (list: readonly Sum[]) =>
+  list.map((z) => `$${write(z)}$`).join(", ");
+
 /** 근삿값이 나타내는 정수 */
 export function whole(v: number): number {
   const r = Math.round(v);

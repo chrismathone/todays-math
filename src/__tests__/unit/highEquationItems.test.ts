@@ -16,6 +16,7 @@ import {
   conj,
   div,
   gadd,
+  gap,
   gi,
   gmul,
   gpow,
@@ -23,17 +24,21 @@ import {
   im,
   mul,
   ndiv,
+  quadRoots,
   re,
   rn,
   show,
   whole,
+  write,
 } from "@/lib/examStudy/families/high/common1/equations/check";
 import {
   cnum,
   elim,
+  formula,
   product,
   quotient,
   ratio,
+  rootText,
 } from "@/lib/examStudy/families/high/common1/equations/kit";
 import { p } from "@/lib/examStudy/families/high/mp";
 import {
@@ -96,6 +101,27 @@ describe("복소수의 표기와 검산 도구", () => {
     expect(whole(2.0000000001)).toBe(2);
     expect(() => whole(NaN)).toThrow();
     expect(() => whole(0.5)).toThrow();
+  });
+  it("이차방정식의 두 근을 구해 대입하여 확인하고 저작 쪽 근의 공식과 맞춘다", () => {
+    const [z, w] = quadRoots(E("2x^2-2x+1"));
+    expect(same(z, C("\\dfrac{1+i}{2}"))).toBe(true);
+    expect(same(w, C("\\dfrac{1-i}{2}"))).toBe(true);
+    expect(same(quadRoots(E("x^2-2"))[0], E("\\sqrt{2}"))).toBe(true);
+    expect(() => quadRoots(E("3x-1"))).toThrow();
+    expect(same(C(write(z)), z)).toBe(true);
+    expect(gap("$x^2=3x$").size).toBe(2);
+    for (const [a, b, c] of [
+      [1, -1, 3],
+      [2, 3, -1],
+      [3, 2, 1],
+      [1, -7, 10],
+      [1, 0, 8],
+    ]) {
+      const r = formula(a, b, c);
+      const two = quadRoots(E(`${a}x^2+(${b})x+(${c})`));
+      expect(same(C(rootText(r)), two[0])).toBe(true);
+      expect(same(C(rootText(r, -1)), two[1])).toBe(true);
+    }
   });
   it("정수가 아닌 근이 있으면 근을 빠뜨리지 않고 거절한다", () => {
     expect(bothRoots(E("x^2+x-6"))).toEqual([-3, 2]);

@@ -40,7 +40,23 @@ import {
   whole,
   type G,
 } from "./check";
-import { chain, cnum, nearz, ratio, zadd, zmul, zsub, zt, type Z } from "./kit";
+import {
+  bare,
+  chain,
+  cnum,
+  nearz,
+  pull,
+  ratio,
+  rt,
+  surd,
+  turn,
+  zadd,
+  zmul,
+  zsub,
+  zt,
+  type S,
+  type Z,
+} from "./kit";
 
 const PARTS = "h1-02-01-c3";
 const KINDS = "h1-02-01-c4";
@@ -67,23 +83,7 @@ const LINEAR = "m1-03-06-c5";
 
 /* ── 저작 쪽 표기와 계산: 부호 규칙으로 값을 정한다. ── */
 
-/** k√m. m은 제곱인 인수가 없는 자연수이다. */
-type S = readonly [k: number, m: number];
-const rt = (v: number | string) => `\\sqrt{${v}}`;
 const frac = (a: string, b: string) => `\\dfrac{${a}}{${b}}`;
-function pull(v: number): S {
-  if (!Number.isInteger(v) || v <= 0) throw Error(`근호 안의 수 ${v}`);
-  let [k, m] = [1, v];
-  for (let d = 2; d * d <= m; d++)
-    while (m % (d * d) === 0) [k, m] = [k * d, m / (d * d)];
-  return [k, m];
-}
-/** `2\sqrt{3}`, i를 붙이면 `2\sqrt{3}i` */
-function surd([k, m]: S, i = false): string {
-  if (!k) return "0";
-  if (m === 1) return i ? cnum(0, k) : `${k}`;
-  return `${k === 1 ? "" : k === -1 ? "-" : k}${rt(m)}${i ? "i" : ""}`;
-}
 const by = (c: number, [k, m]: S): S => [c * k, m];
 const plusSign = (text: string) => (text.startsWith("-") ? text : `+${text}`);
 /** 이어서 더하는 식. 음수는 괄호로 묶는다. */
@@ -92,10 +92,6 @@ const sums = (...texts: readonly string[]) =>
 /** 실수부분이 정수이고 허수부분이 k√m인 수 */
 const mix = (a: number, s: S) =>
   !s[0] ? `${a}` : a ? `${a}${plusSign(surd(s, true))}` : surd(s, true);
-/** 근호 안의 음수의 부호만 i로 바꾼 꼴 */
-const bare = (v: number) => (v > 0 ? rt(v) : v === -1 ? "i" : `${rt(-v)}i`);
-/** `\sqrt{-12}=\sqrt{12}i=2\sqrt{3}i` */
-const turn = (v: number) => chain(rt(v), bare(v), surd(pull(-v), true));
 const both = (a: number, b: number) => rt(a) + rt(b);
 /** 두 제곱근의 곱의 과정 */
 function mulText(a: number, b: number): string {
