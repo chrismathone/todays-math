@@ -434,13 +434,14 @@ describe("AI 듣기 음성", () => {
     expect(flaky.said).toHaveLength(7);
 
     const other = await savedSet(["trip"]);
-    const broken = fakeVoice(() => {
-      throw new ListeningVoiceError("거절", 400);
+    // 첫 문장만 거절된다 — 나란히 돌던 쪽이 남은 문장을 계속 사면 안 된다
+    const broken = fakeVoice((_request, call) => {
+      if (call === 1) throw new ListeningVoiceError("거절", 400);
     });
     await expect(speak(other, broken)).rejects.toBeInstanceOf(
       ListeningVoiceError,
     );
-    // 동시에 띄운 둘까지만 — 하나가 실패하면 나머지 문장을 더 사지 않는다
+    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(broken.said.length).toBeLessThanOrEqual(2);
     expect((await read(other.id)).revision).toBe(other.revision);
     expect(await assetCount(other.id)).toBe(0);
