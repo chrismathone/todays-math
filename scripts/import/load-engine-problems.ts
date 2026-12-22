@@ -234,7 +234,7 @@ type Generation = Omit<
   NonNullable<ProblemMetadata["details"]["generation"]>,
   "engine" | "origin"
 >;
-type EngineMetadata = Pick<ProblemMetadata, "typeKey"> & {
+export type EngineMetadata = Pick<ProblemMetadata, "typeKey"> & {
   details: Pick<
     ProblemMetadata["details"],
     "typeLabel" | "conceptLinks" | "difficultyBasis"
@@ -853,7 +853,7 @@ export function buildNativeDescriptiveRows(
 /** 중등에서 객관식을 못 만들어 건너뛴 수 — 계획 보고에 찍는다. */
 let midSkippedMcq = 0;
 
-function numericParameters(facts: Record<string, number> | undefined) {
+export function numericParameters(facts: Record<string, number> | undefined) {
   const entries = Object.entries(facts ?? {}).filter(([, value]) =>
     Number.isFinite(value),
   );
@@ -863,9 +863,9 @@ function numericParameters(facts: Record<string, number> | undefined) {
 // ────────────────────────────── 그림 ──────────────────────────────
 
 /** 한 스펙을 그린 결과 — **뺀 치수 이름을 함께** 들고 온다. */
-type FigureDraw = { svg: string; dropped: readonly string[] };
+export type FigureDraw = { svg: string; dropped: readonly string[] };
 
-function problemMetadata(
+export function problemMetadata(
   row: Row,
   unit: { grade: string; chapter: string; section: string },
   drawing: FigureDraw | null,
