@@ -130,11 +130,6 @@
   border: 0;
   min-width: 0;
 }
-.link {
-  color: var(--e-accent-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .usage li {
   padding: 12px 0;
 }

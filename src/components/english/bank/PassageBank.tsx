@@ -432,7 +432,7 @@ export default function PassageBank({
             </p>
             {open.source.url && (
               <a
-                className={b.link}
+                className={m.textButton}
                 href={open.source.url}
                 target="_blank"
                 rel="noopener noreferrer"
