@@ -5037,6 +5037,25 @@ export const ITEMS: PrintCheckItem[] = [
       "DB 칸 적용 · 배포 뒤, 시험 지점에서 «교재 표지»를 한글 20자 · 영문 16자로 바꾸고 교재를 하나 만들어 본문 · 정답과 해설 · 제본소 표지 펼침을 인쇄한다. " +
       "영문을 비운 교재도 한 권 인쇄한다.",
   },
+  {
+    id: "worksheet-solution-flow-20261222",
+    changedOn: "2026-12-22",
+    title: "시험지 «정답과 해설» — 채점 기준표 빼기 · 긴 풀이 이어 싣기",
+    changed:
+      "서술형 풀이 뒤에 붙어 나오던 채점 기준표를 해설지에 싣지 않는다. 한 단보다 긴 풀이는 글자를 줄이지 않고 문장 사이에서 나눠 다음 단 · 다음 쪽으로 잇는다(번호는 첫 조각에만). " +
+      "해설 문항 사이는 28px 이상 띄운다.",
+    look: "모든 해설의 글자 크기가 같은지, 단 끝에서 글줄이 잘리지 않고 다음 단의 첫 줄로 문장이 이어지는지, 문항 사이가 눈에 띄게 떨어져 있는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/unified/print/solutionFlow.ts",
+      "src/components/unified/print/answerKeyLayout.ts",
+      "src/lib/solutionSteps.ts(solutionWithoutRubric)",
+    ],
+    scale:
+      "시험지 만들기의 수학 정답지 전부 — 채점 기준표가 붙은 풀이 4,390문항",
+    status: "대기",
+    needs: "서술형(심화상) 문항이 든 2단 시험지를 정답과 해설까지 인쇄한다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */
