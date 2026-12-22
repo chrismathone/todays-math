@@ -11,6 +11,7 @@
  *   sets/{setId}                          세트 하나(대본 · 해석 · 정답 · 문항 구간)
  *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청
  *   sets/{setId}/images/{열쇠…}            그림
+ *   own · own/{setId}[/audio/… · /images/…]  직접 만든 듣기 — 만든 선생님과 그 지점 관리자에게만(아니면 404)
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 404.
  */
 import { z } from "zod";
@@ -112,25 +113,33 @@ export async function handlePracticePreviewHttp<Actor = string>(
   const [a, b, c, d, e, ...rest] = path;
   return readOnly(request, deps.enabled, async (media) => {
     const json = (data: unknown) => Response.json(data, { headers: HEADERS });
-    if (a !== "sets") return notFound();
+    const own = a === "own";
+    if (a !== "sets" && !own) return notFound();
     if (b === undefined) {
-      const data = await deps.media.previewSets(actor);
+      const data = await (own
+        ? deps.media.previewOwnSets(actor)
+        : deps.media.previewSets(actor));
       return media.method === "HEAD"
         ? new Response(null, { headers: HEADERS })
         : json(data);
     }
     if (!uuid(b)) return notFound();
     if (c === undefined) {
-      const data = await deps.media.previewSet(actor, id(b));
+      const data = await (own
+        ? deps.media.previewOwnSet(actor, id(b))
+        : deps.media.previewSet(actor, id(b)));
       return media.method === "HEAD"
         ? new Response(null, { headers: HEADERS })
         : json(data);
     }
     if (c === "audio" && uuid(d) && e === undefined)
-      return deps.media.previewAudio(actor, id(b), id(d), media);
+      return own
+        ? deps.media.previewOwnAudio(actor, id(b), id(d), media)
+        : deps.media.previewAudio(actor, id(b), id(d), media);
     if (c === "images" && d !== undefined) {
       const key = imageKey([d, e, ...rest]);
       if (!key) return notFound();
+      if (own) return deps.media.previewOwnImage(actor, id(b), key, media);
       return deps.media.previewImage(actor, id(b), key, {
         ...media,
         ifNoneMatch: request.headers.get("if-none-match"),

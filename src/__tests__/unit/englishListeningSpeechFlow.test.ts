@@ -3,10 +3,7 @@
  * AI 듣기 음성 — 저장까지 끝에서 끝까지. 운영 마이그레이션을 PGlite 에 세우고 운영과 같은 저장 서비스 · 음원 저장소 · 권한으로 돈다.
  * 목소리만 가짜다(유료 API 를 부르지 않는다): 글자 수만큼 길고 화자마다 높이가 다른 소리를 준다.
  */
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { PGlite } from "@electric-sql/pglite";
-import type { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   englishListeningDocumentSchema,
@@ -17,7 +14,6 @@ import {
   LISTENING_AI_RIGHTS,
   LISTENING_SPEECH_MAX_CHARS,
   listeningSpeechResponseSchema,
-  type ListeningScriptItem,
 } from "@/contracts/englishListeningGenerate.contract";
 import type { ListeningSetDetail } from "@/contracts/englishListeningHttp.contract";
 import { msToSamples, pcmFromWav } from "@/lib/english/listening/generate/pcm";
@@ -28,17 +24,18 @@ import {
 } from "@/lib/english/listening/generate/toGroup";
 import {
   ListeningVoiceError,
-  type ListeningSpeechRequest as VoiceRequest,
   type ListeningVoiceVendor,
 } from "@/lib/english/listening/generate/voices/types";
-import { PrismaListeningMediaStore } from "@/lib/english/listening/media/prismaStore";
-import { createListeningMediaService } from "@/lib/english/listening/media/service";
 import {
   ListeningRuntimeError,
   type ListeningActor,
 } from "@/lib/english/listening/runtime/database";
-import { createListeningMediaAccess } from "@/lib/english/listening/runtime/mediaAccess";
-import { createListeningRuntime } from "@/lib/english/listening/runtime/service";
+import {
+  edit,
+  fakeVoice,
+  listeningRuntimePglite,
+  newItem,
+} from "../helpers/listeningRuntimePglite";
 
 vi.mock("server-only", () => ({}));
 
@@ -49,130 +46,10 @@ const OTHER_BRANCH = randomUUID();
 const owner: ListeningActor = { kind: "teacher", userId: OWNER };
 const stranger: ListeningActor = { kind: "teacher", userId: STRANGER };
 
-const pg = new PGlite();
-/** Prisma 의 원시 질의 몫만 PGlite 로 — 한 번에 하나씩 도는 연결이라 거래도 차례대로다. */
-const raw = (
-  query: TemplateStringsArray | Prisma.Sql,
-  values: unknown[],
-): [string, unknown[]] =>
-  "raw" in query
-    ? [query.reduce((sql, part, i) => `${sql}$${i}${part}`), values]
-    : [query.text, query.values];
-const client = {
-  $queryRaw: async (query: TemplateStringsArray, ...values: unknown[]) =>
-    (await pg.query(...raw(query, values))).rows,
-  $executeRaw: async (query: TemplateStringsArray, ...values: unknown[]) =>
-    (await pg.query(...raw(query, values))).affectedRows ?? 0,
-  $executeRawUnsafe: (sql: string) => pg.exec(sql),
-  user: {
-    findUnique: async ({ where: { id } }: { where: { id: string } }) => {
-      const branchId = { [OWNER]: BRANCH, [STRANGER]: OTHER_BRANCH }[id];
-      return branchId
-        ? {
-            id,
-            branchId,
-            branch: {
-              disabledMenus: [],
-              ownerDisabledMenus: [],
-              menuRevision: 1,
-            },
-            disabledMenus: [],
-            approvalStatus: "approved",
-            isAdmin: false,
-            isSuperAdmin: false,
-          }
-        : null;
-    },
-  },
-  class: { findMany: async () => [] },
-};
-let queue: Promise<unknown> = Promise.resolve();
-const db = {
-  ...client,
-  $transaction: (run: (tx: unknown) => Promise<unknown>) => {
-    const next = queue.then(async () => {
-      await pg.exec("BEGIN");
-      try {
-        const value = await run(client);
-        await pg.exec("COMMIT");
-        return value;
-      } catch (cause) {
-        await pg.exec("ROLLBACK");
-        throw cause;
-      }
-    });
-    queue = next.catch(() => {});
-    return next;
-  },
-} as unknown as PrismaClient;
-const runtime = createListeningRuntime(db);
-const media = createListeningMediaService({
-  store: new PrismaListeningMediaStore(db),
-  ...createListeningMediaAccess(db),
-  limits: { chunkBytes: 1024 * 1024, maxTotalBytes: 50 * 1024 * 1024 },
-});
-
-/** 글자마다 60ms 인 소리. 부른 글을 적어 둔다. */
-function fakeVoice(
-  answer?: (request: VoiceRequest, call: number) => unknown,
-): ListeningVoiceVendor & { said: string[] } {
-  const said: string[] = [];
-  const pitch = { M: 110, W: 210, B: 150, G: 250, N: 180 };
-  return {
-    said,
-    id: "elevenlabs",
-    model: "가짜 목소리",
-    voices: { M: "m", W: "w", B: "b", G: "g", N: "n" },
-    wpm: { normal: 200, slow: 165 },
-    concurrency: 2,
-    estimateUsd: () => 0,
-    synthesize: async (request) => {
-      said.push(request.text);
-      const extra = answer?.(request, said.length);
-      const pcm = Int16Array.from(
-        { length: msToSamples(request.text.length * 60) },
-        (_, i) =>
-          6000 * Math.sin((2 * Math.PI * pitch[request.speaker] * i) / 24_000),
-      );
-      return { pcm, usd: 0.001, ...(extra as object) };
-    },
-  };
-}
-const line = (speaker: "M" | "W", text: string) => ({
-  id: randomUUID(),
-  speaker,
-  text,
-  translation: "해석",
-});
-const newItem = (tag: string): ListeningScriptItem => {
-  const lines = [
-    line("M", `Are you ready for the ${tag}?`),
-    line("W", "Almost, but I need a blanket."),
-    line("M", "Can you bring some juice?"),
-    line("W", "Sure, I will buy two bottles."),
-    line("M", "Great, see you at the gate."),
-  ];
-  return {
-    type: "detail",
-    prompt: "대화를 듣고, 여자가 가져올 물건을 고르시오.",
-    lines,
-    choices: ["담요", "주스", "빵", "카메라", "모자"],
-    answer: 2,
-    explanation: "여자는 주스를 사 오겠다고 했습니다.",
-    evidenceLineIds: [lines[2].id, lines[3].id],
-  };
-};
-const edit = (set: ListeningSetDetail) => ({
-  expectedRevision: set.revision,
-  title: set.document.title,
-  level: set.document.level,
-  examId: set.document.examId,
-  rights: set.document.rights,
-  basis: set.document.provenance.basis,
-  groups: structuredClone(set.document.groups).map(
-    ({ reviews: _reviews, ...group }) => group,
-  ),
-});
+const { pg, runtime, media, setup } = listeningRuntimePglite([
+  { id: OWNER, branchId: BRANCH },
+  { id: STRANGER, branchId: OTHER_BRANCH },
+]);
 /** 화면이 할 일 그대로 — 자료 만들기 → 권리 확인 → 초안의 문항들을 묶음으로 저장 */
 async function savedSet(
   tags = ["picnic"],
@@ -260,18 +137,7 @@ const assetCount = async (id: string) =>
     )
   ).rows.length;
 
-beforeAll(async () => {
-  await pg.exec(
-    'CREATE TABLE "user"(id uuid PRIMARY KEY); CREATE TABLE "class"(id uuid PRIMARY KEY); CREATE TABLE student(id uuid PRIMARY KEY);',
-  );
-  await pg.query('INSERT INTO "user"(id) VALUES ($1),($2)', [OWNER, STRANGER]);
-  await pg.exec(
-    readFileSync(
-      "prisma/migrations/20261003120000_english_listening/migration.sql",
-      "utf8",
-    ),
-  );
-}, 60_000);
+beforeAll(setup, 60_000);
 afterAll(() => pg.close());
 
 describe("AI 듣기 음성", () => {
