@@ -53,7 +53,7 @@ async function main() {
   const all = gradesFromArgs()
     .flatMap(gradeRecords)
     .filter((r) => r.draft && explanationIssue(r.draft.item));
-  let left = all;
+  let left = all.slice(0, Number(argValue("--limit") ?? all.length));
   const parts = (r: BankRecord) => {
     const { evidence, distractorNotes, imageContrast } = r.draft!.item;
     return {
@@ -101,6 +101,14 @@ async function main() {
             flat({ ...got, contrast: old.contrast ? got.contrast : null }) !==
               flat(old)
           ) {
+            if (process.argv.includes("--why"))
+              console.log(
+                r.slot.id,
+                !got
+                  ? `답 없음 ${answer.error?.message.slice(0, 200) ?? ""}`
+                  : (explanationIssue(item!) ??
+                      `낱말이 달라짐\n  ${flat(old)}\n  ${flat({ ...got, contrast: old.contrast ? got.contrast : null })}`),
+              );
             failed.push(r);
             continue;
           }

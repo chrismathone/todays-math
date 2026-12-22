@@ -110,6 +110,20 @@ export interface BankItem {
 }
 
 /** 쓰는 이의 답 → 원고의 문항. 자리 · 번호 · 정답은 배정표가 정한다. */
+/** 존댓말로 맺은 낱말 — «합니다»의 «니다»는 앞 글자에 ㅂ 받침이 있다(«아니다 · 지니다 · 다니다»는 아니다). */
+function politeEnding(text: string): string | null {
+  const END = "(?=[\\s.,!?)]|$)";
+  for (const m of text.matchAll(
+    new RegExp(`[가-힣]*([가-힣])니[다까]${END}`, "g"),
+  ))
+    if ((m[1].charCodeAt(0) - 0xac00) % 28 === 17) return m[0];
+  return (
+    new RegExp(
+      `[가-힣]*(?:[어아해예에워와려져여]요|세요|지요|죠|군요|네요)${END}`,
+    ).exec(text)?.[0] ?? null
+  );
+}
+
 /**
  * 해설의 말투 — 변형과 한 과제에 섞여 나오므로 «한다»로 맺고, 대본의 말은 «»로만 옮긴다(2026-12-22 원장님께 맡은 리드의 결정).
  */
@@ -126,12 +140,9 @@ export function explanationIssue(item: {
   for (const text of texts) {
     // 옮긴 말(«…») 안은 말투를 보지 않는다.
     const own = text.replace(/«[^»]*»/g, "«»");
-    const polite =
-      /[가-힣]*(?:니다|니까|[어아해예에워와려져여]요|세요|지요|죠|군요|네요)(?=[\s.,!?)]|$)/.exec(
-        own,
-      );
+    const polite = politeEnding(own);
     if (polite)
-      return `해설(evidence · notes · contrast)은 «한다»로 맺으세요: «${polite[0]}»`;
+      return `해설(evidence · notes · contrast)은 «한다»로 맺으세요: «${polite}»`;
     if (/[“”‘’"]|(?:^|[\s(])'/.test(own))
       return "해설에서 대본의 말은 «»로만 옮기세요(다른 따옴표를 쓰지 않습니다).";
     const inParens = /\([^)]*[a-z]{2,}[^)]*\)/.exec(own);

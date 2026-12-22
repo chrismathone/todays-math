@@ -431,6 +431,8 @@ describe("문항 검사", () => {
       why("«주세요»라는 부탁이 정답이다. 값은 72달러(6 × 12)이다."),
     ).toBeNull();
     expect(why("다섯이라고 말합니다. 그래서 정답이다.")).toMatch("한다");
+    expect(why("가게 직원이 아니다. 학교에 다니다 그만두었다.")).toBeNull();
+    expect(why("가게 직원이 아닙니다.")).toMatch("한다");
     expect(why("여자가 가자고 해요.")).toMatch("한다");
     expect(why("남자는 “Sure.”라고 말한다.")).toMatch("«»");
     expect(why("남자는 'Sure.'라고 말한다.")).toMatch("«»");
