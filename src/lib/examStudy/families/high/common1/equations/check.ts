@@ -7,11 +7,15 @@ import {
   E,
   coef,
   int,
+  minus,
   n,
   plus,
   put,
+  q,
   range,
+  rat,
   times,
+  val,
   type Sum,
 } from "../../check";
 
@@ -53,3 +57,20 @@ export function bothRoots(f: Sum, letter = "x"): number[] {
 }
 export const prime = (v: number) =>
   v > 1 && range(2, Math.floor(Math.sqrt(v))).every((d) => v % d !== 0);
+
+/* ── 사칙연산 ── */
+export const mul = (a: Sum, b: Sum) => reduce(times(a, b));
+/** 나눗셈. 몫을 미지수로 두지 않고 분모의 두 부분의 제곱의 합으로 나눈다. */
+export function div(a: Sum, b: Sum): Sum {
+  const [c, d] = [re(b), im(b)];
+  const size = val(plus(times(c, c), times(d, d)));
+  const top = times(a, minus(c, times(d, E("i"))));
+  return reduce(times(top, rat(q(1).div(size))));
+}
+/** 답을 글로 견줄 때 쓰는 꼴. 두 부분이 정수인 수만 쓴다. */
+export function show(z: Sum): string {
+  const [a, b] = [int(re(z)), int(im(z))];
+  if (!b) return `${a}`;
+  const i = `${b < 0 ? "-" : a ? "+" : ""}${Math.abs(b) === 1 ? "" : Math.abs(b)}i`;
+  return a ? `${a}${i}` : i;
+}

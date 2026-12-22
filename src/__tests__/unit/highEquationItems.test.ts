@@ -11,12 +11,16 @@ import { equationLessons } from "@/lib/examStudy/families/high/common1/equations
 import {
   C,
   bothRoots,
+  div,
   im,
   re,
+  show,
 } from "@/lib/examStudy/families/high/common1/equations/check";
 import {
   cnum,
   elim,
+  product,
+  quotient,
 } from "@/lib/examStudy/families/high/common1/equations/kit";
 import { p } from "@/lib/examStudy/families/high/mp";
 import {
@@ -45,6 +49,16 @@ describe("복소수의 표기와 검산 도구", () => {
       cnum(0, 0),
       cnum(1, 4),
     ]).toEqual(["3-i", "i", "-2", "0", "1+4i"]);
+  });
+  it("나눗셈의 과정과 검산이 같은 몫을 낸다", () => {
+    expect(show(div(C("8-i"), C("2+i")))).toBe("3-2i");
+    expect(quotient([8, -1], [2, 1])).toBe(
+      "\\dfrac{8-i}{2+i}=\\dfrac{(8-i)(2-i)}{(2+i)(2-i)}=\\dfrac{15-10i}{5}=3-2i",
+    );
+    expect(quotient([6, -4], [0, 2])).toMatch(/=-2-3i$/);
+    expect(quotient([1, 1], [2, -1])).toMatch(/=\\dfrac\{1\+3i\}\{5\}$/);
+    expect(product([2, 1], [3, -2])).toBe("(2+i)(3-2i)=6-4i+3i-2i^2=8-i");
+    expect(() => div(C("1"), C("i^2+1"))).toThrow();
   });
   it("정수가 아닌 근이 있으면 근을 빠뜨리지 않고 거절한다", () => {
     expect(bothRoots(E("x^2+x-6"))).toEqual([-3, 2]);

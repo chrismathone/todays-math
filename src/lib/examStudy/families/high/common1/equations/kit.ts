@@ -1,5 +1,6 @@
 /** 방정식과 부등식 앞부분(HC10201~HC10206) 저작 파일이 함께 쓰는 표기 도구. 검산은 `check.ts`에 따로 둔다. */
 import { P } from "../../mp";
+import type { Wrong } from "../../spec";
 
 /** 정수 a, b의 복소수 a+bi를 지면에 쓰는 꼴로 적는다. */
 export function cnum(a: number, b: number): string {
@@ -103,3 +104,92 @@ export function elim(f: P, g: P, u = "x", v = "y"): string {
       : `$${K === -1 ? "-" : K}${keep}=${M}$이므로 $${keep}=${value[keep]}$이고`;
   return `${how} ${got}, 이를 앞의 식에 대입하면 $${out}=${value[out]}$`;
 }
+
+/* ── 복소수의 사칙연산 ─────────────────────────────────────────────────────── */
+
+/** 두 부분이 정수인 복소수 */
+export type Z = readonly [re: number, im: number];
+export const zadd = (z: Z, w: Z): Z => [z[0] + w[0], z[1] + w[1]];
+export const zsub = (z: Z, w: Z): Z => [z[0] - w[0], z[1] - w[1]];
+export const zmul = (z: Z, w: Z): Z => [
+  z[0] * w[0] - z[1] * w[1],
+  z[0] * w[1] + z[1] * w[0],
+];
+/** 허수부분의 부호만 바꾼 수 */
+export const flip = (z: Z): Z => [z[0], z[1] === 0 ? 0 : -z[1]];
+export const size = (z: Z) => z[0] * z[0] + z[1] * z[1];
+export const zt = (z: Z) => cnum(z[0], z[1]);
+const mixed = (z: Z) => !!z[0] && !!z[1];
+/** 곱에 쓸 때의 꼴. 항이 둘이거나 음수이면 괄호로 묶는다. */
+export const zp = (z: Z) =>
+  mixed(z) || z[0] < 0 || z[1] < 0 ? `(${zt(z)})` : zt(z);
+/** z를 정수 d로 나눈 수. 나누어떨어지지 않으면 분수로 쓴다. */
+export function zover(z: Z, d: number): string {
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  const g =
+    gcd(gcd(Math.abs(z[0]), Math.abs(z[1])), Math.abs(d)) * Math.sign(d);
+  const [a, b, e] = [z[0] / g || 0, z[1] / g || 0, d / g];
+  return e === 1 ? cnum(a, b) : `\\dfrac{${cnum(a, b)}}{${e}}`;
+}
+const chain = (...parts: readonly string[]) =>
+  parts.filter((v, i) => v !== parts[i - 1]).join("=");
+/** 분배법칙으로 전개한 네 항. i²은 아직 바꾸지 않는다. */
+export function expand([a, b]: Z, [c, d]: Z): string {
+  const terms = [
+    [a * c, ""],
+    [a * d, "i"],
+    [b * c, "i"],
+    [b * d, "i^2"],
+  ] as const;
+  return terms
+    .filter(([v]) => v)
+    .map(([v, l], k) => {
+      const m = Math.abs(v);
+      return `${v < 0 ? "-" : k ? "+" : ""}${m === 1 && l ? "" : m}${l}`;
+    })
+    .join("");
+}
+export function times(z: Z, w: Z): string {
+  if (!mixed(z) && !mixed(w)) return `${zp(z)}\\times ${zp(w)}`;
+  return mixed(w) || !mixed(z) ? zp(z) + zp(w) : zp(w) + zp(z);
+}
+/** `(2+i)(3-2i)=6-4i+3i-2i^2=8-i` */
+export const product = (z: Z, w: Z) =>
+  chain(times(z, w), expand(z, w), zt(zmul(z, w)));
+/** 분모를 실수로 고쳐 나누는 과정 */
+export function quotient(z: Z, w: Z): string {
+  const head = `\\dfrac{${zt(z)}}{${zt(w)}}`;
+  if (!w[1]) return chain(head, zover(z, w[0]));
+  if (!w[0]) {
+    const top = zmul(z, [0, 1]);
+    const up = mixed(z) ? `(${zt(z)})i` : `${zp(z)}\\times i`;
+    return chain(
+      head,
+      `\\dfrac{${up}}{${w[1]}i^2}`,
+      `\\dfrac{${zt(top)}}{${-w[1]}}`,
+      zover(top, -w[1]),
+    );
+  }
+  const c = flip(w);
+  const top = zmul(z, c);
+  const up = mixed(z) ? times(z, c) : `${zt(z)}(${zt(c)})`;
+  return chain(
+    head,
+    `\\dfrac{${up}}{${times(w, c)}}`,
+    `\\dfrac{${zt(top)}}{${size(w)}}`,
+    zover(top, size(w)),
+  );
+}
+/** 답이 복소수인 객관식에서 저작한 오답이 겹칠 때 채우는 값 */
+export const nearz = ([a, b]: Z, why: string): Wrong[] =>
+  (
+    [
+      [a, -b],
+      [-a, b],
+      [b, a],
+      [a + 1, b],
+      [a, b + 1],
+      [a - 1, b],
+      [a, b - 1],
+    ] as const
+  ).map((z) => [cnum(z[0] || 0, z[1] || 0), why]);
