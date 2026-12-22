@@ -1,0 +1,3611 @@
+{
+  "runs": [
+    {
+      "label": "middle-choose-20261222",
+      "at": "2026-12-22T12:35:00.802Z",
+      "count": 600
+    }
+  ],
+  "rows": [
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v0|객관식",
+      "problemId": "e5ff75b5-e3a7-4584-ba53-d1be5e059886",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v1|객관식",
+      "problemId": "a9bbfeb1-c033-4ec4-af42-b404b0a14393",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v2|객관식",
+      "problemId": "e6d44205-f240-49e8-995c-ed361722aff7",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v3|객관식",
+      "problemId": "9873ed8c-c714-45fb-ac73-639e5d1e81bf",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v4|객관식",
+      "problemId": "6a8e1bed-6a4c-463b-9469-3c73e8ec130b",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v5|객관식",
+      "problemId": "2846c881-b2ff-470b-adf3-3eaa34787397",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v6|객관식",
+      "problemId": "67ba813d-f2e0-4969-88da-c0a24f8939ef",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v7|객관식",
+      "problemId": "0eb29ab7-672e-4fa4-9d05-d04ff9323e6f",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v8|객관식",
+      "problemId": "c928c773-03d9-4279-99f5-2b8c8f4af069",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-002|s20261222|v9|객관식",
+      "problemId": "f7990ab3-befc-4fb3-b00c-4ed4f12afda9",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-002 곱셈 · 나눗셈 기호의 생략이 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v0|객관식",
+      "problemId": "5a83136b-5a56-4c29-9938-555426d7dee3",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v1|객관식",
+      "problemId": "0299f1c9-300d-45d9-b778-427c24ad206e",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v2|객관식",
+      "problemId": "107c13d7-e748-47a9-b4c3-4aa352d74d8e",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v3|객관식",
+      "problemId": "d6ee8c01-a036-4b82-afae-a8a5c5ada460",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v4|객관식",
+      "problemId": "85143b10-0589-4d68-9744-53de29acf941",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v5|객관식",
+      "problemId": "dd0f82d4-ecf0-4123-8459-813579922c6b",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v6|객관식",
+      "problemId": "dbd410cb-13bb-4a96-b3c7-4dda3f2e96d8",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v7|객관식",
+      "problemId": "ac9b3dbe-5efb-433f-b082-3df2cfb1067a",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v8|객관식",
+      "problemId": "58b3ab2b-e617-481c-a6e4-76aafc775b82",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-017|s20261222|v9|객관식",
+      "problemId": "3c4b0f32-38a6-4eb7-bcea-06e96f5e5594",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-017 문자를 사용한 식으로 옳지 않은 것",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v0|객관식",
+      "problemId": "91bf98a1-832e-440b-9f0e-cb60f8c783eb",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v1|객관식",
+      "problemId": "75a10fd6-c15f-44db-b7c2-6b8b9e98ddf3",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v2|객관식",
+      "problemId": "7b95dd0d-ea8a-496f-879d-a6a3e4bb599b",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v3|객관식",
+      "problemId": "5218a1af-1954-4bff-932e-0d064d14a561",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v4|객관식",
+      "problemId": "b23e02cc-bc7e-44c6-b9a2-2f52b98d5606",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v5|객관식",
+      "problemId": "241f5c64-cb16-41e9-93c4-7f318fd7cc43",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v6|객관식",
+      "problemId": "5f5bb304-8772-4f37-bd61-bbe67c6de3ff",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v7|객관식",
+      "problemId": "79fe683b-a9dd-4bda-95a7-2e0f21576611",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v8|객관식",
+      "problemId": "03fa8441-5d17-4b28-9a26-1a2b3690f377",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-022|s20261222|v9|객관식",
+      "problemId": "7e96b1d2-3618-442f-8c5e-990937923360",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-022 기호의 생략이 옳은 것 보기에서 고르기",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v0|객관식",
+      "problemId": "8b5f676c-ab1e-463e-a013-34ed6fad4f7c",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v1|객관식",
+      "problemId": "55224779-9629-4f47-90fe-c0620c461a85",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v2|객관식",
+      "problemId": "09d275e4-ecc3-4514-a788-f51e47c9b398",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v3|객관식",
+      "problemId": "9319b4b7-7a5d-4d35-9fc4-82b462b5ba5f",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v4|객관식",
+      "problemId": "f58b8d8e-90fd-4d6d-a4fc-232bca59a458",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v5|객관식",
+      "problemId": "9660fb15-7994-461c-a452-5efa8e8fe769",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v6|객관식",
+      "problemId": "b3e50ff5-9931-42c3-aa9b-1bdff547bcf1",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v7|객관식",
+      "problemId": "2295e159-37a8-4886-84ce-6360c842324c",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v8|객관식",
+      "problemId": "3cb72b26-c64d-4c77-a5f1-39d1c07fd119",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|문자의 사용과 식의 값|M1-026|s20261222|v9|객관식",
+      "problemId": "d279e8f4-92e4-4dcb-b54e-257fab0576b9",
+      "origin": "중등 choose-20261222|문자의 사용과 식의 값|M1-026 덧셈 · 뺄셈이 섞인 식의 기호 생략",
+      "unitKey": "중1 / 문자의 사용과 식의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v0|객관식",
+      "problemId": "dc71ff6a-3dc7-47a0-a5d9-924b2eb4bfa1",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v1|객관식",
+      "problemId": "915a7adb-e62d-46de-acd0-fa9d04cfcbe2",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v2|객관식",
+      "problemId": "c3d780af-6df2-45d5-8252-5dcea493aa6b",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v3|객관식",
+      "problemId": "e475d677-a5e4-40c8-8dd5-e35612c0b3d8",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v4|객관식",
+      "problemId": "03efc3b6-a07b-4766-b4b6-c1499db67d4d",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v5|객관식",
+      "problemId": "21a4a6d1-a53a-4b54-9980-4e8a2f8a1bc5",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v6|객관식",
+      "problemId": "e5c86634-c89f-430c-bcd8-47be09d9b13a",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v7|객관식",
+      "problemId": "aefd160f-1cc2-4edb-85b0-b28903c4784d",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v8|객관식",
+      "problemId": "b5afc510-8e23-40b3-aefc-57bb6295b84f",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-006|s20261222|v9|객관식",
+      "problemId": "9c6b4faa-5ae1-4cd1-9790-4d1626e3318b",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-006 소수와 합성수에 대한 설명 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v0|객관식",
+      "problemId": "071db959-6d3c-4713-95f0-45fe8dabb3c7",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v1|객관식",
+      "problemId": "b1904c69-fd96-4b09-87ef-105b8c177f72",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v2|객관식",
+      "problemId": "c8edfe24-8654-4cca-b61f-7bcfba15c5e4",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v3|객관식",
+      "problemId": "aaa97e99-6fcc-4452-b0d0-dfd559bf069f",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v4|객관식",
+      "problemId": "df31b4f7-2777-416e-a4ab-fdf23ebca23c",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v5|객관식",
+      "problemId": "7387d6fa-fde2-46a0-b8af-21a8b4456582",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v6|객관식",
+      "problemId": "09a059dd-52a0-48e7-9915-ac15663028f4",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v7|객관식",
+      "problemId": "ef3fe37b-8154-4518-ab75-3e6ef561a209",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v8|객관식",
+      "problemId": "13f1704f-7783-45c2-8d2b-b40dfc529170",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소수와 거듭제곱|M1-016|s20261222|v9|객관식",
+      "problemId": "bd630c3a-2fe6-49e9-b783-6732bf2a75a3",
+      "origin": "중등 choose-20261222|소수와 거듭제곱|M1-016 소수와 합성수의 보기 고르기",
+      "unitKey": "중1 / 소수와 거듭제곱"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v0|객관식",
+      "problemId": "ed9e8c3a-0c3f-4de3-b0d8-03460f0a9085",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v1|객관식",
+      "problemId": "42eebafd-d6fb-4694-bdba-d3667ea7f57b",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v2|객관식",
+      "problemId": "33d18b5e-fe0e-4311-afc5-75fbfc5372f5",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v3|객관식",
+      "problemId": "c89264c7-c934-41cf-a660-ecad7eda8a93",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v4|객관식",
+      "problemId": "97739aa6-0e29-4028-9e77-ba8fd9ea138e",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v5|객관식",
+      "problemId": "f1502c6a-b385-4509-981c-95d035286eb4",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v6|객관식",
+      "problemId": "84c36f5f-79fd-41b3-b249-fda5354f715d",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v7|객관식",
+      "problemId": "cdee57c4-2c8b-4b93-be3e-072fdff72d6b",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v8|객관식",
+      "problemId": "2e3666bd-2eb4-461e-9672-83919a2aa5de",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅰ|M1-007|s20261222|v9|객관식",
+      "problemId": "511c029a-c8b0-47a2-8ae4-32c29188c9dd",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅰ|M1-007 다항식의 항 · 계수 · 차수 설명 고르기",
+      "unitKey": "중1 / 일차식의 뜻Ⅰ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v0|객관식",
+      "problemId": "452919d1-6d83-44b0-92b8-ecd6e7fd6e2f",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v1|객관식",
+      "problemId": "331d53f5-ee17-4c84-9d67-112b50bcd3c6",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v2|객관식",
+      "problemId": "9f52f56d-918a-46b5-b961-0bbffda3db37",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v3|객관식",
+      "problemId": "d7e27daa-6980-4242-bcec-2bedde46c1e0",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v4|객관식",
+      "problemId": "9505362b-9a0d-43ea-97bf-98959ec7ea4f",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v5|객관식",
+      "problemId": "9618e9cd-5784-456b-a02e-97d5e7dd740b",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v6|객관식",
+      "problemId": "77a66b82-7786-46a7-9e3f-c1db9ec55f4c",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v7|객관식",
+      "problemId": "168917af-ba86-4690-99ef-ff55ce82441e",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v8|객관식",
+      "problemId": "e464b4c5-6a41-40e1-b8e3-4c2705581cfc",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-009|s20261222|v9|객관식",
+      "problemId": "7a480c4f-74bc-4fe9-bf0f-10ecfdc932ad",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-009 주어진 유리수의 분류 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v0|객관식",
+      "problemId": "b6c88e23-21ed-4ff9-9882-b90b33fdd348",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v1|객관식",
+      "problemId": "48ff0d66-f29c-4d78-8328-c0f6d5ec8ee4",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v2|객관식",
+      "problemId": "6ddb8951-0c79-4a39-8f65-67bb5ec2a5f6",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v3|객관식",
+      "problemId": "d3a38749-0beb-4fcb-8bd5-41e8074c1f28",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v4|객관식",
+      "problemId": "438551b2-8ccd-4c15-a7f4-0c9c201ac9d9",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v5|객관식",
+      "problemId": "0b9d0bc1-2356-4985-8662-a8494a95419a",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v6|객관식",
+      "problemId": "4502357a-4d55-4557-8af3-4c1c30c9f5f6",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v7|객관식",
+      "problemId": "02c08cee-8e65-4f96-b5d9-ef25cfd4efa2",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v8|객관식",
+      "problemId": "f6ce333c-3ec8-4d2c-aaa2-d764cb1f43f1",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-041|s20261222|v9|객관식",
+      "problemId": "7956dbdd-ec0b-45d3-bf9d-80dae12a1ddc",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-041 정수와 유리수에 대한 설명 고르기",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v0|객관식",
+      "problemId": "caa97c72-bd0c-41c7-a585-5ac40f4ed2a0",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v1|객관식",
+      "problemId": "fbdb4b99-0739-4ba5-80a6-2dde7d5cf661",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v2|객관식",
+      "problemId": "8fbf59b5-b43f-4165-8b01-1062094cc480",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v3|객관식",
+      "problemId": "543a9c13-1ecf-4b9a-a491-4d7c99639273",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v4|객관식",
+      "problemId": "80081bd4-6e83-4bb2-9259-3a4fde4d5c62",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v5|객관식",
+      "problemId": "4e75c48c-a29e-4aa2-9569-27c67c1fe0e4",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v6|객관식",
+      "problemId": "9e4f0c7e-c370-41b1-b6be-32960a0ce8a6",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v7|객관식",
+      "problemId": "b7289499-a969-47bb-9be7-af7602e9ef99",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v8|객관식",
+      "problemId": "c3600b41-b2cc-41ee-b120-dfc1ae356131",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정수와 유리수|M1-042|s20261222|v9|객관식",
+      "problemId": "dc082fd2-1770-4d7b-868d-551daa7ec144",
+      "origin": "중등 choose-20261222|정수와 유리수|M1-042 수직선 위의 점이 나타내는 수의 설명",
+      "unitKey": "중1 / 정수와 유리수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v0|객관식",
+      "problemId": "ff886ded-18d9-45af-a118-1ec55bcf5e25",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v1|객관식",
+      "problemId": "a1b04632-c98e-48ce-8e22-f54054e464dc",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v2|객관식",
+      "problemId": "e19f634b-c384-4e9f-a43c-20a8e94b828e",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v3|객관식",
+      "problemId": "04a69d48-7bb5-4b74-926f-a813b97082ed",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v4|객관식",
+      "problemId": "8aee882b-aa13-40f6-8f2a-f97610ce6fe8",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v5|객관식",
+      "problemId": "eead5b44-77b6-4495-b9eb-f4af90791de1",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v6|객관식",
+      "problemId": "533fd358-e5b3-4852-85b3-dd0d101842b7",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v7|객관식",
+      "problemId": "889774b3-f3a5-4176-85f6-17fb0f15528d",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v8|객관식",
+      "problemId": "e33a337e-5aff-4fd4-88a8-f832684c5ac0",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-011A|s20261222|v9|객관식",
+      "problemId": "68908765-935b-4d2d-8430-b2020eb148f7",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-011A 정비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v0|객관식",
+      "problemId": "88a22a4a-9133-43b0-9b9c-75a1e040877d",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v1|객관식",
+      "problemId": "88dd4fae-dc46-438f-bc8c-933ccd7a0328",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v2|객관식",
+      "problemId": "0aefe5cf-af8e-4ac9-8dbf-f526a51afe38",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v3|객관식",
+      "problemId": "24a458af-f64d-4d95-9892-d03d953d29f2",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v4|객관식",
+      "problemId": "ec2f50e2-80d7-4c1c-8c6b-dee59129565c",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v5|객관식",
+      "problemId": "9ba091cf-514f-4268-aaad-a94f5a1b472c",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v6|객관식",
+      "problemId": "7bf5a549-6a5e-4b16-b7b1-f9093bb6fd8e",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v7|객관식",
+      "problemId": "65592c2d-82c3-4879-b531-708b642c1bf0",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v8|객관식",
+      "problemId": "0caa5a99-87e4-4a88-886c-af9b270ea81f",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|정비례 관계 y=ax의 그래프|M1-040|s20261222|v9|객관식",
+      "problemId": "41b0b99c-1e9b-4acc-b3f6-ce378bc6da30",
+      "origin": "중등 choose-20261222|정비례 관계 y=ax의 그래프|M1-040 정비례하는 관계 고르기",
+      "unitKey": "중1 / 정비례 관계 y=ax의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v0|객관식",
+      "problemId": "82e2df87-5262-426a-a35b-1d634f3d7da3",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v1|객관식",
+      "problemId": "5929ab90-c5b0-41b2-b581-ce244ed06085",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v2|객관식",
+      "problemId": "f1789209-3dd2-4f52-a5cf-80675c850f8d",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v3|객관식",
+      "problemId": "27f5d4fa-3556-42e1-98f9-ece8a1e34693",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v4|객관식",
+      "problemId": "b023a411-2858-4af5-8771-9f1037b85f76",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v5|객관식",
+      "problemId": "5dfc9262-4e51-4f57-80f7-8dfa736e1735",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v6|객관식",
+      "problemId": "94bd5a06-59c1-4122-a508-f7bf66c40db3",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v7|객관식",
+      "problemId": "e2c8d22f-1db0-4407-8813-f27ee4efdf67",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v8|객관식",
+      "problemId": "78987932-4bbc-4377-89b2-33ebc7bee678",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B|s20261222|v9|객관식",
+      "problemId": "75930952-876f-4d8d-92cf-4f1450fbd1e8",
+      "origin": "중등 choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B 반비례 그래프의 성질 고르기",
+      "unitKey": "중1 / 반비례 관계 y=a/x의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v0|객관식",
+      "problemId": "291064dc-aa3c-4974-81a9-90ca3ce643c4",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v1|객관식",
+      "problemId": "697606d6-95f0-49f9-a0d7-4e240ac57020",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v2|객관식",
+      "problemId": "70bf0eaf-f591-4f34-a230-716dc6272ee5",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v3|객관식",
+      "problemId": "9156de1c-880f-4837-8501-fe8a16af53f1",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v4|객관식",
+      "problemId": "fc9d9be3-9cf7-4b61-88e7-c417aadc25f9",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v5|객관식",
+      "problemId": "f75eeceb-9e2d-4763-81f2-f62d5e61a400",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v6|객관식",
+      "problemId": "7559357f-0964-4dde-bfc9-58a91d964583",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v7|객관식",
+      "problemId": "f55475be-bb4a-4f65-9019-22c92ca2298f",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v8|객관식",
+      "problemId": "5105ed15-ae96-49e7-9486-e4bc801056f3",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-013|s20261222|v9|객관식",
+      "problemId": "d4c5341b-85e0-4f32-93f9-fdffe5aeabb7",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-013 계산 결과가 가장 크거나 작은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v0|객관식",
+      "problemId": "6cd5f6f1-c0aa-4b08-a378-f50bb0a2e570",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v1|객관식",
+      "problemId": "71090aaa-5a00-43b6-b90d-7b60c7c983c5",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v2|객관식",
+      "problemId": "3b47e706-a181-4acc-a399-2bcf7c0fb497",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v3|객관식",
+      "problemId": "22d1afc2-49b3-4123-8f96-2b98f0d365e4",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v4|객관식",
+      "problemId": "c008ad75-d048-47f7-9f24-7cc2da9647a6",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v5|객관식",
+      "problemId": "ae821e19-a30c-43a0-ad8c-7a4994909094",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v6|객관식",
+      "problemId": "472da94f-d224-4d7c-b0e4-05bada3acc68",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v7|객관식",
+      "problemId": "3f076807-cc27-40d8-98e6-825f309bbd02",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v8|객관식",
+      "problemId": "ea8127cc-f1f0-4ccc-bbbe-6c9cdb5b4984",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-032|s20261222|v9|객관식",
+      "problemId": "11bcbe5a-d974-4ed4-9451-5755964eb504",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-032 유리수의 혼합 계산이 옳은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v0|객관식",
+      "problemId": "299c760d-eac3-4971-8676-77df16adab44",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v1|객관식",
+      "problemId": "3ed25841-4002-44b6-b32a-1c06b00d809f",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v2|객관식",
+      "problemId": "bc87d507-0bdd-43fe-a95e-d1be173deb40",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v3|객관식",
+      "problemId": "3df8a27a-a7f9-4381-8efa-f694b14d83a8",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v4|객관식",
+      "problemId": "0d5ee343-47b0-49e3-a9cb-b891fd14ac0b",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v5|객관식",
+      "problemId": "27cbfd1b-e061-4798-b4c8-905a06b4eb56",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v6|객관식",
+      "problemId": "933cdc75-f407-4b86-8d79-1aad4934be56",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v7|객관식",
+      "problemId": "1bfb464c-5fe7-4bf5-906c-adc4ada2d967",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v8|객관식",
+      "problemId": "a1309340-1dd8-44b8-b5e7-6f83e382b465",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|유리수의 나눗셈|M1-037|s20261222|v9|객관식",
+      "problemId": "2c7501ac-b99a-4fb5-8f4c-585620b4648e",
+      "origin": "중등 choose-20261222|유리수의 나눗셈|M1-037 유리수의 혼합 계산이 옳지 않은 것",
+      "unitKey": "중1 / 유리수의 나눗셈"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v0|객관식",
+      "problemId": "5e80cbd8-4aa6-49fc-94fa-beeb449658c1",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v1|객관식",
+      "problemId": "4bb96b32-36a6-4946-bf63-b8e206e75c4d",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v2|객관식",
+      "problemId": "07fb21eb-9c95-4065-9cf4-4d525047340c",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v3|객관식",
+      "problemId": "e7b2d029-6bc9-4165-a9c9-112d3088b3cb",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v4|객관식",
+      "problemId": "46244abd-f1f4-4071-9c16-0615213e8676",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v5|객관식",
+      "problemId": "1c80e07c-fdfd-496e-bf28-e3b0f378a11c",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v6|객관식",
+      "problemId": "fb1985c8-8133-43a3-b457-0321f1771f98",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v7|객관식",
+      "problemId": "df06af7b-fb3f-4dd7-960e-8f976aa41605",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v8|객관식",
+      "problemId": "3a6b0fcf-ac3c-404b-b524-d284440f3da3",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-015|s20261222|v9|객관식",
+      "problemId": "cdc4012c-6b0f-4b15-8af8-36365226f68a",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-015 좌표평면에 대한 설명 고르기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v0|객관식",
+      "problemId": "2fa6d829-f470-44ea-a00e-9bc034a23714",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v1|객관식",
+      "problemId": "7932bce7-0ded-48c2-83a6-ed92c043174c",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v2|객관식",
+      "problemId": "85c61648-9cab-4eb9-a51b-01bb9523e11f",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v3|객관식",
+      "problemId": "c98574ba-9044-49ef-ac67-cdcb7b2cc846",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v4|객관식",
+      "problemId": "b334bf1a-c5c6-466c-aac0-b26c7e77b8b1",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v5|객관식",
+      "problemId": "9b3b86c1-908f-4a26-b99c-af961f2762a1",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v6|객관식",
+      "problemId": "3613b12b-19ea-40ff-9983-ba8bebbfe838",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v7|객관식",
+      "problemId": "7a810393-3edc-42d9-9b6e-c393b63d3839",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v8|객관식",
+      "problemId": "147aff0b-6e75-4c03-8626-ee9f3e50a4a5",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순서쌍과 좌표평면(기본)|M1-020|s20261222|v9|객관식",
+      "problemId": "6898ba9f-a499-4413-909e-c9b79abb7e9b",
+      "origin": "중등 choose-20261222|순서쌍과 좌표평면(기본)|M1-020 그림에서 점의 좌표 읽기",
+      "unitKey": "중1 / 순서쌍과 좌표평면(기본)"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v0|객관식",
+      "problemId": "d0f97914-dc4a-48ec-8c97-542bf7286119",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v1|객관식",
+      "problemId": "f4ab6174-0aed-4548-bc7c-1985e09265ef",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v2|객관식",
+      "problemId": "a0286a96-a322-444e-ace9-c4af60f06747",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v3|객관식",
+      "problemId": "31960277-2699-42fb-965b-769b3407411b",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v4|객관식",
+      "problemId": "01f632ba-66d8-4f8f-ab02-7a13092b8a06",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v5|객관식",
+      "problemId": "d2a463e7-d3f7-4d8e-b4d7-5f12991aefed",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v6|객관식",
+      "problemId": "63ea93bc-786b-42e6-b0a6-e026bdd6241a",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v7|객관식",
+      "problemId": "131c43fd-0d8e-4d01-b8e7-9ed9795398ad",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v8|객관식",
+      "problemId": "7860ff7b-c3ce-4847-a46d-39e57dac8827",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|수의 대소관계|M1-025|s20261222|v9|객관식",
+      "problemId": "565e7ea8-c052-4cc7-86fd-eccd44439035",
+      "origin": "중등 choose-20261222|수의 대소관계|M1-025 두 수의 대소 관계가 옳지 않은 것",
+      "unitKey": "중1 / 수의 대소관계"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v0|객관식",
+      "problemId": "73758e52-7174-4a81-9837-1ee3660c25d4",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v1|객관식",
+      "problemId": "a0827fc6-eb20-40e4-9843-b3cde9f661c0",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v2|객관식",
+      "problemId": "45ed4c88-1687-4c0f-85d5-5b1aeead609c",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v3|객관식",
+      "problemId": "5f81d3cd-f8b6-48d5-822d-f23bdb53134d",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v4|객관식",
+      "problemId": "ad934e91-71fe-4dab-b48f-a6e994523a4e",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v5|객관식",
+      "problemId": "d9223c0a-a0d4-4207-9c09-9c48eb9a4e32",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v6|객관식",
+      "problemId": "ed9f824a-fa55-4d8a-9515-0bfdbf388933",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v7|객관식",
+      "problemId": "5b04abe8-5300-45dc-b4b4-f3283ddde446",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v8|객관식",
+      "problemId": "f8729afa-3541-4cc6-b455-e0610798ceea",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|등식의 성질|M1-027|s20261222|v9|객관식",
+      "problemId": "f7c6feef-7b54-4f7f-9754-cb66cadb06a0",
+      "origin": "중등 choose-20261222|등식의 성질|M1-027 등식의 성질을 잘못 쓴 것",
+      "unitKey": "중1 / 등식의 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v0|객관식",
+      "problemId": "e59e905a-3e84-4eff-82c7-eeac0b6105a6",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v1|객관식",
+      "problemId": "2408b2b9-f03e-4159-9f95-3c62bbc44f3b",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v2|객관식",
+      "problemId": "d3eb3246-4357-42ef-89c2-f9328bc5e734",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v3|객관식",
+      "problemId": "d10ee84f-b0a0-494c-ae43-e9110b70f6fe",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v4|객관식",
+      "problemId": "ce8841ae-0ec2-4741-b9ca-8c1055afd95a",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v5|객관식",
+      "problemId": "650eeb69-413c-474c-9a09-e70a144e21ab",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v6|객관식",
+      "problemId": "e17ccf08-ee9d-47b7-8e83-f25bddad9b01",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v7|객관식",
+      "problemId": "c755a349-ee6f-4a14-848e-71fd64fc0bd1",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v8|객관식",
+      "problemId": "d85e2f89-1e8c-410f-be32-0a5e6748af99",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|소인수분해|M1-036|s20261222|v9|객관식",
+      "problemId": "bee02fb5-d55f-4c7d-b20d-c4dd0d108c07",
+      "origin": "중등 choose-20261222|소인수분해|M1-036 소인수분해가 옳지 않은 것",
+      "unitKey": "중1 / 소인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v0|객관식",
+      "problemId": "ea9895bf-2353-4abe-8d5e-d403902539c2",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v1|객관식",
+      "problemId": "7811747c-b35c-485a-b6d8-16f61bee6cee",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v2|객관식",
+      "problemId": "ffcd6ddd-9130-4ea1-8152-558fdded94e8",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v3|객관식",
+      "problemId": "8edb2cd3-27b6-4e61-8ae1-d3fdfa458cbf",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v4|객관식",
+      "problemId": "913f25cf-c00c-4bca-b781-dc45bc88795f",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v5|객관식",
+      "problemId": "7b061da9-0a2a-4db6-92e3-e0646ac18a8f",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v6|객관식",
+      "problemId": "6624a3ec-35f4-4edb-bf73-24fe4e632c5a",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v7|객관식",
+      "problemId": "6dd1b67d-6a01-4ea2-9885-8920d2073109",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v8|객관식",
+      "problemId": "111e6806-f086-4bdc-9c75-785e9c1b2f15",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차식의 뜻Ⅱ|M1-043|s20261222|v9|객관식",
+      "problemId": "a23827e4-62fe-4241-8adf-36aff6d20bee",
+      "origin": "중등 choose-20261222|일차식의 뜻Ⅱ|M1-043 일차식의 계산이 옳은 것",
+      "unitKey": "중1 / 일차식의 뜻Ⅱ"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v0|객관식",
+      "problemId": "358cf6be-f86b-4ef6-85ec-fa573f44a52b",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v1|객관식",
+      "problemId": "2dc1ac19-777c-4ed7-8795-47171fd45555",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v2|객관식",
+      "problemId": "950fe4d4-dedd-4b9b-958f-64eab90e6f54",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v3|객관식",
+      "problemId": "a931e6e1-f64a-4ecd-9a45-cc0a61b50925",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v4|객관식",
+      "problemId": "3b326bef-fd69-4db4-b254-71a5e95a187f",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v5|객관식",
+      "problemId": "05963123-3054-465e-b1fc-db15b4f7d1b5",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v6|객관식",
+      "problemId": "9997e2c7-7540-43f7-a996-7db1cf6821ce",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v7|객관식",
+      "problemId": "842cf768-0f88-4287-9a6a-c019393233f8",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v8|객관식",
+      "problemId": "33d9cebb-fd11-4c0b-8735-cf55458f3690",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차방정식의 풀이|M1-045|s20261222|v9|객관식",
+      "problemId": "c00024ef-dc1e-4d60-8dff-07b011b90eac",
+      "origin": "중등 choose-20261222|일차방정식의 풀이|M1-045 해가 가장 크거나 작은 일차방정식",
+      "unitKey": "중1 / 일차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v0|객관식",
+      "problemId": "ea36b9ac-7c58-459d-abc9-e49b85934a61",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v1|객관식",
+      "problemId": "80d10361-9382-40b2-9ef0-746d888619c3",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v2|객관식",
+      "problemId": "707b04be-4923-41a5-ae55-aad55f37b54d",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v3|객관식",
+      "problemId": "2cc931d9-4415-41bf-8d0b-6967fa377f78",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v4|객관식",
+      "problemId": "5cfa09be-1c1d-4634-a92b-c4b3d3381562",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v5|객관식",
+      "problemId": "85a1a432-9140-46fe-bc8a-d5527a7ce257",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v6|객관식",
+      "problemId": "548995c0-314c-46cf-b814-3b54946457c5",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v7|객관식",
+      "problemId": "9ca2daae-0eca-440b-ac53-b0060cc110a4",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v8|객관식",
+      "problemId": "aea18e75-1faf-4ce9-b7df-a43387b72b55",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-014|s20261222|v9|객관식",
+      "problemId": "d5645d0a-7220-4773-947a-9e93eb5ae64b",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-014 평행사변형이 되는 조건 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v0|객관식",
+      "problemId": "b69c175d-3bfa-46f2-ace4-76438f0be858",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v1|객관식",
+      "problemId": "f7fa5163-6a32-4724-8f9a-f3212ef191c3",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v2|객관식",
+      "problemId": "09dc2c8f-2297-4d7c-b50f-847a7a1820a6",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v3|객관식",
+      "problemId": "ba821bc7-857f-412f-aa3c-78c18b636525",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v4|객관식",
+      "problemId": "001f5c74-0930-474f-b496-d001ddc07ad9",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v5|객관식",
+      "problemId": "72db46d2-0c10-4c0c-8c70-b3ea41f5ad9c",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v6|객관식",
+      "problemId": "24cf2b68-430f-4970-8970-dad3fb524fb2",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v7|객관식",
+      "problemId": "f6812ae2-9581-4213-a9a8-0972d424d654",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v8|객관식",
+      "problemId": "bec0222e-e08a-41b0-a222-a032888ab0c6",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|평행사변형이 되는 조건|M2-016|s20261222|v9|객관식",
+      "problemId": "b9e13584-a761-4fdc-81e5-01a6652e1ebd",
+      "origin": "중등 choose-20261222|평행사변형이 되는 조건|M2-016 평행사변형인 것 보기에서 고르기",
+      "unitKey": "중2 / 평행사변형이 되는 조건"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v0|객관식",
+      "problemId": "cbe83bb7-76d1-41c1-baa0-35fab44aa542",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v1|객관식",
+      "problemId": "c5799c5a-646b-445f-8cbc-84c64ed16055",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v2|객관식",
+      "problemId": "66e90c5e-62cf-40a3-b4fa-e57dd0b2bb3a",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v3|객관식",
+      "problemId": "61216c6b-921c-4285-a9b4-ee7c13a53ae0",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v4|객관식",
+      "problemId": "9039802d-8091-453f-9caf-4264acf80633",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v5|객관식",
+      "problemId": "9d56ccaf-d739-46db-987f-2e27c8edd3a4",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v6|객관식",
+      "problemId": "2596f42c-4a71-4d55-a87e-32ffae3e2fa5",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v7|객관식",
+      "problemId": "c01719cb-67be-4c6b-966a-8b6c8981f1ea",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v8|객관식",
+      "problemId": "46588fd7-6f5d-4d74-b948-cce9d7dd26bb",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-017|s20261222|v9|객관식",
+      "problemId": "b481c729-bf5b-4054-b60d-ecbe4b787c50",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-017 순환소수 하나에 대한 설명 고르기",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v0|객관식",
+      "problemId": "c2321c85-d6ae-4733-b132-b7e903cbb3ea",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v1|객관식",
+      "problemId": "69acc1d9-e613-4b3b-acef-fe1118391979",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v2|객관식",
+      "problemId": "8ba10120-ea54-4dfb-9168-36e7f1ef2f3e",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v3|객관식",
+      "problemId": "c55f969f-9d79-48df-a56e-8edb268fe1fe",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v4|객관식",
+      "problemId": "b844095b-63aa-4f5f-a7a0-967f415c79a3",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v5|객관식",
+      "problemId": "6b19ca3d-f4e5-41a3-8bdb-f6d97aa8fc32",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v6|객관식",
+      "problemId": "268d7333-f4f3-45df-ac39-b33f86190923",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v7|객관식",
+      "problemId": "b73c8342-8f39-4d38-a965-6bc4a32cd234",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v8|객관식",
+      "problemId": "96b5b5fe-23d5-47b2-abb8-ff6545baa135",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|순환소수의 분수 표현|M2-027|s20261222|v9|객관식",
+      "problemId": "541e625c-b138-44be-bb51-f5abd0432193",
+      "origin": "중등 choose-20261222|순환소수의 분수 표현|M2-027 순환소수를 분수로 옳지 않게 나타낸 것",
+      "unitKey": "중2 / 순환소수의 분수 표현"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v0|객관식",
+      "problemId": "180fa24c-de26-48d1-98d2-f203de82c767",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v1|객관식",
+      "problemId": "156927f3-ed8d-4aeb-9d68-308b62633e1b",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v2|객관식",
+      "problemId": "f6c22b6f-a216-455b-8936-445fc5eab629",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v3|객관식",
+      "problemId": "8b2a87d2-509d-41b4-a1fa-9ac4137bfdee",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v4|객관식",
+      "problemId": "bf0b3f99-cbbe-4649-91dd-c48c838f6182",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v5|객관식",
+      "problemId": "76cf07b8-1b47-422d-a21e-6c4486300d32",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v6|객관식",
+      "problemId": "06322683-dcda-4325-a224-4153c390ad69",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v7|객관식",
+      "problemId": "501b8423-266f-451c-b880-144331f81798",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v8|객관식",
+      "problemId": "a771e658-a531-4f19-8658-06e00dd8852f",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|지수법칙|M2-035|s20261222|v9|객관식",
+      "problemId": "d97120c6-8804-4106-b771-5a31f3046c31",
+      "origin": "중등 choose-20261222|지수법칙|M2-035 지수법칙을 이용한 계산이 옳은 것",
+      "unitKey": "중2 / 지수법칙"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v0|객관식",
+      "problemId": "cb58c459-9d7f-415e-8849-63073fd86723",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v1|객관식",
+      "problemId": "5d11c9e4-1cb7-46cf-b2d8-40501719f33c",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v2|객관식",
+      "problemId": "be989e45-52a2-4d6f-b3b1-d92fa1571083",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v3|객관식",
+      "problemId": "f77807b2-aae2-4c31-b877-14d3e56fe162",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v4|객관식",
+      "problemId": "481514a3-faee-4412-9f3f-071f988c692f",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v5|객관식",
+      "problemId": "ed8a31e9-bbb8-41d1-902b-c58b14242833",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v6|객관식",
+      "problemId": "672c6824-a7b7-4a36-a59f-951064ebbe80",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v7|객관식",
+      "problemId": "b990183b-2563-43fd-ae5d-4cc1df695d48",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v8|객관식",
+      "problemId": "3b2504b1-630c-4399-8c47-bcc426bffbaa",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|닮은 도형|M2-038|s20261222|v9|객관식",
+      "problemId": "3e102be0-94da-422b-be43-07228c9ad3ed",
+      "origin": "중등 choose-20261222|닮은 도형|M2-038 닮은 두 사각형에 대한 설명 고르기",
+      "unitKey": "중2 / 닮은 도형"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v0|객관식",
+      "problemId": "0c48770b-38d7-420c-bbf9-c50db5dc7648",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v1|객관식",
+      "problemId": "d854d666-3716-432c-bb1e-93927283788a",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v2|객관식",
+      "problemId": "9e18f6d8-4e46-45ca-a63f-d5bf65efaa20",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v3|객관식",
+      "problemId": "15671ca5-75d3-4fb3-9178-93109b1746e4",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v4|객관식",
+      "problemId": "ad956c1b-054a-4151-a5a0-8d456665f1bc",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v5|객관식",
+      "problemId": "825a90c3-2f7e-4523-8c28-e714ab4d19a2",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v6|객관식",
+      "problemId": "03e5bc59-1971-4e29-af56-53603f451841",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v7|객관식",
+      "problemId": "d2fce692-93bd-4126-a35c-46a5c07abc5a",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v8|객관식",
+      "problemId": "4824d55b-1bd3-4248-b656-f66cbbfca2a3",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 외심|M2-047A|s20261222|v9|객관식",
+      "problemId": "36833976-1e27-473c-b8d0-198dd40e9d12",
+      "origin": "중등 choose-20261222|삼각형의 외심|M2-047A 외심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 외심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v0|객관식",
+      "problemId": "716172d2-7888-48b4-9d5f-8348045e42c6",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v1|객관식",
+      "problemId": "a0421a5f-cfd7-4423-bcf0-ef51bc36a1b5",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v2|객관식",
+      "problemId": "a9449eb7-5e78-467c-b3de-b90f8eb31100",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v3|객관식",
+      "problemId": "377c1d05-75d1-4b53-8b0a-45b1b06c181b",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v4|객관식",
+      "problemId": "5bb41763-0336-40eb-995e-320903ca2f89",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v5|객관식",
+      "problemId": "544e856c-3165-4052-a9bd-4be3d42d2c36",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v6|객관식",
+      "problemId": "57d1f899-7ea0-4bea-8e98-fad354daa890",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v7|객관식",
+      "problemId": "b020013e-66b8-45c9-9ef3-9820421f632c",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v8|객관식",
+      "problemId": "cc658795-075b-4184-99d6-f62e56051da2",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-047B|s20261222|v9|객관식",
+      "problemId": "1af07ef7-bf8f-4de5-9f84-c674c9dd4a20",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-047B 내심 그림에서 옳은 것 보기에서 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v0|객관식",
+      "problemId": "ac389bd1-57ea-4d67-988b-9d63ee672420",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v1|객관식",
+      "problemId": "ae488d69-5606-402e-8915-3d0b2736fb5a",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v2|객관식",
+      "problemId": "f9531dd5-ae4f-4848-87fa-bad04dd923d7",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v3|객관식",
+      "problemId": "96f85f33-bf13-47f1-83ab-1250bfd62ce2",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v4|객관식",
+      "problemId": "1727a9c6-acd7-4170-8116-7f147e75fe41",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v5|객관식",
+      "problemId": "f25e2376-b975-4285-a80c-9d46bc2d8ae2",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v6|객관식",
+      "problemId": "d7152189-080e-491f-a240-9e22ea68dc8a",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v7|객관식",
+      "problemId": "e90f2863-1cae-4f21-9ce2-f1932f33c11c",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v8|객관식",
+      "problemId": "ded71ac3-925c-41dc-b31c-46463faf0a82",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각형의 내심|M2-062|s20261222|v9|객관식",
+      "problemId": "8908da29-8225-4879-9cdf-25ac0c48d86e",
+      "origin": "중등 choose-20261222|삼각형의 내심|M2-062 외심과 내심의 성질 고르기",
+      "unitKey": "중2 / 삼각형의 내심"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v0|객관식",
+      "problemId": "e8e43f75-ccf0-46c9-b24a-16c4ca0f08fa",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v1|객관식",
+      "problemId": "9854d227-89ae-4895-a0b7-331909839c1e",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v2|객관식",
+      "problemId": "78314a62-4ad2-40b6-9430-fb78d2a45021",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v3|객관식",
+      "problemId": "f8070a0f-f15a-4aa9-b26f-dfa9053572e5",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v4|객관식",
+      "problemId": "eba7835f-d3b3-4d26-ad53-be7d8e12cfd5",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v5|객관식",
+      "problemId": "21b188a3-12ce-424f-af94-1c1168487e84",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v6|객관식",
+      "problemId": "703d24c2-41fa-4507-9e5e-9abb29c42c19",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v7|객관식",
+      "problemId": "fd4d1a01-d898-4f31-be00-2852417ee190",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v8|객관식",
+      "problemId": "130d8e96-59a5-43a6-a9ee-2dc559a0afc0",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-049|s20261222|v9|객관식",
+      "problemId": "5815dc8a-9f27-4e6d-a000-72ddec457be2",
+      "origin": "중등 choose-20261222|부등식|M2-049 부등호의 방향이 다른 하나",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v0|객관식",
+      "problemId": "42e4625f-2f5e-44e3-a4e4-91fd30b99e6d",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v1|객관식",
+      "problemId": "569be36c-5d48-4611-accb-ec1ceb162ad5",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v2|객관식",
+      "problemId": "c0e7c4fe-7ff1-4fc8-be82-d896d58c73fc",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v3|객관식",
+      "problemId": "01863793-5fa3-4537-836b-62a567bb388a",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v4|객관식",
+      "problemId": "19eb55c6-a674-4594-9d3a-cf4beb0d4d7d",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v5|객관식",
+      "problemId": "fb17ce0a-1338-420d-b403-42c67e93d51c",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v6|객관식",
+      "problemId": "bcfcc25f-30e9-4f8a-a64a-376648001a4b",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v7|객관식",
+      "problemId": "17bd3004-b877-49d3-b945-5fe9f62db690",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v8|객관식",
+      "problemId": "a8c5f23d-ddd6-460e-996c-22736fe0c91b",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-058|s20261222|v9|객관식",
+      "problemId": "780e28f9-685e-4b9b-898f-3b7c248f9fcc",
+      "origin": "중등 choose-20261222|부등식|M2-058 문장을 부등식으로 나타낸 것 고르기",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v0|객관식",
+      "problemId": "c2210cf5-30e4-4227-b2d1-cd9471463c69",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v1|객관식",
+      "problemId": "85161c50-4d37-439e-ac79-bb1f784dded8",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v2|객관식",
+      "problemId": "0ef2fce5-3e5d-478c-a023-31066f1b30a6",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v3|객관식",
+      "problemId": "174595f8-6587-4c95-bf56-fa17e2b2ea1d",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v4|객관식",
+      "problemId": "7bcbe12f-a298-4df7-a6f9-364488cc607f",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v5|객관식",
+      "problemId": "c2fb794f-b28f-4ded-915a-0cce4e681e84",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v6|객관식",
+      "problemId": "532be443-3e9c-431a-952c-2fbe8595b4a3",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v7|객관식",
+      "problemId": "4a902001-79e6-4e0c-bb22-b82fe63d862d",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v8|객관식",
+      "problemId": "89b55295-66dd-446c-a98b-5dbea1c2397f",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|부등식|M2-066|s20261222|v9|객관식",
+      "problemId": "281aaedd-e378-4484-96d3-86dc0a6d37ab",
+      "origin": "중등 choose-20261222|부등식|M2-066 수직선에 놓인 세 수와 부등식의 성질",
+      "unitKey": "중2 / 부등식"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v0|객관식",
+      "problemId": "482d2ea4-c962-4df7-bf30-0f939104e6e7",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v1|객관식",
+      "problemId": "6b2a550c-e227-408b-8af6-986ff33ac6db",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v2|객관식",
+      "problemId": "162c2e15-9641-4fb4-a2ab-5479cd6f1a65",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v3|객관식",
+      "problemId": "1c95c180-9593-4e8e-bee8-d7e9d959885f",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v4|객관식",
+      "problemId": "8cf37b82-ebb2-4696-b362-0b94071b12c7",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v5|객관식",
+      "problemId": "54f0f47b-7cbd-4122-b187-66e2f15ab293",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v6|객관식",
+      "problemId": "29f3398a-5c62-4202-9a24-f5a052daa849",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v7|객관식",
+      "problemId": "57ee984a-c675-44e6-84fe-d6ac12976f38",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v8|객관식",
+      "problemId": "0df7a583-f3af-415d-8bc1-7388963f60c1",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|일차부등식의 풀이|M2-057|s20261222|v9|객관식",
+      "problemId": "d389ac7f-d152-48d5-99a0-2ef55e902b51",
+      "origin": "중등 choose-20261222|일차부등식의 풀이|M2-057 수직선에 나타낸 해를 갖는 일차부등식",
+      "unitKey": "중2 / 일차부등식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v0|객관식",
+      "problemId": "f2634805-9c4b-46dc-94b2-5a8a2376713e",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v1|객관식",
+      "problemId": "5142cec0-fab5-4ded-baa3-48864338a29b",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v2|객관식",
+      "problemId": "2b92e6d5-8e8b-439a-9815-6321658a845f",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v3|객관식",
+      "problemId": "9b277c8e-fb68-4f1c-804e-eebd47ea84f4",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v4|객관식",
+      "problemId": "5c5740b9-80df-42e8-afee-6c67a1846ecf",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v5|객관식",
+      "problemId": "7c84fc82-2f60-411c-a66f-af11e57003a9",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v6|객관식",
+      "problemId": "443fe0bd-fc19-4a91-9726-65580d3d3943",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v7|객관식",
+      "problemId": "44b14738-4e9c-43a3-a1aa-23a32e5f2dba",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v8|객관식",
+      "problemId": "ca3a0388-5ba1-4e2d-bb97-6a763deb68ad",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|확률의 뜻과 성질|M2-067|s20261222|v9|객관식",
+      "problemId": "31a18ec0-c108-4992-a51e-88d31b29f291",
+      "origin": "중등 choose-20261222|확률의 뜻과 성질|M2-067 확률의 기본 성질 고르기",
+      "unitKey": "중2 / 확률의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v0|객관식",
+      "problemId": "ce2170fc-e104-4d9a-9c1b-1a2b56f38315",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v1|객관식",
+      "problemId": "6bd3633c-0c95-42da-a456-3023e18d488e",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v2|객관식",
+      "problemId": "aac8b69b-e926-4262-bf8b-fe56f9d1f141",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v3|객관식",
+      "problemId": "a9425f37-40cf-427d-b937-0d7c621e4000",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v4|객관식",
+      "problemId": "dd201d0f-75c9-4b9e-adf6-2399a4b8cfcd",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v5|객관식",
+      "problemId": "2d75e52c-2b8c-4314-953c-3c8a00ed9919",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v6|객관식",
+      "problemId": "82fcd2a1-be64-449d-aeba-615db4615715",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v7|객관식",
+      "problemId": "3d6c8e2d-bae0-4e41-a1b7-23b0af4ce250",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v8|객관식",
+      "problemId": "f0682b54-6e13-4406-9596-e5fe45572573",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|피타고라스 정리|M2-070|s20261222|v9|객관식",
+      "problemId": "37e852ea-23cd-404b-8a74-6de76a4bd3da",
+      "origin": "중등 choose-20261222|피타고라스 정리|M2-070 세 변의 길이로 직각삼각형 고르기",
+      "unitKey": "중2 / 피타고라스 정리"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v0|객관식",
+      "problemId": "f9e83e67-4697-4c67-95d0-0b876541a47d",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v1|객관식",
+      "problemId": "a185f99d-ba71-47a9-b645-79ef1ed00c01",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v2|객관식",
+      "problemId": "74e20ddb-49f7-4438-b7a2-d1c694cbce10",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v3|객관식",
+      "problemId": "d099daa2-9c9f-4f53-87e7-30aac971cf38",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v4|객관식",
+      "problemId": "a41bb021-65ff-46de-90ff-1b51a1589434",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v5|객관식",
+      "problemId": "f2f7e956-bde0-4a2e-9986-89dbe703b345",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v6|객관식",
+      "problemId": "5ca20bfb-4f02-42d2-afd0-ff72a2d8fc0e",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v7|객관식",
+      "problemId": "2557dfb8-f48b-441b-9e1c-2d927a7fbb00",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v8|객관식",
+      "problemId": "6497f978-c48f-405e-90f3-072a61045675",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-003|s20261222|v9|객관식",
+      "problemId": "a8583461-559c-4b36-a881-f511080a6edb",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-003 제곱근의 뜻에 대한 설명 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v0|단답형",
+      "problemId": "d2a28080-6fba-4331-8b8d-dd30dac2efcc",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v0|객관식",
+      "problemId": "da94ff99-a672-4b03-bdaa-eb6d7f0ab92a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v1|단답형",
+      "problemId": "a7930b70-6b1f-458f-986b-9d46e90871ae",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v1|객관식",
+      "problemId": "3eb80aa8-1824-4d18-9dcf-548d5c0ee2eb",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v2|단답형",
+      "problemId": "b6bc4e2c-c079-4ff5-ab3e-4562add40d57",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v2|객관식",
+      "problemId": "b6210808-614e-423c-bbbd-eeb7e793117a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v3|단답형",
+      "problemId": "0205688c-fe7a-4f64-bcc5-db13650d21af",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v3|객관식",
+      "problemId": "20823143-b3a6-43f8-9d53-2afc91ffbec3",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v4|단답형",
+      "problemId": "91c38bc9-49db-4985-b429-55488011dcd3",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v4|객관식",
+      "problemId": "9a2dd75d-8381-454e-995b-72f615b717dd",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v5|단답형",
+      "problemId": "9a5c409e-a2dc-4240-8217-156df303b596",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v5|객관식",
+      "problemId": "e63dea10-90e3-4abd-8bca-03c27a8a80b0",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v6|단답형",
+      "problemId": "98cd1dd1-312f-46d0-b5f0-666fb766ea1c",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v6|객관식",
+      "problemId": "7106f8d0-1eef-4745-b760-fd81dbe18593",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v7|단답형",
+      "problemId": "660ba948-e1ac-4581-aeed-3d48fa58fb10",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v7|객관식",
+      "problemId": "a120b585-45a7-4df9-b9a2-0b853b9e5be7",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v8|단답형",
+      "problemId": "d5c458e9-19d3-4811-af82-7a261bc2c8c2",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v8|객관식",
+      "problemId": "fbd5e363-6665-41bf-aff9-64a8ab91ea1a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v9|단답형",
+      "problemId": "9342f171-a5f0-44ce-ba14-8a9850bfdcc6",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-023|s20261222|v9|객관식",
+      "problemId": "6e056e68-d83c-42ba-9659-6de6ddcc9e07",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-023 문자의 범위가 주어진 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v0|객관식",
+      "problemId": "e2b8cbfa-5556-44be-b9c2-b0708e8002b7",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v1|객관식",
+      "problemId": "d2068307-7bfb-482a-9bc3-b65c81528f0d",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v2|객관식",
+      "problemId": "5d52d0a0-5c9a-4426-a054-5c1c3630ce3c",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v3|객관식",
+      "problemId": "e86749d4-ec98-43fb-9c87-0f8d6973666b",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v4|객관식",
+      "problemId": "3c0ed98b-6b76-4784-8beb-96bf574fda66",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v5|객관식",
+      "problemId": "8207be24-ab26-4a70-8fb5-de249d2c02ac",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v6|객관식",
+      "problemId": "fc1d1a47-8145-481d-9196-9fbf89929bc0",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v7|객관식",
+      "problemId": "4fcdf8ad-e776-412d-a051-99640ef8230f",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v8|객관식",
+      "problemId": "76bf44d2-ba0a-4e4b-ac3f-61c36e697a5c",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-051|s20261222|v9|객관식",
+      "problemId": "7ac601bc-1d5f-4f81-a564-f7f606400e60",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-051 제곱근의 뜻 보기에서 고르기",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v0|단답형",
+      "problemId": "b426aee7-fe18-4d5e-913f-1cb1bf945f4f",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v0|객관식",
+      "problemId": "a84b7249-0532-4b40-81aa-78b55616b83b",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v1|단답형",
+      "problemId": "390d62dc-a4e7-48ad-aabf-55ba22997747",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v1|객관식",
+      "problemId": "a3a29902-6a07-403f-b13e-68fcfaefd997",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v2|단답형",
+      "problemId": "74ecd46e-fd31-4366-9d6e-d3f890132217",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v2|객관식",
+      "problemId": "afa2ba92-a280-446e-93d5-805d3da51c6a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v3|단답형",
+      "problemId": "80dc2876-8c48-42cd-bf06-50252d73396a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v3|객관식",
+      "problemId": "1ddd1e39-0de8-459e-b334-81a748f2c47a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v4|단답형",
+      "problemId": "a4a64330-1a3e-42b7-924f-0d39f1d4729a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v4|객관식",
+      "problemId": "8618fd83-9775-4f3b-8148-12e869debcdc",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v5|단답형",
+      "problemId": "afd73f15-7c08-48f3-b697-ade142008eea",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v5|객관식",
+      "problemId": "8af94964-c3fb-4003-918a-6bf8a317a2ca",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v6|단답형",
+      "problemId": "4ccc5afc-6378-4456-82fa-4f181a715c48",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v6|객관식",
+      "problemId": "728cc0de-7f9e-4ac3-89bc-ac9a9ae38158",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v7|단답형",
+      "problemId": "4c11369d-b1a0-4e34-bee9-cb827bf16bc0",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v7|객관식",
+      "problemId": "1caf838a-55aa-4359-8e71-6996c6c0a15c",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v8|단답형",
+      "problemId": "f09d3a13-3fe7-4411-8abe-7de1255eb996",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v8|객관식",
+      "problemId": "18684902-0b78-41d2-ba79-228c29e4406c",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v9|단답형",
+      "problemId": "fff71b0c-b8fb-420c-8bc9-cbb99661f8ac",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-069|s20261222|v9|객관식",
+      "problemId": "1068fc0e-85b5-476c-9ce5-4d0e8cdd3d79",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-069 두 문자의 부호 조건으로 제곱근 식 정리",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v0|단답형",
+      "problemId": "0388a3ce-2bd5-4879-9da5-9230ae2f937a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v0|객관식",
+      "problemId": "f1912f3f-6b7f-4269-b53c-9e5f74d35193",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v1|단답형",
+      "problemId": "59d12966-ea9c-492b-a558-63f29922353a",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v1|객관식",
+      "problemId": "45887e86-aa90-4928-9a0a-4bf7edbe6cfe",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v2|단답형",
+      "problemId": "865d305c-c618-4466-98a8-550df3f462bf",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v2|객관식",
+      "problemId": "15716818-d381-4d51-9c28-ecafd7df9520",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v3|단답형",
+      "problemId": "595d4f9f-1fd0-4a43-9017-93012fca6dc2",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v3|객관식",
+      "problemId": "16b50c78-301a-45f9-92e1-550c4bb2aac4",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v4|단답형",
+      "problemId": "00059f41-0ded-47f9-b17b-67da1666d286",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v4|객관식",
+      "problemId": "055516c2-b50a-4ec9-8fd9-844ac8f697c9",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v5|단답형",
+      "problemId": "858bff93-c330-4e8c-a9bb-5fba7c66c4d5",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v5|객관식",
+      "problemId": "7bad463d-3566-4f0b-9d96-a8e438d7a1be",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v6|단답형",
+      "problemId": "2b719d20-dfe8-42e5-90f3-5b5f1d922ad8",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v6|객관식",
+      "problemId": "51890151-3b69-4792-99f9-ace2d50424bc",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v7|단답형",
+      "problemId": "0994f87f-6541-4832-b0c0-21e253a7ae60",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v7|객관식",
+      "problemId": "d6241382-725e-4811-8411-d4abe7adc8fb",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v8|단답형",
+      "problemId": "0280a346-fe39-4585-a131-e123918b0e83",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v8|객관식",
+      "problemId": "658e4b19-f551-44e1-936c-c21f95be7f44",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v9|단답형",
+      "problemId": "432aa0db-e4aa-42bf-b978-b172e6359acf",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|제곱근의 뜻과 성질|M3-079|s20261222|v9|객관식",
+      "problemId": "50113e5e-297b-4044-adf7-4160e2039743",
+      "origin": "중등 choose-20261222|제곱근의 뜻과 성질|M3-079 무리수의 차의 제곱이 든 제곱근 식",
+      "unitKey": "중3 / 제곱근의 뜻과 성질"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v0|객관식",
+      "problemId": "09577d87-1891-485a-9aba-06a410ceaab0",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v1|객관식",
+      "problemId": "0f8ed74f-1bf7-44e3-aced-d6b6c1aa1736",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v2|객관식",
+      "problemId": "503e75dc-8361-4513-9555-7f0cd91574d9",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v3|객관식",
+      "problemId": "c52e298f-3937-4d13-a330-dae8f2f5f0e7",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v4|객관식",
+      "problemId": "4c0ee9fc-78d5-4cca-8167-ffb3a1748646",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v5|객관식",
+      "problemId": "b3d3310d-4cd5-45dc-8cc9-a7cfc90fbfec",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v6|객관식",
+      "problemId": "84d5ed9e-60f7-43b2-9f29-3274338ebb59",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v7|객관식",
+      "problemId": "ddb2a7f0-6895-4f15-9f42-0291e9bba2a3",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v8|객관식",
+      "problemId": "62a9eccd-1931-4c5e-9edb-743e3baf082a",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-010|s20261222|v9|객관식",
+      "problemId": "b50b6f6d-f7c8-41a0-b299-b79f57a3dc39",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-010 여러 이차함수의 그래프 견주기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v0|객관식",
+      "problemId": "16984a25-0520-43a5-8b2f-603f49ce19dc",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v1|객관식",
+      "problemId": "778dc997-2c43-46d1-bb02-dc225aebcdc9",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v2|객관식",
+      "problemId": "d64a9c94-a1db-4ee2-bfea-5033a05de097",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v3|객관식",
+      "problemId": "4731005a-04a6-447a-9437-667332e88cb8",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v4|객관식",
+      "problemId": "8378c65a-f5ff-4f75-90fa-a2b9e5e5b5de",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v5|객관식",
+      "problemId": "79c0806c-ae3a-4746-a5ef-0e6e2a3b5194",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v6|객관식",
+      "problemId": "22dd16ea-0905-48b7-a209-f12ef807a657",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v7|객관식",
+      "problemId": "62b5545f-27fd-4d0b-a3bd-372ac45ad74a",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v8|객관식",
+      "problemId": "32b14f0b-f18c-49b1-aa72-3505e802e15c",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-048|s20261222|v9|객관식",
+      "problemId": "80561731-391e-4bfb-b891-685d3b458373",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-048 이차함수인 상황 보기에서 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v0|객관식",
+      "problemId": "45a07dd0-4a6b-4dfc-8538-cd86201bb4e0",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v1|객관식",
+      "problemId": "ae1b5822-2f11-426f-b17f-5040b529e5d5",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v2|객관식",
+      "problemId": "42458c2c-c41e-481e-8e81-797dafa2a54c",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v3|객관식",
+      "problemId": "0cc9515a-e4d7-404f-9033-ed3ee820fd31",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v4|객관식",
+      "problemId": "dded469b-cf76-4d04-bc45-4b1cca6415a0",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v5|객관식",
+      "problemId": "89cbfb14-985c-4649-acda-4223c7c66c3e",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v6|객관식",
+      "problemId": "9b147233-92c2-46ac-8902-8d29d6cacade",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v7|객관식",
+      "problemId": "bf613534-a9c2-40f2-a3ed-d332d0187d2c",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v8|객관식",
+      "problemId": "62ec6d70-9713-4f4b-9493-367455974a79",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수와 그래프|M3-066|s20261222|v9|객관식",
+      "problemId": "51e3382d-1947-42dc-8321-233500906b44",
+      "origin": "중등 choose-20261222|이차함수와 그래프|M3-066 이차함수가 아닌 상황 고르기",
+      "unitKey": "중3 / 이차함수와 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v0|객관식",
+      "problemId": "877010c1-bad1-4b62-a5d8-f04ba66452e1",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v1|객관식",
+      "problemId": "3f994517-0fa6-4698-9cfc-bdac8c5f6a8f",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v2|객관식",
+      "problemId": "25bdc32d-342b-4b58-a2b6-9ea9d1e7486c",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v3|객관식",
+      "problemId": "c01167ee-55d3-41ca-8388-943338abce60",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v4|객관식",
+      "problemId": "4ab6d764-c39a-4571-b0bc-463df3125de4",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v5|객관식",
+      "problemId": "d7a13dc2-e786-411d-8437-35ae3b71d250",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v6|객관식",
+      "problemId": "7a8eac2b-1e5c-435a-be8e-7a6b13f4a63f",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v7|객관식",
+      "problemId": "8b57440e-485c-48c8-8be8-94a12deef311",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v8|객관식",
+      "problemId": "d822aba1-fe53-4c55-87a6-fa2ed8102b79",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-031|s20261222|v9|객관식",
+      "problemId": "0ffd1732-db94-4274-9bf4-eb4760e7d0dd",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-031 실수와 수직선에 대한 설명 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v0|객관식",
+      "problemId": "2ea78f7d-5ddc-467b-a0cf-10a3b066efc1",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v1|객관식",
+      "problemId": "737e440f-226a-45d8-893a-f496fbe5fe0f",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v2|객관식",
+      "problemId": "a56f7b0b-85c0-41b2-8f90-d50a77d1bedc",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v3|객관식",
+      "problemId": "d46d2485-4eb5-40ad-a41d-68cc1643442c",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v4|객관식",
+      "problemId": "e88d7f11-4a44-47d8-b86a-d3c797ea093b",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v5|객관식",
+      "problemId": "b73f91d9-4815-4702-a0f3-e8817c4e341b",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v6|객관식",
+      "problemId": "0f6f9779-6297-4b84-98e3-34f919eea07c",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v7|객관식",
+      "problemId": "ededf528-1821-45b8-b9bb-c058fb5224f5",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v8|객관식",
+      "problemId": "dd4812ac-9518-4ed0-a258-f59d8c728b60",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-044|s20261222|v9|객관식",
+      "problemId": "d8cb9bad-bf0f-487e-9e44-e71e0cd19b1c",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-044 두 실수의 대소 관계 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v0|객관식",
+      "problemId": "94667900-41fc-4d9a-ba71-253802c79791",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v1|객관식",
+      "problemId": "a2c673aa-274f-4a33-8334-68a4f9a4738a",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v2|객관식",
+      "problemId": "1eedd3f5-a477-4e2d-bf41-5b2c5f9469d1",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v3|객관식",
+      "problemId": "901f5124-8c9f-4f8b-ab52-8a6c962f551f",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v4|객관식",
+      "problemId": "0a8940a3-3986-4333-ac73-1ad3198f6b3d",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v5|객관식",
+      "problemId": "5216473e-b03f-4c66-a90b-a1f51ac5d31d",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v6|객관식",
+      "problemId": "379f8c3e-42d5-40c8-b6b0-3556410d55d7",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v7|객관식",
+      "problemId": "118de151-d95f-4468-8d28-d5cacdaa7f5b",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v8|객관식",
+      "problemId": "73efd7a1-21b7-4639-9656-f0b8377abd60",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|무리수와 실수|M3-074|s20261222|v9|객관식",
+      "problemId": "566476f4-eb10-4938-9dcd-78dc32c83319",
+      "origin": "중등 choose-20261222|무리수와 실수|M3-074 유리수 · 무리수 · 실수의 설명 보기에서 고르기",
+      "unitKey": "중3 / 무리수와 실수"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v0|객관식",
+      "problemId": "ffdca3b8-4809-4f80-9a9a-ab4dfecfe0b6",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v1|객관식",
+      "problemId": "a1293ea9-f52c-452e-917b-c64350ab4db7",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v2|객관식",
+      "problemId": "7c9a02e3-4b84-4378-b34e-a223a6414f96",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v3|객관식",
+      "problemId": "3228911c-1ddc-4286-9b1f-5bf13b0ee3a1",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v4|객관식",
+      "problemId": "4f9f5f30-52b3-491c-9d84-28dc2aab5a2e",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v5|객관식",
+      "problemId": "c226f08c-d759-4145-a62b-f743741e4290",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v6|객관식",
+      "problemId": "02526d4c-4304-4f78-b1e7-01f30f1e16c3",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v7|객관식",
+      "problemId": "de362df9-4956-40a2-bd30-4c708c238ed8",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v8|객관식",
+      "problemId": "1909cfff-3501-4c4c-b969-4150695987b2",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-033|s20261222|v9|객관식",
+      "problemId": "19b3aba2-7cfc-482a-b4a7-2fd4a3b44b29",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-033 특수각의 삼각비 계산이 옳지 않은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v0|객관식",
+      "problemId": "51ef8b09-a7ff-40a0-9fc4-c5b35a87f6fa",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v1|객관식",
+      "problemId": "7fed6466-ffa8-489c-87dc-dc63f86fc4b5",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v2|객관식",
+      "problemId": "39bbc2b7-6b73-46db-9b72-ba98fc189566",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v3|객관식",
+      "problemId": "b733ab8b-4c65-4550-b53c-586acf562acf",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v4|객관식",
+      "problemId": "233ede13-7c84-451f-aedb-c1f382037a0a",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v5|객관식",
+      "problemId": "094e83af-09a9-4c8a-9642-d34a0fda4e1e",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v6|객관식",
+      "problemId": "29b30094-b542-432a-a6fe-43eee5ae0d2e",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v7|객관식",
+      "problemId": "cfc0404a-2807-4b00-b622-93cf1684f287",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v8|객관식",
+      "problemId": "193c5b3c-05bc-4c96-b58c-ebae7284e080",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-045|s20261222|v9|객관식",
+      "problemId": "b8cc7801-65ce-474e-8f17-c15da9ab914d",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-045 삼각비 계산 결과의 크기 비교",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v0|객관식",
+      "problemId": "7118408e-042a-4688-a618-f6a04f7cf6f2",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v1|객관식",
+      "problemId": "81032ae1-a7f2-4a18-a461-b85594068faa",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v2|객관식",
+      "problemId": "8901d935-219f-4649-bb07-d0db8ab50cf2",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v3|객관식",
+      "problemId": "970b1676-26d0-4024-be24-a8ba8c2b83fc",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v4|객관식",
+      "problemId": "d7ea5aae-1885-4d0f-a5e6-58508e6a4db9",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v5|객관식",
+      "problemId": "95b6af18-f438-4c87-9645-382131a8ddea",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v6|객관식",
+      "problemId": "c5eeb4b0-0cc4-402f-8608-12bd77fbd9af",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v7|객관식",
+      "problemId": "33141512-d1d0-41f2-b057-8a066be22cc0",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v8|객관식",
+      "problemId": "b6bce63b-e3b1-49aa-9d59-9863ef10186e",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|삼각비의 값|M3-064|s20261222|v9|객관식",
+      "problemId": "ef567a83-fdee-4db4-881b-80d1697f80ae",
+      "origin": "중등 choose-20261222|삼각비의 값|M3-064 특수각의 삼각비 계산이 옳은 것",
+      "unitKey": "중3 / 삼각비의 값"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v0|객관식",
+      "problemId": "6bcdcf63-d38c-42bf-aab4-9c0f02df4c9f",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v1|객관식",
+      "problemId": "a4e92a16-de67-4ba6-9de1-4c15a91f1404",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v2|객관식",
+      "problemId": "19307ea8-08d9-490c-a42c-3ddff075a2f1",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v3|객관식",
+      "problemId": "8951bafc-58e4-45b7-8010-9fe9b31a1065",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v4|객관식",
+      "problemId": "cf26a0fc-b9a5-4c65-b4ed-4a547935e8a6",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v5|객관식",
+      "problemId": "611192fb-a59d-4d5d-b114-fded58ee34d9",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v6|객관식",
+      "problemId": "d5913e40-a47b-451c-b2c0-9c64f382a15e",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v7|객관식",
+      "problemId": "873b795f-76a2-4030-bf7d-292ba5a9cd9f",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v8|객관식",
+      "problemId": "abb54b5a-d99d-4c9b-8250-d333c7913dae",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034|s20261222|v9|객관식",
+      "problemId": "e903120a-11e6-4413-a161-c33fb754c5d3",
+      "origin": "중등 choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034 이차함수의 그래프의 설명 보기에서 고르기",
+      "unitKey": "중3 / 이차함수 y=ax^2+bx+c의 그래프"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v0|객관식",
+      "problemId": "3d502976-ffc0-4fe1-bfee-b1dffd41e182",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v1|객관식",
+      "problemId": "9f45d302-485f-4340-a6f8-ab4f98d70c10",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v2|객관식",
+      "problemId": "a367b4fc-6a18-4b59-8134-3def89c41a56",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v3|객관식",
+      "problemId": "e79fc11f-5b57-4649-baf0-70a61bac3174",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v4|객관식",
+      "problemId": "38dee595-c4bb-49d5-a1e2-03c4e5fb2fb9",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v5|객관식",
+      "problemId": "030554d4-336e-4888-bf60-a7e35b0e558c",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v6|객관식",
+      "problemId": "6ea8a86c-5936-410f-8d9f-040210ecfdf6",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v7|객관식",
+      "problemId": "05db8501-374f-4bb4-9cbe-7bf0be26d29a",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v8|객관식",
+      "problemId": "813ac390-6cfa-4e96-b9ca-2b6dd9d67a83",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-039|s20261222|v9|객관식",
+      "problemId": "90d66ce0-3043-4998-a158-b017cbbae7f8",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-039 이차방정식인 것 보기에서 고르기",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v0|객관식",
+      "problemId": "86be8e71-dc99-4390-aa50-265eb5f5394f",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v1|객관식",
+      "problemId": "1a9b3386-d6a6-43f4-bad3-188e935783b6",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v2|객관식",
+      "problemId": "dfe1577c-60d3-43e2-9471-b6350e99aa68",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v3|객관식",
+      "problemId": "5ccef68f-7a21-433d-86ec-c411a1bd3d29",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v4|객관식",
+      "problemId": "f91e12e9-cc6f-48da-9969-d6487bef7036",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v5|객관식",
+      "problemId": "49f2454e-5590-4fb8-bbd8-53a7279cb0fa",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v6|객관식",
+      "problemId": "bd15ee24-1493-4a86-9f8f-83aa440a37dd",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v7|객관식",
+      "problemId": "05aa62fd-4f03-46fc-bcd2-1b825663e22d",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v8|객관식",
+      "problemId": "163355d1-6ab3-46c2-9899-d274ad5487f9",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|이차방정식의 풀이|M3-049|s20261222|v9|객관식",
+      "problemId": "12cfbb67-aba5-499d-9ab8-5ab447efbc75",
+      "origin": "중등 choose-20261222|이차방정식의 풀이|M3-049 [ ] 안의 수가 해인 이차방정식",
+      "unitKey": "중3 / 이차방정식의 풀이"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v0|객관식",
+      "problemId": "9d819dc1-9f5d-425a-a484-615b4f8d96c5",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v1|객관식",
+      "problemId": "10e225e1-03d9-4e4b-9a31-ca6cc94db5d9",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v2|객관식",
+      "problemId": "84dbf43a-6876-4ccb-8592-fafb6cb0d0c7",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v3|객관식",
+      "problemId": "771b6bc2-c0b4-4bd3-8ed0-7902c0e39e58",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v4|객관식",
+      "problemId": "8b2c4b26-b563-408c-a9a9-dce882dd9b50",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v5|객관식",
+      "problemId": "b72dbeef-c4a6-48bc-b313-3845fe94e130",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v6|객관식",
+      "problemId": "750f402a-d6c1-4013-82cd-7fb3eaf4084c",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v7|객관식",
+      "problemId": "3ff8490b-a718-4fb8-b939-7bbf68d65118",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v8|객관식",
+      "problemId": "1f342caf-a366-403b-a3d3-7eb2970b5795",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|인수분해|M3-062|s20261222|v9|객관식",
+      "problemId": "0fb9a643-eee2-43bd-8959-9284718b35de",
+      "origin": "중등 choose-20261222|인수분해|M3-062 바르게 인수분해한 식 고르기",
+      "unitKey": "중3 / 인수분해"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v0|객관식",
+      "problemId": "837d40f9-90db-4616-bd15-bbbe3c60bdb4",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v1|객관식",
+      "problemId": "fc39b220-4331-44ad-befd-bff6c79e8718",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v2|객관식",
+      "problemId": "0a642329-581f-43f2-94f5-a599ad19ad68",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v3|객관식",
+      "problemId": "9f3156b7-433c-4741-9325-ecba1f7fd1b3",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v4|객관식",
+      "problemId": "28d29e94-6d2f-4942-bd69-025b344c1290",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v5|객관식",
+      "problemId": "662ad683-442d-4438-a33f-c2124a661cb1",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v6|객관식",
+      "problemId": "087ddf23-92f5-440b-8513-9b7825402763",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v7|객관식",
+      "problemId": "ca4b1c6d-3a86-4c76-8e99-a4df3c7bfa28",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v8|객관식",
+      "problemId": "a23b4d0c-ba90-443d-a55d-8d7a1df088cf",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    },
+    {
+      "externalId": "engine-mid:choose-20261222|근호를 포함한 식의 계산|M3-068|s20261222|v9|객관식",
+      "problemId": "a8a08b68-dfa2-4004-843d-3b4cd6062948",
+      "origin": "중등 choose-20261222|근호를 포함한 식의 계산|M3-068 근호 계산이 옳지 않은 것",
+      "unitKey": "중3 / 근호를 포함한 식의 계산"
+    }
+  ]
+}
