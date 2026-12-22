@@ -76,3 +76,26 @@ export function show(z: Sum): string {
   const i = `${b < 0 ? "-" : a ? "+" : ""}${Math.abs(b) === 1 ? "" : Math.abs(b)}i`;
   return a ? `${a}${i}` : i;
 }
+
+/* ── 거듭제곱 ── 지수의 나머지를 쓰지 않고 지수만큼 실제로 곱한다. */
+
+/** 두 부분이 정수인 복소수의 값 */
+export type G = readonly [re: number, im: number];
+export const gi = (text: string): G => {
+  const z = C(text);
+  return [int(re(z)), int(im(z))];
+};
+export const gmul = (a: G, b: G): G => [
+  a[0] * b[0] - a[1] * b[1],
+  a[0] * b[1] + a[1] * b[0],
+];
+export const gadd = (...list: readonly G[]): G =>
+  list.reduce<G>((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
+export function gpow(z: G, k: number): G {
+  if (!Number.isInteger(k) || k < 0) throw Error("지수가 자연수가 아닙니다.");
+  let out: G = [1, 0];
+  for (let j = 0; j < k; j++) out = gmul(out, z);
+  return out;
+}
+export const gsame = (a: G, b: G) => a[0] === b[0] && a[1] === b[1];
+export const gs = (z: G): Sum => plus(n(z[0]), times(n(z[1]), E("i")));

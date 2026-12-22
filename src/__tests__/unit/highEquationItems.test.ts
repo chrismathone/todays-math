@@ -11,7 +11,12 @@ import { equationLessons } from "@/lib/examStudy/families/high/common1/equations
 import {
   C,
   bothRoots,
+  conj,
   div,
+  gadd,
+  gi,
+  gpow,
+  gsame,
   im,
   re,
   show,
@@ -21,6 +26,7 @@ import {
   elim,
   product,
   quotient,
+  ratio,
 } from "@/lib/examStudy/families/high/common1/equations/kit";
 import { p } from "@/lib/examStudy/families/high/mp";
 import {
@@ -59,6 +65,19 @@ describe("복소수의 표기와 검산 도구", () => {
     expect(quotient([1, 1], [2, -1])).toMatch(/=\\dfrac\{1\+3i\}\{5\}$/);
     expect(product([2, 1], [3, -2])).toBe("(2+i)(3-2i)=6-4i+3i-2i^2=8-i");
     expect(() => div(C("1"), C("i^2+1"))).toThrow();
+  });
+  it("켤레복소수와 거듭제곱을 실제로 곱하여 구한다", () => {
+    expect(show(conj(C("3-2i")))).toBe("3+2i");
+    expect(same(conj(E("x+yi")), E("x-yi"))).toBe(true);
+    expect(gpow([0, 1], 50)).toEqual([-1, 0]);
+    expect(gpow(gi("1+i"), 9)).toEqual([16, 16]);
+    expect(gsame(gadd([1, 2], [-1, 1]), [0, 3])).toBe(true);
+    expect(() => gpow([0, 1], -1)).toThrow();
+    expect([ratio(6, 4), ratio(-10, 13), ratio(8, -4)]).toEqual([
+      "\\dfrac{3}{2}",
+      "-\\dfrac{10}{13}",
+      "-2",
+    ]);
   });
   it("정수가 아닌 근이 있으면 근을 빠뜨리지 않고 거절한다", () => {
     expect(bothRoots(E("x^2+x-6"))).toEqual([-3, 2]);

@@ -136,7 +136,8 @@ export const ratio = (n: number, d: number) => {
   const text = zover([Math.abs(n), 0], Math.abs(d));
   return n * d < 0 ? `-${text}` : text;
 };
-const chain = (...parts: readonly string[]) =>
+/** 이어지는 같은 식을 한 번만 쓰는 등식 */
+export const chain = (...parts: readonly string[]) =>
   parts.filter((v, i) => v !== parts[i - 1]).join("=");
 /** 분배법칙으로 전개한 네 항. i²은 아직 바꾸지 않는다. */
 export function expand([a, b]: Z, [c, d]: Z): string {
