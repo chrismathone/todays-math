@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import {
+  englishListeningDocumentSchema,
   listeningLinesTranscript,
   type ListeningTranscriptLine,
 } from "@/contracts/englishListening.contract";
@@ -172,4 +173,36 @@ export function needsListeningSpeech(
   const said = (value: readonly ListeningTranscriptLine[] | undefined) =>
     JSON.stringify(value?.map(({ id, speaker, text }) => [id, speaker, text]));
   return said(lines) !== said(saved.transcript.lines);
+}
+
+/** 과제에 쓰기 전에 더 채울 것 — 없으면 null. 앞의 것부터 하나만 알린다. */
+export function listeningReadyGap(document: ListeningDraft): string | null {
+  if (!document.rightsReview)
+    return "자료 정보에서 출처와 사용 권리를 먼저 확인해 주세요.";
+  if (!document.rights.allowedUses.some((use) => use === "distribution"))
+    return "자료 정보에서 학생에게 내는 용도를 골라 주세요.";
+  if (!document.groups.length) return "문항을 하나 이상 넣어 주세요.";
+  for (const [
+    g,
+    { audio, transcript, questions },
+  ] of document.groups.entries()) {
+    if (!audio) return `묶음 ${g + 1}에 음성이 없습니다.`;
+    if (transcript.linesStale)
+      return `묶음 ${g + 1}의 대본이 바뀌었습니다. 음성을 다시 만들어 주세요.`;
+    if (!questions.length) return `묶음 ${g + 1}에 문항이 없습니다.`;
+    const open = questions.findIndex(
+      (q) =>
+        !q.prompt.trim() ||
+        q.choices.length < 2 ||
+        q.choices.some(({ text }) => !text.trim()) ||
+        !q.choices.some(({ id }) => id === q.answerChoiceId) ||
+        !q.explanation.trim() ||
+        !q.evidence.length,
+    );
+    if (open >= 0)
+      return `묶음 ${g + 1} 문항 ${open + 1}의 물음 · 보기 · 정답 · 해설 · 근거 구간을 채워 주세요.`;
+  }
+  return englishListeningDocumentSchema.safeParse(document).success
+    ? null
+    : "대본과 문항에 빠진 내용이 있습니다. 확인해 주세요.";
 }

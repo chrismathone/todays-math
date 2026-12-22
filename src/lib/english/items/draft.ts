@@ -524,7 +524,7 @@ function listeningBlock(
     return "학생에게 내도 되는 자료인지 아직 확인하지 않았습니다.";
   // 과제는 발행본으로만 나간다(`practice/ownSets.ts` `picked`) — 사람이 듣고 확인한 판이다
   if (!published)
-    return "아직 발행하지 않은 자료입니다. 문제 제작의 «검수 · 과제 내기»에서 발행해 주세요.";
+    return "아직 확인하지 않은 자료입니다. 문제 제작에서 «확인 끝 · 과제에 쓰기»를 눌러 주세요.";
   return null;
 }
 

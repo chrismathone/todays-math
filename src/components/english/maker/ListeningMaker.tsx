@@ -386,9 +386,24 @@ export default function ListeningMaker({
                     }
                     onClick={() => onOpenListening(saved.id)}
                   >
-                    검수 · 과제 내기
+                    영어듣기에서 열기
                   </button>
                 ) : null}
+                {editor.usable ? (
+                  <span className={s.badge} data-tone="done">
+                    과제에 쓸 수 있음
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={s.outline}
+                    disabled={busy}
+                    title="대본 · 정답 · 음성을 직접 확인한 뒤 누르세요"
+                    onClick={editor.ready}
+                  >
+                    확인 끝 · 과제에 쓰기
+                  </button>
+                )}
               </>
             ) : null}
             <button

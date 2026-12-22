@@ -11,12 +11,17 @@ import { englishListeningFixture } from "@/mocks/englishListeningFixture";
 const base = "/api/english/listening";
 
 /** 저장한 것을 그대로 돌려주는 서버 */
-function server() {
+function server(opened?: ListeningSetDetail["document"]) {
   const document = englishListeningFixture();
   let detail: ListeningSetDetail = {
     id: document.id,
     revision: 1,
-    document: { ...document, title: "", groups: [], rightsReview: null },
+    document: opened ?? {
+      ...document,
+      title: "",
+      groups: [],
+      rightsReview: null,
+    },
     publications: [],
     mediaUrlsByAssetId: {},
   };
@@ -57,6 +62,14 @@ function server() {
             },
           },
         };
+      if (url.endsWith("/ready"))
+        detail = {
+          ...detail,
+          revision: detail.revision + 1,
+          publications: [
+            { document: detail.document },
+          ] as ListeningSetDetail["publications"],
+        };
       return Response.json({ data: detail });
     }
     if (url.startsWith(`${base}/sets/`)) return Response.json({ data: detail });
@@ -88,7 +101,7 @@ describe("만들기 · 듣기", () => {
     writeByHand();
     await screen.findByLabelText("묶음 1 영어 대본");
     expect(
-      screen.queryByRole("button", { name: "검수 · 과제 내기" }),
+      screen.queryByRole("button", { name: "영어듣기에서 열기" }),
     ).toBeNull();
     type("자료 제목", "토요일 약속");
     type("묶음 1 영어 대본", "M: Are you free?");
@@ -116,8 +129,35 @@ describe("만들기 · 듣기", () => {
     expect(question.answerChoiceId).toBe(question.choices[1].id);
     expect(question.evidence).toEqual([{ startMs: 7000, endMs: 14000 }]);
 
-    fireEvent.click(screen.getByRole("button", { name: "검수 · 과제 내기" }));
+    fireEvent.click(screen.getByRole("button", { name: "영어듣기에서 열기" }));
     expect(open).toHaveBeenCalledWith(id);
+  });
+
+  it("«확인 끝 · 과제에 쓰기» 한 번으로 끝낸다 — 모자란 것이 있으면 무엇인지 알리고 보내지 않는다", async () => {
+    const full = englishListeningFixture();
+    const { writes } = server(full);
+    render(<ListeningMaker active openRequest={{ id: full.id, version: 1 }} />);
+    const button = await screen.findByRole("button", {
+      name: "확인 끝 · 과제에 쓰기",
+    });
+    fireEvent.click(button);
+    expect(
+      await screen.findByText(/영어듣기 «듣기 문항»에서 담아 출제하세요/),
+    ).toBeVisible();
+    expect(screen.getByText("과제에 쓸 수 있음")).toBeVisible();
+    expect(writes.map(({ url }) => url)).toEqual([
+      `${base}/sets/${full.id}/ready`,
+    ]);
+
+    // 고치면 다시 확인해야 한다 — 정답이 빠졌으니 저장만 하고 까닭을 알린다
+    type("묶음 1 문항 1 문제", "");
+    fireEvent.click(
+      screen.getByRole("button", { name: "확인 끝 · 과제에 쓰기" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "자료 정보에서 출처와 사용 권리를 먼저 확인해 주세요.",
+    );
+    expect(writes.filter(({ url }) => url.endsWith("/ready"))).toHaveLength(1);
   });
 
   it("발음용 대본은 따로 쓴 뒤에는 영어 대본을 따라가지 않는다", async () => {

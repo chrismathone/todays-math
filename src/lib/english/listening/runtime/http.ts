@@ -243,6 +243,10 @@ export async function handleListeningHttp(
           return ok(
             await runtime.publishSet(actor, id, await listeningJson(request)),
           );
+        if (path.length === 3 && method === "POST" && action === "ready")
+          return ok(
+            await runtime.readySet(actor, id, await listeningJson(request)),
+          );
         if (action === "media")
           return await teacherMedia(
             request,

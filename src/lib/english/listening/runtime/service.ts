@@ -221,6 +221,13 @@ export function createListeningRuntime(
         ),
         () => setId,
       ),
+    readySet: (actor: ListeningActor, setId: string, input: unknown) =>
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.readySet(tx, await teacher(tx, actor), setId, input, now),
+        ),
+        () => setId,
+      ),
     deleteSet: (actor: ListeningActor, setId: string, input: unknown) =>
       saved(
         transaction(id(setId), async (tx, now) =>

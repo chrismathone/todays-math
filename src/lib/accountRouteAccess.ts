@@ -185,7 +185,7 @@ export function englishRouteAllowed(
     return (
       listeningMaterial && (read || method === "PATCH" || method === "DELETE")
     );
-  if (/^\/api\/english\/listening\/sets\/[^/]+\/publish$/.test(path))
+  if (/^\/api\/english\/listening\/sets\/[^/]+\/(publish|ready)$/.test(path))
     return listening && method === "POST";
   if (/^\/api\/english\/listening\/sets\/[^/]+\/(review|media)$/.test(path))
     return listeningMaterial && method === "POST";
