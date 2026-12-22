@@ -1,6 +1,6 @@
 /**
  * 뽑아 둔 high-gap 행(extract.ts 의 출력)을 엔진으로 다시 만들어 글자까지 견준다. DB 에 붙지 않는다.
- *   npx tsx --conditions=react-server scripts/qa/high-gap-audit/replay.ts <rows.json> <적재 원장.json> <출력 json>
+ *   npx tsx --conditions=react-server scripts/qa/high-gap-audit/replay.ts <rows.json> <적재 원장.json[,둘째 원장.json]> <출력 json>
  * 지면 검사는 교재 렌더러로 한다 — 화면은 모든 수식을 크게 그려 `\frac` · `\dfrac` 차이를 숨긴다.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -153,16 +153,22 @@ async function main() {
     units: { id: string; section: string }[];
   };
   const ledger = new Map(
-    (
-      JSON.parse(readFileSync(ledgerFile, "utf8")) as {
-        rows: {
-          externalId: string;
-          problemId: string;
-          origin: string;
-          unitKey: string;
-        }[];
-      }
-    ).rows.map((r) => [r.externalId, r]),
+    ledgerFile
+      .split(",")
+      .flatMap(
+        (file) =>
+          (
+            JSON.parse(readFileSync(file, "utf8")) as {
+              rows: {
+                externalId: string;
+                problemId: string;
+                origin: string;
+                unitKey: string;
+              }[];
+            }
+          ).rows,
+      )
+      .map((r) => [r.externalId, r]),
   );
   const version = formatRuleVersion();
   const byType = new Map<string, Stored[]>();
