@@ -997,7 +997,7 @@ describe("담은 문항으로 과제를 낸다 — 서버 끝에서 끝까지", 
     };
     const said = await message("만든선생님", [national, ref(draft, 0)]);
     expect(said).toContain("2번째");
-    expect(said).toContain("발행");
+    expect(said).toContain("아직 확인하지 않은 자료입니다");
     // 있는 자료인지를 새지 않는다
     for (const who of DENIED)
       expect(await message(who, [national, ref(spoken, 0)]), who).toBe(said);

@@ -612,7 +612,7 @@ export function createPracticeService(deps: {
       // 남의 자료 · 없는 자료 · 발행하지 않은 자료를 가르지 않는다 — 가르면 남의 자료가 있다는 것이 샌다
       if (!set && r.store === "listening_set")
         throw practiceInvalid(
-          `담은 문항 가운데 ${at + 1}번째는 발행한 자료가 아닙니다. 자료를 검수하고 발행한 뒤 다시 출제해 주세요.`,
+          `담은 문항 가운데 ${at + 1}번째는 아직 확인하지 않은 자료입니다. 문제 제작에서 «확인 끝 · 과제에 쓰기»를 누른 뒤 다시 출제해 주세요.`,
         );
       const itemId =
         set && "origin" in set ? ownItemId(set.setId, r.itemId) : r.itemId;

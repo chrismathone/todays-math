@@ -297,7 +297,7 @@ describe("듣기 자료 문항", () => {
     };
     expect(row(false)).toMatchObject({
       assignable: false,
-      blockedReason: expect.stringContaining("발행"),
+      blockedReason: expect.stringContaining("확인 끝 · 과제에 쓰기"),
     });
     delete document.groups[0].transcript.lines;
     expect(row(true)).toMatchObject({

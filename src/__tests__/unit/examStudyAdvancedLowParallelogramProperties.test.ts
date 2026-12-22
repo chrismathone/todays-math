@@ -8,6 +8,7 @@ import type {
   ExamStudyGeneration,
 } from "@/contracts/examStudy.contract";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { m2LowerParallelogramProperties } from "@/lib/examStudy/families/reasoning/m2LowerParallelogramProperties";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
@@ -422,7 +423,10 @@ describe("J20505 advanced-low written parallelogram properties", () => {
         figureSvg: item.figureSvg,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
       });
     }
   }, 60_000);

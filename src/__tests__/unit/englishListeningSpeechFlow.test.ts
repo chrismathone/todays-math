@@ -187,6 +187,51 @@ describe("AI 듣기 음성", () => {
     expect(publication.document.groups[0].transcript.lines).toHaveLength(6);
   });
 
+  it("한 번 확인하면 묶음마다의 검수 기록과 발행본이 같이 남는다 — 권리 · 대본이 어긋난 자료는 거절하고 아무것도 남기지 않는다", async () => {
+    const made = await savedSet();
+    await speak(made, fakeVoice());
+    const before = await read(made.id);
+    const done = await runtime.readySet(owner, made.id, {
+      expectedRevision: before.revision,
+    });
+    const [group] = done.document.groups;
+    // 하나씩 누른 것과 같은 기록이다(위 시험의 길)
+    expect(group.reviews.content).toMatchObject({
+      reviewerId: done.document.ownerId,
+      revision: done.document.revision,
+    });
+    for (const kind of ["audio", "alignment"] as const)
+      expect(group.reviews[kind]).toMatchObject({
+        ...group.reviews.content,
+        assetId: group.audio!.assetId,
+        sha256: group.audio!.sha256,
+        transcriptRevision: group.transcript.revision,
+      });
+    expect(done.publications).toHaveLength(1);
+    expect(done.publications[0].document.revision).toBe(done.document.revision);
+
+    await expect(
+      runtime.readySet(owner, made.id, { expectedRevision: before.revision }),
+    ).rejects.toMatchObject({ status: 409 });
+    // 한 번 더 눌러도 발행본은 늘지 않는다
+    const again = await runtime.readySet(owner, made.id, {
+      expectedRevision: done.revision,
+    });
+    expect(again.publications).toHaveLength(1);
+
+    const unread = await savedSet(undefined, { reviewed: false });
+    await expect(
+      runtime.readySet(owner, unread.id, { expectedRevision: unread.revision }),
+    ).rejects.toThrow();
+    const shorter = edit(again);
+    shorter.groups[0].transcript.lines!.splice(1, 1);
+    const stale = await runtime.updateSet(owner, made.id, shorter);
+    await expect(
+      runtime.readySet(owner, made.id, { expectedRevision: stale.revision }),
+    ).rejects.toThrow();
+    expect(await read(made.id)).toEqual(stale);
+  });
+
   it("고친 문장만 다시 사고, 나머지는 앞 음원의 소리 그대로다", async () => {
     const set = await savedSet();
     await speak(set, fakeVoice());

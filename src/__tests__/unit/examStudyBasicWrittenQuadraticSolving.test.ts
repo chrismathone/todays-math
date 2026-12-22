@@ -7,6 +7,7 @@ import type {
   ExamStudyGeneration,
 } from "@/contracts/examStudy.contract";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { m3BasicQuadraticSolving } from "@/lib/examStudy/families/reasoning/m3BasicQuadraticSolving";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
@@ -365,7 +366,10 @@ describe("J30301 basic written quadratic solving", () => {
         figureSvg: item.figureSvg,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
       });
     }
   }, 60_000);
