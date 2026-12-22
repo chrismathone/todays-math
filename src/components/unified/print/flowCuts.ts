@@ -21,6 +21,8 @@ export interface FlowSegment {
 export interface FlowCut {
   y: number;
   lines: number;
+  /** 해설만 — 이 선 위에 있는 문장 수(`splitSolutionSteps`). 해설은 화소가 아니라 문장으로 나눠 그린다. */
+  step?: number;
 }
 
 /** 이어 싣기를 할 수 있는 문항 하나의 자료 — `cuts` 가 비면 통째로만 싣는다. */

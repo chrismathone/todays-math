@@ -25,6 +25,7 @@ import {
   examStudyFamilies,
   familyCoverage,
 } from "@/lib/examStudy";
+import { practiceJosa } from "@/lib/examStudy/practiceJosa";
 import {
   createExamStudy,
   examStudyCatalog,
@@ -148,9 +149,14 @@ describe("completed selected school-study demands through the actual API", () =>
       expect(item.requirements).toContain(id);
       const family = examStudyFamilies().find((f) => f.id === item.familyId)!;
       expect(familyCoverage(family, id)).toBe("full");
-      expect(family.verify(item).valid).toBe(true);
+      // 화면의 글은 검산을 마친 원문에 조사 보정만 한 것이다 — 그것을 확인하고 원문을 검산한다.
+      const { content, solution } = family.generate(item.seed, item.variant);
+      expect(item.content).toBe(practiceJosa(content));
+      expect(item.solution).toBe(practiceJosa(solution));
+      const source = { ...item, content, solution };
+      expect(family.verify(source).valid).toBe(true);
       expect(
-        family.verify({ ...item, answer: "의도적으로 잘못된 답" }).valid,
+        family.verify({ ...source, answer: "의도적으로 잘못된 답" }).valid,
       ).toBe(false);
       if (format === "서술형")
         expect(item.rubric?.criteria.length).toBeGreaterThan(1);

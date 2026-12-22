@@ -9,6 +9,7 @@ import type {
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { m2BasicVariedSystems } from "@/lib/examStudy/families/reasoning/m2BasicVariedSystems";
 import type { loadStudyCatalog } from "@/lib/examStudy/runtime";
@@ -353,7 +354,10 @@ describe("J20303 basic written varied systems", () => {
         difficulty,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
         figureSvg: null,
       });
     }

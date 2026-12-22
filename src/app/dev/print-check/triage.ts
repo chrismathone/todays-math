@@ -1454,6 +1454,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: `textbookAcademyName.test.ts` 가 열한 자리가 한 함수의 값을 쓰는지(하드코딩 전수 grep) · 영문을 비우면 영문 줄이 빠지는지를, `textbookAcademyName.integration.test.ts` 가 실제 Chromium 에서 20자 · W/M 16자의 넘침 0 · 높이가 기본 이름과 같음(줄 바뀜 0) · 워터마크가 칸 폭에 맞춰 줄어 칸 안을, `textbookAcademyFreeze.test.ts` 가 초안에 얼리기 · 발행 잠금을 본다. 인재원 침산 값의 교재는 지금 main 과 화소로 같다(본문 · 정답과 해설 · 표지 펼침 79쪽). 종이에만 남는 것: 인쇄기의 글꼴 · 여백에서 긴 이름이 읽히는가 · 워터마크의 옅은 색이 종이에서 보이는가.",
     hold: "DB 칸이 운영에 적용되고 배포된 뒤라야 지점 값으로 교재를 만들 수 있다 — 원장님 실물 검수.",
   },
+  "worksheet-solution-flow-20261222": {
+    verdict: "실물",
+    sheet: "answer-key",
+    line: "해설 글자 크기가 모두 같고, 긴 풀이가 다음 단으로 줄 잘림 없이 이어진다",
+    prep: "시험지 만들기에서 서술형(심화상) 문항이 든 2단 시험지를 정답과 해설까지 뽑는다",
+    how: "코드로 끝낸 것: `answerKeyLayout.test.ts` 가 긴 풀이의 문장 나눔 · 배율 1 · 28px 간격을, `nativeDescriptiveAuthorPrint.test.tsx` 가 채점 기준표가 해설지에 없음을 본다. 실제 Chromium 에서 16문항으로 넘침 0 · 줄 잘림 0 을 봤다. 종이에만 남는 것: 단을 넘어 이어지는 풀이가 자연스럽게 읽히는가.",
+    hold: "여섯 줄의 견본에 긴 서술형 해설지가 없다 — 시험지 하나를 따로 뽑아 본다.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

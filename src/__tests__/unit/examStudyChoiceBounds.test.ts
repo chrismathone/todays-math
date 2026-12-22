@@ -10,6 +10,7 @@ import {
   selectedStudyAnswer,
   countValue,
 } from "@/lib/examStudy/studyChoiceBounds";
+import { practiceJosa } from "@/lib/examStudy/practiceJosa";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { contentDigest, logicalKey } from "@/lib/examStudy/identity";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
@@ -147,8 +148,11 @@ describe("examStudy statement-count choice bounds", () => {
         );
         expect(out.questions).toHaveLength(3);
         expect(out.requirements[0]!.status).toBe("full");
-        for (const q of out.questions) {
-          const base = f.generate(q.seed, q.variant);
+        for (const served of out.questions) {
+          const base = f.generate(served.seed, served.variant);
+          // 화면의 풀이는 검산을 마친 원문에 조사 보정만 한 것이다 — 그것을 확인하고 원문을 검산한다.
+          expect(served.solution).toBe(practiceJosa(base.solution));
+          const q = { ...served, solution: base.solution };
           assertBounds(q, 5, base.answer);
           expect(f.verify(q).valid).toBe(true);
           expect(logicalKey(f, f.canonicalParams(q))).toBe(q.logicalKey);

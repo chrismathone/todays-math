@@ -9,6 +9,7 @@
  * 미등록 유형을 부르면 던진다 (조용히 다른 유형을 내지 않는다).
  */
 import { createRng } from "../elementary/rng";
+import { fixJosaFaults } from "../elementary/rules";
 
 import { assertChooseAllAnswerCount } from "../problem/chooseAllRule";
 import {
@@ -19,6 +20,7 @@ import {
 import { tidySolution } from "./solutionText";
 import { resolveMiddleTier } from "./tier";
 import { wrapDanClause } from "../problemText";
+import { fixWordJosa } from "../problem/wordJosa";
 
 import { M1_CALC } from "./m1Calc";
 import { M1_TEXTBOOK_CALC } from "./m1TextbookCalc";
@@ -211,12 +213,14 @@ export function generateMiddleProblem(
   // 지면 다듬기는 **여기 한 곳**에서 한다. 유형마다 조건을 달면 열 벌이 되고
   // 한쪽만 옮겨도 아무도 모른다 (`solutionText.ts` 머리말 참조). 뜻은 안 바뀐다 —
   // 글자까지 똑같은 되풀이를 지우는 것뿐이다.
-  const tidied = tidySolution(p.solution);
+  // 조사도 여기 한 곳에서 바로잡는다 — 유형이 «$…$ 를»을 하나로 박아 써도 읽는 소리에 맞춰 나간다.
+  const josa = (text: string) => fixWordJosa(fixJosaFaults(text));
+  const tidied = josa(tidySolution(p.solution));
   // 「단, …」 조건절은 괄호 안으로 (원장님 2026-08-25). **초등 엔진과 같은 함수**를
   // 부른다 — 규칙이 두 벌이 되면 한쪽만 고쳐도 아무도 모른다.
   // 실측으로 중등은 이미 33유형 전부 괄호를 치고 있어 지금은 0건이 바뀐다.
   // 그래도 걸어 둔다: 새 유형이 괄호를 빠뜨려도 여기서 잡힌다.
-  const content = wrapDanClause(p.content);
+  const content = josa(wrapDanClause(p.content));
   // 밑단(`연산`)은 유형에 안 적혀 있다 — 발문 모양에서 가려낸다 (D-106).
   // 규칙과 그 근거는 `tier.ts`, 지금 무엇을 잡는지는 `middleTierYeonsan.test.ts` 가 잠근다.
   const difficulty = resolveMiddleTier(p.difficulty, content, !!p.figureSpec);

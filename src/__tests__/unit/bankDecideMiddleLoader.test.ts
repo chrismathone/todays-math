@@ -27,6 +27,7 @@ import {
   readEvidence,
   TRIG_KEY,
 } from "../helpers/bankDecideEngineEvidence";
+import josaChangesFixture from "./__fixtures__/bankDecideMiddleLoader.josa-20261223.json";
 
 /**
  * Captured from the pre-edit code (4ad8451e7) with `stable` below. The first baseline hashed
@@ -54,6 +55,11 @@ const TEX_BOUNDARY_FAMILIES = new Set([
   "mid:2-1|연립일차방정식|90",
   "mid:3-1|다항식의 곱셈|02",
 ]);
+
+const JOSA_CHANGES: Record<
+  string,
+  { family: string; before: string; after: string }
+> = josaChangesFixture;
 
 /** Ten significant digits: far finer than a drawn figure, coarser than a platform's last bit. */
 const stable = (value: unknown): unknown =>
@@ -216,12 +222,22 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
         row.beforeDigitsHash === beforeById.get(row.id),
     );
     expect(digitsChanges).toHaveLength(SEEDS.length);
+    // 2026-12-23 — 출구에서 틀린 조사를 바로잡았다(«$6x+2$ 를» → «을»). 행마다 앞뒤 값을 적어 두어
+    // 그 값에서 그 값으로 바뀐 것만 지나간다. 조사 말고 다른 칸이 바뀌면 뒤 값이 달라져 걸린다.
+    const josaChanges = changed.filter(
+      (row) =>
+        JOSA_CHANGES[row.id]?.before === beforeById.get(row.id) &&
+        JOSA_CHANGES[row.id]?.after === row.hash,
+    );
+    expect(josaChanges).toHaveLength(Object.keys(JOSA_CHANGES).length);
     expect(
       changed
         .filter((row) => row.format !== "객관식")
         .filter(
           (row) =>
-            !boundaryChanges.includes(row) && !digitsChanges.includes(row),
+            !boundaryChanges.includes(row) &&
+            !digitsChanges.includes(row) &&
+            !josaChanges.includes(row),
         )
         .map(({ id, family, format }) => ({ id, family, format })),
     ).toEqual([]);

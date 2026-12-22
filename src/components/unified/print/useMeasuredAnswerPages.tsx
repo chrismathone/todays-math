@@ -6,6 +6,7 @@ import {
   type CSSProperties,
 } from "react";
 import { columnContentWidth } from "./geometry";
+import { A4_DIM } from "./tokens";
 import { getFontPack } from "./fontPacks";
 import { loadPrintFonts } from "./loadFonts";
 import {
@@ -13,14 +14,18 @@ import {
   AnswerSolution,
   AnswerSolutionHeading,
   QuickAnswerCell,
+  solutionSteps,
 } from "./AnswerPage";
 import {
   ANSWER_SPANS,
   packAnswerRows,
   paginateAnswerPages,
+  solutionGap,
   type AnswerMetrics,
   type AnswerPageLayout,
 } from "./answerKeyLayout";
+import type { FlowInfo } from "./flowCuts";
+import { measureSolutionFlow } from "./solutionFlow";
 import type { PrintOptions, PrintMeta, ProblemReview } from "./types";
 import paper from "./WorksheetPrint.module.css";
 import answer from "./AnswerPage.module.css";
@@ -94,7 +99,7 @@ export function useMeasuredAnswerPages(
     key: string;
     contentKey: string;
     cells: AnswerMetrics[];
-    solutions: number[];
+    solutions: { height: number; flow?: FlowInfo }[];
     available: number[];
     heading: number;
     fontError: boolean;
@@ -157,14 +162,22 @@ export function useMeasuredAnswerPages(
       });
       const solutions = options.quickAnswerOnly
         ? []
-        : problems.map(
-            (_, index) =>
-              root
-                .querySelector<HTMLElement>(
-                  `[data-answer-solution-measure="${index}"]`,
-                )!
-                .getBoundingClientRect().height,
-          );
+        : problems.map((_, index) => {
+            const node = root.querySelector<HTMLElement>(
+              `[data-answer-solution-measure="${index}"]`,
+            )!;
+            const { height } = node.getBoundingClientRect();
+            // 자를 자리는 한 단(A4 높이의 절반을 넉넉한 하한으로)보다 길 수 있는 해설만 잰다
+            return height > A4_DIM.height / 2
+              ? {
+                  height,
+                  flow: measureSolutionFlow(
+                    node,
+                    solutionSteps(problems[index].variant).length,
+                  ),
+                }
+              : { height };
+          });
       const available = groups.map(
         (_, index) =>
           root
@@ -297,14 +310,14 @@ export function useMeasuredAnswerPages(
             ? []
             : measured.solutions
                 .slice(group.start, group.end)
-                .map((height, index) => ({
+                .map((item, index) => ({
                   index: group.start + index,
-                  height,
+                  ...item,
                 }));
           return paginateAnswerPages(rows, solutions, {
             available: measured.available[groupIndex],
             headingHeight: measured.heading,
-            gap: Math.max(0, options.spacing),
+            gap: solutionGap(options.spacing),
             columns: options.columns,
             groupStart: group.start,
             numberOf,

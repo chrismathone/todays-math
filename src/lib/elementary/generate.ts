@@ -22,6 +22,7 @@ import {
   assertChoiceMarks,
 } from "../problem/choiceCountRule";
 import { wrapDanClause } from "../problemText";
+import { fixWordJosa } from "../problem/wordJosa";
 
 export {
   elementaryComboDefinitions,
@@ -128,7 +129,8 @@ export function generateElementaryProblem(
  * 규칙 자체는 `src/lib/problemText.ts` 에 있고 중등 엔진도 같은 것을 부른다.
  */
 function tidy(p: ElemProblem): ElemProblem {
-  const content = wrapDanClause(p.content);
+  const content = fixWordJosa(wrapDanClause(p.content));
+  const solution = fixWordJosa(p.solution);
   // 「모두 고르시오」의 정답은 정확히 2개 (원장님 2026-08-25). 초등 엔진은 오늘
   // 그 부류를 **한 건도 내지 않지만**(실측: `census-choose-all.ts --elem` 0건),
   // 관문을 여기 걸어 두어야 나중에 생기는 유형이 조용히 규칙 밖으로 못 나간다.
@@ -136,7 +138,9 @@ function tidy(p: ElemProblem): ElemProblem {
   assertChooseAllAnswerCount(content, p.answer, `초등 ${p.grade} ${p.section}`);
   assertChoiceCount(content, `초등 ${p.grade} ${p.section}`);
   assertChoiceMarks(content, `초등 ${p.grade} ${p.section}`);
-  return content === p.content ? p : { ...p, content };
+  return content === p.content && solution === p.solution
+    ? p
+    : { ...p, content, solution };
 }
 
 export function generateElementaryChapter(
