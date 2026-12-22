@@ -5,10 +5,11 @@
  */
 import { p01 } from "./common1/p01";
 import { p02 } from "./common1/p02";
+import { p03 } from "./common1/p03";
 import { createHighItemFamily, type HighItemFamily } from "./family";
 import type { HighLessonSpecs } from "./spec";
 
-export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [p01, p02];
+export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [p01, p02, p03];
 
 let built: readonly HighItemFamily[] | undefined;
 export function highItemFamilies(): readonly HighItemFamily[] {
