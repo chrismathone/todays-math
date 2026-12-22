@@ -24,6 +24,8 @@ import {
   readKeyFromFile,
 } from "./lib/paths";
 import {
+  NARRATOR_TAKES,
+  loadNarratorTakes,
   loadRetakes,
   mixSetAudio,
   placeCachedClips,
@@ -118,7 +120,7 @@ async function main() {
       throw new Error("--retake 에 모르는 조각이 있습니다.");
     const next = wanted.map((r) => {
       let take = r.take + 1;
-      while (hasSpeech(r.request, cache, take)) take++;
+      while (hasSpeech(r.request, r.cacheDir ?? cache, take)) take++;
       return { ...r, take };
     });
     if (next.some((r) => r.take > 4))
@@ -136,10 +138,13 @@ async function main() {
     if (!hasYes()) return;
     const key = readKeyFromFile(OPENAI_ENV_FILE, openAiKeyName(ref));
     const retakes: Record<string, RetakeEntry> = loadRetakes(ref, level);
+    const narrator = loadNarratorTakes();
     for (const r of next) {
-      await speechPcm(r.request, cache, key, r.take);
-      retakes[r.clip.clipId] = { take: r.take, request: r.requestKey };
+      await speechPcm(r.request, r.cacheDir ?? cache, key, r.take);
+      if (r.cacheDir) narrator[r.requestKey] = r.take;
+      else retakes[r.clip.clipId] = { take: r.take, request: r.requestKey };
     }
+    writeFileAtomic(NARRATOR_TAKES, `${JSON.stringify(narrator, null, 2)}\n`);
     writeFileAtomic(
       path.join(levelDir(ref, level), "retakes.json"),
       `${JSON.stringify(retakes, null, 2)}\n`,

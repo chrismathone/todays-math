@@ -159,7 +159,12 @@ export class CliPool {
     let parsed: {
       is_error?: boolean;
       result?: string;
-      usage?: { output_tokens?: number };
+      usage?: {
+        output_tokens?: number;
+        input_tokens?: number;
+        cache_creation_input_tokens?: number;
+        cache_read_input_tokens?: number;
+      };
     } = {};
     try {
       parsed = JSON.parse(result.stdout) as typeof parsed;
@@ -177,8 +182,23 @@ export class CliPool {
       kind: "claude",
       seconds: (Date.now() - started) / 1000,
       outputTokens: parsed.usage?.output_tokens ?? 0,
+      inputTokens:
+        (parsed.usage?.input_tokens ?? 0) +
+        (parsed.usage?.cache_creation_input_tokens ?? 0) +
+        (parsed.usage?.cache_read_input_tokens ?? 0),
     });
     return parsed.result!;
+  }
+
+  /** 부른 수와 토큰 — 구독 한도를 어림하는 데 쓴다. */
+  summary(): string {
+    const one = (kind: string) => {
+      const calls = this.calls.filter((c) => c.kind === kind);
+      const sum = (pick: (c: (typeof calls)[number]) => number) =>
+        calls.reduce((n, c) => n + pick(c), 0);
+      return `${kind} ${calls.length}번 · 넣은 글 ${sum((c) => c.inputTokens ?? 0)} · 답 ${sum((c) => c.outputTokens)}토큰 · ${Math.round(sum((c) => c.seconds))}초`;
+    };
+    return `부른 수: ${one("claude")} / ${one("codex")}`;
   }
 
   /** 푸는 쪽 — 다른 회사 모델. 답의 꼴을 강제한다. */

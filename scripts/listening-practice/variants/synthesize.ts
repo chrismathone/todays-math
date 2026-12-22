@@ -26,6 +26,8 @@ import {
 import path from "node:path";
 import { createHash } from "node:crypto";
 import {
+  BANK_NARRATOR_CACHE,
+  BANK_SHARED_DIR,
   OPENAI_ENV_FILE,
   sharedDirFor,
   isBank,
@@ -111,6 +113,25 @@ export function loadRetakes(
   return JSON.parse(readFileSync(file, "utf8")) as Record<string, RetakeEntry>;
 }
 
+/** 안내 목소리의 다시 녹음 — 요청 열쇠 → 몇 번째. 한 묶음에서 고르면 모든 묶음이 그 녹음을 쓴다. */
+export const NARRATOR_TAKES = path.join(BANK_SHARED_DIR, "narrator-takes.json");
+export const loadNarratorTakes = (): Record<string, number> =>
+  existsSync(NARRATOR_TAKES)
+    ? (JSON.parse(readFileSync(NARRATOR_TAKES, "utf8")) as Record<
+        string,
+        number
+      >)
+    : {};
+
+/** 살 조각에서 같은 녹음(열쇠 · 회차 · 자리)을 하나로 — 한 세트에 같은 발문이 둘이면 두 번 사지 않게(은행만). */
+export function uniqueSpeech(entries: SpeechEntry[]): SpeechEntry[] {
+  return [
+    ...new Map(
+      entries.map((e) => [`${e.cacheDir ?? ""}/${e.requestKey}#${e.take}`, e]),
+    ).values(),
+  ];
+}
+
 /** 시작 신호음 — 모든 세트의 맨 앞(원본의 시작 시그널 자리)에. */
 export const START_SIGNAL = {
   samples: START_CHIME_SAMPLES,
@@ -122,6 +143,8 @@ export interface SpeechEntry {
   request: SpeechRequest;
   take: number;
   requestKey: string;
+  /** 이 조각을 받아 두는 곳이 세트의 캐시와 다를 때(은행의 안내 목소리). */
+  cacheDir?: string;
 }
 
 /**
@@ -132,6 +155,8 @@ export function buildSpeechRequests(
   source: VariantSource,
   retakes: Record<string, RetakeEntry>,
   grade: GradeKo,
+  /** 은행 — «N번.» 을 따로 읽고 안내 목소리를 같이 쓴다(`narratorTakes` 는 요청 열쇠 → 몇 번째 녹음). */
+  bank?: { narratorCache: string; narratorTakes: Record<string, number> },
 ): {
   steps: PlanStep[];
   requests: SpeechEntry[];
@@ -141,7 +166,11 @@ export function buildSpeechRequests(
     source.cast,
     source.items.map((item) => item.lines.map((line) => line.who)),
   );
-  const steps = planSetAudio(source, { grade, startSignal: START_SIGNAL });
+  const steps = planSetAudio(source, {
+    grade,
+    startSignal: START_SIGNAL,
+    splitNumbers: bank !== undefined,
+  });
   const clips = steps.filter((step): step is ClipStep => step.kind === "clip");
   const requests = clips.map((clip) => {
     const voice = clip.narrator ? OPENAI_VOICES.narrator : voices[clip.who!];
@@ -153,6 +182,14 @@ export function buildSpeechRequests(
       speed: clip.narrator ? 1 : source.speechSpeed,
     };
     const requestKey = speechCacheKey(request);
+    if (bank && clip.narrator)
+      return {
+        clip,
+        request,
+        take: bank.narratorTakes[requestKey] ?? 0,
+        requestKey,
+        cacheDir: bank.narratorCache,
+      };
     const retake = retakes[clip.clipId];
     const take = retake && retake.request === requestKey ? retake.take : 0;
     return { clip, request, take, requestKey };
@@ -164,7 +201,17 @@ export function speechRequests(ref: SetRef, level: VariantLevel) {
   const source = loadSource(ref, level);
   return {
     source,
-    ...buildSpeechRequests(source, loadRetakes(ref, level), ref.grade),
+    ...buildSpeechRequests(
+      source,
+      loadRetakes(ref, level),
+      ref.grade,
+      isBank(ref)
+        ? {
+            narratorCache: BANK_NARRATOR_CACHE,
+            narratorTakes: loadNarratorTakes(),
+          }
+        : undefined,
+    ),
   };
 }
 
@@ -194,8 +241,8 @@ export async function placeCachedClips(
 }> {
   const pcmById = new Map<string, Int16Array>();
   const missing: string[] = [];
-  for (const { clip, request, take } of requests) {
-    const cached = await speechPcm(request, cacheDir, null, take);
+  for (const { clip, request, take, cacheDir: own } of requests) {
+    const cached = await speechPcm(request, own ?? cacheDir, null, take);
     if (!cached) missing.push(clip.clipId);
     else pcmById.set(clip.clipId, trimmedSamples(cached.pcm));
   }
@@ -246,9 +293,11 @@ async function main() {
 
   const started = Date.now();
   // 1) 계획 — 캐시에 없는 조각과 어림 값. 사기 전에 예산 문을 지난다.
-  const missing = requests.filter(
-    ({ request, take }) => !hasSpeech(request, cacheDir, take),
+  const absent = requests.filter(
+    ({ request, take, cacheDir: own }) =>
+      !hasSpeech(request, own ?? cacheDir, take),
   );
+  const missing = isBank(ref) ? uniqueSpeech(absent) : absent;
   const allChars = requests.reduce((n, r) => n + r.request.input.length, 0);
   let bought = 0;
   let boughtChars = 0;
@@ -274,8 +323,8 @@ async function main() {
       return;
     }
     const key = readKeyFromFile(OPENAI_ENV_FILE, openAiKeyName(ref));
-    await mapLimit(missing, 4, async ({ request, take }) => {
-      const result = await speechPcm(request, cacheDir, key, take);
+    await mapLimit(missing, 4, async ({ request, take, cacheDir: own }) => {
+      const result = await speechPcm(request, own ?? cacheDir, key, take);
       if (result && !result.cached) {
         bought++;
         boughtChars += request.input.length;

@@ -1,16 +1,16 @@
 /**
  * 듣기 문항 은행의 원고를 쓴다 — 쓰기(claude) → 기계 검사 → 정답 없는 풀이(codex) → 고쳐 쓰기. 모두 구독 CLI 라 값이 들지 않는다.
  *
- *   npx tsx scripts/listening-practice/variants/bank-run.ts --grades 중2 --bundles 1 [--levels mid] [--jobs 6]
+ *   npx tsx scripts/listening-practice/variants/bank-run.ts --grades 중2 --bundles 1 [--levels mid] [--types old] [--only 칸,칸] [--jobs 6]
  *
  * · 문항마다 `listening-bank/_shared/items/{학년}/{칸}.json` 에 지금까지를 적는다 — 끊기면 같은 명령으로 이어서 돈다.
  * · 기계 검사에 걸리면 까닭을 붙여 다시 쓴다. 풀이가 원고의 정답과 다르거나 표시가 서면 고쳐 쓰고 그 문항만 다시 푼다.
  *   두 번 고쳐도 안 되면 그 칸을 새 상황으로 다시 쓴다. 상황을 두 번 바꿔도 안 되면 `stuck` 으로 남긴다(사람이 본다).
- * · 스무 문항이 다 지나면 `listening-bank/{학년}/{묶음}/{난이도}/source.json` 을 쓴다 — 꼴은 변형 원고와 같다.
+ * · 스무 문항이 다 지나면 `listening-bank/{학년}/{묶음}/{난이도}/source.json`(이미 음성이 있으면 `source.next.json`)을 쓴다 — 꼴은 변형 원고와 같다.
  * · 종료 코드 3 = 구독 사용 한도(다른 요금제나 API 로 바꾸지 않는다).
  */
 import path from "node:path";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import {
   assembleSource,
   bankDraftSchema,
@@ -27,7 +27,7 @@ import {
   solverPrompt,
   writerPrompt,
 } from "./lib/bankPrompt";
-import type { BankScenario, BankSlot } from "./lib/bankPlan";
+import { NEW_TYPES, type BankScenario, type BankSlot } from "./lib/bankPlan";
 import {
   gradeRecords,
   loadIndexes,
@@ -49,7 +49,12 @@ import {
   type GradeKo,
   type VariantLevel,
 } from "./lib/paths";
-import { askScenarios, gradesFromArgs } from "./bank-plan";
+import {
+  askScenarios,
+  assetsFor,
+  gradesFromArgs,
+  loadPlans,
+} from "./bank-plan";
 
 const WRITE_BATCH = 5;
 const SOLVE_BATCH = 10;
@@ -57,6 +62,11 @@ export const MAX_FIXES = 2;
 export const MAX_REPLACED = 2;
 /** 한 상황에서 기계 검사에 이만큼 걸리면 상황을 바꾼다. */
 export const MAX_MACHINE_TRIES = 5;
+
+/** 이미 음성을 만든 원고는 덮지 않는다 — 새 원고는 옆에 두고, 음성을 다시 열 때 바꾼다. */
+export const sourceName = (dir: string) =>
+  existsSync(path.join(dir, "audio.mp3")) ? "source.next.json" : "source.json";
+type BankNumber = (typeof BANK_BUNDLES)[number];
 
 export interface SolverItem {
   id: string;
@@ -66,6 +76,7 @@ export interface SolverItem {
   noListening: string;
   awkward: string;
   translation: string;
+  level: string;
 }
 
 /** 풀이 → 쓰는 이에게 돌려줄 문제. 비면 통과. */
@@ -82,6 +93,7 @@ export function solverFlags(solved: SolverItem, answer: number): string[] {
   say("듣지 않고도 답을 짐작할 수 있습니다", solved.noListening);
   say("영어가 어색합니다", solved.awkward);
   say("해석이 틀렸습니다", solved.translation);
+  say("그 학년 · 난이도에 맞지 않습니다", solved.level);
   return flags;
 }
 
@@ -130,7 +142,7 @@ async function patiently<T>(label: string, run: () => Promise<T>): Promise<T> {
 class GradeRun {
   readonly slots: BankSlot[];
   readonly scenarios: Map<string, BankScenario>;
-  /** 유형마다 이미 쓴 문항의 한 줄. */
+  /** 유형마다 이 학년에서 이미 쓴 문항의 한 줄. */
   readonly written: Record<string, string[]> = {};
 
   constructor(
@@ -172,7 +184,12 @@ class GradeRun {
   /** 쓰기 · 고쳐 쓰기 한 번 — 받은 답을 바로 기계로 잰다. */
   private async write(batch: BankRecord[]): Promise<BankRecord[]> {
     const redo = batch.some((r) => r.draft);
-    const tasks = batch.map((r) => ({ slot: r.slot, scenario: r.scenario }));
+    const assets = assetsFor(batch.map((r) => r.slot));
+    const tasks = batch.map((r) => ({
+      slot: r.slot,
+      scenario: r.scenario,
+      asset: assets.get(r.slot.id),
+    }));
     const answer = await patiently(batch[0].slot.id, async () => {
       const value = jsonFrom(
         await this.pool.claude(
@@ -202,7 +219,11 @@ class GradeRun {
         // 고쳐 쓰기에서 빠졌으면 앞의 문제를 그대로 들고 다시 간다.
         if (!raw && record.issues.length) return record;
         if (!raw) throw new Error("답에 이 칸이 빠졌습니다.");
-        draft = toSourceItem(record.slot, bankDraftSchema.parse(raw));
+        draft = toSourceItem(
+          record.slot,
+          bankDraftSchema.parse(raw),
+          assets.get(record.slot.id),
+        );
         issues = checkBankItem(draft, this.indexes);
       } catch (error) {
         issues = [
@@ -260,7 +281,11 @@ class GradeRun {
     const [scenario] = await askScenarios(
       this.pool,
       [record.slot],
-      [...this.scenarios.values()],
+      new Map(loadPlans()).set(this.grade, {
+        slots: this.slots,
+        scenarios: this.scenarios,
+      }),
+      [`- ${record.slot.id}: ${record.scenario.situation}`],
     );
     this.scenarios.set(scenario.id, scenario);
     savePlan(this.grade, this.slots, this.scenarios);
@@ -273,12 +298,19 @@ class GradeRun {
     return next;
   }
 
-  async set(bundle: number, level: VariantLevel) {
+  /** `wanted` 로 유형을 거르면 그것만 쓴다 — 스무 문항이 다 지난 뒤에야 `source.json` 이 생긴다. */
+  async set(
+    bundle: number,
+    level: VariantLevel,
+    wanted: (slot: BankSlot) => boolean,
+  ) {
     const started = Date.now();
     const label = `${this.grade} ${bundle} ${level}`;
-    const slots = this.slots.filter(
+    const all = this.slots.filter(
       (s) => s.bundle === bundle && s.level === level,
     );
+    const slots = all.filter(wanted);
+    if (!slots.length) return;
     let records = slots.map((slot) => {
       const saved = loadRecord(slot);
       // 배정표가 바뀐 칸은 처음부터.
@@ -316,20 +348,16 @@ class GradeRun {
       records = records.map((r) => update.get(r.slot.id) ?? r);
     }
     const stuck = records.filter((r) => r.state === "stuck");
-    if (!stuck.length)
-      writeJson(
-        path.join(
-          levelDir(
-            {
-              grade: this.grade,
-              bank: bundle as (typeof BANK_BUNDLES)[number],
-            },
-            level,
-          ),
-          "source.json",
-        ),
-        assembleSource(records.map((r) => r.draft!)),
+    const complete = all
+      .map(loadRecord)
+      .flatMap((r) => (r?.state === "passed" ? [r.draft!] : []));
+    if (complete.length === all.length) {
+      const dir = levelDir(
+        { grade: this.grade, bank: bundle as BankNumber },
+        level,
       );
+      writeJson(path.join(dir, sourceName(dir)), assembleSource(complete));
+    }
     const first = records.map((r) => r.rounds[0]).filter(Boolean);
     const line = {
       at: new Date().toISOString(),
@@ -363,27 +391,33 @@ async function main() {
       throw new Error(`${flag} 의 값을 읽을 수 없습니다: «${value}»`);
     return picked;
   };
+  const kind = argValue("--types") ?? "all";
+  if (!["all", "old", "new"].includes(kind))
+    throw new Error("--types 는 all · old(시험에 있는 유형) · new(없는 유형)");
+  const only = argValue("--only")?.normalize("NFC").split(",");
+  const wanted = (slot: BankSlot) =>
+    only
+      ? only.includes(slot.id)
+      : kind === "all" ||
+        NEW_TYPES[slot.grade].includes(slot.type) === (kind === "new");
   const bundles = pick("--bundles", BANK_BUNDLES);
   const levels = pick("--levels", LEVELS);
   const indexes = loadIndexes();
-  const results = await Promise.allSettled(
-    gradesFromArgs().map(async (grade) => {
-      const run = new GradeRun(grade, pool, indexes);
-      // 묶음은 차례로 — 뒤 묶음이 앞 묶음의 «이미 쓴 문항»을 본다.
-      for (const bundle of bundles) {
-        const sets = await Promise.allSettled(
-          levels.map((level) => run.set(bundle, level)),
-        );
-        for (const s of sets) if (s.status === "rejected") throw s.reason;
-      }
-    }),
+  const runs = gradesFromArgs().map(
+    (grade) => new GradeRun(grade, pool, indexes),
   );
-  const sum = (kind: string) => {
-    const calls = pool.calls.filter((c) => c.kind === kind);
-    return `${kind} ${calls.length}번 · 답 ${calls.reduce((n, c) => n + c.outputTokens, 0)}토큰`;
-  };
-  console.log(`부른 수: ${sum("claude")} / ${sum("codex")}`);
-  const failed = results.filter((r) => r.status === "rejected");
+  // 묶음은 차례로 — 모든 학년의 1묶음이 끝나야 2묶음으로 간다. 뒤 묶음은 앞 묶음의 «이미 쓴 문항»을 본다.
+  const failed: PromiseRejectedResult[] = [];
+  for (const bundle of bundles) {
+    const sets = await Promise.allSettled(
+      runs.flatMap((run) =>
+        levels.map((level) => run.set(bundle, level, wanted)),
+      ),
+    );
+    failed.push(...sets.filter((s) => s.status === "rejected"));
+    if (failed.length) break;
+  }
+  console.log(pool.summary());
   for (const f of failed) console.error(String(f.reason?.message ?? f.reason));
   if (failed.length)
     process.exit(

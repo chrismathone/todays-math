@@ -7,10 +7,18 @@
  *   해설 하나에 제작 사정(«정답을 5번에 두어야 해서»)이 들어갔다. 세 가지를 쓰기 전에 짚게 한다.
  * b3 (2026-12-22) — 중2 첫 묶음 60문항을 읽고: 표현의 뜻 문항이 «그 표현을 알면 짐작한다»는 표시로 헛돌고(한 칸이 다섯 번),
  *   검토자가 준 말을 그대로 받아 학년보다 어려운 낱말이 들어오고, 하 · 상의 대본이 목표보다 20% 길었다.
+ * b4 (2026-12-22) — 원장님 «유형별로 25개 난이도 별로 x3 · 서로 다른 문제 · 시험에 안 나와도 그 학년 수준에 맞춰서 전부 유형»: 상황을 짤 때
+ *   같은 유형을 여섯 학년에 걸쳐 견주고(상황표 먼저), 학년 시험에 없던 유형을 알리고, 푸는 쪽이 수준도 본다.
  */
+import type { Asset } from "./bankAssets";
 import { ENGLISH_ITEM_THEMES } from "../../../../src/contracts/englishItem.contract";
 import { LISTENING_SCRIPT_WORDS } from "../../../../src/lib/english/listening/generate/levels";
-import { functionOf, type BankScenario, type BankSlot } from "./bankPlan";
+import {
+  NEW_TYPES,
+  functionOf,
+  type BankScenario,
+  type BankSlot,
+} from "./bankPlan";
 import {
   BANK_LIMITS,
   WEATHER_PICTURES,
@@ -19,7 +27,7 @@ import {
 } from "./bankItem";
 import { LEVEL_LABELS, type VariantLevel } from "./paths";
 
-export const BANK_PROMPT_VERSION = "b3";
+export const BANK_PROMPT_VERSION = "b4";
 
 const GRADE_NOTE: Record<BankSlot["grade"], string> = {
   중1: "중학교 1학년(영어를 배운 지 4 ~ 5년) — 현재 · 과거 · 미래, can · should · want to 정도. 관계사 · 현재완료 · 수동태는 쓰지 않는다",
@@ -36,44 +44,118 @@ const LEVEL_NOTE: Record<VariantLevel, string> = {
 };
 
 const slotLine = (slot: BankSlot) =>
-  `${slot.id} · ${slot.type}/${slot.fn} · ${LEVEL_LABELS[slot.level]} · 소재 «${ENGLISH_ITEM_THEMES[slot.theme]}» · 답이 걸린 사람 ${slot.subject === "M" ? "남자" : "여자"}`;
+  `${slot.id} · ${slot.fn} · ${LEVEL_LABELS[slot.level]} · 소재 «${ENGLISH_ITEM_THEMES[slot.theme]}» · 답이 걸린 사람 ${slot.subject === "M" ? "남자" : "여자"}`;
 
 /* ───────────── 상황 짜기 ───────────── */
 
 export const SCENARIO_SYSTEM = [
-  "당신은 한국 중고등학생용 영어 듣기 문항 은행을 짜는 사람입니다. 문항을 쓰기 전에 칸마다 서로 다른 상황을 정합니다.",
+  "당신은 한국 중고등학생용 영어 듣기 문항 은행을 짜는 사람입니다. 문항을 쓰기 전에 칸마다 서로 다른 문제를 정합니다.",
   "",
   "- situation: 장소와 상황 한 줄(한국어 25 ~ 60자). 무엇을 두고 하는 말인지 물건 · 일 · 행사까지 또렷하게.",
   "- relation: 두 사람의 관계(한 사람이 말하면 누가 누구에게).",
-  "- pivot: 정답이 갈리는 점 한 줄. 무엇이 정답이고 무엇이 그럴듯한 오답인지.",
-  "- 칸의 기능 · 소재 · 난이도에 맞춥니다. 소재가 낯설면(인문 · 역사 · 사회) 그 학년 학생이 겪을 만한 일로 풉니다: 박물관 견학, 토론 수업, 마을 투표, 심리 실험 동아리처럼.",
-  "- 🔴 칸끼리, 그리고 «이미 쓴 상황»과 물건 · 장소 · 사건이 겹치지 않게 합니다. 흔한 것(생일 선물 · 잃어버린 물건 · 도서관 책 반납 · 버스 놓침 · 우산 · 숙제를 잊음)에 몰리지 않게 합니다.",
+  "- pivot: 답에 이르는 길 한 줄(60자 안쪽). 무슨 단서를 이어 정답이 되고 무엇이 그럴듯한 오답인지.",
+  "- key: 정답 한마디(예: 서점 / 속상함 / 수의사 — 반려견 주인 / 9:30 a.m. / 표 사기 → 간식 고르기 → 자리 찾기). 그림 상황 문항은 그림에 그릴 장면 한마디.",
+  "- 칸의 학년 · 기능 · 소재 · 난이도에 맞춥니다. 소재가 낯설면(인문 · 역사 · 사회) 그 학년 학생이 겪을 만한 일로 풉니다: 박물관 견학, 토론 수업, 마을 투표, 심리 실험 동아리처럼.",
+  "- 🔴 모두 서로 다른 문제여야 합니다. 칸끼리, 그리고 «이미 쓴 문제»(다른 학년 · 다른 난이도의 것도 있다)와 상황 · 묻는 것 · 답에 이르는 길이 달라야 합니다. 물건 · 이름 · 장소만 바꾼 것, 같은 문제를 쉽게(어렵게) 바꾼 것은 같은 문제입니다.",
+  "- 장소 · 관계 · 감정 · 의도 · 직업은 정답이 되풀이될 수 있습니다. 되도록 안 쓴 정답을 고르고, 되풀이하면 상황과 단서를 전혀 다르게 합니다.",
+  "- 흔한 것(생일 선물 · 잃어버린 물건 · 도서관 책 반납 · 버스 놓침 · 우산 · 숙제를 잊음)에 몰리지 않게 합니다.",
   "- 실제 상표 · 실존 인물 · 실제 학교 이름을 쓰지 않습니다. 기출 · 교재의 상황을 옮기지 않습니다.",
-  '- JSON 배열 하나만 냅니다: [{"id":"…","situation":"…","relation":"…","pivot":"…"}]',
+  '- JSON 배열 하나만 냅니다: [{"id":"…","situation":"…","relation":"…","pivot":"…","key":"…"}]',
 ].join("\n");
 
+/** 상황표 한 줄 — 짜는 쪽과 겹침을 찾는 쪽이 같은 줄을 본다. */
+export const tableLine = (s: BankScenario) =>
+  `${s.situation} | ${s.pivot} | 정답 ${s.key}${s.asset ? ` | 그림 ${s.asset}` : ""}`;
+
+const assetLines = (asset: Asset) =>
+  asset.pictures.map((p) => `${p.alt} — ${p.draw}`).join(" / ");
+
+/** 한 유형의 칸 여럿 — 학년 · 난이도가 섞여 있어도 된다. */
 export function scenarioPrompt(
   slots: BankSlot[],
-  used: string[],
+  sameType: BankScenario[],
   avoid: string[] = [],
+  assets: Map<string, Asset> = new Map(),
 ): string {
-  const functions = [...new Map(slots.map((s) => [s.fn, functionOf(s)]))];
+  const functions = [
+    ...new Map(slots.map((s) => [`${s.grade} ${s.fn}`, functionOf(s)])),
+  ];
+  const grades = [...new Set(slots.map((s) => s.grade))];
   return [
-    `학년: ${GRADE_NOTE[slots[0].grade]}`,
+    "[학년]",
+    ...grades.map((grade) => `- ${GRADE_NOTE[grade]}`),
+    "",
+    "[난이도]",
+    ...Object.values(LEVEL_NOTE).map((note) => `- ${note}`),
     "",
     "[기능]",
     ...functions.map(([key, f]) => `- ${key}: ${f.stem} — ${f.note}`),
     "",
     `[칸 ${slots.length}개]`,
-    ...slots.map((slot) => `- ${slotLine(slot)}`),
+    ...slots.flatMap((slot) => {
+      const asset = assets.get(slot.id);
+      return [
+        `- ${slotLine(slot)}`,
+        ...(asset ? [`  쓸 그림(${asset.id}): ${assetLines(asset)}`] : []),
+      ];
+    }),
+    ...(assets.size
+      ? [
+          "",
+          "🔴 그림이 정해진 칸은 그 그림에 보이는 것으로만 문제를 짭니다. 같은 그림(이름이 같은 것)을 쓰는 다른 문제와는 대화의 내용 · 묻는 것 · 정답이 모두 달라야 합니다. 다섯 장 보기의 정답은 다섯 가운데 앞 문제와 다른 것으로 고릅니다. 장면 하나에 맞는 대화도 앞 문제와 다른 일을 두고 하는 말이어야 합니다.",
+        ]
+      : []),
     "",
-    "[이미 쓴 상황 — 겹치지 않게]",
-    ...(used.length ? used.map((line) => `- ${line}`) : ["(없음)"]),
+    "[같은 유형에서 이미 쓴 문제 — 상황 · 묻는 것 · 답에 이르는 길이 모두 다르게]",
+    ...(sameType.length
+      ? sameType.map((s) => `- ${tableLine(s)}`)
+      : ["(없음)"]),
     ...(avoid.length
-      ? ["", "[방금 낸 것 가운데 겹친 것 — 전혀 다른 상황으로]", ...avoid]
+      ? ["", "[방금 낸 것 가운데 겹친 것 — 전혀 다른 문제로]", ...avoid]
       : []),
   ].join("\n");
 }
+
+/* ───────────── 겹치는 줄 찾기(다른 모델) ───────────── */
+
+export const dedupePrompt = (
+  fresh: { id: string; line: string }[],
+  known: { id: string; line: string }[],
+) =>
+  [
+    "당신은 영어 듣기 문항 은행의 검토자입니다. 파일이나 명령은 쓰지 말고 글만 읽고 답하세요. 한 줄이 문제 하나입니다: 상황 | 답에 이르는 길 | 정답.",
+    "[새 줄]의 하나하나를 다른 새 줄 · [이미 있는 줄]과 견주어 «같은 문제»인 짝을 모두 찾으세요.",
+    "- 같은 문제: 물건 · 이름 · 장소만 바꾸면 한쪽이 다른 쪽이 되는 것. 사건의 얼개와 답에 이르는 길이 같다. 쉽게(어렵게) 바꾼 것도 같은 문제다.",
+    "- 같은 문제가 아님: 소재나 정답만 같고 사건과 단서가 다른 것(둘 다 정답이 «서점»이어도 하나는 계산, 하나는 작가 사인회).",
+    "- 학생이 두 문제를 잇달아 풀 때 «아까 그 문제»라고 느낄지를 잣대로 삼습니다. 억지로 찾지 마세요.",
+    "- a 는 새 줄의 이름, b 는 짝의 이름, why 는 무엇이 같은지 한 문장.",
+    "",
+    "[새 줄]",
+    ...fresh.map((f) => `${f.id} | ${f.line}`),
+    "",
+    "[이미 있는 줄]",
+    ...(known.length ? known.map((k) => `${k.id} | ${k.line}`) : ["(없음)"]),
+  ].join("\n");
+export const DEDUPE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["pairs"],
+  properties: {
+    pairs: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["a", "b", "why"],
+        properties: {
+          a: { type: "string" },
+          b: { type: "string" },
+          why: { type: "string" },
+        },
+      },
+    },
+  },
+} as const;
 
 /* ───────────── 문항 쓰기 ───────────── */
 
@@ -100,18 +182,19 @@ export const WRITER_SYSTEM = [
   "- cast: 말하는 사람마다 s · role(man 어른 남자 · woman 어른 여자 · boy 남학생 · girl 여학생) · label(한국어로 누구인지).",
   "",
   "[그림]",
-  '- 그림 보기는 {"alt":"한국어 한 줄","draw":"그리는 이에게 줄 영어 한두 문장"}. 그림 안에 글자 · 숫자를 넣지 않습니다. 다섯이 한눈에 서로 달라 보여야 합니다. alt 에 정답 · 오답을 적지 않습니다.',
+  "- 그림은 칸마다 정해져 있습니다(«쓸 그림»). 그림 보기는 준 다섯의 이름(— 앞의 한국어)을 글자 그대로 choices 에 적고, 정답 그림이 정답 자리에 오게 차례를 바꿉니다. 그림에 없는 것을 있다고 하거나 그림을 고치지 않습니다.",
   `- 날씨 보기는 이 이름 가운데 다섯을 글로 적습니다: ${Object.keys(WEATHER_PICTURES).join(" · ")}. «흐림»과 «구름 조금»은 함께 쓰지 않습니다.`,
-  "- 그림 상황 문항은 picture(alt · draw)와 dialogues(짧은 대화 다섯, 대화마다 두 줄)를 씁니다. 어색한 대화 문항도 dialogues 다섯입니다. 이 둘은 lines 와 choices 를 빈 배열로 둡니다.",
+  "- 그림 상황 문항은 dialogues(짧은 대화 다섯, 대화마다 두 줄)를 씁니다. 오답 대화 넷이 그림에 우연히 맞지 않는지 하나씩 봅니다. 어색한 대화 문항도 dialogues 다섯입니다. 이 둘은 lines 와 choices 를 빈 배열로 둡니다.",
   "- 그림 문항은 contrast 에 정답 그림이 무엇으로 갈리는지 적습니다. 아니면 null.",
   "",
   "[답 형식] JSON 배열 하나만. 칸마다 하나:",
-  '{"id":"칸 이름","stem":"발문","stemSpoken":null,"cast":[{"s":"M","role":"boy","label":"친구"},{"s":"W","role":"girl","label":"Mina"}],"lines":[{"s":"M","en":"…","ko":"…"}],"dialogues":null,"choices":["…","…","…","…","…"],"picture":null,"evidence":"…","notes":["…","…","…","…","…"],"contrast":null}',
+  '{"id":"칸 이름","stem":"발문","stemSpoken":null,"cast":[{"s":"M","role":"boy","label":"친구"},{"s":"W","role":"girl","label":"Mina"}],"lines":[{"s":"M","en":"…","ko":"…"}],"dialogues":null,"choices":["…","…","…","…","…"],"evidence":"…","notes":["…","…","…","…","…"],"contrast":null}',
 ].join("\n");
 
 export interface WriteTask {
   slot: BankSlot;
   scenario: BankScenario;
+  asset?: Asset;
 }
 
 export function writerPrompt(
@@ -125,7 +208,7 @@ export function writerPrompt(
     `난이도: ${LEVEL_NOTE[level]}`,
     "",
     `[칸 ${tasks.length}개]`,
-    ...tasks.flatMap(({ slot, scenario }) => {
+    ...tasks.flatMap(({ slot, scenario, asset }) => {
       const f = functionOf(slot);
       const target = base * (f.length ?? 1);
       return [
@@ -134,13 +217,19 @@ export function writerPrompt(
         `- 발문의 꼴: ${stemFormsFor(slot).join(" 또는 ")}`,
         `- 기능: ${f.note}`,
         `- ${f.monologue ? `한 사람이 하는 말(말하는 사람 ${f.stem.includes("{S}") ? slot.subject : "M 또는 W"})` : f.form === "scene" || f.form === "odd" ? "짧은 대화 다섯" : "두 사람의 대화"} · 대본 전체 영어 ${Math.round(target)}낱말 안팎(${Math.ceil(target * BANK_LIMITS.words[0])} ~ ${Math.floor(target * BANK_LIMITS.words[1])} 밖이면 버린다. 목표보다 늘 길어지는 버릇이 있으니 한 마디 덜 쓴다)`,
+        ...(NEW_TYPES[grade].includes(slot.type)
+          ? [
+              "- 이 학년 시험에는 없던 유형입니다. 발문 꼴만 다른 학년에서 빌렸고, 낱말 · 문장 길이 · 문법 · 소재는 위 학년의 기준을 그대로 지킵니다.",
+            ]
+          : []),
         `- 정답 자리: ${slot.answer}번`,
         `- 소재: ${ENGLISH_ITEM_THEMES[slot.theme]}`,
-        `- 상황: ${scenario.situation} / ${scenario.relation} / 갈리는 점: ${scenario.pivot}`,
+        `- 상황: ${scenario.situation} / ${scenario.relation} / 갈리는 점: ${scenario.pivot} / 정답: ${scenario.key}`,
+        ...(asset ? [`- 쓸 그림: ${assetLines(asset)}`] : []),
         ...(written[slot.type]?.length
           ? [
               "- 같은 유형에서 이미 쓴 문항(첫 줄 · 말버릇 · 보기까지 다르게):",
-              ...written[slot.type].slice(-12).map((line) => `  · ${line}`),
+              ...written[slot.type].slice(-25).map((line) => `  · ${line}`),
             ]
           : []),
       ];
@@ -173,15 +262,8 @@ export function draftText({ slot, item, cast }: BankItem): string {
     choices: paired
       ? []
       : item.choices.map((c) =>
-          c.kind === "text"
-            ? c.text
-            : form === "weather"
-              ? c.image.alt.replace("날씨 그림 — ", "")
-              : { alt: c.image.alt, draw: c.image.draw },
+          c.kind === "text" ? c.text : c.image.alt.replace("날씨 그림 — ", ""),
         ),
-    picture: item.stemImage
-      ? { alt: item.stemImage.alt, draw: item.stemImage.draw }
-      : null,
     evidence: item.evidence,
     notes: item.distractorNotes,
     contrast: item.imageContrast ?? null,
@@ -237,6 +319,7 @@ export function blindSheet(items: BankItem[]): string {
 export const solverPrompt = (items: BankItem[]) =>
   [
     `당신은 영어 듣기 시험의 검토자입니다. 아래는 한국 ${items[0].slot.grade} 학생용 듣기 문항 ${items.length}개이고 정답은 적혀 있지 않습니다. 파일이나 명령은 쓰지 말고 글만 읽고 답하세요.`,
+    `이 묶음의 기준 — 학년: ${GRADE_NOTE[items[0].slot.grade]} / 난이도: ${LEVEL_NOTE[items[0].slot.level]}`,
     "문항마다:",
     "- answer: 대본을 근거로 고른 답(1 ~ 5). 답이 없으면 0.",
     "- reason: 근거 한 문장(한국어).",
@@ -244,6 +327,7 @@ export const solverPrompt = (items: BankItem[]) =>
     "- noListening: 대본을 듣지 않고 발문과 보기만 보고도 답을 짐작할 수 있으면 까닭, 없으면 빈 글. 보기 가운데 하나만 결이 다르거나 상식으로 정해지는 경우입니다. 대부분의 학생이 실제로 그 보기를 찍을 만할 때만 적습니다. 표현의 의미를 묻는 문항에서 «그 표현을 이미 알면 고른다»는 적지 않습니다(그것이 묻는 것입니다).",
     "- awkward: 원어민이 하지 않을 영어(문법 잘못 · 어색한 짝 · 앞뒤가 안 이어지는 말)가 있으면 그 말과 고친 말, 없으면 빈 글. 취향 차이는 적지 않습니다. 어색한 대화를 고르는 문항에서 정답인 대화의 어긋남은 적지 않습니다.",
     "- translation: 〔〕 안의 해석이 틀렸거나 말투가 대화 안에서 바뀌면 그 말, 없으면 빈 글. 의역은 잘못이 아닙니다 — 우리말에 자연스럽게 더한 호칭(누나 · 언니 · 선생님)과 앞뒤로 분명한 낱말의 풀이도 잘못이 아닙니다.",
+    "- level: 낱말 · 문법 · 상황이 위 학년보다 뚜렷이 어렵거나(배우지 않은 낱말이 뜻을 가르는 자리에 있음) 뚜렷이 쉬우면 그 말과 까닭, 맞으면 빈 글. 난이도는 한 단계 이상 어긋날 때만 적습니다.",
     "",
     blindSheet(items),
   ].join("\n");
@@ -267,6 +351,7 @@ export const SOLVER_SCHEMA = {
           "noListening",
           "awkward",
           "translation",
+          "level",
         ],
         properties: {
           id: string,
@@ -276,6 +361,7 @@ export const SOLVER_SCHEMA = {
           noListening: string,
           awkward: string,
           translation: string,
+          level: string,
         },
       },
     },

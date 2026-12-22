@@ -1,8 +1,32 @@
 /** 은행의 파일 — 배정표(`_shared/plan/{학년}.json`)와 문항 원고(`_shared/items/{학년}/{칸}.json`). 모두 저장소 밖. */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+} from "node:fs";
 import path from "node:path";
-import { gradeSlots, type BankScenario, type BankSlot } from "./bankPlan";
-import { GramIndex, type BankItem, type OverlapIndexes } from "./bankItem";
+import {
+  assetSchema,
+  assetSortOf,
+  pictureId,
+  type Asset,
+  type AssetTable,
+} from "./bankAssets";
+import {
+  functionOf,
+  gradeSlots,
+  type BankScenario,
+  type BankSlot,
+} from "./bankPlan";
+import {
+  GramIndex,
+  rehomeItem,
+  withPictureIds,
+  type BankItem,
+  type OverlapIndexes,
+} from "./bankItem";
 import { writeFileAtomic } from "./openai";
 import { readOriginalScriptPdf } from "./originalScript";
 import {
@@ -82,6 +106,91 @@ export function gradeRecords(grade: GradeKo): BankRecord[] {
     .filter((name) => name.endsWith(".json"))
     .sort()
     .map((name) => readJson<BankRecord>(path.join(dir, name))!);
+}
+
+const assetFile = path.join(BANK_SHARED_DIR, "assets.json");
+export const loadAssets = (): AssetTable =>
+  readJson<AssetTable>(assetFile) ?? { assets: [], use: {} };
+export const saveAssets = (table: AssetTable) => writeJson(assetFile, table);
+export function newAsset(
+  table: AssetTable,
+  sort: Asset["sort"],
+  pictures: Asset["pictures"],
+  ideas: string[],
+): Asset {
+  const kind = sort === "scene" ? "scene" : "set";
+  const nth = table.assets.filter((a) => a.kind === kind).length + 1;
+  const asset = assetSchema.parse({
+    id: `${kind}-${String(nth).padStart(3, "0")}`,
+    kind,
+    sort,
+    pictures,
+    ideas: ideas.map((i) => i.slice(0, 200)),
+  });
+  table.assets.push(asset);
+  return asset;
+}
+
+/**
+ * 처음 배정표로 쓴 문항을 새 칸으로 옮긴다 — 학년마다 한 번. 처음 것은 `first/` 에 그대로 남긴다(지우지 않는다).
+ * 옮긴 수를 돌려준다. 이미 옮겼으면 null.
+ */
+export function adoptFirstPlan(
+  grade: GradeKo,
+  table: AssetTable,
+): number | null {
+  const kept = path.join(BANK_SHARED_DIR, "first");
+  const oldItems = path.join(kept, "items", grade);
+  if (existsSync(oldItems) || !existsSync(itemsDir(grade))) return null;
+  mkdirSync(path.join(kept, "items"), { recursive: true });
+  mkdirSync(path.join(kept, "plan"), { recursive: true });
+  renameSync(itemsDir(grade), oldItems);
+  renameSync(planFile(grade), path.join(kept, "plan", `${grade}.json`));
+  const slots = gradeSlots(grade);
+  const scenarios = new Map<string, BankScenario>();
+  for (const slot of slots) {
+    if (!slot.from) continue;
+    const record = readJson<BankRecord>(
+      path.join(oldItems, `${slot.from}.json`),
+    );
+    if (!record) continue;
+    const choice = record.draft?.item.choices[slot.answer - 1];
+    const scenario: BankScenario = {
+      ...record.scenario,
+      id: slot.id,
+      key:
+        record.draft?.item.stemImage?.alt ??
+        (choice?.kind === "image" ? choice.image.alt : choice?.text) ??
+        "",
+    };
+    scenarios.set(slot.id, scenario);
+    let draft = record.draft && rehomeItem(record.draft, slot);
+    const pictures = draft
+      ? [
+          draft.item.stemImage,
+          ...draft.item.choices.map((c) =>
+            c.kind === "image" ? c.image : undefined,
+          ),
+        ].flatMap((p) => (p ? [{ alt: p.alt, draw: p.draw }] : []))
+      : [];
+    if (draft && pictures.length) {
+      const sort = assetSortOf(slot);
+      let ids: string[] = [];
+      if (sort) {
+        // 이미 쓴 그림도 자산이다 — 다른 문항이 다시 쓴다.
+        const asset = newAsset(table, sort, pictures, [
+          `${functionOf(slot).stem} — ${scenario.situation}`,
+        ]);
+        table.use[slot.id] = asset.id;
+        scenario.asset = asset.id;
+        ids = pictures.map((_, i) => pictureId(asset, i));
+      }
+      draft = withPictureIds(draft, ids);
+    }
+    saveRecord({ ...record, slot, scenario, draft });
+  }
+  savePlan(grade, slots, scenarios);
+  return scenarios.size;
 }
 
 const linesOf = (item: BankItem) => item.item.lines.map((line) => line.en);

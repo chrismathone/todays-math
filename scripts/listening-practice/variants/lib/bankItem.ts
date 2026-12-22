@@ -8,8 +8,20 @@ import {
   LISTENING_SCRIPT_WORDS,
   LISTENING_SPEECH_WPM,
 } from "../../../../src/lib/english/listening/generate/levels";
-import { GRADE_CODES, type GradeKo, type VariantLevel } from "./paths";
-import { functionOf, stemsOf, type BankSlot } from "./bankPlan";
+import type { GradeKo, VariantLevel } from "./paths";
+import {
+  pictureId,
+  pictureKey,
+  type Asset,
+  type Picture,
+  pictureSchema,
+} from "./bankAssets";
+import {
+  functionOf,
+  stemsOf,
+  type BankSlot,
+  emotionInEnglish,
+} from "./bankPlan";
 import {
   sourceItemSchema,
   variantSourceSchema,
@@ -25,7 +37,6 @@ const lineSchema = z.object({
   en: text(1000),
   ko: text(1000),
 });
-const pictureSchema = z.object({ alt: text(200), draw: text(600) });
 /** 쓰는 이가 내는 꼴. */
 export const bankDraftSchema = z.object({
   id: z.string(),
@@ -45,7 +56,6 @@ export const bankDraftSchema = z.object({
   /** 짧은 대화 다섯(그림 상황 · 어색한 대화). */
   dialogues: z.array(z.array(lineSchema).min(2).max(4)).max(5).nullish(),
   choices: z.array(z.union([text(500), pictureSchema])).default([]),
-  picture: pictureSchema.nullish(),
   evidence: text(600),
   notes: z.array(text(300)).length(5),
   contrast: z.string().trim().max(600).nullish(),
@@ -70,10 +80,20 @@ export const WEATHER_PICTURES: Record<string, { alt: string; draw: string }> =
       name,
       {
         alt: `날씨 그림 — ${name}`,
-        draw: `A simple flat weather illustration: ${scene}. Plain light background. No text, no numbers.`,
+        draw: `${scene[0].toUpperCase()}${scene.slice(1)}.`,
       },
     ]),
   );
+export const WEATHER_IDS: Record<string, string> = {
+  맑음: "sunny",
+  흐림: "cloudy",
+  비: "rain",
+  눈: "snow",
+  바람: "wind",
+  안개: "fog",
+  "천둥 번개": "thunder",
+  "구름 조금": "partly-cloudy",
+};
 const ORDINALS = [
   "첫째 대화",
   "둘째 대화",
@@ -89,10 +109,13 @@ export interface BankItem {
   cast: Record<string, CastMember>;
 }
 
-const two = (n: number) => String(n).padStart(2, "0");
-
 /** 쓰는 이의 답 → 원고의 문항. 자리 · 번호 · 정답은 배정표가 정한다. */
-export function toSourceItem(slot: BankSlot, draft: BankDraft): BankItem {
+export function toSourceItem(
+  slot: BankSlot,
+  draft: BankDraft,
+  /** 그림 문항이 쓰는 자산 — 그림은 쓰는 이가 짓지 않고 자산표에서 온다. */
+  asset?: Asset,
+): BankItem {
   const { form, note } = functionOf(slot);
   const who = (s: "M" | "W" | "N") => `q${slot.number}_${s.toLowerCase()}`;
   const cast: Record<string, CastMember> = Object.fromEntries(
@@ -122,22 +145,24 @@ export function toSourceItem(slot: BankSlot, draft: BankDraft): BankItem {
         ...dialogue.map(line),
       ])
     : draft.lines.map(line);
-  const folder = `pending/bank-${GRADE_CODES[slot.grade]}-${slot.bundle}/${slot.level}/q${two(slot.number)}`;
   const image = (
-    name: string,
-    picture: { alt: string; draw: string },
+    id: string,
+    picture: Picture,
     width: number,
     height: number,
   ) => ({
-    key: `${folder}-${name}.png`,
+    key: pictureKey(id),
     width,
     height,
     alt: picture.alt,
     draw: picture.draw,
   });
+  const drawn = form === "scene" || form === "scene_check";
+  if ((drawn || form === "picture") && !asset)
+    throw new Error(`${slot.id} 의 그림 자산이 없습니다.`);
   const choices = paired
     ? ORDINALS.map((label) => ({ kind: "text" as const, text: label }))
-    : draft.choices.map((choice, i) => {
+    : draft.choices.map((choice) => {
         if (form === "weather") {
           const name = typeof choice === "string" ? choice : choice.alt;
           const picture = WEATHER_PICTURES[name];
@@ -147,24 +172,26 @@ export function toSourceItem(slot: BankSlot, draft: BankDraft): BankItem {
             );
           return {
             kind: "image" as const,
-            image: image(`c${i + 1}`, picture, 300, 300),
+            image: image(`weather-${WEATHER_IDS[name]}`, picture, 300, 300),
           };
         }
         if (form === "picture") {
-          if (typeof choice === "string")
-            throw new Error("그림 보기는 {alt, draw} 여야 합니다.");
+          const alt = typeof choice === "string" ? choice : choice.alt;
+          const at = asset!.pictures.findIndex((p) => p.alt === alt);
+          if (at < 0)
+            throw new Error(
+              `그림 보기는 준 다섯의 이름 그대로여야 합니다: «${alt}»`,
+            );
           return {
             kind: "image" as const,
-            image: image(`c${i + 1}`, choice, 300, 300),
+            image: image(pictureId(asset!, at), asset!.pictures[at], 300, 300),
           };
         }
         if (typeof choice !== "string")
           throw new Error("보기는 글이어야 합니다.");
         return { kind: "text" as const, text: choice };
       });
-  if (form === "scene" && !draft.picture)
-    throw new Error("그림 상황 문항에 picture 가 없습니다.");
-  const pictured = ["weather", "picture", "scene"].includes(form);
+  const pictured = drawn || form === "weather" || form === "picture";
   const item = sourceItemSchema.parse({
     number: slot.number,
     type: slot.type,
@@ -173,8 +200,8 @@ export function toSourceItem(slot: BankSlot, draft: BankDraft): BankItem {
     ...(draft.stemSpoken && draft.stemSpoken !== draft.stem
       ? { stemSpokenKo: draft.stemSpoken }
       : {}),
-    ...(form === "scene"
-      ? { stemImage: image("stem", draft.picture!, 640, 400) }
+    ...(drawn
+      ? { stemImage: image(asset!.id, asset!.pictures[0], 640, 400) }
       : {}),
     choices,
     answer: slot.answer,
@@ -265,6 +292,10 @@ export function choiceValue(choice: string): number | null {
     );
   const date = /^(\d{1,2})월 (\d{1,2})일$/.exec(choice);
   if (date) return Number(date[1]) * 40 + Number(date[2]);
+  // 수 · 시간 · 거리 — 단위가 다르면 큰 자리로 갈라, 섞어 쓴 보기는 차례 검사에 걸리게 한다.
+  const amount =
+    /^(\d+(?:\.\d+)?) ?(명|개|권|장|마리|대|자루|병|분|km|m)$/.exec(choice);
+  if (amount) return Number(amount[1]);
   const day = /^([월화수목금토일])요일$/.exec(choice);
   return day ? "월화수목금토일".indexOf(day[1]) : null;
 }
@@ -299,6 +330,8 @@ export function stemMatches(slot: BankSlot, stem: string): boolean {
 }
 
 /** 기계로 잰 문제 — 비면 통과. 문장은 쓰는 이에게 그대로 돌려준다. */
+export const STYLE_WORDS =
+  /\b(?:illustration|cartoon|watercolou?r|pastel|realistic|line art|flat design|cozy|cheerful atmosphere|warm lighting|in an? \w+ style)\b/i;
 /** 해설에 새어 나온 만드는 사정 — 정답 자리 · 보기 차례 · 칸 조건. */
 export const BACKSTAGE =
   /정답(?:을|은|이)? ?[^.]{0,12}(?:번|자리)에 (?:두|놓|맞추)|보기(?:를|에|는)? [^.]{0,20}(?:놓고|넣지 않|두어야)|정답 자리|칸 조건|출제 조건|목표 낱말/;
@@ -396,9 +429,9 @@ export function checkBankItem(
   if (form === "en" && korean.some(Boolean))
     issues.push("보기는 모두 영어 문장이어야 합니다.");
   if (
-    form === "ko" &&
+    (form === "ko" || form === "scene_check") &&
     slot.fn !== "mismatch_table" &&
-    !(slot.fn === "emotion" && slot.grade === "중3") &&
+    !(slot.fn === "emotion" && emotionInEnglish(slot.grade)) &&
     korean.some((k) => !k)
   )
     issues.push("보기는 모두 한국어여야 합니다.");
@@ -410,6 +443,26 @@ export function checkBankItem(
       issues.push(`값 보기의 꼴을 읽을 수 없습니다: ${texts.join(" / ")}`);
     else if (values.some((v, i) => i > 0 && v! <= values[i - 1]!))
       issues.push("값 보기는 작은 것(이른 것)부터 차례로 두세요.");
+  }
+  if (form === "value") {
+    const units = texts.map((t) => t.replace(/[\d.,: ]/g, ""));
+    if (
+      /분|명|개|권|장|마리|대|자루|병|m$/.test(units[0]) &&
+      new Set(units).size > 1
+    )
+      issues.push("값 보기의 단위는 다섯이 같아야 합니다.");
+  }
+  if (form === "order") {
+    const steps = texts.map((t) => t.split(" → "));
+    const same = new Set(steps.map((s) => [...s].sort().join("|")));
+    if (
+      steps.some((s) => s.length !== 3 || new Set(s).size !== 3) ||
+      same.size > 1
+    )
+      issues.push(
+        "순서 보기는 같은 세 일의 차례만 바꾼 «A → B → C» 다섯이어야 합니다.",
+      );
+    if (korean.some((k) => !k)) issues.push("순서 보기는 한국어로 씁니다.");
   }
   if (form === "table") {
     const columns = texts.map((t) => t.split(" · ").length);
@@ -434,6 +487,15 @@ export function checkBankItem(
     if (plain(joined).includes(plain(texts[slot.answer - 1])))
       issues.push("정답 문장이 대본에 그대로 나옵니다.");
   }
+
+  // 그림 설명 — 화풍은 모든 그림에 같은 문장 하나로 따로 붙인다.
+  const draws = [
+    item.stemImage?.draw,
+    ...item.choices.map((c) => (c.kind === "image" ? c.image.draw : undefined)),
+  ].filter((d): d is string => !!d);
+  const styled = draws.map((d) => STYLE_WORDS.exec(d)?.[0]).find(Boolean);
+  if (styled)
+    issues.push(`그림 설명에서 화풍 · 분위기 말을 빼세요: «${styled}»`);
 
   // 해설은 학생이 읽는다 — 만드는 사정이 새면 안 된다.
   const backstage = [item.evidence, ...item.distractorNotes]
@@ -503,3 +565,48 @@ export const averageSentenceWords = (lines: string[]) =>
     1,
     lines.reduce((n, line) => n + sentenceCount(line), 0),
   );
+
+/** 그림 열쇠를 자산 이름으로 — 날씨는 정해 둔 글까지, 나머지는 `ids`(차례대로)로. */
+export function withPictureIds(moved: BankItem, ids: string[]): BankItem {
+  const { item } = moved;
+  let at = 0;
+  const image = <T extends { key: string; alt: string }>(value: T): T => {
+    const weather = value.alt.replace(/^날씨 그림 — /, "");
+    return WEATHER_PICTURES[weather]
+      ? {
+          ...value,
+          ...WEATHER_PICTURES[weather],
+          key: pictureKey(`weather-${WEATHER_IDS[weather]}`),
+        }
+      : { ...value, key: pictureKey(ids[at++]) };
+  };
+  return {
+    ...moved,
+    item: sourceItemSchema.parse({
+      ...item,
+      ...(item.stemImage ? { stemImage: image(item.stemImage) } : {}),
+      choices: item.choices.map((choice) =>
+        choice.kind === "image"
+          ? { ...choice, image: image(choice.image) }
+          : choice,
+      ),
+    }),
+  };
+}
+
+/** 문항을 다른 칸으로 옮긴다 — 번호 · 인물 열쇠만 바뀌고 글은 그대로다. */
+export function rehomeItem(moved: BankItem, slot: BankSlot): BankItem {
+  const who = (key: string) => key.replace(/^q\d+_/, `q${slot.number}_`);
+  const { item } = moved;
+  return {
+    slot,
+    cast: Object.fromEntries(
+      Object.entries(moved.cast).map(([key, value]) => [who(key), value]),
+    ),
+    item: sourceItemSchema.parse({
+      ...item,
+      number: slot.number,
+      lines: item.lines.map((line) => ({ ...line, who: who(line.who) })),
+    }),
+  };
+}

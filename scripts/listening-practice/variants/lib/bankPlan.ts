@@ -1,5 +1,7 @@
 /**
- * 듣기 문항 은행의 배정표 — 학년마다 300칸(5묶음 × 하 · 중 · 상 × 20문항)의 유형 · 기능 · 소재 · 정답 자리(2026-12-22).
+ * 듣기 문항 은행의 배정표 — 학년마다 900칸: 유형 열둘 × 하 · 중 · 상 × 25, 난이도마다 열다섯 묶음 × 20문항
+ * (2026-12-22 원장님 «유형 하나당 … 서로 다른 문제 12유형» · «유형별로 25개 난이도 별로 x3»).
+ * 그 학년 시험에 없는 유형(`NEW_TYPES`)은 가장 가까운 학년의 발문 꼴을 빌리고 낱말 · 길이 · 문법은 쓰는 학년을 따른다.
  *
  * 여기까지는 결정적이다(같은 입력이면 같은 표). 칸마다의 상황 한 줄은 `bank-plan.ts` 가 구독 CLI 로 채운다.
  * 발문의 꼴은 그 학년의 기출 · 변형에 실제로 나온 것만 적었다. 한 담화 두 문항 · 그림 속 글자가 답이 되는 문항
@@ -9,6 +11,7 @@ import type { z } from "zod";
 import type { listeningQuestionTypeSchema } from "../../../../src/contracts/englishListeningMetadata.contract";
 import { ENGLISH_ITEM_THEMES } from "../../../../src/contracts/englishItem.contract";
 import type { GradeKo, VariantLevel } from "./paths";
+import written from "./bankWritten.json";
 
 export type ListeningQuestionType = z.infer<typeof listeningQuestionTypeSchema>;
 export type BankTheme = keyof typeof ENGLISH_ITEM_THEMES;
@@ -17,7 +20,7 @@ const THEMES = Object.keys(ENGLISH_ITEM_THEMES) as BankTheme[];
 /**
  * 보기의 꼴: `ko` 한국어 글 · `en` 영어 문장 · `value` 같은 단위의 값(작은 것부터) · `pair` «○○ — ○○» 관계 ·
  * `table` 표의 다섯 줄 · `picture` 그림 다섯 · `weather` 날씨 그림 다섯(정해 둔 그림에서 고른다) ·
- * `scene` 그림 한 장 + 짧은 대화 다섯 · `odd` 짧은 대화 다섯(어색한 것).
+ * `order` 세 가지 일의 차례 «A → B → C» · `scene_check` 그림 한 장 + 그림에 보이는 것 다섯(하나만 대화와 다르다) · `scene` 그림 한 장 + 짧은 대화 다섯 · `odd` 짧은 대화 다섯(어색한 것).
  */
 export type ChoiceForm =
   | "ko"
@@ -28,6 +31,8 @@ export type ChoiceForm =
   | "picture"
   | "weather"
   | "scene"
+  | "scene_check"
+  | "order"
   | "odd";
 
 export interface BankFunction {
@@ -79,6 +84,20 @@ const SCENE = fn(
   "scene",
   "그림 한 장에 짧은 대화 다섯. 그림만 보고 상황이 또렷해야 한다. 오답 대화 둘은 같은 곳에서 할 만한 다른 말이다",
 );
+const SCENE_CHECK = fn(
+  "scene_check",
+  "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "scene_check",
+  "두 사람이 사진이나 그림 하나를 두고 거기 보이는 것 다섯을 차례로 말한다. 넷은 그림과 같고 하나만 그림과 다르게 말한다(모양 · 무늬 · 개수 · 자리 · 하는 일 가운데 하나). 보기 다섯은 그림에서 짚는 것의 이름(«의자에 앉은 고양이»가 아니라 «고양이»)이고 대본에 나온 차례다",
+);
+/** 고르기 말고 — 같은 다섯 장으로 묻는 것을 바꾼다. */
+const PICK_PICTURE = fn(
+  "pick_picture",
+  "대화를 듣고, {S} {X} 가장 적절한 것을 고르시오.",
+  "picture",
+  "다섯 장 가운데 하나를 찾는다. 사는 것이 아니다 — {X} 는 «만든 연으로» · «잃어버린 가방으로» · «빌려 간 의자로» 처럼. 대화에서 후보를 하나씩 지운다",
+);
+const SCENES = [SCENE, SCENE, SCENE, SCENE_CHECK, SCENE_CHECK, SCENE_CHECK];
 const TABLE = fn(
   "table",
   "다음 표를 보면서 대화를 듣고, {S} {X} 고르시오.",
@@ -105,6 +124,12 @@ const INTENT = (stem: string) =>
     "ko",
     "마지막 말이 무엇을 하는 말인가(제안 · 거절 · 격려 · 충고 · 사과 · 감사 · 허락 · 요청 …). 보기는 두 글자 명사 다섯. 마지막 말 하나로 뜻이 정해져야 하고, 가까운 말(제안과 권유, 충고와 조언)을 함께 두지 않는다",
   );
+const JOB = fn(
+  "job",
+  `대화를 듣고, {S}의 직업으로 ${best}`,
+  "ko",
+  "직업 이름을 말하지 않는다. 하는 일로만 드러난다. 보기는 직업 이름 다섯이고 오답은 같은 곳에서 일하거나 비슷한 물건을 쓰는 사람",
+);
 const MEANING = fn(
   "meaning",
   `대화를 듣고, {S}가 말한 “{X}”의 의미로 ${best}`,
@@ -146,6 +171,31 @@ const DAY = (stem: string) =>
     "value",
     "날짜나 요일이 둘이나 셋 나오고 하나씩 안 되는 까닭이 나온다. 보기는 이른 것부터 «5월 12일» 이나 «화요일» 꼴",
   );
+const CHANGE = fn(
+  "change",
+  `대화를 듣고, {S} 받을 거스름돈으로 ${best}`,
+  "value",
+  "물건 값을 셈하고 낸 돈에서 뺀다. 보기는 «$6» 꼴. 오답은 낼 돈 · 할인 전 거스름돈",
+);
+/** 값 · 시각 말고도 갈리게 — 같은 유형의 스무 문항은 묻는 것이 서로 달라야 한다. 기출의 «고르시오» 꼴을 빌렸다. */
+const COUNT = fn(
+  "count",
+  "대화를 듣고, {X} 수를 고르시오.",
+  "value",
+  "사람이나 물건의 수. {X} 는 «캠프에 참가할 사람의» · «더 주문할 의자의» 처럼. 더하고 빼는 일이 한두 번 있다. 보기는 «12명» 이나 «15개» 꼴(단위는 다섯이 같게)",
+);
+const DURATION = fn(
+  "duration",
+  "대화를 듣고, {X} 걸리는 시간을 고르시오.",
+  "value",
+  "걸리는 시간. {X} 는 «공원까지 가는 데» 처럼. 구간이나 단계의 시간을 더하거나 뺀다. 보기는 «40분» 꼴(한 시간을 넘어도 분으로)",
+);
+const DISTANCE = fn(
+  "distance",
+  "대화를 듣고, {X} 거리를 고르시오.",
+  "value",
+  "거리. {X} 는 «두 사람이 오늘 걸을» 처럼. 구간을 더하거나 왕복 · 돌아가는 길을 셈한다. 보기는 «6km» 꼴",
+);
 const AFTER = fn(
   "right_after",
   `대화를 듣고, {S} 대화 직후에 할 일로 ${best}`,
@@ -241,20 +291,50 @@ const OPINION = (stem: string) =>
   );
 const CANNOT = `대화를 듣고, {S} {X} 이유를 고르시오.`;
 
+const SEQUENCE = fn(
+  "sequence",
+  `대화를 듣고, {S} 할 일의 순서로 ${best}`,
+  "order",
+  "할 일 셋이 대화에 나온 차례와 실제로 할 차례가 다르다(before · after · first · until 이나 사정 때문에 앞뒤가 바뀐다). 보기 다섯은 같은 세 일을 차례만 바꾼 «표 사기 → 간식 고르기 → 자리 찾기» 꼴이고, 정답의 차례와 대화에 나온 차례(오답)를 모두 넣는다. 세 일 사이의 앞뒤가 대본으로 모두 정해져야 한다(둘이 앞뒤 없이 남으면 안 된다). 상식으로 차례가 정해지는 일(문 열기 → 들어가기)은 쓰지 않는다. 이미 끝낸 일은 셋에 넣지 않는다",
+);
+/** 영어 형용사로 묻는 감정 — 중3 의 꼴. 고등도 이 꼴을 빌린다. */
+const EMOTION_EN = EMOTION("«relieved» 같은 영어 형용사");
+const EMOTION_KO = EMOTION("«걱정스러움» 같은 한국어 명사 꼴");
+export const emotionInEnglish = (grade: GradeKo) =>
+  grade !== "중1" && grade !== "중2";
+const PHONE_PLAIN = PHONE(`대화를 듣고, {S} 전화를 건 목적으로 ${best}`);
+const VISIT = fn(
+  "visit",
+  `대화를 듣고, {S} {X} 목적으로 ${best}`,
+  "ko",
+  "{X} 는 «외출을 하는» · «친구를 만나러 가는» 처럼. 보기는 모두 «~하려고». 짐작한 목적은 아니라고 나온다",
+);
+
+/** 그 학년 시험에 나오지 않는 유형. 꼴은 가장 가까운 학년에서 빌렸다. */
+export const NEW_TYPES: Record<GradeKo, ListeningQuestionType[]> = {
+  중1: ["purpose", "opinion", "relationship", "sequence"],
+  중2: ["opinion", "sequence"],
+  중3: ["opinion", "inference", "relationship", "location", "sequence"],
+  고1: ["inference", "location", "emotion", "sequence"],
+  고2: ["location", "emotion", "sequence"],
+  고3: ["inference", "location", "emotion", "sequence"],
+};
+
 type ByType = Partial<Record<ListeningQuestionType, BankFunction[]>>;
 /** 학년 · 유형마다의 기능 — 칸에 차례로 돌려 쓴다. 같은 것을 두 번 적으면 그만큼 자주 나온다. */
 export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
   중1: {
-    visual: [REFER, BUY_PICTURE(buy), WEATHER],
+    // 그림 한 장(상황)이 2/3 — 다섯 장짜리는 그림 수가 크게 늘어 둘만. 날씨 그림은 한 벌을 같이 쓴다.
+    visual: [
+      ...[...SCENES, WEATHER, REFER],
+      ...[...SCENES, WEATHER, REFER],
+      BUY_PICTURE(buy),
+      PICK_PICTURE,
+    ],
     inference: [
       INTENT(`대화를 듣고, {S} 한 마지막 말의 의도로 ${best}`),
       INTENT(`대화를 듣고, {S} 한 마지막 말의 의도로 ${best}`),
-      fn(
-        "job",
-        `대화를 듣고, {S}의 직업으로 ${best}`,
-        "ko",
-        "직업 이름을 말하지 않는다. 하는 일로만 드러난다. 보기는 직업 이름 다섯이고 오답은 같은 곳에서 일하거나 비슷한 물건을 쓰는 사람",
-      ),
+      JOB,
     ],
     detail: [
       AFTER,
@@ -293,8 +373,14 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
     number: [
       TIME("대화를 듣고, 두 사람이 만날 시각을 고르시오."),
       TIME("대화를 듣고, 오늘 {X} 시작하는 시각을 고르시오."),
+      PRICE(pay),
+      CHANGE,
+      DAY("대화를 듣고, 두 사람이 {X} 요일을 고르시오."),
+      COUNT,
+      DURATION,
+      DISTANCE,
     ],
-    emotion: [EMOTION("«걱정스러움» 같은 한국어 명사 꼴")],
+    emotion: [EMOTION_KO],
     gist: [
       fn(
         "gist_dialogue",
@@ -304,11 +390,21 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       ),
     ],
     location: [LOCATION],
+    // 여기부터 이 학년 시험에 없는 유형.
+    purpose: [PHONE_PLAIN, VISIT],
+    opinion: [OPINION(`대화를 듣고, {S}의 의견으로 ${best}`)],
+    relationship: [RELATION(`로 ${best}`)],
+    sequence: [SEQUENCE],
     reply: [REPLY(lastWordLower)],
   },
   중2: {
-    visual: [WEATHER, BUY_PICTURE(buy), SCENE],
-    emotion: [EMOTION("«걱정스러움» 같은 한국어 명사 꼴")],
+    visual: [
+      ...[...SCENES, WEATHER, WEATHER],
+      ...[...SCENES, WEATHER, WEATHER],
+      BUY_PICTURE(buy),
+      PICK_PICTURE,
+    ],
+    emotion: [EMOTION_KO],
     location: [LOCATION],
     gist: [
       GIST_TALK(
@@ -317,13 +413,13 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       ),
     ],
     number: [
-      fn(
-        "change",
-        `대화를 듣고, {S} 받을 거스름돈으로 ${best}`,
-        "value",
-        "물건 값을 셈하고 낸 돈에서 뺀다. 보기는 «$6» 꼴. 오답은 낼 돈 · 할인 전 거스름돈",
-      ),
+      CHANGE,
       TIME("대화를 듣고, 두 사람이 만날 시각을 고르시오."),
+      PRICE(pay),
+      DAY("대화를 듣고, 두 사람이 {X} 요일을 고르시오."),
+      COUNT,
+      DURATION,
+      DISTANCE,
     ],
     purpose: [
       PHONE(`대화를 듣고, {S} 전화를 건 목적으로 ${best}`),
@@ -364,10 +460,18 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
         true,
       ),
     ],
+    opinion: [OPINION(`대화를 듣고, {S}의 의견으로 ${best}`)],
+    sequence: [SEQUENCE],
     reply: [REPLY(lastWordLower)],
   },
   중3: {
-    visual: [TABLE, SCENE, BUY_PICTURE(buyHigh)],
+    // 표는 그림이 없다(글로 싣는다).
+    visual: [
+      ...[TABLE, TABLE, TABLE, TABLE, ...SCENES],
+      ...[TABLE, TABLE, TABLE, TABLE, ...SCENES],
+      BUY_PICTURE(buyHigh),
+      PICK_PICTURE,
+    ],
     purpose: [
       PHONE(`대화를 듣고, {S} {O}에게 전화한 목적으로 ${best}`),
       fn(
@@ -383,8 +487,12 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       PRICE(pay),
       DAY("대화를 듣고, 두 사람이 {X} 날짜를 고르시오."),
       TIME("대화를 듣고, {S} 예약한 시각을 고르시오."),
+      CHANGE,
+      COUNT,
+      DURATION,
+      DISTANCE,
     ],
-    emotion: [EMOTION("«relieved» 같은 영어 형용사")],
+    emotion: [EMOTION_EN],
     gist: [
       fn(
         "gist_thing",
@@ -406,10 +514,24 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       FAVOR(),
       UNMENTIONED("다음을 듣고, {X}에 대해 언급되지 않은 것을 고르시오.", true),
     ],
+    opinion: [OPINION(`대화를 듣고, {S}의 의견으로 ${best}`)],
+    inference: [
+      INTENT(`대화를 듣고, {S}의 마지막 말의 의도로 ${best}`),
+      MEANING,
+    ],
+    relationship: [RELATION(`로 ${best}`)],
+    location: [LOCATION],
+    sequence: [SEQUENCE],
     reply: [REPLY(lastWord), REPLY(lastWord), REPLY(lastWord), SITUATION, ODD],
   },
   고1: {
-    visual: [TABLE, SCENE, BUY_PICTURE(buyHigh)],
+    // 표는 그림이 없다(글로 싣는다).
+    visual: [
+      ...[TABLE, TABLE, TABLE, TABLE, ...SCENES],
+      ...[TABLE, TABLE, TABLE, TABLE, ...SCENES],
+      BUY_PICTURE(buyHigh),
+      PICK_PICTURE,
+    ],
     gist: [
       fn(
         "gist_dialogue",
@@ -424,6 +546,11 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
     number: [
       PRICE(pay),
       TIME("대화를 듣고, 두 사람이 만나기로 한 시각을 고르시오."),
+      DAY("대화를 듣고, 두 사람이 {X} 날짜를 고르시오."),
+      CHANGE,
+      COUNT,
+      DURATION,
+      DISTANCE,
     ],
     relationship: [RELATION(`로 ${best}`)],
     detail: [
@@ -440,10 +567,18 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       ),
       DAY("대화를 듣고, 두 사람이 {X} 요일을 고르시오."),
     ],
+    inference: [
+      MEANING,
+      INTENT(`대화를 듣고, {S}의 마지막 말의 의도로 ${best}`),
+      JOB,
+    ],
+    location: [LOCATION],
+    emotion: [EMOTION_EN],
+    sequence: [SEQUENCE],
     reply: [REPLY(lastWord), REPLY(lastWord), REPLY(lastWord), SITUATION],
   },
   고2: {
-    visual: [TABLE, SCENE],
+    visual: [TABLE, TABLE, SCENE, SCENE_CHECK],
     gist: [GIST_TALK(talkGist, "한국어 명사구")],
     purpose: [purposeTalk],
     opinion: [
@@ -451,8 +586,20 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       OPINION(`대화를 듣고, {S}의 주장으로 ${best}`),
     ],
     relationship: [RELATION("를 가장 잘 나타낸 것을 고르시오.")],
-    inference: [MEANING],
-    number: [PRICE(pay)],
+    inference: [
+      MEANING,
+      INTENT(`대화를 듣고, {S}의 마지막 말의 의도로 ${best}`),
+      JOB,
+    ],
+    number: [
+      PRICE(pay),
+      PRICE(pay),
+      TIME("대화를 듣고, 두 사람이 만나기로 한 시각을 고르시오."),
+      DAY("대화를 듣고, 두 사람이 {X} 날짜를 고르시오."),
+      COUNT,
+      DURATION,
+      DISTANCE,
+    ],
     detail: [
       FAVOR(),
       WHY(CANNOT),
@@ -468,10 +615,13 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
         "맡을 일이 여럿 나오고 하나씩 임자가 정해진다. 보기는 «~하기»",
       ),
     ],
+    location: [LOCATION],
+    emotion: [EMOTION_EN],
+    sequence: [SEQUENCE],
     reply: [REPLY(lastWord, 0.45), REPLY(lastWord), REPLY(lastWord), SITUATION],
   },
   고3: {
-    visual: [TABLE, SCENE],
+    visual: [TABLE, TABLE, SCENE, SCENE_CHECK],
     gist: [GIST_TALK(talkGist, "한국어 명사구")],
     purpose: [purposeTalk],
     opinion: [
@@ -479,7 +629,15 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
       OPINION(`대화를 듣고, {S}의 주장으로 ${best}`),
     ],
     relationship: [RELATION("를 가장 잘 나타낸 것을 고르시오.")],
-    number: [PRICE(pay)],
+    number: [
+      PRICE(pay),
+      PRICE(pay),
+      TIME("대화를 듣고, 두 사람이 만나기로 한 시각을 고르시오."),
+      DAY("대화를 듣고, 두 사람이 {X} 날짜를 고르시오."),
+      COUNT,
+      DURATION,
+      DISTANCE,
+    ],
     detail: [
       FAVOR(),
       WHY(CANNOT),
@@ -495,6 +653,14 @@ export const BANK_FUNCTIONS: Record<GradeKo, ByType> = {
         "맡을 일이 여럿 나오고 하나씩 임자가 정해진다. 보기는 «~하기»",
       ),
     ],
+    inference: [
+      MEANING,
+      INTENT(`대화를 듣고, {S}의 마지막 말의 의도로 ${best}`),
+      JOB,
+    ],
+    location: [LOCATION],
+    emotion: [EMOTION_EN],
+    sequence: [SEQUENCE],
     reply: [REPLY(lastWord, 0.45), REPLY(lastWord), REPLY(lastWord), SITUATION],
   },
 };
@@ -511,28 +677,8 @@ const T: Record<string, ListeningQuestionType> = {
   H: "relationship",
   D: "detail",
   R: "reply",
+  S: "sequence",
 };
-/** 한 세트의 유형 차례 — 실제 시험의 흐름(그림 · 요지가 앞, 응답은 중 · 고1 이 뒤 · 고2 · 고3 이 앞뒤). */
-const FLOW: Record<GradeKo, string | Record<VariantLevel, string>> = {
-  중1: {
-    low: "VVIDNEDGLDINEGLDDRRR",
-    mid: "VVIDNEDGLDINEGLDDRRR",
-    high: "VVIDNEDGLDINEGLDDDRR",
-  },
-  중2: "VVEDLPGNHIELPGDNHIRR",
-  중3: "VDPNEVDDGRDGENDPRRRR",
-  고1: "VGDDPONHDVDGPONHRRRR",
-  고2: "RRGPOHIDNDDVGPOHINVR",
-  고3: "RRGPOHVDDNDDVGPOHNRR",
-};
-export function setFlow(
-  grade: GradeKo,
-  level: VariantLevel,
-): ListeningQuestionType[] {
-  const flow = FLOW[grade];
-  return [...(typeof flow === "string" ? flow : flow[level])].map((c) => T[c]);
-}
-
 export interface BankSlot {
   /** «중2-1-mid-03» — 문항 원고의 파일 이름이기도 하다. */
   id: string;
@@ -546,6 +692,8 @@ export interface BankSlot {
   answer: number;
   /** 답이 걸린 사람. */
   subject: "M" | "W";
+  /** 처음 배정표의 칸 — 그때 쓴 문항을 물려받는다. */
+  from?: string;
 }
 
 /** 씨앗 있는 난수(mulberry32) — 배정표가 돌릴 때마다 바뀌지 않게. */
@@ -586,39 +734,154 @@ export const stemsOf = (slot: Pick<BankSlot, "grade" | "type" | "fn">) => [
 
 const LEVEL_ORDER: VariantLevel[] = ["low", "mid", "high"];
 
-/** 한 학년의 300칸. 유형 수 · 정답 자리(세트마다 ①~⑤ 넷씩) · 소재의 고른 몫을 여기서 정한다. */
+/** 처음 배정표로 이미 쓴 360칸(학년마다 1묶음 60) — 칸 · 유형 · 기능 · 소재 · 정답 · 사람. 데이터로 얼려 둔다. */
+const WRITTEN = written as [
+  id: string,
+  type: ListeningQuestionType,
+  fn: string,
+  theme: BankTheme,
+  answer: number,
+  subject: "M" | "W",
+][];
+export const BANK_TYPES = Object.values(T);
+/** 유형 하나 · 난이도 하나에 드는 문항 수. */
+export const PER_TYPE_LEVEL = 25;
+/** 세 묶음(60문항)마다 유형이 고르게 찬다 — 유형마다 다섯(2 · 2 · 1). 중간에 멈춰도 유형이 고르게 남는다. */
+export const GROUP = 3;
+export const GROUPS = 5;
+const BUNDLES = GROUP * GROUPS;
+/** 묶음 안의 유형 차례 — 그림 · 요지가 앞, 응답은 뒤(고2 · 고3 은 앞뒤). 둘째 문항은 한 바퀴 돈 뒤에. */
+const ORDER = [..."VGPOENDHLSI"].map((c) => T[c]);
+/** 한 난이도의 300문항을 열다섯 묶음에 — 묶음마다 유형 하나에 하나나 둘, 합은 20. */
+function bundleQuota(turn: number): Map<ListeningQuestionType, number[]> {
+  const quota = new Map(
+    BANK_TYPES.map((type) => [type, new Array<number>(BUNDLES).fill(1)]),
+  );
+  for (let group = 0; group < GROUPS; group++) {
+    let at = turn + group;
+    for (const type of BANK_TYPES)
+      for (let extra = PER_TYPE_LEVEL / GROUPS - GROUP; extra > 0; extra--)
+        quota.get(type)![group * GROUP + (at++ % GROUP)]++;
+  }
+  return quota;
+}
+
+/**
+ * 한 학년의 900칸 — 유형 열둘 × 난이도 셋 × 25. 처음 배정표로 이미 쓴 60문항(`bankWritten.json`)은 정답 자리까지 그대로 앞 칸에 물려받고(`from`),
+ * 나머지는 기능 · 소재가 가장 덜 쓰인 것으로 짓는다.
+ */
 export function gradeSlots(grade: GradeKo): BankSlot[] {
   const random = seeded(
-    [...grade].reduce((n, c) => n * 131 + c.charCodeAt(0), 7),
+    [...grade].reduce((n, c) => n * 131 + c.charCodeAt(0), 1440),
   );
-  const slots: BankSlot[] = [];
-  const typeCount = new Map<string, number>();
+  const first = WRITTEN.filter(([id]) => id.startsWith(grade));
+  const fnCount = new Map<string, number>();
   const themeCount = new Map<BankTheme, number>(THEMES.map((t) => [t, 0]));
   const themeByType = new Map<string, number>();
-  for (let bundle = 1; bundle <= 5; bundle++)
-    for (const level of LEVEL_ORDER) {
-      const flow = setFlow(grade, level);
-      const answers = answerOrder(random);
-      flow.forEach((type, position) => {
-        const functions = BANK_FUNCTIONS[grade][type]!;
-        const nth = typeCount.get(type) ?? 0;
-        typeCount.set(type, nth + 1);
-        // 묶음만큼 밀어 돌린다 — 그러지 않으면 한 난이도가 늘 같은 기능만 받는다.
-        const picked = functions[(nth + bundle - 1) % functions.length];
-        // 소재 — 이 학년에서 가장 덜 쓴 것 가운데 이 유형이 덜 쓴 것. 날씨는 자연으로 묶는다.
+  const add = <K>(map: Map<K, number>, key: K) =>
+    map.set(key, (map.get(key) ?? 0) + 1);
+  /** 칸이 되기 전 — `answer` 0 은 아직 안 정한 자리. */
+  type Seed = Pick<BankSlot, "type" | "fn" | "theme" | "subject" | "answer"> & {
+    from?: string;
+  };
+  const note = (seed: Seed, level: VariantLevel) => {
+    add(fnCount, `${seed.type}/${seed.fn}`);
+    add(fnCount, `${seed.type}/${seed.fn}/${level}`);
+    add(themeCount, seed.theme);
+    add(themeByType, `${seed.type}/${seed.theme}`);
+  };
+  const themeCost = (type: string, theme: BankTheme) =>
+    themeCount.get(theme)! + 2 * (themeByType.get(`${type}/${theme}`) ?? 0);
+  /** 기능의 몫 — 배정한 무게에 견주어 얼마나 썼나(학년 · 그 난이도). */
+  const fnCost = (type: ListeningQuestionType, key: string, level: string) => {
+    const list = BANK_FUNCTIONS[grade][type]!;
+    const weight = list.filter((f) => f.key === key).length;
+    return (
+      ((fnCount.get(`${type}/${key}`) ?? 0) +
+        (fnCount.get(`${type}/${key}/${level}`) ?? 0) +
+        1) /
+      weight
+    );
+  };
+
+  // 1) 이미 쓴 것을 먼저 모두 센 뒤, 모자란 칸을 짓는다.
+  const seeds = new Map<string, Seed[]>();
+  for (const level of LEVEL_ORDER)
+    for (const type of BANK_TYPES) {
+      const written = first
+        .filter(([id, own]) => own === type && id.split("-")[2] === level)
+        .map(([id, , key, theme, answer, subject]) => ({
+          type,
+          fn: key,
+          theme,
+          subject,
+          answer,
+          from: id,
+        }));
+      if (written.length > PER_TYPE_LEVEL)
+        throw new Error(
+          `이미 쓴 문항이 새 칸을 넘습니다: ${grade} ${type} ${level} ${written.length}`,
+        );
+      written.forEach((seed) => note(seed, level));
+      seeds.set(`${level}/${type}`, written);
+    }
+
+  for (const type of BANK_TYPES)
+    for (let nth = 0; nth < PER_TYPE_LEVEL; nth++)
+      for (const level of LEVEL_ORDER) {
+        const list = seeds.get(`${level}/${type}`)!;
+        if (nth < list.length) continue;
+        const functions = [
+          ...new Set(BANK_FUNCTIONS[grade][type]!.map((f) => f.key)),
+        ];
+        const key = functions.sort(
+          (a, b) => fnCost(type, a, level) - fnCost(type, b, level),
+        )[0];
         const theme =
-          picked.key === "weather"
+          key === "weather"
             ? "nature"
             : shuffled(THEMES, random).sort(
-                (a, b) =>
-                  themeCount.get(a)! +
-                  2 * (themeByType.get(`${type}/${a}`) ?? 0) -
-                  (themeCount.get(b)! +
-                    2 * (themeByType.get(`${type}/${b}`) ?? 0)),
+                (a, b) => themeCost(type, a) - themeCost(type, b),
               )[0];
-        themeCount.set(theme, themeCount.get(theme)! + 1);
-        const key = `${type}/${theme}`;
-        themeByType.set(key, (themeByType.get(key) ?? 0) + 1);
+        const seed: Seed = {
+          type,
+          fn: key,
+          theme,
+          subject: random() < 0.5 ? "M" : "W",
+          answer: 0,
+        };
+        note(seed, level);
+        list.push(seed);
+      }
+
+  // 2) 묶음에 나누고 차례 · 정답 자리를 매긴다.
+  const slots: BankSlot[] = [];
+  const quotas = LEVEL_ORDER.map((_, turn) => bundleQuota(turn));
+  for (let bundle = 1; bundle <= BUNDLES; bundle++)
+    LEVEL_ORDER.forEach((level, turn) => {
+      const rounds: Seed[][] = [[], []];
+      const replies: Seed[] = [];
+      for (const type of [...ORDER, T.R]) {
+        const row = quotas[turn].get(type)!;
+        const start = row.slice(0, bundle - 1).reduce((n, v) => n + v, 0);
+        seeds
+          .get(`${level}/${type}`)!
+          .slice(start, start + row[bundle - 1])
+          .forEach((seed, i) =>
+            (type === T.R ? replies : rounds[i]).push(seed),
+          );
+      }
+      const early = grade === "고2" || grade === "고3" ? 1 : 0;
+      const set = [
+        ...replies.slice(0, early),
+        ...rounds.flat(),
+        ...replies.slice(early),
+      ];
+      const answers = placeAnswers(
+        set.map((seed) => seed.answer),
+        random,
+      );
+      set.forEach((seed, position) => {
         const number = position + 1;
         slots.push({
           id: `${grade}-${bundle}-${level}-${String(number).padStart(2, "0")}`,
@@ -626,29 +889,35 @@ export function gradeSlots(grade: GradeKo): BankSlot[] {
           bundle,
           level,
           number,
-          type,
-          fn: picked.key,
-          theme,
+          ...seed,
           answer: answers[position],
-          subject: random() < 0.5 ? "M" : "W",
         });
       });
-    }
+    });
   return slots;
 }
 
-/** ①~⑤ 넷씩 · 같은 번호가 셋 잇달지 않게. */
-function answerOrder(random: () => number): number[] {
-  for (;;) {
-    const order = shuffled(
-      Array.from({ length: 20 }, (_, i) => (i % 5) + 1),
-      random,
-    );
-    if (
-      order.every((a, i) => i < 2 || a !== order[i - 1] || a !== order[i - 2])
-    )
-      return order;
+/** 정답 자리 — 이미 정해진 것(0 이 아닌 것)은 두고 나머지를 채워 ①~⑤ 넷씩. 같은 번호가 셋 잇달지 않게. */
+export function placeAnswers(fixed: number[], random: () => number): number[] {
+  const rest = [1, 2, 3, 4, 5].flatMap((n) =>
+    new Array<number>(
+      Math.max(0, fixed.length / 5 - fixed.filter((a) => a === n).length),
+    ).fill(n),
+  );
+  if (rest.length !== fixed.filter((a) => !a).length)
+    throw new Error(`정답 자리를 고르게 둘 수 없습니다: ${fixed.join(",")}`);
+  // 이미 쓴 문항의 자리는 못 옮기므로 셋 잇달음이 남을 수 있다 — 가장 적은 것을 쓴다.
+  const runs = (order: number[]) =>
+    order.filter((a, i) => i > 1 && a === order[i - 1] && a === order[i - 2])
+      .length;
+  let best: number[] | null = null;
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const pool = shuffled(rest, random);
+    const order = fixed.map((a) => a || pool.pop()!);
+    if (!best || runs(order) < runs(best)) best = order;
+    if (!runs(best)) break;
   }
+  return best!;
 }
 
 /** 칸마다의 상황 — 구독 CLI 가 채운다. */
@@ -658,8 +927,12 @@ export interface BankScenario {
   situation: string;
   /** 인물 관계(한 사람이면 말하는 사람). */
   relation: string;
-  /** 정답이 갈리는 점. */
+  /** 정답이 갈리는 점 — 답에 이르는 길. */
   pivot: string;
+  /** 정답 한마디(«도자기 공방» · «속상함» · «9:30 a.m.») — 같은 정답이 몰리는지 센다. */
+  key: string;
+  /** 그림 문항이 쓰는 자산(`bankAssets.ts`). */
+  asset?: string;
 }
 
 /** 한국어 두 글자 조각의 겹침(자카드) — 같은 상황을 두 번 짠 것을 찾는다. */

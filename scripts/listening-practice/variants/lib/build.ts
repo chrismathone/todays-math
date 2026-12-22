@@ -12,7 +12,7 @@ import {
 import { LISTENING_SOURCE_APPROVAL_D166 } from "../../../../src/contracts/englishListeningSource.contract";
 import type { VariantSource } from "./source";
 import type { ItemSpan } from "./timeline";
-import { gradeCode, type BankRef, type RoundRef } from "./paths";
+import { BANK_BUNDLES, gradeCode, type BankRef, type RoundRef } from "./paths";
 import {
   nameUuid,
   variantAudioPlaceholderId,
@@ -67,7 +67,7 @@ export function toPracticeSet(
 export const bankSetSchema = z.strictObject({
   setId: z.uuid(),
   grade: listeningPracticeGradeSchema,
-  bank: z.number().int().min(1).max(5),
+  bank: z.number().int().min(1).max(BANK_BUNDLES.length),
   kind: z.enum(["low", "mid", "high"]),
   items: z.array(listeningPracticeItemSchema).length(20),
 });

@@ -82,10 +82,12 @@ export function guardPilotRound(ref: RoundRef, argv = process.argv): void {
 }
 
 /**
- * 듣기 문항 은행의 묶음(2026-12-22) — `--grade 중2 --bank 1`. 회차 대신 묶음 번호(1 ~ 5)를 갖고, 자리 · 예산 · 장부가
+ * 듣기 문항 은행의 묶음(2026-12-22) — `--grade 중2 --bank 1`. 회차 대신 묶음 번호(1 ~ 15)를 갖고, 자리 · 예산 · 장부가
  * 변형과 따로다(`listening-bank/`). 은행을 받는 명령은 `refFromArgs` 를 쓰고, 나머지(유료 전사 · 원본 재기)는 회차만 받는다.
  */
-export const BANK_BUNDLES = [1, 2, 3, 4, 5] as const;
+export const BANK_BUNDLES = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+] as const;
 export interface BankRef {
   grade: GradeKo;
   bank: (typeof BANK_BUNDLES)[number];
@@ -97,12 +99,12 @@ export function parseBankRef(
   grade: string | null | undefined,
   bank: string | null | undefined,
 ): BankRef {
-  const usage = "--grade 중1|중2|중3|고1|고2|고3 --bank 1|2|3|4|5";
+  const usage = "--grade 중1|중2|중3|고1|고2|고3 --bank 1 ~ 15";
   if (!grade || !bank) throw new Error(`학년 · 묶음을 주세요: ${usage}`);
   grade = grade.normalize("NFC");
   if (!Object.hasOwn(GRADE_CODES, grade))
     throw new Error(`모르는 학년 «${grade}» — ${usage}`);
-  if (!/^[1-5]$/.test(bank))
+  if (!BANK_BUNDLES.some((n) => String(n) === bank))
     throw new Error(`모르는 묶음 «${bank}» — ${usage}`);
   return { grade: grade as GradeKo, bank: Number(bank) as BankRef["bank"] };
 }
@@ -151,6 +153,12 @@ export const clipCacheDir = (ref: SetRef) =>
   path.join(variantRoot(ref), "_clip-cache");
 export const originalStructureDir = (ref: RoundRef) =>
   path.join(variantRoot(ref), "_original-structure");
+/** 은행의 안내 목소리(«N번.» · 발문 · 시작 · 끝) 조각 — 글과 목소리가 같으면 모든 묶음이 한 번 산 것을 같이 쓴다. */
+export const BANK_NARRATOR_CACHE = path.join(
+  BANK_ROOT,
+  "_shared",
+  "_narrator-cache",
+);
 /** 회차와 무관한 것(시작 신호음 파일). */
 export const SHARED_DIR = path.join(DATA_ROOT, "listening-variants", "_shared");
 /** 은행의 것 — 예산 · 장부 · 배정표 · 문항 원고. 변형의 `_shared` 와 섞지 않는다. */

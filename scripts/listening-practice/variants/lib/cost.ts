@@ -29,6 +29,7 @@ import {
   type RoundRef,
   type SetRef,
   BANK_BUNDLES,
+  BANK_NARRATOR_CACHE,
   BANK_ROOT,
   BANK_SHARED_DIR,
 } from "./paths";
@@ -122,7 +123,10 @@ export function originalWhisper(
 }
 
 export function ttsSpend(ref: SetRef) {
-  const cacheDir = clipCacheDir(ref);
+  return cacheSpend(clipCacheDir(ref));
+}
+/** 받아 둔 조각 폴더 하나에 든 값. */
+export function cacheSpend(cacheDir: string) {
   let clips = 0;
   let seconds = 0;
   let chars = 0;
@@ -409,12 +413,13 @@ export function bankCost(
   );
 }
 
-/** 은행 전체에 든 값 — 변형에 든 값은 넣지 않는다. */
+/** 은행 전체에 든 값(같이 쓰는 안내 목소리까지) — 변형에 든 값은 넣지 않는다. */
 export function allBankCosts(): number {
   const retries = readRetryLedger(BANK_RETRY_LEDGER);
   let total = retries
     .filter((entry) => entry.round === null)
     .reduce((n, entry) => n + entry.usd, 0);
+  total += cacheSpend(BANK_NARRATOR_CACHE).usd;
   for (const grade of GRADES)
     for (const bank of BANK_BUNDLES)
       if (existsSync(path.join(BANK_ROOT, grade, String(bank))))

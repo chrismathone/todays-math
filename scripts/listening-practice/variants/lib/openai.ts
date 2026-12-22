@@ -40,9 +40,10 @@ export function recordRetryCharge(
   entry: Omit<RetryLedgerEntry, "at" | "round"> & { where: string },
   file?: string,
 ) {
-  const bank = /listening-bank\/([^/]+)\/([1-5])\//.exec(
-    entry.where.normalize("NFC"),
-  );
+  const bank =
+    /listening-bank\/([^/]+)\/(\d{1,2}|_narrator-cache)(?:\/|$)/.exec(
+      entry.where.normalize("NFC"),
+    );
   file ??= bank ? BANK_RETRY_LEDGER : RETRY_LEDGER;
   const match = /listening-variants\/([^/]+)\/(\d{4}-\d)\//.exec(
     entry.where.normalize("NFC"),
