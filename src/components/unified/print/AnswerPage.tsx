@@ -1,5 +1,6 @@
 import { memo, type CSSProperties } from "react";
 import { MathText, SolutionText } from "@/components/math/MathText";
+import { solutionWithoutRubric, splitSolutionSteps } from "@/lib/solutionSteps";
 import { fractionViewFor } from "../fractionDisplay";
 import { printPagePadding, scaledItemStyle } from "./geometry";
 import { A4_DIM } from "./tokens";
@@ -8,10 +9,12 @@ import { ArithmeticRoundLabel } from "./templates/ProblemMeta";
 import { EnglishAnswerPage } from "./EnglishAnswerPage";
 import { EnglishExtractAnswerSlot } from "./EnglishPrintRenderer";
 import type { PrintOptions, PrintTemplateProps, ProblemReview } from "./types";
-import type {
-  AnswerKeyRow,
-  AnswerPageLayout,
-  AnswerSpan,
+import {
+  solutionGap,
+  type AnswerKeyRow,
+  type AnswerPageLayout,
+  type AnswerSpan,
+  type SolutionPiece,
 } from "./answerKeyLayout";
 import s from "./AnswerPage.module.css";
 
@@ -80,20 +83,28 @@ export function QuickAnswerCell({
   );
 }
 
+/** 해설지에 그리는 문장들 — 재는 쪽과 그리는 쪽이 같은 것을 센다. */
+export const solutionSteps = (problem: ProblemReview["variant"]) =>
+  splitSolutionSteps(
+    fractionViewFor(problem)(solutionWithoutRubric(problem.solution ?? "")),
+  );
+
 export function AnswerSolution({
   problem,
   number,
   options,
   scale = 1,
   measureIndex,
+  piece,
 }: {
   problem: ProblemReview["variant"];
   number: number;
   options: PrintOptions;
   scale?: number;
   measureIndex?: number;
+  /** 단을 넘겨 이어 실을 때 이 단의 문장들. 없으면 전부. */
+  piece?: SolutionPiece;
 }) {
-  const shown = fractionViewFor(problem);
   const extract = problem.englishExtract;
   return (
     <section
@@ -106,14 +117,22 @@ export function AnswerSolution({
       {extract ? (
         <EnglishExtractAnswerSlot content={extract} part="heads" />
       ) : null}
-      <div className={s.solutionAnswer}>
-        <strong style={{ color: options.color }}>{number}.</strong>
-        <AnswerValue problem={problem} />
-      </div>
+      {piece?.from ? null : (
+        <div className={s.solutionAnswer}>
+          <strong style={{ color: options.color }}>{number}.</strong>
+          <AnswerValue problem={problem} />
+        </div>
+      )}
       {extract ? (
         <EnglishExtractAnswerSlot content={extract} part="body" />
       ) : problem.solution ? (
-        <SolutionText text={shown(problem.solution)} />
+        <div data-solution-body>
+          <SolutionText
+            text={solutionSteps(problem)
+              .slice(piece?.from, piece?.to)
+              .join("\n")}
+          />
+        </div>
       ) : null}
     </section>
   );
@@ -199,7 +218,7 @@ export function AnswerPage(props: AnswerPageProps) {
     : (layout?.solutionIndices ?? allIndices);
   const solutions = solutionIndices.map((index, offset) => (
     <AnswerSolution
-      key={problems[index].id}
+      key={`${problems[index].id}:${layout?.pieces?.[offset]?.from ?? 0}`}
       problem={problems[index].variant}
       number={
         problems[index].variant.arithmetic?.number ??
@@ -209,6 +228,7 @@ export function AnswerPage(props: AnswerPageProps) {
       options={options}
       scale={layout?.scales[offset] ?? props.itemScales?.[offset]}
       measureIndex={measure ? index : undefined}
+      piece={layout?.pieces?.[offset]}
     />
   ));
   // Compatibility for the solution renderer's existing direct measurement calls.
@@ -257,7 +277,7 @@ export function AnswerPage(props: AnswerPageProps) {
         {solutions.length ? (
           <BodyContainer
             columns={options.columns}
-            gap={Math.max(0, options.spacing)}
+            gap={solutionGap(options.spacing)}
             columnGap={26}
             columnRule={options.columnDivider ? "#D4D4D8" : null}
             splitIndex={layout?.splitIndex ?? props.splitIndex}

@@ -272,6 +272,7 @@ function makeGhost(element: Element): HTMLElement | null {
   if (!(element instanceof HTMLElement) || !element.parentElement) return null;
   const rect = element.getBoundingClientRect();
   const ghost = element.cloneNode(true) as HTMLElement;
+  const style = getComputedStyle(element);
   for (const node of [ghost, ...ghost.querySelectorAll<HTMLElement>("*")]) {
     node.removeAttribute("id");
     node.removeAttribute("data-reorder-index");
@@ -291,6 +292,21 @@ function makeGhost(element: Element): HTMLElement | null {
     margin: "0",
     boxSizing: "border-box",
   });
+  // 바탕이 없는 줄(표의 행 등)은 아래 줄의 글과 겹쳐 읽힌다 — 흰 바탕을 깐다
+  if (["", "transparent", "rgba(0, 0, 0, 0)"].includes(style.backgroundColor))
+    ghost.style.backgroundColor = "#fff";
+  // 표의 행은 떼어 내면 열 너비를 잃는다 — 지금 칸 크기를 그대로 박는다
+  if (style.display === "table-row")
+    [...element.children].forEach((cell, at) => {
+      const size = cell.getBoundingClientRect();
+      const copy = ghost.children[at];
+      if (copy instanceof HTMLElement)
+        Object.assign(copy.style, {
+          boxSizing: "border-box",
+          width: `${size.width}px`,
+          height: `${size.height}px`,
+        });
+    });
   element.parentElement.appendChild(ghost);
   return ghost;
 }

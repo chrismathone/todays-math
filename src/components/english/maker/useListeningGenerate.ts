@@ -140,7 +140,7 @@ export function useListeningGenerate({
         });
         return;
       }
-      const { grade } = parsed.data;
+      const { grade, difficulty } = parsed.data;
       onMade(
         {
           title: made.data.data.title,
@@ -152,6 +152,7 @@ export function useListeningGenerate({
             listeningGroupFromItem(item, {
               level: grade,
               model: made.data.model.name,
+              pace: { grade, difficulty },
             }),
           ),
         },

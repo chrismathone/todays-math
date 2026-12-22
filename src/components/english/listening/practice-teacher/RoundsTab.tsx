@@ -20,6 +20,7 @@ import {
   roundWhen,
   typeLabel,
 } from "./model";
+import { ItemScript } from "./ItemScript";
 import { Seg } from "./parts";
 import type { Prefill } from "./HomeworkForm";
 import { homeworkTarget } from "./CheckSheetTab";
@@ -313,29 +314,11 @@ export function RoundsTab({
           returnFocus={scriptRef}
           size="fit"
         >
-          <div
-            className={`${s.root} ${s.script}`}
-            style={{ padding: "16px 20px" }}
-          >
-            <section>
-              <h3>{item.stemKo}</h3>
-              {item.choices.map((c, i) => (
-                <p key={i}>
-                  <span>{i + 1}</span>
-                  {c.kind === "text" ? c.text : (c.image.alt ?? "그림 보기")}
-                  {i + 1 === item.answer ? <b className={s.ok}> 정답</b> : null}
-                </p>
-              ))}
-            </section>
-            <section>
-              {item.sentences.map((x) => (
-                <p key={x.index}>
-                  <span>{x.speaker}</span>
-                  {x.en}
-                  <small>{x.ko}</small>
-                </p>
-              ))}
-            </section>
+          <div className={s.root} style={{ padding: "16px 20px" }}>
+            <ItemScript
+              item={item}
+              imageUrl={(key) => source.imageUrl(current.setId, key)}
+            />
           </div>
         </PickerDialog>
       ) : null}
