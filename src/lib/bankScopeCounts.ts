@@ -50,6 +50,9 @@ const STORED_DIMENSIONS: readonly CountDimension[] = ["unit", "family"];
 const REFRESH_LOCK_KEY = "4823190077";
 const INSERT_CHUNK = 2000;
 const UNIT_SENTINEL = "00000000-0000-4000-8000-000000000000";
+/** 마이그레이션 `20261222120000_bank_scope_counts` 의 트리거가 표지를 남기는 표 · 메타데이터 칸 */
+const TRIGGER_TABLES = new Set(["problem", "problem_metadata"]);
+const TRIGGER_METADATA_COLUMNS = new Set(["problem_id", "provenance"]);
 
 export function bankScopeCountsEnabled(): boolean {
   return process.env.BANK_SCOPE_COUNTS !== "off";
@@ -116,8 +119,10 @@ export function bankScopeWhere(
  * 코드가 바뀌어 이것이 달라지면 저장 집계를 쓰지 않고 다시 센다. 문항류 정체(`familyIdOf`)는 읽을 때
  * 계산하므로 여기 들지 않는다 — 저장하는 것은 옛 SQL 의 칸 그대로다.
  *
- * 범위 조건이 문항 표 밖(차시 · 자료 · 책)을 보면 거절한다 — 그 표의 변경은 표지를 안 남긴다.
- * 문항 메타데이터는 `provenance` 하나만 보고, 그 칸의 변경은 트리거가 표지를 남긴다.
+ * 범위 조건이 트리거가 지키는 곳 밖을 보면 거절한다 — 그 변경은 표지를 안 남겨 저장값이 낡는다.
+ * 지키는 곳은 허용 목록이다(리드 2026-12-22): 표는 문항 · 문항 메타데이터 둘, 메타데이터 칸은 `provenance`
+ * 하나(트리거가 그 칸의 바뀜만 본다). 엔진 정의를 고치다 다른 표 · 칸이 들면 여기서 거절되고, 읽는 쪽은
+ * 옛 길(맞지만 느린 셈)로 간다 — 트리거를 넓힌 뒤 목록을 넓힌다.
  */
 export function bankScopePredicateVersion(
   where: Prisma.ProblemWhereInput,
@@ -137,6 +142,17 @@ export function bankScopePredicateVersion(
     )
   )
     throw new Error("BANK_SCOPE_PREDICATE_CROSSES_TABLES");
+  for (const [, table] of sql.text.matchAll(/\bpublic\.([a-z_]+)/g))
+    if (!TRIGGER_TABLES.has(table!))
+      throw new Error("BANK_SCOPE_PREDICATE_CROSSES_TABLES");
+  for (const [, alias] of sql.text.matchAll(
+    /\bpublic\.problem_metadata\s+(?:AS\s+)?([a-z_]+)/gi,
+  ))
+    for (const [, column] of sql.text.matchAll(
+      new RegExp(`\\b${alias}\\."?([a-z_]+)"?`, "g"),
+    ))
+      if (!TRIGGER_METADATA_COLUMNS.has(column!))
+        throw new Error("BANK_SCOPE_PREDICATE_METADATA_COLUMN");
   return `v1:${createHash("sha256")
     .update(
       JSON.stringify([
@@ -313,10 +329,18 @@ export async function loadStoredScopeBuckets(
   )
     return null;
   const store = storeOverride.getStore() ?? sqlBankScopeStore;
-  const [where, version] = await Promise.all([
-    bankScopeWhere(scope),
-    bankScopeVersion(scope),
-  ]);
+  // 범위를 저장 집계로 셀 수 없게 바뀌었으면(트리거 밖의 표 · 칸 — `bankScopePredicateVersion`) 요청을
+  // 깨지 않고 옛 길로 — 새로 고치기 쪽(cron)은 같은 오류를 던져 오류 기록에 남긴다.
+  let where: Prisma.ProblemWhereInput;
+  let version: string;
+  try {
+    [where, version] = await Promise.all([
+      bankScopeWhere(scope),
+      bankScopeVersion(scope),
+    ]);
+  } catch {
+    return null;
+  }
   const requested = units
     ? [...new Set(units.map((id) => id.toLowerCase()))]
     : null;
