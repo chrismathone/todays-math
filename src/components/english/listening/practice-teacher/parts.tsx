@@ -215,6 +215,8 @@ export const circled = (n: number | null | undefined) =>
 export function useLoaded<T>(
   key: string | null,
   load: (signal: AbortSignal) => Promise<T>,
+  /** 같은 열쇠를 다시 읽는다(창에 돌아옴 · 탭 다시 열기) — 새 값이 올 때까지 지금 값을 둔다 */
+  refresh = 0,
 ): { value: T | null; error: string; loading: boolean } {
   const [state, setState] = useState<{
     key: string;
@@ -235,7 +237,7 @@ export function useLoaded<T>(
     );
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 열쇠가 읽을 것을 다 담는다
-  }, [key]);
+  }, [key, refresh]);
   const mine = key !== null && state?.key === key;
   return {
     value: mine ? state.value : null,

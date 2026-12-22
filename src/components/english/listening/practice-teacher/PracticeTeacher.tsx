@@ -76,6 +76,8 @@ export function PracticeTeacher({
   } | null>(null);
   const a4Ref = useRef<HTMLButtonElement>(null);
   const started = useRef(false);
+  /** 다시 읽기 — 창에 돌아오거나 «듣기평가 연습» 탭을 다시 열면 숙제 목록 · 열린 검사표를 새로 읽는다 */
+  const [refresh, setRefresh] = useState(0);
   const { print, portal } = usePrinter();
 
   const catalog: CatalogSetSummary[] = useMemo(
@@ -130,6 +132,54 @@ export function PracticeTeacher({
     })();
   }, [active, source, loadHomeworks, today]);
 
+  // 탭을 다시 열었다(처음 연 뒤) · 창에 돌아왔다 — 학생이 그사이 푼 것 · 다른 화면에서 건 숙제
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current && started.current)
+      setRefresh((n) => n + 1);
+    wasActive.current = active;
+  }, [active]);
+  useEffect(() => {
+    if (!active) return;
+    const again = () => {
+      if (document.visibilityState !== "hidden" && started.current)
+        setRefresh((n) => n + 1);
+    };
+    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [active]);
+  useEffect(() => {
+    if (!refresh) return;
+    // 한 박자 뒤에 읽는다(효과 안에서 바로 상태를 바꾸지 않는다)
+    void Promise.resolve()
+      .then(loadHomeworks)
+      .catch((e: unknown) => setError(practiceErrorText(e)));
+  }, [refresh, loadHomeworks]);
+
+  async function cancelHomework(homework: HomeworkSummary) {
+    if (
+      !window.confirm(
+        "이 숙제를 취소할까요? 학생 화면에서 숙제가 사라지고 이미 푼 기록은 보존됩니다.",
+      )
+    )
+      return;
+    setStatus("");
+    setError("");
+    try {
+      await source.cancelHomework(homework.homeworkId, homework.revision);
+      await loadHomeworks();
+      setStatus("숙제를 취소했습니다.");
+    } catch (e) {
+      setError(practiceErrorText(e));
+      // 남이 먼저 고쳤으면(409) 지금 판으로 다시 읽는다
+      await loadHomeworks().catch(() => {});
+    }
+  }
+
   const live = (homeworks ?? []).filter((h) => homeworkLive(h, today));
   const liveDetails = live
     .map((h) => details.get(h.homeworkId))
@@ -160,6 +210,9 @@ export function PracticeTeacher({
             onClick={() => {
               setTab(key);
               setStatus("");
+              // 숙제 목록으로 돌아오면 새로 읽는다(검사표는 열 때마다 읽는다)
+              if (key === "homework" && tab !== "homework")
+                setRefresh((n) => n + 1);
             }}
           >
             {label}
@@ -190,6 +243,7 @@ export function PracticeTeacher({
           catalog={catalog}
           today={today}
           onNew={() => openForm(null)}
+          onCancel={(homework) => void cancelHomework(homework)}
           onCheck={(id) => {
             setCheckId(id);
             setTab("check");
@@ -234,6 +288,7 @@ export function PracticeTeacher({
           today={today}
           homeworkId={checkId}
           a4Ref={a4Ref}
+          refresh={refresh}
           onSelectHomework={setCheckId}
           onOpenStudent={(student, homeworkId) =>
             setDrawer({ student, homeworkId })
@@ -323,6 +378,7 @@ function HomeworkList({
   today,
   onNew,
   onCheck,
+  onCancel,
 }: {
   homeworks: readonly HomeworkSummary[];
   live: number;
@@ -332,6 +388,8 @@ function HomeworkList({
   today: string;
   onNew: () => void;
   onCheck: (id: string) => void;
+  /** 숙제 취소(되묻기는 부르는 쪽) — 아직 취소하지 않았고 끝나지 않은 숙제만 */
+  onCancel: (homework: HomeworkSummary) => void;
 }) {
   const ordered = [...homeworks].sort(
     (a, b) =>
@@ -392,13 +450,24 @@ function HomeworkList({
                         : "없음"}
                     </td>
                     <td className={s.r}>
-                      <button
-                        type="button"
-                        className={`${s.btn} ${s.sm}`}
-                        onClick={() => onCheck(h.homeworkId)}
-                      >
-                        검사표
-                      </button>
+                      <span className={s.rowActions}>
+                        <button
+                          type="button"
+                          className={`${s.btn} ${s.sm}`}
+                          onClick={() => onCheck(h.homeworkId)}
+                        >
+                          검사표
+                        </button>
+                        {state === null || state === "시작 전" ? (
+                          <button
+                            type="button"
+                            className={`${s.btn} ${s.sm}`}
+                            onClick={() => onCancel(h)}
+                          >
+                            숙제 취소
+                          </button>
+                        ) : null}
+                      </span>
                     </td>
                   </tr>
                 );

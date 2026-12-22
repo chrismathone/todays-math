@@ -236,6 +236,12 @@ export interface TeacherPracticeSource {
     input: HomeworkCreateInput,
     signal?: AbortSignal,
   ): Promise<HomeworkCreated>;
+  /** 숙제 취소 — 판 번호가 다르면 409(남이 먼저 고쳤다) · 학생 화면에서 그날부터 사라진다(원장님 2026-12-22) */
+  cancelHomework(
+    homeworkId: string,
+    revision: number,
+    signal?: AbortSignal,
+  ): Promise<{ homeworkId: string; revision: number }>;
   check(
     homeworkId: string,
     month: string | null,
@@ -341,6 +347,13 @@ export function createHttpTeacherSource(): TeacherPracticeSource {
       request(`${api}/homeworks/${encodeURIComponent(id)}`, signal),
     createHomework: (input, signal) =>
       request(`${api}/homeworks`, signal, "POST", input),
+    cancelHomework: (homeworkId, revision, signal) =>
+      request(
+        `${api}/homeworks/${encodeURIComponent(homeworkId)}/cancel`,
+        signal,
+        "POST",
+        { revision },
+      ),
     check: (homeworkId, month, signal) =>
       request(
         `${api}/homeworks/${encodeURIComponent(homeworkId)}/check${
