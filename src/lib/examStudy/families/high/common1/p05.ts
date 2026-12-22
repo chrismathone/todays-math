@@ -1,9 +1,11 @@
 /** HC10105 다항식의 나눗셈(1) */
 import {
   E,
+  at,
   coef,
   degree,
   divide,
+  divisors,
   eq,
   identity,
   int,
@@ -18,10 +20,10 @@ import {
   res,
   same,
   scale,
+  show,
   solve,
   times,
   x,
-  type Sum,
 } from "../check";
 import { P, p, sgn } from "../mp";
 import { spec, type HighLessonSpecs } from "../spec";
@@ -57,16 +59,6 @@ const missing = (A: P) =>
   range(0, A.deg()).some((e) => A.at("x", e).zero)
     ? "나누어지는 식에 빠진 항이 있음"
     : "나누어지는 식에 빠진 항이 없음";
-/** 정수 계수인 한 문자의 식을 답의 글로 쓴다. */
-const show = (s: Sum, letter = "x") =>
-  `$${
-    identity(s, letter)
-      .map((c, e) => `(${int(c)})${e ? `${letter}^${e}` : ""}`)
-      .join("+") || "0"
-  }$`;
-const at = (s: Sum, letter: string, v: number) => int(put(s, letter, v));
-const divisors = (v: number) =>
-  range(1, Math.abs(v)).filter((d) => v % d === 0);
 
 export const p05: HighLessonSpecs = {
   lesson: "HC10105",

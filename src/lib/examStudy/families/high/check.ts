@@ -130,6 +130,24 @@ export const identity = (a: Sum, letter = "x") =>
   Array.from({ length: degree(a, letter) + 1 }, (_, e) => coef(a, letter, e));
 export const range = (a: number, b: number) =>
   Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+/** 문자에 정수를 대입한 정수값 */
+export const at = (s: Sum, letter: string, v: number) => int(put(s, letter, v));
+/** 양의 약수 */
+export const divisors = (v: number) =>
+  range(1, Math.abs(v)).filter((d) => v % d === 0);
+/** 정수 계수인 한 문자의 식을 답의 글로 쓴다. */
+export const show = (s: Sum, letter = "x") =>
+  `$${
+    identity(s, letter)
+      .map((c, e) => `(${int(c)})${e ? `${letter}^${e}` : ""}`)
+      .join("+") || "0"
+  }$`;
+/** 높은 차수부터의 계수로 만든 식 */
+export const poly = (cs: readonly number[], letter = "x"): Sum =>
+  cs.reduce(
+    (s, c, i) => plus(s, scale(power(parse(letter), cs.length - 1 - i), c)),
+    n(0),
+  );
 export const only = <T>(list: readonly T[]): T => {
   if (list.length !== 1) throw Error(`하나가 아니라 ${list.length}개입니다.`);
   return list[0];
