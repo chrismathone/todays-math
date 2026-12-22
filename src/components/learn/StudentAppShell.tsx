@@ -61,17 +61,19 @@ export function StudentAppShell({
   return (
     <div className={s.shell} data-student-shell="true">
       <StudentChromeContext.Provider value={headerChrome}>
-        <LearnTopBar student={student} />
+        <LearnTopBar
+          student={student}
+          menu={
+            preview && hideNav ? null : (
+              <StudentMobileNav
+                previewPath={preview ? previewPath : undefined}
+                desktop
+              />
+            )
+          }
+        />
       </StudentChromeContext.Provider>
       <StudentChromeContext.Provider value={chrome}>
-        {preview && hideNav ? null : (
-          <div className={s.navigation}>
-            <StudentMobileNav
-              previewPath={preview ? previewPath : undefined}
-              desktop
-            />
-          </div>
-        )}
         <div className={s.content}>{children}</div>
         {preview && hideNav ? null : (
           <StudentMobileNav previewPath={preview ? previewPath : undefined} />

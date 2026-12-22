@@ -1,37 +1,44 @@
 .nav {
   display: none;
 }
+/* 윗줄 안의 메뉴(원장님 2026-12-22) — 과목 이름 옆. 윗줄 바탕이 과목 색이라 지금 자리만 흰 판으로 세운다 */
 .desktop {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
+  min-width: 0;
+  margin-right: auto;
+  margin-left: 12px;
 }
 .desktop .tab {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 18px;
-  border: 1px solid var(--learn-track, #dce5f1);
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
   border-radius: 12px;
   color: var(--learn-muted, #647998);
-  background: var(--learn-surface, #fff);
   font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
 }
+.desktop .tab:hover {
+  color: var(--learn-accent-hover, #2563eb);
+}
 .desktop .tab svg {
-  width: 22px;
-  height: 22px;
+  flex: none;
+  width: 20px;
+  height: 20px;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .desktop .tab[aria-current="page"] {
-  color: var(--learn-accent, #3159df);
-  background: var(--learn-soft, #edf2ff);
-  border-color: var(--learn-accent, #3159df);
+  color: var(--learn-accent-hover, #2563eb);
+  background: var(--learn-surface, #fff);
+  border-color: var(--learn-line, #bfdbfe);
 }
 
 @media (max-width: 767px) {

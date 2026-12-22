@@ -59,6 +59,25 @@ describe("윗줄의 과목", () => {
 });
 
 describe("메뉴", () => {
+  it("윗줄 안에 선다 — 과목 이름 · 메뉴 · 학생 이름 (원장님 2026-12-22 «상단에 학생 메뉴»)", () => {
+    open();
+    const banner = screen.getByRole("banner");
+    expect(banner).toHaveTextContent(
+      "오늘 수학탐험도감영어 듣기이서준·로그아웃",
+    );
+    // 폰의 아래 메뉴는 윗줄 밖에 그대로
+    expect(
+      screen
+        .getAllByRole("navigation", { name: "학생 학습 메뉴" })
+        .filter((menu) => !banner.contains(menu)),
+    ).toHaveLength(1);
+  });
+
+  it("메뉴를 숨긴 미리보기는 윗줄에도 없다", () => {
+    open({ preview: true, hideNav: true });
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+
   it("보통 학생 — 탐험 · 도감이 먼저다", () => {
     open();
     expect(tabs()).toEqual(["탐험", "도감", "영어 듣기"]);
