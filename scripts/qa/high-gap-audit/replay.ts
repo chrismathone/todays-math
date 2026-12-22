@@ -9,6 +9,7 @@ import {
   classifyFact,
   formatRuleVersion,
   sha256,
+  type FormatRow,
 } from "../../db/problem-actual-format";
 import {
   parseHighExternalId,
@@ -22,36 +23,40 @@ import {
   roMismatches,
 } from "../../../src/__tests__/helpers/highPage";
 
-type Stored = Record<string, string | null> & {
-  id: string;
-  externalId: string;
-  familyKey: string;
-  grade: string;
-  section: string;
-  unitId: string;
-  content: string;
-  answer: string;
-  solution: string;
-  questionType: string;
-  difficulty: string;
-  problemType: string;
-  figureSvg: string | null;
-  questionGroupKey: string | null;
-  metadata: null | {
-    type_key: string;
-    provenance: string;
-    schema_version: number;
-    details: {
-      generation?: {
-        seed?: number;
-        variant?: number;
-        familyId?: string;
-        parameters?: unknown;
-        origin?: string;
+type Stored = Record<string, string | null> &
+  Pick<
+    FormatRow,
+    "actualFormat" | "actualFormatVersion" | "actualFormatDigest"
+  > & {
+    id: string;
+    externalId: string;
+    familyKey: string;
+    grade: string;
+    section: string;
+    unitId: string;
+    content: string;
+    answer: string;
+    solution: string;
+    questionType: string;
+    difficulty: string;
+    problemType: string;
+    figureSvg: string | null;
+    questionGroupKey: string | null;
+    metadata: null | {
+      type_key: string;
+      provenance: string;
+      schema_version: number;
+      details: {
+        generation?: {
+          seed?: number;
+          variant?: number;
+          familyId?: string;
+          parameters?: unknown;
+          origin?: string;
+        };
       };
     };
   };
-};
 type Evidence = NonNullable<
   NonNullable<Parameters<typeof buildTargetRows>[2]>["evidence"]
 >;
@@ -100,7 +105,9 @@ export const replayDigest = (
 
 const CHOICE = /^[①②③④⑤]/;
 
-function notation(r: Stored): string[] {
+export function notation(
+  r: Pick<Stored, "content" | "answer" | "solution" | "questionType">,
+): string[] {
   const out: string[] = [];
   for (const [name, text] of [
     ["발문", r.content],
@@ -294,7 +301,8 @@ async function main() {
     ),
   );
 }
-main().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+if (process.argv[1]?.endsWith("replay.ts"))
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
