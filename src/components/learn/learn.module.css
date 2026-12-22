@@ -72,7 +72,7 @@
   align-items: center;
   gap: 12px;
   min-height: 68px;
-  padding: 10px max(16px, calc((100% - 1600px) / 2));
+  padding: 10px max(16px, calc((100% - 1856px) / 2));
   /* 과목 색(원장님 2026-12-22) — 수학 파랑 · 영어 빨강. `--learn-*` 를 직접 읽는다: `--s-*` 는 `.page` 에서 이미
      값이 정해져 머리의 `data-product="english"` 를 못 따라온다. */
   background: var(--learn-soft, #eff6ff);
@@ -118,6 +118,12 @@
 .textButton:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+@media (min-width: 1200px) {
+  .top {
+    padding-inline: max(32px, calc((100% - 1856px) / 2));
+  }
 }
 
 @media (max-width: 480px) {

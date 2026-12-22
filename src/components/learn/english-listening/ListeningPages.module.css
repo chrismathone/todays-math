@@ -99,6 +99,30 @@
 .assignment > section {
   margin: 16px auto;
 }
+/* 넓은 화면(원장님 2026-12-22 «1920×1080 에 최적화») — 머리 띠와 같은 좌우 끝까지 */
+@media (min-width: 1200px) {
+  .page,
+  .assignment {
+    width: 100%;
+    padding: 12px 0 48px;
+    font-size: 17px;
+  }
+  .page h1 {
+    font-size: 30px;
+  }
+  .page h2 {
+    font-size: 22px;
+  }
+  .list li {
+    padding: 24px;
+  }
+  .page a,
+  .back a,
+  .notice button {
+    min-height: 52px;
+    padding: 12px 22px;
+  }
+}
 @media (max-width: 600px) {
   .page,
   .assignment {

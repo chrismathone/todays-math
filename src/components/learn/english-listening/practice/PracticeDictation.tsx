@@ -735,7 +735,10 @@ export function DictationEnd({
   alert: React.ReactNode;
   onNext: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  // 넓은 화면은 오른쪽 칸이 비므로 처음부터 펴 둔다(폰은 접힌 채 — 시안 그대로)
+  const [open, setOpen] = useState(
+    () => window.matchMedia?.("(min-width: 1200px)").matches ?? false,
+  );
   const named = showSpeakers(script.map((x) => x.speaker));
   const scored = result.sentences.filter((x) => x.scored);
   const skipped = scored.filter((x) => x.skipped).map((x) => x.index + 1);

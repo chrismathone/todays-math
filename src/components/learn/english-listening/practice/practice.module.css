@@ -1361,3 +1361,599 @@ button.play {
   gap: 8px;
   margin-top: 12px;
 }
+
+/* ── 넓은 화면(1200px ~ · 원장님 2026-12-22 «1920×1080 에 최적화») ───────────────
+   폰 · 태블릿은 위의 값 그대로다. 여기서는 틀을 끝까지 쓰고(머리 띠와 같은 좌우 끝), 물음 | 보기 · 점수 | 문장별 ·
+   큰 숫자 | 유형별로 좌우를 나눈다. 높이는 dvh 로 재서 낮은 노트북에서도 한 화면에 든다. */
+@media (min-width: 1200px) {
+  .app {
+    width: 100%;
+    font-size: 17px;
+  }
+  .btn {
+    min-height: 52px;
+    padding: 12px 22px;
+    font-size: 17px;
+  }
+  .sm {
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 16px;
+  }
+  .big {
+    min-height: 64px;
+    font-size: 20px;
+  }
+  .alert {
+    padding: 14px 18px;
+    font-size: 17px;
+  }
+
+  /* 회차 목록 · 숙제 */
+  .pagehead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .pagehead h1 {
+    font-size: 30px;
+  }
+  .pickline {
+    margin-top: 18px;
+    padding: 8px 8px 8px 22px;
+  }
+  .pickline > span,
+  .lh,
+  .sub,
+  .origin {
+    font-size: 15px;
+  }
+  .pickline > b {
+    font-size: 20px;
+  }
+  .hw {
+    margin-top: 16px;
+    padding: 20px 20px 20px 24px;
+  }
+  .hw > span {
+    font-size: 15px;
+  }
+  .hw > b {
+    font-size: 22px;
+  }
+  .hw > p,
+  .ex p {
+    font-size: 16px;
+  }
+  .lh {
+    margin: 28px 2px 10px;
+  }
+  .rounds {
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 16px;
+  }
+  .rc,
+  .ex {
+    padding: 20px 20px 20px 24px;
+  }
+  .rc h2,
+  .ex h2 {
+    font-size: 20px;
+  }
+  .pans {
+    margin-top: 4px;
+    gap: 2px 16px;
+    font-size: 15px;
+  }
+  .pans b {
+    font-size: 17px;
+  }
+  .ex {
+    margin-top: 16px;
+  }
+
+  /* 푸는 화면의 머리 */
+  .hd {
+    gap: 20px;
+  }
+  .tag {
+    padding: 5px 12px;
+    font-size: 15px;
+  }
+  .no {
+    font-size: 26px;
+  }
+  .no small {
+    font-size: 18px;
+  }
+  .prog,
+  .audioBar {
+    height: 10px;
+    border-radius: 5px;
+  }
+  .stack {
+    column-gap: 20px;
+  }
+  .elapsed,
+  .stp {
+    font-size: 17px;
+  }
+  .stp {
+    width: fit-content;
+    margin: 20px auto 0;
+  }
+  .speed {
+    max-width: 520px;
+    margin: 0;
+  }
+  .speed button {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  /* 받아쓰기 — 배속을 단계 줄 왼쪽에 같이 세워 문장 여섯이 한 화면에 든다 */
+  .stp + .speed {
+    width: 440px;
+    margin-top: -36px;
+  }
+  .ring {
+    width: 340px;
+    height: 340px;
+  }
+  .ringText b {
+    font-size: 72px;
+  }
+  .ringText span {
+    font-size: 18px;
+  }
+
+  /* 물음 | 보기 */
+  .grow:has(> .choices),
+  .grow > div:has(> .choices) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    column-gap: 48px;
+    margin-top: 20px;
+  }
+  .grow:has(> .choices) > :not(.choices),
+  .grow > div:has(> .choices) > :not(.choices) {
+    grid-column: 1;
+  }
+  .choices:not(.pics) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+    padding: 12px;
+    border: 1px solid var(--learn-track);
+    border-radius: var(--learn-radius-sm);
+    background: var(--learn-surface);
+  }
+  .app[data-tone="navy"] .choices:not(.pics) {
+    border-color: var(--lp-navy-track);
+    background: var(--lp-navy-card);
+  }
+  .legend {
+    margin: 20px 0;
+    font-size: 30px;
+    line-height: 1.45;
+  }
+  .stemImage {
+    align-self: start;
+    min-width: min(100%, 560px);
+    max-height: 56dvh;
+    margin: 0;
+    object-fit: contain;
+  }
+  .choice {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 20px;
+    min-height: clamp(68px, 11dvh, 124px);
+    padding: 10px 20px;
+    border-radius: var(--learn-radius-sm);
+    font-size: 25px;
+    line-height: 1.4;
+  }
+  .cn {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .choices:not(.pics) .pic {
+    max-width: 320px;
+  }
+
+  /* 그림 보기 — 물음은 위, 그림 다섯은 한 줄 */
+  .grow:has(> .pics),
+  .grow > div:has(> .pics) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: start;
+  }
+  .pics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .pictureChoice {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--learn-track);
+    background: var(--learn-surface);
+  }
+  .pictureChoice .cn {
+    grid-area: auto;
+  }
+  .app[data-tone="navy"] .pictureChoice {
+    border-color: var(--lp-navy-track);
+    background: var(--lp-navy-card);
+  }
+  .pic {
+    max-height: 38dvh;
+  }
+
+  /* 한 담화 두 물음(실전) — 물음을 좌우로 */
+  .grow:has(> .nextQuestion) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .grow:has(> .nextQuestion) > div {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: start;
+  }
+  .grow:has(> .nextQuestion) > div > .choices {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .grow:has(> .nextQuestion) .choice {
+    min-height: clamp(60px, 9dvh, 100px);
+  }
+  .grow:has(> .nextQuestion) .pics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nextQuestion {
+    margin-top: 0;
+  }
+
+  /* 아래 단추 — 오른쪽 칸(보기) 밑 · 가운데 장면은 가운데 */
+  .bottom {
+    align-self: flex-end;
+    width: calc(50% - 24px);
+    margin-top: 20px;
+  }
+  .middle ~ .bottom {
+    align-self: center;
+    width: min(100%, 560px);
+  }
+  .lockline {
+    align-self: flex-end;
+    width: calc(50% - 24px);
+    font-size: 16px;
+  }
+
+  /* 틀림 안내 · 다시 듣기 */
+  .wrong h2 {
+    width: fit-content;
+    margin: 0 auto;
+    font-size: 40px;
+  }
+  .wrong p {
+    font-size: 20px;
+  }
+  .sw {
+    font-size: 17px;
+  }
+  .spk {
+    font-size: 18px;
+  }
+  .en,
+  .app[data-tone="navy"] .en {
+    margin-top: 16px;
+    font-size: 42px;
+  }
+  .sent .ko {
+    margin-top: 14px;
+    font-size: 24px;
+  }
+  .ctl {
+    gap: 28px;
+    margin: 48px 0 22px;
+  }
+  .ctl .btn {
+    min-width: 104px;
+  }
+  .play {
+    width: 124px;
+    height: 124px;
+    font-size: 20px;
+  }
+  .dots {
+    gap: 10px;
+  }
+  .dots i {
+    width: 15px;
+    height: 15px;
+  }
+  .note,
+  .listenNote {
+    font-size: 17px;
+  }
+
+  /* 받아쓰기 */
+  .chat {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  /* 말하는 이마다 한쪽 칸을 채운다 — 짧은 문장도 가운데까지 와서 눈이 끝에서 끝으로 오가지 않는다 */
+  .bub {
+    min-width: calc(50% - 6px);
+    max-width: 82%;
+    padding: 9px 20px 11px;
+    border-radius: 16px;
+  }
+  .who {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .dl {
+    margin-top: 2px;
+    row-gap: 6px;
+    font-size: 26px;
+  }
+  .bub .ko {
+    margin-top: 4px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .confirm {
+    font-size: 16px;
+  }
+  .kbd {
+    font-size: 13px;
+  }
+  .keys {
+    margin: 16px -32px -48px;
+    font-size: 16px;
+  }
+  .keys kbd {
+    font-size: 15px;
+  }
+
+  /* 받아쓰기 끝 — 점수 | 문장별 */
+  .grow:has(> .score) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+  }
+  .grow > .score,
+  .grow > .score ~ .btn {
+    grid-column: 1;
+    align-self: start;
+  }
+  .grow > .score ~ .byline {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-content: start;
+    margin: 0 !important;
+  }
+  .score {
+    padding: 36px 36px 30px;
+  }
+  .scoreBig {
+    font-size: 24px;
+    gap: 12px;
+  }
+  .scoreBig b {
+    font-size: 88px;
+  }
+  .pass,
+  .fail {
+    padding: 4px 14px;
+    font-size: 18px;
+  }
+  .sbar {
+    height: 16px;
+    margin: 32px 0 12px;
+    border-radius: 8px;
+  }
+  .sbar > i {
+    border-radius: 8px;
+  }
+  .sleg {
+    height: 26px;
+    font-size: 16px;
+  }
+  .scoreLine {
+    margin-top: 14px !important;
+    font-size: 18px;
+  }
+  .byline {
+    gap: 10px;
+  }
+  .byline li {
+    gap: 14px;
+    padding: 14px 18px;
+    font-size: 20px;
+  }
+  .byline .spk,
+  .markOk,
+  .markNo,
+  .markSkip {
+    font-size: 16px;
+  }
+
+  /* 회차 끝 · 실전처럼 끝 — 큰 숫자와 칸 | 유형별 */
+  .app:has(> .rtop) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    align-items: start;
+  }
+  .app:has(> .rtop) > .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .app:has(> .rtop) > :is(.rtop, .tiles) {
+    grid-column: 1;
+  }
+  .app:has(> .rtop) > .tcard {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: stretch;
+  }
+  .app:has(> .rtop) > .btns {
+    grid-column: 2;
+  }
+  .eyebrow {
+    font-size: 17px;
+  }
+  .rtop {
+    margin: 20px 0 24px;
+    padding: 32px;
+    border: 1px solid var(--learn-track);
+    border-radius: var(--learn-radius-sm);
+    background: var(--learn-surface);
+  }
+  .rlab {
+    font-size: 20px;
+  }
+  .rnum {
+    font-size: 128px;
+  }
+  .rnum small {
+    font-size: 44px;
+  }
+  .tiles {
+    gap: 24px;
+    margin-bottom: 0;
+  }
+  .tiles > div {
+    padding: 24px 28px;
+  }
+  .tiles small,
+  .tiles span {
+    font-size: 17px;
+  }
+  .tiles b {
+    font-size: 44px;
+  }
+  .tiles b em {
+    font-size: 20px;
+  }
+  .tcard {
+    margin-top: 20px;
+    padding: 28px;
+  }
+  .tcardHead {
+    margin-bottom: 24px;
+    font-size: 18px;
+  }
+  .tbars {
+    gap: 22px;
+  }
+  .mini {
+    gap: 18px;
+    font-size: 19px;
+  }
+  .mini > span:first-child {
+    width: 128px;
+  }
+  .bar {
+    height: 14px;
+    border-radius: 7px;
+  }
+  .bar > i {
+    border-radius: 7px;
+  }
+  .v {
+    width: 64px;
+  }
+  .btns {
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  /* 실전 안내 */
+  .rules {
+    margin-top: 24px;
+    padding: 32px 36px;
+  }
+  .rules ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 64px;
+    padding-left: 28px;
+    font-size: 21px;
+  }
+  .app:not(.solve) > .big {
+    display: block;
+    width: calc(50% - 24px);
+    margin-left: auto;
+  }
+}
+
+/* 넓지만 낮은 화면(1366×768 노트북 등) — 글자와 틈만 줄여 한 화면에 더 담는다 */
+@media (min-width: 1200px) and (max-height: 900px) {
+  .big {
+    min-height: 54px;
+    font-size: 18px;
+  }
+  .bottom {
+    margin-top: 12px;
+  }
+  .stp {
+    margin-top: 12px;
+  }
+  .stp + .speed {
+    margin-top: -34px;
+  }
+  .grow:has(> .choices),
+  .grow > div:has(> .choices) {
+    margin-top: 12px;
+  }
+  .legend {
+    margin: 14px 0;
+    font-size: 26px;
+  }
+  .choice {
+    min-height: 68px;
+    font-size: 22px;
+  }
+  .grow:has(> .nextQuestion) .choice {
+    min-height: 56px;
+  }
+  .ring {
+    width: 260px;
+    height: 260px;
+  }
+  .ctl {
+    margin: 30px 0 16px;
+  }
+  .chat {
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .bub {
+    padding: 5px 16px 7px;
+  }
+  .who {
+    font-size: 12px;
+  }
+  .dl {
+    margin-top: 0;
+    font-size: 21px;
+  }
+  .bub .ko {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+}
+
+/* 좁은 창의 자판 안내 띠 — 학생 틀의 좌우 여백이 12px 라 그만큼만 뺀다(가로로 12px 넘치던 것) */
+@media (max-width: 767px) {
+  .keys {
+    margin-inline: -12px;
+  }
+}
