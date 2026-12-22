@@ -6,6 +6,10 @@ import {
   GRADES,
   LEVELS,
   levelDir,
+  FIRST_KEY_SWITCH,
+  ELEVENLABS_ENV_FILE,
+  OPENAI_ENV_FILE,
+  openAiEnvFile,
   openAiKeyName,
   parseBankRef,
   parseRoundRef,
@@ -88,7 +92,10 @@ import { speechPcm } from "../../../scripts/listening-practice/variants/lib/open
 import { slurredWords } from "../../../scripts/listening-practice/variants/lib/dictation";
 import { cutCandidates } from "../../../scripts/listening-practice/variants/lib/clipCuts";
 import { leftVerdicts } from "../../../scripts/listening-practice/variants/lib/bankStore";
-import { projectUsd } from "../../../scripts/listening-practice/variants/bank-voice";
+import {
+  projectUsd,
+  projectionVerdict,
+} from "../../../scripts/listening-practice/variants/bank-voice";
 import { explanationIssue } from "../../../scripts/listening-practice/variants/lib/bankItem";
 import {
   askedPhrase,
@@ -104,11 +111,29 @@ describe("묶음의 자리와 예산", () => {
     expect(variantRoot(ref)).toBe(path.join(BANK_ROOT, "중2", "1"));
     expect(levelDir(ref, "mid").startsWith(BANK_ROOT)).toBe(true);
     expect(roundLabel(ref)).toBe("중2 은행 1");
-    expect(openAiKeyName(ref)).toBe("LISTENING_BANK_OPENAI_API_KEY");
+    expect(openAiKeyName(ref, false)).toBe("LISTENING_BANK_OPENAI_API_KEY");
     const round = parseRoundRef("중2", "2025-1");
     expect(openAiKeyName(round)).toBe("OPENAI_API_KEY");
     expect(variantRoot(round)).toContain("listening-variants");
     expect(bankSetKey(ref, "mid")).not.toBe(`${setKey(round)}:mid`);
+  });
+  it("첫 열쇠 스위치는 은행 합성의 열쇠만 바꾼다", () => {
+    const round = parseRoundRef("중2", "2025-1");
+    expect(openAiEnvFile(ref, false)).toMatch(/\.env\.development\.local$/);
+    expect(openAiKeyName(ref, true)).toBe("OPENAI_API_KEY");
+    expect(openAiEnvFile(ref, true)).toBe(OPENAI_ENV_FILE);
+    // 변형 · ElevenLabs 의 길은 스위치와 무관하다.
+    for (const first of [true, false]) {
+      expect(openAiKeyName(round, first)).toBe("OPENAI_API_KEY");
+      expect(openAiEnvFile(round, first)).toBe(OPENAI_ENV_FILE);
+    }
+    expect(ELEVENLABS_ENV_FILE).toMatch(/at-lec\/\.env\.local$/);
+    expect(FIRST_KEY_SWITCH.startsWith(BANK_ROOT)).toBe(true);
+    // 스위치는 상한을 건드리지 않는다 — 은행 $64 는 알림만, 첫 열쇠는 $75 에서 멈춘다.
+    expect(projectionVerdict(63, false)).toBe("go");
+    expect(projectionVerdict(66, false)).toBe("tell");
+    expect(projectionVerdict(74, true)).toBe("go");
+    expect(projectionVerdict(76, true)).toBe("stop");
   });
   it("--round 와 --bank 는 하나만 · 모르는 묶음은 거절", () => {
     expect(refFromArgs(["--grade", "고1", "--bank", "5"])).toEqual({

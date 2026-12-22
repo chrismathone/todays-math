@@ -150,7 +150,7 @@
 
 여섯 학년이 같은 배정이다 — 12유형 × 하 · 중 · 상 × 25 = 학년마다 900문항(20문항 묶음 × 난이도마다 15) · 모두 5,400. 세 묶음마다 유형마다 다섯.
 기출 회차에 매이지 않는 문항이고, 음원을 만드는 길은 변형과 같다(`--round` 대신 `--bank 1..15`).
-원고는 구독 CLI 만 쓴다(값 0). 음성은 `.env.development.local` 의 `LISTENING_BANK_OPENAI_API_KEY`(은행 합성 전용 · 기간 한도 있음 — 429 면 되풀이하지 않고 멈춘다)로 산다. 상한은 `listening-bank/_shared/budget.json`(묶음 $1 · 전체 $65)이고 명령줄로는 낮출 수만 있다.
+원고는 구독 CLI 만 쓴다(값 0). 음성은 `.env.development.local` 의 `LISTENING_BANK_OPENAI_API_KEY`(은행 합성 전용 · 기간 한도 있음 — 429 면 되풀이하지 않고 멈춘다)로 산다. 상한은 `listening-bank/_shared/budget.json`(묶음 $1 · 전체 $65)이고 명령줄로는 낮출 수만 있다. 그 열쇠가 잔액으로 막히거나 $65 에 닿으면 `_shared/voice-by-first-key.json`(`{"at","why","spentUsd"}`)을 두어 메인 `.env` 의 `OPENAI_API_KEY` 로 마저 산다(원장님 2026-12-23 · 예상 합계 $75 를 넘으면 멈춤 · 잠깐의 속도 제한 429 는 까닭이 아니다). 그때만 `budget.json` 의 전체 상한을 남은 예상만큼 올린다.
 
 ```bash
 V=scripts/listening-practice/variants

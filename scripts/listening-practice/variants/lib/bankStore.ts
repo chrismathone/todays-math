@@ -253,6 +253,8 @@ export interface VoiceLine {
   check?: number;
   seconds: number;
   usd: number;
+  /** 어느 열쇠로 샀나 — 이름만(없으면 은행 열쇠). */
+  key?: string;
   clips: number;
   /** 걸린 조각 — 까닭 · 다시 녹음한 수 · 잘라 살렸나 · 끝에 남은 까닭. */
   flagged: {

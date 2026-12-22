@@ -49,11 +49,13 @@ import { estimateTtsUsd } from "./lib/voices";
 import {
   BANK_BUNDLES,
   BANK_SHARED_DIR,
+  FIRST_KEY_SWITCH,
   LEVELS,
   GRADES,
   argValue,
   clipCacheDir,
   hasYes,
+  openAiKeyName,
   levelDir,
   type BankRef,
   type GradeKo,
@@ -327,13 +329,18 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
     check: CHECK_VERSION,
     seconds: Math.round((Date.now() - started) / 1000),
     usd: Number(usd.toFixed(4)),
+    key: openAiKeyName(ref),
     clips,
     flagged: [...flagged.values()],
   };
 }
 
-/** 이만큼을 넘을 것 같으면 음성만 멈춘다(상한 $65 — 2026-12-22 리드). */
-const STOP_USD = 64;
+/** 은행 열쇠로는 예상이 이만큼을 넘으면 알리기만 한다 — 실제로 멈추는 것은 예산 문($65)이다(2026-12-23). */
+const TELL_USD = 64;
+/** 첫 열쇠로 넘어간 뒤 예상 합계가 이만큼을 넘으면 멈춘다. */
+const STOP_USD = 75;
+export const projectionVerdict = (total: number, first: boolean) =>
+  first ? (total > STOP_USD ? "stop" : "go") : total > TELL_USD ? "tell" : "go";
 
 /** 지금까지 든 값 + 남은 묶음 × 같은 학년 · 난이도의 평균. 학년과 난이도마다 글 길이가 두 배까지 달라 따로 평균한다. */
 export function projectUsd(spent: number, lines: VoiceLine[]) {
@@ -362,7 +369,12 @@ function projectionGate() {
   console.log(
     `예상: 든 값 $${spent.toFixed(2)} · 남은 묶음 ${left} · 전체 $${total.toFixed(2)}`,
   );
-  if (total > STOP_USD)
+  const first = readJson<{ spentUsd: number }>(FIRST_KEY_SWITCH);
+  if (first)
+    console.log(`첫 열쇠로 든 값 $${(spent - first.spentUsd).toFixed(2)}`);
+  const verdict = projectionVerdict(total, !!first);
+  if (verdict === "tell") console.log(`알림: 예상이 $${TELL_USD} 를 넘습니다.`);
+  if (verdict === "stop")
     throw new Error(`예상 값이 $${STOP_USD} 를 넘어 음성을 멈춥니다.`);
 }
 

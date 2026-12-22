@@ -4,7 +4,7 @@
  * 🔴 원본은 읽기만 한다. 만든 것(세트 JSON · MP3 · 전사 결과)은 저장소 밖에 둔다.
  * 🔴 키는 파일 경로로 읽어 메모리에만 둔다 — 화면에 찍지 않고 워크트리에 복사하지 않는다.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { ListeningPracticeGrade } from "../../../../src/contracts/listeningPractice.contract";
 
@@ -165,9 +165,18 @@ export const SHARED_DIR = path.join(DATA_ROOT, "listening-variants", "_shared");
 export const BANK_SHARED_DIR = path.join(BANK_ROOT, "_shared");
 export const sharedDirFor = (ref: SetRef) =>
   isBank(ref) ? BANK_SHARED_DIR : SHARED_DIR;
+/**
+ * 이 파일이 있으면 은행 합성도 메인 `.env` 의 첫 열쇠를 읽는다 — 은행 열쇠가 막히거나 상한에 닿았을 때 사람이 둔다
+ * (2026-12-23 원장님 «혹시 모자르면 1번 키로 마저 채워»). 글: `{"at", "why", "spentUsd"}`(넘어갈 때까지 든 값).
+ */
+export const FIRST_KEY_SWITCH = path.join(
+  BANK_SHARED_DIR,
+  "voice-by-first-key.json",
+);
+export const onFirstKey = () => existsSync(FIRST_KEY_SWITCH);
 /** 은행의 합성은 제 열쇠를 읽는다(2026-12-22 원장님 — 은행 합성에만 쓰는 열쇠 · 기간 한도가 걸려 있다). */
-export const openAiKeyName = (ref: SetRef) =>
-  isBank(ref) ? "LISTENING_BANK_OPENAI_API_KEY" : "OPENAI_API_KEY";
+export const openAiKeyName = (ref: SetRef, first = onFirstKey()) =>
+  isBank(ref) && !first ? "LISTENING_BANK_OPENAI_API_KEY" : "OPENAI_API_KEY";
 
 /** `--level low|mid|high` — 빠지거나 틀리면 거절. */
 export function levelFromArgs(argv = process.argv): VariantLevel {
@@ -200,8 +209,8 @@ export const OPENAI_ENV_FILE = TEST_ROOT
   ? path.join(TEST_ROOT, "keys", "openai.env")
   : "/Users/bagsoseon/orca/todays-math/.env";
 /** 은행의 열쇠가 있는 파일 — 변형과 다르다. */
-export const openAiEnvFile = (ref: SetRef) =>
-  !isBank(ref) || TEST_ROOT
+export const openAiEnvFile = (ref: SetRef, first = onFirstKey()) =>
+  !isBank(ref) || first || TEST_ROOT
     ? OPENAI_ENV_FILE
     : "/Users/bagsoseon/orca/todays-math/.env.development.local";
 export const ELEVENLABS_ENV_FILE = TEST_ROOT
