@@ -8,11 +8,13 @@
  * 🔴 가장 중요한 시험은 «안 보이는가» 쪽이다 — 다른 원장 · 지점 관리자 · 로그인 안 한 사람.
  * 🔴 단추가 보이는 계정은 관문(`accountRouteAllowed`)도 `/dev` 를 들인다 — 둘이 어긋나면 눌러도 못 들어간다.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { canUseDevLauncher } from "@/lib/devLauncher/access";
+import { devPagesInBuild } from "@/lib/devLauncher/registry";
+import { LISTENING_DEMO_DEV_PAGES } from "@/lib/listeningDemoViewer";
 
 const base: AccountAccess = {
   id: "u1",
@@ -84,5 +86,79 @@ describe("[개발 화면 바로가기] 단추가 보이는 계정과 관문이 /
     expect(canUseDevLauncher(account)).toBe(
       accountRouteAllowed(account, "GET", "/dev/stepwise"),
     );
+  });
+});
+
+/**
+ * 듣기평가 연습 시연 계정(`LISTENING_DEMO_VIEWER_IDS` · 원장님 2026-12-14 · 12-22).
+ * 2026-12-14 에는 화면 안의 문만 열어, 운영에서 «개발 화면»의 두 줄을 눌러도 관문이 첫 화면으로 돌려보냈다.
+ * 🔴 목록에 서는 화면은 관문도 들인다 · 그 밖의 `/dev` 와 쓰기는 그대로 닫힌다.
+ */
+describe("[개발 화면 바로가기] 듣기평가 연습 시연 계정 — 목록의 두 화면을 관문도 들인다", () => {
+  const demo: AccountAccess = { ...base, id: "demo-1", menus: [] };
+  beforeEach(() => {
+    vi.stubEnv("LISTENING_DEMO_VIEWER_IDS", "other, demo-1");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("목록에 서는 두 화면이 운영 빌드에 있고, 관문이 둘 다 들인다", () => {
+    const listed = devPagesInBuild(true)
+      .map((page) => page.path)
+      .filter((path) =>
+        (LISTENING_DEMO_DEV_PAGES as readonly string[]).includes(path),
+      );
+    expect(listed.sort()).toEqual([...LISTENING_DEMO_DEV_PAGES].sort());
+    for (const path of listed)
+      expect(accountRouteAllowed(demo, "GET", path)).toBe(true);
+  });
+
+  it("학생 화면의 원장 preview 길(세트 · 음원 · 그림)을 읽기로 들인다", () => {
+    for (const method of ["GET", "HEAD"])
+      expect(
+        accountRouteAllowed(
+          demo,
+          method,
+          "/dev/listening-practice/preview/sets/s1/audio/a1",
+        ),
+      ).toBe(true);
+  });
+
+  it("🔴 다른 /dev 화면 · /api/dev · 쓰기 · 이름만 닮은 주소는 닫혀 있다", () => {
+    expect(accountRouteAllowed(demo, "GET", "/dev/stepwise")).toBe(false);
+    expect(accountRouteAllowed(demo, "GET", "/api/dev/unified/problems")).toBe(
+      false,
+    );
+    expect(accountRouteAllowed(demo, "POST", "/dev/listening-practice")).toBe(
+      false,
+    );
+    expect(
+      accountRouteAllowed(demo, "GET", "/dev/listening-practice-other"),
+    ).toBe(false);
+  });
+
+  it("🔴 목록에 없는 계정 · 목록의 검수 계정 · 승인 전 계정은 들이지 않는다", () => {
+    expect(
+      accountRouteAllowed(
+        { ...demo, id: "u9" },
+        "GET",
+        "/dev/listening-practice",
+      ),
+    ).toBe(false);
+    expect(
+      accountRouteAllowed(
+        { ...demo, role: "reviewer" },
+        "GET",
+        "/dev/listening-practice",
+      ),
+    ).toBe(false);
+    expect(
+      accountRouteAllowed(
+        { ...demo, approvalStatus: "pending" },
+        "GET",
+        "/dev/listening-practice-teacher",
+      ),
+    ).toBe(false);
   });
 });

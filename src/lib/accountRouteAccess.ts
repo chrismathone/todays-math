@@ -15,6 +15,10 @@ import {
   ontologyOperationRoute,
   ontologyPublisherRoute,
 } from "./math-ontology/access/readPolicy";
+import {
+  isListeningDemoViewer,
+  LISTENING_DEMO_DEV_PAGES,
+} from "./listeningDemoViewer";
 import { compileRoutePattern } from "./routeAccess";
 
 /** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
@@ -253,6 +257,16 @@ export function accountRouteAllowed(
   // 같은 메뉴로 연다. 이 한 경로 · development 빌드만. 운영은 라우트가 404, loopback 밖은 403(`dev/unified/ai/guard.ts`).
   if (process.env.NODE_ENV === "development" && path === "/api/dev/unified/ai")
     return any("studio");
+  // 듣기평가 연습 시연 계정(`LISTENING_DEMO_VIEWER_IDS` · 원장님 2026-12-14) — 그 두 화면과 그 아래 원장 preview 길만, 읽기만.
+  // 화면 · 길 안의 문(`devPageVisible` 의 `listeningDemo`)이 한 번 더 본다. 이 줄이 없어 운영에서 «개발 화면»의 두 줄을
+  // 눌러도 첫 화면으로 돌아갔다(2026-12-22).
+  if (
+    (method === "GET" || method === "HEAD") &&
+    account.role !== "reviewer" &&
+    LISTENING_DEMO_DEV_PAGES.some((page) => under(path, page)) &&
+    isListeningDemoViewer(account.id)
+  )
+    return true;
   if (under(path, "/dev") || under(path, "/api/dev")) return false;
   if (path === "/" || path === "/studio") return true; // The shell filters its hash-based panels separately.
   if (

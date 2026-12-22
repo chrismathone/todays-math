@@ -5,18 +5,18 @@ import {
   DEV_PAGE_GROUPS,
   devPagesInBuild,
 } from "@/lib/devLauncher/registry";
-import { isListeningDemoViewer } from "@/lib/listeningDemoViewer";
+import {
+  isListeningDemoViewer,
+  LISTENING_DEMO_DEV_PAGES,
+} from "@/lib/listeningDemoViewer";
 import DevLauncher from "./DevLauncher";
 
 /**
  * 듣기평가 연습 시연 계정(`LISTENING_DEMO_VIEWER_IDS`)의 목록 — 그 계정이 들어갈 수 있는 두 화면뿐이다
- * (원장님 2026-12-22 «개발화면의 이것도 domdom 에 연결해»). 화면의 문(`devPageVisible` 의 `listeningDemo`)과
- * 같은 사람 · 같은 화면이라 단추가 보이는데 눌러서 못 들어가는 일이 없다.
+ * (원장님 2026-12-22 «개발화면의 이것도 domdom 에 연결해»). 관문 · 화면의 문과 같은 사람 · 같은 화면
+ * (`LISTENING_DEMO_DEV_PAGES`)이라 단추가 보이는데 눌러서 못 들어가는 일이 없다.
  */
-const LISTENING_DEMO_PAGES = new Set([
-  "/dev/listening-practice",
-  "/dev/listening-practice-teacher",
-]);
+const LISTENING_DEMO_PAGES = new Set<string>(LISTENING_DEMO_DEV_PAGES);
 
 /**
  * «개발 화면 바로가기»의 문 — 승인된 최고관리자에게만 단추와 목록을 내린다(원장님 2026-12-11).
