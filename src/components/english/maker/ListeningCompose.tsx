@@ -127,6 +127,7 @@ export default function ListeningCompose({
               ) : null}
             </div>
           ) : null}
+          {busy ? <p className={s.hint}>보통 1분 안에 끝납니다.</p> : null}
           <div className={s.makeRow}>
             <button
               type="button"
