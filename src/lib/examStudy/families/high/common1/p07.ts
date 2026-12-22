@@ -31,7 +31,7 @@ import {
 } from "../check";
 import { P, p, sgn, wrap } from "../mp";
 import { spec, type HighLessonSpecs } from "../spec";
-import { boxed, list, near, place } from "./kit";
+import { boxed, list, near, place, sign, tail } from "./kit";
 
 const EXPAND = "m2-01-08-c1";
 const VALUE = "m2-01-08-c3";
@@ -43,10 +43,6 @@ const X = P.v("x");
 const Y = P.v("y");
 const V = (letter: string) => P.v(letter);
 const C = (...cs: number[]) => P.coef(cs);
-/** 앞에 부호를 붙여 이어 쓰는 식 */
-const tail = (f: P) => (f.tex.startsWith("-") ? f.tex : `+${f.tex}`);
-const sign = (v: number, name: string) =>
-  v > 0 ? `${name}이 양수` : `${name}이 음수`;
 /** 계수가 정해지지 않은 다항식 */
 const unknown = (letters: string) =>
   [...letters].reduce(

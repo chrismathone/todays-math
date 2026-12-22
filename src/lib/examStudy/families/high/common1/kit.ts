@@ -1,4 +1,5 @@
 /** 공통수학1 저작 파일이 함께 쓰는 작은 도구 */
+import type { P } from "../mp";
 import type { Slot, Wrong } from "../spec";
 
 /** 저작한 오답이 서로 겹칠 때 채우는 이웃한 값. 까닭은 그 유형의 실제 계산 실수로 적는다. */
@@ -41,6 +42,11 @@ export function boxed(
 }
 export const list = (values: readonly Slot[], sep = ", ") =>
   values.map((v) => `$${v}$`).join(sep);
+/** 앞에 부호를 붙여 이어 쓰는 식 */
+export const tail = (f: P) => (f.tex.startsWith("-") ? f.tex : `+${f.tex}`);
+/** 풀이 갈래의 이름: 어떤 값의 부호 */
+export const sign = (v: number, name: string) =>
+  v > 0 ? `${name}이 양수` : `${name}이 음수`;
 /** 순서쌍 */
 export const pt = (...v: readonly Slot[]) => `(${v.join(", ")})`;
 export const pick = <T>(ok: boolean, a: T, b: T) => (ok ? a : b);
