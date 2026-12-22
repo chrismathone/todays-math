@@ -12,6 +12,7 @@ import {
   type ListeningScriptDraft,
 } from "@/contracts/englishListeningGenerate.contract";
 import { normalizeEnglishText } from "../../validate";
+import { arithmeticIssues, missingEvidence } from "./arithmetic";
 import { listeningWordRange } from "./levels";
 import type { ListeningItemPlan } from "./prompt";
 
@@ -196,6 +197,9 @@ export function validateListeningScript(
         add("정답 보기의 문장이 대본에 그대로 나옵니다.");
     }
 
+    if (item.type === "number" && answerOk)
+      arithmeticIssues({ ...item, answer }).forEach(add);
+
     // ── 근거 — 대본의 이어진 글이어야 하고, 그 글이 걸친 문장들로 바꾼다
     const withIds = lines.map((line) => ({ ...line, id: randomUUID() }));
     const evidence = new Set<string>();
@@ -208,6 +212,15 @@ export function validateListeningScript(
         );
       found.forEach((id) => evidence.add(id));
     }
+    if (item.type === "number" && answerOk)
+      missingEvidence({
+        lines,
+        explanation: item.explanation,
+        answerText: item.choices[answer - 1] ?? "",
+        evidence: new Set(
+          withIds.flatMap(({ id }, at) => (evidence.has(id) ? [at] : [])),
+        ),
+      }).forEach((at) => evidence.add(withIds[at].id));
     return {
       type: item.type,
       prompt: item.prompt,
@@ -221,7 +234,14 @@ export function validateListeningScript(
     };
   });
   if (issues.length) return { ok: false, issues };
-  const parsed = listeningScriptDraftSchema.safeParse({ title, items: built });
+  // 자료 이름은 학생에게도 보인다 — «수영장» 이 장소 문항의 정답인데 이름에 들어간 초안이 나왔다(l2 시범)
+  const leaks = items.some(({ choices, answer }) =>
+    key(title).includes(key(choices[Number(answer) - 1])),
+  );
+  const parsed = listeningScriptDraftSchema.safeParse({
+    title: leaks ? `${request.grade} 듣기 ${items.length}문항` : title,
+    items: built,
+  });
   if (parsed.success) return { ok: true, draft: parsed.data };
   return { ok: false, issues: contractIssues(parsed.error) };
 }

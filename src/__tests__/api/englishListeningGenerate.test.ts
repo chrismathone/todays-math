@@ -203,7 +203,7 @@ describe("대본 만들기의 오류", () => {
     const body = listeningGenerateResponseSchema.parse(
       await (await post(route)).json(),
     );
-    expect(body.model.promptVersion).toBe("l1");
+    expect(body.model.promptVersion).toBe("l2");
   });
 });
 

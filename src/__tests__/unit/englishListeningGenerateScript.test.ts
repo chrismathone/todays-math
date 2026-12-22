@@ -23,6 +23,10 @@ import {
   planListeningItems,
   type ListeningItemPlan,
 } from "@/lib/english/listening/generate/prompt";
+import {
+  equationsIn,
+  numbersInEnglish,
+} from "@/lib/english/listening/generate/arithmetic";
 import { generateListeningScript } from "@/lib/english/listening/generate/script";
 import { listeningGroupFromItem } from "@/lib/english/listening/generate/toGroup";
 import { validateListeningScript } from "@/lib/english/listening/generate/validate";
@@ -213,9 +217,142 @@ describe("검증기", () => {
       /두 사람/,
     );
   });
+  it("자료 이름에 정답이 들어 있으면 학년과 문항 수로 바꾼다", () => {
+    const titled = (title: string) => {
+      const verdict = check({ ...script(item()), title });
+      return verdict.ok ? verdict.draft.title : null;
+    };
+    expect(titled("소풍과 오렌지 주스")).toBe("중1 듣기 1문항");
+    expect(titled("소풍 준비")).toBe("소풍 준비");
+  });
   it("객체가 아닌 답도 던지지 않고 거절한다", () => {
     for (const value of [null, [], "글", { items: [null] }])
       expect(check(value).ok).toBe(false);
+  });
+});
+
+describe("셈 문항", () => {
+  it("해설의 식을 단위 · 괄호 · 시각까지 읽어 계산한다", () => {
+    const read = (text: string) =>
+      equationsIn(text).map(({ value, ok }) => [value, ok]);
+    expect(read("한 장에 7달러이고 8 × (9 - 2) + 3 = 59달러입니다.")).toEqual([
+      [59, true],
+    ]);
+    expect(read("6장 × 9달러 = 54달러이고 54 + 3 = 57달러입니다.")).toEqual([
+      [54, true],
+      [57, true],
+    ]);
+    expect(read("8 × 7 + 3 = 56 + 3 = 59, 6 × 7 + 3 = 57")).toEqual([
+      [59, true],
+      [57, false],
+    ]);
+    expect(read("(20 × 10% = 2) 그리고 3.5 × 2 = 7")).toEqual([
+      [2, true],
+      [7, true],
+    ]);
+    expect(read("3시 40분 + 50분 = 4시 30분, 12시 반 + 1시간 = 1:30")).toEqual([
+      [270, true],
+      [90, true],
+    ]);
+    // 낱말이 낀 식은 뒤 토막만 읽지 않는다(l2 시범의 거짓 거절)
+    expect(
+      read("학생 17명 + 담임 선생님 1명 = 18장인데, 2 + 학생 3 + 4 = 9"),
+    ).toEqual([]);
+    // 식이 아닌 글
+    expect(read("쿠키 1개 = 2달러")).toEqual([]);
+    expect(read("2-3일 뒤 9달러짜리 표를 삽니다 = 정답")).toEqual([]);
+  });
+  it("영어 문장의 수를 읽는다", () => {
+    expect(
+      numbersInEnglish("Twenty-five tickets at $3.50, a three-dollar fee."),
+    ).toEqual([25, 3.5, 3]);
+    expect(numbersInEnglish("Two hundred and ten at four thirty")).toEqual([
+      210, 4, 30,
+    ]);
+  });
+
+  const number = [{ type: "number" as const, answer: 3 }];
+  const sale = (patch: Record<string, unknown> = {}) =>
+    item({
+      type: "number",
+      prompt: "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+      lines: [
+        line("W", "I'd like four concert tickets, please.", "표 네 장 주세요."),
+        line("M", "They are nine dollars each.", "한 장에 9달러입니다."),
+        line(
+          "W",
+          "I have a coupon for two dollars off.",
+          "2달러 쿠폰이 있어요.",
+        ),
+        line("M", "You can use it once today.", "오늘 한 번 쓸 수 있습니다."),
+        line("W", "Great, here is my card.", "좋아요, 카드 여기 있어요."),
+      ],
+      choices: ["32달러", "33달러", "34달러", "36달러", "38달러"],
+      answer: 3,
+      explanation:
+        "표 네 장에서 쿠폰을 뺍니다. 4 × 9 - 2 = 34. 36달러는 쿠폰을 빠뜨린 값입니다(4 × 9 = 36).",
+      evidence: ["They are nine dollars each."],
+      ...patch,
+    });
+  it("식이 맞으면 받고, 식에 쓴 수가 나오는 문장을 근거에 채운다", () => {
+    const verdict = check(script(sale()), number);
+    if (!verdict.ok) throw new Error(JSON.stringify(verdict.issues));
+    const [built] = verdict.draft.items;
+    expect(built.evidenceLineIds).toEqual(
+      built.lines.slice(0, 3).map(({ id }) => id),
+    );
+  });
+  it("같은 수가 두 문장에 나오면 어느 쪽인지 고르지 않는다", () => {
+    const { lines: before } = sale();
+    const verdict = check(
+      script(
+        sale({
+          lines: before.with(
+            4,
+            line(
+              "W",
+              "Great, the four of us are ready.",
+              "좋아요, 넷 다 됐어요.",
+            ),
+          ),
+        }),
+      ),
+      number,
+    );
+    if (!verdict.ok) throw new Error(JSON.stringify(verdict.issues));
+    const [built] = verdict.draft.items;
+    expect(built.evidenceLineIds).toEqual(
+      built.lines.slice(1, 3).map(({ id }) => id),
+    );
+  });
+  it.each([
+    [
+      "틀린 식",
+      "4 × 9 - 2 = 34. 33달러는 4 × 8 - 2 = 33 으로 센 값입니다.",
+      /«4 × 8 - 2 = 33».*맞지 않습니다/,
+    ],
+    [
+      "식 없는 오답 까닭",
+      "4 × 9 - 2 = 34. 38달러는 쿠폰을 거꾸로 센 값입니다.",
+      /38달러.*식이 없습니다/,
+    ],
+    ["정답이 나오는 식이 없음", "네 장에서 쿠폰을 뺍니다.", /정답 «34달러»/],
+    ["정답과 다른 셈", "표는 4 × 9 = 36 이고 쿠폰을 뺍니다.", /정답 «34달러»/],
+  ])("%s 을(를) 막는다", (_name, explanation, message) => {
+    expect(issuesOf(script(sale({ explanation })), number).join()).toMatch(
+      message,
+    );
+  });
+  it("대본에 나온 값을 해설에서 말하는 것은 막지 않는다", () => {
+    const choices = ["9달러", "33달러", "34달러", "36달러", "38달러"];
+    const explanation = "한 장은 9달러입니다. 4 × 9 - 2 = 34.";
+    expect(issuesOf(script(sale({ choices, explanation })), number)).toEqual(
+      [],
+    );
+  });
+  it("다른 유형의 해설은 계산하지 않는다", () => {
+    const explanation = "오렌지 주스입니다. 두 병이고 2 + 2 = 5 가 아닙니다.";
+    expect(issuesOf(script(item({ explanation })))).toEqual([]);
   });
 });
 
