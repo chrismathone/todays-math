@@ -55,9 +55,7 @@ export type ClozeCount = (typeof CLOZE_COUNTS)[number];
 
 export const COUNT_OPTIONS = [3, 5, 6, 8] as const;
 // 40 · 60 · 80 은 표지판 · 안내문 · 라벨 같은 짧은 실용문(D-158 · 계약 하한 `ENGLISH_WORDS_MIN`)
-export const WORD_OPTIONS = [
-  40, 60, 80, 100, 150, 200, 250, 300, 400,
-] as const;
+export const WORD_OPTIONS = [40, 60, 80, 100, 150, 200, 250, 300, 400] as const;
 export const METHOD_LABEL: Record<MakerMethod, string> = {
   api: "AI로 만들기",
   cloze: "원문 복원",
@@ -119,6 +117,14 @@ function fitCount(count: number, typeCount: number): number {
   );
 }
 
+/** 시험의 출제 설정에서 처음 조건 — 시험이 없으면 «주제» 하나 */
+function examConditions(exam: EnglishExam | null) {
+  const types = capTypes(
+    exclusiveUnderline(exam?.types.length ? [...exam.types] : ["주제"]),
+  );
+  return { types, count: fitCount(5, types.length) };
+}
+
 const describeConditionIssue = (issue: {
   path: PropertyKey[];
   code: string;
@@ -160,22 +166,23 @@ export function useEnglishMaker({
   const [text, setTextState] = useState("");
   const [link, setLink] = useState<SourceLink | null>(null);
   const [linkMessage, setLinkMessage] = useState("");
-  const [conditions, setConditions] = useState<MakerConditions>(() => {
-    const types = capTypes(
-      exclusiveUnderline(exam?.types.length ? [...exam.types] : ["주제"]),
-    );
-    return {
-      topic: "",
-      use: "original",
-      grade: null,
-      difficulty: "표준",
-      count: fitCount(5, types.length),
-      words: 200,
-      types,
-      clozeCount: 5,
-    };
-  });
+  const [conditions, setConditions] = useState<MakerConditions>(() => ({
+    topic: "",
+    use: "original",
+    grade: null,
+    difficulty: "표준",
+    words: 200,
+    clozeCount: 5,
+    ...examConditions(exam),
+  }));
   const [touched, setTouched] = useState(false);
+  // 시험 없이 연 화면에 첫 시험이 들어오면 그 출제 설정을 한 번 채운다 — 이미 고른 조건은 덮지 않는다.
+  const [examSeeded, setExamSeeded] = useState(Boolean(exam));
+  if (exam && !examSeeded) {
+    setExamSeeded(true);
+    if (!touched)
+      setConditions((previous) => ({ ...previous, ...examConditions(exam) }));
+  }
   /** 만들기 전에 화면이 막은 까닭 */
   const [issues, setIssues] = useState<string[]>([]);
   /** 만들기 요청이 실패한 까닭 */
@@ -582,7 +589,7 @@ export function useEnglishMaker({
       const failure = failureOf(error);
       if (surelyNotSaved(failure))
         setBundle((current) =>
-          current?.meta.clientKey === target.meta.clientKey
+          current && current.meta.clientKey === target.meta.clientKey
             ? { ...current, examId: null }
             : current,
         );
@@ -621,10 +628,7 @@ export function useEnglishMaker({
   }
 
   function discard() {
-    if (
-      busy ||
-      !window.confirm("저장하지 않은 제작 결과를 버리시겠습니까?")
-    )
+    if (busy || !window.confirm("저장하지 않은 제작 결과를 버리시겠습니까?"))
       return;
     setBundle(null);
     setSaveFailure(null);

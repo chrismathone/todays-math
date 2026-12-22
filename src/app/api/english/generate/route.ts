@@ -87,8 +87,7 @@ async function handlePost(request: NextRequest) {
     grade ??= englishGradeSchema.parse(owned.data.grade);
   }
   // 계약이 둘 중 하나를 요구한다 — 여기는 형을 좁히는 자리다
-  if (!grade)
-    return jsonError("VALIDATION_ERROR", "학년을 골라 주세요.", 400);
+  if (!grade) return jsonError("VALIDATION_ERROR", "학년을 골라 주세요.", 400);
 
   // 한 사람이 동시에 띄우는 생성은 둘까지 — 요청 하나가 모델을 셋까지 부르는데 한도가 없었다(2026-10-07 검수).
   const release = admitAiWork("english-generate", session.id);
