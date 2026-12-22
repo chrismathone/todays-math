@@ -59,7 +59,7 @@ export const STUDENT_LOGIN_ID_RULE = {
 
 /**
  * 학생 기본 비밀번호 — D-165(원장님 2026-12-07 «q1w2e3r4 로 학생 기본 비밀번호 세팅되도록 해줄것»).
- * 모든 발급 길이 이 값으로 정하고 `mustChangePassword` 를 세운다 — 첫 로그인에서 숫자 4자리 새 비밀번호로 바꾼다.
+ * 모든 발급 길이 이 값으로 정한다. 2026-12-22 부터 학생은 이 값을 바꾸지 않는다(`STUDENT_SELF_PASSWORD_CHANGE` — `src/lib/learn/studentPasswordPolicy.ts`).
  * 원장님 화면에 그대로 적는 값이라 비밀이 아니다. 🔴 아이디가 학생 이름이라, 바꾸기 전의 계정은 이름을 아는 사람이
  * 들어갈 수 있다 — 발급 칸의 «첫 로그인 전» 표시로 남은 계정을 본다.
  * 로그인 · 현재 비밀번호 확인 형식(`studentLoginPasswordSchema` — 8~72자)을 지난다. 새 비밀번호(`studentNewPinSchema`)로는 못 쓴다.

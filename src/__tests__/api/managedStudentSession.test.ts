@@ -42,6 +42,12 @@ const state = vi.hoisted(() => ({
   createAccount: vi.fn(),
   deleteAccount: vi.fn(),
 }));
+// 비밀번호 바꾸기는 2026-12-22 부터 닫혀 있다 — 이 파일은 스위치를 다시 켰을 때의 길을 지킨다
+// (닫힌 지금의 동작은 `api/studentPasswordClosed.test.ts`).
+vi.mock("@/lib/learn/studentPasswordPolicy", () => ({
+  STUDENT_SELF_PASSWORD_CHANGE: true,
+  studentMustChangePassword: (stored: boolean) => stored,
+}));
 vi.mock("server-only", () => ({}));
 vi.mock(
   "next/headers",

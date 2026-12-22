@@ -406,8 +406,7 @@ export default function BranchAccounts({
             )}
             <p className="mt-2 text-xs text-slate-500">
               로그인 아이디는 학생 이름, 초기 비밀번호는{" "}
-              {STUDENT_DEFAULT_PASSWORD}입니다. 첫 로그인에서 숫자 4자리로
-              바꿉니다.
+              {STUDENT_DEFAULT_PASSWORD}입니다.
             </p>
             {studentIssued && (
               <div

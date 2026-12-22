@@ -15,6 +15,7 @@ import {
   studentLoginRequestSchema,
   studentLoginResponseSchema,
 } from "@/contracts/studentAccount.contract";
+import { studentMustChangePassword } from "@/lib/learn/studentPasswordPolicy";
 import { sameOriginMutation } from "@/lib/accountAccess";
 import { jsonError, jsonOk, validationError } from "@/lib/apiResponse";
 import { signIn } from "@/lib/auth";
@@ -49,7 +50,11 @@ async function handlePost(request: NextRequest) {
     select: { mustChangePassword: true },
   });
   return jsonOk(studentLoginResponseSchema, {
-    data: { mustChangePassword: account?.mustChangePassword ?? true },
+    data: {
+      mustChangePassword: studentMustChangePassword(
+        account?.mustChangePassword ?? true,
+      ),
+    },
   });
 }
 
