@@ -9,6 +9,7 @@ import { p03 } from "./common1/p03";
 import { p04 } from "./common1/p04";
 import { p05 } from "./common1/p05";
 import { p06 } from "./common1/p06";
+import { p07 } from "./common1/p07";
 import { createHighItemFamily, type HighItemFamily } from "./family";
 import type { HighLessonSpecs } from "./spec";
 
@@ -19,6 +20,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   p04,
   p05,
   p06,
+  p07,
 ];
 
 let built: readonly HighItemFamily[] | undefined;

@@ -128,6 +128,12 @@ export function solve(
 /** 문자 x의 항등식이 되도록 계수를 모두 뽑는다. */
 export const identity = (a: Sum, letter = "x") =>
   Array.from({ length: degree(a, letter) + 1 }, (_, e) => coef(a, letter, e));
+/** 여러 문자의 항등식이 되도록 모든 항의 계수를 뽑는다. */
+export const cells = (a: Sum, letters: readonly string[]): Sum[] =>
+  letters.reduce<Sum[]>((list, l) => list.flatMap((s) => identity(s, l)), [a]);
+/** 하나뿐인 정수해 */
+export const ints = (rows: readonly Sum[], letters: readonly string[]) =>
+  solve(rows, letters).map((v) => int(rat(v)));
 export const range = (a: number, b: number) =>
   Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 /** 문자에 정수를 대입한 정수값 */
