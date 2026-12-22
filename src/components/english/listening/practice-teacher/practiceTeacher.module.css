@@ -601,6 +601,13 @@
   color: var(--pt-muted);
   font-size: 12px;
 }
+/* 줄 끝 작은 단추 둘(«검사표» · «숙제 취소») — 한 줄로 오른쪽에 붙인다 */
+.root .listTable .rowActions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
 
 /* ── 검사표 ── */
 .root .tools {

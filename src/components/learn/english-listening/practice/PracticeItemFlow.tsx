@@ -57,8 +57,10 @@ export interface SessionSpec {
   homeworkId?: string;
   homeworkDate?: string;
   fromExamId?: string;
-  /** 수정안(시연 «수정안» 줄 · 원장님 2026-12-14) — 듣는 동안 문제 · 틀리면 곧장 받아쓰기(해석) · 기본형만 */
+  /** 수정안(원장님 2026-12-14 · 학생은 2026-12-22 부터 늘) — 듣는 동안 문제 · 틀리면 곧장 받아쓰기(해석) · 기본형만 */
   revised?: boolean;
+  /** 시연 전용 — 머리에 «수정안» 표를 단다(시연이 옛 흐름과 나란히 보일 때). 학생 화면은 제 표(숙제 · 틀린 문항)만 */
+  revisedLabel?: boolean;
 }
 
 const LISTENED_RETRIES = 5;
@@ -547,7 +549,7 @@ export function PracticeItemFlow({
       no={index + 1}
       of={spec.items.length}
       tag={
-        spec.revised
+        spec.revisedLabel
           ? "수정안"
           : spec.mode === "wrong"
             ? "틀린 문항"

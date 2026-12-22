@@ -417,6 +417,19 @@ export function createLocalTeacherSource(
       requests.set(parsed.data.requestId, { content, result });
       return wait(result, signal);
     },
+    cancelHomework: async (homeworkId, revision, signal) => {
+      // 서버와 같은 셈 — 판 번호가 같고 아직 취소하지 않은 숙제만(`store.ts` cancelHomework)
+      const h = find(homeworkId);
+      if (h.revision !== revision || h.cancelledAt)
+        throw new PracticeRequestError(
+          "다른 화면에서 바뀌었습니다. 다시 불러와 주세요.",
+          409,
+          "CONFLICT",
+        );
+      h.cancelledAt = `${today}T03:00:00.000Z`;
+      h.revision += 1;
+      return wait({ homeworkId, revision: h.revision }, signal);
+    },
     check: async (homeworkId, month, signal) => {
       const h = find(homeworkId);
       const shown = month ?? today.slice(0, 7);

@@ -29,6 +29,7 @@ import {
 } from "./listeningClient";
 import { uploadListeningAudio } from "./listeningUpload";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
+import { replaceScreenQuery, useScreenQuery } from "@/hooks/useScreenQuery";
 import s from "./ListeningTeacherWorkspace.module.css";
 import tabs from "../EnglishTabs.module.css";
 
@@ -53,6 +54,13 @@ export default function ListeningStudio({
   onSetOpened?: (version: number) => void;
 }) {
   const [area, setArea] = useState<Area>("materials");
+  // 교사의 «학생 화면»(`/english/listening/practice/student`)에서 «선생님»으로 돌아오면 «듣기평가 연습»을 연다 — 꼬리는 읽고 걷는다
+  const requestedArea = useScreenQuery().get("listeningArea");
+  if (requestedArea === "practice" && practice && area !== "practice")
+    setArea("practice");
+  useEffect(() => {
+    if (requestedArea) replaceScreenQuery({ listeningArea: null });
+  }, [requestedArea]);
   const [materials, setMaterials] = useState<ListeningSetSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<ListeningSetDetail | null>(null);

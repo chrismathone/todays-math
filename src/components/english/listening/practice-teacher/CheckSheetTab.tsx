@@ -77,8 +77,11 @@ export function CheckSheetTab({
   onClassA4,
   onPrintSheet,
   a4Ref,
+  refresh = 0,
 }: {
   a4Ref?: React.RefObject<HTMLButtonElement | null>;
+  /** 바뀌면 열린 검사표를 다시 읽는다(창에 돌아옴 · 탭 다시 열기 — 지금 표는 새 표가 올 때까지 그대로) */
+  refresh?: number;
   source: TeacherPracticeSource;
   homeworks: readonly HomeworkSummary[];
   details: ReadonlyMap<string, HomeworkDetail>;
@@ -126,13 +129,16 @@ export function CheckSheetTab({
   const target = homeworkTarget(detail, classes);
 
   const sheetKey = homeworkId ? `${homeworkId}|${month}` : null;
-  const sheetQ = useLoaded(sheetKey, (signal) =>
-    source.check(homeworkId!, month, signal),
+  const sheetQ = useLoaded(
+    sheetKey,
+    (signal) => source.check(homeworkId!, month, signal),
+    refresh,
   );
   // 띠(지난 숙제를 안 한 학생)는 늘 이번 달 것으로
   const nowQ = useLoaded(
     homeworkId && month !== current ? `${homeworkId}|${current}` : null,
     (signal) => source.check(homeworkId!, current, signal),
+    refresh,
   );
   const sheet = sheetQ.value;
   const now = nowQ.value;
@@ -146,6 +152,7 @@ export function CheckSheetTab({
       ? `${homeworkId}|${lastMonth}`
       : null,
     (signal) => source.check(homeworkId!, lastMonth, signal),
+    refresh,
   );
   const open = pop && pop.sheetKey === sheetKey ? pop : null;
   const dayQ = useLoaded(
