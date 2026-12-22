@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ExamStudyGeneration } from "@/contracts/examStudy.contract";
@@ -74,7 +75,9 @@ describe("J30203 factorization applications, medium challenge", () => {
   it("preserves the implicit generation scope when the new families are not selected", async () => {
     const families = (await loadStudyFamilies()).filter(
       (family) =>
-        family.course === course && family.unitSections.includes(section),
+        !isLaterStudyBook(family.id) &&
+        family.course === course &&
+        family.unitSections.includes(section),
     );
     const oldFamilies = families.filter(
       (family) =>
@@ -110,6 +113,7 @@ describe("J30203 factorization applications, medium challenge", () => {
     const familyIds = data.families
       .filter(
         (f) =>
+          !isLaterStudyBook(f.id) &&
           f.unitSections.includes(section) &&
           f.formats.includes(format) &&
           (!f.difficulties.length || f.difficulties.includes(difficulty)),
