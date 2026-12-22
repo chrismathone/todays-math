@@ -141,6 +141,11 @@ async function main() {
       blockId: `block-${n}`,
       kind: "problem",
       itemId: `item-${n}`,
+      // 운영의 교재 만들기(quickCreate/problemStages.ts)는 문항마다 활동을 적는다. 조판기는 활동이 있는
+      // 문항에만 분수 보기의 줄 간격을 넣는다. PLAIN=1 은 활동이 없는 옛 꼴을 견줄 때만 쓴다.
+      ...(process.env.PLAIN !== "1" && {
+        semantic: { activity: "practice" as const, title: "유형 연습" },
+      }),
     });
     roster.push({ no: n + 1, externalId: r.externalId, answer: r.answer });
   }

@@ -5,6 +5,10 @@
 import { writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
+import {
+  discoverReferences,
+  referenceCounts,
+} from "../../import/protected-question-maintenance";
 
 async function main() {
   const [grade, out] = process.argv.slice(2);
@@ -12,7 +16,7 @@ async function main() {
   const db = new PrismaClient({ log: [] });
   try {
     const result = await readOnly(db, async (tx) => {
-      const rows = await tx.$queryRaw<unknown[]>`
+      const rows = await tx.$queryRaw<{ id: string }[]>`
         SELECT p.id::text AS id, p.external_id AS "externalId", p.family_key AS "familyKey",
           p.problem_code AS "problemCode", p.unit_id::text AS "unitId",
           u.grade, u.chapter, u.section, p.difficulty::text AS difficulty,
@@ -39,6 +43,12 @@ async function main() {
           u.section, p.content, p.answer
         FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
         WHERE u.grade = ${grade} AND (p.external_id IS NULL OR p.external_id NOT LIKE 'engine-high:high-gap-%')`;
+      // 시험지 · 답안 · 장바구니 · 교재 확정본처럼 이 문항을 가리키는 줄의 수
+      const references = await referenceCounts(
+        tx,
+        await discoverReferences(tx),
+        rows.map((r) => r.id),
+      );
       return {
         capturedAt: new Date().toISOString(),
         grade,
@@ -47,6 +57,7 @@ async function main() {
         formatVersions,
         units,
         others,
+        references,
       };
     });
     writeFileSync(out, JSON.stringify(result, null, 1) + "\n", { mode: 0o600 });
