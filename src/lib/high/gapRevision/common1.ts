@@ -33,22 +33,30 @@ export type RevisedProblem = HighProblem & {
   /** 수만 바꾼 것을 한 갈래로 묶는 이름 — 고를 때 한 갈래로 몰리지 않게 본다. */
   branch: string;
 };
-type Patch = {
-  mistakes: readonly (readonly [value: Q | number, why: string])[];
+/** 오답의 값 — 글자열은 이미 정규형인 식(근호)이다. */
+export type Wrong = Q | number | string;
+export type Patch = {
+  mistakes: readonly (readonly [value: Wrong, why: string])[];
   solution?: string;
   difficulty?: Difficulty;
   branch: string;
 };
+/** [처음 판의 차시, 고치는 함수, 옮길 차시(없으면 그대로)] */
+export type Revision = readonly [
+  section: string,
+  patch: (p: HighProblem) => Patch,
+  target?: string,
+];
 /** 실수의 후보가 모자라거나 교과서 문항과 겹쳐 내지 않는 변형 */
 export class UnusableVariant extends Error {}
 
-const read = (re: RegExp, text: string): string[] => {
+export const read = (re: RegExp, text: string): string[] => {
   const m = re.exec(text);
   if (!m) throw new Error(`처음 판의 글에서 못 찾음: ${re.source}`);
   return m.slice(1);
 };
-const tex = (v: Q | number) => `$${typeof v === "number" ? v : qTex(v)}$`;
-const fact = (p: HighProblem, name: string): number => {
+const tex = (v: Wrong) => `$${typeof v === "object" ? qTex(v) : v}$`;
+export const fact = (p: HighProblem, name: string): number => {
   const v = p.facts[name];
   if (v === undefined) throw new Error(`facts.${name} 이 없다`);
   return v;
@@ -579,10 +587,7 @@ function reciprocalSum(p: HighProblem): Patch {
 }
 
 /** 유형 번호 → [처음 판의 차시, 새 판으로 고치는 함수] */
-export const REVISED: Record<
-  string,
-  readonly [section: string, patch: (p: HighProblem) => Patch]
-> = {
+export const REVISED: Record<string, Revision> = {
   "H1-011": ["조합", permPlusComb],
   "H1-022": ["항등식", coefficientSums],
   "H1-024": ["경우의 수", colorRegions],
@@ -598,7 +603,7 @@ export const REVISED: Record<
 /** 정답과도 서로도 겹치지 않는 앞의 넷. 넷에 못 미치면 던진다 — 모자란 자리를 아무 수로 채우지 않는다. */
 export function fourMistakes(
   answer: string,
-  mistakes: readonly (readonly [Q | number, string])[],
+  mistakes: readonly (readonly [Wrong, string])[],
   where: string,
 ): Mistake[] {
   const seen = new Set([answer]);
@@ -620,10 +625,11 @@ export function generateHighGapRevision(
   id: string,
   seed: number,
   variant = 0,
+  book: Record<string, Revision> = REVISED,
 ): RevisedProblem {
-  const entry = REVISED[id];
+  const entry = book[id];
   if (!entry) throw new Error(`새 판이 없는 유형입니다: ${id}`);
-  const [section, patch] = entry;
+  const [section, patch, target = section] = entry;
   const firstKey = `${FIRST_BOOK}|${section}|${id}`;
   const first = generateHighGapProblem(firstKey, seed, variant);
   const { mistakes, branch, ...fixed } = patch(first);
@@ -632,6 +638,8 @@ export function generateHighGapRevision(
     {
       ...first,
       ...fixed,
+      unitSection: target,
+      rpmMinor: target,
       rpmBook: HIGH_GAP_REVISION_BOOK,
       distractors: four.map((m) => m.value),
     },

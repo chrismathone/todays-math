@@ -1,5 +1,5 @@
 {
-  "note": "공통수학1 개념 등록 요청 명부. 등록부(families/reasoning/high/curriculum.ts의 terms)는 고등 공통 담당이 고친다. ID는 그 파일의 규칙 h1-{장}-{차시}-c{순번}을 따르므로 아래 차례대로 «뒤에 덧붙여야» 같은 ID가 나온다. state: registered = 파일럿 가지에 커밋됨(2026-12-23 대조), proposed = 이 명부가 요청함.",
+  "note": "공통수학1 개념 등록 요청 명부. 등록부(families/reasoning/high/curriculum.ts의 terms)는 고등 공통 담당이 고친다. ID는 그 파일의 규칙 h1-{장}-{차시}-c{순번}을 따르므로 아래 차례대로 «뒤에 덧붙여야» 같은 ID가 나온다. state: registered = 파일럿 가지에 커밋됨(2026-12-23 대조 · 18개는 6766016a4), proposed = 이 명부가 요청함.",
   "concepts": [
     {
       "id": "h1-01-01-c1",
@@ -131,145 +131,208 @@
       "id": "h1-01-12-c1",
       "lesson": "HC10112",
       "term": "공통부분을 만들어 하는 인수분해",
-      "state": "proposed",
+      "state": "registered",
       "definition": "일차식의 곱을 짝지어 전개해 같은 부분을 만들고 그 부분을 한 문자로 보아 인수분해한다",
-      "neededBy": ["H1-086"]
+      "neededBy": [
+        "H1-086"
+      ]
     },
     {
       "id": "h1-01-13-c1",
       "lesson": "HC10113",
       "term": "인수정리를 이용한 고차식의 인수분해",
-      "state": "proposed",
+      "state": "registered",
       "definition": "함숫값을 0으로 만드는 수를 찾아 일차식 인수를 정하고 조립제법으로 남은 인수를 구한다",
-      "neededBy": ["H1-047"]
+      "neededBy": [
+        "H1-047"
+      ]
     },
     {
       "id": "h1-02-02-c1",
       "lesson": "HC10202",
       "term": "복소수의 나눗셈",
-      "state": "proposed",
+      "state": "registered",
       "definition": "분모의 켤레복소수를 분모와 분자에 곱해 분모를 실수로 만든다",
-      "neededBy": ["H1-056"]
+      "neededBy": [
+        "H1-056"
+      ]
     },
     {
       "id": "h1-02-03-c1",
       "lesson": "HC10203",
       "term": "켤레복소수의 성질",
-      "state": "proposed",
+      "state": "registered",
       "definition": "계수가 실수인 이차방정식의 한 허근의 켤레복소수도 근이고, 켤레인 두 수의 합과 곱은 실수이다",
-      "neededBy": ["H1-046", "H1-065", "H1-072"]
+      "neededBy": [
+        "H1-046",
+        "H1-065",
+        "H1-072"
+      ]
     },
     {
       "id": "h1-02-04-c1",
       "lesson": "HC10204",
       "term": "거듭제곱의 순환",
-      "state": "proposed",
+      "state": "registered",
       "definition": "거듭제곱해 1이 되는 수는 거듭제곱의 값이 일정한 개수마다 되풀이되고, 되풀이되는 한 묶음의 합이 0이다",
-      "neededBy": ["H1-056"]
+      "neededBy": [
+        "H1-056"
+      ]
     },
     {
       "id": "h1-02-05-c1",
       "lesson": "HC10205",
       "term": "음수의 제곱근의 곱셈과 나눗셈",
-      "state": "proposed",
+      "state": "registered",
       "definition": "양수 a에 대하여 음수 -a의 제곱근을 i로 나타낸 뒤 곱하고 나눈다",
-      "neededBy": ["H1-026"]
+      "neededBy": [
+        "H1-026"
+      ]
     },
     {
       "id": "h1-02-10-c1",
       "lesson": "HC10210",
       "term": "두 수를 근으로 하는 이차방정식",
-      "state": "proposed",
+      "state": "registered",
       "definition": "두 수의 합과 곱을 계수로 하여 이차방정식을 세운다",
-      "neededBy": ["H1-055"]
+      "neededBy": [
+        "H1-055"
+      ]
     },
     {
       "id": "h1-02-11-c1",
       "lesson": "HC10211",
       "term": "이차함수의 그래프와 x축의 위치 관계",
-      "state": "proposed",
+      "state": "registered",
       "definition": "이차방정식의 판별식의 부호로 그래프가 x축과 만나는 점의 개수를 정한다",
-      "neededBy": ["H1-070", "H1-078"]
+      "neededBy": [
+        "H1-070",
+        "H1-078"
+      ]
     },
     {
       "id": "h1-02-11-c2",
       "lesson": "HC10211",
       "term": "이차함수의 그래프와 직선의 위치 관계",
-      "state": "proposed",
+      "state": "registered",
       "definition": "두 식을 연립한 이차방정식의 판별식의 부호로 만나는 점의 개수를 정한다",
-      "neededBy": ["H1-088"]
+      "neededBy": [
+        "H1-088"
+      ]
     },
     {
       "id": "h1-02-12-c1",
       "lesson": "HC10212",
       "term": "제한된 범위에서 이차함수의 최대와 최소",
-      "state": "proposed",
+      "state": "registered",
       "definition": "꼭짓점의 x좌표가 범위에 드는지 가려 꼭짓점과 양 끝의 함숫값을 견준다",
-      "neededBy": ["H1-043", "H1-044"]
+      "neededBy": [
+        "H1-043",
+        "H1-044"
+      ]
     },
     {
       "id": "h1-02-13-c1",
       "lesson": "HC10213",
       "term": "이차함수의 최대와 최소의 활용",
-      "state": "proposed",
+      "state": "registered",
       "definition": "구할 양을 한 변수의 이차식으로 나타내고 변수의 범위 안에서 최댓값이나 최솟값을 구한다",
-      "neededBy": ["H1-028"]
+      "neededBy": [
+        "H1-028"
+      ]
     },
     {
       "id": "h1-02-14-c1",
       "lesson": "HC10214",
       "term": "인수정리를 이용한 삼차방정식과 사차방정식의 풀이",
-      "state": "proposed",
+      "state": "registered",
       "definition": "식의 값을 0으로 만드는 근을 찾아 인수분해하고 남은 이차방정식을 푼다",
-      "neededBy": ["H1-036"]
+      "neededBy": [
+        "H1-036"
+      ]
     },
     {
       "id": "h1-02-18-c1",
       "lesson": "HC10218",
       "term": "세제곱이 1 또는 -1인 허근의 성질",
-      "state": "proposed",
+      "state": "registered",
       "definition": "세제곱이 1 또는 -1인 허근은 일차식과 이차식으로 인수분해한 이차방정식의 근이라, 세제곱의 값과 그 이차방정식으로 차수를 낮춘다",
-      "neededBy": ["H1-025", "H1-029", "H1-046"]
+      "neededBy": [
+        "H1-025",
+        "H1-029",
+        "H1-046"
+      ]
     },
     {
       "id": "h1-02-20-c1",
       "lesson": "HC10220",
       "term": "인수분해를 이용한 연립이차방정식의 풀이",
-      "state": "proposed",
+      "state": "registered",
       "definition": "한 이차식을 두 일차식의 곱으로 고쳐 일차식마다 다른 이차방정식과 연립한다",
-      "neededBy": ["H1-015", "H1-089"]
+      "neededBy": [
+        "H1-015",
+        "H1-089"
+      ]
     },
     {
       "id": "h1-02-25-c1",
       "lesson": "HC10225",
       "term": "구간을 나누어 푸는 절댓값 부등식",
-      "state": "proposed",
+      "state": "registered",
       "definition": "절댓값 안의 식이 0이 되는 수를 경계로 구간을 나누어 푼 해를 합친다",
-      "neededBy": ["H1-009"]
+      "neededBy": [
+        "H1-009"
+      ]
     },
     {
       "id": "h1-03-02-c1",
       "lesson": "HC10302",
       "term": "순열",
-      "state": "proposed",
+      "state": "registered",
       "definition": "서로 다른 n개에서 r개를 택하여 한 줄로 나열하는 경우의 수이고, n부터 하나씩 줄여 가며 r개를 곱한 값이다",
-      "neededBy": ["H1-011", "H1-067", "H1-018"]
+      "neededBy": [
+        "H1-011",
+        "H1-067",
+        "H1-018"
+      ]
     },
     {
       "id": "h1-03-02-c2",
       "lesson": "HC10302",
       "term": "조건이 있는 순열의 수",
-      "state": "proposed",
+      "state": "registered",
       "definition": "자리나 이웃에 조건이 있을 때 조건이 걸린 자리를 먼저 정하고 나머지를 나열한다",
-      "neededBy": ["H1-008"]
+      "neededBy": [
+        "H1-008"
+      ]
     },
     {
       "id": "h1-04-02-c3",
       "lesson": "HC10402",
       "term": "행렬의 덧셈과 뺄셈",
-      "state": "proposed",
+      "state": "registered",
       "definition": "같은 꼴인 두 행렬에서 같은 자리의 성분끼리 더하거나 뺀다",
-      "neededBy": ["H1-048"]
+      "neededBy": [
+        "H1-048"
+      ]
+    },
+    {
+      "id": "h1-01-12-c2",
+      "lesson": "HC10112",
+      "term": "제곱의 차로 고치는 인수분해",
+      "state": "proposed"
+    },
+    {
+      "id": "h1-02-01-c1",
+      "lesson": "HC10201",
+      "term": "복소수가 서로 같을 조건",
+      "state": "proposed"
+    },
+    {
+      "id": "h1-02-17-c1",
+      "lesson": "HC10217",
+      "term": "허근이 주어진 삼차방정식의 인수분해",
+      "state": "proposed"
     }
   ],
   "domains": {

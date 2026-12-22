@@ -1,7 +1,8 @@
 /**
  * 1차 재검증에서 «보완»으로 막힌 행마다 새 판(gapRevision/common1)의 행을 1:1로 만든다. DB 에 붙지 않는다.
- *   npx tsx --conditions=react-server scripts/qa/high-gap-audit/revise_common1.ts <rows.json> <전수-판정.json> <출력 폴더>
+ *   npx tsx --conditions=react-server scripts/qa/high-gap-audit/revise_common1.ts <rows.json> <전수-판정.json> <출력 폴더> [2]
  *
+ * 끝에 2 를 붙이면 2차 유형(gapRevision/common1Round2)을 만든다. 차시를 옮긴 유형은 글이 같아도 새 행이 된다.
  * 출력: 새-판-행.json(검산기 · 메타 회복 도구가 그대로 읽는 꼴) · 새-판-판정.json · 전후-비교.json
  * 글과 답과 풀이가 저장된 행과 같으면(난도만 다르면) 새 행을 만들지 않고 «난도만»으로 적는다 — 같은 본문의 두 행이 생긴다.
  * 근본 결함 행은 여기서 다루지 않는다. 잠근 채로 두고 새 유형으로 대신한다.
@@ -15,6 +16,7 @@ import {
   UnusableVariant,
   type RevisedProblem,
 } from "../../../src/lib/high/gapRevision/common1";
+import { REVISED_ROUND2 } from "../../../src/lib/high/gapRevision/common1Round2";
 import {
   highExternalId,
   highFamilyKey,
@@ -60,9 +62,32 @@ type Judged = {
 } & Record<string, unknown>;
 
 const stemOf = (s: string) => s.split("\n①")[0]!;
+/** 새 판에서 풀이의 길이나 차시가 바뀌어 판정의 값도 바뀌는 유형 */
+const REJUDGED: Record<string, Record<string, unknown>> = {
+  "H1-002": { lessonCode: "HC10110" },
+  "H1-072": {
+    achievementStandards: ["10공수1-02-07", "10공수1-02-01", "10공수1-01-02"],
+    abilityEvidence:
+      "주어진 허근을 근으로 하는 이차식으로 삼차식을 나눈 나머지가 0임을 보이고 항등식의 계수를 견주어 상수를 정한다",
+    concepts: [
+      {
+        id: "h1-02-17-c1",
+        term: "허근이 주어진 삼차방정식의 인수분해",
+        role: "target",
+      },
+      {
+        id: "h1-02-01-c1",
+        term: "복소수가 서로 같을 조건",
+        role: "supporting",
+      },
+      { id: "h1-01-07-c1", term: "항등식", role: "supporting" },
+    ],
+  },
+};
 
 async function main() {
-  const [rowsFile, judgedFile, out] = process.argv.slice(2);
+  const [rowsFile, judgedFile, out, round] = process.argv.slice(2);
+  const book = round === "2" ? REVISED_ROUND2 : REVISED;
   if (!rowsFile || !judgedFile || !out)
     throw new Error("rows · 전수-판정 · 출력 폴더가 필요하다");
   const read = <T>(f: string) =>
@@ -75,7 +100,10 @@ async function main() {
   const problems: string[] = [];
   for (const j of read<Judged>(judgedFile)) {
     const conceptOnly = j.reasons.every((r) => r.startsWith("개념"));
-    if (j.verdict !== "보완" || conceptOnly || !(j.type in REVISED)) continue;
+    if (j.verdict !== "보완" || conceptOnly || !(j.type in book)) continue;
+    // 2차에서 발문이 겹치거나 교과서 문항과 닮은 행은 고칠 수 없다 — 대체 유형이 대신한다(1차는 새 판이 스스로 던진다)
+    if (round === "2" && j.reasons.some((r) => /^(중복|원작성)/.test(r)))
+      continue;
     const before = old.get(j.externalId)!;
     const base = {
       type: j.type,
@@ -87,13 +115,14 @@ async function main() {
     };
     let p: RevisedProblem;
     try {
-      p = generateHighGapRevision(j.type, j.seed, j.variant);
+      p = generateHighGapRevision(j.type, j.seed, j.variant, book);
     } catch (e) {
       if (!(e instanceof UnusableVariant)) throw e;
       compare.push({ ...base, result: "새 판 없음", why: e.message });
       continue;
     }
-    const typeKey = `${HIGH_GAP_REVISION_BOOK}|${j.section}|${j.type}`;
+    const moved = p.unitSection !== j.section;
+    const typeKey = `${HIGH_GAP_REVISION_BOOK}|${p.unitSection}|${j.type}`;
     const familyKey = highFamilyKey(typeKey);
     const given = {
       content: p.content,
@@ -112,6 +141,7 @@ async function main() {
     if (stemOf(f.content) !== stemOf(before.content))
       problems.push(`${j.externalId}: 발문이 처음 판과 다르다`);
     const same =
+      !moved &&
       f.content === before.content &&
       f.answer === before.answer &&
       f.solution === before.solution;
@@ -144,6 +174,7 @@ async function main() {
       externalId,
       familyKey,
       problemCode: null,
+      section: p.unitSection,
       content: f.content,
       answer: f.answer,
       solution: f.solution,
@@ -196,6 +227,9 @@ async function main() {
     made.push({ ...row, metadata: meta });
     judged.push({
       ...j,
+      ...REJUDGED[j.type],
+      // 옮긴 차시의 단원 번호는 적재할 때 정한다
+      ...(moved ? { section: p.unitSection, unitId: null } : {}),
       verdict: "보완",
       reasons: ["개념: 새 판의 메타데이터를 아직 잇지 않았다"],
       externalId,
@@ -217,6 +251,9 @@ async function main() {
       branch: p.branch,
       difficulty: { before: before.difficulty, after: p.difficulty },
       solutionChanged: f.solution !== before.solution,
+      ...(moved
+        ? { section: { before: j.section, after: p.unitSection } }
+        : {}),
       choices: mcq
         ? {
             before: before.content.split("\n").filter((l) => /^[①-⑤]/.test(l)),

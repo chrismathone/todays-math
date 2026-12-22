@@ -22,10 +22,14 @@ import {
   UnusableVariant,
 } from "./common1";
 
-type Made = Omit<GapBody, "distractors"> & {
+export type Made = Omit<GapBody, "distractors"> & {
   branch: string;
   mistakes: readonly (readonly [number, string])[];
 };
+export type Replacement = readonly [
+  title: string,
+  make: (rng: Rng, variant: number) => Made,
+];
 const SECTION = "경우의 수";
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 const list = (xs: readonly number[]) => xs.map((x) => `$${x}$`).join(", ");
@@ -292,10 +296,7 @@ function gridMoves(rng: Rng, variant: number): Made {
 }
 
 /** 유형 번호 → [유형 이름, 만드는 함수]. 변형 번호가 갈래를 정한다 — 넷이 한 바퀴다. */
-export const REPLACEMENT: Record<
-  string,
-  readonly [title: string, make: (rng: Rng, variant: number) => Made]
-> = {
+export const REPLACEMENT: Record<string, Replacement> = {
   "H1-901": ["이웃한 두 자리에 조건이 있는 자연수의 개수", neighbourDigits],
   "H1-902": ["세 가지 이동으로 점에 이르는 방법의 수", gridMoves],
 };
@@ -307,8 +308,17 @@ export function generateHighGapReplacement(
 ): RevisedProblem {
   const entry = REPLACEMENT[id];
   if (!entry) throw new Error(`대체 유형이 아닙니다: ${id}`);
-  const [title, make] = entry;
-  const key = `${HIGH_GAP_REVISION_BOOK}|${SECTION}|${id}`;
+  return buildReplacement(id, SECTION, entry, seed, variant);
+}
+
+export function buildReplacement(
+  id: string,
+  section: string,
+  [title, make]: Replacement,
+  seed: number,
+  variant: number,
+): RevisedProblem {
+  const key = `${HIGH_GAP_REVISION_BOOK}|${section}|${id}`;
   const rng = createRng(seed + keySalt(key) + variant * 0x9e37);
   const { made, four } = attempt(() => {
     const m = make(rng, variant);
@@ -322,9 +332,9 @@ export function generateHighGapReplacement(
   const p = finishHighProblem(
     {
       grade: "공통수학1",
-      unitSection: SECTION,
+      unitSection: section,
       rpmBook: HIGH_GAP_REVISION_BOOK,
-      rpmMinor: SECTION,
+      rpmMinor: section,
       rpmType: id,
       rpmTitle: title,
       content: made.content,
