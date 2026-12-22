@@ -229,7 +229,15 @@ function metadataOf({
             generatedAt,
           }
         : null,
-    provenance: ai ? { theme: "ai", difficulty: "generated" } : {},
+    provenance: {
+      ...(ai ? { theme: "ai" } : {}),
+      difficulty:
+        origin === "national"
+          ? "measured"
+          : origin === "ai"
+            ? "generated"
+            : "source",
+    },
     audio: {
       durationMs: voiced ? durationMs : null,
       // 실제 기출은 말하는 시간을 재지 않는다(운영과 같이)
@@ -349,7 +357,7 @@ export function createDemoItems(
       const difficulty =
         info.difficulty ??
         (info.origin === "national"
-          ? null
+          ? "mid"
           : pick(["low", "mid", "high"] as const, Math.floor(next() * 3)));
       const prompt = body
         ? body[k]!.stemKo

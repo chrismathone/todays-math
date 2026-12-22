@@ -16,6 +16,7 @@ import {
   TYPE_OPTIONS,
   classificationLines,
   durationOf,
+  isEstimatedDifficulty,
   itemKey,
   lengthText,
   listeningOf,
@@ -323,7 +324,10 @@ function Classification({
         <span role="status">{busy ? "저장 중" : status}</span>
       </h4>
       <div className={s.fieldRow}>
-        <span>난이도 {fixed("difficulty")}</span>
+        <span>
+          난이도{" "}
+          {isEstimatedDifficulty(row) ? <em>추정</em> : fixed("difficulty")}
+        </span>
         <Seg
           label="난이도"
           value={row.difficulty}

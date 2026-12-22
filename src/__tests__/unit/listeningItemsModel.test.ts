@@ -12,6 +12,7 @@ import {
 import {
   EMPTY_FILTERS,
   addPicks,
+  classificationLines,
   clearChip,
   familyRows,
   filterChips,
@@ -240,6 +241,17 @@ describe("담기", () => {
 });
 
 describe("메타데이터 줄", () => {
+  it("어림한 난이도에는 «추정»을 붙인다", () => {
+    const level = (r: EnglishItemRow) => classificationLines(r)[0]![1];
+    expect(level(demo.rows.find((r) => r.origin === "national")!)).toBe(
+      "중 · 추정",
+    );
+    const known = demo.rows.find(
+      (r) => r.origin === "national_variant" && r.difficulty === "mid",
+    )!;
+    expect(level(known)).toBe("중");
+  });
+
   it("모르는 값은 줄을 빼고, 줄이 없는 묶음은 이름도 없다", () => {
     const r = demo.rows.find((x) => x.origin === "ai")!;
     const m = r.metadata as Extract<

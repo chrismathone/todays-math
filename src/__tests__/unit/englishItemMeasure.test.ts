@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** 영어 글의 수치와 문항 초안 — 값은 글을 손으로 세어 적었다. */
 import { describe, expect, it } from "vitest";
+import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import {
   listeningItemDrafts,
@@ -146,9 +147,51 @@ describe("연습 세트 문항", () => {
         generation: null,
         source: { year: 2026, round: 2 },
       });
-      expect(difficulty).toBeNull();
+      expect(difficulty).toBe("mid");
       expect(origin).toBe("national");
     }
+  });
+
+  it("어림한 난이도와 정한 난이도를 출처로 가른다", () => {
+    const from = (set: ReturnType<typeof drafts>) => {
+      const [{ difficulty, metadata }] = set.items;
+      return [difficulty, metadata.provenance.difficulty];
+    };
+    expect(from(drafts(practiceSet("original", 100)))).toEqual([
+      "mid",
+      "measured",
+    ]);
+    expect(from(drafts(practiceSet("mid", 200)))).toEqual(["mid", "source"]);
+
+    // 직접 쓴 듣기 — 정한 값이 없으면 대본의 길이로, 정했으면 정한 값 그대로
+    const own = (edit: (document: ListeningDraft) => void) => {
+      const document = listeningDocument({ id: uuid(1) });
+      edit(document);
+      const read = listeningItemDrafts({
+        document,
+        published: true,
+        updatedAt: "2026-12-22T00:00:00.000Z",
+      });
+      if (!read.ok) throw new Error(read.reason);
+      return from(read.set);
+    };
+    expect(
+      own(({ groups: [group] }) => delete group.transcript.speechPace),
+    ).toEqual(["low", "measured"]);
+    expect(
+      own(({ groups: [group] }) => {
+        delete group.transcript.speechPace;
+        for (const line of group.transcript.lines!)
+          if (line.speaker !== "N") line.text = `${line.text} `.repeat(8);
+      }),
+    ).toEqual(["high", "measured"]);
+    expect(own(() => undefined)).toEqual(["high", "generated"]);
+
+    // 지문형은 견줄 문항이 없어 비워 둔다
+    const [reading] = questionItemDrafts(
+      questionSet({ id: uuid(3), meta: null }),
+    ).items;
+    expect(reading.difficulty).toBeNull();
   });
 
   it("안내(N)는 대본이 아니다 · 시각이 바뀌어도 글의 지문은 그대로다", () => {

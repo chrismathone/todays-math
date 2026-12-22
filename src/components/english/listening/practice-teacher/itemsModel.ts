@@ -432,13 +432,18 @@ const percent = (v: number) => `${Math.round(v * 100)}%`;
 const place = (at: number) =>
   `${at < 0.34 ? "앞쪽" : at < 0.67 ? "가운데" : "뒤쪽"}(${percent(at)})`;
 
+/** 아무도 정하지 않아 규칙으로 어림한 난이도인가(`src/lib/english/items/difficulty.ts`) */
+export const isEstimatedDifficulty = (row: EnglishItemRow) =>
+  row.difficulty !== null && row.metadata.provenance.difficulty === "measured";
+
 /** 고칠 수 없는 문항의 분류 — 읽기만 */
 export const classificationLines = (row: EnglishItemRow): [string, string][] =>
   (
     [
       [
         "난이도",
-        row.difficulty && ENGLISH_ITEM_DIFFICULTY_LABELS[row.difficulty],
+        row.difficulty &&
+          `${ENGLISH_ITEM_DIFFICULTY_LABELS[row.difficulty]}${isEstimatedDifficulty(row) ? " · 추정" : ""}`,
       ],
       ["유형", TYPE_OPTIONS.find(([type]) => type === row.type)?.[1]],
       ["소재", row.theme && ENGLISH_ITEM_THEMES[row.theme]],

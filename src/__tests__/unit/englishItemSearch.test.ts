@@ -278,7 +278,8 @@ describe("영어 문항 찾기", () => {
     });
     expect(page.total).toBe(2);
     expect(page.facets.grades).toEqual({ 중2: 2 });
-    expect(page.facets.difficulties).toEqual({ low: 1, high: 1 });
+    // 어림한 «중»(실제 기출)도 센다
+    expect(page.facets.difficulties).toEqual({ low: 1, mid: 1, high: 1 });
     expect(page.facets.types).toEqual({
       reply: 2,
       number: 2,
@@ -324,6 +325,18 @@ describe("영어 문항 찾기", () => {
       expect((await find(teacher, query)).total).toBe(total);
     },
   );
+
+  it("난이도로 거르면 어림한 문항도 나오고, 어림인지는 출처로 안다", async () => {
+    const { items } = await find(teacher, {
+      grades: ["중2"],
+      difficulties: ["mid"],
+    });
+    expect(items.map((item) => item.ref.setId)).toEqual(
+      ORIGINAL.items.map(() => ORIGINAL.setId),
+    );
+    for (const { metadata } of items)
+      expect(metadata.provenance.difficulty).toBe("measured");
+  });
 
   it("코드로도 찾는다", async () => {
     const wanted = code[`${OWN}/1`];
@@ -379,7 +392,7 @@ describe("영어 문항 찾기", () => {
       title: "중2 2026 2회 · 실제 기출",
       family: "national:middle2:2026-2",
       origin: "national",
-      difficulty: null,
+      difficulty: "mid",
       durationMs: 90_000,
       types: ["gist", "number", "reply"],
       updatedAt: "2026-12-01T00:00:00.000Z",

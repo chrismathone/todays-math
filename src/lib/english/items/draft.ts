@@ -49,6 +49,7 @@ import {
   wordCount,
   wordOverlap,
 } from "../text/measure";
+import { withEstimatedDifficulty } from "./difficulty";
 
 /** 재는 규칙의 판 — 규칙을 고치면 올린다. 채우기 도구가 낮은 판의 줄을 다시 잰다. */
 export const ENGLISH_ITEM_MEASURE_VERSION = 1;
@@ -435,65 +436,68 @@ export function practiceItemDrafts(stored: {
     dropped: [],
     items: set.items.map((item, index) => {
       const lines = scripts[index];
-      return {
-        itemId: item.itemId,
-        number: item.number,
-        type: item.type,
-        difficulty: set.kind === "original" ? null : set.kind,
-        origin,
-        prompt: item.stemKo.trim(),
-        assignable: true,
-        blockedReason: null,
-        metadata: englishItemMetadataSchema.parse(
-          listeningMetadata({
-            type: item.type,
-            stem: item.stemKo,
+      return withEstimatedDifficulty(
+        LISTENING_PRACTICE_GRADE_LABELS[set.grade],
+        {
+          itemId: item.itemId,
+          number: item.number,
+          type: item.type,
+          difficulty: set.kind === "original" ? null : set.kind,
+          origin,
+          prompt: item.stemKo.trim(),
+          assignable: true,
+          blockedReason: null,
+          metadata: englishItemMetadataSchema.parse(
+            listeningMetadata({
+              type: item.type,
+              stem: item.stemKo,
+              choices: item.choices.map((choice) =>
+                choice.kind === "image" ? "image" : { text: choice.text },
+              ),
+              answer: item.answer,
+              lines,
+              apart,
+              evidence: [],
+              audio: {
+                durationMs: item.audio.endMs - item.audio.startMs,
+                voice: original ? "recorded" : "synthetic",
+              },
+              source: { ...source, number: item.number },
+              generation: mode
+                ? {
+                    model: null,
+                    promptVersion: null,
+                    mode,
+                    generatedAt: null,
+                  }
+                : null,
+              provenance: {
+                type: "source",
+                source: "source",
+                ...(original ? {} : { difficulty: "source" }),
+              },
+            }),
+          ),
+          contentSha256: sha256({
+            prompt: item.stemKo,
             choices: item.choices.map((choice) =>
-              choice.kind === "image" ? "image" : { text: choice.text },
+              choice.kind === "image" ? (choice.image.alt ?? "") : choice.text,
             ),
             answer: item.answer,
-            lines,
-            apart,
-            evidence: [],
-            audio: {
-              durationMs: item.audio.endMs - item.audio.startMs,
-              voice: original ? "recorded" : "synthetic",
-            },
-            source: { ...source, number: item.number },
-            generation: mode
-              ? {
-                  model: null,
-                  promptVersion: null,
-                  mode,
-                  generatedAt: null,
-                }
-              : null,
-            provenance: {
-              type: "source",
-              source: "source",
-              ...(original ? {} : { difficulty: "source" }),
-            },
+            script: lines.map(({ speaker, text }) => [speaker, text]),
           }),
-        ),
-        contentSha256: sha256({
-          prompt: item.stemKo,
-          choices: item.choices.map((choice) =>
-            choice.kind === "image" ? (choice.image.alt ?? "") : choice.text,
-          ),
-          answer: item.answer,
-          script: lines.map(({ speaker, text }) => [speaker, text]),
-        }),
-        text: {
-          material: scriptText(lines),
-          question: item.stemKo,
-          options: item.choices.map((choice) =>
-            choice.kind === "image"
-              ? (choice.image.alt ?? "(그림)")
-              : choice.text,
-          ),
-          answer: String(item.answer),
+          text: {
+            material: scriptText(lines),
+            question: item.stemKo,
+            options: item.choices.map((choice) =>
+              choice.kind === "image"
+                ? (choice.image.alt ?? "(그림)")
+                : choice.text,
+            ),
+            answer: String(item.answer),
+          },
         },
-      };
+      );
     }),
   };
 }
@@ -732,7 +736,7 @@ export function listeningItemDrafts(stored: {
           )
         : null,
       updatedAt: stored.updatedAt,
-      items,
+      items: items.map((item) => withEstimatedDifficulty(grade, item)),
       dropped,
     },
   };
