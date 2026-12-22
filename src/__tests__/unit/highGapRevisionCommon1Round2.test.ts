@@ -132,6 +132,7 @@ describe("고쳐 쓴 해설", () => {
 
   it("H1-072 는 삼차방정식의 근과 계수의 관계를 쓰지 않는다", () => {
     for (const { p } of usable("H1-072")) {
+      expect(p.unitSection).toBe("삼차방정식과 사차방정식(2)");
       expect(p.solution).not.toMatch(/근과 계수|켤레|세 근/);
       expect(p.solution).toContain("항등식");
       expect(p.solution).toContain("실수이므로 허수부분에서");

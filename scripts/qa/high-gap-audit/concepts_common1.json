@@ -338,19 +338,34 @@
       "id": "h1-01-12-c2",
       "lesson": "HC10112",
       "term": "제곱의 차로 고치는 인수분해",
-      "state": "proposed"
+      "state": "registered",
+      "definition": "이차항을 더하고 빼어 제곱의 차로 고친 뒤 두 인수의 곱으로 나타낸다",
+      "neededBy": [
+        "H1-905"
+      ],
+      "registeredIn": "433df4de5"
     },
     {
       "id": "h1-02-01-c1",
       "lesson": "HC10201",
       "term": "복소수가 서로 같을 조건",
-      "state": "proposed"
+      "state": "registered",
+      "definition": "실수부분은 실수부분끼리, 허수부분은 허수부분끼리 같을 때 두 복소수가 서로 같다",
+      "neededBy": [
+        "H1-072"
+      ],
+      "registeredIn": "433df4de5"
     },
     {
-      "id": "h1-02-17-c1",
-      "lesson": "HC10217",
+      "id": "h1-02-15-c3",
+      "lesson": "HC10215",
       "term": "허근이 주어진 삼차방정식의 인수분해",
-      "state": "proposed"
+      "state": "registered",
+      "definition": "허근을 근으로 하는 이차식으로 삼차식을 나누고 계수를 비교해 일차식과 이차식의 곱으로 나타낸다",
+      "neededBy": [
+        "H1-072"
+      ],
+      "registeredIn": "433df4de5"
     }
   ],
   "domains": {

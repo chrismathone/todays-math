@@ -66,12 +66,13 @@ const stemOf = (s: string) => s.split("\n①")[0]!;
 const REJUDGED: Record<string, Record<string, unknown>> = {
   "H1-002": { lessonCode: "HC10110" },
   "H1-072": {
+    lessonCode: "HC10215",
     achievementStandards: ["10공수1-02-07", "10공수1-02-01", "10공수1-01-02"],
     abilityEvidence:
       "주어진 허근을 근으로 하는 이차식으로 삼차식을 나눈 나머지가 0임을 보이고 항등식의 계수를 견주어 상수를 정한다",
     concepts: [
       {
-        id: "h1-02-17-c1",
+        id: "h1-02-15-c3",
         term: "허근이 주어진 삼차방정식의 인수분해",
         role: "target",
       },

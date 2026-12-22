@@ -1482,7 +1482,12 @@ export const REVISED_ROUND2: Record<string, Revision> = {
   "H1-054": ["항등식", shiftedIdentity],
   "H1-065": ["이차방정식의 근과 계수의 관계", conjugateRoots],
   "H1-070": ["이차방정식과 이차함수의 관계", tangentAxis],
-  "H1-072": ["삼차방정식의 근과 계수의 관계", cubicByQuadratic],
+  // 나눗셈과 계수 비교로 풀므로 근과 계수의 관계(정밀검토 차시 HC10217)가 아니라 HC10215 에 둔다.
+  "H1-072": [
+    "삼차방정식의 근과 계수의 관계",
+    cubicByQuadratic,
+    "삼차방정식과 사차방정식(2)",
+  ],
   "H1-073": ["이차방정식의 판별식", alwaysDouble],
   "H1-078": ["이차방정식과 이차함수의 관계", crossAxis],
   "H1-083": ["다항식의 곱셈", oneCoefficient],
