@@ -3,8 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ListeningSetDetail } from "@/contracts/englishListeningHttp.contract";
 import {
+  listeningSpeechResponseSchema,
+  type ListeningSpeechRequest,
+} from "@/contracts/englishListeningGenerate.contract";
+import {
   editListeningDraft,
   emptyListeningEdit,
+  isListeningAiSource,
+  needsListeningSpeech,
+  tidyListeningLines,
   type ListeningEdit,
 } from "./listeningDraft";
 import {
@@ -39,6 +46,8 @@ export function useListeningDraft({
   const [latest, setLatest] = useState<ListeningSetDetail | null>(null);
   const target = useRef<ListeningSetDetail | null>(null);
   const requestRef = useRef<AbortController | null>(null);
+  const speakingRef = useRef(false);
+  const [speaking, setSpeaking] = useState(false);
   const dirty = draft !== null && JSON.stringify(draft) !== baseline;
 
   const run = useCallback(
@@ -72,15 +81,18 @@ export function useListeningDraft({
   function begin(
     value: ListeningSetDetail | null,
     empty: ListeningEdit = emptyListeningEdit(),
+    /** 시작부터 «저장하지 않음»인 초안 — AI 가 만들어 준 것 */
+    unsaved = false,
   ) {
     const next = value ? editListeningDraft(value.document) : empty;
     setSession((current) => current + 1);
     target.current = value;
     setSaved(value);
     setDraft(next);
-    setBaseline(JSON.stringify(next));
+    setBaseline(unsaved ? "" : JSON.stringify(next));
     setLatest(null);
     setError("");
+    setConflict(false);
   }
   /** 초안을 닫는다 */
   const clear = useCallback(() => {
@@ -98,7 +110,8 @@ export function useListeningDraft({
     setBaseline(JSON.stringify(next));
     setLatest(null);
   }
-  async function persist(value: ListeningEdit, signal: AbortSignal) {
+  async function persist(input: ListeningEdit, signal: AbortSignal) {
+    const value = tidyListeningLines(input);
     let current = target.current;
     if (!current) {
       const { title, level, examId, rights, basis } = value;
@@ -121,6 +134,17 @@ export function useListeningDraft({
     signal.throwIfAborted();
     target.current = stored;
     setSaved(stored);
+    if (isListeningAiSource(value) && !stored.document.rightsReview)
+      await listeningRequest(
+        `/sets/${encodeURIComponent(stored.id)}/review`,
+        signal,
+        "POST",
+        {
+          expectedRevision: stored.revision,
+          kind: "rights",
+          basis: value.basis,
+        },
+      );
     const authoritative = await listeningRequest<ListeningSetDetail>(
       `/sets/${encodeURIComponent(stored.id)}`,
       signal,
@@ -160,6 +184,78 @@ export function useListeningDraft({
       await persist(withAudio, signal);
       setNotice("음원을 등록하고 초안을 저장했습니다.");
       await afterSave?.(signal);
+    });
+  }
+  /**
+   * 묶음들의 음성을 차례로 만든다 — 문장마다 돈이 든다. 도는 동안 다시 눌러도 하나만 돌고(`speaking`), 사기 전에 저장본을
+   * 다시 읽어 앞 요청이 이미 만들어 놓은 묶음은 건너뛴다(응답만 잃은 경우). 중간에 실패해도 앞 묶음의 음성은 남는다.
+   */
+  function speak(
+    groupIds: readonly string[],
+    pace: Pick<ListeningSpeechRequest, "grade" | "difficulty">,
+  ) {
+    if (!draft || speakingRef.current) return;
+    speakingRef.current = true;
+    setSpeaking(true);
+    void run("음성을 준비하는 중입니다.", async (signal) => {
+      const read = (id: string) =>
+        listeningRequest<ListeningSetDetail>(
+          `/sets/${encodeURIComponent(id)}`,
+          signal,
+        );
+      let current: ListeningSetDetail;
+      if (dirty || !target.current) current = await persist(draft, signal);
+      else {
+        current = await read(target.current.id);
+        signal.throwIfAborted();
+        adopt(current);
+      }
+      let bought = 0;
+      let reused = 0;
+      for (const [index, groupId] of groupIds.entries()) {
+        const at = current.document.groups.findIndex(
+          ({ id }) => id === groupId,
+        );
+        const group = editListeningDraft(current.document).groups[at];
+        if (!group || !needsListeningSpeech(group, group)) continue;
+        setPending(
+          `묶음 ${at + 1} 음성을 만드는 중입니다.${
+            groupIds.length > 1 ? ` (${index + 1}/${groupIds.length})` : ""
+          }`,
+        );
+        try {
+          const result = listeningSpeechResponseSchema.shape.data.parse(
+            await listeningRequest("/generate/speech", signal, "POST", {
+              setId: current.id,
+              groupId,
+              expectedRevision: current.revision,
+              ...pace,
+            } satisfies ListeningSpeechRequest),
+          );
+          bought += result.boughtLines;
+          reused += result.reusedLines;
+        } catch (cause) {
+          if (cause instanceof ListeningRequestError && cause.status !== 409)
+            throw new ListeningRequestError(
+              `묶음 ${at + 1} · ${cause.message}`,
+              cause.status,
+              cause.code,
+            );
+          throw cause;
+        }
+        current = await read(current.id);
+        signal.throwIfAborted();
+        adopt(current);
+      }
+      setNotice(
+        bought
+          ? `음성을 만들었습니다. 새 문장 ${bought}개${reused ? ` · 그대로 쓴 문장 ${reused}개` : ""}`
+          : "음성이 준비되어 있습니다.",
+      );
+      await afterSave?.(signal);
+    }).finally(() => {
+      speakingRef.current = false;
+      setSpeaking(false);
     });
   }
   /** 적은 출처 · 사용 허락을 확인했다고 남긴다 — 저장하지 않은 입력은 먼저 저장한다 */
@@ -236,6 +332,9 @@ export function useListeningDraft({
     adopt,
     save,
     upload,
+    /** 음성을 만드는 중 — 산 것을 잃지 않게 이때는 중단 단추를 두지 않는다 */
+    speaking,
+    speak,
     confirmRights,
     inspectLatest,
     stop,

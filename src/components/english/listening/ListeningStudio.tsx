@@ -38,6 +38,7 @@ export default function ListeningStudio({
   active = true,
   openSetRequest,
   onSetOpened,
+  onEditInMaker,
   practice = false,
 }: {
   active?: boolean;
@@ -45,6 +46,8 @@ export default function ListeningStudio({
   practice?: boolean;
   openSetRequest?: { id: string; version: number };
   onSetOpened?: (version: number) => void;
+  /** 문장으로 나뉜 대본(AI 만들기)은 문제 제작에서 고친다 — 음성을 거기서 만든다 */
+  onEditInMaker?: (setId: string) => void;
 }) {
   /**
    * 연습 스위치가 켜져 있으면 이 메뉴는 숙제 화면 하나다(원장님 2026-12-22 «영어듣기 내부에서도 필요없는 메뉴들 정리»).
@@ -156,6 +159,12 @@ export default function ListeningStudio({
     return !dirty || window.confirm("저장하지 않은 입력을 버릴까요?");
   }
   function beginEdit(value: ListeningSetDetail | null) {
+    if (
+      value &&
+      onEditInMaker &&
+      value.document.groups.some((group) => group.transcript.lines)
+    )
+      return onEditInMaker(value.id);
     if (!allowDiscard()) return;
     editor.begin(value);
     setArea("create");

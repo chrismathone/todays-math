@@ -151,13 +151,16 @@ export function ListeningTeacherAudio({
         <span className={styles.time}>
           {clock(position)} / {clock(duration)}
         </span>
-        <button
-          type="button"
-          disabled={unavailable || pending}
-          onClick={() => void play(true)}
-        >
-          처음부터 재생
-        </button>
+        {/* 한 줄로 설 때는 막대가 좁아진다 — 막대를 앞으로 끌면 된다 */}
+        {compact ? null : (
+          <button
+            type="button"
+            disabled={unavailable || pending}
+            onClick={() => void play(true)}
+          >
+            처음부터 재생
+          </button>
+        )}
       </div>
       <p className={styles.muted} role="status">
         {!url
