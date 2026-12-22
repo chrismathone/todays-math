@@ -31,7 +31,18 @@ function random(seed: string) {
 const biggest = (text: string) =>
   Math.max(0, ...(text.match(/\d+/g) ?? []).map(Number));
 
-const rows = [];
+const rows: {
+  id: string;
+  lesson: string;
+  difficulty: HighSpec["difficulty"];
+  format: HighSpec["format"];
+  columns: number;
+  tried: number;
+  accepted: number;
+  tooBig: number;
+  answers: number;
+  branches: number;
+}[] = [];
 for (const { lesson, specs } of HIGH_LESSON_SPECS) {
   if (lessons.length && !lessons.includes(lesson)) continue;
   for (const s of specs) {
