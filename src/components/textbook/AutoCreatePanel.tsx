@@ -6,8 +6,12 @@ import { newRequestId } from "@/lib/textbook/client";
 import type { TextbookAcademyConfig } from "@/contracts/textbookAcademy.contract";
 import type { QuickCreateApi } from "@/lib/textbook/quickCreateClient";
 import {
+  QUICK_CREATE_HIGH_COURSE,
+  QUICK_CREATE_HIGH_UNAVAILABLE,
   RECOMMENDED_QUICK_CREATE_COMPONENTS,
+  availableQuickCreateComponents,
   minimumQuickCreateProblemCount,
+  quickCreateScopeLabel,
   quickCreateSelectionInput,
   type QuickCreateCatalog,
   type QuickCreateComponents,
@@ -34,7 +38,19 @@ import {
 } from "./QuickCreateReview";
 import styles from "./AutoCreatePanel.module.css";
 
-const GRADES = ["초3", "초4", "초5", "초6", "중1", "중2", "중3"];
+const GRADES = [
+  "초3",
+  "초4",
+  "초5",
+  "초6",
+  "중1",
+  "중2",
+  "중3",
+  QUICK_CREATE_HIGH_COURSE,
+];
+const HIGH_UNAVAILABLE = new Set<keyof QuickCreateComponents>(
+  QUICK_CREATE_HIGH_UNAVAILABLE,
+);
 type CatalogUnit = QuickCreateCatalog["units"][number] & {
   availability?: Record<
     QuickCreateInput["difficulty"],
@@ -178,7 +194,7 @@ export function AutoCreatePanel({
   onCancel?: () => void;
 }) {
   const [gradeLabel, setGradeLabel] = useState("중2");
-  const [semester, setSemester] = useState<1 | 2>(1);
+  const [chosenSemester, setSemester] = useState<1 | 2>(1);
   const [catalog, setCatalog] = useState<QuickCreateCatalog | null>(null);
   const [startId, setStartId] = useState("");
   const [endId, setEndId] = useState("");
@@ -186,10 +202,10 @@ export function AutoCreatePanel({
     "basic" | "standard" | "challenge"
   >("standard");
   const [count, setCount] = useState("8");
-  const [components, setComponents] = useState<QuickCreateComponents>(
+  const [chosenComponents, setComponents] = useState<QuickCreateComponents>(
     RECOMMENDED_COMPONENTS,
   );
-  const [insertLectureQr, setInsertLectureQr] = useState(false);
+  const [chosenLectureQr, setInsertLectureQr] = useState(false);
   const [cast, setCast] = useState({ ...DEFAULT_TEXTBOOK_CAST });
   const [step, setStep] = useState<Step>("scope");
   const [rangeOpen, setRangeOpen] = useState<"start" | "end" | null>(null);
@@ -199,7 +215,8 @@ export function AutoCreatePanel({
     defaultComponentOrder,
   );
   const [theme, setTheme] = useState<TextbookTheme>(DEFAULT_TEXTBOOK_THEME);
-  const [format, setFormat] = useState<QuickCreateConceptFormat>("dialogue");
+  const [chosenFormat, setFormat] =
+    useState<QuickCreateConceptFormat>("dialogue");
   const panelRef = useRef<HTMLElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -207,8 +224,21 @@ export function AutoCreatePanel({
   const [reload, setReload] = useState(0);
   const [academy, setAcademy] = useState<TextbookAcademyConfig | null>(null);
   const request = useRef<{ plan: string; id: string } | null>(null);
-  const schoolLevel = gradeLabel.startsWith("초") ? "elementary" : "middle";
-  const grade = Number(gradeLabel.slice(1));
+  const high = gradeLabel === QUICK_CREATE_HIGH_COURSE;
+  const schoolLevel = high
+    ? "high"
+    : gradeLabel.startsWith("초")
+      ? "elementary"
+      : "middle";
+  const grade = high ? 1 : Number(gradeLabel.slice(1));
+  // 공통수학1은 과목이 곧 1학기이고 개념 원고가 없다. 고른 값은 남겨 두어 초 · 중으로 돌아오면 그대로다.
+  const semester = high ? 1 : chosenSemester;
+  const components = availableQuickCreateComponents(
+    schoolLevel,
+    chosenComponents,
+  );
+  const insertLectureQr = chosenLectureQr && !high;
+  const format: QuickCreateConceptFormat = high ? "dialogue" : chosenFormat;
 
   // 표지 학원 이름 — 지점관리 «교재 표지»의 값(만들 때 판본에 얼린다). 못 읽으면 안내 줄을 비운다.
   useEffect(() => {
@@ -303,13 +333,25 @@ export function AutoCreatePanel({
     (total, value) => total + value.written,
     0,
   );
+  // 한 소단원에는 유형마다 한 문항만 담긴다. 유형 수를 보내는 과목(공통수학1)은 그것이 담을 수 있는 상한이다.
+  const families = selected.flatMap((unit) =>
+    unit.families ? [unit.families[difficulty]] : [],
+  );
+  const familyTotal =
+    families.length > 0 && families.length === selected.length
+      ? families.reduce((total, value) => total + value, 0)
+      : null;
+  const stockedUnits = units.filter((unit) => unit.problemCount > 0).length;
   const shortageUnits =
     availabilityComplete && validCount
-      ? knownAvailability.filter(
-          (value) =>
-            (nonWrittenStages.length ? value.total : value.written) <
-            problemCount,
-        ).length
+      ? selected.filter((unit) => {
+          const value = unit.availability![difficulty];
+          const supply = nonWrittenStages.length ? value.total : value.written;
+          return (
+            Math.min(supply, unit.families?.[difficulty] ?? supply) <
+            problemCount
+          );
+        }).length
       : 0;
   const noAvailableQuestions =
     availabilityComplete &&
@@ -379,12 +421,17 @@ export function AutoCreatePanel({
     QUICK_CREATE_CONCEPT_FORMATS.find((entry) => entry.key === format)?.label ??
     "대화형";
   const scopeTitle = selected.length
-    ? `${gradeLabel} ${semester}학기 · 소단원 ${selected.length}개`
+    ? `${quickCreateScopeLabel({ schoolLevel, grade, semester })} · 소단원 ${selected.length}개`
     : "학습 범위를 선택하세요";
+  const plannedTotal =
+    familyTotal === null
+      ? selected.length * problemCount
+      : families.reduce(
+          (total, value) => total + Math.min(value, problemCount),
+          0,
+        );
   const problemText =
-    problemComponents && validCount
-      ? ` · 최대 ${selected.length * problemCount}문제`
-      : "";
+    problemComponents && validCount ? ` · 최대 ${plannedTotal}문제` : "";
   const rangePicker = rangeOpen ? (
     <PickerDialog
       title={rangeOpen === "start" ? "시작 범위 고르기" : "끝 범위 고르기"}
@@ -462,6 +509,7 @@ export function AutoCreatePanel({
             학기
             <select
               value={semester}
+              disabled={high}
               onChange={(event) =>
                 changeScope(() =>
                   setSemester(event.target.value === "2" ? 2 : 1),
@@ -562,13 +610,14 @@ export function AutoCreatePanel({
           <div className={styles.segments} role="radiogroup" aria-label="형태">
             {QUICK_CREATE_CONCEPT_FORMATS.map((entry) => {
               const open =
-                entry.key === "dialogue" || TEXTBOOK_CONCEPT_FORMATS_OPEN;
+                !high &&
+                (entry.key === "dialogue" || TEXTBOOK_CONCEPT_FORMATS_OPEN);
               return (
                 <button
                   key={entry.key}
                   type="button"
                   role="radio"
-                  aria-checked={format === entry.key}
+                  aria-checked={!high && format === entry.key}
                   disabled={!open}
                   onClick={() => setFormat(entry.key)}
                 >
@@ -599,6 +648,13 @@ export function AutoCreatePanel({
                 ? `${DIFFICULTY_LABELS[difficulty]} 난이도 사용 가능 ${availableTotal}문제 · 서술형 ${availableWritten}문제 포함`
                 : "선택한 난이도의 사용 가능한 문제 수는 만들 때 확인합니다."}
             </strong>
+            {familyTotal !== null ? (
+              <p>
+                서로 다른 유형 {familyTotal}가지 · 소단원마다 유형별로 1문제씩
+                담습니다. {gradeLabel} 소단원 {units.length}개 중 {stockedUnits}
+                개에 문제가 준비되어 있습니다.
+              </p>
+            ) : null}
             <p>
               선택한 난이도의 문제만 소단원당 목표 최대 수까지 담습니다. 문제가
               부족하면 준비된 만큼 담고, 빈 문제 구성은 생략합니다.
@@ -632,8 +688,10 @@ export function AutoCreatePanel({
           <div className={styles.componentsHead}>
             <h3>구성</h3>
             <span className={styles.muted}>
-              {COMPONENTS.length}가지 가운데 {enabled}가지 켬 · 개념 원고:
-              초3–중3 준비됨
+              {COMPONENTS.length}가지 가운데 {enabled}가지 켬 ·{" "}
+              {high
+                ? `${QUICK_CREATE_HIGH_COURSE} 개념 원고: 준비 중`
+                : "개념 원고: 초3–중3 준비됨"}
             </span>
             <span className={styles.componentsActions}>
               <button
@@ -675,6 +733,7 @@ export function AutoCreatePanel({
                 type="button"
                 role="switch"
                 aria-checked={components[key]}
+                disabled={high && HIGH_UNAVAILABLE.has(key)}
                 className={styles.toggle}
                 onClick={() =>
                   setComponents((current) => ({
@@ -685,7 +744,9 @@ export function AutoCreatePanel({
               >
                 <span>
                   <strong>{label}</strong>
-                  <small>{hint}</small>
+                  <small>
+                    {high && HIGH_UNAVAILABLE.has(key) ? "준비 중" : hint}
+                  </small>
                 </span>
                 <span className={styles.switchTrack} aria-hidden="true">
                   <span />
@@ -696,12 +757,17 @@ export function AutoCreatePanel({
               type="button"
               role="switch"
               aria-checked={insertLectureQr}
+              disabled={high}
               className={styles.toggle}
               onClick={() => setInsertLectureQr((current) => !current)}
             >
               <span>
                 <strong>강의 QR 삽입</strong>
-                <small>자유 개념 백지에 게시된 강의 QR을 넣습니다.</small>
+                <small>
+                  {high
+                    ? "준비 중"
+                    : "자유 개념 백지에 게시된 강의 QR을 넣습니다."}
+                </small>
               </span>
               <span className={styles.switchTrack} aria-hidden="true">
                 <span />
@@ -792,7 +858,11 @@ export function AutoCreatePanel({
             components={components}
             lessons={selected}
             gradeLabel={gradeLabel}
-            problemCount={problemComponents ? problemCount : 0}
+            problemCount={
+              problemComponents
+                ? Math.ceil(plannedTotal / Math.max(1, selected.length))
+                : 0
+            }
             cast={cast}
             onCastChange={setCast}
             format={format}

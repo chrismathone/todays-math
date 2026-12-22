@@ -16,9 +16,10 @@ import {
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { useReorder } from "@/components/reorder/useReorder";
 import { TextbookPaperStyle } from "@/components/textbook/paper/TextbookPaper";
-import type {
-  QuickCreateComponents,
-  QuickCreateInput,
+import {
+  quickCreateScopeLabel,
+  type QuickCreateComponents,
+  type QuickCreateInput,
 } from "@/contracts/textbookQuickCreate.contract";
 import {
   componentOrderIssue,
@@ -439,7 +440,7 @@ export function QuickCreateReview({
         ) : (
           <QuickCreateMiniPage
             component={key as Component}
-            title={`${gradeLabel} ${plan.semester}학기`}
+            title={quickCreateScopeLabel(plan)}
             format={format}
           />
         ),

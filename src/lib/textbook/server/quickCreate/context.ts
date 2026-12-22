@@ -8,11 +8,13 @@ import type {
   ManuscriptBlock,
   TextbookItem,
 } from "@/contracts/textbookExchange.contract";
-import type {
-  quickCreateInputSchema,
-  QuickCreateCast,
-  QuickCreateComponents,
-  QuickCreateScope,
+import {
+  quickCreateGradeLabel,
+  quickCreateScopeLabel,
+  type quickCreateInputSchema,
+  type QuickCreateCast,
+  type QuickCreateComponents,
+  type QuickCreateScope,
 } from "@/contracts/textbookQuickCreate.contract";
 import { getTextbookCoreGradeBank } from "../../coreConceptBank";
 import { sectionKeyOf } from "@/lib/concept-blank/sections";
@@ -86,7 +88,14 @@ export interface UnitRow {
   problemCount: number;
 }
 export const gradeLabel = (scope: QuickCreateScope) =>
-  `${scope.schoolLevel === "elementary" ? "초" : "중"}${scope.grade}`;
+  quickCreateGradeLabel(scope);
+/** 표지 코드 · 기본 제목. 과목은 학기를 붙이지 않는다. */
+export const displayCodeOf = (scope: QuickCreateScope) =>
+  scope.schoolLevel === "high"
+    ? gradeLabel(scope)
+    : `${gradeLabel(scope)}-${scope.semester}`;
+export const defaultTitleOf = (scope: QuickCreateScope) =>
+  `${quickCreateScopeLabel(scope)} 자동 교재`;
 export const keyOf = (unit: Pick<UnitRow, "grade" | "chapter" | "section">) =>
   sectionKeyOf(unit.grade, unit.chapter, unit.section);
 const conceptIndexes = new Map<string, Map<string, ConceptEntry[]>>();

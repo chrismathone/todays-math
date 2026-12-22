@@ -12,6 +12,7 @@ import type { QuickCreateApi } from "@/lib/textbook/quickCreateClient";
 import {
   DEFAULT_QUICK_CREATE_COMPONENTS,
   RECOMMENDED_QUICK_CREATE_COMPONENTS,
+  quickCreateInputSchema,
   type QuickCreateCatalog,
   type QuickCreateInput,
   type QuickCreateResult,
@@ -452,6 +453,94 @@ describe("simple textbook creation", () => {
         "서술형이 부족하면 부족한 수만큼 켜 둔 복습 문제에 자동 배분합니다.",
       ),
     ).toBeVisible();
+  });
+
+  it("offers 공통수학1 as one first-semester course with its real stock, and restores the middle-school choices", async () => {
+    const high: QuickCreateCatalog = {
+      units: catalog.units.map((unit, index) => ({
+        ...unit,
+        problemCount: index === 2 ? 0 : 30,
+        availability: {
+          basic: { total: 0, written: 0 },
+          standard: { total: index === 2 ? 0 : 30, written: 0 },
+          challenge: { total: 0, written: 0 },
+        },
+        families: { basic: 0, standard: index === 2 ? 0 : 3, challenge: 0 },
+      })),
+    };
+    const listUnits = vi.fn(async (scope: { schoolLevel: string }) =>
+      scope.schoolLevel === "high" ? high : catalog,
+    );
+    const client = api({ listUnits });
+    render(<AutoCreatePanel api={client} onCreated={async () => {}} />);
+    await loaded();
+    fireEvent.change(screen.getByRole("combobox", { name: "학기" }), {
+      target: { value: "2" },
+    });
+    await loaded();
+    fireEvent.click(screen.getByRole("switch", { name: LECTURE_QR_SWITCH }));
+    const grade = screen.getByRole("combobox", { name: "학년" });
+    fireEvent.change(grade, { target: { value: "공통수학1" } });
+    await waitFor(() =>
+      expect(listUnits.mock.calls.at(-1)![0]).toMatchObject({
+        schoolLevel: "high",
+        grade: 1,
+        semester: 1,
+      }),
+    );
+    await loaded();
+    const semester = screen.getByRole("combobox", { name: "학기" });
+    expect(semester).toBeDisabled();
+    expect(semester).toHaveValue("1");
+    pickEnd("지수법칙");
+    expect(screen.getByText(/공통수학1 · 소단원 3개/)).toBeVisible();
+    // 60문항이 있어도 유형은 6가지다. 담을 수 있는 양은 유형 수로 말한다.
+    expect(screen.getByText(/서로 다른 유형 6가지/)).toHaveTextContent(
+      "공통수학1 소단원 3개 중 2개에 문제가 준비되어 있습니다.",
+    );
+    expect(screen.getByText(/최대 6문제/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "모두 켜기" }));
+    for (const name of [
+      /개념 대화/,
+      /개념 정리/,
+      /대표예제와 풀이/,
+      /쉬어가기/,
+    ])
+      expect(screen.getByRole("switch", { name })).toBeDisabled();
+    expect(
+      screen.getByRole("switch", { name: LECTURE_QR_SWITCH }),
+    ).toHaveAttribute("aria-checked", "false");
+    await reviewAndStart();
+    await waitFor(() => expect(client.create).toHaveBeenCalled());
+    const sent = vi.mocked(client.create).mock.calls[0]![0];
+    expect(quickCreateInputSchema.safeParse(sent).success).toBe(true);
+    expect(sent).toMatchObject({
+      schoolLevel: "high",
+      grade: 1,
+      semester: 1,
+      components: { dialogue: false, workedExamples: false, practice: true },
+    });
+    expect(sent.insertLectureQr ?? false).toBe(false);
+  });
+
+  it("keeps the semester, components and lecture QR chosen before visiting 공통수학1", async () => {
+    render(<AutoCreatePanel api={api()} onCreated={async () => {}} />);
+    await loaded();
+    fireEvent.change(screen.getByRole("combobox", { name: "학기" }), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByRole("switch", { name: LECTURE_QR_SWITCH }));
+    const states = () =>
+      screen.getAllByRole("switch").map((c) => c.getAttribute("aria-checked"));
+    const before = states();
+    const grade = screen.getByRole("combobox", { name: "학년" });
+    fireEvent.change(grade, { target: { value: "공통수학1" } });
+    await loaded();
+    expect(states()).not.toEqual(before);
+    fireEvent.change(grade, { target: { value: "중2" } });
+    await loaded();
+    expect(states()).toEqual(before);
+    expect(screen.getByRole("combobox", { name: "학기" })).toHaveValue("2");
   });
 
   it("prevents creating an empty manuscript when every component is off", async () => {

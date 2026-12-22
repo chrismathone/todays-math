@@ -46,7 +46,8 @@ import { orderFrontMatter, orderLessonBlocks } from "./componentOrder";
 import { appendConceptAndRecall, wantsConceptFamily } from "./conceptRecall";
 import {
   DEFAULT_QUICK_CREATE_CAST,
-  gradeLabel,
+  defaultTitleOf,
+  displayCodeOf,
   keyOf,
   type ItemPlan,
   type QuickCreateAssembly,
@@ -350,9 +351,8 @@ export async function previewQuickCreateLesson(
       semester: scope.semester,
       volume: 1,
       volumeCount: 1,
-      displayCode: `${gradeLabel(scope)}-${scope.semester}`,
-      title:
-        input.title ?? `${gradeLabel(scope)} ${input.semester}학기 자동 교재`,
+      displayCode: displayCodeOf(scope),
+      title: input.title ?? defaultTitleOf(scope),
       curriculumVersion: "2022",
       mode: stages.length ? "integrated" : "concept",
       pageBudget: { target: 12, tolerance: 100, strict: false },

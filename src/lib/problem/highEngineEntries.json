@@ -1,0 +1,1907 @@
+{
+  "course": "공통수학1",
+  "source": {
+    "version": "high-common1-recovery-v1",
+    "sha256": "a63421af46a90dbc2dac3ce08fe3e2fb5fbd43d45aaa35a9a4c2634d216eb9d3",
+    "rows": 849
+  },
+  "groups": [
+    {
+      "familyKey": "high:high-gap-20261222|곱셈공식의 변형|H1-007",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-007|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|곱셈공식의 변형|H1-082",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|곱셈공식의 변형|H1-082",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v8|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|곱셈공식의 변형|H1-007",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-007|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|곱셈공식의 변형|H1-082",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|곱셈공식의 변형|H1-082",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-082|s20261222|v8|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|곱셈공식의 변형|H1-903",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-903|s20261223|v0|객관식",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-903|s20261223|v1|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|곱셈공식의 변형|H1-903",
+      "unitId": "8f9d5eb5-be19-4e68-89e0-2717cb348cd8",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-903|s20261223|v0|단답형",
+        "engine-high:high-gap-r2-20261223|곱셈공식의 변형|H1-903|s20261223|v1|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|나머지와 인수정리(2)|H1-045",
+      "unitId": "fce6cfb7-73db-490c-bbad-06c7891935b0",
+      "difficulty": "심화중",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v5|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002",
+      "unitId": "fce6cfb7-73db-490c-bbad-06c7891935b0",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002",
+      "unitId": "fce6cfb7-73db-490c-bbad-06c7891935b0",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v0|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v1|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v2|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v3|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v4|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v5|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v7|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v8|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-002|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045",
+      "unitId": "fce6cfb7-73db-490c-bbad-06c7891935b0",
+      "difficulty": "심화중",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v5|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045",
+      "unitId": "fce6cfb7-73db-490c-bbad-06c7891935b0",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045",
+      "unitId": "fce6cfb7-73db-490c-bbad-06c7891935b0",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v1|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v7|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v8|단답형",
+        "engine-high:high-gap-r2-20261223|나머지와 인수정리(2)|H1-045|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|다항식의 곱셈|H1-083",
+      "unitId": "86714a61-b080-426b-bed1-b936b442536c",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v5|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|다항식의 곱셈|H1-083",
+      "unitId": "86714a61-b080-426b-bed1-b936b442536c",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|다항식의 곱셈|H1-083|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|다항식의 곱셈|H1-083",
+      "unitId": "86714a61-b080-426b-bed1-b936b442536c",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v5|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|다항식의 곱셈|H1-083",
+      "unitId": "86714a61-b080-426b-bed1-b936b442536c",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|다항식의 곱셈|H1-083|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v8|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012",
+      "unitId": "1fd3bbd8-d4ab-4e31-bbc1-64f933d2bb04",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012|s20261222|v8|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086",
+      "unitId": "311bb358-03d5-4d69-8ad1-c5af24cbc30d",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|복잡한 식의 인수분해(1)|H1-086|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086",
+      "unitId": "311bb358-03d5-4d69-8ad1-c5af24cbc30d",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-086|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-905",
+      "unitId": "311bb358-03d5-4d69-8ad1-c5af24cbc30d",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-905|s20261223|v0|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-905",
+      "unitId": "311bb358-03d5-4d69-8ad1-c5af24cbc30d",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(1)|H1-905|s20261223|v0|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047",
+      "unitId": "72e3cc81-ccfd-46d0-8f1f-c302178561f7",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047",
+      "unitId": "72e3cc81-ccfd-46d0-8f1f-c302178561f7",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v0|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v1|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v2|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v3|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v4|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v5|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v7|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v8|단답형",
+        "engine-high:high-gap-r2-20261223|복잡한 식의 인수분해(2)|H1-047|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|항등식|H1-022",
+      "unitId": "3306c073-d55f-467e-90c6-ac0c42b00a14",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|항등식|H1-054",
+      "unitId": "3306c073-d55f-467e-90c6-ac0c42b00a14",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v7|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|항등식|H1-054",
+      "unitId": "3306c073-d55f-467e-90c6-ac0c42b00a14",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|항등식|H1-054|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|항등식|H1-022",
+      "unitId": "3306c073-d55f-467e-90c6-ac0c42b00a14",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-022|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|항등식|H1-054",
+      "unitId": "3306c073-d55f-467e-90c6-ac0c42b00a14",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v7|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|항등식|H1-054",
+      "unitId": "3306c073-d55f-467e-90c6-ac0c42b00a14",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|항등식|H1-054|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|i의 거듭제곱|H1-056",
+      "unitId": "62cc2375-8c9e-4df0-88d6-d621ae1c523f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|i의 거듭제곱|H1-056",
+      "unitId": "62cc2375-8c9e-4df0-88d6-d621ae1c523f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015",
+      "unitId": "23b0bf16-3d35-45c5-8bc1-aae3fae46249",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015",
+      "unitId": "23b0bf16-3d35-45c5-8bc1-aae3fae46249",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089",
+      "unitId": "23b0bf16-3d35-45c5-8bc1-aae3fae46249",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-015",
+      "unitId": "23b0bf16-3d35-45c5-8bc1-aae3fae46249",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-015|s20261222|v3|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089",
+      "unitId": "23b0bf16-3d35-45c5-8bc1-aae3fae46249",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|미지수가 2개인 연립이차방정식(2)|H1-089|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036",
+      "unitId": "61192dff-7731-4dd8-8f60-d1e1c50c36bd",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v0|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v1|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v2|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v3|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v4|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v5|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v7|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v8|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(1)|H1-036|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072",
+      "unitId": "806a26b4-e75c-4d83-a889-722ef06d606e",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v0|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v1|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v2|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v3|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v4|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v5|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v7|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v8|단답형",
+        "engine-high:high-gap-r2-20261223|삼차방정식과 사차방정식(2)|H1-072|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|연립이차부등식|H1-071",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|연립이차부등식|H1-071",
+      "unitId": "632cbaac-7f59-486d-93ac-f0c9d1a9b3b5",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|연립이차부등식|H1-071|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|음수의 제곱근|H1-026",
+      "unitId": "44edbd2a-6920-4a1e-8360-aeadacbf799e",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|음수의 제곱근|H1-026|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|음수의 제곱근|H1-026",
+      "unitId": "44edbd2a-6920-4a1e-8360-aeadacbf799e",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|음수의 제곱근|H1-026|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-070|s20261222|v8|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v8|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-078|s20261222|v8|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v7|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차방정식과 이차함수의 관계|H1-088|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-070|s20261222|v8|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-078",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-078|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-078|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-078|s20261222|v4|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v7|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-088|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-904",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-904|s20261223|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-904|s20261223|v1|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-904",
+      "unitId": "0e4fd840-eb3e-456d-91e2-990fcc359b4d",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-904|s20261223|v0|단답형",
+        "engine-high:high-gap-r2-20261223|이차방정식과 이차함수의 관계|H1-904|s20261223|v1|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003",
+      "unitId": "c54b0520-df7b-41dc-bf70-44dbcb18370f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003",
+      "unitId": "c54b0520-df7b-41dc-bf70-44dbcb18370f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065",
+      "unitId": "c54b0520-df7b-41dc-bf70-44dbcb18370f",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v6|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065",
+      "unitId": "c54b0520-df7b-41dc-bf70-44dbcb18370f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065",
+      "unitId": "c54b0520-df7b-41dc-bf70-44dbcb18370f",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v6|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065",
+      "unitId": "c54b0520-df7b-41dc-bf70-44dbcb18370f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 근과 계수의 관계|H1-065|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 식 구하기|H1-055",
+      "unitId": "26f5ca53-1c2e-4902-8b9f-dd296180fc3d",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 식 구하기|H1-055",
+      "unitId": "26f5ca53-1c2e-4902-8b9f-dd296180fc3d",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 식 구하기|H1-055|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 판별식|H1-037",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 판별식|H1-037",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-037|s20261222|v5|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 판별식|H1-073",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-073|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차방정식의 판별식|H1-090",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|이차방정식의 판별식|H1-090|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식의 판별식|H1-037",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식의 판별식|H1-037",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-037|s20261222|v5|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차방정식의 판별식|H1-073",
+      "unitId": "82acc657-2717-4771-a01f-22d26f0a393f",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|이차방정식의 판별식|H1-073|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043",
+      "unitId": "f746fe45-f1ec-473f-9e0d-0b2246dc705a",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043",
+      "unitId": "f746fe45-f1ec-473f-9e0d-0b2246dc705a",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-043|s20261222|v8|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044",
+      "unitId": "f746fe45-f1ec-473f-9e0d-0b2246dc705a",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(1)|H1-044|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043",
+      "unitId": "f746fe45-f1ec-473f-9e0d-0b2246dc705a",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043",
+      "unitId": "f746fe45-f1ec-473f-9e0d-0b2246dc705a",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-043|s20261222|v8|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044",
+      "unitId": "f746fe45-f1ec-473f-9e0d-0b2246dc705a",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(1)|H1-044|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028",
+      "unitId": "a5a2486e-d976-439a-a888-ce5b6cf009ca",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v10|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|이차함수의 최대·최소(2)|H1-028|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028",
+      "unitId": "a5a2486e-d976-439a-a888-ce5b6cf009ca",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v10|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|이차함수의 최대·최소(2)|H1-028|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009",
+      "unitId": "dfc9a728-7584-4718-b94a-0beb059158da",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009",
+      "unitId": "dfc9a728-7584-4718-b94a-0beb059158da",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|절댓값 기호를 포함한 일차부등식|H1-009|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v5|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v0|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v1|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v2|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v3|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v4|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v5|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v6|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v7|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v8|객관식",
+        "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v5|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029",
+      "unitId": "47c9d96c-cc65-4c32-8c75-af8af5767bf4",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|경우의 수|H1-019",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-019|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|경우의 수|H1-023",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v7|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|경우의 수|H1-023",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-023|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|경우의 수|H1-027",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v7|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|경우의 수|H1-027",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-019",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-019",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-019|s20261222|v2|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-023",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v7|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-023",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-023|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-024",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-024",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v0|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v2|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v3|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v4|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v5|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v7|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-024|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-027",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v7|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-027",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-027|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-901",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v0|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v1|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v2|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v3|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-901",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v0|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v1|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v2|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-901|s20261223|v3|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-902",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v0|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v1|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v2|객관식",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v3|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|경우의 수|H1-902",
+      "unitId": "8660052e-4f3c-43be-b626-37aa3a1cabdf",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v0|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v1|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v2|단답형",
+        "engine-high:high-gap-r2-20261223|경우의 수|H1-902|s20261223|v3|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|순열|H1-008",
+      "unitId": "64ac3195-6682-4736-aa90-30812d7bb2d7",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|순열|H1-008|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|순열|H1-008",
+      "unitId": "64ac3195-6682-4736-aa90-30812d7bb2d7",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|순열|H1-008|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|조합|H1-011",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|조합|H1-011|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|조합|H1-018",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v10|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v6|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|조합|H1-018",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|조합|H1-018|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|조합|H1-032",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "심화하",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v10|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|조합|H1-032",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|조합|H1-032|s20261222|v7|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-20261222|조합|H1-067",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v0|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v1|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v2|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v3|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v4|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v5|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v6|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v7|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v8|단답형",
+        "engine-high:high-gap-20261222|조합|H1-067|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|조합|H1-011",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-011|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|조합|H1-018",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v10|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v6|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|조합|H1-018",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-018|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|조합|H1-032",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "심화하",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v10|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|조합|H1-032",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-032|s20261222|v7|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|조합|H1-067",
+      "unitId": "4d4765df-6822-4645-9367-9297a3025e75",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v7|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|조합|H1-067|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048",
+      "unitId": "124ebc73-38ee-4f7c-8d06-845022829395",
+      "difficulty": "기본",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v5|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v8|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v9|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048",
+      "unitId": "124ebc73-38ee-4f7c-8d06-845022829395",
+      "difficulty": "기본",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v5|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v8|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v9|단답형"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048",
+      "unitId": "124ebc73-38ee-4f7c-8d06-845022829395",
+      "difficulty": "응용",
+      "questionType": "객관식",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v0|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v1|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v2|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v3|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v4|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v6|객관식",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v7|객관식"
+      ]
+    },
+    {
+      "familyKey": "high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048",
+      "unitId": "124ebc73-38ee-4f7c-8d06-845022829395",
+      "difficulty": "응용",
+      "questionType": "단답형",
+      "externalIds": [
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v0|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v1|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v2|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v3|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v4|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v6|단답형",
+        "engine-high:high-gap-r2-20261223|행렬의 덧셈, 뺄셈과 실수배|H1-048|s20261222|v7|단답형"
+      ]
+    }
+  ]
+}
