@@ -811,7 +811,8 @@ describe("per-account workspace menu access", () => {
     expect(
       await screen.findByRole("heading", { name: "영어 자료은행 패널" }),
     ).toBeVisible();
-    expect(nav().getByRole("button", { name: "자료은행" })).toHaveAttribute(
+    // 만들기 권한이 없어도 자료함은 «문제 제작» 자리에서 연다
+    expect(nav().getByRole("button", { name: "문제 제작" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -836,10 +837,19 @@ describe("per-account workspace menu access", () => {
       bankSeed.requestId,
     );
     expect(window.location.hash).toBe("#english-maker");
-    fireEvent.click(nav().getByRole("button", { name: "자료은행" }));
+    // 자료함은 옆 메뉴에 따로 서지 않고, 옛 주소로도 열린다
+    expect(nav().queryByRole("button", { name: /자료/ })).toBeNull();
+    act(() => {
+      window.history.pushState(null, "", "/#english-bank");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
     expect(
       screen.getByRole("heading", { name: "영어 자료은행 패널" }),
     ).toBeVisible();
+    expect(nav().getByRole("button", { name: "문제 제작" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(screen.queryByRole("heading", { name: "영어 패널" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "은행 듣기 열기" }));
     expect(await screen.findByTestId("listening-open-set")).toHaveTextContent(
@@ -1860,7 +1870,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
     // 영어 «문제 추출»은 열기 전(ENGLISH_EXTRACT_OPEN = false)에는 최고관리자만 — 일반 계정의 영어 옆 메뉴에는 없다
-    expect(labels()).toEqual([...ENGLISH_NAV, "영어듣기", "자료은행"]);
+    expect(labels()).toEqual([...ENGLISH_NAV, "영어듣기"]);
     // 영어만의 «문제 제작»은 금 아래 첫 줄
     expect(groupStarts()).toEqual(["문제 제작"]);
     // 같은 자리 · 같은 일의 메뉴는 그림도 같다
@@ -1886,11 +1896,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     fireEvent.click(brand());
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
-    expect(labels()).toEqual([
-      ...ENGLISH_NAV_WITH_STUDIO,
-      "영어듣기",
-      "자료은행",
-    ]);
+    expect(labels()).toEqual([...ENGLISH_NAV_WITH_STUDIO, "영어듣기"]);
     expect(groupStarts()).toEqual(["문제 제작"]);
     expect(iconOf("문제 추출")).toBe(mathCrop);
   });
@@ -2663,7 +2669,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       nav()
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual([...ENGLISH_NAV, "영어듣기", "자료은행"]);
+    ).toEqual([...ENGLISH_NAV, "영어듣기"]);
     expect(nav().getByRole("button", { name: "오늘의 작업" })).toHaveAttribute(
       "aria-current",
       "page",

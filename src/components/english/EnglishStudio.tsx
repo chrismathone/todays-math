@@ -51,6 +51,9 @@ import EnglishExamBuilder, {
   type EnglishExamSheetRequest,
 } from "./EnglishExamBuilder";
 import EnglishMakerView from "./EnglishMakerView";
+import MakerHead from "./maker/MakerHead";
+import MakerTabs from "./maker/MakerTabs";
+import m from "./maker/maker.module.css";
 import EnglishPrepView from "./EnglishPrepView";
 import {
   SOURCE_LABEL,
@@ -74,7 +77,8 @@ export type EnglishStudioProps = {
   /** 보관함 이름 — 수학 «내 시험지»와 같은 함수(`workspaceLibraryLabel`)가 정한다(원장님 2026-12-08). */
   libraryLabel?: string;
   allowedMenus?: WorkspaceMenu[];
-  onNavigate: (view: EnglishView) => void;
+  /** «english-bank» 는 문제 제작의 자료함 — 셸이 그린다 */
+  onNavigate: (view: EnglishView | "english-bank") => void;
   /** 셸 modal «english-exam» — 창은 여기서 그린다(셸 `<dialog>` 가 아니다) */
   newExamOpen: boolean;
   onNewExam: () => void;
@@ -245,7 +249,7 @@ export default function EnglishStudio({
           !body.data.some((item) => item.id === bankSeed.examId)
         )
           throw new Error(
-            "대상 시험을 찾을 수 없습니다. 자료은행에서 시험을 다시 선택해 주세요.",
+            "대상 시험을 찾을 수 없습니다. 자료함에서 지문을 다시 선택해 주세요.",
           );
         setReadyBankSeed(bankSeed);
       })
@@ -555,9 +559,17 @@ export default function EnglishStudio({
         {newExamDialog}
       </div>
     );
+  const makerTabs = (
+    <MakerTabs screen="english-maker" menus={menus} onOpen={onNavigate} />
+  );
   if (exams.status === "loading")
     return (
       <div className={s.studio}>
+        {view === "english-maker" && (
+          <div className={m.maker}>
+            <MakerHead nav={makerTabs} />
+          </div>
+        )}
         <WorkProgress
           className={w.loading}
           label="시험 목록을 불러오는 중입니다…"
@@ -568,10 +580,16 @@ export default function EnglishStudio({
   if (exams.status === "error")
     return (
       <div className={s.studio}>
-        <WorkspacePageHeader
-          title={header.title}
-          description={header.description}
-        />
+        {view === "english-maker" ? (
+          <div className={m.maker}>
+            <MakerHead nav={makerTabs} />
+          </div>
+        ) : (
+          <WorkspacePageHeader
+            title={header.title}
+            description={header.description}
+          />
+        )}
         <div role="alert" className={s.loadError}>
           <Icon name="warning" size={18} />
           <span>{exams.message}</span>
@@ -619,6 +637,7 @@ export default function EnglishStudio({
       {canMake && (
         <PersistentView active={view === "english-maker"}>
           <EnglishMakerView
+            nav={makerTabs}
             exam={exam}
             exams={examList}
             onSelectExam={selectExam}

@@ -139,8 +139,8 @@ export default function MakerSourcePicker({
       footer={
         canBank ? (
           <p className={s.hint}>
-            이용 근거를 확인하지 않은 지문은 문제로 만들 수 없습니다.
-            자료은행에서 확인해 주세요.
+            이용 근거를 확인하지 않은 지문은 문제로 만들 수 없습니다. 자료함에서
+            확인해 주세요.
           </p>
         ) : undefined
       }
@@ -189,8 +189,8 @@ export default function MakerSourcePicker({
           </section>
         ) : null}
         {canBank ? (
-          <section aria-label="자료은행 지문">
-            <h3>자료은행 지문</h3>
+          <section aria-label="자료함 지문">
+            <h3>자료함 지문</h3>
             {rows.length ? (
               <ul className={s.pickerList}>
                 {rows.map((passage) => {

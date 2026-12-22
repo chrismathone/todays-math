@@ -9,13 +9,7 @@
  *   만들기 전: 머리 / 원문 | 조건
  *   만든 뒤:   머리(저장 단추) / 조건 한 줄 / 원문 | 문항
  */
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
   EnglishExam,
@@ -29,6 +23,7 @@ import MakerResult from "./maker/MakerResult";
 import MakerSaveBar from "./maker/MakerSaveBar";
 import MakerSource from "./maker/MakerSource";
 import MakerSummary from "./maker/MakerSummary";
+import { useBoardTop } from "./maker/useBoardTop";
 import { useEnglishMaker } from "./maker/useEnglishMaker";
 import s from "./maker/maker.module.css";
 
@@ -49,35 +44,6 @@ export interface EnglishMakerViewProps {
   bankSeed?: EnglishBankMakerSeed;
   onBankSeedAccepted?: (examId?: string) => void;
   onBankSeedHandled?: (requestId: string) => void;
-}
-
-/** 본문 칸이 화면 바닥까지 차게, 칸이 시작하는 자리를 CSS 에 알린다(위에 알림 줄이 서면 그만큼 준다). */
-function useBoardTop() {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const board = ref.current;
-    if (!board) return;
-    const measure = () => {
-      if (!board.getClientRects().length) return;
-      const top = Math.round(
-        board.getBoundingClientRect().top + window.scrollY,
-      );
-      board.style.setProperty("--maker-top", `${top}px`);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measure);
-    observer?.observe(document.body);
-    if (board.parentElement) observer?.observe(board.parentElement);
-    return () => {
-      window.removeEventListener("resize", measure);
-      observer?.disconnect();
-    };
-  }, []);
-  return ref;
 }
 
 export default function EnglishMakerView({

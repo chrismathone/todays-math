@@ -77,7 +77,7 @@
   font-size: 14px;
   font-weight: 600;
 }
-.tabs button[aria-selected="true"] {
+.tabs button[aria-current="page"] {
   border-color: var(--learn-accent);
   background: var(--learn-soft);
   color: var(--learn-accent-hover);
@@ -258,7 +258,6 @@
   background: var(--learn-soft);
 }
 .seg button[aria-pressed="true"],
-.seg button[aria-selected="true"],
 .seg input:checked + span {
   background: var(--learn-soft);
   color: var(--learn-accent-hover);
