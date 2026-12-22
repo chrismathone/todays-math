@@ -112,7 +112,36 @@ export interface OriginalStemOverride {
   at: string;
   note?: string;
 }
+const HEARD_REASONS = [
+  "sentence_review",
+  "orphan_speech",
+  "audio_start_sound",
+  "edge_start_sound",
+  "word_gap",
+  "edge_word_missing",
+  "head_gap",
+  "head_late_gap",
+  "edge_tail_out",
+  "edge_lead_in",
+  "span_quiet",
+  "long_gap",
+  "sentence_unaligned",
+  "audio_korean",
+] as const;
+export interface OriginalHeard {
+  number: number;
+  index?: number;
+  reason: (typeof HEARD_REASONS)[number];
+  startMs: number;
+  endMs?: number;
+  audioSha256: string;
+  enSha256?: string;
+  by: string;
+  at: string;
+  note: string;
+}
 export interface OriginalOverrides {
+  heard?: OriginalHeard[];
   sentences?: OriginalSentenceOverride[];
   stems?: OriginalStemOverride[];
 }
@@ -1044,6 +1073,29 @@ export function buildOriginalPracticeSet(
     .sort((a, b) => a - b))
     review.push({ number, reason: "missing_question" });
 
+  // 청취 기록은 구간을 바꾸지 않는다. 같은 경고 하나만 닫고 오래된 기록은 알린다.
+  for (const h of input.overrides?.heard ?? []) {
+    const i = review.findIndex(
+      (r) =>
+        HEARD_REASONS.includes(h.reason) &&
+        h.audioSha256 === input.audioSha256 &&
+        h.by &&
+        h.at &&
+        h.note &&
+        r.number === h.number &&
+        r.reason === h.reason &&
+        r.index === h.index &&
+        r.startMs !== undefined &&
+        r.startMs === h.startMs &&
+        r.endMs === h.endMs &&
+        h.enSha256 === (r.en === undefined ? undefined : textSha256(r.en)),
+    );
+    if (i < 0) review.push({ number: h.number, reason: "override_unmatched" });
+    else {
+      review.splice(i, 1);
+      closed.push({ ...h });
+    }
+  }
   const set = {
     setId: originalPracticeUuid(`${base}:set`),
     grade: input.grade,
