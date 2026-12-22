@@ -22,6 +22,25 @@ export const place = (
   ...first.slice(count),
   ...second.slice(4 - count),
 ];
+/** 수로 된 오답을 정답보다 작은 것과 큰 것으로 나누고, 작은 것을 under개 먼저 쓴다. */
+export function split(
+  v: number,
+  slips: readonly (readonly [number, string])[],
+  under: number,
+): Wrong[] {
+  const all = [
+    ...slips,
+    ...[1, -1, 2, -2, 3, -3, 4, -4].map(
+      (e) => [v + e, slips[slips.length - 1][1]] as const,
+    ),
+  ];
+  const once = all.filter(([w], i) => all.findIndex(([u]) => u === w) === i);
+  return place(
+    once.filter(([w]) => w < v),
+    once.filter(([w]) => w > v),
+    under,
+  );
+}
 /** `<보기>` 셋 가운데 옳은 것을 고르는 문항의 답과 오답 */
 export function boxed(
   ok: readonly boolean[],
