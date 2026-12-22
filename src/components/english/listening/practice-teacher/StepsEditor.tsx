@@ -504,6 +504,11 @@ function BlockFields({
               ]}
               onChange={(until) => onPatch({ until })}
             />
+            <p className={s.note}>
+              {block.until === "correct"
+                ? "맞힐 때까지 문장을 되풀이해 들려줍니다."
+                : "학생 화면에 «다시 재생»과 «넘기기» 단추가 나옵니다."}
+            </p>
           </Field>
           <Field label="해석">
             <Seg

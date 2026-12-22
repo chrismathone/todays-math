@@ -193,6 +193,7 @@ export function ListeningPracticeApp({
   openHomework?: { homeworkId: string; date: string };
 }) {
   const examKey = openExamKey(owner);
+  const listLabel = homeworkOnly ? "과제 목록으로" : "회차 목록으로";
   // 재생기는 한 벌 — memo 값은 React 가 버릴 수 있어 state 로 쥔다(검토 S12)
   const [own] = useState(() => (injected ? null : createAudioSegmentPlayer()));
   const player = injected ?? own!;
@@ -670,6 +671,7 @@ export function ListeningPracticeApp({
         title={roundEnd.title}
         noRelisten={roundEnd.noRelisten}
         summary={roundEnd.summary}
+        listLabel={listLabel}
         onList={() => setRoundEnd(null)}
       />
     );
@@ -690,6 +692,7 @@ export function ListeningPracticeApp({
         exam={exam.view}
         title={exam.title}
         elapsedMs={exam.elapsedMs}
+        listLabel={listLabel}
         onList={() => {
           setExam(null);
           setReload((n) => n + 1);

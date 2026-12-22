@@ -230,6 +230,7 @@ export function RoundEnd({
   title,
   noRelisten = false,
   summary,
+  listLabel = "회차 목록으로",
   onList,
 }: {
   title: string;
@@ -237,6 +238,8 @@ export function RoundEnd({
   noRelisten?: boolean;
   /** null — 서버 기록을 받는 중 */
   summary: RoundSummary | null;
+  /** 돌아가는 단추의 글 — 과제만 여는 학생 화면은 «과제 목록으로»(회차 목록이 없다) */
+  listLabel?: string;
   onList: () => void;
 }) {
   if (!summary)
@@ -296,7 +299,7 @@ export function RoundEnd({
           className={`${s.btn} ${s.pri} ${s.wide}`}
           onClick={onList}
         >
-          회차 목록으로
+          {listLabel}
         </button>
       </div>
     </main>
