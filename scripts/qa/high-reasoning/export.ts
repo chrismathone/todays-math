@@ -26,6 +26,19 @@ const conceptName = (id: string) => {
   return term ? `${term}(${id})` : id;
 };
 
+/** 해설은 번호 없는 문단 글이다. 저장된 줄 하나를 문단 하나로 그대로 싣는다. */
+function solutionParagraphs(solution: string, where: string) {
+  const lines = solution.split("\n");
+  for (const line of lines)
+    if (
+      !line.trim() ||
+      /[?？]/.test(line) ||
+      /^\s*(?:\(?\d+[.)]|[①-⑳]|[-*]\s|\[?\d+\s*단계|단계\s*\d)/.test(line)
+    )
+      throw Error(`${where} 해설에 빈 문단, 번호나 물음표가 있습니다: ${line}`);
+  return lines.join("\n\n");
+}
+
 const all: object[] = [];
 const pages: string[] = [
   "# 공통수학1 시범 유형 원작",
@@ -46,6 +59,7 @@ for (const family of HIGH_REASONING_STUDY_FAMILIES) {
     const item = family.generate(0, variant);
     const verdict = family.verify(item);
     if (!verdict.valid) throw Error(`${family.id} ${verdict.errors}`);
+    solutionParagraphs(item.solution, `${family.id} ${variant}`);
     return {
       variant,
       branch: branchOf.get(stableStringify(item.parameters))!,
@@ -99,7 +113,7 @@ for (const family of HIGH_REASONING_STUDY_FAMILIES) {
       "",
       "**해설**",
       "",
-      ...item.solution.split("\n").map((line, i) => `${i + 1}. ${line}`),
+      solutionParagraphs(item.solution, `${family.id} ${variant}`),
       "",
       `**채점 기준** 총 ${rubric.totalPoints}점`,
       "",

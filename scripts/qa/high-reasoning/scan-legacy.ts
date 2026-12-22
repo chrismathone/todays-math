@@ -52,7 +52,7 @@ const report = registeredHighTypes()
         note((e as Error).message.split("· ").slice(1).join("· "), p.content);
       }
       for (const [, body] of text.matchAll(
-        /\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/gs,
+        /\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g,
       )) {
         const rows = body.split("\\\\");
         if (rows.length > 2 || rows.some((r) => r.split("&").length > 2))
