@@ -24,7 +24,7 @@ export function LearnTopBar({
   menu,
 }: {
   student: TopBarStudent | null;
-  /** 과목 이름 옆의 학생 메뉴(원장님 2026-12-22 «상단에 학생 메뉴») — 폰에서는 화면 아래 메뉴가 대신한다 */
+  /** 과목 이름 옆의 학생 메뉴(원장님 2026-12-22 «상단에 학생 메뉴») — 폰 · 태블릿에서는 화면 아래 메뉴가 대신한다 */
   menu?: ReactNode;
 }) {
   const chrome = useStudentChrome();

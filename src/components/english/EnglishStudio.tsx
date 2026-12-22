@@ -128,7 +128,7 @@ const HEADERS: Record<
     description: "시험 범위와 자료를 정리하고, 필요한 문제를 준비하세요.",
   },
   "english-maker": {
-    title: "AI 문제 제작",
+    title: "문제 제작",
     description:
       "새 원문부터 문항과 해설까지 만들고, 결과를 확인해 저장하세요.",
   },

@@ -33,8 +33,8 @@ export const WORKSPACE_MENUS = [
   { id: "srs", label: "오늘의 기억 · SRS" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },
   { id: "english-library", label: "문제 보관함", product: "english" },
-  // 2026-12-07 구분선 기준 — 영어만의 메뉴라 금 아래 첫 줄(옆 메뉴 «AI 문제 제작»)
-  { id: "english-maker", label: "문제 만들기", product: "english" },
+  // 2026-12-07 구분선 기준 — 영어만의 메뉴라 금 아래 첫 줄(이름은 옆 메뉴와 같은 «문제 제작» — 원장님 2026-12-22)
+  { id: "english-maker", label: "문제 제작", product: "english" },
   { id: "english-listening", label: "영어듣기", product: "english" },
   { id: "english-bank", label: "자료은행", product: "english" },
 ] as const;
@@ -260,7 +260,7 @@ export function workspaceMenuOptionsOf(
       },
       {
         id: "english-maker",
-        label: "문제 만들기",
+        label: "문제 제작",
         permission: "english-maker",
       },
       {

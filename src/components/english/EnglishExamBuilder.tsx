@@ -133,7 +133,7 @@ export default function EnglishExamBuilder({
           </span>
           {onMake && (
             <button type="button" onClick={onMake}>
-              AI 문제 제작
+              문제 제작
             </button>
           )}
         </div>
