@@ -9,6 +9,7 @@
   gap: 28px;
   font-size: 14px;
   line-height: 1.6;
+  word-break: keep-all;
 }
 .item h3 {
   margin: 0 0 12px;
@@ -67,6 +68,9 @@
   width: auto;
   justify-self: center;
   mix-blend-mode: multiply;
+}
+.numbers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .number {
   color: var(--pt-muted);

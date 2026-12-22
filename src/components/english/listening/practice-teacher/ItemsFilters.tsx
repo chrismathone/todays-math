@@ -214,6 +214,11 @@ export function ItemsFilters({
             ))}
           </select>
         </label>
+        {filters.speed ? (
+          <p className={s.note} role="status">
+            빠르기를 잰 문항만 나옵니다. 실제 기출은 재지 않았습니다.
+          </p>
+        ) : null}
         <label className={s.band}>
           <span>길이</span>
           <select

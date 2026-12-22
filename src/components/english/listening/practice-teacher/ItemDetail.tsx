@@ -15,6 +15,7 @@ import {
   DIFFICULTY_OPTIONS,
   THEME_OPTIONS,
   TYPE_OPTIONS,
+  classificationLines,
   durationOf,
   itemKey,
   lengthText,
@@ -150,9 +151,16 @@ export function ItemDetail({
           </p>
         </div>
       )}
-      <Classification key={key} row={row} source={source} onSaved={onSaved} />
+      {row.editable ? (
+        <Classification key={key} row={row} source={source} onSaved={onSaved} />
+      ) : null}
       <div className={s.meta}>
-        {metadataGroups(row).map((group) => (
+        {[
+          ...(row.editable
+            ? []
+            : [{ title: "분류", lines: classificationLines(row) }]),
+          ...metadataGroups(row),
+        ].map((group) => (
           <section key={group.title}>
             <h4>{group.title}</h4>
             <dl>

@@ -193,7 +193,6 @@ export function ItemsTab({
         : [],
     [setPages.items, fix, openSet],
   );
-  const families = useMemo(() => familyRows(pages.sets), [pages.sets]);
   const shown = view === "items" ? rows : setRows;
   const pickedKeys = useMemo(() => new Set(picks.map(itemKey)), [picks]);
   const pickedIn = useMemo(() => {
@@ -211,6 +210,10 @@ export function ItemsTab({
   const summaryOf = useMemo(
     () => new Map(sets.map((x) => [x.setId, x])),
     [sets],
+  );
+  const families = useMemo(
+    () => familyRows(pages.sets, (id) => summaryOf.get(id)?.kind ?? null),
+    [pages.sets, summaryOf],
   );
   const uses = useMemo(() => {
     const out = new Map<string, string[]>();

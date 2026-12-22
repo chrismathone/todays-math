@@ -132,6 +132,11 @@ export function englishRouteAllowed(
   const listeningMaterial = listening || bank;
   const read = method === "GET" || method === "HEAD";
   if (path === "/api/english/questions") return library && read;
+  // 영어 문항 찾기 · 메타데이터 고치기 — 지문 문항과 듣기 문항을 가르는 것은 라우트다(`english/items/http.ts`)
+  if (path === "/api/english/items")
+    return (library || maker || listening) && read;
+  if (/^\/api\/english\/items\/[^/]+$/.test(path))
+    return (library || maker || listening) && (read || method === "PATCH");
   if (path === "/api/english/questions/scopes") return library && read;
   if (
     path === "/api/english/questions/candidates" ||

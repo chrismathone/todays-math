@@ -21,6 +21,7 @@ import {
   vi,
 } from "vitest";
 import {
+  englishItemPaths,
   englishPickedItemsSchema,
   type EnglishItemQuery,
 } from "@/contracts/englishItem.contract";
@@ -30,6 +31,7 @@ import { createLocalTeacherSource } from "@/components/english/listening/practic
 import type { PickedPrefill } from "@/components/english/listening/practice-teacher/pickedPrefill";
 import {
   PracticeRequestError,
+  createHttpTeacherSource,
   type TeacherPracticeSource,
 } from "@/components/english/listening/practice-teacher/source";
 
@@ -168,13 +170,13 @@ describe("듣기 문항 — 찾기", () => {
   it.each([
     [
       "표가 아직 없으면(503) 지금 되는 길을 말한다",
-      new PracticeRequestError("준비 중", 503),
+      new PracticeRequestError("준비 중", 503, "INTERNAL_ERROR"),
       /아직 쓸 수 없습니다/,
       /«과제 출제»에서 회차로/,
     ],
     [
       "못 읽으면 서버의 글을 보인다",
-      new PracticeRequestError("잠시 뒤 다시 하세요.", 500),
+      new PracticeRequestError("잠시 뒤 다시 하세요.", 500, "INTERNAL_ERROR"),
       /불러오지 못했습니다/,
       /잠시 뒤 다시 하세요/,
     ],
@@ -453,7 +455,11 @@ describe("듣기 문항 — 고른 문항", () => {
       ...local,
       patchItem: async (...args) => {
         if (fail)
-          throw new PracticeRequestError("내 자료만 고칠 수 있습니다.", 403);
+          throw new PracticeRequestError(
+            "내 자료만 고칠 수 있습니다.",
+            403,
+            "FORBIDDEN",
+          );
         return local.patchItem(...args);
       },
     });
@@ -538,6 +544,73 @@ describe("듣기 문항 — 고른 문항", () => {
     expect(
       within(detail()).queryByRole("button", { name: "자료 고치기" }),
     ).toBeNull();
+  });
+});
+
+describe("듣기 문항 — 운영 원천", () => {
+  it("계약의 주소로 묻고 봉투를 벗긴다 · 표가 없으면 503 을 그대로 올린다", async () => {
+    const demo = createLocalTeacherSource();
+    const page = await ask(demo, {});
+    const row = page.items[0]!;
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (url) =>
+        Response.json({ data: String(url).includes("query=") ? page : row }),
+      );
+    const source = createHttpTeacherSource();
+    const query = { skill: "listening", origins: ["ai"] } as const;
+    expect(
+      (await source.items({ ...query, origins: [...query.origins] })).total,
+    ).toBe(page.total);
+    expect(fetch.mock.calls[0]![0]).toBe(
+      englishItemPaths.list({ ...query, origins: [...query.origins] }),
+    );
+    expect((await source.patchItem(row.code, { theme: null })).code).toBe(
+      row.code,
+    );
+    expect(fetch.mock.calls[1]![0]).toBe(englishItemPaths.item(row.code));
+    expect(fetch.mock.calls[1]![1]).toMatchObject({
+      method: "PATCH",
+      body: JSON.stringify({ theme: null }),
+    });
+    fetch.mockImplementation(async () =>
+      Response.json(
+        { error: { code: "INTERNAL_ERROR", message: "준비되지 않았습니다." } },
+        { status: 503 },
+      ),
+    );
+    await expect(source.item(row.code)).rejects.toMatchObject({ status: 503 });
+    fetch.mockRestore();
+  });
+});
+
+describe("듣기 문항 — 운영 자료의 모양", () => {
+  it("모두가 같이 쓰는 문항은 분류를 읽기만 하고, 재지 않은 빠르기는 자리를 비운다", async () => {
+    const { source } = await open();
+    await list();
+    fireEvent.click(screen.getByRole("checkbox", { name: /^실제 기출/ }));
+    const only = await ask(source, { origins: ["national"] });
+    await screen.findByText(countText(only.total));
+    fireEvent.click(
+      within((await lines())[0]!).getByRole("button", { name: /번$/ }),
+    );
+    expect(within(detail()).queryByRole("region", { name: "분류" })).toBeNull();
+    expect(
+      within(detail()).getByRole("heading", { name: "분류" }),
+    ).toBeInTheDocument();
+    expect(detail()).not.toHaveTextContent("분당");
+    expect((await lines())[0]).not.toHaveTextContent("분당");
+
+    // 빠르기로 거르면 실제 기출이 빠지는 까닭을 말한다
+    expect(screen.queryByText(/빠르기를 잰 문항만/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "더 보기" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "빠르기" }), {
+      target: { value: "slow" },
+    });
+    expect(screen.getByText(/빠르기를 잰 문항만/)).toBeInTheDocument();
+    await screen.findByRole("heading", {
+      name: "조건에 맞는 문항이 없습니다.",
+    });
   });
 });
 

@@ -83,7 +83,7 @@ export type ItemView = "items" | "sets";
 export type ItemSort = NonNullable<EnglishItemQuery["sort"]>;
 export const SORT_OPTIONS: readonly (readonly [ItemSort, string])[] = [
   ["recent", "최근 것부터"],
-  ["source", "학년 · 회차 차례"],
+  ["source", "최근 회차부터"],
   ["difficulty", "쉬운 것부터"],
   ["least_used", "덜 낸 것부터"],
 ];
@@ -260,12 +260,19 @@ export interface FamilyRow {
   }[];
   sets: EnglishItemSetRow[];
 }
-/** 같은 `family` 를 한 줄로 — 줄의 차례는 처음 나온 차례(서버의 차례)다 */
-export function familyRows(sets: readonly EnglishItemSetRow[]): FamilyRow[] {
+/**
+ * 같은 `family` 를 한 줄로 — 줄의 차례는 처음 나온 차례(서버의 차례)다.
+ * `kindOf` 는 회차 안의 자리를 확실히 아는 쪽(연습 세트 목록) — 교사가 한 문항의 난이도를 고치면 묶음의 난이도가 비어, 그것만 보면
+ * 변형 칸이 제자리를 잃는다.
+ */
+export function familyRows(
+  sets: readonly EnglishItemSetRow[],
+  kindOf: (setId: string) => ListeningPracticeSetKind | null = () => null,
+): FamilyRow[] {
   const rows: FamilyRow[] = [];
   const byFamily = new Map<string, FamilyRow>();
   for (const set of sets) {
-    const kind = set.family ? setKind(set) : null;
+    const kind = set.family ? (kindOf(set.setId) ?? setKind(set)) : null;
     if (!set.family || !kind) {
       rows.push({
         key: set.setId,
@@ -416,6 +423,20 @@ const percent = (v: number) => `${Math.round(v * 100)}%`;
 const place = (at: number) =>
   `${at < 0.34 ? "앞쪽" : at < 0.67 ? "가운데" : "뒤쪽"}(${percent(at)})`;
 
+/** 고칠 수 없는 문항의 분류 — 읽기만 */
+export const classificationLines = (row: EnglishItemRow): [string, string][] =>
+  (
+    [
+      [
+        "난이도",
+        row.difficulty && ENGLISH_ITEM_DIFFICULTY_LABELS[row.difficulty],
+      ],
+      ["유형", TYPE_OPTIONS.find(([type]) => type === row.type)?.[1]],
+      ["소재", row.theme && ENGLISH_ITEM_THEMES[row.theme]],
+      ["주제어", row.metadata.keywords.join(" · ")],
+    ] as [string, string | null | undefined][]
+  ).filter((line): line is [string, string] => !!line[1]);
+
 export interface MetadataGroup {
   title: string;
   lines: [label: string, value: string][];
@@ -468,9 +489,12 @@ export function metadataGroups(row: EnglishItemRow): MetadataGroup[] {
           [
             "말하는 사람",
             [
-              `${script.speakers}명`,
+              // 화자 표지가 없는 대본은 몇 명인지 적지 않는다
+              ...(script.speakers === null ? [] : [`${script.speakers}명`]),
               ...(script.voices ? [VOICES[script.voices]] : []),
-              ...(script.turns > 1 ? [`주고받은 말 ${script.turns}번`] : []),
+              ...(script.speakers !== null && script.turns > 1
+                ? [`주고받은 말 ${script.turns}번`]
+                : []),
             ].join(" · "),
           ],
           ["길이", `${script.words}낱말 · ${script.sentences}문장`],

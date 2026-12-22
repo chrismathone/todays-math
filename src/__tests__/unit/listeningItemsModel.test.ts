@@ -170,6 +170,24 @@ describe("묶음 — 회차 하나가 한 줄", () => {
       "d",
     ]);
   });
+
+  it("한 문항의 난이도를 고쳐 묶음의 난이도가 비어도, 연습 세트 목록이 아는 자리에 둔다", () => {
+    const mixed = { ...cells[1]!, difficulty: null };
+    const rows = familyRows([cells[0]!, mixed], (id) =>
+      id === "b" ? "low" : null,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.cells.map((c) => c.set?.setId ?? null)).toEqual([
+      "a",
+      "b",
+      null,
+      null,
+    ]);
+    // 어디에도 자리를 모르면 버리지 않고 제 줄로
+    expect(
+      familyRows([cells[0]!, mixed]).flatMap((r) => r.sets.map((x) => x.setId)),
+    ).toEqual(["a", "b"]);
+  });
 });
 
 describe("담기", () => {
@@ -238,6 +256,15 @@ describe("메타데이터 줄", () => {
     ]);
     const text = JSON.stringify(full);
     expect(text).not.toMatch(/null|undefined|—|NaN/);
+    // 화자 표지가 없는 대본 — 몇 명인지 적지 않는다(«1명»이라고 하지 않는다)
+    const unknown = metadataGroups({
+      ...r,
+      metadata: {
+        ...m,
+        script: { ...m.script, speakers: null, voices: null, turns: 9 },
+      },
+    });
+    expect(JSON.stringify(unknown)).not.toMatch(/말하는 사람|\d명|주고받은/);
     const bare = metadataGroups({
       ...r,
       metadata: {

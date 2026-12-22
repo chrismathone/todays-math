@@ -7,6 +7,7 @@
  *    `total` 은 보기에 따라 문항 수 또는 묶음 수 · 같은 회차의 묶음 넷은 이어서 나온다.
  */
 import {
+  ENGLISH_ITEM_THEMES,
   englishItemQuerySchema,
   type EnglishItemOrigin,
   type EnglishItemPage,
@@ -16,6 +17,7 @@ import {
   type EnglishItemSetRow,
   type EnglishListeningMetadata,
 } from "@/contracts/englishItem.contract";
+import { ENGLISH_GRADES } from "@/contracts/english.contract";
 import {
   LISTENING_PRACTICE_GRADE_LABELS,
   LISTENING_PRACTICE_GRADES,
@@ -226,8 +228,10 @@ function metadataOf({
     provenance: { theme: "ai", difficulty: "generated" },
     audio: {
       durationMs: voiced ? durationMs : null,
-      wordsPerMinute: voiced ? speed : null,
-      pauseMs: voiced && body ? lines.length * 400 : null,
+      // 실제 기출은 말하는 시간을 재지 않는다(운영과 같이)
+      wordsPerMinute: voiced && origin !== "national" ? speed : null,
+      pauseMs:
+        voiced && body && origin !== "national" ? lines.length * 400 : null,
       voice: voiced ? (origin === "national" ? "recorded" : "synthetic") : null,
       voiceVendor: null,
       accent: voiced ? "us" : null,
@@ -238,8 +242,9 @@ function metadataOf({
       register: "casual",
       situation: body ? `${TOPICS[theme][0]} 이야기` : null,
       relationship: pick(["친구", "가족", "선생님과 학생"], hash(item.itemId)),
-      speakers: 2,
-      voices: "mixed",
+      // 글을 모르는 세트는 화자도 모른다
+      speakers: body ? 2 : null,
+      voices: body ? "mixed" : null,
       turns: item.sentences,
       words,
       sentences: item.sentences,
@@ -375,6 +380,8 @@ export function createDemoItems(
         number: item.number,
         prompt,
         mine: info.mine,
+        // 연습 세트는 모든 지점이 같이 써 서비스 관리자만 고친다
+        editable: info.store === "listening_set",
         assignable: info.voiced,
         blockedReason,
         use: {
@@ -437,12 +444,16 @@ export function createDemoItems(
     });
 
   const setOf = new Map(sets.map((s) => [s.setId, s]));
-  /** 학년 · 회차 · 난이도 차례 — 같은 회차의 넷이 이어진다 */
+  /** 최근 회차 · 학년 · 난이도 차례 — 같은 회차의 넷이 이어진다. 회차가 없는 자료는 뒤 */
   const KIND_ORDER = { low: 1, mid: 2, high: 3 } as const;
+  const roundOf = new Map(
+    catalog.map((set) => [set.setId, set.year * 1000 + set.round * 10]),
+  );
+  const GRADES: readonly string[] = ENGLISH_GRADES;
   const sourceOrder = [...sets].sort(
     (a, b) =>
-      a.grade.localeCompare(b.grade) ||
-      Number(a.family === null) - Number(b.family === null) ||
+      (roundOf.get(b.setId) ?? 0) - (roundOf.get(a.setId) ?? 0) ||
+      GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) ||
       (a.family ?? a.title).localeCompare(b.family ?? b.title) ||
       (a.difficulty ? KIND_ORDER[a.difficulty] : 0) -
         (b.difficulty ? KIND_ORDER[b.difficulty] : 0) ||
@@ -455,7 +466,7 @@ export function createDemoItems(
       !list?.length || (value !== null && list.includes(value));
     const between = (range: [number, number] | undefined, v: number | null) =>
       !range || (v !== null && v >= range[0] && v <= range[1]);
-    const q = query.q?.toLowerCase();
+    const words = (query.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     const checks: Record<string, (r: EnglishItemRow, m: Listening) => boolean> =
       {
         origins: (r) => inside(query.origins, r.origin),
@@ -476,11 +487,21 @@ export function createDemoItems(
             r.assignable === query.assignable) &&
           (!query.unused || r.use.assignments === 0) &&
           (!query.setId || r.ref.setId === query.setId) &&
-          (!q ||
-            [r.prompt, r.setTitle, r.code, ...m.topics, ...m.keywords]
+          // 띄어 쓴 낱말은 모두 들어 있어야 한다
+          words.every((word) =>
+            [
+              r.code,
+              r.setTitle,
+              r.prompt,
+              r.theme ? ENGLISH_ITEM_THEMES[r.theme] : "",
+              ...m.topics,
+              ...m.keywords,
+              ...m.script.vocabulary.hardWords,
+            ]
               .join("\n")
               .toLowerCase()
-              .includes(q)),
+              .includes(word),
+          ),
       };
     return (row: EnglishItemRow, except?: string) => {
       if (row.metadata.skill !== query.skill) return false;
