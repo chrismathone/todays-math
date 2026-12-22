@@ -1,0 +1,32 @@
+/**
+ * 운영 학생 화면(`/learn/english-listening/practice`)은 수정안 화면을 띄운다(원장님 2026-12-22 «수정안으로 바꾸기»).
+ * 시연 표(«수정안» 머리표)는 달지 않는다 · 원천은 학생 API(운영 원천)다.
+ */
+import { render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+const seen: Record<string, unknown>[] = [];
+vi.mock(
+  "@/components/learn/english-listening/practice/ListeningPracticeApp",
+  () => ({
+    ListeningPracticeApp: (props: Record<string, unknown>) => {
+      seen.push(props);
+      return null;
+    },
+  }),
+);
+
+import { ListeningPracticePage } from "@/components/learn/english-listening/practice/ListeningPracticePage";
+
+describe("운영 학생 화면", () => {
+  it("수정안으로 띄운다 · 시연 표 없음 · 학생 번호를 넘긴다", () => {
+    render(<ListeningPracticePage owner="student-1" />);
+    const props = seen.at(-1)!;
+    expect(props.revised).toBe(true);
+    expect(props.revisedLabel).toBeUndefined();
+    expect(props.owner).toBe("student-1");
+    expect(typeof (props.source as { startRun?: unknown }).startRun).toBe(
+      "function",
+    );
+  });
+});

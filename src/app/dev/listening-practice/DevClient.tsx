@@ -274,6 +274,7 @@ export function ListeningPracticeDevClient({
             originNote={originNote}
             devOpen={view.open ?? undefined}
             revised={view.revised}
+            revisedLabel={view.revised}
             onPosition={onPosition}
           />
         </StudentAppShell>

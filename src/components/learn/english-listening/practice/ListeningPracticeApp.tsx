@@ -209,6 +209,7 @@ export function ListeningPracticeApp({
   onPosition,
   owner,
   revised: revisedApp = false,
+  revisedLabel = false,
   clock = realClock,
 }: {
   source: PracticeSource;
@@ -232,10 +233,13 @@ export function ListeningPracticeApp({
    */
   owner?: string;
   /**
-   * 시연 화면 전용 — 수정안(원장님 2026-12-14)을 학생처럼 처음부터. 이 화면에서 여는 혼자 연습 · 실전의 틀린 문항 연습이
-   * 모두 수정안 판(듣는 동안 문제 · 틀리면 곧장 받아쓰기 · 해석 · 기본형만)이다.
+   * 수정안(원장님 2026-12-14) — 이 화면에서 여는 혼자 연습 · 숙제 · 실전의 틀린 문항 연습이 모두 수정안 판(듣는 동안 문제 ·
+   * 틀리면 곧장 받아쓰기 · 해석 · 기본형만)이다. 운영 학생 화면 · 교사의 «학생 화면»은 늘 켠다(원장님 2026-12-22 «수정안으로
+   * 바꾸기» — 판의 흐름은 서버가 정하고 화면은 형 고르기를 숨긴다) · 시연은 «수정안» 줄에서만.
    */
   revised?: boolean;
+  /** 시연 화면 전용 — 수정안 판의 머리에 «수정안» 표를 단다(시연은 옛 흐름과 나란히 보인다) */
+  revisedLabel?: boolean;
 }) {
   const examKey = openExamKey(owner);
   // 재생기는 한 벌 — memo 값은 React 가 버릴 수 있어 state 로 쥔다(검토 S12)
@@ -315,6 +319,10 @@ export function ListeningPracticeApp({
             title: `${roundTitle(set.year, set.round)} · ${gradeLabel(set.grade)} · ${KIND_LONG[set.kind]}`,
             form: revised || revisedApp ? "basic" : form,
             ...(revised || revisedApp ? { revised: true } : {}),
+            // 시연의 «단계 바로 가기»가 연 수정안 판도 시연 표
+            ...(revised || (revisedApp && revisedLabel)
+              ? { revisedLabel: true }
+              : {}),
             items: ordered.map((i) => ({
               setId: set.setId,
               itemId: i.itemId,
@@ -329,7 +337,7 @@ export function ListeningPracticeApp({
         setError(practiceErrorLine(reason));
       }
     },
-    [player, source, onPosition, revisedApp],
+    [player, source, onPosition, revisedApp, revisedLabel],
   );
 
   useEffect(() => {
@@ -437,6 +445,7 @@ export function ListeningPracticeApp({
         homeworkId: portion.homework.homeworkId,
         homeworkDate: portion.date,
         ...(revisedApp ? { revised: true } : {}),
+        ...(revisedApp && revisedLabel ? { revisedLabel: true } : {}),
         items: items.map((i) => ({
           setId: i.setId,
           itemId: i.itemId,
@@ -507,6 +516,7 @@ export function ListeningPracticeApp({
         form: remembered(FORM_KEY, ["basic", "advanced"] as const) ?? "basic",
         fromExamId: view.examId,
         ...(revisedApp ? { revised: true } : {}),
+        ...(revisedApp && revisedLabel ? { revisedLabel: true } : {}),
         items: wrong.map((w) => ({
           setId: view.setId,
           itemId: w.itemId,

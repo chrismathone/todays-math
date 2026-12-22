@@ -21,6 +21,9 @@
  * 🔴 «한 번에 맞힘»은 그 학생 · 그 문항을 처음 푼 판(혼자 연습 · 실전 · 숙제)의 첫 답 하나(`firstTryOf`) — 검사표 ·
  *    학생 리포트 · 회차 리포트 · 학생 회차 기록이 모두 이 셈을 쓴다(원장님 2026-12-11).
  * 🔴 받아쓰기 형은 판을 열 때 정해진다 — 숙제는 교사의 형, 혼자 연습은 학생이 회차를 시작할 때 고른 형(없으면 400).
+ * 🔴 학생의 새 판은 수정안이다(원장님 2026-12-22 «수정안으로 바꾸기» · `PracticeStudentFlow`) — 혼자 연습 · 숙제 · 실전의 틀린
+ *    문항 연습 모두. 그래서 받아쓰기는 기본형만이고 교사의 형 · 다시 듣기 넘어가기는 새 판에 쓰이지 않는다. 이미 적힌 판은 적힌
+ *    정책 그대로다(옮기지 않는다 — 열린 옛 판을 이어 열면 옛 흐름).
  */
 import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
@@ -203,6 +206,14 @@ export function homeworkRequestDigest(input: {
   );
 }
 
+/**
+ * 학생의 새 판을 어느 흐름으로 여나(원장님 2026-12-22 «수정안으로 바꾸기»). 운영은 `revised` — 새로 여는 판(혼자 연습 · 숙제 ·
+ * 실전의 틀린 문항 연습)이 모두 수정안(`ItemFlowPolicy.revised` — 듣는 동안 문제 · 맞히면 끝 · 틀리면 곧장 받아쓰기 · 해석을
+ * 처음부터 · 기본형만)이다. 화면이 보내는 값으로 정하지 않는다(요청 계약에 칸이 없다). `original` 은 옛 흐름(다시 듣기 · 다시
+ * 풀기)으로 판을 연다 — 지우지 않고 남긴 옛 흐름을 시험이 짓는 데 쓴다.
+ */
+export type PracticeStudentFlow = "revised" | "original";
+
 /** 학생 세션 그대로 — 서비스는 그 안의 studentId 만 믿는다 */
 export type PracticeStudentSession = StudentSession;
 export interface PracticeAccess {
@@ -382,10 +393,26 @@ export function createPracticeService(deps: {
   catalog: PracticeCatalog;
   now?: () => Date;
   newId?: () => string;
+  /** 학생의 새 판의 흐름 — 없으면 수정안(운영) */
+  flow?: PracticeStudentFlow;
 }) {
   const { db, access, catalog } = deps;
   const now = () => (deps.now ?? (() => new Date()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
+  const revised = (deps.flow ?? "revised") === "revised";
+  /** 새 판의 정책 — 수정안이면 받아쓰기는 기본형만(`startItem` 도 같이 맞춘다) */
+  const studentPolicy = (policy: ItemFlowPolicy): ItemFlowPolicy =>
+    revised ? { ...policy, revised: true, dictationForm: "basic" } : policy;
+  /**
+   * 오늘 몫에 싣는 숙제 설정 — 학생이 실제로 하는 것. 수정안은 맞히면 끝이라 받아쓰기 «전부»가 «틀린 문항만»과 같다.
+   * 형은 기본형만. 교사 화면 · 숙제 표의 설정은 그대로다.
+   */
+  const shownPolicy = (policy: ItemFlowPolicy): ItemFlowPolicy => {
+    const own = studentPolicy(policy);
+    return revised && own.dictationScope === "all"
+      ? { ...own, dictationScope: "wrongOnly" }
+      : own;
+  };
 
   /**
    * 세트 · 문항 — `version` 을 주면 그 판(기록이 가리키는 판), 안 주면 지금 판(판 · 실전을 열 때). 돌려주는 `version` 을
@@ -666,7 +693,7 @@ export function createPracticeService(deps: {
         if (!items.length && !late.length) continue;
         out.push({
           homeworkId: hw.id,
-          policy: policyOf(hw.settings),
+          policy: shownPolicy(policyOf(hw.settings)),
           items,
           late,
         });
@@ -781,7 +808,7 @@ export function createPracticeService(deps: {
               audioMs: item.audio.endMs - item.audio.startMs,
               sentenceMs: item.sentences.map((x) => x.endMs - x.startMs),
             },
-            policy,
+            studentPolicy(policy),
             at,
             carried,
           ),

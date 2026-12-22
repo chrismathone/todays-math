@@ -108,6 +108,8 @@ const service = createPracticeService({
   catalog: memoryPracticeCatalog([SET]),
   now: () => new Date(clock),
   newId: () => uuid(ids++),
+  // 옛 흐름(다시 듣기 · 다시 풀기)의 판 — 운영의 새 학생 판은 수정안이다(원장님 2026-12-22 · `listeningPracticeStudentRevised.test.ts`)
+  flow: "original",
 });
 
 const settings = (over: Record<string, unknown> = {}) => ({
