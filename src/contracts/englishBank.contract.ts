@@ -154,7 +154,8 @@ export const englishPassageDetailSchema = englishPassageSummarySchema.extend({
 export type EnglishPassageDetail = z.infer<typeof englishPassageDetailSchema>;
 export const englishBankMakerSeedSchema = z.strictObject({
   requestId: uuidSchema,
-  examId: uuidSchema,
+  /** 대상 시험 — 시험 없이 원문만 넘길 수 있다(시험은 저장할 때 고른다) */
+  examId: uuidSchema.optional(),
   path: englishBankPathSchema,
   passageRef: englishPassageRefSchema,
   title,
@@ -162,7 +163,7 @@ export const englishBankMakerSeedSchema = z.strictObject({
 });
 export type EnglishBankMakerSeed = z.infer<typeof englishBankMakerSeedSchema>;
 export const englishPassagePrepareSchema = z.strictObject({
-  examId: uuidSchema,
+  examId: uuidSchema.optional(),
   path: englishBankPathSchema,
   textRevision: revision,
 });
