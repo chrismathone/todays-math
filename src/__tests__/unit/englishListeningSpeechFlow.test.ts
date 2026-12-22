@@ -8,7 +8,10 @@ import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { englishListeningDocumentSchema } from "@/contracts/englishListening.contract";
+import {
+  englishListeningDocumentSchema,
+  type ListeningSpeechPace,
+} from "@/contracts/englishListening.contract";
 import {
   LISTENING_AI_BASIS,
   LISTENING_AI_RIGHTS,
@@ -173,7 +176,15 @@ const edit = (set: ListeningSetDetail) => ({
 /** 화면이 할 일 그대로 — 자료 만들기 → 권리 확인 → 초안의 문항들을 묶음으로 저장 */
 async function savedSet(
   tags = ["picnic"],
-  { reviewed = true, announce = false } = {},
+  {
+    reviewed = true,
+    announce = false,
+    pace,
+  }: {
+    reviewed?: boolean;
+    announce?: boolean;
+    pace?: ListeningSpeechPace;
+  } = {},
 ) {
   let set = await runtime.createSet(owner, {
     title: "AI 듣기",
@@ -194,6 +205,7 @@ async function savedSet(
         level: "고1",
         model: "시험 모델",
         announce,
+        pace,
       }),
     ),
   });
@@ -201,7 +213,12 @@ async function savedSet(
 const speak = (
   set: ListeningSetDetail,
   vendor: ListeningVoiceVendor,
-  { actor = owner, at = 0, signal = new AbortController().signal } = {},
+  {
+    actor = owner,
+    at = 0,
+    signal = new AbortController().signal,
+    difficulty = "mid" as ListeningSpeechPace["difficulty"],
+  } = {},
 ) =>
   createGroupSpeech(
     { runtime, media, vendor, retryDelayMs: 0 },
@@ -211,7 +228,7 @@ const speak = (
       groupId: set.document.groups[at].id,
       expectedRevision: set.revision,
       grade: "고1",
-      difficulty: "mid",
+      difficulty,
     },
     signal,
   );
@@ -337,6 +354,48 @@ describe("AI 듣기 음성", () => {
           cut(before, oldLines[i].time!),
         ),
       ).toBe(true);
+  });
+
+  it("음성을 만든 빠르기를 묶음에 적어, 다시 열어도 고친 문장만 산다", async () => {
+    const set = await savedSet(["picnic"], {
+      pace: { grade: "고1", difficulty: "high" },
+    });
+    // 음성을 만들기 전에는 만들 때 고른 난이도가 남는다
+    expect(set.document.groups[0].transcript.speechPace).toEqual({
+      grade: "고1",
+      difficulty: "high",
+    });
+    // 실제로 만든 빠르기가 이긴다
+    const made = await speak(set, fakeVoice(), { difficulty: "low" });
+    const pace = { grade: "고1", difficulty: "low" };
+    expect(made.group.transcript.speechPace).toEqual(pace);
+
+    const change = edit(await read(set.id));
+    const { transcript } = change.groups[0];
+    transcript.lines = transcript.lines!.map((one, i) =>
+      i === 1 ? { ...one, text: "Almost, but I still need two hats." } : one,
+    );
+    // 옛 화면이 칸을 빼고 보내거나 다른 값을 적어도 음원이 그대로면 서버의 값을 지킨다
+    delete transcript.speechPace;
+    let edited = await runtime.updateSet(owner, set.id, change);
+    expect(edited.document.groups[0].transcript.speechPace).toEqual(pace);
+    const other = edit(edited);
+    other.groups[0].transcript.speechPace = {
+      grade: "고1",
+      difficulty: "high",
+    };
+    edited = await runtime.updateSet(owner, set.id, other);
+    const saved = edited.document.groups[0].transcript.speechPace!;
+    expect(saved).toEqual(pace);
+    const vendor = fakeVoice();
+    expect(await speak(edited, vendor, saved)).toMatchObject({
+      boughtLines: 1,
+      reusedLines: 4,
+    });
+    // 이 칸이 없던 때의 증상 — «중»으로 다시 만들면 전부 산다
+    expect(
+      await speak(await read(set.id), fakeVoice(), { difficulty: "mid" }),
+    ).toMatchObject({ boughtLines: 5, reusedLines: 0 });
   });
 
   it("차례를 바꾸거나 지운 것은 사지 않고 다시 잇는다. 되돌리면 앞 음원을 그대로 쓴다", async () => {
@@ -540,6 +599,19 @@ describe("문장이 있는 묶음의 저장", () => {
     expect(failure).toBeInstanceOf(ListeningRuntimeError);
     expect((failure as Error).message).toContain("문장별로");
   });
+  it("문장 나눔을 풀면 빠르기도 지운다", async () => {
+    const set = await savedSet(["picnic"], {
+      pace: { grade: "고1", difficulty: "high" },
+    });
+    const change = edit(set);
+    delete change.groups[0].transcript.lines;
+    delete change.groups[0].questions[0].evidenceLineIds;
+    const saved = await runtime.updateSet(owner, set.id, change);
+    expect(saved.document.groups[0].transcript).not.toHaveProperty(
+      "speechPace",
+    );
+  });
+
   it("문장이 없는 직접 쓴 묶음은 지금과 같다", async () => {
     const set = await savedSet();
     const plain = edit(set);
@@ -589,6 +661,10 @@ describe("시험지로 묶을 때의 문장", () => {
       );
     expect(at(group)).toEqual(at(source));
     expect(at(group)).toEqual([2, 3]);
+    expect(group.transcript.speechPace).toEqual({
+      grade: "고1",
+      difficulty: "mid",
+    });
 
     const reviewed = await runtime.reviewSet(owner, made.id, {
       expectedRevision: made.revision,
@@ -633,6 +709,7 @@ describe("시험지로 묶을 때의 문장", () => {
     const [group] = made.document.groups;
     expect(group.audio!.durationMs).toBeLessThan(source.audio!.durationMs);
     expect(group.transcript).not.toHaveProperty("lines");
+    expect(group.transcript).not.toHaveProperty("speechPace");
     expect(group.questions[0]).not.toHaveProperty("evidenceLineIds");
   });
 });

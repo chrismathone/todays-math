@@ -818,7 +818,8 @@ export async function composeListeningSet(
           : null,
       };
     });
-    const { lines, linesStale, ...transcript } = item.group.transcript;
+    const { lines, linesStale, speechPace, ...transcript } =
+      item.group.transcript;
     document.groups.push({
       ...item.group,
       id: randomUUID(),
@@ -834,6 +835,7 @@ export async function composeListeningSet(
                 id: lineIds.get(line.id)!,
               })),
               ...(linesStale ? { linesStale } : {}),
+              ...(speechPace ? { speechPace } : {}),
             }
           : {}),
       },

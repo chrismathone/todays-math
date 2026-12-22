@@ -11,13 +11,15 @@
  *     고칠 때는 `transcript.lines` 만 바꾸고 `audio` 는 받은 그대로 보낸다. 대본 글과 «음성이 옛것인가»(`linesStale`)는 서버가 매긴다.
  *  ⑶ POST /api/english/listening/generate/speech — 저장된 묶음 하나의 음성. 서버가 저장된 문장을 읽어 합성하고, 음원을
  *     자료에 매달고, 문장 시각 · 근거 시각까지 써넣은 묶음을 돌려준다. 글 · 목소리 · 빠르기가 그대로인 문장은 앞 음원에서
- *     잘라 쓰고 고친 문장만 산다.
+ *     잘라 쓰고 고친 문장만 산다. 만든 빠르기는 `transcript.speechPace` 에 남는다 — 저장본을 다시 열면 그 값을 보낸다.
  *
  * 권한: `english-listening` 과 `english-maker`(문제 제작) 둘 다. 한 사람이 동시에 둘까지(⑴ · ⑶ 따로 센다).
  */
 import { z } from "zod";
 import { englishGradeSchema } from "./english.contract";
 import {
+  LISTENING_DIFFICULTIES,
+  listeningDifficultySchema,
   listeningSpeakerSchema,
   type ListeningSpeaker,
 } from "./englishListening.contract";
@@ -26,11 +28,9 @@ import { listeningQuestionTypeSchema } from "./englishListeningMetadata.contract
 import type { EnglishV2Rights } from "./englishV2.contract";
 
 export { LISTENING_SPEAKERS } from "./englishListening.contract";
+export { LISTENING_DIFFICULTIES, listeningDifficultySchema };
 export { listeningSpeakerSchema, type ListeningSpeaker };
 
-/** 난이도 — 연습 세트의 변형본과 같은 이름(하 · 중 · 상). */
-export const LISTENING_DIFFICULTIES = ["low", "mid", "high"] as const;
-export const listeningDifficultySchema = z.enum(LISTENING_DIFFICULTIES);
 export type ListeningDifficulty = z.infer<typeof listeningDifficultySchema>;
 export const LISTENING_DIFFICULTY_LABELS = {
   low: "하",
