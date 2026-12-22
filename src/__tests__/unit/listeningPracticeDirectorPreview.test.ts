@@ -276,6 +276,41 @@ describe("운영 원장용 듣기평가 연습", () => {
     expect(body.set.items[0].stemKo).toBe(currentStem);
   });
 
+  /**
+   * 듣기 시연 계정(`LISTENING_DEMO_VIEWER_IDS` · 원장님 2026-12-14 · 12-22). 화면 안의 문만 열고 프록시의 이 갈래를
+   * 안 열어, 운영에서 학생 화면 · preview 길이 본문 없는 404 였다(교사 화면도 세트를 이 길로 읽는다).
+   */
+  it("듣기 시연 계정은 프록시 · 페이지 · 매체를 같이 지나고, 목록의 검수 계정 · 승인 대기는 404", async () => {
+    const demo = { user: { ...teacher.user, id: uuid(4), menus: [] } };
+    vi.stubEnv("LISTENING_DEMO_VIEWER_IDS", `${uuid(9)}, ${uuid(4)}`);
+    session.mockReturnValue(demo);
+    const urlsToRead = [
+      urls.set(current.set.setId),
+      urls.image(current.set.setId, current.set.items[0]!.stemImage!.key),
+    ];
+    expect((await proxyRequest(LISTENING_PRACTICE_DEV_PATH)).status).toBe(200);
+    expect(
+      (await pageRequest()).props.storedSets.map(
+        (set: PracticeDevSetSummary) => set.kind,
+      ),
+    ).toEqual(["low"]);
+    for (const url of urlsToRead) {
+      expect((await proxyRequest(url)).status).toBe(200);
+      expect((await mediaRequest(url)).status).toBe(200);
+    }
+    for (const who of [
+      { user: { ...demo.user, role: "reviewer" } },
+      { user: { ...demo.user, approvalStatus: "pending" } },
+      { user: { ...demo.user, id: uuid(5) } },
+    ]) {
+      session.mockReturnValue(who);
+      expect((await proxyRequest(LISTENING_PRACTICE_DEV_PATH)).status).toBe(
+        404,
+      );
+      expect((await proxyRequest(urlsToRead[0]!)).status).toBe(404);
+    }
+  });
+
   it("원본 스위치가 목록 · 직접 접근 · 매체에 함께 적용된다", async () => {
     const { set, media } = original;
     for (const url of [

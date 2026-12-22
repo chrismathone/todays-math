@@ -25,6 +25,7 @@ import { routeAccessFor } from "@/lib/routeAccess";
 import { isTextbookEditorialRead } from "@/lib/textbook/render/editorialAssets";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { canUseDevLauncher } from "@/lib/devLauncher/access";
+import { isListeningDemoViewer } from "@/lib/listeningDemoViewer";
 import {
   LISTENING_PRACTICE_DEV_PATH,
   PRACTICE_DIRECTOR_PREVIEW_BASE,
@@ -169,15 +170,21 @@ export const proxy = auth(async (req) => {
    */
   if (isLabRead(req.method, pathname)) return NextResponse.next();
   // 원장 시연은 페이지와 매체를 같은 조건으로 숨긴다. 일반 역할 리다이렉트나 요청 기록을 거치지 않는다.
+  // 듣기 시연 계정(`LISTENING_DEMO_VIEWER_IDS` · 검수 · 승인 전 제외)도 들인다 — 화면 · 길 안의 문
+  // (`devPageVisible` 의 `listeningDemo`)과 같은 사람. 이 갈래가 빠져 12-22 까지 학생 화면이 빈 404 였다.
   if (
     process.env.NODE_ENV === "production" &&
     (req.method === "GET" || req.method === "HEAD") &&
     (pathname === LISTENING_PRACTICE_DEV_PATH ||
       pathname.startsWith(`${PRACTICE_DIRECTOR_PREVIEW_BASE}/`))
   ) {
+    const user = req.auth?.user;
     if (
-      req.auth?.user?.id &&
-      canUseDevLauncher(req.auth.user) &&
+      user?.id &&
+      (canUseDevLauncher(user) ||
+        (user.role !== "reviewer" &&
+          user.approvalStatus === "approved" &&
+          isListeningDemoViewer(user.id))) &&
       listeningPracticeEnabled() &&
       listeningServiceEnabled()
     )
