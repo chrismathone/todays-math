@@ -395,6 +395,15 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
       // 정상: 옛 판 두 행이 새 판으로 · 재집계 수 = 옛 수 · singleton 판이 새 판
       const ready = await counter();
       expect(ready.invalid).toBe(previous.invalid);
+      // 판 칸 하나만 바뀐다 — 문항의 나머지 칸(글 · 답 · 풀이 · 그림 · 난이도 · 형식 · 지문 · 시각)은 글자까지 같다
+      const otherColumns = async () =>
+        (
+          await local.query<{ row: string }>(
+            "SELECT (to_jsonb(p) - 'actual_format_version')::text AS row FROM problem p ORDER BY id",
+          )
+        ).rows;
+      const untouched = await otherColumns();
+      expect(untouched.length).toBeGreaterThanOrEqual(3);
       await local.exec("BEGIN");
       for (const statement of transition.statements)
         await local.exec(statement);
@@ -410,6 +419,7 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
         (await versions()).filter((v) => v === FORMAT_TRANSITION_TO),
       ).toHaveLength(2);
       expect((await versions()).filter((v) => v === null)).toHaveLength(1);
+      expect(await otherColumns()).toEqual(untouched);
       expect(
         await transitionStatus(localClient, transition.checksum, checksum),
       ).toBe("applied");
@@ -423,6 +433,73 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
         })(),
       ).rejects.toThrow("BANK_FORMAT_TRANSITION_FROM_MISMATCH");
       await local.exec("ROLLBACK");
+    } finally {
+      await local.close();
+    }
+  }, 120_000);
+
+  it("restamps under the triggers and CHECKs that shipped after the previous transition", async () => {
+    // 운영과 같은 차례: 앞 마이그레이션이 다 선 표(단원 집계 표지 · 그림 · 수식 CHECK 포함) 위에서 옮긴다
+    const local = await openTextbookDb({
+      until: "20261222120000_bank_scope_counts",
+    });
+    const localClient = {
+      $queryRaw: async (
+        query: Prisma.Sql | TemplateStringsArray,
+        ...values: unknown[]
+      ) => {
+        const sql = Array.isArray(query)
+          ? Prisma.sql(query as TemplateStringsArray, ...values)
+          : (query as Prisma.Sql);
+        return (await local.query(sql.text, sql.values)).rows;
+      },
+    } as unknown as SqlClient;
+    try {
+      await local.exec(
+        readFileSync(
+          "supabase/migrations/20261018063016_question_group_identity.sql",
+          "utf8",
+        ),
+      );
+      const w = await seedWorld(local);
+      const stamped = (await insertProblem(local, w.unitId)).id;
+      const unstamped = (await insertProblem(local, w.unitId)).id;
+      const row = (await readPage(localClient, null, 500, true)).find(
+        (r) => r.id === stamped,
+      )!;
+      const fact = classifyFact(row, FORMAT_TRANSITION_FROM);
+      await local.query(
+        "UPDATE problem SET actual_format=$2,actual_format_version=$3,actual_format_digest=$4 WHERE id=$1",
+        [
+          stamped,
+          fact.actualFormat,
+          fact.actualFormatVersion,
+          fact.actualFormatDigest,
+        ],
+      );
+      await verifyBankRevisionCounter(localClient);
+      const snapshot = async () =>
+        (
+          await local.query<{ id: string; v: string | null; row: string }>(
+            "SELECT id,actual_format_version AS v,(to_jsonb(p) - 'actual_format_version')::text AS row FROM problem p ORDER BY id",
+          )
+        ).rows;
+      const before = await snapshot();
+      const scan = await scanTransition(localClient);
+      expect(scan.atFrom).toBe(1);
+      assertTransitionSafe(scan);
+      await local.exec("BEGIN");
+      for (const statement of readTransitionMigration().statements)
+        await local.exec(statement);
+      await local.exec("COMMIT");
+      const after = await snapshot();
+      expect(after.map(({ id, row }) => ({ id, row }))).toEqual(
+        before.map(({ id, row }) => ({ id, row })),
+      );
+      const version = new Map(after.map((r) => [r.id, r.v]));
+      expect(version.get(stamped)).toBe(FORMAT_TRANSITION_TO);
+      expect(version.get(unstamped)).toBeNull();
+      await verifyBankRevisionCounter(localClient);
     } finally {
       await local.close();
     }
