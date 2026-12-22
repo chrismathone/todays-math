@@ -224,6 +224,28 @@ describe("하루 판", () => {
     expect((await start(S2, homeworkId)).body.examId).not.toBe(a.body.examId);
   });
 
+  it("먼저 선 판을 못 보고 적으려 해도 유일 색인이 막고, 그 판을 돌려준다", async () => {
+    const homeworkId = await give();
+    const first = (await start(S1, homeworkId)).body;
+    // 두 거래가 정말 겹친 때 — 둘째는 제 줄을 적으려는 순간까지 첫 판을 못 본다(PGlite 는 거래를 줄 세워 저절로는 안 겹친다)
+    let writing = false;
+    s.setHook((sql, values, next) => {
+      if (/INSERT INTO english_listening_practice_homework_exam/.test(sql))
+        writing = true;
+      return !writing &&
+        /^\s*SELECT[\s\S]*FROM english_listening_practice_homework_exam/.test(
+          sql,
+        )
+        ? Promise.resolve([])
+        : next(sql, values);
+    });
+    const second = await start(S1, homeworkId);
+    s.setHook(null);
+    expect(writing).toBe(true);
+    expect(second.status, JSON.stringify(second.body)).toBe(201);
+    expect(second.body.examId).toBe(first.examId);
+  });
+
   it("나가 있는 동안 서버의 시각으로 넘어가고, 다 지나면 끝난 판이다", async () => {
     const homeworkId = await give();
     const exam = (await start(S1, homeworkId)).body;

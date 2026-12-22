@@ -72,7 +72,8 @@ const CLASS = uuid(4);
 let root: string;
 let fixture: Awaited<ReturnType<typeof practicePglite>>;
 const audio = memoryPracticeAudio();
-const now = () => new Date("2026-12-14T01:00:00.000Z");
+let clock = Date.parse("2026-12-14T01:00:00.000Z");
+const now = () => new Date(clock);
 const pictures = () => path.join(root, "listening-bank/_shared/images/webp");
 const plan = (folder: string) =>
   planBankSetFolder({ folder, pictures: pictures() });
@@ -618,6 +619,52 @@ describe("싣기 → 담아 낸 과제 → 학생", () => {
       [homework[S1]],
     );
     expect((await image(S1, one, "scene-001")).status).toBe(404);
+  });
+
+  it("🔴 «실전처럼» 낸 문항 — 끝나기 전에는 음원 전체도 그림도 안 나가고, 지금 걸음의 구간과 그림만 받는다", async () => {
+    const { media: map } = (await catalog.current(two.setId))!;
+    const whole = async () =>
+      (
+        await media(
+          S3,
+          practiceMediaPaths.setAudio(two.setId, map.audio[0]!.assetId),
+          { range: "bytes=0-99" },
+        )
+      ).status;
+    const picture = async () => (await image(S3, two, "scene-001")).status;
+    const made = await assign([S3], [pick(two, 0)], { mode: "exam" });
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    // 과제는 받았지만 아직 시작하지 않았다
+    expect([await whole(), await picture()]).toEqual([404, 404]);
+
+    const started = await call(S3, "POST", "exams", {
+      homeworkId: made.body.homeworkId,
+    });
+    expect(started.status, JSON.stringify(started.body)).toBe(201);
+    let exam = started.body;
+    const send = async (event: object) => {
+      const sent = await call(S3, "POST", `exams/${exam.examId}/events`, {
+        revision: exam.revision,
+        event: { index: 0, ...event },
+      });
+      expect(sent.status, JSON.stringify(sent.body)).toBe(200);
+      exam = sent.body;
+    };
+    await send({ type: "played" });
+    const step = await media(S3, practiceMediaPaths.examAudio(exam.examId, 0));
+    expect(step.status).toBe(200);
+    expect((await step.arrayBuffer()).byteLength).toBeLessThan(
+      map.audio[0]!.playbackBytes,
+    );
+    expect([await whole(), await picture()]).toEqual([404, 200]);
+
+    // 음성은 끝났고 시간은 1초 남았다
+    clock = Date.parse(exam.deadline) - 1_000;
+    const { itemId, answer } = two.items[0]!;
+    await send({ type: "answer", itemId, choice: answer });
+    await send({ type: "next" });
+    expect(exam).toMatchObject({ finished: true, grade: { score: 100 } });
+    expect([await whole(), await picture()]).toEqual([206, 200]);
   });
 });
 

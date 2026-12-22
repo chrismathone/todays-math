@@ -76,7 +76,7 @@ export async function practiceServer(
   base: number,
   sets: readonly ListeningPracticeSet[] = [SET],
 ) {
-  const { pg, db } = await practicePglite({
+  const { pg, db, setHook } = await practicePglite({
     users: [T1, T2, T3, A1],
     branches: [B1, B2],
     classes: [C1],
@@ -119,6 +119,7 @@ export async function practiceServer(
   const call = practiceCaller(service, (who) => [S1, S2].includes(who));
   return {
     pg,
+    setHook,
     catalog,
     call,
     tick: (seconds: number) => {
