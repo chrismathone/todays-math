@@ -48,6 +48,13 @@ const LEVEL_NOTE: Record<VariantLevel, string> = {
 const slotLine = (slot: BankSlot) =>
   `${slot.id} · ${slot.fn} · ${LEVEL_LABELS[slot.level]} · 소재 «${ENGLISH_ITEM_THEMES[slot.theme]}» · 답이 걸린 사람 ${slot.subject === "M" ? "남자" : "여자"}`;
 
+const DAYS = [..."월화수목금토일"];
+/** 월 ~ 일 차례의 다섯 보기에서 `answer` 번에 올 수 있는 요일. */
+export const daysFor = (answer: number) =>
+  DAYS.slice(answer - 1, answer + 2)
+    .map((d) => `${d}요일`)
+    .join(" · ");
+
 /* ───────────── 상황 짜기 ───────────── */
 
 export const SCENARIO_SYSTEM = [
@@ -98,6 +105,10 @@ export function scenarioPrompt(
       const asset = assets.get(slot.id);
       return [
         `- ${slotLine(slot)}`,
+        // 요일 보기는 월 ~ 일 차례로 다섯을 놓는다 — 정답 자리에 올 수 없는 요일이면 원고가 막힌다.
+        ...(slot.fn === "day"
+          ? [`  답이 요일이면 ${daysFor(slot.answer)} 가운데 하나`]
+          : []),
         ...(asset ? [`  쓸 그림(${asset.id}): ${assetLines(asset)}`] : []),
       ];
     }),

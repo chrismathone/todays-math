@@ -42,6 +42,7 @@ import {
 } from "../../../scripts/listening-practice/variants/lib/bankItem";
 import {
   blindSheet,
+  daysFor,
   draftText,
   solverPrompt,
   writerPrompt,
@@ -116,6 +117,10 @@ describe("묶음의 자리와 예산", () => {
     expect(openAiKeyName(round)).toBe("OPENAI_API_KEY");
     expect(variantRoot(round)).toContain("listening-variants");
     expect(bankSetKey(ref, "mid")).not.toBe(`${setKey(round)}:mid`);
+  });
+  it("요일 정답은 그 자리에 올 수 있는 요일만", () => {
+    expect(daysFor(1)).toBe("월요일 · 화요일 · 수요일");
+    expect(daysFor(5)).toBe("금요일 · 토요일 · 일요일");
   });
   it("첫 열쇠 스위치는 은행 합성의 열쇠만 바꾼다", () => {
     const round = parseRoundRef("중2", "2025-1");
