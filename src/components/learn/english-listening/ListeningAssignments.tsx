@@ -7,6 +7,7 @@ import {
   listeningStudentListItemSchema,
   type ListeningStudentListItem,
 } from "@/contracts/englishListeningStudentHttp.contract";
+import { useStudentChrome } from "../StudentChromeContext";
 import { requestListeningData } from "./runtime";
 import {
   homeworkPortions,
@@ -51,6 +52,7 @@ const portionHref = (portion: HomeworkPortion) =>
 export function ListeningAssignments({
   practice = false,
 }: { practice?: boolean } = {}) {
+  const { math } = useStudentChrome();
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
   const [portions, setPortions] = useState<HomeworkPortion[]>([]);
   const [error, setError] = useState("");
@@ -107,9 +109,12 @@ export function ListeningAssignments({
           <h1>영어듣기</h1>
           <p>선생님이 배정한 듣기를 확인하세요.</p>
         </div>
-        <Link href="/learn" prefetch={false}>
-          학습 홈
-        </Link>
+        {/* 영어만 하는 학생에게는 이 화면이 학습 홈이다 */}
+        {math === false ? null : (
+          <Link href="/learn" prefetch={false}>
+            학습 홈
+          </Link>
+        )}
       </header>
       {error ? (
         <div className={s.notice} role="alert">

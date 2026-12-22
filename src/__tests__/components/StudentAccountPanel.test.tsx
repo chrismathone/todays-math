@@ -206,9 +206,7 @@ describe("🔴 ⑤ 발급 칸 두 상태 (시안 issue())", () => {
     expect(card().getByText("없음")).toBeInTheDocument();
     expect(card().getByText(PIN)).toBeInTheDocument();
     expect(
-      card().getByText(
-        "학생에게 전하면 첫 로그인에서 숫자 4자리 새 비밀번호로 바꿉니다.",
-      ),
+      card().getByText("학생은 이 비밀번호로 계속 로그인합니다."),
     ).toBeInTheDocument();
     expect(
       card().getByRole("button", { name: "비밀번호 다시 발급" }),

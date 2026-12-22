@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { canAccessListeningPilot } from "@/lib/listeningPilot";
 import { activeStudentClassIds } from "@/lib/classAccess";
+import { studentMustChangePassword } from "@/lib/learn/studentPasswordPolicy";
 import {
   listeningStudentCommandInputSchema,
   listeningStudentDetailSchema,
@@ -93,7 +94,9 @@ export async function studentState(
         id: account.id,
         studentId: account.studentId,
         active: true,
-        mustChangePassword: account.mustChangePassword,
+        mustChangePassword: studentMustChangePassword(
+          account.mustChangePassword,
+        ),
       },
       student: {
         id: account.studentId,
