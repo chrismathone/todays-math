@@ -528,7 +528,7 @@ export default function ListeningMaker({
                   </button>
                   <button
                     type="button"
-                    className={s.textButton}
+                    className={s.outline}
                     onClick={removeGroup}
                   >
                     묶음 삭제
