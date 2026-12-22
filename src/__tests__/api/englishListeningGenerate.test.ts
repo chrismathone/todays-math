@@ -241,7 +241,14 @@ describe("개발 서버 — 지문 만들기와 같은 스위치", () => {
     expect(mocks.script).not.toHaveBeenCalled();
     expect(mocks.speech).not.toHaveBeenCalled();
   });
-  it("켜면 운영과 같은 길로 간다", async () => {
+  it("cli 로 켜면 음성은 만들고, 대본은 여전히 유료 API 로 내려가지 않는다", async () => {
+    vi.stubEnv("ENGLISH_DEV_AI", "cli");
+    vi.stubEnv("DEV_AI_MODE", "");
+    expect((await post(script)).status).toBe(503);
+    expect(mocks.script).not.toHaveBeenCalled();
+    expect((await post(voice)).status).toBe(200);
+  });
+  it("api 로 켜면 운영과 같은 길로 간다", async () => {
     vi.stubEnv("ENGLISH_DEV_AI", "api");
     expect((await post(script)).status).toBe(200);
     // 구독 CLI 전송을 넣지 않는다 — 기본 전송(Claude API)이 쓰인다

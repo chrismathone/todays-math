@@ -19,10 +19,8 @@ import {
   EnglishDraftRejectedError,
   englishGenerationModel,
 } from "@/lib/english/generate";
-import {
-  englishSubscriptionOnly,
-  requireListeningMaker,
-} from "@/lib/english/listening/generate/gate";
+import { englishSubscriptionOnly } from "@/lib/english/devAi";
+import { requireListeningMaker } from "@/lib/english/listening/generate/gate";
 import { LISTENING_SCRIPT_PROMPT_VERSION } from "@/lib/english/listening/generate/prompt";
 import { generateListeningScript } from "@/lib/english/listening/generate/script";
 import { createEnglishSubscriptionTransport } from "@/lib/english/subscriptionTransport";

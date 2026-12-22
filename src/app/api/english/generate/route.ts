@@ -1,6 +1,6 @@
 /**
  * POST /api/english/generate — AI 직접 생성 (D-148 · 25 §3 · §4.3).
- * 개발은 로컬 구독 CLI만, 운영은 `resolveEnglishVendor`의 기존 API 경로를 쓴다(`ENGLISH_DEV_AI=api` 를 켠 개발 서버는 운영과 같다).
+ * 개발은 로컬 구독 CLI, 운영은 `resolveEnglishVendor`의 기존 API 경로를 쓴다. 개발 서버의 스위치는 `src/lib/english/devAi.ts`.
  *
  * **저장하지 않는다** — 초안만 돌려주고, 저장은 클라이언트가 `POST /api/english/exams/{id}/sets` 로 한다
  * (변형 미리보기 `api/problems/transform` 과 같은 결: 결과를 보기 전에 쌓이지 않는다).
@@ -15,13 +15,11 @@
  */
 import type { NextRequest } from "next/server";
 
-import { rejectDevAiRequest } from "@/app/api/dev/unified/ai/guard";
 import {
   englishGenerateRequestSchema,
   englishGenerateResponseSchema,
   englishGradeSchema,
 } from "@/contracts/english.contract";
-import { sameOriginMutation } from "@/lib/accountAccess";
 import { AI_BUSY_MESSAGE, admitAiWork } from "@/lib/aiAdmission";
 import { db } from "@/lib/db";
 import { bankMenuDenied, bankErrorResponse } from "@/lib/english/bank/http";
@@ -42,9 +40,12 @@ import {
   validationError,
 } from "@/lib/apiResponse";
 import {
+  englishMakerOriginAllowed,
+  englishSubscriptionOnly,
+} from "@/lib/english/devAi";
+import {
   ENGLISH_DRAFT_REJECTED,
   EnglishDraftRejectedError,
-  englishDevApi,
   englishGenerationModel,
   generateEnglishDraft,
 } from "@/lib/english/generate";
@@ -63,16 +64,8 @@ export const runtime = "nodejs";
 async function handlePost(request: NextRequest) {
   const session = await getSessionUser();
   if (!session) return unauthorizedError();
-  /** 구독 CLI 로만 만드는 개발 서버 */
-  const subscriptionOnly =
-    process.env.NODE_ENV === "development" && !englishDevApi();
-  // 개발은 AUTH_URL 대신 실제 loopback Host와 정확히 같은 Origin을 요구한다.
-  // Next가 127.0.0.1 URL을 localhost로 정규화하는 경우도 공용 guard가 처리한다.
-  if (
-    subscriptionOnly
-      ? rejectDevAiRequest(request) !== null
-      : !sameOriginMutation(request)
-  )
+  const subscriptionOnly = englishSubscriptionOnly();
+  if (!englishMakerOriginAllowed(request))
     return jsonError("FORBIDDEN", "같은 사이트에서 요청해 주세요.", 403);
 
   const body = await request.json().catch(() => undefined);
