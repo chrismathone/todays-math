@@ -1256,6 +1256,19 @@ export async function applyEnginePlan(
       `그림 ${drawn}장 그림 · 실패 ${failed}` +
         ` · 렌더 호출 ${bySpec.size}회 (같은 스펙 ${drawn + failed - bySpec.size}건은 다시 안 그렸다)`,
     );
+  // 기출 보강 유형은 길이가 **그림에만** 있는 꼴이 있다 — 치수가 빠지거나 그림이 없으면 못 푼다.
+  const unsolvable = fresh.filter(
+    (r) =>
+      r.figureSpec &&
+      /gap-20261222\|/.test(r.familyKey) &&
+      (drawings.get(r.externalId)?.dropped.length ?? 1) > 0,
+  );
+  if (unsolvable.length > 0)
+    throw new Error(
+      `보강 문항의 그림이 없거나 치수가 빠졌다 — 싣지 않는다: ${unsolvable
+        .map((r) => r.externalId)
+        .join(", ")}`,
+    );
   // 🔴 **조용히 빼지 않는다.** 자리가 없어 떨어뜨린 치수를 세어 찍는다 — 안 찍으면
   //    「치수가 사라진 그림」이 멀쩡해 보이는 오답으로 들어간다(2026-08-30).
   if (dimDroppedFigures > 0)

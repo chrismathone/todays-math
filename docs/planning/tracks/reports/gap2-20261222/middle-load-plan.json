@@ -1,0 +1,415 @@
+{
+  "label": "gap2-middle-20261222",
+  "seedBase": 20261222,
+  "targets": [
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "순서쌍과 좌표평면(응용)",
+      "typeKeys": [
+        "gap-20261222|순서쌍과 좌표평면(응용)|M1-005"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 곱셈",
+      "typeKeys": [
+        "gap-20261222|유리수의 곱셈|M1-018"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "typeKeys": [
+        "gap-20261222|일차식의 뜻Ⅰ|M1-023"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "typeKeys": [
+        "gap-20261222|소인수분해|M1-024"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "반비례 관계 y=a/x의 그래프",
+      "typeKeys": [
+        "gap-20261222|반비례 관계 y=a/x의 그래프|M1-031",
+        "gap-20261222|반비례 관계 y=a/x의 그래프|M1-047"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "typeKeys": [
+        "gap-20261222|일차방정식의 활용(해의 응용)|M1-033",
+        "gap-20261222|일차방정식의 활용(해의 응용)|M1-039",
+        "gap-20261222|일차방정식의 활용(해의 응용)|M1-051",
+        "gap-20261222|일차방정식의 활용(해의 응용)|M1-052"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "typeKeys": [
+        "gap-20261222|유리수의 나눗셈|M1-038"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "typeKeys": [
+        "gap-20261222|최대공약수와 최소공배수의 활용|M1-054"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 그래프의 성질",
+      "typeKeys": [
+        "gap-20261222|일차함수의 그래프의 성질|M2-004"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "지수법칙",
+      "typeKeys": [
+        "gap-20261222|지수법칙|M2-015",
+        "gap-20261222|지수법칙|M2-069"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "유리수와 소수",
+      "typeKeys": [
+        "gap-20261222|유리수와 소수|M2-026"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "확률의 뜻과 성질",
+      "typeKeys": [
+        "gap-20261222|확률의 뜻과 성질|M2-031"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "순환소수의 분수 표현",
+      "typeKeys": [
+        "gap-20261222|순환소수의 분수 표현|M2-034"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "연립방정식의 활용(수, 평균, 나이)",
+      "typeKeys": [
+        "gap-20261222|연립방정식의 활용(수, 평균, 나이)|M2-050"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "연립방정식의 풀이의 응용",
+      "typeKeys": [
+        "gap-20261222|연립방정식의 풀이의 응용|M2-053"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "확률의 계산",
+      "typeKeys": [
+        "gap-20261222|확률의 계산|M2-059"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "일차함수의 활용(속력, 도형, 기타)",
+      "typeKeys": [
+        "gap-20261222|일차함수의 활용(속력, 도형, 기타)|M2-077"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 외심|M2-006"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "이등변삼각형의 성질",
+      "typeKeys": [
+        "gap-20261222|이등변삼각형의 성질|M2-009"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "typeKeys": [
+        "gap-20261222|삼각형의 닮음 조건|M2-013",
+        "gap-20261222|삼각형의 닮음 조건|M2-029",
+        "gap-20261222|삼각형의 닮음 조건|M2-055",
+        "gap-20261222|삼각형의 닮음 조건|M2-080"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "평행선 사이의 선분의 길이의 비",
+      "typeKeys": [
+        "gap-20261222|평행선 사이의 선분의 길이의 비|M2-019"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "typeKeys": [
+        "gap-20261222|평행사변형의 성질|M2-022",
+        "gap-20261222|평행사변형의 성질|M2-030",
+        "gap-20261222|평행사변형의 성질|M2-063",
+        "gap-20261222|평행사변형의 성질|M2-073"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "직사각형, 마름모, 정사각형",
+      "typeKeys": [
+        "gap-20261222|직사각형, 마름모, 정사각형|M2-023"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "typeKeys": [
+        "gap-20261222|삼각형의 닮음 조건|M2-028"
+      ],
+      "variants": 5
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 무게중심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 무게중심|M2-036",
+        "gap-20261222|삼각형의 무게중심|M2-074"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "피타고라스 정리의 활용",
+      "typeKeys": [
+        "gap-20261222|피타고라스 정리의 활용|M2-040"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "typeKeys": [
+        "gap-20261222|삼각형의 내심|M2-048",
+        "gap-20261222|삼각형의 내심|M2-060",
+        "gap-20261222|삼각형의 내심|M2-061",
+        "gap-20261222|삼각형의 내심|M2-071"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "typeKeys": [
+        "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-016",
+        "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-017",
+        "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-070"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "typeKeys": [
+        "gap-20261222|제곱근의 뜻과 성질|M3-018"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "typeKeys": [
+        "gap-20261222|인수분해의 응용|M3-024",
+        "gap-20261222|인수분해의 응용|M3-075"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "typeKeys": [
+        "gap-20261222|근호를 포함한 식의 계산|M3-029",
+        "gap-20261222|근호를 포함한 식의 계산|M3-040",
+        "gap-20261222|근호를 포함한 식의 계산|M3-050",
+        "gap-20261222|근호를 포함한 식의 계산|M3-059",
+        "gap-20261222|근호를 포함한 식의 계산|M3-078"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "typeKeys": [
+        "gap-20261222|무리수와 실수|M3-036"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "typeKeys": [
+        "gap-20261222|이차함수와 그래프|M3-041",
+        "gap-20261222|이차함수와 그래프|M3-065"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "typeKeys": [
+        "gap-20261222|다항식의 곱셈|M3-043",
+        "gap-20261222|다항식의 곱셈|M3-060"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "typeKeys": [
+        "gap-20261222|삼각비의 활용|M3-004",
+        "gap-20261222|삼각비의 활용|M3-052",
+        "gap-20261222|삼각비의 활용|M3-067"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "typeKeys": [
+        "gap-20261222|원의 접선|M3-011",
+        "gap-20261222|원의 접선|M3-012",
+        "gap-20261222|원의 접선|M3-037"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "typeKeys": [
+        "gap-20261222|삼각비의 값|M3-015",
+        "gap-20261222|삼각비의 값|M3-027",
+        "gap-20261222|삼각비의 값|M3-053"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "typeKeys": [
+        "gap-20261222|원과 현|M3-020",
+        "gap-20261222|원과 현|M3-057"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "typeKeys": [
+        "gap-20261222|삼각비의 뜻|M3-025"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "typeKeys": [
+        "gap-20261222|원주각의 활용|M3-028"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "typeKeys": [
+        "gap-20261222|원주각|M3-056"
+      ],
+      "variants": 10
+    },
+    {
+      "engine": "middle",
+      "grade": "중3",
+      "unitSection": "대푯값과 산포도",
+      "typeKeys": [
+        "gap-20261222|대푯값과 산포도|M3-071"
+      ],
+      "variants": 10
+    }
+  ]
+}

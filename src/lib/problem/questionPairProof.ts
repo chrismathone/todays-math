@@ -79,7 +79,7 @@ export function parseQuestionExternalId(
       questionType: m[5] as "단답형" | "객관식",
     };
   m =
-    /^(engine-mid|engine-mid-combo):(.+)\|s(-?\d+)\|v(\d+)\|(단답형|객관식)$/.exec(
+    /^(engine-mid|engine-mid-combo|engine-high):(.+)\|s(-?\d+)\|v(\d+)\|(단답형|객관식)$/.exec(
       externalId,
     );
   if (m)

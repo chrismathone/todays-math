@@ -50,6 +50,18 @@ describe("strict sufficient pair proof", () => {
       questionFormatWithoutContent({ ...mc, questionGroupKey: null }),
     ).toBeNull();
   });
+  it("고등 엔진의 단답형 · 객관식도 한 문항으로 묶고, 중등과 같은 열쇠가 되지 않는다", () => {
+    const high = (row: QuestionPairRow): QuestionPairRow => ({
+      ...row,
+      familyKey: "high:unit|01",
+      externalId: row.externalId!.replace("engine-mid:", "engine-high:"),
+    });
+    const proof = proveQuestionPair([high(base), high(mc)]);
+    const middle = proveQuestionPair([base, mc]);
+    if (!proof.ok || !middle.ok) throw Error("fixture");
+    expect(proof.key).not.toBe(middle.key);
+    expect(proveQuestionPair([high(base), mc]).ok).toBe(false);
+  });
   it.each(QUESTION_IDENTITY_FIELDS)(
     "refuses missing actual %s evidence",
     (field) => {

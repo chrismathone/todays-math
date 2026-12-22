@@ -707,6 +707,8 @@ describe("중2 5차d 확대 갈래 — 명부와 규약", () => {
     const top = new Set(["심화중", "심화상"]);
     const found: string[] = [];
     for (const e of registeredTypes()) {
+      // 기출 보강 2차는 이 회차 뒤에 들어왔다.
+      if (e.rpmBook === "gap-20261222") continue;
       if (!Object.values(EXPECTED_SECTION).includes(e.unitSection)) continue;
       let d = "";
       try {

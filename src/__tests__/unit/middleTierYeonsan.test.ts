@@ -162,6 +162,7 @@ describe("[D-106] 중등 밑단 — 연산 판정", () => {
   //    확장 유형이 네 갈래 어딘가에 반드시 들어간다는 것은 아래 시험이 전량으로 잰다.
   it("873유형에서 연산으로 판정되는 집합이 실측 그대로다", () => {
     const found = registeredTypes()
+      .filter((t) => t.rpmBook !== "gap-20261222") // 뒤에 들어온 기출 보강 2차
       .filter((t) => generateMiddleProblem(t.key, SEED).difficulty === "연산")
       .map((t) => t.key)
       .sort();

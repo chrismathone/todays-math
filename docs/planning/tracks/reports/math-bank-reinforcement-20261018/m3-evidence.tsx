@@ -277,7 +277,8 @@ export async function writeM3Evidence() {
       (entry) =>
         entry.grade === "중3" &&
         entry.rpmBook !== "manual-20261018" &&
-        entry.rpmBook !== "choose-20261222",
+        entry.rpmBook !== "choose-20261222" &&
+        entry.rpmBook !== "gap-20261222",
     )
     .map((entry) => entry.key);
   const oldHash = createHash("sha256");

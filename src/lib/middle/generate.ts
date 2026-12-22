@@ -54,6 +54,10 @@ import { M1_TOP_5G } from "./m1Top5g";
 import { M1_TOP_5H } from "./m1Top5h";
 import { M1_TOP_5I } from "./m1Top5i";
 import { M1_TYPES_10 } from "./m1Types10";
+import { GAP2_MID_A } from "./gap2/midA";
+import { GAP2_MID_B } from "./gap2/midB";
+import { GAP2_MID_C } from "./gap2/midC";
+import { GAP2_MID_D } from "./gap2/midD";
 import { M1_CHOOSE } from "./m1Choose";
 import { M2_CHOOSE } from "./m2Choose";
 import { M3_CHOOSE } from "./m3Choose";
@@ -160,6 +164,11 @@ const ALL: TypeEntry[] = [
   ...M1_CHOOSE,
   ...M2_CHOOSE,
   ...M3_CHOOSE,
+  // 기출 보강 2차(2026-12-22) — 책 이름 `gap-20261222`.
+  ...GAP2_MID_A,
+  ...GAP2_MID_B,
+  ...GAP2_MID_C,
+  ...GAP2_MID_D,
 ];
 
 const BY_KEY = new Map<string, TypeEntry>();

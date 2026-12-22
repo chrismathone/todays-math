@@ -1,0 +1,1303 @@
+{
+  "schemaVersion": 1,
+  "rpmBook": "high-gap-20261222",
+  "scope": "기출 보강 2차의 등록 명단 — DB 적재 승인이 아니다 · RPM 유형이 아니다",
+  "types": [
+    {
+      "key": "high-gap-20261222|시그마의 뜻과 성질|AL-001",
+      "grade": "대수",
+      "unitSection": "시그마의 뜻과 성질",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "시그마의 뜻과 성질",
+      "rpmType": "AL-001",
+      "rpmTitle": "시그마의 성질을 이용한 합 계산"
+    },
+    {
+      "key": "high-gap-20261222|등차수열|AL-002",
+      "grade": "대수",
+      "unitSection": "등차수열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등차수열",
+      "rpmType": "AL-002",
+      "rpmTitle": "두 조건으로 등차수열의 항 구하기"
+    },
+    {
+      "key": "high-gap-20261222|등비수열의 합|AL-004",
+      "grade": "대수",
+      "unitSection": "등비수열의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등비수열의 합",
+      "rpmType": "AL-004",
+      "rpmTitle": "부분합 두 개로 수열의 합·항 구하기"
+    },
+    {
+      "key": "high-gap-20261222|등비수열|AL-005",
+      "grade": "대수",
+      "unitSection": "등비수열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등비수열",
+      "rpmType": "AL-005",
+      "rpmTitle": "등차중항과 등비중항의 연립"
+    },
+    {
+      "key": "high-gap-20261222|거듭제곱근의 성질과 계산|AL-010",
+      "grade": "대수",
+      "unitSection": "거듭제곱근의 성질과 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "거듭제곱근의 성질과 계산",
+      "rpmType": "AL-010",
+      "rpmTitle": "거듭제곱근의 곱셈 계산"
+    },
+    {
+      "key": "high-gap-20261222|등비수열의 합|AL-017",
+      "grade": "대수",
+      "unitSection": "등비수열의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등비수열의 합",
+      "rpmType": "AL-017",
+      "rpmTitle": "등비수열의 구간별 부분합으로 다음 부분합 구하기"
+    },
+    {
+      "key": "high-gap-20261222|여러 가지 수열의 합|AL-019",
+      "grade": "대수",
+      "unitSection": "여러 가지 수열의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "여러 가지 수열의 합",
+      "rpmType": "AL-019",
+      "rpmTitle": "합의 식에서 일반항을 구해 부분분수로 합 구하기"
+    },
+    {
+      "key": "high-gap-20261222|등차수열의 합|AL-020",
+      "grade": "대수",
+      "unitSection": "등차수열의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등차수열의 합",
+      "rpmType": "AL-020",
+      "rpmTitle": "상수항이 있는 합의 식에서 항의 값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|등비수열|AL-026",
+      "grade": "대수",
+      "unitSection": "등비수열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등비수열",
+      "rpmType": "AL-026",
+      "rpmTitle": "두 항의 비로 등비수열의 항 구하기"
+    },
+    {
+      "key": "high-gap-20261222|거듭제곱근의 뜻|AL-029",
+      "grade": "대수",
+      "unitSection": "거듭제곱근의 뜻",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "거듭제곱근의 뜻",
+      "rpmType": "AL-029",
+      "rpmTitle": "실수인 거듭제곱근의 개수 함수의 합"
+    },
+    {
+      "key": "high-gap-20261222|등차수열|AL-031",
+      "grade": "대수",
+      "unitSection": "등차수열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등차수열",
+      "rpmType": "AL-031",
+      "rpmTitle": "두 항이 주어진 등차수열의 다른 항 구하기"
+    },
+    {
+      "key": "high-gap-20261222|수열의 귀납적 정의|AL-036",
+      "grade": "대수",
+      "unitSection": "수열의 귀납적 정의",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "수열의 귀납적 정의",
+      "rpmType": "AL-036",
+      "rpmTitle": "귀납적으로 정의된 수열의 항 구하기"
+    },
+    {
+      "key": "high-gap-20261222|수학적 귀납법|AL-037",
+      "grade": "대수",
+      "unitSection": "수학적 귀납법",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "수학적 귀납법",
+      "rpmType": "AL-037",
+      "rpmTitle": "제곱의 역수 합 부등식의 귀납법 빈칸"
+    },
+    {
+      "key": "high-gap-20261222|등차수열의 합|AL-038",
+      "grade": "대수",
+      "unitSection": "등차수열의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등차수열의 합",
+      "rpmType": "AL-038",
+      "rpmTitle": "등차수열 각 항의 절댓값의 합"
+    },
+    {
+      "key": "high-gap-20261222|등비수열|AL-039",
+      "grade": "대수",
+      "unitSection": "등비수열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "등비수열",
+      "rpmType": "AL-039",
+      "rpmTitle": "두 수 사이에 넣은 수의 개수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|여러 가지 수열의 합|AL-041",
+      "grade": "대수",
+      "unitSection": "여러 가지 수열의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "여러 가지 수열의 합",
+      "rpmType": "AL-041",
+      "rpmTitle": "등차수열 제곱근 합의 분모 유리화"
+    },
+    {
+      "key": "high-gap-20261222|자연수의 거듭제곱의 합|AL-042",
+      "grade": "대수",
+      "unitSection": "자연수의 거듭제곱의 합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "자연수의 거듭제곱의 합",
+      "rpmType": "AL-042",
+      "rpmTitle": "이차방정식 두 근의 제곱의 합과 시그마"
+    },
+    {
+      "key": "high-gap-20261222|거듭제곱근의 뜻|AL-043",
+      "grade": "대수",
+      "unitSection": "거듭제곱근의 뜻",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "거듭제곱근의 뜻",
+      "rpmType": "AL-043",
+      "rpmTitle": "실수인 세제곱근·네제곱근의 개수의 합"
+    },
+    {
+      "key": "high-gap-20261222|호도법|AL-003",
+      "grade": "대수",
+      "unitSection": "호도법",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "호도법",
+      "rpmType": "AL-003",
+      "rpmTitle": "부채꼴의 호의 길이와 넓이"
+    },
+    {
+      "key": "high-gap-20261222|호도법|AL-007",
+      "grade": "대수",
+      "unitSection": "호도법",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "호도법",
+      "rpmType": "AL-007",
+      "rpmTitle": "두 동경의 위치 관계로 각 구하기"
+    },
+    {
+      "key": "high-gap-20261222|삼각함수 사이의 관계|AL-008",
+      "grade": "대수",
+      "unitSection": "삼각함수 사이의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각함수 사이의 관계",
+      "rpmType": "AL-008",
+      "rpmTitle": "사인과 코사인의 합과 곱의 관계"
+    },
+    {
+      "key": "high-gap-20261222|삼각함수 사이의 관계|AL-009",
+      "grade": "대수",
+      "unitSection": "삼각함수 사이의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각함수 사이의 관계",
+      "rpmType": "AL-009",
+      "rpmTitle": "한 삼각비와 사분면으로 다른 값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|로그의 성질(2)|AL-014",
+      "grade": "대수",
+      "unitSection": "로그의 성질(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "로그의 성질(2)",
+      "rpmType": "AL-014",
+      "rpmTitle": "밑이 다른 로그가 섞인 식의 계산"
+    },
+    {
+      "key": "high-gap-20261222|로그함수의 뜻과 그래프|AL-015",
+      "grade": "대수",
+      "unitSection": "로그함수의 뜻과 그래프",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "로그함수의 뜻과 그래프",
+      "rpmType": "AL-015",
+      "rpmTitle": "지수·로그 그래프의 평행이동과 직선 대칭"
+    },
+    {
+      "key": "high-gap-20261222|사인법칙과 코사인법칙|AL-016",
+      "grade": "대수",
+      "unitSection": "사인법칙과 코사인법칙",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "사인법칙과 코사인법칙",
+      "rpmType": "AL-016",
+      "rpmTitle": "두 각과 한 변으로 다른 변 구하기(사인법칙)"
+    },
+    {
+      "key": "high-gap-20261222|삼각형과 사각형의 넓이|AL-021",
+      "grade": "대수",
+      "unitSection": "삼각형과 사각형의 넓이",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각형과 사각형의 넓이",
+      "rpmType": "AL-021",
+      "rpmTitle": "각의 이등분선의 길이(삼각형 넓이 이용)"
+    },
+    {
+      "key": "high-gap-20261222|호도법|AL-023",
+      "grade": "대수",
+      "unitSection": "호도법",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "호도법",
+      "rpmType": "AL-023",
+      "rpmTitle": "둘레가 일정한 부채꼴의 넓이가 최대일 조건"
+    },
+    {
+      "key": "high-gap-20261222|삼각형과 사각형의 넓이|AL-024",
+      "grade": "대수",
+      "unitSection": "삼각형과 사각형의 넓이",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각형과 사각형의 넓이",
+      "rpmType": "AL-024",
+      "rpmTitle": "세 변으로 삼각형의 넓이·외접원 반지름 구하기"
+    },
+    {
+      "key": "high-gap-20261222|삼각함수의 뜻과 부호|AL-025",
+      "grade": "대수",
+      "unitSection": "삼각함수의 뜻과 부호",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각함수의 뜻과 부호",
+      "rpmType": "AL-025",
+      "rpmTitle": "동경 위의 점으로 삼각함수 값 계산하기"
+    },
+    {
+      "key": "high-gap-20261222|삼각형과 사각형의 넓이|AL-027",
+      "grade": "대수",
+      "unitSection": "삼각형과 사각형의 넓이",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각형과 사각형의 넓이",
+      "rpmType": "AL-027",
+      "rpmTitle": "세 변의 길이로 삼각형의 넓이 구하기"
+    },
+    {
+      "key": "high-gap-20261222|로그의 뜻|AL-028",
+      "grade": "대수",
+      "unitSection": "로그의 뜻",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "로그의 뜻",
+      "rpmType": "AL-028",
+      "rpmTitle": "로그가 정의되는 정수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|삼각형과 사각형의 넓이|AL-032",
+      "grade": "대수",
+      "unitSection": "삼각형과 사각형의 넓이",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각형과 사각형의 넓이",
+      "rpmType": "AL-032",
+      "rpmTitle": "두 변과 끼인각으로 삼각형의 넓이 구하기"
+    },
+    {
+      "key": "high-gap-20261222|삼각함수 사이의 관계|AL-033",
+      "grade": "대수",
+      "unitSection": "삼각함수 사이의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각함수 사이의 관계",
+      "rpmType": "AL-033",
+      "rpmTitle": "두 근이 사인·코사인인 이차방정식의 상수"
+    },
+    {
+      "key": "high-gap-20261222|사인법칙과 코사인법칙|AL-034",
+      "grade": "대수",
+      "unitSection": "사인법칙과 코사인법칙",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "사인법칙과 코사인법칙",
+      "rpmType": "AL-034",
+      "rpmTitle": "사인법칙으로 변의 길이·외접원 구하기"
+    },
+    {
+      "key": "high-gap-20261222|사인법칙과 코사인법칙|AL-035",
+      "grade": "대수",
+      "unitSection": "사인법칙과 코사인법칙",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "사인법칙과 코사인법칙",
+      "rpmType": "AL-035",
+      "rpmTitle": "한 변과 대각으로 외접원의 넓이 구하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 좌극한과 우극한|CA-001",
+      "grade": "미적분1",
+      "unitSection": "함수의 좌극한과 우극한",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 좌극한과 우극한",
+      "rpmType": "CA-001",
+      "rpmTitle": "그래프에서 좌극한과 우극한의 합 읽기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한값의 계산|CA-011",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한값의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한값의 계산",
+      "rpmType": "CA-011",
+      "rpmTitle": "두 함수 차의 극한으로 분수식의 극한 구하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한의 활용|CA-016",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한의 활용",
+      "rpmType": "CA-016",
+      "rpmTitle": "부등식 조건과 거듭제곱 꼴의 무한대 극한"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한의 활용|CA-019",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한의 활용",
+      "rpmType": "CA-019",
+      "rpmTitle": "두 극한 조건으로 다항함수 정하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한의 활용|CA-020",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한의 활용",
+      "rpmType": "CA-020",
+      "rpmTitle": "조건 (가)·(나)의 극한으로 다항함수 정하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한값의 계산|CA-021",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한값의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한값의 계산",
+      "rpmType": "CA-021",
+      "rpmTitle": "무한대에서 무리식 차의 극한"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한의 활용|CA-024",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한의 활용",
+      "rpmType": "CA-024",
+      "rpmTitle": "두 이차함수 사이에 낀 함수의 극한"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극한값의 계산|CA-040",
+      "grade": "미적분1",
+      "unitSection": "함수의 극한값의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극한값의 계산",
+      "rpmType": "CA-040",
+      "rpmTitle": "함수의 극한의 성질로 극한값 계산"
+    },
+    {
+      "key": "high-gap-20261222|함수의 극대와 극소|CA-022",
+      "grade": "미적분1",
+      "unitSection": "함수의 극대와 극소",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 극대와 극소",
+      "rpmType": "CA-022",
+      "rpmTitle": "극대·극소 조건으로 삼차함수의 극댓값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 그래프|CA-031",
+      "grade": "미적분1",
+      "unitSection": "함수의 그래프",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 그래프",
+      "rpmType": "CA-031",
+      "rpmTitle": "닫힌구간에서 최댓값과 최솟값의 합"
+    },
+    {
+      "key": "high-gap-20261222|함수의 그래프|CA-032",
+      "grade": "미적분1",
+      "unitSection": "함수의 그래프",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 그래프",
+      "rpmType": "CA-032",
+      "rpmTitle": "닫힌구간 최대·최소 M과 m의 계산"
+    },
+    {
+      "key": "high-gap-20261222|함수의 증가와 감소|CA-041",
+      "grade": "미적분1",
+      "unitSection": "함수의 증가와 감소",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 증가와 감소",
+      "rpmType": "CA-041",
+      "rpmTitle": "삼차함수가 늘 증가·감소할 계수 조건"
+    },
+    {
+      "key": "high-gap-20261222|정적분의 활용_속도와 거리|CA-015",
+      "grade": "미적분1",
+      "unitSection": "정적분의 활용_속도와 거리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "정적분의 활용_속도와 거리",
+      "rpmType": "CA-015",
+      "rpmTitle": "속도로 움직인 거리와 위치 구하기"
+    },
+    {
+      "key": "high-gap-20261222|정적분의 활용_넓이(2)|CA-030",
+      "grade": "미적분1",
+      "unitSection": "정적분의 활용_넓이(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "정적분의 활용_넓이(2)",
+      "rpmType": "CA-030",
+      "rpmTitle": "두 곡선으로 둘러싸인 도형의 넓이"
+    },
+    {
+      "key": "high-gap-20261222|정적분의 활용_속도와 거리|CA-037",
+      "grade": "미적분1",
+      "unitSection": "정적분의 활용_속도와 거리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "정적분의 활용_속도와 거리",
+      "rpmType": "CA-037",
+      "rpmTitle": "속도 그래프로 위치·거리의 참거짓 판단"
+    },
+    {
+      "key": "high-gap-20261222|롤의 정리와 평균값 정리|CA-003",
+      "grade": "미적분1",
+      "unitSection": "롤의 정리와 평균값 정리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "롤의 정리와 평균값 정리",
+      "rpmType": "CA-003",
+      "rpmTitle": "평균값 정리를 만족시키는 실수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|정적분의 계산과 성질|CA-008",
+      "grade": "미적분1",
+      "unitSection": "정적분의 계산과 성질",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "정적분의 계산과 성질",
+      "rpmType": "CA-008",
+      "rpmTitle": "다항함수의 정적분 계산"
+    },
+    {
+      "key": "high-gap-20261222|부정적분의 계산|CA-010",
+      "grade": "미적분1",
+      "unitSection": "부정적분의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "부정적분의 계산",
+      "rpmType": "CA-010",
+      "rpmTitle": "도함수와 한 함숫값으로 다른 함숫값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|부정적분의 계산|CA-028",
+      "grade": "미적분1",
+      "unitSection": "부정적분의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "부정적분의 계산",
+      "rpmType": "CA-028",
+      "rpmTitle": "함수와 부정적분의 관계식에서 함수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|정적분으로 정의된 함수|CA-029",
+      "grade": "미적분1",
+      "unitSection": "정적분으로 정의된 함수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "정적분으로 정의된 함수",
+      "rpmType": "CA-029",
+      "rpmTitle": "정적분으로 정의된 함수의 극한"
+    },
+    {
+      "key": "high-gap-20261222|정적분의 여러 계산|CA-038",
+      "grade": "미적분1",
+      "unitSection": "정적분의 여러 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "정적분의 여러 계산",
+      "rpmType": "CA-038",
+      "rpmTitle": "절댓값이 있는 이차식의 정적분"
+    },
+    {
+      "key": "high-gap-20261222|부정적분의 계산|CA-039",
+      "grade": "미적분1",
+      "unitSection": "부정적분의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "부정적분의 계산",
+      "rpmType": "CA-039",
+      "rpmTitle": "접선의 기울기와 한 점으로 곡선 구하기"
+    },
+    {
+      "key": "high-gap-20261222|부정적분의 계산|CA-046",
+      "grade": "미적분1",
+      "unitSection": "부정적분의 계산",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "부정적분의 계산",
+      "rpmType": "CA-046",
+      "rpmTitle": "구간별 도함수와 연속으로 함숫값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|속도와 가속도|CA-004",
+      "grade": "미적분1",
+      "unitSection": "속도와 가속도",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "속도와 가속도",
+      "rpmType": "CA-004",
+      "rpmTitle": "위치의 식으로 속도와 가속도 구하기"
+    },
+    {
+      "key": "high-gap-20261222|도함수의 부등식에서의 활용|CA-013",
+      "grade": "미적분1",
+      "unitSection": "도함수의 부등식에서의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "도함수의 부등식에서의 활용",
+      "rpmType": "CA-013",
+      "rpmTitle": "항상 성립하는 사차부등식의 상수의 최댓값"
+    },
+    {
+      "key": "high-gap-20261222|도함수의 방정식에서의 활용|CA-035",
+      "grade": "미적분1",
+      "unitSection": "도함수의 방정식에서의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "도함수의 방정식에서의 활용",
+      "rpmType": "CA-035",
+      "rpmTitle": "삼차방정식이 세 실근을 가질 정수 개수"
+    },
+    {
+      "key": "high-gap-20261222|도함수의 부등식에서의 활용|CA-036",
+      "grade": "미적분1",
+      "unitSection": "도함수의 부등식에서의 활용",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "도함수의 부등식에서의 활용",
+      "rpmType": "CA-036",
+      "rpmTitle": "두 함수의 부등식이 늘 성립할 상수"
+    },
+    {
+      "key": "high-gap-20261222|미분계수|CA-002",
+      "grade": "미적분1",
+      "unitSection": "미분계수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "미분계수",
+      "rpmType": "CA-002",
+      "rpmTitle": "이차함수의 평균변화율"
+    },
+    {
+      "key": "high-gap-20261222|도함수와 미분법(1)|CA-005",
+      "grade": "미적분1",
+      "unitSection": "도함수와 미분법(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "도함수와 미분법(1)",
+      "rpmType": "CA-005",
+      "rpmTitle": "함수의 덧셈 관계식과 미분계수"
+    },
+    {
+      "key": "high-gap-20261222|도함수와 미분법(2)|CA-017",
+      "grade": "미적분1",
+      "unitSection": "도함수와 미분법(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "도함수와 미분법(2)",
+      "rpmType": "CA-017",
+      "rpmTitle": "구간별 함수의 미분가능 조건으로 상수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 연속|CA-018",
+      "grade": "미적분1",
+      "unitSection": "함수의 연속",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 연속",
+      "rpmType": "CA-018",
+      "rpmTitle": "분수·무리식 함수의 연속 조건으로 상수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|함수의 연속|CA-033",
+      "grade": "미적분1",
+      "unitSection": "함수의 연속",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수의 연속",
+      "rpmType": "CA-033",
+      "rpmTitle": "주기가 있는 구간별 함수의 연속과 함숫값"
+    },
+    {
+      "key": "high-gap-20261222|유한집합의 원소의 개수|H1-001",
+      "grade": "공통수학2",
+      "unitSection": "유한집합의 원소의 개수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "유한집합의 원소의 개수",
+      "rpmType": "H1-001",
+      "rpmTitle": "합집합·교집합의 원소 개수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|집합 사이의 포함관계|H1-004",
+      "grade": "공통수학2",
+      "unitSection": "집합 사이의 포함관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "집합 사이의 포함관계",
+      "rpmType": "H1-004",
+      "rpmTitle": "원소·부분집합 기호의 옳고 그름"
+    },
+    {
+      "key": "high-gap-20261222|합집합과 교집합|H1-010",
+      "grade": "공통수학2",
+      "unitSection": "합집합과 교집합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "합집합과 교집합",
+      "rpmType": "H1-010",
+      "rpmTitle": "집합의 연산 조건을 만족하는 집합의 개수"
+    },
+    {
+      "key": "high-gap-20261222|합집합과 교집합|H1-017",
+      "grade": "공통수학2",
+      "unitSection": "합집합과 교집합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "합집합과 교집합",
+      "rpmType": "H1-017",
+      "rpmTitle": "약수의 집합 사이에 낀 집합의 개수"
+    },
+    {
+      "key": "high-gap-20261222|집합 사이의 포함관계|H1-040",
+      "grade": "공통수학2",
+      "unitSection": "집합 사이의 포함관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "집합 사이의 포함관계",
+      "rpmType": "H1-040",
+      "rpmTitle": "집합을 원소로 갖는 집합의 기호 판별"
+    },
+    {
+      "key": "high-gap-20261222|집합의 뜻과 표현|H1-049",
+      "grade": "공통수학2",
+      "unitSection": "집합의 뜻과 표현",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "집합의 뜻과 표현",
+      "rpmType": "H1-049",
+      "rpmTitle": "집합이 아닌 모임 고르기"
+    },
+    {
+      "key": "high-gap-20261222|여집합과 차집합|H1-066",
+      "grade": "공통수학2",
+      "unitSection": "여집합과 차집합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "여집합과 차집합",
+      "rpmType": "H1-066",
+      "rpmTitle": "차집합 조건을 만족하는 집합의 원소 합 최소"
+    },
+    {
+      "key": "high-gap-20261222|순열|H1-008",
+      "grade": "공통수학1",
+      "unitSection": "순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "순열",
+      "rpmType": "H1-008",
+      "rpmTitle": "숫자를 골라 만든 자연수 중 배수의 개수"
+    },
+    {
+      "key": "high-gap-20261222|조합|H1-018",
+      "grade": "공통수학1",
+      "unitSection": "조합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "조합",
+      "rpmType": "H1-018",
+      "rpmTitle": "조합 등식을 만족하는 자연수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|경우의 수|H1-019",
+      "grade": "공통수학1",
+      "unitSection": "경우의 수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "경우의 수",
+      "rpmType": "H1-019",
+      "rpmTitle": "자연수의 양의 약수의 개수"
+    },
+    {
+      "key": "high-gap-20261222|경우의 수|H1-023",
+      "grade": "공통수학1",
+      "unitSection": "경우의 수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "경우의 수",
+      "rpmType": "H1-023",
+      "rpmTitle": "두 주사위 눈의 합이 배수인 경우의 수"
+    },
+    {
+      "key": "high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-015",
+      "grade": "공통수학1",
+      "unitSection": "미지수가 2개인 연립이차방정식(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "미지수가 2개인 연립이차방정식(2)",
+      "rpmType": "H1-015",
+      "rpmTitle": "인수분해되는 연립이차방정식 해의 합의 최댓값"
+    },
+    {
+      "key": "high-gap-20261222|삼차방정식과 사차방정식(1)|H1-036",
+      "grade": "공통수학1",
+      "unitSection": "삼차방정식과 사차방정식(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼차방정식과 사차방정식(1)",
+      "rpmType": "H1-036",
+      "rpmTitle": "사차방정식의 두 허근의 대칭식의 값"
+    },
+    {
+      "key": "high-gap-20261222|삼차방정식의 근과 계수의 관계|H1-072",
+      "grade": "공통수학1",
+      "unitSection": "삼차방정식의 근과 계수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼차방정식의 근과 계수의 관계",
+      "rpmType": "H1-072",
+      "rpmTitle": "한 허근으로 삼차방정식의 계수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|미지수가 2개인 연립이차방정식(2)|H1-089",
+      "grade": "공통수학1",
+      "unitSection": "미지수가 2개인 연립이차방정식(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "미지수가 2개인 연립이차방정식(2)",
+      "rpmType": "H1-089",
+      "rpmTitle": "인수분해되는 연립이차방정식"
+    },
+    {
+      "key": "high-gap-20261222|복잡한 식의 인수분해(2)|H1-047",
+      "grade": "공통수학1",
+      "unitSection": "복잡한 식의 인수분해(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "복잡한 식의 인수분해(2)",
+      "rpmType": "H1-047",
+      "rpmTitle": "사차식의 인수분해와 계수의 합"
+    },
+    {
+      "key": "high-gap-20261222|복잡한 식의 인수분해(1)|H1-086",
+      "grade": "공통수학1",
+      "unitSection": "복잡한 식의 인수분해(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "복잡한 식의 인수분해(1)",
+      "rpmType": "H1-086",
+      "rpmTitle": "네 일차식의 곱을 완전제곱식으로 만들기"
+    },
+    {
+      "key": "high-gap-20261222|역함수(2)|H1-080",
+      "grade": "공통수학2",
+      "unitSection": "역함수(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "역함수(2)",
+      "rpmType": "H1-080",
+      "rpmTitle": "합성함수의 역함수를 포함한 함숫값"
+    },
+    {
+      "key": "high-gap-20261222|역함수(2)|H1-081",
+      "grade": "공통수학2",
+      "unitSection": "역함수(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "역함수(2)",
+      "rpmType": "H1-081",
+      "rpmTitle": "그래프와 직선으로 합성·역함수 값 읽기"
+    },
+    {
+      "key": "high-gap-20261222|행렬의 덧셈, 뺄셈과 실수배|H1-048",
+      "grade": "공통수학1",
+      "unitSection": "행렬의 덧셈, 뺄셈과 실수배",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "행렬의 덧셈, 뺄셈과 실수배",
+      "rpmType": "H1-048",
+      "rpmTitle": "행렬의 연산 결과의 모든 성분의 합"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식의 근과 계수의 관계|H1-003",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식의 근과 계수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식의 근과 계수의 관계",
+      "rpmType": "H1-003",
+      "rpmTitle": "두 근의 대칭식의 값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|곱셈공식의 변형|H1-007",
+      "grade": "공통수학1",
+      "unitSection": "곱셈공식의 변형",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "곱셈공식의 변형",
+      "rpmType": "H1-007",
+      "rpmTitle": "합과 거듭제곱의 합으로 식의 값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|다항식의 덧셈과 뺄셈|H1-012",
+      "grade": "공통수학1",
+      "unitSection": "다항식의 덧셈과 뺄셈",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "다항식의 덧셈과 뺄셈",
+      "rpmType": "H1-012",
+      "rpmTitle": "두 다항식의 덧셈과 실수배"
+    },
+    {
+      "key": "high-gap-20261222|명제 p→q|H1-020",
+      "grade": "공통수학2",
+      "unitSection": "명제 p→q",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "명제 p→q",
+      "rpmType": "H1-020",
+      "rpmTitle": "참인 명제와 진리집합의 포함 관계"
+    },
+    {
+      "key": "high-gap-20261222|음수의 제곱근|H1-026",
+      "grade": "공통수학1",
+      "unitSection": "음수의 제곱근",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "음수의 제곱근",
+      "rpmType": "H1-026",
+      "rpmTitle": "음수의 제곱근의 곱셈과 나눗셈"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식의 판별식|H1-037",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식의 판별식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식의 판별식",
+      "rpmType": "H1-037",
+      "rpmTitle": "서로 다른 두 허근을 가질 정수 조건"
+    },
+    {
+      "key": "high-gap-20261222|원과 직선의 위치 관계|H1-042",
+      "grade": "공통수학2",
+      "unitSection": "원과 직선의 위치 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "원과 직선의 위치 관계",
+      "rpmType": "H1-042",
+      "rpmTitle": "원과 직선이 만나도록 하는 정수의 개수"
+    },
+    {
+      "key": "high-gap-20261222|산술기하평균, 코시-슈바르츠의 부등식|H1-051",
+      "grade": "공통수학2",
+      "unitSection": "산술기하평균, 코시-슈바르츠의 부등식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "산술기하평균, 코시-슈바르츠의 부등식",
+      "rpmType": "H1-051",
+      "rpmTitle": "분수식을 변형해 최솟값과 그때의 값 구하기"
+    },
+    {
+      "key": "high-gap-20261222|원의 방정식|H1-052",
+      "grade": "공통수학2",
+      "unitSection": "원의 방정식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "원의 방정식",
+      "rpmType": "H1-052",
+      "rpmTitle": "일반형 원의 중심과 반지름 구하기"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식의 식 구하기|H1-055",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식의 식 구하기",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식의 식 구하기",
+      "rpmType": "H1-055",
+      "rpmTitle": "두 근의 합과 곱을 근으로 하는 이차방정식"
+    },
+    {
+      "key": "high-gap-20261222|무리함수(2)|H1-060",
+      "grade": "공통수학2",
+      "unitSection": "무리함수(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "무리함수(2)",
+      "rpmType": "H1-060",
+      "rpmTitle": "제한된 범위에서 무리함수의 최대·최소"
+    },
+    {
+      "key": "high-gap-20261222|명제 p→q|H1-061",
+      "grade": "공통수학2",
+      "unitSection": "명제 p→q",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "명제 p→q",
+      "rpmType": "H1-061",
+      "rpmTitle": "참인 명제와 진리집합의 포함 관계"
+    },
+    {
+      "key": "high-gap-20261222|충분조건과 필요조건|H1-062",
+      "grade": "공통수학2",
+      "unitSection": "충분조건과 필요조건",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "충분조건과 필요조건",
+      "rpmType": "H1-062",
+      "rpmTitle": "충분조건·필요조건 판별(보기 고르기)"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식의 근과 계수의 관계|H1-065",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식의 근과 계수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식의 근과 계수의 관계",
+      "rpmType": "H1-065",
+      "rpmTitle": "한 허근으로 이차방정식의 계수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|무리함수(2)|H1-068",
+      "grade": "공통수학2",
+      "unitSection": "무리함수(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "무리함수(2)",
+      "rpmType": "H1-068",
+      "rpmTitle": "무리함수와 역함수가 두 점에서 만날 조건"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식의 판별식|H1-073",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식의 판별식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식의 판별식",
+      "rpmType": "H1-073",
+      "rpmTitle": "문자의 값에 관계없이 중근을 가질 조건"
+    },
+    {
+      "key": "high-gap-20261222|충분조건과 필요조건|H1-076",
+      "grade": "공통수학2",
+      "unitSection": "충분조건과 필요조건",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "충분조건과 필요조건",
+      "rpmType": "H1-076",
+      "rpmTitle": "충분·필요조건이 되는 조건 쌍 고르기"
+    },
+    {
+      "key": "high-gap-20261222|다항식의 곱셈|H1-083",
+      "grade": "공통수학1",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "H1-083",
+      "rpmTitle": "다항식 전개식에서 특정 항의 계수"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식의 판별식|H1-090",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식의 판별식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식의 판별식",
+      "rpmType": "H1-090",
+      "rpmTitle": "실근·허근을 갖는 이차방정식 고르기"
+    },
+    {
+      "key": "high-gap-20261222|이차함수의 최대·최소(2)|H1-028",
+      "grade": "공통수학1",
+      "unitSection": "이차함수의 최대·최소(2)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차함수의 최대·최소(2)",
+      "rpmType": "H1-028",
+      "rpmTitle": "포물선과 축 사이 직사각형 둘레의 최댓값"
+    },
+    {
+      "key": "high-gap-20261222|이차함수의 최대·최소(1)|H1-043",
+      "grade": "공통수학1",
+      "unitSection": "이차함수의 최대·최소(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차함수의 최대·최소(1)",
+      "rpmType": "H1-043",
+      "rpmTitle": "제한된 범위에서 이차함수의 최대·최소"
+    },
+    {
+      "key": "high-gap-20261222|이차함수의 최대·최소(1)|H1-044",
+      "grade": "공통수학1",
+      "unitSection": "이차함수의 최대·최소(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차함수의 최대·최소(1)",
+      "rpmType": "H1-044",
+      "rpmTitle": "두 근과 최솟값 조건으로 이차함수 정하기"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식과 이차함수의 관계|H1-070",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식과 이차함수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식과 이차함수의 관계",
+      "rpmType": "H1-070",
+      "rpmTitle": "이차함수가 축과 한 점에서 만날 조건"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식과 이차함수의 관계|H1-078",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식과 이차함수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식과 이차함수의 관계",
+      "rpmType": "H1-078",
+      "rpmTitle": "이차함수가 축과 두 점에서 만날 조건"
+    },
+    {
+      "key": "high-gap-20261222|이차방정식과 이차함수의 관계|H1-088",
+      "grade": "공통수학1",
+      "unitSection": "이차방정식과 이차함수의 관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이차방정식과 이차함수의 관계",
+      "rpmType": "H1-088",
+      "rpmTitle": "이차함수와 직선이 만나지 않을 조건"
+    },
+    {
+      "key": "high-gap-20261222|두 점 사이의 거리(1)|H1-050",
+      "grade": "공통수학2",
+      "unitSection": "두 점 사이의 거리(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "두 점 사이의 거리(1)",
+      "rpmType": "H1-050",
+      "rpmTitle": "두 점에서 같은 거리에 있는 점의 좌표"
+    },
+    {
+      "key": "high-gap-20261222|두 직선의 교점을 지나는 직선의 방정식|H1-053",
+      "grade": "공통수학2",
+      "unitSection": "두 직선의 교점을 지나는 직선의 방정식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "두 직선의 교점을 지나는 직선의 방정식",
+      "rpmType": "H1-053",
+      "rpmTitle": "교점을 지나고 평행·수직인 직선"
+    },
+    {
+      "key": "high-gap-20261222|두 점 사이의 거리(1)|H1-063",
+      "grade": "공통수학2",
+      "unitSection": "두 점 사이의 거리(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "두 점 사이의 거리(1)",
+      "rpmType": "H1-063",
+      "rpmTitle": "좌표평면 위 두 점 사이의 거리"
+    },
+    {
+      "key": "high-gap-20261222|점과 직선 사이의 거리|H1-064",
+      "grade": "공통수학2",
+      "unitSection": "점과 직선 사이의 거리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "점과 직선 사이의 거리",
+      "rpmType": "H1-064",
+      "rpmTitle": "두 직선이 이루는 각의 이등분선"
+    },
+    {
+      "key": "high-gap-20261222|두 직선의 위치관계|H1-069",
+      "grade": "공통수학2",
+      "unitSection": "두 직선의 위치관계",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "두 직선의 위치관계",
+      "rpmType": "H1-069",
+      "rpmTitle": "선분의 수직이등분선의 방정식"
+    },
+    {
+      "key": "high-gap-20261222|나머지와 인수정리(1)|H1-002",
+      "grade": "공통수학1",
+      "unitSection": "나머지와 인수정리(1)",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "나머지와 인수정리(1)",
+      "rpmType": "H1-002",
+      "rpmTitle": "완전제곱식과 일차식의 곱으로 나눈 나머지"
+    },
+    {
+      "key": "high-gap-20261222|항등식|H1-054",
+      "grade": "공통수학1",
+      "unitSection": "항등식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "항등식",
+      "rpmType": "H1-054",
+      "rpmTitle": "일차식의 거듭제곱으로 정리한 항등식의 계수"
+    },
+    {
+      "key": "high-gap-20261222|평행이동|H1-005",
+      "grade": "공통수학2",
+      "unitSection": "평행이동",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "평행이동",
+      "rpmType": "H1-005",
+      "rpmTitle": "점의 평행이동한 좌표 구하기"
+    },
+    {
+      "key": "high-gap-20261222|대칭이동|H1-031",
+      "grade": "공통수학2",
+      "unitSection": "대칭이동",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "대칭이동",
+      "rpmType": "H1-031",
+      "rpmTitle": "도형의 이동과 방정식의 관계"
+    },
+    {
+      "key": "high-gap-20261222|삼각형의 무게중심|H1-057",
+      "grade": "공통수학2",
+      "unitSection": "삼각형의 무게중심",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "삼각형의 무게중심",
+      "rpmType": "H1-057",
+      "rpmTitle": "세 꼭짓점으로 무게중심 구하기"
+    },
+    {
+      "key": "high-gap-20261222|선분의 내분점|H1-058",
+      "grade": "공통수학2",
+      "unitSection": "선분의 내분점",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "선분의 내분점",
+      "rpmType": "H1-058",
+      "rpmTitle": "선분의 내분점 좌표 구하기"
+    },
+    {
+      "key": "high-gap-20261222|절댓값 기호를 포함한 일차부등식|H1-009",
+      "grade": "공통수학1",
+      "unitSection": "절댓값 기호를 포함한 일차부등식",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "절댓값 기호를 포함한 일차부등식",
+      "rpmType": "H1-009",
+      "rpmTitle": "절댓값 두 개인 부등식의 정수해 개수"
+    },
+    {
+      "key": "high-gap-20261222|함수|H1-038",
+      "grade": "공통수학2",
+      "unitSection": "함수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "함수",
+      "rpmType": "H1-038",
+      "rpmTitle": "정의역이 유한할 때 서로 같은 함수"
+    },
+    {
+      "key": "high-gap-20261222|확률의 덧셈정리와 여사건의 확률|PS-002",
+      "grade": "확률과 통계",
+      "unitSection": "확률의 덧셈정리와 여사건의 확률",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "확률의 덧셈정리와 여사건의 확률",
+      "rpmType": "PS-002",
+      "rpmTitle": "확률의 덧셈정리로 한 사건의 확률 구하기"
+    },
+    {
+      "key": "high-gap-20261222|중복순열|PS-003",
+      "grade": "확률과 통계",
+      "unitSection": "중복순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "중복순열",
+      "rpmType": "PS-003",
+      "rpmTitle": "중복을 허용한 자연수의 개수"
+    },
+    {
+      "key": "high-gap-20261222|같은 것이 있는 순열|PS-004",
+      "grade": "확률과 통계",
+      "unitSection": "같은 것이 있는 순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "같은 것이 있는 순열",
+      "rpmType": "PS-004",
+      "rpmTitle": "도로망의 최단 경로의 수"
+    },
+    {
+      "key": "high-gap-20261222|이항정리|PS-007",
+      "grade": "확률과 통계",
+      "unitSection": "이항정리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항정리",
+      "rpmType": "PS-007",
+      "rpmTitle": "이항정리로 전개식의 계수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|이항계수의 성질|PS-009",
+      "grade": "확률과 통계",
+      "unitSection": "이항계수의 성질",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항계수의 성질",
+      "rpmType": "PS-009",
+      "rpmTitle": "이항계수의 성질로 조합의 합 구하기"
+    },
+    {
+      "key": "high-gap-20261222|연속확률변수|PS-010",
+      "grade": "확률과 통계",
+      "unitSection": "연속확률변수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "연속확률변수",
+      "rpmType": "PS-010",
+      "rpmTitle": "일차식 확률밀도함수에서 확률 구하기"
+    },
+    {
+      "key": "high-gap-20261222|이항정리|PS-011",
+      "grade": "확률과 통계",
+      "unitSection": "이항정리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항정리",
+      "rpmType": "PS-011",
+      "rpmTitle": "분수항이 있는 식의 전개식의 계수"
+    },
+    {
+      "key": "high-gap-20261222|같은 것이 있는 순열|PS-013",
+      "grade": "확률과 통계",
+      "unitSection": "같은 것이 있는 순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "같은 것이 있는 순열",
+      "rpmType": "PS-013",
+      "rpmTitle": "같은 것이 있는 문자의 나열"
+    },
+    {
+      "key": "high-gap-20261222|중복조합|PS-014",
+      "grade": "확률과 통계",
+      "unitSection": "중복조합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "중복조합",
+      "rpmType": "PS-014",
+      "rpmTitle": "순서 조건과 치역 조건을 만족하는 함수의 수"
+    },
+    {
+      "key": "high-gap-20261222|중복순열|PS-015",
+      "grade": "확률과 통계",
+      "unitSection": "중복순열",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "중복순열",
+      "rpmType": "PS-015",
+      "rpmTitle": "함숫값에 제한이 있는 함수의 개수"
+    },
+    {
+      "key": "high-gap-20261222|이항분포|PS-019",
+      "grade": "확률과 통계",
+      "unitSection": "이항분포",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항분포",
+      "rpmType": "PS-019",
+      "rpmTitle": "이항분포의 평균 구하기"
+    },
+    {
+      "key": "high-gap-20261222|확률의 덧셈정리와 여사건의 확률|PS-020",
+      "grade": "확률과 통계",
+      "unitSection": "확률의 덧셈정리와 여사건의 확률",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "확률의 덧셈정리와 여사건의 확률",
+      "rpmType": "PS-020",
+      "rpmTitle": "주머니에서 같은 색 공을 꺼낼 확률"
+    },
+    {
+      "key": "high-gap-20261222|연속확률변수|PS-021",
+      "grade": "확률과 통계",
+      "unitSection": "연속확률변수",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "연속확률변수",
+      "rpmType": "PS-021",
+      "rpmTitle": "확률밀도함수의 그래프에서 확률 구하기"
+    },
+    {
+      "key": "high-gap-20261222|이항분포|PS-023",
+      "grade": "확률과 통계",
+      "unitSection": "이항분포",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항분포",
+      "rpmType": "PS-023",
+      "rpmTitle": "확률질량함수로 주어진 이항분포의 평균"
+    },
+    {
+      "key": "high-gap-20261222|이항정리|PS-024",
+      "grade": "확률과 통계",
+      "unitSection": "이항정리",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항정리",
+      "rpmType": "PS-024",
+      "rpmTitle": "이항정리로 거듭제곱의 나머지 구하기"
+    },
+    {
+      "key": "high-gap-20261222|확률변수와 확률분포|PS-026",
+      "grade": "확률과 통계",
+      "unitSection": "확률변수와 확률분포",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "확률변수와 확률분포",
+      "rpmType": "PS-026",
+      "rpmTitle": "부분분수꼴 확률질량함수의 확률"
+    },
+    {
+      "key": "high-gap-20261222|이항계수의 성질|PS-030",
+      "grade": "확률과 통계",
+      "unitSection": "이항계수의 성질",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "이항계수의 성질",
+      "rpmType": "PS-030",
+      "rpmTitle": "거듭제곱의 합의 전개식에서 계수 구하기"
+    },
+    {
+      "key": "high-gap-20261222|확률의 뜻|PS-031",
+      "grade": "확률과 통계",
+      "unitSection": "확률의 뜻",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "확률의 뜻",
+      "rpmType": "PS-031",
+      "rpmTitle": "두 주사위 눈의 합이 정해진 값일 확률"
+    },
+    {
+      "key": "high-gap-20261222|중복조합|PS-033",
+      "grade": "확률과 통계",
+      "unitSection": "중복조합",
+      "rpmBook": "high-gap-20261222",
+      "rpmMinor": "중복조합",
+      "rpmType": "PS-033",
+      "rpmTitle": "다항식 전개식의 서로 다른 항의 개수"
+    }
+  ]
+}

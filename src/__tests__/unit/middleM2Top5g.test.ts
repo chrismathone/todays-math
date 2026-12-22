@@ -714,7 +714,10 @@ describe("중2 확대 갈래 5차 g — 명부와 규약", () => {
     const mine = new Set(M2_TOP_5G.map((e) => e.key));
     for (const e of M2_TOP_5G) {
       const others = registeredTypes().filter(
-        (t) => t.unitSection === e.unitSection && !mine.has(t.key),
+        (t) =>
+          t.unitSection === e.unitSection &&
+          t.rpmBook !== "gap-20261222" && // 이 회차 뒤에 들어온 기출 보강 2차
+          !mine.has(t.key),
       );
       // 🔴 남의 유형이 하나도 없으면 이 검사는 «깨끗»이 아니라 «잴 것이 없다»다.
       expect(others.length, `${e.unitSection} 의 등록 유형`).toBeGreaterThan(0);
