@@ -272,6 +272,7 @@ async function main() {
   if (process.argv.includes("--pictures")) return listPictures(plans);
   const groups = (argValue("--groups") ?? "1,2,3,4,5").split(",").map(Number);
   const only = argValue("--types")?.split(",");
+  const { use } = loadAssets();
   // 유형 하나를 세 묶음씩 · 여섯 학년에 걸쳐 차례로 — 앞 줄을 모두 보고 짠다. 유형끼리는 같이 돈다.
   const results = await Promise.allSettled(
     BANK_TYPES.filter((type) => !only || only.includes(type)).map(
@@ -283,7 +284,10 @@ async function main() {
               (s) =>
                 s.type === type &&
                 Math.ceil(s.bundle / GROUP) === group &&
-                !scenarios.has(s.id),
+                // 그림 배정이 바뀐 칸은 새 그림으로 다시 짠다.
+                (!scenarios.has(s.id) ||
+                  (assetSortOf(s) !== null &&
+                    scenarios.get(s.id)!.asset !== use[s.id])),
             );
           });
           for (let i = 0; i < open.length; i += CHUNK) {
