@@ -119,16 +119,27 @@
 .outline:disabled {
   opacity: 0.5;
 }
+/* 칸 안의 작은 단추 — 밑줄 글자 대신 상자(원장님 2026-12-22 «버튼형식으로. 전부 통일») */
 .textButton {
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--learn-muted, #596c86);
-  font-size: 12px;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 작업실 공통 규칙이 단추 높이를 이 값으로 키운다 */
+  --control-height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font-size: 13px;
+  font-weight: 600;
+}
+.textButton:hover:not(:disabled) {
+  background: var(--learn-soft);
+}
+.textButton:disabled {
+  opacity: 0.5;
 }
 .select,
 .examSelect {
