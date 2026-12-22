@@ -1,0 +1,1289 @@
+{
+ "at": "2026-12-22T15:06:33.847Z",
+ "rows": [
+  {
+   "problemId": "acaa2b04-021e-43aa-a355-7618754cf06c",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2830c44a-71eb-4e31-90b5-b7a7d0c5b122",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a4cd84fb-aca7-459f-bc4e-4a4af15a3989",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1ebfa39b-dbaf-418f-bb1c-88410de13ded",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "67505d6c-0162-43fe-9979-5d732a883aa8",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "09ee3660-9bb9-4477-b6e9-446cbe85a08e",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5850c6fd-4af0-4111-a38d-7d8f69bbe99a",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4436dbfa-33b0-4fa7-b873-6c8b654ac774",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a7618fed-b67d-41fd-8339-bc7211ee8d80",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "85caf2c3-6316-46dd-b450-dc078fac2eb6",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f287acee-3976-4ee8-8484-7401d28693a5",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f08b7088-f1b1-4996-bd26-fad1b76d53ad",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0f25aab3-e373-460e-995f-d881531d8789",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f60274f9-c4d0-4475-a5c3-e077ee8593ab",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "c41d7d47-c79b-43db-9fd7-ef25f33d9f29",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1acd8f8e-1b4b-4ed3-99b2-964e7efbf619",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "64ffa3a8-7744-4261-a95d-ab65cf196d2f",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "cdcded2e-34fa-497e-af42-d6a51041b4b6",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f0639759-e47a-4705-aa42-1739f089fb6a",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "318d2378-6b4b-4b88-8ef3-c3f750aa1991",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-011|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "33ae7917-a2c6-403c-a247-1ba243846071",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "efbf1ace-e814-44c3-8896-9c1dd591e138",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0d2937e5-df11-4bad-9f80-834207ce91fe",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "da85d33f-1a95-4d32-b000-1e6add93384b",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "d35497a3-d52e-4775-b576-559cd202d546",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e74150dc-91b7-4f3b-9a79-d323d6512e8e",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "7b311da6-a591-4dd5-803a-e7d85a6ad544",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "02c7c284-f8b6-4bc4-a805-ac7444815049",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "50973bb1-34d6-473f-8996-d6feb5ac274d",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5161bc85-be32-4f2d-8f5c-c81c13fddb27",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "c1caf154-011f-4f90-a843-073cd993074a",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "547236e3-1a84-48ac-9282-567192269a5b",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2abe0075-41a8-48b7-b667-47951524e0c8",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0109935f-7487-4ae5-aa20-9117e6af2f1f",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "95530140-28a9-45b1-8257-9bd2ce6ecfb2",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "01d49fc8-5816-4653-8014-625709492283",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b2307513-5c81-4756-8225-5ca5dd19f9e5",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "694c386c-91e5-4e63-8011-2a56c0a52af8",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "da9d7eb4-16fc-400a-886c-cfd42f53fcf0",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "813b343d-36fe-4cfd-869b-c33138a3e58f",
+   "externalId": "engine-high:high-gap-20261222|항등식|H1-022|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0ab7adb6-037c-4e0e-ac24-c1af58e6436a",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "606a1fc9-5b23-4e3f-813a-d8dc3478cc92",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "80066ff0-c663-48b5-b5d0-05c90f7604d4",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "74b3680f-8757-4f1f-ba19-dadfa5de4207",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "26638c34-32cf-44af-9be6-81abd523bbd7",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1d59a48c-2301-41fe-bf19-3e8689428694",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4efb0d5e-0ae3-447f-b89d-1acdd11d6ade",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "c19b11a8-31c9-41e3-9d51-badf1d26547c",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b0636bab-b219-4930-9854-9b204cc4b828",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "fc956e7b-2bdd-4fe4-9842-e8355782937d",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "d2071b3e-554f-443d-8363-056d916779f1",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "fb6a2643-189a-4325-be0a-9fab27941578",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4884b423-57f7-4117-b290-78cb5d042058",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "8f48af3f-8b02-47c3-b0a4-7792e5ea9961",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e25ad928-b895-40c6-b713-585158238a28",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "399f6e63-f2f1-4f6d-a66f-e099dcb92af4",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a2704002-3004-40dd-9576-609c8a82d086",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a1bf1652-0490-4258-a5c7-ecf4418eee9b",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ff96d652-6424-4c8b-8122-32c089730d27",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "19a2cc31-8078-41c3-9038-019c151b33c5",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-024|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6da466f4-52db-408e-9a19-3e818918db12",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ffaa96fb-414f-4608-888d-324c815b5a3a",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a73d3147-745a-457a-8359-518ba3eda399",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "8c922c5a-12dc-42ef-ab93-4bb8ec63dd14",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "33d70177-3139-4801-9ac5-16966b8db84d",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "62a70b6a-b822-4e93-bc2c-424ac6d1dd3e",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "25809fc7-7dda-46e8-8094-1ee4c5c220ef",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "448a45d8-2905-4267-b465-3e0ca8c92f24",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f9a589fc-1ab4-4043-8c43-f99382505a17",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ca4680b0-032f-4d2b-93e4-ce81657a6277",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2ade4563-d064-4ce7-94d1-4cdeb15ad204",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1a783c40-c90d-4484-b087-6d9bc8c1ff83",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "aff0cb4a-560d-424d-a4e0-81054fcaee7f",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e60604a6-49b2-428b-93ab-e14ebed1987b",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "97a30eb8-ffaa-454c-b71d-3b9e726b08d1",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "221ce97b-59e7-4b7d-9111-5e42c2bb2f5f",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "9abc3a18-d3ca-400b-a4c1-dadea2bfd8b0",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "fb9d2267-c3f5-4459-ad6c-37abfc5a102c",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a67ba52f-2088-4f6c-bc10-889cc396f706",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6ca6ee2a-596a-453b-b9bc-4895482dc4b1",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-025|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ded1ba9c-bb4a-4f49-82ce-e36dda86e184",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "9cc8dab1-b9ea-4f75-bfa9-374eee063871",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "77637561-e9d8-46aa-aae6-2764a5c0f7cf",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "da913389-ffc8-412c-8ad3-b556e0edf1c6",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1df6080d-9440-4ff5-847a-a9f0ad01487b",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3223a319-8684-4b0e-94fe-0399a772f3e0",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "20f4c2c7-a422-4ec7-a669-fe5b11eb1dc0",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1b8da646-5c1f-470b-9c4c-2684f2271b80",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "442fc970-08a8-42fb-b263-83fd56779a00",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1d124111-da74-4cbd-91ad-4cc533eddae3",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3a7cc527-cad4-49e4-8f01-fcf05ab278f1",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "46878e89-da4c-46eb-9c38-046732231f6e",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2fbe888d-4f87-4b93-815f-237b3aa1b80b",
+   "externalId": "engine-high:high-gap-20261222|경우의 수|H1-027|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b345cdf2-4a87-40ea-896d-9a536d5f0f24",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3bb6d53e-d749-4cec-9306-066cac8c580b",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "209e8181-9e46-42ec-88d1-ca00ed07f125",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e4e06f99-1d95-40cf-8e35-ffd2b66e96e5",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "cac3bfe3-7251-48ae-b6a6-339fc4134656",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a930809d-b706-4df5-aa5f-528082bc07ac",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ed2e76d7-cb6e-4998-ac19-33ca19fd3ef3",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "020ad785-2f6c-44d4-bffd-c149903f6950",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e4f491bb-050b-4d07-a4c8-039d9a95e586",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "917eccfd-cd77-4b92-9b93-811bcd9b5943",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6eba41b8-9cb5-480d-9ee3-7ee8ae88d32f",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6e882803-215d-4894-a3eb-4229c9cfdae1",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1bf7afe7-4bbf-4b87-811c-b763e7e5da58",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5325b54f-f3df-44fc-8485-433aef7933a9",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "75e9ceea-9ce8-4823-835a-15d0e7ba721c",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "10771dda-cf6c-46f5-9b1d-16ae62812492",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "26022231-61e7-4cf8-8588-6dfd37c7c2b5",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2236985c-d82b-400b-81d4-58a528d70536",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "710c283c-7ff3-410c-a82b-32b0b1f090f7",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "251f9d42-8855-4c18-96f6-df4378c5b8a3",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-029|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a113dfe6-c171-423c-b827-10b375cdb336",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3de3baca-0115-48f9-bfd1-03ed9a0a55ce",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "079b54a4-b39f-4107-8219-38096ec2baf4",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "bbbfd81f-970f-4bc7-8e89-7b6eb00a6e5c",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "d6bcc634-bc12-408d-b886-6ecc9cfbdb20",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "bc073db3-43d9-41e9-8534-468621b6a4a9",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6a464ee4-e087-420d-b2cf-24b9d871333d",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ff20eb94-8b1d-44be-9921-2901b33e0980",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "1f4e1c3f-e978-42c7-bcbb-9b8f05f5d8f9",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "520a1a42-6374-4ca3-9bc2-24aff6dd9cd0",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2591d1a1-80b2-476f-ade0-4a31ef69f824",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "cacdd3d2-4432-4349-b9f4-d640d8ad2d47",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f650a0a1-252b-41f1-afae-cedfbc89d731",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "764f7484-dbaf-44c9-8283-253c453a248c",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "16621371-f5a1-4810-832f-55692e3b5590",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5ba66120-bb27-4d5b-b274-9bd20afc53c1",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-032|s20261222|v10|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3e2ad90f-78ba-4c97-88ed-df4b09f57f64",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "8e7c9e7c-ddf8-4312-99da-98e1a10918c4",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0ba25669-0d45-44b2-850e-a73de2db2cb3",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5ef37b6e-4ddb-4650-b9b4-d96a71458680",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "8b7425c9-3d66-4f13-8496-aafe8c0ad5c8",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "10d345b2-a271-415c-9270-7b0065e46b47",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b36849bc-b6b6-4070-b0bf-6fb55043f8e0",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5b2f4578-9873-438f-b070-f1c3481565c3",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2aef1f2e-d598-4450-904c-05390d6a6e4c",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b2f1b0b2-3d62-4b48-b580-b6c1d449be87",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "59a8f191-6a46-4cb9-a398-57f507e323df",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3ebe5932-de0c-4dc6-a938-327f8c880c6e",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "8f79d48e-be0e-40c2-a2f1-84bbc898824e",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b2e5c9e8-c734-4d42-925b-6f5f892831f6",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "470cf8d2-7678-415a-911c-a78e2f82481d",
+   "externalId": "engine-high:high-gap-20261222|나머지와 인수정리(2)|H1-045|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "537d58fb-f592-47c1-81e5-fa9ea5473992",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6160f67b-06b5-4a00-8e97-c351a8c41714",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2ceadd2b-c55c-47c8-a69e-8d4b80641168",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "db0e7d35-c82d-4ec9-ba03-45d7a9ab53b1",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "99102834-fe97-40c6-970a-97ed13c33e8e",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e40e5797-ccf5-454a-811f-2408083836cf",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "7901298d-1f68-4932-a540-7983a73d0426",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "c01fd90a-a4f4-4f92-bc60-7fd25e17a6d3",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b5e2f910-81d9-475b-ad91-ac97693577c4",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4192ca57-6224-4440-b583-42f915684c47",
+   "externalId": "engine-high:high-gap-20261222|허근의 성질 x³=1,x³=-1|H1-046|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b0e2db67-d60d-4f6d-8886-1c23a0a5b251",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "a0565609-48b6-4e7c-8e7e-2aecd882d7ad",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "bc0e1c8b-4c77-40a9-a55a-58c393c3b8fc",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "dddba8de-91ee-48d8-8142-f7fae8228757",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "b09c638a-b7ac-46db-9ea4-8c54bacb596f",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "2950417b-6056-4290-b638-996d61164a25",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "c15201f5-bc40-45db-9fa7-bb38ee0eb933",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "996617d3-ae24-48d5-85af-37dfe11a49ac",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "90b804e8-64e6-47fd-ac2c-cf2275e94dd1",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "aa0970bd-934a-4532-b4f2-3a3a781578f0",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5ea7fec0-d0fd-41e1-8c8a-d9a84a7b5071",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4b892460-a684-4d29-bbd6-352dff233e07",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "fb1892bc-98d9-46df-acad-0c076b2fe678",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0407177b-b3a8-44a8-9663-38e9e2864c97",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6e52d9ed-ec30-41cf-94b1-9979ba2f41f4",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "7359acd5-da77-4b9e-aef3-f63deba76535",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "db7ee761-05df-4a89-8683-870db8987aad",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "07d1c97c-f53b-4ceb-8887-25b675f6dd5c",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f82159c8-8c2b-45b6-a5f3-ce0cabcf418b",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "34ce0cd7-2a5c-4091-966c-1dc0bfedbdc5",
+   "externalId": "engine-high:high-gap-20261222|i의 거듭제곱|H1-056|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5230e86d-e8a2-4dd3-8308-d11037c3c73b",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "dd66af09-d2c4-42c3-8489-723bed89b6fa",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "25b197e5-2e06-46a0-a086-dbcf1a2cf64b",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "15377401-22ca-4b9d-b982-d3924f1393b4",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3a4c9559-1234-48bc-9df2-0154a40a49a9",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3e935192-9186-4404-99a2-677e900a3bb9",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "98710ef8-f730-4540-9d55-f320d691503b",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "fae70b8d-edcc-4a41-8e01-d83db199e68d",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "54add179-fe57-403d-b517-4cd1a2c4e77c",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "7c439fd4-eadb-4cba-8f38-dcf42d9f68e3",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "83e535b3-2014-40c3-a0e1-521544080b2c",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "40c18048-e5f4-4b87-bbb4-ba4ec66a2cde",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4cbf2d7f-eba5-490f-bfd0-0fb81261a304",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "46230767-41f0-4107-b33f-2825b55bbb54",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "c4ea07f1-b134-4dad-bb08-97d4a74e1f42",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "3c6de337-7ff3-49f1-b254-734ae39a9a42",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "dcdfe37b-1046-489d-83e7-2e5d6bca1ec1",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "6aebd9a1-4ccf-4170-b00f-b772a325e6d8",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4df79720-1101-4c7b-bc2c-2e05a6b8a392",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "dcb37532-98c4-4b49-8cf5-c6f937f077c0",
+   "externalId": "engine-high:high-gap-20261222|조합|H1-067|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "67cb3d39-57a5-4247-bfdc-4084cfbce5c7",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v0|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e6531f90-6271-48cd-95a9-4148bbad598d",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v0|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "696246fc-d2ed-4718-a9ea-77bd9b63dec4",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v1|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "4fc0fa43-d7d1-4674-ab99-39f5bcb135ac",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v1|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "e9f88f82-7cd8-46c7-8046-4f727781fdb6",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v2|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "9fcfc0e3-5816-4cd2-b1c9-01e45245d09a",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v2|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5f42898f-7adf-4eea-ac4f-d2d9e65bcef4",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v3|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "5bf7245c-3ed9-4295-91b7-b4fd6123c9cd",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v3|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "462f6568-13b2-4e61-9bf4-bb1f8d4dc4e6",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v4|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "0429970f-3bf0-45b4-be43-c8d1c6dc6a46",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v4|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "d7ff930d-5fe0-4427-891a-4dd9a6ba258d",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v5|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "bd308ccc-0f05-4e7e-9b15-82fd64e4292f",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v5|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "804170dd-bbb7-463a-ace3-894053ab26aa",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v6|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "aa1fb66f-6bb2-48c3-8ae0-a7d872b7d259",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v6|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "f707ea34-3251-4188-ac85-e7e9dfbcd825",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v7|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "165089dc-707d-4b9a-af9e-2608c372f1bf",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v7|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "bd2ac7f4-4604-479d-ad0b-9eddc432d126",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v8|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "cb75ec51-a51e-4360-9f1e-6f77be9ee0a3",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v8|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "9196ea75-ce2e-41e6-b8c2-7cf54b5769ed",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v9|객관식",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  },
+  {
+   "problemId": "ff83106c-10fe-4475-a57e-fdeaa6b34548",
+   "externalId": "engine-high:high-gap-20261222|곱셈공식의 변형|H1-082|s20261222|v9|단답형",
+   "before": true,
+   "reason": "공통수학1 250문항 재검증: 보완 206행 및 원작성/중복 근본 8행, 신규 출제 제한. 미리검증 및 전수 판정 원장 보존."
+  }
+ ]
+}
