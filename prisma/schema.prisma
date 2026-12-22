@@ -2886,6 +2886,54 @@ model BankReadRevision {
   @@map("bank_read_revision")
 }
 
+// 시험지 만들기 «출제 범위 불러오기» — 미리 센 단원별 수(2026-12-22 · 마이그레이션 20261222120000_bank_scope_counts).
+// 앱은 raw SQL 로만 읽고 쓴다(src/lib/bankScopeCounts.ts) — 표가 없으면 옛 셈으로 간다. 표지는 트리거가 남긴다.
+// CHECK 제약 · RLS · 트리거는 마이그레이션에만 있다.
+model BankScopeCountState {
+  scopeKey         String                 @id @map("scope_key")
+  predicateVersion String                 @map("predicate_version")
+  refreshedAt      DateTime               @default(now()) @map("refreshed_at") @db.Timestamptz(6)
+  unitCounts       BankScopeUnitCount[]
+  familyCounts     BankScopeFamilyCount[]
+
+  @@map("bank_scope_count_state")
+}
+
+model BankScopeUnitCount {
+  scopeKey  String              @map("scope_key")
+  unitId    String              @map("unit_id") @db.Uuid
+  held      Int
+  available Int
+  rowCount  Int                 @map("row_count")
+  state     BankScopeCountState @relation(fields: [scopeKey], references: [scopeKey], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([scopeKey, unitId])
+  @@map("bank_scope_unit_count")
+}
+
+model BankScopeFamilyCount {
+  id        BigInt              @id @default(autoincrement())
+  scopeKey  String              @map("scope_key")
+  unitId    String              @map("unit_id") @db.Uuid
+  familyKey String?             @map("family_key")
+  held      Int
+  available Int
+  rowCount  Int                 @map("row_count")
+  state     BankScopeCountState @relation(fields: [scopeKey], references: [scopeKey], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([scopeKey, unitId], map: "bank_scope_family_count_unit_idx")
+  @@map("bank_scope_family_count")
+}
+
+model BankScopeDirtyUnit {
+  id      BigInt   @id @default(autoincrement())
+  unitId  String   @map("unit_id") @db.Uuid
+  notedAt DateTime @default(now()) @map("noted_at") @db.Timestamptz(6)
+
+  @@index([unitId], map: "bank_scope_dirty_unit_unit_idx")
+  @@map("bank_scope_dirty_unit")
+}
+
 model StudentEnrollment {
   id             String    @id @default(uuid()) @db.Uuid
   bindingId      String    @map("binding_id") @db.Uuid

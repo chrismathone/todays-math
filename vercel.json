@@ -38,6 +38,10 @@
     {
       "path": "/api/exam-analysis/trends/insights/cron",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/problems/scope-counts/cron",
+      "schedule": "*/5 * * * *"
     }
   ]
 }
