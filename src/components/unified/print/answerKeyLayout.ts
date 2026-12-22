@@ -1,3 +1,19 @@
+import type { FlowInfo } from "./flowCuts";
+import { bestCut } from "./flowPack";
+
+/** 해설 문항 사이의 최소 간격(px) — 문제지 여백을 좁게 골라도 해설은 이만큼 띄운다(원장님 2026-12-22). */
+export const MIN_SOLUTION_GAP = 28;
+export const solutionGap = (spacing: number) =>
+  Math.max(MIN_SOLUTION_GAP, spacing);
+
+/** 나눠 실은 해설 한 조각 — 문장 `[from, to)`. 번호 · 정답 줄은 첫 조각(`from` 0)에만 있다. */
+export interface SolutionPiece {
+  from: number;
+  to?: number;
+}
+/** 조각마다 더 드는 높이 — 문단 여백과, 문장 사이 선이 글줄 상자의 끝과 어긋나는 몫. */
+const PIECE_ALLOWANCE = 8;
+
 /** H2 geometry decisions consume measured DOM sizes, never source-string length. */
 export const ANSWER_SPANS = [1, 2, 3, 5] as const;
 export type AnswerSpan = (typeof ANSWER_SPANS)[number];
@@ -31,6 +47,8 @@ export interface AnswerPageLayout {
   solutionIndices: number[];
   /** Scales apply only to legacy-compatible, individually oversized solutions. */
   scales: number[];
+  /** 한 단보다 긴 해설의 이 단 몫 — 글자를 줄이지 않고 문장 사이에서 나눠 다음 단으로 잇는다. */
+  pieces?: (SolutionPiece | undefined)[];
   splitIndex: number;
   indices: number[];
   groupStart: number;
@@ -103,7 +121,7 @@ export function packAnswerRows(
 }
 export function paginateAnswerPages(
   rows: AnswerKeyRow[],
-  solutions: { index: number; height: number }[],
+  solutions: { index: number; height: number; flow?: FlowInfo }[],
   config: {
     available: number;
     headingHeight: number;
@@ -120,6 +138,7 @@ export function paginateAnswerPages(
       keyRows: [],
       solutionIndices: [],
       scales: [],
+      pieces: [],
       splitIndex: 0,
       indices: [],
       groupStart: config.groupStart ?? 0,
@@ -143,6 +162,10 @@ export function paginateAnswerPages(
     used += row.height;
   }
   let next = 0;
+  // 한 단보다 긴 해설을 자르는 중이면 다음 조각의 시작
+  let from = 0;
+  let fromLines = 0;
+  let fromStep = 0;
   while (next < solutions.length) {
     if (!page) {
       page = create();
@@ -152,11 +175,6 @@ export function paginateAnswerPages(
       config.available -
       used -
       (page.keyRows.length ? config.headingHeight : 0);
-    // A normal solution moves intact; it is never shrunk into the key's remainder.
-    if (page.keyRows.length && solutions[next].height > budget) {
-      page = undefined;
-      continue;
-    }
     for (
       let column = 0;
       column < config.columns && next < solutions.length;
@@ -166,14 +184,33 @@ export function paginateAnswerPages(
       let count = 0;
       while (next < solutions.length) {
         const item = solutions[next];
-        if (page.keyRows.length && item.height > budget) break;
         const gap = count ? config.gap : 0;
-        if (count && columnUsed + gap + item.height > budget) break;
-        const scale = Math.min(1, budget / Math.max(1, item.height));
+        const room = budget - columnUsed - gap;
+        const rest = item.height - from + (from > 0 ? PIECE_ALLOWANCE : 0);
+        // 빈 단에 들어가는 해설은 통째로 옮긴다 — 한 단보다 긴 것만 자른다
+        const cut =
+          rest > room && item.flow && item.height > config.available
+            ? bestCut(item.flow, from, fromLines, room - PIECE_ALLOWANCE)
+            : undefined;
+        // A normal solution moves intact; it is never shrunk into a remainder.
+        if (rest > room && !cut && (count || page.keyRows.length)) break;
+        const scale = cut ? 1 : Math.min(1, room / Math.max(1, rest));
         page.solutionIndices.push(item.index);
         if (!page.indices.includes(item.index)) page.indices.push(item.index);
         page.scales.push(scale);
-        columnUsed += gap + item.height * scale;
+        page.pieces!.push(
+          from > 0 || cut ? { from: fromStep, to: cut?.step } : undefined,
+        );
+        if (cut) {
+          from = cut.y;
+          fromLines = cut.lines;
+          fromStep = cut.step ?? 0;
+          break;
+        }
+        from = 0;
+        fromLines = 0;
+        fromStep = 0;
+        columnUsed += gap + rest * scale;
         count++;
         next++;
       }

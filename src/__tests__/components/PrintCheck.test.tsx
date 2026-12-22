@@ -305,7 +305,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 202: figure-oversize-engine-20261217 — 81mm 교재 칸에 맞춘 엔진 그림과 학습지 출력.
     // 203: textbook-binding-spread-20261221 — 교재 제본소 파일(표지 펼침 · 책등 · 본문 PDF · 스위치 TEXTBOOK_SPINE 뒤).
     // 204: textbook-academy-name-20261221 — 교재 학원 이름을 지점마다(열한 자리 · 워터마크 칸 폭 맞춤).
-    expect(ITEMS.length).toBe(204);
+    // 205: worksheet-solution-flow-20261222 — 시험지 해설지의 채점 기준표 빼기 · 긴 풀이 이어 싣기.
+    expect(ITEMS.length).toBe(205);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
