@@ -19,6 +19,9 @@ import {
   type PracticeAudioGrant,
   type PracticeMediaDeps,
 } from "./media";
+import { listeningNationalImportEnabled } from "../nationalImport";
+import { listeningMediaSource } from "../runtime/http";
+import { createOwnPracticeSets, ownCarrierScope } from "./ownSets";
 import {
   practiceCatalog,
   practiceDatabase,
@@ -28,6 +31,14 @@ import { practiceCarrierScope } from "./setImport.server";
 import { readPracticeImage } from "./setStore";
 import { practiceNotFound } from "./store";
 
+/** 🔴 판정은 허락(`PracticeAudioGrant`)을 만드는 쪽(`media.ts`)이 끝냈다 — 여기서는 그 자산 하나만 연다 */
+const onlyGranted = async (
+  grant: PracticeAudioGrant,
+  target: { action: string; setId: string; assetId?: string },
+) =>
+  target.action === "playback" &&
+  target.setId === grant.carrierSetId &&
+  target.assetId === grant.assetId;
 const storageConfig = readListeningStorageConfig();
 const storage = storageConfig ? createListeningStorageApi(storageConfig) : null;
 const audio = storage
@@ -35,13 +46,31 @@ const audio = storage
       store: new PrismaStorageListeningMediaStore(db, storage),
       storage,
       mp3PlaybackEncoding: "scrubbed_mp3",
-      authorize: async (grant, target) =>
-        target.action === "playback" &&
-        target.setId === grant.carrierSetId &&
-        target.assetId === grant.assetId,
+      authorize: onlyGranted,
       resolveScope: (_grant, setId) => practiceCarrierScope(db, setId),
     })
   : null;
+
+const ownAudio = createListeningMediaService<PracticeAudioGrant>({
+  ...listeningMediaSource,
+  authorize: onlyGranted,
+  resolveScope: (_grant, setId) => ownCarrierScope(practiceDatabase, setId),
+});
+const serve =
+  (
+    service: Pick<typeof ownAudio, "serve">,
+  ): NonNullable<PracticeMediaDeps["serveAudio"]> =>
+  (grant, request, signal) =>
+    service.serve(
+      grant,
+      {
+        setId: grant.carrierSetId,
+        assetId: grant.assetId,
+        method: request.method,
+        range: request.range,
+      },
+      { signal },
+    );
 
 const mediaDeps = {
   db: practiceDatabase,
@@ -49,25 +78,19 @@ const mediaDeps = {
   current: (setId) => practiceCatalog.current(setId),
   version: (setId, version) => practiceCatalog.version(setId, version),
   list: () => practiceCatalog.list(),
-  serveAudio: audio
-    ? (grant, request, signal) =>
-        audio.serve(
-          grant,
-          {
-            setId: grant.carrierSetId,
-            assetId: grant.assetId,
-            method: request.method,
-            range: request.range,
-          },
-          { signal },
-        )
-    : null,
+  serveAudio: audio ? serve(audio) : null,
   readImage: (sha256) => readPracticeImage(practiceDatabase, sha256),
 } satisfies Omit<PracticeMediaDeps, "teacher">;
 
 export const practiceMedia = createPracticeMedia({
   ...mediaDeps,
   teacher: (userId) => prismaPracticeAccess.teacher(userId),
+  own: {
+    ...createOwnPracticeSets(practiceDatabase, {
+      nationalOpen: () => listeningNationalImportEnabled(),
+    }),
+    serveAudio: serve(ownAudio),
+  },
 });
 
 /** 원장 시연은 같은 세트 · 매체 판정에 원장 전용 관문을 붙인다. */

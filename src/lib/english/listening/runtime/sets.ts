@@ -172,7 +172,12 @@ export function normalizeListeningLines(
   group: ListeningDraftGroupInput,
   previous: ListeningDraftGroupInput | undefined,
 ): ListeningDraftGroupInput["transcript"] {
-  const { lines, linesStale: _client, ...rest } = group.transcript;
+  const {
+    lines,
+    linesStale: _client,
+    speechPace: sent,
+    ...rest
+  } = group.transcript;
   if (!lines) return rest;
   // 대본 글은 문장에서 짓는다 — 화면은 문장만 고치면 된다. 문장을 두고 글 칸만 고친 요청은 고침이 말없이 사라지므로 돌려보낸다.
   const derived = listeningLinesTranscript(lines);
@@ -181,8 +186,16 @@ export function normalizeListeningLines(
       throw invalid(
         "문장으로 나뉜 대본입니다. 대본과 해석은 문장별로 고쳐 주세요.",
       );
-  const transcript = { ...rest, ...derived };
-  if (group.audio?.assetId !== previous?.audio?.assetId)
+  const sameAudio = group.audio?.assetId === previous?.audio?.assetId;
+  // 음원이 있으면 그것을 만든 빠르기는 서버가 안다 — 요청이 빼거나 바꿔 보내도 지킨다.
+  const speechPace =
+    (group.audio && sameAudio && previous?.transcript.speechPace) || sent;
+  const transcript = {
+    ...rest,
+    ...derived,
+    ...(speechPace ? { speechPace } : {}),
+  };
+  if (!sameAudio)
     return {
       ...transcript,
       lines: lines.map((line) => ({ ...line, time: null, clipKey: null })),

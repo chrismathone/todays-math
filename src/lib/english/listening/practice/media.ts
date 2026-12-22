@@ -23,18 +23,33 @@
  * 교사 미리 듣기(`preview*` — 원장님 위임 결정 2026-12-11 · 교사 Hi-fi 최종의 «회차» 탭): 영어듣기 메뉴 교사(`teacher()` — 기존
  * 교사 듣기 판정)가 보이는 세트의 목록 · 세트(문항 · 대본 · 해석 · 정답) · 회차 음원(범위 요청) · 그림을 읽는다. 실전 제한은 없다.
  * 원본은 학생과 같이 서버 스위치 뒤에 있다(꺼져 있으면 없는 세트).
+ *
+ * 직접 만든 듣기(`own` · 원장님 2026-12-22): 전국 세트가 아닌 번호는 `ownSets.ts` 의 판정(그 과제를 받은 학생 · 만든 선생님과 그 지점
+ * 관리자)을 지난 것만 내 준다. 학생 주소는 전국 세트와 같고, 교사 미리 듣기는 `previewOwn*` 로 따로 있다.
+ *
  * 오류는 `PracticeError`(본문은 다른 연습 API 와 같은 꼴). 성공 응답은 `private, no-store`(그림은 지문 ETag 로 다시 확인).
  * 그림은 판 문서의 지문 · 매체 지도의 지문 · 바이트가 하나일 때만 낸다(4차 4S3 — `imageResponse`).
  */
 import { createHash } from "node:crypto";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
+import type {
+  OwnListeningSet,
+  OwnListeningSetSummary,
+} from "@/contracts/listeningPracticeOwn.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
+import { kstDateOf } from "@/lib/kstDate";
+import type { ScopeViewer } from "@/lib/ownerScope";
 import { summarizeSet } from "./catalog";
 import type { CatalogSetSummary } from "./homework";
 import { decideListeningRange } from "../media/range";
 import { settleExam } from "./exam";
 import { practiceImageSha256s, practiceItemImageKeys } from "./mediaMap";
+import {
+  OWN_SET_VERSION,
+  type OwnPracticeSet,
+  type OwnPracticeSets,
+} from "./ownSets";
 import type { StoredPracticeSet } from "./setStore";
 import {
   findExam,
@@ -62,8 +77,8 @@ export interface PracticeMediaDeps<Actor = string> {
   db: PracticeSql;
   /** 학생 세션 → 학생(기존 학생 듣기 판정 — 활성 · 비밀번호 바꿈 · 메뉴) */
   student(session: StudentSession): Promise<{ studentId: string }>;
-  /** 미리 듣기 권한. 들일 수 없으면 `PracticeError` 를 던진다 */
-  teacher(actor: Actor): Promise<unknown>;
+  /** 미리 듣기 권한. 들일 수 없으면 `PracticeError` 를 던진다. 돌려준 사람으로 직접 만든 듣기의 소유를 판정한다(없으면 닫힘) */
+  teacher(actor: Actor): Promise<{ viewer: ScopeViewer } | void>;
   /** 지금 판(원본 스위치 반영) */
   current(setId: string): Promise<StoredPracticeSet | null>;
   /** 옛 판(원본 스위치 반영) — 판 · 실전이 적은 판 번호로 읽는다 */
@@ -84,6 +99,10 @@ export interface PracticeMediaDeps<Actor = string> {
   readImage(
     sha256: string,
   ): Promise<{ mimeType: string; bytes: Buffer } | null>;
+  /** 직접 만든 듣기의 발행본 — 판정은 그 안에 있다. 없으면(원장 시연) 전국 세트만 */
+  own?: OwnPracticeSets & {
+    serveAudio: NonNullable<PracticeMediaDeps["serveAudio"]>;
+  };
   now?: () => Date;
 }
 
@@ -106,6 +125,12 @@ export interface PracticePreviewSet {
   origin: "original" | "variant";
   audio: { assetId: string; durationMs: number }[];
   set: ListeningPracticeSet;
+}
+/** 교사 미리 듣기의 직접 만든 듣기 하나 */
+export interface PracticePreviewOwnSet {
+  version: number;
+  audio: { assetId: string; durationMs: number }[];
+  set: OwnListeningSet;
 }
 const previewOrigin = (stored: StoredPracticeSet) =>
   stored.set.kind === "original" ? ("original" as const) : ("variant" as const);
@@ -173,7 +198,8 @@ export function createPracticeMedia<Actor = string>(
     setId: string,
     has: (stored: StoredPracticeSet) => boolean,
   ) {
-    const current = await visibleSet(setId);
+    const current = await deps.current(setId);
+    if (!current) return null;
     if (has(current)) return current;
     for (const version of await openedVersions(studentId, setId)) {
       if (version === current.version) continue;
@@ -192,11 +218,54 @@ export function createPracticeMedia<Actor = string>(
     setId: string,
     version: number,
   ) {
-    const current = await visibleSet(setId);
+    const current = await deps.current(setId);
+    if (!current) return null;
     if (version === current.version) return current;
     if (!(await openedVersions(studentId, setId)).includes(version))
       throw practiceNotFound();
     return (await deps.version(setId, version)) ?? current;
+  }
+
+  // ── 직접 만든 듣기 ──
+  const ownForStudent = async (studentId: string, setId: string) =>
+    (await deps.own?.forStudent(studentId, setId, kstDateOf(now()))) ?? null;
+  async function ownForTeacher(actor: Actor, setId: string) {
+    const me = await deps.teacher(actor);
+    const found =
+      me && deps.own ? await deps.own.forTeacher(me.viewer, setId) : null;
+    if (!found) throw practiceNotFound();
+    return found;
+  }
+  function ownAudioResponse(
+    found: OwnPracticeSet | null,
+    assetId: string,
+    request: PracticeMediaRequest,
+  ) {
+    if (!deps.own || !found?.media.audio.some((a) => a.assetId === assetId))
+      throw practiceNotFound();
+    return deps.own.serveAudio(
+      { carrierSetId: found.media.carrierSetId, assetId },
+      { method: request.method, range: request.range },
+      request.signal,
+    );
+  }
+  async function ownImageResponse(
+    found: OwnPracticeSet | null,
+    key: string,
+    request: PracticeMediaRequest,
+  ) {
+    const bytes = found && (await deps.own?.image(found, key));
+    if (!bytes) throw practiceNotFound();
+    return new Response(
+      request.method === "HEAD" ? null : new Uint8Array(bytes),
+      {
+        headers: {
+          ...HEADERS,
+          "Content-Type": "image/png",
+          "Content-Length": String(bytes.byteLength),
+        },
+      },
+    );
   }
 
   /** 세트의 회차 음원 전체 — 자산이 그 판의 것일 때만, 범위 요청은 기존 음원 길이 그대로 */
@@ -276,6 +345,12 @@ export function createPracticeMedia<Actor = string>(
       const hasAsset = (s: StoredPracticeSet) =>
         s.media.audio.some((a) => a.assetId === assetId);
       const stored = await studentSetWith(me.studentId, setId, hasAsset);
+      if (!stored)
+        return ownAudioResponse(
+          await ownForStudent(me.studentId, setId),
+          assetId,
+          request,
+        );
       const exam = await liveExam(me.studentId);
       if (exam) {
         const examSet = await deps
@@ -389,6 +464,14 @@ export function createPracticeMedia<Actor = string>(
         return imageResponse(stored, key, request);
       }
       const stored = await studentSetAt(me.studentId, setId, version);
+      if (!stored) {
+        if (version !== OWN_SET_VERSION) throw practiceNotFound();
+        return ownImageResponse(
+          await ownForStudent(me.studentId, setId),
+          key,
+          request,
+        );
+      }
       if (!stored.media.images[key]) throw practiceNotFound();
       return imageResponse(stored, key, request);
     },
@@ -449,6 +532,52 @@ export function createPracticeMedia<Actor = string>(
     ): Promise<Response> {
       await deps.teacher(actor);
       return imageResponse(await visibleSet(practiceId(setId)), key, request);
+    },
+
+    /** 교사 — 과제로 고를 직접 만든 듣기(이 사람이 볼 수 있는 자료의 가장 새 발행본) */
+    async previewOwnSets(
+      actor: Actor,
+    ): Promise<{ sets: OwnListeningSetSummary[] }> {
+      const me = await deps.teacher(actor);
+      return { sets: me && deps.own ? await deps.own.list(me.viewer) : [] };
+    },
+
+    /** 교사 — 직접 만든 듣기 하나(대본 · 해석 · 정답 포함) */
+    async previewOwnSet(
+      actor: Actor,
+      setId: string,
+    ): Promise<PracticePreviewOwnSet> {
+      const { set, version, media } = await ownForTeacher(
+        actor,
+        practiceId(setId),
+      );
+      return { version, audio: media.audio, set };
+    },
+
+    async previewOwnAudio(
+      actor: Actor,
+      setId: string,
+      assetId: string,
+      request: PracticeMediaRequest,
+    ): Promise<Response> {
+      return ownAudioResponse(
+        await ownForTeacher(actor, practiceId(setId)),
+        practiceId(assetId),
+        request,
+      );
+    },
+
+    async previewOwnImage(
+      actor: Actor,
+      setId: string,
+      key: string,
+      request: PracticeMediaRequest,
+    ): Promise<Response> {
+      return ownImageResponse(
+        await ownForTeacher(actor, practiceId(setId)),
+        key,
+        request,
+      );
     },
   };
 }

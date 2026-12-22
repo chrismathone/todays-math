@@ -4,7 +4,10 @@
  * 못 저장할 자료(권리 확인 전 · 남의 자료)는 사기 **전에** 돌려보낸다.
  */
 import { createHash } from "node:crypto";
-import type { ListeningTranscriptLine } from "@/contracts/englishListening.contract";
+import type {
+  ListeningSpeechPace,
+  ListeningTranscriptLine,
+} from "@/contracts/englishListening.contract";
 import { listeningLinesTranscript } from "@/contracts/englishListening.contract";
 import {
   LISTENING_SPEECH_MAX_CHARS,
@@ -154,6 +157,7 @@ export async function createGroupSpeech(
     lines,
     speech,
     audio,
+    { grade: request.grade, difficulty: request.difficulty },
   );
   return {
     setId,
@@ -251,6 +255,7 @@ async function attach(
   lines: readonly ListeningTranscriptLine[],
   speech: ListeningSpeech,
   audio: NonNullable<ListeningDraftGroupInput["audio"]>,
+  speechPace: ListeningSpeechPace,
 ): Promise<ListeningSetDetail> {
   let set = first;
   for (let attempt = 1; ; attempt++) {
@@ -269,7 +274,9 @@ async function attach(
           rights: document.rights,
           basis: document.provenance.basis,
           groups: document.groups.map(({ reviews: _reviews, ...group }) =>
-            group.id === groupId ? spokenGroup(group, speech, audio) : group,
+            group.id === groupId
+              ? spokenGroup(group, speech, audio, speechPace)
+              : group,
           ),
         },
         groupId,
@@ -291,6 +298,7 @@ export function spokenGroup(
   group: ListeningDraftGroupInput,
   speech: Pick<ListeningSpeech, "spans">,
   audio: NonNullable<ListeningDraftGroupInput["audio"]>,
+  speechPace: ListeningSpeechPace,
 ): ListeningDraftGroupInput {
   const lines = group.transcript.lines!.map((line, i) => {
     const { startMs, endMs, clipKey } = speech.spans[i];
@@ -300,7 +308,12 @@ export function spokenGroup(
   return {
     ...group,
     audio,
-    transcript: { ...transcript, ...listeningLinesTranscript(lines), lines },
+    transcript: {
+      ...transcript,
+      ...listeningLinesTranscript(lines),
+      lines,
+      speechPace,
+    },
     questions: group.questions.map((question) => {
       if (!question.evidenceLineIds) return question;
       const evidenceLineIds = question.evidenceLineIds.filter((id) =>

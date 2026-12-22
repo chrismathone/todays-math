@@ -1,5 +1,6 @@
 /** Listening domain contract. Parse strictly; never downgrade an unknown schema. */
 import { z } from "zod";
+import { englishGradeSchema } from "./english.contract";
 import { englishV2RightsSchema } from "./englishV2.contract";
 import { listeningQuestionMetadataSchema } from "./englishListeningMetadata.contract";
 import {
@@ -38,6 +39,16 @@ export const listeningChoiceSchema = z.strictObject({ id, text: text(2000) });
 export const LISTENING_SPEAKERS = ["M", "W", "B", "G", "N"] as const;
 export const listeningSpeakerSchema = z.enum(LISTENING_SPEAKERS);
 export type ListeningSpeaker = z.infer<typeof listeningSpeakerSchema>;
+
+/** 난이도 — 연습 세트의 변형본과 같은 이름(하 · 중 · 상). */
+export const LISTENING_DIFFICULTIES = ["low", "mid", "high"] as const;
+export const listeningDifficultySchema = z.enum(LISTENING_DIFFICULTIES);
+/** 읽는 빠르기를 정하는 두 값 — 음성 만들기 요청의 `grade` · `difficulty` 와 같다. */
+export const listeningSpeechPaceSchema = z.strictObject({
+  grade: englishGradeSchema,
+  difficulty: listeningDifficultySchema,
+});
+export type ListeningSpeechPace = z.infer<typeof listeningSpeechPaceSchema>;
 
 /**
  * 대본 한 문장(AI 만들기 · 2026-12-22) — 반복 듣기 · 받아쓰기의 단위. `time` 은 그 묶음 음원 안의 구간이고, 음성을 만들기
@@ -116,6 +127,11 @@ export const listeningGroupSchema = z.strictObject({
      * 이 표지가 있으면 검수 · 발행으로 가지 못한다. 요청이 보낸 값은 쓰지 않는다(`runtime/sets.ts`).
      */
     linesStale: z.literal(true).optional(),
+    /**
+     * 이 묶음의 음성을 만든 빠르기(음성이 없으면 만들 때 고른 것). 다시 만들 때 이 값을 보내야 고친 문장만 산다 — 빠르기가
+     * 다르면 모든 문장이 다른 소리라 전부 다시 산다. 음원이 있으면 서버의 값이고, `lines` 가 없으면 이 칸도 없다.
+     */
+    speechPace: listeningSpeechPaceSchema.optional(),
   }),
   questions: z.array(listeningQuestionSchema).min(1).max(30),
   reviews: z.strictObject({

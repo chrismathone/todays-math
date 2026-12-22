@@ -3,18 +3,17 @@
  * AI 듣기 음성 — 저장까지 끝에서 끝까지. 운영 마이그레이션을 PGlite 에 세우고 운영과 같은 저장 서비스 · 음원 저장소 · 권한으로 돈다.
  * 목소리만 가짜다(유료 API 를 부르지 않는다): 글자 수만큼 길고 화자마다 높이가 다른 소리를 준다.
  */
-import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { PGlite } from "@electric-sql/pglite";
-import type { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { englishListeningDocumentSchema } from "@/contracts/englishListening.contract";
+import {
+  englishListeningDocumentSchema,
+  type ListeningSpeechPace,
+} from "@/contracts/englishListening.contract";
 import {
   LISTENING_AI_BASIS,
   LISTENING_AI_RIGHTS,
   LISTENING_SPEECH_MAX_CHARS,
   listeningSpeechResponseSchema,
-  type ListeningScriptItem,
 } from "@/contracts/englishListeningGenerate.contract";
 import type { ListeningSetDetail } from "@/contracts/englishListeningHttp.contract";
 import { msToSamples, pcmFromWav } from "@/lib/english/listening/generate/pcm";
@@ -25,17 +24,18 @@ import {
 } from "@/lib/english/listening/generate/toGroup";
 import {
   ListeningVoiceError,
-  type ListeningSpeechRequest as VoiceRequest,
   type ListeningVoiceVendor,
 } from "@/lib/english/listening/generate/voices/types";
-import { PrismaListeningMediaStore } from "@/lib/english/listening/media/prismaStore";
-import { createListeningMediaService } from "@/lib/english/listening/media/service";
 import {
   ListeningRuntimeError,
   type ListeningActor,
 } from "@/lib/english/listening/runtime/database";
-import { createListeningMediaAccess } from "@/lib/english/listening/runtime/mediaAccess";
-import { createListeningRuntime } from "@/lib/english/listening/runtime/service";
+import {
+  edit,
+  fakeVoice,
+  listeningRuntimePglite,
+  newItem,
+} from "../helpers/listeningRuntimePglite";
 
 vi.mock("server-only", () => ({}));
 
@@ -46,134 +46,22 @@ const OTHER_BRANCH = randomUUID();
 const owner: ListeningActor = { kind: "teacher", userId: OWNER };
 const stranger: ListeningActor = { kind: "teacher", userId: STRANGER };
 
-const pg = new PGlite();
-/** Prisma 의 원시 질의 몫만 PGlite 로 — 한 번에 하나씩 도는 연결이라 거래도 차례대로다. */
-const raw = (
-  query: TemplateStringsArray | Prisma.Sql,
-  values: unknown[],
-): [string, unknown[]] =>
-  "raw" in query
-    ? [query.reduce((sql, part, i) => `${sql}$${i}${part}`), values]
-    : [query.text, query.values];
-const client = {
-  $queryRaw: async (query: TemplateStringsArray, ...values: unknown[]) =>
-    (await pg.query(...raw(query, values))).rows,
-  $executeRaw: async (query: TemplateStringsArray, ...values: unknown[]) =>
-    (await pg.query(...raw(query, values))).affectedRows ?? 0,
-  $executeRawUnsafe: (sql: string) => pg.exec(sql),
-  user: {
-    findUnique: async ({ where: { id } }: { where: { id: string } }) => {
-      const branchId = { [OWNER]: BRANCH, [STRANGER]: OTHER_BRANCH }[id];
-      return branchId
-        ? {
-            id,
-            branchId,
-            branch: {
-              disabledMenus: [],
-              ownerDisabledMenus: [],
-              menuRevision: 1,
-            },
-            disabledMenus: [],
-            approvalStatus: "approved",
-            isAdmin: false,
-            isSuperAdmin: false,
-          }
-        : null;
-    },
-  },
-  class: { findMany: async () => [] },
-};
-let queue: Promise<unknown> = Promise.resolve();
-const db = {
-  ...client,
-  $transaction: (run: (tx: unknown) => Promise<unknown>) => {
-    const next = queue.then(async () => {
-      await pg.exec("BEGIN");
-      try {
-        const value = await run(client);
-        await pg.exec("COMMIT");
-        return value;
-      } catch (cause) {
-        await pg.exec("ROLLBACK");
-        throw cause;
-      }
-    });
-    queue = next.catch(() => {});
-    return next;
-  },
-} as unknown as PrismaClient;
-const runtime = createListeningRuntime(db);
-const media = createListeningMediaService({
-  store: new PrismaListeningMediaStore(db),
-  ...createListeningMediaAccess(db),
-  limits: { chunkBytes: 1024 * 1024, maxTotalBytes: 50 * 1024 * 1024 },
-});
-
-/** 글자마다 60ms 인 소리. 부른 글을 적어 둔다. */
-function fakeVoice(
-  answer?: (request: VoiceRequest, call: number) => unknown,
-): ListeningVoiceVendor & { said: string[] } {
-  const said: string[] = [];
-  const pitch = { M: 110, W: 210, B: 150, G: 250, N: 180 };
-  return {
-    said,
-    id: "elevenlabs",
-    model: "가짜 목소리",
-    voices: { M: "m", W: "w", B: "b", G: "g", N: "n" },
-    wpm: { normal: 200, slow: 165 },
-    concurrency: 2,
-    estimateUsd: () => 0,
-    synthesize: async (request) => {
-      said.push(request.text);
-      const extra = answer?.(request, said.length);
-      const pcm = Int16Array.from(
-        { length: msToSamples(request.text.length * 60) },
-        (_, i) =>
-          6000 * Math.sin((2 * Math.PI * pitch[request.speaker] * i) / 24_000),
-      );
-      return { pcm, usd: 0.001, ...(extra as object) };
-    },
-  };
-}
-const line = (speaker: "M" | "W", text: string) => ({
-  id: randomUUID(),
-  speaker,
-  text,
-  translation: "해석",
-});
-const newItem = (tag: string): ListeningScriptItem => {
-  const lines = [
-    line("M", `Are you ready for the ${tag}?`),
-    line("W", "Almost, but I need a blanket."),
-    line("M", "Can you bring some juice?"),
-    line("W", "Sure, I will buy two bottles."),
-    line("M", "Great, see you at the gate."),
-  ];
-  return {
-    type: "detail",
-    prompt: "대화를 듣고, 여자가 가져올 물건을 고르시오.",
-    lines,
-    choices: ["담요", "주스", "빵", "카메라", "모자"],
-    answer: 2,
-    explanation: "여자는 주스를 사 오겠다고 했습니다.",
-    evidenceLineIds: [lines[2].id, lines[3].id],
-  };
-};
-const edit = (set: ListeningSetDetail) => ({
-  expectedRevision: set.revision,
-  title: set.document.title,
-  level: set.document.level,
-  examId: set.document.examId,
-  rights: set.document.rights,
-  basis: set.document.provenance.basis,
-  groups: structuredClone(set.document.groups).map(
-    ({ reviews: _reviews, ...group }) => group,
-  ),
-});
+const { pg, runtime, media, setup } = listeningRuntimePglite([
+  { id: OWNER, branchId: BRANCH },
+  { id: STRANGER, branchId: OTHER_BRANCH },
+]);
 /** 화면이 할 일 그대로 — 자료 만들기 → 권리 확인 → 초안의 문항들을 묶음으로 저장 */
 async function savedSet(
   tags = ["picnic"],
-  { reviewed = true, announce = false } = {},
+  {
+    reviewed = true,
+    announce = false,
+    pace,
+  }: {
+    reviewed?: boolean;
+    announce?: boolean;
+    pace?: ListeningSpeechPace;
+  } = {},
 ) {
   let set = await runtime.createSet(owner, {
     title: "AI 듣기",
@@ -194,6 +82,7 @@ async function savedSet(
         level: "고1",
         model: "시험 모델",
         announce,
+        pace,
       }),
     ),
   });
@@ -201,7 +90,12 @@ async function savedSet(
 const speak = (
   set: ListeningSetDetail,
   vendor: ListeningVoiceVendor,
-  { actor = owner, at = 0, signal = new AbortController().signal } = {},
+  {
+    actor = owner,
+    at = 0,
+    signal = new AbortController().signal,
+    difficulty = "mid" as ListeningSpeechPace["difficulty"],
+  } = {},
 ) =>
   createGroupSpeech(
     { runtime, media, vendor, retryDelayMs: 0 },
@@ -211,7 +105,7 @@ const speak = (
       groupId: set.document.groups[at].id,
       expectedRevision: set.revision,
       grade: "고1",
-      difficulty: "mid",
+      difficulty,
     },
     signal,
   );
@@ -243,18 +137,7 @@ const assetCount = async (id: string) =>
     )
   ).rows.length;
 
-beforeAll(async () => {
-  await pg.exec(
-    'CREATE TABLE "user"(id uuid PRIMARY KEY); CREATE TABLE "class"(id uuid PRIMARY KEY); CREATE TABLE student(id uuid PRIMARY KEY);',
-  );
-  await pg.query('INSERT INTO "user"(id) VALUES ($1),($2)', [OWNER, STRANGER]);
-  await pg.exec(
-    readFileSync(
-      "prisma/migrations/20261003120000_english_listening/migration.sql",
-      "utf8",
-    ),
-  );
-}, 60_000);
+beforeAll(setup, 60_000);
 afterAll(() => pg.close());
 
 describe("AI 듣기 음성", () => {
@@ -337,6 +220,48 @@ describe("AI 듣기 음성", () => {
           cut(before, oldLines[i].time!),
         ),
       ).toBe(true);
+  });
+
+  it("음성을 만든 빠르기를 묶음에 적어, 다시 열어도 고친 문장만 산다", async () => {
+    const set = await savedSet(["picnic"], {
+      pace: { grade: "고1", difficulty: "high" },
+    });
+    // 음성을 만들기 전에는 만들 때 고른 난이도가 남는다
+    expect(set.document.groups[0].transcript.speechPace).toEqual({
+      grade: "고1",
+      difficulty: "high",
+    });
+    // 실제로 만든 빠르기가 이긴다
+    const made = await speak(set, fakeVoice(), { difficulty: "low" });
+    const pace = { grade: "고1", difficulty: "low" };
+    expect(made.group.transcript.speechPace).toEqual(pace);
+
+    const change = edit(await read(set.id));
+    const { transcript } = change.groups[0];
+    transcript.lines = transcript.lines!.map((one, i) =>
+      i === 1 ? { ...one, text: "Almost, but I still need two hats." } : one,
+    );
+    // 옛 화면이 칸을 빼고 보내거나 다른 값을 적어도 음원이 그대로면 서버의 값을 지킨다
+    delete transcript.speechPace;
+    let edited = await runtime.updateSet(owner, set.id, change);
+    expect(edited.document.groups[0].transcript.speechPace).toEqual(pace);
+    const other = edit(edited);
+    other.groups[0].transcript.speechPace = {
+      grade: "고1",
+      difficulty: "high",
+    };
+    edited = await runtime.updateSet(owner, set.id, other);
+    const saved = edited.document.groups[0].transcript.speechPace!;
+    expect(saved).toEqual(pace);
+    const vendor = fakeVoice();
+    expect(await speak(edited, vendor, saved)).toMatchObject({
+      boughtLines: 1,
+      reusedLines: 4,
+    });
+    // 이 칸이 없던 때의 증상 — «중»으로 다시 만들면 전부 산다
+    expect(
+      await speak(await read(set.id), fakeVoice(), { difficulty: "mid" }),
+    ).toMatchObject({ boughtLines: 5, reusedLines: 0 });
   });
 
   it("차례를 바꾸거나 지운 것은 사지 않고 다시 잇는다. 되돌리면 앞 음원을 그대로 쓴다", async () => {
@@ -540,6 +465,19 @@ describe("문장이 있는 묶음의 저장", () => {
     expect(failure).toBeInstanceOf(ListeningRuntimeError);
     expect((failure as Error).message).toContain("문장별로");
   });
+  it("문장 나눔을 풀면 빠르기도 지운다", async () => {
+    const set = await savedSet(["picnic"], {
+      pace: { grade: "고1", difficulty: "high" },
+    });
+    const change = edit(set);
+    delete change.groups[0].transcript.lines;
+    delete change.groups[0].questions[0].evidenceLineIds;
+    const saved = await runtime.updateSet(owner, set.id, change);
+    expect(saved.document.groups[0].transcript).not.toHaveProperty(
+      "speechPace",
+    );
+  });
+
   it("문장이 없는 직접 쓴 묶음은 지금과 같다", async () => {
     const set = await savedSet();
     const plain = edit(set);
@@ -589,6 +527,10 @@ describe("시험지로 묶을 때의 문장", () => {
       );
     expect(at(group)).toEqual(at(source));
     expect(at(group)).toEqual([2, 3]);
+    expect(group.transcript.speechPace).toEqual({
+      grade: "고1",
+      difficulty: "mid",
+    });
 
     const reviewed = await runtime.reviewSet(owner, made.id, {
       expectedRevision: made.revision,
@@ -633,6 +575,7 @@ describe("시험지로 묶을 때의 문장", () => {
     const [group] = made.document.groups;
     expect(group.audio!.durationMs).toBeLessThan(source.audio!.durationMs);
     expect(group.transcript).not.toHaveProperty("lines");
+    expect(group.transcript).not.toHaveProperty("speechPace");
     expect(group.questions[0]).not.toHaveProperty("evidenceLineIds");
   });
 });
