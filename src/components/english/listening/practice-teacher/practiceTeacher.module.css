@@ -113,7 +113,7 @@
   flex: none;
 }
 
-/* ── 밑줄 탭(숙제 · 검사표 · 회차) ── */
+/* ── 밑줄 탭(과제 · 검사표 · 듣기 문항) ── */
 .root .utabs {
   display: flex;
   gap: 8px;
@@ -300,11 +300,12 @@
 }
 .root .days {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
 }
+/* 일곱이 늘 한 줄 — 좁으면 폭만 조금 준다 */
 .root .days button.day {
-  width: 44px;
+  flex: 0 1 44px;
+  min-width: 34px;
   min-height: 44px;
   --control-height: 44px;
   padding: 0;
@@ -1315,113 +1316,6 @@
   gap: 6px;
 }
 
-/* ── 회차 ── */
-.root .legendDots {
-  display: flex;
-  gap: 14px;
-  margin-left: auto;
-  color: var(--pt-muted);
-  font-size: 12px;
-}
-.root .dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 5px;
-  border-radius: 50%;
-  background: #c3cad6;
-  vertical-align: 1px;
-}
-.root .dotOk {
-  background: var(--pt-done);
-}
-.root .rt {
-  table-layout: fixed;
-}
-.root .rt td {
-  padding: 7px 12px;
-}
-.root .rt tr.gr td {
-  padding: 8px 14px;
-  background: var(--pt-wash);
-  font-size: 13px;
-  font-weight: 750;
-}
-.root .rt tr.gr td span {
-  margin-left: 6px;
-  color: var(--pt-muted);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-.root .rt td.lv {
-  white-space: nowrap;
-}
-.root .rt td.cur {
-  background: var(--pt-wash);
-  box-shadow: inset 0 0 0 1.5px var(--pt-accent);
-}
-.root .rt .lvc {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--pt-muted);
-}
-.root .uses {
-  color: var(--pt-muted);
-  font-size: 12px;
-}
-.root .roundsWrap {
-  overflow: hidden;
-}
-.root .player {
-  position: sticky;
-  bottom: 12px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--pt-track);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 8px 24px #172b4d1f;
-}
-.root .player button.pb {
-  min-width: 82px;
-  border-color: var(--pt-accent);
-  color: var(--pt-accent-h);
-}
-.root .playerInfo {
-  min-width: 230px;
-}
-.root .playerInfo b {
-  display: block;
-  font-size: 14px;
-  font-weight: 750;
-}
-.root .playerInfo span {
-  color: var(--pt-muted);
-  font-size: 12px;
-}
-.root .player .itemSel {
-  width: 120px;
-}
-.root .player input.range {
-  flex: 1 1 auto;
-  min-width: 120px;
-  accent-color: var(--pt-accent);
-}
-.root .tm {
-  color: var(--pt-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.root .playerGap {
-  height: 84px;
-}
 /* ── 대상 고르기 창 ── */
 .root .picker {
   display: grid;
@@ -1606,4 +1500,256 @@
 }
 .root .classA4Body {
   padding: 14px 20px 16px;
+}
+
+/* ── 과제 틀 · 문제풀이 단계(원장님 2026-12-22) ── */
+.root .templateTable td {
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.root .listHead.plainHead {
+  justify-content: flex-start;
+  margin-top: 24px;
+}
+.root .listHead.plainHead > h2 {
+  margin-left: 0;
+}
+.root .templateTable .sub {
+  display: block;
+}
+.root .editHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.root .editHead > :last-child {
+  margin-left: auto;
+}
+.root .nameBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 0;
+  max-width: 520px;
+}
+.root .nameBox .lbl {
+  flex: none;
+}
+.root .nameBox input.input {
+  flex: 1;
+  min-width: 0;
+}
+.root .stepsLine {
+  margin: 10px 0 12px;
+  color: #3d4f6b;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.root.dialogPad {
+  padding: 16px;
+}
+.root .flowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  margin-bottom: 12px;
+}
+.root .flowHead .secH {
+  margin: 0;
+}
+.root .flowHead .rowActions {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+/* 칸 줄 — 칸 사이의 꺾쇠는 앞 칸에서 온 것이라 칸(li)의 앞에 붙는다 */
+.root .flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.root .flow > li {
+  display: flex;
+  align-items: center;
+}
+.root .flow > li + li::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 0 5px;
+  border-top: 1.6px solid var(--pt-control);
+  border-right: 1.6px solid var(--pt-control);
+  transform: rotate(45deg);
+}
+.root .flow > li.flowFixed {
+  color: var(--pt-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.root .flow button.chipStep {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1px;
+  min-width: 92px;
+  min-height: 76px;
+  --control-height: 76px;
+  padding: 8px 12px;
+  border: 1px solid var(--pt-control);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--pt-ink);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.root .flow button.chipStep:enabled:hover {
+  background: var(--pt-bg);
+}
+.root .flow button.chipStep b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.root .flow button.chipStep i {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  color: var(--pt-muted);
+  font-size: 11px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.root .flow button.chipStep i + b {
+  padding-right: 16px;
+}
+.root .flow button.chipStep em {
+  color: var(--pt-muted);
+  font-style: normal;
+}
+.root .flow button.chipStep em[data-all] {
+  color: var(--pt-accent-h);
+  font-weight: 700;
+}
+.root .flow button.chipStep.chipShared {
+  min-width: 0;
+  border-style: dashed;
+  background: var(--pt-bg);
+  color: #3d4f6b;
+}
+.root .flow button.chipStep[aria-pressed="true"],
+.root .flow button.chipStep[aria-pressed="true"]:enabled:hover {
+  border-color: var(--pt-accent);
+  border-style: solid;
+  background: var(--pt-soft);
+}
+.root .flow button.chipStep[data-bad] {
+  border-color: var(--pt-danger);
+  background: var(--pt-danger-bg);
+}
+.root .stepPanel {
+  margin-top: 16px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--pt-track);
+  border-radius: 10px;
+}
+.root .stepPanel .mut {
+  margin: 0;
+}
+.root .stepPanel .note {
+  margin-top: 12px;
+}
+/* 넓으면 세 칸, 좁으면 두 칸 */
+.root .g3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+/* 요일 일곱은 한 줄로 */
+.root .g3 .daysField {
+  grid-column: span 2;
+}
+.root .g3 .seg button.segItem {
+  flex: 1 1 auto;
+  padding: 0 8px;
+}
+.root .stickySide {
+  position: sticky;
+  top: 12px;
+}
+.root .pathRule {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.root .phoneBox .hint {
+  white-space: normal;
+}
+.root .pathLine {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.root .pathLine b {
+  font-weight: 700;
+}
+.root .pathLine span {
+  word-break: keep-all;
+  color: #3d4f6b;
+}
+/* 학생 화면 — 폰 폭 390px 를 옆 카드 폭에 맞춰 줄인다 */
+.root .phoneBox {
+  --phone-h: 640px;
+  --phone-s: 0.86;
+  display: grid;
+  gap: 10px;
+}
+.root .phone {
+  position: relative;
+  width: calc(390px * var(--phone-s));
+  height: calc(var(--phone-h) * var(--phone-s));
+  margin: 0 auto;
+  border: 1px solid var(--pt-control);
+  border-radius: 14px;
+  background: var(--pt-bg);
+  overflow: hidden;
+}
+.root .phoneFrame {
+  display: block;
+  width: 390px;
+  height: var(--phone-h);
+  border: 0;
+  transform: scale(var(--phone-s));
+  transform-origin: 0 0;
+}
+.root .phoneNote {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: var(--pt-muted);
+  font-size: 14px;
+  text-align: center;
+}
+@media (max-height: 900px) {
+  .root .phoneBox {
+    --phone-h: 470px;
+  }
 }

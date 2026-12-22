@@ -24,6 +24,10 @@
  * 🔴 학생의 새 판은 수정안이다(원장님 2026-12-22 «수정안으로 바꾸기» · `PracticeStudentFlow`) — 혼자 연습 · 숙제 · 실전의 틀린
  *    문항 연습 모두. 그래서 받아쓰기는 기본형만이고 교사의 형 · 다시 듣기 넘어가기는 새 판에 쓰이지 않는다. 이미 적힌 판은 적힌
  *    정책 그대로다(옮기지 않는다 — 열린 옛 판을 이어 열면 옛 흐름).
+ * 🔴 직접 고른 문항으로 낸 과제(원장님 2026-12-22 · `HomeworkRow.picked_items`)는 담은 차례가 곧 `sequence` 다. 판은 담은 때의
+ *    세트 판으로 연다. 범위 칸(`settings.start` …)은 첫 문항의 회차로 적어 둔다(`settingsForPicked`) — 문항을 고르는 데 쓰지 않는다.
+ * 🔴 문제풀이 단계가 있는 과제(원장님 2026-12-22 · `HomeworkRow.steps`)의 새 판은 수정안이 아니라 그 차례로 간다. 단계는 낼 때
+ *    과제에 얼려 두고 판을 열 때 판에 다시 적는다 — 틀을 고쳐도, 이미 연 판도 바뀌지 않는다.
  */
 import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
@@ -39,7 +43,16 @@ import type {
   PracticeRunEvent,
   PracticeSetOutline,
   PracticeStudentRecords,
+  PracticeTemplate,
+  PracticeTemplateCreate,
+  PracticeTemplateUpdate,
 } from "@/contracts/listeningPracticeHttp.contract";
+import {
+  practiceRelistens,
+  settingsForSteps,
+  type PracticeFlowSteps,
+} from "@/contracts/listeningPracticeSteps.contract";
+import type { EnglishItemRef } from "@/contracts/englishItem.contract";
 import type {
   ListeningPracticeGrade,
   ListeningPracticeSet,
@@ -77,6 +90,7 @@ import {
   monthRange,
   planForDate,
   previousMonth,
+  settingsForPicked,
   type PlannedItem,
 } from "./homework";
 import {
@@ -97,6 +111,7 @@ import {
 } from "./report";
 import {
   cancelHomework,
+  deleteTemplate,
   findExam,
   findHomework,
   findHomeworkByRequest,
@@ -108,8 +123,11 @@ import {
   insertExam,
   insertHomework,
   insertRun,
+  insertTemplate,
   isHomeworkTarget,
   listHomeworks,
+  listTemplates,
+  lockTemplate,
   openExam,
   practiceConflict,
   practiceIdempotencyConflict,
@@ -127,6 +145,7 @@ import {
   studentSetRunRecords,
   updateExam,
   updateRun,
+  updateTemplate,
   type AnswerRunRow,
   type ExamRow,
   type HomeworkRow,
@@ -134,6 +153,7 @@ import {
   type PracticeSql,
   type RunRecordRow,
   type RunRow,
+  type TemplateRow,
 } from "./store";
 import { projectExam, projectRun } from "./view";
 
@@ -183,6 +203,10 @@ export function homeworkRequestDigest(input: {
   classIds: readonly string[];
   studentIds: readonly string[];
   settings: ListeningPracticeHomeworkSettings;
+  /** 문제풀이 단계 — 있을 때만 지문에 든다(단계가 없는 요청의 지문은 전과 같다) */
+  steps?: PracticeFlowSteps | null;
+  /** 직접 고른 문항 — 차례도 내용이다(푸는 차례). 있을 때만 지문에 든다 */
+  pickedItems?: readonly EnglishItemRef[] | null;
 }): string {
   const ids = (xs: readonly string[]) =>
     [...new Set(xs.map((x) => x.toLowerCase()))].sort();
@@ -201,6 +225,8 @@ export function homeworkRequestDigest(input: {
           start,
           weekdays: [...settings.weekdays].sort((a, b) => a - b),
         },
+        ...(input.steps ? { steps: input.steps } : {}),
+        ...(input.pickedItems ? { pickedItems: input.pickedItems } : {}),
       }),
     ),
   );
@@ -260,13 +286,30 @@ const finishedLate = (r: Pick<RunRecordRow, "finished_at" | "homework_date">) =>
   r.homework_date !== null &&
   kstDateOf(new Date(r.finished_at)) > r.homework_date;
 
-const policyOf = (s: ListeningPracticeHomeworkSettings): ItemFlowPolicy => ({
+const policyOf = ({
+  settings: s,
+  steps,
+}: Pick<HomeworkRow, "settings" | "steps">): ItemFlowPolicy => ({
   dictationScope: s.dictationScope,
   dictationForm: s.dictationForm,
   passMark: s.passMark,
   retryBelowPass: s.retryBelowPass,
   // 숙제의 값 — 이 칸이 없는 옛 숙제는 종류 기본값
   relistenAdvance: s.relistenAdvance ?? defaultRelistenAdvance(),
+  ...(steps ? { steps } : {}),
+});
+/** 화면에 보내는 틀 */
+const templateView = (
+  row: TemplateRow,
+  viewerId: string,
+): PracticeTemplate => ({
+  templateId: row.id,
+  revision: row.revision,
+  name: row.name,
+  settings: row.settings,
+  steps: row.steps,
+  updatedAt: row.updated_at,
+  mine: row.owner_id === viewerId,
 });
 
 const FLOW_STATUS: Record<ItemFlowRejection, number> = {
@@ -417,9 +460,11 @@ export function createPracticeService(deps: {
   const newId = deps.newId ?? (() => crypto.randomUUID());
   const revised = (deps.flow ?? "revised") === "revised";
   const selfPractice = deps.selfPractice ?? PRACTICE_SELF_PRACTICE_OPEN;
-  /** 새 판의 정책 — 수정안이면 받아쓰기는 기본형만(`startItem` 도 같이 맞춘다) */
+  /** 새 판의 정책 — 수정안이면 받아쓰기는 기본형만(`startItem` 도 같이 맞춘다) · 단계가 있는 과제는 그 차례 그대로 */
   const studentPolicy = (policy: ItemFlowPolicy): ItemFlowPolicy =>
-    revised ? { ...policy, revised: true, dictationForm: "basic" } : policy;
+    revised && !policy.steps
+      ? { ...policy, revised: true, dictationForm: "basic" }
+      : policy;
   /**
    * 오늘 몫에 싣는 숙제 설정 — 학생이 실제로 하는 것. 수정안은 맞히면 끝이라 받아쓰기 «전부»가 «틀린 문항만»과 같다.
    * 형은 기본형만. 받아쓰기는 맞힐 때까지 되풀이해 늘 다 맞으니 «합격선 미만 다시»는 일어나지 않는다(줄에 싣지 않는다).
@@ -427,7 +472,7 @@ export function createPracticeService(deps: {
    */
   const shownPolicy = (policy: ItemFlowPolicy): ItemFlowPolicy => {
     const own = studentPolicy(policy);
-    if (!revised) return own;
+    if (!revised || policy.steps) return own;
     return {
       ...own,
       retryBelowPass: false,
@@ -451,6 +496,60 @@ export function createPracticeService(deps: {
     const item = found?.set.items.find((i) => i.itemId === itemId);
     if (!found || !item) throw practiceNotFound();
     return { set: found.set, item, version: found.version };
+  }
+  /** 담은 때의 판 — 그 판이 목록에서 사라졌으면 지금 판(판을 모르는 목록도) */
+  async function pickedSet(ref: Pick<EnglishItemRef, "setId" | "version">) {
+    return (
+      (await catalog.version?.(ref.setId, ref.version)) ??
+      (await currentSet(catalog, ref.setId))
+    );
+  }
+  const pickedRef = (
+    hw: Pick<HomeworkRow, "picked_items"> | null | undefined,
+    setId: string,
+    itemId: string,
+  ) =>
+    hw?.picked_items?.find((p) => p.setId === setId && p.itemId === itemId) ??
+    null;
+  /**
+   * 담은 문항을 확인한다 — 지금 낼 수 있는 저장소의 · 그 판에 실제로 있는 문항만. 하나라도 못 찾으면 몇째인지 알리고 과제를 만들지
+   * 않는다(남은 것만 내면 선생님이 담은 과제가 아니다).
+   */
+  async function resolvePicked(refs: readonly EnglishItemRef[]) {
+    const items = refs.map((r) => ({
+      ...r,
+      setId: r.setId.toLowerCase(),
+      itemId: r.itemId.toLowerCase(),
+    }));
+    if (items.some((r) => r.store === "listening_set"))
+      throw practiceInvalid(
+        "직접 쓰거나 AI로 만든 듣기 문항은 곧 됩니다. 지금은 회차 문항만 과제로 낼 수 있습니다.",
+      );
+    if (items.some((r) => r.store !== "practice_set"))
+      throw practiceInvalid("영어듣기 과제에는 듣기 문항만 담을 수 있습니다.");
+    // 문항 id 는 세트가 달라도 겹치지 않지만, 겹치면 기록이 섞이므로 여기서 한 번 더 본다
+    if (new Set(items.map((r) => r.itemId)).size !== items.length)
+      throw practiceInvalid("같은 문항이 두 번 들어 있습니다.");
+    const sets = new Map<string, ListeningPracticeSet | null>();
+    for (const r of items) {
+      const key = `${r.setId}@${r.version}`;
+      if (!sets.has(key))
+        sets.set(
+          key,
+          catalog.version
+            ? ((await catalog.version(r.setId, r.version))?.set ?? null)
+            : await catalog.get(r.setId),
+        );
+    }
+    const setOf = (r: EnglishItemRef) => sets.get(`${r.setId}@${r.version}`);
+    const missing = items.findIndex(
+      (r) => !setOf(r)?.items.some((i) => i.itemId === r.itemId),
+    );
+    if (missing >= 0)
+      throw practiceInvalid(
+        `담은 문항 가운데 ${missing + 1}번째를 찾을 수 없습니다. 듣기 문항에서 다시 담아 주세요.`,
+      );
+    return { items, first: setOf(items[0]!)! };
   }
   async function ownRun(tx: PracticeSql, studentId: string, runId: string) {
     const run = await findRun(tx, runId);
@@ -716,7 +815,7 @@ export function createPracticeService(deps: {
         if (!items.length && !late.length) continue;
         out.push({
           homeworkId: hw.id,
-          policy: shownPolicy(policyOf(hw.settings)),
+          policy: shownPolicy(policyOf(hw)),
           items,
           late,
         });
@@ -753,7 +852,19 @@ export function createPracticeService(deps: {
         throw practiceInvalid("혼자 연습은 받아쓰기 형을 골라 주세요.");
       if (input.homeworkId && input.fromExamId)
         throw practiceInvalid("실전에서 잇는 판은 혼자 연습입니다.");
-      const { item, version } = await setItem(input.setId, input.itemId);
+      // 직접 고른 문항은 담은 때의 판으로 연다 — 받는 학생인가 · 그날 몫인가는 아래 묶음 안에서 본다
+      const picked = input.homeworkId
+        ? pickedRef(
+            await findHomework(db, input.homeworkId),
+            input.setId,
+            input.itemId,
+          )
+        : null;
+      const { item, version } = await setItem(
+        input.setId,
+        input.itemId,
+        picked ? (await pickedSet(picked))?.version : undefined,
+      );
       const clock = now();
       const today = kstDateOf(clock);
       const at = clock.toISOString();
@@ -795,7 +906,7 @@ export function createPracticeService(deps: {
               "NOT_TODAY",
               "그날 과제에 없는 문항입니다.",
             );
-          policy = policyOf(hw.settings);
+          policy = policyOf(hw);
         }
         let carried: { examId: string } | undefined;
         if (input.fromExamId) {
@@ -1159,6 +1270,10 @@ export function createPracticeService(deps: {
         classIds: string[];
         studentIds: string[];
         settings: ListeningPracticeHomeworkSettings;
+        /** 문제풀이 단계 — 낼 때의 값을 과제에 얼린다. 받아쓰기 · 다시 듣기 설정은 여기서 다시 뽑는다 */
+        steps?: PracticeFlowSteps;
+        /** 직접 고른 문항 — 차례대로 낸다. 주면 설정의 범위 칸은 쓰지 않는다 */
+        pickedItems?: EnglishItemRef[];
       },
     ) {
       const teacher = await access.teacher(userId);
@@ -1179,12 +1294,20 @@ export function createPracticeService(deps: {
       }
       if (!targets.size) throw practiceInvalid("과제를 받을 학생이 없습니다.");
       // 다시 듣기 넘어가기를 안 골랐으면 종류 기본값을 적어 둔다(만든 때의 뜻이 남게 — 원장님 2026-12-11)
-      const settings: ListeningPracticeHomeworkSettings = {
+      const filled: ListeningPracticeHomeworkSettings = {
         ...input.settings,
         relistenAdvance:
           input.settings.relistenAdvance ?? defaultRelistenAdvance(),
       };
-      const sequence = homeworkSequence(settings, await catalog.summaries());
+      const steps = input.steps ?? null;
+      const picked = input.pickedItems
+        ? await resolvePicked(input.pickedItems)
+        : null;
+      const ranged = picked ? settingsForPicked(filled, picked.first) : filled;
+      const settings = steps ? settingsForSteps(ranged, steps) : ranged;
+      const sequence: PlannedItem[] = picked
+        ? picked.items.map(({ setId, itemId }) => ({ setId, itemId }))
+        : homeworkSequence(settings, await catalog.summaries());
       if (!sequence.length)
         throw practiceInvalid("고른 조건에 맞는 문항이 없습니다.");
       const id = newId();
@@ -1194,6 +1317,8 @@ export function createPracticeService(deps: {
         classIds: input.classIds,
         studentIds: input.studentIds,
         settings,
+        steps,
+        pickedItems: picked?.items ?? null,
       });
       // 같은 열쇠의 처음 것 — 내용이 다르면 409(교사 화면 2차 검토 2S1 — 응답을 잃은 뒤 설정을 바꿔 다시 보낸 것)
       const firstOf = (
@@ -1227,6 +1352,8 @@ export function createPracticeService(deps: {
           requestId: input.requestId,
           requestDigest,
           settings,
+          steps,
+          pickedItems: picked?.items ?? null,
           sequence,
           now: at,
           targets: [...targets].map(([studentId, classId]) => ({
@@ -1257,6 +1384,9 @@ export function createPracticeService(deps: {
         homeworkId: h.id,
         revision: h.revision,
         settings: h.settings,
+        steps: h.steps,
+        /** 직접 고른 문항 수 — null 이면 범위로 고른 과제 */
+        picked: h.picked_items?.length ?? null,
         sequenceLength: h.sequence.length,
         setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
         createdAt: h.created_at,
@@ -1277,6 +1407,8 @@ export function createPracticeService(deps: {
         homeworkId: hw.id,
         revision: hw.revision,
         settings: hw.settings,
+        steps: hw.steps,
+        picked: hw.picked_items?.length ?? null,
         sequenceLength: hw.sequence.length,
         setIds: homeworkSetIds(hw.settings, hw.sequence, cancelledDateOf(hw)),
         createdAt: hw.created_at,
@@ -1299,6 +1431,68 @@ export function createPracticeService(deps: {
           throw practiceConflict();
       });
       return { homeworkId: id, revision: revision + 1 };
+    },
+
+    // ── 과제 틀(원장님 2026-12-22) — 소유 범위는 과제와 같다. 코드에 든 기본 틀 셋은 여기 없다(화면이 보탠다)
+    async listTemplates(userId: string) {
+      const { viewer } = await access.teacher(userId);
+      return {
+        templates: (await listTemplates(db, viewer)).map((row) =>
+          templateView(row, viewer.id),
+        ),
+      };
+    },
+
+    async createTemplate(userId: string, input: PracticeTemplateCreate) {
+      const { viewer } = await access.teacher(userId);
+      const row = await insertTemplate(db, {
+        id: newId(),
+        ownerId: viewer.id,
+        branchId: viewer.branchId ?? null,
+        requestId: input.requestId,
+        name: input.name,
+        settings: input.settings,
+        steps: input.steps,
+        now: now().toISOString(),
+      });
+      // 같은 열쇠로 만든 틀을 그 사이 지웠다
+      if (!row) throw practiceConflict();
+      return templateView(row, viewer.id);
+    },
+
+    async updateTemplate(
+      userId: string,
+      id: string,
+      input: PracticeTemplateUpdate,
+    ) {
+      const { viewer } = await access.teacher(userId);
+      const row = await db.transaction(async (tx) => {
+        const own = await lockTemplate(tx, id);
+        if (!own || !withinOwnerScope(viewer, own.owner_id, own.branch_id))
+          throw practiceNotFound();
+        const saved = await updateTemplate(
+          tx,
+          id,
+          input.revision,
+          { name: input.name, settings: input.settings, steps: input.steps },
+          now().toISOString(),
+        );
+        if (!saved) throw practiceConflict();
+        return saved;
+      });
+      return templateView(row, viewer.id);
+    },
+
+    async deleteTemplate(userId: string, id: string, revision: number) {
+      const { viewer } = await access.teacher(userId);
+      await db.transaction(async (tx) => {
+        const own = await lockTemplate(tx, id);
+        if (!own || !withinOwnerScope(viewer, own.owner_id, own.branch_id))
+          throw practiceNotFound();
+        if (!(await deleteTemplate(tx, id, revision, now().toISOString())))
+          throw practiceConflict();
+      });
+      return { templateId: id };
     },
 
     async homeworkPlan(userId: string, id: string, date: string) {
@@ -1476,6 +1670,8 @@ export function createPracticeService(deps: {
           afterRounds: h.settings.afterRounds,
           dictationScope: h.settings.dictationScope,
           passMark: h.settings.passMark,
+          /** 다시 듣기 칸이 있는 과제인가 — 없으면 화면이 «다시 들음»을 0 으로 보이지 않는다 · 단계 구성이 없으면 null */
+          relisten: practiceRelistens(h.steps),
           setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
           cancelledAt: h.cancelled_at,
         })),
@@ -1555,7 +1751,8 @@ export function createPracticeService(deps: {
       const wanted = [
         ...planForDate(hw.settings, hw.sequence, date).map((p) => ({
           setId: p.setId,
-          version: undefined as number | undefined,
+          // 직접 고른 문항은 담은 때의 판 — 아직 안 연 문항의 정답도 학생이 풀 판의 것
+          version: pickedRef(hw, p.setId, p.itemId)?.version,
         })),
         ...records.map((r) => ({ setId: r.set_id, version: r.set_version })),
       ];
@@ -1581,7 +1778,7 @@ export function createPracticeService(deps: {
         })),
         answerOf: (setId, itemId, version) =>
           sets
-            .get(keyOf(setId, version))
+            .get(keyOf(setId, version ?? pickedRef(hw, setId, itemId)?.version))
             ?.items.find((i) => i.itemId === itemId)?.answer ?? null,
         firstTry: await firstTryOf(db, [studentId], clock),
       });

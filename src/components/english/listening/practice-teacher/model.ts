@@ -224,10 +224,19 @@ export function homeworkKinds(
 
 /** «2025 1회부터 실제 기출 → 변형 하 · 월 ~ 금 5문항» — 검사표 도구 줄 */
 export function homeworkHeadline(
-  homework: { settings: HomeworkSettings; setIds: readonly string[] },
+  homework: {
+    settings: HomeworkSettings;
+    setIds: readonly string[];
+    /** 직접 고른 문항 수 — 범위 칸은 옛 판을 위한 값이라 읽지 않는다 */
+    picked?: number | null;
+  },
   sets: readonly Pick<CatalogSetSummary, "setId" | "kind">[],
 ): string {
   const settings = homework.settings;
+  if (homework.picked)
+    return `담은 문항 ${homework.picked}개 · ${weekdaysLabel(
+      settings.weekdays,
+    )} ${settings.itemsPerDay}문항`;
   const start =
     settings.start.mode === "round"
       ? `${roundLabel(settings.start.year, settings.start.round)}부터`
@@ -251,8 +260,10 @@ function setName(s: CatalogSetSummary) {
 export function planPreview(
   settings: HomeworkSettings,
   sets: readonly CatalogSetSummary[],
+  /** 직접 고른 문항이면 그 차례(범위로 짜지 않는다) */
+  picked?: readonly PlannedItem[],
 ): PlanPreview {
-  const sequence = homeworkSequence(settings, sets);
+  const sequence = picked ? [...picked] : homeworkSequence(settings, sets);
   const byId = new Map(sets.map((s) => [s.setId, s]));
   const numberOf = new Map(
     sets.flatMap((s) => s.items.map((i) => [i.itemId, i.number] as const)),

@@ -504,7 +504,10 @@ export default function ListeningStudio({
       </div>
       {practice ? (
         <div hidden={area !== "practice"}>
-          <PracticeTeacherPanel active={active && area === "practice"} />
+          <PracticeTeacherPanel
+            active={active && area === "practice"}
+            onEditInMaker={onEditInMaker}
+          />
         </div>
       ) : null}
     </section>

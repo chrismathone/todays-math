@@ -76,17 +76,17 @@ export default async function PracticeTeacherDevPage({
     real = library.origin === "fake" ? [] : library.sets.map(demoSet);
     originNote =
       library.origin === "fake"
-        ? "개발 자료 없음(LISTENING_PRACTICE_DEV_ROOT) — 세트는 모두 지어낸 것 · 음원 없음."
+        ? "개발 자료 없음(LISTENING_PRACTICE_DEV_ROOT) — 세트는 모두 지어낸 것 · 소리는 신호음."
         : `개발 자료 — 세트 ${real.length}개` +
           (library.skipped.length
             ? ` · 건너뜀 ${library.skipped.length}`
             : "") +
-          " · 빈 회차는 지어낸 세트(음원 없음)";
+          " · 빈 회차는 지어낸 세트(소리는 신호음)";
   } else {
     const { practiceCatalog } =
       await import("@/lib/english/listening/practice/runtime.server");
     real = (await practiceCatalog.list()).map(({ set }) => demoSet(set));
-    originNote = `운영 자료 — 세트 ${real.length}개 · 빈 회차는 지어낸 세트(음원 없음)`;
+    originNote = `운영 자료 — 세트 ${real.length}개 · 빈 회차는 지어낸 세트(소리는 신호음)`;
   }
   return (
     <PracticeTeacherDevClient

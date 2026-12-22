@@ -11,9 +11,19 @@ import type { ExamGrade, ExamState } from "./exam";
 import { itemRecord, type ItemFlowState, type ItemRecord } from "./flow";
 import type { PlannedItem } from "./homework";
 import {
+  englishPickedItemsSchema,
+  type EnglishItemRef,
+} from "@/contracts/englishItem.contract";
+import {
   listeningPracticeHomeworkSettingsSchema,
+  practiceTemplateSettingsSchema,
   type ListeningPracticeHomeworkSettings,
+  type PracticeTemplateSettings,
 } from "@/contracts/listeningPracticeHttp.contract";
+import {
+  practiceFlowStepsSchema,
+  type PracticeFlowSteps,
+} from "@/contracts/listeningPracticeSteps.contract";
 
 export interface PracticeSql {
   query<T extends object>(
@@ -87,12 +97,24 @@ export interface HomeworkRow {
   branch_id: string | null;
   revision: number;
   settings: ListeningPracticeHomeworkSettings;
+  /** 낼 때 얼린 문제풀이 단계 — null 이면 단계 구성이 없는 과제(기본 흐름) */
+  steps: PracticeFlowSteps | null;
+  /** 직접 고른 문항(담은 때의 세트 판까지) — null 이면 범위로 고른 과제. 푸는 차례는 어느 쪽이든 `sequence` 다 */
+  picked_items: EnglishItemRef[] | null;
   sequence: PlannedItem[];
   created_at: string;
   cancelled_at: string | null;
 }
+/**
+ * `steps` · `picked_items` 칸은 마이그레이션 `20261222150000_listening_practice_templates` 가 더한다. 그 칸이 아직 없는 서버에서도
+ * 과제가 읽혀야 해서(칸 이름을 그냥 적으면 42703 → 과제 전부가 503) 이름을 바깥 범위로 새게 둔다: 안쪽 `SELECT steps` 는 과제 표에 그
+ * 칸이 있으면 그 칸을, 없으면 옆의 `none.steps`(null)를 가리킨다.
+ */
+const newHomeworkColumn = (name: "steps" | "picked_items") =>
+  `(SELECT own.${name} FROM (SELECT NULL::jsonb AS ${name}) none,
+    LATERAL (SELECT ${name} FROM english_listening_practice_homework x WHERE x.id = h.id) own) AS ${name}`;
 const HOMEWORK_COLUMNS = `h.id::text AS id, h.owner_id::text AS owner_id, h.branch_id::text AS branch_id,
-  h.revision, h.settings, h.sequence, ${TS("h.created_at")} AS created_at, ${TS("h.cancelled_at")} AS cancelled_at`;
+  h.revision, h.settings, ${newHomeworkColumn("steps")}, ${newHomeworkColumn("picked_items")}, h.sequence, ${TS("h.created_at")} AS created_at, ${TS("h.cancelled_at")} AS cancelled_at`;
 /**
  * 저장된 설정을 지금 계약으로 다시 읽는다(검토 S7) — 칸이 생기기 전에 만든 숙제도 새 기본값(받아쓰기 형 · 미달이면 다시 ·
  * 네 회차를 다 돌면)을 받는다. 계약에 안 맞는 옛 값은 그대로 둔다(읽기가 숙제를 못 쓰게 만들지 않게).
@@ -101,7 +123,15 @@ function readHomework<T extends HomeworkRow>(row: T): T {
   const parsed = listeningPracticeHomeworkSettingsSchema.safeParse(
     row.settings,
   );
-  return parsed.success ? { ...row, settings: parsed.data } : row;
+  // 모르는 꼴의 단계(뒤 판이 쓴 것)는 기본 흐름으로 — 과제를 못 읽게 만들지 않는다
+  const steps = practiceFlowStepsSchema.safeParse(row.steps);
+  const picked = englishPickedItemsSchema.safeParse(row.picked_items);
+  return {
+    ...row,
+    ...(parsed.success ? { settings: parsed.data } : {}),
+    steps: steps.success ? steps.data : null,
+    picked_items: picked.success ? picked.data : null,
+  };
 }
 
 /** `ownedRowsWhere` 와 같은 조건 — 서비스 관리자는 전부 · 지점 관리자는 그 지점 · 그 밖은 내 것(내 지점 또는 지점 없음) */
@@ -137,15 +167,23 @@ export async function insertHomework(
     /** 요청 내용의 지문(`homeworkRequestDigest`) */
     requestDigest: string;
     settings: ListeningPracticeHomeworkSettings;
+    /** 문제풀이 단계 — 있을 때만 그 칸을 적는다(칸이 아직 없는 서버에서 단계 없는 과제는 그대로 나가게) */
+    steps: PracticeFlowSteps | null;
+    /** 직접 고른 문항 — `steps` 처럼 있을 때만 그 칸을 적는다 */
+    pickedItems: EnglishItemRef[] | null;
     sequence: PlannedItem[];
     now: string;
     targets: { studentId: string; classId: string | null }[];
   },
 ): Promise<boolean> {
+  const extra = [
+    ["steps", row.steps],
+    ["picked_items", row.pickedItems],
+  ].filter(([, value]) => value) as [string, unknown][];
   const inserted = await tx.query<{ id: string }>(
     `INSERT INTO english_listening_practice_homework
-       (id, owner_id, branch_id, request_id, request_digest, settings, sequence, start_date, end_date, created_at)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $10::text, $5::jsonb, $6::jsonb, $7::date, $8::date, $9::timestamptz)
+       (id, owner_id, branch_id, request_id, request_digest, settings, sequence, start_date, end_date, created_at${extra.map(([name]) => `, ${name}`).join("")})
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $10::text, $5::jsonb, $6::jsonb, $7::date, $8::date, $9::timestamptz${extra.map((_, k) => `, $${11 + k}::jsonb`).join("")})
      ON CONFLICT (owner_id, request_id) DO NOTHING
      RETURNING id::text AS id`,
     [
@@ -159,6 +197,7 @@ export async function insertHomework(
       row.settings.endDate,
       row.now,
       row.requestDigest,
+      ...extra.map(([, value]) => JSON.stringify(value)),
     ],
   );
   if (!inserted.length) return false;
@@ -234,6 +273,139 @@ export async function cancelHomework(
      SET cancelled_at = $3::timestamptz, revision = revision + 1
      WHERE id = $1::uuid AND revision = $2::int AND cancelled_at IS NULL
      RETURNING id::text AS id`,
+    [id, revision, now],
+  );
+  return rows.length === 1;
+}
+
+// ── 과제 틀 ─────────────────────────────────────────────────────────────
+
+export interface TemplateRow {
+  id: string;
+  owner_id: string;
+  branch_id: string | null;
+  revision: number;
+  name: string;
+  settings: PracticeTemplateSettings;
+  steps: PracticeFlowSteps;
+  updated_at: string;
+}
+const TEMPLATE_COLUMNS = `h.id::text AS id, h.owner_id::text AS owner_id, h.branch_id::text AS branch_id,
+  h.revision, h.name, h.settings, h.steps, ${TS("h.updated_at")} AS updated_at`;
+/** 지금 계약으로 못 읽는 틀(뒤 판이 쓴 것)은 null — 목록에서 뺀다 */
+function readTemplate(row: TemplateRow | undefined): TemplateRow | null {
+  if (!row) return null;
+  const settings = practiceTemplateSettingsSchema.safeParse(row.settings);
+  const steps = practiceFlowStepsSchema.safeParse(row.steps);
+  if (!settings.success || !steps.success) return null;
+  return { ...row, settings: settings.data, steps: steps.data };
+}
+
+/** 같은 교사 · 같은 멱등 열쇠면 처음 것을 돌려준다(지운 것이면 null) */
+export async function insertTemplate(
+  tx: PracticeSql,
+  row: {
+    id: string;
+    ownerId: string;
+    branchId: string | null;
+    requestId: string;
+    name: string;
+    settings: PracticeTemplateSettings;
+    steps: PracticeFlowSteps;
+    now: string;
+  },
+): Promise<TemplateRow | null> {
+  await tx.query(
+    `INSERT INTO english_listening_practice_template
+       (id, owner_id, branch_id, request_id, name, settings, steps, created_at, updated_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::text, $6::jsonb, $7::jsonb, $8::timestamptz, $8::timestamptz)
+     ON CONFLICT (owner_id, request_id) DO NOTHING
+     RETURNING id::text AS id`,
+    [
+      row.id,
+      row.ownerId,
+      row.branchId,
+      row.requestId,
+      row.name,
+      JSON.stringify(row.settings),
+      JSON.stringify(row.steps),
+      row.now,
+    ],
+  );
+  const rows = await tx.query<TemplateRow>(
+    `SELECT ${TEMPLATE_COLUMNS} FROM english_listening_practice_template h
+     WHERE h.owner_id = $1::uuid AND h.request_id = $2::uuid AND h.deleted_at IS NULL`,
+    [row.ownerId, row.requestId],
+  );
+  return readTemplate(rows[0]);
+}
+
+/** 볼 수 있는 틀 — 과제 목록과 같은 소유 조건(`homeworkScope`) · 마지막에 고친 것부터 */
+export async function listTemplates(
+  tx: PracticeSql,
+  viewer: HomeworkScope,
+): Promise<TemplateRow[]> {
+  const scope = homeworkScope(viewer, 1);
+  const rows = await tx.query<TemplateRow>(
+    `SELECT ${TEMPLATE_COLUMNS} FROM english_listening_practice_template h
+     WHERE ${scope.sql} AND h.deleted_at IS NULL
+     ORDER BY h.updated_at DESC, h.id LIMIT 200`,
+    scope.values,
+  );
+  return rows.flatMap((row) => readTemplate(row) ?? []);
+}
+
+/** 한 틀의 주인 — 소유 범위를 가르는 데만(고치기 · 지우기의 잠금) */
+export async function lockTemplate(
+  tx: PracticeSql,
+  id: string,
+): Promise<Pick<TemplateRow, "owner_id" | "branch_id"> | null> {
+  const rows = await tx.query<Pick<TemplateRow, "owner_id" | "branch_id">>(
+    `SELECT h.owner_id::text AS owner_id, h.branch_id::text AS branch_id
+     FROM english_listening_practice_template h
+     WHERE h.id = $1::uuid AND h.deleted_at IS NULL FOR UPDATE`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+/** 판 번호가 다르면 null(다른 사람이 먼저 고쳤다) */
+export async function updateTemplate(
+  tx: PracticeSql,
+  id: string,
+  revision: number,
+  body: Pick<TemplateRow, "name" | "settings" | "steps">,
+  now: string,
+): Promise<TemplateRow | null> {
+  const rows = await tx.query<TemplateRow>(
+    `UPDATE english_listening_practice_template AS h
+     SET name = $3::text, settings = $4::jsonb, steps = $5::jsonb, revision = h.revision + 1, updated_at = $6::timestamptz
+     WHERE h.id = $1::uuid AND h.revision = $2::int AND h.deleted_at IS NULL
+     RETURNING ${TEMPLATE_COLUMNS}`,
+    [
+      id,
+      revision,
+      body.name,
+      JSON.stringify(body.settings),
+      JSON.stringify(body.steps),
+      now,
+    ],
+  );
+  return readTemplate(rows[0]);
+}
+
+/** 지운 표지만 남긴다 — 낸 과제는 구성을 베껴 가져서 영향이 없다 */
+export async function deleteTemplate(
+  tx: PracticeSql,
+  id: string,
+  revision: number,
+  now: string,
+): Promise<boolean> {
+  const rows = await tx.query<{ id: string }>(
+    `UPDATE english_listening_practice_template AS h
+     SET deleted_at = $3::timestamptz, revision = h.revision + 1
+     WHERE h.id = $1::uuid AND h.revision = $2::int AND h.deleted_at IS NULL
+     RETURNING h.id::text AS id`,
     [id, revision, now],
   );
   return rows.length === 1;
