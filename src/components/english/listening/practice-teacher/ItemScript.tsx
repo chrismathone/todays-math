@@ -19,7 +19,7 @@ export function ItemScript({
   imageUrl,
 }: {
   item: Pick<
-    PreviewSet["items"][number],
+    PreviewSet["set"]["items"][number],
     "number" | "stemKo" | "stemImage" | "choices" | "answer" | "sentences"
   >;
   imageUrl: (key: string) => string;
