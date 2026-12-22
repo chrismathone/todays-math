@@ -801,6 +801,7 @@ export function ExamEnd({
   title,
   elapsedMs,
   onPractice,
+  listLabel = "회차 목록으로",
   onList,
 }: {
   exam: PracticeExamView;
@@ -808,6 +809,8 @@ export function ExamEnd({
   elapsedMs: number | null;
   /** 틀린 문항 연습하기 — 없으면 단추를 그리지 않는다(숙제만인 학생 화면 · 원장님 2026-12-22) */
   onPractice?: () => void;
+  /** 돌아가는 단추의 글 — 과제만 여는 학생 화면은 «과제 목록으로» */
+  listLabel?: string;
   onList: () => void;
 }) {
   const grade = exam.grade;
@@ -867,7 +870,7 @@ export function ExamEnd({
           className={`${s.btn} ${wrong.length && onPractice ? "" : s.pri} ${s.wide}`}
           onClick={onList}
         >
-          회차 목록으로
+          {listLabel}
         </button>
       </div>
     </main>

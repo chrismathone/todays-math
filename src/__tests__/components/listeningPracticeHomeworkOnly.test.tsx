@@ -136,6 +136,36 @@ describe("배정된 숙제만", () => {
     );
   });
 
+  it("과제를 끝내면 «과제 목록으로» — 회차 목록이 없는 화면이라 «회차 목록으로»라고 하지 않는다", async () => {
+    const clock = testClock();
+    const audio = fakePlayer(clock);
+    const hw = practiceHomework();
+    render(
+      <ListeningPracticeApp
+        source={practiceSource(clock, [practiceSet()], {
+          ...hw,
+          itemIds: [hw.itemIds[0]!],
+        })}
+        player={audio.player}
+        clock={clock.clock}
+        revised
+        homeworkOnly
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+    await vi.waitFor(() => expect(audio.plays.length).toBeGreaterThan(0));
+    await act(async () => audio.last().finish());
+    fireEvent.click(
+      await screen.findByRole("radio", { name: /자전거 고치기/ }),
+    );
+    const back = await screen.findByRole("button", { name: "과제 목록으로" });
+    expect(screen.queryByText("회차 목록으로")).toBeNull();
+    fireEvent.click(back);
+    expect(
+      await screen.findByText("오늘 과제를 마쳤습니다."),
+    ).toBeInTheDocument();
+  });
+
   it("영어듣기 첫 화면의 숙제 줄에서 오면 그 몫을 바로 연다", async () => {
     const clock = testClock();
     const audio = fakePlayer(clock);

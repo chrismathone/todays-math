@@ -369,7 +369,7 @@ export const PRACTICE_BUILTIN_TEMPLATES: readonly [
           kind: "dictation",
           who: "wrong",
           form: "advanced",
-          until: "pass",
+          until: "correct",
           ko: false,
         },
         { id: "explain1", kind: "explain", who: "wrong" },

@@ -225,6 +225,20 @@ describe("틀 고치기 — 단계 칸", () => {
     expect(button("저장하기")).toBeDisabled();
   });
 
+  it("받아쓰기 — «맞힐 때까지»면 단추가 없고, 다른 마침을 고르면 학생 화면에 두 단추가 나온다고 적는다", async () => {
+    await openTemplates();
+    click(button("복사", rowOf("받아쓰기 집중")));
+    await addStep(/^받아쓰기/);
+    const none = "맞힐 때까지 문장을 되풀이해 들려줍니다.";
+    const some = "학생 화면에 «다시 재생»과 «넘기기» 단추가 나옵니다.";
+    expect(screen.getByText(none)).toBeInTheDocument();
+    expect(screen.queryByText(some)).toBeNull();
+    const until = screen.getByRole("group", { name: "언제 마치나" });
+    click(within(until).getByText("합격선까지"));
+    expect(screen.getByText(some)).toBeInTheDocument();
+    expect(screen.queryByText(none)).toBeNull();
+  });
+
   it("틀린 학생 · 맞힌 학생의 차례를 나눠 보이고, 다시 풀기 규칙을 말로 적는다", async () => {
     await openTemplates();
     click(button("복사", rowOf("받아쓰기 집중")));
@@ -232,7 +246,7 @@ describe("틀 고치기 — 단계 칸", () => {
       "받아쓰기 집중 사본",
     );
     expect(path("틀린 학생이 지나는 차례")).toBe(
-      "틀린 학생듣기 · 문제 → 받아쓰기(기본형 · 맞힐 때까지) → 받아쓰기(심화형 · 합격선까지) → 정답 · 해설 → 다음 문항",
+      "틀린 학생듣기 · 문제 → 받아쓰기(기본형 · 맞힐 때까지) → 받아쓰기(심화형 · 맞힐 때까지) → 정답 · 해설 → 다음 문항",
     );
     expect(path("맞힌 학생이 지나는 차례")).toBe(
       "맞힌 학생듣기 · 문제 → 받아쓰기(기본형 · 맞힐 때까지) → 다음 문항",
