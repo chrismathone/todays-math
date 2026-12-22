@@ -14,15 +14,31 @@ import s from "./itemScript.module.css";
 
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
 
+/** 접고 펴기 — 대본 · 해석. 고르는 문항이 바뀌어도 남도록 부르는 쪽이 들고 있는다 */
+export interface ScriptFold {
+  script: boolean;
+  korean: boolean;
+}
+
 export function ItemScript({
   item,
   imageUrl,
+  playingSentence = -1,
+  onPlaySentence,
+  fold,
+  onFold,
 }: {
   item: Pick<
     PreviewSet["set"]["items"][number],
     "number" | "stemKo" | "stemImage" | "choices" | "answer" | "sentences"
   >;
   imageUrl: (key: string) => string;
+  /** 지금 들리는 문장(없으면 -1) — `onPlaySentence` 를 주면 문장마다 듣기 단추가 선다 */
+  playingSentence?: number;
+  onPlaySentence?: (index: number) => void;
+  /** 주면 대본 머리에 접는 단추 둘이 선다. 없으면 다 편 채 */
+  fold?: ScriptFold;
+  onFold?: (fold: ScriptFold) => void;
 }) {
   const picture = (image: ListeningPracticeImageRef, alt: string) => (
     // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로(최적화 길을 타지 않는다)
@@ -34,52 +50,109 @@ export function ItemScript({
     />
   );
   const named = showSpeakers(item.sentences.map(({ speaker }) => speaker));
+  const open = fold?.script ?? true;
+  const korean = fold?.korean ?? true;
   return (
-    <div className={s.item}>
-      <section aria-label="문항">
-        <h3>{item.stemKo}</h3>
-        {item.stemImage ? (
-          <div className={s.stem}>
-            {picture(item.stemImage, `${item.number}번 그림`)}
-          </div>
-        ) : null}
-        <ol
-          className={
-            item.choices.every(({ kind }) => kind === "image")
-              ? `${s.choices} ${s.pictures}`
-              : s.choices
-          }
+    <div className={s.frame}>
+      <div className={s.item}>
+        <section aria-label="문항">
+          <h3>{item.stemKo}</h3>
+          {item.stemImage ? (
+            <div className={s.stem}>
+              {picture(item.stemImage, `${item.number}번 그림`)}
+            </div>
+          ) : null}
+          <ol
+            className={
+              item.choices.every(({ kind }) => kind === "image")
+                ? `${s.choices} ${s.pictures}`
+                : s.choices
+            }
+          >
+            {item.choices.map((choice, i) => {
+              const right = i + 1 === item.answer;
+              return (
+                <li key={i} data-answer={right || undefined}>
+                  <span className={s.number}>{CIRCLED[i] ?? i + 1}</span>
+                  {choice.kind === "text" ? (
+                    <span>{choice.text}</span>
+                  ) : (
+                    picture(choice.image, `보기 ${i + 1} 그림`)
+                  )}
+                  {right ? <b>정답</b> : null}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+        <section
+          aria-label="대본"
+          className={[named && s.named, onPlaySentence && s.playable]
+            .filter(Boolean)
+            .join(" ")}
         >
-          {item.choices.map((choice, i) => {
-            const right = i + 1 === item.answer;
-            return (
-              <li key={i} data-answer={right || undefined}>
-                <span className={s.number}>{CIRCLED[i] ?? i + 1}</span>
-                {choice.kind === "text" ? (
-                  <span>{choice.text}</span>
-                ) : (
-                  picture(choice.image, `보기 ${i + 1} 그림`)
-                )}
-                {right ? <b>정답</b> : null}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-      <section aria-label="대본" className={named ? s.named : undefined}>
-        {item.sentences.map((line, i) => {
-          const turn = item.sentences[i - 1]?.speaker !== line.speaker;
-          return (
-            <p key={line.index} data-turn={(named && turn) || undefined}>
-              {named && turn ? (
-                <span className={s.speaker}>{speakerName(line.speaker)}</span>
-              ) : null}
-              {line.en}
-              {line.ko ? <small>{line.ko}</small> : null}
-            </p>
-          );
-        })}
-      </section>
+          {fold && onFold ? (
+            <div className={s.fold}>
+              <h3>대본</h3>
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => onFold({ ...fold, script: !open })}
+              >
+                {open ? "대본 접기" : "대본 펴기"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={korean}
+                disabled={!open}
+                onClick={() => onFold({ ...fold, korean: !korean })}
+              >
+                해석
+              </button>
+            </div>
+          ) : null}
+          {open
+            ? item.sentences.map((line, i) => {
+                const turn = item.sentences[i - 1]?.speaker !== line.speaker;
+                const playing = playingSentence === i;
+                return (
+                  <p
+                    key={line.index}
+                    data-turn={(named && turn) || undefined}
+                    data-playing={playing || undefined}
+                  >
+                    {named && turn ? (
+                      <span className={s.speaker}>
+                        {speakerName(line.speaker)}
+                      </span>
+                    ) : null}
+                    {line.en}
+                    {korean && line.ko ? <small>{line.ko}</small> : null}
+                    {onPlaySentence ? (
+                      <button
+                        type="button"
+                        aria-label={`${i + 1}번째 문장 ${playing ? "멈춤" : "듣기"}`}
+                        onClick={() => onPlaySentence(i)}
+                      >
+                        {playing ? (
+                          <span className={s.stop} aria-hidden="true" />
+                        ) : (
+                          <svg
+                            viewBox="0 0 12 12"
+                            width="12"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 1.2v9.6L11 6Z" fill="currentColor" />
+                          </svg>
+                        )}
+                      </button>
+                    ) : null}
+                  </p>
+                );
+              })
+            : null}
+        </section>
+      </div>
     </div>
   );
 }
