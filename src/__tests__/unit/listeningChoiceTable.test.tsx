@@ -3,6 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ItemScript } from "@/components/english/listening/practice-teacher/ItemScript";
+import { ItemExplain } from "@/components/learn/english-listening/practice/PracticeBlocks";
+import type { PracticeRunView } from "@/components/learn/english-listening/practice/types";
 import {
   Choices,
   stemText,
@@ -62,6 +64,22 @@ describe("표 문항", () => {
       screen.getByRole("radio", {
         name: "② 동아리 Drama, 요일 Tuesday, 장소 Music Room",
       }),
+    ).toBeInTheDocument();
+  });
+
+  it("정답 · 해설 — 발문에 칸 이름 줄이 없고, 한 줄의 값마다 칸 이름이 붙는다", () => {
+    const run = {
+      answers: [1],
+      question: { number: 1, stemKo, choices },
+      steps: { explain: { correctAnswer: 2, script: [] } },
+    } as unknown as PracticeRunView;
+    render(<ItemExplain run={run} imageUrl={() => ""} />);
+    expect(screen.queryByText(/\(표:/)).toBeNull();
+    expect(
+      screen.getByText("동아리 Drama · 요일 Tuesday · 장소 Music Room"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("동아리 Chess · 요일 Monday · 장소 Library"),
     ).toBeInTheDocument();
   });
 

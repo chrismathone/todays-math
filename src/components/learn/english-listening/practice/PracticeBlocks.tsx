@@ -5,6 +5,7 @@
  * 다시 듣기 · 다시 풀기 · 받아쓰기 칸은 하던 화면(`PracticeItemFlow` · `PracticeDictation`)을 그대로 쓴다.
  */
 import type { PracticeRunView } from "./types";
+import { choiceTable } from "./choiceTable";
 import {
   CIRCLED,
   isNumberOnly,
@@ -135,8 +136,11 @@ export function ItemExplain({
   const q = run.question;
   if (!explain || !q) return null;
   const first = run.answers[0];
+  const table = choiceTable(q.stemKo, q.choices);
   const choice = (n: number) => {
     const c = q.choices[n - 1];
+    // 표에서 고르는 문항 — 여기는 한 줄뿐이라 값마다 칸 이름을 붙인다
+    const row = table?.rows[n - 1];
     return (
       <>
         <b>{CIRCLED[n - 1]}</b>
@@ -150,7 +154,11 @@ export function ItemExplain({
             height={c.image.height}
           />
         ) : c && !isNumberOnly(c.text) ? (
-          <span>{c.text}</span>
+          <span>
+            {row
+              ? row.map((cell, k) => `${table!.head[k]} ${cell}`).join(" · ")
+              : c.text}
+          </span>
         ) : null}
       </>
     );
@@ -161,7 +169,7 @@ export function ItemExplain({
       <div className={`${s.grow} ${s.explain}`}>
         <div className={s.explainAnswer}>
           <p className={s.legend}>
-            {q.number}. {q.stemKo}
+            {q.number}. {table?.stem ?? q.stemKo}
           </p>
           {q.stemImage ? (
             // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
