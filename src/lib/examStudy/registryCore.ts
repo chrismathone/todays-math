@@ -15,13 +15,17 @@ import { NATIVE_MC_STUDY_FAMILIES } from "./families/multipleChoice";
 import { E3_MCQ } from "./families/multipleChoice/e3";
 import { E4_MCQ } from "./families/multipleChoice/e4";
 import { E5_MCQ } from "./families/multipleChoice/e5";
+import { E6_MCQ } from "./families/multipleChoice/e6";
 import { sha256, stableStringify } from "./identity";
+import previousEntries from "./previousManifestEntries.json";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
 
 export const EXAM_STUDY_ENGINE_VERSION = "exam-study-1";
 const revisedElementaryChoice = new Set(
-  [...E3_MCQ, ...E4_MCQ, ...E5_MCQ].filter(({ version }) => version === "2"),
+  [...E3_MCQ, ...E4_MCQ, ...E5_MCQ, ...E6_MCQ].filter(
+    ({ version }) => version === "2",
+  ),
 );
 const previousWrittenVersions = new Map([
   ["reasoning-g3-foundation-legend", "1-6121469524b5"],
@@ -50,6 +54,11 @@ const previousWrittenVersions = new Map([
   ["reasoning-g3-lesson-middle-frame-stock", "1-8fe9a81d3af6"],
   ["reasoning-g3-lesson-middle-digit-share", "1-f53b79b30ed6"],
 ]);
+// 2026-12-21 초4 ~ 초6 교정 — 그 유형을 고를 수 없는 연습지(다른 학년)의 값은 교정 앞의 것으로 둔다.
+const previousManifestEntries = new Map<
+  string,
+  { version: string; domain?: unknown }
+>(Object.entries(previousEntries));
 const writtenEditorialVersions = new Map([
   ["reasoning-g3-reach-tags", "1-18779270bdb5"],
   ["reasoning-g3-reach-traces", "1-e0c07039079c"],
@@ -188,9 +197,14 @@ export function studyManifestVersion(
             ? writtenEditorialVersion(f.id)
             : undefined) ??
           (unavailable ? previousWrittenVersions.get(f.id) : undefined);
+        const previous = unavailable
+          ? previousManifestEntries.get(f.id)
+          : undefined;
         return {
           id: f.id,
-          version: versionOne ? "1" : (previousWrittenVersion ?? f.version),
+          version: versionOne
+            ? "1"
+            : (previousWrittenVersion ?? previous?.version ?? f.version),
           course: f.course,
           ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
           ...(f.recipeScopedVersion && { recipeScopedVersion: true }),
@@ -202,13 +216,14 @@ export function studyManifestVersion(
           figureKinds: versionOne ? [] : f.figureKinds,
           evidence: f.evidence,
           domain:
-            f.paramDomain.kind === "finite"
+            previous?.domain ??
+            (f.paramDomain.kind === "finite"
               ? {
                   kind: "finite",
                   size: f.paramDomain.size,
                   parameters: f.paramDomain.enumerate(),
                 }
-              : f.paramDomain,
+              : f.paramDomain),
         };
       }),
   }).slice(0, 24)}`;

@@ -472,18 +472,18 @@ describe("J10604 advanced-low written circle and sectors", () => {
     expect(adoptionResponse.status).toBe(200);
     const { data: result }: { data: ExamStudyGeneration } =
       await adoptionResponse.json();
-    // This recipe was issued in production before the coordinates were pinned.
+    // Reissued after the perimeter family itself grew from 32 to 48 cases (bb6ced3ca).
     expect(result.digest).toBe(
-      "cfbb0f1f13f14b8157e791f90b3a51ea8ddbf8a38158b6ab9f7e5bfe7a3acbbd",
+      "0995651773e29523cf163a1d8f20c06bbddce41a46f885ac9bea0f7d8dd5be76",
     );
     expect(result.questions).toEqual([
       expect.objectContaining({
-        id: "exam-study:87e941c8dd73d31bf631a3a8c089831c",
-        familyVersion: "1-3c234345d294",
+        id: "exam-study:85c6cfccfc6441a1d90448fed274e45f",
+        familyVersion: "1-f73f0e3a97f6",
       }),
       expect.objectContaining({
-        id: "exam-study:02b1cacb6a662d5f155de25b7b64a606",
-        familyVersion: "1-ad7781125f43",
+        id: "exam-study:068c912a57d1ca1e3271dd88ee6a389a",
+        familyVersion: "1-3c234345d294",
       }),
     ]);
     const adoption = reasoningAdoptionRequestSchema.parse({
