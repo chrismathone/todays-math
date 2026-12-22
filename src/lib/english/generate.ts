@@ -200,10 +200,7 @@ export interface GenerateEnglishOptions {
   transport?: EnglishGenerationTransport;
 }
 
-/**
- * 개발 서버도 운영과 같은 API 길로 만든다 — `ENGLISH_DEV_AI=api` 를 켠 개발 서버만(원장님 2026-12-22 «개발서버용 키 따로»).
- * 구독 CLI 다리는 loopback 만 받아 IP 로 연 개발 서버(0.0.0.0)에서는 늘 403 이었다. 켜지 않으면 전처럼 구독 CLI 만 쓴다.
- */
+/** 개발 서버도 운영과 같은 유료 API 로 만드는가 — 스위치의 뜻은 `devAi.ts`. 켜지 않으면 구독 CLI 만 쓴다. */
 export const englishDevApi = () => process.env.ENGLISH_DEV_AI === "api";
 
 /**

@@ -10,10 +10,8 @@ import {
 import { AI_BUSY_MESSAGE, admitAiWork } from "@/lib/aiAdmission";
 import { AiConfigError } from "@/lib/ai/errors";
 import { jsonError, jsonOk, validationError } from "@/lib/apiResponse";
-import {
-  englishSubscriptionOnly,
-  requireListeningMaker,
-} from "@/lib/english/listening/generate/gate";
+import { englishSpeechOpen } from "@/lib/english/devAi";
+import { requireListeningMaker } from "@/lib/english/listening/generate/gate";
 import { createGroupSpeech } from "@/lib/english/listening/generate/speechService";
 import { resolveListeningVoice } from "@/lib/english/listening/generate/voices";
 import { ListeningVoiceError } from "@/lib/english/listening/generate/voices/types";
@@ -37,7 +35,7 @@ async function handlePost(request: Request) {
   );
   if (!parsed.success) return validationError(parsed.error);
   // 읽어 주는 목소리는 전부 유료 API 다 — 스위치를 켜지 않은 개발 서버는 부르지 않는다.
-  if (englishSubscriptionOnly())
+  if (!englishSpeechOpen())
     return jsonError(
       "AI_GENERATION_FAILED",
       "개발 서버에서는 음성을 만들지 않습니다.",

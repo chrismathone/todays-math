@@ -135,9 +135,9 @@ export function ListeningAssignments({
       ) : items.length === 0 && open.length === 0 ? (
         <p className={s.notice}>
           {homeworkDone
-            ? "오늘 숙제를 마쳤습니다."
+            ? "오늘 과제를 마쳤습니다."
             : practice
-              ? "배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다."
+              ? "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다."
               : "배정된 듣기가 없습니다. 선생님이 자료를 배정하면 여기에 표시됩니다."}
         </p>
       ) : (
@@ -149,10 +149,10 @@ export function ListeningAssignments({
               <li key={portion.key}>
                 <div>
                   <p className={s.meta}>
-                    듣기평가 숙제 ·{" "}
+                    듣기평가 과제 ·{" "}
                     {portion.late ? `${monthDay(portion.date)} 몫` : "오늘"}
                   </p>
-                  <h2>{(first && homeworkTitle(first)) || "듣기평가 숙제"}</h2>
+                  <h2>{(first && homeworkTitle(first)) || "듣기평가 과제"}</h2>
                   <p>{portionLeft(portion).length}문항 남음</p>
                 </div>
                 <Link href={portionHref(portion)} prefetch={false}>

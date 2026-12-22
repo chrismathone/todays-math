@@ -961,6 +961,11 @@ function UnifiedWorkspaceContent({
     id: string;
     version: number;
   }>();
+  /** 영어듣기 → 문제 제작 · 듣기: 고칠 자료 */
+  const [editListening, setEditListening] = useState<{
+    id: string;
+    version: number;
+  }>();
   /** 영어 «시험지 만들기»의 시험지 — 영어 «내 시험지»에서 열거나(`open…`) 지웠을 때(`forgotten…`) 그 화면에 알린다 */
   const [openEnglishSheet, setOpenEnglishSheet] = useState<{
     id: string;
@@ -2770,6 +2775,12 @@ function UnifiedWorkspaceContent({
                             }
                           : undefined
                       }
+                      editListeningRequest={editListening}
+                      onEditListeningOpened={(version) =>
+                        setEditListening((current) =>
+                          current?.version === version ? undefined : current,
+                        )
+                      }
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
                       storageScope={storageScope}
@@ -2794,6 +2805,14 @@ function UnifiedWorkspaceContent({
                     <ListeningStudio
                       active={view === "english-listening"}
                       practice={listeningPractice}
+                      onEditInMaker={
+                        can("english-maker")
+                          ? (id) => {
+                              if (navigate("english-maker"))
+                                setEditListening({ id, version: Date.now() });
+                            }
+                          : undefined
+                      }
                       openSetRequest={openListening}
                       onSetOpened={(version) =>
                         setOpenListening((current) =>

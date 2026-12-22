@@ -861,3 +861,53 @@ describe("개발용 열쇠 스위치 — ENGLISH_DEV_AI=api 를 켠 개발 서�
     },
   );
 });
+
+describe("구독 스위치 — ENGLISH_DEV_AI=cli 를 켠 개발 서버는 IP 로 연 화면에서도 구독으로 만든다", () => {
+  const lan = {
+    url: "http://0.0.0.0:3001",
+    host: "192.0.2.10:3001",
+    origin: "http://192.0.2.10:3001",
+  };
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("AUTH_URL", "");
+    vi.stubEnv("NEXTAUTH_URL", "");
+    vi.stubEnv("DEV_AI_MODE", "subscription-cli");
+    vi.stubEnv("DEV_AI_PROVIDER", "claude");
+    vi.stubEnv("ENGLISH_DEV_AI", "cli");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-anthropic-key");
+  });
+  // 구독이 막혀도 유료 API 로 넘어가지 않는다
+  afterEach(() => {
+    expect(mockRun).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("로그인한 교사의 요청을 구독 CLI 로 만들고 정한 모델을 쓴다", async () => {
+    vi.stubEnv("ENGLISH_DEV_CLI_MODEL", "sonnet");
+    mockModels.mockResolvedValue({
+      models: ["opus", "sonnet"],
+      defaultModel: "opus",
+      efforts: {},
+    });
+    expect((await call(body, lan)).status).toBe(200);
+    expect(mockCli).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "claude", model: "sonnet" }),
+    );
+  });
+
+  it("로그인하지 않았거나 다른 사이트에서 왔으면 CLI 를 부르지 않는다", async () => {
+    mockSession.mockResolvedValueOnce(null);
+    expect((await call(body, lan)).status).toBe(401);
+    expect(
+      (await call(body, { ...lan, origin: "http://attacker.example" })).status,
+    ).toBe(403);
+    expect((await call(body, { ...lan, origin: null })).status).toBe(403);
+    expect(mockCli).not.toHaveBeenCalled();
+  });
+
+  it("구독이 실패하면 502 로 끝난다", async () => {
+    mockCli.mockRejectedValue(new Error("한도"));
+    expect((await call(body, lan)).status).toBe(502);
+  });
+});

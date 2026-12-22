@@ -139,10 +139,10 @@ describe("학생 화면 — 수정안", () => {
         homeworkOnly
       />,
     );
-    const card = await screen.findByRole("group", { name: "숙제" });
+    const card = await screen.findByRole("group", { name: "과제" });
     fireEvent.click(within(card).getByRole("button", { name: "시작" }));
     // 듣는 동안 문제와 보기(서버가 준 수정안 판)
-    expect(await screen.findByRole("radio", { name: /숙제하기/ })).toBeTruthy();
+    expect(await screen.findByRole("radio", { name: /과제하기/ })).toBeTruthy();
     await waitFor(() =>
       expect(posted.find((p) => p.path === "runs")?.body).toMatchObject({
         setId: SET_ID,
@@ -156,7 +156,7 @@ describe("학생 화면 — 수정안", () => {
     expect(screen.queryByText("수정안")).toBeNull();
     // 틀리면 곧장 받아쓰기 — 다시 듣기 없이 · 숙제의 심화형도 기본형으로
     await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+      fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     });
     expect(await screen.findByText("받아쓰기 · 기본형")).toBeTruthy();
     expect(screen.queryByText("수정안")).toBeNull();
@@ -176,7 +176,7 @@ describe("학생 화면 — 수정안", () => {
     );
     const dialog = await openRound();
     fireEvent.click(within(dialog).getByRole("button", { name: "시작" }));
-    await screen.findByRole("radio", { name: /숙제하기/ });
+    await screen.findByRole("radio", { name: /과제하기/ });
     expect(screen.getByText("수정안")).toBeTruthy();
   });
 });

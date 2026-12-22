@@ -56,7 +56,7 @@ export const PRACTICE_DEV_STAGES = [
   { id: "rev-listen", group: "revised", label: "듣기 · 문제 함께" },
   { id: "rev-wrong", group: "revised", label: "틀린 뒤 받아쓰기 · 해석" },
   { id: "rev-item-end", group: "revised", label: "문항 끝 · 기록" },
-  { id: "homework", group: "homework", label: "숙제 시작" },
+  { id: "homework", group: "homework", label: "과제 시작" },
   { id: "homework-dictation-retry", group: "homework", label: "받아쓰기 다시" },
 ] as const satisfies readonly {
   id: string;

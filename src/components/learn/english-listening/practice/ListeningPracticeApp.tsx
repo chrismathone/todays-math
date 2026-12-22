@@ -342,7 +342,7 @@ export function ListeningPracticeApp({
         PracticeToday | null,
       ]
     > = homeworkOnly
-      ? // 숙제만 — 숙제를 못 읽으면 알린다 · 회차 목록은 숙제의 이름에만 쓴다(못 읽어도 연다) · 학년은 묻지 않는다
+      ? // 과제만 — 과제를 못 읽으면 알린다 · 회차 목록은 과제의 이름에만 쓴다(못 읽어도 연다) · 학년은 묻지 않는다
         Promise.all([
           source.sets().catch((): PracticeSetSummary[] => []),
           null,
@@ -420,7 +420,7 @@ export function ListeningPracticeApp({
     setSession({
       spec: {
         mode: "homework",
-        title: set ? titleOf(set) : homeworkTitle(first) || "숙제",
+        title: set ? titleOf(set) : homeworkTitle(first) || "과제",
         homeworkId: portion.homework.homeworkId,
         homeworkDate: portion.date,
         ...(revisedApp ? { revised: true } : {}),
@@ -750,11 +750,11 @@ export function ListeningPracticeApp({
     const left = portion.items.filter((i) => i.status !== "done");
     const going = portion.items.some((i) => i.status !== "todo");
     return (
-      <div key={portion.key} className={s.hw} role="group" aria-label="숙제">
+      <div key={portion.key} className={s.hw} role="group" aria-label="과제">
         <span>
-          {portion.late ? `숙제 · ${monthDay(portion.date)} 몫` : "숙제 · 오늘"}
+          {portion.late ? `과제 · ${monthDay(portion.date)} 몫` : "과제 · 오늘"}
         </span>
-        <b>{first ? homeworkTitle(first) : "숙제"}</b>
+        <b>{first ? homeworkTitle(first) : "과제"}</b>
         <p>
           {policyLine(portion.homework.policy)}
           {left.length ? "" : " · 끝냈습니다"}
@@ -819,17 +819,17 @@ export function ListeningPracticeApp({
         sets === null || today === null ? (
           error ? null : (
             <p className={s.origin} role="status">
-              숙제를 불러오는 중입니다.
+              과제를 불러오는 중입니다.
             </p>
           )
         ) : (
           <>
             {portions.length === 0 ? (
               <p className={s.origin}>
-                배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다.
+                배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.
               </p>
             ) : portionsDone(portions) ? (
-              <p className={s.origin}>오늘 숙제를 마쳤습니다.</p>
+              <p className={s.origin}>오늘 과제를 마쳤습니다.</p>
             ) : (
               homeworkCards
             )}

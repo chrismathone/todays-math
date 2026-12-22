@@ -2,7 +2,7 @@
 
 /**
  * 듣기평가 연습 — 교사 화면(D-166 · Hi-fi H1 «지금 작업실 그대로» + A4 H4). 영어듣기 메뉴의 첫 화면.
- * 밑줄 탭 셋: 숙제(걸린 숙제 · 새 숙제) · 검사표 · 회차. 원천(`TeacherPracticeSource`)만 알고 서버 꼴은 `source.ts` 한 곳.
+ * 밑줄 탭 셋: 과제(출제한 과제 · 과제 출제) · 검사표 · 회차. 원천(`TeacherPracticeSource`)만 알고 서버 꼴은 `source.ts` 한 곳.
  * 선생님 한마디는 저장하지 않는다(feature.md §8) — 이 화면이 떠 있는 동안 학생마다 들고 있다가 A4 에 찍는다.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +32,7 @@ import paper from "./reportPaper.module.css";
 
 type Tab = "homework" | "check" | "rounds";
 const TABS: readonly (readonly [Tab, string])[] = [
-  ["homework", "숙제"],
+  ["homework", "과제"],
   ["check", "검사표"],
   ["rounds", "회차"],
 ];
@@ -112,7 +112,7 @@ export function PracticeTeacher({
         ]);
         setClasses(cls);
         setSets(previews);
-        // 처음 보이는 검사표 — 걸린 숙제 가운데 가장 먼저 시작한 것(가장 오래 쌓인 반)
+        // 처음 보이는 검사표 — 출제한 과제 가운데 가장 먼저 시작한 것(가장 오래 쌓인 반)
         const first = [...list]
           .filter((h) => homeworkLive(h, today))
           .sort((a, b) =>
@@ -157,7 +157,7 @@ export function PracticeTeacher({
   async function cancelHomework(homework: HomeworkSummary) {
     if (
       !window.confirm(
-        "이 숙제를 취소할까요? 학생 화면에서 숙제가 사라지고 이미 푼 기록은 보존됩니다.",
+        "이 과제를 취소할까요? 학생 화면에서 과제가 사라지고 이미 푼 기록은 보존됩니다.",
       )
     )
       return;
@@ -166,7 +166,7 @@ export function PracticeTeacher({
     try {
       await source.cancelHomework(homework.homeworkId, homework.revision);
       await loadHomeworks();
-      setStatus("숙제를 취소했습니다.");
+      setStatus("과제를 취소했습니다.");
     } catch (e) {
       setError(practiceErrorText(e));
       // 남이 먼저 고쳤으면(409) 지금 판으로 다시 읽는다
@@ -225,7 +225,7 @@ export function PracticeTeacher({
         </p>
       ) : null}
       {homeworks === null ? (
-        <p className={s.loading}>숙제를 읽는 중입니다.</p>
+        <p className={s.loading}>과제를 읽는 중입니다.</p>
       ) : null}
 
       {homeworks && tab === "homework" && view === "list" ? (
@@ -253,7 +253,7 @@ export function PracticeTeacher({
           sets={catalog}
           today={today}
           prefill={prefill}
-          backLabel={prefill ? "회차" : `걸린 숙제 ${live.length}개`}
+          backLabel={prefill ? "회차" : `출제한 과제 ${live.length}개`}
           onBack={() => {
             setView("list");
             if (prefill) setTab("rounds");
@@ -265,8 +265,8 @@ export function PracticeTeacher({
             setPrefill(null);
             setStatus(
               already
-                ? `이미 걸렸습니다 — 앞서 보낸 요청이 들어가 있었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`
-                : `숙제를 걸었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`,
+                ? `이미 출제됐습니다 — 앞서 보낸 요청이 들어가 있었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`
+                : `과제를 출제했습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`,
             );
           }}
         />
@@ -362,7 +362,7 @@ export function PracticeTeacher({
   );
 }
 
-/** 걸린 숙제 목록 — Hi-fi 에 그림이 없어 작업실 표 꼴로 지었다(teacher-ui.md §3) */
+/** 출제한 과제 목록 — Hi-fi 에 그림이 없어 작업실 표 꼴로 지었다(teacher-ui.md §3) */
 function HomeworkList({
   homeworks,
   live,
@@ -393,9 +393,9 @@ function HomeworkList({
   return (
     <>
       <div className={s.listHead}>
-        <h2>걸린 숙제 {live}개</h2>
+        <h2>출제한 과제 {live}개</h2>
         <button type="button" className={`${s.btn} ${s.pri}`} onClick={onNew}>
-          새 숙제
+          과제 출제
         </button>
       </div>
       {ordered.length ? (
@@ -457,7 +457,7 @@ function HomeworkList({
                             className={`${s.btn} ${s.sm}`}
                             onClick={() => onCancel(h)}
                           >
-                            숙제 취소
+                            과제 취소
                           </button>
                         ) : null}
                       </span>
@@ -469,7 +469,9 @@ function HomeworkList({
           </table>
         </div>
       ) : (
-        <p className={s.note}>걸린 숙제가 없습니다. «새 숙제»로 거세요.</p>
+        <p className={s.note}>
+          출제한 과제가 없습니다. «과제 출제»를 누르세요.
+        </p>
       )}
     </>
   );

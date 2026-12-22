@@ -83,14 +83,14 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     const list = await screen.findByRole("list", { name: "배정된 듣기" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
-    expect(within(rows[0]!).getByText("듣기평가 숙제 · 오늘")).toBeTruthy();
+    expect(within(rows[0]!).getByText("듣기평가 과제 · 오늘")).toBeTruthy();
     expect(within(rows[0]!).getByText("2026 봄 · 실제 기출")).toBeTruthy();
     expect(
       within(rows[0]!).getByRole("link", { name: "시작" }).getAttribute("href"),
     ).toBe(`/learn/english-listening/practice?homework=${HW}&date=2026-12-22`);
     expect(within(rows[1]!).getByText("3단원 듣기")).toBeTruthy();
     expect(screen.queryByRole("list", { name: "듣기평가 연습" })).toBeNull();
-    expect(screen.queryByText("회차 연습 · 실전처럼 · 듣기 숙제")).toBeNull();
+    expect(screen.queryByText("회차 연습 · 실전처럼 · 듣기 과제")).toBeNull();
   });
 
   it("하던 몫은 «이어 하기» · 늦은 몫은 날짜로 · 다 한 오늘 몫은 줄이 없다", async () => {
@@ -106,7 +106,7 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(1);
     expect(
-      within(rows[0]!).getByText("듣기평가 숙제 · 12월 19일 몫"),
+      within(rows[0]!).getByText("듣기평가 과제 · 12월 19일 몫"),
     ).toBeTruthy();
     expect(
       within(rows[0]!)
@@ -120,7 +120,7 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     render(<ListeningAssignments practice />);
     expect(
       await screen.findByText(
-        "배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다.",
+        "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.",
       ),
     ).toBeTruthy();
     expect(screen.queryByRole("list", { name: "배정된 듣기" })).toBeNull();
@@ -129,7 +129,7 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
   it("오늘 숙제를 다 했고 다른 것이 없으면 «오늘 숙제를 마쳤습니다.»", async () => {
     stub([], today([item(1, "done"), item(2, "done")]));
     render(<ListeningAssignments practice />);
-    expect(await screen.findByText("오늘 숙제를 마쳤습니다.")).toBeTruthy();
+    expect(await screen.findByText("오늘 과제를 마쳤습니다.")).toBeTruthy();
     expect(screen.queryByRole("list", { name: "배정된 듣기" })).toBeNull();
   });
 
@@ -137,7 +137,7 @@ describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
     const fetcher = stub([], null);
     render(<ListeningAssignments practice />);
     await screen.findByText(
-      "배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다.",
+      "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.",
     );
     const calls = fetcher.mock.calls.length;
     await act(async () => {

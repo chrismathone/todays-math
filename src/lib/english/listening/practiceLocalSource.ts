@@ -381,7 +381,7 @@ export function createLocalPracticeSource(
         throw new PracticeSourceError(
           409,
           "NOT_TODAY",
-          "그날 숙제에 없는 문항입니다.",
+          "그날 과제에 없는 문항입니다.",
         );
       if (!homework && !start.dictationForm)
         throw new PracticeSourceError(

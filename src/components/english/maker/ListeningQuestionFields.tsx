@@ -2,7 +2,12 @@
 
 import { useId, useState } from "react";
 
-import type { ListeningEditQuestion } from "../listening/listeningDraft";
+import type { ListeningTranscriptLine } from "@/contracts/englishListening.contract";
+
+import {
+  listeningLineEvidence,
+  type ListeningEditQuestion,
+} from "../listening/listeningDraft";
 import { timeMs, timeText } from "./listeningTime";
 import l from "./listening.module.css";
 import s from "./maker.module.css";
@@ -46,6 +51,7 @@ export default function ListeningQuestionFields({
   prefix,
   wholeAudio,
   audioMs,
+  lines,
   onPatch,
   onRemove,
 }: {
@@ -56,6 +62,8 @@ export default function ListeningQuestionFields({
   /** 회차 전체 음원을 그대로 쓰는 자료 — 문항 구간을 두지 않는다 */
   wholeAudio: boolean;
   audioMs: number | null;
+  /** 문장으로 나뉜 대본 — 근거를 시각이 아니라 문장으로 고른다(시각은 음성이 정한다) */
+  lines?: readonly ListeningTranscriptLine[];
   onPatch: (patch: Partial<ListeningEditQuestion>) => void;
   onRemove: () => void;
 }) {
@@ -181,65 +189,110 @@ export default function ListeningQuestionFields({
           onChange={(event) => onPatch({ explanation: event.target.value })}
         />
       </div>
-      <div className={l.labeled}>
-        <span>근거 구간</span>
-        <div className={l.ranges}>
-          {question.evidence.map((item, index) => {
-            const change = (patch: Partial<typeof item>) =>
-              onPatch({
-                evidence: question.evidence.map((other, at) =>
-                  at === index ? { ...other, ...patch } : other,
-                ),
-              });
-            return (
-              <div key={index} className={l.range}>
-                <TimeInput
-                  label={`${prefix} 근거 ${index + 1} 시작`}
-                  value={item.startMs}
-                  onChange={(ms) => ms !== null && change({ startMs: ms })}
-                />
-                <span>~</span>
-                <TimeInput
-                  label={`${prefix} 근거 ${index + 1} 끝`}
-                  value={item.endMs}
-                  onChange={(ms) => ms !== null && change({ endMs: ms })}
-                />
-                <button
-                  type="button"
-                  className={s.textButton}
-                  aria-label={`${prefix} 근거 ${index + 1} 삭제`}
-                  onClick={() =>
-                    onPatch({
-                      evidence: question.evidence.filter(
-                        (_, at) => at !== index,
-                      ),
-                    })
-                  }
-                >
-                  빼기
-                </button>
-              </div>
-            );
-          })}
-          <button
-            type="button"
-            className={`${s.outline} ${l.small}`}
-            aria-label={`${prefix} 근거 구간 추가`}
-            disabled={question.evidence.length >= 50}
-            onClick={() =>
-              onPatch({
-                evidence: [
-                  ...question.evidence,
-                  { startMs: 0, endMs: audioMs ?? 1000 },
-                ],
-              })
-            }
-          >
-            구간 추가
-          </button>
+      {lines && question.evidenceLineIds ? (
+        <div className={l.labeled}>
+          <span>근거 문장</span>
+          <div>
+            <div
+              className={s.chips}
+              role="group"
+              aria-label={`${prefix} 근거 문장`}
+            >
+              {lines.map((line, index) => (
+                <label key={line.id} title={line.text}>
+                  <input
+                    type="checkbox"
+                    aria-label={`${prefix} 근거 문장 ${index + 1}`}
+                    checked={question.evidenceLineIds!.includes(line.id)}
+                    onChange={(event) => {
+                      const evidenceLineIds = event.target.checked
+                        ? [...question.evidenceLineIds!, line.id]
+                        : question.evidenceLineIds!.filter(
+                            (id) => id !== line.id,
+                          );
+                      onPatch({
+                        evidenceLineIds,
+                        evidence: listeningLineEvidence(lines, evidenceLineIds),
+                      });
+                    }}
+                  />
+                  <span>{index + 1}</span>
+                </label>
+              ))}
+            </div>
+            <p className={s.hint}>
+              {question.evidence.length
+                ? question.evidence
+                    .map(
+                      ({ startMs, endMs }) =>
+                        `${timeText(startMs)} ~ ${timeText(endMs)}`,
+                    )
+                    .join(" · ")
+                : "음원 구간은 음성을 만들면 채워집니다."}
+            </p>
+          </div>
         </div>
-      </div>
-      {wholeAudio ? null : (
+      ) : (
+        <div className={l.labeled}>
+          <span>근거 구간</span>
+          <div className={l.ranges}>
+            {question.evidence.map((item, index) => {
+              const change = (patch: Partial<typeof item>) =>
+                onPatch({
+                  evidence: question.evidence.map((other, at) =>
+                    at === index ? { ...other, ...patch } : other,
+                  ),
+                });
+              return (
+                <div key={index} className={l.range}>
+                  <TimeInput
+                    label={`${prefix} 근거 ${index + 1} 시작`}
+                    value={item.startMs}
+                    onChange={(ms) => ms !== null && change({ startMs: ms })}
+                  />
+                  <span>~</span>
+                  <TimeInput
+                    label={`${prefix} 근거 ${index + 1} 끝`}
+                    value={item.endMs}
+                    onChange={(ms) => ms !== null && change({ endMs: ms })}
+                  />
+                  <button
+                    type="button"
+                    className={s.textButton}
+                    aria-label={`${prefix} 근거 ${index + 1} 삭제`}
+                    onClick={() =>
+                      onPatch({
+                        evidence: question.evidence.filter(
+                          (_, at) => at !== index,
+                        ),
+                      })
+                    }
+                  >
+                    빼기
+                  </button>
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              className={`${s.outline} ${l.small}`}
+              aria-label={`${prefix} 근거 구간 추가`}
+              disabled={question.evidence.length >= 50}
+              onClick={() =>
+                onPatch({
+                  evidence: [
+                    ...question.evidence,
+                    { startMs: 0, endMs: audioMs ?? 1000 },
+                  ],
+                })
+              }
+            >
+              구간 추가
+            </button>
+          </div>
+        </div>
+      )}
+      {wholeAudio || lines ? null : (
         <div className={l.labeled}>
           <span title="문항만 따로 담아 들려줄 때 쓰는 구간">문항 구간</span>
           <div className={l.range}>

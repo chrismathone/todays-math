@@ -1,7 +1,7 @@
 /**
  * 듣기평가 연습 교사 화면 — 숙제 취소 · 다시 읽기(원장님 2026-12-22 «선생님의 배정화면과 학생의 듣기 화면을 완전하게 연동»).
  *
- *  - 걸린 숙제 줄의 «검사표» 옆 작은 단추 «숙제 취소» — 되묻고(영어듣기 «과제 취소»와 같은 확인 창) 서버
+ *  - 출제한 숙제 줄의 «검사표» 옆 작은 단추 «숙제 취소» — 되묻고(영어듣기 «과제 취소»와 같은 확인 창) 서버
  *    `POST homeworks/{id}/cancel` 에 판 번호를 보낸다. 취소한 · 끝난 숙제에는 단추가 없다.
  *  - 창에 돌아오거나 «듣기평가 연습» 탭을 다시 열면 숙제 목록 · 검사표를 새로 읽는다(학생이 그사이 푼 것).
  *  학생 화면에서 사라지는 것은 서버 시험(`listeningPracticeHomeworkFlow.test.ts`)이 본다.
@@ -39,41 +39,41 @@ afterEach(() => {
 });
 
 const CONFIRM =
-  "이 숙제를 취소할까요? 학생 화면에서 숙제가 사라지고 이미 푼 기록은 보존됩니다.";
+  "이 과제를 취소할까요? 학생 화면에서 과제가 사라지고 이미 푼 기록은 보존됩니다.";
 
 async function liveRow() {
   const button = (
-    await screen.findAllByRole("button", { name: "숙제 취소" })
+    await screen.findAllByRole("button", { name: "과제 취소" })
   )[0]!;
   return button.closest("tr")!;
 }
 
-describe("걸린 숙제 — 숙제 취소", () => {
-  it("되묻고 판 번호로 취소 · 줄은 «취소함» · 단추가 사라진다 · 걸린 숙제 수가 준다", async () => {
+describe("출제한 숙제 — 숙제 취소", () => {
+  it("되묻고 판 번호로 취소 · 줄은 «취소함» · 단추가 사라진다 · 출제한 숙제 수가 준다", async () => {
     const source = createLocalTeacherSource();
     const cancel = vi.spyOn(source, "cancelHomework");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<PracticeTeacher source={source} />);
     const row = await liveRow();
     const before = screen.getByRole("heading", {
-      name: /걸린 숙제 \d+개/,
+      name: /출제한 과제 \d+개/,
     }).textContent!;
     const list = await source.homeworks();
-    fireEvent.click(within(row).getByRole("button", { name: "숙제 취소" }));
+    fireEvent.click(within(row).getByRole("button", { name: "과제 취소" }));
     expect(confirm).toHaveBeenCalledWith(CONFIRM);
     await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
     const [id, revision] = cancel.mock.calls[0]!;
     expect(revision).toBe(list.find((h) => h.homeworkId === id)!.revision);
     await waitFor(() => expect(row).toHaveTextContent("취소함"));
-    expect(within(row).queryByRole("button", { name: "숙제 취소" })).toBeNull();
+    expect(within(row).queryByRole("button", { name: "과제 취소" })).toBeNull();
     expect(within(row).getByRole("button", { name: "검사표" })).toBeTruthy();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "숙제를 취소했습니다.",
+      "과제를 취소했습니다.",
     );
     const count = (text: string) => Number(text.match(/(\d+)개/)![1]);
     expect(
       count(
-        screen.getByRole("heading", { name: /걸린 숙제 \d+개/ }).textContent!,
+        screen.getByRole("heading", { name: /출제한 과제 \d+개/ }).textContent!,
       ),
     ).toBe(count(before) - 1);
     expect(
@@ -87,7 +87,7 @@ describe("걸린 숙제 — 숙제 취소", () => {
     vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<PracticeTeacher source={source} />);
     const row = await liveRow();
-    fireEvent.click(within(row).getByRole("button", { name: "숙제 취소" }));
+    fireEvent.click(within(row).getByRole("button", { name: "과제 취소" }));
     expect(cancel).not.toHaveBeenCalled();
     expect(row).not.toHaveTextContent("취소함");
   });
@@ -99,7 +99,7 @@ describe("걸린 숙제 — 숙제 취소", () => {
     for (const row of screen.getAllByRole("row"))
       if (/끝남|취소함/.test(row.textContent ?? ""))
         expect(
-          within(row).queryByRole("button", { name: "숙제 취소" }),
+          within(row).queryByRole("button", { name: "과제 취소" }),
         ).toBeNull();
   });
 

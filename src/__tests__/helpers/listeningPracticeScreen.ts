@@ -47,7 +47,7 @@ export function practiceSet(setId = SET_ID, kind = "original") {
         number: 1,
         type: "detail",
         stemKo: "대화를 듣고, 남자가 주말에 할 일을 고르시오.",
-        choices: ["숙제하기", "자전거 고치기", "캠핑 가기"].map((text) => ({
+        choices: ["과제하기", "자전거 고치기", "캠핑 가기"].map((text) => ({
           kind: "text",
           text,
         })),

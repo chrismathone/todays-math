@@ -575,7 +575,7 @@ export function StudentReportDrawer({
                   <p className={s.secH}>
                     받아쓰기 점수{" "}
                     <small>
-                      숙제 날마다 · 점선 = 합격선{" "}
+                      과제 날마다 · 점선 = 합격선{" "}
                       {(marks.length ? marks : [70]).join(" · ")}
                     </small>
                   </p>

@@ -169,7 +169,10 @@ describe("[EnglishStudio] 저장과 메뉴 이동 중 초안 보존", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "원문" }), {
       target: { value: base.passage },
     });
-    navigate("만들기");
+    // 윗줄의 «만들기» 탭과 이름이 같다 — 실행 단추를 누른다
+    fireEvent.click(
+      screen.getByRole("button", { name: "만들기", current: false }),
+    );
     fireEvent.click(await screen.findByRole("button", { name: "초안 저장" }));
     await screen.findByRole("button", { name: "다시 저장" });
     navigate("학교 메뉴");
@@ -212,7 +215,10 @@ describe("[EnglishStudio] 저장과 메뉴 이동 중 초안 보존", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "원문" }), {
       target: { value: base.passage },
     });
-    navigate("만들기");
+    // 윗줄의 «만들기» 탭과 이름이 같다 — 실행 단추를 누른다
+    fireEvent.click(
+      screen.getByRole("button", { name: "만들기", current: false }),
+    );
     fireEvent.click(await screen.findByRole("button", { name: "초안 저장" }));
     await waitFor(() => expect(requested).toBe(true));
     navigate("보관함 메뉴");
