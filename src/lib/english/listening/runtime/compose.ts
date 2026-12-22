@@ -782,12 +782,26 @@ export async function composeListeningSet(
         target,
         drive,
       ));
+    const lineIds = new Map(
+      (item.group.transcript.lines ?? []).map((line) => [
+        line.id,
+        randomUUID() as string,
+      ]),
+    );
     const questions = item.questions.map((question) => {
+      const { evidenceLineIds, ...rest } = question;
       const choiceIds = new Map(
         question.choices.map((choice) => [choice.id, randomUUID()]),
       );
       return {
-        ...question,
+        ...rest,
+        ...(evidenceLineIds && !clip
+          ? {
+              evidenceLineIds: evidenceLineIds.flatMap(
+                (id) => lineIds.get(id) ?? [],
+              ),
+            }
+          : {}),
         ...(clip
           ? {
               evidence: clip.evidence.get(question.id) ?? [],
@@ -804,11 +818,25 @@ export async function composeListeningSet(
           : null,
       };
     });
+    const { lines, linesStale, ...transcript } = item.group.transcript;
     document.groups.push({
       ...item.group,
       id: randomUUID(),
       audio,
-      transcript: { ...item.group.transcript, revision: 1 },
+      // 음원을 잘라 옮기면 문장 시각이 맞지 않는다 — 통째로 옮길 때만 문장을 같이 옮긴다.
+      transcript: {
+        ...transcript,
+        revision: 1,
+        ...(lines && !clip
+          ? {
+              lines: lines.map((line) => ({
+                ...line,
+                id: lineIds.get(line.id)!,
+              })),
+              ...(linesStale ? { linesStale } : {}),
+            }
+          : {}),
+      },
       questions,
       reviews: { content: null, audio: null, alignment: null },
     });

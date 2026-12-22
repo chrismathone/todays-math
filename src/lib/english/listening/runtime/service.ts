@@ -147,6 +147,29 @@ export function createListeningRuntime(
           now,
         ),
       ),
+    /** AI 음성을 산 기록 — 합성이 끝난 바로 뒤에 남긴다(저장이 실패해도 산 것은 산 것이다). */
+    recordSpeech: (actor: ListeningActor, setId: string, payload: unknown) =>
+      transaction(undefined, async (tx, now) => {
+        const account = await teacher(tx, actor, "materials");
+        await sets.recordSpeech(tx, account, id(setId), payload, now);
+      }),
+    /** 서버가 만든 음성을 묶음에 매단다 — 문장 시각을 믿는 단 하나의 길. */
+    attachSpeech: (
+      actor: ListeningActor,
+      setId: string,
+      input: unknown,
+      spokenGroupId: string,
+    ) =>
+      transaction(id(setId), async (tx, now) =>
+        sets.updateSet(
+          tx,
+          await teacher(tx, actor, "materials"),
+          setId,
+          input,
+          now,
+          { spokenGroupId },
+        ),
+      ),
     reviewSet: (actor: ListeningActor, setId: string, input: unknown) =>
       transaction(id(setId), async (tx, now) =>
         sets.reviewSet(
