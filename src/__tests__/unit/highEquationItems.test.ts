@@ -1,0 +1,111 @@
+// @vitest-environment node
+/** 방정식과 부등식 앞부분(HC10201~)의 검산 도구, 유형의 구조 중복, 메타데이터를 지킨다. 문항 전수 검산은 `highItems.test.ts`가 맡는다. */
+import { describe, expect, it } from "vitest";
+import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
+import {
+  HIGH_LESSON_SPECS,
+  highItemFamilies,
+} from "@/lib/examStudy/families/high";
+import { E, same } from "@/lib/examStudy/families/high/check";
+import { equationLessons } from "@/lib/examStudy/families/high/common1/equations";
+import {
+  C,
+  bothRoots,
+  im,
+  re,
+} from "@/lib/examStudy/families/high/common1/equations/check";
+import {
+  cnum,
+  elim,
+} from "@/lib/examStudy/families/high/common1/equations/kit";
+import { p } from "@/lib/examStudy/families/high/mp";
+import {
+  HIGH_CONCEPTS,
+  highLesson,
+} from "@/lib/examStudy/families/reasoning/high/curriculum";
+
+const codes = equationLessons.map((l) => l.lesson);
+const families = highItemFamilies().filter((f) =>
+  codes.includes(f.high.lesson),
+);
+
+describe("복소수의 표기와 검산 도구", () => {
+  it("허수단위의 거듭제곱을 낮추고 두 부분을 가른다", () => {
+    expect(same(C("i^2"), E("-1"))).toBe(true);
+    expect(same(C("(2+3i)(1-i)"), E("5+i"))).toBe(true);
+    expect(same(C("i^7"), E("-i"))).toBe(true);
+    expect(same(re(E("x+yi+i^2")), E("x-1"))).toBe(true);
+    expect(same(im(E("(x+i)^2")), E("2x"))).toBe(true);
+  });
+  it("복소수를 지면의 꼴로 쓴다", () => {
+    expect([
+      cnum(3, -1),
+      cnum(0, 1),
+      cnum(-2, 0),
+      cnum(0, 0),
+      cnum(1, 4),
+    ]).toEqual(["3-i", "i", "-2", "0", "1+4i"]);
+  });
+  it("정수가 아닌 근이 있으면 근을 빠뜨리지 않고 거절한다", () => {
+    expect(bothRoots(E("x^2+x-6"))).toEqual([-3, 2]);
+    expect(bothRoots(E("x^2-4x+4"))).toEqual([2]);
+    expect(() => bothRoots(E("x^2-2"))).toThrow();
+  });
+  it("소거하는 과정이 실제 해로 끝난다", () => {
+    expect(elim(p("x+y-6"), p("x-2y-3"))).toContain("$3y=3$이므로 $y=1$");
+    expect(elim(p("x-2"), p("x+y-5"))).toContain("$x=2$");
+  });
+});
+
+describe("방정식과 부등식 앞부분의 유형", () => {
+  it("차시마다 서른 유형 이상이고 제목 · 전략 · 발문의 뼈대가 겹치지 않는다", () => {
+    for (const { specs } of equationLessons)
+      expect(specs.length).toBeGreaterThanOrEqual(30);
+    // 다른 차시의 유형과도 견준다. 발문은 수와 조사만 바꾼 것을 같은 뼈대로 본다.
+    const seen = new Map<string, string>();
+    for (const { lesson, specs } of HIGH_LESSON_SPECS)
+      for (const s of specs) {
+        const prompts = typeof s.prompt === "string" ? [s.prompt] : s.prompt;
+        // 한 유형 안에서 부호만 다른 발문은 같은 유형의 변형이므로 한 번만 센다.
+        for (const k of new Set([
+          `제목 ${s.title}`,
+          `전략 ${s.plan}`,
+          ...prompts.map((t) => `발문 ${t.replace(/\d+|\s|[+-]/g, "")}`),
+        ])) {
+          if (codes.includes(lesson))
+            expect(seen.get(k), `${lesson} ${s.key} · ${k}`).toBeUndefined();
+          seen.set(k, `${lesson} ${s.key}`);
+        }
+      }
+  });
+  it("개념 · 선수 개념 · 성취기준 · 능력 영역이 등록부에 있다", () => {
+    const known = new Set([
+      ...HIGH_CONCEPTS.map((c) => c.id),
+      ...(["중1", "중2", "중3"] as const).flatMap((g) =>
+        getConceptBlankCoreGradeBank(g).concepts.map((c) => c.id),
+      ),
+    ]);
+    const abilities = new Map<string, Set<string>>();
+    for (const f of families) {
+      const { lesson, concepts, standards, spec } = f.high;
+      expect(concepts.length, f.id).toBeGreaterThan(0);
+      expect(spec.pre.length, f.id).toBeGreaterThan(0);
+      for (const id of [...concepts, ...spec.pre])
+        expect(known.has(id), `${f.id} ${id}`).toBe(true);
+      for (const id of spec.pre) {
+        expect(concepts, f.id).not.toContain(id);
+        // 고등의 선수 개념은 이 차시보다 앞에서 배운 것만 쓴다.
+        const m = /^h1-(\d\d)-(\d\d)-/.exec(id);
+        if (m) expect(`HC1${m[1]}${m[2]}` < lesson, `${f.id} ${id}`).toBe(true);
+      }
+      expect(standards).toEqual(
+        expect.arrayContaining([...highLesson(lesson).standards]),
+      );
+      abilities.set(
+        lesson,
+        (abilities.get(lesson) ?? new Set()).add(spec.ability),
+      );
+    }
+    for (const [lesson, set] of abilities) expect(set.size, lesson).toBe(4);
+  });
+});

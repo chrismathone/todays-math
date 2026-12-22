@@ -1,0 +1,55 @@
+/**
+ * 복소수 문항의 검산 도구. 인쇄된 글만 읽고 저작 쪽 표기 도구(`kit.ts`, `mp.ts`)를 가져오지 않는다.
+ *
+ * `equivalence.ts`의 파서는 i를 문자로 읽으므로, 여기에서 i²을 -1로 바꾸어 실수부분과 허수부분을 가른다.
+ */
+import {
+  E,
+  coef,
+  int,
+  n,
+  plus,
+  put,
+  range,
+  times,
+  type Sum,
+} from "../../check";
+
+/** i의 거듭제곱을 낮추어 허수단위가 한 번 이하로 나오게 한다. */
+export function reduce(a: Sum): Sum {
+  let out: Sum = new Map();
+  for (const [k, c] of a) {
+    const [root, letters] = k.split("|");
+    const rest = [...letters].filter((l) => l !== "i").join("");
+    const e = letters.length - rest.length;
+    const term: Sum = new Map([[`${root}|${e % 2 ? sorted(rest) : rest}`, c]]);
+    out = plus(out, times(term, n(Math.floor(e / 2) % 2 ? -1 : 1)));
+  }
+  return out;
+}
+const sorted = (rest: string) => [...rest, "i"].sort().join("");
+/** 인쇄된 복소수 */
+export const C = (text: string): Sum => reduce(E(text));
+export const re = (z: Sum): Sum => coef(reduce(z), "i", 0);
+export const im = (z: Sum): Sum => coef(reduce(z), "i", 1);
+export const parts = (text: string): [Sum, Sum] => {
+  const z = C(text);
+  return [re(z), im(z)];
+};
+/** 한 문자에 정수를 넣은 정수 값 */
+export const at = (f: Sum, letter: string, v: number) => int(put(f, letter, v));
+/** 정수인 근을 직접 대입하여 모두 찾는다. */
+export const roots = (f: Sum, letter = "x", reach = 60) =>
+  range(-reach, reach).filter((v) => at(f, letter, v) === 0);
+/** 이차식의 정수인 근이 빠짐없이 나왔는지 근의 합으로 확인한다. */
+export function bothRoots(f: Sum, letter = "x"): number[] {
+  const found = roots(f, letter);
+  const sum = -int(coef(f, letter, 1));
+  if (int(coef(f, letter, 2)) !== 1)
+    throw Error("최고차항의 계수가 1이 아닙니다.");
+  if (found.length === 2 && found[0] + found[1] === sum) return found;
+  if (found.length === 1 && found[0] * 2 === sum) return found;
+  throw Error("정수인 근이 둘 다 나오지 않습니다.");
+}
+export const prime = (v: number) =>
+  v > 1 && range(2, Math.floor(Math.sqrt(v))).every((d) => v % d !== 0);
