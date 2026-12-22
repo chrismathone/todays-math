@@ -5,6 +5,7 @@
  * 칸을 누르면 그날 기록 작은 창(final-3), 이름을 누르면 학생 리포트 옆 창(final-4), [반 전체 A4](final-8).
  * 숫자는 서버(`GET homeworks/{id}/check`)가 센 것 그대로다. 화면이 세는 것은 «반 · 한 학생» 줄의 날마다 다 한 수뿐이다.
  */
+import { practiceRelistens } from "@/contracts/listeningPracticeSteps.contract";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
@@ -19,6 +20,7 @@ import {
   monthOf,
   mdw,
   percentText,
+  scoreText,
   previousMonth,
   weekdayOf,
 } from "./model";
@@ -185,6 +187,7 @@ export function CheckSheetTab({
     : null;
   const lateRows = new Set(missed.map((r) => r.studentId));
   const withPass = homework.settings.dictationScope !== "none";
+  const examMode = homework.mode === "exam";
   const headline = homeworkHeadline(homework, catalog);
 
   function openCell(row: CheckRow, date: string, el: HTMLButtonElement) {
@@ -348,17 +351,29 @@ export function CheckSheetTab({
                   (r) => r.studentId === open.studentId,
                 );
                 const mark = row?.marks[open.date] ?? null;
-                return mark ? glyphOf(mark, !!row?.late[open.date]) : null;
+                return mark
+                  ? glyphOf(
+                      mark,
+                      !!row?.late[open.date],
+                      examDayOf(row, open.date),
+                    )
+                  : null;
               })()}
               passMark={homework.settings.passMark}
               dictationScope={homework.settings.dictationScope}
+              relisten={
+                !examMode && practiceRelistens(homework.steps) !== false
+              }
               today={today}
               position={open.position}
               onClose={closePop}
             />
           ) : null}
           <div className={s.legend}>
-            {(["done", "partial", "late", "missed"] as const).map((m) => (
+            {(examMode
+              ? (["done", "doing", "late", "missed"] as const)
+              : (["done", "partial", "late", "missed"] as const)
+            ).map((m) => (
               <span key={m}>
                 <span className={s.s} data-mark={m} aria-hidden="true">
                   {GLYPH[m]}
@@ -369,8 +384,10 @@ export function CheckSheetTab({
             <span>칸을 누르면 그날 기록 · 이름을 누르면 학생 리포트</span>
           </div>
           <p className={s.formula}>
-            {FORMULA}
-            {withPass ? "" : " · 받아쓰기가 없는 과제라 합격률 칸이 없습니다"}
+            {sheetFormula(sheet)}
+            {withPass || examMode
+              ? ""
+              : " · 받아쓰기가 없는 과제라 합격률 칸이 없습니다"}
           </p>
         </div>
       ) : null}
@@ -419,6 +436,14 @@ export function CheckSheetTab({
 export const FORMULA =
   "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 과제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날";
 
+/** 검사표 아래(인쇄는 위)의 셈 설명 — «실전처럼» 낸 과제는 받아쓰기 합격률 대신 점수 */
+export const sheetFormula = (sheet: CheckSheet) =>
+  sheet.mode === "exam"
+    ? `${FORMULA.split(" · ").slice(0, 2).join(" · ")} · 평균 점수 = 끝낸 판의 점수(100점) 평균 · 칸 아래 숫자 = 그날 점수(붉은 것 = 합격선 ${sheet.passMark} 미달)`
+    : FORMULA;
+const examDayOf = (row: CheckRow | undefined, date: string) =>
+  row?.exam?.days.find((d) => d.date === date);
+
 /** 검사표 표 — 화면(칸 · 이름이 단추)과 인쇄(글자만)가 같이 쓴다 */
 export function CheckGrid({
   sheet,
@@ -442,6 +467,7 @@ export function CheckGrid({
   const doneOn = (date: string) =>
     sheet.rows.filter((r) => r.marks[date] === "done").length;
   const past = (date: string) => sheet.rows.some((r) => r.marks[date]);
+  const examMode = sheet.mode === "exam";
   return (
     <div className={s.gridWrap}>
       <table className={s.grid} aria-label="검사표">
@@ -467,9 +493,9 @@ export function CheckGrid({
             <th className={s.m} scope="col">
               수행률
             </th>
-            {withPass ? (
+            {withPass || examMode ? (
               <th className={s.m} scope="col">
-                합격률
+                {examMode ? "평균 점수" : "합격률"}
               </th>
             ) : null}
           </tr>
@@ -495,9 +521,11 @@ export function CheckGrid({
               </th>
               {sheet.dates.map((date, i) => {
                 const mark = row.marks[date] ?? null;
+                const exam = examDayOf(row, date);
                 const glyph: GlyphMark | null = mark
-                  ? glyphOf(mark, !!row.late[date])
+                  ? glyphOf(mark, !!row.late[date], exam)
                   : null;
+                const score = exam?.finished ? exam.score : null;
                 return (
                   <Fragment key={date}>
                     {gapBefore(i) ? (
@@ -510,7 +538,7 @@ export function CheckGrid({
                             type="button"
                             className={s.s}
                             data-mark={glyph}
-                            aria-label={`${row.name} ${mdw(date)} ${MARK_TEXT[glyph]}`}
+                            aria-label={`${row.name} ${mdw(date)} ${MARK_TEXT[glyph]}${score === null ? "" : ` ${score}점`}`}
                             aria-expanded={
                               picked?.studentId === row.studentId &&
                               picked.date === date
@@ -525,6 +553,14 @@ export function CheckGrid({
                           </span>
                         )
                       ) : null}
+                      {score === null ? null : (
+                        <small
+                          className={s.dayScore}
+                          data-below={exam?.passed ? undefined : ""}
+                        >
+                          {score}
+                        </small>
+                      )}
                     </td>
                   </Fragment>
                 );
@@ -536,7 +572,9 @@ export function CheckGrid({
                 </small>
               </td>
               <td className={s.m}>{percentText(row.performanceRate)}</td>
-              {withPass ? (
+              {examMode ? (
+                <td className={s.m}>{scoreText(row.exam?.average)}</td>
+              ) : withPass ? (
                 <td className={s.m}>{percentText(row.passRate)}</td>
               ) : null}
             </tr>
@@ -557,7 +595,9 @@ export function CheckGrid({
               평균 {percentText(sheet.totals.firstTryRate)}
             </td>
             <td className={s.m}>{percentText(sheet.totals.performanceRate)}</td>
-            {withPass ? (
+            {examMode ? (
+              <td className={s.m}>{scoreText(sheet.totals.examAverage)}</td>
+            ) : withPass ? (
               <td className={s.m}>{percentText(sheet.totals.passRate)}</td>
             ) : null}
           </tr>

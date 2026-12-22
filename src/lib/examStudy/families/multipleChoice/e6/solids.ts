@@ -44,12 +44,23 @@ const prisms = prismRows.map(([code, difficulty, type]) =>
         };
       }
       if (type === "names") {
+        // n 만 쓰면 일곱 가지뿐이라 쓰지 않던 a 로 조건의 꼴을 나눈다. a % 4 = 3 은 검토해 은행에 실은 꼴이다.
+        const form = a % 4;
+        if (form === 0)
+          return {
+            parameters: { n, a },
+            stem: `어떤 각기둥의 꼭짓점은 모두 $${n * 2 - 2}$개보다 많고 $${n * 2 + 2}$개보다 적습니다. 이 각기둥의 이름을 정하는 데 쓰이는 밑면 하나의 변은 몇 개입니까?`,
+            answer: n,
+            distractors: [n - 1, n + 1, 2 * n, 3 * n],
+            solution: `두 밑면의 꼭짓점 수가 같으므로 전체 꼭짓점 수는 밑면 하나의 꼭짓점 수의 두 배입니다. $${n * 2 - 2}$와 $${n * 2 + 2}$ 사이의 자연수 중 $2$의 배수는 $${n * 2}$ 하나입니다. 밑면 하나에는 꼭짓점이 $${n * 2}\\div2=${n}$개 있고, 변도 $${n}$개입니다.`,
+          };
+        const from = n * 3 - (form === 1 ? 3 : form === 2 ? 1 : 2);
         return {
           parameters: { n, a },
-          stem: `어떤 각기둥의 모든 모서리 수는 $${n * 3 - 2}$개보다 많고 $${n * 3 + 2}$개보다 적습니다. 이 각기둥의 이름을 정하는 데 쓰이는 밑면 하나의 꼭짓점은 몇 개입니까?`,
+          stem: `어떤 각기둥의 모든 모서리 수는 $${from}$개보다 많고 $${from + 4}$개보다 적습니다. 이 각기둥의 이름을 정하는 데 쓰이는 밑면 하나의 꼭짓점은 몇 개입니까?`,
           answer: n,
           distractors: [n - 1, n + 1, 2 * n, 3 * n],
-          solution: `두 밑면에 있는 모서리 수와 두 밑면을 잇는 모서리 수가 서로 같습니다. 전체는 밑면 모서리 수의 세 배입니다. $${n * 3 - 2}$와 $${n * 3 + 2}$ 사이의 자연수 중 $3$의 배수는 $${n * 3}$ 하나입니다. 밑면 하나에는 $${n * 3}\\div3=${n}$개의 모서리가 있고, 꼭짓점도 $${n}$개입니다.`,
+          solution: `두 밑면에 있는 모서리 수와 두 밑면을 잇는 모서리 수가 서로 같습니다. 전체는 밑면 모서리 수의 세 배입니다. $${from}$와 $${from + 4}$ 사이의 자연수 중 $3$의 배수는 $${n * 3}$ 하나입니다. 밑면 하나에는 $${n * 3}\\div3=${n}$개의 모서리가 있고, 꼭짓점도 $${n}$개입니다.`,
         };
       }
       if (type === "net") {
@@ -97,13 +108,14 @@ const prisms = prismRows.map(([code, difficulty, type]) =>
       if (type === "faces")
         return difficulty === "심화상" ? b * (a + 2) - (b - 1) * 2 : a + 2;
       if (type === "names") {
+        const per = stem.includes("각기둥의 꼭짓점은 모두") ? 2 : 3;
         const counts = Array.from(
           { length: b - a - 1 },
           (_, i) => i + a + 1,
-        ).filter((n) => n % 3 === 0);
+        ).filter((n) => n % per === 0);
         if (counts.length !== 1)
-          throw Error("모서리 수가 하나로 정해져야 합니다.");
-        return counts[0] / 3;
+          throw Error("모서리나 꼭짓점 수가 하나로 정해져야 합니다.");
+        return counts[0] / per;
       }
       if (type === "net") {
         const sides = Number(figure?.sides);

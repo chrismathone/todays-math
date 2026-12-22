@@ -117,6 +117,12 @@ button.btn {
 }
 
 /* ── 회차 목록 ─────────────────────────────── */
+.pagehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
 .pagehead h1 {
   font-size: 22px;
   font-weight: 800;
@@ -584,6 +590,44 @@ label.choice:has(input:enabled) {
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
+  }
+}
+/* 표 문항 — 보기 다섯이 표의 다섯 줄 */
+.tabled {
+  grid-template-columns: auto repeat(var(--cols), auto);
+}
+.tabled .choice,
+.tableHead {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0 10px;
+  border-radius: 0;
+}
+.tableHead {
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lp-choice-number);
+}
+.tabled .choice {
+  border-top: 1px solid var(--learn-track);
+}
+.app[data-tone="navy"] .tabled .choice {
+  border-top-color: var(--lp-navy-track);
+}
+.tabled .choiceText {
+  overflow-wrap: break-word;
+}
+@media (max-width: 767px) {
+  .tabled .choice {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .tabled .choice,
+  .tableHead {
+    gap: 0 8px;
+    padding-inline: 4px;
   }
 }
 .pics {
@@ -1179,6 +1223,69 @@ button.play {
 .byline li > span[lang] {
   flex: 1;
 }
+/* 정답 · 해설(과제의 문제풀이 단계 · 원장님 2026-12-22) — 정답 | 대본과 해석 */
+.explain {
+  margin-top: 8px;
+}
+.explainAnswer dl {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.explainAnswer dl > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+}
+.explainAnswer dl > div[data-answer] {
+  border-color: var(--learn-done);
+}
+.explainAnswer dt {
+  flex: none;
+  color: var(--learn-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.explainAnswer dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 700;
+}
+.explainAnswer [data-answer] :is(dt, dd > b) {
+  color: var(--learn-done);
+}
+.explainPic {
+  max-width: 120px;
+  height: auto;
+}
+.explainScript {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.explainScript li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--learn-surface);
+  border: 1px solid var(--learn-track);
+  border-radius: var(--learn-radius-sm);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.explainScript .ko {
+  margin: 0;
+  font-size: 13px;
+}
 .markOk,
 .markNo,
 .markSkip {
@@ -1391,9 +1498,6 @@ button.play {
 
   /* 회차 목록 · 숙제 */
   .pagehead {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     gap: 20px;
   }
   .pagehead h1 {
@@ -1558,6 +1662,14 @@ button.play {
     width: 44px;
     height: 44px;
     font-size: 22px;
+  }
+  .tabled .choice,
+  .tableHead {
+    gap: 0 24px;
+  }
+  .tableHead {
+    padding: 10px 20px;
+    font-size: 19px;
   }
   .choices:not(.pics) .pic {
     max-width: 320px;
@@ -1770,6 +1882,41 @@ button.play {
   .scoreLine {
     margin-top: 14px !important;
     font-size: 18px;
+  }
+  .explain {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    align-items: start;
+    margin-top: 20px;
+  }
+  .explainAnswer dl {
+    gap: 12px;
+  }
+  .explainAnswer dl > div {
+    gap: 20px;
+    padding: 18px 22px;
+    font-size: 24px;
+  }
+  .explainAnswer dt {
+    min-width: 110px;
+    font-size: 17px;
+  }
+  .explainPic {
+    max-width: 220px;
+  }
+  .explainScript {
+    gap: 8px;
+  }
+  .explainScript li {
+    padding: 10px 18px;
+    font-size: 21px;
+  }
+  .explainScript .ko {
+    font-size: 17px;
+  }
+  .explainScript .spk {
+    font-size: 14px;
   }
   .byline {
     gap: 10px;

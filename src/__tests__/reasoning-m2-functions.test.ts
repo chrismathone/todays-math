@@ -10,6 +10,7 @@ import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.co
 import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { loadReasoningChecks } from "@/lib/examStudy/adoptReasoningCore";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { loadReasoningCollections } from "@/lib/examStudy/families/reasoning/collections";
@@ -162,7 +163,10 @@ describe("중2 함수 세 단원의 운영 등록과 문제은행 채택", () =>
           difficulty: a.difficulty,
           content: q.content,
           answer: q.answer,
-          solution: serializeNativeSolution(q.solution, q.rubric!),
+          solution: serializeNativeSolution(
+            bankSolution(row.externalId, q.solution),
+            q.rubric!,
+          ),
           figureSvg: null,
         });
         slots.add(row.externalId);

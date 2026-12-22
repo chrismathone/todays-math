@@ -658,8 +658,8 @@ describe("7 실전처럼", () => {
       expect(JSON.stringify(r)).not.toMatch(/band|중2|middle2/);
     }
     expect(results[0]!.wrong).toEqual([
-      { itemId: ITEMS[0], number: 1, type: "reply" },
-      { itemId: ITEMS[2], number: 3, type: "gist" },
+      { itemId: ITEMS[0], setId: WIRE.setId, number: 1, type: "reply" },
+      { itemId: ITEMS[2], setId: WIRE.setId, number: 3, type: "gist" },
     ]);
     // «틀린 문항 연습하기» — 실전의 틀림(안 고른 3번도)을 «첫 번째 틀림»으로 이어받는다(원장님 2026-12-11 Hi-fi 세부)
     const runs: RunView[] = [];

@@ -107,8 +107,9 @@ describe("R2 scope, registration and unchanged existing output", () => {
         );
       }
     }
+    // 2026-12-23 조사 보정 뒤의 값 — 중등 94,020개 산출을 견줘 조사 말고 바뀐 것이 없음을 보았다.
     expect(h.digest("hex")).toBe(
-      "ec367b64d06941f760a4dac0f8047794f8be274f5df8c55af7e07cb1dcbffb99",
+      "79dad5b8536ae01cd02f73b17883a8c85d9ac610c4202db2d11a0a3d188c0044",
     );
     for (const section of [
       "무리수와 실수",

@@ -33,6 +33,8 @@ import {
   type OwnListeningSetSummary,
 } from "@/contracts/listeningPracticeOwn.contract";
 import type { ListeningPracticeHomeworkSettings } from "@/contracts/listeningPracticeHttp.contract";
+import { PRACTICE_DEFAULT_STEPS } from "@/contracts/listeningPracticeSteps.contract";
+import { readEnglishItemSource } from "@/lib/english/items/sources";
 import { createGroupSpeech } from "@/lib/english/listening/generate/speechService";
 import { listeningGroupFromItem } from "@/lib/english/listening/generate/toGroup";
 import { createListeningMediaService } from "@/lib/english/listening/media/service";
@@ -40,6 +42,7 @@ import { PrismaListeningMediaStore } from "@/lib/english/listening/media/prismaS
 import {
   createPracticeMedia,
   type PracticeAudioGrant,
+  type PracticePreviewMade,
 } from "@/lib/english/listening/practice/media";
 import {
   handlePracticeMediaHttp,
@@ -57,9 +60,17 @@ import {
   insertHomework,
   type PracticeDatabase,
 } from "@/lib/english/listening/practice/store";
+import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
+import { createPracticeService } from "@/lib/english/listening/practice/service";
 import { listeningContentHash } from "@/lib/english/listening/publication";
 import { bindPrismaPglite } from "../helpers/prismaPglite";
-import { studentSession } from "../helpers/listeningPracticeFixture";
+import {
+  PRACTICE_TEMPLATE_MIGRATION,
+  SET,
+  SET_ITEMS,
+  studentSession,
+} from "../helpers/listeningPracticeFixture";
+import { practiceCaller } from "../helpers/listeningPracticeServer";
 import {
   edit,
   fakeVoice,
@@ -117,6 +128,7 @@ const practice = createPracticeMedia({
   list: async () => [],
   serveAudio: null,
   readImage: async () => null,
+  readBankImage: null,
   own: {
     ...own,
     serveAudio: (grant, request, signal) =>
@@ -256,6 +268,8 @@ async function assign(
     requestId: randomUUID(),
     requestDigest: "0".repeat(64),
     settings: settings(startDate, endDate),
+    steps: null,
+    pickedItems: null,
     sequence: set.items.map(({ itemId }) => ({ setId: set.setId, itemId })),
     now: clock,
     targets: [{ studentId, classId: null }],
@@ -268,6 +282,7 @@ let ai: OwnListeningSet;
 let aiSetId: string;
 /** 문장이 없는 직접 녹음 — 한 음원에 문항 둘(뒤 문항은 구간과 그림이 있다) */
 let recorded: OwnListeningSet;
+let recordedSetId: string;
 
 beforeAll(async () => {
   await listening.setup();
@@ -276,11 +291,13 @@ beforeAll(async () => {
   await pg.exec(
     readFileSync("prisma/drafts/listening-practice-tables.sql", "utf8"),
   );
+  await pg.exec(readFileSync(PRACTICE_TEMPLATE_MIGRATION, "utf8"));
   const set = await made("소풍 준비", ["picnic", "concert"]);
   aiSetId = set.id;
   ai = await body(await publish(set));
 
   const voice = await made("직접 녹음", ["game"], "성인");
+  recordedSetId = voice.id;
   const change = edit(voice);
   const [group] = change.groups;
   delete group.transcript.lines;
@@ -351,6 +368,15 @@ describe("발행본을 연습 세트로 읽는다", () => {
     expect(recorded.grade).toBeNull();
     const [whole, part] = recorded.items;
     expect(recorded.items.map(({ sentences }) => sentences)).toEqual([[], []]);
+    // 시각이 없어도 대본 글은 있다 — 문장이 있는 문항에는 두 벌로 싣지 않는다
+    expect(whole.script!.map(({ speaker, ko }) => [speaker, ko])).toEqual(
+      ["M", "W", "M", "W", "M"].map((speaker) => [speaker, "해석"]),
+    );
+    expect(whole.script![0].en).toBe("Are you ready for the game?");
+    expect(ai.items.map(({ script }) => script)).toEqual([
+      undefined,
+      undefined,
+    ]);
     expect(part.audio).toEqual({
       assetId: whole.audio.assetId,
       startMs: 500,
@@ -445,6 +471,185 @@ describe("발행본을 연습 세트로 읽는다", () => {
       await pg.exec(open);
       expect(await seen(), open).toEqual([true, 200, 200]);
     }
+  });
+});
+
+describe("담은 문항의 발행본을 찾는다", () => {
+  const picked = (who: Person, setId: string, version: number) =>
+    own.picked(people[who], { setId, version });
+  const revisionOf = async (setId: string) =>
+    (await runtime.setDetail(owner, setId)).document.revision;
+
+  it("담은 때의 판을 발행했을 때만 있다 — 고친 뒤 다시 발행하기 전의 새 판은 없다", async () => {
+    const saved = await made("담을 자료", ["festival"]);
+    const { revision } = saved.document;
+    expect(await picked("만든선생님", saved.id, revision)).toBeNull();
+    const first = await publish(saved);
+    expect((await picked("만든선생님", saved.id, revision))?.set.setId).toBe(
+      first,
+    );
+    const change = edit(await runtime.setDetail(owner, saved.id));
+    change.title = "담을 자료 2";
+    const next = await runtime.updateSet(owner, saved.id, change);
+    expect(next.document.revision).toBeGreaterThan(revision);
+    expect(
+      await picked("만든선생님", saved.id, next.document.revision),
+    ).toBeNull();
+    // 담은 때의 판은 그대로 낸다
+    expect((await picked("만든선생님", saved.id, revision))?.set.title).toBe(
+      "담을 자료",
+    );
+    const second = await publish(next);
+    expect(
+      (await picked("만든선생님", saved.id, next.document.revision))?.set.setId,
+    ).toBe(second);
+    await pg.query(
+      "UPDATE english_listening_publication SET withdrawn_at = now() WHERE id = $1",
+      [first],
+    );
+    expect(await picked("만든선생님", saved.id, revision)).toBeNull();
+  });
+
+  it("문항 표의 «과제로 낼 수 있음»도 지금 판의 발행본을 따른다", async () => {
+    const assignable = async (setId: string) => {
+      const source = await readEnglishItemSource(db, {
+        store: "listening_set",
+        setId,
+      });
+      return (
+        source.state === "ready" &&
+        source.set.items.map((item) => item.assignable)
+      );
+    };
+    const saved = await made("표에 선 자료", ["bakery"]);
+    expect(await assignable(saved.id)).toEqual([false]);
+    const first = await publish(saved);
+    expect(await assignable(saved.id)).toEqual([true]);
+    const change = edit(await runtime.setDetail(owner, saved.id));
+    change.title = "표에 선 자료 2";
+    await publish(await runtime.updateSet(owner, saved.id, change));
+    expect(await assignable(saved.id)).toEqual([true]);
+    await pg.query(
+      "UPDATE english_listening_publication SET withdrawn_at = now() WHERE set_id = $1 AND id <> $2",
+      [saved.id, first],
+    );
+    expect(await assignable(saved.id)).toEqual([false]);
+  });
+
+  it("남의 자료는 없는 것이다", async () => {
+    const revision = await revisionOf(recordedSetId);
+    for (const who of SEES)
+      expect((await picked(who, recordedSetId, revision))?.set.setId, who).toBe(
+        recorded.setId,
+      );
+    for (const who of DENIED)
+      expect(await picked(who, recordedSetId, revision), who).toBeNull();
+  });
+});
+
+describe("만든 자료를 발행 전에도 만든 사람이 연다", () => {
+  const madeBody = async (setId: string, who: Person = "만든선생님") =>
+    (await (
+      await asTeacher(who, practicePreviewPaths.made(setId))
+    ).json()) as PracticePreviewMade;
+
+  it("문항 번호는 자료의 것 그대로이고, 음원과 그림이 열린다", async () => {
+    const saved = await made("초안", ["market"]);
+    const { version, set, audio } = await madeBody(saved.id);
+    const [group] = saved.document.groups;
+    expect(version).toBe(saved.document.revision);
+    expect(set).toMatchObject({
+      setId: saved.id,
+      origin: "made",
+      title: "초안",
+      grade: "high1",
+    });
+    expect(set.items.map(({ itemId }) => itemId)).toEqual([
+      group.questions[0].id,
+    ]);
+    expect(set.items[0]).toMatchObject({
+      number: 1,
+      answer: 2,
+      audio: { startMs: 0, endMs: group.audio!.durationMs },
+    });
+    expect(set.items[0].sentences).toHaveLength(5);
+    expect(set.items[0].sentences[0].startMs).toBeGreaterThan(1000);
+    expect(audio).toEqual([
+      {
+        assetId: group.audio!.assetId,
+        durationMs: group.audio!.durationMs,
+      },
+    ]);
+    const sound = await asTeacher(
+      "만든선생님",
+      practicePreviewPaths.madeAudio(saved.id, group.audio!.assetId),
+      { range: "bytes=0-9" },
+    );
+    expect(sound.status).toBe(206);
+    const picture = await asTeacher(
+      "만든선생님",
+      practicePreviewPaths.madeImage(
+        recordedSetId,
+        (await madeBody(recordedSetId)).set.items[1].stemImage!.key,
+      ),
+    );
+    expect(Buffer.from(await picture.arrayBuffer()).toString("base64")).toBe(
+      PNG,
+    );
+  });
+
+  it("음원이 없거나 대본을 고친 뒤면 시각 없이 대본 글만 보인다", async () => {
+    const saved = await made("고치는 중", ["museum"]);
+    const change = edit(saved);
+    change.groups[0].transcript.lines![1].text = "Are you ready for the show?";
+    change.groups.push(
+      listeningGroupFromItem(newItem("library"), {
+        level: "고1",
+        model: "시험 모델",
+        announce: true,
+      }),
+    );
+    change.groups[1].questions[0].answerChoiceId = null;
+    await runtime.updateSet(owner, saved.id, change);
+    const [stale, silent] = (await madeBody(saved.id)).set.items;
+    expect(stale.sentences).toEqual([]);
+    expect(stale.script![0].en).toBe("Are you ready for the show?");
+    expect(silent).toMatchObject({ number: 2, answer: null, audio: null });
+    expect(silent.script).toHaveLength(5);
+  });
+
+  it("다른 사람 · 지운 자료 · 그 자료의 것이 아닌 음원과 그림은 없는 것이다", async () => {
+    const saved = await made("지울 초안", ["garden"]);
+    const { assetId } = saved.document.groups[0].audio!;
+    const urls = [
+      practicePreviewPaths.made(saved.id),
+      practicePreviewPaths.madeAudio(saved.id, assetId),
+    ];
+    for (const who of DENIED)
+      for (const url of [
+        ...urls,
+        practicePreviewPaths.madeImage(
+          recordedSetId,
+          recorded.items[1].stemImage!.key,
+        ),
+      ])
+        expect((await asTeacher(who, url)).status, who).toBe(404);
+    for (const url of [
+      practicePreviewPaths.madeAudio(saved.id, ai.items[0].audio.assetId),
+      practicePreviewPaths.madeImage(saved.id, "own/none.png"),
+      practicePreviewPaths.made(randomUUID()),
+      // 목록 길은 없다 — 찾기는 문항 표가 한다
+      "/api/english/listening/practice/preview/made",
+    ])
+      expect((await asTeacher("만든선생님", url)).status, url).toBe(404);
+    for (const url of urls)
+      expect((await asTeacher("만든선생님", url)).status).toBe(200);
+    const now = await runtime.setDetail(owner, saved.id);
+    await runtime.deleteSet(owner, saved.id, {
+      expectedRevision: now.revision,
+    });
+    for (const url of urls)
+      expect((await asTeacher("만든선생님", url)).status).toBe(404);
   });
 });
 
@@ -670,5 +875,257 @@ describe("학생은 배정된 과제의 것만", () => {
         )
       ).status,
     ).toBe(404);
+  });
+});
+
+describe("담은 문항으로 과제를 낸다 — 서버 끝에서 끝까지", () => {
+  const pupils: string[] = [randomUUID(), randomUUID(), randomUUID()];
+  const [pupil, other, outsider] = pupils;
+  const service = createPracticeService({
+    db,
+    catalog: memoryPracticeCatalog([SET]),
+    own,
+    access: {
+      teacher: async (userId) => ({
+        viewer: Object.values(people).find(({ id }) => id === userId)!,
+        branchName: async () => null,
+        classStudentIds: async () => null,
+        students: async (wanted) =>
+          wanted
+            .filter((id) => pupils.includes(id))
+            .map((id) => ({ id, name: "학생" })),
+      }),
+      student: async ({ studentId }) => ({
+        studentId,
+        ownerId: owner.userId,
+        branchId: BRANCH,
+      }),
+    },
+    now: () => new Date(clock),
+    newId: () => randomUUID(),
+  });
+  const call = practiceCaller(service, (who) => pupils.includes(who));
+  const tick = (seconds: number) => {
+    clock = new Date(Date.parse(clock) + seconds * 1000).toISOString();
+  };
+  const ref = (
+    set: ListeningSetDetail,
+    at: number,
+    version = set.document.revision,
+  ) => ({
+    store: "listening_set" as const,
+    setId: set.id,
+    version,
+    itemId: set.document.groups.flatMap(({ questions }) => questions)[at].id,
+  });
+  const national = {
+    store: "practice_set" as const,
+    setId: SET.setId,
+    version: 1,
+    itemId: SET_ITEMS[1],
+  };
+  const request = (pickedItems: unknown[], extra: object = {}) => ({
+    requestId: randomUUID(),
+    classIds: [],
+    studentIds: [pupil],
+    settings: { ...settings(TODAY, TODAY), itemsPerDay: 5 },
+    pickedItems,
+    ...extra,
+  });
+  const create = (who: Person, body: object) =>
+    call(people[who].id, "POST", "homeworks", body);
+  /** 문장이 있는 자료(문항 하나) · 문장이 없는 자료(문항 둘) */
+  let spoken: ListeningSetDetail;
+  let plain: ListeningSetDetail;
+  let homeworkId = "";
+  let sequence: { setId: string; itemId: string }[] = [];
+  beforeAll(async () => {
+    for (const id of pupils)
+      await pg.query("INSERT INTO student(id) VALUES ($1)", [id]);
+    spoken = await made("담는 자료", ["harbor"]);
+    await publish(spoken);
+    plain = await runtime.setDetail(owner, recordedSetId);
+    const { status, body: made1 } = await create(
+      "만든선생님",
+      request([ref(plain, 0), national, ref(spoken, 0)], {
+        steps: PRACTICE_DEFAULT_STEPS,
+      }),
+    );
+    expect(status).toBe(201);
+    homeworkId = made1.homeworkId;
+    sequence = (await call(pupil, "GET", "today")).body.homeworks[0].items;
+  }, 60_000);
+
+  it("담은 차례대로 나간다 — 이름은 자료의 것, 만든 문항은 발행본의 번호로", async () => {
+    expect(sequence).toMatchObject([
+      { title: "직접 녹음", year: null, round: null, kind: null, number: 1 },
+      { year: 2026, round: 2, kind: "original", number: 2, type: "number" },
+      { title: "담는 자료", grade: "high1", number: 1, type: "detail" },
+    ]);
+    expect(sequence[0].setId).toBe(recorded.setId);
+    expect(sequence[0].itemId).toBe(recorded.items[0].itemId);
+    expect(sequence[1]).not.toHaveProperty("title");
+    const plan = await call(
+      owner.userId,
+      "GET",
+      `homeworks/${homeworkId}/plan?date=${TODAY}`,
+    );
+    expect(plan.body.items.map((i: { title?: string }) => i.title)).toEqual([
+      "직접 녹음",
+      undefined,
+      "담는 자료",
+    ]);
+    const { body: detail } = await call(
+      owner.userId,
+      "GET",
+      `homeworks/${homeworkId}`,
+    );
+    expect(detail).toMatchObject({
+      homeworkId,
+      picked: 3,
+      // 범위 칸은 회차가 있는 첫 문항의 것
+      settings: { start: { grade: "middle2", year: 2026, round: 2 } },
+    });
+  });
+
+  it("그 판을 발행하지 않은 자료 · 남의 자료 · 없는 문항은 같은 말로 거절한다", async () => {
+    const draft = await made("발행 전", ["island"]);
+    const message = async (who: Person, picked: unknown[]) => {
+      const { status, body: answer } = await create(who, request(picked));
+      expect(status, who).toBe(400);
+      return answer.error.message;
+    };
+    const said = await message("만든선생님", [national, ref(draft, 0)]);
+    expect(said).toContain("2번째");
+    expect(said).toContain("아직 확인하지 않은 자료입니다");
+    // 있는 자료인지를 새지 않는다
+    for (const who of DENIED)
+      expect(await message(who, [national, ref(spoken, 0)]), who).toBe(said);
+    expect(
+      await message("만든선생님", [
+        national,
+        { ...ref(spoken, 0), itemId: randomUUID() },
+      ]),
+    ).toContain("2번째를 찾을 수 없습니다");
+    // 관리자는 지점 선생님의 자료로 낸다
+    expect(
+      (await create("같은지점관리자", request([ref(spoken, 0)]))).status,
+    ).toBe(201);
+  });
+
+  it("전부 만든 자료면 범위 칸은 받은 것을 회차 꼴로 — 다음 학년으로 넘어가지 않는다", async () => {
+    const { status, body: made1 } = await create("만든선생님", {
+      ...request([ref(spoken, 0)], { studentIds: [other] }),
+      settings: {
+        ...settings(TODAY, TODAY),
+        start: { mode: "type", type: "gist", grades: ["high2"] },
+        afterRounds: "nextGrade",
+      },
+    });
+    expect(status, JSON.stringify(made1)).toBe(201);
+    expect(
+      (await call(owner.userId, "GET", `homeworks/${made1.homeworkId}`)).body
+        .settings,
+    ).toMatchObject({
+      start: { mode: "round", grade: "high2" },
+      afterRounds: "stop",
+    });
+  });
+
+  it("시각이 없는 문항은 통째로 다시 듣고 다시 풀어 끝내고, 배정 안 된 학생은 열지 못한다", async () => {
+    const [item] = recorded.items;
+    const open = (who: string) =>
+      call(who, "POST", "runs", {
+        setId: recorded.setId,
+        itemId: item.itemId,
+        homeworkId,
+        homeworkDate: TODAY,
+      });
+    expect((await open(outsider)).status).toBe(404);
+    let { body: run } = await open(pupil);
+    const send = async (event: object) => {
+      const { status, body: next } = await call(
+        pupil,
+        "POST",
+        `runs/${run.runId}/events`,
+        { revision: run.revision, event },
+      );
+      expect(status, JSON.stringify(next)).toBe(200);
+      run = next;
+    };
+    expect(run).toMatchObject({ phase: "listen", whole: true });
+    expect(run.sentenceTimes).toHaveLength(1);
+    // 풀기 전에는 대본이 나가지 않는다
+    expect(JSON.stringify(run)).not.toContain(recorded.items[0].script![1].en);
+    tick(60);
+    await send({ type: "answer", choice: (item.answer % 5) + 1 });
+    expect(run.phase).toBe("practice");
+    expect(run.practice.sentences.map(({ en }: { en: string }) => en)).toEqual(
+      item.script!.map(({ en }) => en),
+    );
+    tick(600);
+    await send({ type: "heard", sentence: 0 });
+    await send({ type: "next" });
+    expect(run.phase).toBe("question");
+    await send({ type: "answer", choice: item.answer });
+    expect(run).toMatchObject({
+      phase: "done",
+      result: { correctAnswer: item.answer, dictation: null },
+    });
+    // 같은 과제의 다른 문항은 받아쓰기로 간다
+    ({ body: run } = await call(pupil, "POST", "runs", {
+      setId: sequence[2].setId,
+      itemId: sequence[2].itemId,
+      homeworkId,
+      homeworkDate: TODAY,
+    }));
+    expect(run).not.toHaveProperty("whole");
+    tick(60);
+    await send({ type: "answer", choice: 1 });
+    expect(run.phase).toBe("dictation");
+  });
+
+  it("그날 기록 · 학생 리포트에 자료 이름이 서고, 통째로 들은 것은 «다시 들은 문장»이 아니다", async () => {
+    const day = (
+      await call(
+        owner.userId,
+        "GET",
+        `homeworks/${homeworkId}/students/${pupil}/days/${TODAY}`,
+      )
+    ).body;
+    expect(day.titles).toEqual({
+      [recorded.setId]: "직접 녹음",
+      [sequence[2].setId]: "담는 자료",
+    });
+    expect(day.items[0]).toMatchObject({
+      number: 1,
+      done: true,
+      correct: false,
+      answer: recorded.items[0].answer,
+      replays: 1,
+    });
+    // 오늘 몫은 아직 셈하지 않는다 — 이튿날의 리포트
+    tick(24 * 3600);
+    const report = (
+      await call(
+        owner.userId,
+        "GET",
+        `students/${pupil}/report?from=${TODAY}&to=${TODAY}`,
+      )
+    ).body;
+    // 끝낸 문항은 하나 — «담는 자료»는 받아쓰기에서 멈췄다
+    expect(report.rounds).toMatchObject([
+      { title: "직접 녹음", year: null, round: null, done: 1 },
+    ]);
+    expect(report.replayed).toEqual([]);
+  });
+
+  it("다른 선생님의 리포트에는 자료 이름이 새지 않는다", async () => {
+    const answer = await call(
+      people.다른지점선생님.id,
+      "GET",
+      `students/${pupil}/report?from=${TODAY}&to=${TODAY}`,
+    );
+    expect(JSON.stringify(answer.body)).not.toContain("직접 녹음");
   });
 });

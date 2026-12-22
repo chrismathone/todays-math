@@ -306,7 +306,9 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 203: textbook-binding-spread-20261221 — 교재 제본소 파일(표지 펼침 · 책등 · 본문 PDF · 스위치 TEXTBOOK_SPINE 뒤).
     // 204: textbook-academy-name-20261221 — 교재 학원 이름을 지점마다(열한 자리 · 워터마크 칸 폭 맞춤).
     // 205: worksheet-solution-flow-20261222 — 시험지 해설지의 채점 기준표 빼기 · 긴 풀이 이어 싣기.
-    expect(ITEMS.length).toBe(205);
+    // 206: listening-practice-a4-steps — 듣기 과제 리포트의 «받아쓰기 · 다시 듣기 없는 과제».
+    // 207: listening-practice-exam-homework — «실전처럼» 낸 과제의 학생 A4 · 검사표(2026-12-23).
+    expect(ITEMS.length).toBe(207);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",

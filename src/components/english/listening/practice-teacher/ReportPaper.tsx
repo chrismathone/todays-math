@@ -8,6 +8,7 @@
 import { kstDateOf } from "@/lib/kstDate";
 import { noteCharEm, noteParagraphLines } from "@/lib/examReport/v2Note";
 import { Fragment } from "react";
+import { practiceExamPassLine } from "@/contracts/listeningPracticeSteps.contract";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
   GRADES,
@@ -19,6 +20,7 @@ import {
   monthNumber,
   periodLong,
   roundRowLabel,
+  shortTitle,
   typeLabel,
   typeLines,
 } from "./model";
@@ -54,7 +56,8 @@ export function reportRounds(
       ...label,
       title:
         many && r.grade ? `${gradeLabel(r.grade)} ${label.title}` : label.title,
-      open: r === last && r.done < size(r.setId),
+      // 만든 자료는 몇 문항짜리인지 모른다 — «진행 중»이라 하지 않는다
+      open: r === last && !r.title && r.done < size(r.setId),
     };
   });
 }
@@ -116,6 +119,80 @@ export function passMarks(report: Pick<StudentReport, "homeworks">): number[] {
   ].sort((a, b) => a - b);
 }
 
+/**
+ * 이 기간의 과제에 없는 것 — 다시 듣기 · 받아쓰기 칸이 없는 단계로 낸 과제뿐이면 0 이나 빈 그래프 대신 «없는 과제»라고 적는다
+ * (원장님 2026-12-22 문제풀이 단계). 단계를 모르는(이 기능 전) 과제가 하나라도 있으면 지금처럼 센다.
+ */
+export function reportMissing(
+  report: Pick<StudentReport, "homeworks" | "rounds" | "replayed">,
+) {
+  const all = (
+    test: (homework: StudentReport["homeworks"][number]) => boolean,
+  ) => report.homeworks.length > 0 && report.homeworks.every(test);
+  return {
+    relisten:
+      // «실전처럼» 낸 과제에는 단계가 적혀 있어도 다시 듣기가 없다(끝난 뒤의 연습은 과제 기록이 아니다)
+      all((h) => h.mode === "exam" || h.relisten === false) &&
+      !report.replayed.length &&
+      report.rounds.every((r) => !r.sentencePlays),
+    dictation: all((h) => h.dictationScope === "none"),
+  };
+}
+/** 실전 점수 하나 — 혼자 한 실전 모드 · «실전처럼» 낸 과제의 하루(오늘은 다른 셈처럼 내일부터) */
+export interface ExamScore {
+  key: string;
+  date: string;
+  score: number;
+  title: string;
+}
+export function reportExams(
+  report: Pick<StudentReport, "exams" | "homeworks" | "days">,
+): ExamScore[] {
+  const own = [...report.exams]
+    .sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
+    .map((e) => ({
+      key: e.examId,
+      date: kstDateOf(new Date(e.finishedAt)),
+      score: e.score,
+      title: `${examTitle(e)}${e.timeUp ? " · 시간 끝" : ""}`,
+    }));
+  const given = homeworkExamDays(report).map((d) => ({
+    key: `${d.homeworkId}-${d.date}`,
+    date: d.date,
+    score: d.score!,
+    title: `과제 · ${practiceExamPassLine(d.passed === true, d.passMark)}`,
+  }));
+  return [...own, ...given].sort((a, b) => a.date.localeCompare(b.date));
+}
+/** «실전처럼» 낸 과제의 끝낸 날들 — 셈에 든 날만 */
+function homeworkExamDays(report: Pick<StudentReport, "homeworks" | "days">) {
+  const counted = new Set(
+    report.days
+      .filter((d) => d.counted)
+      .map((d) => `${d.homeworkId}|${d.date}`),
+  );
+  return report.homeworks.flatMap((h) =>
+    (h.exam?.days ?? [])
+      .filter((d) => d.finished && counted.has(`${h.homeworkId}|${d.date}`))
+      .map((d) => ({
+        ...d,
+        homeworkId: h.homeworkId,
+        passMark: h.passMark,
+      })),
+  );
+}
+/** 실전 칸의 작은 글 — «실전처럼» 낸 과제가 있으면 문항 수가 20 이 아니다 */
+export const examNote = (
+  report: Pick<StudentReport, "homeworks">,
+  alone: string,
+) =>
+  report.homeworks.some((h) => h.mode === "exam")
+    ? "이어 듣고 한꺼번에 채점 · 100점"
+    : alone;
+
+export const NO_RELISTEN = "다시 듣기 없는 과제입니다.";
+export const NO_DICTATION = "받아쓰기 없는 과제입니다.";
+
 export function reportNumbers(report: StudentReport) {
   const h = report.homework;
   const withDictation = report.homeworks.some(
@@ -124,7 +201,37 @@ export function reportNumbers(report: StudentReport) {
   const marks = passMarks(report);
   // 서버 셈(원장님 규칙 · feature.md §0 50): 분모 = 받아쓰기 한 날(처음에 다 맞힌 날 · 안 한 날은 빠진다)
   const none = withDictation && h.dictationDays === 0;
-  return [
+  // 받아쓰기 있는 과제 없이 «실전처럼» 낸 과제가 있으면 뒤의 두 칸은 그 점수
+  const examMarks = [
+    ...new Set(
+      report.homeworks.flatMap((x) => (x.mode === "exam" ? x.passMark : [])),
+    ),
+  ].sort((a, b) => a - b);
+  const taken = homeworkExamDays(report);
+  const passed = taken.filter((d) => d.passed).length;
+  const last =
+    !withDictation && examMarks.length
+      ? [
+          {
+            label: "합격선 이상",
+            value: taken.length
+              ? `${Math.round((100 * passed) / taken.length)}%`
+              : "—",
+            sub: `끝낸 과제 ${taken.length}번 중 ${passed}번`,
+          },
+          {
+            label: "평균 점수",
+            value: taken.length
+              ? `${Math.round(taken.reduce((n, d) => n + d.score!, 0) / taken.length)}점`
+              : "—",
+            sub:
+              examMarks.length > 2
+                ? "날마다 100점 환산"
+                : `날마다 100점 환산 · 합격선 ${examMarks.join(" · ")}`,
+          },
+        ]
+      : null;
+  const numbers = [
     {
       label: "한 번에 맞힘",
       value: h.firstTryRate === null ? "—" : `${h.firstTryRate}%`,
@@ -161,6 +268,7 @@ export function reportNumbers(report: StudentReport) {
             : `날마다 첫 번 점수 · 합격선 ${marks.join(" · ")}`,
     },
   ];
+  return last ? [...numbers.slice(0, 2), ...last] : numbers;
 }
 
 /**
@@ -196,7 +304,11 @@ export function calendarRows(
           label:
             many && mi === 0 && k === 0
               ? `과제 ${"①②③④⑤"[n] ?? n + 1} ${homeworkLine(hw)}${
-                  hw.dictationScope === "none" ? "" : ` · 합격선 ${hw.passMark}`
+                  hw.mode === "exam" ? " · 실전처럼" : ""
+                }${
+                  hw.mode !== "exam" && hw.dictationScope === "none"
+                    ? ""
+                    : ` · 합격선 ${hw.passMark}`
                 }`
               : null,
           days: days.slice(k * size, (k + 1) * size),
@@ -461,9 +573,8 @@ export function ReportPaper({
   const nums = reportNumbers(report);
   const rounds = reportRounds(report, sets);
   const { cut, lines } = typeLines(report);
-  const exams = [...report.exams].sort((a, b) =>
-    a.finishedAt.localeCompare(b.finishedAt),
-  );
+  const exams = reportExams(report);
+  const withExam = report.homeworks.some((x) => x.mode === "exam");
   // 한 장 예산 — 넘으면 회차 · 유형 · 실전 글 · 다시 들은 문장 줄을 줄이고, 그래도 넘으면 «숙제한 날» 줄을 접는다(2F1 · 3S1)
   // 머리의 «숙제» 줄 — A4 응답의 숙제 칸 그대로(숙제 목록에서 따로 찾지 않는다 · feature.md §10.8 4)
   const lineOf = [...new Set(report.homeworks.map((x) => homeworkLine(x)))];
@@ -486,12 +597,12 @@ export function ReportPaper({
   const types = paperTypes(lines, caps.types);
   const examText = paperExams(exams, caps.exams);
   const marks = passMarks(report);
+  const missing = reportMissing(report);
   const days = report.days;
   const hasToday = days.some((d) => !d.counted);
   // 점 그래프는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
   const dotDays = days.filter((d) => d.counted);
   const plays = rounds.reduce((n, r) => n + r.sentencePlays, 0);
-  const kstDate = (iso: string) => kstDateOf(new Date(iso));
   const dotH = 62;
   const y = (score: number) =>
     (Math.max(0, Math.min(100, score) - 50) * dotH) / 50;
@@ -604,7 +715,7 @@ export function ReportPaper({
                   <td>
                     <b>{r.firstTryCorrect}</b>
                   </td>
-                  <td>{r.sentencePlays}</td>
+                  <td>{missing.relisten ? "—" : r.sentencePlays}</td>
                   <td>{r.averageScore ?? "—"}</td>
                 </tr>
               ))}
@@ -614,7 +725,7 @@ export function ReportPaper({
                 <td>
                   <b>{h.firstTryCorrect}</b>
                 </td>
-                <td>{plays}</td>
+                <td>{missing.relisten ? "—" : plays}</td>
                 <td>{h.averageScore ?? "—"}</td>
               </tr>
             </tbody>
@@ -652,48 +763,59 @@ export function ReportPaper({
         <section>
           <h3>
             받아쓰기 점수{" "}
-            <small>
-              과제 날마다 · 점선 = 합격선 {marks.join(" · ") || 70} · 세로 50 ~
-              100
-            </small>
+            {missing.dictation ? null : (
+              <small>
+                과제 날마다 · 점선 = 합격선 {marks.join(" · ") || 70} · 세로 50
+                ~ 100
+              </small>
+            )}
           </h3>
-          <div className={p.adict} style={{ height: dotH }}>
-            {(marks.length ? marks : [70]).map((m) => (
-              <span
-                key={m}
-                className={p.cut}
-                data-pass-mark={m}
-                style={{ bottom: y(m) }}
-              />
-            ))}
-            {dotDays.map((d) => (
-              <i key={`${d.homeworkId}-${d.date}`} data-dict-day={d.date}>
-                {d.dictationScore === null ? null : (
-                  // 찬 점 = 서버가 «첫 번 합격»으로 센 날만(화면이 점수로 다시 판정하지 않는다 — 검토 F2)
-                  <b
-                    data-no={d.pass === "first" ? undefined : ""}
-                    style={{ bottom: y(d.dictationScore) }}
+          {missing.dictation ? (
+            <p className={p.none}>{NO_DICTATION}</p>
+          ) : (
+            <>
+              <div className={p.adict} style={{ height: dotH }}>
+                {(marks.length ? marks : [70]).map((m) => (
+                  <span
+                    key={m}
+                    className={p.cut}
+                    data-pass-mark={m}
+                    style={{ bottom: y(m) }}
                   />
-                )}
-              </i>
-            ))}
-          </div>
-          <div className={p.adx}>
-            <span>{dotDays[0] ? md(dotDays[0].date) : ""}</span>
-            <span>빈 자리 = 받아쓰기 없음(처음에 다 맞힌 날 · 안 한 날)</span>
-            <span>{dotDays.at(-1) ? md(dotDays.at(-1)!.date) : ""}</span>
-          </div>
+                ))}
+                {dotDays.map((d) => (
+                  <i key={`${d.homeworkId}-${d.date}`} data-dict-day={d.date}>
+                    {d.dictationScore === null ? null : (
+                      // 찬 점 = 서버가 «첫 번 합격»으로 센 날만(화면이 점수로 다시 판정하지 않는다 — 검토 F2)
+                      <b
+                        data-no={d.pass === "first" ? undefined : ""}
+                        style={{ bottom: y(d.dictationScore) }}
+                      />
+                    )}
+                  </i>
+                ))}
+              </div>
+              <div className={p.adx}>
+                <span>{dotDays[0] ? md(dotDays[0].date) : ""}</span>
+                <span>
+                  빈 자리 = 받아쓰기 없음(처음에 다 맞힌 날 · 안 한 날)
+                </span>
+                <span>{dotDays.at(-1) ? md(dotDays.at(-1)!.date) : ""}</span>
+              </div>
+            </>
+          )}
         </section>
         <section>
           <h3>
-            실전 모드 <small>20문항을 한 번에 · 100점</small>
+            실전 모드{" "}
+            <small>{examNote(report, "20문항을 한 번에 · 100점")}</small>
           </h3>
           {exams.length ? (
             <>
               <div className={p.aband}>
                 {exams.map((e, i) => (
                   <span
-                    key={e.examId}
+                    key={e.key}
                     data-last={i === exams.length - 1 ? "" : undefined}
                     style={{ left: `${e.score}%` }}
                   />
@@ -711,11 +833,9 @@ export function ReportPaper({
                   </span>
                 ) : null}
                 {examText.shown.map((e, i) => (
-                  <span key={e.examId}>
-                    {i === examText.shown.length - 1 ? "●" : "○"}{" "}
-                    {md(kstDate(e.finishedAt))} <b>{e.score}점</b> ·{" "}
-                    {examTitle(e)}
-                    {e.timeUp ? " · 시간 끝" : ""}
+                  <span key={e.key}>
+                    {i === examText.shown.length - 1 ? "●" : "○"} {md(e.date)}{" "}
+                    <b>{e.score}점</b> · {e.title}
                   </span>
                 ))}
               </p>
@@ -739,7 +859,9 @@ export function ReportPaper({
                     {typeLabel(r.type)}
                     {set
                       ? ` · ${set.year} ${set.round}회 ${set.kind === "original" ? "실제" : KIND_LONG[set.kind]} ${r.number ?? ""}번`
-                      : ""}
+                      : r.title
+                        ? ` · ${shortTitle(r.title)} ${r.number ?? ""}번`
+                        : ""}
                   </span>
                   <b>{r.plays}회</b>
                 </div>
@@ -747,7 +869,11 @@ export function ReportPaper({
             })}
           </div>
         ) : (
-          <p className={p.none}>이 기간에 다시 들은 문장이 없습니다.</p>
+          <p className={p.none}>
+            {missing.relisten
+              ? NO_RELISTEN
+              : "이 기간에 다시 들은 문장이 없습니다."}
+          </p>
         )}
       </section>
 
@@ -767,8 +893,11 @@ export function ReportPaper({
       <footer className={p.afoot}>
         <span>
           한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률은 늦게 한
-          날을 넣어 셈 · 받아쓰기 합격률 = 그날 첫 점수 평균이 합격선 이상인 날
-          ÷ 받아쓰기 한 날 · 유형 «낮음» = 전체 한 번에 맞힘보다 10 이상 낮음
+          날을 넣어 셈 ·{" "}
+          {withExam && missing.dictation
+            ? "합격선 이상 = 점수가 합격선 이상인 날 ÷ 끝낸 날"
+            : "받아쓰기 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날"}{" "}
+          · 유형 «낮음» = 전체 한 번에 맞힘보다 10 이상 낮음
         </span>
         <span>{printedOn} · 1 / 1</span>
       </footer>

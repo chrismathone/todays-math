@@ -9,6 +9,7 @@
  *   POST runs/{id}/signals · POST exams/{id}/signals(학습 신호 꾸러미 — `deps.signals` 가 받는다)
  * 교사 `/api/english/listening/practice/…` — 경로 표 `PRACTICE_TEACHER_ROUTES` 하나로 나눈다(아래)
  *   GET homeworks · POST homeworks · GET homeworks/{id} · POST homeworks/{id}/cancel
+ *   GET templates · POST templates · PUT templates/{id} · POST templates/{id}/delete(과제 틀 — 표가 아직 없으면 503)
  *   GET homeworks/{id}/plan?date= · GET homeworks/{id}/check[?month=](없으면 이번 달)
  *   GET students/{id}/report[?from=&to=&homeworkId=](학생 리포트 A4 — 기간은 둘 다 또는 둘 다 빼기 · 빼면 지난달)
  *   GET students/{id}/sets/{setId}/report
@@ -22,7 +23,6 @@ import {
   practiceDateSchema,
   practiceExamCommandSchema,
   practiceExamStartSchema,
-  practiceHomeworkCreateSchema,
   practiceMonthSchema,
   practiceRecordsQuerySchema,
   practiceRevisionSchema,
@@ -30,8 +30,11 @@ import {
   practiceRunStartSchema,
   practiceStudentReportQuerySchema,
   practiceReportNoteSchema,
+  practiceTemplateCreateSchema,
+  practiceTemplateUpdateSchema,
   practiceUuidSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
+import { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHomework.contract";
 import type { PracticeService } from "./service";
 import { PracticeError } from "./store";
 
@@ -252,14 +255,15 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
   {
     method: "POST",
     path: "exams",
-    run: async (c) =>
-      ok(
-        await c.service.startExam(
-          c.session,
-          practiceExamStartSchema.parse(await body(c.request)).setId,
-        ),
+    run: async (c) => {
+      const input = practiceExamStartSchema.parse(await body(c.request));
+      return ok(
+        "homeworkId" in input
+          ? await c.service.startHomeworkExam(c.session, input)
+          : await c.service.startExam(c.session, input.setId),
         201,
-      ),
+      );
+    },
   },
   {
     method: "GET",
@@ -334,6 +338,47 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
     run: async (c) =>
       ok(
         await c.service.cancelHomework(
+          c.userId,
+          c.ids[0]!,
+          practiceRevisionSchema.parse(await body(c.request)).revision,
+        ),
+      ),
+  },
+  {
+    method: "GET",
+    path: "templates",
+    run: async (c) => ok(await c.service.listTemplates(c.userId)),
+  },
+  {
+    method: "POST",
+    path: "templates",
+    run: async (c) =>
+      ok(
+        await c.service.createTemplate(
+          c.userId,
+          practiceTemplateCreateSchema.parse(await body(c.request)),
+        ),
+        201,
+      ),
+  },
+  {
+    method: "PUT",
+    path: "templates/{id}",
+    run: async (c) =>
+      ok(
+        await c.service.updateTemplate(
+          c.userId,
+          c.ids[0]!,
+          practiceTemplateUpdateSchema.parse(await body(c.request)),
+        ),
+      ),
+  },
+  {
+    method: "POST",
+    path: "templates/{id}/delete",
+    run: async (c) =>
+      ok(
+        await c.service.deleteTemplate(
           c.userId,
           c.ids[0]!,
           practiceRevisionSchema.parse(await body(c.request)).revision,
@@ -423,6 +468,10 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
       "preview/own/{id}",
       "preview/own/{id}/audio/{id}",
       "preview/own/{id}/images/**",
+      // 만든 자료의 지금 모습(발행 전이어도)
+      "preview/made/{id}",
+      "preview/made/{id}/audio/{id}",
+      "preview/made/{id}/images/**",
     ].map((path) => ({ method, path, file: "preview/[...path]" })),
   ),
   // 학습 신호 지표(listen-signals) — 학생 기간[?from=&to=] · 학생 한 회차 · 반[?from=&to=]. 읽기만

@@ -3,6 +3,7 @@
 import { useState } from "react";
 /** 듣기평가 연습 — 여러 장면이 같이 쓰는 부품(머리 · 듣기 원 · 보기 · 점). */
 import type { ListeningPracticeChoice } from "@/contracts/listeningPractice.contract";
+import { choiceTable } from "./choiceTable";
 import { CIRCLED, clock, isNumberOnly } from "./labels";
 import s from "./practice.module.css";
 
@@ -164,9 +165,21 @@ export function SpeedPicker({
   );
 }
 
-/** 시험지형 보기 — 글은 한 줄씩, 그림은 PC 3열 · 폰 2열. */
+/** 문항의 발문 — 표 문항은 칸 이름을 표의 머리줄이 보인다(`choiceTable.ts`) */
+export function stemText({
+  stemKo,
+  choices,
+}: {
+  stemKo: string;
+  choices: readonly ListeningPracticeChoice[];
+}) {
+  return choiceTable(stemKo, choices)?.stem ?? stemKo;
+}
+
+/** 시험지형 보기 — 글은 한 줄씩, 그림은 PC 3열 · 폰 2열, 표 문항은 표의 한 줄씩. */
 export function Choices({
   name,
+  stemKo,
   choices,
   value,
   onChange,
@@ -175,6 +188,7 @@ export function Choices({
   labelledBy,
 }: {
   name: string;
+  stemKo: string;
   choices: readonly ListeningPracticeChoice[];
   value: number | null;
   onChange: (choice: number) => void;
@@ -184,15 +198,34 @@ export function Choices({
   labelledBy?: string;
 }) {
   const pictures = choices.every((c) => c.kind === "image");
+  const table = choiceTable(stemKo, choices);
   return (
     <fieldset
-      className={pictures ? `${s.choices} ${s.pics}` : s.choices}
+      className={
+        pictures
+          ? `${s.choices} ${s.pics}`
+          : table
+            ? `${s.choices} ${s.tabled}`
+            : s.choices
+      }
+      style={
+        table ? { ["--cols" as string]: String(table.head.length) } : undefined
+      }
       aria-labelledby={labelledBy}
     >
       {labelledBy ? null : <legend className="sr-only">보기</legend>}
+      {table ? (
+        <div className={s.tableHead} aria-hidden="true">
+          <span />
+          {table.head.map((cell) => (
+            <span key={cell}>{cell}</span>
+          ))}
+        </div>
+      ) : null}
       {choices.map((choice, i) => {
         const n = i + 1;
         const picture = choice.kind === "image";
+        const row = table?.rows[i];
         return (
           <label
             key={n}
@@ -208,7 +241,9 @@ export function Choices({
               aria-label={
                 picture
                   ? `${CIRCLED[i]} ${choice.image.alt ?? `${n}번 그림`}`
-                  : undefined
+                  : row
+                    ? `${CIRCLED[i]} ${row.map((cell, k) => `${table!.head[k]} ${cell}`).join(", ")}`
+                    : undefined
               }
             />
             <span className={s.cn} data-number={n} aria-hidden="true" />
@@ -221,6 +256,15 @@ export function Choices({
                 width={choice.image.width}
                 height={choice.image.height}
               />
+            ) : row ? (
+              row.map((cell, k) => (
+                <span key={k} className={s.choiceText}>
+                  {cell}
+                  {k === row.length - 1 ? (
+                    <span className={s.textCheck} aria-hidden="true" />
+                  ) : null}
+                </span>
+              ))
             ) : (
               <>
                 <span className="sr-only">{CIRCLED[i]}</span>

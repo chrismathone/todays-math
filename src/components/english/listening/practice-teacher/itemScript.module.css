@@ -1,4 +1,7 @@
-/* 문항(왼쪽) | 대본(오른쪽). 좁으면 위아래로 쌓는다 */
+/* 문항(왼쪽) | 대본(오른쪽). 선 칸이 좁으면 위아래로 쌓는다 — 화면 폭이 아니라 칸 폭으로 */
+.frame {
+  container-type: inline-size;
+}
 .item {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -44,6 +47,30 @@
 }
 .choices b {
   margin-left: auto;
+  color: var(--pt-done);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+.table th,
+.table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--pt-line);
+  text-align: left;
+}
+.table th {
+  color: var(--pt-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.table tr[data-answer] {
+  background: var(--pt-done-bg);
+}
+.table b {
   color: var(--pt-done);
   font-size: 13px;
   white-space: nowrap;
@@ -94,9 +121,63 @@
   color: var(--pt-muted);
   font-size: 13px;
 }
-@media (max-width: 720px) {
+@container (max-width: 640px) {
   .item {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
+}
+/* 문장마다 듣기 · 접고 펴기 — 작업실의 `.workspace button`(44px)보다 세게 */
+.frame .playable p {
+  min-height: 34px;
+  padding-right: 42px;
+}
+.frame p[data-playing] {
+  border-radius: 6px;
+  background: var(--pt-soft);
+}
+.frame .item button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  --control-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--pt-control);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--pt-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.frame .item button:enabled:hover {
+  background: var(--pt-bg);
+}
+.frame .item button[aria-pressed="true"] {
+  border-color: var(--pt-accent);
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+}
+.frame .item .playable p button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  padding: 0;
+}
+.stop {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.frame .fold h3 {
+  margin: 0 auto 0 0;
 }

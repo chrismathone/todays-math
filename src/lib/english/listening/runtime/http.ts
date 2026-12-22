@@ -8,6 +8,7 @@ import {
   listeningMediaChunkSchema,
   listeningMediaCompleteSchema,
 } from "@/contracts/englishListeningMedia.contract";
+import { englishItemSetChanged } from "../../items/capture";
 import { ListeningMediaError } from "../media/errors";
 import { createListeningMediaService } from "../media/service";
 import { createListeningDriveApi } from "../media/driveApi";
@@ -45,6 +46,7 @@ const storage = storageConfig ? createListeningStorageApi(storageConfig) : null;
 export const listeningRuntime = createListeningRuntime(db, undefined, {
   drive,
   storage,
+  changed: (setId) => englishItemSetChanged({ store: "listening_set", setId }),
 });
 /** 선생님 자료의 음원이 있는 곳 — 과제로 내 줄 때도(`practice/media.server.ts`) 같은 곳에서 읽는다 */
 export const listeningMediaSource = {
@@ -240,6 +242,10 @@ export async function handleListeningHttp(
         if (path.length === 3 && method === "POST" && action === "publish")
           return ok(
             await runtime.publishSet(actor, id, await listeningJson(request)),
+          );
+        if (path.length === 3 && method === "POST" && action === "ready")
+          return ok(
+            await runtime.readySet(actor, id, await listeningJson(request)),
           );
         if (action === "media")
           return await teacherMedia(

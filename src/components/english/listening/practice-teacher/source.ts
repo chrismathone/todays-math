@@ -14,9 +14,11 @@ import { kstDateOf } from "@/lib/kstDate";
 import type { z } from "zod";
 import type {
   ListeningPracticeGrade,
-  ListeningPracticeSet,
+  ListeningPracticeItem,
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import type { SharedPracticeSet } from "@/contracts/listeningPracticeBank.contract";
+import type { MadeListeningItem } from "@/contracts/listeningPracticeOwn.contract";
 import type {
   ListeningPracticeHomeworkSettings,
   PracticeHomeworkDay,
@@ -24,10 +26,29 @@ import type {
   PracticeReportNote,
   PracticeReportNoteInput,
   PracticeReportNoteSaved,
-  practiceHomeworkCreateSchema,
+  PracticeTemplate,
+  PracticeTemplateCreate,
+  PracticeTemplateUpdate,
 } from "@/contracts/listeningPracticeHttp.contract";
+import type { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHomework.contract";
+import type {
+  PracticeFlowSteps,
+  PracticeHomeworkMode,
+} from "@/contracts/listeningPracticeSteps.contract";
+import type { HomeworkExamSummary } from "@/lib/english/listening/practice/report";
 import type { ListeningClassOption } from "@/contracts/englishListeningHttp.contract";
-import { practicePreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
+import {
+  englishItemPaths,
+  type EnglishItemPage,
+  type EnglishItemPatch,
+  type EnglishItemQuery,
+  type EnglishItemRow,
+} from "@/contracts/englishItem.contract";
+import {
+  practiceBodyPaths,
+  practicePreviewPaths,
+  type PracticeBodyStore,
+} from "@/lib/english/listening/practice/mediaPaths";
 
 /** 다시 듣기에서 다음 문장으로 넘어가는 법 — 숙제(시험)를 만들 때 고르는 옵션(계약 5차 · 세트 칸이 아니다) */
 export type RelistenAdvance = PracticeRelistenAdvance;
@@ -40,6 +61,12 @@ export interface HomeworkSummary {
   homeworkId: string;
   revision: number;
   settings: HomeworkSettings;
+  /** 낼 때 얼린 문제풀이 단계 — null 이면 단계 구성이 생기기 전의 과제(지금 학생 화면의 흐름) */
+  steps: PracticeFlowSteps | null;
+  /** 푸는 방식 — `exam` 이면 하루 몫을 «실전처럼» 이어 듣고 끝에 채점한다 */
+  mode: PracticeHomeworkMode;
+  /** 직접 고른 문항 수 — null 이면 범위로 고른 과제 */
+  picked: number | null;
   sequenceLength: number;
   /** 숙제가 실제로 쓰는 세트(처음 나온 차례 · 취소한 날부터는 안 셈 — 서버 `homeworkSetIds`) */
   setIds: string[];
@@ -80,9 +107,12 @@ export type CheckRow = HomeworkNumbers & {
   name: string;
   marks: Record<string, DayMark | null>;
   late: Record<string, boolean>;
+  /** «실전처럼» 낸 과제만 — 날마다의 판(진행 중 포함)과 끝낸 판의 점수 셈 */
+  exam?: HomeworkExamSummary;
 };
 export interface CheckSheet {
   homeworkId: string;
+  mode: PracticeHomeworkMode;
   dictationScope: HomeworkSettings["dictationScope"];
   passMark: number;
   month: string;
@@ -97,6 +127,8 @@ export interface CheckSheet {
     passRate: number | null;
     firstTryRate: number | null;
     averageScore: number | null;
+    /** «실전처럼» 낸 과제만 — 학생마다의 평균 점수의 평균 */
+    examAverage?: number | null;
   };
 }
 
@@ -131,6 +163,8 @@ export interface ReportDay {
 }
 export interface ReportRound {
   setId: string;
+  /** 만든 자료의 이름 — 회차가 없다 */
+  title?: string;
   grade: ListeningPracticeGrade | null;
   year: number | null;
   round: number | null;
@@ -146,6 +180,8 @@ export interface ReportReplayed {
   sentence: number;
   plays: number;
   setId: string | null;
+  /** 만든 자료의 이름 — 회차가 없다 */
+  title?: string;
   number: number | null;
   type: string | null;
   speaker: string | null;
@@ -184,6 +220,11 @@ export interface StudentReport {
     | "passMark"
   > & {
     homeworkId: string;
+    mode: PracticeHomeworkMode;
+    /** «실전처럼» 낸 과제만 — 이 기간의 날마다의 판과 점수 셈(검사표와 같은 값) */
+    exam?: HomeworkExamSummary;
+    /** 다시 듣기 칸이 있는 과제인가 — 단계 구성이 없는 과제는 null(모른다) */
+    relisten: boolean | null;
     setIds: string[];
     cancelledAt: string | null;
   })[];
@@ -218,12 +259,23 @@ export interface PreviewSetSummary {
   origin: "original" | "variant";
   durationMs: number;
 }
-/** `GET preview/sets/{id}` */
+/** `GET preview/sets/{id}` — 회차 세트이거나 은행 묶음 */
 export interface PreviewSet {
   version: number;
-  origin: "original" | "variant";
+  origin: "original" | "variant" | "bank";
   audio: { assetId: string; durationMs: number }[];
-  set: ListeningPracticeSet;
+  set: SharedPracticeSet;
+}
+
+/** 문항의 본문 — 만든 자료는 정답 · 음원이 아직 없거나, 문장마다 시각이 없을 수 있다(그때는 `script` 글만) */
+export type BodyItem =
+  | ListeningPracticeItem
+  | (Omit<MadeListeningItem, "choices"> &
+      Pick<ListeningPracticeItem, "choices">);
+export interface SetBody {
+  items: readonly BodyItem[];
+  audioUrl(assetId: string): string;
+  imageUrl(key: string): string;
 }
 
 export interface TeacherPracticeSource {
@@ -242,6 +294,23 @@ export interface TeacherPracticeSource {
     revision: number,
     signal?: AbortSignal,
   ): Promise<{ homeworkId: string; revision: number }>;
+  /** 저장한 과제 틀(코드에 든 기본 틀은 여기 없다) — 표가 아직 없으면 503 */
+  templates(signal?: AbortSignal): Promise<PracticeTemplate[]>;
+  createTemplate(
+    input: PracticeTemplateCreate,
+    signal?: AbortSignal,
+  ): Promise<PracticeTemplate>;
+  /** 판 번호가 다르면 409(남이 먼저 고쳤다) · 이미 낸 과제는 바뀌지 않는다 */
+  updateTemplate(
+    templateId: string,
+    input: PracticeTemplateUpdate,
+    signal?: AbortSignal,
+  ): Promise<PracticeTemplate>;
+  deleteTemplate(
+    templateId: string,
+    revision: number,
+    signal?: AbortSignal,
+  ): Promise<{ templateId: string }>;
   check(
     homeworkId: string,
     month: string | null,
@@ -266,8 +335,25 @@ export interface TeacherPracticeSource {
   ): Promise<ReportNoteSaved>;
   previewSets(signal?: AbortSignal): Promise<PreviewSetSummary[]>;
   previewSet(setId: string, signal?: AbortSignal): Promise<PreviewSet>;
+  /** 세트 하나의 본문 — 연습 세트 · 만든 자료(발행 전이어도) · 과제로 나간 발행본이 같은 꼴 */
+  body(
+    store: PracticeBodyStore,
+    setId: string,
+    signal?: AbortSignal,
+  ): Promise<SetBody>;
   audioUrl(setId: string, assetId: string): string;
   imageUrl(setId: string, key: string): string;
+  /** «듣기 문항» — 문항 · 묶음 찾기(개수까지) · 한 문항 · 교사가 고치는 칸(`englishItem.contract.ts`) */
+  items(
+    query: EnglishItemQuery,
+    signal?: AbortSignal,
+  ): Promise<EnglishItemPage>;
+  item(code: string, signal?: AbortSignal): Promise<EnglishItemRow>;
+  patchItem(
+    code: string,
+    patch: EnglishItemPatch,
+    signal?: AbortSignal,
+  ): Promise<EnglishItemRow>;
 }
 
 export class PracticeRequestError extends Error {
@@ -282,6 +368,15 @@ export class PracticeRequestError extends Error {
 }
 
 export const PRACTICE_TEACHER_API = "/api/english/listening/practice";
+
+/** 계약이 거절한 까닭 가운데 우리가 쓴 말(한국어) — 단계 구성은 왜 안 되는지를 여기에 싣는다 */
+function invalidReason(details: unknown): string {
+  if (!Array.isArray(details)) return "";
+  const own = details
+    .map((d) => (d as { message?: unknown } | null)?.message)
+    .find((m) => typeof m === "string" && /[가-힣]/.test(m));
+  return typeof own === "string" ? ` ${own}` : "";
+}
 
 /** 연습 API 는 몸통을 그대로 준다(`{ data }` 봉투가 없다) · 오류는 `{ error: { code, message } }` */
 async function request<T>(
@@ -306,7 +401,7 @@ async function request<T>(
   if (!response.ok || !result || result.error)
     throw new PracticeRequestError(
       typeof result?.error?.message === "string"
-        ? result.error.message
+        ? result.error.message + invalidReason(result.error.details)
         : "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
       response.status,
       typeof result?.error?.code === "string"
@@ -354,6 +449,29 @@ export function createHttpTeacherSource(): TeacherPracticeSource {
         "POST",
         { revision },
       ),
+    templates: async (signal) =>
+      (
+        await request<{ templates: PracticeTemplate[] }>(
+          `${api}/templates`,
+          signal,
+        )
+      ).templates,
+    createTemplate: (input, signal) =>
+      request(`${api}/templates`, signal, "POST", input),
+    updateTemplate: (templateId, input, signal) =>
+      request(
+        `${api}/templates/${encodeURIComponent(templateId)}`,
+        signal,
+        "PUT",
+        input,
+      ),
+    deleteTemplate: (templateId, revision, signal) =>
+      request(
+        `${api}/templates/${encodeURIComponent(templateId)}/delete`,
+        signal,
+        "POST",
+        { revision },
+      ),
     check: (homeworkId, month, signal) =>
       request(
         `${api}/homeworks/${encodeURIComponent(homeworkId)}/check${
@@ -392,8 +510,37 @@ export function createHttpTeacherSource(): TeacherPracticeSource {
       ).sets,
     previewSet: (setId, signal) =>
       request(practicePreviewPaths.set(setId), signal),
+    body: async (store, setId, signal) => {
+      const paths = practiceBodyPaths[store];
+      const { set } = await request<{ set: Pick<SetBody, "items"> }>(
+        paths.set(setId),
+        signal,
+      );
+      return {
+        items: set.items,
+        audioUrl: (assetId) => paths.audio(setId, assetId),
+        imageUrl: (key) => paths.image(setId, key),
+      };
+    },
     audioUrl: (setId, assetId) => practicePreviewPaths.audio(setId, assetId),
     imageUrl: (setId, key) => practicePreviewPaths.image(setId, key),
+    items: (query, signal) =>
+      request<{ data: EnglishItemPage }>(
+        englishItemPaths.list(query),
+        signal,
+      ).then(({ data }) => data),
+    item: (code, signal) =>
+      request<{ data: EnglishItemRow }>(
+        englishItemPaths.item(code),
+        signal,
+      ).then(({ data }) => data),
+    patchItem: (code, patch, signal) =>
+      request<{ data: EnglishItemRow }>(
+        englishItemPaths.item(code),
+        signal,
+        "PATCH",
+        patch,
+      ).then(({ data }) => data),
   };
   return source;
 }

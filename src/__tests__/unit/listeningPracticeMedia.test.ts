@@ -61,6 +61,7 @@ import {
   createStoredPracticeCatalog,
   readPracticeImage,
   type StoredPracticeSet,
+  type StoredSharedSet,
 } from "@/lib/english/listening/practice/setStore";
 import {
   createPracticeService,
@@ -147,6 +148,7 @@ const deps = (): PracticeMediaDeps => ({
       { signal },
     ),
   readImage: (sha256) => readPracticeImage(db, sha256),
+  readBankImage: null,
   now: () => new Date(clock),
 });
 const GET = { method: "GET" as const, range: null };
@@ -186,8 +188,8 @@ beforeAll(async () => {
   });
   practice = createPracticeMedia(deps());
   const sets = await catalog.summaries();
-  original = (await catalog.current(sets[0]!.setId))!;
-  variant = (await catalog.current(sets[1]!.setId))!;
+  original = (await catalog.current(sets[0]!.setId)) as StoredPracticeSet;
+  variant = (await catalog.current(sets[1]!.setId)) as StoredPracticeSet;
   expect([original.set.kind, variant.set.kind]).toEqual(["original", "low"]);
   originalAudio = writeOriginalFolder(root).audio;
 });
@@ -196,7 +198,7 @@ beforeEach(() => {
   originals = true;
 });
 
-const audioId = (s: StoredPracticeSet) => s.media.audio[0]!.assetId;
+const audioId = (s: StoredSharedSet) => s.media.audio[0]!.assetId;
 
 describe("회차 음원 전체 — 혼자 연습 · 숙제", () => {
   it("보이는 세트의 음원 — 재생 표현 전체 · 범위 요청 · HEAD", async () => {

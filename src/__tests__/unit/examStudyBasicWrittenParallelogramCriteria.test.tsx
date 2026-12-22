@@ -12,6 +12,7 @@ import type {
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { m2BasicParallelogramCriteria } from "@/lib/examStudy/families/reasoning/m2BasicParallelogramCriteria";
 import type { loadStudyCatalog } from "@/lib/examStudy/runtime";
@@ -528,7 +529,10 @@ describe("J20506 basic written parallelogram criteria", () => {
         difficulty,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
         figureSvg: item.figureSvg,
       });
     }

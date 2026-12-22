@@ -30,9 +30,16 @@ import {
   LISTENING_PRACTICE_SET_KINDS,
   type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
+import {
+  isBankSet,
+  listeningBankTitle,
+  type ListeningBankSet,
+  type SharedPracticeSet,
+} from "@/contracts/listeningPracticeBank.contract";
 import { isKnownExternalListeningDocument } from "../listening/externalSourcePolicy";
 import { carriesNationalListening } from "../listening/nationalImport";
 import { canonicalJson } from "../listening/practice/setStore";
+import { writtenLines } from "../listening/script";
 import {
   countNumbers,
   readingGrade,
@@ -42,6 +49,7 @@ import {
   wordCount,
   wordOverlap,
 } from "../text/measure";
+import { withEstimatedDifficulty } from "./difficulty";
 
 /** 재는 규칙의 판 — 규칙을 고치면 올린다. 채우기 도구가 낮은 판의 줄을 다시 잰다. */
 export const ENGLISH_ITEM_MEASURE_VERSION = 1;
@@ -57,15 +65,24 @@ export interface EnglishItemDraft {
   prompt: string;
   assignable: boolean;
   blockedReason: string | null;
+  /** 아직 고치는 중이다(듣기 — 보기 · 정답 · 음성이 덜 됐다). 저장할 때의 분류는 끝난 뒤에만 한다 · 표에는 넣지 않는다 */
+  unfinished?: true;
   metadata: EnglishItemMetadata;
   /** 분류가 읽는 글(발문 · 보기 · 정답 자리 · 지문이나 대본)의 지문 — 바뀌면 다시 분류한다. 시각은 넣지 않는다 */
   contentSha256: string;
+  /** 분류가 읽는 글. 표에는 넣지 않는다 */
+  text: {
+    material: string;
+    question: string;
+    options: string[];
+    answer: string;
+  };
 }
 export interface EnglishItemSetDraft {
   store: EnglishItemRef["store"];
   setId: string;
   version: number;
-  /** 연습 세트는 서비스 전체의 것이라 null */
+  /** 연습 세트 · 은행 묶음은 서비스 전체의 것이라 null */
   ownerId: string | null;
   branchId: string | null;
   /** 실제 기출이 들어 있다 — `ENGLISH_LISTENING_NATIONAL_IMPORT` 가 켜졌을 때만 보인다 */
@@ -79,6 +96,8 @@ export interface EnglishItemSetDraft {
   durationMs: number | null;
   updatedAt: string;
   items: EnglishItemDraft[];
+  /** 줄을 만들지 못한 문항과 까닭 — 채우기 도구가 찍는다 */
+  dropped: { number: number; reason: string }[];
 }
 export type EnglishItemDraftResult =
   { ok: true; set: EnglishItemSetDraft } | { ok: false; reason: string };
@@ -345,17 +364,51 @@ const KIND_LABEL = {
   mid: "변형 중",
   high: "변형 상",
 } as const;
+const scriptText = (lines: readonly ScriptLine[]) =>
+  lines
+    .map(({ speaker, text }) => (speaker ? `${speaker}: ${text}` : text))
+    .join("\n");
 const NATIONAL_LABEL = "전국 영어듣기능력평가";
 
-/** 연습 세트 한 판 — 서비스 전체의 것(소유자 없음) */
+/** 묶음의 이름과 출처 — 회차 세트 */
+function roundIdentity(set: ListeningPracticeSet) {
+  const original = set.kind === "original";
+  return {
+    store: "practice_set" as const,
+    title: `${LISTENING_PRACTICE_GRADE_LABELS[set.grade]} ${set.year} ${set.round}회 · ${KIND_LABEL[set.kind]}`,
+    family: `national:${set.grade}:${set.year}-${set.round}`,
+    familyOrder: LISTENING_PRACTICE_SET_KINDS.indexOf(set.kind),
+    origin: original ? ("national" as const) : ("national_variant" as const),
+    source: {
+      label: original ? NATIONAL_LABEL : `${NATIONAL_LABEL} 변형`,
+      year: set.year,
+      round: set.round,
+    },
+    mode: original ? null : "variant",
+  };
+}
+/** 은행 묶음 — 하 · 중 · 상은 서로의 변형이 아니라 따로 쓴 문항이다(이어 놓지 않는다) */
+const bankIdentity = (set: ListeningBankSet) => ({
+  store: "bank_set" as const,
+  title: listeningBankTitle(set),
+  family: null,
+  familyOrder: 0,
+  origin: "bank" as const,
+  source: { label: "듣기 문항 은행" },
+  mode: "bank",
+});
+
+/** 연습 세트 · 은행 묶음 한 판 — 서비스 전체의 것(소유자 없음) */
 export function practiceItemDrafts(stored: {
-  set: ListeningPracticeSet;
+  set: SharedPracticeSet;
   version: number;
   updatedAt: string;
 }): EnglishItemSetDraft {
   const { set } = stored;
-  const grade = LISTENING_PRACTICE_GRADE_LABELS[set.grade];
-  const original = set.kind === "original";
+  const { origin, source, mode, ...identity } = isBankSet(set)
+    ? bankIdentity(set)
+    : roundIdentity(set);
+  const original = origin === "national";
   const scripts = set.items.map((item) =>
     item.sentences
       .filter((sentence) => sentence.speaker !== "N")
@@ -367,117 +420,118 @@ export function practiceItemDrafts(stored: {
   );
   const apart = pausesApart(scripts);
   return {
-    store: "practice_set",
+    ...identity,
     setId: set.setId,
     version: stored.version,
     ownerId: null,
     branchId: null,
     national: original,
     skill: "listening",
-    grade,
-    title: `${grade} ${set.year} ${set.round}회 · ${KIND_LABEL[set.kind]}`,
-    family: `national:${set.grade}:${set.year}-${set.round}`,
-    familyOrder: LISTENING_PRACTICE_SET_KINDS.indexOf(set.kind),
+    grade: LISTENING_PRACTICE_GRADE_LABELS[set.grade],
     durationMs: set.items.reduce(
       (sum, { audio }) => sum + (audio.endMs - audio.startMs),
       0,
     ),
     updatedAt: stored.updatedAt,
+    dropped: [],
     items: set.items.map((item, index) => {
       const lines = scripts[index];
-      return {
-        itemId: item.itemId,
-        number: item.number,
-        type: item.type,
-        difficulty: set.kind === "original" ? null : set.kind,
-        origin: original ? "national" : "national_variant",
-        prompt: item.stemKo.trim(),
-        assignable: true,
-        blockedReason: null,
-        metadata: englishItemMetadataSchema.parse(
-          listeningMetadata({
-            type: item.type,
-            stem: item.stemKo,
+      return withEstimatedDifficulty(
+        LISTENING_PRACTICE_GRADE_LABELS[set.grade],
+        {
+          itemId: item.itemId,
+          number: item.number,
+          type: item.type,
+          difficulty: set.kind === "original" ? null : set.kind,
+          origin,
+          prompt: item.stemKo.trim(),
+          assignable: true,
+          blockedReason: null,
+          metadata: englishItemMetadataSchema.parse(
+            listeningMetadata({
+              type: item.type,
+              stem: item.stemKo,
+              choices: item.choices.map((choice) =>
+                choice.kind === "image" ? "image" : { text: choice.text },
+              ),
+              answer: item.answer,
+              lines,
+              apart,
+              evidence: [],
+              audio: {
+                durationMs: item.audio.endMs - item.audio.startMs,
+                voice: original ? "recorded" : "synthetic",
+              },
+              source: { ...source, number: item.number },
+              generation: mode
+                ? {
+                    model: null,
+                    promptVersion: null,
+                    mode,
+                    generatedAt: null,
+                  }
+                : null,
+              provenance: {
+                type: "source",
+                source: "source",
+                ...(original ? {} : { difficulty: "source" }),
+              },
+            }),
+          ),
+          contentSha256: sha256({
+            prompt: item.stemKo,
             choices: item.choices.map((choice) =>
-              choice.kind === "image" ? "image" : { text: choice.text },
+              choice.kind === "image" ? (choice.image.alt ?? "") : choice.text,
             ),
             answer: item.answer,
-            lines,
-            apart,
-            evidence: [],
-            audio: {
-              durationMs: item.audio.endMs - item.audio.startMs,
-              voice: original ? "recorded" : "synthetic",
-            },
-            source: {
-              label: original ? NATIONAL_LABEL : `${NATIONAL_LABEL} 변형`,
-              year: set.year,
-              round: set.round,
-              number: item.number,
-            },
-            generation: original
-              ? null
-              : {
-                  model: null,
-                  promptVersion: null,
-                  mode: "variant",
-                  generatedAt: null,
-                },
-            provenance: {
-              type: "source",
-              source: "source",
-              ...(original ? {} : { difficulty: "source" }),
-            },
+            script: lines.map(({ speaker, text }) => [speaker, text]),
           }),
-        ),
-        contentSha256: sha256({
-          prompt: item.stemKo,
-          choices: item.choices.map((choice) =>
-            choice.kind === "image" ? (choice.image.alt ?? "") : choice.text,
-          ),
-          answer: item.answer,
-          script: lines.map(({ speaker, text }) => [speaker, text]),
-        }),
-      };
+          text: {
+            material: scriptText(lines),
+            question: item.stemKo,
+            options: item.choices.map((choice) =>
+              choice.kind === "image"
+                ? (choice.image.alt ?? "(그림)")
+                : choice.text,
+            ),
+            answer: String(item.answer),
+          },
+        },
+      );
     }),
   };
 }
 
 type DraftGroup = ListeningDraft["groups"][number];
-const SPEAKER_LABEL =
-  /^\s*(?:([MWBGN])|(man|남자?|boy|남학생)|(woman|여자?|girl|여학생))\s*[:：]\s*/i;
-/** 문장으로 나누지 않은 대본(직접 쓰기 · 파일) — 줄 머리의 «M:» «여자:» 만 읽는다 */
-function writtenLines(text: string): ScriptLine[] {
-  let speaker: string | null = null;
-  return text.split(/\n+/).flatMap((line) => {
-    const label = SPEAKER_LABEL.exec(line);
-    if (label) speaker = label[1]?.toUpperCase() ?? (label[2] ? "M" : "W");
-    const said = label ? line.slice(label[0].length) : line;
-    return /[A-Za-z]/.test(said) && speaker !== "N"
-      ? [{ speaker, text: said.trim(), time: null }]
-      : [];
-  });
+/** 손으로 적은 학년 — «중학교 1학년 · A2» 는 중1, «중학교 2~3학년» 처럼 하나가 아니면 고르지 않는다 */
+function gradeOf(value: string | null | undefined): EnglishGrade | null {
+  const written =
+    /^(중|고)(?:학교|등학교|등)?\s*([1-3])(?:\s*학년)?(?!\s*[~∼–,·/-]\s*[1-3])(?!\d)/.exec(
+      value?.trim() ?? "",
+    );
+  return (
+    ENGLISH_GRADES.find(
+      (grade) => written && grade === `${written[1]}${written[2]}`,
+    ) ?? null
+  );
 }
-
-const isGrade = (value: unknown): value is EnglishGrade =>
-  ENGLISH_GRADES.some((grade) => grade === value);
 function listeningGrade(document: ListeningDraft): EnglishGrade | null {
-  const level = document.level?.trim();
-  if (isGrade(level)) return level;
+  const level = gradeOf(document.level);
+  if (level) return level;
   for (const group of document.groups) {
     if (group.transcript.speechPace) return group.transcript.speechPace.grade;
-    for (const { metadata } of group.questions)
-      if (isGrade(metadata?.level)) return metadata.level;
+    for (const { metadata } of group.questions) {
+      const grade = gradeOf(metadata?.level);
+      if (grade) return grade;
+    }
   }
   return null;
 }
 
-/** 과제로 내지 못하는 까닭 — 앞의 것부터 하나만 */
-function listeningBlock(
-  document: ListeningDraft,
+/** 아직 고치는 중인 까닭 */
+function listeningUnfinished(
   group: DraftGroup,
   question: DraftGroup["questions"][number],
-  lines: readonly ScriptLine[],
 ): string | null {
   if (
     question.choices.length < 2 ||
@@ -488,13 +542,21 @@ function listeningBlock(
   if (!group.audio) return "음성을 아직 만들지 않았습니다.";
   if (group.transcript.linesStale)
     return "대본을 고친 뒤 음성을 다시 만들지 않았습니다.";
-  if (!group.transcript.lines || !lines.length || lines.some((l) => !l.time))
-    return "문장마다 시각이 없어 다시 듣기와 받아쓰기를 할 수 없습니다.";
+  return null;
+}
+/** 다 만들었어도 과제로 내지 못하는 까닭 — 앞의 것부터 하나만 */
+function listeningBlock(
+  document: ListeningDraft,
+  published: boolean,
+): string | null {
   if (
     document.rights.rightsStatus !== "approved" ||
     !document.rights.allowedUses.some((use) => use === "distribution")
   )
     return "학생에게 내도 되는 자료인지 아직 확인하지 않았습니다.";
+  // 과제는 발행본으로만 나간다(`practice/ownSets.ts` `picked`) — 사람이 듣고 확인한 판이다
+  if (!published)
+    return "아직 확인하지 않은 자료입니다. 문제 제작에서 «확인 끝 · 과제에 쓰기»를 눌러 주세요.";
   return null;
 }
 
@@ -503,13 +565,21 @@ const NUMBER_MAX = 100;
 /** 선생님이 만든 듣기 자료(직접 쓰기 · AI · 문제지) */
 export function listeningItemDrafts(stored: {
   document: ListeningDraft;
+  /** 지금 판(`document.revision`)을 발행했고 거두지 않았는가 */
+  published: boolean;
   updatedAt: string;
 }): EnglishItemDraftResult {
-  const { document } = stored;
+  const { document, published } = stored;
   if (isKnownExternalListeningDocument(document))
     return { ok: false, reason: "더 쓰지 않는 외부 원본입니다." };
   const grade = listeningGrade(document);
-  if (!grade) return { ok: false, reason: "학년이 적혀 있지 않습니다." };
+  if (!grade)
+    return {
+      ok: false,
+      reason: document.level?.trim()
+        ? "학년을 하나로 읽을 수 없습니다."
+        : "학년이 적혀 있지 않습니다.",
+    };
   const national = carriesNationalListening(document);
   const all = document.groups.flatMap((group) =>
     group.questions.map((question) => ({ group, question })),
@@ -519,13 +589,22 @@ export function listeningItemDrafts(stored: {
       (transcript.lines ?? []).filter(({ speaker }) => speaker !== "N"),
     ),
   );
+  const dropped: EnglishItemSetDraft["dropped"] = [];
   const items = all.flatMap(({ group, question }, at): EnglishItemDraft[] => {
     const number = at + 1;
     const stem = [question.instruction, question.prompt]
       .map((part) => part?.trim())
       .filter(Boolean)
       .join("\n");
-    if (!stem || number > NUMBER_MAX) return [];
+    if (!stem || number > NUMBER_MAX) {
+      dropped.push({
+        number,
+        reason: stem
+          ? `${NUMBER_MAX}번까지만 목록에 넣습니다.`
+          : "발문이 비어 있습니다.",
+      });
+      return [];
+    }
     const range = question.audioRange;
     const spoken = (group.transcript.lines ?? []).filter(
       ({ speaker, time }) =>
@@ -536,7 +615,9 @@ export function listeningItemDrafts(stored: {
     );
     const lines: ScriptLine[] = group.transcript.lines
       ? spoken
-      : writtenLines(group.transcript.text || group.transcript.spokenText);
+      : writtenLines(group.transcript.text || group.transcript.spokenText).map(
+          (line) => ({ ...line, time: null }),
+        );
     const { metadata } = question;
     const type = metadata?.questionType ?? "unknown";
     const ai = metadata?.classification.method === "ai";
@@ -552,7 +633,8 @@ export function listeningItemDrafts(stored: {
     const answer =
       question.choices.findIndex(({ id }) => id === question.answerChoiceId) +
         1 || null;
-    const blockedReason = listeningBlock(document, group, question, lines);
+    const unfinished = listeningUnfinished(group, question);
+    const blockedReason = unfinished ?? listeningBlock(document, published);
     const difficulty = group.transcript.speechPace?.difficulty ?? null;
     const known = ai ? ("generated" as const) : ("source" as const);
     return [
@@ -565,6 +647,7 @@ export function listeningItemDrafts(stored: {
         prompt: cut(stem, 2000),
         assignable: blockedReason === null,
         blockedReason,
+        ...(unfinished ? { unfinished: true as const } : {}),
         metadata: englishItemMetadataSchema.parse(
           listeningMetadata({
             type,
@@ -623,6 +706,12 @@ export function listeningItemDrafts(stored: {
           answer,
           script: lines.map(({ speaker, text }) => [speaker, text]),
         }),
+        text: {
+          material: scriptText(lines),
+          question: stem,
+          options: question.choices.map(({ text }) => text),
+          answer: answer ? String(answer) : "",
+        },
       },
     ];
   });
@@ -647,7 +736,17 @@ export function listeningItemDrafts(stored: {
           )
         : null,
       updatedAt: stored.updatedAt,
-      items,
+      items: items.map((item) =>
+        withEstimatedDifficulty(
+          grade,
+          item,
+          items.some(
+            (other) =>
+              other !== item && other.text.material === item.text.material,
+          ),
+        ),
+      ),
+      dropped,
     },
   };
 }
@@ -782,6 +881,7 @@ export function questionItemDrafts(
     familyOrder: 0,
     durationMs: null,
     updatedAt: stored.updatedAt,
+    dropped: [],
     items: stored.questions.map((question, index) => {
       const open = ENGLISH_OPEN_TYPES.includes(question.type);
       const position = /^[1-5]$/.test(question.answer)
@@ -884,6 +984,12 @@ export function questionItemDrafts(
           options: question.options,
           answer: question.answer,
         }),
+        text: {
+          material: passage,
+          question: plain(question.prompt),
+          options,
+          answer: question.answer,
+        },
       };
     }),
   };

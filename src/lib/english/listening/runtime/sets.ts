@@ -9,7 +9,9 @@ import {
   listeningCreateSetSchema,
   listeningDraftSchema,
   listeningReviewSetSchema,
+  listeningRevisionInputSchema,
   listeningUpdateSetSchema,
+  type ListeningDraft,
   type ListeningDraftGroupInput,
   type ListeningSetDetail,
   type ListeningSetSummary,
@@ -351,6 +353,47 @@ export async function verifiedMedia(
     throw invalid("음원 범위가 일치하지 않습니다.");
   return completion;
 }
+type ReviewKind = keyof ListeningDraft["groups"][number]["reviews"];
+/** 확인한 이 · 때 · 내용 지문을 묶음에 적는다 — 음성은 지금 보관된 것과 같은지 다시 본다 */
+async function stampReviews(
+  tx: ListeningTx,
+  account: AccountAccess,
+  row: SetRow,
+  document: ListeningDraft,
+  groups: ListeningDraft["groups"],
+  kinds: readonly ReviewKind[],
+  now: string,
+) {
+  const complete = englishListeningDocumentSchema.parse(document);
+  if (!complete.rightsReview)
+    throw invalid("출처와 권리를 먼저 확인해 주세요.");
+  if (!groups.length) throw invalid("검수할 묶음이 필요합니다.");
+  const stamp = {
+    reviewerId: account.id,
+    reviewedAt: now,
+    revision: document.revision,
+    contentHash: listeningContentHash(complete),
+  };
+  for (const { audio, transcript, reviews } of groups) {
+    if (!audio) throw invalid("검수할 묶음이 필요합니다.");
+    if (kinds.includes("content")) reviews.content = stamp;
+    const heard = kinds.filter((kind) => kind !== "content");
+    if (!heard.length) continue;
+    const readiness = await verifiedMedia(tx, row, audio.assetId);
+    if (
+      readiness.sha256 !== audio.sha256 ||
+      readiness.durationMs !== audio.durationMs
+    )
+      throw invalid("검증된 음원 정보와 다릅니다.");
+    for (const kind of heard)
+      reviews[kind] = {
+        ...stamp,
+        assetId: audio.assetId,
+        sha256: audio.sha256,
+        transcriptRevision: transcript.revision,
+      };
+  }
+}
 export async function reviewSet(
   tx: ListeningTx,
   account: AccountAccess,
@@ -373,32 +416,16 @@ export async function reviewSet(
     document.revision++;
     for (const group of document.groups) group.reviews = noReviews();
   } else {
-    const complete = englishListeningDocumentSchema.parse(document);
-    if (!complete.rightsReview)
-      throw invalid("출처와 권리를 먼저 확인해 주세요.");
     const group = document.groups.find((group) => group.id === data.groupId);
-    if (!group?.audio) throw invalid("검수할 묶음이 필요합니다.");
-    const stamp = {
-      reviewerId: account.id,
-      reviewedAt: now,
-      revision: document.revision,
-      contentHash: listeningContentHash(complete),
-    };
-    if (data.kind === "content") group.reviews.content = stamp;
-    else {
-      const readiness = await verifiedMedia(tx, row, group.audio.assetId);
-      if (
-        readiness.sha256 !== group.audio.sha256 ||
-        readiness.durationMs !== group.audio.durationMs
-      )
-        throw invalid("검증된 음원 정보와 다릅니다.");
-      group.reviews[data.kind] = {
-        ...stamp,
-        assetId: group.audio.assetId,
-        sha256: group.audio.sha256,
-        transcriptRevision: group.transcript.revision,
-      };
-    }
+    await stampReviews(
+      tx,
+      account,
+      row,
+      document,
+      group ? [group] : [],
+      [data.kind],
+      now,
+    );
   }
   const changed = await tx.$executeRaw(
     Prisma.sql`UPDATE english_listening_set SET document=${json(document)},revision=revision+1,updated_at=${new Date(now)} WHERE id=${id}::uuid AND revision=${data.expectedRevision}`,
@@ -450,6 +477,46 @@ export async function publishSet(
     now,
   );
   return publication;
+}
+/**
+ * 선생님이 한 번에 확인한다(2026-12-22) — 묶음마다 내용 · 음성 · 구간을 따로 누르던 것과 발행을 한 걸음으로 묶는다. 적히는 기록은 같다.
+ * 🔴 권리 확인은 대신하지 않는다 — 따로 확인하지 않은 자료는 거절한다. 부르는 자리는 «확인 끝 · 과제에 쓰기» 단추 하나다.
+ */
+export async function readySet(
+  tx: ListeningTx,
+  account: AccountAccess,
+  id: string,
+  input: unknown,
+  now: string,
+) {
+  const { expectedRevision } = listeningRevisionInputSchema.parse(input);
+  const row = await ownedSet(tx, account, id);
+  assertNationalImportOpen(row.document);
+  expected(row.revision, expectedRevision);
+  const document = listeningDraftSchema.parse(row.document);
+  await stampReviews(
+    tx,
+    account,
+    row,
+    document,
+    document.groups,
+    ["content", "audio", "alignment"],
+    now,
+  );
+  const changed = await tx.$executeRaw(
+    Prisma.sql`UPDATE english_listening_set SET document=${json(document)},revision=revision+1,updated_at=${new Date(now)} WHERE id=${id}::uuid AND revision=${expectedRevision}`,
+  );
+  if (changed !== 1) throw invalid("검수 저장 충돌입니다.");
+  await audit(
+    tx,
+    id,
+    account.id,
+    "review_all",
+    { contentRevision: document.revision, groups: document.groups.length },
+    now,
+  );
+  await publishSet(tx, account, id, expectedRevision + 1, now);
+  return setDetail(tx, account, id);
 }
 export async function deleteSet(
   tx: ListeningTx,

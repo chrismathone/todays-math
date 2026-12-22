@@ -8,6 +8,7 @@ import type {
   ExamStudyGeneration,
 } from "@/contracts/examStudy.contract";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { m3BasicCircleChords } from "@/lib/examStudy/families/reasoning/m3BasicCircleChords";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
@@ -429,7 +430,10 @@ describe("J30601 basic written circle chords", () => {
         figureSvg: item.figureSvg,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
       });
     }
   }, 60_000);

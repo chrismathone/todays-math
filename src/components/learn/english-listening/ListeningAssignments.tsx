@@ -12,8 +12,10 @@ import { requestListeningData } from "./runtime";
 import {
   homeworkPortions,
   homeworkTitle,
+  isExamPortion,
   monthDay,
   portionLeft,
+  portionLine,
   portionsDone,
   type HomeworkPortion,
 } from "./practice/homework";
@@ -99,7 +101,10 @@ export function ListeningAssignments({
       document.removeEventListener("visibilitychange", again);
     };
   }, []);
-  const open = portions.filter((p) => portionLeft(p).length > 0);
+  // 끝난 «실전처럼» 과제는 결과를 다시 볼 수 있게 그날 동안 남긴다
+  const open = portions.filter(
+    (p) => portionLeft(p).length > 0 || p.exam?.finished,
+  );
   const homeworkDone = portionsDone(portions);
   return (
     <main className={s.page}>
@@ -153,10 +158,18 @@ export function ListeningAssignments({
                     {portion.late ? `${monthDay(portion.date)} 몫` : "오늘"}
                   </p>
                   <h2>{(first && homeworkTitle(first)) || "듣기평가 과제"}</h2>
-                  <p>{portionLeft(portion).length}문항 남음</p>
+                  <p>
+                    {isExamPortion(portion)
+                      ? portionLine(portion)
+                      : `${portionLeft(portion).length}문항 남음`}
+                  </p>
                 </div>
                 <Link href={portionHref(portion)} prefetch={false}>
-                  {going ? "이어 하기" : "시작"}
+                  {portion.exam?.finished
+                    ? "결과 보기"
+                    : going
+                      ? "이어 하기"
+                      : "시작"}
                 </Link>
               </li>
             );

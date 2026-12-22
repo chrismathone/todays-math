@@ -1,0 +1,471 @@
+{
+  "reasoning-g3-measure-bags": {
+    "version": "1-740ef860928d"
+  },
+  "reasoning-g4-foundation-strip": {
+    "version": "1-16e64282b40d"
+  },
+  "reasoning-g4-lesson-access-quad-pair": {
+    "version": "1-354708e78a11"
+  },
+  "reasoning-g4-lesson-access-same-baseline": {
+    "version": "1-76b2e77d2534"
+  },
+  "reasoning-g4-lesson-c-diagonals": {
+    "version": "1-bc6a3ea4f6bc"
+  },
+  "reasoning-g4-lesson-c-right": {
+    "version": "1-6ad8f850f9c4",
+    "domain": {
+      "kind": "finite",
+      "size": 16,
+      "parameters": [
+        {
+          "values": [21, 69],
+          "form": 0
+        },
+        {
+          "values": [21, 68],
+          "form": 0
+        },
+        {
+          "values": [24, 66],
+          "form": 0
+        },
+        {
+          "values": [24, 64],
+          "form": 0
+        },
+        {
+          "values": [27, 63],
+          "form": 0
+        },
+        {
+          "values": [27, 60],
+          "form": 0
+        },
+        {
+          "values": [30, 60],
+          "form": 0
+        },
+        {
+          "values": [30, 56],
+          "form": 0
+        },
+        {
+          "values": [33, 57],
+          "form": 0
+        },
+        {
+          "values": [33, 52],
+          "form": 0
+        },
+        {
+          "values": [36, 54],
+          "form": 0
+        },
+        {
+          "values": [36, 48],
+          "form": 0
+        },
+        {
+          "values": [39, 51],
+          "form": 0
+        },
+        {
+          "values": [39, 44],
+          "form": 0
+        },
+        {
+          "values": [42, 48],
+          "form": 0
+        },
+        {
+          "values": [42, 40],
+          "form": 0
+        }
+      ]
+    }
+  },
+  "reasoning-g4-lesson-high-allowed-cut": {
+    "version": "1-7a2a371f92e6"
+  },
+  "reasoning-g4-lesson-high-rod-stock": {
+    "version": "1-be29a663f9b0"
+  },
+  "reasoning-g4-lesson-high-triangular-wreath": {
+    "version": "1-25fa00d3c51f"
+  },
+  "reasoning-g4-lesson-high-two-blends": {
+    "version": "1-f60703bb08ed"
+  },
+  "reasoning-g4-lesson-high-two-tables": {
+    "version": "1-81f0ba07dfca"
+  },
+  "reasoning-g4-lesson-lower-paper-corner": {
+    "version": "1-a36e6b82004e"
+  },
+  "reasoning-g4-lesson-lower-parallel-roads": {
+    "version": "1-2c14d1e0344a",
+    "domain": {
+      "kind": "finite",
+      "size": 16,
+      "parameters": [
+        {
+          "values": [3],
+          "form": 0
+        },
+        {
+          "values": [11, 12],
+          "form": 1
+        },
+        {
+          "values": [4],
+          "form": 0
+        },
+        {
+          "values": [12, 13],
+          "form": 1
+        },
+        {
+          "values": [5],
+          "form": 0
+        },
+        {
+          "values": [13, 14],
+          "form": 1
+        },
+        {
+          "values": [6],
+          "form": 0
+        },
+        {
+          "values": [14, 15],
+          "form": 1
+        },
+        {
+          "values": [7],
+          "form": 0
+        },
+        {
+          "values": [15, 16],
+          "form": 1
+        },
+        {
+          "values": [8],
+          "form": 0
+        },
+        {
+          "values": [16, 17],
+          "form": 1
+        },
+        {
+          "values": [9],
+          "form": 0
+        },
+        {
+          "values": [17, 18],
+          "form": 1
+        },
+        {
+          "values": [10],
+          "form": 0
+        },
+        {
+          "values": [18, 19],
+          "form": 1
+        }
+      ]
+    }
+  },
+  "reasoning-g4-lesson-lower-zero-ticket": {
+    "version": "1-fff164a8acc3"
+  },
+  "reasoning-g4-lesson-tied-sticks": {
+    "version": "1-33e64c48fc42"
+  },
+  "reasoning-g4-lesson-trapezoid-test": {
+    "version": "1-13c12e65ff9d"
+  },
+  "reasoning-g4-reach-grid-lines": {
+    "version": "1-adb424df5fdb"
+  },
+  "reasoning-g5-bridge-two-numbers": {
+    "version": "1-7b24ad33f06d"
+  },
+  "reasoning-g5-flash-intervals": {
+    "version": "1-769a3a0b2755"
+  },
+  "reasoning-g5-foundation-crossing": {
+    "version": "1-49383e5d8369"
+  },
+  "reasoning-g5-lesson-access-triangle-pair": {
+    "version": "1-b04a009b7a70"
+  },
+  "reasoning-g5-lesson-c-correspond": {
+    "version": "1-8dbcc1de828c"
+  },
+  "reasoning-g5-lesson-c-double-area": {
+    "version": "1-c6163d3eeb84"
+  },
+  "reasoning-g5-lesson-c-matching-edges": {
+    "version": "1-2b01a004d3fe"
+  },
+  "reasoning-g5-lesson-c-pivot": {
+    "version": "1-7c484f7b4e0b"
+  },
+  "reasoning-g5-lesson-c-turn": {
+    "version": "1-47477bece3b7"
+  },
+  "reasoning-g5-lesson-high-paired-posters": {
+    "version": "1-398d4d966f0c"
+  },
+  "reasoning-g5-lesson-high-recover-rule": {
+    "version": "1-427e0018a955"
+  },
+  "reasoning-g5-lesson-high-reversed-key": {
+    "version": "1-1cc30004296f"
+  },
+  "reasoning-g5-lesson-high-two-gifts": {
+    "version": "1-c483aaf00ef0"
+  },
+  "reasoning-g5-lesson-high-two-sizes": {
+    "version": "1-44a902351618"
+  },
+  "reasoning-g5-lesson-high-wrong-dashes": {
+    "version": "1-3c09dffc66f5"
+  },
+  "reasoning-g5-lesson-lower-extended-base": {
+    "version": "1-c9238900abbc"
+  },
+  "reasoning-g5-lesson-lower-gate-change": {
+    "version": "1-e1326ea514c2"
+  },
+  "reasoning-g5-lesson-lower-shared-hours": {
+    "version": "1-ec1e6d502801",
+    "domain": {
+      "kind": "finite",
+      "size": 16,
+      "parameters": [
+        {
+          "values": [21, 27, 24, 30],
+          "form": 0
+        },
+        {
+          "values": [21, 27, 22, 24],
+          "form": 0
+        },
+        {
+          "values": [22, 30, 26, 34],
+          "form": 0
+        },
+        {
+          "values": [22, 30, 23, 26],
+          "form": 0
+        },
+        {
+          "values": [23, 33, 28, 38],
+          "form": 0
+        },
+        {
+          "values": [23, 33, 24, 28],
+          "form": 0
+        },
+        {
+          "values": [24, 36, 30, 42],
+          "form": 0
+        },
+        {
+          "values": [24, 36, 25, 30],
+          "form": 0
+        },
+        {
+          "values": [25, 31, 28, 34],
+          "form": 0
+        },
+        {
+          "values": [25, 31, 26, 28],
+          "form": 0
+        },
+        {
+          "values": [26, 34, 30, 38],
+          "form": 0
+        },
+        {
+          "values": [26, 34, 27, 30],
+          "form": 0
+        },
+        {
+          "values": [27, 37, 32, 42],
+          "form": 0
+        },
+        {
+          "values": [27, 37, 28, 32],
+          "form": 0
+        },
+        {
+          "values": [28, 40, 34, 46],
+          "form": 0
+        },
+        {
+          "values": [28, 40, 29, 34],
+          "form": 0
+        }
+      ]
+    }
+  },
+  "reasoning-g5-lesson-lower-tickets-exchange": {
+    "version": "1-100bc4ef1584"
+  },
+  "reasoning-g5-lesson-matching-angle": {
+    "version": "1-02ba6378197f"
+  },
+  "reasoning-g5-lesson-middle-double-outline": {
+    "version": "1-de77b337ee98"
+  },
+  "reasoning-g5-lesson-middle-open-score": {
+    "version": "1-e54206ea8446"
+  },
+  "reasoning-g5-lesson-middle-paired-trays": {
+    "version": "1-5edc48b34baa"
+  },
+  "reasoning-g5-lesson-middle-uncover-lot": {
+    "version": "1-304f380e309a"
+  },
+  "reasoning-g5-lesson-middle-wrapped-roll": {
+    "version": "1-40e8300eeb09"
+  },
+  "reasoning-g5-lesson-priority-tickets": {
+    "version": "1-bac98ad0d596"
+  },
+  "reasoning-g5-parts-partners": {
+    "version": "1-395927e75cc7"
+  },
+  "reasoning-g6-bridge-resize": {
+    "version": "1-c8212a75c0c2"
+  },
+  "reasoning-g6-foundation-wheels": {
+    "version": "1-653024cac734"
+  },
+  "reasoning-g6-lesson-access-join-bars": {
+    "version": "1-d0781e031786"
+  },
+  "reasoning-g6-lesson-access-strip-multiple": {
+    "version": "1-8c3ca3bf13df"
+  },
+  "reasoning-g6-lesson-access-upper-row": {
+    "version": "1-7524aa6b12bf"
+  },
+  "reasoning-g6-lesson-c-blocks": {
+    "version": "1-51d284659edf"
+  },
+  "reasoning-g6-lesson-c-resize": {
+    "version": "1-320e5d6ea424"
+  },
+  "reasoning-g6-lesson-divide-whole": {
+    "version": "1-863247b1332d"
+  },
+  "reasoning-g6-lesson-lower-round-grid": {
+    "version": "1-5e63274067a5",
+    "domain": {
+      "kind": "finite",
+      "size": 16,
+      "parameters": [
+        {
+          "values": [2, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [2, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [3, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [3, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [4, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [4, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [5, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [5, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [6, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [6, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [7, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [7, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [8, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [8, 16, 20],
+          "form": 0
+        },
+        {
+          "values": [9, 4, 12],
+          "form": 0
+        },
+        {
+          "values": [9, 16, 20],
+          "form": 0
+        }
+      ]
+    }
+  },
+  "reasoning-g6-lesson-middle-axis-section": {
+    "version": "1-9338aebaf70d"
+  },
+  "reasoning-g6-lesson-middle-two-hidden-counts": {
+    "version": "1-60be8ee38bdd"
+  },
+  "reasoning-g6-painted-towers": {
+    "version": "1-48b00832ca2d"
+  },
+  "reasoning-g6-reach-ruler": {
+    "version": "1-c7bcc7b4c359"
+  },
+  "reasoning-g6-spatial-wall": {
+    "version": "1-142d60389499"
+  },
+  "reasoning-m1-bridge-brackets": {
+    "version": "1-ba563da94999"
+  },
+  "reasoning-m1-lesson-c-net": {
+    "version": "1-e6fb371c50b5"
+  },
+  "reasoning-m1-lesson-high-axial-cavity": {
+    "version": "1-b36ea931799e"
+  },
+  "reasoning-m1-statistics-rounded-share": {
+    "version": "1-bbcac7fcd15a"
+  },
+  "reasoning-m3-tower-sightlines": {
+    "version": "1-6e7378981996"
+  }
+}

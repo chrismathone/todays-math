@@ -12,6 +12,7 @@ import {
 import { LISTENING_AI_RIGHTS } from "@/contracts/englishListeningGenerate.contract";
 import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import type { ListeningBankSet } from "@/contracts/listeningPracticeBank.contract";
 import type { EnglishQuestionSetSource } from "@/lib/english/items/draft";
 import type { EnglishItemAccess } from "@/lib/english/items/search";
 import { practiceSetPglite, SET, uuid } from "./listeningPracticeFixture";
@@ -42,6 +43,7 @@ export async function englishItemPglite() {
   await pg.exec(migration("20261001120000_english_set_meta"));
   await pg.exec(`ALTER TABLE english_exam ADD COLUMN branch_id uuid`);
   await pg.exec(migration("20261222150000_english_item"));
+  await pg.exec(migration("20261222180100_english_item_bank"));
 
   return {
     ...fixture,
@@ -74,6 +76,18 @@ export async function englishItemPglite() {
         );
       });
     },
+    async putBankSet(set: ListeningBankSet) {
+      await pg.transaction(async (tx) => {
+        await tx.query(
+          `INSERT INTO english_listening_bank_set VALUES ($1,$2,$3,$4,1,NULL,now(),now())`,
+          [set.setId, set.grade, set.bank, set.kind],
+        );
+        await tx.query(
+          `INSERT INTO english_listening_bank_set_version VALUES ($1,1,$2,'{}',$3,'{}',now(),$4)`,
+          [set.setId, JSON.stringify(set), "c".repeat(64), TEACHER],
+        );
+      });
+    },
     async putListeningSet(document: ListeningDraft) {
       await pg.query(
         `INSERT INTO english_listening_set(id, owner_id, branch_id, revision, document) VALUES ($1,$2,$3,$4,$5)
@@ -84,6 +98,18 @@ export async function englishItemPglite() {
           document.branchId,
           document.revision,
           JSON.stringify(document),
+        ],
+      );
+    },
+    /** 자료를 발행한다 — 과제에는 이 발행본의 번호가 적힌다 */
+    async publish(document: ListeningDraft, publicationId: string) {
+      await pg.query(
+        `INSERT INTO english_listening_publication(id, set_id, source_revision, snapshot) VALUES ($1,$2,$3,$4)`,
+        [
+          publicationId,
+          document.id,
+          document.revision,
+          JSON.stringify({ id: publicationId, document }),
         ],
       );
     },
@@ -135,6 +161,16 @@ export function practiceSet(
       itemId: uuid(base + index + 1),
     })),
   };
+}
+
+/** 은행 묶음 하나(중2) */
+export function bankSet(
+  bank: number,
+  kind: ListeningBankSet["kind"],
+  base: number,
+): ListeningBankSet {
+  const { setId, items } = practiceSet(kind, base);
+  return { setId, grade: "middle2", bank, kind, items };
 }
 
 const said = (
@@ -294,3 +330,27 @@ export const accessOf = (
   practiceOpen: true,
   ...over,
 });
+
+/** 물은 문항에 모두 답하는 분류 모델 */
+export const classifyingModel =
+  (over: { material?: object; question?: object } = {}) =>
+  async ({ prompt }: { system: string; prompt: string }) =>
+    JSON.stringify({
+      materials: (
+        JSON.parse(prompt) as {
+          materials: { id: number; questions: { id: number }[] }[];
+        }
+      ).materials.map((material) => ({
+        id: material.id,
+        theme: "leisure",
+        topics: ["소풍 준비"],
+        keywords: ["picnic"],
+        grammar: ["modal"],
+        ...over.material,
+        questions: material.questions.map(({ id }) => ({
+          id,
+          explicitness: "explicit",
+          ...over.question,
+        })),
+      })),
+    });

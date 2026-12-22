@@ -82,6 +82,11 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
   { method: "POST", path: "homeworks/{id}/cancel" },
   { method: "GET", path: "homeworks/{id}/students/{id}/days/{date}" },
   { method: "PUT", path: "students/{id}/report-note" },
+  // 과제 틀(원장님 2026-12-22)
+  { method: "GET", path: "templates" },
+  { method: "POST", path: "templates" },
+  { method: "PUT", path: "templates/{id}" },
+  { method: "POST", path: "templates/{id}/delete" },
   { method: "GET", path: "homeworks/{id}/plan" },
   { method: "GET", path: "homeworks/{id}/check" },
   { method: "GET", path: "students/{id}/report" },
@@ -98,6 +103,10 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
       "preview/own/{id}",
       "preview/own/{id}/audio/{id}",
       "preview/own/{id}/images/**",
+      // 만든 자료의 지금 모습(발행 전이어도)
+      "preview/made/{id}",
+      "preview/made/{id}/audio/{id}",
+      "preview/made/{id}/images/**",
     ].map((path) => ({ method, path })),
   ),
   // 학습 신호 지표(listen-signals) — 학생 기간 · 학생 한 회차 · 반. 읽기만 · 🔴 교사만(학생 화면에는 없다 — 원장님 2026-12-11)
@@ -176,7 +185,7 @@ export function englishRouteAllowed(
     return (
       listeningMaterial && (read || method === "PATCH" || method === "DELETE")
     );
-  if (/^\/api\/english\/listening\/sets\/[^/]+\/publish$/.test(path))
+  if (/^\/api\/english\/listening\/sets\/[^/]+\/(publish|ready)$/.test(path))
     return listening && method === "POST";
   if (/^\/api\/english\/listening\/sets\/[^/]+\/(review|media)$/.test(path))
     return listeningMaterial && method === "POST";

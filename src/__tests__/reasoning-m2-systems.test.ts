@@ -9,6 +9,7 @@ import {
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
 import { loadReasoningChecks } from "@/lib/examStudy/adoptReasoningCore";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { loadReasoningCollections } from "@/lib/examStudy/families/reasoning/collections";
@@ -181,7 +182,10 @@ it("운영 출제와 채택에서 모든 조건을 한 번씩 쓰고 교재 단�
         difficulty: a.difficulty,
         content: q.content,
         answer: q.answer,
-        solution: serializeNativeSolution(q.solution, q.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, q.solution),
+          q.rubric!,
+        ),
         figureSvg: null,
       });
       slots.add(row.externalId);

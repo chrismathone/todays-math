@@ -76,6 +76,7 @@ describe("listening route separation", () => {
       ["POST", "/api/english/listening/assignments"],
       ["GET", "/api/english/listening/assignments/a"],
       ["POST", "/api/english/listening/sets/a/publish"],
+      ["POST", "/api/english/listening/sets/a/ready"],
       ...["targets", "cancel", "release", "broadcast", "retry"].map(
         (action) => ["POST", `/api/english/listening/assignments/a/${action}`],
       ),

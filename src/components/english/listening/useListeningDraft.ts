@@ -10,6 +10,7 @@ import {
   editListeningDraft,
   emptyListeningEdit,
   isListeningAiSource,
+  listeningReadyGap,
   needsListeningSpeech,
   tidyListeningLines,
   type ListeningEdit,
@@ -285,6 +286,32 @@ export function useListeningDraft({
       setNotice("검수 확인을 기록했습니다.");
     });
   }
+  /** 선생님이 확인을 마쳤다 — 검수 기록과 발행을 한 번에. 저장하지 않은 입력은 먼저 저장한다 */
+  function ready() {
+    if (!draft) return;
+    void run("과제에 쓸 수 있게 하는 중입니다.", async (signal) => {
+      const value = target.current;
+      const current = dirty || !value ? await persist(draft, signal) : value;
+      const gap = listeningReadyGap(current.document);
+      if (gap) {
+        adopt(current);
+        setError(gap);
+        return;
+      }
+      const detail = await listeningRequest<ListeningSetDetail>(
+        `/sets/${encodeURIComponent(current.id)}/ready`,
+        signal,
+        "POST",
+        { expectedRevision: current.revision },
+      );
+      signal.throwIfAborted();
+      adopt(detail);
+      setNotice(
+        "과제에 쓸 수 있습니다. 영어듣기 «듣기 문항»에서 담아 출제하세요.",
+      );
+      await afterSave?.(signal);
+    });
+  }
   function inspectLatest(fallbackId?: string) {
     const id = target.current?.id ?? fallbackId;
     if (!id) return;
@@ -310,6 +337,13 @@ export function useListeningDraft({
     saved.document.rightsReview !== null &&
     draft.basis === saved.document.provenance.basis &&
     JSON.stringify(draft.rights) === JSON.stringify(saved.document.rights);
+  /** 지금 내용 그대로 과제에 쓸 수 있다 — 고치면 다시 확인해야 한다 */
+  const usable =
+    saved !== null &&
+    !dirty &&
+    saved.publications.some(
+      ({ document }) => document.revision === saved.document.revision,
+    );
   return {
     draft,
     setDraft,
@@ -338,6 +372,8 @@ export function useListeningDraft({
     speaking,
     speak,
     confirmRights,
+    ready,
+    usable,
     inspectLatest,
     stop,
   };

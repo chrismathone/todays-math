@@ -9,6 +9,7 @@ import type {
   ExamStudyGeneration,
 } from "@/contracts/examStudy.contract";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { m2LowerGraphSystem } from "@/lib/examStudy/families/reasoning/m2LowerGraphSystem";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
@@ -383,7 +384,10 @@ describe("J20409 advanced-low written graph and system", () => {
         figureSvg: item.figureSvg,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
       });
     }
   }, 60_000);

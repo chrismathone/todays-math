@@ -1,11 +1,13 @@
 // @vitest-environment node
 /** 영어 문항 찾기 — 남의 문항은 줄로도 수로도 새지 않는다 · 개수는 그 칸만 푼 수 · 이어 보기는 빠지거나 겹치지 않는다. */
+import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   englishItemQuerySchema,
   type EnglishItemPage,
   type EnglishItemQuery,
 } from "@/contracts/englishItem.contract";
+import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import {
   listeningItemDrafts,
   practiceItemDrafts,
@@ -17,6 +19,10 @@ import {
   type EnglishItemAccess,
 } from "@/lib/english/items/search";
 import { syncEnglishItems } from "@/lib/english/items/store";
+import {
+  ownItemId,
+  ownItemIdSql,
+} from "@/lib/english/listening/practice/ownSets";
 import type { ScopeViewer } from "@/lib/ownerScope";
 import {
   accessOf,
@@ -89,7 +95,11 @@ describe("영어 문항 찾기", () => {
       ],
     ] as const) {
       await fixture.putListeningSet(document);
-      const draft = listeningItemDrafts({ document, updatedAt });
+      const draft = listeningItemDrafts({
+        document,
+        published: true,
+        updatedAt,
+      });
       if (!draft.ok) throw new Error(draft.reason);
       await syncEnglishItems(db, draft.set, { write: true });
     }
@@ -268,7 +278,8 @@ describe("영어 문항 찾기", () => {
     });
     expect(page.total).toBe(2);
     expect(page.facets.grades).toEqual({ 중2: 2 });
-    expect(page.facets.difficulties).toEqual({ low: 1, high: 1 });
+    // 어림한 «중»(실제 기출)도 센다
+    expect(page.facets.difficulties).toEqual({ low: 1, mid: 1, high: 1 });
     expect(page.facets.types).toEqual({
       reply: 2,
       number: 2,
@@ -314,6 +325,18 @@ describe("영어 문항 찾기", () => {
       expect((await find(teacher, query)).total).toBe(total);
     },
   );
+
+  it("난이도로 거르면 어림한 문항도 나오고, 어림인지는 출처로 안다", async () => {
+    const { items } = await find(teacher, {
+      grades: ["중2"],
+      difficulties: ["mid"],
+    });
+    expect(items.map((item) => item.ref.setId)).toEqual(
+      ORIGINAL.items.map(() => ORIGINAL.setId),
+    );
+    for (const { metadata } of items)
+      expect(metadata.provenance.difficulty).toBe("measured");
+  });
 
   it("코드로도 찾는다", async () => {
     const wanted = code[`${OWN}/1`];
@@ -369,7 +392,7 @@ describe("영어 문항 찾기", () => {
       title: "중2 2026 2회 · 실제 기출",
       family: "national:middle2:2026-2",
       origin: "national",
-      difficulty: null,
+      difficulty: "mid",
       durationMs: 90_000,
       types: ["gist", "number", "reply"],
       updatedAt: "2026-12-01T00:00:00.000Z",
@@ -450,6 +473,87 @@ describe("영어 문항 찾기", () => {
       expect(sets[0].assignments).toBe(2);
       const least = await find(teacher, { sort: "least_used", limit: 100 });
       expect(least.items.at(-1)!.ref.itemId).toBe(low.itemId);
+    });
+
+    it("발행본의 문항 번호는 SQL 로 지어도 같다", async () => {
+      for (let n = 0; n < 40; n++) {
+        const [publication, question] = [randomUUID(), randomUUID()];
+        const { rows } = await fixture.pg.query<{ id: string }>(
+          `SELECT ${ownItemIdSql("$1::uuid", "$2::text")}::text AS id`,
+          [publication, question],
+        );
+        expect(rows[0].id).toBe(ownItemId(publication, question));
+      }
+    });
+
+    it("🔴 직접 만든 듣기는 발행본 번호로 적힌 과제 · 풀이를 자료의 문항으로 세고, 다시 발행해도 이어진다", async () => {
+      const { rows } = await fixture.pg.query<{ document: ListeningDraft }>(
+        `SELECT document FROM english_listening_set WHERE id = $1`,
+        [OWN],
+      );
+      const [{ document }] = rows;
+      const question = document.groups[0].questions[0].id;
+      const [first, second] = [uuid(651), uuid(652)];
+      await fixture.publish(document, first);
+      await fixture.publish({ ...document, revision: 2 }, second);
+      const play = (id: string) => ({
+        setId: id,
+        itemId: ownItemId(id, question),
+      });
+      const assign = (n: number, at: string, ids: string[]) =>
+        fixture.pg.query(
+          `INSERT INTO english_listening_practice_homework
+             (id, owner_id, branch_id, request_id, request_digest, settings, sequence, start_date, end_date, created_at)
+           VALUES ($1,$2,$3,$1,$4,'{}',$5,'2026-12-01','2026-12-02',$6)`,
+          [
+            uuid(n),
+            TEACHER,
+            BRANCH_A,
+            "d".repeat(64),
+            JSON.stringify(ids.map(play)),
+            at,
+          ],
+        );
+      const own = async () => (await find(teacher, { setId: OWN })).items[0];
+      expect((await own()).use.assignments).toBe(0);
+      await assign(661, "2026-12-11T00:00:00Z", [first]);
+      // 한 과제에 두 발행본이 같이 들어도 그 과제는 한 번이다
+      await assign(662, "2026-12-12T00:00:00Z", [first, second]);
+      expect((await own()).use).toMatchObject({
+        assignments: 2,
+        lastUsedOn: "2026-12-12",
+      });
+      const unused = await find(teacher, { unused: true, limit: 100 });
+      expect(unused.items.map((item) => item.ref.setId)).not.toContain(OWN);
+      const { sets } = await find(teacher, { view: "sets", setId: OWN });
+      expect(sets[0].assignments).toBe(2);
+      // 앞의 네 학생은 첫 발행본, 다섯째는 둘째 발행본. 첫 학생이 다시 푼 것은 첫 답만 센다
+      const answers: [string, string, boolean][] = [
+        ...students
+          .slice(0, 4)
+          .map((id): [string, string, boolean] => [id, first, true]),
+        [students[4], second, false],
+        [students[0], second, false],
+      ];
+      for (const [at, [student, id, correct]] of answers.entries())
+        await fixture.pg.query(
+          `INSERT INTO english_listening_practice_run(id, student_id, owner_id, branch_id, set_id, item_id, state, phase,
+             first_try_correct, started_at, finished_at) VALUES ($1,$2,$3,$4,$5,$6,'{}','done',$7,$8,$8)`,
+          [
+            uuid(670 + at),
+            student,
+            TEACHER,
+            BRANCH_A,
+            id,
+            ownItemId(id, question),
+            correct,
+            `2026-12-13T0${at}:00:00Z`,
+          ],
+        );
+      expect((await own()).use).toMatchObject({
+        answered: 5,
+        correctRate: 0.8,
+      });
     });
 
     it("정답률은 다섯 명부터, 학생마다 첫 답으로, 내 학생만", async () => {

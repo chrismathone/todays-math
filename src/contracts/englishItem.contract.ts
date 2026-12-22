@@ -59,6 +59,7 @@ export const englishItemAbilitySchema = z.enum([
 export const ENGLISH_ITEM_ORIGINS = [
   "national",
   "national_variant",
+  "bank",
   "ai",
   "authored",
   "pdf",
@@ -69,6 +70,7 @@ export type EnglishItemOrigin = z.infer<typeof englishItemOriginSchema>;
 export const ENGLISH_ITEM_ORIGIN_LABELS = {
   national: "실제 기출",
   national_variant: "기출 변형",
+  bank: "은행",
   ai: "AI로 만든 문항",
   authored: "직접 쓴 문항",
   pdf: "문제지에서 가져온 문항",
@@ -346,9 +348,15 @@ export type EnglishListeningMetadata = z.infer<
   typeof englishListeningMetadataSchema
 >;
 
-/** 원본이 있는 자리. 연습 세트는 판까지, 나머지는 그 문서의 revision 을 적는다. */
+/** 원본이 있는 자리. 연습 세트 · 은행 묶음은 판까지, 나머지는 그 문서의 revision 을 적는다. */
+export const ENGLISH_ITEM_STORES = [
+  "practice_set",
+  "bank_set",
+  "listening_set",
+  "question_set",
+] as const;
 export const englishItemRefSchema = z.strictObject({
-  store: z.enum(["practice_set", "listening_set", "question_set"]),
+  store: z.enum(ENGLISH_ITEM_STORES),
   setId: z.uuid(),
   version: z.number().int().positive(),
   itemId: z.string().trim().min(1).max(100),
@@ -376,7 +384,7 @@ export const englishItemRowSchema = z.strictObject({
   number: z.number().int().min(1).max(100),
   prompt: z.string().max(2000),
   mine: z.boolean(),
-  /** 이 사람이 메타데이터를 고칠 수 있다 — 모든 지점이 같이 쓰는 연습 세트는 서비스 관리자만 */
+  /** 이 사람이 메타데이터를 고칠 수 있다 — 모든 지점이 같이 쓰는 연습 세트 · 은행은 서비스 관리자만 */
   editable: z.boolean(),
   /** 과제로 낼 수 있는가. 못 내면 까닭(«음성을 아직 만들지 않았습니다») */
   assignable: z.boolean(),
@@ -399,7 +407,7 @@ export const englishItemQuerySchema = z.strictObject({
   skill: englishItemSkillSchema,
   /** 문항마다 한 줄 · 묶음마다 한 줄 */
   view: z.enum(["items", "sets"]).default("items"),
-  origins: many(englishItemOriginSchema, 6),
+  origins: many(englishItemOriginSchema, ENGLISH_ITEM_ORIGINS.length),
   grades: many(englishGradeSchema, 6),
   difficulties: many(englishItemDifficultySchema, 3),
   types: many(englishItemTypeSchema, 30),

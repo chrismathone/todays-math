@@ -32,6 +32,8 @@ export function createListeningRuntime(
   dependencies: {
     drive?: ListeningDriveApi | null;
     storage?: ListeningStorageApi | null;
+    /** 자료를 저장했거나 지웠다 — 거래가 끝난 뒤에 부른다(되돌린 저장은 알리지 않는다) */
+    changed?: (setId: string) => void;
   } = {},
 ) {
   const transaction = <T>(
@@ -49,6 +51,18 @@ export function createListeningRuntime(
       { maxWait: 10000, timeout },
     );
   const id = (value: string) => z.uuid().parse(value);
+  const changed = (setId: string) => {
+    try {
+      dependencies.changed?.(setId);
+    } catch {
+      // 이미 저장됐다 — 알림이 실패했다고 저장을 실패로 돌려주지 않는다
+    }
+  };
+  const saved = async <T>(work: Promise<T>, idOf: (result: T) => string) => {
+    const result = await work;
+    changed(idOf(result));
+    return result;
+  };
   return {
     teacherBank: (
       actor: ListeningActor,
@@ -79,14 +93,17 @@ export function createListeningRuntime(
             : assignments.listClasses(tx, account);
       }),
     createSet: (actor: ListeningActor, input: unknown) =>
-      transaction(undefined, async (tx, now) =>
-        sets.createSet(tx, await teacher(tx, actor, "materials"), input, now),
+      saved(
+        transaction(undefined, async (tx, now) =>
+          sets.createSet(tx, await teacher(tx, actor, "materials"), input, now),
+        ),
+        (set) => set.id,
       ),
     composeSet: async (actor: ListeningActor, input: unknown) => {
       const createdFiles = new Set<string>();
       const createdStorageRefs: ListeningStorageRef[] = [];
       try {
-        return await transaction(
+        const set = await transaction(
           undefined,
           async (tx, now) => {
             const account = await teacher(tx, actor, "materials");
@@ -108,6 +125,8 @@ export function createListeningRuntime(
           },
           dependencies.drive || dependencies.storage ? 600000 : 120000,
         );
+        changed(set.id);
+        return set;
       } catch (error) {
         // SQL rollback never leaves a playable metadata identity. Remove only
         // newly created derivatives, never shared originals or existing files.
@@ -138,14 +157,17 @@ export function createListeningRuntime(
         sets.setDetail(tx, await teacher(tx, actor, "materials"), setId),
       ),
     updateSet: (actor: ListeningActor, setId: string, input: unknown) =>
-      transaction(id(setId), async (tx, now) =>
-        sets.updateSet(
-          tx,
-          await teacher(tx, actor, "materials"),
-          setId,
-          input,
-          now,
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.updateSet(
+            tx,
+            await teacher(tx, actor, "materials"),
+            setId,
+            input,
+            now,
+          ),
         ),
+        () => setId,
       ),
     /** AI 음성을 산 기록 — 합성이 끝난 바로 뒤에 남긴다(저장이 실패해도 산 것은 산 것이다). */
     recordSpeech: (actor: ListeningActor, setId: string, payload: unknown) =>
@@ -160,45 +182,64 @@ export function createListeningRuntime(
       input: unknown,
       spokenGroupId: string,
     ) =>
-      transaction(id(setId), async (tx, now) =>
-        sets.updateSet(
-          tx,
-          await teacher(tx, actor, "materials"),
-          setId,
-          input,
-          now,
-          { spokenGroupId },
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.updateSet(
+            tx,
+            await teacher(tx, actor, "materials"),
+            setId,
+            input,
+            now,
+            { spokenGroupId },
+          ),
         ),
+        () => setId,
       ),
     reviewSet: (actor: ListeningActor, setId: string, input: unknown) =>
-      transaction(id(setId), async (tx, now) =>
-        sets.reviewSet(
-          tx,
-          await teacher(tx, actor, "materials"),
-          setId,
-          input,
-          now,
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.reviewSet(
+            tx,
+            await teacher(tx, actor, "materials"),
+            setId,
+            input,
+            now,
+          ),
         ),
+        () => setId,
       ),
     publishSet: (actor: ListeningActor, setId: string, input: unknown) =>
-      transaction(id(setId), async (tx, now) =>
-        sets.publishSet(
-          tx,
-          await teacher(tx, actor),
-          setId,
-          listeningRevisionInputSchema.parse(input).expectedRevision,
-          now,
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.publishSet(
+            tx,
+            await teacher(tx, actor),
+            setId,
+            listeningRevisionInputSchema.parse(input).expectedRevision,
+            now,
+          ),
         ),
+        () => setId,
+      ),
+    readySet: (actor: ListeningActor, setId: string, input: unknown) =>
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.readySet(tx, await teacher(tx, actor), setId, input, now),
+        ),
+        () => setId,
       ),
     deleteSet: (actor: ListeningActor, setId: string, input: unknown) =>
-      transaction(id(setId), async (tx, now) =>
-        sets.deleteSet(
-          tx,
-          await teacher(tx, actor, "materials"),
-          setId,
-          listeningRevisionInputSchema.parse(input).expectedRevision,
-          now,
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.deleteSet(
+            tx,
+            await teacher(tx, actor, "materials"),
+            setId,
+            listeningRevisionInputSchema.parse(input).expectedRevision,
+            now,
+          ),
         ),
+        () => setId,
       ),
     createAssignment: (actor: ListeningActor, input: unknown) =>
       transaction(undefined, async (tx, now) =>

@@ -4865,6 +4865,41 @@ export const ITEMS: PrintCheckItem[] = [
       "네 줄 가득 한마디: 기본 장면 → 검사표 → 윤채원 → 한마디 칸에 «A4 에는 4줄까지 · 지금 4줄»이 될 때까지 쓴다(더는 칸이 받지 않는다) → «A4 인쇄».",
   },
   {
+    id: "listening-practice-exam-homework",
+    title: "듣기평가 연습 — «실전처럼» 낸 과제의 학생 A4 · 검사표",
+    changed:
+      "과제를 «실전처럼»으로 냈으면 학생 A4 리포트의 숫자 넷 가운데 받아쓰기 두 칸이 «합격선 이상» · «평균 점수»로 바뀌고, 실전 모드 칸에 그 과제의 날마다 점수(합격선 이상 · 미달)가 함께 찍힌다. " +
+      "가로 검사표는 기호 아래에 그날 점수가 붙고 합격률 칸이 «평균 점수»가 된다.",
+    look: "(제안) A4 가 한 장을 넘거나 꼬리말이 잘리면 불합격 · 실전 점수 줄이 여러 날이면 «그 앞 N번 — 띠의 점» 한 줄로 접히는가 · 가로 검사표에서 기호 아래 점수가 읽히는가, 점수 때문에 줄이 높아져 한 반이 두 장으로 갈리면 머리 줄이 다음 장에 다시 서는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/listening/practice-teacher/ReportPaper.tsx (`reportExams`)",
+      "src/components/english/listening/practice-teacher/CheckSheetTab.tsx (`CheckGrid`)",
+    ],
+    scale: "«실전처럼»으로 낸 과제를 받은 학생마다 한 장 · 반마다 검사표 한 장",
+    status: "대기",
+    needs:
+      "/dev/listening-practice-teacher?scene=exam → 검사표 → 김도현 → «A4 인쇄», 그리고 검사표의 «인쇄하기».",
+    changedOn: "2026-12-23",
+  },
+  {
+    id: "listening-practice-a4-steps",
+    title: "듣기평가 연습 학생 A4 — 받아쓰기 · 다시 듣기 없는 과제",
+    changed:
+      "선생님이 문제풀이 단계를 짠 과제에 받아쓰기나 다시 듣기 칸이 없으면, 학생 A4 리포트가 0 이나 빈 그래프 대신 «받아쓰기 없는 과제입니다.» · «다시 듣기 없는 과제입니다.»를 적고 회차표의 «다시 들음»은 — 로 둔다.",
+    look: "받아쓰기 점수 칸에 빈 점선 그래프가 남아 있으면 불합격 · «다시 들음» 열에 0 이 찍히면 불합격 · 옆 «실전 모드» 칸과 윗선이 어긋나거나 한 장을 넘으면 불합격.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/listening/practice-teacher/ReportPaper.tsx (`reportMissing`)",
+      "src/__tests__/components/listeningPracticeStepsReports.test.tsx",
+    ],
+    scale: "듣기 과제 가운데 단계에 받아쓰기나 다시 듣기를 넣지 않은 것만",
+    needs:
+      "«과제 틀»에서 받아쓰기 없는 틀(예: 정답 · 해설만)로 과제를 내고, 학생이 며칠 푼 뒤 검사표 → 학생 이름 → «A4 인쇄».",
+    status: "대기",
+    changedOn: "2026-12-22",
+  },
+  {
     id: "listening-practice-class-a4",
     changedOn: "2026-12-11",
     title: "듣기평가 연습 — 반 전체 A4(한 학생에 한 장)",

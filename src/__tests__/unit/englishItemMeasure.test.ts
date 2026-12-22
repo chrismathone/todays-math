@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** 영어 글의 수치와 문항 초안 — 값은 글을 손으로 세어 적었다. */
 import { describe, expect, it } from "vitest";
+import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import {
   listeningItemDrafts,
@@ -146,9 +147,59 @@ describe("연습 세트 문항", () => {
         generation: null,
         source: { year: 2026, round: 2 },
       });
-      expect(difficulty).toBeNull();
+      expect(difficulty).toBe("mid");
       expect(origin).toBe("national");
     }
+  });
+
+  it("어림한 난이도와 정한 난이도를 출처로 가른다", () => {
+    const from = (set: ReturnType<typeof drafts>) => {
+      const [{ difficulty, metadata }] = set.items;
+      return [difficulty, metadata.provenance.difficulty];
+    };
+    expect(from(drafts(practiceSet("original", 100)))).toEqual([
+      "mid",
+      "measured",
+    ]);
+    expect(from(drafts(practiceSet("mid", 200)))).toEqual(["mid", "source"]);
+
+    // 직접 쓴 듣기 — 정한 값이 없으면 대본의 길이로, 정했으면 정한 값 그대로
+    const own = (edit: (document: ListeningDraft) => void) => {
+      const document = listeningDocument({ id: uuid(1) });
+      edit(document);
+      const read = listeningItemDrafts({
+        document,
+        published: true,
+        updatedAt: "2026-12-22T00:00:00.000Z",
+      });
+      if (!read.ok) throw new Error(read.reason);
+      return from(read.set);
+    };
+    expect(
+      own(({ groups: [group] }) => delete group.transcript.speechPace),
+    ).toEqual(["low", "measured"]);
+    expect(
+      own(({ groups: [group] }) => {
+        delete group.transcript.speechPace;
+        for (const line of group.transcript.lines!)
+          if (line.speaker !== "N") line.text = `${line.text} `.repeat(8);
+      }),
+    ).toEqual(["high", "measured"]);
+    expect(own(() => undefined)).toEqual(["high", "generated"]);
+    // 대본 하나를 두 문항이 같이 쓰면 비워 둔다
+    expect(
+      own(({ groups: [group] }) => {
+        delete group.transcript.speechPace;
+        const [question] = group.questions;
+        group.questions.push({ ...question, id: uuid(9) });
+      }),
+    ).toEqual([null, undefined]);
+
+    // 지문형은 견줄 문항이 없어 비워 둔다
+    const [reading] = questionItemDrafts(
+      questionSet({ id: uuid(3), meta: null }),
+    ).items;
+    expect(reading.difficulty).toBeNull();
   });
 
   it("안내(N)는 대본이 아니다 · 시각이 바뀌어도 글의 지문은 그대로다", () => {
@@ -208,7 +259,11 @@ describe("연습 세트 문항", () => {
 
 describe("듣기 자료 문항", () => {
   const only = (document: ReturnType<typeof listeningDocument>) => {
-    const result = listeningItemDrafts({ document, updatedAt: AT });
+    const result = listeningItemDrafts({
+      document,
+      published: true,
+      updatedAt: AT,
+    });
     if (!result.ok) throw new Error(result.reason);
     return result.set;
   };
@@ -237,7 +292,10 @@ describe("듣기 자료 문항", () => {
 
   it("🔴 대본과 정답 글은 싣지 않는다", () => {
     const document = listeningDocument({ id: uuid(1) });
-    const json = JSON.stringify(only(document));
+    // 분류가 읽는 글(`text`)은 표에 가지 않는다 — 적힌 줄은 `englishItemStore.test.ts` 가 본다
+    const json = JSON.stringify(only(document), (key, value) =>
+      key === "text" ? undefined : value,
+    );
     for (const { text } of document.groups[0].transcript.lines!)
       if (/^[A-Z]/.test(text)) expect(json).not.toContain(text);
     expect(json).not.toContain("주스를 사 오겠다고");
@@ -254,16 +312,6 @@ describe("듣기 자료 문항", () => {
       "고친 대본",
       (d) => (d.groups[0].transcript.linesStale = true),
       "대본을 고친 뒤 음성을 다시 만들지 않았습니다.",
-    ],
-    [
-      "문장 없는 직접 녹음",
-      (d) => delete d.groups[0].transcript.lines,
-      "문장마다 시각이 없어 다시 듣기와 받아쓰기를 할 수 없습니다.",
-    ],
-    [
-      "시각 하나 빠짐",
-      (d) => (d.groups[0].transcript.lines![2].time = null),
-      "문장마다 시각이 없어 다시 듣기와 받아쓰기를 할 수 없습니다.",
     ],
     [
       "정답 없음",
@@ -288,6 +336,28 @@ describe("듣기 자료 문항", () => {
     });
   });
 
+  it("발행하지 않은 판은 못 내고, 문장 시각이 없어도 발행했으면 낸다", () => {
+    const document = listeningDocument({ id: uuid(1) });
+    const row = (published: boolean) => {
+      const result = listeningItemDrafts({
+        document,
+        published,
+        updatedAt: AT,
+      });
+      return result.ok && result.set.items[0];
+    };
+    expect(row(false)).toMatchObject({
+      assignable: false,
+      blockedReason: expect.stringContaining("확인 끝 · 과제에 쓰기"),
+    });
+    delete document.groups[0].transcript.lines;
+    expect(row(true)).toMatchObject({
+      assignable: true,
+      blockedReason: null,
+      metadata: { audio: { sentenceTimed: false } },
+    });
+  });
+
   it("문장으로 나누지 않은 대본은 줄 머리의 이름표로 읽는다", () => {
     const document = listeningDocument({ id: uuid(1) });
     delete document.groups[0].transcript.lines;
@@ -305,12 +375,42 @@ describe("듣기 자료 문항", () => {
     });
   });
 
+  it.each([
+    ["중2", "중2"],
+    [" 고3 ", "고3"],
+    ["중학교 1학년 · A2", "중1"],
+    ["고등학교 2학년", "고2"],
+    ["중학교 2~3학년 · B1", null],
+    ["고등학교 1 - 2학년", null],
+    ["중1·2", null],
+    ["중12", null],
+    ["초등학교 6학년", null],
+    ["B1", null],
+  ])("손으로 적은 학년 «%s» → %s", (level, grade) => {
+    const document = listeningDocument({ id: uuid(1) });
+    document.level = level;
+    document.groups[0].questions[0].metadata!.level = level;
+    delete document.groups[0].transcript.speechPace;
+    const result = listeningItemDrafts({
+      document,
+      published: true,
+      updatedAt: "2026-12-22T00:00:00.000Z",
+    });
+    expect(result).toMatchObject(
+      grade
+        ? { ok: true, set: { grade } }
+        : { ok: false, reason: "학년을 하나로 읽을 수 없습니다." },
+    );
+  });
+
   it("학년을 모르면 줄을 만들지 않고 까닭을 돌려준다", () => {
     const document = listeningDocument({ id: uuid(1) });
     document.level = null;
     document.groups[0].transcript.speechPace = undefined;
     document.groups[0].questions[0].metadata!.level = null;
-    expect(listeningItemDrafts({ document, updatedAt: AT })).toEqual({
+    expect(
+      listeningItemDrafts({ document, published: true, updatedAt: AT }),
+    ).toEqual({
       ok: false,
       reason: "학년이 적혀 있지 않습니다.",
     });
@@ -372,7 +472,7 @@ describe("지문 세트 문항", () => {
         open: { answerWords: 1, conditions: 0, wordsGiven: false },
       },
     });
-    expect(JSON.stringify(item)).not.toContain('"carry"');
+    expect(JSON.stringify({ ...item, text: null })).not.toContain('"carry"');
   });
 
   it("서술형의 조건과 주어진 낱말", () => {

@@ -6,7 +6,7 @@
  *    누가 볼 수 있는지는 `src/lib/english/listening/practice/ownSets.ts` 가 판정한다.
  *  - 문항마다 음원이 다를 수 있다(묶음마다 음원 하나).
  *  - 🔴 `sentences` 가 비어 있을 수 있다 — 문장 시각이 없는 직접 녹음이다. 시각을 지어내지 않는다. 문장 다시 듣기와 받아쓰기는
- *    없고 «전체 다시 듣기 + 답 고르기»만 된다.
+ *    없고 «전체 다시 듣기 + 답 고르기»만 된다(`src/lib/english/listening/practice/wholeListen.ts`). 대본 글은 `script` 에 있다.
  *  - 해석을 비운 문장은 `ko` 가 빈 글이다.
  * `setId` 는 발행 번호다 — 발행본은 고쳐지지 않으므로 판은 늘 1 이다. 자료를 고쳐 다시 발행하면 다른 세트다.
  */
@@ -19,6 +19,15 @@ import {
   listeningPracticeImageRefSchema,
   listeningPracticeSentenceSchema,
 } from "./listeningPractice.contract";
+
+export const ownListeningScriptLineSchema = z.strictObject({
+  speaker: z.string().max(20),
+  en: z.string().min(1),
+  ko: z.string(),
+});
+export type OwnListeningScriptLine = z.infer<
+  typeof ownListeningScriptLineSchema
+>;
 
 export const ownListeningItemSchema = z
   .strictObject({
@@ -46,8 +55,11 @@ export const ownListeningItemSchema = z
         }),
       )
       .max(200),
+    /** `sentences` 가 빈 문항의 대본 — 시각이 없는 글이다. 말하는 이를 모르는 줄은 `speaker` 가 빈 글이다 */
+    script: z.array(ownListeningScriptLineSchema).optional(),
   })
   .superRefine(checkListeningPracticeItem);
+export type OwnListeningItem = z.infer<typeof ownListeningItemSchema>;
 
 export const ownListeningSetSchema = z.strictObject({
   setId: z.uuid(),
@@ -58,6 +70,25 @@ export const ownListeningSetSchema = z.strictObject({
   items: z.array(ownListeningItemSchema).min(1).max(900),
 });
 export type OwnListeningSet = z.infer<typeof ownListeningSetSchema>;
+
+/**
+ * 만든 자료를 만든 사람에게 보이는 꼴 — 발행 전의 초안이라 음원 · 보기 글 · 정답이 아직 없을 수 있다. 문항 번호(`itemId`)는 자료의 것
+ * 그대로다(`english_item` 의 줄과 같다). 🔴 교사의 «듣기 문항» 화면만 읽는다 — 과제는 발행본(`OwnListeningSet`)으로만 나간다.
+ */
+export interface MadeListeningItem extends Omit<
+  OwnListeningItem,
+  "answer" | "audio"
+> {
+  answer: number | null;
+  audio: OwnListeningItem["audio"] | null;
+}
+export interface MadeListeningSet extends Omit<
+  OwnListeningSet,
+  "origin" | "items"
+> {
+  origin: "made";
+  items: MadeListeningItem[];
+}
 
 /** 과제로 고를 목록의 한 줄 — 자료마다 가장 새 발행본 하나 */
 export const ownListeningSetSummarySchema = ownListeningSetSchema
