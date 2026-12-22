@@ -10,6 +10,7 @@
  * · 종료 코드 3 = 구독 사용 한도(다른 요금제나 API 로 바꾸지 않는다).
  */
 import path from "node:path";
+import { z } from "zod";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import {
   assembleSource,
@@ -80,6 +81,21 @@ export interface SolverItem {
 }
 
 /** 풀이 → 쓰는 이에게 돌려줄 문제. 비면 통과. */
+const solvedSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      answer: z.number().int().min(0).max(5),
+      reason: z.string(),
+      alsoRight: z.string(),
+      noListening: z.string(),
+      awkward: z.string(),
+      translation: z.string(),
+      level: z.string(),
+    }),
+  ),
+});
+
 export function solverFlags(solved: SolverItem, answer: number): string[] {
   const flags: string[] = [];
   if (solved.answer !== answer)
@@ -100,7 +116,7 @@ export function solverFlags(solved: SolverItem, answer: number): string[] {
 /** 풀이 뒤의 자리 옮김 — 순수(시험이 지킨다). */
 export function afterSolve(
   record: BankRecord,
-  solved: SolverItem,
+  solved: SolverItem & { by?: "codex" | "claude" },
   at: string,
 ): BankRecord {
   const flags = solverFlags(solved, record.slot.answer);
@@ -112,6 +128,7 @@ export function afterSolve(
       right: solved.answer === record.slot.answer,
       reason: solved.reason,
       flags,
+      by: solved.by ?? "codex",
     },
   ];
   return flags.length
@@ -246,13 +263,12 @@ class GradeRun {
 
   private async solve(batch: BankRecord[]): Promise<BankRecord[]> {
     const solved = await patiently(batch[0].slot.id, async () => {
-      const value = JSON.parse(
-        await this.pool.codex(
-          solverPrompt(batch.map((r) => r.draft!)),
-          SOLVER_SCHEMA,
-        ),
-      ) as { items: SolverItem[] };
-      const byId = new Map(value.items.map((i) => [i.id, i]));
+      const { text, by } = await this.pool.judge(
+        solverPrompt(batch.map((r) => r.draft!)),
+        SOLVER_SCHEMA,
+      );
+      const { items } = solvedSchema.parse(JSON.parse(text));
+      const byId = new Map(items.map((i) => [i.id, { ...i, by }]));
       const missing = batch.filter((r) => !byId.has(r.slot.id));
       if (missing.length)
         throw new Error(`풀이에 빠진 칸 ${missing.map((r) => r.slot.id)}`);
@@ -368,6 +384,13 @@ class GradeRun {
       rewritten: records.filter((r) => r.rounds.length > 1).length,
       replaced: records.filter((r) => r.replaced).length,
       stuck: stuck.map((r) => r.slot.id),
+      // 마지막 풀이를 한 쪽 — 쓴 모델과 같은 쪽(claude)이 푼 문항은 나중에 표본을 Codex 로 다시 푼다.
+      solvedBy: {
+        codex: records.filter(
+          (r) => (r.rounds.at(-1)?.by ?? "codex") === "codex",
+        ).length,
+        claude: records.filter((r) => r.rounds.at(-1)?.by === "claude").length,
+      },
     };
     mkdirSync(BANK_SHARED_DIR, { recursive: true });
     appendFileSync(

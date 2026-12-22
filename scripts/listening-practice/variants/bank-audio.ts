@@ -157,10 +157,12 @@ export async function buyRetakes(
   });
   if (!options.yes) return false;
   const key = readKeyFromFile(openAiEnvFile(ref), openAiKeyName(ref));
+  for (const r of next)
+    await speechPcm(r.request, r.cacheDir ?? cache, key, r.take);
+  // 산 뒤에 읽고 바로 적는다 — 묶음 여럿을 같이 돌릴 때 서로의 기록을 덮지 않게.
   const retakes: Record<string, RetakeEntry> = loadRetakes(ref, level);
   const narrator = loadNarratorTakes();
   for (const r of next) {
-    await speechPcm(r.request, r.cacheDir ?? cache, key, r.take);
     if (r.cacheDir) narrator[r.requestKey] = r.take;
     else retakes[r.clip.clipId] = { take: r.take, request: r.requestKey };
   }

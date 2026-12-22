@@ -8,10 +8,12 @@
  * 칸의 유형 · 기능 · 소재 · 정답 자리는 `lib/bankPlan.ts` 가 정한다. 유형 하나를 세 묶음씩 여섯 학년에 걸쳐 차례로 채우며, 같은 유형에서
  * 이미 쓴 문제(다른 학년 것도)를 모두 보여 준다. 닮은 상황은 두 번까지 다시 받는다. 끊겨도 빈칸부터 이어서 한다. 값은 들지 않는다.
  */
+import path from "node:path";
 import { z } from "zod";
 import {
   BANK_TYPES,
   GROUP,
+  GROUPS,
   nearScenarios,
   type BankScenario,
   type BankSlot,
@@ -24,6 +26,7 @@ import {
   newAsset,
   saveAssets,
   savePlan,
+  writeJson,
 } from "./lib/bankStore";
 import {
   ASSET_SYSTEM,
@@ -33,11 +36,12 @@ import {
   assetSortOf,
   assignAssets,
   pictureCount,
+  pictureId,
   type Asset,
 } from "./lib/bankAssets";
-import { STYLE_WORDS, WEATHER_PICTURES } from "./lib/bankItem";
+import { STYLE_WORDS, WEATHER_IDS, WEATHER_PICTURES } from "./lib/bankItem";
 import { CliPool, UsageLimitError, jsonFrom } from "./lib/cliPool";
-import { GRADES, argValue, type GradeKo } from "./lib/paths";
+import { BANK_SHARED_DIR, GRADES, argValue, type GradeKo } from "./lib/paths";
 
 export function gradesFromArgs(argv = process.argv): GradeKo[] {
   const grades = (argValue("--grades", argv) ?? "")
@@ -205,6 +209,49 @@ async function planAssets(pool: CliPool, plans: Plans) {
   console.log(pool.summary());
 }
 
+/** 그릴 그림 목록 — 세 묶음씩 처음 쓰이는 차례로 `_shared/pictures-{n}.json`. 앞 목록에 든 그림은 다시 적지 않는다. */
+function listPictures(plans: Plans) {
+  const { assets, use } = loadAssets();
+  const byId = new Map(assets.map((a) => [a.id, a]));
+  const slots = [...plans.values()].flatMap((p) => p.slots);
+  const listed = new Set<string>();
+  for (let group = 1; group <= GROUPS; group++) {
+    const own = slots.filter((s) => Math.ceil(s.bundle / GROUP) === group);
+    const users = new Map<string, string[]>();
+    for (const s of own)
+      if (use[s.id])
+        users.set(use[s.id], [...(users.get(use[s.id]) ?? []), s.id]);
+    const pictures = [...users].flatMap(([id, usedBy]) => {
+      const asset = byId.get(id)!;
+      return asset.pictures.map((p, i) => ({
+        file: `${pictureId(asset, i)}.png`,
+        set: asset.kind === "set" ? asset.id : null,
+        shape: asset.kind === "set" ? "보기(정사각형)" : "장면(8:5)",
+        alt: p.alt,
+        draw: p.draw,
+        usedBy,
+      }));
+    });
+    if (group === 1)
+      for (const [name, p] of Object.entries(WEATHER_PICTURES))
+        pictures.push({
+          file: `weather-${WEATHER_IDS[name]}.png`,
+          set: "weather",
+          shape: "보기(정사각형)",
+          alt: p.alt,
+          draw: p.draw,
+          usedBy: [],
+        });
+    const fresh = pictures.filter((p) => !listed.has(p.file));
+    for (const p of fresh) listed.add(p.file);
+    const file = path.join(BANK_SHARED_DIR, `pictures-${group}.json`);
+    writeJson(file, fresh);
+    console.log(
+      `${file} · 그림 ${fresh.length}(장면 ${fresh.filter((p) => !p.set).length} · 보기 ${fresh.filter((p) => p.set).length})`,
+    );
+  }
+}
+
 const CHUNK = 30;
 
 async function main() {
@@ -222,6 +269,7 @@ async function main() {
   const pool = new CliPool(Number(argValue("--jobs") ?? 6));
   const plans = loadPlans();
   if (process.argv.includes("--assets")) return planAssets(pool, plans);
+  if (process.argv.includes("--pictures")) return listPictures(plans);
   const groups = (argValue("--groups") ?? "1,2,3,4,5").split(",").map(Number);
   const only = argValue("--types")?.split(",");
   // 유형 하나를 세 묶음씩 · 여섯 학년에 걸쳐 차례로 — 앞 줄을 모두 보고 짠다. 유형끼리는 같이 돈다.

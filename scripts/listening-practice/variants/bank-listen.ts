@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/listening-practice/variants/bank-listen.ts --grade 중2 --bank 1 --levels mid
  */
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { wavBytes } from "./lib/chime";
 import { dictationBlocks, type DictationBlock } from "./lib/dictation";
 import {
@@ -43,10 +44,10 @@ function dictateTool(): string {
 }
 
 /** 영어 조각을 받아써 대본과 어긋난 것만 돌려준다. `pcmOf` 는 깎은 소리. */
-export function dictateClips(
+export async function dictateClips(
   requests: SpeechEntry[],
   pcmOf: (clipId: string) => Int16Array,
-): { clipId: string; blocks: DictationBlock[] }[] {
+): Promise<{ clipId: string; blocks: DictationBlock[] }[]> {
   const dir = mkdtempSync(path.join(tmpdir(), "bank-listen-"));
   try {
     const texts = new Map<string, { id: string; text: string }>();
@@ -57,11 +58,12 @@ export function dictateClips(
       texts.set(file, { id: r.clip.clipId, text: r.request.input });
     }
     if (!texts.size) return [];
-    const heard = execFileSync(dictateTool(), [...texts.keys()], {
-      encoding: "utf8",
-      maxBuffer: 1 << 26,
-      stdio: ["ignore", "pipe", "inherit"],
-    })
+    const { stdout } = await promisify(execFile)(
+      dictateTool(),
+      [...texts.keys()],
+      { encoding: "utf8", maxBuffer: 1 << 26 },
+    );
+    const heard = stdout
       .trim()
       .split("\n")
       .map((l) => JSON.parse(l) as { file: string; text?: string });
@@ -87,7 +89,7 @@ async function main() {
     const { steps, requests } = speechRequests(ref, level);
     // 열쇠 없이 받아 둔 것만 읽는다 — 여기서 사지 않는다.
     const placed = await placeCachedClips(steps, requests, clipCacheDir(ref));
-    const found = dictateClips(
+    const found = await dictateClips(
       requests.filter((r) => placed.pcmById.has(r.clip.clipId)),
       (id) => placed.pcmById.get(id)!,
     );

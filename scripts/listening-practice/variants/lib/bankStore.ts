@@ -77,6 +77,8 @@ export interface SolveRound {
   reason: string;
   /** 표시가 선 까닭 — 비면 통과. */
   flags: string[];
+  /** 누가 풀었나 — 없으면 codex(이 칸이 생기기 전). */
+  by?: "codex" | "claude";
 }
 export interface BankRecord {
   slot: BankSlot;

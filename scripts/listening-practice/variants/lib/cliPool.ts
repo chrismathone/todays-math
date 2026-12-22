@@ -45,7 +45,8 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
 export class CliPool {
   private active = 0;
   private waiting: (() => void)[] = [];
-  private stopped: Error | null = null;
+  /** 한도에 닿은 쪽 — 하나가 닿아도 다른 쪽은 계속 쓴다. */
+  private readonly stopped = new Map<string, UsageLimitError>();
   readonly calls: {
     kind: string;
     seconds: number;
@@ -71,7 +72,8 @@ export class CliPool {
     const cwd = mkdtempSync(path.join(tmpdir(), "listening-bank-"));
     try {
       for (;;) {
-        if (this.stopped) throw this.stopped;
+        const stopped = this.stopped.get(kind);
+        if (stopped) throw stopped;
         const free = await freeMemory();
         if (free === null || free >= MIN_FREE_MEMORY_PERCENT) break;
         console.log(`  메모리 여유 ${free}% — 기다립니다.`);
@@ -123,10 +125,13 @@ export class CliPool {
   }
 
   private stop(kind: string, text: string): never {
-    this.stopped ??= new UsageLimitError(
-      `${kind} 사용 한도에 닿았습니다: ${text.replace(/\s+/g, " ").slice(0, 300)}`,
-    );
-    throw this.stopped;
+    const error =
+      this.stopped.get(kind) ??
+      new UsageLimitError(
+        `${kind} 사용 한도에 닿았습니다: ${text.replace(/\s+/g, " ").slice(0, 300)}`,
+      );
+    this.stopped.set(kind, error);
+    throw error;
   }
 
   /** 글을 쓰는 쪽 — 도구 · 설정 · 기억 없이. */
@@ -200,6 +205,30 @@ export class CliPool {
     };
     return `부른 수: ${one("claude")} / ${one("codex")}`;
   }
+
+  /**
+   * 판정(정답 없는 풀이 · 겹침 찾기) — Codex 로 하고, 한도에 닿으면 멈추지 않고 Claude 의 새 호출로 이어 간다
+   * (2026-12-22 원장님 «문제는 클로드로»). 원고를 쓴 대화와는 따로이고 넘기는 글은 `prompt` 뿐이다. 어느 쪽이 했는지 돌려준다.
+   */
+  async judge(
+    prompt: string,
+    schema: object,
+  ): Promise<{ text: string; by: "codex" | "claude" }> {
+    try {
+      return { text: await this.codex(prompt, schema), by: "codex" };
+    } catch (error) {
+      if (!(error instanceof UsageLimitError)) throw error;
+      if (!this.told)
+        console.log(`${error.message}\n  판정을 Claude 로 이어 갑니다.`);
+      this.told = true;
+    }
+    const text = await this.claude(
+      "당신은 시험 문항을 검토하는 사람입니다. 글만 읽고 판단하고, 요청받은 꼴의 JSON 하나만 답합니다.",
+      `${prompt}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(schema)}`,
+    );
+    return { text: JSON.stringify(jsonFrom(text)), by: "claude" };
+  }
+  private told = false;
 
   /** 푸는 쪽 — 다른 회사 모델. 답의 꼴을 강제한다. */
   async codex(

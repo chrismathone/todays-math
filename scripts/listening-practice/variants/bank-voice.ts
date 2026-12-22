@@ -2,14 +2,14 @@
  * 은행 음성을 묶음째로 만든다 — 원고 확인 → 합성 → 길이 · 받아쓰기 검사 → 걸린 조각 다시 녹음(한 조각에 두 번까지) → 다시 잇기.
  * 값이 든다(은행 전용 열쇠 · 상한은 `_shared/budget.json`).
  *
- *   npx tsx scripts/listening-practice/variants/bank-voice.ts --grades 중1,중2 --bundles 1,2,3 [--levels mid] [--yes]
+ *   npx tsx scripts/listening-practice/variants/bank-voice.ts --grades 중1,중2 --bundles 1,2,3 [--levels mid] [--jobs 3] [--yes]
  *
  * · 스무 문항이 모두 풀이를 지났고 지금의 글로 다시 잰 기계 검사(겹침 포함)에도 걸리지 않는 묶음만 산다. 나머지는 건너뛴다고 적는다.
  * · 원고 파일은 여기서 상태 파일로부터 새로 짓는다 — 배정을 바꾸기 전의 `source.json` 을 쓰지 않게.
  * · 마친 묶음은 `_shared/voice.jsonl` 에 한 줄(든 값 · 시간 · 걸린 조각). 원고와 음성이 그대로면 다시 하지 않는다.
  * · 한도 오류(429)나 예산 문에 걸리면 되풀이하지 않고 그 자리에서 끝난다.
  */
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import {
   appendFileSync,
   existsSync,
@@ -19,6 +19,7 @@ import {
   renameSync,
 } from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
 import { buyRetakes, soundRows } from "./bank-audio";
 import { blockText, dictateClips } from "./bank-listen";
 import { gradesFromArgs } from "./bank-plan";
@@ -27,7 +28,9 @@ import { gradeSlots } from "./lib/bankPlan";
 import { loadIndexes, loadRecord, readJson, writeJson } from "./lib/bankStore";
 import { allBankCosts, bankCost } from "./lib/cost";
 import { sourceFileSha256 } from "./lib/source";
-import { hasSpeech, speechCachePath } from "./lib/openai";
+import { hasSpeech, mapLimit, speechCachePath } from "./lib/openai";
+import { SAMPLE_RATE } from "./lib/timeline";
+import { estimateTtsUsd } from "./lib/voices";
 import {
   BANK_BUNDLES,
   BANK_SHARED_DIR,
@@ -95,8 +98,14 @@ function bringClips(ref: BankRef, level: VariantLevel) {
     writeJson(path.join(levelDir(ref, level), "retakes.json"), retakes);
 }
 
+const clipUsd = ({ request }: SpeechEntry, pcm?: Int16Array) =>
+  estimateTtsUsd(
+    (pcm?.length ?? 0) / SAMPLE_RATE,
+    request.input.length + (request.instructions?.length ?? 0),
+  );
+
 const synthesize = (ref: BankRef, level: VariantLevel) =>
-  execFileSync(
+  promisify(execFile)(
     process.execPath,
     [
       ...process.execArgv,
@@ -109,21 +118,25 @@ const synthesize = (ref: BankRef, level: VariantLevel) =>
       level,
       "--yes",
     ],
-    { stdio: ["ignore", "ignore", "inherit"] },
+    { maxBuffer: 1 << 26 },
   );
 
 async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
   const started = Date.now();
-  const before = allBankCosts();
   bringClips(ref, level);
-  synthesize(ref, level);
+  await synthesize(ref, level);
   const flagged = new Map<string, VoiceLine["flagged"][number]>();
   let clips = 0;
+  let usd = 0;
   let look: Set<string> | null = null;
   for (let round = 0; ; round++) {
     const { steps, requests } = speechRequests(ref, level);
     clips = requests.length;
     const placed = await placeCachedClips(steps, requests, clipCacheDir(ref));
+    // 이 묶음의 글과 소리로 잰 값(공용 안내 목소리는 처음 산 묶음에만 들지만 여기서는 빼고 따로 센다).
+    usd += requests
+      .filter((r) => !r.cacheDir && (!look || look.has(r.clip.clipId)))
+      .reduce((n, r) => n + clipUsd(r, placed.pcmById.get(r.clip.clipId)), 0);
     if (placed.missing.length)
       throw new Error(`없는 조각: ${placed.missing.join(", ")}`);
     const pcmOf = (id: string) => placed.pcmById.get(id)!;
@@ -132,7 +145,7 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
     for (const row of soundRows(requests, pcmOf))
       if (row.defects.length && (!look || look.has(row.clip.clipId)))
         why.set(row.clip.clipId, row.defects);
-    for (const { clipId, blocks } of dictateClips(
+    for (const { clipId, blocks } of await dictateClips(
       requests.filter(again),
       pcmOf,
     ))
@@ -149,13 +162,13 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
     for (const r of wanted) flagged.get(r.clip.clipId)!.retakes++;
     look = new Set(why.keys());
   }
-  if (look) synthesize(ref, level);
+  if (look) await synthesize(ref, level);
   return {
     at: new Date().toISOString(),
     set: `${ref.grade} ${ref.bank} ${level}`,
     source: sourceFileSha256(path.join(levelDir(ref, level), "source.json")),
     seconds: Math.round((Date.now() - started) / 1000),
-    usd: Number((allBankCosts() - before).toFixed(4)),
+    usd: Number(usd.toFixed(4)),
     clips,
     flagged: [...flagged.values()],
   };
@@ -171,6 +184,7 @@ async function main() {
       .map((l) => JSON.parse(l) as VoiceLine)
       .map((l) => [l.set, l.source] as const),
   );
+  const jobs: { ref: BankRef; level: VariantLevel; label: string }[] = [];
   const indexes = loadIndexes();
   const slotsOf = new Map<GradeKo, ReturnType<typeof gradeSlots>>(
     gradesFromArgs().map((g) => [g, gradeSlots(g)]),
@@ -207,12 +221,18 @@ async function main() {
         const file = path.join(levelDir(ref, level), "source.json");
         writeJson(file, assembleSource(items));
         if (done.get(label) === sourceFileSha256(file)) continue;
-        const line = await voiceSet(ref, level);
-        appendFileSync(LOG, `${JSON.stringify(line)}\n`);
-        console.log(
-          `[${label}] $${line.usd.toFixed(3)} · ${line.seconds}초 · 조각 ${line.clips} · 걸린 것 ${line.flagged.length} · 두 번 뒤에도 남은 것 ${line.flagged.filter((f) => f.left.length).length}`,
-        );
+        jobs.push({ ref, level, label });
       }
+  // 첫 묶음은 혼자 — 모두가 같이 쓰는 안내 목소리를 두 번 사지 않게.
+  const run = async ({ ref, level, label }: (typeof jobs)[number]) => {
+    const line = await voiceSet(ref, level);
+    appendFileSync(LOG, `${JSON.stringify(line)}\n`);
+    console.log(
+      `[${label}] $${line.usd.toFixed(3)} · ${line.seconds}초 · 조각 ${line.clips} · 걸린 것 ${line.flagged.length} · 두 번 뒤에도 남은 것 ${line.flagged.filter((f) => f.left.length).length}`,
+    );
+  };
+  for (const job of jobs.splice(0, 1)) await run(job);
+  await mapLimit(jobs, Number(argValue("--jobs") ?? 3), run);
   console.log(`은행에 든 값(어림) $${allBankCosts().toFixed(3)}`);
 }
 

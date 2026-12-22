@@ -155,13 +155,15 @@ async function dedupeType(
       parts.map(async (part) => {
         const own = new Set(part.map((s) => s.id));
         const answer = JSON.parse(
-          await pool.codex(
-            dedupePrompt(part.map(line), [
-              ...rows.filter((s) => !own.has(s.id)).map(line),
-              ...variants,
-            ]),
-            DEDUPE_SCHEMA,
-          ),
+          (
+            await pool.judge(
+              dedupePrompt(part.map(line), [
+                ...rows.filter((s) => !own.has(s.id)).map(line),
+                ...variants,
+              ]),
+              DEDUPE_SCHEMA,
+            )
+          ).text,
         ) as { pairs: Pair[] };
         found.push(...answer.pairs);
       }),
