@@ -17,20 +17,22 @@ import {
   plus,
   poly,
   power,
-  product,
   put,
   range,
   rat,
   res,
+  root,
   scale,
   show,
   solve,
   times,
   total,
+  zeros,
 } from "../check";
 import { P, frac, lin, num, p, sgn, wrap } from "../mp";
 import { spec, type HighLessonSpecs } from "../spec";
 import { list, sign, split, tail } from "./kit";
+import { C, L, V, X, adds, cf, chain, mult, run, value } from "./linear";
 
 const EXPAND = "m2-01-08-c1";
 const VALUE = "m2-01-08-c3";
@@ -41,37 +43,6 @@ const ZERO = "m3-03-01-c4";
 const QUADRATIC = "m3-03-01-c5";
 const DIVISORS = "m1-01-02-c5";
 const INEQUALITY = "m2-02-02-c3";
-
-const X = P.v("x");
-const V = (letter: string) => P.v(letter);
-const C = (...cs: number[]) => P.coef(cs);
-const value = (f: P, v: number) => f.put("x", v).n;
-/** 근이 r인 일차식 */
-const L = (r: number) => X.minus(r).tex;
-/** 여러 일차식의 곱. `x`는 맨 앞에 쓴다. */
-const chain = (rs: readonly number[]) =>
-  [...rs]
-    .sort((a, b) => Number(b === 0) - Number(a === 0))
-    .map((r) => lin(r))
-    .join("");
-const mult = (vs: readonly number[]) => vs.reduce((a, b) => a * b, 1);
-/** 괄호 앞의 계수 */
-const cf = (k: number) => (k === 1 ? "" : k === -1 ? "-" : `${k}`);
-/** 0이 아닌 수를 이어 더한 식과 그 값 */
-const adds = (vs: readonly number[]) => {
-  const terms = vs.filter(Boolean);
-  const sum = terms.reduce((a, b) => a + b, 0);
-  const text = terms.map((t, i) => (i ? sgn(t) : `${t}`)).join("");
-  return terms.length > 1 ? `${text}=${sum}` : `${sum}`;
-};
-/** 다항식의 각 항에 v를 대입하여 더한 식 */
-const run = (cs: readonly number[], v: number) =>
-  adds(cs.map((c, i) => c * v ** (cs.length - 1 - i)));
-/** 인쇄된 일차식이 0이 되는 x의 값 */
-const root = (text: string) => ints([E(text)], ["x"])[0];
-/** 근들의 곱으로 된 식(검산용) */
-const zeros = (rs: readonly number[]) =>
-  product(n(1), ...rs.map((r) => poly([1, -r])));
 
 export const p09: HighLessonSpecs = {
   lesson: "HC10109",

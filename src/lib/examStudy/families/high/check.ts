@@ -154,6 +154,11 @@ export const poly = (cs: readonly number[], letter = "x"): Sum =>
     (s, c, i) => plus(s, scale(power(parse(letter), cs.length - 1 - i), c)),
     n(0),
   );
+/** 인쇄된 일차식이 0이 되는 x의 정수값 */
+export const root = (text: string) => ints([parse(text)], ["x"])[0];
+/** 주어진 수들에서만 0이 되고 최고차항의 계수가 1인 식 */
+export const zeros = (rs: readonly number[]) =>
+  product(n(1), ...rs.map((r) => poly([1, -r])));
 export const only = <T>(list: readonly T[]): T => {
   if (list.length !== 1) throw Error(`하나가 아니라 ${list.length}개입니다.`);
   return list[0];
