@@ -623,59 +623,6 @@ describe("검사표 — 달 첫날 띠 · 이름 줄 머리 · 옆 창 초점(�
 });
 
 describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변이", () => {
-  it("회차 탭 — A 를 누르고 곧 B 를 누르면 늦게 온 A 의 응답은 버린다(S3)", async () => {
-    const local = createLocalTeacherSource();
-    const sets = await local.previewSets();
-    const pick = (kind: string) =>
-      sets.find(
-        (x) =>
-          x.grade === "middle1" &&
-          x.year === 2025 &&
-          x.round === 2 &&
-          x.kind === kind,
-      )!;
-    const [a, b] = [pick("low"), pick("mid")];
-    const aAsset = (await local.previewSet(a.setId)).set.items[0]!.audio
-      .assetId;
-    let releaseA!: () => void;
-    const urls: [string, string][] = [];
-    const source = {
-      ...local,
-      previewSet: async (setId: string) => {
-        const set = await local.previewSet(setId);
-        if (setId === a.setId)
-          await new Promise<void>((r) => {
-            releaseA = r;
-          });
-        return set;
-      },
-      audioUrl: (setId: string, assetId: string) => {
-        urls.push([setId, assetId]);
-        return `/a/${setId}/${assetId}`;
-      },
-    };
-    render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "출제한 과제 3개" });
-    fireEvent.click(screen.getByRole("tab", { name: "회차" }));
-    const table = await screen.findByRole("table", { name: "회차" });
-    fireEvent.click(
-      within(table).getByRole("button", { name: "중1 2025 2회 변형 하 재생" }),
-    );
-    fireEvent.click(
-      within(table).getByRole("button", { name: "중1 2025 2회 변형 중 재생" }),
-    );
-    const bar = await screen.findByRole("region", { name: "재생 줄" });
-    await waitFor(() =>
-      expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 중"),
-    );
-    await waitFor(() => expect(urls.some(([id]) => id === b.setId)).toBe(true));
-    await act(async () => releaseA());
-    expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 중");
-    expect(
-      urls.filter(([id, asset]) => id === b.setId && asset === aAsset),
-    ).toEqual([]);
-  });
-
   it("숙제 폼 — 실패 뒤 같은 내용은 같은 열쇠, 내용을 바꾸면 새 열쇠(S4)", async () => {
     const local = createLocalTeacherSource();
     const keys: string[] = [];
@@ -1298,46 +1245,7 @@ describe("낮음 문턱 — 적힌(반올림한) 숫자끼리", () => {
   });
 });
 
-describe("회차 · 반 전체 A4", () => {
-  it("«숙제에 쓰기»는 학년 · 시작 회차 · 난이도만 채워 숙제 출제를 연다", async () => {
-    setup();
-    await screen.findByRole("heading", { name: "출제한 과제 3개" });
-    fireEvent.click(screen.getByRole("tab", { name: "회차" }));
-    const table = await screen.findByRole("table", { name: "회차" });
-    expect(table).toHaveTextContent("준비 중");
-    fireEvent.click(
-      within(table).getByRole("button", { name: "중1 2025 2회 변형 하 재생" }),
-    );
-    const bar = await screen.findByRole("region", { name: "재생 줄" });
-    await waitFor(() =>
-      expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 하"),
-    );
-    fireEvent.click(within(bar).getByRole("button", { name: "과제에 쓰기" }));
-
-    expect(
-      await screen.findByText(/회차 표의 «과제에 쓰기»로 채웠습니다/),
-    ).toHaveTextContent(
-      "회차 표의 «과제에 쓰기»로 채웠습니다 — 중1 · 2025 2회 · 변형 하. 대상과 요일을 고르세요.",
-    );
-    expect(screen.getByRole("tab", { name: "과제" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(pressed("학년")).toEqual(["중1"]);
-    expect(pressed("난이도")).toEqual(["하"]);
-    expect(pressed("과제 요일")).toEqual([]);
-    expect(screen.getByRole("combobox", { name: "시작 회차" })).toHaveValue(
-      "2025-2",
-    );
-    expect(
-      screen.getByRole("button", { name: "대상 고르기" }).parentElement,
-    ).toHaveTextContent("아직 고르지 않음");
-    expect(
-      screen.getByText("요일을 고르면 과제 수가 나옵니다"),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "출제하기" })).toBeDisabled();
-  });
-
+describe("반 전체 A4", () => {
   it("반 전체 A4 — 한 학생에 한 장 · 빈 칸 수(서버 한마디 · 공백만이면 빈 칸)", async () => {
     const local = createLocalTeacherSource();
     // 서버에 적힌 한마디 — 윤채원은 글, 김도현은 공백만(검토 T16)

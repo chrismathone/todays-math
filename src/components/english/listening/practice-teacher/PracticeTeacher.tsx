@@ -2,7 +2,7 @@
 
 /**
  * 듣기평가 연습 — 교사 화면(D-166 · Hi-fi H1 «지금 작업실 그대로» + A4 H4). 영어듣기 메뉴의 첫 화면.
- * 밑줄 탭 넷: 과제(출제한 과제 · 과제 출제) · 과제 틀 · 검사표 · 회차. 원천(`TeacherPracticeSource`)만 알고 서버 꼴은 `source.ts` 한 곳.
+ * 밑줄 탭 넷: 과제(출제한 과제 · 과제 출제) · 과제 틀 · 검사표 · 듣기 문항. 원천(`TeacherPracticeSource`)만 알고 서버 꼴은 `source.ts` 한 곳.
  * 선생님 한마디는 저장하지 않는다(feature.md §8) — 이 화면이 떠 있는 동안 학생마다 들고 있다가 A4 에 찍는다.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,9 +17,9 @@ import {
 } from "./CheckSheetTab";
 import { ClassA4Dialog } from "./ClassA4Dialog";
 import { HomeworkForm, type Prefill } from "./HomeworkForm";
+import { ItemsTab } from "./ItemsTab";
 import { homeworkHeadline, homeworkLine, homeworkLive, md } from "./model";
 import { usePrinter } from "./print";
-import { RoundsTab } from "./RoundsTab";
 import { StudentReportDrawer } from "./StudentReportDrawer";
 import { TemplatesTab } from "./TemplatesTab";
 import type { TemplateChoice } from "./templates";
@@ -35,20 +35,23 @@ import {
 import s from "./practiceTeacher.module.css";
 import paper from "./reportPaper.module.css";
 
-type Tab = "homework" | "templates" | "check" | "rounds";
+type Tab = "homework" | "templates" | "check" | "items";
 const TABS: readonly (readonly [Tab, string])[] = [
   ["homework", "과제"],
   ["templates", "과제 틀"],
   ["check", "검사표"],
-  ["rounds", "회차"],
+  ["items", "듣기 문항"],
 ];
 
 export function PracticeTeacher({
   source,
   active = true,
+  onEditInMaker,
 }: {
   source: TeacherPracticeSource;
   active?: boolean;
+  /** 내가 만든 듣기 자료를 문제 제작에서 연다 */
+  onEditInMaker?: (setId: string) => void;
 }) {
   const today = source.today();
   const [tab, setTab] = useState<Tab>("homework");
@@ -58,6 +61,10 @@ export function PracticeTeacher({
   const [formTemplate, setFormTemplate] = useState<TemplateChoice | null>(null);
   /** 저장한 과제 틀 — null 이면 틀 표가 아직 없는 서버(틀 화면은 «준비 중», 과제 출제는 틀 없이) */
   const [templates, setTemplates] = useState<PracticeTemplate[] | null>(null);
+  /** «듣기 문항» — 한 번 연 뒤에는 떠 있다(담은 문항 · 조건이 남는다) */
+  const [itemsOpened, setItemsOpened] = useState(false);
+  /** 담은 문항으로 과제를 낸 횟수 — 늘면 담은 것을 비운다 */
+  const [pickedUsed, setPickedUsed] = useState(0);
   const [formKey, setFormKey] = useState(0);
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [homeworks, setHomeworks] = useState<HomeworkSummary[] | null>(null);
@@ -230,6 +237,7 @@ export function PracticeTeacher({
             onClick={() => {
               setTab(key);
               setStatus("");
+              if (key === "items") setItemsOpened(true);
               // 숙제 목록으로 돌아오면 새로 읽는다(검사표는 열 때마다 읽는다)
               if (key === "homework" && tab !== "homework")
                 setRefresh((n) => n + 1);
@@ -288,21 +296,20 @@ export function PracticeTeacher({
           backLabel={
             formTemplate
               ? "과제 틀"
-              : !prefill
-                ? `출제한 과제 ${live.length}개`
-                : "items" in prefill
-                  ? "듣기 문항"
-                  : "회차"
+              : prefill
+                ? "듣기 문항"
+                : `출제한 과제 ${live.length}개`
           }
           onBack={() => {
             setView("list");
             if (formTemplate) setTab("templates");
-            else if (prefill) setTab("rounds");
+            else if (prefill) setTab("items");
           }}
           known={homeworks.map((h) => h.homeworkId)}
           onCreated={async (result, already) => {
             await loadHomeworks();
             setView("list");
+            if (prefill && "items" in prefill) setPickedUsed((n) => n + 1);
             setPrefill(null);
             setFormTemplate(null);
             setStatus(
@@ -366,16 +373,23 @@ export function PracticeTeacher({
           }
         />
       ) : null}
-      {homeworks && tab === "rounds" ? (
-        <RoundsTab
-          source={source}
-          sets={sets}
-          homeworks={homeworks}
-          details={details}
-          classes={classes}
-          today={today}
-          onUse={(fill) => openForm(fill)}
-        />
+      {homeworks && itemsOpened ? (
+        <div hidden={tab !== "items"}>
+          <ItemsTab
+            source={source}
+            active={active && tab === "items"}
+            refresh={refresh}
+            sets={sets}
+            homeworks={homeworks}
+            details={details}
+            classes={classes}
+            today={today}
+            clearedPicks={pickedUsed}
+            onUseRound={openForm}
+            onUsePicked={openForm}
+            onEditMaterial={onEditInMaker}
+          />
+        </div>
       ) : null}
 
       {drawer ? (

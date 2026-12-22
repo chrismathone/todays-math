@@ -111,7 +111,7 @@
   pointer-events: none;
   position: fixed;
   right: 12px;
-  bottom: 12px;
+  top: 12px;
   z-index: 50;
   display: grid;
   justify-items: end;
@@ -124,4 +124,10 @@
   color: #444;
   font-size: 12px;
   font-weight: 600;
+}
+/* 작업실처럼 폰에서는 옆 메뉴가 없다 */
+@media (max-width: 760px) {
+  .side {
+    display: none;
+  }
 }

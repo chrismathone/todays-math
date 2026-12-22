@@ -86,7 +86,7 @@ import {
 import s from "./practiceTeacher.module.css";
 
 /**
- * 폼을 채워 여는 값 — 회차 통째(회차 표의 «과제에 쓰기») 또는 직접 담은 문항. `items` 는 `englishPickedItemsSchema` 를 지난
+ * 폼을 채워 여는 값 — 회차 통째(듣기 문항 «묶음»의 «과제에 쓰기») 또는 직접 담은 문항. `items` 는 `englishPickedItemsSchema` 를 지난
  * 값이고 차례가 곧 푸는 차례다. `summary` 는 «12문항 · 8분 20초» 한 줄 — 그대로 보인다.
  */
 export type Prefill =
@@ -96,7 +96,11 @@ export type Prefill =
       round: 1 | 2;
       kind: ListeningPracticeSetKind;
     }
-  | { items: EnglishItemRef[]; summary: string };
+  | PickedPrefill;
+export interface PickedPrefill {
+  items: EnglishItemRef[];
+  summary: string;
+}
 
 type Dictation = HomeworkSettings["dictationScope"];
 
@@ -395,7 +399,7 @@ export function HomeworkForm({
         </p>
       ) : prefill && !("items" in prefill) ? (
         <p className={s.pfnote}>
-          회차 표의 «과제에 쓰기»로 채웠습니다 —{" "}
+          듣기 문항의 «과제에 쓰기»로 채웠습니다 —{" "}
           <b>
             {gradeLabel(prefill.grade)} ·{" "}
             {roundLabel(prefill.year, prefill.round)} ·{" "}

@@ -15,6 +15,7 @@ import workroom from "@/components/unified/Workroom.module.css";
 import studio from "@/components/english/listening/ListeningTeacherWorkspace.module.css";
 import f from "./devFrame.module.css";
 import { practiceDirectorPreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
+import { demoToneUrl } from "./demoTone";
 import { ListeningRoleSwitch } from "../listening-practice/RoleSwitch";
 
 const MEDIA = "/dev/listening-practice/media";
@@ -76,6 +77,7 @@ export function PracticeTeacherDevClient({
         stored
           ? practiceDirectorPreviewPaths.audio(setId, assetId)
           : `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
+      fabricatedAudioUrl: demoToneUrl,
       imageUrl: (setId, key) =>
         stored
           ? practiceDirectorPreviewPaths.image(setId, key)
@@ -133,7 +135,14 @@ export function PracticeTeacherDevClient({
                 title="영어듣기"
                 description="반에 과제를 내고 검사표로 확인합니다."
               />
-              <PracticeTeacher source={source} />
+              <PracticeTeacher
+                source={source}
+                onEditInMaker={() =>
+                  window.alert(
+                    "작업실에서는 «문제 제작»이 이 자료를 엽니다(시연 화면에는 없습니다).",
+                  )
+                }
+              />
             </div>
           </section>
         </main>
