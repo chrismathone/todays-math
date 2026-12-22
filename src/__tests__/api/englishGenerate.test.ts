@@ -239,6 +239,21 @@ describe("POST /api/english/generate — 문지기 순서", () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
+  it("시험 없이 학년만으로도 만든다 — 시험은 저장할 때 고른다(2026-12-22)", async () => {
+    const { examId: _examId, ...free } = body;
+    void _examId;
+    const neither = await call(free);
+    expect(neither.status).toBe(400);
+    expect(JSON.stringify((await errorOf(neither)).details)).toContain("grade");
+    expect(mockCreate).not.toHaveBeenCalled();
+
+    mockCreate.mockResolvedValueOnce(aiTextResponse(JSON.stringify(draft)));
+    const res = await call({ ...free, grade: "고2" });
+    expect(res.status).toBe(200);
+    expect(mockRequireOwned).not.toHaveBeenCalled();
+    expect(JSON.stringify(mockCreate.mock.calls)).toContain("대상 학년: 고2");
+  });
+
   it("시험이 없으면 404 — 헬퍼의 응답을 그대로 돌려준다", async () => {
     mockRequireOwned.mockResolvedValue({
       ok: false,

@@ -572,7 +572,7 @@ export function createEnglishBank(
       transaction(viewer, async (tx) => {
         const parsed = englishPassagePrepareSchema.parse(input);
         requireOriginalMenu(viewer, "/api/english/generate", "POST");
-        await ownedBankExam(tx, viewer, parsed.examId);
+        if (parsed.examId) await ownedBankExam(tx, viewer, parsed.examId);
         const row = await ownedPassage(tx, viewer, z.uuid().parse(id), true);
         if (row.archivedAt) throw unavailable();
         if (row.textRevision !== parsed.textRevision)
@@ -593,7 +593,7 @@ export function createEnglishBank(
         );
         return {
           requestId: randomUUID(),
-          examId: parsed.examId,
+          ...(parsed.examId ? { examId: parsed.examId } : {}),
           path: parsed.path,
           passageRef: {
             passageId: row.id,

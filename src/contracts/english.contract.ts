@@ -363,7 +363,10 @@ export const englishSetResponseSchema = dataResponseSchema(englishSetSchema);
 
 export const englishGenerateRequestSchema = z
   .strictObject({
-    examId: uuidSchema,
+    /** 대상 시험 — 시험은 저장할 때 골라도 된다(2026-12-22). 없으면 `grade` 로 만든다 */
+    examId: uuidSchema.optional(),
+    /** 대상 학년 — 시험과 같이 오면 이 학년이 먼저다 */
+    grade: englishGradeSchema.optional(),
     passageRef: englishPassageRefSchema.optional(),
     /** new: 새 지문 · original: 원문 유지(문제만) · variation: 원문 변형 */
     mode: englishGenerateModeSchema,
@@ -379,6 +382,12 @@ export const englishGenerateRequestSchema = z
       .max(ENGLISH_GENERATED_TYPES.length),
   })
   .superRefine((input, ctx) => {
+    if (!input.examId && !input.grade)
+      ctx.addIssue({
+        code: "custom",
+        path: ["grade"],
+        message: "학년을 골라 주세요.",
+      });
     if (
       input.mode !== "new" &&
       input.passage.length < ENGLISH_SOURCE_PASSAGE_MIN

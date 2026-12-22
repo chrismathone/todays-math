@@ -77,10 +77,17 @@ async function handlePost(request: NextRequest) {
   if (!parsed.success) return validationError(parsed.error);
 
   // 없으면 404 · 소유 범위 밖 403 — 다른 영어 라우트와 같은 헬퍼(base 병합 뒤 임시 `examLookup.ts` 를 걷었다).
-  const owned = await requireOwnedEnglishExam(session, parsed.data.examId);
-  if (!owned.ok) return owned.response;
-  // 표의 grade 는 string — 계약 목록 밖 값이면 여기서 500 으로 드러난다(조용히 다른 학년으로 생성하지 않는다).
-  const grade = englishGradeSchema.parse(owned.data.grade);
+  // 시험 없이 학년만으로도 만든다(2026-12-22) — 시험은 저장할 때 고르고, 그때 sets POST 가 소유를 본다.
+  const { examId } = parsed.data;
+  let grade = parsed.data.grade;
+  if (examId) {
+    const owned = await requireOwnedEnglishExam(session, examId);
+    if (!owned.ok) return owned.response;
+    // 표의 grade 는 string — 계약 목록 밖 값이면 여기서 500 으로 드러난다(조용히 다른 학년으로 생성하지 않는다).
+    grade ??= englishGradeSchema.parse(owned.data.grade);
+  }
+  // 계약이 둘 중 하나를 요구한다 — 여기는 형을 좁히는 자리다
+  if (!grade) return jsonError("VALIDATION_ERROR", "학년을 골라 주세요.", 400);
 
   // 한 사람이 동시에 띄우는 생성은 둘까지 — 요청 하나가 모델을 셋까지 부르는데 한도가 없었다(2026-10-07 검수).
   const release = admitAiWork("english-generate", session.id);
@@ -93,7 +100,7 @@ async function handlePost(request: NextRequest) {
       if (parsed.data.mode === "new")
         throw new EnglishBankError("PASSAGE_TEXT_MISMATCH");
       await db.$transaction(async (tx) => {
-        await ownedBankExam(tx, session, parsed.data.examId);
+        if (examId) await ownedBankExam(tx, session, examId);
         await validateBankReference(
           tx,
           session,

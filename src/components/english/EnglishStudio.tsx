@@ -240,7 +240,10 @@ export default function EnglishStudio({
         if (controller.signal.aborted) return;
         if (version === examsVersion.current)
           setExams({ status: "ready", data: body.data });
-        if (!body.data.some((item) => item.id === bankSeed.examId))
+        if (
+          bankSeed.examId &&
+          !body.data.some((item) => item.id === bankSeed.examId)
+        )
           throw new Error(
             "대상 시험을 찾을 수 없습니다. 자료은행에서 시험을 다시 선택해 주세요.",
           );
@@ -293,8 +296,8 @@ export default function EnglishStudio({
     [selectExam],
   );
   const acceptBankSeed = useCallback(
-    (id: string) => {
-      selectExam(id);
+    (id?: string) => {
+      if (id) selectExam(id);
       // An older save may have opened its editor while this seed waited for it.
       callbacks.current.onNavigate("english-maker");
     },
@@ -423,6 +426,19 @@ export default function EnglishStudio({
     },
     [requestEditor, canLibrary, examId],
   );
+
+  const addMaterial = useCallback((material: EnglishMaterial) => {
+    setMaterials((current) => {
+      const list = current[material.examId];
+      return {
+        ...current,
+        [material.examId]: {
+          status: "ready",
+          data: [material, ...(list?.status === "ready" ? list.data : [])],
+        },
+      };
+    });
+  }, []);
 
   const patchExam = useCallback((next: EnglishExam) => {
     setExams((current) =>
@@ -599,7 +615,38 @@ export default function EnglishStudio({
           />
         </PersistentView>
       )}
-      <div hidden={view === "english-questions"}>
+      {/* 시험이 없어도 만들 수 있다 — 첫 시험을 등록해도 쓰던 초안이 남게 시험 갈래 밖에 둔다 */}
+      {canMake && (
+        <PersistentView active={view === "english-maker"}>
+          <EnglishMakerView
+            exam={exam}
+            exams={examList}
+            onSelectExam={selectExam}
+            onNewExam={canSchool ? onNewExam : undefined}
+            canBank={menus.includes("english-bank")}
+            canPhoto={canSchool}
+            bankSeed={
+              readyBankSeed?.requestId === bankSeed?.requestId
+                ? readyBankSeed
+                : undefined
+            }
+            onBankSeedAccepted={acceptBankSeed}
+            onBankSeedHandled={onBankSeedHandled}
+            materials={
+              materialsLoad?.status === "ready" ? materialsLoad.data : []
+            }
+            onMaterialAdded={addMaterial}
+            onSaved={(id) => {
+              if (exam) refreshSets(exam.id);
+              if (canLibrary && callbacks.current.view === "english-maker")
+                openSet(id);
+              else onNotice("문제 세트를 저장했습니다.");
+            }}
+            onNotice={(message, tone) => onNotice(message, tone)}
+          />
+        </PersistentView>
+      )}
+      <div hidden={view === "english-questions" || view === "english-maker"}>
         {!exam && view === "english-library" ? (
           library
         ) : !exam ? (
@@ -715,19 +762,7 @@ export default function EnglishStudio({
                   sets={setsLoad ?? { status: "loading" }}
                   onRetrySets={() => refreshSets(exam.id)}
                   onMaterialAdded={(material) => {
-                    setMaterials((current) => {
-                      const list = current[material.examId];
-                      return {
-                        ...current,
-                        [material.examId]: {
-                          status: "ready",
-                          data: [
-                            material,
-                            ...(list?.status === "ready" ? list.data : []),
-                          ],
-                        },
-                      };
-                    });
+                    addMaterial(material);
                     onNotice("자료를 더했습니다.");
                   }}
                   onMaterialRemoved={(id) => {
@@ -765,39 +800,6 @@ export default function EnglishStudio({
             {canLibrary && (
               <PersistentView active={view === "english-library" && !editor}>
                 {library}
-              </PersistentView>
-            )}
-            {canMake && (
-              <PersistentView active={view === "english-maker"}>
-                <WorkspacePageHeader
-                  title={HEADERS["english-maker"].title}
-                  description={HEADERS["english-maker"].description}
-                />
-                <EnglishMakerView
-                  exam={exam}
-                  exams={examList}
-                  onSelectExam={selectExam}
-                  bankSeed={
-                    readyBankSeed?.requestId === bankSeed?.requestId
-                      ? readyBankSeed
-                      : undefined
-                  }
-                  onBankSeedAccepted={acceptBankSeed}
-                  onBankSeedHandled={onBankSeedHandled}
-                  materials={
-                    materialsLoad?.status === "ready" ? materialsLoad.data : []
-                  }
-                  onSaved={(id) => {
-                    refreshSets(exam.id);
-                    if (
-                      canLibrary &&
-                      callbacks.current.view === "english-maker"
-                    )
-                      openSet(id);
-                    else onNotice("문제 세트를 저장했습니다.");
-                  }}
-                  onNotice={(message, tone) => onNotice(message, tone)}
-                />
               </PersistentView>
             )}
           </>

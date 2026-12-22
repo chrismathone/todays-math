@@ -555,7 +555,9 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     await screen.findByRole("heading", { name: "오늘의 작업" });
     fireEvent.click(screen.getByRole("button", { name: "문제 제작" }));
     expect(currentView()).toBe("english-maker");
-    expect(await screen.findByLabelText("AI로 원문부터")).toBeVisible();
+    expect(
+      await screen.findByRole("radio", { name: "AI로 만들기" }),
+    ).toBeVisible();
     expect(screen.getAllByRole("heading", { name: "문제 제작" })).toHaveLength(
       1,
     );
