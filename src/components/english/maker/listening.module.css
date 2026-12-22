@@ -135,6 +135,9 @@
   flex: 0 1 auto;
   overflow-x: auto;
 }
+.bar > select {
+  width: auto;
+}
 .audio {
   flex: 1;
   min-width: 0;
@@ -156,6 +159,10 @@
   flex: 1;
   grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
   min-height: 0;
+}
+/* 문장으로 나뉜 대본은 화자 칸이 있어 조금 넓다 */
+.body:has(ol) {
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
 }
 .script,
 .questions {
@@ -310,7 +317,8 @@
     overflow: visible;
   }
   .info,
-  .body {
+  .body,
+  .body:has(ol) {
     grid-template-columns: minmax(0, 1fr);
   }
   .bar {

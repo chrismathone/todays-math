@@ -4,6 +4,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { EnglishV2Use } from "@/contracts/englishV2.contract";
 import type { ListeningAssessmentSource } from "@/contracts/englishListeningSource.contract";
 import { usesWholeSourceAssessmentAudio } from "@/lib/english/listening/wholeSource";
+import { ListeningLines } from "./ListeningLines";
 import { ListeningTeacherAudio } from "./ListeningTeacherAudio";
 import {
   newListeningGroup,
@@ -172,6 +173,8 @@ export function ListeningDraftEditor({
                 disabled={
                   !saved ||
                   !rightsReviewed ||
+                  // 문장으로 나뉜 대본의 음성은 문제 제작에서 만든다
+                  group.transcript.lines !== undefined ||
                   !draft.rights.allowedUses.includes("store_original" as never)
                 }
                 onChange={(event) => {
@@ -214,70 +217,83 @@ export function ListeningDraftEditor({
           ) : (
             <p className={s.muted}>아직 음원이 없습니다.</p>
           )}
-          <label>
-            묶음 {gi + 1} 영어 대본
-            <textarea
-              lang="en"
-              rows={5}
-              maxLength={40000}
-              value={group.transcript.text}
-              onChange={(event) =>
-                changeGroup(group.id, (item) => ({
-                  ...item,
-                  transcript: { ...item.transcript, text: event.target.value },
-                }))
-              }
+          {group.transcript.lines ? (
+            <ListeningLines
+              group={group}
+              prefix={`묶음 ${gi + 1}`}
+              onChange={(next) => changeGroup(group.id, () => next)}
             />
-          </label>
-          <label>
-            묶음 {gi + 1} 발음용 대본
-            <textarea
-              lang="en"
-              rows={3}
-              maxLength={40000}
-              value={group.transcript.spokenText}
-              onChange={(event) =>
-                changeGroup(group.id, (item) => ({
-                  ...item,
-                  transcript: {
-                    ...item.transcript,
-                    spokenText: event.target.value,
-                  },
-                }))
-              }
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() =>
-              changeGroup(group.id, (item) => ({
-                ...item,
-                transcript: {
-                  ...item.transcript,
-                  spokenText: item.transcript.text,
-                },
-              }))
-            }
-          >
-            영어 대본을 발음용으로 복사
-          </button>
-          <label>
-            묶음 {gi + 1} 해석
-            <textarea
-              rows={3}
-              maxLength={40000}
-              value={group.transcript.translation ?? ""}
-              onChange={(event) =>
-                changeGroup(group.id, (item) => ({
-                  ...item,
-                  transcript: {
-                    ...item.transcript,
-                    translation: event.target.value || null,
-                  },
-                }))
-              }
-            />
-          </label>
+          ) : (
+            <>
+              <label>
+                묶음 {gi + 1} 영어 대본
+                <textarea
+                  lang="en"
+                  rows={5}
+                  maxLength={40000}
+                  value={group.transcript.text}
+                  onChange={(event) =>
+                    changeGroup(group.id, (item) => ({
+                      ...item,
+                      transcript: {
+                        ...item.transcript,
+                        text: event.target.value,
+                      },
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                묶음 {gi + 1} 발음용 대본
+                <textarea
+                  lang="en"
+                  rows={3}
+                  maxLength={40000}
+                  value={group.transcript.spokenText}
+                  onChange={(event) =>
+                    changeGroup(group.id, (item) => ({
+                      ...item,
+                      transcript: {
+                        ...item.transcript,
+                        spokenText: event.target.value,
+                      },
+                    }))
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  changeGroup(group.id, (item) => ({
+                    ...item,
+                    transcript: {
+                      ...item.transcript,
+                      spokenText: item.transcript.text,
+                    },
+                  }))
+                }
+              >
+                영어 대본을 발음용으로 복사
+              </button>
+              <label>
+                묶음 {gi + 1} 해석
+                <textarea
+                  rows={3}
+                  maxLength={40000}
+                  value={group.transcript.translation ?? ""}
+                  onChange={(event) =>
+                    changeGroup(group.id, (item) => ({
+                      ...item,
+                      transcript: {
+                        ...item.transcript,
+                        translation: event.target.value || null,
+                      },
+                    }))
+                  }
+                />
+              </label>
+            </>
+          )}
           {group.questions.map((question, qi) => {
             const prefix = `묶음 ${gi + 1} 문항 ${qi + 1}`;
             const update = (patch: Partial<typeof question>) =>

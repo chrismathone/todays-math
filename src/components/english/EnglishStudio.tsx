@@ -97,6 +97,9 @@ export type EnglishStudioProps = {
   onBankSeedHandled?: (requestId: string) => void;
   /** 만든 듣기 자료를 영어듣기에서 연다(검수 · 발행 · 과제) */
   onOpenListening?: (setId: string) => void;
+  /** 영어듣기에서 고치러 온 자료 — 문장으로 나뉜 대본은 문제 제작이 고친다 */
+  editListeningRequest?: { id: string; version: number };
+  onEditListeningOpened?: (version: number) => void;
   onNotice: EnglishNotice;
   /**
    * 영어 «내 시험지»(2026-12-09 원장님 «내 시험지 화면을 수학/영어 통일») — 수학 내 시험지와 같은 부품(`PrivateLibrary`)
@@ -160,6 +163,8 @@ export default function EnglishStudio({
   allowedMenus = ALL_WORKSPACE_MENUS,
   onNavigate,
   onOpenListening,
+  editListeningRequest,
+  onEditListeningOpened,
   newExamOpen,
   onNewExam,
   onNewExamClose,
@@ -179,6 +184,11 @@ export default function EnglishStudio({
   const canListening = menus.includes("english-listening");
   const [makerKind, setMakerKind] = useState<MakerKind>("passage");
   const kind = canListening ? makerKind : "passage";
+  const [seenEdit, setSeenEdit] = useState<number>();
+  if (editListeningRequest && editListeningRequest.version !== seenEdit) {
+    setSeenEdit(editListeningRequest.version);
+    setMakerKind("listening");
+  }
   const canSchool = menus.includes("english-school");
   const canMake = menus.includes("english-maker");
   const canLibrary = menus.includes("english-library");
@@ -690,6 +700,9 @@ export default function EnglishStudio({
           <ListeningMaker
             active={view === "english-maker" && kind === "listening"}
             nav={makerNav}
+            defaultGrade={exam?.grade}
+            openRequest={editListeningRequest}
+            onOpened={onEditListeningOpened}
             onOpenListening={onOpenListening}
           />
         </PersistentView>

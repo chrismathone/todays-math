@@ -78,11 +78,14 @@ afterEach(() => {
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
+const writeByHand = () => fireEvent.click(screen.getByLabelText("직접 쓰기"));
+
 describe("만들기 · 듣기", () => {
   it("빈 묶음과 보기 다섯짜리 문항으로 시작해 대본 · 문항 · 정답을 저장하고 영어듣기로 잇는다", async () => {
     const { writes, id } = server();
     const open = vi.fn();
     render(<ListeningMaker active onOpenListening={open} />);
+    writeByHand();
     await screen.findByLabelText("묶음 1 영어 대본");
     expect(
       screen.queryByRole("button", { name: "검수 · 과제 내기" }),
@@ -120,6 +123,7 @@ describe("만들기 · 듣기", () => {
   it("발음용 대본은 따로 쓴 뒤에는 영어 대본을 따라가지 않는다", async () => {
     server();
     render(<ListeningMaker active />);
+    writeByHand();
     await screen.findByLabelText("묶음 1 영어 대본");
     type("묶음 1 영어 대본", "A");
     fireEvent.click(screen.getByRole("button", { name: "따로 쓰기" }));
@@ -131,6 +135,7 @@ describe("만들기 · 듣기", () => {
   it("음원은 원본 보관과 사용 권리를 확인한 뒤에만 올린다 — 근거를 고치면 다시 닫힌다", async () => {
     const { writes } = server();
     render(<ListeningMaker active />);
+    writeByHand();
     await screen.findByLabelText("묶음 1 영어 대본");
     const upload = () => screen.getByRole("button", { name: "음원 올리기" });
     expect(upload()).toBeDisabled();
@@ -154,6 +159,7 @@ describe("만들기 · 듣기", () => {
   it("방식을 문제지 PDF 로 바꿔도 쓰던 대본이 남는다", async () => {
     server();
     render(<ListeningMaker active />);
+    writeByHand();
     await screen.findByLabelText("묶음 1 영어 대본");
     type("묶음 1 영어 대본", "남길 대본");
     fireEvent.click(screen.getByLabelText("문제지 PDF"));
@@ -195,6 +201,7 @@ describe("문제 제작의 지문 | 듣기", () => {
     const source = await screen.findByRole("textbox", { name: /원문/ });
     fireEvent.change(source, { target: { value: "Keep this passage." } });
     fireEvent.click(screen.getByRole("button", { name: "듣기" }));
+    fireEvent.click(await screen.findByLabelText("직접 쓰기"));
     type(
       (await screen.findByLabelText("묶음 1 영어 대본")).getAttribute(
         "aria-label",
