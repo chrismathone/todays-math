@@ -39,6 +39,7 @@ const PUT = "m2-01-08-c6";
 const EQUATION = "m2-02-01-c3";
 const SYSTEM = "m2-03-01-c5";
 const SQUARE = "m3-02-02-c5";
+const BY_FACTOR = "m3-03-01-c5";
 const X = P.v("x");
 const Y = P.v("y");
 const V = (letter: string) => P.v(letter);
@@ -1371,69 +1372,79 @@ export const p07: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "identity-in-the-parameters",
+      key: "root-that-ignores-the-parameter",
       format: "서술형",
       difficulty: "심화중",
-      title: "조건을 만족시키는 모든 계수에 대한 등식",
+      title: "문자의 값에 관계없이 고정된 근",
       ability: "reasoning",
-      plan: "조건식으로 한 계수를 없애 남은 계수에 대한 항등식으로 정리한다.",
-      why: "어느 문자에 대한 항등식인지 바꾸어 보고 조건식을 함께 써야 한다.",
+      plan: "근을 대입한 식을 k에 대한 항등식으로 보아 상수를 정하고, 나머지 한 근을 k의 식으로 나타낸다.",
+      why: "x가 아닌 k에 대한 항등식임을 알아내야 하고, 찾은 근으로 인수분해하여 나머지 근의 최솟값까지 이어 가야 한다.",
       concepts: [5, 1],
-      pre: [SYSTEM, PUT],
+      pre: [BY_FACTOR, SQUARE],
       prompt:
-        "두 실수 $x$, $y$가 있다. $@=@$를 만족시키는 모든 실수 $a$, $b$에 대하여 등식 $ax+by=@$가 성립할 때, $x$, $y$의 값을 구하고, 그 과정을 서술하시오.",
+        "$x$에 대한 이차방정식 $x^2-(@)x@+ak+b=0$이 실수 $k$의 값에 관계없이 항상 $x=p$를 한 근으로 가진다. 상수 $p$, $a$, $b$의 값과 나머지 한 근의 최솟값을 차례로 구하고, 그 과정을 서술하시오.",
       args: [
-        [1, 2, 3, -1, 4],
-        [-1, 3, 2, 5, -3],
-        [2, 1, -1, 4, 3],
-        [-2, 2, 4, 1, 6],
-        [3, 4, 1, -2, -8],
+        [2, 4, 7],
+        [3, -2, 6],
+        [-2, 6, 4],
+        [-3, -4, 2],
+        [4, 2, 8],
       ],
-      make(m, s, r, t, k) {
-        const [a, b] = [r + k / s, t + (m * k) / s];
-        const cond = V("a").plus(V("b").times(m));
-        const sub = P.num(s).minus(V("b").times(m));
-        const right = V("a").times(r).plus(V("b").times(t)).plus(k);
-        const put1 = right.put("a", sub);
-        // b에 대하여 정리한 양변의 차
-        const inB = Y.minus(X.times(m)).minus(put1.at("b", 1));
-        const rest = X.times(s).minus(put1.at("b", 0));
-        const order = ["b", "a"];
+      make(r, g, s) {
+        const K = V("k");
+        const middle = K.times(K).plus(K.times(g)).plus(s);
+        const other = middle.minus(r);
+        const [a, b] = [r * g, r * s - r * r];
+        const h = g / 2;
+        const least = s - r - h * h;
         return {
-          branch: sign(m, "조건식의 b의 계수"),
-          slots: [cond.tex, s, right.tex],
-          answer: `$x=${a}$, $y=${b}$`,
+          branch: sign(r, "고정된 근"),
+          slots: [middle.tex, `${sgn(r)}k^2`],
+          answer: `$p=${r}$, $a=${a}$, $b=${b}$, 최솟값 $${least}$`,
           steps: [
             [
-              `$${cond.tex}=${s}$에서 $a=${sub.print(order)}$이다.`,
-              `조건식에서 한 문자를 다른 문자로 나타내었다.`,
-              `$b$를 $a$로 나타낼 수 있을 때에는 $b$를 없애도 된다.`,
-              `조건식을 쓰지 않고 $a$, $b$의 계수를 바로 비교하였다.`,
+              `$x=p$를 대입하여 $k$에 대하여 정리하면 $(${r}-p)k^2+(a${sgn(-g)}p)k+(p^2${sgn(-s)}p+b)=0$이다.`,
+              `근을 대입하였으나 $k$에 대하여 정리하지 않았다.`,
+              `$k$에 서로 다른 세 수를 대입하여 얻은 세 식을 연립해도 된다.`,
+              `$x$에 대한 항등식으로 보고 $x$의 계수를 $0$으로 놓았다.`,
             ],
             [
-              `이를 대입하면 $(${sub.print(order)})x+by=${put1.print(order)}$이다.`,
-              `등식의 양변에 모두 대입하였다.`,
-              `조건식을 만족시키는 두 순서쌍을 대입하여 필요한 조건을 먼저 구해도 된다.`,
-              `우변의 $a$에는 대입하지 않았다.`,
+              `이 등식은 모든 실수 $k$에 대하여 성립하므로 각 계수가 $0$이다. 따라서 $p=${r}$, $a=${a}$, $b=${b}$이다.`,
+              `$k^2$의 계수에서 $p$의 값만 구하였다.`,
+              `먼저 구한 $p$의 값을 처음 식에 대입한 뒤 $a$, $b$를 구해도 된다.`,
+              `상수항에서 $p^2$을 빠뜨렸다.`,
             ],
             [
-              `$b$에 대하여 정리하면 $(${inB.tex})b+(${rest.tex})=0$이고, 이 등식은 모든 실수 $b$에 대하여 성립한다.`,
-              `$b$가 든 항을 한데 묶었다.`,
-              `양변의 $b$의 계수와 상수항을 바로 비교해도 된다.`,
-              `$x$에 대하여 정리하여 계수를 비교하였다.`,
+              `이 값을 대입하여 좌변을 인수분해하면 $(x${sgn(-r)})(x-(${other.tex}))=0$이므로 나머지 한 근은 $${other.tex}$이다.`,
+              `좌변이 $x${sgn(-r)}$를 인수로 가짐을 나타내었다.`,
+              `좌변을 $x${sgn(-r)}$로 직접 나누어 몫에서 구해도 된다.`,
+              `나머지 한 근도 $k$의 값에 관계없이 일정하다고 보았다.`,
             ],
-            `$b$의 계수와 상수항이 모두 $0$이므로 $${rest.tex}=0$에서 $x=${a}$이고, $${inB.tex}=0$에서 $y=${b}$이다.`,
-            `따라서 $x=${a}$, $y=${b}$이다.`,
+            `완전제곱식을 이용하여 고치면 $${other.tex}=(k${sgn(h)})^2${least ? sgn(least) : ""}$이다.`,
+            `$(k${sgn(h)})^2$은 $0$ 이상이므로 나머지 한 근은 $k=${-h}$일 때 최소이고, 최솟값은 $${least}$이다.`,
           ],
         };
       },
-      check([T, s, F]) {
-        const m = int(coef(E(T), "b", 1));
-        need(same(E(T), E(`a+(${m})b`)));
-        const sub = E(`${s}-(${m})b`);
-        const f = put(minus(E("ax+by"), E(F)), "a", sub);
-        const [a, b] = ints(identity(f, "b"), ["x", "y"]);
-        return res(`$x=${a}$, $y=${b}$`, eq("a", sub), put(E(F), "a", sub), f);
+      check([M, L]) {
+        const tail = E(`0${L}+ak+b`);
+        const f = plus(minus(E("x^2"), times(E(M), x)), tail);
+        // 근을 대입한 식에서 k의 각 계수를 0으로 놓는다.
+        const g = put(f, "x", E("p"));
+        const [r] = ints([coef(g, "k", 2)], ["p"]);
+        const [a, b] = ints(identity(put(g, "p", r), "k"), ["a", "b"]);
+        // 두 근의 합에서 고정된 근을 뺀다. 곱도 상수항과 같아야 한다.
+        const other = minus(E(M), n(r));
+        need(same(scale(other, r), put(put(tail, "a", a), "b", b)));
+        const c = int(coef(other, "k", 1));
+        need(c % 2 === 0 && int(coef(other, "k", 2)) === 1);
+        const least = at(other, "k", -c / 2);
+        need(range(-30, 30).every((k) => at(other, "k", k) >= least));
+        return res(
+          `$p=${r}$, $a=${a}$, $b=${b}$, 최솟값 $${least}$`,
+          g,
+          [eq("p", r), eq("a", a), eq("b", b)],
+          other,
+        );
       },
     }),
     /* ── 심화상 ── */

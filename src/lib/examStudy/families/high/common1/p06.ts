@@ -106,7 +106,7 @@ export const p06: HighLessonSpecs = {
       why: "표의 각 자리가 뜻하는 것을 알면 바로 답할 수 있다.",
       concepts: [2],
       pre: ["m2-01-07-c1"],
-      prompt: `다음은 어떤 삼차식을 일차식으로 나누는 조립제법이다. ${table("@", at4, at3, at4)} 이 나눗셈의 몫과 나머지는?`,
+      prompt: `다음은 어떤 삼차식을 일차식으로 나누는 조립제법이다.\n\n${table("@", at4, at3, at4)}\n\n이 나눗셈의 몫과 나머지는?`,
       args: [
         [2, 1, -1, 3, 5],
         [-1, 2, 3, -4, 1],
@@ -235,7 +235,7 @@ export const p06: HighLessonSpecs = {
       why: "표의 한 자리에서 곱하고 더하는 관계를 거꾸로 읽으면 된다.",
       concepts: [1],
       pre: [EQUATION],
-      prompt: `다음은 어떤 삼차식을 일차식으로 나누는 조립제법에서 둘째 줄의 수를 지운 것이다. ${table("@", ["@", "@", "a", "@"], [HOLE, HOLE, HOLE], at4)} $a$의 값을 구하시오.`,
+      prompt: `다음은 어떤 삼차식을 일차식으로 나누는 조립제법에서 둘째 줄의 수를 지운 것이다.\n\n${table("@", ["@", "@", "a", "@"], [HOLE, HOLE, HOLE], at4)}\n\n$a$의 값을 구하시오.`,
       args: [
         [2, 1, 3, -1, 4],
         [-3, 2, -1, 5, -7],
@@ -384,7 +384,7 @@ export const p06: HighLessonSpecs = {
       why: "표가 나타내는 나눗셈과 묻는 나눗셈이 달라 관계식을 고쳐 써야 한다.",
       concepts: [2, 3],
       pre: [COMMON, "m2-01-07-c6"],
-      prompt: `다음은 삼차식 $f(x)$를 일차식으로 나누는 조립제법이다. ${table("@", at4, at3, at4)} $f(x)$를 $@$로 나누었을 때의 몫은?`,
+      prompt: `다음은 삼차식 $f(x)$를 일차식으로 나누는 조립제법이다.\n\n${table("@", at4, at3, at4)}\n\n$f(x)$를 $@$로 나누었을 때의 몫은?`,
       args: [
         [2, 1, 1, -2, 3, 5],
         [3, -1, 1, 1, -2, 4],
@@ -444,7 +444,7 @@ export const p06: HighLessonSpecs = {
       why: "왼쪽의 수와 첫 줄을 모두 거꾸로 찾아야 한다.",
       concepts: [1, 2],
       pre: [EQUATION],
-      prompt: `다음은 삼차식 $f(x)$를 $x-k$로 나누는 조립제법에서 첫 줄의 수를 지운 것이다. ${table("k", [HOLE, HOLE, HOLE, HOLE], at3, at4)} $f(x)$를 $x+k$로 나누었을 때의 나머지는?`,
+      prompt: `다음은 삼차식 $f(x)$를 $x-k$로 나누는 조립제법에서 첫 줄의 수를 지운 것이다.\n\n${table("k", [HOLE, HOLE, HOLE, HOLE], at3, at4)}\n\n$f(x)$를 $x+k$로 나누었을 때의 나머지는?`,
       args: [
         [3, 1, 2, -1, 4],
         [-2, 2, 1, 3, -5],
@@ -710,7 +710,7 @@ export const p06: HighLessonSpecs = {
       why: "어느 칸부터 정해지는지 순서를 찾고 앞뒤로 오가며 계산해야 한다.",
       concepts: [1, 2],
       pre: [EQUATION],
-      prompt: `다음은 어떤 삼차식을 $x-k$로 나누는 조립제법의 일부를 지운 것이다. ${table("k", ["@", "a", "b", "@"], ["@", HOLE, HOLE], ["@", "@", "@", "c"])} $a+b+c$의 값은?`,
+      prompt: `다음은 어떤 삼차식을 $x-k$로 나누는 조립제법의 일부를 지운 것이다.\n\n${table("k", ["@", "a", "b", "@"], ["@", HOLE, HOLE], ["@", "@", "@", "c"])}\n\n$a+b+c$의 값은?`,
       args: [
         [3, 2, 1, -4, 5],
         [-2, 1, 3, 2, 6],
