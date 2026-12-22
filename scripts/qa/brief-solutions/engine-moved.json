@@ -1,0 +1,30 @@
+{
+  "reasoning:c8dc83e156906c70fda976a6bdb55eb887babde7e61faf8787ab3329e3d96b79": {
+    "family": "reasoning-m2-j20402-formula-8249bdabc69a",
+    "from": "3ce2fa55ffe8b794"
+  },
+  "reasoning:4a22803eda534d9a448da717b35af05e03725307b141f2a4f62f8d099017d552": {
+    "family": "reasoning-m1-j10703-formula-22656f707ed9",
+    "from": "065dc27bc6139eb1"
+  },
+  "reasoning:4e180d8054df0a4b9abeaac43f17978ac5f39316fa12c77145a41c89b055ed25": {
+    "family": "reasoning-m1-j10203-formula-e94e285b4747",
+    "from": "2f9c5ba87f9d1f90"
+  },
+  "reasoning:8ffd2cc588dd94003ccdf269f9f850bf3a5ea44d7e91ca2fe48209a0e374438d": {
+    "family": "reasoning-m2-j20206-formula-538d02ca62d2",
+    "from": "eef7bc1d3e99d825"
+  },
+  "reasoning:62bf41cc5e7409aedc43569e6b2ddd4cdf09285154aedb4f11d33c2939da8337": {
+    "family": "reasoning-m1-j10302-formula-225d1afcc087",
+    "from": "a2a3725309d08f82"
+  },
+  "reasoning:e425f861a18f186012784557a71f8c7d6ded20227ddd3599276d8a974093bb7a": {
+    "family": "reasoning-m1-j10702-formula-6c828cb551d1",
+    "from": "59abb3c2092e9c74"
+  },
+  "reasoning:26048c2585814b38c13f2b097ba8e223b1f2708ff285be76cbaa0e4260ccdcc8": {
+    "family": "reasoning-m2-j20702-formula-9daaa2e09587",
+    "from": "601fa5f4e7d2a726"
+  }
+}

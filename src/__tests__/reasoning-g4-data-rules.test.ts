@@ -17,6 +17,7 @@ import {
   conceptsUsed,
 } from "@/lib/elementary/rules";
 import { loadReasoningChecks } from "@/lib/examStudy/adoptReasoningCore";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { loadReasoningCollections } from "@/lib/examStudy/families/reasoning/collections";
@@ -183,7 +184,10 @@ it("운영 출제와 문제은행 채택에서 96개 원문, 단원, 정답과 �
         content: original.content,
         answer: original.answer,
         figureSvg: null,
-        solution: serializeNativeSolution(original.steps.join("\n"), q.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, original.steps.join("\n")),
+          q.rubric!,
+        ),
       });
       expect(classifyFormat(row)).toBe("descriptive");
       expect(

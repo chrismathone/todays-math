@@ -50,6 +50,7 @@ import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract"
 import { problemResponseSchema } from "@/contracts/problem.contract";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import {
   storeReasoningAdoption,
   ReasoningAdoptionConflict,
@@ -487,7 +488,10 @@ describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
         difficulty: item.difficulty,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId!, item.solution),
+          item.rubric!,
+        ),
         unit: { grade: "초6", section: item.unitSections[0] },
       });
       expect(problemIneligibleCode(row)).toBe("notApproved");
