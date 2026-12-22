@@ -187,6 +187,38 @@ it("괄호나 단위행렬로 끝나는 식의 조사도 읽는 대로 붙인다
           }
 });
 
+it("조 나누기에 나오는 사람 이름의 조사가 받침과 맞는다", () => {
+  const author = highReasoningAuthors.find((a) =>
+    a.id.endsWith("anchored-groups"),
+  )!;
+  const family = createReasoningFamily(author);
+  const pairs = ["이가", "은는", "을를", "과와"];
+  const wrong = (text: string, names: readonly string[]) =>
+    names.flatMap((name) => {
+      const closed = (name.charCodeAt(name.length - 1) - 0xac00) % 28 > 0;
+      return [
+        ...text.matchAll(
+          new RegExp(`${name}([이가은는을를과와])(?![가-힣])`, "g"),
+        ),
+      ]
+        .filter(
+          ([, j]) => pairs.find((p) => p.includes(j))![closed ? 0 : 1] !== j,
+        )
+        .map(([hit]) => hit);
+    });
+  expect(
+    wrong("민수과 준호이 지훈가 지훈이 준호가", ["민수", "준호", "지훈"]),
+  ).toEqual(["민수과", "준호이", "지훈가"]);
+  author.cases.forEach((entry, i) => {
+    const names = /남학생 ([가-힣]+)[와과] ([가-힣]+)[이가] 서로/.exec(
+      entry.content,
+    )!;
+    const { content, solution, rubric } = family.generate(0, i);
+    const text = [content, solution, JSON.stringify(rubric)].join("\n");
+    expect(wrong(text, names.slice(1))).toEqual([]);
+  });
+});
+
 it("검산 함수는 저작 함수와 사례 목록을 부르지 않는다", () => {
   const dir = "src/lib/examStudy/families/reasoning/high/common1/";
   const files = readdirSync(dir);
