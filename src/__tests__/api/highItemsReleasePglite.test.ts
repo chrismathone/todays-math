@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 공통수학1 원작 1,950행의 채택 도구를 메모리 PostgreSQL에서 끝까지 돌린다. 운영 DB는 부르지 않는다.
+ * 공통수학1 원작 2,850행의 채택 도구를 메모리 PostgreSQL에서 끝까지 돌린다. 운영 DB는 부르지 않는다.
  *
  * 회복한 849행이 이미 열린 운영 위에서 시작하고, «엔진 문항» 목록은 채택 명부로 연 상태를 흉내 낸다.
  * 저장소의 목록 파일은 바꾸지 않는다.
@@ -180,22 +180,22 @@ it("형식 판이 다르거나, 표기만 다른 같은 발문이 이미 있으�
   await expect(replayBatch(wrong)).rejects.toThrow("명부와 다른 문항");
 }, 60_000);
 
-it("1,950행이 검수 대기로 들어가고, 다시 돌려도 늘지 않으며, 다른 행은 그대로다", async () => {
+it("2,850행이 검수 대기로 들어가고, 다시 돌려도 늘지 않으며, 다른 행은 그대로다", async () => {
   const before = await outside();
   for (const b of batches)
     expect(await write(b)).toEqual({ created: 50, existing: 0 });
-  expect(new Set(ledger.map((l) => l.externalId)).size).toBe(1950);
+  expect(new Set(ledger.map((l) => l.externalId)).size).toBe(2850);
   for (const b of batches.slice(0, 3))
     expect(await write(b)).toEqual({ created: 0, existing: 50 });
-  expect(ledger).toHaveLength(1950);
+  expect(ledger).toHaveLength(2850);
   expect(await outside()).toEqual(before);
   const report = await inspect(client, manifest, batches, new Map());
-  expect(report).toMatchObject({ missing: 0, pending: 1950, approved: 0 });
+  expect(report).toMatchObject({ missing: 0, pending: 2850, approved: 0 });
   expect(report.conflicts).toEqual([]);
-  // 출처는 849 + 1,950으로 인정되지만, 검수 대기라 교재 범위에는 849만 보인다.
-  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(2799);
-  expect(await engineCount()).toBe(2799);
-  expect(await client.problem.count({ where: engineProblemWhere })).toBe(2799);
+  // 출처는 849 + 2,850으로 인정되지만, 검수 대기라 교재 범위에는 849만 보인다.
+  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(3699);
+  expect(await engineCount()).toBe(3699);
+  expect(await client.problem.count({ where: engineProblemWhere })).toBe(3699);
   const { units } = await listQuickCreateUnits(db, scope);
   expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(849);
 }, 180_000);
@@ -262,7 +262,7 @@ function expectDistinct(rows: readonly Chosen[]) {
   expect(new Set(rows.map(familyIdOf)).size).toBe(rows.length);
 }
 
-it("승인하면 13차시의 교재와 시험지가 만들어지고, 거둬도 만든 교재는 남는다", async () => {
+it("승인하면 19차시의 교재와 시험지가 만들어지고, 거둬도 만든 교재는 남는다", async () => {
   const before = await outside();
   for (const b of batches)
     expect(await releaseBatch(host, manifest, b)).toEqual({
@@ -276,10 +276,10 @@ it("승인하면 13차시의 교재와 시험지가 만들어지고, 거둬도 �
   expect(await outside()).toEqual(before);
 
   const { units } = await listQuickCreateUnits(db, scope);
-  expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(2799);
+  expect(units.reduce((n, u) => n + u.problemCount, 0)).toBe(3699);
   const ids = new Set(batches.map((b) => b.unitId));
   const mine = units.filter((u) => ids.has(u.id));
-  expect(mine).toHaveLength(13);
+  expect(mine).toHaveLength(19);
   for (const u of mine) {
     expect(u.problemCount).toBeGreaterThanOrEqual(150);
     for (const d of DIFFICULTIES)
@@ -338,23 +338,23 @@ it("승인하면 13차시의 교재와 시험지가 만들어지고, 거둬도 �
       identity: "question",
       allocations: mine.map((u) => ({ unitId: u.id, count: 3 })),
       filters: "sourceGroup=engine",
-      formats: { 객관식: 13, 단답형: 13, 서술형: 13 },
+      formats: { 객관식: 19, 단답형: 19, 서술형: 19 },
     } as Parameters<typeof composeUnifiedBankProblems>[0],
     { recentProblemIds: async () => [] },
     true,
   );
   const sheet = await rowsOf(exam.problems.map((p) => p.id));
-  expect(sheet).toHaveLength(39);
+  expect(sheet).toHaveLength(57);
   expectDistinct(sheet);
   for (const f of ["객관식", "단답형", "서술형"])
-    expect(sheet.filter((r) => r.type === f)).toHaveLength(13);
+    expect(sheet.filter((r) => r.type === f)).toHaveLength(19);
 
   if (process.env.HIGH_ITEMS_SAMPLE) {
     const out = path.resolve(process.env.HIGH_ITEMS_SAMPLE);
     mkdirSync(out, { recursive: true });
     writeFileSync(
-      path.join(out, "시험지-13차시-3문항씩.md"),
-      `# 공통수학1 다항식 시험지 구성 — 형식마다 13문항\n\n${exam.problems
+      path.join(out, "시험지-19차시-3문항씩.md"),
+      `# 공통수학1 다항식·방정식과 부등식 시험지 구성 — 형식마다 19문항\n\n${exam.problems
         .map(
           (p, i) =>
             `## ${i + 1}. ${p.problemCode} · ${p.difficulty}\n\n${p.content}\n\n정답: ${p.answer}\n`,

@@ -35,6 +35,7 @@ import {
   elim,
   flip,
   nearz,
+  product,
   quotient,
   size,
   zadd,
@@ -522,56 +523,63 @@ export const c04: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "powers-of-reciprocal-quotients",
+      key: "product-of-two-terms-with-quotient-powers",
       format: "객관식",
       difficulty: "응용",
-      title: "서로 역수인 두 분수의 거듭제곱",
+      title: "복소수의 거듭제곱이 포함된 두 식의 곱",
       ability: "calculation",
-      plan: "괄호 안의 분수를 먼저 허수단위로 고치고 지수의 짝수와 홀수로 부호를 정한다.",
-      why: "두 분수가 각각 $i$와 $-i$가 되는 것을 알아낸 뒤 음의 부호의 거듭제곱을 처리해야 한다.",
+      plan: "분수를 허수단위로 고쳐 각각의 거듭제곱을 계산한 뒤 두 복소수의 곱을 구한다.",
+      why: "분모의 실수화, 지수의 주기, 복소수의 곱을 연결하여 계산해야 한다.",
       concepts: [2, 4],
-      pre: [DIVIDE, "m1-02-04-c5"],
-      prompt: `$\\left(\\dfrac{1+i}{1-i}\\right)^{@}@\\left(\\dfrac{1-i}{1+i}\\right)^{@}$의 값은?`,
+      pre: [DIVIDE, MULTIPLY, "m1-02-04-c5"],
+      prompt: `$z=\\dfrac{1+i}{1-i}$일 때, $(1+z^{@})(2@z^{@})$의 값은?`,
       args: [
-        [22, 3, 13],
-        [35, 2, 10],
+        [21, 3, 14],
+        [35, 2, 11],
         [41, -2, 27],
-        [18, -4, 16],
+        [24, -4, 17],
         [60, 5, 31],
       ] as [a: number, c: number, b: number][],
       make(a: number, c: number, b: number) {
-        const A = ip(a);
-        const w = zpow([0, -1], b);
+        const v = ip(a);
+        const w = ip(b);
         const D = zmul(real(c), w);
-        const r = zadd(A, D);
+        const A = zadd(real(1), v);
+        const B = zadd(real(2), D);
+        const r = zmul(A, B);
         return {
-          branch: b % 2 ? "뒤의 지수가 홀수" : "뒤의 지수가 짝수",
+          branch: a % 2 ? "앞의 식이 허수부분을 가짐" : "앞의 식이 실수",
           slots: [a, sgn(c), b],
           answer: `$${zt(r)}$`,
           steps: [
-            `분모를 실수로 고치면 $${quotient([1, 1], [1, -1])}$이고, 뒤의 분수는 이 수의 역수이므로 $\\dfrac{1-i}{1+i}=\\dfrac{1}{i}=-i$이다.`,
-            `앞의 거듭제곱은 $${drop(a)}$이다.`,
-            `뒤의 거듭제곱은 지수가 ${b % 2 ? "홀수" : "짝수"}이므로 $${signed(true, b)}$이다.`,
-            `따라서 구하는 값은 $${chain(`${zt(A)}${sgn(c)}\\times ${zp(w)}`, zt(r))}$이다.`,
+            `분모를 실수로 고치면 $${quotient([1, 1], [1, -1])}$이므로 $z=i$이다.`,
+            `앞의 거듭제곱은 $z^{${a}}=i^{${a}}$이고 $${drop(a)}$이다. 따라서 $1+z^{${a}}=1+${zp(v)}=${zt(A)}$이다.`,
+            `뒤의 거듭제곱은 $z^{${b}}=i^{${b}}$이고 $${drop(b)}$이다. 따라서 $2${sgn(c)}z^{${b}}=2${sgn(c)}\\times ${zp(w)}=${zt(B)}$이다.`,
+            `두 식을 곱하면 $${product(A, B)}$이다.`,
           ],
           wrong: [
+            [zt(zadd(A, B)), "두 식을 곱하지 않고 더했다."],
             [
-              zt(zadd(A, zmul(real(c), ip(b)))),
-              "뒤의 분수도 $i$로 보고 계산했다.",
+              zt(zmul(A, zsub(real(2), D))),
+              "뒤의 거듭제곱의 부호를 반대로 정했다.",
             ],
-            [zt(zsub(A, D)), "뒤의 거듭제곱의 부호를 반대로 정했다."],
-            [zt(zsub(D, A)), "앞의 거듭제곱의 부호를 반대로 정했다."],
+            [
+              zt(zmul(zsub(real(1), v), B)),
+              "앞의 거듭제곱의 부호를 반대로 정했다.",
+            ],
             ...other(r, "지수를 $4$로 나눈 나머지에 맞는 값을 잘못 골랐다."),
           ],
         };
       },
       check([a, c, b]) {
-        const [z, w] = [quo("1+i", "1-i"), quo("1-i", "1+i")];
-        const [A, D] = [gpow(z, int(a)), gpow(w, int(b))];
+        const z = quo("1+i", "1-i");
+        const [v, w] = [gpow(z, int(a)), gpow(z, int(b))];
+        const A = gadd([1, 0], v);
+        const B = gadd([2, 0], times(int(c), w));
         return res(
-          gs(gadd(A, times(int(c), D))),
-          eq(`i^{${a}}`, gs(A)),
-          eq(`(-i)^{${b}}`, gs(D)),
+          gs(gmul(A, B)),
+          eq(`i^{${a}}`, gs(v)),
+          eq(`i^{${b}}`, gs(w)),
         );
       },
     }),
@@ -1546,7 +1554,7 @@ export const c04: HighLessonSpecs = {
       why: "합이 $0$이 되는 경우가 더 없음을 밝히고 항의 수에 따라 가능한 구간의 수가 달라지는 것을 모두 더해야 한다.",
       concepts: [3, 1],
       pre: [COMMON, LAWS],
-      prompt: `$@$ 이하의 두 자연수 $m$, $n$이 $m<n$이고 $i^m+i^{m+1}+i^{m+2}+\\cdots+i^n=0$을 만족한다. 이러한 순서쌍 $(m, n)$의 개수는?`,
+      prompt: `자연수 $m$, $n$이 $1\\le m<n\\le @$일 때, $i^m+i^{m+1}+\\cdots+i^n=0$인 순서쌍 $(m, n)$의 개수는?`,
       args: [
         [12, 1],
         [15, 3],
@@ -1619,7 +1627,7 @@ export const c04: HighLessonSpecs = {
       why: "네 경우의 식을 세우고 값의 짝수와 홀수로 경우를 가린 뒤 서로 다른 두 경우의 답을 모두 찾아야 한다.",
       concepts: [3],
       pre: [CONJ_PAIR, "m3-03-01-c7"],
-      prompt: `자연수 $n$에 대하여 $z=i+2i^2+3i^3+\\cdots+ni^n$이다. $z\\overline{z}=@$이 되는 모든 자연수 $n$의 값의 합은?`,
+      prompt: `자연수 $n$에 대하여 $z=i+2i^2+3i^3+\\cdots+ni^n$일 때, $z\\overline{z}=@$을 만족하는 모든 $n$의 합은?`,
       args: [
         [200, 2],
         [85, 1],

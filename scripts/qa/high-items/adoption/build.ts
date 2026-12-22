@@ -1,5 +1,5 @@
 /**
- * 채택 명부를 만든다. 운영에서는 13차시의 단원 ID와 형식 판만 **읽기 전용 거래**로 읽는다.
+ * 채택 명부를 만든다. 운영에서는 등록 차시의 단원 ID와 형식 판만 **읽기 전용 거래**로 읽는다.
  *   npx tsx --conditions=react-server --env-file=<env> scripts/qa/high-items/adoption/build.ts [--write]
  *
  * --write 가 없으면 저장된 명부와 같은지만 본다.

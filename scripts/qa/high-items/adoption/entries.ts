@@ -4,7 +4,7 @@
  *
  * 회복한 849행의 목록(`highEngineEntries.json`)은 건드리지 않고 `highItemEntries.json`만 다룬다.
  * 🔴 --write 한 파일을 배포하면 교재와 시험지가 이 문항을 엔진 문항으로 센다. 검수 대기로 저장하고
- *    공개하기로 정한 뒤에 쓴다. 지금 저장소의 파일은 비어 있다. --clear 는 빈 목록으로 돌린다.
+ *    공개하기로 정한 뒤에 쓴다. --clear 는 빈 목록으로 돌린다.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
