@@ -11,7 +11,7 @@ import type { ReviewStatus } from "@/contracts/common.contract";
 import type { ProblemEntity } from "@/contracts/problem.contract";
 
 import { possibleFormats } from "@/lib/problem/questionSelectionClient";
-import { provenanceBadges } from "@/lib/problem/provenance";
+import { problemBadges } from "@/lib/problem/problemBadges";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
 import { solutionForDisplay } from "@/lib/solutionSteps";
 
@@ -196,7 +196,7 @@ export const ProblemCard = memo(function ProblemCard({
             **누르는 것이 아니다** — 손가락 커서·hover 배경 금지(D-30). */}
         <span className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-1">
-            {provenanceBadges(problem).map((badge) => (
+            {problemBadges(problem).map((badge) => (
               <abbr
                 key={badge.axis}
                 data-provenance={badge.kind}

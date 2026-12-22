@@ -366,15 +366,14 @@ describe("midC — 이차함수", () => {
                 : { a, p: k };
               if (/p>0/.test(p.content) && k <= 0) return [];
               if (/p<0/.test(p.content) && k >= 0) return [];
+              // 두 조건을 모두 만족해야 하므로 한 번만 셈하는 쪽을 먼저 본다(축 찾기는 81번 셈한다).
+              if (!near(latexValue(g, { ...env, x: m }), n)) return [];
               // 꼭짓점: a 를 0 으로 두면 식에는 꼭짓점의 y 좌표만 남는다.
               const top = latexValue(g, { ...env, a: 0, x: 0 });
               const axis = vertexKnown
                 ? RANGE.find((x) => near(latexValue(g, { ...env, x }), top))!
                 : k;
-              return near(latexValue(f, { x: axis }), top) &&
-                near(latexValue(g, { ...env, x: m }), n)
-                ? [env]
-                : [];
+              return near(latexValue(f, { x: axis }), top) ? [env] : [];
             }),
       );
       expect(fits, p.content).toHaveLength(1);
