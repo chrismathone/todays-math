@@ -156,7 +156,38 @@ const JOSA_NEEDS_BATCHIM: Record<string, boolean> = {
  *    아니라 「제곱」·「도」다. **잴 수 있는데 안 켰다**(아래 ㉤ 에 근거와 켜는 법).
  */
 export function josaFaults(text: string): string[] {
-  const bad: string[] = [];
+  return scanJosa(text).map((hit) => hit.text);
+}
+
+const JOSA_OPPOSITE: Record<string, string> = {
+  으로: "로",
+  로: "으로",
+  을: "를",
+  를: "을",
+  이: "가",
+  가: "이",
+  과: "와",
+  와: "과",
+  은: "는",
+  는: "은",
+};
+
+/** `josaFaults` 가 틀렸다고 하는 조사만 바른 짝으로 바꾼다 — 재는 규칙과 고치는 규칙이 같은 훑기를 쓴다. */
+export function fixJosaFaults(text: string): string {
+  let out = "";
+  let last = 0;
+  for (const { index, text: hit, josa } of scanJosa(text)) {
+    const end = index + hit.length;
+    // 띄어 쓴 «이»는 조사가 아닐 수 있어 두고 본다.
+    if (hit.slice(0, -josa.length).endsWith(" ")) continue;
+    out += text.slice(last, end - josa.length) + JOSA_OPPOSITE[josa]!;
+    last = end;
+  }
+  return out + text.slice(last);
+}
+
+function scanJosa(text: string) {
+  const bad: { index: number; text: string; josa: string }[] = [];
   // ⚠️ 「으로」를 「로」보다 **먼저** 놓아야 한다 — 뒤에 두면 `으로` 의 `로` 만 물어
   //    앞의 `으` 가 낱말로 남고 판정이 뒤집힌다.
   const re = /\$([^$]*)\$ ?(으로|로|을|를|이|가|과|와|은|는)(?![가-힣])/g;
@@ -196,9 +227,10 @@ export function josaFaults(text: string): string[] {
       const josa = m[2]!;
       if (josa === "로" || josa === "으로") {
         // ㉣ ㄹ 받침과 무받침은 「로」, 그 밖의 받침은 「으로」.
-        if ((final === "other") !== (josa === "으로")) bad.push(m[0]);
+        if ((final === "other") !== (josa === "으로"))
+          bad.push({ index: m.index, text: m[0], josa });
       } else if (JOSA_NEEDS_BATCHIM[josa] !== (final !== "none")) {
-        bad.push(m[0]);
+        bad.push({ index: m.index, text: m[0], josa });
       }
     }
     m = re.exec(text);

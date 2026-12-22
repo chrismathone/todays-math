@@ -96,6 +96,7 @@ const stackProblems = codes.flatMap((unit) =>
           b = a + intBetween(rng, 1, 2);
         const c = b + intBetween(rng, 1, 2),
           d = intBetween(rng, 1, a - 1);
+        const [front, back] = [b, c];
         const high = difficulty === "심화상";
         const locations = `바닥은 가로 두 칸, 세로 두 칸입니다. 앞줄의 왼쪽과 오른쪽은 각각 $${a}$층, $${b}$층이고 뒷줄의 왼쪽과 오른쪽은 각각 $${c}$층, $${d}$층입니다.`;
         if (unit === 1) {
@@ -146,6 +147,10 @@ const stackProblems = codes.flatMap((unit) =>
           };
         }
         if (unit === 3) {
+          // 답은 두 높이에만 달려 있어 그대로면 여섯 쌍뿐이다. 쓰지 않던 a, d 로 나머지 여섯 쌍을 연다.
+          // a = 2, 그리고 a = 3 · front = 5 · d = 1 은 검토해 은행에 실은 문항이 있어 그대로 둔다.
+          const b = a === 3 && d === 2 ? front - 2 : front;
+          const c = a === 3 && d === 1 && front === 4 ? back + 2 : back;
           const max = 2 * b + c + b;
           const min = b + c + 2;
           const answer = high ? max - min : min;

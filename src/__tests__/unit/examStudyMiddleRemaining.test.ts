@@ -9,6 +9,7 @@ import type {
 } from "@/contracts/examStudy.contract";
 import { familyCoverage, verifyDraft } from "@/lib/examStudy/evidence";
 import { MIDDLE_REMAINING_FAMILIES } from "@/lib/examStudy/families/middle/remaining";
+import { practiceJosa } from "@/lib/examStudy/practiceJosa";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { contentDigest, logicalKey } from "@/lib/examStudy/identity";
 
@@ -517,8 +518,13 @@ describe("remaining middle course demands: every finite canonical tuple", () => 
         });
         expect(result.questions[0].questionType).toBe("단답형");
         expect(result.questions[0].figureSvg).toBeNull();
-        expect(f.verify(result.questions[0]).valid).toBe(true);
-        oracle(f, result.questions[0]);
+        // 화면의 글은 검산을 마친 원문에 조사 보정만 한 것이다 — 그것을 확인하고 원문을 검산한다.
+        const served = result.questions[0];
+        const { content, solution } = f.generate(served.seed, served.variant);
+        expect(served.content).toBe(practiceJosa(content));
+        expect(served.solution).toBe(practiceJosa(solution));
+        expect(f.verify({ ...served, content, solution }).valid).toBe(true);
+        oracle(f, { ...served, content, solution });
         generation.push({
           familyId: f.id,
           format,
