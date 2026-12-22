@@ -27,6 +27,13 @@ import type {
   practiceHomeworkCreateSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningClassOption } from "@/contracts/englishListeningHttp.contract";
+import {
+  englishItemPaths,
+  type EnglishItemPage,
+  type EnglishItemPatch,
+  type EnglishItemQuery,
+  type EnglishItemRow,
+} from "@/contracts/englishItem.contract";
 import { practicePreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
 
 /** 다시 듣기에서 다음 문장으로 넘어가는 법 — 숙제(시험)를 만들 때 고르는 옵션(계약 5차 · 세트 칸이 아니다) */
@@ -268,6 +275,17 @@ export interface TeacherPracticeSource {
   previewSet(setId: string, signal?: AbortSignal): Promise<PreviewSet>;
   audioUrl(setId: string, assetId: string): string;
   imageUrl(setId: string, key: string): string;
+  /** «듣기 문항» — 문항 · 묶음 찾기(개수까지) · 한 문항 · 교사가 고치는 칸(`englishItem.contract.ts`) */
+  items(
+    query: EnglishItemQuery,
+    signal?: AbortSignal,
+  ): Promise<EnglishItemPage>;
+  item(code: string, signal?: AbortSignal): Promise<EnglishItemRow>;
+  patchItem(
+    code: string,
+    patch: EnglishItemPatch,
+    signal?: AbortSignal,
+  ): Promise<EnglishItemRow>;
 }
 
 export class PracticeRequestError extends Error {
@@ -394,6 +412,23 @@ export function createHttpTeacherSource(): TeacherPracticeSource {
       request(practicePreviewPaths.set(setId), signal),
     audioUrl: (setId, assetId) => practicePreviewPaths.audio(setId, assetId),
     imageUrl: (setId, key) => practicePreviewPaths.image(setId, key),
+    items: (query, signal) =>
+      request<{ data: EnglishItemPage }>(
+        englishItemPaths.list(query),
+        signal,
+      ).then(({ data }) => data),
+    item: (code, signal) =>
+      request<{ data: EnglishItemRow }>(
+        englishItemPaths.item(code),
+        signal,
+      ).then(({ data }) => data),
+    patchItem: (code, patch, signal) =>
+      request<{ data: EnglishItemRow }>(
+        englishItemPaths.item(code),
+        signal,
+        "PATCH",
+        patch,
+      ).then(({ data }) => data),
   };
   return source;
 }

@@ -44,6 +44,7 @@ import {
   type DemoRecord,
   type DemoSet,
 } from "./demoData";
+import { createDemoItems, type DemoItems } from "./demoItems";
 import { DEFAULT_RELISTEN } from "./model";
 import {
   PracticeRequestError,
@@ -69,6 +70,8 @@ export interface LocalSourceOptions {
     signal?: AbortSignal,
   ) => Promise<ListeningPracticeSet>;
   audioUrl?: (setId: string, assetId: string) => string;
+  /** 지어낸 세트의 소리 — 없으면 «음원 없음»(시연 화면은 신호음을 짓는다) */
+  fabricatedAudioUrl?: (set: ListeningPracticeSet) => string;
   imageUrl?: (setId: string, key: string) => string;
   today?: string;
   /** 응답을 늦춘다(ms) — 시연에서 읽는 중 모습을 보려면 */
@@ -214,8 +217,20 @@ export function createLocalTeacherSource(
     origin: set.kind === "original" ? "original" : "variant",
     durationMs: set.durationMs,
   });
+  /** «듣기 문항» 자료 — 목록을 처음 열 때 짓는다(문항 천여 개) */
+  let itemStore: DemoItems | null = null;
+  const demoItems = () =>
+    (itemStore ??= createDemoItems(
+      catalog,
+      (setId) =>
+        homeworks.filter((h) => summary(h).setIds.includes(setId)).length,
+    ));
+  const setById = (setId: string): DemoSet | undefined =>
+    byId.get(setId) ?? demoItems().materials.find((m) => m.setId === setId);
+  const voiced = (setId: string) =>
+    demoItems().materials.find((m) => m.setId === setId)?.voiced ?? true;
   const fullSet = async (setId: string, signal?: AbortSignal) => {
-    const set = byId.get(setId);
+    const set = setById(setId);
     if (!set) throw notFound();
     if (set.fabricated) return fabricatedPracticeSet(set);
     if (!options.fetchReal) throw notFound();
@@ -559,7 +574,7 @@ export function createLocalTeacherSource(
     },
     previewSets: (signal) => wait(catalog.map(preview), signal),
     previewSet: async (setId, signal) => {
-      const set = byId.get(setId);
+      const set = setById(setId);
       if (!set) throw notFound();
       const full = await fullSet(setId, signal);
       const audio = [
@@ -575,11 +590,25 @@ export function createLocalTeacherSource(
       };
       return wait(result, signal);
     },
-    audioUrl: (setId, assetId) =>
-      byId.get(setId)?.fabricated
-        ? ""
-        : (options.audioUrl?.(setId, assetId) ?? ""),
+    audioUrl: (setId, assetId) => {
+      const set = setById(setId);
+      if (!set?.fabricated) return options.audioUrl?.(setId, assetId) ?? "";
+      return options.fabricatedAudioUrl && voiced(setId)
+        ? options.fabricatedAudioUrl(fabricatedPracticeSet(set))
+        : "";
+    },
     imageUrl: (setId, key) => options.imageUrl?.(setId, key) ?? "",
+    items: async (query, signal) => wait(demoItems().search(query), signal),
+    item: async (code, signal) => {
+      const row = demoItems().item(code);
+      if (!row) throw notFound();
+      return wait(row, signal);
+    },
+    patchItem: async (code, patch, signal) => {
+      const row = demoItems().patch(code, patch);
+      if (!row) throw notFound();
+      return wait(row, signal);
+    },
   };
   return source;
 }
