@@ -24,6 +24,7 @@ import {
   WEATHER_PICTURES,
   assembleSource,
   bankDraftSchema,
+  BACKSTAGE,
   checkBankItem,
   choiceValue,
   stemFormsFor,
@@ -256,7 +257,7 @@ describe("문항 검사", () => {
     expect(
       stemMatches(
         meaning,
-        "대화를 듣고, 남자의 “It was a close call.”이 의미하는 바로 가장 적절한 것을 고르시오.",
+        "대화를 듣고, 남자가 말한 “It was a close call.”의 의미로 가장 적절한 것을 고르시오.",
       ),
     ).toBe(true);
   });
@@ -327,6 +328,22 @@ describe("문항 검사", () => {
     bank.bank.add("중2-1-low-01", lines);
     expect(check(draft(), slot(), bank).join()).toContain("앞서 만든 문항");
   });
+  it("해설에 만드는 사정이 새면 잡고, 근거는 그대로 둔다", () => {
+    expect(
+      BACKSTAGE.test(
+        "보기를 이른 시각부터 놓고 정답을 5번에 두어야 해서 10:00은 넣지 않았다.",
+      ),
+    ).toBe(true);
+    expect(BACKSTAGE.test("정답을 5번에 맞추려고 바꿨다.")).toBe(true);
+    for (const fine of [
+      "정답",
+      "5번 버스에 두고 내린 가방을 찾으려고 전화했다.",
+      "여자가 상자를 선반에 놓고 가라고 했다.",
+      "정답은 여자가 말한 half an hour 로 갈린다.",
+    ])
+      expect(BACKSTAGE.test(fine)).toBe(false);
+  });
+
   it("날씨 그림은 정해 둔 것만 · 그림 상황은 번호를 부른다", () => {
     const weather = slot({ type: "visual", fn: "weather" });
     const names = Object.keys(WEATHER_PICTURES).slice(0, 5);
@@ -479,5 +496,15 @@ it("소리만으로 보는 흠 — 긴 멈춤 · 되풀이(너무 김) · 빠뜨
   expect(soundDefects({ ...clip, innerSilenceMs: 1100 })).toEqual([]);
   expect(soundDefects({ ...clip, seconds: 5 })[0]).toContain("너무 김");
   expect(soundDefects({ ...clip, seconds: 1.2 })[0]).toContain("너무 짧음");
-  expect(soundDefects({ ...clip, chars: 8, seconds: 3 })).toEqual([]);
+  // Astra 가 짚은 두 조각(2026-12-22) — 문장을 두 번 말한 0.61배 · 소리가 찌그러진 «Number two.» 0.38배.
+  const at = (chars: number, ratio: number) => ({
+    ...clip,
+    chars,
+    seconds: chars / (clip.medianCps * ratio),
+  });
+  expect(soundDefects(at(51, 0.61))[0]).toContain("너무 김");
+  expect(soundDefects(at(42, 0.7))).toEqual([]);
+  expect(soundDefects(at(11, 0.38))[0]).toContain("너무 김");
+  expect(soundDefects(at(11, 0.69))).toEqual([]);
+  expect(soundDefects(at(4, 0.3))).toEqual([]);
 });

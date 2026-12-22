@@ -299,6 +299,10 @@ export function stemMatches(slot: BankSlot, stem: string): boolean {
 }
 
 /** 기계로 잰 문제 — 비면 통과. 문장은 쓰는 이에게 그대로 돌려준다. */
+/** 해설에 새어 나온 만드는 사정 — 정답 자리 · 보기 차례 · 칸 조건. */
+export const BACKSTAGE =
+  /정답(?:을|은|이)? ?[^.]{0,12}(?:번|자리)에 (?:두|놓|맞추)|보기(?:를|에|는)? [^.]{0,20}(?:놓고|넣지 않|두어야)|정답 자리|칸 조건|출제 조건|목표 낱말/;
+
 export function checkBankItem(
   { slot, item, cast }: BankItem,
   indexes: OverlapIndexes,
@@ -430,6 +434,15 @@ export function checkBankItem(
     if (plain(joined).includes(plain(texts[slot.answer - 1])))
       issues.push("정답 문장이 대본에 그대로 나옵니다.");
   }
+
+  // 해설은 학생이 읽는다 — 만드는 사정이 새면 안 된다.
+  const backstage = [item.evidence, ...item.distractorNotes]
+    .map((note) => BACKSTAGE.exec(note)?.[0])
+    .find(Boolean);
+  if (backstage)
+    issues.push(
+      `해설에 만드는 사정을 적지 마세요 — 대본의 근거만: «${backstage}»`,
+    );
 
   // 겹침 — 겹친 말을 알려 주어야 고칠 수 있다.
   const original = indexes.original.measure(lines);

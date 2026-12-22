@@ -46,8 +46,12 @@ export class CliPool {
   private active = 0;
   private waiting: (() => void)[] = [];
   private stopped: Error | null = null;
-  readonly calls: { kind: string; seconds: number; outputTokens: number }[] =
-    [];
+  readonly calls: {
+    kind: string;
+    seconds: number;
+    outputTokens: number;
+    inputTokens?: number;
+  }[] = [];
 
   constructor(readonly limit: number) {
     if (!Number.isInteger(limit) || limit < 1 || limit > 6)
@@ -231,6 +235,9 @@ export class CliPool {
         kind: "codex",
         seconds: (Date.now() - started) / 1000,
         outputTokens: tokens,
+        inputTokens: [
+          ...result.stdout.matchAll(/"input_tokens":(\d+)/g),
+        ].reduce((n, m) => n + Number(m[1]), 0),
       });
       return answer;
     } finally {

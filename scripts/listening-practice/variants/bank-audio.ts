@@ -46,6 +46,13 @@ import { CLIP_LIMITS, longestInnerSilenceMs } from "./lib/transcriptCheck";
 import { pcmToMp3 } from "./lib/transcriptUnits";
 import { estimateTtsUsd } from "./lib/voices";
 
+/**
+ * 말이 늘어진 조각의 문턱(가운데 값의 몇 배보다 느린가) — 변형의 0.60 보다 높다. 중2 시범에서 Astra 가 «문장을 두 번 말한다»고
+ * 짚은 조각이 0.61 이었고 그다음으로 느린 멀쩡한 조각은 0.70 이었다(2026-12-22). 짧은 말(12자 미만)은 원래 흔들려 0.5 —
+ * 찌그러진 소리가 붙은 «Number two.» 가 0.38, 멀쩡한 번호는 0.69 ~ 0.72.
+ */
+export const BANK_SLOW_RATIO = { line: 0.66, short: 0.5, shortMinChars: 8 };
+
 /** 글 없이 소리만으로 보는 흠. `medianCps` 는 같은 갈래(영어 말 · 한국어 안내)의 초당 글자 가운데 값. */
 export function soundDefects(clip: {
   narrator: boolean;
@@ -63,10 +70,11 @@ export function soundDefects(clip: {
   if (clip.innerSilenceMs > limit)
     defects.push(`멈춤 ${clip.innerSilenceMs}ms`);
   const ratio = clip.chars / clip.seconds / clip.medianCps;
-  if (clip.chars >= CLIP_LIMITS.cpsMinChars && clip.medianCps > 0) {
-    if (ratio < CLIP_LIMITS.cpsRatio[0])
+  const short = clip.chars < CLIP_LIMITS.cpsMinChars;
+  if (clip.chars >= BANK_SLOW_RATIO.shortMinChars && clip.medianCps > 0) {
+    if (ratio < (short ? BANK_SLOW_RATIO.short : BANK_SLOW_RATIO.line))
       defects.push(`너무 김 ×${ratio.toFixed(2)}`);
-    if (ratio > CLIP_LIMITS.cpsRatio[1])
+    if (!short && ratio > CLIP_LIMITS.cpsRatio[1])
       defects.push(`너무 짧음 ×${ratio.toFixed(2)}`);
   }
   return defects;
@@ -167,8 +175,9 @@ async function main() {
           ),
         );
       }
+      const pool = new CliPool(1);
       const answer = JSON.parse(
-        await new CliPool(1).codex(
+        await pool.codex(
           [
             `폴더 ${dir} 의 소리 파일 ${listen.map((n) => `q${n}.wav`).join(", ")} 를 하나씩 직접 들으세요(도구가 돌려주는 소리를 귀로 듣는 것입니다. 받아쓰기 프로그램이나 외부 서비스는 쓰지 마세요).`,
             "소리를 듣지 못하면 짐작하지 말고 heardWith 에 «못 들음»과 까닭을 적고 files 를 비우세요.",
@@ -185,6 +194,10 @@ async function main() {
         files: { file: string; english: string; oddSounds: string }[];
       };
       console.log(`들은 길: ${answer.heardWith}`);
+      const [call] = pool.calls;
+      console.log(
+        `문항 ${listen.length}개 · ${Math.round(call.seconds)}초 · 넣은 글 ${call.inputTokens ?? "?"}토큰 · 답 ${call.outputTokens}토큰`,
+      );
       for (const number of listen) {
         const heard = answer.files.find((f) => f.file.includes(`q${number}.`));
         const own = werTokens(
