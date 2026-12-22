@@ -95,7 +95,7 @@ describe("R2 scope, registration and unchanged existing output", () => {
       (e) =>
         e.grade === "중3" &&
         e.rpmBook !== "manual-20261018" &&
-        e.rpmBook !== "choose-20261222", // 뒤에 더한 묶음
+        !["choose-20261222", "gap-20261222"].includes(e.rpmBook), // 뒤에 더한 묶음
     );
     expect(old).toHaveLength(299);
     const h = createHash("sha256");
@@ -124,7 +124,7 @@ describe("R2 scope, registration and unchanged existing output", () => {
           (e) =>
             e.grade === "중3" &&
             e.unitSection === section &&
-            e.rpmBook !== "choose-20261222",
+            !["choose-20261222", "gap-20261222"].includes(e.rpmBook),
         ),
       ).toHaveLength(14);
     }

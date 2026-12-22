@@ -273,8 +273,14 @@ export class Plane {
         this.ink.push([...A, ...B]);
         this.segments[`${id}${a}${b}`] = { points: [id + a, id + b], ...opt };
       },
-      axes: (xr: XY, yr: XY) => {
+      /** `keepNames` — 뒤에 놓는 글이 축 이름 자리를 비켜 가게 한다(이미 실린 유형의 그림은 그대로 둔다). */
+      axes: (xr: XY, yr: XY, keepNames = false) => {
         const thin = { arrows: "end", stroke_width: 1 };
+        if (keepNames) {
+          const [ex, ey] = [px([xr[1], 0]), px([0, yr[1]])];
+          this.boxes.push([ex[0] - 9, ex[1], ex[0] + 9, ex[1] + 24]);
+          this.boxes.push([ey[0] - 24, ey[1] - 11, ey[0], ey[1] + 11]);
+        }
         segment("axisx", [xr[0], 0], [xr[1], 0], thin);
         segment("axisy", [0, yr[0]], [0, yr[1]], thin);
         label("namex", [xr[1], 0], "$x$", "S");

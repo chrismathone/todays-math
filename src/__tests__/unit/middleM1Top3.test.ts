@@ -2048,7 +2048,7 @@ describe("중1 3차 확대 갈래 — ㉢ 형제와의 겹침", () => {
     const siblings = all.filter(
       (t) =>
         t.key !== K52 &&
-        t.rpmBook !== "choose-20261222" && // 보기 번호로 답하는 묶음은 이 실측 뒤에 들어왔다
+        !["choose-20261222", "gap-20261222"].includes(t.rpmBook) && // 기출 보강 묶음은 이 실측 뒤에 들어왔다
         generateMiddleProblem(t.key, OVERLAP_SEED, 0).unitSection ===
           mine.unitSection,
     );

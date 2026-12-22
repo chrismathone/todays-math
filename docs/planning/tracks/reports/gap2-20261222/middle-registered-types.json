@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 1,
+  "rpmBook": "gap-20261222",
+  "scope": "기출 보강 2차의 등록 명단 — DB 적재 승인이 아니다 · RPM 유형이 아니다",
+  "types": [
+    {
+      "key": "gap-20261222|순서쌍과 좌표평면(응용)|M1-005",
+      "grade": "중1",
+      "unitSection": "순서쌍과 좌표평면(응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "순서쌍과 좌표평면(응용)",
+      "rpmType": "M1-005",
+      "rpmTitle": "좌표평면 위 네 점의 사각형 넓이"
+    },
+    {
+      "key": "gap-20261222|유리수의 곱셈|M1-018",
+      "grade": "중1",
+      "unitSection": "유리수의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 곱셈",
+      "rpmType": "M1-018",
+      "rpmTitle": "세 수를 뽑아 곱한 최댓값과 최솟값"
+    },
+    {
+      "key": "gap-20261222|일차식의 뜻Ⅰ|M1-023",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차식의 뜻Ⅰ",
+      "rpmType": "M1-023",
+      "rpmTitle": "다항식의 차수·계수·상수항의 합"
+    },
+    {
+      "key": "gap-20261222|소인수분해|M1-024",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-024",
+      "rpmTitle": "소인수분해 꼴의 지수와 소인수의 합"
+    },
+    {
+      "key": "gap-20261222|반비례 관계 y=a/x의 그래프|M1-031",
+      "grade": "중1",
+      "unitSection": "반비례 관계 y=a/x의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "반비례 관계 y=a/x의 그래프",
+      "rpmType": "M1-031",
+      "rpmTitle": "반비례 그래프 위 정수 좌표 점의 개수"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(해의 응용)|M1-033",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(해의 응용)",
+      "rpmType": "M1-033",
+      "rpmTitle": "해가 음의 정수인 방정식의 자연수 a"
+    },
+    {
+      "key": "gap-20261222|유리수의 나눗셈|M1-038",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-038",
+      "rpmTitle": "각 변에 놓인 세 수의 곱이 같은 그림"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(해의 응용)|M1-039",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(해의 응용)",
+      "rpmType": "M1-039",
+      "rpmTitle": "두 일차방정식의 해가 같을 때 상수 구하기"
+    },
+    {
+      "key": "gap-20261222|반비례 관계 y=a/x의 그래프|M1-047",
+      "grade": "중1",
+      "unitSection": "반비례 관계 y=a/x의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "반비례 관계 y=a/x의 그래프",
+      "rpmType": "M1-047",
+      "rpmTitle": "반비례 그래프가 지나는 두 점과 상수"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(해의 응용)|M1-051",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(해의 응용)",
+      "rpmType": "M1-051",
+      "rpmTitle": "괄호 있는 방정식의 해가 자연수일 조건"
+    },
+    {
+      "key": "gap-20261222|일차방정식의 활용(해의 응용)|M1-052",
+      "grade": "중1",
+      "unitSection": "일차방정식의 활용(해의 응용)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차방정식의 활용(해의 응용)",
+      "rpmType": "M1-052",
+      "rpmTitle": "해가 자연수가 되게 하는 상수의 합"
+    },
+    {
+      "key": "gap-20261222|최대공약수와 최소공배수의 활용|M1-054",
+      "grade": "중1",
+      "unitSection": "최대공약수와 최소공배수의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "최대공약수와 최소공배수의 활용",
+      "rpmType": "M1-054",
+      "rpmTitle": "벽돌을 쌓아 가장 작은 정육면체 만들기"
+    },
+    {
+      "key": "gap-20261222|일차함수의 그래프의 성질|M2-004",
+      "grade": "중2",
+      "unitSection": "일차함수의 그래프의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차함수의 그래프의 성질",
+      "rpmType": "M2-004",
+      "rpmTitle": "평행이동한 그래프가 지나는 점의 좌표"
+    },
+    {
+      "key": "gap-20261222|지수법칙|M2-015",
+      "grade": "중2",
+      "unitSection": "지수법칙",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "지수법칙",
+      "rpmType": "M2-015",
+      "rpmTitle": "같은 거듭제곱의 합이 든 분수식 계산"
+    },
+    {
+      "key": "gap-20261222|유리수와 소수|M2-026",
+      "grade": "중2",
+      "unitSection": "유리수와 소수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "유리수와 소수",
+      "rpmType": "M2-026",
+      "rpmTitle": "유한소수 조건과 기약분수의 꼴"
+    },
+    {
+      "key": "gap-20261222|확률의 뜻과 성질|M2-031",
+      "grade": "중2",
+      "unitSection": "확률의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "확률의 뜻과 성질",
+      "rpmType": "M2-031",
+      "rpmTitle": "영이 든 숫자 카드로 만든 수의 확률"
+    },
+    {
+      "key": "gap-20261222|순환소수의 분수 표현|M2-034",
+      "grade": "중2",
+      "unitSection": "순환소수의 분수 표현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "순환소수의 분수 표현",
+      "rpmType": "M2-034",
+      "rpmTitle": "거듭제곱 분모의 끝없는 합을 기약분수로"
+    },
+    {
+      "key": "gap-20261222|연립방정식의 활용(수, 평균, 나이)|M2-050",
+      "grade": "중2",
+      "unitSection": "연립방정식의 활용(수, 평균, 나이)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "연립방정식의 활용(수, 평균, 나이)",
+      "rpmType": "M2-050",
+      "rpmTitle": "두 자리 수의 자리를 바꾼 연립방정식"
+    },
+    {
+      "key": "gap-20261222|연립방정식의 풀이의 응용|M2-053",
+      "grade": "중2",
+      "unitSection": "연립방정식의 풀이의 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "연립방정식의 풀이의 응용",
+      "rpmType": "M2-053",
+      "rpmTitle": "계수를 서로 바꾸어 푼 연립방정식"
+    },
+    {
+      "key": "gap-20261222|확률의 계산|M2-059",
+      "grade": "중2",
+      "unitSection": "확률의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "확률의 계산",
+      "rpmType": "M2-059",
+      "rpmTitle": "주사위 눈만큼 도형 변을 도는 점의 확률"
+    },
+    {
+      "key": "gap-20261222|지수법칙|M2-069",
+      "grade": "중2",
+      "unitSection": "지수법칙",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "지수법칙",
+      "rpmType": "M2-069",
+      "rpmTitle": "거듭제곱의 곱의 자릿수 구하기"
+    },
+    {
+      "key": "gap-20261222|일차함수의 활용(속력, 도형, 기타)|M2-077",
+      "grade": "중2",
+      "unitSection": "일차함수의 활용(속력, 도형, 기타)",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "일차함수의 활용(속력, 도형, 기타)",
+      "rpmType": "M2-077",
+      "rpmTitle": "움직이는 점과 사다리꼴의 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각형의 외심|M2-006",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 외심",
+      "rpmType": "M2-006",
+      "rpmTitle": "외심에서 꼭지각과 중심각으로 각 구하기"
+    },
+    {
+      "key": "gap-20261222|이등변삼각형의 성질|M2-009",
+      "grade": "중2",
+      "unitSection": "이등변삼각형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이등변삼각형의 성질",
+      "rpmType": "M2-009",
+      "rpmTitle": "길이가 같은 선분이 이어진 도형의 각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 닮음 조건|M2-013",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 닮음 조건",
+      "rpmType": "M2-013",
+      "rpmTitle": "한 각을 공유하는 닮은 삼각형의 변의 길이"
+    },
+    {
+      "key": "gap-20261222|평행선 사이의 선분의 길이의 비|M2-019",
+      "grade": "중2",
+      "unitSection": "평행선 사이의 선분의 길이의 비",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "평행선 사이의 선분의 길이의 비",
+      "rpmType": "M2-019",
+      "rpmTitle": "사다리꼴의 평행선에서 두 길이의 합"
+    },
+    {
+      "key": "gap-20261222|평행사변형의 성질|M2-022",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "평행사변형의 성질",
+      "rpmType": "M2-022",
+      "rpmTitle": "평행사변형의 성질로 두 미지수 구하기"
+    },
+    {
+      "key": "gap-20261222|직사각형, 마름모, 정사각형|M2-023",
+      "grade": "중2",
+      "unitSection": "직사각형, 마름모, 정사각형",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "직사각형, 마름모, 정사각형",
+      "rpmType": "M2-023",
+      "rpmTitle": "정사각형과 이등변삼각형이 만든 각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 닮음 조건|M2-028",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 닮음 조건",
+      "rpmType": "M2-028",
+      "rpmTitle": "직각삼각형의 수선과 빗변 중점의 닮음"
+    },
+    {
+      "key": "gap-20261222|삼각형의 닮음 조건|M2-029",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 닮음 조건",
+      "rpmType": "M2-029",
+      "rpmTitle": "직각삼각형의 수선과 빗변 위 선분"
+    },
+    {
+      "key": "gap-20261222|평행사변형의 성질|M2-030",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "평행사변형의 성질",
+      "rpmType": "M2-030",
+      "rpmTitle": "평행사변형에서 각의 이등분선과 연장선"
+    },
+    {
+      "key": "gap-20261222|삼각형의 무게중심|M2-036",
+      "grade": "중2",
+      "unitSection": "삼각형의 무게중심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 무게중심",
+      "rpmType": "M2-036",
+      "rpmTitle": "무게중심과 중점연결로 선분 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|피타고라스 정리의 활용|M2-040",
+      "grade": "중2",
+      "unitSection": "피타고라스 정리의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "피타고라스 정리의 활용",
+      "rpmType": "M2-040",
+      "rpmTitle": "직각삼각형의 수선과 넓이·변의 길이"
+    },
+    {
+      "key": "gap-20261222|삼각형의 내심|M2-048",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-048",
+      "rpmTitle": "이등변삼각형의 외심과 내심이 이루는 각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 닮음 조건|M2-055",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 닮음 조건",
+      "rpmType": "M2-055",
+      "rpmTitle": "닮은 삼각형 그림에서 변의 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각형의 내심|M2-060",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-060",
+      "rpmTitle": "내심을 이용한 둘레와 넓이"
+    },
+    {
+      "key": "gap-20261222|삼각형의 내심|M2-061",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-061",
+      "rpmTitle": "외심·내심 연장선이 만드는 각"
+    },
+    {
+      "key": "gap-20261222|평행사변형의 성질|M2-063",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "평행사변형의 성질",
+      "rpmType": "M2-063",
+      "rpmTitle": "평행사변형에서 각의 크기 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각형의 내심|M2-071",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-071",
+      "rpmTitle": "내접원 접점까지의 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|평행사변형의 성질|M2-073",
+      "grade": "중2",
+      "unitSection": "평행사변형의 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "평행사변형의 성질",
+      "rpmType": "M2-073",
+      "rpmTitle": "평행사변형 변의 중점과 수선이 만드는 각"
+    },
+    {
+      "key": "gap-20261222|삼각형의 무게중심|M2-074",
+      "grade": "중2",
+      "unitSection": "삼각형의 무게중심",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 무게중심",
+      "rpmType": "M2-074",
+      "rpmTitle": "무게중심과 작은 삼각형으로 넓이 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각형의 닮음 조건|M2-080",
+      "grade": "중2",
+      "unitSection": "삼각형의 닮음 조건",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각형의 닮음 조건",
+      "rpmType": "M2-080",
+      "rpmTitle": "정삼각형 접기와 닮음"
+    },
+    {
+      "key": "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-016",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmType": "M3-016",
+      "rpmTitle": "일반형 그래프로 계수와 함숫값 부호 판정"
+    },
+    {
+      "key": "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-017",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmType": "M3-017",
+      "rpmTitle": "두 포물선이 겹치는 평행이동의 양"
+    },
+    {
+      "key": "gap-20261222|제곱근의 뜻과 성질|M3-018",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-018",
+      "rpmTitle": "양·음의 제곱근을 찾아 합 구하기"
+    },
+    {
+      "key": "gap-20261222|인수분해의 응용|M3-024",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해의 응용",
+      "rpmType": "M3-024",
+      "rpmTitle": "분모를 유리화한 뒤 인수분해로 식의 값"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-029",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-029",
+      "rpmTitle": "제곱근 덧셈·뺄셈 뒤 계수 비교"
+    },
+    {
+      "key": "gap-20261222|무리수와 실수|M3-036",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "무리수와 실수",
+      "rpmType": "M3-036",
+      "rpmTitle": "정사각형 대각선으로 수직선의 점 찾기"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-040",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-040",
+      "rpmTitle": "모눈 위 정사각형으로 두 무리수 나타내기"
+    },
+    {
+      "key": "gap-20261222|이차함수와 그래프|M3-041",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-041",
+      "rpmTitle": "함숫값으로 상수를 정해 다른 함숫값 구하기"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-043",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-043",
+      "rpmTitle": "유리화한 두 수의 합과 곱으로 식의 값"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-050",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-050",
+      "rpmTitle": "무리수가 든 식의 정수·소수 부분"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-059",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-059",
+      "rpmTitle": "유리화한 뒤 유리수 계수 비교"
+    },
+    {
+      "key": "gap-20261222|다항식의 곱셈|M3-060",
+      "grade": "중3",
+      "unitSection": "다항식의 곱셈",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "다항식의 곱셈",
+      "rpmType": "M3-060",
+      "rpmTitle": "켤레 분모를 유리화한 두 분수의 합과 차"
+    },
+    {
+      "key": "gap-20261222|이차함수와 그래프|M3-065",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-065",
+      "rpmTitle": "x축 대칭인 이차함수 그래프가 지나는 점"
+    },
+    {
+      "key": "gap-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-070",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmType": "M3-070",
+      "rpmTitle": "서로의 꼭짓점을 지나는 두 이차함수"
+    },
+    {
+      "key": "gap-20261222|인수분해의 응용|M3-075",
+      "grade": "중3",
+      "unitSection": "인수분해의 응용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "인수분해의 응용",
+      "rpmType": "M3-075",
+      "rpmTitle": "인수분해를 이용한 큰 수의 분수식 계산"
+    },
+    {
+      "key": "gap-20261222|근호를 포함한 식의 계산|M3-078",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-078",
+      "rpmTitle": "분배법칙과 유리화가 섞인 근호 혼합 계산"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-004",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-004",
+      "rpmTitle": "특수각 삼각형에서 변의 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-011",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-011",
+      "rpmTitle": "두 접선과 접점을 이은 현이 이루는 각"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-012",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-012",
+      "rpmTitle": "반원의 세 접선에서 선분 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-015",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-015",
+      "rpmTitle": "특수각 삼각비의 덧셈·곱셈 혼합 계산"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-020",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-020",
+      "rpmTitle": "원 그림에서 현과 관련된 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각비의 뜻|M3-025",
+      "grade": "중3",
+      "unitSection": "삼각비의 뜻",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 뜻",
+      "rpmType": "M3-025",
+      "rpmTitle": "변 위의 점에서 내린 수선과 닮음의 삼각비"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-027",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-027",
+      "rpmTitle": "0도·90도를 섞은 삼각비 혼합 계산"
+    },
+    {
+      "key": "gap-20261222|원주각의 활용|M3-028",
+      "grade": "중3",
+      "unitSection": "원주각의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각의 활용",
+      "rpmType": "M3-028",
+      "rpmTitle": "원에서 각의 크기 구하기 여러 유형"
+    },
+    {
+      "key": "gap-20261222|원의 접선|M3-037",
+      "grade": "중3",
+      "unitSection": "원의 접선",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원의 접선",
+      "rpmType": "M3-037",
+      "rpmTitle": "내접원의 접선 길이로 변의 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-052",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-052",
+      "rpmTitle": "수선으로 나눈 삼각형의 길이 구하기"
+    },
+    {
+      "key": "gap-20261222|삼각비의 값|M3-053",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-053",
+      "rpmTitle": "이어 붙인 직각삼각형의 특수각 길이"
+    },
+    {
+      "key": "gap-20261222|원주각|M3-056",
+      "grade": "중3",
+      "unitSection": "원주각",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원주각",
+      "rpmType": "M3-056",
+      "rpmTitle": "지름에 대한 원주각과 다른 원주각의 활용"
+    },
+    {
+      "key": "gap-20261222|원과 현|M3-057",
+      "grade": "중3",
+      "unitSection": "원과 현",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "원과 현",
+      "rpmType": "M3-057",
+      "rpmTitle": "중심에서 같은 거리에 있는 두 현"
+    },
+    {
+      "key": "gap-20261222|삼각비의 활용|M3-067",
+      "grade": "중3",
+      "unitSection": "삼각비의 활용",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "삼각비의 활용",
+      "rpmType": "M3-067",
+      "rpmTitle": "접은 직사각형 종이의 삼각형과 삼각비"
+    },
+    {
+      "key": "gap-20261222|대푯값과 산포도|M3-071",
+      "grade": "중3",
+      "unitSection": "대푯값과 산포도",
+      "rpmBook": "gap-20261222",
+      "rpmMinor": "대푯값과 산포도",
+      "rpmType": "M3-071",
+      "rpmTitle": "평균·분산으로 바뀐 자료의 표준편차 구하기"
+    }
+  ]
+}
