@@ -1,0 +1,341 @@
+/* 만들기 · 듣기 — Hi-fi H3(원장님 2026-12-22 확정). 틀 · 색은 maker.module.css 와 같다. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: #fff;
+}
+/* 문제지 PDF 등록 칸이 쓰는 옛 이름을 영어 색으로 */
+.import {
+  --e-accent: var(--learn-accent);
+  --e-line: #d8e0ed;
+  --e-line-soft: #d8e0ed;
+  --e-muted: var(--learn-muted, #596c86);
+  padding: 20px;
+  overflow: auto;
+}
+.import h2 {
+  font-weight: 750;
+}
+.panel :is(input, textarea),
+.info input {
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.script textarea,
+.question :is(textarea, input:not([type="radio"])),
+.field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+}
+.question textarea {
+  field-sizing: content;
+  max-height: 200px;
+  resize: vertical;
+}
+
+/* ── 자료 정보 ── */
+.info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.2fr) 150px minmax(0, 1.4fr);
+  align-items: center;
+  gap: 10px 20px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.field > span {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.field input {
+  min-height: 44px;
+}
+.info fieldset,
+.methodLine fieldset {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.rights {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.rights fieldset {
+  align-items: center;
+}
+.rights fieldset legend {
+  line-height: 36px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--learn-accent);
+  cursor: pointer;
+}
+.fold {
+  margin-left: auto;
+}
+.methodLine,
+.line,
+.latest {
+  margin-bottom: 12px;
+}
+.latest {
+  max-height: 320px;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* ── 묶음 · 음원 ── */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--panel-line);
+}
+.bar > * {
+  flex: none;
+}
+.bar > :first-child:not(:only-child) {
+  flex: 0 1 auto;
+  overflow-x: auto;
+}
+.audio {
+  flex: 1;
+  min-width: 0;
+}
+.audio button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── 대본 | 문항 ── */
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.script,
+.questions {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.script {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 20px;
+  border-right: 1px solid var(--panel-line);
+}
+.script > label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 150px;
+}
+.script > label > span,
+.spoken strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.script textarea {
+  flex: 1;
+  padding: 10px 14px;
+  line-height: 1.75;
+  resize: none;
+}
+.spoken,
+.spokenHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.spoken span {
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+}
+.panel button.small.small {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.questions {
+  padding: 14px 20px;
+}
+.questionsHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.questionsHead h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.questionsHead > span {
+  margin-right: auto;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.question {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.question header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.question header strong {
+  color: var(--learn-accent-hover);
+}
+.question img {
+  max-width: 100%;
+  height: auto;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.choice > :is(span, button) {
+  flex: none;
+  white-space: nowrap;
+}
+.choice input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--learn-accent);
+  cursor: pointer;
+}
+.add {
+  justify-self: start;
+}
+.labeled {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.labeled > span {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 40px;
+}
+.ranges {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.range button {
+  flex: none;
+}
+
+@container maker (max-width: 1400px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .info {
+    gap: 10px 12px;
+    grid-template-columns: auto minmax(0, 1fr) 120px minmax(0, 1.2fr);
+  }
+  .rights {
+    gap: 8px 12px;
+  }
+}
+@container maker (max-width: 860px) {
+  .panel {
+    height: auto;
+    overflow: visible;
+  }
+  .info,
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar {
+    flex-wrap: wrap;
+  }
+  .audio {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .info fieldset legend {
+    padding-right: 10px;
+  }
+  .audio section > div {
+    flex-wrap: wrap;
+  }
+  .script,
+  .questions {
+    overflow: visible;
+    padding: 14px;
+  }
+  .script {
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .script > label {
+    min-height: 220px;
+  }
+}

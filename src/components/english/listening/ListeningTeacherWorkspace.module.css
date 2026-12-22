@@ -233,6 +233,25 @@
   font-size: var(--text-caption);
   white-space: nowrap;
 }
+.player.compact {
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: 0;
+}
+.compact .playerMain {
+  flex-wrap: nowrap;
+}
+.compact .playerMain input {
+  accent-color: var(--learn-accent);
+}
+.compact > p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .reviewHeading {
   display: flex;
   align-items: center;

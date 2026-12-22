@@ -18,17 +18,9 @@ import {
   type ListeningReviewKind,
 } from "./ListeningReviewPanel";
 import { ListeningAssignments } from "./ListeningAssignments";
-import {
-  editListeningDraft,
-  emptyListeningEdit,
-  type ListeningEdit,
-} from "./listeningDraft";
-import {
-  ListeningRequestError,
-  listeningError,
-  listeningRequest,
-} from "./listeningClient";
-import { uploadListeningAudio } from "./listeningUpload";
+import { ListeningLatest } from "./ListeningLatest";
+import { listeningError, listeningRequest } from "./listeningClient";
+import { useListeningDraft } from "./useListeningDraft";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import { replaceScreenQuery, useScreenQuery } from "@/hooks/useScreenQuery";
 import s from "./ListeningTeacherWorkspace.module.css";
@@ -75,48 +67,7 @@ export default function ListeningStudio({
   const [materials, setMaterials] = useState<ListeningSetSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<ListeningSetDetail | null>(null);
-  const [draft, setDraft] = useState<ListeningEdit | null>(null);
-  const [editorSession, setEditorSession] = useState(0);
-  const [editorTarget, setEditorTarget] = useState<ListeningSetDetail | null>(
-    null,
-  );
-  const [baseline, setBaseline] = useState("");
-  const [pending, setPending] = useState("듣기 자료를 불러오는 중입니다.");
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
-  const [conflict, setConflict] = useState(false);
-  const [latest, setLatest] = useState<ListeningSetDetail | null>(null);
   const [assignmentDirty, setAssignmentDirty] = useState(false);
-  const target = useRef<ListeningSetDetail | null>(null);
-  const request = useRef<AbortController | null>(null);
-  const dirty = draft !== null && JSON.stringify(draft) !== baseline;
-
-  const run = useCallback(
-    async (label: string, task: (signal: AbortSignal) => Promise<void>) => {
-      request.current?.abort();
-      const controller = new AbortController();
-      request.current = controller;
-      setPending(label);
-      setError("");
-      setNotice("");
-      setConflict(false);
-      try {
-        await task(controller.signal);
-      } catch (cause) {
-        if (!controller.signal.aborted) {
-          setError(listeningError(cause));
-          setConflict(
-            cause instanceof ListeningRequestError && cause.status === 409,
-          );
-        }
-      } finally {
-        if (request.current === controller && !controller.signal.aborted)
-          setPending("");
-      }
-    },
-    [],
-  );
-
   const refreshList = useCallback(async (signal: AbortSignal) => {
     const items = await listeningRequest<ListeningSetSummary[]>(
       "/sets",
@@ -127,12 +78,35 @@ export default function ListeningStudio({
     setMaterials(items);
     setLoaded(true);
   }, []);
+  const editor = useListeningDraft({
+    initialPending: "듣기 자료를 불러오는 중입니다.",
+    onAdopt: setSelected,
+    afterSave: refreshList,
+  });
+  const {
+    draft,
+    setDraft,
+    dirty,
+    pending,
+    setPending,
+    notice,
+    setNotice,
+    error,
+    setError,
+    conflict,
+    latest,
+    setLatest,
+    requestRef,
+    run,
+    clear,
+    adopt,
+  } = editor;
 
   useEffect(() => {
     // 숙제 화면에서는 옛 자료 목록을 읽지 않는다
     if (!active || inPractice) return;
     const controller = new AbortController();
-    request.current = controller;
+    requestRef.current = controller;
     void listeningRequest<ListeningSetSummary[]>("/sets", controller.signal)
       .then((items) => {
         controller.signal.throwIfAborted();
@@ -144,14 +118,14 @@ export default function ListeningStudio({
         if (!controller.signal.aborted) setError(listeningError(cause));
       })
       .finally(() => {
-        if (!controller.signal.aborted && request.current === controller)
+        if (!controller.signal.aborted && requestRef.current === controller)
           setPending("");
       });
     return () => {
       controller.abort();
-      request.current?.abort();
+      requestRef.current?.abort();
     };
-  }, [active, inPractice]);
+  }, [active, inPractice, requestRef, setError, setPending]);
 
   useEffect(() => {
     if (!dirty && !assignmentDirty) return;
@@ -183,16 +157,7 @@ export default function ListeningStudio({
   }
   function beginEdit(value: ListeningSetDetail | null) {
     if (!allowDiscard()) return;
-    setEditorSession((value) => value + 1);
-    const next = value
-      ? editListeningDraft(value.document)
-      : emptyListeningEdit();
-    target.current = value;
-    setEditorTarget(value);
-    setDraft(next);
-    setBaseline(JSON.stringify(next));
-    setLatest(null);
-    setError("");
+    editor.begin(value);
     setArea("create");
   }
   const select = useCallback(
@@ -210,14 +175,11 @@ export default function ListeningStudio({
         );
         signal.throwIfAborted();
         setSelected(detail);
-        setDraft(null);
-        target.current = null;
-        setEditorTarget(null);
-        setLatest(null);
+        clear();
         setArea("materials");
       });
     },
-    [dirty, assignmentDirty, run],
+    [dirty, assignmentDirty, run, clear],
   );
 
   const consumedRequest = useRef<number | undefined>(undefined);
@@ -239,111 +201,28 @@ export default function ListeningStudio({
     consumedRequest.current = version;
     void select(id).finally(() => openedCallback.current?.(version));
   }, [active, loaded, pending, openSetRequest, select]);
-  function adopt(detail: ListeningSetDetail) {
-    target.current = detail;
-    setEditorTarget(detail);
-    setSelected(detail);
-    const next = editListeningDraft(detail.document);
-    setDraft(next);
-    setBaseline(JSON.stringify(next));
-    setLatest(null);
-  }
-  async function persist(value: ListeningEdit, signal: AbortSignal) {
-    let current = target.current;
-    if (!current) {
-      const { title, level, examId, rights, basis } = value;
-      current = await listeningRequest<ListeningSetDetail>(
-        "/sets",
-        signal,
-        "POST",
-        { title, level, examId, rights, basis },
-      );
-      signal.throwIfAborted();
-      target.current = current;
-      setEditorTarget(current);
-    }
-    const saved = await listeningRequest<ListeningSetDetail>(
-      `/sets/${encodeURIComponent(current.id)}`,
-      signal,
-      "PATCH",
-      { ...value, expectedRevision: current.revision },
-    );
-    signal.throwIfAborted();
-    target.current = saved;
-    setEditorTarget(saved);
-    const authoritative = await listeningRequest<ListeningSetDetail>(
-      `/sets/${encodeURIComponent(saved.id)}`,
-      signal,
-    );
-    signal.throwIfAborted();
-    adopt(authoritative);
-    return authoritative;
-  }
-  function save() {
-    if (!draft) return;
-    void run("초안을 저장하는 중입니다.", async (signal) => {
-      await persist(draft, signal);
-      setNotice("초안을 저장했습니다.");
-      await refreshList(signal);
-    });
-  }
-  function upload(groupId: string, file: File) {
-    if (!draft || !target.current) return;
-    void run("음원을 올리는 중입니다.", async (signal) => {
-      const current = dirty ? await persist(draft, signal) : target.current!;
-      const audio = await uploadListeningAudio(
-        current.id,
-        file,
-        signal,
-        (message) => {
-          if (!signal.aborted) setPending(message);
-        },
-      );
-      signal.throwIfAborted();
-      const withAudio = {
-        ...editListeningDraft(current.document),
-        groups: draft.groups.map((group) =>
-          group.id === groupId ? { ...group, audio } : group,
-        ),
-      };
-      setDraft(withAudio);
-      await persist(withAudio, signal);
-      setNotice("음원을 등록하고 초안을 저장했습니다.");
-      await refreshList(signal);
-    });
-  }
-  function review(
-    kind: ListeningReviewKind,
-    groupId?: string,
-    fromEditor = false,
-  ) {
-    const value = fromEditor ? target.current : selected;
-    if (!value && !fromEditor) return;
+  function review(kind: ListeningReviewKind, groupId?: string) {
+    if (!selected) return;
     void run("검수 확인을 기록하는 중입니다.", async (signal) => {
-      const current =
-        fromEditor && draft && (dirty || !value)
-          ? await persist(draft, signal)
-          : value!;
       await listeningRequest(
-        `/sets/${encodeURIComponent(current.id)}/review`,
+        `/sets/${encodeURIComponent(selected.id)}/review`,
         signal,
         "POST",
         {
-          expectedRevision: current.revision,
+          expectedRevision: selected.revision,
           kind,
           ...(groupId ? { groupId } : {}),
           ...(kind === "rights"
-            ? { basis: current.document.provenance.basis }
+            ? { basis: selected.document.provenance.basis }
             : {}),
         },
       );
       const detail = await listeningRequest<ListeningSetDetail>(
-        `/sets/${encodeURIComponent(current.id)}`,
+        `/sets/${encodeURIComponent(selected.id)}`,
         signal,
       );
       signal.throwIfAborted();
-      if (fromEditor) adopt(detail);
-      else setSelected(detail);
+      setSelected(detail);
       setNotice("검수 확인을 기록했습니다.");
     });
   }
@@ -364,18 +243,6 @@ export default function ListeningStudio({
       setSelected(detail);
       setNotice("자료를 발행했습니다.");
       await refreshList(signal);
-    });
-  }
-  function inspectLatest() {
-    const id = target.current?.id ?? selected?.id;
-    if (!id) return;
-    void run("최신 저장본을 확인하는 중입니다.", async (signal) => {
-      const detail = await listeningRequest<ListeningSetDetail>(
-        `/sets/${encodeURIComponent(id)}`,
-        signal,
-      );
-      signal.throwIfAborted();
-      setLatest(detail);
     });
   }
   const complete = selected
@@ -413,6 +280,18 @@ export default function ListeningStudio({
                 : "듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다."
             }
           >
+            {/* 연습 스위치가 켜지면 탭 줄이 없다 — 발행한 자료를 낼 길은 이 단추 하나다 */}
+            {practice && area !== "create" ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  setArea(area === "assignments" ? "materials" : "assignments")
+                }
+              >
+                {area === "assignments" ? "듣기 자료" : "과제와 결과"}
+              </button>
+            ) : null}
             {practice ? (
               <button
                 type="button"
@@ -466,16 +345,7 @@ export default function ListeningStudio({
         {pending && !inPractice ? (
           <div role="status" className={s.notice}>
             {pending}
-            <button
-              type="button"
-              onClick={() => {
-                request.current?.abort();
-                setPending("");
-                setError(
-                  "작업을 중단했습니다. 입력은 보존했습니다. 저장 여부는 최신 저장본에서 확인하세요.",
-                );
-              }}
-            >
+            <button type="button" onClick={editor.stop}>
               작업 중단
             </button>
           </div>
@@ -489,7 +359,10 @@ export default function ListeningStudio({
           <div role="alert" className={s.error}>
             <p>{error}</p>
             {conflict ? (
-              <button type="button" onClick={inspectLatest}>
+              <button
+                type="button"
+                onClick={() => editor.inspectLatest(selected?.id)}
+              >
                 최신 저장본 확인
               </button>
             ) : null}
@@ -506,39 +379,18 @@ export default function ListeningStudio({
           </div>
         ) : null}
         {latest ? (
-          <section className={s.formSection} aria-label="최신 저장본 비교">
-            <h2>최신 저장본 · 개정 {latest.revision}</h2>
-            <p>{latest.document.title || "제목 없는 초안"}</p>
-            <p>{latest.document.provenance.basis}</p>
-            {latest.document.groups.map((group, i) => (
-              <details key={group.id}>
-                <summary>묶음 {i + 1} 저장된 대본과 문항</summary>
-                <p className={s.transcript}>{group.transcript.text}</p>
-                {group.questions.map((q) => (
-                  <p key={q.id}>{q.prompt}</p>
-                ))}
-              </details>
-            ))}
-            <div className={s.actions}>
-              <button
-                type="button"
-                onClick={() => {
-                  if (allowDiscard()) {
-                    if (draft) adopt(latest);
-                    else {
-                      setSelected(latest);
-                      setLatest(null);
-                    }
-                  }
-                }}
-              >
-                최신 저장본으로 바꾸기
-              </button>
-              <button type="button" onClick={() => setLatest(null)}>
-                현재 입력 유지
-              </button>
-            </div>
-          </section>
+          <ListeningLatest
+            latest={latest}
+            onReplace={() => {
+              if (!allowDiscard()) return;
+              if (draft) adopt(latest);
+              else {
+                setSelected(latest);
+                setLatest(null);
+              }
+            }}
+            onKeep={() => setLatest(null)}
+          />
         ) : null}
       </div>
       {area === "materials" && loaded ? (
@@ -609,23 +461,17 @@ export default function ListeningStudio({
       {area === "create" && draft ? (
         <div className={s.workspace}>
           <ListeningDraftEditor
-            key={editorSession}
+            key={editor.session}
             draft={draft}
-            source={editorTarget?.document.source}
+            source={editor.saved?.document.source}
             setDraft={setDraft}
-            saved={editorTarget !== null}
+            saved={editor.saved !== null}
             busy={busy || !active}
-            mediaUrls={active ? (editorTarget?.mediaUrlsByAssetId ?? {}) : {}}
-            onSave={save}
-            onUpload={upload}
-            onConfirmRights={() => review("rights", undefined, true)}
-            rightsReviewed={
-              editorTarget?.document.rightsReview !== null &&
-              editorTarget !== null &&
-              draft.basis === editorTarget.document.provenance.basis &&
-              JSON.stringify(draft.rights) ===
-                JSON.stringify(editorTarget.document.rights)
-            }
+            mediaUrls={active ? (editor.saved?.mediaUrlsByAssetId ?? {}) : {}}
+            onSave={editor.save}
+            onUpload={editor.upload}
+            onConfirmRights={editor.confirmRights}
+            rightsReviewed={editor.rightsReviewed}
             onClose={() => {
               if (allowDiscard()) {
                 setDraft(null);
