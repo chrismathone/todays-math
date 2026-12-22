@@ -491,7 +491,7 @@ export function checkBankItem(
   if (form === "value") {
     const units = texts.map((t) => t.replace(/[\d.,: ]/g, ""));
     if (
-      /분|명|개|권|장|마리|대|자루|병|m$/.test(units[0]) &&
+      /분|명|개|권|장|마리|대|자루|병|(?<![ap])m$/.test(units[0]) &&
       new Set(units).size > 1
     )
       issues.push("값 보기의 단위는 다섯이 같아야 합니다.");

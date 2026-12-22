@@ -70,11 +70,13 @@ async function main() {
     const ref = parseBankRef(grade, bank);
     for (const r of speechRequests(ref, level as VariantLevel).requests) {
       if (r.clip.narrator) continue;
+      // 다시 재면 기록에 앞의 걸림이 안 남는다 — 고친 조각은 표본에서 뺀다.
+      const fixed = r.take > 0 || !!r.cut;
       const row = v.flagged.find((f) => f.clip === r.clip.clipId);
       const why = (row?.why ?? []).filter((w) =>
         /^(?:다름|더함|빠짐|낱말)/.test(w),
       );
-      if (row && !why.length) continue;
+      if (row ? !why.length : fixed) continue;
       (row ? flagged : clean).push({
         set: v.set,
         clip: r.clip.clipId,
