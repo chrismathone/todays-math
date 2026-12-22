@@ -23,12 +23,12 @@ export type PendingAdoptionItem = {
   familyKey: string;
   difficulty: Difficulty;
   problemType: "활용" | "서술형";
-  questionType: "객관식" | "서술형";
+  questionType: "객관식" | "단답형" | "서술형";
   content: string;
   answer: string;
   solution: string;
   figureSvg: string | null;
-  actualFormat: "multiple_choice" | "descriptive";
+  actualFormat: "multiple_choice" | "short_answer" | "descriptive";
   actualFormatDigest: string;
   metadata: ProblemMetadata;
 };

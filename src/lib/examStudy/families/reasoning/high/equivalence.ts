@@ -7,7 +7,7 @@
 import { Q, q } from "./exact";
 
 /** 열쇠는 "근호 안의 수|문자들" */
-type Sum = ReadonlyMap<string, Q>;
+export type Sum = ReadonlyMap<string, Q>;
 const zero = q(0);
 function sum(entries: Iterable<readonly [string, Q]>): Sum {
   const out = new Map<string, Q>();
@@ -15,13 +15,13 @@ function sum(entries: Iterable<readonly [string, Q]>): Sum {
     out.set(key, (out.get(key) ?? zero).add(value));
   return new Map([...out].filter(([, v]) => !v.eq(zero)));
 }
-const constant = (v: Q): Sum => sum([["1|", v]]);
-const plus = (a: Sum, b: Sum, sign = 1) =>
+export const constant = (v: Q): Sum => sum([["1|", v]]);
+export const plus = (a: Sum, b: Sum, sign = 1) =>
   sum([...a, ...[...b].map(([k, v]) => [k, v.mul(q(sign))] as const)]);
 function common(a: number, b: number): number {
   return b ? common(b, a % b) : a;
 }
-function times(a: Sum, b: Sum): Sum {
+export function times(a: Sum, b: Sum): Sum {
   return sum(
     [...a].flatMap(([k, v]) =>
       [...b].map(([m, w]) => {
@@ -63,7 +63,7 @@ function inverse(value: Sum): Sum {
   return times(conjugate, inverse(times(value, conjugate)));
 }
 
-function parse(tex: string): Sum {
+export function parse(tex: string): Sum {
   const text = tex
     .replace(/\\left|\\right|\\,|\\!|\s/g, "")
     .replace(/\\[dt]frac/g, "\\frac")
@@ -109,7 +109,7 @@ function parse(tex: string): Sum {
       need(")");
       return inner;
     }
-    const letter = /^[a-z]/.exec(text.slice(at));
+    const letter = /^[a-zA-Z]/.exec(text.slice(at));
     if (!letter) return undefined;
     at++;
     return sum([[`1|${letter[0]}`, q(1)]]);
@@ -117,7 +117,7 @@ function parse(tex: string): Sum {
   function factor(): Sum | undefined {
     const base = atom();
     if (!base || !eat("^")) return base;
-    const m = /^(?:(\d)|\{(\d)\})/.exec(text.slice(at));
+    const m = /^(?:(\d)(?!\d)|\{(\d{1,2})\})/.exec(text.slice(at));
     if (!m) throw Error("지수를 읽을 수 없습니다.");
     at += m[0].length;
     let out = constant(q(1));
@@ -148,7 +148,7 @@ function parse(tex: string): Sum {
   if (at !== text.length) throw Error(`수식을 읽을 수 없습니다. ${tex}`);
   return out;
 }
-const key = (value: Sum) =>
+export const key = (value: Sum) =>
   [...value]
     .map(([k, v]) => `${k}:${v.n}/${v.d}`)
     .sort()

@@ -48,6 +48,29 @@ export const reasoningAdoptionRequestSchema = requestFor(
 export const highReasoningAdoptionRequestSchema = requestFor(
   examStudyCourseSchema.extract(["공통수학1"]),
 );
+/** 고등 원작의 세 형식. 난이도 다섯 단계를 모두 받으며, 역시 어떤 HTTP 길도 받지 않는다. */
+export const highItemAdoptionRequestSchema = z
+  .strictObject({
+    recipe: examStudyGenerateRequestSchema
+      .pick({ count: true, seed: true, excludeContentDigests: true })
+      .extend({
+        course: examStudyCourseSchema.extract(["공통수학1"]),
+        familyIds: examStudyGenerateRequestSchema.shape.familyIds.unwrap(),
+        format: z.enum(["객관식", "단답형", "서술형"]),
+        maxPerFamily: z.literal(1),
+      })
+      .refine((r) => r.count <= r.familyIds.length),
+    expectedDigest: examStudyResolveRequestSchema.shape.expectedDigest,
+    itemIds: z
+      .array(z.string().regex(/^exam-study:[a-f0-9]{32}$/))
+      .min(1)
+      .max(EXAM_STUDY_LIMITS.maxQuestions)
+      .refine((ids) => new Set(ids).size === ids.length),
+  })
+  .refine((input) => input.itemIds.length <= input.recipe.count);
+export type HighItemAdoptionRequest = z.infer<
+  typeof highItemAdoptionRequestSchema
+>;
 export type HighReasoningAdoptionRequest = z.infer<
   typeof highReasoningAdoptionRequestSchema
 >;

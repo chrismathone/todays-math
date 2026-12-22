@@ -60,6 +60,7 @@ export type HighEngineEntry = {
   familyKey: string;
   unitId: string;
   difficulty: Difficulty;
+  questionType: "객관식" | "단답형" | "서술형";
 };
 /** 운영에서 인정하는 고등 행. 원장님 검수와 공개 결정 전에는 비워 둔다. */
 export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = [];
@@ -101,17 +102,25 @@ const whereWith = (high: readonly HighEngineEntry[]) =>
       ...(high.length
         ? [
             {
-              questionType: "서술형",
               originProblemId: null,
               sourceFile: null,
               examId: null,
               metadata: { provenance: "engine" },
-              OR: high.map(({ externalId, familyKey, unitId, difficulty }) => ({
-                externalId,
-                familyKey,
-                unitId,
-                difficulty,
-              })),
+              OR: high.map(
+                ({
+                  externalId,
+                  familyKey,
+                  unitId,
+                  difficulty,
+                  questionType,
+                }) => ({
+                  externalId,
+                  familyKey,
+                  unitId,
+                  difficulty,
+                  questionType,
+                }),
+              ),
             },
           ]
         : []),
@@ -174,8 +183,7 @@ const highSql = (high: readonly HighEngineEntry[]) =>
   high.length
     ? `
     OR (
-      p."question_type" = '서술형'
-      AND p."origin_problem_id" IS NULL
+      p."origin_problem_id" IS NULL
       AND p."source_file" IS NULL
       AND p."exam_id" IS NULL
       AND EXISTS (
@@ -184,8 +192,9 @@ const highSql = (high: readonly HighEngineEntry[]) =>
       )
       AND ${anyOf(
         high.map(
-          ({ externalId, familyKey, unitId, difficulty }) =>
+          ({ externalId, familyKey, unitId, difficulty, questionType }) =>
             `(p."external_id" = ${literal(externalId)} AND p."family_key" = ${literal(familyKey)}
+          AND p."question_type" = ${literal(questionType)}
           AND p."unit_id" = ${literal(unitId)}::uuid AND p."difficulty" = ${literal(difficulty)})`,
         ),
       )}

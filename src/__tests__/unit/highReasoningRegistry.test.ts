@@ -112,10 +112,14 @@ it("고등은 공개 학년 · 운영 등록부 · 요청 계약 · 출제 자�
   expect(
     Object.keys(reasoningConceptIds).some((id) => id.startsWith("reasoning-h")),
   ).toBe(false);
+  for (const key of [
+    "reasoning:reasoning-h1-x",
+    "mcq:공통수학1:h1-mcq-x",
+    "short:공통수학1:h1-short-x",
+  ])
+    expect(ENGINE_FAMILY_PREFIXES.some((p) => key.startsWith(p))).toBe(false);
   expect(
-    ENGINE_FAMILY_PREFIXES.some((p) =>
-      "reasoning:reasoning-h1-x".startsWith(p),
-    ),
+    REASONING_STUDY_FAMILIES.some((f) => /^(?:h1-|reasoning-h1-)/.test(f.id)),
   ).toBe(false);
   expect(LIVE_HIGH_ENGINE_ENTRIES).toEqual([]);
   expect(JSON.stringify(engineProblemWhere)).not.toContain("reasoning-h");

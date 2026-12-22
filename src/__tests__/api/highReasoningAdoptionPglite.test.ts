@@ -282,6 +282,7 @@ describe("생성에서 출제 자격까지", () => {
       familyKey: row.family_key,
       unitId: row.unit_id,
       difficulty: row.difficulty,
+      questionType: "서술형",
     }));
     // 절반만 등록한 것으로 두어, 같은 유형이라도 등록하지 않은 행은 자격이 없음을 본다.
     const listed = entries.filter((_, i) => i % 2 === 0);
