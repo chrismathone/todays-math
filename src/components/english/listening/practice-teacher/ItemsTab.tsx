@@ -722,12 +722,6 @@ export function ItemsTab({
             ? { tone: "warn", text: player.error.message }
             : notice
         }
-        waiting={
-          // 서버가 아직 거절한다(`practice/service.ts`) — 폼을 다 채운 뒤가 아니라 여기서 알린다
-          picks.some((pick) => pick.ref.store === "listening_set")
-            ? "직접 쓰거나 AI로 만든 문항은 아직 과제로 낼 수 없습니다. 빼면 출제할 수 있습니다."
-            : null
-        }
         onChange={(next) => {
           setPicks(next);
           setNotice(null);

@@ -103,6 +103,10 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
       "preview/own/{id}",
       "preview/own/{id}/audio/{id}",
       "preview/own/{id}/images/**",
+      // 만든 자료의 지금 모습(발행 전이어도)
+      "preview/made/{id}",
+      "preview/made/{id}/audio/{id}",
+      "preview/made/{id}/images/**",
     ].map((path) => ({ method, path })),
   ),
   // 학습 신호 지표(listen-signals) — 학생 기간 · 학생 한 회차 · 반. 읽기만 · 🔴 교사만(학생 화면에는 없다 — 원장님 2026-12-11)

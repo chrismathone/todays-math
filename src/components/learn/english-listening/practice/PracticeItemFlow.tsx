@@ -43,6 +43,7 @@ import {
   ItemExplain,
   NEXT_LABEL,
   relistenNote,
+  WholeRelisten,
   WrongNotice,
 } from "./PracticeBlocks";
 import s from "./practice.module.css";
@@ -422,7 +423,7 @@ export function PracticeItemFlow({
             if (!ended || !alive.current) return;
             void markHeard(at);
             const now = runRef.current;
-            const count = now?.practice?.sentences.length ?? 0;
+            const count = now?.sentenceTimes.length ?? 0;
             // «저절로» — 다음 문장으로. 마지막 뒤에는 앞에 못 들은 문장이 남았으면 처음 못 들은 문장으로(원장님 2026-12-11 ·
             // «누를 때만»의 마지막 [다음]과 같은 흐름), 다 들었으면 멈춘다
             const heard = now?.practice?.heard ?? [];
@@ -635,6 +636,26 @@ export function PracticeItemFlow({
   ) : null;
   const tone = spec.mode === "wrong" && relistening ? "navy" : undefined;
 
+  /** 다시 듣기의 해석 켜고 끄기 — 켤 수 있을 때만 */
+  const translation = run?.practice?.translationAllowed ? (
+    <div className={s.swrow}>
+      <label className={s.sw}>
+        <input
+          type="checkbox"
+          checked={run.practice.translationOn}
+          onChange={(event) => {
+            const on = event.target.checked;
+            void send(
+              { type: "translation", on },
+              { landed: (v) => v.practice?.translationOn === on },
+            ).catch(() => {});
+          }}
+        />
+        <span className={s.track} aria-hidden="true" />
+        해석 보기
+      </label>
+    </div>
+  ) : null;
   let body: React.ReactNode;
   if (!run)
     body = (
@@ -785,7 +806,7 @@ export function PracticeItemFlow({
           />
         ) : (
           <div className={`${s.grow} ${s.middle}`}>
-            <WrongNotice next={next} />
+            <WrongNotice next={next} whole={run.whole} />
           </div>
         )}
         {alert}
@@ -829,6 +850,31 @@ export function PracticeItemFlow({
         </button>
       </>
     );
+  } else if (run.phase === "practice" && run.practice && run.whole) {
+    const next = steps?.next ?? "end";
+    body = (
+      <>
+        {header}
+        <Step>다시 듣기</Step>
+        <SpeedPicker player={player} />
+        {translation}
+        <div className={`${s.grow} ${s.middle}`}>
+          <WholeRelisten run={run} next={next} onPlay={() => playSentence(0)} />
+        </div>
+        {alert}
+        <button
+          type="button"
+          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+          disabled={!run.practice.heard.length || busy}
+          onClick={() => {
+            player.unlock();
+            void nextBlock();
+          }}
+        >
+          {NEXT_LABEL[next]}
+        </button>
+      </>
+    );
   } else if (run.phase === "practice" && run.practice) {
     const p = run.practice;
     const count = p.sentences.length;
@@ -863,25 +909,7 @@ export function PracticeItemFlow({
           {at + 1} / {count}
         </Step>
         {steps ? <SpeedPicker player={player} /> : null}
-        {p.translationAllowed ? (
-          <div className={s.swrow}>
-            <label className={s.sw}>
-              <input
-                type="checkbox"
-                checked={p.translationOn}
-                onChange={(event) => {
-                  const on = event.target.checked;
-                  void send(
-                    { type: "translation", on },
-                    { landed: (v) => v.practice?.translationOn === on },
-                  ).catch(() => {});
-                }}
-              />
-              <span className={s.track} aria-hidden="true" />
-              해석 보기
-            </label>
-          </div>
-        ) : null}
+        {translation}
         <div className={`${s.grow} ${s.middle}`}>
           <div className={s.sent}>
             {named ? (

@@ -41,9 +41,14 @@ vi.mock("@/lib/english/listening/runtime/sets", () => {
     return mocks.set;
   };
   return Object.fromEntries(
-    ["createSet", "updateSet", "reviewSet", "deleteSet", "setDetail"].map(
-      (name) => [name, save],
-    ),
+    [
+      "createSet",
+      "updateSet",
+      "reviewSet",
+      "publishSet",
+      "deleteSet",
+      "setDetail",
+    ].map((name) => [name, save]),
   );
 });
 vi.mock("@/lib/english/listening/runtime/compose", () => ({
@@ -241,6 +246,7 @@ describe("듣기 자료를 바꾸는 길마다 알린다", () => {
       ["고치기", (r) => r.updateSet(actor, mocks.set.id, {})],
       ["음성 달기", (r) => r.attachSpeech(actor, mocks.set.id, {}, "g")],
       ["확인", (r) => r.reviewSet(actor, mocks.set.id, {})],
+      ["발행", (r) => r.publishSet(actor, mocks.set.id, revision)],
       ["지우기", (r) => r.deleteSet(actor, mocks.set.id, revision)],
     ];
   const runtime = (changed: (id: string) => void) =>

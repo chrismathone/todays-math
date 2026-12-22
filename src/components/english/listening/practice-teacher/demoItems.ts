@@ -239,7 +239,7 @@ function metadataOf({
       voice: voiced ? (origin === "national" ? "recorded" : "synthetic") : null,
       voiceVendor: null,
       accent: voiced ? "us" : null,
-      sentenceTimed: voiced,
+      sentenceTimed: voiced && origin !== "pdf",
     },
     script: {
       format: ai && item.type === "purpose" ? "phone" : "dialogue",

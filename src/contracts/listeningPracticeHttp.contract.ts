@@ -406,6 +406,8 @@ export interface PracticeHomeworkDay {
   mark: "done" | "partial" | "missed" | "open" | null;
   lateOn: string | null;
   setId: string | null;
+  /** 직접 만든 듣기의 자료 이름(세트 번호마다) — 회차가 없는 세트다. 그날 하나도 없으면 칸이 없다 */
+  titles?: Record<string, string>;
   items: {
     itemId: string;
     setId: string;

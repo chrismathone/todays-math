@@ -387,17 +387,19 @@ describe("듣기 문항 — 고른 문항", () => {
         items: [a!, b!],
         nextCursor: null,
       }),
-      previewSet: async (setId, signal) => {
-        const set = await local.previewSet(setId, signal);
+      body: async (store, setId, signal) => {
+        const set = await local.body(store, setId, signal);
         if (setId === a!.ref.setId)
           await new Promise<void>((done) => {
             releaseA = done;
           });
-        return set;
-      },
-      audioUrl: (setId, assetId) => {
-        urls.push(setId);
-        return local.audioUrl(setId, assetId);
+        return {
+          ...set,
+          audioUrl: (assetId) => {
+            urls.push(setId);
+            return set.audioUrl(assetId);
+          },
+        };
       },
     });
     const rows = await lines();
@@ -588,23 +590,55 @@ describe("듣기 문항 — 운영 원천", () => {
 });
 
 describe("듣기 문항 — 운영 자료의 모양", () => {
-  it("만든 자료의 본문을 아직 못 열면 그렇게 말하고, 발문과 메타데이터는 보인다", async () => {
+  it("만든 자료는 만든 자료의 길로 연다 — 못 열면 까닭을 말하고, 발문과 메타데이터는 보인다", async () => {
     const local = voiced();
     const first = (await ask(local, {})).items[0]!;
     expect(first.ref.store).toBe("listening_set");
-    await open({
-      ...local,
-      previewSet: async () => {
-        throw new PracticeRequestError("세트가 없습니다.", 404, "NOT_FOUND");
-      },
+    const body = vi.fn(async () => {
+      throw new PracticeRequestError("세트가 없습니다.", 404, "NOT_FOUND");
     });
+    await open({ ...local, body });
     await within(
       await screen.findByRole("region", { name: "고른 문항" }),
-    ).findByText("만든 자료의 대본과 음원은 아직 여기서 열 수 없습니다.");
+    ).findByText("세트가 없습니다.");
+    expect(body).toHaveBeenCalledWith("made", first.ref.setId);
     expect(detail()).toHaveTextContent(first.prompt);
     expect(
       within(detail()).getByRole("heading", { name: "음성" }),
     ).toBeInTheDocument();
+  });
+
+  it("문장마다 시각이 없는 자료는 대본을 글로만 보이고, 음원은 통째로 듣는다", async () => {
+    const { source } = await open(voiced());
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: /^문제지에서 가져온/ }),
+    );
+    const only = await ask(source, { origins: ["pdf"] });
+    await screen.findByText(countText(only.total));
+    const row = only.items.find((r) => r.assignable)!;
+    fireEvent.click(
+      (await lines())
+        .map((line) =>
+          within(line).queryByRole("button", {
+            name: new RegExp(`${row.setTitle}.*${row.number}번$`),
+          }),
+        )
+        .find(Boolean)!,
+    );
+    const script = await within(detail()).findByRole("region", {
+      name: "대본",
+    });
+    const { items } = await source.body("made", row.ref.setId);
+    const item = items.find((i) => i.itemId === row.ref.itemId)!;
+    expect(item.sentences).toEqual([]);
+    expect(script).toHaveTextContent(
+      ("script" in item && item.script![0]!.en) || "대본 없음",
+    );
+    expect(
+      within(script).queryByRole("button", { name: /번째 문장/ }),
+    ).toBeNull();
+    fireEvent.click(within(detail()).getByRole("button", { name: "재생" }));
+    await waitFor(() => expect(play).toHaveBeenCalled());
   });
 
   it("분류를 돌리기 전이라 소재 · 상황이 비면 그 줄을 그리지 않고, 고르는 칸은 그대로 고칠 수 있다", async () => {
@@ -669,11 +703,10 @@ describe("영어듣기 안에서", () => {
     expect(screen.queryByRole("tab", { name: "회차" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "듣기 문항" }));
     fireEvent.click(pickIn((await pickable())[0]!));
-    // 맨 위는 AI 로 만든 문항이다 — 서버가 아직 과제로 받지 않아 여기서 까닭을 보인다
+    // 맨 위는 AI 로 만든 문항이다 — 회차 문항과 똑같이 낸다
     expect(
       within(bar()).getByRole("button", { name: "과제로 출제" }),
-    ).toBeDisabled();
-    expect(bar()).toHaveTextContent("빼면 출제할 수 있습니다");
+    ).toBeEnabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /^실제 기출/ }));
     fireEvent.click(screen.getByRole("tab", { name: "과제" }));
     await screen.findByRole("heading", { name: "출제한 과제 3개" });

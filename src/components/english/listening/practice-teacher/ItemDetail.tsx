@@ -9,7 +9,6 @@ import type {
   EnglishItemPatch,
   EnglishItemRow,
 } from "@/contracts/englishItem.contract";
-import type { ListeningPracticeItem } from "@/contracts/listeningPractice.contract";
 import { ItemScript, type ScriptFold } from "./ItemScript";
 import {
   DIFFICULTY_OPTIONS,
@@ -25,7 +24,12 @@ import {
   useText as usedText,
 } from "./itemsModel";
 import { Seg, useLoaded } from "./parts";
-import { practiceErrorText, type TeacherPracticeSource } from "./source";
+import {
+  practiceErrorText,
+  type BodyItem,
+  type SetBody,
+  type TeacherPracticeSource,
+} from "./source";
 import { RATES, usePosition, type ItemPlayer } from "./useItemPlayer";
 import s from "./items.module.css";
 
@@ -61,7 +65,7 @@ export function ItemDetail({
   const body = useLoaded(`${key}@${row.ref.version}`, () =>
     player.body(row.ref),
   );
-  const items = body.value?.set.items ?? [];
+  const items = body.value?.items ?? [];
   const at = items.findIndex((i) => i.itemId === row.ref.itemId);
   const item = items[at] ?? null;
   return (
@@ -132,11 +136,11 @@ export function ItemDetail({
         </div>
       </header>
       <PlayerLine row={row} item={item} player={player} />
-      {item ? (
+      {item && body.value ? (
         <Script
           row={row}
           item={item}
-          source={source}
+          imageUrl={body.value.imageUrl}
           player={player}
           fold={fold}
           onFold={setFold}
@@ -184,14 +188,14 @@ function PlayerLine({
   player,
 }: {
   row: EnglishItemRow;
-  item: ListeningPracticeItem | null;
+  item: BodyItem | null;
   player: ItemPlayer;
 }) {
   const key = itemKey(row);
   const mine = player.track?.key === key;
   const position = usePosition(player.position, mine);
   const state = mine ? player.track!.state : null;
-  const length = item
+  const length = item?.audio
     ? item.audio.endMs - item.audio.startMs
     : (durationOf(row) ?? 0);
   const silent = durationOf(row) === null;
@@ -215,7 +219,7 @@ function PlayerLine({
         step={100}
         value={Math.min(position, length)}
         aria-valuetext={`${lengthText(position)} / ${lengthText(length)}`}
-        disabled={silent || !item}
+        disabled={silent || !item?.audio}
         onChange={(e) => player.seek(row, Number(e.target.value))}
       />
       <span className={s.clock}>
@@ -239,21 +243,21 @@ function PlayerLine({
 function Script({
   row,
   item,
-  source,
+  imageUrl,
   player,
   fold,
   onFold,
 }: {
   row: EnglishItemRow;
-  item: ListeningPracticeItem;
-  source: TeacherPracticeSource;
+  item: BodyItem;
+  imageUrl: SetBody["imageUrl"];
   player: ItemPlayer;
   fold: ScriptFold;
   onFold: (fold: ScriptFold) => void;
 }) {
   const mine = player.track?.key === itemKey(row);
   const position = usePosition(player.position, mine);
-  const now = item.audio.startMs + position;
+  const now = (item.audio?.startMs ?? 0) + position;
   const playing =
     mine && player.track!.state === "playing"
       ? item.sentences.findIndex((x) => now >= x.startMs && now < x.endMs)
@@ -262,7 +266,7 @@ function Script({
     <div className={s.section}>
       <ItemScript
         item={item}
-        imageUrl={(imageKey) => source.imageUrl(row.ref.setId, imageKey)}
+        imageUrl={imageUrl}
         playingSentence={playing}
         onPlaySentence={
           durationOf(row) === null

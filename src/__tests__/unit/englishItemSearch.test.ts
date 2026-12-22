@@ -95,7 +95,11 @@ describe("영어 문항 찾기", () => {
       ],
     ] as const) {
       await fixture.putListeningSet(document);
-      const draft = listeningItemDrafts({ document, updatedAt });
+      const draft = listeningItemDrafts({
+        document,
+        published: true,
+        updatedAt,
+      });
       if (!draft.ok) throw new Error(draft.reason);
       await syncEnglishItems(db, draft.set, { write: true });
     }

@@ -235,7 +235,7 @@ export async function classifyEnglishItemSet(
   ref: EnglishItemSetRef,
   call: EnglishGenerationTransport,
   options: {
-    /** 과제로 낼 수 있는 듣기 문항만 — 아직 고치는 중인 대본을 저장할 때마다 사지 않는다 */
+    /** 음성까지 다 만든 문항만 — 아직 고치는 중인 대본을 저장할 때마다 사지 않는다 */
     finishedOnly?: boolean;
     limit?: number;
   } = {},
@@ -244,7 +244,11 @@ export async function classifyEnglishItemSet(
   const source = await readEnglishItemSource(db, ref);
   if (source.state !== "ready") return result;
   const { set } = source;
-  const bySha = new Map(set.items.map((item) => [item.contentSha256, item]));
+  const bySha = new Map(
+    set.items
+      .filter((item) => !options.finishedOnly || !item.unfinished)
+      .map((item) => [item.contentSha256, item]),
+  );
   let left = options.limit ?? Infinity;
   while (left > 0) {
     // 5분 안에 다른 요청이 가져간 문항은 건너뛴다 — 저장이 잇달아도 같은 글을 두 번 사지 않는다
@@ -259,14 +263,12 @@ export async function classifyEnglishItemSet(
          WHERE store = $1::text AND set_id = $2::uuid AND removed_at IS NULL AND classify_state = 'waiting'
            AND classify_tries < ${ENGLISH_ITEM_CLASSIFY_TRIES}
            AND (classify_tries = 0 OR updated_at < now() - interval '5 minutes')
-           AND (assignable OR skill = 'reading' OR NOT $3::boolean)
-           AND content_sha256 = ANY($4::text[])
-         ORDER BY number, code LIMIT $5::int FOR UPDATE SKIP LOCKED
+           AND content_sha256 = ANY($3::text[])
+         ORDER BY number, code LIMIT $4::int FOR UPDATE SKIP LOCKED
        ) RETURNING code, content_sha256 AS sha, number`,
       [
         ref.store,
         ref.setId,
-        options.finishedOnly === true,
         [...bySha.keys()],
         Math.min(left, ENGLISH_ITEM_CLASSIFY_BATCH),
       ],

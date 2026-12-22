@@ -7,21 +7,38 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ListeningPracticeApp } from "@/components/learn/english-listening/practice/ListeningPracticeApp";
 import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
-import type {
-  PracticeBlock,
-  PracticeFlowSteps,
+import type { PracticeRunView } from "@/components/learn/english-listening/practice/types";
+import type { OwnListeningItem } from "@/contracts/listeningPracticeOwn.contract";
+import {
+  advanceItem,
+  startItem,
+  type ItemFlowEvent,
+  type ItemFlowState,
+} from "@/lib/english/listening/practice/flow";
+import { projectRun } from "@/lib/english/listening/practice/view";
+import {
+  itemShape,
+  wholeListenPolicy,
+} from "@/lib/english/listening/practice/wholeListen";
+import {
+  PRACTICE_DEFAULT_STEPS,
+  type PracticeBlock,
+  type PracticeFlowSteps,
 } from "@/contracts/listeningPracticeSteps.contract";
 import {
   fakePlayer,
   flaky,
+  HOMEWORK_ID,
   ITEM,
   practiceHomework,
   practiceSet,
   practiceSource,
+  SET_ID,
   testClock,
 } from "../helpers/listeningPracticeScreen";
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
@@ -37,7 +54,7 @@ const steps = (
 /** 과제를 열어 첫 문항까지 */
 async function open(
   own: PracticeFlowSteps,
-  wrap: (s: PracticeSource) => PracticeSource = (s) => s,
+  wrap: (s: PracticeSource, now: () => Date) => PracticeSource = (s) => s,
 ) {
   const clock = testClock();
   const audio = fakePlayer(clock);
@@ -48,6 +65,7 @@ async function open(
       itemIds: [ITEM(1)],
       policy: { ...homework.policy, steps: own },
     }),
+    clock.now,
   );
   render(
     <ListeningPracticeApp
@@ -89,6 +107,125 @@ const press = (name: string) =>
   act(async () => {
     fireEvent.click(screen.getByRole("button", { name }));
   });
+
+/**
+ * 1번에 문장마다의 시각이 없다 — 대본은 글로만. 메모리 원천은 연습 세트(문장이 꼭 있다)만 받아, 판만 서버와 같은 순수 함수로 돈다.
+ */
+const untimed =
+  (own: PracticeFlowSteps) =>
+  (base: PracticeSource, now: () => Date): PracticeSource => {
+    const { sentences, ...rest } = practiceSet().items[0]!;
+    const item = {
+      ...rest,
+      sentences: [],
+      script: sentences.map(({ speaker, en, ko }) => ({ speaker, en, ko })),
+    } as OwnListeningItem;
+    let state: ItemFlowState | null = null;
+    let revision = 1;
+    const view = async () =>
+      projectRun(
+        {
+          id: "run",
+          revision,
+          set_id: SET_ID,
+          set_version: 1,
+          item_id: item.itemId,
+          homework_id: HOMEWORK_ID,
+          homework_date: "2026-12-11",
+          state: state!,
+          dictation_result: null,
+        },
+        item,
+        now().toISOString(),
+      ) as PracticeRunView;
+    return {
+      ...base,
+      startRun: () => {
+        state ??= startItem(
+          itemShape(item),
+          wholeListenPolicy({ ...practiceHomework().policy, steps: own }),
+          now().toISOString(),
+        );
+        return view();
+      },
+      getRun: view,
+      runEvent: (_id, _revision, event) => {
+        const next = advanceItem(
+          state!,
+          event as ItemFlowEvent,
+          now().toISOString(),
+        );
+        if (!next.ok) throw new Error(next.code);
+        state = next.state;
+        revision++;
+        return view();
+      },
+    };
+  };
+
+describe("학생 화면 — 문장마다 시각이 없는 문항", () => {
+  it("받아쓰기 대신 음원을 통째로 다시 듣고 맞힐 때까지 푼다", async () => {
+    const t = await open(
+      PRACTICE_DEFAULT_STEPS,
+      untimed(PRACTICE_DEFAULT_STEPS),
+    );
+    await t.finish();
+    await t.pick(1);
+    expect(screen.queryByLabelText("받아쓰기 입력")).toBeNull();
+    // 소리는 문항 구간 전체 — 문장으로 자르지 않는다
+    expect(t.audio.last()).toMatchObject({ startMs: 0, endMs: 6000 });
+    expect(screen.queryByText(/\d+ \/ \d+$/)).toBeNull();
+    expect(
+      within(screen.getByRole("list", { name: "대본" })).getAllByRole(
+        "listitem",
+      ),
+    ).toHaveLength(3);
+    expect(
+      screen.getByText("음원을 끝까지 들으면 문제를 다시 풉니다."),
+    ).toBeInTheDocument();
+    const next = screen.getByRole("button", { name: "다시 풀기" });
+    expect(next).toBeDisabled();
+    await t.finish();
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
+    expect(await screen.findAllByRole("radio")).toHaveLength(3);
+  });
+
+  it("틀림 안내 · 대본 없이 듣기에도 «문장»이라 하지 않는다", async () => {
+    const own = steps([
+      { id: "a", kind: "notice", who: "wrong" },
+      {
+        id: "b",
+        kind: "relisten",
+        who: "wrong",
+        text: "none",
+        advance: "manual",
+      },
+      {
+        id: "c",
+        kind: "relisten",
+        who: "wrong",
+        text: "enKo",
+        advance: "manual",
+      },
+      { id: "d", kind: "retry", who: "wrong", until: "once" },
+    ]);
+    const t = await open(own, untimed(own));
+    await t.finish();
+    await t.pick(1);
+    expect(
+      screen.getByText("음원을 처음부터 다시 듣습니다."),
+    ).toBeInTheDocument();
+    await press("다시 듣기 시작");
+    expect(screen.queryByRole("list", { name: "대본" })).toBeNull();
+    await t.finish();
+    await press("다시 듣기 시작");
+    const lines = screen.getByRole("list", { name: "대본" });
+    expect(lines).toHaveTextContent("주말에 뭐 해?");
+    fireEvent.click(screen.getByRole("checkbox", { name: "해석 보기" }));
+    await waitFor(() => expect(lines).not.toHaveTextContent("주말에 뭐 해?"));
+  });
+});
 
 describe("학생 화면 — 문제풀이 단계", () => {
   it("과제 카드에 차례가 짧게 적힌다", async () => {

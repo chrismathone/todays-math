@@ -83,9 +83,16 @@ async function readListeningSet(
   db: PracticeSql,
   setId: string,
 ): Promise<EnglishItemSource> {
-  const [row] = await db.query<{ document: unknown; updated_at: string }>(
-    `SELECT document, ${UTC("updated_at")} AS updated_at FROM english_listening_set
-     WHERE id = $1::uuid AND deleted_at IS NULL`,
+  const [row] = await db.query<{
+    document: unknown;
+    published: boolean;
+    updated_at: string;
+  }>(
+    `SELECT s.document, ${UTC("s.updated_at")} AS updated_at,
+       EXISTS (SELECT 1 FROM english_listening_publication p
+         WHERE p.set_id = s.id AND p.withdrawn_at IS NULL
+           AND p.source_revision = (s.document->>'revision')::int) AS published
+     FROM english_listening_set s WHERE s.id = $1::uuid AND s.deleted_at IS NULL`,
     [setId],
   );
   if (!row) return { state: "gone" };
@@ -93,6 +100,7 @@ async function readListeningSet(
   if (!document.success) return { state: "skipped", reason: UNREADABLE };
   const draft = listeningItemDrafts({
     document: document.data,
+    published: row.published,
     updatedAt: row.updated_at,
   });
   return draft.ok

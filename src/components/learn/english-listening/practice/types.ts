@@ -112,6 +112,11 @@ export interface PracticeRunView {
    */
   relistenAdvance: "manual" | "auto";
   audio: PracticeAudio;
+  /**
+   * 문장마다 시각이 없는 문항(직접 녹음) — 다시 듣기는 음원을 통째로 한 번(`sentenceTimes` 는 음원 구간 하나). 다시 듣기의
+   * `sentences` 는 읽기만 하는 대본이다(`view.ts`)
+   */
+  whole?: true;
   sentenceTimes: { index: number; startMs: number; endMs: number }[];
   question: PracticeQuestion | null;
   answers: number[];
@@ -284,6 +289,8 @@ export interface PracticeTodayItem {
   year: number | null;
   round: number | null;
   kind: ListeningPracticeSetKind | null;
+  /** 만든 자료의 이름 — 회차가 없다 */
+  title?: string;
   number: number | null;
   type: string | null;
   runId: string | null;

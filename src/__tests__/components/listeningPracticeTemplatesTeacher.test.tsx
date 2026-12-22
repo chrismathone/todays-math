@@ -24,6 +24,7 @@ import { HomeworkForm } from "@/components/english/listening/practice-teacher/Ho
 import { PracticeTeacher } from "@/components/english/listening/practice-teacher/PracticeTeacher";
 import { createLocalTeacherSource } from "@/components/english/listening/practice-teacher/localSource";
 import { DEMO_CLASSES } from "@/components/english/listening/practice-teacher/demoData";
+import { pickedPrefill } from "@/components/english/listening/practice-teacher/itemsModel";
 
 beforeAll(() => {
   const proto = HTMLDialogElement.prototype as unknown as Record<
@@ -428,7 +429,15 @@ describe("과제 출제 폼 — 틀로 채우기", () => {
         live={[]}
         sets={sets}
         today={source.today()}
-        prefill={{ items, summary: "3문항 · 2분 10초" }}
+        prefill={{
+          items,
+          summary: "3문항 · 2분 10초",
+          rows: [7, 3, 12].map((number) => ({
+            title: "",
+            number,
+            timed: true,
+          })),
+        }}
         template={null}
         templates={await source.templates()}
         onTemplateSaved={() => {}}
@@ -471,8 +480,60 @@ describe("과제 출제 폼 — 틀로 채우기", () => {
     });
     expect(source.created[0]!.steps!.blocks).toHaveLength(7);
 
+    expect(screen.queryByText(/받아쓰기를 할 수 없는/)).toBeNull();
+
     // 범위로 바꾸면 담은 문항은 보내지 않는다
     click(button("범위로 고르기"));
     expect(screen.getByRole("group", { name: "학년" })).toBeInTheDocument();
+  });
+
+  it("담은 문항 — 만든 자료도 이름과 번호로 일정에 서고, 받아쓰기를 할 수 없는 문항을 알린다", async () => {
+    const source = createLocalTeacherSource();
+    const sets = await source.previewSets();
+    const pick = async (origin: "pdf" | "national") =>
+      (
+        await source.items({ skill: "listening", origins: [origin] })
+      ).items.find((r) => r.assignable)!;
+    const picks = [await pick("pdf"), await pick("national")];
+    const [made, national] = picks;
+    const onCreated = vi.fn();
+    render(
+      <HomeworkForm
+        source={source}
+        classes={DEMO_CLASSES}
+        live={[]}
+        sets={sets}
+        today={source.today()}
+        prefill={pickedPrefill(picks)}
+        template={null}
+        templates={await source.templates()}
+        onTemplateSaved={() => {}}
+        backLabel="듣기 문항"
+        onBack={() => {}}
+        onCreated={onCreated}
+        known={[]}
+      />,
+    );
+    expect(
+      screen.getByText(/^받아쓰기를 할 수 없는 문항 1개/),
+    ).toBeInTheDocument();
+    await pickClass();
+    seg("과제 요일", "화");
+    const [row] = within(
+      screen.getByRole("table", { name: "첫 주" }),
+    ).getAllByRole("row");
+    expect(row).toHaveTextContent(made!.setTitle);
+    expect(row).toHaveTextContent(`${made!.number}번 · ${national!.number}번`);
+    click(button("출제하기"));
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    const set = sets.find((x) => x.setId === national!.ref.setId)!;
+    // 범위 칸은 회차가 있는 첫 문항의 것 — 서버와 같은 셈
+    expect(source.created[0]).toMatchObject({
+      pickedItems: picks.map(({ ref }) => ref),
+      settings: {
+        start: { mode: "round", year: set.year, round: set.round },
+        afterRounds: "stop",
+      },
+    });
   });
 });

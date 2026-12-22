@@ -100,6 +100,8 @@ export type Prefill =
 export interface PickedPrefill {
   items: EnglishItemRef[];
   summary: string;
+  /** `items` 와 같은 차례 — 묶음 이름 · 문항 번호 · 문장마다 시각이 있는가(없으면 받아쓰기를 할 수 없다) */
+  rows: { title: string; number: number; timed: boolean }[];
 }
 
 type Dictation = HomeworkSettings["dictationScope"];
@@ -186,7 +188,11 @@ export function HomeworkForm({
 
   const { grade, kind } = range;
   const items = from === "picked" ? (picks?.items ?? null) : null;
-  const firstSet = items && sets.find((x) => x.setId === items[0]?.setId);
+  // 회차가 있는 첫 문항의 회차 — 만든 자료에는 회차가 없다(서버 `resolvePicked` 와 같은 셈)
+  const firstSet =
+    items
+      ?.map(({ setId }) => sets.find((x) => x.setId === setId))
+      .find(Boolean) ?? null;
   const chosen = rangeSettings(range);
   const base: HomeworkSettings = {
     kind,
@@ -204,7 +210,7 @@ export function HomeworkForm({
     relistenAdvance: DEFAULT_RELISTEN,
   };
   // 서버가 바꿔 적는 것과 같은 셈 — 담은 문항이면 범위 칸은 첫 문항의 회차, 받아쓰기 칸은 단계에서
-  const ranged = firstSet ? settingsForPicked(base, firstSet) : base;
+  const ranged = items ? settingsForPicked(base, firstSet) : base;
   const settings = templates ? settingsForSteps(ranged, steps) : ranged;
   const edited =
     canonical(steps) !== canonical(choice.steps) ||
@@ -212,8 +218,17 @@ export function HomeworkForm({
   const validPeriod = startDate >= today && endDate >= startDate;
   // 고를 때마다 다시 짠다 — 한 숙제의 차례(수백 문항)라 가볍다
   const plan = validPeriod
-    ? planPreview(settings, sets, items ?? undefined)
+    ? planPreview(
+        settings,
+        sets,
+        items?.map((item, at) => ({ ...item, ...picks!.rows[at]! })),
+      )
     : { dates: [], totalItems: 0, weeks: 0, firstWeek: [], composition: "" };
+  // 문장마다 시각이 없는 문항 — 서버가 판을 열 때 그 문항의 단계만 바꾼다(`wholeListen.ts`)
+  const untimed = items ? picks!.rows.filter(({ timed }) => !timed).length : 0;
+  const dictated = templates
+    ? steps.blocks.some(({ kind }) => kind === "dictation")
+    : dictation !== "none";
   const groups = targetGroups(target, classes);
   const count = targetCount(target, classes);
   const ready =
@@ -517,6 +532,12 @@ export function HomeworkForm({
               <span className={s.hint} style={{ display: "block" }}>
                 담은 차례대로 하루 문항 수만큼 나눠 나갑니다
               </span>
+              {untimed && dictated ? (
+                <span className={s.hint} style={{ display: "block" }}>
+                  받아쓰기를 할 수 없는 문항 {untimed}개 — 음원을 통째로 다시
+                  듣고 다시 풉니다
+                </span>
+              ) : null}
             </p>
           ) : (
             <RangeFields value={range} onChange={setRange} />

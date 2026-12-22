@@ -33,6 +33,7 @@ import {
 import { isKnownExternalListeningDocument } from "../listening/externalSourcePolicy";
 import { carriesNationalListening } from "../listening/nationalImport";
 import { canonicalJson } from "../listening/practice/setStore";
+import { writtenLines } from "../listening/script";
 import {
   countNumbers,
   readingGrade,
@@ -57,6 +58,8 @@ export interface EnglishItemDraft {
   prompt: string;
   assignable: boolean;
   blockedReason: string | null;
+  /** 아직 고치는 중이다(듣기 — 보기 · 정답 · 음성이 덜 됐다). 저장할 때의 분류는 끝난 뒤에만 한다 · 표에는 넣지 않는다 */
+  unfinished?: true;
   metadata: EnglishItemMetadata;
   /** 분류가 읽는 글(발문 · 보기 · 정답 자리 · 지문이나 대본)의 지문 — 바뀌면 다시 분류한다. 시각은 넣지 않는다 */
   contentSha256: string;
@@ -468,21 +471,6 @@ export function practiceItemDrafts(stored: {
 }
 
 type DraftGroup = ListeningDraft["groups"][number];
-const SPEAKER_LABEL =
-  /^\s*(?:([MWBGN])|(man|남자?|boy|남학생)|(woman|여자?|girl|여학생))\s*[:：]\s*/i;
-/** 문장으로 나누지 않은 대본(직접 쓰기 · 파일) — 줄 머리의 «M:» «여자:» 만 읽는다 */
-function writtenLines(text: string): ScriptLine[] {
-  let speaker: string | null = null;
-  return text.split(/\n+/).flatMap((line) => {
-    const label = SPEAKER_LABEL.exec(line);
-    if (label) speaker = label[1]?.toUpperCase() ?? (label[2] ? "M" : "W");
-    const said = label ? line.slice(label[0].length) : line;
-    return /[A-Za-z]/.test(said) && speaker !== "N"
-      ? [{ speaker, text: said.trim(), time: null }]
-      : [];
-  });
-}
-
 /** 손으로 적은 학년 — «중학교 1학년 · A2» 는 중1, «중학교 2~3학년» 처럼 하나가 아니면 고르지 않는다 */
 function gradeOf(value: string | null | undefined): EnglishGrade | null {
   const written =
@@ -508,12 +496,10 @@ function listeningGrade(document: ListeningDraft): EnglishGrade | null {
   return null;
 }
 
-/** 과제로 내지 못하는 까닭 — 앞의 것부터 하나만 */
-function listeningBlock(
-  document: ListeningDraft,
+/** 아직 고치는 중인 까닭 */
+function listeningUnfinished(
   group: DraftGroup,
   question: DraftGroup["questions"][number],
-  lines: readonly ScriptLine[],
 ): string | null {
   if (
     question.choices.length < 2 ||
@@ -524,13 +510,21 @@ function listeningBlock(
   if (!group.audio) return "음성을 아직 만들지 않았습니다.";
   if (group.transcript.linesStale)
     return "대본을 고친 뒤 음성을 다시 만들지 않았습니다.";
-  if (!group.transcript.lines || !lines.length || lines.some((l) => !l.time))
-    return "문장마다 시각이 없어 다시 듣기와 받아쓰기를 할 수 없습니다.";
+  return null;
+}
+/** 다 만들었어도 과제로 내지 못하는 까닭 — 앞의 것부터 하나만 */
+function listeningBlock(
+  document: ListeningDraft,
+  published: boolean,
+): string | null {
   if (
     document.rights.rightsStatus !== "approved" ||
     !document.rights.allowedUses.some((use) => use === "distribution")
   )
     return "학생에게 내도 되는 자료인지 아직 확인하지 않았습니다.";
+  // 과제는 발행본으로만 나간다(`practice/ownSets.ts` `picked`) — 사람이 듣고 확인한 판이다
+  if (!published)
+    return "아직 발행하지 않은 자료입니다. 문제 제작의 «검수 · 과제 내기»에서 발행해 주세요.";
   return null;
 }
 
@@ -539,9 +533,11 @@ const NUMBER_MAX = 100;
 /** 선생님이 만든 듣기 자료(직접 쓰기 · AI · 문제지) */
 export function listeningItemDrafts(stored: {
   document: ListeningDraft;
+  /** 지금 판(`document.revision`)을 발행했고 거두지 않았는가 */
+  published: boolean;
   updatedAt: string;
 }): EnglishItemDraftResult {
-  const { document } = stored;
+  const { document, published } = stored;
   if (isKnownExternalListeningDocument(document))
     return { ok: false, reason: "더 쓰지 않는 외부 원본입니다." };
   const grade = listeningGrade(document);
@@ -587,7 +583,9 @@ export function listeningItemDrafts(stored: {
     );
     const lines: ScriptLine[] = group.transcript.lines
       ? spoken
-      : writtenLines(group.transcript.text || group.transcript.spokenText);
+      : writtenLines(group.transcript.text || group.transcript.spokenText).map(
+          (line) => ({ ...line, time: null }),
+        );
     const { metadata } = question;
     const type = metadata?.questionType ?? "unknown";
     const ai = metadata?.classification.method === "ai";
@@ -603,7 +601,8 @@ export function listeningItemDrafts(stored: {
     const answer =
       question.choices.findIndex(({ id }) => id === question.answerChoiceId) +
         1 || null;
-    const blockedReason = listeningBlock(document, group, question, lines);
+    const unfinished = listeningUnfinished(group, question);
+    const blockedReason = unfinished ?? listeningBlock(document, published);
     const difficulty = group.transcript.speechPace?.difficulty ?? null;
     const known = ai ? ("generated" as const) : ("source" as const);
     return [
@@ -616,6 +615,7 @@ export function listeningItemDrafts(stored: {
         prompt: cut(stem, 2000),
         assignable: blockedReason === null,
         blockedReason,
+        ...(unfinished ? { unfinished: true as const } : {}),
         metadata: englishItemMetadataSchema.parse(
           listeningMetadata({
             type,

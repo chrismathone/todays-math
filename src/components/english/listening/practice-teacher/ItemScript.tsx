@@ -1,19 +1,21 @@
 "use client";
 
 /**
- * 듣기 문항 하나와 대본 — 왼쪽은 학생이 보는 문항(그림 · 보기 · 정답), 오른쪽은 대본.
+ * 듣기 문항 하나와 대본 — 왼쪽은 학생이 보는 문항(그림 · 보기 · 정답), 오른쪽은 대본. 문장마다 시각이 없는 만든 자료는
+ * 적어 둔 대본(`script`)을 읽기만 한다 — 문장의 듣기 단추가 없다.
  * 말하는 사람은 바뀔 때만 적고, 혼자 말하는 문항에는 적지 않는다(학생 화면의 `showSpeakers` 와 같은 규칙).
  */
 import type {
   ListeningPracticeChoice,
   ListeningPracticeImageRef,
 } from "@/contracts/listeningPractice.contract";
+import type { MadeListeningItem } from "@/contracts/listeningPracticeOwn.contract";
 import {
   isNumberOnly,
   showSpeakers,
   speakerName,
 } from "@/components/learn/english-listening/practice/labels";
-import type { PreviewSet } from "./source";
+import type { BodyItem } from "./source";
 import s from "./itemScript.module.css";
 
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
@@ -36,9 +38,10 @@ export function ItemScript({
   onFold,
 }: {
   item: Pick<
-    PreviewSet["set"]["items"][number],
+    BodyItem,
     "number" | "stemKo" | "stemImage" | "choices" | "answer" | "sentences"
-  >;
+  > &
+    Pick<MadeListeningItem, "script">;
   imageUrl: (key: string) => string;
   /** 지금 들리는 문장(없으면 -1) — `onPlaySentence` 를 주면 문장마다 듣기 단추가 선다 */
   playingSentence?: number;
@@ -56,7 +59,9 @@ export function ItemScript({
       height={image.height}
     />
   );
-  const named = showSpeakers(item.sentences.map(({ speaker }) => speaker));
+  const timed = item.sentences.length > 0;
+  const lines = timed ? item.sentences : (item.script ?? []);
+  const named = showSpeakers(lines.map(({ speaker }) => speaker));
   const open = fold?.script ?? true;
   const korean = fold?.korean ?? true;
   // 표에서 고르는 문항은 보기 글이 번호뿐이다 — 번호를 두 번 적지 않고 한 줄로 놓는다
@@ -96,7 +101,7 @@ export function ItemScript({
         </section>
         <section
           aria-label="대본"
-          className={[named && s.named, onPlaySentence && s.playable]
+          className={[named && s.named, onPlaySentence && timed && s.playable]
             .filter(Boolean)
             .join(" ")}
         >
@@ -121,23 +126,23 @@ export function ItemScript({
             </div>
           ) : null}
           {open
-            ? item.sentences.map((line, i) => {
-                const turn = item.sentences[i - 1]?.speaker !== line.speaker;
+            ? lines.map((line, i) => {
+                const turn = lines[i - 1]?.speaker !== line.speaker;
                 const playing = playingSentence === i;
                 return (
                   <p
-                    key={line.index}
+                    key={i}
                     data-turn={(named && turn) || undefined}
                     data-playing={playing || undefined}
                   >
-                    {named && turn ? (
+                    {named && turn && line.speaker ? (
                       <span className={s.speaker}>
                         {speakerName(line.speaker)}
                       </span>
                     ) : null}
                     {line.en}
                     {korean && line.ko ? <small>{line.ko}</small> : null}
-                    {onPlaySentence ? (
+                    {onPlaySentence && timed ? (
                       <button
                         type="button"
                         aria-label={`${i + 1}번째 문장 ${playing ? "멈춤" : "듣기"}`}
@@ -160,6 +165,7 @@ export function ItemScript({
                 );
               })
             : null}
+          {open && !lines.length ? <p>적어 둔 대본이 없습니다.</p> : null}
         </section>
       </div>
     </div>

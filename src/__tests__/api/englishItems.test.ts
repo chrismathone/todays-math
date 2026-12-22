@@ -75,7 +75,7 @@ beforeAll(async () => {
   await fixture.putListeningSet(document);
   await fixture.putPracticeSet(set);
   await fixture.putQuestionSet(source);
-  const own = listeningItemDrafts({ document, updatedAt: AT });
+  const own = listeningItemDrafts({ document, published: true, updatedAt: AT });
   if (!own.ok) throw new Error(own.reason);
   for (const draft of [
     own.set,

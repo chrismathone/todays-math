@@ -60,6 +60,7 @@ import { DEFAULT_RELISTEN } from "./model";
 import {
   PracticeRequestError,
   kstToday,
+  type BodyItem,
   type CheckSheet,
   type DayRecord,
   type HomeworkCreateInput,
@@ -353,10 +354,15 @@ export function createLocalTeacherSource(
       (setId) =>
         homeworks.filter((h) => summary(h).setIds.includes(setId)).length,
     ));
+  const material = (setId: string) =>
+    demoItems().materials.find((m) => m.setId === setId);
   const setById = (setId: string): DemoSet | undefined =>
-    byId.get(setId) ?? demoItems().materials.find((m) => m.setId === setId);
-  const voiced = (setId: string) =>
-    demoItems().materials.find((m) => m.setId === setId)?.voiced ?? true;
+    byId.get(setId) ?? material(setId);
+  const voiced = (setId: string) => material(setId)?.voiced ?? true;
+  const titleOf = (setId: string) => {
+    const title = material(setId)?.title;
+    return title ? { title } : {};
+  };
   const fullSet = async (setId: string, signal?: AbortSignal) => {
     const set = setById(setId);
     if (!set) throw notFound();
@@ -408,6 +414,7 @@ export function createLocalTeacherSource(
         year: set?.year ?? null,
         round: set?.round ?? null,
         kind: set?.kind ?? null,
+        ...(set ? {} : titleOf(setId)),
       };
     };
     const start = `${query.from}T00:00:00+09:00`;
@@ -521,24 +528,30 @@ export function createLocalTeacherSource(
         return wait(prior.result, signal);
       }
       // 안 주면 서버처럼 종류 기본값을 적어 둔다(계약 5차 27)
-      const { pickedItems } = parsed.data;
+      const { pickedItems = null } = parsed.data;
       const steps = parsed.data.steps ?? null;
       if (steps || pickedItems) assertTemplates();
-      const first = pickedItems && byId.get(pickedItems[0]!.setId);
-      if (
-        pickedItems?.some(
-          (p) =>
-            p.store !== "practice_set" ||
-            !byId.get(p.setId)?.items.some((i) => i.itemId === p.itemId),
-        )
-      )
-        throw invalid("담은 문항을 찾을 수 없습니다.");
+      for (const p of pickedItems ?? []) {
+        const set =
+          p.store === "practice_set" ? byId.get(p.setId) : material(p.setId);
+        const item = set?.items.find((i) => i.itemId === p.itemId);
+        if (!item || !voiced(p.setId))
+          throw invalid("담은 문항을 찾을 수 없습니다.");
+        // 만든 자료의 문항은 과제로 낸 뒤에야 기록에 나온다
+        itemIndex.set(p.itemId, {
+          setId: p.setId,
+          number: item.number,
+          type: item.type,
+        });
+      }
+      const first =
+        pickedItems?.map((p) => byId.get(p.setId)).find(Boolean) ?? null;
       const filled = {
         ...parsed.data.settings,
         relistenAdvance:
           parsed.data.settings.relistenAdvance ?? DEFAULT_RELISTEN,
       };
-      const ranged = first ? settingsForPicked(filled, first) : filled;
+      const ranged = pickedItems ? settingsForPicked(filled, first) : filled;
       const settings = steps ? settingsForSteps(ranged, steps) : ranged;
       if (settings.startDate < today)
         throw new PracticeRequestError(
@@ -705,7 +718,18 @@ export function createLocalTeacherSource(
         firstTry: firstTryOf,
       });
       if (!day) throw notFound();
-      const result: DayRecord = { homeworkId, studentId, ...day };
+      const titles = Object.fromEntries(
+        day.items.flatMap(({ setId }) => {
+          const title = material(setId)?.title;
+          return title ? [[setId, title]] : [];
+        }),
+      );
+      const result: DayRecord = {
+        homeworkId,
+        studentId,
+        ...day,
+        ...(Object.keys(titles).length ? { titles } : {}),
+      };
       return wait(result, signal);
     },
     saveNote: async (studentId, input, signal) => {
@@ -781,6 +805,33 @@ export function createLocalTeacherSource(
         set: full,
       };
       return wait(result, signal);
+    },
+    body: async (store, setId, signal) => {
+      const made = material(setId);
+      if ((store === "practice") === Boolean(made)) throw notFound();
+      const { items } = await fullSet(setId, signal);
+      return wait(
+        {
+          items: items.map((item): BodyItem => {
+            if (!made || (made.voiced && made.origin !== "pdf")) return item;
+            // 음성이 없거나 문장마다 시각이 없는 자료 — 대본은 글로만
+            const { audio, sentences, ...rest } = item;
+            return {
+              ...rest,
+              audio: made.voiced ? audio : null,
+              sentences: [],
+              script: sentences.map(({ speaker, en, ko }) => ({
+                speaker,
+                en,
+                ko,
+              })),
+            };
+          }),
+          audioUrl: (assetId) => source.audioUrl(setId, assetId),
+          imageUrl: (key) => source.imageUrl(setId, key),
+        },
+        signal,
+      );
     },
     audioUrl: (setId, assetId) => {
       const set = setById(setId);

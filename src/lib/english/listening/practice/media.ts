@@ -34,6 +34,7 @@ import { createHash } from "node:crypto";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import type {
+  MadeListeningSet,
   OwnListeningSet,
   OwnListeningSetSummary,
 } from "@/contracts/listeningPracticeOwn.contract";
@@ -131,6 +132,12 @@ export interface PracticePreviewOwnSet {
   version: number;
   audio: { assetId: string; durationMs: number }[];
   set: OwnListeningSet;
+}
+/** 교사 «듣기 문항»의 만든 자료 하나 — 발행 전의 초안일 수 있다 */
+export interface PracticePreviewMade {
+  version: number;
+  audio: { assetId: string; durationMs: number }[];
+  set: MadeListeningSet;
 }
 const previewOrigin = (stored: StoredPracticeSet) =>
   stored.set.kind === "original" ? ("original" as const) : ("variant" as const);
@@ -236,8 +243,14 @@ export function createPracticeMedia<Actor = string>(
     if (!found) throw practiceNotFound();
     return found;
   }
+  async function madeForTeacher(actor: Actor, setId: string) {
+    const me = await deps.teacher(actor);
+    const found = me && deps.own ? await deps.own.made(me.viewer, setId) : null;
+    if (!found) throw practiceNotFound();
+    return found;
+  }
   function ownAudioResponse(
-    found: OwnPracticeSet | null,
+    found: Pick<OwnPracticeSet, "media"> | null,
     assetId: string,
     request: PracticeMediaRequest,
   ) {
@@ -249,12 +262,9 @@ export function createPracticeMedia<Actor = string>(
       request.signal,
     );
   }
-  async function ownImageResponse(
-    found: OwnPracticeSet | null,
-    key: string,
-    request: PracticeMediaRequest,
-  ) {
-    const bytes = found && (await deps.own?.image(found, key));
+  const ownImageOf = async (found: OwnPracticeSet | null, key: string) =>
+    (found && (await deps.own?.image(found, key))) ?? null;
+  function pngResponse(bytes: Buffer | null, request: PracticeMediaRequest) {
     if (!bytes) throw practiceNotFound();
     return new Response(
       request.method === "HEAD" ? null : new Uint8Array(bytes),
@@ -466,9 +476,8 @@ export function createPracticeMedia<Actor = string>(
       const stored = await studentSetAt(me.studentId, setId, version);
       if (!stored) {
         if (version !== OWN_SET_VERSION) throw practiceNotFound();
-        return ownImageResponse(
-          await ownForStudent(me.studentId, setId),
-          key,
+        return pngResponse(
+          await ownImageOf(await ownForStudent(me.studentId, setId), key),
           request,
         );
       }
@@ -573,11 +582,48 @@ export function createPracticeMedia<Actor = string>(
       key: string,
       request: PracticeMediaRequest,
     ): Promise<Response> {
-      return ownImageResponse(
-        await ownForTeacher(actor, practiceId(setId)),
-        key,
+      return pngResponse(
+        await ownImageOf(await ownForTeacher(actor, practiceId(setId)), key),
         request,
       );
+    },
+
+    /** 교사 — 만든 자료의 지금 모습(발행 전이어도). 문항 번호는 `english_item` 의 것과 같다 */
+    async previewMade(
+      actor: Actor,
+      setId: string,
+    ): Promise<PracticePreviewMade> {
+      const { set, version, media } = await madeForTeacher(
+        actor,
+        practiceId(setId),
+      );
+      return { version, audio: media.audio, set };
+    },
+
+    async previewMadeAudio(
+      actor: Actor,
+      setId: string,
+      assetId: string,
+      request: PracticeMediaRequest,
+    ): Promise<Response> {
+      return ownAudioResponse(
+        await madeForTeacher(actor, practiceId(setId)),
+        practiceId(assetId),
+        request,
+      );
+    },
+
+    async previewMadeImage(
+      actor: Actor,
+      setId: string,
+      key: string,
+      request: PracticeMediaRequest,
+    ): Promise<Response> {
+      const me = await deps.teacher(actor);
+      const bytes = me
+        ? await deps.own?.madeImage(me.viewer, practiceId(setId), key)
+        : null;
+      return pngResponse(bytes ?? null, request);
     },
   };
 }

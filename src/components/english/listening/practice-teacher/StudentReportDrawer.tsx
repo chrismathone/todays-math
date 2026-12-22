@@ -14,6 +14,7 @@ import {
   KIND_LONG,
   defaultPeriod,
   kindsFlow,
+  shortTitle,
   md,
   periodOptions,
   typeLabel,
@@ -31,7 +32,7 @@ import {
 } from "./ReportPaper";
 import {
   practiceErrorText,
-  type PreviewSet,
+  type SetBody,
   type StudentReport,
   type TeacherPracticeSource,
 } from "./source";
@@ -82,7 +83,7 @@ export function StudentReportDrawer({
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
-  const full = useRef(new Map<string, Promise<PreviewSet>>());
+  const full = useRef(new Map<string, Promise<SetBody>>());
   const [playing, setPlaying] = useState<string | null>(null);
 
   // 한마디 — 서버 글(판 번호와 함께)을 받아 두고, 이 화면에서 고친 글은 `notes` 에 둔다
@@ -322,12 +323,15 @@ export function StudentReportDrawer({
       return;
     }
     if (!full.current.has(r.setId))
-      full.current.set(r.setId, source.previewSet(r.setId));
+      full.current.set(
+        r.setId,
+        source.body(r.title ? "own" : "practice", r.setId),
+      );
     try {
       const set = await full.current.get(r.setId)!;
-      const item = set.set.items.find((i) => i.itemId === r.itemId);
+      const item = set.items.find((i) => i.itemId === r.itemId);
       const sentence = item?.sentences.find((x) => x.index === r.sentence);
-      const url = item ? source.audioUrl(r.setId, item.audio.assetId) : "";
+      const url = item?.audio ? set.audioUrl(item.audio.assetId) : "";
       if (!item || !sentence || !url) {
         setPlayError("이 문장의 음원이 없습니다.");
         return;
@@ -699,7 +703,9 @@ export function StudentReportDrawer({
                                       ? "실제"
                                       : KIND_LONG[set.kind]
                                   } ${r.number ?? ""}번`
-                                : ""}
+                                : r.title
+                                  ? ` · ${shortTitle(r.title)} ${r.number ?? ""}번`
+                                  : ""}
                             </small>
                           </p>
                           <em>{r.plays}회 다시</em>

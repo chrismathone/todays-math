@@ -46,13 +46,79 @@ const AFTER_RELISTEN: Record<Next, string> = {
 export const relistenNote = (count: number, next: Next) =>
   `${nativeCount(count)} 문장을 다 들으면 ${AFTER_RELISTEN[next]}`;
 
-export function WrongNotice({ next }: { next: Next }) {
+/** 문장마다 시각이 없는 문항의 다시 듣기 — 음원을 통째로 듣고, 대본이 있으면 읽는다 */
+export function WholeRelisten({
+  run,
+  next,
+  onPlay,
+}: {
+  run: PracticeRunView;
+  next: Next;
+  onPlay: () => void;
+}) {
+  const p = run.practice;
+  if (!p) return null;
+  return (
+    <>
+      <div className={s.ctl}>
+        <button type="button" className={s.play} onClick={onPlay}>
+          다시
+          <br />
+          재생
+        </button>
+      </div>
+      <p className={s.note}>
+        {p.heard.length
+          ? "다 들었습니다."
+          : `음원을 끝까지 들으면 ${AFTER_RELISTEN[next]}`}
+      </p>
+      {p.sentences.length ? (
+        <ScriptLines
+          label="대본"
+          lines={p.sentences}
+          korean={p.translationOn}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ScriptLines({
+  label,
+  lines,
+  korean,
+}: {
+  label: string;
+  lines: readonly { index: number; speaker: string; en: string; ko?: string }[];
+  korean: boolean;
+}) {
+  const named = showSpeakers(lines.map((x) => x.speaker));
+  return (
+    <ol className={s.explainScript} aria-label={label}>
+      {lines.map((x) => (
+        <li key={x.index}>
+          {named ? (
+            <span className={s.spk}>{speakerName(x.speaker)}</span>
+          ) : null}
+          <span lang="en">{x.en}</span>
+          {korean && x.ko ? <span className={s.ko}>{x.ko}</span> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function WrongNotice({ next, whole }: { next: Next; whole?: boolean }) {
   return (
     <div className={s.wrong}>
       <h2 tabIndex={-1} data-focus-head="true">
         틀렸습니다
       </h2>
-      <p>{NOTICE_LINE[next]}</p>
+      <p>
+        {whole && next === "relisten"
+          ? "음원을 처음부터 다시 듣습니다."
+          : NOTICE_LINE[next]}
+      </p>
     </div>
   );
 }
@@ -69,7 +135,6 @@ export function ItemExplain({
   const q = run.question;
   if (!explain || !q) return null;
   const first = run.answers[0];
-  const named = showSpeakers(explain.script.map((x) => x.speaker));
   const choice = (n: number) => {
     const c = q.choices[n - 1];
     return (
@@ -121,17 +186,7 @@ export function ItemExplain({
             ) : null}
           </dl>
         </div>
-        <ol className={s.explainScript} aria-label="대본과 해석">
-          {explain.script.map((x) => (
-            <li key={x.index}>
-              {named ? (
-                <span className={s.spk}>{speakerName(x.speaker)}</span>
-              ) : null}
-              <span lang="en">{x.en}</span>
-              <span className={s.ko}>{x.ko}</span>
-            </li>
-          ))}
-        </ol>
+        <ScriptLines label="대본과 해석" lines={explain.script} korean />
       </div>
     </>
   );

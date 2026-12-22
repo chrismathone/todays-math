@@ -14,9 +14,11 @@ import { kstDateOf } from "@/lib/kstDate";
 import type { z } from "zod";
 import type {
   ListeningPracticeGrade,
+  ListeningPracticeItem,
   ListeningPracticeSet,
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import type { MadeListeningItem } from "@/contracts/listeningPracticeOwn.contract";
 import type {
   ListeningPracticeHomeworkSettings,
   PracticeHomeworkDay,
@@ -38,7 +40,11 @@ import {
   type EnglishItemQuery,
   type EnglishItemRow,
 } from "@/contracts/englishItem.contract";
-import { practicePreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
+import {
+  practiceBodyPaths,
+  practicePreviewPaths,
+  type PracticeBodyStore,
+} from "@/lib/english/listening/practice/mediaPaths";
 
 /** 다시 듣기에서 다음 문장으로 넘어가는 법 — 숙제(시험)를 만들 때 고르는 옵션(계약 5차 · 세트 칸이 아니다) */
 export type RelistenAdvance = PracticeRelistenAdvance;
@@ -146,6 +152,8 @@ export interface ReportDay {
 }
 export interface ReportRound {
   setId: string;
+  /** 만든 자료의 이름 — 회차가 없다 */
+  title?: string;
   grade: ListeningPracticeGrade | null;
   year: number | null;
   round: number | null;
@@ -161,6 +169,8 @@ export interface ReportReplayed {
   sentence: number;
   plays: number;
   setId: string | null;
+  /** 만든 자료의 이름 — 회차가 없다 */
+  title?: string;
   number: number | null;
   type: string | null;
   speaker: string | null;
@@ -243,6 +253,17 @@ export interface PreviewSet {
   set: ListeningPracticeSet;
 }
 
+/** 문항의 본문 — 만든 자료는 정답 · 음원이 아직 없거나, 문장마다 시각이 없을 수 있다(그때는 `script` 글만) */
+export type BodyItem =
+  | ListeningPracticeItem
+  | (Omit<MadeListeningItem, "choices"> &
+      Pick<ListeningPracticeItem, "choices">);
+export interface SetBody {
+  items: readonly BodyItem[];
+  audioUrl(assetId: string): string;
+  imageUrl(key: string): string;
+}
+
 export interface TeacherPracticeSource {
   /** 학원 날짜(KST) 오늘 */
   today(): string;
@@ -300,6 +321,12 @@ export interface TeacherPracticeSource {
   ): Promise<ReportNoteSaved>;
   previewSets(signal?: AbortSignal): Promise<PreviewSetSummary[]>;
   previewSet(setId: string, signal?: AbortSignal): Promise<PreviewSet>;
+  /** 세트 하나의 본문 — 연습 세트 · 만든 자료(발행 전이어도) · 과제로 나간 발행본이 같은 꼴 */
+  body(
+    store: PracticeBodyStore,
+    setId: string,
+    signal?: AbortSignal,
+  ): Promise<SetBody>;
   audioUrl(setId: string, assetId: string): string;
   imageUrl(setId: string, key: string): string;
   /** «듣기 문항» — 문항 · 묶음 찾기(개수까지) · 한 문항 · 교사가 고치는 칸(`englishItem.contract.ts`) */
@@ -469,6 +496,18 @@ export function createHttpTeacherSource(): TeacherPracticeSource {
       ).sets,
     previewSet: (setId, signal) =>
       request(practicePreviewPaths.set(setId), signal),
+    body: async (store, setId, signal) => {
+      const paths = practiceBodyPaths[store];
+      const { set } = await request<{ set: Pick<SetBody, "items"> }>(
+        paths.set(setId),
+        signal,
+      );
+      return {
+        items: set.items,
+        audioUrl: (assetId) => paths.audio(setId, assetId),
+        imageUrl: (key) => paths.image(setId, key),
+      };
+    },
     audioUrl: (setId, assetId) => practicePreviewPaths.audio(setId, assetId),
     imageUrl: (setId, key) => practicePreviewPaths.image(setId, key),
     items: (query, signal) =>

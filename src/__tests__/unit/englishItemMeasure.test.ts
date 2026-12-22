@@ -208,7 +208,11 @@ describe("연습 세트 문항", () => {
 
 describe("듣기 자료 문항", () => {
   const only = (document: ReturnType<typeof listeningDocument>) => {
-    const result = listeningItemDrafts({ document, updatedAt: AT });
+    const result = listeningItemDrafts({
+      document,
+      published: true,
+      updatedAt: AT,
+    });
     if (!result.ok) throw new Error(result.reason);
     return result.set;
   };
@@ -259,16 +263,6 @@ describe("듣기 자료 문항", () => {
       "대본을 고친 뒤 음성을 다시 만들지 않았습니다.",
     ],
     [
-      "문장 없는 직접 녹음",
-      (d) => delete d.groups[0].transcript.lines,
-      "문장마다 시각이 없어 다시 듣기와 받아쓰기를 할 수 없습니다.",
-    ],
-    [
-      "시각 하나 빠짐",
-      (d) => (d.groups[0].transcript.lines![2].time = null),
-      "문장마다 시각이 없어 다시 듣기와 받아쓰기를 할 수 없습니다.",
-    ],
-    [
       "정답 없음",
       (d) => (d.groups[0].questions[0].answerChoiceId = null),
       "보기나 정답이 비어 있습니다.",
@@ -288,6 +282,28 @@ describe("듣기 자료 문항", () => {
     expect(only(document).items[0]).toMatchObject({
       assignable: false,
       blockedReason: reason,
+    });
+  });
+
+  it("발행하지 않은 판은 못 내고, 문장 시각이 없어도 발행했으면 낸다", () => {
+    const document = listeningDocument({ id: uuid(1) });
+    const row = (published: boolean) => {
+      const result = listeningItemDrafts({
+        document,
+        published,
+        updatedAt: AT,
+      });
+      return result.ok && result.set.items[0];
+    };
+    expect(row(false)).toMatchObject({
+      assignable: false,
+      blockedReason: expect.stringContaining("발행"),
+    });
+    delete document.groups[0].transcript.lines;
+    expect(row(true)).toMatchObject({
+      assignable: true,
+      blockedReason: null,
+      metadata: { audio: { sentenceTimed: false } },
     });
   });
 
@@ -326,6 +342,7 @@ describe("듣기 자료 문항", () => {
     delete document.groups[0].transcript.speechPace;
     const result = listeningItemDrafts({
       document,
+      published: true,
       updatedAt: "2026-12-22T00:00:00.000Z",
     });
     expect(result).toMatchObject(
@@ -340,7 +357,9 @@ describe("듣기 자료 문항", () => {
     document.level = null;
     document.groups[0].transcript.speechPace = undefined;
     document.groups[0].questions[0].metadata!.level = null;
-    expect(listeningItemDrafts({ document, updatedAt: AT })).toEqual({
+    expect(
+      listeningItemDrafts({ document, published: true, updatedAt: AT }),
+    ).toEqual({
       ok: false,
       reason: "학년이 적혀 있지 않습니다.",
     });

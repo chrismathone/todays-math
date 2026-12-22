@@ -209,14 +209,17 @@ export function createListeningRuntime(
         () => setId,
       ),
     publishSet: (actor: ListeningActor, setId: string, input: unknown) =>
-      transaction(id(setId), async (tx, now) =>
-        sets.publishSet(
-          tx,
-          await teacher(tx, actor),
-          setId,
-          listeningRevisionInputSchema.parse(input).expectedRevision,
-          now,
+      saved(
+        transaction(id(setId), async (tx, now) =>
+          sets.publishSet(
+            tx,
+            await teacher(tx, actor),
+            setId,
+            listeningRevisionInputSchema.parse(input).expectedRevision,
+            now,
+          ),
         ),
+        () => setId,
       ),
     deleteSet: (actor: ListeningActor, setId: string, input: unknown) =>
       saved(

@@ -26,6 +26,9 @@
  *    정책 그대로다(옮기지 않는다 — 열린 옛 판을 이어 열면 옛 흐름).
  * 🔴 직접 고른 문항으로 낸 과제(원장님 2026-12-22 · `HomeworkRow.picked_items`)는 담은 차례가 곧 `sequence` 다. 판은 담은 때의
  *    세트 판으로 연다. 범위 칸(`settings.start` …)은 첫 문항의 회차로 적어 둔다(`settingsForPicked`) — 문항을 고르는 데 쓰지 않는다.
+ *    직접 만든 듣기(`listening_set`)는 담은 때의 판을 **발행한 것**만 낸다 — `picked_items` 에는 자료의 번호가, `sequence` · 판에는
+ *    발행본의 번호가 적힌다(i 번째끼리 같은 문항). 읽는 길은 `ownSets.ts` 의 판정 뒤에만 있다(교사 = 만든 이 · 그 지점 관리자,
+ *    학생 = 그 과제를 받은 학생). 문장마다 시각이 없는 문항은 통째로 다시 듣고 다시 푼다(`wholeListen.ts`).
  * 🔴 문제풀이 단계가 있는 과제(원장님 2026-12-22 · `HomeworkRow.steps`)의 새 판은 수정안이 아니라 그 차례로 간다. 단계는 낼 때
  *    과제에 얼려 두고 판을 열 때 판에 다시 적는다 — 틀을 고쳐도, 이미 연 판도 바뀌지 않는다.
  */
@@ -57,6 +60,7 @@ import type {
   ListeningPracticeGrade,
   ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
+import type { OwnListeningSet } from "@/contracts/listeningPracticeOwn.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import {
   currentSet,
@@ -91,8 +95,10 @@ import {
   planForDate,
   previousMonth,
   settingsForPicked,
+  type CatalogSetSummary,
   type PlannedItem,
 } from "./homework";
+import { OWN_SET_VERSION, ownItemId, type OwnPracticeSets } from "./ownSets";
 import {
   checkSheet,
   examAttempts,
@@ -156,6 +162,7 @@ import {
   type TemplateRow,
 } from "./store";
 import { projectExam, projectRun } from "./view";
+import { isWholeListen, itemShape, wholeListenPolicy } from "./wholeListen";
 
 export interface PracticeTeacherAccess {
   viewer: ScopeViewer;
@@ -444,10 +451,25 @@ function settledExam(e: ExamRow, at: string) {
   return { ...e, state, grade, finished_at: state.finishedAt };
 }
 
+type AnySet = ListeningPracticeSet | OwnListeningSet;
+const itemIn = (set: AnySet | null | undefined, itemId: string) =>
+  set?.items.find((i) => i.itemId === itemId);
+/** 세트의 이름표 — 직접 만든 듣기는 회차가 없고 자료 이름이 있다 */
+interface SetLabel {
+  grade: ListeningPracticeGrade | null;
+  year: number | null;
+  round: number | null;
+  kind: CatalogSetSummary["kind"] | null;
+  title?: string;
+}
+const NO_LABEL: SetLabel = { grade: null, year: null, round: null, kind: null };
+
 export function createPracticeService(deps: {
   db: PracticeDatabase;
   access: PracticeAccess;
   catalog: PracticeCatalog;
+  /** 직접 만든 듣기의 발행본 — 판정은 그 안에 있다. 없으면 전국 세트만 */
+  own?: Pick<OwnPracticeSets, "forStudent" | "forTeacher" | "picked">;
   now?: () => Date;
   newId?: () => string;
   /** 학생의 새 판의 흐름 — 없으면 수정안(운영) */
@@ -482,20 +504,40 @@ export function createPracticeService(deps: {
     };
   };
 
+  /** 전국 목록에 없는 세트를 읽는 길 — 이 사람이 볼 수 있는 직접 만든 듣기만 */
+  type OwnReader = (setId: string) => Promise<OwnListeningSet | null>;
+  const studentOwn =
+    (studentId: string, at: Date): OwnReader =>
+    async (setId) =>
+      (await deps.own?.forStudent(studentId, setId, kstDateOf(at)))?.set ??
+      null;
+  const teacherOwn =
+    (viewer: ScopeViewer): OwnReader =>
+    async (setId) =>
+      (await deps.own?.forTeacher(viewer, setId))?.set ?? null;
+
   /**
    * 세트 · 문항 — `version` 을 주면 그 판(기록이 가리키는 판), 안 주면 지금 판(판 · 실전을 열 때). 돌려주는 `version` 을
    * 판 · 실전에 적는다(store.md §8 ② — 세트를 고쳐 판이 올라가도 연 판의 문장 · 정답으로 읽는다).
    */
-  async function setItem(setId: string, itemId: string, version?: number) {
-    const found =
-      version === undefined
+  async function setItem(
+    own: OwnReader,
+    setId: string,
+    itemId: string,
+    version?: number,
+  ) {
+    const found: { set: AnySet; version: number } | null =
+      (version === undefined
         ? await currentSet(catalog, setId)
         : await setAtVersion(catalog, setId, version).then(
             (set) => set && { set, version },
-          );
-    const item = found?.set.items.find((i) => i.itemId === itemId);
+          )) ??
+      (await own(setId).then(
+        (set) => set && { set, version: OWN_SET_VERSION },
+      ));
+    const item = itemIn(found?.set, itemId);
     if (!found || !item) throw practiceNotFound();
-    return { set: found.set, item, version: found.version };
+    return { item, version: found.version };
   }
   /** 담은 때의 판 — 그 판이 목록에서 사라졌으면 지금 판(판을 모르는 목록도) */
   async function pickedSet(ref: Pick<EnglishItemRef, "setId" | "version">) {
@@ -504,52 +546,68 @@ export function createPracticeService(deps: {
       (await currentSet(catalog, ref.setId))
     );
   }
+  /**
+   * 회차 문항을 담은 때의 판 — 푸는 차례의 i 번째가 담은 문항의 i 번째다(만든 자료는 번호가 달라 자리로 찾는다). 직접 만든 듣기는
+   * 발행본이 곧 한 판이라 null.
+   */
   const pickedRef = (
-    hw: Pick<HomeworkRow, "picked_items"> | null | undefined,
+    hw: Pick<HomeworkRow, "picked_items" | "sequence"> | null | undefined,
     setId: string,
     itemId: string,
-  ) =>
-    hw?.picked_items?.find((p) => p.setId === setId && p.itemId === itemId) ??
-    null;
+  ) => {
+    const at =
+      hw?.sequence.findIndex((p) => p.setId === setId && p.itemId === itemId) ??
+      -1;
+    const ref = hw?.picked_items?.[at];
+    return ref?.store === "practice_set" ? ref : null;
+  };
   /**
    * 담은 문항을 확인한다 — 지금 낼 수 있는 저장소의 · 그 판에 실제로 있는 문항만. 하나라도 못 찾으면 몇째인지 알리고 과제를 만들지
    * 않는다(남은 것만 내면 선생님이 담은 과제가 아니다).
    */
-  async function resolvePicked(refs: readonly EnglishItemRef[]) {
+  async function resolvePicked(
+    viewer: ScopeViewer,
+    refs: readonly EnglishItemRef[],
+  ) {
     const items = refs.map((r) => ({
       ...r,
       setId: r.setId.toLowerCase(),
       itemId: r.itemId.toLowerCase(),
     }));
-    if (items.some((r) => r.store === "listening_set"))
-      throw practiceInvalid(
-        "직접 쓰거나 AI로 만든 듣기 문항은 곧 됩니다. 지금은 회차 문항만 과제로 낼 수 있습니다.",
-      );
-    if (items.some((r) => r.store !== "practice_set"))
+    if (items.some((r) => r.store === "question_set"))
       throw practiceInvalid("영어듣기 과제에는 듣기 문항만 담을 수 있습니다.");
     // 문항 id 는 세트가 달라도 겹치지 않지만, 겹치면 기록이 섞이므로 여기서 한 번 더 본다
     if (new Set(items.map((r) => r.itemId)).size !== items.length)
       throw practiceInvalid("같은 문항이 두 번 들어 있습니다.");
-    const sets = new Map<string, ListeningPracticeSet | null>();
-    for (const r of items) {
+    const sets = new Map<string, AnySet | null>();
+    const read = async (r: EnglishItemRef) => {
+      if (r.store === "listening_set")
+        return (await deps.own?.picked(viewer, r))?.set ?? null;
+      return catalog.version
+        ? ((await catalog.version(r.setId, r.version))?.set ?? null)
+        : catalog.get(r.setId);
+    };
+    const sequence: PlannedItem[] = [];
+    let first: ListeningPracticeSet | null = null;
+    for (const [at, r] of items.entries()) {
       const key = `${r.setId}@${r.version}`;
-      if (!sets.has(key))
-        sets.set(
-          key,
-          catalog.version
-            ? ((await catalog.version(r.setId, r.version))?.set ?? null)
-            : await catalog.get(r.setId),
+      if (!sets.has(key)) sets.set(key, await read(r));
+      const set = sets.get(key) ?? null;
+      // 남의 자료 · 없는 자료 · 발행하지 않은 자료를 가르지 않는다 — 가르면 남의 자료가 있다는 것이 샌다
+      if (!set && r.store === "listening_set")
+        throw practiceInvalid(
+          `담은 문항 가운데 ${at + 1}번째는 발행한 자료가 아닙니다. 자료를 검수하고 발행한 뒤 다시 출제해 주세요.`,
         );
+      const itemId =
+        set && "origin" in set ? ownItemId(set.setId, r.itemId) : r.itemId;
+      if (!set || !itemIn(set, itemId))
+        throw practiceInvalid(
+          `담은 문항 가운데 ${at + 1}번째를 찾을 수 없습니다. 듣기 문항에서 다시 담아 주세요.`,
+        );
+      if (!("origin" in set)) first ??= set;
+      sequence.push({ setId: set.setId, itemId });
     }
-    const setOf = (r: EnglishItemRef) => sets.get(`${r.setId}@${r.version}`);
-    const missing = items.findIndex(
-      (r) => !setOf(r)?.items.some((i) => i.itemId === r.itemId),
-    );
-    if (missing >= 0)
-      throw practiceInvalid(
-        `담은 문항 가운데 ${missing + 1}번째를 찾을 수 없습니다. 듣기 문항에서 다시 담아 주세요.`,
-      );
-    return { items, first: setOf(items[0]!)! };
+    return { items, sequence, first };
   }
   async function ownRun(tx: PracticeSql, studentId: string, runId: string) {
     const run = await findRun(tx, runId);
@@ -567,32 +625,45 @@ export function createPracticeService(deps: {
       throw practiceNotFound();
     return row;
   }
-  async function catalogIndex() {
+  /** 문항의 번호 · 유형과 세트의 이름표. `used` 를 주면 그 가운데 전국 목록에 없는 세트를 `own` 으로 읽어 더한다 */
+  async function catalogIndex(own?: OwnReader, used?: Iterable<string>) {
     const summaries = await catalog.summaries();
     const items = new Map<
       string,
-      { number: number; type: string; setId: string }
+      { number: number; type: string; setId: string; whole?: boolean }
     >();
-    const sets = new Map(summaries.map((s) => [s.setId, s]));
+    const sets = new Map<string, SetLabel>(summaries.map((s) => [s.setId, s]));
     for (const s of summaries)
       for (const i of s.items)
         items.set(i.itemId, { number: i.number, type: i.type, setId: s.setId });
-    return { summaries, items, sets };
+    for (const setId of new Set(used)) {
+      if (sets.has(setId)) continue;
+      const set = await own?.(setId);
+      if (!set) continue;
+      sets.set(setId, { ...NO_LABEL, grade: set.grade, title: set.title });
+      for (const item of set.items)
+        items.set(item.itemId, {
+          number: item.number,
+          type: item.type,
+          setId,
+          whole: isWholeListen(item),
+        });
+    }
+    const label = (setId: string) => {
+      const { grade, year, round, kind, title } = sets.get(setId) ?? NO_LABEL;
+      return { setId, grade, year, round, kind, ...(title ? { title } : {}) };
+    };
+    return { summaries, items, sets, label };
   }
   const describe = (
     planned: PlannedItem[],
     index: Awaited<ReturnType<typeof catalogIndex>>,
   ) =>
     planned.map((p) => {
-      const set = index.sets.get(p.setId);
       const item = index.items.get(p.itemId);
       return {
-        setId: p.setId,
+        ...index.label(p.setId),
         itemId: p.itemId,
-        grade: set?.grade ?? null,
-        year: set?.year ?? null,
-        round: set?.round ?? null,
-        kind: set?.kind ?? null,
         number: item?.number ?? null,
         type: item?.type ?? null,
       };
@@ -775,7 +846,17 @@ export function createPracticeService(deps: {
       const from = addDays(date, -HOMEWORK_LATE_DAYS);
       const homeworks = await studentHomeworks(db, me.studentId, from, date);
       if (!homeworks.length) return { date, homeworks: [] };
-      const index = await catalogIndex();
+      const days = Array.from({ length: HOMEWORK_LATE_DAYS + 1 }, (_, i) =>
+        addDays(from, i),
+      );
+      const index = await catalogIndex(
+        studentOwn(me.studentId, now()),
+        homeworks.flatMap((hw) =>
+          days.flatMap((day) =>
+            planForDate(hw.settings, hw.sequence, day).map((p) => p.setId),
+          ),
+        ),
+      );
       const out = [];
       for (const hw of homeworks) {
         const runs = await studentHomeworkRuns(
@@ -860,12 +941,14 @@ export function createPracticeService(deps: {
             input.itemId,
           )
         : null;
+      const clock = now();
+      const own = studentOwn(me.studentId, clock);
       const { item, version } = await setItem(
+        own,
         input.setId,
         input.itemId,
         picked ? (await pickedSet(picked))?.version : undefined,
       );
-      const clock = now();
       const today = kstDateOf(clock);
       const at = clock.toISOString();
       const row = await db.transaction(async (tx): Promise<RunRow> => {
@@ -947,14 +1030,10 @@ export function createPracticeService(deps: {
           setVersion: version,
           itemId: input.itemId,
           state: startItem(
-            {
-              sentenceCount: item.sentences.length,
-              choiceCount: item.choices.length,
-              answer: item.answer,
-              audioMs: item.audio.endMs - item.audio.startMs,
-              sentenceMs: item.sentences.map((x) => x.endMs - x.startMs),
-            },
-            studentPolicy(policy),
+            itemShape(item),
+            isWholeListen(item)
+              ? wholeListenPolicy(policy)
+              : studentPolicy(policy),
             at,
             carried,
           ),
@@ -968,7 +1047,7 @@ export function createPracticeService(deps: {
         row,
         row.set_version === version
           ? item
-          : (await setItem(row.set_id, row.item_id, row.set_version)).item,
+          : (await setItem(own, row.set_id, row.item_id, row.set_version)).item,
         at,
       );
     },
@@ -985,7 +1064,12 @@ export function createPracticeService(deps: {
         run.homework_id !== null,
         clock,
       );
-      const { item } = await setItem(run.set_id, run.item_id, run.set_version);
+      const { item } = await setItem(
+        studentOwn(me.studentId, clock),
+        run.set_id,
+        run.item_id,
+        run.set_version,
+      );
       return projectRun(run, item, clock.toISOString());
     },
 
@@ -996,12 +1080,13 @@ export function createPracticeService(deps: {
     ) {
       const me = await access.student(session);
       const first = await ownRun(db, me.studentId, runId);
+      const clock = now();
       const { item } = await setItem(
+        studentOwn(me.studentId, clock),
         first.set_id,
         first.item_id,
         first.set_version,
       );
-      const clock = now();
       const at = clock.toISOString();
       const row = await db.transaction(async (tx) => {
         const run = await ownRun(tx, me.studentId, runId);
@@ -1301,12 +1386,12 @@ export function createPracticeService(deps: {
       };
       const steps = input.steps ?? null;
       const picked = input.pickedItems
-        ? await resolvePicked(input.pickedItems)
+        ? await resolvePicked(teacher.viewer, input.pickedItems)
         : null;
       const ranged = picked ? settingsForPicked(filled, picked.first) : filled;
       const settings = steps ? settingsForSteps(ranged, steps) : ranged;
       const sequence: PlannedItem[] = picked
-        ? picked.items.map(({ setId, itemId }) => ({ setId, itemId }))
+        ? picked.sequence
         : homeworkSequence(settings, await catalog.summaries());
       if (!sequence.length)
         throw practiceInvalid("고른 조건에 맞는 문항이 없습니다.");
@@ -1498,12 +1583,16 @@ export function createPracticeService(deps: {
     async homeworkPlan(userId: string, id: string, date: string) {
       const teacher = await access.teacher(userId);
       const hw = await scopedHomework(db, teacher.viewer, id);
+      const planned = planForDate(hw.settings, hw.sequence, date);
       return {
         homeworkId: id,
         date,
         items: describe(
-          planForDate(hw.settings, hw.sequence, date),
-          await catalogIndex(),
+          planned,
+          await catalogIndex(
+            teacherOwn(teacher.viewer),
+            planned.map((p) => p.setId),
+          ),
         ),
       };
     },
@@ -1588,7 +1677,11 @@ export function createPracticeService(deps: {
         homeworks = homeworks.filter((h) => h.id === query.homeworkId);
         if (!homeworks.length) throw practiceNotFound();
       }
-      const index = await catalogIndex();
+      const readOwn = teacherOwn(teacher.viewer);
+      const index = await catalogIndex(
+        readOwn,
+        homeworks.flatMap((hw) => hw.sequence.map((p) => p.setId)),
+      );
       const report = studentReport({
         studentId,
         from,
@@ -1608,18 +1701,8 @@ export function createPracticeService(deps: {
         ),
         firstTry: await firstTryOf(db, [studentId], clock),
       });
-      const label = (setId: string) => {
-        const set = index.sets.get(setId);
-        return {
-          setId,
-          grade: set?.grade ?? null,
-          year: set?.year ?? null,
-          round: set?.round ?? null,
-          kind: set?.kind ?? null,
-        };
-      };
       // 다시 들은 문장의 글은 그 판이 연 판의 것(세트를 고쳐 문장이 바뀌어도 학생이 들은 글)
-      const sets = new Map<string, ListeningPracticeSet | null>();
+      const sets = new Map<string, AnySet | null>();
       const sentenceOf = async (
         itemId: string,
         sentence: number,
@@ -1629,12 +1712,15 @@ export function createPracticeService(deps: {
         if (!setId) return null;
         const key = `${setId}:${version}`;
         if (!sets.has(key))
-          sets.set(key, await setAtVersion(catalog, setId, version));
+          sets.set(
+            key,
+            (await setAtVersion(catalog, setId, version)) ??
+              (await readOwn(setId)),
+          );
         return (
-          sets
-            .get(key)
-            ?.items.find((i) => i.itemId === itemId)
-            ?.sentences.find((x) => x.index === sentence) ?? null
+          itemIn(sets.get(key), itemId)?.sentences.find(
+            (x) => x.index === sentence,
+          ) ?? null
         );
       };
       const start = kstMidnight(from);
@@ -1686,7 +1772,7 @@ export function createPracticeService(deps: {
         homework: report.homework,
         days: report.days,
         rounds: report.rounds.map(({ setId, ...r }) => ({
-          ...label(setId),
+          ...index.label(setId),
           ...r,
         })),
         byType: report.byType,
@@ -1697,6 +1783,9 @@ export function createPracticeService(deps: {
             return {
               ...r,
               setId: item?.setId ?? null,
+              ...(item && index.sets.get(item.setId)?.title
+                ? { title: index.sets.get(item.setId)!.title }
+                : {}),
               number: item?.number ?? null,
               type: item?.type ?? null,
               speaker: sentence?.speaker ?? null,
@@ -1745,7 +1834,8 @@ export function createPracticeService(deps: {
         await homeworkRunRecords(db, homeworkId, date, date)
       ).filter((r) => r.student_id === studentId);
       // 정답은 판이 연 세트 판의 것 · 판이 없으면 지금 판
-      const sets = new Map<string, ListeningPracticeSet | null>();
+      const readOwn = teacherOwn(teacher.viewer);
+      const sets = new Map<string, AnySet | null>();
       const keyOf = (setId: string, version?: number) =>
         `${setId}@${version ?? "current"}`;
       const wanted = [
@@ -1760,10 +1850,15 @@ export function createPracticeService(deps: {
         if (!sets.has(keyOf(setId, version)))
           sets.set(
             keyOf(setId, version),
-            version === undefined
-              ? ((await currentSet(catalog, setId))?.set ?? null)
-              : await setAtVersion(catalog, setId, version),
+            (version === undefined
+              ? (await currentSet(catalog, setId))?.set
+              : await setAtVersion(catalog, setId, version)) ??
+              (await readOwn(setId)),
           );
+      const index = await catalogIndex(
+        readOwn,
+        wanted.map(({ setId }) => setId),
+      );
       const day = homeworkDayRecord({
         studentId,
         date,
@@ -1771,19 +1866,33 @@ export function createPracticeService(deps: {
         settings: hw.settings,
         sequence: hw.sequence,
         cancelledDate: cancelledDateOf(hw),
-        items: (await catalogIndex()).items,
+        items: index.items,
         records: records.map((r) => ({
           ...toHomeworkRecord(r),
           choices: r.choices,
         })),
         answerOf: (setId, itemId, version) =>
-          sets
-            .get(keyOf(setId, version ?? pickedRef(hw, setId, itemId)?.version))
-            ?.items.find((i) => i.itemId === itemId)?.answer ?? null,
+          itemIn(
+            sets.get(
+              keyOf(setId, version ?? pickedRef(hw, setId, itemId)?.version),
+            ),
+            itemId,
+          )?.answer ?? null,
         firstTry: await firstTryOf(db, [studentId], clock),
       });
       if (!day) throw practiceNotFound();
-      return { homeworkId, studentId, ...day };
+      const titles = Object.fromEntries(
+        day.items.flatMap(({ setId }) => {
+          const title = index.sets.get(setId)?.title;
+          return title ? [[setId, title]] : [];
+        }),
+      );
+      return {
+        homeworkId,
+        studentId,
+        ...day,
+        ...(Object.keys(titles).length ? { titles } : {}),
+      };
     },
 
     /**

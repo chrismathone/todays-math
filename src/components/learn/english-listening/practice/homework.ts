@@ -65,9 +65,10 @@ export function policyLine(policy: PracticeTodayHomework["policy"]): string {
     .join(" · ");
 }
 
-/** «2026 봄 · 변형 중» — 학년은 학생의 것이라 뺀다 */
+/** «2026 봄 · 변형 중» — 학년은 학생의 것이라 뺀다. 만든 자료는 자료 이름 */
 export function homeworkTitle(item: PracticeTodayItem): string {
   return [
+    item.title,
     item.year && item.round ? roundTitle(item.year, item.round) : null,
     item.kind ? KIND_LONG[item.kind] : null,
   ]

@@ -370,7 +370,15 @@ export function pickedPrefill(
 ): PickedPrefill | null {
   const items = englishPickedItemsSchema.safeParse(picks.map((p) => p.ref));
   return items.success
-    ? { items: items.data, summary: pickedSummary(picks) }
+    ? {
+        items: items.data,
+        summary: pickedSummary(picks),
+        rows: picks.map((pick) => ({
+          title: pick.setTitle,
+          number: pick.number,
+          timed: listeningOf(pick)?.audio.sentenceTimed ?? false,
+        })),
+      }
     : null;
 }
 

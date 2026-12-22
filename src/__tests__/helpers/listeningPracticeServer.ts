@@ -17,6 +17,7 @@ import {
 import {
   createPracticeService,
   type PracticeAccess,
+  type PracticeService,
 } from "@/lib/english/listening/practice/service";
 import {
   PracticeError,
@@ -40,6 +41,35 @@ const BRANCH: Record<string, string> = {
   [A1]: B1,
 };
 const ORIGIN = "https://app.test";
+
+/** 실제 API 경로로 부른다 — 학생이면 학생 길, 아니면 교사 길 */
+export const practiceCaller =
+  (service: PracticeService, isStudent: (who: string) => boolean) =>
+  async (who: string, method: string, path: string, body?: unknown) => {
+    const actor: PracticeActor = isStudent(who)
+      ? { kind: "student", session: studentSession(who) }
+      : { kind: "teacher", userId: who };
+    const root =
+      actor.kind === "student"
+        ? "/api/english/learn/listening/practice/"
+        : "/api/english/listening/practice/";
+    const url = new URL(root + path, ORIGIN);
+    const response = await handlePracticeHttp(
+      new Request(url, {
+        method,
+        ...(body === undefined
+          ? {}
+          : {
+              body: JSON.stringify(body),
+              headers: { "content-type": "application/json" },
+            }),
+      }),
+      url.pathname.slice(root.length).split("/"),
+      actor,
+      { service, enabled: () => true, sameOrigin: () => true },
+    );
+    return { status: response.status, body: await response.json() };
+  };
 
 export async function practiceServer(
   /** 과제 틀 · 단계 · 담은 문항의 마이그레이션까지 까나 */
@@ -91,36 +121,7 @@ export async function practiceServer(
     now: () => new Date(clock),
     newId: () => uuid(ids++),
   });
-  async function call(
-    who: string,
-    method: string,
-    path: string,
-    body?: unknown,
-  ) {
-    const actor: PracticeActor = [S1, S2].includes(who)
-      ? { kind: "student", session: studentSession(who) }
-      : { kind: "teacher", userId: who };
-    const root =
-      actor.kind === "student"
-        ? "/api/english/learn/listening/practice/"
-        : "/api/english/listening/practice/";
-    const url = new URL(root + path, ORIGIN);
-    const response = await handlePracticeHttp(
-      new Request(url, {
-        method,
-        ...(body === undefined
-          ? {}
-          : {
-              body: JSON.stringify(body),
-              headers: { "content-type": "application/json" },
-            }),
-      }),
-      url.pathname.slice(root.length).split("/"),
-      actor,
-      { service, enabled: () => true, sameOrigin: () => true },
-    );
-    return { status: response.status, body: await response.json() };
-  }
+  const call = practiceCaller(service, (who) => [S1, S2].includes(who));
   return {
     pg,
     catalog,

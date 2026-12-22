@@ -19,6 +19,7 @@ import {
   monthNumber,
   periodLong,
   roundRowLabel,
+  shortTitle,
   typeLabel,
   typeLines,
 } from "./model";
@@ -54,7 +55,8 @@ export function reportRounds(
       ...label,
       title:
         many && r.grade ? `${gradeLabel(r.grade)} ${label.title}` : label.title,
-      open: r === last && r.done < size(r.setId),
+      // 만든 자료는 몇 문항짜리인지 모른다 — «진행 중»이라 하지 않는다
+      open: r === last && !r.title && r.done < size(r.setId),
     };
   });
 }
@@ -771,7 +773,9 @@ export function ReportPaper({
                     {typeLabel(r.type)}
                     {set
                       ? ` · ${set.year} ${set.round}회 ${set.kind === "original" ? "실제" : KIND_LONG[set.kind]} ${r.number ?? ""}번`
-                      : ""}
+                      : r.title
+                        ? ` · ${shortTitle(r.title)} ${r.number ?? ""}번`
+                        : ""}
                   </span>
                   <b>{r.plays}회</b>
                 </div>

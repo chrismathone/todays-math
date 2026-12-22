@@ -30,6 +30,8 @@ import {
   type ItemRecord,
 } from "./flow";
 import type { PracticeBlock } from "@/contracts/listeningPracticeSteps.contract";
+import type { OwnListeningItem } from "@/contracts/listeningPracticeOwn.contract";
+import { isWholeListen } from "./wholeListen";
 
 export interface PracticeRunView {
   runId: string;
@@ -77,6 +79,11 @@ export interface PracticeRunView {
    */
   relistenAdvance: PracticeRelistenAdvance;
   audio: ListeningPracticeItem["audio"];
+  /**
+   * 문장마다 시각이 없는 문항(직접 녹음) — 다시 듣기는 음원을 통째로 한 번이다. `sentenceTimes` 는 음원 구간 하나, 다시 듣기의
+   * `sentences` 는 읽기만 하는 대본(시각이 없다 · «대본 없이»면 비어 있다). 그 밖의 문항에는 칸이 없다
+   */
+  whole?: true;
   sentenceTimes: { index: number; startMs: number; endMs: number }[];
   question: {
     number: number;
@@ -135,18 +142,27 @@ export function projectRun(
     state: ItemFlowState;
     dictation_result: DictationResult | null;
   },
-  item: ListeningPracticeItem,
+  item: ListeningPracticeItem | OwnListeningItem,
   serverNow: string,
 ): PracticeRunView {
   const state = run.state;
+  const whole = isWholeListen(item);
+  /** 읽을 대본 */
+  const lines = whole
+    ? ("script" in item && item.script ? item.script : []).map((line) => ({
+        ...line,
+        // 누가 말하는지 적지 않은 줄
+        speaker: line.speaker ?? "",
+      }))
+    : item.sentences;
   const names = itemNames(item.sentences);
   const form = state.dictation.form;
   const steps = state.policy.steps;
   const block = currentBlock(state);
   const relisten = block?.kind === "relisten" ? block : null;
   const script = () =>
-    item.sentences.map((s) => ({
-      index: s.index,
+    lines.map((s, index) => ({
+      index,
       speaker: s.speaker,
       en: s.en,
       ko: s.ko,
@@ -173,8 +189,9 @@ export function projectRun(
     relistenAdvance:
       relisten?.advance ?? state.policy.relistenAdvance ?? "manual",
     audio: item.audio,
-    sentenceTimes: item.sentences.map((s) => ({
-      index: s.index,
+    ...(whole ? { whole: true as const } : {}),
+    sentenceTimes: (whole ? [item.audio] : item.sentences).map((s, index) => ({
+      index,
       startMs: s.startMs,
       endMs: s.endMs,
     })),
@@ -215,13 +232,15 @@ export function projectRun(
             translationAllowed: relisten
               ? relisten.text === "enKo"
               : state.practice.round >= 2,
-            sentences: item.sentences.map((s) => ({
-              index: s.index,
-              speaker: s.speaker,
-              // «대본 없이» 듣는 칸은 영문도 싣지 않는다
-              en: relisten?.text === "none" ? "" : s.en,
-              ...(state.practice!.translationOn ? { ko: s.ko } : {}),
-            })),
+            sentences: (whole && relisten?.text === "none" ? [] : lines).map(
+              (s, index) => ({
+                index,
+                speaker: s.speaker,
+                // «대본 없이» 듣는 칸은 영문도 싣지 않는다
+                en: relisten?.text === "none" ? "" : s.en,
+                ...(state.practice!.translationOn ? { ko: s.ko } : {}),
+              }),
+            ),
           }
         : null,
     dictation:

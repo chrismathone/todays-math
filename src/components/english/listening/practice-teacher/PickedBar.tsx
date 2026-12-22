@@ -30,15 +30,12 @@ export interface BarNotice {
 export function PickedBar({
   picks,
   notice,
-  waiting,
   onChange,
   onAssign,
 }: {
   picks: readonly EnglishItemRow[];
   /** 방금 담은 결과 · 못 한 일 — 목록 위에 끼우면 줄이 밀려 다음 [담기]를 헛누른다 */
   notice: BarNotice | null;
-  /** [과제로 출제]를 아직 누를 수 없는 까닭 — 없으면 누를 수 있다 */
-  waiting: string | null;
   onChange: (picks: EnglishItemRow[]) => void;
   onAssign: () => void;
 }) {
@@ -69,7 +66,6 @@ export function PickedBar({
           {notice.text}
         </p>
       ) : null}
-      {!empty && waiting ? <p className={s.waiting}>{waiting}</p> : null}
       <div className={s.barActions}>
         <button
           ref={openRef}
@@ -83,7 +79,7 @@ export function PickedBar({
         <button
           type="button"
           className={`${s.button} ${s.primary}`}
-          disabled={empty || !!waiting}
+          disabled={empty}
           onClick={onAssign}
         >
           과제로 출제

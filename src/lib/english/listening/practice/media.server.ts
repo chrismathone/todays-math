@@ -19,12 +19,12 @@ import {
   type PracticeAudioGrant,
   type PracticeMediaDeps,
 } from "./media";
-import { listeningNationalImportEnabled } from "../nationalImport";
 import { listeningMediaSource } from "../runtime/http";
-import { createOwnPracticeSets, ownCarrierScope } from "./ownSets";
+import { ownCarrierScope } from "./ownSets";
 import {
   practiceCatalog,
   practiceDatabase,
+  practiceOwnSets,
   prismaPracticeAccess,
 } from "./runtime.server";
 import { practiceCarrierScope } from "./setImport.server";
@@ -86,9 +86,7 @@ export const practiceMedia = createPracticeMedia({
   ...mediaDeps,
   teacher: (userId) => prismaPracticeAccess.teacher(userId),
   own: {
-    ...createOwnPracticeSets(practiceDatabase, {
-      nationalOpen: () => listeningNationalImportEnabled(),
-    }),
+    ...practiceOwnSets,
     serveAudio: serve(ownAudio),
   },
 });

@@ -81,13 +81,13 @@ export function DayPopover({
     const set = sets.find((x) => x.setId === setId);
     return set
       ? `${roundLabel(set.year, set.round)} ${KIND_REPORT[set.kind]}`
-      : null;
+      : ((setId ? record?.titles?.[setId] : null) ?? null);
   };
   const multi = groups.length > 1;
   const where = !record?.items.length
     ? null
     : multi
-      ? `회차 ${groups.length}개 · ${record.items.length}문항`
+      ? `${record.titles ? "묶음" : "회차"} ${groups.length}개 · ${record.items.length}문항`
       : roundOf(groups[0]!.setId)
         ? `${roundOf(groups[0]!.setId)} ${span(groups[0]!.items)}`
         : null;

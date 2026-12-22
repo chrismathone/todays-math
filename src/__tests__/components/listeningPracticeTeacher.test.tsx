@@ -751,6 +751,77 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
     expect(at("2026-12-11").container).toHaveTextContent("이 지났습니다");
   });
 
+  it("만든 자료는 회차 대신 자료 이름으로 — 그날 기록 · 회차별 표", () => {
+    const item = (itemId: string, setId: string, number: number) => ({
+      itemId,
+      setId,
+      number,
+      type: "detail",
+      done: true,
+      firstChoice: 1,
+      laterChoices: [],
+      correct: true,
+      answer: 1,
+      replays: 0,
+      earlier: null,
+    });
+    const { container } = render(
+      <DayPopover
+        name="김도현"
+        date="2026-12-03"
+        record={{
+          homeworkId: "h",
+          studentId: "s",
+          date: "2026-12-03",
+          mark: "done",
+          lateOn: null,
+          setId: "a",
+          titles: { a: "소풍 준비", b: "직접 녹음" },
+          items: [item("1", "a", 1), item("2", "a", 2), item("3", "b", 1)],
+          dictation: null,
+        }}
+        loading={false}
+        error=""
+        sets={[]}
+        cellGlyph="done"
+        passMark={70}
+        dictationScope="wrongOnly"
+        today="2026-12-10"
+        position={{ left: 0, top: 0 }}
+        onClose={() => {}}
+      />,
+    );
+    expect(container).toHaveTextContent("묶음 2개 · 3문항");
+    expect(container).toHaveTextContent("소풍 준비 · 1 ~ 2번");
+    expect(container).toHaveTextContent("직접 녹음 · 1번");
+    expect(container).not.toHaveTextContent("회차 모름");
+
+    const round = {
+      grade: "high1" as const,
+      year: null,
+      round: null,
+      kind: null,
+      done: 2,
+      firstTryCorrect: 1,
+      sentencePlays: 3,
+      averageScore: null,
+    };
+    expect(
+      reportRounds(
+        {
+          rounds: [
+            { ...round, setId: "a", title: "소풍 준비" },
+            { ...round, setId: "b", title: "가".repeat(40) },
+          ],
+        } as unknown as Parameters<typeof reportRounds>[0],
+        [],
+      ).map(({ title, open }) => [title, open]),
+    ).toEqual([
+      ["소풍 준비", false],
+      [`${"가".repeat(17)}…`, false],
+    ]);
+  });
+
   it("그날 기록 — 첫 답이 앞선 판이면 그 표지, 아니면 없음(T17)", () => {
     const item = {
       itemId: "i",
@@ -1684,29 +1755,25 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       play.mockClear();
       const source = {
         ...local,
-        audioUrl: () => "/a.mp3",
-        previewSet: async (
-          ...args: Parameters<typeof local.previewSet>
-        ): ReturnType<typeof local.previewSet> => {
-          const x = await local.previewSet(...args);
-          if (!changed) return x;
+        body: async (
+          ...args: Parameters<typeof local.body>
+        ): ReturnType<typeof local.body> => {
+          const x = await local.body(...args);
           return {
             ...x,
-            set: {
-              ...x.set,
-              items: x.set.items.map((i) =>
-                i.itemId !== first.itemId
-                  ? i
-                  : {
-                      ...i,
-                      sentences: i.sentences.map((st) =>
-                        st.index === first.sentence
-                          ? { ...st, en: `${st.en} (고침)` }
-                          : st,
-                      ),
-                    },
-              ),
-            },
+            audioUrl: () => "/a.mp3",
+            items: x.items.map((i) =>
+              !changed || i.itemId !== first.itemId
+                ? i
+                : {
+                    ...i,
+                    sentences: i.sentences.map((st) =>
+                      st.index === first.sentence
+                        ? { ...st, en: `${st.en} (고침)` }
+                        : st,
+                    ),
+                  },
+            ),
           };
         },
       };

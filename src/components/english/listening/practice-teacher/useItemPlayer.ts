@@ -17,12 +17,10 @@ import type {
   EnglishItemRef,
   EnglishItemRow,
 } from "@/contracts/englishItem.contract";
-import type { ListeningPracticeItem } from "@/contracts/listeningPractice.contract";
 import { itemKey } from "./itemsModel";
 import {
-  PracticeRequestError,
   practiceErrorText,
-  type PreviewSet,
+  type SetBody,
   type TeacherPracticeSource,
 } from "./source";
 
@@ -60,7 +58,7 @@ export const usePosition = (store: PositionStore, mine: boolean) =>
 export function useItemPlayer(source: TeacherPracticeSource) {
   const audio = useRef<HTMLAudioElement>(null);
   const position = useMemo(createPosition, []);
-  const bodies = useRef(new Map<string, Promise<PreviewSet>>());
+  const bodies = useRef(new Map<string, Promise<SetBody>>());
   /** 마지막으로 누른 것 — 늦게 온 앞의 답은 버린다 */
   const wanted = useRef(0);
   /** 지금 구간 — 음원 안의 ms */
@@ -76,24 +74,14 @@ export function useItemPlayer(source: TeacherPracticeSource) {
   );
 
   const body = useCallback(
-    (ref: EnglishItemRef): Promise<PreviewSet> => {
+    (ref: EnglishItemRef): Promise<SetBody> => {
       const id = `${ref.setId}@${ref.version}`;
       const have = bodies.current.get(id);
       if (have) return have;
-      const load = source.previewSet(ref.setId).catch((cause: unknown) => {
-        // 만든 자료의 본문 길은 연습 세트보다 늦게 열린다 — «세트가 없다»고 말하지 않는다
-        if (
-          ref.store === "listening_set" &&
-          cause instanceof PracticeRequestError &&
-          cause.status === 404
-        )
-          throw new PracticeRequestError(
-            "만든 자료의 대본과 음원은 아직 여기서 열 수 없습니다.",
-            404,
-            cause.code,
-          );
-        throw cause;
-      });
+      const load = source.body(
+        ref.store === "listening_set" ? "made" : "practice",
+        ref.setId,
+      );
       bodies.current.set(id, load);
       // 못 읽은 것은 남기지 않는다 — 다시 누르면 다시 읽는다
       load.catch(() => bodies.current.delete(id));
@@ -101,17 +89,6 @@ export function useItemPlayer(source: TeacherPracticeSource) {
     },
     [source],
   );
-  const itemBody = useCallback(
-    async (ref: EnglishItemRef): Promise<ListeningPracticeItem> => {
-      const item = (await body(ref)).set.items.find(
-        (i) => i.itemId === ref.itemId,
-      );
-      if (!item) throw new Error("no item");
-      return item;
-    },
-    [body],
-  );
-
   const pause = useCallback(() => {
     wanted.current += 1;
     audio.current?.pause();
@@ -130,11 +107,12 @@ export function useItemPlayer(source: TeacherPracticeSource) {
       setError(null);
       setTrack({ key, state: "loading" });
       try {
-        const item = await itemBody(row.ref);
+        const set = await body(row.ref);
         const el = audio.current;
         if (turn !== wanted.current || !el) return;
-        const url = source.audioUrl(row.ref.setId, item.audio.assetId);
-        if (!url) {
+        const item = set.items.find((i) => i.itemId === row.ref.itemId);
+        const url = item?.audio && set.audioUrl(item.audio.assetId);
+        if (!item?.audio || !url) {
           setTrack(null);
           setError({ key, message: "음원이 없는 문항입니다." });
           return;
@@ -162,7 +140,7 @@ export function useItemPlayer(source: TeacherPracticeSource) {
         });
       }
     },
-    [itemBody, position, source],
+    [body, position],
   );
 
   const toggle = useCallback(
@@ -227,7 +205,6 @@ export function useItemPlayer(source: TeacherPracticeSource) {
     rate,
     position,
     body,
-    itemBody,
     play,
     pause,
     toggle,

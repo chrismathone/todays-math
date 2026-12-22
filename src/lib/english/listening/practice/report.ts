@@ -622,7 +622,11 @@ export function studentReport(input: {
   from: string;
   to: string;
   today: string;
-  items: ReadonlyMap<string, { setId: string; number: number; type: string }>;
+  /** `whole` = 문장마다 시각이 없어 음원을 통째로 다시 듣는 문항 — «다시 들은 문장»이 없다 */
+  items: ReadonlyMap<
+    string,
+    { setId: string; number: number; type: string; whole?: boolean }
+  >;
   homeworks: readonly {
     homeworkId: string;
     settings: CheckPlanSettings;
@@ -686,6 +690,7 @@ export function studentReport(input: {
     if (x.firstTry?.correct) t.firstTryCorrect++;
   }
   const replayed = done
+    .filter((x) => !input.items.get(x.itemId)?.whole)
     .flatMap((x) =>
       x.record.heardCounts.map((plays, sentence) => ({
         itemId: x.itemId,

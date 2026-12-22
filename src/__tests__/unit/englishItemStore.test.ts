@@ -30,7 +30,11 @@ const AT = "2026-12-22T00:00:00.000Z";
 const practice = (set: ReturnType<typeof practiceSet>, version = 1) =>
   practiceItemDrafts({ set, version, updatedAt: AT });
 function listening(document: ReturnType<typeof listeningDocument>) {
-  const result = listeningItemDrafts({ document, updatedAt: AT });
+  const result = listeningItemDrafts({
+    document,
+    published: true,
+    updatedAt: AT,
+  });
   if (!result.ok) throw new Error(result.reason);
   return result.set;
 }

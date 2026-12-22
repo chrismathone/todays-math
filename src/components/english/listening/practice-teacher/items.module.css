@@ -734,11 +734,6 @@
   color: var(--pt-ink);
   font-size: 15px;
 }
-.bar .waiting {
-  flex: 1 1 260px;
-  color: var(--pt-warn);
-  text-align: right;
-}
 .barActions {
   display: flex;
   gap: 8px;
@@ -851,10 +846,6 @@
   z-index: 5;
   margin-top: 10px;
   box-shadow: 0 6px 24px #172b4d29;
-}
-.board[data-band="narrow"] .bar .waiting {
-  flex-basis: 100%;
-  text-align: left;
 }
 .board[data-band="narrow"] .pick {
   grid-template-columns: 26px minmax(0, 1fr);
