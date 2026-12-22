@@ -51,6 +51,30 @@
   font-size: 13px;
   white-space: nowrap;
 }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+.table th,
+.table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--pt-line);
+  text-align: left;
+}
+.table th {
+  color: var(--pt-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.table tr[data-answer] {
+  background: var(--pt-done-bg);
+}
+.table b {
+  color: var(--pt-done);
+  font-size: 13px;
+  white-space: nowrap;
+}
 .pictures {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;

@@ -41,7 +41,7 @@ import type {
   PracticeSetSummary,
 } from "./types";
 import { clock as clockText, KIND_LONG, KINDS } from "./labels";
-import { AlertLine, Choices, SolveHeader } from "./parts";
+import { AlertLine, Choices, SolveHeader, stemText } from "./parts";
 import { ResultTop, Tiles, TypeBars } from "./PracticeResult";
 import s from "./practice.module.css";
 
@@ -682,7 +682,7 @@ export function ExamRun({
               className={q > 0 ? s.nextQuestion : undefined}
             >
               <p className={s.legend} id={`${name}-${question.itemId}-stem`}>
-                {question.number}. {question.stemKo}
+                {question.number}. {stemText(question)}
               </p>
               {question.stemImage ? (
                 // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
@@ -700,6 +700,7 @@ export function ExamRun({
               ) : null}
               <Choices
                 name={`${name}-${question.itemId}`}
+                stemKo={question.stemKo}
                 choices={question.choices}
                 value={choiceOf(question)}
                 onChange={(n) => choose(question, n)}

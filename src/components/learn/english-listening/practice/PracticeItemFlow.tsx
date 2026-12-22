@@ -36,6 +36,7 @@ import {
   SpeedPicker,
   SolveHeader,
   Step,
+  stemText,
 } from "./parts";
 import { nativeCount, showSpeakers, speakerName } from "./labels";
 import { DictationEnd, PracticeDictation } from "./PracticeDictation";
@@ -681,7 +682,7 @@ export function PracticeItemFlow({
         <div className={s.grow}>
           <SpeedPicker player={player} />
           <p className={s.legend} id={`${name}-stem`}>
-            {q.number}. {q.stemKo}
+            {q.number}. {stemText(q)}
           </p>
           {q.stemImage ? (
             // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
@@ -695,6 +696,7 @@ export function PracticeItemFlow({
           ) : null}
           <Choices
             name={name}
+            stemKo={q.stemKo}
             choices={q.choices}
             value={selected}
             onChange={pick}
@@ -759,7 +761,7 @@ export function PracticeItemFlow({
         <Step>{steps?.block ? "다시 풀기" : "문제"}</Step>
         <div className={s.grow}>
           <p className={s.legend} id={`${name}-stem`}>
-            {q.number}. {q.stemKo}
+            {q.number}. {stemText(q)}
           </p>
           {q.stemImage ? (
             // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
@@ -773,6 +775,7 @@ export function PracticeItemFlow({
           ) : null}
           <Choices
             name={name}
+            stemKo={q.stemKo}
             choices={q.choices}
             value={selected}
             onChange={pick}

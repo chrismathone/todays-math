@@ -586,6 +586,44 @@ label.choice:has(input:enabled) {
     color: HighlightText;
   }
 }
+/* 표 문항 — 보기 다섯이 표의 다섯 줄 */
+.tabled {
+  grid-template-columns: auto repeat(var(--cols), auto);
+}
+.tabled .choice,
+.tableHead {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0 10px;
+  border-radius: 0;
+}
+.tableHead {
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lp-choice-number);
+}
+.tabled .choice {
+  border-top: 1px solid var(--learn-track);
+}
+.app[data-tone="navy"] .tabled .choice {
+  border-top-color: var(--lp-navy-track);
+}
+.tabled .choiceText {
+  overflow-wrap: break-word;
+}
+@media (max-width: 767px) {
+  .tabled .choice {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .tabled .choice,
+  .tableHead {
+    gap: 0 8px;
+    padding-inline: 4px;
+  }
+}
 .pics {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -1621,6 +1659,14 @@ button.play {
     width: 44px;
     height: 44px;
     font-size: 22px;
+  }
+  .tabled .choice,
+  .tableHead {
+    gap: 0 24px;
+  }
+  .tableHead {
+    padding: 10px 20px;
+    font-size: 19px;
   }
   .choices:not(.pics) .pic {
     max-width: 320px;

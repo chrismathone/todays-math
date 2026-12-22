@@ -15,6 +15,7 @@ import {
   showSpeakers,
   speakerName,
 } from "@/components/learn/english-listening/practice/labels";
+import { choiceTable } from "@/components/learn/english-listening/practice/choiceTable";
 import type { BodyItem } from "./source";
 import s from "./itemScript.module.css";
 
@@ -70,34 +71,62 @@ export function ItemScript({
     : item.choices.every(numberOnly)
       ? s.numbers
       : "";
+  const table = choiceTable(item.stemKo, item.choices);
   return (
     <div className={s.frame}>
       <div className={s.item}>
         <section aria-label="문항">
-          <h3>{item.stemKo}</h3>
+          <h3>{table?.stem ?? item.stemKo}</h3>
           {item.stemImage ? (
             <div className={s.stem}>
               {picture(item.stemImage, `${item.number}번 그림`)}
             </div>
           ) : null}
-          <ol className={`${s.choices} ${layout}`}>
-            {item.choices.map((choice, i) => {
-              const right = i + 1 === item.answer;
-              return (
-                <li key={i} data-answer={right || undefined}>
-                  <span className={s.number}>{CIRCLED[i] ?? i + 1}</span>
-                  {choice.kind === "text" ? (
-                    numberOnly(choice) ? null : (
-                      <span>{choice.text}</span>
-                    )
-                  ) : (
-                    picture(choice.image, `보기 ${i + 1} 그림`)
-                  )}
-                  {right ? <b>정답</b> : null}
-                </li>
-              );
-            })}
-          </ol>
+          {table ? (
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th aria-label="번호" />
+                  {table.head.map((cell) => (
+                    <th key={cell} scope="col">
+                      {cell}
+                    </th>
+                  ))}
+                  <th aria-label="정답" />
+                </tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row, i) => (
+                  <tr key={i} data-answer={i + 1 === item.answer || undefined}>
+                    <td className={s.number}>{CIRCLED[i] ?? i + 1}</td>
+                    {row.map((cell, k) => (
+                      <td key={k}>{cell}</td>
+                    ))}
+                    <td>{i + 1 === item.answer ? <b>정답</b> : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <ol className={`${s.choices} ${layout}`}>
+              {item.choices.map((choice, i) => {
+                const right = i + 1 === item.answer;
+                return (
+                  <li key={i} data-answer={right || undefined}>
+                    <span className={s.number}>{CIRCLED[i] ?? i + 1}</span>
+                    {choice.kind === "text" ? (
+                      numberOnly(choice) ? null : (
+                        <span>{choice.text}</span>
+                      )
+                    ) : (
+                      picture(choice.image, `보기 ${i + 1} 그림`)
+                    )}
+                    {right ? <b>정답</b> : null}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </section>
         <section
           aria-label="대본"
