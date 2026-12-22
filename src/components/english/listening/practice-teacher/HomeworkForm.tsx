@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 새 숙제 폼(final-1 · «숙제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(대상 · 무엇을 · 언제 · 받아쓰기 · 합격),
+ * 새 숙제 폼(final-1 · «숙제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(대상 · 무엇을 · 언제 · 받아쓰기),
  * 오른쪽 «이렇게 나갑니다»(첫 주 일정 · 숙제 수 · 구성). 첫 주는 서버와 같은 순수 함수(`homework.ts`)로 짠다.
  * 요청은 계약(`practiceHomeworkCreateSchema`)의 꼴 그대로 — 멱등 열쇠 `requestId` 는 보내는 내용마다 하나(같은 내용 다시 보내기는 같은 열쇠).
  */
@@ -22,9 +22,7 @@ import {
   KIND_LONG,
   KIND_SEG,
   KINDS,
-  RELISTEN_LABEL,
   ROUNDS,
-  dictationLine,
   gradeLabel,
   homeworkKinds,
   kindsFlow,
@@ -37,7 +35,7 @@ import {
   weekdayChar,
   weekdaysLabel,
 } from "./model";
-import { Field, Icon, Seg, Stepper, Switch, newRequestId } from "./parts";
+import { Field, Icon, Seg, Stepper, newRequestId } from "./parts";
 import {
   EMPTY_TARGET,
   TargetPicker,
@@ -53,7 +51,6 @@ import {
   type HomeworkCreated,
   type HomeworkDetail,
   type HomeworkSettings,
-  type RelistenAdvance,
   type TeacherPracticeSource,
 } from "./source";
 import s from "./practiceTeacher.module.css";
@@ -68,6 +65,17 @@ export interface Prefill {
 type Scope = "round" | "type";
 type After = NonNullable<HomeworkSettings["afterRounds"]>;
 type Dictation = HomeworkSettings["dictationScope"];
+
+/**
+ * 학생의 새 판은 수정안(원장님 2026-12-22 — 맞히면 끝 · 틀리면 맞을 때까지 기본형 받아쓰기)이라 받아쓰기 꼴 · 합격선 ·
+ * 미달이면 다시 · 다시 듣기 넘어가기는 학생 화면에 닿지 않는다. 고르는 칸을 걷고 저장 꼴의 기본값만 보낸다.
+ */
+const REVISED_FLOW_DEFAULTS = {
+  dictationForm: "basic",
+  passMark: 70,
+  retryBelowPass: true,
+  relistenAdvance: DEFAULT_RELISTEN,
+} as const satisfies Partial<HomeworkSettings>;
 
 const TYPES = Object.keys(LISTENING_QUESTION_TYPE_LABELS).filter(
   (t) => t !== "unknown",
@@ -147,10 +155,6 @@ export function HomeworkForm({
   const [startDate, setStartDate] = useState(() => nextMonday(today));
   const [endDate, setEndDate] = useState(() => addDays(nextMonday(today), 25));
   const [dictation, setDictation] = useState<Dictation>("wrongOnly");
-  const [passMark, setPassMark] = useState(70);
-  const [form, setForm] = useState<"basic" | "advanced">("basic");
-  const [retry, setRetry] = useState(true);
-  const [relisten, setRelisten] = useState<RelistenAdvance>(DEFAULT_RELISTEN);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -166,11 +170,8 @@ export function HomeworkForm({
     startDate,
     endDate,
     dictationScope: dictation,
-    dictationForm: form,
-    passMark,
-    retryBelowPass: retry,
+    ...REVISED_FLOW_DEFAULTS,
     afterRounds: after,
-    relistenAdvance: relisten,
   };
   const validPeriod = startDate >= today && endDate >= startDate;
   // 고를 때마다 다시 짠다 — 한 숙제의 차례(수백 문항)라 가볍다
@@ -291,7 +292,6 @@ export function HomeworkForm({
     return null;
   }
 
-  const dict = dictationLine(settings);
   // 학년은 대상 이름이 이미 말하면 뺀다(«중2 화목반» → «2025 1회부터» — final-1), 아니면 앞에(final-10)
   const sameGrade =
     groups.length > 0 &&
@@ -533,81 +533,21 @@ export function HomeworkForm({
 
           <div className={s.sep} />
           <p className={s.secH}>
-            받아쓰기 · 합격{" "}
-            <small>
-              «없음»이면 검사표에 합격률 칸이 빠지고 한 번에 맞힘만 보입니다
-            </small>
+            받아쓰기 <small>틀린 문항은 맞을 때까지 받아씁니다</small>
           </p>
           <div className={s.g2}>
-            <Field label="받아쓰기">
+            <Field>
               <Seg
                 label="받아쓰기"
                 full
                 value={dictation}
                 options={[
+                  ["wrongOnly", "틀린 문항"],
                   ["none", "없음"],
-                  ["all", "전부"],
-                  ["wrongOnly", "틀린 것만"],
                 ]}
                 onChange={setDictation}
               />
             </Field>
-            {dictation !== "none" ? (
-              <>
-                <Field label="합격선(받아쓰기 점수)">
-                  <span className={s.row}>
-                    <Stepper
-                      label="합격선"
-                      value={passMark}
-                      unit="점"
-                      min={50}
-                      max={100}
-                      step={5}
-                      onChange={setPassMark}
-                    />
-                    <span className={s.hint}>50 ~ 100</span>
-                  </span>
-                </Field>
-                <Field label="받아쓰기 꼴" span>
-                  <Seg
-                    label="받아쓰기 꼴"
-                    full
-                    value={form}
-                    options={[
-                      ["basic", "기본형 · 핵심어 빈칸"],
-                      ["advanced", "심화형 · 문장 전체"],
-                    ]}
-                    onChange={setForm}
-                  />
-                </Field>
-                <Field span>
-                  <Switch
-                    checked={retry}
-                    onChange={setRetry}
-                    title="합격선 미달이면 다시"
-                    detail="합격할 때까지 받아쓰기를 다시 합니다"
-                  />
-                </Field>
-              </>
-            ) : null}
-            {/* 리드 2026-12-11 — 숙제를 만들 때 고르는 옵션(기본은 시험 종류의 값 · 전국 듣기평가 = 누를 때만) */}
-            <Field label="다시 듣기 넘어가기">
-              <Seg
-                label="다시 듣기 넘어가기"
-                full
-                value={relisten}
-                options={[
-                  ["manual", RELISTEN_LABEL.manual],
-                  ["auto", RELISTEN_LABEL.auto],
-                ]}
-                onChange={setRelisten}
-              />
-            </Field>
-            <p className={`${s.hint} ${s.relistenHint}`}>
-              {relisten === "manual"
-                ? "문장마다 멈추고 [다시 재생] · [다음]을 기다립니다"
-                : "0.8초 쉬고 다음 문장으로 끝까지 이어 갑니다"}
-            </p>
           </div>
         </div>
 
@@ -643,18 +583,13 @@ export function HomeworkForm({
                 · 하루 <b>{perDay}문항</b> · {md(startDate)} ~ {md(endDate)}
               </li>
               <li>
-                {dict.tail ? (
-                  <>
-                    {dict.scope} · <b>{passMark}점</b>{" "}
-                    {dict.tail.replace(`${passMark}점 `, "")}
-                  </>
-                ) : (
+                {dictation === "none" ? (
                   "받아쓰기 없음 · 한 번에 맞힘만 셉니다"
+                ) : (
+                  <>
+                    <b>틀린 문항</b>은 맞을 때까지 받아쓰기
+                  </>
                 )}
-              </li>
-              <li>
-                다시 듣기는 <b>{RELISTEN_LABEL[relisten]}</b> 다음 문장으로
-                {relisten === "auto" ? "(0.8초 쉼)" : ""}
               </li>
             </ul>
             {count && weekdays.length && validPeriod ? (

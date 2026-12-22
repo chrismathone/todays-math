@@ -317,6 +317,14 @@
   color: #172b4d;
   font-size: var(--text-body, 14px);
 }
+.examSelect {
+  display: grid;
+  gap: 4px;
+}
+.examSelect select {
+  width: 100%;
+  min-height: 44px;
+}
 .controls .card {
   padding: 0;
   border: 0;

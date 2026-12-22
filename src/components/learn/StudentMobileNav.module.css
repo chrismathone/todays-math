@@ -1,35 +1,45 @@
 .nav {
   display: none;
 }
-/* 윗줄 안의 메뉴(원장님 2026-12-22) — 과목 이름 옆. 윗줄 바탕이 과목 색이라 지금 자리만 흰 판으로 세운다 */
+/* 윗줄 안의 메뉴(원장님 2026-12-22) — 단추 꼴이 아니라 아이콘과 글을 한 줄로, 사이는 얇은 칸막이. 지금 자리는 글자색으로만 */
 .desktop {
   display: flex;
-  gap: 4px;
+  align-items: center;
   min-width: 0;
   margin-right: auto;
   margin-left: 12px;
 }
 .desktop .tab {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  color: var(--learn-muted, #647998);
-  font-size: 15px;
-  font-weight: 700;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 8px;
+  color: var(--learn-ink, #192f52);
+  font-size: 16px;
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
+}
+.desktop .tab::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 18px;
+  background: var(--learn-line, #bfdbfe);
+  content: "";
+  transform: translateY(-50%);
 }
 .desktop .tab:hover {
   color: var(--learn-accent-hover, #2563eb);
 }
 .desktop .tab svg {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
@@ -37,8 +47,11 @@
 }
 .desktop .tab[aria-current="page"] {
   color: var(--learn-accent-hover, #2563eb);
-  background: var(--learn-surface, #fff);
-  border-color: var(--learn-line, #bfdbfe);
+  font-weight: 700;
+}
+.desktop .tab:focus-visible {
+  outline: 3px solid var(--learn-focus, #93c5fd);
+  outline-offset: -3px;
 }
 
 /* 폰 · 태블릿은 같은 꼴 — 화면 아래(원장님 2026-12-22). 가로로 든 태블릿은 폭이 PC 와 같아 손가락 기기인지도 본다 */

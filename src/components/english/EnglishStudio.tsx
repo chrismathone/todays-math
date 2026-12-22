@@ -47,7 +47,6 @@ import {
 
 import EnglishDialog from "./EnglishDialog";
 import EnglishEditor, { type EnglishEditorHandle } from "./EnglishEditor";
-import EnglishExamPicker from "./EnglishExamPicker";
 import EnglishExamBuilder, {
   type EnglishExamSheetRequest,
 } from "./EnglishExamBuilder";
@@ -774,13 +773,10 @@ export default function EnglishStudio({
                   title={HEADERS["english-maker"].title}
                   description={HEADERS["english-maker"].description}
                 />
-                <EnglishExamPicker
-                  exams={examList}
-                  exam={exam}
-                  onSelect={selectExam}
-                />
                 <EnglishMakerView
                   exam={exam}
+                  exams={examList}
+                  onSelectExam={selectExam}
                   bankSeed={
                     readyBankSeed?.requestId === bankSeed?.requestId
                       ? readyBankSeed

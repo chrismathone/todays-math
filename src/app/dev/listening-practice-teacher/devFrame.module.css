@@ -97,9 +97,6 @@
   min-width: 0;
   min-height: 100dvh;
 }
-.notice {
-  color: var(--muted);
-}
 .origin {
   margin: auto 0 10px;
   padding: 0 6px;

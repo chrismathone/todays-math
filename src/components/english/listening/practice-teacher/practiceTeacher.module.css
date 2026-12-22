@@ -1619,10 +1619,6 @@
 }
 
 /* «다시 듣기 넘어가기» 옆 풀이 — 칸 아래 줄에 맞춘다 */
-.root .relistenHint {
-  align-self: end;
-  margin: 0 0 12px;
-}
 
 /* 반 전체 A4(final-8) — 기간 고르기는 머리 오른쪽, 취소 · 인쇄 옆 */
 .root .classA4 dialog > header > span:first-of-type {

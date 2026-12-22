@@ -41,7 +41,7 @@ function stubFetch() {
   return fetcher;
 }
 
-describe("교사 — «듣기평가 연습» 탭", () => {
+describe("교사 — 영어듣기의 첫 화면", () => {
   it("기본(스위치 꺼짐)은 탭이 없고 연습 API 를 부르지 않는다", async () => {
     const fetcher = stubFetch();
     render(<ListeningStudio />);
@@ -53,17 +53,70 @@ describe("교사 — «듣기평가 연습» 탭", () => {
     ).toBe(false);
   });
 
-  it("practice 이면 탭이 있고, 연습 화면을 늦게 실어 그린다(next/dynamic — 통합 검토 S3)", async () => {
-    stubFetch();
+  it("practice 이면 숙제 화면 하나다 — 옛 탭 줄 · 옛 자료 요청이 없고 «학생 화면»은 새 창(원장님 2026-12-22)", async () => {
+    const fetcher = stubFetch();
     render(<ListeningStudio practice />);
-    const tab = await screen.findByRole("button", { name: "듣기평가 연습" });
-    fireEvent.click(tab);
     expect(
       await screen.findByRole("tablist", { name: "듣기평가 연습" }),
     ).toBeTruthy();
+    expect(
+      screen.queryByRole("navigation", { name: "영어듣기 영역" }),
+    ).toBeNull();
+    for (const gone of ["듣기 자료", "만들기", "과제와 결과", "새 자료 만들기"])
+      expect(screen.queryByRole("button", { name: gone })).toBeNull();
+    const student = screen.getByRole("link", { name: "학생 화면" });
+    expect(student).toHaveAttribute(
+      "href",
+      "/english/listening/practice/student",
+    );
+    expect(student).toHaveAttribute("target", "_blank");
+    expect(
+      fetcher.mock.calls.some(
+        ([url]) => String(url) === "/api/english/listening/sets",
+      ),
+    ).toBe(false);
   });
 
-  it("«학생 화면»의 «선생님»으로 오면(`?listeningArea=practice`) 듣기평가 연습 탭이 열리고 꼬리는 걷힌다", async () => {
+  it("practice 여도 «내 시험지» · «자료은행»에서 고른 옛 자료는 열리고, 숙제로 돌아간다", async () => {
+    const opened = vi.fn();
+    const id = "11111111-1111-4111-8111-111111111111";
+    // 자료의 속은 이 시험이 보는 것이 아니다 — 읽으러 갔는지 · 숙제로 돌아가는 길이 있는지만 본다
+    const fetcher = vi.fn((url: string) =>
+      url.includes("/practice")
+        ? new Promise<Response>(() => {})
+        : Promise.resolve(
+            url.endsWith("/sets")
+              ? Response.json({ data: [] })
+              : Response.json(
+                  { error: { code: "NOT_FOUND", message: "없음" } },
+                  { status: 404 },
+                ),
+          ),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const { rerender } = render(<ListeningStudio practice />);
+    await screen.findByRole("tablist", { name: "듣기평가 연습" });
+    rerender(
+      <ListeningStudio
+        practice
+        openSetRequest={{ id, version: 1 }}
+        onSetOpened={opened}
+      />,
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "듣기 자료" }),
+    ).toBeTruthy();
+    await waitFor(() => expect(opened).toHaveBeenCalledWith(1));
+    expect(
+      fetcher.mock.calls.some(([url]) => String(url).endsWith(`/sets/${id}`)),
+    ).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "숙제로 돌아가기" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "영어듣기" }),
+    ).toBeTruthy();
+  });
+
+  it("«학생 화면»의 «선생님»으로 오면(`?listeningArea=practice`) 숙제 화면이 열리고 꼬리는 걷힌다", async () => {
     stubFetch();
     window.history.replaceState(
       null,
@@ -74,9 +127,6 @@ describe("교사 — «듣기평가 연습» 탭", () => {
     expect(
       await screen.findByRole("tablist", { name: "듣기평가 연습" }),
     ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "듣기평가 연습" }),
-    ).toHaveAttribute("aria-pressed", "true");
     expect(window.location.search).toBe("");
     expect(window.location.hash).toBe("#english-listening");
     window.history.replaceState(null, "", "/");

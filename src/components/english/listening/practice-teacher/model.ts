@@ -336,24 +336,6 @@ export function planPreview(
   };
 }
 
-/** 받아쓰기 한 줄(«틀린 문항만 받아쓰기(기본형) · 70점 미달이면 다시») */
-export function dictationLine(
-  s: Pick<
-    HomeworkSettings,
-    "dictationScope" | "dictationForm" | "passMark" | "retryBelowPass"
-  >,
-): { scope: string; tail: string | null } {
-  if (s.dictationScope === "none")
-    return { scope: "받아쓰기 없음", tail: null };
-  const form = s.dictationForm === "advanced" ? "심화형" : "기본형";
-  return {
-    scope: `${s.dictationScope === "all" ? "모든 문항" : "틀린 문항만"} 받아쓰기(${form})`,
-    tail: s.retryBelowPass
-      ? `${s.passMark}점 미달이면 다시`
-      : `${s.passMark}점 미달이면 «미달»로 넘김`,
-  };
-}
-
 /** 늦게 낼 수 있는 마지막 날 — 숙제 날 + 7일. 그날까지(그날 포함) 열려 있다(작은 창 · 띠가 같이 쓴다) */
 export function lateWindow(date: string, today: string) {
   const until = addDays(date, 7);
@@ -368,10 +350,5 @@ export const homeworkLive = (
 
 export const percentText = (v: number | null) => (v === null ? "—" : `${v}%`);
 
-/** 다시 듣기 넘어가기 — 숙제 폼의 두 칸 */
-export const RELISTEN_LABEL: Record<RelistenAdvance, string> = {
-  manual: "누를 때만",
-  auto: "저절로",
-};
 /** 시험 종류의 기본값 — 서버의 종류 기본값 표 그대로(지금 숙제는 모두 전국 영어듣기능력평가 = «누를 때만») */
 export const DEFAULT_RELISTEN: RelistenAdvance = defaultRelistenAdvance();

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 듣기평가 연습 — 교사 화면(D-166 · Hi-fi H1 «지금 작업실 그대로» + A4 H4). 영어듣기 스튜디오의 넷째 영역.
+ * 듣기평가 연습 — 교사 화면(D-166 · Hi-fi H1 «지금 작업실 그대로» + A4 H4). 영어듣기 메뉴의 첫 화면.
  * 밑줄 탭 셋: 숙제(걸린 숙제 · 새 숙제) · 검사표 · 회차. 원천(`TeacherPracticeSource`)만 알고 서버 꼴은 `source.ts` 한 곳.
  * 선생님 한마디는 저장하지 않는다(feature.md §8) — 이 화면이 떠 있는 동안 학생마다 들고 있다가 A4 에 찍는다.
  */
@@ -15,13 +15,7 @@ import {
 } from "./CheckSheetTab";
 import { ClassA4Dialog } from "./ClassA4Dialog";
 import { HomeworkForm, type Prefill } from "./HomeworkForm";
-import {
-  dictationLine,
-  homeworkHeadline,
-  homeworkLine,
-  homeworkLive,
-  md,
-} from "./model";
+import { homeworkHeadline, homeworkLine, homeworkLive, md } from "./model";
 import { usePrinter } from "./print";
 import { RoundsTab } from "./RoundsTab";
 import { StudentReportDrawer } from "./StudentReportDrawer";
@@ -421,7 +415,6 @@ function HomeworkList({
             <tbody>
               {ordered.map((h) => {
                 const t = homeworkTarget(details.get(h.homeworkId), classes);
-                const d = dictationLine(h.settings);
                 const state = h.cancelledAt
                   ? "취소함"
                   : h.settings.endDate < today
@@ -445,9 +438,9 @@ function HomeworkList({
                       </span>
                     </td>
                     <td>
-                      {d.tail
-                        ? `${d.scope.replace(" 받아쓰기", "")} · ${h.settings.passMark}점`
-                        : "없음"}
+                      {h.settings.dictationScope === "none"
+                        ? "없음"
+                        : "틀린 문항"}
                     </td>
                     <td className={s.r}>
                       <span className={s.rowActions}>
