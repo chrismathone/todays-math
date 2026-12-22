@@ -3330,6 +3330,10 @@ async function testLockQuery(query: {
   sql: string;
   values?: readonly unknown[];
 }): Promise<unknown[]> {
+  // 미리 센 범위 수의 표(`bank_scope_*`)는 이 대역에 없다 — «표 없음»으로 답해 옛 셈 길을 탄다.
+  // 저장 · 표지 · 새로 고치기는 실제 마이그레이션 위 PGlite 시험(bankScopeCountsPglite.test.ts)이 본다.
+  if ((query as { bankScopeCountsProbe?: boolean }).bankScopeCountsProbe)
+    return [{ table: null }];
   if ((query as { bankHeldSourceGroups?: boolean }).bankHeldSourceGroups) {
     const shared = problemRows.filter((row) => row.pool === "shared");
     const identity = (row: (typeof shared)[number]) =>

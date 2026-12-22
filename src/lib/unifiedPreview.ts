@@ -45,7 +45,13 @@ import { questionBucketTally } from "@/lib/problem/questionCountBuckets";
 import {
   questionPageSql,
   type CountBucket,
+  type CountDimension,
 } from "@/lib/problem/questionCountSql";
+import {
+  bankScopeCountsEnabled,
+  loadStoredScopeBuckets,
+  matchBankScope,
+} from "@/lib/bankScopeCounts";
 import type { ProblemSourceReference } from "@/contracts/problemSourceReference.contract";
 import type { BankQueryContext } from "@/lib/bankQueryContext";
 import {
@@ -497,6 +503,33 @@ export async function loadFilteredQuestionScopeCounts(
   );
 }
 
+/**
+ * 단원(± 문항류) 칸. 조건이 미리 세어 둔 범위(`bankScopeCounts.ts`)와 같으면 저장 집계로 — 바뀐 단원은 그 자리에서
+ * 다시 센다 — 아니면 옛 셈으로. 두 길의 단원 · 문항류 칸은 같은 값이다(계획 문서 §2 · §5).
+ * `ignore` 는 부르는 쪽이 `units` 로 대신 좁히는 열쇠(학년 · 고른 단원)다. 검증과 오류는 옛 길과 같은 함수가 낸다.
+ */
+export async function loadScopeCountBuckets(
+  filters: URLSearchParams,
+  context: BankQueryContext | undefined,
+  tx: Prisma.TransactionClient,
+  dimensions: CountDimension[],
+  ignore: readonly ("grade" | "unitIds")[],
+  units: () => Promise<readonly string[] | null>,
+): Promise<CountBucket[]> {
+  const scope = bankScopeCountsEnabled() && matchBankScope(filters, ignore);
+  if (scope) {
+    await resolveUnifiedBankQuery(filters, context);
+    const stored = await loadStoredScopeBuckets(
+      tx,
+      scope,
+      await units(),
+      dimensions,
+    );
+    if (stored) return stored;
+  }
+  return loadFilteredQuestionScopeCounts(filters, context, tx, dimensions);
+}
+
 /** S2 navigation: metadata remains available even when filtered counts are zero. */
 export async function loadUnifiedBankCurriculum(
   params: URLSearchParams,
@@ -519,11 +552,22 @@ export async function loadUnifiedBankCurriculum(
     return db.$transaction(
       (tx) =>
         withBankReadClient(tx, async () => {
-          const buckets = await loadFilteredQuestionScopeCounts(
+          const grade = parsed.data.grade;
+          const buckets = await loadScopeCountBuckets(
             filters,
             context,
             tx,
             ["unit"],
+            ["grade"],
+            async () =>
+              grade
+                ? (
+                    await tx.unit.findMany({
+                      where: { grade },
+                      select: { id: true },
+                    })
+                  ).map((unit) => unit.id)
+                : null,
           );
           const metadataParams = new URLSearchParams();
           for (const key of ["identity", "view", "grade", "chapter", "unitIds"])

@@ -28,7 +28,7 @@ import type { BankQueryContext } from "@/lib/bankQueryContext";
 import { questionReadMetadata } from "@/lib/problem/questionProjection";
 import {
   resolveUnifiedBankQuery,
-  loadFilteredQuestionScopeCounts,
+  loadScopeCountBuckets,
   UnifiedBankQueryError,
 } from "./unifiedPreview";
 
@@ -44,7 +44,8 @@ const tally = questionBucketTally;
 const axis = (buckets: readonly CountBucket[], name: string) =>
   buckets.filter((b) => b.axis === name);
 
-function unitFamilyCounts(buckets: readonly CountBucket[]) {
+/** 단원마다 «같은 문항류는 1문항만» 센 수 — 운영 대조 스크립트도 이 함수로 견준다. */
+export function unitFamilyCounts(buckets: readonly CountBucket[]) {
   const units = axis(buckets, "unit")
     .filter((b) => b.available > 0)
     .sort(
@@ -99,6 +100,10 @@ function check(params: URLSearchParams) {
  * keeps unitIds and every selection condition, and never scans other grades to
  * construct source/difficulty/book facets. Account-specific requests bypass the
  * public cache through the existing key gate.
+ *
+ * 미리 세어 둔 범위(엔진)는 저장 집계에서 고른 단원만 읽는다(`bankScopeCounts.ts`). 캐시를 안 쓰는 요청
+ * (열쇠 null — 엔진만 · 최근 출제 빼기 …)은 은행 전체 지문을 읽지 않는다 — 지문은 캐시 · 형식 확인 생략에만
+ * 쓰이고 수를 바꾸지 않는다.
  */
 export async function loadQuestionScopeCounts(
   params: URLSearchParams,
@@ -109,35 +114,39 @@ export async function loadQuestionScopeCounts(
     throw new UnifiedBankQueryError("수량을 확인할 차시를 선택해 주세요.");
   const key = publicBankQueryKey(params);
   return db.$transaction(
-    (tx) =>
-      withBankReadFingerprint(tx, async () => {
-        const read = async () => {
-          const buckets = await loadFilteredQuestionScopeCounts(
-            clean(params),
-            context,
-            tx,
-            [
-              "unit",
-              ...(params.get("families") === "1" ? ["family" as const] : []),
-            ],
-          );
-          return {
-            view: "scope-counts" as const,
-            ...questionReadMetadata(params),
-            unitCounts: Object.fromEntries(
-              axis(buckets, "unit").map((bucket) => [
-                bucket.key,
-                bucket.available,
-              ]),
-            ),
-            unitFamilies:
-              params.get("families") === "1" ? unitFamilyCounts(buckets) : {},
-          };
+    (tx) => {
+      const read = async () => {
+        const filters = clean(params);
+        const buckets = await loadScopeCountBuckets(
+          filters,
+          context,
+          tx,
+          [
+            "unit",
+            ...(params.get("families") === "1" ? ["family" as const] : []),
+          ],
+          ["unitIds"],
+          async () => filters.get("unitIds")!.split(","),
+        );
+        return {
+          view: "scope-counts" as const,
+          ...questionReadMetadata(params),
+          unitCounts: Object.fromEntries(
+            axis(buckets, "unit").map((bucket) => [
+              bucket.key,
+              bucket.available,
+            ]),
+          ),
+          unitFamilies:
+            params.get("families") === "1" ? unitFamilyCounts(buckets) : {},
         };
-        return key === null
-          ? read()
-          : cachedBankRead(`scope-counts:${key}`, read);
-      }),
+      };
+      return key === null
+        ? withBankReadClient(tx, read)
+        : withBankReadFingerprint(tx, () =>
+            cachedBankRead(`scope-counts:${key}`, read),
+          );
+    },
     { isolationLevel: "RepeatableRead", timeout: 30000 },
   );
 }
