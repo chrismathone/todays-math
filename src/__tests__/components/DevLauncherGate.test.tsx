@@ -93,6 +93,30 @@ describe("DevLauncherGate", () => {
     expect(dialog).not.toHaveTextContent("개발 서버에서만");
   });
 
+  it("듣기평가 연습 시연 계정 — 운영에서 그 두 화면만 든 목록이 선다(원장님 2026-12-22)", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("LISTENING_DEMO_VIEWER_IDS", "other, u1");
+    account = director;
+    render(await DevLauncherGate());
+    fireEvent.click(screen.getByRole("button", { name: "개발 화면" }));
+    const dialog = screen.getByRole("dialog", { name: "개발 화면 바로가기" });
+    const links = within(dialog).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href")).sort()).toEqual([
+      "/dev/listening-practice",
+      "/dev/listening-practice-teacher",
+    ]);
+    expect(dialog).not.toHaveTextContent("개발 서버에서만");
+  });
+
+  it("🔴 시연 목록에 없는 계정 · 검수 교사 — 아무것도 내리지 않는다", async () => {
+    vi.stubEnv("LISTENING_DEMO_VIEWER_IDS", "other");
+    account = director;
+    expect(await DevLauncherGate()).toBeNull();
+    vi.stubEnv("LISTENING_DEMO_VIEWER_IDS", "u1");
+    account = { ...director, role: "reviewer" };
+    expect(await DevLauncherGate()).toBeNull();
+  });
+
   it("🔴 운영 — 운영 빌드에 든 화면만 서고, 나머지는 수만 적는다", async () => {
     vi.stubEnv("NODE_ENV", "production");
     account = superAdmin;
