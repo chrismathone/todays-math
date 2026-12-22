@@ -718,6 +718,13 @@ export const TRIAGE: Record<string, TriageEntry> = {
       "한 장 예산(`paperBudget`)의 줄 수 · 회차 여섯 줄 · 유형 열둘 상한 · 숙제한 날 24칸 접기 · 숙제 ① ② 머리 · 합격선 점선 둘은 `listeningPracticeTeacher.test.tsx` 가 잠근다(jsdom 은 높이를 못 재 — 높이는 `shots.mjs`). 그다음 종이.",
     hold: "흑백 레이저에서 낮은 유형의 빈 막대 · 미달의 속 빈 점 · 점선 합격선이 구별되는지는 종이만 안다 — 원장님 실물 검수.",
   },
+  "listening-practice-a4-steps": {
+    verdict: "내부",
+    sheet: "english-listening",
+    line: "받아쓰기 · 다시 듣기가 없는 과제의 학생 A4 에 빈 그래프나 0 이 없고, 한 장에 든다",
+    prep: "/dev/listening-practice-teacher → 과제 틀 → «시험 전날 빠르게» 로 출제 → 며칠 푼 뒤 학생 이름 → A4 인쇄",
+    how: "없는 칸의 글 · — 는 `listeningPracticeStepsReports.test.tsx` 가 잠근다. 2026-12-22 에 둘 다 없는 리포트를 794 × 1123px 지면으로 그려 세로 · 가로 넘침 0 · 합격선 없음 · «받아쓰기 점수»와 «실전 모드»의 윗선이 같음(616px)을 쟀다. 옛 지면에서 그래프가 빠져 짧아질 뿐이라 흑백 구별은 학생 A4 항목(listening-practice-a4-report)의 종이로 본다.",
+  },
   "listening-practice-class-a4": {
     verdict: "내부",
     sheet: "english-listening",

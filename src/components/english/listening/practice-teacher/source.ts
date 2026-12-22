@@ -24,8 +24,12 @@ import type {
   PracticeReportNote,
   PracticeReportNoteInput,
   PracticeReportNoteSaved,
-  practiceHomeworkCreateSchema,
+  PracticeTemplate,
+  PracticeTemplateCreate,
+  PracticeTemplateUpdate,
 } from "@/contracts/listeningPracticeHttp.contract";
+import type { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHomework.contract";
+import type { PracticeFlowSteps } from "@/contracts/listeningPracticeSteps.contract";
 import type { ListeningClassOption } from "@/contracts/englishListeningHttp.contract";
 import { practicePreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
 
@@ -40,6 +44,10 @@ export interface HomeworkSummary {
   homeworkId: string;
   revision: number;
   settings: HomeworkSettings;
+  /** 낼 때 얼린 문제풀이 단계 — null 이면 단계 구성이 생기기 전의 과제(지금 학생 화면의 흐름) */
+  steps: PracticeFlowSteps | null;
+  /** 직접 고른 문항 수 — null 이면 범위로 고른 과제 */
+  picked: number | null;
   sequenceLength: number;
   /** 숙제가 실제로 쓰는 세트(처음 나온 차례 · 취소한 날부터는 안 셈 — 서버 `homeworkSetIds`) */
   setIds: string[];
@@ -184,6 +192,8 @@ export interface StudentReport {
     | "passMark"
   > & {
     homeworkId: string;
+    /** 다시 듣기 칸이 있는 과제인가 — 단계 구성이 없는 과제는 null(모른다) */
+    relisten: boolean | null;
     setIds: string[];
     cancelledAt: string | null;
   })[];
@@ -242,6 +252,23 @@ export interface TeacherPracticeSource {
     revision: number,
     signal?: AbortSignal,
   ): Promise<{ homeworkId: string; revision: number }>;
+  /** 저장한 과제 틀(코드에 든 기본 틀은 여기 없다) — 표가 아직 없으면 503 */
+  templates(signal?: AbortSignal): Promise<PracticeTemplate[]>;
+  createTemplate(
+    input: PracticeTemplateCreate,
+    signal?: AbortSignal,
+  ): Promise<PracticeTemplate>;
+  /** 판 번호가 다르면 409(남이 먼저 고쳤다) · 이미 낸 과제는 바뀌지 않는다 */
+  updateTemplate(
+    templateId: string,
+    input: PracticeTemplateUpdate,
+    signal?: AbortSignal,
+  ): Promise<PracticeTemplate>;
+  deleteTemplate(
+    templateId: string,
+    revision: number,
+    signal?: AbortSignal,
+  ): Promise<{ templateId: string }>;
   check(
     homeworkId: string,
     month: string | null,
@@ -283,6 +310,15 @@ export class PracticeRequestError extends Error {
 
 export const PRACTICE_TEACHER_API = "/api/english/listening/practice";
 
+/** 계약이 거절한 까닭 가운데 우리가 쓴 말(한국어) — 단계 구성은 왜 안 되는지를 여기에 싣는다 */
+function invalidReason(details: unknown): string {
+  if (!Array.isArray(details)) return "";
+  const own = details
+    .map((d) => (d as { message?: unknown } | null)?.message)
+    .find((m) => typeof m === "string" && /[가-힣]/.test(m));
+  return typeof own === "string" ? ` ${own}` : "";
+}
+
 /** 연습 API 는 몸통을 그대로 준다(`{ data }` 봉투가 없다) · 오류는 `{ error: { code, message } }` */
 async function request<T>(
   url: string,
@@ -306,7 +342,7 @@ async function request<T>(
   if (!response.ok || !result || result.error)
     throw new PracticeRequestError(
       typeof result?.error?.message === "string"
-        ? result.error.message
+        ? result.error.message + invalidReason(result.error.details)
         : "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
       response.status,
       typeof result?.error?.code === "string"
@@ -350,6 +386,29 @@ export function createHttpTeacherSource(): TeacherPracticeSource {
     cancelHomework: (homeworkId, revision, signal) =>
       request(
         `${api}/homeworks/${encodeURIComponent(homeworkId)}/cancel`,
+        signal,
+        "POST",
+        { revision },
+      ),
+    templates: async (signal) =>
+      (
+        await request<{ templates: PracticeTemplate[] }>(
+          `${api}/templates`,
+          signal,
+        )
+      ).templates,
+    createTemplate: (input, signal) =>
+      request(`${api}/templates`, signal, "POST", input),
+    updateTemplate: (templateId, input, signal) =>
+      request(
+        `${api}/templates/${encodeURIComponent(templateId)}`,
+        signal,
+        "PUT",
+        input,
+      ),
+    deleteTemplate: (templateId, revision, signal) =>
+      request(
+        `${api}/templates/${encodeURIComponent(templateId)}/delete`,
         signal,
         "POST",
         { revision },

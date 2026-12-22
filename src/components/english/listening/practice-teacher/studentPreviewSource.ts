@@ -26,12 +26,10 @@ function asSourceError(error: unknown): unknown {
   return error;
 }
 
-export function createStudentPreviewSource(
-  teacher: Pick<
-    TeacherPracticeSource,
-    "previewSets" | "previewSet" | "audioUrl" | "imageUrl"
-  >,
-): PracticeSource {
+/** 교사 미리 듣기로 읽는 세트 목록 — 연 회차만 읽고 한 번 읽은 것은 쥔다(«학생 화면»과 단계 편집의 미리보기가 같이 쓴다) */
+export function teacherPreviewCatalog(
+  teacher: Pick<TeacherPracticeSource, "previewSets" | "previewSet">,
+): PracticeCatalog {
   let summaries: Promise<CatalogSetSummary[]> | null = null;
   const opened = new Map<string, Promise<ListeningPracticeSet>>();
   const list = () =>
@@ -50,7 +48,7 @@ export function createStudentPreviewSource(
         throw asSourceError(error);
       },
     ));
-  const catalog: PracticeCatalog = {
+  return {
     summaries: list,
     // 연 회차만 읽고, 같은 화면의 연습과 실전에서는 같은 판을 쓴다
     async get(setId) {
@@ -68,8 +66,16 @@ export function createStudentPreviewSource(
       return load;
     },
   };
+}
+
+export function createStudentPreviewSource(
+  teacher: Pick<
+    TeacherPracticeSource,
+    "previewSets" | "previewSet" | "audioUrl" | "imageUrl"
+  >,
+): PracticeSource {
   return createLocalPracticeSource({
-    catalog,
+    catalog: teacherPreviewCatalog(teacher),
     grade: null,
     homework: null,
     setAudioUrl: (setId, assetId) => teacher.audioUrl(setId, assetId),

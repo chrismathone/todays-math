@@ -22,7 +22,10 @@ import {
 import { Icon, useLoaded } from "./parts";
 import {
   ReportPaper,
+  NO_DICTATION,
+  NO_RELISTEN,
   passMarks,
+  reportMissing,
   reportNumbers,
   reportRounds,
 } from "./ReportPaper";
@@ -351,6 +354,9 @@ export function StudentReportDrawer({
   const rounds = report ? reportRounds(report, sets) : [];
   const types = report ? typeLines(report) : null;
   const marks = report ? passMarks(report) : [];
+  const missing = report
+    ? reportMissing(report)
+    : { relisten: false, dictation: false };
   // 막대는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
   const barDays = report ? report.days.filter((d) => d.counted) : [];
   const exams = report
@@ -500,7 +506,7 @@ export function StudentReportDrawer({
                             <b>{r.firstTryCorrect}</b>
                           </td>
                           <td className={`${s.r} ${s.num}`}>
-                            {r.sentencePlays}
+                            {missing.relisten ? "—" : r.sentencePlays}
                           </td>
                           <td className={`${s.r} ${s.num}`}>
                             {r.averageScore === null
@@ -518,7 +524,9 @@ export function StudentReportDrawer({
                           <b>{report.homework.firstTryCorrect}</b>
                         </td>
                         <td className={`${s.r} ${s.num}`}>
-                          {rounds.reduce((n, r) => n + r.sentencePlays, 0)}
+                          {missing.relisten
+                            ? "—"
+                            : rounds.reduce((n, r) => n + r.sentencePlays, 0)}
                         </td>
                         <td className={`${s.r} ${s.num}`}>
                           {report.homework.averageScore === null
@@ -574,45 +582,55 @@ export function StudentReportDrawer({
                 <div>
                   <p className={s.secH}>
                     받아쓰기 점수{" "}
-                    <small>
-                      과제 날마다 · 점선 = 합격선{" "}
-                      {(marks.length ? marks : [70]).join(" · ")}
-                    </small>
-                  </p>
-                  <div className={s.dict} aria-label="받아쓰기 점수 막대">
-                    {(marks.length ? marks : [70]).map((m) => (
-                      <span
-                        key={m}
-                        className={s.cut}
-                        style={{ bottom: (m * 64) / 100 }}
-                      />
-                    ))}
-                    {barDays.map((d) =>
-                      d.dictationScore === null ? (
-                        <i
-                          key={`${d.homeworkId}-${d.date}`}
-                          data-dict-day={d.date}
-                        />
-                      ) : (
-                        // 합격 색은 서버의 그날 판정(first)만 — 점수로 다시 판정하지 않는다(검토 F2)
-                        <i
-                          key={`${d.homeworkId}-${d.date}`}
-                          data-dict-day={d.date}
-                          data-ok={d.pass === "first" ? "" : undefined}
-                          data-no={d.pass === "first" ? undefined : ""}
-                          style={{ height: (d.dictationScore * 64) / 100 }}
-                          title={`${md(d.date)} ${d.dictationScore}점`}
-                        />
-                      ),
+                    {missing.dictation ? null : (
+                      <small>
+                        과제 날마다 · 점선 = 합격선{" "}
+                        {(marks.length ? marks : [70]).join(" · ")}
+                      </small>
                     )}
-                  </div>
-                  <div className={s.dx}>
-                    <span>{barDays[0] ? md(barDays[0].date) : ""}</span>
-                    <span>빈 자리 = 받아쓰기 없음</span>
-                    <span>
-                      {barDays.at(-1) ? md(barDays.at(-1)!.date) : ""}
-                    </span>
-                  </div>
+                  </p>
+                  {missing.dictation ? (
+                    <p className={s.mut} style={{ fontSize: 13 }}>
+                      {NO_DICTATION}
+                    </p>
+                  ) : (
+                    <>
+                      <div className={s.dict} aria-label="받아쓰기 점수 막대">
+                        {(marks.length ? marks : [70]).map((m) => (
+                          <span
+                            key={m}
+                            className={s.cut}
+                            style={{ bottom: (m * 64) / 100 }}
+                          />
+                        ))}
+                        {barDays.map((d) =>
+                          d.dictationScore === null ? (
+                            <i
+                              key={`${d.homeworkId}-${d.date}`}
+                              data-dict-day={d.date}
+                            />
+                          ) : (
+                            // 합격 색은 서버의 그날 판정(first)만 — 점수로 다시 판정하지 않는다(검토 F2)
+                            <i
+                              key={`${d.homeworkId}-${d.date}`}
+                              data-dict-day={d.date}
+                              data-ok={d.pass === "first" ? "" : undefined}
+                              data-no={d.pass === "first" ? undefined : ""}
+                              style={{ height: (d.dictationScore * 64) / 100 }}
+                              title={`${md(d.date)} ${d.dictationScore}점`}
+                            />
+                          ),
+                        )}
+                      </div>
+                      <div className={s.dx}>
+                        <span>{barDays[0] ? md(barDays[0].date) : ""}</span>
+                        <span>빈 자리 = 받아쓰기 없음</span>
+                        <span>
+                          {barDays.at(-1) ? md(barDays.at(-1)!.date) : ""}
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div>
                   <p className={s.secH}>
@@ -691,7 +709,9 @@ export function StudentReportDrawer({
                   </ul>
                 ) : (
                   <p className={s.mut} style={{ fontSize: 13 }}>
-                    이 기간에 다시 들은 문장이 없습니다.
+                    {missing.relisten
+                      ? NO_RELISTEN
+                      : "이 기간에 다시 들은 문장이 없습니다."}
                   </p>
                 )}
               </div>

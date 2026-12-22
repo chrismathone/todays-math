@@ -5,12 +5,23 @@
  * 같다. 응답 꼴은 `source.ts` 의 4차 꼴(서버 갈래 547c73a84)로 맞춘다(그날 문항 `days[].items` · 실전 `timeUp` 등).
  * 그날 기록 창의 «처음 고른 답 · 다시 들음»은 서버에 아직 없는 칸이라 시연만 채운다(teacher-ui.md §5).
  */
-import { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHttp.contract";
+import { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHomework.contract";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import {
+  practiceTemplateCreateSchema,
+  practiceTemplateUpdateSchema,
+  type PracticeTemplate,
+} from "@/contracts/listeningPracticeHttp.contract";
+import {
+  practiceRelistens,
+  settingsForSteps,
+  type PracticeFlowSteps,
+} from "@/contracts/listeningPracticeSteps.contract";
 import {
   daysBetween,
   homeworkSequence,
   monthRange,
+  settingsForPicked,
   type CatalogSetSummary,
   type PlannedItem,
 } from "@/lib/english/listening/practice/homework";
@@ -77,11 +88,93 @@ export interface LocalSourceOptions {
   scene?: "default" | "big";
   /** A4 머리의 지점 이름(서버 `branchName`) — 없으면 지어낸 학원 이름 · null 이면 지점 없는 계정 */
   branchName?: string | null;
+  /** 저장해 둔 과제 틀 — 없으면 시연의 둘 · «closed» 는 표가 아직 없는 서버(503) */
+  templates?: readonly PracticeTemplate[] | "closed";
 }
+
+/** 시연에 저장해 둔 틀 둘 — 같은 단계를 두 번 넣은 것 · 범위를 비운 것 */
+const demoTemplates = (today: string): PracticeTemplate[] => [
+  {
+    templateId: demoUuid("template:mid2"),
+    revision: 1,
+    name: "중2 평일 — 해석까지 두 번 듣기",
+    settings: {
+      start: { mode: "round", grade: "middle2", year: 2025, round: 1 },
+      kind: "original",
+      itemsPerDay: 5,
+      weekdays: [1, 2, 3, 4, 5],
+      afterRounds: "nextLevel",
+      passMark: 80,
+    },
+    steps: {
+      v: 1,
+      listen: "together",
+      blocks: [
+        { id: "a", kind: "notice", who: "wrong" },
+        {
+          id: "b",
+          kind: "relisten",
+          who: "wrong",
+          text: "en",
+          advance: "manual",
+        },
+        { id: "c", kind: "retry", who: "wrong", until: "once" },
+        {
+          id: "d",
+          kind: "relisten",
+          who: "wrong",
+          text: "enKo",
+          advance: "manual",
+        },
+        {
+          id: "e",
+          kind: "dictation",
+          who: "wrong",
+          form: "basic",
+          until: "correct",
+          ko: true,
+        },
+        {
+          id: "f",
+          kind: "dictation",
+          who: "wrong",
+          form: "advanced",
+          until: "pass",
+          ko: false,
+        },
+        { id: "g", kind: "explain", who: "wrong" },
+      ],
+    },
+    updatedAt: `${today}T01:00:00.000Z`,
+    mine: true,
+  },
+  {
+    templateId: demoUuid("template:quick"),
+    revision: 3,
+    name: "시험 전날 빠르게",
+    settings: {
+      start: null,
+      kind: "original",
+      itemsPerDay: 10,
+      weekdays: [],
+      afterRounds: "stop",
+      passMark: 70,
+    },
+    steps: {
+      v: 1,
+      listen: "together",
+      blocks: [{ id: "a", kind: "explain", who: "wrong" }],
+    },
+    updatedAt: `${today}T00:00:00.000Z`,
+    mine: true,
+  },
+];
 
 interface StoredHomework extends DemoHomework {
   students: { studentId: string; name: string; classId: string | null }[];
   sequence: PlannedItem[];
+  steps: PracticeFlowSteps | null;
+  picked: number | null;
 }
 
 export function createLocalTeacherSource(
@@ -159,7 +252,40 @@ export function createLocalTeacherSource(
     ...h,
     students: homeworkStudents(h),
     sequence: homeworkSequence(h.settings, summaries),
+    steps: null,
+    picked: null,
   }));
+  const templates: PracticeTemplate[] =
+    options.templates === "closed"
+      ? []
+      : [...(options.templates ?? demoTemplates(today))];
+  const templateRequests = new Map<string, string>();
+  const assertTemplates = () => {
+    if (options.templates === "closed")
+      throw new PracticeRequestError(
+        "듣기평가 연습 저장소가 준비되지 않았습니다. DB 적용 후 다시 이용해 주세요.",
+        503,
+        "UNAVAILABLE",
+      );
+  };
+  const invalid = (message?: string) =>
+    new PracticeRequestError(
+      message ?? "요청을 확인해 주세요.",
+      400,
+      "VALIDATION_ERROR",
+    );
+  /** 저장한 틀 — 판 번호가 어긋나면 409(서버와 같다) */
+  const ownTemplate = (id: string, revision: number) => {
+    const at = templates.findIndex((t) => t.templateId === id);
+    if (at < 0) throw notFound();
+    if (templates[at]!.revision !== revision)
+      throw new PracticeRequestError(
+        "다른 화면에서 바뀌었습니다. 다시 불러와 주세요.",
+        409,
+        "CONFLICT",
+      );
+    return at;
+  };
   const requests = new Map<
     string,
     { content: string; result: HomeworkCreated }
@@ -182,6 +308,8 @@ export function createLocalTeacherSource(
     homeworkId: h.homeworkId,
     revision: h.revision,
     settings: h.settings,
+    steps: h.steps,
+    picked: h.picked,
     sequenceLength: h.sequence.length,
     setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
     createdAt: h.createdAt,
@@ -286,6 +414,7 @@ export function createLocalTeacherSource(
         afterRounds: h.settings.afterRounds,
         dictationScope: h.settings.dictationScope,
         passMark: h.settings.passMark,
+        relisten: practiceRelistens(h.steps),
         setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
         cancelledAt: h.cancelledAt,
       })),
@@ -377,11 +506,25 @@ export function createLocalTeacherSource(
         return wait(prior.result, signal);
       }
       // 안 주면 서버처럼 종류 기본값을 적어 둔다(계약 5차 27)
-      const settings = {
+      const { pickedItems } = parsed.data;
+      const steps = parsed.data.steps ?? null;
+      if (steps || pickedItems) assertTemplates();
+      const first = pickedItems && byId.get(pickedItems[0]!.setId);
+      if (
+        pickedItems?.some(
+          (p) =>
+            p.store !== "practice_set" ||
+            !byId.get(p.setId)?.items.some((i) => i.itemId === p.itemId),
+        )
+      )
+        throw invalid("담은 문항을 찾을 수 없습니다.");
+      const filled = {
         ...parsed.data.settings,
         relistenAdvance:
           parsed.data.settings.relistenAdvance ?? DEFAULT_RELISTEN,
       };
+      const ranged = first ? settingsForPicked(filled, first) : filled;
+      const settings = steps ? settingsForSteps(ranged, steps) : ranged;
       if (settings.startDate < today)
         throw new PracticeRequestError(
           "시작일은 오늘부터 고를 수 있습니다.",
@@ -392,7 +535,9 @@ export function createLocalTeacherSource(
       for (const classId of parsed.data.classIds)
         for (const s of classes.find((c) => c.id === classId)?.students ?? [])
           ids.add(s.id);
-      const sequence = homeworkSequence(settings, summaries);
+      const sequence = pickedItems
+        ? pickedItems.map(({ setId, itemId }) => ({ setId, itemId }))
+        : homeworkSequence(settings, summaries);
       const homeworkId = demoUuid(`homework:new:${parsed.data.requestId}`);
       homeworks.push({
         homeworkId,
@@ -407,6 +552,8 @@ export function createLocalTeacherSource(
           classId: classOf.get(id) ?? null,
         })),
         sequence,
+        steps,
+        picked: pickedItems?.length ?? null,
       });
       const result: HomeworkCreated = {
         homeworkId,
@@ -429,6 +576,51 @@ export function createLocalTeacherSource(
       h.cancelledAt = `${today}T03:00:00.000Z`;
       h.revision += 1;
       return wait({ homeworkId, revision: h.revision }, signal);
+    },
+    templates: async (signal) => {
+      assertTemplates();
+      return wait(
+        [...templates].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+        signal,
+      );
+    },
+    createTemplate: async (input, signal) => {
+      assertTemplates();
+      const parsed = practiceTemplateCreateSchema.safeParse(input);
+      if (!parsed.success) throw invalid(parsed.error.issues[0]?.message);
+      const { requestId, ...body } = parsed.data;
+      const prior = templateRequests.get(requestId);
+      const saved = prior && templates.find((t) => t.templateId === prior);
+      if (saved) return wait(saved, signal);
+      const made: PracticeTemplate = {
+        templateId: demoUuid(`template:new:${requestId}`),
+        revision: 1,
+        ...body,
+        updatedAt: new Date().toISOString(),
+        mine: true,
+      };
+      templates.push(made);
+      templateRequests.set(requestId, made.templateId);
+      return wait(made, signal);
+    },
+    updateTemplate: async (templateId, input, signal) => {
+      assertTemplates();
+      const parsed = practiceTemplateUpdateSchema.safeParse(input);
+      if (!parsed.success) throw invalid(parsed.error.issues[0]?.message);
+      const { revision, ...body } = parsed.data;
+      const at = ownTemplate(templateId, revision);
+      templates[at] = {
+        ...templates[at]!,
+        ...body,
+        revision: revision + 1,
+        updatedAt: new Date().toISOString(),
+      };
+      return wait(templates[at]!, signal);
+    },
+    deleteTemplate: async (templateId, revision, signal) => {
+      assertTemplates();
+      templates.splice(ownTemplate(templateId, revision), 1);
+      return wait({ templateId }, signal);
     },
     check: async (homeworkId, month, signal) => {
       const h = find(homeworkId);
