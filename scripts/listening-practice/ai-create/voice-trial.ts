@@ -13,20 +13,14 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
-  SAMPLES_PER_MS,
   joinSpeech,
-  levelSpeech,
-  padToMs,
-  stretchSpeech,
-  trimSilence,
   wavFromPcm,
 } from "../../../src/lib/english/listening/generate/pcm";
-import { createElevenLabsVoice } from "../../../src/lib/english/listening/generate/voices/elevenlabs";
-import { createGeminiVoice } from "../../../src/lib/english/listening/generate/voices/gemini";
 import {
-  createOpenAiAudioVoice,
-  createOpenAiRealtimeVoice,
-} from "../../../src/lib/english/listening/generate/voices/openai";
+  recordSentence,
+  speechPace,
+} from "../../../src/lib/english/listening/generate/speech";
+import { LISTENING_VOICE_CATALOG } from "../../../src/lib/english/listening/generate/voices";
 import {
   LISTENING_VOICE_VENDORS,
   ListeningVoiceError,
@@ -48,30 +42,17 @@ const MAX_USD = 1;
 const TRANSCRIBE_MODEL = "scribe_v2";
 const TRANSCRIBE_USD_PER_MINUTE = 0.2 / 60;
 
-const CREATE: Record<
-  ListeningVoiceVendorId,
-  (key: string) => ListeningVoiceVendor
-> = {
-  elevenlabs: (key) => createElevenLabsVoice(key),
-  "elevenlabs-turbo": (key) => createElevenLabsVoice(key, "elevenlabs-turbo"),
-  gemini: createGeminiVoice,
-  "openai-realtime": (key) => createOpenAiRealtimeVoice(key),
-  "openai-audio": createOpenAiAudioVoice,
-};
-const KEY_AT: Record<ListeningVoiceVendorId, [file: string, name: string]> = {
-  elevenlabs: [ELEVENLABS_ENV_FILE, "ELEVENLABS_API_KEY"],
-  "elevenlabs-turbo": [ELEVENLABS_ENV_FILE, "ELEVENLABS_API_KEY"],
-  gemini: [OPENAI_ENV_FILE, "GEMINI_API_KEY"],
-  "openai-realtime": [OPENAI_ENV_FILE, "OPENAI_API_KEY"],
-  "openai-audio": [OPENAI_ENV_FILE, "OPENAI_API_KEY"],
-};
+/** 열쇠를 읽는 파일 — ElevenLabs 만 따로다. */
+const keyFile = (name: string) =>
+  name === "ELEVENLABS_API_KEY" ? ELEVENLABS_ENV_FILE : OPENAI_ENV_FILE;
 const argument = (name: string) => {
   const at = process.argv.indexOf(name);
   return at < 0 ? undefined : process.argv[at + 1];
 };
 const keyFor = (id: ListeningVoiceVendorId) => {
+  const { keyName } = LISTENING_VOICE_CATALOG[id];
   try {
-    return readKeyFromFile(...KEY_AT[id]) || null;
+    return readKeyFromFile(keyFile(keyName), keyName) || null;
   } catch {
     return null;
   }
@@ -93,37 +74,21 @@ async function transcribe(file: string, key: string) {
   return ((await response.json()) as { text: string }).text;
 }
 
-/** 견줌은 고1 «중» 의 빠르기로 읽힌다(72세트에서 잰 말 구간 낱말 수). 한국어 안내는 본디 빠르기. */
-const TARGET_WPM = 157;
-
 async function record(vendor: ListeningVoiceVendor, out: string) {
-  const slow = TARGET_WPM < vendor.wpm.normal * 0.9;
-  const stretch = vendor.wpm[slow ? "slow" : "normal"] / TARGET_WPM;
+  // 견줌은 고1 «중» 의 빠르기로 읽힌다.
+  const pace = speechPace(vendor, "고1", "mid");
   const started = Date.now();
   let usd = 0;
-  const retold: string[] = [];
   const clips: { pcm: Int16Array; gapAfterMs: number }[] = [];
   for (const line of TRIAL_LINES) {
-    const clip = await vendor.synthesize({
-      text: line.text,
-      speaker: line.speaker,
-      slow: slow && line.speaker !== "N",
-      signal: AbortSignal.timeout(60_000),
-    });
+    const clip = await recordSentence(
+      vendor,
+      line,
+      pace,
+      AbortSignal.timeout(180_000),
+    );
     usd += clip.usd;
-    if (clip.spokenText !== undefined && clip.spokenText.trim() !== line.text)
-      retold.push(`${line.speaker}: ${clip.spokenText}`);
-    clips.push({
-      pcm: padToMs(
-        levelSpeech(
-          stretchSpeech(
-            trimSilence(clip.pcm),
-            line.speaker === "N" ? 1 : stretch,
-          ),
-        ),
-      ),
-      gapAfterMs: line.gapAfterMs,
-    });
+    clips.push({ pcm: clip.pcm, gapAfterMs: line.gapAfterMs });
   }
   const joined = joinSpeech(clips);
   const wav = path.join(out, `${vendor.id}.wav`);
@@ -145,9 +110,8 @@ async function record(vendor: ListeningVoiceVendor, out: string) {
       english.reduce((sum, line) => sum + words(line.text), 0) /
         (english.reduce((sum, l) => sum + l.endMs - l.startMs, 0) / 60_000),
     ),
-    retold,
     elapsedMs: Date.now() - started,
-    audioMs: joined.pcm.length / SAMPLES_PER_MS,
+    audioMs: joined.durationMs,
     lines: TRIAL_LINES.map((line, i) => ({ ...line, ...joined.spans[i] })),
   };
 }
@@ -172,7 +136,7 @@ async function main() {
       console.log(`- ${id}: 열쇠 없음 — 건너뜀`);
       continue;
     }
-    const vendor = CREATE[id](key);
+    const vendor = LISTENING_VOICE_CATALOG[id].create(key);
     const usd = TRIAL_LINES.reduce((s, l) => s + vendor.estimateUsd(l.text), 0);
     total += usd + TRANSCRIBE_USD_PER_MINUTE;
     ready.push(vendor);
@@ -211,7 +175,7 @@ async function main() {
         errors,
       });
       console.log(
-        `${vendor.id}: ${result.mp3} · 소리 ${seconds(result.audioMs)} · 1분에 ${result.wpm}낱말 · 걸린 시간 ${seconds(result.elapsedMs)} · $${result.usd.toFixed(4)} · 받아 적기 흠 ${errors ?? "안 잼"} · 바꿔 읽음 ${result.retold.length}`,
+        `${vendor.id}: ${result.mp3} · 소리 ${seconds(result.audioMs)} · 1분에 ${result.wpm}낱말 · 걸린 시간 ${seconds(result.elapsedMs)} · $${result.usd.toFixed(4)} · 받아 적기 흠 ${errors ?? "안 잼"}`,
       );
     } catch (cause) {
       const status = cause instanceof ListeningVoiceError ? cause.status : null;

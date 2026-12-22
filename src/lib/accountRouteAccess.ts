@@ -178,6 +178,12 @@ export function englishRouteAllowed(
     )
   )
     return listeningMaterial && method === "POST";
+  // AI 로 듣기 만들기 — 만들기(문제 제작)와 듣기 자료 둘 다 있어야 한다. 음성은 문장마다 돈이 든다.
+  if (
+    path === "/api/english/listening/generate" ||
+    path === "/api/english/listening/generate/speech"
+  )
+    return method === "POST" && maker && listening;
   if (path === "/api/english/listening/classes") return listening && read;
   if (path === "/api/english/listening/assignments")
     return listening && (read || method === "POST");

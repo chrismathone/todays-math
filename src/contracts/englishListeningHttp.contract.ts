@@ -32,6 +32,8 @@ export const listeningDraftQuestionSchema = z.strictObject({
   evidence: z
     .array(listeningGroupSchema.shape.questions.element.shape.evidence.element)
     .max(50),
+  evidenceLineIds:
+    listeningGroupSchema.shape.questions.element.shape.evidenceLineIds,
 });
 export const listeningDraftGroupSchema = listeningGroupSchema.extend({
   audio: listeningGroupSchema.shape.audio.nullable(),
@@ -50,6 +52,13 @@ export const listeningDraftSchema = z.strictObject({
   groups: z.array(listeningDraftGroupSchema).max(30),
 });
 export type ListeningDraft = z.infer<typeof listeningDraftSchema>;
+/** 저장 요청이 보내는 묶음 — 검수 도장은 서버의 것이라 뺀다. */
+export const listeningDraftGroupInputSchema = listeningDraftGroupSchema.omit({
+  reviews: true,
+});
+export type ListeningDraftGroupInput = z.infer<
+  typeof listeningDraftGroupInputSchema
+>;
 const editable = {
   title: z.string().max(200),
   level: text(80).nullable(),
@@ -66,7 +75,7 @@ export const listeningCreateSetSchema = z.strictObject({
 export const listeningUpdateSetSchema = z.strictObject({
   ...editable,
   expectedRevision: revision,
-  groups: z.array(listeningDraftGroupSchema.omit({ reviews: true })).max(30),
+  groups: z.array(listeningDraftGroupInputSchema).max(30),
 });
 export const listeningReviewSetSchema = z.strictObject({
   expectedRevision: revision,

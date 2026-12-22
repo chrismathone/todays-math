@@ -10,6 +10,12 @@ import {
   createOpenAiRealtimeVoice,
 } from "@/lib/english/listening/generate/voices/openai";
 
+import {
+  LISTENING_VOICE_ENV,
+  resolveListeningVoice,
+} from "@/lib/english/listening/generate/voices";
+import { LISTENING_VOICE_VENDORS } from "@/lib/english/listening/generate/voices/types";
+
 const KEY = "가짜-열쇠";
 const signal = new AbortController().signal;
 const pcm = Int16Array.from([1, 2, 3]);
@@ -40,14 +46,20 @@ describe("공급자 공통", () => {
     }
   });
   it("2026-12-31 에 닫히는 ElevenLabs 기본 목소리와 2027-01-06 에 닫히는 OpenAI 모델을 쓰지 않는다", () => {
-    const closing = [
-      ...["CwhRBWXzGAHq8TQ4Fs17", "EXAVITQu4vr4xnSDxMaL"],
-      ...["FGY2WhTYpPnrIDTdsKH5", "SAz9YHcvj6GT2YYXdXww"],
-      ...["TX3LPaxmHKxFdv7VOQHJ", "XrExE9yKIg1WjnnlVkGX"],
-      ...["bIHbv24MWmeRgasZH58o", "cgSgspJ2msm6clMCkdW9"],
-      ...["cjVigY5qzO86Huf0OWal", "iP95p4xoKVk53GoZ742B"],
-      ...["nPczCjzI2devNBz1zQrb", "pNInz6obpgDQGcFmaJgB"],
-    ];
+    // https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices 의 표 열아홉 +
+    // 표에는 없지만 계정 목록에서 premade(기본 목소리)로 나온 둘(Adam · Bella)
+    const closing = `
+      CwhRBWXzGAHq8TQ4Fs17 EXAVITQu4vr4xnSDxMaL FGY2WhTYpPnrIDTdsKH5
+      IKne3meq5aSn9XLyUdCD JBFqnCBsd6RMkjVDRZzb N2lVS1w4EtoT3dr4eOWO
+      SAz9YHcvj6GT2YYXdXww SOYHLrjzK2X1ezoPC6cr TX3LPaxmHKxFdv7VOQHJ
+      Xb7hH8MSUJpSbSDYk0k2 XrExE9yKIg1WjnnlVkGX bIHbv24MWmeRgasZH58o
+      cgSgspJ2msm6clMCkdW9 cjVigY5qzO86Huf0OWal iP95p4xoKVk53GoZ742B
+      nPczCjzI2devNBz1zQrb onwK4e9ZLuTAKqWW03F9 pFZP5JQG7iQjIQuC4Bku
+      pqHfZKP75CvOlQylNhV4 pNInz6obpgDQGcFmaJgB hpp4J3VqNfWAUOO0d1Us
+    `
+      .trim()
+      .split(/\s+/);
+    expect(closing).toHaveLength(21);
     for (const vendor of all) {
       for (const voice of Object.values(vendor.voices))
         expect(closing).not.toContain(voice);
@@ -272,5 +284,32 @@ describe("OpenAI", () => {
     abort.abort(new Error("시간 한도"));
     await expect(waiting).rejects.toThrow("시간 한도");
     expect(socket.closed).toBe(true);
+  });
+});
+
+describe("고르는 곳", () => {
+  const keys = {
+    ELEVENLABS_API_KEY: KEY,
+    GEMINI_API_KEY: KEY,
+    OPENAI_API_KEY: KEY,
+  };
+  it("운영 변수에 적은 공급자를 준다", () => {
+    for (const id of LISTENING_VOICE_VENDORS)
+      expect(
+        resolveListeningVoice({ ...keys, [LISTENING_VOICE_ENV]: id }).id,
+      ).toBe(id);
+  });
+  it("고르지 않았으면 닫혀 있고, 모르는 이름 · 없는 열쇠는 다른 공급자로 넘어가지 않는다", () => {
+    expect(() => resolveListeningVoice(keys)).toThrow(LISTENING_VOICE_ENV);
+    expect(() =>
+      resolveListeningVoice({ ...keys, [LISTENING_VOICE_ENV]: "tts-1" }),
+    ).toThrow(LISTENING_VOICE_ENV);
+    expect(() =>
+      resolveListeningVoice({
+        ...keys,
+        ELEVENLABS_API_KEY: "",
+        [LISTENING_VOICE_ENV]: "elevenlabs",
+      }),
+    ).toThrow("ELEVENLABS_API_KEY");
   });
 });

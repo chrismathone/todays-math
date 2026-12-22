@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
-import { englishListeningDocumentSchema } from "@/contracts/englishListening.contract";
+import {
+  englishListeningDocumentSchema,
+  listeningLinesTranscript,
+} from "@/contracts/englishListening.contract";
 import {
   listeningCreateSetSchema,
   listeningDraftSchema,
   listeningReviewSetSchema,
   listeningUpdateSetSchema,
+  type ListeningDraftGroupInput,
   type ListeningSetDetail,
   type ListeningSetSummary,
 } from "@/contracts/englishListeningHttp.contract";
@@ -160,26 +164,71 @@ export async function createSet(
   await audit(tx, id, account.id, "set_created", { revision: 1 }, now);
   return setDetail(tx, account, id);
 }
+/**
+ * AI 음성이 있는 묶음의 문장 칸을 서버가 정리한다. 요청이 적은 `linesStale` 은 버리고, 음성을 만든 뒤 문장(글 · 화자 · 차례 ·
+ * 시각)이 바뀌었으면 표지를 단다. 음원 자체를 갈아 끼웠으면 문장 시각은 옛 음원의 것이라 지운다.
+ */
+export function normalizeListeningLines(
+  group: ListeningDraftGroupInput,
+  previous: ListeningDraftGroupInput | undefined,
+): ListeningDraftGroupInput["transcript"] {
+  const { lines, linesStale: _client, ...rest } = group.transcript;
+  if (!lines) return rest;
+  // 대본 글은 문장에서 짓는다 — 화면은 문장만 고치면 된다. 문장을 두고 글 칸만 고친 요청은 고침이 말없이 사라지므로 돌려보낸다.
+  const derived = listeningLinesTranscript(lines);
+  for (const key of ["text", "spokenText", "translation"] as const)
+    if (rest[key] !== derived[key] && rest[key] !== previous?.transcript[key])
+      throw invalid(
+        "문장으로 나뉜 대본입니다. 대본과 해석은 문장별로 고쳐 주세요.",
+      );
+  const transcript = { ...rest, ...derived };
+  if (group.audio?.assetId !== previous?.audio?.assetId)
+    return {
+      ...transcript,
+      lines: lines.map((line) => ({ ...line, time: null, clipKey: null })),
+    };
+  const spoken = (value: typeof lines | undefined) =>
+    listeningValueHash(
+      (value ?? []).map(({ id, speaker, text, time }) => ({
+        id,
+        speaker,
+        text,
+        time,
+      })),
+    );
+  const stale =
+    group.audio &&
+    (previous?.transcript.linesStale ||
+      spoken(previous?.transcript.lines) !== spoken(lines));
+  return { ...transcript, lines, ...(stale ? { linesStale: true } : {}) };
+}
 export async function updateSet(
   tx: ListeningTx,
   account: AccountAccess,
   id: string,
   input: unknown,
   now: string,
+  /** 서버가 방금 음성을 만들어 매단 묶음 — 이 묶음의 문장 시각은 요청이 아니라 서버의 값이다. */
+  { spokenGroupId }: { spokenGroupId?: string } = {},
 ) {
   const data = listeningUpdateSetSchema.parse(input);
   const row = await ownedSet(tx, account, id);
   expected(row.revision, data.expectedRevision);
   await checkExam(tx, account, data.examId);
   const groups = data.groups.map((group) => {
-    const previous = row.document.groups.find(
-      (g) => g.id === group.id,
-    )?.transcript;
+    const previousGroup = row.document.groups.find((g) => g.id === group.id);
+    const previous = previousGroup?.transcript;
+    const transcript =
+      group.id === spokenGroupId
+        ? group.transcript
+        : normalizeListeningLines(group, previousGroup);
     const unchanged =
       previous &&
-      previous.text === group.transcript.text &&
-      previous.spokenText === group.transcript.spokenText &&
-      previous.translation === group.transcript.translation;
+      previous.text === transcript.text &&
+      previous.spokenText === transcript.spokenText &&
+      previous.translation === transcript.translation &&
+      listeningValueHash(previous.lines ?? null) ===
+        listeningValueHash(transcript.lines ?? null);
     return {
       ...group,
       questions: group.questions.map((question) => ({
@@ -190,7 +239,7 @@ export async function updateSet(
         }),
       })),
       transcript: {
-        ...group.transcript,
+        ...transcript,
         revision: previous ? previous.revision + (unchanged ? 0 : 1) : 1,
       },
       reviews: noReviews(),
@@ -224,6 +273,7 @@ export async function updateSet(
     id,
     ...groups.flatMap((g) => [
       g.id,
+      ...(g.transcript.lines ?? []).map((line) => line.id),
       ...g.questions.flatMap((q) => [q.id, ...q.choices.map((c) => c.id)]),
     ]),
   ];
@@ -247,6 +297,16 @@ export async function updateSet(
     now,
   );
   return setDetail(tx, account, id);
+}
+export async function recordSpeech(
+  tx: ListeningTx,
+  account: AccountAccess,
+  id: string,
+  payload: unknown,
+  now: string,
+) {
+  await ownedSet(tx, account, id);
+  await audit(tx, id, account.id, "speech_bought", payload, now);
 }
 export async function verifiedMedia(
   tx: ListeningTx,
