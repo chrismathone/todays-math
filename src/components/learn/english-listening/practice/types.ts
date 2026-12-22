@@ -12,6 +12,10 @@ import type {
   ListeningPracticeImageRef,
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import type {
+  PracticeBlock,
+  PracticeFlowSteps,
+} from "@/contracts/listeningPracticeSteps.contract";
 
 export type PracticeDictationForm = "basic" | "advanced";
 export type PracticePhase =
@@ -82,6 +86,24 @@ export interface PracticeRunView {
   phase: PracticePhase;
   /** 수정안 판(원장님 2026-12-14 — 시연 «수정안» 줄) · 듣는 동안 문제를 같이 그린다 */
   revised?: true;
+  /**
+   * 문제풀이 단계가 있는 과제의 판만(원장님 2026-12-22) — 선생님이 놓은 칸의 차례로 간다. 화면은 지금 칸(`block`)대로 그리고, 틀림
+   * 안내 · 다시 듣기 · 해설 칸은 `next` 사건으로 마친다. 정답 · 대본은 해설 칸에 왔을 때만 온다.
+   */
+  steps?: {
+    /** 듣는 동안 문제를 같이 보이나 */
+    listen: "together" | "after";
+    /** 칸에 들어온 횟수 — 같은 종류의 칸이 이어져도 «새 칸»임을 안다 */
+    turn: number;
+    /** 지금 칸 — 듣기 · 문제와 문항 끝이면 null */
+    block: PracticeBlock | null;
+    /** 이 칸을 마치면 갈 칸의 종류(없으면 «end») — 답에 따라 갈리는 칸이면 null */
+    next: PracticeBlock["kind"] | "end" | null;
+    explain: {
+      correctAnswer: number;
+      script: { index: number; speaker: string; en: string; ko: string }[];
+    } | null;
+  };
   /** 이 판의 받아쓰기 형 — 열린 판을 다른 형으로 다시 열면 열린 판의 형이 온다(연습 서버 4차 · feature.md §0-2) */
   dictationForm: PracticeDictationForm;
   /**
@@ -111,7 +133,7 @@ export interface PracticeRunView {
       speaker: string;
       parts: PracticeDictationPart[];
       answers: string[];
-      /** 수정안만 — 해석을 처음부터 */
+      /** 해석 — 수정안과, 해석을 켠 받아쓰기 칸만 */
       ko?: string;
     }[];
   } | null;
@@ -275,6 +297,8 @@ export interface PracticeTodayHomework {
     dictationForm: PracticeDictationForm;
     passMark: number;
     retryBelowPass: boolean;
+    /** 선생님이 놓은 문제풀이 단계 — 없으면 기본 흐름 */
+    steps?: PracticeFlowSteps;
   };
   items: PracticeTodayItem[];
   late: { date: string; items: PracticeTodayItem[] }[];
@@ -291,6 +315,8 @@ export type PracticeRunEvent =
   | { type: "heard"; sentence: number }
   | { type: "translation"; on: boolean }
   | { type: "retry" }
+  /** 문제풀이 단계가 있는 판만 — 틀림 안내 · 다시 듣기 · 해설 칸을 마쳤다 */
+  | { type: "next" }
   | {
       type: "dictation";
       form: PracticeDictationForm;

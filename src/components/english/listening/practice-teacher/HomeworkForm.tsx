@@ -1,28 +1,31 @@
 "use client";
 
 /**
- * 과제 출제 폼(final-1 · «과제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(대상 · 무엇을 · 언제 · 받아쓰기),
- * 오른쪽 «이렇게 나갑니다»(첫 주 일정 · 숙제 수 · 구성). 첫 주는 서버와 같은 순수 함수(`homework.ts`)로 짠다.
+ * 과제 출제 폼(final-1 · «과제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(과제 틀 · 대상 · 무엇을 · 언제),
+ * 맨 위의 과제 틀(원장님 2026-12-22)이 단계와 조건을 채우고, 이번만 고치거나 틀로 저장할 수 있다. 틀 표가 아직 없는 서버
+ * (`templates === null`)에서는 틀 대신 «받아쓰기 틀린 문항 · 없음»만 고르는 옛 꼴이다. «무엇을»은 범위로 고르거나, «듣기 문항»
+ * 화면에서 담아 온 문항(`prefill.items`)을 그 차례대로 낸다 — 틀을 골라도 담은 문항은 남는다. 오른쪽 «이렇게 나갑니다»(첫 주 일정 · 숙제 수 · 구성). 첫 주는 서버와 같은 순수 함수(`homework.ts`)로 짠다.
  * 요청은 계약(`practiceHomeworkCreateSchema`)의 꼴 그대로 — 멱등 열쇠 `requestId` 는 보내는 내용마다 하나(같은 내용 다시 보내기는 같은 열쇠).
  */
-import { useId, useRef, useState } from "react";
-import { LISTENING_QUESTION_TYPE_LABELS } from "@/contracts/englishListeningMetadata.contract";
+import { useRef, useState } from "react";
 import type {
   ListeningPracticeGrade,
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import type { EnglishItemRef } from "@/contracts/englishItem.contract";
+import type { PracticeTemplate } from "@/contracts/listeningPracticeHttp.contract";
+import {
+  practiceStepsLine,
+  settingsForSteps,
+} from "@/contracts/listeningPracticeSteps.contract";
 import {
   addDays,
   isoWeekday,
-  type CatalogSetSummary,
+  settingsForPicked,
 } from "@/lib/english/listening/practice/homework";
 import {
   DEFAULT_RELISTEN,
-  GRADES,
   KIND_LONG,
-  KIND_SEG,
-  KINDS,
-  ROUNDS,
   gradeLabel,
   homeworkKinds,
   kindsFlow,
@@ -30,12 +33,38 @@ import {
   nextMonday,
   planPreview,
   roundLabel,
-  roundWhen,
   typeLabel,
   weekdayChar,
   weekdaysLabel,
 } from "./model";
-import { Field, Icon, Seg, Stepper, newRequestId } from "./parts";
+import {
+  Field,
+  Icon,
+  Seg,
+  Stepper,
+  newRequestId,
+  useRequestIdFor,
+} from "./parts";
+import {
+  DayPicks,
+  EMPTY_RANGE,
+  RangeFields,
+  afterText,
+  rangeOf,
+  rangeSettings,
+  type RangeValue,
+} from "./RangeFields";
+import {
+  SaveTemplateDialog,
+  StepsDialog,
+  TemplatePicker,
+} from "./TemplateDialogs";
+import {
+  DEFAULT_CHOICE,
+  previewSetFor,
+  savedChoice,
+  type TemplateChoice,
+} from "./templates";
 import {
   EMPTY_TARGET,
   TargetPicker,
@@ -51,55 +80,25 @@ import {
   type HomeworkCreated,
   type HomeworkDetail,
   type HomeworkSettings,
+  type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
 import s from "./practiceTeacher.module.css";
 
-export interface Prefill {
-  grade: ListeningPracticeGrade;
-  year: 2025 | 2026;
-  round: 1 | 2;
-  kind: ListeningPracticeSetKind;
-}
-
-type Scope = "round" | "type";
-type After = NonNullable<HomeworkSettings["afterRounds"]>;
-type Dictation = HomeworkSettings["dictationScope"];
-
 /**
- * 학생의 새 판은 수정안(원장님 2026-12-22 — 맞히면 끝 · 틀리면 맞을 때까지 기본형 받아쓰기)이라 받아쓰기 꼴 · 합격선 ·
- * 미달이면 다시 · 다시 듣기 넘어가기는 학생 화면에 닿지 않는다. 고르는 칸을 걷고 저장 꼴의 기본값만 보낸다.
+ * 폼을 채워 여는 값 — 회차 통째(회차 표의 «과제에 쓰기») 또는 직접 담은 문항. `items` 는 `englishPickedItemsSchema` 를 지난
+ * 값이고 차례가 곧 푸는 차례다. `summary` 는 «12문항 · 8분 20초» 한 줄 — 그대로 보인다.
  */
-const REVISED_FLOW_DEFAULTS = {
-  dictationForm: "basic",
-  passMark: 70,
-  retryBelowPass: true,
-  relistenAdvance: DEFAULT_RELISTEN,
-} as const satisfies Partial<HomeworkSettings>;
+export type Prefill =
+  | {
+      grade: ListeningPracticeGrade;
+      year: 2025 | 2026;
+      round: 1 | 2;
+      kind: ListeningPracticeSetKind;
+    }
+  | { items: EnglishItemRef[]; summary: string };
 
-const TYPES = Object.keys(LISTENING_QUESTION_TYPE_LABELS).filter(
-  (t) => t !== "unknown",
-);
-
-function afterText(
-  after: After,
-  grade: ListeningPracticeGrade,
-  kind: ListeningPracticeSetKind,
-) {
-  const next = KINDS[KINDS.indexOf(kind) + 1];
-  if (after === "nextLevel")
-    return next ? `변형 ${KIND_SEG[next]}으로` : "더 올릴 단계 없음";
-  if (after === "nextGrade") {
-    const g = GRADES[GRADES.indexOf(grade) + 1];
-    return g ? `${gradeLabel(g)} ${KIND_LONG[kind]}으로` : "다음 학년 없음";
-  }
-  return "거기서 끝";
-}
-const AFTER_LABEL: Record<After, string> = {
-  nextLevel: "같은 학년 한 단계 올림",
-  nextGrade: "다음 학년 같은 난이도",
-  stop: "네 회차에서 끝",
-};
+type Dictation = HomeworkSettings["dictationScope"];
 
 export function HomeworkForm({
   source,
@@ -108,6 +107,9 @@ export function HomeworkForm({
   sets,
   today,
   prefill,
+  template,
+  templates,
+  onTemplateSaved,
   backLabel,
   onBack,
   onCreated,
@@ -117,9 +119,15 @@ export function HomeworkForm({
   classes: readonly ClassOption[];
   /** 지금 출제한 과제(대상까지) */
   live: readonly HomeworkDetail[];
-  sets: readonly CatalogSetSummary[];
+  sets: readonly PreviewSetSummary[];
   today: string;
   prefill: Prefill | null;
+  /** 틀의 [출제]로 열었으면 그 틀 — 없으면 기본 틀 */
+  template: TemplateChoice | null;
+  /** 저장한 틀 — null 이면 틀 표가 아직 없는 서버(단계를 보내지 않는다) */
+  templates: readonly PracticeTemplate[] | null;
+  /** [틀로 저장] 뒤 — 목록에 더한다 */
+  onTemplateSaved: (template: PracticeTemplate) => void;
   backLabel: string;
   onBack: () => void;
   /** `already` = 응답은 잃었지만 앞 요청이 들어가 있었다(목록을 다시 읽어 찾았다 — 검토 2S1) */
@@ -127,7 +135,6 @@ export function HomeworkForm({
   /** 보내기 전에 화면이 아는 숙제 id(취소 · 끝난 것까지) — 다시 읽은 목록에서 «새로 생긴 것»을 가른다 */
   known: readonly string[];
 }) {
-  const id = useId();
   /**
    * 멱등 열쇠 — 같은 내용을 다시 보내면 같은 열쇠(응답만 잃은 첫 요청을 서버가 알아본다), 내용이 바뀌면 새 열쇠
    * (안 그러면 서버가 처음 것을 돌려주고 바꾼 설정은 말없이 버려진다 — 검토 S4)
@@ -138,45 +145,70 @@ export function HomeworkForm({
   const pickRef = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const [target, setTarget] = useState<Target>(EMPTY_TARGET);
-  const [grade, setGrade] = useState<ListeningPracticeGrade>(
-    prefill?.grade ?? "middle1",
+  const picks = prefill && "items" in prefill ? prefill : null;
+  const [from, setFrom] = useState<"picked" | "range">(
+    picks ? "picked" : "range",
   );
-  const [scope, setScope] = useState<Scope>("round");
-  const [start, setStart] = useState(
-    prefill ? `${prefill.year}-${prefill.round}` : "2025-1",
+  const [choice, setChoice] = useState<TemplateChoice>(
+    template ?? DEFAULT_CHOICE,
   );
-  const [type, setType] = useState("detail");
-  const [kind, setKind] = useState<ListeningPracticeSetKind>(
-    prefill?.kind ?? "original",
+  const [steps, setSteps] = useState(choice.steps);
+  const [passMark, setPassMark] = useState(choice.settings?.passMark ?? 70);
+  const [range, setRange] = useState<RangeValue>(() =>
+    prefill && !("items" in prefill)
+      ? {
+          ...EMPTY_RANGE,
+          grade: prefill.grade,
+          start: `${prefill.year}-${prefill.round}`,
+          kind: prefill.kind,
+        }
+      : withTemplate(EMPTY_RANGE, template),
   );
-  const [after, setAfter] = useState<After>("nextLevel");
-  const [weekdays, setWeekdays] = useState<number[]>([]);
-  const [perDay, setPerDay] = useState(5);
+  const [dialog, setDialog] = useState<"pick" | "steps" | "save" | null>(null);
+  const [saved, setSaved] = useState("");
+  const pickTemplateRef = useRef<HTMLButtonElement>(null);
+  const stepsRef = useRef<HTMLButtonElement>(null);
+  const saveRef = useRef<HTMLButtonElement>(null);
+  const templateRequestId = useRequestIdFor();
+  const [weekdays, setWeekdays] = useState<number[]>(
+    template?.settings?.weekdays ?? [],
+  );
+  const [perDay, setPerDay] = useState(template?.settings?.itemsPerDay ?? 5);
   const [startDate, setStartDate] = useState(() => nextMonday(today));
   const [endDate, setEndDate] = useState(() => addDays(nextMonday(today), 25));
   const [dictation, setDictation] = useState<Dictation>("wrongOnly");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const [year, round] = start.split("-").map(Number) as [2025 | 2026, 1 | 2];
-  const settings: HomeworkSettings = {
-    start:
-      scope === "round"
-        ? { mode: "round", grade, year, round }
-        : { mode: "type", type: type as never, grades: [grade] },
+  const { grade, kind } = range;
+  const items = from === "picked" ? (picks?.items ?? null) : null;
+  const firstSet = items && sets.find((x) => x.setId === items[0]?.setId);
+  const chosen = rangeSettings(range);
+  const base: HomeworkSettings = {
     kind,
+    afterRounds: chosen.afterRounds,
+    // 폼에는 «정하지 않음»이 없다 — 범위를 비운 틀은 지금 고른 범위를 그대로 둔다(`withTemplate`)
+    start: chosen.start!,
     weekdays: [...weekdays].sort((a, b) => a - b),
     itemsPerDay: perDay,
     startDate,
     endDate,
     dictationScope: dictation,
-    ...REVISED_FLOW_DEFAULTS,
-    afterRounds: after,
+    dictationForm: "basic",
+    passMark: templates ? passMark : 70,
+    retryBelowPass: true,
+    relistenAdvance: DEFAULT_RELISTEN,
   };
+  // 서버가 바꿔 적는 것과 같은 셈 — 담은 문항이면 범위 칸은 첫 문항의 회차, 받아쓰기 칸은 단계에서
+  const ranged = firstSet ? settingsForPicked(base, firstSet) : base;
+  const settings = templates ? settingsForSteps(ranged, steps) : ranged;
+  const edited =
+    canonical(steps) !== canonical(choice.steps) ||
+    (choice.settings !== null && passMark !== choice.settings.passMark);
   const validPeriod = startDate >= today && endDate >= startDate;
   // 고를 때마다 다시 짠다 — 한 숙제의 차례(수백 문항)라 가볍다
   const plan = validPeriod
-    ? planPreview(settings, sets)
+    ? planPreview(settings, sets, items ?? undefined)
     : { dates: [], totalItems: 0, weeks: 0, firstWeek: [], composition: "" };
   const groups = targetGroups(target, classes);
   const count = targetCount(target, classes);
@@ -208,6 +240,8 @@ export function HomeworkForm({
       classIds: target.classIds,
       studentIds: target.studentIds,
       settings,
+      ...(templates ? { steps } : {}),
+      ...(items ? { pickedItems: items } : {}),
     };
     const body = JSON.stringify(payload);
     const requestId =
@@ -264,7 +298,7 @@ export function HomeworkForm({
   /** 보낸 것과 같은 숙제(새 id · 같은 설정 · 같은 학생)가 목록에 생겼나 — 있으면 그 결과, 없으면 null */
   async function findSent(
     before: ReadonlySet<string>,
-    payload: Pick<HomeworkCreateInput, "classIds" | "studentIds" | "settings">,
+    payload: Omit<HomeworkCreateInput, "requestId">,
   ): Promise<HomeworkCreated | null> {
     const list = await source.homeworks();
     const want = canonical(payload.settings);
@@ -276,7 +310,12 @@ export function HomeworkForm({
     ]);
     for (const h of list) {
       if (before.has(h.homeworkId) || h.cancelledAt) continue;
-      if (canonical(h.settings) !== want) continue;
+      if (
+        canonical(h.settings) !== want ||
+        canonical(h.steps ?? null) !== canonical(payload.steps ?? null) ||
+        (h.picked ?? null) !== (payload.pickedItems?.length ?? null)
+      )
+        continue;
       const detail = await source.homework(h.homeworkId);
       if (
         detail.students.length &&
@@ -297,22 +336,64 @@ export function HomeworkForm({
     groups.length > 0 &&
     groups.every((g) => g.name.startsWith(gradeLabel(grade)));
   const gradeHead = sameGrade ? "" : `${gradeLabel(grade)} · `;
+  const [year, round] = range.start.split("-").map(Number) as [number, number];
   const what =
-    scope === "round"
+    range.scope === "round"
       ? `${gradeHead}${roundLabel(year, round)}부터`
-      : `${gradeHead}${typeLabel(type)}만`;
-  const next = scope === "round" ? afterText(after, grade, kind) : null;
+      : `${gradeHead}${typeLabel(range.type)}만`;
+  const next =
+    range.scope === "round" ? afterText(range.after, grade, kind) : null;
+
+  function applyTemplate(picked: TemplateChoice) {
+    setChoice(picked);
+    setSteps(picked.steps);
+    setSaved("");
+    if (picked.settings) {
+      setRange((now) => withTemplate(now, picked));
+      setPerDay(picked.settings.itemsPerDay);
+      if (picked.settings.weekdays.length)
+        setWeekdays(picked.settings.weekdays);
+      setPassMark(picked.settings.passMark);
+    }
+    setDialog(null);
+  }
+  async function saveTemplate(name: string) {
+    const body = {
+      name,
+      steps,
+      settings: {
+        ...chosen,
+        // 담은 문항은 틀에 담지 않는다 — 범위를 비운 틀이 된다
+        start: items ? null : chosen.start,
+        itemsPerDay: perDay,
+        weekdays: settings.weekdays,
+        passMark,
+      },
+    };
+    const made = await source.createTemplate({
+      requestId: templateRequestId(body),
+      ...body,
+    });
+    onTemplateSaved(made);
+    setChoice(savedChoice(made));
+    setSaved(`«${made.name}» 틀로 저장했습니다.`);
+    setDialog(null);
+  }
 
   return (
     <>
       <div className={s.crumb}>
-        <button type="button" className={s.link} onClick={onBack}>
+        <button type="button" className={`${s.btn} ${s.sm}`} onClick={onBack}>
           <Icon name="chevron" size={14} flip />
           {backLabel}
         </button>
         <b>과제 출제</b>
       </div>
-      {prefill ? (
+      {picks ? (
+        <p className={s.pfnote}>
+          «듣기 문항»에서 담은 문항으로 채웠습니다. 대상과 요일을 고르세요.
+        </p>
+      ) : prefill && !("items" in prefill) ? (
         <p className={s.pfnote}>
           회차 표의 «과제에 쓰기»로 채웠습니다 —{" "}
           <b>
@@ -322,6 +403,10 @@ export function HomeworkForm({
           </b>
           . 대상과 요일을 고르세요.
         </p>
+      ) : template ? (
+        <p className={s.pfnote}>
+          과제 틀로 채웠습니다. 대상과 기간을 고르세요.
+        </p>
       ) : null}
       {error ? (
         <p role="alert" className={s.error}>
@@ -330,6 +415,50 @@ export function HomeworkForm({
       ) : null}
       <div className={s.assign}>
         <div className={`${s.card} ${s.pad}`}>
+          {templates ? (
+            <>
+              <p className={s.secH}>
+                과제 틀 <small>단계와 조건을 한 번에 채웁니다</small>
+              </p>
+              <div className={s.pick}>
+                <b>{choice.name}</b>
+                {edited ? <em>이번만 고침</em> : null}
+                <button
+                  ref={pickTemplateRef}
+                  type="button"
+                  className={`${s.btn} ${s.sm}`}
+                  onClick={() => setDialog("pick")}
+                >
+                  틀 고르기
+                </button>
+              </div>
+              <p className={s.stepsLine}>{practiceStepsLine(steps)}</p>
+              <span className={s.row}>
+                <button
+                  ref={stepsRef}
+                  type="button"
+                  className={`${s.btn} ${s.sm}`}
+                  onClick={() => setDialog("steps")}
+                >
+                  이번만 고치기
+                </button>
+                <button
+                  ref={saveRef}
+                  type="button"
+                  className={`${s.btn} ${s.sm}`}
+                  onClick={() => setDialog("save")}
+                >
+                  틀로 저장
+                </button>
+                {saved ? (
+                  <span role="status" className={s.hint}>
+                    {saved}
+                  </span>
+                ) : null}
+              </span>
+              <div className={s.sep} />
+            </>
+          ) : null}
           <p className={s.secH}>대상</p>
           <div className={s.g2}>
             <Field label="반 · 학생" span>
@@ -361,113 +490,39 @@ export function HomeworkForm({
 
           <div className={s.sep} />
           <p className={s.secH}>
-            무엇을 <small>학년의 네 회차 · 회차마다 20문항</small>
+            무엇을{" "}
+            {items ? null : <small>학년의 네 회차 · 회차마다 20문항</small>}
           </p>
-          <div className={s.g2}>
-            <Field label="학년" span>
+          {picks ? (
+            <div style={{ marginBottom: 16 }}>
               <Seg
-                label="학년"
+                label="무엇을 고르나"
                 full
-                value={grade}
-                options={GRADES.map((g) => [g, gradeLabel(g)] as const)}
-                onChange={setGrade}
-              />
-            </Field>
-            <Field label="범위">
-              <Seg
-                label="범위"
-                full
-                value={scope}
+                value={from}
                 options={[
-                  ["round", "회차 차례로"],
-                  ["type", "유형만"],
+                  ["range", "범위로 고르기"],
+                  ["picked", `담은 문항 ${picks.items.length}개`],
                 ]}
-                onChange={setScope}
+                onChange={setFrom}
               />
-            </Field>
-            {scope === "round" ? (
-              <Field label="시작 회차" htmlFor={`${id}-start`}>
-                <select
-                  id={`${id}-start`}
-                  className={s.select}
-                  value={start}
-                  onChange={(e) => setStart(e.target.value)}
-                >
-                  {ROUNDS.map((r) => (
-                    <option
-                      key={`${r.year}-${r.round}`}
-                      value={`${r.year}-${r.round}`}
-                    >
-                      {roundLabel(r.year, r.round)} ·{" "}
-                      {roundWhen(r.year, r.round)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            ) : (
-              <Field label="유형" htmlFor={`${id}-type`}>
-                <select
-                  id={`${id}-type`}
-                  className={s.select}
-                  value={type}
-                  onChange={(e) => setType(e.target.value)}
-                >
-                  {TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {typeLabel(t)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-            <Field label="난이도">
-              <Seg
-                label="난이도"
-                full
-                value={kind}
-                options={KINDS.map((k) => [k, KIND_SEG[k]] as const)}
-                onChange={setKind}
-              />
-            </Field>
-            {scope === "round" ? (
-              <Field label="네 회차를 다 돌면" htmlFor={`${id}-after`}>
-                <select
-                  id={`${id}-after`}
-                  className={s.select}
-                  value={after}
-                  onChange={(e) => setAfter(e.target.value as After)}
-                >
-                  {(Object.keys(AFTER_LABEL) as After[]).map((a) => (
-                    <option key={a} value={a}>
-                      {AFTER_LABEL[a]} · {afterText(a, grade, kind)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
+          {items && picks ? (
+            <p className={s.fixed}>
+              <b>{picks.summary}</b>
+              <span className={s.hint} style={{ display: "block" }}>
+                담은 차례대로 하루 문항 수만큼 나눠 나갑니다
+              </span>
+            </p>
+          ) : (
+            <RangeFields value={range} onChange={setRange} />
+          )}
 
           <div className={s.sep} />
           <p className={s.secH}>언제</p>
           <div className={s.g2}>
             <Field label="과제 요일">
-              <div role="group" aria-label="과제 요일" className={s.days}>
-                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    className={s.day}
-                    aria-pressed={weekdays.includes(d)}
-                    onClick={() =>
-                      setWeekdays((w) =>
-                        w.includes(d) ? w.filter((x) => x !== d) : [...w, d],
-                      )
-                    }
-                  >
-                    {weekdayChar(d)}
-                  </button>
-                ))}
-              </div>
+              <DayPicks value={weekdays} onChange={setWeekdays} />
             </Field>
             <Field label="하루 문항 수">
               <span className={s.row}>
@@ -531,24 +586,28 @@ export function HomeworkForm({
             </Field>
           </div>
 
-          <div className={s.sep} />
-          <p className={s.secH}>
-            받아쓰기 <small>틀린 문항은 맞을 때까지 받아씁니다</small>
-          </p>
-          <div className={s.g2}>
-            <Field>
-              <Seg
-                label="받아쓰기"
-                full
-                value={dictation}
-                options={[
-                  ["wrongOnly", "틀린 문항"],
-                  ["none", "없음"],
-                ]}
-                onChange={setDictation}
-              />
-            </Field>
-          </div>
+          {templates ? null : (
+            <>
+              <div className={s.sep} />
+              <p className={s.secH}>
+                받아쓰기 <small>틀린 문항은 맞을 때까지 받아씁니다</small>
+              </p>
+              <div className={s.g2}>
+                <Field>
+                  <Seg
+                    label="받아쓰기"
+                    full
+                    value={dictation}
+                    options={[
+                      ["wrongOnly", "틀린 문항"],
+                      ["none", "없음"],
+                    ]}
+                    onChange={setDictation}
+                  />
+                </Field>
+              </div>
+            </>
+          )}
         </div>
 
         <section className={`${s.card} ${s.side}`} aria-label="이렇게 나갑니다">
@@ -569,8 +628,16 @@ export function HomeworkForm({
                 )}
               </li>
               <li>
-                {what} <b>{KIND_LONG[kind]}</b>
-                {next ? ` · 다 돌면 ${next.replace(/으로$/, "")}` : ""}
+                {items ? (
+                  <>
+                    담은 문항 <b>{items.length}문항</b>
+                  </>
+                ) : (
+                  <>
+                    {what} <b>{KIND_LONG[kind]}</b>
+                    {next ? ` · 다 돌면 ${next.replace(/으로$/, "")}` : ""}
+                  </>
+                )}
               </li>
               <li>
                 {weekdays.length ? (
@@ -583,7 +650,9 @@ export function HomeworkForm({
                 · 하루 <b>{perDay}문항</b> · {md(startDate)} ~ {md(endDate)}
               </li>
               <li>
-                {dictation === "none" ? (
+                {templates ? (
+                  practiceStepsLine(steps)
+                ) : dictation === "none" ? (
                   "받아쓰기 없음 · 한 번에 맞힘만 셉니다"
                 ) : (
                   <>
@@ -625,6 +694,12 @@ export function HomeworkForm({
                     과제 {plan.dates.length}번 · {plan.totalItems}문항 —{" "}
                     {plan.composition}
                   </p>
+                  {items && plan.totalItems < items.length ? (
+                    <p className={s.note}>
+                      담은 {items.length}문항 가운데 {plan.totalItems}문항만
+                      들어갑니다. 기간이나 하루 문항 수를 늘려 주세요.
+                    </p>
+                  ) : null}
                   {existingNote ? (
                     <p className={s.note}>{existingNote}</p>
                   ) : null}
@@ -668,9 +743,49 @@ export function HomeworkForm({
           onCancel={() => setPicking(false)}
         />
       ) : null}
+      {dialog === "pick" && templates ? (
+        <TemplatePicker
+          templates={templates}
+          current={choice.id}
+          returnFocus={pickTemplateRef}
+          onApply={applyTemplate}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog === "steps" ? (
+        <StepsDialog
+          steps={steps}
+          passMark={passMark}
+          source={source}
+          sets={sets}
+          previewSetId={firstSet?.setId ?? previewSetFor(range, sets)}
+          returnFocus={stepsRef}
+          onApply={(nextSteps, mark) => {
+            setSteps(nextSteps);
+            setPassMark(mark);
+            setSaved("");
+            setDialog(null);
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog === "save" ? (
+        <SaveTemplateDialog
+          returnFocus={saveRef}
+          onSave={saveTemplate}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
     </>
   );
 }
+
+/** 틀의 범위로 채운다 — 범위를 비운 틀이면 지금 고른 범위를 그대로 둔다 */
+const withTemplate = (
+  range: RangeValue,
+  template: TemplateChoice | null,
+): RangeValue =>
+  template?.settings?.start ? rangeOf(template.settings, range) : range;
 
 /** 열쇠 차례를 맞춘 JSON — 서버가 돌려준 설정과 보낸 설정을 견준다 */
 function canonical(value: unknown): string {

@@ -5,6 +5,7 @@
  * 칸을 누르면 그날 기록 작은 창(final-3), 이름을 누르면 학생 리포트 옆 창(final-4), [반 전체 A4](final-8).
  * 숫자는 서버(`GET homeworks/{id}/check`)가 센 것 그대로다. 화면이 세는 것은 «반 · 한 학생» 줄의 날마다 다 한 수뿐이다.
  */
+import { practiceRelistens } from "@/contracts/listeningPracticeSteps.contract";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
@@ -352,6 +353,7 @@ export function CheckSheetTab({
               })()}
               passMark={homework.settings.passMark}
               dictationScope={homework.settings.dictationScope}
+              relisten={practiceRelistens(homework.steps) !== false}
               today={today}
               position={open.position}
               onClose={closePop}

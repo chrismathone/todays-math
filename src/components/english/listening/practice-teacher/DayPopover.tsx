@@ -34,6 +34,7 @@ export function DayPopover({
   cellGlyph,
   passMark,
   dictationScope,
+  relisten = true,
   today,
   position,
   onClose,
@@ -48,6 +49,8 @@ export function DayPopover({
   cellGlyph: GlyphMark | null;
   passMark: number;
   dictationScope: "none" | "wrongOnly" | "all";
+  /** 이 과제에 다시 듣기 칸이 있나(모르면 있다고 본다) — 없으면 «다시 들음»은 0 이 아니라 — */
+  relisten?: boolean;
   today: string;
   position: { left: number; top: number };
   onClose: () => void;
@@ -110,6 +113,8 @@ export function DayPopover({
   })();
   const dict = record?.dictation ?? null;
   const dictText = (() => {
+    // 받아쓰기가 없는 과제 — «처음에 다 맞혀 받아쓰기가 없다»고 읽히지 않게 줄을 두지 않는다
+    if (dictationScope === "none") return null;
     if (!record || !record.items.some((i) => i.done)) return null;
     if (!dict) {
       const allRight = record.items.every((i) => !i.done || i.correct);
@@ -242,7 +247,9 @@ export function DayPopover({
                             )}
                           </td>
                           <td className={`${s.r} ${s.num}`}>
-                            {item.replays === null ? "—" : `${item.replays}회`}
+                            {item.replays === null || !relisten
+                              ? "—"
+                              : `${item.replays}회`}
                           </td>
                         </>
                       ) : (

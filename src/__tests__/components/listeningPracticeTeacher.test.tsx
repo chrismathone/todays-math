@@ -79,8 +79,8 @@ afterEach(() => cleanup());
 
 const mid2 = DEMO_CLASSES.find((c) => c.name === "중2 화목반")!;
 
-function setup() {
-  const source = createLocalTeacherSource();
+function setup(options?: Parameters<typeof createLocalTeacherSource>[0]) {
+  const source = createLocalTeacherSource(options);
   render(<PracticeTeacher source={source} />);
   return source;
 }
@@ -188,8 +188,9 @@ describe("숙제 — 숙제 출제 폼", () => {
     );
   });
 
-  it("반 전원을 끄고 학생을 고르면 학생 id 로 보낸다 · «유형만»은 유형 꼴", async () => {
-    const source = setup();
+  it("반 전원을 끄고 학생을 고르면 학생 id 로 보낸다 · «유형만»은 유형 꼴 · 틀 표가 없는 서버의 받아쓰기 칸", async () => {
+    // 틀 표가 아직 없는 서버 — 단계 대신 «받아쓰기 틀린 문항 · 없음»만 고르는 꼴(틀이 있는 폼은 listeningPracticeTemplatesTeacher)
+    const source = setup({ templates: "closed" });
     await screen.findByRole("heading", { name: "출제한 과제 3개" });
     fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
     fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));

@@ -251,9 +251,11 @@ export function PracticeDictation({
   const sheet = dictation.sheet;
   const advanced = dictation.form === "advanced";
   // 수정안은 한글 자판으로 쳐도 같은 자리의 영문 키로 받는다(원장님 2026-12-14) — 안내 줄 없이
-  const convertHangul = run.revised === true;
+  const convertHangul = run.revised === true || !!run.steps;
+  /** 문제풀이 단계 — 이 받아쓰기 칸(«한 번 · 합격선까지 · 맞힐 때까지»를 칸이 정한다) */
+  const block = run.steps?.block?.kind === "dictation" ? run.steps.block : null;
   // 수정안은 맞힐 때까지 지금 문장을 되풀이한다 — 단추 · Space · Enter 없이(원장님 2026-12-22)
-  const repeat = run.revised === true;
+  const repeat = run.revised === true || block?.until === "correct";
   const scored = sheet.filter((x) => x.answers.length > 0).map((x) => x.index);
   const side = sideOf(sheet.map((x) => x.speaker));
   const named = showSpeakers(sheet.map((x) => x.speaker));
@@ -363,6 +365,7 @@ export function PracticeDictation({
       onFailed?.(null);
       player.stop();
       const attempts = dictation.attempts;
+      const turn = run.steps?.turn;
       try {
         await send(
           { type: "dictation", form: dictation.form, sentences: all },
@@ -371,6 +374,7 @@ export function PracticeDictation({
             retryConflict: true,
             landed: (view) =>
               view.phase !== "dictation" ||
+              view.steps?.turn !== turn ||
               (view.dictation?.attempts ?? 0) > attempts,
           },
         );
@@ -383,7 +387,14 @@ export function PracticeDictation({
         setBusy(false);
       }
     },
-    [dictation.attempts, dictation.form, onFailed, player, send],
+    [
+      dictation.attempts,
+      dictation.form,
+      onFailed,
+      player,
+      run.steps?.turn,
+      send,
+    ],
   );
 
   const advance = useCallback(
@@ -516,7 +527,11 @@ export function PracticeDictation({
           <ScoreCard
             score={dictation.lastScore ?? 0}
             passMark={dictation.passMark}
-            line={`합격선 ${dictation.passMark}점에 못 미쳐 이 문항을 다시 받아씁니다.`}
+            line={
+              block?.until === "correct"
+                ? "다 맞을 때까지 받아씁니다."
+                : `합격선 ${dictation.passMark}점에 못 미쳐 이 문항을 다시 받아씁니다.`
+            }
           />
         </div>
         {alert}

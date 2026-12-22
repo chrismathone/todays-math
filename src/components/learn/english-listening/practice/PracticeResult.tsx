@@ -228,10 +228,13 @@ export function homeworkSummaryFrom(
 /** 회차 끝(final-7 의 13) — 밝은 판 · 한 번에 맞힌 문항 · 받아쓰기 평균 · 다시 들은 횟수 · 유형별 */
 export function RoundEnd({
   title,
+  noRelisten = false,
   summary,
   onList,
 }: {
   title: string;
+  /** 다시 듣기 칸이 없는 과제 — «다시 들은 횟수 0번» 대신 «다시 듣기 없음» */
+  noRelisten?: boolean;
   /** null — 서버 기록을 받는 중 */
   summary: RoundSummary | null;
   onList: () => void;
@@ -271,12 +274,19 @@ export function RoundEnd({
                   : "미달 없음",
                 warn: summary.belowPass > 0,
               },
-          {
-            label: "다시 들은 횟수",
-            value: String(summary.sentencePlays),
-            unit: "번",
-            sub: `${summary.relistened}문항 · ${summary.minutes}분`,
-          },
+          noRelisten
+            ? {
+                label: "다시 들은 횟수",
+                value: "–",
+                unit: "",
+                sub: `다시 듣기 없음 · ${summary.minutes}분`,
+              }
+            : {
+                label: "다시 들은 횟수",
+                value: String(summary.sentencePlays),
+                unit: "번",
+                sub: `${summary.relistened}문항 · ${summary.minutes}분`,
+              },
         ]}
       />
       <TypeBars head="한 번에 / 문항" rows={summary.byType} />

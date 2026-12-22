@@ -256,6 +256,8 @@ async function assign(
     requestId: randomUUID(),
     requestDigest: "0".repeat(64),
     settings: settings(startDate, endDate),
+    steps: null,
+    pickedItems: null,
     sequence: set.items.map(({ itemId }) => ({ setId: set.setId, itemId })),
     now: clock,
     targets: [{ studentId, classId: null }],

@@ -4,7 +4,7 @@
  * 듣기평가 연습 교사 화면의 작은 부품 — 두 칸 이상 고르기 · 켜고 끄기 · 수 고르기 · 기호 칸.
  * 지금 폼의 부품 그대로(Hi-fi H1 `.seg` · `.sw` · `.stepper` · `.s`)이고 화면 밖에서는 쓰지 않는다.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
 import { practiceErrorText, type DayMark } from "./source";
 import s from "./practiceTeacher.module.css";
@@ -202,6 +202,17 @@ export function newRequestId(): string {
     16,
     20,
   )}-${hex.slice(20)}`;
+}
+
+/** 멱등 열쇠 — 같은 내용을 다시 보내면 같은 열쇠(응답만 잃은 앞 요청을 서버가 알아본다), 내용이 바뀌면 새 열쇠 */
+export function useRequestIdFor() {
+  const sent = useRef<{ body: string; requestId: string } | null>(null);
+  return (payload: unknown) => {
+    const body = JSON.stringify(payload);
+    if (sent.current?.body !== body)
+      sent.current = { body, requestId: newRequestId() };
+    return sent.current.requestId;
+  };
 }
 
 export const CIRCLED = ["①", "②", "③", "④", "⑤"];
