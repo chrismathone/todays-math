@@ -42,6 +42,7 @@ import {
   writtenEditorialVersion,
 } from "./registryCore";
 import { REQUIREMENT_BY_ID } from "./requirements";
+import { practiceJosa } from "./practiceJosa";
 import { examStudyItemMetadata } from "./problemMetadata";
 
 export class ExamStudyRequestError extends Error {
@@ -474,7 +475,11 @@ export async function generateExamStudy(
         digests.add(digest);
         candidates.push({
           family,
-          draft,
+          draft: {
+            ...draft,
+            content: practiceJosa(draft.content),
+            solution: practiceJosa(draft.solution),
+          },
           checks: verification.checks,
           params,
           levels,
