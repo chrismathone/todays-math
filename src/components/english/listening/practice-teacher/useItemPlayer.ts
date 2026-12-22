@@ -20,6 +20,7 @@ import type {
 import type { ListeningPracticeItem } from "@/contracts/listeningPractice.contract";
 import { itemKey } from "./itemsModel";
 import {
+  PracticeRequestError,
   practiceErrorText,
   type PreviewSet,
   type TeacherPracticeSource,
@@ -79,7 +80,20 @@ export function useItemPlayer(source: TeacherPracticeSource) {
       const id = `${ref.setId}@${ref.version}`;
       const have = bodies.current.get(id);
       if (have) return have;
-      const load = source.previewSet(ref.setId);
+      const load = source.previewSet(ref.setId).catch((cause: unknown) => {
+        // 만든 자료의 본문 길은 연습 세트보다 늦게 열린다 — «세트가 없다»고 말하지 않는다
+        if (
+          ref.store === "listening_set" &&
+          cause instanceof PracticeRequestError &&
+          cause.status === 404
+        )
+          throw new PracticeRequestError(
+            "만든 자료의 대본과 음원은 아직 여기서 열 수 없습니다.",
+            404,
+            cause.code,
+          );
+        throw cause;
+      });
       bodies.current.set(id, load);
       // 못 읽은 것은 남기지 않는다 — 다시 누르면 다시 읽는다
       load.catch(() => bodies.current.delete(id));

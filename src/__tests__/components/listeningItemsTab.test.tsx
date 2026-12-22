@@ -585,6 +585,50 @@ describe("듣기 문항 — 운영 원천", () => {
 });
 
 describe("듣기 문항 — 운영 자료의 모양", () => {
+  it("만든 자료의 본문을 아직 못 열면 그렇게 말하고, 발문과 메타데이터는 보인다", async () => {
+    const local = voiced();
+    const first = (await ask(local, {})).items[0]!;
+    expect(first.ref.store).toBe("listening_set");
+    await open({
+      ...local,
+      previewSet: async () => {
+        throw new PracticeRequestError("세트가 없습니다.", 404, "NOT_FOUND");
+      },
+    });
+    await within(
+      await screen.findByRole("region", { name: "고른 문항" }),
+    ).findByText("만든 자료의 대본과 음원은 아직 여기서 열 수 없습니다.");
+    expect(detail()).toHaveTextContent(first.prompt);
+    expect(
+      within(detail()).getByRole("heading", { name: "음성" }),
+    ).toBeInTheDocument();
+  });
+
+  it("분류를 돌리기 전이라 소재 · 상황이 비면 그 줄을 그리지 않고, 고르는 칸은 그대로 고칠 수 있다", async () => {
+    const { source } = await open(voiced());
+    await list();
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: /^문제지에서 가져온/ }),
+    );
+    const only = await ask(source, { origins: ["pdf"] });
+    expect(only.items.every((r) => r.theme === null)).toBe(true);
+    await screen.findByText(countText(only.total));
+    fireEvent.click(
+      within((await lines())[0]!).getByRole("button", { name: /번$/ }),
+    );
+    for (const label of ["상황", "사이", "기능", "문법"])
+      expect(within(detail()).queryByText(label)).toBeNull();
+    expect(detail()).not.toHaveTextContent(/null|undefined|—/);
+    expect(
+      within(detail()).getByRole("combobox", { name: /소재/ }),
+    ).toHaveValue("");
+    // 하나도 없는 소재는 흐리게 — 눌러서 빈 목록이 되지 않는다
+    for (const box of within(
+      screen.getByRole("group", { name: "소재" }),
+    ).getAllByRole("checkbox"))
+      expect(box).toBeDisabled();
+  });
+
   it("모두가 같이 쓰는 문항은 분류를 읽기만 하고, 재지 않은 빠르기는 자리를 비운다", async () => {
     const { source } = await open();
     await list();

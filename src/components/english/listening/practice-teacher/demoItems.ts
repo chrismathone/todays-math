@@ -169,6 +169,9 @@ interface RowInput {
   prompt: string;
   generatedAt: string | null;
 }
+/** 문제지에서 가져온 것은 «분류를 돌리기 전»으로 둔다 — 소재 · 상황 같은 AI 칸이 비어도 화면이 서는지 본다 */
+const classified = (origin: EnglishItemOrigin) => origin !== "pdf";
+
 function metadataOf({
   set,
   item,
@@ -186,6 +189,7 @@ function metadataOf({
   const durationMs = body
     ? body.audio.endMs - body.audio.startMs
     : Math.round(set.durationMs / Math.max(1, set.items.length));
+  const ai = classified(origin);
   const national = origin === "national" || origin === "national_variant";
   const speed =
     100 +
@@ -203,8 +207,8 @@ function metadataOf({
       position: item.answer,
       negativeStem: body ? body.stemKo.includes("맞지 않는") : false,
     },
-    topics: [TOPICS[theme][0]],
-    keywords: [TOPICS[theme][1]],
+    topics: ai ? [TOPICS[theme][0]] : [],
+    keywords: ai ? [TOPICS[theme][1]] : [],
     source: {
       label: national ? "전국 영어듣기능력평가(시연)" : null,
       provider: null,
@@ -225,7 +229,7 @@ function metadataOf({
             generatedAt,
           }
         : null,
-    provenance: { theme: "ai", difficulty: "generated" },
+    provenance: ai ? { theme: "ai", difficulty: "generated" } : {},
     audio: {
       durationMs: voiced ? durationMs : null,
       // 실제 기출은 말하는 시간을 재지 않는다(운영과 같이)
@@ -238,10 +242,12 @@ function metadataOf({
       sentenceTimed: voiced,
     },
     script: {
-      format: item.type === "purpose" ? "phone" : "dialogue",
-      register: "casual",
-      situation: body ? `${TOPICS[theme][0]} 이야기` : null,
-      relationship: pick(["친구", "가족", "선생님과 학생"], hash(item.itemId)),
+      format: ai && item.type === "purpose" ? "phone" : "dialogue",
+      register: ai ? "casual" : null,
+      situation: ai && body ? `${TOPICS[theme][0]} 이야기` : null,
+      relationship: ai
+        ? pick(["친구", "가족", "선생님과 학생"], hash(item.itemId))
+        : null,
       // 글을 모르는 세트는 화자도 모른다
       speakers: body ? 2 : null,
       voices: body ? "mixed" : null,
@@ -252,15 +258,17 @@ function metadataOf({
       longestSentenceWords: Math.max(0, ...lengths),
       negatives: lines.filter((l) => NEGATIVE.test(l.en)).length,
       numbers: lines.reduce((n, l) => n + (l.en.match(NUMBER)?.length ?? 0), 0),
-      changesMind: body ? next() < 0.2 : null,
-      functions: [pick(["제안하기", "부탁하기", "약속 정하기"], item.number)],
+      changesMind: ai && body ? next() < 0.2 : null,
+      functions: ai
+        ? [pick(["제안하기", "부탁하기", "약속 정하기"], item.number)]
+        : [],
       vocabulary: {
         contentWords: Math.round(words * 0.55),
         uniqueWords: Math.round(words * 0.45),
         beyondBasicShare: body ? Math.round(next() * 18) / 100 : null,
         hardWords: difficulty === "high" ? HARD.slice(0, 3) : HARD.slice(0, 1),
       },
-      grammar: next() < 0.5 ? ["tense", "infinitive"] : ["modal"],
+      grammar: !ai ? [] : next() < 0.5 ? ["tense", "infinitive"] : ["modal"],
     },
     question: {
       path: {
@@ -373,7 +381,7 @@ export function createDemoItems(
         grade: gradeLabelOf(set.grade),
         difficulty,
         type: item.type as EnglishItemRow["type"],
-        theme,
+        theme: classified(info.origin) ? theme : null,
         origin: info.origin,
         setTitle: info.title,
         setItemCount: set.items.length,
