@@ -351,6 +351,8 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/english-listening/practice/page.tsx → src/lib/learn/studentRequest.ts",
   // «오늘의 기억»의 학생 페이지(2026-10-06) — 다른 학생 서버 페이지와 같은 세션 읽기 하나다(문이 꺼져 있으면 그 전에 404).
   "src/app/learn/fading/page.tsx → src/lib/learn/studentRequest.ts",
+  // 수학을 숨긴 학생(영어만 — 2026-12-22)의 첫 화면 — 본인 설정 한 줄을 서버에서만 읽는다
+  "src/app/learn/fading/page.tsx → src/lib/learn/studentMathHidden.ts",
   // 강의 QR 서버 페이지 — 학생 세션과 교사 안내에 필요한 교사 계정 여부를 읽는다.
   "src/app/learn/l/[key]/page.tsx → src/lib/learn/studentRequest.ts",
   // 강의 QR 서버 페이지 — 학생의 소속 지점에서 강의가 열려 있는지 확인하고 게시된 차시 강의를 읽는다.
@@ -358,6 +360,7 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   // 강의 QR 서버 페이지 — 시청 기록 기능이 켜져 있을 때 해당 학생의 현재 게시 영상 시청 기록을 읽는다.
   "src/app/learn/l/[key]/page.tsx → src/lib/learn/watchEvidenceStore.ts",
   "src/app/learn/layout.tsx → src/lib/learn/studentRequest.ts",
+  "src/app/learn/layout.tsx → src/lib/learn/studentMathHidden.ts",
   // 학생별 추가 메뉴(2026-10-07) — 세션 학생 자신의 허용 메뉴를 읽는 server-only 설정 읽기 하나다(관문도 같은 함수를 부른다).
   "src/app/learn/layout.tsx → src/lib/learn/studentLearningMenusStore.ts",
   "src/app/learn/layout.tsx → src/lib/learn/testConsoleServer.ts",
@@ -367,6 +370,7 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/math-srs/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/password/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/page.tsx → src/lib/learn/studentRequest.ts",
+  "src/app/learn/page.tsx → src/lib/learn/studentMathHidden.ts",
   "src/app/learn/page.tsx → src/lib/journeyThemeStore.ts",
   // Textbook server page authentication and its assignment-checked bookmark.
   // Client components and every English/teacher-contract edge remain checked.

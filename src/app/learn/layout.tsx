@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import s from "@/components/learn/learn.module.css";
 import { TestConsole } from "@/components/learn/TestConsole";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
+import { getStudentHomeWithoutMath } from "@/lib/learn/studentMathHidden";
 import { getStudentLearningMenus } from "@/lib/learn/studentLearningMenusStore";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import { getStudentSession } from "@/lib/learn/studentRequest";
@@ -36,17 +37,22 @@ export default async function LearnLayout({
   children: ReactNode;
 }) {
   const student = await getStudentSession();
-  const [testConsole, menus] = await Promise.all([
+  const [testConsole, menus, withoutMath] = await Promise.all([
     showTestConsole(student),
     student && !student.mustChangePassword
       ? getStudentLearningMenus(student.studentId).catch(() => ({
           enabled: [],
         }))
       : Promise.resolve({ enabled: [] }),
+    student ? getStudentHomeWithoutMath(student.studentId) : null,
   ]);
   const content =
     student && !student.mustChangePassword ? (
-      <StudentAppShell student={student} enabled={menus.enabled}>
+      <StudentAppShell
+        student={student}
+        enabled={menus.enabled}
+        math={withoutMath === null}
+      >
         {children}
         {testConsole && <TestConsole />}
       </StudentAppShell>

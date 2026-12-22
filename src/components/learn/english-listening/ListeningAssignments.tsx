@@ -7,6 +7,7 @@ import {
   listeningStudentListItemSchema,
   type ListeningStudentListItem,
 } from "@/contracts/englishListeningStudentHttp.contract";
+import { useStudentChrome } from "../StudentChromeContext";
 import { requestListeningData } from "./runtime";
 import s from "./ListeningPages.module.css";
 
@@ -30,6 +31,7 @@ const date = (value: string) =>
 export function ListeningAssignments({
   practice = false,
 }: { practice?: boolean } = {}) {
+  const { math } = useStudentChrome();
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
@@ -61,9 +63,12 @@ export function ListeningAssignments({
           <h1>영어듣기</h1>
           <p>선생님이 배정한 듣기를 확인하세요.</p>
         </div>
-        <Link href="/learn" prefetch={false}>
-          학습 홈
-        </Link>
+        {/* 영어만 하는 학생에게는 이 화면이 학습 홈이다 */}
+        {math === false ? null : (
+          <Link href="/learn" prefetch={false}>
+            학습 홈
+          </Link>
+        )}
       </header>
       {/* 듣기평가 연습(D-166) — 회차 연습 · 실전처럼 · 숙제의 입구. 이 화면의 카드 · 단추 그대로 · 스위치가 켜졌을 때만 */}
       {practice ? (
