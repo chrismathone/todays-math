@@ -121,7 +121,8 @@ describe("automatic textbook route", () => {
   });
   it.each([
     "schoolLevel=elementary&grade=2&semester=1",
-    "schoolLevel=high&grade=1&semester=1",
+    "schoolLevel=high&grade=1&semester=2",
+    "schoolLevel=high&grade=2&semester=1",
     "schoolLevel=middle&grade=4&semester=1",
     "schoolLevel=middle&grade=2&semester=3",
     "schoolLevel=middle&grade=2&semester=1&semester=2",
