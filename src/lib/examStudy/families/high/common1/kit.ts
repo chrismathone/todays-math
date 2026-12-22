@@ -7,6 +7,20 @@ export const near = (v: number, ...why: readonly string[]): Wrong[] =>
     w,
     why[i % why.length],
   ]);
+/**
+ * 정답이 놓일 자리를 고르기 위해 두 무리의 오답을 섞는다. 앞 무리에서 count개를 먼저 쓴다.
+ * 보기는 크기 순으로 놓이므로, 앞 무리가 정답보다 작은 값이면 정답은 count+1번이 된다.
+ */
+export const place = (
+  first: readonly Wrong[],
+  second: readonly Wrong[],
+  count: number,
+): Wrong[] => [
+  ...first.slice(0, count),
+  ...second.slice(0, 4 - count),
+  ...first.slice(count),
+  ...second.slice(4 - count),
+];
 /** `<보기>` 셋 가운데 옳은 것을 고르는 문항의 답과 오답 */
 export function boxed(
   ok: readonly boolean[],
