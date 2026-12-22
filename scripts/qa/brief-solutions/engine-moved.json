@@ -26,5 +26,13 @@
   "reasoning:26048c2585814b38c13f2b097ba8e223b1f2708ff285be76cbaa0e4260ccdcc8": {
     "family": "reasoning-m2-j20702-formula-9daaa2e09587",
     "from": "601fa5f4e7d2a726"
+  },
+  "reasoning:2dd0f8c3d08113d011bea542b90e107060053ec18479f5bd0c3045861a5a6ef6": {
+    "family": "reasoning-g6-r261221-ch12-paint-gap-range",
+    "from": "7cf9c2d84215b37b"
+  },
+  "reasoning:2ca8adfd274a284d3ae0140842ce2f1c3b43ac8efa9db8902f63a4913f8934e3": {
+    "family": "reasoning-g4-r20261221-ch21-switches-with-equal-totals",
+    "from": "72801aa8b8bcd324"
   }
 }
