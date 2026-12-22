@@ -99,3 +99,26 @@ export function gpow(z: G, k: number): G {
 }
 export const gsame = (a: G, b: G) => a[0] === b[0] && a[1] === b[1];
 export const gs = (z: G): Sum => plus(n(z[0]), times(n(z[1]), E("i")));
+
+/* ── 음수의 제곱근 ── 곱과 몫의 부호 규칙을 쓰지 않고 뜻대로 바꾸어 읽는다. */
+
+/** 근호 안이 음수인 수를 `\sqrt{a}i`로 바꾸어 읽는다. */
+export const R = (text: string): Sum =>
+  C(text.replace(/\\sqrt\{-(\d+)\}/g, "(\\sqrt{$1}i)"));
+/** 정수나 유리수의 제곱근의 근삿값. 부등식과 등식의 조건을 대입으로 가릴 때 쓴다. */
+export const rn = (v: number): G =>
+  v < 0 ? [0, Math.sqrt(-v)] : [Math.sqrt(v), 0];
+/** 근삿값의 나눗셈. 0으로 나누면 어떤 값과도 같지 않다. */
+export function ndiv(a: G, b: G): G {
+  const s = b[0] * b[0] + b[1] * b[1];
+  if (!s) return [NaN, NaN];
+  return [(a[0] * b[0] + a[1] * b[1]) / s, (a[1] * b[0] - a[0] * b[1]) / s];
+}
+export const close = (a: G, b: G) =>
+  Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+/** 근삿값이 나타내는 정수 */
+export function whole(v: number): number {
+  const r = Math.round(v);
+  if (!(Math.abs(v - r) < 1e-6)) throw Error("정수가 아닙니다.");
+  return r || 0;
+}

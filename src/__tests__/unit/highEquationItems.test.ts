@@ -10,16 +10,23 @@ import { E, same } from "@/lib/examStudy/families/high/check";
 import { equationLessons } from "@/lib/examStudy/families/high/common1/equations";
 import {
   C,
+  R,
   bothRoots,
+  close,
   conj,
   div,
   gadd,
   gi,
+  gmul,
   gpow,
   gsame,
   im,
+  mul,
+  ndiv,
   re,
+  rn,
   show,
+  whole,
 } from "@/lib/examStudy/families/high/common1/equations/check";
 import {
   cnum,
@@ -78,6 +85,17 @@ describe("복소수의 표기와 검산 도구", () => {
       "-\\dfrac{10}{13}",
       "-2",
     ]);
+  });
+  it("음수의 제곱근을 뜻대로 읽고 곱과 몫의 부호를 규칙 없이 정한다", () => {
+    expect(same(R("\\sqrt{-12}"), C("2\\sqrt{3}i"))).toBe(true);
+    expect(same(mul(R("\\sqrt{-2}"), R("\\sqrt{-8}")), E("-4"))).toBe(true);
+    expect(same(div(R("\\sqrt{18}"), R("\\sqrt{-2}")), C("-3i"))).toBe(true);
+    expect(close(gmul(rn(-2), rn(-8)), [-4, 0])).toBe(true);
+    expect(close(ndiv(rn(18), rn(-2)), [0, -3])).toBe(true);
+    expect(close(ndiv([1, 0], [0, 0]), [0, 0])).toBe(false);
+    expect(whole(2.0000000001)).toBe(2);
+    expect(() => whole(NaN)).toThrow();
+    expect(() => whole(0.5)).toThrow();
   });
   it("정수가 아닌 근이 있으면 근을 빠뜨리지 않고 거절한다", () => {
     expect(bothRoots(E("x^2+x-6"))).toEqual([-3, 2]);

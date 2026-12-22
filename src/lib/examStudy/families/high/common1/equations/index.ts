@@ -4,5 +4,12 @@ import { c01 } from "./c01";
 import { c02 } from "./c02";
 import { c03 } from "./c03";
 import { c04 } from "./c04";
+import { c05 } from "./c05";
 
-export const equationLessons: readonly HighLessonSpecs[] = [c01, c02, c03, c04];
+export const equationLessons: readonly HighLessonSpecs[] = [
+  c01,
+  c02,
+  c03,
+  c04,
+  c05,
+];
