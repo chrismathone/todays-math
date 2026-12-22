@@ -267,7 +267,7 @@ export default function ListeningStudio({
         {inPractice ? (
           <WorkspacePageHeader
             title="영어듣기"
-            description="반에 숙제를 내고 검사표로 확인합니다."
+            description="반에 과제를 내고 검사표로 확인합니다."
           >
             {/* 새 창 — 숙제를 만들던 화면을 그대로 두고 나란히 본다(원장님 «학생용 화면을 같이 띄우면서») */}
             <Link
@@ -311,7 +311,7 @@ export default function ListeningStudio({
                   setArea("practice");
                 }}
               >
-                숙제로 돌아가기
+                과제로 돌아가기
               </button>
             ) : null}
             <button

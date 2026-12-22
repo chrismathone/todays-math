@@ -88,7 +88,7 @@ async function toRevisedDictation() {
   const dialog = await screen.findByRole("dialog");
   fireEvent.click(within(dialog).getByRole("button", { name: "시작" }));
   await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
-  fireEvent.click(await screen.findByRole("radio", { name: /숙제하기/ }));
+  fireEvent.click(await screen.findByRole("radio", { name: /과제하기/ }));
   await screen.findByText("받아쓰기 · 기본형");
   return { audio, clock, net };
 }
@@ -574,7 +574,7 @@ describe("받아쓰기 — 검토 반영(F3 · F6 · F9 · S8)", () => {
         clock={clock.clock}
       />,
     );
-    const card = await screen.findByRole("group", { name: "숙제" });
+    const card = await screen.findByRole("group", { name: "과제" });
     fireEvent.click(within(card).getByRole("button", { name: "시작" }));
     await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
     await act(async () => audio.last().finish());

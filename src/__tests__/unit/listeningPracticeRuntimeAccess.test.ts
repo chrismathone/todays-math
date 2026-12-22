@@ -347,7 +347,7 @@ beforeAll(async () => {
 afterAll(() => pg.close());
 beforeEach(() => seed());
 
-describe("운영 권한 배선 — 숙제 걸기", () => {
+describe("운영 권한 배선 — 출제하기", () => {
   it("강사는 자기 반 · 자기 학생에게만 — 같은 지점 남의 반 · 다른 지점 반과 학생은 404", async () => {
     expect(await create(TEACHER_A1, { classIds: [C_A1] })).toMatchObject({
       students: 2,

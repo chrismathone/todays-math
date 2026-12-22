@@ -225,7 +225,7 @@ const HOMEWORK_ONLY = () =>
   new PracticeError(
     403,
     "HOMEWORK_ONLY",
-    "선생님이 배정한 숙제만 할 수 있습니다.",
+    "선생님이 배정한 과제만 할 수 있습니다.",
   );
 
 /** 학생 세션 그대로 — 서비스는 그 안의 studentId 만 믿는다 */
@@ -250,7 +250,7 @@ const LATE_CLOSED = () =>
   new PracticeError(
     409,
     "LATE_CLOSED",
-    `기한이 지난 숙제입니다. 숙제는 그날부터 ${HOMEWORK_LATE_DAYS}일 뒤까지 받습니다.`,
+    `기한이 지난 과제입니다. 과제는 그날부터 ${HOMEWORK_LATE_DAYS}일 뒤까지 받습니다.`,
   );
 const HOMEWORK_FIRST = (message: string) =>
   new PracticeError(409, "HOMEWORK_FIRST", message);
@@ -548,7 +548,7 @@ export function createPracticeService(deps: {
     if (homeworkRun) return;
     if ((await pendingHomeworkItems(tx, studentId, at)).has(itemId))
       throw HOMEWORK_FIRST(
-        "아직 받는 숙제에 든 문항입니다. 숙제에서 먼저 풀어 주세요.",
+        "아직 받는 과제에 든 문항입니다. 과제에서 먼저 풀어 주세요.",
       );
   }
 
@@ -793,7 +793,7 @@ export function createPracticeService(deps: {
             throw new PracticeError(
               409,
               "NOT_TODAY",
-              "그날 숙제에 없는 문항입니다.",
+              "그날 과제에 없는 문항입니다.",
             );
           policy = policyOf(hw.settings);
         }
@@ -973,7 +973,7 @@ export function createPracticeService(deps: {
         const pending = await pendingHomeworkItems(tx, me.studentId, at);
         if (set.items.some((i) => pending.has(i.itemId)))
           throw HOMEWORK_FIRST(
-            "아직 받는 숙제에 든 문항이 있는 회차입니다. 숙제를 먼저 끝내 주세요.",
+            "아직 받는 과제에 든 문항이 있는 회차입니다. 과제를 먼저 끝내 주세요.",
           );
         const inserted = await insertExam(tx, {
           id: newId(),
@@ -1177,7 +1177,7 @@ export function createPracticeService(deps: {
         for (const s of allowed)
           if (!targets.has(s.id)) targets.set(s.id, null);
       }
-      if (!targets.size) throw practiceInvalid("숙제를 받을 학생이 없습니다.");
+      if (!targets.size) throw practiceInvalid("과제를 받을 학생이 없습니다.");
       // 다시 듣기 넘어가기를 안 골랐으면 종류 기본값을 적어 둔다(만든 때의 뜻이 남게 — 원장님 2026-12-11)
       const settings: ListeningPracticeHomeworkSettings = {
         ...input.settings,
@@ -1217,7 +1217,7 @@ export function createPracticeService(deps: {
             input.requestId,
           );
           if (!first)
-            throw practiceInvalid("숙제 시작일은 오늘부터 고를 수 있습니다.");
+            throw practiceInvalid("과제 시작일은 오늘부터 고를 수 있습니다.");
           return firstOf(first);
         }
         const created = await insertHomework(tx, {

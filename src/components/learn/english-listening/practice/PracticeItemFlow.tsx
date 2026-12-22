@@ -554,7 +554,7 @@ export function PracticeItemFlow({
           : spec.mode === "wrong"
             ? "틀린 문항"
             : spec.mode === "homework"
-              ? "숙제"
+              ? "과제"
               : undefined
       }
       audio={

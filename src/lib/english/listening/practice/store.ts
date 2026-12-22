@@ -59,7 +59,7 @@ export const practiceIdempotencyConflict = () =>
   new PracticeError(
     409,
     "IDEMPOTENCY_CONFLICT",
-    "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다. 숙제 목록을 다시 확인해 주세요.",
+    "같은 요청으로 다른 내용의 과제가 이미 만들어졌습니다. 과제 목록을 다시 확인해 주세요.",
   );
 export const practiceInvalid = (message: string) =>
   new PracticeError(400, "VALIDATION_ERROR", message);

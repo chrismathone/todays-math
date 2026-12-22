@@ -47,7 +47,7 @@ export function homeworkTarget(
   detail: HomeworkDetail | undefined,
   classes: readonly ClassOption[],
 ) {
-  if (!detail) return { name: "숙제", count: 0 };
+  if (!detail) return { name: "과제", count: 0 };
   const classIds = [
     ...new Set(detail.students.map((st) => st.classId).filter(Boolean)),
   ] as string[];
@@ -164,7 +164,7 @@ export function CheckSheetTab({
   if (!homeworks.length)
     return (
       <p className={s.loading}>
-        걸린 숙제가 없습니다. «숙제» 탭에서 새 숙제를 거세요.
+        출제한 과제가 없습니다. «과제» 탭에서 출제하세요.
       </p>
     );
   if (!homework) return null;
@@ -254,7 +254,7 @@ export function CheckSheetTab({
               sheet &&
               onPrintSheet(
                 sheet,
-                `${target.name} · ${monthNumber(month)}월 숙제 검사표`,
+                `${target.name} · ${monthNumber(month)}월 과제 검사표`,
                 headline,
               )
             }
@@ -281,9 +281,9 @@ export function CheckSheetTab({
       </div>
 
       {lastDue && missed.length ? (
-        <section className={s.banner} aria-label="지난 숙제">
+        <section className={s.banner} aria-label="지난 과제">
           <b>
-            지난 숙제({md(lastDue.date)} {weekdayOf(lastDue.date)})를 안 한 학생{" "}
+            지난 과제({md(lastDue.date)} {weekdayOf(lastDue.date)})를 안 한 학생{" "}
             {missed.length}명
           </b>
           {missed.map((r) => (
@@ -370,7 +370,7 @@ export function CheckSheetTab({
           </div>
           <p className={s.formula}>
             {FORMULA}
-            {withPass ? "" : " · 받아쓰기가 없는 숙제라 합격률 칸이 없습니다"}
+            {withPass ? "" : " · 받아쓰기가 없는 과제라 합격률 칸이 없습니다"}
           </p>
         </div>
       ) : null}
@@ -417,7 +417,7 @@ export function CheckSheetTab({
 }
 
 export const FORMULA =
-  "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 숙제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날";
+  "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 과제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날";
 
 /** 검사표 표 — 화면(칸 · 이름이 단추)과 인쇄(글자만)가 같이 쓴다 */
 export function CheckGrid({

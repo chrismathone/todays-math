@@ -21,7 +21,7 @@ import s from "./practiceTeacher.module.css";
 const FIRST_KIND = {
   self: "혼자 연습",
   exam: "실전",
-  homework: "다른 숙제 날",
+  homework: "다른 과제 날",
 } as const;
 
 export function DayPopover({

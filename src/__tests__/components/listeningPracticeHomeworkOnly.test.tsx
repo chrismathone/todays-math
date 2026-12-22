@@ -72,7 +72,7 @@ describe("배정된 숙제만", () => {
     );
     expect(
       await screen.findByText(
-        "배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다.",
+        "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.",
       ),
     ).toBeTruthy();
     const main = screen.getByRole("main");
@@ -102,8 +102,8 @@ describe("배정된 숙제만", () => {
         homeworkOnly
       />,
     );
-    const card = await screen.findByRole("group", { name: "숙제" });
-    expect(within(card).getByText("숙제 · 오늘")).toBeTruthy();
+    const card = await screen.findByRole("group", { name: "과제" });
+    expect(within(card).getByText("과제 · 오늘")).toBeTruthy();
     expect(screen.queryByText("혼자 연습")).toBeNull();
     expect(screen.queryByText("실전처럼")).toBeNull();
     expect(screen.queryByRole("button", { name: "바꾸기" })).toBeNull();
@@ -130,7 +130,7 @@ describe("배정된 숙제만", () => {
         homeworkOnly
       />,
     );
-    expect(await screen.findByText("오늘 숙제를 마쳤습니다.")).toBeTruthy();
+    expect(await screen.findByText("오늘 과제를 마쳤습니다.")).toBeTruthy();
     expect(within(screen.getByRole("main")).queryAllByRole("button")).toEqual(
       [],
     );
@@ -152,7 +152,7 @@ describe("배정된 숙제만", () => {
     expect(
       await screen.findByRole("radio", { name: /자전거 고치기/ }),
     ).toBeTruthy();
-    expect(screen.getByText("숙제", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText("과제", { selector: "span" })).toBeTruthy();
   });
 
   it("창에 돌아오면 숙제를 다시 읽는다", async () => {
@@ -170,7 +170,7 @@ describe("배정된 숙제만", () => {
       />,
     );
     await screen.findByText(
-      "배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다.",
+      "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.",
     );
     expect(today).toHaveBeenCalledTimes(1);
     await act(async () => {

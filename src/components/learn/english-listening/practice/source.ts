@@ -88,11 +88,11 @@ export class PracticeSourceError extends Error {
 const LINES: Record<string, string> = {
   EXAM_OPEN: "실전 중인 회차입니다. 실전이 끝난 뒤에 연습할 수 있습니다.",
   HOMEWORK_FIRST:
-    "숙제로 받은 문항이 있는 회차입니다. 숙제에서 먼저 풀어 주세요.",
-  LATE_CLOSED: "기한이 지난 숙제입니다. 숙제는 그날부터 7일까지 받습니다.",
+    "과제로 받은 문항이 있는 회차입니다. 과제에서 먼저 풀어 주세요.",
+  LATE_CLOSED: "기한이 지난 과제입니다. 과제는 그날부터 7일까지 받습니다.",
   // 학생은 배정된 숙제만(원장님 2026-12-22) — 숙제 밖의 판 · 실전 시작은 서버가 403
-  HOMEWORK_ONLY: "선생님이 배정한 숙제만 할 수 있습니다.",
-  NOT_TODAY: "오늘 숙제에 없는 문항입니다.",
+  HOMEWORK_ONLY: "선생님이 배정한 과제만 할 수 있습니다.",
+  NOT_TODAY: "오늘 과제에 없는 문항입니다.",
   MOVED_ON: "시간이 지나 다음 문항으로 넘어갔습니다.",
   FINISHED: "끝난 실전입니다.",
   NOT_YET: "답을 고르거나 음성이 끝나고 10초가 지나야 넘어갑니다.",

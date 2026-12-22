@@ -110,7 +110,7 @@ describe("교사 — 영어듣기의 첫 화면", () => {
     expect(
       fetcher.mock.calls.some(([url]) => String(url).endsWith(`/sets/${id}`)),
     ).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "숙제로 돌아가기" }));
+    fireEvent.click(screen.getByRole("button", { name: "과제로 돌아가기" }));
     expect(
       await screen.findByRole("heading", { level: 1, name: "영어듣기" }),
     ).toBeTruthy();
@@ -182,7 +182,7 @@ describe("학생 페이지 — 서버가 스위치를 읽어 내려준다", () =
     [undefined, false],
     ["on", true],
     ["ON", false],
-  ] as const)("영어듣기 첫 화면: %j → 연습 숙제를 읽나 %s", (value, shown) => {
+  ] as const)("영어듣기 첫 화면: %j → 연습 과제를 읽나 %s", (value, shown) => {
     const fetcher = vi.fn(() => new Promise(() => {}));
     vi.stubGlobal("fetch", fetcher);
     vi.stubEnv("ENGLISH_LISTENING_PRACTICE", (value ?? undefined) as never);

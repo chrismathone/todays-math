@@ -152,7 +152,7 @@ export const periodLong = (p: { from: string; to: string }) => {
   return `${p.from} ~ ${p.to}`;
 };
 
-/** 다음 월요일(오늘이 월요일이면 다음 주) — 새 숙제의 시작일 */
+/** 다음 월요일(오늘이 월요일이면 다음 주) — 과제 출제의 시작일 */
 export function nextMonday(today: string): string {
   const w = isoWeekday(today);
   return addDays(today, 8 - w);

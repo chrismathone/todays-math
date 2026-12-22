@@ -236,7 +236,7 @@ describe("단계 바로 가기 — 빨리 감은 뒤 화면이 그 단계다", (
     expect(
       await within(first).findByText("대화를 한 번 들려줍니다."),
     ).toBeTruthy();
-    expect(within(first).getByText("숙제")).toBeTruthy();
+    expect(within(first).getByText("과제")).toBeTruthy();
     document.body.innerHTML = "";
     await openStage("homework-dictation-retry");
     expect(await screen.findByText("받아쓰기 · 다시")).toBeTruthy();

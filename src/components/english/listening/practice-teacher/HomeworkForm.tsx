@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 새 숙제 폼(final-1 · «숙제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(대상 · 무엇을 · 언제 · 받아쓰기),
+ * 과제 출제 폼(final-1 · «과제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(대상 · 무엇을 · 언제 · 받아쓰기),
  * 오른쪽 «이렇게 나갑니다»(첫 주 일정 · 숙제 수 · 구성). 첫 주는 서버와 같은 순수 함수(`homework.ts`)로 짠다.
  * 요청은 계약(`practiceHomeworkCreateSchema`)의 꼴 그대로 — 멱등 열쇠 `requestId` 는 보내는 내용마다 하나(같은 내용 다시 보내기는 같은 열쇠).
  */
@@ -115,7 +115,7 @@ export function HomeworkForm({
 }: {
   source: TeacherPracticeSource;
   classes: readonly ClassOption[];
-  /** 지금 걸린 숙제(대상까지) */
+  /** 지금 출제한 과제(대상까지) */
   live: readonly HomeworkDetail[];
   sets: readonly CatalogSetSummary[];
   today: string;
@@ -183,20 +183,20 @@ export function HomeworkForm({
   const ready =
     count > 0 && weekdays.length > 0 && validPeriod && plan.totalItems > 0;
 
-  // 이 대상(반 전원)에 지금 걸린 숙제 — 이어지나 · 겹치나
+  // 이 대상(반 전원)에 지금 출제한 과제 — 이어지나 · 겹치나
   const existing = live.find((h) =>
     target.classIds.some((cid) => h.students.some((st) => st.classId === cid)),
   );
   const existingNote = (() => {
     if (!existing) return null;
     const kinds = kindsFlow(homeworkKinds(existing, sets));
-    const head = `지금 숙제(${md(existing.settings.startDate)} ~ ${md(
+    const head = `지금 과제(${md(existing.settings.startDate)} ~ ${md(
       existing.settings.endDate,
     )} · ${kinds})`;
     if (startDate === nextMonday(existing.settings.endDate))
       return `${head}가 끝난 다음 월요일부터 이어집니다.`;
     if (startDate <= existing.settings.endDate)
-      return `${head}와 기간이 겹칩니다 — 학생은 두 숙제를 다 받습니다.`;
+      return `${head}와 기간이 겹칩니다 — 학생은 두 과제를 다 받습니다.`;
     return null;
   })();
 
@@ -235,8 +235,8 @@ export function HomeworkForm({
         setFresh(true);
         setError(
           found === undefined
-            ? "앞서 보낸 요청이 먼저 걸렸습니다. 숙제 목록을 읽지 못했습니다 — 목록을 먼저 확인하세요."
-            : "앞서 보낸 요청이 다른 설정으로 걸렸습니다. 숙제 목록을 확인하세요. 이 설정으로도 걸려면 «이 설정으로 다시 걸기»를 누르세요.",
+            ? "앞서 보낸 요청이 먼저 출제됐습니다. 과제 목록을 읽지 못했습니다 — 목록을 먼저 확인하세요."
+            : "앞서 보낸 요청이 다른 설정으로 출제됐습니다. 과제 목록을 확인하세요. 이 설정으로도 출제하려면 «이 설정으로 다시 출제»를 누르세요.",
         );
         return;
       }
@@ -250,7 +250,7 @@ export function HomeworkForm({
         }
         setError(
           found === undefined
-            ? `${practiceErrorText(e)} 숙제 목록도 다시 읽지 못했습니다 — 목록에서 걸렸는지 먼저 보세요.`
+            ? `${practiceErrorText(e)} 과제 목록도 다시 읽지 못했습니다 — 목록에서 출제됐는지 먼저 보세요.`
             : practiceErrorText(e),
         );
         return;
@@ -310,11 +310,11 @@ export function HomeworkForm({
           <Icon name="chevron" size={14} flip />
           {backLabel}
         </button>
-        <b>새 숙제</b>
+        <b>과제 출제</b>
       </div>
       {prefill ? (
         <p className={s.pfnote}>
-          회차 표의 «숙제에 쓰기»로 채웠습니다 —{" "}
+          회차 표의 «과제에 쓰기»로 채웠습니다 —{" "}
           <b>
             {gradeLabel(prefill.grade)} ·{" "}
             {roundLabel(prefill.year, prefill.round)} ·{" "}
@@ -450,8 +450,8 @@ export function HomeworkForm({
           <div className={s.sep} />
           <p className={s.secH}>언제</p>
           <div className={s.g2}>
-            <Field label="숙제 요일">
-              <div role="group" aria-label="숙제 요일" className={s.days}>
+            <Field label="과제 요일">
+              <div role="group" aria-label="과제 요일" className={s.days}>
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <button
                     key={d}
@@ -519,12 +519,12 @@ export function HomeworkForm({
                       ? "시작일은 오늘부터 고를 수 있습니다"
                       : "끝날이 시작일보다 앞입니다"
                     : weekdays.length
-                      ? `${plan.weeks}주 · 숙제 ${plan.dates.length}번`
-                      : "요일을 고르면 숙제 수가 나옵니다"}
+                      ? `${plan.weeks}주 · 과제 ${plan.dates.length}번`
+                      : "요일을 고르면 과제 수가 나옵니다"}
                 </span>
               </span>
             </Field>
-            <Field label="늦게 한 숙제" span>
+            <Field label="늦게 한 과제" span>
               <p className={s.fixed}>
                 기한 뒤 7일까지 받고, 검사표에 «늦»으로 따로 표시합니다
               </p>
@@ -622,7 +622,7 @@ export function HomeworkForm({
                     </table>
                   </div>
                   <p className={s.note}>
-                    숙제 {plan.dates.length}번 · {plan.totalItems}문항 —{" "}
+                    과제 {plan.dates.length}번 · {plan.totalItems}문항 —{" "}
                     {plan.composition}
                   </p>
                   {existingNote ? (
@@ -649,7 +649,7 @@ export function HomeworkForm({
                 disabled={!ready || busy}
                 onClick={() => void submit()}
               >
-                {fresh ? "이 설정으로 다시 걸기" : "숙제 걸기"}
+                {fresh ? "이 설정으로 다시 출제" : "출제하기"}
               </button>
             </div>
           </div>

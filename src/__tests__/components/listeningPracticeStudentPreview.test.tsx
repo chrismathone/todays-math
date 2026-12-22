@@ -136,7 +136,7 @@ describe("교사의 «학생 화면»", () => {
     fireEvent.click(within(row).getByRole("button", { name: "열기" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "시작" }));
-    await screen.findByRole("radio", { name: /숙제하기/ });
+    await screen.findByRole("radio", { name: /과제하기/ });
     expect(
       fetcher.mock.calls.some(([url]) =>
         String(url).includes("/api/english/learn/"),

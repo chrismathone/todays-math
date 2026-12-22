@@ -133,7 +133,7 @@ export function reportNumbers(report: StudentReport) {
     {
       label: "수행률",
       value: h.performanceRate === null ? "—" : `${h.performanceRate}%`,
-      sub: `숙제 ${h.dueDays}번 중 ${h.doneDays}번${h.lateDays ? `(늦게 ${h.lateDays})` : ""}${
+      sub: `과제 ${h.dueDays}번 중 ${h.doneDays}번${h.lateDays ? `(늦게 ${h.lateDays})` : ""}${
         h.partialDays ? ` · △ ${h.partialDays}` : ""
       }`,
     },
@@ -141,7 +141,7 @@ export function reportNumbers(report: StudentReport) {
       label: "받아쓰기 합격률",
       value: !withDictation || h.passRate === null ? "—" : `${h.passRate}%`,
       sub: !withDictation
-        ? "받아쓰기 없는 숙제"
+        ? "받아쓰기 없는 과제"
         : none
           ? "받아쓰기 한 날 없음"
           : `받아쓰기 ${h.dictationDays}번 중 첫 번에 ${h.passFirstDays}번`,
@@ -151,7 +151,7 @@ export function reportNumbers(report: StudentReport) {
       value:
         !withDictation || h.averageScore === null ? "—" : `${h.averageScore}점`,
       sub: !withDictation
-        ? "받아쓰기 없는 숙제"
+        ? "받아쓰기 없는 과제"
         : none
           ? "받아쓰기 한 날 없음"
           : // 합격선이 셋 이상이면 숫자를 늘어놓지 않는다 — 두 줄이 되어 숫자 칸이 높아진다(4S2 실측 6.9px).
@@ -195,7 +195,7 @@ export function calendarRows(
           head: k === 0 ? `${monthNumber(m)}월` : "",
           label:
             many && mi === 0 && k === 0
-              ? `숙제 ${"①②③④⑤"[n] ?? n + 1} ${homeworkLine(hw)}${
+              ? `과제 ${"①②③④⑤"[n] ?? n + 1} ${homeworkLine(hw)}${
                   hw.dictationScope === "none" ? "" : ` · 합격선 ${hw.passMark}`
                 }`
               : null,
@@ -472,7 +472,7 @@ export function ReportPaper({
     { label: "학생", value: report.student.name },
     { label: "반", value: className },
     { label: "기간", value: periodLong(report.period) },
-    { label: "숙제", value: homeworkMeta },
+    { label: "과제", value: homeworkMeta },
   ]);
   const { calFold, caps } = paperFit(calendarRows(report), {
     metaLines,
@@ -506,7 +506,7 @@ export function ReportPaper({
     >
       <header className={p.ah}>
         <p className={p.k}>{report.branchName ?? "오늘의 영어"}</p>
-        <h2>영어 듣기 숙제 리포트</h2>
+        <h2>영어 듣기 과제 리포트</h2>
         <div className={p.meta}>
           <span>
             <b>학생</b>
@@ -521,7 +521,7 @@ export function ReportPaper({
             {periodLong(report.period)}
           </span>
           <span>
-            <b>숙제</b>
+            <b>과제</b>
             {homeworkMeta}
           </span>
         </div>
@@ -539,7 +539,7 @@ export function ReportPaper({
 
       <section>
         <h3>
-          숙제한 날{" "}
+          과제한 날{" "}
           <small>
             ○ 다 함 · △ 일부 · 늦 기한 뒤 7일 안에 함 · X 안 함
             {hasToday ? " · 점선 칸 = 오늘(아직 셈 전)" : ""}
@@ -551,7 +551,7 @@ export function ReportPaper({
               {calFold.more ? (
                 <tr className={p.calHw} data-cal-more="">
                   <th colSpan={25}>
-                    외 {calFold.more}건 — 앞 숙제의 날은 검사표에서
+                    외 {calFold.more}건 — 앞 과제의 날은 검사표에서
                   </th>
                 </tr>
               ) : null}
@@ -571,7 +571,7 @@ export function ReportPaper({
             </tbody>
           </table>
         ) : (
-          <p className={p.none}>이 기간에 숙제 날이 없습니다.</p>
+          <p className={p.none}>이 기간에 과제 날이 없습니다.</p>
         )}
       </section>
 
@@ -653,7 +653,7 @@ export function ReportPaper({
           <h3>
             받아쓰기 점수{" "}
             <small>
-              숙제 날마다 · 점선 = 합격선 {marks.join(" · ") || 70} · 세로 50 ~
+              과제 날마다 · 점선 = 합격선 {marks.join(" · ") || 70} · 세로 50 ~
               100
             </small>
           </h3>

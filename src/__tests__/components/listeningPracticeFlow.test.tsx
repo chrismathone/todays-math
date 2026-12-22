@@ -239,8 +239,8 @@ describe("숙제", () => {
       },
     };
     render(<ListeningPracticeApp source={watched} player={audio.player} />);
-    const card = await screen.findByRole("group", { name: "숙제" });
-    expect(within(card).getByText("숙제 · 오늘")).toBeTruthy();
+    const card = await screen.findByRole("group", { name: "과제" });
+    expect(within(card).getByText("과제 · 오늘")).toBeTruthy();
     expect(within(card).getByText("2026 봄 · 실제 기출")).toBeTruthy();
     expect(
       within(card).getByText("받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시"),
@@ -257,7 +257,7 @@ describe("숙제", () => {
       homeworkId: practiceHomework().homeworkId,
       homeworkDate: "2026-12-11",
     });
-    expect(screen.getByText("숙제", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText("과제", { selector: "span" })).toBeTruthy();
   });
 
   it("숙제를 다 했으면 칸에 «끝냈습니다» · 단추 없음", async () => {
@@ -269,7 +269,7 @@ describe("숙제", () => {
       itemIds: [hw.itemIds[0]!],
     });
     render(<ListeningPracticeApp source={source} player={audio.player} />);
-    const card = await screen.findByRole("group", { name: "숙제" });
+    const card = await screen.findByRole("group", { name: "과제" });
     fireEvent.click(within(card).getByRole("button", { name: "시작" }));
     await finishListening(audio);
     fireEvent.click(screen.getByRole("radio", { name: /자전거 고치기/ }));
@@ -278,7 +278,7 @@ describe("숙제", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "회차 목록으로" }),
     );
-    const done = await screen.findByRole("group", { name: "숙제" });
+    const done = await screen.findByRole("group", { name: "과제" });
     expect(within(done).getByText(/끝냈습니다/)).toBeTruthy();
     expect(within(done).queryByRole("button")).toBeNull();
   });
@@ -447,7 +447,7 @@ describe("회차 끝은 서버 기록의 숫자(검토 F8 · 연습 서버 §10.
       }),
     );
     render(<ListeningPracticeApp source={source} player={audio.player} />);
-    const card = await screen.findByRole("group", { name: "숙제" });
+    const card = await screen.findByRole("group", { name: "과제" });
     fireEvent.click(within(card).getByRole("button", { name: "시작" }));
     const result = await solveBoth(audio);
     await waitFor(() =>
@@ -581,7 +581,7 @@ describe("틀렸을 때 — 문장 다시 듣기", () => {
   it("틀렸습니다 → 문장 하나씩 · 다 들어야 «문제로 돌아가기» · 첫 번째는 해석 없음", async () => {
     const { audio } = await openRound();
     await finishListening(audio);
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     fireEvent.click(screen.getByRole("button", { name: "확인" }));
     expect(
       await screen.findByRole("heading", { name: "틀렸습니다" }),
@@ -625,7 +625,7 @@ describe("틀렸을 때 — 문장 다시 듣기", () => {
     const { audio } = await openRound();
     await finishListening(audio);
     const wrongOnce = async () => {
-      fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+      fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
       fireEvent.click(screen.getByRole("button", { name: "확인" }));
       fireEvent.click(
         await screen.findByRole("button", { name: "다시 듣기 시작" }),
@@ -691,7 +691,7 @@ describe("다시 듣기 넘어가기 — 판에 적힌 값(시험 · 숙제를 �
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "시작" }));
     await finishListening(audio);
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     fireEvent.click(screen.getByRole("button", { name: "확인" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "다시 듣기 시작" }),
@@ -781,7 +781,7 @@ describe("말하는 사람 표시(원장님 2026-12-11)", () => {
   it("한글 글자만 — W «여자» · M «남자» · 단추처럼 보이는 바탕 없음", async () => {
     const { audio } = await openRound();
     await finishListening(audio);
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     fireEvent.click(screen.getByRole("button", { name: "확인" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "다시 듣기 시작" }),
@@ -805,7 +805,7 @@ describe("말하는 사람 표시(원장님 2026-12-11)", () => {
       }),
     );
     await finishListening(audio);
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     fireEvent.click(screen.getByRole("button", { name: "확인" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "다시 듣기 시작" }),
@@ -820,7 +820,7 @@ describe("다시 듣기 — 끝까지 들어야 «들음» · 안 들은 문장 
   it("재생 중 [다음] → 앞 문장은 빈 점 · 안내 줄 · 마지막 [다음]은 처음 안 들은 문장으로 · 다 들으면 «문제로 돌아가기»", async () => {
     const { audio } = await openRound();
     await finishListening(audio);
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     fireEvent.click(screen.getByRole("button", { name: "확인" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "다시 듣기 시작" }),
@@ -896,7 +896,7 @@ async function openFlaky(edit?: (source: PracticeSource) => void) {
 /** 1번을 틀려 다시 듣기 첫 문장이 도는 데까지 */
 async function toRelisten(audio: ReturnType<typeof fakePlayer>) {
   await finishListening(audio);
-  fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+  fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
   fireEvent.click(screen.getByRole("button", { name: "확인" }));
   fireEvent.click(
     await screen.findByRole("button", { name: "다시 듣기 시작" }),
@@ -1130,7 +1130,7 @@ describe("접근성(검토 S7)", () => {
     expect(
       screen.getByRole("group", { name: /^1\. 대화를 듣고/ }),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     const confirm = screen.getByRole("button", { name: "확인" });
     confirm.focus();
     fireEvent.click(confirm);

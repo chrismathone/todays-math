@@ -131,7 +131,7 @@ export function PracticeTeacherDevClient({
             <div className={studio.workspace}>
               <WorkspacePageHeader
                 title="영어듣기"
-                description="반에 숙제를 내고 검사표로 확인합니다."
+                description="반에 과제를 내고 검사표로 확인합니다."
               />
               <PracticeTeacher source={source} />
             </div>

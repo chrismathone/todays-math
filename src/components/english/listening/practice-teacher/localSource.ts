@@ -370,7 +370,7 @@ export function createLocalTeacherSource(
       if (prior) {
         if (prior.content !== content)
           throw new PracticeRequestError(
-            "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다. 숙제 목록을 다시 확인해 주세요.",
+            "같은 요청으로 다른 내용의 과제가 이미 만들어졌습니다. 과제 목록을 다시 확인해 주세요.",
             409,
             "IDEMPOTENCY_CONFLICT",
           );

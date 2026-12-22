@@ -156,7 +156,7 @@ export const practiceRunStartSchema = z
   })
   .refine((v) => v.homeworkId !== undefined || v.homeworkDate === undefined, {
     path: ["homeworkDate"],
-    message: "숙제 날짜는 숙제 판에만 씁니다.",
+    message: "과제 날짜는 과제 판에만 씁니다.",
   })
   .refine((v) => v.homeworkId === undefined || v.fromExamId === undefined, {
     path: ["fromExamId"],
