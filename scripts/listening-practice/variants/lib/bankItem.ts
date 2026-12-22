@@ -110,6 +110,37 @@ export interface BankItem {
 }
 
 /** 쓰는 이의 답 → 원고의 문항. 자리 · 번호 · 정답은 배정표가 정한다. */
+/**
+ * 해설의 말투 — 변형과 한 과제에 섞여 나오므로 «한다»로 맺고, 대본의 말은 «»로만 옮긴다(2026-12-22 원장님께 맡은 리드의 결정).
+ */
+export function explanationIssue(item: {
+  evidence: string;
+  distractorNotes: string[];
+  imageContrast?: string | null;
+}): string | null {
+  const texts = [
+    item.evidence,
+    ...item.distractorNotes,
+    ...(item.imageContrast ? [item.imageContrast] : []),
+  ];
+  for (const text of texts) {
+    // 옮긴 말(«…») 안은 말투를 보지 않는다.
+    const own = text.replace(/«[^»]*»/g, "«»");
+    const polite =
+      /[가-힣]*(?:니다|니까|[어아해예에워와려져여]요|세요|지요|죠|군요|네요)(?=[\s.,!?)]|$)/.exec(
+        own,
+      );
+    if (polite)
+      return `해설(evidence · notes · contrast)은 «한다»로 맺으세요: «${polite[0]}»`;
+    if (/[“”‘’"]|(?:^|[\s(])'/.test(own))
+      return "해설에서 대본의 말은 «»로만 옮기세요(다른 따옴표를 쓰지 않습니다).";
+    const inParens = /\([^)]*[a-z]{2,}[^)]*\)/.exec(own);
+    if (inParens)
+      return `해설에서 영어를 괄호에 넣지 말고 문장 안에 «»로 옮기세요: ${inParens[0].slice(0, 60)}`;
+  }
+  return null;
+}
+
 export function toSourceItem(
   slot: BankSlot,
   draft: BankDraft,
@@ -507,6 +538,9 @@ export function checkBankItem(
     issues.push(
       `해설에 만드는 사정을 적지 마세요 — 대본의 근거만: «${backstage}»`,
     );
+
+  const noteIssue = explanationIssue(item);
+  if (noteIssue) issues.push(noteIssue);
 
   // 겹침 — 겹친 말을 알려 주어야 고칠 수 있다.
   const original = indexes.original.measure(lines);

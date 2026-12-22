@@ -85,6 +85,12 @@ import {
 
 import { speechPcm } from "../../../scripts/listening-practice/variants/lib/openai";
 
+import { explanationIssue } from "../../../scripts/listening-practice/variants/lib/bankItem";
+import {
+  askedPhrase,
+  samePhrase,
+} from "../../../scripts/listening-practice/variants/bank-run";
+
 const count = <T>(values: T[]) =>
   values.reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<T, number>());
 
@@ -417,6 +423,32 @@ describe("문항 검사", () => {
       expect(BACKSTAGE.test(fine)).toBe(false);
   });
 
+  it("해설은 «한다» · 따옴표는 «» 하나 · 영어를 괄호에 넣지 않는다", () => {
+    const why = (evidence: string) =>
+      explanationIssue({ evidence, distractorNotes: ["정답"] });
+    expect(why("여자는 «I don't know, sorry.»라고 말한다.")).toBeNull();
+    expect(
+      why("«주세요»라는 부탁이 정답이다. 값은 72달러(6 × 12)이다."),
+    ).toBeNull();
+    expect(why("다섯이라고 말합니다. 그래서 정답이다.")).toMatch("한다");
+    expect(why("여자가 가자고 해요.")).toMatch("한다");
+    expect(why("남자는 “Sure.”라고 말한다.")).toMatch("«»");
+    expect(why("남자는 'Sure.'라고 말한다.")).toMatch("«»");
+    expect(why("값을 묻는다(How much is it?).")).toMatch("괄호");
+  });
+  it("한 학년에 같은 표현을 두 번 묻지 않게 — 꼴만 다른 것도 같다", () => {
+    expect(
+      samePhrase("It was a piece of cake.", "That's a piece of cake!"),
+    ).toBe(true);
+    expect(samePhrase("I got cold feet.", "We're in the same boat.")).toBe(
+      false,
+    );
+    expect(
+      askedPhrase(
+        "대화를 듣고, 남자가 말한 “Sleep on it.”의 의미로 가장 적절한 것을 고르시오.",
+      ),
+    ).toBe("Sleep on it.");
+  });
   it("순서 보기는 같은 세 일의 차례만 바꾼 다섯 · 수 보기는 단위가 같다", () => {
     const order = (choices: string[]) =>
       check(
@@ -730,8 +762,8 @@ describe("정답 없는 풀이", () => {
 
 describe("구독 CLI", () => {
   it("동시 수는 여섯까지", () => {
-    expect(() => new CliPool(7)).toThrow();
-    expect(new CliPool(6).limit).toBe(6);
+    expect(() => new CliPool(11)).toThrow();
+    expect(new CliPool(10).limit).toBe(10);
   });
   it("메모리 여유 · 한도 글 · JSON 을 읽는다", () => {
     expect(parseFreePercent("System-wide memory free percentage: 37%")).toBe(

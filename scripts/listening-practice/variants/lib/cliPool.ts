@@ -17,6 +17,8 @@ export const isLimitText = (text: string) => LIMIT_WORDS.test(text);
 
 /** 이 Mac 은 원장님이 쓰고 계신다 — 여유가 이 아래면 새로 띄우지 않는다. */
 export const MIN_FREE_MEMORY_PERCENT = 25;
+/** 동시에 여섯을 넘기려면 이만큼 비어 있어야 한다. */
+export const ROOMY_MEMORY_PERCENT = 50;
 export const parseFreePercent = (text: string): number | null => {
   const match = /free percentage:\s*(\d+)%/.exec(text);
   return match ? Number(match[1]) : null;
@@ -44,6 +46,8 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
 
 export class CliPool {
   private active = 0;
+  /** 메모리를 기다리며 자리만 잡고 있는 것. */
+  private held = 0;
   private waiting: (() => void)[] = [];
   /** 한도에 닿은 쪽 — 하나가 닿아도 다른 쪽은 계속 쓴다. */
   private readonly stopped = new Map<string, UsageLimitError>();
@@ -55,8 +59,8 @@ export class CliPool {
   }[] = [];
 
   constructor(readonly limit: number) {
-    if (!Number.isInteger(limit) || limit < 1 || limit > 6)
-      throw new Error("동시 수는 1 ~ 6 입니다.");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 10)
+      throw new Error("동시 수는 1 ~ 10 입니다.");
   }
 
   private async run(
@@ -75,9 +79,16 @@ export class CliPool {
         const stopped = this.stopped.get(kind);
         if (stopped) throw stopped;
         const free = await freeMemory();
-        if (free === null || free >= MIN_FREE_MEMORY_PERCENT) break;
+        // 여섯을 넘겨 도는 것은 여유가 넉넉할 때만.
+        const need =
+          this.active - this.held > 6
+            ? ROOMY_MEMORY_PERCENT
+            : MIN_FREE_MEMORY_PERCENT;
+        if (free === null || free >= need) break;
         console.log(`  메모리 여유 ${free}% — 기다립니다.`);
+        this.held++;
         await sleep(20_000);
+        this.held--;
       }
       return await new Promise((resolve, reject) => {
         const child = spawn(command, args, {

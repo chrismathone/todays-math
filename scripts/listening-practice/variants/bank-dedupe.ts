@@ -24,7 +24,7 @@ import {
   loadRecord,
   readJson,
   recordFile,
-  savePlan,
+  mergeScenarios,
   writeJson,
 } from "./lib/bankStore";
 import { pictureCount } from "./lib/bankAssets";
@@ -109,7 +109,9 @@ async function replaceLines(
   const byId = new Map(targets.map((s) => [s.id, s]));
   for (let i = 0; i < targets.length; i += 30) {
     const chunk = targets.slice(i, i + 30);
-    for (const s of await askScenarios(pool, chunk, plans, avoid)) {
+    const made = await askScenarios(pool, chunk, plans, avoid);
+    mergeScenarios(made);
+    for (const s of made) {
       plans.get(s.id.split("-")[0] as GradeKo)!.scenarios.set(s.id, s);
       const file = recordFile(byId.get(s.id)!);
       if (existsSync(file)) {
@@ -122,8 +124,6 @@ async function replaceLines(
       }
     }
   }
-  for (const [grade, { slots: own, scenarios }] of plans)
-    savePlan(grade, own, scenarios);
 }
 
 async function dedupeType(

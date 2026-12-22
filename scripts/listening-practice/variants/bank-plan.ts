@@ -25,7 +25,7 @@ import {
   loadPlan,
   newAsset,
   saveAssets,
-  savePlan,
+  mergeScenarios,
   writeJson,
 } from "./lib/bankStore";
 import {
@@ -288,12 +288,10 @@ async function main() {
           });
           for (let i = 0; i < open.length; i += CHUNK) {
             const chunk = open.slice(i, i + CHUNK);
-            for (const s of await askScenarios(pool, chunk, plans))
+            const made = await askScenarios(pool, chunk, plans);
+            for (const s of made)
               plans.get(s.id.split("-")[0] as GradeKo)!.scenarios.set(s.id, s);
-            for (const grade of new Set(chunk.map((s) => s.grade))) {
-              const { slots, scenarios } = plans.get(grade)!;
-              savePlan(grade, slots, scenarios);
-            }
+            mergeScenarios(made);
           }
           console.log(
             `[${type}] ${group}째 세 묶음 · 줄 ${typeScenarios(plans, type).length}`,

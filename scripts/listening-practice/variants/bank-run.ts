@@ -35,7 +35,7 @@ import {
   loadPlan,
   loadRecord,
   saveRecord,
-  savePlan,
+  mergeScenarios,
   spokenLines,
   writeJson,
   type BankRecord,
@@ -81,6 +81,27 @@ export interface SolverItem {
 }
 
 /** 풀이 → 쓰는 이에게 돌려줄 문제. 비면 통과. */
+/** 뜻을 물은 표현 — 발문의 “ ” 안. */
+export const askedPhrase = (stem: string): string | null =>
+  /말한 “([^”]+)”의 의미/.exec(stem)?.[1] ?? null;
+const LIGHT =
+  /^(?:the|an?|to|of|in|on|for|at|it|its|it's|i|i'm|you|you're|you'll|we|we're|he|she|they|is|are|was|were|be|have|has|had|got|get|my|your|our|this|that|that's|not|don't|should|will|can|now|up|with|and)$/;
+/** 꼴만 조금 다른 같은 표현인가(«It was a piece of cake» ~ «That's a piece of cake»). */
+export function samePhrase(a: string, b: string): boolean {
+  const words = (s: string) =>
+    new Set(
+      (
+        s
+          .toLowerCase()
+          .replaceAll("’", "'")
+          .match(/[a-z']+/g) ?? []
+      ).filter((w) => !LIGHT.test(w)),
+    );
+  const [x, y] = [words(a), words(b)];
+  const shared = [...x].filter((w) => y.has(w)).length;
+  return shared > 0 && shared / Math.min(x.size, y.size) > 0.6;
+}
+
 const solvedSchema = z.object({
   items: z.array(
     z.object({
@@ -174,9 +195,19 @@ class GradeRun {
       if (record.state === "passed") this.remember(record);
   }
 
+  /** 이 학년에서 뜻을 물은 표현 — 칸마다 하나. 한 학년에 같은 표현을 두 번 묻지 않는다. */
+  private readonly phrases = new Map<string, string>();
+  private phraseTaken(id: string, phrase: string): string | null {
+    for (const [other, used] of this.phrases)
+      if (other !== id && samePhrase(used, phrase)) return used;
+    return null;
+  }
+
   private remember(record: BankRecord) {
+    const phrase = askedPhrase(record.draft!.item.stemKo);
+    if (phrase) this.phrases.set(record.slot.id, phrase);
     (this.written[record.slot.type] ??= []).push(
-      `${record.scenario.situation} — 첫 줄 «${record.draft!.item.lines.find((l) => !l.who.endsWith("_n"))?.en ?? ""}»`,
+      `${record.scenario.situation}${phrase ? ` — 물은 표현 «${phrase}»` : ""} — 첫 줄 «${record.draft!.item.lines.find((l) => !l.who.endsWith("_n"))?.en ?? ""}»`,
     );
   }
 
@@ -242,6 +273,13 @@ class GradeRun {
           assets.get(record.slot.id),
         );
         issues = checkBankItem(draft, this.indexes);
+        const phrase = askedPhrase(draft.item.stemKo);
+        const taken = phrase && this.phraseTaken(record.slot.id, phrase);
+        if (taken)
+          issues.push(
+            `이 학년에서 이미 물은 표현입니다(«${taken}») — 같은 상황에 맞는 다른 표현으로 바꾸고 보기도 새로 쓰세요.`,
+          );
+        if (phrase) this.phrases.set(record.slot.id, phrase);
       } catch (error) {
         issues = [
           `꼴이 맞지 않습니다: ${error instanceof Error ? error.message.replace(/\s+/g, " ").slice(0, 500) : error}`,
@@ -304,7 +342,7 @@ class GradeRun {
       [`- ${record.slot.id}: ${record.scenario.situation}`],
     );
     this.scenarios.set(scenario.id, scenario);
-    savePlan(this.grade, this.slots, this.scenarios);
+    mergeScenarios([scenario]);
     const next: BankRecord = {
       ...this.fresh(record.slot),
       replaced: record.replaced + 1,

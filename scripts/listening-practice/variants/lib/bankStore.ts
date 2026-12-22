@@ -70,6 +70,17 @@ export function savePlan(
   });
 }
 
+/** 바뀐 줄만 지금 파일에 얹는다 — 상황을 짜는 일과 원고를 쓰는 일이 같이 돌아도 서로의 줄을 지우지 않게. */
+export function mergeScenarios(changed: BankScenario[]) {
+  for (const grade of new Set(changed.map((s) => gradeOf(s.id)))) {
+    const { slots, scenarios } = loadPlan(grade);
+    for (const s of changed)
+      if (gradeOf(s.id) === grade) scenarios.set(s.id, s);
+    savePlan(grade, slots, scenarios);
+  }
+}
+const gradeOf = (id: string) => id.split("-")[0] as GradeKo;
+
 export interface SolveRound {
   at: string;
   answer: number;
