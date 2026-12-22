@@ -4,6 +4,7 @@
  *   npx tsx --conditions=react-server --env-file=.env scripts/qa/fix-bank-josa.ts                      # 드라이런(읽기만)
  *   ALLOW_SHARED_IMPORT=1 … fix-bank-josa.ts --label <이름> --apply
  *   ALLOW_SHARED_IMPORT=1 … fix-bank-josa.ts --revert <원장.json>
+ *   … fix-bank-josa.ts --settle <원장.json> [--apply]                 # 묶음 키 · 형식 칸 되맞추기(없으면 세기만)
  *
  * · 대상은 엔진(`engine`) · 객관식 재고(`mcq-stock`) · 추론 서술형(`reasoning:`)이다. 교과서(`tb`)와 강의 확인 문제는
  *   검토 판정이 글자에 묶여 있어(글이 바뀌면 다시 잠긴다) 손대지 않고 수만 찍는다.
@@ -11,19 +12,29 @@
  * · 조사만 바뀌는지 본다: 조사 글자를 지운 글이 앞뒤로 같아야 하고, 한 번 더 고쳐도 그대로여야 한다.
  * · 발문이 바뀌면 `actual_format_digest`(본문 · 정답의 지문)를 다시 쓴다. 형식 판정이 달라지는 행은 멈춘다.
  * · 부가 정보(`problem_metadata`)는 트리거가 지운다 — 유형 · 씨앗은 그대로라 같은 거래에서 되넣고, 채점 기준의 글만 같이 고친다.
+ * · 글이 바뀌면 트리거가 묶음 키(`question_group_key`)와 형식 칸을 비운다 — 풀이만 바뀌어도 그렇다. 쓴 뒤에
+ *   되맞춘다: 키는 **전에 있던 행에만**(옛 지문으로 되짚는다), 지금 글로도 짝이 증명될 때만 같은 값으로 넣는다.
  * · 원장은 DB 보다 먼저 쓴다(덮어쓰지 않는다). 되돌리기는 지금 값이 우리가 쓴 값일 때만.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { fixJosaFaults } from "../../src/lib/elementary/rules";
 import { practiceJosa } from "../../src/lib/examStudy/practiceJosa";
-import { actualFormatDigest } from "../../src/lib/problem/actualFormat";
+import {
+  ACTUAL_FORMAT_VERSION,
+  actualFormatDigest,
+} from "../../src/lib/problem/actualFormat";
 import {
   lockProblemMetadata,
   readProblemMetadata,
   restoreProblemMetadata,
 } from "../../src/lib/problem/metadata/keep";
 import { classifyFormat } from "../../src/lib/problem/provenance";
+import {
+  parseQuestionExternalId,
+  proveQuestionPair,
+  QUESTION_PAIR_SELECT,
+} from "../../src/lib/problem/questionPairProof";
 import { fixWordJosa } from "../../src/lib/problem/wordJosa";
 
 const LEDGERS = "scripts/import/ledgers";
@@ -238,6 +249,103 @@ async function write(changes: Change[]): Promise<void> {
   }
 }
 
+const partnerOf = (externalId: string) =>
+  externalId.includes("|단답형")
+    ? externalId.replace("|단답형", "|객관식")
+    : externalId.replace("|객관식", "|단답형");
+
+/** 글을 쓴 뒤 트리거가 비운 묶음 키와 형식 칸을 되맞춘다. 여러 번 돌려도 같다. */
+async function settle(changes: Change[], apply: boolean): Promise<void> {
+  const count = { 키되돌림: 0, 키있음: 0, 형식채움: 0 };
+  const unproved: string[] = [];
+  for (let i = 0; i < changes.length; i += CHUNK) {
+    const part = changes.slice(i, i + CHUNK);
+    await db.$transaction(
+      async (tx) => {
+        const rows = await tx.problem.findMany({
+          where: {
+            externalId: {
+              in: part.flatMap((c) => [c.externalId, partnerOf(c.externalId)]),
+            },
+          },
+          select: { ...QUESTION_PAIR_SELECT, actualFormat: true },
+        });
+        const byId = new Map(rows.map((row) => [row.externalId, row]));
+        for (const { externalId, before, after } of part) {
+          const row = byId.get(externalId);
+          if (!row || ![before, after].some((t) => t.content === row.content))
+            throw new Error(`원장의 글이 아니다: ${externalId}`);
+          let key = row.questionGroupKey;
+          const hadKey =
+            before.actualFormatDigest !== null &&
+            before.actualFormatDigest !==
+              actualFormatDigest({
+                ...row,
+                content: before.content,
+                questionGroupKey: null,
+              });
+          if (key) count.키있음 += 1;
+          else if (hadKey && parseQuestionExternalId(externalId)) {
+            const partner = byId.get(partnerOf(externalId));
+            const proof = partner && proveQuestionPair([row, partner]);
+            const was =
+              proof?.ok &&
+              before.actualFormatDigest ===
+                actualFormatDigest({
+                  ...row,
+                  content: before.content,
+                  questionGroupKey: proof.key,
+                });
+            if (!proof?.ok || !was) {
+              unproved.push(
+                `${externalId} ${proof && !proof.ok ? proof.reason : "짝 없음 · 옛 키와 다름"}`,
+              );
+            } else {
+              key = proof.key;
+              count.키되돌림 += 1;
+            }
+          }
+          const keyed = key !== row.questionGroupKey;
+          if (!keyed && row.actualFormat !== null) continue;
+          count.형식채움 += 1;
+          if (!apply) continue;
+          const where = {
+            id: row.id,
+            content: row.content,
+            solution: row.solution,
+          };
+          // 키가 바뀌면 트리거가 형식 칸을 또 비운다 — 키 먼저, 형식 나중.
+          if (keyed) {
+            const done = await tx.problem.updateMany({
+              where: { ...where, questionGroupKey: null },
+              data: { questionGroupKey: key },
+            });
+            if (done.count !== 1)
+              throw new Error(`그사이 바뀌었다: ${externalId}`);
+          }
+          const done = await tx.problem.updateMany({
+            where: { ...where, questionGroupKey: key },
+            data: {
+              actualFormat: classifyFormat(row),
+              actualFormatVersion: ACTUAL_FORMAT_VERSION,
+              actualFormatDigest: actualFormatDigest({
+                ...row,
+                questionGroupKey: key,
+              }),
+            },
+          });
+          if (done.count !== 1)
+            throw new Error(`그사이 바뀌었다: ${externalId}`);
+        }
+      },
+      { timeout: 60_000, maxWait: 10_000 },
+    );
+  }
+  console.log(apply ? "되맞춤" : "되맞출 것(세기만)", count);
+  if (unproved.length)
+    console.log("키를 못 되돌린 행", unproved.length, unproved.slice(0, 20));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args[0] === "--revert") {
@@ -246,6 +354,13 @@ async function main() {
     await write(
       ledger.map((c) => ({ ...c, before: c.after, after: c.before })),
     );
+    await settle(ledger, true);
+    return;
+  }
+  if (args[0] === "--settle") {
+    const apply = args.includes("--apply");
+    if (apply) allowWrite();
+    await settle(JSON.parse(readFileSync(args[1]!, "utf8")), apply);
     return;
   }
   const changes = await plan();
@@ -266,6 +381,7 @@ async function main() {
     { flag: "wx" },
   );
   await write(changes);
+  await settle(changes, true);
 }
 
 main()
