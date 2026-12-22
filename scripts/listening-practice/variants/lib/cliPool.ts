@@ -3,10 +3,19 @@
  * 🔴 API 열쇠를 넘기지 않는다(환경은 `subscriptionEnvironment` 가 고른 것만). 한도에 닿으면 멈추고 다른 길로 가지 않는다.
  */
 import { execFile, spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { subscriptionEnvironment } from "../../../../src/lib/dev-ai/cli-process";
+import { BANK_SHARED_DIR } from "./paths";
+
+const JUDGE_BY_CLAUDE = path.join(BANK_SHARED_DIR, "judge-by-claude");
 
 /** 사용 한도 — 다시 하지 않고 멈춘다. */
 export class UsageLimitError extends Error {}
@@ -230,14 +239,16 @@ export class CliPool {
     prompt: string,
     schema: object,
   ): Promise<{ text: string; by: "codex" | "claude" }> {
-    try {
-      return { text: await this.codex(prompt, schema), by: "codex" };
-    } catch (error) {
-      if (!(error instanceof UsageLimitError)) throw error;
-      if (!this.told)
-        console.log(`${error.message}\n  판정을 Claude 로 이어 갑니다.`);
-      this.told = true;
-    }
+    // Codex 사용량이 정한 선에 닿으면 이 파일을 둔다 — 도는 중에도 다음 부름부터 Claude 가 푼다.
+    if (!existsSync(JUDGE_BY_CLAUDE))
+      try {
+        return { text: await this.codex(prompt, schema), by: "codex" };
+      } catch (error) {
+        if (!(error instanceof UsageLimitError)) throw error;
+        if (!this.told)
+          console.log(`${error.message}\n  판정을 Claude 로 이어 갑니다.`);
+        this.told = true;
+      }
     const text = await this.claude(
       "당신은 시험 문항을 검토하는 사람입니다. 글만 읽고 판단하고, 요청받은 꼴의 JSON 하나만 답합니다.",
       `${prompt}\n\n답은 아래 JSON 스키마를 따르는 JSON 하나만(설명 · 울타리 없이):\n${JSON.stringify(schema)}`,
