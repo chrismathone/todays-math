@@ -85,7 +85,7 @@ describe("주 저자 시연 — 기존 학생용·교사용 렌더", () => {
     await capture("student", container);
     cleanup();
   });
-  it("교사용에는 모범답·8점·부분점수·허용 대안·선행 오류 규칙과 체크칸을 조판한다", async () => {
+  it("해설지에는 모범답만 — 채점 기준표는 싣지 않는다 (원장님 2026-12-22)", async () => {
     const { container } = render(
       <AnswerPage
         page={1}
@@ -106,8 +106,12 @@ describe("주 저자 시연 — 기존 학생용·교사용 렌더", () => {
       "선행 오류:",
       "다시 감점하지 않는다",
     ])
-      expect(container.textContent).toContain(text);
-    expect((container.textContent!.match(/□/g) ?? []).length).toBe(3);
+      expect(container.textContent).not.toContain(text);
+    // 데이터에는 그대로 있다 — 지면에서만 뺀다
+    expect(problem.solution).toContain("채점 기준 (총 8점)");
+    expect(
+      container.querySelector("[data-answer-solution]")!.textContent!.length,
+    ).toBeGreaterThan(50);
     expect(paper.errors).toBe(0);
     expect(paper.mathRaw).toBe(0);
     expect(leaksOf(paper)).toEqual([]);
