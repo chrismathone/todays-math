@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "rpmBook": "choose-20261222",
+  "scope": "기출 «고르는 형식» 보강의 등록 명단 — DB 적재 승인이 아니다 · RPM 유형이 아니다",
+  "types": [
+    {
+      "key": "choose-20261222|문자의 사용과 식의 값|M1-002",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "문자의 사용과 식의 값",
+      "rpmType": "M1-002",
+      "rpmTitle": "곱셈 · 나눗셈 기호의 생략이 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|소수와 거듭제곱|M1-006",
+      "grade": "중1",
+      "unitSection": "소수와 거듭제곱",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "소수와 거듭제곱",
+      "rpmType": "M1-006",
+      "rpmTitle": "소수와 합성수에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|일차식의 뜻Ⅰ|M1-007",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅰ",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "일차식의 뜻Ⅰ",
+      "rpmType": "M1-007",
+      "rpmTitle": "다항식의 항 · 계수 · 차수 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|정수와 유리수|M1-009",
+      "grade": "중1",
+      "unitSection": "정수와 유리수",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "정수와 유리수",
+      "rpmType": "M1-009",
+      "rpmTitle": "주어진 유리수의 분류 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|정비례 관계 y=ax의 그래프|M1-011A",
+      "grade": "중1",
+      "unitSection": "정비례 관계 y=ax의 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "정비례 관계 y=ax의 그래프",
+      "rpmType": "M1-011A",
+      "rpmTitle": "정비례 그래프의 성질 고르기"
+    },
+    {
+      "key": "choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B",
+      "grade": "중1",
+      "unitSection": "반비례 관계 y=a/x의 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "반비례 관계 y=a/x의 그래프",
+      "rpmType": "M1-011B",
+      "rpmTitle": "반비례 그래프의 성질 고르기"
+    },
+    {
+      "key": "choose-20261222|유리수의 나눗셈|M1-013",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-013",
+      "rpmTitle": "계산 결과가 가장 크거나 작은 것"
+    },
+    {
+      "key": "choose-20261222|순서쌍과 좌표평면(기본)|M1-015",
+      "grade": "중1",
+      "unitSection": "순서쌍과 좌표평면(기본)",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "순서쌍과 좌표평면(기본)",
+      "rpmType": "M1-015",
+      "rpmTitle": "좌표평면에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|소수와 거듭제곱|M1-016",
+      "grade": "중1",
+      "unitSection": "소수와 거듭제곱",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "소수와 거듭제곱",
+      "rpmType": "M1-016",
+      "rpmTitle": "소수와 합성수의 보기 고르기"
+    },
+    {
+      "key": "choose-20261222|문자의 사용과 식의 값|M1-017",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "문자의 사용과 식의 값",
+      "rpmType": "M1-017",
+      "rpmTitle": "문자를 사용한 식으로 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|순서쌍과 좌표평면(기본)|M1-020",
+      "grade": "중1",
+      "unitSection": "순서쌍과 좌표평면(기본)",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "순서쌍과 좌표평면(기본)",
+      "rpmType": "M1-020",
+      "rpmTitle": "그림에서 점의 좌표 읽기"
+    },
+    {
+      "key": "choose-20261222|문자의 사용과 식의 값|M1-022",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "문자의 사용과 식의 값",
+      "rpmType": "M1-022",
+      "rpmTitle": "기호의 생략이 옳은 것 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|수의 대소관계|M1-025",
+      "grade": "중1",
+      "unitSection": "수의 대소관계",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "수의 대소관계",
+      "rpmType": "M1-025",
+      "rpmTitle": "두 수의 대소 관계가 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|문자의 사용과 식의 값|M1-026",
+      "grade": "중1",
+      "unitSection": "문자의 사용과 식의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "문자의 사용과 식의 값",
+      "rpmType": "M1-026",
+      "rpmTitle": "덧셈 · 뺄셈이 섞인 식의 기호 생략"
+    },
+    {
+      "key": "choose-20261222|등식의 성질|M1-027",
+      "grade": "중1",
+      "unitSection": "등식의 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "등식의 성질",
+      "rpmType": "M1-027",
+      "rpmTitle": "등식의 성질을 잘못 쓴 것"
+    },
+    {
+      "key": "choose-20261222|유리수의 나눗셈|M1-032",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-032",
+      "rpmTitle": "유리수의 혼합 계산이 옳은 것"
+    },
+    {
+      "key": "choose-20261222|소인수분해|M1-036",
+      "grade": "중1",
+      "unitSection": "소인수분해",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "소인수분해",
+      "rpmType": "M1-036",
+      "rpmTitle": "소인수분해가 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|유리수의 나눗셈|M1-037",
+      "grade": "중1",
+      "unitSection": "유리수의 나눗셈",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "유리수의 나눗셈",
+      "rpmType": "M1-037",
+      "rpmTitle": "유리수의 혼합 계산이 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|정비례 관계 y=ax의 그래프|M1-040",
+      "grade": "중1",
+      "unitSection": "정비례 관계 y=ax의 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "정비례 관계 y=ax의 그래프",
+      "rpmType": "M1-040",
+      "rpmTitle": "정비례하는 관계 고르기"
+    },
+    {
+      "key": "choose-20261222|정수와 유리수|M1-041",
+      "grade": "중1",
+      "unitSection": "정수와 유리수",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "정수와 유리수",
+      "rpmType": "M1-041",
+      "rpmTitle": "정수와 유리수에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|정수와 유리수|M1-042",
+      "grade": "중1",
+      "unitSection": "정수와 유리수",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "정수와 유리수",
+      "rpmType": "M1-042",
+      "rpmTitle": "수직선 위의 점이 나타내는 수의 설명"
+    },
+    {
+      "key": "choose-20261222|일차식의 뜻Ⅱ|M1-043",
+      "grade": "중1",
+      "unitSection": "일차식의 뜻Ⅱ",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "일차식의 뜻Ⅱ",
+      "rpmType": "M1-043",
+      "rpmTitle": "일차식의 계산이 옳은 것"
+    },
+    {
+      "key": "choose-20261222|일차방정식의 풀이|M1-045",
+      "grade": "중1",
+      "unitSection": "일차방정식의 풀이",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "일차방정식의 풀이",
+      "rpmType": "M1-045",
+      "rpmTitle": "해가 가장 크거나 작은 일차방정식"
+    },
+    {
+      "key": "choose-20261222|평행사변형이 되는 조건|M2-014",
+      "grade": "중2",
+      "unitSection": "평행사변형이 되는 조건",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "평행사변형이 되는 조건",
+      "rpmType": "M2-014",
+      "rpmTitle": "평행사변형이 되는 조건 고르기"
+    },
+    {
+      "key": "choose-20261222|평행사변형이 되는 조건|M2-016",
+      "grade": "중2",
+      "unitSection": "평행사변형이 되는 조건",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "평행사변형이 되는 조건",
+      "rpmType": "M2-016",
+      "rpmTitle": "평행사변형인 것 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|순환소수의 분수 표현|M2-017",
+      "grade": "중2",
+      "unitSection": "순환소수의 분수 표현",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "순환소수의 분수 표현",
+      "rpmType": "M2-017",
+      "rpmTitle": "순환소수 하나에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|순환소수의 분수 표현|M2-027",
+      "grade": "중2",
+      "unitSection": "순환소수의 분수 표현",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "순환소수의 분수 표현",
+      "rpmType": "M2-027",
+      "rpmTitle": "순환소수를 분수로 옳지 않게 나타낸 것"
+    },
+    {
+      "key": "choose-20261222|지수법칙|M2-035",
+      "grade": "중2",
+      "unitSection": "지수법칙",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "지수법칙",
+      "rpmType": "M2-035",
+      "rpmTitle": "지수법칙을 이용한 계산이 옳은 것"
+    },
+    {
+      "key": "choose-20261222|닮은 도형|M2-038",
+      "grade": "중2",
+      "unitSection": "닮은 도형",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "닮은 도형",
+      "rpmType": "M2-038",
+      "rpmTitle": "닮은 두 사각형에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|삼각형의 외심|M2-047A",
+      "grade": "중2",
+      "unitSection": "삼각형의 외심",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "삼각형의 외심",
+      "rpmType": "M2-047A",
+      "rpmTitle": "외심 그림에서 옳은 것 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|삼각형의 내심|M2-047B",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-047B",
+      "rpmTitle": "내심 그림에서 옳은 것 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|부등식|M2-049",
+      "grade": "중2",
+      "unitSection": "부등식",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "부등식",
+      "rpmType": "M2-049",
+      "rpmTitle": "부등호의 방향이 다른 하나"
+    },
+    {
+      "key": "choose-20261222|일차부등식의 풀이|M2-057",
+      "grade": "중2",
+      "unitSection": "일차부등식의 풀이",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "일차부등식의 풀이",
+      "rpmType": "M2-057",
+      "rpmTitle": "수직선에 나타낸 해를 갖는 일차부등식"
+    },
+    {
+      "key": "choose-20261222|부등식|M2-058",
+      "grade": "중2",
+      "unitSection": "부등식",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "부등식",
+      "rpmType": "M2-058",
+      "rpmTitle": "문장을 부등식으로 나타낸 것 고르기"
+    },
+    {
+      "key": "choose-20261222|삼각형의 내심|M2-062",
+      "grade": "중2",
+      "unitSection": "삼각형의 내심",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "삼각형의 내심",
+      "rpmType": "M2-062",
+      "rpmTitle": "외심과 내심의 성질 고르기"
+    },
+    {
+      "key": "choose-20261222|부등식|M2-066",
+      "grade": "중2",
+      "unitSection": "부등식",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "부등식",
+      "rpmType": "M2-066",
+      "rpmTitle": "수직선에 놓인 세 수와 부등식의 성질"
+    },
+    {
+      "key": "choose-20261222|확률의 뜻과 성질|M2-067",
+      "grade": "중2",
+      "unitSection": "확률의 뜻과 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "확률의 뜻과 성질",
+      "rpmType": "M2-067",
+      "rpmTitle": "확률의 기본 성질 고르기"
+    },
+    {
+      "key": "choose-20261222|피타고라스 정리|M2-070",
+      "grade": "중2",
+      "unitSection": "피타고라스 정리",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "피타고라스 정리",
+      "rpmType": "M2-070",
+      "rpmTitle": "세 변의 길이로 직각삼각형 고르기"
+    },
+    {
+      "key": "choose-20261222|제곱근의 뜻과 성질|M3-003",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-003",
+      "rpmTitle": "제곱근의 뜻에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|이차함수와 그래프|M3-010",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-010",
+      "rpmTitle": "여러 이차함수의 그래프 견주기"
+    },
+    {
+      "key": "choose-20261222|제곱근의 뜻과 성질|M3-023",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-023",
+      "rpmTitle": "문자의 범위가 주어진 제곱근 식 정리"
+    },
+    {
+      "key": "choose-20261222|무리수와 실수|M3-031",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "무리수와 실수",
+      "rpmType": "M3-031",
+      "rpmTitle": "실수와 수직선에 대한 설명 고르기"
+    },
+    {
+      "key": "choose-20261222|삼각비의 값|M3-033",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-033",
+      "rpmTitle": "특수각의 삼각비 계산이 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034",
+      "grade": "중3",
+      "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "이차함수 y=ax^2+bx+c의 그래프",
+      "rpmType": "M3-034",
+      "rpmTitle": "이차함수의 그래프의 설명 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|이차방정식의 풀이|M3-039",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "이차방정식의 풀이",
+      "rpmType": "M3-039",
+      "rpmTitle": "이차방정식인 것 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|무리수와 실수|M3-044",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "무리수와 실수",
+      "rpmType": "M3-044",
+      "rpmTitle": "두 실수의 대소 관계 고르기"
+    },
+    {
+      "key": "choose-20261222|삼각비의 값|M3-045",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-045",
+      "rpmTitle": "삼각비 계산 결과의 크기 비교"
+    },
+    {
+      "key": "choose-20261222|이차함수와 그래프|M3-048",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-048",
+      "rpmTitle": "이차함수인 상황 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|이차방정식의 풀이|M3-049",
+      "grade": "중3",
+      "unitSection": "이차방정식의 풀이",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "이차방정식의 풀이",
+      "rpmType": "M3-049",
+      "rpmTitle": "[ ] 안의 수가 해인 이차방정식"
+    },
+    {
+      "key": "choose-20261222|제곱근의 뜻과 성질|M3-051",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-051",
+      "rpmTitle": "제곱근의 뜻 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|인수분해|M3-062",
+      "grade": "중3",
+      "unitSection": "인수분해",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "인수분해",
+      "rpmType": "M3-062",
+      "rpmTitle": "바르게 인수분해한 식 고르기"
+    },
+    {
+      "key": "choose-20261222|삼각비의 값|M3-064",
+      "grade": "중3",
+      "unitSection": "삼각비의 값",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "삼각비의 값",
+      "rpmType": "M3-064",
+      "rpmTitle": "특수각의 삼각비 계산이 옳은 것"
+    },
+    {
+      "key": "choose-20261222|이차함수와 그래프|M3-066",
+      "grade": "중3",
+      "unitSection": "이차함수와 그래프",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "이차함수와 그래프",
+      "rpmType": "M3-066",
+      "rpmTitle": "이차함수가 아닌 상황 고르기"
+    },
+    {
+      "key": "choose-20261222|근호를 포함한 식의 계산|M3-068",
+      "grade": "중3",
+      "unitSection": "근호를 포함한 식의 계산",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "근호를 포함한 식의 계산",
+      "rpmType": "M3-068",
+      "rpmTitle": "근호 계산이 옳지 않은 것"
+    },
+    {
+      "key": "choose-20261222|제곱근의 뜻과 성질|M3-069",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-069",
+      "rpmTitle": "두 문자의 부호 조건으로 제곱근 식 정리"
+    },
+    {
+      "key": "choose-20261222|무리수와 실수|M3-074",
+      "grade": "중3",
+      "unitSection": "무리수와 실수",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "무리수와 실수",
+      "rpmType": "M3-074",
+      "rpmTitle": "유리수 · 무리수 · 실수의 설명 보기에서 고르기"
+    },
+    {
+      "key": "choose-20261222|제곱근의 뜻과 성질|M3-079",
+      "grade": "중3",
+      "unitSection": "제곱근의 뜻과 성질",
+      "rpmBook": "choose-20261222",
+      "rpmMinor": "제곱근의 뜻과 성질",
+      "rpmType": "M3-079",
+      "rpmTitle": "무리수의 차의 제곱이 든 제곱근 식"
+    }
+  ]
+}

@@ -169,10 +169,20 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
         return approval.types.map((type) => type.key);
       },
     );
+    // 기출 «고르는 형식» 보강 — 등록 명단의 키만 더해진다.
+    const chooseKeys = (
+      JSON.parse(
+        readFileSync(
+          "docs/planning/tracks/reports/middle-choose-20261222/registered-types.json",
+          "utf8",
+        ),
+      ) as { types: { key: string }[] }
+    ).types.map((type) => type.key);
     expect(added).toEqual(
       [
         ...plans[1].targets.flatMap((t: { typeKeys: string[] }) => t.typeKeys),
         ...textbookKeys,
+        ...chooseKeys,
       ].sort(),
     );
     expect(before.templates.length).toBeGreaterThan(1000);

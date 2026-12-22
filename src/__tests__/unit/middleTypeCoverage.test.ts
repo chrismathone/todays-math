@@ -97,6 +97,21 @@ describe("중학 유형 시험 커버리지 — 분모를 지킨다", () => {
       string,
       { types: { minor: string; number: string; title: string }[] }
     >;
+    // 기출 «고르는 형식» 보강 — 등록 명단과 정확히 같아야 한다.
+    const chooseTypes = (
+      JSON.parse(
+        readFileSync(
+          "docs/planning/tracks/reports/middle-choose-20261222/registered-types.json",
+          "utf8",
+        ),
+      ) as { types: Record<string, string>[] }
+    ).types;
+    expect(
+      registeredTypes()
+        .filter((e) => e.rpmBook === "choose-20261222")
+        .map((e) => e.key)
+        .sort(),
+    ).toEqual(chooseTypes.map((t) => t.key).sort());
     const bad: string[] = [];
     expect(authoredKeys.size).toBe(12);
     expect(
@@ -190,6 +205,20 @@ describe("중학 유형 시험 커버리지 — 분모를 지킨다", () => {
           expect(e[key], `${e.key} / ${key}`).toBe(authored![key]);
         expect(e.rpmBook).toBe("manual-20261018");
         expect(catalog[e.rpmBook]).toBeUndefined(); // Never invent RPM provenance for authored tasks.
+        continue;
+      }
+      const chosen = chooseTypes.find((s) => s.key === e.key);
+      if (chosen) {
+        for (const key of [
+          "rpmBook",
+          "rpmMinor",
+          "rpmType",
+          "rpmTitle",
+          "grade",
+          "unitSection",
+        ] as const)
+          expect(e[key], `${e.key} / ${key}`).toBe(chosen[key]);
+        expect(catalog[e.rpmBook]).toBeUndefined();
         continue;
       }
       const book = catalog[e.rpmBook];

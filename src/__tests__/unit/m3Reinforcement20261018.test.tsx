@@ -92,7 +92,10 @@ describe("R2 scope, registration and unchanged existing output", () => {
 
   it("preserves all 299 old m3 types across exactly the baseline's 100 seeds", () => {
     const old = registeredTypes().filter(
-      (e) => e.grade === "중3" && e.rpmBook !== "manual-20261018",
+      (e) =>
+        e.grade === "중3" &&
+        e.rpmBook !== "manual-20261018" &&
+        e.rpmBook !== "choose-20261222", // 뒤에 더한 묶음
     );
     expect(old).toHaveLength(299);
     const h = createHash("sha256");
@@ -118,7 +121,10 @@ describe("R2 scope, registration and unchanged existing output", () => {
     ]) {
       expect(
         registeredTypes().filter(
-          (e) => e.grade === "중3" && e.unitSection === section,
+          (e) =>
+            e.grade === "중3" &&
+            e.unitSection === section &&
+            e.rpmBook !== "choose-20261222",
         ),
       ).toHaveLength(14);
     }
