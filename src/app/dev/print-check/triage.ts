@@ -1460,6 +1460,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     line: "해설 글자 크기가 모두 같고, 긴 풀이가 다음 단으로 줄 잘림 없이 이어진다",
     prep: "시험지 만들기에서 서술형(심화상) 문항이 든 2단 시험지를 정답과 해설까지 뽑는다",
     how: "코드로 끝낸 것: `answerKeyLayout.test.ts` 가 긴 풀이의 문장 나눔 · 배율 1 · 28px 간격을, `nativeDescriptiveAuthorPrint.test.tsx` 가 채점 기준표가 해설지에 없음을 본다. 실제 Chromium 에서 16문항으로 넘침 0 · 줄 잘림 0 을 봤다. 종이에만 남는 것: 단을 넘어 이어지는 풀이가 자연스럽게 읽히는가.",
+    hold: "여섯 줄의 견본에 긴 서술형 해설지가 없다 — 시험지 하나를 따로 뽑아 본다.",
   },
 };
 
