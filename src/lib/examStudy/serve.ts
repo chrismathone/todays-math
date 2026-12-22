@@ -2,6 +2,7 @@ import "server-only";
 import {
   EXAM_STUDY_LIMITS,
   type ExamStudyDraft,
+  type ExamStudyFamily,
   type ExamStudyGenerateRequest,
 } from "@/contracts/examStudy.contract";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
@@ -16,6 +17,8 @@ const MAX_RENDER_BYTES = 2 * 1024 * 1024;
 export async function generate(
   request: Request,
   recipe: ExamStudyGenerateRequest,
+  /** 공개 목록에 없는 고등 등록부를 같은 길로 검수할 때만 준다. */
+  families?: readonly ExamStudyFamily[],
 ) {
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -118,7 +121,10 @@ export async function generate(
     }
   };
   try {
-    return await generateExamStudy(recipe, { prepare });
+    return await generateExamStudy(recipe, {
+      prepare,
+      ...(families && { families }),
+    });
   } finally {
     clearTimeout(timer);
     request.signal.removeEventListener("abort", cancel);

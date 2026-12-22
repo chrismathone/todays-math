@@ -10,6 +10,7 @@ import type {
 import { BLANK_SECTIONS } from "@/lib/concept-blank/sections";
 import { curriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import { conceptsOfStrategy } from "./families/reasoning/concepts";
+import { highTargetOf } from "./families/reasoning/high/targets";
 
 const curriculum = Map.groupBy(BLANK_SECTIONS, ({ grade, title }) =>
   JSON.stringify([grade, title]),
@@ -92,6 +93,7 @@ export function examStudyItemMetadata(
   >(conceptsOfStrategy(family.id).map((id) => [id, { id, role: "target" }]));
   for (const link of authored?.conceptLinks ?? [])
     conceptLinks.set(link.id, link);
+  const standards = highTargetOf(family.id)?.standards;
   return {
     schemaVersion: 1,
     provenance: "engine",
@@ -102,6 +104,7 @@ export function examStudyItemMetadata(
       typeLabel: family.title,
       ...(abilityEvidence && { abilityEvidence }),
       ...(conceptLinks.size && { conceptLinks: [...conceptLinks.values()] }),
+      ...(standards && { achievementStandards: standards }),
       ...(item.difficultyBasis.length && {
         difficultyBasis: item.difficultyBasis,
       }),

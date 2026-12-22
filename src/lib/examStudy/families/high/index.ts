@@ -1,0 +1,27 @@
+/**
+ * 공통수학1 원작(객관식 · 단답형 · 서술형)의 별도 등록부.
+ *
+ * 운영 등록부, 공개 학년, 출제 자격 목록 어디에서도 부르지 않는다. 검수와 로컬 채택 시험만 쓴다.
+ */
+import { p01 } from "./common1/p01";
+import { p02 } from "./common1/p02";
+import { p03 } from "./common1/p03";
+import { p04 } from "./common1/p04";
+import { p05 } from "./common1/p05";
+import { createHighItemFamily, type HighItemFamily } from "./family";
+import type { HighLessonSpecs } from "./spec";
+
+export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
+  p01,
+  p02,
+  p03,
+  p04,
+  p05,
+];
+
+let built: readonly HighItemFamily[] | undefined;
+export function highItemFamilies(): readonly HighItemFamily[] {
+  return (built ??= HIGH_LESSON_SPECS.flatMap(({ lesson, specs }) =>
+    specs.map((s) => createHighItemFamily(lesson, s)),
+  ));
+}
