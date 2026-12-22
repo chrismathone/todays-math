@@ -4,8 +4,12 @@
  * 듣기 문항 하나와 대본 — 왼쪽은 학생이 보는 문항(그림 · 보기 · 정답), 오른쪽은 대본.
  * 말하는 사람은 바뀔 때만 적고, 혼자 말하는 문항에는 적지 않는다(학생 화면의 `showSpeakers` 와 같은 규칙).
  */
-import type { ListeningPracticeImageRef } from "@/contracts/listeningPractice.contract";
+import type {
+  ListeningPracticeChoice,
+  ListeningPracticeImageRef,
+} from "@/contracts/listeningPractice.contract";
 import {
+  isNumberOnly,
   showSpeakers,
   speakerName,
 } from "@/components/learn/english-listening/practice/labels";
@@ -13,6 +17,9 @@ import type { PreviewSet } from "./source";
 import s from "./itemScript.module.css";
 
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
+
+const numberOnly = (choice: ListeningPracticeChoice) =>
+  choice.kind === "text" && isNumberOnly(choice.text);
 
 export function ItemScript({
   item,
@@ -34,6 +41,12 @@ export function ItemScript({
     />
   );
   const named = showSpeakers(item.sentences.map(({ speaker }) => speaker));
+  // 표에서 고르는 문항은 보기 글이 번호뿐이다 — 번호를 두 번 적지 않고 한 줄로 놓는다
+  const layout = item.choices.every(({ kind }) => kind === "image")
+    ? s.pictures
+    : item.choices.every(numberOnly)
+      ? s.numbers
+      : "";
   return (
     <div className={s.item}>
       <section aria-label="문항">
@@ -43,20 +56,16 @@ export function ItemScript({
             {picture(item.stemImage, `${item.number}번 그림`)}
           </div>
         ) : null}
-        <ol
-          className={
-            item.choices.every(({ kind }) => kind === "image")
-              ? `${s.choices} ${s.pictures}`
-              : s.choices
-          }
-        >
+        <ol className={`${s.choices} ${layout}`}>
           {item.choices.map((choice, i) => {
             const right = i + 1 === item.answer;
             return (
               <li key={i} data-answer={right || undefined}>
                 <span className={s.number}>{CIRCLED[i] ?? i + 1}</span>
                 {choice.kind === "text" ? (
-                  <span>{choice.text}</span>
+                  numberOnly(choice) ? null : (
+                    <span>{choice.text}</span>
+                  )
                 ) : (
                   picture(choice.image, `보기 ${i + 1} 그림`)
                 )}

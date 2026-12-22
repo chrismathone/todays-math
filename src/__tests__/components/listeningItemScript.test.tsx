@@ -52,6 +52,16 @@ describe("듣기 문항과 대본", () => {
     ]);
   });
 
+  it("표에서 고르는 문항은 번호를 한 번만 적는다", () => {
+    show({
+      choices: ["①", "②", "③", "④", "⑤"].map((text) => ({
+        kind: "text" as const,
+        text,
+      })),
+    });
+    expect(screen.getByRole("list")).toHaveTextContent(/^①②③④정답⑤$/);
+  });
+
   it("혼자 말하면 말하는 사람을 적지 않는다", () => {
     show({
       sentences: [
