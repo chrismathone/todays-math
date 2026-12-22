@@ -3,6 +3,7 @@
  * 대본을 주지 않고 Codex Astra 에게 들려준다(구독 · 값 0). 길이 · 멈춤으로 걸린 것은 표본에서 잰 수가 곧 사실이라 여기 넣지 않는다.
  *
  *   npx tsx scripts/listening-practice/variants/bank-hear.ts --bundles 1 [--clean 20]
+ *   npx tsx scripts/listening-practice/variants/bank-hear.ts --bundles 1,2,3 --left   # 두 번 뒤에도 남은 조각의 고른 녹음
  *
  * 결과는 `_shared/heard.jsonl` 에 조각마다 한 줄. 이미 들은 조각은 다시 듣지 않는다.
  */
@@ -18,12 +19,18 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { LISTEN_SCHEMA } from "./bank-audio";
-import { voiceLines } from "./lib/bankStore";
+import {
+  HEARD_LOG,
+  heardLines,
+  leftVerdicts,
+  voiceLines,
+  type HeardLine,
+} from "./lib/bankStore";
+import type { ClipCut } from "./lib/clipCuts";
 import { wavBytes } from "./lib/chime";
 import { CliPool } from "./lib/cliPool";
 import { speechCachePath } from "./lib/openai";
 import {
-  BANK_SHARED_DIR,
   argValue,
   clipCacheDir,
   parseBankRef,
@@ -32,37 +39,28 @@ import {
 import { speechRequests, trimmedSamples } from "./synthesize";
 import { werTokens } from "./lib/textMetrics";
 
-const HEARD = path.join(BANK_SHARED_DIR, "heard.jsonl");
-const lines = <T>(file: string): T[] =>
-  existsSync(file)
-    ? readFileSync(file, "utf8")
-        .split("\n")
-        .filter(Boolean)
-        .map((l) => JSON.parse(l) as T)
-    : [];
 const order = (s: string) => createHash("sha256").update(s).digest("hex");
 
-interface Heard {
-  set: string;
-  clip: string;
-  kind: "걸림" | "안 걸림";
-  why: string[];
-  script: string;
-  heard: string;
-  odd: string;
-  same: boolean;
-}
+/** «Ms.»와 «Miss»는 듣는 쪽의 표기 차이다. */
+const words = (text: string) =>
+  werTokens(text)
+    .map((w) => (w === "miss" ? "ms" : w))
+    .join(" ");
 
 async function main() {
   const bundles = (argValue("--bundles") ?? "1").split(",");
-  const seen = new Set(
-    lines<Heard>(HEARD).map((h) => `${h.set}#${h.clip}#${h.kind}`),
-  );
+  const seen = new Set(heardLines().map((h) => `${h.set}#${h.clip}#${h.kind}`));
   // 같은 묶음을 다시 만들었으면 마지막 줄.
   const sets = [
     ...new Map(voiceLines().map((v) => [v.set, v])).values(),
   ].filter((v) => bundles.includes(v.set.split(" ")[1]));
-  type Pick = Omit<Heard, "heard" | "odd" | "same"> & { file: string };
+  // `--left` — 두 번 뒤에도 낱말이 다르게 들린 채인 조각의 «고른 녹음».
+  const left = process.argv.includes("--left");
+  const before = heardLines();
+  type Pick = Omit<HeardLine, "heard" | "odd" | "same"> & {
+    file: string;
+    cut?: ClipCut;
+  };
   const flagged: Pick[] = [];
   const clean: Pick[] = [];
   for (const v of sets) {
@@ -70,6 +68,22 @@ async function main() {
     const ref = parseBankRef(grade, bank);
     for (const r of speechRequests(ref, level as VariantLevel).requests) {
       if (r.clip.narrator) continue;
+      if (left) {
+        const todo = leftVerdicts(v, before).find(
+          (x) => x.clip === r.clip.clipId && x.act === "듣기",
+        );
+        if (todo)
+          flagged.push({
+            set: v.set,
+            clip: r.clip.clipId,
+            kind: "남음",
+            why: todo.left,
+            script: r.clip.text,
+            file: speechCachePath(r.request, clipCacheDir(ref), r.take),
+            cut: r.cut,
+          });
+        continue;
+      }
       // 다시 재면 기록에 앞의 걸림이 안 남는다 — 고친 조각은 표본에서 뺀다.
       const fixed = r.take > 0 || !!r.cut;
       const row = v.flagged.find((f) => f.clip === r.clip.clipId);
@@ -94,7 +108,9 @@ async function main() {
       .slice(0, Number(argValue("--clean") ?? 20)),
   ]
     .filter(
-      (p) => existsSync(p.file) && !seen.has(`${p.set}#${p.clip}#${p.kind}`),
+      (p) =>
+        existsSync(p.file) &&
+        (left || !seen.has(`${p.set}#${p.clip}#${p.kind}`)),
     )
     .sort((a, b) => (order(a.file) < order(b.file) ? -1 : 1));
   const pool = new CliPool(1);
@@ -106,7 +122,11 @@ async function main() {
       batch.forEach((p, n) =>
         writeFileSync(
           path.join(dir, name(n)),
-          wavBytes(trimmedSamples(readFileSync(p.file))),
+          wavBytes(
+            trimmedSamples(readFileSync(p.file)).slice(
+              ...(p.cut ?? [0, undefined]),
+            ),
+          ),
         ),
       );
       const answer = JSON.parse(
@@ -130,7 +150,7 @@ async function main() {
       batch.forEach((p, n) => {
         const got = answer.files.find((f) => f.file.includes(name(n)));
         if (!got) return console.log(`${p.set} ${p.clip}: 답 없음`);
-        const heard: Heard = {
+        const heard: HeardLine = {
           set: p.set,
           clip: p.clip,
           kind: p.kind,
@@ -138,11 +158,10 @@ async function main() {
           script: p.script,
           heard: got.english,
           odd: got.oddSounds,
-          same:
-            werTokens(p.script).join(" ") === werTokens(got.english).join(" "),
+          same: words(p.script) === words(got.english),
         };
-        appendFileSync(HEARD, `${JSON.stringify(heard)}\n`);
-        if (p.kind === "걸림" || !heard.same || heard.odd)
+        appendFileSync(HEARD_LOG, `${JSON.stringify(heard)}\n`);
+        if (p.kind !== "안 걸림" || !heard.same || heard.odd)
           console.log(
             `[${p.kind}] ${p.set} ${p.clip} · ${heard.same ? "같음" : "다름"}${heard.odd ? ` · ${heard.odd}` : ""}\n  대본: ${p.script}\n  들음: ${got.english}${p.why.length ? `\n  검사: ${p.why.join(" / ")}` : ""}`,
           );

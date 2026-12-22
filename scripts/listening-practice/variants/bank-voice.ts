@@ -35,6 +35,8 @@ import {
   voiceLines,
   writeJson,
   type VoiceLine,
+  heardLines,
+  leftVerdicts,
 } from "./lib/bankStore";
 import { cutCandidates, type ClipCut } from "./lib/clipCuts";
 import { dictationBlocks, slurredWords } from "./lib/dictation";
@@ -48,6 +50,7 @@ import {
   BANK_BUNDLES,
   BANK_SHARED_DIR,
   LEVELS,
+  GRADES,
   argValue,
   clipCacheDir,
   hasYes,
@@ -301,7 +304,13 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
     // 한 조각에 두 번까지 — 앞서 만든 묶음을 다시 잴 때도 그때의 회차부터 센다.
     const wanted = requests.filter(
       (r) =>
-        why.has(r.clip.clipId) && (r.clip.narrator || r.take < MAX_RETAKES),
+        why.has(r.clip.clipId) &&
+        (r.clip.narrator ||
+          // 낱말 하나만 다르게 들린 것은 한 번까지만.
+          r.take <
+            (why.get(r.clip.clipId)!.some((w) => HARD.test(w))
+              ? MAX_RETAKES
+              : 1)),
     );
     if (!wanted.length || round === MAX_RETAKES) break;
     changed = true;
@@ -323,6 +332,40 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
   };
 }
 
+/** 이만큼을 넘을 것 같으면 음성만 멈춘다(상한 $65 — 2026-12-22 리드). */
+const STOP_USD = 64;
+
+/** 지금까지 든 값 + 남은 묶음 × 같은 학년 · 난이도의 평균. 학년과 난이도마다 글 길이가 두 배까지 달라 따로 평균한다. */
+export function projectUsd(spent: number, lines: VoiceLine[]) {
+  const last = [...new Map(lines.map((l) => [l.set, l])).values()];
+  const known = last.reduce((n, l) => n + l.usd, 0);
+  // 다시 녹음 · 안내 목소리처럼 묶음 값에 안 잡히는 몫.
+  const extra = known ? spent / known : 1;
+  let left = 0;
+  let count = 0;
+  for (const grade of GRADES)
+    for (const level of LEVELS) {
+      const own = last.filter(
+        (l) => l.set.startsWith(`${grade} `) && l.set.endsWith(` ${level}`),
+      );
+      const list = own.length ? own : last;
+      const mean = list.reduce((n, l) => n + l.usd, 0) / (list.length || 1);
+      const rest = BANK_BUNDLES.length - own.length;
+      left += rest * mean * extra;
+      count += rest;
+    }
+  return { left: count, total: spent + left };
+}
+function projectionGate() {
+  const spent = allBankCosts();
+  const { left, total } = projectUsd(spent, voiceLines());
+  console.log(
+    `예상: 든 값 $${spent.toFixed(2)} · 남은 묶음 ${left} · 전체 $${total.toFixed(2)}`,
+  );
+  if (total > STOP_USD)
+    throw new Error(`예상 값이 $${STOP_USD} 를 넘어 음성을 멈춥니다.`);
+}
+
 async function main() {
   const yes = hasYes();
   const wanted = (argValue("--levels") ?? LEVELS.join(",")).split(",");
@@ -340,9 +383,13 @@ async function main() {
       )
       .map((l) => [l.set, `${l.source} ${l.audio}`] as const),
   );
+  const lastLine = new Map(voiceLines().map((l) => [l.set, l] as const));
   const deduped = dedupedCheck();
   // 글은 그대로인데 소리만 바뀌는 일이 있어 음원의 지문도 같이 적는다.
-  const markReady = (ref: BankRef, level: VariantLevel, source: string) => {
+  const markReady = (ref: BankRef, level: VariantLevel, line: VoiceLine) => {
+    const { source } = line;
+    // 남은 흠을 고치거나 들어서 풀기 전에는 «끝»이 아니다.
+    if (leftVerdicts(line, heardLines()).length) return;
     const set = `${ref.grade}/${ref.bank}/${level}`;
     const audio = createHash("sha256")
       .update(readFileSync(path.join(levelDir(ref, level), "audio.mp3")))
@@ -395,16 +442,19 @@ async function main() {
         const file = path.join(levelDir(ref, level), "source.json");
         writeJson(file, assembleSource(items));
         if (done.get(label) === sourceFileSha256(file)) {
-          markReady(ref, level, sourceFileSha256(file));
+          markReady(ref, level, lastLine.get(label)!);
           continue;
         }
         jobs.push({ ref, level, label });
       }
+  let made = 0;
+  if (jobs.length) projectionGate();
   // 첫 묶음은 혼자 — 모두가 같이 쓰는 안내 목소리를 두 번 사지 않게.
   const run = async ({ ref, level, label }: (typeof jobs)[number]) => {
     const line = await voiceSet(ref, level);
     appendFileSync(VOICE_LOG, `${JSON.stringify(line)}\n`);
-    markReady(ref, level, line.source);
+    markReady(ref, level, line);
+    if (++made % 10 === 0) projectionGate();
     console.log(
       `[${label}] $${line.usd.toFixed(3)} · ${line.seconds}초 · 조각 ${line.clips} · 걸린 것 ${line.flagged.length} · 잘라 살린 것 ${line.flagged.filter((f) => f.cut).length} · 두 번 뒤에도 남은 것 ${line.flagged.filter((f) => f.left.length).length}`,
     );

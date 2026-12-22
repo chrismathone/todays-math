@@ -87,6 +87,8 @@ import { speechPcm } from "../../../scripts/listening-practice/variants/lib/open
 
 import { slurredWords } from "../../../scripts/listening-practice/variants/lib/dictation";
 import { cutCandidates } from "../../../scripts/listening-practice/variants/lib/clipCuts";
+import { leftVerdicts } from "../../../scripts/listening-practice/variants/lib/bankStore";
+import { projectUsd } from "../../../scripts/listening-practice/variants/bank-voice";
 import { explanationIssue } from "../../../scripts/listening-practice/variants/lib/bankItem";
 import {
   askedPhrase,
@@ -441,6 +443,47 @@ describe("문항 검사", () => {
     expect(
       slurredWords("Hi, Minjun. We'll go.", "Hi men June will go"),
     ).toEqual([]);
+  });
+  it("두 번 뒤에도 남은 조각 — 길이는 바꾸고, 낱말은 듣고 나서", () => {
+    const line = {
+      at: "",
+      set: "중2 1 low",
+      source: "",
+      seconds: 1,
+      usd: 1,
+      clips: 3,
+      flagged: [
+        { clip: "q1-l0", why: [], retakes: 2, left: ["너무 김 ×0.30"] },
+        { clip: "q2-l0", why: [], retakes: 2, left: ["다름: 가"] },
+        { clip: "q3-l0", why: [], retakes: 1, left: ["낱말: «write»"] },
+      ],
+    };
+    const acts = (same?: boolean) =>
+      leftVerdicts(
+        line,
+        same === undefined
+          ? []
+          : [
+              {
+                set: "중2 1 low",
+                clip: "q2-l0",
+                kind: "남음",
+                why: ["다름: 가"],
+                script: "",
+                heard: "",
+                odd: "",
+                same,
+              },
+            ],
+      ).map((v) => `${v.clip} ${v.act}`);
+    expect(acts()).toEqual(["q1-l0 바꿈", "q2-l0 듣기"]);
+    expect(acts(true)).toEqual(["q1-l0 바꿈"]);
+    expect(acts(false)).toEqual(["q1-l0 바꿈", "q2-l0 바꿈"]);
+    // 묶음 하나에 $1 · 다시 녹음 몫 10% → 270묶음.
+    expect(projectUsd(1.1, [line])).toEqual({
+      left: 269,
+      total: expect.closeTo(297, 5),
+    });
   });
   it("되풀이한 말은 쉼의 앞 · 뒤를 후보로 자른다", () => {
     const say = (n: number) => new Array<number>(n).fill(5000);

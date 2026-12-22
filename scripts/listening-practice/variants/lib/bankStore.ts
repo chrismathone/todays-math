@@ -104,6 +104,8 @@ export interface BankRecord {
   replaced: number;
   rounds: SolveRound[];
   promptVersion: string;
+  /** 소리 때문에 말을 바꾼 줄 — «조각@그때 음성 기록의 시각». */
+  relined?: string[];
 }
 const itemsDir = (grade: GradeKo) => path.join(BANK_SHARED_DIR, "items", grade);
 export const recordFile = (slot: BankSlot) =>
@@ -268,3 +270,52 @@ export const voiceLines = (): VoiceLine[] =>
         .filter(Boolean)
         .map((l) => JSON.parse(l) as VoiceLine)
     : [];
+
+/** Astra 가 들은 조각 — `bank-hear.ts` 가 쌓는다. */
+export const HEARD_LOG = path.join(BANK_SHARED_DIR, "heard.jsonl");
+export interface HeardLine {
+  set: string;
+  clip: string;
+  /** 걸림 — 처음 녹음 · 남음 — 두 번 뒤에 고른 녹음. */
+  kind: "걸림" | "안 걸림" | "남음";
+  why: string[];
+  script: string;
+  heard: string;
+  odd: string;
+  same: boolean;
+}
+export const heardLines = (): HeardLine[] =>
+  existsSync(HEARD_LOG)
+    ? readFileSync(HEARD_LOG, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => JSON.parse(l) as HeardLine)
+    : [];
+
+export const HARD_SOUND = /^(?:멈춤|너무)/;
+export const HARD_WORDS = /^(?:더함|빠짐|다름)/;
+export interface LeftVerdict {
+  clip: string;
+  left: string[];
+  act: "바꿈" | "듣기";
+}
+/**
+ * 두 번 뒤에도 남은 조각의 처분 — 길이 · 멈춤이면 그 줄을 다른 말로 바꾼다(`bank-reline.ts`). 낱말이 다르게 들린 것은
+ * Astra 가 들어 대본과 같으면 그대로 두고, 다르면 바꾼다. 아직 안 들었으면 "듣기".
+ */
+export function leftVerdicts(
+  line: VoiceLine,
+  heard: HeardLine[],
+): LeftVerdict[] {
+  return line.flagged.flatMap(({ clip, left }): LeftVerdict[] => {
+    if (left.some((w) => HARD_SOUND.test(w)))
+      return [{ clip, left, act: "바꿈" }];
+    if (!left.some((w) => HARD_WORDS.test(w))) return [];
+    const last = heard
+      .filter((h) => h.kind === "남음" && h.set === line.set && h.clip === clip)
+      .filter((h) => h.why.join() === left.join())
+      .at(-1);
+    if (!last) return [{ clip, left, act: "듣기" }];
+    return last.same ? [] : [{ clip, left, act: "바꿈" }];
+  });
+}
