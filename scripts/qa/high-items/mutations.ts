@@ -28,8 +28,9 @@ export function changed(slot: string): string[] {
   );
   return [...numbers, ...signs];
 }
-/** idle: 답에 닿지 않는 조건이라고 저작이 밝힌 유형에서, 바꾸어도 답과 중간값이 같은 것 */
+/** idle: 답에 닿지 않는 수라고 저작이 밝힌 자리에서, 바꾸어도 답과 중간값이 같은 것 */
 export const tally = { tried: 0, rejected: 0, idle: 0 };
+export const idleBy = new Map<string, number>();
 export function mutations(
   f: HighItemFamily,
   items: readonly ExamStudyDraft[],
@@ -73,8 +74,10 @@ export function mutations(
           kept = false;
         }
         if (!kept) tally.rejected++;
-        else if (s.idle) tally.idle++;
-        else out.push(`변조를 통과시킴: ${slot} → ${next} | ${item.content}`);
+        else if (s.idle?.slots.includes(i)) {
+          tally.idle++;
+          idleBy.set(f.id, (idleBy.get(f.id) ?? 0) + 1);
+        } else out.push(`변조를 통과시킴: ${slot} → ${next} | ${item.content}`);
       }
     });
     if (s.format !== "서술형") {

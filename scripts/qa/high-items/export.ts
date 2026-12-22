@@ -17,9 +17,10 @@ import {
   HIGH_CONCEPTS,
   highLesson,
 } from "@/lib/examStudy/families/reasoning/high/curriculum";
-import { normalizeTaskText, stableStringify } from "@/lib/examStudy/identity";
+import { stableStringify } from "@/lib/examStudy/identity";
 import { generateHighProblem, registeredHighTypes } from "@/lib/high/generate";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { skeleton, textKey } from "./shape";
 
 const [out, ...heads] = process.argv.slice(2);
 if (!out) throw Error("나갈 폴더를 주세요.");
@@ -40,20 +41,6 @@ const name = (id: string) => {
   if (!term) throw Error(`없는 개념 ${id}`);
   return { id, term };
 };
-const stemOf = (content: string) => {
-  const { question, choices } = parseProblemContent(content);
-  return choices.length ? question : content;
-};
-/** 수와 부호를 지운 발문. 같은 뼈대는 수만 바꾼 문항이다. */
-const skeleton = (content: string) =>
-  normalizeTaskText(stemOf(content))
-    .replace(/\\dfrac\{(-?\d+)\}\{(\d+)\}/g, "#")
-    .replace(/\d+/g, "#")
-    .replace(/[+-]/g, "±")
-    .replace(/#(?=[a-zA-Z(\\])/g, "")
-    // 조사는 수의 읽기에 따라 바뀐다.
-    .replace(/\$(?:으로|로|이라|라|과|와|을|를|은|는|이|가)(?= |,|의)/g, "$~");
-
 const families = highItemFamilies().filter(
   (f) => !heads.length || heads.some((h) => f.high.lesson.startsWith(h)),
 );
@@ -188,7 +175,7 @@ const summary = {
 const byText = new Map<string, string[]>();
 const bySkeleton = new Map<string, Set<string>>();
 for (const i of items) {
-  const text = normalizeTaskText(stemOf(i.content));
+  const text = textKey(i.content);
   byText.set(text, [...(byText.get(text) ?? []), `${i.family}#${i.variant}`]);
   const k = skeleton(i.content);
   bySkeleton.set(k, (bySkeleton.get(k) ?? new Set()).add(i.family));
@@ -209,7 +196,7 @@ for (const f of HIGH_REASONING_STUDY_FAMILIES)
 const priorText = new Map<string, Set<string>>();
 const priorSkeleton = new Map<string, Set<string>>();
 for (const p of prior) {
-  const text = normalizeTaskText(stemOf(p.content));
+  const text = textKey(p.content);
   priorText.set(text, (priorText.get(text) ?? new Set()).add(p.source));
   const k = skeleton(p.content);
   priorSkeleton.set(k, (priorSkeleton.get(k) ?? new Set()).add(p.source));

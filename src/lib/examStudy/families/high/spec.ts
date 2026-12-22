@@ -55,8 +55,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   pre: readonly string[];
   /** 차시의 기준 말고 풀이에 더 쓰는 성취기준 */
   standards?: readonly string[];
-  /** 발문에 있으나 답에 닿지 않는 조건과 그것을 준 까닭. 변조 시험이 이 유형에만 허용한다. */
-  idle?: string;
+  /** 바꾸어도 답이 그대로인 수가 든 발문의 자리와 그 까닭. 변조 시험이 이 자리에만 허용한다. */
+  idle?: { slots: readonly number[]; why: string };
   prompt: string | readonly string[];
   /** 문항마다의 조건값 */
   args: readonly A[];

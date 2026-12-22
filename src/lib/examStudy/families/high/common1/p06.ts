@@ -1130,49 +1130,62 @@ export const p06: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "scaled-division-twice",
+      key: "swap-the-two-divisors",
       format: "단답형",
       difficulty: "심화중",
-      title: "일차항의 계수가 1이 아닌 식으로 두 번 나누기",
+      title: "나누는 순서를 바꾼 두 나눗셈의 나머지",
       ability: "reasoning",
-      plan: "첫째 몫을 바르게 고친 뒤 그 계수로 다시 조립제법을 한다.",
-      why: "고치지 않은 몫을 이어 쓰면 나머지가 달라짐을 알고 단계마다 식을 맞추어야 한다.",
+      plan: "두 나눗셈을 한 등식으로 모은 뒤 남은 일차식을 다른 나누는 식으로 다시 묶는다.",
+      why: "나누어지는 식을 알 수 없으므로 두 나머지가 이루는 일차식만으로 순서를 바꾼 몫과 나머지를 정해야 한다.",
       concepts: [3, 4],
-      pre: [COMMON, "m2-01-07-c6"],
+      pre: [EXPAND, "m2-01-07-c6"],
       prompt:
-        "$@$를 $@$로 나누었을 때의 몫을 $Q(x)$라 하자. $Q(x)$를 $@$로 나누었을 때의 나머지를 구하시오.",
+        "다항식 $f(x)$를 $@$로 나누었을 때의 나머지는 $@$이고, 그 몫을 $@$로 나누었을 때의 나머지는 $@$이다. 순서를 바꾸어 $f(x)$를 $@$로 먼저 나누었을 때의 몫을 $Q(x)$, 나머지를 $R$라 하자. $Q(x)$를 $@$로 나누었을 때의 나머지와 $R$의 합을 구하시오.",
       args: [
-        [2, 1, 1, 3, -2, 5],
-        [3, 1, 1, -2, 4, 1],
-        [2, -1, 1, -1, 5, 3],
-        [2, 3, 1, 2, -3, 4],
-        [3, -2, 1, 1, 2, -6],
+        [2, 1, 5, 1, -1, 3],
+        [3, -2, 4, 1, 2, -1],
+        [1, 3, -2, 2, 1, 4],
+        [2, 3, 1, 3, -1, 3],
+        [4, 1, 7, 2, -3, -3],
       ],
-      make(a, b, u, v, c, d) {
-        const D = X.times(a).minus(b);
-        const q = D.pow(2).times(u).plus(D.times(v)).plus(c);
-        const f = D.times(q).plus(d);
-        const cs = [3, 2, 1, 0].map((e) => f.at("x", e).n);
-        const qs = [2, 1, 0].map((e) => q.at("x", e).n);
-        const one = [...qs.map((w) => a * w), d];
-        const T = D.times(u).plus(v);
-        const two = [a * T.at("x", 1).n, a * T.at("x", 0).n, c];
-        const H = X.minus(P.num(frac(b, a))).tex;
+      make(a, b, r, c, d, s) {
+        const [A, B] = [X.times(a).minus(b), X.times(c).minus(d)];
+        const rest = A.times(s).plus(r);
+        const m = (s * a) / c;
+        const R = rest.minus(B.times(m)).at("x", 0).n;
+        // 괄호 앞에 쓰는 계수. 1은 쓰지 않는다.
+        const by = (k: number) => (k === 1 ? "" : k === -1 ? "-" : `${k}`);
         return {
-          branch: b > 0 ? "왼쪽의 분수가 양수" : "왼쪽의 분수가 음수",
-          slots: [f.tex, D.tex, D.tex],
-          answer: `$${c}$`,
+          branch:
+            c === 1
+              ? "먼저 나누게 되는 식의 일차항의 계수가 1"
+              : "먼저 나누게 되는 식의 일차항의 계수가 1이 아님",
+          slots: [A.tex, r, B.tex, s, B.tex, A.tex],
+          answer: `$${m + R}$`,
           steps: [
-            `$${D.tex}=${a}\\left(${H}\\right)$이다. ${run(cs, half(b, a), one)}`,
-            `$${H}$로 나눈 몫은 $${Q(one).tex}$이고, $${D.tex}$로 나눈 몫은 이것을 $${a}$로 나눈 것이므로 $Q(x)=${q.tex}$이다. 이때 $${f.tex}=(${D.tex})(${q.tex})${sgn(d)}$이다.`,
-            `$Q(x)$의 계수로 다시 하여 ${run(qs, half(b, a), two)} 나누는 식을 $${a}$배 하여도 나머지는 바뀌지 않으므로 구하는 나머지는 $${c}$이다.`,
+            `$f(x)$를 $${A.tex}$로 나눈 몫을 다시 $${B.tex}$로 나눈 몫을 $T(x)$라 하면 첫째 몫은 $(${B.tex})T(x)${sgn(s)}$이다. 따라서 $f(x)=(${A.tex})(${B.tex})T(x)${s > 0 ? "+" : ""}${by(s)}(${A.tex})${sgn(r)}$이고, 뒤의 두 항을 정리하면 $${rest.tex}$이다.`,
+            `이 일차식을 $${B.tex}$로 묶으면 $${rest.tex}=${by(m)}(${B.tex})${sgn(R)}$이므로 $f(x)=(${B.tex})\\{(${A.tex})T(x)${sgn(m)}\\}${sgn(R)}$이다.`,
+            `그러므로 $${B.tex}$로 먼저 나눈 나머지는 $R=${R}$이고 몫은 $Q(x)=(${A.tex})T(x)${sgn(m)}$이다. $Q(x)$를 $${A.tex}$로 나눈 나머지는 $${m}$이므로 구하는 합은 $${m}${sgn(R)}=${m + R}$이다.`,
           ],
         };
       },
-      check([A, B, D]) {
-        need(same(E(B), E(D)));
-        const [q, d] = divide(E(A), E(B));
-        return res(divide(q, E(D))[1], eq("Q(x)", q), d, E(A));
+      check([A, r, B, s, D, G]) {
+        need(same(E(B), E(D)) && same(E(A), E(G)));
+        // f(x)는 하나로 정해지지 않는다. 조건에 맞는 세 식을 실제로 나누어 두 나머지가 같은지 본다.
+        const seen = [poly([1]), poly([1, 4]), poly([1, -2, 5])].map((T) => {
+          const f = plus(times(E(A), plus(times(E(B), T), E(s))), E(r));
+          const [q, R] = divide(f, E(B));
+          return [int(divide(q, E(A))[1]), int(R)];
+        });
+        const [m, R] = seen[0];
+        need(seen.every((v) => v[0] === m && v[1] === R));
+        return res(
+          m + R,
+          plus(times(E(A), E(s)), E(r)),
+          eq("Q(x)", E(`(${A})T(x)+(${m})`)),
+          eq("R", R),
+          m,
+        );
       },
     }),
     spec({
