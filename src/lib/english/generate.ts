@@ -201,6 +201,12 @@ export interface GenerateEnglishOptions {
 }
 
 /**
+ * 개발 서버도 운영과 같은 API 길로 만든다 — `ENGLISH_DEV_AI=api` 를 켠 개발 서버만(원장님 2026-12-22 «개발서버용 키 따로»).
+ * 구독 CLI 다리는 loopback 만 받아 IP 로 연 개발 서버(0.0.0.0)에서는 늘 403 이었다. 켜지 않으면 전처럼 구독 CLI 만 쓴다.
+ */
+export const englishDevApi = () => process.env.ENGLISH_DEV_AI === "api";
+
+/**
  * 생성 요청(계약을 지난 값) + 시험의 학년 → 초안. 출력 한도는 전송마다 정한다 — Claude 는
  * `ENGLISH_CLAUDE_MAX_OUTPUT_TOKENS`, 되돌린 길은 `openai.ts` 의 값(생각 · 추론이 예산을 같이 쓴다).
  */
@@ -210,8 +216,8 @@ export async function generateEnglishDraft(
   { now = Date.now, transport }: GenerateEnglishOptions = {},
 ): Promise<EnglishDraft> {
   const started = now();
-  // 개발 라우트가 전송 주입을 빠뜨려도 과금 API로 내려가지 않는다.
-  if (process.env.NODE_ENV === "development" && !transport)
+  // 개발 라우트가 전송 주입을 빠뜨려도 과금 API로 내려가지 않는다(스위치를 켠 개발 서버만 뺀다).
+  if (process.env.NODE_ENV === "development" && !transport && !englishDevApi())
     throw new AiConfigError("개발용 구독 AI 연결이 설정되지 않았습니다.");
   const call: EnglishGenerationTransport =
     transport ?? ENGLISH_TRANSPORTS[resolveEnglishVendor()];
