@@ -103,7 +103,7 @@ it("선수 개념은 중등 은행이나 고등 조회처에 실제로 있고 �
   );
 });
 
-it("고등은 공개 학년 · 운영 등록부 · 요청 계약 · 출제 자격 어디에도 들어가지 않는다", () => {
+it("고등 추론은 공개 학년 · 운영 등록부 · 요청 계약 · 출제 자격 어디에도 들어가지 않는다", () => {
   validateStudyFamilies(HIGH_REASONING_STUDY_FAMILIES);
   expect(SUPPORTED_GRADES as readonly string[]).not.toContain("공통수학1");
   expect(
@@ -121,7 +121,12 @@ it("고등은 공개 학년 · 운영 등록부 · 요청 계약 · 출제 자�
   expect(
     REASONING_STUDY_FAMILIES.some((f) => /^(?:h1-|reasoning-h1-)/.test(f.id)),
   ).toBe(false);
-  expect(LIVE_HIGH_ENGINE_ENTRIES).toEqual([]);
+  // 운영 목록에는 회복 명부의 계산 문항만 있다. 추론 등록부의 유형은 하나도 없다.
+  expect(
+    LIVE_HIGH_ENGINE_ENTRIES.filter(
+      (e) => !/^high:high-gap-(?:20261222|r2-20261223)\|/.test(e.familyKey),
+    ),
+  ).toEqual([]);
   expect(JSON.stringify(engineProblemWhere)).not.toContain("reasoning-h");
   for (const family of HIGH_REASONING_STUDY_FAMILIES)
     expect(family).toMatchObject({

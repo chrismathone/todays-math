@@ -24,6 +24,7 @@ const columns: Record<string, [string, string?]> = {
   pool: ["pool", "problem_pool"],
   reviewStatus: ["review_status", "review_status"],
   questionType: ["question_type"],
+  actualFormat: ["actual_format"],
   problemType: ["problem_type"],
   answer: ["answer"],
   content: ["content"],

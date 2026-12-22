@@ -7,6 +7,7 @@ import {
 } from "@/contracts/choiceStockAdoption.contract";
 import type { Difficulty } from "@/contracts/difficulty";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
+import highEngineEntries from "./highEngineEntries.json";
 import {
   ENGINE_FAMILY_PREFIXES,
   engineProblemWhere as legacyEngineProblemWhere,
@@ -62,8 +63,52 @@ export type HighEngineEntry = {
   difficulty: Difficulty;
   questionType: "객관식" | "단답형" | "서술형";
 };
-/** 운영에서 인정하는 고등 행. 원장님 검수와 공개 결정 전에는 비워 둔다. */
-export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = [];
+/**
+ * 운영에서 인정하는 고등 행 — 공통수학1 회복 명부의 849행뿐이다. 다른 고등 과목과 명부 밖의 옛 행은 없다.
+ * 손으로 고치지 않는다: `scripts/qa/high-gap-audit/adoption/live-entries.ts --write` 가 명부에서 만든다.
+ * 행의 실제 형식(`actual_format`)과 엔진 근거 메타데이터까지 맞아야 한다. 본문을 고치면 DB 트리거가 둘을 지워 자격을 잃는다.
+ * 출처만 인정한다. 검수 대기 · 잠긴 행은 여기 있어도 출제 자격(`problemEligibleWhere`)에서 빠진다.
+ */
+export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = (
+  highEngineEntries.groups as readonly HighEngineGroup[]
+).flatMap(({ externalIds, ...rest }) =>
+  externalIds.map((externalId) => ({ externalId, ...rest })),
+);
+
+type HighEngineGroup = Omit<HighEngineEntry, "externalId"> & {
+  externalIds: readonly string[];
+};
+/**
+ * 네 칸이 같은 행을 한 조건으로 묶는다. 행마다 다섯 칸을 견주는 것과 뜻이 같고, 인자 수가 행 수의
+ * 다섯 배에서 «행 수 + 묶음 × 4»로 준다.
+ */
+function groupHigh(high: readonly HighEngineEntry[]): HighEngineGroup[] {
+  const groups = new Map<
+    string,
+    Omit<HighEngineEntry, "externalId"> & { externalIds: string[] }
+  >();
+  for (const { externalId, ...rest } of high) {
+    const { familyKey, unitId, difficulty, questionType } = rest;
+    const key = JSON.stringify([familyKey, unitId, difficulty, questionType]);
+    const group = groups.get(key);
+    if (group) group.externalIds.push(externalId);
+    else
+      groups.set(key, {
+        familyKey,
+        unitId,
+        difficulty,
+        questionType,
+        externalIds: [externalId],
+      });
+  }
+  return [...groups.values()];
+}
+
+const HIGH_ACTUAL_FORMATS = {
+  객관식: "multiple_choice",
+  단답형: "short_answer",
+  서술형: "descriptive",
+} as const;
 
 /** Adoption stores the replayed recipe's unique external ID and engine evidence.
  * Content edits invalidate that evidence. Approval and issue eligibility are
@@ -106,21 +151,11 @@ const whereWith = (high: readonly HighEngineEntry[]) =>
               sourceFile: null,
               examId: null,
               metadata: { provenance: "engine" },
-              OR: high.map(
-                ({
-                  externalId,
-                  familyKey,
-                  unitId,
-                  difficulty,
-                  questionType,
-                }) => ({
-                  externalId,
-                  familyKey,
-                  unitId,
-                  difficulty,
-                  questionType,
-                }),
-              ),
+              OR: groupHigh(high).map(({ externalIds, ...rest }) => ({
+                ...rest,
+                actualFormat: HIGH_ACTUAL_FORMATS[rest.questionType],
+                externalId: { in: [...externalIds] },
+              })),
             },
           ]
         : []),
@@ -191,11 +226,12 @@ const highSql = (high: readonly HighEngineEntry[]) =>
         WHERE high_meta."problem_id" = p."id" AND high_meta."provenance" = 'engine'
       )
       AND ${anyOf(
-        high.map(
-          ({ externalId, familyKey, unitId, difficulty, questionType }) =>
-            `(p."external_id" = ${literal(externalId)} AND p."family_key" = ${literal(familyKey)}
-          AND p."question_type" = ${literal(questionType)}
-          AND p."unit_id" = ${literal(unitId)}::uuid AND p."difficulty" = ${literal(difficulty)})`,
+        groupHigh(high).map(
+          ({ externalIds, familyKey, unitId, difficulty, questionType }) =>
+            `(p."family_key" = ${literal(familyKey)} AND p."unit_id" = ${literal(unitId)}::uuid
+          AND p."question_type" = ${literal(questionType)} AND p."difficulty" = ${literal(difficulty)}
+          AND p."actual_format" = ${literal(HIGH_ACTUAL_FORMATS[questionType])}
+          AND ${inList(`p."external_id"`, externalIds)})`,
         ),
       )}
     )`

@@ -34,9 +34,18 @@ const GROUPS = [
   },
 ] as const;
 
+/**
+ * 공통수학1 회복(2026-12-23): 같은 유형의 옛 판과 고친 판은 책 이름만 다르고 `중단원|번호`가 같다. 고친 판은 옛 판의
+ * 객관식 · 단답형 짝으로도 쓰이므로, 따로 세면 같은 발문의 두 형식이 한 시험지에 함께 나간다.
+ */
+const HIGH_FIRST = "high:high-gap-20261222|";
+const HIGH_REVISION = "high:high-gap-r2-20261223|";
+
 /** Unit scope is part of the proof. An identical raw key in another unit stays independent. */
 export function canonicalFamilyKey(unitId: string, familyKey: string): string {
   const key = familyKey.trim();
+  if (key.startsWith(HIGH_REVISION))
+    return HIGH_FIRST + key.slice(HIGH_REVISION.length);
   return (
     GROUPS.find(
       (g) =>
@@ -48,6 +57,9 @@ export function canonicalFamilyKey(unitId: string, familyKey: string): string {
 /** Expand a canonical/alias family for database predicates without rewriting stored keys. */
 export function familyKeyVariants(unitId: string, familyKey: string): string[] {
   const key = familyKey.trim();
+  const first = canonicalFamilyKey(unitId, key);
+  if (first.startsWith(HIGH_FIRST))
+    return [first, HIGH_REVISION + first.slice(HIGH_FIRST.length)];
   const group = GROUPS.find(
     (g) => g.unitId === unitId && g.keys.some((candidate) => candidate === key),
   );

@@ -3,24 +3,17 @@
  * 공통수학1 회복 849행의 적재 · 복구를 저장소의 마이그레이션과 트리거가 전부 선 PGlite 에서 돌린다.
  * 옛 840행은 엔진으로 다시 만들어 운영의 ID · 잠금 · 묶음 열쇠와 함께 세운다. 운영 DB 는 부르지 않는다.
  */
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-import { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import {
   allowlistEntry,
   approvalKeyOf,
-  bodyDigest,
   insertFaults,
-  metadataDigest,
   relationFaults,
   stem,
   type Body,
   type Manifest,
 } from "../../../scripts/qa/high-gap-audit/adoption/manifest";
-import { replayStored } from "../../../scripts/qa/high-gap-audit/adoption/stored";
 import {
   inspectType,
   releaseType,
@@ -32,26 +25,22 @@ import {
   type Host,
 } from "../../../scripts/qa/high-gap-audit/adoption/store";
 import type { ProblemMetadata } from "@/contracts/problemMetadata.contract";
-import { parseHighExternalId } from "@/lib/high/loadKey";
 import {
   ENGINE_PROBLEM_SQL,
   engineProvenanceWith,
 } from "@/lib/problem/engineProvenance";
 import { questionPredicateSql } from "@/lib/problem/questionCountSql";
 import { problemEligibleWhere } from "@/lib/problemEligibility";
-import { buildUnitCodePrefixes } from "@/lib/problemCode";
 import { TEXTBOOK_BANK_ROW_SQL } from "@/lib/textbook/server/bankSource";
-import { bindPrismaPglite } from "../helpers/prismaPglite";
-import { type Db, openTextbookDb } from "../helpers/textbookPglite";
-import { insertTeacher } from "../helpers/textbookServerWorld";
+import {
+  openHighCommon1World,
+  recoveryManifest,
+} from "../helpers/highCommon1World";
+import type { Db } from "../helpers/textbookPglite";
 
 vi.mock("server-only", () => ({}));
 
-const manifest = JSON.parse(
-  gunzipSync(
-    readFileSync("scripts/qa/reports/high-common1-recovery/manifest.json.gz"),
-  ).toString("utf8"),
-) as Manifest;
+const manifest = recoveryManifest;
 const types = typesOf(manifest);
 
 let pg: Db;
@@ -63,22 +52,6 @@ const keep = (type: string) => (rows: readonly Before[]) => {
   ledgers.set(type, [...(ledgers.get(type) ?? []), ...rows]);
 };
 
-function adapter(client: Pick<Db, "query">) {
-  const query = (text: string, values: readonly unknown[]) => {
-    if (failOn?.test(text)) throw new Error("끊김");
-    return bindPrismaPglite(client).query(text, values);
-  };
-  const run = (q: Prisma.Sql | TemplateStringsArray, ...values: unknown[]) => {
-    const sql = "raw" in q ? Prisma.sql(q, ...values) : q;
-    return query(sql.text, sql.values);
-  };
-  return {
-    $queryRaw: run,
-    $executeRaw: run,
-    $queryRawUnsafe: (text: string, ...values: unknown[]) =>
-      query(text, values),
-  };
-}
 const list = async <T>(sql: string, values: unknown[] = []) =>
   (await pg.query<T>(sql, values)).rows;
 /** 문항과 메타데이터 한 벌의 지문. 저장 시각만 뺀다. */
@@ -100,82 +73,10 @@ const texts = () =>
     FROM problem WHERE external_id LIKE 'engine-high:high-gap-20261222|%' ORDER BY id`);
 
 beforeAll(async () => {
-  pg = await openTextbookDb();
-  await pg.exec(
-    readFileSync(
-      "supabase/migrations/20261018063016_question_group_identity.sql",
-      "utf8",
-    ),
-  );
-  teacherId = (await insertTeacher(pg)).id;
-  const unitIds = new Map(
-    [...manifest.stored, ...manifest.rows].map((r) => [
-      parseHighExternalId(r.externalId)!.typeKey.split("|")[1]!,
-      r.unitId,
-    ]),
-  );
-  const seeded = buildUnitCodePrefixes(CURRICULUM_UNITS)
-    .filter((u) => u.grade === "공통수학1")
-    .map((u) => ({ ...u, id: unitIds.get(u.section) ?? null }));
-  await pg.query(
-    `INSERT INTO unit (id, grade, chapter, section, order_index, problem_code_prefix)
-     SELECT coalesce(id, gen_random_uuid()), grade, chapter, section, "orderIndex", prefix
-     FROM jsonb_to_recordset($1::jsonb) AS u(id uuid, grade text, chapter text, section text, "orderIndex" int, prefix text)`,
-    [JSON.stringify(seeded)],
-  );
-  const units = await list<{ id: string; chapter: string; section: string }>(
-    "SELECT id::text, chapter, section FROM unit",
-  );
-  const old = await replayStored(
-    manifest.stored.map((s) => s.externalId),
-    units,
-  );
-  await pg.query(
-    `INSERT INTO problem (id, unit_id, external_id, family_key, source, difficulty,
-       problem_type, question_type, content, answer, solution, solution_source,
-       figure_svg, figure_source, question_group_key, review_status,
-       direct_use_allowed, updated_at)
-     SELECT c.id, c."unitId", c."externalId", c."familyKey", 'manual',
-       c.difficulty::difficulty, c."problemType", c."questionType", c.content, c.answer,
-       c.solution, 'original', c."figureSvg",
-       CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END, c."groupKey", 'approved',
-       c.allowed, now()
-     FROM jsonb_to_recordset($1::jsonb) AS c(id uuid, "unitId" uuid, "externalId" text,
-       "familyKey" text, difficulty text, "problemType" text, "questionType" text,
-       content text, answer text, solution text, "figureSvg" text, "groupKey" text, allowed bool)`,
-    [
-      JSON.stringify(
-        manifest.stored.map((s) => ({ ...old.get(s.externalId)!, ...s })),
-      ),
-    ],
-  );
-  await pg.query(
-    `INSERT INTO problem_metadata (problem_id, content_domain, ability_domain, type_key, provenance, details)
-     SELECT id, "contentDomain", "abilityDomain", "typeKey", provenance, details
-     FROM jsonb_to_recordset($1::jsonb) AS c(id uuid, "contentDomain" text,
-       "abilityDomain" text, "typeKey" text, provenance text, details jsonb)`,
-    [
-      JSON.stringify(
-        manifest.stored.map((s) => ({
-          id: s.id,
-          ...old.get(s.externalId)!.metadata,
-        })),
-      ),
-    ],
-  );
-  for (const s of manifest.stored) {
-    const o = old.get(s.externalId)!;
-    if (
-      bodyDigest(o) !== s.rowDigest ||
-      metadataDigest(o.metadata) !== s.metadataDigest
-    )
-      throw new Error(`운영의 행과 다르다: ${s.externalId}`);
-  }
-  host = {
-    ...adapter(pg),
-    $transaction: (work: (tx: never) => Promise<unknown>) =>
-      pg.transaction((tx) => work(adapter(tx) as never)),
-  } as unknown as Host;
+  const world = await openHighCommon1World(() => failOn);
+  pg = world.pg;
+  host = world.host;
+  teacherId = world.teacher.id;
 }, 180_000);
 afterAll(() => pg?.close());
 
@@ -423,9 +324,9 @@ describe("적재와 복구", () => {
     expect((await ids(eligible.text, eligible.values)).sort()).toEqual(
       expected,
     );
-    // 운영 목록이 비어 있는 동안 교재는 한 행도 고르지 않는다.
-    expect(await ids(ENGINE_PROBLEM_SQL)).toEqual([]);
-    expect(await ids(TEXTBOOK_BANK_ROW_SQL)).toEqual([]);
+    // 운영 목록과 교재의 범위도 같은 849행이다. 잠긴 옛 418행은 어느 쪽에도 없다.
+    expect((await ids(ENGINE_PROBLEM_SQL)).sort()).toEqual(expected);
+    expect((await ids(TEXTBOOK_BANK_ROW_SQL)).sort()).toEqual(expected);
 
     const rows = await list<
       Body & { groupKey: string | null; metadata: ProblemMetadata }
