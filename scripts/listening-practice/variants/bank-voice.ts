@@ -447,20 +447,22 @@ async function main() {
         }
         jobs.push({ ref, level, label });
       }
-  let made = 0;
   if (jobs.length) projectionGate();
   // 첫 묶음은 혼자 — 모두가 같이 쓰는 안내 목소리를 두 번 사지 않게.
   const run = async ({ ref, level, label }: (typeof jobs)[number]) => {
     const line = await voiceSet(ref, level);
     appendFileSync(VOICE_LOG, `${JSON.stringify(line)}\n`);
     markReady(ref, level, line);
-    if (++made % 10 === 0) projectionGate();
     console.log(
       `[${label}] $${line.usd.toFixed(3)} · ${line.seconds}초 · 조각 ${line.clips} · 걸린 것 ${line.flagged.length} · 잘라 살린 것 ${line.flagged.filter((f) => f.cut).length} · 두 번 뒤에도 남은 것 ${line.flagged.filter((f) => f.left.length).length}`,
     );
   };
   for (const job of jobs.splice(0, 1)) await run(job);
-  await mapLimit(jobs, Number(argValue("--jobs") ?? 3), run);
+  // 열 묶음마다 다시 어림한다 — 만들던 묶음이 없을 때 재야 반쯤 산 값이 섞이지 않는다.
+  while (jobs.length) {
+    await mapLimit(jobs.splice(0, 10), Number(argValue("--jobs") ?? 3), run);
+    projectionGate();
+  }
   console.log(`은행에 든 값(어림) $${allBankCosts().toFixed(3)}`);
 }
 
