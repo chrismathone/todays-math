@@ -25,7 +25,7 @@ const DATE = "2026-01-01";
 const MAX_WALK = 40;
 
 /** 보일 문항 — 보기가 글이고 문장이 너무 많지 않은 첫 문항(없으면 첫 문항) */
-export function previewItem(set: ListeningPracticeSet) {
+export function previewItem(set: Pick<ListeningPracticeSet, "items">) {
   return (
     set.items.find(
       (item) =>

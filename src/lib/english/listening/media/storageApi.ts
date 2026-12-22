@@ -16,6 +16,13 @@ export interface ListeningStorageRef {
   start: number;
   endExclusive: number;
 }
+/** 음원의 조각과, 듣기 문항 은행의 그림(`practice/bankImages.ts`) */
+const CHUNK_MIMES = [
+  "audio/wav",
+  "audio/mpeg",
+  "audio/mp4",
+  "image/webp",
+] as const;
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const keyPattern = new RegExp(`^(${uuid})/(${uuid})/(${uuid})$`);
 const failed = () =>
@@ -116,6 +123,34 @@ export function createListeningStorageApi(
     );
     signal?.throwIfAborted();
     if (value.id !== config.bucket || value.public !== false) throw failed();
+  };
+  /** 버킷이 받는 형식 — 제한이 없으면 null. 🔴 부르는 곳은 신뢰 CLI 뿐이다(`scripts/listening-practice/load-bank-sets.mts`) */
+  const allowedMimes = async (): Promise<string[] | null> => {
+    await privateBucket();
+    const value = await json<{ allowed_mime_types?: string[] | null }>(
+      await request(`${base}/bucket/${config.bucket}`),
+    );
+    return value.allowed_mime_types ?? null;
+  };
+  /** 버킷이 받는 형식에 하나를 더한다 — 비공개와 크기 상한은 지금 값 그대로 */
+  const allowMime = async (mime: string) => {
+    const now = await allowedMimes();
+    if (!now || now.includes(mime)) return;
+    const { file_size_limit } = await json<{ file_size_limit: number | null }>(
+      await request(`${base}/bucket/${config.bucket}`),
+    );
+    await json(
+      await request(`${base}/bucket/${config.bucket}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          public: false,
+          file_size_limit,
+          allowed_mime_types: [...now, mime],
+        }),
+      }),
+    );
+    if (!(await allowedMimes())?.includes(mime)) throw failed();
   };
   const object = (
     ref: Pick<ListeningStorageRef, "bucket" | "key" | "ownerId">,
@@ -379,7 +414,7 @@ export function createListeningStorageApi(
     assetId: string;
     key: string;
     bytes: Uint8Array;
-    mimeType: "audio/wav" | "audio/mpeg" | "audio/mp4";
+    mimeType: (typeof CHUNK_MIMES)[number];
     signal?: AbortSignal;
   }): Promise<ListeningStorageRef> => {
     const scope = {
@@ -391,7 +426,7 @@ export function createListeningStorageApi(
     if (
       input.bytes.byteLength < 1 ||
       input.bytes.byteLength > 1024 * 1024 ||
-      !["audio/wav", "audio/mpeg", "audio/mp4"].includes(input.mimeType)
+      !CHUNK_MIMES.includes(input.mimeType)
     )
       throw failed();
     const sha256 = createHash("sha256").update(input.bytes).digest("hex");
@@ -449,6 +484,16 @@ export function createListeningStorageApi(
     }
     throw failed();
   };
-  return { config, check, read, readPrivate, upload, uploadChunk, remove };
+  return {
+    config,
+    check,
+    read,
+    readPrivate,
+    upload,
+    uploadChunk,
+    remove,
+    allowedMimes,
+    allowMime,
+  };
 }
 export type ListeningStorageApi = ReturnType<typeof createListeningStorageApi>;

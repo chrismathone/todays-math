@@ -15,9 +15,9 @@ import type { z } from "zod";
 import type {
   ListeningPracticeGrade,
   ListeningPracticeItem,
-  ListeningPracticeSet,
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import type { SharedPracticeSet } from "@/contracts/listeningPracticeBank.contract";
 import type { MadeListeningItem } from "@/contracts/listeningPracticeOwn.contract";
 import type {
   ListeningPracticeHomeworkSettings,
@@ -245,12 +245,12 @@ export interface PreviewSetSummary {
   origin: "original" | "variant";
   durationMs: number;
 }
-/** `GET preview/sets/{id}` */
+/** `GET preview/sets/{id}` — 회차 세트이거나 은행 묶음 */
 export interface PreviewSet {
   version: number;
-  origin: "original" | "variant";
+  origin: "original" | "variant" | "bank";
   audio: { assetId: string; durationMs: number }[];
-  set: ListeningPracticeSet;
+  set: SharedPracticeSet;
 }
 
 /** 문항의 본문 — 만든 자료는 정답 · 음원이 아직 없거나, 문장마다 시각이 없을 수 있다(그때는 `script` 글만) */

@@ -14,6 +14,7 @@ import {
   readListeningStorageConfig,
 } from "../media/storageApi";
 import { PrismaStorageListeningMediaStore } from "../media/storageStore";
+import { createBankImageStore } from "./bankImages";
 import {
   createPracticeMedia,
   type PracticeAudioGrant,
@@ -80,6 +81,9 @@ const mediaDeps = {
   list: () => practiceCatalog.list(),
   serveAudio: audio ? serve(audio) : null,
   readImage: (sha256) => readPracticeImage(practiceDatabase, sha256),
+  readBankImage: storage
+    ? createBankImageStore(practiceDatabase, storage).read
+    : null,
 } satisfies Omit<PracticeMediaDeps, "teacher">;
 
 export const practiceMedia = createPracticeMedia({

@@ -128,6 +128,7 @@ const practice = createPracticeMedia({
   list: async () => [],
   serveAudio: null,
   readImage: async () => null,
+  readBankImage: null,
   own: {
     ...own,
     serveAudio: (grant, request, signal) =>

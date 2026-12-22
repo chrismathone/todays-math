@@ -51,13 +51,14 @@ describe("문항 표 채우기", () => {
     const plan = await run(false);
     expect(plan.lines).toEqual([
       "연습 세트 2개 — 새로 6 · 바뀜 0 · 그대로 0 · 거둠 0",
+      "은행 묶음 0개 — 새로 0 · 바뀜 0 · 그대로 0 · 거둠 0",
       "듣기 자료 1개 — 새로 1 · 바뀜 0 · 그대로 0 · 거둠 0",
       "지문 세트 1개 — 새로 2 · 바뀜 0 · 그대로 0 · 거둠 0",
       "계획만 세웠습니다. 쓰려면 --write 를 붙입니다.",
     ]);
     expect(await rows()).toEqual([]);
     const written = await run(true);
-    expect(written.lines.slice(0, 3)).toEqual(plan.lines.slice(0, 3));
+    expect(written.lines.slice(0, 4)).toEqual(plan.lines.slice(0, 4));
     const first = await rows();
     expect(first).toHaveLength(9);
     // 실제 기출을 먼저 넣어 변형이 한 번에 원본의 코드를 찾는다
@@ -121,7 +122,7 @@ describe("문항 표 채우기", () => {
     await run(true);
     await fixture.pg.exec(`DELETE FROM english_question_set`);
     const plan = await run(false);
-    expect(plan.lines[2]).toBe(
+    expect(plan.lines[3]).toBe(
       "지문 세트 1개 — 새로 0 · 바뀜 0 · 그대로 0 · 거둠 2",
     );
     await run(true, uuid(1));
@@ -159,6 +160,7 @@ describe("문항 표 채우기", () => {
         calls: 0,
         lines: [
           "연습 세트 2개 — 가를 문항 6 · 부를 횟수 2",
+          "은행 묶음 0개 — 가를 문항 0 · 부를 횟수 0",
           "듣기 자료 1개 — 가를 문항 1 · 부를 횟수 1",
           "지문 세트 1개 — 가를 문항 2 · 부를 횟수 1",
           "계획만 세웠습니다. 가르려면 --write 를 붙입니다.",

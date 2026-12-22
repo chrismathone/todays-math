@@ -26,6 +26,7 @@ import type {
 } from "@/components/learn/english-listening/practice/types";
 import {
   memoryPracticeCatalog,
+  roundSet,
   type PracticeCatalog,
 } from "./practice/catalog";
 import {
@@ -160,7 +161,7 @@ export function createLocalPracticeSource(
       now().toISOString(),
     );
   async function examView(row: ExamRow): Promise<PracticeExamView> {
-    const set = await catalog.get(row.set_id);
+    const set = roundSet(await catalog.get(row.set_id));
     if (!set)
       throw new PracticeSourceError(
         404,

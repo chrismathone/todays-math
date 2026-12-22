@@ -96,6 +96,9 @@ export type QueryHook = (
 export const PRACTICE_TEMPLATE_MIGRATION =
   "prisma/migrations/20261222150000_listening_practice_templates/migration.sql";
 
+export const LISTENING_BANK_MIGRATION =
+  "prisma/migrations/20261222180000_listening_bank/migration.sql";
+
 export async function practicePglite(
   rows: {
     users: readonly string[];
@@ -123,10 +126,12 @@ export async function practicePglite(
     ${rows.students.length ? `INSERT INTO student VALUES ${values(rows.students)};` : ""}
   `);
   // 세트 저장소(세트 · 판 · 그림)를 먼저 — 초안 머리말의 적용 차례
-  if (options.setTables)
+  if (options.setTables) {
     await pg.exec(
       readFileSync("prisma/drafts/listening-practice-set-tables.sql", "utf8"),
     );
+    await pg.exec(readFileSync(LISTENING_BANK_MIGRATION, "utf8"));
+  }
   await pg.exec(
     readFileSync("prisma/drafts/listening-practice-tables.sql", "utf8"),
   );
@@ -159,7 +164,7 @@ export async function practicePglite(
   };
 }
 
-/** 세트 저장소 표까지 깐 바탕 — `listening-practice-set-tables.sql` 을 그대로 적용한다 */
+/** 세트 저장소 표(회차 세트 · 은행 묶음)까지 깐 바탕 — SQL 을 그대로 적용한다 */
 export const practiceSetPglite = (rows: Parameters<typeof practicePglite>[0]) =>
   practicePglite(rows, { setTables: true });
 

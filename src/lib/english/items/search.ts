@@ -3,7 +3,7 @@
  *
  * 🔴 누가 볼 수 있는지는 **원본 표의 소유자**로 가른다(`open_set`). 문항 표의 owner_id 는 옮겨 적은 값이라 낡을 수 있다 — 그 값으로
  *    가르면 자료의 지점이 바뀐 날 남의 문항이 보인다. 판정은 `ownedRowsWhere` 와 같은 꼴이다: 서비스 관리자는 전부 · 지점 관리자는 그
- *    지점 · 그 밖은 내 것(내 지점이거나 지점 없음). 연습 세트는 서비스 전체의 것이라 모두 본다.
+ *    지점 · 그 밖은 내 것(내 지점이거나 지점 없음). 연습 세트와 은행 묶음은 서비스 전체의 것이라 모두 본다.
  * 🔴 개수 · 묶음 · 이어 보기도 같은 `open_set` 위에서만 센다 — 남의 문항은 줄이 아니라 수로도 새지 않는다.
  * 🔴 실제 기출은 서버 스위치가 켜졌을 때만 센다. 과제로 쓴 횟수와 정답률도 보는 사람의 범위 안에서만 낸다.
  */
@@ -27,7 +27,7 @@ export interface EnglishItemAccess {
   skills: readonly EnglishItemSkill[];
   /** `ENGLISH_LISTENING_NATIONAL_IMPORT` */
   nationalOpen: boolean;
-  /** `ENGLISH_LISTENING_PRACTICE` — 꺼지면 연습 세트의 문항이 없는 것이 된다 */
+  /** `ENGLISH_LISTENING_PRACTICE` — 꺼지면 연습 세트와 은행의 문항이 없는 것이 된다 */
   practiceOpen: boolean;
 }
 type Query = z.output<typeof englishItemQuerySchema>;
@@ -54,9 +54,12 @@ function scope(viewer: ScopeViewer, p: Params, owner: string, branch: string) {
 /** 볼 수 있는 원본과, 보는 사람이 그것을 과제로 낸 횟수 */
 function sources(access: EnglishItemAccess, p: Params) {
   const { viewer } = access;
+  const practiceOpen = p.add(access.practiceOpen, "boolean");
   return `open_set AS MATERIALIZED (
     SELECT 'practice_set'::text AS store, s.id AS set_id, NULL::uuid AS owner_id
-      FROM english_listening_practice_set s WHERE ${p.add(access.practiceOpen, "boolean")}
+      FROM english_listening_practice_set s WHERE ${practiceOpen}
+    UNION ALL
+    SELECT 'bank_set', b.id, NULL FROM english_listening_bank_set b WHERE b.retired_at IS NULL AND ${practiceOpen}
     UNION ALL
     SELECT 'listening_set', s.id, s.owner_id FROM english_listening_set s
       WHERE s.deleted_at IS NULL AND ${scope(viewer, p, "s.owner_id", "s.branch_id")}
@@ -148,27 +151,23 @@ function base(access: EnglishItemAccess, query: Query, p: Params) {
   )`;
 }
 
-async function counts(
-  db: PracticeSql,
-  access: EnglishItemAccess,
-  query: Query,
-): Promise<Pick<EnglishItemPage, "total" | "facets">> {
-  const p = new Params();
-  const rows = await db.query<{ facet: string; key: string; n: number }>(
-    `WITH ${base(access, query, p)}
-     SELECT 'total' AS facet, '' AS key, ${
-       query.view === "sets" ? "count(DISTINCT (store, set_id))" : "count(*)"
-     }::int AS n FROM base WHERE misses = 0
-     ${FACETS.map(
-       ([name, column], at) => `UNION ALL
-       SELECT '${name}', ${column}::text, count(*)::int FROM base
-       WHERE (misses = 0 OR (misses = 1 AND NOT f${at})) AND ${column} IS NOT NULL GROUP BY 2`,
-     ).join("\n")}`,
-    p.values,
-  );
+type Counts = Pick<EnglishItemPage, "total" | "facets">;
+/** 전체 수와 칸마다 개수 — `base` 를 읽는다 */
+const COUNTED = (view: Query["view"]) => `
+  SELECT 'total' AS facet, '' AS key, ${
+    view === "sets" ? "count(DISTINCT (store, set_id))" : "count(*)"
+  }::int AS n FROM base WHERE misses = 0
+  ${FACETS.map(
+    ([name, column], at) => `UNION ALL
+  SELECT '${name}', ${column}::text, count(*)::int FROM base
+  WHERE (misses = 0 OR (misses = 1 AND NOT f${at})) AND ${column} IS NOT NULL GROUP BY 2`,
+  ).join("\n")}`;
+function countsOf(
+  rows: readonly { facet: string; key: string; n: number }[],
+): Counts {
   const facets = Object.fromEntries(
     FACETS.map(([name]) => [name, {} as Record<string, number>]),
-  ) as EnglishItemPage["facets"];
+  ) as Counts["facets"];
   let total = 0;
   for (const { facet, key, n } of rows)
     if (facet === "total") total = Number(n);
@@ -223,55 +222,46 @@ interface Place {
   fam: string;
   family_order: number;
   k: number;
+  /** 묶음 보기 — 지금 조건에 맞는 문항 수 */
+  matched: number;
 }
 
 /** 이 쪽에 실을 문항의 자리 */
-async function itemPlaces(
-  db: PracticeSql,
-  access: EnglishItemAccess,
-  query: Query,
-): Promise<Place[]> {
-  const p = new Params();
-  const cte = base(access, query, p);
-  const from = after(
-    readCursor(query),
-    p,
-    "k, fam, family_order::int, set_id, number::int, code::text",
-  );
-  return db.query<Place>(
-    `WITH ${cte}
-     SELECT code, store, set_id::text AS set_id, number, fam, family_order, k FROM base
-     WHERE misses = 0 ${from}
-     ORDER BY k, fam, family_order, set_id, number, code LIMIT ${p.add(query.limit + 1, "int")}`,
-    p.values,
-  );
-}
+const ITEM_PLACES = `SELECT code, store, set_id, number, fam, family_order, k, 1 AS matched FROM base WHERE misses = 0`;
 /** 이 쪽에 실을 묶음의 자리 — 같은 family 는 대표값(가장 앞선 묶음의 열쇠)으로 이어 놓는다 */
-async function setPlaces(
+const SET_PLACES = `SELECT '' AS code, store, set_id, 0 AS number, fam, min(family_order) AS family_order,
+    min(min(k)) OVER (PARTITION BY fam) AS k, count(*)::int AS matched
+  FROM base WHERE misses = 0 GROUP BY store, set_id, fam`;
+const PLACE_ORDER = `k, fam, family_order::int, set_id, number::int, code::text`;
+
+/** 한 쪽의 자리와 개수 — 볼 수 있는 문항을 한 번만 추려 둘 다 낸다. 이어 보기(`count` 거짓)는 자리만 읽는다 */
+async function readPage(
   db: PracticeSql,
   access: EnglishItemAccess,
   query: Query,
-): Promise<(Place & { matched: number })[]> {
+  count: boolean,
+): Promise<{ places: Place[]; counts: Counts | null }> {
   const p = new Params();
   const cte = base(access, query, p);
-  const from = after(
-    readCursor(query),
-    p,
-    "k, fam, family_order::int, set_id, 0, ''::text",
-  );
-  return db.query<Place & { matched: number }>(
-    `WITH ${cte}, grouped AS (
-       SELECT store, set_id, fam, min(family_order) AS family_order, count(*)::int AS matched,
-         min(min(k)) OVER (PARTITION BY fam) AS k
-       FROM base WHERE misses = 0 GROUP BY store, set_id, fam
-     )
-     SELECT '' AS code, store, set_id::text AS set_id, 0 AS number, fam, family_order, k, matched FROM grouped
-     WHERE TRUE ${from}
-     ORDER BY k, fam, family_order, set_id LIMIT ${p.add(query.limit + 1, "int")}`,
+  const from = after(readCursor(query), p, PLACE_ORDER);
+  const [row] = await db.query<{
+    places: Place[];
+    counted: Parameters<typeof countsOf>[0] | null;
+  }>(
+    `WITH ${cte}, place AS (
+       SELECT * FROM (${query.view === "sets" ? SET_PLACES : ITEM_PLACES}) every
+       WHERE TRUE ${from} ORDER BY ${PLACE_ORDER} LIMIT ${p.add(query.limit + 1, "int")}
+     )${count ? `, counted AS (${COUNTED(query.view)})` : ""}
+     SELECT (SELECT coalesce(jsonb_agg(to_jsonb(place) ORDER BY ${PLACE_ORDER}), '[]') FROM place) AS places,
+       ${count ? "(SELECT jsonb_agg(to_jsonb(counted)) FROM counted)" : "NULL::jsonb"} AS counted`,
     p.values,
   );
+  return {
+    places: row!.places,
+    counts: row!.counted && countsOf(row!.counted),
+  };
 }
-function page<T extends Place>(query: Query, places: T[]) {
+function page(query: Query, places: readonly Place[]) {
   const shown = places.slice(0, query.limit);
   const last = shown.at(-1);
   return {
@@ -332,7 +322,7 @@ export async function loadEnglishItems(
          JOIN open_set o ON o.store = i.store AND o.set_id = i.set_id
        WHERE i.code = ANY(${wanted}) AND ${visible(access, p)}
      ), played AS MATERIALIZED (
-       SELECT code, set_id, item_id::uuid AS item_id FROM shown WHERE store = 'practice_set'
+       SELECT code, set_id, item_id::uuid AS item_id FROM shown WHERE store IN ('practice_set', 'bank_set')
        UNION ALL
        SELECT s.code, p.id, ${ownItemIdSql("p.id", "s.item_id")} FROM shown s
          JOIN english_listening_publication p ON p.set_id = s.set_id WHERE s.store = 'listening_set'
@@ -382,7 +372,8 @@ export async function loadEnglishItems(
         prompt: row.prompt,
         mine: row.mine,
         editable:
-          row.store !== "practice_set" || access.viewer.isSuperAdmin === true,
+          (row.store !== "practice_set" && row.store !== "bank_set") ||
+          access.viewer.isSuperAdmin === true,
         assignable: row.assignable,
         blockedReason: row.blocked_reason,
         use: {
@@ -403,7 +394,7 @@ export async function loadEnglishItems(
 async function loadSets(
   db: PracticeSql,
   access: EnglishItemAccess,
-  places: readonly (Place & { matched: number })[],
+  places: readonly Place[],
 ): Promise<EnglishItemSetRow[]> {
   if (!places.length) return [];
   const p = new Params();
@@ -475,36 +466,59 @@ async function loadSets(
   });
 }
 
+/**
+ * 첫 쪽에서 센 개수 — 이어 보기는 다시 세지 않고 이것을 돌려준다(같은 조건의 개수는 쪽이 바뀌어도 같다). 이 서버가 첫 쪽을 센 적이
+ * 없으면 그때 센다. 열쇠에 보는 사람의 범위가 모두 든다.
+ */
+const counted = new WeakMap<PracticeSql, Map<string, Counts>>();
+const COUNTED_LIMIT = 200;
+function countMemo(
+  db: PracticeSql,
+  { viewer, ...access }: EnglishItemAccess,
+  query: Query,
+) {
+  const memo = counted.get(db) ?? new Map<string, Counts>();
+  counted.set(db, memo);
+  const key = JSON.stringify([
+    viewer.id,
+    viewer.branchId ?? null,
+    viewer.isAdmin === true,
+    viewer.isSuperAdmin === true,
+    access,
+    // 차례와 쪽은 개수를 바꾸지 않는다 — undefined 인 칸은 글에서 빠져, 칸이 있던 요청과 없던 요청의 열쇠가 같다
+    { ...query, cursor: undefined, limit: undefined, sort: undefined },
+  ]);
+  return {
+    get: () => memo.get(key),
+    set(counts: Counts) {
+      memo.delete(key);
+      if (memo.size >= COUNTED_LIMIT) memo.delete(memo.keys().next().value!);
+      memo.set(key, counts);
+      return counts;
+    },
+  };
+}
+
 export async function searchEnglishItems(
   db: PracticeSql,
   access: EnglishItemAccess,
   query: Query,
 ): Promise<EnglishItemPage> {
-  const summary = await counts(db, access, query);
-  if (query.view === "sets") {
-    const { shown, nextCursor } = page(
-      query,
-      await setPlaces(db, access, query),
-    );
-    return englishItemPageSchema.parse({
-      items: [],
-      sets: await loadSets(db, access, shown),
-      ...summary,
-      nextCursor,
-    });
-  }
-  const { shown, nextCursor } = page(
-    query,
-    await itemPlaces(db, access, query),
-  );
+  const memo = countMemo(db, access, query);
+  const known = query.cursor ? memo.get() : undefined;
+  const { places, counts } = await readPage(db, access, query, !known);
+  const { shown, nextCursor } = page(query, places);
   return englishItemPageSchema.parse({
-    items: await loadEnglishItems(
-      db,
-      access,
-      shown.map((place) => place.code),
-    ),
-    sets: [],
-    ...summary,
+    items:
+      query.view === "items"
+        ? await loadEnglishItems(
+            db,
+            access,
+            shown.map((place) => place.code),
+          )
+        : [],
+    sets: query.view === "sets" ? await loadSets(db, access, shown) : [],
+    ...(known ?? memo.set(counts!)),
     nextCursor,
   });
 }

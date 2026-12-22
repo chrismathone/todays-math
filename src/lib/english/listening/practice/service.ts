@@ -29,6 +29,8 @@
  *    직접 만든 듣기(`listening_set`)는 담은 때의 판을 **발행한 것**만 낸다 — `picked_items` 에는 자료의 번호가, `sequence` · 판에는
  *    발행본의 번호가 적힌다(i 번째끼리 같은 문항). 읽는 길은 `ownSets.ts` 의 판정 뒤에만 있다(교사 = 만든 이 · 그 지점 관리자,
  *    학생 = 그 과제를 받은 학생). 문장마다 시각이 없는 문항은 통째로 다시 듣고 다시 푼다(`wholeListen.ts`).
+ * 🔴 은행 묶음(원장님 2026-12-22 · `bank_set`)은 담은 문항으로만 나간다 — 회차 목록(`catalog.summaries`)에 없고, 회차 · 실전 · 회차
+ *    리포트는 `roundSet` 이 없는 세트로 보고, 과제 없는 판은 열지 않는다. 이름은 «중2 은행 1 · 중»(`SetLabel.title`)이다.
  * 🔴 문제풀이 단계가 있는 과제(원장님 2026-12-22 · `HomeworkRow.steps`)의 새 판은 수정안이 아니라 그 차례로 간다. 단계는 낼 때
  *    과제에 얼려 두고 판을 열 때 판에 다시 적는다 — 틀을 고쳐도, 이미 연 판도 바뀌지 않는다.
  */
@@ -60,10 +62,16 @@ import type {
   ListeningPracticeGrade,
   ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
+import {
+  isBankSet,
+  listeningBankTitle,
+  type SharedPracticeSet,
+} from "@/contracts/listeningPracticeBank.contract";
 import type { OwnListeningSet } from "@/contracts/listeningPracticeOwn.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import {
   currentSet,
+  roundSet,
   setAtVersion,
   summarizeSet,
   type PracticeCatalog,
@@ -451,10 +459,10 @@ function settledExam(e: ExamRow, at: string) {
   return { ...e, state, grade, finished_at: state.finishedAt };
 }
 
-type AnySet = ListeningPracticeSet | OwnListeningSet;
+type AnySet = SharedPracticeSet | OwnListeningSet;
 const itemIn = (set: AnySet | null | undefined, itemId: string) =>
   set?.items.find((i) => i.itemId === itemId);
-/** 세트의 이름표 — 직접 만든 듣기는 회차가 없고 자료 이름이 있다 */
+/** 세트의 이름표 — 직접 만든 듣기와 은행 묶음은 회차가 없고 이름이 있다 */
 interface SetLabel {
   grade: ListeningPracticeGrade | null;
   year: number | null;
@@ -537,7 +545,7 @@ export function createPracticeService(deps: {
       ));
     const item = itemIn(found?.set, itemId);
     if (!found || !item) throw practiceNotFound();
-    return { item, version: found.version };
+    return { item, version: found.version, bank: isBankSet(found.set) };
   }
   /** 담은 때의 판 — 그 판이 목록에서 사라졌으면 지금 판(판을 모르는 목록도) */
   async function pickedSet(ref: Pick<EnglishItemRef, "setId" | "version">) {
@@ -547,7 +555,7 @@ export function createPracticeService(deps: {
     );
   }
   /**
-   * 회차 문항을 담은 때의 판 — 푸는 차례의 i 번째가 담은 문항의 i 번째다(만든 자료는 번호가 달라 자리로 찾는다). 직접 만든 듣기는
+   * 회차 · 은행의 문항을 담은 때의 판 — 푸는 차례의 i 번째가 담은 문항의 i 번째다(만든 자료는 번호가 달라 자리로 찾는다). 직접 만든 듣기는
    * 발행본이 곧 한 판이라 null.
    */
   const pickedRef = (
@@ -559,7 +567,9 @@ export function createPracticeService(deps: {
       hw?.sequence.findIndex((p) => p.setId === setId && p.itemId === itemId) ??
       -1;
     const ref = hw?.picked_items?.[at];
-    return ref?.store === "practice_set" ? ref : null;
+    return ref?.store === "practice_set" || ref?.store === "bank_set"
+      ? ref
+      : null;
   };
   /**
    * 담은 문항을 확인한다 — 지금 낼 수 있는 저장소의 · 그 판에 실제로 있는 문항만. 하나라도 못 찾으면 몇째인지 알리고 과제를 만들지
@@ -583,9 +593,15 @@ export function createPracticeService(deps: {
     const read = async (r: EnglishItemRef) => {
       if (r.store === "listening_set")
         return (await deps.own?.picked(viewer, r))?.set ?? null;
-      return catalog.version
-        ? ((await catalog.version(r.setId, r.version))?.set ?? null)
-        : catalog.get(r.setId);
+      const found = catalog.version
+        ? await catalog.version(r.setId, r.version)
+        : await currentSet(catalog, r.setId);
+      // 거둔 묶음은 새 과제에 담지 못한다
+      return !found ||
+        found.retired ||
+        isBankSet(found.set) !== (r.store === "bank_set")
+        ? null
+        : found.set;
     };
     const sequence: PlannedItem[] = [];
     let first: ListeningPracticeSet | null = null;
@@ -604,7 +620,7 @@ export function createPracticeService(deps: {
         throw practiceInvalid(
           `담은 문항 가운데 ${at + 1}번째를 찾을 수 없습니다. 듣기 문항에서 다시 담아 주세요.`,
         );
-      if (!("origin" in set)) first ??= set;
+      if (!("origin" in set)) first ??= roundSet(set);
       sequence.push({ setId: set.setId, itemId });
     }
     return { items, sequence, first };
@@ -625,7 +641,7 @@ export function createPracticeService(deps: {
       throw practiceNotFound();
     return row;
   }
-  /** 문항의 번호 · 유형과 세트의 이름표. `used` 를 주면 그 가운데 전국 목록에 없는 세트를 `own` 으로 읽어 더한다 */
+  /** 문항의 번호 · 유형과 세트의 이름표. `used` 를 주면 그 가운데 회차 목록에 없는 세트(은행 · 직접 만든 듣기)를 읽어 더한다 */
   async function catalogIndex(own?: OwnReader, used?: Iterable<string>) {
     const summaries = await catalog.summaries();
     const items = new Map<
@@ -638,9 +654,14 @@ export function createPracticeService(deps: {
         items.set(i.itemId, { number: i.number, type: i.type, setId: s.setId });
     for (const setId of new Set(used)) {
       if (sets.has(setId)) continue;
-      const set = await own?.(setId);
-      if (!set) continue;
-      sets.set(setId, { ...NO_LABEL, grade: set.grade, title: set.title });
+      const shared = await catalog.get(setId);
+      const set: AnySet | null | undefined = shared ?? (await own?.(setId));
+      if (!set || (!isBankSet(set) && !("origin" in set))) continue;
+      sets.set(setId, {
+        ...NO_LABEL,
+        grade: set.grade,
+        title: isBankSet(set) ? listeningBankTitle(set) : set.title,
+      });
       for (const item of set.items)
         items.set(item.itemId, {
           number: item.number,
@@ -740,8 +761,8 @@ export function createPracticeService(deps: {
     exams: readonly ExamRow[],
     at: Date,
   ): Promise<FirstTryOf> {
-    const versions = new Map<string, ListeningPracticeSet | null>();
-    const currents = new Map<string, ListeningPracticeSet | null>();
+    const versions = new Map<string, SharedPracticeSet | null>();
+    const currents = new Map<string, SharedPracticeSet | null>();
     for (const { setId, version } of [
       ...runs.map((r) => ({ setId: r.set_id, version: r.set_version })),
       ...exams.map((e) => ({ setId: e.set_id, version: e.set_version })),
@@ -752,10 +773,8 @@ export function createPracticeService(deps: {
       if (!currents.has(setId))
         currents.set(setId, (await currentSet(catalog, setId))?.set ?? null);
     }
-    const find = (
-      set: ListeningPracticeSet | null | undefined,
-      itemId: string,
-    ) => set?.items.find((i) => i.itemId === itemId);
+    const find = (set: SharedPracticeSet | null | undefined, itemId: string) =>
+      set?.items.find((i) => i.itemId === itemId);
     return buildFirstTry(runs, exams, at.toISOString(), {
       answeredOn: (setId, version, itemId) =>
         find(versions.get(`${setId}@${version}`), itemId),
@@ -780,7 +799,7 @@ export function createPracticeService(deps: {
     setId: string,
     version: number,
   ): Promise<ListeningPracticeSet> {
-    const set = await setAtVersion(catalog, setId, version);
+    const set = roundSet(await setAtVersion(catalog, setId, version));
     if (!set) throw practiceNotFound();
     return set;
   }
@@ -802,9 +821,8 @@ export function createPracticeService(deps: {
       setId: string,
     ): Promise<PracticeSetOutline> {
       await access.student(session);
-      const found = await currentSet(catalog, setId);
-      if (!found) throw practiceNotFound();
-      const { set } = found;
+      const set = roundSet((await currentSet(catalog, setId))?.set);
+      if (!set) throw practiceNotFound();
       const runs = await studentSetRunRecords(db, session.studentId, setId);
       return {
         setId: set.setId,
@@ -943,12 +961,13 @@ export function createPracticeService(deps: {
         : null;
       const clock = now();
       const own = studentOwn(me.studentId, clock);
-      const { item, version } = await setItem(
+      const { item, version, bank } = await setItem(
         own,
         input.setId,
         input.itemId,
         picked ? (await pickedSet(picked))?.version : undefined,
       );
+      if (bank && !input.homeworkId) throw practiceNotFound();
       const today = kstDateOf(clock);
       const at = clock.toISOString();
       const row = await db.transaction(async (tx): Promise<RunRow> => {
@@ -1149,8 +1168,9 @@ export function createPracticeService(deps: {
     async startExam(session: PracticeStudentSession, setId: string) {
       const me = await access.student(session);
       const current = await currentSet(catalog, setId);
-      if (!current) throw practiceNotFound();
-      const { set, version } = current;
+      const set = roundSet(current?.set);
+      if (!current || !set) throw practiceNotFound();
+      const { version } = current;
       const at = now();
       const row = await db.transaction(async (tx) => {
         const open = await openExam(tx, me.studentId);
@@ -1930,7 +1950,7 @@ export function createPracticeService(deps: {
       const teacher = await access.teacher(userId);
       const [student] = await teacher.students([studentId], false);
       if (!student) throw practiceNotFound();
-      const set = await catalog.get(setId);
+      const set = roundSet(await catalog.get(setId));
       if (!set) throw practiceNotFound();
       const clock = now();
       const runs = await studentSetRunRecords(db, studentId, setId);

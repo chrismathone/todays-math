@@ -72,7 +72,7 @@ export const isPracticeDevStage = (
   PRACTICE_DEV_STAGES.some((stage) => stage.id === value);
 
 /** 한 담화를 두 물음이 같이 쓰는 걸음이 있는 세트인가(고2 · 고3 19 · 20번) */
-export const hasPairStep = (set: ListeningPracticeSet) =>
+export const hasPairStep = (set: Pick<ListeningPracticeSet, "items">) =>
   examSteps(set).some((step) => step.items.length > 1);
 
 export interface PracticeDevSetSummary extends CatalogSetSummary {

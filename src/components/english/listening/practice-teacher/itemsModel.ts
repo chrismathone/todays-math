@@ -34,11 +34,12 @@ type ListeningType = ListeningQuestionMetadata["questionType"];
 type Ability = NonNullable<EnglishListeningMetadata["ability"]>;
 
 // ── 고를 수 있는 값 ──
-/** 듣기에 오는 출처 다섯 — «원문 복원»은 지문형에만 있다 */
+/** 듣기에 오는 출처 여섯 — «원문 복원»은 지문형에만 있다 */
 export const ORIGIN_OPTIONS: readonly (readonly [EnglishItemOrigin, string])[] =
   [
     ["national", "실제 기출"],
     ["national_variant", "기출 변형"],
+    ["bank", "은행"],
     ["ai", "AI로 만든 것"],
     ["authored", "직접 쓴 것"],
     ["pdf", "문제지에서 가져온 것"],

@@ -33,9 +33,14 @@ import {
   type PracticeSignalPacket,
   type PracticeSignalReceipt,
 } from "@/contracts/listeningPracticeSignals.contract";
-import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import type { SharedPracticeSet } from "@/contracts/listeningPracticeBank.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
-import { currentSet, setAtVersion, type PracticeCatalog } from "../catalog";
+import {
+  currentSet,
+  roundSet,
+  setAtVersion,
+  type PracticeCatalog,
+} from "../catalog";
 import { settleExam } from "../exam";
 import { addDays, daysBetween } from "../homework";
 import type { PracticeAccess } from "../service";
@@ -61,7 +66,12 @@ import {
   type SignalExamRow,
   type SignalRunRow,
 } from "./heads";
-import { examInputOf, runInputOf, runItemOf } from "./inputs";
+import {
+  examInputOf,
+  runInputOf,
+  runItemOf,
+  type SetAtVersion,
+} from "./inputs";
 import { rejudgeExam, rejudgeRun, type AnswerFaces } from "./rejudge";
 import { runSignals, type RunSignals } from "./runSignals";
 import {
@@ -196,9 +206,10 @@ export function createSignalService(deps: SignalServiceDeps) {
    * `setAt` = 판을 연 세트 판(계산의 문항 문맥은 `inputs.ts` 가 뽑는다) · `faces` = 다시 판정에 쓰는 문항의 겉 둘(`rejudge.ts`).
    */
   function contexts() {
-    const versions = new Map<string, Promise<ListeningPracticeSet | null>>();
-    const currents = new Map<string, Promise<ListeningPracticeSet | null>>();
-    const setAt = (setId: string, version: number) => {
+    const versions = new Map<string, Promise<SharedPracticeSet | null>>();
+    const currents = new Map<string, Promise<SharedPracticeSet | null>>();
+    // `inputs.ts` 는 문항만 읽는다. 그 파일의 형을 넓히면 규칙 지문이 바뀌어 저장해 둔 결과를 모두 다시 계산하므로 여기서 맞춘다
+    const setAt = ((setId: string, version: number) => {
       const key = `${setId}:${version}`;
       let found = versions.get(key);
       if (!found) {
@@ -206,7 +217,7 @@ export function createSignalService(deps: SignalServiceDeps) {
         versions.set(key, found);
       }
       return found;
-    };
+    }) as SetAtVersion;
     const current = (setId: string) => {
       let found = currents.get(setId);
       if (!found) {
@@ -215,7 +226,7 @@ export function createSignalService(deps: SignalServiceDeps) {
       }
       return found;
     };
-    const itemOf = (set: ListeningPracticeSet | null, itemId: string) =>
+    const itemOf = (set: SharedPracticeSet | null, itemId: string) =>
       set?.items.find((i) => i.itemId === itemId);
     return {
       /** 판을 연 세트 판 — 문항 문맥은 `inputs.ts` `runItemOf` 가 뽑는다(3차 3F2) */
@@ -576,7 +587,7 @@ export function createSignalService(deps: SignalServiceDeps) {
       const teacher = await access.teacher(userId);
       const [student] = await teacher.students([studentId], false);
       if (!student) throw practiceNotFound();
-      const set = await catalog.get(setId);
+      const set = roundSet(await catalog.get(setId));
       const mine = await studentResults(
         [studentId],
         null,

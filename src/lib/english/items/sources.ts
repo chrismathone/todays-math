@@ -1,5 +1,5 @@
 /**
- * 문항 표의 원본 셋을 읽어 표에 맞춘다 — 저장한 뒤(`capture.ts`)와 채우기 도구(`scripts/english-items/backfill.ts`)가 같은 길을 쓴다.
+ * 문항 표의 원본 넷을 읽어 표에 맞춘다 — 저장한 뒤(`capture.ts`)와 채우기 도구(`scripts/english-items/backfill.ts`)가 같은 길을 쓴다.
  *
  * 저장하는 쪽은 «이 자료가 바뀌었다»만 알리고, 값은 여기서 원본 표를 다시 읽어 짓는다. 그래서 알림이 겹치거나 늦어도 표에는 그때의
  * 원본이 남는다. 읽을 수 없는 원본은 던지지 않고 까닭을 돌려준다 — 이미 있던 줄은 거둔다.
@@ -11,9 +11,13 @@ import {
   englishSetMetaSchema,
   englishSetSourceSchema,
 } from "@/contracts/english.contract";
-import type { EnglishItemRef } from "@/contracts/englishItem.contract";
+import {
+  ENGLISH_ITEM_STORES,
+  type EnglishItemRef,
+} from "@/contracts/englishItem.contract";
 import { listeningDraftSchema } from "@/contracts/englishListeningHttp.contract";
 import { listeningPracticeSetSchema } from "@/contracts/listeningPractice.contract";
+import { listeningBankSetSchema } from "@/contracts/listeningPracticeBank.contract";
 import type {
   PracticeDatabase,
   PracticeSql,
@@ -32,11 +36,7 @@ import {
 } from "./store";
 
 export type EnglishItemStore = EnglishItemRef["store"];
-export const ENGLISH_ITEM_STORES = [
-  "practice_set",
-  "listening_set",
-  "question_set",
-] as const satisfies readonly EnglishItemStore[];
+export { ENGLISH_ITEM_STORES };
 export type EnglishItemSetRef = Pick<EnglishItemRef, "store" | "setId">;
 
 export type EnglishItemSource =
@@ -50,9 +50,11 @@ const UNREADABLE = "지금 형식으로 읽을 수 없는 자료입니다.";
 const UTC = (column: string) =>
   `to_char(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
-async function readPracticeSet(
+/** 서비스 전체의 세트 — 회차 세트와 은행 묶음. 거둔 묶음은 없는 원본이다 */
+async function readSharedSet(
   db: PracticeSql,
   setId: string,
+  from: "practice" | "bank",
 ): Promise<EnglishItemSource> {
   const [row] = await db.query<{
     version: number;
@@ -60,13 +62,15 @@ async function readPracticeSet(
     updated_at: string;
   }>(
     `SELECT s.current_version AS version, v.document, ${UTC("s.updated_at AT TIME ZONE 'UTC'")} AS updated_at
-     FROM english_listening_practice_set s
-     JOIN english_listening_practice_set_version v ON v.set_id = s.id AND v.version = s.current_version
-     WHERE s.id = $1::uuid`,
+     FROM english_listening_${from}_set s
+     JOIN english_listening_${from}_set_version v ON v.set_id = s.id AND v.version = s.current_version
+     WHERE s.id = $1::uuid${from === "bank" ? " AND s.retired_at IS NULL" : ""}`,
     [setId],
   );
   if (!row) return { state: "gone" };
-  const set = listeningPracticeSetSchema.safeParse(row.document);
+  const set = (
+    from === "bank" ? listeningBankSetSchema : listeningPracticeSetSchema
+  ).safeParse(row.document);
   return set.success
     ? {
         state: "ready",
@@ -144,7 +148,8 @@ async function readQuestionSet(
 }
 
 const READ = {
-  practice_set: readPracticeSet,
+  practice_set: (db, setId) => readSharedSet(db, setId, "practice"),
+  bank_set: (db, setId) => readSharedSet(db, setId, "bank"),
   listening_set: readListeningSet,
   question_set: readQuestionSet,
 } satisfies Record<
@@ -198,6 +203,7 @@ export async function listEnglishItemSets(
 ): Promise<string[]> {
   const SETS: Record<EnglishItemStore, string> = {
     practice_set: `SELECT id, CASE origin WHEN 'original' THEN 0 ELSE 1 END AS at FROM english_listening_practice_set`,
+    bank_set: `SELECT id, 0 AS at FROM english_listening_bank_set WHERE retired_at IS NULL`,
     listening_set: `SELECT id, 0 AS at FROM english_listening_set WHERE deleted_at IS NULL`,
     question_set: `SELECT id, 0 AS at FROM english_question_set`,
   };

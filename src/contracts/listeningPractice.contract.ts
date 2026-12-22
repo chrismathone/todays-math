@@ -195,6 +195,31 @@ export const listeningPracticeItemSchema = z
   .superRefine(checkListeningPracticeItem);
 export type ListeningPracticeItem = z.infer<typeof listeningPracticeItemSchema>;
 
+/** 세트 안의 문항 — 번호가 겹치지 않고 오름차순이다. 은행 묶음도 같은 규칙이다(`listeningPracticeBank.contract.ts`). */
+export function checkListeningPracticeItemOrder(
+  set: { items: readonly Pick<ListeningPracticeItem, "itemId" | "number">[] },
+  ctx: Pick<z.RefinementCtx, "addIssue">,
+) {
+  const ids = new Set<string>();
+  let previousNumber = 0;
+  set.items.forEach((item, position) => {
+    if (ids.has(item.itemId))
+      ctx.addIssue({
+        code: "custom",
+        path: ["items", position, "itemId"],
+        message: "문항 ID 가 겹칩니다.",
+      });
+    ids.add(item.itemId);
+    if (item.number <= previousNumber)
+      ctx.addIssue({
+        code: "custom",
+        path: ["items", position, "number"],
+        message: "문항 번호는 겹치지 않게 오름차순으로 둡니다.",
+      });
+    previousNumber = item.number;
+  });
+}
+
 export const listeningPracticeSetSchema = z
   .strictObject({
     setId: z.uuid(),
@@ -207,24 +232,5 @@ export const listeningPracticeSetSchema = z
     approval: listeningSourceApprovalSchema,
     items: z.array(listeningPracticeItemSchema).min(1).max(30),
   })
-  .superRefine((set, ctx) => {
-    const ids = new Set<string>();
-    let previousNumber = 0;
-    set.items.forEach((item, position) => {
-      if (ids.has(item.itemId))
-        ctx.addIssue({
-          code: "custom",
-          path: ["items", position, "itemId"],
-          message: "문항 ID 가 겹칩니다.",
-        });
-      ids.add(item.itemId);
-      if (item.number <= previousNumber)
-        ctx.addIssue({
-          code: "custom",
-          path: ["items", position, "number"],
-          message: "문항 번호는 겹치지 않게 오름차순으로 둡니다.",
-        });
-      previousNumber = item.number;
-    });
-  });
+  .superRefine(checkListeningPracticeItemOrder);
 export type ListeningPracticeSet = z.infer<typeof listeningPracticeSetSchema>;

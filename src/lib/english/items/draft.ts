@@ -30,6 +30,12 @@ import {
   LISTENING_PRACTICE_SET_KINDS,
   type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
+import {
+  isBankSet,
+  listeningBankTitle,
+  type ListeningBankSet,
+  type SharedPracticeSet,
+} from "@/contracts/listeningPracticeBank.contract";
 import { isKnownExternalListeningDocument } from "../listening/externalSourcePolicy";
 import { carriesNationalListening } from "../listening/nationalImport";
 import { canonicalJson } from "../listening/practice/setStore";
@@ -75,7 +81,7 @@ export interface EnglishItemSetDraft {
   store: EnglishItemRef["store"];
   setId: string;
   version: number;
-  /** 연습 세트는 서비스 전체의 것이라 null */
+  /** 연습 세트 · 은행 묶음은 서비스 전체의 것이라 null */
   ownerId: string | null;
   branchId: string | null;
   /** 실제 기출이 들어 있다 — `ENGLISH_LISTENING_NATIONAL_IMPORT` 가 켜졌을 때만 보인다 */
@@ -363,15 +369,45 @@ const scriptText = (lines: readonly ScriptLine[]) =>
     .join("\n");
 const NATIONAL_LABEL = "전국 영어듣기능력평가";
 
-/** 연습 세트 한 판 — 서비스 전체의 것(소유자 없음) */
+/** 묶음의 이름과 출처 — 회차 세트 */
+function roundIdentity(set: ListeningPracticeSet) {
+  const original = set.kind === "original";
+  return {
+    store: "practice_set" as const,
+    title: `${LISTENING_PRACTICE_GRADE_LABELS[set.grade]} ${set.year} ${set.round}회 · ${KIND_LABEL[set.kind]}`,
+    family: `national:${set.grade}:${set.year}-${set.round}`,
+    familyOrder: LISTENING_PRACTICE_SET_KINDS.indexOf(set.kind),
+    origin: original ? ("national" as const) : ("national_variant" as const),
+    source: {
+      label: original ? NATIONAL_LABEL : `${NATIONAL_LABEL} 변형`,
+      year: set.year,
+      round: set.round,
+    },
+    mode: original ? null : "variant",
+  };
+}
+/** 은행 묶음 — 하 · 중 · 상은 서로의 변형이 아니라 따로 쓴 문항이다(이어 놓지 않는다) */
+const bankIdentity = (set: ListeningBankSet) => ({
+  store: "bank_set" as const,
+  title: listeningBankTitle(set),
+  family: null,
+  familyOrder: 0,
+  origin: "bank" as const,
+  source: { label: "듣기 문항 은행" },
+  mode: "bank",
+});
+
+/** 연습 세트 · 은행 묶음 한 판 — 서비스 전체의 것(소유자 없음) */
 export function practiceItemDrafts(stored: {
-  set: ListeningPracticeSet;
+  set: SharedPracticeSet;
   version: number;
   updatedAt: string;
 }): EnglishItemSetDraft {
   const { set } = stored;
-  const grade = LISTENING_PRACTICE_GRADE_LABELS[set.grade];
-  const original = set.kind === "original";
+  const { origin, source, mode, ...identity } = isBankSet(set)
+    ? bankIdentity(set)
+    : roundIdentity(set);
+  const original = origin === "national";
   const scripts = set.items.map((item) =>
     item.sentences
       .filter((sentence) => sentence.speaker !== "N")
@@ -383,17 +419,14 @@ export function practiceItemDrafts(stored: {
   );
   const apart = pausesApart(scripts);
   return {
-    store: "practice_set",
+    ...identity,
     setId: set.setId,
     version: stored.version,
     ownerId: null,
     branchId: null,
     national: original,
     skill: "listening",
-    grade,
-    title: `${grade} ${set.year} ${set.round}회 · ${KIND_LABEL[set.kind]}`,
-    family: `national:${set.grade}:${set.year}-${set.round}`,
-    familyOrder: LISTENING_PRACTICE_SET_KINDS.indexOf(set.kind),
+    grade: LISTENING_PRACTICE_GRADE_LABELS[set.grade],
     durationMs: set.items.reduce(
       (sum, { audio }) => sum + (audio.endMs - audio.startMs),
       0,
@@ -407,7 +440,7 @@ export function practiceItemDrafts(stored: {
         number: item.number,
         type: item.type,
         difficulty: set.kind === "original" ? null : set.kind,
-        origin: original ? "national" : "national_variant",
+        origin,
         prompt: item.stemKo.trim(),
         assignable: true,
         blockedReason: null,
@@ -426,20 +459,15 @@ export function practiceItemDrafts(stored: {
               durationMs: item.audio.endMs - item.audio.startMs,
               voice: original ? "recorded" : "synthetic",
             },
-            source: {
-              label: original ? NATIONAL_LABEL : `${NATIONAL_LABEL} 변형`,
-              year: set.year,
-              round: set.round,
-              number: item.number,
-            },
-            generation: original
-              ? null
-              : {
+            source: { ...source, number: item.number },
+            generation: mode
+              ? {
                   model: null,
                   promptVersion: null,
-                  mode: "variant",
+                  mode,
                   generatedAt: null,
-                },
+                }
+              : null,
             provenance: {
               type: "source",
               source: "source",

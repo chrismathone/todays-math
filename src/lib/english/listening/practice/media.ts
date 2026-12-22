@@ -24,6 +24,10 @@
  * 교사 듣기 판정)가 보이는 세트의 목록 · 세트(문항 · 대본 · 해석 · 정답) · 회차 음원(범위 요청) · 그림을 읽는다. 실전 제한은 없다.
  * 원본은 학생과 같이 서버 스위치 뒤에 있다(꺼져 있으면 없는 세트).
  *
+ * 은행 묶음(원장님 2026-12-22): 서비스 전체의 것이지만 학생은 **자기 과제에 든 문항의 것만** 받는다(`assigned.ts`) — 음원은 그 문항이 든
+ * 묶음의 것, 그림은 그 문항이 가리키는 것. 같은 그림을 다른 묶음의 문항이 같이 쓰므로 «그림이 어디에 또 쓰이나»는 묻지 않는다.
+ * 그림은 WebP 이고 비공개 보관함에서 읽는다(`bankImages.ts`).
+ *
  * 직접 만든 듣기(`own` · 원장님 2026-12-22): 전국 세트가 아닌 번호는 `ownSets.ts` 의 판정(그 과제를 받은 학생 · 만든 선생님과 그 지점
  * 관리자)을 지난 것만 내 준다. 학생 주소는 전국 세트와 같고, 교사 미리 듣기는 `previewOwn*` 로 따로 있다.
  *
@@ -31,7 +35,10 @@
  * 그림은 판 문서의 지문 · 매체 지도의 지문 · 바이트가 하나일 때만 낸다(4차 4S3 — `imageResponse`).
  */
 import { createHash } from "node:crypto";
-import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import type {
+  ListeningBankSet,
+  SharedPracticeSet,
+} from "@/contracts/listeningPracticeBank.contract";
 import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import type {
   MadeListeningSet,
@@ -41,6 +48,7 @@ import type {
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import { kstDateOf } from "@/lib/kstDate";
 import type { ScopeViewer } from "@/lib/ownerScope";
+import { assignedItems } from "./assigned";
 import { summarizeSet } from "./catalog";
 import type { CatalogSetSummary } from "./homework";
 import { decideListeningRange } from "../media/range";
@@ -51,7 +59,11 @@ import {
   type OwnPracticeSet,
   type OwnPracticeSets,
 } from "./ownSets";
-import type { StoredPracticeSet } from "./setStore";
+import {
+  isStoredBank,
+  type StoredPracticeSet,
+  type StoredSharedSet,
+} from "./setStore";
 import {
   findExam,
   openExam,
@@ -81,10 +93,10 @@ export interface PracticeMediaDeps<Actor = string> {
   /** 미리 듣기 권한. 들일 수 없으면 `PracticeError` 를 던진다. 돌려준 사람으로 직접 만든 듣기의 소유를 판정한다(없으면 닫힘) */
   teacher(actor: Actor): Promise<{ viewer: ScopeViewer } | void>;
   /** 지금 판(원본 스위치 반영) */
-  current(setId: string): Promise<StoredPracticeSet | null>;
+  current(setId: string): Promise<StoredSharedSet | null>;
   /** 옛 판(원본 스위치 반영) — 판 · 실전이 적은 판 번호로 읽는다 */
-  version(setId: string, version: number): Promise<StoredPracticeSet | null>;
-  /** 보이는 세트 전부의 지금 판(원본 스위치 반영) */
+  version(setId: string, version: number): Promise<StoredSharedSet | null>;
+  /** 보이는 회차 세트 전부의 지금 판(원본 스위치 반영) — 은행 묶음은 없다 */
   list(): Promise<StoredPracticeSet[]>;
   /**
    * 기존 듣기 음원 길(`createListeningMediaService().serve`) — 허락한 자산의 재생 표현을 범위 요청 그대로 내 준다.
@@ -100,6 +112,8 @@ export interface PracticeMediaDeps<Actor = string> {
   readImage(
     sha256: string,
   ): Promise<{ mimeType: string; bytes: Buffer } | null>;
+  /** 은행 그림의 바이트 — 비공개 저장소 설정이 없으면 null(503) */
+  readBankImage: PracticeMediaDeps["readImage"] | null;
   /** 직접 만든 듣기의 발행본 — 판정은 그 안에 있다. 없으면(원장 시연) 전국 세트만 */
   own?: OwnPracticeSets & {
     serveAudio: NonNullable<PracticeMediaDeps["serveAudio"]>;
@@ -123,9 +137,9 @@ export interface PracticePreviewSetSummary extends CatalogSetSummary {
 /** 교사 미리 듣기의 세트 — 계약 세트 그대로(문항 · 보기 · 정답 · 문장 · 해석 · 구간) + 판 · 회차 음원 */
 export interface PracticePreviewSet {
   version: number;
-  origin: "original" | "variant";
+  origin: "original" | "variant" | "bank";
   audio: { assetId: string; durationMs: number }[];
-  set: ListeningPracticeSet;
+  set: SharedPracticeSet;
 }
 /** 교사 미리 듣기의 직접 만든 듣기 하나 */
 export interface PracticePreviewOwnSet {
@@ -146,13 +160,14 @@ export function createPracticeMedia<Actor = string>(
   deps: PracticeMediaDeps<Actor>,
 ) {
   const now = () => (deps.now ?? (() => new Date()))();
+  const storageClosed = () =>
+    new PracticeError(
+      503,
+      "UNAVAILABLE",
+      "듣기 음원 저장소가 준비되지 않았습니다.",
+    );
   const serveAudio = () => {
-    if (!deps.serveAudio)
-      throw new PracticeError(
-        503,
-        "UNAVAILABLE",
-        "듣기 음원 저장소가 준비되지 않았습니다.",
-      );
+    if (!deps.serveAudio) throw storageClosed();
     return deps.serveAudio;
   };
 
@@ -202,12 +217,12 @@ export function createPracticeMedia<Actor = string>(
    */
   async function studentSetWith(
     studentId: string,
-    setId: string,
-    has: (stored: StoredPracticeSet) => boolean,
+    current: StoredSharedSet | null,
+    has: (stored: StoredSharedSet) => boolean,
   ) {
-    const current = await deps.current(setId);
     if (!current) return null;
     if (has(current)) return current;
+    const { setId } = current.set;
     for (const version of await openedVersions(studentId, setId)) {
       if (version === current.version) continue;
       const stored = await deps.version(setId, version);
@@ -222,15 +237,49 @@ export function createPracticeMedia<Actor = string>(
    */
   async function studentSetAt(
     studentId: string,
-    setId: string,
+    current: StoredSharedSet | null,
     version: number,
   ) {
-    const current = await deps.current(setId);
     if (!current) return null;
     if (version === current.version) return current;
+    const { setId } = current.set;
     if (!(await openedVersions(studentId, setId)).includes(version))
       throw practiceNotFound();
     return (await deps.version(setId, version)) ?? current;
+  }
+
+  /**
+   * 은행 묶음 — 이 학생의 과제에 든 문항이 `has` 를 만족하는 판(새 판부터). `asked` 를 주면 그 판만 본다. 없으면 404.
+   */
+  async function bankForStudent(
+    studentId: string,
+    setId: string,
+    has: (stored: StoredSharedSet, items: ListeningBankSet["items"]) => boolean,
+    asked?: number,
+  ) {
+    const mine = await assignedItems(
+      deps.db,
+      studentId,
+      setId,
+      kstDateOf(now()),
+    );
+    const versions = new Set(mine.flatMap(({ version }) => version ?? []));
+    for (const version of [...versions].sort((a, b) => b - a)) {
+      if (asked !== undefined && version !== asked) continue;
+      const stored = await deps.version(setId, version);
+      const items = new Set(
+        mine.filter((i) => i.version === version).map((i) => i.itemId),
+      );
+      if (
+        stored &&
+        has(
+          stored,
+          stored.set.items.filter(({ itemId }) => items.has(itemId)),
+        )
+      )
+        return stored;
+    }
+    throw practiceNotFound();
   }
 
   // ── 직접 만든 듣기 ──
@@ -280,7 +329,7 @@ export function createPracticeMedia<Actor = string>(
 
   /** 세트의 회차 음원 전체 — 자산이 그 판의 것일 때만, 범위 요청은 기존 음원 길이 그대로 */
   function setAudioResponse(
-    stored: StoredPracticeSet,
+    stored: StoredSharedSet,
     assetId: string,
     request: PracticeMediaRequest,
   ) {
@@ -300,7 +349,7 @@ export function createPracticeMedia<Actor = string>(
    * 어긋나면 404 와 서버 기록 한 줄.
    */
   async function imageResponse(
-    stored: StoredPracticeSet,
+    stored: StoredSharedSet,
     key: string,
     request: PracticeMediaRequest & { ifNoneMatch?: string | null },
   ) {
@@ -325,7 +374,9 @@ export function createPracticeMedia<Actor = string>(
     };
     if (request.ifNoneMatch === etag)
       return new Response(null, { status: 304, headers });
-    const found = await deps.readImage(image.sha256);
+    const read = isStoredBank(stored) ? deps.readBankImage : deps.readImage;
+    if (!read) throw storageClosed();
+    const found = await read(image.sha256);
     if (!found) throw withheld("그림 바이트 없음");
     if (
       found.bytes.byteLength !== image.bytes ||
@@ -352,9 +403,21 @@ export function createPracticeMedia<Actor = string>(
       setId = practiceId(setId);
       assetId = practiceId(assetId);
       const me = await deps.student(session);
-      const hasAsset = (s: StoredPracticeSet) =>
+      const hasAsset = (s: StoredSharedSet) =>
         s.media.audio.some((a) => a.assetId === assetId);
-      const stored = await studentSetWith(me.studentId, setId, hasAsset);
+      const current = await deps.current(setId);
+      if (current && isStoredBank(current))
+        return setAudioResponse(
+          await bankForStudent(
+            me.studentId,
+            setId,
+            // 판은 과제에 든 문항에서만 나온다 — 그 판의 음원이면 된다
+            hasAsset,
+          ),
+          assetId,
+          request,
+        );
+      const stored = await studentSetWith(me.studentId, current, hasAsset);
       if (!stored)
         return ownAudioResponse(
           await ownForStudent(me.studentId, setId),
@@ -473,7 +536,20 @@ export function createPracticeMedia<Actor = string>(
           );
         return imageResponse(stored, key, request);
       }
-      const stored = await studentSetAt(me.studentId, setId, version);
+      const current = await deps.current(setId);
+      if (current && isStoredBank(current))
+        return imageResponse(
+          await bankForStudent(
+            me.studentId,
+            setId,
+            (_, items) =>
+              items.some((item) => practiceItemImageKeys(item).includes(key)),
+            version,
+          ),
+          key,
+          request,
+        );
+      const stored = await studentSetAt(me.studentId, current, version);
       if (!stored) {
         if (version !== OWN_SET_VERSION) throw practiceNotFound();
         return pngResponse(
@@ -508,7 +584,7 @@ export function createPracticeMedia<Actor = string>(
       const stored = await visibleSet(practiceId(setId));
       return {
         version: stored.version,
-        origin: previewOrigin(stored),
+        origin: isStoredBank(stored) ? "bank" : previewOrigin(stored),
         audio: stored.media.audio.map((a) => ({
           assetId: a.assetId,
           durationMs: a.durationMs,

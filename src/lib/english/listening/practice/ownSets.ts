@@ -32,9 +32,9 @@ import { isKnownExternalListeningDocument } from "../externalSourcePolicy";
 import { carriesNationalListening } from "../nationalImport";
 import { validateListeningPublication } from "../publication";
 import { spokenScript } from "../script";
-import { addDays, HOMEWORK_LATE_DAYS, planForDate } from "./homework";
+import { assignedItems } from "./assigned";
 import { PRACTICE_STORE_NAMESPACE, practiceStoreUuid } from "./setStore";
-import { studentHomeworks, type PracticeSql } from "./store";
+import type { PracticeSql } from "./store";
 
 /** 발행본은 고쳐지지 않는다 */
 export const OWN_SET_VERSION = 1;
@@ -263,32 +263,6 @@ export function createOwnPracticeSets(
     return found.national && !options.nationalOpen() ? null : found;
   }
 
-  /**
-   * 이 자료가 든 과제를 받았나 — 판을 여는 규칙(`service.ts` `startRun`)과 같다: 취소 안 한 과제의 오늘 몫이거나 늦은 과제를 받는
-   * 7일 안의 몫. 이미 연 문항이 있으면 과제가 취소되거나 7일이 지나도 듣는다(열린 판을 끝내고 결과를 다시 듣는다).
-   * 대상에서 빠진 학생은 어느 쪽도 아니다.
-   */
-  async function assigned(studentId: string, setId: string, today: string) {
-    const from = addDays(today, -HOMEWORK_LATE_DAYS);
-    for (const hw of await studentHomeworks(db, studentId, from, today))
-      if (hw.sequence.some((item) => item.setId === setId))
-        for (let date = from; date <= today; date = addDays(date, 1))
-          if (
-            planForDate(hw.settings, hw.sequence, date).some(
-              (item) => item.setId === setId,
-            )
-          )
-            return true;
-    const runs = await db.query<{ ok: number }>(
-      `SELECT 1::int AS ok FROM english_listening_practice_run r
-       JOIN english_listening_practice_homework_target t
-         ON t.homework_id = r.homework_id AND t.student_id = r.student_id AND t.revoked_at IS NULL
-       WHERE r.student_id = $1::uuid AND r.set_id = $2::uuid LIMIT 1`,
-      [studentId, setId],
-    );
-    return runs.length === 1;
-  }
-
   return {
     /** 과제로 고를 목록 — 이 사람이 볼 수 있는 자료마다 가장 새 발행본 하나, 새것부터 */
     async list(viewer: ScopeViewer): Promise<OwnListeningSetSummary[]> {
@@ -416,7 +390,8 @@ export function createOwnPracticeSets(
       setId: string,
       today: string,
     ): Promise<OwnPracticeSet | null> {
-      return (await openSet(setId)) && (await assigned(studentId, setId, today))
+      return (await openSet(setId)) &&
+        (await assignedItems(db, studentId, setId, today)).length
         ? load(setId)
         : null;
     },
