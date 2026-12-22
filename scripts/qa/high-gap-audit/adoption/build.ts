@@ -222,7 +222,7 @@ async function main() {
     for (const x of recoveredOf(path.join(recoveredDir!, dir))) {
       const old = byId.get(x.externalId)!;
       if (action === "difficulty") {
-        // 새 판 함수가 있는 유형은 그 함수의 난도와 같아야 한다. 없는 유형(H1-003)은 판정표의 근거 문장만 있다.
+        // 새 판 함수가 있는 유형은 그 함수의 난도와 같아야 한다. 없는 유형(H1-003 · H1-055)은 판정표의 근거 문장만 있다.
         const book = [REVISED, REVISED_ROUND2].find((t) => x.type in t);
         const at = parseHighExternalId(x.externalId)!;
         if (
