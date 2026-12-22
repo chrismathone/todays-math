@@ -11,8 +11,16 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { SHARED_DIR, argValue, roundLabel, type RoundRef } from "./paths";
-import { allRoundCosts, roundCost } from "./cost";
+import {
+  BANK_SHARED_DIR,
+  SHARED_DIR,
+  argValue,
+  isBank,
+  roundLabel,
+  type RoundRef,
+  type SetRef,
+} from "./paths";
+import { allBankCosts, allRoundCosts, bankCost, roundCost } from "./cost";
 
 export const BUDGET_FILE = path.join(SHARED_DIR, "budget.json");
 export const BUDGET_OVERRIDES = path.join(SHARED_DIR, "budget-overrides.jsonl");
@@ -25,6 +33,13 @@ export interface Budget {
 }
 
 export const DEFAULT_BUDGET: Budget = { roundCapUsd: 2.0, totalCapUsd: 50 };
+
+/** 은행 예산(원장님께 말씀드린 값 — 전체 $20). 파일이 없으면 사지 않는다 · 덮기(`--over-cap-ok`)도 받지 않는다. */
+export const BANK_BUDGET_FILE = path.join(BANK_SHARED_DIR, "budget.json");
+export function readBankBudget(file = BANK_BUDGET_FILE): Budget {
+  if (!existsSync(file)) throw new Error(`은행 예산 파일이 없습니다: ${file}`);
+  return parseBudget(readFileSync(file, "utf8"));
+}
 
 /** `budget.json` 글을 읽는다 — 모르는 칸은 무시, 숫자가 아닌 상한은 거절. */
 export function parseBudget(text: string | null): Budget {
@@ -203,7 +218,7 @@ export function overCapReason(argv: string[]): string | null {
  * `--yes` 가 없을 때(계획만)도 불러 판정을 찍는다 — 그때는 던지지 않는다.
  */
 export function budgetGate(options: {
-  ref: RoundRef;
+  ref: SetRef;
   command: string;
   planUsd: number;
   yes: boolean;
@@ -214,11 +229,25 @@ export function budgetGate(options: {
   overridesFile?: string;
 }): void {
   const argv = options.argv ?? process.argv;
-  const caps = capsFor(argv, options.budget ?? readBudget());
-  const spent = options.spent ?? {
-    roundUsd: roundCost(options.ref).spent.totalUsd,
-    totalUsd: allRoundCosts().totalUsd,
-  };
+  const { ref } = options;
+  const budget =
+    options.budget ?? (isBank(ref) ? readBankBudget() : readBudget());
+  const caps = capsFor(argv, budget);
+  if (isBank(ref)) {
+    // 은행의 상한은 명령줄로 낮출 수만 있다.
+    caps.roundCapUsd = Math.min(caps.roundCapUsd, budget.roundCapUsd);
+    caps.totalCapUsd = Math.min(caps.totalCapUsd, budget.totalCapUsd);
+    if (argv.includes("--over-cap-ok"))
+      throw new Error("은행에는 --over-cap-ok 를 쓰지 않습니다.");
+  }
+  const spent =
+    options.spent ??
+    (isBank(ref)
+      ? { roundUsd: bankCost(ref), totalUsd: allBankCosts() }
+      : {
+          roundUsd: roundCost(ref).spent.totalUsd,
+          totalUsd: allRoundCosts().totalUsd,
+        });
   const verdict = budgetVerdict({
     roundSpentUsd: spent.roundUsd,
     totalSpentUsd: spent.totalUsd,

@@ -12,6 +12,7 @@
  *
  * 사기 전에 예산 문(`lib/budget.ts`)을 지난다. 계약 parse 가 실패하면 음원도 덮지 않는다(검토 S2).
  * 시범 회차(중2 2026-2)는 `--pilot` 을 같이 줄 때만 돈다.
+ * 은행 묶음은 `--round` 대신 `--bank 1` — 자리 · 예산 · 열쇠 이름이 따로다(`lib/paths.ts` 의 `BankRef`).
  */
 import { execFileSync } from "node:child_process";
 import {
@@ -26,17 +27,19 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import {
   OPENAI_ENV_FILE,
-  SHARED_DIR,
+  sharedDirFor,
+  isBank,
+  openAiKeyName,
+  refFromArgs,
   clipCacheDir,
   guardPilotRound,
   hasYes,
   levelDir,
   levelFromArgs,
   readKeyFromFile,
-  roundFromArgs,
   roundLabel,
   type GradeKo,
-  type RoundRef,
+  type SetRef,
   type VariantLevel,
 } from "./lib/paths";
 import {
@@ -77,7 +80,7 @@ import {
   writeFileAtomic,
   type SpeechRequest,
 } from "./lib/openai";
-import { answerDistribution, toPracticeSet } from "./lib/build";
+import { answerDistribution, toBankSet, toPracticeSet } from "./lib/build";
 import { budgetGate } from "./lib/budget";
 import {
   attachImages,
@@ -87,7 +90,7 @@ import {
   readImageManifest,
 } from "./lib/images";
 
-export function loadSource(ref: RoundRef, level: VariantLevel) {
+export function loadSource(ref: SetRef, level: VariantLevel) {
   const raw = JSON.parse(
     readFileSync(path.join(levelDir(ref, level), "source.json"), "utf8"),
   );
@@ -100,7 +103,7 @@ export function loadSource(ref: RoundRef, level: VariantLevel) {
  */
 export type RetakeEntry = { take: number; request: string };
 export function loadRetakes(
-  ref: RoundRef,
+  ref: SetRef,
   level: VariantLevel,
 ): Record<string, RetakeEntry> {
   const file = path.join(levelDir(ref, level), "retakes.json");
@@ -157,7 +160,7 @@ export function buildSpeechRequests(
   return { steps, requests, voices };
 }
 
-export function speechRequests(ref: RoundRef, level: VariantLevel) {
+export function speechRequests(ref: SetRef, level: VariantLevel) {
   const source = loadSource(ref, level);
   return {
     source,
@@ -230,8 +233,8 @@ export const timelineClipsForFile = (timeline: Timeline) =>
   }));
 
 async function main() {
-  const ref = roundFromArgs();
-  guardPilotRound(ref);
+  const ref = refFromArgs();
+  if (!isBank(ref)) guardPilotRound(ref);
   const level = levelFromArgs();
   const yes = hasYes();
   // 원고 지문은 원고를 읽기 전에 잰다 — 그 사이에 원고가 바뀌면 남긴 지문이 옛것이라 표지가 «다시 합성 대기»로 닫힌다(3F2).
@@ -270,7 +273,7 @@ async function main() {
       console.log("계획만 출력했습니다. 합성하려면 --yes 를 붙이세요.");
       return;
     }
-    const key = readKeyFromFile(OPENAI_ENV_FILE, "OPENAI_API_KEY");
+    const key = readKeyFromFile(OPENAI_ENV_FILE, openAiKeyName(ref));
     await mapLimit(missing, 4, async ({ request, take }) => {
       const result = await speechPcm(request, cacheDir, key, take);
       if (result && !result.cached) {
@@ -290,8 +293,9 @@ async function main() {
   const pcmOf = (id: string) => placed.pcmById.get(id)!;
   const chime = startChimePcm();
   const out = mixSetAudio(timeline, pcmOf, chime);
-  mkdirSync(SHARED_DIR, { recursive: true });
-  const chimeFile = path.join(SHARED_DIR, "start-chime.wav");
+  const sharedDir = sharedDirFor(ref);
+  mkdirSync(sharedDir, { recursive: true });
+  const chimeFile = path.join(sharedDir, "start-chime.wav");
   const chimeWav = wavBytes(chime);
   if (!existsSync(chimeFile) || !readFileSync(chimeFile).equals(chimeWav))
     writeFileAtomic(chimeFile, chimeWav);
@@ -299,16 +303,19 @@ async function main() {
   // 3) 계약 parse 먼저 — 실패하면 아무것도 덮지 않는다(새 음원 옆에 옛 set · timeline 이 남지 않게).
   const spans = itemSpans(timeline, sharedWithMap(source));
   // 그림이 세트 폴더 `images/` 에 다 와 있으면 정식 열쇠로(`attach-images.ts` 와 같은 규칙 — 다시 합성해도 풀리지 않게).
-  const set = attachImages(
-    toPracticeSet(source, spans, ref),
-    ref,
-    level,
-    imageFileSize(ref, level),
-    {
-      briefs: imageBriefs(source),
-      manifest: readImageManifest(imagesDir(ref, level)),
-    },
-  ).set;
+  // 은행의 그림 자리는 비워 둔다(`pending/`) — 싣는 꼴이 정해지면 붙인다.
+  const set = isBank(ref)
+    ? toBankSet(source, spans, ref)
+    : attachImages(
+        toPracticeSet(source, spans, ref),
+        ref,
+        level,
+        imageFileSize(ref, level),
+        {
+          briefs: imageBriefs(source),
+          manifest: readImageManifest(imagesDir(ref, level)),
+        },
+      ).set;
 
   const dir = levelDir(ref, level);
   mkdirSync(dir, { recursive: true });
