@@ -7,9 +7,20 @@
  *
  *   npx tsx --conditions=react-server --env-file=.env scripts/english-items/backfill.ts \
  *     [--store practice_set|listening_set|question_set] [--set <원본 id>] [--write]
+ *
+ * `--classify` 는 이미 표에 있는 문항의 «읽어야 아는 칸»(소재 · 상황 · 문법 …)을 이 컴퓨터의 구독(claude · sonnet)으로 가른다.
+ * 이것도 기본은 계획만 — 문항 수와 부를 횟수를 센다. `--write` 면 부르고 적는다. `--limit <문항 수>` 로 끊어 할 수 있고, 다시 돌리면
+ * 남은 것만 한다. 잇달아 세 번 실패하면(로그인 · 한도) 멈춘다. 유료 API 는 부르지 않는다.
  */
 import { parseArgs } from "node:util";
 import { PrismaClient } from "@prisma/client";
+import { runSubscriptionCli } from "@/lib/dev-ai/cli";
+import type { EnglishGenerationTransport } from "@/lib/english/generate";
+import {
+  classifyEnglishItemSet,
+  ENGLISH_ITEM_CLASSIFY_BATCH,
+  waitingEnglishItemSets,
+} from "@/lib/english/items/classify";
 import {
   ENGLISH_ITEM_STORES,
   listEnglishItemSets,
@@ -91,12 +102,78 @@ export async function backfillEnglishItems(
   return { failed };
 }
 
+const STOP_AFTER_FAILURES = 3;
+
+export async function classifyEnglishItems(
+  database: PracticeDatabase,
+  options: {
+    stores: readonly EnglishItemStore[];
+    setId?: string;
+    write: boolean;
+    limit?: number;
+  },
+  call: EnglishGenerationTransport,
+  print: (line: string) => void,
+): Promise<{ failed: number }> {
+  const db = options.write ? database : readOnly(database);
+  let left = options.limit ?? Infinity;
+  let failed = 0;
+  let inARow = 0;
+  for (const store of options.stores) {
+    const total = { sets: 0, items: 0, calls: 0, classified: 0, missed: 0 };
+    for (const { setId, waiting } of await waitingEnglishItemSets(db, store)) {
+      if (options.setId && options.setId !== setId) continue;
+      if (left <= 0 || inARow >= STOP_AFTER_FAILURES) break;
+      const limit = Math.min(left, waiting);
+      left -= limit;
+      total.sets++;
+      total.items += limit;
+      if (!options.write) {
+        total.calls += Math.ceil(limit / ENGLISH_ITEM_CLASSIFY_BATCH);
+        continue;
+      }
+      try {
+        const result = await classifyEnglishItemSet(
+          db,
+          { store, setId },
+          call,
+          { limit },
+        );
+        inARow = 0;
+        total.calls += result.calls;
+        total.classified += result.classified;
+        total.missed += result.missed;
+        print(
+          `  - ${setId} 가름 ${result.classified} · 답 없음 ${result.missed}`,
+        );
+      } catch (error) {
+        failed++;
+        inARow++;
+        print(
+          `  ✗ ${setId} ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    print(
+      options.write
+        ? `${LABEL[store]} ${total.sets}개 — 가름 ${total.classified} · 답 없음 ${total.missed} · 부른 횟수 ${total.calls}`
+        : `${LABEL[store]} ${total.sets}개 — 가를 문항 ${total.items} · 부를 횟수 ${total.calls}`,
+    );
+  }
+  if (inARow >= STOP_AFTER_FAILURES)
+    print("잇달아 실패해 멈췄습니다. 고친 뒤 다시 돌리면 남은 것부터 합니다.");
+  if (!options.write) print("계획만 세웠습니다. 가르려면 --write 를 붙입니다.");
+  return { failed };
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       store: { type: "string", multiple: true },
       set: { type: "string" },
       write: { type: "boolean", default: false },
+      classify: { type: "boolean", default: false },
+      limit: { type: "string" },
     },
   });
   const stores = (values.store ?? ENGLISH_ITEM_STORES).map((name) => {
@@ -104,15 +181,33 @@ async function main() {
     if (!store) throw new Error(`모르는 원본입니다: ${name}`);
     return store;
   });
+  const limit = values.limit === undefined ? undefined : Number(values.limit);
+  if (limit !== undefined && !(Number.isInteger(limit) && limit > 0))
+    throw new Error("--limit 은 1 이상의 정수입니다.");
+  if (limit !== undefined && !values.classify)
+    throw new Error("--limit 은 --classify 와 같이 씁니다.");
   if (values.write && (process.env.VITEST || process.env.CI))
     throw new Error("시험 · CI 에서는 쓰지 않습니다.");
   const prisma = new PrismaClient();
   try {
-    const { failed } = await backfillEnglishItems(
-      practiceSqlOf(prisma),
-      { stores, setId: values.set?.toLowerCase(), write: values.write },
-      console.log,
-    );
+    const options = {
+      stores,
+      setId: values.set?.toLowerCase(),
+      write: values.write,
+    };
+    const { failed } = values.classify
+      ? await classifyEnglishItems(
+          practiceSqlOf(prisma),
+          { ...options, limit },
+          ({ system, prompt }) =>
+            runSubscriptionCli({
+              provider: "claude",
+              model: "sonnet",
+              prompt: `${system}\n\n${prompt}`,
+            }),
+          console.log,
+        )
+      : await backfillEnglishItems(practiceSqlOf(prisma), options, console.log);
     if (failed) process.exitCode = 1;
   } finally {
     await prisma.$disconnect();

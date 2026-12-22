@@ -37,6 +37,9 @@ import { validateEnglishDraft } from "@/lib/english/validate";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import { requireOwnedEnglishExam } from "@/lib/ownership";
 
+/** 응답이 나간 뒤 새 글을 AI 로 가른다(`items/capture.ts`) — 그 시간까지 이 제한에 든다 */
+export const maxDuration = 300;
+
 type RouteContext = { params: Promise<{ id: string }> };
 
 /** 같은 clientKey 인데 본문이 다르다 — 트랜잭션 안에서 던져 만들기를 건너뛴다 */

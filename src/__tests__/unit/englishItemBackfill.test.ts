@@ -3,8 +3,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGLISH_ITEM_STORES } from "@/lib/english/items/sources";
 import type { PracticeDatabase } from "@/lib/english/listening/practice/store";
-import { backfillEnglishItems } from "../../../scripts/english-items/backfill";
 import {
+  backfillEnglishItems,
+  classifyEnglishItems,
+} from "../../../scripts/english-items/backfill";
+import {
+  classifyingModel,
   englishItemPglite,
   listeningDocument,
   practiceSet,
@@ -124,5 +128,68 @@ describe("문항 표 채우기", () => {
     expect(await rows()).toHaveLength(9);
     await run(true, uuid(3));
     expect(await rows()).toHaveLength(7);
+  });
+
+  describe("--classify", () => {
+    const classify = async (
+      write: boolean,
+      call = vi.fn(classifyingModel()),
+      over: { limit?: number; setId?: string } = {},
+    ) => {
+      const lines: string[] = [];
+      const result = await classifyEnglishItems(
+        fixture.db,
+        { stores: ENGLISH_ITEM_STORES, write, ...over },
+        call,
+        (line) => lines.push(line),
+      );
+      return { lines, calls: call.mock.calls.length, ...result };
+    };
+    const waiting = async () =>
+      (
+        await fixture.pg.query(
+          `SELECT 1 FROM english_item WHERE classify_state = 'waiting'`,
+        )
+      ).rows.length;
+
+    it("계획은 부르지 않고 센다 → 가른다 → 남은 것이 없다", async () => {
+      await run(true);
+      expect(await classify(false)).toEqual({
+        failed: 0,
+        calls: 0,
+        lines: [
+          "연습 세트 2개 — 가를 문항 6 · 부를 횟수 2",
+          "듣기 자료 1개 — 가를 문항 1 · 부를 횟수 1",
+          "지문 세트 1개 — 가를 문항 2 · 부를 횟수 1",
+          "계획만 세웠습니다. 가르려면 --write 를 붙입니다.",
+        ],
+      });
+      expect(await waiting()).toBe(9);
+      expect(await classify(true)).toMatchObject({ failed: 0, calls: 4 });
+      expect(await waiting()).toBe(0);
+      expect(await classify(true)).toMatchObject({ calls: 0 });
+    });
+
+    it("--limit 만큼만, --set 만", async () => {
+      await run(true);
+      await classify(true, undefined, { limit: 4 });
+      expect(await waiting()).toBe(5);
+      await classify(true, undefined, { setId: uuid(3) });
+      expect(await waiting()).toBe(3);
+    });
+
+    it("잇달아 세 번 실패하면 멈춘다 — 남은 문항의 횟수를 태우지 않는다", async () => {
+      await run(true);
+      const broken = vi.fn(async (): Promise<string> => {
+        throw new Error("로그인 필요");
+      });
+      const result = await classify(true, broken);
+      expect(result).toMatchObject({ failed: 3, calls: 3 });
+      expect(result.lines.at(-1)).toMatch(/^잇달아 실패해 멈췄습니다/);
+      const { rows: untouched } = await fixture.pg.query(
+        `SELECT 1 FROM english_item WHERE classify_tries = 0`,
+      );
+      expect(untouched).toHaveLength(2);
+    });
   });
 });

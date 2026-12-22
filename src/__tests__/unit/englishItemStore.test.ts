@@ -240,6 +240,33 @@ describe("영어 문항 저장", () => {
     ).toBe(2);
   });
 
+  it("🔴 적힌 줄 어느 칸에도 대본 · 지문 · 해설 · 정답 보기의 글이 없다", async () => {
+    const document = listeningDocument({ id: uuid(1) });
+    const source = questionSet({ id: uuid(3) });
+    await put(listening(document));
+    await put(questionItemDrafts(source));
+    const { rows: written } = await fixture.pg.query<{ row: string }>(
+      `SELECT to_jsonb(i)::text AS row FROM english_item i`,
+    );
+    expect(written).toHaveLength(2);
+    const [group] = document.groups;
+    const [asked] = source.questions;
+    const secrets = [
+      ...group.transcript.lines!.filter((line) => line.speaker !== "N"),
+      ...group.questions[0].choices,
+    ].map(({ text }) => text);
+    secrets.push(
+      group.questions[0].explanation,
+      ...source.passage.split(/(?<=\.)\s+/),
+      ...asked.options,
+      asked.explanation,
+      asked.evidence,
+    );
+    expect(secrets.length).toBeGreaterThan(15);
+    for (const { row } of written)
+      for (const secret of secrets) expect(row).not.toContain(secret);
+  });
+
   it("코드가 겹치면 다시 뽑는다", async () => {
     const draws = [0, 0, 0, 0];
     const queue = [...draws, ...draws, 1, 1, 1, 1];

@@ -237,7 +237,10 @@ describe("듣기 자료 문항", () => {
 
   it("🔴 대본과 정답 글은 싣지 않는다", () => {
     const document = listeningDocument({ id: uuid(1) });
-    const json = JSON.stringify(only(document));
+    // 분류가 읽는 글(`text`)은 표에 가지 않는다 — 적힌 줄은 `englishItemStore.test.ts` 가 본다
+    const json = JSON.stringify(only(document), (key, value) =>
+      key === "text" ? undefined : value,
+    );
     for (const { text } of document.groups[0].transcript.lines!)
       if (/^[A-Z]/.test(text)) expect(json).not.toContain(text);
     expect(json).not.toContain("주스를 사 오겠다고");
@@ -399,7 +402,7 @@ describe("지문 세트 문항", () => {
         open: { answerWords: 1, conditions: 0, wordsGiven: false },
       },
     });
-    expect(JSON.stringify(item)).not.toContain('"carry"');
+    expect(JSON.stringify({ ...item, text: null })).not.toContain('"carry"');
   });
 
   it("서술형의 조건과 주어진 낱말", () => {

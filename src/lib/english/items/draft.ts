@@ -60,6 +60,13 @@ export interface EnglishItemDraft {
   metadata: EnglishItemMetadata;
   /** 분류가 읽는 글(발문 · 보기 · 정답 자리 · 지문이나 대본)의 지문 — 바뀌면 다시 분류한다. 시각은 넣지 않는다 */
   contentSha256: string;
+  /** 분류가 읽는 글. 표에는 넣지 않는다 */
+  text: {
+    material: string;
+    question: string;
+    options: string[];
+    answer: string;
+  };
 }
 export interface EnglishItemSetDraft {
   store: EnglishItemRef["store"];
@@ -347,6 +354,10 @@ const KIND_LABEL = {
   mid: "변형 중",
   high: "변형 상",
 } as const;
+const scriptText = (lines: readonly ScriptLine[]) =>
+  lines
+    .map(({ speaker, text }) => (speaker ? `${speaker}: ${text}` : text))
+    .join("\n");
 const NATIONAL_LABEL = "전국 영어듣기능력평가";
 
 /** 연습 세트 한 판 — 서비스 전체의 것(소유자 없음) */
@@ -441,6 +452,16 @@ export function practiceItemDrafts(stored: {
           answer: item.answer,
           script: lines.map(({ speaker, text }) => [speaker, text]),
         }),
+        text: {
+          material: scriptText(lines),
+          question: item.stemKo,
+          options: item.choices.map((choice) =>
+            choice.kind === "image"
+              ? (choice.image.alt ?? "(그림)")
+              : choice.text,
+          ),
+          answer: String(item.answer),
+        },
       };
     }),
   };
@@ -653,6 +674,12 @@ export function listeningItemDrafts(stored: {
           answer,
           script: lines.map(({ speaker, text }) => [speaker, text]),
         }),
+        text: {
+          material: scriptText(lines),
+          question: stem,
+          options: question.choices.map(({ text }) => text),
+          answer: answer ? String(answer) : "",
+        },
       },
     ];
   });
@@ -916,6 +943,12 @@ export function questionItemDrafts(
           options: question.options,
           answer: question.answer,
         }),
+        text: {
+          material: passage,
+          question: plain(question.prompt),
+          options,
+          answer: question.answer,
+        },
       };
     }),
   };

@@ -306,3 +306,27 @@ export const accessOf = (
   practiceOpen: true,
   ...over,
 });
+
+/** 물은 문항에 모두 답하는 분류 모델 */
+export const classifyingModel =
+  (over: { material?: object; question?: object } = {}) =>
+  async ({ prompt }: { system: string; prompt: string }) =>
+    JSON.stringify({
+      materials: (
+        JSON.parse(prompt) as {
+          materials: { id: number; questions: { id: number }[] }[];
+        }
+      ).materials.map((material) => ({
+        id: material.id,
+        theme: "leisure",
+        topics: ["소풍 준비"],
+        keywords: ["picnic"],
+        grammar: ["modal"],
+        ...over.material,
+        questions: material.questions.map(({ id }) => ({
+          id,
+          explicitness: "explicit",
+          ...over.question,
+        })),
+      })),
+    });
