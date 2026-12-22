@@ -149,7 +149,7 @@ function cover(rows: Chart): ReasoningCase {
       mark(
         `${hits.join(", ")}에서 모든 점을 지남을 확인하고 다른 조합은 빠지는 점이 있음을 보였다.`,
         `${sampleObject} 그어 모든 점을 지났지만 나머지 모음을 찾지 않았다.`,
-        `가로줄로 지나지 않은 각 점의 세로줄을 중복 없이 더해 합이 ${n(total)}개인 모음만 골랐다. 이때 ${hits.join(", ")}가 남았다.`,
+        `가로줄로 지나지 않은 각 점의 세로줄을 중복 없이 더해 합이 ${n(total)}개인 모음만 골랐다. 이때 ${hits.join(", ")}${josa(hits.at(-1)!, "이", "가")} 남았다.`,
         `${wrong.lines}만 그어도 충분하다고 하여 ${position(wrong.miss!)}에 있는 점을 빠뜨렸다.`,
       ),
     ],
