@@ -2762,6 +2762,14 @@ function UnifiedWorkspaceContent({
                             : current,
                         )
                       }
+                      onOpenListening={
+                        can("english-listening")
+                          ? (id) => {
+                              if (navigate("english-listening"))
+                                setOpenListening({ id, version: Date.now() });
+                            }
+                          : undefined
+                      }
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
                       storageScope={storageScope}

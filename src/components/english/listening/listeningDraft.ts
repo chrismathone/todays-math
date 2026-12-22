@@ -42,22 +42,25 @@ export function editListeningDraft(document: ListeningDraft): ListeningEdit {
   };
 }
 
-export function newListeningQuestion(): ListeningEditQuestion {
+export function newListeningQuestion(choices = 2): ListeningEditQuestion {
   return {
     id: crypto.randomUUID(),
     prompt: "",
     explanation: "",
     answerChoiceId: null,
-    choices: [0, 1].map(() => ({ id: crypto.randomUUID(), text: "" })),
+    choices: Array.from({ length: choices }, () => ({
+      id: crypto.randomUUID(),
+      text: "",
+    })),
     evidence: [],
   };
 }
 
-export function newListeningGroup(): ListeningEditGroup {
+export function newListeningGroup(choices?: number): ListeningEditGroup {
   return {
     id: crypto.randomUUID(),
     audio: null,
     transcript: { revision: 1, text: "", spokenText: "", translation: null },
-    questions: [newListeningQuestion()],
+    questions: [newListeningQuestion(choices)],
   };
 }

@@ -517,7 +517,10 @@ describe("English resource bank", () => {
     fireEvent.click(screen.getByRole("button", { name: "지문 저장" }));
     await screen.findByRole("heading", { name: "저장한 제목" });
     current = passage({ ...current, title: "서버 최신 제목", revision: 3 });
-    fireEvent.click(screen.getByRole("button", { name: "목록 새로고침" }));
+    // 저장 뒤 목록을 다시 읽는 동안에는 단추가 없다
+    fireEvent.click(
+      await screen.findByRole("button", { name: "목록 새로고침" }),
+    );
     await screen.findByRole("heading", { name: "서버 최신 제목" });
     fireEvent.click(screen.getByRole("button", { name: "보관 해제" }));
     fireEvent.click(

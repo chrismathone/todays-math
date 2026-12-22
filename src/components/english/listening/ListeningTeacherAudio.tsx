@@ -13,10 +13,13 @@ export function ListeningTeacherAudio({
   url,
   durationMs,
   disabled,
+  compact = false,
 }: {
   url: string | undefined;
   durationMs: number;
   disabled: boolean;
+  /** 문제 제작 — 한 줄로 선다(상태 글줄은 읽어 주기만 한다) */
+  compact?: boolean;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const active = useRef(false);
@@ -91,7 +94,10 @@ export function ListeningTeacherAudio({
 
   const unavailable = !url || disabled;
   return (
-    <section className={styles.player} aria-label="교사 음원 재생">
+    <section
+      className={`${styles.player} ${compact ? styles.compact : ""}`}
+      aria-label="교사 음원 재생"
+    >
       {url ? (
         <audio
           ref={audioRef}
