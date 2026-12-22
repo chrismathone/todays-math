@@ -4260,6 +4260,7 @@ model EnglishListeningPracticeRun {
 
   @@index([studentId, setId, startedAt], map: "english_listening_practice_run_student_set_idx")
   @@index([studentId, startedAt], map: "english_listening_practice_run_student_started_idx")
+  @@index([setId, itemId, startedAt], map: "english_listening_practice_run_item_idx")
   @@map("english_listening_practice_run")
 }
 
@@ -4435,4 +4436,57 @@ model LectureWatchSummary {
   @@id([studentId, revisionId])
   @@index([revisionId, completedAt])
   @@map("lecture_watch_summary")
+}
+
+/// 영어 문항 한 줄(원장님 2026-12-22) — 마이그레이션 `20261222150000_english_item`. 코드는 원시 SQL 로만 읽고 쓴다
+/// (`src/lib/english/items/`). 여기 모델은 표류를 막는 거울이다 — CHECK · 부분 색인 · 사용자 · 지점 FK 는 SQL 에만 있다.
+model EnglishItem {
+  code            String    @id @db.VarChar(9)
+  store           String    @db.VarChar(20)
+  setId           String    @map("set_id") @db.Uuid
+  version         Int
+  itemId          String    @map("item_id") @db.VarChar(100)
+  skill           String    @db.VarChar(10)
+  ownerId         String?   @map("owner_id") @db.Uuid
+  branchId        String?   @map("branch_id") @db.Uuid
+  national        Boolean
+  grade           String    @db.VarChar(4)
+  difficulty      String?   @db.VarChar(4)
+  type            String    @db.VarChar(20)
+  theme           String?   @db.VarChar(20)
+  ability         String?   @db.VarChar(12)
+  origin          String    @db.VarChar(20)
+  sourceYear      Int?      @map("source_year") @db.SmallInt
+  sourceRound     Int?      @map("source_round") @db.SmallInt
+  number          Int       @db.SmallInt
+  setTitle        String    @map("set_title") @db.VarChar(200)
+  setItemCount    Int       @map("set_item_count") @db.SmallInt
+  setDurationMs   Int?      @map("set_duration_ms")
+  family          String?   @db.VarChar(80)
+  familyOrder     Int       @default(0) @map("family_order") @db.SmallInt
+  prompt          String    @db.VarChar(2000)
+  words           Int
+  wordsPerMinute  Int?      @map("words_per_minute") @db.SmallInt
+  durationMs      Int?      @map("duration_ms")
+  grammar         String[]  @default([])
+  search          String
+  assignable      Boolean
+  blockedReason   String?   @map("blocked_reason") @db.VarChar(200)
+  metadata        Json      @db.JsonB
+  edits           Json      @default("{}") @db.JsonB
+  contentSha256   String    @map("content_sha256") @db.Char(64)
+  measuredVersion Int       @map("measured_version") @db.SmallInt
+  classifyState   String    @default("waiting") @map("classify_state") @db.VarChar(8)
+  classifyTries   Int       @default(0) @map("classify_tries") @db.SmallInt
+  classified      Json?     @db.JsonB
+  rowSha256       String    @map("row_sha256") @db.Char(64)
+  sourceUpdatedAt DateTime  @map("source_updated_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  removedAt       DateTime? @map("removed_at") @db.Timestamptz
+
+  @@unique([store, setId, itemId], map: "english_item_source_key")
+  @@index([ownerId], map: "english_item_owner_idx")
+  @@index([branchId], map: "english_item_branch_idx")
+  @@map("english_item")
 }

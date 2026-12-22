@@ -147,6 +147,7 @@ export function withoutListeningLines(
 ): ListeningEditGroup {
   const { lines, ...transcript } = group.transcript;
   delete transcript.linesStale;
+  delete transcript.speechPace;
   return {
     ...group,
     transcript: lines?.some((line) => line.text.trim())

@@ -6,6 +6,7 @@
  */
 import {
   listeningLinesTranscript,
+  type ListeningSpeechPace,
   type ListeningTranscriptLine,
 } from "@/contracts/englishListening.contract";
 import type { ListeningScriptItem } from "@/contracts/englishListeningGenerate.contract";
@@ -31,6 +32,8 @@ export function listeningGroupFromItem(
     level: string | null;
     /** 발문을 한국어 목소리로 먼저 읽힌다 */
     announce?: boolean;
+    /** 만들 때 고른 학년 · 난이도 — 음성을 만들기 전에 저장하고 다시 열어도 빠르기가 남는다 */
+    pace?: ListeningSpeechPace;
     /** 대본을 쓴 모델(`ListeningGenerateResponse.model.name`) */
     model: string;
   },
@@ -54,7 +57,12 @@ export function listeningGroupFromItem(
   return {
     id: crypto.randomUUID(),
     audio: null,
-    transcript: { revision: 1, ...listeningLinesTranscript(lines), lines },
+    transcript: {
+      revision: 1,
+      ...listeningLinesTranscript(lines),
+      lines,
+      ...(options.pace ? { speechPace: options.pace } : {}),
+    },
     questions: [
       {
         id: crypto.randomUUID(),

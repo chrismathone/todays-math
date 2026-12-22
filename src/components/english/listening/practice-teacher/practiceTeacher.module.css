@@ -1423,37 +1423,6 @@
 .root .playerGap {
   height: 84px;
 }
-.root .script {
-  display: grid;
-  gap: 18px;
-}
-.root .script section {
-  display: grid;
-  gap: 6px;
-}
-.root .script h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-.root .script p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.root .script p span {
-  display: inline-block;
-  width: 22px;
-  color: var(--pt-muted);
-  font-weight: 700;
-}
-.root .script small {
-  display: block;
-  margin-left: 22px;
-  color: var(--pt-muted);
-  font-size: 12.5px;
-}
-
 /* ── 대상 고르기 창 ── */
 .root .picker {
   display: grid;

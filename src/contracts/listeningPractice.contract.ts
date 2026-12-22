@@ -136,6 +136,46 @@ export type ListeningPracticeSentence = z.infer<
   typeof listeningPracticeSentenceSchema
 >;
 
+/** 문항의 자리 규칙 — 정답 번호 · 문장 차례 · 문장 구간. 직접 만든 듣기의 문항도 같은 규칙이다(`listeningPracticeOwn.contract.ts`). */
+export function checkListeningPracticeItem(
+  item: {
+    answer: number;
+    choices: readonly unknown[];
+    audio: z.infer<typeof listeningPracticeAudioSchema>;
+    sentences: readonly ListeningPracticeSentence[];
+  },
+  ctx: Pick<z.RefinementCtx, "addIssue">,
+) {
+  if (item.answer > item.choices.length)
+    ctx.addIssue({
+      code: "custom",
+      path: ["answer"],
+      message: "정답 번호가 보기 수보다 큽니다.",
+    });
+  let previousEnd = item.audio.startMs;
+  item.sentences.forEach((sentence, position) => {
+    if (sentence.index !== position)
+      ctx.addIssue({
+        code: "custom",
+        path: ["sentences", position, "index"],
+        message: "문장 번호는 0부터 차례로 매깁니다.",
+      });
+    if (sentence.startMs < previousEnd)
+      ctx.addIssue({
+        code: "custom",
+        path: ["sentences", position, "startMs"],
+        message: "문장 구간은 문항 음원 안에서 앞 문장 뒤에 와야 합니다.",
+      });
+    if (sentence.endMs > item.audio.endMs)
+      ctx.addIssue({
+        code: "custom",
+        path: ["sentences", position, "endMs"],
+        message: "문장 구간이 문항 음원 밖으로 나갑니다.",
+      });
+    previousEnd = Math.max(previousEnd, sentence.endMs);
+  });
+}
+
 export const listeningPracticeItemSchema = z
   .strictObject({
     itemId: z.uuid(),
@@ -152,36 +192,7 @@ export const listeningPracticeItemSchema = z
     audio: listeningPracticeAudioSchema,
     sentences: z.array(listeningPracticeSentenceSchema).min(1).max(200),
   })
-  .superRefine((item, ctx) => {
-    if (item.answer > item.choices.length)
-      ctx.addIssue({
-        code: "custom",
-        path: ["answer"],
-        message: "정답 번호가 보기 수보다 큽니다.",
-      });
-    let previousEnd = item.audio.startMs;
-    item.sentences.forEach((sentence, position) => {
-      if (sentence.index !== position)
-        ctx.addIssue({
-          code: "custom",
-          path: ["sentences", position, "index"],
-          message: "문장 번호는 0부터 차례로 매깁니다.",
-        });
-      if (sentence.startMs < previousEnd)
-        ctx.addIssue({
-          code: "custom",
-          path: ["sentences", position, "startMs"],
-          message: "문장 구간은 문항 음원 안에서 앞 문장 뒤에 와야 합니다.",
-        });
-      if (sentence.endMs > item.audio.endMs)
-        ctx.addIssue({
-          code: "custom",
-          path: ["sentences", position, "endMs"],
-          message: "문장 구간이 문항 음원 밖으로 나갑니다.",
-        });
-      previousEnd = Math.max(previousEnd, sentence.endMs);
-    });
-  });
+  .superRefine(checkListeningPracticeItem);
 export type ListeningPracticeItem = z.infer<typeof listeningPracticeItemSchema>;
 
 export const listeningPracticeSetSchema = z

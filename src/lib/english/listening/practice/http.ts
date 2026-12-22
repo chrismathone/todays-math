@@ -462,6 +462,11 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
       "preview/sets/{id}",
       "preview/sets/{id}/audio/{id}",
       "preview/sets/{id}/images/**",
+      // 직접 만든 듣기
+      "preview/own",
+      "preview/own/{id}",
+      "preview/own/{id}/audio/{id}",
+      "preview/own/{id}/images/**",
     ].map((path) => ({ method, path, file: "preview/[...path]" })),
   ),
   // 학습 신호 지표(listen-signals) — 학생 기간[?from=&to=] · 학생 한 회차 · 반[?from=&to=]. 읽기만
