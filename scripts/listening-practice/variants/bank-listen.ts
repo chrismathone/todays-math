@@ -17,8 +17,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { wavBytes } from "./lib/chime";
-import { dictationBlocks } from "./lib/dictation";
-import { speechPcm } from "./lib/openai";
+import { dictationBlocks, type DictationBlock } from "./lib/dictation";
 import {
   argValue,
   BANK_SHARED_DIR,
@@ -26,7 +25,11 @@ import {
   LEVELS,
   parseBankRef,
 } from "./lib/paths";
-import { speechRequests, trimmedSamples } from "./synthesize";
+import {
+  placeCachedClips,
+  speechRequests,
+  type SpeechEntry,
+} from "./synthesize";
 
 const SOURCE = path.join(__dirname, "lib", "dictate.swift");
 const TOOL = path.join(BANK_SHARED_DIR, "bin", "dictate");
@@ -39,52 +42,70 @@ function dictateTool(): string {
   return TOOL;
 }
 
+/** 영어 조각을 받아써 대본과 어긋난 것만 돌려준다. `pcmOf` 는 깎은 소리. */
+export function dictateClips(
+  requests: SpeechEntry[],
+  pcmOf: (clipId: string) => Int16Array,
+): { clipId: string; blocks: DictationBlock[] }[] {
+  const dir = mkdtempSync(path.join(tmpdir(), "bank-listen-"));
+  try {
+    const texts = new Map<string, { id: string; text: string }>();
+    for (const r of requests) {
+      if (r.clip.narrator) continue;
+      const file = path.join(dir, `${r.clip.clipId}.wav`);
+      writeFileSync(file, wavBytes(new Int16Array(pcmOf(r.clip.clipId))));
+      texts.set(file, { id: r.clip.clipId, text: r.request.input });
+    }
+    if (!texts.size) return [];
+    const heard = execFileSync(dictateTool(), [...texts.keys()], {
+      encoding: "utf8",
+      maxBuffer: 1 << 26,
+      stdio: ["ignore", "pipe", "inherit"],
+    })
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as { file: string; text?: string });
+    if (heard.length !== texts.size)
+      throw new Error(`받아쓴 조각 ${heard.length} / ${texts.size}`);
+    return heard.flatMap(({ file, text }) => {
+      const clip = texts.get(file)!;
+      const blocks = dictationBlocks(clip.text, text ?? "");
+      return blocks.length ? [{ clipId: clip.id, blocks }] : [];
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+export const blockText = (b: DictationBlock) =>
+  `${b.kind}: 대본 «${b.script}» · 들림 «${b.heard}»`;
+
 async function main() {
   const ref = parseBankRef(argValue("--grade"), argValue("--bank"));
-  let flagged = 0;
   const wanted = (argValue("--levels") ?? LEVELS.join(",")).split(",");
+  let flagged = 0;
   for (const level of LEVELS.filter((l) => wanted.includes(l))) {
-    const dir = mkdtempSync(path.join(tmpdir(), "bank-listen-"));
-    try {
-      const texts = new Map<string, { id: string; text: string }>();
-      for (const r of speechRequests(ref, level).requests) {
-        if (r.clip.narrator) continue;
-        // 열쇠가 없으면 받아 둔 것만 읽는다 — 여기서 사지 않는다.
-        const got = await speechPcm(r.request, clipCacheDir(ref), null, r.take);
-        if (!got) throw new Error(`${level} ${r.clip.clipId} 조각이 없습니다.`);
-        const file = path.join(dir, `${r.clip.clipId}.wav`);
-        writeFileSync(file, wavBytes(new Int16Array(trimmedSamples(got.pcm))));
-        texts.set(file, { id: r.clip.clipId, text: r.request.input });
-      }
-      const files = [...texts.keys()];
-      const heard = execFileSync(dictateTool(), files, {
-        encoding: "utf8",
-        maxBuffer: 1 << 26,
-        stdio: ["ignore", "pipe", "inherit"],
-      })
-        .trim()
-        .split("\n")
-        .map((line) => JSON.parse(line) as { file: string; text?: string });
-      if (heard.length !== files.length)
-        throw new Error(`받아쓴 조각 ${heard.length} / ${files.length}`);
-      for (const { file, text } of heard) {
-        const clip = texts.get(file)!;
-        const blocks = dictationBlocks(clip.text, text ?? "");
-        if (blocks.length) flagged++;
-        for (const b of blocks)
-          console.log(
-            `${ref.grade} ${ref.bank} ${level} ${clip.id} ${b.kind}: 대본 «${b.script}» · 들림 «${b.heard}»`,
-          );
-      }
-      console.log(`[${ref.grade} ${ref.bank} ${level}] 조각 ${files.length}`);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const { steps, requests } = speechRequests(ref, level);
+    // 열쇠 없이 받아 둔 것만 읽는다 — 여기서 사지 않는다.
+    const placed = await placeCachedClips(steps, requests, clipCacheDir(ref));
+    const found = dictateClips(
+      requests.filter((r) => placed.pcmById.has(r.clip.clipId)),
+      (id) => placed.pcmById.get(id)!,
+    );
+    flagged += found.length;
+    for (const { clipId, blocks } of found)
+      for (const b of blocks)
+        console.log(
+          `${ref.grade} ${ref.bank} ${level} ${clipId} ${blockText(b)}`,
+        );
+    console.log(
+      `[${ref.grade} ${ref.bank} ${level}] 받아 둔 조각 ${placed.pcmById.size}/${requests.length}`,
+    );
   }
   console.log(`걸린 조각 ${flagged}`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (process.argv[1]?.endsWith("bank-listen.ts"))
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });

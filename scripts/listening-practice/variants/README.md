@@ -150,7 +150,7 @@
 
 여섯 학년이 같은 배정이다 — 12유형 × 하 · 중 · 상 × 25 = 학년마다 900문항(20문항 묶음 × 난이도마다 15) · 모두 5,400. 세 묶음마다 유형마다 다섯.
 기출 회차에 매이지 않는 문항이고, 음원을 만드는 길은 변형과 같다(`--round` 대신 `--bank 1..15`).
-원고는 구독 CLI 만 쓴다(값 0). 음성은 `.env` 의 `OPENAI_API_KEY_PREV` 로 산다. 상한은 `listening-bank/_shared/budget.json`(묶음 $1 · 전체 $20)이고 명령줄로는 낮출 수만 있다.
+원고는 구독 CLI 만 쓴다(값 0). 음성은 `.env.development.local` 의 `LISTENING_BANK_OPENAI_API_KEY`(은행 합성 전용 · 기간 한도 있음 — 429 면 되풀이하지 않고 멈춘다)로 산다. 상한은 `listening-bank/_shared/budget.json`(묶음 $1 · 전체 $65)이고 명령줄로는 낮출 수만 있다.
 
 ```bash
 V=scripts/listening-practice/variants
@@ -160,6 +160,8 @@ npx tsx $V/bank-plan.ts --grades $ALL --groups 1                        # ② �
 npx tsx $V/bank-dedupe.ts                                               # ③ 겹치는 줄을 다른 모델이 찾아 갈아 끼움 (--count 는 셈만)
 npx tsx $V/bank-run.ts --grades $ALL --bundles 1,2,3 --jobs 6           # ④ 쓰기 → 기계 검사 → 정답 없는 풀이 → 고쳐 쓰기
 npx tsx $V/bank-check.ts --grades 중2 --bundles 1 --sample 10           # 셈 · 겹침 · 직접 읽을 표본
+npx tsx $V/bank-near.ts --grades $ALL --bundles 1 --top 40              # 이야기가 닮은 기출 짝(모델에 보내지 않음) — 나란히 읽는다
+npx tsx $V/bank-voice.ts --grades $ALL --bundles 1,2,3 --yes             # ⑤ 다 지난 묶음만 합성 → 두 검사 → 다시 녹음(두 번까지) → 잇기
 npx tsx $V/synthesize.ts --grade 중2 --bank 1 --level mid               # 계획과 어림 값, --yes 로 삼
 npx tsx $V/bank-audio.ts --grade 중2 --bank 1 --level mid               # 조각의 멈춤 · 늘어짐
 npx tsx $V/bank-listen.ts --grade 중2 --bank 1 --levels mid             # 기기 안 받아쓰기로 빠진 말 · 되풀이한 말(값 0)

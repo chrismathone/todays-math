@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
-  OPENAI_ENV_FILE,
+  openAiEnvFile,
   argValue,
   clipCacheDir,
   hasYes,
@@ -22,6 +22,8 @@ import {
   openAiKeyName,
   parseBankRef,
   readKeyFromFile,
+  type BankRef,
+  type VariantLevel,
 } from "./lib/paths";
 import {
   NARRATOR_TAKES,
@@ -31,6 +33,7 @@ import {
   placeCachedClips,
   speechRequests,
   type RetakeEntry,
+  type SpeechEntry,
 } from "./synthesize";
 import { startChimePcm, wavBytes } from "./lib/chime";
 import { budgetGate } from "./lib/budget";
@@ -85,6 +88,90 @@ export function soundDefects(clip: {
 const median = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
+/** 조각마다 길이와 소리의 흠. 스무 개나 되는 짧은 «N번.» 은 안내 목소리의 가운데 값에 넣지 않는다. */
+export function soundRows(
+  requests: SpeechEntry[],
+  pcmOf: (clipId: string) => Int16Array,
+) {
+  const rows = requests.map(({ clip, request }) => {
+    const pcm = pcmOf(clip.clipId);
+    const seconds = pcm.length / SAMPLE_RATE;
+    return {
+      clip,
+      text: request.input,
+      seconds,
+      cps: request.input.length / seconds,
+      speed: request.speed ?? 1,
+      innerSilenceMs: longestInnerSilenceMs(pcm, SAMPLE_RATE),
+    };
+  });
+  const medianOf = (narrator: boolean) =>
+    median(
+      rows
+        .filter((r) => r.clip.narrator === narrator && r.clip.role !== "number")
+        .map((r) => r.cps),
+    );
+  const medians = { ko: medianOf(true), en: medianOf(false) };
+  return rows.map((row) => ({
+    ...row,
+    defects: soundDefects({
+      narrator: row.clip.narrator,
+      chars: row.text.length,
+      seconds: row.seconds,
+      innerSilenceMs: row.innerSilenceMs,
+      speed: row.speed,
+      medianCps: row.clip.narrator ? medians.ko : medians.en,
+    }),
+  }));
+}
+
+/** 조각을 다시 산다 — 고른 녹음을 `retakes.json`(안내 목소리는 공용 파일)에 적는다. 잇기는 `synthesize.ts`. */
+export async function buyRetakes(
+  ref: BankRef,
+  level: VariantLevel,
+  wanted: SpeechEntry[],
+  options: { yes: boolean; maxTake?: number },
+): Promise<boolean> {
+  const cache = clipCacheDir(ref);
+  const next = wanted.map((r) => {
+    let take = r.take + 1;
+    while (hasSpeech(r.request, r.cacheDir ?? cache, take)) take++;
+    return { ...r, take };
+  });
+  if (next.some((r) => r.take > (options.maxTake ?? 4)))
+    throw new Error("한 조각은 네 번까지만 다시 녹음합니다.");
+  const planUsd = next.reduce(
+    (n, { request }) =>
+      n +
+      estimateTtsUsd(
+        estimateSpeechSeconds(request),
+        request.input.length + (request.instructions?.length ?? 0),
+      ),
+    0,
+  );
+  budgetGate({
+    ref,
+    command: `bank-audio ${level}`,
+    planUsd,
+    yes: options.yes,
+  });
+  if (!options.yes) return false;
+  const key = readKeyFromFile(openAiEnvFile(ref), openAiKeyName(ref));
+  const retakes: Record<string, RetakeEntry> = loadRetakes(ref, level);
+  const narrator = loadNarratorTakes();
+  for (const r of next) {
+    await speechPcm(r.request, r.cacheDir ?? cache, key, r.take);
+    if (r.cacheDir) narrator[r.requestKey] = r.take;
+    else retakes[r.clip.clipId] = { take: r.take, request: r.requestKey };
+  }
+  writeFileAtomic(NARRATOR_TAKES, `${JSON.stringify(narrator, null, 2)}\n`);
+  writeFileAtomic(
+    path.join(levelDir(ref, level), "retakes.json"),
+    `${JSON.stringify(retakes, null, 2)}\n`,
+  );
+  return true;
+}
+
 const LISTEN_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -118,39 +205,9 @@ async function main() {
     const wanted = requests.filter((r) => retake.includes(r.clip.clipId));
     if (wanted.length !== retake.length)
       throw new Error("--retake 에 모르는 조각이 있습니다.");
-    const next = wanted.map((r) => {
-      let take = r.take + 1;
-      while (hasSpeech(r.request, r.cacheDir ?? cache, take)) take++;
-      return { ...r, take };
-    });
-    if (next.some((r) => r.take > 4))
-      throw new Error("한 조각은 네 번까지만 다시 녹음합니다.");
-    const planUsd = next.reduce(
-      (n, { request }) =>
-        n +
-        estimateTtsUsd(
-          estimateSpeechSeconds(request),
-          request.input.length + (request.instructions?.length ?? 0),
-        ),
-      0,
-    );
-    budgetGate({ ref, command: `bank-audio ${level}`, planUsd, yes: hasYes() });
-    if (!hasYes()) return;
-    const key = readKeyFromFile(OPENAI_ENV_FILE, openAiKeyName(ref));
-    const retakes: Record<string, RetakeEntry> = loadRetakes(ref, level);
-    const narrator = loadNarratorTakes();
-    for (const r of next) {
-      await speechPcm(r.request, r.cacheDir ?? cache, key, r.take);
-      if (r.cacheDir) narrator[r.requestKey] = r.take;
-      else retakes[r.clip.clipId] = { take: r.take, request: r.requestKey };
-    }
-    writeFileAtomic(NARRATOR_TAKES, `${JSON.stringify(narrator, null, 2)}\n`);
-    writeFileAtomic(
-      path.join(levelDir(ref, level), "retakes.json"),
-      `${JSON.stringify(retakes, null, 2)}\n`,
-    );
+    if (!(await buyRetakes(ref, level, wanted, { yes: hasYes() }))) return;
     console.log(
-      `다시 녹음 ${next.length}개 — synthesize.ts --bank ${ref.bank} --level ${level} 로 다시 이으세요.`,
+      `다시 녹음 ${wanted.length}개 — synthesize.ts --bank ${ref.bank} --level ${level} 로 다시 이으세요.`,
     );
     return;
   }
@@ -235,35 +292,12 @@ async function main() {
     return;
   }
 
-  const rows = requests.map(({ clip, request }) => {
-    const pcm = pcmOf(clip.clipId);
-    const seconds = pcm.length / SAMPLE_RATE;
-    return {
-      clip,
-      text: request.input,
-      seconds,
-      cps: request.input.length / seconds,
-      speed: request.speed ?? 1,
-      innerSilenceMs: longestInnerSilenceMs(pcm, SAMPLE_RATE),
-    };
-  });
-  const medians = [true, false].map((narrator) =>
-    median(rows.filter((r) => r.clip.narrator === narrator).map((r) => r.cps)),
-  );
-  let found = 0;
-  for (const row of rows) {
-    const defects = soundDefects({
-      narrator: row.clip.narrator,
-      chars: row.text.length,
-      seconds: row.seconds,
-      innerSilenceMs: row.innerSilenceMs,
-      speed: row.speed,
-      medianCps: medians[row.clip.narrator ? 0 : 1],
-    });
-    if (!defects.length) continue;
-    found++;
-    console.log(`- ${row.clip.clipId}: ${defects.join(" · ")} — ${row.text}`);
-  }
+  const rows = soundRows(requests, pcmOf);
+  const flagged = rows.filter((row) => row.defects.length);
+  for (const row of flagged)
+    console.log(
+      `- ${row.clip.clipId}: ${row.defects.join(" · ")} — ${row.text}`,
+    );
   const words = source.items.reduce(
     (n, item) =>
       n + item.lines.reduce((m, l) => m + l.en.split(/\s+/).length, 0),
@@ -273,7 +307,7 @@ async function main() {
     .filter((r) => !r.clip.narrator)
     .reduce((n, r) => n + r.seconds, 0);
   console.log(
-    `조각 ${rows.length}개 · 흠 ${found}개 · 말 빠르기 1분에 ${Math.round(words / (speech / 60))}낱말`,
+    `조각 ${rows.length}개 · 흠 ${flagged.length}개 · 말 빠르기 1분에 ${Math.round(words / (speech / 60))}낱말`,
   );
 }
 

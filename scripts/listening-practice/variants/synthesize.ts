@@ -28,7 +28,7 @@ import { createHash } from "node:crypto";
 import {
   BANK_NARRATOR_CACHE,
   BANK_SHARED_DIR,
-  OPENAI_ENV_FILE,
+  openAiEnvFile,
   sharedDirFor,
   isBank,
   openAiKeyName,
@@ -322,7 +322,7 @@ async function main() {
       console.log("계획만 출력했습니다. 합성하려면 --yes 를 붙이세요.");
       return;
     }
-    const key = readKeyFromFile(OPENAI_ENV_FILE, openAiKeyName(ref));
+    const key = readKeyFromFile(openAiEnvFile(ref), openAiKeyName(ref));
     await mapLimit(missing, 4, async ({ request, take, cacheDir: own }) => {
       const result = await speechPcm(request, own ?? cacheDir, key, take);
       if (result && !result.cached) {

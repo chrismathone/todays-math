@@ -1,5 +1,5 @@
 /** 듣기 문항 은행 — 배정표 · 묶음 자리 · 예산 · 문항 검사 · 풀이 판정(2026-12-22). 바깥 부름은 없다. */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import path from "node:path";
 import {
   BANK_ROOT,
@@ -83,6 +83,8 @@ import {
   placeTimeline,
 } from "../../../scripts/listening-practice/variants/lib/timeline";
 
+import { speechPcm } from "../../../scripts/listening-practice/variants/lib/openai";
+
 const count = <T>(values: T[]) =>
   values.reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<T, number>());
 
@@ -92,7 +94,7 @@ describe("묶음의 자리와 예산", () => {
     expect(variantRoot(ref)).toBe(path.join(BANK_ROOT, "중2", "1"));
     expect(levelDir(ref, "mid").startsWith(BANK_ROOT)).toBe(true);
     expect(roundLabel(ref)).toBe("중2 은행 1");
-    expect(openAiKeyName(ref)).toBe("OPENAI_API_KEY_PREV");
+    expect(openAiKeyName(ref)).toBe("LISTENING_BANK_OPENAI_API_KEY");
     const round = parseRoundRef("중2", "2025-1");
     expect(openAiKeyName(round)).toBe("OPENAI_API_KEY");
     expect(variantRoot(round)).toContain("listening-variants");
@@ -634,6 +636,22 @@ describe("받아쓰기와 대본의 견줌", () => {
     );
     expect(kinds("It costs $20.", "it costs twenty dollars")).toEqual([]);
     expect(kinds("The kiln is hot.", "the kill is hot")).toEqual([]);
+  });
+});
+
+describe("은행 열쇠의 기간 한도", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("429 면 한 번만 부르고 멈춘다", async () => {
+    const fetcher = vi.fn(async () => new Response("quota", { status: 429 }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(
+      speechPcm(
+        { model: "m", voice: "v", input: "Hi." },
+        "/없는 자리/listening-bank/중2/12/_clip-cache",
+        "열쇠",
+      ),
+    ).rejects.toThrow("429");
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
 

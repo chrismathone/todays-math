@@ -4,6 +4,8 @@
  *   npx tsx scripts/listening-practice/variants/bank-dedupe.ts [--types location] [--rounds 2] [--jobs 6]   # 찾고 갈아 끼우기
  *   npx tsx scripts/listening-practice/variants/bank-dedupe.ts --count                                      # 같은 정답 · 그림 수 세기
  *
+ *   npx tsx scripts/listening-practice/variants/bank-dedupe.ts --replace 칸,칸                                # 읽어 보고 고른 칸을 새 문제로
+ *
  * · 견주는 것: 같은 유형의 은행 줄 전부(학년 · 난이도를 가리지 않는다)와 변형 72세트의 같은 유형. 변형의 줄은 원고의 근거 글로 짓는다.
  * · 이미 본 줄은 다시 새 줄로 넣지 않는다(`_shared/dedupe/{유형}.json` 에 줄의 글을 적어 둔다 — 줄이 바뀌면 다시 본다).
  * · 짝 가운데 원고를 아직 안 쓴 쪽을 간다. 둘 다 썼으면 뒤의 것을 가는데, 원고는 지우지 않고 `replaced/` 로 옮긴다.
@@ -13,6 +15,7 @@ import path from "node:path";
 import {
   BANK_TYPES,
   type BankScenario,
+  type BankSlot,
   type ListeningQuestionType,
 } from "./lib/bankPlan";
 import { DEDUPE_SCHEMA, dedupePrompt, tableLine } from "./lib/bankPrompt";
@@ -96,6 +99,33 @@ export function linesToReplace(
   return out;
 }
 
+/** 칸들의 상황을 새 문제로 갈고 저장한다. 쓴 원고가 있으면 지우지 않고 `replaced/` 로 옮긴다. */
+async function replaceLines(
+  pool: CliPool,
+  plans: Plans,
+  targets: BankSlot[],
+  avoid: string[],
+) {
+  const byId = new Map(targets.map((s) => [s.id, s]));
+  for (let i = 0; i < targets.length; i += 30) {
+    const chunk = targets.slice(i, i + 30);
+    for (const s of await askScenarios(pool, chunk, plans, avoid)) {
+      plans.get(s.id.split("-")[0] as GradeKo)!.scenarios.set(s.id, s);
+      const file = recordFile(byId.get(s.id)!);
+      if (existsSync(file)) {
+        const kept = path.join(BANK_SHARED_DIR, "replaced");
+        mkdirSync(kept, { recursive: true });
+        renameSync(
+          file,
+          path.join(kept, `${path.basename(file, ".json")}-${Date.now()}.json`),
+        );
+      }
+    }
+  }
+  for (const [grade, { slots: own, scenarios }] of plans)
+    savePlan(grade, own, scenarios);
+}
+
 async function dedupeType(
   pool: CliPool,
   plans: Plans,
@@ -155,26 +185,7 @@ async function dedupeType(
       const now = plans.get(id.split("-")[0] as GradeKo)!.scenarios.get(id)!;
       return `- ${id}: ${now.situation} (겹친 까닭: ${pair.why})`;
     });
-    for (let i = 0; i < targets.length; i += 30) {
-      const chunk = targets.slice(i, i + 30);
-      for (const s of await askScenarios(pool, chunk, plans, avoid)) {
-        plans.get(s.id.split("-")[0] as GradeKo)!.scenarios.set(s.id, s);
-        const file = recordFile(slots.get(s.id)!);
-        if (existsSync(file)) {
-          const kept = path.join(BANK_SHARED_DIR, "replaced");
-          mkdirSync(kept, { recursive: true });
-          renameSync(
-            file,
-            path.join(
-              kept,
-              `${path.basename(file, ".json")}-${Date.now()}.json`,
-            ),
-          );
-        }
-      }
-    }
-    for (const [grade, { slots: own, scenarios }] of plans)
-      savePlan(grade, own, scenarios);
+    await replaceLines(pool, plans, targets, avoid);
   }
 }
 
@@ -205,6 +216,26 @@ async function main() {
     return;
   }
   const pool = new CliPool(Number(argValue("--jobs") ?? 6));
+  const manual = argValue("--replace")?.split(",");
+  if (manual) {
+    // 사람이 읽고 «같은 문제»라 본 칸 — 까닭은 적지 않는다(기출과 닮은 것이면 기출의 내용이 쓰는 이에게 가지 않게).
+    const targets = [...plans.values()]
+      .flatMap((p) => p.slots)
+      .filter((s) => manual.includes(s.id));
+    if (targets.length !== manual.length)
+      throw new Error("모르는 칸이 있습니다.");
+    for (const type of BANK_TYPES) {
+      const own = targets.filter((s) => s.type === type);
+      if (!own.length) continue;
+      const avoid = own.flatMap((s) => {
+        const now = plans.get(s.grade)!.scenarios.get(s.id);
+        return now ? [`- ${s.id}: ${now.situation}`] : [];
+      });
+      await replaceLines(pool, plans, own, avoid);
+    }
+    console.log(`갈아 끼운 칸 ${targets.length}`);
+    return;
+  }
   const variants = variantLines();
   const only = argValue("--types")?.split(",");
   const results = await Promise.allSettled(

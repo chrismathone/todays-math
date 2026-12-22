@@ -417,7 +417,11 @@ export function bankCost(
 export function allBankCosts(): number {
   const retries = readRetryLedger(BANK_RETRY_LEDGER);
   let total = retries
-    .filter((entry) => entry.round === null)
+    // 묶음에 속하지 않는 것 — 같이 쓰는 안내 목소리의 다시 함.
+    .filter(
+      (entry) =>
+        entry.round === null || entry.round.startsWith("bank/_shared/"),
+    )
     .reduce((n, entry) => n + entry.usd, 0);
   total += cacheSpend(BANK_NARRATOR_CACHE).usd;
   for (const grade of GRADES)

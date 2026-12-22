@@ -296,8 +296,10 @@ export function choiceValue(choice: string): number | null {
   const amount =
     /^(\d+(?:\.\d+)?) ?(명|개|권|장|마리|대|자루|병|분|km|m)$/.exec(choice);
   if (amount) return Number(amount[1]);
-  const day = /^([월화수목금토일])요일$/.exec(choice);
-  return day ? "월화수목금토일".indexOf(day[1]) : null;
+  const day = /^(?:(이번|다음) 주 )?([월화수목금토일])요일$/.exec(choice);
+  return day
+    ? "월화수목금토일".indexOf(day[2]) + (day[1] === "다음" ? 7 : 0)
+    : null;
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

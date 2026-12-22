@@ -165,9 +165,9 @@ export const SHARED_DIR = path.join(DATA_ROOT, "listening-variants", "_shared");
 export const BANK_SHARED_DIR = path.join(BANK_ROOT, "_shared");
 export const sharedDirFor = (ref: SetRef) =>
   isBank(ref) ? BANK_SHARED_DIR : SHARED_DIR;
-/** 은행의 합성은 다른 이름의 열쇠를 읽는다 — `OPENAI_API_KEY` 는 2026-12-22 에 401 이었다. */
+/** 은행의 합성은 제 열쇠를 읽는다(2026-12-22 원장님 — 은행 합성에만 쓰는 열쇠 · 기간 한도가 걸려 있다). */
 export const openAiKeyName = (ref: SetRef) =>
-  isBank(ref) ? "OPENAI_API_KEY_PREV" : "OPENAI_API_KEY";
+  isBank(ref) ? "LISTENING_BANK_OPENAI_API_KEY" : "OPENAI_API_KEY";
 
 /** `--level low|mid|high` — 빠지거나 틀리면 거절. */
 export function levelFromArgs(argv = process.argv): VariantLevel {
@@ -199,6 +199,11 @@ export const KR_VOCAB_PDF = path.join(
 export const OPENAI_ENV_FILE = TEST_ROOT
   ? path.join(TEST_ROOT, "keys", "openai.env")
   : "/Users/bagsoseon/orca/todays-math/.env";
+/** 은행의 열쇠가 있는 파일 — 변형과 다르다. */
+export const openAiEnvFile = (ref: SetRef) =>
+  !isBank(ref) || TEST_ROOT
+    ? OPENAI_ENV_FILE
+    : "/Users/bagsoseon/orca/todays-math/.env.development.local";
 export const ELEVENLABS_ENV_FILE = TEST_ROOT
   ? path.join(TEST_ROOT, "keys", "elevenlabs.env")
   : "/Users/bagsoseon/orca/workspaces/todays-math/at-lec/.env.local";
