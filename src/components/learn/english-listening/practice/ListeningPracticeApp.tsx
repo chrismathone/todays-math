@@ -46,6 +46,7 @@ import {
   remembered,
   roundTitle,
 } from "./labels";
+import { practiceRelistens } from "@/contracts/listeningPracticeSteps.contract";
 import { PracticeItemFlow, type SessionSpec } from "./PracticeItemFlow";
 import {
   homeworkPortions,
@@ -215,6 +216,7 @@ export function ListeningPracticeApp({
   // 회차 끝 — 숫자는 서버 기록(`GET records?setId=` · 검토 F8)을 받은 뒤에 그린다(null 은 받는 중)
   const [roundEnd, setRoundEnd] = useState<{
     title: string;
+    noRelisten?: boolean;
     summary: RoundSummary | null;
   } | null>(null);
   const gradeButton = useRef<HTMLButtonElement>(null);
@@ -423,6 +425,9 @@ export function ListeningPracticeApp({
         title: set ? titleOf(set) : homeworkTitle(first) || "과제",
         homeworkId: portion.homework.homeworkId,
         homeworkDate: portion.date,
+        ...(practiceRelistens(portion.homework.policy.steps) === false
+          ? { noRelisten: true }
+          : {}),
         ...(revisedApp ? { revised: true } : {}),
         ...(revisedApp && revisedLabel ? { revisedLabel: true } : {}),
         items: items.map((i) => ({
@@ -636,11 +641,12 @@ export function ListeningPracticeApp({
     const local = summarizeRound(records, spec.items.length);
     const setIds = [...new Set(spec.items.map((i) => i.setId))];
     // 실전 뒤 «틀린 문항 연습하기»는 이번 판의 기록으로(서버의 «한 번에»는 실전의 첫 답이라 늘 0 — 보고서)
+    const { title, noRelisten } = spec;
     if (spec.mode === "wrong" || !setIds.length) {
-      setRoundEnd({ title: spec.title, summary: local });
+      setRoundEnd({ title, noRelisten, summary: local });
       return;
     }
-    setRoundEnd({ title: spec.title, summary: null });
+    setRoundEnd({ title, noRelisten, summary: null });
     const found = await Promise.all(
       setIds.map((id) => source.roundRecord(id).catch(() => null)),
     );
@@ -653,7 +659,7 @@ export function ListeningPracticeApp({
         : homeworkSummaryFrom(known, spec.items);
     setRoundEnd((now) =>
       now && now.title === spec.title && now.summary === null
-        ? { title: spec.title, summary: summary ?? local }
+        ? { title, noRelisten, summary: summary ?? local }
         : now,
     );
   }
@@ -662,6 +668,7 @@ export function ListeningPracticeApp({
     return (
       <RoundEnd
         title={roundEnd.title}
+        noRelisten={roundEnd.noRelisten}
         summary={roundEnd.summary}
         onList={() => setRoundEnd(null)}
       />

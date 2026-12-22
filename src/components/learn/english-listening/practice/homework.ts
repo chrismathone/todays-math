@@ -2,6 +2,7 @@
  * 듣기평가 연습 — 학생 숙제의 몫 · 글(연습 화면과 영어듣기 첫 화면이 같이 쓴다 · 원장님 2026-12-22 «배정된 숙제만»).
  * 서버 `GET today` 가 준 오늘 몫과 받는 기한(7일) 안의 늦은 몫을 한 줄씩으로 편다.
  */
+import { practiceStepsLine } from "@/contracts/listeningPracticeSteps.contract";
 import { KIND_LONG, roundTitle } from "./labels";
 import type {
   PracticeDictationForm,
@@ -51,8 +52,9 @@ const DICTATION_FORM: Record<PracticeDictationForm, string> = {
   advanced: "심화형",
 };
 
-/** «받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시» */
+/** «받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시» — 문제풀이 단계가 있는 과제는 그 차례 */
 export function policyLine(policy: PracticeTodayHomework["policy"]): string {
+  if (policy.steps) return practiceStepsLine(policy.steps, true);
   if (policy.dictationScope === "none") return "받아쓰기 없음";
   return [
     `받아쓰기 ${DICTATION_FORM[policy.dictationForm]}`,
