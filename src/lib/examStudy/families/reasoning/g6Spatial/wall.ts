@@ -112,7 +112,7 @@ function buildWall([rods, place, upright]: Bricks): ReasoningCase {
         error: `$${place}$번째 낱개만 있는 쪽에 세운 막대와 눕힌 두 막대의 쌍만 넣어도 모두 찬다고 본다.`,
       },
       {
-        full: `두 자리 차이만큼 번갈아 눕힌 후 $${flat}$개 중 남은 것이 짝수여야 함을 이용하여 ${row}와 차이 ${numbers(distances)}만 남긴다.`,
+        full: `두 자리 차이만큼 번갈아 눕힌 후 $${flat}$개 중 남은 것이 짝수여야 함을 이용하여 ${odd ? "아래층과" : "위층과"} 차이 ${numbers(distances)}만 남긴다.`,
         partial: `두 낱개 사이에서 쓸 수 있는 막대가 $${flat}$개 이하이고 두 자리는 $${farthest}$칸보다 멀리 떨어질 수 없음을 밝힌다.`,
         alternative: `전체 $${width}$줄에서 세워 둔 $${upright}$줄을 뺀 뒤 바깥쪽을 두 줄씩 줄여 가며 두 낱개를 포함한 부분의 길이를 살핀다.`,
         error: `눕히는 $${flat}$개를 낱개 사이에서만 써야 한다고 보아 바깥에 두 개씩 남길 수 있음을 놓친다.`,

@@ -178,8 +178,9 @@ export function fixJosaFaults(text: string): string {
   let last = 0;
   for (const { index, text: hit, josa } of scanJosa(text)) {
     const end = index + hit.length;
-    // 띄어 쓴 «이»는 조사가 아닐 수 있어 두고 본다.
-    if (hit.slice(0, -josa.length).endsWith(" ")) continue;
+    // 띄어 쓴 «이»는 «이 식»의 «이»일 수 있다 — 뒤가 «되다»일 때만 조사로 본다.
+    if (josa === "이" && hit.endsWith("$ 이") && !text.startsWith(" 되", end))
+      continue;
     out += text.slice(last, end - josa.length) + JOSA_OPPOSITE[josa]!;
     last = end;
   }

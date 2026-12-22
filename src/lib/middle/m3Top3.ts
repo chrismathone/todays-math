@@ -151,7 +151,7 @@
 import { intBetween, pick } from "../elementary/rng";
 import type { Rng } from "../elementary/types";
 
-import { eulReul, euroRo } from "./m2Josa";
+import { eulReul, euroRo, iGa } from "./m2Josa";
 import type { Sift } from "./m3Top";
 import type { MidProblem, TypeEntry } from "./types";
 
@@ -1121,7 +1121,7 @@ function renderRootSum(rng: Rng): Body {
     // ㉱ 발문은 $n$ 하나만 쓴다 — 해설이 새로 들이는 글자 $k$ 는 발문에 없다.
     `자연수 $k$에 대하여 $n=k^{2}$으로 놓으면 주어진 식은 ` +
       `$\\sqrt{k^{2}}+\\dfrac{${d}}{\\sqrt{k^{2}}}=k+\\dfrac{${d}}{k}$이다.`,
-    `이 값이 자연수가 되려면 $\\dfrac{${d}}{k}$가 자연수이어야 하므로 ` +
+    `이 값이 자연수가 되려면 $\\dfrac{${d}}{k}$${iGa(d)} 자연수이어야 하므로 ` +
       `$k$는 $${d}$의 약수이다.`,
     `$${d}$의 약수는 $${divs.join("$, $")}$이므로 $n=k^{2}$의 값은 차례로 ` +
       `$${divSquares.join("$, $")}$이다.`,

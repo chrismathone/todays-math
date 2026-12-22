@@ -1,4 +1,7 @@
 {
+  "reasoning-g3-measure-bags": {
+    "version": "1-740ef860928d"
+  },
   "reasoning-g4-foundation-strip": {
     "version": "1-16e64282b40d"
   },
@@ -89,6 +92,9 @@
   },
   "reasoning-g4-lesson-high-rod-stock": {
     "version": "1-be29a663f9b0"
+  },
+  "reasoning-g4-lesson-high-triangular-wreath": {
+    "version": "1-25fa00d3c51f"
   },
   "reasoning-g4-lesson-high-two-blends": {
     "version": "1-f60703bb08ed"
@@ -181,6 +187,15 @@
   "reasoning-g4-lesson-trapezoid-test": {
     "version": "1-13c12e65ff9d"
   },
+  "reasoning-g4-reach-grid-lines": {
+    "version": "1-adb424df5fdb"
+  },
+  "reasoning-g5-bridge-two-numbers": {
+    "version": "1-7b24ad33f06d"
+  },
+  "reasoning-g5-flash-intervals": {
+    "version": "1-769a3a0b2755"
+  },
   "reasoning-g5-foundation-crossing": {
     "version": "1-49383e5d8369"
   },
@@ -222,6 +237,9 @@
   },
   "reasoning-g5-lesson-lower-extended-base": {
     "version": "1-c9238900abbc"
+  },
+  "reasoning-g5-lesson-lower-gate-change": {
+    "version": "1-e1326ea514c2"
   },
   "reasoning-g5-lesson-lower-shared-hours": {
     "version": "1-ec1e6d502801",
@@ -332,11 +350,17 @@
   "reasoning-g6-lesson-access-join-bars": {
     "version": "1-d0781e031786"
   },
+  "reasoning-g6-lesson-access-strip-multiple": {
+    "version": "1-8c3ca3bf13df"
+  },
   "reasoning-g6-lesson-access-upper-row": {
     "version": "1-7524aa6b12bf"
   },
   "reasoning-g6-lesson-c-blocks": {
     "version": "1-51d284659edf"
+  },
+  "reasoning-g6-lesson-c-resize": {
+    "version": "1-320e5d6ea424"
   },
   "reasoning-g6-lesson-divide-whole": {
     "version": "1-863247b1332d"
@@ -425,5 +449,23 @@
   },
   "reasoning-g6-reach-ruler": {
     "version": "1-c7bcc7b4c359"
+  },
+  "reasoning-g6-spatial-wall": {
+    "version": "1-142d60389499"
+  },
+  "reasoning-m1-bridge-brackets": {
+    "version": "1-ba563da94999"
+  },
+  "reasoning-m1-lesson-c-net": {
+    "version": "1-e6fb371c50b5"
+  },
+  "reasoning-m1-lesson-high-axial-cavity": {
+    "version": "1-b36ea931799e"
+  },
+  "reasoning-m1-statistics-rounded-share": {
+    "version": "1-bbcac7fcd15a"
+  },
+  "reasoning-m3-tower-sightlines": {
+    "version": "1-6e7378981996"
   }
 }

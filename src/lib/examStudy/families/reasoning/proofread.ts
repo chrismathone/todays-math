@@ -10,6 +10,7 @@ import {
   deadBackslashHits,
   repairDeadBackslash,
 } from "@/lib/problem/latexIntegrity";
+import { fixWordJosa } from "@/lib/problem/wordJosa";
 import { reasoningJosa } from "./reasoningJosa";
 import { josaFaults } from "@/lib/elementary/rules";
 import { typesetCircleMath } from "./circle/typeset";
@@ -86,7 +87,7 @@ export function reviewReasoningText(author: ReasoningFamily, value: string) {
       r.edits.push({ role: "number", before: r.text, after: next });
     r.text = next;
   }
-  const adjusted = reasoningJosa(r.text);
+  const adjusted = fixWordJosa(reasoningJosa(r.text));
   if (adjusted !== r.text)
     r.edits.push({ role: "particle", before: r.text, after: adjusted });
   r.text = adjusted;
@@ -167,8 +168,8 @@ export function assertPrintableReasoning(task: ReasoningCase, insight: string) {
     verify: "solution" | "criterion" | "display" = "display",
   ) {
     const particles = josaFaults(line);
-    if (reasoningJosa(line) !== line)
-      throw Error(`${field}의 수식 뒤 조사 재확인 필요`);
+    if (fixWordJosa(reasoningJosa(line)) !== line)
+      throw Error(`${field}의 조사 재확인 필요`);
     if (particles.length)
       throw new Error(`${field}의 수식 뒤 조사 오류 · ${particles[0]}`);
     for (const [, formula] of line.matchAll(/\$([^$\n]+)\$/g)) {
