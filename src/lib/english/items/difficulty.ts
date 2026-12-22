@@ -6,6 +6,7 @@
  * - 그 밖은 대본의 길이와 문장의 길이로 같은 학년의 변형 가운데 가까운 쪽을 고른다. 난이도를 아는 변형 1,440문항에 회차 하나씩 빼고
  *   맞혀 보면 76% 가 맞는다. 상수는 `scripts/english-items/fit-listening-difficulty.mts` 가 뽑는다. 모델은 부르지 않는다 —
  *   Sonnet 에게 예를 보이고 고르게 한 것이 64 ~ 74%(변형 288문항)로 이보다 낫지 않았다.
+ * - 대본 하나를 여러 문항이 같이 쓰면 어림하지 않는다 — 변형은 대본 하나에 문항 하나라, 긴 대본이 문항마다 «상»으로 읽힌다.
  * - 지문형은 견줄 문항이 없어 어림하지 않는다.
  *
  * 🔴 어림한 값의 출처는 `measured` 다. 정한 값은 `source` · `generated` · `teacher` 라 이것으로 가른다.
@@ -46,11 +47,16 @@ function byScript(
 export function withEstimatedDifficulty(
   grade: EnglishGrade,
   item: EnglishItemDraft,
+  sharedScript = false,
 ): EnglishItemDraft {
   const { metadata } = item;
   if (item.difficulty || metadata.skill !== "listening") return item;
   const difficulty =
-    item.origin === "national" ? "mid" : byScript(grade, metadata.script);
+    item.origin === "national"
+      ? "mid"
+      : sharedScript
+        ? null
+        : byScript(grade, metadata.script);
   if (!difficulty) return item;
   return {
     ...item,

@@ -186,6 +186,14 @@ describe("연습 세트 문항", () => {
       }),
     ).toEqual(["high", "measured"]);
     expect(own(() => undefined)).toEqual(["high", "generated"]);
+    // 대본 하나를 두 문항이 같이 쓰면 비워 둔다
+    expect(
+      own(({ groups: [group] }) => {
+        delete group.transcript.speechPace;
+        const [question] = group.questions;
+        group.questions.push({ ...question, id: uuid(9) });
+      }),
+    ).toEqual([null, undefined]);
 
     // 지문형은 견줄 문항이 없어 비워 둔다
     const [reading] = questionItemDrafts(

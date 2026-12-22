@@ -736,7 +736,16 @@ export function listeningItemDrafts(stored: {
           )
         : null,
       updatedAt: stored.updatedAt,
-      items: items.map((item) => withEstimatedDifficulty(grade, item)),
+      items: items.map((item) =>
+        withEstimatedDifficulty(
+          grade,
+          item,
+          items.some(
+            (other) =>
+              other !== item && other.text.material === item.text.material,
+          ),
+        ),
+      ),
       dropped,
     },
   };
