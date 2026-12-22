@@ -366,7 +366,12 @@ class GradeRun {
     const slots = all.filter(wanted);
     if (!slots.length) return;
     let records = slots.map((slot) => {
-      const saved = loadRecord(slot);
+      const kept = loadRecord(slot);
+      // 쓰는 사이에 겹침 찾기가 상황을 갈았으면 옛 상황의 원고는 버리고 새로 쓴다.
+      const saved =
+        kept?.scenario.situation === this.scenarios.get(slot.id)?.situation
+          ? kept
+          : null;
       // 배정표가 바뀐 칸은 처음부터.
       return saved && JSON.stringify(saved.slot) === JSON.stringify(slot)
         ? saved

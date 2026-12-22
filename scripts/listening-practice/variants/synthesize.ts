@@ -14,6 +14,7 @@
  * 시범 회차(중2 2026-2)는 `--pilot` 을 같이 줄 때만 돈다.
  * 은행 묶음은 `--round` 대신 `--bank 1` — 자리 · 예산 · 열쇠 이름이 따로다(`lib/paths.ts` 의 `BankRef`).
  */
+import type { ClipCut } from "./lib/clipCuts";
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -103,7 +104,12 @@ export function loadSource(ref: SetRef, level: VariantLevel) {
  * `{level}/retakes.json` — 조각 → 몇 번째 녹음을 쓸지(`qa-clips.ts` 가 쓴다). 없으면 모두 0.
  * 값마다 그때 요청의 열쇠(`request`)를 같이 둔다 — 원고 · 빠르기가 바뀌면 그 기록은 버린다(다른 녹음을 가리키게 되므로).
  */
-export type RetakeEntry = { take: number; request: string };
+export type RetakeEntry = {
+  take: number;
+  request: string;
+  /** 되풀이한 말을 잘라 낸 자리 — 깎은 소리의 [처음, 끝) 표본(은행만). */
+  cut?: ClipCut;
+};
 export function loadRetakes(
   ref: SetRef,
   level: VariantLevel,
@@ -143,6 +149,8 @@ export interface SpeechEntry {
   request: SpeechRequest;
   take: number;
   requestKey: string;
+  /** 이 녹음에서 쓸 자리(`RetakeEntry.cut`). */
+  cut?: ClipCut;
   /** 이 조각을 받아 두는 곳이 세트의 캐시와 다를 때(은행의 안내 목소리). */
   cacheDir?: string;
 }
@@ -192,7 +200,8 @@ export function buildSpeechRequests(
       };
     const retake = retakes[clip.clipId];
     const take = retake && retake.request === requestKey ? retake.take : 0;
-    return { clip, request, take, requestKey };
+    const cut = retake?.request === requestKey ? retake.cut : undefined;
+    return { clip, request, take, requestKey, ...(cut && { cut }) };
   });
   return { steps, requests, voices };
 }
@@ -241,10 +250,13 @@ export async function placeCachedClips(
 }> {
   const pcmById = new Map<string, Int16Array>();
   const missing: string[] = [];
-  for (const { clip, request, take, cacheDir: own } of requests) {
+  for (const { clip, request, take, cacheDir: own, cut } of requests) {
     const cached = await speechPcm(request, own ?? cacheDir, null, take);
     if (!cached) missing.push(clip.clipId);
-    else pcmById.set(clip.clipId, trimmedSamples(cached.pcm));
+    else {
+      const samples = trimmedSamples(cached.pcm);
+      pcmById.set(clip.clipId, cut ? samples.subarray(...cut) : samples);
+    }
   }
   if (missing.length) return { pcmById, timeline: null, missing };
   const timeline = placeTimeline(steps, (id) => pcmById.get(id)!.length);

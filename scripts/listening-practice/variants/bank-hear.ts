@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { LISTEN_SCHEMA } from "./bank-audio";
-import type { VoiceLine } from "./bank-voice";
+import { voiceLines } from "./lib/bankStore";
 import { wavBytes } from "./lib/chime";
 import { CliPool } from "./lib/cliPool";
 import { speechCachePath } from "./lib/openai";
@@ -60,12 +60,7 @@ async function main() {
   );
   // 같은 묶음을 다시 만들었으면 마지막 줄.
   const sets = [
-    ...new Map(
-      lines<VoiceLine>(path.join(BANK_SHARED_DIR, "voice.jsonl")).map((v) => [
-        v.set,
-        v,
-      ]),
-    ).values(),
+    ...new Map(voiceLines().map((v) => [v.set, v])).values(),
   ].filter((v) => bundles.includes(v.set.split(" ")[1]));
   type Pick = Omit<Heard, "heard" | "odd" | "same"> & { file: string };
   const flagged: Pick[] = [];

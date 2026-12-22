@@ -47,43 +47,56 @@ function dictateTool(): string {
   return TOOL;
 }
 
+/** 소리 여럿을 이 기계에서 받아쓴다 — 이름 → 들린 글. */
+export async function hearClips(
+  clips: { id: string; pcm: Int16Array }[],
+): Promise<Map<string, string>> {
+  if (!clips.length) return new Map();
+  const dir = mkdtempSync(path.join(tmpdir(), "bank-listen-"));
+  try {
+    const files = clips.map(({ pcm }, i) => {
+      const file = path.join(dir, `${i}.wav`);
+      writeFileSync(file, wavBytes(new Int16Array(pcm)));
+      return file;
+    });
+    const { stdout } = await promisify(execFile)(dictateTool(), files, {
+      encoding: "utf8",
+      maxBuffer: 1 << 26,
+    });
+    const heard = stdout
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as { file: string; text?: string });
+    if (heard.length !== clips.length)
+      throw new Error(`받아쓴 조각 ${heard.length} / ${clips.length}`);
+    return new Map(
+      heard.map(({ file, text }) => [
+        clips[files.indexOf(file)].id,
+        text ?? "",
+      ]),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /** 영어 조각을 받아써 대본과 어긋난 것만 돌려준다. `pcmOf` 는 깎은 소리. */
 export async function dictateClips(
   requests: SpeechEntry[],
   pcmOf: (clipId: string) => Int16Array,
 ): Promise<{ clipId: string; blocks: DictationBlock[]; slurred: string[] }[]> {
-  const dir = mkdtempSync(path.join(tmpdir(), "bank-listen-"));
-  try {
-    const texts = new Map<string, { id: string; text: string }>();
-    for (const r of requests) {
-      if (r.clip.narrator) continue;
-      const file = path.join(dir, `${r.clip.clipId}.wav`);
-      writeFileSync(file, wavBytes(new Int16Array(pcmOf(r.clip.clipId))));
-      texts.set(file, { id: r.clip.clipId, text: r.request.input });
-    }
-    if (!texts.size) return [];
-    const { stdout } = await promisify(execFile)(
-      dictateTool(),
-      [...texts.keys()],
-      { encoding: "utf8", maxBuffer: 1 << 26 },
-    );
-    const heard = stdout
-      .trim()
-      .split("\n")
-      .map((l) => JSON.parse(l) as { file: string; text?: string });
-    if (heard.length !== texts.size)
-      throw new Error(`받아쓴 조각 ${heard.length} / ${texts.size}`);
-    return heard.flatMap(({ file, text }) => {
-      const clip = texts.get(file)!;
-      const blocks = dictationBlocks(clip.text, text ?? "");
-      const slurred = slurredWords(clip.text, text ?? "");
-      return blocks.length || slurred.length
-        ? [{ clipId: clip.id, blocks, slurred }]
-        : [];
-    });
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const own = requests.filter((r) => !r.clip.narrator);
+  const heard = await hearClips(
+    own.map((r) => ({ id: r.clip.clipId, pcm: pcmOf(r.clip.clipId) })),
+  );
+  return own.flatMap((r) => {
+    const text = heard.get(r.clip.clipId)!;
+    const blocks = dictationBlocks(r.request.input, text);
+    const slurred = slurredWords(r.request.input, text);
+    return blocks.length || slurred.length
+      ? [{ clipId: r.clip.clipId, blocks, slurred }]
+      : [];
+  });
 }
 export const blockText = (b: DictationBlock) =>
   `${b.kind}: 대본 «${b.script}» · 들림 «${b.heard}»`;

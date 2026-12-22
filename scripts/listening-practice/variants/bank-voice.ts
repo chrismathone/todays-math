@@ -10,6 +10,7 @@
  * · 한도 오류(429)나 예산 문에 걸리면 되풀이하지 않고 그 자리에서 끝난다.
  */
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   appendFileSync,
   existsSync,
@@ -21,11 +22,23 @@ import {
 import path from "node:path";
 import { promisify } from "node:util";
 import { buyRetakes, soundRows } from "./bank-audio";
-import { blockText, dictateClips } from "./bank-listen";
+import { dedupedCheck } from "./bank-dedupe";
+import { blockText, dictateClips, hearClips } from "./bank-listen";
 import { gradesFromArgs } from "./bank-plan";
 import { assembleSource, checkBankItem } from "./lib/bankItem";
 import { gradeSlots } from "./lib/bankPlan";
-import { loadIndexes, loadRecord, readJson, writeJson } from "./lib/bankStore";
+import {
+  VOICE_LOG,
+  loadIndexes,
+  loadRecord,
+  readJson,
+  voiceLines,
+  writeJson,
+  type VoiceLine,
+} from "./lib/bankStore";
+import { cutCandidates, type ClipCut } from "./lib/clipCuts";
+import { dictationBlocks, slurredWords } from "./lib/dictation";
+import { werTokens } from "./lib/textMetrics";
 import { allBankCosts, bankCost } from "./lib/cost";
 import { sourceFileSha256 } from "./lib/source";
 import { hasSpeech, mapLimit, speechCachePath } from "./lib/openai";
@@ -47,25 +60,15 @@ import {
   loadRetakes,
   placeCachedClips,
   speechRequests,
+  trimmedSamples,
   type SpeechEntry,
 } from "./synthesize";
 
-const LOG = path.join(BANK_SHARED_DIR, "voice.jsonl");
+/** 더 손댈 것이 없는 묶음 — 여기 적힌 것만 DB 에 싣는다. 바뀌면 새 지문으로 한 줄을 더 적는다. */
+const READY = path.join(BANK_SHARED_DIR, "ready.jsonl");
 const MAX_RETAKES = 2;
-/** 검사가 바뀌면 올린다 — 앞 판으로 잰 묶음은 다시 잰다(받아 둔 소리는 그대로 쓴다). 2: 내용 낱말 하나의 뭉개짐. */
-const CHECK_VERSION = 2;
-
-export interface VoiceLine {
-  at: string;
-  set: string;
-  source: string;
-  check?: number;
-  seconds: number;
-  usd: number;
-  clips: number;
-  /** 걸린 조각 — 처음 녹음에서 걸린 까닭과 다시 녹음한 횟수. */
-  flagged: { clip: string; why: string[]; retakes: number; left: string[] }[];
-}
+/** 검사가 바뀌면 올린다 — 앞 판으로 잰 묶음은 다시 잰다(받아 둔 소리는 그대로 쓴다). 2: 내용 낱말 하나의 뭉개짐 · 3: 되풀이한 말은 잘라 살린다 · 4: 남으면 가장 나은 녹음. */
+const CHECK_VERSION = 4;
 
 /** 배정을 바꾸며 다른 묶음으로 간 문항의 조각을 가져온다 — 이미 산 소리를 다시 사지 않게(값은 한 번만 세게 옮긴다). */
 function bringClips(ref: BankRef, level: VariantLevel) {
@@ -124,6 +127,118 @@ const synthesize = (ref: BankRef, level: VariantLevel) =>
     { maxBuffer: 1 << 26 },
   );
 
+/** 쉼에서 자른 앞이나 뒤가 대본과 낱말까지 똑같이 들리고 길이도 멀쩡하면 그 자리를 적는다. 살린 조각의 이름을 돌려준다. */
+async function cutRepeats(
+  ref: BankRef,
+  level: VariantLevel,
+  requests: SpeechEntry[],
+  why: Map<string, string[]>,
+  pcmOf: (id: string) => Int16Array,
+): Promise<string[]> {
+  const tries = requests
+    .filter(
+      (r) =>
+        !r.clip.narrator &&
+        !r.cut &&
+        why.get(r.clip.clipId)?.some((w) => /^(?:멈춤|너무 김|더함)/.test(w)),
+    )
+    .flatMap((r) =>
+      cutCandidates(pcmOf(r.clip.clipId)).map((cut, i) => ({
+        r,
+        cut,
+        id: `${r.clip.clipId}#${i}`,
+        pcm: pcmOf(r.clip.clipId).subarray(...cut),
+      })),
+    );
+  const heard = await hearClips(tries);
+  const picks = new Map<string, (typeof tries)[number]>();
+  for (const t of tries) {
+    const { clipId } = t.r.clip;
+    if (picks.has(clipId)) continue;
+    if (
+      werTokens(heard.get(t.id)!).join(" ") !==
+      werTokens(t.r.request.input).join(" ")
+    )
+      continue;
+    const row = soundRows(requests, (id) =>
+      id === clipId ? t.pcm : pcmOf(id),
+    ).find((x) => x.clip.clipId === clipId)!;
+    if (!row.defects.length) picks.set(clipId, t);
+  }
+  if (!picks.size) return [];
+  const retakes = loadRetakes(ref, level);
+  for (const [clipId, { r, cut }] of picks)
+    retakes[clipId] = { take: r.take, request: r.requestKey, cut };
+  writeJson(path.join(levelDir(ref, level), "retakes.json"), retakes);
+  return [...picks.keys()];
+}
+
+const HARD = /^(?:멈춤|너무|더함|빠짐|다름)/;
+
+/**
+ * 두 번 뒤에도 흠이 남은 조각은 받아 둔 녹음(0 ~ 2)을 모두 견주어 가장 나은 것을 쓴다 — 낱말 하나 때문에 다시 산 것이
+ * 말을 되풀이해 더 나빠지는 일이 있다. 바꾼 것이 있으면 참.
+ */
+async function bestTakes(
+  ref: BankRef,
+  level: VariantLevel,
+  flagged: Map<string, VoiceLine["flagged"][number]>,
+): Promise<boolean> {
+  const { steps, requests } = speechRequests(ref, level);
+  const cache = clipCacheDir(ref);
+  const { pcmById } = await placeCachedClips(steps, requests, cache);
+  const retakes = loadRetakes(ref, level);
+  let changed = false;
+  for (const r of requests) {
+    const row = flagged.get(r.clip.clipId);
+    if (r.clip.narrator || !row?.left.some((w) => HARD.test(w))) continue;
+    const { clipId } = r.clip;
+    const options: { take: number; cut?: ClipCut; pcm: Int16Array }[] = [];
+    for (let take = 0; take <= MAX_RETAKES; take++) {
+      if (!hasSpeech(r.request, cache, take)) continue;
+      const pcm = trimmedSamples(
+        readFileSync(speechCachePath(r.request, cache, take)),
+      );
+      options.push({ take, pcm });
+      for (const cut of cutCandidates(pcm))
+        options.push({ take, cut, pcm: pcm.subarray(...cut) });
+    }
+    const heard = await hearClips(
+      options.map(({ pcm }, i) => ({ id: String(i), pcm })),
+    );
+    const script = r.request.input;
+    const scored = options.flatMap((o, i) => {
+      const text = heard.get(String(i))!;
+      // 자른 것은 대본과 똑같이 들릴 때만.
+      if (o.cut && werTokens(text).join(" ") !== werTokens(script).join(" "))
+        return [];
+      const left = [
+        ...soundRows(requests, (id) =>
+          id === clipId ? o.pcm : pcmById.get(id)!,
+        ).find((x) => x.clip.clipId === clipId)!.defects,
+        ...dictationBlocks(script, text).map(blockText),
+        ...slurredWords(script, text).map((w) => `낱말: «${w}»`),
+      ];
+      const score = left.reduce((n, w) => n + (HARD.test(w) ? 10 : 1), 0);
+      return [{ ...o, left, score }];
+    });
+    const best = scored.reduce((a, b) => (b.score < a.score ? b : a));
+    if (best.score >= row.left.reduce((n, w) => n + (HARD.test(w) ? 10 : 1), 0))
+      continue;
+    retakes[clipId] = {
+      take: best.take,
+      request: r.requestKey,
+      ...(best.cut && { cut: best.cut }),
+    };
+    row.left = best.left;
+    if (best.cut) row.cut = true;
+    changed = true;
+  }
+  if (changed)
+    writeJson(path.join(levelDir(ref, level), "retakes.json"), retakes);
+  return changed;
+}
+
 async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
   const started = Date.now();
   bringClips(ref, level);
@@ -134,6 +249,7 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
   let clips = 0;
   let usd = 0;
   let look: Set<string> | null = null;
+  let changed = false;
   for (let round = 0; ; round++) {
     const { steps, requests } = speechRequests(ref, level);
     clips = requests.length;
@@ -172,18 +288,29 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
     }
     for (const row of flagged.values())
       if (!look || look.has(row.clip)) row.left = why.get(row.clip) ?? [];
-    if (!why.size || round === MAX_RETAKES) break;
+    if (!why.size) break;
+    // 되풀이한 조각은 다시 사기 전에 쉼에서 잘라 본다.
+    const saved = await cutRepeats(ref, level, requests, why, pcmOf);
+    for (const id of saved) {
+      why.delete(id);
+      flagged.get(id)!.cut = true;
+      flagged.get(id)!.left = [];
+    }
+    if (saved.length) changed = true;
+    if (!why.size) break;
     // 한 조각에 두 번까지 — 앞서 만든 묶음을 다시 잴 때도 그때의 회차부터 센다.
     const wanted = requests.filter(
       (r) =>
         why.has(r.clip.clipId) && (r.clip.narrator || r.take < MAX_RETAKES),
     );
-    if (!wanted.length) break;
+    if (!wanted.length || round === MAX_RETAKES) break;
+    changed = true;
     await buyRetakes(ref, level, wanted, { yes: true, maxTake: 9 });
     for (const r of wanted) flagged.get(r.clip.clipId)!.retakes++;
     look = new Set(wanted.map((r) => r.clip.clipId));
   }
-  if (look) await synthesize(ref, level);
+  if (await bestTakes(ref, level, flagged)) changed = true;
+  if (changed) await synthesize(ref, level);
   return {
     at: new Date().toISOString(),
     set: `${ref.grade} ${ref.bank} ${level}`,
@@ -201,12 +328,31 @@ async function main() {
   const wanted = (argValue("--levels") ?? LEVELS.join(",")).split(",");
   const bundles = (argValue("--bundles") ?? "1").split(",").map(Number);
   const done = new Map(
-    (existsSync(LOG) ? readFileSync(LOG, "utf8").trim().split("\n") : [])
-      .filter(Boolean)
-      .map((l) => JSON.parse(l) as VoiceLine)
+    voiceLines()
       .filter((l) => l.check === CHECK_VERSION)
       .map((l) => [l.set, l.source] as const),
   );
+  const readyNow = new Map(
+    (existsSync(READY) ? readFileSync(READY, "utf8").split("\n") : [])
+      .filter(Boolean)
+      .map(
+        (l) => JSON.parse(l) as { set: string; source: string; audio: string },
+      )
+      .map((l) => [l.set, `${l.source} ${l.audio}`] as const),
+  );
+  const deduped = dedupedCheck();
+  // 글은 그대로인데 소리만 바뀌는 일이 있어 음원의 지문도 같이 적는다.
+  const markReady = (ref: BankRef, level: VariantLevel, source: string) => {
+    const set = `${ref.grade}/${ref.bank}/${level}`;
+    const audio = createHash("sha256")
+      .update(readFileSync(path.join(levelDir(ref, level), "audio.mp3")))
+      .digest("hex");
+    if (readyNow.get(set) === `${source} ${audio}`) return;
+    appendFileSync(
+      READY,
+      `${JSON.stringify({ set, at: new Date().toISOString(), source, audio })}\n`,
+    );
+  };
   const jobs: { ref: BankRef; level: VariantLevel; label: string }[] = [];
   const indexes = loadIndexes();
   const slotsOf = new Map<GradeKo, ReturnType<typeof gradeSlots>>(
@@ -223,6 +369,11 @@ async function main() {
         const ready = records.filter((r) => r?.state === "passed" && r.draft);
         if (ready.length < records.length) {
           console.log(`[${label}] 원고 ${ready.length}/20 — 건너뜀`);
+          continue;
+        }
+        const unseen = ready.filter((r) => !deduped(r!.slot)).length;
+        if (unseen) {
+          console.log(`[${label}] 겹침을 아직 안 찾은 상황 ${unseen} — 건너뜀`);
           continue;
         }
         const items = ready.map((r) => r!.draft!);
@@ -243,15 +394,19 @@ async function main() {
         }
         const file = path.join(levelDir(ref, level), "source.json");
         writeJson(file, assembleSource(items));
-        if (done.get(label) === sourceFileSha256(file)) continue;
+        if (done.get(label) === sourceFileSha256(file)) {
+          markReady(ref, level, sourceFileSha256(file));
+          continue;
+        }
         jobs.push({ ref, level, label });
       }
   // 첫 묶음은 혼자 — 모두가 같이 쓰는 안내 목소리를 두 번 사지 않게.
   const run = async ({ ref, level, label }: (typeof jobs)[number]) => {
     const line = await voiceSet(ref, level);
-    appendFileSync(LOG, `${JSON.stringify(line)}\n`);
+    appendFileSync(VOICE_LOG, `${JSON.stringify(line)}\n`);
+    markReady(ref, level, line.source);
     console.log(
-      `[${label}] $${line.usd.toFixed(3)} · ${line.seconds}초 · 조각 ${line.clips} · 걸린 것 ${line.flagged.length} · 두 번 뒤에도 남은 것 ${line.flagged.filter((f) => f.left.length).length}`,
+      `[${label}] $${line.usd.toFixed(3)} · ${line.seconds}초 · 조각 ${line.clips} · 걸린 것 ${line.flagged.length} · 잘라 살린 것 ${line.flagged.filter((f) => f.cut).length} · 두 번 뒤에도 남은 것 ${line.flagged.filter((f) => f.left.length).length}`,
     );
   };
   for (const job of jobs.splice(0, 1)) await run(job);

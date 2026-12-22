@@ -241,3 +241,30 @@ export function loadIndexes(): OverlapIndexes {
   }
   return { original, variants, bank };
 }
+
+/** 음성을 마친 묶음의 기록 — `bank-voice.ts` 가 한 줄씩 쌓는다. */
+export const VOICE_LOG = path.join(BANK_SHARED_DIR, "voice.jsonl");
+export interface VoiceLine {
+  at: string;
+  set: string;
+  source: string;
+  check?: number;
+  seconds: number;
+  usd: number;
+  clips: number;
+  /** 걸린 조각 — 까닭 · 다시 녹음한 수 · 잘라 살렸나 · 끝에 남은 까닭. */
+  flagged: {
+    clip: string;
+    why: string[];
+    retakes: number;
+    cut?: boolean;
+    left: string[];
+  }[];
+}
+export const voiceLines = (): VoiceLine[] =>
+  existsSync(VOICE_LOG)
+    ? readFileSync(VOICE_LOG, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => JSON.parse(l) as VoiceLine)
+    : [];

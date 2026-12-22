@@ -92,7 +92,7 @@ export function dictationBlocks(
 
 /** 받아쓰기가 원래 흘려 적는 짧은 말 — 들어 볼 까닭이 되지 않는다. */
 const FUNCTION_WORDS = new Set(
-  "want will with would your their them they they're there there's here have that that's this these those then than when were where what we'll we're you'll you're from into been being could should does don't gonna wanna just some it's i'll i've they'll kilometers centimeters meters percent okay".split(
+  "want will with would your their them they they're there there's here have that that's this these those then than when were where what we'll we're you'll you're from into been being could should does don't gonna wanna just some it's i'll i've they'll kilometers centimeters meters percent okay minus plus degrees dollars".split(
     " ",
   ),
 );

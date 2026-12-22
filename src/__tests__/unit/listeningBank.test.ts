@@ -86,6 +86,7 @@ import {
 import { speechPcm } from "../../../scripts/listening-practice/variants/lib/openai";
 
 import { slurredWords } from "../../../scripts/listening-practice/variants/lib/dictation";
+import { cutCandidates } from "../../../scripts/listening-practice/variants/lib/clipCuts";
 import { explanationIssue } from "../../../scripts/listening-practice/variants/lib/bankItem";
 import {
   askedPhrase,
@@ -441,6 +442,19 @@ describe("문항 검사", () => {
       slurredWords("Hi, Minjun. We'll go.", "Hi men June will go"),
     ).toEqual([]);
   });
+  it("되풀이한 말은 쉼의 앞 · 뒤를 후보로 자른다", () => {
+    const say = (n: number) => new Array<number>(n).fill(5000);
+    const hush = (n: number) => new Array<number>(n).fill(0);
+    const pcm = new Int16Array([...say(12000), ...hush(24000), ...say(9600)]);
+    const [head, tail] = cutCandidates(pcm);
+    expect(head[0]).toBe(0);
+    expect(head[1]).toBeGreaterThan(12000);
+    expect(head[1]).toBeLessThan(36000);
+    expect(tail[0]).toBeLessThan(36000);
+    expect(tail[0]).toBeGreaterThan(12000);
+    expect(tail[1]).toBe(pcm.length);
+    expect(cutCandidates(new Int16Array(say(24000)))).toEqual([]);
+  });
   it("해설은 «한다» · 따옴표는 «» 하나 · 영어를 괄호에 넣지 않는다", () => {
     const why = (evidence: string) =>
       explanationIssue({ evidence, distractorNotes: ["정답"] });
@@ -609,7 +623,7 @@ describe("그림 자산 · 칸 옮기기 · 겹치는 줄", () => {
         { a: "나", b: "라", why: "" },
       ],
       known,
-      (id) => id === "나",
+      (id) => (id === "나" ? 1 : 0),
       order,
     );
     expect([...out.keys()].sort()).toEqual(["가", "다", "라"]);

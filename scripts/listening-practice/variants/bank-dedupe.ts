@@ -26,6 +26,7 @@ import {
   recordFile,
   mergeScenarios,
   writeJson,
+  voiceLines,
 } from "./lib/bankStore";
 import { pictureCount } from "./lib/bankAssets";
 import { CliPool, UsageLimitError } from "./lib/cliPool";
@@ -79,11 +80,11 @@ export function variantLines(): Map<ListeningQuestionType, Line[]> {
   return lines;
 }
 
-/** 갈 줄 — 짝마다 하나. 변형과 겹치면 은행 쪽, 둘 다 은행이면 아직 안 쓴 쪽(같으면 뒤의 것). */
+/** 갈 줄 — 짝마다 하나. 변형과 겹치면 은행 쪽, 둘 다 은행이면 덜 나아간 쪽(0 상황만 · 1 원고 · 2 음성까지 · 같으면 뒤의 것). */
 export function linesToReplace(
   pairs: Pair[],
   known: Set<string>,
-  written: (id: string) => boolean,
+  progress: (id: string) => number,
   order: (id: string) => number,
 ): Map<string, Pair> {
   const out = new Map<string, Pair>();
@@ -92,7 +93,7 @@ export function linesToReplace(
     if (!own.length || pair.a === pair.b) continue;
     if (own.some((id) => out.has(id))) continue;
     const [pick] = own.sort(
-      (x, y) => Number(written(x)) - Number(written(y)) || order(y) - order(x),
+      (x, y) => progress(x) - progress(y) || order(y) - order(x),
     );
     out.set(pick, pair);
   }
@@ -126,6 +127,28 @@ async function replaceLines(
   }
 }
 
+const seenFileOf = (type: ListeningQuestionType) =>
+  path.join(BANK_SHARED_DIR, "dedupe", `${type}.json`);
+
+/** 겹침 찾기를 지난 상황인가 — 그 뒤에 줄이 바뀌었으면 아니다. 음성은 이것이 참인 묶음만 산다. */
+export function dedupedCheck(): (slot: BankSlot) => boolean {
+  const plans = loadPlans();
+  const seen = new Map(
+    BANK_TYPES.map((type) => [
+      type,
+      readJson<{ seen: Record<string, string> }>(seenFileOf(type))?.seen ?? {},
+    ]),
+  );
+  return (slot) => {
+    const now = plans.get(slot.grade)!.scenarios.get(slot.id);
+    // 원고가 옛 상황으로 쓰였으면(쓰는 사이에 줄이 갈림) 지난 것이 아니다 — `bank-run` 이 다시 쓴다.
+    const record = loadRecord(slot);
+    if (now && record && record.scenario.situation !== now.situation)
+      return false;
+    return !!now && seen.get(slot.type)?.[slot.id] === tableLine(now);
+  };
+}
+
 async function dedupeType(
   pool: CliPool,
   plans: Plans,
@@ -133,7 +156,7 @@ async function dedupeType(
   variants: Line[],
   rounds: number,
 ) {
-  const seenFile = path.join(BANK_SHARED_DIR, "dedupe", `${type}.json`);
+  const seenFile = seenFileOf(type);
   const saved = readJson<{ seen: Record<string, string>; pairs: Pair[] }>(
     seenFile,
   ) ?? { seen: {}, pairs: [] };
@@ -141,6 +164,7 @@ async function dedupeType(
     [...plans.values()].flatMap((p) => p.slots.map((s) => [s.id, s] as const)),
   );
   const order = [...slots.keys()];
+  const voiced = new Set(voiceLines().map((l) => l.set));
   for (let round = 1; round <= rounds; round++) {
     const rows = typeScenarios(plans, type);
     const line = (s: BankScenario): Line => ({ id: s.id, line: tableLine(s) });
@@ -169,7 +193,11 @@ async function dedupeType(
       }),
     );
     for (const s of fresh) saved.seen[s.id] = tableLine(s);
-    const written = (id: string) => existsSync(recordFile(slots.get(id)!));
+    const written = (id: string) => {
+      const slot = slots.get(id)!;
+      if (!existsSync(recordFile(slot))) return 0;
+      return voiced.has(`${slot.grade} ${slot.bundle} ${slot.level}`) ? 2 : 1;
+    };
     const replace = linesToReplace(
       found,
       new Set(rows.map((s) => s.id)),
