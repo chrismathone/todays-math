@@ -5,8 +5,10 @@ import {
   MIN_ANSWER_SCALE,
   packAnswerRows,
   paginateAnswerPages,
+  solutionGap,
   type AnswerMetrics,
 } from "@/components/unified/print/answerKeyLayout";
+import { solutionCuts } from "@/components/unified/print/solutionFlow";
 
 function metrics(single: boolean, fitting: number, height = 48): AnswerMetrics {
   return {
@@ -203,6 +205,53 @@ describe("answer row and solution pagination", () => {
   it("bounds a single oversized solution exactly as the existing answer flow does", () => {
     const [page] = paginateAnswerPages([], [{ index: 0, height: 200 }], config);
     expect(page.scales).toEqual([0.5]);
+  });
+  it("한 단보다 긴 해설은 줄이지 않고 문장 사이에서 나눠 다음 단으로 잇는다 (원장님 2026-12-22)", () => {
+    // 10px 글줄 25개가 한 문장씩 — 조각마다 8px 를 더 셈한다
+    const flow = solutionCuts(
+      Array.from({ length: 25 }, (_, i) => [
+        { top: i * 10, bottom: i * 10 + 10 },
+      ]),
+    );
+    const pages = paginateAnswerPages(
+      [],
+      [
+        { index: 0, height: 50 },
+        { index: 1, height: 250, flow },
+        { index: 2, height: 40 },
+      ],
+      { ...config, columns: 2 },
+    );
+    expect(pages.flatMap((page) => page.scales).every((s) => s === 1)).toBe(
+      true,
+    );
+    expect(
+      pages.map((page) => [page.solutionIndices, page.splitIndex, page.pieces]),
+    ).toEqual([
+      [[0, 1, 1], 2, [undefined, { from: 0, to: 3 }, { from: 3, to: 12 }]],
+      [
+        [1, 1, 2],
+        1,
+        [{ from: 12, to: 21 }, { from: 21, to: undefined }, undefined],
+      ],
+    ]);
+  });
+  it("빈 단에 들어가는 해설은 자를 자리가 있어도 통째로 옮긴다", () => {
+    const flow = { lines: 9, cuts: [{ y: 40, lines: 4 }] };
+    const pages = paginateAnswerPages(
+      [],
+      [
+        { index: 0, height: 50 },
+        { index: 1, height: 90, flow },
+      ],
+      config,
+    );
+    expect(pages.map((page) => page.solutionIndices)).toEqual([[0], [1]]);
+    expect(pages[1].pieces).toEqual([undefined]);
+  });
+  it("해설 사이는 문제 여백을 좁게 골라도 28px 이상", () => {
+    expect(solutionGap(0)).toBe(28);
+    expect(solutionGap(60)).toBe(60);
   });
   it("returns no phantom page for empty answers and refuses a row taller than paper", () => {
     expect(paginateAnswerPages([], [], config)).toEqual([]);

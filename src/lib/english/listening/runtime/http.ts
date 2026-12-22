@@ -46,13 +46,17 @@ export const listeningRuntime = createListeningRuntime(db, undefined, {
   drive,
   storage,
 });
-export const listeningMedia = createListeningMediaService({
+/** 선생님 자료의 음원이 있는 곳 — 과제로 내 줄 때도(`practice/media.server.ts`) 같은 곳에서 읽는다 */
+export const listeningMediaSource = {
   drive,
   storage,
-  mp3PlaybackEncoding: "scrubbed_mp3",
+  mp3PlaybackEncoding: "scrubbed_mp3" as const,
   store: storage
     ? new PrismaStorageListeningMediaStore(db, storage)
     : new PrismaListeningMediaStore(db),
+};
+export const listeningMedia = createListeningMediaService({
+  ...listeningMediaSource,
   ...createListeningMediaAccess(db),
   limits: {
     chunkBytes: 1024 * 1024,

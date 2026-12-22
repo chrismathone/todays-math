@@ -444,3 +444,20 @@ it("영어듣기의 «자료 수정»은 문장 대본이면 문제 제작으로
   );
   expect(opened).toHaveBeenCalledWith(7);
 });
+
+it("다시 연 자료는 만들 때의 난이도로 읽는다 — «중»으로 돌아가면 산 문장을 모두 다시 산다", async () => {
+  const { id, speech } = server();
+  const first = render(<ListeningMaker active defaultGrade="중1" />);
+  fireEvent.click(screen.getByLabelText("상"));
+  await made();
+  press("초안 저장");
+  await screen.findByText("초안을 저장했습니다.");
+  first.unmount();
+
+  render(<ListeningMaker active openRequest={{ id, version: 1 }} />);
+  await screen.findByLabelText("묶음 1 문장 1 영어");
+  expect(screen.getByLabelText("읽는 빠르기")).toHaveValue("high");
+  press("음성 만들기");
+  await screen.findByText(/음성을 만들었습니다/);
+  expect(speech[0]).toMatchObject({ grade: "중1", difficulty: "high" });
+});

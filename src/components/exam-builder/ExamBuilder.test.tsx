@@ -806,6 +806,52 @@ describe("shared exam builder workflow", () => {
     fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
     expect(order()).toHaveTextContent("a,b,c");
   });
+  it("순서표 — 줄 아무 데서나 끌리고 반투명 사본이 따라온다 · Alt+↓ 는 한 칸만", () => {
+    render(
+      <Harness adapter={source()} initial={questions} initialStep="review" />,
+    );
+    const order = () => screen.getByLabelText("문항 순서");
+    const panel = screen.getByRole("region", { name: "문항 순서표" });
+    const rows = () => [
+      ...panel.querySelectorAll<HTMLElement>("tr[data-reorder-index]"),
+    ];
+    const ghost = () =>
+      document.querySelector<HTMLElement>("[data-reorder-ghost]");
+    const layout = () => {
+      box(panel.querySelector("table")!, 0, 0, 400, 300);
+      rows().forEach((row, i) => {
+        box(row, 0, i * 60, 400, i * 60 + 60);
+        [...row.children].forEach((cell, c) =>
+          box(cell, c * 100, i * 60, c * 100 + 100, i * 60 + 60),
+        );
+      });
+    };
+    layout();
+    const cell = rows()[0].children[3];
+    pointer("pointerDown", cell, 320, 20);
+    pointer("pointerMove", cell, 320, 170);
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0]).toHaveAttribute("data-reorder-dragging");
+    expect(ghost()).toHaveTextContent("01");
+    expect(ghost()!.style.transform).toBe("translate(0px, 150px)");
+    expect((ghost()!.children[3] as HTMLElement).style.width).toBe("100px");
+    pointer("pointerUp", cell, 320, 170);
+    expect(ghost()).toBeNull();
+    expect(order()).toHaveTextContent("b,c,a");
+    fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
+    // 번호 단추에서도 그대로 끌린다
+    layout();
+    const number = within(rows()[0]).getByRole("button");
+    drag(number, [20, 20], [20, 170]);
+    expect(order()).toHaveTextContent("b,c,a");
+    fireEvent.click(screen.getByRole("button", { name: "↶ 되돌리기" }));
+    fireEvent.keyDown(within(rows()[0]).getByRole("button"), {
+      key: "ArrowDown",
+      altKey: true,
+    });
+    expect(order()).toHaveTextContent("b,a,c");
+    expect(document.activeElement).toBe(within(rows()[1]).getByRole("button"));
+  });
   it("카드 안의 ↑ · 삭제를 누르면 끌지 않고 그 단추가 제 일을 한다", () => {
     render(
       <Harness adapter={source()} initial={questions} initialStep="review" />,

@@ -133,7 +133,7 @@ export function packFlowing(
 }
 
 /** 남은 자리 안에서 가장 아래의 자를 자리 — 앞 · 뒷 조각의 본문 글줄이 `FLOW_MIN_LINES` 이상인 것만. */
-function bestCut(
+export function bestCut(
   flow: FlowInfo,
   from: number,
   fromLines: number,

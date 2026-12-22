@@ -20,26 +20,34 @@ export const PRACTICE_MEDIA_BASE =
  *  - `set`      세트 하나 — 계약 세트 그대로(문항 · 보기 · 정답 · 문장 · 해석 · 문항 구간)와 회차 음원 자산 · 길이
  *  - `audio`    회차 음원 전체(범위 요청) — 재생 줄의 문항 · 문장 구간은 화면이 시각으로 고른다
  *  - `image`    세트의 그림
+ *  - `own*`     직접 만든 듣기의 발행본 — 같은 넷. 만든 선생님과 그 지점 관리자에게만 있다(시연 주소에는 없다)
  */
 export const PRACTICE_PREVIEW_BASE = "/api/english/listening/practice/preview";
 export const LISTENING_PRACTICE_DEV_PATH = "/dev/listening-practice";
 export const PRACTICE_DIRECTOR_PREVIEW_BASE = `${LISTENING_PRACTICE_DEV_PATH}/preview`;
 
-const previewPaths = (base: string) => ({
-  sets: () => `${base}/sets`,
-  set: (setId: string) => `${base}/sets/${setId}`,
+const setPaths = (base: string) => ({
+  sets: () => base,
+  set: (setId: string) => `${base}/${setId}`,
   audio: (setId: string, assetId: string) =>
-    `${base}/sets/${setId}/audio/${assetId}`,
+    `${base}/${setId}/audio/${assetId}`,
   image: (setId: string, key: string) =>
-    `${base}/sets/${setId}/images/${key
+    `${base}/${setId}/images/${key
       .split("/")
       .map(encodeURIComponent)
       .join("/")}`,
 });
 
-export const practicePreviewPaths = previewPaths(PRACTICE_PREVIEW_BASE);
-export const practiceDirectorPreviewPaths = previewPaths(
-  PRACTICE_DIRECTOR_PREVIEW_BASE,
+const own = setPaths(`${PRACTICE_PREVIEW_BASE}/own`);
+export const practicePreviewPaths = {
+  ...setPaths(`${PRACTICE_PREVIEW_BASE}/sets`),
+  ownSets: own.sets,
+  ownSet: own.set,
+  ownAudio: own.audio,
+  ownImage: own.image,
+};
+export const practiceDirectorPreviewPaths = setPaths(
+  `${PRACTICE_DIRECTOR_PREVIEW_BASE}/sets`,
 );
 
 export const practiceMediaPaths = {
