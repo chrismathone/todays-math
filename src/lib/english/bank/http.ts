@@ -22,7 +22,7 @@ export function bankMenuDenied(viewer: SessionUser, maker = false) {
   ) ||
     (maker &&
       !englishRouteAllowed(viewer.menus ?? [], "POST", "/api/english/generate"))
-    ? jsonError("FORBIDDEN", "자료은행을 사용할 권한이 없습니다.", 403)
+    ? jsonError("FORBIDDEN", "자료함을 사용할 권한이 없습니다.", 403)
     : null;
 }
 const messages: Record<string, string> = {

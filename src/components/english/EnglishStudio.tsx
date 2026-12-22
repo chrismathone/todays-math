@@ -10,6 +10,7 @@
  *
  * 🔴 이 화면은 서버가 낸 것을 그린다 — 오류 문구도 서버 것을 그대로 올린다(`englishClient.ts`).
  */
+import dynamic from "next/dynamic";
 import {
   useCallback,
   useEffect,
@@ -51,6 +52,10 @@ import EnglishExamBuilder, {
   type EnglishExamSheetRequest,
 } from "./EnglishExamBuilder";
 import EnglishMakerView from "./EnglishMakerView";
+import MakerHead from "./maker/MakerHead";
+import MakerKinds, { type MakerKind } from "./maker/MakerKinds";
+import MakerTabs from "./maker/MakerTabs";
+import m from "./maker/maker.module.css";
 import EnglishPrepView from "./EnglishPrepView";
 import {
   SOURCE_LABEL,
@@ -69,12 +74,18 @@ import s from "./EnglishStudio.module.css";
 
 export type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
 
+/** 듣기 만들기 — 고를 때만 싣는다 */
+const ListeningMaker = dynamic(() => import("./maker/ListeningMaker"), {
+  ssr: false,
+});
+
 export type EnglishStudioProps = {
   view: EnglishPanelView;
   /** 보관함 이름 — 수학 «내 시험지»와 같은 함수(`workspaceLibraryLabel`)가 정한다(원장님 2026-12-08). */
   libraryLabel?: string;
   allowedMenus?: WorkspaceMenu[];
-  onNavigate: (view: EnglishView) => void;
+  /** «english-bank» 는 문제 제작의 자료함 — 셸이 그린다 */
+  onNavigate: (view: EnglishView | "english-bank") => void;
   /** 셸 modal «english-exam» — 창은 여기서 그린다(셸 `<dialog>` 가 아니다) */
   newExamOpen: boolean;
   onNewExam: () => void;
@@ -84,6 +95,8 @@ export type EnglishStudioProps = {
   onSetOpened: () => void;
   bankSeed?: EnglishBankMakerSeed;
   onBankSeedHandled?: (requestId: string) => void;
+  /** 만든 듣기 자료를 영어듣기에서 연다(검수 · 발행 · 과제) */
+  onOpenListening?: (setId: string) => void;
   onNotice: EnglishNotice;
   /**
    * 영어 «내 시험지»(2026-12-09 원장님 «내 시험지 화면을 수학/영어 통일») — 수학 내 시험지와 같은 부품(`PrivateLibrary`)
@@ -146,6 +159,7 @@ export default function EnglishStudio({
   libraryLabel = "내 시험지",
   allowedMenus = ALL_WORKSPACE_MENUS,
   onNavigate,
+  onOpenListening,
   newExamOpen,
   onNewExam,
   onNewExamClose,
@@ -162,6 +176,9 @@ export default function EnglishStudio({
   onSheetOpened,
 }: EnglishStudioProps) {
   const menus = normalizeWorkspaceMenus(allowedMenus);
+  const canListening = menus.includes("english-listening");
+  const [makerKind, setMakerKind] = useState<MakerKind>("passage");
+  const kind = canListening ? makerKind : "passage";
   const canSchool = menus.includes("english-school");
   const canMake = menus.includes("english-maker");
   const canLibrary = menus.includes("english-library");
@@ -245,9 +262,10 @@ export default function EnglishStudio({
           !body.data.some((item) => item.id === bankSeed.examId)
         )
           throw new Error(
-            "대상 시험을 찾을 수 없습니다. 자료은행에서 시험을 다시 선택해 주세요.",
+            "대상 시험을 찾을 수 없습니다. 자료함에서 지문을 다시 선택해 주세요.",
           );
         setReadyBankSeed(bankSeed);
+        setMakerKind("passage");
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
@@ -555,9 +573,20 @@ export default function EnglishStudio({
         {newExamDialog}
       </div>
     );
+  const makerNav = (
+    <>
+      <MakerTabs screen="english-maker" menus={menus} onOpen={onNavigate} />
+      {canListening ? <MakerKinds kind={kind} onChange={setMakerKind} /> : null}
+    </>
+  );
   if (exams.status === "loading")
     return (
       <div className={s.studio}>
+        {view === "english-maker" && (
+          <div className={m.maker}>
+            <MakerHead nav={makerNav} />
+          </div>
+        )}
         <WorkProgress
           className={w.loading}
           label="시험 목록을 불러오는 중입니다…"
@@ -568,10 +597,16 @@ export default function EnglishStudio({
   if (exams.status === "error")
     return (
       <div className={s.studio}>
-        <WorkspacePageHeader
-          title={header.title}
-          description={header.description}
-        />
+        {view === "english-maker" ? (
+          <div className={m.maker}>
+            <MakerHead nav={makerNav} />
+          </div>
+        ) : (
+          <WorkspacePageHeader
+            title={header.title}
+            description={header.description}
+          />
+        )}
         <div role="alert" className={s.loadError}>
           <Icon name="warning" size={18} />
           <span>{exams.message}</span>
@@ -617,8 +652,9 @@ export default function EnglishStudio({
       )}
       {/* 시험이 없어도 만들 수 있다 — 첫 시험을 등록해도 쓰던 초안이 남게 시험 갈래 밖에 둔다 */}
       {canMake && (
-        <PersistentView active={view === "english-maker"}>
+        <PersistentView active={view === "english-maker" && kind === "passage"}>
           <EnglishMakerView
+            nav={makerNav}
             exam={exam}
             exams={examList}
             onSelectExam={selectExam}
@@ -643,6 +679,18 @@ export default function EnglishStudio({
               else onNotice("문제 세트를 저장했습니다.");
             }}
             onNotice={(message, tone) => onNotice(message, tone)}
+          />
+        </PersistentView>
+      )}
+      {/* 지문과 듣기는 따로 살아 있다 — 오가도 쓰던 것이 남는다 */}
+      {canMake && canListening && (
+        <PersistentView
+          active={view === "english-maker" && kind === "listening"}
+        >
+          <ListeningMaker
+            active={view === "english-maker" && kind === "listening"}
+            nav={makerNav}
+            onOpenListening={onOpenListening}
           />
         </PersistentView>
       )}

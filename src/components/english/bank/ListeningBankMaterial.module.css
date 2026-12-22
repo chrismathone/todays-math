@@ -1,5 +1,55 @@
+/* 자료함의 상세 칸(Hi-fi H3) — 왼쪽 자료(대본 | 문항) · 오른쪽 담은 문항. 칸마다 따로 굴러간다. */
 .material {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
   min-width: 0;
+  min-height: 0;
+}
+.main,
+.side {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+.main > h2,
+.side h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.side {
+  border-left: 1px solid var(--e-line-soft);
+}
+.side > .basket {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.reading[data-transcript] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 20px;
+}
+@container maker (max-width: 1400px) {
+  .material {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}
+@container maker (max-width: 860px) {
+  .material,
+  .reading[data-transcript] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main,
+  .side {
+    overflow: visible;
+  }
+  .side {
+    border-top: 1px solid var(--e-line-soft);
+    border-left: 0;
+  }
 }
 .group,
 .basket,

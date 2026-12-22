@@ -1,0 +1,325 @@
+/* 자료함 — Hi-fi H3(원장님 2026-12-22 확정). 틀과 색은 maker.module.css 와 같다.
+   아래 --e-* 는 편집 · 등록 칸이 쓰는 옛 이름을 영어 색으로 돌려 놓은 것이다(파랑을 섞지 않는다). */
+.library {
+  --e-accent: var(--learn-accent);
+  --e-accent-ink: var(--learn-accent-hover);
+  --e-line: #d8e0ed;
+  --e-line-soft: #d8e0ed;
+}
+.library :is(h2, h3) {
+  font-weight: 750;
+}
+.form h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 12px;
+}
+.side,
+.detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.tools {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--panel-line);
+}
+.kinds button {
+  flex: 1;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.filters.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.three > :is(input, select):not(.wide) {
+  padding: 0 6px;
+}
+.search,
+.filters .wide {
+  grid-column: 1 / -1;
+}
+.search {
+  display: flex;
+  gap: 8px;
+}
+.search button {
+  flex: none;
+  padding: 0 10px;
+}
+.filters :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  text-overflow: ellipsis;
+}
+.filters select {
+  cursor: pointer;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--panel-line);
+}
+.count p {
+  margin: 0;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  border-bottom: 1px solid var(--panel-line);
+}
+.library .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.row strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row span {
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.row:enabled:hover,
+.row[aria-pressed="true"] {
+  background: var(--learn-soft);
+}
+.row[aria-pressed="true"] strong {
+  color: var(--learn-accent-hover);
+}
+.library .row:focus-visible {
+  outline-offset: -3px;
+}
+.pad {
+  margin: 0;
+  padding: 14px;
+}
+.foot {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--panel-line);
+}
+
+/* ── 상세 ── */
+.empty {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--learn-muted, #596c86);
+}
+.empty h2,
+.empty p {
+  margin: 0;
+  color: inherit;
+  font-size: 16px;
+}
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--panel-line);
+}
+.head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.head p {
+  margin: 0;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+}
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  min-height: 0;
+}
+.read,
+.info,
+.form {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.read {
+  padding: 16px 20px;
+}
+.text {
+  font-size: 16px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+.info {
+  padding: 16px;
+  border-left: 1px solid var(--panel-line);
+}
+.info > section + section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-line);
+}
+.info h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.info p {
+  margin: 4px 0 0;
+}
+.infoHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+}
+.library .small {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.facts dt {
+  color: var(--learn-muted, #596c86);
+}
+.facts dd {
+  margin: 0;
+}
+.usages {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.usages li {
+  padding: 8px 0;
+}
+.usages li + li {
+  border-top: 1px solid var(--panel-line);
+}
+.usages details {
+  font-size: 13px;
+}
+.usages summary {
+  padding: 6px 0;
+  color: var(--learn-muted, #596c86);
+  cursor: pointer;
+}
+.form {
+  flex: 1;
+  padding: 20px;
+}
+.material {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.form > :is(form, section) {
+  max-width: 960px;
+}
+
+@container maker (max-width: 1400px) {
+  .layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .body {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .text {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+}
+@container maker (max-width: 860px) {
+  .layout,
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side,
+  .detail,
+  .read,
+  .info,
+  .form {
+    overflow: visible;
+  }
+  .side .scroll {
+    max-height: 18rem;
+  }
+  .detail {
+    min-height: 240px;
+  }
+  .info {
+    border-top: 1px solid var(--panel-line);
+    border-left: 0;
+  }
+}
