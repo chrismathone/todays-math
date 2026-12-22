@@ -93,6 +93,12 @@ async function main() {
   const read = <T>(f: string) =>
     (JSON.parse(readFileSync(f, "utf8")) as { rows: T[] }).rows;
   const old = new Map(read<Old>(rowsFile).map((r) => [r.externalId, r]));
+  // 운영 단원표(extract.ts 가 읽어 둔 것) — 차시를 옮긴 행은 옛 단원 ID 를 물려받으면 안 된다
+  const units = (
+    JSON.parse(readFileSync(rowsFile, "utf8")) as {
+      units: { id: string; chapter: string; section: string }[];
+    }
+  ).units;
   const version = formatRuleVersion();
   const made: unknown[] = [],
     judged: unknown[] = [],
@@ -122,6 +128,13 @@ async function main() {
       continue;
     }
     const moved = p.unitSection !== j.section;
+    const target = moved
+      ? units.filter((u) => u.section === p.unitSection)
+      : [{ id: before.unitId, chapter: before.chapter }];
+    if (target.length !== 1)
+      throw new Error(
+        `${j.externalId}: ${p.unitSection} 의 단원이 하나가 아니다`,
+      );
     const typeKey = `${HIGH_GAP_REVISION_BOOK}|${p.unitSection}|${j.type}`;
     const familyKey = highFamilyKey(typeKey);
     const given = {
@@ -174,6 +187,8 @@ async function main() {
       externalId,
       familyKey,
       problemCode: null,
+      unitId: target[0]!.id,
+      chapter: target[0]!.chapter,
       section: p.unitSection,
       content: f.content,
       answer: f.answer,
@@ -228,8 +243,7 @@ async function main() {
     judged.push({
       ...j,
       ...REJUDGED[j.type],
-      // 옮긴 차시의 단원 번호는 적재할 때 정한다
-      ...(moved ? { section: p.unitSection, unitId: null } : {}),
+      ...(moved ? { section: p.unitSection, unitId: target[0]!.id } : {}),
       verdict: "보완",
       reasons: ["개념: 새 판의 메타데이터를 아직 잇지 않았다"],
       externalId,

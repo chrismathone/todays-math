@@ -40,9 +40,10 @@ function productFromSquare(rng: Rng, variant: number): Made {
       `$${left}$${eul("1")} 전개하면 $${cube ? "a^{2}b^{2}-a^{2}-b^{2}+1" : "a^{2}b^{2}+a^{2}+b^{2}+1"}$이다.`,
       `$a^{2}+b^{2}=(a+b)^{2}-2ab$이므로`,
       cube
-        ? `$${left}=a^{2}b^{2}+2ab+1-(a+b)^{2}=(ab+1)^{2}-(a+b)^{2}$`
-        : `$${left}=a^{2}b^{2}-2ab+1+(a+b)^{2}=(ab-1)^{2}+(a+b)^{2}$`,
-      `$a+b=${s}$${eul(String(s))} 대입하면 $(${inner})^{2}${cube ? "-" : "+"}${s * s}=${V}$이므로 $(${inner})^{2}=${square}$`,
+        ? `$${left}=a^{2}b^{2}+2ab+1-(a+b)^{2}$\n$=(ab+1)^{2}-(a+b)^{2}$`
+        : `$${left}=a^{2}b^{2}-2ab+1+(a+b)^{2}$\n$=(ab-1)^{2}+(a+b)^{2}$`,
+      `$a+b=${s}$${eul(String(s))} 대입하면 $(${inner})^{2}${cube ? "-" : "+"}${s * s}=${V}$이므로`,
+      `$(${inner})^{2}=${square}$`,
       `따라서 $${inner}=${root}$ 또는 $${inner}=${-root}$이므로 $ab=${other}$ 또는 $ab=${m}$이다.`,
       `두 실수 $a$, $b$의 부호가 서로 다르므로 $ab<0$이고, $ab=${m}$이다.`,
       cube
@@ -171,7 +172,9 @@ function primeValue(_: Rng, variant: number): Made {
     answer: `$${good + prime}$`,
     solution: [
       `$n^{4}+${c0}=(n^{2}+${e})^{2}-${2 * e}n^{2}$임을 이용하여 제곱의 차의 꼴로 고치면`,
-      `$${poly}=(n^{2}+${e})^{2}-${d * d}n^{2}=(n^{2}+${e})^{2}-(${d}n)^{2}=(${minus})(${plus})$`,
+      `$${poly}=(n^{2}+${e})^{2}-${d * d}n^{2}$`,
+      `$=(n^{2}+${e})^{2}-(${d}n)^{2}$`,
+      `$=(${minus})(${plus})$`,
       `$n$이 자연수이면 $${plus}>1$이고, 두 수의 곱이 양수이므로 $${minus}$도 자연수이다. 두 자연수의 곱이 소수이려면 둘 중 하나가 $1$이어야 하므로 $${minus}=1$이다.`,
       `$${polyTex([e - 1, -d, 1], "n")}=0$에서 $(${factorTex(u).replace("x", "n")})(${factorTex(u + 1).replace("x", "n")})=0$이므로 $n=${u}$ 또는 $n=${u + 1}$`,
       show(u),
