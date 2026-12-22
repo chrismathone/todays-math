@@ -52,10 +52,14 @@ import {
   FORMAT_TRANSITION_FROM,
   FORMAT_TRANSITION_TO,
   assertTransitionSafe,
+  parseTransitionArgs,
   readTransitionMigration,
   scanTransition,
+  setTransitionLimits,
+  transitionFailure,
   transitionPath,
   transitionStatus,
+  transitionTransactionTimeoutMs,
 } from "../../../scripts/db/apply-bank-format-version-migration";
 import {
   classifyFact,
@@ -395,6 +399,15 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
       // 정상: 옛 판 두 행이 새 판으로 · 재집계 수 = 옛 수 · singleton 판이 새 판
       const ready = await counter();
       expect(ready.invalid).toBe(previous.invalid);
+      // 판 칸 하나만 바뀐다 — 문항의 나머지 칸(글 · 답 · 풀이 · 그림 · 난이도 · 형식 · 지문 · 시각)은 글자까지 같다
+      const otherColumns = async () =>
+        (
+          await local.query<{ row: string }>(
+            "SELECT (to_jsonb(p) - 'actual_format_version')::text AS row FROM problem p ORDER BY id",
+          )
+        ).rows;
+      const untouched = await otherColumns();
+      expect(untouched.length).toBeGreaterThanOrEqual(3);
       await local.exec("BEGIN");
       for (const statement of transition.statements)
         await local.exec(statement);
@@ -410,6 +423,7 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
         (await versions()).filter((v) => v === FORMAT_TRANSITION_TO),
       ).toHaveLength(2);
       expect((await versions()).filter((v) => v === null)).toHaveLength(1);
+      expect(await otherColumns()).toEqual(untouched);
       expect(
         await transitionStatus(localClient, transition.checksum, checksum),
       ).toBe("applied");
@@ -427,6 +441,163 @@ describe.sequential("bank revision DB first and opt-in reader", () => {
       await local.close();
     }
   }, 120_000);
+
+  it("restamps under the triggers and CHECKs that shipped after the previous transition", async () => {
+    // 운영과 같은 차례: 앞 마이그레이션이 다 선 표(단원 집계 표지 · 그림 · 수식 CHECK 포함) 위에서 옮긴다
+    const local = await openTextbookDb({
+      until: "20261222120000_bank_scope_counts",
+    });
+    const localClient = {
+      $queryRaw: async (
+        query: Prisma.Sql | TemplateStringsArray,
+        ...values: unknown[]
+      ) => {
+        const sql = Array.isArray(query)
+          ? Prisma.sql(query as TemplateStringsArray, ...values)
+          : (query as Prisma.Sql);
+        return (await local.query(sql.text, sql.values)).rows;
+      },
+    } as unknown as SqlClient;
+    try {
+      await local.exec(
+        readFileSync(
+          "supabase/migrations/20261018063016_question_group_identity.sql",
+          "utf8",
+        ),
+      );
+      const w = await seedWorld(local);
+      const stamped = (await insertProblem(local, w.unitId)).id;
+      const unstamped = (await insertProblem(local, w.unitId)).id;
+      const row = (await readPage(localClient, null, 500, true)).find(
+        (r) => r.id === stamped,
+      )!;
+      const fact = classifyFact(row, FORMAT_TRANSITION_FROM);
+      await local.query(
+        "UPDATE problem SET actual_format=$2,actual_format_version=$3,actual_format_digest=$4 WHERE id=$1",
+        [
+          stamped,
+          fact.actualFormat,
+          fact.actualFormatVersion,
+          fact.actualFormatDigest,
+        ],
+      );
+      await verifyBankRevisionCounter(localClient);
+      const snapshot = async () =>
+        (
+          await local.query<{ id: string; v: string | null; row: string }>(
+            "SELECT id,actual_format_version AS v,(to_jsonb(p) - 'actual_format_version')::text AS row FROM problem p ORDER BY id",
+          )
+        ).rows;
+      const before = await snapshot();
+      const scan = await scanTransition(localClient);
+      expect(scan.atFrom).toBe(1);
+      assertTransitionSafe(scan);
+      await local.exec("BEGIN");
+      for (const statement of readTransitionMigration().statements)
+        await local.exec(statement);
+      await local.exec("COMMIT");
+      const after = await snapshot();
+      expect(after.map(({ id, row }) => ({ id, row }))).toEqual(
+        before.map(({ id, row }) => ({ id, row })),
+      );
+      const version = new Map(after.map((r) => [r.id, r.v]));
+      expect(version.get(stamped)).toBe(FORMAT_TRANSITION_TO);
+      expect(version.get(unstamped)).toBeNull();
+      await verifyBankRevisionCounter(localClient);
+    } finally {
+      await local.close();
+    }
+  }, 120_000);
+
+  it("takes a bounded statement timeout for --apply only and keeps the earlier limits by default", () => {
+    expect(parseTransitionArgs([])).toEqual({
+      apply: false,
+      report: undefined,
+      statementTimeoutSeconds: 120,
+    });
+    expect(parseTransitionArgs(["--apply"]).statementTimeoutSeconds).toBe(120);
+    expect(transitionTransactionTimeoutMs(120)).toBe(300_000);
+    expect(
+      parseTransitionArgs([
+        "--apply",
+        "--statement-timeout-seconds",
+        "360",
+        "--report",
+        "r.json",
+      ]),
+    ).toEqual({ apply: true, report: "r.json", statementTimeoutSeconds: 360 });
+    expect(transitionTransactionTimeoutMs(360)).toBe(540_000);
+    for (const value of [
+      "0",
+      "119",
+      "901",
+      "3600",
+      "-360",
+      "360.5",
+      "360s",
+      "3e2",
+      " 360",
+      "",
+    ])
+      expect(() =>
+        parseTransitionArgs(["--apply", "--statement-timeout-seconds", value]),
+      ).toThrow("STATEMENT_TIMEOUT_OUT_OF_RANGE");
+    for (const edge of ["120", "900"])
+      expect(
+        parseTransitionArgs(["--apply", "--statement-timeout-seconds", edge])
+          .statementTimeoutSeconds,
+      ).toBe(Number(edge));
+    const flag = "--statement-timeout-seconds";
+    expect(() => parseTransitionArgs(["--apply", flag])).toThrow(
+      "STATEMENT_TIMEOUT_OUT_OF_RANGE",
+    );
+    expect(() =>
+      parseTransitionArgs(["--apply", flag, "360", flag, "600"]),
+    ).toThrow("STATEMENT_TIMEOUT_OUT_OF_RANGE");
+    expect(() => parseTransitionArgs([flag, "360"])).toThrow(
+      "STATEMENT_TIMEOUT_REQUIRES_APPLY",
+    );
+    expect(() => parseTransitionArgs(["--apply", "--force"])).toThrow(
+      "UNKNOWN_ARGUMENT",
+    );
+  });
+
+  it("scopes both limits to the apply transaction", async () => {
+    const limits = async () =>
+      (
+        await pg.query(
+          "SELECT current_setting('lock_timeout') AS lock,current_setting('statement_timeout') AS statement",
+        )
+      ).rows[0];
+    const outside = await limits();
+    for (const end of ["COMMIT", "ROLLBACK"]) {
+      await pg.exec("BEGIN");
+      await setTransitionLimits(client, 360);
+      expect(await limits()).toEqual({ lock: "3s", statement: "6min" });
+      await pg.exec(end);
+      expect(await limits()).toEqual(outside);
+    }
+  });
+
+  it("reports only the SQLSTATE of a failed raw query, never its message", () => {
+    const failure = (code: string, meta?: unknown) =>
+      transitionFailure(
+        Object.assign(new Error("secret row text"), { code, meta }),
+      );
+    expect(
+      failure("P2010", { code: "57014", message: "secret row text" }),
+    ).toBe("P2010 SQLSTATE=57014");
+    expect(failure("P2010", { code: "secret row text" })).toBe("P2010");
+    expect(failure("P2010")).toBe("P2010");
+    expect(failure("P2028", { code: "57014" })).toBe("P2028");
+    expect(transitionFailure(new Error("FORMAT_TRANSITION_FACT_CHANGED"))).toBe(
+      "FORMAT_TRANSITION_FACT_CHANGED",
+    );
+    expect(transitionFailure(new Error("secret row text"))).toBe(
+      "DB_OPERATION_FAILED",
+    );
+    expect(transitionFailure(null)).toBe("DB_OPERATION_FAILED");
+  });
 
   it("chains reviewed classifier transitions from the baked version to the current classifier", () => {
     expect(FORMAT_TRANSITIONS.length).toBeGreaterThan(0);

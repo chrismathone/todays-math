@@ -60,6 +60,7 @@
    */
   --src-elem: #7f5eca; /* [초]   초등 엔진      — 문항 출처 */
   --src-middle: #b645a4; /* [중]   중등 엔진      — 문항 출처 */
+  --src-high: #0c489c; /* [고]   고등 엔진      — 문항 출처 (`problemBadges.ts`) */
   --src-past-exam: #90325d; /* [기]   기출 추출      — 문항 출처 */
   --src-workbook: #d13559; /* [문]   문제집 추출    — 문항 출처 */
   --src-school-textbook: #0078b7; /* [교]   교과서 추출    — 문항 출처 (D-161) */
@@ -201,6 +202,7 @@ html[data-workspace-product="english"],
   --color-src-school-textbook: var(--src-school-textbook);
   --color-src-elem: var(--src-elem);
   --color-src-middle: var(--src-middle);
+  --color-src-high: var(--src-high);
   --color-src-ai: var(--src-ai);
   --color-src-ai-transformed: var(--src-ai-transformed);
   --color-src-mcq: var(--src-mcq);

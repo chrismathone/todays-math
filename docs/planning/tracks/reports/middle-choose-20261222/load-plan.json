@@ -1,0 +1,311 @@
+{
+ "label": "middle-choose-20261222",
+ "seedBase": 20261222,
+ "targets": [
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "문자의 사용과 식의 값",
+   "typeKeys": [
+    "choose-20261222|문자의 사용과 식의 값|M1-002",
+    "choose-20261222|문자의 사용과 식의 값|M1-017",
+    "choose-20261222|문자의 사용과 식의 값|M1-022",
+    "choose-20261222|문자의 사용과 식의 값|M1-026"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "소수와 거듭제곱",
+   "typeKeys": [
+    "choose-20261222|소수와 거듭제곱|M1-006",
+    "choose-20261222|소수와 거듭제곱|M1-016"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "일차식의 뜻Ⅰ",
+   "typeKeys": [
+    "choose-20261222|일차식의 뜻Ⅰ|M1-007"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "정수와 유리수",
+   "typeKeys": [
+    "choose-20261222|정수와 유리수|M1-009",
+    "choose-20261222|정수와 유리수|M1-041",
+    "choose-20261222|정수와 유리수|M1-042"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "정비례 관계 y=ax의 그래프",
+   "typeKeys": [
+    "choose-20261222|정비례 관계 y=ax의 그래프|M1-011A",
+    "choose-20261222|정비례 관계 y=ax의 그래프|M1-040"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "반비례 관계 y=a/x의 그래프",
+   "typeKeys": [
+    "choose-20261222|반비례 관계 y=a/x의 그래프|M1-011B"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "유리수의 나눗셈",
+   "typeKeys": [
+    "choose-20261222|유리수의 나눗셈|M1-013",
+    "choose-20261222|유리수의 나눗셈|M1-032",
+    "choose-20261222|유리수의 나눗셈|M1-037"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "순서쌍과 좌표평면(기본)",
+   "typeKeys": [
+    "choose-20261222|순서쌍과 좌표평면(기본)|M1-015",
+    "choose-20261222|순서쌍과 좌표평면(기본)|M1-020"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "수의 대소관계",
+   "typeKeys": [
+    "choose-20261222|수의 대소관계|M1-025"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "등식의 성질",
+   "typeKeys": [
+    "choose-20261222|등식의 성질|M1-027"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "소인수분해",
+   "typeKeys": [
+    "choose-20261222|소인수분해|M1-036"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "일차식의 뜻Ⅱ",
+   "typeKeys": [
+    "choose-20261222|일차식의 뜻Ⅱ|M1-043"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중1",
+   "unitSection": "일차방정식의 풀이",
+   "typeKeys": [
+    "choose-20261222|일차방정식의 풀이|M1-045"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "평행사변형이 되는 조건",
+   "typeKeys": [
+    "choose-20261222|평행사변형이 되는 조건|M2-014",
+    "choose-20261222|평행사변형이 되는 조건|M2-016"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "순환소수의 분수 표현",
+   "typeKeys": [
+    "choose-20261222|순환소수의 분수 표현|M2-017",
+    "choose-20261222|순환소수의 분수 표현|M2-027"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "지수법칙",
+   "typeKeys": [
+    "choose-20261222|지수법칙|M2-035"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "닮은 도형",
+   "typeKeys": [
+    "choose-20261222|닮은 도형|M2-038"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "삼각형의 외심",
+   "typeKeys": [
+    "choose-20261222|삼각형의 외심|M2-047A"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "삼각형의 내심",
+   "typeKeys": [
+    "choose-20261222|삼각형의 내심|M2-047B",
+    "choose-20261222|삼각형의 내심|M2-062"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "부등식",
+   "typeKeys": [
+    "choose-20261222|부등식|M2-049",
+    "choose-20261222|부등식|M2-058",
+    "choose-20261222|부등식|M2-066"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "일차부등식의 풀이",
+   "typeKeys": [
+    "choose-20261222|일차부등식의 풀이|M2-057"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "확률의 뜻과 성질",
+   "typeKeys": [
+    "choose-20261222|확률의 뜻과 성질|M2-067"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중2",
+   "unitSection": "피타고라스 정리",
+   "typeKeys": [
+    "choose-20261222|피타고라스 정리|M2-070"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "제곱근의 뜻과 성질",
+   "typeKeys": [
+    "choose-20261222|제곱근의 뜻과 성질|M3-003",
+    "choose-20261222|제곱근의 뜻과 성질|M3-023",
+    "choose-20261222|제곱근의 뜻과 성질|M3-051",
+    "choose-20261222|제곱근의 뜻과 성질|M3-069",
+    "choose-20261222|제곱근의 뜻과 성질|M3-079"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "이차함수와 그래프",
+   "typeKeys": [
+    "choose-20261222|이차함수와 그래프|M3-010",
+    "choose-20261222|이차함수와 그래프|M3-048",
+    "choose-20261222|이차함수와 그래프|M3-066"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "무리수와 실수",
+   "typeKeys": [
+    "choose-20261222|무리수와 실수|M3-031",
+    "choose-20261222|무리수와 실수|M3-044",
+    "choose-20261222|무리수와 실수|M3-074"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "삼각비의 값",
+   "typeKeys": [
+    "choose-20261222|삼각비의 값|M3-033",
+    "choose-20261222|삼각비의 값|M3-045",
+    "choose-20261222|삼각비의 값|M3-064"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "이차함수 y=ax^2+bx+c의 그래프",
+   "typeKeys": [
+    "choose-20261222|이차함수 y=ax^2+bx+c의 그래프|M3-034"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "이차방정식의 풀이",
+   "typeKeys": [
+    "choose-20261222|이차방정식의 풀이|M3-039",
+    "choose-20261222|이차방정식의 풀이|M3-049"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "인수분해",
+   "typeKeys": [
+    "choose-20261222|인수분해|M3-062"
+   ],
+   "variants": 10
+  },
+  {
+   "engine": "middle",
+   "grade": "중3",
+   "unitSection": "근호를 포함한 식의 계산",
+   "typeKeys": [
+    "choose-20261222|근호를 포함한 식의 계산|M3-068"
+   ],
+   "variants": 10
+  }
+ ]
+}

@@ -49,7 +49,7 @@ import {
   sourceFieldText,
   type SourcePick,
 } from "./bankSourcePick";
-import { provenanceBadges } from "@/lib/problem/provenance";
+import { problemBadges } from "@/lib/problem/problemBadges";
 import { solutionForDisplay } from "@/lib/solutionSteps";
 import { ProblemTransformPanel } from "@/components/problem/ProblemTransformPanelLazy";
 import { ProblemSourceReference } from "@/components/problem/ProblemSourceReference";
@@ -185,7 +185,7 @@ function queryFor(filters: Filters, random = false) {
  * 라벨에 따라 다르게」). 한 글자(`초`·`변`)는 동그라미가 되고 여러 글자(`SVG`·`?형식`)는
  * 알약으로 늘어나므로 폭을 고정하지 않는다.
  *
- * 면색(`bg-src-*`)은 `provenanceBadges` 가 붙인다 — 색 규칙을 여기 옮겨 적지 않는다.
+ * 면색(`bg-src-*`)은 `problemBadges` 가 붙인다 — 색 규칙을 여기 옮겨 적지 않는다.
  */
 export const BADGE_CHIP = [
   "inline-flex items-center justify-center",
@@ -302,14 +302,14 @@ function ProblemRow({
             05 §8.6 은 S-08 이 「같은 ProblemCard」를 쓴다고 적어 두었는데 이쪽이 제 머리를
             새로 그리면서 축이 통째로 빠졌다.
 
-            판정은 `provenanceBadges` **하나**가 한다 — 여기서 조건을 다시 쓰지 않는다.
+            판정은 `problemBadges` **하나**가 한다 — 여기서 조건을 다시 쓰지 않는다.
             ⚠️ `questionType` 이 아니라 **`questionTypeRaw`** 를 먹인다. 서버가 앞의 것을
                영문 파생값으로 덮어쓰는데 판정기는 한글과 견주므로, 덮어쓴 값을 주면
                서버는 `[서]` 인데 화면만 `[?형식]` 이 된다.
             ⚠️ 누르는 것이 아니다 — 손가락 커서·hover 금지(D-30). `abbr` 인 이유는 색을
                못 보는 사람이 `title` 로 풀어 읽을 수 있어야 하기 때문이다(05 §5). */}
         <span className={styles.provenance}>
-          {provenanceBadges({
+          {problemBadges({
             ...problem,
             source: problem.source ?? "",
             questionType: problem.questionTypeRaw,
@@ -513,7 +513,7 @@ function DetailModal({
     >
       <header className={styles.cardHeader}>
         <span className={styles.provenance}>
-          {provenanceBadges({
+          {problemBadges({
             ...problem,
             source: problem.source ?? "",
             questionType: problem.questionTypeRaw,

@@ -259,6 +259,13 @@ export const FORMAT_TRANSITIONS: readonly FormatTransition[] = [
     from: "format-v1:c2f3c1cde46aea4199bda8ead78a0d557f6d9ed733e5821b8407a7701c3b0fc8",
     to: "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
   },
+  {
+    // provenance.ts(cd2960ab6 · 040dc40e5 · db4e877fa) · segments · displayWidth 가 12-09 ~ 12-17 에 바뀌었다 — 읽기 전용
+    // 전수 검사(2026-12-23)에서 0abe 판 222,118행의 형식 · 입력 지문이 하나도 안 바뀌었다(미계산 4,820행은 그대로 둔다).
+    migration: "20261223020000_bank_read_revision_format_version_4632",
+    from: "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9",
+    to: "format-v1:4632f77465ca858a791672c825a804480e00b4a52a045445fb2dfa2dcea3defa",
+  },
 ];
 /** The newest transition — the one this checkout adds. */
 export const FORMAT_TRANSITION_MIGRATION =

@@ -773,7 +773,10 @@ describe("중2 확대 갈래 5차 e — 명부와 규약", () => {
   it("🔴 네 소단원에는 확대 갈래가 **우리 넷뿐**이다 (D-116 은 «빈 소단원»을 채운다)", () => {
     for (const e of M2_TOP_5E) {
       const others = registeredTypes().filter(
-        (t) => t.unitSection === e.unitSection && !M2_TOP_5E.includes(t),
+        (t) =>
+          t.unitSection === e.unitSection &&
+          t.rpmBook !== "gap-20261222" && // 이 회차 뒤에 들어온 기출 보강 2차
+          !M2_TOP_5E.includes(t),
       );
       for (const t of others) {
         const tier = generateMiddleProblem(t.key, BASE_SEED, 0).difficulty;

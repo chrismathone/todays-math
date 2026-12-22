@@ -54,6 +54,13 @@ import { M1_TOP_5G } from "./m1Top5g";
 import { M1_TOP_5H } from "./m1Top5h";
 import { M1_TOP_5I } from "./m1Top5i";
 import { M1_TYPES_10 } from "./m1Types10";
+import { GAP2_MID_A } from "./gap2/midA";
+import { GAP2_MID_B } from "./gap2/midB";
+import { GAP2_MID_C } from "./gap2/midC";
+import { GAP2_MID_D } from "./gap2/midD";
+import { M1_CHOOSE } from "./m1Choose";
+import { M2_CHOOSE } from "./m2Choose";
+import { M3_CHOOSE } from "./m3Choose";
 import { M2_TYPES } from "./m2";
 import { M2_TOP } from "./m2Top";
 import { M2_TOP_2 } from "./m2Top2";
@@ -153,6 +160,15 @@ const ALL: TypeEntry[] = [
   ...M1_TEXTBOOK_LINEAR,
   ...M1_TEXTBOOK_EXPRESSION,
   ...M1_TEXTBOOK_EQUATION,
+  // 기출 «고르는 형식» 보강(2026-12-22) — 책 이름 `choose-20261222`, 옛 키의 난수 흐름은 그대로다.
+  ...M1_CHOOSE,
+  ...M2_CHOOSE,
+  ...M3_CHOOSE,
+  // 기출 보강 2차(2026-12-22) — 책 이름 `gap-20261222`.
+  ...GAP2_MID_A,
+  ...GAP2_MID_B,
+  ...GAP2_MID_C,
+  ...GAP2_MID_D,
 ];
 
 const BY_KEY = new Map<string, TypeEntry>();

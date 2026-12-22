@@ -95,7 +95,7 @@ export function highTypesForSection(unitSection: string): HighTypeEntry[] {
 }
 
 /** 유형 키마다 rng 흐름을 가르는 소금 — 키 문자열에서 결정적으로 만든다. */
-function keySalt(key: string): number {
+export function keySalt(key: string): number {
   let h = 0;
   for (let i = 0; i < key.length; i += 1) {
     h = (Math.imul(h, 31) + key.charCodeAt(i)) | 0;
@@ -137,8 +137,14 @@ export function generateHighProblem(
       `등록되지 않은 고등 유형입니다: ${key} — registeredHighTypes() 로 먼저 확인`,
     );
   }
-  const p = entry.handler(createRng(seed + keySalt(key) + variant * 0x9e37));
-  const where = `고등 유형 ${key}`;
+  return finishHighProblem(
+    entry.handler(createRng(seed + keySalt(key) + variant * 0x9e37)),
+    `고등 유형 ${key}`,
+  );
+}
+
+/** 나가기 직전의 다듬기와 검사 — 보강 등록부(`gap/`)도 같은 것을 지난다. */
+export function finishHighProblem(p: HighProblem, where: string): HighProblem {
   const solution = tidySolution(p.solution);
   const content = wrapDanClause(p.content);
   const difficulty = resolveMiddleTier(p.difficulty, content, !!p.figureSpec);

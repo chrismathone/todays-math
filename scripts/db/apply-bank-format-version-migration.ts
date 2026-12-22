@@ -6,6 +6,7 @@
  *
  *   npx tsx --env-file=<env> scripts/db/apply-bank-format-version-migration.ts [--report <json>]
  *   ALLOW_SHARED_IMPORT=1 npx tsx --env-file=<env> scripts/db/apply-bank-format-version-migration.ts --apply
+ *     [--statement-timeout-seconds <120..900>]   기본 120. 22만 행 규모의 DO 블록은 120초를 넘는다(2026-12-23).
  *
  * Apply = ONE transaction: lock_timeout 3s · advisory lock · the migration's LOCK (four tables,
  * SHARE ROW EXCLUSIVE) · re-classify every row on the previous version with the new classifier and
@@ -193,15 +194,66 @@ export function readTransitionMigration(t: FormatTransition = LATEST) {
   return { raw, statements, checksum: sha256(raw.replaceAll("\r", "")) };
 }
 
-async function main() {
-  const args = process.argv.slice(2);
+/** Bounds for one statement of the apply transaction. The default is the limit every earlier transition ran with. */
+export const STATEMENT_TIMEOUT_SECONDS = { default: 120, max: 900 } as const;
+
+export function parseTransitionArgs(args: readonly string[]) {
   let apply = false,
-    report: string | undefined;
+    report: string | undefined,
+    seconds: number | undefined;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--apply") apply = true;
     else if (args[i] === "--report" && args[i + 1]) report = args[++i];
-    else throw new Error("UNKNOWN_ARGUMENT");
+    else if (args[i] === "--statement-timeout-seconds") {
+      const value = args[++i] ?? "";
+      if (
+        seconds !== undefined ||
+        !/^[1-9]\d{2}$/.test(value) ||
+        Number(value) < STATEMENT_TIMEOUT_SECONDS.default ||
+        Number(value) > STATEMENT_TIMEOUT_SECONDS.max
+      )
+        throw new Error("STATEMENT_TIMEOUT_OUT_OF_RANGE");
+      seconds = Number(value);
+    } else throw new Error("UNKNOWN_ARGUMENT");
   }
+  // The preflight is read only and keeps its own limits — accepting the flag there would only look like it worked.
+  if (seconds !== undefined && !apply)
+    throw new Error("STATEMENT_TIMEOUT_REQUIRES_APPLY");
+  return {
+    apply,
+    report,
+    statementTimeoutSeconds: seconds ?? STATEMENT_TIMEOUT_SECONDS.default,
+  };
+}
+
+/** Room for the locked scan and the post-checks around the one long statement; 300s at the default. */
+export const transitionTransactionTimeoutMs = (statementSeconds: number) =>
+  (statementSeconds + 180) * 1000;
+
+/** Transaction-local limits only: the connection keeps its own values after COMMIT or ROLLBACK. */
+export async function setTransitionLimits(
+  tx: Pick<SqlClient, "$queryRaw">,
+  statementSeconds: number,
+) {
+  await tx.$queryRaw`SELECT set_config('lock_timeout','3s',true),
+    set_config('statement_timeout',${`${statementSeconds}s`}::text,true)`;
+}
+
+/** safeCode, plus the bare SQLSTATE of a failed raw query. Never the message or any other Prisma detail. */
+export function transitionFailure(error: unknown): string {
+  const code = safeCode(error);
+  const state = (error as { meta?: { code?: unknown } } | null)?.meta?.code;
+  return code === "P2010" &&
+    typeof state === "string" &&
+    /^[0-9A-Z]{5}$/.test(state)
+    ? `${code} SQLSTATE=${state}`
+    : code;
+}
+
+async function main() {
+  const { apply, report, statementTimeoutSeconds } = parseTransitionArgs(
+    process.argv.slice(2),
+  );
   if (apply && process.env.ALLOW_SHARED_IMPORT !== "1")
     throw new Error("SHARED_WRITE_GATE_CLOSED");
   // The chain must end at this checkout's classifier — otherwise the scan would judge with the wrong rules.
@@ -262,6 +314,7 @@ async function main() {
         status: "pending",
         invalidFormatCount: pre.counter,
         ...pre.scan,
+        ...(apply && { statementTimeoutSeconds }),
         willRestamp: pre.scan.atFrom,
         expectedCounterAfter: pre.counter,
         note: "판만 옮긴다(형식 · 입력 지문은 그대로). 재집계 수 = 옛 수가 아니면 마이그레이션이 RAISE 로 전체를 되돌린다.",
@@ -275,8 +328,7 @@ async function main() {
       if (!apply) return;
       await db.$transaction(
         async (tx) => {
-          await tx.$executeRaw`SET LOCAL lock_timeout='3s'`;
-          await tx.$executeRaw`SET LOCAL statement_timeout='120s'`;
+          await setTransitionLimits(tx, statementTimeoutSeconds);
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261021,90000)`;
           if (
             (await transitionStatus(tx, checksum, baseChecksum, t)) !==
@@ -305,7 +357,10 @@ async function main() {
           if (after.invalid !== before.invalid)
             throw new Error("FORMAT_TRANSITION_COUNT_CHANGED");
         },
-        { timeout: 300_000, maxWait: 20_000 },
+        {
+          timeout: transitionTransactionTimeoutMs(statementTimeoutSeconds),
+          maxWait: 20_000,
+        },
       );
       console.log(
         `분류기 판 옮기기 완료(${t.migration}) — singleton 과 형식 칸이 새 판입니다.`,
@@ -321,6 +376,6 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 )
   main().catch((error) => {
-    console.error(`FORMAT_TRANSITION_FAILED: ${safeCode(error)}`);
+    console.error(`FORMAT_TRANSITION_FAILED: ${transitionFailure(error)}`);
     process.exitCode = 1;
   });
