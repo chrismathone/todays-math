@@ -422,13 +422,19 @@ export function createPracticeService(deps: {
     revised ? { ...policy, revised: true, dictationForm: "basic" } : policy;
   /**
    * 오늘 몫에 싣는 숙제 설정 — 학생이 실제로 하는 것. 수정안은 맞히면 끝이라 받아쓰기 «전부»가 «틀린 문항만»과 같다.
-   * 형은 기본형만. 교사 화면 · 숙제 표의 설정은 그대로다.
+   * 형은 기본형만. 받아쓰기는 맞힐 때까지 되풀이해 늘 다 맞으니 «합격선 미만 다시»는 일어나지 않는다(줄에 싣지 않는다).
+   * 교사 화면 · 숙제 표의 설정은 그대로다.
    */
   const shownPolicy = (policy: ItemFlowPolicy): ItemFlowPolicy => {
     const own = studentPolicy(policy);
-    return revised && own.dictationScope === "all"
-      ? { ...own, dictationScope: "wrongOnly" }
-      : own;
+    if (!revised) return own;
+    return {
+      ...own,
+      retryBelowPass: false,
+      ...(own.dictationScope === "all"
+        ? { dictationScope: "wrongOnly" as const }
+        : {}),
+    };
   };
 
   /**

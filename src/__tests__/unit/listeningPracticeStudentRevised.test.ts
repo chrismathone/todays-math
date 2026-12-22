@@ -200,11 +200,12 @@ describe("숙제 — 교사의 형 · 다시 듣기 설정과 상관없이 수�
     homeworkId = created.homeworkId;
     clock = Date.parse("2026-12-14T01:00:00.000Z");
     const today = await service.today(session(S2));
+    // 수정안 받아쓰기는 맞힐 때까지 되풀이해 늘 100점이다 — «80 미만 다시»는 학생에게 일어나지 않으니 줄에 싣지 않는다
     expect(today.homeworks[0]?.policy).toMatchObject({
       dictationScope: "wrongOnly",
       dictationForm: "basic",
       passMark: 80,
-      retryBelowPass: true,
+      retryBelowPass: false,
     });
     let v = await service.startRun(session(S2), {
       setId: SET.setId,
