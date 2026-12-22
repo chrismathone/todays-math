@@ -82,6 +82,11 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
   { method: "POST", path: "homeworks/{id}/cancel" },
   { method: "GET", path: "homeworks/{id}/students/{id}/days/{date}" },
   { method: "PUT", path: "students/{id}/report-note" },
+  // 과제 틀(원장님 2026-12-22)
+  { method: "GET", path: "templates" },
+  { method: "POST", path: "templates" },
+  { method: "PUT", path: "templates/{id}" },
+  { method: "POST", path: "templates/{id}/delete" },
   { method: "GET", path: "homeworks/{id}/plan" },
   { method: "GET", path: "homeworks/{id}/check" },
   { method: "GET", path: "students/{id}/report" },

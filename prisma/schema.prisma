@@ -4158,6 +4158,10 @@ model EnglishListeningPracticeHomework {
   endDate       DateTime                                 @map("end_date") @db.Date
   createdAt     DateTime                                 @default(now()) @map("created_at") @db.Timestamptz
   cancelledAt   DateTime?                                @map("cancelled_at") @db.Timestamptz
+  /// 낼 때 얼린 문제풀이 단계 · 직접 고른 문항 · 방식(20261222150000_listening_practice_templates)
+  steps         Json?                                    @db.JsonB
+  pickedItems   Json?                                    @map("picked_items") @db.JsonB
+  mode          String?                                  @db.VarChar(10)
   targets       EnglishListeningPracticeHomeworkTarget[]
 
   @@unique([ownerId, requestId], map: "english_listening_practice_homework_request_key")
@@ -4167,15 +4171,60 @@ model EnglishListeningPracticeHomework {
 }
 
 model EnglishListeningPracticeHomeworkTarget {
-  homeworkId String                           @map("homework_id") @db.Uuid
-  studentId  String                           @map("student_id") @db.Uuid
-  classId    String?                          @map("class_id") @db.Uuid
-  revokedAt  DateTime?                        @map("revoked_at") @db.Timestamptz
-  homework   EnglishListeningPracticeHomework @relation(fields: [homeworkId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  homeworkId String                                 @map("homework_id") @db.Uuid
+  studentId  String                                 @map("student_id") @db.Uuid
+  classId    String?                                @map("class_id") @db.Uuid
+  revokedAt  DateTime?                              @map("revoked_at") @db.Timestamptz
+  homework   EnglishListeningPracticeHomework       @relation(fields: [homeworkId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   runs       EnglishListeningPracticeRun[]
+  exams      EnglishListeningPracticeHomeworkExam[]
 
   @@id([homeworkId, studentId])
   @@map("english_listening_practice_homework_target")
+}
+
+/// 과제 틀(2026-12-22) — 대상과 기간을 뺀 과제. 표가 아직 없는 서버에서는 틀 화면만 닫힌다
+model EnglishListeningPracticeTemplate {
+  id        String    @id @db.Uuid
+  ownerId   String    @map("owner_id") @db.Uuid
+  branchId  String?   @map("branch_id") @db.Uuid
+  requestId String    @map("request_id") @db.Uuid
+  revision  Int       @default(1)
+  name      String    @db.VarChar(40)
+  settings  Json      @db.JsonB
+  steps     Json      @db.JsonB
+  mode      String?   @db.VarChar(10)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  @@unique([ownerId, requestId], map: "english_listening_practice_template_request_key")
+  @@index([ownerId, updatedAt], map: "english_listening_practice_template_owner_idx")
+  @@index([branchId, updatedAt], map: "english_listening_practice_template_branch_idx")
+  @@map("english_listening_practice_template")
+}
+
+/// 과제를 «실전처럼» 낸 날의 한 판 — 다음 일이 쓸 자리(지금 코드는 읽지도 쓰지도 않는다)
+model EnglishListeningPracticeHomeworkExam {
+  id           String                                 @id @db.Uuid
+  homeworkId   String                                 @map("homework_id") @db.Uuid
+  homeworkDate DateTime                               @map("homework_date") @db.Date
+  studentId    String                                 @map("student_id") @db.Uuid
+  ownerId      String                                 @map("owner_id") @db.Uuid
+  branchId     String?                                @map("branch_id") @db.Uuid
+  revision     Int                                    @default(1)
+  state        Json                                   @db.JsonB
+  grade        Json?                                  @db.JsonB
+  score        Int?
+  correct      Int?
+  total        Int?
+  startedAt    DateTime                               @map("started_at") @db.Timestamptz
+  finishedAt   DateTime?                              @map("finished_at") @db.Timestamptz
+  target       EnglishListeningPracticeHomeworkTarget @relation(fields: [homeworkId, studentId], references: [homeworkId, studentId], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([homeworkId, homeworkDate, studentId], map: "english_listening_practice_homework_exam_day_key")
+  @@index([studentId, startedAt], map: "english_listening_practice_homework_exam_student_idx")
+  @@map("english_listening_practice_homework_exam")
 }
 
 model EnglishListeningPracticeRun {
