@@ -64,7 +64,7 @@ def tally(first, second, rec, out):
         for c in compare: w.writerow([c['oldExternalId'], c['oldProblemId'], c['result'], c.get('externalId', ''), c.get('oldRowDigest', ''), c.get('rowDigest', ''), c.get('difficulty', {}).get('before', ''), c.get('difficulty', {}).get('after', ''), c.get('solutionChanged', ''), c.get('why') or ' / '.join(c['reasons'])])
     json.dump(summary, open(os.path.join(out, '회복-재집계.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(json.dumps(summary, ensure_ascii=False, indent=1))
 
-# 대체 유형이 대신하는 옛 유형. 1차는 근본 결함 8행 + 새 판을 못 만든 H1-027 3행 → H1-901 · 902.
+# 대체 유형이 대신하는 옛 유형. 1차의 11행(H1-024 · 027 · 067)은 H1-901 · 902 가 함께 대신한다.
 STANDS_IN = {'H1-007': 'H1-903', 'H1-078': 'H1-904', 'H1-086': 'H1-905'}
 
 def final(first, second, rec, rec2, ledgers, out):
