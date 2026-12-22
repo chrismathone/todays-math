@@ -162,6 +162,9 @@ npx tsx $V/bank-run.ts --grades $ALL --bundles 1,2,3 --jobs 6           # ④ �
 npx tsx $V/bank-check.ts --grades 중2 --bundles 1 --sample 10           # 셈 · 겹침 · 직접 읽을 표본
 npx tsx $V/bank-near.ts --grades $ALL --bundles 1 --top 40              # 이야기가 닮은 기출 짝(모델에 보내지 않음) — 나란히 읽는다
 npx tsx $V/bank-voice.ts --grades $ALL --bundles 1,2,3 --yes             # ⑤ 다 지난 묶음만 합성 → 두 검사 → 다시 녹음(두 번까지) → 잇기
+npx tsx $V/bank-hear.ts --bundles 1                                     # 걸린 조각의 첫 녹음과 표본을 Astra 에게(거짓 경보 · 놓침을 셈)
+npx tsx $V/bank-recheck.ts --grades $ALL                                # Claude 가 쓰고 푼 묶음의 두 문항씩을 Codex 로 다시 푼다
+npx tsx $V/bank-restyle.ts --grades $ALL                                # 옛 해설의 말투 · 따옴표 맞추기
 npx tsx $V/synthesize.ts --grade 중2 --bank 1 --level mid               # 계획과 어림 값, --yes 로 삼
 npx tsx $V/bank-audio.ts --grade 중2 --bank 1 --level mid               # 조각의 멈춤 · 늘어짐
 npx tsx $V/bank-listen.ts --grade 중2 --bank 1 --levels mid             # 기기 안 받아쓰기로 빠진 말 · 되풀이한 말(값 0)
@@ -170,7 +173,9 @@ npx tsx $V/bank-audio.ts --grade 중2 --bank 1 --level mid --export <폴더>    
 ```
 
 - 끊기면 같은 명령으로 이어서 돈다. 문항의 상태는 `listening-bank/_shared/items/{학년}/`. 종료 코드 3 은 구독 한도다.
-- `bank-plan` · `bank-dedupe` · `bank-run` 은 한 번에 하나만 띄운다 — 동시 여섯은 프로세스 하나 안에서만 지킨다.
+- `bank-plan` · `bank-dedupe` · `bank-run` 은 같은 명령을 한 번에 하나만 띄운다 — 동시 수(열까지 · 여섯을 넘기면 메모리 여유 50% 부터)는 프로세스 하나 안에서만 지킨다.
+- 상황(`bank-plan`)과 원고(`bank-run`)는 저장이 줄 단위라 같이 돌려도 된다 — 두 명령의 `--jobs` 를 더해 열을 넘기지 않는다.
+- 음성 검사는 셋이다: 멈춤 · 길이 / 두 낱말 이상 어긋남 / 내용 낱말 하나의 뭉개짐(다시 녹음해도 같은 낱말이면 받아쓰기 버릇으로 넘김). 검사가 바뀌면 `CHECK_VERSION` 을 올린다.
 - 처음 배정표로 쓴 360문항은 `lib/bankWritten.json` 에 얼려 새 칸이 물려받는다(`bank-plan.ts --adopt` 한 번).
 - 은행은 «N번.» 과 발문이 다른 조각이다. 문항 구간(`item.audio`)은 발문에서 시작하고 번호는 이어 틀 때만 들린다. 안내 목소리 조각은 `_shared/_narrator-cache` 에 두고 모든 묶음이 같이 쓴다. 변형은 예전 그대로다.
 - 그림 열쇠는 `pending/bank-asset/{그림 이름}.png`, 자산과 «문항 → 자산»은 `_shared/assets.json`.

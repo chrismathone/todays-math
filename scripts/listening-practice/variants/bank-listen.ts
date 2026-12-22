@@ -18,7 +18,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { wavBytes } from "./lib/chime";
-import { dictationBlocks, type DictationBlock } from "./lib/dictation";
+import {
+  dictationBlocks,
+  slurredWords,
+  type DictationBlock,
+} from "./lib/dictation";
 import {
   argValue,
   BANK_SHARED_DIR,
@@ -47,7 +51,7 @@ function dictateTool(): string {
 export async function dictateClips(
   requests: SpeechEntry[],
   pcmOf: (clipId: string) => Int16Array,
-): Promise<{ clipId: string; blocks: DictationBlock[] }[]> {
+): Promise<{ clipId: string; blocks: DictationBlock[]; slurred: string[] }[]> {
   const dir = mkdtempSync(path.join(tmpdir(), "bank-listen-"));
   try {
     const texts = new Map<string, { id: string; text: string }>();
@@ -72,7 +76,10 @@ export async function dictateClips(
     return heard.flatMap(({ file, text }) => {
       const clip = texts.get(file)!;
       const blocks = dictationBlocks(clip.text, text ?? "");
-      return blocks.length ? [{ clipId: clip.id, blocks }] : [];
+      const slurred = slurredWords(clip.text, text ?? "");
+      return blocks.length || slurred.length
+        ? [{ clipId: clip.id, blocks, slurred }]
+        : [];
     });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -94,11 +101,16 @@ async function main() {
       (id) => placed.pcmById.get(id)!,
     );
     flagged += found.length;
-    for (const { clipId, blocks } of found)
+    for (const { clipId, blocks, slurred } of found) {
+      if (slurred.length)
+        console.log(
+          `${ref.grade} ${ref.bank} ${level} ${clipId} 낱말: ${slurred.join(", ")}`,
+        );
       for (const b of blocks)
         console.log(
           `${ref.grade} ${ref.bank} ${level} ${clipId} ${blockText(b)}`,
         );
+    }
     console.log(
       `[${ref.grade} ${ref.bank} ${level}] 받아 둔 조각 ${placed.pcmById.size}/${requests.length}`,
     );

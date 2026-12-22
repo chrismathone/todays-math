@@ -33,6 +33,8 @@ function distance(a: string, b: string): number {
 export function dictationBlocks(
   script: string,
   heard: string,
+  /** 1 이면 한 낱말의 어긋남까지 모두(흠이 아니라 «귀로 들어 볼 것»). */
+  minRun = MIN_RUN,
 ): DictationBlock[] {
   const a = werTokens(script);
   const b = werTokens(heard);
@@ -66,10 +68,19 @@ export function dictationBlocks(
     const [lost, more] = [a.slice(i0, i), b.slice(j0, j)];
     const [x, y] = [lost.join(""), more.join("")];
     const alike = 1 - distance(x, y) / Math.max(x.length, y.length);
-    if (Math.max(lost.length, more.length) < MIN_RUN || alike >= ALIKE)
+    if (
+      Math.max(lost.length, more.length) < minRun ||
+      (minRun > 1 && alike >= ALIKE)
+    )
       continue;
     // 한쪽이 한 낱말뿐이고 다른 쪽이 둘이면 이름 · 줄임말을 나눠 적은 것이 많다.
-    if (lost.length && more.length && lost.length + more.length < 4) continue;
+    if (
+      minRun > 1 &&
+      lost.length &&
+      more.length &&
+      lost.length + more.length < 4
+    )
+      continue;
     out.push({
       kind: !more.length ? "빠짐" : !lost.length ? "더함" : "다름",
       script: lost.join(" "),
@@ -77,4 +88,44 @@ export function dictationBlocks(
     });
   }
   return out;
+}
+
+/** 받아쓰기가 원래 흘려 적는 짧은 말 — 들어 볼 까닭이 되지 않는다. */
+const FUNCTION_WORDS = new Set(
+  "want will with would your their them they they're there there's here have that that's this these those then than when were where what we'll we're you'll you're from into been being could should does don't gonna wanna just some it's i'll i've they'll kilometers centimeters meters percent okay".split(
+    " ",
+  ),
+);
+/** «asked ↔ ask» · «residents ↔ residence» 처럼 끝만 다른 것. */
+const sameStem = (a: string, b: string) => {
+  let n = 0;
+  while (n < a.length && a[n] === b[n]) n++;
+  return n >= 3 && n >= a.length - 3 && Math.abs(a.length - b.length) <= 3;
+};
+
+/**
+ * 내용 낱말 하나가 다르게 들린 자리 — «running» 이 «rying» 으로 뭉개진 조각(2026-12-22 Astra 표본 20개 가운데 2)은 두 낱말
+ * 이상의 어긋남에 안 걸린다. 흠이라고 단정하지는 않는다: 다시 녹음해도 같은 낱말이 다르게 들리면 받아쓰기의 버릇이다.
+ */
+export function slurredWords(script: string, heard: string): string[] {
+  // 이름은 늘 다르게 적힌다 — 문장 가운데에서 큰 글자로 시작하는 낱말과 앞머리의 부르는 말.
+  const names = new Set(
+    [...script.matchAll(/(?<=[a-z,;] )[A-Z][a-z]+|^[A-Z][a-z]+(?=,)/g)].flatMap(
+      (m) => werTokens(m[0]),
+    ),
+  );
+  return dictationBlocks(script, heard, 1).flatMap((block) => {
+    const words = block.script.split(" ").filter(Boolean);
+    const other = block.heard.replace(/[^a-z0-9]/g, "");
+    if (words.length !== 1) return [];
+    const [word] = words;
+    const plain = word.replace(/[^a-z0-9]/g, "");
+    return /^[a-z]{4,}$/.test(plain) &&
+      !FUNCTION_WORDS.has(word) &&
+      !names.has(word) &&
+      plain !== other &&
+      !sameStem(plain, other)
+      ? [word]
+      : [];
+  });
 }

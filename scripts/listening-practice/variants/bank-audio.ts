@@ -174,7 +174,7 @@ export async function buyRetakes(
   return true;
 }
 
-const LISTEN_SCHEMA = {
+export const LISTEN_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: ["heardWith", "files"],

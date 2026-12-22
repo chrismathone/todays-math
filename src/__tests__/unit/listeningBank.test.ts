@@ -85,6 +85,7 @@ import {
 
 import { speechPcm } from "../../../scripts/listening-practice/variants/lib/openai";
 
+import { slurredWords } from "../../../scripts/listening-practice/variants/lib/dictation";
 import { explanationIssue } from "../../../scripts/listening-practice/variants/lib/bankItem";
 import {
   askedPhrase,
@@ -423,6 +424,23 @@ describe("문항 검사", () => {
       expect(BACKSTAGE.test(fine)).toBe(false);
   });
 
+  it("내용 낱말 하나가 다르게 들린 자리 — 이름 · 짧은 말 · 끝만 다른 것은 뺀다", () => {
+    expect(
+      slurredWords(
+        "I also need new running shoes.",
+        "I also need new rhyme shoes",
+      ),
+    ).toEqual(["running"]);
+    expect(slurredWords("Close the shop at ten.", "Close the at ten")).toEqual([
+      "shop",
+    ]);
+    expect(slurredWords("She asked me, Jiho.", "She ask me gee hoe")).toEqual(
+      [],
+    );
+    expect(
+      slurredWords("Hi, Minjun. We'll go.", "Hi men June will go"),
+    ).toEqual([]);
+  });
   it("해설은 «한다» · 따옴표는 «» 하나 · 영어를 괄호에 넣지 않는다", () => {
     const why = (evidence: string) =>
       explanationIssue({ evidence, distractorNotes: ["정답"] });

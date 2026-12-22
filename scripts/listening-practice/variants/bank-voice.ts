@@ -52,11 +52,14 @@ import {
 
 const LOG = path.join(BANK_SHARED_DIR, "voice.jsonl");
 const MAX_RETAKES = 2;
+/** 검사가 바뀌면 올린다 — 앞 판으로 잰 묶음은 다시 잰다(받아 둔 소리는 그대로 쓴다). 2: 내용 낱말 하나의 뭉개짐. */
+const CHECK_VERSION = 2;
 
 export interface VoiceLine {
   at: string;
   set: string;
   source: string;
+  check?: number;
   seconds: number;
   usd: number;
   clips: number;
@@ -126,6 +129,8 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
   bringClips(ref, level);
   await synthesize(ref, level);
   const flagged = new Map<string, VoiceLine["flagged"][number]>();
+  /** 조각마다 지금까지 다르게 들린 내용 낱말. */
+  const slurs = new Map<string, Set<string>>();
   let clips = 0;
   let usd = 0;
   let look: Set<string> | null = null;
@@ -145,28 +150,45 @@ async function voiceSet(ref: BankRef, level: VariantLevel): Promise<VoiceLine> {
     for (const row of soundRows(requests, pcmOf))
       if (row.defects.length && (!look || look.has(row.clip.clipId)))
         why.set(row.clip.clipId, row.defects);
-    for (const { clipId, blocks } of await dictateClips(
+    for (const { clipId, blocks, slurred } of await dictateClips(
       requests.filter(again),
       pcmOf,
-    ))
-      why.set(clipId, [...(why.get(clipId) ?? []), ...blocks.map(blockText)]);
+    )) {
+      // 다시 녹음해도 같은 낱말이 다르게 들리면 받아쓰기의 버릇이다 — 새로 걸린 낱말만 본다.
+      const before = slurs.get(clipId) ?? new Set<string>();
+      const fresh = slurred.filter((w) => !before.has(w));
+      slurs.set(clipId, new Set([...before, ...slurred]));
+      const reasons = [
+        ...blocks.map(blockText),
+        ...fresh.map((w) => `낱말: «${w}»`),
+      ];
+      if (reasons.length)
+        why.set(clipId, [...(why.get(clipId) ?? []), ...reasons]);
+    }
     for (const [clip, reasons] of why) {
       const seen = flagged.get(clip);
       if (!seen)
         flagged.set(clip, { clip, why: reasons, retakes: 0, left: reasons });
     }
-    for (const row of flagged.values()) row.left = why.get(row.clip) ?? [];
+    for (const row of flagged.values())
+      if (!look || look.has(row.clip)) row.left = why.get(row.clip) ?? [];
     if (!why.size || round === MAX_RETAKES) break;
-    const wanted = requests.filter((r) => why.has(r.clip.clipId));
+    // 한 조각에 두 번까지 — 앞서 만든 묶음을 다시 잴 때도 그때의 회차부터 센다.
+    const wanted = requests.filter(
+      (r) =>
+        why.has(r.clip.clipId) && (r.clip.narrator || r.take < MAX_RETAKES),
+    );
+    if (!wanted.length) break;
     await buyRetakes(ref, level, wanted, { yes: true, maxTake: 9 });
     for (const r of wanted) flagged.get(r.clip.clipId)!.retakes++;
-    look = new Set(why.keys());
+    look = new Set(wanted.map((r) => r.clip.clipId));
   }
   if (look) await synthesize(ref, level);
   return {
     at: new Date().toISOString(),
     set: `${ref.grade} ${ref.bank} ${level}`,
     source: sourceFileSha256(path.join(levelDir(ref, level), "source.json")),
+    check: CHECK_VERSION,
     seconds: Math.round((Date.now() - started) / 1000),
     usd: Number(usd.toFixed(4)),
     clips,
@@ -182,6 +204,7 @@ async function main() {
     (existsSync(LOG) ? readFileSync(LOG, "utf8").trim().split("\n") : [])
       .filter(Boolean)
       .map((l) => JSON.parse(l) as VoiceLine)
+      .filter((l) => l.check === CHECK_VERSION)
       .map((l) => [l.set, l.source] as const),
   );
   const jobs: { ref: BankRef; level: VariantLevel; label: string }[] = [];
