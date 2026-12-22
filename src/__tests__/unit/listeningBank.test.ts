@@ -50,6 +50,7 @@ import {
   type SolverItem,
 } from "../../../scripts/listening-practice/variants/bank-run";
 import type { BankRecord } from "../../../scripts/listening-practice/variants/lib/bankStore";
+import { soundDefects } from "../../../scripts/listening-practice/variants/bank-audio";
 import { budgetGate } from "../../../scripts/listening-practice/variants/lib/budget";
 import {
   bankSetKey,
@@ -462,4 +463,21 @@ describe("구독 CLI", () => {
     expect(jsonFrom('답입니다\n```json\n[{"a":1}]\n```')).toEqual([{ a: 1 }]);
     expect(() => jsonFrom("없음")).toThrow();
   });
+});
+
+it("소리만으로 보는 흠 — 긴 멈춤 · 되풀이(너무 김) · 빠뜨림(너무 짧음)", () => {
+  const clip = {
+    narrator: false,
+    chars: 30,
+    seconds: 2.5,
+    innerSilenceMs: 300,
+    speed: 0.8,
+    medianCps: 12,
+  };
+  expect(soundDefects(clip)).toEqual([]);
+  expect(soundDefects({ ...clip, innerSilenceMs: 1200 })).toHaveLength(1);
+  expect(soundDefects({ ...clip, innerSilenceMs: 1100 })).toEqual([]);
+  expect(soundDefects({ ...clip, seconds: 5 })[0]).toContain("너무 김");
+  expect(soundDefects({ ...clip, seconds: 1.2 })[0]).toContain("너무 짧음");
+  expect(soundDefects({ ...clip, chars: 8, seconds: 3 })).toEqual([]);
 });
