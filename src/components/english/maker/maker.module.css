@@ -124,6 +124,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* 작업실 공통 규칙이 단추 높이를 이 값으로 키운다 */
+  --control-height: 34px;
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid var(--learn-control);
