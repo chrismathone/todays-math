@@ -117,7 +117,7 @@ def main():
     with open(os.path.join(out, '후보-연결-목록.json'), 'w', encoding='utf-8') as f:
         json.dump([{k: x[k] for k in ('externalId', 'familyKey', 'unitId', 'difficulty', 'questionType', 'formatDigest', 'rowDigest')} for x in good], f, ensure_ascii=False, indent=1)
     stems = lambda xs: len({(x['type'], x['variant']) for x in xs}); summ = {'판정': Counter(x['verdict'] for x in res), '후보 발문': stems(good), '산입 대표 발문': sum(x['countable'] for x in res), '스냅숏': snap}
-    tag = Counter(); 
+    tag = Counter();
     for x in bad:
         for k in {y.split(':')[0] for y in x['reasons']}: tag[k] += 1
     summ['사유별 행(겹침 있음)'] = tag; print(json.dumps(summ, ensure_ascii=False, indent=1))
