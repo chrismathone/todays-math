@@ -382,6 +382,7 @@ async function main() {
   const yes = hasYes();
   const wanted = (argValue("--levels") ?? LEVELS.join(",")).split(",");
   const bundles = (argValue("--bundles") ?? "1").split(",").map(Number);
+  const again = process.argv.includes("--again");
   const done = new Map(
     voiceLines()
       .filter((l) => l.check === CHECK_VERSION)
@@ -453,7 +454,8 @@ async function main() {
         }
         const file = path.join(levelDir(ref, level), "source.json");
         writeJson(file, assembleSource(items));
-        if (done.get(label) === sourceFileSha256(file)) {
+        // `--again` — 조각 하나를 손으로 다시 녹음한 뒤 원고가 같은 세트를 다시 잇고 잰다.
+        if (!again && done.get(label) === sourceFileSha256(file)) {
           markReady(ref, level, lastLine.get(label)!);
           continue;
         }

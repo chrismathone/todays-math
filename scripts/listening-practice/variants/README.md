@@ -176,7 +176,7 @@ npx tsx $V/bank-audio.ts --grade 중2 --bank 1 --level mid --export <폴더>    
 - `bank-plan` · `bank-dedupe` · `bank-run` 은 같은 명령을 한 번에 하나만 띄운다 — 동시 수(열까지 · 여섯을 넘기면 메모리 여유 50% 부터)는 프로세스 하나 안에서만 지킨다.
 - 상황(`bank-plan`)과 원고(`bank-run`)는 저장이 줄 단위라 같이 돌려도 된다 — 두 명령의 `--jobs` 를 더해 열을 넘기지 않는다.
 - 음성 검사는 셋이다: 멈춤 · 길이 / 두 낱말 이상 어긋남 / 내용 낱말 하나의 뭉개짐(다시 녹음해도 같은 낱말이면 받아쓰기 버릇으로 넘김). 검사가 바뀌면 `CHECK_VERSION` 을 올린다.
-- 두 번 뒤에도 길이 · 멈춤이 남은 조각은 `bank-reline.ts` 가 그 한 줄을 다른 말로 바꾼다 → `bank-run` 이 다시 풀고 → `bank-voice` 가 그 조각만 산다. 낱말이 다르게 들린 채인 것은 `bank-hear.ts --left` 로 Astra 가 듣고, 같으면 둔다. 이 둘이 끝나야 `ready.jsonl` 에 적힌다.
+- 두 번 뒤에도 길이 · 멈춤이 남은 조각은 `bank-reline.ts` 가 그 한 줄을 다른 말로 바꾼다 → `bank-run` 이 다시 풀고 → `bank-voice` 가 그 조각만 산다. 낱말이 다르게 들린 채인 것은 `bank-hear.ts --left` 로 Astra 가 듣고, 같으면 둔다. 이 둘이 끝나야 `ready.jsonl` 에 적힌다. 바꿀 수 없는 줄(«Number four.»)은 `bank-audio.ts --retake 조각 --yes` 로 그 조각만 더 산 뒤 `bank-voice.ts --again` 으로 그 세트를 다시 잇고 잰다.
 - 열 묶음마다 전체 값을 다시 어림해 $64 를 넘을 것 같으면 음성만 멈춘다(`projectUsd`).
 - 처음 배정표로 쓴 360문항은 `lib/bankWritten.json` 에 얼려 새 칸이 물려받는다(`bank-plan.ts --adopt` 한 번).
 - 은행은 «N번.» 과 발문이 다른 조각이다. 문항 구간(`item.audio`)은 발문에서 시작하고 번호는 이어 틀 때만 들린다. 안내 목소리 조각은 `_shared/_narrator-cache` 에 두고 모든 묶음이 같이 쓴다. 변형은 예전 그대로다.
