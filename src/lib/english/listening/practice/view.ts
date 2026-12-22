@@ -11,10 +11,7 @@
  *  - 끝: 정답 · 대본 전체(영문 + 해석) · 받아쓰기 채점과 문장마다의 정답.
  */
 import type { PracticeRelistenAdvance } from "@/contracts/listeningPracticeHttp.contract";
-import type {
-  ListeningPracticeItem,
-  ListeningPracticeSet,
-} from "@/contracts/listeningPractice.contract";
+import type { ListeningPracticeItem } from "@/contracts/listeningPractice.contract";
 import {
   buildDictation,
   itemNames,
@@ -295,9 +292,12 @@ export interface PracticeExamView {
    */
   serverNow: string;
   revision: number;
+  /** 회차 하나를 푸는 실전의 세트. 과제의 판은 문항마다 달라 첫 문항의 것이다 — 화면은 문항의 것(`step.items` · `wrong`)을 쓴다 */
   setId: string;
   /** 실전을 시작한 세트 판 — 그림 주소의 판(`practiceMediaPaths.image(setId, setVersion, 열쇠)` · 2차 2B1) */
   setVersion: number;
+  /** «실전처럼» 낸 과제의 하루 판이면 그 과제 — 혼자 하는 실전에는 칸이 없다 */
+  homework?: { homeworkId: string; date: string; passMark: number };
   startedAt: string;
   finished: boolean;
   /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) — 결과 화면 · 리포트의 «시간 끝» */
@@ -318,6 +318,10 @@ export interface PracticeExamView {
     audioEnded: boolean;
     items: {
       itemId: string;
+      /** 문항이 든 세트와 그 판 — 그림 주소에 싣는다 */
+      setId: string;
+      setVersion: number;
+      /** 회차의 번호 · 과제의 판은 판 안의 차례(회차가 섞여 번호가 겹친다) */
       number: number;
       type: string;
       stemKo: string;
@@ -329,31 +333,50 @@ export interface PracticeExamView {
   /** 끝난 뒤에만 — 문항마다 정답 번호를 붙인다. 점수에 등급 · 학년 이름은 없다. 다시 보기는 횟수 제한 없음 */
   grade: (ExamGrade & { answers: Record<string, number> }) | null;
   /** 끝난 뒤에만 — 틀린 문항(안 고른 것 포함). «틀린 문항 연습하기»가 이 문항들로 연습 판을 연다 */
-  wrong: { itemId: string; number: number; type: string }[] | null;
+  wrong:
+    | {
+        itemId: string;
+        setId: string;
+        number: number;
+        type: string;
+        /** 이 과제에서 다시 해 봤다 — 과제의 판만 */
+        practiced?: true;
+      }[]
+    | null;
+}
+
+/** 판의 문항 하나(`state.items` 와 같은 자리) */
+export interface ExamQuestion {
+  item: ListeningPracticeItem | OwnListeningItem;
+  setId: string;
+  version: number;
 }
 
 export function projectExam(
   exam: {
     id: string;
     revision: number;
-    set_id: string;
-    set_version: number;
     state: ExamState;
     grade: ExamGrade | null;
   },
-  set: ListeningPracticeSet,
+  items: readonly ExamQuestion[],
   serverNow: string,
+  /** 과제의 판 — 과제와, 끝난 뒤 다시 해 본 문항 */
+  homework?: NonNullable<PracticeExamView["homework"]> & {
+    practiced: ReadonlySet<string>;
+  },
 ): PracticeExamView {
   const state = exam.state;
   const finished = state.finishedAt !== null;
   // 채점은 한 곳 — 적힌 판은 `persistExam` 이, 시각으로 막 끝난(아직 안 적힌) 판은 서비스의 `settledExam` 이 채운다
   const grade = finished ? exam.grade : null;
   const step = finished ? null : state.steps[state.current]!;
+  const numberOf = (position: number) =>
+    homework ? position + 1 : items[position]!.item.number;
   const questions = step
     ? step.items.map((position) => ({
-        item: set.items.find(
-          (i) => i.itemId === state.items[position]!.itemId,
-        )!,
+        ...items[position]!,
+        number: numberOf(position),
         choice: state.entries[position]!.choice,
       }))
     : [];
@@ -362,8 +385,17 @@ export function projectExam(
     examId: exam.id,
     serverNow,
     revision: exam.revision,
-    setId: exam.set_id,
-    setVersion: exam.set_version,
+    setId: items[0]!.setId,
+    setVersion: items[0]!.version,
+    ...(homework
+      ? {
+          homework: {
+            homeworkId: homework.homeworkId,
+            date: homework.date,
+            passMark: homework.passMark,
+          },
+        }
+      : {}),
     startedAt: state.startedAt,
     finished,
     timeUp: finished && state.timeUp === true,
@@ -377,9 +409,11 @@ export function projectExam(
           audio: questions[0]!.item.audio,
           played: step.playedAt !== null,
           audioEnded: step.audioEndedAt !== null,
-          items: questions.map(({ item, choice }) => ({
+          items: questions.map(({ item, setId, version, number, choice }) => ({
             itemId: item.itemId,
-            number: item.number,
+            setId,
+            setVersion: version,
+            number,
             type: item.type,
             stemKo: item.stemKo,
             ...(item.stemImage ? { stemImage: item.stemImage } : {}),
@@ -397,16 +431,21 @@ export function projectExam(
         }
       : null,
     wrong: grade
-      ? grade.items
-          .filter((i) => !i.correct)
-          .map((i) => {
-            const item = set.items.find((x) => x.itemId === i.itemId);
-            return {
-              itemId: i.itemId,
-              number: item?.number ?? 0,
-              type: i.type,
-            };
-          })
+      ? grade.items.flatMap((i, position) =>
+          i.correct
+            ? []
+            : [
+                {
+                  itemId: i.itemId,
+                  setId: items[position]!.setId,
+                  number: numberOf(position),
+                  type: i.type,
+                  ...(homework?.practiced.has(i.itemId)
+                    ? { practiced: true as const }
+                    : {}),
+                },
+              ],
+        )
       : null,
   };
 }

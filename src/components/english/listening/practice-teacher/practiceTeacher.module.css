@@ -290,7 +290,7 @@
 .root .seg button.segItem:first-child {
   border-left: 0;
 }
-.root .seg button.segItem:enabled:hover {
+.root .seg button.segItem[aria-pressed="false"]:enabled:hover {
   background: var(--pt-bg);
 }
 .root .seg button.segItem[aria-pressed="true"] {
@@ -825,6 +825,25 @@
 .root .s[data-mark="open"] {
   color: var(--pt-muted);
 }
+/* «실전처럼» 낸 과제 — 푸는 중 · 기호 아래 그날 점수(합격선 미달은 붉게) */
+.root .grid button.s[data-mark="doing"],
+.root .s[data-mark="doing"] {
+  background: var(--pt-soft);
+  color: var(--pt-accent);
+  font-size: 12px;
+  font-weight: 750;
+}
+.root .grid .dayScore {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.root .grid .dayScore[data-below] {
+  color: var(--pt-danger);
+}
 /*
  * 검사표 인쇄(가로 A4 · 본문 277 × 190mm ≈ 1047 × 718px) — 한 달 31칸 × 30명이 한 장에 들게 칸을 좁힌다(검토 F4).
  * 화면의 가로 넘김(overflow-x)은 인쇄에서 잘림이 되므로 풀어 둔다. 넘는 사람 수면 머리 줄이 다음 장에 다시 선다.
@@ -877,8 +896,13 @@
   border-radius: 3px;
   font-size: 10.5px;
 }
-.root.landGrid .s[data-mark="late"] {
+.root.landGrid .s[data-mark="late"],
+.root.landGrid .s[data-mark="doing"] {
   font-size: 9.5px;
+}
+.root.landGrid .grid .dayScore {
+  padding-bottom: 1px;
+  font-size: 8px;
 }
 .root.landGrid .grid tr.sum td,
 .root.landGrid .grid tr.sum th {
@@ -1687,6 +1711,18 @@
 .root .stickySide {
   position: sticky;
   top: 12px;
+}
+/* 실전처럼 — 단계 칸 대신 규칙 */
+.root .examRules {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding-left: 18px;
+  list-style: disc;
+  color: #33465f;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 .root .pathRule {
   margin: 0;

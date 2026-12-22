@@ -136,6 +136,8 @@ export function createHttpPracticeSource(): PracticeSource {
         body: { revision, event },
       }),
     startExam: (setId) => call("exams", { method: "POST", body: { setId } }),
+    startHomeworkExam: (input) =>
+      call("exams", { method: "POST", body: input }),
     getExam: (examId) => call(`exams/${encodeURIComponent(examId)}`),
     examEvent: (examId, revision, event) =>
       call(`exams/${encodeURIComponent(examId)}/events`, {

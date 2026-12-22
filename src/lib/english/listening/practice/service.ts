@@ -33,6 +33,11 @@
  *    리포트는 `roundSet` 이 없는 세트로 보고, 과제 없는 판은 열지 않는다. 이름은 «중2 은행 1 · 중»(`SetLabel.title`)이다.
  * 🔴 문제풀이 단계가 있는 과제(원장님 2026-12-22 · `HomeworkRow.steps`)의 새 판은 수정안이 아니라 그 차례로 간다. 단계는 낼 때
  *    과제에 얼려 두고 판을 열 때 판에 다시 적는다 — 틀을 고쳐도, 이미 연 판도 바뀌지 않는다.
+ * 🔴 «실전처럼» 낸 과제(원장님 2026-12-22 · `HomeworkRow.mode` = `exam`)는 하루 몫을 실전 하나로 본다(`HomeworkExamRow` · 규칙은 혼자
+ *    하는 실전과 같은 `exam.ts`). 학생 · 과제 · 날마다 판 하나 — 다시 시작해도 그 판이다. 그날의 완료 · 점수는 그 판만 본다. 끝난 뒤
+ *    «틀린 문항 연습하기»(`startRun` 의 `homeworkId` + `fromExamId`)는 과제의 단계대로 돌고 완료 · 점수 · 첫 답에 들지 않는다.
+ *    잠금: 같은 문항이 아직 받는 «한 문항씩» 과제에 남아 있으면 시작이 409 `HOMEWORK_FIRST`(결과가 정답을 보여 주므로). 거꾸로 한 문항씩
+ *    과제는 그 문항이 든 판이 **열려 있는 동안만** 409 `EXAM_OPEN` 이다. 실전은 한 번에 하나(`EXAM_RUNNING`).
  */
 import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
@@ -40,6 +45,7 @@ import { listeningValueHash } from "../publication";
 import type {
   ListeningPracticeHomeworkSettings,
   PracticeHomeworkDay,
+  PracticeHomeworkExamDay,
   PracticeMe,
   PracticeReportHead,
   PracticeReportNote,
@@ -56,6 +62,7 @@ import {
   practiceRelistens,
   settingsForSteps,
   type PracticeFlowSteps,
+  type PracticeHomeworkMode,
 } from "@/contracts/listeningPracticeSteps.contract";
 import type { EnglishItemRef } from "@/contracts/englishItem.contract";
 import type {
@@ -82,6 +89,7 @@ import {
   advanceExam,
   examSteps,
   gradeExam,
+  passedItems,
   settleExam,
   startExam,
   type ExamEvent,
@@ -112,6 +120,10 @@ import {
   examAttempts,
   firstAnswers,
   homeworkDayRecord,
+  homeworkExamClassAverage,
+  homeworkExamDay,
+  homeworkExamRecords,
+  homeworkExamSummary,
   homeworkSetIds,
   rejudgeFirstAnswer,
   resumeNumber,
@@ -120,29 +132,34 @@ import {
   type AnswerAttempt,
   type FirstAnswer,
   type FirstTryOf,
-  type HomeworkItemRecord,
+  type HomeworkDayRun,
   type QuestionFace,
 } from "./report";
 import {
   cancelHomework,
   deleteTemplate,
-  findExam,
+  examItemSet,
   findHomework,
   findHomeworkByRequest,
   findReportNote,
   findRun,
   findRunByKey,
+  findStudentExam,
+  homeworkExams,
   homeworkRunRecords,
   homeworkTargets,
   insertExam,
   insertHomework,
+  insertHomeworkExam,
   insertRun,
   insertTemplate,
+  isHomeworkExam,
   isHomeworkTarget,
   listHomeworks,
   listTemplates,
   lockTemplate,
   openExam,
+  openExams,
   practiceConflict,
   practiceIdempotencyConflict,
   PracticeError,
@@ -157,11 +174,13 @@ import {
   studentsExams,
   studentSetExams,
   studentSetRunRecords,
+  studentsHomeworkExams,
   updateExam,
   updateRun,
   updateTemplate,
   type AnswerRunRow,
-  type ExamRow,
+  type AnyExamRow,
+  type HomeworkExamRow,
   type HomeworkRow,
   type PracticeDatabase,
   type PracticeSql,
@@ -169,7 +188,12 @@ import {
   type RunRow,
   type TemplateRow,
 } from "./store";
-import { projectExam, projectRun } from "./view";
+import {
+  projectExam,
+  projectRun,
+  type ExamQuestion,
+  type PracticeExamView,
+} from "./view";
 import { isWholeListen, itemShape, wholeListenPolicy } from "./wholeListen";
 
 export interface PracticeTeacherAccess {
@@ -222,6 +246,8 @@ export function homeworkRequestDigest(input: {
   steps?: PracticeFlowSteps | null;
   /** 직접 고른 문항 — 차례도 내용이다(푸는 차례). 있을 때만 지문에 든다 */
   pickedItems?: readonly EnglishItemRef[] | null;
+  /** 푸는 방식 — «실전처럼»일 때만 지문에 든다 */
+  mode?: PracticeHomeworkMode;
 }): string {
   const ids = (xs: readonly string[]) =>
     [...new Set(xs.map((x) => x.toLowerCase()))].sort();
@@ -242,6 +268,7 @@ export function homeworkRequestDigest(input: {
         },
         ...(input.steps ? { steps: input.steps } : {}),
         ...(input.pickedItems ? { pickedItems: input.pickedItems } : {}),
+        ...(input.mode === "exam" ? { mode: input.mode } : {}),
       }),
     ),
   );
@@ -295,6 +322,14 @@ const LATE_CLOSED = () =>
   );
 const HOMEWORK_FIRST = (message: string) =>
   new PracticeError(409, "HOMEWORK_FIRST", message);
+const NOT_TODAY = () =>
+  new PracticeError(409, "NOT_TODAY", "그날 과제에 없는 문항입니다.");
+const EXAM_RUNNING = () =>
+  new PracticeError(
+    409,
+    "EXAM_RUNNING",
+    "하던 실전이 있습니다. 그 실전이 끝난 뒤에 시작할 수 있습니다.",
+  );
 /** 판이 끝난 학원 날짜가 숙제 날(기한)보다 뒤 */
 const finishedLate = (r: Pick<RunRecordRow, "finished_at" | "homework_date">) =>
   r.finished_at !== null &&
@@ -323,6 +358,7 @@ const templateView = (
   name: row.name,
   settings: row.settings,
   steps: row.steps,
+  mode: row.mode,
   updatedAt: row.updated_at,
   mine: row.owner_id === viewerId,
 });
@@ -345,7 +381,7 @@ const resumeRun = (r: RunRecordRow) => ({
   homework: r.homework_id !== null,
 });
 
-const toHomeworkRecord = (r: RunRecordRow): HomeworkItemRecord => ({
+const toHomeworkRecord = (r: RunRecordRow): HomeworkDayRun => ({
   studentId: r.student_id,
   date: r.homework_date!,
   itemId: r.item_id,
@@ -354,7 +390,9 @@ const toHomeworkRecord = (r: RunRecordRow): HomeworkItemRecord => ({
   runId: r.id,
   setVersion: r.set_version,
   finishedOn: r.finished_at ? kstDateOf(new Date(r.finished_at)) : null,
+  choices: r.choices,
 });
+const kstDay = (iso: string) => kstDateOf(new Date(iso));
 
 /**
  * 학생들의 판 · 실전에서 문항마다 첫 답(원장님 2026-12-11 «한 번에 맞힘은 처음 푼 때로»). «처음»은 답을 고른 때다
@@ -364,7 +402,7 @@ const toHomeworkRecord = (r: RunRecordRow): HomeworkItemRecord => ({
  */
 function buildFirstTry(
   runs: readonly AnswerRunRow[],
-  exams: readonly ExamRow[],
+  exams: readonly AnyExamRow[],
   at: string,
   faces: QuestionFaces,
 ): FirstTryOf {
@@ -408,21 +446,20 @@ function buildFirstTry(
     const state = settleExam(e.state, at);
     push(
       e.student_id,
-      examAttempts(e.id, state, (iso) => kstDateOf(new Date(iso))).map(
-        (a, i) =>
-          a.correct === null
-            ? a
-            : {
-                ...a,
-                correct: judge(
-                  a.correct,
-                  state.entries[i]!.choice,
-                  e.set_id,
-                  e.set_version,
-                  a.itemId,
-                ),
-              },
-      ),
+      examAttempts(
+        e.id,
+        state,
+        kstDay,
+        isHomeworkExam(e) ? "homework" : "exam",
+      ).map((a, i) => {
+        if (a.correct === null) return a;
+        const { setId, version } = examItemSet(e, i);
+        const { choice } = state.entries[i]!;
+        return {
+          ...a,
+          correct: judge(a.correct, choice, setId, version, a.itemId),
+        };
+      }),
     );
   }
   const maps = new Map<string, Map<string, FirstAnswer>>(
@@ -453,7 +490,7 @@ const answerRun = (r: RunRecordRow): AnswerRunRow => ({
   first_try_correct: r.record.firstTryCorrect,
 });
 /** 실전 한 판을 시각으로 닫아 본 것(저장하지 않는다) — 끝났으면 채점 */
-function settledExam(e: ExamRow, at: string) {
+function settledExam<T extends AnyExamRow>(e: T, at: string): T {
   const state = settleExam(e.state, at);
   const grade = state.finishedAt ? (e.grade ?? gradeExam(state)) : null;
   return { ...e, state, grade, finished_at: state.finishedAt };
@@ -517,8 +554,12 @@ export function createPracticeService(deps: {
   const studentOwn =
     (studentId: string, at: Date): OwnReader =>
     async (setId) =>
-      (await deps.own?.forStudent(studentId, setId, kstDateOf(at)))?.set ??
-      null;
+      // 문항 글은 이 서비스가 가려 보낸다 — 아직 안 끝난 실전의 것도 읽는다(음원 · 그림 길은 읽지 않는다)
+      (
+        await deps.own?.forStudent(studentId, setId, kstDateOf(at), {
+          sealed: true,
+        })
+      )?.set ?? null;
   const teacherOwn =
     (viewer: ScopeViewer): OwnReader =>
     async (setId) =>
@@ -528,24 +569,47 @@ export function createPracticeService(deps: {
    * 세트 · 문항 — `version` 을 주면 그 판(기록이 가리키는 판), 안 주면 지금 판(판 · 실전을 열 때). 돌려주는 `version` 을
    * 판 · 실전에 적는다(store.md §8 ② — 세트를 고쳐 판이 올라가도 연 판의 문장 · 정답으로 읽는다).
    */
+  async function readSet(
+    own: OwnReader,
+    setId: string,
+    version?: number,
+  ): Promise<{ set: AnySet; version: number } | null> {
+    return (
+      (version === undefined
+        ? await currentSet(catalog, setId)
+        : await setAtVersion(catalog, setId, version).then(
+            (set) => set && { set, version },
+          )) ??
+      (await own(setId).then((set) => set && { set, version: OWN_SET_VERSION }))
+    );
+  }
   async function setItem(
     own: OwnReader,
     setId: string,
     itemId: string,
     version?: number,
   ) {
-    const found: { set: AnySet; version: number } | null =
-      (version === undefined
-        ? await currentSet(catalog, setId)
-        : await setAtVersion(catalog, setId, version).then(
-            (set) => set && { set, version },
-          )) ??
-      (await own(setId).then(
-        (set) => set && { set, version: OWN_SET_VERSION },
-      ));
+    const found = await readSet(own, setId, version);
     const item = itemIn(found?.set, itemId);
     if (!found || !item) throw practiceNotFound();
     return { item, version: found.version, bank: isBankSet(found.set) };
+  }
+  /** 실전 한 판의 문항들(차례 그대로) — 세트마다 한 번만 읽는다. 하나라도 못 찾으면 없는 판이다 */
+  async function examQuestions(
+    own: OwnReader,
+    refs: readonly { setId: string; itemId: string; version?: number }[],
+  ): Promise<ExamQuestion[]> {
+    const sets = new Map<string, Awaited<ReturnType<typeof readSet>>>();
+    const out: ExamQuestion[] = [];
+    for (const { setId, itemId, version } of refs) {
+      const key = `${setId}@${version ?? ""}`;
+      if (!sets.has(key)) sets.set(key, await readSet(own, setId, version));
+      const found = sets.get(key);
+      const item = itemIn(found?.set, itemId);
+      if (!found || !item) throw practiceNotFound();
+      out.push({ item, setId, version: found.version });
+    }
+    return out;
   }
   /** 담은 때의 판 — 그 판이 목록에서 사라졌으면 지금 판(판을 모르는 목록도) */
   async function pickedSet(ref: Pick<EnglishItemRef, "setId" | "version">) {
@@ -692,27 +756,47 @@ export function createPracticeService(deps: {
 
   /**
    * 아직 받는 숙제 몫(오늘 · 기한 뒤 7일 안)에 들어 있고 그 숙제에서 아직 끝내지 않은 문항. 혼자 연습 판(②)과
-   * 실전 시작(③)의 잠금이 이 셈 하나를 쓴다. 내일 이후 몫은 들지 않는다.
+   * 실전 시작(③)의 잠금이 이 셈 하나를 쓴다. 내일 이후 몫은 들지 않는다. «실전처럼» 낸 과제는 그날 판이 끝나야 끝낸 것이다.
+   * `mode` 를 주면 그 방식의 과제만 본다.
    */
   async function pendingHomeworkItems(
     tx: PracticeSql,
     studentId: string,
     at: Date,
+    mode?: PracticeHomeworkMode,
   ): Promise<Set<string>> {
     const today = kstDateOf(at);
     const from = addDays(today, -HOMEWORK_LATE_DAYS);
     const pending = new Set<string>();
     for (const hw of await studentHomeworks(tx, studentId, from, today)) {
+      if (mode && hw.mode !== mode) continue;
       const done = new Set(
-        (await studentHomeworkRuns(tx, hw.id, studentId, from, today))
-          .filter((r) => r.phase === "done")
-          .map((r) => `${r.homework_date}|${r.item_id}`),
+        hw.mode === "exam"
+          ? (await homeworkExams(tx, hw.id, from, today, studentId))
+              .map((e) => settledExam(e, at.toISOString()))
+              .filter((e) => e.finished_at)
+              .flatMap((e) =>
+                e.state.items.map((i) => `${e.homework_date}|${i.itemId}`),
+              )
+          : (await studentHomeworkRuns(tx, hw.id, studentId, from, today))
+              .filter((r) => r.phase === "done")
+              .map((r) => `${r.homework_date}|${r.item_id}`),
       );
       for (let date = from; date <= today; date = addDays(date, 1))
         for (const p of planForDate(hw.settings, hw.sequence, date))
           if (!done.has(`${date}|${p.itemId}`)) pending.add(p.itemId);
     }
     return pending;
+  }
+  /** 지금 열려 있는 실전(혼자 하는 것 · 과제의 판) — 시각으로 이미 끝났어야 할 판은 뺀다 */
+  async function runningExams(
+    tx: PracticeSql,
+    studentId: string,
+    at: Date,
+  ): Promise<AnyExamRow[]> {
+    return (await openExams(tx, studentId))
+      .map((e) => settledExam(e, at.toISOString()))
+      .filter((e) => !e.finished_at);
   }
 
   /**
@@ -726,16 +810,13 @@ export function createPracticeService(deps: {
     homeworkRun: boolean,
     at: Date,
   ) {
-    const exam = await openExam(tx, studentId);
-    if (exam) {
-      const settled = settleExam(exam.state, at.toISOString());
-      if (!settled.finishedAt && settled.items.some((i) => i.itemId === itemId))
+    for (const exam of await runningExams(tx, studentId, at))
+      if (exam.state.items.some((i) => i.itemId === itemId))
         throw new PracticeError(
           409,
           "EXAM_OPEN",
-          "실전 중인 회차의 문항은 실전이 끝난 뒤에 연습할 수 있습니다.",
+          "실전 중인 문항은 실전이 끝난 뒤에 연습할 수 있습니다.",
         );
-    }
     if (homeworkRun) return;
     if ((await pendingHomeworkItems(tx, studentId, at)).has(itemId))
       throw HOMEWORK_FIRST(
@@ -751,21 +832,28 @@ export function createPracticeService(deps: {
   ): Promise<FirstTryOf> {
     return firstTryFrom(
       await studentsAnswerRuns(tx, studentIds),
-      await studentsExams(tx, studentIds),
+      await allExams(tx, studentIds),
       at,
     );
   }
+  const allExams = async (
+    tx: PracticeSql,
+    studentIds: readonly string[],
+  ): Promise<AnyExamRow[]> => [
+    ...(await studentsExams(tx, studentIds)),
+    ...(await studentsHomeworkExams(tx, studentIds)),
+  ];
   /** 판 · 실전이 쓴 판 번호마다 그 판과 지금 판을 읽어 첫 답을 짓는다(정답 고침 다시 보기 — 검토 2차 S9) */
   async function firstTryFrom(
     runs: readonly AnswerRunRow[],
-    exams: readonly ExamRow[],
+    exams: readonly AnyExamRow[],
     at: Date,
   ): Promise<FirstTryOf> {
     const versions = new Map<string, SharedPracticeSet | null>();
     const currents = new Map<string, SharedPracticeSet | null>();
     for (const { setId, version } of [
       ...runs.map((r) => ({ setId: r.set_id, version: r.set_version })),
-      ...exams.map((e) => ({ setId: e.set_id, version: e.set_version })),
+      ...exams.flatMap((e) => e.state.items.map((_, i) => examItemSet(e, i))),
     ]) {
       const key = `${setId}@${version}`;
       if (!versions.has(key))
@@ -783,25 +871,163 @@ export function createPracticeService(deps: {
   }
 
   // ── 실전: 지난 문항을 시각으로 닫고, 끝났으면 채점까지 적는다 ──
-  async function persistExam(
+  async function persistExam<T extends AnyExamRow>(
     tx: PracticeSql,
-    row: ExamRow,
+    row: T,
     state: ExamState,
-  ): Promise<ExamRow> {
+  ): Promise<T> {
     if (state === row.state) return row;
     const grade = state.finishedAt ? gradeExam(state) : null;
-    const saved = await updateExam(tx, row.id, row.revision, state, grade);
+    const saved = await updateExam(tx, row, state, grade);
     if (!saved) throw practiceConflict();
     return saved;
   }
-  /** 실전이 시작한 판의 세트 */
-  async function examSet(
-    setId: string,
-    version: number,
-  ): Promise<ListeningPracticeSet> {
-    const set = roundSet(await setAtVersion(catalog, setId, version));
-    if (!set) throw practiceNotFound();
-    return set;
+  /**
+   * 판 하나를 학생에게 보일 꼴 — 문항은 판을 연 때의 세트 판에서 읽는다. 시각으로 닫은 상태는 메모리에서만 쓴다(저장하지 않는다).
+   */
+  async function examView(
+    studentId: string,
+    row: AnyExamRow,
+    clock: Date,
+  ): Promise<PracticeExamView> {
+    const at = clock.toISOString();
+    const exam = settledExam(row, at);
+    const questions = await examQuestions(
+      studentOwn(studentId, clock),
+      exam.state.items.map(({ itemId }, i) => ({
+        itemId,
+        ...examItemSet(exam, i),
+      })),
+    );
+    if (!isHomeworkExam(exam)) return projectExam(exam, questions, at);
+    const hw = await findHomework(db, exam.homework_id);
+    if (!hw) throw practiceNotFound();
+    const { homework_date: date } = exam;
+    const practiced = exam.finished_at
+      ? (await studentHomeworkRuns(db, hw.id, studentId, date, date))
+          .filter((r) => r.phase === "done")
+          .map((r) => r.item_id)
+      : [];
+    return projectExam(exam, questions, at, {
+      homeworkId: hw.id,
+      date,
+      passMark: hw.settings.passMark,
+      practiced: new Set(practiced),
+    });
+  }
+
+  /** «실전처럼» 낸 과제의 하루 판을 연다 — 이미 있으면(끝났어도) 그 판 */
+  async function openHomeworkExam(
+    me: PracticeStudentAccess,
+    input: { homeworkId: string; homeworkDate?: string },
+    clock: Date,
+  ): Promise<HomeworkExamRow> {
+    const today = kstDateOf(clock);
+    const date = input.homeworkDate ?? today;
+    const hw = await findHomework(db, input.homeworkId);
+    if (
+      !hw ||
+      hw.cancelled_at ||
+      hw.mode !== "exam" ||
+      !(await isHomeworkTarget(db, hw.id, me.studentId))
+    )
+      throw practiceNotFound();
+    const mine = async (tx: PracticeSql) =>
+      (await homeworkExams(tx, hw.id, date, date, me.studentId))[0] ?? null;
+    const started = await mine(db);
+    if (started) return started;
+    const late = daysBetween(date, today);
+    if (late > HOMEWORK_LATE_DAYS) throw LATE_CLOSED();
+    const plan = late < 0 ? [] : planForDate(hw.settings, hw.sequence, date);
+    if (!plan.length) throw NOT_TODAY();
+    const refs = [];
+    for (const p of plan) {
+      const picked = pickedRef(hw, p.setId, p.itemId);
+      refs.push({
+        ...p,
+        version: picked ? (await pickedSet(picked))?.version : undefined,
+      });
+    }
+    const questions = await examQuestions(
+      studentOwn(me.studentId, clock),
+      refs,
+    );
+    return db.transaction(async (tx) => {
+      const raced = await mine(tx);
+      if (raced) return raced;
+      if ((await runningExams(tx, me.studentId, clock)).length)
+        throw EXAM_RUNNING();
+      const waiting = await pendingHomeworkItems(
+        tx,
+        me.studentId,
+        clock,
+        "steps",
+      );
+      if (plan.some((p) => waiting.has(p.itemId)))
+        throw HOMEWORK_FIRST(
+          "같은 문항이 든 다른 과제가 남아 있습니다. 그 과제를 먼저 끝내 주세요.",
+        );
+      const inserted = await insertHomeworkExam(tx, {
+        id: newId(),
+        homeworkId: hw.id,
+        homeworkDate: date,
+        studentId: me.studentId,
+        ownerId: me.ownerId,
+        branchId: me.branchId,
+        state: startExam(
+          questions.map(({ item, setId, version }) => ({
+            itemId: item.itemId,
+            type: item.type,
+            answer: item.answer,
+            choiceCount: item.choices.length,
+            setId,
+            setVersion: version,
+          })),
+          examSteps({ items: questions.map((q) => q.item) }),
+          clock.toISOString(),
+        ),
+      });
+      // 시작 둘이 함께 오면 둘째는 유일 색인에 걸린다 — 먼저 선 판을 돌려준다
+      const row = inserted ?? (await mine(tx));
+      if (!row) throw practiceConflict();
+      return row;
+    });
+  }
+
+  /**
+   * 과제 한 벌을 검사표 · 리포트 · 그날 기록이 세는 꼴로 — 한 문항씩 낸 과제는 문항마다의 판, «실전처럼» 낸 과제는 끝난 하루 판이다.
+   * 🔴 뒤의 것은 문항마다의 판(끝난 뒤의 «틀린 문항 연습하기»)을 세지 않고, 받아쓰기도 없는 과제로 센다.
+   */
+  async function homeworkFacts(
+    hw: HomeworkRow,
+    from: string,
+    to: string,
+    at: Date,
+  ): Promise<{
+    settings: HomeworkRow["settings"];
+    records: HomeworkDayRun[];
+    /** 학생 · 날마다의 판 — 진행 중인 것도(표지에만 쓴다) */
+    exams: (HomeworkExamRow & { day: PracticeHomeworkExamDay })[];
+  }> {
+    if (hw.mode !== "exam")
+      return {
+        settings: hw.settings,
+        records: (await homeworkRunRecords(db, hw.id, from, to)).map(
+          toHomeworkRecord,
+        ),
+        exams: [],
+      };
+    const exams = (await homeworkExams(db, hw.id, from, to)).map((e) =>
+      settledExam(e, at.toISOString()),
+    );
+    return {
+      settings: { ...hw.settings, dictationScope: "none" },
+      records: exams.flatMap((e) => homeworkExamRecords(e, kstDay)),
+      exams: exams.map((e) => ({
+        ...e,
+        day: homeworkExamDay(e, hw.settings.passMark),
+      })),
+    };
   }
 
   return {
@@ -860,7 +1086,8 @@ export function createPracticeService(deps: {
      */
     async today(session: PracticeStudentSession) {
       const me = await access.student(session);
-      const date = kstDateOf(now());
+      const clock = now();
+      const date = kstDateOf(clock);
       const from = addDays(date, -HOMEWORK_LATE_DAYS);
       const homeworks = await studentHomeworks(db, me.studentId, from, date);
       if (!homeworks.length) return { date, homeworks: [] };
@@ -868,7 +1095,7 @@ export function createPracticeService(deps: {
         addDays(from, i),
       );
       const index = await catalogIndex(
-        studentOwn(me.studentId, now()),
+        studentOwn(me.studentId, clock),
         homeworks.flatMap((hw) =>
           days.flatMap((day) =>
             planForDate(hw.settings, hw.sequence, day).map((p) => p.setId),
@@ -887,9 +1114,47 @@ export function createPracticeService(deps: {
         const byKey = new Map(
           runs.map((r) => [`${r.homework_date}|${r.item_id}`, r]),
         );
+        const exams = new Map(
+          hw.mode === "exam"
+            ? (await homeworkExams(db, hw.id, from, date, me.studentId)).map(
+                (e) => [e.homework_date, settledExam(e, clock.toISOString())],
+              )
+            : [],
+        );
+        /** «실전처럼» 낸 과제의 그날 판 — 아직 열지 않았으면 null */
+        const examOn = (day: string) => {
+          if (hw.mode !== "exam") return {};
+          const exam = exams.get(day);
+          return {
+            exam: exam
+              ? {
+                  examId: exam.id,
+                  ...homeworkExamDay(exam, hw.settings.passMark),
+                }
+              : null,
+          };
+        };
         const itemsOf = (day: string) =>
           describe(planForDate(hw.settings, hw.sequence, day), index).map(
             (item) => {
+              if (hw.mode === "exam") {
+                // 끝나기 전에는 넘어간 걸음까지만 «끝냄» — 맞았는지는 싣지 않는다
+                const exam = exams.get(day);
+                const passed = exam && passedItems(exam.state);
+                const at = exam?.state.items.findIndex(
+                  (i) => i.itemId === item.itemId,
+                );
+                return {
+                  ...item,
+                  runId: null,
+                  setVersion: null,
+                  status: !passed
+                    ? ("todo" as const)
+                    : passed.has(at!)
+                      ? ("done" as const)
+                      : ("doing" as const),
+                };
+              }
               const run = byKey.get(`${day}|${item.itemId}`);
               return {
                 ...item,
@@ -909,13 +1174,15 @@ export function createPracticeService(deps: {
         for (let day = from; day < date; day = addDays(day, 1)) {
           const dayItems = itemsOf(day);
           if (dayItems.some((i) => i.status !== "done"))
-            late.push({ date: day, items: dayItems });
+            late.push({ date: day, items: dayItems, ...examOn(day) });
         }
         if (!items.length && !late.length) continue;
         out.push({
           homeworkId: hw.id,
+          mode: hw.mode,
           policy: shownPolicy(policyOf(hw)),
           items,
+          ...examOn(date),
           late,
         });
       }
@@ -949,27 +1216,38 @@ export function createPracticeService(deps: {
         throw HOMEWORK_ONLY();
       if (!input.homeworkId && !input.dictationForm)
         throw practiceInvalid("혼자 연습은 받아쓰기 형을 골라 주세요.");
-      if (input.homeworkId && input.fromExamId)
-        throw practiceInvalid("실전에서 잇는 판은 혼자 연습입니다.");
-      // 직접 고른 문항은 담은 때의 판으로 연다 — 받는 학생인가 · 그날 몫인가는 아래 묶음 안에서 본다
-      const picked = input.homeworkId
-        ? pickedRef(
-            await findHomework(db, input.homeworkId),
-            input.setId,
-            input.itemId,
+      const homework = input.homeworkId
+        ? await findHomework(db, input.homeworkId)
+        : null;
+      if (homework && homework.mode !== "exam" && input.fromExamId)
+        throw practiceInvalid(
+          "한 문항씩 푸는 과제에는 이어받을 실전이 없습니다.",
+        );
+      const clock = now();
+      const at = clock.toISOString();
+      const today = kstDateOf(clock);
+      // «틀린 문항 연습하기» — 시각으로 끝났지만 아직 안 적힌 실전도 잇는다(읽기는 저장하지 않는다 — 검토 F2)
+      const exam = input.fromExamId
+        ? await findStudentExam(db, me.studentId, input.fromExamId).then(
+            (row) => row && settledExam(row, at),
           )
         : null;
-      const clock = now();
+      const asked =
+        exam?.state.items.findIndex((i) => i.itemId === input.itemId) ?? -1;
+      // 직접 고른 문항은 담은 때의 판으로 연다 — 받는 학생인가 · 그날 몫인가는 아래 묶음 안에서 본다
+      const picked = pickedRef(homework, input.setId, input.itemId);
       const own = studentOwn(me.studentId, clock);
       const { item, version, bank } = await setItem(
         own,
         input.setId,
         input.itemId,
-        picked ? (await pickedSet(picked))?.version : undefined,
+        exam && isHomeworkExam(exam) && asked >= 0
+          ? examItemSet(exam, asked).version
+          : picked
+            ? (await pickedSet(picked))?.version
+            : undefined,
       );
       if (bank && !input.homeworkId) throw practiceNotFound();
-      const today = kstDateOf(clock);
-      const at = clock.toISOString();
       const row = await db.transaction(async (tx): Promise<RunRow> => {
         let policy: ItemFlowPolicy = {
           ...SELF_PRACTICE_POLICY,
@@ -1003,24 +1281,29 @@ export function createPracticeService(deps: {
               (p) => p.setId === input.setId && p.itemId === input.itemId,
             )
           )
+            throw NOT_TODAY();
+          // 🔴 «실전처럼» 낸 과제의 문항 판은 끝난 실전에서 틀린 문항뿐이다 — 아니면 실전 전에 정답을 얻는다
+          if (hw.mode === "exam" && !input.fromExamId)
             throw new PracticeError(
               409,
-              "NOT_TODAY",
-              "그날 과제에 없는 문항입니다.",
+              "EXAM_HOMEWORK",
+              "실전처럼 푸는 과제입니다. 화면을 새로 고쳐 시작해 주세요.",
             );
           policy = policyOf(hw);
         }
         let carried: { examId: string } | undefined;
         if (input.fromExamId) {
-          const found = await findExam(tx, input.fromExamId);
-          if (!found || found.student_id !== me.studentId)
-            throw practiceNotFound();
-          // 시각으로 끝났지만 아직 안 적힌 실전도 잇는다(읽기는 저장하지 않는다 — 검토 F2)
-          const exam = settledExam(found, at);
-          const graded = exam.grade?.items.find(
-            (i) => i.itemId === input.itemId,
-          );
-          if (exam.set_id !== input.setId || !exam.grade || !graded)
+          // 과제의 판은 그 과제 · 그날의 판이어야 하고, 혼자 연습은 혼자 하는 실전에서만 잇는다
+          const graded = exam?.grade?.items[asked];
+          if (
+            !exam ||
+            !graded ||
+            examItemSet(exam, asked).setId !== input.setId ||
+            (isHomeworkExam(exam)
+              ? exam.homework_id !== homeworkId ||
+                exam.homework_date !== homeworkDate
+              : homeworkId !== null)
+          )
             throw practiceNotFound();
           if (graded.correct)
             throw new PracticeError(
@@ -1165,13 +1448,23 @@ export function createPracticeService(deps: {
       return projectRun(row, item, at);
     },
 
+    /** «실전처럼» 낸 과제의 하루 몫(안 주면 오늘) — 학생 · 과제 · 날마다 판 하나라, 이미 있으면 그 판이다 */
+    async startHomeworkExam(
+      session: PracticeStudentSession,
+      input: { homeworkId: string; homeworkDate?: string },
+    ) {
+      const me = await access.student(session);
+      const at = now();
+      return examView(me.studentId, await openHomeworkExam(me, input, at), at);
+    },
+
     async startExam(session: PracticeStudentSession, setId: string) {
       const me = await access.student(session);
+      const at = now();
       const current = await currentSet(catalog, setId);
       const set = roundSet(current?.set);
       if (!current || !set) throw practiceNotFound();
       const { version } = current;
-      const at = now();
       const row = await db.transaction(async (tx) => {
         const open = await openExam(tx, me.studentId);
         if (open) {
@@ -1185,6 +1478,9 @@ export function createPracticeService(deps: {
         }
         // 숙제 밖의 새 실전은 닫힘(열린 실전은 위에서 이어 준다)
         if (!selfPractice) throw HOMEWORK_ONLY();
+        // 과제의 판이 열려 있나만 — 혼자 하는 실전 둘이 함께 온 것은 아래 유일 색인이 먼저 선 판으로 잇는다
+        if ((await runningExams(tx, me.studentId, at)).some(isHomeworkExam))
+          throw EXAM_RUNNING();
         // ③ 아직 받는 숙제 몫에 든 문항이 있는 회차는 시작하지 않는다(실전 결과가 정답을 보여 준다 — 검토 B2)
         const pending = await pendingHomeworkItems(tx, me.studentId, at);
         if (set.items.some((i) => pending.has(i.itemId)))
@@ -1220,13 +1516,7 @@ export function createPracticeService(deps: {
           settleExam(raced.state, at.toISOString()),
         );
       });
-      return projectExam(
-        row,
-        row.set_id === setId && row.set_version === version
-          ? set
-          : await examSet(row.set_id, row.set_version),
-        at.toISOString(),
-      );
+      return examView(me.studentId, row, at);
     },
 
     /**
@@ -1235,14 +1525,9 @@ export function createPracticeService(deps: {
      */
     async getExam(session: PracticeStudentSession, examId: string) {
       const me = await access.student(session);
-      const exam = await findExam(db, examId);
-      if (!exam || exam.student_id !== me.studentId) throw practiceNotFound();
-      const at = now().toISOString();
-      return projectExam(
-        settledExam(exam, at),
-        await examSet(exam.set_id, exam.set_version),
-        at,
-      );
+      const exam = await findStudentExam(db, me.studentId, examId);
+      if (!exam) throw practiceNotFound();
+      return examView(me.studentId, exam, now());
     },
 
     async examCommand(
@@ -1251,10 +1536,11 @@ export function createPracticeService(deps: {
       command: { revision: number; event: ExamEvent },
     ) {
       const me = await access.student(session);
-      const at = now().toISOString();
+      const clock = now();
+      const at = clock.toISOString();
       const outcome = await db.transaction(async (tx) => {
-        const exam = await findExam(tx, examId);
-        if (!exam || exam.student_id !== me.studentId) throw practiceNotFound();
+        const exam = await findStudentExam(tx, me.studentId, examId);
+        if (!exam) throw practiceNotFound();
         if (exam.revision !== command.revision) throw practiceConflict();
         const settled = settleExam(exam.state, at);
         const result = advanceExam(settled, command.event, at);
@@ -1270,11 +1556,7 @@ export function createPracticeService(deps: {
         );
         return { row, rejection: result.ok ? null : result };
       });
-      const view = projectExam(
-        outcome.row,
-        await examSet(outcome.row.set_id, outcome.row.set_version),
-        at,
-      );
+      const view = await examView(me.studentId, outcome.row, clock);
       if (outcome.rejection) {
         const { code, message, waitMs } = outcome.rejection;
         // 서버가 시각으로 넘겼거나 끝냈으면 화면이 새 상태로 갈아 끼우게 같이 준다. 안 고른 «다음»이 이르면(NOT_YET)
@@ -1308,11 +1590,18 @@ export function createPracticeService(deps: {
       if (query.setId && !index.sets.has(query.setId)) throw practiceNotFound();
       const clock = now();
       const runs = await studentRunRecords(db, me.studentId);
-      const exams = await studentsExams(db, [me.studentId]);
-      const firstTry = await firstTryFrom(runs.map(answerRun), exams, clock);
+      const exams = await allExams(db, [me.studentId]);
+      // 열려 있는 실전은 세지 않는다 — 넘어간 걸음의 맞고 틀림을 끝나기 전에 알리지 않는다
+      const firstTry = await firstTryFrom(
+        runs.map(answerRun),
+        exams.filter((e) => settledExam(e, clock.toISOString()).finished_at),
+        clock,
+      );
       const touched = new Set([
         ...runs.map((r) => r.set_id),
-        ...exams.map((e) => e.set_id),
+        ...exams.flatMap((e) =>
+          e.state.items.map((_, i) => examItemSet(e, i).setId),
+        ),
       ]);
       return {
         rounds: index.summaries
@@ -1379,6 +1668,8 @@ export function createPracticeService(deps: {
         steps?: PracticeFlowSteps;
         /** 직접 고른 문항 — 차례대로 낸다. 주면 설정의 범위 칸은 쓰지 않는다 */
         pickedItems?: EnglishItemRef[];
+        /** 푸는 방식 — 안 주면 한 문항씩 */
+        mode?: PracticeHomeworkMode;
       },
     ) {
       const teacher = await access.teacher(userId);
@@ -1424,6 +1715,7 @@ export function createPracticeService(deps: {
         settings,
         steps,
         pickedItems: picked?.items ?? null,
+        mode: input.mode,
       });
       // 같은 열쇠의 처음 것 — 내용이 다르면 409(교사 화면 2차 검토 2S1 — 응답을 잃은 뒤 설정을 바꿔 다시 보낸 것)
       const firstOf = (
@@ -1459,6 +1751,7 @@ export function createPracticeService(deps: {
           settings,
           steps,
           pickedItems: picked?.items ?? null,
+          mode: input.mode,
           sequence,
           now: at,
           targets: [...targets].map(([studentId, classId]) => ({
@@ -1490,6 +1783,7 @@ export function createPracticeService(deps: {
         revision: h.revision,
         settings: h.settings,
         steps: h.steps,
+        mode: h.mode,
         /** 직접 고른 문항 수 — null 이면 범위로 고른 과제 */
         picked: h.picked_items?.length ?? null,
         sequenceLength: h.sequence.length,
@@ -1513,6 +1807,7 @@ export function createPracticeService(deps: {
         revision: hw.revision,
         settings: hw.settings,
         steps: hw.steps,
+        mode: hw.mode,
         picked: hw.picked_items?.length ?? null,
         sequenceLength: hw.sequence.length,
         setIds: homeworkSetIds(hw.settings, hw.sequence, cancelledDateOf(hw)),
@@ -1558,6 +1853,7 @@ export function createPracticeService(deps: {
         name: input.name,
         settings: input.settings,
         steps: input.steps,
+        mode: input.mode ?? "steps",
         now: now().toISOString(),
       });
       // 같은 열쇠로 만든 틀을 그 사이 지웠다
@@ -1579,7 +1875,12 @@ export function createPracticeService(deps: {
           tx,
           id,
           input.revision,
-          { name: input.name, settings: input.settings, steps: input.steps },
+          {
+            name: input.name,
+            settings: input.settings,
+            steps: input.steps,
+            mode: input.mode ?? null,
+          },
           now().toISOString(),
         );
         if (!saved) throw practiceConflict();
@@ -1626,28 +1927,53 @@ export function createPracticeService(deps: {
         targets.map((t) => t.student_id),
         false,
       );
-      const today = kstDateOf(now());
+      const clock = now();
+      const today = kstDateOf(clock);
       const shown = month ?? today.slice(0, 7);
       const { from, to } = monthRange(shown);
-      const records = await homeworkRunRecords(db, id, from, to);
+      const facts = await homeworkFacts(hw, from, to, clock);
       const studentIds = visible.map((s) => s.id);
       const sheet = checkSheet({
-        settings: hw.settings,
+        settings: facts.settings,
         sequence: hw.sequence,
         studentIds,
-        records: records.map(toHomeworkRecord),
+        records: facts.records,
         month: shown,
         today,
         cancelledDate: cancelledDateOf(hw),
-        firstTry: await firstTryOf(db, studentIds, now()),
+        firstTry: await firstTryOf(db, studentIds, clock),
       });
       const names = new Map(visible.map((s) => [s.id, s.name]));
+      const rows = sheet.rows.map((r) => ({
+        ...r,
+        name: names.get(r.studentId)!,
+        // «실전처럼» 낸 과제만 — 날마다의 판과 그 점수의 셈(오늘 전 과제 날 · 끝낸 판)
+        ...(hw.mode === "exam"
+          ? {
+              exam: homeworkExamSummary(
+                facts.exams
+                  .filter((e) => e.student_id === r.studentId)
+                  .map((e) => e.day),
+                (date) => date < today && r.marks[date] != null,
+              ),
+            }
+          : {}),
+      }));
       return {
         homeworkId: id,
-        dictationScope: hw.settings.dictationScope,
+        mode: hw.mode,
+        dictationScope: facts.settings.dictationScope,
         passMark: hw.settings.passMark,
         ...sheet,
-        rows: sheet.rows.map((r) => ({ ...r, name: names.get(r.studentId)! })),
+        rows,
+        ...(hw.mode === "exam"
+          ? {
+              totals: {
+                ...sheet.totals,
+                examAverage: homeworkExamClassAverage(rows),
+              },
+            }
+          : {}),
       };
     },
 
@@ -1702,25 +2028,43 @@ export function createPracticeService(deps: {
         readOwn,
         homeworks.flatMap((hw) => hw.sequence.map((p) => p.setId)),
       );
+      const facts = new Map(
+        await Promise.all(
+          homeworks.map(
+            async (hw) =>
+              [hw.id, await homeworkFacts(hw, from, to, clock)] as const,
+          ),
+        ),
+      );
       const report = studentReport({
         studentId,
         from,
         to,
         today,
         items: index.items,
-        homeworks: await Promise.all(
-          homeworks.map(async (hw) => ({
-            homeworkId: hw.id,
-            settings: hw.settings,
-            sequence: hw.sequence,
-            cancelledDate: cancelledDateOf(hw),
-            records: (await homeworkRunRecords(db, hw.id, from, to))
-              .filter((r) => r.student_id === studentId)
-              .map(toHomeworkRecord),
-          })),
-        ),
+        homeworks: homeworks.map((hw) => ({
+          homeworkId: hw.id,
+          settings: facts.get(hw.id)!.settings,
+          sequence: hw.sequence,
+          cancelledDate: cancelledDateOf(hw),
+          records: facts
+            .get(hw.id)!
+            .records.filter((r) => r.studentId === studentId),
+        })),
         firstTry: await firstTryOf(db, [studentId], clock),
       });
+      /** «실전처럼» 낸 과제의 판과 셈 — 검사표와 같은 함수 */
+      const examsOf = (hw: HomeworkRow) =>
+        homeworkExamSummary(
+          facts
+            .get(hw.id)!
+            .exams.filter((e) => e.student_id === studentId)
+            .map((e) => e.day),
+          (date) =>
+            report.days.some(
+              (d) => d.homeworkId === hw.id && d.date === date && d.counted,
+            ),
+        );
       // 다시 들은 문장의 글은 그 판이 연 판의 것(세트를 고쳐 문장이 바뀌어도 학생이 들은 글)
       const sets = new Map<string, AnySet | null>();
       const sentenceOf = async (
@@ -1774,7 +2118,9 @@ export function createPracticeService(deps: {
           start: h.settings.start,
           kind: h.settings.kind,
           afterRounds: h.settings.afterRounds,
-          dictationScope: h.settings.dictationScope,
+          mode: h.mode,
+          ...(h.mode === "exam" ? { exam: examsOf(h) } : {}),
+          dictationScope: facts.get(h.id)!.settings.dictationScope,
           passMark: h.settings.passMark,
           /** 다시 듣기 칸이 있는 과제인가 — 없으면 화면이 «다시 들음»을 0 으로 보이지 않는다 · 단계 구성이 없으면 null */
           relisten: practiceRelistens(h.steps),
@@ -1850,9 +2196,9 @@ export function createPracticeService(deps: {
       const [student] = await teacher.students([studentId], false);
       if (!student) throw practiceNotFound();
       const clock = now();
-      const records = (
-        await homeworkRunRecords(db, homeworkId, date, date)
-      ).filter((r) => r.student_id === studentId);
+      const facts = await homeworkFacts(hw, date, date, clock);
+      const records = facts.records.filter((r) => r.studentId === studentId);
+      const setOf = new Map(hw.sequence.map((p) => [p.itemId, p.setId]));
       // 정답은 판이 연 세트 판의 것 · 판이 없으면 지금 판
       const readOwn = teacherOwn(teacher.viewer);
       const sets = new Map<string, AnySet | null>();
@@ -1864,7 +2210,10 @@ export function createPracticeService(deps: {
           // 직접 고른 문항은 담은 때의 판 — 아직 안 연 문항의 정답도 학생이 풀 판의 것
           version: pickedRef(hw, p.setId, p.itemId)?.version,
         })),
-        ...records.map((r) => ({ setId: r.set_id, version: r.set_version })),
+        ...records.flatMap((r) => {
+          const setId = setOf.get(r.itemId);
+          return setId ? [{ setId, version: r.setVersion }] : [];
+        }),
       ];
       for (const { setId, version } of wanted)
         if (!sets.has(keyOf(setId, version)))
@@ -1883,14 +2232,11 @@ export function createPracticeService(deps: {
         studentId,
         date,
         today: kstDateOf(clock),
-        settings: hw.settings,
+        settings: facts.settings,
         sequence: hw.sequence,
         cancelledDate: cancelledDateOf(hw),
         items: index.items,
-        records: records.map((r) => ({
-          ...toHomeworkRecord(r),
-          choices: r.choices,
-        })),
+        records,
         answerOf: (setId, itemId, version) =>
           itemIn(
             sets.get(
@@ -1912,6 +2258,13 @@ export function createPracticeService(deps: {
         studentId,
         ...day,
         ...(Object.keys(titles).length ? { titles } : {}),
+        ...(hw.mode === "exam"
+          ? {
+              exam:
+                facts.exams.find((e) => e.student_id === studentId)?.day ??
+                null,
+            }
+          : {}),
       };
     },
 

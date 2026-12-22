@@ -384,14 +384,20 @@ export function createOwnPracticeSets(
       );
     },
 
-    /** 그 자료가 든 과제를 받은 학생 — 아니면 없는 세트 */
+    /**
+     * 그 자료가 든 과제를 받은 학생 — 아니면 없는 세트. 아직 안 끝난 실전에만 든 자료는 `sealed` 를 줄 때만 나온다(음원 전체와 그림은
+     * 그 실전이 끝난 뒤에).
+     */
     async forStudent(
       studentId: string,
       setId: string,
       today: string,
+      options: { sealed?: boolean } = {},
     ): Promise<OwnPracticeSet | null> {
       return (await openSet(setId)) &&
-        (await assignedItems(db, studentId, setId, today)).length
+        (await assignedItems(db, studentId, setId, today)).some(
+          (item) => options.sealed || !item.sealed,
+        )
         ? load(setId)
         : null;
     },

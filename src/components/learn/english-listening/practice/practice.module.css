@@ -117,6 +117,12 @@ button.btn {
 }
 
 /* ── 회차 목록 ─────────────────────────────── */
+.pagehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
 .pagehead h1 {
   font-size: 22px;
   font-weight: 800;
@@ -1492,9 +1498,6 @@ button.play {
 
   /* 회차 목록 · 숙제 */
   .pagehead {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     gap: 20px;
   }
   .pagehead h1 {

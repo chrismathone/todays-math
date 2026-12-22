@@ -13,7 +13,8 @@
  *  - 🔴 셈은 `homeworkDays` → `summarizeDays` 한 길이다. 검사표의 학생 줄과 학생 리포트(A4)의 숙제 칸이 같은 원천이다.
  * 🔴 그날 계획에 없는 문항의 기록은 세지 않는다(계획이 바뀐 뒤의 옛 기록이 섞이지 않게). 취소한 날부터는 숙제 날이 아니다.
  */
-import type { ExamState } from "./exam";
+import type { PracticeHomeworkExamDay } from "@/contracts/listeningPracticeHttp.contract";
+import type { ExamGrade, ExamState } from "./exam";
 import type { ItemRecord } from "./flow";
 import {
   homeworkDates,
@@ -91,12 +92,13 @@ export function firstAnswers(
 /**
  * 실전 한 판의 문항마다 — 넘어간 걸음의 문항만 답이 정해졌다(안 고른 것은 틀림). 지금 걸음 · 남은 걸음은 아직(null).
  * 답을 고른 때는 그 걸음이 넘어간 때(다음 걸음이 보인 때 · 끝난 때)다 — 그때까지는 답을 바꿀 수 있다.
- * `dateOf` — 그 시각의 학원 날짜(부르는 쪽이 준다).
+ * `dateOf` — 그 시각의 학원 날짜(부르는 쪽이 준다). `kind` — «실전처럼» 낸 과제의 판이면 `homework`.
  */
 export function examAttempts(
   examId: string,
   state: ExamState,
   dateOf: (iso: string) => string,
+  kind: "exam" | "homework" = "exam",
 ): AnswerAttempt[] {
   const closedAt = new Map<number, string>();
   state.steps.forEach((step, s) => {
@@ -110,7 +112,7 @@ export function examAttempts(
     const at = closedAt.get(i) ?? null;
     return {
       itemId: item.itemId,
-      kind: "exam" as const,
+      kind,
       sourceId: examId,
       answeredAt: at ?? state.startedAt,
       date: dateOf(at ?? state.startedAt),
@@ -917,6 +919,97 @@ export function homeworkDayRecord(input: {
             lastScore: scores((r) => r.dictationScore),
           }
         : null,
+  };
+}
+
+/**
+ * «실전처럼» 낸 과제의 하루 판을 문항마다의 기록으로 편다(원장님 2026-12-22) — 검사표 · 학생 리포트 · 그날 기록이 한 문항씩 푼 과제와
+ * 같은 셈(`homeworkDays`)을 지나게. 🔴 끝난 판만이다 — 진행 중인 판은 기록이 없고, 판을 끝까지 쳐야 그날 몫 전부가 «끝냄»이 된다.
+ * 끝난 뒤의 «틀린 문항 연습하기» 판은 이 과제의 셈에 넣지 않는다(부르는 쪽이 판 기록을 넘기지 않는다).
+ */
+export function homeworkExamRecords(
+  exam: {
+    id: string;
+    student_id: string;
+    homework_date: string;
+    state: ExamState;
+  },
+  dateOf: (iso: string) => string,
+): HomeworkDayRun[] {
+  const { state } = exam;
+  if (!state.finishedAt) return [];
+  const finishedOn = dateOf(state.finishedAt);
+  return state.items.map((item, i) => {
+    const { choice } = state.entries[i]!;
+    const correct = choice === item.answer;
+    return {
+      studentId: exam.student_id,
+      date: exam.homework_date,
+      itemId: item.itemId,
+      runId: exam.id,
+      setVersion: item.setVersion,
+      late: finishedOn > exam.homework_date,
+      finishedOn,
+      choices: choice === null ? [] : [choice],
+      record: {
+        done: true,
+        firstTryCorrect: correct,
+        wrongCount: correct ? 0 : 1,
+        sentencePlays: 0,
+        heardCounts: [],
+        translationUsed: false,
+        dictationForm: null,
+        dictationScore: null,
+        dictationPassed: null,
+        dictationFirstScore: null,
+        dictationFirstPassed: null,
+        dictationAttempts: 0,
+        elapsedMs: null,
+      },
+    };
+  });
+}
+
+/** 하루 판의 점수 칸 — 합격선은 표시만 한다(미달이어도 다시 치지 않는다) */
+export function homeworkExamDay(
+  exam: { homework_date: string; state: ExamState; grade: ExamGrade | null },
+  passMark: number,
+): PracticeHomeworkExamDay {
+  const { grade } = exam;
+  return {
+    date: exam.homework_date,
+    finished: grade !== null,
+    score: grade?.score ?? null,
+    correct: grade?.correct ?? null,
+    total: exam.state.items.length,
+    passed: grade ? grade.score >= passMark : null,
+  };
+}
+
+/** 학생 한 명 · 과제 한 벌의 하루 판들과 그 점수의 셈 — 검사표의 줄과 학생 리포트가 같이 쓴다 */
+export interface HomeworkExamSummary {
+  /** 날마다의 판 — 진행 중인 것도 든다(열지 않은 날은 없다) */
+  days: PracticeHomeworkExamDay[];
+  /** 끝낸 판의 점수 평균 · 합격선 이상인 판 — `counted`(오늘 전 과제 날)만 센다. 받아쓰기 평균과 같은 분모 규칙이다 */
+  average: number | null;
+  finished: number;
+  passed: number;
+}
+/** 검사표 합계 줄의 평균 점수 — 다른 칸처럼 학생 평균의 평균(끝낸 판이 없는 학생은 뺀다) */
+export const homeworkExamClassAverage = (
+  rows: readonly { exam?: HomeworkExamSummary }[],
+) => average(rows.flatMap(({ exam }) => exam?.average ?? []));
+
+export function homeworkExamSummary(
+  days: PracticeHomeworkExamDay[],
+  counted: (date: string) => boolean,
+): HomeworkExamSummary {
+  const done = days.filter((d) => d.finished && counted(d.date));
+  return {
+    days,
+    average: average(done.map((d) => d.score!)),
+    finished: done.length,
+    passed: done.filter((d) => d.passed).length,
   };
 }
 

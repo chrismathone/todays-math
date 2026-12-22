@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
+import type { PracticeHomeworkExamDay } from "@/contracts/listeningPracticeHttp.contract";
 import { practiceErrorText, type DayMark } from "./source";
 import s from "./practiceTeacher.module.css";
 
@@ -147,13 +148,14 @@ export function Field({
   );
 }
 
-/** 검사표 · 작은 창 · A4 가 같이 쓰는 기호 — 늦게 다 한 날은 «늦» */
-export type GlyphMark = DayMark | "late";
+/** 검사표 · 작은 창 · A4 가 같이 쓰는 기호 — 늦게 다 한 날은 «늦» · «실전처럼»을 풀고 있는 날은 «중» */
+export type GlyphMark = DayMark | "late" | "doing";
 export const GLYPH: Record<GlyphMark, string> = {
   done: "○",
   partial: "△",
   missed: "X",
   late: "늦",
+  doing: "중",
   open: "·",
 };
 export const MARK_TEXT: Record<GlyphMark, string> = {
@@ -161,10 +163,16 @@ export const MARK_TEXT: Record<GlyphMark, string> = {
   partial: "일부",
   missed: "안 함",
   late: "늦게 함",
+  doing: "푸는 중",
   open: "오늘 아직",
 };
-export const glyphOf = (mark: DayMark, late: boolean): GlyphMark =>
-  late && mark === "done" ? "late" : mark;
+export const glyphOf = (
+  mark: DayMark,
+  late: boolean,
+  /** «실전처럼» 낸 과제의 그날 판 — 열었고 아직 안 끝났으면 푸는 중 */
+  exam?: Pick<PracticeHomeworkExamDay, "finished"> | null,
+): GlyphMark =>
+  mark === "done" ? (late ? "late" : mark) : exam ? "doing" : mark;
 
 export function Icon({
   name,

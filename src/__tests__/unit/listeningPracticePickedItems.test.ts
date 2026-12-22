@@ -7,7 +7,6 @@
  *  ⑶ 이 칸을 모르는 운영의 옛 판도 같은 문항을 낸다 — 옛 판은 범위가 아니라 얼린 차례(`sequence`)를 읽는다.
  *  ⑷ 낼 수 없는 것(발행하지 않은 만든 듣기 · 지문 문항 · 없는 문항)은 까닭과 함께 거절한다. 발행한 만든 듣기를 내는 것은
  *     `listeningPracticeOwnSets.test.ts`.
- *  ⑸ 칸이 아직 없는 서버 — 담은 문항만 503 이고 범위로 낸 과제는 전과 같다.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -16,7 +15,13 @@ import {
   SET_ITEMS,
   uuid,
 } from "../helpers/listeningPracticeFixture";
-import { C1, practiceServer, S1, T1 } from "../helpers/listeningPracticeServer";
+import {
+  C1,
+  practiceServer,
+  S1,
+  S2,
+  T1,
+} from "../helpers/listeningPracticeServer";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { homeworkRequestDigest } from "@/lib/english/listening/practice/service";
 
@@ -73,12 +78,28 @@ describe("담은 문항으로 낸 과제", () => {
       .find((h: { homeworkId: string }) => h.homeworkId === homeworkId)
       ?.items.map((i: { itemId: string }) => i.itemId);
   beforeAll(async () => {
-    s = await practiceServer(true, 60_000, [SET, OTHER]);
+    s = await practiceServer(60_000, [SET, OTHER]);
     const made = await s.call(T1, "POST", "homeworks", body(800));
     expect(made).toMatchObject({ status: 201, body: { sequenceLength: 3 } });
     homeworkId = made.body.homeworkId;
   });
   afterAll(() => s.pg.close());
+
+  it("범위로 낸 과제에는 담은 문항이 없다", async () => {
+    const made = await s.call(
+      T1,
+      "POST",
+      "homeworks",
+      body(821, { classIds: [], studentIds: [S2], pickedItems: undefined }),
+    );
+    expect(made.status).toBe(201);
+    expect(
+      (await s.call(T1, "GET", `homeworks/${made.body.homeworkId}`)).body,
+    ).toMatchObject({ picked: null, settings: SETTINGS });
+    await s.call(T1, "POST", `homeworks/${made.body.homeworkId}/cancel`, {
+      revision: 1,
+    });
+  });
 
   it("담은 차례대로 · 하루 문항 수만큼 나누고 다 내면 멈춘다", async () => {
     const plan = async (date: string) =>
@@ -207,30 +228,6 @@ describe("담은 문항으로 낸 과제", () => {
         (await s.call(T1, "POST", "homeworks", body(811, { pickedItems })))
           .status,
       ).toBe(400);
-  });
-});
-
-describe("칸이 아직 없는 서버", () => {
-  let s: Awaited<ReturnType<typeof practiceServer>>;
-  beforeAll(async () => {
-    s = await practiceServer(false, 70_000, [SET, OTHER]);
-  });
-  afterAll(() => s.pg.close());
-
-  it("담은 문항만 503 · 범위로 낸 과제는 그대로", async () => {
-    expect((await s.call(T1, "POST", "homeworks", body(820))).status).toBe(503);
-    expect((await s.call(T1, "GET", "homeworks")).body).toEqual([]);
-    const made = await s.call(
-      T1,
-      "POST",
-      "homeworks",
-      body(821, { pickedItems: undefined }),
-    );
-    expect(made.status).toBe(201);
-    expect((await s.call(T1, "GET", "homeworks")).body[0]).toMatchObject({
-      picked: null,
-      settings: SETTINGS,
-    });
   });
 });
 

@@ -13,6 +13,27 @@
  */
 import { z } from "zod";
 
+/**
+ * 과제를 푸는 방식(원장님 2026-12-22) — `steps` = 한 문항씩(아래 단계대로) · `exam` = 실전처럼(하루 몫을 시험처럼 이어 듣고 끝에 채점).
+ * 🔴 `settings` · `steps` 안에 넣지 않는다 — 그 둘은 이 방식을 모르는 판이 엄격히 읽는다. 표의 `mode` 칸에만 적고, 비었으면 `steps` 다.
+ *    실전처럼 낸 과제도 단계는 그대로 가진다 — 끝난 뒤 «틀린 문항 연습하기»가 그 단계로 돈다.
+ */
+export const practiceHomeworkModeSchema = z.enum(["steps", "exam"]);
+export type PracticeHomeworkMode = z.infer<typeof practiceHomeworkModeSchema>;
+export const PRACTICE_MODE_NAMES: Record<PracticeHomeworkMode, string> = {
+  steps: "한 문항씩",
+  exam: "실전처럼",
+};
+/** 실전처럼의 규칙 — 선생님이 방식을 고를 때 보인다 */
+export const PRACTICE_EXAM_RULES = [
+  "음원은 문항마다 한 번만 나옵니다.",
+  "답을 다 고르면 다음 문항으로 넘어갑니다. 고르지 않으면 음성이 끝나고 10초 뒤에 넘어갑니다.",
+  "끝나면 한꺼번에 채점합니다.",
+] as const;
+/** 실전처럼의 합격선 — 표시만 한다(미달이어도 다시 치지 않는다). 학생 결과 · 검사표 · 리포트가 같은 말을 쓴다 */
+export const practiceExamPassLine = (passed: boolean, passMark: number) =>
+  `합격선 ${passMark} ${passed ? "이상" : "미달"}`;
+
 /** 칸 수의 상한 — 가장 긴 예(틀림 안내 · 다시 듣기 · 다시 풀기를 세 번 돌고 받아쓰기 둘 · 해설)가 12칸이다 */
 export const PRACTICE_BLOCKS_MAX = 12;
 /** 학생 화면의 가장 빠른 배속(`parts.tsx` `PLAYBACK_RATES`) — 서버가 «너무 이르다»를 볼 때 이만큼 받아 준다 */
@@ -284,9 +305,11 @@ export interface PracticeBuiltinTemplate {
   id: string;
   name: string;
   about: string;
+  /** 푸는 방식 — 없으면 한 문항씩 */
+  mode?: PracticeHomeworkMode;
   steps: PracticeFlowSteps;
 }
-/** 고칠 수 없고 복사해서 쓴다. 첫째가 새 과제의 기본값이다 */
+/** 고칠 수 없고 복사해서 쓴다. 첫째가 새 과제의 기본값이다 · 새 틀은 맨 끝에(차례 · 번호를 바꾸지 않는다) */
 export const PRACTICE_BUILTIN_TEMPLATES: readonly [
   PracticeBuiltinTemplate,
   ...PracticeBuiltinTemplate[],
@@ -373,6 +396,27 @@ export const PRACTICE_BUILTIN_TEMPLATES: readonly [
           ko: false,
         },
         { id: "explain1", kind: "explain", who: "wrong" },
+      ],
+    },
+  },
+  {
+    id: "builtin:exam",
+    name: "실전처럼",
+    about: "시험처럼 이어 듣고 끝에 채점합니다.",
+    mode: "exam",
+    // 끝난 뒤 «틀린 문항 연습하기»의 단계 — 첫 틀과 같다
+    steps: {
+      v: 1,
+      listen: "together",
+      blocks: [
+        {
+          id: "dictation1",
+          kind: "dictation",
+          who: "wrong",
+          form: "basic",
+          until: "correct",
+          ko: true,
+        },
       ],
     },
   },

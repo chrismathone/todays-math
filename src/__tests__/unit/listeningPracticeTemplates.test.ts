@@ -4,7 +4,7 @@
  *
  *  ⑴ 틀을 저장 · 고치기 · 지우기 — 다른 선생님 · 다른 지점에 안 보인다.
  *  ⑵ 단계를 얹어 과제를 내면 학생의 판이 그 차례로 간다 · 틀을 고쳐도 낸 과제는 그대로 · 검사표는 첫 받아쓰기 칸으로 센다.
- *  ⑶ 표 · 칸이 아직 없는 서버 — 틀만 503 이고 지금 과제는 전과 같다.
+ *  ⑶ 단계 없는 과제는 전과 같다.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SET, SET_ITEMS, uuid } from "../helpers/listeningPracticeFixture";
@@ -75,7 +75,7 @@ const SETTINGS = {
 describe("틀 — 선생님마다 저장", () => {
   let s: Awaited<ReturnType<typeof server>>;
   beforeAll(async () => {
-    s = await server(true, 40_000);
+    s = await server(40_000);
   });
   afterAll(() => s.pg.close());
 
@@ -204,7 +204,7 @@ describe("단계를 얹은 과제 — 학생의 판이 그 차례로 간다", ()
   let s: Awaited<ReturnType<typeof server>>;
   let homeworkId = "";
   beforeAll(async () => {
-    s = await server(true, 50_000);
+    s = await server(50_000);
   });
   afterAll(() => s.pg.close());
 
@@ -435,23 +435,14 @@ describe("단계를 얹은 과제 — 학생의 판이 그 차례로 간다", ()
   });
 });
 
-describe("틀 표 · 단계 칸이 아직 없는 서버", () => {
+describe("단계 없는 과제", () => {
   let s: Awaited<ReturnType<typeof server>>;
   beforeAll(async () => {
-    s = await server(false, 60_000);
+    s = await server(60_000);
   });
   afterAll(() => s.pg.close());
 
-  it("틀은 503 · 단계 없는 과제는 전과 같이 나가고 전과 같이 푼다", async () => {
-    expect((await s.call(T1, "GET", "templates")).status).toBe(503);
-    expect(
-      (
-        await s.call(T1, "POST", "templates", {
-          requestId: uuid(720),
-          ...TEMPLATE,
-        })
-      ).status,
-    ).toBe(503);
+  it("전과 같이 나가고 전과 같이 푼다", async () => {
     const made = await s.call(T1, "POST", "homeworks", {
       requestId: uuid(721),
       classIds: [C1],
@@ -478,22 +469,6 @@ describe("틀 표 · 단계 칸이 아직 없는 서버", () => {
         revised: true,
       },
     );
-  });
-
-  it("단계를 얹은 과제는 503 — 단계를 말없이 버리고 내지 않는다", async () => {
-    const made = await s.call(T1, "POST", "homeworks", {
-      requestId: uuid(722),
-      classIds: [C1],
-      studentIds: [],
-      settings: SETTINGS,
-      steps: STEPS,
-    });
-    expect(made.status).toBe(503);
-    expect(
-      (await s.call(T1, "GET", "homeworks")).body.filter(
-        (h: { steps: unknown }) => h.steps !== null,
-      ),
-    ).toEqual([]);
   });
 });
 

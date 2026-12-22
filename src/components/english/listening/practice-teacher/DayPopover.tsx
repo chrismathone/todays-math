@@ -6,6 +6,7 @@
  * 🔴 운영에는 «처음 고른 답 · 다시 들음 · 낸 날» 길이 아직 없다 — 그 칸은 «—»로 보인다(teacher-ui.md §5).
  */
 import { useEffect, useRef } from "react";
+import { practiceExamPassLine } from "@/contracts/listeningPracticeSteps.contract";
 import { KIND_REPORT, lateWindow, mdw, roundLabel, typeLabel } from "./model";
 import {
   GLYPH,
@@ -94,7 +95,8 @@ export function DayPopover({
   // 기호는 누른 칸의 것(검사표와 같은 셈) — 칸이 없으면 그날 기록의 표지와 낸 날로
   const mark = record?.mark ?? null;
   const glyph =
-    cellGlyph ?? (mark ? glyphOf(mark, record?.lateOn != null) : null);
+    cellGlyph ??
+    (mark ? glyphOf(mark, record?.lateOn != null, record?.exam) : null);
   const doneCount = record?.items.filter((i) => i.done).length ?? 0;
   const lead = (() => {
     if (!record || !glyph) return null;
@@ -109,6 +111,7 @@ export function DayPopover({
         : `안 함 — 늦게 낼 기한(${mdw(late.until)})이 지났습니다`;
     }
     if (glyph === "open") return "오늘 아직";
+    if (glyph === "doing") return "푸는 중 — 끝나면 점수가 나옵니다";
     return "다 함";
   })();
   const dict = record?.dictation ?? null;
@@ -143,6 +146,9 @@ export function DayPopover({
         : "";
     return `${head} — 첫 점수 평균 ${dict.firstScore}점 미달${retry}`;
   })();
+
+  /** «실전처럼» 낸 과제의 그날 점수 — 합격선은 표시만 한다 */
+  const exam = record?.exam?.finished ? record.exam : null;
 
   return (
     <section
@@ -262,6 +268,13 @@ export function DayPopover({
                 </tbody>
               ))}
             </table>
+            {exam ? (
+              <p className={s.popFoot}>
+                <b>실전처럼</b> {exam.total}문항 중 {exam.correct}문항 ·{" "}
+                <b>{exam.score}점</b> ·{" "}
+                {practiceExamPassLine(exam.passed === true, passMark)}
+              </p>
+            ) : null}
             {dictText ? (
               <p className={s.popFoot}>
                 <b>받아쓰기</b>

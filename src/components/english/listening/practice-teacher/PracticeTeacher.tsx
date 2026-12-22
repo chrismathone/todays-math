@@ -7,13 +7,12 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PracticeTemplate } from "@/contracts/listeningPracticeHttp.contract";
-import { practiceStepsLine } from "@/contracts/listeningPracticeSteps.contract";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
   CheckGrid,
   CheckSheetTab,
-  FORMULA,
   homeworkTarget,
+  sheetFormula,
 } from "./CheckSheetTab";
 import { ClassA4Dialog } from "./ClassA4Dialog";
 import { HomeworkForm, type Prefill } from "./HomeworkForm";
@@ -22,7 +21,7 @@ import { homeworkHeadline, homeworkLine, homeworkLive, md } from "./model";
 import { usePrinter } from "./print";
 import { StudentReportDrawer } from "./StudentReportDrawer";
 import { TemplatesTab } from "./TemplatesTab";
-import type { TemplateChoice } from "./templates";
+import { flowLine, type TemplateChoice } from "./templates";
 import {
   PracticeRequestError,
   practiceErrorText,
@@ -359,7 +358,7 @@ export function PracticeTeacher({
                 >
                   <h2>{title}</h2>
                   <p>
-                    {headline} · {FORMULA}
+                    {headline} · {sheetFormula(sheet)}
                   </p>
                   <CheckGrid
                     sheet={sheet}
@@ -505,7 +504,7 @@ function HomeworkList({
                     </td>
                     <td>
                       {h.steps
-                        ? practiceStepsLine(h.steps, true)
+                        ? flowLine(h.mode, h.steps, h.settings.passMark, true)
                         : h.settings.dictationScope === "none"
                           ? "듣기 · 문제"
                           : "듣기 · 문제 → 받아쓰기"}

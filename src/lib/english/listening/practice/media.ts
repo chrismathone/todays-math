@@ -28,6 +28,9 @@
  * 묶음의 것, 그림은 그 문항이 가리키는 것. 같은 그림을 다른 묶음의 문항이 같이 쓰므로 «그림이 어디에 또 쓰이나»는 묻지 않는다.
  * 그림은 WebP 이고 비공개 보관함에서 읽는다(`bankImages.ts`).
  *
+ * «실전처럼» 낸 과제의 판(원장님 2026-12-22)도 실전이다 — 위의 잠금 · 걸음 구간 · 그림 규칙이 같다. 다른 것은 문항마다 세트와 판이 다를 수
+ * 있다는 것뿐이라(`examItemSet`) 세트마다 묻는다. 은행 · 직접 만든 듣기의 음원과 그림은 그 판이 끝날 때까지 봉해 둔다(`assigned.ts` `sealed`).
+ *
  * 직접 만든 듣기(`own` · 원장님 2026-12-22): 전국 세트가 아닌 번호는 `ownSets.ts` 의 판정(그 과제를 받은 학생 · 만든 선생님과 그 지점
  * 관리자)을 지난 것만 내 준다. 학생 주소는 전국 세트와 같고, 교사 미리 듣기는 `previewOwn*` 로 따로 있다.
  *
@@ -42,6 +45,7 @@ import type {
 import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import type {
   MadeListeningSet,
+  OwnListeningItem,
   OwnListeningSet,
   OwnListeningSetSummary,
 } from "@/contracts/listeningPracticeOwn.contract";
@@ -51,9 +55,14 @@ import type { ScopeViewer } from "@/lib/ownerScope";
 import { assignedItems } from "./assigned";
 import { summarizeSet } from "./catalog";
 import type { CatalogSetSummary } from "./homework";
+import { planListeningWaveClip } from "../media/clip";
 import { decideListeningRange } from "../media/range";
 import { settleExam } from "./exam";
-import { practiceImageSha256s, practiceItemImageKeys } from "./mediaMap";
+import {
+  practiceClipRanges,
+  practiceImageSha256s,
+  practiceItemImageKeys,
+} from "./mediaMap";
 import {
   OWN_SET_VERSION,
   type OwnPracticeSet,
@@ -65,15 +74,28 @@ import {
   type StoredSharedSet,
 } from "./setStore";
 import {
-  findExam,
-  openExam,
+  examItemSet,
+  findStudentExam,
+  openExams,
   practiceNotFound,
   PracticeError,
+  type AnyExamRow,
   type PracticeSql,
 } from "./store";
 
 /** 실전 걸음 구간을 받는 창 — 재생 사건 + 걸음 길이 + 이만큼(망 · 재생기 시작 지연). 그 뒤로는 같은 걸음도 거절한다 */
 export const EXAM_MEDIA_WINDOW_MS = 5_000;
+/** 직접 만든 듣기의 걸음 구간을 기억해 두는 수 */
+const OWN_CLIP_CACHE = 500;
+
+/** 재생 표현의 바이트 구간 하나 — `prefix` 는 그 앞에 붙일 바이트(잘라 낸 WAV 의 새 머리) */
+export interface PracticeClip {
+  start: number;
+  endExclusive: number;
+  totalBytes: number;
+  etag: string;
+  prefix?: Uint8Array;
+}
 
 /** 기존 음원 길에 넘기는 허락 — 운반 세트의 이 자산 하나만 */
 export interface PracticeAudioGrant {
@@ -171,12 +193,48 @@ export function createPracticeMedia<Actor = string>(
     return deps.serveAudio;
   };
 
-  /** 열린(시각으로도 아직 안 끝난) 실전 — 없으면 null */
-  async function liveExam(studentId: string) {
-    const row = await openExam(deps.db, studentId);
-    if (!row) return null;
-    const state = settleExam(row.state, now().toISOString());
-    return state.finishedAt ? null : { row, state };
+  /** 열린(시각으로도 아직 안 끝난) 실전 — 혼자 하는 실전과 과제의 판 */
+  async function liveExams(studentId: string): Promise<AnyExamRow[]> {
+    const at = now().toISOString();
+    return (await openExams(deps.db, studentId))
+      .map((row) => ({ ...row, state: settleExam(row.state, at) }))
+      .filter((row) => !row.state.finishedAt);
+  }
+  /** 실전의 문항들이 든 세트와 판(겹치지 않게) */
+  const examSets = (exam: AnyExamRow) => [
+    ...new Map(
+      exam.state.items.map((_, i) => {
+        const at = examItemSet(exam, i);
+        return [`${at.setId}@${at.version}`, at] as const;
+      }),
+    ).values(),
+  ];
+  /**
+   * 🔴 실전 중에는 그 실전에 든 세트의 음원 전체를 내주지 않는다 — 같은 세트, 또는 다른 세트라도 실전 판의 자산이면(같은 음원을 쓰는
+   * 세트).
+   */
+  async function assertNotInExam(
+    studentId: string,
+    setId: string,
+    assetId: string,
+  ) {
+    for (const exam of await liveExams(studentId))
+      for (const at of examSets(exam)) {
+        const found =
+          at.setId === setId
+            ? null
+            : ((await deps.version(at.setId, at.version)) ??
+              (await deps.current(at.setId)) ??
+              (await sealedOwn(studentId, at.setId)));
+        if (
+          at.setId === setId ||
+          found?.media.audio.some((a) => a.assetId === assetId)
+        )
+          throw examClosed(
+            "EXAM_OPEN",
+            "실전 중인 회차의 음원은 실전이 끝난 뒤에 들을 수 있습니다.",
+          );
+      }
   }
 
   async function visibleSet(setId: string) {
@@ -187,11 +245,11 @@ export function createPracticeMedia<Actor = string>(
 
   /**
    * 판 · 실전이 적은 판. 그 판이 없으면 지금 판(서비스의 `setAtVersion` 과 같은 물러섬 — 문항 화면과 음원이 같은 판을 보게).
-   * 세트가 목록에 없으면 404.
+   * 목록에 없는 세트(직접 만든 듣기 · 닫힌 원본)는 null.
    */
   async function setAt(setId: string, version: number) {
-    const current = await visibleSet(setId);
-    if (current.version === version) return current;
+    const current = await deps.current(setId);
+    if (!current || current.version === version) return current;
     return (await deps.version(setId, version)) ?? current;
   }
 
@@ -204,6 +262,10 @@ export function createPracticeMedia<Actor = string>(
          UNION
          SELECT e.set_version AS version FROM english_listening_practice_exam e
          WHERE e.student_id = $1::uuid AND e.set_id = $2::uuid
+         UNION
+         SELECT (i.value->>'setVersion')::int AS version FROM english_listening_practice_homework_exam h
+         CROSS JOIN LATERAL jsonb_array_elements(h.state->'items') AS i(value)
+         WHERE h.student_id = $1::uuid AND i.value->>'setId' = ($2::uuid)::text
        ) v ORDER BY v.version DESC`,
       [studentId, setId],
     );
@@ -257,12 +319,9 @@ export function createPracticeMedia<Actor = string>(
     has: (stored: StoredSharedSet, items: ListeningBankSet["items"]) => boolean,
     asked?: number,
   ) {
-    const mine = await assignedItems(
-      deps.db,
-      studentId,
-      setId,
-      kstDateOf(now()),
-    );
+    const mine = (
+      await assignedItems(deps.db, studentId, setId, kstDateOf(now()))
+    ).filter((item) => !item.sealed);
     const versions = new Set(mine.flatMap(({ version }) => version ?? []));
     for (const version of [...versions].sort((a, b) => b - a)) {
       if (asked !== undefined && version !== asked) continue;
@@ -285,6 +344,60 @@ export function createPracticeMedia<Actor = string>(
   // ── 직접 만든 듣기 ──
   const ownForStudent = async (studentId: string, setId: string) =>
     (await deps.own?.forStudent(studentId, setId, kstDateOf(now()))) ?? null;
+  /** 실전에 든 자료 — 🔴 걸음의 음원 · 그림을 짓는 데만 쓴다. 통째로 내주지 않는다 */
+  const sealedOwn = async (studentId: string, setId: string) =>
+    (await deps.own?.forStudent(studentId, setId, kstDateOf(now()), {
+      sealed: true,
+    })) ?? null;
+  /**
+   * 직접 만든 듣기의 걸음 구간 — 전국 세트와 달리 들일 때 재 둔 바이트 구간이 없어 물을 때 잰다(자산의 바이트는 바뀌지 않아 기억해 둔다).
+   * WAV(PCM)는 머리를 새로 써 붙이고, MP3 는 전국 세트와 같은 셈으로 프레임 경계에서 자른다. 음원 전체가 한 구간이면 그대로다.
+   */
+  const ownClips = new Map<string, PracticeClip>();
+  async function ownClip(
+    { itemId, audio }: Pick<OwnListeningItem, "itemId" | "audio">,
+    fetchRange: (range: string) => Promise<Response>,
+  ): Promise<PracticeClip> {
+    const id = `${audio.assetId}:${audio.startMs}-${audio.endMs}`;
+    const known = ownClips.get(id);
+    if (known) return known;
+    const read = async (range: string) => {
+      const response = await fetchRange(range);
+      const total = Number(
+        /\/(\d+)$/.exec(response.headers.get("Content-Range") ?? "")?.[1],
+      );
+      if (response.status !== 206 || !total) {
+        await response.body?.cancel();
+        throw practiceNotFound();
+      }
+      return { total, bytes: Buffer.from(await response.arrayBuffer()) };
+    };
+    const { total, bytes: head } = await read("bytes=0-43");
+    let clip: Pick<PracticeClip, "start" | "endExclusive" | "prefix">;
+    if (head.toString("latin1", 0, 4) === "RIFF") {
+      const plan = planListeningWaveClip(head, total, [
+        {
+          id: itemId,
+          evidence: [],
+          audioRange: { startMs: audio.startMs, endMs: audio.endMs },
+        },
+      ]);
+      clip = { ...plan.ranges[0]!, prefix: plan.header };
+    } else {
+      const whole = await read(`bytes=0-${total - 1}`);
+      const [range] = practiceClipRanges(whole.bytes, [{ itemId, audio }]);
+      clip = { start: range!.start, endExclusive: range!.endExclusive };
+    }
+    const found = {
+      ...clip,
+      totalBytes: total,
+      etag: `"${id}:${clip.start}-${clip.endExclusive}"`,
+    };
+    if (ownClips.size >= OWN_CLIP_CACHE)
+      ownClips.delete(ownClips.keys().next().value!);
+    ownClips.set(id, found);
+    return found;
+  }
   async function ownForTeacher(actor: Actor, setId: string) {
     const me = await deps.teacher(actor);
     const found =
@@ -406,40 +519,19 @@ export function createPracticeMedia<Actor = string>(
       const hasAsset = (s: StoredSharedSet) =>
         s.media.audio.some((a) => a.assetId === assetId);
       const current = await deps.current(setId);
-      if (current && isStoredBank(current))
-        return setAudioResponse(
-          await bankForStudent(
-            me.studentId,
-            setId,
-            // 판은 과제에 든 문항에서만 나온다 — 그 판의 음원이면 된다
-            hasAsset,
-          ),
-          assetId,
-          request,
-        );
-      const stored = await studentSetWith(me.studentId, current, hasAsset);
-      if (!stored)
-        return ownAudioResponse(
-          await ownForStudent(me.studentId, setId),
-          assetId,
-          request,
-        );
-      const exam = await liveExam(me.studentId);
-      if (exam) {
-        const examSet = await deps
-          .version(exam.row.set_id, exam.row.set_version)
-          .then((found) => found ?? deps.current(exam.row.set_id));
-        // 같은 회차(DB 의 setId 로 견준다) · 또는 다른 세트라도 실전 판의 자산이면(같은 음원을 쓰는 세트)
-        if (
-          exam.row.set_id === stored.set.setId ||
-          (examSet && hasAsset(examSet))
-        )
-          throw examClosed(
-            "EXAM_OPEN",
-            "실전 중인 회차의 음원은 실전이 끝난 뒤에 들을 수 있습니다.",
-          );
-      }
-      return setAudioResponse(stored, assetId, request);
+      // 받을 수 있는 세트인지 먼저(아니면 404) — 그다음 실전 잠금
+      const stored =
+        current && isStoredBank(current)
+          ? // 판은 과제에 든 문항에서만 나온다 — 그 판의 음원이면 된다
+            await bankForStudent(me.studentId, setId, hasAsset)
+          : await studentSetWith(me.studentId, current, hasAsset);
+      const own = stored ? null : await ownForStudent(me.studentId, setId);
+      if (!stored && !own?.media.audio.some((a) => a.assetId === assetId))
+        throw practiceNotFound();
+      await assertNotInExam(me.studentId, setId, assetId);
+      return stored
+        ? setAudioResponse(stored, assetId, request)
+        : ownAudioResponse(own, assetId, request);
     },
 
     /** 실전 — 지금 문항 구간만 · 재생 사건 뒤 한 번의 창 안에서만 */
@@ -451,8 +543,8 @@ export function createPracticeMedia<Actor = string>(
     ): Promise<Response> {
       examId = practiceId(examId);
       const me = await deps.student(session);
-      const row = await findExam(deps.db, examId);
-      if (!row || row.student_id !== me.studentId) throw practiceNotFound();
+      const row = await findStudentExam(deps.db, me.studentId, examId);
+      if (!row) throw practiceNotFound();
       const at = now();
       const state = settleExam(row.state, at.toISOString());
       if (state.finishedAt)
@@ -474,17 +566,42 @@ export function createPracticeMedia<Actor = string>(
         );
       // 실전이 시작한 판의 구간 — 판이 오른 뒤에도 실전 화면(그 판의 문항)과 같은 소리.
       // 걸음의 구간 하나 = 첫 물음의 구간(묶음의 물음들은 같은 음원 구간이라 같은 바이트 구간이다 — `examSteps`)
-      const stored = await setAt(row.set_id, row.set_version);
-      const clip = stored.media.clips[state.items[step.items[0]!]!.itemId];
+      const first = step.items[0]!;
+      const { itemId } = state.items[first]!;
+      const at0 = examItemSet(row, first);
+      const stored = await setAt(at0.setId, at0.version);
+      const from =
+        (
+          serve: NonNullable<PracticeMediaDeps["serveAudio"]>,
+          carrierSetId: string,
+          assetId: string,
+        ) =>
+        (range: string) =>
+          serve(
+            { carrierSetId, assetId },
+            { method: "GET", range },
+            request.signal,
+          );
+      if (!stored) {
+        const own = await sealedOwn(me.studentId, at0.setId);
+        const item = own?.set.items.find((i) => i.itemId === itemId);
+        if (!deps.own || !own || !item) throw practiceNotFound();
+        const fetchRange = from(
+          deps.own.serveAudio,
+          own.media.carrierSetId,
+          item.audio.assetId,
+        );
+        return clipResponse(
+          fetchRange,
+          await ownClip(item, fetchRange),
+          request,
+        );
+      }
+      const clip = stored.media.clips[itemId];
       const audio = stored.media.audio.find((a) => a.assetId === clip?.assetId);
       if (!clip || !audio) throw practiceNotFound();
       return clipResponse(
-        (range) =>
-          serveAudio()(
-            { carrierSetId: stored.media.carrierSetId, assetId: audio.assetId },
-            { method: "GET", range },
-            request.signal,
-          ),
+        from(serveAudio(), stored.media.carrierSetId, audio.assetId),
         {
           start: clip.start,
           endExclusive: clip.endExclusive,
@@ -508,33 +625,45 @@ export function createPracticeMedia<Actor = string>(
     ): Promise<Response> {
       setId = practiceId(setId);
       const me = await deps.student(session);
-      const exam = await liveExam(me.studentId);
-      if (exam && exam.row.set_id === setId) {
-        // 실전 중인 회차 — 그 실전의 판에서, 지금 걸음의 물음들(묶음은 둘) 그림만
-        if (version !== exam.row.set_version)
-          throw examClosed(
-            "EXAM_OPEN",
-            "실전 중인 회차의 그림은 지금 문제의 것만 볼 수 있습니다.",
-          );
-        const stored = await setAt(setId, exam.row.set_version);
+      const running = (await liveExams(me.studentId)).filter((exam) =>
+        examSets(exam).some((at) => at.setId === setId),
+      );
+      if (running.length) {
+        // 실전 중인 세트 — 그 실전의 판에서, 지금 걸음의 물음들(묶음은 둘) 그림만
         const itemIds = new Set(
-          (exam.state.steps[exam.state.current]?.items ?? []).map(
-            (i) => exam.state.items[i]!.itemId,
+          running.flatMap((exam) =>
+            exam.state.steps[exam.state.current]!.items.flatMap((i) => {
+              const at = examItemSet(exam, i);
+              return at.setId === setId && at.version === version
+                ? [exam.state.items[i]!.itemId]
+                : [];
+            }),
           ),
         );
-        if (!stored.media.images[key]) throw practiceNotFound();
-        if (
-          !stored.set.items.some(
+        const onStep = (
+          items: readonly Parameters<typeof practiceItemImageKeys>[0][],
+        ) =>
+          items.some(
             (item) =>
               itemIds.has(item.itemId) &&
               practiceItemImageKeys(item).includes(key),
-          )
-        )
-          throw examClosed(
+          );
+        const closed = () =>
+          examClosed(
             "EXAM_OPEN",
             "실전 중인 회차의 그림은 지금 문제의 것만 볼 수 있습니다.",
           );
-        return imageResponse(stored, key, request);
+        const stored = await setAt(setId, version);
+        if (stored) {
+          if (itemIds.size && !stored.media.images[key])
+            throw practiceNotFound();
+          if (!onStep(stored.set.items)) throw closed();
+          return imageResponse(stored, key, request);
+        }
+        const own = await sealedOwn(me.studentId, setId);
+        if (!own) throw practiceNotFound();
+        if (!onStep(own.set.items)) throw closed();
+        return pngResponse(await ownImageOf(own, key), request);
       }
       const current = await deps.current(setId);
       if (current && isStoredBank(current))
@@ -714,15 +843,11 @@ export type PracticeMedia<Actor = string> = ReturnType<
  */
 export async function clipResponse(
   fetchRange: (range: string) => Promise<Response>,
-  clip: {
-    start: number;
-    endExclusive: number;
-    totalBytes: number;
-    etag: string;
-  },
+  clip: PracticeClip,
   request: Pick<PracticeMediaRequest, "method" | "range">,
 ): Promise<Response> {
-  const length = clip.endExclusive - clip.start;
+  const lead = clip.prefix?.byteLength ?? 0;
+  const length = lead + clip.endExclusive - clip.start;
   const decision =
     request.method === "GET" && request.range != null
       ? decideListeningRange(request.range, length)
@@ -737,9 +862,10 @@ export async function clipResponse(
     start: 0,
     endExclusive: request.method === "HEAD" ? 1 : length,
   };
+  // 붙인 머리만 묻더라도 위쪽에 1바이트를 묻는다 — 자산이 그대로인지 여기서 본다
   const absolute = {
-    start: clip.start + relative.start,
-    endExclusive: clip.start + relative.endExclusive,
+    start: clip.start + Math.max(relative.start - lead, 0),
+    endExclusive: clip.start + Math.max(relative.endExclusive - lead, 1),
   };
   const upstream = await fetchRange(
     `bytes=${absolute.start}-${absolute.endExclusive - 1}`,
@@ -756,7 +882,7 @@ export async function clipResponse(
     ...HEADERS,
     "Accept-Ranges": "bytes",
     "Content-Type": upstream.headers.get("Content-Type") ?? "audio/mpeg",
-    "Content-Disposition": 'inline; filename="practice-item.mp3"',
+    "Content-Disposition": `inline; filename="practice-item.${lead ? "wav" : "mp3"}"`,
     ETag: clip.etag,
   });
   if (request.method === "HEAD") {
@@ -770,8 +896,19 @@ export async function clipResponse(
       "Content-Range",
       `bytes ${partial.start}-${partial.endExclusive - 1}/${length}`,
     );
-  return new Response(upstream.body, {
-    status: partial ? 206 : 200,
-    headers,
-  });
+  const init = { status: partial ? 206 : 200, headers };
+  const prefix = clip.prefix?.slice(relative.start, relative.endExclusive);
+  if (!prefix?.byteLength) return new Response(upstream.body, init);
+  if (relative.endExclusive <= lead || !upstream.body) {
+    await upstream.body?.cancel();
+    return new Response(new Uint8Array(prefix), init);
+  }
+  return new Response(
+    upstream.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        start: (controller) => controller.enqueue(new Uint8Array(prefix)),
+      }),
+    ),
+    init,
+  );
 }

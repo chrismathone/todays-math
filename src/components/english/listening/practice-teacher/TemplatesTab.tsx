@@ -13,8 +13,8 @@ import {
 import {
   PRACTICE_DEFAULT_STEPS,
   practiceStepIssues,
-  practiceStepsLine,
   type PracticeFlowSteps,
+  type PracticeHomeworkMode,
 } from "@/contracts/listeningPracticeSteps.contract";
 import {
   DayPicks,
@@ -28,6 +28,7 @@ import { StepsEditor } from "./StepsEditor";
 import { Field, Icon, Stepper, useRequestIdFor } from "./parts";
 import {
   BUILTIN_CHOICES,
+  flowLine,
   previewSetFor,
   savedChoice,
   templateConditions,
@@ -44,6 +45,7 @@ interface Draft {
   /** 고치는 틀 — 새로 만드는 것이면 null */
   saved: PracticeTemplate | null;
   name: string;
+  mode: PracticeHomeworkMode;
   steps: PracticeFlowSteps;
   range: RangeValue;
   itemsPerDay: number;
@@ -62,6 +64,7 @@ function draftOf(
       : saved
         ? choice.name
         : `${choice.name} 사본`.slice(0, PRACTICE_TEMPLATE_NAME_MAX),
+    mode: choice?.mode ?? "steps",
     steps: choice?.steps ?? PRACTICE_DEFAULT_STEPS,
     range: settings ? rangeOf(settings) : { ...EMPTY_RANGE, scope: "none" },
     itemsPerDay: settings?.itemsPerDay ?? 5,
@@ -153,7 +156,7 @@ export function TemplatesTab({
           {choice.settings ? templateConditions(choice.settings) : choice.about}
         </span>
       </td>
-      <td>{practiceStepsLine(choice.steps)}</td>
+      <td>{flowLine(choice.mode, choice.steps, choice.settings?.passMark)}</td>
       <td className={s.r}>
         <span className={s.rowActions}>
           <button
@@ -287,6 +290,10 @@ function TemplateEditor({
     const body = {
       name,
       steps: draft.steps,
+      // 이 칸을 모르는 서버(배포가 엇갈린 사이)는 모르는 열쇠를 거절한다 — «실전처럼»이거나 거기서 돌아올 때만 싣는다
+      ...(draft.mode === "exam" || draft.saved?.mode === "exam"
+        ? { mode: draft.mode }
+        : {}),
       settings: {
         ...rangeSettings(draft.range),
         itemsPerDay: draft.itemsPerDay,
@@ -347,8 +354,10 @@ function TemplateEditor({
         </p>
       ) : null}
       <StepsEditor
+        mode={draft.mode}
         steps={draft.steps}
         passMark={draft.passMark}
+        onMode={(mode) => set({ mode })}
         onChange={(steps) => set({ steps })}
         onPassMark={(passMark) => set({ passMark })}
         source={source}

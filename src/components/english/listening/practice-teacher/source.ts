@@ -31,7 +31,11 @@ import type {
   PracticeTemplateUpdate,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHomework.contract";
-import type { PracticeFlowSteps } from "@/contracts/listeningPracticeSteps.contract";
+import type {
+  PracticeFlowSteps,
+  PracticeHomeworkMode,
+} from "@/contracts/listeningPracticeSteps.contract";
+import type { HomeworkExamSummary } from "@/lib/english/listening/practice/report";
 import type { ListeningClassOption } from "@/contracts/englishListeningHttp.contract";
 import {
   englishItemPaths,
@@ -59,6 +63,8 @@ export interface HomeworkSummary {
   settings: HomeworkSettings;
   /** 낼 때 얼린 문제풀이 단계 — null 이면 단계 구성이 생기기 전의 과제(지금 학생 화면의 흐름) */
   steps: PracticeFlowSteps | null;
+  /** 푸는 방식 — `exam` 이면 하루 몫을 «실전처럼» 이어 듣고 끝에 채점한다 */
+  mode: PracticeHomeworkMode;
   /** 직접 고른 문항 수 — null 이면 범위로 고른 과제 */
   picked: number | null;
   sequenceLength: number;
@@ -101,9 +107,12 @@ export type CheckRow = HomeworkNumbers & {
   name: string;
   marks: Record<string, DayMark | null>;
   late: Record<string, boolean>;
+  /** «실전처럼» 낸 과제만 — 날마다의 판(진행 중 포함)과 끝낸 판의 점수 셈 */
+  exam?: HomeworkExamSummary;
 };
 export interface CheckSheet {
   homeworkId: string;
+  mode: PracticeHomeworkMode;
   dictationScope: HomeworkSettings["dictationScope"];
   passMark: number;
   month: string;
@@ -118,6 +127,8 @@ export interface CheckSheet {
     passRate: number | null;
     firstTryRate: number | null;
     averageScore: number | null;
+    /** «실전처럼» 낸 과제만 — 학생마다의 평균 점수의 평균 */
+    examAverage?: number | null;
   };
 }
 
@@ -209,6 +220,9 @@ export interface StudentReport {
     | "passMark"
   > & {
     homeworkId: string;
+    mode: PracticeHomeworkMode;
+    /** «실전처럼» 낸 과제만 — 이 기간의 날마다의 판과 점수 셈(검사표와 같은 값) */
+    exam?: HomeworkExamSummary;
     /** 다시 듣기 칸이 있는 과제인가 — 단계 구성이 없는 과제는 null(모른다) */
     relisten: boolean | null;
     setIds: string[];

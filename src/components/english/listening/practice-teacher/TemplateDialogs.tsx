@@ -9,12 +9,13 @@ import {
 } from "@/contracts/listeningPracticeHttp.contract";
 import {
   practiceStepIssues,
-  practiceStepsLine,
   type PracticeFlowSteps,
+  type PracticeHomeworkMode,
 } from "@/contracts/listeningPracticeSteps.contract";
 import { StepsEditor } from "./StepsEditor";
 import {
   BUILTIN_CHOICES,
+  flowLine,
   savedChoice,
   templateConditions,
   type TemplateChoice,
@@ -52,7 +53,7 @@ export function TemplatePicker({
       onClick={() => setPicked(t.id)}
     >
       {t.name}
-      <span>{practiceStepsLine(t.steps)}</span>
+      <span>{flowLine(t.mode, t.steps, t.settings?.passMark)}</span>
       {t.settings ? <span>{templateConditions(t.settings)}</span> : null}
     </button>
   );
@@ -87,6 +88,7 @@ export function TemplatePicker({
 }
 
 export function StepsDialog({
+  mode,
   steps,
   passMark,
   source,
@@ -96,17 +98,23 @@ export function StepsDialog({
   onApply,
   onCancel,
 }: {
+  mode: PracticeHomeworkMode;
   steps: PracticeFlowSteps;
   passMark: number;
   source: TeacherPracticeSource;
   sets: readonly PreviewSetSummary[];
   previewSetId: string | null;
   returnFocus: RefObject<HTMLButtonElement | null>;
-  onApply: (steps: PracticeFlowSteps, passMark: number) => void;
+  onApply: (
+    steps: PracticeFlowSteps,
+    passMark: number,
+    mode: PracticeHomeworkMode,
+  ) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(steps);
   const [mark, setMark] = useState(passMark);
+  const [way, setWay] = useState(mode);
   return (
     <PickerDialog
       title="이번 과제의 단계"
@@ -114,7 +122,7 @@ export function StepsDialog({
       cancelLabel="취소"
       doneLabel="적용"
       doneDisabled={practiceStepIssues(draft.blocks).length > 0}
-      onClose={() => onApply(draft, mark)}
+      onClose={() => onApply(draft, mark, way)}
       onCancel={onCancel}
       returnFocus={returnFocus}
       footer={
@@ -125,8 +133,10 @@ export function StepsDialog({
     >
       <div className={`${s.root} ${s.dialogPad}`}>
         <StepsEditor
+          mode={way}
           steps={draft}
           passMark={mark}
+          onMode={setWay}
           onChange={setDraft}
           onPassMark={setMark}
           source={source}

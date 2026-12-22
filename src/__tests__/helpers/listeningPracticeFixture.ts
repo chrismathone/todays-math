@@ -106,11 +106,7 @@ export async function practicePglite(
     classes: readonly string[];
     students: readonly string[];
   },
-  options: {
-    setTables?: boolean;
-    /** 과제 틀 · 단계 구성의 마이그레이션(2026-12-22)까지 — 끄면 그 표 · 칸이 아직 없는 서버 */
-    templates?: boolean;
-  } = {},
+  options: { setTables?: boolean } = {},
 ) {
   const pg = new PGlite();
   const values = (ids: readonly string[]) =>
@@ -135,8 +131,7 @@ export async function practicePglite(
   await pg.exec(
     readFileSync("prisma/drafts/listening-practice-tables.sql", "utf8"),
   );
-  if (options.templates)
-    await pg.exec(readFileSync(PRACTICE_TEMPLATE_MIGRATION, "utf8"));
+  await pg.exec(readFileSync(PRACTICE_TEMPLATE_MIGRATION, "utf8"));
   let hook: QueryHook | null = null;
   const wrap = (sql: PracticeSql): PracticeSql => ({
     query: <T extends object>(text: string, params?: readonly unknown[]) =>

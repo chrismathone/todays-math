@@ -257,7 +257,7 @@ describe("듣기평가 연습 API", () => {
     ).toBe(404);
   });
 
-  it("판 시작 — 혼자 연습은 받아쓰기 형이 있어야 · 숙제 날짜 · 실전 잇기는 숙제와 같이 못 쓴다", async () => {
+  it("판 시작 — 혼자 연습은 받아쓰기 형이 있어야 · 숙제 날짜는 숙제와 같이 · 실전 잇기는 «실전처럼» 낸 과제의 판도", async () => {
     const d = deps();
     const start = (body: unknown) =>
       handlePracticeHttp(req("POST", `${BASE}/x`, body), ["runs"], student, d);
@@ -275,21 +275,12 @@ describe("듣기평가 연습 API", () => {
         })
       ).status,
     ).toBe(400);
-    expect(
-      (
-        await start({
-          setId: ID,
-          itemId: ID,
-          homeworkId: ID,
-          fromExamId: ID,
-        })
-      ).status,
-    ).toBe(400);
     expect(d.service.startRun).not.toHaveBeenCalled();
     for (const body of [
       { setId: ID, itemId: ID, homeworkId: ID },
       { setId: ID, itemId: ID, homeworkId: ID, homeworkDate: "2026-12-01" },
       { setId: ID, itemId: ID, dictationForm: "advanced", fromExamId: ID },
+      { setId: ID, itemId: ID, homeworkId: ID, fromExamId: ID },
     ])
       expect((await start(body)).status, JSON.stringify(body)).toBe(201);
   });

@@ -14,10 +14,7 @@ import type {
 } from "@/contracts/listeningPractice.contract";
 import type { EnglishItemRef } from "@/contracts/englishItem.contract";
 import type { PracticeTemplate } from "@/contracts/listeningPracticeHttp.contract";
-import {
-  practiceStepsLine,
-  settingsForSteps,
-} from "@/contracts/listeningPracticeSteps.contract";
+import { settingsForSteps } from "@/contracts/listeningPracticeSteps.contract";
 import {
   addDays,
   isoWeekday,
@@ -61,6 +58,7 @@ import {
 } from "./TemplateDialogs";
 import {
   DEFAULT_CHOICE,
+  flowLine,
   previewSetFor,
   savedChoice,
   type TemplateChoice,
@@ -158,6 +156,7 @@ export function HomeworkForm({
   const [choice, setChoice] = useState<TemplateChoice>(
     template ?? DEFAULT_CHOICE,
   );
+  const [mode, setMode] = useState(choice.mode);
   const [steps, setSteps] = useState(choice.steps);
   const [passMark, setPassMark] = useState(choice.settings?.passMark ?? 70);
   const [range, setRange] = useState<RangeValue>(() =>
@@ -213,6 +212,7 @@ export function HomeworkForm({
   const ranged = items ? settingsForPicked(base, firstSet) : base;
   const settings = templates ? settingsForSteps(ranged, steps) : ranged;
   const edited =
+    mode !== choice.mode ||
     canonical(steps) !== canonical(choice.steps) ||
     (choice.settings !== null && passMark !== choice.settings.passMark);
   const validPeriod = startDate >= today && endDate >= startDate;
@@ -227,7 +227,7 @@ export function HomeworkForm({
   // 문장마다 시각이 없는 문항 — 서버가 판을 열 때 그 문항의 단계만 바꾼다(`wholeListen.ts`)
   const untimed = items ? picks!.rows.filter(({ timed }) => !timed).length : 0;
   const dictated = templates
-    ? steps.blocks.some(({ kind }) => kind === "dictation")
+    ? mode !== "exam" && steps.blocks.some(({ kind }) => kind === "dictation")
     : dictation !== "none";
   const groups = targetGroups(target, classes);
   const count = targetCount(target, classes);
@@ -260,6 +260,8 @@ export function HomeworkForm({
       studentIds: target.studentIds,
       settings,
       ...(templates ? { steps } : {}),
+      // 안 실으면 한 문항씩 — 이 칸을 모르는 서버(배포가 엇갈린 사이)는 모르는 열쇠를 거절한다
+      ...(mode === "exam" ? { mode } : {}),
       ...(items ? { pickedItems: items } : {}),
     };
     const body = JSON.stringify(payload);
@@ -332,6 +334,7 @@ export function HomeworkForm({
       if (
         canonical(h.settings) !== want ||
         canonical(h.steps ?? null) !== canonical(payload.steps ?? null) ||
+        (h.mode ?? "steps") !== (payload.mode ?? "steps") ||
         (h.picked ?? null) !== (payload.pickedItems?.length ?? null)
       )
         continue;
@@ -365,6 +368,7 @@ export function HomeworkForm({
 
   function applyTemplate(picked: TemplateChoice) {
     setChoice(picked);
+    setMode(picked.mode);
     setSteps(picked.steps);
     setSaved("");
     if (picked.settings) {
@@ -380,6 +384,7 @@ export function HomeworkForm({
     const body = {
       name,
       steps,
+      ...(mode === "exam" ? { mode } : {}),
       settings: {
         ...chosen,
         // 담은 문항은 틀에 담지 않는다 — 범위를 비운 틀이 된다
@@ -451,7 +456,7 @@ export function HomeworkForm({
                   틀 고르기
                 </button>
               </div>
-              <p className={s.stepsLine}>{practiceStepsLine(steps)}</p>
+              <p className={s.stepsLine}>{flowLine(mode, steps, passMark)}</p>
               <span className={s.row}>
                 <button
                   ref={stepsRef}
@@ -676,7 +681,7 @@ export function HomeworkForm({
               </li>
               <li>
                 {templates ? (
-                  practiceStepsLine(steps)
+                  flowLine(mode, steps, passMark)
                 ) : dictation === "none" ? (
                   "받아쓰기 없음 · 한 번에 맞힘만 셉니다"
                 ) : (
@@ -779,13 +784,15 @@ export function HomeworkForm({
       ) : null}
       {dialog === "steps" ? (
         <StepsDialog
+          mode={mode}
           steps={steps}
           passMark={passMark}
           source={source}
           sets={sets}
           previewSetId={firstSet?.setId ?? previewSetFor(range, sets)}
           returnFocus={stepsRef}
-          onApply={(nextSteps, mark) => {
+          onApply={(nextSteps, mark, nextMode) => {
+            setMode(nextMode);
             setSteps(nextSteps);
             setPassMark(mark);
             setSaved("");

@@ -13,6 +13,7 @@ import {
   type ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
 import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
+import type { PracticeHomeworkMode } from "@/contracts/listeningPracticeSteps.contract";
 import type { ItemRecord } from "@/lib/english/listening/practice/flow";
 import {
   addDays,
@@ -472,6 +473,8 @@ export interface DemoHomework {
   classKey: DemoClassKey | null;
   /** 반 밖에서 따로 넣은 학생(이름) */
   extra?: readonly string[];
+  /** 푸는 방식 — 없으면 한 문항씩 */
+  mode?: PracticeHomeworkMode;
 }
 const base = {
   dictationForm: "basic" as const,
@@ -536,6 +539,16 @@ export const DEMO_HOMEWORKS: DemoHomework[] = [
     },
   },
 ];
+/** «실전처럼» 장면의 숙제 — 기본 셋에서 중2 반의 과제만 «실전처럼»으로 낸 것(받아쓰기 없음) */
+export const DEMO_EXAM_HOMEWORKS: DemoHomework[] = DEMO_HOMEWORKS.map((h) =>
+  h.classKey === "mid2"
+    ? {
+        ...h,
+        mode: "exam",
+        settings: { ...h.settings, dictationScope: "none" },
+      }
+    : h,
+);
 /** 큰 반 장면의 숙제 — 기본 셋 + 매일 숙제(30명) + 월 ~ 토 숙제(그중 여섯 명 · 합격선 80) */
 export const DEMO_BIG_HOMEWORKS: DemoHomework[] = [
   ...DEMO_HOMEWORKS,
@@ -817,13 +830,16 @@ export function demoRecords(
       const next = rng(`records:${homework.homeworkId}:${student.id}`);
       let novemberIndex = 0;
       for (const date of dates) {
-        const mark = plannedMark(
+        const planned = plannedMark(
           homework,
           student.name,
           date,
           date < "2026-12-01" ? novemberIndex : -1,
           next,
         );
+        // «실전처럼»은 하루 몫을 끝까지 쳐야 기록이 된다 — 일부만 한 날이 없다
+        const mark =
+          homework.mode === "exam" && planned === "p" ? "o" : planned;
         if (date >= "2026-11-01" && date < "2026-12-01") novemberIndex++;
         if (mark === "x" || mark === "t") continue;
         const plan = planForDate(homework.settings, sequence, date);

@@ -10,7 +10,10 @@ import {
   listeningPracticeHomeworkSettingsSchema,
   practiceUuidSchema,
 } from "./listeningPracticeHttp.contract";
-import { practiceFlowStepsSchema } from "./listeningPracticeSteps.contract";
+import {
+  practiceFlowStepsSchema,
+  practiceHomeworkModeSchema,
+} from "./listeningPracticeSteps.contract";
 
 export const practiceHomeworkCreateSchema = z
   .strictObject({
@@ -29,6 +32,11 @@ export const practiceHomeworkCreateSchema = z
      * 다시 듣기 칸을 이 구성에서 다시 뽑아 적는다(`settingsForSteps`).
      */
     steps: practiceFlowStepsSchema.optional(),
+    /**
+     * 푸는 방식(원장님 2026-12-22) — 안 주면 한 문항씩. 단계(`steps`)와 같은 까닭으로 `settings` 밖에 둔다. `exam` 이면 하루 몫을 시험처럼
+     * 이어 듣고 끝에 채점한다(단계는 끝난 뒤 «틀린 문항 연습하기»에 쓴다).
+     */
+    mode: practiceHomeworkModeSchema.optional(),
     /**
      * 직접 고른 문항(원장님 2026-12-22 «회차로는 전 듣기문항을 표현하기 어려울듯») — 배열의 차례가 푸는 차례다 · 담은 때의 세트 판까지
      * 얼린다. 주면 `settings` 의 범위(`start` · `kind` · `afterRounds`)는 쓰지 않는다 — 서버가 첫 문항의 회차로 다시 적는다

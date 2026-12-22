@@ -650,8 +650,14 @@ describe("화면에 적는 차례 · 옛 칸으로 옮기기", () => {
     expect(practiceRelistens(example())).toBe(true);
   });
 
-  it("코드에 든 기본 틀 셋은 계약을 지난다", () => {
-    expect(PRACTICE_BUILTIN_TEMPLATES).toHaveLength(3);
+  it("코드에 든 기본 틀은 계약을 지난다 · «실전처럼»은 맨 끝", () => {
+    expect(PRACTICE_BUILTIN_TEMPLATES).toHaveLength(4);
+    expect(PRACTICE_BUILTIN_TEMPLATES.map((t) => t.mode)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      "exam",
+    ]);
     for (const t of PRACTICE_BUILTIN_TEMPLATES) {
       expect(t.id).toMatch(/^builtin:/);
       expect(practiceFlowStepsSchema.parse(t.steps)).toEqual(t.steps);

@@ -13,14 +13,18 @@ import {
   type PracticeTemplate,
 } from "@/contracts/listeningPracticeHttp.contract";
 import {
+  PRACTICE_DEFAULT_STEPS,
   practiceRelistens,
   settingsForSteps,
   type PracticeFlowSteps,
+  type PracticeHomeworkMode,
 } from "@/contracts/listeningPracticeSteps.contract";
 import {
   daysBetween,
+  homeworkDates,
   homeworkSequence,
   monthRange,
+  planForDate,
   settingsForPicked,
   type CatalogSetSummary,
   type PlannedItem,
@@ -28,6 +32,8 @@ import {
 import {
   checkSheet,
   homeworkDayRecord,
+  homeworkExamClassAverage,
+  homeworkExamSummary,
   homeworkSetIds,
   studentReport,
   type FirstAnswer,
@@ -44,6 +50,7 @@ import {
   DEMO_BIG_CLASSES,
   DEMO_BIG_HOMEWORKS,
   DEMO_CLASSES,
+  DEMO_EXAM_HOMEWORKS,
   DEMO_HOMEWORKS,
   DEMO_TODAY,
   demoCatalog,
@@ -73,6 +80,7 @@ import {
   type TeacherPracticeSource,
 } from "./source";
 
+export type DemoScene = "default" | "big" | "exam";
 export interface LocalSourceOptions {
   /** 저장소 밖 자료에서 읽은 세트 요약(없으면 지어낸 세트만) */
   real?: readonly DemoSet[];
@@ -88,8 +96,8 @@ export interface LocalSourceOptions {
   today?: string;
   /** 응답을 늦춘다(ms) — 시연에서 읽는 중 모습을 보려면 */
   delay?: number;
-  /** 장면 — `big` 은 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) */
-  scene?: "default" | "big";
+  /** 장면 — `big` 은 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) · `exam` 은 중2 과제가 «실전처럼» */
+  scene?: DemoScene;
   /** A4 머리의 지점 이름(서버 `branchName`) — 없으면 지어낸 학원 이름 · null 이면 지점 없는 계정 */
   branchName?: string | null;
   /** 저장해 둔 과제 틀 — 없으면 시연의 둘 · «closed» 는 표가 아직 없는 서버(503) */
@@ -102,6 +110,7 @@ const demoTemplates = (today: string): PracticeTemplate[] => [
     templateId: demoUuid("template:mid2"),
     revision: 1,
     name: "중2 평일 — 해석까지 두 번 듣기",
+    mode: "steps",
     settings: {
       start: { mode: "round", grade: "middle2", year: 2025, round: 1 },
       kind: "original",
@@ -156,6 +165,7 @@ const demoTemplates = (today: string): PracticeTemplate[] => [
     templateId: demoUuid("template:quick"),
     revision: 3,
     name: "시험 전날 빠르게",
+    mode: "steps",
     settings: {
       start: null,
       kind: "original",
@@ -174,7 +184,8 @@ const demoTemplates = (today: string): PracticeTemplate[] => [
   },
 ];
 
-interface StoredHomework extends DemoHomework {
+interface StoredHomework extends Omit<DemoHomework, "mode"> {
+  mode: PracticeHomeworkMode;
   students: { studentId: string; name: string; classId: string | null }[];
   sequence: PlannedItem[];
   steps: PracticeFlowSteps | null;
@@ -216,7 +227,11 @@ export function createLocalTeacherSource(
   );
   const big = options.scene === "big";
   const classes = big ? DEMO_BIG_CLASSES : DEMO_CLASSES;
-  const demoHomeworks = big ? DEMO_BIG_HOMEWORKS : DEMO_HOMEWORKS;
+  const demoHomeworks = big
+    ? DEMO_BIG_HOMEWORKS
+    : options.scene === "exam"
+      ? DEMO_EXAM_HOMEWORKS
+      : DEMO_HOMEWORKS;
   const { records, exams } = demoRecords(catalog, demoHomeworks);
   const studentName = new Map(
     classes.flatMap((c) => c.students.map((s) => [s.id, s.name] as const)),
@@ -254,9 +269,10 @@ export function createLocalTeacherSource(
     h.cancelledAt ? kstDay(h.cancelledAt) : null;
   const homeworks: StoredHomework[] = demoHomeworks.map((h) => ({
     ...h,
+    mode: h.mode ?? "steps",
     students: homeworkStudents(h),
     sequence: homeworkSequence(h.settings, summaries),
-    steps: null,
+    steps: h.mode === "exam" ? PRACTICE_DEFAULT_STEPS : null,
     picked: null,
   }));
   const templates: PracticeTemplate[] =
@@ -308,11 +324,59 @@ export function createLocalTeacherSource(
     if (!hw) throw notFound();
     return hw;
   };
+  /**
+   * «실전처럼» 낸 과제의 그날 판 — 지어낸 기록의 처음 답으로 점수를 짓는다(서버는 판에 적힌 답). 오늘 아직인 학생 가운데 박지후는
+   * 푸는 중이다.
+   */
+  const examDay = (h: StoredHomework, studentId: string, date: string) => {
+    if (h.mode !== "exam") return null;
+    const mine = records.filter(
+      (r) =>
+        r.homeworkId === h.homeworkId &&
+        r.studentId === studentId &&
+        r.date === date,
+    );
+    const total = planForDate(h.settings, h.sequence, date).length;
+    if (!mine.length)
+      return date === today && studentName.get(studentId) === "박지후"
+        ? {
+            date,
+            finished: false,
+            score: null,
+            correct: null,
+            total,
+            passed: null,
+          }
+        : null;
+    const correct = mine.filter((r) => r.firstChoice === r.answer).length;
+    const score = Math.round((100 * correct) / total);
+    return {
+      date,
+      finished: true,
+      score,
+      correct,
+      total,
+      passed: score >= h.settings.passMark,
+    };
+  };
+  const examSummary = (
+    h: StoredHomework,
+    studentId: string,
+    from: string,
+    to: string,
+  ) =>
+    homeworkExamSummary(
+      homeworkDates(h.settings, h.sequence, from, to).flatMap(
+        (date) => examDay(h, studentId, date) ?? [],
+      ),
+      (date) => date < today,
+    );
   const summary = (h: StoredHomework): HomeworkSummary => ({
     homeworkId: h.homeworkId,
     revision: h.revision,
     settings: h.settings,
     steps: h.steps,
+    mode: h.mode,
     picked: h.picked,
     sequenceLength: h.sequence.length,
     setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
@@ -436,6 +500,10 @@ export function createLocalTeacherSource(
         afterRounds: h.settings.afterRounds,
         dictationScope: h.settings.dictationScope,
         passMark: h.settings.passMark,
+        mode: h.mode,
+        ...(h.mode === "exam"
+          ? { exam: examSummary(h, studentId, query.from, query.to) }
+          : {}),
         relisten: practiceRelistens(h.steps),
         setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
         cancelledAt: h.cancelledAt,
@@ -581,6 +649,7 @@ export function createLocalTeacherSource(
         })),
         sequence,
         steps,
+        mode: parsed.data.mode ?? "steps",
         picked: pickedItems?.length ?? null,
       });
       const result: HomeworkCreated = {
@@ -624,6 +693,7 @@ export function createLocalTeacherSource(
         templateId: demoUuid(`template:new:${requestId}`),
         revision: 1,
         ...body,
+        mode: body.mode ?? "steps",
         updatedAt: new Date().toISOString(),
         mine: true,
       };
@@ -640,6 +710,7 @@ export function createLocalTeacherSource(
       templates[at] = {
         ...templates[at]!,
         ...body,
+        mode: body.mode ?? templates[at]!.mode,
         revision: revision + 1,
         updatedAt: new Date().toISOString(),
       };
@@ -669,15 +740,28 @@ export function createLocalTeacherSource(
         cancelledDate: cancelledDateOf(h),
         firstTry: firstTryOf,
       });
+      const rows = sheet.rows.map((r) => ({
+        ...r,
+        name: studentName.get(r.studentId) ?? "",
+        ...(h.mode === "exam"
+          ? { exam: examSummary(h, r.studentId, from, to) }
+          : {}),
+      }));
       const result: CheckSheet = {
         homeworkId,
+        mode: h.mode,
         dictationScope: h.settings.dictationScope,
         passMark: h.settings.passMark,
         ...sheet,
-        rows: sheet.rows.map((r) => ({
-          ...r,
-          name: studentName.get(r.studentId) ?? "",
-        })),
+        rows,
+        ...(h.mode === "exam"
+          ? {
+              totals: {
+                ...sheet.totals,
+                examAverage: homeworkExamClassAverage(rows),
+              },
+            }
+          : {}),
       };
       return wait(result, signal);
     },
@@ -729,6 +813,7 @@ export function createLocalTeacherSource(
         studentId,
         ...day,
         ...(Object.keys(titles).length ? { titles } : {}),
+        ...(h.mode === "exam" ? { exam: examDay(h, studentId, date) } : {}),
       };
       return wait(result, signal);
     },

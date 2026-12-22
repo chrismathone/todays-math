@@ -369,6 +369,8 @@ export const homeworkLive = (
 ) => !h.cancelledAt && h.settings.endDate >= today;
 
 export const percentText = (v: number | null) => (v === null ? "—" : `${v}%`);
+export const scoreText = (v: number | null | undefined) =>
+  v == null ? "—" : `${v}점`;
 
 /** 시험 종류의 기본값 — 서버의 종류 기본값 표 그대로(지금 숙제는 모두 전국 영어듣기능력평가 = «누를 때만») */
 export const DEFAULT_RELISTEN: RelistenAdvance = defaultRelistenAdvance();

@@ -8,7 +8,10 @@ import { useState } from "react";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
 import { PracticeTeacher } from "@/components/english/listening/practice-teacher/PracticeTeacher";
-import { createLocalTeacherSource } from "@/components/english/listening/practice-teacher/localSource";
+import {
+  createLocalTeacherSource,
+  type DemoScene,
+} from "@/components/english/listening/practice-teacher/localSource";
 import type { DemoSet } from "@/components/english/listening/practice-teacher/demoData";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import workroom from "@/components/unified/Workroom.module.css";
@@ -50,8 +53,8 @@ export function PracticeTeacherDevClient({
 }: {
   real: DemoSet[];
   originNote: string;
-  /** `big` = 30명 매일 숙제 · 숙제 둘(인쇄 잘림 재기) */
-  scene?: "default" | "big";
+  /** `big` = 30명 매일 숙제 · 숙제 둘(인쇄 잘림 재기) · `exam` = 중2 과제가 «실전처럼» */
+  scene?: DemoScene;
   /** 오늘로 볼 학원 날짜(없으면 시연 기본) */
   today?: string;
   /** 세트 저장소의 운영 세트(원장 전용 preview 길)로 읽는다 — 개발 폴더가 없을 때 · 운영 */

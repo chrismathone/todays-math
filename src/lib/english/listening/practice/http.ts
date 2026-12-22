@@ -255,14 +255,15 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
   {
     method: "POST",
     path: "exams",
-    run: async (c) =>
-      ok(
-        await c.service.startExam(
-          c.session,
-          practiceExamStartSchema.parse(await body(c.request)).setId,
-        ),
+    run: async (c) => {
+      const input = practiceExamStartSchema.parse(await body(c.request));
+      return ok(
+        "homeworkId" in input
+          ? await c.service.startHomeworkExam(c.session, input)
+          : await c.service.startExam(c.session, input.setId),
         201,
-      ),
+      );
+    },
   },
   {
     method: "GET",

@@ -40,6 +40,7 @@ import type {
   PracticeExamView,
   PracticeSetSummary,
 } from "./types";
+import { practiceExamPassLine } from "@/contracts/listeningPracticeSteps.contract";
 import { clock as clockText, KIND_LONG, KINDS } from "./labels";
 import { AlertLine, Choices, SolveHeader, stemText } from "./parts";
 import { ResultTop, Tiles, TypeBars } from "./PracticeResult";
@@ -689,8 +690,8 @@ export function ExamRun({
                 <img
                   className={s.stemImage}
                   src={source.imageUrl(
-                    exam.setId,
-                    exam.setVersion,
+                    question.setId,
+                    question.setVersion,
                     question.stemImage.key,
                   )}
                   alt={question.stemImage.alt ?? `${question.number}번 그림`}
@@ -705,7 +706,7 @@ export function ExamRun({
                 value={choiceOf(question)}
                 onChange={(n) => choose(question, n)}
                 imageUrl={(key) =>
-                  source.imageUrl(exam.setId, exam.setVersion, key)
+                  source.imageUrl(question.setId, question.setVersion, key)
                 }
                 labelledBy={`${name}-${question.itemId}-stem`}
               />
@@ -796,7 +797,10 @@ export function ExamRun({
   );
 }
 
-/** 끝(final-8 의 16) — 밝은 판 · 맞힌 문항 · 걸린 시간 · 틀린 문항 · 유형별 · 틀린 문항 연습하기 */
+/**
+ * 끝(final-8 의 16) — 밝은 판 · 맞힌 문항 · 걸린 시간 · 틀린 문항 · 유형별 · 틀린 문항 연습하기. «실전처럼» 낸 과제의 판은 걸린 시간
+ * 자리에 점수와 합격선(다시 열어 본 결과에는 걸린 시간이 없다)이고, 이미 다시 해 본 문항은 연습에서 뺀다.
+ */
 export function ExamEnd({
   exam,
   title,
@@ -826,6 +830,9 @@ export function ExamEnd({
     [grade],
   );
   const total = grade?.total ?? exam.total;
+  const { homework } = exam;
+  const left = wrong.filter((w) => !w.practiced).length;
+  const practice = left > 0 ? onPractice : undefined;
   return (
     <main className={s.app} aria-label="실전처럼 끝">
       <ResultTop
@@ -836,15 +843,28 @@ export function ExamEnd({
       />
       <Tiles
         tiles={[
-          {
-            label: "걸린 시간",
-            value:
-              elapsedMs === null
-                ? "–"
-                : String(Math.max(1, Math.round(elapsedMs / 60_000))),
-            unit: "분",
-            sub: `${total}문항`,
-          },
+          homework
+            ? {
+                label: "점수",
+                value: grade ? String(grade.score) : "–",
+                unit: "점",
+                sub: grade
+                  ? practiceExamPassLine(
+                      grade.score >= homework.passMark,
+                      homework.passMark,
+                    )
+                  : "",
+                warn: !!grade && grade.score < homework.passMark,
+              }
+            : {
+                label: "걸린 시간",
+                value:
+                  elapsedMs === null
+                    ? "–"
+                    : String(Math.max(1, Math.round(elapsedMs / 60_000))),
+                unit: "분",
+                sub: `${total}문항`,
+              },
           {
             label: "틀린 문항",
             value: String(wrong.length),
@@ -856,19 +876,22 @@ export function ExamEnd({
         ]}
       />
       <TypeBars head="맞힘 / 문항" rows={rows} />
+      {wrong.length && !left ? (
+        <p className={s.muted}>틀린 문항을 모두 연습했습니다.</p>
+      ) : null}
       <div className={s.btns}>
-        {wrong.length && onPractice ? (
+        {practice ? (
           <button
             type="button"
             className={`${s.btn} ${s.pri} ${s.wide} ${s.big}`}
-            onClick={onPractice}
+            onClick={practice}
           >
-            틀린 {wrong.length}문항 연습하기
+            틀린 {left}문항 연습하기
           </button>
         ) : null}
         <button
           type="button"
-          className={`${s.btn} ${wrong.length && onPractice ? "" : s.pri} ${s.wide}`}
+          className={`${s.btn} ${practice ? "" : s.pri} ${s.wide}`}
           onClick={onList}
         >
           {listLabel}

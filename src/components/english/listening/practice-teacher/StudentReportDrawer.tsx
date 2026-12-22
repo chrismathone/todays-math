@@ -6,7 +6,6 @@
  * 실전 모드 · 가장 많이 다시 들은 문장(그 문장만 재생) · A4 에 넣을 한마디(학생 · 기간마다 서버에 한 글 — 칸을 떠나면 저장).
  * 창은 모달이다 — 초점은 창 안에서만 돌고, Esc 는 어디서든 닫고, 닫으면 연 단추(이름 · 띠의 이름)로 초점이 돌아간다(검토 F6).
  */
-import { kstDateOf } from "@/lib/kstDate";
 import { useEffect, useId, useRef, useState } from "react";
 import { PracticeRequestError } from "./source";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
@@ -25,7 +24,9 @@ import {
   ReportPaper,
   NO_DICTATION,
   NO_RELISTEN,
+  examNote,
   passMarks,
+  reportExams,
   reportMissing,
   reportNumbers,
   reportRounds,
@@ -363,10 +364,7 @@ export function StudentReportDrawer({
     : { relisten: false, dictation: false };
   // 막대는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
   const barDays = report ? report.days.filter((d) => d.counted) : [];
-  const exams = report
-    ? [...report.exams].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
-    : [];
-  const kstDay = (iso: string) => kstDateOf(new Date(iso));
+  const exams = report ? reportExams(report) : [];
 
   return (
     <>
@@ -638,14 +636,15 @@ export function StudentReportDrawer({
                 </div>
                 <div>
                   <p className={s.secH}>
-                    실전 모드 <small>20문항 한 번에 · 100점</small>
+                    실전 모드{" "}
+                    <small>{examNote(report, "20문항 한 번에 · 100점")}</small>
                   </p>
                   {exams.length ? (
                     <>
                       <div className={s.band}>
                         {exams.map((e, i) => (
                           <span
-                            key={e.examId}
+                            key={e.key}
                             data-last={i === exams.length - 1 ? "" : undefined}
                             style={{ left: `${e.score}%` }}
                           />
@@ -658,12 +657,9 @@ export function StudentReportDrawer({
                       </div>
                       <div className={s.bandl}>
                         {exams.map((e, i) => (
-                          <span key={e.examId}>
-                            {i === exams.length - 1 ? "●" : "○"}{" "}
-                            {md(kstDay(e.finishedAt))} <b>{e.score}점</b> ·{" "}
-                            {e.year} {e.round}회{" "}
-                            {e.kind ? KIND_LONG[e.kind] : ""}
-                            {e.timeUp ? " · 시간 끝" : ""}
+                          <span key={e.key}>
+                            {i === exams.length - 1 ? "●" : "○"} {md(e.date)}{" "}
+                            <b>{e.score}점</b> · {e.title}
                           </span>
                         ))}
                       </div>

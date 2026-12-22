@@ -44,6 +44,11 @@ export interface PracticeSource {
     event: PracticeRunEvent,
   ): Promise<PracticeRunView>;
   startExam(setId: string): Promise<PracticeExamView>;
+  /** «실전처럼» 낸 과제의 하루 몫 — 하던 판이나 끝난 판이 있으면 그 판이 온다 */
+  startHomeworkExam(input: {
+    homeworkId: string;
+    homeworkDate: string;
+  }): Promise<PracticeExamView>;
   getExam(examId: string): Promise<PracticeExamView>;
   examEvent(
     examId: string,
@@ -86,9 +91,10 @@ export class PracticeSourceError extends Error {
 
 /** 까닭마다 사무적인 한 줄(D-08). 모르는 까닭은 서버의 문장을 그대로. */
 const LINES: Record<string, string> = {
-  EXAM_OPEN: "실전 중인 회차입니다. 실전이 끝난 뒤에 연습할 수 있습니다.",
+  EXAM_OPEN: "실전 중인 문항입니다. 실전이 끝난 뒤에 연습할 수 있습니다.",
   HOMEWORK_FIRST:
-    "과제로 받은 문항이 있는 회차입니다. 과제에서 먼저 풀어 주세요.",
+    "같은 문항이 든 다른 과제가 남아 있습니다. 그 과제에서 먼저 풀어 주세요.",
+  EXAM_RUNNING: "하던 실전이 있습니다. 그 실전이 끝난 뒤에 시작할 수 있습니다.",
   LATE_CLOSED: "기한이 지난 과제입니다. 과제는 그날부터 7일까지 받습니다.",
   // 학생은 배정된 숙제만(원장님 2026-12-22) — 숙제 밖의 판 · 실전 시작은 서버가 403
   HOMEWORK_ONLY: "선생님이 배정한 과제만 할 수 있습니다.",

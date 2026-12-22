@@ -72,21 +72,16 @@ export const practiceCaller =
   };
 
 export async function practiceServer(
-  /** 과제 틀 · 단계 · 담은 문항의 마이그레이션까지 까나 */
-  templates: boolean,
   /** 새 id 의 첫 번호 */
   base: number,
   sets: readonly ListeningPracticeSet[] = [SET],
 ) {
-  const { pg, db } = await practicePglite(
-    {
-      users: [T1, T2, T3, A1],
-      branches: [B1, B2],
-      classes: [C1],
-      students: [S1, S2],
-    },
-    { templates },
-  );
+  const { pg, db } = await practicePglite({
+    users: [T1, T2, T3, A1],
+    branches: [B1, B2],
+    classes: [C1],
+    students: [S1, S2],
+  });
   let clock = Date.parse("2026-12-14T01:00:00.000Z"); // 학원 날짜 2026-12-14(월)
   let ids = base;
   const access: PracticeAccess = {

@@ -2,11 +2,15 @@
  * 듣기평가 연습 — 학생 숙제의 몫 · 글(연습 화면과 영어듣기 첫 화면이 같이 쓴다 · 원장님 2026-12-22 «배정된 숙제만»).
  * 서버 `GET today` 가 준 오늘 몫과 받는 기한(7일) 안의 늦은 몫을 한 줄씩으로 편다.
  */
-import { practiceStepsLine } from "@/contracts/listeningPracticeSteps.contract";
+import {
+  practiceExamPassLine,
+  practiceStepsLine,
+} from "@/contracts/listeningPracticeSteps.contract";
 import { KIND_LONG, roundTitle } from "./labels";
 import type {
   PracticeDictationForm,
   PracticeToday,
+  PracticeTodayExam,
   PracticeTodayHomework,
   PracticeTodayItem,
 } from "./types";
@@ -18,6 +22,8 @@ export interface HomeworkPortion {
   date: string;
   late: boolean;
   items: PracticeTodayItem[];
+  /** «실전처럼» 낸 과제만 — 그날의 판(아직 시작하지 않았으면 null) */
+  exam?: PracticeTodayExam | null;
 }
 
 export function homeworkPortions(
@@ -33,6 +39,7 @@ export function homeworkPortions(
         date: today.date,
         late: false,
         items: homework.items,
+        exam: homework.exam,
       });
     for (const late of homework.late)
       if (late.items.some((i) => i.status !== "done"))
@@ -42,6 +49,7 @@ export function homeworkPortions(
           date: late.date,
           late: true,
           items: late.items,
+          exam: late.exam,
         });
   }
   return out;
@@ -80,6 +88,31 @@ export const monthDay = (date: string) => {
   const [, m, d] = date.split("-").map(Number);
   return `${m}월 ${d}일`;
 };
+
+/** 푸는 방식 — «실전처럼» 낸 과제인가 */
+export const isExamPortion = (portion: HomeworkPortion) =>
+  portion.homework.mode === "exam";
+
+/** «실전처럼» 푸는 하루 몫의 이름 — «오늘 과제 · 2026 봄 · 실제 기출» · 자료가 여럿이면 «… 외 2» */
+export function examPortionTitle(portion: HomeworkPortion): string {
+  const names = [...new Set(portion.items.map(homeworkTitle).filter(Boolean))];
+  return [
+    portion.late ? `${monthDay(portion.date)} 과제` : "오늘 과제",
+    names.length > 1 ? `${names[0]} 외 ${names.length - 1}` : names[0],
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** 과제 카드의 아랫줄 — «실전처럼» 낸 과제는 방식과 점수, 그 밖에는 문제풀이 차례 */
+export function portionLine(portion: HomeworkPortion): string {
+  const { exam, homework, items } = portion;
+  if (!isExamPortion(portion))
+    return `${policyLine(homework.policy)}${portionLeft(portion).length ? "" : " · 끝냈습니다"}`;
+  if (exam?.finished)
+    return `실전처럼 · ${exam.score}점 · ${practiceExamPassLine(exam.passed === true, homework.policy.passMark)}`;
+  return `실전처럼 · ${items.length}문항을 이어 듣고 끝에 채점합니다`;
+}
 
 /** 몫이 있고 다 끝냈다 — 화면은 «오늘 숙제를 마쳤습니다.» 한 줄 */
 export const portionsDone = (portions: readonly HomeworkPortion[]) =>

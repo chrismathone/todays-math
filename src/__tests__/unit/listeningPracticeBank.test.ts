@@ -102,7 +102,7 @@ beforeAll(async () => {
       classes: [CLASS],
       students: [S1, S2, S3],
     },
-    { setTables: true, templates: true },
+    { setTables: true },
   );
   for (const name of ["scene-001", "scene-002"]) await writePicture(root, name);
   for (const set of ["set-001", "set-002"])

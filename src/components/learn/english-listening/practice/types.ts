@@ -12,9 +12,11 @@ import type {
   ListeningPracticeImageRef,
   ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import type { PracticeHomeworkExamDay } from "@/contracts/listeningPracticeHttp.contract";
 import type {
   PracticeBlock,
   PracticeFlowSteps,
+  PracticeHomeworkMode,
 } from "@/contracts/listeningPracticeSteps.contract";
 
 export type PracticeDictationForm = "basic" | "advanced";
@@ -158,6 +160,9 @@ export interface PracticeTally {
 /** 실전 걸음의 물음 하나 — 걸음은 문항 하나 또는 한 담화를 같이 쓰는 묶음(고2 · 고3 19 · 20번 · 원장님 2026-12-11) */
 export interface PracticeExamQuestion extends PracticeQuestion {
   itemId: string;
+  /** 문항이 든 세트와 그 판 — 그림 주소에 싣는다(과제의 판은 문항마다 다르다) */
+  setId: string;
+  setVersion: number;
   choice: number | null;
 }
 
@@ -179,8 +184,10 @@ export interface PracticeExamView {
   serverNow: string;
   revision: number;
   setId: string;
-  /** 이 실전이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 · 서버가 늘 싣는다) */
+  /** 이 실전이 연 세트의 판(세트 저장소 2차 · 서버가 늘 싣는다) — 그림 주소는 문항의 것(`step.items`)을 쓴다 */
   setVersion: number;
+  /** «실전처럼» 낸 과제의 하루 판이면 그 과제 — 혼자 하는 실전에는 칸이 없다 */
+  homework?: { homeworkId: string; date: string; passMark: number };
   startedAt: string;
   finished: boolean;
   /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) */
@@ -207,7 +214,16 @@ export interface PracticeExamView {
     }[];
     answers: Record<string, number>;
   } | null;
-  wrong: { itemId: string; number: number; type: string }[] | null;
+  wrong: PracticeWrongItem[] | null;
+}
+
+export interface PracticeWrongItem {
+  itemId: string;
+  setId: string;
+  number: number;
+  type: string;
+  /** 이 과제에서 다시 해 봤다 — 과제의 판만 */
+  practiced?: true;
 }
 
 /** 회차 목록의 한 줄 — `GET sets` 의 꼴에 화면이 아는 기록을 얹을 수 있다(서버는 아직 기록을 안 준다). */
@@ -297,8 +313,17 @@ export interface PracticeTodayItem {
   status: "todo" | "doing" | "done";
 }
 
+/** «실전처럼» 낸 과제의 그날 판 — 점수 칸은 끝난 뒤에만 */
+export interface PracticeTodayExam extends PracticeHomeworkExamDay {
+  examId: string;
+}
+
 export interface PracticeTodayHomework {
   homeworkId: string;
+  /** 푸는 방식 — 없으면 한 문항씩 */
+  mode?: PracticeHomeworkMode;
+  /** «실전처럼» 낸 과제만 — 오늘의 판(아직 시작하지 않았으면 null) */
+  exam?: PracticeTodayExam | null;
   policy: {
     dictationScope: "none" | "all" | "wrongOnly";
     dictationForm: PracticeDictationForm;
@@ -308,7 +333,11 @@ export interface PracticeTodayHomework {
     steps?: PracticeFlowSteps;
   };
   items: PracticeTodayItem[];
-  late: { date: string; items: PracticeTodayItem[] }[];
+  late: {
+    date: string;
+    items: PracticeTodayItem[];
+    exam?: PracticeTodayExam | null;
+  }[];
 }
 
 export interface PracticeToday {
@@ -342,6 +371,7 @@ export interface PracticeRunStart {
   homeworkId?: string;
   homeworkDate?: string;
   dictationForm?: PracticeDictationForm;
+  /** «틀린 문항 연습하기» — 이어받을 실전. 과제의 판이면 그 과제 · 그날(`homeworkId` · `homeworkDate`)과 같이 보낸다 */
   fromExamId?: string;
   /**
    * 수정안 판으로 연다 — 메모리 원천(시연 · 교사의 «학생 화면»)만 읽는다. 운영 원천은 보내지 않는다 — 학생 판은 서버가
