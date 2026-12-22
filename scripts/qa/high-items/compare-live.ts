@@ -3,14 +3,14 @@
  *   npx tsx --conditions=react-server --env-file=<env> scripts/qa/high-items/compare-live.ts <결과.json>
  *
  * 같은 과목(공통수학1)의 모든 행을 승인 · 잠금 · 검수 상태와 관계없이 읽는다. 회복한 행도 들어 있다.
- * 다른 학년과는 발문이 글자까지 같은 행만 찾는다. 결과에는 운영 문항의 번호만 적고 본문은 적지 않는다.
+ * 중2 · 중3과 다른 고등 과목에서는 같은 발문만 찾는다. 결과에는 운영 문항의 번호만 적고 본문은 적지 않는다.
  */
 import { writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { highLesson } from "@/lib/examStudy/families/reasoning/high/curriculum";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
-import { skeleton, stemOf, textKey, wording } from "./shape";
+import { renamed, skeleton, textKey, wording } from "./shape";
 
 type Live = {
   id: string;
@@ -59,12 +59,20 @@ async function main() {
             (p.review_status = 'approved' AND p.direct_use_allowed) AS open
           FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
           WHERE u.grade = '공통수학1'`;
-        const stems = [...new Set(items.map((i) => stemOf(i.content).trim()))];
-        const elsewhere = await tx.$queryRaw<{ id: string; grade: string }[]>`
-          SELECT p.id::text AS id, u.grade FROM public.problem p
-          JOIN public.unit u ON u.id = p.unit_id
-          WHERE u.grade <> '공통수학1'
-            AND btrim(split_part(p.content, E'\n①', 1), E' \n') = ANY(${stems}::text[])`;
+        // 곱셈 공식과 인수분해는 중3에서도 나온다. 중3과 다른 고등 과목의 발문도 같은 열쇠로 견준다.
+        const others = await tx.$queryRaw<Live[]>`
+          SELECT p.id::text AS id, p.problem_code AS code, p.external_id AS "externalId",
+            p.source::text AS source, u.grade AS section, split_part(p.content, E'\n①', 1) AS content,
+            (p.review_status = 'approved' AND p.direct_use_allowed) AS open
+          FROM public.problem p JOIN public.unit u ON u.id = p.unit_id
+          WHERE u.grade <> '공통수학1' AND (u.grade !~ '^[초중]' OR u.grade IN ('중2', '중3'))`;
+        const mine = new Map(items.map((i) => [textKey(i.content), i.key]));
+        const elsewhere = others.flatMap((r) => {
+          const item = mine.get(textKey(r.content));
+          return item
+            ? [{ item, id: r.id, code: r.code, grade: r.section, open: r.open }]
+            : [];
+        });
         const [revision] = await tx.$queryRaw<{ v: string }[]>`
           SELECT format_version AS v FROM public.bank_read_revision WHERE id = 1`;
         return { course, elsewhere, revision };
@@ -90,6 +98,7 @@ async function main() {
     for (const [name, key] of [
       ["sameText", textKey],
       ["sameSkeleton", skeleton],
+      ["sameRenamed", renamed],
       ["sameWording", wording],
     ] as const) {
       const live = index(course, key);
@@ -125,9 +134,11 @@ async function main() {
           ...report,
           sameText: size("sameText"),
           sameSkeleton: size("sameSkeleton"),
+          sameRenamed: size("sameRenamed"),
           sameWording: size("sameWording"),
           skeletonFamilies: kinds("sameSkeleton"),
-          wordingFamilies: kinds("sameWording"),
+          renamedFamilies: kinds("sameRenamed"),
+          wordingFamilies: kinds("sameWording").length,
         },
         null,
         1,

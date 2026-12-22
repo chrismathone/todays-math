@@ -20,7 +20,7 @@ import {
 import { stableStringify } from "@/lib/examStudy/identity";
 import { generateHighProblem, registeredHighTypes } from "@/lib/high/generate";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
-import { skeleton, textKey } from "./shape";
+import { renamed as skeleton, textKey } from "./shape";
 
 const [out, ...heads] = process.argv.slice(2);
 if (!out) throw Error("나갈 폴더를 주세요.");
