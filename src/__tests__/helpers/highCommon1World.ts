@@ -31,6 +31,8 @@ const manifest = recoveryManifest;
 /** `failOn()` 이 맞는 문장에서 끊는다. */
 export async function openHighCommon1World(
   failOn: () => RegExp | null = () => null,
+  /** 회복 명부에 없는 차시의 운영 단원 ID */
+  extraUnits: readonly { section: string; unitId: string }[] = [],
 ) {
   function adapter(client: Pick<Db, "query">) {
     const query = (text: string, values: readonly unknown[]) => {
@@ -65,6 +67,11 @@ export async function openHighCommon1World(
       r.unitId,
     ]),
   );
+  for (const { section, unitId } of extraUnits) {
+    if ((unitIds.get(section) ?? unitId) !== unitId)
+      throw new Error(`두 명부의 단원이 다르다: ${section}`);
+    unitIds.set(section, unitId);
+  }
   const seeded = buildUnitCodePrefixes(CURRICULUM_UNITS)
     .filter((u) => u.grade === "공통수학1")
     .map((u) => ({ ...u, id: unitIds.get(u.section) ?? null }));

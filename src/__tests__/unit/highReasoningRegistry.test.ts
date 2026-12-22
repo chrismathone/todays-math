@@ -25,6 +25,7 @@ import {
   highLesson,
   highLessonKey,
 } from "@/lib/examStudy/families/reasoning/high/curriculum";
+import { highItemFamilies } from "@/lib/examStudy/families/high";
 import { highReasoningTargets } from "@/lib/examStudy/families/reasoning/high/targets";
 import { validateStudyFamilies } from "@/lib/examStudy/registryCore";
 import {
@@ -124,10 +125,14 @@ it("고등 추론은 공개 학년 · 운영 등록부 · 요청 계약 · 출�
   // 운영 목록에는 회복 명부의 계산 문항만 있다. 추론 등록부의 유형은 하나도 없다.
   expect(
     LIVE_HIGH_ENGINE_ENTRIES.filter(
-      (e) => !/^high:high-gap-(?:20261222|r2-20261223)\|/.test(e.familyKey),
+      (e) =>
+        !/^high:high-gap-(?:20261222|r2-20261223)\|/.test(e.familyKey) &&
+        !highItemFamilies().some((f) => e.familyKey.endsWith(`:${f.id}`)),
     ),
   ).toEqual([]);
-  expect(JSON.stringify(engineProblemWhere)).not.toContain("reasoning-h");
+  const listed = JSON.stringify(engineProblemWhere);
+  for (const { id } of HIGH_REASONING_STUDY_FAMILIES)
+    expect(listed).not.toContain(id);
   for (const family of HIGH_REASONING_STUDY_FAMILIES)
     expect(family).toMatchObject({
       directSelectionOnly: true,

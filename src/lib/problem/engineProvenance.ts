@@ -8,6 +8,7 @@ import {
 import type { Difficulty } from "@/contracts/difficulty";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
 import highEngineEntries from "./highEngineEntries.json";
+import highItemEntries from "./highItemEntries.json";
 import {
   ENGINE_FAMILY_PREFIXES,
   engineProblemWhere as legacyEngineProblemWhere,
@@ -68,10 +69,14 @@ export type HighEngineEntry = {
  * 손으로 고치지 않는다: `scripts/qa/high-gap-audit/adoption/live-entries.ts --write` 가 명부에서 만든다.
  * 행의 실제 형식(`actual_format`)과 엔진 근거 메타데이터까지 맞아야 한다. 본문을 고치면 DB 트리거가 둘을 지워 자격을 잃는다.
  * 출처만 인정한다. 검수 대기 · 잠긴 행은 여기 있어도 출제 자격(`problemEligibleWhere`)에서 빠진다.
+ *
+ * 새 원작의 목록(`highItemEntries.json`)은 지금 비어 있다. 공개하기로 정한 뒤
+ * `scripts/qa/high-items/adoption/entries.ts --write` 가 채택 명부에서 만든다.
  */
-export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = (
-  highEngineEntries.groups as readonly HighEngineGroup[]
-).flatMap(({ externalIds, ...rest }) =>
+export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = [
+  ...(highEngineEntries.groups as readonly HighEngineGroup[]),
+  ...(highItemEntries.groups as readonly HighEngineGroup[]),
+].flatMap(({ externalIds, ...rest }) =>
   externalIds.map((externalId) => ({ externalId, ...rest })),
 );
 

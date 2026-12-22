@@ -1,0 +1,71 @@
+/**
+ * 채택 명부에서 «엔진 문항» 목록을 만든다. DB를 부르지 않는다.
+ *   npx tsx --conditions=react-server scripts/qa/high-items/adoption/entries.ts [--write | --clear]
+ *
+ * 회복한 849행의 목록(`highEngineEntries.json`)은 건드리지 않고 `highItemEntries.json`만 다룬다.
+ * 🔴 --write 한 파일을 배포하면 교재와 시험지가 이 문항을 엔진 문항으로 센다. 검수 대기로 저장하고
+ *    공개하기로 정한 뒤에 쓴다. 지금 저장소의 파일은 비어 있다. --clear 는 빈 목록으로 돌린다.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { sha256 } from "../../../db/problem-actual-format";
+import {
+  COURSE,
+  entriesOf,
+  manifestFaults,
+  MANIFEST_PATH,
+  type ItemManifest,
+} from "./manifest";
+
+export const ITEM_ENTRIES_PATH = "src/lib/problem/highItemEntries.json";
+export const EMPTY_ENTRIES = { course: COURSE, source: null, groups: [] };
+export const render = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+export const readItemManifest = () =>
+  gunzipSync(readFileSync(MANIFEST_PATH)).toString("utf8");
+
+export function buildItemEntries(json: string) {
+  const m = JSON.parse(json) as ItemManifest;
+  const faults = manifestFaults(m);
+  if (faults.length) throw new Error(faults.join("\n"));
+  const groups = m.batches.flatMap((b) =>
+    [
+      ...Map.groupBy(
+        entriesOf(b),
+        (e) => `${e.familyKey}\n${e.difficulty}`,
+      ).values(),
+    ].map((list) => {
+      const { externalId: _id, ...rest } = list[0]!;
+      return { ...rest, externalIds: list.map((e) => e.externalId).sort() };
+    }),
+  );
+  return {
+    course: COURSE,
+    source: {
+      version: m.version,
+      sha256: sha256(json),
+      rows: groups.reduce((n, g) => n + g.externalIds.length, 0),
+    },
+    groups,
+  };
+}
+
+if (process.argv[1]?.endsWith("adoption/entries.ts")) {
+  const made = buildItemEntries(readItemManifest());
+  if (process.argv.includes("--write"))
+    writeFileSync(ITEM_ENTRIES_PATH, render(made));
+  if (process.argv.includes("--clear"))
+    writeFileSync(ITEM_ENTRIES_PATH, render(EMPTY_ENTRIES));
+  const saved = readFileSync(ITEM_ENTRIES_PATH, "utf8");
+  console.log(
+    JSON.stringify({
+      ...made.source,
+      groups: made.groups.length,
+      saved:
+        saved === render(made)
+          ? "열림"
+          : saved === render(EMPTY_ENTRIES)
+            ? "비어 있음"
+            : "다름",
+    }),
+  );
+}
