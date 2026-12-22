@@ -69,10 +69,17 @@ const deps = () => ({
   now: () => new Date(clock),
   newId: () => uuid(ids++),
 });
-/** 운영과 같은 서비스 — 흐름을 따로 주지 않는다 */
-const service = createPracticeService(deps());
+/**
+ * 운영과 같은 흐름 — 흐름을 따로 주지 않는다. 혼자 연습 · 실전의 판도 수정안인지 보려고 숙제 밖의 판을 연다(운영의 학생은
+ * 배정된 숙제만 — `listeningPracticeHomeworkOnly.test.ts`)
+ */
+const service = createPracticeService({ ...deps(), selfPractice: true });
 /** 옛 흐름으로 판을 연다 — 이미 적힌 옛 판을 짓는 데만 */
-const original = createPracticeService({ ...deps(), flow: "original" });
+const original = createPracticeService({
+  ...deps(),
+  flow: "original",
+  selfPractice: true,
+});
 const tick = (seconds: number) => {
   clock += seconds * 1000;
 };

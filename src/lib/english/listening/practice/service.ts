@@ -214,6 +214,20 @@ export function homeworkRequestDigest(input: {
  */
 export type PracticeStudentFlow = "revised" | "original";
 
+/**
+ * 학생이 숙제 밖에서 판 · 실전을 열 수 있나(원장님 2026-12-22 «배정된 숙제가 없으면 아무것도 할 수 없도록»). 운영은 닫힘 —
+ * 숙제 번호 없는 판 열기(`startRun`)와 실전 시작(`startExam`)은 403 `HOMEWORK_ONLY`. 이미 열린 판 · 실전은 이어서 끝낸다(같은
+ * 문항을 다시 열면 그 판 · 열린 실전을 다시 시작하면 그 실전). 되돌릴 때는 이 상수 하나(또는 서비스 칸 `selfPractice`).
+ * 혼자 연습 · 실전의 코드는 지우지 않았다 — 교사의 «학생 화면»과 시연은 메모리 원천이라 이 길을 타지 않는다.
+ */
+export const PRACTICE_SELF_PRACTICE_OPEN = false;
+const HOMEWORK_ONLY = () =>
+  new PracticeError(
+    403,
+    "HOMEWORK_ONLY",
+    "선생님이 배정한 숙제만 할 수 있습니다.",
+  );
+
 /** 학생 세션 그대로 — 서비스는 그 안의 studentId 만 믿는다 */
 export type PracticeStudentSession = StudentSession;
 export interface PracticeAccess {
@@ -395,11 +409,14 @@ export function createPracticeService(deps: {
   newId?: () => string;
   /** 학생의 새 판의 흐름 — 없으면 수정안(운영) */
   flow?: PracticeStudentFlow;
+  /** 숙제 밖의 판 · 실전을 학생에게 여나 — 없으면 `PRACTICE_SELF_PRACTICE_OPEN`(운영은 닫힘) */
+  selfPractice?: boolean;
 }) {
   const { db, access, catalog } = deps;
   const now = () => (deps.now ?? (() => new Date()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
   const revised = (deps.flow ?? "revised") === "revised";
+  const selfPractice = deps.selfPractice ?? PRACTICE_SELF_PRACTICE_OPEN;
   /** 새 판의 정책 — 수정안이면 받아쓰기는 기본형만(`startItem` 도 같이 맞춘다) */
   const studentPolicy = (policy: ItemFlowPolicy): ItemFlowPolicy =>
     revised ? { ...policy, revised: true, dictationForm: "basic" } : policy;
@@ -714,6 +731,18 @@ export function createPracticeService(deps: {
       },
     ) {
       const me = await access.student(session);
+      // 숙제 밖의 새 판은 닫힘 — 이미 열린 판(같은 문항 · 숙제 없음)만 그 판으로 이어 준다(아래 열쇠 찾기가 돌려준다)
+      if (
+        !input.homeworkId &&
+        !selfPractice &&
+        !(await findRunByKey(db, {
+          studentId: me.studentId,
+          itemId: input.itemId,
+          homeworkId: null,
+          homeworkDate: null,
+        }))
+      )
+        throw HOMEWORK_ONLY();
       if (!input.homeworkId && !input.dictationForm)
         throw practiceInvalid("혼자 연습은 받아쓰기 형을 골라 주세요.");
       if (input.homeworkId && input.fromExamId)
@@ -932,6 +961,8 @@ export function createPracticeService(deps: {
           // 🔴 시작한 실전은 취소가 없다 — 끝나지 않은 판이 있으면 그 판을 돌려준다
           if (!settled.finished_at) return settled;
         }
+        // 숙제 밖의 새 실전은 닫힘(열린 실전은 위에서 이어 준다)
+        if (!selfPractice) throw HOMEWORK_ONLY();
         // ③ 아직 받는 숙제 몫에 든 문항이 있는 회차는 시작하지 않는다(실전 결과가 정답을 보여 준다 — 검토 B2)
         const pending = await pendingHomeworkItems(tx, me.studentId, at);
         if (set.items.some((i) => pending.has(i.itemId)))
