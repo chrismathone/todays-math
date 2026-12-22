@@ -396,7 +396,7 @@ const mathNav: NavItem[] = [
     group: "own",
   },
 ];
-/** 오늘의 영어 옆 메뉴 — 위 셋은 수학의 같은 자리와 짝이고, AI 문제 제작 · 영어듣기 · 자료은행은 영어만의 메뉴다. */
+/** 오늘의 영어 옆 메뉴 — 위 셋은 수학의 같은 자리와 짝이고, 문제 제작 · 영어듣기 · 자료은행은 영어만의 메뉴다. */
 const englishNav: NavItem[] = [
   {
     id: "english",
@@ -437,10 +437,10 @@ const englishNav: NavItem[] = [
     group: "common",
   },
   // 여기부터 영어만의 메뉴 — 금 아래
-  // AI 문제 제작은 영어만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07)
+  // 문제 제작은 영어만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07)
   {
     id: "english-maker",
-    label: "AI 문제 제작",
+    label: "문제 제작",
     short: "AI 제작",
     icon: "spark",
     group: "own",

@@ -3,8 +3,9 @@
  *
  * 학생 `/api/english/learn/listening/practice/…` — 경로 표 `PRACTICE_STUDENT_ROUTES` 하나로 나눈다(아래)
  *   GET sets · GET sets/{id}(문항 차례 · 걸음) · GET me(연습 학년) · GET today · GET records[?setId=](회차 기록 · 한 번에 맞힘)
- *   POST runs · GET runs/{id} · POST runs/{id}/events
- *   POST exams(숙제 몫에 든 문항이 있는 회차는 409 HOMEWORK_FIRST) · GET exams/{id}(저장하지 않는다) · POST exams/{id}/events
+ *   POST runs(숙제 번호가 없으면 403 HOMEWORK_ONLY — 이미 열린 판은 그 판) · GET runs/{id} · POST runs/{id}/events
+ *   POST exams(403 HOMEWORK_ONLY — 열린 실전은 그 실전 · 되돌리면 숙제 몫에 든 문항이 있는 회차는 409 HOMEWORK_FIRST)
+ *   · GET exams/{id}(저장하지 않는다) · POST exams/{id}/events
  *   POST runs/{id}/signals · POST exams/{id}/signals(학습 신호 꾸러미 — `deps.signals` 가 받는다)
  * 교사 `/api/english/listening/practice/…` — 경로 표 `PRACTICE_TEACHER_ROUTES` 하나로 나눈다(아래)
  *   GET homeworks · POST homeworks · GET homeworks/{id} · POST homeworks/{id}/cancel

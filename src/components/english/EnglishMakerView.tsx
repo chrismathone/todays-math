@@ -1194,7 +1194,7 @@ export default function EnglishMakerView({
   );
 
   return (
-    // 머리(«문제 만들기» WorkspacePageHeader)와 학교 칩·시험 고르기 줄은 뿌리 EnglishStudio(shell)가 그린다 —
+    // 머리(«문제 제작» WorkspacePageHeader)와 학교 칩·시험 고르기 줄은 뿌리 EnglishStudio(shell)가 그린다 —
     // 여기서는 전체 페이지 제작 작업 영역부터 시작한다.
     <div className={s.maker}>
       <div className={s.methodBar}>
@@ -1205,7 +1205,7 @@ export default function EnglishMakerView({
           disabled={busy !== null}
           onClick={() => setTab("api")}
         >
-          AI 문제 제작
+          AI로 만들기
         </button>
         <details className={s.otherMethods}>
           <summary>다른 제작 방식</summary>

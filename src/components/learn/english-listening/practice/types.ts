@@ -310,6 +310,9 @@ export interface PracticeRunStart {
   homeworkDate?: string;
   dictationForm?: PracticeDictationForm;
   fromExamId?: string;
-  /** 수정안 판으로 연다 — 시연의 메모리 원천만 읽는다(운영 API 는 이 칸을 받지 않는다) */
+  /**
+   * 수정안 판으로 연다 — 메모리 원천(시연 · 교사의 «학생 화면»)만 읽는다. 운영 원천은 보내지 않는다 — 학생 판은 서버가
+   * 늘 수정안으로 연다(원장님 2026-12-22 · 요청 계약에 이 칸이 없다)
+   */
   revised?: boolean;
 }

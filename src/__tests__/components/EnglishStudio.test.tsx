@@ -161,7 +161,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     expect(sets.getByText("초안")).toBeVisible();
     expect(sets.getByText("검토 완료")).toBeVisible();
     expect(sets.getAllByText("3")).not.toHaveLength(0);
-    expect(sets.getByRole("button", { name: "AI 문제 제작" })).toBeVisible();
+    expect(sets.getByRole("button", { name: "문제 제작" })).toBeVisible();
     expect(sets.getByText("모든 문제는 강사 검토 뒤에 씁니다.")).toBeVisible();
 
     // 뷰를 오가도 시험 목록은 다시 읽지 않는다
@@ -548,17 +548,17 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     ).toBeVisible();
   });
 
-  it("«AI 문제 제작»은 전체 AI 제작 화면으로 이동한다", async () => {
+  it("«문제 제작»은 전체 AI 제작 화면으로 이동한다", async () => {
     // 트랙 시절의 자리표(«준비 중»)는 병합 때 ai 트랙의 실제 화면으로 바뀌었다(25 §11.1) — 머리는 뿌리, 탭부터가 화면
     const log = makeLog();
     render(<Harness log={log} />);
     await screen.findByRole("heading", { name: "오늘의 작업" });
-    fireEvent.click(screen.getByRole("button", { name: "AI 문제 제작" }));
+    fireEvent.click(screen.getByRole("button", { name: "문제 제작" }));
     expect(currentView()).toBe("english-maker");
     expect(await screen.findByLabelText("AI로 원문부터")).toBeVisible();
-    expect(
-      screen.getAllByRole("heading", { name: "AI 문제 제작" }),
-    ).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { name: "문제 제작" })).toHaveLength(
+      1,
+    );
   });
 
   it("시험이 하나도 없으면 빈 상태 카드와 «새 시험 등록»만 있다", async () => {
@@ -667,13 +667,14 @@ describe("[EnglishStudio] 오늘의 작업", () => {
     render(<Harness log={makeLog()} allowedMenus={["english-school"]} />);
     await screen.findByRole("button", { name: "침산중학교" });
     expect(screen.getByRole("button", { name: "자료 추가" })).toBeEnabled();
+    // 진행 단계의 «문제 제작» 하나뿐이다(이름이 메뉴와 같다 — 2026-12-22) — 세트 칸의 제작 단추는 없다
     expect(screen.getByRole("button", { name: /문제 제작/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /검토 및 인쇄/ })).toBeDisabled();
     expect(
       screen.queryByRole("button", { name: "전체 보기" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /AI 문제 제작/ }),
+      screen.queryByRole("button", { name: "문제 제작" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: / 열기$/ }),
@@ -709,7 +710,7 @@ describe("[EnglishStudio] 오늘의 작업", () => {
         openSetId={ENGLISH_SET_DRAFT_ID}
       />,
     );
-    await screen.findByRole("heading", { name: "AI 문제 제작" });
+    await screen.findByRole("heading", { name: "문제 제작" });
     expect(
       requests.seen.some(
         (request) =>

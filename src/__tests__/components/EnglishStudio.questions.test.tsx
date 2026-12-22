@@ -98,7 +98,7 @@ describe("English bank workspace integration", () => {
       />,
     );
     await compose();
-    expect(screen.queryByRole("button", { name: "AI 문제 제작" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "문제 제작" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "보관함 메뉴" }));
     await screen.findByRole("heading", { name: "내 시험지" });
     fireEvent.click(screen.getByRole("button", { name: "시험지 메뉴" }));

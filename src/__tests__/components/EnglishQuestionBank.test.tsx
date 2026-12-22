@@ -46,7 +46,7 @@ describe("English bank search and composition", () => {
     expect(detail.getByText(/세트 검토 상태: 검토 완료/)).toBeVisible();
     fireEvent.click(detail.getByRole("button", { name: "원본 세트 편집 →" }));
     expect(onOpenSet).toHaveBeenCalledWith(rows[0]);
-    fireEvent.click(screen.getByRole("button", { name: "AI 문제 제작" }));
+    fireEvent.click(screen.getByRole("button", { name: "문제 제작" }));
     expect(onMake).toHaveBeenCalledOnce();
   });
   it("keeps chosen order through reordering and resolves exact revisions before preview", async () => {

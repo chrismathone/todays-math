@@ -36,7 +36,7 @@ const MENU_LOW: readonly (readonly [
   string,
   Parameters<typeof WorkspaceIcon>[0]["name"],
 ])[] = [
-  ["AI 문제 제작", "spark"],
+  ["문제 제작", "spark"],
   ["영어듣기", "headphones"],
   ["자료은행", "paper"],
 ];

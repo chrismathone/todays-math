@@ -144,7 +144,7 @@ function setup(nextExam: EnglishExam = exam, external = true) {
 }
 
 const method = (name: string) => {
-  if (name !== "AI 문제 제작") {
+  if (name !== "AI로 만들기") {
     const summary = screen.getByText("다른 제작 방식");
     if (!summary.parentElement?.hasAttribute("open")) fireEvent.click(summary);
   }
@@ -183,7 +183,7 @@ describe("EnglishMakerView — 전체 제작 작업 화면", () => {
   it("AI 제작으로 시작하고 보조 방식은 접힌 영역에 둔다", () => {
     setup(exam, false);
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    expect(method("AI 문제 제작")).toHaveAttribute("aria-pressed", "true");
+    expect(method("AI로 만들기")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText("AI로 원문부터")).toBeChecked();
     expect(screen.getByText("중2")).toBeVisible();
     expect(screen.queryByRole("tablist")).toBeNull();
@@ -219,7 +219,7 @@ describe("EnglishMakerView — 전체 제작 작업 화면", () => {
     expect(screen.getByLabelText("원문")).toHaveValue(passage);
 
     // API 탭으로 가도 같은 값이다
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     expect(screen.getByLabelText("원문")).toHaveValue(passage);
     expect(screen.getByLabelText("원문 유지")).toBeChecked();
   });
@@ -619,7 +619,7 @@ describe("API 직접 생성", () => {
       ),
     );
     setup();
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     expect(screen.getByRole("status")).toHaveTextContent("확인 전");
     fillTopic();
     await act(async () => {
@@ -651,7 +651,7 @@ describe("API 직접 생성", () => {
       )
       .mockResolvedValueOnce(jsonResponse(savedSet("set-3", "deepseek"), 201));
     setup();
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     fillTopic("등굣길의 놀이");
     fireEvent.change(screen.getByLabelText("문항 수"), {
       target: { value: "3" },
@@ -714,7 +714,7 @@ describe("API 직접 생성", () => {
       ),
     );
     setup();
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     fillTopic();
     await act(async () => {
       fireEvent.click(button("원문·문항 생성"));
@@ -744,7 +744,7 @@ describe("API 직접 생성", () => {
       )
       .mockResolvedValueOnce(jsonResponse(savedSet("set-4", "deepseek"), 201));
     setup();
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     fillTopic("등굣길의 놀이");
     fireEvent.change(screen.getByLabelText("문항 수"), {
       target: { value: "3" },
@@ -795,7 +795,7 @@ describe("API 직접 생성", () => {
       )
       .mockResolvedValueOnce(jsonResponse(savedSet("set-5", "deepseek"), 201));
     const view = setup();
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     fillTopic("등굣길의 놀이");
     fireEvent.change(screen.getByLabelText("문항 수"), {
       target: { value: "3" },
@@ -1446,7 +1446,7 @@ describe("자료은행 → 기존 만들기", () => {
       />,
     );
     await act(async () => {});
-    expect(method("AI 문제 제작")).toHaveAttribute("aria-pressed", "true");
+    expect(method("AI로 만들기")).toHaveAttribute("aria-pressed", "true");
     expect(accepted).toHaveBeenCalledExactlyOnceWith(other.examId);
     expect(accepted.mock.invocationCallOrder[0]).toBeLessThan(
       handled.mock.invocationCallOrder[0]!,
@@ -1470,7 +1470,7 @@ describe("자료은행 → 기존 만들기", () => {
       path: "chatgpt",
       textRevision: 1,
     });
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     await act(async () => {
       fireEvent.click(button("원문·문항 생성"));
     });
@@ -1661,7 +1661,7 @@ describe("자료은행 → 기존 만들기", () => {
         jsonResponse(savedSet("old-draft", "deepseek"), 201),
       );
     const view = setup();
-    fireEvent.click(method("AI 문제 제작"));
+    fireEvent.click(method("AI로 만들기"));
     fillTopic("진행 중인 소재");
     fireEvent.change(screen.getByLabelText("문항 수"), {
       target: { value: "3" },

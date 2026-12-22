@@ -202,7 +202,7 @@ export default function EnglishQuestionBank({
       >
         {onMake && (
           <button className={s.primary} onClick={onMake}>
-            <Icon name="plus" size={16} /> AI 문제 제작
+            <Icon name="plus" size={16} /> 문제 제작
           </button>
         )}
       </WorkspacePageHeader>
@@ -325,9 +325,7 @@ export default function EnglishQuestionBank({
                   <p>
                     검색 조건을 바꾸거나 AI 제작에서 새 문항을 저장해 보세요.
                   </p>
-                  {onMake && (
-                    <button onClick={onMake}>AI 문제 제작 열기</button>
-                  )}
+                  {onMake && <button onClick={onMake}>문제 제작 열기</button>}
                 </div>
               )}
               <ol className={s.questionList}>

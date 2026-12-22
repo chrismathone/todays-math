@@ -41,7 +41,8 @@
   border-color: var(--learn-line, #bfdbfe);
 }
 
-@media (max-width: 767px) {
+/* 폰 · 태블릿은 같은 꼴 — 화면 아래(원장님 2026-12-22). 가로로 든 태블릿은 폭이 PC 와 같아 손가락 기기인지도 본다 */
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
   .nav {
     position: fixed;
     z-index: 20;
@@ -92,5 +93,18 @@
   .tab:focus-visible {
     outline: 3px solid var(--learn-focus);
     outline-offset: -3px;
+  }
+}
+
+/* 태블릿 — 가운데 600px 판이라 위 두 귀를 둥글린다 */
+@media (min-width: 768px) and (max-width: 1199px),
+  (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .nav {
+    border: 1px solid var(--learn-track);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .tab {
+    font-size: 13px;
   }
 }
