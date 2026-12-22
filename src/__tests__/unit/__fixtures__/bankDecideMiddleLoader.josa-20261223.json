@@ -1,0 +1,127 @@
+{
+  "engine-mid:1-1|정수와 유리수|01|s0|v0|단답형": {
+    "family": "mid:1-1|정수와 유리수|01",
+    "before": "aead8044effa5de427254c1366ff60a2008480d6cc646b49bba3896ab3a208d7",
+    "after": "c6fd0db6745b7a5082d80ff191a1b8a4800aa710985e97bd9eacc30402bb327f"
+  },
+  "engine-mid:1-1|정비례와 반비례|15|s0|v0|단답형": {
+    "family": "mid:1-1|정비례와 반비례|15",
+    "before": "5e91582a4197efe3f4d045147c3725734fd49502b66f7adc71e57c93724b5787",
+    "after": "cbe2a433013719725190483612e23419b79ec7739a496966cd00e79e3cac9b02"
+  },
+  "engine-mid:1-2|기본 도형|02|s0|v0|단답형": {
+    "family": "mid:1-2|기본 도형|02",
+    "before": "fabac7ec67379cc558a0c1ecef633922cedef8854716eb8b54317478332c6146",
+    "after": "d03555f4e359e0c24f3fbacd0a4d22aa8d1664e16c8ac0f79acc9438dd5eab1d"
+  },
+  "engine-mid:2-1|일차부등식|71|s0|v0|단답형": {
+    "family": "mid:2-1|일차부등식|71",
+    "before": "b92fdb80d89ac706cf4ed4b8174c4a375ffa5bc05731023a1ee5b2b51ac3ca0e",
+    "after": "c4c622f0426e8bd7832acf31aa509a6b52d91c53d41b53003954e8d9ae229b66"
+  },
+  "engine-mid:2-1|일차부등식|73|s0|v0|단답형": {
+    "family": "mid:2-1|일차부등식|73",
+    "before": "467e4f02f3247c63d2539e53f823cdd5136eafd55fec36178c81e41fa2c31740",
+    "after": "fb235c365a208d642fe6b0e96a180e5a73fc597116f453f2ef60cfbdb0902490"
+  },
+  "engine-mid:2-1|연립일차방정식|20|s0|v0|단답형": {
+    "family": "mid:2-1|연립일차방정식|20",
+    "before": "f8fafb34b96398dcdc5f6199e2ed73ce20ecd217975b1f7b7cbe2a9ce987364e",
+    "after": "3c768afb45d78eb79ada0d3f0704d0b65ca0a7ed302e6849227e99d46b5bbf69"
+  },
+  "engine-mid:2-2|경우의 수|16|s0|v0|단답형": {
+    "family": "mid:2-2|경우의 수|16",
+    "before": "a4d8509956828a32f0215a0478341587103f345405c949a5b1df53ebe310857d",
+    "after": "fef8d10a57cdd8f19c07f235dd2df9e9547d21c65c1e981dd5389ad5962f69dc"
+  },
+  "engine-mid:3-1|다항식의 인수분해|08|s0|v0|단답형": {
+    "family": "mid:3-1|다항식의 인수분해|08",
+    "before": "f2a68fd00fbe156475b4db15ce167bc581e9c99d7171b5d51a6758c06d33726e",
+    "after": "998352c4373998705e878af65a18b7efd66580ec21de1c8967cafdd6e9fe4de4"
+  },
+  "engine-mid:3-1|제곱근의 뜻과 성질|12|s0|v0|단답형": {
+    "family": "mid:3-1|제곱근의 뜻과 성질|12",
+    "before": "4d697a7f2bb70e37d3145ee747414ab34ddf43efc141fac7bd54cd3a7d52fb69",
+    "after": "e6f9fb703f112668ff369283ee9bacef33c7ba87883af933f77388766ab76be0"
+  },
+  "engine-mid:1-1|소인수분해|07|s15|v0|단답형": {
+    "family": "mid:1-1|소인수분해|07",
+    "before": "0287c1962415cae448757b50f20ef99492a9f20f444c23da06e99a4fc37a2205",
+    "after": "2e80091f0256b7f414523471e326122b4eb4603d47967be5c32fa7f01cc0ebf9"
+  },
+  "engine-mid:1-2|기본 도형|02|s15|v0|단답형": {
+    "family": "mid:1-2|기본 도형|02",
+    "before": "7f1636a8b5412e9d12899a416a675c26ee0655bd9eae4a00573f5c8fc7bdfc5b",
+    "after": "90ac4049c3d733ecca89e823536172c63732976457c24010e54db1191dee6950"
+  },
+  "engine-mid:2-1|일차부등식|71|s15|v0|단답형": {
+    "family": "mid:2-1|일차부등식|71",
+    "before": "6e5c8ad99f0fc1c5b4628c2b7c6e025d78af115f68f23fdddfcafdbe9305976d",
+    "after": "75a721065b28b7179ff024bec44cd0179604744f28f3c60ebb4d85b1f377bdd1"
+  },
+  "engine-mid:2-1|연립일차방정식|141X|s15|v0|단답형": {
+    "family": "mid:2-1|연립일차방정식|141X",
+    "before": "0132eec8b79598b0294e0944525fa8d4120e41c78cf4413ce102812b0a5e0f27",
+    "after": "2c83d48ea78d51a1c27f4c06c5e5e4ffd2ac8d3b4e1c9a60b02a31be6190485b"
+  },
+  "engine-mid:2-2|확률|05A|s15|v0|단답형": {
+    "family": "mid:2-2|확률|05A",
+    "before": "75583764c29ba96a01c8a52646ffc933891e844b9d2e9f541ce45a9d763db506",
+    "after": "99ac00d6a9d6941d83d435bfefca60b9642f1a7a8c36463176030a1fef4d859b"
+  },
+  "engine-mid:3-1|다항식의 인수분해|08|s15|v0|단답형": {
+    "family": "mid:3-1|다항식의 인수분해|08",
+    "before": "9a859acd908e4c5932fb2e35d4d66564e3444edd26b85cf7fe5f0633edac43d6",
+    "after": "260a951695466be847ec56ab37cef62c2cc223ac7dff6426f108644d2add5b3a"
+  },
+  "engine-mid:3-1|제곱근의 뜻과 성질|12|s15|v0|단답형": {
+    "family": "mid:3-1|제곱근의 뜻과 성질|12",
+    "before": "967ffcd35ddad07e85bada7943953f2149fcb9fd0a28da9472a47a81e8354228",
+    "after": "15fc09191ebebd517c89bc52b48aeb3e80d7b6b93410f9ab9a165f6acd67941b"
+  },
+  "engine-mid:1-1|정비례와 반비례|15|s299|v0|단답형": {
+    "family": "mid:1-1|정비례와 반비례|15",
+    "before": "b471df2a11603966875f12b095843b87ffeec1cc0aad4ae045762d307571d6f1",
+    "after": "e114860faf361343f4c58fe3c38d6186ad9ade6fa333035acdba934b06ee5b1b"
+  },
+  "engine-mid:1-2|기본 도형|02|s299|v0|단답형": {
+    "family": "mid:1-2|기본 도형|02",
+    "before": "e112d0edcde0ad813db9d91c9a42400d6bd0c31e16d03054af7f9b6b30a2315a",
+    "after": "f633bcb8a1e8d26cd6d2c3b01bece83f79d68ec9729737fc5ae57ecaa062d444"
+  },
+  "engine-mid:2-1|일차부등식|70|s299|v0|단답형": {
+    "family": "mid:2-1|일차부등식|70",
+    "before": "0420211c95eca79c7ae911f9d9b217837222a55261e73583cd7317394402fb6b",
+    "after": "6210489b2186033ab2eeda41307ae15e74b19ddbb7cd6a21e7839806728ce166"
+  },
+  "engine-mid:2-1|일차부등식|71|s299|v0|단답형": {
+    "family": "mid:2-1|일차부등식|71",
+    "before": "839f864275e064500753937664c6726ca1b1e0bd59debc4dd57ba71d8dbfe800",
+    "after": "059c45d71bcfa1c4dc4fca25fd9272715f43404c9356275c83b2ca77b722c108"
+  },
+  "engine-mid:2-1|일차부등식|73|s299|v0|단답형": {
+    "family": "mid:2-1|일차부등식|73",
+    "before": "ee8444b07c52ea95582e2a68038664fee95f54da54922d90f969c0cea12ad733",
+    "after": "890898dd10b3424e1e56cd83bedc9819f7f0cf0a9831cce4b6c721053c1e1353"
+  },
+  "engine-mid:2-1|연립일차방정식|141X|s299|v0|단답형": {
+    "family": "mid:2-1|연립일차방정식|141X",
+    "before": "14cf74370c13db3c5856de83537f422e038e66f960e2176401edcdedfc3764c4",
+    "after": "3c81959bc6ae3284150975d1def7b99a7dc1a80056a5c528a056e2b85c50df98"
+  },
+  "engine-mid:2-2|경우의 수|16|s299|v0|단답형": {
+    "family": "mid:2-2|경우의 수|16",
+    "before": "60d58f16a495a8739bbcb36e03e8668cdb2a8c5917f82ac6b83591b9f3d8e14c",
+    "after": "89129c27bff7d65389785d57a8494d8f06a76249816874469f2668d42102e35b"
+  },
+  "engine-mid:3-1|다항식의 인수분해|08|s299|v0|단답형": {
+    "family": "mid:3-1|다항식의 인수분해|08",
+    "before": "fba22d79ea88e88ca3430e38b0c217b064e89422a17013576d6c8ba859242d18",
+    "after": "c25568afb0f59b07bbdba573f087b731b14522177b088c9ac910808dbfb5b1f4"
+  },
+  "engine-mid:3-1|근호를 포함한 식의 계산|54V|s299|v0|단답형": {
+    "family": "mid:3-1|근호를 포함한 식의 계산|54V",
+    "before": "f2c5781f3c563079423b528314e25f0e992c2f280e1cf0bc32ef04f3471c3cd4",
+    "after": "e8f86f2566ee0eb71b3ce1b34dd4aaebfaf06b7f21f64c1ac1771419f09b7994"
+  }
+}

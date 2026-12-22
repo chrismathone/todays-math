@@ -475,11 +475,15 @@ export async function generateExamStudy(
         digests.add(digest);
         candidates.push({
           family,
-          draft: {
-            ...draft,
-            content: practiceJosa(draft.content),
-            solution: practiceJosa(draft.solution),
-          },
+          // 추론 서술형은 자기 교정 단계에서 이미 고쳤다 — 등록할 때 이 글을 그대로 다시 검산한다.
+          draft:
+            family.practiceGroup === "reasoning"
+              ? draft
+              : {
+                  ...draft,
+                  content: practiceJosa(draft.content),
+                  solution: practiceJosa(draft.solution),
+                },
           checks: verification.checks,
           params,
           levels,

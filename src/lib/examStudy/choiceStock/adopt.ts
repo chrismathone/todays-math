@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import type { ChoiceStockAdoptionRequest } from "@/contracts/choiceStockAdoption.contract";
 import { actualFormatDigest } from "@/lib/problem/actualFormat";
+import { practiceJosa } from "../practiceJosa";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import {
   storePendingAdoption,
@@ -74,9 +75,10 @@ export async function storeChoiceStockAdoption(
       figureSvg = rendered.svg;
     }
     const facts = {
-      content: body.content,
+      // 지문은 검토본의 글자로 견주고, 은행에는 조사를 바로잡은 글을 싣는다.
+      content: practiceJosa(body.content),
       answer: body.answer,
-      solution: body.solution!,
+      solution: practiceJosa(body.solution!),
       questionType,
       problemType: "활용" as const,
       familyKey: selectionFamilyKey,
