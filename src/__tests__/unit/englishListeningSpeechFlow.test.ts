@@ -554,3 +554,85 @@ describe("문장이 있는 묶음의 저장", () => {
     });
   });
 });
+
+describe("시험지로 묶을 때의 문장", () => {
+  const compose = async (set: ListeningSetDetail, questionIds: string[]) => {
+    const { detail, documentHash } = await runtime.composeSource(owner, set.id);
+    return runtime.composeSet(owner, {
+      title: "묶은 시험지",
+      selections: [
+        {
+          setId: set.id,
+          expectedRevision: detail.revision,
+          documentHash,
+          groupId: set.document.groups[0].id,
+          questionIds,
+        },
+      ],
+    });
+  };
+  it("통째로 담으면 새 이름표로 문장 · 시각 · 근거를 옮기고, 거기서 고친 문장만 다시 산다", async () => {
+    const set = await savedSet();
+    await speak(set, fakeVoice());
+    const from = await read(set.id);
+    const [source] = from.document.groups;
+    const made = await compose(from, [source.questions[0].id]);
+    const [group] = made.document.groups;
+    const before = source.transcript.lines!;
+    const lines = group.transcript.lines!;
+    const strip = ({ id: _id, ...rest }: (typeof lines)[number]) => rest;
+    expect(lines.map(strip)).toEqual(before.map(strip));
+    expect(lines.some(({ id }, i) => id === before[i].id)).toBe(false);
+    const at = (group_: typeof group) =>
+      group_.questions[0].evidenceLineIds!.map((id) =>
+        group_.transcript.lines!.findIndex((one) => one.id === id),
+      );
+    expect(at(group)).toEqual(at(source));
+    expect(at(group)).toEqual([2, 3]);
+
+    const reviewed = await runtime.reviewSet(owner, made.id, {
+      expectedRevision: made.revision,
+      kind: "rights",
+      basis: LISTENING_AI_BASIS,
+    });
+    const changed = edit(reviewed);
+    changed.groups[0].transcript.lines![0].text = "Are you ready to go now?";
+    const vendor = fakeVoice();
+    const result = await speak(
+      await runtime.updateSet(owner, made.id, changed),
+      vendor,
+    );
+    expect(vendor.said).toEqual(["Are you ready to go now?"]);
+    expect(result).toMatchObject({ boughtLines: 1, reusedLines: 4 });
+  });
+  it("음원을 잘라 담으면 맞지 않는 문장 시각을 옮기지 않는다", async () => {
+    const set = await savedSet();
+    const two = edit(set);
+    const [question] = two.groups[0].questions;
+    const choices = question.choices.map((choice) => ({
+      ...choice,
+      id: randomUUID(),
+    }));
+    two.groups[0].questions.push({
+      ...question,
+      id: randomUUID(),
+      choices,
+      answerChoiceId: choices[1].id,
+    });
+    await speak(await runtime.updateSet(owner, set.id, two), fakeVoice());
+    const ranged = edit(await read(set.id));
+    const { lines } = ranged.groups[0].transcript;
+    for (const one of ranged.groups[0].questions)
+      one.audioRange = {
+        startMs: lines![1].time!.startMs,
+        endMs: lines![3].time!.endMs,
+      };
+    const from = await runtime.updateSet(owner, set.id, ranged);
+    const [source] = from.document.groups;
+    const made = await compose(from, [source.questions[0].id]);
+    const [group] = made.document.groups;
+    expect(group.audio!.durationMs).toBeLessThan(source.audio!.durationMs);
+    expect(group.transcript).not.toHaveProperty("lines");
+    expect(group.questions[0]).not.toHaveProperty("evidenceLineIds");
+  });
+});
