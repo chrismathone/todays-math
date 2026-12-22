@@ -8,6 +8,16 @@ import {
   type ListeningStudentListItem,
 } from "@/contracts/englishListeningStudentHttp.contract";
 import { requestListeningData } from "./runtime";
+import {
+  homeworkPortions,
+  homeworkTitle,
+  monthDay,
+  portionLeft,
+  portionsDone,
+  type HomeworkPortion,
+} from "./practice/homework";
+import { createHttpPracticeSource } from "./practice/httpPracticeSource";
+import { practiceErrorLine, PracticeSourceError } from "./practice/source";
 import s from "./ListeningPages.module.css";
 
 const labels = {
@@ -26,33 +36,69 @@ const date = (value: string) =>
     minute: "2-digit",
   }).format(new Date(value));
 
-/** `practice` — 듣기평가 연습 입구 카드를 보일까(서버 스위치 `ENGLISH_LISTENING_PRACTICE` · 기본은 꺼짐) */
+/** 숙제 줄의 단추 — 그 몫을 바로 연다(연습 화면이 `?homework=&date=` 를 읽는다) */
+const portionHref = (portion: HomeworkPortion) =>
+  `/learn/english-listening/practice?${new URLSearchParams({
+    homework: portion.homework.homeworkId,
+    date: portion.date,
+  })}`;
+
+/**
+ * 학생의 «영어듣기» 첫 화면 — 선생님이 배정한 것의 한 목록(원장님 2026-12-22 «선생님의 배정화면과 학생의 듣기 화면을 완전하게
+ * 연동»). `practice`(서버 스위치 `ENGLISH_LISTENING_PRACTICE` · 기본은 꺼짐)면 듣기평가 연습의 숙제 몫(오늘 · 받는 기한 안의
+ * 늦은 몫)을 기존 듣기 과제와 같은 카드 · 단추로 앞에 싣는다 — 따로 거치는 입구 카드는 없다. 창에 돌아오면 다시 읽는다.
+ */
 export function ListeningAssignments({
   practice = false,
 }: { practice?: boolean } = {}) {
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
+  const [portions, setPortions] = useState<HomeworkPortion[]>([]);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const [practiceSource] = useState(() =>
+    practice ? createHttpPracticeSource() : null,
+  );
   useEffect(() => {
     const controller = new AbortController();
-    void requestListeningData(
-      "/api/english/learn/listening",
-      z.array(listeningStudentListItemSchema),
-      { signal: controller.signal },
-    )
-      .then((data) => {
-        if (!controller.signal.aborted) setItems(data);
+    void Promise.all([
+      requestListeningData(
+        "/api/english/learn/listening",
+        z.array(listeningStudentListItemSchema),
+        { signal: controller.signal },
+      ),
+      practiceSource ? practiceSource.today() : null,
+    ])
+      .then(([data, today]) => {
+        if (controller.signal.aborted) return;
+        setItems(data);
+        setPortions(homeworkPortions(today));
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted)
           setError(
-            reason instanceof Error
-              ? reason.message
-              : "목록을 불러오지 못했습니다.",
+            reason instanceof PracticeSourceError
+              ? practiceErrorLine(reason)
+              : reason instanceof Error
+                ? reason.message
+                : "목록을 불러오지 못했습니다.",
           );
       });
     return () => controller.abort();
-  }, [reload]);
+  }, [reload, practiceSource]);
+  // 창에 돌아오면 다시 읽는다(선생님이 그사이 숙제를 걸거나 거둘 수 있다)
+  useEffect(() => {
+    const again = () => {
+      if (document.visibilityState !== "hidden") setReload((n) => n + 1);
+    };
+    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, []);
+  const open = portions.filter((p) => portionLeft(p).length > 0);
+  const homeworkDone = portionsDone(portions);
   return (
     <main className={s.page}>
       <header className={s.heading}>
@@ -65,20 +111,6 @@ export function ListeningAssignments({
           학습 홈
         </Link>
       </header>
-      {/* 듣기평가 연습(D-166) — 회차 연습 · 실전처럼 · 숙제의 입구. 이 화면의 카드 · 단추 그대로 · 스위치가 켜졌을 때만 */}
-      {practice ? (
-        <ul className={`${s.list} ${s.entry}`} aria-label="듣기평가 연습">
-          <li>
-            <div>
-              <h2>듣기평가 연습</h2>
-              <p className={s.meta}>회차 연습 · 실전처럼 · 듣기 숙제</p>
-            </div>
-            <Link href="/learn/english-listening/practice" prefetch={false}>
-              열기
-            </Link>
-          </li>
-        </ul>
-      ) : null}
       {error ? (
         <div className={s.notice} role="alert">
           <p>{error}</p>
@@ -95,12 +127,35 @@ export function ListeningAssignments({
         </div>
       ) : items === null ? (
         <p role="status">듣기 목록을 불러오는 중입니다…</p>
-      ) : items.length === 0 ? (
+      ) : items.length === 0 && open.length === 0 ? (
         <p className={s.notice}>
-          배정된 듣기가 없습니다. 선생님이 자료를 배정하면 여기에 표시됩니다.
+          {homeworkDone
+            ? "오늘 숙제를 마쳤습니다."
+            : practice
+              ? "배정된 숙제가 없습니다. 선생님이 숙제를 내면 여기에 표시됩니다."
+              : "배정된 듣기가 없습니다. 선생님이 자료를 배정하면 여기에 표시됩니다."}
         </p>
       ) : (
-        <ul className={s.list}>
+        <ul className={s.list} aria-label="배정된 듣기">
+          {open.map((portion) => {
+            const first = portion.items[0];
+            const going = portion.items.some((i) => i.status !== "todo");
+            return (
+              <li key={portion.key}>
+                <div>
+                  <p className={s.meta}>
+                    듣기평가 숙제 ·{" "}
+                    {portion.late ? `${monthDay(portion.date)} 몫` : "오늘"}
+                  </p>
+                  <h2>{(first && homeworkTitle(first)) || "듣기평가 숙제"}</h2>
+                  <p>{portionLeft(portion).length}문항 남음</p>
+                </div>
+                <Link href={portionHref(portion)} prefetch={false}>
+                  {going ? "이어 하기" : "시작"}
+                </Link>
+              </li>
+            );
+          })}
           {items.map((item) => (
             <li key={item.id}>
               <div>

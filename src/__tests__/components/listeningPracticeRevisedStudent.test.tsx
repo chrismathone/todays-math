@@ -3,7 +3,7 @@
  *
  *  - 운영 원천(`createHttpPracticeSource`)은 «수정안» 칸을 서버에 보내지 않는다 — 학생 판의 흐름은 서버가 정한다(요청 계약에
  *    칸이 없다 · `listeningPracticeStudentRevised.test.ts`).
- *  - 학생 화면(`revised`)은 형 고르기 없이 기본형으로 시작하고, 서버가 준 수정안 판을 그대로 그린다(듣는 동안 문제).
+ *  - 학생 화면(`revised` · `homeworkOnly`)의 숙제 판은 서버가 준 수정안 판을 그대로 그린다(듣는 동안 문제 · 기본형).
  *  - 머리의 «수정안» 표는 시연(`revisedLabel`)에만 — 학생에게는 «숙제» · «틀린 문항» 같은 제 표만.
  */
 import {
@@ -22,7 +22,10 @@ import type { PracticeSource } from "@/components/learn/english-listening/practi
 import { practiceRunStartSchema } from "@/contracts/listeningPracticeHttp.contract";
 import {
   fakePlayer,
+  HOMEWORK_ID,
   ITEM,
+  practiceHomework,
+  practiceSet,
   practiceSource,
   SET_ID,
   testClock,
@@ -121,32 +124,37 @@ describe("운영 원천 — 학생 판의 흐름은 서버가 정한다", () => 
 });
 
 describe("학생 화면 — 수정안", () => {
-  it("형 고르기 없이 기본형으로 시작 · 듣는 동안 문제와 보기 · 머리에 «수정안» 표가 없다", async () => {
+  it("숙제를 시작하면 수정안 판 — 듣는 동안 문제와 보기 · 틀리면 곧장 기본형 받아쓰기 · 머리에 «수정안» 표가 없다", async () => {
     const clock = testClock();
     const audio = fakePlayer(clock);
-    const { posted } = studentApi(practiceSource(clock));
+    const { posted } = studentApi(
+      practiceSource(clock, [practiceSet()], practiceHomework()),
+    );
     render(
       <ListeningPracticeApp
         source={createHttpPracticeSource()}
         player={audio.player}
         clock={clock.clock}
         revised
+        homeworkOnly
       />,
     );
-    const dialog = await openRound();
-    expect(within(dialog).queryByRole("button", { name: "심화형" })).toBeNull();
-    fireEvent.click(within(dialog).getByRole("button", { name: "시작" }));
+    const card = await screen.findByRole("group", { name: "숙제" });
+    fireEvent.click(within(card).getByRole("button", { name: "시작" }));
     // 듣는 동안 문제와 보기(서버가 준 수정안 판)
     expect(await screen.findByRole("radio", { name: /숙제하기/ })).toBeTruthy();
     await waitFor(() =>
-      expect(posted.find((p) => p.path === "runs")?.body).toEqual({
+      expect(posted.find((p) => p.path === "runs")?.body).toMatchObject({
         setId: SET_ID,
         itemId: ITEM(1),
-        dictationForm: "basic",
+        homeworkId: HOMEWORK_ID,
       }),
     );
+    expect(posted.find((p) => p.path === "runs")?.body).not.toHaveProperty(
+      "revised",
+    );
     expect(screen.queryByText("수정안")).toBeNull();
-    // 틀리면 곧장 받아쓰기 — 다시 듣기 없이
+    // 틀리면 곧장 받아쓰기 — 다시 듣기 없이 · 숙제의 심화형도 기본형으로
     await act(async () => {
       fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
     });

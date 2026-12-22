@@ -806,7 +806,8 @@ export function ExamEnd({
   exam: PracticeExamView;
   title: string;
   elapsedMs: number | null;
-  onPractice: () => void;
+  /** 틀린 문항 연습하기 — 없으면 단추를 그리지 않는다(숙제만인 학생 화면 · 원장님 2026-12-22) */
+  onPractice?: () => void;
   onList: () => void;
 }) {
   const grade = exam.grade;
@@ -852,7 +853,7 @@ export function ExamEnd({
       />
       <TypeBars head="맞힘 / 문항" rows={rows} />
       <div className={s.btns}>
-        {wrong.length ? (
+        {wrong.length && onPractice ? (
           <button
             type="button"
             className={`${s.btn} ${s.pri} ${s.wide} ${s.big}`}
@@ -863,7 +864,7 @@ export function ExamEnd({
         ) : null}
         <button
           type="button"
-          className={`${s.btn} ${wrong.length ? "" : s.pri} ${s.wide}`}
+          className={`${s.btn} ${wrong.length && onPractice ? "" : s.pri} ${s.wide}`}
           onClick={onList}
         >
           회차 목록으로
