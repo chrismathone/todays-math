@@ -11,6 +11,7 @@ import type {
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { m3BasicScatterplot } from "@/lib/examStudy/families/reasoning/m3BasicScatterplot";
 import type { loadStudyCatalog } from "@/lib/examStudy/runtime";
@@ -462,7 +463,10 @@ describe("J30702 basic written scatterplots", () => {
         difficulty,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
         figureSvg: item.figureSvg,
       });
     }

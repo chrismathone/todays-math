@@ -9,6 +9,7 @@ import type {
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { m3BasicCenterSpread } from "@/lib/examStudy/families/reasoning/m3BasicCenterSpread";
 import type { loadStudyCatalog } from "@/lib/examStudy/runtime";
@@ -404,7 +405,10 @@ describe("J30701 basic written center and spread", () => {
         difficulty,
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
         figureSvg: item.figureSvg,
       });
     }

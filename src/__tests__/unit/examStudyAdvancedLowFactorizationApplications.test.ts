@@ -7,6 +7,7 @@ import type {
   ExamStudyGeneration,
 } from "@/contracts/examStudy.contract";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { bankSolution } from "@/lib/examStudy/briefSolution";
 import { m3LowerFactorizationApplications } from "@/lib/examStudy/families/reasoning/m3LowerFactorizationApplications";
 import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
@@ -351,7 +352,10 @@ describe("J30203 advanced-low written factorization applications", () => {
         actualFormat: "descriptive",
         content: item.content,
         answer: item.answer,
-        solution: serializeNativeSolution(item.solution, item.rubric!),
+        solution: serializeNativeSolution(
+          bankSolution(row.externalId, item.solution),
+          item.rubric!,
+        ),
       });
     }
   }, 30_000);
