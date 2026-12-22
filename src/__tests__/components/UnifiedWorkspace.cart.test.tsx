@@ -54,9 +54,6 @@ vi.mock("next/dynamic", () => ({
 vi.mock("@/components/unified/useDevAi", () => ({
   DevAiProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("@/components/unified/DevAiStatusPanel", () => ({
-  default: () => null,
-}));
 vi.mock("@/components/unified/print/WorksheetPrint", () => ({
   WorksheetPrint: () => <p>시험지 미리보기</p>,
 }));

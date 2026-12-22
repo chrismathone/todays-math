@@ -262,9 +262,6 @@ vi.mock("@/components/unified/useDevAi", () => ({
     </div>
   ),
 }));
-vi.mock("@/components/unified/DevAiStatusPanel", () => ({
-  default: () => <button>AI 연결 설정</button>,
-}));
 vi.mock("../../components/exam-builder/MathExamBuilder", () => ({
   default: function BankProbe({
     editor,
@@ -1175,9 +1172,6 @@ describe("per-account workspace menu access", () => {
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("heading", { name: "수업 요약" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "AI 연결 설정" }),
     ).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -2936,33 +2930,23 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(html).not.toHaveAttribute("data-workspace-product");
   });
 
-  it("옆 메뉴의 «AI 작업 연결» 판은 수학 제품에만 선다 (검토 #3)", async () => {
+  it("옆 메뉴에 «AI 작업 연결» 판이 없다 — 수학 · 영어 · 지식 작업실 어디에도(원장님 2026-12-22 «이제 완전 필요없을듯»)", async () => {
     render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
-    expect(
-      screen.getByRole("button", { name: "AI 연결 설정" }),
-    ).toBeInTheDocument();
+    const none = () => {
+      expect(screen.queryByText("AI 작업 연결")).toBeNull();
+      expect(screen.queryByRole("button", { name: "AI 연결 설정" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "AI 상태판 펼치기" }),
+      ).toBeNull();
+    };
+    none();
+    fireEvent.click(nav().getByRole("button", { name: "지식 작업실" }));
+    await waitFor(() => expect(window.location.hash).toBe("#ontology"));
+    none();
     fireEvent.click(brand());
     fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
     await screen.findByRole("heading", { name: "영어 패널" });
-    expect(screen.queryByRole("button", { name: "AI 연결 설정" })).toBeNull();
-    fireEvent.click(brand());
-    fireEvent.click(screen.getByRole("option", { name: "오늘 수학" }));
-    expect(
-      screen.getByRole("button", { name: "AI 연결 설정" }),
-    ).toBeInTheDocument();
-  });
-  it("지식 작업실에서는 별개 제작 도구의 CLI 연결 설정을 숨기고 다른 수학 메뉴에서는 보존한다", async () => {
-    render(<UnifiedWorkspace initialData={initialData} allowedMenus={ALL} />);
-    expect(
-      screen.getByRole("button", { name: "AI 연결 설정" }),
-    ).toBeInTheDocument();
-    fireEvent.click(nav().getByRole("button", { name: "지식 작업실" }));
-    await waitFor(() => expect(window.location.hash).toBe("#ontology"));
-    expect(screen.queryByRole("button", { name: "AI 연결 설정" })).toBeNull();
-    fireEvent.click(nav().getByRole("button", { name: "오늘의 작업" }));
-    expect(
-      screen.getByRole("button", { name: "AI 연결 설정" }),
-    ).toBeInTheDocument();
+    none();
   });
 
   it("제품 목록에서 Tab 으로 초점이 목록 밖으로 나가면 닫힌다 (검토 #13)", () => {

@@ -9,7 +9,6 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DevAiProvider, useDevAi } from "@/components/unified/useDevAi";
-import DevAiStatusPanel from "@/components/unified/DevAiStatusPanel";
 import type { DevAiResponse } from "@/lib/dev-ai/contracts";
 
 const status = {
@@ -66,12 +65,7 @@ async function concurrentHarness({ delayAbort = false } = {}) {
   });
   vi.stubGlobal("fetch", fetcher);
   const hook = renderHook(() => useDevAi(), {
-    wrapper: ({ children }) => (
-      <DevAiProvider>
-        <DevAiStatusPanel collapsed={false} onExpand={() => {}} />
-        {children}
-      </DevAiProvider>
-    ),
+    wrapper: ({ children }) => <DevAiProvider>{children}</DevAiProvider>,
   });
   await waitFor(() => expect(hook.result.current.status?.enabled).toBe(true));
   const start = (signal?: AbortSignal) =>
@@ -88,9 +82,8 @@ async function concurrentHarness({ delayAbort = false } = {}) {
     );
   return { ...hook, pending, fetcher, start, complete };
 }
-// 이 시험들은 **개발용 CLI 칸**을 잰다 — 그 칸은 개발 표면(`/dev/unified`)에만 선다.
-// jsdom 기본 경로 `/` 는 운영 표면이라 연결 상태 한 줄만 그린다(원장님 2026-09-18,
-// `devAiStatusPanelCompact.test.tsx`).
+// 이 시험들은 개발용 AI 연결 문맥(`DevAiProvider`)을 잰다 — 옆 메뉴의 «AI 작업 연결» 판은
+// 원장님 2026-12-22 «이제 완전 필요없을듯» 으로 걷었다. 경로는 개발 표면(`/dev/unified`)으로 둔다.
 beforeEach(() => {
   window.history.replaceState(null, "", "/dev/unified");
 });
@@ -132,7 +125,6 @@ describe("development AI subscription status and task controller", () => {
     expect(h.pending).toHaveLength(2);
     expect(h.result.current.activeCount).toBe(2);
     expect(h.result.current.provider).toBe("codex");
-    expect(screen.getByText("AI 작업 2개 진행 중")).toBeTruthy();
     const secondId = h.result.current.activities[1].id;
     expect(h.result.current.activities[0].id).not.toBe(secondId);
     await act(async () => {
@@ -144,7 +136,6 @@ describe("development AI subscription status and task controller", () => {
       id: secondId,
       state: "running",
     });
-    expect(screen.getByLabelText("개발용 AI 도구")).toBeDisabled();
     await act(async () => {
       h.complete(1);
       await second;
@@ -155,7 +146,6 @@ describe("development AI subscription status and task controller", () => {
       id: secondId,
       state: "complete",
     });
-    expect(screen.getByLabelText("개발용 AI 도구")).not.toBeDisabled();
   });
 
   it("cancels only the caller signal and cleans its listener without disturbing peers", async () => {
@@ -254,22 +244,21 @@ describe("development AI subscription status and task controller", () => {
     expect(h.result.current.activeCount).toBe(0);
   });
 
-  it("probes status without inference and does not invent a quota balance", async () => {
+  it("probes status without inference and keeps the chosen provider's own status", async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json(status));
     vi.stubGlobal("fetch", fetcher);
-    render(
-      <DevAiProvider>
-        <DevAiStatusPanel collapsed={false} onExpand={() => {}} />
-      </DevAiProvider>,
-    );
-    await screen.findByTitle("ChatGPT 로그인 확인");
+    const hook = renderHook(() => useDevAi(), {
+      wrapper: ({ children }) => <DevAiProvider>{children}</DevAiProvider>,
+    });
+    await waitFor(() => expect(hook.result.current.status?.enabled).toBe(true));
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0][1].method).toBeUndefined();
-    expect(screen.queryByText(/남은.*%/)).toBeNull();
-    fireEvent.change(screen.getByLabelText("개발용 AI 도구"), {
-      target: { value: "grok" },
-    });
-    expect(screen.getByTitle("Grok 로그인이 필요합니다.")).toBeTruthy();
+    act(() => hook.result.current.setProvider("grok"));
+    expect(hook.result.current.provider).toBe("grok");
+    expect(
+      hook.result.current.status?.providers.find((p) => p.id === "grok")
+        ?.status,
+    ).toBe("login-required");
   });
   it("keeps a running task on its chosen provider and cancels its request", async () => {
     let taskSignal: AbortSignal | undefined;
@@ -283,28 +272,36 @@ describe("development AI subscription status and task controller", () => {
       );
     });
     vi.stubGlobal("fetch", fetcher);
+    function Probe() {
+      const ai = useDevAi();
+      return (
+        <>
+          <output aria-label="연결">{ai.status?.enabled ? "on" : ""}</output>
+          <output aria-label="진행">{ai.activity?.state ?? ""}</output>
+          <button onClick={() => ai.cancel()}>작업 취소</button>
+        </>
+      );
+    }
     render(
       <DevAiProvider>
-        <DevAiStatusPanel collapsed={false} onExpand={() => {}} />
+        <Probe />
         <TestTask />
       </DevAiProvider>,
     );
-    await screen.findByTitle("ChatGPT 로그인 확인");
+    await waitFor(() =>
+      expect(screen.getByLabelText("연결").textContent).toBe("on"),
+    );
     fireEvent.click(screen.getByText("해설 테스트"));
-    await screen.findByText("해설 생성 중");
-    expect(
-      (screen.getByLabelText("개발용 AI 도구") as HTMLSelectElement).disabled,
-    ).toBe(true);
+    await waitFor(() =>
+      expect(screen.getByLabelText("진행").textContent).toBe("running"),
+    );
     expect(JSON.parse(fetcher.mock.calls[1][1].body).provider).toBe("codex");
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "AI 작업 취소" }));
+      fireEvent.click(screen.getByText("작업 취소"));
     });
     expect(taskSignal?.aborted).toBe(true);
-    await screen.findByText("작업 취소됨");
     await waitFor(() =>
-      expect(
-        (screen.getByLabelText("개발용 AI 도구") as HTMLSelectElement).disabled,
-      ).toBe(false),
+      expect(screen.getByLabelText("진행").textContent).toBe("cancelled"),
     );
   });
 });

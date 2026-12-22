@@ -87,7 +87,6 @@ import WorkroomHome, { formatDraftDate } from "./WorkroomHome";
 import Icon, { type WorkspaceIconName } from "./WorkspaceIcon";
 import TodayMathMark from "@/components/brand/TodayMathMark";
 import { DevAiProvider } from "./useDevAi";
-import DevAiStatusPanel from "./DevAiStatusPanel";
 import s from "./Workroom.module.css";
 import { useEnglishExtractCart } from "./useEnglishExtractCart";
 import { ENGLISH_WORKSPACE_TITLE, holdDocumentTitle } from "./workspaceTitle";
@@ -2195,13 +2194,6 @@ function UnifiedWorkspaceContent({
               </button>
             </div>
           )}
-        {/* 자료 제작의 연결 상태는 지식 작업실의 서버 판단 경로와 별개다. */}
-        {product === "math" && view !== "ontology" && can("studio") && (
-          <DevAiStatusPanel
-            collapsed={sidebarCollapsed}
-            onExpand={toggleSidebar}
-          />
-        )}
         {(hasMenus || currentUser) && (
           <div className={s.sidebarFooter}>
             {hasMenus && (

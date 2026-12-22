@@ -39,9 +39,6 @@ vi.mock("next/dynamic", () => ({
 vi.mock("@/components/unified/useDevAi", () => ({
   DevAiProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("@/components/unified/DevAiStatusPanel", () => ({
-  default: () => null,
-}));
 vi.mock("@/components/exam-builder/MathExamBuilder", () => ({
   default: ({
     editor,
