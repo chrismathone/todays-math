@@ -230,7 +230,12 @@ describe("영어 문항 API", () => {
     const shared = await edit(code.shared, { theme: "daily" });
     expect(shared.status).toBe(403);
     expect(await error(shared)).toContain("서비스 관리자");
+    // 화면은 이 칸으로 고치기 단추를 가린다 — 서버의 판정과 같은 값이다
+    const editable = async (which: string) =>
+      (await (await item(which)).json()).data.editable;
+    expect(await editable(code.shared)).toBe(false);
     signIn(undefined, { isAdmin: true, isSuperAdmin: true });
+    expect(await editable(code.shared)).toBe(true);
     expect((await edit(code.shared, { theme: "daily" })).status).toBe(200);
   });
 

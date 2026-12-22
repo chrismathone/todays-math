@@ -298,6 +298,11 @@ describe("듣기 자료 문항", () => {
       audio: { sentenceTimed: false, wordsPerMinute: null },
       question: { path: { evidenceAt: null } },
     });
+    // 이름표가 하나도 없으면 몇 사람인지 모른다 — 한 사람으로 적지 않는다
+    document.groups[0].transcript.text = "Hello there.\nIt is late.";
+    expect(only(document).items[0].metadata).toMatchObject({
+      script: { speakers: null },
+    });
   });
 
   it("학년을 모르면 줄을 만들지 않고 까닭을 돌려준다", () => {

@@ -147,7 +147,7 @@ export async function patchEnglishItem(
       code.data,
     ]);
     if (!item) return notFoundError("문항");
-    if (item.ref.store === "practice_set" && gate.session.isSuperAdmin !== true)
+    if (!item.editable)
       return jsonError(
         "FORBIDDEN",
         "모든 지점이 같이 쓰는 문항은 서비스 관리자만 고칠 수 있습니다.",

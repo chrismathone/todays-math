@@ -308,7 +308,7 @@ function listeningMetadata(input: {
       register: null,
       situation: null,
       relationship: null,
-      speakers: Math.min(6, Math.max(1, speakers.size)),
+      speakers: speakers.size ? Math.min(6, speakers.size) : null,
       voices: voicesOf(speakers),
       turns: input.lines.filter(
         (line, index) =>

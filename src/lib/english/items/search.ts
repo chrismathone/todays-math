@@ -367,6 +367,8 @@ export async function loadEnglishItems(
         number: Number(row.number),
         prompt: row.prompt,
         mine: row.mine,
+        editable:
+          row.store !== "practice_set" || access.viewer.isSuperAdmin === true,
         assignable: row.assignable,
         blockedReason: row.blocked_reason,
         use: {

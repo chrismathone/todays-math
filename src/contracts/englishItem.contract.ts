@@ -309,7 +309,8 @@ export const englishListeningMetadataSchema = z.strictObject({
     /** 어디에서 · 어떤 때 나누는 말인가 */
     situation: z.string().trim().max(100).nullable(),
     relationship: z.string().trim().max(100).nullable(),
-    speakers: z.number().int().min(1).max(6),
+    /** 화자 표지가 없는 대본은 null */
+    speakers: z.number().int().min(1).max(6).nullable(),
     voices: z.enum(["female", "male", "mixed"]).nullable(),
     turns: count,
     ...sentenceShape,
@@ -375,6 +376,8 @@ export const englishItemRowSchema = z.strictObject({
   number: z.number().int().min(1).max(100),
   prompt: z.string().max(2000),
   mine: z.boolean(),
+  /** 이 사람이 메타데이터를 고칠 수 있다 — 모든 지점이 같이 쓰는 연습 세트는 서비스 관리자만 */
+  editable: z.boolean(),
   /** 과제로 낼 수 있는가. 못 내면 까닭(«음성을 아직 만들지 않았습니다») */
   assignable: z.boolean(),
   blockedReason: z.string().max(200).nullable(),
