@@ -472,17 +472,28 @@ async function main() {
   const runs = gradesFromArgs().map(
     (grade) => new GradeRun(grade, pool, indexes),
   );
-  // 묶음은 차례로 — 모든 학년의 1묶음이 끝나야 2묶음으로 간다. 뒤 묶음은 앞 묶음의 «이미 쓴 문항»을 본다.
+  // 묶음은 차례로 — 뒤 묶음은 앞 묶음의 «이미 쓴 문항»을 본다. 다만 앞 묶음의 몇 문항을 고치느라 자리가 놀면 다음을 시작한다.
   const failed: PromiseRejectedResult[] = [];
+  const started: Promise<void>[] = [];
   for (const bundle of bundles) {
-    const sets = await Promise.allSettled(
-      runs.flatMap((run) =>
-        levels.map((level) => run.set(bundle, level, wanted)),
-      ),
+    let settled = false;
+    started.push(
+      Promise.allSettled(
+        runs.flatMap((run) =>
+          levels.map((level) => run.set(bundle, level, wanted)),
+        ),
+      ).then((sets) => {
+        failed.push(...sets.filter((s) => s.status === "rejected"));
+        settled = true;
+      }),
     );
-    failed.push(...sets.filter((s) => s.status === "rejected"));
+    for (let quiet = 0; !settled && quiet < 3;) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      quiet = pool.busy < pool.limit ? quiet + 1 : 0;
+    }
     if (failed.length) break;
   }
+  await Promise.all(started);
   console.log(pool.summary());
   for (const f of failed) console.error(String(f.reason?.message ?? f.reason));
   if (failed.length)

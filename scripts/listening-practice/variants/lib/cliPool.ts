@@ -207,6 +207,11 @@ export class CliPool {
   }
 
   /** 부른 수와 토큰 — 구독 한도를 어림하는 데 쓴다. */
+  /** 지금 도는(기다리는 것은 빼고) 부름의 수. */
+  get busy() {
+    return this.active;
+  }
+
   summary(): string {
     const one = (kind: string) => {
       const calls = this.calls.filter((c) => c.kind === kind);
