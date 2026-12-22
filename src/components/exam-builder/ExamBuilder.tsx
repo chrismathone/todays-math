@@ -807,7 +807,8 @@ export default function ExamBuilder<T>({
   /*
    * 끌어 옮기기 — 순서 바꾸기 공용 끌기(`useReorder`, 원장님 2026-12-08 «끌어 옮기기 방식이 두 가지 남았다 —
    * 하나로 합쳐»). 검토 목록은 문항 카드 전체(같은 날 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도
-   * 넣지마» — 손잡이 ⠿ 를 걷었다), 순서표는 번호 단추가 끄는 자리다. 카드 안의 단추(형식 변경 · 교체 · 삭제 ·
+   * 넣지마» — 손잡이 ⠿ 를 걷었다), 순서표도 줄 전체가 끄는 자리다(번호 단추는
+   * 손가락으로 바로 끌린다). 끄는 동안 반투명한 사본이 따라온다(원장님 2026-12-22). 카드 안의 단추(형식 변경 · 교체 · 삭제 ·
    * ↑ ↓)는 누르면 제 일을 하고 끌기를 시작하지 않는다 — 마우스는 4px 움직이면, 손가락은 길게 눌러야 끌린다.
    * 놓기의 셈 · 막대 · 흐림 · Alt+↑ ↓ · 화면 읽기 알림은 ① «쪽 순서» · ④ «문제 순서»와 한 벌이다.
    */
@@ -815,6 +816,7 @@ export default function ExamBuilder<T>({
     axis: "y" as const,
     count: questions.length,
     disabled: disabled || busy,
+    ghost: true,
     label: (index: number) => `${index + 1}번 문항`,
     onMove: ({ from, offset }: { from: number; offset: number }) => {
       change(moveItem(questions, from, offset));
@@ -2242,7 +2244,7 @@ export default function ExamBuilder<T>({
                   </div>
                 )}
                 <p className={s.conditionNote}>
-                  번호를 끌어 옮깁니다. 번호에서 Alt+위·아래 키로도 옮길 수
+                  줄을 끌어 옮깁니다. 번호에서 Alt+위·아래 키로도 옮길 수
                   있습니다.
                 </p>
                 <table className={s.orderTable} ref={orderRef}>
@@ -2264,6 +2266,9 @@ export default function ExamBuilder<T>({
                           data-exam-order
                           data-exam-index={index}
                           {...orderReorder.itemProps(index)}
+                          {...orderReorder.handleProps(index, {
+                            surface: true,
+                          })}
                         >
                           <td>
                             <button
@@ -2272,6 +2277,8 @@ export default function ExamBuilder<T>({
                               disabled={actionsDisabled}
                               {...orderReorder.handleProps(index, {
                                 className: s.orderHandle,
+                                // 키보드는 줄이 받는다 — 둘 다 받으면 두 칸 옮겨진다
+                                keys: false,
                               })}
                               onClick={() => {
                                 const target =
