@@ -131,6 +131,11 @@ export function zover(z: Z, d: number): string {
   const [a, b, e] = [z[0] / g || 0, z[1] / g || 0, d / g];
   return e === 1 ? cnum(a, b) : `\\dfrac{${cnum(a, b)}}{${e}}`;
 }
+/** 약분한 유리수. 음수의 부호는 분수 앞에 쓴다. */
+export const ratio = (n: number, d: number) => {
+  const text = zover([Math.abs(n), 0], Math.abs(d));
+  return n * d < 0 ? `-${text}` : text;
+};
 const chain = (...parts: readonly string[]) =>
   parts.filter((v, i) => v !== parts[i - 1]).join("=");
 /** 분배법칙으로 전개한 네 항. i²은 아직 바꾸지 않는다. */

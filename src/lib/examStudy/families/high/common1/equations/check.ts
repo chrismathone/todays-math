@@ -67,6 +67,8 @@ export function div(a: Sum, b: Sum): Sum {
   const top = times(a, minus(c, times(d, E("i"))));
   return reduce(times(top, rat(q(1).div(size))));
 }
+/** 켤레복소수. i 말고 다른 문자는 모두 실수로 본다. */
+export const conj = (z: Sum): Sum => minus(re(z), times(im(z), E("i")));
 /** 답을 글로 견줄 때 쓰는 꼴. 두 부분이 정수인 수만 쓴다. */
 export function show(z: Sum): string {
   const [a, b] = [int(re(z)), int(im(z))];
