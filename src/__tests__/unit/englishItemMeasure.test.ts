@@ -305,6 +305,33 @@ describe("듣기 자료 문항", () => {
     });
   });
 
+  it.each([
+    ["중2", "중2"],
+    [" 고3 ", "고3"],
+    ["중학교 1학년 · A2", "중1"],
+    ["고등학교 2학년", "고2"],
+    ["중학교 2~3학년 · B1", null],
+    ["고등학교 1 - 2학년", null],
+    ["중1·2", null],
+    ["중12", null],
+    ["초등학교 6학년", null],
+    ["B1", null],
+  ])("손으로 적은 학년 «%s» → %s", (level, grade) => {
+    const document = listeningDocument({ id: uuid(1) });
+    document.level = level;
+    document.groups[0].questions[0].metadata!.level = level;
+    delete document.groups[0].transcript.speechPace;
+    const result = listeningItemDrafts({
+      document,
+      updatedAt: "2026-12-22T00:00:00.000Z",
+    });
+    expect(result).toMatchObject(
+      grade
+        ? { ok: true, set: { grade } }
+        : { ok: false, reason: "학년을 하나로 읽을 수 없습니다." },
+    );
+  });
+
   it("학년을 모르면 줄을 만들지 않고 까닭을 돌려준다", () => {
     const document = listeningDocument({ id: uuid(1) });
     document.level = null;

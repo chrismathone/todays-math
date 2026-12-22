@@ -25,10 +25,11 @@ import {
 } from "./mediaMap";
 import { PracticeError, type PracticeSql } from "./store";
 
+export const PRACTICE_STORE_NAMESPACE = "d166-practice-store:";
 /** 이름에서 정해지는 UUID(sha256 · 판 8 · RFC 4122 변형) — 운반 세트 · 자산 ID 가 다시 돌려도 같다 */
 export function practiceStoreUuid(name: string): string {
   const hex = createHash("sha256")
-    .update(`d166-practice-store:${name}`)
+    .update(PRACTICE_STORE_NAMESPACE + name)
     .digest("hex");
   const variant = ((parseInt(hex[16]!, 16) & 0x3) | 0x8).toString(16);
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-${variant}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;

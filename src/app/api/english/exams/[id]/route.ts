@@ -17,6 +17,7 @@ import {
 } from "@/contracts/english.contract";
 import { jsonOk, notFoundError, validationError } from "@/lib/apiResponse";
 import { db } from "@/lib/db";
+import { englishExamChanged } from "@/lib/english/items/capture";
 import { fromDateOnly } from "@/lib/english/serialize";
 import {
   loadEnglishExam,
@@ -49,6 +50,7 @@ async function handlePatch(request: NextRequest, { params }: RouteContext) {
     ...(types !== undefined ? { types } : {}),
   };
   await db.englishExam.update({ where: { id }, data });
+  if (title !== undefined) englishExamChanged(owned.data);
 
   const exam = await loadEnglishExam(id);
   if (!exam) return notFoundError("시험");
@@ -67,6 +69,7 @@ async function handleDelete(request: NextRequest, { params }: RouteContext) {
   if (!owned.ok) return owned.response;
 
   await db.englishExam.delete({ where: { id } });
+  englishExamChanged(owned.data);
   return jsonOk(deleteResponseSchema, { data: { id } });
 }
 

@@ -27,7 +27,7 @@ import { isKnownExternalListeningDocument } from "../externalSourcePolicy";
 import { carriesNationalListening } from "../nationalImport";
 import { validateListeningPublication } from "../publication";
 import { addDays, HOMEWORK_LATE_DAYS, planForDate } from "./homework";
-import { practiceStoreUuid } from "./setStore";
+import { PRACTICE_STORE_NAMESPACE, practiceStoreUuid } from "./setStore";
 import { studentHomeworks, type PracticeSql } from "./store";
 
 /** 발행본은 고쳐지지 않는다 */
@@ -44,9 +44,17 @@ export interface OwnPracticeSet {
   };
 }
 
-const itemIdOf = (publicationId: string, questionId: string) =>
-  // 문항 번호는 세트를 넘어 열쇠로 쓰인다(연습 기록) — 같은 자료를 다시 발행한 것과 겹치지 않게 발행본마다 짓는다
+/** 문항 번호는 세트를 넘어 열쇠로 쓰인다(연습 기록) — 같은 자료를 다시 발행한 것과 겹치지 않게 발행본마다 짓는다 */
+export const ownItemId = (publicationId: string, questionId: string) =>
   practiceStoreUuid(`own:${publicationId}:${questionId}`);
+/**
+ * 위와 같은 번호를 SQL 안에서 — 과제 · 연습 기록에 적힌 발행본의 문항을 자료의 문항으로 되돌려 셀 때 쓴다(번호에서 거꾸로는 못 간다).
+ * 🔴 `ownItemId` 와 같은 값이어야 한다(시험이 견준다). `publication` 은 uuid, `question` 은 글 식이다.
+ */
+export const ownItemIdSql = (publication: string, question: string) =>
+  `(SELECT (substr(h, 1, 12) || '8' || substr(h, 14, 3)
+      || substr('89ab', (('x' || substr(h, 17, 1))::bit(4)::int & 3) + 1, 1) || substr(h, 18, 15))::uuid
+    FROM (SELECT encode(sha256(convert_to('${PRACTICE_STORE_NAMESPACE}own:' || ${publication}::text || ':' || ${question}, 'UTF8')), 'hex') AS h) hashed)`;
 const imageKeyOf = (questionId: string) => `own/${questionId}.png`;
 const gradeOf = (level: string | null) =>
   LISTENING_PRACTICE_GRADES.find(
@@ -70,7 +78,7 @@ export function ownPracticeSet(
     group.questions.map((question) => {
       const range = rangeOf(question, group.audio.durationMs);
       return {
-        itemId: itemIdOf(publicationId, question.id),
+        itemId: ownItemId(publicationId, question.id),
         type: typeOf(question),
         stemKo: [question.instruction, question.prompt]
           .filter(Boolean)
@@ -276,7 +284,7 @@ export function createOwnPracticeSets(
               group.questions.map((question) => {
                 const range = rangeOf(question, group.durationMs);
                 return {
-                  itemId: itemIdOf(id, question.id),
+                  itemId: ownItemId(id, question.id),
                   type: typeOf(question),
                   sentences: group.times.filter(
                     (time) => time && inside(time, range),

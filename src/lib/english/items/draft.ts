@@ -79,6 +79,8 @@ export interface EnglishItemSetDraft {
   durationMs: number | null;
   updatedAt: string;
   items: EnglishItemDraft[];
+  /** 줄을 만들지 못한 문항과 까닭 — 채우기 도구가 찍는다 */
+  dropped: { number: number; reason: string }[];
 }
 export type EnglishItemDraftResult =
   { ok: true; set: EnglishItemSetDraft } | { ok: false; reason: string };
@@ -383,6 +385,7 @@ export function practiceItemDrafts(stored: {
       0,
     ),
     updatedAt: stored.updatedAt,
+    dropped: [],
     items: set.items.map((item, index) => {
       const lines = scripts[index];
       return {
@@ -459,15 +462,27 @@ function writtenLines(text: string): ScriptLine[] {
   });
 }
 
-const isGrade = (value: unknown): value is EnglishGrade =>
-  ENGLISH_GRADES.some((grade) => grade === value);
+/** 손으로 적은 학년 — «중학교 1학년 · A2» 는 중1, «중학교 2~3학년» 처럼 하나가 아니면 고르지 않는다 */
+function gradeOf(value: string | null | undefined): EnglishGrade | null {
+  const written =
+    /^(중|고)(?:학교|등학교|등)?\s*([1-3])(?:\s*학년)?(?!\s*[~∼–,·/-]\s*[1-3])(?!\d)/.exec(
+      value?.trim() ?? "",
+    );
+  return (
+    ENGLISH_GRADES.find(
+      (grade) => written && grade === `${written[1]}${written[2]}`,
+    ) ?? null
+  );
+}
 function listeningGrade(document: ListeningDraft): EnglishGrade | null {
-  const level = document.level?.trim();
-  if (isGrade(level)) return level;
+  const level = gradeOf(document.level);
+  if (level) return level;
   for (const group of document.groups) {
     if (group.transcript.speechPace) return group.transcript.speechPace.grade;
-    for (const { metadata } of group.questions)
-      if (isGrade(metadata?.level)) return metadata.level;
+    for (const { metadata } of group.questions) {
+      const grade = gradeOf(metadata?.level);
+      if (grade) return grade;
+    }
   }
   return null;
 }
@@ -509,7 +524,13 @@ export function listeningItemDrafts(stored: {
   if (isKnownExternalListeningDocument(document))
     return { ok: false, reason: "더 쓰지 않는 외부 원본입니다." };
   const grade = listeningGrade(document);
-  if (!grade) return { ok: false, reason: "학년이 적혀 있지 않습니다." };
+  if (!grade)
+    return {
+      ok: false,
+      reason: document.level?.trim()
+        ? "학년을 하나로 읽을 수 없습니다."
+        : "학년이 적혀 있지 않습니다.",
+    };
   const national = carriesNationalListening(document);
   const all = document.groups.flatMap((group) =>
     group.questions.map((question) => ({ group, question })),
@@ -519,13 +540,22 @@ export function listeningItemDrafts(stored: {
       (transcript.lines ?? []).filter(({ speaker }) => speaker !== "N"),
     ),
   );
+  const dropped: EnglishItemSetDraft["dropped"] = [];
   const items = all.flatMap(({ group, question }, at): EnglishItemDraft[] => {
     const number = at + 1;
     const stem = [question.instruction, question.prompt]
       .map((part) => part?.trim())
       .filter(Boolean)
       .join("\n");
-    if (!stem || number > NUMBER_MAX) return [];
+    if (!stem || number > NUMBER_MAX) {
+      dropped.push({
+        number,
+        reason: stem
+          ? `${NUMBER_MAX}번까지만 목록에 넣습니다.`
+          : "발문이 비어 있습니다.",
+      });
+      return [];
+    }
     const range = question.audioRange;
     const spoken = (group.transcript.lines ?? []).filter(
       ({ speaker, time }) =>
@@ -648,6 +678,7 @@ export function listeningItemDrafts(stored: {
         : null,
       updatedAt: stored.updatedAt,
       items,
+      dropped,
     },
   };
 }
@@ -782,6 +813,7 @@ export function questionItemDrafts(
     familyOrder: 0,
     durationMs: null,
     updatedAt: stored.updatedAt,
+    dropped: [],
     items: stored.questions.map((question, index) => {
       const open = ENGLISH_OPEN_TYPES.includes(question.type);
       const position = /^[1-5]$/.test(question.answer)

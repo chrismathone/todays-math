@@ -23,6 +23,7 @@ import {
   savePassageUse,
   validateBankSetReference,
 } from "@/lib/english/bank/service";
+import { englishItemSetChanged } from "@/lib/english/items/capture";
 import {
   draftRejected,
   readEnglishV1Body,
@@ -202,6 +203,7 @@ async function handlePost(request: NextRequest, { params }: RouteContext) {
       if (verified) await savePassageUse(tx, created.id, verified);
       return { row: created, created: true as const };
     });
+    englishItemSetChanged({ store: "question_set", setId: saved.row.id });
     return jsonOk(
       englishSetResponseSchema,
       { data: serializeEnglishSet(saved.row) },

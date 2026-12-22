@@ -19,6 +19,7 @@ import {
 } from "@/contracts/english.contract";
 import { jsonOk, notFoundError, validationError } from "@/lib/apiResponse";
 import { db } from "@/lib/db";
+import { englishItemSetChanged } from "@/lib/english/items/capture";
 import {
   draftRejected,
   readEnglishV1Body,
@@ -101,6 +102,7 @@ async function handlePut(request: NextRequest, { params }: RouteContext) {
         revision: { increment: 1 },
       },
     });
+    englishItemSetChanged({ store: "question_set", setId: id });
     return jsonOk(englishSetResponseSchema, {
       data: serializeEnglishSet(updated),
     });
@@ -137,6 +139,7 @@ async function handleDelete(request: NextRequest, { params }: RouteContext) {
   if (!owned.ok) return owned.response;
 
   await db.englishQuestionSet.delete({ where: { id } });
+  englishItemSetChanged({ store: "question_set", setId: id });
   return jsonOk(deleteResponseSchema, { data: { id } });
 }
 

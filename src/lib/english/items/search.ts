@@ -18,6 +18,7 @@ import {
   type EnglishItemSkill,
 } from "@/contracts/englishItem.contract";
 import type { ScopeViewer } from "@/lib/ownerScope";
+import { ownItemIdSql } from "../listening/practice/ownSets";
 import { practiceInvalid, type PracticeSql } from "../listening/practice/store";
 
 export interface EnglishItemAccess {
@@ -62,10 +63,19 @@ function sources(access: EnglishItemAccess, p: Params) {
     UNION ALL
     SELECT 'question_set', q.id, e.user_id FROM english_question_set q JOIN english_exam e ON e.id = q.exam_id
       WHERE ${scope(viewer, p, "e.user_id", "e.branch_id")}
-  ), used AS MATERIALIZED (
-    SELECT DISTINCT h.id, h.created_at, e.value->>'setId' AS set_id, e.value->>'itemId' AS item_id
+  ), assigned AS MATERIALIZED (
+    SELECT DISTINCT h.id, h.created_at, (e.value->>'setId')::uuid AS set_id, (e.value->>'itemId')::uuid AS item_id
     FROM english_listening_practice_homework h CROSS JOIN LATERAL jsonb_array_elements(h.sequence) AS e(value)
     WHERE h.cancelled_at IS NULL AND ${scope(viewer, p, "h.owner_id", "h.branch_id")}
+  ), published AS MATERIALIZED (
+    SELECT p.id, i.set_id, i.item_id, ${ownItemIdSql("p.id", "i.item_id")} AS played_id
+    FROM english_listening_publication p JOIN english_item i ON i.store = 'listening_set' AND i.set_id = p.set_id
+    WHERE p.id IN (SELECT set_id FROM assigned)
+  ), used AS MATERIALIZED (
+    -- 직접 만든 듣기는 과제에 발행본의 번호로 적힌다 — 자료의 문항으로 되돌리고, 두 번 발행해 한 과제에 든 것은 한 번으로
+    SELECT DISTINCT a.id, a.created_at, coalesce(b.set_id, a.set_id)::text AS set_id,
+      coalesce(b.item_id, a.item_id::text) AS item_id
+    FROM assigned a LEFT JOIN published b ON b.id = a.set_id AND b.played_id = a.item_id
   ), used_item AS MATERIALIZED (
     SELECT set_id, item_id, count(*)::int AS assignments, max(created_at) AS last_at FROM used GROUP BY 1, 2
   )`;
@@ -321,15 +331,19 @@ export async function loadEnglishItems(
        SELECT i.*, o.owner_id AS source_owner FROM english_item i
          JOIN open_set o ON o.store = i.store AND o.set_id = i.set_id
        WHERE i.code = ANY(${wanted}) AND ${visible(access, p)}
+     ), played AS MATERIALIZED (
+       SELECT code, set_id, item_id::uuid AS item_id FROM shown WHERE store = 'practice_set'
+       UNION ALL
+       SELECT s.code, p.id, ${ownItemIdSql("p.id", "s.item_id")} FROM shown s
+         JOIN english_listening_publication p ON p.set_id = s.set_id WHERE s.store = 'listening_set'
      ), first_answer AS (
-       SELECT DISTINCT ON (r.student_id, r.set_id, r.item_id) r.set_id::text AS set_id, r.item_id::text AS item_id,
-         r.first_try_correct
-       FROM english_listening_practice_run r JOIN shown s ON s.set_id = r.set_id AND s.item_id = r.item_id::text
+       SELECT DISTINCT ON (r.student_id, s.code) s.code, r.first_try_correct
+       FROM english_listening_practice_run r JOIN played s ON s.set_id = r.set_id AND s.item_id = r.item_id
        WHERE r.first_try_correct IS NOT NULL AND ${scope(access.viewer, p, "r.owner_id", "r.branch_id")}
-       ORDER BY r.student_id, r.set_id, r.item_id, r.started_at, r.id
+       ORDER BY r.student_id, s.code, r.started_at, r.id
      ), rate AS (
-       SELECT set_id, item_id, count(*)::int AS answered, count(*) FILTER (WHERE first_try_correct)::int AS correct
-       FROM first_answer GROUP BY 1, 2
+       SELECT code, count(*)::int AS answered, count(*) FILTER (WHERE first_try_correct)::int AS correct
+       FROM first_answer GROUP BY 1
      )
      SELECT i.code, i.store, i.set_id::text AS set_id, i.version, i.item_id, i.skill, i.grade, i.difficulty, i.type,
        i.theme, i.origin, i.set_title, i.set_item_count, i.number, i.prompt,
@@ -339,7 +353,7 @@ export async function loadEnglishItems(
        coalesce(t.answered, 0) AS answered, coalesce(t.correct, 0) AS correct
      FROM shown i
        LEFT JOIN used_item u ON u.set_id = i.set_id::text AND u.item_id = i.item_id
-       LEFT JOIN rate t ON t.set_id = i.set_id::text AND t.item_id = i.item_id`,
+       LEFT JOIN rate t ON t.code = i.code`,
     p.values,
   );
   const byCode = new Map(rows.map((row) => [row.code, row]));

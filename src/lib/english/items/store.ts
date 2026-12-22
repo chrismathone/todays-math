@@ -226,17 +226,24 @@ async function freshCodes(
   return [...codes];
 }
 
-async function sync(
+/** 같은 자료를 두 요청이 같이 저장해도 한 번에 하나씩 — 거래가 끝나면 풀린다. 결과가 void 인 함수라 FROM 에 둔다 */
+export async function lockEnglishItemSet(
+  tx: PracticeSql,
+  setId: string,
+): Promise<void> {
+  await tx.query(
+    `SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1::text, 0))`,
+    [`english-item:${setId}`],
+  );
+}
+
+/** 이미 열린 거래 안에서 맞춘다 */
+export async function syncEnglishItemsIn(
   tx: PracticeSql,
   set: EnglishItemSetDraft,
   options: { write: boolean; random?: (below: number) => number },
 ): Promise<EnglishItemSyncResult> {
-  if (options.write)
-    // 같은 자료를 두 요청이 같이 저장해도 한 줄씩 차례로 — 결과가 void 인 함수라 FROM 에 둔다
-    await tx.query(
-      `SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1::text, 0))`,
-      [`english-item:${set.setId}`],
-    );
+  if (options.write) await lockEnglishItemSet(tx, set.setId);
   const stored = await tx.query<StoredRow>(
     `SELECT code, item_id, version, number, content_sha256, edits, classified, classify_state, classify_tries, row_sha256,
        removed_at IS NOT NULL AS removed
@@ -320,19 +327,23 @@ export const syncEnglishItems = (
   options: { write: boolean; random?: (below: number) => number },
 ): Promise<EnglishItemSyncResult> =>
   options.write
-    ? db.transaction((tx) => sync(tx, set, options))
-    : sync(db, set, options);
+    ? db.transaction((tx) => syncEnglishItemsIn(tx, set, options))
+    : syncEnglishItemsIn(db, set, options);
 
-/** 원본이 지워졌다 */
+/** 원본이 지워졌다 — 거둔(계획이면 거둘) 줄 수 */
 export async function removeEnglishItems(
   db: PracticeSql,
   ref: Pick<EnglishItemRef, "store" | "setId">,
-): Promise<void> {
-  await db.query(
-    `UPDATE english_item SET removed_at = now(), updated_at = now()
-     WHERE store = $1::text AND set_id = $2::uuid AND removed_at IS NULL`,
+  write = true,
+): Promise<number> {
+  const where = `store = $1::text AND set_id = $2::uuid AND removed_at IS NULL`;
+  const rows = await db.query<{ code: string }>(
+    write
+      ? `UPDATE english_item SET removed_at = now(), updated_at = now() WHERE ${where} RETURNING code`
+      : `SELECT code FROM english_item WHERE ${where}`,
     [ref.store, ref.setId],
   );
+  return rows.length;
 }
 
 /**

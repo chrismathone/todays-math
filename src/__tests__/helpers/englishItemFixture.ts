@@ -87,6 +87,18 @@ export async function englishItemPglite() {
         ],
       );
     },
+    /** 자료를 발행한다 — 과제에는 이 발행본의 번호가 적힌다 */
+    async publish(document: ListeningDraft, publicationId: string) {
+      await pg.query(
+        `INSERT INTO english_listening_publication(id, set_id, source_revision, snapshot) VALUES ($1,$2,$3,$4)`,
+        [
+          publicationId,
+          document.id,
+          document.revision,
+          JSON.stringify({ id: publicationId, document }),
+        ],
+      );
+    },
     async putQuestionSet(source: EnglishQuestionSetSource) {
       const examId = uuid(Number(BigInt(`0x${source.id.slice(-8)}`)) + 5_000);
       await pg.query(
