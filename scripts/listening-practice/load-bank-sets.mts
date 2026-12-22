@@ -8,7 +8,7 @@
  *    된다 — 그 전의 판은 은행 표를 읽지 않는다. 🔴 은행 문항으로 과제를 낸 뒤에는 이 코드보다 오래된 판으로 되돌리지 않는다.
  * 🔴 보관함의 버킷이 WebP 를 받아야 한다. 받지 않으면 멈추고, `--allow-webp` 를 붙이면 버킷 설정에 형식 하나를 더한다(그 밖은 그대로).
  *
- *   npx tsx --conditions=react-server --env-file=.env scripts/listening-practice/shrink-bank-pictures.mts   # 그림을 먼저 줄인다
+ *   npx tsx --conditions=react-server --env-file=.env scripts/listening-practice/shrink-bank-pictures.mts <이름 …>   # 눈으로 본 그림을 먼저 줄인다
  *   npx tsx --conditions=react-server --env-file=.env scripts/listening-practice/load-bank-sets.mts \
  *     --set /Users/bagsoseon/todays-math-data/listening-bank/중2/1/mid [--set …] [--pictures <webp 폴더>] \
  *     [--against-db] [--apply --owner <사용자 id> [--allow-webp]]
@@ -118,7 +118,7 @@ try {
     const plan = await planBankSetFolder({
       folder,
       pictures:
-        values.pictures ?? path.resolve(folder, "../../../_shared/images/webp"),
+        values.pictures ?? path.resolve(folder, "../../../_shared/images"),
     });
     await checkPracticeItemIdCollisions(plan, { planned, db });
     const state =

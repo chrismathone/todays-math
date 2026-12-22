@@ -86,7 +86,7 @@
 **적용과 싣는 차례**
 
 1. 🔴 마이그레이션 `20261222180000_listening_bank` · `20261222180100_english_item_bank` 를 먼저 적용한다. 이 표를 읽는 코드가 먼저 나가면 듣기 연습과 문항 찾기가 오류를 낸다.
-2. 그림을 줄인다 — `scripts/listening-practice/shrink-bank-pictures.mts`.
+2. 눈으로 본 그림만 이름을 적어 줄인다 — `scripts/listening-practice/shrink-bank-pictures.mts`. 싣기 도구는 `_shared/images/` 바로 아래의 WebP 를 그대로 싣는다.
 3. 묶음을 싣는다 — `scripts/listening-practice/load-bank-sets.mts`(기본은 계획만). 음성이 없는 묶음, 원고가 음성보다 새것인 묶음, 그림이 규격을 넘는 묶음은 거절한다.
 4. 보관함 `english-listening-private` 의 버킷은 음원 형식만 받는다. 처음 한 번 `--allow-webp` 로 WebP 를 더한다.
 
