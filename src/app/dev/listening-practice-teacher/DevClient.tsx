@@ -13,7 +13,6 @@ import type { DemoSet } from "@/components/english/listening/practice-teacher/de
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import workroom from "@/components/unified/Workroom.module.css";
 import studio from "@/components/english/listening/ListeningTeacherWorkspace.module.css";
-import tabs from "@/components/english/EnglishTabs.module.css";
 import f from "./devFrame.module.css";
 import { practiceDirectorPreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
 import { ListeningRoleSwitch } from "../listening-practice/RoleSwitch";
@@ -40,8 +39,6 @@ const MENU_LOW: readonly (readonly [
   ["영어듣기", "headphones"],
   ["자료은행", "paper"],
 ];
-
-type Area = "materials" | "create" | "assignments" | "practice";
 
 export function PracticeTeacherDevClient({
   real,
@@ -85,7 +82,6 @@ export function PracticeTeacherDevClient({
           : `${MEDIA}/image/${encodeKey(key)}`,
     }),
   );
-  const [area, setArea] = useState<Area>("practice");
 
   return (
     <div
@@ -135,43 +131,9 @@ export function PracticeTeacherDevClient({
             <div className={studio.workspace}>
               <WorkspacePageHeader
                 title="영어듣기"
-                description="듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다."
-              >
-                <button type="button" onClick={() => setArea("create")}>
-                  새 자료 만들기
-                </button>
-              </WorkspacePageHeader>
-              <nav
-                className={`${tabs.tabs} ${studio.areaTabs}`}
-                aria-label="영어듣기 영역"
-              >
-                {(
-                  [
-                    ["materials", "듣기 자료"],
-                    ["create", "만들기"],
-                    ["assignments", "과제와 결과"],
-                    ["practice", "듣기평가 연습"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    type="button"
-                    key={key}
-                    className={tabs.tab}
-                    aria-pressed={area === key}
-                    onClick={() => setArea(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-              {area === "practice" ? (
-                <PracticeTeacher source={source} />
-              ) : (
-                <p className={f.notice}>
-                  이 시연에는 «듣기평가 연습»만 있습니다. 다른 영역은
-                  작업실(/#english-listening)에서 봅니다.
-                </p>
-              )}
+                description="반에 숙제를 내고 검사표로 확인합니다."
+              />
+              <PracticeTeacher source={source} />
             </div>
           </section>
         </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ListeningSetDetail,
@@ -48,13 +49,23 @@ export default function ListeningStudio({
   practice = false,
 }: {
   active?: boolean;
-  /** 듣기평가 연습 탭을 보일까 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(`listeningPracticeEnabled`)가 정한다 · 기본은 꺼짐 */
+  /** 듣기평가 연습(숙제) 화면을 열까 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(`listeningPracticeEnabled`)가 정한다 · 기본은 꺼짐 */
   practice?: boolean;
   openSetRequest?: { id: string; version: number };
   onSetOpened?: (version: number) => void;
 }) {
-  const [area, setArea] = useState<Area>("materials");
-  // 교사의 «학생 화면»(`/english/listening/practice/student`)에서 «선생님»으로 돌아오면 «듣기평가 연습»을 연다 — 꼬리는 읽고 걷는다
+  /**
+   * 연습 스위치가 켜져 있으면 이 메뉴는 숙제 화면 하나다(원장님 2026-12-22 «영어듣기 내부에서도 필요없는 메뉴들 정리»).
+   * 옛 듣기 자료는 «내 시험지» · «자료은행»에서 고른 것(`openSetRequest`)만 여기서 열고, 다 보면 숙제로 돌아간다.
+   */
+  const [area, setArea] = useState<Area>(practice ? "practice" : "materials");
+  const [seenRequest, setSeenRequest] = useState<number>();
+  if (openSetRequest && openSetRequest.version !== seenRequest) {
+    setSeenRequest(openSetRequest.version);
+    if (area === "practice") setArea("materials");
+  }
+  const inPractice = area === "practice";
+  // 교사의 «학생 화면»(`/english/listening/practice/student`)에서 «선생님»으로 돌아오면 숙제 화면을 연다 — 꼬리는 읽고 걷는다
   const requestedArea = useScreenQuery().get("listeningArea");
   if (requestedArea === "practice" && practice && area !== "practice")
     setArea("practice");
@@ -118,7 +129,8 @@ export default function ListeningStudio({
   }, []);
 
   useEffect(() => {
-    if (!active) return;
+    // 숙제 화면에서는 옛 자료 목록을 읽지 않는다
+    if (!active || inPractice) return;
     const controller = new AbortController();
     request.current = controller;
     void listeningRequest<ListeningSetSummary[]>("/sets", controller.signal)
@@ -139,7 +151,7 @@ export default function ListeningStudio({
       controller.abort();
       request.current?.abort();
     };
-  }, [active]);
+  }, [active, inPractice]);
 
   useEffect(() => {
     if (!dirty && !assignmentDirty) return;
@@ -369,35 +381,72 @@ export default function ListeningStudio({
   const complete = selected
     ? englishListeningDocumentSchema.safeParse(selected.document)
     : null;
-  const busy = active && Boolean(pending);
+  const busy = active && !inPractice && Boolean(pending);
   return (
     <section
       className={`${s.studio} ${s.workspace}`}
       aria-label="영어듣기 스튜디오"
     >
       <div className={s.workspace}>
-        <WorkspacePageHeader
-          title="영어듣기"
-          description="듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다."
-        >
-          <button type="button" disabled={busy} onClick={() => beginEdit(null)}>
-            새 자료 만들기
-          </button>
-        </WorkspacePageHeader>
-        <nav
-          className={`${tabs.tabs} ${s.areaTabs}`}
-          aria-label="영어듣기 영역"
-        >
-          {(
-            [
-              ["materials", "듣기 자료"],
-              ["create", "만들기"],
-              ["assignments", "과제와 결과"],
-              ["practice", "듣기평가 연습"],
-            ] as const
-          )
-            .filter(([key]) => key !== "practice" || practice)
-            .map(([key, label]) => (
+        {inPractice ? (
+          <WorkspacePageHeader
+            title="영어듣기"
+            description="반에 숙제를 내고 검사표로 확인합니다."
+          >
+            {/* 새 창 — 숙제를 만들던 화면을 그대로 두고 나란히 본다(원장님 «학생용 화면을 같이 띄우면서») */}
+            <Link
+              href="/english/listening/practice/student"
+              prefetch={false}
+              target="_blank"
+              rel="noopener"
+              className={s.headerLink}
+            >
+              학생 화면
+            </Link>
+          </WorkspacePageHeader>
+        ) : (
+          <WorkspacePageHeader
+            title={practice ? "듣기 자료" : "영어듣기"}
+            description={
+              practice
+                ? "직접 만든 듣기 자료를 열어 보고 고칩니다."
+                : "듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다."
+            }
+          >
+            {practice ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (!allowDiscard()) return;
+                  setDraft(null);
+                  setArea("practice");
+                }}
+              >
+                숙제로 돌아가기
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => beginEdit(null)}
+            >
+              새 자료 만들기
+            </button>
+          </WorkspacePageHeader>
+        )}
+        {practice ? null : (
+          <nav
+            className={`${tabs.tabs} ${s.areaTabs}`}
+            aria-label="영어듣기 영역"
+          >
+            {(
+              [
+                ["materials", "듣기 자료"],
+                ["create", "만들기"],
+                ["assignments", "과제와 결과"],
+              ] as const
+            ).map(([key, label]) => (
               <button
                 type="button"
                 key={key}
@@ -412,8 +461,9 @@ export default function ListeningStudio({
                 {label}
               </button>
             ))}
-        </nav>
-        {pending ? (
+          </nav>
+        )}
+        {pending && !inPractice ? (
           <div role="status" className={s.notice}>
             {pending}
             <button
@@ -430,12 +480,12 @@ export default function ListeningStudio({
             </button>
           </div>
         ) : null}
-        {notice ? (
+        {notice && !inPractice ? (
           <p role="status" className={s.notice}>
             {notice}
           </p>
         ) : null}
-        {error ? (
+        {error && !inPractice ? (
           <div role="alert" className={s.error}>
             <p>{error}</p>
             {conflict ? (

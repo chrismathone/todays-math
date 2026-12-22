@@ -215,16 +215,21 @@ describe("숙제 — 새 숙제 폼", () => {
     fireEvent.click(
       within(group("받아쓰기")).getByRole("button", { name: "없음" }),
     );
-    expect(screen.queryByRole("group", { name: "받아쓰기 꼴" })).toBeNull();
+    // 새 학생 흐름(수정안)에 닿지 않는 칸은 두지 않는다(원장님 2026-12-22)
+    for (const gone of ["받아쓰기 꼴", "다시 듣기 넘어가기", "합격선"])
+      expect(screen.queryByRole("group", { name: gone })).toBeNull();
+    expect(
+      screen.queryByRole("switch", { name: /합격선 미달이면/ }),
+    ).toBeNull();
+    expect(
+      within(group("받아쓰기"))
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["틀린 문항", "없음"]);
     for (const day of ["월", "수"])
       fireEvent.click(
         within(group("숙제 요일")).getByRole("button", { name: day }),
       );
-    fireEvent.click(
-      within(group("다시 듣기 넘어가기")).getByRole("button", {
-        name: "저절로",
-      }),
-    );
     fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
     await waitFor(() => expect(source.created).toHaveLength(1));
     expect(source.created[0]).toMatchObject({
@@ -234,7 +239,7 @@ describe("숙제 — 새 숙제 폼", () => {
         start: { mode: "type", type: "detail", grades: ["middle1"] },
         weekdays: [1, 3],
         dictationScope: "none",
-        relistenAdvance: "auto",
+        relistenAdvance: "manual",
       },
     });
   });

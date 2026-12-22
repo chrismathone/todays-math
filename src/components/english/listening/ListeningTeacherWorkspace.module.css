@@ -43,6 +43,25 @@
 .workspace button:enabled {
   cursor: pointer;
 }
+.headerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height, 44px);
+  padding: 9px 14px;
+  border: 1px solid var(--control);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.headerLink:hover {
+  background: var(--side);
+}
+.headerLink:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 2px;
+}
 .workspace button:enabled:hover {
   background: var(--side);
 }

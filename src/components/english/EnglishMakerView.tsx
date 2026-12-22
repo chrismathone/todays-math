@@ -53,6 +53,9 @@ import s from "./EnglishMaker.module.css";
 
 export interface EnglishMakerViewProps {
   exam: EnglishExam;
+  /** 고를 수 있는 시험 — 둘 이상일 때만 조건 칸에서 고른다(원장님 2026-12-22 «상단의 학교 저거 빼») */
+  exams?: readonly EnglishExam[];
+  onSelectExam?: (examId: string) => void;
   materials: EnglishMaterial[];
   onSaved: (setId: string) => void;
   onNotice: (message: string, tone: "status" | "alert") => void;
@@ -263,6 +266,8 @@ function IssueList({ issues }: { issues: EnglishDraftIssue[] }) {
 
 export default function EnglishMakerView({
   exam,
+  exams = [],
+  onSelectExam,
   materials,
   onSaved,
   onNotice,
@@ -1250,9 +1255,26 @@ export default function EnglishMakerView({
             <span>
               대상 학년 <strong>{exam.grade}</strong>
             </span>
-            <span>
-              {exam.school} · {exam.title}
-            </span>
+            {exams.length > 1 && onSelectExam ? (
+              <label className={s.examSelect}>
+                저장할 시험
+                <select
+                  value={exam.id}
+                  disabled={busy !== null}
+                  onChange={(event) => onSelectExam(event.target.value)}
+                >
+                  {exams.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.school} · {item.grade} · {item.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <span>
+                {exam.school} · {exam.title}
+              </span>
+            )}
           </div>
           <section
             aria-label="외부 자료 가져오기"

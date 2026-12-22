@@ -180,6 +180,40 @@ afterEach(() => {
 });
 
 describe("EnglishMakerView — 전체 제작 작업 화면", () => {
+  it("시험은 둘 이상일 때만 조건 칸에서 고른다 — 하나면 글로만(원장님 2026-12-22 «상단의 학교 저거 빼»)", () => {
+    const onSelectExam = vi.fn();
+    const other = {
+      ...exam,
+      id: "22222222-2222-4222-8222-222222222222",
+      title: "기말고사",
+    };
+    const view = render(
+      <EnglishMakerView
+        exam={exam}
+        exams={[exam]}
+        onSelectExam={onSelectExam}
+        materials={[]}
+        onSaved={vi.fn()}
+        onNotice={vi.fn()}
+      />,
+    );
+    expect(screen.queryByLabelText("저장할 시험")).toBeNull();
+    view.rerender(
+      <EnglishMakerView
+        exam={exam}
+        exams={[exam, other]}
+        onSelectExam={onSelectExam}
+        materials={[]}
+        onSaved={vi.fn()}
+        onNotice={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("저장할 시험"), {
+      target: { value: other.id },
+    });
+    expect(onSelectExam).toHaveBeenCalledWith(other.id);
+  });
+
   it("AI 제작으로 시작하고 보조 방식은 접힌 영역에 둔다", () => {
     setup(exam, false);
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
