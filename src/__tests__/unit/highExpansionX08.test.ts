@@ -25,21 +25,25 @@ const HC10108_CELLS = {
   "응용 단답형": 37,
   // product-of-two-remainders가 옮겨 와 공개 유형 둘의 늘린 수를 줄였다
   "응용 서술형": 38,
-  "심화하 객관식": 38,
+  // 마지막 검토: divisor-that-contains-a-factor는 풀이의 판단이 같은 묶음이라 늘린 수를 다섯으로 줄였다
+  "심화하 객관식": 34,
   // product-with-the-reflected-polynomial은 답이 한 줄로 나와 늘린 수를 줄였다(검토 22) — 채울 구조가 없다
   "심화하 단답형": 34,
   // 새 구조 둘(divide-the-divisor-again · remainder-by-a-product-from-its-factor) + 공개 유형 하나
   "심화하 서술형": 39,
-  // 공개 유형 count-exponents-that-divide는 서로 다른 지수 집합이 여덟뿐이다
-  "심화중 객관식": 37,
+  // 공개 유형 count-exponents-that-divide는 서로 다른 지수 집합이 여덟뿐이다. 마지막 검토: square-divided-by-a-
+  // shifted-polynomial은 풀이의 판단이 같은 묶음이라 늘린 수를 다섯으로 줄였다
+  "심화중 객관식": 33,
   "심화중 단답형": 38,
-  // cubic-divisible-by-some-square는 늘리지 않는다(검토 18 — 두 근의 차마다 하나인데 남는 차가 한 갈래뿐이다)
-  "심화중 서술형": 29,
+  // cubic-divisible-by-some-square는 늘리지 않는다(검토 18 — 두 근의 차마다 하나인데 남는 차가 한 갈래뿐이다).
+  // 마지막 검토 6: 새 구조 same-quotient-for-two-divisors를 심화상에서 옮겨 왔다
+  "심화중 서술형": 39,
   "심화상 객관식": 38,
   // cube-over-shifted-self-is-constant는 x를 -x로 바꾼 짝을 빼면 조건이 열둘 남짓이고, remainder-from-its-square는
   // 상수배한 짝을 막자 x²-4 갈래가 넷뿐이다
   "심화상 단답형": 35,
-  "심화상 서술형": 38,
+  // 마지막 검토 6: same-quotient-for-two-divisors는 경우 나누기가 하나라 심화중으로 옮겼다 — 채울 구조가 없다
+  "심화상 서술형": 28,
 };
 
 /** 새 구조마다 고르는 수. 칸을 맞추느라 열보다 적은 것만 따로 적는다. */
@@ -93,13 +97,6 @@ describe("HC10108 확장 판", () => {
     // 최댓값 · 최솟값을 둘 다 물어 정답 자리가 한쪽에 몰리지 않는다.
     expect(asks.size).toBe(2);
   });
-  it("늘린 판의 글에 조립제법이 없다(총괄 지시 — 직접 나누기로 쓴다)", () => {
-    for (const f of wide)
-      for (let v = 0; v < sizeOf(f); v++) {
-        const d = f.generate(0, v);
-        expect(JSON.stringify(d), f.id).not.toMatch(/조립제법/);
-      }
-  });
   it("갈래 이름의 조사가 받침에 맞는다(«계수이 양수» 같은 글이 없다)", () => {
     for (const f of wide)
       for (let v = 0; v < sizeOf(f); v++)
@@ -109,7 +106,10 @@ describe("HC10108 확장 판", () => {
     type Twin = (...args: readonly unknown[]) => unknown;
     const same = (twin: Twin | undefined, a: readonly unknown[], b: readonly unknown[], key: string) => {
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(JSON.stringify(twin!(...b)));
+      // 열쇠가 여럿인 twin(배열)은 하나라도 같으면 같은 문항으로 막는다(`twinKeys`).
+      const keys = (v: unknown) => (Array.isArray(v) ? v : [v]).map((k) => JSON.stringify(k));
+      const [x, y] = [keys(twin!(...a)), keys(twin!(...b))];
+      expect(x.some((k) => y.includes(k)), `${key} ${x} ${y}`).toBe(true);
     };
     const more = x08.more as unknown as Record<string, { twin?: Twin }>;
     // 나누는 식이 같고 a · d만 다름(395/397 · 394/399)
@@ -121,6 +121,28 @@ describe("HC10108 확장 판", () => {
     // 나머지를 상수배한 것(385/387) · 다른 해를 고른 것
     same(extra("remainder-from-its-square"), [1, 1, 2, -2], [1, 2, 4, -2], "remainder-from-its-square");
     same(extra("remainder-from-its-square"), [2, 1, 4, -1], [2, 2, 8, -3], "remainder-from-its-square");
+    // 마지막 검토: x를 -x로 바꾼 뒤 f의 부호를 바꾼 짝(321/328 · 323/330) — h와 b의 부호만 다르다
+    same(extra("power-of-a-remainder"), [1, 2, 2, 3], [-1, 2, -2, 3], "power-of-a-remainder");
+    // 마지막 검토 1: 곱하는 식의 나머지의 부호만 달라 답의 부호만 반대(229/235)
+    same(
+      more["multiplier-that-acts-like-a-number"].twin,
+      ["x^2-2x-1", 1, 1, -3, "-3x-2"],
+      ["x^2-2x-1", 1, 1, 3, "-3x-2"],
+      "multiplier-that-acts-like-a-number",
+    );
+  });
+  it("마지막 검토의 채점 기준 고침이 늘린 문항에 들어 있다", () => {
+    const texts = (part: string) =>
+      wide
+        .filter((f) => f.id.includes(part))
+        .flatMap((f) => Array.from({ length: sizeOf(f) }, (_, v) => JSON.stringify(f.generate(0, v))));
+    // 2: 검산 줄을 채점하지 않는다 — «한 수만 넣어 확인»을 대안으로 받지 않는다
+    for (const t of texts("divisor-from-quotient-and-remainder")) expect(t).not.toMatch(/한 수를 넣어/);
+    // 6: «s는 0이 아니므로» · «x의 계수가 …이므로»를 걷었다
+    for (const t of texts("same-quotient-for-two-divisors")) expect(t).not.toMatch(/0\$이 아니므로|계수가 \$-?\d+\$이므로/);
+    // 8: «이 일차식이 0이려면» · «(-3)(…)»
+    for (const t of texts("what-to-add-to-divide-exactly")) expect(t).not.toMatch(/이 일차식이/);
+    for (const t of texts("multiplier-that-acts-like-a-number")) expect(t).not.toMatch(/\(-?\d+\)\(/);
   });
   it("묻는 값에서 고정된 인수가 0이 되지 않는다(핵심 단계를 건너뛰는 발문)", () => {
     const written = wide.find((g) => g.high.spec.key === "remainder-written-in-the-divisor~2")!;

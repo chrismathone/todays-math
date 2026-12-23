@@ -161,7 +161,7 @@ function onlyOne(item: HighCase, b: string, u: number, v: number): HighCase {
         `나머지를 그대로 더하면 된다고 보아 $a=${u}$, $b=${v}$로 구하였다.`,
       ],
       [
-        `다항식의 나눗셈에서 몫과 나머지는 하나로 정해지므로 $f(x)+ax+b$의 나머지도 $${S}$ 하나뿐이다. 이 일차식이 $0$이려면 두 계수가 모두 $0$이어야 하므로 나누어떨어지게 하는 값은 $a=${-u}$, $b=${-v}$ 하나씩뿐이다.`,
+        `다항식의 나눗셈에서 몫과 나머지는 하나로 정해지므로 $f(x)+ax+b$의 나머지도 $${S}$ 하나뿐이다. 이 식이 $0$이려면 두 계수가 모두 $0$이어야 하므로 나누어떨어지게 하는 값은 $a=${-u}$, $b=${-v}$ 하나씩뿐이다.`,
         "나머지가 하나로 정해진다고 썼으나 두 계수가 모두 $0$이어야 함을 밝히지 않았다.",
         "다른 $a$, $b$이면 나머지로 $0$이 아닌 일차식이나 상수가 남음을 보여도 된다.",
         "나머지의 상수항만 $0$이면 된다고 보았다.",
@@ -269,11 +269,17 @@ function shiftedSquare(item: HighCase, k: number, a: number, b: number, v: numbe
   const wrong: Wrong[] = [
     [w(C(1, a + k, b)), `$f(x)$ 대신 나누는 식 $f(x)${tail(X.times(k))}$에 $x=${v}$를 대입하였다.`],
     [w(C(1, a, -b)), "상수항을 비교할 때 부호를 잘못 보았다."],
-    [w(C(1, -a, b)), "$a$의 부호를 반대로 구했다."],
+    [w(C(1, -a, b)), shiftedFlip(k, a)],
     [w(C(1, -k * k * (a + k) - k, -k * k * b)), shiftedWhy(k)],
   ];
   return aim({ ...item, wrong }, seat([k, a, b, v]));
 }
+/** «a의 부호를 반대로»를 해설의 식으로 적는다(마지막 검토 9 — 270④ «-a+1=5에서 a=4로 구했다»). */
+const shiftedFlip = (k: number, a: number) =>
+  `$${P.v("a").plus(k).times(-k * k).tex}=${-k * k * (a + k)}$에서 $a=${-a}$로 구했다.`;
+/** «a의 부호를 반대로»를 해설의 식으로 적는다(마지막 검토 9 — 331① «a+2=0에서 이항할 때 부호를 바꾸지 않았다»). */
+const writtenFlip = (u: number, c: number) =>
+  `$${P.v("a").plus(c * u).tex}=0$에서 이항할 때 부호를 바꾸지 않아 $a=${c * u}$로 구했다.`;
 /** 나머지의 두 계수에 곱해지는 수(-k²)를 밝힌 설명 */
 const shiftedWhy = (k: number) =>
   `나머지의 두 계수에 곱해지는 $${-k * k}$${eulOf(k * k)} 빠뜨려 나머지를 $(a${sgn(k)})x+b$로 보았다.`;
@@ -591,8 +597,8 @@ export const x08: HighExpansion = {
       count: 5,
       // 나누는 식과 나머지가 같고 대입하는 값만 다른 것은 같은 식을 푸는 같은 문항이다.
       twin: (b, r) => `${b}|${r}`,
-      // 기준 1의 부분 점수를 덜 한 상태로(«나머지를 더하지 않았다»는 오류와 겹치지 않게).
-      patch: (item) => remark(item, 0, 1, "몫을 $x+a$로 놓았으나 나눗셈의 식을 쓰지 못하였다."),
+      // 기준 1의 부분 점수를 덜 한 상태로 — 곱까지 쓰고 나머지를 바르게 더하지 못한 상태(마지막 검토 3).
+      patch: (item, b) => remark(item, 0, 1, `$(${b})(x+a)$의 곱까지 썼으나 나머지를 바르게 더하지 못하였다.`),
     }),
     /* ── 심화하 ── */
     "divisor-that-contains-a-factor": more<[string, string, number, number, number, number]>({
@@ -609,7 +615,8 @@ export const x08: HighExpansion = {
           }),
           "divisor-that-contains-a-factor",
         ),
-      count: 9,
+      // 상수만 달라 풀이의 판단이 같은 묶음은 늘린 것을 다섯까지 둔다(총괄 2026-12-24 — 166~171 · 173).
+      count: 5,
       // «상수항을 잘못 계산했다»는 어떤 잘못인지 말하지 않는다. 까닭 없는 부호 설명 둘은 그 값이 나오는 생각으로 고친다.
       patch: (item, b, c, u, w) => factorWrongs(item, b, c, u, w),
       audit(b, c, u, w, a, d) {
@@ -696,8 +703,14 @@ export const x08: HighExpansion = {
           `곱의 나머지는 두 식의 나머지끼리의 곱을 다시 $${b}$로 나눈 나머지와 같다고 먼저 밝혀도 된다.`,
         );
         out = remark(out, 1, 3, `곱하는 식을 나누지 않고 그 상수항 $${M0}$${eulOf(M0)} 그대로 나머지로 보았다.`);
-        return k > 0 ? retext(out, `$(${k})(${r})$`, `$${k}(${r})$`) : out;
+        // 기준 3의 부분 점수(«상수를 곱하였다»)는 만점과 갈리지 않았다(마지막 검토 5). 남은 항이 나누어떨어짐을 밝히지
+        // 않은 상태로 쓴다.
+        out = remark(out, 3, 1, `$f(x)$의 나머지 $${r}$에 $${k}$${eulOf(k)} 곱하였으나, 남은 항이 $${b}$로 나누어떨어짐을 밝히지 않았다.`);
+        // 수를 괄호로 묶은 «(4)(-2x+3)» · «(-3)(-3x-2)»를 «4(-2x+3)» · «-3(-3x-2)»로 쓴다(마지막 검토 8).
+        return retext(out, `(${k})(${r})`, `${k}(${r})`);
       },
+      // 곱하는 식의 나머지의 부호만 다른 것은 답의 부호만 바뀐 같은 계산이다(마지막 검토 1 — 229/235).
+      twin: (b, _c, _d, k, r) => `${b}|${Math.abs(k)}|${r}`,
       audit(b, c, d, k) {
         // 기준 2의 오류(곱하는 식의 상수항을 나머지로)는 바른 나머지 k와 달라야 한다.
         return p(b).times(C(c, d)).plus(k).at("x", 0).n === k && "기준 2의 오류대로 해도 나머지가 맞음";
@@ -779,7 +792,8 @@ export const x08: HighExpansion = {
           ),
           "square-divided-by-a-shifted-polynomial",
         ),
-      count: 9,
+      // 상수만 달라 풀이의 판단이 같은 묶음은 늘린 것을 다섯까지 둔다(총괄 2026-12-24 — 265~273).
+      count: 5,
       // f와 나누는 식이 같고 묻는 값만 다른 것은 같은 문항이다.
       twin: (k, a, b) => `${k}|${a}|${b}`,
       // 공개한 판의 «나누는 식의 일차항의 계수를 답했다»는 그 값(나누는 식에 대입한 값)과 맞지 않는다. 그 값이 나오는
@@ -793,7 +807,7 @@ export const x08: HighExpansion = {
         return mismatch(item, {
           [`$f(x)$ 대신 나누는 식 $f(x)${tail(X.times(k))}$에 $x=${v}$를 대입하였다.`]: at(E(`x^2+(${a + k})x+(${b})`)),
           "상수항을 비교할 때 부호를 잘못 보았다.": at(E(`x^2+(${a})x-(${b})`)),
-          "$a$의 부호를 반대로 구했다.": at(E(`x^2-(${a})x+(${b})`)),
+          [shiftedFlip(k, a)]: at(E(`x^2-(${a})x+(${b})`)),
           [shiftedWhy(k)]: at(E(`x^2+(${r1 - k})x+(${r0})`)),
         });
       },
@@ -864,6 +878,18 @@ export const x08: HighExpansion = {
       // 두 이차식이 같으면 x⁴의 계수(답 전체에 곱해질 뿐)나 나머지만 다른 같은 계산이다(공개한 판 포함).
       count: 9,
       twin: (_c, m, k) => `${Math.min(m, k)}|${Math.max(m, k)}`,
+      // 기준 2: «a와 p가 같다는 것만으로 0»은 답이 맞으니 오류가 아니라 근거가 빠진 부분 점수로 옮기고, 오류는 틀린
+      // 값이 나오는 잘못(한쪽에만 나머지의 계수를 더함 — a=p가 0이 아닌 값이 된다)으로 쓴다(마지막 검토 4).
+      patch: (item, _c, m, k, r) => {
+        const u = p(r).at("x", 1).n;
+        const out = remark(item, 1, 1, "$a=p$만 쓰고 $x$의 계수를 비교하지 않은 채 $a=0$, $p=0$이라고 하였다.");
+        return remark(
+          out,
+          1,
+          3,
+          `$x$의 계수를 비교할 때 한쪽에만 나머지의 $x$의 계수를 더하여 $${P.v("a").times(m).plus(u).tex}=${P.v("p").times(k).tex}$로 놓아 $a$, $p$를 $0$이 아닌 값으로 구하였다.`,
+        );
+      },
     }),
     /* ── 심화상 ── */
     "square-leaves-a-multiple-of-itself": more<[number, number, number]>({
@@ -926,16 +952,21 @@ export const x08: HighExpansion = {
       count: 9,
       // 묻는 값이 제외한 수이면 f(u)가 첫 대입에서 바로 나와 x=k를 대입하는 핵심 단계를 건너뛴다(검토 3).
       test: (u, _c, _m, _b, v) => v === u && "묻는 값이 고정된 인수의 근",
-      patch: (item, ...args) => own(4)(item, ...args),
+      patch: (item, u, c, m, b, v) =>
+        rewrong(own(4)(item, u, c, m, b, v), "$a$의 부호를 반대로 구했다.", writtenFlip(u, c)),
       audit(u, c, m, b, v) {
         // 검산 쪽 도구로 a를 다시 구한다: f(u)=(cu+a)k+(mu+b)가 k에 관계없으므로 cu+a=0.
         const R = E(`((${c})k+(${m}))x+ak+(${b})`);
         const aa = -int(coef(put(put(R, "x", u), "a", 0), "k", 1));
         const at = (s: string) => int(put(E(s), "x", v));
-        const item = own(4)(x08Spec("remainder-written-in-the-divisor", u, c, m, b, v), u, c, m, b, v);
+        const item = rewrong(
+          own(4)(x08Spec("remainder-written-in-the-divisor", u, c, m, b, v), u, c, m, b, v),
+          "$a$의 부호를 반대로 구했다.",
+          writtenFlip(u, c),
+        );
         return mismatch(item, {
           "$a$를 $0$으로 보았다.": at(`(${c})x^2+(${m})x+(${b})`),
-          "$a$의 부호를 반대로 구했다.": at(`(${c})x^2+(${m - aa})x+(${b})`),
+          [writtenFlip(u, c)]: at(`(${c})x^2+(${m - aa})x+(${b})`),
           "$k$에 대한 이차항을 빠뜨렸다.": at(`(${m + aa})x+(${b})`),
           "상수항을 더하지 않았다.": at(`(${c})x^2+(${m + aa})x`),
         });
@@ -1007,6 +1038,15 @@ export const x08: HighExpansion = {
         const [lo, hi] = [Math.min(v, w), Math.max(v, w)];
         return least(`${u}|${lo}|${hi}`, `${-u}|${-hi}|${-lo}`);
       },
+      // 기준 2: 부분 점수(«일차 이하가 될 수 없음을 말하였다»)가 만점과 갈리지 않았고, 오류(«까닭을 밝히지 않았다»)는
+      // 답이 맞는 근거 누락이었다. 부분은 까닭이 빠진 상태로, 오류는 틀린 식이 나오는 잘못으로 쓴다(마지막 검토 4).
+      patch: (item, _u, _v, _w, a, b) =>
+        remark(
+          remark(item, 1, 1, "일차 이하의 식이 될 수 없다고 썼으나 두 나머지의 $x$의 계수가 다르다는 까닭을 밝히지 않았다."),
+          1,
+          3,
+          `첫째 나머지 $${C(a, b).tex}$를 그대로 $f(x)$로 보고 둘째 나눗셈의 조건을 확인하지 않았다.`,
+        ),
     }),
   }),
   extra: x08Extra,
