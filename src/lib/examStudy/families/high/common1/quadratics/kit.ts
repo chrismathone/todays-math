@@ -177,7 +177,6 @@ export const branchOf = (e: Ends) =>
   e.inside ? "꼭짓점이 범위 안에 있음" : "꼭짓점이 범위 안에 없음";
 /**
  * 꼭짓점의 자리와 양 끝의 함숫값에서 최댓값과 최솟값을 정하는 해설 두 문장.
- * 도형의 넓이를 다루는 문항은 byAxis로 좌표라는 말 없이 축으로 설명한다.
  */
 export function compare(
   f: Tri,
@@ -185,17 +184,13 @@ export function compare(
   hi: number,
   name = "f",
   letter = "x",
-  byAxis = false,
 ): [where: string, values: string] {
   const e = ends(f, lo, hi);
   const up = f[0] > 0;
   const tips = `$${got(f, lo, name)}$, $${got(f, hi, name)}$`;
-  const spot = byAxis
-    ? `그래프의 축 $${letter}=${e.h}$가`
-    : `꼭짓점의 $${letter}$좌표 $${e.h}$가`;
   if (e.inside)
     return [
-      `${spot} 주어진 범위에 속하고 그래프가 ${opens(f[0])}하므로, $${letter}=${e.h}$에서 ${up ? "최솟값" : "최댓값"} $${name}(${e.h})=${e.k}$를 가진다.`,
+      `꼭짓점의 $${letter}$좌표 $${e.h}$가 주어진 범위에 속하고 그래프가 ${opens(f[0])}하므로, $${letter}=${e.h}$에서 ${up ? "최솟값" : "최댓값"} $${name}(${e.h})=${e.k}$를 가진다.`,
       `양 끝에서의 함숫값은 ${tips}이므로 ${up ? "최댓값" : "최솟값"}은 $${up ? e.max : e.min}$이다.`,
     ];
   const left = e.h <= lo;
@@ -206,6 +201,47 @@ export function compare(
   return [
     `그래프의 축 $${letter}=${e.h}$가 ${where}, 이 범위에서 $${letter}$의 값이 커지면 $${name}(${letter})$의 값은 ${up === left ? "커진다" : "작아진다"}.`,
     `양 끝에서의 함숫값은 ${tips}이므로 최댓값은 $${e.max}$, 최솟값은 $${e.min}$이다.`,
+  ];
+}
+/**
+ * 최댓값과 최솟값을 모두 구하는 서술형의 해설 한 문장과 채점 줄.
+ * 축이 범위 안이면 꼭짓점에서의 값까지 채점 줄에 넣고, 흔한 오류는 그대로 풀면 답이 틀리는 것만 쓴다.
+ */
+export function scored(
+  f: Tri,
+  lo: number,
+  hi: number,
+  other: string,
+  name = "f",
+  letter = "x",
+): [where: string, row: [string, string, string, string]] {
+  const e = ends(f, lo, hi);
+  if (e.h === lo || e.h === hi) throw Error("축이 범위의 끝에 있습니다.");
+  const [near, far, pick, v] =
+    f[0] > 0
+      ? ["최솟값", "최댓값", "작은", e.max]
+      : ["최댓값", "최솟값", "큰", e.min];
+  const partial = "최댓값과 최솟값 가운데 하나만 근거를 들어 바르게 구했다.";
+  if (!e.inside) {
+    const [where, values] = compare(f, lo, hi, name, letter);
+    return [
+      where,
+      [
+        values,
+        partial,
+        other,
+        `축이 범위에 속하지 않는데도 꼭짓점의 함숫값을 ${near}으로 썼다.`,
+      ],
+    ];
+  }
+  return [
+    `축 $${letter}=${e.h}$가 $${lo}\\le ${letter}\\le ${hi}$에 속하므로 꼭짓점과 양 끝에서의 함숫값을 견준다.`,
+    [
+      `그래프가 ${opens(f[0])}하고 축 $${letter}=${e.h}$가 범위에 속하므로 ${near}은 $${name}(${e.h})=${e.k}$이고, 양 끝에서의 함숫값은 $${got(f, lo, name)}$, $${got(f, hi, name)}$이므로 ${far}은 $${v}$이다.`,
+      partial,
+      other,
+      `꼭짓점을 살피지 않고 양 끝의 함숫값 가운데 ${pick} 것을 ${near}으로 썼다.`,
+    ],
   ];
 }
 /** 끝점이 없는 범위에서 꼭짓점의 값을 가진다는 해설. range는 `0<x<9` 같은 범위이다. */

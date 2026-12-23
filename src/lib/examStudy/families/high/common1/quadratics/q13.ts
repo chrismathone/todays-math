@@ -61,6 +61,7 @@ import {
   peak,
   product2,
   quadT,
+  scored,
   split,
   squared,
   top,
@@ -188,7 +189,7 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
     "$x$가 $a$보다 클 때 $x$의 값이 커지면 $xy$의 값은 작아진다.",
     true,
-    "$xy=-(x-a)^2+a^2$이고 $x$가 $a$보다 크면 $(x-a)^2$의 값이 커지므로 $xy$의 값은 작아진다.",
+    "$xy=-(x-a)^2+a^2$이다. $x$가 $a$보다 클 때 $x$의 값이 커지면 $(x-a)^2$의 값도 커지므로 $xy$의 값은 작아진다.",
     "그래프의 축을 기준으로 값이 커지고 작아지는 것을 살피지 않았다.",
   ],
   [
@@ -200,7 +201,7 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
     "$0\\le x\\le a$이면 $xy$의 최솟값은 $0$이다.",
     true,
-    "$xy=-(x-a)^2+a^2$이고 $0\\le x\\le a$에서는 $x$의 값이 커질수록 $xy$의 값도 커진다. 따라서 $x=0$, $y=2a$일 때 최솟값 $0$을 가진다.",
+    "$xy=-(x-a)^2+a^2$이다. $0\\le x\\le a$에서 $x$의 값이 커지면 $(x-a)^2$의 값은 작아지므로 $xy$의 값은 커진다. 따라서 $x=0$, $y=2a$일 때 최솟값 $0$을 가진다.",
     "제한된 범위의 왼쪽 끝에서의 값을 구하지 않았다.",
   ],
   [
@@ -625,7 +626,7 @@ export const q13: HighLessonSpecs = {
         [24, 1],
         [40, 2],
         [60, 3],
-        [48, 1],
+        [72, 4],
         [56, 2],
       ] as [L: number, walls: number][],
       make(L: number, walls: number) {
@@ -641,7 +642,7 @@ export const q13: HighLessonSpecs = {
         const lead2 = even ? cf(-m / 2) : `-\\dfrac{${m}}{2}`;
         const range0 = `0<x<${ratio(L, m)}`;
         return {
-          branch: `세로 울타리가 ${["셋", "넷", "다섯"][walls - 1]}`,
+          branch: `세로 울타리가 ${["셋", "넷", "다섯", "여섯"][walls - 1]}`,
           slots: [L],
           answer: `$${v}$`,
           figure: plot({
@@ -1560,7 +1561,13 @@ export const q13: HighLessonSpecs = {
       make(L: number, m: number, lo: number, hi: number) {
         const f: Tri = [1 + m, -2 * m * L, m * L * L];
         const e = ends(f, lo, hi);
-        const [where, values] = compare(f, lo, hi, "S", "x", true);
+        const [where, row] = scored(
+          f,
+          lo,
+          hi,
+          "축에서 양 끝까지의 거리를 견주어 최댓값을 가지는 곳을 정해도 된다.",
+          "S",
+        );
         const x0 = sample(lo, hi, [e.maxAt, e.minAt]);
         return {
           branch: branchOf(e),
@@ -1584,12 +1591,7 @@ export const q13: HighLessonSpecs = {
             ],
             `두 넓이의 합을 $S(x)$라 하면 $S(x)=x^2+${m}(${L}-x)^2=${squared(f)}$이고, $${lo}\\le x\\le ${hi}$이다.`,
             where,
-            [
-              values,
-              `양 끝 가운데 한 곳에서의 함숫값만 바르게 구했다.`,
-              `축에서 양 끝까지의 거리를 견주어 최댓값을 가지는 곳을 정해도 된다.`,
-              `축이 범위에 속하는지 확인하지 않았다.`,
-            ],
+            row,
             `따라서 넓이의 합의 ${both(e.max, e.min)}이다.`,
           ],
         };
@@ -1606,7 +1608,7 @@ export const q13: HighLessonSpecs = {
           res(
             both(int(max.y), int(min.y)),
             [rest, times(E(m), rest)],
-            [a, b].map((x) => eq(`S(${x})`, put(f, "x", x))),
+            readings(f, a, b, "S"),
           ),
           {
             polygons: [corners(0, 0, c, c), corners(c, 0, L, int(m) * (L - c))],
@@ -2399,7 +2401,7 @@ export const q13: HighLessonSpecs = {
         [4, 1, 0],
         [6, 1, 8],
         [4, -1, 18],
-        [2, 1, 0],
+        [2, -1, 10],
         [8, 1, 0],
       ] as [s: number, B: number, C: number][],
       make(s: number, B: number, C: number) {

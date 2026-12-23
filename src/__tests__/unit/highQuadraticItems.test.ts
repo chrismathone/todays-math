@@ -7,7 +7,7 @@ import {
   HIGH_LESSON_SPECS,
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
-import { E, same } from "@/lib/examStudy/families/high/check";
+import { E, coef, matches, same } from "@/lib/examStudy/families/high/check";
 import { quadraticLessons } from "@/lib/examStudy/families/high/common1/quadratics";
 import {
   extremes,
@@ -26,6 +26,7 @@ import {
   quadT,
   vertexT,
 } from "@/lib/examStudy/families/high/common1/quadratics/kit";
+import { inspectSpec } from "@/lib/examStudy/families/high/family";
 import {
   graphFaults,
   readGraph,
@@ -34,6 +35,7 @@ import {
 } from "@/lib/examStudy/families/high/graph";
 import { plot } from "@/lib/examStudy/families/high/plot";
 import { shape } from "@/lib/examStudy/families/high/shape";
+import { template } from "@/lib/examStudy/families/high/spec";
 import {
   HIGH_CONCEPTS,
   highLesson,
@@ -411,6 +413,84 @@ describe("이차방정식과 이차함수의 유형", () => {
       expect(given.length, item.content).toBeGreaterThan(0);
       for (const g of given) expect(same(E(g), mine), item.content).toBe(false);
     }
+  });
+  it("한 근이 허수라는 말을 지우거나 바꾼 발문은 검산에서 거절된다", () => {
+    // 근이 실수여도 되면 a=-2p일 필요가 없어 a+b의 최댓값이나 최솟값이 달라진다.
+    const f = families.find((f) => f.id.includes("complex-root-coefficients"))!;
+    const items = itemsOf(f);
+    expect(items).toHaveLength(5);
+    expect(new Set(items.map((i) => i.answer)).size).toBe(items.length);
+    const { spec } = f.high;
+    const form = template(spec.prompt as string);
+    // 등록한 글과 견주지 않고, 인쇄된 발문만 읽어 다시 푼다.
+    const solve = (content: string) => {
+      const slots = form.read(content);
+      if (!slots) throw Error("발문을 읽을 수 없습니다.");
+      return inspectSpec(spec, slots, 0, [], null).answer;
+    };
+    for (const { content, answer } of items) {
+      expect(content).toContain("한 근이 허수 $p+qi$이다.");
+      expect(matches(answer, solve(content)), content).toBe(true);
+      expect(() => solve(content.replace("허수 ", ""))).toThrow("읽을 수 없");
+      for (const word of ["수", "복소수"])
+        expect(() => solve(content.replace("허수", word)), content).toThrow(
+          "근이 실수인 경우에",
+        );
+    }
+  });
+  it("나머지는 주어진 직선의 식과 기울기와 상수항이 모두 다르다", () => {
+    const f = families.find((f) =>
+      f.id.includes("remainder-from-line-intersections"),
+    )!;
+    for (const item of itemsOf(f)) {
+      const line = E(/직선 \$y=([^$]+)\$/.exec(item.content)![1]);
+      const rest = E(item.answer.replaceAll("$", ""));
+      for (const e of [0, 1])
+        expect(same(coef(rest, "x", e), coef(line, "x", e)), item.content).toBe(
+          false,
+        );
+    }
+  });
+  it("지나는 점의 좌표가 정답의 순서쌍과 같지 않다", () => {
+    const f = families.find((f) =>
+      f.id.includes("touching-x-axis-through-point"),
+    )!;
+    for (const item of itemsOf(f)) {
+      const [, point] = /점 \$(\([^$]+\))\$/.exec(item.content)!;
+      expect(item.answer, item.content).not.toContain(point);
+    }
+  });
+  it("축이 범위 안에 있으면 채점 기준이 꼭짓점의 함숫값을 담고 흔한 오류는 틀린 답으로 이어진다", () => {
+    let inside = 0;
+    for (const { high } of families.filter((f) => f.formats[0] === "서술형"))
+      for (const args of high.spec.args) {
+        const { steps } = high.spec.make(...args);
+        if (
+          !steps.some((s) => `${s}`.includes("꼭짓점과 양 끝에서의 함숫값을"))
+        )
+          continue;
+        inside += 1;
+        const row = steps.filter((s) => typeof s !== "string").at(-1)!;
+        expect(row[0], high.spec.key).toMatch(
+          /범위에 속하므로 최(솟|댓)값은 \$[fgS]\([^)]+\)=/,
+        );
+        // 축이 범위 안이면 «범위 밖의 꼭짓점을 썼다»는 오류는 일어날 수 없다.
+        expect(row[3], high.spec.key).toContain("꼭짓점을 살피지 않고 양 끝의");
+      }
+    expect(inside).toBeGreaterThanOrEqual(10);
+    const below = families.find((f) =>
+      f.id.includes("constant-below-difference"),
+    )!.high.spec;
+    const errors = below.args.map((args) => {
+      const { steps } = below.make(...args);
+      const row = steps.filter((s) => typeof s !== "string").at(-1)!;
+      return [
+        steps.some((s) => `${s}`.includes("주어진 범위에 속하고")),
+        row[3].startsWith("꼭짓점을 살피지 않고"),
+      ];
+    });
+    for (const [within, skipped] of errors) expect(skipped).toBe(within);
+    expect(errors.filter(([within]) => within)).toHaveLength(3);
   });
   it("객관식은 한 유형 안에서 정답의 자리와 값이 쏠리지 않는다", () => {
     for (const f of families.filter((f) => f.formats[0] === "객관식")) {

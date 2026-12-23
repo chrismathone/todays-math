@@ -61,6 +61,7 @@ import {
   opens,
   peak,
   quadT,
+  scored,
   split,
   squared,
   top,
@@ -148,7 +149,7 @@ const claimsOf = ({
       `$a=${mid}$이면 $f(x)$의 최댓값과 최솟값의 차는 $${gap}$이다.`,
       true,
       `$f(x)=${vertexT(s, mid, 0)}+${plusB(-s * mid * mid)}$이므로 ${near}은 $f(${mid})=${inB(mid, mid)}$이고, ${far}은 $f(${lo})=f(${hi})=${inB(lo, mid)}$이다. 두 값의 차는 $${gap}$이다.`,
-      "축이 범위의 한가운데 있을 때의 두 끝 값을 잘못 구했다.",
+      "축이 범위의 한가운데에 있을 때의 두 끝 값을 잘못 구했다.",
     ],
     [
       `$f(x)$의 ${far}은 $f(${lo})$와 $f(${hi})$ 가운데 ${less} 않은 것이다.`,
@@ -177,7 +178,7 @@ const claimsOf = ({
     [
       "$f(x)$의 최댓값과 최솟값의 차는 $a$의 값에 관계없이 일정하다.",
       false,
-      `$a=${mid}$이면 축이 범위의 한가운데 있어 두 값의 차가 $${gap}$이고, $a=${lo}$이면 축이 왼쪽 끝에 있어 두 값의 차가 $${L * L}$이다.`,
+      `$a=${mid}$이면 축이 범위의 한가운데에 있어 두 값의 차가 $${gap}$이고, $a=${lo}$이면 축이 왼쪽 끝에 있어 두 값의 차가 $${L * L}$이다.`,
       "축의 위치가 바뀌면 두 값의 차도 바뀐다는 것을 놓쳤다.",
     ],
     [
@@ -196,7 +197,7 @@ const claimsOf = ({
       `$f(x)$의 최댓값과 최솟값의 차는 항상 $${gap}$ 이상이다.`,
       true,
       `축이 범위에 속하면 축에서 더 먼 끝까지의 거리가 $${L / 2}$ 이상이므로 두 값의 차는 $${L / 2}^2=${gap}$ 이상이다. 축이 범위 밖에 있으면 두 값의 차는 두 끝 값의 차이고, 이 값은 축이 범위의 끝에 있을 때의 차 $${L * L}$보다 크다.`,
-      "축이 범위의 한가운데 있을 때 두 값의 차가 가장 작다는 것을 놓쳤다.",
+      "축이 범위의 한가운데에 있을 때 두 값의 차가 가장 작다는 것을 놓쳤다.",
     ],
     [
       `${above(hi)} $f(x)$의 최댓값과 최솟값의 차는 $${L * L}$보다 크다.`,
@@ -527,7 +528,12 @@ export const q12: HighLessonSpecs = {
       make(a: number, h: number, k: number, lo: number, hi: number) {
         const f = peak(a, h, k);
         const e = ends(f, lo, hi);
-        const [where, values] = compare(f, lo, hi);
+        const [where, row] = scored(
+          f,
+          lo,
+          hi,
+          "축에서 두 끝까지의 거리를 견주어 함숫값의 크기를 정해도 된다.",
+        );
         return {
           branch: branchOf(e),
           slots: [lo, hi, quadT(f)],
@@ -540,12 +546,7 @@ export const q12: HighLessonSpecs = {
               `완전제곱식으로 고칠 때 상수항을 보정하지 않았다.`,
             ],
             where,
-            [
-              values,
-              `양 끝의 함숫값 가운데 하나만 바르게 구했다.`,
-              `축에서 두 끝까지의 거리를 견주어 함숫값의 크기를 정해도 된다.`,
-              `축이 범위에 속하는지 확인하지 않고 꼭짓점의 함숫값을 썼다.`,
-            ],
+            row,
             `$x=${e.maxAt}$에서 최댓값 $${e.max}$를 가지고, $x=${e.minAt}$에서 최솟값 $${e.min}$을 가진다.`,
             `두 $x$의 값 $${e.maxAt}$, $${e.minAt}$은 모두 주어진 범위에 속한다.`,
           ],
@@ -558,7 +559,7 @@ export const q12: HighLessonSpecs = {
         return res(
           `$x=${int(max.x)}$에서 최댓값 $${int(max.y)}$, $x=${int(min.x)}$에서 최솟값 $${int(min.y)}$`,
           [eq("x", axis(E(f)))],
-          [a, b].map((v) => eq(`f(${v})`, put(E(f), "x", v))),
+          readings(E(f), a, b),
         );
       },
     }),
@@ -1028,7 +1029,12 @@ export const q12: HighLessonSpecs = {
       make(c: number, h: number, k: number, lo: number, hi: number) {
         const f = peak(c, h, k);
         const e = ends(f, lo, hi);
-        const [where, values] = compare(f, lo, hi);
+        const [where, row] = scored(
+          f,
+          lo,
+          hi,
+          "그래프를 그려 범위에 해당하는 부분만 살펴도 된다.",
+        );
         return {
           branch: branchOf(e),
           form: c > 0 ? 0 : 1,
@@ -1043,12 +1049,7 @@ export const q12: HighLessonSpecs = {
             ],
             `전개하면 $f(x)=${quadT(f)}$이므로 $a=${f[1]}$, $b=${f[2]}$이다.`,
             where,
-            [
-              values,
-              `최댓값과 최솟값 가운데 하나만 바르게 구했다.`,
-              `그래프를 그려 범위에 해당하는 부분만 살펴도 된다.`,
-              `범위를 제한하기 전의 값 $${k}$를 확인 없이 그대로 썼다.`,
-            ],
+            row,
             `따라서 주어진 범위에서 ${both(e.max, e.min)}이다.`,
           ],
         };
@@ -1066,11 +1067,7 @@ export const q12: HighLessonSpecs = {
         );
         const f = put(put(f0, "a", rat(a)), "b", rat(b));
         const [u, v] = [int(lo), int(hi)];
-        return res(
-          bothOf(f, u, v),
-          [eq("f(x)", f)],
-          [u, v].map((x) => eq(`f(${x})`, put(f, "x", x))),
-        );
+        return res(bothOf(f, u, v), [eq("f(x)", f)], readings(f, u, v));
       },
     }),
     spec({
@@ -1135,7 +1132,10 @@ export const q12: HighLessonSpecs = {
               `${values} 이 범위에서 $g(x)$의 ${name}은 $${v}$이다.`,
               `견줄 함숫값은 구했으나 $g(x)$의 ${name}을 잘못 골랐다.`,
               `꼭짓점과 양 끝의 함숫값을 표로 만들어 견주어도 된다.`,
-              `범위를 살피지 않고 실수 전체에서의 ${name}을 썼다.`,
+              // 꼭짓점이 범위 안이면 실수 전체에서 구해도 답이 같으므로 오류가 되지 않는다.
+              e.inside
+                ? `꼭짓점을 살피지 않고 양 끝의 함숫값 가운데 ${up ? "작은" : "큰"} 것을 ${name}으로 썼다.`
+                : `범위를 살피지 않고 실수 전체에서의 ${name}을 썼다.`,
             ],
             `따라서 $k\\${up ? "le" : "ge"} ${v}$이고, 구하는 $k$의 ${up ? "최댓값" : "최솟값"}은 $${v}$이다.`,
           ],
@@ -1440,7 +1440,14 @@ export const q12: HighLessonSpecs = {
         const T = Math.max(-lo, hi);
         const G: Tri = [1, p, q0];
         const e = ends(G, 0, T);
-        const [where, values] = compare(G, 0, T, "g", "t");
+        const [where, row] = scored(
+          G,
+          0,
+          T,
+          "그래프가 $y$축에 대하여 대칭임을 이용하여 $x$가 $0$ 이상인 부분만 그려도 된다.",
+          "g",
+          "t",
+        );
         return {
           branch: branchOf(e),
           slots: [lo, hi, sgn(p), sgn(q0)],
@@ -1454,12 +1461,7 @@ export const q12: HighLessonSpecs = {
             ],
             `주어진 식을 $g(t)$라 하면 $g(t)=${squared(G, "t")}$이다.`,
             where,
-            [
-              values,
-              `새 문자의 범위에서 최댓값과 최솟값 가운데 하나만 바르게 구했다.`,
-              `그래프가 $y$축에 대하여 대칭임을 이용하여 $x$가 $0$ 이상인 부분만 그려도 된다.`,
-              `꼭짓점이 새 문자의 범위에 속하는지 확인하지 않았다.`,
-            ],
+            row,
             `따라서 ${both(e.max, e.min)}이다.`,
           ],
         };
@@ -1478,7 +1480,7 @@ export const q12: HighLessonSpecs = {
         return res(
           both(M, m),
           [eq(`|${a}|`, -a), eq(`|${b}|`, b)],
-          [0, T].map((t) => eq(`g(${t})`, put(G, "t", t))),
+          readings(G, 0, T, "g", "t"),
         );
       },
     }),
@@ -1924,7 +1926,9 @@ export const q12: HighLessonSpecs = {
               `${where} ${values}`,
               `새 문자의 범위에서 최댓값과 최솟값 가운데 하나만 바르게 구했다.`,
               `인수분해된 식에서 두 근의 한가운데를 축으로 써도 된다.`,
-              `새 문자의 꼭짓점이 범위에 속하는지 확인하지 않았다.`,
+              e.inside
+                ? `꼭짓점을 살피지 않고 양 끝의 함숫값 가운데 작은 것을 최솟값으로 썼다.`
+                : `축이 새 문자의 범위에 속하지 않는데도 꼭짓점의 함숫값을 최솟값으로 썼다.`,
             ],
             `따라서 ${both(e.max, e.min)}이다.`,
           ],
@@ -2388,11 +2392,11 @@ export const q12: HighLessonSpecs = {
       why: "두 계수를 어느 한 문자로 나타낼지와 주어진 계수의 범위를 그 문자의 범위로 옮기는 것을 스스로 정해야 한다.",
       concepts: [1],
       pre: [CONJ, VIETA, INEQUALITY, MINIMUM],
-      prompt: `두 실수 $p$, $q$는 $p-q=@$를 만족하고, 두 실수 $a$, $b$에 대하여 이차방정식 $x^2+ax+b=0$의 한 근이 $p+qi$이다. $@\\le a\\le @$일 때, $a+b$의 최댓값과 최솟값의 합을 구하시오.`,
+      prompt: `두 실수 $p$, $q$는 $p-q=@$를 만족하고, 두 실수 $a$, $b$에 대하여 이차방정식 $x^2+ax+b=0$의 한 근이 @ $p+qi$이다. $@\\le a\\le @$일 때, $a+b$의 최댓값과 최솟값의 합을 구하시오. (단, $i=\\sqrt{-1}$)`,
       args: [
         [5, 1, 4],
         [-3, -2, 2],
-        [3, -1, 1],
+        [3, -2, 1],
         [7, 2, 6],
         [-5, -1, 2],
       ] as [d: number, lo: number, hi: number][],
@@ -2402,18 +2406,18 @@ export const q12: HighLessonSpecs = {
         const back = `(p${sgn(-d)})`;
         return {
           branch: branchOf(e),
-          slots: [d, -2 * hi || 0, -2 * lo || 0],
+          slots: [d, "허수", -2 * hi || 0, -2 * lo || 0],
           answer: `$${e.max + e.min}$`,
           steps: [
-            `계수가 모두 실수이므로 $q$가 $0$이 아니면 켤레복소수 $p-qi$도 근이다. 이때 두 근의 합은 $2p$, 곱은 $p^2+q^2$이므로 $a=-2p$, $b=p^2+q^2$이다.`,
-            `$a=-2p$에서 $p=-\\dfrac{a}{2}$이므로 $${-2 * hi || 0}\\le a\\le ${-2 * lo || 0}$이면 $${lo}\\le p\\le ${hi}$이다. 이 범위에서 $q=p${sgn(-d)}$는 $0$이 되지 않는다.`,
+            `$p+qi$가 허수이므로 $q$는 $0$이 아니다. 계수가 모두 실수이므로 켤레복소수 $p-qi$도 근이다. 두 근의 합은 $2p$, 곱은 $p^2+q^2$이므로 $a=-2p$, $b=p^2+q^2$이다.`,
+            `$a=-2p$에서 $p=-\\dfrac{a}{2}$이므로 $${-2 * hi || 0}\\le a\\le ${-2 * lo || 0}$이면 $${lo}\\le p\\le ${hi}$이다. 이 범위의 모든 $p$에서 $q=p${sgn(-d)}$는 $0$이 아니므로 조건에 맞는다.`,
             `$S(p)=a+b$라 하면 $S(p)=-2p+p^2+${back}^2=${squared(S, "p")}$이다.`,
             ...compare(S, lo, hi, "S", "p"),
             `따라서 최댓값과 최솟값의 합은 $${e.max}+${wrap(e.min)}=${e.max + e.min}$이다.`,
           ],
         };
       },
-      check([d, a0, a1]) {
+      check([d, kind, a0, a1]) {
         const w = int(d);
         // a+b를 해설과 달리 a의 식으로 나타내어 두 값을 구한다.
         const [low0, high0] = [int(a0), int(a1)];
@@ -2423,7 +2427,20 @@ export const q12: HighLessonSpecs = {
         const [M, m] = pair(A, low0, high0, "a");
         const [u, v] = [-high0 / 2, -low0 / 2];
         need(Number.isInteger(u) && Number.isInteger(v));
-        need(w < u || w > v, "실근이 될 수 있습니다.");
+        // q=0인 경우. 근이 허수라고 적혀 있지 않으면 p=d가 한 실근이고 다른 근은 아무 실수나 된다.
+        // 그때 b=-d^2-ad이므로 a+b는 a의 일차식이고, 이 값까지 넣어도 답이 같아야 한다.
+        if (kind !== "허수") {
+          const line = minus(E("a"), times(E(d), plus(E(d), E("a"))));
+          for (const a of [low0, high0]) {
+            const s = size(put(line, "a", a));
+            need(
+              size(m) <= s && s <= size(M),
+              "근이 실수인 경우에 최댓값이나 최솟값이 달라집니다.",
+            );
+          }
+        }
+        // 근이 허수이면 p=d가 빠진다. 범위에 들어 있으면 두 값을 실제로 가지는지 다시 따져야 한다.
+        need(w < u || w > v, "q가 0이 되는 p가 범위에 있습니다.");
         const im = minus(E("p"), E(d));
         const S = total(E("-2p"), E("p^2"), times(im, im));
         return res(
