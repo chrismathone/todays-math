@@ -26,6 +26,10 @@ import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import { db } from "@/lib/db";
 import { kstDateOf } from "@/lib/kstDate";
 import { arcadeChapters } from "@/lib/math-arcade/pool";
+import { BANK_DRILL_CODES } from "@/lib/math-arcade/bankDrillCodes";
+import { buildArcadeDrillPool } from "@/lib/math-arcade/drillStandard";
+import { ARCADE_EXAMPLES } from "@/lib/math-arcade/examples";
+import { ARCADE_GAMES } from "@/lib/math-arcade/types";
 import {
   addDays,
   chapterOfDay,
@@ -190,12 +194,46 @@ async function existingByRequest(account: AccountAccess, requestId: string) {
  * 반으로 내면 그 반의 지금 학생 전부(반 표시 `classId`), 학생으로 내면 그 학생(반 표시 없음). 반과 겹친 학생은 반 쪽 한 줄.
  * 대상이 내 범위 밖이거나 없으면 아무것도 남기지 않고 거절한다.
  */
+/**
+ * 재료가 단원에 매인 게임(유형 계산 · 예·반례 쓰기)은 재료가 없는 단원에서 닫힌다 — 그런 단원에 내면 그날 몫을 끝낼 수 없다.
+ * 학생 화면의 닫힘 판정(`ArcadeApp` 의 `closed` · `homeworkArcade.ts`)과 같은 원천으로 본다. 유형 계산은 중등 단원만, 문제은행 몫이 있어도 열린다.
+ */
+export function missingMaterial(
+  settings: Pick<MathStudyHomeworkSettings, "chapterKeys" | "games">,
+): { chapter: string; game: "drill" | "example" } | null {
+  const titles = new Map(
+    arcadeChapters().flatMap((grade) =>
+      grade.chapters.map(
+        (chapter) => [chapter.key, `${grade.grade} ${chapter.title}`] as const,
+      ),
+    ),
+  );
+  for (const key of settings.chapterKeys) {
+    if (
+      settings.games.includes("drill") &&
+      // 초등 답 꼴은 아직 판정하지 않아 학생 화면이 초등 단원의 유형 계산을 닫는다(`homeworkArcade.ts`)
+      (!key.startsWith("중") ||
+        (!BANK_DRILL_CODES[key] && !buildArcadeDrillPool(key).length))
+    )
+      return { chapter: titles.get(key) ?? key, game: "drill" };
+    if (settings.games.includes("example") && !ARCADE_EXAMPLES[key]?.length)
+      return { chapter: titles.get(key) ?? key, game: "example" };
+  }
+  return null;
+}
+
 export async function createMathStudyHomework(
   account: AccountAccess,
   input: MathStudyHomeworkCreate,
 ): Promise<MathStudyHomework> {
   const again = await existingByRequest(account, input.requestId);
   if (again) return again;
+  const missing = missingMaterial(input.settings);
+  if (missing)
+    throw new MathStudyRefusal(
+      422,
+      `«${missing.chapter}» 단원에는 «${ARCADE_GAMES[missing.game].name}» 재료가 없습니다. 그 게임을 빼거나 단원을 바꾸세요.`,
+    );
 
   // 쓰기 — 듣기 숙제의 대상 확인과 같은 권한(`test:write`)
   const scope = await accessibleClassesWhere(account, "test:write", {

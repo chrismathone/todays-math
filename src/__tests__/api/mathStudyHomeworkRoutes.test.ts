@@ -193,9 +193,9 @@ vi.mock("@/lib/db", async () => {
         for (const row of data)
           if (!f.rounds.some((r) => r.id === row.id))
             f.rounds.push({
-              homeworkId: null,
-              homeworkDate: null,
               ...row,
+              homeworkId: row.homeworkId ?? null,
+              homeworkDate: row.homeworkDate ?? null,
               playedAt: new Date(),
             });
         return { count: data.length };
@@ -272,7 +272,7 @@ const cancel = (id: string, headers = {}) =>
     send(`/api/math-study/homeworks/${id}/cancel`, "POST", {}, headers),
     params(id),
   );
-const today = () => GET_TODAY(send("/api/learn/math-study/today"));
+const today = () => GET_TODAY();
 const round = (extra: Record<string, unknown> = {}) => ({
   roundId: crypto.randomUUID(),
   game: "truth",
@@ -413,6 +413,23 @@ describe("POST /api/math-study/homeworks", () => {
     ).toBe(true);
     expect(f.homeworks).toEqual([]);
     expect(f.targets).toEqual([]);
+  });
+
+  it("재료가 없는 단원에 유형 계산 · 예·반례 쓰기를 내면 끝낼 수 없어 거절", async () => {
+    world.session = teacherSession();
+    const elementary = arcadeChapters()[0]!.chapters[0]!.key;
+    for (const game of ["drill", "example"] as const) {
+      const response = await create(
+        body({
+          settings: { ...settings, chapterKeys: [elementary], games: [game] },
+        }),
+      );
+      expect(response.status).toBe(422);
+      expect((await response.json()).error.message).toContain(
+        "재료가 없습니다",
+      );
+    }
+    expect(f.homeworks).toEqual([]);
   });
 
   it("틀린 입력 · 다른 사이트 · 메뉴 없는 교사 · 학생은 거절", async () => {
