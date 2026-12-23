@@ -78,6 +78,10 @@ const CHAPTER_OF: Readonly<Record<string, string>> = {
   "g9-circle": "중3::6. 원의 성질",
   "g9-statistics": "중3::7. 통계",
 };
+/** 탐험 단원의 대단원 열쇠 — 초등 단원이면 null. */
+export const arcadeChapterOfUnit = (unitId: string): string | null =>
+  CHAPTER_OF[unitId] ?? null;
+
 /** 카드 id 가 단원 id 와 같은 글자인 것(`g8-inequality` · `g8-similarity` …)도 같은 대단원이라 먼저 봐도 된다. */
 const SPLIT_CARDS: ReadonlySet<string> = new Set([
   "g7-polyhedron",

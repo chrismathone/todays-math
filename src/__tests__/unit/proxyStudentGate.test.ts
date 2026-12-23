@@ -91,6 +91,7 @@ const LEARN_PAGES = [
   "/learn/math-srs",
   "/learn/math-srs/algebra",
   "/learn/math-explorers",
+  "/learn/arcade",
   // «오늘의 기억» 새 앱 — 첫 화면과 그 아래 화면(주소는 화면 쪽이 정한다)
   "/learn/fading",
   "/learn/fading/session",
@@ -394,6 +395,7 @@ describe("🔴 첫 비밀번호를 바꾼 학생 — 지나가는 것의 집합�
           "/learn/math-srs",
           "/learn/math-srs/algebra",
           "/learn/math-explorers",
+          "/learn/arcade",
           "/learn/fading",
           "/learn/fading/session",
           `/learn/fading/concepts/${UUID}`,

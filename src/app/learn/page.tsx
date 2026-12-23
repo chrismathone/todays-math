@@ -5,6 +5,7 @@ import { fadingEnabled } from "@/lib/fading/enabled";
 import { readJourneyTheme } from "@/lib/journeyThemeStore";
 import { getStudentHomeWithoutMath } from "@/lib/learn/studentMathHidden";
 import { getStudentSession } from "@/lib/learn/studentRequest";
+import { classHasArcade } from "@/lib/math-arcade/studentArcadeGrade";
 import { TextbookReturnLink } from "@/components/learn/textbook/TextbookReturnLink";
 
 export const metadata: Metadata = { title: "수학 탐험 · 오늘 수학" };
@@ -31,9 +32,10 @@ export default async function LearnHomePage({
   // 기존 진도·풀이 기록과 새 복습 기록은 각자의 저장 경로를 유지한다.
   const view = query.view === "collection" ? "collection" : undefined;
   // 진도판 테마(학원 전체 한 벌) — 읽다 실패해도 학생 첫 화면은 지금 판으로 뜬다.
-  const { theme } = await readJourneyTheme().catch(() => ({
-    theme: "classic" as const,
-  }));
+  const [{ theme }, arcade] = await Promise.all([
+    readJourneyTheme().catch(() => ({ theme: "classic" as const })),
+    classHasArcade(student.studentId),
+  ]);
   return (
     <>
       {query.fromTextbook && (
@@ -48,6 +50,7 @@ export default async function LearnHomePage({
         initialView={view}
         journeyTheme={theme}
         conceptMemoryEnabled={fadingEnabled()}
+        arcade={arcade}
       />
     </>
   );
