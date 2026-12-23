@@ -148,7 +148,7 @@
 | 24 | 심화중 | 서술형 | `legs-of-right-triangle-from-perimeter-and-area` | 둘레의 길이와 넓이로 구하는 직각삼각형의 두 직각변의 길이 | 문제해결 | 두 직각변이 무리수 / 정수 |
 | 25 | 심화상 | 객관식 | `sum-of-constants-from-common-positive-pair-of-two-systems` | 두 연립방정식의 공통인 해 가운데 x, y가 모두 양수인 것으로 구하는 두 상수의 합 | 추론 | 상수항을 없앤 식에 xy항이 있음 / 없음 |
 | 26 | 심화상 | 객관식 | `extreme-difference-of-coordinates-over-real-pairs` | x+y와 xy로 바꾸어 푼 실수인 해에서 x-y의 최댓값 또는 최솟값 | 추론 | 두 경우 모두 실수 / 한 경우만 |
-| 27 | 심화상 | 단답형 | `largest-sum-of-coordinates-as-product-constant-varies` | xy=k의 k가 실수 전체에서 변할 때 실수인 해의 x+y의 최댓값 | 추론 | xy의 계수가 양수 / 음수 |
+| 27 | 심화상 | 단답형 | `largest-plus-smallest-positive-coordinate-sum-as-product-constant-varies` (12절에서 바꿈 — 처음 열쇠 `largest-sum-of-coordinates-as-product-constant-varies`) | xy=k의 k가 범위 안에서 변할 때 x+y>0인 실수인 해의 x+y의 최댓값과 최솟값의 합 | 추론 | 최댓값이 판별식의 끝 / 최솟값이 판별식의 끝 |
 | 28 | 심화상 | 단답형 | `sum-of-two-digit-numbers-from-digit-form-and-reversal-difference` | 각 자리의 숫자의 제곱의 합에서 곱을 뺀 값과 자리를 바꾼 수와의 차로 찾는 두 자리 자연수의 합 | 문제해결 | 두 경우 모두 두 자리 자연수 / 한 경우는 십의 자리의 숫자가 0 |
 | 29 | 심화상 | 서술형 | `constants-and-pairs-for-single-solution-with-moving-line` | 한 식의 우변에만 문자가 있을 때 해가 오직 한 쌍이 되는 k의 값과 그때의 해 | 추론 | 빼서 얻은 일차식에 x가 있음 / 없음 |
 | 30 | 심화상 | 서술형 | `volume-of-box-from-height-diagonal-and-surface-area` | 높이와 대각선의 길이, 겉넓이로 구하는 직육면체의 부피 | 문제해결 | 밑면이 정사각형이 아님 / 정사각형 |
@@ -387,3 +387,24 @@ HC10221 에서 식 하나가 겹치는 것이 처음 판에 12건이었다. 이�
 - 시험: `highSystemItems` · `highItems` · `highEngineEntries` · `highReasoningRegistry` 80 / 80 통과, `highEquationItems` · `highQuadraticItems` · `highRootItems` 통과. `highItemsAdoptionPglite` 는 외장 디스크(exFAT)의 `prisma/migrations/._*` 파일을 폴더로 읽다 시작 전에 멈춘다(이번 변경과 관계없음).
 - `npm run type-check` 0건, 바꾼 파일 `eslint` 0건.
 - 채택 명부 · `highItemEntries.json` · 공용 표기 · 조립 코드는 고치지 않았다. 다른 검토자가 정답 없이 다시 푸는 일은 남았다.
+
+## 12. HC10221 131~135 재검토의 반영 (총괄 task_bde776a66f08)
+
+재검토의 고칠 흠 둘(실수 조건이 답에 쓰이지 않음 · 셋째 문단의 «이 조건은 늘 성립»)을 문항의 구조를 바꾸어 닫았다. HC10219 · HC10220 과 HC10221 의 다른 145문항은 글이 바뀌지 않았다.
+
+- **물음을 바꿨다.** «$k$의 값이 $g$ 이상인 실수 전체에서 변할 때, 실수인 해 가운데 $x+y>0$인 것의 $x+y$의 최댓값과 최솟값의 합». 한쪽 끝은 판별식의 끝($u^2-4k=0$, $x=y$)에서, 다른 쪽 끝은 주어진 범위의 끝 $k=g$에서 나온다. 판별식을 빼면 한쪽 끝이 없어지고(한없이 커지거나 0에 다가감), 주어진 범위를 빼면 다른 쪽 끝이 없어진다.
+- **판별식의 끝이 최댓값을 정하는 문항 셋**(xy의 계수가 $-2a<b<2a$ — $u^2$이 $k$가 클수록 커짐: 답 7, 10, 14), **최솟값을 정하는 문항 둘**($b>2a$ — $u^2$이 $k$가 작을수록 커짐: 답 9, 6). 다섯 모두 두 끝을 써야 답이 나온다. 정답 다섯은 서로 다르다.
+- **$u$가 양수일 조건**($u^2>0$)도 일차부등식으로 풀어 적고, 그 끝이 왜 범위를 정하지 않는지 문장으로 적었다(첫 갈래는 $g>-A/m$, 둘째 갈래는 판별식의 끝이 더 안쪽). 재검토 2의 «이 조건은 늘 성립»은 «주어진 범위 안에서는 $u$가 양수일 조건이 늘 성립»으로 좁혔다. 연립부등식 · 이차부등식이라는 말과 절차는 쓰지 않았다.
+- **생성이 멈추는 것**: 주어진 범위의 끝이 판별식의 끝보다 작지 않음, $u$가 양수일 조건이 범위의 끝을 정함, 한쪽 끝만 넣은 값($t$, $2t$, $4s$)이 정답과 같음.
+- **검산**(`check`): 판별식을 쓰지 않고, $k=j/12$ 마다 첫째 식에서 $S=x^2+y^2$을 구해 «$S\ge 2|k|$» 와 «$S+2k>0$» 을 정수로 가려 $x+y$의 최댓값 · 최솟값을 잰다. 범위를 빼면 끝이 재는 끝에 닿거나 답이 달라져야 한다.
+- **시험**(`highSystemItems` «HC10221 131~135»): $k$를 1/24 간격으로 넣어 답을 다시 구하고, 한 끝이 $g$, 다른 끝이 $x=y$가 되는 $k$인지, 범위를 빼거나 판별식을 뺀 답이 다른지, 한쪽 끝만 넣은 값(두 배 포함)이 답이 아닌지, 답 다섯이 다른지, 판별식의 끝이 최댓값을 정하는 문항이 셋 이상인지 본다.
+- 유형 열쇠를 `largest-plus-smallest-positive-coordinate-sum-as-product-constant-varies` 로 바꿨다(물음이 «최댓값»에서 «최댓값과 최솟값의 합»으로 바뀜). 알파벳 차례가 같은 자리라 번호 131~135 는 그대로다.
+
+| 검사 | HC10221 |
+|---|---|
+| 독립 검산(`audit.ts`) · 변조 시도 · 거절 · 답이 안 바뀌는 자리 | 0 / 150 · 1,190 · 1,190 · 0 |
+| 정답 번호 ①②③④⑤ | 10씩 |
+| 별책 조판: 놓인 문항 · 걸린 것 · 쪽(학생 · 해설) | 150 · 0 · 52 · 77 |
+| 운영 문제은행과 같은 발문 · 뼈대 · 이름만 바꾼 것 · 말(`compare-live.ts`, 읽기 전용) | 0 (세 차시 450문항) |
+
+- 시험: `highSystemItems` 33 / 33, `highItems` · `highEngineEntries` · `highReasoningRegistry` · `highJosa` 67 / 67 통과. `npm run type-check` 0건, 바꾼 파일 `eslint` 0건.

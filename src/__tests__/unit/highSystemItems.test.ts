@@ -782,29 +782,51 @@ describe("독립 검토의 반영 — 오답 · 조건 · 중복", () => {
     }
   });
 
-  it("HC10221 131~135: k의 범위가 최댓값의 자리를 옮기고, 범위를 빼면 최댓값이 달라진다", () => {
-    const s = specOf("HC10221", "largest-sum-of-coordinates-as-product-constant-varies");
+  it("HC10221 131~135: 판별식의 끝과 주어진 범위의 끝이 모두 답을 정하고, 한쪽 끝만 넣은 값은 답이 아니다", () => {
+    const s = specOf("HC10221", "largest-plus-smallest-positive-coordinate-sum-as-product-constant-varies");
+    const answers = new Set<number>();
+    const ends = { disc: 0, given: 0 };
     for (const a of s.args) {
       const it = s.make(...a);
       const [gT, q] = it.slots as [string, string];
       const g = Number(gT);
       const f = side(q);
       const [a2, b2, A] = [[2, 0], [1, 1], [0, 0]].map(([i, j]) => size(coef(coef(f, "x", i), "y", j)));
-      // k를 1/24 간격으로 넣는다. xy=k 이고 x^2+y^2=S 인 실수 x, y가 있는 것은 S≥2|k| 와 같고, 그때 x+y의 가장 큰 값은 √(S+2k)이다.
-      const top = (inRange: (k: number) => boolean) => {
-        let best = -Infinity;
+      // k를 1/24 간격으로 넣는다. xy=k 이고 x^2+y^2=S 인 실수 x, y가 있는 것은 S≥2|k| 와 같고, 그때 x+y의 양수인 값은 √(S+2k)이다.
+      // real 을 끄면 S≥2|k| 대신 S+2k>0 만 본다(판별식을 빼 본 것).
+      const span = (inRange: (k: number) => boolean, real = true) => {
+        let [hi, lo, hiK, loK] = [-Infinity, Infinity, NaN, NaN];
         for (let j = -2400; j <= 2400; j++) {
           const k = j / 24;
           const S = (-A - b2 * k) / a2;
-          if (inRange(k) && S >= 2 * Math.abs(k) - 1e-12) best = Math.max(best, Math.sqrt(S + 2 * k));
+          if (!inRange(k) || (real && S < 2 * Math.abs(k) - 1e-12) || S + 2 * k <= 1e-12) continue;
+          const w = Math.sqrt(S + 2 * k);
+          if (w > hi) [hi, hiK] = [w, k];
+          if (w < lo) [lo, loK] = [w, k];
         }
-        return best;
+        const open = Math.abs(hiK) >= 100 || Math.abs(loK) >= 100;
+        return { hi, lo, hiK, loK, open };
       };
-      const kept = top((k) => (it.form ? k >= g : k <= g));
-      expect(near(kept, valueOf(it.answer)), it.answer).toBe(true);
-      // 범위를 빼면 접점의 값으로 바뀌거나(u^2 이 k와 함께 커질 때) 재는 끝까지 커진다.
-      expect(top(() => true), it.answer).toBeGreaterThan(kept + 1e-6);
+      const kept = span((k) => k >= g);
+      expect(kept.open, it.answer).toBe(false);
+      const ans = valueOf(it.answer);
+      expect(near(kept.hi + kept.lo, ans), it.answer).toBe(true);
+      answers.add(ans);
+      // 한 끝은 주어진 범위의 끝 g, 다른 끝은 판별식의 끝(x=y가 되는 k)이다.
+      const other = kept.hiK === g ? kept.loK : kept.hiK;
+      expect([kept.hiK, kept.loK], it.answer).toContain(g);
+      expect(near(Math.sqrt((-A - b2 * other) / a2 - 2 * other), 0), it.answer).toBe(true);
+      ends[kept.hiK === g ? "given" : "disc"] += 1;
+      // 주어진 범위를 빼거나 판별식을 빼면 답이 달라지거나 끝이 없다.
+      for (const loose of [span(() => true), span((k) => k >= g, false)])
+        expect(loose.open || !near(loose.hi + loose.lo, ans), it.answer).toBe(true);
+      // 주어진 끝만 넣은 값(두 배 포함), 판별식의 끝만 넣은 값(두 배 포함)은 답이 아니다.
+      const at = (k: number) => Math.sqrt((-A - b2 * k) / a2 + 2 * k);
+      for (const w of [at(g), 2 * at(g), at(other), 2 * at(other)]) expect(near(w, ans), it.answer).toBe(false);
     }
+    expect(answers.size).toBe(5);
+    // 판별식의 끝이 최댓값을 정하는 문항이 셋 이상이다.
+    expect(ends.disc).toBeGreaterThanOrEqual(3);
   });
 
   it("채점 기준이 x를 먼저 구하지 않는 길을 허용하면 뒤의 기준도 그 길을 허용한다", () => {

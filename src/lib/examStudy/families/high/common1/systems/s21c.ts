@@ -226,93 +226,99 @@ export const top21: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "largest-sum-of-coordinates-as-product-constant-varies",
+    key: "largest-plus-smallest-positive-coordinate-sum-as-product-constant-varies",
     format: "단답형",
     difficulty: "심화상",
-    title: "xy=k의 k가 범위 안에서 변할 때 실수인 해의 x+y의 최댓값",
+    title: "xy=k의 k가 범위 안에서 변할 때 x+y>0인 실수인 해의 x+y의 최댓값과 최솟값의 합",
     ability: "reasoning",
-    plan: "x+y=u로 놓아 u^2을 k의 일차식으로 나타내고, x, y가 실수일 조건 u^2-4k≥0을 k의 일차부등식으로 푼다. u^2이 k와 함께 커지는지 작아지는지로 경우를 나누어, 실수 조건의 끝과 주어진 k의 범위의 끝 가운데 최댓값이 나오는 자리를 찾는다.",
-    why: "xy의 계수에 따라 u^2이 k가 클수록 커지기도 하고 작을수록 커지기도 하므로 경우를 나누어야 하고, 실수 조건만 보면 접점(x=y)에서 최댓값을 잡거나 한없이 커진다고 보게 된다. 주어진 k의 범위가 최댓값의 자리를 범위의 끝으로 옮기며, 그 범위를 빼면 답이 달라진다.",
+    plan: "x+y=u로 놓아 u^2을 k의 일차식으로 나타낸다. x, y가 실수일 조건(판별식 u^2-4k≥0)과 u가 양수일 조건(u^2>0)을 k의 일차부등식으로 하나씩 풀고, 주어진 범위와 함께 만족시키는 k의 범위를 고른다. u^2이 k와 함께 커지는지 작아지는지로 경우를 나누어, 판별식의 끝과 주어진 범위의 끝에서 최댓값과 최솟값을 찾는다.",
+    why: "판별식과 u가 양수일 조건 가운데 어느 것이 k의 범위를 정하는지 가려야 하고, xy의 계수에 따라 u^2이 k가 클수록 커지기도 하고 작을수록 커지기도 하므로 경우를 나누어야 한다. 최댓값과 최솟값의 한쪽은 판별식의 끝(x=y)에서, 다른 쪽은 주어진 범위의 끝에서 나와, 판별식을 빼면 한쪽 끝이 없어지고 주어진 범위를 빼면 다른 쪽 끝이 없어진다.",
     concepts: [3, 4],
     pre: [SUM_PRODUCT, ROOTS_OF, DISC],
-    prompt: ["이하", "이상"].map(
-      (side) =>
-        `$k$의 값이 $@$ ${side}인 실수 전체에서 변할 때, 연립방정식 $${cases("@", "xy=k")}$의 실수인 해 $(x, y)$에 대하여 $x+y$의 최댓값을 구하시오.`,
-    ),
-    // k의 범위가 최댓값의 자리를 옮기도록 고른 값(독립 검토 HC10221 131 ~ 135 — 실수 조건 하나로 끝나지 않게).
+    prompt: `$k$의 값이 $@$ 이상인 실수 전체에서 변한다. 각 $k$에 대하여 연립방정식 $${cases("@", "xy=k")}$의 실수인 해 $(x, y)$ 가운데 $x+y>0$인 것을 모두 모을 때, $x+y$의 최댓값과 최솟값의 합을 구하시오.`,
+    // 판별식의 끝과 주어진 범위의 끝이 모두 답을 정하도록 고른 값(독립 재검토 HC10221 131 ~ 135 — 실수 조건이 답에 쓰이게).
     args: [
-      [3, -1, 19, -1],
+      [1, 1, 12, -3],
       [2, -1, 27, 1],
-      [1, 3, 5, -4],
-      [2, -3, 8, 6],
-      [1, 8, 6, -5],
+      [1, 3, 20, -5],
+      [2, -3, 16, 8],
+      [1, 8, 10, -1],
     ] as [a: number, b: number, A: number, g: number][],
     make(a: number, b: number, A: number, g: number) {
       // a(u^2-2k)+bk=A 에서 au^2=A+mk, a(u^2-4k)=A-pk
       const [p, m] = [2 * a + b, 2 * a - b];
-      need(p > 0 && m !== 0, "실수 조건이 k의 위쪽 끝을 주지 않습니다.");
+      need(p > 0 && m !== 0 && b !== 0, "판별식이 k의 위쪽 끝을 주지 않습니다.");
       const alpha = A / p;
-      // 주어진 범위의 끝 g가 실수 조건의 끝보다 작아야 범위 안에 실수인 해가 있고, 최댓값이 g에서 난다.
-      need(g < alpha, "주어진 범위의 끝이 실수 조건의 끝보다 작지 않습니다.");
-      const U2 = (A + m * g) / a;
-      const U = Math.sqrt(U2);
-      need(U2 > 0 && Number.isInteger(U), "최댓값이 정수가 아닙니다.");
-      // 실수 조건만 보았을 때의 값(m>0 이면 접점의 값)과 달라야 한다.
-      const M = Math.sqrt((4 * A) / p);
-      need(m < 0 || !close(M, U), "주어진 범위를 빼도 최댓값이 같습니다.");
-      const lead = (t: string) => (a === 1 ? t : `${a}(${t})`);
+      const s = Math.sqrt(alpha);
+      need(Number.isInteger(s) && s > 0, "판별식의 끝에서 x=y가 양의 정수가 아닙니다.");
+      // 주어진 범위의 끝 g가 판별식의 끝보다 작아야 범위 안에 실수인 해가 있고 두 끝이 모두 쓰인다.
+      need(g < alpha, "주어진 범위의 끝이 판별식의 끝보다 작지 않습니다.");
+      // u가 양수일 조건의 끝: m>0 이면 k>-A/m(아래쪽), m<0 이면 k<-A/m(위쪽)
+      const edge = -A / m;
+      need(m > 0 ? g > edge : alpha < edge, "u가 양수일 조건이 범위의 끝을 정합니다.");
+      const T2 = (A + m * g) / a;
+      const t = Math.sqrt(T2);
+      need(Number.isInteger(t) && t > 0, "주어진 범위의 끝에서 x+y가 정수가 아닙니다.");
+      const [hi, lo] = m > 0 ? [2 * s, t] : [t, 2 * s];
+      const ans = hi + lo;
+      // 주어진 범위의 끝만 넣은 값, 판별식의 끝만 넣은 값이 정답과 같으면 안 된다.
+      need(t !== ans && 2 * t !== ans && 4 * s !== ans, "한쪽 끝만 넣어도 정답이 나옵니다.");
+      const lead = (w: string) => (a === 1 ? w : `${a}(${w})`);
       const au = times1(a, "u^2");
-      const gap = U2 - 4 * g;
-      const range = m > 0 ? `k\\le ${g}` : `${g}\\le k\\le ${ft(alpha)}`;
+      const upEdge = m > 0;
       return {
-        branch: m > 0 ? "u^2이 k가 클수록 커짐" : "u^2이 k가 작을수록 커짐",
-        form: m > 0 ? 0 : 1,
+        branch: upEdge ? "u^2이 k가 클수록 커짐 — 최댓값이 판별식의 끝" : "u^2이 k가 작을수록 커짐 — 최솟값이 판별식의 끝",
         slots: [`${g}`, `${xy([a, b, a, 0, 0, 0])}=${A}`],
-        answer: `$${U}$`,
+        answer: `$${ans}$`,
         steps: [
-          `$x+y=u$로 놓으면 $x^2+y^2=u^2-2k$이므로 첫째 식은 $${lead("u^2-2k")}${tm(b, "k")}=${A}$, 곧 $${au}=${A}${tm(m, "k")}$이다.`,
-          "$x$, $y$는 $t^2-ut+k=0$의 두 근이므로, $x$, $y$가 실수인 것은 $u$가 실수이고 판별식 $u^2-4k$가 $0$ 이상인 것과 같다.",
-          `$${lead("u^2-4k")}=${A}${tm(m, "k")}${tm(-4 * a, "k")}=${A}${tm(-p, "k")}\\ge 0$에서 $k\\le ${ft(alpha)}$이다. ${
-            m > 0
-              ? `주어진 범위의 끝 $${g}$는 $${ft(alpha)}$보다 작으므로, $k\\le ${g}$이면 이 조건은 늘 성립한다.`
-              : `주어진 범위 $k\\ge ${g}$와 함께 보면 $${range}$이다.`
-          }`,
-          m > 0
-            ? `$${au}=${A}${tm(m, "k")}$는 $k$가 클수록 커지므로, $k\\le ${g}$에서는 $k=${g}$일 때 가장 크고 $u^2\\le ${U2}$, 곧 $u\\le ${U}$이다. 실수 조건의 끝 $k=${ft(alpha)}$는 주어진 범위 밖이다.`
-            : `$${au}=${A}${tm(m, "k")}$는 $k$가 작을수록 커지므로, $${range}$에서는 $k=${g}$일 때 가장 크고 $u^2\\le ${U2}$, 곧 $u\\le ${U}$이다. 실수 조건의 끝 $k=${ft(alpha)}$에서는 오히려 $u^2$이 가장 작다.`,
-          `$k=${g}$일 때 $u^2=${U2}$이고 $u^2-4k=${gap}$이므로, $u=${U}$이면 $x$, $y$는 $${quadIn([1, -U, g], "t")}=0$의 서로 다른 두 실근이고 $x+y=${U}$인 실수인 해가 있다.`,
-          `따라서 $x+y$의 최댓값은 $${U}$이다.`,
+          `$x+y=u$로 놓으면 $x^2+y^2=(x+y)^2-2xy=u^2-2k$이므로 첫째 식은 $${lead("u^2-2k")}${tm(b, "k")}=${A}$, 곧 $${au}=${A}${tm(m, "k")}$이다.`,
+          "$x$, $y$는 $t^2-ut+k=0$의 두 근이므로, $x$, $y$가 실수이고 $x+y>0$인 것은 $u$가 양수이고 판별식 $u^2-4k$가 $0$ 이상인 것과 같다. $x=y$인 해도 실수인 해이므로 판별식이 $0$인 경우도 넣는다.",
+          `판별식에서 $${lead("u^2-4k")}=${A}${tm(m, "k")}${tm(-4 * a, "k")}=${A}${tm(-p, "k")}\\ge 0$이므로 $k\\le ${alpha}$이다. $u$가 양수이려면 $u^2>0$, 곧 $${A}${tm(m, "k")}>0$이어야 하므로 $k${upEdge ? ">" : "<"}${ft(edge)}$이다.`,
+          upEdge
+            ? `$${g}>${ft(edge)}$이므로 주어진 범위 안에서는 $u$가 양수일 조건이 늘 성립하고, 판별식의 조건과 주어진 범위를 함께 만족시키는 $k$의 범위는 $${g}\\le k\\le ${alpha}$이다.`
+            : `$${alpha}<${ft(edge)}$이므로 판별식의 조건을 만족시키면 $u$가 양수일 조건도 성립하고, 판별식의 조건과 주어진 범위를 함께 만족시키는 $k$의 범위는 $${g}\\le k\\le ${alpha}$이다.`,
+          `$${au}=${A}${tm(m, "k")}$는 $k$가 ${upEdge ? "클수록" : "작을수록"} 커지므로, $u^2$은 $k=${upEdge ? alpha : g}$일 때 가장 크고 $k=${upEdge ? g : alpha}$일 때 가장 작다. $k=${alpha}$이면 $u^2=${4 * alpha}$, $k=${g}$이면 $u^2=${T2}$이므로 $u$의 최댓값은 $${hi}$, 최솟값은 $${lo}$이다.`,
+          `$k=${alpha}$일 때는 $u^2-4k=0$이므로 $x=y=${s}$인 해가 있다. $k=${g}$일 때는 $u^2-4k=${T2 - 4 * g}>0$이므로 $x$, $y$는 $${quadIn([1, -t, g], "t")}=0$의 서로 다른 두 실근이고 $x+y=${t}$인 해가 있다.`,
+          `따라서 구하는 합은 $${hi}+${lo}=${ans}$이다.`,
         ],
       };
     },
-    check([gT, q], form) {
+    check([gT, q]) {
       const f = side(q);
       const [a, b, c] = [coefXY(f, 2, 0), coefXY(f, 1, 1), coefXY(f, 0, 2)];
       need(a === c && a > 0 && !coefXY(f, 1, 0) && !coefXY(f, 0, 1), "꼴이 다릅니다.");
       const A = -coefXY(f, 0, 0);
       const g = Number(gT);
-      // k=j/den 마다 x^2, y^2을 z^2-Pz+k^2=0의 두 근으로 보아 실수인 해가 있는지 가리고, (x+y)^2=P+2k를 잰다.
+      // k=j/den 마다 첫째 식에서 x^2+y^2=S를 구한다. xy=k, x^2+y^2=S인 실수 x, y가 있는 것은 S≥2|k|와 같고,
+      // 그때 x+y의 값은 ±√(S+2k)이다. 판별식을 쓰지 않고 정수 계산으로 가린다.
       const den = 12;
+      const edge = 60 * den;
       const scan = (inRange: (k: number) => boolean) => {
-        let best = -Infinity;
-        let at = NaN;
-        for (let j = -60 * den; j <= 60 * den; j++) {
+        let [hi, lo, hiAt, loAt] = [-Infinity, Infinity, NaN, NaN];
+        for (let j = -edge; j <= edge; j++) {
           if (!inRange(j / den)) continue;
-          const P = A * den - b * j; // x^2+y^2 = P/(a·den)
-          if (P < 0 || P * P - 4 * a * a * j * j < 0) continue;
-          const sum2 = (P + 2 * a * j) / (a * den);
-          if (sum2 > best + 1e-12) [best, at] = [sum2, j];
+          const P = A * den - b * j; // S = P/(a·den)
+          if (P < 2 * a * Math.abs(j)) continue;
+          const w = P + 2 * a * j; // (x+y)^2 = w/(a·den)
+          if (w <= 0) continue;
+          if (w > hi) [hi, hiAt] = [w, j];
+          if (w < lo) [lo, loAt] = [w, j];
         }
-        return { best, at };
+        const top = Math.sqrt(hi / (a * den));
+        const bottom = Math.sqrt(lo / (a * den));
+        const open = !(Math.abs(hiAt) < edge && Math.abs(loAt) < edge);
+        return { top, bottom, hiAt, loAt, open };
       };
-      const { best, at } = scan((k) => (form ? k >= g : k <= g));
-      need(Math.abs(at) < 60 * den, "x+y가 한없이 커집니다.");
-      // 더한 조건(k의 범위)을 빼면 최댓값이 달라지거나 한없이 커져야 한다.
+      const got = scan((k) => k >= g);
+      need(!got.open, "최댓값이나 최솟값이 재는 끝에 닿습니다.");
+      const [M, m] = [whole(got.top), whole(got.bottom)];
+      need(Number.isInteger(M) && Number.isInteger(m) && m > 0, "최댓값과 최솟값이 정수가 아닙니다.");
+      // 주어진 범위를 빼면 최솟값이 0으로 다가가거나 최댓값이 한없이 커져 답이 달라진다.
       const loose = scan(() => true);
-      need(Math.abs(loose.at) >= 60 * den || !close(loose.best, best), "k의 범위를 빼도 최댓값이 같습니다.");
-      const M = Math.sqrt(best);
-      need(Number.isInteger(whole(M)), "최댓값이 정수가 아닙니다.");
-      return res(n(whole(M)), [eq("k", n(at, den)), eq("u^2", n(whole(best)))]);
+      need(loose.open || !close(loose.top + loose.bottom, M + m), "k의 범위를 빼도 답이 같습니다.");
+      // x+y>0을 빼면 x+y는 ±로 짝지어 나오므로 최댓값과 최솟값의 합은 0이다.
+      need(M + m !== 0, "x+y>0을 빼도 답이 같습니다.");
+      return res(n(M + m), [eq("k", n(got.hiAt, den)), eq("k", n(got.loAt, den)), eq("u^2", M * M), eq("u^2", m * m)]);
     },
   }),
   spec({
