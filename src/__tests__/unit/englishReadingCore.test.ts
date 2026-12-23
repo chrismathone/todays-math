@@ -524,6 +524,7 @@ describe("지문 과제 — 학생에게 가는 것", () => {
     dueDate: "2026-12-31",
     snapshot,
     rules: ENGLISH_READING_DEFAULT_RULES,
+    now: new Date("2026-12-20T03:00:00.000Z"),
   };
   const SECRETS = [
     "해설-",

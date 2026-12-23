@@ -126,6 +126,8 @@ export function projectReadingStudentView(input: {
   attempts: readonly ReadingAttemptView[];
   /** 가장 최근 차수의 정답을 열었나(`readingReleased`) */
   released: boolean;
+  /** 응답을 짓는 때(서버 시계) */
+  now: Date;
 }): EnglishReadingStudentView {
   const { snapshot, rules, attempts } = input;
   const current = attempts.at(-1) ?? null;
@@ -194,6 +196,7 @@ export function projectReadingStudentView(input: {
   }
 
   return englishReadingStudentViewSchema.parse({
+    serverNow: input.now.toISOString(),
     title: input.title,
     dueDate: input.dueDate,
     rules: {

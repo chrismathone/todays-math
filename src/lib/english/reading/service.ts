@@ -14,7 +14,6 @@ import { createHash } from "node:crypto";
 import {
   englishReadingJudgeSchema,
   englishReadingTaskCreateSchema,
-  type EnglishReadingAttemptState,
   type EnglishReadingQuestion,
   type EnglishReadingRules,
   type EnglishReadingSnapshot,
@@ -28,11 +27,16 @@ import {
 } from "@/contracts/englishReadingStudent.contract";
 import { kstDateOf } from "@/lib/kstDate";
 
-import { addDays, HOMEWORK_LATE_DAYS } from "../listening/practice/homework";
-import { planNextReadingAttempt, readingSteps } from "./attempt";
 import { freezeReadingSnapshot, type ReadingSourceSet } from "./freeze";
-import { gradeReadingAttempt, tallyReadingGrade } from "./grade";
-import { projectReadingStudentView, readingReleased } from "./projection";
+import { tallyReadingGrade } from "./grade";
+import {
+  readingFlowReview,
+  readingFlowSave,
+  readingFlowStart,
+  readingFlowSubmit,
+  readingFlowSummary,
+  readingFlowView,
+} from "./studentFlow";
 import {
   findStudentTask,
   findTask,
@@ -54,12 +58,10 @@ import {
   type ReadingDatabase,
   type ReadingSql,
   type ReadingViewer,
-  type StudentTaskRow,
   type TaskRow,
 } from "./store";
 
-/** 제한 시간이 끝난 뒤에도 이만큼은 저장을 받는다 — 화면 시계와 서버 시계의 어긋남 */
-export const READING_TIME_GRACE_MS = 30_000;
+export { READING_TIME_GRACE_MS } from "./studentFlow";
 
 export interface ReadingTeacherAccess {
   viewer: ReadingViewer;
@@ -189,26 +191,6 @@ export function readingRequestDigest(input: {
     .digest("hex");
 }
 
-/** 마감 뒤 받는 기간까지 지났나 — 지나면 새로 풀거나 저장할 수 없다(제출 · 읽기는 된다) */
-function closedOn(task: Pick<TaskRow, "end_date">, today: string): boolean {
-  return (
-    task.end_date !== null && today > addDays(task.end_date, HOMEWORK_LATE_DAYS)
-  );
-}
-
-/** 교사가 더 연 횟수를 규칙에 더한다 */
-const rulesFor = (task: StudentTaskRow): EnglishReadingRules => ({
-  ...task.rules,
-  maxAttempts: task.rules.maxAttempts + task.extra_attempts,
-});
-
-const endsAtOf = (task: TaskRow, attempt: AttemptRow): string | null =>
-  task.rules.timeLimitMinutes === null
-    ? null
-    : new Date(
-        Date.parse(attempt.started_at) + task.rules.timeLimitMinutes * 60_000,
-      ).toISOString();
-
 export function createReadingService(deps: ReadingServiceDeps) {
   const { db } = deps;
 
@@ -319,34 +301,6 @@ export function createReadingService(deps: ReadingServiceDeps) {
     return task;
   }
 
-  /** 학생에게 가는 화면 — 과제 행과 그 학생의 차수에서 */
-  function viewOf(
-    task: StudentTaskRow,
-    attempts: AttemptRow[],
-    today: string,
-  ): EnglishReadingStudentView {
-    const last = attempts.at(-1);
-    return projectReadingStudentView({
-      title: task.title,
-      dueDate: task.end_date,
-      snapshot: task.snapshot,
-      rules: rulesFor(task),
-      attempts: attempts.map((attempt) => ({
-        ordinal: attempt.ordinal,
-        state: attempt.state,
-        grade: attempt.grade,
-        revision: attempt.revision,
-        endsAt: endsAtOf(task, attempt),
-      })),
-      released: readingReleased(task.rules.release, {
-        submitted: Boolean(last?.grade),
-        today,
-        dueDate: task.end_date,
-        manualAt: task.released_at,
-      }),
-    });
-  }
-
   /** 학생이 받은 과제와 그 학생의 차수 — 못 받았으면 404 */
   async function studentTask(
     tx: ReadingSql,
@@ -362,66 +316,6 @@ export function createReadingService(deps: ReadingServiceDeps) {
     const attempts = await taskAttempts(tx, taskId, session.studentId);
     return { task, attempts };
   }
-
-  /** 푸는 중인 차수 — 없으면 409. 판 번호가 다르면 409 */
-  function openAttempt(attempts: AttemptRow[], revision: number): AttemptRow {
-    const attempt = attempts.at(-1);
-    if (!attempt || attempt.grade)
-      throw new ReadingError(409, "NOT_OPEN", "푸는 중인 과제가 아닙니다.");
-    if (attempt.revision !== revision) throw readingConflict();
-    return attempt;
-  }
-
-  /**
-   * 보낸 답을 지금 걸음에 얹는다 — 지금 걸음의 문항이 아니거나 번호 문항에 번호가 아닌 답이면 거절한다.
-   * 빈 답은 지운다.
-   */
-  function mergeAnswers(
-    task: TaskRow,
-    attempt: AttemptRow,
-    answers: Record<string, string>,
-  ): { state: EnglishReadingAttemptState; steps: number; step: number } {
-    const steps = readingSteps(task.snapshot, attempt.state.questionIds, {
-      single: task.rules.answerOnly,
-    });
-    const step = Math.min(attempt.state.step, steps.length - 1);
-    const here = new Set(steps[step]!.questionIds);
-    const questionOf = new Map(
-      task.snapshot.sets.flatMap((set) =>
-        set.questions.map((question) => [question.id, question] as const),
-      ),
-    );
-    const merged = { ...attempt.state.answers };
-    for (const [id, raw] of Object.entries(answers)) {
-      if (!here.has(id))
-        throw readingInvalid("지금 묶음의 문항이 아닙니다.", { question: id });
-      const question = questionOf.get(id)!;
-      const value = raw.trim();
-      if (!value) {
-        delete merged[id];
-        continue;
-      }
-      if (
-        question.key.kind === "choice" &&
-        !(/^[1-5]$/.test(value) && Number(value) <= question.options.length)
-      )
-        throw readingInvalid("보기 번호를 고르세요.", { question: id });
-      merged[id] = question.key.kind === "choice" ? value : raw;
-    }
-    return {
-      state: { ...attempt.state, answers: merged, step },
-      steps: steps.length,
-      step,
-    };
-  }
-
-  const timeOver = (task: TaskRow, attempt: AttemptRow, now: Date) => {
-    const endsAt = endsAtOf(task, attempt);
-    return (
-      endsAt !== null &&
-      now.getTime() > Date.parse(endsAt) + READING_TIME_GRACE_MS
-    );
-  };
 
   return {
     // ── 교사 ────────────────────────────────────────────────────────────
@@ -673,31 +567,33 @@ export function createReadingService(deps: ReadingServiceDeps) {
     ): Promise<EnglishReadingStudentTask[]> {
       const today = kstDateOf(deps.now());
       const rows = await studentTaskSummaries(db, session.studentId, today);
-      return rows.map((row) => ({
-        taskId: row.id,
-        title: row.title,
-        startDate: row.start_date,
-        dueDate: row.end_date,
-        total: Number(row.total),
-        status: row.open
-          ? "open"
-          : Number(row.attempts) > 0
-            ? "submitted"
-            : "new",
-        attempts: Number(row.attempts),
-        score: row.last_score === null ? null : Number(row.last_score),
-        best: row.best_score === null ? null : Number(row.best_score),
-        closed: closedOn(row, today),
-      }));
+      return rows.map((row) =>
+        readingFlowSummary(
+          row,
+          {
+            total: Number(row.total),
+            attempts: Number(row.attempts),
+            open: row.open,
+            lastScore: row.last_score === null ? null : Number(row.last_score),
+            bestScore: row.best_score === null ? null : Number(row.best_score),
+          },
+          today,
+        ),
+      );
     },
 
     async studentView(
       session: ReadingStudentSession,
       taskId: string,
     ): Promise<EnglishReadingStudentView> {
-      const today = kstDateOf(deps.now());
-      const { task, attempts } = await studentTask(db, session, taskId, today);
-      return viewOf(task, attempts, today);
+      const now = deps.now();
+      const { task, attempts } = await studentTask(
+        db,
+        session,
+        taskId,
+        kstDateOf(now),
+      );
+      return readingFlowView(task, attempts, now);
     },
 
     /** 새 차수를 연다 — 푸는 중인 차수가 있으면 그것을 돌려준다(두 번 눌러도 하나) */
@@ -715,42 +611,20 @@ export function createReadingService(deps: ReadingServiceDeps) {
           today,
           true,
         );
-        const last = attempts.at(-1);
-        if (last && !last.grade) return viewOf(task, attempts, today);
-        if (closedOn(task, today))
-          throw new ReadingError(409, "CLOSED", "받는 기간이 지났습니다.");
-        const next = planNextReadingAttempt(
-          task.snapshot,
-          rulesFor(task),
-          attempts.map((attempt) => ({
-            grade: attempt.grade,
-            reviewed: attempt.state.reviewed,
-          })),
-        );
-        if (!next.allowed)
-          throw new ReadingError(
-            409,
-            "BLOCKED",
-            "지금은 다시 풀 수 없습니다.",
-            { reason: next.reason },
-          );
+        const next = readingFlowStart(task, attempts, now);
+        if (next.open) return readingFlowView(task, attempts, now);
         await insertAttempt(tx, {
           id: deps.newId(),
           taskId,
           studentId: session.studentId,
           ordinal: next.ordinal,
-          state: {
-            questionIds: next.questionIds,
-            answers: {},
-            step: 0,
-            reviewed: false,
-          },
+          state: next.state,
           now: now.toISOString(),
         });
-        return viewOf(
+        return readingFlowView(
           task,
           await taskAttempts(tx, taskId, session.studentId),
-          today,
+          now,
         );
       });
     },
@@ -774,22 +648,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
           today,
           true,
         );
-        const attempt = openAttempt(attempts, input.revision);
-        if (closedOn(task, today))
-          throw new ReadingError(409, "CLOSED", "받는 기간이 지났습니다.");
-        if (timeOver(task, attempt, now))
-          throw new ReadingError(
-            409,
-            "TIME_OVER",
-            "제한 시간이 끝났습니다. 제출해 주세요.",
-          );
-        const merged = mergeAnswers(task, attempt, input.answers);
-        if (input.advance && merged.step >= merged.steps - 1)
-          throw readingInvalid("마지막 묶음입니다. 제출해 주세요.");
-        const state = {
-          ...merged.state,
-          step: merged.step + (input.advance ? 1 : 0),
-        };
+        const { attempt, state } = readingFlowSave(task, attempts, input, now);
         if (
           !(await updateAttempt(tx, {
             id: attempt.id,
@@ -799,10 +658,10 @@ export function createReadingService(deps: ReadingServiceDeps) {
           }))
         )
           throw readingConflict();
-        return viewOf(
+        return readingFlowView(
           task,
           await taskAttempts(tx, taskId, session.studentId),
-          today,
+          now,
         );
       });
     },
@@ -829,38 +688,26 @@ export function createReadingService(deps: ReadingServiceDeps) {
           today,
           true,
         );
-        const attempt = openAttempt(attempts, input.revision);
-        const late = timeOver(task, attempt, now) || closedOn(task, today);
-        const merged = late
-          ? mergeAnswers(task, attempt, {})
-          : mergeAnswers(task, attempt, input.answers);
-        if (!late && merged.step < merged.steps - 1)
-          throw new ReadingError(
-            409,
-            "NOT_LAST",
-            "아직 풀지 않은 묶음이 있습니다.",
-          );
-        const previous =
-          attempts.filter((entry) => entry.grade).at(-1)?.grade ?? null;
-        const grade = gradeReadingAttempt(
-          task.snapshot,
-          merged.state,
-          previous,
+        const { attempt, state, grade } = readingFlowSubmit(
+          task,
+          attempts,
+          input,
+          now,
         );
         if (
           !(await updateAttempt(tx, {
             id: attempt.id,
             revision: attempt.revision,
-            state: merged.state,
+            state,
             grade,
             now: now.toISOString(),
           }))
         )
           throw readingConflict();
-        return viewOf(
+        return readingFlowView(
           task,
           await taskAttempts(tx, taskId, session.studentId),
-          today,
+          now,
         );
       });
     },
@@ -880,39 +727,21 @@ export function createReadingService(deps: ReadingServiceDeps) {
           today,
           true,
         );
-        const attempt = attempts.at(-1);
-        if (!attempt?.grade)
-          throw new ReadingError(
-            409,
-            "NOT_SUBMITTED",
-            "제출한 뒤에 볼 수 있습니다.",
-          );
-        const released = readingReleased(task.rules.release, {
-          submitted: true,
-          today,
-          dueDate: task.end_date,
-          manualAt: task.released_at,
-        });
-        if (!released)
-          throw new ReadingError(
-            409,
-            "NOT_RELEASED",
-            "정답과 해설이 아직 열리지 않았습니다.",
-          );
-        if (attempt.state.reviewed) return viewOf(task, attempts, today);
+        const { attempt, state } = readingFlowReview(task, attempts, now);
+        if (!state) return readingFlowView(task, attempts, now);
         if (
           !(await updateAttempt(tx, {
             id: attempt.id,
             revision: attempt.revision,
-            state: { ...attempt.state, reviewed: true },
+            state,
             now: now.toISOString(),
           }))
         )
           throw readingConflict();
-        return viewOf(
+        return readingFlowView(
           task,
           await taskAttempts(tx, taskId, session.studentId),
-          today,
+          now,
         );
       });
     },

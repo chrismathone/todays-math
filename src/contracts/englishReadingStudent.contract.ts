@@ -74,6 +74,8 @@ export const ENGLISH_READING_BLOCK_REASONS = [
 ] as const;
 
 export const englishReadingStudentViewSchema = z.strictObject({
+  /** 응답을 지은 때(서버 시계) — 제한 시간의 남은 시간은 이것과 `endsAt` 로 센다(기기 시계가 틀려도 같다) */
+  serverNow: z.iso.datetime(),
   title: z.string().min(1),
   /** 마감(학원 날짜) — 없으면 null */
   dueDate: z.iso.date().nullable(),

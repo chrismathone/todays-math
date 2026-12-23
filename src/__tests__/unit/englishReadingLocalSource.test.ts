@@ -1,0 +1,245 @@
+// @vitest-environment node
+/**
+ * 지문 과제 — 서버 없는 원천(`localSource.ts`)이 운영 서비스와 **글자 그대로 같은 답**을 내는가.
+ *
+ * `/dev/english-reading` 의 시연 화면은 메모리 원천에 붙는다. 두 곳이 다르게 굴면 원장님이 본 화면과 운영이 다르다
+ * (교훈 2026-09-27 «장면과 표본은 제품 함수로 세운다»). 같은 과제 · 같은 시계 · 같은 차례의 요청을 양쪽에 보내 응답과 거절을 견준다.
+ */
+import { describe, expect, it } from "vitest";
+
+import {
+  ENGLISH_READING_DEFAULT_RULES,
+  type EnglishReadingRules,
+} from "@/contracts/englishReading.contract";
+import type { ReadingSource } from "@/components/learn/english-reading/source";
+import { ReadingSourceError } from "@/components/learn/english-reading/source";
+import { createLocalReadingSource } from "@/lib/english/reading/localSource";
+import {
+  createReadingService,
+  type ReadingTeacherAccess,
+} from "@/lib/english/reading/service";
+import { ReadingError } from "@/lib/english/reading/store";
+
+import {
+  readingPglite,
+  readingSourceSet,
+  uuid,
+} from "../helpers/englishReadingFixture";
+
+const TEACHER = uuid(1);
+const KIM = uuid(21);
+
+async function pair(rules: Partial<EnglishReadingRules> = {}) {
+  const { db } = await readingPglite({
+    users: [TEACHER],
+    classes: [],
+    students: [KIM],
+  });
+  let clock = new Date("2026-12-23T01:00:00.000Z");
+  let seq = 1000;
+  const service = createReadingService({
+    db,
+    now: () => clock,
+    newId: () => uuid(seq++),
+  });
+  const access: ReadingTeacherAccess = {
+    viewer: { id: TEACHER, branchId: null },
+    sets: async () => [readingSourceSet(1)],
+    classStudentIds: async () => null,
+    students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
+  };
+  const { task } = await service.createTask(access, {
+    requestId: uuid(900),
+    title: "개구리 과제",
+    setIds: [readingSourceSet(1).id],
+    studentIds: [KIM],
+    startDate: "2026-12-23",
+    endDate: "2026-12-30",
+    rules: { ...ENGLISH_READING_DEFAULT_RULES, ...rules },
+  });
+  const session = { studentId: KIM };
+  const remote: ReadingSource = {
+    tasks: () => service.studentTasks(session),
+    view: (id) => service.studentView(session, id),
+    start: (id) => service.start(session, id),
+    save: (id, input) => service.save(session, id, input),
+    submit: (id, input) => service.submit(session, id, input),
+    review: (id) => service.review(session, id),
+  };
+  const local = createLocalReadingSource({
+    tasks: [
+      {
+        id: task.id,
+        title: task.title,
+        startDate: task.startDate,
+        dueDate: task.endDate,
+        snapshot: task.snapshot,
+        rules: task.rules,
+      },
+    ],
+    now: () => clock,
+  });
+  /** 양쪽에 같은 요청을 보내 응답(또는 거절)을 견준다 — 같으면 그 응답을 돌려준다 */
+  async function both<T>(call: (source: ReadingSource) => Promise<T>) {
+    const settle = (promise: Promise<T>) =>
+      promise.then(
+        (value) => ({ ok: true as const, value }),
+        (error: unknown) => {
+          if (
+            error instanceof ReadingError ||
+            error instanceof ReadingSourceError
+          )
+            return {
+              ok: false as const,
+              status: error.status,
+              code: error.code,
+              message: error.message,
+            };
+          throw error;
+        },
+      );
+    const [a, b] = [await settle(call(remote)), await settle(call(local))];
+    expect(b).toEqual(a);
+    return a;
+  }
+  return {
+    id: task.id,
+    both,
+    at(iso: string) {
+      clock = new Date(iso);
+    },
+  };
+}
+
+/** 성공한 응답 — 거절이면 시험이 선다 */
+function value<T>(result: { ok: true; value: T } | { ok: false }): T {
+  if (!result.ok) throw new Error("거절됨");
+  return result.value;
+}
+
+describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 낸다", () => {
+  it("받기 · 시작 · 묶음 넘기기 · 제출 · 해설 · 오답만 다시 · 막힘", async () => {
+    const w = await pair();
+    await w.both((s) => s.tasks());
+    await w.both((s) => s.view(w.id));
+    // 시작 전에는 저장 · 제출 · 해설이 다 거절
+    await w.both((s) => s.review(w.id));
+    await w.both((s) => s.submit(w.id, { revision: 1, answers: {} }));
+    let view = value(await w.both((s) => s.start(w.id)));
+    // 두 번 눌러도 하나
+    await w.both((s) => s.start(w.id));
+    // 뒤 묶음의 문항 · 번호가 아닌 답 · 낡은 판 번호 · 마지막 아닌 제출
+    await w.both((s) =>
+      s.save(w.id, { revision: 1, answers: { s1q2: "2" }, advance: false }),
+    );
+    await w.both((s) =>
+      s.save(w.id, { revision: 1, answers: { s1q1: "여섯" }, advance: false }),
+    );
+    await w.both((s) =>
+      s.save(w.id, { revision: 9, answers: { s1q1: "4" }, advance: false }),
+    );
+    await w.both((s) => s.submit(w.id, { revision: 1, answers: {} }));
+    view = value(
+      await w.both((s) =>
+        s.save(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q1: "3" },
+          advance: false,
+        }),
+      ),
+    );
+    view = value(
+      await w.both((s) =>
+        s.save(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q1: "2" },
+          advance: true,
+        }),
+      ),
+    );
+    expect(view.attempt!.step).toBe(1);
+    await w.both((s) => s.tasks());
+    // 마지막 묶음에서 «다음»은 거절
+    await w.both((s) =>
+      s.save(w.id, {
+        revision: view.attempt!.revision,
+        answers: {},
+        advance: true,
+      }),
+    );
+    view = value(
+      await w.both((s) =>
+        s.submit(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q2: "2", s1q3: "Discover", s1q4: "They want it." },
+        }),
+      ),
+    );
+    expect(view.attempt!.status).toBe("submitted");
+    await w.both((s) => s.tasks());
+    // 해설을 보기 전에는 다시 못 푼다 → 본 뒤에는 틀린 문항만
+    await w.both((s) => s.start(w.id));
+    await w.both((s) => s.review(w.id));
+    await w.both((s) => s.review(w.id));
+    view = value(await w.both((s) => s.start(w.id)));
+    expect(view.attempt!.ordinal).toBe(2);
+    view = value(
+      await w.both((s) =>
+        s.submit(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q1: "4" },
+        }),
+      ),
+    );
+    // 틀린 것은 없고 판정 대기만 남았다 — 막힘의 까닭까지 같다
+    await w.both((s) => s.start(w.id));
+    await w.both((s) => s.view(w.id));
+    await w.both((s) => s.tasks());
+  });
+
+  it("제한 시간 · 받는 기간 · 시작 날 · 없는 과제", async () => {
+    const w = await pair({ timeLimitMinutes: 10, reviewBeforeRetry: false });
+    // 없는 과제
+    await w.both((s) => s.view(uuid(777)));
+    let view = value(await w.both((s) => s.start(w.id)));
+    expect(view.attempt!.endsAt).toBe("2026-12-23T01:10:00.000Z");
+    // 유예 안의 저장은 받고, 넘으면 막힌다
+    w.at("2026-12-23T01:10:20.000Z");
+    view = value(
+      await w.both((s) =>
+        s.save(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q1: "4" },
+          advance: false,
+        }),
+      ),
+    );
+    w.at("2026-12-23T01:10:31.000Z");
+    await w.both((s) =>
+      s.save(w.id, {
+        revision: view.attempt!.revision,
+        answers: { s1q1: "1" },
+        advance: false,
+      }),
+    );
+    // 시간이 끝나면 첫 묶음에서도 제출되고, 그때 보낸 답은 받지 않는다
+    view = value(
+      await w.both((s) =>
+        s.submit(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q1: "1" },
+        }),
+      ),
+    );
+    expect(view.attempt!.correct).toBe(1);
+    // 받는 기간(마감 뒤 7일)이 지나면 새로 풀 수 없다 — 읽기는 된다
+    w.at("2027-01-07T01:00:00.000Z");
+    await w.both((s) => s.start(w.id));
+    await w.both((s) => s.view(w.id));
+    await w.both((s) => s.tasks());
+    // 시작 날 전에는 받은 과제가 아니다
+    w.at("2026-12-22T01:00:00.000Z");
+    await w.both((s) => s.view(w.id));
+    await w.both((s) => s.tasks());
+  });
+});
