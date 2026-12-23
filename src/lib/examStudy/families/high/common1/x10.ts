@@ -1,0 +1,1102 @@
+/**
+ * HC10110 나머지와 인수정리(2) — 확장 판 (공통수학1 3만 문항 계획 3절).
+ *
+ * 공개한 `p10.ts`는 고치지 않는다. 공개한 유형마다 새 조건을 고르는 법(`more`)만 적고, 새 구조는 `x10extra.ts`에
+ * 둔다. 이 차시의 조건은 대부분 «나누는 식이 0이 되는 값과 그 값에서의 함숫값»이어서 x를 -x로 바꾸거나(두 근의
+ * 부호를 모두 바꿈), 모든 근에 같은 수를 더하거나(평행이동), 함숫값을 모두 같은 배로 늘이는 것만으로 같은 문항이
+ * 된다. 그래서 유형 안의 열쇠(`twin`)는 평행이동과 x를 -x로 바꾸는 것을 지우고, 차시 전체의 «같은 수» 열쇠
+ * (`same`)는 «근과 함숫값의 점들»(`points`)에서 평행이동 · 뒤집기 · 배수를 지운 것으로 짓는다.
+ *
+ * 늘리지 않는 공개 유형
+ * - shared-factor-links-two-remainders: 갈래가 발문에 없는 조건값(마지막 수의 부호)으로 정해져 늘린 판의 갈래를 셀 수
+ *   없다.
+ * - multipliers-and-remainders: ㄱㄴㄷ의 주장을 손으로 적은 유형이어서 조건을 넓힐 수 없다.
+ */
+import { remark } from "../more";
+import { more, type HighExpansion, type Wrong } from "../spec";
+import { grid, nonzero, span, spread } from "./grid";
+import { C, X, expand, value } from "./linear";
+import { x10Extra } from "./x10extra";
+import { distinct, gcd, least, points, turn } from "./x10kit";
+
+export { points };
+
+export const x10: HighExpansion = {
+  lesson: "HC10110",
+  more: {
+    "value-from-a-quadratic-remainder": more<
+      [number, number, [number, number], number]
+    >({
+      domain: "두 근 r는 ±1~5, s는 -5~5, 나머지 mx+b에서 m은 ±1~4, b는 ±1~9",
+      when: "r≠0(부호를 바꾼 오답이 정답과 다름), s≠±r, 실제 잘못 넷(R(-r), R(s), b, m)이 서로 다르고 정답과 다르다.",
+      branch: "대입하는 값이 양수 / 음수",
+      load: "답의 절댓값 50 이하",
+      each: () =>
+        spread(
+          grid(nonzero(5), span(-5, 5), nonzero(4), nonzero(9)).map(
+            ([r, s, m, b]) =>
+              [r, s, [m, b], 0] as [number, number, [number, number], number],
+          ),
+          "value-from-a-quadratic-remainder",
+        ),
+      test: (r, s, [m, b]) => {
+        const out = m * r + b;
+        return (
+          (Math.abs(s) === Math.abs(r) && "다른 근이 ±r") ||
+          (Math.abs(out) > 50 && "값이 큼") ||
+          (!distinct([out, -m * r + b, m * s + b, b, m]) && "오답이 겹침")
+        );
+      },
+      count: 5,
+      // 평행이동하면 나머지의 상수항과 근이 함께 바뀌고 답은 그대로다. x를 -x로 바꾸면 m의 부호만 바뀐다.
+      twin: (r, _s, [m, b]) => `${Math.abs(m)}|${m * r + b}`,
+      same: (r, s, [m, b]) => [points([r, s], [m * r + b, m * s + b])],
+      patch: turn,
+    }),
+    "which-is-divisible-by-a-quadratic": more<[number, number, number]>({
+      domain: "나누는 식의 두 근 r, s는 ±1~4, 남은 인수의 근 t는 -4~4",
+      when: "r, s, t가 서로 다르고 r≠-s이다(한 근의 부호만 바꾼 오답이 나누어떨어지지 않는다).",
+      branch: "두 근의 곱이 양수 / 음수",
+      load: "삼차식의 계수 60 이하",
+      each: () =>
+        spread(
+          grid(nonzero(4), nonzero(4), span(-4, 4)),
+          "which-is-divisible-by-a-quadratic",
+        ),
+      test: (r, s, t) =>
+        (r >= s && "같은 나누는 식(순서)") ||
+        (r === -s && "근이 ±r") ||
+        (!distinct([r, s, t]) && "근이 겹침") ||
+        (t === -r || t === -s ? "부호를 바꾼 오답과 근이 겹침" : false),
+      count: 5,
+      twin: (r, s, t) => least(`${r},${s}|${t}`, `${-s},${-r}|${-t}`),
+      // 공개한 판의 «상수항을 확인하지 않았다»는 어느 값을 대입했는지 말하지 않는다. 늘린 판은 실제로 대입해 본
+      // 값이 무엇인지로 오답을 짓는다(설명대로 그 값에서만 0이 된다).
+      patch: (item, r, s, t) => {
+        const F = expand([r, s]).times(X.minus(t));
+        return {
+          ...item,
+          wrong: [
+            [
+              F.plus(X.minus(r)).tex,
+              `$x=${r}$를 대입한 값만 확인하고 $x=${s}$를 대입한 값은 확인하지 않았다.`,
+            ],
+            [
+              F.plus(X.minus(s)).tex,
+              `$x=${s}$를 대입한 값만 확인하고 $x=${r}$를 대입한 값은 확인하지 않았다.`,
+            ],
+            [
+              expand([r, -s]).times(X.minus(t)).tex,
+              `나누는 식을 인수분해할 때 한 일차식의 부호를 반대로 보아 $x=${-s}$를 대입했다.`,
+            ],
+            [
+              expand([-r, -s]).times(X.minus(t)).tex,
+              `나누는 식이 $0$이 되는 값을 $x=${-r}$, $x=${-s}$로 보았다.`,
+            ],
+          ],
+        };
+      },
+    }),
+    "one-unknown-in-the-remainder": more<[number, number, number, number]>({
+      domain: "두 근 r, s는 ±1~5, 나머지 mx+k에서 m은 ±1~4, 숨은 상수 b는 ±1~8",
+      when: "r≠s, 답 f(s)가 발문의 수와 겹치지 않는다.",
+      branch: "나머지의 일차항의 계수가 양수 / 음수",
+      load: "답의 절댓값 40 이하",
+      each: () =>
+        spread(
+          grid(nonzero(5), nonzero(5), nonzero(4), nonzero(8)),
+          "one-unknown-in-the-remainder",
+        ),
+      test: (r, s, m, b) =>
+        (r === s && "같은 근") || (Math.abs(m * s + b) > 40 && "값이 큼"),
+      count: 5,
+      // 두 점 (r, f(r)), (s, f(s))만 답에 쓰인다. 평행이동과 x를 -x로 바꾼 것을 지운다.
+      twin: (r, s, m, b) =>
+        least(
+          `${s - r}|${m * r + b}|${m * s + b}`,
+          `${r - s}|${m * r + b}|${m * s + b}`,
+        ),
+      same: (r, s, m, b) => [points([r, s], [m * r + b, m * s + b])],
+    }),
+    "rebuild-a-value-from-the-quotient": more<
+      [[number, number, number], [number, number], number, number]
+    >({
+      domain:
+        "나누는 식 x²+px+q에서 p는 -4~4, q는 ±1~5, 나머지 ax+b에서 a는 ±1~5, b는 ±1~6, 대입하는 값 t는 ±1~3, Q(t)는 ±1~5",
+      when: "나누는 식의 값이 0이 아니어야 몫의 값이 답에 닿는다.",
+      branch: "몫의 값이 양수 / 음수",
+      load: "답의 절댓값 80 이하",
+      each: () =>
+        spread(
+          grid(
+            span(-3, 3),
+            nonzero(4),
+            nonzero(3),
+            nonzero(4),
+            nonzero(2),
+            nonzero(4),
+          ).map(
+            ([p, q, a, b, t, k]) =>
+              [[1, p, q], [a, b], t, k] as [
+                [number, number, number],
+                [number, number],
+                number,
+                number,
+              ],
+          ),
+          "rebuild-a-value-from-the-quotient",
+        ),
+      test: (ds, rs, t, q) => {
+        const d = value(C(...ds), t);
+        const out = d * q + value(C(...rs), t);
+        return (
+          (Math.abs(d) < 2 && "나누는 식의 값이 0 · ±1") ||
+          (Math.abs(out) > 80 && "값이 큼")
+        );
+      },
+      count: 5,
+      twin: (ds, rs, t, q) =>
+        `${value(C(...ds), t)}|${q}|${value(C(...rs), t)}`,
+    }),
+    "two-zeros-make-a-quadratic-factor": more<[number, number, number]>({
+      domain: "두 근 r, s는 ±1~4, 몫의 근 t는 -4~4",
+      when: "rs≠0(상수항을 비교해 몫을 정한다), 음수인 근이 있다(채점 기준의 «음수를 대입한 거듭제곱»이 뜻이 있다), 세 근이 다르다.",
+      branch: "두 근의 곱이 양수 / 음수",
+      load: "삼차식의 계수 60 이하",
+      each: () =>
+        spread(
+          grid(nonzero(4), nonzero(4), span(-4, 4)),
+          "two-zeros-make-a-quadratic-factor",
+        ),
+      test: (r, s, t) =>
+        (r >= s && "같은 나누는 식(순서)") ||
+        (!distinct([r, s, t]) && "근이 겹침") ||
+        (Math.min(r, s) > 0 && "음수인 근이 없음"),
+      count: 5,
+      twin: (r, s, t) => least(`${r},${s}|${t}`, `${-s},${-r}|${-t}`),
+      same: (r, s, t) => [points([r, s, t], [0, 0, 0]).replace("p:", "z:")],
+    }),
+    "equal-remainders-give-the-quotient": more<
+      [number, number, number, number, number]
+    >({
+      domain:
+        "삼차항의 계수 k는 ±2~3, 세 근 r, s, t는 -3~4, 같은 나머지 K는 ±1~8",
+      when: "|k|≥2(«삼차항의 계수를 곱하지 않았다»가 답을 바꾼다), 세 근이 다르고 K≠0이다.",
+      branch: "삼차항의 계수가 양수 / 음수",
+      load: "계수 100 이하",
+      each: () =>
+        spread(
+          grid(
+            [-3, -2, 2, 3],
+            span(-3, 4),
+            span(-3, 4),
+            span(-3, 4),
+            nonzero(8),
+          ),
+          "equal-remainders-give-the-quotient",
+        ),
+      test: (_k, r, s, t) =>
+        (r >= s && "같은 나누는 식(순서)") ||
+        (!distinct([r, s, t]) && "근이 겹침"),
+      count: 5,
+      // 모든 근에 같은 수를 더한 것, x를 -x로 바꾼 것(k의 부호가 바뀜), 같은 나머지 K만 다른 것은 같은 문항이다.
+      twin: (k, r, s, t) =>
+        least(
+          ...[1, -1].map((d) => {
+            const [a, b, c] = [d * r, d * s, d * t];
+            const lo = Math.min(a, b, c);
+            return `${d * k}|${[a - lo, b - lo].sort((x, y) => x - y)}|${c - lo}`;
+          }),
+        ),
+    }),
+    "treat-the-square-as-one-letter": more<[number[], number]>({
+      domain:
+        "x²-c에서 c는 ±1~3, 식은 오차 ~ 칠차의 계수 -3~3(최고차항의 계수 1~2)",
+      when: "두 묶음의 나머지 u, v가 0이 아니고 서로 다르다(바꾼 오답이 다름).",
+      branch: "제곱을 바꾸는 수가 양수 / 음수",
+      load: "나머지의 계수 60 이하",
+      each: () => {
+        const out: [number[], number][] = [];
+        for (const [lead, a, b, c, d, e, f] of grid(
+          [1, 2],
+          [-1, 0, 1],
+          [-2, -1, 1, 2, 3],
+          [-1, 0, 1],
+          [-2, -1, 1, 2, 3],
+          [-1, 0, 1],
+          [-2, -1, 1, 2, 3],
+        ))
+          for (const k of nonzero(3)) out.push([[lead, a, b, c, d, e, f], k]);
+        return spread(out, "treat-the-square-as-one-letter").slice(0, 4000);
+      },
+      test: (cs, c) => {
+        const deg = cs.length - 1;
+        const pick = (odd: number) =>
+          cs.filter((_, i) => (deg - i) % 2 === odd);
+        const at = (list: number[], t: number) =>
+          list.reduce((s, k) => s * t + k, 0);
+        const [u, v] = [at(pick(0), c), at(pick(1), c)];
+        return (
+          (cs.filter((k) => k !== 0).length < 4 && "항이 적음") ||
+          (!u || !v || u === v ? "나머지의 계수가 0이거나 같음" : false) ||
+          (Math.max(Math.abs(u), Math.abs(v)) > 60 && "값이 큼")
+        );
+      },
+      count: 5,
+      twin: (cs, c) => `${c}|${cs}`,
+      // 공개한 판의 «홀수 차수의 묶음의 부호를 잘못 계산했다» · «일차항을 한 번 더 더했다»는 그 값이 나오는 계산이
+      // 아니다. 늘린 판은 설명대로 계산한 값만 쓴다.
+      wrong: (cs, c) => {
+        const deg = cs.length - 1;
+        const pick = (odd: number) =>
+          cs.filter((_, i) => (deg - i) % 2 === odd);
+        const at = (list: number[], t: number) =>
+          list.reduce((s, k) => s * t + k, 0);
+        const [u, v] = [at(pick(0), c), at(pick(1), c)];
+        return [
+          [
+            `${u + v}`,
+            "홀수 차수의 묶음에 곱해진 $x$를 빠뜨려 두 나머지를 더했다.",
+          ],
+          [`${u}`, "짝수 차수의 묶음만 나누고 홀수 차수의 묶음을 빠뜨렸다."],
+        ];
+      },
+      patch: (item) => ({
+        ...item,
+        wrong: (item.wrong ?? []).filter(
+          ([, w]) =>
+            ![
+              "홀수 차수의 묶음의 부호를 잘못 계산했다.",
+              "짝수 차수의 묶음의 부호를 잘못 계산했다.",
+              "일차항을 한 번 더 더했다.",
+            ].includes(w),
+        ),
+      }),
+    }),
+    "sum-and-product-of-two-values": more<[number, number, number, number]>({
+      domain: "두 근 r<s는 -3~4, 두 함숫값 u, v는 ±1~8",
+      when: "a=(v-u)/(s-r)가 양의 정수, uv≠0, s-r≥2(«차로 나누지 않았다»가 답을 바꿈), r, s≠0(상수항의 오답이 다름).",
+      branch: "두 함숫값의 곱이 양수 / 음수",
+      load: "합과 곱의 절댓값 70 이하",
+      each: () =>
+        spread(
+          grid(nonzero(3), nonzero(4), nonzero(8), nonzero(8)),
+          "sum-and-product-of-two-values",
+        ),
+      test: (r, s, u, v) =>
+        (s - r < 2 && "근의 차가 2보다 작음") ||
+        (u + v === 0 && "합이 0(이차방정식의 일차항이 없음)") ||
+        ((v - u) % (s - r) !== 0 && "a가 정수가 아님") ||
+        (v <= u && "a가 양수가 아님") ||
+        (Math.abs(u * v) > 70 && "값이 큼"),
+      count: 5,
+      twin: (r, s, u, v) => `${s - r}|${u}|${v}`,
+      same: (r, s, u, v) => [points([r, s], [u, v])],
+      // 공개한 판의 «두 값의 차로 나누지 않았다»는 a만 바꾸고 b는 바른 a로 구한 값이다. 늘린 판은 그 a로 b까지 구한다.
+      patch: (item, r, s, u, v) => {
+        const m = (v - u) / (s - r);
+        return {
+          ...item,
+          wrong: [
+            [
+              C(-m, v + m * r).tex,
+              `$a>0$인 조건을 쓰지 않고 $f(${r})=${v}$, $f(${s})=${u}$로 놓았다.`,
+            ],
+            [
+              C(m, u).tex,
+              `$b$를 구할 때 $f(${r})=${u}$를 그대로 $b$로 보았다.`,
+            ],
+            [
+              C(m, u + m * r).tex,
+              `$${r}a+b=${u}$에서 $b$를 구할 때 $${r}a$를 빼지 않고 더했다.`,
+            ],
+            [
+              C(v - u, u - (v - u) * r).tex,
+              `$f(${s})-f(${r})=${s - r}a$에서 $${s - r}$로 나누지 않았다.`,
+            ],
+            [
+              C(m, v + m * s).tex,
+              `$${s}a+b=${v}$에서 $b$를 구할 때 $${s}a$를 빼지 않고 더했다.`,
+            ],
+          ] as Wrong[],
+        };
+      },
+    }),
+    "product-of-two-remainders": more<
+      [[number, number, number], [number, number], [number, number]]
+    >({
+      domain:
+        "나누는 식 x²+px+q에서 p는 -3~3, q는 ±1~5, 두 나머지의 계수는 ±1~3, 상수항 ±1~5",
+      when: "두 나머지가 다르고 구한 나머지가 0이 아니다.",
+      branch: "두 나머지의 곱의 이차항의 계수가 양수 / 음수",
+      load: "나머지의 계수 60 이하",
+      each: () =>
+        spread(
+          grid(
+            span(-3, 3),
+            nonzero(4),
+            nonzero(2),
+            nonzero(4),
+            nonzero(2),
+            nonzero(4),
+          ).map(
+            ([p, q, a, b, c, d]) =>
+              [
+                [1, p, q],
+                [a, b],
+                [c, d],
+              ] as [
+                [number, number, number],
+                [number, number],
+                [number, number],
+              ],
+          ),
+          "product-of-two-remainders",
+        ),
+      test: (ds, us, vs) => {
+        const R = C(...us)
+          .times(C(...vs))
+          .div(C(...ds))[1];
+        const big = [R.at("x", 1).n, R.at("x", 0).n].some(
+          (v) => Math.abs(v) > 60,
+        );
+        return (
+          (us[0] * vs[1] === vs[0] * us[1] && "두 나머지가 같은 배") ||
+          (R.zero && "나머지가 0") ||
+          (big && "값이 큼")
+        );
+      },
+      count: 5,
+      // 두 나머지의 곱만 답에 쓰인다(한 나머지를 배로 하고 다른 나머지를 나눈 것, 두 나머지의 이름을 바꾼 것). 곱
+      // 전체를 같은 배로 한 것도 같은 문항이다.
+      twin: (ds, us, vs) => {
+        const M = [us[0] * vs[0], us[0] * vs[1] + us[1] * vs[0], us[1] * vs[1]];
+        const g = M.reduce((a, v) => gcd(a, v), 0) || 1;
+        const k = Math.sign(M[0]) * g;
+        return least(
+          `${ds}|${M.map((v) => v / k)}`,
+          `${[ds[0], -ds[1], ds[2]]}|${[M[0], -M[1], M[2]].map((v) => v / k)}`,
+        );
+      },
+    }),
+    "factor-theorem-used-twice": more<[number, number]>({
+      domain: "겹근 r은 ±1~3, q는 ±1~9",
+      when: "x²의 계수 q-3r², a=2r(r²-q), b=r²q가 모두 0이 아니다.",
+      branch: "대입하는 값이 양수 / 음수",
+      load: "b의 절댓값 90 이하",
+      each: () =>
+        spread(grid(nonzero(3), nonzero(9)), "factor-theorem-used-twice"),
+      test: (r, q) =>
+        (q === 3 * r * r && "x²항이 없음") ||
+        (q === r * r && "a가 0") ||
+        (Math.abs(r * r * q) > 90 && "값이 큼"),
+      count: 5,
+      twin: (r, q) => `${Math.abs(r)}|${q}`,
+    }),
+    "remainder-with-a-known-factor": more<
+      [number, number, number, [number, number, number]]
+    >({
+      domain:
+        "두 근 r, s는 ±1~4, 나머지 k(x-r)에서 k는 ±1~3, 더하는 식 ax²+bx에서 a는 ±1~2, b는 -3~3",
+      when: "r≠s이다.",
+      branch: "나머지의 일차항의 계수가 양수 / 음수",
+      load: "f(s)의 절댓값 30 이하",
+      each: () =>
+        spread(
+          grid(nonzero(4), nonzero(4), nonzero(3), nonzero(2), span(-3, 3)).map(
+            ([r, s, k, a, b]) =>
+              [r, s, k, [a, b, 0]] as [
+                number,
+                number,
+                number,
+                [number, number, number],
+              ],
+          ),
+          "remainder-with-a-known-factor",
+        ),
+      test: (r, s) => r === s && "같은 근",
+      // 두 근과 나머지의 값(같은 수 열쇠)이 새 구조 · 공개한 판과 거의 다 겹친다 — 남는 것은 하나뿐이다.
+      count: 1,
+      twin: (r, s, k, hs) =>
+        least(
+          `${r},${s},${k}|${hs}`,
+          `${-r},${-s},${-k}|${[hs[0], -hs[1], hs[2]]}`,
+        ),
+      same: (r, s, k) => [points([r, s], [0, k * (s - r)])],
+    }),
+    "divisor-from-matching-values": more<
+      [number[], [number, number], number[]]
+    >({
+      domain:
+        "네 값은 -3~5에서 넷, 나머지 mx+b에서 m은 ±1~3, b는 ±1~4, 맞지 않는 두 곳의 차는 ±1~3",
+      when: "네 값이 다르고 맞는 곳이 꼭 둘이다.",
+      branch: "나머지의 일차항의 계수가 양수 / 음수",
+      load: "함숫값의 절댓값 30 이하",
+      each: () => {
+        const out: [number[], [number, number], number[]][] = [];
+        const xsAll = grid(
+          span(-3, 5),
+          span(-3, 5),
+          span(-3, 5),
+          span(-3, 5),
+        ).filter(([a, b, c, d]) => a < b && b < c && c < d);
+        const offs = grid([0, 1, 2, 3], [0, 1, 2, 3]).filter(([i, j]) => i < j);
+        for (const xs of xsAll)
+          for (const [m, b] of grid(nonzero(2), [-3, -1, 2, 4]))
+            for (const [i, j] of offs)
+              for (const [p, q] of grid([-2, 1, 2], [-1, 1, 3])) {
+                const rest = [0, 1, 2, 3].filter((k) => k !== i && k !== j);
+                out.push([
+                  xs,
+                  [m, b],
+                  [0, 1, 2, 3].map((k) =>
+                    k === rest[0] ? p : k === rest[1] ? q : 0,
+                  ),
+                ]);
+              }
+        return spread(out, "divisor-from-matching-values").slice(0, 6000);
+      },
+      test: (xs, [m, b], off) =>
+        (off.filter((v) => v === 0).length !== 2 && "맞는 곳이 둘이 아님") ||
+        (xs.some((x, i) => Math.abs(m * x + b + off[i]) > 30) && "값이 큼"),
+      count: 5,
+      // 평행이동하면 나머지의 상수항이 바뀌고 나머지는 그대로다. 맞지 않는 곳의 차는 답에 쓰이지 않는다.
+      twin: (xs, [m], off) =>
+        least(
+          `${xs.map((x) => x - xs[0])}|${off.map((v) => +!v)}|${m}`,
+          `${[...xs].reverse().map((x) => xs[3] - x)}|${[...off].reverse().map((v) => +!v)}|${-m}`,
+        ),
+    }),
+    "when-the-remainder-is-constant": more<
+      [number, number, number, number, number]
+    >({
+      domain: "나누는 식의 근 r와 남은 두 근 u, w는 -4~4, 상수 K는 ±1~9",
+      when: "u≠w, w≠r, u+w≠0(부호를 바꾼 오답이 다름). u=r이면 같은 인수가 겹치는 경우이다.",
+      branch: "같은 인수가 겹치는 경우가 있음 / 세 인수가 다름",
+      load: "계수 60 이하",
+      each: () =>
+        spread(
+          grid(span(-4, 4), span(-4, 4), span(-4, 4), nonzero(9)).map(
+            ([r, u, w, K]) =>
+              [r, u, w, K, 0] as [number, number, number, number, number],
+          ),
+          "when-the-remainder-is-constant",
+        ),
+      test: (r, u, w, K) => {
+        if (u === w) return "남은 두 근이 같음";
+        if (w === r) return "겹침이 둘째 근";
+        if (u + w === 0) return "합이 0";
+        // 보기에서 «정답과 그 부호를 바꾼 값»만 짝을 이루면 풀지 않고 고를 수 있다 — 다른 짝이 하나 더 있어야 한다.
+        const out = u + w;
+        const vals = [out, u === r ? w : out + r, -out, u * w, K];
+        if (new Set(vals).size < 5) return "보기가 겹침";
+        const pairs = vals.filter((v) => v > 0 && vals.includes(-v)).length;
+        return pairs < 2 && "부호만 다른 짝이 정답 하나";
+      },
+      count: 5,
+      // 더하는 상수 K는 답에 쓰이지 않는다. x를 -x로 바꾸면 세 근의 부호가 모두 바뀐다.
+      twin: (r, u, w) =>
+        least(
+          `${r}|${[u, w].sort((a, b) => a - b)}`,
+          `${-r}|${[-u, -w].sort((a, b) => a - b)}`,
+        ),
+      patch: turn,
+    }),
+    "powers-by-a-squared-linear": more<number[][]>({
+      domain: "항 둘(지수 5~20과 1~19) 또는 셋(상수항 포함), 계수 ±1~4",
+      when: "나머지의 일차항의 계수 Σc·e가 0이 아니다.",
+      branch: "상수항이 있음 / 없음",
+      load: "나머지의 계수 80 이하",
+      each: () => {
+        const out: number[][][] = [];
+        for (const [e1, e2, c1, c2] of grid(
+          span(5, 20),
+          span(1, 19),
+          nonzero(4),
+          nonzero(4),
+        ))
+          if (e2 < e1) {
+            out.push([
+              [c1, e1],
+              [c2, e2],
+            ]);
+            for (const c3 of [-3, -1, 2, 5])
+              out.push([
+                [c1, e1],
+                [c2, e2],
+                [c3, 0],
+              ]);
+          }
+        return spread(out, "powers-by-a-squared-linear");
+      },
+      test: (...terms) => {
+        const m = terms.reduce((s, [c, e]) => s + c * e, 0);
+        const S = terms.reduce((s, [c]) => s + c, 0);
+        return (
+          (m === 0 && "일차항이 없음") ||
+          (Math.max(Math.abs(m), Math.abs(S - m)) > 80 && "값이 큼")
+        );
+      },
+      count: 5,
+      // 답은 Σc·e와 Σc로만 정해진다.
+      twin: (...terms) =>
+        `${terms.reduce((s, [c, e]) => s + c * e, 0)}|${terms.reduce((s, [c]) => s + c, 0)}`,
+    }),
+    "three-divisions-in-a-row": more<
+      [number, number, number, number, number, number]
+    >({
+      domain: "세 근 a, b, c는 ±1~4, 세 나머지 u, v, w는 ±1~6",
+      when: "세 근이 다르다.",
+      branch: "마지막 나머지가 양수 / 음수",
+      load: "나머지의 계수 80 이하",
+      each: () =>
+        spread(
+          grid(
+            nonzero(3),
+            nonzero(3),
+            nonzero(3),
+            [-3, -1, 2, 5],
+            nonzero(4),
+            nonzero(4),
+          ),
+          "three-divisions-in-a-row",
+        ),
+      test: (a, b, c, u, v, w) => {
+        if (!distinct([a, b, c])) return "근이 겹침";
+        const out = expand([a, b]).times(w).plus(X.minus(a).times(v)).plus(u);
+        return (
+          [2, 1, 0].some((e) => Math.abs(out.at("x", e).n) > 80) && "값이 큼"
+        );
+      },
+      count: 5,
+      // 첫 나머지 u는 답에 더해질 뿐이다(더하는 상수만 다른 문항).
+      twin: (a, b, c, _u, v, w) => `${a},${b},${c}|${v},${w}`,
+    }),
+    "remainder-positive-on-an-interval": more<
+      [number, number, number, number, number]
+    >({
+      domain:
+        "r는 -2~2, s-r는 1~4, 범위의 양 끝은 r-3~r-1과 r+1~r+4, f(r)=A는 1~8",
+      when: "lo<r<hi(그래야 k의 범위가 양쪽으로 막힘), A>0(범위 안의 r에서 R(r)=A), 경계 가운데 정수가 있다(«경계까지 세었다»가 답을 바꿈).",
+      branch: "두 경계가 모두 정수 / 정수가 아닌 경계가 있음",
+      load: "정수 k의 개수 1~30",
+      each: () =>
+        spread(
+          grid(span(-2, 2), span(1, 8), span(1, 4), span(1, 3), span(1, 4)).map(
+            ([r, A, d, a, b]) =>
+              [r, A, r + d, r - a, r + b] as [
+                number,
+                number,
+                number,
+                number,
+                number,
+              ],
+          ),
+          "remainder-positive-on-an-interval",
+        ),
+      test: (r, A, s, lo, hi) => {
+        const d = s - r;
+        const cut = (v: number) => [A * (v - r) - A * d, v - r] as const;
+        const [un, ud] = cut(lo);
+        const [ln, ld] = cut(hi);
+        const top = Math.ceil(un / ud) - 1;
+        const low = Math.floor(ln / ld) + 1;
+        const out = top - low + 1;
+        return (
+          (out < 1 && "정수가 없음") ||
+          (out > 30 && "개수가 큼") ||
+          (un % ud !== 0 && ln % ld !== 0 && "정수인 경계가 없음")
+        );
+      },
+      count: 5,
+      twin: (r, A, s, lo, hi) => `${A}|${s - r}|${lo - r}|${hi - r}`,
+    }),
+    "coefficients-trade-places": more<[number, number, number, number, number]>(
+      {
+        domain:
+          "x²-m, x²-h에서 m, h는 -3~5, 삼차항의 계수 k는 ±1~3, 대입하는 값 t는 -3~3, a는 ±1~6",
+        when: "m≠h, t≠1, t²≠m(몫이 있는 부분의 값이 0이 아니어야 «빠뜨렸다»가 답을 바꿈).",
+        branch: "삼차항의 계수가 양수 / 음수",
+        load: "f(t)의 절댓값 99 이하",
+        each: () =>
+          spread(
+            grid(span(-3, 5), span(-3, 5), nonzero(3), span(-3, 3), nonzero(6)),
+            "coefficients-trade-places",
+          ),
+        test: (m, h, k, t, a) => {
+          const F = C(1, 0, -m)
+            .times(X.times(k).minus(k))
+            .plus(C(a, a + (h - m) * k));
+          return (
+            (m === h && "같은 나누는 식") ||
+            (t === 1 && "몫의 값이 0") ||
+            (t === -1 && "f(t)에서 a가 지워짐") ||
+            (t * t === m && "나누는 식의 값이 0") ||
+            (Math.abs(value(F, t)) > 99 && "값이 큼")
+          );
+        },
+        count: 5,
+        twin: (m, h, k, _t, a) => `${m},${h},${k},${a}`,
+        // 공개한 판의 «대입한 뒤의 상수항을 잘못 계산하였다» · «전개할 때 부호를 잘못 썼다»는 어떤 잘못인지 말하지 않는다.
+        patch: (item, m, _h, k, t) => {
+          const D = C(1, 0, -m);
+          const Q = X.times(k).minus(k);
+          return remark(
+            remark(
+              item,
+              3,
+              3,
+              `$f(${t})$를 구할 때 $(${D.tex})(${Q.tex})$에 $x=${t}$를 대입한 값을 빠뜨렸다.`,
+            ),
+            4,
+            3,
+            `구한 $a$, $b$의 값을 서로 바꾸어 넣었다.`,
+          );
+        },
+      },
+    ),
+    "largest-value-from-a-square": more<
+      [number, number, number, number, number, number]
+    >({
+      domain:
+        "두 근 r<s는 -2~3, 대입하는 값 t>s, 두 함숫값의 절댓값 u, v는 1~5",
+      when: "t-s, t-r가 s-r로 나누어떨어지고(가중치가 정수), u≠v(나머지가 일차식), 나머지의 계수가 정수이다.",
+      branch: "제곱의 나머지의 일차항의 계수가 양수 / 음수",
+      load: "답의 절댓값 99 이하",
+      each: () =>
+        spread(
+          grid(span(-2, 3), span(1, 3), span(1, 5), span(1, 5), span(1, 4)).map(
+            ([r, d, u, v, e]) =>
+              [r, r + d, u, v, r + d + e * d, 0] as [
+                number,
+                number,
+                number,
+                number,
+                number,
+                number,
+              ],
+          ),
+          "largest-value-from-a-square",
+        ),
+      test: (r, s, u, v, t) => {
+        const d = s - r;
+        const out = (t - r) * (t - s) + ((t - r) / d) * v + ((t - s) / d) * u;
+        return (
+          (u === v && "나머지가 상수") ||
+          ((v * v - u * u) % d !== 0 && "나머지의 계수가 정수가 아님") ||
+          (out > 99 && "값이 큼")
+        );
+      },
+      count: 5,
+      twin: (r, s, u, v, t) => `${s - r}|${t - s}|${u}|${v}`,
+      patch: turn,
+    }),
+    "product-with-the-reflection": more<[number, number, number]>({
+      domain:
+        "x²의 계수 u는 -12~12, 상수항 w²에서 w는 1~6, 대입하는 값 t는 ±1~4",
+      when: "b=±w마다 a²=2b-u가 음수이거나 0 이상인 제곱수이고, 가능한 f(x)가 둘 이상이다.",
+      branch: "두 경우에서 모두 둘씩 / 한 경우에서 하나 / 한 경우는 없음",
+      load: "답의 절댓값 99 이하",
+      each: () =>
+        spread(
+          grid(span(-12, 12), span(1, 6), nonzero(4)),
+          "product-with-the-reflection",
+        ),
+      test: (u, w, t) => {
+        const sq = (b: number) => 2 * b - u;
+        const ok = (b: number) =>
+          sq(b) < 0 || Number.isInteger(Math.sqrt(sq(b)));
+        const count = [w, -w].reduce(
+          (s, b) => s + (sq(b) > 0 ? 2 : sq(b) === 0 ? 1 : 0),
+          0,
+        );
+        const sum = [w, -w].reduce(
+          (s, b) => s + (sq(b) > 0 ? 2 : sq(b) === 0 ? 1 : 0) * (t * t + b),
+          0,
+        );
+        return (
+          (!ok(w) || !ok(-w) ? "a가 정수가 아님" : false) ||
+          (count < 2 && "f(x)가 하나 이하") ||
+          (Math.abs(sum) > 99 && "값이 큼")
+        );
+      },
+      // 정수 조건을 지나는 (u, w)가 적다 — 셋까지만 남는다.
+      count: 3,
+      // 같은 f(x)f(-x)에서 나누는 값만 다른 것은 묻는 값만 다른 문항이다.
+      twin: (u, w) => `${u}|${w}`,
+    }),
+    "divide-one-by-the-other": more<[number, number, number, number, number]>({
+      domain:
+        "나머지 mx+k에서 m은 ±1~6, k는 -8~8, 두 근 r, s는 -3~3, 대입하는 값 t는 -3~4",
+      when: "R(r)이 짝수, R(s)≠0, 두 g(x)의 계수가 정수, t는 r, s와 다르다.",
+      branch: "나머지의 일차항의 계수가 양수 / 음수",
+      load: "답의 절댓값 99 이하",
+      each: () =>
+        spread(
+          grid(nonzero(6), span(-8, 8), span(-3, 3), span(-3, 3), span(-3, 4)),
+          "divide-one-by-the-other",
+        ),
+      test: (m, k, r, s, t) => {
+        const R = (x: number) => m * x + k;
+        if (r === s || t === r || t === s) return "값이 겹침";
+        if (R(r) % 2 !== 0 || R(s) === 0) return "나머지의 값";
+        const gr = -R(r) / 2;
+        const as = [0, -R(s)].map((w) => (w - gr) / (s - r));
+        if (!as.every(Number.isInteger)) return "계수가 정수가 아님";
+        const fs = as.map((a) => (t - r) * (t - s) + a * t + gr - a * r + R(t));
+        return Math.abs(fs[0] + fs[1]) > 99 && "값이 큼";
+      },
+      count: 5,
+      twin: (m, k, r, s) => `${m},${k},${r},${s}`,
+    }),
+    "four-possible-remainders": more<[number, number, number, number]>({
+      domain: "두 근 r<s는 -2~3, 합의 나머지 mx+k에서 m은 ±1~4, k는 -6~6",
+      when: "합의 두 값 u, v가 0이 아니고 s-r로 나누어떨어진다(네 나머지의 계수가 정수).",
+      branch: "합의 두 값의 곱이 양수 / 음수",
+      load: "계수 30 이하",
+      each: () =>
+        spread(
+          grid(span(-2, 3), span(-2, 3), nonzero(4), span(-6, 6)),
+          "four-possible-remainders",
+        ),
+      test: (r, s, m, k) => {
+        const [u, v] = [m * r + k, m * s + k];
+        return (
+          (r >= s && "근의 순서") ||
+          (!u || !v ? "합의 값이 0" : false) ||
+          ((u % (s - r) !== 0 || v % (s - r) !== 0) && "계수가 정수가 아님")
+        );
+      },
+      count: 5,
+      twin: (r, s, m, k) =>
+        least(
+          `${s - r}|${m * r + k}|${m * s + k}`,
+          `${s - r}|${m * s + k}|${m * r + k}`,
+        ),
+      same: (r, s, m, k) => [points([r, s], [m * r + k, m * s + k])],
+    }),
+    "least-slope-of-a-remainder": more<[number, number, number, number]>({
+      domain:
+        "f(x)=x³+px²+qx+c에서 p는 -9~9, q는 -9~9, c는 ±1~9, 두 근의 차 d는 -4~4(0, 1 제외)",
+      when: "k의 최솟값을 주는 값과 최솟값이 정수, d≠1(«d를 곱하지 않았다»가 답을 바꿈).",
+      branch: "두 근의 차가 양수 / 음수",
+      load: "최솟값의 절댓값 60 이하",
+      each: () =>
+        spread(
+          grid(span(-9, 9), span(-9, 9), nonzero(9), [-4, -3, -2, -1, 2, 3, 4]),
+          "least-slope-of-a-remainder",
+        ),
+      test: (p2, p1, _p0, d) => {
+        const num = -(3 * d + 2 * p2);
+        if (num % 6 !== 0) return "정수가 아님";
+        const k0 = num / 6;
+        const low = 3 * k0 * k0 + 3 * k0 * d + d * d + p2 * (2 * k0 + d) + p1;
+        return Math.abs(low) > 60 && "값이 큼";
+      },
+      count: 5,
+      // 평행이동하면 k의 값만 바뀌고 최솟값은 그대로다. 상수항은 답에 쓰이지 않는다.
+      twin: (p2, p1, _p0, d) => {
+        const k0 = -(3 * d + 2 * p2) / 6;
+        return `${d}|${3 * k0 * k0 + 3 * k0 * d + d * d + p2 * (2 * k0 + d) + p1}`;
+      },
+    }),
+    "rearranged-remainders": more<
+      [number[], number, number[], number, number, number]
+    >({
+      domain:
+        "세 근 a<b<c(이웃한 차 1~2, a는 -2~2), 대입하는 값 t는 -3~6, 세 나머지는 -3~7, 삼차항의 계수 ±1~2",
+      when: "가중치가 정수이고, 최대(최소)인 배치가 하나뿐이며, 실제 잘못 넷의 값이 서로 다르다.",
+      branch: "가장 큰 값 / 가장 작은 값",
+      load: "답의 절댓값 99 이하",
+      each: () => {
+        const out: [number[], number, number[], number, number, number][] = [];
+        for (const [a, p, q, t, v1, v2, v3, k, form] of grid(
+          span(-1, 1),
+          [1, 2],
+          [1, 2],
+          span(-3, 6),
+          span(-2, 6),
+          span(-2, 6),
+          span(-2, 6),
+          [-2, -1, 1, 2],
+          [0, 1],
+        ))
+          if (v1 < v2 && v2 < v3)
+            out.push([[a, a + p, a + p + q], t, [v1, v2, v3], k, form, 0]);
+        return spread(out, "rearranged-remainders").slice(0, 8000);
+      },
+      test: (xs, t, vs, k, form) => {
+        if (xs.includes(t)) return "대입하는 값이 근";
+        const w = weights(xs, t);
+        if (!w.every(Number.isInteger)) return "가중치가 정수가 아님";
+        const base = k * xs.reduce((s, a) => s * (t - a), 1);
+        const all = orders(vs).map(
+          (as) => base + as.reduce((s, v, i) => s + v * w[i], 0),
+        );
+        const best = form ? Math.min(...all) : Math.max(...all);
+        return (
+          (all.filter((v) => v === best).length !== 1 && "최대인 배치가 둘") ||
+          (Math.abs(best) > 99 && "값이 큼")
+        );
+      },
+      count: 5,
+      // 모든 근과 t에 같은 수를 더한 것, 세 나머지에 같은 수를 더한 것(가중치의 합이 1이어서 답도 같은 수만큼
+      // 바뀐다)은 같은 문항이다.
+      twin: (xs, t, vs, k, form) =>
+        `${xs.map((x) => x - xs[0])}|${t - xs[0]}|${vs.map((v) => v - vs[0])}|${k}|${form}`,
+      // 공개한 판의 «배치한 수 둘을 서로 바꾸었다»(정답±2) · «일차식의 값을 잘못 계산했다»는 그 값이 나오는 계산이
+      // 아니다. 바꾼 배치의 실제 값으로 바꾼다.
+      wrong: (xs, t, vs, k, form) => {
+        const w = weights(xs, t);
+        const base = k * xs.reduce((s, a) => s * (t - a), 1);
+        const value = (as: number[]) =>
+          base + as.reduce((s, v, i) => s + v * w[i], 0);
+        const all = orders(vs);
+        const best = all.reduce((x, y) =>
+          (form ? value(y) < value(x) : value(y) > value(x)) ? y : x,
+        );
+        const swapped = (i: number, j: number) =>
+          best.map((v, q) => (q === i ? best[j] : q === j ? best[i] : v));
+        return [
+          [
+            value(swapped(0, 1)),
+            "가장 알맞은 배치에서 첫째 나머지와 둘째 나머지를 서로 바꾸었다.",
+          ],
+          [
+            value(swapped(1, 2)),
+            "가장 알맞은 배치에서 둘째 나머지와 셋째 나머지를 서로 바꾸었다.",
+          ],
+        ];
+      },
+      patch: (item, ...args) =>
+        turn(
+          {
+            ...item,
+            wrong: (item.wrong ?? []).filter(
+              ([, w]) =>
+                w !== "배치한 수 둘을 서로 바꾸었다." &&
+                w !== "일차식의 값을 잘못 계산했다.",
+            ),
+          },
+          ...args,
+        ),
+    }),
+    "integer-product-of-two-values": more<[number, number, number, number]>({
+      domain: "두 근 r, s는 -3~5, 함숫값의 곱 N은 ±2~40",
+      when: "|r-s|≥2이고 차가 r-s의 배수인 짝이 있다.",
+      branch: "두 함숫값의 곱이 양수 / 음수",
+      load: "N의 절댓값 40 이하",
+      each: () =>
+        spread(
+          grid(span(-3, 5), span(-3, 5), span(-40, 40)).map(
+            ([r, s, N]) => [r, s, N, 0] as [number, number, number, number],
+          ),
+          "integer-product-of-two-values",
+        ),
+      test: (r, s, N) => {
+        if (Math.abs(r - s) < 2 || Math.abs(N) < 2 || r <= s) return "조건";
+        const good = divisorPairs(N).filter(
+          ([u, v]) => (u - v) % (r - s) === 0,
+        );
+        return good.length === 0 && "가능한 짝이 없음";
+      },
+      count: 5,
+      twin: (r, s, N) => `${Math.abs(r - s)}|${N}`,
+      // 공개한 판의 «조건에 맞지 않는 짝을 더 세었다»(정답+1, +2)는 어느 짝인지 말하지 않는다. 실제로 세어 본 수로 바꾼다.
+      wrong: (r, s, N) => {
+        const all = divisorPairs(N);
+        const d = r - s;
+        return [
+          [
+            all.filter(([u, v]) => (u + v) % d === 0).length,
+            `두 값의 차가 아니라 합이 $${d}$의 배수인 짝을 세었다.`,
+          ],
+          [
+            all.filter(([u, v]) => (u - v) % d === 0 && u <= v).length,
+            "순서쌍이 아니라 두 수의 묶음으로 세었다.",
+          ],
+        ];
+      },
+      patch: (item, ...args) =>
+        turn(
+          {
+            ...item,
+            wrong: (item.wrong ?? []).filter(
+              ([, w]) => w !== "조건에 맞지 않는 짝을 더 세었다.",
+            ),
+          },
+          ...args,
+        ),
+    }),
+    "symmetry-doubles-the-factors": more<
+      [number, number, number, number, number, number]
+    >({
+      domain:
+        "사차항의 계수 k는 ±1~3, 대칭축의 두 배 h는 -4~6, 두 값 a, b는 -3~5, 같은 나머지 K는 ±1~9, 대입하는 값 t는 -3~6",
+      when: "네 값 a, h-a, b, h-b가 다르고, t는 그 넷과 다르다.",
+      branch: "사차항의 계수가 양수 / 음수",
+      load: "답의 절댓값 300 이하",
+      each: () =>
+        spread(
+          grid(
+            [-2, -1, 1, 2],
+            span(-2, 6),
+            span(-2, 4),
+            span(-2, 4),
+            [-5, -3, -1, 2, 4, 7],
+            span(-2, 6),
+          ),
+          "symmetry-doubles-the-factors",
+        ),
+      test: (k, h, a, b, K, t) => {
+        const rs = [a, h - a, b, h - b];
+        if (a >= b || !distinct(rs) || rs.includes(t)) return "값이 겹침";
+        // 발문의 x-a에서 수 하나나 부호를 바꾼 값이 h-a이면 같은 네 값이 되어 그 조건이 답에 닿지 않는다(변조 시험).
+        if ([a, b].some((v) => [v + 1, v - 1, -v].includes(h - v)))
+          return "바꾼 값이 짝과 같음";
+        return (
+          Math.abs(k * rs.reduce((s, r) => s * (t - r), 1) + K) > 300 &&
+          "값이 큼"
+        );
+      },
+      count: 5,
+      // 대칭축을 옮긴 것, 축에 대해 뒤집은 것, 같은 나머지 K만 다른 것은 같은 문항이다.
+      twin: (k, h, a, b, _K, t) =>
+        `${k}|${[Math.abs(2 * a - h), Math.abs(2 * b - h)].sort((x, y) => x - y)}|${Math.abs(2 * t - h)}`,
+    }),
+    "recover-the-divisor": more<[number, number, number, number]>({
+      domain:
+        "첫 나머지 ax+b에서 a는 ±1~3, b는 ±1~5, g(x)=x²+px+q에서 p는 -4~4, q는 ±1~6",
+      when: "둘째 나머지의 일차항이 0이 아니고 구하는 나머지가 0이 아니다.",
+      branch: "첫 나머지의 일차항의 계수가 양수 / 음수",
+      load: "나머지의 계수 80 이하",
+      each: () =>
+        spread(
+          grid(nonzero(3), nonzero(5), span(-4, 4), nonzero(6)),
+          "recover-the-divisor",
+        ),
+      test: (a, b, g1, g0) => {
+        const G = C(1, g1, g0);
+        const S = C(a, b).times(X).div(G)[1];
+        const T = S.times(X).div(G)[1];
+        return (
+          (S.at("x", 1).n === 0 && "둘째 나머지가 상수") ||
+          (T.zero && "나머지가 0") ||
+          ([S, T].some((f) =>
+            [0, 1].some((e) => Math.abs(f.at("x", e).n) > 80),
+          ) &&
+            "값이 큼")
+        );
+      },
+      count: 5,
+      // 첫 나머지를 같은 배로 하면 모든 나머지가 같은 배가 된다. x를 -x로 바꾸면 p와 a의 부호가 바뀐다.
+      twin: (a, b, g1, g0) => {
+        const g = gcd(a, b) * Math.sign(a);
+        return least(
+          `${a / g},${b / g}|${g1},${g0}`,
+          `${-a / g},${b / g}|${-g1},${g0}`,
+        );
+      },
+    }),
+    "every-quadratic-that-divides": more<[number, number]>({
+      domain: "x⁴+ux²+v에서 u는 -20~20, v는 1~36",
+      when: "나누는 정수 계수 이차식이 있다.",
+      branch:
+        "두 경우에 모두 있음 / 일차항이 없는 경우에만 있음 / 일차항이 있는 경우에만 있음",
+      load: "v 36 이하",
+      each: () =>
+        spread(
+          grid(span(-20, 20), span(1, 36)),
+          "every-quadratic-that-divides",
+        ),
+      test: (u, v) => {
+        const ds = span(-v, v).filter((e) => e && v % e === 0);
+        const zero = ds.filter((b) => b + v / b === u);
+        const w = Math.round(Math.sqrt(v));
+        const pairs =
+          w * w === v
+            ? [w, -w].filter((b) => {
+                const sq = 2 * b - u;
+                return sq > 0 && Number.isInteger(Math.sqrt(sq));
+              })
+            : [];
+        return zero.length + pairs.length === 0 && "나누는 이차식이 없음";
+      },
+      count: 5,
+      // x를 cx로 바꾸면 u는 c²배, v는 c⁴배가 된다.
+      twin: (u, v) => {
+        const g = gcd(u * u, v) || 1;
+        return `${Math.sign(u)}|${(u * u) / g}/${v / g}`;
+      },
+    }),
+    "a-prime-above-the-common-remainder": more<
+      [number, number, number, number, number]
+    >({
+      domain: "세 근 a<b<c는 -3~12, 같은 나머지 K는 ±1~9, 소수 q는 2~13",
+      when: "차가 2인 두 근이 있고, 그 가운데 수에서 남은 근까지의 거리가 q이다(풀이의 «남은 정수가 q의 약수»가 참).",
+      branch: "가능한 값이 둘 / 하나",
+      load: "f(n)의 절댓값 30 이하",
+      each: () =>
+        spread(
+          grid(
+            span(-3, 12),
+            span(-3, 12),
+            span(-3, 12),
+            nonzero(9),
+            [2, 3, 5, 7, 11, 13],
+          ).filter(([a, b, c]) => a < b && b < c),
+          "a-prime-above-the-common-remainder",
+        ),
+      test: (a, b, c, K, q) => {
+        const rs = [a, b, c];
+        const ns = rs.flatMap((r) => (rs.includes(r + 2) ? [r + 1] : []));
+        if (!ns.length) return "차가 2인 두 근이 없음";
+        const third = (v: number) =>
+          rs.filter((r) => r !== v - 1 && r !== v + 1)[0];
+        if (!ns.every((v) => Math.abs(v - third(v)) === q))
+          return "남은 근이 약수가 아님";
+        const all = span(-60, 60).filter((v) => {
+          const m = rs.reduce((s, r) => s * (v - r), 1);
+          return m !== 0 && q % m === 0;
+        });
+        return (
+          (all.join() !== ns.join() && "다른 해가 있음") ||
+          (Math.abs(K + q) > 30 && "값이 큼")
+        );
+      },
+      // 세 근의 간격과 소수가 공개한 판과 다른 조건이 없다(차가 2인 짝 · 남은 근까지의 거리가 소수인 꼴이 좁다) — 늘리지 않는다.
+      count: 0,
+      twin: (a, b, c, _K, q) =>
+        least(`${b - a},${c - b}|${q}`, `${c - b},${b - a}|${q}`),
+    }),
+  },
+  extra: x10Extra,
+  same: {},
+};
+
+/** 세 근 xs에서 x=t의 값을 세 나머지로 나타낼 때의 계수(라그랑주 가중치) */
+function weights(xs: readonly number[], t: number): number[] {
+  return xs.map((a, i) => {
+    const o = xs.filter((_, j) => j !== i);
+    return (
+      o.reduce((s, b) => s * (t - b), 1) / o.reduce((s, b) => s * (a - b), 1)
+    );
+  });
+}
+/** 세 수의 여섯 가지 배치 */
+function orders(vs: readonly number[]): number[][] {
+  return [
+    [0, 1, 2],
+    [0, 2, 1],
+    [1, 0, 2],
+    [1, 2, 0],
+    [2, 0, 1],
+    [2, 1, 0],
+  ].map((o) => o.map((i) => vs[i]));
+}
+/** 곱이 N인 두 정수의 순서쌍 */
+function divisorPairs(N: number): [number, number][] {
+  return span(-Math.abs(N), Math.abs(N))
+    .filter((v) => v && N % v === 0)
+    .map((v) => [v, N / v]);
+}
