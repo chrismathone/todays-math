@@ -131,7 +131,7 @@ function zeroGivesEnd(form: number, h: number, c: number, m: number, nn: number)
       `부등식 $${f}${rel}0$의 해가 없으려면 모든 실수 $x$에 대하여 $${f}${opp}0$이 성립해야 한다.`,
       `$a=${z}$이면 좌변은 $x$에 관계없이 $${c}$이고 $${c}${opp}0$이므로 모든 실수 $x$에 대하여 성립한다. 곧 $a=${z}$는 조건에 맞는다.`,
       `$a\\ne ${z}$이면 이차부등식이므로 그래프가 ${down ? "위로" : "아래로"} 볼록해야 한다. 곧 $${L.tex}${down ? "<" : ">"}0$에서 $a${down ? "<" : ">"}${z}$이고, 그래프가 $x$축과 만나지 않아야 하므로 판별식 $D$가 $D<0$이어야 한다.`,
-      `$${d.name}=${d.raw}=${d.tex}<0$, 곧 $${factorK(d.poly, "a")}<0$이므로 $${rangeT([lo, false], [hi, false], "a")}$이고, 이 범위의 $a$는 모두 $a${down ? "<" : ">"}${z}$를 만족시킨다. 좌변을 $${L.par}${sqT(-h)}${top.tex.startsWith("-") ? "" : "+"}${top.tex}$로 고쳐 축 $x=${-h}$에서의 값 $${top.tex}$이 $0$보다 ${down ? "작을" : "클"} 조건으로 보아도 같다.`,
+      `$${d.name}=${d.chain}<0$, 곧 $${factorK(d.poly, "a")}<0$이므로 $${rangeT([lo, false], [hi, false], "a")}$이고, 이 범위의 $a$는 모두 $a${down ? "<" : ">"}${z}$를 만족시킨다. 좌변을 $${L.par}${sqT(-h)}${top.tex.startsWith("-") ? "" : "+"}${top.tex}$로 고쳐 축 $x=${-h}$에서의 값 $${top.tex}$이 $0$보다 ${down ? "작을" : "클"} 조건으로 보아도 같다.`,
       `여기에 $a=${z}$를 더하면 $${whole}$이므로 구하는 ${down ? "최댓값" : "최솟값"}은 $${z}$이다. 판별식 쪽의 끝 $a=${other}$에서는 그래프가 $x$축에 접하여 접하는 점에서 좌변이 $0$이 되므로 넣지 않는다.`,
     ],
   };
@@ -199,7 +199,7 @@ export const c28c: readonly HighSpec[] = [
         slots: [f, v, count, total],
         answer,
         steps: [
-          `이차방정식 $f(x)=0$의 판별식을 $D$라 하면 $${d.name}=${d.raw}=${d.tex}=${factorK(d.poly)}$이다. 이차항의 계수가 $1$로 양수이므로 그래프는 아래로 볼록하다.`,
+          `이차방정식 $f(x)=0$의 판별식을 $D$라 하면 $${d.name}=${d.chain}=${factorK(d.poly)}$이다. 이차항의 계수가 $1$로 양수이므로 그래프는 아래로 볼록하다.`,
           dv < 0
             ? `ㄱ. $k=${v}$이면 $${d.name}=${dv}<0$이므로 그래프가 $x$축과 만나지 않아 모든 실수 $x$에 대하여 $f(x)>0$이다. 그러므로 ㄱ은 옳다.`
             : dv === 0
@@ -333,10 +333,10 @@ export const c28c: readonly HighSpec[] = [
     // form 2, 3 은 (ma-n)(x^2+2hx)+c 꼴: 이차항의 계수가 0이면 상수 c 만 남아 부등식이 성립하고, 그 값이 답이 된다.
     args: [
       [0, 6, -9],
-      [3, 2, 12, 1, 5],
+      [3, 2, 24, 1, 5],
       [0, 4, 6],
       [2, 3, -18, 1, -6],
-      [1, 4, -15],
+      [1, 12, 7],
     ] as [form: number, b: number, c: number, m?: number, n?: number][],
     make(form: number, b: number, c: number, m = 0, n = 0) {
       if (form >= 2) return zeroGivesEnd(form, b, c, m, n);
@@ -360,7 +360,7 @@ export const c28c: readonly HighSpec[] = [
         steps: [
           `부등식 $${f}${rel}0$의 해가 없으려면 모든 실수 $x$에 대하여 $${f}${opp}0$이 성립해야 한다.`,
           `$a=0$이면 부등식은 $${polyT([2 * b, c])}${rel}0$이 되어 $x${right ? ">" : "<"}${ft(root)}$인 $x$에서 성립하므로 해가 있다. 곧 $a=0$은 조건에 맞지 않는다.`,
-          `$a\\ne 0$이면 그래프가 ${down ? "위로" : "아래로"} 볼록해야 하므로 $a${down ? "<" : ">"}0$이고, 판별식 $D$가 $D\\le 0$이어야 한다. $${d.name}=${d.raw}=${d.tex}\\le 0$에서 $${factorK(neg, "a")}\\ge 0$이므로 $a\\le ${r1}$ 또는 $a\\ge ${r2}$이다.`,
+          `$a\\ne 0$이면 그래프가 ${down ? "위로" : "아래로"} 볼록해야 하므로 $a${down ? "<" : ">"}0$이고, 판별식 $D$가 $D\\le 0$이어야 한다. $${d.name}=${d.chain}\\le 0$에서 $${factorK(neg, "a")}\\ge 0$이므로 $a\\le ${r1}$ 또는 $a\\ge ${r2}$이다.`,
           `이 가운데 $a${down ? "<" : ">"}0$인 것은 $a${down ? "\\le " : "\\ge "}${ans}$이므로 구하는 ${down ? "최댓값" : "최솟값"}은 $${ans}$이다.`,
         ],
       };

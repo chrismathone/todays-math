@@ -76,8 +76,20 @@ export function prodT(c: number, fs: readonly P[]): string {
       n = -n;
       polys[i] = f.times(-1);
     }
-  // 항이 하나인 식의 계수도 앞의 수에 모은다.
-  const body = polys.map((f) => f.par).join("");
+  // 항이 하나인 식(4k, k^2)은 계수를 앞의 수에, 문자는 거듭제곱으로 모은다: k·4k 는 k4k 가 아니라 4k^2
+  const power = new Map<string, number>();
+  const rest: P[] = [];
+  for (const f of polys) {
+    const m = /^(\d*)([a-z])(?:\^(\d+))?$/.exec(f.tex);
+    if (!m) {
+      rest.push(f);
+      continue;
+    }
+    n *= m[1] ? Number(m[1]) : 1;
+    power.set(m[2], (power.get(m[2]) ?? 0) + (m[3] ? Number(m[3]) : 1));
+  }
+  const letters = [...power].map(([v, e]) => (e === 1 ? v : `${v}^${e}`)).join("");
+  const body = letters + rest.map((f) => f.par).join("");
   return `${n === 1 ? "" : n === -1 ? "-" : n}${body}`;
 }
 const isNum = (f: P) => f.zero || /^-?\d+$/.test(f.tex);
@@ -102,7 +114,9 @@ export function discOf(A: Co, B: Co, C: Co, k = "k") {
   const poly = h.times(h).minus(a.times(c).times(half ? 1 : 4));
   const sq = isNum(h) ? `${h.n * h.n}` : /^[0-9]*[a-z]$/.test(h.tex) && !/^\d/.test(h.tex) ? `${h.tex}^2` : `(${h.tex})^2`;
   const raw = minusT(sq, prodT(half ? 1 : 4, [a, c]));
-  return { name: half ? "\\dfrac{D}{4}" : "D", raw, poly, tex: poly.tex, half };
+  // 펼치기 전의 글과 펼친 글이 같으면 한 번만 쓴다(k^2-1=k^2-1 이 되지 않게).
+  const chain = raw === poly.tex ? raw : `${raw}=${poly.tex}`;
+  return { name: half ? "\\dfrac{D}{4}" : "D", raw, chain, poly, tex: poly.tex, half };
 }
 /** `(x-2)^2`, `\left(x+\dfrac{1}{2}\right)^2` */
 export const sqT = (h: number, x = "x") => {

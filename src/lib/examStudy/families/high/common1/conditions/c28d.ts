@@ -47,10 +47,10 @@ function badConst(c0: number, S: number, strict: boolean) {
 /** 일차항의 계수 2m, 부등호가 등호를 포함하는가 */
 const PAIRS: readonly (readonly [m: number, strict: boolean])[] = [
   [1, true],
-  [1, false],
   [2, true],
-  [-2, false],
   [3, false],
+  // 일차항의 계수가 a 하나(홀수 배): D/4 를 못 쓰고, a 가 홀수이면 a^2/4 가 자연수가 아니다.
+  [0.5, false],
 ];
 const pairsPoly = (m: number) => `x^2${m > 0 ? "+" : "-"}${abs(2 * m) === 1 ? "" : abs(2 * m)}ax+b`;
 /** b > c a^2 (또는 b ≥ c a^2) 인 정수 a, N 이하의 자연수 b 의 순서쌍의 개수. aFrom 보다 작은 a 는 세지 않는다. */
@@ -62,6 +62,57 @@ const pairsCount = (c: number, strict: boolean, N: number, aFrom = -1e9) => {
   }
   return s;
 };
+
+/** 이차항의 계수가 문자인 꼴: 두 자연수의 곱이 (h^2 보다) 커야 하므로 전체에서 곱이 작은 쌍을 뺀다. */
+const LETTER_H = 4;
+const LETTER_POLY = `ax^2+${2 * LETTER_H}x+b`;
+/** N 이하의 두 자연수 a, b 가운데 ab 가 limit 이하(below 이면 미만)인 순서쌍의 개수. capB 가 거짓이면 b ≤ N 을 잊고 센다. */
+const smallProducts = (N: number, limit: number, below = false, capB = true) => {
+  let s = 0;
+  for (let a = 1; a <= N; a++) {
+    const most = below ? Math.ceil(limit / a) - 1 : Math.floor(limit / a);
+    s += Math.max(0, capB ? Math.min(N, most) : most);
+  }
+  return s;
+};
+function letterPairs(N: number, under: number) {
+  const h2 = LETTER_H * LETTER_H;
+  const all = N * N;
+  const small = smallProducts(N, h2);
+  const v = all - small;
+  const counts = Array.from({ length: N }, (_, i) => Math.min(N, Math.floor(h2 / (i + 1))));
+  need(counts.every((c) => c > 0), "곱이 작은 쌍이 없는 a 가 있습니다.");
+  // 개수가 같은 a 는 묶어 적는다.
+  const groups: [number[], number][] = [];
+  counts.forEach((c, i) => {
+    const last = groups.at(-1);
+    if (last && last[1] === c) last[0].push(i + 1);
+    else groups.push([[i + 1], c]);
+  });
+  const listed = groups
+    .map(([as, c]) => (as.length === 1 ? `$a=${as[0]}$이면 $${c}$개` : `$a=${as.join(", ")}$이면 각각 $${c}$개`))
+    .join(", ");
+  const wrongs: [number, string][] = [
+    [all - smallProducts(N, h2, true), `판별식이 $0$인 경우까지 넣어 $ab\\ge ${h2}$인 순서쌍을 세었다.`],
+    [all - smallProducts(N, (2 * LETTER_H) ** 2), `$\\dfrac{D}{4}$를 세우면서 일차항의 계수 $${2 * LETTER_H}$를 반으로 나누지 않아 $ab>${(2 * LETTER_H) ** 2}$로 놓았다.`],
+    [small, `$ab\\le ${h2}$인 순서쌍의 개수를 센 뒤 전체에서 빼지 않았다.`],
+    [smallProducts(N, h2, true), `판별식의 조건을 거꾸로 세워 $ab<${h2}$인 순서쌍을 세었다.`],
+    [all - smallProducts(N, h2, false, false), `$ab\\le ${h2}$인 순서쌍을 셀 때 $b\\le ${N}$을 잊고 $a=1$이면 $${h2}$개로 세었다.`],
+  ].map(([w, why]) => [w === v || w === 0 ? NaN : (w as number), why as string]);
+  return {
+    branch: "이차항의 계수가 문자, 전체에서 뺌",
+    form: PAIRS.length,
+    slots: [N],
+    answer: `$${v}$`,
+    steps: [
+      `$a$는 자연수이므로 이차항의 계수가 양수이고, 모든 실수 $x$에 대하여 성립하려면 이차방정식의 판별식 $D$가 $D<0$이어야 한다. $\\dfrac{D}{4}=${h2}-ab<0$이므로 $ab>${h2}$이다.`,
+      `순서쌍 $(a, b)$는 모두 $${N}\\times ${N}=${all}$개이므로, 이 가운데 $ab\\le ${h2}$인 것을 빼면 된다.`,
+      `$ab\\le ${h2}$인 순서쌍은 ${listed}로 모두 $${small}$개이다.`,
+      `따라서 순서쌍 $(a, b)$의 개수는 $${all}-${small}=${v}$이다.`,
+    ],
+    wrong: pick(v, wrongs, under),
+  };
+}
 
 export const c28d: readonly HighSpec[] = [
   /* ── 심화중 ── */
@@ -75,56 +126,88 @@ export const c28d: readonly HighSpec[] = [
     why: "판별식의 조건을 두 문자 사이의 관계로 읽은 뒤, 한 문자의 값마다 나머지 문자의 개수를 세는 두 단계가 필요하다.",
     concepts: [1],
     pre: [DISCRIMINANT],
-    prompt: PAIRS.map(
-      ([m, strict]) =>
-        `정수 $a$와 $@$ 이하의 자연수 $b$에 대하여, 모든 실수 $x$에 대하여 이차부등식 $${pairsPoly(m)}${strict ? ">" : "\\ge "}0$이 성립하도록 하는 순서쌍 $(a, b)$의 개수는?`,
-    ),
+    prompt: [
+      ...PAIRS.map(
+        ([m, strict]) =>
+          `정수 $a$와 $@$ 이하의 자연수 $b$에 대하여, 모든 실수 $x$에 대하여 이차부등식 $${pairsPoly(m)}${strict ? ">" : "\\ge "}0$이 성립하도록 하는 순서쌍 $(a, b)$의 개수는?`,
+      ),
+      `$@$ 이하의 두 자연수 $a$, $b$에 대하여, 모든 실수 $x$에 대하여 이차부등식 $${LETTER_POLY}>0$이 성립하도록 하는 순서쌍 $(a, b)$의 개수는?`,
+    ],
     args: [
       [0, 10, 1],
-      [1, 8, 2],
-      [2, 20, 0],
-      [4, 20, 3],
+      [PAIRS.length, 10, 3],
+      [1, 20, 0],
+      [2, 20, 2],
       [3, 17, 4],
     ] as [form: number, N: number, under: number][],
     make(form: number, N: number, under: number) {
+      if (form === PAIRS.length) return letterPairs(N, under);
       const [m, strict] = PAIRS[form];
       const c = m * m;
+      // 일차항의 계수가 홀수이면 D/4 를 쓰지 않고, a^2/4 가 자연수가 아닌 a 가 생긴다.
+      const odd = !Number.isInteger(m);
       const v = pairsCount(c, strict, N);
-      const top = Math.floor(Math.sqrt((N - (strict ? 1 : 0)) / c) + 1e-9);
+      let top = 0;
+      while (strict ? c * (top + 1) ** 2 < N : c * (top + 1) ** 2 <= N) top++;
       // b 는 자연수이므로 a=0 이면 등호가 있어도 b=1 부터 센다.
-      const per = (a: number) => (a === 0 ? N : strict ? N - c * a * a : N - c * a * a + 1);
+      const per = (a: number) =>
+        a === 0 ? N : strict ? N - Math.floor(c * a * a) : N - Math.ceil(c * a * a) + 1;
       const rows = Array.from({ length: top + 1 }, (_, a) => a);
       need(rows.reduce((s, a) => s + (a ? 2 : 1) * per(a), 0) === v, "해설에 적은 개수의 합이 정답과 다릅니다.");
+      const from = (a: number) => (Number.isInteger(c * a * a) ? "" : `$b\\ge ${ft(c * a * a)}$에서 $b\\ge ${Math.ceil(c * a * a)}$이므로 `);
       const listed = rows
-        .map((a) => (a ? `$a=\\pm ${a}$이면 $${per(a)}\\times 2=${2 * per(a)}$개` : `$a=0$이면 $${per(0)}$개`))
+        .map((a) => (a ? `$a=\\pm ${a}$이면 ${odd ? from(a) : ""}$${per(a)}\\times 2=${2 * per(a)}$개` : `$a=0$이면 $${per(0)}$개`))
         .join(", ");
+      const rel = strict ? "<" : "\\le ";
+      const ca = c === 1 ? "a^2" : odd ? `\\dfrac{a^2}{${1 / c}}` : `${c}a^2`;
+      /** a^2/4 가 자연수가 아닐 때 b 를 그 정수 부분부터 센 개수 */
+      const floorCount = rows.reduce((s, a) => s + (a ? 2 : 1) * (a ? N - Math.max(1, Math.floor(c * a * a)) + 1 : N), 0);
       const wrongs: [number, string][] = [
-        [pairsCount(c, !strict, N), strict ? "판별식이 $0$인 경우까지 넣어 $b\\ge " + (c === 1 ? "" : c) + "a^2$으로 세었다." : "판별식이 $0$인 경우를 빼고 $b>" + (c === 1 ? "" : c) + "a^2$으로 세었다."],
-        [pairsCount(c, strict, N, 0), "$a$가 음수인 경우를 빠뜨렸다."],
-        [pairsCount(c, strict, N, 1) * 2, "$a=0$인 경우를 빠뜨렸다."],
-        [pairsCount(abs(m), strict, N), `$\\dfrac{D}{4}$를 세울 때 $(${abs(m)}a)^2$을 $${abs(m)}a^2$으로 계산하였다.`],
-        [pairsCount(4 * c, strict, N), "판별식 $D$를 $4$로 나누지 않고 $b$와 비교하였다."],
-        [pairsCount(c, strict, N, 1), "$a$를 자연수로만 보았다."],
-        [(2 * top + 1) * N, "$a$의 범위만 구하고 그 $a$마다 $b$는 모두 된다고 보았다."],
-        [2 * top + 1, "$b$의 값마다 개수를 세지 않고 정수 $a$의 개수만 구하였다."],
+        [pairsCount(c, !strict, N), strict ? `판별식이 $0$인 경우까지 넣어 $b\\ge ${ca}$으로 세었다.` : `판별식이 $0$인 경우를 빼고 $b>${ca}$으로 세었다.`],
+        [pairsCount(c, strict, N, 0), `$${ca}${rel}${N}$을 만족시키는 정수 $a$를 $a\\ge 0$에서만 세었다.`],
+        [pairsCount(c, strict, N, 1) * 2, `$a=\\pm 1$부터 세고 $a=0$일 때의 $${N}$개를 빠뜨렸다.`],
+        ...((odd
+          ? [
+              [pairsCount(1, strict, N), `일차항의 계수가 홀수인데 $\\dfrac{D}{4}=a^2-b$로 놓아 $b${strict ? ">" : "\\ge "}a^2$으로 세었다.`],
+              [floorCount, `$a$가 홀수일 때 $b\\ge ${ca}$인 $b$를 $${ca}$의 정수 부분부터 세었다.`],
+            ]
+          : [
+              [pairsCount(abs(m), strict, N), `$\\dfrac{D}{4}$를 세울 때 $(${abs(m)}a)^2$을 $${abs(m)}a^2$으로 계산하였다.`],
+              [pairsCount(4 * c, strict, N), `$D=${4 * c}a^2-4b$를 $4$로 나누지 않고 $${4 * c}a^2${rel}b$로 놓았다.`],
+            ]) as [number, string][]),
+        [pairsCount(c, strict, N, 1), `정수 $a$를 자연수로만 보아 $a\\ge 1$인 경우만 세었다.`],
+        [(2 * top + 1) * N, `$${ca}${rel}${N}$에서 정수 $a$의 범위만 구하고, 그 $a$마다 $b$를 $${N}$개씩 세었다.`],
+        [2 * top + 1, `정수 $a$가 $${-top}$부터 $${top}$까지 $${2 * top + 1}$개인 것만 구하고 $a$마다 $b$의 개수를 세지 않았다.`],
         [v + per(0), "$a=0$인 경우도 $a=\\pm 0$으로 보아 두 번 세었다."],
         [strict ? NaN : v + 1, "$a=0$일 때 $b\\ge 0$에서 자연수가 아닌 $b=0$까지 세었다."],
       ].map(([w, why]) => [w === v || w === 0 ? NaN : (w as number), why as string]);
       return {
-        branch: strict ? "0보다 크다, 등호 없음" : "0 이상, 등호 포함",
+        branch: odd ? "일차항의 계수가 홀수, 등호 포함" : strict ? "0보다 크다, 등호 없음" : "0 이상, 등호 포함",
         form,
         slots: [N],
         answer: `$${v}$`,
         steps: [
-          `모든 실수 $x$에 대하여 성립하려면 이차방정식의 판별식 $D$가 $D${strict ? "<" : "\\le "}0$이어야 한다. $\\dfrac{D}{4}=${c === 1 ? "a^2" : `${c}a^2`}-b${strict ? "<" : "\\le "}0$이므로 $b${strict ? ">" : "\\ge "}${c === 1 ? "" : c}a^2$이다.`,
-          `$b\\le ${N}$이므로 ${c === 1 ? "" : c}$a^2${strict ? "<" : "\\le "}${N}$이어야 하고, 정수 $a$는 $${-top}$부터 $${top}$까지이다.`.replace("이므로 $a^2", "이므로 $a^2").replace(`이므로 ${c}$a^2`, `이므로 $${c}a^2`),
-          `$a$의 값마다 $b$의 개수를 세면 ${listed}이다.`,
+          odd
+            ? `모든 실수 $x$에 대하여 성립하려면 이차방정식의 판별식 $D$가 $D${rel}0$이어야 한다. $D=a^2-${1 / c}b${rel}0$이므로 $b${strict ? ">" : "\\ge "}${ca}$이다.`
+            : `모든 실수 $x$에 대하여 성립하려면 이차방정식의 판별식 $D$가 $D${rel}0$이어야 한다. $\\dfrac{D}{4}=${ca}-b${rel}0$이므로 $b${strict ? ">" : "\\ge "}${ca}$이다.`,
+          `$b\\le ${N}$이므로 $${ca}${rel}${N}$${odd ? `, 곧 $a^2${rel}${N / c}$` : ""}이어야 하고, 정수 $a$는 $${-top}$부터 $${top}$까지이다.`,
+          `${odd ? `$a$가 홀수이면 $${ca}$이 자연수가 아니므로 $b$는 그보다 큰 가장 작은 자연수부터 센다. ` : ""}$a$의 값마다 $b$의 개수를 세면 ${listed}이다.`,
           `따라서 순서쌍 $(a, b)$의 개수는 $${v}$이다.`,
         ],
         wrong: pick(v, wrongs, under),
       };
     },
     check([N], form) {
+      if (form === PAIRS.length) {
+        const { f, rel } = readIneq(`${LETTER_POLY}>0`);
+        let count = 0;
+        for (let a = 1; a <= Number(N); a++)
+          for (let b = 1; b <= Number(N); b++) {
+            const [A, B, C] = tri(put(put(f, "a", a), "b", b)).map(val);
+            if (shapeOf([A, B, C], rel) === "all") count++;
+          }
+        return res(n(count));
+      }
       const [m, strict] = PAIRS[form];
       const { f, rel } = readIneq(`${pairsPoly(m)}${strict ? ">" : "\\ge "}0`);
       const top = Number(N);
@@ -155,8 +238,9 @@ export const c28d: readonly HighSpec[] = [
     args: [
       [0, -2, 4, -17, 1],
       [1, 1, 3, -1, 0],
-      [0, -3, 1, -7, 3],
-      [1, 2, 5, 1, 2],
+      // 직선과의 차의 상수항(t^2)이 같으면 m 을 옮겨 같은 문항이 되므로, t 를 문항마다 다르게 둔다.
+      [0, -3, 1, -28, 3],
+      [1, 2, 5, 9, 2],
       [0, -4, -1, -12, 4],
     ] as [form: number, p: number, q: number, nn: number, under: number][],
     make(form: number, p: number, q: number, nn: number, under: number) {
@@ -173,13 +257,11 @@ export const c28d: readonly HighSpec[] = [
       const g = `x^2${groupTerm(-1, `m${S >= 0 ? "+" : "-"}${abs(S)}`, "x")}${polyT([Pq - nn]).startsWith("-") ? "" : "+"}${Pq - nn}`;
       const fx = polyT([1, -S, Pq]);
       const wrongs: [number, string][] = [
-        [(4 * t + (strict ? 1 : -1)) * -S, strict ? "판별식이 $0$인 두 끝까지 넣었다." : "판별식이 $0$인 두 끝을 뺐다."],
         [cnt * S, `$f(x)$의 일차항의 계수의 부호를 바꾸어 범위의 가운데를 $${S}$로 보았다.`],
         [(2 * t + (strict ? -1 : 1)) * -S, "판별식 $D$를 세울 때 상수항에 $4$를 곱하지 않았다."],
         [cnt, "정수 $m$의 값의 합 대신 개수를 구하였다."],
         [lo + hi, "정수 $m$의 값을 모두 더하지 않고 범위의 두 끝만 더하였다."],
-        [(4 * t + (strict ? 1 : -1)) * S, "일차항의 계수의 부호를 바꾸고 판별식이 $0$인 끝의 판단도 거꾸로 하였다."],
-        [(2 * t + (strict ? 1 : -1)) * -S, `판별식 $D$를 세울 때 상수항에 $4$를 곱하지 않았고, 판별식이 $0$인 끝의 판단도 거꾸로 하였다.`],
+        [2 * v, `정수 $m$의 값의 합을 처음 값과 끝 값의 합에 개수를 곱하여 구하면서 $2$로 나누지 않았다.`],
         [
           (8 * t * t + (strict ? -1 : 1)) * -S,
           `$(m${S >= 0 ? "+" : "-"}${abs(S)})^2${strict ? "<" : "\\le "}${4 * t * t}$에서 제곱근을 구하지 않고 $-${4 * t * t}${strict ? "<" : "\\le "}m${S >= 0 ? "+" : "-"}${abs(S)}${strict ? "<" : "\\le "}${4 * t * t}$로 보았다.`,
@@ -470,7 +552,7 @@ export const c28d: readonly HighSpec[] = [
           ],
           `$k\\ne ${-u}$이면 해가 오직 하나이려면 그래프가 $x$축에 접해야 하므로 판별식 $D$가 $D=0$이어야 한다.`,
           [
-            `$${d.name}=${d.raw}=${d.tex}=0$, 곧 $${factorK(d.poly)}=0$이므로 $k=${rs[0]}$ 또는 $k=${rs[1]}$이다.`,
+            `$${d.name}=${d.chain}=0$, 곧 $${factorK(d.poly)}=0$이므로 $k=${rs[0]}$ 또는 $k=${rs[1]}$이다.`,
             "접해야 함은 밝혔으나 판별식으로 $k$의 값을 구하지 못했다.",
             "좌변을 완전제곱식으로 고쳐 꼭짓점의 $y$좌표가 $0$일 조건으로 구해도 된다.",
             "해가 하나뿐일 조건을 판별식이 음수일 때로 보았다.",

@@ -41,7 +41,15 @@ const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
   ["괄호 없는 음수의 곱", /\\times -/],
   ["괄호 없는 음수를 더함", /\+-/],
   ["빈 묶음", /\(\)|\{\}/],
+  // 단항식끼리의 곱을 이어 붙인 것: k·4k 가 k4k 로 찍힌다
+  ["문자 사이에 끼인 수", /(?<![\\a-zA-Z])[a-z]\d+[a-z]/],
 ];
+/** 한 수식 안에서 등호로 이은 두 변이 글자까지 같은 것: k^2-1=k^2-1=0 */
+const repeated = (text: string) =>
+  [...text.matchAll(/\$([^$\n]+)\$/g)].flatMap(([, math]) => {
+    const sides = math.split("=").map((s) => s.replace(/\s/g, ""));
+    return sides.some((s, i) => i > 0 && s && s === sides[i - 1]) ? [math] : [];
+  });
 const machine = (text: string) =>
   [...text.matchAll(/\$([^$\n]+)\$/g)].flatMap(([, math]) =>
     MACHINE.filter(([, at]) => at.test(math)).map(([k]) => `${k}: ${math}`),
@@ -53,6 +61,55 @@ const textOf = (item: ReturnType<(typeof families)[number]["generate"]>) =>
     item.solution,
     JSON.stringify(item.rubric ?? "").replaceAll("\\\\", "\\"),
   ].join("\n");
+/**
+ * 발문의 이차식마다의 같은 문항 열쇠: 이차항의 계수 A 가 문자에 따르지 않으면 D/A^2 을 문자의 이차식으로 보아 그 최고차 계수와 판별식,
+ * A=αk+β 이면 k 를 옮겨 A=αk 로 놓은 D/α^2 의 세 계수(일차항은 부호를 뗀다 — k→-k 와 양변에 -1).
+ */
+function quadKeys() {
+  const four = val(E("4"));
+  const out: { f: (typeof families)[number]; v: number; math: string; key: string }[] = [];
+  for (const f of families)
+    for (const [v, item] of itemsOf(f).entries()) {
+      const body = item.content.split("①")[0];
+      for (const [, whole] of body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)) {
+        const math = whole.replace(/^(?:y|[fg]\(x\))=/, "");
+        const vars = new Set(math.replace(/\\[a-zA-Z]+/g, "").match(/[a-z]/g) ?? []);
+        const letter = [...vars].find((c) => c !== "x");
+        if (!letter || [...vars].some((c) => c !== "x" && c !== letter)) continue;
+        try {
+          const poly = /[<>]|\\le|\\ge/.test(math) ? readIneq(math).f : E(math.replace(/^.*=/, ""));
+          const [A, B, C] = tri(poly);
+          const at = (s: typeof A, k: Q) => val(put(s, letter, rat(k)));
+          const fit = (d: (t: Q) => Q) => {
+            const [d0, d1, d2] = [d(Qn(0)), d(Qn(1)), d(Qn(2))];
+            const c2 = d2.sub(d1.mul(Qn(2))).add(d0).div(Qn(2));
+            return [c2, d1.sub(d0).sub(c2), d0] as const;
+          };
+          const a0 = at(A, Qn(0));
+          const alpha = at(A, Qn(1)).sub(a0);
+          if (!at(A, Qn(2)).sub(at(A, Qn(1))).eq(alpha)) continue;
+          let key: string;
+          if (alpha.eq(Qn(0))) {
+            const D = (k: Q) => at(B, k).mul(at(B, k)).sub(four.mul(a0).mul(at(C, k))).div(a0.mul(a0));
+            const [c2, c1, c0] = fit(D);
+            key = !c2.eq(Qn(0)) ? `q ${c2} ${c1.mul(c1).sub(four.mul(c2).mul(c0)).div(c2.mul(c2))}` : `l ${c1}`;
+          } else {
+            // s=αk+β 일 때 A=s. D(s)/α^2 의 계수
+            const kOf = (s: Q) => s.sub(a0).div(alpha);
+            const D = (s: Q) =>
+              at(B, kOf(s)).mul(at(B, kOf(s))).sub(four.mul(s).mul(at(C, kOf(s)))).div(alpha.mul(alpha));
+            const [d2, d1, d0] = fit((u: Q) => D(u.mul(alpha)));
+            const abs1 = d1.cmp(Qn(0)) < 0 ? d1.neg() : d1;
+            key = `t ${d2} ${abs1} ${d0}`;
+          }
+          out.push({ f, v, math, key });
+        } catch {
+          continue;
+        }
+      }
+    }
+  return out;
+}
 const specOf = (key: string) =>
   conditionLessons.flatMap((l) => l.specs).find((s) => s.key === key)!;
 
@@ -104,6 +161,8 @@ describe("값은 맞아도 지면에 남는 흠", () => {
       ["$x^2+-2x$", 2],
       ["$4\\times -3$", 1],
       ["$2(k)$", 1],
+      ["$\\dfrac{D}{4}=(k+3)^2-k4k$", 1],
+      ["$(k+3)^2-4k^2$, $2k(k+1)$, $\\dfrac{1}{2}x$", 0],
       ["$f(1)=4$, $x^2-(a+1)x$", 0],
     ] as const)
       expect(machine(bad), bad).toHaveLength(n);
@@ -121,13 +180,16 @@ describe("값은 맞아도 지면에 남는 흠", () => {
       }
     expect(count).toBe(150 * codes.length);
   });
-  it("해설에 같은 식을 «곧»으로 되풀이하지 않는다", () => {
+  it("해설에 같은 식을 «곧»이나 등호로 되풀이하지 않는다", () => {
+    expect(repeated("$\\dfrac{D}{4}=k^2-1=k^2-1=0$, $k^2-1=0$")).toHaveLength(1);
     for (const f of families)
-      for (const item of itemsOf(f))
+      for (const item of itemsOf(f)) {
         expect(
           textOf(item).match(/\$([^$\n]+)\$, 곧 \$\1\$/)?.[0],
           f.id,
         ).toBeUndefined();
+        expect(repeated(textOf(item)), f.id).toEqual([]);
+      }
   });
   it("수 뒤의 조사는 분수면 분자를 끝에 읽는다", () => {
     expect([2, 3, -4, 10, 1.5, 0.75, 1.25, 4 / 3].map((v) => after(v))).toEqual(
@@ -256,54 +318,45 @@ describe("이차부등식의 조건의 유형", () => {
       "no-solution-letter-leading-range-written": "all",
       "no-solution-letter-leading-extreme-value": "all",
     };
-    const four = val(E("4"));
     const owner = new Map<string, string>();
     const clash: string[] = [];
-    for (const f of families)
-      for (const [v, item] of itemsOf(f).entries()) {
-        const body = item.content.split("①")[0];
-        for (const [, whole] of body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)) {
-          const math = whole.replace(/^(?:y|[fg]\(x\))=/, "");
-          const vars = new Set(math.replace(/\\[a-zA-Z]+/g, "").match(/[a-z]/g) ?? []);
-          const letter = [...vars].find((c) => c !== "x");
-          if (!letter || [...vars].some((c) => c !== "x" && c !== letter)) continue;
-          let key: string | null = null;
-          try {
-            const poly = /[<>]|\\le|\\ge/.test(math) ? readIneq(math).f : E(math.replace(/^.*=/, ""));
-            const [A, B, C] = tri(poly);
-            const at = (s: typeof A, k: Q) => val(put(s, letter, rat(k)));
-            const fit = (d: (t: Q) => Q) => {
-              const [d0, d1, d2] = [d(Qn(0)), d(Qn(1)), d(Qn(2))];
-              const c2 = d2.sub(d1.mul(Qn(2))).add(d0).div(Qn(2));
-              return [c2, d1.sub(d0).sub(c2), d0] as const;
-            };
-            const a0 = at(A, Qn(0));
-            const alpha = at(A, Qn(1)).sub(a0);
-            if (!at(A, Qn(2)).sub(at(A, Qn(1))).eq(alpha)) continue;
-            if (alpha.eq(Qn(0))) {
-              const D = (k: Q) => at(B, k).mul(at(B, k)).sub(four.mul(a0).mul(at(C, k))).div(a0.mul(a0));
-              const [c2, c1, c0] = fit(D);
-              key = !c2.eq(Qn(0)) ? `q ${c2} ${c1.mul(c1).sub(four.mul(c2).mul(c0)).div(c2.mul(c2))}` : `l ${c1}`;
-            } else {
-              // s=αk+β 일 때 A=s. D(s)/α^2 의 계수
-              const kOf = (s: Q) => s.sub(a0).div(alpha);
-              const D = (s: Q) =>
-                at(B, kOf(s)).mul(at(B, kOf(s))).sub(four.mul(s).mul(at(C, kOf(s)))).div(alpha.mul(alpha));
-              const [d2, d1, d0] = fit((u: Q) => D(u.mul(alpha)));
-              const abs1 = d1.cmp(Qn(0)) < 0 ? d1.neg() : d1;
-              key = `t ${d2} ${abs1} ${d0}`;
-            }
-          } catch {
-            continue;
-          }
-          const who = `${f.high.spec.key}#${v + 1} ${math}`;
-          key = `${f.high.lesson} ${ASKS[f.high.spec.key] ?? f.high.spec.key} ${key}`;
-          const seen = owner.get(key);
-          if (seen && !seen.startsWith(`${f.high.spec.key}#${v + 1} `)) clash.push(`${seen} = ${who}`);
-          else owner.set(key, who);
-        }
-      }
+    for (const { f, v, math, key: k } of quadKeys()) {
+      const who = `${f.high.spec.key}#${v + 1} ${math}`;
+      const key = `${f.high.lesson} ${ASKS[f.high.spec.key] ?? f.high.spec.key} ${k}`;
+      const seen = owner.get(key);
+      if (seen && !seen.startsWith(`${f.high.spec.key}#${v + 1} `)) clash.push(`${seen} = ${who}`);
+      else owner.set(key, who);
+    }
     expect(clash).toEqual([]);
+  });
+  it("묻는 것이 다른 유형 사이에서도 같은 열쇠의 이차식은 검토에서 받아들인 짝만 쓴다", () => {
+    // 리드 검토(4a4d5dc4d)가 «묻는 것이 다르다»로 받아들인 짝. 이 밖의 짝(해가 하나 ↔ 해가 없음, 해가 없음 ↔ 해를 가짐)은 같은 문항으로 본다.
+    const accepted = new Set([
+      "all-real-range-end-sum#4 judge-discriminant-range-statements#3",
+      "no-solution-integer-count#2 judge-discriminant-range-statements#4",
+      "all-real-range-end-sum#1 judge-discriminant-range-statements#5",
+      "all-real-range-end-sum#2 judge-discriminant-range-statements#1",
+      "single-solution-with-sign-of-k#1 judge-discriminant-range-statements#2",
+      "letter-leading-single-solution-value#1 no-solution-letter-leading-range-written#1",
+      "letter-leading-single-solution-value#2 no-solution-letter-leading-range-written#2",
+    ].map((p) => p.split(" ").sort().join(" ")));
+    const owner = new Map<string, string>();
+    const clash: string[] = [];
+    const used = new Set<string>();
+    for (const { f, v, key: k } of quadKeys()) {
+      const who = `${f.high.spec.key}#${v + 1}`;
+      const key = `${f.high.lesson} ${k}`;
+      const seen = owner.get(key);
+      if (!seen) owner.set(key, who);
+      else if (seen.split("#")[0] !== f.high.spec.key) {
+        const pair = [seen, who].sort().join(" ");
+        if (accepted.has(pair)) used.add(pair);
+        else clash.push(pair);
+      }
+    }
+    expect(clash).toEqual([]);
+    // 받아들인 짝이 실제로 있는지도 본다 — 문항을 바꾸어 짝이 사라지면 목록에서 지운다.
+    expect([...accepted].filter((p) => !used.has(p))).toEqual([]);
   });
   it("다른 유형과 같은 이차식을 발문에 쓰지 않는다", () => {
     const owner = new Map<string, string>();

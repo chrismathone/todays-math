@@ -18,15 +18,18 @@ import {
 import { DISCRIMINANT, INEQUALITY, MEET_LINE, MEET_X, SOLVE_QUAD, VERTEX, ineq, polyText } from "./c28a";
 import { P, coV, discOf, factorK, ft, kroots, pick, polyT, pquad, rangeT, sqT, touch, xQuad, type Co } from "./kit";
 
-/** 실수 계수 이차식(k)이 음수(strict) 또는 0 이하인 정수 k의 개수. 이차항의 계수는 양수라고 본다. */
-function countBelow(f: P, strict: boolean): number {
+/**
+ * 실수 계수 이차식(k)이 음수(strict) 또는 0 이하이고 above 보다 큰 정수 k의 개수. 이차항의 계수는 양수라고 본다.
+ * 잘못 세운 판별식으로 풀어도 이차항의 계수가 양수일 조건(k>above)은 함께 세운다고 본다.
+ */
+function countBelow(f: P, strict: boolean, above = -Infinity): number {
   const [a, b, c] = [f.at("k", 2).n, f.at("k", 1).n, f.at("k", 0).n];
   const D = b * b - 4 * a * c;
   if (D < 0) return 0;
   const [lo, hi] = [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)];
   let count = 0;
   for (let v = Math.ceil(lo - 1); v <= Math.floor(hi + 1); v++)
-    if (strict ? v > lo + 1e-9 && v < hi - 1e-9 : v >= lo - 1e-9 && v <= hi + 1e-9) count++;
+    if (v > above && (strict ? v > lo + 1e-9 && v < hi - 1e-9 : v >= lo - 1e-9 && v <= hi + 1e-9)) count++;
   return count;
 }
 const wrapN = (v: number) => (v < 0 ? `(${v})` : `${v}`);
@@ -74,8 +77,7 @@ function zeroHolds(form: number, p: number, c: number, under: number) {
       : [v - 2, `$k=${p}$를 빼고, 그래프가 $x$축에 접하면 부등식이 성립하지 않는다고 보아 $k=${top}$도 뺐다.`],
     [counted(kp.times(kp).minus(kp.times(4 * c))), `$\\dfrac{D}{4}$를 세우면서 $${c}${kp.par}$에 $4$를 곱한 채로 두었다.`],
     [counted(K.times(K).minus(p * p).minus(kp.times(c))), `$${kp.par}^2$을 $k^2-${p * p}$로 잘못 전개하였다.`],
-    [counted(kp.times(kp).minus(K.times(c)).minus(p)), `$${c}${kp.par}$를 $${K.times(c).tex}${p > 0 ? "-" : "+"}${Math.abs(p)}$로 잘못 전개하였다.`],
-    [1, `그래프가 위로 볼록해야 한다고 보아 $k<${p}$에서 찾았으나 그런 $k$가 없어 $k=${p}$만 세었다.`],
+    [counted(kp.times(kp).minus(K.times(c)).plus(p)),`$${c}${kp.par}$를 $${K.times(c).tex}${p > 0 ? "-" : "+"}${Math.abs(p)}$로 잘못 전개하였다.`],
   ];
   return {
     branch: strict ? "계수가 0일 때 성립, 접하는 끝을 뺌" : "계수가 0일 때 성립, 접하는 끝을 넣음",
@@ -85,7 +87,7 @@ function zeroHolds(form: number, p: number, c: number, under: number) {
     steps: [
       `$k=${p}$이면 좌변은 $x$에 관계없이 $${c}$이므로 부등식은 모든 실수 $x$에 대하여 성립한다. 곧 $k=${p}$는 조건에 맞는다.`,
       `$k\\ne ${p}$이면 이차부등식이므로 모든 실수 $x$에 대하여 성립하려면 이차함수의 그래프가 아래로 볼록하고 ${strict ? "$x$축과 만나지 않아야" : "$x$축과 만나지 않거나 접해야"} 한다. 곧 $${kp.tex}>0$이고 판별식 $D$가 $D${rel}0$이어야 한다.`,
-      `$${d.name}=${d.raw}=${d.tex}${rel}0$, 곧 $${factorK(d.poly)}${rel}0$이므로 $${rangeT([p, !strict], [top, !strict])}$이고, ${strict ? `이 범위의 $k$는 모두 $${p}$보다 크므로 이차항의 계수도 양수이다` : `이 가운데 $k\\ne ${p}$인 것은 $${rangeT([p, false], [top, true])}$이고 이차항의 계수도 양수이다`}. 좌변을 $${kp.par}(x-1)^2${K.times(-1).plus(top).tex}$로 고쳐 축 $x=1$에서의 값 $${K.times(-1).plus(top).tex}$이 ${strict ? "양수" : "$0$ 이상"}일 조건으로 보아도 같다.`,
+      `$${d.name}=${d.chain}${rel}0$, 곧 $${factorK(d.poly)}${rel}0$이므로 $${rangeT([p, !strict], [top, !strict])}$이고, ${strict ? `이 범위의 $k$는 모두 $${p}$보다 크므로 이차항의 계수도 양수이다` : `이 가운데 $k\\ne ${p}$인 것은 $${rangeT([p, false], [top, true])}$이고 이차항의 계수도 양수이다`}. 좌변을 $${kp.par}(x-1)^2${K.times(-1).plus(top).tex}$로 고쳐 축 $x=1$에서의 값 $${K.times(-1).plus(top).tex}$이 ${strict ? "양수" : "$0$ 이상"}일 조건으로 보아도 같다.`,
       `여기에 $k=${p}$를 더하면 $${rangeT([p, true], [top, !strict])}$이므로 정수 $k$는 $${p}$부터 $${strict ? top - 1 : top}$까지 $${v}$개이다.`,
     ],
     wrong: pick(v, wrongs.map(([w, why]) => [w > 0 ? w : NaN, why]), under),
@@ -137,13 +139,13 @@ export const c28b: readonly HighSpec[] = [
           ? [v + 2, "그래프가 $x$축에 접할 때도 부등식이 성립한다고 보고 판별식이 $0$인 두 끝을 넣었다."]
           : [v - 2, "그래프가 $x$축에 접하면 부등식이 성립하지 않는다고 보고 판별식이 $0$인 두 끝을 뺐다."],
         strict ? [v + 3, `판별식이 $0$인 두 끝과 $k=${p}$를 모두 넣었다.`] : [v - 1, `판별식이 $0$인 두 끝을 빼고 $k=${p}$를 넣었다.`],
-        [countBelow(h.times(h).minus(K.minus(p).times(4 * c)), strict), "$\\dfrac{D}{4}$를 세우면서 $4$를 곱한 항을 그대로 두었다."],
-        [countBelow(K.plus(q).times(K.plus(q)).minus(K.minus(p).times(c)), strict), "일차항의 계수에서 $k$의 값에 더하는 수의 부호를 바꾸었다."],
-        [countBelow(K.times(K).minus(q * q).minus(K.minus(p).times(c)), strict), `$${h.par}^2$을 $k^2-${q * q}$로 잘못 전개하였다.`],
+        [countBelow(h.times(h).minus(K.minus(p).times(4 * c)), strict, p),"$\\dfrac{D}{4}$를 세우면서 $4$를 곱한 항을 그대로 두었다."],
+        [countBelow(K.plus(q).times(K.plus(q)).minus(K.minus(p).times(c)), strict, p),"일차항의 계수에서 $k$의 값에 더하는 수의 부호를 바꾸었다."],
+        [countBelow(K.times(K).minus(q * q).minus(K.minus(p).times(c)), strict, p),`$${h.par}^2$을 $k^2-${q * q}$로 잘못 전개하였다.`],
         [hi - lo, `정수의 개수를 $${hi}-${wrapN(lo)}$로 세어 하나를 빠뜨렸다.`],
-        [countBelow(h.times(h).plus(K.minus(p).times(c)), strict), `$${c === 1 ? "" : c}${K.minus(p).par}$를 빼야 하는데 더하였다.`],
-        [countBelow(h.times(h).minus(K.times(c)).plus(p), strict), `$${c === 1 ? "" : c}${K.minus(p).par}$를 $${K.times(c).tex}${p > 0 ? "-" : "+"}${Math.abs(p)}$로 잘못 전개하였다.`],
-        [countBelow(K.times(K).plus(q * q).minus(K.minus(p).times(c)), strict), `$${h.par}^2$을 $k^2+${q * q}$으로 잘못 전개하였다.`],
+        [countBelow(h.times(h).plus(K.minus(p).times(c)), strict, p),`$${c === 1 ? "" : c}${K.minus(p).par}$를 빼야 하는데 더하였다.`],
+        [countBelow(h.times(h).minus(K.times(c)).plus(p), strict, p),`$${c === 1 ? "" : c}${K.minus(p).par}$를 $${K.times(c).tex}${p > 0 ? "-" : "+"}${Math.abs(p)}$로 잘못 전개하였다.`],
+        [countBelow(K.times(K).plus(q * q).minus(K.minus(p).times(c)), strict, p),`$${h.par}^2$을 $k^2+${q * q}$으로 잘못 전개하였다.`],
       ];
       return {
         branch: strict ? "0보다 크다, 접하는 끝을 뺌" : "0 이상, 접하는 끝을 넣음",
@@ -153,7 +155,7 @@ export const c28b: readonly HighSpec[] = [
         steps: [
           `$k=${p}$이면 부등식은 $${lin}$이 되어 $x${strict ? "\\le " : "<"}${ft(root)}$인 $x$에서는 성립하지 않으므로 조건에 맞지 않는다.`,
           `$k\\ne ${p}$이면 이차부등식이므로 모든 실수 $x$에 대하여 성립하려면 이차함수의 그래프가 아래로 볼록하고 ${strict ? "$x$축과 만나지 않아야" : "$x$축과 만나지 않거나 접해야"} 한다. 곧 $${K.minus(p).tex}>0$이고 판별식 $D$가 $D${strict ? "<" : "\\le "}0$이어야 한다.`,
-          `$${d.name}=${d.raw}=${d.tex}${strict ? "<" : "\\le "}0$, 곧 $${factorK(d.poly)}${strict ? "<" : "\\le "}0$이므로 $${rangeT([r1, !strict], [r2, !strict])}$이다. 이 범위의 $k$는 모두 $${p}$보다 크므로 이차항의 계수도 양수이다.`,
+          `$${d.name}=${d.chain}${strict ? "<" : "\\le "}0$, 곧 $${factorK(d.poly)}${strict ? "<" : "\\le "}0$이므로 $${rangeT([r1, !strict], [r2, !strict])}$이다. 이 범위의 $k$는 모두 $${p}$보다 크므로 이차항의 계수도 양수이다.`,
           `따라서 정수 $k$는 $${lo}$부터 $${hi}$까지 $${v}$개이다.`,
         ],
         // 정수가 하나도 없다는 오답은 풀지 않고도 지워지므로 쓰지 않는다.
@@ -267,7 +269,8 @@ export const c28b: readonly HighSpec[] = [
     args: [
       [1, 2, -7],
       [-1, 3, 2],
-      [-1, 2, -2, 3],
+      // no-solution-letter-leading-range-written 의 kx^2-2(k+2)x+3k+6<0 과 판별식이 같았으므로 바꿨다.
+      [-1, 5, 10, 6],
       [1, -3, 0, 4],
       [1, 4, 6, 3],
     ] as [s: number, a: number, d: number, g?: number][],
@@ -292,7 +295,7 @@ export const c28b: readonly HighSpec[] = [
         answer: `$x=${ft(t.h)}$`,
         steps: [
           `해가 오직 하나이려면 이차함수의 그래프가 $x$축에 접하고, 접하는 점 밖에서는 부등식이 성립하지 않아야 한다. 곧 판별식 $D$가 $D=0$이고 그래프가 ${up ? "아래로" : "위로"} 볼록해야 한다.`,
-          `$${dd.name}=${dd.raw}=${dd.tex}=0$, 곧 $${factorK(dd.poly)}=0$이므로 $k=${r1}$ 또는 $k=${r2}$이다.`,
+          `$${dd.name}=${dd.chain}=0$, 곧 $${factorK(dd.poly)}=0$이므로 $k=${r1}$ 또는 $k=${r2}$이다.`,
           `$k=${r1}$이면 좌변은 $${bad.tex}=${lead}${sqT(hb)}$이 되어 모든 실수 $x$에 대하여 부등식이 성립하므로 해가 무수히 많다.`,
           `$k=${k}$이면 좌변은 $${t.poly}=${t.sq}$이 되어 부등식은 $x=${ft(t.h)}$일 때만 성립한다.`,
           `따라서 구하는 해는 $x=${ft(t.h)}$이다.`,
@@ -403,7 +406,7 @@ export const c28b: readonly HighSpec[] = [
           [
             `$k=${p}$이면 좌변은 $x$에 관계없이 $${Cp}$이므로 ${holdsAtP ? "부등식은 모든 실수 $x$에 대하여 성립한다. 곧 $k=" + p + "$는 조건에 맞는다." : "부등식은 성립하지 않는다. 곧 $k=" + p + "$는 조건에 맞지 않는다."}`,
             "이차항의 계수가 $0$인 경우를 따로 살폈으나 그때 부등식이 성립하는지 판단하지 못했다.",
-            `$x^2$의 계수와 $x$의 계수에 $k=${p}$를 넣어 둘 다 $0$임을 보이고, 상수항 $${Cp}$의 부호로 판단해도 된다.`,
+            "없음",
             holdsAtP
               ? `$k=${p}$이면 이차부등식이 아니라고 보고 이 경우를 빼었다.`
               : `$k=${p}$일 때 좌변이 $${Cp}$인데도 부등식이 성립한다고 잘못 판단하여 $k=${p}$를 넣었다.`,
