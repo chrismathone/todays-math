@@ -4977,7 +4977,7 @@ export const ITEMS: PrintCheckItem[] = [
       "src/components/english/listening/practice-teacher/CheckSheetTab.tsx(CheckGrid)",
       "src/components/english/listening/practice-teacher/PracticeTeacher.tsx(onPrintSheet)",
       "src/components/english/listening/practice-teacher/reportPaper.module.css(.landSheet)",
-      "src/components/english/listening/practice-teacher/practiceTeacher.module.css(.landGrid)",
+      "src/components/check-sheet/checkSheet.module.css(.landGrid)",
     ],
     scale: "숙제 하나 · 한 달마다 한 장",
     status: "대기",

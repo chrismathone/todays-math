@@ -21,6 +21,9 @@ import {
   type ListeningPracticeGrade,
   type ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import { isoWeekday } from "@/lib/calendarMonth";
+
+export { isoWeekday, monthRange, previousMonth } from "@/lib/calendarMonth";
 
 /** 네 회차를 다 돌면 — 같은 학년 한 단계 위(기본) · 다음 학년 · 멈춤 */
 export const HOMEWORK_AFTER_ROUNDS = [
@@ -86,11 +89,6 @@ export const addDays = (date: string, days: number) =>
 /** `to` − `from` 날 수 */
 export const daysBetween = (from: string, to: string) =>
   dayNumber(to) - dayNumber(from);
-/** ISO 요일(1 = 월) */
-export function isoWeekday(date: string): number {
-  return ((new Date(Date.parse(`${date}T00:00:00Z`)).getUTCDay() + 6) % 7) + 1;
-}
-
 const ladderKey = (s: Pick<CatalogSetSummary, "grade" | "year" | "round">) =>
   LISTENING_PRACTICE_GRADES.indexOf(s.grade) * 10_000 + s.year * 10 + s.round;
 
@@ -221,20 +219,4 @@ export function homeworkDates(
     if (planForDate(settings, sequence, date).length) out.push(date);
   }
   return out;
-}
-
-/** 그 달(YYYY-MM)의 첫날 · 끝날 */
-export function monthRange(month: string): { from: string; to: string } {
-  const [y, m] = month.split("-").map(Number) as [number, number];
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return {
-    from: `${month}-01`,
-    to: `${month}-${String(last).padStart(2, "0")}`,
-  };
-}
-
-/** 지난달(YYYY-MM) — 1월이면 전해 12월 */
-export function previousMonth(month: string): string {
-  const [y, m] = month.split("-").map(Number) as [number, number];
-  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
 }

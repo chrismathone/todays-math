@@ -5,6 +5,7 @@ import type { FadingGate } from "@/lib/fading/enabled";
 import type { TeacherWireFixture } from "@/components/fading/teacher/fixture";
 import { createTeacherFixtureSource } from "@/components/fading/teacher/fixtureSource";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
+import { arcadeCheckFixture } from "@/components/math-arcade/arcadeCheckFixture";
 import s from "@/components/fading/teacher/TeacherHifiGallery.module.css";
 import workroom from "@/components/unified/Workroom.module.css";
 
@@ -40,6 +41,7 @@ export function SrsWorkspaceDevClient({
         <SrsWorkspaceView
           fadingGate={gate}
           source={source}
+          arcade={arcadeCheckFixture}
           legacy={
             <section aria-label="기존 SRS 현황 표본">
               <h2>기존 SRS 현황</h2>

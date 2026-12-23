@@ -26,16 +26,41 @@ vi.mock("@/lib/db", async () => {
               f.rows.push({ ...row, playedAt: new Date() });
           return { count: data.length };
         },
-        findMany: async ({ where }: { where: { studentId: string } }) =>
-          f.rows.filter((r) => r.studentId === where.studentId).reverse(),
+        // 새것부터(`desc`) — 검사표만 옛것부터 묻는다
+        findMany: async ({
+          where,
+          orderBy,
+        }: {
+          where: {
+            studentId: string | { in: string[] };
+            playedAt?: { gte: Date; lt: Date };
+          };
+          orderBy: { playedAt: "asc" | "desc" };
+        }) => {
+          const { studentId, playedAt } = where;
+          const rows = f.rows.filter((r) => {
+            const at = r.playedAt as Date;
+            return (
+              (typeof studentId === "string"
+                ? r.studentId === studentId
+                : studentId.in.includes(r.studentId as string)) &&
+              (!playedAt || (at >= playedAt.gte && at < playedAt.lt))
+            );
+          });
+          return orderBy.playedAt === "desc" ? rows.reverse() : rows;
+        },
       },
     },
   };
 });
 
 import { POST } from "@/app/api/learn/math-arcade/rounds/route";
+import { GET as GET_CHECK } from "@/app/api/math-srs/arcade/route";
 import { GET } from "@/app/api/students/[id]/math-srs/arcade/route";
-import { arcadeTeacherResponseSchema } from "@/contracts/mathArcade.contract";
+import {
+  arcadeCheckResponseSchema,
+  arcadeTeacherResponseSchema,
+} from "@/contracts/mathArcade.contract";
 import {
   ids,
   otherBranchAdmin,
@@ -72,8 +97,13 @@ const save = (body: unknown = round, headers: Record<string, string> = {}) =>
       body: JSON.stringify(body),
     }),
   );
-const read = (id: string = ids.studied) =>
-  GET(new Request(`${origin}/api/students/${id}/math-srs/arcade`), params(id));
+const read = (id: string = ids.studied, query = "") =>
+  GET(
+    new Request(`${origin}/api/students/${id}/math-srs/arcade${query}`),
+    params(id),
+  );
+const check = (query = "") =>
+  GET_CHECK(new Request(`${origin}/api/math-srs/arcade${query}`));
 
 beforeEach(() => {
   world.reset();
@@ -153,5 +183,56 @@ describe("GET /api/students/{id}/math-srs/arcade", () => {
     expect((await read()).status).toBe(403);
     world.session = studentSession();
     expect((await read()).status).toBe(401);
+  });
+});
+
+describe("GET /api/math-srs/arcade — 검사표", () => {
+  const row = (playedAt: string, score: number, total: number | null) => ({
+    ...round,
+    id: crypto.randomUUID(),
+    studentId: ids.studied,
+    playedAt: new Date(playedAt),
+    score,
+    total,
+  });
+  beforeEach(() => {
+    world.session = teacherSession();
+    f.rows = [
+      // 학원 시간 11-30 23:59 · 12-01 00:00 · 12-01 저녁(점수제) · 01-01 00:00
+      row("2026-11-30T14:59:00Z", 1, 10),
+      row("2026-11-30T15:00:00Z", 8, 10),
+      row("2026-12-01T10:00:00Z", 1500, null),
+      row("2026-12-31T15:00:00Z", 2, 10),
+    ];
+  });
+
+  it("맡은 반의 한 달을 학원 날짜로 센다 — 점수제 게임은 판 수에만", async () => {
+    const response = await check("?month=2026-12");
+    expect(response.status).toBe(200);
+    const { data } = arcadeCheckResponseSchema.parse(await response.json());
+    expect(data.classId).toBe(ids.classId);
+    expect(data.classes).toEqual([{ id: ids.classId, name: "중1 A" }]);
+    expect(data.students.find((s) => s.id === ids.studied)?.days).toEqual([
+      { date: "2026-12-01", rounds: 2, right: 8, asked: 10 },
+    ]);
+    expect(data.students.find((s) => s.id === ids.fresh)?.days).toEqual([]);
+    expect(data.students.some((s) => s.id === ids.withdrawn)).toBe(false);
+  });
+
+  it("학생 하나는 물은 달의 판만 준다", async () => {
+    const { data } = await (await read(ids.studied, "?month=2026-12")).json();
+    expect(data.rounds).toHaveLength(2);
+    expect((await read(ids.studied, "?month=2026-13")).status).toBe(400);
+  });
+
+  it("다른 지점 · 메뉴 없는 교사 · 학생 · 모르는 반에는 주지 않는다", async () => {
+    expect((await check(`?classId=${crypto.randomUUID()}`)).status).toBe(404);
+    expect((await check("?month=12")).status).toBe(400);
+    world.session = otherBranchAdmin();
+    expect((await check(`?classId=${ids.classId}`)).status).toBe(404);
+    world.session = teacherSession({ menus: ["teaching"] });
+    expect((await check()).status).toBe(403);
+    world.session = studentSession();
+    expect((await check()).status).toBe(401);
   });
 });

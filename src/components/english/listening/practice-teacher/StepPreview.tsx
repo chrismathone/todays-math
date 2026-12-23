@@ -21,7 +21,7 @@ import { useLoaded } from "./parts";
 import type { TeacherPracticeSource } from "./source";
 import { prepareStepPreview, type StepPreviewAt } from "./previewWalk";
 import { teacherPreviewCatalog } from "./studentPreviewSource";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 /** 소리도 끝도 없는 재생기 — 듣는 화면이 그 자리에 멈춰 있다 */
 const STILL_PLAYER: SegmentPlayer = {

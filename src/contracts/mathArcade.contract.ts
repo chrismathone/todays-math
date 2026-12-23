@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 import { ARCADE_GAME_IDS } from "@/lib/math-arcade/types";
-import { uuidSchema } from "./common.contract";
+import { isoDateSchema, uuidSchema } from "./common.contract";
 
 export const ARCADE_ROUND_ITEMS_MAX = 40;
 export const ARCADE_ROUND_LABEL_MAX = 160;
@@ -62,7 +62,7 @@ export const arcadeTeacherResponseSchema = z.strictObject({
         level: z.number().int().min(1),
       }),
     ),
-    /** 최근 판 — 새것부터. */
+    /** 판 — 새것부터. 달(`month`)을 물으면 그 달 것, 아니면 최근 것. */
     rounds: z.array(
       z.strictObject({
         id: uuidSchema,
@@ -81,3 +81,34 @@ export const arcadeTeacherResponseSchema = z.strictObject({
 export type ArcadeTeacherData = z.infer<
   typeof arcadeTeacherResponseSchema
 >["data"];
+
+/** 검사표가 보는 달 — `YYYY-MM` */
+export const arcadeMonthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
+
+/** 오락실 검사표(`GET /api/math-srs/arcade`) — 반 하나의 한 달. 날마다의 판 수와 맞힌 수만 싣는다. */
+export const arcadeCheckResponseSchema = z.strictObject({
+  data: z.strictObject({
+    today: isoDateSchema,
+    month: arcadeMonthSchema,
+    /** 오락실을 여는 반(중1 ~ 중3) */
+    classes: z.array(z.strictObject({ id: uuidSchema, name: z.string() })),
+    /** 고른 반 — 볼 수 있는 반이 없으면 null */
+    classId: uuidSchema.nullable(),
+    students: z.array(
+      z.strictObject({
+        id: uuidSchema,
+        name: z.string(),
+        days: z.array(
+          z.strictObject({
+            date: isoDateSchema,
+            rounds: count,
+            /** 문항이 있는 판의 맞힌 수 / 문항 수. 점수제 게임은 세지 않는다. */
+            right: count,
+            asked: count,
+          }),
+        ),
+      }),
+    ),
+  }),
+});
+export type ArcadeCheckData = z.infer<typeof arcadeCheckResponseSchema>["data"];

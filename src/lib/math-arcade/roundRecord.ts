@@ -3,6 +3,7 @@ import {
   ARCADE_ROUND_LABEL_MAX,
   type ArcadeRoundInput,
 } from "@/contracts/mathArcade.contract";
+import { kstDateOf } from "@/lib/kstDate";
 import type { CrushSummary } from "./crush";
 import type { ArcadeSummary } from "./types";
 import { updateWeakKinds, weakKindList, type WeakKinds } from "./weak";
@@ -94,6 +95,27 @@ export function arcadeWeakOf(
       })),
     )
     .sort((a, b) => b.level - a.level);
+}
+
+/** 판들(옛것부터) → 학원 날짜마다 한 줄. 점수제 게임은 판 수에만 든다. */
+export function arcadeDaysOf(
+  rows: readonly { playedAt: Date; score: number; total: number | null }[],
+) {
+  const days = new Map<
+    string,
+    { date: string; rounds: number; right: number; asked: number }
+  >();
+  for (const { playedAt, score, total } of rows) {
+    const date = kstDateOf(playedAt);
+    const day = days.get(date) ?? { date, rounds: 0, right: 0, asked: 0 };
+    day.rounds++;
+    if (total !== null) {
+      day.right += score;
+      day.asked += total;
+    }
+    days.set(date, day);
+  }
+  return [...days.values()];
 }
 
 /**
