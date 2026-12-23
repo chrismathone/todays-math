@@ -87,13 +87,23 @@ async function main() {
       if (args.length) fams.push(createHighItemFamily(x.lesson, { ...s, args }));
     }
     if (x.lesson !== lesson) continue;
+    // 검토자의 번호와 같게 난이도 → 형식 → 유형 id 차례로 이어 센다.
+    const D = ["기본", "응용", "심화하", "심화중", "심화상"];
+    const F = ["객관식", "단답형", "서술형"];
+    fams.sort(
+      (a, b) =>
+        D.indexOf(a.high.spec.difficulty) - D.indexOf(b.high.spec.difficulty) ||
+        F.indexOf(a.high.spec.format) - F.indexOf(b.high.spec.format) ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    );
+    let at = 1;
     for (const f of fams) {
       const n = f.high.spec.args.length;
       add(`${f.difficulties[0]} ${f.formats[0]}`, n);
-      lines.push(`\n######## ${f.id} (${f.difficulties[0]} ${f.formats[0]}) ${n}문항`);
-      for (let v = 0; v < n; v++) {
+      lines.push(`\n######## ${at}-${at + n - 1} ${f.id} (${f.difficulties[0]} ${f.formats[0]}) ${n}문항`);
+      for (let v = 0; v < n; v++, at++) {
         const d = f.generate(0, v);
-        lines.push(`\n--- ${v + 1}. ${JSON.stringify(f.high.spec.args[v])}`);
+        lines.push(`\n--- #${at} (${v + 1}) ${JSON.stringify(f.high.spec.args[v])}`);
         lines.push(d.content, `정답: ${d.answer}`, d.solution);
         if (d.rubric) lines.push(JSON.stringify(d.rubric, null, 1));
         const note = [...f.high.notes.values()][v];

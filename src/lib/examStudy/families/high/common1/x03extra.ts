@@ -15,6 +15,7 @@ const SQUARE = "m3-02-01-c3";
 const SQUARE_GAP = "m3-02-01-c5";
 const X = P.v("x");
 const lin = (m: number, r: number) => X.times(m).plus(r);
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 
 export const x03Extra: readonly HighSpec[] = [
   /* ── 기본 · 객관식 ──
@@ -33,11 +34,15 @@ export const x03Extra: readonly HighSpec[] = [
     prompt: "$(@)(@)(@)$를 전개한 식은?",
     args: [],
     more: {
-      domain: "(mx+a)(mx-a)(m²x²+a²)에서 m은 2~4, a는 2~6",
-      when: "m 또는 a가 1이면 «계수를 제곱하지 않음» · «상수를 한 번만 제곱함»이 정답과 같아지므로 뺀다.",
+      domain: "(mx+a)(mx-a)(m²x²+a²)에서 m은 2~5, a는 2~6이고 m, a는 서로소",
+      when: "m 또는 a가 1이면 «계수를 제곱하지 않음» · «상수를 한 번만 제곱함»이 정답과 같아지므로 뺀다. m, a가 공약수를 가지면 (2x+2)(2x-2)(4x²+4)처럼 더 작은 식의 상수배이므로 뺀다(HC10103 검토 2-7의 2 · 4).",
       branch: "x의 계수가 상수보다 작음 / 크거나 같음",
       load: "계수의 절댓값 1300 이하",
-      each: () => spread(grid(span(2, 4), span(2, 6)) as [number, number][], "chain-of-conjugates"),
+      each: () =>
+        spread(
+          grid(span(2, 5), span(2, 6)).filter(([m, a]) => gcd(m, a) === 1) as [number, number][],
+          "chain-of-conjugates",
+        ),
       count: 10,
     },
     make(mm, a) {
@@ -86,13 +91,13 @@ export const x03Extra: readonly HighSpec[] = [
     prompt: "$(@)^2(@)^2$을 전개하시오.",
     args: [],
     more: {
-      domain: "m은 1~3, a는 1~9",
-      when: "공개한 유형과 겹치는 조건이 없다.",
+      domain: "m은 1~3, a는 1~9이고 m, a는 서로소",
+      when: "공개한 유형과 겹치는 조건이 없다. m, a가 공약수를 가지면 더 작은 식의 상수배이므로 뺀다.",
       branch: "x의 계수가 1 / 1이 아님",
       load: "계수의 절댓값 1300 이하",
       each: () =>
         spread(
-          grid(span(1, 3), span(1, 9)).map(([m, a]) => [m, a] as [number, number]),
+          grid(span(1, 3), span(1, 9)).filter(([m, a]) => gcd(m, a) === 1).map(([m, a]) => [m, a] as [number, number]),
           "square-of-conjugate-product",
         ),
       count: 10,
@@ -159,6 +164,9 @@ export const x03Extra: readonly HighSpec[] = [
       const sq = lin(1, c).times(lin(1, c));
       const rect = lin(1, a).times(lin(1, b));
       const d = c * c - a * b;
+      // 기준 3의 대안(정사각형의 변을 X로 놓음)으로 풀면 두 넓이를 따로 전개하지 않는다. 그 길도 기준 1 · 2를 준다
+      // (HC10103 검토 2-4의 57~66).
+      const both = "정사각형의 한 변을 $X$로 놓고 차를 바로 구했으면 이 기준도 만점으로 한다.";
       return {
         branch: b > 0 ? "세로의 상수항이 양수" : "세로의 상수항이 음수",
         slots: [s, t, u],
@@ -168,18 +176,19 @@ export const x03Extra: readonly HighSpec[] = [
           [
             `정사각형의 넓이는 $(${u})^2=${sq.tex}$이다.`,
             `정사각형의 넓이를 $(${u})^2$으로 나타냈으나 전개하지 않았다.`,
-            `$(${u})^2=x^2+2\\times ${c < 0 ? `(${c})` : c}\\times x+${c < 0 ? `(${c})` : c}^2$으로 공식에 넣어 써도 된다.`,
+            `$(${u})^2=x^2+2\\times ${c < 0 ? `(${c})` : c}\\times x+${c < 0 ? `(${c})` : c}^2$으로 공식에 넣어 써도 된다. ${both}`,
             `$(${u})^2$을 $x^2+${c * c}$로 전개하였다.`,
           ],
           [
             `직사각형의 넓이는 $(${s})(${t})=${rect.tex}$이다.`,
             `직사각형의 넓이를 $(${s})(${t})$로 나타냈으나 전개하지 않았다.`,
-            `$x^2+(${a}${sgn(b)})x+${a}\\times ${b < 0 ? `(${b})` : b}$로 공식에 넣어 써도 된다.`,
+            `$x^2+(${a}${sgn(b)})x+${a}\\times ${b < 0 ? `(${b})` : b}$로 공식에 넣어 써도 된다. ${both}`,
             `두 상수의 곱의 부호를 바꾸어 상수항을 $${-a * b}$로 썼다.`,
           ],
           [
-            `넓이의 차는 $(${sq.tex})-(${rect.tex})=${d}$이다. 정사각형의 한 변의 상수 $${c}$가 두 변의 상수의 평균이라 $x$항의 계수 $${2 * c}$와 $${a + b}$가 같아 지워지므로, 차는 $x$의 값에 관계없이 일정하다.`,
-            `두 식을 빼서 값을 구했으나 $x$항이 지워지는 까닭을 밝히지 않았다.`,
+            // 만점에 «상수의 평균»을 요구하지 않는다. 부분 점수는 덜 된 상태(검토 2-3 · 2-6의 57~66).
+            `넓이의 차는 $(${sq.tex})-(${rect.tex})=${d}$이다. 두 식의 $x$항이 모두 $${2 * c}x$로 같아 지워지므로, 차는 $x$의 값에 관계없이 일정하다.`,
+            `두 넓이의 차를 세웠으나 정리하지 못했다.`,
             `정사각형의 변을 $X=${u}$로 놓으면 직사각형의 두 변은 $X+${(a - b) / 2}$, $X-${(a - b) / 2}$이므로 차는 $X^2-(X^2-${((a - b) / 2) ** 2})=${d}$이다.`,
             `직사각형의 넓이에서 정사각형의 넓이를 빼서 $${-d}$라 하였다.`,
           ],

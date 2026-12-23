@@ -576,12 +576,18 @@ export const x02: HighExpansion = {
     "square-with-unknown-coefficients": more<[number, number]>({
       domain: "제곱하기 전 식 x²+mx+q의 m은 ±1~4, q는 ±1~6",
       when: "(m, q)와 (-m, -q)는 같은 발문이 된다. 두 경우의 a+b가 같으면 풀이 함수가 뺀다.",
-      branch: "일차항의 계수가 양수 / 음수",
+      branch: "발문의 x의 계수가 양수 / 음수",
       load: "계수의 절댓값 50 이하",
       each: () => spread(grid(nonzero(4), nonzero(6)), "square-with-unknown-coefficients"),
       count: 9,
       // 일차항의 부호만 반대인 것은 x를 -x로 바꾼 같은 문항이다(검토 372/379, 375 = 공개-140).
       twin: (m, q) => `${Math.abs(m)}|${q}`,
+      // 공개한 판의 갈래 이름은 풀이의 p(=m)의 부호인데, 발문의 x의 계수는 2pq라 q<0이면 부호가 반대다(HC10102
+      // 재검토 303: 발문은 -48x인데 «일차항의 계수가 양수»). 발문에 보이는 계수로 가른다.
+      patch: (item, m, q) => ({
+        ...item,
+        branch: m * q > 0 ? "발문의 x의 계수가 양수" : "발문의 x의 계수가 음수",
+      }),
     }),
     "mirror-criterion": more<[number, number, number]>({
       domain: "곱하는 식 x²+kx+1(k는 ±1~5, k≠-2), Q의 a는 ±1~5, b는 ±1~6",
