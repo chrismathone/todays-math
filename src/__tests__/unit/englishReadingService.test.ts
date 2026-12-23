@@ -29,6 +29,11 @@ const TEACHER = uuid(1);
 const OTHER_TEACHER = uuid(2);
 const CLASS = uuid(10);
 const [KIM, LEE, PARK] = [uuid(21), uuid(22), uuid(23)];
+const NAMES: Record<string, string> = {
+  [KIM]: "김하나",
+  [LEE]: "이둘",
+  [PARK]: "박셋",
+};
 
 async function rejects(
   promise: Promise<unknown>,
@@ -78,7 +83,17 @@ async function world(options: { tables?: boolean } = {}) {
       id === TEACHER
         ? ids
             .filter((x) => [KIM, LEE, PARK].includes(x))
-            .map((x) => ({ id: x, name: "학생" }))
+            .map((x) => ({ id: x, name: NAMES[x]! }))
+        : [],
+    classes: async () =>
+      id === TEACHER
+        ? [
+            {
+              id: CLASS,
+              name: "중2 A",
+              students: [KIM, LEE].map((x) => ({ id: x, name: NAMES[x]! })),
+            },
+          ]
         : [],
   });
   const input = (patch: Record<string, unknown> = {}) => ({
@@ -211,6 +226,57 @@ describe("지문 과제 — 만들기", () => {
       [LEE, CLASS],
       [PARK, null],
     ]);
+  });
+
+  it("과제 한 벌에는 받는 학생의 이름 · 반 이름이 실린다 — 지금 읽을 수 없는 학생은 이름이 없다", async () => {
+    const { task } = await w.service.createTask(
+      w.access(),
+      w.input({ studentIds: [PARK] }),
+    );
+    const named = (detail: typeof task) =>
+      detail.targets
+        .map((t) => [t.name, t.className])
+        .sort((a, b) => (a[0]! < b[0]! ? -1 : 1));
+    const all = [
+      ["김하나", "중2 A"],
+      ["박셋", null],
+      ["이둘", "중2 A"],
+    ];
+    expect(named(task)).toEqual(all);
+    expect(named(await w.service.task(w.access(), task.id))).toEqual(all);
+
+    // 학생이 이 교사의 범위에서 빠졌다(반을 떠남 등) — 기록은 남고 이름만 못 읽는다
+    const narrowed: ReadingTeacherAccess = {
+      ...w.access(),
+      students: async (ids) =>
+        ids.filter((x) => x === KIM).map((x) => ({ id: x, name: "김하나" })),
+      classes: async () => [],
+    };
+    expect(
+      (await w.service.task(narrowed, task.id)).targets
+        .map((t) => [t.studentId, t.name, t.className])
+        .sort((a, b) => (a[0]! < b[0]! ? -1 : 1)),
+    ).toEqual(
+      [
+        [KIM, "김하나", null],
+        [LEE, null, null],
+        [PARK, null, null],
+      ].sort((a, b) => (a[0]! < b[0]! ? -1 : 1)),
+    );
+  });
+
+  it("과제를 걸 수 있는 반과 그 학생을 준다", async () => {
+    expect(await w.service.classes(w.access())).toEqual([
+      {
+        id: CLASS,
+        name: "중2 A",
+        students: [
+          { id: KIM, name: "김하나" },
+          { id: LEE, name: "이둘" },
+        ],
+      },
+    ]);
+    expect(await w.service.classes(w.access(OTHER_TEACHER))).toEqual([]);
   });
 
   it("쓸 수 없는 세트 · 걸 수 없는 반 · 꼴이 틀린 요청을 거절한다", async () => {

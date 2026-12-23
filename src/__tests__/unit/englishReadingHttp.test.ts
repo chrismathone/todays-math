@@ -64,6 +64,9 @@ async function world(enabled = true) {
         ids.includes(readingSourceSet(1).id) ? [readingSourceSet(1)] : [],
       classStudentIds: async (classId) => (classId === CLASS ? [KIM] : null),
       students: async () => [],
+      classes: async () => [
+        { id: CLASS, name: "중2 A", students: [{ id: KIM, name: "김하나" }] },
+      ],
     }),
     student: async (session) => ({ studentId: session.studentId }),
   };
@@ -261,6 +264,16 @@ describe("지문 과제 API — 라우터", () => {
     expect(((await again.json()) as { data: { id: string } }).data.id).toBe(
       task.id,
     );
+
+    // 과제 내기 창이 읽는 반 목록 — 교사 주소에만 있다(학생 표에는 없다)
+    const classes = await w.call("teacher", "GET", "classes");
+    expect(classes.status).toBe(200);
+    expect(await classes.json()).toEqual({
+      data: [
+        { id: CLASS, name: "중2 A", students: [{ id: KIM, name: "김하나" }] },
+      ],
+    });
+    expect((await w.call("student", "GET", "classes")).status).toBe(404);
 
     type View = { data: { attempt: { revision: number; step: number } } };
     /** 200 인지 보고 본문을 한 번 읽는다 */

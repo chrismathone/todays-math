@@ -15,7 +15,9 @@ import { z } from "zod";
 
 import { englishQuestionSchema } from "@/contracts/english.contract";
 import { sameOriginMutation } from "@/lib/accountAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import {
+  accessibleClassesWhere,
   accessibleStudentsWhere,
   assertClassWrite,
   ClassAccessDenied,
@@ -129,6 +131,30 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
         select: { id: true, name: true },
         orderBy: { id: "asc" },
       });
+    },
+    // 과제를 걸 수 있는 반(`test:write` — `classStudentIds` 와 같은 권한)과 지금 학생. 종강 반 · 에이와에서 빠진 학생은 뺀다
+    // (듣기 과제의 반 목록과 같은 거름 — `listening/runtime/assignments.ts` 의 `listClasses`).
+    async classes() {
+      const classes = await db.class.findMany({
+        where: operationalClassListWhere(
+          await accessibleClassesWhere(account, "test:write"),
+        ),
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      });
+      return Promise.all(
+        classes.map(async (cls) => ({
+          ...cls,
+          students: await db.student.findMany({
+            where: {
+              ...studentsInClassWhere(cls.id, false),
+              eywaWithdrawnAt: null,
+            },
+            select: { id: true, name: true },
+            orderBy: { name: "asc" },
+          }),
+        })),
+      );
     },
   };
 }

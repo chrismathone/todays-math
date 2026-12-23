@@ -47,6 +47,7 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
     sets: async () => [readingSourceSet(1)],
     classStudentIds: async () => null,
     students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
+    classes: async () => [],
   };
   const { task } = await service.createTask(access, {
     requestId: uuid(900),

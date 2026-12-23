@@ -14,6 +14,7 @@ export const READING_STUDENT_BASE = "/api/english/learn/reading";
 export const READING_STUDENT_PAGE = "/learn/english-reading";
 
 export const READING_TEACHER_ROUTES = [
+  { method: "GET", path: "classes", why: "과제를 걸 수 있는 반과 학생" },
   { method: "GET", path: "tasks", why: "낸 지문 과제 목록" },
   { method: "POST", path: "tasks", why: "지문 과제 내기" },
   {

@@ -100,6 +100,7 @@ const TEACHER_HANDLERS: Record<
   ReadingTeacherRouteKey,
   Handler<{ access: ReadingTeacherAccess }>
 > = {
+  "GET classes": async (c) => ok(await c.service.classes(c.access)),
   "GET tasks": async (c) => ok(await c.service.listTasks(c.access)),
   "POST tasks": async (c) => {
     const result = await c.service.createTask(c.access, await body(c.request));

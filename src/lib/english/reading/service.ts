@@ -71,6 +71,13 @@ export interface ReadingTeacherAccess {
   classStudentIds(classId: string): Promise<string[] | null>;
   /** 이 교사가 과제를 걸 수 있는 학생만 */
   students(ids: readonly string[]): Promise<{ id: string; name: string }[]>;
+  /** 이 교사가 과제를 걸 수 있는 반과 그 반의 지금 학생 — 과제 내기 창의 고르기 목록 */
+  classes(): Promise<ReadingClassOption[]>;
+}
+export interface ReadingClassOption {
+  id: string;
+  name: string;
+  students: { id: string; name: string }[];
 }
 export interface ReadingStudentSession {
   studentId: string;
@@ -95,7 +102,11 @@ export interface ReadingTaskDetail {
   snapshot: EnglishReadingSnapshot;
   targets: {
     studentId: string;
+    /** 지금 이 교사가 읽을 수 있는 학생의 이름 — 범위에서 빠진 학생(반을 떠남 등)은 null 이고 기록은 남는다 */
+    name: string | null;
     classId: string | null;
+    /** 건 반의 이름 — 따로 고른 학생이거나 지금 읽을 수 없는 반이면 null */
+    className: string | null;
     extraAttempts: number;
     revokedAt: string | null;
     attempts: {
@@ -212,7 +223,9 @@ export function createReadingService(deps: ReadingServiceDeps) {
       snapshot: task.snapshot,
       targets: targets.map((target) => ({
         studentId: target.student_id,
+        name: null,
         classId: target.class_id,
+        className: null,
         extraAttempts: target.extra_attempts,
         revokedAt: target.revoked_at,
         attempts: attempts
@@ -226,6 +239,33 @@ export function createReadingService(deps: ReadingServiceDeps) {
             pending: attempt.grade?.pending ?? null,
             total: attempt.grade?.total ?? null,
           })),
+      })),
+    };
+  }
+
+  /**
+   * 받는 학생의 이름 · 반 이름을 붙인다 — **지금** 이 교사의 범위에서 읽는다(과제에 얼려 두지 않는다 — 이름이 바뀌면 따라간다).
+   * 범위에서 빠진 학생 · 반은 이름이 null 이고 기록은 그대로 보인다.
+   */
+  async function named(
+    access: ReadingTeacherAccess,
+    detail: ReadingTaskDetail,
+  ): Promise<ReadingTaskDetail> {
+    const [students, classes] = await Promise.all([
+      access.students(detail.targets.map((target) => target.studentId)),
+      access.classes(),
+    ]);
+    const studentName = new Map(students.map((row) => [row.id, row.name]));
+    const className = new Map(classes.map((row) => [row.id, row.name]));
+    return {
+      ...detail,
+      targets: detail.targets.map((target) => ({
+        ...target,
+        name: studentName.get(target.studentId) ?? null,
+        className:
+          target.classId === null
+            ? null
+            : (className.get(target.classId) ?? null),
       })),
     };
   }
@@ -387,7 +427,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
 
       const requestDigest = readingRequestDigest(input);
       const id = deps.newId();
-      return db.transaction(async (tx) => {
+      const result = await db.transaction(async (tx) => {
         const created = await insertTask(tx, {
           id,
           ownerId: access.viewer.id,
@@ -419,14 +459,23 @@ export function createReadingService(deps: ReadingServiceDeps) {
           );
         return { task: await readDetail(tx, task), created };
       });
+      return { ...result, task: await named(access, result.task) };
     },
 
-    /** 과제 한 벌 — 얼린 묶음 · 받는 학생 · 차수마다의 점수 */
+    /** 과제 한 벌 — 얼린 묶음 · 받는 학생(이름 · 반 이름) · 차수마다의 점수 */
     async task(
       access: ReadingTeacherAccess,
       taskId: string,
     ): Promise<ReadingTaskDetail> {
-      return readDetail(db, await ownTask(db, access, taskId));
+      return named(
+        access,
+        await readDetail(db, await ownTask(db, access, taskId)),
+      );
+    },
+
+    /** 과제를 걸 수 있는 반과 그 학생 — 과제 내기 창의 고르기 목록 */
+    async classes(access: ReadingTeacherAccess): Promise<ReadingClassOption[]> {
+      return access.classes();
     },
 
     /** 정답 · 해설을 연다(공개 시점이 «교사가 열 때»인 과제) — 이미 열었으면 그대로 */
