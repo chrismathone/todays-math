@@ -5056,6 +5056,26 @@ export const ITEMS: PrintCheckItem[] = [
     status: "대기",
     needs: "서술형(심화상) 문항이 든 2단 시험지를 정답과 해설까지 인쇄한다.",
   },
+  {
+    id: "high-common1-quadratic-graphs-20261223",
+    changedOn: "2026-12-23",
+    title: "공통수학1 이차함수 자체 문항 — 그래프와 도형 그림",
+    changed:
+      "이차방정식과 이차함수의 관계, 이차함수의 최대·최소(1), (2) 세 차시의 새 문항 450개 가운데 125개에 그래프나 도형 그림이 붙는다. " +
+      "그림에 적힌 수가 발문에 없는 문항이 있어, 그림의 글자를 읽지 못하면 문제를 풀 수 없다.",
+    look: "축의 눈금 수와 음의 부호, 점선이 또렷하게 읽히는지, 그래프 이름과 y축 이름이 서로 붙어 보이지 않는지, 범위를 제한한 그래프의 양 끝점이 찍혔는지, 도형의 변에 적힌 수가 선과 겹치지 않는지 본다.",
+    lookFromSource: false,
+    evidence: [
+      "src/lib/examStudy/families/high/plot.ts",
+      "src/lib/examStudy/families/high/graph.ts",
+      "src/lib/examStudy/families/high/common1/quadratics/",
+      "src/__tests__/unit/highQuadraticItems.test.ts",
+    ],
+    scale: "HC10211 40문항 · HC10212 30문항 · HC10213 55문항",
+    status: "대기",
+    needs:
+      "문항을 은행에 실은 뒤 세 차시의 그림 문항을 섞은 2단 시험지를 정답과 해설까지 인쇄한다. 싣기 전에는 별책 조판 PDF 로 본다.",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

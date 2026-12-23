@@ -200,7 +200,7 @@ export const q12: HighLessonSpecs = {
       why: "완전제곱식으로 고친 뒤 함숫값 세 개를 견주면 된다.",
       concepts: [1],
       pre: [MINIMUM, VERTEX],
-      prompt: `$@\\le x\\le @$에서 이차함수 $f(x)=@$의 최댓값과 최솟값의 합은?`,
+      prompt: `실수 $x$의 값의 범위가 $@\\le x\\le @$일 때, 이차함수 $f(x)=@$가 가지는 가장 큰 값과 가장 작은 값을 더한 값은?`,
       args: [
         [1, 2, -3, 0, 5, 1],
         [-1, 1, 4, -2, 2, 3],
