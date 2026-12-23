@@ -20,6 +20,7 @@ import { equationLessons } from "./common1/equations";
 import { rootLessons } from "./common1/roots";
 import { quadraticLessons } from "./common1/quadratics";
 import { cubicLessons } from "./common1/cubics";
+import { countingLessons } from "./common1/counting";
 import { createHighItemFamily, type HighItemFamily } from "./family";
 import type { HighLessonSpecs } from "./spec";
 
@@ -41,6 +42,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...rootLessons,
   ...quadraticLessons,
   ...cubicLessons,
+  ...countingLessons,
 ];
 
 let built: readonly HighItemFamily[] | undefined;
