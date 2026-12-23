@@ -7,6 +7,7 @@
 import {
   cells,
   coef,
+  degree,
   E,
   eq,
   int,
@@ -17,13 +18,11 @@ import {
   type Q,
   rat,
   res,
-  solve,
   trySolve,
   type Sum,
   val,
 } from "../../check";
 import { spec, type HighSpec } from "../../spec";
-import { putIJ } from "./m01a";
 import { at, frT, linT, mat, row, sgn, wrap, wrongs } from "./kit";
 import {
   ABS,
@@ -42,6 +41,15 @@ import {
 } from "./names";
 
 const ints2 = (list: readonly Q[]) => list.map((v) => int(rat(v)));
+/** «b>0», «a<b» 같은 조건 한 줄을 a, b 의 판정으로 읽는다. */
+const condOf = (cond: string) => {
+  const m = /^([ab])([<>])([ab]|-?\d+)$/.exec(cond);
+  if (!m) throw new Error("조건을 읽을 수 없습니다.");
+  return (a: number, b: number) => {
+    const at = (t: string) => (t === "a" ? a : t === "b" ? b : Number(t));
+    return m[2] === "<" ? at(m[1]) < at(m[3]) : at(m[1]) > at(m[3]);
+  };
+};
 /** 검산 쪽: 성분의 식에 번호를 넣는다. */
 const entry = (text: string, i: number, j: number): Sum =>
   E(text.replace(/i/g, `(${i})`).replace(/j/g, `(${j})`));
@@ -561,86 +569,105 @@ export const m01b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "모든 실수에 대하여 같은 두 행렬",
     ability: "reasoning",
-    plan: "모든 실수 x에 대하여 두 행렬이 같으면 같은 자리의 성분이 항등식이므로, 계수를 비교해 c의 두 후보를 구하고 다른 성분의 조건으로 하나를 고른다.",
-    why: "한 성분에서 c의 제곱만 정해져 두 후보가 나오고, 다른 성분의 항등식으로 맞지 않는 후보를 버려야 한다.",
+    plan: "모든 실수 x에 대하여 두 행렬이 같으면 같은 자리의 성분이 항등식이므로, 계수를 비교해 b를 없애고 c에 대한 이차방정식에서 두 후보를 구한 다음, 후보마다 a, b를 구해 주어진 조건으로 하나를 고른다.",
+    why: "어느 한 등식도 c를 홀로 정하지 못해 두 성분의 등식을 함께 써서 이차방정식을 세워야 하고, 두 후보 모두 항등식을 만족시키므로 후보마다 a, b를 구해 조건을 따져야 한다.",
     concepts: [3],
-    pre: [IDENTITY, "h1-01-07-c3"],
-    prompt: `모든 실수 $x$에 대하여 두 행렬 $A=\\begin{pmatrix}x^2+ax+b&bx@\\end{pmatrix}$, $B=\\begin{pmatrix}(x@)(x+c)&@x+c^2@\\end{pmatrix}$가 서로 같을 때, 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하고, 그 과정을 서술하시오.`,
+    pre: [IDENTITY, FACTOR, "h1-01-07-c3"],
+    idle: {
+      slots: [2],
+      why: "조건의 경계는 두 후보를 가르기만 하면 되므로, 두 후보의 값 사이에서 경계를 조금 옮겨도 고르는 후보는 같다.",
+    },
+    prompt: `모든 실수 $x$에 대하여 두 행렬 $A=\\begin{pmatrix}x^2+ax+b&bx\\end{pmatrix}$, $B=\\begin{pmatrix}(x@)(x+c)&(c^2@)x\\end{pmatrix}$가 서로 같고 $@$일 때, 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [-2, 3, 4],
-      [3, 2, -5],
-      [-1, -4, 1],
-      [4, -3, 5],
-      [-3, -2, -1],
-    ] as [p: number, c: number, g: number][],
-    make(p: number, c: number, g: number) {
-      const b = p * c;
-      const a = p + c;
-      const e = c * c + g;
-      const f = b;
-      const v = a + b + c;
-      const ac = Math.abs(c);
-      need(ac > 0 && g !== 0, "c의 두 후보가 갈리지 않습니다.");
-      const fx = f === 1 ? "x" : f === -1 ? "-x" : `${f}x`;
+      [3, -2, "b>0"],
+      [-4, 2, "a<0"],
+      [-5, 2, "a<b"],
+      [4, -1, "b>0"],
+      [-2, 6, "b<0"],
+    ] as [r: number, s: number, cond: string][],
+    make(r: number, s: number, cond: string) {
+      // (1, 1): a=c+p, b=pc · (1, 2): b=c^2+g → c^2-pc+g=0 의 두 근 r, s
+      const p = r + s;
+      const g = r * s;
+      need(p !== 0 && g !== 0, "c의 두 후보가 갈리지 않습니다.");
+      const pick = (c: number) => ({ c, a: c + p, b: p * c });
+      const [R, S] = [pick(r), pick(s)];
+      const holds = (w: { a: number; b: number }) => condOf(cond)(w.a, w.b);
+      need(holds(R) && !holds(S), "조건이 후보 하나만 고르지 않습니다.");
+      const { a, b } = R;
+      const v = a + b + r;
+      const cT = (k: number) => (k === 1 ? "c" : k === -1 ? "-c" : `${k}c`);
+      const tT = (k: number) =>
+        k === 1 ? "+c" : k === -1 ? "-c" : k > 0 ? `+${k}c` : `${k}c`;
+      const [lo, hi] = [Math.min(r, s), Math.max(r, s)];
       return {
-        branch: c > 0 ? "양수인 c" : "음수인 c",
-        slots: [sgn(e), sgn(p), f, sgn(g)],
+        branch: r > s ? "큰 근을 고름" : "작은 근을 고름",
+        slots: [sgn(p), sgn(g), cond],
         answer: `$${v}$`,
         steps: [
           `모든 실수 $x$에 대하여 $A=B$이면 같은 자리의 성분이 $x$에 대한 항등식이다.`,
           row(
-            `$(1, 2)$ 성분에서 $bx${sgn(e)}=${fx}+c^2${sgn(g)}$이 항등식이므로 계수를 비교하면 $b=${f}$이고 $c^2${sgn(g)}=${e}$에서 $c^2=${ac * ac}$, 곧 $c=${ac}$ 또는 $c=${-ac}$이다.`,
-            `$(1, 2)$ 성분의 계수를 비교했으나 $c$의 값을 하나만 구했다.`,
+            `$(1, 1)$ 성분에서 $(x${sgn(p)})(x+c)=x^2+(c${sgn(p)})x${p === 1 ? "+c" : p === -1 ? "-c" : sgn(p) + "c"}$이므로 $a=c${sgn(p)}$, $b=${cT(p)}$이고, $(1, 2)$ 성분에서 $b=c^2${sgn(g)}$이다. 두 식에서 $b$를 없애면 $c^2${tT(-p)}${sgn(g)}=0$, $(c${sgn(-lo)})(c${sgn(-hi)})=0$이므로 $c=${lo}$ 또는 $c=${hi}$이다.`,
+            `계수를 비교해 세 등식을 세웠으나 $c$에 대한 이차방정식을 세우거나 풀지 못했다.`,
             [
-              `$x=0$, $x=1$을 넣어 얻은 두 식으로 구해도 $b=${f}$, $c^2=${ac * ac}$이다.`,
-              `${f};${ac * ac}`,
+              `$${cT(p)}=c^2${sgn(g)}$을 근의 공식으로 풀어도 $c=${lo}$ 또는 $c=${hi}$이다.`,
+              `${lo};${hi}`,
             ],
             [
-              `상수항을 비교할 때 $${g}$를 우변으로 옮기며 부호를 바꾸지 않아 $c^2=${e + g}$으로 놓았다.`,
-              `${f};${e + g}`,
+              `$b$를 없앨 때 $${cT(p)}$를 옮기며 부호를 바꾸지 않아 $c^2${tT(p)}${sgn(g)}=0$으로 놓고 $c=${-hi}$ 또는 $c=${-lo}$를 얻었다.`,
+              `${-hi};${-lo}`,
             ],
-            `${f};${ac * ac}`,
+            `${lo};${hi}`,
           ),
           row(
-            `$(1, 1)$ 성분에서 $(x${sgn(p)})(x+c)=x^2+(c${sgn(p)})x${sgn(p)}c$이므로 $a=c${sgn(p)}$, $b=${p}c$이다. $b=${f}$이므로 $c=${c}$이고, $c=${-c}$이면 $${p}c=${-b}$이 되어 맞지 않는다. 따라서 $a=${c}${sgn(p)}=${a}$이다.`,
-            `$(1, 1)$ 성분을 전개하여 비교했으나 $c$의 두 후보 가운데 하나를 고르지 못했다.`,
+            `$c=${r}$이면 $a=${R.a}$, $b=${R.b}$이고, $c=${s}$이면 $a=${S.a}$, $b=${S.b}$이다. 두 경우 모두 두 성분이 항등식이 되지만 $${cond}$를 만족시키는 것은 $c=${r}$일 때이므로 $c=${s}$인 경우는 버린다. 곧 $c=${r}$, $a=${a}$, $b=${b}$이다.`,
+            `두 후보에 대한 $a$, $b$를 구했으나 조건 $${cond}$로 하나를 고르지 못했다.`,
             [
-              `$c$의 두 후보를 $x=0$일 때의 $(1, 1)$ 성분 $b=${p}c$에 넣어 보아도 $c=${c}$만 맞고, $x=1$을 넣으면 $1+a+b=${1 + p}\\times ${wrap(1 + c)}$이므로 $a=${a}$이다.`,
-              `${c};${a}`,
+              `조건 $${cond}$를 $a=c${sgn(p)}$, $b=${cT(p)}$로 바꾸어 $c$의 범위로 나타낸 다음 두 후보 가운데 그 범위에 드는 것을 골라도 $c=${r}$, $a=${a}$, $b=${b}$이다.`,
+              `${r};${a};${b}`,
             ],
             [
-              `전개식의 $x$의 계수를 $${p}c$로 잘못 보아 $a=${p * c}$로 구했다.`,
-              `${c};${p * c}`,
+              `두 후보 가운데 조건 $${cond}$를 확인하지 않고 $c=${s}$를 골라 $a=${S.a}$, $b=${S.b}$로 놓았다.`,
+              `${s};${S.a};${S.b}`,
             ],
-            `${c};${a}`,
+            `${r};${a};${b}`,
           ),
-          `이때 $a=${a}$, $b=${b}$, $c=${c}$이면 두 성분이 모두 항등식이 된다.`,
-          `따라서 $a+b+c=${a}+${wrap(b)}+${wrap(c)}=${v}$이다.`,
+          `이때 $A$와 $B$의 성분은 모두 $x^2${a === 0 ? "" : a === 1 ? "+x" : a === -1 ? "-x" : `${sgn(a)}x`}${sgn(b)}$, $${b === 1 ? "x" : b === -1 ? "-x" : `${b}x`}$로 서로 같다.`,
+          `따라서 $a+b+c=${a}+${wrap(b)}+${wrap(r)}=${v}$이다.`,
         ],
       };
     },
-    check([e, p, f, g]) {
+    check([p, g, cond]) {
       const A1 = E("x^2+ax+b");
       const B1 = E(`(x${p})(x+c)`);
-      const A2 = E(`bx${e}`);
-      const B2 = E(`${f || "1"}x+c^2${g}`);
+      const A2 = E("bx");
+      const B2 = E(`(c^2${g})x`);
       const list = [
         ...cells(minus(A1, B1), ["x"]),
         ...cells(minus(A2, B2), ["x"]),
       ].filter((s) => s.size);
-      // c의 제곱이 든 식이 있으므로 c의 정수 후보마다 a, b를 푼다.
+      // 어느 한 등식도 미지수 하나만 담지 않는다 — 한 식으로 c 가 바로 정해지는 지름길이 없다.
+      for (const s of list)
+        need(
+          ["a", "b", "c"].filter((L) => degree(s, L) > 0).length >= 2,
+          "한 등식으로 미지수 하나가 바로 정해집니다.",
+        );
       const found: number[][] = [];
       for (let c = -30; c <= 30; c++) {
         const rest = list.map((s) => put(s, "c", c)).filter((s) => s.size);
         const out = trySolve(rest, ["a", "b"]);
         if (Array.isArray(out)) found.push([...ints2(out), c]);
       }
-      need(found.length === 1, "상수가 하나로 정해지지 않습니다.");
-      const [a, b, c] = found[0];
+      // 조건 없이는 두 후보가 모두 항등식을 만족시킨다 — 갈라 따져야 한다.
+      need(found.length === 2, "c의 후보가 둘이 아닙니다.");
+      const kept = found.filter(([a, b]) => condOf(cond)(a, b));
+      need(kept.length === 1, "조건이 후보 하나를 고르지 않습니다.");
+      const [a, b, c] = kept[0];
+      const [lo, hi] = [found[0][2], found[1][2]].sort((u, w) => u - w);
       return res(
         a + b + c,
-        [eq("b", b), eq("c^2", c * c)],
-        [eq("c", c), eq("a", a)],
+        [eq("c", lo), eq("c", hi)],
+        [eq("c", c), eq("a", a), eq("b", b)],
       );
     },
   }),
@@ -698,7 +725,7 @@ export const m01b: readonly HighSpec[] = [
       const bound = (a - 1) * (b - 1);
       let negLine: string;
       if (neg.length) {
-        negLine = `두 수가 모두 음수인 경우 $x-${a}\\geq ${1 - a}$, $y-${b}\\geq ${1 - b}$을 만족시키는 짝은 ${neg
+        negLine = `두 수가 모두 음수인 경우 $x-${a}\\geq ${1 - a}$, $y-${b}\\geq ${1 - b}$을 만족시키고 곱이 $${N}$인 짝은 ${neg
           .map(([x, y]) => `$(${x - a})\\times (${y - b})$`)
           .join(", ")}뿐이므로 순서쌍은 ${listPairs(neg)}이다.`;
       } else if (a === 1 || b === 1) {
@@ -1358,7 +1385,7 @@ export const m01b: readonly HighSpec[] = [
             `$a\\geq 1$, $b=${s}-a\\geq 1$, $c=${P}-a\\geq 1$, $d=a${sgn(r - P)}\\geq 1$에서 $${L}\\leq a\\leq ${Math.min(s - 1, P - 1)}$이고, $c>d$에서 $${P}-a>a${sgn(r - P)}$, 곧 $a<${half}$이다. 두 범위를 함께 만족시키는 정수 $a$는 $${L}\\leq a\\leq ${U}$이다.`,
             `$a$의 아래끝과 위끝 가운데 하나만 바르게 구했다.`,
             [
-              `$a$에 $${L}$부터 차례로 수를 넣어 $b$, $c$, $d$가 자연수이고 $c>d$인지 확인해도 $a$는 $${L}$부터 $${U}$까지이다.`,
+              `$a$에 $1$부터 차례로 수를 넣어 $b$, $c$, $d$가 자연수이고 $c>d$인지 확인해도 $a$는 $${L}$부터 $${U}$까지이다.`,
               `${L};${U}`,
             ],
             [

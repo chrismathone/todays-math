@@ -742,7 +742,7 @@ export const m02c: readonly HighSpec[] = [
         [
           [
             [0, 1, -1, 3],
-            [0, 1, 0, 6],
+            [1, 1, 0, -3],
           ],
           [
             [1, 2, 0, 3],
@@ -774,7 +774,7 @@ export const m02c: readonly HighSpec[] = [
           ],
           [
             [1, 0, -1, -12],
-            [0, 1, 1, 4],
+            [1, 1, 0, -8],
           ],
         ],
         4,
@@ -911,6 +911,28 @@ export const m02c: readonly HighSpec[] = [
         (s) => degreeOf(s, "k") === 0 && degreeOf(s, "x") === 2,
       );
       need(!!quad, "k가 없는 이차식 성분이 없습니다.");
+      // 지름길 막기: 한 등식이나 두 등식에서 kx 를 없애 x 의 일차방정식이 나오면
+      // 두 후보를 가르지 않고 x 가 바로 정해진다.
+      const at = (s: Sum, x: number, k: number) =>
+        num(put(put(s, "x", x), "k", k));
+      const parts = eqs.map((s) => {
+        const d = at(s, 0, 0);
+        const [p, m] = [at(s, 1, 0), at(s, -1, 0)];
+        return { a: (p + m) / 2 - d, c: (p - m) / 2, b: at(s, 1, 1) - p };
+      });
+      for (const [i, u] of parts.entries()) {
+        need(
+          !(u.b === 0 && u.a === 0 && u.c !== 0),
+          "한 등식으로 x 가 바로 정해집니다.",
+        );
+        for (const w of parts.slice(i + 1)) {
+          const [a2, c1] = [w.b * u.a - u.b * w.a, w.b * u.c - u.b * w.c];
+          need(
+            !(a2 === 0 && c1 !== 0 && (u.b !== 0 || w.b !== 0)),
+            "두 등식에서 kx 를 없애면 x 가 바로 정해집니다.",
+          );
+        }
+      }
       const [qa, qb, qc] = [2, 1, 0].map((e) => num(coefOf(quad!, "x", e)));
       const D = qb * qb - 4 * qa * qc;
       need(D >= 0, "실근이 없습니다.");
