@@ -10,8 +10,8 @@ import { cubicLessons } from "@/lib/examStudy/families/high/common1/cubics";
 import { placed, quadRoots, strictPlaced } from "@/lib/examStudy/families/high/common1/cubics/kit";
 import { SLIPS, top18 } from "@/lib/examStudy/families/high/common1/cubics/c18c";
 import { rootOf } from "@/lib/examStudy/families/high/common1/cubics/c18a";
-import { conj, mul, powerOf, same } from "@/lib/examStudy/families/high/common1/cubics/check";
-import { n, plus } from "@/lib/examStudy/families/high/check";
+import { conj, mul, powerOf, same, sideOf } from "@/lib/examStudy/families/high/common1/cubics/check";
+import { coef, n, plus } from "@/lib/examStudy/families/high/check";
 import {
   givenAnswer,
   needlessParens,
@@ -191,6 +191,43 @@ describe("값은 맞아도 지면에 남는 흠", () => {
         }
       }
     expect(seen.size).toBeGreaterThan(100);
+  });
+  it("한 차시 안에서 전개해 같은 방정식은 되풀이되지 않는다 — x 를 -x 로 바꾸어 같아지는 것까지", () => {
+    /** 전개한 식의 차수별 계수. 양변에 -1 을 곱한 것과 x 를 -x 로 바꾼 것까지 같은 열쇠로 본다. */
+    const keyOf = (f: ReturnType<typeof sideOf>) => {
+      const rows = [0, 1, 2, 3, 4].map((d) => coef(f, "x", d));
+      const text = (flip: number, odd: number) =>
+        JSON.stringify(
+          rows.map((c, d) => [...mul(n(flip * (d % 2 ? odd : 1)), c)].map(([k, q]) => `${k}:${q.n}/${q.d}`).sort()),
+        );
+      return [text(1, 1), text(-1, 1), text(1, -1), text(-1, -1)].sort()[0];
+    };
+    // 통과한 HC10214 에서 이 시험이 처음 찾은 쌍. 검토자에게 알리고 그대로 둔다(2026-12-23 HC10215 3회차).
+    const known = new Set(["h1-short-0214-sum-of-k-for-common-root 4"]);
+    let count = 0;
+    for (const code of codes) {
+      const seen = new Map<string, string>();
+      for (const f of families.filter((g) => g.high.lesson === code))
+        for (const [v, item] of itemsOf(f).entries()) {
+          const keys = new Set<string>();
+          for (const [, m] of item.content.matchAll(/\$([^$\n]*=[^$\n]*)\$/g)) {
+            // 수와 x 만으로 된 방정식만 본다(미지의 상수가 든 것은 뼈대이다).
+            if (!/x\^/.test(m) || !/^[x\d+\-^(){}=\s]+$/.test(m)) continue;
+            // x^3=±1, x^3±c=0 처럼 항이 둘뿐인 방정식은 차시의 출발점이다. 부호가 반대인 둘은 허근이 달라 묻는 값이 갈린다.
+            if (/^x\^3(=-?\d+|[+-]\d+=0)$/.test(m.replace(/\s/g, ""))) continue;
+            // ω 를 정하는 x^2±x+1=0 도 차시의 출발점이라 문항마다 같다.
+            if (/^x\^2[+-]x\+1=0$/.test(m.replace(/\s/g, ""))) continue;
+            keys.add(keyOf(sideOf(m.replace(/\s/g, ""))));
+          }
+          for (const k of keys) {
+            count += 1;
+            const owner = seen.get(k);
+            if (owner && !known.has(`${f.id} ${v + 1}`)) expect.fail(`${code} ${f.id} ${v + 1} · ${owner}`);
+            seen.set(k, `${f.id} ${v + 1}`);
+          }
+        }
+    }
+    expect(count).toBeGreaterThan(100);
   });
 });
 

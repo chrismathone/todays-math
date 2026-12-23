@@ -120,7 +120,7 @@ export const basics: readonly HighSpec[] = [
           v,
           [
             [t1 * t2, "허근까지 네 근을 모두 곱했다."],
-            [real.reduce((s, t) => s * t, 1), "두 근의 곱의 부호를 바꾸지 않았다."],
+            [real.reduce((s, t) => s * t, 1), "이차방정식의 두 근의 곱을 상수항의 부호를 바꾼 값으로 구했다."],
             ...imag.map((t): [number, string] => [-t, "허근을 가지는 쪽의 두 근의 곱을 골랐다."]),
             ...real.map((t): [number, string] => [-t, "한 이차방정식의 두 근의 곱만 구했다."]),
             [-p * real.length, "곱 대신 실근의 합을 구했다."],
@@ -249,7 +249,7 @@ export const basics: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "real-times-imaginary-part-by-square-difference",
+    key: "imaginary-part-of-root-by-square-difference",
     format: "단답형",
     difficulty: "기본",
     title: "제곱의 차 꼴로 주어진 사차방정식의 근의 허수부분",
@@ -377,11 +377,11 @@ export const basics: readonly HighSpec[] = [
       `사차방정식 $@=0$의 근을 중근까지 밝혀 모두 구하고, 그 과정을 서술하시오.`,
     ],
     args: [
-      [3, 1],
+      [5, 0],
       [0, -3],
-      [4, -1],
+      [4, 1],
       [2, -4],
-      [4, -2],
+      [5, -2],
     ] as [t1: number, t2: number][],
     make(t1: number, t2: number) {
       const a = -(t1 + t2);
@@ -406,7 +406,10 @@ export const basics: readonly HighSpec[] = [
           : z.kind === "imaginary" && t === 0
             ? `$x^2=-1$을 만족하는 수가 없다고 하여 허근을 빠뜨렸다.`
             : `근의 공식에서 분모의 $2$를 빠뜨렸다.`;
-      const answer = orList([...z1.list, ...z2.list]);
+      // 중근은 «(중근)»을 붙여 적는다.
+      const answer = [z1, z2]
+        .flatMap((z) => (z.kind === "double" ? [`$x=${z.list[0]}$(중근)`] : z.list.map((r) => `$x=${r}$`)))
+        .join(" 또는 ");
       const hasImag = [z1, z2].some((z) => z.kind === "imaginary");
       return {
         branch: [z1, z2].some((z) => z.kind === "double") ? "중근이 있음" : "허근이 있음",
@@ -453,7 +456,12 @@ export const basics: readonly HighSpec[] = [
       const rows = ts.map((t) =>
         distinct(roots.filter((z) => same(reduce(plus(z, inv(z)!)), t))),
       );
-      return res(rootsText(distinct(roots)), ts, rows[0], rows[1]);
+      // 두 번 나오는 근은 중근으로 적는다.
+      const twice = (z: Sum) => roots.filter((w) => same(w, z)).length === 2;
+      const answer = distinct(roots)
+        .map((z) => `${rootsText([z])}${twice(z) ? "(중근)" : ""}`)
+        .join(" 또는 ");
+      return res(answer, ts, rows[0], rows[1]);
     },
   }),
   spec({
@@ -724,7 +732,7 @@ export const basics: readonly HighSpec[] = [
     pre: [PRE.commonPart, PRE.disc, PRE.factor],
     prompt: `방정식 $@=@$에서 서로 다른 실근을 모두 더한 값을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [-2, 3, -1],
+      [-2, 8, -1],
       [-4, -4, -6],
       [4, 5, -3],
       [-6, 7, -10],
