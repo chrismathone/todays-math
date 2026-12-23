@@ -4,7 +4,11 @@ import { applied, basics } from "./s19a";
 import { deepLow } from "./s19b";
 import { deepMid } from "./s19c";
 import { deepHigh } from "./s19d";
+import { applied20, basics20 } from "./s20a";
+import { deep20 } from "./s20b";
+import { top20 } from "./s20c";
 
 export const systemLessons: readonly HighLessonSpecs[] = [
   { lesson: "HC10219", specs: [...basics, ...applied, ...deepLow, ...deepMid, ...deepHigh] },
+  { lesson: "HC10220", specs: [...basics20, ...applied20, ...deep20, ...top20] },
 ];
