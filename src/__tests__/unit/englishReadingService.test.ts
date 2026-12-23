@@ -18,6 +18,7 @@ import {
 import { ReadingError } from "@/lib/english/reading/store";
 
 import {
+  attemptAt,
   READING_PASSAGE,
   READING_SECRETS,
   readingPglite,
@@ -87,6 +88,7 @@ async function world(options: { tables?: boolean } = {}) {
             .filter((x) => [KIM, LEE, PARK].includes(x))
             .map((x) => ({ id: x, name: NAMES[x]! }))
         : [],
+    branches: async () => [null],
     classes: async () =>
       id === TEACHER
         ? [
@@ -133,9 +135,9 @@ const kim = { studentId: KIM };
 const lee = { studentId: LEE };
 const park = { studentId: PARK };
 
-/** 푸는 중인 차수의 판 번호 */
-async function revisionOf(taskId: string, session = kim) {
-  return (await w.service.studentView(session, taskId)).attempt!.revision;
+/** 푸는 중인 차수의 번호와 판 번호 */
+async function openedAt(taskId: string, session = kim) {
+  return attemptAt(await w.service.studentView(session, taskId));
 }
 
 /** 첫 걸음(어법)을 넘기고 둘째 걸음의 답과 함께 제출한다 */
@@ -148,7 +150,7 @@ async function solve(
   const ids = started.sets[0]!.bundles[0]!.questions.map((x) => x.id);
   if (ids.includes("s1q1")) {
     const moved = await w.service.save(session, taskId, {
-      revision: started.attempt!.revision,
+      ...attemptAt(started),
       answers: answers.q1 ? { s1q1: answers.q1 } : {},
       advance: true,
     });
@@ -163,7 +165,7 @@ async function solve(
     if (value) rest[q.id] = value;
   }
   return w.service.submit(session, taskId, {
-    revision: await revisionOf(taskId, session),
+    ...(await openedAt(taskId, session)),
     answers: rest,
   });
 }
@@ -288,6 +290,7 @@ describe("지문 과제 — 만들기", () => {
   it("마감이 없는 과제는 정답을 «마감 뒤»에 열 수 없다 — 영영 열리지 않기 때문이다", async () => {
     const rules = {
       ...ENGLISH_READING_DEFAULT_RULES,
+      retryWrongOnly: false,
       reviewBeforeRetry: false,
       release: "afterDue" as const,
     };
@@ -401,7 +404,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     expect(bundles).toHaveLength(1);
     expect(bundles[0]!.questions.map((x) => x.id)).toEqual(["s1q1"]);
     const moved = await w.service.save(kim, taskId, {
-      revision: started.attempt!.revision,
+      ...attemptAt(started),
       answers: { s1q1: "4" },
       advance: true,
     });
@@ -430,38 +433,38 @@ describe("지문 과제 — 학생이 받는 것", () => {
 
   it("지금 묶음의 답만 받고, 넘어가면 앞 묶음은 잠긴다", async () => {
     const started = await w.service.start(kim, taskId);
-    let revision = started.attempt!.revision;
+    let at = attemptAt(started);
     // 뒤 묶음의 문항에는 아직 답할 수 없다
     await rejects(
-      w.service.save(kim, taskId, { revision, answers: { s1q2: "2" } }),
+      w.service.save(kim, taskId, { ...at, answers: { s1q2: "2" } }),
       400,
       "VALIDATION_ERROR",
     );
     // 번호 문항에 번호가 아닌 답 · 보기 밖 번호
     await rejects(
-      w.service.save(kim, taskId, { revision, answers: { s1q1: "seems" } }),
+      w.service.save(kim, taskId, { ...at, answers: { s1q1: "seems" } }),
       400,
       "VALIDATION_ERROR",
     );
     await rejects(
-      w.service.save(kim, taskId, { revision, answers: { s1q1: "6" } }),
+      w.service.save(kim, taskId, { ...at, answers: { s1q1: "6" } }),
       400,
       "VALIDATION_ERROR",
     );
     const saved = await w.service.save(kim, taskId, {
-      revision,
+      ...at,
       answers: { s1q1: "3" },
     });
     expect(saved.sets[0]!.bundles[0]!.questions[0]!.answer).toBe("3");
     // 낡은 판 번호
     await rejects(
-      w.service.save(kim, taskId, { revision, answers: { s1q1: "4" } }),
+      w.service.save(kim, taskId, { ...at, answers: { s1q1: "4" } }),
       409,
       "CONFLICT",
     );
-    revision = saved.attempt!.revision;
+    at = attemptAt(saved);
     const moved = await w.service.save(kim, taskId, {
-      revision,
+      ...at,
       answers: { s1q1: "4" },
       advance: true,
     });
@@ -471,7 +474,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     ]);
     await rejects(
       w.service.save(kim, taskId, {
-        revision: moved.attempt!.revision,
+        ...attemptAt(moved),
         answers: { s1q1: "1" },
       }),
       400,
@@ -479,7 +482,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     );
     // 빈 답은 지운다
     const cleared = await w.service.save(kim, taskId, {
-      revision: moved.attempt!.revision,
+      ...attemptAt(moved),
       answers: { s1q2: "2", s1q3: "" },
     });
     const open = cleared.sets[0]!.bundles[1]!.questions;
@@ -491,7 +494,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     const started = await w.service.start(kim, taskId);
     await rejects(
       w.service.submit(kim, taskId, {
-        revision: started.attempt!.revision,
+        ...attemptAt(started),
         answers: { s1q1: "4" },
       }),
       409,
@@ -542,7 +545,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     // 제출한 차수에는 더 쓸 수 없다
     await rejects(
       w.service.save(kim, taskId, {
-        revision: result.attempt!.revision,
+        ...attemptAt(result),
         answers: { s1q2: "2" },
       }),
       409,
@@ -566,7 +569,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
       ),
     ).toEqual(["s1q2", "s1q4"]);
     const done = await w.service.submit(kim, taskId, {
-      revision: second.attempt!.revision,
+      ...attemptAt(second),
       answers: { s1q2: "2", s1q4: "They want to protect it." },
     });
     expect(done.attempt).toMatchObject({
@@ -626,7 +629,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     ]);
   });
 
-  it("교사가 여는 과제는 열기 전까지 맞고 틀림만 보인다", async () => {
+  it("교사가 여는 과제는 열기 전까지 정답 · 해설이 없다 — 열어도 제출한 학생에게만 간다", async () => {
     const manual = (
       await w.service.createTask(
         w.access(),
@@ -635,6 +638,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
           rules: {
             ...ENGLISH_READING_DEFAULT_RULES,
             release: "manual",
+            retryWrongOnly: false,
             reviewBeforeRetry: false,
           },
         }),
@@ -674,13 +678,13 @@ describe("지문 과제 — 학생이 받는 것", () => {
     const started = await w.service.start(kim, timed);
     expect(started.attempt!.endsAt).toBe("2026-12-23T01:10:00.000Z");
     const saved = await w.service.save(kim, timed, {
-      revision: started.attempt!.revision,
+      ...attemptAt(started),
       answers: { s1q1: "4" },
     });
     w.at("2026-12-23T01:11:00.000Z");
     await rejects(
       w.service.save(kim, timed, {
-        revision: saved.attempt!.revision,
+        ...attemptAt(saved),
         answers: { s1q1: "1" },
       }),
       409,
@@ -688,7 +692,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     );
     // 시간이 지난 뒤에 보낸 답은 받지 않고, 저장돼 있던 답으로 채점한다
     const result = await w.service.submit(kim, timed, {
-      revision: saved.attempt!.revision,
+      ...attemptAt(saved),
       answers: { s1q1: "1" },
     });
     expect(result.attempt).toMatchObject({ status: "submitted", correct: 1 });
@@ -705,7 +709,7 @@ describe("지문 과제 — 학생이 받는 것", () => {
     // 푸는 중이던 차수도 닫힌다 — 저장은 막히고 제출은 받는다
     await rejects(
       w.service.save(kim, taskId, {
-        revision: await revisionOf(taskId),
+        ...(await openedAt(taskId)),
         answers: { s1q1: "4" },
       }),
       409,
@@ -806,6 +810,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     // 모르는 문항 · 낡은 판 번호 · 다른 교사
     await rejects(
       w.service.judge(w.access(), taskId, KIM, {
+        attempt: before.attempt,
         revision: before.revision,
         verdicts: { s1q9: "correct" },
       }),
@@ -814,6 +819,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     );
     await rejects(
       w.service.judge(w.access(), taskId, KIM, {
+        attempt: before.attempt,
         revision: before.revision! + 5,
         verdicts: { s1q4: "correct" },
       }),
@@ -822,6 +828,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     );
     await rejects(
       w.service.judge(w.access(OTHER_TEACHER), taskId, KIM, {
+        attempt: before.attempt,
         revision: before.revision,
         verdicts: { s1q4: "correct" },
       }),
@@ -830,6 +837,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     );
     // 서술형을 맞음으로, 기계가 틀렸다고 한 영영풀이(빈 답)는 그대로
     const after = await w.service.judge(w.access(), taskId, KIM, {
+      attempt: before.attempt,
       revision: before.revision,
       verdicts: { s1q4: "correct" },
     });
@@ -853,7 +861,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     const second = await w.service.start(kim, taskId);
     // 2차에서 틀린 q2 에 새 답을 저장만 하고 제출하지 않았다
     await w.service.save(kim, taskId, {
-      revision: second.attempt!.revision,
+      ...attemptAt(second),
       answers: { s1q2: "2" },
       advance: false,
     });
@@ -877,7 +885,7 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
   it("처음 푸는 중인 학생의 기록에는 답이 없다 — 제출 전의 답은 교사에게 가지 않는다", async () => {
     const first = await w.service.start(kim, taskId);
     await w.service.save(kim, taskId, {
-      revision: first.attempt!.revision,
+      ...attemptAt(first),
       answers: { s1q1: "4" },
       advance: false,
     });
@@ -908,11 +916,12 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     ).toEqual(["s1q2"]);
     const record = await w.service.studentRecord(w.access(), taskId, KIM);
     await w.service.judge(w.access(), taskId, KIM, {
+      attempt: record.attempt,
       revision: record.revision,
       verdicts: { s1q4: "correct" },
     });
     const done = await w.service.submit(kim, taskId, {
-      revision: await revisionOf(taskId),
+      ...(await openedAt(taskId)),
       answers: { s1q2: "2" },
     });
     expect(done.attempt).toMatchObject({
@@ -953,7 +962,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
       throw new Error("다시 섞었다");
     });
     const moved = await w.service.save(kim, task.id, {
-      revision: first.attempt!.revision,
+      ...attemptAt(first),
       answers: { s1q1: "4" },
       advance: true,
     });
@@ -962,14 +971,14 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     expect(opened(await w.service.studentView(kim, task.id))).toEqual(order);
     expect(opened(await w.service.start(kim, task.id))).toEqual(order);
     const saved = await w.service.save(kim, task.id, {
-      revision: moved.attempt!.revision,
+      ...attemptAt(moved),
       answers: { s1q3: "discover", s1q2: "1" },
     });
     expect(opened(saved)).toEqual(order);
 
     // 제출하면 학생의 결과도 교사의 기록도 종이 차례다
     const done = await w.service.submit(kim, task.id, {
-      revision: saved.attempt!.revision,
+      ...attemptAt(saved),
       answers: {},
     });
     const paper = ["s1q1", "s1q2", "s1q3", "s1q4"];
@@ -1010,7 +1019,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     );
     const first = await w.service.start(kim, task.id);
     const moved = await w.service.save(kim, task.id, {
-      revision: first.attempt!.revision,
+      ...attemptAt(first),
       answers: {},
       advance: true,
     });

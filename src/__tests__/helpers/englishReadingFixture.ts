@@ -88,9 +88,17 @@ const question = (
   ...extra,
 });
 
+/** 그 화면이 보고 있는 차수와 판 — 저장 · 제출에 같이 보낸다 */
+export const attemptAt = (view: {
+  attempt: { ordinal: number; revision: number } | null;
+}) => ({
+  attempt: view.attempt!.ordinal,
+  revision: view.attempt!.revision,
+});
+
 /**
  * q1 어법(정답 4 — 변형 묶음, 첫 걸음) · q2 주제(정답 2) · q3 영영풀이(discovered / discover) · q4 서술형(판정 대기) — 뒤 셋은
- * 원 지문이 든 독해 묶음(둘째 걸음)이다.
+ * 원 지문이 든 독해 묶음(둘째 걸음)이다. 지문은 세트마다 다르다 — 같은 지문의 세트 둘은 한 과제에 담을 수 없다.
  */
 export const readingSourceSet = (
   n = 1,
@@ -99,7 +107,8 @@ export const readingSourceSet = (
   id: uuid(500 + n),
   revision: 1,
   title: `개구리 지문 ${n}`,
-  passage: READING_PASSAGE,
+  passage:
+    n === 1 ? READING_PASSAGE : `${READING_PASSAGE} This is story number ${n}.`,
   questions: questions ?? [
     question("어법", "4", {
       options: ["discovered", "seems", "is", "want", "its"],

@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * 과제 내기의 규칙 묶음 — 값은 계약의 응시 규칙(`EnglishReadingRules`) 그대로다. «해설을 본 뒤 재응시»와 «문항 순서
- * 섞기»는 고른 값을 그대로 두고 보내는 값만 끈다(`effectiveRules`) — 공개 시점이나 답만 넣기를 되돌리면 고른 것이 되살아난다.
+ * 과제 내기의 규칙 묶음 — 값은 계약의 응시 규칙(`EnglishReadingRules`) 그대로다. «틀린 문항만 다시» · «해설을 본 뒤 재응시»와
+ * «문항 순서 섞기»는 고른 값을 그대로 두고 보내는 값만 끈다(`effectiveRules`) — 공개 시점이나 답만 넣기를 되돌리면 고른 것이
+ * 되살아난다.
  */
 import type { EnglishReadingRules } from "@/contracts/englishReading.contract";
 
@@ -20,6 +21,7 @@ export const effectiveRules = (
   rules: EnglishReadingRules,
 ): EnglishReadingRules => ({
   ...rules,
+  retryWrongOnly: rules.retryWrongOnly && rules.release === "afterSubmit",
   reviewBeforeRetry: rules.reviewBeforeRetry && rules.release === "afterSubmit",
   shuffle: rules.shuffle && !rules.answerOnly,
 });
@@ -99,11 +101,18 @@ export function RulesFields({
       </Field>
       <Field label="다시 풀 때" span>
         <Switch
-          checked={rules.retryWrongOnly}
+          checked={rules.retryWrongOnly && afterSubmit}
+          disabled={!afterSubmit}
           onChange={(retryWrongOnly) => set({ retryWrongOnly })}
           title="틀린 문항만 다시"
           detail="끄면 모든 문항을 다시 냅니다"
         />
+        {afterSubmit ? null : (
+          <p className={s.pathRule} role="note">
+            정답을 나중에 여는 과제는 모든 문항을 다시 냅니다. 틀린 문항만 내면
+            정오가 먼저 드러납니다.
+          </p>
+        )}
         <Switch
           checked={rules.reviewBeforeRetry && afterSubmit}
           disabled={!afterSubmit}

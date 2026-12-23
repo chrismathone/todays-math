@@ -18,7 +18,12 @@ import {
 } from "@/lib/english/reading/service";
 import { READING_TEACHER_BASE } from "@/lib/readingTaskRoutes";
 
-import { readingPglite, readingSourceSet, uuid } from "./englishReadingFixture";
+import {
+  attemptAt,
+  readingPglite,
+  readingSourceSet,
+  uuid,
+} from "./englishReadingFixture";
 
 export const TEACHER = uuid(1);
 export const CLASS_A = uuid(10);
@@ -73,6 +78,7 @@ export async function readingTeacherWorld() {
     classStudentIds: async (id) =>
       CLASSES.find((cls) => cls.id === id)?.students ?? null,
     students: async (ids) => ids.filter((id) => readable.has(id)).map(person),
+    branches: async () => [null],
     classes: async () =>
       CLASSES.map((cls) => ({ ...cls, students: cls.students.map(person) })),
   };
@@ -177,12 +183,12 @@ export async function readingTeacherWorld() {
       );
     while (view.attempt!.step < view.attempt!.steps - 1)
       view = await service.save(session, taskId, {
-        revision: view.attempt!.revision,
+        ...attemptAt(view),
         answers: answersOf(),
         advance: true,
       });
     return service.submit(session, taskId, {
-      revision: view.attempt!.revision,
+      ...attemptAt(view),
       answers: answersOf(),
     });
   }

@@ -11,6 +11,12 @@ import type {
 
 export type ReadingAnswers = Record<string, string>;
 
+/** 어느 차수의 어느 판을 보고 보내는가 — 뷰의 `attempt.ordinal` · `attempt.revision`. 둘 중 하나라도 어긋나면 409 */
+export interface ReadingAttemptAt {
+  attempt: number;
+  revision: number;
+}
+
 export interface ReadingSource {
   tasks(): Promise<EnglishReadingStudentTask[]>;
   view(taskId: string): Promise<EnglishReadingStudentView>;
@@ -18,11 +24,11 @@ export interface ReadingSource {
   /** 지금 묶음의 답을 저장한다. `advance` 면 다음 묶음으로 — 넘어간 묶음은 다시 고칠 수 없다 */
   save(
     taskId: string,
-    input: { revision: number; answers: ReadingAnswers; advance: boolean },
+    input: ReadingAttemptAt & { answers: ReadingAnswers; advance: boolean },
   ): Promise<EnglishReadingStudentView>;
   submit(
     taskId: string,
-    input: { revision: number; answers: ReadingAnswers },
+    input: ReadingAttemptAt & { answers: ReadingAnswers },
   ): Promise<EnglishReadingStudentView>;
   /** 해설을 본 것으로 적는다 — «해설을 본 뒤 재응시» 규칙이 이것을 본다 */
   review(taskId: string): Promise<EnglishReadingStudentView>;
@@ -42,6 +48,11 @@ export class ReadingSourceError extends Error {
 export function readingErrorLine(reason: unknown): string {
   if (reason instanceof ReadingSourceError) return reason.message;
   return "요청을 확인하지 못했습니다. 다시 시도해 주세요.";
+}
+
+/** 받는 기간(마감 뒤 늦게 받는 날까지)이 지났다 — 답은 더 받지 않고, 푸는 중이던 차수의 제출만 받는다 */
+export function readingClosed(reason: unknown): boolean {
+  return reason instanceof ReadingSourceError && reason.code === "CLOSED";
 }
 
 /** 다른 기기 · 다른 창에서 먼저 바뀐 경우 — 화면을 다시 읽어 맞춘다 */

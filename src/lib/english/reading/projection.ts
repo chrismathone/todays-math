@@ -3,6 +3,8 @@
  *
  * 정답이 새는 길을 여기서 막는다.
  *  - 문항의 정답 · 인정 답 · 근거 · 채점 방식 · 원본 세트 번호는 어느 때에도 싣지 않는다. 정답과 해설은 정답을 연 뒤의 `review` 뿐이다.
+ *  - 문항별 정오(`result`)도 정답을 연 뒤에만 싣는다 — 보기 문항의 «맞음»은 곧 정답이고, 다시 풀 수 있는 과제에서는 «틀림»도 답을 좁혀
+ *    준다. 열기 전에는 점수 · 맞은 수 · 잠정 여부 · 차수 기록만 간다.
  *  - 푸는 중에는 **지금 걸음까지만** 싣는다. 뒤 묶음의 지문(특히 원 지문)이 앞 묶음의 답을 보여 주기 때문이다.
  *  - 답만 넣는 과제는 발문 · 보기 글 · 지문을 싣지 않는다(종이로 푼다).
  */
@@ -141,9 +143,10 @@ export function projectReadingStudentView(input: {
   );
 
   const sets: EnglishReadingStudentView["sets"] = [];
+  const submitted = Boolean(current?.grade);
+  const released = submitted && input.released;
   let stepCount = 1;
   if (current) {
-    const submitted = current.grade !== null;
     const steps = readingSteps(snapshot, current.state.questionIds, {
       single: rules.answerOnly,
       // 푸는 동안만 섞은 차례다 — 결과와 해설은 종이 차례로 돌아온다
@@ -171,14 +174,15 @@ export function projectReadingStudentView(input: {
             prompt: rules.answerOnly ? null : promptParts(question),
             options: rules.answerOnly ? null : optionTexts(question),
             answer: current.state.answers[id] ?? null,
-            result: current.grade?.verdicts[id]?.verdict ?? null,
-            review:
-              submitted && input.released
-                ? {
-                    answer: reviewAnswer(question),
-                    explanation: question.explanation,
-                  }
-                : null,
+            result: released
+              ? (current.grade?.verdicts[id]?.verdict ?? null)
+              : null,
+            review: released
+              ? {
+                  answer: reviewAnswer(question),
+                  explanation: question.explanation,
+                }
+              : null,
           };
         },
       );
@@ -222,6 +226,7 @@ export function projectReadingStudentView(input: {
             0,
           ),
           provisional: current.grade?.provisional ?? false,
+          released,
           revision: current.revision ?? 1,
           endsAt: current.grade ? null : (current.endsAt ?? null),
         }

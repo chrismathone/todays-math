@@ -16,8 +16,10 @@ import {
   ReadingSourceError,
   type ReadingSource,
 } from "@/components/learn/english-reading/source";
+import { readingDevTasks } from "@/app/dev/english-reading/fixture";
 import {
   ENGLISH_READING_DEFAULT_RULES,
+  englishReadingRulesSchema,
   type EnglishReadingRules,
 } from "@/contracts/englishReading.contract";
 import { freezeReadingSnapshot } from "@/lib/english/reading/freeze";
@@ -147,17 +149,64 @@ describe("지문 과제 — 학생 풀이 화면", () => {
     expect(screen.getByText(/2차/)).toBeInTheDocument();
   });
 
-  it("정답을 열지 않은 과제는 맞고 틀림만 보인다", async () => {
-    open(source({ release: "manual", reviewBeforeRetry: false }));
+  it.each(["manual", "afterDue"] as const)(
+    "정답을 열지 않은 과제(%s)는 점수와 맞은 수만 보이고, 문항별 정오 자리에 한 줄을 둔다",
+    async (release) => {
+      open(
+        source({ release, retryWrongOnly: false, reviewBeforeRetry: false }),
+      );
+      await passFirstBundle("④");
+      click("제출");
+      click("그대로 제출");
+      await screen.findByText("25");
+      expect(screen.getByText("맞은 문항 1 / 4")).toBeVisible();
+      expect(
+        screen.getByText("문항별 정오와 정답은 아직 볼 수 없습니다."),
+      ).toBeVisible();
+      // 빈 목록 · 빈 제목이 남지 않는다
+      expect(screen.queryByRole("list")).toBeNull();
+      expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+      expect(screen.queryByRole("button", { name: "해설 보기" })).toBeNull();
+      expect(document.body.textContent).not.toContain("해설-");
+      expect(screen.getByRole("button", { name: "다시 풀기" })).toBeEnabled();
+    },
+  );
+
+  it("정답을 연 과제에는 그 한 줄이 없고 문항별 결과가 선다", async () => {
+    open(source());
     await passFirstBundle("④");
     click("제출");
     click("그대로 제출");
-    await screen.findByText("25");
     expect(
-      screen.getByText("정답과 해설은 아직 열리지 않았습니다."),
+      await screen.findByRole("list", { name: "문항별 결과" }),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "해설 보기" })).toBeNull();
-    expect(document.body.textContent).not.toContain("해설-");
+    expect(screen.queryByText(/아직 볼 수 없습니다/)).toBeNull();
+  });
+
+  it("시연 과제는 모두 응시 규칙을 지키고, 정답을 아직 열지 않은 제출을 볼 수 있다", async () => {
+    const tasks = readingDevTasks("2026-12-23");
+    for (const task of tasks)
+      expect(englishReadingRulesSchema.safeParse(task.rules).success).toBe(
+        true,
+      );
+    const manual = tasks.find((task) => task.rules.release === "manual")!;
+    const from = createLocalReadingSource({
+      tasks,
+      now: () => new Date("2026-12-23T03:00:00.000Z"),
+    });
+    let view = await from.start(manual.id);
+    const at = () => ({
+      attempt: view.attempt!.ordinal,
+      revision: view.attempt!.revision,
+      answers: {},
+    });
+    while (view.attempt!.step < view.attempt!.steps - 1)
+      view = await from.save(manual.id, { ...at(), advance: true });
+    await from.submit(manual.id, at());
+    render(<ReadingTaskApp taskId={manual.id} source={from} listHref="/l" />);
+    expect(
+      await screen.findByText("문항별 정오와 정답은 아직 볼 수 없습니다."),
+    ).toBeVisible();
   });
 
   it("저장이 실패하면 알리고, 화면의 답은 그대로 둔다", async () => {
@@ -195,6 +244,78 @@ describe("지문 과제 — 학생 풀이 화면", () => {
       expect((await from.view(TASK)).attempt!.status).toBe("submitted"),
     );
     expect(await screen.findByText(/맞은 문항/)).toBeInTheDocument();
+  });
+
+  it("중간 묶음에서 시간이 끝났는데 자동 제출이 실패하면, 까닭과 함께 «제출»로 다시 낼 수 있다", async () => {
+    let clock = new Date("2026-12-23T01:00:00.000Z");
+    const real = source({ timeLimitMinutes: 10 }, () => clock);
+    let broken = true;
+    const from: ReadingSource = {
+      ...real,
+      submit: vi.fn(async (...args: Parameters<ReadingSource["submit"]>) => {
+        if (broken)
+          throw new ReadingSourceError("연결이 끊겼습니다.", 0, "NETWORK");
+        return real.submit(...args);
+      }),
+    };
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: clock });
+    open(from);
+    fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+    await screen.findByRole("group", { name: /1번/ });
+    expect(screen.getByRole("button", { name: "다음 묶음" })).toBeVisible();
+    clock = new Date("2026-12-23T01:10:40.000Z");
+    await vi.advanceTimersByTimeAsync(10 * 60_000 + 40_000);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "연결이 끊겼습니다.",
+    );
+    // 자동 제출은 한 번뿐이다 — 그 뒤는 단추로 낸다. 첫 묶음이어도 다음 묶음으로 가지 않는다
+    expect(from.submit).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("묶음 1 / 2")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다음 묶음" })).toBeNull();
+    broken = false;
+    click("제출");
+    click("그대로 제출");
+    expect(await screen.findByText(/맞은 문항/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("받는 기간이 지난 미완료 차수 — 넘기기가 거절되면 중간 묶음에서도 «제출»로 마친다", async () => {
+    let clock = new Date("2026-12-23T01:00:00.000Z");
+    const from = source({}, () => clock);
+    await from.start(TASK);
+    clock = new Date("2027-01-10T01:00:00.000Z");
+    open(from);
+    await screen.findByRole("group", { name: /1번/ });
+    click("다음 묶음");
+    click("넘어가기");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "받는 기간이 지났습니다.",
+    );
+    expect(screen.getByText("묶음 1 / 2")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다음 묶음" })).toBeNull();
+    click("제출");
+    expect(
+      screen.getByText("저장된 답으로 제출합니다. 제출하면 고칠 수 없습니다."),
+    ).toBeVisible();
+    click("제출하기");
+    expect(await screen.findByText(/맞은 문항/)).toBeInTheDocument();
+  });
+
+  it("받는 기간이 지난 뒤 답을 고치면 저장이 거절된 까닭을 알리고 «제출»만 남긴다", async () => {
+    let clock = new Date("2026-12-23T01:00:00.000Z");
+    const from = source({}, () => clock);
+    await from.start(TASK);
+    clock = new Date("2027-01-10T01:00:00.000Z");
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    open(from);
+    const first = await screen.findByRole("group", { name: /1번/ });
+    fireEvent.click(within(first).getByRole("radio", { name: /④/ }));
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "받는 기간이 지났습니다.",
+    );
+    expect(screen.getByRole("button", { name: "제출" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "다음 묶음" })).toBeNull();
   });
 
   it("없는 과제는 까닭을 한 줄로 알린다", async () => {

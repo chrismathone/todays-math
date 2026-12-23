@@ -322,7 +322,14 @@ export interface StudentTaskRow extends TaskRow {
 }
 
 /**
- * 이 학생이 받은 과제 하나 — 취소 · 대상에서 뺌 · 시작 날 전이면 없는 것. `lock` 은 대상 줄을 잠근다(같은 학생의 두 요청을 줄 세운다).
+ * 이 학생이 받은 과제 하나 — 취소 · 대상에서 뺌 · 시작 날 전이면 없는 것.
+ *
+ * `lock`(학생의 쓰기)은 줄 둘을 차례로 잠근다.
+ *  1. 과제 줄을 `FOR SHARE` 로 — 취소 · 판정 · 정답 열기(과제 줄을 `FOR UPDATE` 로 잡는다)가 끝나기를 기다린다. 학생끼리는 서로 막지 않는다.
+ *     🔴 **따로 된 문장**이어야 한다. 기다린 뒤의 다음 문장이 새 값을 읽으므로, 아래에서 취소 여부를 다시 보게 된다. 대상 줄만 잠그면
+ *     취소가 끼어들어 취소한 과제에 제출이 적힌다.
+ *  2. 대상 줄을 `FOR UPDATE` 로 — 같은 학생의 두 요청을 줄 세운다.
+ * 교사의 쓰기도 과제 → 대상 차례로 잠그므로 서로 물고 기다리지 않는다.
  */
 export async function findStudentTask(
   tx: ReadingSql,
@@ -331,6 +338,11 @@ export async function findStudentTask(
   today: string,
   options: { lock?: boolean } = {},
 ): Promise<StudentTaskRow | null> {
+  if (options.lock)
+    await tx.query(
+      `SELECT t.id::text AS id FROM english_reading_task t WHERE t.id = $1::uuid FOR SHARE`,
+      [taskId],
+    );
   const rows = await tx.query<StudentTaskRow>(
     `SELECT ${TASK_COLUMNS}, g.extra_attempts
      FROM english_reading_target g JOIN english_reading_task t ON t.id = g.task_id

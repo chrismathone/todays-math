@@ -406,12 +406,14 @@ describe("지문 과제 — 응시 규칙", () => {
       englishReadingRulesSchema.safeParse({
         ...ENGLISH_READING_DEFAULT_RULES,
         release: "afterDue",
+        retryWrongOnly: false,
       }).success,
     ).toBe(false);
     expect(
       englishReadingRulesSchema.safeParse({
         ...ENGLISH_READING_DEFAULT_RULES,
         release: "afterDue",
+        retryWrongOnly: false,
         reviewBeforeRetry: false,
       }).success,
     ).toBe(true);
@@ -640,7 +642,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     const { state, grade } = readingFlowSubmit(
       task,
       [attempt],
-      { revision: 1, answers: {} },
+      { attempt: 1, revision: 1, answers: {} },
       NOW,
     );
     // 풀던 차례는 차수에 남아 있고, 그리는 차례만 종이로 돌아온다
@@ -659,7 +661,7 @@ describe("지문 과제 — 문항 순서 섞기", () => {
     const { state, grade } = readingFlowSubmit(
       task,
       [first],
-      { revision: 1, answers: {} },
+      { attempt: 1, revision: 1, answers: {} },
       NOW,
     );
     const before = [{ ...first, state, grade }];
@@ -760,7 +762,7 @@ describe("지문 과제 — 학생에게 가는 것", () => {
     ).toBe(true);
   });
 
-  it("제출 뒤 정답을 열지 않았으면 맞고 틀림만 보인다", () => {
+  it("제출 뒤 정답을 열지 않았으면 점수와 맞은 수만 보인다 — 문항별 정오는 없다", () => {
     const state = stateOf(snapshot, machineRight(snapshot));
     const grade = gradeReadingAttempt(snapshot, state);
     const view = projectReadingStudentView({
@@ -777,13 +779,13 @@ describe("지문 과제 — 학생에게 가는 것", () => {
       correct: 4,
       total: 7,
       provisional: false,
+      released: false,
     });
     const questions = view.sets.flatMap((set) =>
       set.bundles.flatMap((bundle) => bundle.questions),
     );
     expect(questions).toHaveLength(7);
-    expect(questions.find((x) => x.label === "주제")!.result).toBe("correct");
-    expect(questions.find((x) => x.label === "해석")!.result).toBe("wrong");
+    expect(questions.every((x) => x.result === null)).toBe(true);
     expect(questions.every((x) => x.review === null)).toBe(true);
     expect(view.next).toEqual({ allowed: false, reason: "review" });
   });
@@ -800,6 +802,9 @@ describe("지문 과제 — 학생에게 가는 것", () => {
     const questions = view.sets.flatMap((set) =>
       set.bundles.flatMap((bundle) => bundle.questions),
     );
+    expect(view.attempt!.released).toBe(true);
+    expect(questions.find((x) => x.label === "주제")!.result).toBe("correct");
+    expect(questions.find((x) => x.label === "해석")!.result).toBe("wrong");
     expect(questions.find((x) => x.label === "주제")!.review).toEqual({
       answer: "2",
       explanation: "해설-주제-비밀",

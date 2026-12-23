@@ -92,6 +92,7 @@ describe("낸 과제 목록", () => {
       rules: {
         ...ENGLISH_READING_DEFAULT_RULES,
         release: "manual",
+        retryWrongOnly: false,
         reviewBeforeRetry: false,
       },
     });
@@ -255,27 +256,62 @@ describe("과제 내기", () => {
     });
   });
 
-  it("«제출 직후»가 아니면 해설 본 뒤 재응시를 고를 수 없고 까닭을 적는다", async () => {
-    await openForm();
-    await pickSets("개구리 지문 1");
-    pickClass("중2 B");
-    const review = screen.getByRole("switch", { name: /해설을 본 뒤 재응시/ });
-    expect(review).toBeChecked();
-    const release = screen.getByRole("group", { name: "정답 공개" });
-    fireEvent.click(
-      within(release).getByRole("button", { name: "선생님이 열 때" }),
-    );
-    expect(review).toBeDisabled();
-    expect(review).not.toBeChecked();
-    expect(
-      screen.getByText(/정답을 «제출 직후»에 열 때만 쓸 수 있습니다/),
-    ).toBeVisible();
-    click("과제 내기");
-    await screen.findByText(/^과제를 냈습니다\./);
-    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
-      rules: { release: "manual", reviewBeforeRetry: false },
-    });
-  });
+  it.each([
+    ["마감 뒤", "afterDue"],
+    ["선생님이 열 때", "manual"],
+  ])(
+    "정답 공개가 «%s»면 틀린 문항만 다시 · 해설 본 뒤 재응시를 고를 수 없고 까닭을 적는다 — 되돌리면 되살아난다",
+    async (label, release) => {
+      await openForm();
+      await pickSets("개구리 지문 1");
+      pickClass("중2 B");
+      const side = screen.getByRole("region", { name: "이렇게 나갑니다" });
+      const wrongOnly = screen.getByRole("switch", {
+        name: /틀린 문항만 다시/,
+      });
+      const review = screen.getByRole("switch", {
+        name: /해설을 본 뒤 재응시/,
+      });
+      const choose = (name: string) =>
+        fireEvent.click(
+          within(screen.getByRole("group", { name: "정답 공개" })).getByRole(
+            "button",
+            { name },
+          ),
+        );
+      const reasons = [
+        "정답을 나중에 여는 과제는 모든 문항을 다시 냅니다. 틀린 문항만 내면 정오가 먼저 드러납니다.",
+        "해설을 본 뒤 재응시는 정답을 «제출 직후»에 열 때만 쓸 수 있습니다.",
+      ];
+      expect(side).toHaveTextContent("틀린 문항만 다시");
+      for (const reason of reasons)
+        expect(screen.queryByText(reason)).toBeNull();
+
+      choose(label);
+      for (const item of [wrongOnly, review]) {
+        expect(item).toBeDisabled();
+        expect(item).not.toBeChecked();
+      }
+      for (const reason of reasons)
+        expect(screen.getByText(reason)).toBeVisible();
+      expect(side).toHaveTextContent("모든 문항을 다시");
+      expect(side).not.toHaveTextContent("틀린 문항만 다시");
+
+      choose("제출 직후");
+      for (const item of [wrongOnly, review]) {
+        expect(item).toBeEnabled();
+        expect(item).toBeChecked();
+      }
+      expect(side).toHaveTextContent("틀린 문항만 다시");
+
+      choose(label);
+      click("과제 내기");
+      await screen.findByText(/^과제를 냈습니다\./);
+      expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+        rules: { release, retryWrongOnly: false, reviewBeforeRetry: false },
+      });
+    },
+  );
 
   it("문항 순서 섞기를 켜 낸다 — 요약과 과제 한 벌에 적힌다", async () => {
     await openForm();
@@ -423,9 +459,70 @@ describe("과제 내기", () => {
 });
 
 describe("과제 한 벌", () => {
-  it("기간 · 규칙 요약 · 학생마다 차수의 점수와 상태", async () => {
-    const task = await w.give({ studentIds: [PARK] });
+  /** 그 학생 줄의 칸들 — 학생 · 1차 · 최고 · 최근 · 응시 · 상태 */
+  const cellsOf = (name: string) =>
+    within(rowOf(name))
+      .getAllByRole("cell")
+      .slice(0, 6)
+      .map((cell) => cell.textContent);
+
+  it("반으로 묶어 1차 · 최고 · 최근 점수와 응시 횟수 · 상태를 보이고, 위에 요약 한 줄", async () => {
+    const task = await w.give({
+      studentIds: [PARK],
+      rules: { ...ENGLISH_READING_DEFAULT_RULES, reviewBeforeRetry: false },
+    });
     await w.solve(task.id, KIM, { 1: "1", 2: "2", 4: "They protect it." });
+    await w.solve(task.id, KIM, { 1: "4", 3: "find" });
+    await w.solve(task.id, LEE, { 1: "4" });
+    await w.service.start({ studentId: LEE }, task.id);
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+
+    const table = await screen.findByRole("table", { name: "반별 결과" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((head) => head.textContent),
+    ).toEqual([
+      "학생",
+      "1차 점수",
+      "최고 점수",
+      "최근 점수",
+      "응시 횟수",
+      "상태",
+      "답 보기",
+    ]);
+    expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((head) => head.textContent),
+    ).toEqual(["중2 A 2명", "개별 배정 1명"]);
+    expect(cellsOf("김하나")).toEqual([
+      "김하나",
+      "25점 잠정",
+      "50점 잠정",
+      "50점 잠정",
+      "2번",
+      "판정 대기 1",
+    ]);
+    expect(cellsOf("이둘")).toEqual([
+      "이둘",
+      "25점",
+      "25점",
+      "25점",
+      "2번",
+      "다시 푸는 중",
+    ]);
+    expect(cellsOf("박셋")).toEqual(["박셋", "—", "—", "—", "0번", "미제출"]);
+    expect(
+      screen.getByText("제출 2 / 3명 · 평균 38점(잠정 포함) · 판정 대기 1"),
+    ).toBeVisible();
+    // 줄은 누르는 것이 아니다 — 누르는 것은 «답 보기»뿐이다(D-30)
+    expect(within(table).getAllByRole("button")).toHaveLength(3);
+  });
+
+  it("기간 · 규칙 요약과, 처음 푸는 학생 · 뺀 학생", async () => {
+    const task = await w.give({ studentIds: [PARK] });
     await w.service.start({ studentId: LEE }, task.id);
     await w.service.revokeTarget(w.access, task.id, PARK);
     w.readable.delete(PARK);
@@ -445,14 +542,12 @@ describe("과제 한 벌", () => {
       "정답은 제출 직후",
     ])
       expect(info).toHaveTextContent(text);
-    const kim = rowOf("김하나");
-    expect(kim).toHaveTextContent("중2 A");
-    expect(kim).toHaveTextContent("제출");
-    expect(kim).toHaveTextContent("1차 25점 · 1 / 4 · 판정 대기 1");
-    expect(rowOf("이둘")).toHaveTextContent("푸는 중");
-    const park = rowOf("이름을 읽을 수 없음");
-    expect(park).toHaveTextContent("뺌");
-    expect(park).toHaveTextContent("안 함");
+    expect(cellsOf("이둘").at(-1)).toBe("푸는 중");
+    expect(cellsOf("이름을 읽을 수 없음").at(-1)).toBe("대상에서 뺌");
+    // 뺀 학생은 받는 학생으로 세지 않는다
+    expect(
+      screen.getByText("제출 0 / 2명 · 평균 — · 판정 대기 0"),
+    ).toBeVisible();
     // 제출 직후에 여는 과제에는 «정답 열기»가 없다
     expect(
       screen.queryByRole("button", { name: /정답 · 해설 열기/ }),
@@ -464,6 +559,7 @@ describe("과제 한 벌", () => {
       rules: {
         ...ENGLISH_READING_DEFAULT_RULES,
         release: "manual",
+        retryWrongOnly: false,
         reviewBeforeRetry: false,
       },
     });

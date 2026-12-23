@@ -35,7 +35,7 @@ export const englishReadingStudentQuestionSchema = z.strictObject({
   options: z.array(z.string()).max(5).nullable(),
   /** 내가 넣은 답 */
   answer: z.string().nullable(),
-  /** 제출 뒤의 판정 — 푸는 중에는 null */
+  /** 판정 — 정답을 연 뒤에만(`attempt.released`). 푸는 중이거나 제출했어도 아직 열지 않았으면 null */
   result: z.enum(["correct", "wrong", "pending"]).nullable(),
   /** 정답과 해설 — 정답을 연 뒤에만 */
   review: z
@@ -101,6 +101,8 @@ export const englishReadingStudentViewSchema = z.strictObject({
       total: z.number().int().min(1),
       /** 판정 대기가 남아 점수가 오를 수 있다 */
       provisional: z.boolean(),
+      /** 이 차수의 정답을 열었다 — 제출했는데 거짓이면 문항별 정오(`result`)와 해설(`review`)이 아직 가려져 있다 */
+      released: z.boolean(),
       /** 저장 판 번호 — 답을 저장 · 제출할 때 같이 보낸다(다른 탭이 먼저 바꿨으면 409) */
       revision: z.number().int().min(1),
       /** 제한 시간이 끝나는 때 — 제한이 없거나 제출했으면 null */
@@ -160,8 +162,13 @@ const answersSchema = z
     message: "한 번에 보낼 수 있는 답의 수를 넘었습니다.",
   });
 
-/** 지금 묶음의 답을 저장한다 — `advance` 면 다음 묶음으로 넘어가고 지금 묶음은 잠긴다 */
+/**
+ * 지금 묶음의 답을 저장한다 — `advance` 면 다음 묶음으로 넘어가고 지금 묶음은 잠긴다.
+ * `attempt` 는 풀던 차수의 번호(뷰의 `attempt.ordinal`)다. 판 번호는 차수마다 따로 오르므로 둘 다 맞아야 받는다 —
+ * 늦게 도착한 앞 차수의 저장이 다음 차수에 적히지 않게.
+ */
 export const englishReadingStudentSaveSchema = z.strictObject({
+  attempt: z.number().int().min(1),
   revision: z.number().int().min(1),
   answers: answersSchema,
   advance: z.boolean().default(false),
@@ -170,8 +177,9 @@ export type EnglishReadingStudentSave = z.infer<
   typeof englishReadingStudentSaveSchema
 >;
 
-/** 마지막 묶음의 답과 함께 제출한다 */
+/** 마지막 묶음의 답과 함께 제출한다 — `attempt` · `revision` 은 저장과 같다 */
 export const englishReadingStudentSubmitSchema = z.strictObject({
+  attempt: z.number().int().min(1),
   revision: z.number().int().min(1),
   answers: answersSchema,
 });

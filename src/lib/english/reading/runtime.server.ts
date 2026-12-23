@@ -133,6 +133,19 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
         orderBy: { id: "asc" },
       });
     },
+    // 권한은 위 둘(`classStudentIds` · `students`)이 이미 봤다 — 여기는 그 반 · 학생이 속한 지점만 읽는다
+    async branches({ classIds, studentIds }) {
+      const read = (ids: readonly string[]) => ({
+        where: { id: { in: [...ids] } },
+        select: { branchId: true } as const,
+        distinct: ["branchId" as const],
+      });
+      const [classes, students] = await Promise.all([
+        db.class.findMany(read(classIds)),
+        db.student.findMany(read(studentIds)),
+      ]);
+      return [...new Set([...classes, ...students].map((row) => row.branchId))];
+    },
     // 과제를 걸 수 있는 반(`test:write` — `classStudentIds` 와 같은 권한)과 지금 학생. 종강 반 · 에이와에서 빠진 학생은 뺀다
     // (듣기 과제의 반 목록과 같은 거름 — `listening/runtime/assignments.ts` 의 `listClasses`).
     async classes() {

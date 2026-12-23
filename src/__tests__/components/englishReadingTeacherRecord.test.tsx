@@ -115,7 +115,13 @@ describe("한 학생의 답과 판정", () => {
     expect(line(1)).toHaveTextContent("정답기계");
     expect(button("판정 저장")).toBeDisabled();
     click("개구리 과제");
-    expect(await screen.findByText(/1차 100점 · 4 \/ 4/)).toBeVisible();
+    const kim = (await screen.findByText("김하나")).closest("tr")!;
+    expect(
+      within(kim)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent)
+        .slice(1, 6),
+    ).toEqual(["100점", "100점", "100점", "1번", "목표 도달"]);
   });
 
   it("학생이 해설만 열어 봐도 409 다 — 답과 판정이 그대로면 고른 것이 남아 바로 다시 저장한다", async () => {
@@ -143,6 +149,7 @@ describe("한 학생의 답과 판정", () => {
     // 다른 화면에서 먼저 판정했다
     const record = await w.service.studentRecord(w.access, task.id, KIM);
     await w.service.judge(w.access, task.id, KIM, {
+      attempt: record.attempt,
       revision: record.revision,
       verdicts: { s1q4: "wrong" },
     });
@@ -168,6 +175,7 @@ describe("한 학생의 답과 판정", () => {
     const session = { studentId: KIM };
     const view = await w.service.start(session, task.id);
     await w.service.save(session, task.id, {
+      attempt: view.attempt!.ordinal,
       revision: view.attempt!.revision,
       answers: { s1q1: "4" },
       advance: false,

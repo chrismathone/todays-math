@@ -30,6 +30,23 @@ it("낸 과제 셋 → 한 벌 → 푸는 중인 학생의 답 → 판정을 저
 
   click("3주차 지문 — 개구리 · 도서관 열기");
   expect(await screen.findByText("이름을 읽을 수 없음")).toBeVisible();
+  // 반별 결과의 갈래가 한 화면에 다 선다 — 눈으로 볼 장면
+  const results = screen.getByRole("table", { name: "반별 결과" });
+  expect(
+    within(results)
+      .getAllByRole("rowheader")
+      .map((head) => head.textContent),
+  ).toEqual(["중2 화목반 4명", "중3 월수반 2명", "개별 배정 1명"]);
+  for (const state of [
+    "미제출",
+    "푸는 중",
+    "다시 푸는 중",
+    "목표 도달",
+    "목표 미달",
+    "대상에서 뺌",
+  ])
+    expect(within(results).getByText(state)).toBeVisible();
+  expect(within(results).getAllByText(/^판정 대기/)).toHaveLength(2);
   click("박나래 답 보기");
   await screen.findByRole("button", { name: "판정 저장" });
   const waiting = screen

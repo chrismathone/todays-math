@@ -190,7 +190,11 @@ export function readingDevTasks(today: string): LocalReadingTask[] {
       startDate: today,
       dueDate: due(5),
       snapshot: freeze([SETS[1]!]),
-      rules: rules({ release: "manual", reviewBeforeRetry: false }),
+      rules: rules({
+        release: "manual",
+        retryWrongOnly: false,
+        reviewBeforeRetry: false,
+      }),
     },
     {
       id: "7a000000-0000-4000-8000-000000000004",

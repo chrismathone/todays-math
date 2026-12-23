@@ -31,6 +31,7 @@ import {
 import { studentGateFor } from "@/lib/studentRouteAccess";
 
 import {
+  attemptAt,
   READING_SECRETS,
   readingPglite,
   readingSourceSet,
@@ -40,6 +41,8 @@ import {
 const TEACHER = uuid(1);
 const CLASS = uuid(10);
 const KIM = uuid(21);
+/** 대상 차례에서 김보다 앞에 서는 학생 — 아무것도 풀지 않는다 */
+const AHN = uuid(20);
 const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
 const fill = (route: string) => route.replaceAll("{id}", ID);
 
@@ -47,7 +50,7 @@ async function world(enabled = true) {
   const { db } = await readingPglite({
     users: [TEACHER],
     classes: [CLASS],
-    students: [KIM],
+    students: [KIM, AHN],
   });
   let seq = 1000;
   /** «가져가라» 신호를 부른 학생 */
@@ -66,7 +69,8 @@ async function world(enabled = true) {
       sets: async (ids) =>
         ids.includes(readingSourceSet(1).id) ? [readingSourceSet(1)] : [],
       classStudentIds: async (classId) => (classId === CLASS ? [KIM] : null),
-      students: async () => [],
+      students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
+      branches: async () => [null],
       classes: async () => [
         { id: CLASS, name: "중2 A", students: [{ id: KIM, name: "김하나" }] },
       ],
@@ -278,7 +282,9 @@ describe("지문 과제 API — 라우터", () => {
     });
     expect((await w.call("student", "GET", "classes")).status).toBe(404);
 
-    type View = { data: { attempt: { revision: number; step: number } } };
+    type View = {
+      data: { attempt: { ordinal: number; revision: number; step: number } };
+    };
     /** 200 인지 보고 본문을 한 번 읽는다 */
     const read = async (response: Response) => {
       expect(response.status).toBe(200);
@@ -290,7 +296,7 @@ describe("지문 과제 API — 라우터", () => {
     );
     const saved = await read(
       await w.call("student", "POST", `tasks/${task.id}/answers`, {
-        revision: started.data.attempt.revision,
+        ...attemptAt(started.data),
         answers: { s1q1: "4" },
         advance: true,
       }),
@@ -303,6 +309,7 @@ describe("지문 과제 API — 라우터", () => {
     }
     // 판 번호가 어긋난 제출은 거절된다 — 에이와에 «가져가라» 신호도 없다(내기 · 시작 · 답 저장에도 없다)
     const stale = await w.call("student", "POST", `tasks/${task.id}/submit`, {
+      ...attemptAt(saved.data),
       revision: saved.data.attempt.revision + 5,
       answers: {},
     });
@@ -310,7 +317,7 @@ describe("지문 과제 API — 라우터", () => {
     expect(w.graded).toEqual([]);
     await read(
       await w.call("student", "POST", `tasks/${task.id}/submit`, {
-        revision: saved.data.attempt.revision,
+        ...attemptAt(saved.data),
         answers: { s1q2: "2" },
       }),
     );
@@ -324,7 +331,7 @@ describe("지문 과제 API — 라우터", () => {
     );
     expect(record.status).toBe(200);
     const { data: kept } = (await record.json()) as {
-      data: { attempts: unknown[]; revision: number };
+      data: { attempts: unknown[]; attempt: number; revision: number };
     };
     expect(kept.attempts).toHaveLength(1);
     expect(w.graded).toHaveLength(1);
@@ -332,6 +339,7 @@ describe("지문 과제 API — 라우터", () => {
     // 교사가 판정을 저장하면 그 학생으로 신호를 한 번 더 — 거절된 저장에는 없다
     const judge = (revision: number) =>
       w.call("teacher", "POST", `tasks/${task.id}/students/${KIM}/verdicts`, {
+        attempt: kept.attempt,
         revision,
         verdicts: { s1q4: "correct" },
       });
@@ -371,6 +379,65 @@ describe("지문 과제 API — 라우터", () => {
     expect(await empty.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
   });
 
+  it("과제를 취소하거나 학생을 빼면 에이와에 신호를 한 번 보낸다 — 결과가 가 있을 학생으로", async () => {
+    let n = 910;
+    /** 안 · 김에게 과제를 낸다 — 대상의 차례는 안이 먼저다 */
+    const issue = async () => {
+      const response = await w.call("teacher", "POST", "tasks", {
+        ...createBody,
+        requestId: uuid(n++),
+        classIds: [],
+        studentIds: [KIM, AHN],
+      });
+      expect(response.status).toBe(201);
+      return ((await response.json()) as { data: { id: string } }).data.id;
+    };
+    /** 김이 끝까지 풀어 제출한다 */
+    const solve = async (id: string) => {
+      type View = { data: { attempt: { ordinal: number; revision: number } } };
+      const post = async (route: string, body: unknown) => {
+        const response = await w.call("student", "POST", route, body);
+        expect(response.status).toBe(200);
+        return ((await response.json()) as View).data;
+      };
+      const started = await post(`tasks/${id}/start`, {});
+      const saved = await post(`tasks/${id}/answers`, {
+        ...attemptAt(started),
+        answers: {},
+        advance: true,
+      });
+      await post(`tasks/${id}/submit`, { ...attemptAt(saved), answers: {} });
+      w.graded.length = 0;
+    };
+
+    const revoked = await issue();
+    await solve(revoked);
+    const out = await w.call(
+      "teacher",
+      "POST",
+      `tasks/${revoked}/students/${KIM}/revoke`,
+      {},
+    );
+    expect(out.status).toBe(200);
+    expect(w.graded).toEqual([KIM]);
+
+    // 취소는 학생 하나로 — 대상의 첫 학생(안 푼 안)이 아니라 제출한 김이다
+    const solved = await issue();
+    await solve(solved);
+    const cancel = (id: string) =>
+      w.call("teacher", "POST", `tasks/${id}/cancel`, {});
+    expect((await cancel(solved)).status).toBe(200);
+    expect(w.graded).toEqual([KIM]);
+
+    // 아무도 풀지 않은 과제는 첫 대상으로 · 없는 과제의 취소에는 신호가 없다
+    w.graded.length = 0;
+    expect((await cancel(await issue())).status).toBe(200);
+    expect(w.graded).toEqual([AHN]);
+    w.graded.length = 0;
+    expect((await cancel(ID)).status).toBe(404);
+    expect(w.graded).toEqual([]);
+  });
+
   it("답을 가득 채운 요청도 본문 상한에 걸리지 않는다", async () => {
     const created = await w.call("teacher", "POST", "tasks", createBody);
     const { data: task } = (await created.json()) as { data: { id: string } };
@@ -381,7 +448,7 @@ describe("지문 과제 API — 라우터", () => {
       {},
     );
     const { data } = (await started.json()) as {
-      data: { attempt: { revision: number } };
+      data: { attempt: { ordinal: number; revision: number } };
     };
     // 한 번에 보낼 수 있는 답 30개 × 3,000자(한글 — 글자마다 3바이트)
     const answers = Object.fromEntries(
@@ -392,7 +459,7 @@ describe("지문 과제 API — 라우터", () => {
       "POST",
       `tasks/${task.id}/answers`,
       {
-        revision: data.attempt.revision,
+        ...attemptAt(data),
         answers,
       },
     );

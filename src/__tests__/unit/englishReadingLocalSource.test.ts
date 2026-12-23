@@ -21,6 +21,7 @@ import {
 import { ReadingError } from "@/lib/english/reading/store";
 
 import {
+  attemptAt,
   readingPglite,
   readingSourceSet,
   uuid,
@@ -55,6 +56,7 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
     sets: async () => [readingSourceSet(1)],
     classStudentIds: async () => null,
     students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
+    branches: async () => [null],
     classes: async () => [],
   };
   const { task } = await service.createTask(access, {
@@ -136,7 +138,7 @@ describe("지문 과제 — 제한 시간이 끝난 바로 그때", () => {
     w.at("2026-12-23T01:09:59.000Z");
     const early = await w.both((s) =>
       s.submit(w.id, {
-        revision: view.attempt!.revision,
+        ...attemptAt(view),
         answers: { s1q1: "4" },
       }),
     );
@@ -145,7 +147,7 @@ describe("지문 과제 — 제한 시간이 끝난 바로 그때", () => {
     const done = value(
       await w.both((s) =>
         s.submit(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q1: "4" },
         }),
       ),
@@ -161,25 +163,44 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     await w.both((s) => s.view(w.id));
     // 시작 전에는 저장 · 제출 · 해설이 다 거절
     await w.both((s) => s.review(w.id));
-    await w.both((s) => s.submit(w.id, { revision: 1, answers: {} }));
+    await w.both((s) =>
+      s.submit(w.id, { attempt: 1, revision: 1, answers: {} }),
+    );
     let view = value(await w.both((s) => s.start(w.id)));
     // 두 번 눌러도 하나
     await w.both((s) => s.start(w.id));
     // 뒤 묶음의 문항 · 번호가 아닌 답 · 낡은 판 번호 · 마지막 아닌 제출
     await w.both((s) =>
-      s.save(w.id, { revision: 1, answers: { s1q2: "2" }, advance: false }),
+      s.save(w.id, {
+        attempt: 1,
+        revision: 1,
+        answers: { s1q2: "2" },
+        advance: false,
+      }),
     );
     await w.both((s) =>
-      s.save(w.id, { revision: 1, answers: { s1q1: "여섯" }, advance: false }),
+      s.save(w.id, {
+        attempt: 1,
+        revision: 1,
+        answers: { s1q1: "여섯" },
+        advance: false,
+      }),
     );
     await w.both((s) =>
-      s.save(w.id, { revision: 9, answers: { s1q1: "4" }, advance: false }),
+      s.save(w.id, {
+        attempt: 1,
+        revision: 9,
+        answers: { s1q1: "4" },
+        advance: false,
+      }),
     );
-    await w.both((s) => s.submit(w.id, { revision: 1, answers: {} }));
+    await w.both((s) =>
+      s.submit(w.id, { attempt: 1, revision: 1, answers: {} }),
+    );
     view = value(
       await w.both((s) =>
         s.save(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q1: "3" },
           advance: false,
         }),
@@ -188,7 +209,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     view = value(
       await w.both((s) =>
         s.save(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q1: "2" },
           advance: true,
         }),
@@ -199,7 +220,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     // 마지막 묶음에서 «다음»은 거절
     await w.both((s) =>
       s.save(w.id, {
-        revision: view.attempt!.revision,
+        ...attemptAt(view),
         answers: {},
         advance: true,
       }),
@@ -207,7 +228,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     view = value(
       await w.both((s) =>
         s.submit(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q2: "2", s1q3: "Discover", s1q4: "They want it." },
         }),
       ),
@@ -223,7 +244,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     view = value(
       await w.both((s) =>
         s.submit(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q1: "4" },
         }),
       ),
@@ -246,7 +267,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
       view = value(
         await w.both((s) =>
           s.save(w.id, {
-            revision: view.attempt!.revision,
+            ...attemptAt(view),
             answers: {},
             advance: true,
           }),
@@ -256,7 +277,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
       expect(ids(value(await w.both((s) => s.view(w.id))))).toEqual(order);
       const done = value(
         await w.both((s) =>
-          s.submit(w.id, { revision: view.attempt!.revision, answers: {} }),
+          s.submit(w.id, { ...attemptAt(view), answers: {} }),
         ),
       );
       expect(ids(done)).toEqual(["s1q1", "s1q2", "s1q3", "s1q4"]);
@@ -278,7 +299,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     view = value(
       await w.both((s) =>
         s.save(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q1: "4" },
           advance: false,
         }),
@@ -287,7 +308,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     w.at("2026-12-23T01:10:31.000Z");
     await w.both((s) =>
       s.save(w.id, {
-        revision: view.attempt!.revision,
+        ...attemptAt(view),
         answers: { s1q1: "1" },
         advance: false,
       }),
@@ -296,7 +317,7 @@ describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 �
     view = value(
       await w.both((s) =>
         s.submit(w.id, {
-          revision: view.attempt!.revision,
+          ...attemptAt(view),
           answers: { s1q1: "1" },
         }),
       ),

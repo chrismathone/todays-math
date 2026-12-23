@@ -8,6 +8,7 @@
  *  - 정답 · 해설은 서버가 실어 준 때에만 있다(`review`). 화면은 정답을 모른다.
  *  - 답은 고칠 때마다 잠깐 뒤 저장하고, 넘기기 · 제출은 그 답을 실어 보낸다. 저장이 실패하면 화면의 답은 그대로 둔다.
  *  - 제한 시간은 서버 시계로 센다(`serverNow` 와 기기 시계의 차를 뺀다). 0 이 되면 제출한다.
+ *  - 시간이 끝났거나 받는 기간이 지났으면 아래 단추는 어느 묶음에서든 «제출»이다 — 다음 묶음으로 갈 수 없기 때문이다.
  *
  * 원천은 주입이다 — 운영은 학생 API, `/dev/english-reading` 과 시험은 서버 없는 원천(같은 순수 함수).
  */
@@ -34,6 +35,7 @@ import {
 } from "./labels";
 import s from "./reading.module.css";
 import {
+  readingClosed,
   readingErrorLine,
   readingStale,
   type ReadingAnswers,
@@ -311,11 +313,14 @@ export function ReadingTaskApp({
   const [reviewing, setReviewing] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  /** 받는 기간이 지났다 — 뷰에는 그 칸이 없어 서버가 저장을 거절할 때 안다 */
+  const [closed, setClosed] = useState(false);
   /** 서버 시계 − 기기 시계 */
   const [skew, setSkew] = useState(0);
   const [nowMs, setNowMs] = useState(0);
 
   const draftRef = useRef<ReadingAnswers>({});
+  const attemptRef = useRef(0);
   const revisionRef = useRef(0);
   const stepKeyRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
@@ -328,6 +333,7 @@ export function ReadingTaskApp({
   /** 서버의 답을 화면에 얹는다. 같은 걸음이면 화면에서 고치던 답은 그대로 둔다 */
   const apply = useCallback((next: View) => {
     const key = stepKeyOf(next);
+    attemptRef.current = next.attempt?.ordinal ?? 0;
     revisionRef.current = next.attempt?.revision ?? 0;
     if (key === null || key !== stepKeyRef.current) {
       const answers: ReadingAnswers = {};
@@ -384,6 +390,7 @@ export function ReadingTaskApp({
       try {
         apply(
           await source.save(taskId, {
+            attempt: attemptRef.current,
             revision: revisionRef.current,
             answers: draftRef.current,
             advance: false,
@@ -393,6 +400,10 @@ export function ReadingTaskApp({
       } catch (reason) {
         dirtyRef.current = true;
         setSaveState("failed");
+        if (readingClosed(reason)) {
+          setClosed(true);
+          setAlert(readingErrorLine(reason));
+        }
         if (readingStale(reason)) await resync();
       }
     });
@@ -420,6 +431,7 @@ export function ReadingTaskApp({
         return true;
       } catch (reason) {
         setAlert(readingErrorLine(reason));
+        if (readingClosed(reason)) setClosed(true);
         if (readingStale(reason)) await resync();
         return false;
       } finally {
@@ -438,11 +450,13 @@ export function ReadingTaskApp({
       const done = await act(() =>
         kind === "advance"
           ? source.save(taskId, {
+              attempt: attemptRef.current,
               revision: revisionRef.current,
               answers: draftRef.current,
               advance: true,
             })
           : source.submit(taskId, {
+              attempt: attemptRef.current,
               revision: revisionRef.current,
               answers: draftRef.current,
             }),
@@ -509,11 +523,16 @@ export function ReadingTaskApp({
 
   // ── 푸는 중 ──────────────────────────────────────────────
   if (solving && bundle) {
-    const last = attempt.step >= attempt.steps - 1 || timeUp;
-    const unanswered = bundle.questions.filter((question) =>
-      blank(draft[question.id]),
-    ).length;
-    const missing = unanswered ? `안 푼 문항 ${unanswered}개. ` : "";
+    const last = attempt.step >= attempt.steps - 1 || timeUp || closed;
+    // 받는 기간이 지나면 서버는 지금 화면의 답을 버리고 저장된 답으로 채점한다 — 안 푼 문항을 세어 알릴 것이 없다
+    const unanswered = closed
+      ? 0
+      : bundle.questions.filter((question) => blank(draft[question.id])).length;
+    const missing = closed
+      ? "저장된 답으로 제출합니다. "
+      : unanswered
+        ? `안 푼 문항 ${unanswered}개. `
+        : "";
     return (
       <div className={s.page} data-student-practice="true">
         {head}
@@ -668,10 +687,7 @@ export function ReadingTaskApp({
     );
 
   // ── 결과 · 해설 ───────────────────────────────────────────
-  const questions = view.sets.flatMap((set) =>
-    set.bundles.flatMap((item) => item.questions),
-  );
-  const released = questions.some((question) => question.review !== null);
+  const { released } = attempt;
 
   if (reviewing)
     return (
@@ -757,6 +773,10 @@ export function ReadingTaskApp({
         </div>
         {/* 번호는 세트마다 1번부터다(종이와 같다) — 세트가 둘 이상이면 세트 이름으로 갈라 적는다 */}
         <div className={s.markSets}>
+          {/* 정답을 열기 전에는 서버가 문항별 정오를 주지 않는다. 언제 열리는지는 뷰에 없어 적지 않는다 */}
+          {released ? null : (
+            <p className={s.note}>문항별 정오와 정답은 아직 볼 수 없습니다.</p>
+          )}
           {view.sets.map((set) => {
             const marks = set.bundles
               .flatMap((item) => item.questions)
@@ -804,11 +824,7 @@ export function ReadingTaskApp({
             >
               해설 보기
             </button>
-          ) : (
-            <span className={s.note}>
-              정답과 해설은 아직 열리지 않았습니다.
-            </span>
-          )}
+          ) : null}
           {view.next.allowed ? (
             <button
               type="button"

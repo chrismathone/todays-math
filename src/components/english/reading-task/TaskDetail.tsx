@@ -1,16 +1,21 @@
 "use client";
 
-/** 낸 과제 한 벌 — 기간 · 규칙 · 정답 열기 · 취소와, 받는 학생마다의 차수 점수. 창에 돌아오면 새로 읽는다. */
+/**
+ * 낸 과제 한 벌 — 기간 · 규칙 · 정답 열기 · 취소와, 반별 결과(학생마다 1차 · 최고 · 최근 점수 · 응시 횟수 · 상태).
+ * 차수마다의 맞은 수는 «답 보기»에 있다. 창에 돌아오면 새로 읽는다.
+ */
 import { useState } from "react";
 
 import { Icon } from "../listening/practice-teacher/parts";
 import s from "../listening/practice-teacher/practiceTeacher.module.css";
 import {
-  attemptText,
   NO_NAME,
   periodText,
+  resultGroups,
+  resultSummaryText,
   rulesText,
-  targetState,
+  targetResult,
+  type ReadingScore,
 } from "./model";
 import t from "./readingTask.module.css";
 import {
@@ -21,14 +26,67 @@ import {
 } from "./source";
 import { useReading } from "./useReading";
 
-/** 반 이름 · 학생 이름 차례 — 뺀 학생은 맨 뒤 */
-const inOrder = (targets: readonly ReadingTarget[]) =>
-  [...targets].sort(
-    (a, b) =>
-      Number(!!a.revokedAt) - Number(!!b.revokedAt) ||
-      (a.className ?? "힣").localeCompare(b.className ?? "힣", "ko") ||
-      (a.name ?? "힣").localeCompare(b.name ?? "힣", "ko"),
+function ScoreCell({ value }: { value: ReadingScore | null }) {
+  return (
+    <td className={`${s.num} ${t.score}`}>
+      {value ? (
+        <>
+          {value.score}점{value.provisional ? <small> 잠정</small> : null}
+        </>
+      ) : (
+        "—"
+      )}
+    </td>
   );
+}
+
+function ResultRow({
+  target,
+  passMark,
+  onOpen,
+}: {
+  target: ReadingTarget;
+  passMark: number | null;
+  onOpen: () => void;
+}) {
+  const result = targetResult(target, passMark);
+  const name = target.name ?? NO_NAME;
+  return (
+    <tr>
+      <td>
+        <b>{name}</b>
+      </td>
+      <ScoreCell value={result.first} />
+      <ScoreCell value={result.best} />
+      <ScoreCell value={result.last} />
+      <td className={s.num}>{result.tries}번</td>
+      <td>
+        <span className={t.pills}>
+          {result.state ? (
+            <span className={target.revokedAt ? s.pill : undefined}>
+              {result.state}
+            </span>
+          ) : null}
+          {result.pending ? (
+            <span className={`${s.pill} ${s.pillAcc}`}>
+              판정 대기 {result.pending}
+            </span>
+          ) : null}
+        </span>
+      </td>
+      <td className={s.r}>
+        <button
+          type="button"
+          className={`${s.btn} ${s.sm}`}
+          aria-label={`${name} 답 보기`}
+          onClick={onOpen}
+        >
+          답 보기
+        </button>
+      </td>
+    </tr>
+  );
+}
 
 export function TaskDetail({
   source,
@@ -141,56 +199,44 @@ export function TaskDetail({
               <li key={text}>{text}</li>
             ))}
           </ul>
+          <p className={`${s.summary} ${t.summary}`}>
+            {resultSummaryText(task.targets)}
+          </p>
           <div className={`${s.card} ${t.tableCard}`}>
-            <table className={`${s.tb} ${s.listTable}`} aria-label="받는 학생">
+            <table
+              className={`${s.tb} ${s.listTable} ${t.results}`}
+              aria-label="반별 결과"
+            >
               <thead>
                 <tr>
-                  <th>학생</th>
-                  <th>반</th>
-                  <th>상태</th>
-                  <th>응시</th>
-                  <th>
+                  <th scope="col">학생</th>
+                  <th scope="col">1차 점수</th>
+                  <th scope="col">최고 점수</th>
+                  <th scope="col">최근 점수</th>
+                  <th scope="col">응시 횟수</th>
+                  <th scope="col">상태</th>
+                  <th scope="col">
                     <span className="sr-only">답 보기</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {inOrder(task.targets).map((target) => (
-                  <tr key={target.studentId}>
-                    <td>
-                      <b>{target.name ?? NO_NAME}</b>
-                    </td>
-                    <td>{target.className ?? "—"}</td>
-                    <td>
-                      <span className={t.pills}>
-                        <span>{targetState(target)}</span>
-                        {target.revokedAt ? (
-                          <span className={s.pill}>뺌</span>
-                        ) : null}
-                      </span>
-                    </td>
-                    <td className={s.num}>
-                      {target.attempts.length
-                        ? target.attempts.map((attempt) => (
-                            <div key={attempt.ordinal}>
-                              {attemptText(attempt)}
-                            </div>
-                          ))
-                        : "—"}
-                    </td>
-                    <td className={s.r}>
-                      <button
-                        type="button"
-                        className={`${s.btn} ${s.sm}`}
-                        aria-label={`${target.name ?? NO_NAME} 답 보기`}
-                        onClick={() => onOpenStudent(task, target)}
-                      >
-                        답 보기
-                      </button>
-                    </td>
+              {resultGroups(task.targets).map((group) => (
+                <tbody key={group.key}>
+                  <tr>
+                    <th scope="rowgroup" colSpan={7} className={t.group}>
+                      {group.title} <small>{group.targets.length}명</small>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
+                  {group.targets.map((target) => (
+                    <ResultRow
+                      key={target.studentId}
+                      target={target}
+                      passMark={task.rules.passMark}
+                      onOpen={() => onOpenStudent(task, target)}
+                    />
+                  ))}
+                </tbody>
+              ))}
             </table>
           </div>
         </>

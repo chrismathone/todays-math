@@ -94,6 +94,7 @@ export function freezeReadingSnapshot(
         evidence: question.evidence,
       };
     });
+    // 한 세트 안의 순환 누출(`plan.open` — 서로의 답을 보여 주는 변형 문항)은 종이와 같은 한계라 그대로 둔다
     const plan = planEnglishBundles({
       passage: source.passage,
       questions: source.questions,
@@ -134,4 +135,64 @@ export function freezeReadingSnapshot(
       }),
     };
   return { ok: true, snapshot: parsed.data };
+}
+
+const samePassage = (a: string, b: string) => {
+  const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+  return flat(a) === flat(b);
+};
+
+/**
+ * 세트를 넘는 누출 — 앞 세트가 원 지문을 보이는데(독해 묶음) 뒤 세트에 같은 지문의 변형 묶음이 있으면, 학생은 뒤 세트의 어법 · 빈칸 답을
+ * 이미 읽은 지문에서 본다. 세트 안에서는 묶음 차례가 막아 주지만(`bundle.ts`) 세트의 차례는 교사가 정한다.
+ */
+export function readingPassageLeaks(
+  snapshot: EnglishReadingSnapshot,
+): ReadingFreezeIssue[] {
+  return snapshot.sets.flatMap((set, index) => {
+    if (!set.bundles.some((bundle) => !bundle.passage)) return [];
+    const shown = snapshot.sets.findIndex(
+      (before, at) =>
+        at < index &&
+        before.bundles.some((bundle) => bundle.passage) &&
+        samePassage(before.passage, set.passage),
+    );
+    return shown < 0
+      ? []
+      : [
+          {
+            set: index,
+            question: null,
+            message: `${shown + 1}번째 세트 «${snapshot.sets[shown]!.title}»과 지문이 같습니다.`,
+          },
+        ];
+  });
+}
+
+/**
+ * 과제로 낼 묶음을 얼린다 — 얼리기(`freezeReadingSnapshot`)에 과제의 규칙까지 본 것. 서비스와 교사 시연 원천이 같이 부른다.
+ * 답만 넣는 과제는 화면에 지문이 없으므로 세트를 넘는 누출을 보지 않는다.
+ */
+export function freezeReadingTask(
+  sets: readonly ReadingSourceSet[],
+  rules: { answerOnly: boolean },
+):
+  | { ok: true; snapshot: EnglishReadingSnapshot }
+  | { ok: false; message: string; issues: ReadingFreezeIssue[] } {
+  const frozen = freezeReadingSnapshot(sets);
+  if (!frozen.ok)
+    return {
+      ...frozen,
+      message:
+        "과제로 낼 수 없는 문항이 있습니다. 세트를 고친 뒤 다시 내 주세요.",
+    };
+  const issues = rules.answerOnly ? [] : readingPassageLeaks(frozen.snapshot);
+  if (issues.length)
+    return {
+      ok: false,
+      issues,
+      message:
+        "같은 지문의 세트를 한 과제에 담으면 앞 세트의 지문이 뒤 세트의 답을 보여 줍니다. 과제를 따로 내 주세요.",
+    };
+  return frozen;
 }

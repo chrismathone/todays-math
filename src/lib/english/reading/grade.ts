@@ -101,6 +101,41 @@ export function tallyReadingGrade(
 }
 
 /**
+ * 교사의 판정을 적는다 — 문항마다 **그 답이 사는 모든 차수**에. 오답만 다시 푼 차수는 안 낸 문항의 앞 판정을 이어 들고 있으므로,
+ * 마지막 차수에만 적으면 그 답을 낸 앞 차수에는 판정 대기가 영영 남는다. 그래서 그 문항을 낸 가장 최근 차수부터 마지막 차수까지
+ * 적고 저마다 합계를 다시 센다. 그보다 앞 차수는 다른 답을 낸 것이라 건드리지 않는다.
+ *
+ * `attempts` 는 **제출한** 차수를 차례대로. 돌려주는 것은 바뀐 차수의 새 채점(차례는 `attempts` 와 같고, 안 바뀐 차수는 null)이다.
+ * 채점에 없는 문항이면 그 문항 id 를 `unknown` 으로 돌려준다.
+ *
+ * 남는 한계: 판정 대기를 나중에 «오답»으로 가려도, 이미 시작한 오답 재응시에는 그 문항이 없다(문항은 시작할 때 정한다). 그 차수의
+ * 채점은 이 판정을 잇고 문항은 다음 차수에 다시 나온다. 횟수를 다 썼으면 교사가 «응시 횟수 더 열기»로 연다.
+ */
+export function judgeReadingAttempts(
+  attempts: readonly {
+    questionIds: readonly string[];
+    grade: EnglishReadingGrade;
+  }[],
+  picked: Readonly<Record<string, "correct" | "wrong">>,
+): { grades: (EnglishReadingGrade | null)[] } | { unknown: string } {
+  const patches = attempts.map(
+    (): EnglishReadingGrade["verdicts"] | null => null,
+  );
+  for (const [id, verdict] of Object.entries(picked)) {
+    if (!attempts.at(-1)?.grade.verdicts[id]) return { unknown: id };
+    const asked = attempts.findLastIndex((attempt) =>
+      attempt.questionIds.includes(id),
+    );
+    for (let at = Math.max(asked, 0); at < attempts.length; at += 1)
+      patches[at] = {
+        ...(patches[at] ?? attempts[at]!.grade.verdicts),
+        [id]: { verdict, by: "teacher" },
+      };
+  }
+  return { grades: patches.map((patch) => patch && tallyReadingGrade(patch)) };
+}
+
+/**
  * 한 차수를 채점한다. 점수의 분모는 **과제의 모든 문항**이다 — 오답만 다시 푼 차수는 안 낸 문항의 앞 판정을 잇는다
  * (`previous`). 그래야 차수마다의 점수를 목표 점수와 견줄 수 있다.
  */

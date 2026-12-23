@@ -23,6 +23,7 @@ import {
 import type {
   ReadingService,
   ReadingStudentSession,
+  ReadingTaskDetail,
   ReadingTeacherAccess,
 } from "./service";
 import { ReadingError } from "./store";
@@ -39,7 +40,10 @@ export interface ReadingHttpDeps {
   teacher: (userId: string) => Promise<ReadingTeacherAccess>;
   /** 학생 계정이 지금도 살아 있는지 본 뒤의 학생 — 막혔으면 `ReadingError` 를 던진다 */
   student: (session: StudentSession) => Promise<ReadingStudentSession>;
-  /** 이 학생의 점수가 바뀌었다(제출 · 판정 저장이 끝난 뒤) — 에이와에 «가져가라» 신호. 기다리지 않고 던지지 않는다 */
+  /**
+   * 이 학생의 결과가 바뀌었다(제출 · 판정 저장 · 대상에서 빼기 · 과제 취소가 끝난 뒤) — 에이와에 «가져가라» 신호. 기다리지 않고 던지지 않는다.
+   * 에이와는 신호 하나에 그 연결의 날들을 다시 가져가므로 취소는 학생 하나면 된다(`signalStudentOf`).
+   */
   graded: (studentId: string) => void;
 }
 
@@ -99,6 +103,18 @@ interface Context {
 }
 type Handler<Who> = (context: Context & Who) => Promise<Response>;
 
+/**
+ * 과제를 취소한 뒤 신호를 보낼 학생 하나 — 에이와에 결과가 가 있을 학생(제출했고 빼지 않은 학생)을 먼저, 없으면 첫 대상.
+ * 고른 학생이 에이와에 묶이지 않은 학생이면 신호가 가지 않는다 — 그때는 에이와가 때맞춰 다시 가져갈 때 맞는다.
+ */
+const signalStudentOf = (task: ReadingTaskDetail) =>
+  (
+    task.targets.find(
+      (target) =>
+        !target.revokedAt && target.attempts.some((a) => a.submittedAt),
+    ) ?? task.targets[0]
+  )?.studentId;
+
 const TEACHER_HANDLERS: Record<
   ReadingTeacherRouteKey,
   Handler<{ access: ReadingTeacherAccess }>
@@ -112,7 +128,10 @@ const TEACHER_HANDLERS: Record<
   "GET tasks/{id}": async (c) => ok(await c.service.task(c.access, c.ids[0]!)),
   "POST tasks/{id}/cancel": async (c) => {
     await c.service.cancelTask(c.access, c.ids[0]!);
-    return ok(await c.service.task(c.access, c.ids[0]!));
+    const task = await c.service.task(c.access, c.ids[0]!);
+    const studentId = signalStudentOf(task);
+    if (studentId) c.graded(studentId);
+    return ok(task);
   },
   "POST tasks/{id}/release": async (c) => {
     await c.service.releaseAnswers(c.access, c.ids[0]!);
@@ -148,6 +167,7 @@ const TEACHER_HANDLERS: Record<
   },
   "POST tasks/{id}/students/{id}/revoke": async (c) => {
     await c.service.revokeTarget(c.access, c.ids[0]!, c.ids[1]!);
+    c.graded(c.ids[1]!);
     return ok(await c.service.studentRecord(c.access, c.ids[0]!, c.ids[1]!));
   },
 };

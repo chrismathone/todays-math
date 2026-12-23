@@ -25,6 +25,7 @@ import type { EnglishReadingResultRow } from "@/lib/eywa/managedEnglishReadingRe
 import { signedHeaders, type BindingConfig } from "@/lib/eywa/sync-contract";
 
 import {
+  attemptAt,
   readingPglite,
   readingSourceSet,
   uuid,
@@ -142,6 +143,8 @@ async function world(options: { tables?: boolean } = {}) {
     now: () => clock,
     newId: () => uuid(seq++),
   });
+  const branchOf = (rows: Record<string, unknown>[], id: string) =>
+    (rows.find((row) => row.id === id)?.branchId ?? null) as string | null;
   const access = (
     targets: readonly (readonly [string, string | null])[] = [],
     viewer: ReadingTeacherAccess["viewer"] = { id: TEACHER, branchId: BRANCH },
@@ -151,6 +154,11 @@ async function world(options: { tables?: boolean } = {}) {
     classStudentIds: async (classId) =>
       targets.filter(([, cls]) => cls === classId).map(([id]) => id),
     students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
+    // 운영 연결(`runtime.server.ts`)처럼 반 · 학생 표의 지금 지점을 읽는다
+    branches: async ({ classIds, studentIds }) => [
+      ...classIds.map((id) => branchOf(tables.class, id)),
+      ...studentIds.map((id) => branchOf(tables.student, id)),
+    ],
     classes: async () => [],
   });
   /** 과제를 낸다 — 대상은 [학생, 반(없으면 따로 고른 학생)] */
@@ -177,12 +185,12 @@ async function world(options: { tables?: boolean } = {}) {
     const session = { studentId };
     const started = await service.start(session, taskId);
     const saved = await service.save(session, taskId, {
-      revision: started.attempt!.revision,
+      ...attemptAt(started),
       answers: { s1q1: "4" },
       advance: true,
     });
     await service.submit(session, taskId, {
-      revision: saved.attempt!.revision,
+      ...attemptAt(saved),
       answers: { s1q2: "1", s1q3: "found", s1q4: "They love frogs." },
     });
   }
@@ -330,6 +338,7 @@ describe("영어 지문 과제 결과 — 행과 지문", () => {
     const [before] = await w.days(TODAY, TODAY);
     const record = await w.service.studentRecord(w.access(), task, KIM);
     await w.service.judge(w.access(), task, KIM, {
+      attempt: record.attempt,
       revision: record.revision,
       verdicts: { s1q4: "correct" },
     });
@@ -355,7 +364,7 @@ describe("영어 지문 과제 결과 — 행과 지문", () => {
     expect(await w.rows("2026-12-22")).toEqual([]);
 
     await w.service.submit({ studentId: KIM }, task, {
-      revision: opened.attempt!.revision,
+      ...attemptAt(opened),
       answers: { s1q2: "2" },
     });
     expect(
@@ -371,7 +380,11 @@ describe("영어 지문 과제 결과 — 행과 지문", () => {
 describe("영어 지문 과제 결과 — 나가면 안 되는 것", () => {
   it("이 연결의 학생만 — 에이와에 없는 학생 · 시험용 학생 · 다른 연결의 학생은 뺀다", async () => {
     const students = [KIM, LOCAL, TESTER, FOREIGN];
+    // 다른 지점 학생은 낼 때는 이 지점이었다가 옮겨 갔다 — 한 과제에 두 지점의 학생을 담아 낼 수는 없다
+    const foreign = w.tables.student.find((s) => s.id === FOREIGN)!;
+    foreign.branchId = BRANCH;
     const task = await w.issue(students.map((id) => [id, null] as const));
+    foreign.branchId = OTHER_BRANCH;
     for (const id of students) await w.solve(task, id);
     expect((await w.rows()).map((r) => r.sourceStudentId)).toEqual([
       source(KIM),
@@ -389,7 +402,10 @@ describe("영어 지문 과제 결과 — 나가면 안 되는 것", () => {
   it("반으로 건 과제는 이 연결 · 이 지점의 반만 — 수학 통로와 같은 규칙", async () => {
     const mine = await w.issue([[KIM, CLASS]]);
     const local = await w.issue([[KIM, LOCAL_CLASS]]);
+    const cls = w.tables.class.find((c) => c.id === FOREIGN_CLASS)!;
+    cls.branchId = BRANCH; // 낼 때는 이 지점의 반이었다
     const foreign = await w.issue([[KIM, FOREIGN_CLASS]]);
+    cls.branchId = OTHER_BRANCH;
     for (const task of [mine, local, foreign]) await w.solve(task, KIM);
     expect((await w.rows()).map((r) => r.sourceTestId)).toEqual([mine]);
     // 연결은 같아도 다른 지점의 반
@@ -398,14 +414,31 @@ describe("영어 지문 과제 결과 — 나가면 안 되는 것", () => {
   });
 
   it("다른 지점의 과제 · 지점이 없는 과제는 이 연결의 학생이 풀었어도 뺀다", async () => {
-    const other = await w.issue([[KIM, null]], {
-      id: OUTSIDER,
-      branchId: OTHER_BRANCH,
-    });
-    const none = await w.issue([[KIM, null]], { id: OUTSIDER, branchId: null });
+    // 과제의 지점은 낼 때 받는 학생의 지점이다 — 그 뒤 이 지점으로 옮겨 온 학생
+    const kim = w.tables.student.find((s) => s.id === KIM)!;
+    const issuedIn = async (branchId: string | null) => {
+      kim.branchId = branchId;
+      const task = await w.issue([[KIM, null]]);
+      kim.branchId = BRANCH;
+      return task;
+    };
+    const other = await issuedIn(OTHER_BRANCH);
+    const none = await issuedIn(null);
     for (const task of [other, none]) await w.solve(task, KIM);
     expect(await w.rows()).toEqual([]);
     expect(await w.days("2026-12-01", TODAY)).toEqual([]);
+  });
+
+  it("다른 지점의 서비스 관리자가 이 지점의 반에 낸 과제도 나간다 — 과제의 지점은 받는 반의 지점이다", async () => {
+    const task = await w.issue([[KIM, CLASS]], {
+      id: OUTSIDER,
+      isSuperAdmin: true,
+      branchId: OTHER_BRANCH,
+    });
+    await w.solve(task, KIM);
+    expect(await w.rows()).toMatchObject([
+      { sourceTestId: task, sourceStudentId: source(KIM) },
+    ]);
   });
 
   it("취소한 과제 · 대상에서 뺀 학생 · 제출이 없는 학생은 행이 없다", async () => {

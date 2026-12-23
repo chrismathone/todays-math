@@ -116,7 +116,12 @@ export function StudentRecord({
   async function judge(revision: number) {
     if (
       await change(
-        () => source.judge(task.id, studentId, { revision, verdicts: picks }),
+        () =>
+          source.judge(task.id, studentId, {
+            attempt: record!.attempt!,
+            revision,
+            verdicts: picks,
+          }),
         `판정 ${picked}개를 저장했습니다.`,
       )
     )

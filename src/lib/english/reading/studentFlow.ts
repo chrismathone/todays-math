@@ -160,15 +160,19 @@ export function readingFlowSummary(
   };
 }
 
-/** 푸는 중인 차수 — 없으면 409. 판 번호가 다르면 409 */
+/**
+ * 푸는 중인 차수 — 없으면 409. 화면이 보던 차수 · 판 번호와 하나라도 다르면 409.
+ * 판 번호만 보면 안 된다 — 차수마다 1부터 따로 올라, 늦게 도착한 1차의 저장이 판 번호가 같은 2차에 적힌다.
+ */
 function openAttempt<A extends ReadingFlowAttempt>(
   attempts: readonly A[],
-  revision: number,
+  at: { attempt: number; revision: number },
 ): A {
   const attempt = attempts.at(-1);
   if (!attempt || attempt.grade)
     throw new ReadingError(409, "NOT_OPEN", "푸는 중인 과제가 아닙니다.");
-  if (attempt.revision !== revision) throw readingConflict();
+  if (attempt.ordinal !== at.attempt || attempt.revision !== at.revision)
+    throw readingConflict();
   return attempt;
 }
 
@@ -262,7 +266,7 @@ export function readingFlowSave<A extends ReadingFlowAttempt>(
   input: EnglishReadingStudentSave,
   now: Date,
 ): { attempt: A; state: EnglishReadingAttemptState } {
-  const attempt = openAttempt(attempts, input.revision);
+  const attempt = openAttempt(attempts, input);
   if (readingClosedOn(task, kstDateOf(now)))
     throw new ReadingError(409, "CLOSED", "받는 기간이 지났습니다.");
   if (timeOver(task, attempt, now))
@@ -296,7 +300,7 @@ export function readingFlowSubmit<A extends ReadingFlowAttempt>(
   state: EnglishReadingAttemptState;
   grade: EnglishReadingGrade;
 } {
-  const attempt = openAttempt(attempts, input.revision);
+  const attempt = openAttempt(attempts, input);
   const closed = readingClosedOn(task, kstDateOf(now));
   const endsAt = readingEndsAt(task, attempt);
   // 시간이 끝났으면 어느 묶음에서든 받는다 — 화면은 시계가 0 이 되는 순간 제출한다(유예를 기다리지 않는다)

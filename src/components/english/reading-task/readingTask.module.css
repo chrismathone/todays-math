@@ -47,6 +47,24 @@
 .tableCard {
   overflow-x: auto;
 }
+.frame .summary {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+/* 반별 결과 — 반마다 머리 한 줄(듣기 «그날 기록»의 회차 머리와 같은 바탕) */
+.frame .results th.group {
+  border-top: 1px solid var(--pt-track);
+  background: var(--pt-wash);
+  color: var(--pt-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.group small,
+.score small {
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
 .setCard {
   margin-bottom: 16px;
 }

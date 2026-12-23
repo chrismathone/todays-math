@@ -19,12 +19,12 @@ import {
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
 import {
-  freezeReadingSnapshot,
+  freezeReadingTask,
   type ReadingSourceSet,
 } from "@/lib/english/reading/freeze";
 import {
   gradeReadingAttempt,
-  tallyReadingGrade,
+  judgeReadingAttempts,
 } from "@/lib/english/reading/grade";
 
 import { READING_DEV_SETS } from "../english-reading/fixture";
@@ -97,13 +97,17 @@ interface Task {
   targets: Target[];
 }
 
-function freeze(setIds: readonly string[]): EnglishReadingSnapshot {
-  const frozen = freezeReadingSnapshot(
+function freeze(
+  setIds: readonly string[],
+  rules: EnglishReadingRules = ENGLISH_READING_DEFAULT_RULES,
+): EnglishReadingSnapshot {
+  const frozen = freezeReadingTask(
     setIds.map((setId) => SETS.find((set) => set.id === setId)!),
+    rules,
   );
   if (!frozen.ok)
     throw new ReadingRequestError(
-      "과제로 낼 수 없는 문항이 있습니다. 세트를 고친 뒤 다시 내 주세요.",
+      frozen.message,
       400,
       "SET_INVALID",
       frozen.issues,
@@ -169,6 +173,13 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
     s2q2: "1",
     s2q3: "그 이후로 방문자의 수가 거의 두 배가 되었다.",
   });
+  const short = attempt(both, {
+    s1q1: "4",
+    s1q2: "1",
+    s1q3: "3",
+    s2q1: "2",
+    s2q2: "1",
+  });
   const tasks: Task[] = [
     {
       id: id(1),
@@ -200,6 +211,12 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         ]),
         target(id(23), [attempt(both, { s1q1: "4" }, { open: true })]),
         target(id(24)),
+        // 다른 반 — 다시 풀어 목표에 도달한 학생 · 못 미친 학생(서술형은 비워 판정 대기가 없다)
+        target(id(25), [
+          short,
+          attempt(both, { s1q2: "2", s1q4: "discovered" }, { previous: short }),
+        ]),
+        target(id(26), [attempt(both, { s1q1: "4", s1q3: "3", s2q1: "2" })]),
         // 이 교사가 지금 읽을 수 없는 학생(반을 떠남) — 이름이 없다
         { ...target(id(99)), revokedAt: now() },
       ],
@@ -217,6 +234,7 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         ...ENGLISH_READING_DEFAULT_RULES,
         passMark: null,
         release: "manual",
+        retryWrongOnly: false,
         reviewBeforeRetry: false,
         timeLimitMinutes: 20,
       },
@@ -292,6 +310,7 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       studentId,
       extraAttempts: entry.extraAttempts,
       revokedAt: entry.revokedAt,
+      attempt: last?.ordinal ?? null,
       revision: last?.revision ?? null,
       attempts: entry.attempts.map(summary),
       questions: task.snapshot.sets.flatMap((set) =>
@@ -362,16 +381,22 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       }),
     task: async (taskId) => detail(find(taskId)),
     async create(raw) {
-      const input = englishReadingTaskCreateSchema.parse(raw);
+      const parsed = englishReadingTaskCreateSchema.safeParse(raw);
+      if (!parsed.success)
+        throw new ReadingRequestError(
+          parsed.error.issues[0]!.message,
+          400,
+          "VALIDATION_ERROR",
+        );
+      const input = parsed.data;
       const before = tasks.find((task) => task.requestId === input.requestId);
       if (before) return { task: detail(before), created: false };
       const inClasses = CLASSES.filter((cls) =>
         input.classIds.includes(cls.id),
       );
-      const studentIds = new Set([
-        ...inClasses.flatMap((cls) => cls.students.map((st) => st.id)),
-        ...input.studentIds,
-      ]);
+      const classStudents = new Set(
+        inClasses.flatMap((cls) => cls.students.map((st) => st.id)),
+      );
       const task: Task = {
         id: id(seq++),
         requestId: input.requestId,
@@ -382,8 +407,14 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         cancelledAt: null,
         releasedAt: null,
         rules: input.rules,
-        snapshot: freeze(input.setIds),
-        targets: [...studentIds].map((studentId) => target(studentId)),
+        snapshot: freeze(input.setIds, input.rules),
+        targets: [
+          ...[...classStudents].map((studentId) => target(studentId)),
+          // 따로 고른 학생은 건 반이 없다(서비스와 같다)
+          ...input.studentIds
+            .filter((studentId) => !classStudents.has(studentId))
+            .map((studentId) => ({ ...target(studentId), classId: null })),
+        ],
       };
       tasks.unshift(task);
       return { task: detail(task), created: true };
@@ -400,24 +431,35 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
     },
     record: async (taskId, studentId) => record(taskId, studentId),
     async judge(taskId, studentId, input) {
-      const last = graded(findTarget(taskId, studentId).target);
-      if (!last?.grade) throw notFound();
-      if (last.revision !== input.revision)
+      const submitted = findTarget(taskId, studentId).target.attempts.filter(
+        (entry) => entry.grade,
+      );
+      const last = submitted.at(-1);
+      if (!last) throw notFound();
+      if (last.ordinal !== input.attempt || last.revision !== input.revision)
         throw new ReadingRequestError(
           "다른 화면에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
           409,
           "CONFLICT",
         );
-      last.grade = tallyReadingGrade({
-        ...last.grade.verdicts,
-        ...Object.fromEntries(
-          Object.entries(input.verdicts).map(([question, verdict]) => [
-            question,
-            { verdict, by: "teacher" as const },
-          ]),
-        ),
+      const judged = judgeReadingAttempts(
+        submitted.map((entry) => ({
+          questionIds: entry.questionIds,
+          grade: entry.grade!,
+        })),
+        input.verdicts,
+      );
+      if ("unknown" in judged)
+        throw new ReadingRequestError(
+          "과제에 없는 문항입니다.",
+          400,
+          "VALIDATION_ERROR",
+        );
+      judged.grades.forEach((grade, index) => {
+        if (!grade) return;
+        submitted[index]!.grade = grade;
+        submitted[index]!.revision += 1;
       });
-      last.revision += 1;
       return record(taskId, studentId);
     },
     async grant(taskId, studentId, count) {

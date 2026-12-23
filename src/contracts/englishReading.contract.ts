@@ -183,7 +183,7 @@ export const englishReadingRulesSchema = z
     passMark: z.number().int().min(1).max(100).nullable(),
     /** 응시 횟수 — 다 쓰면 교사가 더 연다 */
     maxAttempts: z.number().int().min(1).max(10),
-    /** 재응시에서 직전에 틀린 문항만 낸다 */
+    /** 재응시에서 직전에 틀린 문항만 낸다 — 정답을 제출 직후에 여는 과제에서만 */
     retryWrongOnly: z.boolean(),
     /** 틀린 문항의 해설을 열어 본 뒤에 재응시가 열린다 */
     reviewBeforeRetry: z.boolean(),
@@ -212,6 +212,15 @@ export const englishReadingRulesSchema = z
         path: ["reviewBeforeRetry"],
         message:
           "해설을 본 뒤 재응시는 정답을 제출 직후에 열 때만 쓸 수 있습니다.",
+      });
+    // 정답을 열기 전에는 문항별 정오를 주지 않는다(`projection.ts`). 다음 차수에 다시 나온 문항이 곧 «틀린 문항»이므로,
+    // 이 규칙을 같이 쓰면 가린 정오가 그대로 드러난다
+    if (rules.retryWrongOnly && rules.release !== "afterSubmit")
+      ctx.addIssue({
+        code: "custom",
+        path: ["retryWrongOnly"],
+        message:
+          "틀린 문항만 다시 내면 어느 문항이 틀렸는지 드러납니다. 정답을 제출 직후에 열 때만 쓸 수 있습니다.",
       });
   });
 export type EnglishReadingRules = z.infer<typeof englishReadingRulesSchema>;
@@ -282,6 +291,8 @@ export type EnglishReadingGrade = z.infer<typeof englishReadingGradeSchema>;
 
 export const ENGLISH_READING_CLASSES_MAX = 30;
 export const ENGLISH_READING_STUDENTS_MAX = 300;
+/** 시작부터 마감까지의 상한(일) — 표의 CHECK 와 같은 수다(`prisma/drafts/english-reading-task-tables.sql`) */
+export const ENGLISH_READING_PERIOD_DAYS_MAX = 366;
 
 export const englishReadingTaskCreateSchema = z
   .strictObject({
@@ -326,6 +337,16 @@ export const englishReadingTaskCreateSchema = z
         path: ["endDate"],
         message: "마감이 시작보다 앞섭니다.",
       });
+    if (
+      input.endDate !== null &&
+      Date.parse(input.endDate) - Date.parse(input.startDate) >
+        ENGLISH_READING_PERIOD_DAYS_MAX * 86_400_000
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: `시작부터 마감까지는 ${ENGLISH_READING_PERIOD_DAYS_MAX}일을 넘을 수 없습니다.`,
+      });
   });
 export type EnglishReadingTaskCreate = z.infer<
   typeof englishReadingTaskCreateSchema
@@ -339,10 +360,12 @@ export type EnglishReadingTaskCreateInput = z.input<
 // ─────────────────────────────────────────────
 
 /**
- * 한 학생의 가장 최근 제출 차수에 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다.
- * `revision` 은 그 차수의 판 번호다(읽은 뒤 학생이 다시 제출했으면 409).
+ * 한 학생의 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다.
+ * `attempt` 는 보고 고른 차수(가장 최근 제출 차수)의 번호, `revision` 은 그 차수의 판 번호다. 판 번호는 차수마다 따로 오르므로
+ * 둘 다 맞아야 적는다 — 읽은 뒤 학생이 다시 제출했으면 판 번호가 우연히 같아도 409.
  */
 export const englishReadingJudgeSchema = z.strictObject({
+  attempt: z.number().int().min(1),
   revision: z.number().int().min(1),
   verdicts: z
     .record(englishReadingQuestionIdSchema, z.enum(["correct", "wrong"]))

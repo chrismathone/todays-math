@@ -27,8 +27,8 @@ import {
 } from "@/contracts/englishReadingStudent.contract";
 import { kstDateOf } from "@/lib/kstDate";
 
-import { freezeReadingSnapshot, type ReadingSourceSet } from "./freeze";
-import { tallyReadingGrade } from "./grade";
+import { freezeReadingTask, type ReadingSourceSet } from "./freeze";
+import { judgeReadingAttempts } from "./grade";
 import {
   readingFlowReview,
   readingFlowSave,
@@ -71,6 +71,11 @@ export interface ReadingTeacherAccess {
   classStudentIds(classId: string): Promise<string[] | null>;
   /** 이 교사가 과제를 걸 수 있는 학생만 */
   students(ids: readonly string[]): Promise<{ id: string; name: string }[]>;
+  /** 이 반들과 학생들이 속한 지점(지점이 없으면 null) — 과제의 지점을 정한다. 겹쳐도 되고 차례는 뜻이 없다 */
+  branches(of: {
+    classIds: readonly string[];
+    studentIds: readonly string[];
+  }): Promise<(string | null)[]>;
   /** 이 교사가 과제를 걸 수 있는 반과 그 반의 지금 학생 — 과제 내기 창의 고르기 목록 */
   classes(): Promise<ReadingClassOption[]>;
 }
@@ -147,7 +152,8 @@ export interface ReadingStudentRecord {
   studentId: string;
   extraAttempts: number;
   revokedAt: string | null;
-  /** 가장 최근 제출 차수의 판 번호 — 판정을 적을 때 같이 보낸다. 제출한 차수가 없으면 null */
+  /** 가장 최근 제출 차수의 번호와 판 번호 — 판정을 적을 때 둘 다 보낸다. 제출한 차수가 없으면 둘 다 null */
+  attempt: number | null;
   revision: number | null;
   attempts: AttemptSummary[];
   questions: {
@@ -303,6 +309,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
       studentId,
       extraAttempts: target.extra_attempts,
       revokedAt: target.revoked_at,
+      attempt: graded?.ordinal ?? null,
       revision: graded?.revision ?? null,
       attempts: attempts.map((attempt) => ({
         ordinal: attempt.ordinal,
@@ -378,7 +385,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
 
     /**
      * 과제를 낸다. 같은 열쇠 · 같은 내용의 두 번째 요청은 처음 과제를 돌려준다(`created: false`).
-     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 얼리기 → 넣기.
+     * 차례: 요청 꼴 → 세트(교사의 범위) → 받는 학생(반은 걸 수 있는 반만) → 지점(하나여야 한다) → 얼리기 → 넣기.
      */
     async createTask(
       access: ReadingTeacherAccess,
@@ -432,14 +439,25 @@ export function createReadingService(deps: ReadingServiceDeps) {
       }
       if (!targets.size) throw readingInvalid("받을 학생이 없습니다.");
 
-      const frozen = freezeReadingSnapshot(sets as ReadingSourceSet[]);
-      if (!frozen.ok)
-        throw new ReadingError(
-          400,
-          "SET_INVALID",
-          "과제로 낼 수 없는 문항이 있습니다. 세트를 고친 뒤 다시 내 주세요.",
-          { issues: frozen.issues },
+      // 과제의 지점은 만든 사람이 아니라 받는 쪽이 정한다 — 지점 관리자의 범위와 에이와로 나가는 결과가 이 값을 따른다.
+      // 서비스 관리자가 다른 지점의 반에 내도 그 반의 지점이 된다. 지점이 있는 학생과 없는 학생이 섞인 것도 섞인 것이다.
+      const branches = new Set(
+        await access.branches({
+          classIds: [...new Set(input.classIds)],
+          studentIds: [...targets.keys()],
+        }),
+      );
+      if (branches.size > 1)
+        throw readingInvalid(
+          "한 과제는 한 지점의 반 · 학생에게만 낼 수 있습니다.",
         );
+      const [branchId = null] = branches;
+
+      const frozen = freezeReadingTask(sets as ReadingSourceSet[], input.rules);
+      if (!frozen.ok)
+        throw new ReadingError(400, "SET_INVALID", frozen.message, {
+          issues: frozen.issues,
+        });
 
       const requestDigest = readingRequestDigest(input);
       const id = deps.newId();
@@ -447,7 +465,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
         const created = await insertTask(tx, {
           id,
           ownerId: access.viewer.id,
-          branchId: access.viewer.branchId ?? null,
+          branchId,
           requestId: input.requestId,
           requestDigest,
           title: input.title,
@@ -582,7 +600,8 @@ export function createReadingService(deps: ReadingServiceDeps) {
     },
 
     /**
-     * 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다. 그 학생이 가장 최근에 제출한 차수의 채점에 적고 합계를 다시 센다.
+     * 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다. 교사가 본 것이 가장 최근 제출 차수의 지금 판일 때만 받고,
+     * 문항마다 그 답이 사는 모든 제출 차수에 적는다(`judgeReadingAttempts` — 이어받은 차수가 있으면 답을 낸 차수까지).
      * 푸는 중인 다음 차수가 있어도 된다 — 그 차수는 제출할 때 이 판정을 잇는다.
      */
     async judge(
@@ -599,27 +618,38 @@ export function createReadingService(deps: ReadingServiceDeps) {
       const input = parsed.data;
       return db.transaction(async (tx) => {
         const task = await ownTask(tx, access, taskId, true);
-        const attempt = (await taskAttempts(tx, taskId, studentId))
-          .filter((entry) => entry.grade)
-          .at(-1);
-        if (!attempt?.grade) throw readingNotFound();
-        if (attempt.revision !== input.revision) throw readingConflict();
-        const verdicts = { ...attempt.grade.verdicts };
-        for (const [id, verdict] of Object.entries(input.verdicts)) {
-          if (!verdicts[id])
-            throw readingInvalid("과제에 없는 문항입니다.", { question: id });
-          verdicts[id] = { verdict, by: "teacher" };
-        }
-        if (
-          !(await updateAttempt(tx, {
-            id: attempt.id,
-            revision: attempt.revision,
-            state: attempt.state,
-            grade: tallyReadingGrade(verdicts),
-            now: deps.now().toISOString(),
-          }))
-        )
+        const submitted = (await taskAttempts(tx, taskId, studentId)).flatMap(
+          (entry) => (entry.grade ? [{ ...entry, grade: entry.grade }] : []),
+        );
+        const last = submitted.at(-1);
+        if (!last) throw readingNotFound();
+        if (last.ordinal !== input.attempt || last.revision !== input.revision)
           throw readingConflict();
+        const judged = judgeReadingAttempts(
+          submitted.map((entry) => ({
+            questionIds: entry.state.questionIds,
+            grade: entry.grade,
+          })),
+          input.verdicts,
+        );
+        if ("unknown" in judged)
+          throw readingInvalid("과제에 없는 문항입니다.", {
+            question: judged.unknown,
+          });
+        for (const [index, grade] of judged.grades.entries()) {
+          if (!grade) continue;
+          const { id, revision, state } = submitted[index]!;
+          if (
+            !(await updateAttempt(tx, {
+              id,
+              revision,
+              state,
+              grade,
+              now: deps.now().toISOString(),
+            }))
+          )
+            throw readingConflict();
+        }
         return readRecord(tx, task, studentId);
       });
     },

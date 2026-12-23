@@ -47,6 +47,7 @@ async function source() {
   await made.start(uuid(2));
   const started = await made.start(uuid(3));
   await made.submit(uuid(3), {
+    attempt: started.attempt!.ordinal,
     revision: started.attempt!.revision,
     answers: {},
   });
