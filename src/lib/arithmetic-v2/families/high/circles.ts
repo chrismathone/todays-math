@@ -196,7 +196,7 @@ const centerPoint = circle(
 );
 const diameter = circle(
   "h2-circle-diameter",
-  "지름의 양 끝 점으로 원의 방정식 구하기",
+  "지름의 양 끝점으로 원의 방정식 구하기",
   "두 점의 중점이 중심이고, 두 점 사이의 거리의 반이 반지름의 길이입니다.",
   rowsOf(
     [r(6), r(6), r(6), r(6)],
@@ -209,7 +209,7 @@ const diameter = circle(
   ),
   ([a, b, c, d]) =>
     view(
-      askCircle("다음 두 점을 지름의 양 끝 점으로 하는"),
+      askCircle("다음 두 점을 지름의 양 끝점으로 하는"),
       (t) => listed([spot("A", a, b, t), spot("B", c, d, t)], t),
       () =>
         circleAnswer([

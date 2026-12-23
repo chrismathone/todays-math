@@ -2,6 +2,8 @@ import type { ArithmeticV2Definition } from "../types";
 import { HIGH_ANTIDERIVATIVE_DEFINITIONS } from "./high/antiderivatives";
 import { HIGH_CIRCLE_DEFINITIONS } from "./high/circles";
 import { HIGH_COMPLEX_DEFINITIONS } from "./high/complex";
+import { HIGH_CONIC_LINE_DEFINITIONS } from "./high/conicLines";
+import { HIGH_CONIC_DEFINITIONS } from "./high/conics";
 import { HIGH_COORDINATE_DEFINITIONS } from "./high/coordinates";
 import { HIGH_COUNTING_DEFINITIONS } from "./high/counting";
 import { HIGH_DEFINITE_INTEGRAL_DEFINITIONS } from "./high/definiteIntegrals";
@@ -17,6 +19,7 @@ import { HIGH_INTEGRAL_DEFINITIONS } from "./high/integrals";
 import { HIGH_LIMIT_DEFINITIONS } from "./high/limits";
 import { HIGH_LOGARITHM_DEFINITIONS } from "./high/logarithm";
 import { HIGH_MATRIX_DEFINITIONS } from "./high/matrix";
+import { HIGH_PLANE_DEFINITIONS } from "./high/planes";
 import { HIGH_POLYNOMIAL_DEFINITIONS } from "./high/polynomial";
 import { HIGH_PROPOSITION_DEFINITIONS } from "./high/propositions";
 import { HIGH_RADICAL_FUNCTION_DEFINITIONS } from "./high/radicalFunctions";
@@ -24,9 +27,11 @@ import { HIGH_RATIONAL_FUNCTION_DEFINITIONS } from "./high/rationalFunctions";
 import { HIGH_SEQUENCE_LIMIT_DEFINITIONS } from "./high/sequenceLimits";
 import { HIGH_SEQUENCE_DEFINITIONS } from "./high/sequences";
 import { HIGH_SET_DEFINITIONS } from "./high/sets";
+import { HIGH_SPACE_DEFINITIONS } from "./high/space";
 import { HIGH_TRANSCENDENTAL_DEFINITIONS } from "./high/transcendental";
 import { HIGH_TRANSFORM_DEFINITIONS } from "./high/transforms";
 import { HIGH_TRIGONOMETRY_DEFINITIONS } from "./high/trigonometry";
+import { HIGH_VECTOR_DEFINITIONS } from "./high/vectors";
 
 /** 고등 연산 유형. 과목을 더할 때 여기에 잇는다. 이미 낸 유형의 id · 도메인 차례는 바꾸지 않는다. */
 export const HIGH_DEFINITIONS: readonly ArithmeticV2Definition[] = [
@@ -62,4 +67,10 @@ export const HIGH_DEFINITIONS: readonly ArithmeticV2Definition[] = [
   ...HIGH_FUNCTION_DEFINITIONS,
   ...HIGH_RATIONAL_FUNCTION_DEFINITIONS,
   ...HIGH_RADICAL_FUNCTION_DEFINITIONS,
+  // 기하
+  ...HIGH_CONIC_DEFINITIONS,
+  ...HIGH_CONIC_LINE_DEFINITIONS,
+  ...HIGH_SPACE_DEFINITIONS,
+  ...HIGH_VECTOR_DEFINITIONS,
+  ...HIGH_PLANE_DEFINITIONS,
 ];
