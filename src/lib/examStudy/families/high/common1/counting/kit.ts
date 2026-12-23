@@ -226,6 +226,47 @@ export function gridFigure(
   });
 }
 
+/** 대진표의 모양: 팀이 들어갈 자리 하나, 또는 승자끼리 맞붙는 두 쪽 */
+export type Draw = "팀" | readonly [Draw, Draw];
+/**
+ * 토너먼트 대진표 그림. 팀의 자리는 맨 아래에 두 칸 간격으로 놓고, 경기마다 두 쪽에서 올라온 선을
+ * 가로선으로 이은 뒤 그 가운데에서 위로 올린다. 맨 위의 선 하나가 우승이다.
+ */
+export function bracketFigure(tree: Draw) {
+  const lines: (readonly [Pt, Pt])[] = [];
+  let next = 0;
+  const go = (t: Draw): [number, number] => {
+    if (t === "팀") {
+      next += 2;
+      return [next - 2, 0];
+    }
+    const [x1, h1] = go(t[0]);
+    const [x2, h2] = go(t[1]);
+    const h = Math.max(h1, h2) + 2;
+    lines.push(
+      [
+        [x1, h1],
+        [x1, h],
+      ],
+      [
+        [x2, h2],
+        [x2, h],
+      ],
+      [
+        [x1, h],
+        [x2, h],
+      ],
+    );
+    return [Math.round((x1 + x2) / 2), h];
+  };
+  const [x, h] = go(tree);
+  lines.push([
+    [x, h],
+    [x, h + 1],
+  ]);
+  return plot({ axes: false, dots: [], lines });
+}
+
 /** 문자나 수의 목록을 수식으로. `$1$, $2$, $3$` */
 export const listT = (xs: readonly (number | string)[]) =>
   xs.map((x) => `$${x}$`).join(", ");

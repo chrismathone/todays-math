@@ -121,6 +121,138 @@ export function groupings(
   }
   return [...out.values()];
 }
+/**
+ * 서로 다른 것을 첫째 조에 sizes[0]개, 둘째 조에 sizes[1]개, … 넣은 것 전부(조마다 이름이 있다).
+ * 조의 이름이 없는 나눔은 이것을 `unnamed`의 열쇠로 모아 센다.
+ */
+export function splits<T>(
+  items: readonly T[],
+  sizes: readonly number[],
+): T[][][] {
+  if (!sizes.length) return items.length ? [] : [[]];
+  const [k, ...rest] = sizes;
+  const out: T[][][] = [];
+  for (const g of picks(items, k)) {
+    const left = items.filter((x) => !g.includes(x));
+    for (const r of splits(left, rest)) {
+      spend();
+      out.push([g, ...r]);
+    }
+  }
+  return out;
+}
+/** 조의 이름을 지운 열쇠: 조 안의 차례와 조들의 차례를 모두 지운다. */
+export const unnamed = (groups: readonly (readonly unknown[])[]) =>
+  groups
+    .map((g) => g.map(String).sort().join(","))
+    .sort()
+    .join("|");
+/** 서로 다른 것을 이름 없는 묶음 몇 개로 나눈 것 전부(빈 묶음 없이, 묶음의 수는 정하지 않는다) */
+export function partitions<T>(items: readonly T[]): T[][][] {
+  const out: T[][][] = [];
+  const go = (i: number, blocks: T[][]) => {
+    if (i === items.length) {
+      spend();
+      out.push(blocks.map((b) => [...b]));
+      return;
+    }
+    // 앞의 묶음 가운데 하나에 넣거나 새 묶음을 연다.
+    for (const b of blocks) {
+      b.push(items[i]);
+      go(i + 1, blocks);
+      b.pop();
+    }
+    blocks.push([items[i]]);
+    go(i + 1, blocks);
+    blocks.pop();
+  };
+  go(0, []);
+  return out;
+}
+/** 둘씩 짝을 지은 것 전부(짝에는 이름이 없다). 남은 것 가운데 맨 앞의 것과 짝이 될 것을 차례로 고른다. */
+export function pairings<T>(items: readonly T[]): T[][][] {
+  if (!items.length) return [[]];
+  const [first, ...rest] = items;
+  const out: T[][][] = [];
+  rest.forEach((mate, i) => {
+    for (const r of pairings(rest.filter((_, j) => j !== i))) {
+      spend();
+      out.push([[first, mate], ...r]);
+    }
+  });
+  return out;
+}
+/** 대진표의 모양. 잎은 팀이 들어갈 자리이고, 짝은 그 두 쪽의 승자끼리 하는 경기이다. */
+export type Bracket = "팀" | readonly [Bracket, Bracket];
+/**
+ * 대진표 그림을 읽는다. 맨 아래(y = 0)에서 올라오는 선의 끝이 팀의 자리이고, 맨 위의 끝 하나에서
+ * 내려오며 선이 둘로 갈라지는 곳이 경기이다. 끊기거나 고리가 있거나 셋으로 갈라지는 그림은 거절한다.
+ */
+export function readBracket(spec: unknown) {
+  const s = readStreets(spec);
+  const next = new Map<string, string[]>();
+  for (const k of s.steps) {
+    const [p, q] = k.split("|");
+    next.set(p, [...(next.get(p) ?? []), q]);
+    next.set(q, [...(next.get(q) ?? []), p]);
+  }
+  const y = (p: string) => Number(p.split(",")[1]);
+  need(
+    next.size === s.steps.size + 1,
+    "대진표의 선이 끊겼거나 고리가 있습니다.",
+  );
+  const ends = [...next].filter(([, v]) => v.length === 1).map(([p]) => p);
+  const top = ends.reduce((a, b) => (y(b) > y(a) ? b : a));
+  need(
+    y(top) > 0 && ends.filter((p) => y(p) === y(top)).length === 1,
+    "대진표의 맨 위를 읽을 수 없습니다.",
+  );
+  need(
+    ends.every((p) => p === top || y(p) === 0),
+    "팀의 자리가 맨 아래에 있지 않습니다.",
+  );
+  let seen = 0;
+  const walk = (at: string, from: string): Bracket => {
+    seen++;
+    const go = next.get(at)!.filter((p) => p !== from);
+    need(go.length <= 2, "선이 셋으로 갈라집니다.");
+    if (!go.length) return "팀";
+    if (go.length === 1) return walk(go[0], at);
+    return [walk(go[0], at), walk(go[1], at)];
+  };
+  const tree = walk(top, "");
+  need(seen === next.size, "대진표의 선이 끊겼습니다.");
+  return { tree, teams: ends.length - 1, drawn: s.drawn };
+}
+/**
+ * 대진표에 팀을 넣는 방법 전부를 늘어놓고, 경기마다 맞붙는 두 쪽의 좌우만 바꾼 것을 하나로 센다.
+ * 같은 대진표의 열쇠는 경기마다 두 쪽의 열쇠를 사전 순으로 놓아 만든다.
+ */
+export function brackets(tree: Bracket, teams: readonly string[]) {
+  return lines(teams).map((order) => {
+    let i = 0;
+    const key = (t: Bracket): string => {
+      if (t === "팀") return order[i++];
+      return `(${[key(t[0]), key(t[1])].sort().join(" ")})`;
+    };
+    return { order, key: key(tree) };
+  });
+}
+/** 대진표에서 팀이 들어간 자리의 경기 깊이(맨 위의 결승이 1) 등을 읽기 위한 트리 탐색 */
+export function slotsOf(tree: Bracket, order: readonly string[]) {
+  let i = 0;
+  const out = new Map<string, { path: string; sibling: Bracket }>();
+  const go = (t: Bracket, path: string, sibling: Bracket) => {
+    if (t === "팀") {
+      out.set(order[i++], { path, sibling });
+      return;
+    }
+    go(t[0], `${path}0`, t[1]);
+    go(t[1], `${path}1`, t[0]);
+  };
+  go(tree, "", "팀");
+  return out;
+}
 /** 점과 그 점을 잇는 길에서, from에서 to까지 같은 점을 두 번 지나지 않는 길 전부 */
 export function walks(
   edges: readonly (readonly [string, string])[],
