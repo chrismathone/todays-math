@@ -726,7 +726,7 @@ export const k03a: readonly HighSpec[] = [
       [5, 4],
       [6, 3],
       [6, 5],
-      [7, 4],
+      [8, 5],
     ] as [a: number, b: number][],
     make(a: number, b: number) {
       const x = C(a, 2);
