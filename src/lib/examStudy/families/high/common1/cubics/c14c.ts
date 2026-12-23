@@ -61,7 +61,7 @@ export const middle: readonly HighSpec[] = [
       [0, 1, 2, 3, 4, 3],
       [-1, 1, 2, -2, -3, 1],
       [1, 2, 4, 5, -2, 2],
-      [-2, 0, 1, 1, -4, 0],
+      [-2, 0, 1, 1, -4, 1],
       [0, 2, 3, -4, 5, 1],
     ] as [a: number, b: number, c: number, k: number, t: number, place: number][],
     make(a: number, b: number, c: number, k: number, t: number, place: number) {
@@ -81,7 +81,7 @@ export const middle: readonly HighSpec[] = [
         wrong: (() => {
           const core: [number, string][] = [
             [shift(m), "같은 값을 빼지 않고 $P(x)$를 세 일차식의 곱으로 보았다."],
-            [shift(-d), "$P(x)$에서 뺀 값과 우변을 옮기면서 부호를 바꾸지 않았다."],
+            [shift(-d), `$${linear([a, b, c])}=${d}$에서 $${d}$를 좌변으로 옮길 때 부호를 바꾸지 않았다.`],
             [flip, "인수정리에서 $x-a$ 대신 $x+a$를 인수로 썼다."],
             [-t, "구한 실근의 부호를 바꾸어 읽었다."],
             [-quad[1] / 2, "남은 이차방정식의 허근의 실수부분을 실근으로 보았다."],
@@ -407,7 +407,7 @@ export const middle: readonly HighSpec[] = [
       `가로, 세로, 높이의 길이가 각각 $x\\,\\mathrm{cm}$, $(x+@)\\,\\mathrm{cm}$, $(x+@)\\,\\mathrm{cm}$인 직육면체에서 부피를 나타내는 수가 겉넓이를 나타내는 수보다 $@$만큼 작다. 이 직육면체의 가장 긴 모서리의 길이는 몇 $\\mathrm{cm}$인지 구하고, 그 과정을 서술하시오.`,
     ],
     args: [
-      [1, 2, 10],
+      [1, 4, 9],
       [1, 3, 5],
       [2, 3, 6],
       [1, 2, 8],
@@ -440,7 +440,7 @@ export const middle: readonly HighSpec[] = [
             `${k > 0 ? `부피에서 겉넓이를 뺀 값이 $${k}$` : `겉넓이에서 부피를 뺀 값이 $${-k}$`}이므로 정리하면 $${poly(cs)}=0$이다. $P(x)=${poly(cs)}$라 하면 $${evalT(cs, t)}$이므로 $x=${t}$는 근이고, 조립제법으로 나누면 $P(x)=${lin(t)}(${poly(quad)})$이다.`,
             `방정식을 바르게 세웠으나 인수정리로 근을 찾지 못했다.`,
             `상수항의 양의 약수를 차례로 넣어 근을 찾아도 된다.`,
-            `차의 방향을 바꾸어 상수항의 부호를 잘못 썼다.`,
+            `차의 방향을 바꾸어 상수항을 잘못 썼다.`,
           ],
           [
             kind === "imag"
