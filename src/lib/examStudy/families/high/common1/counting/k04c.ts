@@ -104,6 +104,11 @@ export const k04c: readonly HighSpec[] = [
       need(f0 + f2 + fAll === T, "경우를 모두 더한 값이 전체와 다릅니다.");
       const f1 = T - f0;
       const v = [f0, f1, f2][form];
+      /** «적어도 두 명»은 해설이 전체에서 빼므로 경우를 나누지 않는다. */
+      const why =
+        form === 1
+          ? "«적어도 두 명»을 전체에서 세 학생이 모두 서로 다른 조인 경우를 빼는 것으로 바꾸고, 인원이 같은 두 조가 전체를 셀 때는 구별되지 않지만 세 학생이 따로 들면 구별된다는 것을 판단해야 한다."
+          : undefined;
       const common = `인원이 $${a}$명인 조는 하나뿐이어서 다른 조와 구별되지만, $${b}$명인 두 조는 그 안에 든 학생으로만 구별된다.`;
       const zeroT = `$${a}$명인 조에 들어갈 학생을 세 학생 가운데 고르는 경우는 $3$가지이고, 그 조의 나머지 ${many(a - 1)}명을 세 학생이 아닌 $${n - 3}$명 가운데에서 고르는 경우는 $${cWays(n - 3, a - 1)}$가지이다. 남은 두 학생 가운데 한 명이 든 $${b}$명인 조의 나머지 ${many(b - 1)}명을 남은 $${n - a - 2}$명 가운데에서 고르는 경우는 $${cWays(n - a - 2, b - 1)}$가지이고, 나머지 학생은 마지막 조가 된다.`;
       const steps =
@@ -228,6 +233,7 @@ export const k04c: readonly HighSpec[] = [
         branch: ["모두 다른 조", "적어도 두 명이 같은 조", "두 명만 같은 조"][
           form
         ],
+        ...(why && { why }),
         slots: [n, ...sizes],
         answer: `$${v}$`,
         steps,
@@ -644,7 +650,7 @@ export const k04c: readonly HighSpec[] = [
         "여학생 수로 센 값이 다릅니다.",
       );
       const direct1 = `여학생 수로 경우를 나누어 바로 세는 방법이면, 조마다 든 여학생 수를 큰 것부터 쓰면 ${direct.map((x) => sizeT(x.p)).join(", ")}${direct.length === 1 ? "뿐이고" : "의 경우가 있고"}, 여학생이 든 조는 그 여학생으로 서로 구별된다.`;
-      const direct2 = `여학생 수로 나눈 방법이면, ${direct.map((x) => x.text).join(", ")}이다. ${direct.length > 1 ? `따라서 $${direct.map((x) => x.w).join("+")}=${v}$이다.` : `따라서 구하는 경우의 수는 $${v}$이다.`}`;
+      const direct2 = `여학생 수로 나눈 방법에서는, ${direct.map((x) => x.text).join(", ")}이다. ${direct.length > 1 ? `따라서 $${direct.map((x) => x.w).join("+")}=${v}$이다.` : `따라서 구하는 경우의 수는 $${v}$이다.`}`;
       // 한 학생을 정해 그와 같은 조가 될 학생을 고르는 것을 되풀이하면 조의 차례가 생기지 않는다.
       const oneSteps = range(0, k - 2).map(
         (i) => [n - i * m - 1, m - 1] as const,

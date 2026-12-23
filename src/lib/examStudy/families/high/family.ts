@@ -232,6 +232,7 @@ export function createHighItemFamily(
       ],
       value: answer,
       ...(item.figure && { figureSpec: item.figure }),
+      ...(item.why && { why: item.why }),
     };
   });
 
@@ -310,11 +311,16 @@ export function createHighItemFamily(
       notes,
     } satisfies HighItemInfo,
   };
-  if (written) return { ...createReasoningFamily(author), ...shared };
+  if (written) {
+    if (cases.some((c) => c.why))
+      throw Error(`${id} 서술형은 문항마다 난도 근거를 달리 쓸 수 없습니다.`);
+    return { ...createReasoningFamily(author), ...shared };
+  }
 
   /* 객관식 · 단답형 */
-  const tasks = cases.map((c) => {
-    const { corrected, insight } = prepareReasoningText(author, {
+  const tasks = cases.map(({ why, ...c }) => {
+    const own = why ? { ...author, insight: plainMath(why) } : author;
+    const { corrected, insight } = prepareReasoningText(own, {
       ...c,
       methods: [NO_MARK, NO_MARK],
     });

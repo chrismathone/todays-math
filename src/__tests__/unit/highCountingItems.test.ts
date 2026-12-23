@@ -379,6 +379,53 @@ describe("경우의 수의 유형", () => {
         expect(text, f.id).not.toMatch(formula);
       }
   });
+  it("조 나누기(HC10304)는 사람 이름에 조합 기호와 같은 C를 쓰지 않고, 다른 풀이의 «방법이면, …이면» 이 겹치지 않는다", () => {
+    // 재검토 3차: 61~65 의 이름 «C, D» 가 해설의 ${}_{n}\mathrm{C}_{r}$ 와 한 문단에 섞였고,
+    // 공식을 지운 자리에 «…방법이면, $(2, 1, 1)$이면» 이 남았다.
+    const nameC = (t: string) =>
+      /(^|[^A-Za-z\\{])C(?![A-Za-z])/.test(t.replace(/\$[^$]*\$/g, " "));
+    const twice = /방법이면,\s*\$\([^$]*\)\$이면/;
+    expect(nameC("A, B, C, D가 아닌")).toBe(true);
+    expect(nameC("C와 D는")).toBe(true);
+    expect(nameC("${}_{6}\\mathrm{C}_{3}=20$가지")).toBe(false);
+    expect("개수를 먼저 정하는 방법이면, $(2, 1, 1)$이면 $2$개").toMatch(twice);
+    let seen = 0;
+    for (const f of families.filter((f) => f.high.lesson === "HC10304"))
+      for (const item of itemsOf(f)) {
+        const note = f.high.notes.get(stableStringify(item.parameters));
+        const text = [
+          item.content,
+          item.solution,
+          ...(item.difficultyBasis ?? []),
+          f.high.spec.plan,
+          ...(note?.distractors ?? []),
+          JSON.stringify(item.rubric ?? "").replaceAll("\\\\", "\\"),
+        ].join("\n");
+        expect(nameC(text), `${f.id} ${item.content}`).toBe(false);
+        expect(text, f.id).not.toMatch(twice);
+        seen++;
+      }
+    expect(seen).toBe(150);
+  });
+  it("조 나누기(HC10304)의 난도 근거는 그 문항의 해설에 없는 판단을 말하지 않는다", () => {
+    // 재검토 3차: 종목이 두 개면 «A, B가 같은 종목인 경우를 거를» 일이 없고,
+    // «적어도 두 명»은 전체에서 빼므로 «어느 인원의 조인지로 경우를 나눌» 일이 없다.
+    let seen = 0;
+    for (const f of families.filter((f) => f.high.lesson === "HC10304"))
+      for (const item of itemsOf(f)) {
+        const basis = (item.difficultyBasis ?? []).join(" ");
+        if (/이런 경우는 없다/.test(item.solution)) {
+          expect(basis, item.content).not.toMatch(/걸러야/);
+          seen++;
+        }
+        if (/적어도 두 명이 같은 조/.test(item.content)) {
+          expect(basis, item.content).not.toMatch(/경우를 나누어야/);
+          expect(item.solution).not.toMatch(/경우를 나눈다/);
+          seen++;
+        }
+      }
+    expect(seen).toBe(4);
+  });
   it("조 나누기(HC10304) 서술형의 단계 흔한 오류는 끝 값이 정답이나 바른 풀이의 계산 결과와 같지 않다", () => {
     // 채점자가 학생의 수만 보고 오류인지 바른 풀이인지 가를 수 있어야 한다(재검토 2차).
     // 바른 풀이의 계산 결과 = 해설 · 다른 풀이의 «…=N» 과 홀로 적힌 열 이상의 수.
