@@ -13,6 +13,7 @@ import {
   size,
 } from "@/lib/examStudy/families/high/common1/roots/absolute";
 import {
+  givenAnswer,
   looseDiscriminant,
   needlessParens,
 } from "@/lib/examStudy/families/high/common1/roots/wording";
@@ -119,6 +120,27 @@ describe("값은 맞아도 지면에 남는 흠", () => {
     expect(
       looseDiscriminant("방정식 $(x-a)(x-b)-1=0$의 판별식의 최솟값"),
     ).toEqual([]);
+    const prompt = "이차방정식 $x^2-3x+1=0$의 두 근의 역수를 두 근으로";
+    for (const same of ["$x^2-3x+1=0$", "$2x^2-6x+2=0$"])
+      expect(givenAnswer(prompt, same), same).toHaveLength(1);
+    for (const other of ["$x^2+3x+1=0$", "$x=3$", "$3$", "$1+\\sqrt{2}$"])
+      expect(givenAnswer(prompt, other), other).toEqual([]);
+  });
+  it("서술형의 부분 점수는 만점의 내용이 아니라 덜 한 상태를 적는다", () => {
+    // 마침꼴로 끝나는 «…을 구했다»는 만점의 내용과 같아진다.
+    const unfinished =
+      /으나|지 않았|지 못했|못했다|하나만|만 바르게|일부만|하나라도|가운데 하나를|한쪽만/;
+    let count = 0;
+    for (const { specs } of rootLessons)
+      for (const s of specs.filter((t) => t.format === "서술형"))
+        for (const a of s.args)
+          for (const step of s.make(...a).steps)
+            if (typeof step !== "string") {
+              count += 1;
+              expect(step[1], s.key).toMatch(unfinished);
+            }
+    // 문항마다 채점 줄이 둘 이상이다.
+    expect(count).toBeGreaterThanOrEqual(2 * 50 * codes.length);
   });
   it("네 차시의 발문 · 보기 · 해설에 그런 흠이 없다", () => {
     let count = 0;
@@ -130,6 +152,7 @@ describe("값은 맞아도 지면에 남는 흠", () => {
         count += 1;
         expect(needlessParens(text), f.id).toEqual([]);
         expect(looseDiscriminant(item.content), f.id).toEqual([]);
+        expect(givenAnswer(item.content, item.answer), f.id).toEqual([]);
       }
     expect(count).toBe(150 * codes.length);
   });

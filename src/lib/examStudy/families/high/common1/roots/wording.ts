@@ -18,6 +18,40 @@ export const needlessParens = (text: string): string[] =>
     ...(math.match(TALL) ?? []),
   ]);
 
+const formulas = (text: string): string[] =>
+  [...text.matchAll(/\$([^$]*)\$/g)].map(([, math]) =>
+    math.replace(/\s|\\left|\\right/g, "").replaceAll("\\dfrac", "\\frac"),
+  );
+/** 정수 계수의 `ax^2+bx+c(=0)`을 첫 계수로 나눈 비. 그 꼴이 아니면 null */
+function ratio(math: string): string | null {
+  const m = /^(-?\d*)x\^2(?:([+-]\d*)x)?([+-]\d+)?(?:=0)?$/.exec(math);
+  if (!m) return null;
+  const unit = (s: string | undefined, none: number) =>
+    s === undefined
+      ? none
+      : s === "" || s === "+"
+        ? 1
+        : s === "-"
+          ? -1
+          : Number(s);
+  const a = unit(m[1], 1);
+  return [unit(m[2], 0) / a, unit(m[3], 0) / a].join("|");
+}
+/**
+ * 발문이 이미 준 식이 그대로 정답이 되는 것.
+ * 수 하나나 문자 하나는 우연히 같을 수 있으므로 문자와 연산이 함께 든 식만 본다.
+ */
+export function givenAnswer(prompt: string, answer: string): string[] {
+  const given = formulas(prompt);
+  const ratios = new Set(given.map(ratio));
+  return formulas(answer).filter((math) => {
+    if (!/[a-z]/.test(math.replace(/\\[a-z]+/g, ""))) return false;
+    if (!/[+=^-]/.test(math)) return false;
+    const r = ratio(math);
+    return given.includes(math) || (r !== null && ratios.has(r));
+  });
+}
+
 /**
  * 판별식의 «값»을 묻는 발문인데 방정식이 `(이차식)=0` 꼴이 아닌 것.
  * 양변을 상수로 나누면 판별식의 값이 달라져 옳은 풀이의 답이 갈린다.
