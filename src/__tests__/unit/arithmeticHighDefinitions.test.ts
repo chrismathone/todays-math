@@ -93,13 +93,12 @@ describe("고등 연산 유형", () => {
     const sorted = sortArithmeticCatalog(listArithmeticV2Types());
     const ranks = sorted.map((t) => ARITHMETIC_GRADES.indexOf(t.grade));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-    expect([
+    const units = (grade: string) => [
       ...new Set(
-        sorted
-          .filter((t) => t.grade === "공통수학1")
-          .map((t) => t.curriculum.unit),
+        sorted.filter((t) => t.grade === grade).map((t) => t.curriculum.unit),
       ),
-    ]).toEqual([
+    ];
+    expect(units("공통수학1")).toEqual([
       "다항식의 연산",
       "항등식과 나머지정리",
       "인수분해",
@@ -110,6 +109,19 @@ describe("고등 연산 유형", () => {
       "여러 가지 부등식",
       "순열과 조합",
       "행렬",
+    ]);
+    expect(units("대수")).toEqual([
+      "지수",
+      "로그",
+      "지수함수와 로그함수",
+      "지수방정식과 지수부등식",
+      "로그방정식과 로그부등식",
+      "삼각함수",
+      "삼각함수의 그래프",
+      "사인법칙과 코사인법칙",
+      "등차수열과 등비수열",
+      "수열의 합",
+      "수열의 귀납적 정의",
     ]);
   });
 
@@ -195,7 +207,9 @@ describe("고등 연산 유형", () => {
       const problems = arithmeticToStudioProblems(sheet);
       expect(problems).toHaveLength(definitions.length * 5);
       for (const problem of problems) {
-        expect(problem.grade).toBe("공통수학1");
+        expect(problem.grade).toBe(
+          definitions.find((d) => d.id === problem.arithmetic?.groupKey)?.grade,
+        );
         for (const part of tokenizeMath(
           `${problem.content}\n${problem.answer}`,
         ))

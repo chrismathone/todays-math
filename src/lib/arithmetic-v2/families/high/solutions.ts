@@ -276,7 +276,7 @@ export function intersect(a: readonly Piece[], b: readonly Piece[]): Piece[] {
   );
 }
 
-function endText([n, k, r, d]: End, latex: boolean): string {
+export function endText([n, k, r, d]: End, latex: boolean): string {
   if (k === 0) return fractionText(rational(n, d), latex);
   const body = radicalText(Math.abs(k), r, latex);
   if (n === 0 && d > 1 && latex)
@@ -425,7 +425,7 @@ export function labelledAnswer(
     exact: reduced.flatMap((v) => v.map(String)),
     text: labels.map((l, i) => `${l}: ${fractionText(reduced[i])}`).join(", "),
     latex: labels
-      .map((l, i) => `{\\text{${l}: }${fractionText(reduced[i], true)}}`)
+      .map((l, i) => `{\\text{${l}: }{${fractionText(reduced[i], true)}}}`)
       .join(",\\ \\allowbreak "),
   };
 }

@@ -37,6 +37,7 @@ export type ArithmeticGrade = (typeof ARITHMETIC_GRADES)[number];
 export const ARITHMETIC_OPEN_GRADES: readonly ArithmeticGrade[] = [
   ...ARITHMETIC_SCHOOL_GRADES,
   "공통수학1",
+  "대수",
 ];
 export function isArithmeticHighSubject(grade: string): boolean {
   return (ARITHMETIC_HIGH_SUBJECTS as readonly string[]).includes(grade);
@@ -55,7 +56,10 @@ export type ArithmeticStrand =
   | "함수"
   | "자료·확률"
   | "복소수"
-  | "행렬";
+  | "행렬"
+  | "지수·로그"
+  | "삼각함수"
+  | "수열";
 export type ArithmeticCurriculum = {
   /** 고등 과목은 학교마다 여는 학기가 달라 `null` 이다. */
   semester: 1 | 2 | null;

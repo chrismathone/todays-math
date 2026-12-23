@@ -160,6 +160,19 @@ const HIGH_UNIT_ORDER: Readonly<
     "순열과 조합",
     "행렬",
   ],
+  대수: [
+    "지수",
+    "로그",
+    "지수함수와 로그함수",
+    "지수방정식과 지수부등식",
+    "로그방정식과 로그부등식",
+    "삼각함수",
+    "삼각함수의 그래프",
+    "사인법칙과 코사인법칙",
+    "등차수열과 등비수열",
+    "수열의 합",
+    "수열의 귀납적 정의",
+  ],
 };
 
 type Placed = Pick<ArithmeticV2CatalogEntry, "grade" | "curriculum">;

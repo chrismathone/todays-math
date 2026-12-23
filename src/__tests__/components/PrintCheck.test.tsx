@@ -310,7 +310,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 207: listening-practice-exam-homework — «실전처럼» 낸 과제의 학생 A4 · 검사표(2026-12-23).
     // 208: high-common1-quadratic-graphs-20261223 — 공통수학1 이차함수 자체 문항의 그래프 · 도형 그림.
     // 209: arithmetic-high-common1-20261223 — 고등 연산대장 공통수학1 다항식 · 복소수.
-    expect(ITEMS.length).toBe(209);
+    // 210: arithmetic-high-algebra-20261223 — 고등 연산대장 대수 열한 단원.
+    expect(ITEMS.length).toBe(210);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
