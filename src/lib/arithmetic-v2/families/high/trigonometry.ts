@@ -5,12 +5,14 @@ import {
   coprime,
   extremaAgree,
   frac,
+  given,
   isSurd,
   listed,
   lowest,
   numberAnswer,
   numberValue,
   plus,
+  type Q,
   q,
   readSurd,
   shown,
@@ -20,7 +22,6 @@ import {
   surdValue,
   tail,
   times,
-  type Q,
 } from "./algebraShared";
 import {
   defineHigh,
@@ -142,9 +143,10 @@ const toRadian = defineHigh({
   ...basic,
   id: "alg-angle-to-radian",
   title: "육십분법을 호도법으로 나타내기",
-  description: "180도가 호도법으로 얼마인지 이용합니다.",
+  description: "180도가 호도법으로 파이임을 이용합니다.",
   domain: tuples(DEGREES.map((n) => [n])),
-  prompt: ([n]) => both((t) => degree(n, t), "각을 호도법으로 나타내시오."),
+  prompt: ([n]) =>
+    both((t) => degree(n, t), "다음 각을 호도법으로 나타내시오."),
   solve: ([n]) => angle.write(...q(n, 180)),
   check([n], answer) {
     const v = angle.read(answer);
@@ -155,10 +157,10 @@ const toDegree = defineHigh({
   ...basic,
   id: "alg-angle-to-degree",
   title: "호도법을 육십분법으로 나타내기",
-  description: "호도법의 각에 180도를 대응시킵니다.",
+  description: "호도법의 파이가 180도임을 이용합니다.",
   domain: tuples(DEGREES.map((n) => [...q(n, 180)])),
   prompt: ([n, d]) =>
-    both((t) => angleText(n, d, t), "각을 육십분법으로 나타내시오."),
+    both((t) => angleText(n, d, t), "다음 각을 육십분법으로 나타내시오."),
   solve: ([n, d]) => degreeShown.write((180 * n) / d),
   check([n, d], answer) {
     const v = degreeShown.read(answer);
@@ -180,7 +182,8 @@ const generalAngle = defineHigh({
   ...basic,
   id: "alg-angle-general",
   title: "동경이 나타내는 일반각",
-  description: "한 바퀴의 정수배를 빼서 가장 작은 양의 각을 찾습니다.",
+  description:
+    "한 바퀴의 정수배를 더하거나 빼서 0도 이상이고 한 바퀴보다 작은 각을 찾습니다.",
   // [0, 도, 1] · [1, 분자, 분모]
   domain: tuples([
     ...range(-150, 300)
@@ -197,8 +200,8 @@ const generalAngle = defineHigh({
     both(
       (t) => (mode ? angleText(n, d, t) : degree(n, t)),
       mode
-        ? "각의 동경이 나타내는 일반각을 $2n\\pi+\\theta$ 꼴로 나타내시오. (단, $n$은 정수, $0\\le\\theta\\lt 2\\pi$)"
-        : "각의 동경이 나타내는 일반각을 $360^{\\circ}\\times n+\\alpha^{\\circ}$ 꼴로 나타내시오. (단, $n$은 정수, $0^{\\circ}\\le\\alpha^{\\circ}\\lt 360^{\\circ}$)",
+        ? "다음 각의 동경이 나타내는 일반각을 $2n\\pi+\\theta$ 꼴로 나타내시오. (단, $n$은 정수, $0\\le\\theta\\lt 2\\pi$)"
+        : "다음 각의 동경이 나타내는 일반각을 $360^{\\circ}\\times n+\\alpha^{\\circ}$ 꼴로 나타내시오. (단, $n$은 정수, $0^{\\circ}\\le\\alpha^{\\circ}\\lt 360^{\\circ}$)",
     ),
   solve([mode, n, d]) {
     const turn = 360 * (mode ? 0 : 1) + 2 * d * mode;
@@ -251,7 +254,7 @@ const sector = defineHigh({
   prompt: ([r, n, d]) =>
     both(
       (t) => listed([`r=${r}`, `${theta(t)}=${angleText(n, d, t)}`], t),
-      "반지름의 길이가 $r$, 중심각의 크기가 $\\theta$인 부채꼴의 호의 길이와 넓이를 차례로 구하시오.",
+      "반지름의 길이 $r$, 중심각의 크기 $\\theta$가 다음과 같은 부채꼴의 호의 길이와 넓이를 차례로 구하시오.",
     ),
   solve: ([r, n, d]) =>
     sectorShown.write(...q(r * n, d), ...q(r * r * n, 2 * d)),
@@ -275,7 +278,7 @@ const sectorAngle = shown(
 const sectorInverse = defineHigh({
   ...basic,
   id: "alg-sector-radius-angle",
-  title: "호의 길이와 넓이로 부채꼴의 각 구하기",
+  title: "호의 길이와 넓이로 반지름과 중심각 구하기",
   description: "넓이가 반지름과 호의 길이의 곱의 절반임을 이용합니다.",
   // [r, n, d, π 여부] — 중심각 n/d (또는 (n/d)π)
   domain: tuples(
@@ -303,7 +306,7 @@ const sectorInverse = defineHigh({
         [`l=${one((r * n) / d)}`, `S=${one((r * r * n) / d / 2)}`],
         t,
       );
-    }, "호의 길이가 $l$, 넓이가 $S$인 부채꼴의 반지름의 길이와 중심각의 크기를 차례로 구하시오."),
+    }, "호의 길이 $l$, 넓이 $S$가 다음과 같은 부채꼴의 반지름의 길이와 중심각의 크기를 차례로 구하시오."),
   solve: (v) => sectorAngle.write(...v),
   check([r, n, d, pi], answer) {
     const v = sectorAngle.read(answer);
@@ -336,7 +339,7 @@ const pointValues = defineHigh({
   ...basic,
   id: "alg-trig-point",
   title: "동경 위의 점으로 삼각함수의 값 구하기",
-  description: "원점에서 점까지의 거리를 구해 정의에 넣습니다.",
+  description: "원점에서 점까지의 거리를 구해 삼각함수의 정의에 대입합니다.",
   domain: tuples([
     ...nonzero(5).flatMap((x) =>
       nonzero(5)
@@ -365,7 +368,7 @@ const pointValues = defineHigh({
   prompt: ([x, y]) =>
     both(
       (t) => (t ? `{\\mathrm{P}}(${x},\\ ${y})` : `P(${x}, ${y})`),
-      "원점 ${\\mathrm{O}}$와 점 ${\\mathrm{P}}$를 이은 선분을 동경으로 하는 각의 크기를 $\\theta$라고 할 때, $\\sin{\\theta}$, $\\cos{\\theta}$, $\\tan{\\theta}$의 값을 차례로 구하시오.",
+      "원점 ${\\mathrm{O}}$와 다음 점 ${\\mathrm{P}}$를 지나는 동경 ${\\mathrm{OP}}$가 나타내는 각의 크기를 $\\theta$라고 할 때, $\\sin{\\theta}$, $\\cos{\\theta}$, $\\tan{\\theta}$의 값을 차례로 구하시오.",
     ),
   solve([x, y]) {
     const r = x * x + y * y;
@@ -568,7 +571,7 @@ const givenOne = defineHigh({
         ],
         t,
       );
-    }, `등식이 성립할 때, ${asked}의 값을 차례로 구하시오.`);
+    }, `다음을 만족시키는 $\\theta$에 대하여 ${asked}의 값을 차례로 구하시오.`);
   },
   solve([f, at, a, b]) {
     const [s, c] = SIGNS[at];
@@ -638,7 +641,7 @@ const sumRelation = defineHigh({
   ...basic,
   id: "alg-trig-sum-product",
   title: "사인과 코사인의 합 또는 차로 식의 값 구하기",
-  description: "주어진 등식을 제곱해 두 값의 곱을 먼저 구합니다.",
+  description: "주어진 등식을 제곱해 두 값의 곱을 구합니다.",
   domain: tuples(
     SUM_ASKS.flatMap((_, ask) =>
       [1, -1].flatMap((s) =>
@@ -652,15 +655,8 @@ const sumRelation = defineHigh({
   ),
   prompt: ([ask, s, n, d]) =>
     both(
-      (t) =>
-        listed(
-          [
-            `${trig(0, theta(t), t)} ${s > 0 ? "+" : "-"} ${trig(1, theta(t), t)}=${frac(n, d, t)}`,
-            SUM_ASKS[ask].text(s, t),
-          ],
-          t,
-        ),
-      "앞의 등식이 성립할 때, 뒤의 식의 값을 구하시오.",
+      (t) => SUM_ASKS[ask].text(s, t),
+      `${given(`${trig(0, "\\theta", true)} ${s > 0 ? "+" : "-"} ${trig(1, "\\theta", true)}=${frac(n, d, true)}`)}일 때, 다음 식의 값을 구하시오.`,
     ),
   solve([ask, s, n, d]) {
     const k = q(n, d);
@@ -890,7 +886,8 @@ const periodType = defineHigh({
   ...graph,
   id: "alg-trig-period-extrema",
   title: "삼각함수의 주기와 최댓값, 최솟값",
-  description: "각의 계수로 주기를, 앞의 계수와 상수로 최대·최소를 정합니다.",
+  description:
+    "x의 계수로 주기를, 삼각함수의 계수와 상수항으로 최대·최소를 정합니다.",
   // y = a f((n/d)x + (p/12)π·…) + c
   domain: tuples(
     [0, 1].flatMap((f) =>
@@ -917,7 +914,7 @@ const periodType = defineHigh({
         ? paren(`${x} ${p < 0 ? "-" : "+"} ${angleText(Math.abs(p), 12, t)}`, t)
         : x;
       return `y=${joined([[a, trig(f, inside, t)]])}${tail(c)}`;
-    }, "함수의 주기, 최댓값, 최솟값을 차례로 구하시오."),
+    }, "다음 함수의 주기, 최댓값, 최솟값을 차례로 구하시오."),
   solve: ([, a, n, d, , c]) =>
     periodShown.write(...q(2 * d, n), Math.abs(a) + c, c - Math.abs(a)),
   // 한 주기 안의 값을 훑어 최대 · 최소를 보고, 더 짧은 주기가 없는지 확인한다.
@@ -940,7 +937,7 @@ const tangentPeriod = defineHigh({
   ...graph,
   id: "alg-trig-tangent-period",
   title: "탄젠트함수의 주기",
-  description: "탄젠트함수의 주기를 각의 계수로 나눕니다.",
+  description: "탄젠트함수의 주기를 x의 계수의 절댓값으로 나눕니다.",
   domain: tuples(
     nonzero(3).flatMap((a) =>
       [
@@ -959,7 +956,7 @@ const tangentPeriod = defineHigh({
   prompt: ([a, n, d, c]) =>
     both(
       (t) => `y=${joined([[a, trig(2, scaled(n, d, t), t)]])}${tail(c)}`,
-      "함수의 주기를 구하시오.",
+      "다음 함수의 주기를 구하시오.",
     ),
   solve: ([, n, d]) => angle.write(...q(d, n)),
   check([a, n, d, c], answer) {
@@ -978,7 +975,7 @@ const findCoefficients = defineHigh({
   ...graph,
   id: "alg-trig-find-coefficients",
   title: "주기와 최대·최소로 계수 구하기",
-  description: "최댓값과 최솟값의 차로 앞의 계수를 정합니다.",
+  description: "최댓값과 최솟값으로 a, c를, 주기로 b를 구합니다.",
   // [함수, a, b 의 분자, 분모, c]
   domain: tuples(
     [0, 1].flatMap((f) =>
@@ -1115,7 +1112,7 @@ const basicEquation = defineHigh({
   prompt: ([f, at, style]) =>
     both(
       (t) => valueSides(f, at, style, "x", t).join("="),
-      `${TURN}방정식을 푸시오.`,
+      `${TURN}다음 방정식을 푸시오.`,
     ),
   solve: ([f, at]) => anglesAnswer(sameValue(f, at).map((k) => q(k, 12))),
   check: ([f, at], answer) =>
@@ -1160,7 +1157,7 @@ const shiftedEquation = defineHigh({
         ? paren(`${x} ${p < 0 ? "-" : "+"} ${angleText(Math.abs(p), 12, t)}`, t)
         : x;
       return valueSides(f, at, 0, body, t).join("=");
-    }, `${TURN}방정식을 푸시오.`),
+    }, `${TURN}다음 방정식을 푸시오.`),
   // 각 전체가 15°·(k + 24j) 이고 x = (w/m)(각 − p)
   solve: ([f, at, m, w, p]) =>
     anglesAnswer(
@@ -1250,7 +1247,7 @@ const quadraticEquation = defineHigh({
   prompt: ([f, form, u, v]) =>
     both(
       (t) => `${quadraticTrig(f, form, quadraticOf(u, v), t)}=0`,
-      `${TURN}방정식을 푸시오.`,
+      `${TURN}다음 방정식을 푸시오.`,
     ),
   solve: ([f, , u, v]) =>
     anglesAnswer(
@@ -1359,7 +1356,7 @@ const basicInequality = defineHigh({
   prompt: ([r, f, at, style]) =>
     both(
       (t) => valueSides(f, at, style, "x", t).join(` ${relationText(r, t)} `),
-      `${TURN}부등식을 푸시오.`,
+      `${TURN}다음 부등식을 푸시오.`,
     ),
   solve([r, f, at]) {
     const target = surdValue(special(f, at));
@@ -1397,7 +1394,7 @@ const quadraticInequality = defineHigh({
   ...graph,
   id: "alg-trig-inequality-quadratic",
   title: "이차식으로 된 삼각부등식",
-  description: "한 함수로 통일한 뒤 그 함수의 값의 범위를 구합니다.",
+  description: "한 함수로 통일해 그 값의 범위를 구한 뒤 각의 범위를 찾습니다.",
   domain: tuples(
     QUADRATIC_ROWS.flatMap((v) => RELATIONS.map((r) => [r, ...v])).filter(
       (v) => {
@@ -1410,7 +1407,7 @@ const quadraticInequality = defineHigh({
     both(
       (t) =>
         `${quadraticTrig(f, form, quadraticOf(u, v), t)} ${relationText(r, t)} 0`,
-      `${TURN}부등식을 푸시오.`,
+      `${TURN}다음 부등식을 푸시오.`,
     ),
   solve: (v) => arcs.write(...quadraticArcs(v)),
   check: ([r, f, form, u, v], answer) =>
@@ -1446,7 +1443,7 @@ const quadraticExtrema = defineHigh({
           form ? [-a, trig(1 - f, "x", t, 2)] : [a, trig(f, "x", t, 2)],
           [b, trig(f, "x", t)],
         ])}${tail(form ? a + c : c)}`,
-      "함수의 최댓값과 최솟값을 차례로 구하시오.",
+      "다음 함수의 최댓값과 최솟값을 차례로 구하시오.",
     ),
   solve([, , a, b, c]) {
     const at = (n: number, d: number): [number, number] => [
@@ -1494,13 +1491,13 @@ const over = (k: number, r: number, by: End): End => {
 };
 const law = (parts: readonly string[], t: boolean) =>
   t ? parts.map((p) => `{${p}}`).join(",\\ \\allowbreak ") : parts.join(", ");
-const TRIANGLE = "삼각형 $\\mathrm{ABC}$에서 ";
+const TRIANGLE = "다음을 만족시키는 삼각형 $\\mathrm{ABC}$에서 ";
 
 const sineLaw = defineHigh({
   ...triangle,
   id: "alg-sine-law-side",
   title: "사인법칙으로 변의 길이 구하기",
-  description: "마주 보는 변과 각의 비가 같음을 이용합니다.",
+  description: "변의 길이와 마주 보는 각의 사인값의 비가 같음을 이용합니다.",
   // a = k√r, A, B → b
   domain: tuples(
     ANGLES.flatMap((A) =>
@@ -1545,7 +1542,8 @@ const circumradius = defineHigh({
   ...triangle,
   id: "alg-sine-law-circumradius",
   title: "사인법칙과 외접원의 반지름",
-  description: "변의 길이를 마주 보는 각의 사인으로 나눕니다.",
+  description:
+    "변의 길이를 마주 보는 각의 사인값으로 나누면 외접원의 지름입니다.",
   // [0, A, k, r] = a, A → R · [1, A, k, 1] = R, A → a
   domain: tuples([
     ...ANGLES.flatMap((A) =>
@@ -1568,8 +1566,8 @@ const circumradius = defineHigh({
           t,
         ),
       mode
-        ? `외접원의 반지름의 길이가 $R$인 ${TRIANGLE}$a$의 값을 구하시오.`
-        : `${TRIANGLE}외접원의 반지름의 길이를 구하시오.`,
+        ? `외접원의 반지름의 길이가 $R$이고 ${TRIANGLE}$a$의 값을 구하시오.`
+        : `${TRIANGLE.replace("에서 ", "의 ")}외접원의 반지름의 길이를 구하시오.`,
     ),
   solve([mode, A, k, r]) {
     if (mode) return surdAnswer(surdTimes([2 * k, 0, 1, 1], sineOf(A))!);
@@ -1681,7 +1679,7 @@ const cosineValue = defineHigh({
   ...triangle,
   id: "alg-cosine-law-value",
   title: "코사인의 값 구하기",
-  description: "세 변의 길이 또는 사인의 비를 코사인법칙에 넣습니다.",
+  description: "세 변의 길이 또는 사인의 비를 코사인법칙에 대입합니다.",
   // [0, …] 세 변 · [1, …] sinA : sinB : sinC
   domain: tuples(
     [0, 1].flatMap((mode) =>
@@ -1732,7 +1730,8 @@ const areaBySine = defineHigh({
   ...triangle,
   id: "alg-triangle-area-sine",
   title: "삼각형과 사각형의 넓이",
-  description: "두 길이와 그 사이의 각의 사인을 곱합니다.",
+  description:
+    "두 길이와 그 사이의 각의 사인값을 곱합니다. 삼각형과 대각선이 주어진 사각형은 그 절반입니다.",
   domain: tuples(
     [0, 1, 2].flatMap((mode) =>
       range(2, 12).flatMap((p) =>
@@ -1767,7 +1766,7 @@ const areaBySine = defineHigh({
         ],
         t,
       );
-    }, ["삼각형 $\\mathrm{ABC}$의 넓이를 구하시오.", "이웃하는 두 변의 길이가 $a$, $b$이고 그 끼인각의 크기가 $\\theta$인 평행사변형의 넓이를 구하시오.", "두 대각선의 길이가 $p$, $q$이고 두 대각선이 이루는 각의 크기가 $\\theta$인 사각형의 넓이를 구하시오."][mode]),
+    }, ["다음을 만족시키는 삼각형 $\\mathrm{ABC}$의 넓이를 구하시오.", "이웃하는 두 변의 길이 $a$, $b$와 그 끼인각의 크기 $\\theta$가 다음과 같은 평행사변형의 넓이를 구하시오.", "두 대각선의 길이 $p$, $q$와 두 대각선이 이루는 각의 크기 $\\theta$가 다음과 같은 사각형의 넓이를 구하시오."][mode]),
   solve: (v) => surdAnswer(areaOf(v)),
   // 꼭짓점의 좌표로 넓이를 잰다(신발끈 공식). 사각형은 대각선이 서로 이등분하게 놓는다.
   check([mode, p, k, r, A], answer) {
@@ -1828,7 +1827,7 @@ const areaBySides = defineHigh({
   prompt: ([a, b, c]) =>
     both(
       (t) => law([`a=${a}`, `b=${b}`, `c=${c}`], t),
-      "삼각형 $\\mathrm{ABC}$의 넓이를 구하시오.",
+      "다음을 만족시키는 삼각형 $\\mathrm{ABC}$의 넓이를 구하시오.",
     ),
   solve: ([a, b, c]) => surdAnswer(surd(0, 1, sixteenth(a, b, c), 4)),
   // 밑변 c 에 내린 높이로 확인한다.

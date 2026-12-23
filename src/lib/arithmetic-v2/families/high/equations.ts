@@ -90,7 +90,7 @@ const complexRoots = defineHigh({
   ...quadratic,
   id: "h1-quadratic-complex-roots",
   title: "허근을 갖는 이차방정식 풀기",
-  description: "근의 공식으로 풀고 음수의 제곱근을 i 로 나타냅니다.",
+  description: "근의 공식으로 풀고 음수의 제곱근을 i로 나타냅니다.",
   domain: filtered(
     cartesian([1, 2, 3], range(-6, 6), range(1, 9)),
     ([a, b, c]) =>
@@ -114,7 +114,7 @@ const discriminantRange = defineHigh({
   ...quadratic,
   id: "h1-quadratic-discriminant-range",
   title: "판별식으로 상수의 범위 구하기",
-  description: "근의 종류에 맞게 판별식의 부호를 정해 k 의 범위를 구합니다.",
+  description: "근의 종류에 맞게 판별식의 부호를 정해 k의 범위를 구합니다.",
   domain: tuples(
     [0, 1, 2].flatMap((ask) => [
       ...[1, 2, 3].flatMap((a) =>
@@ -133,7 +133,7 @@ const discriminantRange = defineHigh({
         mode
           ? `${t ? "x^{2}" : "x^2"} + 2(k${signed(a)})x + ${t ? "k^{2}" : "k^2"}${signed(b)}=0`
           : `${poly([a, b, 0], t)}${signed(e, "k")}${signed(s)}=0`,
-      `이차방정식이 ${DISCRIMINANT_ASKS[ask][0]} 하는 실수 $k$의 값의 범위를 구하시오.`,
+      `다음 이차방정식이 ${DISCRIMINANT_ASKS[ask][0]} 하는 실수 $k$의 값의 범위를 구하시오.`,
     ),
   solve([mode, ask, a, b, e, s]) {
     const relation = DISCRIMINANT_ASKS[ask][1];
@@ -174,7 +174,8 @@ const sumProduct = defineHigh({
     cartesian([1, 2, 3, 4], nonzero(7), nonzero(7)),
     ([a, b, c]) => common(a, b, c) === 1,
   ),
-  prompt: (p) => equation(p, "두 근의 합과 곱을 차례로 구하시오."),
+  prompt: (p) =>
+    equation(p, "다음 이차방정식의 두 근의 합과 곱을 차례로 구하시오."),
   solve: ([a, b, c]) =>
     labelledAnswer(SUM_PRODUCT, [
       [-b, a],
@@ -212,9 +213,8 @@ const symmetricValue = defineHigh({
   ),
   prompt: ([mode, b, c]) =>
     both(
-      (t) =>
-        `${poly([1, b, c], t)}=0${t ? ",\\quad\\allowbreak {" : "; "}${SYMMETRIC[mode][t ? 1 : 0]}${t ? "}" : ""}`,
-      "이차방정식의 두 근을 $\\alpha$, $\\beta$라 할 때, 식의 값을 구하시오.",
+      (t) => SYMMETRIC[mode][t ? 1 : 0],
+      `이차방정식 $${poly([1, b, c], true)}=0$의 두 근을 $\\alpha$, $\\beta$라 할 때, 다음 식의 값을 구하시오.`,
     ),
   solve([mode, b, c]) {
     const [s, p] = [-b, c];
@@ -283,7 +283,7 @@ const rootKind = defineHigh({
       );
     },
   ),
-  prompt: (p) => equation(p, "이차방정식의 근을 판별하시오."),
+  prompt: (p) => equation(p, "다음 이차방정식의 근을 판별하시오."),
   solve: ([a, b, c]) => rootKindAnswer(Math.sign(b * b - 4 * a * c) + 1),
   // 꼭짓점에서의 함숫값(의 4a² 배)이 0 보다 작은가 · 같은가 · 큰가로 본다(a > 0).
   check([a, b, c], answer) {
@@ -303,7 +303,7 @@ const doubleRootConstant = defineHigh({
   ...quadratic,
   id: "h1-quadratic-double-root-constant",
   title: "중근을 갖도록 하는 상수 구하기",
-  description: "판별식이 0 이라고 놓고 k 에 대한 이차방정식을 풉니다.",
+  description: "판별식이 0이라고 놓고 k에 대한 이차방정식을 풉니다.",
   // [0, s, h] = x² + (k+s)x + h² · [1, p, q] = x² + 2kx + (p+q)k − pq
   domain: tuples([
     ...range(-5, 5).flatMap((s) => range(1, 6).map((h) => [0, s, h])),
@@ -315,7 +315,7 @@ const doubleRootConstant = defineHigh({
       return mode
         ? `${xx} + 2kx${signed(p + q, "k")}${signed(-p * q)}=0`
         : `${xx} + ${p === 0 ? "k" : `(k${signed(p)})`}x + ${q * q}=0`;
-    }, "이차방정식이 중근을 갖도록 하는 실수 $k$의 값을 모두 구하시오."),
+    }, "다음 이차방정식이 중근을 갖도록 하는 실수 $k$의 값을 모두 구하시오."),
   solve: ([mode, p, q]) =>
     rootsAnswer(
       (mode ? [p, q] : [-p - 2 * q, -p + 2 * q]).flatMap((k) =>
@@ -368,7 +368,7 @@ const quadraticFromRoots = defineHigh({
         r === 0
           ? `${n},${t ? "\\quad " : " "}${k}`
           : `${halfText(n, k, r, t)},${t ? "\\quad " : " "}${halfText(n, -k, r, t)}`,
-      "두 수를 근으로 하고 $x^2$의 계수가 $1$인 이차방정식을 구하시오.",
+      "다음 두 수를 근으로 하고 $x^2$의 계수가 $1$인 이차방정식을 구하시오.",
     ),
   solve: ([n, k, r]) =>
     r === 0
@@ -425,7 +425,7 @@ const complexFactoring = defineHigh({
   prompt: ([n, k, r]) =>
     both(
       (t) => poly([1, -2 * n, n * n - k * k * r], t),
-      "이차식을 복소수의 범위에서 인수분해하시오.",
+      "다음 이차식을 복소수의 범위에서 인수분해하시오.",
     ),
   solve: ([n, k, r]) => factoredAnswer(n, k, r),
   // 답의 두 일차식이 0 이 되는 값을 발문의 식에 대입해 본다.
@@ -448,7 +448,8 @@ const conjugateRoot = defineHigh({
   ...quadratic,
   id: "h1-quadratic-conjugate-root",
   title: "한 근으로 이차방정식의 계수 구하기",
-  description: "켤레근이 나머지 한 근임을 이용합니다.",
+  description:
+    "계수가 실수이면 켤레복소수가, 유리수이면 근호 앞의 부호가 반대인 수가 나머지 한 근입니다.",
   // 켤레 가운데 한쪽만 준다(답이 같은 문항이 둘 나오지 않게).
   domain: filtered(
     cartesian([1, -1], nonzero(6), [1, 2, 3], [-5, -3, -2, -1, 2, 3, 5]),
@@ -456,9 +457,8 @@ const conjugateRoot = defineHigh({
   ),
   prompt: ([s, n, k, r]) =>
     both(
-      (t) =>
-        `${t ? "x^{2}" : "x^2"} + ax + b=0,${t ? "\\quad\\allowbreak " : " "}x=${halfText(n, s * k, r, t)}`,
-      `주어진 $x$가 이차방정식의 한 근일 때, ${r > 0 ? "유리수" : "실수"} $a$, $b$의 값을 구하시오.`,
+      (t) => `${t ? "x^{2}" : "x^2"} + ax + b=0`,
+      `다음 이차방정식의 한 근이 $${halfText(n, s * k, r, true)}$일 때, ${r > 0 ? "유리수" : "실수"} $a$, $b$의 값을 구하시오.`,
     ),
   solve: ([, n, k, r]) =>
     namedAnswer(["a", "b"], [rational(-2 * n), rational(n * n - k * k * r)]),
@@ -478,7 +478,7 @@ const absoluteQuadratic = defineHigh({
   ...quadratic,
   id: "h1-absolute-quadratic-equation",
   title: "절댓값 기호를 포함한 이차방정식",
-  description: "x² = |x|² 임을 이용해 |x| 의 값을 먼저 구합니다.",
+  description: "x² = |x|²임을 이용해 |x|의 값을 먼저 구합니다.",
   // |x| 에 대한 두 근 p > q. q 가 음수면 버린다.
   domain: filtered(
     cartesian(range(1, 8), nonzero(8)),
@@ -507,8 +507,8 @@ const shifted = (a: number) => (a === 0 ? "|x|" : `|x${signed(-a)}|`);
 const absoluteSum = defineHigh({
   ...quadratic,
   id: "h1-absolute-sum-equation",
-  title: "절댓값이 둘인 방정식",
-  description: "절댓값 안이 0 이 되는 두 수를 기준으로 범위를 나눕니다.",
+  title: "절댓값 기호가 두 개인 방정식",
+  description: "절댓값 안이 0이 되는 두 수를 기준으로 범위를 나눕니다.",
   domain: filtered(
     cartesian(range(-4, 4), range(-4, 4), range(2, 12)),
     ([a, b, c]) => a < b && c > b - a,
@@ -532,7 +532,7 @@ const absoluteSum = defineHigh({
 const absoluteLinear = defineHigh({
   ...quadratic,
   id: "h1-absolute-linear-equation",
-  title: "절댓값과 일차식이 같은 방정식",
+  title: "절댓값 기호를 포함한 일차방정식",
   description: "범위를 나누어 풀고, 범위에 맞지 않는 값을 버립니다.",
   // |px + q| = mx + n
   domain: filtered(
@@ -581,8 +581,8 @@ const curveAndLine = (
 const tangentLine = defineHigh({
   ...parabola,
   id: "h1-parabola-line-tangent",
-  title: "이차함수의 그래프와 직선이 접할 때의 상수",
-  description: "두 식을 연립한 이차방정식의 판별식이 0 임을 이용합니다.",
+  title: "이차함수의 그래프와 직선이 접할 때 상수 구하기",
+  description: "두 식을 연립한 이차방정식의 판별식이 0임을 이용합니다.",
   domain: filtered(
     cartesian([1, -1, 2], range(-4, 4), range(-5, 5), nonzero(3)),
     // 답이 정수인 것은 모두, 분수인 것은 셋에 하나만 둔다.
@@ -592,7 +592,7 @@ const tangentLine = defineHigh({
   prompt: ([a, b, c, m]) =>
     both(
       (t) => curveAndLine(a, b, c, m, t),
-      "이차함수의 그래프와 직선이 접할 때, 상수 $k$의 값을 구하시오.",
+      "다음 이차함수의 그래프와 직선이 접할 때, 상수 $k$의 값을 구하시오.",
     ),
   solve: ([a, b, c, m]) =>
     numericAnswer(rational(4 * a * c - (b - m) ** 2, 4 * a), "rational"),
@@ -623,7 +623,7 @@ const lineRange = defineHigh({
   prompt: ([ask, a, b, c, m]) =>
     both(
       (t) => curveAndLine(a, b, c, m, t),
-      `이차함수의 그래프와 직선이 ${MEETING_ASKS[ask][0]} 하는 실수 $k$의 값의 범위를 구하시오.`,
+      `다음 이차함수의 그래프와 직선이 ${MEETING_ASKS[ask][0]} 하는 실수 $k$의 값의 범위를 구하시오.`,
     ),
   solve([ask, a, b, c, m]) {
     const end = point(4 * a * c - (b - m) ** 2, 4 * a);
@@ -650,7 +650,8 @@ const intersections = defineHigh({
   ...parabola,
   id: "h1-parabola-line-points",
   title: "이차함수의 그래프와 직선의 교점의 좌표",
-  description: "두 식을 연립한 이차방정식의 두 근이 교점의 x 좌표입니다.",
+  description:
+    "두 식을 연립해 x좌표를 구하고, 직선의 식에 대입해 y좌표를 구합니다.",
   // a(x − p)(x − q) + mx + n 과 mx + n
   domain: filtered(
     cartesian([1, -1, 2], range(-4, 4), range(-4, 4), nonzero(3), range(-4, 4)),
@@ -665,7 +666,7 @@ const intersections = defineHigh({
     both(
       (t) =>
         `y=${poly([a, m - a * (p + q), n + a * p * q], t)},${t ? "\\quad\\allowbreak {" : " "}y=${poly([m, n], t)}${t ? "}" : ""}`,
-      "이차함수의 그래프와 직선의 교점의 좌표를 모두 구하시오.",
+      "다음 이차함수의 그래프와 직선의 교점의 좌표를 모두 구하시오.",
     ),
   solve: ([, p, q, m, n]) =>
     pointsAnswer([
@@ -690,7 +691,7 @@ const boundedExtrema = defineHigh({
   ...parabola,
   id: "h1-parabola-bounded-extrema",
   title: "제한된 범위에서 이차함수의 최댓값과 최솟값",
-  description: "꼭짓점이 범위에 드는지 보고 양 끝의 값과 견줍니다.",
+  description: "꼭짓점이 범위에 드는지 살피고 양 끝의 함숫값과 비교합니다.",
   // y = a(x − p)² + q (low ≤ x ≤ high)
   domain: filtered(
     cartesian(
@@ -711,7 +712,7 @@ const boundedExtrema = defineHigh({
     both(
       (t) =>
         `y=${poly([a, -2 * a * p, a * p * p + q], t)}${t ? "\\quad\\allowbreak {" : " "}(${low} ${t ? "\\le" : "≤"} x ${t ? "\\le" : "≤"} ${low + width})${t ? "}" : ""}`,
-      "이차함수의 최댓값과 최솟값을 차례로 구하시오.",
+      "다음 이차함수의 최댓값과 최솟값을 차례로 구하시오.",
     ),
   solve([a, p, q, low, width]) {
     const at = (x: number) => a * (x - p) ** 2 + q;
@@ -788,8 +789,8 @@ const pureCubic = defineHigh({
 const biquadraticEquation = defineHigh({
   ...various,
   id: "h1-biquadratic-equation",
-  title: "복이차방정식",
-  description: "x² 을 한 문자로 보고 풉니다.",
+  title: "치환하여 푸는 사차방정식",
+  description: "x²을 한 문자로 보고 풉니다.",
   // (x² − s)(x² − t)
   domain: filtered(cartesian(nonzero(9), nonzero(9)), ([s, t]) => s < t),
   prompt: ([s, t]) => equation([1, 0, -(s + t), 0, s * t], QUARTIC_ASK),
@@ -800,7 +801,7 @@ const biquadraticEquation = defineHigh({
 const differenceOfSquares = defineHigh({
   ...various,
   id: "h1-biquadratic-square-difference",
-  title: "제곱의 차로 고쳐 푸는 복이차방정식",
+  title: "제곱의 차로 고쳐 푸는 사차방정식",
   description: "바로 인수분해되지 않으면 완전제곱식의 차로 고칩니다.",
   // (x² + ax + b)(x² − ax + b) = x⁴ + (2b − a²)x² + b², x² 으로는 유리수 범위에서 인수분해되지 않는다.
   domain: filtered(
@@ -923,7 +924,7 @@ const omegaValue = defineHigh({
   ...various,
   id: "h1-cubic-root-of-unity",
   title: "세제곱하여 1 또는 -1이 되는 허근의 성질",
-  description: "ω³ 의 값으로 차수를 낮추어 식의 값을 구합니다.",
+  description: "ω³의 값으로 차수를 낮추어 식의 값을 구합니다.",
   // [0, s, m, 0, c] = ω^m + 1/ω^m + c · [1, s, m, n, c] = ω^m + ω^n + c (s = 1 이면 m + n 은 3, −1 이면 6 의 배수)
   domain: tuples(
     [1, -1].flatMap((s) => [
@@ -939,9 +940,9 @@ const omegaValue = defineHigh({
   ),
   prompt: ([mode, s, m, n, c]) =>
     math(
-      `x^3=${s}; ${mode ? `ω^${m} + ω^${n}` : `ω^${m} + 1/ω^${m}`}${signed(c)}`,
-      `x^{3}=${s},\\quad\\allowbreak {\\omega^{${m}} + ${mode ? `\\omega^{${n}}` : `\\frac{1}{\\omega^{${m}}}`}${signed(c)}}`,
-      "방정식의 한 허근을 $\\omega$라 할 때, 식의 값을 구하시오.",
+      `${mode ? `ω^${m} + ω^${n}` : `ω^${m} + 1/ω^${m}`}${signed(c)}`,
+      `\\omega^{${m}} + ${mode ? `\\omega^{${n}}` : `\\frac{1}{\\omega^{${m}}}`}${signed(c)}`,
+      `방정식 $x^{3}=${s}$의 한 허근을 $\\omega$라 할 때, 다음 식의 값을 구하시오.`,
     ),
   solve: ([, s, m, , c]) =>
     numericAnswer(rational(omegaPair(s, m) + c), "integer"),
@@ -1013,8 +1014,8 @@ const LINE_SYSTEMS = [
 const linearQuadraticSystem = defineHigh({
   ...various,
   id: "h1-system-linear-quadratic",
-  title: "일차식과 이차식의 연립방정식",
-  description: "일차식을 한 문자로 정리해 이차식에 대입합니다.",
+  title: "일차방정식과 이차방정식의 연립방정식",
+  description: "일차방정식을 한 문자에 대하여 정리해 이차방정식에 대입합니다.",
   domain: tuples(LINE_SYSTEMS),
   prompt: ([p, q, form, u, v]) =>
     both((t) => {
@@ -1088,8 +1089,9 @@ const TWO_QUADRATICS = (() => {
 const twoQuadraticsSystem = defineHigh({
   ...various,
   id: "h1-system-two-quadratics",
-  title: "두 이차식의 연립방정식",
-  description: "인수분해되는 식에서 x 를 y 로 나타내 다른 식에 대입합니다.",
+  title: "두 이차방정식의 연립방정식",
+  description:
+    "인수분해되는 방정식에서 한 문자를 다른 문자의 식으로 나타내어 다른 방정식에 대입합니다.",
   domain: tuples(TWO_QUADRATICS),
   prompt: ([p, q, r, s, k]) =>
     both((t) => {

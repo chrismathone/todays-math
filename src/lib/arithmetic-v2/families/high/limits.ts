@@ -210,7 +210,7 @@ const factorOnce = defineHigh({
 const factorBoth = defineHigh({
   ...basic,
   id: "calc-limit-factor-both",
-  title: "분자와 분모를 모두 인수분해하는 극한값",
+  title: "분자와 분모를 모두 인수분해하여 구하는 극한값",
   description: "공통인수를 약분한 다음 대입합니다.",
   // (x−p)(ax+b) / (x−p)(cx+d)
   domain: tuples(
@@ -317,7 +317,7 @@ const infiniteRatio = defineHigh({
   ...basic,
   id: "calc-limit-infinite-ratio",
   title: "무한대에서의 분수식의 극한값",
-  description: "분모의 가장 높은 차수로 분자와 분모를 나눕니다.",
+  description: "분모의 최고차항으로 분자와 분모를 나눕니다.",
   // [부호, a, b, c, d, e, f] (ax²+bx+c)/(dx²+ex+f)
   domain: tuples(
     [1, -1].flatMap((sign) =>
@@ -371,7 +371,7 @@ const infiniteRadical = defineHigh({
   id: "calc-limit-infinite-radical",
   title: "무한대에서의 근호가 있는 분수식의 극한값",
   description:
-    "음의 무한대로 갈 때는 근호 밖으로 나오는 식의 부호에 주의합니다.",
+    "분모의 최고차항으로 나누고, 근호 밖으로 나오는 식의 부호에 주의합니다.",
   // [부호, 꼴, a, b, c, d, e] 꼴 0 (ax+b)/(√(c²x²+d)+e) · 1 (√(c²x²+d)+e)/(ax+b)
   domain: tuples(
     [1, -1].flatMap((sign) =>
@@ -419,8 +419,8 @@ const infiniteRadical = defineHigh({
 const infiniteDifference = defineHigh({
   ...basic,
   id: "calc-limit-infinite-difference",
-  title: "근호가 있는 차의 극한값",
-  description: "근호가 있는 차를 유리화합니다.",
+  title: "근호가 있는 식의 차의 극한값",
+  description: "근호가 있는 식을 유리화하여 분수식으로 고칩니다.",
   // [꼴, k, a, b, c, d] 0 √(k²x²+ax+b) − kx · 1 √(x²+ax+b) − √(x²+cx+d) · 2 (x→−∞) √(k²x²+ax+b) + kx · 3 1/(√(k²x²+ax+b) − kx)
   domain: tuples([
     ...[0, 2, 3].flatMap((mode) =>
@@ -485,7 +485,7 @@ const infiniteDifference = defineHigh({
 const nested = defineHigh({
   ...basic,
   id: "calc-limit-nested-fraction",
-  title: "괄호 안을 통분하는 극한값",
+  title: "괄호 안을 통분하여 구하는 극한값",
   description: "괄호 안을 통분한 다음 약분합니다.",
   // 1/(x−p) · (k/(x+a) − k/(p+a))
   domain: tuples(
@@ -636,7 +636,8 @@ const givenLimits = defineHigh({
   ...basic,
   id: "calc-limit-properties",
   title: "극한의 성질",
-  description: "극한값이 있는 두 함수의 합, 차, 곱, 몫을 나누어 계산합니다.",
+  description:
+    "극한값이 존재하는 두 함수의 합, 차, 곱, 몫의 극한은 극한값끼리 계산합니다.",
   // lim f = A, lim g = B. [꼴, p, A, B, m, n] 0 {mf+ng} · 1 (mf+n)/(g) · 2 f·(g+m)... 끝은 n
   domain: tuples(
     [0, 1, 2, 3].flatMap((mode) =>
@@ -716,7 +717,7 @@ const givenLimits = defineHigh({
 const ratio = defineHigh({
   ...basic,
   id: "calc-limit-ratio",
-  title: "주어진 극한값을 이용한 극한값",
+  title: "주어진 극한값으로 구하는 극한값",
   description: "주어진 꼴이 나오도록 식을 바꿉니다.",
   // [0, p, k, …] f/(x−p) → k 일 때 f/(x²−p²) · [1, p, k] 일 때 (x²−p²)/f · [2, 0, k, a, b, c, d] f/x → k 일 때 (ax+bf)/(cx+df)
   domain: tuples([
@@ -783,13 +784,13 @@ const ratio = defineHigh({
   },
 });
 
-const TWO = "등식을 만족시키는 상수 $a$, $b$의 값을 구하시오.";
+const TWO = "다음 등식을 만족시키는 상수 $a$, $b$의 값을 구하시오.";
 const findTwo = defineHigh({
   ...basic,
   id: "calc-limit-find-constants",
   title: "극한값으로 미지수 구하기",
   description:
-    "분모와 분자 가운데 하나가 0에 가까워지면 다른 하나도 0에 가까워져야 합니다.",
+    "극한값이 존재하고 분모가 0에 가까워지면 분자도 0에 가까워집니다.",
   // [0, m, p, k] (mx²+ax+b)/(x−p) = k · [1, 1, p, k] (x−p)/(x²+ax+b) = 1/k · [2, s, p, k] (a√(x+c)+b)/(x−p) = k, c = s² − p
   domain: tuples([
     ...[1, 2, -1].flatMap((m) =>
@@ -899,7 +900,7 @@ const findFunction = defineHigh({
               ],
           t,
         ),
-      "두 등식을 만족시키는 다항함수 $f(x)$를 구하시오.",
+      "다음을 만족시키는 다항함수 $f(x)$를 구하시오.",
     ),
   solve: (v) => functionAnswer(whole(hiddenFunction(v))),
   check([mode, m, p, r, d, e, g], answer) {
@@ -958,7 +959,7 @@ const divergent = defineHigh({
   ...basic,
   id: "calc-limit-divergent",
   title: "양의 무한대나 음의 무한대로 발산하는 극한",
-  description: "분모의 부호나 가장 높은 차수의 항의 부호를 봅니다.",
+  description: "분자와 분모의 부호나 최고차항의 부호를 살핍니다.",
   domain: tuples([
     ...range(-4, 5).flatMap((p) =>
       [0, 1, 2, -1].flatMap((k) =>
@@ -1031,7 +1032,7 @@ const divergent = defineHigh({
           : over(poly([a, b, c], t), poly([1, d], t), t),
         t,
       );
-    }, "$\\infty$와 $-\\infty$ 중에서 어느 것으로 발산하는지 쓰시오."),
+    }, "다음 극한이 $\\infty$와 $-\\infty$ 중에서 어느 것으로 발산하는지 쓰시오."),
   solve([mode, s, a, b, c]) {
     if (mode === 0) return INFINITE.write(Math.sign(a * s + b));
     if (mode === 3) return INFINITE.write(s * Math.sign(b * a + c));
@@ -1158,7 +1159,7 @@ const squeeze = defineHigh({
             t,
           );
         },
-        `모든 실수 $x$에 대하여 부등식이 성립할 때, $${limit("∞", "f(x)", true)}$의 값을 구하시오.`,
+        `모든 실수 $x$에 대하여 다음 부등식이 성립할 때, $${limit("∞", "f(x)", true)}$의 값을 구하시오.`,
       );
     return both(
       (t) =>
@@ -1167,7 +1168,7 @@ const squeeze = defineHigh({
           poly(combine([b, c], expand([d], [1, -a], [1, -a])), t),
           t,
         ),
-      `모든 실수 $x$에 대하여 부등식이 성립할 때, $${limit(String(a), "f(x)", true)}$의 값을 구하시오.`,
+      `모든 실수 $x$에 대하여 다음 부등식이 성립할 때, $${limit(String(a), "f(x)", true)}$의 값을 구하시오.`,
     );
   },
   solve: ([mode, a, b, c, d]) =>
@@ -1398,7 +1399,7 @@ const quotient = defineHigh({
             ? poly(expand([1, -p], [1, y, z]), t)
             : `${poly([z, 0, 0], t)} + ax${tail(z * p * y)}`
         }`,
-      `모든 실수 $x$에서 연속인 함수 $f(x)$가 등식을 만족시킬 때, $f(${p})$의 값을 구하시오.${mode ? "" : " (단, $a$는 상수)"}`,
+      `모든 실수 $x$에서 연속인 함수 $f(x)$가 다음 등식을 만족시킬 때, $f(${p})$의 값을 구하시오.${mode ? "" : " (단, $a$는 상수)"}`,
     ),
   solve: ([mode, p, y, z]) =>
     mode ? numberAnswer(p * p + y * p + z) : numberAnswer(z * (p - y)),
@@ -1464,7 +1465,7 @@ const ENDS = ["최댓값", "최솟값"];
 const closedInterval = defineHigh({
   ...continuity,
   id: "calc-continuity-extrema",
-  title: "닫힌구간에서의 분수함수의 최댓값과 최솟값",
+  title: "닫힌구간에서의 유리함수의 최댓값과 최솟값",
   description: "구간에서 연속이고 증가하는지 감소하는지 봅니다.",
   // (ax + b)/(x − c), [low, high]
   domain: tuples(

@@ -211,7 +211,7 @@ const expanded = method(
 const exponentials = method(
   "calc2-integral-exponential",
   "지수함수의 부정적분",
-  "밑이 수이면 밑의 자연로그로 나눕니다.",
+  "밑이 e가 아니면 밑의 자연로그로 나눕니다.",
   [
     ...nonzero(5).flatMap((a) =>
       nonzero(4).flatMap((b) =>
@@ -291,7 +291,7 @@ const trigBasic = method(
 const trigIdentity = method(
   "calc2-integral-trig-identity",
   "삼각함수 사이의 관계를 이용한 부정적분",
-  "제곱의 관계식이나 덧셈정리로 적분할 수 있는 꼴을 만듭니다.",
+  "삼각함수 사이의 관계나 덧셈정리로 적분할 수 있는 꼴을 만듭니다.",
   range(0, 10).flatMap((mode) => nonzero(3).map((k) => [mode, k])),
   ([mode, k]) => {
     const [S2, K2] = [sin(X, 2), cos(X, 2)];
@@ -410,8 +410,8 @@ export const powerPair = ([mode, k, c, n]: readonly number[]): Pair => {
 };
 const byPower = method(
   "calc2-integral-substitution-power",
-  "거듭제곱이나 근호의 속을 치환하는 부정적분",
-  "속의 도함수가 곱해져 있는지 봅니다.",
+  "거듭제곱이나 근호 안의 식을 치환하는 부정적분",
+  "치환할 식의 도함수가 곱해져 있는지 살핍니다.",
   [
     ...[1, 2, 3, 4, 6].flatMap((k) =>
       nonzero(3).flatMap((c) =>
@@ -532,7 +532,7 @@ const byShift = method(
 const byExpLog = method(
   "calc2-integral-substitution-exp-log",
   "지수함수나 로그함수를 치환하는 부정적분",
-  "치환한 식의 도함수가 어디에 있는지 찾습니다.",
+  "치환할 식의 도함수가 곱해져 있는지 살핍니다.",
   [
     ...[1, 2, 3, 4].flatMap((k) =>
       [1, 2, 3, -1, -2].filter((c) => thin(1, 0, k, c)).map((c) => [0, k, c]),
@@ -576,7 +576,7 @@ export const trigPair = ([mode, k, n]: readonly number[]): Pair => {
 const byTrig = method(
   "calc2-integral-substitution-trig",
   "삼각함수를 치환하는 부정적분",
-  "사인의 도함수는 코사인, 코사인의 도함수에는 음의 부호가 붙습니다.",
+  "사인의 도함수는 코사인이고, 코사인의 도함수는 사인에 음의 부호를 붙인 것입니다.",
   [
     ...[0, 1, 6, 7].flatMap((mode) =>
       [1, 2, 3, 4, -1].flatMap((k) =>
@@ -620,7 +620,7 @@ export const quotientPair = ([mode, k, b, c]: readonly number[]): Pair => {
 const byQuotient = method(
   "calc2-integral-log-derivative",
   "분자가 분모의 도함수인 부정적분",
-  "분모를 진수로 하는 자연로그가 됩니다.",
+  "분모의 절댓값을 진수로 하는 자연로그가 됩니다.",
   [
     ...[1, 2, 3, -1].flatMap((k) =>
       range(-3, 3).flatMap((b) =>
@@ -698,7 +698,7 @@ const PARTIAL_ROWS: number[][] = [
 const byPartial = method(
   "calc2-integral-partial-fraction",
   "부분분수로 나누는 부정적분",
-  "분모를 인수분해해 두 분수의 합으로 나타냅니다.",
+  "분모를 인수분해해 두 분수의 합이나 차로 나타냅니다.",
   PARTIAL_ROWS,
   (v) => primitiveView(partialPair(v)),
 );

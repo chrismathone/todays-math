@@ -18,6 +18,7 @@ import {
   surd,
   surdAnswer,
   tail,
+  withEul,
   type Q,
 } from "./algebraShared";
 import {
@@ -163,7 +164,7 @@ const limitGiven = defineHigh({
   ...basic,
   id: "calc-derivative-limit-increment",
   title: "미분계수의 정의를 이용한 극한값",
-  description: "분모를 함숫값의 차에 맞추어 미분계수를 만듭니다.",
+  description: "분모를 괄호 안의 두 값의 차에 맞추어 미분계수의 꼴로 만듭니다.",
   // f′(p) = k, lim {f(p+ah) − f(p+bh)}/(ch)
   domain: tuples(
     [0, 1, 2, 3, -1].flatMap((p) =>
@@ -295,8 +296,8 @@ const CUBICS = [0, 1, 2, -1].flatMap((a) =>
 const limitPolynomial = defineHigh({
   ...basic,
   id: "calc-derivative-limit-function",
-  title: "함수가 주어진 미분계수의 극한값",
-  description: "극한을 미분계수로 바꾼 다음 도함수에 대입합니다.",
+  title: "주어진 함수의 미분계수를 이용한 극한값",
+  description: "극한을 미분계수로 바꾼 다음 도함수의 값을 구합니다.",
   // […식, 꼴, p, k] 0 lim (f(p+kh) − f(p))/h · 1 lim (f(x) − f(p))/(x−p)
   domain: tuples(
     CUBICS.flatMap((v) =>
@@ -342,7 +343,7 @@ const byDefinition = defineHigh({
   ...basic,
   id: "calc-derivative-definition",
   title: "정의를 이용한 미분계수",
-  description: "함숫값의 차를 구하여 약분한 다음 극한값을 구합니다.",
+  description: "평균변화율을 약분한 다음 극한값을 구합니다.",
   // ax² + bx + c 또는 x³ + bx + c 의 x = p 에서의 미분계수
   domain: tuples([
     ...[1, 2, 3, -1, -2].flatMap((a) =>
@@ -365,7 +366,7 @@ const byDefinition = defineHigh({
   prompt: ([e, a, b, c, p]) =>
     both(
       (t) => f([e, a, b, c], t),
-      `미분계수의 정의를 이용하여 $f'(${p})$의 값을 구하시오.`,
+      `함수 $f(x)$에 대하여 미분계수의 정의를 이용하여 $f'(${p})$의 값을 구하시오.`,
     ),
   solve: ([e, a, b, , p]) => numberAnswer(3 * e * p * p + 2 * a * p + b),
   check: ([e, a, b, c, p], answer) =>
@@ -678,7 +679,7 @@ const productValueType = defineHigh({
 const productGiven = defineHigh({
   ...basic,
   id: "calc-derivative-product-given",
-  title: "함숫값과 미분계수가 주어진 곱의 미분계수",
+  title: "함숫값과 미분계수로 구하는 곱으로 나타낸 함수의 미분계수",
   description: "곱의 미분법에 주어진 값을 대입합니다.",
   // g = (ax² + bx + c)f(x), f(p) = m, f′(p) = k → g′(p)
   domain: tuples(
@@ -756,7 +757,7 @@ const findConstants = defineHigh({
           ],
           t,
         ),
-      `조건을 만족시키는 ${TWO}`,
+      `함수 $f(x)$가 다음을 만족시킬 때, ${TWO}`,
     ),
   solve: ([, a, b]) => twoAnswer(a, b),
   check([e, a, b, c, p, r], answer) {
@@ -848,7 +849,8 @@ const divisible = defineHigh({
   ...basic,
   id: "calc-derivative-divisible",
   title: "완전제곱식으로 나누어떨어지는 다항식",
-  description: "대입한 값과 미분하여 대입한 값이 모두 0이 됩니다.",
+  description:
+    "나누는 일차식이 0이 되는 값을 다항식과 그 도함수에 대입하면 모두 0입니다.",
   // x³ + cx² + ax + b = (x−p)²(x−r) → c = −2p − r. 꼴 1 은 x³ + ax² + bx + c, 꼴 2 는 x⁴ + ax + b
   domain: tuples([
     ...[0, 1].flatMap((mode) =>
@@ -864,20 +866,17 @@ const divisible = defineHigh({
     ...nonzero(2).map((p) => [2, p, 0]),
   ]),
   prompt: ([mode, p, r]) =>
-    both((t) => {
-      const c = expand([1, -p], [1, -p], [1, -r]);
-      return listed(
-        [
-          mode === 0
-            ? mixed([1, c[1], "a", "b"], t)
-            : mode === 1
-              ? mixed([1, "a", "b", c[3]], t)
-              : mixed([1, 0, 0, "a", "b"], t),
-          power(`(${poly([1, -p], t)})`, 2, t),
-        ],
-        t,
-      );
-    }, `앞의 다항식이 뒤의 식으로 나누어떨어질 때, ${TWO}`),
+    both(
+      (t) => {
+        const c = expand([1, -p], [1, -p], [1, -r]);
+        return mode === 0
+          ? mixed([1, c[1], "a", "b"], t)
+          : mode === 1
+            ? mixed([1, "a", "b", c[3]], t)
+            : mixed([1, 0, 0, "a", "b"], t);
+      },
+      `다음 다항식이 $${power(`(${poly([1, -p], true)})`, 2, true)}$으로 나누어떨어질 때, ${TWO}`,
+    ),
   solve([mode, p, r]) {
     if (mode === 2) return twoAnswer(-4 * p ** 3, 3 * p ** 4);
     const c = expand([1, -p], [1, -p], [1, -r]);
@@ -932,14 +931,8 @@ const remainder = defineHigh({
   prompt: ([p, n, m, k, c]) =>
     both(
       (t) =>
-        listed(
-          [
-            `${power("x", n, t)} ${k < 0 ? "-" : "+"} ${Math.abs(k) === 1 ? "" : Math.abs(k)}${m === 1 ? "x" : power("x", m, t)}${tail(c)}`,
-            power(`(${poly([1, -p], t)})`, 2, t),
-          ],
-          t,
-        ),
-      "앞의 다항식을 뒤의 식으로 나누었을 때의 나머지를 구하시오.",
+        `${power("x", n, t)} ${k < 0 ? "-" : "+"} ${Math.abs(k) === 1 ? "" : Math.abs(k)}${m === 1 ? "x" : power("x", m, t)}${tail(c)}`,
+      `다음 다항식을 $${power(`(${poly([1, -p], true)})`, 2, true)}$으로 나누었을 때의 나머지를 구하시오.`,
     ),
   solve([p, n, m, k, c]) {
     const a = n * p ** (n - 1) + k * m * p ** (m - 1);
@@ -1092,9 +1085,8 @@ const atPoint = defineHigh({
   ),
   prompt: ([a, b, c, d, p]) =>
     both(
-      (t) =>
-        listed([curve([a, b, c, d], t), `(${p}, ${at([a, b, c, d], p)})`], t),
-      "곡선 위의 주어진 점에서의 접선의 방정식을 구하시오.",
+      (t) => curve([a, b, c, d], t),
+      `다음 곡선 위의 점 $(${p}, ${at([a, b, c, d], p)})$에서의 접선의 방정식을 구하시오.`,
     ),
   solve([a, b, c, d, p]) {
     const m = at(derive([a, b, c, d]), p);
@@ -1128,9 +1120,8 @@ const normal = defineHigh({
   ),
   prompt: ([a, b, c, d, p]) =>
     both(
-      (t) =>
-        listed([curve([a, b, c, d], t), `(${p}, ${at([a, b, c, d], p)})`], t),
-      "곡선 위의 주어진 점을 지나고 이 점에서의 접선에 수직인 직선의 방정식을 구하시오.",
+      (t) => curve([a, b, c, d], t),
+      `다음 곡선 위의 점 $(${p}, ${at([a, b, c, d], p)})$${withEul(at([a, b, c, d], p))} 지나고 이 점에서의 접선에 수직인 직선의 방정식을 구하시오.`,
     ),
   solve([a, b, c, d, p]) {
     const m = at(derive([a, b, c, d]), p);
@@ -1177,7 +1168,7 @@ const givenSlope = defineHigh({
     const [c, m] = slopeCurve(v);
     return both(
       (t) => curve(c, t),
-      `곡선에 접하고 기울기가 $${m}$인 직선의 방정식을 ${v[0] ? "모두 " : ""}구하시오.`,
+      `다음 곡선에 접하고 기울기가 $${m}$인 직선의 방정식을 ${v[0] ? "모두 " : ""}구하시오.`,
     );
   },
   solve(v) {
@@ -1244,17 +1235,8 @@ const fromOutside = defineHigh({
   ]),
   prompt: ([a, b, c, p, r]) =>
     both(
-      (t) =>
-        listed(
-          a === 0
-            ? [curve([c, 0, b, p], t), `(0, ${p - 2 * c * r ** 3})`]
-            : [
-                curve([a, b, c], t),
-                `(${(p + r) / 2}, ${a * p * r + (b * (p + r)) / 2 + c})`,
-              ],
-          t,
-        ),
-      `주어진 점에서 곡선에 그은 접선의 방정식을 ${a ? "모두 " : ""}구하시오.`,
+      (t) => (a === 0 ? curve([c, 0, b, p], t) : curve([a, b, c], t)),
+      `점 $${a === 0 ? `(0, ${p - 2 * c * r ** 3})` : `(${(p + r) / 2}, ${a * p * r + (b * (p + r)) / 2 + c})`}$에서 다음 곡선에 그은 접선의 방정식을 ${a ? "모두 " : ""}구하시오.`,
     ),
   solve: ([a, b, c, p, r]) =>
     linesAnswer(
@@ -1323,15 +1305,8 @@ const tangentConstants = defineHigh({
   prompt([mode, e, a, b, c, p]) {
     const g = tangentCubic(mode, e, a, b, c);
     return both(
-      (t) =>
-        listed(
-          [
-            `y=${mixed(mode ? [e, c, "a", "b"] : [e, "a", "b", c], t)}`,
-            `(${p}, ${at(g, p)})`,
-          ],
-          t,
-        ),
-      `곡선 위의 주어진 점에서의 접선의 기울기가 $${at(derive(g), p)}$일 때, ${TWO}`,
+      (t) => `y=${mixed(mode ? [e, c, "a", "b"] : [e, "a", "b", c], t)}`,
+      `다음 곡선 위의 점 $(${p}, ${at(g, p)})$에서의 접선의 기울기가 $${at(derive(g), p)}$일 때, ${TWO}`,
     );
   },
   solve: ([, , a, b]) => twoAnswer(a, b),
@@ -1383,7 +1358,7 @@ const rolle = defineHigh({
   ...tangentUnit,
   id: "calc-rolle-constant",
   title: "롤의 정리를 만족시키는 값",
-  description: "양 끝의 함숫값이 같으면 접선이 가로축에 평행한 곳이 있습니다.",
+  description: "양 끝의 함숫값이 같으면 접선이 x축에 평행한 점이 있습니다.",
   // f = k(x−low)(x−high)(x−r) + d
   domain: tuples(
     [1, -1].flatMap((k) =>
@@ -1427,7 +1402,7 @@ const meanValue = defineHigh({
   ...tangentUnit,
   id: "calc-mean-value-constant",
   title: "평균값 정리를 만족시키는 값",
-  description: "평균변화율과 미분계수가 같은 곳을 구간 안에서 찾습니다.",
+  description: "평균변화율과 미분계수가 같은 값을 열린구간에서 찾습니다.",
   // f = kx³ + bx² + cx + d, [low, high]
   domain: tuples(
     [0, 1, -1].flatMap((k) =>
@@ -1603,7 +1578,7 @@ const monotoneInterval = defineHigh({
   ...shape,
   id: "calc-monotone-on-interval",
   title: "주어진 구간에서 증가하거나 감소할 조건",
-  description: "구간에서 도함수의 최솟값이나 최댓값을 0과 견줍니다.",
+  description: "구간에서 도함수의 최솟값이나 최댓값을 0과 비교합니다.",
   // kx³ + bx² + ax + d, [low, high], 1 증가 · 0 감소
   domain: tuples(
     [1, -1].flatMap((k) =>
@@ -1708,7 +1683,7 @@ const extremaQuartic = defineHigh({
   ...shape,
   id: "calc-extrema-quartic",
   title: "사차함수의 극값",
-  description: "도함수의 부호가 바뀌지 않는 곳은 극값이 아닙니다.",
+  description: "도함수의 부호가 바뀌지 않는 곳에서는 극값을 갖지 않습니다.",
   domain: tuples([
     ...[1, -1, 2].flatMap((k) =>
       [1, 2, 3]
@@ -1755,8 +1730,8 @@ const extremaQuartic = defineHigh({
 const extremaPositions = defineHigh({
   ...shape,
   id: "calc-extrema-positions",
-  title: "극값을 갖는 자리로 미지수 구하기",
-  description: "두 자리가 도함수를 0으로 하는 두 근이 됩니다.",
+  title: "극값을 갖는 점으로 미지수 구하기",
+  description: "극값을 갖는 두 x의 값에서 도함수가 0임을 이용합니다.",
   // k 와 상수항만 드러내고 x², x 의 계수를 a, b 로 감춘다
   domain: tuples(CRITICAL.filter((v) => thin(2, ...v))),
   prompt([k, p, r, d]) {
@@ -1882,7 +1857,8 @@ const extremaCondition = defineHigh({
   ...shape,
   id: "calc-extrema-condition",
   title: "극값을 가질 조건",
-  description: "도함수의 부호가 바뀌려면 서로 다른 두 실근이 있어야 합니다.",
+  description:
+    "도함수의 부호가 바뀌려면 도함수가 서로 다른 두 실수에서 0이어야 합니다.",
   // [꼴, 부호, k, m, d, 0 갖지 않는다 · 1 갖는다]
   domain: tuples(
     LETTERS.flatMap(([mode, k, m]) =>
@@ -1922,7 +1898,7 @@ const closedExtrema = defineHigh({
   ...shape,
   id: "calc-extrema-closed-interval",
   title: "닫힌구간에서의 최댓값과 최솟값",
-  description: "극값과 양 끝의 함숫값을 견줍니다.",
+  description: "극값과 양 끝의 함숫값을 비교합니다.",
   domain: tuples(
     CRITICAL.flatMap((v) =>
       range(-4, 2).flatMap((low) =>
@@ -2033,7 +2009,7 @@ const rootCount = defineHigh({
   ...usage,
   id: "calc-equation-root-count",
   title: "삼차방정식의 실근의 개수",
-  description: "극댓값과 극솟값의 부호를 견주어 셉니다.",
+  description: "극댓값과 극솟값의 부호를 살펴 실근의 개수를 구합니다.",
   domain: tuples([
     ...CRITICAL.filter((v) => v[0] > 0 && v[3] !== 0),
     // 한 극값이 0 이라 실근이 둘인 것
@@ -2050,7 +2026,7 @@ const rootCount = defineHigh({
   prompt: ([k, p, r, d]) =>
     both(
       (t) => `${poly(fromCritical(k, p, r, d), t)}=0`,
-      "방정식의 서로 다른 실근의 개수를 구하시오.",
+      "다음 방정식의 서로 다른 실근의 개수를 구하시오.",
     ),
   solve([k, p, r, d]) {
     const c = fromCritical(k, p, r, d);
@@ -2085,8 +2061,8 @@ const levelOf = (form: number, k: number) => (form === 2 ? -k : k);
 const levelRange = defineHigh({
   ...usage,
   id: "calc-equation-root-range",
-  title: "실근의 개수가 정해진 상수의 범위",
-  description: "상수를 옮겨 곡선과 가로축에 평행한 직선이 만나는 점을 셉니다.",
+  title: "실근의 개수로 상수의 범위 구하기",
+  description: "곡선과 x축에 평행한 직선이 만나는 점의 개수를 셉니다.",
   // […함수, 방정식의 모양, 실근의 개수 3 또는 1]
   domain: tuples(
     LEVELS.flatMap((v) =>
@@ -2096,7 +2072,7 @@ const levelRange = defineHigh({
   prompt: ([s, p, r, form, n]) =>
     both(
       (t) => levelText(fromCritical(s, p, r, 0), form, t),
-      `방정식이 ${n === 3 ? "서로 다른 세 실근을" : "한 개의 실근만을"} 갖도록 하는 실수 $k$의 값의 범위를 구하시오.`,
+      `다음 방정식이 ${n === 3 ? "서로 다른 세 실근을" : "한 개의 실근만을"} 갖도록 하는 실수 $k$의 값의 범위를 구하시오.`,
     ),
   solve([s, p, r, form, n]) {
     const c = fromCritical(s, p, r, 0);
@@ -2175,12 +2151,12 @@ const levelTwo = defineHigh({
   ...usage,
   id: "calc-equation-two-roots",
   title: "서로 다른 두 실근을 가질 때의 상수",
-  description: "가로축에 평행한 직선이 극대 또는 극소인 점을 지날 때입니다.",
+  description: "x축에 평행한 직선이 극대 또는 극소인 점을 지날 때입니다.",
   domain: tuples(LEVELS.flatMap((v) => [0, 1, 2].map((form) => [...v, form]))),
   prompt: ([s, p, r, form]) =>
     both(
       (t) => levelText(fromCritical(s, p, r, 0), form, t),
-      "방정식이 서로 다른 두 실근을 갖도록 하는 실수 $k$의 값을 모두 구하시오.",
+      "다음 방정식이 서로 다른 두 실근을 갖도록 하는 실수 $k$의 값을 모두 구하시오.",
     ),
   solve([s, p, r, form]) {
     const c = fromCritical(s, p, r, 0);
@@ -2206,8 +2182,8 @@ const levelTwo = defineHigh({
 const levelSigns = defineHigh({
   ...usage,
   id: "calc-equation-root-signs",
-  title: "실근의 부호가 정해진 상수의 범위",
-  description: "곡선이 세로축과 만나는 점의 위치도 함께 견줍니다.",
+  title: "실근의 부호로 상수의 범위 구하기",
+  description: "곡선이 y축과 만나는 점의 위치도 함께 살핍니다.",
   // p < 0 < r. […함수, 방정식의 모양, 양의 실근의 개수 1 또는 2]
   domain: tuples(
     LEVELS.filter(([, p, r]) => p < 0 && r > 0).flatMap((v) =>
@@ -2218,8 +2194,8 @@ const levelSigns = defineHigh({
     both(
       (t) => levelText(fromCritical(s, p, r, 0), form, t),
       n === 2
-        ? "방정식이 서로 다른 두 개의 양의 실근과 한 개의 음의 실근을 갖도록 하는 실수 $k$의 값의 범위를 구하시오."
-        : "방정식이 한 개의 양의 실근과 서로 다른 두 개의 음의 실근을 갖도록 하는 실수 $k$의 값의 범위를 구하시오.",
+        ? "다음 방정식이 서로 다른 두 개의 양의 실근과 한 개의 음의 실근을 갖도록 하는 실수 $k$의 값의 범위를 구하시오."
+        : "다음 방정식이 한 개의 양의 실근과 서로 다른 두 개의 음의 실근을 갖도록 하는 실수 $k$의 값의 범위를 구하시오.",
     ),
   solve([s, p, r, form, n]) {
     // 양의 실근이 둘이면 높이가 0 과 f(r) 사이, 하나면 0 과 f(p) 사이다.
@@ -2254,7 +2230,7 @@ const always = defineHigh({
   ...usage,
   id: "calc-inequality-always",
   title: "모든 실수에서 성립하는 부등식",
-  description: "왼쪽 식의 최솟값을 구하여 0과 견줍니다.",
+  description: "좌변의 최솟값을 구하여 0과 비교합니다.",
   // [꼴, m, d, 관계(3 이상 · 2 초과), k 의 부호]
   domain: tuples(
     [0, 1, 2].flatMap((mode) =>
@@ -2273,7 +2249,7 @@ const always = defineHigh({
     both(
       (t) =>
         `${poly(alwaysCurve([mode, m, d]), t)} ${s > 0 ? "+" : "-"} k ${relationText(rel, t)} 0`,
-      "모든 실수 $x$에 대하여 부등식이 성립하도록 하는 실수 $k$의 값의 범위를 구하시오.",
+      "모든 실수 $x$에 대하여 다음 부등식이 성립하도록 하는 실수 $k$의 값의 범위를 구하시오.",
     ),
   solve([mode, m, d, rel, s]) {
     const low = at(alwaysCurve([mode, m, d]), m);
@@ -2298,7 +2274,7 @@ const positive = defineHigh({
   ...usage,
   id: "calc-inequality-on-range",
   title: "정해진 범위에서 성립하는 부등식",
-  description: "주어진 범위에서의 최솟값을 구하여 0과 견줍니다.",
+  description: "주어진 범위에서의 최솟값을 구하여 0과 비교합니다.",
   // […삼차식, low, high, 관계, k 의 부호]
   domain: tuples(
     CRITICAL.filter((v) => Math.abs(v[3]) <= 4).flatMap((v) =>
@@ -2331,7 +2307,7 @@ const positive = defineHigh({
     both(
       (t) =>
         `${poly(fromCritical(k, p, r, d), t)} ${s > 0 ? "+" : "-"} k ${relationText(rel, t)} 0`,
-      `$${high === ENDLESS ? `x\\ge ${low}` : `${low}\\le x\\le ${high}`}$일 때, 부등식이 항상 성립하도록 하는 실수 $k$의 값의 범위를 구하시오.`,
+      `$${high === ENDLESS ? `x\\ge ${low}` : `${low}\\le x\\le ${high}`}$일 때, 다음 부등식이 항상 성립하도록 하는 실수 $k$의 값의 범위를 구하시오.`,
     ),
   solve([k, p, r, d, low, high, rel, s]) {
     const c = fromCritical(k, p, r, d);
@@ -2453,7 +2429,7 @@ const turningAcceleration = defineHigh({
   ...motion,
   id: "calc-motion-turning-acceleration",
   title: "운동 방향을 바꾸는 순간의 가속도",
-  description: "속도가 0이 되는 시각을 먼저 구합니다.",
+  description: "속도의 부호가 바뀌는 시각을 먼저 구합니다.",
   // 속도 3k(t−p)(t−r) (또는 두 배), p < 0 < r
   domain: tuples(
     [1, -1].flatMap((k) =>

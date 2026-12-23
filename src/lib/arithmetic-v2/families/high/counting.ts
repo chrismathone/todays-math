@@ -52,7 +52,7 @@ const permutationValue = defineHigh({
   ...base,
   id: "h1-permutation-value",
   title: "순열의 수 계산",
-  description: "n 부터 하나씩 줄여 가며 r 개를 곱합니다.",
+  description: "n부터 하나씩 줄여 가며 r개를 곱합니다.",
   domain: filtered(
     cartesian(range(3, 12), range(0, 5)),
     ([n, r]) =>
@@ -111,7 +111,7 @@ const factorialValue = defineHigh({
   ...base,
   id: "h1-factorial-value",
   title: "계승의 값",
-  description: "1 부터 차례로 곱하고, 0! = 1 임을 씁니다.",
+  description: "n!은 1부터 n까지의 자연수를 모두 곱한 것이고, 0! = 1입니다.",
   // [n, -1, 0] = n! · [n, m, s] = n! + s · m!
   domain: tuples([
     ...range(0, 7).map((n) => [n, -1, 0]),
@@ -137,8 +137,8 @@ const factorialValue = defineHigh({
 const permutationEquation = defineHigh({
   ...base,
   id: "h1-permutation-equation",
-  title: "순열의 수를 알 때 전체와 뽑는 개수 구하기",
-  description: "이웃한 자연수의 곱으로 나타내어 구합니다.",
+  title: "순열의 수를 알 때 전체 개수나 뽑는 개수 구하기",
+  description: "연속하는 자연수의 곱으로 나타내어 구합니다.",
   // [0, n, r] nPr = 값, n 을 구함 · [1, n, r] r 을 구함 · [2, n, 3] nP3 = c·nP2
   domain: tuples([
     ...range(4, 15).map((n) => [0, n, 2]),
@@ -157,7 +157,7 @@ const permutationEquation = defineHigh({
           : mode === 1
             ? `${P(n, "r", t)}=${permutations(n, r)}`
             : `${P("n", 3, t)}=${n - 2}${t ? " \\times " : "×"}${P("n", 2, t)}`,
-      `등식을 만족시키는 자연수 $${mode === 1 ? "r" : "n"}$의 값을 구하시오.`,
+      `다음 등식을 만족시키는 자연수 $${mode === 1 ? "r" : "n"}$의 값을 구하시오.`,
     ),
   solve: ([mode, n, r]) => integer(mode === 1 ? r : n),
   // 가능한 자연수를 모두 넣어, 맞는 것이 답 하나뿐인지 본다.
@@ -183,8 +183,9 @@ const multiple = (k: number, latex: boolean) =>
 const combinationEquation = defineHigh({
   ...base,
   id: "h1-combination-equation",
-  title: "조합의 수를 알 때 전체와 뽑는 개수 구하기",
-  description: "조합의 수의 식과 남는 수를 뽑는 성질을 이용합니다.",
+  title: "조합의 수를 알 때 전체 개수나 뽑는 개수 구하기",
+  description:
+    "조합의 수의 식을 쓰거나, 뽑는 경우의 수와 뽑지 않을 것을 고르는 경우의 수가 같음을 씁니다.",
   // [0, n, r] nCr = 값 · [1, a, b] nCa = nCb · [2, n, s] nCr = nC(r−s)
   // [3, n, 2] nP2 + nC2 = 값 · [4, n, 3] 6·nC3 = (n−2)·nP2
   domain: tuples([
@@ -211,7 +212,7 @@ const combinationEquation = defineHigh({
               : mode === 1
                 ? `${C("n", a, t)}=${C("n", b, t)}`
                 : `${C(a, "r", t)}=${C(a, t ? `r-${b}` : `(r-${b})`, t)}`,
-      `등식을 만족시키는 자연수 $${mode === 2 ? "r" : "n"}$의 값을 구하시오.`,
+      `다음 등식을 만족시키는 자연수 $${mode === 2 ? "r" : "n"}$의 값을 구하시오.`,
     ),
   solve: ([mode, a, b]) =>
     integer(mode === 0 || mode > 2 ? a : mode === 1 ? a + b : (a + b) / 2),
@@ -242,7 +243,7 @@ const mixedOperation = defineHigh({
   ...base,
   id: "h1-permutation-combination-mixed",
   title: "순열과 조합의 혼합 계산",
-  description: "각각의 값을 구한 뒤 곱하거나 더하고 뺍니다.",
+  description: "각각의 값을 구한 뒤 곱하거나 더하거나 뺍니다.",
   // [연산, 앞이 순열인가, n, r, m, s] — 뒤는 조합
   domain: filtered(
     cartesian([0, 1, 2], [0, 1], range(4, 9), [2, 3], range(4, 8), [2, 3]),

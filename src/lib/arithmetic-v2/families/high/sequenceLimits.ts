@@ -1,5 +1,5 @@
 import type { ArithmeticV2Answer, ArithmeticV2Definition } from "../../types";
-import { coprime, listed, poly, shown } from "./algebraShared";
+import { coprime, given, listed, poly, shown } from "./algebraShared";
 import { count, limit, thin } from "./calculusShared";
 import { nonzero, range } from "./core";
 import {
@@ -102,7 +102,7 @@ const proper = (e: E) => {
 const ratio = sequence(
   "calc2-sequence-ratio",
   "분수식으로 된 수열의 극한값",
-  "분모의 가장 높은 차수로 분자와 분모를 나눕니다.",
+  "분모의 최고차항으로 분자와 분모를 나눕니다.",
   range(-6, 8).flatMap((a) =>
     [-5, -2, 0, 1, 3, 4].flatMap((b) =>
       [-3, 0, 1, 2].flatMap((c) =>
@@ -127,7 +127,7 @@ const ratio = sequence(
 const factored = sequence(
   "calc2-sequence-ratio-factored",
   "곱으로 된 분수식의 극한값",
-  "곱을 전개했을 때 가장 높은 차수의 계수를 견줍니다.",
+  "전개했을 때의 최고차항의 계수를 비교합니다.",
   [0, 1].flatMap((mode) =>
     [1, 2, 3, 4, -1, -2].flatMap((a) =>
       nonzero(3).flatMap((b) =>
@@ -162,7 +162,7 @@ const factored = sequence(
 const radicalRatio = sequence(
   "calc2-sequence-radical-ratio",
   "근호가 있는 분수식의 극한값",
-  "분모의 가장 높은 차수로 나누어 근호 안을 정리합니다.",
+  "근호 안의 차수까지 살펴 분자와 분모를 같은 식으로 나눕니다.",
   [
     ...nonzero(6).flatMap((a) =>
       [-1, 0, 2].flatMap((b) =>
@@ -200,8 +200,8 @@ const radicalRatio = sequence(
 
 const radicalDifference = sequence(
   "calc2-sequence-radical-difference",
-  "근호가 있는 차의 극한값",
-  "근호가 있는 차를 유리화합니다.",
+  "근호가 있는 식의 차의 극한값",
+  "근호가 있는 식을 유리화하여 분수식으로 고칩니다.",
   [
     ...[0, 2].flatMap((mode) =>
       [1, 2, 3].flatMap((k) =>
@@ -309,7 +309,7 @@ const sumRatio = sequence(
 const properties = sequence(
   "calc2-sequence-properties",
   "수열의 극한의 성질",
-  "수렴하는 두 수열의 극한값을 따로 구해 셈합니다.",
+  "수렴하는 두 수열의 극한값을 구하는 식에 대입하여 계산합니다.",
   [0, 1, 2].flatMap((mode) =>
     nonzero(5).flatMap((p) =>
       nonzero(5).flatMap((r) =>
@@ -334,23 +334,16 @@ const properties = sequence(
           ? mul(a, AN, add(BN, b))
           : over(add(mul(a, AN), b), BN);
     return {
-      ask: "두 수열이 다음을 만족시킬 때, 마지막 극한값을 구하시오.",
+      ask: `${given(`${toInfinity(AN, true)}=${p}`, `${toInfinity(BN, true)}=${r}`)}일 때, 다음 극한값을 구하시오.`,
       body: (t) =>
-        listed(
-          [
-            `${limit("∞", show(AN, t), t, "n")}=${p}`,
-            `${limit("∞", show(BN, t), t, "n")}=${r}`,
-            mode === 1
-              ? limit(
-                  "∞",
-                  `${show(mul(a, AN), t)}${wrapSum(add(BN, b), t)}`,
-                  t,
-                  "n",
-                )
-              : toInfinity(e, t),
-          ],
-          t,
-        ),
+        mode === 1
+          ? limit(
+              "∞",
+              `${show(mul(a, AN), t)}${wrapSum(add(BN, b), t)}`,
+              t,
+              "n",
+            )
+          : toInfinity(e, t),
       answer: () =>
         valueAnswer(
           mode === 0
@@ -375,10 +368,10 @@ const properties = sequence(
   },
 );
 
-const given = sequence(
+const givenLimit = sequence(
   "calc2-sequence-given-limit",
   "주어진 극한값으로 구하는 극한값",
-  "주어진 식을 새로운 수열로 놓고 구할 수열을 나타냅니다.",
+  "주어진 식을 새로운 수열로 놓고 구하려는 수열을 나타냅니다.",
   [
     ...[1, 2, 3, 4].flatMap((a) =>
       nonzero(4).flatMap((b) =>
@@ -415,7 +408,7 @@ const given = sequence(
     if (mode === 0) {
       const e = over(add(mul(a, AN), b), add(mul(c, AN), d));
       return {
-        ask: "수열 $\\{a_{n}\\}$이 수렴할 때, $a_{n}$의 극한값을 구하시오.",
+        ask: "수렴하는 수열 $\\{a_{n}\\}$이 다음을 만족시킬 때, $\\lim_{n \\to \\infty}{a_{n}}$의 값을 구하시오.",
         body: (t) =>
           `${toInfinity(e, t)}=${show(num(a * x + b, c * x + d), t)}`,
         answer: () => valueAnswer(x),
@@ -429,8 +422,8 @@ const given = sequence(
     }
     const [e, g] = [mul(inN(a, b), AN), mul(inN(c, d), AN)];
     return {
-      ask: "수열 $\\{a_{n}\\}$이 다음을 만족시킬 때, 뒤의 극한값을 구하시오.",
-      body: (t) => listed([`${toInfinity(e, t)}=${x}`, toInfinity(g, t)], t),
+      ask: `수열 $\\{a_{n}\\}$에 대하여 ${given(`${toInfinity(e, true)}=${x}`)}일 때, 다음 극한값을 구하시오.`,
+      body: (t) => toInfinity(g, t),
       answer: () => valueAnswer(num(c * x, a)),
       check: (answer) =>
         nearly(
@@ -469,7 +462,7 @@ const constants = sequence(
         ? `${limit("∞", t ? `\\left(\\sqrt{an^{2}+bn${c ? (c > 0 ? `+${c}` : c) : ""}} - ${d === 1 ? "" : d}n\\right)` : `(√(an^2 + bn${c ? ` ${c > 0 ? "+" : "-"} ${Math.abs(c)}` : ""}) - ${d === 1 ? "" : d}n)`, t, "n")}=${L}`
         : `${limit("∞", t ? `\\frac{an^{2}+bn${c > 0 ? `+${c}` : c}}{${poly([d, 1], t, "n")}}` : `(an^2 + bn ${c > 0 ? "+" : "-"} ${Math.abs(c)})/(${poly([d, 1], t, "n")})`, t, "n")}=${L}`;
     return {
-      ask: "등식을 만족시키는 상수 $a$, $b$의 값을 구하시오.",
+      ask: "다음 등식을 만족시키는 상수 $a$, $b$의 값을 구하시오.",
       body,
       answer: () => (mode ? AB.write(d * d, 2 * d * L) : AB.write(0, d * L)),
       check(answer) {
@@ -516,7 +509,7 @@ const squeeze = sequence(
     const between = (l: string, m: string, h: string, t: boolean) =>
       t ? `${l} \\le ${m} \\le ${h}` : `${l} ≤ ${m} ≤ ${h}`;
     return {
-      ask: "모든 자연수 $n$에 대하여 부등식이 성립할 때, $a_{n}$의 극한값을 구하시오.",
+      ask: "수열 $\\{a_{n}\\}$이 모든 자연수 $n$에 대하여 다음 부등식을 만족시킬 때, $\\lim_{n \\to \\infty}{a_{n}}$의 값을 구하시오.",
       body: (t) =>
         mode
           ? between(
@@ -551,7 +544,7 @@ const inNshift = (k: number, s: number) => add(mul(k, N), s);
 const geometricRatio = sequence(
   "calc2-sequence-geometric-ratio",
   "거듭제곱이 있는 분수식의 극한값",
-  "밑이 가장 큰 거듭제곱으로 분자와 분모를 나눕니다.",
+  "밑의 절댓값이 가장 큰 거듭제곱으로 분자와 분모를 나눕니다.",
   [
     ...[3, 4, 5, 6, 7].flatMap((p) =>
       [2, 3, 4, 5]
@@ -651,8 +644,8 @@ const convergence = (
     const general = mode ? mul(add(X, k), tower(r, sub(N, 1))) : tower(r, N);
     return {
       ask: isSeries
-        ? "급수가 수렴하도록 하는 실수 $x$의 값의 범위를 구하시오."
-        : "수열이 수렴하도록 하는 실수 $x$의 값의 범위를 구하시오.",
+        ? "다음 급수가 수렴하도록 하는 실수 $x$의 값의 범위를 구하시오."
+        : "다음 수열이 수렴하도록 하는 실수 $x$의 값의 범위를 구하시오.",
       body: (t) =>
         isSeries
           ? sigma(show(general, t), t)
@@ -738,7 +731,7 @@ const caseLimit = sequence(
 const recurrence = sequence(
   "calc2-sequence-recurrence",
   "귀납적으로 정의된 수열의 극한값",
-  "이웃한 두 항의 극한값이 같음을 이용합니다.",
+  "수열이 수렴하면 이웃한 두 항의 극한값이 같음을 이용합니다.",
   [
     [1, 2],
     [-1, 2],
@@ -759,7 +752,7 @@ const recurrence = sequence(
     ),
   ),
   ([n, d, p, s]) => ({
-    ask: "다음과 같이 정의된 수열 $\\{a_{n}\\}$이 수렴할 때, $a_{n}$의 극한값을 구하시오.",
+    ask: "다음과 같이 정의된 수열 $\\{a_{n}\\}$이 수렴할 때, $\\lim_{n \\to \\infty}{a_{n}}$의 값을 구하시오.",
     body: (t) =>
       listed(
         [
@@ -808,12 +801,12 @@ export const trendMatches = (
   return gap[2] < 0.02 && gap.every((g, i) => i === 0 || g <= gap[i - 1] / 2);
 };
 const OPEN_END =
-  "극한을 조사하여, 수렴하면 극한값을 쓰고 발산하면 $\\infty$ 또는 $-\\infty$를 쓰시오.";
+  "다음 극한을 조사하여, 수렴하면 극한값을 쓰고 발산하면 $\\infty$ 또는 $-\\infty$를 쓰시오.";
 
 const degrees = sequence(
   "calc2-sequence-degrees",
-  "차수가 다른 식의 극한",
-  "분자와 분모에서 가장 높은 차수를 견줍니다.",
+  "분자와 분모의 차수가 다른 식의 극한",
+  "분자와 분모의 차수를 비교합니다.",
   [
     ...nonzero(4).flatMap((a) =>
       [-3, 0, 1, 5].flatMap((b) =>
@@ -868,7 +861,7 @@ const degrees = sequence(
 const geometricTrend = sequence(
   "calc2-sequence-geometric-trend",
   "등비수열의 수렴과 발산",
-  "공비가 -1과 1 사이에 있는지, 부호가 번갈아 바뀌는지 봅니다.",
+  "공비가 1보다 큰지, 1인지, -1과 1 사이인지, -1 이하인지 살핍니다.",
   [
     ...[
       [1, 2],
@@ -904,7 +897,7 @@ const geometricTrend = sequence(
           ? ordered(based(p, N), mul(-1, based(r, N)))
           : over(based(p, inNshift(1, 1)), based(r, N));
     return {
-      ask: "수열의 수렴과 발산을 조사하여, 수렴하면 극한값을 쓰고 발산하면 $\\infty$, $-\\infty$, 진동 중에서 알맞은 것을 쓰시오.",
+      ask: "다음 수열의 수렴과 발산을 조사하여, 수렴하면 극한값을 쓰고 발산하면 $\\infty$, $-\\infty$, 진동 중에서 알맞은 것을 쓰시오.",
       body: (t) => (t ? `\\left\\{${show(e, t)}\\right\\}` : `{${show(e, t)}}`),
       answer() {
         if (mode === 0 && p < 0 && -p >= r) return TREND.write(2);
@@ -929,8 +922,8 @@ const geometricTrend = sequence(
 
 const oscillating = sequence(
   "calc2-sequence-oscillating",
-  "흔들리는 항이 있는 수열의 극한값",
-  "흔들리는 항의 값이 -1 이상 1 이하임을 이용해 부등식을 세웁니다.",
+  "진동하는 항이 있는 수열의 극한값",
+  "값이 일정한 범위에서 변하는 항을 이용해 부등식을 세웁니다.",
   [0, 1, 2].flatMap((f) =>
     range(-3, 4).flatMap((a) =>
       [1, 2, 3, -1].flatMap((b) =>
@@ -962,7 +955,7 @@ const oscillating = sequence(
 const partialRelation = sequence(
   "calc2-sequence-partial-sum",
   "합으로 구한 일반항의 극한값",
-  "이웃한 두 합의 차로 일반항을 구합니다.",
+  "제n항까지의 합과 제(n−1)항까지의 합의 차로 일반항을 구한 뒤 극한값을 구합니다.",
   [
     ...[1, 2, 3, 4, 5].flatMap((a) =>
       range(-4, 5)
@@ -991,27 +984,17 @@ const partialRelation = sequence(
     const quotient = (x: string, y: string, t: boolean) =>
       t ? `\\frac{${x}}{${y}}` : `(${x})/(${y})`;
     return {
-      ask: "수열 $\\{a_{n}\\}$의 첫째항부터 제$n$항까지의 합 $S_{n}$이 다음과 같을 때, 뒤의 극한값을 구하시오.",
+      ask: `수열 $\\{a_{n}\\}$의 첫째항부터 제$n$항까지의 합 $S_{n}$이 $S_{n}=${show(s, true)}$일 때, 다음 극한값을 구하시오.`,
       body: (t) =>
-        listed(
-          [
-            `${S1(t)}=${show(s, t)}`,
-            limit(
-              "∞",
-              mode === 0
-                ? quotient(t ? `{a_{n}}^{2}` : "(a_n)^2", S1(t), t)
-                : mode === 1
-                  ? quotient(
-                      `n${a1(t)}`,
-                      `${S1(t)} + ${show(inN(c, 0, 0), t)}`,
-                      t,
-                    )
-                  : quotient(a1(t), show(add(based(b, N), c), t), t),
-              t,
-              "n",
-            ),
-          ],
+        limit(
+          "∞",
+          mode === 0
+            ? quotient(t ? `{a_{n}}^{2}` : "(a_n)^2", S1(t), t)
+            : mode === 1
+              ? quotient(`n${a1(t)}`, `${S1(t)} + ${show(inN(c, 0, 0), t)}`, t)
+              : quotient(a1(t), show(add(based(b, N), c), t), t),
           t,
+          "n",
         ),
       answer: () =>
         valueAnswer(
@@ -1109,7 +1092,7 @@ const partialSum = series(
           mode === 2 ? value(s, 80) : farAway((n) => value(s, n)),
           1e-7,
         ),
-      "급수의 첫째항부터 제$n$항까지의 부분합 $S_{n}$이 다음과 같을 때, 급수의 합을 구하시오.",
+      "어떤 급수의 첫째항부터 제$n$항까지의 부분합 $S_{n}$이 다음과 같을 때, 이 급수의 합을 구하시오.",
     );
   },
 );
@@ -1124,7 +1107,7 @@ const shortSum = (c: number, a: number, b: number, k: number) => {
 const telescoping = series(
   "calc2-series-telescoping",
   "부분분수로 구하는 급수의 합",
-  "분수식을 두 분수의 차로 나누면 사이의 항이 지워집니다.",
+  "일반항을 두 분수의 차로 나타내면 사이의 항이 소거됩니다.",
   [1, 2, 3, 4, 6].flatMap((c) =>
     [1, 2, 3, 4].flatMap((a) =>
       range(-3, 4).flatMap((b) =>
@@ -1168,7 +1151,7 @@ const telescoping = series(
 const differences = series(
   "calc2-series-differences",
   "두 항의 차로 된 급수의 합",
-  "차례로 더해 남는 항을 찾습니다.",
+  "부분합에서 소거되고 남는 항의 극한값을 구합니다.",
   [
     ...[1, 2, 3, 4, 5].flatMap((a) =>
       range(-1, 5)
@@ -1243,16 +1226,7 @@ const necessary = series(
         : `- ${show(inside, t)}`;
     return seriesView(
       (t) =>
-        listed(
-          [
-            sigma(
-              t ? `\\left(a_{n} ${taken(t)}\\right)` : `(a_n ${taken(t)})`,
-              t,
-            ),
-            toInfinity(asked, t),
-          ],
-          t,
-        ),
+        sigma(t ? `\\left(a_{n} ${taken(t)}\\right)` : `(a_n ${taken(t)})`, t),
       () => num(p * a + r * c, c),
       (v) =>
         nearly(
@@ -1260,7 +1234,7 @@ const necessary = series(
           farAway((n) => p * value(inside, n) + r),
           1e-7,
         ),
-      "앞의 급수가 수렴할 때, 뒤의 극한값을 구하시오.",
+      `다음 급수가 수렴할 때, $${toInfinity(asked, true)}$의 값을 구하시오.`,
     );
   },
 );
@@ -1268,7 +1242,7 @@ const necessary = series(
 const seriesTrend = series(
   "calc2-series-trend",
   "급수의 수렴과 발산",
-  "일반항이 0으로 다가가지 않으면 발산합니다. 0으로 다가가면 부분합을 구합니다.",
+  "일반항이 0에 수렴하지 않으면 발산합니다. 0에 수렴하면 부분합의 극한을 조사합니다.",
   [
     ...[1, 2, 3].flatMap((a) =>
       [-2, 0, 1, 3].flatMap((b) =>
@@ -1307,7 +1281,7 @@ const seriesTrend = series(
             : over(b, mul(inN(1, a), inN(1, a + 1)));
     const diverges = mode < 2 || (mode === 2 && Math.abs(a) >= b);
     return {
-      ask: "급수의 수렴과 발산을 조사하여, 수렴하면 합을 쓰고 발산하면 발산이라고 쓰시오.",
+      ask: "다음 급수의 수렴과 발산을 조사하여, 수렴하면 합을 쓰고 발산하면 발산이라고 쓰시오.",
       body: (t) => total(f, t),
       answer: () =>
         diverges
@@ -1337,7 +1311,7 @@ const seriesTrend = series(
 const linear = series(
   "calc2-series-properties",
   "급수의 성질",
-  "수렴하는 두 급수의 합을 따로 구해 셈합니다.",
+  "급수의 성질로 식을 나눈 뒤 두 급수의 합을 대입합니다.",
   [0, 1].flatMap((mode) =>
     nonzero(6).flatMap((p) =>
       nonzero(6).flatMap((r) =>
@@ -1353,13 +1327,7 @@ const linear = series(
     const e = add(mul(a, AN), mul(b, BN));
     const whole = a * p + b * r;
     return seriesView(
-      (t) =>
-        listed(
-          mode
-            ? [`${total(AN, t)}=${p}`, `${total(e, t)}=${whole}`, total(BN, t)]
-            : [`${total(AN, t)}=${p}`, `${total(BN, t)}=${r}`, total(e, t)],
-          t,
-        ),
+      (t) => total(mode ? BN : e, t),
       () => (mode ? r : whole),
       // 합이 p, r 인 등비급수를 골라 항마다 더한다.
       (v) => {
@@ -1367,7 +1335,10 @@ const linear = series(
           converged((n) => a * p * 0.5 ** n + b * r2 * 2 * 3 ** -n, 80);
         return mode ? nearly(sum(v), whole, 1e-9) : nearly(v, sum(r), 1e-9);
       },
-      "두 급수가 수렴할 때, 마지막 급수의 합을 구하시오.",
+      `${given(
+        `${total(AN, true)}=${p}`,
+        mode ? `${total(e, true)}=${whole}` : `${total(BN, true)}=${r}`,
+      )}일 때, 다음 급수의 합을 구하시오.`,
     );
   },
 );
@@ -1392,7 +1363,7 @@ const PROPER = [
 const geometric = series(
   "calc2-series-geometric",
   "등비급수의 합",
-  "첫째항과 공비를 찾아 합의 공식에 넣습니다.",
+  "첫째항과 공비를 찾아 등비급수의 합의 공식에 대입합니다.",
   [
     ...PROPER.flatMap(([n, d]) => [
       ...[1, 2, 3, 4, 5, 6, 8, 9].map((a) => [0, a, n, d, 0]),
@@ -1443,7 +1414,7 @@ const geometric = series(
 const combined = series(
   "calc2-series-geometric-combined",
   "두 등비급수로 나누어 구하는 합",
-  "분자를 나누어 두 등비급수의 합으로 봅니다.",
+  "분자를 나누어 두 등비급수의 합으로 나타냅니다.",
   [4, 5, 6, 7, 8, 9, 10].flatMap((r) =>
     range(1, 5).flatMap((p) =>
       range(p + 1, 6).flatMap((m) =>
@@ -1495,7 +1466,7 @@ const seriesConvergence = convergence(
 const findRatio = series(
   "calc2-series-find-term",
   "등비급수의 합으로 첫째항이나 공비 구하기",
-  "합의 공식에 아는 값을 넣어 방정식을 풉니다.",
+  "등비급수의 합의 공식에 주어진 값을 대입하여 방정식을 풉니다.",
   [0, 1].flatMap((mode) =>
     PROPER.flatMap(([n, d]) =>
       nonzero(8)
@@ -1537,7 +1508,7 @@ const findRatio = series(
 const FIRST_RATIO = labels("첫째항", "공비");
 const squares = series(
   "calc2-series-squares",
-  "등비급수와 제곱의 급수",
+  "등비급수와 각 항을 제곱한 급수",
   "각 항의 제곱도 등비수열을 이룹니다.",
   PROPER.flatMap(([n, d]) =>
     nonzero(6)
@@ -1626,7 +1597,7 @@ export const HIGH_SEQUENCE_LIMIT_DEFINITIONS: readonly ArithmeticV2Definition[] 
     radicalDifference,
     sumRatio,
     properties,
-    given,
+    givenLimit,
     constants,
     squeeze,
     oscillating,

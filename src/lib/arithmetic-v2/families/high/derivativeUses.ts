@@ -227,7 +227,7 @@ const touchAt = ([mode, a, b, k]: readonly number[]): Touch => {
 const tangentAt = tangent(
   "calc2-tangent-at-point",
   "곡선 위의 점에서의 접선의 방정식",
-  "미분계수를 기울기로 하여 점을 지나는 직선을 구합니다.",
+  "미분계수를 기울기로 하고 주어진 점을 지나는 직선을 구합니다.",
   [
     ...[1, 2, 3, -1].flatMap((a) =>
       [-1, 0, 1, 3].flatMap((b) => [0, 1].map((k) => [0, a, b, k])),
@@ -272,9 +272,8 @@ const tangentAt = tangent(
   (v) => {
     const [f, x, y, m, b] = touchAt(v);
     return {
-      ask: "곡선 위의 주어진 점에서의 접선의 방정식을 구하시오.",
-      body: (t) =>
-        listed([`y=${show(f, t)}`, pointText(show(x, t), show(y, t), t)], t),
+      ask: `다음 곡선 위의 점 $${pointText(show(x, true), show(y, true), true)}$에서의 접선의 방정식을 구하시오.`,
+      body: (t) => `y=${show(f, t)}`,
       answer: () => lineAnswer(m, b),
       check(answer) {
         const l = readLine(answer);
@@ -368,7 +367,7 @@ const bySlope = tangent(
                 1,
               ];
     return {
-      ask: `곡선에 접하고 기울기가 $${show(slope, true)}$인 직선의 방정식을 구하시오.`,
+      ask: `다음 곡선에 접하고 기울기가 $${show(slope, true)}$인 직선의 방정식을 구하시오.`,
       body: (t) => `y=${show(f, t)}`,
       answer: () => lineAnswer(slope, c()),
       check(answer) {
@@ -469,8 +468,8 @@ const fromOutside = tangent(
                   ];
     const [f, x, y, m, b, low, high, convex] = rows;
     return {
-      ask: "주어진 점에서 곡선에 그은 접선의 방정식을 구하시오.",
-      body: (t) => listed([`y=${show(f, t)}`, `(${x}, ${y})`], t),
+      ask: `점 $(${x}, ${y})$에서 다음 곡선에 그은 접선의 방정식을 구하시오.`,
+      body: (t) => `y=${show(f, t)}`,
       answer: () => lineAnswer(m(), b()),
       check(answer) {
         const l = readLine(answer);
@@ -504,8 +503,8 @@ const LINES = form(2, (parts, t) =>
 );
 const pairOfTangents = tangent(
   "calc2-tangent-two",
-  "접선이 둘인 접선의 방정식",
-  "접점이 둘 나오면 접선도 두 개를 모두 구합니다.",
+  "접선이 두 개인 경우의 접선의 방정식",
+  "접점이 두 개이면 접선도 두 개를 모두 구합니다.",
   [
     // [0, a, p, q] 곡선 a/x 와 점 (p, q). 접점은 qt² − 2at + ap = 0
     ...nonzero(6).flatMap((a) =>
@@ -540,12 +539,9 @@ const pairOfTangents = tangent(
     return {
       ask:
         mode === 0
-          ? "주어진 점에서 곡선에 그은 접선의 방정식을 모두 구하시오."
-          : `곡선에 접하고 기울기가 $${slope}$인 직선의 방정식을 모두 구하시오.`,
-      body: (t) =>
-        mode === 0
-          ? listed([`y=${show(f, t)}`, `(${p}, ${q})`], t)
-          : `y=${show(f, t)}`,
+          ? `점 $(${p}, ${q})$에서 다음 곡선에 그은 접선의 방정식을 모두 구하시오.`
+          : `다음 곡선에 접하고 기울기가 $${slope}$인 직선의 방정식을 모두 구하시오.`,
+      body: (t) => `y=${show(f, t)}`,
       answer() {
         const d = Math.sqrt(a * a - a * p * q);
         const touch = mode === 0 ? [(a + d) / q, (a - d) / q] : [a, -a];
@@ -578,7 +574,7 @@ const pairOfTangents = tangent(
 const byParameter = tangent(
   "calc2-tangent-parametric",
   "매개변수로 나타낸 곡선의 접선의 방정식",
-  "매개변수의 값에서 점과 기울기를 구합니다.",
+  "매개변수의 값에 대응하는 점의 좌표와 접선의 기울기를 구합니다.",
   [
     ...[1, 2, -1].flatMap((a) =>
       [-3, 0, 1, 2].flatMap((b) =>
@@ -621,7 +617,7 @@ const byParameter = tangent(
     const place = mode === 1 ? pi(k, 180) : num(k);
     const g = (e: E) => (s: number) => value(e, [NaN, NaN, s]);
     return {
-      ask: `매개변수 $t$로 나타낸 곡선에 대하여 $t=${show(place, true)}$에 대응하는 점에서의 접선의 방정식을 구하시오.`,
+      ask: `매개변수 $t$로 나타낸 다음 곡선에 대하여 $t=${show(place, true)}$에 대응하는 점에서의 접선의 방정식을 구하시오.`,
       body: (t) => listed([`x=${show(x, t)}`, `y=${show(y, t)}`], t),
       answer() {
         if (mode === 1)
@@ -656,8 +652,8 @@ const byImplicit = tangent(
     const [, p, q] = v;
     const [n, d] = slope;
     return {
-      ask: "곡선 위의 주어진 점에서의 접선의 방정식을 구하시오.",
-      body: (t) => listed([`${show(left, t)}=${right}`, `(${p}, ${q})`], t),
+      ask: `다음 곡선 위의 점 $(${p}, ${q})$에서의 접선의 방정식을 구하시오.`,
+      body: (t) => `${show(left, t)}=${right}`,
       answer: () => lineAnswer(num(n, d), num(q * d - n * p, d)),
       check(answer) {
         const l = readLine(answer);
@@ -797,8 +793,8 @@ const constantK = tangent(
     return {
       ask:
         mode < 3
-          ? "곡선과 직선이 접할 때, 상수 $k$의 값을 구하시오."
-          : "두 곡선이 접할 때, 상수 $k$의 값을 구하시오.",
+          ? "다음 곡선과 직선이 접할 때, 상수 $k$의 값을 구하시오."
+          : "다음 두 곡선이 접할 때, 상수 $k$의 값을 구하시오.",
       body: (t) => listed([`y=${left(t)}`, `y=${show(right, t)}`], t),
       answer: () =>
         valueAnswer(mode === 2 ? mul(num(m, a), exp(-1)) : answer()),
@@ -828,7 +824,7 @@ type Peaked = {
   domain?: string;
 };
 const peakView = ({ f, max, min, low, high, domain }: Peaked): View => ({
-  ask: `${domain ? `${domain}에서 정의된 ` : ""}함수의 극값을 구하시오.`,
+  ask: `${domain ? `${domain}에서 정의된 ` : ""}다음 함수의 극값을 구하시오.`,
   body: (t) => `f(x)=${show(f, t)}`,
   answer() {
     const [a, b] = [max(), min()];
@@ -861,7 +857,7 @@ const peakView = ({ f, max, min, low, high, domain }: Peaked): View => ({
 const rationalPeaks = extreme(
   "calc2-extrema-rational",
   "유리함수의 극값",
-  "몫의 미분법으로 도함수의 부호가 바뀌는 자리를 찾습니다.",
+  "몫의 미분법으로 도함수의 부호가 바뀌는 점을 찾습니다.",
   [
     ...range(-3, 3).flatMap((r) =>
       [1, 2, 3].flatMap((s) =>
@@ -903,7 +899,7 @@ const rationalPeaks = extreme(
 const exponentialPeaks = extreme(
   "calc2-extrema-exponential",
   "지수함수가 있는 함수의 극값",
-  "지수함수는 늘 양수이므로 나머지 인수의 부호만 살핍니다.",
+  "밑이 e인 거듭제곱은 항상 양수이므로 도함수의 나머지 인수의 부호만 살핍니다.",
   [
     ...[1, 2, -1].flatMap((a) => range(-4, 3).map((b) => [0, a, b])),
     ...[1, 2, -1].flatMap((a) => range(-3, 3).map((b) => [1, a, b])),
@@ -975,7 +971,7 @@ const exponentialPeaks = extreme(
 const logPeaks = extreme(
   "calc2-extrema-logarithm",
   "로그함수가 있는 함수의 극값",
-  "정의역이 양수임을 먼저 확인합니다.",
+  "진수가 양수인 범위를 먼저 확인합니다.",
   [
     ...[1, 2, 3, -1, -2].flatMap((a) => [1, 2, 3].map((n) => [0, a, n])),
     ...[1, 2, 3, 4, -1, -2].flatMap((a) => [1, 2].map((n) => [1, a, n])),
@@ -1049,7 +1045,7 @@ const TURN = "$0 \\lt x \\lt 2\\pi$";
 const trigPeaks = extreme(
   "calc2-extrema-trig",
   "삼각함수가 있는 함수의 극값",
-  "주어진 구간에서 도함수가 0이 되는 각을 모두 찾습니다.",
+  "도함수가 0이 되는 x의 값을 모두 찾아 부호가 바뀌는지 살핍니다.",
   range(0, 10).flatMap((mode) => [1, 2, 3, 4].map((k) => [mode, k])),
   ([mode, k]) => {
     const [S, K] = [sin(X), cos(X)];
@@ -1105,7 +1101,7 @@ const AB = named("a", "b");
 const peakConstants = extreme(
   "calc2-extrema-constants",
   "극값으로 미지수 구하기",
-  "극값을 갖는 자리에서 미분계수가 0이고 함숫값이 극값과 같습니다.",
+  "극값을 갖는 점에서 미분계수가 0이고 함숫값이 극값과 같습니다.",
   [
     ...[1, 2, 3, -1, -2].flatMap((p) =>
       nonzero(6)
@@ -1210,8 +1206,8 @@ const above = (n: number, inside: boolean): Piece => [
 ];
 const peakCondition = extreme(
   "calc2-extrema-condition",
-  "극값이나 증가 · 감소의 조건으로 범위 구하기",
-  "도함수의 부호가 바뀌는지 살핍니다.",
+  "극값이나 증가·감소의 조건으로 상수의 범위 구하기",
+  "도함수의 부호가 바뀌는지, 항상 일정한지 살핍니다.",
   [
     ...[1, 2, 3, 4].flatMap((s) => [0, 1].map((has) => [0, s, has])),
     ...[1, 2, 3, 4, 5, 6, 7].flatMap((k) =>
@@ -1252,10 +1248,10 @@ const peakCondition = extreme(
     return {
       ask:
         has === 0
-          ? "함수가 극값을 갖지 않도록 하는 실수 $a$의 값의 범위를 구하시오."
+          ? "다음 함수가 극값을 갖지 않도록 하는 실수 $a$의 값의 범위를 구하시오."
           : has === 1
-            ? "함수가 극값을 갖도록 하는 실수 $a$의 값의 범위를 구하시오."
-            : `함수가 실수 전체의 집합에서 ${has === 2 ? "증가" : "감소"}하도록 하는 실수 $a$의 값의 범위를 구하시오.`,
+            ? "다음 함수가 극값을 갖도록 하는 실수 $a$의 값의 범위를 구하시오."
+            : `다음 함수가 실수 전체의 집합에서 ${has === 2 ? "증가" : "감소"}하도록 하는 실수 $a$의 값의 범위를 구하시오.`,
       body,
       answer: () => rangeAnswer(pieces(), "a"),
       check: (answer) =>
@@ -1325,7 +1321,7 @@ const signView = (
 const monotone = extreme(
   "calc2-monotone-interval",
   "증가 또는 감소하는 구간",
-  "도함수의 부호를 조사합니다.",
+  "도함수의 부호를 조사합니다. 답에는 양 끝점을 포함했고, 빼고 적어도 맞습니다.",
   [
     ...[1, 2, 3, 4, 5].flatMap((s) => [1, 2, 3, -1, -2].map((a) => [0, a, s])),
     ...range(-4, 3).flatMap((u) =>
@@ -1390,7 +1386,7 @@ const monotone = extreme(
 const inflection = extreme(
   "calc2-inflection-point",
   "변곡점의 좌표",
-  "이계도함수의 부호가 바뀌는 자리를 찾습니다.",
+  "이계도함수의 부호가 바뀌는 점을 찾습니다.",
   [
     ...[1, 2, 3, -1, -2].flatMap((a) => [1, -1, 2, -2].map((b) => [0, a, b])),
     ...[1, 2, 3, 4].map((s) => [1, 1, s]),
@@ -1480,7 +1476,7 @@ const inflection = extreme(
                           3,
                         ];
     return {
-      ask: `${domain ? `${domain}에서 ` : ""}곡선의 변곡점의 좌표를 모두 구하시오.`,
+      ask: `${domain ? `${domain}에서 ` : ""}다음 곡선의 변곡점의 좌표를 모두 구하시오.`,
       body: (t) => `y=${show(f, t)}`,
       answer: () => POINTS.write(...points()),
       check(answer) {
@@ -1512,8 +1508,8 @@ const outside = (u: number, v: number, out: boolean): Piece[] =>
   out ? [below(u, true), above(v, true)] : [closed(u, v)];
 const concave = extreme(
   "calc2-concavity-interval",
-  "곡선이 볼록한 구간",
-  "이계도함수의 부호를 조사합니다. 답에는 양 끝을 넣었고, 빼고 적어도 맞습니다.",
+  "곡선이 위로 볼록하거나 아래로 볼록한 구간",
+  "이계도함수의 부호를 조사합니다. 답에는 양 끝점을 포함했고, 빼고 적어도 맞습니다.",
   [
     ...[1, 2, 3, 4, 5].flatMap((s) => [0, 1].map((side) => [0, s, 0, side])),
     ...range(-4, 3).flatMap((u) =>
@@ -1603,7 +1599,7 @@ const inflectionConstants = extreme(
           ? a * x * x + b * Math.log(x)
           : (a * x + b) * Math.exp(x);
     return {
-      ask: `곡선의 변곡점의 좌표가 $${pointText(String(p), show(y, true), true)}$일 때, 상수 $a$, $b$의 값을 구하시오.`,
+      ask: `다음 곡선의 변곡점의 좌표가 $${pointText(String(p), show(y, true), true)}$일 때, 상수 $a$, $b$의 값을 구하시오.`,
       body: text,
       answer: () =>
         mode === 0
@@ -1630,7 +1626,7 @@ const RANGE_ENDS = labels("최댓값", "최솟값");
 const largest = extreme(
   "calc2-maximum-minimum",
   "닫힌구간에서의 최댓값과 최솟값",
-  "극값과 양 끝의 함숫값을 견줍니다.",
+  "극값과 양 끝의 함숫값을 비교합니다.",
   [
     ...[1, 2, 3].flatMap((a) =>
       [
@@ -1930,13 +1926,13 @@ const COUNT_ROWS: number[][] = [
 const rootNumber = equation(
   "calc2-equation-root-number",
   "방정식의 서로 다른 실근의 개수",
-  "증가와 감소를 조사해 그래프를 그리고 만나는 점의 개수를 셉니다.",
+  "증가와 감소를 조사해 그래프를 그리고 직선과 만나는 점의 개수를 셉니다.",
   COUNT_ROWS,
   (v) => {
     const { f, places } = rootsOf(v);
     const k = v[3];
     return {
-      ask: `방정식의 서로 다른 실근의 개수를 구하시오.${hintOf(v)}`,
+      ask: `다음 방정식의 서로 다른 실근의 개수를 구하시오.${hintOf(v)}`,
       body: (t) => `${show(f, t)}=${k}`,
       answer: () => valueAnswer(meetings(v, k)),
       check: (answer) => amount(answer) === crossings(places.map(of(f)), k),
@@ -1945,8 +1941,8 @@ const rootNumber = equation(
 );
 const rootCount = equation(
   "calc2-equation-root-count",
-  "방정식이 실근을 가질 조건",
-  "그래프와 축에 평행한 직선이 만나는 점의 개수가 달라지는 곳을 찾습니다.",
+  "실근의 개수로 상수의 범위 구하기",
+  "그래프와 x축에 평행한 직선이 만나는 점의 개수를 살핍니다.",
   [
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [0, a, b])),
     ...[1, 2, 3, 4].flatMap((a) => [1, 2, 3].map((b) => [1, a, b])),
@@ -1959,7 +1955,7 @@ const rootCount = equation(
   (v) => {
     const { f, count, low, high, places } = rootsOf(v);
     return {
-      ask: `방정식이 서로 다른 ${count === 2 ? "두" : "세"} 실근을 갖도록 하는 실수 $k$의 값의 범위를 구하시오.${hintOf(v)}`,
+      ask: `다음 방정식이 서로 다른 ${count === 2 ? "두" : "세"} 실근을 갖도록 하는 실수 $k$의 값의 범위를 구하시오.${hintOf(v)}`,
       body: (t) => `${show(f, t)}=k`,
       answer: () =>
         low && high
@@ -1998,7 +1994,7 @@ const rootCount = equation(
 const inequality = equation(
   "calc2-inequality-constant",
   "부등식이 항상 성립할 조건",
-  "함수의 최솟값이나 최댓값과 상수를 견줍니다.",
+  "함수의 최솟값이나 최댓값과 상수를 비교합니다.",
   [
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [0, a, b])),
     ...[1, 2, 3].flatMap((a) => [1, 2, 3, 4, 5].map((b) => [1, a, b])),
@@ -2073,7 +2069,7 @@ const inequality = equation(
                   ];
     const [left, right, k, kind, gap, real] = rows;
     return {
-      ask: `${real ? "모든 실수 $x$" : "$x \\gt 0$인 모든 실수 $x$"}에 대하여 부등식이 성립하도록 하는 실수 $k$의 ${kind > 0 ? "최댓값" : "최솟값"}을 구하시오.`,
+      ask: `${real ? "모든 실수 $x$" : "$x \\gt 0$인 모든 실수 $x$"}에 대하여 다음 부등식이 성립하도록 하는 실수 $k$의 ${kind > 0 ? "최댓값" : "최솟값"}을 구하시오.`,
       body: (t) => `${left(t)} ${t ? "\\ge" : "≥"} ${right(t)}`,
       answer: () => valueAnswer(k()),
       check(answer) {
@@ -2341,14 +2337,14 @@ const planeView = (v: readonly number[], accelerate: boolean): View => {
 const planeSpeed = motion(
   "calc2-motion-plane-speed",
   "평면 위를 움직이는 점의 속력",
-  "가로 방향과 세로 방향의 속도를 구해 제곱의 합의 제곱근을 구합니다.",
+  "두 방향의 속도의 제곱의 합에 제곱근을 취합니다.",
   PATHS,
   (v) => planeView(v, false),
 );
 const planeAcceleration = motion(
   "calc2-motion-plane-acceleration",
   "평면 위를 움직이는 점의 가속도의 크기",
-  "가로 방향과 세로 방향의 가속도를 구해 제곱의 합의 제곱근을 구합니다.",
+  "두 방향의 가속도의 제곱의 합에 제곱근을 취합니다.",
   // 가속도의 크기가 시각과 상관없이 같은 것, 일차항만 다른 것은 하나씩만 둔다.
   PATHS.filter(
     (v, i) =>

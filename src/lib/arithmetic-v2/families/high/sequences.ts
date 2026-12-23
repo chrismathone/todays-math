@@ -4,12 +4,14 @@ import {
   close,
   coprime,
   frac,
+  given,
   listed,
   lowest,
   numberAnswer,
   numberValue,
   plus,
   poly,
+  type Q,
   q,
   readSurd,
   rootAt,
@@ -18,7 +20,6 @@ import {
   surdAnswer,
   tail,
   times,
-  type Q,
 } from "./algebraShared";
 import { defineHigh, nonzero, range, tuples } from "./core";
 import { baseText } from "./exponent";
@@ -113,7 +114,7 @@ const arithmeticGeneral = defineHigh({
           range(0, 3).map((i) => String(a + i * d)),
           t,
         ),
-      `${ARITHMETIC}${GENERAL}`,
+      `다음 ${ARITHMETIC}${GENERAL}`,
     ),
   solve: ([a, d]) => general.write(d, a - d),
   check([a, d], answer) {
@@ -147,12 +148,13 @@ const arithmeticPair = defineHigh({
   ...basic,
   id: "alg-arithmetic-two-terms",
   title: "두 항으로 첫째항과 공차 구하기",
-  description: "두 항의 차를 항의 번호의 차로 나눕니다.",
+  description:
+    "두 항의 차를 항의 번호의 차로 나누어 공차를 구한 뒤 첫째항을 구합니다.",
   domain: tuples(ARITHMETIC_PAIRS),
   prompt: (v) =>
     both(
       (t) => listed(givenPair(v, t), t),
-      `${ARITHMETIC}의 첫째항과 공차를 차례로 구하시오.`,
+      `${ARITHMETIC}이 다음을 만족시킬 때, 첫째항과 공차를 차례로 구하시오.`,
     ),
   solve: ([a, d]) =>
     labelledAnswer(FIRST_DIFFERENCE, [
@@ -181,7 +183,7 @@ const arithmeticTerm = defineHigh({
   prompt: (v) =>
     both(
       (t) => listed(givenPair(v, t), t),
-      `${ARITHMETIC}에서 $a_{${v[4]}}$의 값을 구하시오.`,
+      `${ARITHMETIC}이 다음을 만족시킬 때, $a_{${v[4]}}$의 값을 구하시오.`,
     ),
   solve: ([a, d, , , k]) => numberAnswer(a + (k - 1) * d),
   // 세 점이 한 직선 위에 있는가(기울기가 같은가).
@@ -224,7 +226,7 @@ const arithmeticMean = defineHigh({
     both(
       (t) =>
         listed([linear([a, b], t), linear([c, d], t), linear([e, f], t)], t),
-      "세 수가 이 순서대로 등차수열을 이룰 때, $x$의 값을 구하시오.",
+      "다음 세 수가 이 순서대로 등차수열을 이룰 때, $x$의 값을 구하시오.",
     ),
   solve: ([a, b, c, d, e, f]) => numberAnswer(b + f - 2 * d, 2 * c - a - e),
   check([a, b, c, d, e, f], answer) {
@@ -257,13 +259,12 @@ const arithmeticSum = defineHigh({
           [
             `${at("a", 1, t)}=${a}`,
             mode ? `${at("a", n, t)}=${a + (n - 1) * d}` : `d=${d}`,
-            at("S", n, t),
           ],
           t,
         ),
       mode
-        ? `${ARITHMETIC}의 첫째항부터 제$n$항까지의 합을 $S_{n}$이라고 할 때, $S_{${n}}$의 값을 구하시오.`
-        : `공차가 $d$인 ${ARITHMETIC}의 첫째항부터 제$n$항까지의 합을 $S_{n}$이라고 할 때, $S_{${n}}$의 값을 구하시오.`,
+        ? `${ARITHMETIC}이 다음을 만족시킬 때, 첫째항부터 제$${n}$항까지의 합을 구하시오.`
+        : `공차가 $d$인 ${ARITHMETIC}이 다음을 만족시킬 때, 첫째항부터 제$${n}$항까지의 합을 구하시오.`,
     ),
   solve: ([, a, d, n]) => numberAnswer(n * (2 * a + (n - 1) * d), 2),
   check: ([, a, d, n], answer) =>
@@ -274,7 +275,8 @@ const sumToGeneral = defineHigh({
   ...basic,
   id: "alg-sum-to-general",
   title: "합으로 일반항 구하기",
-  description: "합에서 바로 앞까지의 합을 뺍니다.",
+  description:
+    "제n항까지의 합에서 제(n−1)항까지의 합을 빼고, 첫째항도 그 식에 맞는지 확인합니다.",
   domain: tuples(nonzero(6).flatMap((a) => range(-12, 12).map((b) => [a, b]))),
   prompt: ([a, b]) =>
     both(
@@ -299,7 +301,7 @@ const sumExtremum = defineHigh({
   ...basic,
   id: "alg-arithmetic-sum-extremum",
   title: "등차수열의 합의 최댓값과 최솟값",
-  description: "항의 부호가 바뀌는 자리를 찾아 그 앞까지 더합니다.",
+  description: "항의 부호가 바뀌는 곳을 찾아 그 앞까지 더합니다.",
   // 첫째항의 부호 s, 크기 a, 공차의 크기 d (부호는 반대)
   domain: tuples(
     [1, -1].flatMap((s) =>
@@ -313,7 +315,7 @@ const sumExtremum = defineHigh({
   prompt: ([s, a, d]) =>
     both(
       (t) => listed([`${at("a", 1, t)}=${s * a}`, `d=${-s * d}`], t),
-      `공차가 $d$인 ${ARITHMETIC}의 첫째항부터 제$n$항까지의 합을 $S_{n}$이라고 할 때, $S_{n}$의 ${s > 0 ? "최댓값" : "최솟값"}을 구하시오.`,
+      `공차가 $d$인 ${ARITHMETIC}이 다음을 만족시킬 때, 첫째항부터 제$n$항까지의 합 $S_{n}$의 ${s > 0 ? "최댓값" : "최솟값"}을 구하시오.`,
     ),
   solve([s, a, d]) {
     const n = Math.floor(a / d) + 1;
@@ -365,8 +367,8 @@ const whichTerm = defineHigh({
           t,
         ),
       mode
-        ? `공차가 $d$인 ${ARITHMETIC}에서 처음으로 ${d < 0 ? "음수" : "양수"}가 되는 항은 제몇 항인지 구하시오.`
-        : `공차가 $d$인 ${ARITHMETIC}에서 자연수 $k$의 값을 구하시오.`,
+        ? `공차가 $d$인 ${ARITHMETIC}이 다음을 만족시킬 때, 처음으로 ${d < 0 ? "음수" : "양수"}가 되는 항은 제몇 항인지 구하시오.`
+        : `공차가 $d$인 ${ARITHMETIC}이 다음을 만족시킬 때, 자연수 $k$의 값을 구하시오.`,
     ),
   solve: ([mode, a, d, k]) =>
     mode
@@ -426,7 +428,7 @@ const geometricGeneralType = defineHigh({
           range(1, 4).map((n) => frac(...termOf(a, rn, rd, n), t)),
           t,
         ),
-      `${GEOMETRIC}${GENERAL}`,
+      `다음 ${GEOMETRIC}${GENERAL}`,
     ),
   solve: ([a, rn, rd]) => geometricGeneral.write(a, 1, rn, rd),
   check([a, rn, rd], answer) {
@@ -465,12 +467,12 @@ const geometricPair = defineHigh({
   ...basic,
   id: "alg-geometric-two-terms",
   title: "두 항으로 첫째항과 공비 구하기",
-  description: "두 항을 나누어 공비의 거듭제곱을 구합니다.",
+  description: "두 항을 나누어 공비를 구한 뒤 첫째항을 구합니다.",
   domain: tuples(GEOMETRIC_PAIRS),
   prompt: (v) =>
     both(
       (t) => listed(geometricGiven(v, t), t),
-      `${GEOMETRIC}의 첫째항과 공비를 차례로 구하시오. ${positiveRatio(v)}`,
+      `${GEOMETRIC}이 다음을 만족시킬 때, 첫째항과 공비를 차례로 구하시오. ${positiveRatio(v)}`,
     ),
   solve: ([a, rn, rd]) =>
     labelledAnswer(FIRST_RATIO, [
@@ -506,7 +508,7 @@ const geometricTerm = defineHigh({
   prompt: (v) =>
     both(
       (t) => listed(geometricGiven(v, t), t),
-      `${GEOMETRIC}에서 $a_{${v[5]}}$의 값을 구하시오. ${positiveRatio(v)}`,
+      `${GEOMETRIC}이 다음을 만족시킬 때, $a_{${v[5]}}$의 값을 구하시오. ${positiveRatio(v)}`,
     ),
   solve: ([a, rn, rd, , , k]) => numberAnswer(...termOf(a, rn, rd, k)),
   // 주어진 두 항에서 공비를 거듭제곱근으로 다시 구한다.
@@ -563,7 +565,7 @@ const geometricMean = defineHigh({
             : [String(a), "x", String(b)],
           t,
         ),
-      `세 수가 이 순서대로 등비수열을 이룰 때, 실수 $x$의 값을 ${mode ? "" : "모두 "}구하시오.`,
+      `다음 세 수가 이 순서대로 등비수열을 이룰 때, 실수 $x$의 값을 ${mode ? "" : "모두 "}구하시오.`,
     ),
   solve([mode, a, b, c]) {
     if (mode) return rootsAnswer([rootAt(a * c - b * b, 2 * b - a - c)]);
@@ -607,12 +609,8 @@ const geometricSum = defineHigh({
   ),
   prompt: ([a, rn, rd, n]) =>
     both(
-      (t) =>
-        listed(
-          [`${at("a", 1, t)}=${a}`, `r=${frac(rn, rd, t)}`, at("S", n, t)],
-          t,
-        ),
-      `공비가 $r$인 ${GEOMETRIC}의 첫째항부터 제$n$항까지의 합을 $S_{n}$이라고 할 때, $S_{${n}}$의 값을 구하시오.`,
+      (t) => listed([`${at("a", 1, t)}=${a}`, `r=${frac(rn, rd, t)}`], t),
+      `공비가 $r$인 ${GEOMETRIC}이 다음을 만족시킬 때, 첫째항부터 제$${n}$항까지의 합을 구하시오.`,
     ),
   // a(rⁿ − 1)/(r − 1)
   solve([a, rn, rd, n]) {
@@ -632,7 +630,7 @@ const geometricSum = defineHigh({
 const blockSum = defineHigh({
   ...basic,
   id: "alg-sum-of-blocks",
-  title: "부분의 합으로 나머지 합 구하기",
+  title: "일정한 개수씩 묶은 합으로 합 구하기",
   description: "같은 개수씩 묶은 합이 이루는 수열을 이용합니다.",
   // [0, n, u, e] 등차: 묶음의 합 u, u+e, u+2e · [1, n, u, R] 등비: u, uR, uR²
   domain: tuples([
@@ -659,11 +657,10 @@ const blockSum = defineHigh({
           [
             `${at("S", n, t)}=${u}`,
             `${at("S", 2 * n, t)}=${mode ? u + u * e : 2 * u + e}`,
-            at("S", 3 * n, t),
           ],
           t,
         ),
-      `${mode ? GEOMETRIC : ARITHMETIC}의 첫째항부터 제$n$항까지의 합을 $S_{n}$이라고 할 때, $S_{${3 * n}}$의 값을 구하시오.`,
+      `${mode ? GEOMETRIC : ARITHMETIC}의 첫째항부터 제$n$항까지의 합 $S_{n}$이 다음을 만족시킬 때, $S_{${3 * n}}$의 값을 구하시오.`,
     ),
   solve: ([mode, , u, e]) =>
     numberAnswer(mode ? u * (1 + e + e * e) : 3 * u + 3 * e),
@@ -718,7 +715,7 @@ const sigmaPowers = defineHigh({
   ...sums,
   id: "alg-sigma-powers",
   title: "자연수의 거듭제곱의 합",
-  description: "제곱의 합과 세제곱의 합의 공식을 이용합니다.",
+  description: "자연수의 거듭제곱의 합의 공식을 이용합니다.",
   // 계수 [k³, k², k, 상수] 와 n
   domain: tuples(
     [
@@ -783,31 +780,29 @@ const sigmaProperties = defineHigh({
       ),
     ),
   ]),
-  prompt: ([mode, n, A, B, x, y, c]) =>
-    both((t) => {
-      const [a, b] = [at("a", "k", t), at("b", "k", t)];
-      const one = (k: number, body: string) =>
-        `${Math.abs(k) === 1 ? "" : Math.abs(k)}${body}`;
-      const square = (body: string) => (t ? `${body}^{2}` : `${body}^2`);
-      return listed(
-        mode
-          ? [
-              `${sigma(n, square(a), t)}=${A}`,
-              `${sigma(n, a, t)}=${B}`,
-              sigma(n, square(`(${a}${tail(x)})`), t),
-            ]
-          : [
-              `${sigma(n, a, t)}=${A}`,
-              `${sigma(n, b, t)}=${B}`,
-              sigma(
-                n,
-                `(${one(x, a)} ${y > 0 ? "+" : "-"} ${one(y, b)}${tail(c)})`,
-                t,
-              ),
-            ],
-        t,
-      );
-    }, "앞의 두 등식이 성립할 때, 마지막 식의 값을 구하시오."),
+  prompt([mode, n, A, B, x, y, c]) {
+    const square = (body: string, t: boolean) =>
+      t ? `${body}^{2}` : `${body}^2`;
+    const [ak, bk] = [at("a", "k", true), at("b", "k", true)];
+    return both(
+      (t) => {
+        const [a, b] = [at("a", "k", t), at("b", "k", t)];
+        const one = (k: number, body: string) =>
+          `${Math.abs(k) === 1 ? "" : Math.abs(k)}${body}`;
+        return mode
+          ? sigma(n, square(`(${a}${tail(x)})`, t), t)
+          : sigma(
+              n,
+              `(${one(x, a)} ${y > 0 ? "+" : "-"} ${one(y, b)}${tail(c)})`,
+              t,
+            );
+      },
+      `${given(
+        `${sigma(n, mode ? square(ak, true) : ak, true)}=${A}`,
+        `${sigma(n, mode ? ak : bk, true)}=${B}`,
+      )}일 때, 다음 식의 값을 구하시오.`,
+    );
+  },
   solve: ([mode, n, A, B, x, y, c]) =>
     numberAnswer(mode ? A + 2 * x * B + n * x * x : x * A + y * B + n * c),
   // 조건에 맞는 수열을 실제로 만든다.
@@ -842,7 +837,7 @@ const sigmaGeneral = defineHigh({
   prompt: ([a, b, c]) =>
     both(
       (t) => sigma("n", inK([a, b, c], t), t),
-      "합을 $n$에 대한 식으로 나타내시오.",
+      "다음 합을 $n$에 대한 식으로 나타내시오.",
     ),
   solve([a, b, c]) {
     const v = [a / 3, (a + b) / 2, a / 6 + b / 2 + c];
@@ -863,7 +858,7 @@ const partialFraction = defineHigh({
   ...sums,
   id: "alg-sigma-partial-fraction",
   title: "분수로 된 수열의 합",
-  description: "분수를 두 분수의 차로 나누어 이웃한 항을 지웁니다.",
+  description: "한 분수를 두 분수의 차로 나타내어 이웃한 항을 소거합니다.",
   // [0, p, r, c, n] c/((pk+r)(pk+r+p)) · [1, 1, r, c, n] c/((k+r)(k+r+2))
   domain: tuples([
     ...[1, 2, 3, 4].flatMap((p) =>
@@ -916,7 +911,7 @@ const sigmaRadical = defineHigh({
   ...sums,
   id: "alg-sigma-radical",
   title: "근호가 있는 수열의 합",
-  description: "분모를 유리화해 이웃한 항을 지웁니다.",
+  description: "분모를 유리화하여 이웃한 항을 소거합니다.",
   // 1/(√(pk+r) + √(pk+r+p)) → (√(pn+p+r) − √(p+r))/p. 순서가 바뀐 꼴은 s = 1
   domain: tuples(
     [0, 1].flatMap((s) =>
@@ -971,8 +966,8 @@ const sigmaRadical = defineHigh({
 const sigmaGeometric = defineHigh({
   ...sums,
   id: "alg-sigma-geometric",
-  title: "거듭제곱으로 된 수열의 합",
-  description: "첫째항과 공비를 읽어 등비수열의 합으로 구합니다.",
+  title: "등비수열이 포함된 합",
+  description: "합을 나눈 뒤 첫째항과 공비를 찾아 등비수열의 합을 구합니다.",
   // Σ (a·r^(k+e) + c)
   domain: tuples(
     [
@@ -1194,7 +1189,7 @@ const inductiveTerms = defineHigh({
   ...inductive,
   id: "alg-recurrence-substitute",
   title: "차례로 대입하여 항의 값 구하기",
-  description: "주어진 관계식에 번호를 차례로 넣어 계산합니다.",
+  description: "n에 1, 2, 3, …을 차례로 대입하여 계산합니다.",
   // [0, a, p, s, k] aₙ₊₁ = p aₙ + s n · [1, a, b, s, k] aₙ₊₂ = aₙ₊₁ + s aₙ
   domain: tuples([
     ...nonzero(5).flatMap((a) =>
@@ -1265,7 +1260,7 @@ const inductiveAdd = defineHigh({
   ...inductive,
   id: "alg-recurrence-add",
   title: "더해지는 수가 변하는 귀납적 정의",
-  description: "번호를 차례로 넣은 식을 변끼리 더합니다.",
+  description: "n에 1, 2, 3, …을 차례로 대입한 식을 변끼리 더합니다.",
   // [0, a, p, r, k] f(n) = pn + r · [1, a, c, 0, k] f(n) = cⁿ
   domain: tuples([
     ...range(-5, 6).flatMap((a) =>
@@ -1309,7 +1304,7 @@ const inductiveMultiply = defineHigh({
   ...inductive,
   id: "alg-recurrence-multiply",
   title: "곱해지는 수가 변하는 귀납적 정의",
-  description: "번호를 차례로 넣은 식을 변끼리 곱합니다.",
+  description: "n에 1, 2, 3, …을 차례로 대입한 식을 변끼리 곱합니다.",
   // [0, a, r, e, k] aₙ₊₁ = (n+r)/(n+r+e) aₙ (e = ±1, 2) · [1, a, c, 0, k] aₙ₊₁ = cⁿ aₙ
   domain: tuples([
     ...nonzero(12).flatMap((a) =>
@@ -1375,8 +1370,8 @@ const shiftedGeometric = shown(
 const inductiveLinear = defineHigh({
   ...inductive,
   id: "alg-recurrence-linear",
-  title: "일정한 수를 빼서 등비수열로 고치기",
-  description: "양변에서 같은 수를 빼 등비수열을 만듭니다.",
+  title: "같은 수를 더하거나 빼서 등비수열로 고치기",
+  description: "양변에 같은 수를 더하거나 빼서 등비수열을 만듭니다.",
   // aₙ₊₁ − c = r(aₙ − c), a₁ = A + c
   domain: tuples(
     [
@@ -1432,7 +1427,7 @@ const inductiveFraction = defineHigh({
   ...inductive,
   id: "alg-recurrence-fraction",
   title: "분수식으로 된 귀납적 정의",
-  description: "양변의 역수를 잡아 등차수열로 고칩니다.",
+  description: "양변의 역수를 취하여 등차수열로 고칩니다.",
   // a₁ = x/y, aₙ₊₁ = aₙ/(p aₙ + 1): 1/aₙ 은 공차 p 인 등차수열
   domain: tuples(
     [

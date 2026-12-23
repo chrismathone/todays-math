@@ -82,7 +82,7 @@ const multiplyComplex = defineHigh({
   ...base,
   id: "h1-complex-multiply",
   title: "복소수의 곱셈",
-  description: "분배법칙으로 전개하고 i² = −1 로 바꿉니다.",
+  description: "분배법칙으로 전개하고 i² = −1로 바꿉니다.",
   domain: filtered(
     cartesian(nonzero(4), nonzero(4), nonzero(4), nonzero(4)),
     ([a, b, c, d]) => a < c || (a === c && b < d),
@@ -101,7 +101,7 @@ const squareComplex = defineHigh({
   ...base,
   id: "h1-complex-square",
   title: "복소수의 제곱",
-  description: "완전제곱 공식과 i² = −1 을 함께 씁니다.",
+  description: "완전제곱 공식과 i² = −1을 함께 씁니다.",
   domain: cartesian(nonzero(6), nonzero(6)),
   prompt: ([a, b]) => both((t) => `${wrap(a, b, t)}^2`, "계산하시오."),
   solve: ([a, b]) => complexAnswer(complex(a * a - b * b, 2 * a * b)),
@@ -113,7 +113,7 @@ const divideComplex = defineHigh({
   ...base,
   id: "h1-complex-divide",
   title: "복소수의 나눗셈",
-  description: "분모의 켤레복소수를 곱해 분모를 실수로 만듭니다.",
+  description: "분자와 분모에 분모의 켤레복소수를 곱해 분모를 실수로 만듭니다.",
   domain: filtered(
     cartesian(range(-5, 5), nonzero(5), nonzero(3), nonzero(3)),
     ([a, b, c, d]) =>
@@ -126,7 +126,7 @@ const divideComplex = defineHigh({
     math(
       `${wrap(a, b)}/${wrap(c, d)}`,
       `\\frac{${complexText(complex(a, b), true)}}{${complexText(complex(c, d), true)}}`,
-      "$a+bi$ 꼴로 나타내시오. (단, $a$, $b$는 실수)",
+      "다음 식을 $a+bi$ 꼴로 나타내시오. (단, $a$, $b$는 실수)",
     ),
   solve: ([a, b, c, d]) => {
     const norm = c * c + d * d;
@@ -200,7 +200,7 @@ const powerOfISeries = defineHigh({
   ...base,
   id: "h1-complex-power-of-i-series",
   title: "허수단위의 거듭제곱을 차례로 더하기",
-  description: "이웃한 네 항의 합이 0 임을 이용합니다.",
+  description: "이웃한 네 항의 합이 0임을 이용합니다.",
   domain: cartesian([1, 2, 3], range(10, 60)),
   prompt: ([from, n]) =>
     both((t) => {
@@ -325,7 +325,7 @@ const negativeRoots = defineHigh({
   ...base,
   id: "h1-complex-negative-root-multiply-divide",
   title: "음수의 제곱근의 곱셈과 나눗셈",
-  description: "√−a = √a i 로 먼저 바꾼 뒤 계산합니다.",
+  description: "a가 양수일 때 √−a = √a i로 먼저 바꾼 뒤 계산합니다.",
   // [앞이 음수, 뒤가 음수, 나눗셈, a, b]. 적어도 하나는 음수다.
   domain: filtered(
     cartesian([0, 1], [0, 1], [0, 1], RADICANDS, RADICANDS),
@@ -384,7 +384,8 @@ const negativeRootSum = defineHigh({
   ...base,
   id: "h1-complex-negative-root-add",
   title: "음수의 제곱근의 덧셈과 뺄셈",
-  description: "√−a 를 √a i 로 바꾸고 근호를 정리해 더하거나 뺍니다.",
+  description:
+    "a가 양수일 때 √−a를 √a i로 바꾸고 근호를 정리해 더하거나 뺍니다.",
   domain: filtered(
     cartesian([1, -1], [1, 2, 3, 5, 6], range(1, 5), range(1, 5)),
     // 더하는 차례만 바꾼 문항은 하나만 둔다.
@@ -421,7 +422,7 @@ const equality = defineHigh({
   ...base,
   id: "h1-complex-equality",
   title: "복소수가 서로 같을 조건",
-  description: "실수부분과 허수부분을 견주어 실수 x, y 를 구합니다.",
+  description: "실수부분과 허수부분을 비교하여 실수 x, y의 값을 구합니다.",
   domain: filtered(
     cartesian(
       [1, 2, 3],
@@ -437,7 +438,7 @@ const equality = defineHigh({
     both(
       (t) =>
         `${letterTimes("x", a, b, t)} + ${letterTimes("y", c, d, t)}=${complexText(complex(a * x + c * y, b * x + d * y), t)}`,
-      "등식을 만족시키는 실수 $x$, $y$의 값을 구하시오.",
+      "다음 등식을 만족시키는 실수 $x$, $y$의 값을 구하시오.",
     ),
   solve: ([, , , , x, y]) =>
     namedAnswer(["x", "y"], [rational(x), rational(y)]),
@@ -460,7 +461,7 @@ const equalityLinear = defineHigh({
   ...base,
   id: "h1-complex-equality-parts",
   title: "실수부분과 허수부분을 비교하기",
-  description: "실수부분끼리, 허수부분끼리 같다고 놓고 x, y 를 구합니다.",
+  description: "실수부분끼리, 허수부분끼리 같다고 놓고 x, y를 구합니다.",
   // (ax + by) + (cx + dy)i
   domain: filtered(
     cartesian([1, 2], nonzero(2), [1, 2], nonzero(2), nonzero(4), nonzero(4)),
@@ -471,7 +472,7 @@ const equalityLinear = defineHigh({
     both(
       (t) =>
         `(${xy(a, b, t)}) + (${xy(c, d, t)})i=${complexText(complex(a * x + b * y, c * x + d * y), t)}`,
-      "등식을 만족시키는 실수 $x$, $y$의 값을 구하시오.",
+      "다음 등식을 만족시키는 실수 $x$, $y$의 값을 구하시오.",
     ),
   solve: ([, , , , x, y]) =>
     namedAnswer(["x", "y"], [rational(x), rational(y)]),
@@ -500,13 +501,13 @@ const conjugate = defineHigh({
   ...base,
   id: "h1-complex-conjugate-sum-product",
   title: "켤레복소수의 합과 곱",
-  description: "z 와 그 켤레복소수의 합과 곱이 실수임을 이용합니다.",
+  description: "z의 켤레복소수를 구한 뒤 두 수를 더하고 곱합니다.",
   domain: cartesian(nonzero(9), nonzero(9)),
   prompt: ([a, b]) =>
     math(
-      `z=${complexText(complex(a, b))}; z + z̄, z z̄`,
-      `z=${complexText(complex(a, b), true)},\\quad z + \\overline{z},\\ z\\overline{z}`,
-      "$z$의 켤레복소수를 $\\overline{z}$라 할 때, 두 식의 값을 차례로 구하시오.",
+      `z=${complexText(complex(a, b))}`,
+      `z=${complexText(complex(a, b), true)}`,
+      "다음 복소수 $z$의 켤레복소수를 $\\overline{z}$라 할 때, $z + \\overline{z}$, $z\\overline{z}$의 값을 차례로 구하시오.",
     ),
   solve: ([a, b]) => pairAnswer(2 * a, a * a + b * b),
   // z 와 켤레는 t² − (합)t + (곱) = 0 의 두 근이다.

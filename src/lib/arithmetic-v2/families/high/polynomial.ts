@@ -1,4 +1,5 @@
 import type { ArithmeticV2Answer, ArithmeticV2Definition } from "../../types";
+import { given } from "./algebraShared";
 import {
   add,
   agreesEverywhere,
@@ -139,7 +140,7 @@ const twoLetters = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "두 문자 다항식의 덧셈과 뺄셈",
-  description: "x², xy, y² 의 동류항끼리 모아 계산합니다.",
+  description: "x², xy, y²의 동류항끼리 모아 계산합니다.",
   domain: cartesian(
     [1, -1],
     [3, 4, 5],
@@ -240,7 +241,7 @@ const cubeFormula = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "합·차의 세제곱 전개",
-  description: "(a+b)³, (a−b)³ 의 곱셈 공식을 씁니다.",
+  description: "(a+b)³, (a−b)³의 곱셈 공식을 씁니다.",
   domain: LINEAR_FORMS,
   prompt: ([n, p, c]) =>
     both((t) => `${wrap(linear(p, c, n), t)}^3`, "전개하시오."),
@@ -268,7 +269,7 @@ const cubeSumFormula = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "세제곱의 합·차가 되는 곱셈 공식",
-  description: "(a±b)(a²∓ab+b²) 을 한 번에 전개합니다.",
+  description: "(a±b)(a²∓ab+b²)을 한 번에 전개합니다.",
   domain: LINEAR_FORMS,
   prompt: ([n, p, c]) =>
     both(
@@ -331,7 +332,7 @@ const trinomialSquare = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "세 항의 합의 제곱",
-  description: "(a+b+c)² 의 곱셈 공식을 씁니다.",
+  description: "(a+b+c)²의 곱셈 공식을 씁니다.",
   domain: TRINOMIALS,
   prompt: ([a, b, c]) =>
     both(
@@ -349,8 +350,8 @@ const cubeValue = defineHigh({
   grade: GRADE,
   strand: STRAND,
   unit: OPERATIONS,
-  title: "합(차)과 곱으로 세제곱의 값 구하기",
-  description: "곱셈 공식을 변형해 x³+y³, x³−y³ 의 값을 구합니다.",
+  title: "합(차)과 곱으로 세제곱의 합·차 구하기",
+  description: "곱셈 공식을 변형해 x³+y³, x³−y³의 값을 구합니다.",
   // x, y 가 실수가 되는 값만 쓴다: (x+y)² − 4xy ≥ 0, (x−y)² + 4xy ≥ 0
   domain: filtered(
     cartesian([1, -1], nonzero(5), nonzero(6)),
@@ -359,9 +360,8 @@ const cubeValue = defineHigh({
   prompt([s, sum, prod]) {
     const o = s < 0 ? "-" : "+";
     return both(
-      (t) =>
-        `x ${o} y=${sum},${t ? "\\ " : " "}xy=${prod}${t ? ",\\quad\\allowbreak " : "; "}${t ? `{x^{3} ${o} y^{3}}` : `x^3 ${o} y^3`}`,
-      "주어진 값을 이용하여 마지막 식의 값을 구하시오.",
+      (t) => (t ? `x^{3} ${o} y^{3}` : `x^3 ${o} y^3`),
+      `${given(`x ${o} y=${sum}`, `xy=${prod}`)}일 때, 다음 식의 값을 구하시오.`,
     );
   },
   solve: ([s, sum, prod]) =>
@@ -381,8 +381,8 @@ const squareSumValue = defineHigh({
   grade: GRADE,
   strand: STRAND,
   unit: OPERATIONS,
-  title: "세 수의 합과 곱의 합으로 제곱의 합 구하기",
-  description: "a+b+c 와 ab+bc+ca 에서 a²+b²+c² 의 값을 구합니다.",
+  title: "세 수의 합과 두 수씩의 곱의 합으로 제곱의 합 구하기",
+  description: "a+b+c와 ab+bc+ca에서 a²+b²+c²의 값을 구합니다.",
   // 세 실수가 있으려면 (a+b+c)² ≥ 3(ab+bc+ca) 이어야 한다.
   domain: filtered(
     cartesian(nonzero(9), nonzero(12)),
@@ -390,9 +390,9 @@ const squareSumValue = defineHigh({
   ),
   prompt: ([s, t]) =>
     math(
-      `a + b + c=${s}, ab + bc + ca=${t}; a^2 + b^2 + c^2`,
-      `a + b + c=${s},\\ ab + bc + ca=${t},\\quad\\allowbreak {a^{2} + b^{2} + c^{2}}`,
-      "주어진 값을 이용하여 마지막 식의 값을 구하시오.",
+      "a^2 + b^2 + c^2",
+      "a^{2} + b^{2} + c^{2}",
+      `${given(`a + b + c=${s}`, `ab + bc + ca=${t}`)}일 때, 다음 식의 값을 구하시오.`,
     ),
   solve: ([s, t]) => numericAnswer(q(s * s - 2 * t), "integer"),
   // 세 수를 근으로 갖는 삼차방정식의 동반행렬 M 에서 M² 의 대각합이 제곱의 합이다.
@@ -417,7 +417,8 @@ const reciprocal = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "역수와의 합·차로 식의 값 구하기",
-  description: "역수의 합이나 차에서 제곱과 세제곱의 값을 구합니다.",
+  description:
+    "어떤 수와 그 역수의 합이나 차로 제곱의 합, 세제곱의 합·차를 구합니다.",
   // x + 1/x = k 는 |k| > 2 일 때만 쓴다(x 가 ±1 이 아닌 실수).
   domain: tuples(
     [2, 3].flatMap((n) => [
@@ -431,9 +432,9 @@ const reciprocal = defineHigh({
     const o = s < 0 ? "-" : "+";
     const last = n === 2 ? "+" : o;
     return math(
-      `x ${o} 1/x=${k}; x^${n} ${last} 1/x^${n}`,
-      `x ${o} \\frac{1}{x}=${k},\\quad\\allowbreak {x^{${n}} ${last} \\frac{1}{x^{${n}}}}`,
-      "주어진 값을 이용하여 마지막 식의 값을 구하시오.",
+      `x^${n} ${last} 1/x^${n}`,
+      `x^{${n}} ${last} \\frac{1}{x^{${n}}}`,
+      `${given(`x ${o} \\frac{1}{x}=${k}`)}일 때, 다음 식의 값을 구하시오.`,
     );
   },
   solve: ([n, s, k]) =>
@@ -531,7 +532,7 @@ const divideByLinear = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "일차식으로 나눈 몫과 나머지",
-  description: "조립제법이나 세로셈으로 삼차식을 일차식으로 나눕니다.",
+  description: "조립제법을 쓰거나 직접 나누어 몫과 나머지를 구합니다.",
   domain: CUBICS,
   prompt: ([a, b, c, d, r]) =>
     divisionPrompt([a, b, c, d], [1, -r], "몫과 나머지를 구하시오."),
@@ -546,7 +547,7 @@ const divideByQuadratic = defineHigh({
   strand: STRAND,
   unit: OPERATIONS,
   title: "이차식으로 나눈 몫과 나머지",
-  description: "세로셈으로 삼차식을 이차식으로 나눕니다.",
+  description: "삼차식을 이차식으로 직접 나누어 몫과 나머지를 구합니다.",
   domain: cartesian(
     [1, 2],
     range(-4, 4),
@@ -571,7 +572,7 @@ const identityLinear = defineHigh({
   strand: STRAND,
   unit: IDENTITY,
   title: "항등식의 미정계수 — 일차식",
-  description: "계수비교법이나 수치대입법으로 a, b 를 구합니다.",
+  description: "계수비교법이나 수치대입법으로 a, b를 구합니다.",
   domain: filtered(
     cartesian(nonzero(5), nonzero(5), nonzero(4), nonzero(4)),
     // a 와 b 의 자리만 바꾼 문항은 하나만 둔다.
@@ -581,7 +582,7 @@ const identityLinear = defineHigh({
     both(
       (t) =>
         `a${wrap(univariate([1, p]), t)} + b${wrap(univariate([1, r]), t)}=${polyText(univariate([a + b, a * p + b * r]), t)}`,
-      "$x$에 대한 항등식일 때, 상수 $a$, $b$의 값을 구하시오.",
+      "다음 등식이 $x$에 대한 항등식일 때, 상수 $a$, $b$의 값을 구하시오.",
     ),
   solve: ([a, b]) => namedAnswer(["a", "b"], [q(a), q(b)]),
   // 수치대입: x = −r 에서 a 만, x = −p 에서 b 만 남는다.
@@ -602,7 +603,7 @@ const identityShift = defineHigh({
   strand: STRAND,
   unit: IDENTITY,
   title: "항등식의 미정계수 — 이차식",
-  description: "조립제법을 거듭 쓰거나 수를 대입해 a, b, c 를 구합니다.",
+  description: "조립제법을 거듭 쓰거나 수를 대입해 a, b, c를 구합니다.",
   domain: cartesian([1, 2, 3], nonzero(4), nonzero(5), nonzero(3)),
   prompt([a, b, c, p]) {
     const left = univariate([a, b - 2 * a * p, a * p * p - b * p + c]);
@@ -610,7 +611,7 @@ const identityShift = defineHigh({
     return both(
       (t) =>
         `${polyText(left, t)}=${t ? "{" : ""}a${wrap(base, t)}^2 + b${wrap(base, t)} + c${t ? "}" : ""}`,
-      "$x$에 대한 항등식일 때, 상수 $a$, $b$, $c$의 값을 구하시오.",
+      "다음 등식이 $x$에 대한 항등식일 때, 상수 $a$, $b$, $c$의 값을 구하시오.",
     );
   },
   solve: ([a, b, c]) => namedAnswer(["a", "b", "c"], [q(a), q(b), q(c)]),
@@ -666,7 +667,7 @@ const remainderFraction = defineHigh({
   strand: STRAND,
   unit: IDENTITY,
   title: "나머지정리 — 분수를 대입",
-  description: "나누는 식이 0 이 되는 분수를 대입해 나머지를 구합니다.",
+  description: "나누는 식이 0이 되는 분수를 대입해 나머지를 구합니다.",
   domain: cartesian(
     range(1, 4),
     range(-4, 4),
@@ -704,7 +705,7 @@ const remainderQuadratic = defineHigh({
   strand: STRAND,
   unit: IDENTITY,
   title: "이차식으로 나눈 나머지 구하기",
-  description: "나머지를 ax+b 로 놓고 두 값을 대입해 a, b 를 구합니다.",
+  description: "나머지를 ax+b로 놓고 두 값을 대입해 a, b를 구합니다.",
   // [a, b, m, n]: 나머지 ax + b, 나누는 식 (x − m)(x − n)
   domain: filtered(
     cartesian(nonzero(4), nonzero(5), nonzero(3), nonzero(3)),
@@ -712,9 +713,8 @@ const remainderQuadratic = defineHigh({
   ),
   prompt: ([a, b, m, n]) =>
     both(
-      (t) =>
-        `f(${m})=${a * m + b},${t ? "\\ " : " "}f(${n})=${a * n + b}${t ? ",\\quad\\allowbreak {" : "; "}${wrap(univariate([1, -m]), t)}${wrap(univariate([1, -n]), t)}${t ? "}" : ""}`,
-      "주어진 값을 이용하여 다항식 $f(x)$를 마지막 식으로 나눈 나머지를 구하시오.",
+      (t) => `${wrap(univariate([1, -m]), t)}${wrap(univariate([1, -n]), t)}`,
+      `다항식 $f(x)$에 대하여 ${given(`f(${m})=${a * m + b}`, `f(${n})=${a * n + b}`)}일 때, $f(x)$를 다음 식으로 나눈 나머지를 구하시오.`,
     ),
   solve: ([a, b]) => polyAnswer(univariate([a, b])),
   // 두 점을 지나는 일차식은 하나뿐이다.
@@ -740,7 +740,7 @@ const factorTheorem = defineHigh({
   strand: STRAND,
   unit: IDENTITY,
   title: "인수정리로 미정계수 구하기",
-  description: "나누어떨어지는 조건에서 k 의 값을 구합니다.",
+  description: "나누어떨어지는 조건에서 k의 값을 구합니다.",
   // [자리, u, v, r]: 자리 0 · 1 · 2 = x² · x · 상수항의 계수를 k 로 둔다.
   domain: filtered(
     cartesian([0, 1, 2], range(-4, 4), nonzero(5), nonzero(3)),
@@ -759,7 +759,7 @@ const factorTheorem = defineHigh({
     return both(
       (t) =>
         `(${t ? "x^{3}" : "x^3"}${render(t)}) ${t ? "\\div" : "÷"} ${wrap(univariate([1, -r]), t)}`,
-      "나누어떨어지도록 하는 상수 $k$의 값을 구하시오.",
+      "다음 나눗셈이 나누어떨어지도록 하는 상수 $k$의 값을 구하시오.",
     );
   },
   solve: ([place, u, v, r]) =>
@@ -843,7 +843,7 @@ const factorCubes = defineHigh({
   strand: STRAND,
   unit: FACTORING,
   title: "세제곱의 합·차 인수분해",
-  description: "a³+b³, a³−b³ 을 인수분해합니다.",
+  description: "a³+b³, a³−b³을 인수분해합니다.",
   domain: LINEAR_FORMS,
   prompt: ([n, p, c]) =>
     factorPrompt(
@@ -940,7 +940,7 @@ const factorCubic = defineHigh({
   unit: FACTORING,
   title: "인수정리를 이용한 삼차식의 인수분해",
   description:
-    "값이 0 이 되는 수를 찾아 조립제법으로 나누고, 남은 이차식을 살핍니다.",
+    "값이 0이 되는 수를 찾아 조립제법으로 나누고, 남은 이차식을 살핍니다.",
   // [0, a, b, c] = (x+a)(x+b)(x+c) · [1, a, m, n] = (x+a)(x²+mx+n)
   domain: tuples([
     ...cubicRoots.map((v) => [0, ...v]),
@@ -1021,8 +1021,8 @@ const factorBiquadratic = defineHigh({
   grade: GRADE,
   strand: STRAND,
   unit: FACTORING,
-  title: "복이차식의 인수분해 — 치환",
-  description: "x² 을 한 문자로 보고 인수분해합니다.",
+  title: "치환하여 인수분해하는 사차식",
+  description: "x²을 한 문자로 보고 인수분해합니다.",
   // [0, a, b] = (x²−a²)(x²−b²) · [1, a, c] = (x²−a²)(x²+c)
   domain: tuples([
     ...range(1, 5).flatMap((a) => range(a + 1, 6).map((b) => [0, a, b])),
@@ -1065,7 +1065,7 @@ const factorSquareDifference = defineHigh({
   grade: GRADE,
   strand: STRAND,
   unit: FACTORING,
-  title: "복이차식의 인수분해 — 제곱의 차",
+  title: "제곱의 차로 고쳐 인수분해하는 사차식",
   description: "더하고 빼서 A²−B² 꼴로 만든 뒤 인수분해합니다.",
   // [m, n]: (x² + mx + n)(x² − mx + n) = x⁴ + (2n − m²)x² + n²
   domain: filtered(
@@ -1088,7 +1088,8 @@ const factorSubstitution = defineHigh({
   strand: STRAND,
   unit: FACTORING,
   title: "공통부분이 있는 식의 인수분해",
-  description: "공통부분을 한 문자로 보고 인수분해한 뒤 끝까지 나눕니다.",
+  description:
+    "공통부분을 한 문자로 보고 인수분해한 뒤, 더 인수분해되는지 살핍니다.",
   // [p, m, n]: (x²+px+m)(x²+px+n), m < n. 적어도 하나는 다시 인수분해된다.
   domain: filtered(
     cartesian(nonzero(4), nonzero(8), nonzero(8)),

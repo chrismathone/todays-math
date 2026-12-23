@@ -73,7 +73,7 @@ const between = (low: string, high: string, latex: boolean) =>
 // ───────────────────────── 지수함수와 로그함수 ─────────────────────────
 
 const LABELS = ["최댓값", "최솟값"];
-const EXTREMA = "함수의 최댓값과 최솟값을 차례로 구하시오.";
+const EXTREMA = "다음 함수의 최댓값과 최솟값을 차례로 구하시오.";
 const ratio = (v: readonly [number, number]) => v[0] / v[1];
 
 const exponentialExtrema = defineHigh({
@@ -332,7 +332,7 @@ const composedExtrema = defineHigh({
             : poly([1, -2 * p, p * p + top], t);
         return `y=${log(s > 0 ? String(c) : frac(1, c, t), `(${inside})`, t)}`;
       },
-      `함수의 ${(mode === 1 ? -s : s) > 0 ? "최솟값" : "최댓값"}을 구하시오.`,
+      `다음 함수의 ${(mode === 1 ? -s : s) > 0 ? "최솟값" : "최댓값"}을 구하시오.`,
     ),
   solve([mode, c, s, , k]) {
     if (mode) return numberAnswer(s * k);
@@ -405,7 +405,7 @@ const inverseFunction = defineHigh({
   prompt: ([mode, c, s, p, r]) =>
     both(
       (t) => (mode ? logarithmText : exponentialText)(c, s, p, r, t),
-      "함수의 역함수를 구하시오.",
+      "다음 함수의 역함수를 구하시오.",
     ),
   solve: ([mode, c, s, p, r]) =>
     (mode ? asExponential : asLogarithm).write(c, s, -r, -p),
@@ -760,7 +760,7 @@ const rootSumType = defineHigh({
     both(
       (t) =>
         `${raised(String(c * c), "x", t)} - ${B}${t ? " \\times " : "×"}${raised(String(c), "x", t)} + ${c ** k}=0`,
-      "방정식의 두 근의 합을 구하시오.",
+      "다음 방정식의 두 근의 합을 구하시오.",
     ),
   solve: ([, k]) => numberAnswer(k),
   check([c, k, B], answer) {
@@ -1045,7 +1045,7 @@ const logTwoBases = defineHigh({
   ...logarithmic,
   id: "alg-log-equation-two-bases",
   title: "밑이 다른 로그방정식",
-  description: "밑을 같게 고친 뒤 진수끼리 비교합니다.",
+  description: "밑을 같게 고쳐 진수끼리 비교하고, 진수가 양수인 것만 남깁니다.",
   domain: tuples(TWO_BASES),
   prompt: (v) => both((t) => twoBaseSides(v, t).join("="), LOG_EQUATION),
   solve: ([, p, u, v]) =>
@@ -1120,7 +1120,7 @@ const logInPower = defineHigh({
   ...logarithmic,
   id: "alg-log-equation-in-exponent",
   title: "지수에 로그가 있는 방정식",
-  description: "양변에 로그를 잡아 로그에 대한 이차방정식으로 고칩니다.",
+  description: "양변에 로그를 취하여 로그에 대한 이차방정식으로 고칩니다.",
   // x^(log_c x) = c^(−mn) x^(m+n)
   domain: tuples(
     [2, 3, 5, 10].flatMap((c) =>
@@ -1193,7 +1193,7 @@ const logRootProduct = defineHigh({
           : squaredLog(c, t);
       const size = Math.abs(p);
       return `${square} ${p > 0 ? "-" : "+"} ${size === 1 ? "" : size}${log(String(c), "x", t)}${tail(r)}=0`;
-    }, "방정식의 두 근의 곱을 구하시오."),
+    }, "다음 방정식의 두 근의 곱을 구하시오."),
   solve: ([c, p]) => numberAnswer(...powerPair(c, p)),
   check([c, p, r], answer) {
     const D = Math.sqrt(p * p - 4 * r);

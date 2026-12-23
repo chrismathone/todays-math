@@ -130,7 +130,7 @@ const doubleInequality = defineHigh({
   ...base,
   id: "h1-inequality-double",
   title: "두 부등호로 이어진 부등식",
-  description: "두 부등식 A<B, B<C 로 나누어 풉니다.",
+  description: "두 부등식 A<B, B<C로 나누어 풉니다.",
   // ax + b 관계 cx + d 관계 ex + f. a, e < c 라 왼쪽은 아래 끝, 오른쪽은 위 끝을 준다.
   domain: cartesian(
     [-1, 0, 1],
@@ -164,7 +164,8 @@ const absoluteLinear = defineHigh({
   ...base,
   id: "h1-inequality-absolute",
   title: "절댓값 기호를 포함한 일차부등식",
-  description: "|A|<c 는 -c<A<c, |A|>c 는 A<-c 또는 A>c 로 고쳐 풉니다.",
+  description:
+    "c가 양수일 때 |A|<c는 -c<A<c, |A|>c는 A<-c 또는 A>c로 고쳐 풉니다.",
   domain: filtered(
     cartesian(RELATIONS, [1, 2, 3], nonzero(6), range(1, 8)),
     ([, a, b]) => coprime(a, b),
@@ -225,8 +226,8 @@ const shifted = (a: number) =>
 const absoluteSum = defineHigh({
   ...base,
   id: "h1-inequality-absolute-sum",
-  title: "절댓값이 둘인 부등식",
-  description: "절댓값 안이 0 이 되는 두 수를 기준으로 범위를 나눕니다.",
+  title: "절댓값 기호가 두 개인 부등식",
+  description: "절댓값 안이 0이 되는 두 수를 기준으로 범위를 나눕니다.",
   domain: filtered(
     cartesian(RELATIONS, range(-4, 4), range(-4, 4), range(2, 12)),
     ([, a, b, c]) => a < b && c > b - a,
@@ -362,7 +363,8 @@ const specialInequality = defineHigh({
   ...base,
   id: "h1-inequality-quadratic-special",
   title: "해가 특수한 이차부등식",
-  description: "판별식이 0 이거나 음수일 때 그래프의 위치로 해를 정합니다.",
+  description:
+    "판별식이 0이거나 음수일 때 그래프와 x축의 위치 관계로 해를 구합니다.",
   // [관계, 부호, a, b, c] — 부호 · (ax² + bx + c), a > 0, 판별식 ≤ 0
   // «모든 실수» · «해는 없다»에 몰리지 않게, 판별식이 0 인 것 가운데 그 둘이 답인 것은 셋에 하나만 둔다.
   domain: tuples(
@@ -416,7 +418,8 @@ const coefficientsFromRange = defineHigh({
   ...base,
   id: "h1-inequality-find-coefficients",
   title: "이차부등식의 해로 계수 구하기",
-  description: "해의 두 끝이 이차방정식의 두 근임을 이용합니다.",
+  description:
+    "부등식의 해의 경계가 되는 두 수가 이차방정식의 두 근임을 이용합니다.",
   // a = 1: x² + ax + b 의 a, b · 그 밖: ax² + bx + (상수) 의 a, b
   domain: filtered(
     cartesian(RELATIONS, range(-7, 7), range(-7, 7), [1, -1, -2, 2]),
@@ -428,16 +431,18 @@ const coefficientsFromRange = defineHigh({
       (((p * 3 + q + a) % 4) + 4) % 4 === r,
   ),
   prompt: ([r, p, q, a]) =>
-    both((t) => {
-      const xx = t ? "x^{2}" : "x^2";
-      const constant = a * p * q;
-      const left =
-        a === 1
-          ? `${xx} + ax + b`
-          : `a${xx} + bx ${constant < 0 ? "-" : "+"} ${Math.abs(constant)}`;
-      const range = piecesText(outsideOrBetween(r, point(p), point(q)), "x", t);
-      return `${left} ${rel(writtenRelation(r, a), t)} 0,${t ? `\\quad\\allowbreak {${range}}` : ` ${range}`}`;
-    }, "이차부등식의 해가 주어진 범위와 같을 때, 상수 $a$, $b$의 값을 구하시오."),
+    both(
+      (t) => {
+        const xx = t ? "x^{2}" : "x^2";
+        const constant = a * p * q;
+        const left =
+          a === 1
+            ? `${xx} + ax + b`
+            : `a${xx} + bx ${constant < 0 ? "-" : "+"} ${Math.abs(constant)}`;
+        return `${left} ${rel(writtenRelation(r, a), t)} 0`;
+      },
+      `다음 이차부등식의 해가 $${piecesText(outsideOrBetween(r, point(p), point(q)), "x", true)}$일 때, 상수 $a$, $b$의 값을 구하시오.`,
+    ),
   solve: ([, p, q, a]) =>
     a === 1
       ? namedAnswer(["a", "b"], [rational(-(p + q)), rational(p * q)])
@@ -491,7 +496,7 @@ const alwaysTrue = defineHigh({
         ? `${xx} + 2kx${withK(p + q, -p * q)}`
         : `${xx} + ${p === 0 ? "kx" : `(k${withK(0, p)})x`} + ${q * q}`;
       return `${left} ${rel(r, t)} 0`;
-    }, "모든 실수 $x$에 대하여 부등식이 성립할 때, 실수 $k$의 값의 범위를 구하시오."),
+    }, "다음 부등식이 모든 실수 $x$에 대하여 성립할 때, 실수 $k$의 값의 범위를 구하시오."),
   solve([mode, r, p, q]) {
     const [low, high] = mode ? [p, q] : [-2 * q - p, 2 * q - p];
     return rangeAnswer(outsideOrBetween(r - 2, point(low), point(high)), "k");

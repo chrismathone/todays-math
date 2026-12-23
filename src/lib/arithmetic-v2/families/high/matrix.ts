@@ -114,7 +114,7 @@ const addSubtract = defineHigh({
   ...base,
   id: "h1-matrix-add-subtract",
   title: "행렬의 덧셈과 뺄셈",
-  description: "같은 자리의 성분끼리 더하거나 뺍니다.",
+  description: "서로 대응하는 성분끼리 더하거나 뺍니다.",
   domain: cartesian([1, -1], ...FIRST, ...SECOND),
   prompt: ([s, ...v]) =>
     both(
@@ -143,7 +143,7 @@ const linearCombination = defineHigh({
   ...base,
   id: "h1-matrix-linear-combination",
   title: "행렬의 실수배와 덧셈·뺄셈",
-  description: "각 성분에 수를 곱한 뒤 같은 자리끼리 계산합니다.",
+  description: "각 성분에 수를 곱한 뒤 서로 대응하는 성분끼리 계산합니다.",
   domain: cartesian(range(0, 3), ...FIRST, ...SECOND),
   prompt: ([at, ...v]) =>
     both((t) => {
@@ -257,7 +257,7 @@ const equalMatrices = defineHigh({
   ...base,
   id: "h1-matrix-equality",
   title: "서로 같은 행렬",
-  description: "같은 자리의 성분이 같다고 놓고 x, y 를 구합니다.",
+  description: "서로 대응하는 성분이 같다고 놓고 x, y의 값을 구합니다.",
   // ax + by 와 cx + dy 가 놓이는 자리는 layout
   domain: filtered(
     cartesian(
@@ -282,7 +282,7 @@ const equalMatrices = defineHigh({
         placed(layout, a * x + b * y, c * x + d * y, fixed),
       ];
       return `${cells(left, t)}=${cells(right, t)}`;
-    }, "등식을 만족시키는 실수 $x$, $y$의 값을 구하시오."),
+    }, "다음 등식을 만족시키는 실수 $x$, $y$의 값을 구하시오."),
   solve: ([, , , , , x, y]) =>
     namedAnswer(["x", "y"], [rational(x), rational(y)]),
   check([, a, b, c, d, x, y], answer) {
@@ -305,7 +305,7 @@ const matrixEquation = defineHigh({
     both((t) => {
       const [A, X] = [shape(2, v.slice(0, 4)), shape(2, v.slice(4))];
       return `${k}X ${s < 0 ? "-" : "+"} ${cells(A, t)}=${cells(combine(k, X, s, A), t)}`;
-    }, "등식을 만족시키는 행렬 ${X}$를 구하시오."),
+    }, "다음 등식을 만족시키는 행렬 ${X}$를 구하시오."),
   solve: ([, , ...v]) => matrixAnswer(shape(2, v.slice(4))),
   check([k, s, ...v], answer) {
     const [A, X] = [shape(2, v.slice(0, 4)), shape(2, v.slice(4))];
@@ -322,7 +322,7 @@ const PRODUCT_ASK = "계산하시오.";
 const rowColumn = defineHigh({
   ...base,
   id: "h1-matrix-multiply-row-column",
-  title: "행과 열이 하나인 행렬의 곱셈",
+  title: "행이 하나인 행렬과 열이 하나인 행렬의 곱셈",
   description: "곱의 꼴을 먼저 정하고 성분을 구합니다.",
   // [0, …] = (1×2)(2×1) · [1, …] = (2×1)(1×2)
   domain: cartesian([0, 1], nonzero(4), range(-3, 5), nonzero(3), range(-2, 4)),
@@ -348,8 +348,8 @@ const rowColumn = defineHigh({
 const squareVector = defineHigh({
   ...base,
   id: "h1-matrix-multiply-by-line",
-  title: "정사각행렬과 한 줄 행렬의 곱셈",
-  description: "앞의 행과 뒤의 열을 짝지어 곱합니다.",
+  title: "정사각행렬과 행 또는 열이 하나인 행렬의 곱셈",
+  description: "왼쪽 행렬의 행과 오른쪽 행렬의 열을 짝지어 곱하고 더합니다.",
   // [0, …] = (2×2)(2×1) · [1, …] = (1×2)(2×2)
   domain: cartesian([0, 1], ...FIRST, nonzero(3), range(-2, 4)),
   prompt: ([mode, a, b, c, d, e, f]) =>
@@ -503,13 +503,15 @@ const twoMatrices = defineHigh({
   description: "곱하는 차례를 지켜 식을 계산합니다.",
   domain: cartesian(range(0, TWO_MATRICES.length - 1), ...FIRST, ...SECOND),
   prompt: ([at, ...v]) =>
-    both((t) => {
-      const [A, B] = [shape(2, v.slice(0, 4)), shape(2, v.slice(4))];
-      const { text } = TWO_MATRICES[at];
-      return t
-        ? `{A=${cells(A, t)}},\\ \\allowbreak {B=${cells(B, t)}},\\quad\\allowbreak {${text.replace(/[AB]/g, "{$&}")}}`
-        : `A=${cells(A, t)}, B=${cells(B, t)}; ${text}`;
-    }, "두 행렬 ${A}$, ${B}$가 다음과 같을 때, 식을 계산하시오."),
+    both(
+      (t) => {
+        const [A, B] = [shape(2, v.slice(0, 4)), shape(2, v.slice(4))];
+        return t
+          ? `{A=${cells(A, t)}},\\ \\allowbreak {B=${cells(B, t)}}`
+          : `A=${cells(A, t)}, B=${cells(B, t)}`;
+      },
+      `두 행렬 \${A}$, \${B}$가 다음과 같을 때, $${TWO_MATRICES[at].text.replace(/[AB]/g, "{$&}")}$를 계산하시오.`,
+    ),
   solve: ([at, ...v]) =>
     matrixAnswer(
       TWO_MATRICES[at].solve(shape(2, v.slice(0, 4)), shape(2, v.slice(4))),
@@ -557,19 +559,15 @@ const identityMatrix = defineHigh({
   ...base,
   id: "h1-matrix-identity",
   title: "단위행렬이 있는 식의 계산",
-  description: "단위행렬은 곱해도 그대로임을 이용합니다.",
+  description: "단위행렬의 성질로 식을 정리하고 성분을 대입하여 계산합니다.",
   domain: cartesian(range(0, WITH_IDENTITY.length - 1), nonzero(4), ...FIRST),
   prompt: ([at, c, ...v]) =>
-    both((t) => {
-      const text = WITH_IDENTITY[at].text(
-        signedTerm(c, "E"),
-        signedTerm(-c, "E"),
-      );
-      const A = cells(shape(2, v), t);
-      return t
-        ? `{A=${A}},\\quad\\allowbreak {${text}}`
-        : `A=${A}; ${text.replace("^{2}", "^2")}`;
-    }, "행렬 ${A}$가 다음과 같을 때, 식을 계산하시오. (단, ${E}$는 단위행렬)"),
+    both(
+      (t) => `A=${cells(shape(2, v), t)}`,
+      `행렬 \${A}$가 다음과 같을 때, $${WITH_IDENTITY[at]
+        .text(signedTerm(c, "E"), signedTerm(-c, "E"))
+        .replace(/[AE]/g, "{$&}")}$를 계산하시오. (단, \${E}$는 단위행렬)`,
+    ),
   solve: ([at, c, ...v]) =>
     matrixAnswer(WITH_IDENTITY[at].solve(shape(2, v), c)),
   check: ([at, c, ...v], answer) =>

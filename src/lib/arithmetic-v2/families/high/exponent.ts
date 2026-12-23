@@ -4,16 +4,16 @@ import {
   close,
   coprime,
   frac,
-  listed,
+  given,
   lowest,
   numberAnswer,
   numberValue,
   plus,
   q,
+  type Q,
   readFraction,
   shown,
   times,
-  type Q,
 } from "./algebraShared";
 import { defineHigh, nonzero, range, tuples } from "./core";
 import { oneIn } from "./solutions";
@@ -76,7 +76,7 @@ const rootValue = defineHigh({
   ...base,
   id: "alg-root-value",
   title: "거듭제곱근의 값",
-  description: "몇 제곱하여 근호 안의 수가 되는지 찾습니다.",
+  description: "어떤 수를 거듭제곱해야 근호 안의 수가 되는지 찾습니다.",
   domain: tuples(ROOTS),
   prompt: ([front, n, inner, p, den]) =>
     both(
@@ -128,7 +128,8 @@ const realRootsType = defineHigh({
   ...base,
   id: "alg-root-real",
   title: "거듭제곱근 중 실수인 것",
-  description: "짝수 제곱근은 둘이거나 없고, 홀수 제곱근은 하나입니다.",
+  description:
+    "몇 제곱근인지가 짝수이면 양수는 2개, 0은 1개, 음수는 없고, 홀수이면 언제나 1개입니다.",
   // [n, 부호, p, q]
   domain: tuples(
     [2, 3, 4, 5, 6].flatMap((n) =>
@@ -151,7 +152,7 @@ const realRootsType = defineHigh({
   prompt: ([n, s, p, den]) =>
     both(
       (t) => frac(s * p ** n, den ** n, t),
-      `수의 ${NAMES[n]} 중 실수인 것을 모두 구하시오.`,
+      `다음 수의 ${NAMES[n]} 중 실수인 것을 모두 구하시오.`,
     ),
   solve: ([n, s, p, den]) =>
     n % 2
@@ -314,7 +315,8 @@ const integerPower = defineHigh({
   ...base,
   id: "alg-exponent-integer",
   title: "0과 음의 정수 지수",
-  description: "음의 지수는 역수의 거듭제곱입니다.",
+  description:
+    "0이 아닌 수의 0제곱은 1이고, 음의 지수는 역수의 거듭제곱입니다.",
   // (±p/q)^(−m)
   domain: tuples(
     range(1, 10).flatMap((p) =>
@@ -622,7 +624,7 @@ const radicalToPower = defineHigh({
       if (mode === 2) return root(m, `${one(i)}${inner}`, t);
       const sign = mode ? (t ? " \\div " : "÷") : t ? " \\times " : "×";
       return `${root(m, one(i), t)}${sign}${inner}`;
-    }, `식을 $a^{r}$ 꼴로 나타내시오. (단, $a\\gt 0$, $r$는 유리수)`),
+    }, `다음 식을 $a^{r}$ 꼴로 나타내시오. (단, $a\\gt 0$, $r$는 유리수)`),
   solve([mode, m, i, n, j]) {
     if (mode === 3) return letterPower.write(...q(i * n + n + 1, m * i * n));
     if (mode === 2) return letterPower.write(...q(i * n + j, m * n));
@@ -797,6 +799,16 @@ const productFormula = defineHigh({
 });
 
 /** 합 · 차가 k 일 때 두 제곱 · 세제곱의 합 · 차. s = 1 합, −1 차. */
+/** 밑ˣ ± 밑⁻ˣ */
+const oppositePair = (b: number, sign: number, t: boolean) =>
+  t
+    ? `${b}^{x} ${sign > 0 ? "+" : "-"} ${b}^{-x}`
+    : `${b}^x ${sign > 0 ? "+" : "-"} ${b}^(-x)`;
+/** a^(e/2) ± a^(−e/2) */
+const rootPair = (e: number, sign: number, t: boolean) => {
+  const [n, d] = q(e, 2);
+  return `${power("a", n, d, t)} ${sign > 0 ? "+" : "-"} ${power("a", -n, d, t)}`;
+};
 const symmetricPower = defineHigh({
   ...base,
   id: "alg-exponent-symmetric",
@@ -816,23 +828,13 @@ const symmetricPower = defineHigh({
   ),
   prompt: ([c, s, k, e]) =>
     both(
-      (t) => {
-        const pair = (b: string, n: number, d: number, sign: number) =>
-          `${power(b, n, d, t)} ${sign > 0 ? "+" : "-"} ${power(b, -n, d, t)}`;
-        const letter = (b: number, sign: number) =>
-          t
-            ? `${b}^{x} ${sign > 0 ? "+" : "-"} ${b}^{-x}`
-            : `${b}^x ${sign > 0 ? "+" : "-"} ${b}^(-x)`;
-        const sign = e % 2 ? s : 1;
-        const asked = c ? letter(c ** e, sign) : pair("a", ...q(e, 2), sign);
-        return listed(
-          [`${c ? letter(c, s) : pair("a", 1, 2, s)}=${k}`, asked],
-          t,
-        );
-      },
+      (t) =>
+        c
+          ? oppositePair(c ** e, e % 2 ? s : 1, t)
+          : rootPair(e, e % 2 ? s : 1, t),
       c
-        ? "앞의 등식이 성립할 때, 뒤의 식의 값을 구하시오."
-        : "앞의 등식이 성립할 때, 뒤의 식의 값을 구하시오. (단, $a\\gt 0$)",
+        ? `${given(`${oppositePair(c, s, true)}=${k}`)}일 때, 다음 식의 값을 구하시오.`
+        : `${given(`${rootPair(1, s, true)}=${k}`)}일 때, 다음 식의 값을 구하시오. (단, $a\\gt 0$)`,
     ),
   solve([, s, k, e]) {
     const square = k * k - 2 * s;
@@ -898,18 +900,11 @@ const exponentRatio = defineHigh({
         const [a, b, s, u, v, w] = RATIOS[mode];
         const top = `${e(a)} ${s > 0 ? "+" : "-"} ${e(-b)}`;
         const bottom = `${e(u)} ${w > 0 ? "+" : "-"} ${e(-v)}`;
-        const given = c ? (t ? `${c * c}^{x}` : `${c * c}^x`) : e(2);
-        return listed(
-          [
-            `${given}=${frac(n, d, t)}`,
-            t ? `\\frac{${top}}{${bottom}}` : `(${top})/(${bottom})`,
-          ],
-          t,
-        );
+        return t ? `\\frac{${top}}{${bottom}}` : `(${top})/(${bottom})`;
       },
       c
-        ? "앞의 등식이 성립할 때, 뒤의 식의 값을 구하시오."
-        : "앞의 등식이 성립할 때, 뒤의 식의 값을 구하시오. (단, $a\\gt 0$)",
+        ? `${given(`${c * c}^{x}=${frac(n, d, true)}`)}일 때, 다음 식의 값을 구하시오.`
+        : `${given(`a^{2x}=${frac(n, d, true)}`)}일 때, 다음 식의 값을 구하시오. (단, $a\\gt 0$)`,
     ),
   solve([mode, , n, d]) {
     const v = RATIOS[mode];
@@ -957,9 +952,9 @@ const exponentCondition = defineHigh({
     both(
       (t) =>
         t
-          ? `{${a}^{x}=${b}^{y}=${c}},\\quad\\allowbreak {\\frac{1}{x} ${s > 0 ? "+" : "-"} \\frac{1}{y}}`
-          : `${a}^x=${b}^y=${c}, 1/x ${s > 0 ? "+" : "-"} 1/y`,
-      "앞의 등식을 만족시키는 실수 $x$, $y$에 대하여 뒤의 식의 값을 구하시오.",
+          ? `\\frac{1}{x} ${s > 0 ? "+" : "-"} \\frac{1}{y}`
+          : `1/x ${s > 0 ? "+" : "-"} 1/y`,
+      `실수 $x$, $y$에 대하여 $${a}^{x}=${b}^{y}=${c}$일 때, 다음 식의 값을 구하시오.`,
     ),
   solve: ([, , , , k]) => numberAnswer(k),
   // x, y 를 로그로 직접 구해 넣는다.

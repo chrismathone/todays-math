@@ -10,6 +10,7 @@ import {
   poly,
   q,
   tail,
+  withRo,
 } from "./algebraShared";
 import {
   antiderive,
@@ -305,7 +306,7 @@ const combineFirst = defineHigh({
 const findIntegrand = defineHigh({
   ...indefinite,
   id: "calc-indefinite-find-integrand",
-  title: "부정적분이 주어진 함수",
+  title: "부정적분이 주어진 함수 구하기",
   description: "양변을 미분하여 함수를 구합니다.",
   // [0, A, B, D, 0] ∫f = Ax³+Bx²+Dx+C · [1, p, a, b, 0] ∫(x+p)f = …, f = ax+b
   domain: tuples([
@@ -330,7 +331,7 @@ const findIntegrand = defineHigh({
         return `${integral("f(x)", t)}=${poly([x, y, z, 0], t)} + C`;
       const F = antiderive(expand([1, x], [y, z])).map(([n]) => n);
       return `${integral(`(${poly([1, x], t)})f(x)`, t)}=${poly(F, t)} + C`;
-    }, `등식을 만족시키는 ${FUNCTION} ${CONSTANT}`),
+    }, `다음 등식을 만족시키는 ${FUNCTION} ${CONSTANT}`),
   solve: ([mode, x, y, z]) =>
     functionAnswer(whole(mode ? [y, z] : derive([x, y, z, 0]))),
   // 답을 구적으로 적분해 우변의 차와 견준다.
@@ -422,7 +423,7 @@ const initialCondition = defineHigh({
   prompt: (v) =>
     both(
       (t) => listed(givenDerivative(v, t), t),
-      `조건을 만족시키는 ${FUNCTION}`,
+      `다음을 만족시키는 ${FUNCTION}`,
     ),
   solve: (v) => functionAnswer(whole(v.slice(0, 4))),
   check(v, answer) {
@@ -440,8 +441,8 @@ const initialCondition = defineHigh({
 const initialValue = defineHigh({
   ...indefinite,
   id: "calc-indefinite-other-value",
-  title: "도함수로 다른 함숫값 구하기",
-  description: "적분상수를 정한 다음 구하는 값을 대입합니다.",
+  title: "도함수와 한 함숫값으로 다른 함숫값 구하기",
+  description: "적분상수를 정하여 함수를 구한 다음 함숫값을 계산합니다.",
   domain: tuples(
     CONDITIONED.flatMap((v) =>
       [-3, -2, -1, 0, 2, 3, 4]
@@ -457,7 +458,7 @@ const initialValue = defineHigh({
   prompt: (v) =>
     both(
       (t) => listed(givenDerivative(v, t), t),
-      `조건을 만족시키는 함수 $f(x)$에 대하여 $f(${v[5]})$의 값을 구하시오.`,
+      `다음을 만족시키는 함수 $f(x)$에 대하여 $f(${v[5]})$의 값을 구하시오.`,
     ),
   solve: (v) => numberAnswer(at(v.slice(0, 4), v[5])),
   // f(r) = f(p) + ∫ₚʳ f′
@@ -502,7 +503,7 @@ const relation = defineHigh({
         ],
         t,
       );
-    }, `함수 $f(x)$의 한 부정적분 $F(x)$에 대하여 두 등식이 성립할 때, ${FUNCTION}`),
+    }, `미분가능한 함수 $f(x)$의 한 부정적분 $F(x)$에 대하여 다음이 성립할 때, ${FUNCTION}`),
   solve: ([a, b, K]) => functionAnswer(whole([3 * a, 2 * b, K])),
   // 답으로 F 를 만들어 F(x) − F(0) = ∫₀ˣ f 인지 본다.
   check([a, b, K, p], answer) {
@@ -694,7 +695,8 @@ const symmetric = defineHigh({
   ...definiteUnit,
   id: "calc-definite-symmetric",
   title: "대칭인 구간에서의 정적분",
-  description: "차수가 홀수인 항은 0이 되고, 짝수인 항만 두 배로 셉니다.",
+  description:
+    "차수가 홀수인 항의 정적분은 0이고, 짝수인 항은 0부터 적분하여 2배 합니다.",
   // [x⁵, x⁴, x³, x², x, 상수, 끝]
   domain: tuples(
     [0, 1, -2, 6].flatMap((e5) =>
@@ -874,7 +876,7 @@ const findBound = defineHigh({
   ...definiteUnit,
   id: "calc-definite-find-constant",
   title: "정적분의 값으로 미지수 구하기",
-  description: "정적분을 미지수로 나타내어 방정식을 세웁니다.",
+  description: "정적분을 계산하여 미지수에 대한 방정식을 세웁니다.",
   // [0, b, a, 0, 0] ∫₀ᵃ(2x+b)dx = a²+ba, a > 0 · [1, A, a, low, high] ∫(Ax²+ax)dx · [2, …] ∫(Ax²+a)dx
   domain: tuples([
     ...nonzero(8).flatMap((b) =>
@@ -911,8 +913,8 @@ const findBound = defineHigh({
         return `${integral(`(${body})`, t, [low, high])}=${frac(n, d, t)}`;
       },
       mode
-        ? "등식을 만족시키는 상수 $a$의 값을 구하시오."
-        : "등식을 만족시키는 양수 $a$의 값을 구하시오.",
+        ? "다음 등식을 만족시키는 상수 $a$의 값을 구하시오."
+        : "다음 등식을 만족시키는 양수 $a$의 값을 구하시오.",
     ),
   solve: ([, , a]) => numberAnswer(a),
   check([mode, A, a, low, high], answer) {
@@ -993,7 +995,7 @@ const properties = defineHigh({
     return both(
       (t) => listed(given(t), t),
       // 구할 적분을 첫 줄에 둔다 — 마지막 줄에 오면 아래 식의 위끝과 맞닿는다.
-      `$${integral(body, true, [a, b])}$의 값을 구하시오. (단, 함수 $f(x)$${mode === 1 ? ", $g(x)$" : ""}는 실수 전체의 집합에서 연속이다.)`,
+      `실수 전체의 집합에서 연속인 ${mode === 1 ? "두 함수 $f(x)$, $g(x)$" : "함수 $f(x)$"}가 다음을 만족시킬 때, $${integral(body, true, [a, b])}$의 값을 구하시오.`,
     );
   },
   solve([mode, a, b, ...r]) {
@@ -1033,7 +1035,7 @@ const properties = defineHigh({
 const selfReference = defineHigh({
   ...definiteUnit,
   id: "calc-definite-self-reference",
-  title: "정적분을 포함한 등식의 함수",
+  title: "정적분을 포함한 등식으로 함수 구하기",
   description: "정적분은 상수이므로 한 문자로 놓고 구합니다.",
   // f = ax² + bx + c∫f, K = S/(1 − c(high − low))
   domain: tuples(
@@ -1060,7 +1062,7 @@ const selfReference = defineHigh({
     both((t) => {
       const k = Math.abs(c) === 1 ? "" : String(Math.abs(c));
       return `f(x)=${poly([a, b, 0], t)} ${c < 0 ? "-" : "+"} ${k}${integral("f(t)", t, [low, high], "t")}`;
-    }, `등식을 만족시키는 ${FUNCTION}`),
+    }, `다음 등식을 만족시키는 ${FUNCTION}`),
   solve([a, b, c, low, high]) {
     const S = definite([a, b, 0], low, high);
     return functionAnswer([
@@ -1109,7 +1111,7 @@ const definedByIntegral = defineHigh({
     both(
       (t) =>
         `${integral("f(t)", t, [a, "x"], "t")}=${poly([A, B, D, -at([A, B, D, 0], a)], t)}`,
-      `모든 실수 $x$에 대하여 등식을 만족시키는 다항${FUNCTION}`,
+      `모든 실수 $x$에 대하여 다음 등식을 만족시키는 다항${FUNCTION}`,
     ),
   solve: ([A, B, D]) => functionAnswer(whole(derive([A, B, D, 0]))),
   check([A, B, D, a], answer) {
@@ -1128,7 +1130,7 @@ const definedByIntegral = defineHigh({
 const definedConstant = defineHigh({
   ...definiteUnit,
   id: "calc-definite-defined-constant",
-  title: "정적분으로 정의된 함수의 미지수",
+  title: "정적분으로 정의된 함수에서 미지수 구하기",
   description: "위끝과 아래끝이 같아지는 값을 대입하여 미지수를 먼저 구합니다.",
   // ∫ₚˣ f = Ax³ + ax² + Dx + E (꼴 0) 또는 Ax³ + Bx² + ax + E (꼴 1). 끝에 f(r) 을 묻는다.
   domain: tuples(
@@ -1168,7 +1170,7 @@ const definedConstant = defineHigh({
         ? `${cube}${later([m, 0, 0])} + ax${tail(E)}`
         : `${cube} + a${t ? "x^{2}" : "x^2"}${later([m, 0])}${tail(E)}`;
       return `${integral("f(t)", t, [p, "x"], "t")}=${right}`;
-    }, `모든 실수 $x$에 대하여 등식을 만족시키는 다항함수 $f(x)$에 대하여 $f(${r})$의 값을 구하시오. (단, $a$는 상수)`),
+    }, `다항함수 $f(x)$가 모든 실수 $x$에 대하여 다음 등식을 만족시킬 때, $f(${r})$의 값을 구하시오. (단, $a$는 상수)`),
   solve: ([mode, A, k, m, , r]) =>
     numberAnswer(at(derive(mode ? [A, m, k, 0] : [A, k, m, 0]), r)),
   // 우변에 x = p 를 넣어 0 이 되는 a 를 하나씩 찾고, 차분으로 미분한다.
@@ -1188,7 +1190,7 @@ const integralLimit = defineHigh({
   ...definiteUnit,
   id: "calc-definite-limit",
   title: "정적분으로 정의된 함수의 극한",
-  description: "부정적분의 미분계수로 바꾸어 구합니다.",
+  description: "부정적분의 미분계수로 고쳐 구합니다.",
   // [0, a, …] 1/(x−a) ∫ₐˣ · [1, a, k, …] 1/h ∫ₐ^(a+kh) · [2, a, …] 1/(x²−a²) ∫ₐˣ. 계수 셋
   domain: tuples(
     [0, 1, 2].flatMap((mode) =>
@@ -1315,8 +1317,9 @@ const lens = (k: number, width: number) =>
 const parabolaArea = defineHigh({
   ...application,
   id: "calc-area-parabola",
-  title: "이차함수의 그래프와 축 사이의 넓이",
-  description: "축과 만나는 두 점 사이에서 적분합니다.",
+  title: "이차함수의 그래프와 x축 사이의 넓이",
+  description:
+    "x축과 만나는 두 점 사이에서 적분하고, x축 아래이면 부호를 바꿉니다.",
   domain: tuples(
     [1, -1, 2, -2, 3, -3].flatMap((k) =>
       range(-6, 5).flatMap((p) =>
@@ -1332,7 +1335,7 @@ const parabolaArea = defineHigh({
   prompt: ([k, p, r]) =>
     both(
       (t) => curve(expand([k], [1, -p], [1, -r]), t),
-      regionOf("곡선과 $x$축으로"),
+      regionOf("다음 곡선과 $x$축으로"),
     ),
   solve: ([k, p, r]) => lens(k, r - p),
   check([k, p, r], answer) {
@@ -1351,8 +1354,8 @@ const parabolaArea = defineHigh({
 const stripArea = defineHigh({
   ...application,
   id: "calc-area-interval",
-  title: "곡선과 축 및 두 직선 사이의 넓이",
-  description: "그래프가 축 아래에 있는 부분은 부호를 바꾸어 더합니다.",
+  title: "곡선과 x축 및 두 직선 사이의 넓이",
+  description: "그래프가 x축 아래에 있는 부분은 부호를 바꾸어 더합니다.",
   // [세제곱, 제곱, 일차, 상수, 아래끝, 위끝]
   domain: tuples([
     ...[1, -1, 3].flatMap((k) =>
@@ -1386,8 +1389,10 @@ const stripArea = defineHigh({
   ]),
   prompt: (v) =>
     both(
-      (t) => listed([curve(v.slice(0, 4), t), `x=${v[4]}`, `x=${v[5]}`], t),
-      regionOf("곡선과 $x$축 및 두 직선으로"),
+      (t) => curve(v.slice(0, 4), t),
+      regionOf(
+        `다음 곡선과 $x$축 및 두 직선 $x=${v[4]}$, $x=${v[5]}$${withRo(v[5])}`,
+      ),
     ),
   solve(v) {
     const f = trim(v.slice(0, 4));
@@ -1403,8 +1408,8 @@ const stripArea = defineHigh({
 const cubicArea = defineHigh({
   ...application,
   id: "calc-area-cubic",
-  title: "삼차함수의 그래프와 축 사이의 넓이",
-  description: "축과 만나는 세 점에서 구간을 둘로 나눕니다.",
+  title: "삼차함수의 그래프와 x축 사이의 넓이",
+  description: "x축과 만나는 세 점을 기준으로 구간을 둘로 나눕니다.",
   // k(x−p)(x−m)(x−r)
   domain: tuples(
     [1, -1, 2].flatMap((k) =>
@@ -1425,7 +1430,7 @@ const cubicArea = defineHigh({
   prompt: ([k, p, m, r]) =>
     both(
       (t) => curve(expand([k], [1, -p], [1, -m], [1, -r]), t),
-      regionOf("곡선과 $x$축으로"),
+      regionOf("다음 곡선과 $x$축으로"),
     ),
   solve([k, p, m, r]) {
     const c = expand([k], [1, -p], [1, -m], [1, -r]);
@@ -1449,7 +1454,7 @@ const lineArea = defineHigh({
   ...application,
   id: "calc-area-curve-line",
   title: "곡선과 직선 사이의 넓이",
-  description: "만나는 점을 구한 다음 위의 식에서 아래의 식을 뺍니다.",
+  description: "만나는 점을 구한 다음 위쪽 식에서 아래쪽 식을 빼서 적분합니다.",
   // 곡선 − 직선 = k(x−p)(x−r), 직선 y = mx + n
   domain: tuples(
     [1, -1, 2].flatMap((k) =>
@@ -1474,7 +1479,7 @@ const lineArea = defineHigh({
           ],
           t,
         ),
-      regionOf("곡선과 직선으로"),
+      regionOf("다음 곡선과 직선으로"),
     ),
   solve: ([k, p, r]) => lens(k, r - p),
   check([k, p, r, m, n], answer) {
@@ -1495,7 +1500,7 @@ const cubicLineArea = defineHigh({
   ...application,
   id: "calc-area-cubic-line",
   title: "삼차함수의 그래프와 직선 사이의 넓이",
-  description: "만나는 세 점에서 구간을 둘로 나눕니다.",
+  description: "만나는 세 점을 기준으로 구간을 둘로 나눕니다.",
   // 곡선 − 직선 = k(x−p)(x−m)(x−r), 직선 y = ax + n
   domain: tuples(
     [1, -1, 2, -2, 3].flatMap((k) =>
@@ -1527,7 +1532,7 @@ const cubicLineArea = defineHigh({
           ],
           t,
         ),
-      regionOf("곡선과 직선으로"),
+      regionOf("다음 곡선과 직선으로"),
     ),
   solve: ([k, p, m, r]) =>
     answerOf(splitAt(expand([k], [1, -p], [1, -m], [1, -r]), p, r, [m])),
@@ -1549,7 +1554,7 @@ const curvesArea = defineHigh({
   ...application,
   id: "calc-area-two-curves",
   title: "두 곡선 사이의 넓이",
-  description: "두 식의 차를 만나는 두 점 사이에서 적분합니다.",
+  description: "만나는 두 점 사이에서 위쪽 식에서 아래쪽 식을 빼서 적분합니다.",
   // 첫째 − 둘째 = (a − A)(x−p)(x−r), 둘째 = Ax² + Bx + D
   domain: tuples(
     [1, 2, -1].flatMap((a) =>
@@ -1583,7 +1588,7 @@ const curvesArea = defineHigh({
           ],
           t,
         ),
-      regionOf("두 곡선으로"),
+      regionOf("다음 두 곡선으로"),
     ),
   solve: ([k, p, r]) => lens(k, r - p),
   check([k, p, r, A, B, D], answer) {
@@ -1627,9 +1632,10 @@ const tangentArea = defineHigh({
   ),
   prompt: ([b, c, d, p]) =>
     both(
-      (t) =>
-        listed([curve([1, b, c, d], t), `(${p}, ${at([1, b, c, d], p)})`], t),
-      regionOf("곡선과 이 곡선 위의 주어진 점에서의 접선으로"),
+      (t) => curve([1, b, c, d], t),
+      regionOf(
+        `다음 곡선과 이 곡선 위의 점 $(${p}, ${at([1, b, c, d], p)})$에서의 접선으로`,
+      ),
     ),
   solve: ([b, , , p]) => numberAnswer((-b - 3 * p) ** 4, 12),
   check([b, c, d, p], answer) {
@@ -1651,7 +1657,7 @@ const areaConstant = defineHigh({
   ...application,
   id: "calc-area-find-constant",
   title: "넓이로 미지수 구하기",
-  description: "넓이를 미지수로 나타내어 방정식을 세웁니다.",
+  description: "넓이를 미지수에 대한 식으로 나타내어 방정식을 세웁니다.",
   // [0, k, a] y = kx² − kax, 넓이 ka³/6 · [1, k, a] y = k(x² − a²), 넓이 4ka³/3 · [2, k, a] y = kx² 과 y = kax
   domain: tuples(
     [0, 1, 2].flatMap((mode) =>
@@ -1668,11 +1674,6 @@ const areaConstant = defineHigh({
         const sign = k > 0 ? "-" : "+";
         const m = Math.abs(k) === 1 ? "" : Math.abs(k);
         const square = poly([k, 0, 0], t);
-        const S = q(
-          Math.abs(k) * a ** 3 * (mode === 1 ? 4 : 1),
-          mode === 1 ? 3 : 6,
-        );
-        const area = `S=${frac(...S, t)}`;
         const line = `y=${k < 0 ? "-" : ""}${m}ax`;
         const body =
           mode === 0
@@ -1680,9 +1681,9 @@ const areaConstant = defineHigh({
             : mode === 1
               ? [`y=${square} ${sign} ${m}${power("a", 2, t)}`]
               : [`y=${square}`, line];
-        return listed([...body, area], t);
+        return listed(body, t);
       },
-      `${mode === 2 ? "곡선과 직선으로" : "곡선과 $x$축으로"} 둘러싸인 도형의 넓이가 $S$일 때, 양수 $a$의 값을 구하시오.`,
+      `다음 ${mode === 2 ? "곡선과 직선으로" : "곡선과 $x$축으로"} 둘러싸인 도형의 넓이가 $${frac(...q(Math.abs(k) * a ** 3 * (mode === 1 ? 4 : 1), mode === 1 ? 3 : 6), true)}$일 때, 양수 $a$의 값을 구하시오.`,
     ),
   solve: ([, , a]) => numberAnswer(a),
   check([mode, k, a], answer) {

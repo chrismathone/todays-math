@@ -21,6 +21,16 @@ export const listed = (parts: readonly string[], latex: boolean) =>
     ? parts.map((p) => `{${p}}`).join(",\\quad\\allowbreak ")
     : parts.join(", ");
 
+/** 지시문에 넣는 조건: «$A$, $B$». 물을 식은 아랫줄에 하나만 둔다 — «마지막 식» 이라고 찾게 하지 않는다. */
+export const given = (...parts: string[]) =>
+  parts.map((p) => `$${p}$`).join(", ");
+
+/** 정수 뒤의 조사 — «$x=3$으로 · $x=5$로», «점 $(1, 3)$을 · $(1, 2)$를». */
+export const withRo = (n: number) =>
+  [0, 3, 6].includes(Math.abs(n) % 10) ? "으로" : "로";
+export const withEul = (n: number) =>
+  [0, 1, 3, 6, 7, 8].includes(Math.abs(n) % 10) ? "을" : "를";
+
 /** 분수 n/d. */
 export type Q = readonly [number, number];
 export const q = (n: number, d = 1): Q => {

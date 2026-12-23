@@ -103,7 +103,7 @@ const POSITIVE = [0.31, 0.52, 0.9, 1.3, 1.9, 2.6, 3.4];
 const exponentialInfinity = expLog(
   "calc2-exp-limit-infinity",
   "지수함수의 극한",
-  "밑이 가장 큰 거듭제곱으로 나눕니다. 음의 무한대에서는 가장 작은 밑을 봅니다.",
+  "x가 한없이 커지면 밑이 가장 큰 항으로, 한없이 작아지면 밑이 가장 작은 항으로 나눕니다.",
   [1, -1].flatMap((side) =>
     [3, 4, 5, 6, 7].flatMap((p) =>
       [2, 3, 4, 5]
@@ -148,7 +148,7 @@ const exponentialInfinity = expLog(
 const logInfinity = expLog(
   "calc2-log-limit-infinity",
   "로그함수의 극한",
-  "로그의 차를 한 로그로 모아 진수의 극한값을 구합니다.",
+  "로그의 차를 하나의 로그로 나타내고 진수의 극한값을 구합니다.",
   [2, 3, 5, 10].flatMap((b) =>
     [-3, -2, -1, 1, 2, 3].flatMap((j) =>
       [1, 2].flatMap((degree) =>
@@ -193,7 +193,7 @@ const logInfinity = expLog(
 const growth = expLog(
   "calc2-exp-log-trend",
   "지수함수와 로그함수의 수렴과 발산",
-  "밑이 1보다 큰지 작은지에 따라 그래프가 어느 쪽으로 가는지 봅니다.",
+  "밑이 1보다 큰지, 0과 1 사이인지에 따라 그래프를 떠올려 정합니다.",
   [
     // [0, 방향, 분자, 분모, 계수, 상수] 지수함수
     ...[1, -1].flatMap((side) =>
@@ -238,7 +238,7 @@ const growth = expLog(
     const e = add(mul(a, f), b);
     const rises = (n === 0 || n > d) === side > 0;
     return {
-      ask: "극한을 조사하여, 수렴하면 극한값을 쓰고 발산하면 $\\infty$ 또는 $-\\infty$를 쓰시오.",
+      ask: "다음 극한을 조사하여, 수렴하면 극한값을 쓰고 발산하면 $\\infty$ 또는 $-\\infty$를 쓰시오.",
       body: (t) => limit(side > 0 ? "∞" : mode ? "0+" : "-∞", grouped(e, t), t),
       answer: () =>
         mode
@@ -259,7 +259,7 @@ const growth = expLog(
 
 const eDefinition = expLog(
   "calc2-e-limit",
-  "무리수의 정의를 이용한 극한값",
+  "무리수 e의 정의를 이용한 극한값",
   "괄호 안의 모양에 맞추어 지수를 고칩니다.",
   [0, 1, 2].flatMap((mode) =>
     nonzero(5).flatMap((a) =>
@@ -383,8 +383,8 @@ const naturalLog = expLog(
 const ROOTS = either("x");
 const naturalEquation = expLog(
   "calc2-natural-equation",
-  "지수와 자연로그의 방정식",
-  "양변에 자연로그를 취하거나 지수로 고칩니다.",
+  "밑이 e인 지수방정식과 로그방정식",
+  "양변에 자연로그를 취하거나 로그의 정의로 식을 고칩니다.",
   [
     ...[1, 2, 3, -1, -2].flatMap((k) =>
       [2, 3, 5, 6, 7, 10, 11, 13]
@@ -471,8 +471,8 @@ const basicLimit = expLog(
 
 const baseLimit = expLog(
   "calc2-exp-log-limit-base",
-  "밑이 자연수인 지수함수와 로그함수의 극한값",
-  "밑의 자연로그가 어디에 남는지 살핍니다.",
+  "밑이 e가 아닌 지수함수와 로그함수의 극한값",
+  "지수함수와 로그함수의 극한에서 밑의 자연로그가 나오는 자리에 주의합니다.",
   [
     ...[0, 1].flatMap((mode) =>
       [2, 3, 5, 6, 7, 10].flatMap((p) =>
@@ -510,7 +510,7 @@ function quotientLog(p: number, r: number): E {
 const mixedLimit = expLog(
   "calc2-exp-log-limit-mixed",
   "지수함수와 로그함수가 섞인 극한값",
-  "분자와 분모를 같은 문자로 나누어 공식의 모양으로 만듭니다.",
+  "분자와 분모를 x로 나누어 공식의 모양으로 만듭니다.",
   [
     ...[0, 1].flatMap((mode) =>
       [1, 2, 3, 4, 5, -2].flatMap((a) =>
@@ -567,8 +567,8 @@ const mixedLimit = expLog(
 
 const shiftedLimit = expLog(
   "calc2-exp-log-limit-shifted",
-  "0이 아닌 점에서의 극한값",
-  "다가가는 수만큼 옮겨 새 문자로 놓습니다.",
+  "0이 아닌 수에 가까워질 때의 극한값",
+  "x에서 가까워지는 수를 뺀 것을 새 문자로 놓아 0에서의 극한으로 고칩니다.",
   [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
@@ -622,7 +622,7 @@ const constantsView = (
   answer: () => readonly (E | number)[],
   c = 0,
 ): View => ({
-  ask: "등식을 만족시키는 상수 $a$, $b$의 값을 구하시오.",
+  ask: "다음 등식을 만족시키는 상수 $a$, $b$의 값을 구하시오.",
   body: (t) => `${body(t)}=${show(L, t)}`,
   answer: () => AB.write(...answer()),
   check(reply) {
@@ -642,7 +642,7 @@ const fractionOf = (a: string, b: string, t: boolean) =>
 const expLogConstants = expLog(
   "calc2-exp-log-constants",
   "지수함수와 로그함수의 극한값으로 미지수 구하기",
-  "분모가 0으로 다가가면 분자도 0으로 다가갑니다.",
+  "극한값이 존재하고 분모가 0에 가까워지면 분자도 0에 가까워집니다.",
   [
     ...nonzero(6).flatMap((L) =>
       [1, 2, 3, 4]
@@ -701,7 +701,7 @@ const expLogConstants = expLog(
 const exponentialDerivative = expLog(
   "calc2-derivative-exponential",
   "지수함수의 도함수",
-  "밑이 수이면 밑의 자연로그를 곱합니다.",
+  "밑이 e가 아니면 밑의 자연로그를 곱합니다.",
   [
     ...nonzero(5).flatMap((a) =>
       [0, 1, 2, 3].flatMap((n) =>
@@ -742,7 +742,7 @@ const exponentialDerivative = expLog(
 const logDerivative = expLog(
   "calc2-derivative-logarithm",
   "로그함수의 도함수",
-  "밑이 수이면 밑의 자연로그로 나눕니다.",
+  "밑이 e가 아니면 밑의 자연로그로 나눕니다.",
   [
     ...nonzero(6).flatMap((a) =>
       [1, 2, 3].flatMap((n) =>
@@ -771,7 +771,7 @@ const logDerivative = expLog(
 
 const exponentialProduct = expLog(
   "calc2-derivative-exponential-product",
-  "다항식과 지수함수의 곱의 도함수",
+  "다항함수와 지수함수의 곱의 도함수",
   "곱의 미분법으로 미분한 뒤 지수함수로 묶습니다.",
   [
     ...[0, 1, 2, 3, -1].flatMap((a) =>
@@ -805,7 +805,7 @@ const exponentialProduct = expLog(
 
 const logProduct = expLog(
   "calc2-derivative-logarithm-product",
-  "다항식과 로그함수의 곱의 도함수",
+  "다항함수와 로그함수의 곱의 도함수",
   "곱의 미분법으로 미분한 뒤 약분합니다.",
   [
     ...[1, 2, 3, 4].flatMap((n) =>
@@ -859,7 +859,7 @@ const logProduct = expLog(
 const expLogValue = expLog(
   "calc2-derivative-exp-log-value",
   "지수함수와 로그함수의 미분계수",
-  "도함수를 구해 주어진 수를 넣습니다.",
+  "도함수를 구해 주어진 수를 대입합니다.",
   [
     ...[1, 2, -1, 3].flatMap((a) =>
       range(-4, 4).flatMap((b) =>
@@ -1001,7 +1001,7 @@ const angleIn = (quadrant: number, s: number, c: number) => {
 };
 const reciprocalGiven = addition(
   "calc2-reciprocal-trig-given",
-  "한 삼각함수의 값으로 구하는 역수의 값",
+  "한 삼각함수의 값으로 다른 삼각함수의 값 구하기",
   "사분면에 따라 부호를 정합니다.",
   range(0, TRIPLES.length - 1).flatMap((i) =>
     range(0, 3).flatMap((quadrant) =>
@@ -1063,7 +1063,7 @@ const reciprocalGiven = addition(
 const reciprocalIdentity = addition(
   "calc2-reciprocal-trig-identity",
   "삼각함수 사이의 관계를 이용한 식의 값",
-  "제곱의 관계식으로 구할 식을 나타냅니다.",
+  "삼각함수 사이의 관계로 식을 고칩니다. 사인과 코사인의 합이 주어지면 먼저 제곱합니다.",
   [
     ...[1, 2, 3, 4, 5].flatMap((n) =>
       [2, 3, 4, 5].flatMap((d) =>
@@ -1142,7 +1142,7 @@ const quarterOf = (six: number, two: number) =>
 const additionExact = addition(
   "calc2-addition-exact",
   "덧셈정리로 구하는 삼각함수의 값",
-  "특수각의 합이나 차로 나누어 덧셈정리를 씁니다.",
+  "각을 특수각의 합이나 차로 나타내어 덧셈정리를 씁니다.",
   [0, 1, 2].flatMap((f) =>
     SPLIT_ANGLES.flatMap((d) => [0, 1].map((radian) => [f, d, radian])),
   ),
@@ -1175,7 +1175,7 @@ const additionExact = addition(
 const additionRecognize = addition(
   "calc2-addition-recognize",
   "덧셈정리의 꼴로 된 식의 값",
-  "식의 모양을 보고 한 각의 삼각함수로 모읍니다.",
+  "식의 모양을 보고 한 각의 삼각함수로 나타냅니다.",
   [0, 1, 2].flatMap((f) =>
     [1, -1].flatMap((s) =>
       [30, 45, 60, 120, 135, 150].flatMap((whole) =>
@@ -1244,7 +1244,7 @@ const HALF_TURNS = [
 const additionGiven = addition(
   "calc2-addition-given",
   "두 각의 삼각함수의 값과 덧셈정리",
-  "모르는 사인과 코사인의 값을 먼저 구합니다.",
+  "주어지지 않은 사인과 코사인의 값을 먼저 구합니다.",
   range(0, 5).flatMap((i) =>
     range(0, 5).flatMap((j) =>
       [0, 1].flatMap((obtuse) =>
@@ -1319,7 +1319,7 @@ const FRACTIONS = [
 const tangentGiven = addition(
   "calc2-addition-tangent",
   "탄젠트의 덧셈정리",
-  "두 탄젠트의 값을 덧셈정리에 넣습니다.",
+  "두 탄젠트의 값을 덧셈정리에 대입합니다.",
   range(0, FRACTIONS.length - 1).flatMap((i) =>
     range(0, FRACTIONS.length - 1).flatMap((j) =>
       [1, -1]
@@ -1456,7 +1456,7 @@ const linesAngle = addition(
     ),
   ),
   ([m, k, c]) => ({
-    ask: "두 직선이 이루는 예각의 크기를 $\\theta$라 할 때, $\\tan{\\theta}$의 값을 구하시오.",
+    ask: "다음 두 직선이 이루는 예각의 크기를 $\\theta$라 할 때, $\\tan{\\theta}$의 값을 구하시오.",
     body: (t) =>
       listed([`y=${show(line(m, c), t)}`, `y=${show(line(k, -c - 1), t)}`], t),
     answer: () => valueAnswer(num(Math.abs(m - k), Math.abs(1 + m * k))),
@@ -1474,7 +1474,7 @@ const linesAngle = addition(
 const tangentRoots = addition(
   "calc2-addition-tangent-roots",
   "이차방정식의 두 근과 탄젠트의 덧셈정리",
-  "두 근의 합과 곱을 덧셈정리에 넣습니다.",
+  "두 근의 합과 곱을 덧셈정리에 대입합니다.",
   [1, 2, 3].flatMap((a) =>
     nonzero(7).flatMap((b) =>
       range(-6, 6)
@@ -1490,7 +1490,7 @@ const tangentRoots = addition(
     ),
   ),
   ([a, b, c]) => ({
-    ask: "이차방정식의 두 근이 $\\tan{\\alpha}$, $\\tan{\\beta}$일 때, $\\tan{(\\alpha + \\beta)}$의 값을 구하시오.",
+    ask: "다음 이차방정식의 두 근이 $\\tan{\\alpha}$, $\\tan{\\beta}$일 때, $\\tan{(\\alpha + \\beta)}$의 값을 구하시오.",
     body: (t) => `${show(polynomial([a, b, c]), t)}=0`,
     answer: () => valueAnswer(num(-b, a - c)),
     check(answer) {
@@ -1554,7 +1554,7 @@ const doubleAngle = addition(
 
 const ratioLimit = trigonometric(
   "calc2-trig-limit",
-  "사인과 탄젠트의 극한값",
+  "사인과 탄젠트가 있는 극한값",
   "각과 분모가 같아지도록 계수를 맞춥니다.",
   [0, 1, 2, 3, 4, 5].flatMap((mode) =>
     [1, 2, 3, 4, 5, 6].flatMap((a) =>
@@ -1613,8 +1613,8 @@ const cosineLimit = trigonometric(
 
 const mixedTrig = trigonometric(
   "calc2-trig-limit-mixed",
-  "삼각함수와 지수 · 로그함수가 섞인 극한값",
-  "분자와 분모를 같은 문자로 나눕니다.",
+  "삼각함수와 지수·로그함수가 섞인 극한값",
+  "분자와 분모를 x로 나누어 공식의 모양으로 만듭니다.",
   range(0, 5).flatMap((mode) =>
     [1, 2, 3, 4, 5, 6].flatMap((a) =>
       [1, 2, 3, 4, 5]
@@ -1642,8 +1642,8 @@ const mixedTrig = trigonometric(
 
 const shiftedTrig = trigonometric(
   "calc2-trig-limit-shifted",
-  "0이 아닌 점에서의 삼각함수의 극한값",
-  "다가가는 수만큼 옮겨 새 문자로 놓습니다.",
+  "0이 아닌 수에 가까워질 때의 삼각함수의 극한값",
+  "x에서 가까워지는 수를 뺀 것을 새 문자로 놓아 0에서의 극한으로 고칩니다.",
   [
     ...range(1, 6).flatMap((a) =>
       [1, 2, 3]
@@ -1714,7 +1714,7 @@ const shiftedTrig = trigonometric(
 const trigConstants = trigonometric(
   "calc2-trig-constants",
   "삼각함수의 극한값으로 미지수 구하기",
-  "분모가 0으로 다가가면 분자도 0으로 다가갑니다.",
+  "극한값이 존재하고 분모가 0에 가까워지면 분자도 0에 가까워집니다.",
   [
     ...nonzero(6).flatMap((L) =>
       [1, 2, 3, 4].flatMap((c) =>
@@ -1772,7 +1772,7 @@ const trigConstants = trigonometric(
 const trigDerivative = trigonometric(
   "calc2-derivative-trig",
   "사인함수와 코사인함수의 도함수",
-  "코사인함수를 미분하면 부호가 바뀝니다.",
+  "사인을 미분하면 코사인이고, 코사인을 미분하면 사인에 음의 부호가 붙습니다.",
   nonzero(5).flatMap((a) =>
     range(-5, 5).flatMap((b) =>
       [0, 1, 2, 3, 4]
@@ -1859,7 +1859,7 @@ const SLOPE_ANGLES = [30, 45, 60, 120, 135, 150, 90, 180];
 const trigSlope = trigonometric(
   "calc2-derivative-trig-value",
   "삼각함수의 미분계수",
-  "도함수를 구해 특수각의 값을 넣습니다.",
+  "도함수를 구해 주어진 각을 대입합니다.",
   [
     ...SLOPE_ANGLES.flatMap((d) =>
       nonzero(4).flatMap((a) =>

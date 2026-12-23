@@ -62,12 +62,32 @@ describe("고등 연산 유형", () => {
   // 글 변환기는 «a+bi» 를 $a$$+$bi 로 쪼갠다. 제목은 말로, 지시문의 식은 $…$ 로 적는다.
   it("제목에는 식이 없고, 지시문의 식은 지면에서 쪼개지지 않는다", () => {
     for (const definition of HIGH_DEFINITIONS) {
-      expect(definition.title).not.toMatch(/[A-Za-z²³⁴±]/);
-      expect(arithmeticTypeTitle(definition.title)).toBe(definition.title);
+      // «x축», «밑이 e인» 처럼 홀로 선 한 글자는 화면이 수식 글자로 바꿔 싣는다.
+      const shown = arithmeticTypeTitle(definition.title);
+      expect(shown.replace(/\$([a-z])\$/g, "$1")).toBe(definition.title);
+      expect(shown.replace(/\$[a-z]\$/g, "")).not.toMatch(/[A-Za-z²³⁴±]/);
       const { instruction = "" } = definition.problemAt(0).prompt;
       expect(arithmeticProseNotation(instruction)).toBe(instruction);
       expect(instruction.replace(/\$[^$]+\$/g, "")).not.toMatch(/[A-Za-z$]/);
     }
+  });
+
+  // 아랫줄에는 조건만, 또는 물을 식만 둔다. «마지막 식», «주어진 점»처럼 자리를 찾게 하지 않고,
+  // 아랫줄의 것을 가리킬 때는 «다음»을 붙인다(원장님 2026-12-23 «이거 좀 이상한데»).
+  it("지시문은 아랫줄의 식을 «다음»으로만 가리킨다", () => {
+    // «부등식을 푸시오.» 처럼 연산만 시키는 짧은 말에는 «다음»을 붙이지 않는다.
+    const SHORT =
+      /^(부등식을 푸시오|식을 간단히 하시오|식의 값을 구하시오|급수의 합을 구하시오)\./;
+    for (const definition of HIGH_DEFINITIONS)
+      for (const index of sample(definition.domainSize, 60)) {
+        const { instruction = "" } = definition.problemAt(index).prompt;
+        const words = instruction.replace(/\$[^$]+\$/g, "□");
+        expect(words, definition.id).not.toMatch(/앞의|뒤의|마지막 |주어진/);
+        if (!SHORT.test(words))
+          expect(words, definition.id).not.toMatch(
+            /(^|[때서] )((두 |세 )?(곡선|직선|수|식|합|각|로그|등식|부등식)|(함수|방정식|이차방정식|이차함수|급수|수열|극한)(?=[이가의]))[이가을를의과와] /,
+          );
+      }
   });
 
   // 대문자만 있는 $A$ 와 붙여 쓴 AB 는 지면이 점 · 선분 이름으로 보고 바로 세운다.

@@ -231,7 +231,7 @@ const basicPair = ([mode, a, b]: readonly number[]): Pair => {
 const basic = definite(
   "calc2-definite-basic",
   "여러 가지 함수의 정적분",
-  "부정적분에 위끝과 아래끝을 넣어 뺍니다.",
+  "부정적분에 위끝을 대입한 값에서 아래끝을 대입한 값을 뺍니다.",
   [
     ...usable(
       basicPair,
@@ -299,7 +299,7 @@ const basic = definite(
 const absolute = definite(
   "calc2-definite-absolute",
   "절댓값이 있는 함수의 정적분",
-  "절댓값 안의 부호가 바뀌는 자리에서 구간을 나눕니다.",
+  "절댓값 안의 부호가 바뀌는 곳에서 구간을 나눕니다.",
   [
     ...[2, 3, 4, 5].flatMap((p) =>
       [
@@ -517,7 +517,7 @@ const SHIFT_ENDS: Ends = [
 ];
 const shifted = definite(
   "calc2-definite-substitution-shift",
-  "남은 식까지 고쳐 쓰는 치환적분의 정적분",
+  "치환한 뒤 남은 식까지 고쳐 쓰는 정적분",
   "치환한 뒤 남은 문자와 위끝, 아래끝을 모두 고칩니다.",
   usable(
     shiftPair,
@@ -538,8 +538,8 @@ const shifted = definite(
 
 const logForm = definite(
   "calc2-definite-logarithm",
-  "답이 자연로그로 나오는 정적분",
-  "분모의 도함수가 분자에 있는지 봅니다.",
+  "분자가 분모의 도함수 꼴인 정적분",
+  "분자가 분모의 도함수의 꼴인지 살핍니다.",
   [
     ...usable(
       substitutionPair,
@@ -603,7 +603,7 @@ const logForm = definite(
 const partial = definite(
   "calc2-definite-partial-fraction",
   "부분분수로 나누는 정적분",
-  "두 분수의 합으로 나누어 적분하고 로그를 하나로 모읍니다.",
+  "두 분수의 합이나 차로 나타내어 적분하고 하나의 로그로 정리합니다.",
   usable(
     partialPair,
     [
@@ -636,7 +636,7 @@ const partial = definite(
 const trigSubstitution = definite(
   "calc2-definite-trig-substitution",
   "삼각함수로 치환하는 정적분",
-  "제곱의 관계식을 써서 근호나 분모를 정리합니다.",
+  "삼각함수 사이의 관계를 써서 근호나 분모를 정리합니다.",
   [0, 1, 2].flatMap((mode) =>
     [1, 2, 3, 4, 5, 6].flatMap((a) =>
       [0, 1, 2, 3].flatMap((e) =>
@@ -699,7 +699,7 @@ const trigSubstitution = definite(
 const parts = definite(
   "calc2-definite-parts",
   "부분적분법으로 구하는 정적분",
-  "곱의 부정적분에 위끝과 아래끝을 넣는 것을 빠뜨리지 않습니다.",
+  "적분 기호 밖으로 나온 곱에도 위끝과 아래끝을 대입합니다.",
   [
     ...usable(
       partsPair,
@@ -738,7 +738,7 @@ const parts = definite(
 const partsTwice = definite(
   "calc2-definite-parts-twice",
   "부분적분법을 두 번 쓰는 정적분",
-  "두 번 쓴 뒤 같은 적분이 다시 나오면 옮겨서 풉니다.",
+  "남은 적분에 부분적분법을 한 번 더 쓰고, 같은 적분이 나오면 이항하여 풉니다.",
   [
     ...usable(
       twicePair,
@@ -775,7 +775,7 @@ const partsTwice = definite(
 const parity = definite(
   "calc2-definite-parity",
   "그래프의 대칭을 이용하는 정적분",
-  "원점에 대하여 대칭인 부분의 정적분은 0입니다.",
+  "원점에 대하여 대칭인 구간에서 그래프가 원점에 대하여 대칭인 함수의 정적분은 0입니다.",
   [
     ...[0, 1, 2, 3, 4].flatMap((odd) =>
       [1, 2, 3].flatMap((a) => [2, 3, 4, 6].map((d) => [0, odd, a, d])),
@@ -817,7 +817,7 @@ const F_AND_A = form(2, ([f, a], t) =>
 const defined = definite(
   "calc2-definite-differentiate",
   "정적분으로 정의된 함수의 미분",
-  "양변을 미분해 함수를, 아래끝을 넣어 상수를 구합니다.",
+  "양변을 미분해 함수를 구하고, 위끝과 아래끝이 같아지는 값을 대입해 상수를 구합니다.",
   [
     ...[1, 2, 3].flatMap((p) =>
       [1, 2, 3, 4, 5, 6].flatMap((r) =>
@@ -869,7 +869,7 @@ const defined = definite(
               ];
     const domain = mode === 1 ? "$x \\gt 0$인 모든 실수 $x$" : "모든 실수 $x$";
     return {
-      ask: `연속함수 $f(x)$가 ${domain}에 대하여 다음을 만족시킬 때, $f(x)$와 상수 $a$의 값을 구하시오.`,
+      ask: `연속함수 $f(x)$가 ${domain}에 대하여 다음 등식을 만족시킬 때, $f(x)$와 상수 $a$의 값을 구하시오.`,
       body: (t) =>
         `${integral("f(t)", t, [low, "x"], "t")}=${show(right, t)}${a0}`,
       answer: () => F_AND_A.write(f, a),
@@ -1019,8 +1019,8 @@ const withConstant = definite(
 
 const meanLimit = definite(
   "calc2-definite-limit",
-  "정적분으로 정의된 함수의 극한값",
-  "부정적분의 미분계수로 고칩니다.",
+  "정적분이 포함된 극한값",
+  "부정적분의 미분계수로 고쳐 구합니다.",
   [0, 1].flatMap((way) =>
     range(0, 6).flatMap((f) =>
       [1, 2, 3, 4].flatMap((a) =>
@@ -1099,8 +1099,8 @@ const meanLimit = definite(
 
 const convolution = definite(
   "calc2-definite-x-minus-t",
-  "적분 기호 안에 두 문자가 있는 등식",
-  "적분하는 문자가 아닌 것을 밖으로 꺼낸 뒤 두 번 미분합니다.",
+  "피적분함수에 두 문자가 있는 정적분의 등식",
+  "피적분함수를 전개하여 x를 적분 기호 밖으로 꺼낸 뒤 두 번 미분합니다.",
   [
     ...nonzero(4).flatMap((a) => [1, 2, 3, -1, -2].map((b) => [0, a, b])),
     ...nonzero(4).flatMap((a) => [1, 2, 3].map((b) => [1, a, b])),
@@ -1121,7 +1121,7 @@ const convolution = definite(
               ]
             : [sub(mul(a, X), mul(a, S)), mul(a, S)];
     return {
-      ask: "연속함수 $f(x)$가 모든 실수 $x$에 대하여 다음을 만족시킬 때, $f(x)$를 구하시오.",
+      ask: "연속함수 $f(x)$가 모든 실수 $x$에 대하여 다음 등식을 만족시킬 때, $f(x)$를 구하시오.",
       body: (t) =>
         `${integral("(x - t)f(t)", t, ["0", "x"], "t")}=${show(g, t)}`,
       answer: () => FUNCTION_F.write(f),
@@ -1148,7 +1148,7 @@ const convolution = definite(
 const riemann = uses(
   "calc2-riemann-sum",
   "정적분을 이용한 급수의 합",
-  "구간을 나눈 폭과 높이를 찾아 정적분으로 고칩니다.",
+  "구간을 나눈 폭과 함숫값을 찾아 정적분으로 고칩니다.",
   [
     ...[1, 2, 3].flatMap((c) =>
       [0, 1, 2].flatMap((a) =>
@@ -1356,8 +1356,8 @@ const regionOf = ([mode, a, b, c]: readonly number[]): Region => {
 };
 const underCurve = uses(
   "calc2-area-axis",
-  "곡선과 가로축으로 둘러싸인 도형의 넓이",
-  "곡선이 축과 만나는 점에서 구간을 나눕니다.",
+  "곡선과 x축으로 둘러싸인 도형의 넓이",
+  "구간에서 함숫값의 부호를 확인하고, x축 아래인 부분은 부호를 바꾸어 적분합니다.",
   [
     ...[1, 2, 3].flatMap((a) =>
       [
@@ -1429,7 +1429,7 @@ const underCurve = uses(
             ? `$x$축${words.length > 1 ? ", $y$축" : ""} 및 ${words[words.length - 1]} ${tail(shown)}${particleFor(shown[shown.length - 1])}`
             : "$x$축 및 $y$축으로";
     return {
-      ask: `${range01}곡선과 ${where} 둘러싸인 도형의 넓이를 구하시오.`,
+      ask: `${range01}다음 곡선과 ${where} 둘러싸인 도형의 넓이를 구하시오.`,
       body: (t) => `y=${show(f, t)}`,
       answer: () =>
         valueAnswer(
@@ -1469,8 +1469,8 @@ function particleFor(e: E): string {
 
 const besideAxis = uses(
   "calc2-area-y-axis",
-  "곡선과 세로축으로 둘러싸인 도형의 넓이",
-  "식을 다른 문자에 대하여 풀어 세로 방향으로 적분합니다.",
+  "곡선과 y축으로 둘러싸인 도형의 넓이",
+  "식을 x에 대하여 푼 뒤 y에 대하여 적분합니다.",
   [
     ...[0, 1, 2].flatMap((b) =>
       [
@@ -1524,7 +1524,7 @@ const besideAxis = uses(
       num(h),
     ];
     return {
-      ask: `곡선과 $y$축 및 두 직선 $y=${l}$, $y=${h}$${particleFor(num(h))} 둘러싸인 도형의 넓이를 구하시오.`,
+      ask: `다음 곡선과 $y$축 및 두 직선 $y=${l}$, $y=${h}$${particleFor(num(h))} 둘러싸인 도형의 넓이를 구하시오.`,
       body: (t) => `y=${show(f, t)}`,
       answer: () =>
         valueAnswer(
@@ -1558,7 +1558,7 @@ const besideAxis = uses(
 const twoCurves = uses(
   "calc2-area-two-curves",
   "두 곡선으로 둘러싸인 도형의 넓이",
-  "두 곡선의 위치 관계를 살펴 위에 있는 것에서 아래에 있는 것을 뺍니다.",
+  "두 곡선의 위치 관계를 살펴 위쪽 식에서 아래쪽 식을 빼서 적분합니다.",
   [
     ...[1, 2, 3, 4].flatMap((a) => [
       [0, a, 0],
@@ -1585,7 +1585,7 @@ const twoCurves = uses(
             X,
             sub(mul(num(2 * a, 3), X, root(X)), mul(num(1, 2), pow(X, 2))),
             [num(0), num(a * a)],
-            "곡선과 직선으로",
+            "다음 곡선과 직선으로",
           ]
         : mode === 1 // y = √(ax) 와 y = x²/a
           ? [
@@ -1593,7 +1593,7 @@ const twoCurves = uses(
               mul(num(1, a), pow(X, 2)),
               num(0),
               [num(0), num(a)],
-              "두 곡선으로",
+              "다음 두 곡선으로",
             ]
           : mode === 2 // a eˣ, a e⁻ˣ, x = k
             ? [
@@ -1601,7 +1601,7 @@ const twoCurves = uses(
                 mul(a, exp(mul(-1, X))),
                 add(mul(a, EX), mul(a, exp(mul(-1, X)))),
                 [num(0), num(k)],
-                `두 곡선과 직선 $x=${k}$로`,
+                `다음 두 곡선과 직선 $x=${k}$로`,
               ]
             : mode === 3 // a sin x, a cos x 사이 π/4 ~ 5π/4
               ? [
@@ -1609,7 +1609,7 @@ const twoCurves = uses(
                   mul(a, K),
                   sub(mul(-a, K), mul(a, S)),
                   [pi(1, 4), pi(5, 4)],
-                  "$\\frac{\\pi}{4} \\le x \\le \\frac{5}{4}\\pi$에서 두 곡선으로",
+                  "$\\frac{\\pi}{4} \\le x \\le \\frac{5}{4}\\pi$에서 다음 두 곡선으로",
                 ]
               : mode === 4 // 0 ~ π, 두 곡선과 x = 0, x = π
                 ? [
@@ -1617,7 +1617,7 @@ const twoCurves = uses(
                     mul(a, K),
                     sub(mul(-a, K), mul(a, S)),
                     [num(0), pi(1, 4), PI],
-                    "두 곡선과 $y$축 및 직선 $x=\\pi$로",
+                    "다음 두 곡선과 $y$축 및 직선 $x=\\pi$로",
                   ]
                 : mode === 5 // e^x·a, 접선 aex, y축
                   ? [
@@ -1625,7 +1625,7 @@ const twoCurves = uses(
                       mul(a, e, X),
                       sub(mul(a, EX), mul(num(a, 2), e, pow(X, 2))),
                       [num(0), num(1)],
-                      "곡선과 직선 및 $y$축으로",
+                      "다음 곡선과 직선 및 $y$축으로",
                     ]
                   : mode === 6 // ax, a/x, x = k
                     ? [
@@ -1633,7 +1633,7 @@ const twoCurves = uses(
                         over(a, X),
                         sub(mul(num(a, 2), pow(X, 2)), mul(a, L)),
                         [num(1), num(k)],
-                        `직선과 곡선 및 직선 $x=${k}$${particleFor(num(k))}`,
+                        `다음 두 함수의 그래프와 직선 $x=${k}$${particleFor(num(k))}`,
                       ]
                     : mode === 7 // a sin x, a sin 2x: 0 ~ π/3
                       ? [
@@ -1641,7 +1641,7 @@ const twoCurves = uses(
                           mul(a, S),
                           add(mul(num(-a, 2), cos(mul(2, X))), mul(a, K)),
                           [num(0), pi(1, 3)],
-                          "$0 \\le x \\le \\frac{\\pi}{3}$에서 두 곡선으로",
+                          "$0 \\le x \\le \\frac{\\pi}{3}$에서 다음 두 곡선으로",
                         ]
                       : mode === 8 // y = a − x, y = (a − 1)/x
                         ? [
@@ -1652,7 +1652,7 @@ const twoCurves = uses(
                               mul(a - 1, L),
                             ),
                             [num(1), num(a - 1)],
-                            "직선과 곡선으로",
+                            "다음 직선과 곡선으로",
                           ]
                         : // y = eˣ, y = e^(−x) 대신 y = eˣ, y = a, y축
                           [
@@ -1660,7 +1660,7 @@ const twoCurves = uses(
                             EX,
                             sub(mul(a, X), EX),
                             [num(0), ln(a)],
-                            "직선과 곡선 및 $y$축으로",
+                            "다음 직선과 곡선 및 $y$축으로",
                           ];
     const [top, bottom, F, cuts, words] = rows;
     return {
@@ -1758,7 +1758,7 @@ const volume = uses(
     // 한 변(지름)이 y 인 도형의 넓이 ÷ y²
     const rate = [num(1), surdOf(0, 1, 3, 4), pi(1, 8)][kind];
     return {
-      ask: `곡선과 $x$축 및 두 직선 $x=${show(low, true)}$, $x=${show(high, true)}$${particleFor(high)} 둘러싸인 도형을 밑면으로 하는 입체도형을 $x$축에 수직인 평면으로 자른 단면이 모두 ${SHAPES[kind]}일 때, 이 입체도형의 부피를 구하시오.`.replace(
+      ask: `다음 곡선과 $x$축 및 두 직선 $x=${show(low, true)}$, $x=${show(high, true)}$${particleFor(high)} 둘러싸인 도형을 밑면으로 하는 입체도형을 $x$축에 수직인 평면으로 자른 단면이 모두 ${SHAPES[kind]}일 때, 이 입체도형의 부피를 구하시오.`.replace(
         "$x$축 및 두 직선 $x=0$, 직선",
         "$x$축 및 직선",
       ),
@@ -1795,8 +1795,8 @@ const volume = uses(
 const MOVED = labels("위치의 변화량", "움직인 거리");
 const lineDistance = uses(
   "calc2-distance-line",
-  "수직선 위를 움직인 거리",
-  "속도의 부호가 바뀌는 시각에서 구간을 나눕니다.",
+  "수직선 위에서의 위치의 변화량과 움직인 거리",
+  "위치의 변화량은 속도를, 움직인 거리는 속도의 절댓값을 적분합니다.",
   [
     ...[1, 2, 3, 4].flatMap((a) =>
       [1, 2].flatMap((b) => [
@@ -1887,7 +1887,7 @@ function inTime(e: E): E {
 const planeDistance = uses(
   "calc2-distance-plane",
   "평면 위를 움직인 거리",
-  "속력을 정리해 시각에 대하여 적분합니다.",
+  "속력을 구해 시각에 대하여 적분합니다.",
   [
     ...[1, 2, 3].flatMap((a) => [1, 2, 3].map((k) => [0, a, k])),
     ...[1, 2, 3].flatMap((a) => [1, 2, 3].map((k) => [1, a, k])),
@@ -1969,7 +1969,7 @@ const planeDistance = uses(
 const curveLength = uses(
   "calc2-curve-length",
   "곡선의 길이",
-  "근호 안을 완전제곱식으로 고쳐 적분합니다.",
+  "도함수를 곡선의 길이 공식에 대입하고, 근호 안을 정리해 적분합니다.",
   [
     ...[1, 2, 3].flatMap((k) => [0, 1].map((side) => [0, k, side])),
     ...[1, 2, 4].flatMap((m) => [3, 8, 15, 24].map((k) => [1, m, k])),
@@ -2039,7 +2039,7 @@ const curveLength = uses(
                       last,
                     ];
     return {
-      ask: `$${show(low, true)} \\le x \\le ${show(high, true)}$에서 곡선의 길이를 구하시오.`,
+      ask: `$${show(low, true)} \\le x \\le ${show(high, true)}$에서 다음 곡선의 길이를 구하시오.`,
       body: (t) => `y=${show(f, t)}`,
       answer: () => valueAnswer(between(G, low, high)),
       check: (answer) =>

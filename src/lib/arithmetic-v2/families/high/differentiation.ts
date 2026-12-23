@@ -66,7 +66,7 @@ const fractionOf = (a: string, b: string, t: boolean) =>
 const quotientLinear = method(
   "calc2-derivative-quotient-linear",
   "일차식끼리의 몫의 도함수",
-  "분모를 제곱하고 분자는 차례를 지켜 뺍니다.",
+  "분모를 제곱하고, 분자는 몫의 미분법의 차례를 지켜 뺍니다.",
   [1, 2, 3, 4, 5].flatMap((a) =>
     range(-5, 5).flatMap((b) =>
       [1, 2, 3].flatMap((c) =>
@@ -116,7 +116,7 @@ const quotientQuadratic = method(
 const reciprocal = method(
   "calc2-derivative-reciprocal",
   "분자가 상수인 몫의 도함수",
-  "분모의 도함수에 음의 부호를 붙여 분자에 둡니다.",
+  "분모의 도함수에 분자를 곱해 음의 부호를 붙이고, 분모의 제곱으로 나눕니다.",
   [
     ...nonzero(4).flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
@@ -145,7 +145,7 @@ const reciprocal = method(
 
 const quotientMixed = method(
   "calc2-derivative-quotient-transcendental",
-  "지수 · 로그 · 삼각함수가 있는 몫의 도함수",
+  "지수·로그·삼각함수가 있는 몫의 도함수",
   "분자를 묶거나 약분해 간단히 합니다.",
   [
     ...[1, 2, 3].flatMap((n) => nonzero(3).map((a) => [0, a, n])),
@@ -214,7 +214,7 @@ const quotientMixed = method(
 const negativePower = method(
   "calc2-derivative-negative-power",
   "지수가 음의 정수인 함수의 도함수",
-  "분수를 음의 지수로 고쳐 미분합니다.",
+  "분수를 음의 지수의 거듭제곱으로 고쳐 미분합니다.",
   nonzero(6).flatMap((a) =>
     [1, 2, 3, 4].flatMap((n) =>
       range(-4, 4).flatMap((b) =>
@@ -247,7 +247,7 @@ const D_TRIG: readonly (() => E)[] = [
 const SMALL = [0.21, 0.43, 0.71, 1.02, 1.31, 1.9, 2.4];
 const sixTrig = method(
   "calc2-derivative-six-trig",
-  "여섯 가지 삼각함수의 도함수",
+  "여러 가지 삼각함수의 도함수",
   "탄젠트, 시컨트, 코시컨트, 코탄젠트의 도함수를 씁니다.",
   [2, 3, 4, 5].flatMap((f) =>
     [0, 1, 2, 3, 4, 5].flatMap((g) =>
@@ -295,7 +295,7 @@ const trigTimes = method(
 const chainPower = method(
   "calc2-derivative-chain-power",
   "거듭제곱으로 된 합성함수의 도함수",
-  "바깥을 먼저 미분하고 안의 도함수를 곱합니다.",
+  "바깥쪽 함수를 먼저 미분하고 안쪽 함수의 도함수를 곱합니다.",
   [
     ...[2, 3, 4, 5, -1, -2].flatMap((a) =>
       nonzero(3).flatMap((b) =>
@@ -454,7 +454,7 @@ const chainTrig = method(
 const chainLog = method(
   "calc2-derivative-chain-log",
   "로그함수로 된 합성함수의 도함수",
-  "진수를 분모에, 진수의 도함수를 분자에 둡니다.",
+  "절댓값 안의 식을 분모에, 그 식의 도함수를 분자에 둡니다.",
   [
     ...[2, 3, 4, 5].flatMap((a) =>
       nonzero(5)
@@ -533,7 +533,7 @@ const chainRadical = method(
 const rationalPower = method(
   "calc2-derivative-rational-power",
   "지수가 유리수인 함수의 도함수",
-  "근호를 유리수인 지수로 고쳐 미분합니다.",
+  "근호를 유리수 지수로 고쳐 미분합니다.",
   [
     ...[2, 3, 4].flatMap((d) =>
       [1, 2, 3, 4, 5, 7]
@@ -567,7 +567,7 @@ const rationalPower = method(
 const chainProduct = method(
   "calc2-derivative-chain-product",
   "합성함수가 있는 곱의 도함수",
-  "곱의 미분법 안에서 합성함수를 미분합니다.",
+  "곱의 미분법과 합성함수의 미분법을 함께 씁니다.",
   [
     ...[2, 3, -1, -2].flatMap((a) =>
       [2, 3, 4, 5].flatMap((b) => [
@@ -617,7 +617,7 @@ const chainProduct = method(
 const chainQuotient = method(
   "calc2-derivative-chain-quotient",
   "합성함수가 있는 몫의 도함수",
-  "몫의 미분법 안에서 합성함수를 미분하고 약분합니다.",
+  "몫의 미분법과 합성함수의 미분법을 함께 쓰고 식을 정리합니다.",
   [
     ...[2, 3, 4, -1, -2, -3].flatMap((a) =>
       [1, 2, 3].flatMap((n) => [0, 1].map((mode) => [mode, a, n])),
@@ -670,7 +670,7 @@ const chainQuotient = method(
 const chainGiven = method(
   "calc2-derivative-chain-given",
   "함숫값과 미분계수로 구하는 합성함수의 미분계수",
-  "안의 함수의 함숫값에서 바깥 함수의 미분계수를 읽습니다.",
+  "합성함수의 미분법으로 나타낸 뒤 함숫값과 미분계수를 대입합니다.",
   [
     ...nonzero(4).flatMap((m) =>
       nonzero(4).flatMap((c) =>
@@ -779,7 +779,7 @@ const curveOf = ([mode, a, b, c, d]: readonly number[]): readonly [E, E] =>
 const parametricValue = method(
   "calc2-derivative-parametric",
   "매개변수로 나타낸 함수의 미분계수",
-  "두 함수를 각각 매개변수로 미분해 나눕니다.",
+  "x와 y를 각각 매개변수에 대하여 미분한 뒤, y를 미분한 값을 x를 미분한 값으로 나눕니다.",
   [
     ...[1, 2, -1].flatMap((a) =>
       [-3, 1, 2].flatMap((b) =>
@@ -825,7 +825,7 @@ const parametricValue = method(
     const [x, y] = curveOf(v);
     const place = mode === 2 ? pi(k, 180) : num(k);
     return {
-      ask: `매개변수 $t$로 나타낸 함수에 대하여 $t=${show(place, true)}$일 때, $\\frac{dy}{dx}$의 값을 구하시오.`,
+      ask: `매개변수 $t$로 나타낸 다음 함수에 대하여 $t=${show(place, true)}$일 때, $\\frac{dy}{dx}$의 값을 구하시오.`,
       body: parametricBody(x, y),
       answer: () => {
         if (mode === 1)
@@ -856,7 +856,7 @@ const parametricValue = method(
 const parametricExpression = method(
   "calc2-derivative-parametric-expression",
   "매개변수로 나타낸 함수의 도함수",
-  "결과를 매개변수의 식으로 적습니다.",
+  "두 함수를 매개변수에 대하여 미분해 나누고 매개변수의 식으로 적습니다.",
   [
     ...[1, 2, 3].flatMap((a) =>
       [-2, 0, 1, 3].flatMap((b) =>
@@ -880,7 +880,7 @@ const parametricExpression = method(
           ? [mul(a, cos(T)), mul(b, sin(T))]
           : [exp(T), add(exp(mul(b, T)), mul(a, exp(T)))];
     return {
-      ask: "매개변수 $t$로 나타낸 함수에서 $\\frac{dy}{dx}$를 $t$의 식으로 나타내시오.",
+      ask: `매개변수 $t$로 나타낸 다음 함수에서 $\\frac{dy}{dx}$를 $t$의 식으로 나타내시오.${mode === 2 ? "" : " (단, 구한 식의 분모는 $0$이 아니다.)"}`,
       body: parametricBody(x, y),
       answer: () =>
         SLOPE.write(
@@ -912,7 +912,7 @@ export const implicitSlope = (F: E, x: number, y: number) =>
 const implicitExpression = method(
   "calc2-derivative-implicit",
   "음함수의 도함수",
-  "양변을 미분하고 도함수를 묶어 정리합니다.",
+  "양변을 x에 대하여 미분한 뒤 도함수에 대하여 정리합니다.",
   [
     ...[1, 2, 3, 4, 9].flatMap((a) =>
       [1, 2, 3, 4, -1, -2, -3].flatMap((b) =>
@@ -955,7 +955,7 @@ const implicitExpression = method(
                     ? [add(mul(a, exp(X)), mul(b, exp(Y))), num(c)]
                     : [sin(Y), mul(a, X)];
     return {
-      ask: "음함수의 미분법을 이용하여 $\\frac{dy}{dx}$를 구하시오. (단, 분모는 $0$이 아니다.)",
+      ask: "다음 방정식에서 음함수의 미분법을 이용하여 $\\frac{dy}{dx}$를 구하시오. (단, 구한 식의 분모는 $0$이 아니다.)",
       body: (t) => `${show(left, t)}=${show(right, t)}`,
       answer: () =>
         SLOPE.write(
@@ -1050,15 +1050,15 @@ export const implicitCurve = ([mode, p, q, a, b]: readonly number[]) => {
 };
 const implicitValue = method(
   "calc2-derivative-implicit-value",
-  "음함수로 나타낸 곡선의 미분계수",
-  "양변을 미분한 식에 점의 좌표를 넣습니다.",
+  "음함수로 나타낸 곡선 위의 점에서의 미분계수",
+  "양변을 x에 대하여 미분한 식에 점의 좌표를 대입합니다.",
   IMPLICIT_ROWS,
   (v) => {
     const { left, right, slope } = implicitCurve(v);
     const [, p, q] = v;
     return {
-      ask: "곡선 위의 주어진 점에서의 $\\frac{dy}{dx}$의 값을 구하시오.",
-      body: (t) => listed([`${show(left, t)}=${right}`, `(${p}, ${q})`], t),
+      ask: `다음 곡선 위의 점 $(${p}, ${q})$에서의 $\\frac{dy}{dx}$의 값을 구하시오.`,
+      body: (t) => `${show(left, t)}=${right}`,
       answer: () => valueAnswer(num(...slope)),
       check: (answer) =>
         at2(left, p, q) === right &&
@@ -1074,7 +1074,7 @@ const wrapPlace = (e: E) => {
 const inverseSlope = method(
   "calc2-derivative-inverse",
   "역함수의 미분계수",
-  "함숫값이 주어진 수가 되는 자리를 찾아 미분계수의 역수를 구합니다.",
+  "함숫값이 주어진 수가 되는 x의 값을 찾아 미분계수의 역수를 구합니다.",
   [
     ...[1, 2].flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
@@ -1163,7 +1163,7 @@ const inverseSlope = method(
 const inverseGiven = method(
   "calc2-derivative-inverse-given",
   "함숫값과 미분계수로 구하는 역함수의 미분계수",
-  "역함수의 미분계수는 원래 함수의 미분계수의 역수입니다.",
+  "대응하는 점에서의 원래 함수의 미분계수의 역수를 구합니다.",
   range(-3, 4).flatMap((a) =>
     range(-4, 5).flatMap((b) =>
       [2, 3, 4, 5, 6, -2, -3, -4]
@@ -1191,7 +1191,7 @@ const inverseGiven = method(
 const inYAnswer = method(
   "calc2-derivative-inverse-expression",
   "역함수의 미분법",
-  "주어진 식을 다른 문자로 미분한 뒤 역수를 취합니다.",
+  "주어진 식을 y에 대하여 미분한 뒤 역수를 취합니다.",
   [
     ...[1, 2, 3].flatMap((a) =>
       [1, 2, 3, 4, 5].flatMap((b) =>
@@ -1213,7 +1213,7 @@ const inYAnswer = method(
           ? add(mul(a, exp(Y)), mul(b, Y))
           : add(pow(Y, 5), mul(a, pow(Y, 3)), mul(b, Y));
     return {
-      ask: "역함수의 미분법을 이용하여 $\\frac{dy}{dx}$를 $y$의 식으로 나타내시오.",
+      ask: "다음 함수에서 역함수의 미분법을 이용하여 $\\frac{dy}{dx}$를 $y$의 식으로 나타내시오.",
       body: (t) => `x=${show(x, t)}`,
       answer: () =>
         SLOPE.write(
@@ -1307,7 +1307,7 @@ const secondView = (
   second: () => E,
   points?: readonly number[],
 ): View => ({
-  ask: "이계도함수를 구하시오.",
+  ask: "다음 함수의 이계도함수를 구하시오.",
   body: (t) => `y=${show(f, t)}`,
   answer: () => SECOND.write(second()),
   check(answer) {
@@ -1399,7 +1399,7 @@ const second = method(
 const secondValue = method(
   "calc2-second-derivative-value",
   "이계도함수의 값",
-  "이계도함수를 구해 주어진 수를 넣습니다.",
+  "이계도함수를 구해 주어진 수를 대입합니다.",
   SECOND_ROWS.flatMap((v) => {
     const [mode, , b] = v;
     const places =
@@ -1476,7 +1476,7 @@ const AB = named("a", "b");
 const secondConstants = method(
   "calc2-second-derivative-constants",
   "이계도함수로 미지수 구하기",
-  "도함수와 이계도함수를 주어진 등식에 넣습니다.",
+  "도함수와 이계도함수를 구해 주어진 조건에 대입합니다.",
   [
     ...range(-4, 5).flatMap((p) =>
       range(p + 1, 6)
@@ -1535,7 +1535,7 @@ const secondConstants = method(
 const byDefinition = method(
   "calc2-derivative-definition-limit",
   "미분계수의 정의를 이용한 극한값",
-  "극한을 미분계수로 고친 뒤 도함수를 씁니다.",
+  "극한을 미분계수로 고친 뒤 도함수의 값을 구합니다.",
   [0, 1, 2, 3, 4].flatMap((mode) =>
     [1, 2, 3, 4].flatMap((a) =>
       [1, 2, 3, -1, -2].flatMap((m) =>
@@ -1568,15 +1568,9 @@ const byDefinition = method(
         ? `${m < 0 ? "-" : ""}${step}`
         : `${k} ${m > 0 ? "+" : "-"} ${step}`;
     return {
-      ask: "다음 함수 $f(x)$에 대하여 뒤의 극한값을 구하시오.",
+      ask: `함수 $f(x)=${show(f, true)}$에 대하여 다음 극한값을 구하시오.`,
       body: (t) =>
-        listed(
-          [
-            `f(x)=${show(f, t)}`,
-            limit("0", fractionOf(`f(${inside}) - f(${k})`, "h", t), t, "h"),
-          ],
-          t,
-        ),
+        limit("0", fractionOf(`f(${inside}) - f(${k})`, "h", t), t, "h"),
       answer: () => valueAnswer(spread(m, slope)),
       check: (answer) =>
         nearly(

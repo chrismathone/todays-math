@@ -4,7 +4,7 @@ import {
   close,
   coprime,
   frac,
-  listed,
+  given,
   numberAnswer,
   numberValue,
   poly,
@@ -80,7 +80,7 @@ const logDefinition = defineHigh({
       const known = powerText(c, i, 1, t);
       const left = mode ? log("x", known, t) : log(known, "x", t);
       return `${left}=${frac(n, d, t)}`;
-    }, "등식을 만족시키는 $x$의 값을 구하시오."),
+    }, "다음 등식을 만족시키는 $x$의 값을 구하시오."),
   solve([mode, c, i, n, d]) {
     const e = mode ? (i * d) / n : (i * n) / d;
     return e >= 0 ? numberAnswer(c ** e) : numberAnswer(1, c ** -e);
@@ -179,7 +179,7 @@ const logDomain = defineHigh({
       return mode === 1
         ? write(shifted, poly([-1, p + r, -p * r], t))
         : write(shifted, poly([-1, p], t));
-    }, "로그가 정의되도록 하는 실수 $x$의 값의 범위를 구하시오."),
+    }, "다음 로그가 정의되도록 하는 실수 $x$의 값의 범위를 구하시오."),
   solve([mode, a, p, r]) {
     if (mode === 0) return rangeAnswer(outsideOrBetween(2, point(p), point(r)));
     const inside: Piece[] =
@@ -611,7 +611,7 @@ const logInTerms = defineHigh({
   prompt: ([n, d]) =>
     both(
       (t) => log("10", frac(n, d, t), t),
-      "$\\log{2}=a$, $\\log{3}=b$일 때, 로그를 $a$, $b$로 나타내시오.",
+      "$\\log{2}=a$, $\\log{3}=b$일 때, 다음 로그를 $a$, $b$로 나타내시오.",
     ),
   solve([n, d]) {
     const [x, y] = [smooth(n)!, smooth(d)!];
@@ -661,7 +661,7 @@ const logQuotient = defineHigh({
   prompt: ([b, x]) =>
     both(
       (t) => plainLog(b, x, t),
-      "$\\log{2}=a$, $\\log{3}=b$일 때, 로그를 $a$, $b$로 나타내시오.",
+      "$\\log{2}=a$, $\\log{3}=b$일 때, 다음 로그를 $a$, $b$로 나타내시오.",
     ),
   solve([b, x]) {
     const v = [...smooth(x)!, ...smooth(b)!];
@@ -740,7 +740,7 @@ const logTable = defineHigh({
   ...base,
   id: "alg-common-log-table",
   title: "상용로그표의 값을 이용한 계산",
-  description: "진수를 10의 거듭제곱과의 곱으로 나누어 봅니다.",
+  description: "진수를 주어진 수와 10의 거듭제곱의 곱으로 나타냅니다.",
   // [0, v, m] = log(v/100) 로 log(v/100 · 10ᵐ) · [1, v, m] = 거꾸로 진수
   domain: tuples(
     [0, 1].flatMap((mode) =>
@@ -756,21 +756,16 @@ const logTable = defineHigh({
   prompt: ([mode, v, m]) =>
     both(
       (t) => {
-        const given = `${log("10", decimal(v, 2), t)}=${decimal(table(v), 4)}`;
         const x = m >= 2 ? String(v * 10 ** (m - 2)) : decimal(v, 2 - m);
-        return listed(
-          [
-            given,
-            mode
-              ? `${log("10", "x", t)}=${decimal(table(v) + m * 10000, 4)}`
-              : log("10", x, t),
-          ],
-          t,
-        );
+        return mode
+          ? `${log("10", "x", t)}=${decimal(table(v) + m * 10000, 4)}`
+          : log("10", x, t);
       },
-      mode
-        ? "앞의 등식을 이용하여 뒤의 등식을 만족시키는 $x$의 값을 구하시오."
-        : "앞의 등식을 이용하여 뒤의 로그의 값을 구하시오.",
+      `${given(`${log("10", decimal(v, 2), true)}=${decimal(table(v), 4)}`)}일 때, ${
+        mode
+          ? "다음 등식을 만족시키는 $x$의 값을 구하시오."
+          : "다음 로그의 값을 구하시오."
+      }`,
     ),
   solve: ([mode, v, m]) =>
     mode
@@ -832,8 +827,8 @@ const digits = defineHigh({
         return t ? `${body}^{${n}}` : `${body}^${n}`;
       },
       mode
-        ? `수를 소수로 나타낼 때, 소수점 아래 몇째 자리에서 처음으로 0이 아닌 숫자가 나타나는지 구하시오. ${GIVEN_LOGS}`
-        : `수가 몇 자리의 정수인지 구하시오. ${GIVEN_LOGS}`,
+        ? `다음 수를 소수로 나타낼 때, 소수점 아래 몇째 자리에서 처음으로 0이 아닌 숫자가 나타나는지 구하시오. ${GIVEN_LOGS}`
+        : `다음 수가 몇 자리의 정수인지 구하시오. ${GIVEN_LOGS}`,
     ),
   solve([mode, b, n]) {
     const count = Math.floor((roughLog(b) * n) / 10000) + 1;
@@ -876,20 +871,14 @@ const logRoots = defineHigh({
     const name = (x: string) => `$${log(String(c), `\\${x}`, true)}$`;
     return both(
       (t) =>
-        listed(
-          [
-            `${poly([1, -p, r], t)}=0`,
-            mode
-              ? t
-                ? "\\log_{\\alpha}{\\beta} + \\log_{\\beta}{\\alpha}"
-                : "log_α β + log_β α"
-              : t
-                ? "\\alpha\\beta"
-                : "αβ",
-          ],
-          t,
-        ),
-      `이차방정식의 두 근이 ${name("alpha")}, ${name("beta")}일 때, 뒤의 식의 값을 구하시오.`,
+        mode
+          ? t
+            ? "\\log_{\\alpha}{\\beta} + \\log_{\\beta}{\\alpha}"
+            : "log_α β + log_β α"
+          : t
+            ? "\\alpha\\beta"
+            : "αβ",
+      `이차방정식 $${poly([1, -p, r], true)}=0$의 두 근이 ${name("alpha")}, ${name("beta")}일 때, 다음 식의 값을 구하시오.`,
     );
   },
   solve: ([mode, c, p, r]) =>
