@@ -14,7 +14,10 @@ import "server-only";
 
 import type { ZodType } from "zod";
 
-import { englishExtractOpenFor } from "@/contracts/accountAccess.contract";
+import {
+  englishExtractOpenFor,
+  englishExtractUsable,
+} from "@/contracts/accountAccess.contract";
 import { englishRouteAllowed } from "@/lib/accountRouteAccess";
 import { recordAudit } from "@/lib/audit";
 import {
@@ -228,11 +231,12 @@ export function englishExtractHandler<Input, Output>(
       if (
         // 열기 전(`ENGLISH_EXTRACT_OPEN`)에는 최고관리자만 — 관문 `accountRouteAllowed` 와 같은 판정
         !englishExtractOpenFor(user) ||
-        !englishRouteAllowed(
-          user.menus ?? [],
-          request.method,
-          new URL(request.url).pathname,
-        )
+        (!englishExtractUsable({ ...user, menus: user.menus ?? [] }) &&
+          !englishRouteAllowed(
+            user.menus ?? [],
+            request.method,
+            new URL(request.url).pathname,
+          ))
       )
         return fail(ENGLISH_EXTRACT_MESSAGES.forbidden, 403);
       owner = user.id;
