@@ -45,3 +45,6 @@ export const ADD = "h1-04-02-c3";
 export const MATRIX_EQUATION = "h1-04-02-c4";
 export const ADD_RULES = "h1-04-02-c5";
 export const PRODUCT = "h1-04-03-c1";
+export const PRODUCT_SIZE = "h1-04-03-c2";
+export const MATRIX_POWER = "h1-04-03-c3";
+export const PRODUCT_TABLE = "h1-04-03-c4";
