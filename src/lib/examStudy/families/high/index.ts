@@ -19,8 +19,15 @@ import { p13 } from "./common1/p13";
 import { equationLessons } from "./common1/equations";
 import { rootLessons } from "./common1/roots";
 import { quadraticLessons } from "./common1/quadratics";
-import { createHighItemFamily, type HighItemFamily } from "./family";
-import type { HighLessonSpecs } from "./spec";
+import { x01 } from "./common1/x01";
+import { verifyDraft } from "../../evidence";
+import {
+  createHighItemFamily,
+  highFamilyId,
+  type HighItemFamily,
+} from "./family";
+import { lookAt, machine, pickMore, Taken, widen } from "./more";
+import type { HighExpansion, HighLessonSpecs, HighSpec } from "./spec";
 
 export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   p01,
@@ -40,10 +47,97 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...rootLessons,
   ...quadraticLessons,
 ];
+/** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01];
 
 let built: readonly HighItemFamily[] | undefined;
+/** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
 export function highItemFamilies(): readonly HighItemFamily[] {
   return (built ??= HIGH_LESSON_SPECS.flatMap(({ lesson, specs }) =>
     specs.map((s) => createHighItemFamily(lesson, s)),
   ));
+}
+
+/** 제품의 검산까지 지나는 조건인가. 조건 하나로 유형을 만들어 생성과 검산을 그대로 지난다. */
+/** 검산과 표기 검사를 지나면 객관식은 정답 번호를, 그 밖은 `true`를 돌려준다. */
+function passes(
+  lesson: string,
+  s: HighSpec,
+  args: readonly unknown[],
+): boolean | string {
+  try {
+    const f = createHighItemFamily(lesson, { ...s, args: [args] });
+    const d = f.generate(0, 0);
+    const ok =
+      verifyDraft(f, d).valid &&
+      !machine([d.content, d.answer].join("\n")).length &&
+      !machine(
+        [d.solution, JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\")]
+          .join("\n"),
+        true,
+      ).length;
+    return ok && (s.format === "객관식" ? d.answer : true);
+  } catch {
+    return false;
+  }
+}
+
+/** 공개한 모든 발문의 열쇠. 확장 판은 이것과 겹치지 않게 고른다. */
+export function publishedKeys(): Taken {
+  const taken = new Taken();
+  for (const { specs } of HIGH_LESSON_SPECS)
+    for (const s of specs)
+      for (const args of s.args) {
+        const look = lookAt(s, args);
+        if (!look) throw Error(`${s.key} 공개한 조건을 다시 만들 수 없습니다.`);
+        taken.add(look);
+      }
+  return taken;
+}
+
+let expanded: readonly HighItemFamily[] | undefined;
+/**
+ * 확장 판(`more.ts`). 공개한 유형마다 `<키>~2`를, 새 구조(`extra`)는 제 키로 만든다.
+ * 겹침을 막는 열쇠는 공개한 모든 차시의 발문에서 시작해 `HIGH_EXPANSIONS`의 차례대로 늘어난다. 앞 차시의
+ * 확장 판은 뒤에 더한 차시의 영향을 받지 않는다.
+ */
+export function highExpansionFamilies(): readonly HighItemFamily[] {
+  if (expanded) return expanded;
+  const taken = publishedKeys();
+  const out: HighItemFamily[] = [];
+  for (const { lesson, more, extra } of HIGH_EXPANSIONS) {
+    // 차시 안의 확장 객관식 정답 번호를 함께 세어 고르게 한다.
+    const places = new Map<string, number>();
+    const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === lesson)?.specs;
+    if (!specs) throw Error(`${lesson} 공개한 차시가 없습니다.`);
+    for (const key of Object.keys(more))
+      if (!specs.some((s) => s.key === key))
+        throw Error(`${lesson} 공개한 유형에 없는 키: ${key}`);
+    for (const s of specs) {
+      const m = more[s.key];
+      if (!m) continue;
+      const wide = widen(s, m);
+      const args = pickMore(
+        wide,
+        s.args,
+        taken,
+        (a) => passes(lesson, wide, a),
+        places,
+      );
+      out.push(
+        createHighItemFamily(
+          lesson,
+          { ...wide, args },
+          highFamilyId(lesson, s),
+        ),
+      );
+    }
+    for (const s of extra) {
+      if (s.args.length || !s.more)
+        throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
+      const args = pickMore(s, [], taken, (a) => passes(lesson, s, a), places);
+      out.push(createHighItemFamily(lesson, { ...s, args }));
+    }
+  }
+  return (expanded = out);
 }

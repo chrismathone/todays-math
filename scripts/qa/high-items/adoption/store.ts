@@ -27,6 +27,7 @@ import {
   entriesOf,
   rowDigest,
   textDigest,
+  versionOf,
   type Batch,
   type ItemManifest,
   type Stored,
@@ -118,7 +119,7 @@ async function look(tx: Tx, b: Batch, lock = true) {
     else if (
       !r.plain ||
       (r.status !== "pending" && r.status !== "approved") ||
-      rowDigest(r) !== want.rowDigest
+      rowDigest(r, versionOf(b)) !== want.rowDigest
     )
       stop(`명부와 다른 상태의 행: ${want.externalId}`);
   }

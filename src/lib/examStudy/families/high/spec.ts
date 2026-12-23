@@ -70,8 +70,10 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
    */
   figure?: { only?: string; both?: string };
   prompt: string | readonly string[];
-  /** 문항마다의 조건값 */
+  /** 문항마다의 조건값. 공개한 유형에서는 얼린다. 늘릴 조건은 확장 판(`HighExpansion`)에 적는다. */
   args: readonly A[];
+  /** 확장 판의 새 구조만. `args`를 비우고 이 칸으로 조건을 고른다(`more.ts`). */
+  more?: More<A>;
   make(...args: A): HighCase;
   check(
     slots: readonly string[],
@@ -88,6 +90,44 @@ export const spec = <A extends readonly [unknown] | readonly unknown[]>(
 export type HighLessonSpecs = {
   lesson: string;
   specs: readonly HighSpec[];
+};
+/**
+ * 한 차시의 확장 판. 공개한 차시 파일은 고치지 않고 따로 적는다.
+ * - `more`: 공개한 유형의 키마다 새 조건을 고르는 법. 같은 풀이 함수로 `<키>~2` 유형을 만든다.
+ * - `extra`: 새 구조. `args`는 비우고 제 `more`로 조건을 고른다.
+ */
+export type HighExpansion = {
+  lesson: string;
+  more: Readonly<Record<string, More<never>>>;
+  extra: readonly HighSpec[];
+};
+/** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
+export const more = <A extends readonly unknown[]>(m: More<A>) =>
+  m as unknown as More<never>;
+/**
+ * 확장 판에서 조건을 고르는 법. 난수 없이 `each`의 차례대로 세고, 갈래(`make`의 `branch`)마다 고르게 앞에서부터 뽑는다.
+ * 네 설명 칸은 사람이 읽는 기록이고, 실제로 거르는 것은 `each`와 `test`이다.
+ */
+export type More<A extends readonly unknown[] = readonly unknown[]> = {
+  /** 조건마다의 범위 */
+  domain: string;
+  /** 문제가 성립하고 뜻이 있을 조건, 그리고 조건을 넓힐 때 생기는 경계 */
+  when: string;
+  /** 풀이가 갈라지는 기준 */
+  branch: string;
+  /** 계산 부담의 상한 */
+  load: string;
+  /** 후보를 정해진 차례로 낸다. 같은 차례는 언제나 같은 문항을 낸다. */
+  each(): Iterable<A>;
+  /** `when`과 `load`를 어긴 후보는 그 까닭을 돌려준다. */
+  test?(...args: A): string | false | null | undefined;
+  /** 더할 문항 수 */
+  count: number;
+  /**
+   * 객관식만. 확장 판에서 이웃한 수로 채운 오답(`near`) 대신 쓸, 실제 잘못된 풀이에서 나오는 오답.
+   * 풀이 함수가 적은 오답 뒤에 붙는다. 공개한 판의 보기는 바뀌지 않는다.
+   */
+  wrong?(...args: A): readonly Wrong[];
 };
 export const marked = (m: Marked): MethodMark => ({
   full: m[0],

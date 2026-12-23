@@ -54,6 +54,8 @@ export type HighItemInfo = {
   concepts: readonly string[];
   standards: readonly string[];
   spec: HighSpec;
+  /** 확장 판(`<키>~2`)의 유형이면 원래 유형의 ID. 공개한 유형에는 없다. */
+  base?: string;
   /** 문항마다 풀이 갈래와, 보기 차례대로 적은 오답의 까닭 */
   notes: ReadonlyMap<
     string,
@@ -157,6 +159,8 @@ function pickWrong(id: string, right: string, item: HighCase) {
 export function createHighItemFamily(
   lessonCode: string,
   s: HighSpec,
+  /** 확장 판의 유형이면 원래 유형의 ID. 출제의 묶음 열쇠(familyKey)를 원래 유형과 같게 한다. */
+  base?: string,
 ): HighItemFamily {
   const lesson = highLesson(lessonCode);
   const id = highFamilyId(lessonCode, s);
@@ -302,6 +306,7 @@ export function createHighItemFamily(
       standards: [...new Set([...lesson.standards, ...(s.standards ?? [])])],
       spec: s,
       notes,
+      ...(base && { base }),
     } satisfies HighItemInfo,
   };
   if (written) return { ...createReasoningFamily(author), ...shared };
