@@ -20,6 +20,7 @@ import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { p07 } from "./p07";
 import { x07Extra } from "./x07extra";
+import { eulOf, josaBranches, roOf } from "./xkit";
 
 const C =(...cs: number[]) => P.coef(cs);
 /**
@@ -132,7 +133,8 @@ function rowsOf(): Row[][] {
 
 export const x07: HighExpansion = {
   lesson: "HC10107",
-  more: {
+  // 갈래 이름의 조사(«계수이 양수» → «계수가 양수»)를 늘린 판에서만 맞춘다(둘째 검토 12).
+  more: josaBranches({
     "fill-the-blank": more<[number, number, number]>({
       domain: "(x+a)(x+b)+mx에서 a, b는 ±1~6, m은 ±1~5",
       when:
@@ -279,16 +281,24 @@ export const x07: HighExpansion = {
           2,
           `두 변의 차가 $(x${sgn(-u)})(x${sgn(-v)})$임을 이용하여 $x=${w}$에서 그 값 $${d}$를 구하고, 우변의 값에 더하여 좌변의 값을 구해도 된다.`,
         );
-        // 기준 1의 부분 점수(«두 값을 대입하여 성립함을 확인»)가 만점과 같았다. 만점에 «두 값만으로는 알 수 없다»는
-        // 판단을 넣고, 부분 점수는 덜 한 상태(두 값 가운데 하나만 확인)로 둔다.
+        // 기준 1의 만점은 «두 값에서 성립하는 것만으로는 항등식이라 할 수 없다»는 판단이 중심이다(둘째 검토 7).
+        // 부분 점수는 두 값을 확인했으나 그 판단을 쓰지 않은 상태, 허용 풀이에도 판단을 넣는다.
         const first = alt.steps[1];
         if (typeof first === "string") throw Error("holds-at-two-values-only 기준 1");
-        const full = `${first[0]} 이처럼 두 값에서 성립하더라도, 항등식은 모든 $x$에서 성립해야 하므로 이것만으로는 항등식인지 알 수 없다.`;
-        return remark(remark(alt, 1, 0, full), 1, 1, "주어진 두 값 가운데 하나만 양변에 대입하여 확인하였다.");
+        const pair = `$x=${u}$, $x=${v}$`;
+        const full = `${first[0]} 항등식은 모든 $x$에서 성립해야 하므로, 이처럼 ${pair}의 두 값에서 성립한다는 것만으로는 항등식이라고 할 수 없다.`;
+        let next = remark(alt, 1, 0, full);
+        next = remark(next, 1, 1, "두 값을 양변에 대입하여 성립함을 확인하였으나, 그것만으로는 항등식이라 할 수 없다는 판단을 쓰지 않았다.");
+        return remark(
+          next,
+          1,
+          2,
+          `두 변의 차에 ${pair}를 대입하여 $0$이 됨을 보이고, 다른 값에서는 $0$이 아닐 수 있으므로 두 값만으로는 항등식이라 할 수 없다고 써도 된다.`,
+        );
       },
-      // 두 변에 같은 상수를 더한 것(c)과 묻는 값(w)만 다른 것은 같은 문항이다(검토 67/68 · 74/75). 차의 두 근과
-      // 일차항의 계수로 가른다.
-      twin: (u, v, m) => `${Math.min(u, v)},${Math.max(u, v)},${m}`,
+      // 두 변의 차 (x-u)(x-v)가 같으면 m · c와 묻는 값만 다른 같은 계산이다(둘째 검토 5 — 75/69 · 72/71 ·
+      // 70/공개-24). 차의 두 근으로 가른다.
+      twin: (u, v) => `${Math.min(u, v)},${Math.max(u, v)}`,
     }),
     "undo-a-substitution": more<[number, number, number, number]>({
       domain: "f(x+h)=ax²+bx+c에서 h는 ±1~4, a는 1~3과 -2, -3, b는 ±2~6, c는 ±1~7",
@@ -301,6 +311,8 @@ export const x07: HighExpansion = {
           "undo-a-substitution",
         ),
       count: 9,
+      // 우변이 같고 옮기는 수 h만 다른 것은 같은 계산이다(둘째 검토 4 — 96/98).
+      twin: (_h, a, b, c) => `${a}|${b}|${c}`,
       // «상수항을 잘못 정리했다»는 어떤 잘못인지 말하지 않는다. «식 전체에서 수를 빼면»은 f(x-k) 꼴(h<0)에서는
       // 실제로 k를 더한 값이라 말과 값이 어긋났다(검토 95④ 등). 그 수와 더하기 · 빼기를 h의 부호로 적는다.
       patch: (item, h, a, b, c) => aim(shiftWhy(drop(item, "상수항을 잘못 정리했다."), h), seat([h, a, b, c])),
@@ -327,7 +339,8 @@ export const x07: HighExpansion = {
       count: 9,
       // 일정한 값의 부호만 바꾼 것(분자의 상수항 부호가 함께 바뀜)과 분모의 상수항 부호를 함께 바꾼 것은 같은
       // 문항이다(검토 86/93).
-      twin: (m, c, k) => `${m}|${Math.abs(c)}|${Math.abs(k)}`,
+      // 분모의 x의 계수 m과 일정한 값 k가 같으면 분모를 평행이동한 것(c만 다름)이고 답 mk까지 같다(둘째 검토 4 — 93/87).
+      twin: (m, _c, k) => `${m}|${Math.abs(k)}`,
       // «분자의 상수항과 계수가 같다고 보았다»는 무엇이 같은지 말하지 않는다. 그 값(ck)이 나오는 생각으로 적는다.
       patch: (item, m, c, k) =>
         own(4).patch(rewrong(item, "분자의 상수항과 계수가 같다고 보았다.", "분자의 상수항을 $a$의 값으로 보았다."), m, c, k),
@@ -508,14 +521,15 @@ export const x07: HighExpansion = {
         const pairs = span(1, s).map((b) => [s - m * b, b]).filter(([a]) => a > 0);
         const set = (v: number[]) => [...new Set(v)].sort((u, w) => u - w).join(",");
         const right = set(pairs.map(([a, b]) => a * b));
-        const line = naturalCases(x07Spec("natural-number-coefficients", m, s), m, s).steps[3];
-        if (typeof line === "string") return "기준 3이 채점 줄이 아님";
-        const why = line[3];
-        const miss = /\$b=(\d+)\$인 경우를 빠뜨렸다/.exec(why);
-        const wrong = miss
-          ? set(pairs.filter(([, b]) => b !== Number(miss[1])).map(([a, b]) => a * b))
-          : set(pairs.map(([a, b]) => a + b));
-        return wrong === right && "기준 3의 오류대로 해도 정답";
+        const steps = naturalCases(x07Spec("natural-number-coefficients", m, s), m, s).steps;
+        const [two, three] = [steps[2], steps[3]];
+        if (typeof two === "string" || typeof three === "string") return "기준 2 · 3이 채점 줄이 아님";
+        if (!three[3].includes("$a+b$로 구하였다")) return "기준 3의 오류가 다름";
+        if (set(pairs.map(([a, b]) => a + b)) === right) return "기준 3의 오류대로 해도 정답";
+        const miss = /\$b=(\d+)\$인 경우를 빠뜨렸다/.exec(two[3]);
+        if (miss && set(pairs.filter(([, b]) => b !== Number(miss[1])).map(([a, b]) => a * b)) === right)
+          return "기준 2의 오류대로 해도 정답";
+        return false;
       },
     }),
     "constant-under-a-condition": more<[number, number, number]>({
@@ -527,9 +541,10 @@ export const x07: HighExpansion = {
       load: "일정한 값의 절댓값 50 이하",
       each: () => spread(grid([4, -4, 5, -5, 6, -6], nonzero(4), nonzero(3)), "constant-under-a-condition"),
       test: (m, s, a) => Math.abs(a * s * s) > 50 && "일정한 값이 큼",
-      // 공개한 판이 y의 계수가 양수 셋 · 음수 둘이라, 한 갈래 절반(11의 절반 5) 이하를 지키면 양수 둘 · 음수 셋이다.
-      count: 5,
-      twin: (m) => `${m}`,
+      // y의 계수의 부호만 바꾼 것(229/233 · 230/231)도 같은 계산이다(둘째 검토 6 · 13). |m|마다 하나만 두어 4, 5, 6의
+      // 셋이다. 공개한 판이 y의 계수가 양수 셋 · 음수 둘이라 양수 하나 · 음수 둘을 더한다.
+      count: 3,
+      twin: (m) => `${Math.abs(m)}`,
       // 공개한 판의 «2배를 빠뜨렸다», «부호를 잘못 옮겼다»는 그 잘못으로 구한 b로 c를 다시 구하면 보기의 값이
       // 나오지 않는다. 잘못된 한 단계를 끝까지 이어 계산한 값으로 오답을 다시 짓는다.
       patch: (item, m, s, a) => aim({ ...item, wrong: underWrongs(m, s, a) }, seat([m, s, a])),
@@ -613,64 +628,14 @@ export const x07: HighExpansion = {
       load: "상수의 절댓값 80 이하",
       each: () => spread(grid(nonzero(4), [2, 4, 6, -2, -4, -6], nonzero(9)), "root-that-ignores-the-parameter"),
       count: 9,
+      // p(=r)와 a(=gr)가 같으면 k²의 계수와 k의 계수가 같고 상수항만 다른 같은 계산이다(둘째 검토 2 — 301/공개-113 ·
+      // 296/공개-111 · 295/297).
+      twin: (r, g) => `${r}|${g}`,
       // 완전제곱식과 최솟값은 채점 줄 밖에 있었다(검토 329~337). 셋째 채점 줄이 나머지 한 근부터 최솟값까지를 보게 한다.
       patch: (item, r, g, s) => leastStep(item, r, g, s),
     }),
-    "values-linked-by-an-identity": more<[number, number, number]>({
-      domain: "0이 되는 값의 개수 m은 2~4, f(m)=K는 ±1~6, 끝 N은 m+2~m+4",
-      when: "f(i)=K·C(i, m)이 모두 정수이다.",
-      branch: "주어진 함숫값이 양수 / 음수",
-      load: "합의 절댓값 400 이하",
-      each: () =>
-        spread(
-          grid([2, 3, 4], nonzero(6), [2, 3, 4]).map(([m, K, g]) => [m, K, m + g] as [number, number, number]),
-          "values-linked-by-an-identity",
-        ),
-      test(m, K, N) {
-        let c = 1;
-        for (let i = 0; i <= m; i++) c = (c * (N + 1 - i)) / (i + 1);
-        return Math.abs(K * c) > 400 && "합이 크다";
-      },
-      // 합은 K의 배수일 뿐이라 서로 다른 문항은 (m, N)마다 하나다(검토 348~356). 공개한 판이 다섯을 썼으므로 남은
-      // (2, 4), (3, 7), (4, 6), (4, 8) 넷만 둔다.
-      // 갈래(K의 부호)마다 절반(9의 절반 4) 이하를 지키면 공개한 판(양수 셋 · 음수 둘)에 양수 하나 · 음수 둘을 더한다.
-      count: 3,
-      twin: (m, _K, N) => `${m}|${N}`,
-      // 공개한 네 오답 가운데 정답보다 큰 쪽(K>0일 때)이 하나뿐이라 정답이 ② · ④에만 놓였다. 끝을 하나 더 간
-      // 잘못(f(N+1)까지 더함)을 더해 다섯 가운데 넷을 고른다. «모든 값이 주어진 값과 같다고 보았다»는 0이 되는
-      // 값까지 같다고 본 것인지 알 수 없다. 그 값이 나오는 범위를 적는다(검토 349① 등).
-      patch: (item, m, K, N) => {
-        let c = 1;
-        for (let j = 0; j < m; j++) c = (c * (N + 1 - j)) / (j + 1);
-        const r = Number(String(item.answer).replace(/\$/g, ""));
-        return aim(
-          {
-            ...rewrong(item, "모든 값이 주어진 값과 같다고 보았다.", allSame(m, N)),
-            wrong: [
-              ...rewrong(item, "모든 값이 주어진 값과 같다고 보았다.", allSame(m, N)).wrong!.slice(0, 4),
-              [r + K * c, `$f(${N})$ 다음의 $f(${N + 1})$까지 더했다.`],
-            ],
-          },
-          seat([m, K, N]),
-        );
-      },
-      audit(m, K, N) {
-        const vals = span(m, N + 1).map((i) => {
-          let c = 1;
-          for (let j = 0; j < m; j++) c = (c * (i - j)) / (j + 1);
-          return K * c;
-        });
-        const next = vals.pop()!;
-        const r = vals.reduce((u, v) => u + v, 0);
-        return mismatch(rewrong(x07Spec("values-linked-by-an-identity", m, K, N), "모든 값이 주어진 값과 같다고 보았다.", allSame(m, N)), {
-          "마지막 값만 답했다.": vals[vals.length - 1],
-          [`주어진 $f(${m})$의 값을 더하지 않았다.`]: r - K,
-          "$0$이 되는 값들을 주어진 값과 같다고 보았다.": r + m * K,
-          [allSame(m, N)]: K * (N - m + 1),
-          [`$f(${N})$ 다음의 $f(${N + 1})$까지 더했다.`]: r + next,
-        });
-      },
-    }),
+    /* values-linked-by-an-identity는 늘리지 않는다(둘째 검토 1 — 314/공개-128 · 315/공개-129): f의 배수 K, 더하는 끝 N,
+     * 묻는 값을 빼면 문항은 0이 되는 값의 개수 m 하나로 갈리는데, 공개한 판이 m=2, 3, 4를 모두 썼다. */
     "square-equals-multiple-plus-quartic": more<[number, number, number, number]>({
       domain: "m은 ±1~4, a는 ±1~3, b는 ±1~4, 묻는 값 v는 ±1~3",
       when: "{f(x)-m}²이 우변과 같아지도록 우변을 만든다.",
@@ -678,8 +643,9 @@ export const x07: HighExpansion = {
       load: "f(v)의 절댓값 60 이하",
       each: () => spread(grid(nonzero(4), nonzero(3), nonzero(4), nonzero(3)), "square-equals-multiple-plus-quartic"),
       count: 9,
-      // x를 -x로 바꾼 것(a의 부호)과 묻는 값만 다른 것은 같은 문항이다(검토 390↔393 · 389/394).
-      twin: (m, a, b) => `${m}|${Math.abs(a)}|${b}`,
+      // x를 -x로 바꾼 것(a의 부호)과 묻는 값만 다른 것은 같은 문항이다(검토 390↔393 · 389/394). 완전제곱식
+      // {f(x)-m}²=(x²+ax+b)²이 같고 m만 다른 것도 같은 계산이다(둘째 검토 4 — 346/공개-138).
+      twin: (_m, a, b) => `${Math.abs(a)}|${b}`,
     }),
     "reversed-coefficients": more<[number, number, number, number]>({
       domain: "a는 ±1~3, b는 ±1~3, c는 ±1~5, 묻는 값 v는 -2, ±3",
@@ -701,13 +667,15 @@ export const x07: HighExpansion = {
       branch: "대입하는 식의 상수항이 양수 / 음수",
       load: "f(1)의 절댓값 40 이하",
       each: () => spread(grid(nonzero(5).filter((s) => s !== 1), nonzero(4), nonzero(6)), "unchanged-by-reflection"),
-      count: 9,
-      // 상수항 d만 다른 것(검토 405/407)과 대칭축을 0에 대하여 뒤집은 것(s의 부호)은 같은 문항이다.
-      twin: (s, b) => `${Math.abs(s)}|${b}`,
+      // 대입하는 식 s-x가 같으면 f(x)=b(x²-sx)+d의 b · d만 다른 같은 계산이다(둘째 검토 3 — 369/370 · 368 · 371 ·
+      // 373/공개-149 · 366/공개-146 · 365/367 · 372/공개-148). s마다 하나만 두고, 공개한 판이 s=2, 3, 4, -1, -2를
+      // 썼으므로 5, -3, -4, -5가 남는다. 갈래(s의 부호)마다 절반(8의 절반 4) 이하를 지키면 셋이다.
+      count: 3,
+      twin: (s) => `${s}`,
       // 기준 3의 «c를 b로 나타낸 식을 쓰지 않았다»는 무엇이 틀리는지 말하지 않는다(검토 405~413).
-      patch: (item) => remark(item, 2, 3, "$c$와 $b$의 관계를 잘못 대입하여 $b$를 틀리게 구했다."),
+      patch: (item, s, b, d) => remark(item, 2, 3, reflectSlip(s, b, d)),
     }),
-  },
+  }),
   extra: x07Extra,
 };
 
@@ -748,9 +716,34 @@ const shiftSay = (h: number) =>
   h > 0 ? `식 전체에서 $${h}$${eul(h)} 빼면 된다고 보았다.` : `식 전체에 $${-h}$${eul(-h)} 더하면 된다고 보았다.`;
 const shiftWhy = (item: HighCase, h: number) => rewrong(item, "식 전체에서 수를 빼면 된다고 보았다.", shiftSay(h));
 
-/** values-linked-by-an-identity: «모든 값이 주어진 값과 같다고 보았다»의 범위를 드러낸 말 */
-const allSame = (m: number, N: number) =>
-  `$0$이 되는 값들은 바르게 구했으나 $f(${m})$부터 $f(${N})$까지 모두 주어진 값과 같다고 보았다.`;
+/**
+ * unchanged-by-reflection 기준 3의 흔한 오류: c=-sb를 부호를 바꾸어 c=sb로 대입한 식. s=-1이면 c=b라 부호를 바꾸면
+ * 1+s=0이 되어 b가 나오지 않으므로, f(1)의 식에서 d를 빼지 않은 잘못으로 적는다(둘째 검토 10 — 372).
+ */
+function reflectSlip(s: number, b: number, d: number): string {
+  const f1 = b * (1 - s) + d;
+  const cb = (k: number) => (k === 1 ? "b" : k === -1 ? "-b" : `${k}b`);
+  if (s === -1) return `$f(1)=${f1}$에서 $d$를 빼지 않고 $b+c=${f1}$${roOf(f1)} 놓아 $2b=${f1}$${eulOf(f1)} 풀었다.`;
+  return `$c=${cb(-s)}$ 대신 부호를 바꾼 $c=${cb(s)}$를 대입하여 $${cb(1 + s)}=${f1 - d}$${roOf(f1 - d)} $b$를 구하였다.`;
+}
+
+/**
+ * which-identities: 옳은 줄을 옳지 않다고 본 까닭. 그 줄의 수로 적은 한 번의 계산 실수이다(다른 줄에 같은 방식을
+ * 쓰라는 뜻이 아니어서 다른 보기의 판단과 부딪치지 않는다 — 둘째 검토 11).
+ */
+function slipWhy([l]: Row): string {
+  const ns = [...l.matchAll(/([+-]?)(\d+)/g)].map((m) => (m[1] === "-" ? -1 : 1) * Number(m[2]));
+  if (/^\(x[+-]\d\)\^2$/.test(l)) {
+    const a = ns[0];
+    const half = P.coef([a, 0]).tex;
+    return `$${l}$의 가운데 항을 $${P.coef([2 * a, 0]).tex}$ 대신 $${half}$로 계산하여`;
+  }
+  if (/^\(x\+(\d)\)\(x-\1\)$/.test(l))
+    return `$${l}$의 상수항을 $${ns[0] * ns[1]}$ 대신 $${ns[0] * ns[0]}$${roOf(ns[0] * ns[0])} 계산하여`;
+  if (/^\d\(x/.test(l)) return `$${l}$에서 괄호 앞의 $${ns[0]}$${eulOf(ns[0])} $${ns[1]}$에 곱하지 않아`;
+  if (/^x\(x/.test(l)) return `$${l}$의 일차항의 계수를 $${ns[0] + ns[1]}$ 대신 $${ns[0] * ns[1]}$${roOf(ns[0] * ns[1])} 계산하여`;
+  return `$${l}$의 상수항을 $${ns[0] * ns[1]}$ 대신 $${ns[0] + ns[1]}$${roOf(ns[0] + ns[1])} 계산하여`;
+}
 
 /** which-identities: 옳지 않은 줄을 옳다고 볼 때 그 줄에서 저지른 잘못 */
 function badWhy([l]: Row): string {
@@ -783,10 +776,13 @@ function boxWithWhy(item: HighCase, rows: readonly Row[]): HighCase {
     const s = label.split(", ").map((t) => names.indexOf(t));
     const yes = [0, 1, 2].filter((i) => s.includes(i) && !ok[i]);
     const no = [0, 1, 2].filter((i) => !s.includes(i) && ok[i]);
-    const part = [
-      ...yes.map((i) => `${names[i]}은 ${badWhy(rows[i])} 옳다고 보았`),
-      no.length ? `${no.map((i) => names[i]).join(", ")}이 옳은데 옳지 않다고 보았` : "",
-    ].filter(Boolean);
+    const part = [0, 1, 2]
+      .filter((i) => yes.includes(i) || no.includes(i))
+      .map((i) =>
+        yes.includes(i)
+          ? `${names[i]}은 ${badWhy(rows[i])} 옳다고 보았`
+          : `${names[i]}은 옳은데 ${slipWhy(rows[i])} 옳지 않다고 보았`,
+      );
     return `${part.join("고, ")}다.`;
   };
   const truth = names.filter((_, i) => ok[i]).join(", ");
@@ -806,9 +802,10 @@ function naturalCases(item: HighCase, m: number, s: number): HighCase {
   const pairs = span(1, s).map((b) => [s - m * b, b]).filter(([a]) => a > 0);
   const products = pairs.map(([a, b]) => a * b);
   const once = pairs.find(([a, b]) => products.filter((v) => v === a * b).length === 1);
-  const error = once ? `$b=${once[1]}$인 경우를 빠뜨렸다.` : "$c$를 $ab$ 대신 $a+b$로 구하였다.";
   let next = remark(remark(item, 2, 1, "일부 경우만 구하였다."), 3, 1, "일부 순서쌍의 곱만 구하였다.");
-  next = remark(next, 3, 3, error);
+  // 경우를 빠뜨린 잘못은 경우를 세는 기준 2의 것이다(둘째 검토 8). 기준 3은 c를 구하는 식의 잘못이다.
+  if (once) next = remark(next, 2, 3, `$b=${once[1]}$인 경우를 빠뜨렸다.`);
+  next = remark(next, 3, 3, "$c$를 $ab$ 대신 $a+b$로 구하였다.");
   if (new Set(products).size === 1) {
     const all = pairs.length === 2 ? "두" : `${pairs.length}`;
     next = remark(next, 3, 0, `${all} 경우 모두 $c=ab=${products[0]}$이다.`);
@@ -841,7 +838,8 @@ function leastStep(item: HighCase, r: number, g: number, s: number): HighCase {
       p0,
       p1,
       next,
-      `따라서 나머지 한 근의 최솟값은 $${least}$이다.`,
+      // 묻는 것(p, a, b의 값과 최솟값)을 한 문장에 모두 적는다(둘째 검토 9).
+      `따라서 ${String(item.answer).split(", 최솟값")[0]}이고, 나머지 한 근의 최솟값은 $${least}$이다.`,
     ],
   };
 }

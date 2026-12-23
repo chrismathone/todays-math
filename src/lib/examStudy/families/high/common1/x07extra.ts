@@ -855,7 +855,8 @@ export const x07Extra: readonly HighSpec[] = [
       count: 10,
       // x를 -x로 바꾸면 (b, t)가 (-b, -t)가 된다.
       // f를 -f로 바꾸면 (a, b, c)의 부호가 함께 바뀐다.
-      twin: (r, e, a, b, c) => `${r}|${e}|${Math.abs(a)}|${Math.abs(b)}|${Math.sign(a) * c}`,
+      // 상수항 c만 다른 것은 c를 x=0에서 따로 구할 뿐 같은 계산이다(둘째 검토 6 — 220/224).
+      twin: (r, e, a, b) => `${r}|${e}|${Math.abs(a)}|${Math.abs(b)}`,
       audit(r, e, a, b, c, t) {
         const re = r ** e;
         const f = X.pow(2).times(a).plus(X.times(b)).plus(c);
@@ -1011,64 +1012,76 @@ export const x07Extra: readonly HighSpec[] = [
 
   /* ── 심화중 · 단답형 ──
    * 새로운 것: 두 칸 떨어진 함숫값의 차라 이웃한 값을 차례로 더해 갈 수 없고(묻는 자리는 홀수), 차가 이차식이므로
-   * f(x)가 삼차식임을 먼저 정해야 한다(조건 해석 둘). 공개한 심화중 단답형은 두 문자의 합에 대한 규칙과 두 이차식이다. */
-  spec<[number, number, number, number, number]>({
+   * f(x)가 삼차식임을 먼저 정해야 한다(조건 해석 둘). 공개한 심화중 단답형은 두 문자의 합에 대한 규칙과 두 이차식이다.
+   * 둘째 검토 13: 처음 판(f(0)만 줌)은 심화중보다 쉬웠다. 차의 일차항의 계수를 상수 p로 두고 f(0)=f(2)를 주어, 이 조건이
+   * 주어진 등식에 x=1을 대입한 것임을 읽어 p를 먼저 정하게 한다(조건 해석 셋: 차수 · x=1의 대입 · 홀수 자리). */
+  spec<[number, number, number, number]>({
     key: "difference-over-two-steps",
     format: "단답형",
     difficulty: "심화중",
     title: "두 칸 떨어진 함숫값의 차",
     ability: "problem_solving",
-    plan: "차의 차수로 f(x)가 삼차식임을 정하고, 삼차식으로 놓아 f(x+1)-f(x-1)의 계수를 비교한다.",
-    why: "f(0)에서 두 칸씩만 옮겨 갈 수 있어 홀수에서의 값은 더해 가는 것으로 구할 수 없다.",
+    plan: "f(0)=f(2)가 등식에 x=1을 대입한 식임을 읽어 p를 정하고, 차의 차수로 f(x)가 삼차식임을 정한 뒤 계수를 비교한다.",
+    why: "f(0)=f(2)를 x=1의 대입으로 읽어야 p가 정해지고, f(0)에서 두 칸씩만 옮겨 갈 수 있어 홀수에서의 값은 더해 가는 것으로 구할 수 없다.",
     concepts: [1, 3],
     pre: [EXPAND, "m3-02-01-c3"],
     prompt:
-      "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(x+1)-f(x-1)=@$를 만족시키고 $f(0)=@$일 때, $f(@)$의 값을 구하시오.",
+      "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(x+1)-f(x-1)=@$를 만족시키고 $f(0)=f(2)=@$일 때, $f(@)$의 값을 구하시오. (단, $p$는 상수이다.)",
     args: [],
     more: {
-      domain: "f(x)=ax³+bx²+cx+d에서 a는 ±1, ±2, b는 절댓값 1~3, c는 절댓값 1~4, d는 절댓값 1~5, 묻는 자리는 ±1, 3",
-      when: "묻는 자리가 짝수이면 f(0)에서 더해 가면 되므로 홀수만 쓴다.",
-      branch: "이차항의 계수가 양수 / 음수",
+      domain:
+        "f(x)=ax³+bx²+cx+d에서 a는 ±1, ±2, b는 절댓값 1~3, c=-4a-2b(f(0)=f(2)가 되도록), d는 절댓값 1~5, 묻는 자리는 ±1, 3",
+      when: "묻는 자리가 짝수이면 f(0)에서 더해 가면 되므로 홀수만 쓴다. c가 0이면 뺀다. 답이 f(0)과 같으면 뺀다.",
+      branch: "f(x)의 이차항의 계수가 양수 / 음수(발문의 우변이 아니라 구하는 삼차식의 x²의 계수)",
       load: "답의 절댓값 200 이하",
       each: () =>
-        spread(
-          grid([1, -1, 2, -2], nonzero(3), nonzero(4), nonzero(5), [1, -1, 3]),
-          "difference-over-two-steps",
-        ) as [number, number, number, number, number][],
-      test(a, b, c, d, k) {
+        spread(grid([1, -1, 2, -2], nonzero(3), nonzero(5), [1, -1, 3]), "difference-over-two-steps") as [
+          number,
+          number,
+          number,
+          number,
+        ][],
+      test(a, b, d, k) {
+        const c = -4 * a - 2 * b;
+        if (!c) return "c가 0";
         const v = a * k ** 3 + b * k * k + c * k + d;
         if (!v || Math.abs(v) > 200) return "답의 크기";
+        if (v === d) return "답이 f(0)과 같음";
         return false;
       },
       count: 10,
-      // f를 -f(-x)로 바꾸면 (b, d)의 부호가 함께 바뀐다. 묻는 자리는 열쇠에 넣지 않는다.
-      // f를 -f로, f(x)를 f(-x)로 바꾼 넷을 같은 문항으로 본다.
-      twin: (a, b, c, d) =>
-        least(`${a}|${b}|${c}|${d}`, `${-a}|${b}|${-c}|${d}`, `${-a}|${-b}|${-c}|${-d}`, `${a}|${-b}|${c}|${-d}`),
+      // f를 -f로 바꾸면 우변 · f(0) · 답의 부호만 바뀐다. 묻는 자리와 f(0)은 열쇠에 넣지 않는다(f(0)만 다른 것은 같은
+      // 계산 — 둘째 검토 4 · 253/256). f(0)=f(2)는 x를 -x로 바꾸면 성립하지 않아 그 짝은 없다.
+      twin: (a, b) => least(`${a}|${b}`, `${-a}|${-b}`),
     },
-    make(a, b, c, d, k) {
+    make(a, b, d, k) {
+      const c = -4 * a - 2 * b;
       const f = P.coef([a, b, c, d]);
-      const r = f.put("x", X.plus(1)).minus(f.put("x", X.minus(1)));
       const v = f.put("x", k).n;
+      const [A, p, B] = [6 * a, 4 * b, 2 * a + 2 * c];
+      const shown = `${P.coef([A, 0, 0]).tex}+px${B ? sgn(B) : ""}`;
       return {
-        branch: b > 0 ? "이차항의 계수가 양수" : "이차항의 계수가 음수",
-        slots: [r.tex, d, k],
+        branch: b > 0 ? "f(x)의 이차항의 계수가 양수" : "f(x)의 이차항의 계수가 음수",
+        slots: [shown, d, k],
         answer: `$${v}$`,
         steps: [
-          `$f(x)$의 차수를 $n$, 최고차항을 $px^n$이라 하면 $f(x+1)-f(x-1)$에서 $x^n$의 항은 지워지고 $x^{n-1}$의 계수는 $2np\\neq 0$이어서 남으므로 $n-1=2$, 곧 $n=3$이다.`,
+          `주어진 등식에 $x=1$을 대입하면 $f(2)-f(0)=${A}+p${B ? sgn(B) : ""}$이고, $f(0)=f(2)$이므로 $${A}+p${B ? sgn(B) : ""}=0$, 곧 $p=${p}$이다.`,
+          `$f(x)$의 차수를 $n$, 최고차항을 $qx^n$이라 하면 $f(x+1)-f(x-1)$에서 $x^n$의 항은 지워지고 $x^{n-1}$의 계수는 $2nq\\neq 0$이어서 남으므로 $n-1=2$, 곧 $n=3$이다.`,
           `$f(0)=${d}$이므로 $f(x)=ax^3+bx^2+cx${sgn(d)}$로 놓으면 $f(x+1)-f(x-1)=6ax^2+4bx+2a+2c$이다.`,
-          `계수를 비교하면 $6a=${6 * a}$, $4b=${4 * b}$, $2a+2c=${2 * a + 2 * c}$이므로 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
+          `계수를 비교하면 $6a=${A}$, $4b=${p}$, $2a+2c=${B}$이므로 $a=${a}$, $b=${b}$, $c=${c}$이다.`,
           `따라서 $f(x)=${f.tex}$이고 $f(${k})=${v}$이다.`,
         ],
       };
     },
     check([r, d, k]) {
-      need(degree(E(r)) === 2, "차가 이차식이 아님");
+      need(degree(E(String(r)), "x") === 2, "차가 이차식이 아님");
+      // 검산 쪽 도구로 p까지 미지수로 두고, f(2)=f(0)을 함께 풀어 정한다.
       const f = E(`ax^3+bx^2+cx+${wrap(Number(d))}`);
       const diff = minus(put(f, "x", E("x+1")), put(f, "x", E("x-1")));
-      const [a, b, c] = ints(identity(minus(diff, E(r))), ["a", "b", "c"]);
+      const rows = identity(minus(diff, E(String(r))), "x").filter((t) => !isNil(t));
+      const [a, b, c, p] = ints([...rows, minus(put(f, "x", 2), n(Number(d)))], ["a", "b", "c", "p"]);
       const value = at(put(put(put(f, "a", a), "b", b), "c", c), "x", Number(k));
-      return res(value, [eq("a", a), eq("b", b), eq("c", c)]);
+      return res(value, [eq("p", p)], [eq("a", a), eq("b", b), eq("c", c)]);
     },
   }),
 
@@ -1282,20 +1295,24 @@ export const x07Extra: readonly HighSpec[] = [
       "다항식 $f(x)$가 모든 실수 $x$에 대하여 $f(f(x))=@$를 만족시킬 때, $f(@)$의 값은?",
     args: [],
     more: {
-      domain: "f(x)=ax²+bx+c에서 a는 ±1, ±2, b, c는 절댓값 1~4, 묻는 자리는 ±1, ±2",
+      // 오답이 정수가 되려면 a=±1에 b가 짝수여야 한다(a=±2이면 b가 홀수이면서 4의 배수여야 해서 없다). 상수항 c만
+      // 다른 짝을 막으면 서로 다른 문항이 b마다 하나라 b를 ±6까지 넓혀도 넷이다(b=±6은 오답 넷이 서로 다르지 않다 —
+      // 둘째 검토 4).
+      domain: "f(x)=ax²+bx+c에서 a는 ±1, ±2, b는 절댓값 1~6, c는 절댓값 1~4, 묻는 자리는 ±1, ±2",
       when: "오답의 값이 정수가 아니거나 서로 같으면 뺀다.",
       branch: "f(x)의 최고차항의 계수가 양수 / 음수",
       load: "우변의 계수의 절댓값 120 이하",
       each: () =>
-        spread(grid([1, -1, 2, -2], nonzero(4), nonzero(4), [1, -1, 2, -2]), "composed-quadratic") as Compose[],
+        spread(grid([1, -1, 2, -2], nonzero(6), nonzero(4), [1, -1, 2, -2]), "composed-quadratic") as Compose[],
       test(a, b, c, k) {
         if (composeCs(a, b, c).some((v) => Math.abs(v) > 120)) return "계수가 큼";
         if (!fourDistinct(fAt(a, b, c, k), composeWrong([a, b, c, k]))) return "오답이 넷이 아님";
         return false;
       },
-      count: 10,
-      // f를 -f(-x)로 바꾸면 (a, b, c)가 (-a, b, -c)가 된다. 묻는 자리는 열쇠에 넣지 않는다.
-      twin: (a, b, c) => (a > 0 ? `${a}|${b}|${c}` : `${-a}|${b}|${-c}`),
+      count: 4,
+      // f를 -f(-x)로 바꾸면 (a, b, c)가 (-a, b, -c)가 된다. 묻는 자리는 열쇠에 넣지 않는다. f(x)의 상수항 c만 다른
+      // 것은 a, b를 같은 차례로 구하는 같은 계산이다(둘째 검토 4 — 313 · 305 · 311).
+      twin: (a, b) => `${Math.abs(a)}|${b}`,
       audit(a, b, c) {
         // 상수항 조건 ac²+bc+c=상수의 두 근이 c와 «골라낸 다른 근»인가.
         const l0 = composeCs(a, b, c)[4];
@@ -1360,7 +1377,8 @@ export const x07Extra: readonly HighSpec[] = [
       when: "묻는 자리가 0이나 1이면 대입 하나로 끝나고, ±1이면 오답 하나가 정해지지 않는다. 오답이 정수가 아니면 뺀다.",
       branch: "f(x)의 최고차항의 계수가 양수 / 음수",
       load: "우변의 계수의 절댓값 20 이하",
-      each: () => spread(grid([1, -1, 2, -2], nonzero(3), nonzero(3), [2]), "x-and-one-minus-x") as Mirror[],
+      // 상수항 γ만 다른 짝을 막아 β를 ±4까지 넓힌다(둘째 검토 6).
+      each: () => spread(grid([1, -1, 2, -2], nonzero(4), nonzero(3), [2]), "x-and-one-minus-x") as Mirror[],
       test(al, be, ga, k) {
         const f = X.pow(2).times(al).plus(X.times(be)).plus(ga);
         if (!fourDistinct(f.put("x", k).n, mirrorWrong([al, be, ga, k]))) return "오답이 넷이 아님";
@@ -1370,9 +1388,10 @@ export const x07Extra: readonly HighSpec[] = [
         if (be + 2 * ga === 0) return "a에 더하는 수가 0";
         return false;
       },
-      count: 10,
-      // f를 -f로 바꾸면 우변과 답의 부호만 바뀐다.
-      twin: (al, be, ga) => least(`${al}|${be}|${ga}`, `${-al}|${-be}|${-ga}`),
+      // 갈래(α의 부호)마다 절반 이하를 지키면 여덟이다.
+      count: 8,
+      // f를 -f로 바꾸면 우변과 답의 부호만 바뀐다. f(x)의 상수항 γ만 다른 것은 같은 계산이다(둘째 검토 6 — 322/326).
+      twin: (al, be) => least(`${al}|${be}`, `${-al}|${-be}`),
       audit(al, be, ga, k) {
         // 정답이 두 식을 소거한 식 (1-k+k²)f(k)=R(k)-kR(1-k)를 만족시키는가.
         const r = mirrorRhs(al, be, ga);
