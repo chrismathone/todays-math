@@ -70,6 +70,19 @@ describe("고등 연산 유형", () => {
     }
   });
 
+  // 대문자만 있는 $A$ 와 붙여 쓴 AB 는 지면이 점 · 선분 이름으로 보고 바로 세운다.
+  it("행렬 이름은 도형 이름으로 읽히지 않게 적는다", () => {
+    for (const definition of HIGH_DEFINITIONS.filter(
+      (d) => d.curriculum!.unit === "행렬",
+    ))
+      for (const index of sample(definition.domainSize, 200)) {
+        const { prompt } = definition.problemAt(index);
+        expect(prompt.instruction).not.toMatch(/\$[A-Z]+\$/);
+        if (prompt.layout === "math")
+          expect(prompt.latex).not.toMatch(/[A-Z]{2}/);
+      }
+  });
+
   it("고르는 목록은 유형이 있는 학년 · 과목과 같다", () => {
     expect(new Set(ARITHMETIC_OPEN_GRADES)).toEqual(
       new Set(listArithmeticV2Types().map((t) => t.grade)),
@@ -86,7 +99,18 @@ describe("고등 연산 유형", () => {
           .filter((t) => t.grade === "공통수학1")
           .map((t) => t.curriculum.unit),
       ),
-    ]).toEqual(["다항식의 연산", "항등식과 나머지정리", "인수분해", "복소수"]);
+    ]).toEqual([
+      "다항식의 연산",
+      "항등식과 나머지정리",
+      "인수분해",
+      "복소수",
+      "이차방정식",
+      "이차방정식과 이차함수",
+      "여러 가지 방정식",
+      "여러 가지 부등식",
+      "순열과 조합",
+      "행렬",
+    ]);
   });
 
   it.each(HIGH_DEFINITIONS.map((d) => [d.id, d] as const))(
@@ -145,35 +169,44 @@ describe("고등 연산 유형", () => {
     },
   );
 
-  it("저장본을 다시 열어도 같고, 지면 글이 모두 조판된다", () => {
-    const sheet = buildArithmeticV2Sheet({
-      engineVersion: ARITHMETIC_V2_ENGINE_VERSION,
-      catalogVersion: ARITHMETIC_V2_CATALOG_VERSION,
-      seed: "high-arithmetic",
-      rounds: [
-        {
-          allocations: HIGH_DEFINITIONS.map((d) => ({
-            typeId: d.id,
-            count: 5,
-          })),
-        },
-      ],
-    });
-    expect(reopenArithmeticV2Sheet(JSON.parse(JSON.stringify(sheet)))).toEqual(
-      sheet,
-    );
-    const problems = arithmeticToStudioProblems(sheet);
-    expect(problems).toHaveLength(HIGH_DEFINITIONS.length * 5);
-    for (const problem of problems) {
-      expect(problem.grade).toBe("공통수학1");
-      for (const part of tokenizeMath(`${problem.content}\n${problem.answer}`))
-        if (part.type !== "text")
-          expect(() =>
-            katex.renderToString(part.value, {
-              throwOnError: true,
-              strict: "ignore",
-            }),
-          ).not.toThrow();
-    }
-  });
+  // 한 회차는 200문항까지다.
+  it.each([...new Set(HIGH_DEFINITIONS.map((d) => d.curriculum!.unit))])(
+    "%s — 저장본을 다시 열어도 같고, 지면 글이 모두 조판된다",
+    (unit) => {
+      const definitions = HIGH_DEFINITIONS.filter(
+        (d) => d.curriculum!.unit === unit,
+      );
+      const sheet = buildArithmeticV2Sheet({
+        engineVersion: ARITHMETIC_V2_ENGINE_VERSION,
+        catalogVersion: ARITHMETIC_V2_CATALOG_VERSION,
+        seed: "high-arithmetic",
+        rounds: [
+          {
+            allocations: definitions.map((d) => ({
+              typeId: d.id,
+              count: 5,
+            })),
+          },
+        ],
+      });
+      expect(
+        reopenArithmeticV2Sheet(JSON.parse(JSON.stringify(sheet))),
+      ).toEqual(sheet);
+      const problems = arithmeticToStudioProblems(sheet);
+      expect(problems).toHaveLength(definitions.length * 5);
+      for (const problem of problems) {
+        expect(problem.grade).toBe("공통수학1");
+        for (const part of tokenizeMath(
+          `${problem.content}\n${problem.answer}`,
+        ))
+          if (part.type !== "text")
+            expect(() =>
+              katex.renderToString(part.value, {
+                throwOnError: true,
+                strict: "ignore",
+              }),
+            ).not.toThrow();
+      }
+    },
+  );
 });

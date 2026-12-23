@@ -136,6 +136,8 @@ describe("arithmetic shared output adapter", () => {
         "surd",
         "complex",
         "expression",
+        "interval",
+        "matrix",
       ]),
     );
   }, 60000);

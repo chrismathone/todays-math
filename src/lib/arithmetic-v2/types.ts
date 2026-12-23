@@ -54,7 +54,8 @@ export type ArithmeticStrand =
   | "방정식·부등식"
   | "함수"
   | "자료·확률"
-  | "복소수";
+  | "복소수"
+  | "행렬";
 export type ArithmeticCurriculum = {
   /** 고등 과목은 학교마다 여는 학기가 달라 `null` 이다. */
   semester: 1 | 2 | null;

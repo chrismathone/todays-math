@@ -148,7 +148,18 @@ const UNIT_ORDER: Readonly<
 const HIGH_UNIT_ORDER: Readonly<
   Partial<Record<ArithmeticGrade, readonly string[]>>
 > = {
-  공통수학1: ["다항식의 연산", "항등식과 나머지정리", "인수분해", "복소수"],
+  공통수학1: [
+    "다항식의 연산",
+    "항등식과 나머지정리",
+    "인수분해",
+    "복소수",
+    "이차방정식",
+    "이차방정식과 이차함수",
+    "여러 가지 방정식",
+    "여러 가지 부등식",
+    "순열과 조합",
+    "행렬",
+  ],
 };
 
 type Placed = Pick<ArithmeticV2CatalogEntry, "grade" | "curriculum">;
