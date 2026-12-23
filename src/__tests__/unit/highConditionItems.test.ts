@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** 이차부등식의 해의 조건 · 제한된 범위 · 실근의 부호 · 실근의 위치(HC10228~)의 유형 구조, 지면의 흠, 메타데이터를 지킨다.
  * 문항 전수 검산은 `highItems.test.ts`가 맡는다. */
+import { inspect } from "node:util";
 import { describe, expect, it } from "vitest";
 import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
 import {
@@ -456,9 +457,10 @@ describe("이차부등식의 조건의 유형", () => {
       rangeKeyOf("$x\\le -1$인 모든 실수 $x$에 대하여 이차부등식 $x^2+2kx+3\\ge 0$"),
     );
     const keys = rangeKeys();
-    // 열쇠가 재는 유형의 수. 그래프의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 곱 · 두 식의 유형은 재지 않는다
+    // 열쇠가 재는 유형의 수. 그래프의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 곱 · 두 식의 유형과
+    // 범위의 끝이 k 로 움직이는 유형(2026-12-24 에 상수항이 k 의 이차식인 유형을 0≤x≤k 로 바꾸어 12)은 재지 않는다
     // (그 유형들은 유형 안에서 인자가 바뀌는 자리가 달라 손으로 견주었다). 줄면 열쇠가 문항을 놓치기 시작한 것이다.
-    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(13);
+    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(12);
     const owner = new Map<string, string>();
     const clash: string[] = [];
     for (const { f, v, key } of keys) {
@@ -480,6 +482,72 @@ describe("이차부등식의 조건의 유형", () => {
       else if (seen.split("#")[0] !== f.high.spec.key) clash.push(`${seen} = ${who}`);
     }
     expect(clash).toEqual([]);
+  });
+  it("HC10229: x의 범위를 지워도 답이 그대로인 문항은 한 유형에 둘을 넘지 않는다", () => {
+    // 총괄 결정(2026-12-24): 범위 문항인데 범위를 지워도 같은 답이면 범위가 놀고 있다. 유형마다 둘까지만 둔다.
+    // 범위 끝의 자리를 ±40 으로 넓혀 검산을 다시 돌린다. 닫힌 범위는 [아래 끝, 위 끝] 짝, 반직선은 [끝] 하나(방향은 발문에서 읽는다).
+    // 끝이 k 로 움직이는 유형 · 정수 x 만 보는 유형 · 일차식의 근이 범위 안이어야 하는 유형은 범위를 지우면 물음이 없어져 재지 않는다.
+    const W = 40;
+    const ENDS: Record<string, readonly (readonly number[])[]> = {
+      "closed-range-bound-by-constant": [[0, 1]],
+      "linear-coefficient-endpoints-integer-count": [[0, 1]],
+      "has-solution-closed-range-integer-minimum": [[1, 2]],
+      "downward-closed-range-written": [[0, 1]],
+      "parabola-below-line-on-range-written": [[0, 1]],
+      "open-range-endpoint-extreme": [[0, 1]],
+      "parabola-below-parabola-on-range": [[0, 1]],
+      "both-signs-on-range-integer-count": [[1, 2]],
+      "parabola-below-line-slope-written": [[0, 1]],
+      "has-solution-endpoints-or-written": [[1, 2]],
+      "letter-leading-fixed-axis-range-ends": [[0, 1]],
+      "graph-between-two-lines-written": [[0, 1]],
+      "two-variables-max-below-min-extreme": [[2, 3], [4, 5]],
+      "letter-leading-has-solution-closed-range-written": [[1, 2]],
+      "line-through-origin-between-parabolas-written": [[0, 1]],
+      "substitution-quadratic-in-quadratic-written": [[0, 1]],
+      "absolute-split-range-minimum": [[0, 1]],
+      "half-line-constant-minimum": [[0]],
+      "half-line-no-solution-maximum": [[1]],
+      "half-line-moving-axis-written": [[0]],
+      "letter-leading-half-line-moving-axis-minimum": [[0]],
+    };
+    const txt = (a: unknown) => (typeof a === "object" ? inspect(a, { depth: 20 }) : JSON.stringify(a));
+    const lesson = conditionLessons.find((l) => l.lesson === "HC10229")!;
+    const measured: string[] = [];
+    const over: string[] = [];
+    for (const s of lesson.specs) {
+      const ends = ENDS[s.key];
+      if (!ends) continue;
+      measured.push(s.key);
+      const same: number[] = [];
+      s.args.forEach((a, i) => {
+        const c = s.make(...(a as never[]));
+        const p = typeof s.prompt === "string" ? s.prompt : s.prompt[c.form ?? 0];
+        const wide = [...c.slots];
+        for (const e of ends) {
+          if (e.length === 2) [wide[e[0]], wide[e[1]]] = [-W, W];
+          else {
+            let j = 0;
+            const filled = p.replace(/@/g, () => (j++ === e[0] ? "@@" : "#"));
+            wide[e[0]] = /x\\ge @@|x>@@/.test(filled) ? -W : W;
+          }
+        }
+        const run = (slots: readonly unknown[]) =>
+          txt(s.check(slots.map(String), c.form ?? 0, [], undefined as never).answer);
+        const r0 = run(c.slots);
+        let r1 = "throw";
+        try {
+          r1 = run(wide);
+        } catch {
+          /* 넓힌 범위에서 검산이 서지 않으면 답이 바뀐 것으로 본다. */
+        }
+        if (r0 === r1) same.push(i + 1);
+      });
+      if (same.length > 2) over.push(`${s.key}: #${same.join(" #")}`);
+    }
+    // 재는 유형이 빠지면 이 시험이 헛돈다
+    expect(measured.length).toBe(Object.keys(ENDS).length);
+    expect(over).toEqual([]);
   });
   it("다른 유형과 같은 이차식을 발문에 쓰지 않는다", () => {
     const owner = new Map<string, string>();

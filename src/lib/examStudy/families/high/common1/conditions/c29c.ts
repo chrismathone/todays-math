@@ -5,7 +5,7 @@
  * 찾기, 정수 x 에서만 성립할 조건, 축이 움직이는 끝없는 범위, 두 직선 사이에 놓인 그래프를 다룬다. 문항마다 판단이 둘 이상이다.
  */
 import { E, eq, need, put, rat, res, val } from "../../check";
-import { spec, type HighSpec } from "../../spec";
+import { spec, type HighSpec, type Wrong } from "../../spec";
 import {
   atK,
   chosenOf,
@@ -26,8 +26,8 @@ import {
 } from "./check";
 import { SOLVE_QUAD } from "./c28a";
 import { axisOf, endFacts, valAt } from "./c29a";
-import { ALL_REAL, H_AXIS, H_MINMAX, at, intAboveN, intBelowN, kc, quadK, quadN, vtxK, vtxN } from "./c29kit";
-import { ft, judged, linK, listT, pick, polyT, rangeT, sgn, sqT, type Claim } from "./kit";
+import { ALL_REAL, H_AXIS, H_MINMAX, at, kc, quadK, quadN, vtxK, vtxN } from "./c29kit";
+import { after, ft, judged, linK, pick, polyT, rangeT, sgn, sqT, type Claim } from "./kit";
 
 /** 범위 조각의 끝을 사실로 */
 const endsAsFacts = (ps: readonly Piece[]) => endsOf(ps).map(rat);
@@ -89,7 +89,10 @@ export const c29c: readonly HighSpec[] = [
         : K === aT
           ? ["", false, "", "최솟값이 $0$일 때도 $f(x)<0$인 $x$가 있다고 보았다."]
           : ["", false, "", "최댓값이 $0$일 때도 $f(x)>0$인 $x$가 있다고 보았다."];
-      const { answer, wrong } = judged([claimA, claimB, claimC], place);
+      const made = judged([claimA, claimB, claimC], place);
+      const { answer } = made;
+      // ㄷ을 바르게 판단한 고른 것에는 그것을 밝혀, 틀린 까닭이 ㄱ · ㄴ에만 있음을 보인다.
+      const wrong = made.wrong.map(([t, why]): Wrong => (String(t).includes("ㄷ") === cTrue ? [t, `${why} ㄷ은 바르게 판단했다.`] : [t, why]));
       return {
         branch: cTrue ? "ㄷ의 k에서 두 부호가 모두 나옴" : K === aT ? "ㄷ의 k에서 최솟값이 0" : "ㄷ의 k에서 최댓값이 0",
         slots: [quadK(1, b), lo, hi, ft(A), ft(B), K],
@@ -199,10 +202,10 @@ export const c29c: readonly HighSpec[] = [
             ...(Math.abs(h) !== 1 ? [[low, c / Math.abs(h), `꼭짓점에서의 값을 $${c}${kTerm(-Math.abs(h))}$로 잘못 계산하여`] as [number, number, string]] : []),
             [low, c / (2 * sq), `꼭짓점에서의 값을 구할 때 $kx^2$의 항을 빠뜨려 $${c}${kTerm(-2 * sq)}$로 계산하여`],
             [low, c / (4 * sq), `완전제곱식으로 바꿀 때 빼는 항을 $${4 * sq}k$로 놓아 꼭짓점에서의 값을 $${c}${kTerm(-4 * sq)}$로 계산하여`],
-            [-c / miss, up, `$f(${far})$를 $${linK(miss, c)}$로 계산하여 꼭짓점 꼴의 $${kTerm(-sq).replace(/^\+/, "")}$를 빠뜨리고`],
+            [-c / miss, up, `$f(${far})$${after(far, "을를")} $${linK(miss, c)}$로 계산하여 꼭짓점 꼴의 $${kTerm(-sq).replace(/^\+/, "")}$를 빠뜨리고`],
             ...(gN > 0 ? [[-c / gN, up, `$k<0$일 때 축에 가까운 끝 $x=${near}$에서 최솟값이 생긴다고 보아`] as [number, number, string]] : []),
-            ...(gS > 0 ? [[-c / gS, up, `$f(${far})$를 계산할 때 일차항의 부호를 바꾸어 $${linK(gS, c)}$로 놓아`] as [number, number, string]] : []),
-            ...(far * far > 0 ? [[-c / (far * far), up, `$f(${far})$를 계산할 때 일차항을 빠뜨려 $${linK(far * far, c)}$로 놓아`] as [number, number, string]] : []),
+            ...(gS > 0 ? [[-c / gS, up, `$f(${far})$${after(far, "을를")} 계산할 때 일차항의 부호를 바꾸어 $${linK(gS, c)}$로 놓아`] as [number, number, string]] : []),
+            ...(far * far > 0 ? [[-c / (far * far), up, `$f(${far})$${after(far, "을를")} 계산할 때 일차항을 빠뜨려 $${linK(far * far, c)}$로 놓아`] as [number, number, string]] : []),
           ];
           const list = tries
             .filter(([a, b]) => a < b && nice(a) && nice(b) && nice(of(a, b)))
@@ -284,7 +287,7 @@ export const c29c: readonly HighSpec[] = [
           }`,
           `$f(a)=${V}$에서 $${eqT}=0$, 곧 $${factor}=0$이므로 $a=${roots[0]}$ 또는 $a=${roots[1]}$이다.`,
           ordered(bad)
-            ? `$a=${bad}$이면 범위 $${span(String(bad))}$에 축 $x=${ft(h)}$가 들어 ${what}이 꼭짓점에서의 값 $${ft(top)}$이 되므로 맞지 않는다.`
+            ? `$a=${bad}$이면 범위 $${span(String(bad))}$에 축 $x=${ft(h)}$${after(h)} 들어 ${what}이 꼭짓점에서의 값 $${ft(top)}$이 되므로 맞지 않는다.`
             : `범위 $${span("a")}$에서 $a$는 $${end}$보다 ${right ? "커야" : "작아야"} 하므로 $a=${bad}$는 맞지 않는다.`,
           `$a=${a}$이면 범위 $${span(String(a))}$에서 $f(x)$의 ${what}은 $f(${a})=${V}$이므로 조건에 맞는다. 따라서 $a=${a}$이다.`,
         ],
@@ -313,8 +316,8 @@ export const c29c: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "한쪽으로 끝없는 범위의 모든 정수 x에서 성립하도록 하는 상수항 k의 최솟값 또는 최댓값",
     ability: "problem_solving",
-    plan: "축이 범위 밖에 있으므로 범위에서 x가 끝에서 멀어질수록 값이 한쪽으로 변하고, x가 정수일 때만 보므로 끝이 아니라 범위에 드는 정수 가운데 끝에 가장 가까운 것에서 조건이 정해진다.",
-    why: "축이 범위 밖에 있어 끝 쪽에서 조건이 정해진다는 판단과, 끝이 열려 있거나 정수가 아니어서 끝 대신 그 안쪽의 정수를 보아야 한다는 판단을 한다.",
+    plan: "축이 범위 안에 있지만 정수가 아니므로, 정수 x에서는 축의 양옆에서 축에 가장 가까운 두 정수를 견주고, 그 가운데 범위에 들지 않는 것은 뺀다.",
+    why: "축의 양옆의 두 정수 가운데 축에 더 가까운 것을 고르는 판단과, 그 정수가 범위에 드는지 끝을 보고 가르는 판단을 한다.",
     concepts: [1],
     pre: [H_MINMAX],
     prompt: [
@@ -325,11 +328,11 @@ export const c29c: readonly HighSpec[] = [
       "$x\\le @$인 모든 정수 $x$에 대하여 이차부등식 $@\\ge 0$이 성립하도록 하는 실수 $k$의 최솟값을 구하시오.",
     ],
     args: [
-      [0, 1, [1, 2]],
-      [1, 3 / 2, [1, -6]],
-      [2, 7 / 2, [-1, 2]],
-      [3, 0, [-1, -6]],
-      [4, -3 / 2, [2, 2]],
+      [0, 1, [3, -8]],
+      [1, 5 / 2, [2, -3]],
+      [2, -1, [-2, 7]],
+      [3, -2, [-4, -15]],
+      [4, -9 / 4, [3, 14]],
     ] as [form: number, end: number, f: [number, number]][],
     make(form: number, end: number, [A, B]: [number, number]) {
       const up = A > 0;
@@ -338,26 +341,32 @@ export const c29c: readonly HighSpec[] = [
       const closed = form === 2 || form === 4;
       const f0 = (x: number) => A * x * x + B * x;
       const h = -B / (2 * A);
-      need(right ? h < end : h > end, "축이 범위 밖에 있지 않습니다.");
-      const n = right ? intAboveN(end, closed) : intBelowN(end, closed);
-      need(n !== end, "끝이 범위에 드는 정수여서 정수만 보는 것이 답을 바꾸지 않습니다.");
+      need(!Number.isInteger(h) && !Number.isInteger(2 * h), "축이 정수이거나 두 정수의 한가운데에 있습니다.");
+      need(right ? h > end : h < end, "축이 범위 안에 있지 않습니다.");
+      const [lo, hi] = [Math.floor(h), Math.ceil(h)];
+      const inR = (x: number) => (right ? x > end || (closed && x === end) : x < end || (closed && x === end));
+      const close = h - lo < hi - h ? lo : hi;
+      const other = close === lo ? hi : lo;
+      const n = inR(close) ? close : other;
+      need(inR(n), "축에 가까운 정수가 범위에 없습니다.");
       const best = f0(n);
       const ans = -best;
-      const real = -f0(end);
       const fT = quadK(A, B);
       const rel = up ? "\\ge " : "\\le ";
-      const intsT = right ? `${listT([n, n + 1, n + 2])}, …` : `…, ${listT([n - 2, n - 1, n])}`;
-      const endWhy = Number.isInteger(end) ? `끝 $x=${end}$는 범위에 들지 않으므로` : `끝 $x=${ft(end)}$는 정수가 아니므로`;
+      const span = right ? `x${closed ? "\\ge " : ">"}${ft(end)}` : `x${closed ? "\\le " : "<"}${ft(end)}`;
+      const pick2 = inR(close)
+        ? `범위의 끝이 $x=${ft(end)}$이므로 두 정수가 모두 범위 $${span}$에 들고, 범위의 정수 가운데 축에 가장 가까운 것은 $x=${close}$이다.`
+        : `그런데 범위의 끝이 $x=${ft(end)}$이므로 $x=${close}$${after(close, "은는")} 범위 $${span}$에 들지 않는다. 따라서 범위의 정수 가운데 축에 가장 가까운 것은 $x=${other}$이다.`;
       return {
-        branch: Number.isInteger(end) ? "열린 정수 끝" : "정수가 아닌 끝",
+        branch: inR(close) ? "축에 가까운 정수가 범위에 듦" : "축에 가까운 정수가 범위 밖",
         form,
         slots: [ft(end), fT],
         answer: `$${ans}$`,
         steps: [
-          `$f(x)=${fT}$라 하면 $f(x)=${vtxK(A, h, -A * h * h)}$이므로 그래프는 ${up ? "아래로" : "위로"} 볼록하고 축은 직선 $x=${ft(h)}$이다. 축은 범위의 ${right ? "왼쪽" : "오른쪽"}에 있으므로, 범위에서 $x$가 끝 $x=${ft(end)}$에서 멀어질수록 $f(x)$의 값이 ${up ? "커진다" : "작아진다"}.`,
-          `${endWhy}, 범위에 드는 정수는 ${intsT}이고 이 가운데 끝에 가장 가까운 것은 $x=${n}$이다. 그러므로 범위의 정수 $x$에서 $f(x)$의 값은 $x=${n}$일 때 가장 ${up ? "작다" : "크다"}.`,
-          `$f(${n})=${kc(best)}$이므로 $${kc(best)}${rel}0$에서 $k${rel}${ans}$이다.`,
-          `범위의 모든 실수 $x$에 대하여 성립하려면 끝 $x=${ft(end)}$에서의 값 $f(${ft(end)})=${kc(f0(end))}$으로 조건을 세워 $k${rel}${ft(real)}$이어야 하지만, 여기서는 정수 $x$만 보므로 $k$의 ${up ? "최솟값" : "최댓값"}은 $${ans}$이다.`,
+          `$f(x)=${fT}$라 하면 $f(x)=${vtxK(A, h, -A * h * h)}$이므로 그래프는 ${up ? "아래로" : "위로"} 볼록하고 축은 직선 $x=${ft(h)}$이며, 축은 범위 안에 있다. $x$가 축에서 멀어질수록 $f(x)$의 값이 ${up ? "커지므로" : "작아지므로"}, 범위의 정수 $x$ 가운데 축에 가장 가까운 것에서 $f(x)$의 값이 가장 ${up ? "작다" : "크다"}.`,
+          `$x=${ft(h)}$${after(h, "은는")} 정수가 아니므로 축의 양옆에서 가장 가까운 정수는 $x=${lo}$, $x=${hi}$이고, 축까지의 거리는 각각 $${ft(h - lo)}$, $${ft(hi - h)}$이므로 $x=${close}$${after(close)} 축에 더 가깝다.`,
+          pick2,
+          `$f(${n})=${kc(best)}$이므로 $${kc(best)}${rel}0$에서 $k${rel}${ans}$이고, $k$의 ${up ? "최솟값" : "최댓값"}은 $${ans}$이다.`,
         ],
       };
     },
@@ -374,7 +383,7 @@ export const c29c: readonly HighSpec[] = [
       const vs = xs.map((x) => valAt(g, x));
       const best = vs.reduce((p, q) => ((up ? p.cmp(q) < 0 : p.cmp(q) > 0) ? p : q));
       const at0 = xs[vs.findIndex((x) => x.eq(best))];
-      return res(rat(best.neg()), [eq("x", axisOf(g)), ...endFacts(g, [String(at0), String(end)])]);
+      return res(rat(best.neg()), [eq("x", axisOf(g)), ...endFacts(g, [String(at0)]), eq("x", v)]);
     },
   }),
   spec({
@@ -430,13 +439,15 @@ export const c29c: readonly HighSpec[] = [
             `$k\\le ${p}$일 때 축이 범위의 끝 $x=${p}$이거나 그보다 왼쪽에 있으므로, 범위에서 $x$가 커질수록 $f(x)$의 값이 커지고 최솟값은 $f(${p})=${fp}$이다. $${fp}${r}0$에서 $${case1}$이다.`,
             "최솟값이 범위의 끝에서의 값임은 밝혔으나 $k$에 대하여 풀지 못했다.",
             `$f(${p})${r}0$을 $k$에 대한 일차부등식으로 정리하여 수직선에 나타내도 된다.`,
-            p > 0 ? `음수인 $${-2 * p}$로 나누면서 부등호의 방향을 바꾸지 않았다.` : `$f(${p})$를 계산할 때 일차항의 부호를 바꾸어 넣었다.`,
+            p > 0 ? `음수인 $${-2 * p}$로 나누면서 부등호의 방향을 바꾸지 않았다.` : `$f(${p})$${after(p, "을를")} 계산할 때 일차항의 부호를 바꾸어 넣었다.`,
           ],
           `$k\\le ${p}$와 함께 보면 이 경우는 $${c1T}$이다.`,
           [
             `$k>${p}$일 때 축이 범위 안에 있으므로 최솟값은 꼭짓점에서의 값 $f(k)=${c}-k^2$이다. $${c}-k^2${r}0$에서 $${rangeT([-s, !strict], [s, !strict])}$이고, $k>${p}$와 함께 보면 ${both ? `$${p}<k${lt}${s}$이다` : "이를 만족시키는 $k$는 없다"}.`,
             `꼭짓점에서의 값으로 부등식을 세웠으나 $k>${p}$와 함께 보지 않았다.`,
-            `$${c}-k^2${r}0$을 $(${s}-k)(${s}+k)${r}0$으로 인수분해하여 풀어도 된다.`,
+            both
+              ? `$${c}-k^2${r}0$을 $(${s}-k)(${s}+k)${r}0$으로 인수분해하여 풀어도 된다.`
+              : `$x=${p}$에서 반드시 성립해야 하는 $f(${p})${r}0$으로 얻은 $${case1}$에서 $k>${p}$인 경우가 생기지 않음을 밝혔으면 이 경우를 따지지 않아도 만점이다.`,
             both
               ? "축이 범위 안에 있을 때도 최솟값을 범위의 끝에서의 값으로 보았다."
               : `$${c}-k^2${r}0$을 풀면서 부등호의 방향을 거꾸로 읽어 $k${lt}${-s}$ 또는 $k${gt}${s}$로 놓았다.`,
@@ -506,7 +517,7 @@ export const c29c: readonly HighSpec[] = [
             "꼭짓점이 두 직선 사이에 있으면 된다고 보았다.",
           ],
           [
-            `$f(x)=${vtxK(A, h, -A * h * h)}$의 그래프는 ${up ? "아래로" : "위로"} 볼록하고 축 $x=${ft(h)}$가 범위 안에 있으므로 ${up ? "최솟값" : "최댓값"}은 꼭짓점에서의 값 $${kc(vert)}$이다. 양 끝에서의 값 $f(${lo})=${kc(f0(lo))}$, $f(${hi})=${kc(f0(hi))}$ 가운데 축에서 더 먼 끝 $x=${far}$에서의 값 $${kc(f0(far))}$이 ${up ? "최댓값" : "최솟값"}이다.`,
+            `$f(x)=${vtxK(A, h, -A * h * h)}$의 그래프는 ${up ? "아래로" : "위로"} 볼록하고 축 $x=${ft(h)}$${after(h)} 범위 안에 있으므로 ${up ? "최솟값" : "최댓값"}은 꼭짓점에서의 값 $${kc(vert)}$이다. 양 끝에서의 값 $f(${lo})=${kc(f0(lo))}$, $f(${hi})=${kc(f0(hi))}$ 가운데 축에서 더 먼 끝 $x=${far}$에서의 값 $${kc(f0(far))}$이 ${up ? "최댓값" : "최솟값"}이다.`,
             "꼭짓점에서의 값은 구했으나 다른 쪽 값이 생기는 끝을 고르지 못했다.",
             "양 끝과 꼭짓점에서의 값을 모두 구해 견주어도 된다.",
             `${up ? "최댓값" : "최솟값"}을 축에 가까운 끝 $x=${near}$에서의 값으로 잡았다.`,

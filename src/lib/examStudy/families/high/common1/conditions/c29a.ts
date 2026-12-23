@@ -22,7 +22,7 @@ import {
 } from "./check";
 import { MEET_LINE, SOLVE_QUAD } from "./c28a";
 import { ALL_REAL, H_MINMAX, at, countBetween, kc, lead, quadK, quadN, side, spanT, vtxK, vtxN } from "./c29kit";
-import { P, ft, pick, sqT } from "./kit";
+import { P, after, ft, pick, sqT } from "./kit";
 
 /** 검산: 문자 k 를 0 으로 둔 x 의 이차식의 축 */
 export const axisOf = (f: Sum) => {
@@ -84,7 +84,7 @@ export const c29a: readonly HighSpec[] = [
         steps: [
           `$f(x)=${quadK(a, b)}$라 하면 $f(x)=${vtxK(a, h, -a * h * h)}$이므로 그래프의 축은 직선 $x=${ft(h)}$이다. 범위 $${span}$는 축의 ${side(right)}에 있으므로, 이 범위에서 $x$가 $${p}$에서 멀어질수록 $f(x)$의 값이 커진다.`,
           open
-            ? `따라서 $${span}$인 모든 $x$에서 $f(x)>f(${p})$이므로 $f(${p})\\ge 0$이면 부등식이 성립한다. $f(${p})<0$이면 $x=${p}$에 가까운 범위의 $x$에서 $f(x)<0$이 되어 성립하지 않는다. 끝 $x=${p}$는 범위에 들지 않으므로 $f(${p})=0$이어도 된다.`
+            ? `따라서 $${span}$인 모든 $x$에서 $f(x)>f(${p})$이므로 $f(${p})\\ge 0$이면 부등식이 성립한다. $f(${p})<0$이면 $x=${p}$에 가까운 범위의 $x$에서 $f(x)<0$이 되어 성립하지 않는다. 끝 $x=${p}$${after(p, "은는")} 범위에 들지 않으므로 $f(${p})=0$이어도 된다.`
             : `따라서 이 범위에서 $f(x)$의 최솟값은 $f(${p})$이고, 부등식이 성립하려면 $f(${p})\\ge 0$이어야 한다.`,
           `$f(${p})=${kc(fp)}\\ge 0$에서 $k\\ge ${v}$이므로 $k$의 최솟값은 $${v}$이다.`,
         ],
@@ -92,11 +92,11 @@ export const c29a: readonly HighSpec[] = [
           v,
           [
             [a * h * h, `축이 범위 밖에 있는데도 꼭짓점에서의 값을 최솟값으로 보아 $k\\ge ${ft(a * h * h)}$로 구했다.`],
-            [-(a * p * p - b * p), `$f(${p})$를 계산할 때 일차항의 부호를 바꾸어 넣었다.`],
+            [-(a * p * p - b * p), `$f(${p})$${after(p, "을를")} 계산할 때 일차항의 부호를 바꾸어 넣었다.`],
             [fp, `$f(${p})\\ge 0$을 $k$에 대하여 풀 때 상수항을 옮기면서 부호를 바꾸지 않았다.`],
-            [-a * (p - h) * (p - h), `완전제곱식으로 고칠 때 빼야 할 상수를 빠뜨려 $f(x)=${lead(a)}${sqT(h)}+k$로 보고 $f(${p})$를 구했다.`],
-            [a === 1 ? NaN : -(p * p + b * p), `$f(${p})$를 계산할 때 $x^2$의 계수 $${a}$를 곱하지 않았다.`],
-            [open ? -at(a, b, 0, next) : NaN, `끝 $x=${p}$가 범위에 들지 않으므로 그다음 정수 $x=${next}$에서의 값이 $0$ 이상이 되도록 했다.`],
+            [-a * (p - h) * (p - h), `완전제곱식으로 고칠 때 빼야 할 상수를 빠뜨려 $f(x)=${lead(a)}${sqT(h)}+k$로 보고 $f(${p})$${after(p, "을를")} 구했다.`],
+            [a === 1 ? NaN : -(p * p + b * p), `$f(${p})$${after(p, "을를")} 계산할 때 $x^2$의 계수 $${a}$를 곱하지 않았다.`],
+            [open ? -at(a, b, 0, next) : NaN, `끝 $x=${p}$${after(p)} 범위에 들지 않으므로 그다음 정수 $x=${next}$에서의 값이 $0$ 이상이 되도록 했다.`],
             [open ? v + 1 : NaN, `부등호에 등호가 없으므로 $f(${p})>0$이어야 한다고 보고, $k>${v}$에서 가장 작은 정수를 골랐다.`],
           ],
           under,
@@ -168,9 +168,9 @@ export const c29a: readonly HighSpec[] = [
             [adj(fNear), `축에 더 가까운 끝 $x=${near}$에서의 값 $${fNear}$을 ${what}으로 보았다.`],
             [adj(top), `꼭짓점에서의 값 $${ft(top)}$을 ${what}으로 보았다.`],
             [strict ? fFar : NaN, `등호가 없는데도 $k=${fFar}$일 때 부등식이 성립한다고 보았다.`],
-            [adj(at(a, -b, c, far)), `$f(${far})$를 계산할 때 일차항의 부호를 바꾸어 넣었다.`],
-            [adj(at(a, b, -c, far)), `$f(${far})$를 계산할 때 상수항의 부호를 바꾸어 넣었다.`],
-            [adj(at(-a, b, c, far)), `$f(${far})$를 계산할 때 이차항의 부호를 바꾸어 넣었다.`],
+            [adj(at(a, -b, c, far)), `$f(${far})$${after(far, "을를")} 계산할 때 일차항의 부호를 바꾸어 넣었다.`],
+            [adj(at(a, b, -c, far)), `$f(${far})$${after(far, "을를")} 계산할 때 상수항의 부호를 바꾸어 넣었다.`],
+            [adj(at(-a, b, c, far)), `$f(${far})$${after(far, "을를")} 계산할 때 이차항의 부호를 바꾸어 넣었다.`],
           ],
           under,
         ),
@@ -206,7 +206,7 @@ export const c29a: readonly HighSpec[] = [
       [1, -2, 1, 1, -8],
       [0, -3, 2, 1, -12],
       [1, -1, 3, 2, -14],
-      [0, -4, 1, 1, -4],
+      [0, -3, 1, 1, -4],
     ] as [form: number, lo: number, hi: number, a: number, c: number][],
     make(form: number, lo: number, hi: number, a: number, c: number) {
       const strict = form === 1;
@@ -257,7 +257,7 @@ export const c29a: readonly HighSpec[] = [
     args: [
       [0, -2, 3, 1, -2],
       [1, 1, 5, 1, -4],
-      [0, -4, 0, 2, 4],
+      [0, -2, 4, 2, 4],
       [1, -1, 6, 1, -4],
       [0, -3, 2, 1, 3],
     ] as [form: number, lo: number, hi: number, a: number, b: number][],
@@ -339,7 +339,7 @@ export const c29a: readonly HighSpec[] = [
           [
             compare("f", lo, hi, h, kc(at(a, b, 0, lo)), kc(at(a, b, 0, hi)), far, "최솟값"),
             "양 끝에서의 값은 구했으나 어느 쪽이 더 작은지 견주지 못했다.",
-            `$f(${lo})$와 $f(${hi})$의 차의 부호로 크기를 견주어도 된다.`,
+            `$f(${lo})$와 $f(${hi})$의 차의 부호로 크기를 견주어도 된다. 앞에서 두 끝의 조건을 함께 세웠으면 크기를 견주지 않아도 만점이다.`,
             `축에 더 가까운 끝 $x=${near}$에서의 값 $${kc(fNear)}$을 최솟값으로 보았다.`,
           ],
           [
@@ -376,7 +376,7 @@ export const c29a: readonly HighSpec[] = [
       [0, -1, 4, 1, 0, 2, 1],
       [1, -2, 5, 1, 1, 3, -2],
       [0, -2, 4, 1, 1, -1, 3],
-      [1, 0, 4, 1, -5, -2, 4],
+      [1, 0, 4, 1, -5, -2, 1],
       [0, -4, 2, 1, 5, 2, -1],
     ] as [form: number, lo: number, hi: number, a: number, p: number, m: number, n: number][],
     make(form: number, lo: number, hi: number, a: number, p: number, m: number, n: number) {
