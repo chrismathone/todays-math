@@ -98,7 +98,9 @@ async function read(tx: Tx, b: Batch, lock: boolean): Promise<Row[]> {
         AND p.source = 'manual' AND p.pool = 'shared' AND p.solution_source = 'original'
         AND p.actual_format_version = ${ACTUAL_FORMAT_VERSION}
         AND p.origin_problem_id IS NULL AND p.source_material_id IS NULL
-        AND p.source_file IS NULL AND p.exam_id IS NULL AND p.figure_source IS NULL
+        AND p.source_file IS NULL AND p.exam_id IS NULL
+        AND p.figure_source IS NOT DISTINCT FROM
+          CASE WHEN p.figure_svg IS NOT NULL THEN 'engine' END
         AND cardinality(p.figure_urls) = 0
         AND cardinality(p.choice_figure_index) = 0) AS plain,
       CASE WHEN m.problem_id IS NOT NULL THEN jsonb_build_object(

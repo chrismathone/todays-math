@@ -16,10 +16,19 @@ export type HighLesson = {
   /** 교육부 고시 제2022-33호 별책 8의 코드. 문장은 저장소에 옮기지 않는다. */
   standards: readonly string[];
   scope: HighScope;
+  /** 성취기준의 직접 범위가 아니라 확장인 차시만. 확장이라는 사실과 연 근거를 문항의 메타데이터에도 남긴다. */
+  extension?: string;
 };
 export type HighConcept = { id: string; section: string; term: string };
 
-type Row = readonly [section: string, standards: string, scope?: "review"];
+type Row = readonly [
+  section: string,
+  standards: string,
+  scope?: "review" | { extension: string },
+];
+/** 2026-12-23 총괄 결정. 근거의 전문은 `docs/planning/tracks/reports/high-common1-roots-20261223.md` 2절 */
+const ABSOLUTE_EQUATIONS =
+  "10공수1-02-02의 직접 범위가 아니라 확장이다. 고시 제2022-33호 별책 8의 공통수학1에서 절댓값은 10공수1-02-10(일차부등식)에만 나온다. 학원 차시 이름에 있는 주제이므로 절댓값 기호를 포함한 일차, 이차방정식까지로 좁혀 연다. 가우스 기호는 다루지 않는다.";
 const chapters: readonly (readonly [string, readonly Row[]])[] = [
   [
     "1. 다항식",
@@ -48,7 +57,11 @@ const chapters: readonly (readonly [string, readonly Row[]])[] = [
       ["i의 거듭제곱", "02-01"],
       ["음수의 제곱근", "02-01"],
       ["이차방정식", "02-02"],
-      ["절댓값(가우스) 기호를 포함한 방정식", "02-02", "review"],
+      [
+        "절댓값(가우스) 기호를 포함한 방정식",
+        "02-02",
+        { extension: ABSOLUTE_EQUATIONS },
+      ],
       ["이차방정식의 판별식", "02-02"],
       ["이차방정식의 근과 계수의 관계", "02-03"],
       ["이차방정식의 식 구하기", "02-03"],
@@ -105,7 +118,8 @@ export const HIGH_LESSONS: readonly HighLesson[] = chapters.flatMap(
       chapter,
       section,
       standards: standards.split(" ").map((s) => `10공수1-${s}`),
-      scope: scope ?? "linked",
+      scope: scope === "review" ? scope : ("linked" as const),
+      ...(typeof scope === "object" && scope),
     })),
 );
 const byCode = new Map(HIGH_LESSONS.map((l) => [l.code, l]));
@@ -243,15 +257,47 @@ const terms: Readonly<Record<string, readonly string[]>> = {
     "이차방정식의 근을 대입하여 얻는 조건",
     "계수가 무리수이거나 문자인 이차방정식",
   ],
-  HC10208: ["판별식"],
-  HC10209: ["이차방정식의 근과 계수의 관계"],
-  HC10210: ["두 수를 근으로 하는 이차방정식"],
+  HC10207: [
+    "절댓값 기호를 포함한 일차방정식",
+    "절댓값 기호 안의 식의 부호에 따라 범위를 나눈 풀이",
+    "절댓값 기호를 포함한 이차방정식",
+    "실수의 제곱을 절댓값의 제곱으로 바꾼 치환",
+    "절댓값 기호를 포함한 방정식의 실근의 개수",
+  ],
+  HC10208: [
+    "판별식",
+    "판별식의 부호와 근의 판별",
+    "계수에 문자가 있는 이차방정식의 근의 판별",
+    "이차식이 완전제곱식이 될 조건과 판별식",
+  ],
+  HC10209: [
+    "이차방정식의 근과 계수의 관계",
+    "두 근의 합과 곱으로 나타낸 식의 값",
+    "두 근의 조건에서 구하는 미정계수",
+    "근을 대입한 식과 근과 계수의 관계",
+  ],
+  HC10210: [
+    "두 수를 근으로 하는 이차방정식",
+    "처음 방정식의 두 근으로 만든 수를 근으로 하는 이차방정식",
+    "계수의 조건과 짝이 되는 근",
+    "근을 이용한 이차식의 인수분해와 이차식 구하기",
+  ],
   HC10211: [
     "이차함수의 그래프와 x축의 위치 관계",
     "이차함수의 그래프와 직선의 위치 관계",
+    "교점의 x좌표와 이차방정식의 실근",
+    "두 이차함수의 그래프의 교점과 공통인 접선",
   ],
-  HC10212: ["제한된 범위에서 이차함수의 최대와 최소"],
-  HC10213: ["이차함수의 최대와 최소의 활용"],
+  HC10212: [
+    "제한된 범위에서 이차함수의 최대와 최소",
+    "축의 위치에 따른 최대와 최소",
+    "치환을 이용한 최대와 최소",
+  ],
+  HC10213: [
+    "이차함수의 최대와 최소의 활용",
+    "조건이 있는 두 변수의 식의 최대와 최소",
+    "변수의 범위를 정하는 활용",
+  ],
   HC10214: ["인수정리를 이용한 삼차방정식과 사차방정식의 풀이"],
   HC10215: [
     "치환을 이용한 사차방정식의 풀이",

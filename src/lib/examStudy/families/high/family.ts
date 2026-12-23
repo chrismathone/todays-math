@@ -24,7 +24,9 @@ import {
   prepareReasoningText,
 } from "../reasoning/proofread";
 import type { MethodMark, ReasoningFamily } from "../reasoning/types";
+import { pointsAtFigure } from "@/lib/middle/figureReference";
 import { answerKey, matches, pieceOf } from "./check";
+import { graphFaults, readGraph, type Graph } from "./graph";
 import {
   fitJosa,
   marked,
@@ -59,6 +61,35 @@ export type HighItemInfo = {
   >;
 };
 export type HighItemFamily = ExamStudyFamily & { high: HighItemInfo };
+
+/** 그림이 없는 유형의 검산에 넘기는 빈 그림 */
+const NO_GRAPH: Graph = {
+  x: [],
+  y: [],
+  marks: [],
+  hollow: [],
+  names: [],
+  sides: [],
+  bars: 0,
+  points: [],
+};
+/**
+ * 발문과 그림을 함께 다시 푼다. 그림이 있는 유형은 그림이 없거나, 다시 구한 곡선 · 점 · 끝점과 그림이
+ * 다르면 던진다. 변조 시험도 이 길을 지난다.
+ */
+export function inspectSpec(
+  s: HighSpec,
+  slots: readonly string[],
+  form: number,
+  choices: readonly string[],
+  figureSpec: unknown,
+): Checked {
+  if (!s.figure) return s.check(slots, form, choices, NO_GRAPH);
+  const checked = s.check(slots, form, choices, readGraph(figureSpec));
+  const faults = graphFaults(figureSpec, checked.drawn);
+  if (faults.length) throw Error(`그림이 조건과 다릅니다. ${faults[0]}`);
+  return checked;
+}
 
 /** `HC10102` → `h1-p02` */
 export const highFamilyId = (
@@ -174,6 +205,10 @@ export function createHighItemFamily(
         because ? [`${CHOICE_MARKS[i]} ${because}`] : [],
       );
     }
+    if (!!item.figure !== !!s.figure || (s.figure && !pointsAtFigure(content)))
+      throw Error(
+        `${id} 그림이 있는 유형은 문항마다 그림과 그것을 가리키는 말이 있어야 합니다.`,
+      );
     notes.set(stableStringify(parameters), {
       branch: item.branch,
       distractors,
@@ -190,11 +225,15 @@ export function createHighItemFamily(
         ...MethodMark[],
       ],
       value: answer,
+      ...(item.figure && { figureSpec: item.figure }),
     };
   });
 
   /** 인쇄된 발문을 틀에 맞추어 읽고 따로 푼다. 저작한 값은 쓰지 않는다. */
-  function inspect(content: string): Checked & { choices: string[] } {
+  function inspect(
+    content: string,
+    figureSpec: unknown,
+  ): Checked & { choices: string[] } {
     let stem = content;
     let choices: string[] = [];
     if (s.format === "객관식") {
@@ -212,7 +251,8 @@ export function createHighItemFamily(
     }
     for (const [i, f] of forms.entries()) {
       const slots = f.read(stem);
-      if (slots) return { ...s.check(slots, i, choices), choices };
+      if (slots)
+        return { ...inspectSpec(s, slots, i, choices, figureSpec), choices };
     }
     throw Error("발문의 조건을 읽을 수 없습니다.");
   }
@@ -227,16 +267,16 @@ export function createHighItemFamily(
     difficulty: s.difficulty,
     insight: plainMath(s.why),
     cases,
-    solve(content) {
-      const { answer } = inspect(content);
+    solve(content, figureSpec) {
+      const { answer } = inspect(content, figureSpec);
       const task = cases.find((c) => c.content === content);
       // 같은 값의 다른 표기만 저작한 표기로 돌려준다. 값이 다르면 그대로 어긋난다.
       if (task && matches(task.value, answer)) return task.value;
       return typeof answer === "string" ? answer : "$0=1$";
     },
-    methodEvidence(content) {
+    methodEvidence(content, figureSpec) {
       const task = cases.find((c) => c.content === content);
-      return inspect(content).facts.map((row, i) =>
+      return inspect(content, figureSpec).facts.map((row, i) =>
         row.map((fact) => {
           const piece = task?.methods[i] && pieceOf(task.methods[i].full, fact);
           if (!piece) throw Error(`채점 줄 ${i + 1}의 중간값이 다릅니다.`);
@@ -299,7 +339,7 @@ export function createHighItemFamily(
       answer: t.answer,
       solution: t.steps.join("\n"),
       parameters: structuredClone(t.parameters),
-      figureSpec: null,
+      figureSpec: t.figureSpec ? structuredClone(t.figureSpec) : null,
     };
   };
   return {
@@ -307,7 +347,7 @@ export function createHighItemFamily(
     practiceGroup: "reasoning",
     directSelectionOnly: true,
     recipeScopedVersion: true,
-    version: `1-${sha256({ id, section: lesson.section, title: s.title, difficulty: s.difficulty, tasks: tasks.map((t) => [t.parameters, t.content, t.answer, t.steps, t.insight]), pre: s.pre }).slice(0, 12)}`,
+    version: `1-${sha256({ id, section: lesson.section, title: s.title, difficulty: s.difficulty, tasks: tasks.map((t) => [t.parameters, t.content, t.answer, t.steps, t.insight, ...(t.figureSpec ? [t.figureSpec] : [])]), pre: s.pre }).slice(0, 12)}`,
     title: s.title,
     course: lesson.course,
     unitIds: [`${lesson.course}|${lesson.section}`],
@@ -316,8 +356,14 @@ export function createHighItemFamily(
     fulfills: [],
     formats: [s.format],
     difficulties: [s.difficulty],
-    representation: "text",
-    figureKinds: [],
+    representation: s.figure ? "figure-required" : "text",
+    figureKinds: [
+      ...new Set(
+        tasks.flatMap((t) =>
+          t.figureSpec ? [String(t.figureSpec.version)] : [],
+        ),
+      ),
+    ],
     paramDomain: {
       kind: "finite",
       size: tasks.length,
@@ -337,7 +383,10 @@ export function createHighItemFamily(
     verify(item) {
       try {
         const task = byParameters.get(stableStringify(item.parameters));
-        const { answer, facts, choices } = inspect(item.content);
+        const { answer, facts, choices } = inspect(
+          item.content,
+          item.figureSpec,
+        );
         let printed = item.answer;
         if (s.format === "객관식") {
           const keys = choices.map(answerKey);

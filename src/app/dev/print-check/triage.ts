@@ -1462,6 +1462,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how: "코드로 끝낸 것: `answerKeyLayout.test.ts` 가 긴 풀이의 문장 나눔 · 배율 1 · 28px 간격을, `nativeDescriptiveAuthorPrint.test.tsx` 가 채점 기준표가 해설지에 없음을 본다. 실제 Chromium 에서 16문항으로 넘침 0 · 줄 잘림 0 을 봤다. 종이에만 남는 것: 단을 넘어 이어지는 풀이가 자연스럽게 읽히는가.",
     hold: "여섯 줄의 견본에 긴 서술형 해설지가 없다 — 시험지 하나를 따로 뽑아 본다.",
   },
+  "high-common1-quadratic-graphs-20261223": {
+    verdict: "실물",
+    sheet: "math-sheet",
+    line: "이차함수 그래프의 눈금 수 · 음의 부호 · 점선 · 끝점과 도형의 치수선이 종이에서 또렷하게 읽힌다",
+    prep: "문항을 은행에 실은 뒤 HC10211 ~ HC10213 의 그림 문항을 섞은 2단 시험지를 정답과 해설까지 출력",
+    how: "코드로 끝낸 것: `highQuadraticItems.test.ts` 가 그림에서 다시 읽은 꼭짓점 · 축 · 절편 · 끝점과 발문의 일치, 그림이 빠지거나 라벨이 바뀐 문항의 저장 거절을 본다. 별책 조판기 · 실제 Chromium 으로 450문항을 모두 조판해 넘침 0 을 봤다. 종이에만 남는 것: 작은 라벨과 점선, 굵기 0.9 의 치수선이 프린터에서 읽히는가.",
+    hold: "문항이 아직 은행에 없다 — 승인하고 실은 뒤 시험지를 뽑아 본다.",
+  },
 };
 
 /** 확인표 한 줄에 묶인 항목 id — 표에 적힌 차례대로. `extra` 면 덤(선택)만. */

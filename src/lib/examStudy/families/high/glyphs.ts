@@ -1,0 +1,115 @@
+/**
+ * 그림의 이름표에 실제로 찍히는 글자를 확인한다.
+ *
+ * 조판된 이름표는 `data-label`에 원문이 있고 글자는 `<path>`로 그려진다. 원문만 보면 글자 모양이
+ * 지워지거나 바뀌어도 알 수 없다. 길이가 그림에만 있는 문항에서는 풀 수 없는 문항이 된다.
+ * 그래서 글자의 차례, 모양, 놓인 자리를 원문과 견준다. 표에 없는 글자는 거절한다.
+ */
+
+/** MathJax가 그리는 글자 모양의 지문. 부호점마다 모양은 하나이다. */
+const SHAPE: Record<string, string> = {
+  "28": "633f553c", // (
+  "29": "e09c42fb", // )
+  "30": "1c8713f5", // 0
+  "31": "bb7e2260", // 1
+  "32": "955ca567", // 2
+  "33": "3becb77e", // 3
+  "34": "634a07d7", // 4
+  "35": "552d6089", // 5
+  "36": "d42098ab", // 6
+  "37": "c746fbab", // 7
+  "38": "501c2509", // 8
+  "39": "d39f91ce", // 9
+  "3D": "fc360eea", // =
+  "41": "28602ba7", // A
+  "42": "835f2179", // B
+  "43": "f81e74bc", // C
+  "44": "afaa126f", // D
+  "4F": "8cfce929", // O
+  "50": "db2fb34c", // P
+  "51": "13d9f417", // Q
+  "2212": "8b47fd8b", // 빼기 부호
+  "1D453": "e691aa43", // 기울인 f
+  "1D454": "72ff56f1", // 기울인 g
+  "1D465": "7fcaed82", // 기울인 x
+  "1D466": "1a3855f7", // 기울인 y
+};
+
+/** FNV-1a. 뜻하지 않은 바뀜을 찾는 지문이다. */
+function print(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++)
+    h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+/** 부호점이 나타내는 글자. 기울인 글자는 보통 글자로 읽는다. */
+function letter(code: string): string {
+  const v = parseInt(code, 16);
+  if (v === 0x2212) return "-";
+  if (v >= 0x1d44e && v <= 0x1d467)
+    return String.fromCharCode(97 + v - 0x1d44e);
+  return String.fromCodePoint(v);
+}
+const attr = (tag: string, name: string) =>
+  new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
+const near = (a: number, b: number, e = 0.01) => Math.abs(a - b) <= e;
+
+/** 이름표마다 찍힌 글자가 원문과 같은지 본다. 조판되지 않은 `<text>`는 보지 않는다. */
+export function glyphFaults(svg: string): string[] {
+  const out: string[] = [];
+  for (const part of svg.split("<g data-label=").slice(1)) {
+    const text = /^"([^"]*)"/.exec(part)?.[1] ?? "";
+    const tag = part.slice(0, part.indexOf(">"));
+    const [x, base, size, width] = [
+      "data-x",
+      "data-base",
+      "data-fs",
+      "data-w",
+    ].map((k) => Number(attr(tag, k)));
+    const anchor = attr(tag, "data-anchor");
+    const left =
+      anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
+    const move = /^translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)$/.exec(
+      attr(tag, "transform"),
+    );
+    if (
+      !move ||
+      !near(Number(move[1]), left) ||
+      !near(Number(move[2]), base) ||
+      !near(Number(move[3]) * 1000, size)
+    )
+      out.push(`이름표가 적힌 자리에 있지 않습니다. ${text}`);
+    const all = [
+      ...part.matchAll(/<path data-c="([0-9A-F]+)" d="([^"]*)"([^>]*)>/g),
+    ];
+    // 치수선의 수는 흰 테두리와 글자를 차례로 한 번씩 그린다. 둘이 같아야 하고 뒤의 것이 글자이다.
+    const halo = attr(tag, "data-halo") !== "";
+    const glyphs = halo ? all.slice(all.length / 2) : all;
+    if (
+      halo &&
+      (all.length % 2 ||
+        glyphs.some((g, i) => g[0] !== all[i][0]) ||
+        !/<g fill="#111111" stroke="none"/.test(part))
+    )
+      out.push(`이름표의 테두리와 글자가 다릅니다. ${text}`);
+    if (
+      glyphs.map((g) => letter(g[1])).join("") !==
+      text.replace(/\\mathrm|[${}\s]/g, "")
+    )
+      out.push(`이름표의 글자가 빠졌거나 다릅니다. ${text}`);
+    if (glyphs.some((g) => SHAPE[g[1]] !== print(g[2])))
+      out.push(`이름표의 글자 모양이 다릅니다. ${text}`);
+    // 숫자만 있는 이름표는 글자가 한 줄에 같은 간격으로 놓인다.
+    if (/^\$\d+\$$/.test(text)) {
+      const step = ((width / size) * 1000) / glyphs.length;
+      if (
+        glyphs.some((g, i) => {
+          const at = /^translate\(([\d.-]+),0\)$/.exec(attr(g[3], "transform"));
+          return !near(at ? Number(at[1]) : 0, i * step, 1) || (i > 0 && !at);
+        })
+      )
+        out.push(`이름표의 글자 간격이 다릅니다. ${text}`);
+    }
+  }
+  return out;
+}
