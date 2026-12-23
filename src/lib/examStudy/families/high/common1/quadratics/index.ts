@@ -2,5 +2,6 @@
 import type { HighLessonSpecs } from "../../spec";
 import { q11 } from "./q11";
 import { q12 } from "./q12";
+import { q13 } from "./q13";
 
-export const quadraticLessons: readonly HighLessonSpecs[] = [q11, q12];
+export const quadraticLessons: readonly HighLessonSpecs[] = [q11, q12, q13];

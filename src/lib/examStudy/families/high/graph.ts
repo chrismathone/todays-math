@@ -8,6 +8,7 @@
 import { stripLabels, svgLabels } from "@/lib/figure/svgLabels";
 import { approx } from "./common1/equations/check";
 import { coef, degree, rat, Q, type Sum } from "./check";
+import { glyphFaults } from "./glyphs";
 import type { Checked } from "./spec";
 
 type Pt = readonly [number, number];
@@ -37,6 +38,8 @@ export type Graph = {
   names: string[];
   /** 좌표축이 없는 도형에 적힌 길이. 적힌 차례대로 */
   sides: number[];
+  /** 도형 안에 그은 실선의 수 */
+  bars: number;
 };
 type Value = number | Q | Sum;
 /** 발문과 그림에서 다시 구한, 그림에 있어야 하는 것 */
@@ -89,6 +92,7 @@ export function readGraph(spec: unknown): Graph {
     hollow: [],
     names: [],
     sides: [],
+    bars: (s.segments ?? []).filter((g) => !g.dashed).length,
   };
   for (const { at: p, text } of s.labels) {
     const v = numeric(text);
@@ -360,7 +364,8 @@ export function svgFaults(spec: unknown, svg: string): string[] {
     if (!points.every((p, j) => shapes[i]?.[j] && close(px(p), shapes[i][j])))
       out.push("도형의 꼭짓점 자리가 다릅니다.");
   });
-  /* 글자의 자리와 겹침 */
+  /* 글자의 모양, 자리와 겹침 */
+  out.push(...glyphFaults(svg));
   const labels = svgLabels(svg);
   const own = s.axes === false ? [] : ["x", "y"];
   if (

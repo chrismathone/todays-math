@@ -11,6 +11,7 @@ import { E, same } from "@/lib/examStudy/families/high/check";
 import { quadraticLessons } from "@/lib/examStudy/families/high/common1/quadratics";
 import {
   extremes,
+  inner,
   meets,
   readings,
 } from "@/lib/examStudy/families/high/common1/quadratics/check";
@@ -91,6 +92,13 @@ describe("이차함수의 식과 교점", () => {
     }
     expect(() => extremes(E("x^2"), 3, 1)).toThrow("범위");
   });
+  it("끝점이 없는 범위에서는 축이 범위 안에 있을 때만 값을 준다", () => {
+    const f = E("x(6-x)");
+    expect(same(inner(f, 0, 6).y, E("9"))).toBe(true);
+    // 축이 끝에 있거나 밖에 있으면 최댓값이 없다.
+    expect(() => inner(f, 3, 6)).toThrow("축이 범위 밖에");
+    expect(() => inner(f, 4, 6)).toThrow("축이 범위 밖에");
+  });
 });
 
 describe("그래프의 검산", () => {
@@ -127,6 +135,43 @@ describe("그래프의 검산", () => {
     ])
       expect(graphFaults(piece(), other).length).toBeGreaterThan(0);
   });
+  it("축이 없는 도형에서는 변의 길이와 점의 이름, 안쪽 선분의 수를 읽는다", () => {
+    const room = [
+      [0, 0],
+      [6, 0],
+      [6, 4],
+      [0, 4],
+    ] as [number, number][];
+    const wall = [
+      [2, 0],
+      [2, 4],
+    ] as [[number, number], [number, number]];
+    const made = plot({
+      axes: false,
+      polygons: [room],
+      lines: [wall],
+      dots: [{ at: [6, 4], name: "D" }],
+      sides: [
+        [room[0], room[1], 6],
+        [room[0], room[3], 4],
+      ],
+    });
+    const g = readGraph(made);
+    expect([g.sides, g.names, g.bars]).toEqual([[6, 4], ["D"], 1]);
+    const real: Drawn = {
+      polygons: [room],
+      lines: [wall],
+      dots: [{ at: [6, 4], name: "D" }],
+    };
+    expect(graphFaults(made, real)).toEqual([]);
+    for (const other of [
+      { ...real, lines: [] },
+      { ...real, polygons: [] },
+      { ...real, dots: [] },
+      { ...real, polygons: [[...room.slice(0, 3), [0, 5]]] },
+    ] as Drawn[])
+      expect(graphFaults(made, other).length).toBeGreaterThan(0);
+  });
   it("그린 그림의 좌표를 다시 읽고, 지우거나 옮긴 것을 거절한다", async () => {
     const spec = piece();
     const made = await renderFigureSpec(spec as never, { strict: true });
@@ -144,6 +189,10 @@ describe("그래프의 검산", () => {
       svg.replace(/<line\b[^>]*>/, ""),
       svg.replace("<path", '<path opacity="0"'),
       svg.replace(/(<circle\b[^>]*) fill="[^"]*"/, '$1 fill="#123456"'),
+      // 이름표의 원문은 그대로 두고 찍히는 글자만 바꾼 것
+      svg.replace(/<path data-c[^>]*>/, ""),
+      svg.replace(/(<path data-c="[^"]+" d="M)\d+/, "$1999"),
+      svg.replace(/(data-w="[^>]*translate\()[\d.]+/, "$10"),
     ])
       expect(svgFaults(spec, other).length, other.slice(0, 80)).toBeGreaterThan(
         0,

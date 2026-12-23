@@ -25,6 +25,20 @@ const broken = (svg: string): string[] =>
     svg.replace(/ y2="([\d.]+)"/, (_, y) => ` y2="${Number(y) + 9}"`),
     svg.replace("</svg>", ""),
     svg.replace("<path", '<path opacity="0"'),
+    // 이름표의 글자. 곡선이 있는 그림에서도 글자에 닿게 따로 바꾼다.
+    svg.replace(/<path data-c[^>]*>/, ""),
+    svg.replace(
+      /(<path data-c="[^"]+" d="M)(\d+)/,
+      (_, a, x) => `${a}${Number(x) + 60}`,
+    ),
+    svg.replace(
+      /(<path data-c=")3(\d)"/,
+      (_, a, d) => `${a}3${(+d + 1) % 10}"`,
+    ),
+    svg.replace(
+      /(data-w="[^>]*translate\()([\d.]+)/,
+      (_, a, x) => `${a}${Number(x) + 40}`,
+    ),
   ].filter((s) => s !== svg);
 
 async function sheet(file: string, svgs: readonly string[]) {

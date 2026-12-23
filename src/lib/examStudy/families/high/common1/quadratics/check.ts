@@ -18,6 +18,7 @@ import {
   q,
   rat,
   scale,
+  squareRoot,
   times,
   val,
   type Sum,
@@ -77,6 +78,23 @@ export function extremes(
     .map((x) => ({ x, y: put(f, letter, x) }))
     .sort((s, t) => size(s.y) - size(t.y));
   return { min: values[0], max: values[values.length - 1] };
+}
+/** 정수로 떨어지는 제곱근. 떨어지지 않으면 거절한다. */
+export function wholeRoot(v: number): number {
+  const r = squareRoot(v);
+  if (r === undefined) throw Error("제곱근이 정수가 아닙니다.");
+  return r;
+}
+/** 끝점이 없는 범위의 최댓값이나 최솟값. 축이 그 범위 안에 있어야 값이 있다. */
+export function inner(
+  f: Sum,
+  lo: Sum | number | Q,
+  hi: Sum | number | Q,
+  letter = "x",
+) {
+  const x = axis(f, letter);
+  need(size(lo) < size(x) && size(x) < size(hi), "축이 범위 밖에 있습니다.");
+  return { x, y: put(f, letter, x) };
 }
 /** 해설에 `f(3)=…=5`처럼 쓰여 있어야 하는, 양 끝과 범위 안의 꼭짓점에서의 함숫값 */
 export function readings(

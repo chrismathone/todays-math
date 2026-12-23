@@ -105,20 +105,27 @@ export function ends(f: Tri, lo: number, hi: number): Ends {
 /** 갈래의 이름 */
 export const branchOf = (e: Ends) =>
   e.inside ? "꼭짓점이 범위 안에 있음" : "꼭짓점이 범위 안에 없음";
-/** 꼭짓점의 자리와 양 끝의 함숫값에서 최댓값과 최솟값을 정하는 해설 두 문장 */
+/**
+ * 꼭짓점의 자리와 양 끝의 함숫값에서 최댓값과 최솟값을 정하는 해설 두 문장.
+ * 도형의 넓이를 다루는 문항은 byAxis로 좌표라는 말 없이 축으로 설명한다.
+ */
 export function compare(
   f: Tri,
   lo: number,
   hi: number,
   name = "f",
   letter = "x",
+  byAxis = false,
 ): [where: string, values: string] {
   const e = ends(f, lo, hi);
   const up = f[0] > 0;
   const tips = `$${got(f, lo, name)}$, $${got(f, hi, name)}$`;
+  const spot = byAxis
+    ? `그래프의 축 $${letter}=${e.h}$가`
+    : `꼭짓점의 $${letter}$좌표 $${e.h}$가`;
   if (e.inside)
     return [
-      `꼭짓점의 $${letter}$좌표 $${e.h}$가 주어진 범위에 속하고 그래프가 ${opens(f[0])}하므로, $${letter}=${e.h}$에서 ${up ? "최솟값" : "최댓값"} $${name}(${e.h})=${e.k}$를 가진다.`,
+      `${spot} 주어진 범위에 속하고 그래프가 ${opens(f[0])}하므로, $${letter}=${e.h}$에서 ${up ? "최솟값" : "최댓값"} $${name}(${e.h})=${e.k}$를 가진다.`,
       `양 끝에서의 함숫값은 ${tips}이므로 ${up ? "최댓값" : "최솟값"}은 $${up ? e.max : e.min}$이다.`,
     ];
   const left = e.h <= lo;
@@ -131,3 +138,17 @@ export function compare(
     `양 끝에서의 함숫값은 ${tips}이므로 최댓값은 $${e.max}$, 최솟값은 $${e.min}$이다.`,
   ];
 }
+/** 끝점이 없는 범위에서 꼭짓점의 값을 가진다는 해설. range는 `0<x<9` 같은 범위이다. */
+export function within(f: Tri, range: string, name = "S", letter = "x") {
+  const [h, k] = top(f);
+  return `그래프가 ${opens(f[0])}하고 축 $${letter}=${h}$가 $${range}$에 속하므로, $${letter}=${h}$에서 ${f[0] > 0 ? "최솟값" : "최댓값"} $${name}(${h})=${k}$를 가진다.`;
+}
+/** 두 일차식의 곱. 앞의 수가 상수항이다. */
+export const product2 = (p: number, q: number, r: number, s: number): Tri => [
+  q * s,
+  p * s + q * r,
+  p * r,
+];
+/** `12-2x`, `3+x` */
+export const change = (from: number, by: number, letter = "x") =>
+  `${from}${lead(by)}${letter}`;

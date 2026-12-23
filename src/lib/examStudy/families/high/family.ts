@@ -70,6 +70,7 @@ const NO_GRAPH: Graph = {
   hollow: [],
   names: [],
   sides: [],
+  bars: 0,
 };
 /**
  * 발문과 그림을 함께 다시 푼다. 그림이 있는 유형은 그림이 없거나, 다시 구한 곡선 · 점 · 끝점과 그림이
