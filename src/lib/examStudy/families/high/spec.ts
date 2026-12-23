@@ -128,6 +128,21 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    * 풀이 함수가 적은 오답 뒤에 붙는다. 공개한 판의 보기는 바뀌지 않는다.
    */
   wrong?(...args: A): readonly Wrong[];
+  /**
+   * 공개한 유형을 늘린 판에서만. 풀이 함수가 만든 문항의 글을 확장 판에서만 고친다(공개한 판의 글은 그대로).
+   * 검토가 «이 갈래에서는 거짓»이라 한 문장, 쓰이지 않는 줄, 표기를 고칠 때 쓴다.
+   */
+  patch?(item: HighCase, ...args: A): HighCase;
+  /**
+   * 답에 쓰이는 값의 열쇠. 같은 유형(공개한 판 포함)에서 열쇠가 같은 두 조건은 한 문항으로 본다 — 답에 쓰이지
+   * 않는 수만 바꾼 것, 두 식의 이름만 바꾼 것이 같은 열쇠가 되게 쓴다.
+   */
+  twin?(...args: A): string | readonly string[];
+  /**
+   * 조건 하나의 흠을 스스로 견준다(오답 설명대로 계산한 값 = 보기, «오류»대로 한 결과 ≠ 정답, «대안»의 결과 = 정답).
+   * 흠이 있으면 그 까닭을 돌려준다. 고르는 단계가 버리고, 시험이 확장 판 전체에 다시 돌린다.
+   */
+  audit?(...args: A): string | false | null | undefined;
 };
 export const marked = (m: Marked): MethodMark => ({
   full: m[0],

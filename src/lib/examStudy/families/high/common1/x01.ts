@@ -5,6 +5,7 @@
  * `x01extra.ts`에 둔다. 후보는 `grid`로 모두 짝짓고 `spread`로 정해진 차례에 놓는다. 성립하지 않거나 계산만
  * 무거운 후보는 `test`가 버린다.
  */
+import { aim, remark, reline, retext, seat } from "../more";
 import { P, p } from "../mp";
 import { more, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -75,6 +76,8 @@ export const x01: HighExpansion = {
         ),
       test: (a, b) => p(a).plus(p(b)).zero && "합이 0",
       count: 9,
+      // 답은 A+B 하나로 정해진다. 두 식의 최고차항의 계수만 다르고 합이 같으면 같은 문항이다(검토 20 · 26).
+      twin: (a, b) => p(a).plus(p(b)).tex,
       wrong(a, b) {
         const s = p(a).plus(p(b));
         const m = s.deg();
@@ -195,6 +198,22 @@ export const x01: HighExpansion = {
         return (a.zero || a.plus(p(b).times(s)).zero) && "식이 0";
       },
       count: 9,
+      // 더할 것을 뺀 갈래(바른 연산이 덧셈)에서는 괄호 앞이 +여서 «괄호 앞의 부호를 적용하지 않았다»가 오류가
+      // 아니다. 처음 식 대신 잘못된 결과에 한 번만 더한 오류로 바꾼다(검토 76 · 78 · 80 · 82 · 83).
+      patch(item, form, b) {
+        if (!form) return item;
+        return remark(
+          remark(
+            item,
+            1,
+            2,
+            `구하는 결과를 잘못된 결과에 $${b}$를 두 번 더한 것으로 보아도 된다.`,
+          ),
+          2,
+          3,
+          `처음 다항식 $A$ 대신 잘못된 결과에 $${b}$를 한 번만 더했다.`,
+        );
+      },
     }),
     "missing-term-coefficients": more<N5>({
       domain: "c, e는 절댓값 2~6, d, f는 표의 0 아닌 수, k는 절댓값 2~7",
@@ -212,8 +231,22 @@ export const x01: HighExpansion = {
           ),
           "missing-term-coefficients",
         ),
-      test: (c, d, e, f) => d === f && "상수항이 0",
+      // 발문은 «계수가 $@$이었다»여서 읽어서 모음으로 끝나는 수(2, 4, 5, 9)면 «-4이었다»가 된다. 공개한 판의
+      // 틀은 바꾸지 않으므로 받침이 있게 읽히는 수만 쓴다(검토 58 · 61 · 65).
+      test: (c, d, e, f, k) =>
+        (d === f && "상수항이 0") ||
+        ([2, 4, 5, 9].includes(Math.abs(k) % 10) && "조사가 «이었다»와 맞지 않음"),
       count: 9,
+      // b=0인 갈래에서는 «괄호 앞의 음의 부호를 -bx에 적용하지 않았다»대로 해도 b=0이 나온다(검토 59 · 62 · 65).
+      patch(item, c, d, e, f, k) {
+        if (k - c) return item;
+        return remark(
+          item,
+          2,
+          3,
+          `$x$의 계수를 $b$만으로 보고 $b=${k}$라 하였다.`,
+        );
+      },
     }),
     "drop-degree-multiplier": more<[string, string]>({
       domain:
@@ -251,6 +284,14 @@ export const x01: HighExpansion = {
         );
       },
       count: 9,
+      // 답은 k와 남는 일차식으로 정해진다. x²의 계수만 달라 k와 일차식이 같으면 같은 문항이다(검토 95 · 97, 96 · 103,
+      // 100과 공개-34).
+      twin(a, b) {
+        const k = -lead(p(a)) / lead(p(b));
+        return `${k}|${p(a).plus(p(b).times(k)).tex}`;
+      },
+      // 정답이 늘 가장 작거나 큰 보기였다(검토 95~103). 실제 잘못된 풀이의 값 가운데에서 정답의 자리를 고르게 한다.
+      patch: (item, ...args) => aim(item, seat(args)),
     }),
     "pair-sums-to-total": more<[string, string, string]>({
       domain: "A, B, C는 식 표에서 서로 다르게, 발문에는 세 합만 쓴다",
@@ -274,11 +315,14 @@ export const x01: HighExpansion = {
       test: (ab, bc, ca) =>
         [ab, bc, ca].some((t) => p(t).zero) && "합이 0",
       count: 9,
+      // B와 C가 같으면 빼는 식(B+C)이 같고 A만 다르다(검토 106 · 111).
+      twin: (ab, bc) => bc,
+      patch: (item, ...args) => aim(item, seat(args)),
     }),
     "combine-without-solving": more<[string, string, number, number]>({
       domain: "2A+B, A-B는 식 표에서, 두 배수 r는 -2~3(0 제외), s는 -3~3(0 제외)",
       when: "구하는 식에서 A나 B가 없어지면(2r+s=0, r=s) 뺀다.",
-      branch: "s가 양수 / 음수",
+      branch: "두 배수가 양수 / 음수인 배수가 있음",
       load: "계수의 절댓값 30 이하",
       each: () =>
         spread(
@@ -290,6 +334,11 @@ export const x01: HighExpansion = {
       test: (u, v, r, s) =>
         (r === s && "B가 없어짐") || (2 * r + s === 0 && "A가 없어짐"),
       count: 9,
+      // 공개한 판의 갈래 이름은 s만 보아 r가 음수여도 «두 배수가 양수»였다(검토 115 · 116 · 120).
+      patch: (item, u, v, r, s) => ({
+        ...item,
+        branch: r > 0 && s > 0 ? "두 배수가 양수" : "음수인 배수가 있음",
+      }),
     }),
     "equal-gap-middle": more<[number, string, string]>({
       domain: "A, C 또는 A, B는 식 표에서",
@@ -329,6 +378,8 @@ export const x01: HighExpansion = {
         ),
       test: (c, d, e, f, m) => m * d - f === 0 && "일정한 값이 0",
       count: 9,
+      // 묻는 식(mA-B)과 b의 값이 같으면 풀이의 첫 두 단계가 같다(검토 156과 공개-58, 157과 공개-60).
+      twin: (c, d, e, f, m) => `${m}|${m * c}`,
     }),
     "choose-pair-lower-degree": more<[string, string, string]>({
       domain:
@@ -387,6 +438,41 @@ export const x01: HighExpansion = {
         );
       },
       count: 9,
+      // A, C와 A+C가 같고 B만 다르면 같은 문항으로 본다(검토 143 · 147).
+      twin: (a, b, c) => `${a}|${c}`,
+      // 채점 줄의 오류는 그 쌍의 실제 차수에서 판정이 틀어지는 것으로 쓴다. «x²항만 보고 x항을 확인하지 않음»은
+      // 합이 상수인 쌍에서만 판정을 바꾼다(검토 140~148 기준 3). 대안의 «세 식의»는 «두 식의»로 고친다.
+      patch(item, a, b, c) {
+        const fs = [a, b, c].map(p);
+        const pairs: [number, number][] = [
+          [0, 1],
+          [1, 2],
+          [0, 2],
+        ];
+        let out = retext(item, "세 식의 $x^2$의 계수의 합", "두 식의 $x^2$의 계수의 합");
+        const names = ["A", "B", "C"];
+        pairs.forEach(([i, j], n) => {
+          const d = fs[i].plus(fs[j]).deg();
+          // 부분 점수 «동류항을 바르게 모았다»는 만점(합과 차수)과 가를 수 없어 «합만 구한 상태»로 쓴다.
+          out = remark(
+            out,
+            n + 1,
+            1,
+            `$${names[i]}+${names[j]}$를 구했으나 차수를 판단하지 않았다.`,
+          );
+          out = remark(
+            out,
+            n + 1,
+            3,
+            d === 0
+              ? "$x^2$항만 보고 $x$항이 남는지 확인하지 않아 일차식이라 하였다."
+              : d === 1
+                ? "동류항의 부호를 잘못 읽어 $x^2$항이 남는다고 보았다."
+                : "$x^2$의 계수의 부호를 잘못 읽어 $x^2$항이 없어진다고 보았다.",
+          );
+        });
+        return out;
+      },
     }),
     "coefficient-total": more<[number, number, string, number, number]>({
       domain:
@@ -422,6 +508,12 @@ export const x01: HighExpansion = {
         ([0, 1, 2, 3].some((e) => Math.abs(p(t).at("x", e).n) > 40) &&
           "계수가 큼"),
       count: 9,
+      // 답은 B의 계수의 합과 상수항으로 정해진다(검토 171 · 174 · 175, 172 · 173).
+      twin(k, l, t, c, s) {
+        const [t1, t0] = [p(t).put("x", 1).n, p(t).put("x", 0).n];
+        return `${(t1 - k * s) / l}|${(t0 - k * c) / l}`;
+      },
+      patch: (item, ...args) => aim(item, seat(args)),
     }),
     "degree-of-combination": more<N9>({
       domain:
@@ -476,6 +568,40 @@ export const x01: HighExpansion = {
           Boolean,
         ) && "옳은 보기가 없음",
       count: 9,
+      // 두 차수와 옳은 것의 묶음이 같으면 같은 문항으로 본다(검토 177 · 180과 공개-69, 178 · 184와 공개-67).
+      twin(m, r, a, k, l, b, u, v, c) {
+        const ok = [a === m, b === (k === l ? r : m), c === (u === v ? r : m)];
+        return `${m}|${r}|${ok.map(Number).join("")}`;
+      },
+      // 공개한 판의 오답 설명은 보기 번호에 붙어 있어 문항마다 참 · 거짓이 다르면 틀린다. 보기마다 정답과 다르게
+      // 판단한 진술을 계산해 쓰고, 넷을 고르는 차례를 조건마다 바꾸어 «⑤의 꼴»이 정답을 알려 주지 않게 한다
+      // (검토 177~185).
+      patch(item, ...args) {
+        const [m, r, a, k, l, b, u, v, c] = args;
+        const ok = [a === m, b === (k === l ? r : m), c === (u === v ? r : m)];
+        const names = ["ㄱ", "ㄴ", "ㄷ"];
+        const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
+        const say = (s: number[]) => s.map((i) => names[i]).join(", ");
+        const truth = say([0, 1, 2].filter((i) => ok[i]));
+        const others = sets.filter((s) => say(s) !== truth);
+        const why = (s: number[]) => {
+          const yes = [0, 1, 2].filter((i) => s.includes(i) && !ok[i]);
+          const no = [0, 1, 2].filter((i) => !s.includes(i) && ok[i]);
+          const part = [
+            yes.length ? `${say(yes)}이 옳지 않은데 옳다고 보았` : "",
+            no.length ? `${say(no)}이 옳은데 옳지 않다고 보았` : "",
+          ].filter(Boolean);
+          return `${part.join("고, ")}다.`;
+        };
+        let h = 0;
+        for (const ch of JSON.stringify(args)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        const start = h % others.length;
+        const order = others.map((_, i) => others[(start + i) % others.length]);
+        return {
+          ...item,
+          wrong: order.map((s) => [say(s), why(s)] as Wrong),
+        };
+      },
     }),
     "digits-as-coefficients": more<[number, number, number[]]>({
       domain:
@@ -554,7 +680,26 @@ export const x01: HighExpansion = {
             "x의 계수가 다른 중간값과 이웃함")
         );
       },
-      count: 9,
+      // 답은 s 하나로 정해지고 낮은 차수의 계수는 «0이 아님»에만 쓰인다. s가 같으면 같은 문항이다(검토 233 · 238,
+      // 234 · 239, 235와 공개-87). m은 2~6이고 공개한 판이 s를 다섯 개 썼으므로 남는 s는 여섯이다. 공개한 판의
+      // 갈래가 양수 셋 · 음수 둘이어서 절반 상한으로 다섯까지 더한다.
+      twin: (c, m, s) => `${s}`,
+      count: 5,
+      // 기준 2가 보는 k에서는 실제로 이차식이어서 «x³항만 없어지면 언제나 이차식»이 오류가 아니다. 그 오류는
+      // 기준 3(x²항까지 없어지는 k)으로 옮기고, 기준 2에는 대입의 부호 오류를 둔다(검토 232~240).
+      patch(item, c, m, s) {
+        return remark(
+          remark(
+            item,
+            2,
+            3,
+            `$k=${-s}$을 $x^2$의 계수에 대입할 때 부호를 잘못 넣어 $x^2$의 계수가 $0$이라 하였다.`,
+          ),
+          3,
+          3,
+          `$x^3$항만 없어지면 언제나 이차식이라고 보고 $x^2$의 계수를 확인하지 않았다.`,
+        );
+      },
     }),
     "bracket-order": more<[string, string, string]>({
       domain: "A, B는 이차식 표에서, C는 이차식 또는 일차식",
@@ -579,49 +724,9 @@ export const x01: HighExpansion = {
       },
       count: 9,
     }),
-    "degrees-differ": more<[string, string]>({
-      domain:
-        "u=-a₂/b₂는 4, 9, 16 또는 -2~-6, b₂는 ±1~3, 아래 차수의 계수는 표에서",
-      when: "u=1이면 실제 잘못된 풀이에서 나오는 오답이 셋뿐이어서 뺀다. u=-1이면 오답이 겹쳐 뺀다. A+uB의 x의 계수가 0이면 차수가 0이 되어 뺀다.",
-      branch: "제곱의 식에 해가 없음 / 낮아지는 값이 모두 다름",
-      load: "|a₂| 18 이하",
-      each: () =>
-        spread(
-          grid(
-            [4, 9, 16, -2, -3, -4, -5, -6],
-            [1, -1, 2, -2, 3],
-            [
-              [3, 1, 2, -4],
-              [-2, 5, 1, 3],
-              [4, -1, -3, 2],
-              [1, 6, 2, -5],
-              [-5, 2, 4, 1],
-              [2, -3, -1, 7],
-            ],
-          ).map(
-            ([u, b2, [a1, a0, b1, b0]]) =>
-              [q(-u * b2, a1, a0), q(b2, b1, b0)] as [string, string],
-          ),
-          "degrees-differ",
-        ),
-      test(a, b) {
-        const u = -lead(p(a)) / lead(p(b));
-        return (
-          (Math.abs(lead(p(a))) > 18 && "계수가 큼") ||
-          (p(a).plus(p(b).times(u)).deg() !== 1 && "남는 식이 일차식이 아님")
-        );
-      },
-      count: 9,
-      wrong(a, b) {
-        const u = -lead(p(a)) / lead(p(b));
-        return u < 0
-          ? ([
-              [0, "조건에 맞는 $k$가 없다고 보고 $0$을 골랐다."],
-              [1, "조건에 맞는 값의 개수를 답으로 썼다."],
-            ] as Wrong[])
-          : [];
-      },
-    }),
+    // degrees-differ 는 늘리지 않는다(HC10101 독립 검토 251~259). 정답은 «u» 또는 «-u²»로 늘 보기 가운데 가장
+    // 작은 쪽에 놓이고, 실제 잘못된 풀이에서 정답보다 작은 값이 나오지 않아 정답 자리가 ①, ②에 묶인다. 답이 u
+    // 하나로 정해져 남는 u도 몇 개뿐이다(251 · 256, 253 · 258, 256과 공개-92).
     "natural-multipliers-extreme": more<[string, string, number]>({
       domain:
         "A, B의 x²의 계수는 1~5, x의 계수는 표에서, x²의 계수의 조건 t는 10~30",
@@ -661,6 +766,25 @@ export const x01: HighExpansion = {
         );
       },
       count: 9,
+      // 공개한 판의 «한 배수가 0인 경우를 넣었다»는 그 쌍 하나의 값이어서, 그 쌍을 넣어도 최댓값이 바뀌지 않는
+      // 문항에서는 설명대로 계산한 값과 다르다(검토 261 · 262 · 264 · 266 · 268). 두 배수 가운데 하나가 0인 쌍까지
+      // 넣은 최댓값으로 다시 계산하고, 그 값이 정답과 같으면 그 오답을 뺀다. 정답의 자리도 고르게 한다.
+      patch(item, a, b, t) {
+        const [A, B] = [p(a), p(b)];
+        const [a2, b2, a1, b1] = [lead(A), lead(B), A.at("x", 1).n, B.at("x", 1).n];
+        const best = Number(item.answer.replace(/\$/g, ""));
+        const zero = [
+          t % b2 === 0 ? b1 * (t / b2) : -Infinity,
+          t % a2 === 0 ? a1 * (t / a2) : -Infinity,
+        ];
+        const top = Math.max(best, ...zero);
+        const own = (item.wrong ?? []).filter(
+          ([, why]) => why !== "한 배수가 $0$인 경우를 넣었다.",
+        );
+        const fixed: Wrong[] =
+          top > best ? [[top, "한 배수가 $0$인 경우를 넣었다."]] : [];
+        return aim({ ...item, wrong: [...fixed, ...own] }, seat([a, b, t]));
+      },
     }),
     "total-is-constant": more<
       [number, number, number, number, number, number, number]
@@ -692,8 +816,11 @@ export const x01: HighExpansion = {
           ),
           "total-is-constant",
         ),
-      test: (p2, p1, p0, q1, q0, r0) =>
-        (p1 + q1 === 0 && "b가 0") || (p0 + q0 + r0 === 0 && "일정한 값이 0"),
+      // x=at에서 C+A의 값이 0이면 답이 중간값 A+B+C와 같아 B를 구하지 않아도 맞는다(검토 297).
+      test: (p2, p1, p0, q1, q0, r0, at) =>
+        (p1 + q1 === 0 && "b가 0") ||
+        (p0 + q0 + r0 === 0 && "일정한 값이 0") ||
+        (at * at + q1 * at + r0 === 0 && "답이 A+B+C와 같음"),
       count: 9,
     }),
     "reversed-coefficients": more<[number, number, number, number]>({
@@ -715,17 +842,25 @@ export const x01: HighExpansion = {
     // only-one-multiplier 는 늘리지 않는다. 발문이 «+@B»여서 음수를 곱하는 갈래는 «+-»가 찍히고(공개한 판의
     // 둘째 문항이 그 꼴이다), 양수를 곱하는 갈래만으로는 한 갈래가 절반을 넘는다.
     "one-subtracted-results": more<[string, string, string]>({
-      domain: "처음 세 식은 식 표에서 서로 다르게",
+      domain:
+        "처음 세 식은 이차식 표(계수 표 세 줄을 짝지은 것)와 삼차식 표에서 서로 다르게. 한 식은 한 문항에만 쓴다.",
       when: "세 결과가 모두 0이 아니고 서로 다르다.",
       branch: "세 식의 합이 삼차식 / 이차식",
       load: "계수의 절댓값 20 이하",
-      each: () =>
-        spread(
-          grid(MIXED.slice(4), MIXED.slice(0, 10), MIXED.slice(8)).filter(
-            ([a, b, c]) => a !== b && b !== c && a !== c,
-          ),
+      each: () => {
+        const quads = grid([1, -2, 3, -1, 2], [-3, 2, 5], [4, -1, -6]).map(
+          (c) => q(...c),
+        );
+        const cubes = [q(1, 0, -3, 2), q(-2, 1, 0, 4), q(1, -1, 2, -6), q(-1, 3, -4, 0), q(2, 0, 1, -3), q(-1, 2, 0, 5)];
+        return spread(
+          grid(
+            [...quads.slice(0, 15), ...cubes.slice(0, 3)],
+            quads.slice(15, 30),
+            [...quads.slice(30), ...cubes.slice(3)],
+          ).filter(([a, b, c]) => a !== b && b !== c && a !== c),
           "one-subtracted-results",
-        ),
+        );
+      },
       test(a, b, c) {
         const f = [a, b, c].map(p);
         const T = f[0].plus(f[1]).plus(f[2]);
@@ -735,9 +870,25 @@ export const x01: HighExpansion = {
           (new Set(out.map((g) => g.tex)).size < 3 && "결과가 겹침")
         );
       },
-      // 같은 칸의 only-one-multiplier 를 늘리지 못하므로 이 유형이 그 몫까지 맡는다. 갈래가 둘이어서
-      // 공개한 5문항과 합한 수가 짝수여야 두 갈래가 절반씩 찬다.
-      count: 17,
+      // 한 유형은 열 문항까지(검토). 처음 세 식은 정답이 되므로 같은 식이 두 문항의 정답에 되풀이되지 않게
+      // 한다(검토 316~332의 x²-6x+2). 공개한 판의 식과도 견준다.
+      count: 9,
+      twin: (a, b, c) => [a, b, c],
+      // 발문이 요구한 «다른 답이 없는 이유»를 채점하는 줄이 없었다(검토 316~332). 셋째 기준의 만점에 그 이유를
+      // 넣고, 부분 점수를 «식은 구했으나 이유를 쓰지 않음»으로 둔다. «뺀 식의 자리를 섞어 썼다»는 이름만 바뀌어
+      // 정답이 되므로 오류가 아니다 — 2로 나누지 않은 오류로 바꾼다.
+      patch(item, a, b, c) {
+        const f = [a, b, c].map(p);
+        let out = remark(
+          item,
+          3,
+          0,
+          `같은 방법으로 $2B=${f[1].times(2).tex}$, $2C=${f[2].times(2).tex}$이므로 $B=${b}$, $C=${c}$이다. 세 결과의 합으로 $A+B+C$가 하나로 정해지고 각 식도 그 합과 한 결과로 하나씩 정해지므로 다른 답은 없다. 결과를 놓는 차례를 바꾸어도 세 다항식의 이름만 바뀐다.`,
+        );
+        out = remark(out, 3, 1, `나머지 두 식을 구했으나 다른 답이 없는 이유를 쓰지 않았다.`);
+        out = remark(out, 3, 3, `$2B$, $2C$를 구한 뒤 $2$로 나누지 않았다.`);
+        return reline(out, 4, `따라서 처음 세 다항식은 $${a}$, $${b}$, $${c}$이다.`);
+      },
     }),
     "two-values-fix-polynomial": more<[number[], number, number]>({
       domain:
@@ -754,19 +905,13 @@ export const x01: HighExpansion = {
         yield* spread(rows, "two-values-fix-polynomial");
       },
       count: 9,
+      // 같은 다항식에 대입하는 수만 다르면 같은 문항으로 본다(검토 355 · 358).
+      twin: (ds) => ds.join(","),
     }),
-    "ordered-splits": more<[number, number, number]>({
-      domain: "A+B의 x²의 계수 1~5, x의 계수와 상수항 0~6",
-      when: "x의 계수와 상수항이 함께 0이면 A+B가 단항식이어서 뺀다.",
-      branch: "한쪽만 이차식(x²의 계수 1) / 둘 다 이차식일 수 있음",
-      load: "답 120 이하",
-      each: () =>
-        spread(grid(span(1, 5), span(0, 6), span(0, 6)), "ordered-splits"),
-      test: (a, b, c) =>
-        (b + c === 0 && "단항식") ||
-        (a * (b + 1) * (c + 1) - 1 > 120 && "답이 큼"),
-      count: 9,
-    }),
+    // ordered-splits 는 늘리지 않는다(HC10101 독립 검토 343~351). 보기가 늘 «③=②+1, ⑤=2×③» 꼴이어서 정답이
+    // ②에 묶이고, ①의 설명(«계수가 0인 경우를 세지 않았다»)은 그 오류 하나로 나오지 않는 값이다. 해설의
+    // «1부터 1까지의 1가지»와 «A는 이차식이어야 한다»의 까닭이 빠진 것도 공개한 풀이 함수의 글이다. 보기를
+    // 새로 짜려면 풀이 함수를 다시 써야 하므로 새 구조로 넘긴다.
     "six-arrangements": more<[number, string]>({
       domain: "세 수의 합 8~16, 최댓값 또는 최솟값",
       when: "합이 7 이하이면 세 수의 묶음이 하나뿐이어서 견줄 것이 없다.",
@@ -774,7 +919,11 @@ export const x01: HighExpansion = {
       load: "합 16 이하(묶음 16개 이하)",
       each: () =>
         spread(grid(span(8, 16), ["최댓값", "최솟값"]), "six-arrangements"),
-      count: 9,
+      // 같은 합이면 해설이 모든 묶음과 곱을 적어 최댓값과 최솟값 문항이 서로 답을 알려 준다(검토 372 · 373, 376 · 377,
+      // 371 · 374 · 375와 공개-132 · 131 · 135). 합 하나에 한 문항만 둔다. 공개한 판이 9~13을 써서 남는 합은 8,
+      // 14, 15, 16이고, 공개한 판의 갈래가 3과 2여서 절반 상한(4)으로 셋까지 더한다.
+      twin: (s) => `${s}`,
+      count: 3,
     }),
     "two-coefficients-vanish": more<
       [number, number, number, number, number, number]
@@ -802,46 +951,11 @@ export const x01: HighExpansion = {
         ((Math.abs(t * u) > 12 || Math.abs(t * w) > 12) && "계수가 큼"),
       count: 9,
     }),
-    "possible-third-degree": more<[string, number, number]>({
-      domain: "주어진 합은 상수~삼차식 표, A, B의 차수는 1~3",
-      when: "가장 높은 차수가 둘 이상의 식에서 같으면 최고차항이 없어질 수 있어 풀이 함수의 판단과 어긋나므로 뺀다(A, B의 차수가 같고 합의 차수보다 높은 갈래만 남긴다).",
-      branch:
-        "최고차항이 서로 없어질 수 있음 / 주어진 합의 차수가 가장 높음 / 한 식의 차수가 가장 높음",
-      load: "차수 3 이하",
-      each: () =>
-        spread(
-          grid(
-            [
-              "x+4",
-              "2x+1",
-              "x^2-x+3",
-              "x^2+5",
-              "x-2",
-              "3x^2+x-4",
-              "-x^3+2x",
-              "x^3-4x^2+1",
-              "5",
-              "-2x+7",
-              "4x^2-3",
-              "-3",
-            ],
-            [1, 2, 3],
-            [1, 2, 3],
-          ),
-          "possible-third-degree",
-        ),
-      test(t, a, b) {
-        const s = p(t).deg();
-        if (a === b && a > s) return false;
-        const top = Math.max(a, b, s);
-        return (
-          [a, b, s].filter((v) => v === top).length > 1 && "최고 차수가 겹침"
-        );
-      },
-      // 같은 칸의 expressible-parameter 를 늘리지 못하므로 이 유형과 새 구조 same-degree-for-all-k 가 그 몫을 나눈다.
-      // 18이면 «정답이 발문의 수와 같음»을 걸러 낸 뒤 갈래 하나가 모자란다.
-      count: 17,
-    }),
+    // possible-third-degree 는 늘리지 않는다(HC10101 독립 검토 389~405). 가장 높은 차수의 식이 하나뿐인 두 갈래는
+    // 바로 정해져 심화상보다 쉽고, 남는 «최고차항이 서로 없어질 수 있음» 갈래는 공개한 다섯 문항 가운데 셋이
+    // 이미 그 갈래여서 한 문항만 더해도 한 갈래가 절반을 넘는다. 그 갈래의 답도 A의 차수로만 정해져
+    // ({0, 1}, {0, 1, 2}, {0, 1, 2, 3}) 공개한 판과 겹치지 않는 것이 거의 없다. 해설의 «C=x^r»(r=0이면 x⁰)은 공개한
+    // 풀이 함수의 글이다(공개-146 · 147 · 149는 총괄이 따로 다룬다).
     // expressible-parameter 도 늘리지 않는다. «한 값만 제외» 갈래(c₀=0)는 채점 기준의 다른 풀이에
     // «n=0-m»이 찍혀 기계 표기 검사에서 모두 빠지고(공개한 판의 셋째 문항이 그 꼴이다), «없음» 갈래는 답이
     // 모두 같아 같은 답 상한(3분의 1)에 걸린다. 남는 «한 값» 갈래만으로는 절반 상한을 넘으므로 한 문항도 못 더한다.

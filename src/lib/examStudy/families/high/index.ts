@@ -26,7 +26,16 @@ import {
   highFamilyId,
   type HighItemFamily,
 } from "./family";
-import { lookAt, machine, pickMore, Taken, widen } from "./more";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { answerKey } from "./check";
+import {
+  lookAt,
+  machine,
+  pickMore,
+  Taken,
+  widen,
+  type Verdict,
+} from "./more";
 import type { HighExpansion, HighLessonSpecs, HighSpec } from "./spec";
 
 export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
@@ -64,7 +73,7 @@ function passes(
   lesson: string,
   s: HighSpec,
   args: readonly unknown[],
-): boolean | string {
+): Verdict {
   try {
     const f = createHighItemFamily(lesson, { ...s, args: [args] });
     const d = f.generate(0, 0);
@@ -76,10 +85,18 @@ function passes(
           .join("\n"),
         true,
       ).length;
-    return ok && (s.format === "객관식" ? d.answer : true);
+    if (!ok) return false;
+    if (s.format !== "객관식") return { mark: "", twin: "" };
+    return { mark: d.answer, twin: choiceTwin(d) };
   } catch {
     return false;
   }
+}
+/** 객관식의 보기 다섯과 정답의 열쇠. 보기의 차례는 보지 않는다. */
+export function choiceTwin(d: { content: string; answer: string }): string {
+  const choices = parseProblemContent(d.content).choices.map((c) => answerKey(c.trim()));
+  const at = "①②③④⑤".indexOf(d.answer.trim());
+  return JSON.stringify([[...choices].sort(), choices[at] ?? d.answer]);
 }
 
 /** 공개한 모든 발문의 열쇠. 확장 판은 이것과 겹치지 않게 고른다. */

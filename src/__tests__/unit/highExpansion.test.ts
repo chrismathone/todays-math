@@ -11,6 +11,7 @@ import { highFamilyKey } from "@/lib/examStudy/families/high/family";
 import {
   HIGH_EXPANSIONS,
   HIGH_LESSON_SPECS,
+  choiceTwin,
   highExpansionFamilies,
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
@@ -22,6 +23,7 @@ import {
   scaledKey,
   stemKey,
   Taken,
+  twinKeys,
 } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
 
@@ -37,6 +39,96 @@ const all = (fs: typeof v1) =>
 const v1Drafts = all(v1);
 const xDrafts = all(wide);
 const lessons = HIGH_EXPANSIONS.map((x) => x.lesson);
+/** HC10101 칸마다 공개한 문항과 합친 수. 바꾸면 보고서의 표도 고친다. */
+const HC10101_CELLS = {
+  "기본 객관식": 38,
+  "기본 단답형": 38,
+  "기본 서술형": 38,
+  "응용 객관식": 38,
+  "응용 단답형": 37,
+  "응용 서술형": 38,
+  "심화하 객관식": 37,
+  "심화하 단답형": 38,
+  "심화하 서술형": 34,
+  "심화중 객관식": 29,
+  "심화중 단답형": 47,
+  "심화중 서술형": 29,
+  "심화상 객관식": 29,
+  "심화상 단답형": 22,
+  "심화상 서술형": 20,
+};
+
+/** 한 유형(공개한 판과 늘린 판)의 문항과 조건 */
+const groups = xDrafts.map(({ f, items }) => {
+  const base = v1Drafts.find((d) => d.f.id === f.high.base);
+  return {
+    f,
+    spec: f.high.spec,
+    rows: [
+      ...(base
+        ? base.f.high.spec.args.map((args, v) => ({ args, d: base.items[v], v1: true }))
+        : []),
+      ...f.high.spec.args.map((args, v) => ({ args, d: items[v], v1: false })),
+    ],
+  };
+});
+
+describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
+  it("한 유형 안에서 보기 다섯과 정답이 모두 같은 두 문항이 없다(공개한 판 포함)", () => {
+    for (const { f, rows } of groups) {
+      if (f.formats[0] !== "객관식") continue;
+      const seen = new Map<string, boolean>();
+      for (const { d, v1 } of rows) {
+        const k = choiceTwin(d);
+        if (seen.has(k)) expect(v1 && seen.get(k), `${f.id} ${d.content}`).toBe(true);
+        seen.set(k, v1);
+      }
+    }
+  });
+  it("답에 쓰이는 값의 열쇠가 같은 두 조건이 없다(공개한 판 포함, 늘린 판끼리)", () => {
+    for (const { f, spec, rows } of groups) {
+      const seen = new Map<string, boolean>();
+      for (const { args, v1 } of rows)
+        for (const k of twinKeys(spec, args as unknown[])) {
+          // 공개한 판끼리의 겹침은 고치지 않는다(얼린 조건).
+          if (seen.has(k)) expect(v1 && seen.get(k), `${f.id} ${k}`).toBe(true);
+          seen.set(k, v1);
+        }
+    }
+  });
+  it("열쇠는 두 식의 이름이나 답에 쓰이지 않는 수만 바꾼 조건을 같은 것으로 본다", () => {
+    const spec = (key: string) => wide.find((f) => f.id.endsWith(key))!.high.spec;
+    const tw = (key: string, ...a: unknown[]) => twinKeys(spec(key), a);
+    // 두 최고차항의 계수만 다르고 합이 같다.
+    expect(tw("sum-degree-lead~2", "2x^3+x-1", "-x^3+x^2")).toEqual(
+      tw("sum-degree-lead~2", "3x^3+x-1", "-2x^3+x^2"),
+    );
+    // 연산의 수만 다르다.
+    expect(tw("defined-operation", 0, 2, "x^2", "x+1")).toEqual(
+      tw("defined-operation", 0, 3, "x^2", "x+1"),
+    );
+    // 같은 합에서 최댓값과 최솟값.
+    expect(tw("six-arrangements~2", 14, "최댓값")).toEqual(
+      tw("six-arrangements~2", 14, "최솟값"),
+    );
+  });
+  it("조건마다 스스로 견준 흠이 없다(오답 설명 · 오류 · 대안의 값)", () => {
+    for (const { f, spec } of groups)
+      for (const args of spec.args) {
+        const why = (spec.more?.audit as ((...a: unknown[]) => unknown) | undefined)?.(
+          ...(args as unknown[]),
+        );
+        expect(why || false, `${f.id} ${JSON.stringify(args)}`).toBe(false);
+      }
+  });
+  it("한 유형의 객관식 정답 자리가 세 곳 이상에 놓인다", () => {
+    for (const { f, items } of xDrafts) {
+      if (f.formats[0] !== "객관식") continue;
+      const at = new Set(items.map((d) => d.answer));
+      expect(at.size, `${f.id} ${[...items.map((d) => d.answer)].join("")}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
 
 describe("확장 판의 틀", () => {
   it("공개한 유형의 조건과 id는 바뀌지 않는다", () => {
@@ -140,18 +232,14 @@ describe("확장 문항", () => {
         expect(echoes(fitJosa(l!.item.answer), l!.stem), `${f.id} ${l!.stem}`).toBe(false);
       }
   });
-  it("HC10101은 칸마다 공개한 문항과 합쳐 37~38문항이다", () => {
+  it("HC10101의 칸마다의 문항 수는 보고서의 표와 같다(독립 검토 뒤 모자란 칸은 채우지 않고 보고)", () => {
     const cells = new Map<string, number>();
     for (const { f, items } of [...v1Drafts, ...xDrafts]) {
       if (f.high.lesson !== "HC10101") continue;
       const k = `${f.difficulties[0]} ${f.formats[0]}`;
       cells.set(k, (cells.get(k) ?? 0) + items.length);
     }
-    expect(cells.size).toBe(15);
-    for (const [k, n] of cells) {
-      expect(n, k).toBeGreaterThanOrEqual(37);
-      expect(n, k).toBeLessThanOrEqual(38);
-    }
+    expect(Object.fromEntries(cells)).toEqual(HC10101_CELLS);
   });
   it("객관식 오답은 서로 다르고 정답과 다르다", () => {
     for (const { f } of xDrafts)

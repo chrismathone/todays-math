@@ -144,6 +144,84 @@ export function machine(text: string, solution = false): string[] {
   return out;
 }
 
+/** `more.twin`의 열쇠들. 없으면 빈 목록. */
+export function twinKeys(s: HighSpec, args: readonly unknown[]): string[] {
+  const t = (
+    s.more?.twin as ((...a: unknown[]) => string | readonly string[]) | undefined
+  )?.(...args);
+  return t === undefined ? [] : typeof t === "string" ? [t] : [...t];
+}
+
+/* ── 확장 판의 글 손질(`More.patch`에서 쓴다) ── */
+
+/** 서술형 채점 줄 `at`(steps의 차례)의 한 칸을 바꾼다. 0 만점 · 1 부분 · 2 대안 · 3 오류. */
+export function remark(
+  item: HighCase,
+  at: number,
+  part: 0 | 1 | 2 | 3,
+  text: string,
+): HighCase {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  const next = [...line] as [string, string, string, string];
+  next[part] = text;
+  return { ...item, steps: item.steps.map((l, i) => (i === at ? next : l)) };
+}
+/** 채점 줄이 아닌 줄 `at`을 바꾼다. */
+export function reline(item: HighCase, at: number, text: string): HighCase {
+  if (typeof item.steps[at] !== "string")
+    throw Error(`${at}번 줄은 채점 줄입니다.`);
+  return { ...item, steps: item.steps.map((l, i) => (i === at ? text : l)) };
+}
+/** 해설과 채점 기준의 모든 글에서 바꾼다. 바꿀 것이 없으면 그대로 둔다. */
+export function retext(
+  item: HighCase,
+  from: string | RegExp,
+  to: string,
+): HighCase {
+  const f = (t: string) =>
+    typeof from === "string" ? t.split(from).join(to) : t.replace(from, to);
+  return {
+    ...item,
+    steps: item.steps.map((l) =>
+      typeof l === "string" ? f(l) : (l.map(f) as unknown as typeof l),
+    ),
+  };
+}
+const numOf = (v: unknown): number | null => {
+  const t = String(v).replace(/\$/g, "").trim();
+  return /^-?\d+$/.test(t) ? Number(t) : null;
+};
+/**
+ * 수 보기의 정답 자리를 정한다. 보기는 작은 수부터 놓이므로(`family.ts`의 `arrange`) 정답보다 작은 오답의 수가
+ * 정답의 자리다. 앞에서부터 서로 다른 오답 넷을 고를 때 작은 것이 `below`개가 되게 오답의 차례를 바꾼다.
+ * 그렇게 고를 수 없으면 가장 가까운 개수로 고른다. 오답의 값과 까닭은 바꾸지 않는다.
+ */
+export function aim(item: HighCase, below: number): HighCase {
+  const right = numOf(item.answer);
+  const list = item.wrong ?? [];
+  if (right === null) return item;
+  const seen = new Set<number>([right]);
+  const lo: Wrong[] = [];
+  const hi: Wrong[] = [];
+  for (const w of list) {
+    const v = numOf(w[0]);
+    if (v === null || seen.has(v)) continue;
+    seen.add(v);
+    (v < right ? lo : hi).push(w);
+  }
+  const k = Math.max(4 - hi.length, Math.min(below, lo.length));
+  if (k < 0 || k > lo.length) return item;
+  const head = [...lo.slice(0, k), ...hi.slice(0, 4 - k)];
+  return { ...item, wrong: [...head, ...list.filter((w) => !head.includes(w))] };
+}
+/** 조건마다 정해지는 0~4의 수. `aim`의 목표로 쓴다. */
+export function seat(args: readonly unknown[]): number {
+  let h = 0;
+  for (const c of JSON.stringify(args)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 5;
+}
+
 /** 확장 판 유형의 키. 원래 유형의 키 뒤에 판 번호를 붙인다. */
 export const EXPANSION_SUFFIX = "~2";
 
@@ -153,16 +231,22 @@ export const EXPANSION_SUFFIX = "~2";
  */
 export function widen(s: HighSpec, m: More<never>): HighSpec {
   const extra = m.wrong as ((...a: unknown[]) => readonly Wrong[]) | undefined;
+  const patch = m.patch as
+    | ((item: HighCase, ...a: unknown[]) => HighCase)
+    | undefined;
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
-    ...(extra && {
+    ...((extra || patch) && {
       make: (...args: unknown[]) => {
-        const item = s.make(...args);
-        const w = item.wrong ?? [];
-        const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
-        return { ...item, wrong: [...own, ...extra(...args)] };
+        let item = s.make(...args);
+        if (extra) {
+          const w = item.wrong ?? [];
+          const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
+          item = { ...item, wrong: [...own, ...extra(...args)] };
+        }
+        return patch ? patch(item, ...args) : item;
       },
     }),
   };
@@ -201,22 +285,30 @@ export function lookAt(s: HighSpec, args: readonly unknown[]): Look | undefined 
  */
 /** 객관식 정답 번호를 고르게 할 때 한 번에 견주는 후보 수 */
 const POOL = 6;
+/**
+ * 제품의 검산을 지난 조건의 판정. `mark`는 객관식 정답 번호(그 밖은 빈 글), `twin`은 객관식이면 정답과 보기 다섯의
+ * 열쇠다(보기와 정답이 모두 같은 두 문항을 한 문항으로 본다).
+ */
+export type Verdict = false | { mark: string; twin: string };
 export function pickMore(
   s: HighSpec,
   prior: readonly (readonly unknown[])[],
   taken: Taken,
-  full: (args: readonly unknown[]) => boolean | string,
+  full: (args: readonly unknown[]) => Verdict,
   places?: Map<string, number>,
 ): unknown[][] {
   const more = s.more;
   if (!more) throw Error(`${s.key} 확장 조건이 없습니다.`);
-  const memo = new Map<object, boolean | string>();
+  const memo = new Map<object, Verdict>();
   const judge = (c: { args: unknown[] }) => {
     if (!memo.has(c)) memo.set(c, full(c.args));
     return memo.get(c)!;
   };
+  const own = (args: readonly unknown[]) => twinKeys(s, args);
   const branches = new Map<string, number>();
   const answers = new Map<string, number>();
+  const twins = new Set<string>();
+  const mine = new Map<string, number>();
   const add = (m: Map<string, number>, k: string) =>
     m.set(k, (m.get(k) ?? 0) + 1);
   for (const args of prior) {
@@ -224,6 +316,9 @@ export function pickMore(
     if (!l) throw Error(`${s.key} 공개한 조건을 다시 만들 수 없습니다.`);
     add(branches, l.item.branch);
     add(answers, l.answer);
+    for (const t of own(args)) twins.add(`t:${t}`);
+    const v = full(args);
+    if (v && v.twin) twins.add(`c:${v.twin}`);
   }
   const total = prior.length + more.count;
   const lanes = new Map<string, { args: unknown[]; look: Look }[]>();
@@ -231,6 +326,7 @@ export function pickMore(
   for (const args of more.each()) {
     const list = [...(args as readonly unknown[])];
     if (more.test?.(...(list as never[]))) continue;
+    if (more.audit?.(...(list as never[]))) continue;
     const look = lookAt(s, list);
     if (!look || taken.has(look)) continue;
     if (echoes(fitJosa(look.item.answer), look.stem)) continue;
@@ -253,28 +349,40 @@ export function pickMore(
       const lane = lanes.get(b)!;
       // 앞에서부터 쓸 수 있는 후보를 POOL개까지 모으고, 객관식이면 정답 번호가 가장 적게 쓰인 것을 고른다
       // (앞 묶음 검토의 흠 10 — 정답 번호 쏠림). 버린 후보는 다시 보지 않는다.
-      const pool: { c: (typeof lane)[number]; mark: string }[] = [];
+      const pool: {
+        c: (typeof lane)[number];
+        mark: string;
+        twin: string;
+        t: readonly string[];
+      }[] = [];
       for (let i = 0; i < lane.length && pool.length < (places ? POOL : 1); ) {
         const c = lane[i];
+        const t = own(c.args);
         const verdict =
-          taken.has(c.look) || (answers.get(c.look.answer) ?? 0) >= cap
+          taken.has(c.look) ||
+          (answers.get(c.look.answer) ?? 0) >= cap ||
+          t.some((k) => twins.has(`t:${k}`))
             ? false
             : judge(c);
-        if (verdict === false) {
+        if (verdict === false || (verdict.twin && twins.has(`c:${verdict.twin}`))) {
           lane.splice(i, 1);
           continue;
         }
-        pool.push({ c, mark: verdict === true ? "" : verdict });
+        pool.push({ c, mark: verdict.mark, twin: verdict.twin, t });
         i++;
       }
       if (!pool.length) continue;
-      const best = pool.reduce((x, y) =>
-        (places?.get(y.mark) ?? 0) < (places?.get(x.mark) ?? 0) ? y : x,
-      );
+      // 이 유형 안에서 덜 쓰인 정답 번호를 먼저, 같으면 차시 전체에서 덜 쓰인 번호를.
+      const score = (y: (typeof pool)[number]) =>
+        (mine.get(y.mark) ?? 0) * 1000 + (places?.get(y.mark) ?? 0);
+      const best = pool.reduce((x, y) => (score(y) < score(x) ? y : x));
       lane.splice(lane.indexOf(best.c), 1);
       taken.add(best.c.look);
       add(branches, b);
       add(answers, best.c.look.answer);
+      for (const k of best.t) twins.add(`t:${k}`);
+      if (best.twin) twins.add(`c:${best.twin}`);
+      if (best.mark) add(mine, best.mark);
       if (places && best.mark) add(places, best.mark);
       out.push(best.c.args);
       picked = true;
