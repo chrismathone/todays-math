@@ -996,28 +996,29 @@ export const basics: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "sum-of-fifth-powers",
+    key: "fifth-powers-inside-crossed-fractions",
     format: "단답형",
     difficulty: "심화하",
-    title: "두 근의 다섯제곱의 합",
+    title: "통분하면 다섯제곱의 합이 나오는 두 근의 분수식",
     ability: "calculation",
-    plan: "제곱의 합과 세제곱의 합을 곱한 식에서 남는 항을 빼어 구한다.",
-    why: "공식에 없는 차수를 낮은 차수의 두 식의 곱으로 만들어 내야 한다.",
+    plan: "통분하여 나온 다섯제곱의 합을 제곱의 합과 세제곱의 합의 곱에서 구한다.",
+    why: "통분한 분자의 차수에 맞는 공식이 없어 낮은 차수의 두 식의 곱으로 만들어 내야 한다.",
     concepts: [1, 2],
     pre: [PRE.symmetric, PRE.cube],
-    prompt: `이차방정식 $@=0$의 ${ROOTS}, $\\alpha^5+\\beta^5$의 값을 구하시오.`,
+    prompt: `이차방정식 $@=0$의 ${ROOTS}, $\\dfrac{\\alpha^3}{\\beta^2}+\\dfrac{\\beta^3}{\\alpha^2}$의 값을 구하시오.`,
     args: [
-      [-1, -1],
-      [-2, -1],
-      [-1, 1],
+      [1, -1],
+      [-2, 2],
+      [-4, 2],
       [-3, 1],
-      [2, 3],
+      [2, -2],
     ] as [b: number, c: number][],
     make(b: number, c: number) {
       const S = -b;
       const two = S * S - 2 * c;
       const three = S ** 3 - 3 * c * S;
-      const w = two * three - c * c * S;
+      const five = two * three - c * c * S;
+      const w = five / (c * c);
       return {
         branch: disc(1, b, c) > 0 ? "두 근이 실수" : "두 근이 허수",
         slots: [tri(1, b, c)],
@@ -1025,15 +1026,22 @@ export const basics: readonly HighSpec[] = [
         steps: [
           vieta(1, b, c),
           `$\\alpha^2+\\beta^2=${wrap(S)}^2-2\\times ${wrap(c)}=${two}$이고, $\\alpha^3+\\beta^3=${wrap(S)}^3-3\\times ${wrap(c)}\\times ${wrap(S)}=${three}$이다.`,
-          `$(\\alpha^2+\\beta^2)(\\alpha^3+\\beta^3)=\\alpha^5+\\beta^5+\\alpha^2\\beta^2(\\alpha+\\beta)$이다.`,
-          `따라서 $\\alpha^5+\\beta^5=${wrap(two)}\\times ${wrap(three)}-${wrap(c)}^2\\times ${wrap(S)}=${w}$이다.`,
+          `$(\\alpha^2+\\beta^2)(\\alpha^3+\\beta^3)=\\alpha^5+\\beta^5+\\alpha^2\\beta^2(\\alpha+\\beta)$이므로 $\\alpha^5+\\beta^5=${wrap(two)}\\times ${wrap(three)}-${wrap(c)}^2\\times ${wrap(S)}=${five}$이다.`,
+          `주어진 식을 통분하면 $\\dfrac{\\alpha^5+\\beta^5}{(\\alpha\\beta)^2}$이므로 구하는 값은 $\\dfrac{${five}}{${wrap(c)}^2}=${w}$이다.`,
         ],
       };
     },
     check([s]) {
       const f = E(s);
-      return res(powerSum(f, 5), [
+      const [z, w] = quadRoots(f);
+      // 두 근의 곱이 유리수이므로 1/w는 z를 그 곱으로 나눈 값이다.
+      const over = rat(val(n(1)).div(val(mul(z, w))));
+      const [iz, iw] = [times(w, over), times(z, over)];
+      const cube = (v: Sum) => mul(mul(v, v), v);
+      const value = plus(mul(cube(z), mul(iw, iw)), mul(cube(w), mul(iz, iz)));
+      return res(value, [
         ...both(f),
+        eq("\\alpha^5+\\beta^5", powerSum(f, 5)),
         eq("\\alpha^2+\\beta^2", powerSum(f, 2)),
         eq("\\alpha^3+\\beta^3", powerSum(f, 3)),
       ]);
