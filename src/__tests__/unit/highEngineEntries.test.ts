@@ -94,13 +94,13 @@ it("옛 판과 고친 판은 한 유형으로 센다 — 원 키 78개가 48유�
   expect([...families.values()].filter((f) => f.size > 1)).toEqual([]);
 });
 
-it("새 원작의 목록은 비어 있거나 채택 명부에서 만든 2,850행 그대로다", () => {
+it("새 원작의 목록은 비어 있거나 채택 명부에서 만든 3,900행 그대로다", () => {
   const made = buildItemEntries(readItemManifest());
   expect([render(EMPTY_ENTRIES), render(made)]).toContain(
     readFileSync(ITEM_ENTRIES_PATH, "utf8"),
   );
-  expect(made.source.rows).toBe(2850);
-  expect(made.groups).toHaveLength(570);
+  expect(made.source.rows).toBe(3900);
+  expect(made.groups).toHaveLength(780);
   // 회복한 행과 외부 ID도 유형 키도 겹치지 않는다.
   const old = new Set(
     LIVE_HIGH_ENGINE_ENTRIES.flatMap((e) => [e.externalId, e.familyKey]),
