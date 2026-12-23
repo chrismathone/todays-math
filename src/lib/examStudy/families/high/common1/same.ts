@@ -86,28 +86,59 @@ const content = (f: P): number => {
 /** x를 -x로 바꾼 식 */
 const flip = (f: P): P => f.put("x", X.times(-1));
 /**
+ * 식 f를 x 대신 x+t로 옮겨(정수 t) 차수 d · 최고차항의 계수 a인 f의 다음 계수 s를 0 이상 |da| 미만으로 맞추는 t.
+ * 옮기면 s가 da씩 바뀌므로 하나로 정해진다 — 평행이동한 두 식은 같은 대표로 옮겨진다. 일차 미만이거나 계수가 정수가
+ * 아니면 null.
+ */
+const shiftOf = (f: P): number | null => {
+  if (f.zero) return null;
+  const d = f.deg();
+  if (d < 1) return null;
+  const [a, s] = [f.at("x", d).frac, f.at("x", d - 1).frac];
+  if (a.d !== 1 || s.d !== 1) return null;
+  const m = Math.abs(d * a.n);
+  const r = ((s.n % m) + m) % m;
+  return (r - s.n) / (d * a.n);
+};
+/**
+ * 여러 식을 같은 평행이동(x 대신 x+t)과 부호 바꿈(x 대신 -x)으로 옮겨 본 모든 대표. 기준이 되는 식은 `anchors`의
+ * 차례(그 식의 대표로 t를 정한다)이다. HC10105 검토(0c11f377d): x를 1-x로 바꾼 짝(`["x^2+x+3","x+2","2x-5"]`와
+ * `["x^2-3x+5","x-3","2x+3"]`)이 x를 -x로 바꾼 것만 지우는 열쇠를 지났다.
+ */
+const moves = (fs: readonly P[], anchors: readonly number[]): (readonly P[])[] =>
+  [fs, fs.map(flip)].flatMap((g) => {
+    // 옮기기 전의 식은 넣지 않는다 — 넣으면 평행이동한 두 짝이 서로 다른 «가장 작은 것»을 고를 수 있다.
+    const out: (readonly P[])[] = [];
+    for (const i of anchors) {
+      const t = shiftOf(g[i]);
+      if (t !== null) out.push(t === 0 ? g : g.map((f) => f.put("x", X.plus(t))));
+    }
+    return out.length ? out : [g];
+  });
+/**
  * 나눗셈 A=BQ+R의 열쇠. 나누는 식과 몫의 자리(맞바꾸어도 A가 같다), 나누는 식과 몫의 상수배(나머지는 두 상수의
- * 곱으로 나눈다), A 전체의 상수배, x를 -x로 바꾼 것을 지운다. 몫을 묻든 나머지를 묻든 처음의 식을 묻든(조건과 답을
- * 맞바꾼 문항) 같은 열쇠이다.
+ * 곱으로 나눈다), A 전체의 상수배, x를 -x로 바꾼 것, x를 x+t(정수)로 옮긴 것을 지운다(x를 a-x로 바꾼 것도 둘을 이어
+ * 지운다). 몫을 묻든 나머지를 묻든 처음의 식을 묻든(조건과 답을 맞바꾼 문항) 같은 열쇠이다.
  */
 export const division = (B: P, Q: P, R: P): string => {
-  const one = (b: P, q: P, r: P) => {
+  const one = ([b, q, r]: readonly P[]) => {
     const [cb, cq] = [content(b), content(q)];
     const [u, v] = [b.over(cb).tex, q.over(cq).tex].sort();
     return `d:${u}|${v}|${r.over(cb * cq).tex}`;
   };
-  return [one(B, Q, R), one(flip(B), flip(Q), flip(R))].sort()[0];
+  // 옮겨 본 대표 가운데 «같은 대표»는 나누는 식이나 몫을 기준으로 맞춘 것이다. 두 기준을 모두 써서 가장 작은 것.
+  return moves([B, Q, R], [0, 1]).map(one).sort()[0];
 };
 /**
  * 알 수 없는 식들을 B로 나눈 나머지만 다루는 문항의 열쇠(두 식의 곱 · 일차식을 곱한 식의 나머지). 나머지들의
- * 차례 · 상수배, x를 -x로 바꾼 것을 지운다. `(B; R, S)`로 f(x)g(x)를 묻는 것과 `(B; R, L)`로 L·f(x)를 묻는 것은
- * 같은 계산이다.
+ * 차례 · 상수배, x를 -x로 바꾼 것, x를 x+t로 옮긴 것(나누는 식을 기준으로)을 지운다. `(B; R, S)`로 f(x)g(x)를 묻는
+ * 것과 `(B; R, L)`로 L·f(x)를 묻는 것은 같은 계산이다.
  */
 export const remainders = (B: P, ...rs: readonly P[]): string => {
-  const one = (b: P, list: readonly P[]) =>
+  const one = ([b, ...list]: readonly P[]) =>
     `m:${b.over(content(b)).tex}|${list
       .map((r) => r.over(content(r)).tex)
       .sort()
       .join("|")}`;
-  return [one(B, rs), one(flip(B), rs.map(flip))].sort()[0];
+  return moves([B, ...rs], [0]).map(one).sort()[0];
 };

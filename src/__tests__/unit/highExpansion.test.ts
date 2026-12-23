@@ -16,7 +16,8 @@ import {
   highItemFamilies,
   publishedSame,
 } from "@/lib/examStudy/families/high";
-import { gaps, pair, pairOf, triple, tripleFamily } from "@/lib/examStudy/families/high/common1/same";
+import { division, gaps, pair, pairOf, remainders, triple, tripleFamily } from "@/lib/examStudy/families/high/common1/same";
+import { P, p } from "@/lib/examStudy/families/high/mp";
 import { answerKey } from "@/lib/examStudy/families/high/check";
 import {
   echoes,
@@ -436,6 +437,16 @@ describe("확장 문항", () => {
     expect(pairOf(1, 1).startsWith("!")).toBe(true);
     expect(tripleFamily(1, 1).startsWith("!")).toBe(true);
     expect(triple(3, 3, 1)).toContain(tripleFamily(3, 3));
+  });
+  it("나눗셈의 «같은 수» 열쇠는 x를 a-x · x+t로 바꾼 것도 같은 것으로 본다(HC10105 0c11f377d 검토)", () => {
+    // swapped-divisor-and-quotient: x를 1-x로 바꾼 짝(나머지의 부호까지)
+    expect(division(p("x+2"), p("x^2+x+3"), p("2x-5"))).toBe(division(p("x-3"), p("x^2-3x+5"), p("2x+3")));
+    // height-from-volume ["2x+4","x^2+2x-4"]와 공개한 coefficients-by-exact-division ["x^2+4x-1",3](x를 x+1로)
+    expect(division(p("x^2+2x-4"), p("2x+4"), P.num(0))).toBe(division(p("x^2+4x-1"), p("x+3"), P.num(0)));
+    // 옮기지 않은 다른 나눗셈은 다르다.
+    expect(division(p("x+2"), p("x^2+x+3"), p("2x-5"))).not.toBe(division(p("x+2"), p("x^2+x+3"), p("2x-3")));
+    // 나머지만 다루는 열쇠도 나누는 식을 기준으로 옮긴다.
+    expect(remainders(p("x^2+1"), p("x+2"), p("x-1"))).toBe(remainders(p("x^2+2x+2"), p("x+3"), p("x")));
   });
   it("서술형 채점의 부분 점수 · 대안 · 오류가 서로 겹치지 않고, 오류가 만점 줄과 같지 않다(HC10104 검토)", () => {
     type Crit = {

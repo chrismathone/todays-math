@@ -161,7 +161,8 @@ const twoLetterQuotient = spec({
     // y를 -y로 바꾸면 (m, a, b, r)이 (-m, -a, b, -r)이 된다.
     twin: (m, a, b, r) => either([m, a, b, r], [-m, -a, b, -r]),
     same: (m, a, b, r) => [`xy:${either([m, a, b, r], [-m, -a, b, -r])}`],
-    count: 6,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(m: number, a: number, b: number, r: number) {
     const { A, B, Q, wrong } = letterWrongs(m, a, b, r);
@@ -193,9 +194,9 @@ function blankValues(p0: number, q: number, c: number, u: number, v: number) {
   const list: Wrong[] = [];
   const c1 = (k - q) / p0;
   if (Number.isInteger(c1))
-    list.push([p0 + c1 + (q * c1 + v) + c1, "$x$의 계수를 견줄 때 나머지의 $x$의 계수를 빠뜨렸다."]);
-  list.push([a + b - c, "몫을 $x-c$로 놓아 $c$의 부호가 반대가 되었다."]);
-  list.push([a + q * c + c, "$b$를 구할 때 나머지의 상수항을 더하지 않았다."]);
+    list.push([p0 + c1 + (q * c1 + v) + c1, "남은 식의 $x$의 계수를 나머지의 $x$의 계수와 견주지 않고 $0$으로 놓았다."]);
+  list.push([a + b - c, "몫의 상수항과 $c$를 견줄 때 부호를 바꾸어 $c$의 부호가 반대가 되었다."]);
+  list.push([a + q * c + c, "남은 식의 상수항을 나머지의 상수항과 견주지 않고 $0$으로 놓았다."]);
   list.push([a + b, "$a+b$의 값만 구하고 $c$를 더하지 않았다."]);
   list.push([1 + a + k + b, "$a+b+c$ 대신 나누어지는 식의 계수의 합을 구했다."]);
   return { k, a, b, answer: a + b + c, wrong: distinct(String(a + b + c), list) };
@@ -207,8 +208,8 @@ const blankCoefficients = spec({
   difficulty: "기본",
   title: "몫과 나머지가 주어진 나눗셈의 빈 계수",
   ability: "understanding",
-  plan: "나눗셈의 관계식을 세워 우변을 전개하고, 한 문자만 남는 계수부터 견준다.",
-  why: "관계식을 전개해 계수를 견주는 한 번의 과정이다.",
+  plan: "직접 나누어 몫과 나머지를 a, b로 나타내고, 주어진 몫 · 나머지와 견준다.",
+  why: "직접 나눈 결과를 주어진 몫 · 나머지와 견주는 한 번의 과정이다.",
   concepts: [2],
   pre: [EXPAND, EQUATION],
   prompt:
@@ -234,19 +235,23 @@ const blankCoefficients = spec({
   make(p0: number, q: number, c: number, u: number, v: number) {
     const B = P.coef([1, p0, q]);
     const R = P.coef([u, v]);
-    const C = P.v("c");
     const { k, a, b, answer, wrong } = blankValues(p0, q, c, u, v);
     const term = X.times(k).tex;
-    const xc = C.times(p0).plus(q + u).tex;
+    // 직접 나눈다(HC10105 0c11f377d 검토: 관계식의 우변을 미지수 c를 둔 채 전개해 견주는 것은 뒤 차시의 미정계수법).
+    const A1 = P.v("a").minus(p0);
+    const L = P.num(k - q).minus(A1.times(p0));
+    const C0 = P.v("b").minus(A1.times(q));
+    const mid = k - q === 0 ? "" : tail(X.times(k - q));
     return signSafe(
       {
         branch: c > 0 ? "몫의 상수항이 양수" : "몫의 상수항이 음수",
         slots: [k > 0 ? `+${term}` : term, B.tex, R.tex],
         answer: `$${answer}$`,
         steps: [
-          `나눗셈의 관계식에서 $x^3+ax^2${k > 0 ? "+" : ""}${term}+b=(${B.tex})(x+c)${tail(R)}$이다. 우변을 전개하면 $x^3+(${C.plus(p0).tex})x^2${/[+-]/.test(xc.slice(1)) ? `+(${xc})` : xc.startsWith("-") ? xc : `+${xc}`}x${tail(C.times(q).plus(v))}$이다.`,
-          `$x$의 계수를 견주면 $${xc}=${k}$이므로 $c=${c}$이다.`,
-          `$x^2$의 계수와 상수항을 견주면 $a=${a}$, $b=${b}$이다. 따라서 $a+b+c=${answer}$이다.`,
+          `$x^3+ax^2${k > 0 ? "+" : ""}${term}+b$에서 $x(${B.tex})$를 빼면 $(${A1.tex})x^2${mid}+b$가 남고, 여기에서 $(${A1.tex})(${B.tex})$를 빼면 $(${L.tex})x${tail(C0)}$가 남는다.`,
+          `남은 식은 일차 이하의 식이므로 나눗셈이 끝나고, 몫은 $x+${A1.tex}$, 나머지는 $(${L.tex})x${tail(C0)}$이다.`,
+          `주어진 나머지 $${R.tex}$와 $x$의 계수를 견주면 $${L.tex}=${u}$이므로 $a=${a}$이다.`,
+          `몫을 견주면 $c=${A1.tex}$이므로 $c=${c}$이고, 상수항을 견주면 $${C0.tex}=${v}$이므로 $b=${b}$이다. 따라서 $a+b+c=${answer}$이다.`,
         ],
         wrong,
       },
@@ -290,7 +295,8 @@ const integerDivision = spec({
       const [Q, R] = P.coef([d3, d2, d1, d0]).div(X.plus(s));
       return [division(X.plus(s), Q, R)];
     },
-    count: 6,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(d3: number, d2: number, d1: number, d0: number, s: number) {
     const A = P.coef([d3, d2, d1, d0]);
@@ -436,6 +442,11 @@ const letterByQuadratic = spec({
     const Q = X.plus(Y.times(a));
     const R = X.times(Y.pow(2)).times(u).plus(Y.pow(3).times(v));
     const A = B.times(Q).plus(R);
+    // 기준은 나눗셈의 세 단계(첫째 뺄셈 · 둘째 뺄셈 · 끝난 까닭)이다. 발문이 묻지 않은 검산에는 점수를 두지 않는다
+    // (HC10105 0c11f377d 검토: 바르게 풀고도 7점 중 5점).
+    const rest = A.minus(X.times(B));
+    const second = Y.times(a);
+    const wrongFirst = slip(A, B, 0, 1);
     const wrongLast = slip(A, B, 1, 1);
     return {
       branch: nn > 0 ? "나누는 식의 y²의 계수가 양수" : "나누는 식의 y²의 계수가 음수",
@@ -444,22 +455,22 @@ const letterByQuadratic = spec({
       steps: [
         `$y$는 상수처럼 보고 $x$에 대한 내림차순으로 정리하여 나눈다.`,
         [
-          trail(A, B),
-          `첫째 뺄셈을 바르게 하였다.`,
-          `몫을 $x+ky$로 놓고 나누는 식과의 곱을 나누어지는 식과 견주어 $k$를 정해도 된다.`,
+          `$${A.tex}$에서 $x(${B.tex})$를 빼면 $${rest.tex}$가 남는다.`,
+          `몫의 첫 항 $x$는 바르게 정했으나 뺀 결과의 한 항이 틀렸다.`,
+          `$x$에 대한 내림차순의 세로셈으로 써도 된다.`,
+          `첫째 뺄셈에서 $${wrongFirst ? wrongFirst[2].tex : "xy^2"}$를 빼지 않고 더하였다.`,
+        ],
+        [
+          `여기에서 $${second.tex}(${B.tex})$를 빼면 $${R.tex}$가 남는다.`,
+          `몫의 둘째 항 $${second.tex}$는 바르게 정했으나 뺀 결과의 한 항이 틀렸다.`,
+          `남은 식의 최고차항을 나누는 식의 최고차항 $x^2$으로 나누어 몫의 둘째 항을 정해도 된다.`,
           `둘째 뺄셈에서 $${wrongLast ? wrongLast[2].tex : "xy^2"}$를 빼지 않고 더하였다.`,
         ],
         [
           `남은 $${R.tex}$는 $x$에 대한 일차식이고 나누는 식은 $x$에 대한 이차식이므로 나눗셈이 끝난다.`,
-          `남은 식의 $x$에 대한 차수와 나누는 식의 차수를 견주었다.`,
-          `나머지를 $x$에 대한 일차 이하의 식으로 놓고 관계식의 계수를 견주어 구해도 된다.`,
+          `남은 식이 $x$에 대한 일차식임만 쓰고 나누는 식의 차수와 견주지 않았다.`,
+          `남은 식에 $x^2$의 항이 없어 나누는 식의 최고차항 $x^2$으로 더 나눌 수 없다고 써도 된다.`,
           `$x$와 $y$의 차수를 더해 세어 $${R.tex}$를 삼차식으로 보고 나눗셈을 계속하였다.`,
-        ],
-        [
-          `확인하면 $(${B.tex})(${Q.tex})${tail(R)}=${A.tex}$이다.`,
-          `나누는 식과 몫의 곱을 바르게 전개하였다.`,
-          `$y=1$을 넣은 한 문자 식의 나눗셈과 견주어 확인해도 된다.`,
-          `나누는 식과 몫의 곱에 나머지를 더하지 않고 견주었다.`,
         ],
         `따라서 몫은 $${Q.tex}$, 나머지는 $${R.tex}$이다.`,
       ],
@@ -469,7 +480,9 @@ const letterByQuadratic = spec({
     const [q, r] = divide(put(E(A), "y", 1), put(E(B), "y", 1));
     need(degree(q) === 1 && degree(r) === 1);
     const R = `(${value(coef(r, "x", 1))})xy^2+(${value(coef(r, "x", 0))})y^3`;
-    return res(`$${homogeneous(q, 1)}$, $${R}$`, E(R), E(R), E(A));
+    // 첫째 뺄셈의 남은 식: 몫의 첫 항이 x이다(나누어지는 식과 나누는 식의 최고차항이 x³, x²).
+    const rest = plus(E(A), scale(times(E("x"), E(B)), -1));
+    return res(`$${homogeneous(q, 1)}$, $${R}$`, rest, E(R), E(R));
   },
 });
 
@@ -498,7 +511,8 @@ const boxSurface = spec({
       return ((a === 0 || b === 0 || c === 0) && "길이가 x 하나") || (!small(V, 60) && "계수가 큼");
     },
     same: (a, b, k, c) => [division(X.plus(a).times(X.plus(b)), X.times(k).plus(c), P.num(0))],
-    count: 6,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(a: number, b: number, k: number, c: number) {
     const [L, W, H] = [X.plus(a), X.plus(b), X.times(k).plus(c)];
@@ -514,14 +528,15 @@ const boxSurface = spec({
         `직육면체의 부피는 (밑넓이)$\\times$(높이)이므로 높이는 부피를 밑넓이로 나눈 몫이다.`,
         [
           `밑넓이는 $(${L.tex})(${W.tex})=${base.tex}$이다.`,
-          `밑넓이를 가로와 세로의 곱으로 세웠다.`,
+          `밑넓이를 가로와 세로의 곱으로 세웠으나 전개한 식의 한 항이 틀렸다.`,
           `부피를 가로의 식으로 먼저 나누고 그 몫을 세로의 식으로 다시 나누어도 된다.`,
           `밑넓이를 가로와 세로의 합으로 보았다.`,
         ],
         [
           `${trail(V, base)} 나머지가 $0$이므로 높이는 $${H.tex}$이다.`,
-          `첫째 뺄셈을 바르게 하였다.`,
-          `높이를 $px+q$로 놓고 밑넓이와의 곱을 부피와 견주어도 된다.`,
+          // 기준 1이 허용한 «두 번 나누기»도 여기서 점수를 잃지 않게 한다(0c11f377d 검토).
+          `첫째 뺄셈까지만 바르게 했거나, 가로의 식으로 나눈 몫까지만 바르게 구하였다.`,
+          `부피를 가로의 식으로 나눈 몫을 세로의 식으로 다시 나누어 나머지가 $0$이고 몫이 $${H.tex}$임을 보여도 된다.`,
           `마지막 뺄셈에서 상수항을 빼지 않고 더하여 나머지가 $0$이 아니게 되었다.`,
         ],
         [
@@ -586,7 +601,8 @@ const divisorFactor = spec({
     // x를 -x로 바꾸면 (−s, −t, −u, v)이다.
     twin: (s, t, u, v) => either([s, t, u, v], [-s, -t, -u, v]),
     same: (s, t, u, v) => [`fr:${either([s, t, u, v], [-s, -t, -u, v])}`],
-    count: 6,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(s: number, t: number, u: number, v: number) {
     const [S, T] = [X.minus(s), X.minus(t)];
@@ -711,7 +727,8 @@ const cubicFromConstant = spec({
       return (!small(f, 20) && "계수가 큼") || (q * c + v === 0 && "상수항이 0");
     },
     same: (p0, q, c, u, v) => [division(P.coef([1, p0, q]), X.plus(c), P.coef([u, v]))],
-    count: 6,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(p0: number, q: number, c: number, u: number, v: number) {
     const B = P.coef([1, p0, q]);
@@ -800,7 +817,8 @@ const letterUnknowns = spec({
 const remainderBySquare = spec({
   key: "remainder-by-square-of-quadratic",
   format: "서술형",
-  difficulty: "응용",
+  // 몫을 다시 나눈 관계식을 넣는 구조가 심화하인 two-divisions-in-a-row와 같고 계산은 더 길다(0c11f377d 검토).
+  difficulty: "심화하",
   title: "몫을 다시 나눈 결과로 구하는 제곱식으로 나눈 나머지",
   ability: "reasoning",
   plan: "몫의 관계식을 처음 관계식에 넣어 (나누는 식)²으로 묶고, 남은 식의 차수를 확인한다.",
@@ -823,7 +841,8 @@ const remainderBySquare = spec({
     // x를 -x로 바꾸면 (p, u, s)의 부호가 바뀐다.
     twin: (p0, q, u, v, s, t) => either([p0, q, u, v, s, t], [-p0, q, -u, v, -s, t]),
     same: (p0, q, u, v, s, t) => [`sq:${either([p0, q, u, v, s, t], [-p0, q, -u, v, -s, t])}`],
-    count: 8,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(p0: number, q: number, u: number, v: number, s: number, t: number) {
     const B = P.coef([1, p0, q]);
@@ -838,19 +857,19 @@ const remainderBySquare = spec({
         `나눗셈의 관계식에서 $f(x)=(${B.tex})Q(x)${tail(R)}$이다.`,
         [
           `$Q(x)$를 $${B.tex}$로 나눈 몫을 $S(x)$라 하면 나머지가 $${R2.tex}$이므로 $Q(x)=(${B.tex})S(x)${tail(R2)}$이다.`,
-          `$Q(x)$에 대한 나눗셈의 관계식을 세웠다.`,
+          `$Q(x)$에 대한 관계식의 꼴은 세웠으나 나머지를 잘못 옮겼다.`,
           `$Q(x)$에서 $${B.tex}$로 나누어떨어지는 부분과 나머지 $${R2.tex}$를 나누어 써도 된다.`,
           `$Q(x)$의 관계식에서 나머지를 빠뜨려 $Q(x)=(${B.tex})S(x)$로 썼다.`,
         ],
         [
           `이것을 처음 식에 넣으면 $f(x)=(${B.tex})^2S(x)+(${B.tex})(${R2.tex})${tail(R)}$이고, 앞의 항은 $(${B.tex})^2$으로 나누어떨어지므로 남는 부분은 $${rest}=${ans.tex}$이다.`,
-          `$Q(x)$의 식을 처음 관계식에 넣어 정리하였다.`,
+          `$Q(x)$의 식을 처음 관계식에 넣었으나 남는 부분을 전개하지 않았거나 전개에서 한 항이 틀렸다.`,
           `$f(x)$에서 $(${B.tex})^2S(x)$를 뺀 식을 바로 전개하여 남는 부분을 구해도 된다.`,
           `$(${B.tex})(${R2.tex})$도 $(${B.tex})^2$으로 나누어떨어진다고 보아 지웠다.`,
         ],
         [
           `$${ans.tex}$는 삼차식이므로 사차식 $(${B.tex})^2$보다 차수가 낮아 나머지가 될 수 있다.`,
-          `남은 식의 차수를 나누는 식의 차수와 견주었다.`,
+          `남은 식이 삼차식임만 밝히고 나누는 식의 차수와 견주지 않았다.`,
           `$(${B.tex})^2$을 전개하지 않고 차수 $4$만 견주어도 된다.`,
           `남은 식을 다시 $${B.tex}$로 나누어 $${R.tex}$만 나머지로 보았다.`,
         ],
@@ -894,7 +913,8 @@ function powerWrongs(m: number, nn: number, c: number): Wrong[] {
 const powersByQuadratic = spec({
   key: "powers-by-x-squared-minus-c",
   format: "객관식",
-  difficulty: "심화하",
+  // x²을 상수로 바꾸는 한 가지 판단을 되풀이하므로 응용이다(0c11f377d 검토).
+  difficulty: "응용",
   title: "x²-c로 나눈 거듭제곱의 나머지",
   ability: "reasoning",
   plan: "x^k을 x^{k-2}(x²-c)+cx^{k-2}로 써서 x²을 c로 바꾸어 가며 차수를 낮추고, 지수의 홀짝으로 나머지의 꼴을 가른다.",
@@ -913,8 +933,10 @@ const powersByQuadratic = spec({
     test: (m, nn, c) =>
       (Math.max(Math.abs(c) ** Math.floor(m / 2), Math.abs(c) ** Math.floor(nn / 2)) * Math.abs(c) > 250 && "값이 큼") ||
       (powerWrongs(m, nn, c).length < 4 && "오답이 모자람"),
-    same: (m, nn, c) => [`pw:${m},${nn},${c}`],
-    count: 10,
+    // 나누어지는 식이 같고 c의 부호만 다른 두 문항은 같은 판단이다(0c11f377d 검토 170 · 175, 172 · 173).
+    same: (m, nn, c) => [`pw:${m},${nn},${Math.abs(c)}`],
+    // 상수만 달라 판단이 같은 문항은 다섯까지. 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(m: number, nn: number, c: number) {
     const D = X.pow(2).minus(c);
@@ -932,9 +954,9 @@ const powersByQuadratic = spec({
       slots: [m, nn, D.tex],
       answer: `$${right.tex}$`,
       steps: [
-        `$k\\ge 2$일 때 $x^k=x^{k-2}(${D.tex})${sgn(c)}x^{k-2}$이므로, $x^k$을 $${D.tex}$로 나눈 나머지는 $${c}x^{k-2}$을 나눈 나머지와 같다. 곧 나머지를 구할 때는 $x^2$을 $${c}$로 바꾸어 가며 차수를 낮추면 된다.`,
+        `$k\\ge 2$일 때 $x^k=x^{k-2}(${D.tex})${sgn(c)}x^{k-2}$이므로, $x^k$을 $${D.tex}$로 나눈 나머지는 $${D.tex}$로 나눈 $${c}x^{k-2}$의 나머지와 같다. 곧 나머지를 구할 때는 $x^2$을 $${c}$로 바꾸어 가며 차수를 낮추면 된다.`,
         `지수가 홀수이면 $x$ 하나가 남고, 짝수이면 상수가 된다. ${say(m)}, ${say(nn)} 바뀐다.`,
-        `두 식을 더한 $${right.tex}$는 일차식으로 나누는 식보다 차수가 낮으므로 구하는 나머지는 $${right.tex}$이다.`,
+        `두 식을 더한 $${right.tex}$는 일차식이어서 나누는 식보다 차수가 낮으므로 구하는 나머지는 $${right.tex}$이다.`,
       ],
       wrong: powerWrongs(m, nn, c),
     };
@@ -1076,7 +1098,8 @@ const borrowQuotient = spec({
       return (borrowHolds(d, k, u, v, N - 1) && "시작이 느슨함") || (d + v === 0 && "나머지의 상수항이 0");
     },
     same: (d, k, u, v) => [division(X.pow(2).plus(d), X.plus(k), P.coef([u, v]))],
-    count: 8,
+    // 상수만 달라 판단이 같은 문항은 다섯까지(0c11f377d 검토). 갈래 둘의 상한(절반)으로 넷이다.
+    count: 4,
   },
   make(d: number, k: number, u: number, v: number) {
     const N = borrowStart(d, k, u, v)!;
@@ -1096,20 +1119,21 @@ const borrowQuotient = spec({
         `$${N_(A)}$을 $n$에 대한 다항식으로 보고 $${N_(B)}$로 나눈다. ${trail(A, B).replaceAll("x", "n")}`,
         [
           `따라서 다항식의 몫은 $${N_(Q)}$, 나머지는 $${N_(R)}$이고 $${N_(A)}=(${N_(B)})(${N_(Q)})${tail(R).replaceAll("x", "n")}$이다.`,
-          `다항식의 나눗셈으로 몫과 나머지를 구했다.`,
-          `$(${N_(B)})(${N_(Q)})$를 전개하여 $${N_(A)}$에서 빼어 남는 식을 구해도 된다.`,
+          `다항식의 몫 $${N_(Q)}$는 바르게 구했으나 나머지의 한 항이 틀렸다.`,
+          // 처음부터 몫을 하나 작게 놓는 풀이도 다항식의 나눗셈을 한 것으로 본다(0c11f377d 검토).
+          `$(${N_(B)})(${N_(Q)})$를 전개하여 $${N_(A)}$에서 빼어 남는 식을 구해도 되고, 처음부터 몫을 $${N_(Q1)}$로 놓아 $${N_(A)}-(${N_(B)})(${N_(Q1)})=${N_(R1)}$을 구해도 된다.`,
           `마지막 뺄셈에서 상수항을 빼지 않고 더하였다.`,
         ],
         [
           `그런데 $n\\ge ${N}$이면 $${N_(R)}\\le ${u * N + v}<0$이므로 $${N_(R)}$는 자연수의 나눗셈의 나머지가 될 수 없다. 몫에서 $1$을 빌려 쓰면 몫은 $${N_(Q1)}$, 나머지는 $${N_(R)}+(${N_(B)})=${N_(R1)}$이다.`,
-          `다항식의 나머지가 음수임을 보였다.`,
-          `몫을 $${N_(Q1)}$로 놓고 $${N_(A)}-(${N_(B)})(${N_(Q1)})$을 계산해도 된다.`,
+          `다항식의 나머지가 음수임만 보이고 몫에서 $1$을 빌려 고치지 않았다.`,
+          `처음부터 몫을 $${N_(Q1)}$로 놓은 풀이는 다항식의 나머지가 음수여서 몫을 하나 작게 놓았다는 까닭을 쓰면 된다.`,
           `다항식의 나머지 $${N_(R)}$를 그대로 자연수의 나머지로 보았다.`,
         ],
         [
           `$${N_(R1)}=n(${nu})${tail(P.num(d + v))}$이고 $n\\ge ${N}$이면 $n(${nu})\\ge ${N}\\times ${N + u}$이므로 $${N_(R1)}\\ge ${low}$이다. 또 $(${N_(B)})-(${N_(R1)})=${N_(R.times(-1))}>0$이므로 $0\\le ${N_(R1)}<${N_(B)}$이다.`,
-          `고친 나머지가 $0$ 이상임을 보였다.`,
-          `$n=${N}$일 때 고친 나머지가 $0$ 이상이고, $n$이 $1$ 커질 때마다 고친 나머지가 커진다는 것으로 보여도 된다.`,
+          `고친 나머지가 $0$ 이상임만 보이고 나누는 수보다 작음은 보이지 않았다.`,
+          `$n=${N}$일 때 고친 나머지가 $0$ 이상이고 $n$이 $1$ 커질 때마다 고친 나머지가 커진다는 것으로 $0$ 이상임을 보여도 된다. 나누는 수보다 작음은 따로 보인다.`,
           `몫에서 $1$을 빌릴 때 $${N_(B)}$ 대신 $n^2$만 더하여 나머지를 $${N_(R.plus(X.pow(2)))}$으로 썼다.`,
         ],
         `따라서 몫은 $${N_(Q1)}$, 나머지는 $${N_(R1)}$이다.`,
@@ -1146,6 +1170,9 @@ export const x05Extra: readonly HighSpec[] = [
   letterUnknowns,
   remainderBySquare,
   powersByQuadratic,
-  sharedFactors,
+  // remainder-by-shared-factors: 두 일차식의 나머지로 이차식의 나머지를 연립해 구하는 것은 나머지정리(HC10109)의
+  // 활용이라 이 차시에서 뺀다(0c11f377d 검토). 구조는 HC10109에서 다시 쓸 수 있게 남겨 둔다.
   borrowQuotient,
 ];
+/** 이 차시에서 뺀 새 구조(뒤 차시에서 다시 쓴다) */
+export const x05Later: readonly HighSpec[] = [sharedFactors];
