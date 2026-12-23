@@ -222,7 +222,9 @@ test("every finite candidate has an independently correct exact answer, unique p
   const identities = new Map<string, string>();
   let count = 0;
   for (const def of definitions) {
-    assert.ok(def.curriculum?.unit && [1, 2].includes(def.curriculum.semester));
+    assert.ok(
+      def.curriculum?.unit && [1, 2].includes(def.curriculum.semester ?? 0),
+    );
     const parameters = new Set<string>();
     for (let i = 0; i < def.domainSize; i++) {
       const candidate = def.problemAt(i),
