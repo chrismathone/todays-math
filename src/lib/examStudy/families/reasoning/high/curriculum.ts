@@ -16,10 +16,19 @@ export type HighLesson = {
   /** 교육부 고시 제2022-33호 별책 8의 코드. 문장은 저장소에 옮기지 않는다. */
   standards: readonly string[];
   scope: HighScope;
+  /** 성취기준의 직접 범위가 아니라 확장인 차시만. 확장이라는 사실과 연 근거를 문항의 메타데이터에도 남긴다. */
+  extension?: string;
 };
 export type HighConcept = { id: string; section: string; term: string };
 
-type Row = readonly [section: string, standards: string, scope?: "review"];
+type Row = readonly [
+  section: string,
+  standards: string,
+  scope?: "review" | { extension: string },
+];
+/** 2026-12-23 총괄 결정. 근거의 전문은 `docs/planning/tracks/reports/high-common1-roots-20261223.md` 2절 */
+const ABSOLUTE_EQUATIONS =
+  "10공수1-02-02의 직접 범위가 아니라 확장이다. 고시 제2022-33호 별책 8의 공통수학1에서 절댓값은 10공수1-02-10(일차부등식)에만 나온다. 학원 차시 이름에 있는 주제이므로 절댓값 기호를 포함한 일차, 이차방정식까지로 좁혀 연다. 가우스 기호는 다루지 않는다.";
 const chapters: readonly (readonly [string, readonly Row[]])[] = [
   [
     "1. 다항식",
@@ -48,7 +57,11 @@ const chapters: readonly (readonly [string, readonly Row[]])[] = [
       ["i의 거듭제곱", "02-01"],
       ["음수의 제곱근", "02-01"],
       ["이차방정식", "02-02"],
-      ["절댓값(가우스) 기호를 포함한 방정식", "02-02", "review"],
+      [
+        "절댓값(가우스) 기호를 포함한 방정식",
+        "02-02",
+        { extension: ABSOLUTE_EQUATIONS },
+      ],
       ["이차방정식의 판별식", "02-02"],
       ["이차방정식의 근과 계수의 관계", "02-03"],
       ["이차방정식의 식 구하기", "02-03"],
@@ -105,7 +118,8 @@ export const HIGH_LESSONS: readonly HighLesson[] = chapters.flatMap(
       chapter,
       section,
       standards: standards.split(" ").map((s) => `10공수1-${s}`),
-      scope: scope ?? "linked",
+      scope: scope === "review" ? scope : ("linked" as const),
+      ...(typeof scope === "object" && scope),
     })),
 );
 const byCode = new Map(HIGH_LESSONS.map((l) => [l.code, l]));
@@ -242,6 +256,13 @@ const terms: Readonly<Record<string, readonly string[]>> = {
     "이차방정식의 실근과 허근",
     "이차방정식의 근을 대입하여 얻는 조건",
     "계수가 무리수이거나 문자인 이차방정식",
+  ],
+  HC10207: [
+    "절댓값 기호를 포함한 일차방정식",
+    "절댓값 기호 안의 식의 부호에 따라 범위를 나눈 풀이",
+    "절댓값 기호를 포함한 이차방정식",
+    "실수의 제곱을 절댓값의 제곱으로 바꾼 치환",
+    "절댓값 기호를 포함한 방정식의 실근의 개수",
   ],
   HC10208: [
     "판별식",
