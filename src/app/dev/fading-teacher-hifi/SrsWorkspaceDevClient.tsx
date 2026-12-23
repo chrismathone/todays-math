@@ -6,6 +6,7 @@ import type { TeacherWireFixture } from "@/components/fading/teacher/fixture";
 import { createTeacherFixtureSource } from "@/components/fading/teacher/fixtureSource";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
 import { arcadeCheckFixture } from "@/components/math-arcade/arcadeCheckFixture";
+import { createMathStudyLocalSource } from "@/components/math-study/teacher/source";
 import s from "@/components/fading/teacher/TeacherHifiGallery.module.css";
 import workroom from "@/components/unified/Workroom.module.css";
 
@@ -17,6 +18,31 @@ export function SrsWorkspaceDevClient({
   gate: FadingGate;
 }) {
   const source = useMemo(() => createTeacherFixtureSource(fixture), [fixture]);
+  // 수학 학습실 «과제» — 서버 없이 메모리로(출제 · 취소가 이 화면 안에서만 돈다)
+  const study = useMemo(
+    () =>
+      createMathStudyLocalSource([
+        {
+          id: "00000000-0000-4000-8000-0000000000a1",
+          name: "중1 화목반",
+          grade: "중1",
+          students: ["김하나", "이두리", "박세나"].map((name, i) => ({
+            id: `00000000-0000-4000-8000-0000000001${i}0`,
+            name,
+          })),
+        },
+        {
+          id: "00000000-0000-4000-8000-0000000000a2",
+          name: "초5 월수반",
+          grade: "초5",
+          students: ["최네오", "정다섯"].map((name, i) => ({
+            id: `00000000-0000-4000-8000-0000000002${i}0`,
+            name,
+          })),
+        },
+      ]),
+    [],
+  );
   return (
     <div className={`${s.root} ${workroom.workspace}`}>
       <aside className={s.rail} aria-label="작업실 위치">
@@ -42,6 +68,7 @@ export function SrsWorkspaceDevClient({
           fadingGate={gate}
           source={source}
           arcade={arcadeCheckFixture}
+          study={study}
           legacy={
             <section aria-label="기존 SRS 현황 표본">
               <h2>기존 SRS 현황</h2>

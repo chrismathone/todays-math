@@ -41,6 +41,7 @@ const PROD = true;
 /** 아직 메뉴에 없는 것 · 메뉴 밖에서 따로 돌려 보는 것 — 직접 써 볼 수 있는 화면. */
 const FEATURE: Row[] = [
   ["math-arcade", "수학 학습실", PROD],
+  ["math-explorers", "수학 탐험 · 도감 (학생 화면에서 걷음)", PROD],
   ["stepwise", "단계별 풀이 — 다음 줄 쓰기", PROD],
   ["fading", "오늘의 기억 · 개념 복습 화면"],
   ["explorer-srs", "수학 탐험 안 개념 복습"],

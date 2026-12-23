@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
+import type { MathStudyDay } from "@/contracts/mathStudyHomework.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
   boardRecordCondition,
@@ -74,6 +75,7 @@ import {
   ArcadeHomeCard,
   ArcadeLobby,
   arcadeOpen,
+  type ArcadeLobbyHomework,
   type ArcadeToday,
 } from "./ArcadeLobby";
 import { TruthGame } from "./TruthGame";
@@ -221,6 +223,7 @@ export function ArcadeApp({
   startCrushDifficulty = "normal",
   studentId,
   weakKinds = NO_WEAK,
+  homework,
   onHome,
   lobbyAction,
 }: {
@@ -228,6 +231,11 @@ export function ArcadeApp({
   studentId?: string;
   /** 계정의 기록에서 센 이 단원의 다시 볼 유형 — `studentId` 와 같이 온다(시연은 브라우저의 것을 쓴다). */
   weakKinds?: WeakKinds;
+  /**
+   * 과제 모드(`/learn/arcade?homework=&date=`) — 그날 몫. 목록에는 과제 게임만 진행과 함께 보이고,
+   * 한 판을 마치면 과제 칸을 실어 보낸다(`sendArcadeRound` 의 `homework`). 학생(`studentId`)이 있을 때만 쓴다.
+   */
+  homework?: MathStudyDay;
   /** «학습 홈» — 없으면 시연의 홈 카드로 간다. */
   onHome?: () => void;
   /** 목록 머리의 단추 — 학생 화면의 «단원 바꾸기». */
@@ -242,7 +250,8 @@ export function ArcadeApp({
   boardLead?: number;
   theme: JourneyTheme;
   guide: GuideId | null;
-  today: ArcadeToday;
+  /** 시연의 «오늘 학습» 상태(`/dev/math-arcade`) — 학생 화면은 주지 않는다: 학습실은 늘 열려 있다(원장님 2026-12-23). */
+  today?: ArcadeToday;
   seed: number;
   /** 처음 보일 자리 — 시연 · 화면 찍기가 바로 그 게임을 연다 */
   start?: "home" | "lobby" | ArcadeGameId;
@@ -274,8 +283,47 @@ export function ArcadeApp({
     [pool.chapterKey, pool.chapterTitle, pool.exampleConcepts],
   );
   const { gesture, cue } = useArcadeRoundSounds();
-  const open = arcadeOpen(today);
+  const open = today === undefined || arcadeOpen(today);
   const [weakNow, setWeakNow] = useState(weakKinds);
+  // 과제 모드 — 이 화면에서 마친 판만큼 진행을 올린다(서버는 받은 판을 센다 · 학생 홈은 다시 읽어 맞춘다)
+  const [played, setPlayed] = useState<readonly ArcadeGameId[]>([]);
+  const task = useMemo<ArcadeLobbyHomework | undefined>(() => {
+    if (!homework) return undefined;
+    const games = homework.games.map((g) => ({
+      ...g,
+      done: Math.min(
+        g.need,
+        g.done + played.filter((game) => game === g.game).length,
+      ),
+    }));
+    return {
+      day: homework.day,
+      days: homework.days,
+      games,
+      complete: games.every((g) => g.done >= g.need),
+    };
+  }, [homework, played]);
+  const assignment = useMemo(
+    () =>
+      homework ? { id: homework.homeworkId, date: homework.date } : undefined,
+    [homework],
+  );
+  /** 계정에 남긴다 — 과제 모드면 과제 칸을 싣고 범위는 그날 단원(서버가 단원으로 맞춰 본다) */
+  const sendRound = useCallback(
+    (record: Parameters<typeof sendArcadeRound>[1]) => {
+      if (!studentId) return;
+      if (assignment) {
+        setPlayed((all) => [...all, record.game]);
+        void sendArcadeRound(
+          studentId,
+          { ...record, scope: pool.chapterKey },
+          undefined,
+          assignment,
+        );
+      } else void sendArcadeRound(studentId, record);
+    },
+    [studentId, assignment, pool.chapterKey],
+  );
   const conditionOf = useCallback(
     (
       game: ArcadeSummary["game"],
@@ -498,10 +546,10 @@ export function ArcadeApp({
           "difficulty" in round ? round.difficulty : null,
           summary,
         );
-      if (record) void sendArcadeRound(studentId, record);
+      if (record) sendRound(record);
       setView({ kind: "end", round, summary, save, key });
     },
-    [conditionOf, boardScope, rainScope, pool.chapterKey, studentId],
+    [conditionOf, boardScope, rainScope, pool.chapterKey, studentId, sendRound],
   );
   const onDone = useMemo(
     () => (view.kind === "play" ? finish(view.round, view.key) : null),
@@ -515,7 +563,7 @@ export function ArcadeApp({
           탐험 홈의 오늘 공부 아래에 서는 카드예요(시연).
         </p>
         <ArcadeHomeCard
-          today={today}
+          today={today ?? "done"}
           onEnter={() => setView({ kind: "lobby" })}
         />
       </div>
@@ -527,6 +575,7 @@ export function ArcadeApp({
         theme={theme}
         guide={guide}
         today={today}
+        homework={task}
         crumb={`${grade} · ${pool.chapterTitle}`}
         showDemoTag={ELEMENTARY.test(grade)}
         best={best}
@@ -872,8 +921,7 @@ export function ArcadeApp({
               summary,
             );
             if (studentId)
-              void sendArcadeRound(
-                studentId,
+              sendRound(
                 crushRoundRecord(
                   crypto.randomUUID(),
                   crushScope,

@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { ARCADE_GAME_IDS } from "@/lib/math-arcade/types";
 import { isoDateSchema, uuidSchema } from "./common.contract";
+import { arcadeRoundHomeworkSchema } from "./mathStudyHomework.contract";
 
 export const ARCADE_ROUND_ITEMS_MAX = 40;
 export const ARCADE_ROUND_LABEL_MAX = 160;
@@ -39,6 +40,11 @@ export const arcadeRoundInputSchema = z
     total: count.nullable(),
     elapsedMs: z.number().int().min(0).max(86_400_000).nullable(),
     items: z.array(arcadeRoundItemSchema).max(ARCADE_ROUND_ITEMS_MAX),
+    /**
+     * 과제의 몫으로 논 판이면 그 과제와 그 날(2026-12-23 학습실 과제). 없거나 null 이면 자유 연습이다.
+     * 서버가 그 학생의 살아 있는 과제 날인지 · 게임과 단원이 맞는지 보고, 아니면 판째 거절한다(자유 연습으로 몰래 남기지 않는다).
+     */
+    homework: arcadeRoundHomeworkSchema.nullable().optional(),
   })
   .refine((round) => round.total === null || round.score <= round.total, {
     message: "점수가 문항 수보다 큽니다.",

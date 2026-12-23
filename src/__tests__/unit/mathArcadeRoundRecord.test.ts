@@ -134,4 +134,19 @@ describe("보내기", () => {
     expect(await sendArcadeRound("s1", record, wait)).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+  it("과제 몫이면 과제 칸을 실어 보내고 · 아니면 과제 칸이 없다", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+    const homework = { id: ID, date: "2026-12-23" };
+    expect(await sendArcadeRound("s1", record, wait, homework)).toBe(true);
+    expect(await sendArcadeRound("s1", record, wait)).toBe(true);
+    const [withHomework, free] = fetch.mock.calls.map(([, init]) =>
+      JSON.parse(init.body),
+    );
+    expect(withHomework.homework).toEqual(homework);
+    expect(arcadeRoundInputSchema.safeParse(withHomework).success).toBe(true);
+    expect(free).not.toHaveProperty("homework");
+  });
 });

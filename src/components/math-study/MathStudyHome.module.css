@@ -1,0 +1,263 @@
+/* 학생 수학 학습실 홈 — 오늘 과제 · 밀린 과제 · 자유 연습(원장님 2026-12-23).
+   짜임 · 치수는 영어듣기 학생 홈(`ListeningHome.module.css`) 그대로다. 색은 학생 화면 낱말(--learn-*)만 */
+.page {
+  --home-late: #a15c07;
+  --home-late-bg: #fdf3e2;
+  --home-late-line: #f0d39f;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 24px 24px 100px;
+  color: var(--learn-ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.page :where(h1, h2, p, ul, ol) {
+  margin: 0;
+}
+.page :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.meta {
+  color: var(--learn-muted);
+}
+.columns {
+  display: grid;
+  gap: 20px;
+}
+.main {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+.section {
+  display: grid;
+  gap: 10px;
+}
+.section h2 {
+  font-size: 17px;
+}
+.empty {
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--learn-track, var(--learn-line-soft));
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+}
+
+/* 단추 — 누르는 것만 손가락 · hover(D-30) */
+.button,
+.start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--control-radius, var(--learn-radius-sm));
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink);
+}
+.button:hover {
+  background: var(--learn-soft-hover);
+}
+.start {
+  min-width: 160px;
+  min-height: 56px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: var(--learn-radius-sm);
+  background: var(--learn-accent);
+  color: var(--learn-on-accent);
+  font-size: 18px;
+  font-weight: 700;
+}
+.start:hover {
+  background: var(--learn-accent-hover);
+}
+.page :where(a, button):focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 3px;
+}
+
+/* 오늘 과제 */
+.today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 24px;
+  border: 1px solid var(--learn-line);
+  border-left: 6px solid var(--learn-accent);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+}
+.today[data-complete] {
+  border-left-color: var(--learn-done);
+}
+.todayText {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.todayTitle {
+  font-size: 21px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+/* 게임마다 한 줄 — 이름 · 판 칸 · 센 값 */
+.games {
+  display: grid;
+  gap: 6px;
+  max-width: 640px;
+  margin-top: 6px !important;
+}
+.games > li {
+  display: grid;
+  grid-template-columns: minmax(7em, 10em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.gameName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.strip li {
+  height: 12px;
+  border-radius: 3px;
+}
+.cellDone {
+  background: var(--learn-done);
+}
+.cellTodo {
+  background: var(--learn-neutral);
+  box-shadow: inset 0 0 0 1px var(--learn-control);
+}
+.count {
+  color: var(--learn-muted);
+  white-space: nowrap;
+}
+.count strong {
+  color: var(--learn-ink);
+  font-size: 18px;
+}
+.finished {
+  color: var(--learn-done);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* 밀린 과제 · 자유 연습 */
+.rows {
+  display: grid;
+  gap: 8px;
+}
+.row,
+.free {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--learn-line-soft);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+}
+.row > div,
+.free > div {
+  min-width: 0;
+}
+.rowTitle {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.lateRow {
+  border-color: var(--home-late-line);
+  background: var(--home-late-bg);
+}
+
+/* 넓은 화면 — 1920×1080 을 꽉 채운다(원장님 2026-12-22) · 1366 도 두 칸 */
+@media (min-width: 1200px) {
+  .page {
+    width: 100%;
+    padding: 12px 0 24px;
+    font-size: 17px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(480px, 40%);
+    gap: 28px;
+    align-items: start;
+  }
+  .section h2 {
+    font-size: 20px;
+  }
+  .today {
+    padding: 30px 32px;
+  }
+  .todayTitle {
+    font-size: 26px;
+  }
+  .strip li {
+    height: 16px;
+  }
+  .start {
+    min-width: 200px;
+    min-height: 64px;
+    font-size: 21px;
+  }
+  .side {
+    position: sticky;
+    top: 12px;
+  }
+  .free {
+    padding: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: 16px 12px 105px;
+  }
+  .today,
+  .row,
+  .free {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .today {
+    padding: 18px;
+  }
+  .start {
+    width: 100%;
+  }
+  .games > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .games .strip {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -18,6 +18,10 @@ import {
 import WorkProgress from "@/components/unified/WorkProgress";
 import tabs from "@/components/unified/TeachingView.module.css";
 import type { ArcadeCheckSource } from "@/components/math-arcade/ArcadeCheckSheet";
+import {
+  createMathStudyApiSource,
+  type MathStudyTeacherSource,
+} from "@/components/math-study/teacher/source";
 import { createTeacherFadingApiSource } from "./apiSource";
 import type { TeacherFadingSource } from "./source";
 import type { TeacherFadingPreviewSource } from "./TeacherFadingStatus";
@@ -30,6 +34,12 @@ const TeacherFadingStatus = lazy(() =>
 const ArcadeCheckSheet = lazy(() =>
   import("@/components/math-arcade/ArcadeCheckSheet").then((module) => ({
     default: module.ArcadeCheckSheet,
+  })),
+);
+// 수학 학습실 탭 — 듣기처럼 «과제 · 검사표»(2026-12-23). 탭을 열 때 싣는다.
+const MathStudyTeacher = lazy(() =>
+  import("@/components/math-study/teacher/MathStudyTeacher").then((module) => ({
+    default: module.MathStudyTeacher,
   })),
 );
 // One response would exceed the 4.5 MiB function limit, so the server sends the
@@ -66,6 +76,8 @@ export type SrsWorkspaceViewProps = {
   /** Dev fixtures only: production uses the scoped API readers and deferred bank loader. */
   source?: TeacherFadingSource;
   arcade?: ArcadeCheckSource;
+  /** Dev fixtures only: the math-study homework tab reads the teacher API in production. */
+  study?: MathStudyTeacherSource;
   preview?: TeacherFadingPreviewSource;
 };
 
@@ -89,6 +101,7 @@ function EnabledSrsWorkspaceView({
   legacy,
   source,
   arcade,
+  study,
   preview = loadPreview,
 }: SrsWorkspaceViewProps) {
   const id = useId();
@@ -104,6 +117,10 @@ function EnabledSrsWorkspaceView({
       source ??
       createTeacherFadingApiSource({ branchId: branchId ?? undefined }),
     [source, branchId],
+  );
+  const studySource = useMemo(
+    () => study ?? createMathStudyApiSource(),
+    [study],
   );
   const select = (next: Tab) => {
     setTab(next);
@@ -177,11 +194,16 @@ function EnabledSrsWorkspaceView({
       >
         {opened.arcade ? (
           <Suspense
-            fallback={<WorkProgress label="검사표를 불러오는 중입니다." />}
+            fallback={<WorkProgress label="수학 학습실을 불러오는 중입니다." />}
           >
-            <ArcadeCheckSheet
-              branchId={branchId ?? undefined}
-              source={arcade}
+            <MathStudyTeacher
+              source={studySource}
+              check={
+                <ArcadeCheckSheet
+                  branchId={branchId ?? undefined}
+                  source={arcade}
+                />
+              }
             />
           </Suspense>
         ) : null}
