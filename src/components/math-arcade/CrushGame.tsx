@@ -220,6 +220,10 @@ function cellStyle(
   } as CSSProperties;
 }
 
+/** 블록 폭에 맞춰 글자를 줄이는 데 쓰는 글자 수(`crush.module.css` 의 `--glyphs`). */
+const glyphsOf = (text: string) =>
+  ({ "--glyphs": Array.from(text).length }) as CSSProperties;
+
 function clearedCells(stage?: CrushBurstStage) {
   return [
     ...new Map(
@@ -691,11 +695,19 @@ export function CrushGame({
                         />
                       )}
                     {cell.block.lit ? (
-                      <span className={`${s.equation} ${s.solved}`}>
+                      <span
+                        className={`${s.equation} ${s.solved}`}
+                        style={glyphsOf(String(cell.block.item.answer))}
+                      >
                         {cell.block.item.answer}
                       </span>
                     ) : (
-                      <span className={s.equation}>{cell.block.item.text}</span>
+                      <span
+                        className={s.equation}
+                        style={glyphsOf(cell.block.item.text)}
+                      >
+                        {cell.block.item.text}
+                      </span>
                     )}
                     <span className={s.srOnly}>
                       {`, ${colorName(cell.block)}, ${cell.block.lit ? `켜짐, ${cell.block.item.text} 답 ${cell.block.item.answer}` : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
