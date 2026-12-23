@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클래스카드 커버 보고서</title>
+<style>
+
+  :root {
+    color-scheme: light;
+    --ink: #172b4d;
+    --ink-2: #3d4f6b;
+    --muted: #64768f;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --tint: #edf0f6;
+    --line: #dde3ec;
+    --accent: #2563eb;
+    --accent-soft: #e8f0fe;
+    --w1: #2563eb;
+    --w2: #1f7a55;
+    --w3: #6d4fc4;
+    --pass: #1f7a55;
+    --pass-soft: #e4f2eb;
+    --fail: #b5432c;
+    --fail-soft: #fbe9e4;
+    --warn: #996b11;
+    --warn-soft: #fbf3dc;
+    --font: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --mono: ui-monospace, "D2Coding", "SF Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 16px; line-height: 1.7;
+    word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+  }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  strong { font-weight: 700; }
+
+  .page { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 40px 0 32px; }
+  nav.toc .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  nav.toc a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; border-left: 3px solid transparent; }
+  nav.toc a:hover { background: var(--tint); text-decoration: none; }
+  nav.toc a.on { background: var(--surface); color: var(--ink); font-weight: 700; border-left-color: var(--accent); }
+  main { min-width: 0; padding: 40px 0 120px; }
+
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); }
+  h1 { font-size: 40px; line-height: 1.22; letter-spacing: -0.025em; margin: 10px 0 18px; font-weight: 800; text-wrap: balance; }
+  .lede { font-size: 19px; line-height: 1.65; color: var(--ink-2); max-width: 760px; margin: 0; }
+  .lede b { color: var(--ink); }
+  .state { display: inline-block; margin-top: 18px; font-size: 13.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 4px 14px; }
+
+  /* 전 → 후 타일 */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 16px; }
+  .tile .t { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .tile .n { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 6px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+  .tile .n .was { font-size: 20px; font-weight: 700; color: #9aa8bd; }
+  .tile .n .arr { color: #9aa8bd; font-size: 16px; }
+  .tile .n .now { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--accent); }
+  .tile .n small { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .tile .d { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+  section { margin-top: 88px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+  .sec-no { font-size: 14px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  h2 { font-size: 28px; line-height: 1.3; letter-spacing: -0.02em; margin: 0; font-weight: 800; text-wrap: balance; }
+  .sec-lede { font-size: 17px; color: var(--ink-2); max-width: 740px; margin: 8px 0 28px; }
+  h3 { font-size: 20px; letter-spacing: -0.01em; margin: 48px 0 6px; font-weight: 750; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 740px; margin: 0 0 16px; }
+  h4 { font-size: 16px; margin: 0 0 8px; font-weight: 700; }
+  p { margin: 12px 0; max-width: 740px; }
+  ul { margin: 8px 0; padding-left: 20px; max-width: 760px; }
+  li { margin: 6px 0; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* 고리 줄 */
+  .lanes { display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .lane { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .lane > b { font-size: 13.5px; color: var(--muted); font-weight: 700; line-height: 1.4; }
+  .lane > b small { display: block; font-weight: 500; font-size: 12.5px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: stretch; }
+  .flow .s { border-radius: 10px; padding: 9px 13px; font-size: 14.5px; font-weight: 650; line-height: 1.4; position: relative; }
+  .flow .s:not(:last-child)::after { content: "›"; position: absolute; right: -12px; top: 50%; transform: translate(50%, -54%); color: #7d8ca3; font-size: 20px; font-weight: 600; }
+  .flow .s.have { background: var(--pass-soft); }
+  .flow .s.none { background: var(--fail-soft); color: #8a3a28; }
+  .flow .s.new { background: var(--accent); color: #fff; }
+  .flow .s.new2 { background: var(--w2); color: #fff; }
+  .sep { border-top: 1px dashed var(--line); margin: 4px 0; }
+  .keyline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .keyline i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* 전 · 후 두 칸 */
+  .ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); margin-top: 18px; }
+  .ba > header { grid-column: 1 / -1; padding: 18px 24px; border-bottom: 1px solid var(--tint); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ba > header h3 { margin: 0; font-size: 21px; }
+  .ba > header span { font-size: 14.5px; color: var(--muted); }
+  .ba .col { padding: 18px 24px 22px; }
+  .ba .col.before { background: #fafbfd; border-right: 1px solid var(--tint); }
+  .ba .col h4 { font-size: 12.5px; letter-spacing: 0.06em; font-weight: 800; margin: 0 0 10px; }
+  .ba .col.before h4 { color: var(--muted); }
+  .ba .col.after h4 { color: var(--accent); }
+  .ba ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: s; }
+  .ba ol li { counter-increment: s; position: relative; padding-left: 34px; margin: 0; font-size: 15px; line-height: 1.55; }
+  .ba ol li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .ba .before ol li::before { background: var(--tint); color: var(--muted); }
+  .ba .after ol li::before { background: var(--accent-soft); color: var(--accent); }
+  .ba .before ol li { color: var(--ink-2); }
+  .ba li .st { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 7px; border-radius: 5px; margin-left: 6px; vertical-align: 1px; color: var(--w); background: color-mix(in srgb, var(--w) 11%, #fff); white-space: nowrap; }
+  .ba .out { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: none; }
+
+  /* 차수별 도달 */
+  .reach { position: relative; padding-top: 26px; overflow: hidden; }
+  .reach::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--w); }
+  .reach .name { font-size: 13px; font-weight: 800; color: var(--w); letter-spacing: 0.04em; }
+  .reach .big { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .reach .big small { font-size: 15px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .meter { height: 10px; border-radius: 5px; background: var(--tint); overflow: hidden; margin: 10px 0 14px; display: flex; }
+  .meter i { display: block; height: 100%; background: var(--w); }
+  .meter i.base { background: #a9b5c7; }
+  .reach ul { padding-left: 18px; font-size: 14.5px; margin: 0; }
+  .reach li { margin: 5px 0; }
+  .w0 { --w: #7d8ca3; } .w1 { --w: var(--w1); } .w2 { --w: var(--w2); } .w3 { --w: var(--w3); }
+
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; }
+  th, td { text-align: left; vertical-align: middle; padding: 10px 16px; border-top: 1px solid var(--tint); }
+  thead th { border-top: 0; font-size: 13px; font-weight: 700; color: var(--muted); background: #fafbfd; white-space: nowrap; }
+  td.k { font-weight: 650; }
+  td.c, th.c { text-align: center; width: 76px; }
+  td.note { color: var(--ink-2); font-size: 14px; }
+  tr.grp th { background: var(--tint); font-size: 12.5px; letter-spacing: 0.06em; color: var(--ink-2); padding: 7px 16px; font-weight: 800; }
+  tr.changed td.k { color: var(--accent); }
+  .dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--c, var(--ink)); display: inline-block; vertical-align: -2px; }
+  .dot.o { background: var(--c, var(--ink)); }
+  .dot.t { background: linear-gradient(90deg, var(--c, var(--ink)) 50%, transparent 50%); }
+  .dot.x { border-color: #c3cddb; }
+  .dot.q { border-style: dashed; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13.5px; color: var(--ink-2); margin: 0 0 14px; align-items: center; }
+  .legend .dot { margin-right: 7px; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; color: var(--muted); background: var(--tint); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .chips span { font-size: 13.5px; line-height: 1.4; padding: 4px 10px; border-radius: 7px; background: var(--tint); color: var(--ink-2); }
+
+  .callout { border-radius: 12px; padding: 14px 18px; font-size: 15px; max-width: 780px; background: var(--accent-soft); margin: 16px 0; }
+  .callout.warn { background: var(--warn-soft); }
+  .callout b:first-child { margin-right: 8px; }
+
+  .kv { display: grid; grid-template-columns: 188px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+  .kv > dt, .kv > dd { padding: 14px 20px; margin: 0; border-top: 1px solid var(--tint); }
+  .kv > dt:first-of-type, .kv > dt:first-of-type + dd { border-top: 0; }
+  .kv > dt { font-weight: 700; font-size: 14.5px; background: #fafbfd; }
+  .kv > dd { font-size: 15px; line-height: 1.65; }
+
+  footer { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+
+  @media (max-width: 1020px) {
+    .page { grid-template-columns: 1fr; gap: 0; padding: 0 20px; }
+    nav.toc { position: static; max-height: none; padding: 20px 0 0; }
+    nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.toc .label { display: none; }
+    nav.toc a { border-left: 0; background: var(--surface); border: 1px solid var(--line); padding: 5px 11px; font-size: 13.5px; }
+    main { padding-top: 28px; }
+    h1 { font-size: 30px; }
+    .lede { font-size: 17px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g2, .g3 { grid-template-columns: 1fr; }
+    section { margin-top: 64px; }
+    h2 { font-size: 24px; }
+    .lane { grid-template-columns: 1fr; gap: 6px; }
+    .ba { grid-template-columns: 1fr; }
+    .ba .col.before { border-right: 0; border-bottom: 1px solid var(--tint); }
+    .kv { grid-template-columns: 1fr; }
+    .kv > dt { border-top: 1px solid var(--line); padding-bottom: 4px; background: var(--surface); }
+    .kv > dd { border-top: 0; padding-top: 4px; }
+    .tw table { min-width: 720px; }
+  }
+  @media (max-width: 460px) { .tiles { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    nav.toc { display: none; }
+    .page { display: block; padding: 0; max-width: none; }
+    section { margin-top: 28pt; }
+    .card, .ba, .kv, .tile, .lanes { break-inside: avoid; }
+    .tw { overflow: visible; }
+  }
+  /* 이 보고서에서 더한 것 — 칸 막대 · 맡는 곳 띠 · 다음 차례 */
+  .cover { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px 22px; margin-top: 30px; }
+  .cover .row { display: grid; grid-template-columns: 128px minmax(0, 1fr) 132px; gap: 18px; align-items: center; }
+  .cover .row + .row { margin-top: 16px; }
+  .cover .who { font-size: 14.5px; font-weight: 700; line-height: 1.4; }
+  .cover .who small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+  .cells { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); gap: 4px; }
+  .cells i { height: 34px; border-radius: 5px; border: 2px solid #c9d2df; }
+  .cells i.o { background: var(--c); border-color: var(--c); }
+  .cells i.t { background: linear-gradient(90deg, var(--c) 50%, transparent 50%); border-color: var(--c); }
+  .cover .num { font-size: 15px; font-weight: 700; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+  .cover .num b { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .cover .now .num b { color: var(--accent); }
+  .cover .legend { margin: 20px 0 0; }
+  .cover p { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-2); max-width: none; }
+
+  td.c .dot { vertical-align: middle; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.num b { font-size: 16px; }
+
+  .own { display: grid; gap: 10px; }
+  .own > div { display: grid; grid-template-columns: 168px 56px minmax(0, 1fr); gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--w); border-radius: 12px; padding: 14px 20px; }
+  .own .n { font-size: 26px; font-weight: 800; color: var(--w); font-variant-numeric: tabular-nums; text-align: right; line-height: 1; }
+  .own .w { font-weight: 700; font-size: 15.5px; line-height: 1.4; }
+  .own .w small { display: block; font-weight: 500; font-size: 13px; color: var(--muted); }
+  .own .chips { margin: 0; }
+
+  .next { counter-reset: n; list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 12px; }
+  .next li { counter-increment: n; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 24px 18px 68px; position: relative; }
+  .next li::before { content: counter(n); position: absolute; left: 22px; top: 18px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 15px; display: grid; place-items: center; }
+  .next h4 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; font-size: 17px; margin: 0 0 4px; }
+  .next h4 span { font-size: 13.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .next p { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+  @media (max-width: 1020px) {
+    .cover { padding: 20px 18px; }
+    .cover .row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+    .cover .row .cells { grid-column: 1 / -1; grid-row: 2; gap: 3px; }
+    .cells i { height: 26px; border-width: 1.5px; border-radius: 4px; }
+    .own > div { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+    .own .chips { grid-column: 1 / -1; }
+    .next li { padding: 16px 18px 16px 56px; }
+    .next li::before { left: 14px; top: 15px; }
+  }
+  @media print { .cover, .own > div, .next li { break-inside: avoid; } .cells i, .dot, .own > div { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc" aria-label="차례">
+  <div class="label">차례</div>
+  <ol>
+    <li><a href="#top">요약</a></li>
+    <li><a href="#s1">1. 맡기로 한 17가지</a></li>
+    <li><a href="#s2">2. 과제 규칙 23가지</a></li>
+    <li><a href="#s3">3. 낼 수 있는 문제</a></li>
+    <li><a href="#s4">4. 클래스카드 전체</a></li>
+    <li><a href="#s5">5. 다음에 할 일</a></li>
+    <li><a href="#s6">6. 확인하지 않은 것</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header id="top">
+  <div class="eyebrow">클래스카드 커버 보고서 · 2026-12-24</div>
+  <h1>17가지 가운데 10가지를 덮었습니다</h1>
+  <p class="lede">클래스카드 기능 가운데 오늘 영어가 맡기로 한 것이 17가지입니다. 이번 패치로 <b>7가지에서 10가지(59%)</b>가 됐습니다.
+    지문 문제를 화면에서 풀고, 채점하고, 틀린 것만 다시 푸는 길이 새로 생겼습니다.
+    다만 <b>낼 문제가 거의 없습니다.</b> 운영에 있는 지문 문제는 2세트, 13문항입니다.</p>
+
+  <div class="cover">
+    <div class="row"><div class="who">패치 전<small>2026-12-23</small></div>
+      <div class="cells" role="img" aria-label="있음 7, 일부 4, 없음 6" data-cells="7,4,6" style="--c:#8796ad"></div>
+      <div class="num"><b>7</b> / 17</div></div>
+    <div class="row now"><div class="who">지금<small>2026-12-24</small></div>
+      <div class="cells" role="img" aria-label="있음 10, 일부 3, 없음 4" data-cells="10,3,4" style="--c:#2563eb"></div>
+      <div class="num"><b>10</b> / 17</div></div>
+    <div class="legend"><span><i class="dot o"></i>있음</span><span><i class="dot t"></i>일부</span><span><i class="dot x"></i>없음</span></div>
+    <p>단어 암기류(인재원 SRS)와 학생 관리 · 학부모 전달(에이와)은 이 17가지에 넣지 않았습니다. 클래스카드 전체로 센 것은 <a href="#s4">4번</a>에 있습니다.</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="t">화면에서 풀 수 있는 지문 유형</div>
+      <div class="n"><span class="was">0</span><span class="arr">→</span><span class="now">14</span><small>유형</small></div>
+      <div class="d">11유형은 바로 채점, 3유형은 교사가 판정</div></div>
+    <div class="tile"><div class="t">과제를 내고 푸는 규칙</div>
+      <div class="n"><span class="was">0</span><span class="arr">→</span><span class="now">12</span><small>/ 23</small></div>
+      <div class="d">목표 점수, 응시 횟수, 오답만 다시 등</div></div>
+    <div class="tile"><div class="t">주관식 AI 채점</div>
+      <div class="n"><span class="now">꺼짐</span></div>
+      <div class="d">켤 수 있게 해 뒀고, 아직 한 번도 안 불렀습니다</div></div>
+    <div class="tile"><div class="t">운영에 있는 지문 문제</div>
+      <div class="n"><span class="now" style="color:var(--fail)">13</span><small>문항</small></div>
+      <div class="d">듣기는 7,320문항이 있습니다</div></div>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-no">01</span><h2>맡기로 한 17가지</h2></div>
+  <p class="sec-lede">이번에 바뀐 줄은 이름이 파랑입니다. 넷이 바뀌었고, 그중 셋이 «있음»이 됐습니다.</p>
+
+  <div class="legend"><span><i class="dot o"></i>있음</span><span><i class="dot t"></i>일부</span><span><i class="dot x"></i>없음</span></div>
+
+  <div class="tw"><table class="matrix">
+    <thead><tr><th>기능</th><th class="c">클래스카드</th><th class="c">패치 전</th><th class="c">지금</th><th>지금 되는 것과 모자란 것</th></tr></thead>
+    <tbody>
+      <tr class="grp"><th colspan="5">응시 · 과제</th></tr>
+      <tr><td class="k">학생 온라인 응시 · 자동 채점</td><td>o</td><td>t</td><td>o</td><td>듣기만 되던 것이 지문 14유형까지 됩니다</td></tr>
+      <tr><td class="k">과제 배정 · 마감</td><td>o</td><td>t</td><td>o</td><td>세트를 반이나 학생에게 기간을 정해 냅니다. «필수 학습 %»는 없습니다</td></tr>
+      <tr><td class="k">목표 점수 · 응시 횟수 · 오답만 재응시</td><td>o</td><td>x</td><td>o</td><td>셋 다 과제마다 정합니다. 지문 과제에서만 됩니다</td></tr>
+      <tr><td class="k">주관식 AI 채점</td><td>o</td><td>x</td><td>t</td><td>AI가 정답 · 오답을 제안하고 교사가 확정합니다. 지금은 꺼져 있고 실제 답으로 시험하지 않았습니다</td></tr>
+
+      <tr class="grp"><th colspan="5">듣기</th></tr>
+      <tr><td class="k">듣기 기출</td><td>o</td><td>o</td><td>o</td><td>2025 ~ 2026년 24회차입니다. 클래스카드는 10년치에 모의고사와 수능까지 있습니다</td></tr>
+      <tr><td class="k">듣기 문항 만들기</td><td>t</td><td>o</td><td>o</td><td>대본, 문항, 음성까지 만듭니다. 클래스카드는 음원을 직접 올려야 합니다</td></tr>
+      <tr><td class="k">받아쓰기</td><td>o</td><td>o</td><td>o</td><td>합격선까지 다시 쓰게 할 수 있습니다. 대본의 단어를 눌러 뜻을 보는 기능은 없습니다</td></tr>
+
+      <tr class="grp"><th colspan="5">문제 제작 · 인쇄</th></tr>
+      <tr><td class="k">내신 지문 문제 제작</td><td>t</td><td>o</td><td>o</td><td>13유형에 원문 복원까지 만듭니다. 클래스카드의 AI 제작은 7유형입니다</td></tr>
+      <tr><td class="k">시험지 인쇄</td><td>o</td><td>o</td><td>o</td><td>학생용과 교사용 A4, PDF, 한글 파일이 나옵니다</td></tr>
+      <tr><td class="k">학원 로고 인쇄 · 브랜딩</td><td>o</td><td>t</td><td>t</td><td>지점 이름만 찍힙니다</td></tr>
+
+      <tr class="grp"><th colspan="5">리포트 · 지점</th></tr>
+      <tr><td class="k">성적표</td><td>o</td><td>o</td><td>o</td><td>듣기 성적표가 있습니다. 지문은 반별 결과와 주간 오답 A4로 따로 나오고, 성적표에는 아직 안 들어갑니다</td></tr>
+      <tr><td class="k">여러 지점 · 여러 선생님</td><td>t</td><td>o</td><td>o</td><td>지점마다 자료와 메뉴가 나뉩니다</td></tr>
+
+      <tr class="grp"><th colspan="5">문장 · 스피킹</th></tr>
+      <tr><td class="k">어순 배열 · 영작</td><td>o</td><td>t</td><td>t</td><td>이제 화면에서 답을 입력합니다. 조각을 눌러 맞추는 방식은 없습니다</td></tr>
+      <tr><td class="k">끊어 읽기 · 직독직해</td><td>o</td><td>x</td><td>x</td><td>없습니다</td></tr>
+      <tr><td class="k">스피킹 녹음 · 쉐도잉 판정</td><td>o</td><td>x</td><td>x</td><td>없습니다</td></tr>
+
+      <tr class="grp"><th colspan="5">문법</th></tr>
+      <tr><td class="k">문법 코스</td><td>o</td><td>x</td><td>x</td><td>없습니다. 클래스카드는 개념, 연습, 서술형, 실전으로 이어지는 308유닛입니다</td></tr>
+      <tr><td class="k">문법 문제은행(교과서 단원별)</td><td>o</td><td>x</td><td>x</td><td>없습니다</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-no">02</span><h2>과제를 내고 푸는 규칙 23가지</h2></div>
+  <p class="sec-lede">이번 패치의 핵심이라 더 잘게 견주었습니다. 클래스카드의 과제 · 테스트 설정을 하나씩 «지문 과제»에 대어 본 것입니다.
+    지문 문제는 화면으로 낼 수 없었으니 패치 전에는 모두 없던 것입니다.</p>
+
+  <div class="tw"><table class="rules">
+    <thead><tr><th>클래스카드의 규칙</th><th class="c">지문 과제</th><th>우리 쪽에서는</th></tr></thead>
+    <tbody>
+      <tr class="grp"><th colspan="3">있음 12</th></tr>
+      <tr><td class="k">배정과 마감</td><td>o</td><td>반이나 학생에게, 시작일과 마감일을 정해서</td></tr>
+      <tr><td class="k">목표 점수</td><td>o</td><td>1 ~ 100점 또는 없음. 처음 값 70</td></tr>
+      <tr><td class="k">응시 횟수 제한</td><td>o</td><td>1 ~ 10회. 처음 값 3. 교사가 학생마다 더 열어 줄 수 있음</td></tr>
+      <tr><td class="k">직전 오답만 다시</td><td>o</td><td>다음 응시에 틀린 문항만 나옴</td></tr>
+      <tr><td class="k">정답 공개 시점</td><td>o</td><td>제출 직후, 마감 뒤, 교사가 열 때</td></tr>
+      <tr><td class="k">문항 순서 섞기</td><td>o</td><td>같은 묶음 안에서만 섞음. 다른 문항이 답을 알려 주지 않게 하려는 것</td></tr>
+      <tr><td class="k">종이로 풀고 답만 넣기</td><td>o</td><td>됨. 문항별 배점은 없음</td></tr>
+      <tr><td class="k">글자 대조 채점 · 복수 정답</td><td>o</td><td>인정 답을 12개까지</td></tr>
+      <tr><td class="k">교사가 직접 채점</td><td>o</td><td>판정 대기 답을 모아 정답 · 오답으로 확정</td></tr>
+      <tr><td class="k">차수별 점수</td><td>o</td><td>1차, 최고, 최근 점수</td></tr>
+      <tr><td class="k">4주 누적 오답 복습</td><td>o</td><td>학생 화면의 «주간 오답»</td></tr>
+      <tr><td class="k">오답노트 인쇄</td><td>o</td><td>주마다 학생용 · 교사용 A4. 실물 인쇄는 아직 안 해 봄</td></tr>
+      <tr class="grp"><th colspan="3">일부 3</th></tr>
+      <tr><td class="k">5분 학습한 뒤 재응시</td><td>t</td><td>시간 대신 «틀린 문항의 해설을 본 뒤»로</td></tr>
+      <tr><td class="k">답 입력 시간 제한</td><td>t</td><td>과제 전체의 제한 시간만. 문항마다는 없음</td></tr>
+      <tr><td class="k">주관식 AI 채점</td><td>t</td><td>제안까지만. 지금은 꺼져 있음</td></tr>
+      <tr class="grp"><th colspan="3">없음 8</th></tr>
+      <tr><td class="k">학생 답을 짚어 주는 AI 오답 설명</td><td>x</td><td>미리 만든 해설만 보여 줌</td></tr>
+      <tr><td class="k">문항마다 바로 정답 보기</td><td>x</td><td>제출한 뒤에 한꺼번에. 듣기 과제에는 있음</td></tr>
+      <tr><td class="k">설정을 저장해 다시 쓰기</td><td>x</td><td>듣기 과제에만 «과제 틀»이 있음</td></tr>
+      <tr><td class="k">마감일 달력</td><td>x</td><td>듣기 과제에만 월별 검사표가 있음</td></tr>
+      <tr><td class="k">필수 학습 %</td><td>x</td><td></td></tr>
+      <tr><td class="k">시험 비밀번호</td><td>x</td><td></td></tr>
+      <tr><td class="k">과제 안내 메모</td><td>x</td><td>제목만 쓸 수 있음</td></tr>
+      <tr><td class="k">결과를 엑셀로 저장</td><td>x</td><td>A4 인쇄만</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-no">03</span><h2>낼 수 있는 문제</h2></div>
+  <p class="sec-lede">기능과 문제 수는 따로 봐야 합니다. 듣기는 충분하고, 지문과 문법은 비어 있습니다.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>재료</th><th class="num">클래스카드(홍보 수치)</th><th class="num">오늘 영어(운영 DB)</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td class="k">지문 · 독해 문제</td><td class="num">따로 안 밝힘</td><td class="num"><b style="color:var(--fail)">13문항</b></td><td class="note">2세트. 내용 일치 4, 어법 3, 주제 2, 서술형 2, 문장 삽입 1, 빈칸 추론 1</td></tr>
+      <tr><td class="k">문법 문제은행</td><td class="num">30,000문항</td><td class="num"><b style="color:var(--fail)">0</b></td><td class="note">중등 문법. 출판사 일곱의 교과서 단원별</td></tr>
+      <tr><td class="k">문법 코스</td><td class="num">308유닛</td><td class="num"><b style="color:var(--fail)">0</b></td><td class="note">초등 69, 중등 164, 고등 75</td></tr>
+      <tr><td class="k">듣기 기출</td><td class="num">5,747문항</td><td class="num"><b>480문항</b></td><td class="note">우리는 2025 ~ 2026년 24회차</td></tr>
+      <tr><td class="k">새로 만든 듣기 문항</td><td class="num">없음</td><td class="num"><b>6,840문항</b></td><td class="note">듣기 은행 5,400, 기출 변형 1,440</td></tr>
+      <tr><td class="k">출판사 공식 자료</td><td class="num">26,000세트</td><td class="num"><b>0</b></td><td class="note">교과서, 어휘, 독해 등을 모두 더한 수. 출판사와 계약할 일입니다</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn"><b>실제로 쓴 기록도 거의 없습니다</b>운영에 남은 듣기 과제는 1건(학생 10명)이고 푼 기록은 1건입니다. 지문 과제는 오늘 열려서 아직 0건입니다.</div>
+
+  <h3>문제 형식</h3>
+  <p class="sub">클래스카드 «드릴»의 형식 가운데 조사에서 이름을 확인한 11가지입니다. 4가지가 되고, 1가지는 일부, 6가지는 없습니다.</p>
+  <div class="grid g3">
+    <div class="card"><h4>됨</h4><div class="chips"><span>객관식</span><span>주관식</span><span>객관식 빈칸</span><span>주관식 빈칸</span></div></div>
+    <div class="card"><h4>일부</h4><div class="chips"><span>어순 배열 — 입력으로만</span></div></div>
+    <div class="card"><h4>없음</h4><div class="chips"><span>T/F 고르기</span><span>틀린 부분 하나 고치기</span><span>틀린 부분 여러 개 고치기</span><span>문장 · 문단 순서</span><span>문장 성분 맞추기</span><span>주어 · 동사 찾기</span></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-no">04</span><h2>클래스카드 전체로 보면</h2></div>
+  <p class="sec-lede">단어와 관리까지 넣으면 25가지입니다. 오늘 영어와 인재원 SRS를 합쳐 13가지가 덮입니다. 에이와 몫 3가지까지 되면 16가지입니다.</p>
+
+  <div class="own">
+    <div style="--w:#2563eb"><div class="w">오늘 영어<small>있음</small></div><div class="n">10</div>
+      <div class="chips"><span>온라인 응시</span><span>과제 배정</span><span>목표 점수 · 재응시</span><span>듣기 기출</span><span>듣기 만들기</span><span>받아쓰기</span><span>지문 문제 제작</span><span>시험지 인쇄</span><span>성적표</span><span>여러 지점</span></div></div>
+    <div style="--w:#1f7a55"><div class="w">인재원 SRS<small>있음 · 12-23 조사 기준</small></div><div class="n">3</div>
+      <div class="chips"><span>단어 암기</span><span>취약 단어</span><span>게임 · 랭킹</span></div></div>
+    <div style="--w:#6d4fc4"><div class="w">에이와<small>맡기로 한 것 · 되는지는 미확인</small></div><div class="n">3</div>
+      <div class="chips"><span>학부모 전달</span><span>쪽지 · 공지 · 폰 알림</span><span>실시간 모니터링</span></div></div>
+    <div style="--w:#996b11"><div class="w">일부만<small>오늘 영어</small></div><div class="n">3</div>
+      <div class="chips"><span>주관식 AI 채점</span><span>어순 배열 · 영작</span><span>로고 인쇄</span></div></div>
+    <div style="--w:#b5432c"><div class="w">아무 데도 없음</div><div class="n">6</div>
+      <div class="chips"><span>끊어 읽기 · 직독직해</span><span>스피킹</span><span>문법 코스</span><span>문법 문제은행</span><span>AI 단어장</span><span>출판사 공식 자료</span></div></div>
+  </div>
+
+  <h3>클래스카드에 없고 우리에게 있는 것</h3>
+  <p class="sub">위의 수에는 넣지 않았습니다.</p>
+  <div class="chips"><span>학교 시험지에서 문제 추출</span><span>기출분석</span><span>간격 반복 단어 암기(인재원 SRS)</span><span>레벨테스트(인재원 SRS)</span><span>에이와로 결과 보내기 — 우리 쪽 통로만 됨</span></div>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-no">05</span><h2>다음에 할 일</h2></div>
+  <p class="sec-lede">새 기능보다 지문 문제를 채우고 한 반에 내 보는 것이 먼저라고 봅니다. 지금은 기능이 있어도 낼 것이 없습니다.</p>
+
+  <ol class="next">
+    <li><h4>지문 문제를 채우고 한 반에 내 본다 <span>10 / 17 그대로</span></h4>
+      <p>수는 안 오르지만 지금 가장 비어 있는 자리입니다. 이번 시험 범위 지문으로 세트를 만들어 한 반에 내 보면 학생 화면과 폰에서 걸리는 것도 같이 드러납니다.</p></li>
+    <li><h4>AI 채점을 켜고 실제 답으로 확인한다 <span>11 / 17</span></h4>
+      <p>«지문 과제» 목록 아래 스위치로 켭니다. 켜면 학생의 주관식 답이 외부 AI로 나가고 한 달 30달러까지 씁니다. 교사 판정과 얼마나 맞는지 본 뒤 «있음»으로 셉니다.</p></li>
+    <li><h4>문장 학습을 만든다 <span>13 / 17</span></h4>
+      <p>끊어 읽기와, 조각을 눌러 맞추는 어순 배열입니다.</p></li>
+    <li><h4>학원 로고를 찍는다 <span>14 / 17</span></h4>
+      <p>지점마다 로고를 올려 시험지와 성적표에 찍습니다.</p></li>
+    <li><h4>문법 코스 · 문법 문제은행 · 스피킹은 따로 판단한다 <span>남는 3가지</span></h4>
+      <p>문법 둘은 필요한 반만 클래스카드 좌석을 사는 쪽을 권합니다. 문항 30,000개를 새로 만드는 일이기 때문입니다. 스피킹은 우리 학생 발음을 얼마나 알아듣는지부터 재야 합니다.</p></li>
+  </ol>
+  <p>«학생 답을 짚어 주는 AI 오답 설명»은 17가지에는 없지만 2번의 규칙 표에서 가장 큰 빈자리입니다. AI 채점을 확인한 뒤에 이어서 만들면 됩니다.</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-no">06</span><h2>확인하지 않은 것과 세는 법</h2></div>
+  <dl class="kv">
+    <dt>«있음»의 뜻</dt><dd>운영에서 교사가 지금 쓸 수 있으면 «있음»입니다. 잘 쓰이는지, 문제가 충분한지는 따지지 않았습니다. 그래서 3번을 따로 두었습니다. 59%는 «있음»만 센 값이고 «일부»는 넣지 않았습니다.</dd>
+    <dt>17과 25</dt><dd>12월 23일 조사표의 30가지에서 클래스카드에 없는 5가지를 빼면 25가지입니다. 거기서 단어 · 관리 · 게임 · 출판사 자료 8가지를 빼면 17가지입니다. 앞 보고서의 «9 → 14 / 20»은 클래스카드에 없는 3가지를 함께 센 것이라 분모가 다릅니다. 그 방식으로는 지금 12 / 20입니다.</dd>
+    <dt>실제 학생으로는 안 해 봄</dt><dd>지문 과제는 시험 코드와 시연 화면으로 확인했습니다. 실제 학생 계정과 실제 폰으로는 아직 풀어 보지 않았습니다.</dd>
+    <dt>AI 채점의 정확도</dt><dd>모릅니다. 실제 모델을 한 번도 부르지 않았습니다. 클래스카드는 조사 때 뜻 쓰기 답 40건 가운데 3건이 의심스러웠습니다.</dd>
+    <dt>에이와 · 인재원 SRS</dt><dd>에이와에서 학부모 전달 · 알림 · 모니터링이 영어에도 되는지 확인하지 않았습니다. 에이와가 우리 영어 결과를 받는 일도 아직입니다. 인재원 SRS는 12월 23일 조사 결과를 그대로 썼습니다.</dd>
+    <dt>클래스카드의 수</dt><dd>문항 수와 유닛 수는 클래스카드의 홍보 수치이고 직접 세지 않았습니다. 학생 앱도 열어 보지 않았습니다.</dd>
+  </dl>
+</section>
+
+<footer>
+  근거: <a href="classcard-feature-survey-20261223.html">클래스카드 조사 보고서</a>,
+  <a href="english-classcard-parity-expected-20261223.html">예상 결과와 실제 진행</a>, 지금 코드(<code>f49be31fb</code>), 운영 DB의 문항 수(2026-12-24, 개수만 읽음).
+</footer>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var NAME = { o: '있음', t: '일부', x: '없음' };
+  // 표: o t x 글자를 채움 표지로 바꾼다. 17가지 표는 패치 전과 달라진 줄을 짚는다.
+  function paint(td, color) {
+    var v = td.textContent.trim();
+    var dot = document.createElement('i');
+    dot.className = 'dot ' + v;
+    dot.setAttribute('role', 'img');
+    dot.setAttribute('aria-label', NAME[v]);
+    if (v !== 'x') dot.style.setProperty('--c', color);
+    td.textContent = '';
+    td.className = 'c';
+    td.appendChild(dot);
+    return v;
+  }
+  document.querySelectorAll('table.matrix tbody tr:not(.grp)').forEach(function (tr) {
+    var td = tr.querySelectorAll('td');
+    paint(td[1], '#7d8ca3');
+    var was = paint(td[2], '#8796ad'), now = paint(td[3], '#2563eb');
+    td[4].className = 'note';
+    if (was !== now) tr.classList.add('changed');
+  });
+  document.querySelectorAll('table.rules tbody tr:not(.grp)').forEach(function (tr) {
+    var td = tr.querySelectorAll('td');
+    paint(td[1], '#2563eb');
+    td[2].className = 'note';
+  });
+  document.querySelectorAll('[data-cells]').forEach(function (box) {
+    box.getAttribute('data-cells').split(',').forEach(function (n, i) {
+      for (var k = 0; k < +n; k++) {
+        var c = document.createElement('i');
+        c.className = 'otx'[i];
+        box.appendChild(c);
+      }
+    });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function mark() {
+    var y = window.scrollY + 140, on = 0;
+    targets.forEach(function (el, i) { if (el && el.getBoundingClientRect().top + window.scrollY <= y) on = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
