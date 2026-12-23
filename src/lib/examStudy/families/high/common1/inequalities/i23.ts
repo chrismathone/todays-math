@@ -47,6 +47,7 @@ import {
   size,
   solve,
   spansOf,
+  sweep,
   writeRegion,
   zeroOf,
   type Region as Found,
@@ -1839,85 +1840,94 @@ export const i23: HighLessonSpecs = {
       },
     }),
     spec({
-      key: "range-under-linear-relation",
+      key: "relation-letter-end-count",
       format: "단답형",
       difficulty: "심화하",
-      title: "관계식이 있는 두 변수의 식의 값의 범위",
+      title: "관계식이 있을 때 식의 값의 정수 개수로 정하는 x의 끝 a의 범위",
       ability: "problem_solving",
-      plan: "관계식으로 x를 y의 식으로 나타내 y의 범위를 x의 범위로 옮기고, 주어진 x의 범위와의 공통부분을 구한 뒤, 구하는 식을 x의 일차식으로 바꾸어 값의 범위에서 정수를 센다.",
-      why: "y의 범위가 관계식을 거쳐 x의 범위를 한쪽에서 좁힌다는 것을 알아차리는 판단, 두 범위를 따로 써서 넓어지는 것을 피해 한 변수로 바꾸는 판단, 끝점을 따져 정수를 세는 판단이 있다.",
+      plan: "관계식으로 y의 범위를 x의 범위로 옮겨 주어진 x의 범위와 견주고, a가 y에서 온 끝보다 크면 정수의 개수가 정해진 수보다 많아 안 됨을 보인다. 구하는 식을 x의 일차식으로 바꾸어 a가 든 값의 범위를 쓰고, 그 안의 정수가 주어진 개수가 되도록 a의 범위를 정한다.",
+      why: "y의 범위가 관계식을 거쳐 x의 아래 끝과 위 끝 가운데 어느 쪽을 막는지 견주는 판단, a가 y에서 온 끝을 넘으면 개수가 정해진다는 판단, 식의 값의 끝에서 등호를 정해 a의 범위로 되돌리는 판단이 있다.",
       concepts: [4, 6],
       pre: [EXPRESSION_RANGE, PROPERTY_NEG, NATURAL],
-      prompt: `두 실수 $x$, $y$가 $@$를 만족시키고 $@$, $@$일 때, $@$의 값이 될 수 있는 정수의 개수를 구하시오.`,
+      prompt: `두 실수 $x$, $y$가 $@$를 만족시키고 $@$, $@$일 때, $@$의 값이 될 수 있는 정수가 $@$개가 되도록 하는 상수 $a$의 값의 범위를 구하시오.`,
       args: [
-        [
-          [1, 2, 6],
-          [-2, true, 4, false],
-          [0, false, 3, true],
-          [3, 1],
-        ],
-        [
-          [2, 1, 4],
-          [-1, false, 7, true],
-          [1, true, 10, false],
-          [1, 3],
-        ],
-        [
-          [1, -1, 2],
-          [0, true, 5, true],
-          [-3, false, 2, false],
-          [-1, 3],
-        ],
-        [
-          [3, 1, 9],
-          [-2, false, 1, false],
-          [8, true, 20, true],
-          [1, 2],
-        ],
-        [
-          [1, 3, -3],
-          [-3, true, 4, false],
-          [-2, true, 1, false],
-          [4, 3],
-        ],
-      ] as [rel: readonly [number, number, number], x: Box, y: Box, f: Pair][],
+        [[1, 2, 6], [-2, true, false], [0, false, 3, true], [3, 1], 6],
+        [[2, 1, 4], [-1, false, false], [1, true, 11, false], [1, 3], 4],
+        [[1, -1, 2], [0, true, true], [-5, false, 2, false], [-1, 3], 6],
+        [[3, 1, 9], [-2, false, false], [8, true, 20, true], [1, 2], 3],
+        [[1, 3, -3], [-3, true, true], [-2, true, 1, false], [4, 3], 7],
+      ] as [
+        rel: readonly [number, number, number],
+        x: readonly [lo: number, loIn: boolean, aIn: boolean],
+        y: Box,
+        f: Pair,
+        count: number,
+      ][],
       make(
         [p, q, c]: readonly [number, number, number],
-        xb: Box,
+        [x0, x0In, aIn]: readonly [number, boolean, boolean],
         yb: Box,
         [fx, fy]: Pair,
+        count: number,
       ) {
         // px+qy=c → x = s·y + t
         const s = F(-q, p);
         const t = F(c, p);
         const Y: FBox = [F(yb[0]), yb[1], F(yb[2]), yb[3]];
         const fromY = image(Y, s, t);
-        const X: FBox = [F(xb[0]), xb[1], F(xb[2]), xb[3]];
-        const pick = (
-          u: Frac,
-          ui: boolean,
-          w: Frac,
-          wi: boolean,
-          big: boolean,
-        ) =>
-          feq(u, w)
-            ? ([u, ui && wi] as const)
-            : fv(u) > fv(w) === big
-              ? ([u, ui] as const)
-              : ([w, wi] as const);
-        const lo = pick(X[0], X[1], fromY[0], fromY[1], true);
-        const hi = pick(X[2], X[3], fromY[2], fromY[3], false);
-        need(fv(lo[0]) < fv(hi[0]), "공통부분이 없습니다.");
-        const fb: FBox = [lo[0], lo[1], hi[0], hi[1]];
-        need(
-          !(feq(fb[0], X[0]) && feq(fb[2], X[2])) &&
-            !(feq(fb[0], fromY[0]) && feq(fb[2], fromY[2])),
-          "한 범위가 다른 범위를 감쌉니다.",
-        );
+        // 아래 끝: 주어진 x0 와 y 에서 온 끝 가운데 큰 쪽
+        need(!feq(F(x0), fromY[0]), "두 아래 끝이 같습니다.");
+        const xWins = fv(F(x0)) > fv(fromY[0]);
+        const lo: readonly [Frac, boolean] = xWins
+          ? [F(x0), x0In]
+          : [fromY[0], fromY[1]];
+        const [U1, U1In] = [fromY[2], fromY[3]];
+        need(fv(lo[0]) < fv(U1), "공통부분이 없습니다.");
         // px+qy=c → y=(c-px)/q, fx·x+fy·y = (fx - fy p/q)x + fy c/q
         const k = fsub(F(fx), F(fy * p, q));
         const k0 = F(fy * c, q);
         need(k.n !== 0, "한 변수의 식이 상수입니다.");
+        const at = (b: FBox) => {
+          const m = image(b, k, k0);
+          return ints([
+            {
+              lo: { v: fv(m[0]), t: num(m[0]), in: m[1] },
+              hi: { v: fv(m[2]), t: num(m[2]), in: m[3] },
+            },
+          ]).length;
+        };
+        const full = at([lo[0], lo[1], U1, U1In]);
+        const atU1 = at([lo[0], lo[1], U1, U1In && aIn]);
+        need(
+          full > count && atU1 > count,
+          "a 가 y 의 끝을 넘어도 개수가 맞습니다.",
+        );
+        // 식의 값의 고정된 끝(x 의 아래 끝에서)과 a 에서의 끝
+        const fixed = fadd(fmul(k, lo[0]), k0);
+        const up = k.n > 0;
+        const lin1 = (j: number) => fdiv(fsub(F(j), k0), k);
+        let cut: [Frac, boolean, Frac, boolean];
+        let need1: string;
+        if (up) {
+          // 식의 값은 fixed 에서 k·a+k0 까지 커진다.
+          const m = isInt(fixed) && lo[1] ? fixed.n : Math.floor(fv(fixed)) + 1;
+          const [top, out] = [m + count - 1, m + count];
+          // closed: top ≤ ka+k0 < out, open: top < ka+k0 ≤ out
+          cut = [lin1(top), aIn, lin1(out), !aIn];
+          need1 = `이 범위의 정수가 $${m}$부터 $${top}$까지 $${count}$개이려면 $${top}$은 속하고 $${out}$은 속하지 않아야 하므로 $${top}${aIn ? "\\le " : "<"}${lineT(k, k0).replace("x", "a")}${aIn ? "<" : "\\le "}${out}$이다.`;
+        } else {
+          const M = isInt(fixed) && lo[1] ? fixed.n : Math.ceil(fv(fixed)) - 1;
+          const [bottom, out] = [M - count + 1, M - count];
+          // closed: out < ka+k0 ≤ bottom, open: out ≤ ka+k0 < bottom → 음수로 나누면 뒤집힌다.
+          cut = [lin1(bottom), aIn, lin1(out), !aIn];
+          need1 = `이 범위의 정수가 $${bottom}$부터 $${M}$까지 $${count}$개이려면 $${bottom}$은 속하고 $${out}$은 속하지 않아야 하므로 $${out}${aIn ? "<" : "\\le "}${lineT(k, k0).replace("x", "a")}${aIn ? "\\le " : "<"}${bottom}$이다.`;
+        }
+        const aBox: FBox = cut;
+        need(
+          fv(aBox[0]) > fv(lo[0]) && fv(aBox[2]) < fv(U1),
+          "a 의 범위가 x 의 두 끝 사이에 있어야 합니다.",
+        );
+        const fb: FBox = [lo[0], lo[1], U1, U1In];
         const img = image(fb, k, k0);
         const sy =
           s.d === 1 && Math.abs(s.n) === 1
@@ -1931,82 +1941,61 @@ export const i23: HighLessonSpecs = {
               ? `$${fboxT(Y, "y")}$의 각 변에 $${num(t)}$를 더하면`
               : `$${fboxT(Y, "y")}$에서`
             : `$${fboxT(Y, "y")}$의 각 변에 ${s.n < 0 ? `음수 $${num(s)}$를 곱하면 부등호의 방향이 바뀌어` : `$${num(s)}$를 곱하면`} $${fboxT(scaleF(Y, s), sy)}$이고, ${t.n ? `각 변에 $${num(t)}$를 더하면` : "곧"}`;
-        const z = ints([
-          {
-            lo: { v: fv(img[0]), t: num(img[0]), in: img[1] },
-            hi: { v: fv(img[2]), t: num(img[2]), in: img[3] },
-          },
-        ]);
         const f = seq([
           [fx, "x"],
           [fy, "y"],
         ]);
         const yT = poly([F(-p, q), F(c, q)]);
-        // y 의 조건을 빼고 x 의 범위만 쓴 풀이
-        const zx = ints([
-          {
-            lo: { v: fv(image(X, k, k0)[0]), t: "", in: image(X, k, k0)[1] },
-            hi: { v: fv(image(X, k, k0)[2]), t: "", in: image(X, k, k0)[3] },
-          },
-        ]);
-        // 오류: y 의 범위를 따로 구해 두 범위를 더한 풀이
-        const ybox = image(fb, F(-p, q), F(c, q));
-        const sep = image(fb, F(fx), F(0));
-        const sepY = scaleF(ybox, F(fy));
-        const wide: FBox = [
-          add2(sep[0], sepY[0]),
-          sep[1] && sepY[1],
-          add2(sep[2], sepY[2]),
-          sep[3] && sepY[3],
-        ];
-        const zw = ints([
-          {
-            lo: { v: fv(wide[0]), t: num(wide[0]), in: wide[1] },
-            hi: { v: fv(wide[2]), t: num(wide[2]), in: wide[3] },
-          },
-        ]);
-        apart(String(z.length), String(zw.length), "따로 더한 풀이");
-        apart(String(z.length), String(zx.length), "y의 조건을 뺀 풀이");
         const relT = seq([
           [p, "x"],
           [q, "y"],
         ]);
+        const x0T = `${x0}${x0In ? "\\le " : "<"}x`;
+        const aRel = aIn ? "\\le " : "<";
+        const xaT = `${num(lo[0])}${lo[1] ? "\\le " : "<"}x${aRel}a`;
+        const fa = lineT(k, k0).replace("x", "a");
+        // 식의 값의 범위(a 가 든 끝)
+        const valT = up
+          ? `${num(fixed)}${lo[1] ? "\\le " : "<"}${f}${aRel}${fa}`
+          : `${fa}${aRel}${f}${lo[1] ? "\\le " : "<"}${num(fixed)}`;
+        const answer = `$${fboxT(aBox, "a")}$`;
         return {
           branch: k.n < 0 ? "한 변수의 계수가 음수" : "한 변수의 계수가 양수",
           slots: [
             `${relT}=${c}`,
-            boxT(xb, "x").replaceAll("$", ""),
+            `${x0T}${aRel}a`,
             boxT(yb, "y").replaceAll("$", ""),
             f,
+            count,
           ],
-          answer: `$${z.length}$`,
+          answer,
           steps: [
             `$${relT}=${c}$에서 $x=${poly([s, t]).replace("x", "y")}$이다. ${moveY} $${fboxT(fromY, "x")}$이다.`,
-            `이것과 $${fboxT(X, "x")}$를 함께 만족시키는 $x$의 범위는 $${fboxT(fb, "x")}$이다.`,
-            `또 $y=${yT}$이므로 $${f}=${lineT(k, k0)}$이다. $x$의 범위와 $y$의 범위를 따로 구해 계산하면 $y$가 $x$에 따라 정해지는 것을 놓쳐 범위가 넓어지므로, 한 변수의 식으로 바꾸어 구한다.`,
-            k.d === 1 && k.n === 1
-              ? `$${fboxT(fb, "x")}$의 각 변에 $${num(k0)}$를 더하면 $${fboxT(img, f)}$이다.`
-              : `$${fboxT(fb, "x")}$의 각 변에 ${k.n < 0 ? `음수 $${num(k)}$를 곱하면 부등호의 방향이 바뀌어` : `$${num(k)}$를 곱하면`} $${fboxT(scaleF(fb, k), lineT(k, F(0)))}$이고, ${k0.n ? `각 변에 $${num(k0)}$를 더하면 ` : ""}$${fboxT(img, f)}$이다.`,
-            `이 범위의 정수는 $${z[0]}$부터 $${z[z.length - 1]}$까지이므로 그 개수는 $${z.length}$이다.`,
+            `이것과 $${x0T}$를 견주면 $x$의 아래 끝은 ${xWins ? `$${x0}$이 $${num(fromY[0])}$보다 크므로 $${x0}$` : `$${num(fromY[0])}$이 $${x0}$보다 크므로 $${num(fromY[0])}$`}이다.`,
+            `또 $y=${yT}$이므로 $${f}=${lineT(k, k0)}$이다. ${atU1 === full ? `$a\\ge ${num(U1)}$이면` : `$a>${num(U1)}$이면`} $x$의 범위는 $${fboxT(fb, "x")}$로 $a$에 관계없이 정해지고, 이때 $${fboxT(img, f)}$의 정수는 $${full}$개로 $${count}$개보다 많다.${atU1 === full ? "" : ` $a=${num(U1)}$일 때 정수는 $${atU1}$개로 역시 많다.`} 따라서 $a<${num(U1)}$이고, $x$의 범위는 $${xaT}$이다.`,
+            `$${xaT}$의 각 변에 ${k.n < 0 ? `음수 $${num(k)}$를 곱하면 부등호의 방향이 바뀌고` : `$${num(k)}$를 곱하고`}${k0.n ? ` $${num(k0)}$를 더하면` : ""} $${valT}$이다.`,
+            need1,
+            `이를 $a$에 대하여 풀면 ${answer}이고, 이 범위는 $${num(lo[0])}<a<${num(U1)}$에 들어 있다.`,
+            `따라서 구하는 범위는 ${answer}이다.`,
           ],
         };
       },
-      check([relation, xs, ys, f]) {
+      check([relation, xs, ys, f, count]) {
         const [l, r] = relation.split("=");
         const d = minus(E(l), E(r));
-        const qy = coef(d, "y", 1);
         const px = coef(d, "x", 1);
-        // y = -(d - qy·y)/qy , x = -(d - px·x)/px
-        const yOf = scale(
-          times(minus(d, times(qy, E("y"))), rat(q(1).div(val(qy)))),
-          -1,
-        );
+        const qy = coef(d, "y", 1);
+        // x = (y 의 식), y = (x 의 식)
         const xOf = scale(
           times(minus(d, times(px, E("x"))), rat(q(1).div(val(px)))),
           -1,
         );
+        const yOf = scale(
+          times(minus(d, times(qy, E("y"))), rat(q(1).div(val(qy)))),
+          -1,
+        );
         // y 의 범위를 x 의 범위로 옮긴다
-        const Y = solve([ys.replaceAll("y", "x")]);
+        const Y = solve([String(ys).replaceAll("y", "x")]);
         const [ky, ky0] = [coef(xOf, "y", 1), coef(xOf, "y", 0)];
         const moved = [Y[0].lo!, Y[0].hi!].map((e) => ({
           v: plus(times(ky, e.v), ky0),
@@ -2014,30 +2003,38 @@ export const i23: HighLessonSpecs = {
         }));
         const [m1, m2] = size(ky) > 0 ? moved : [moved[1], moved[0]];
         const fromY = writeRegion([{ lo: m1, hi: m2 }]).replaceAll("$", "");
-        const X = solve([xs, fromY]);
-        need(
-          X.length === 1 && !!X[0].lo && !!X[0].hi,
-          "공통부분이 구간이 아닙니다.",
-        );
-        const F2 = E(f);
+        const F2 = E(String(f));
         const inX = plus(
           times(coef(F2, "x", 1), E("x")),
           times(coef(F2, "y", 1), yOf),
         );
         const [kx, k0] = [coef(inX, "x", 1), coef(inX, "x", 0)];
-        const ends = [X[0].lo!, X[0].hi!].map((e) => ({
-          v: plus(times(kx, e.v), k0),
-          in: e.in,
-        }));
-        const [u, w] = size(kx) > 0 ? ends : [ends[1], ends[0]];
-        const z = integers([{ lo: u, hi: w }]);
-        const X0 = solve([xs]);
-        return res(
-          z.length,
-          [Y[0].lo!.v, Y[0].hi!.v, m1.v, m2.v],
-          [X0[0].lo!.v, X0[0].hi!.v, X[0].lo!.v, X[0].hi!.v],
-          [inX, u.v, w.v, z.length],
+        const k = Number(count);
+        /** a 가 v 일 때 식의 값이 될 수 있는 정수의 개수 */
+        const countAt = (v: Sum) => {
+          const X = solve([fillText(String(xs), { a: v }), fromY]);
+          if (!X.length) return 0;
+          const ends = [X[0].lo!, X[0].hi!].map((e) => ({
+            v: plus(times(kx, e.v), k0),
+            in: e.in,
+          }));
+          const [u, w] = size(kx) > 0 ? ends : [ends[1], ends[0]];
+          return integers([{ lo: u, hi: w }]).length;
+        };
+        const at = (v: Sum) => countAt(v) === k;
+        // a 가 아주 클 때(y 에서 온 끝이 막을 때)의 개수와 주어진 x 의 아래 끝
+        const full = countAt(n(1000));
+        const x0 = solve([fillText(String(xs), { a: n(1000) })])[0].lo!.v;
+        // 식의 값이 정수가 되는 a 와 x 의 끝을 자르는 점으로 삼는다.
+        const cuts = [m1.v, m2.v];
+        for (let j = -80; j <= 80; j++)
+          cuts.push(times(minus(n(j), k0), rat(q(1).div(val(kx)))));
+        const found = sweep(cuts, at);
+        need(
+          found.length === 1 && !!found[0].lo && !!found[0].hi,
+          "a 의 범위가 한 구간이 아닙니다.",
         );
+        return res(writeRegion(found, "a"), [m1.v, m2.v], [x0], [inX, full]);
       },
     }),
     spec({
@@ -2096,10 +2093,13 @@ export const i23: HighLessonSpecs = {
               m === 1
                 ? `$x$항은 모았으나 우변을 $a${sgn(-q)}$로 정리하지 못했다.`
                 : `$x$항은 모았으나 상수항 정리가 틀렸다.`,
-              `우변을 전개한 채로 $${coefT}x${rs(rel)}${seq([
-                [m, "a"],
-                [-m * q, ""],
-              ])}$로 두고 경우를 나누어도 된다.`,
+              // m = 1 이면 우변을 전개해도 같은 식이라, 모든 항을 좌변으로 모은 곱의 꼴을 쓴다.
+              m === 1
+                ? `모든 항을 좌변으로 모아 $${coefT}(x${sgn(-m)})${rs(rel)}0$으로 두고 경우를 나누어도 된다.`
+                : `우변을 전개한 채로 $${coefT}x${rs(rel)}${seq([
+                    [m, "a"],
+                    [-m * q, ""],
+                  ])}$로 두고 경우를 나누어도 된다.`,
               `상수항을 이항하면서 부호를 바꾸지 않아 우변을 잘못 정리했다.`,
             ],
             [
@@ -2247,7 +2247,13 @@ export const i23: HighLessonSpecs = {
             ],
             [
               `${rangeLineF(U, s, "x+y")} ${rangeLineF(V, w, "x-y")}`,
-              `두 범위 가운데 하나에만 계수를 바르게 곱했다.`,
+              // 계수가 1 인 범위는 그대로 쓰므로 «하나에만 곱했다»는 만점과 같다 — 곱할 쪽 하나를 짚는다.
+              feq(s, F(1)) || feq(w, F(1))
+                ? (() => {
+                    const [k, e] = feq(s, F(1)) ? [w, "x-y"] : [s, "x+y"];
+                    return `$${num(k)}(${e})$의 범위를 구하려 했으나 ${k.n < 0 ? "부등호의 방향이나 " : ""}한쪽 끝값을 틀렸다.`;
+                  })()
+                : `두 범위 가운데 하나에만 계수를 바르게 곱했다.`,
               `$${f}$의 최솟값과 최댓값을 $x+y$, $x-y$가 각각 끝값을 가질 때로 나누어 구해도 된다.`,
               flipSlip
                 ? `음수를 곱하면서 부등호의 방향을 바꾸지 않았다.`
@@ -2311,8 +2317,8 @@ export const i23: HighLessonSpecs = {
       prompt: `두 실수 $x$, $y$에 대하여 $@$, $@$일 때, $xy$의 값의 범위는?`,
       args: [
         [
-          [1, true, 3, false],
-          [2, true, 4, true],
+          [-4, true, -1, false],
+          [-3, true, -2, true],
         ],
         [
           [-3, false, -1, true],
@@ -2899,8 +2905,8 @@ export const i23: HighLessonSpecs = {
       prompt: `두 실수 $x$, $y$에 대하여 $@$, $@$일 때, $\\dfrac{x}{y}$의 값의 범위는?`,
       args: [
         [
-          [2, true, 6, false],
-          [1, false, 3, true],
+          [1, true, 6, false],
+          [2, false, 3, true],
         ],
         [
           [-6, true, -2, true],
@@ -2915,8 +2921,8 @@ export const i23: HighLessonSpecs = {
           [-3, false, -1, true],
         ],
         [
-          [1, true, 4, false],
-          [2, true, 5, true],
+          [2, true, 5, false],
+          [-4, true, -1, false],
         ],
       ] as [x: Box, y: Box][],
       make(xb: Box, yb: Box) {
@@ -3075,80 +3081,129 @@ export const i23: HighLessonSpecs = {
       difficulty: "심화상",
       title: "x의 계수가 문자의 제곱 꼴인 부등식의 해가 주어질 때의 상수",
       ability: "reasoning",
-      plan: "계수가 0이면 주어진 해가 될 수 없음을 밝히고, 주어진 해의 방향으로 계수의 부호를 정한 뒤 약분한 끝점을 같게 놓아 구한 a를 계수에 넣어 부호가 맞는지 확인한다.",
-      why: "계수가 0인 경우를 먼저 지우고, 해의 방향에서 계수의 부호를 읽고, 계수와 우변의 공통인수로 약분한 끝점의 방정식을 푼 뒤 구한 값이 그 부호에 맞는지 확인하는 판단이 겹쳐 있다.",
+      plan: "계수가 0이면 주어진 해가 될 수 없음을 밝히고, 주어진 해의 방향으로 계수의 부호를 정한다. 끝점을 같게 놓은 이차방정식에서 a의 후보 둘을 구하고, 계수의 부호가 맞지 않는 후보를 버린다.",
+      why: "계수가 0인 경우를 먼저 지우는 판단, 해의 방향에서 계수의 부호를 읽는 판단, 끝점의 식이 a에 대한 이차방정식이 되어 나온 두 후보 가운데 계수의 부호에 맞지 않는 것을 버리는 판단이 겹쳐 있다.",
       concepts: [3],
       pre: [LETTER, GIVEN, BY_NEGATIVE],
       prompt: `$x$에 대한 부등식 $@$의 해가 $@$일 때, 상수 $a$의 값은?`,
       args: [
-        [6, ">", 1, "<", F(-1, 3), 2],
-        [7, "\\le", 1, "\\ge", F(-1, 2), 3],
-        [8, "\\ge", -1, "\\ge", F(-1, 5), 0],
-        [9, "<", -1, ">", F(1, 4), 1],
-        [10, ">", 1, ">", F(1, 2), 4],
+        [1, 2, F(3, 4), ">", true, 4],
+        [2, 4, F(12, 5), "\\le", false, 1],
+        [2, 7, F(5, 3), "<", true, 3],
+        [3, 7, F(2, 5), "\\ge", false, 2],
+        [4, -10, F(3, 7), ">", true, 0],
       ] as [
         k: number,
-        rel: Rel,
-        s: number,
-        solRel: Rel,
+        c: number,
         m: Frac,
+        rel: Rel,
+        pos: boolean,
         under: number,
       ][],
       make(
         k: number,
-        rel: Rel,
-        s: number,
-        solRel: Rel,
+        c: number,
         m: Frac,
+        rel: Rel,
+        pos: boolean,
         under: number,
       ) {
-        need(eqRel(rel) === eqRel(solRel), "등호가 맞지 않습니다.");
-        // (a²-k²)x (rel) a + s·k → a ≠ ±k 일 때 끝점 1/(a - s·k)
-        const r = s * k; // 약분하고 남는 인수 a - r 의 r
-        const neg = strictOf(rel) !== strictOf(solRel); // 계수가 음수
-        // 1/(a-r) = m → a = r + 1/m
-        const a = fadd(F(r), fdiv(F(1), m));
-        const inside = Math.abs(fv(a)) < k;
-        need(neg === inside, "구한 값이 계수의 부호에 맞지 않습니다.");
-        const text = `(a^2-${k * k})x${rs(rel)}a${sgn(s * k)}`;
-        const end = `\\dfrac{1}{a${sgn(-r)}}`;
-        const coef = fsub(fmul(a, a), F(k * k));
+        // (a²-k²)x (rel) c·a. 끝점 ca/(a²-k²) = m → m a² - c a - m k² = 0. 두 근의 곱이 -k² 이므로
+        // 하나는 |a|<k(계수 음수), 하나는 |a|>k(계수 양수)이다.
+        const [u, t] = [m.n, m.d];
+        /** A a² + B a + C = 0 의 두 유리근(작은 것부터) */
+        const qroots = (
+          A: number,
+          B: number,
+          C: number,
+        ): Frac[] | undefined => {
+          const D = B * B - 4 * A * C;
+          const s = Math.round(Math.sqrt(Math.max(D, 0)));
+          if (D <= 0 || s * s !== D) return undefined;
+          const z = [F(-B - s, 2 * A), F(-B + s, 2 * A)];
+          return fv(z[0]) < fv(z[1]) ? z : [z[1], z[0]];
+        };
+        const coefOf = (a: Frac) => fsub(fmul(a, a), F(k * k));
+        const r = qroots(u, -t * c, -u * k * k);
+        need(!!r, "끝점의 식의 근이 유리수가 아닙니다.");
+        const [ans, drop] = (() => {
+          const P = r!.filter((x) => coefOf(x).n > 0);
+          const N = r!.filter((x) => coefOf(x).n < 0);
+          need(
+            P.length === 1 && N.length === 1,
+            "두 후보의 계수 부호가 갈리지 않습니다.",
+          );
+          return pos ? [P[0], N[0]] : [N[0], P[0]];
+        })();
+        const solRel = pos ? rel : flip(rel);
+        /** 잘못 세운 끝점의 식에서 계수의 부호를 바르게 따져 고른 값 */
+        const checked = (z: Frac[] | undefined) => {
+          const g = (z ?? []).filter(
+            (x) => coefOf(x).n !== 0 && coefOf(x).n > 0 === pos,
+          );
+          return g.length === 1 ? g[0] : undefined;
+        };
+        const recip = checked(qroots(t, -u * c, -t * k * k));
+        const noC = c !== 1 ? checked(qroots(u, -t, -u * k * k)) : undefined;
+        const fourth: [Frac, string] | undefined = recip
+          ? [
+              recip,
+              `끝점을 거꾸로 $\\dfrac{a^2-${k * k}}{${cx(c, "a")}}$로 보아 $\\dfrac{a^2-${k * k}}{${cx(c, "a")}}=${num(m)}$을 풀고 계수의 부호에 맞는 $a=${num(recip)}$를 골랐다.`,
+            ]
+          : noC
+            ? [
+                noC,
+                `양변을 나누면서 우변의 $${c}$를 빠뜨려 $\\dfrac{a}{a^2-${k * k}}=${num(m)}$을 풀고 계수의 부호에 맞는 $a=${num(noC)}$를 골랐다.`,
+              ]
+            : undefined;
+        need(!!fourth, "넷째 오답이 없습니다.");
+        const text = `(a^2-${k * k})x${rs(rel)}${cx(c, "a")}`;
+        const end = `\\dfrac{${cx(c, "a")}}{a^2-${k * k}}`;
         const M = num(m);
-        const negM = num(fneg(m));
+        // 세 계수의 최대공약수로 나눈 꼴로 적는다.
+        const gcdN2 = (x: number, y: number): number =>
+          y ? gcdN2(y, x % y) : Math.abs(x);
+        const g = gcdN2(gcdN2(u, t * c), u * k * k);
+        const [A2, B2, C2] = [u / g, (-t * c) / g, (-u * k * k) / g];
+        const quad = `${poly([F(A2), F(B2), F(C2)]).replaceAll("x", "a")}=0`;
+        /** 유리근 p/q 의 일차인수 «qa-p» */
+        const factor = (x: Frac) => `(${lin(x.d, -x.n, "a")})`;
+        const [r1, r2] = r!;
+        const factored =
+          r1.d * r2.d === Math.abs(A2)
+            ? `${A2 < 0 ? "-" : ""}${factor(r1)}${factor(r2)}=0`
+            : "";
+        const cAns = coefOf(ans);
+        const cDrop = coefOf(drop);
         return {
-          branch: neg ? "계수가 음수인 범위" : "계수가 양수인 범위",
+          branch: pos
+            ? "계수가 양수인 후보를 고름"
+            : "계수가 음수인 후보를 고름",
           slots: [text, `x${rs(solRel)}${M}`],
-          answer: `$${num(a)}$`,
+          answer: `$${num(ans)}$`,
           steps: [
-            `$x$의 계수 $a^2-${k * k}$가 $0$이면 부등식은 $0\\times x${rs(rel)}a${sgn(s * k)}$이 되어 해는 모든 실수이거나 없으므로 주어진 해가 될 수 없다. 따라서 $a^2-${k * k}\\ne 0$이다.`,
-            `주어진 해는 처음 부등호와 ${neg ? "방향이 반대이므로 양변을 음수로 나눈 것이고, 곧 $a^2-" + k * k + "<0$" : "방향이 같으므로 양변을 양수로 나눈 것이고, 곧 $a^2-" + k * k + ">0$"}이다.`,
-            `$a^2-${k * k}=(a-${k})(a+${k})$이므로 양변을 이것으로 나누면 끝점은 $\\dfrac{a${sgn(s * k)}}{(a-${k})(a+${k})}=${end}$이다.`,
-            `$${end}=${M}$에서 $a${sgn(-r)}=${num(fdiv(F(1), m))}$이므로 $a=${num(a)}$이다.`,
-            `이때 $a^2-${k * k}=${tw(a)}^2-${k * k}=${num(coef)}$로 ${neg ? "음수" : "양수"}이므로 조건에 맞는다.`,
+            `$x$의 계수 $a^2-${k * k}$가 $0$이면 $a=${k}$ 또는 $a=-${k}$이고, 부등식은 $0\\times x${rs(rel)}${c * k}$ 또는 $0\\times x${rs(rel)}${-c * k}$가 되어 해는 모든 실수이거나 없으므로 주어진 해가 될 수 없다. 따라서 $a^2-${k * k}\\ne 0$이다.`,
+            `주어진 해는 처음 부등호와 ${pos ? `방향이 같으므로 양변을 양수로 나눈 것이고, 곧 $a^2-${k * k}>0$` : `방향이 반대이므로 양변을 음수로 나눈 것이고, 곧 $a^2-${k * k}<0$`}이다.`,
+            `양변을 $a^2-${k * k}$로 나누면 끝점은 $${end}$이므로 $${end}=${M}$에서 $${quad}$이다.${factored ? ` 좌변을 인수분해하면 $${factored}$이므로` : " 이를 풀면"} $a=${num(r1)}$ 또는 $a=${num(r2)}$이다.`,
+            `$a=${num(drop)}$이면 $a^2-${k * k}=${num(cDrop)}$로 ${cDrop.n > 0 ? "양수" : "음수"}이므로 해의 방향이 주어진 해와 반대가 되어 이 값은 버린다. $a=${num(ans)}$이면 $a^2-${k * k}=${num(cAns)}$로 ${cAns.n > 0 ? "양수" : "음수"}이므로 조건에 맞는다.`,
+            `따라서 $a=${num(ans)}$이다.`,
           ],
           wrong: ordered(
-            a,
+            ans,
             [
               [
-                fadd(F(r), m),
-                `끝점의 식에서 역수를 취하지 않아 $a${sgn(-r)}=${M}$으로 놓았다.`,
+                drop,
+                `끝점의 식에서 나온 두 값 가운데 계수의 부호를 확인하지 않고 $a=${num(drop)}$를 골랐다. 이때 $a^2-${k * k}=${num(cDrop)}$이다.`,
               ],
               [
-                fadd(F(-r), fdiv(F(1), m)),
-                `약분하고 남는 인수를 반대 부호로 보아 $\\dfrac{1}{a${sgn(r)}}=${M}$으로 놓았다.`,
+                fneg(ans),
+                `끝점의 부호를 반대로 보아 $${end}=${num(fneg(m))}$을 풀고 계수의 부호에 맞는 $a=${num(fneg(ans))}$를 골랐다.`,
               ],
               [
-                fsub(F(r), fdiv(F(1), m)),
-                `끝점의 부호를 반대로 보아 $${end}=${negM}$으로 놓았다.`,
+                fneg(drop),
+                `끝점의 부호를 반대로 보아 $${end}=${num(fneg(m))}$을 풀고, 계수의 부호도 확인하지 않아 $a=${num(fneg(drop))}$를 골랐다.`,
               ],
-              [
-                fadd(F(-r), m),
-                `역수를 취하지 않고 남는 인수의 부호도 반대로 보아 $a${sgn(r)}=${M}$으로 놓았다.`,
-              ],
-              [
-                fsub(F(-r), fdiv(F(1), m)),
-                `남는 인수의 부호와 끝점의 부호를 모두 반대로 보아 $\\dfrac{1}{a${sgn(r)}}=${negM}$으로 놓았다.`,
-              ],
+              fourth!,
             ],
             under,
           ),
@@ -3156,8 +3211,24 @@ export const i23: HighLessonSpecs = {
       },
       check([text, shownSol]) {
         const shown = solve([shownSol]);
-        const a = only(
-          grid(-16, 16, 6).filter((v) => same(solve([text], { a: v }), shown)),
+        // 해의 방향을 뒤집은 해: 방향 조건을 빼면 끝점만 맞는 a 가 하나 더 있어야 한다.
+        const turned = solve([
+          String(shownSol).replace(/\\ge |\\le |<|>/, (r) =>
+            r === "<"
+              ? ">"
+              : r === ">"
+                ? "<"
+                : r === "\\le "
+                  ? "\\ge "
+                  : "\\le ",
+          ),
+        ]);
+        const pts = grid(-30, 30, 30);
+        const a = only(pts.filter((v) => same(solve([text], { a: v }), shown)));
+        const other = pts.filter((v) => same(solve([text], { a: v }), turned));
+        need(
+          other.length === 1,
+          "방향 조건 없이 끝점만 맞는 후보가 하나 더 있어야 합니다.",
         );
         return res(a, [eq("a", a)]);
       },
@@ -3166,13 +3237,13 @@ export const i23: HighLessonSpecs = {
       key: "relation-with-two-bounds",
       format: "단답형",
       difficulty: "심화상",
-      title: "관계식과 한쪽으로 열린 두 범위가 주어진 식의 값",
+      title: "관계식과 한쪽으로 열린 두 범위가 주어진 두 정수로 만든 식의 값",
       ability: "problem_solving",
-      plan: "관계식으로 x를 y의 식으로 나타내 y의 한쪽 범위를 x의 범위로 바꾸고, 주어진 x의 범위와 합쳐 x가 양쪽으로 막힌 범위를 구한 뒤 구하는 식의 값의 범위에서 정수를 센다.",
-      why: "한쪽으로 열린 두 범위가 관계식을 거쳐 x를 양쪽에서 막는다는 것을 알아차리는 판단, 음수를 곱할 때의 방향, 식의 값의 끝점의 포함을 따지는 판단이 있다.",
+      plan: "관계식으로 x를 y의 식으로 나타내 y의 한쪽 범위를 x의 범위로 바꾸고, 주어진 x의 범위와 합쳐 x가 양쪽으로 막힌 범위를 구한다. y도 정수여야 하므로 관계식에서 x가 만족시킬 배수 조건을 정해 그 범위의 정수 x를 고르고, 식의 값이 x마다 다름을 써서 개수를 센다.",
+      why: "한쪽으로 열린 두 범위가 관계식을 거쳐 x를 양쪽에서 막는다는 것을 알아차리는 판단, 음수를 곱할 때의 방향, y가 정수라는 조건을 x의 배수 조건으로 바꾸는 판단, 식의 값이 겹치지 않음을 보이는 판단이 있다.",
       concepts: [4, 6],
       pre: [EXPRESSION_RANGE, PROPERTY_NEG, NATURAL],
-      prompt: `두 실수 $x$, $y$에 대하여 $@$이고 $@$, $@$일 때, $@$의 값이 될 수 있는 정수의 개수를 구하시오.`,
+      prompt: `두 정수 $x$, $y$에 대하여 $@$이고 $@$, $@$일 때, $@$의 값이 될 수 있는 수의 개수를 구하시오.`,
       args: [
         [
           [1, 2, 4],
@@ -3181,15 +3252,15 @@ export const i23: HighLessonSpecs = {
           [1, -1],
         ],
         [
-          [1, -1, 3],
+          [1, -2, 3],
           ["<", 3],
           ["\\ge", -4],
           [2, 1],
         ],
         [
-          [2, 1, 6],
+          [2, 3, 6],
           ["\\ge", 1],
-          [">", -4],
+          [">", -9],
           [-1, 2],
         ],
         [
@@ -3199,9 +3270,9 @@ export const i23: HighLessonSpecs = {
           [1, 1],
         ],
         [
-          [3, -1, 2],
-          ["<", 3],
-          ["\\ge", -5],
+          [3, -2, 2],
+          ["<", 5],
+          ["\\ge", -12],
           [1, -1],
         ],
       ] as [
@@ -3232,15 +3303,22 @@ export const i23: HighLessonSpecs = {
         const k = fsub(F(fx), F(fy * p, q));
         const k0 = F(fy * c, q);
         need(k.n !== 0, "식이 상수입니다.");
-        const img = image(common, k, k0);
-        const zOf = (b: FBox) =>
-          ints([
-            {
-              lo: { v: fv(b[0]), t: num(b[0]), in: b[1] },
-              hi: { v: fv(b[2]), t: num(b[2]), in: b[3] },
-            },
-          ]);
-        const z = zOf(img);
+        need(Math.abs(q) >= 2, "y 가 정수라는 조건이 x 를 거르지 않습니다.");
+        const xs = ints([
+          {
+            lo: { v: fv(common[0]), t: num(common[0]), in: common[1] },
+            hi: { v: fv(common[2]), t: num(common[2]), in: common[3] },
+          },
+        ]);
+        // y = (c - p x)/q 가 정수인 x
+        const z = xs.filter((x) => (c - p * x) % q === 0);
+        need(
+          z.length >= 2 && z.length < xs.length,
+          "y 가 정수라는 조건이 x 를 걸러야 합니다.",
+        );
+        // c - p x ≡ 0 (mod |q|) 를 만족시키는 나머지
+        const Q = Math.abs(q);
+        const r0 = ((z[0] % Q) + Q) % Q;
         const f = seq([
           [fx, "x"],
           [fy, "y"],
@@ -3278,9 +3356,10 @@ export const i23: HighLessonSpecs = {
               [q, "y"],
             ])}=${c}$에서 $x=${poly([s, t]).replace("x", "y")}$이다.`,
             `$y${rs(yr)}${yv}$의 ${moved}$x${rs(xr2)}${num(xe)}$이다.`,
-            `이것과 $x${rs(xr)}${xv}$를 함께 만족시키는 $x$의 범위는 $${fboxT(common, "x")}$이다.`,
-            `$${f}=${lineT(k, k0)}$이므로 각 변에 ${k.n < 0 ? `음수 $${num(k)}$를 곱하면 부등호의 방향이 바뀌고` : `$${num(k)}$를 곱하고`}${k0.n ? ` $${num(k0)}$를 더하면` : ""} $${fboxT(img, f)}$이다.`,
-            `이 범위의 정수는 $${z[0]}$부터 $${z[z.length - 1]}$까지이므로 그 개수는 $${z.length}$이다.`,
+            `이것과 $x${rs(xr)}${xv}$를 함께 만족시키는 $x$의 범위는 $${fboxT(common, "x")}$이고, 이 범위의 정수는 $${xs[0]}$부터 $${xs[xs.length - 1]}$까지 $${xs.length}$개이다.`,
+            `$y$도 정수이므로 $y=${poly([F(-p, q), F(c, q)])}$에서 $${lin(-p, c)}$가 $${Q}$의 배수여야 하고, 이것은 ${r0 ? `$x$를 $${Q}$로 나눈 나머지가 $${r0}$일 때` : `$x$가 $${Q}$의 배수일 때`}이다. 따라서 $x$는 $${z.join(", ")}$이다.`,
+            `$${f}=${lineT(k, k0)}$에서 $x$의 계수가 $0$이 아니므로 $x$가 다르면 $${f}$의 값도 다르다.`,
+            `따라서 $${f}$의 값이 될 수 있는 수의 개수는 $${z.length}$이다.`,
           ],
         };
       },
@@ -3319,18 +3398,25 @@ export const i23: HighLessonSpecs = {
           times(coef(F2, "x", 1), E("x")),
           times(coef(F2, "y", 1), yOfX),
         );
-        const [a1, a0] = [coef(inX, "x", 1), coef(inX, "x", 0)];
-        const imgs = [X[0].lo!, X[0].hi!].map((e) => ({
-          v: plus(times(a1, e.v), a0),
-          in: e.in,
-        }));
-        const [s, t2] = size(a1) > 0 ? imgs : [imgs[1], imgs[0]];
-        const z = integers([{ lo: s, hi: t2 }]);
+        // x, y 가 모두 정수인 쌍마다 식의 값을 구해 서로 다른 값을 센다.
+        const qy = coef(d, "y", 1);
+        const rest = minus(d, plus(times(px, E("x")), times(qy, E("y"))));
+        const xsAll = integers(X);
+        const vals = new Set<number>();
+        const kept: number[] = [];
+        for (const x of xsAll) {
+          // px·x + qy·y + rest = 0
+          const y = -(size(px) * x + size(rest)) / size(qy);
+          if (!Number.isInteger(y)) continue;
+          kept.push(x);
+          vals.add(size(coef(F2, "x", 1)) * x + size(coef(F2, "y", 1)) * y);
+        }
         return res(
-          z.length,
+          vals.size,
           [u.v],
-          [X[0].lo!.v, X[0].hi!.v],
-          [s.v, t2.v, z.length],
+          [X[0].lo!.v, X[0].hi!.v, xsAll.length],
+          [kept[0], kept[kept.length - 1]].map((v) => n(v)),
+          [inX, vals.size],
         );
       },
     }),
@@ -3737,15 +3823,6 @@ const ab = (x: number, y: number) =>
     [x, "a"],
     [y, "b"],
   ]);
-/** (c₀a+c₁b)(d₀a+d₁b) 를 전개한 글 */
-function expand(c: Pair, d: Pair): string {
-  const [aa, abk, bb] = [c[0] * d[0], c[0] * d[1] + c[1] * d[0], c[1] * d[1]];
-  return tidy([
-    [aa, "a^2"],
-    [abk, "ab"],
-    [bb, "b^2"],
-  ]);
-}
 const strictOf = (r: Rel) => (r === "<" || r === "\\le" ? "<" : ">");
 const eqRel = (r: Rel) => r === "\\ge" || r === "\\le";
 /** 문자 앞의 계수 글: 1 은 쓰지 않고 -1 은 부호만 */

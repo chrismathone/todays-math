@@ -50,6 +50,8 @@ import {
   apart,
   cx,
   fadd,
+  flip,
+  fless,
   fdiv,
   feq,
   fmul,
@@ -95,6 +97,24 @@ import {
   type Lin,
   type Parts,
 } from "./lin";
+
+/**
+ * 두 부등식을 한 채점 줄에 푸는 짧은 글. 이 줄은 채점 기준에 두 번 실리므로
+ * 별책 한 쪽에 들도록 «이항하여 정리하면»을 줄여 쓴다.
+ */
+function briefBoth(...lines: [L: Lin, label: string, name: string][]) {
+  return lines
+    .map(([L, label, name], i) => {
+      const P = parts(L);
+      const end = i === lines.length - 1 ? "이다." : "이고,";
+      const ax = `$${cx(P.A)}${rs(P.rel)}${P.B ? lin(P.B, P.K, name) : P.K}$`;
+      if (P.A === 1) return `${label} 부등식은 정리하면 ${ax}${end}`;
+      const by =
+        P.A < 0 ? `음수 $${P.A}$로 나누면 방향이 바뀌어` : `$${P.A}$로 나누면`;
+      return `${label} 부등식은 ${ax}로 정리되고 양변을 ${by} $${solT(L, name)}$${end}`;
+    })
+    .join(" ");
+}
 
 const SOLVE = "h1-02-23-c2";
 const AXB = "h1-02-23-c3";
@@ -478,7 +498,7 @@ export const i24: HighLessonSpecs = {
           steps: [
             solveT(L1, "첫째 부등식"),
             solveT(L2, "둘째 부등식"),
-            `두 해가 겹치려면 ${lower ? `$${endT(L1)}$가 $${num(t)}$보다 작아야` : `$${endT(L1)}$가 $${num(t)}$보다 커야`} 한다. 두 끝점이 같으면 ${both ? `두 부등식에 모두 등호가 있어 $x=${num(t)}$가 해가 되므로 같아도 된다` : `${closed(L1) ? "둘째" : "첫째"} 부등식에 등호가 없어 공통부분이 없으므로 같으면 안 된다`}.`,
+            `두 해가 겹치려면 $${endT(L1)}$가 $${num(t)}$보다 ${lower ? (both ? "작거나 같아야" : "작아야") : both ? "크거나 같아야" : "커야"} 한다. 두 끝점이 같으면 ${both ? `두 부등식에 모두 등호가 있어 $x=${num(t)}$가 해가 되므로 같아도 된다` : `${closed(L1) ? "둘째" : "첫째"} 부등식에 등호가 없어 공통부분이 없으므로 같으면 안 된다`}.`,
             solved.text,
             `따라서 구하는 범위는 ${answer}이다.`,
           ],
@@ -671,15 +691,15 @@ export const i24: HighLessonSpecs = {
           slots: [linT(L1), linT(L2), solT(L2)],
           answer,
           steps: [
+            `두 부등식을 각각 풀어 해의 끝점을 견준다.`,
             [
-              solveT(L1, "첫째 부등식"),
-              `첫째 부등식을 이항하여 정리했으나 끝점을 $a$의 식으로 나타내지 못했다.`,
-              `양변을 먼저 $x$의 계수로 나누지 않고 상수항부터 이항해도 같은 끝점을 얻는다.`,
+              `${solveT(L1, "첫째 부등식")} ${solveT(L2, "둘째 부등식")}`,
+              `두 부등식 가운데 하나만 풀었다.`,
+              `$x$항을 우변으로, 나머지 항을 좌변으로 모아 정리해도 같은 끝점을 얻는다.`,
               `$a$가 든 항을 이항하면서 부호를 바꾸지 않아 범위를 ${slipR1}로 구했다.`,
             ],
-            solveT(L2, "둘째 부등식"),
             [
-              `두 해가 모두 ${lower ? "오른쪽" : "왼쪽"}으로 열려 있으므로 공통부분은 끝점이 더 ${near === "왼쪽" ? "오른쪽" : "왼쪽"}에 있는 쪽의 해이다. 공통부분이 $${solT(L2)}$이려면 $${endT(L1)}$가 $${num(t)}$보다 ${lower ? "크지 않아야" : "작지 않아야"} 하고, 두 끝점이 같을 때 공통부분은 ${eqOk ? `$${solT(L2)}$ 그대로이므로 같아도 된다` : `$x=${num(t)}$를 포함하지 않아 주어진 해와 다르므로 같으면 안 된다`}.`,
+              `두 해가 모두 ${lower ? "오른쪽" : "왼쪽"}으로 열려 있으므로 공통부분은 끝점이 더 ${near === "왼쪽" ? "오른쪽" : "왼쪽"}에 있는 쪽의 해이다. 공통부분이 $${solT(L2)}$이려면 $${endT(L1)}$가 $${num(t)}$보다 ${lower ? (eqOk ? "작거나 같아야" : "작아야") : eqOk ? "크거나 같아야" : "커야"} 하고, 두 끝점이 같을 때 공통부분은 ${eqOk ? `$${solT(L2)}$ 그대로이므로 같아도 된다` : `$x=${num(t)}$를 포함하지 않아 주어진 해와 다르므로 같으면 안 된다`}.`,
               `끝점의 크기를 비교하는 식은 세웠으나 끝점이 같은 경우를 따지지 않았다.`,
               `경계인 $a$의 값을 넣어 공통부분을 직접 구해 보고 등호를 정해도 된다.`,
               `끝점이 같은 경우를 거꾸로 따져 범위를 ${aT(toggled(r))}로 구했다.`,
@@ -749,7 +769,7 @@ export const i24: HighLessonSpecs = {
               `«크지 않다»를 «작다»로 읽어 둘째 조건을 등호 없이 세워 ${slip1}를 답으로 했다.`,
             ],
             [
-              `$${one}$에서 $${cx(p - 1)}>${q + r}$이므로 $x>${num(e1)}$이고, $${two}$에서 $${cx(s + 1)}\\le ${w - u}$이므로 $x\\le ${num(e2)}$이다.`,
+              `$${one}$에서 ${p - 1 === 1 ? "" : `$${cx(p - 1)}>${q + r}$이므로 `}$x>${num(e1)}$이고, $${two}$에서 $${cx(s + 1)}\\le ${w - u}$이므로 $x\\le ${num(e2)}$이다.`,
               `두 부등식 가운데 하나만 풀었다.`,
               `$x$항을 오른쪽으로 모아 정리해도 같은 해를 얻는다.`,
               `첫째 식의 상수항을 이항하면서 부호를 바꾸지 않아 $${cx(p - 1)}>${r - q}$로 정리해 ${slip2}를 답으로 했다.`,
@@ -1146,15 +1166,15 @@ export const i24: HighLessonSpecs = {
           steps: [
             `한 달에 $x$회 이용할 때 요금은 A 요금제가 $${h}x$원, B 요금제가 $(${f}+${g}x)$원, C 요금제가 $(${F2}+${G}x)$원이다.`,
             [
-              `B 요금제가 A 요금제보다 적으려면 $${f}+${g}x<${h}x$이고, $${h - g}x>${f}$이므로 $x>${lo}$이다.`,
+              `B 요금제의 요금이 A 요금제의 요금보다 적으려면 $${f}+${g}x<${h}x$이고, $${h - g}x>${f}$이므로 $x>${lo}$이다.`,
               `B 요금제와 A 요금제의 요금을 비교하는 식은 세웠으나 풀지 못했다.`,
-              `요금이 같아지는 $x=${lo}$를 먼저 구하고 그보다 클 때 B 요금제가 적음을 확인해도 된다.`,
+              `요금이 같아지는 $x=${lo}$를 먼저 구하고 그보다 클 때 B 요금제의 요금이 더 적음을 확인해도 된다.`,
               `기본 요금을 빠뜨려 $${g}x<${h}x$로 세워 $x>0$으로 보고 개수를 $${hi - 1}$로 구했다.`,
             ],
             [
-              `B 요금제가 C 요금제보다 적으려면 $${f}+${g}x<${F2}+${G}x$이고, $${g - G}x<${F2 - f}$이므로 $x<${hi}$이다.`,
+              `B 요금제의 요금이 C 요금제의 요금보다 적으려면 $${f}+${g}x<${F2}+${G}x$이고, $${g - G}x<${F2 - f}$이므로 $x<${hi}$이다.`,
               `B 요금제와 C 요금제의 요금을 비교하는 식은 세웠으나 풀지 못했다.`,
-              `요금이 같아지는 $x=${hi}$를 먼저 구하고 그보다 작을 때 B 요금제가 적음을 확인해도 된다.`,
+              `요금이 같아지는 $x=${hi}$를 먼저 구하고 그보다 작을 때 B 요금제의 요금이 더 적음을 확인해도 된다.`,
               `요금이 같은 경우도 넣어 $x\\le ${hi}$로 보고 개수를 $${count + 1}$로 구했다.`,
             ],
             `두 조건을 함께 만족시키는 범위는 $${lo}<x<${hi}$이다.`,
@@ -1209,7 +1229,7 @@ export const i24: HighLessonSpecs = {
           [2, 0, 5, "\\le", 1, 3],
         ],
         [
-          [1, -3, 1, ">", -1, 0],
+          [1, -3, 0, ">", -1, 0],
           [4, 0, -1, "<", 2, 6],
         ],
       ] as [L1: Lin, L2: Lin][],
@@ -1239,26 +1259,26 @@ export const i24: HighLessonSpecs = {
           slots: [linT(L1), linT(L2)],
           answer,
           steps: [
-            solveT(L2, "둘째 부등식"),
             [
-              solveT(L1, "첫째 부등식"),
-              `이항은 했으나 해를 $a$의 식으로 나타내지 못했다.`,
-              `상수항부터 이항해도 같은 끝점을 얻는다.`,
+              briefBoth([L2, "둘째", "a"], [L1, "첫째", "a"]),
+              `두 부등식 가운데 하나만 풀었다.`,
+              `$x$항을 우변으로 모아 풀어도 끝점이 같다.`,
               `$a$가 든 항의 부호를 바꾸지 않고 옮겨 범위를 ${slip1}로 구했다.`,
             ],
-            `첫째 부등식의 해는 오른쪽으로 열려 있으므로 둘째 부등식의 해에 속하는 가장 큰 정수만 따지면 된다. 끝점이 그 정수와 같으면 그 정수는 해에 ${closed(L1) ? "속한다" : "속하지 않는다"}.`,
+            `첫째 부등식의 해는 오른쪽으로 열려 있으므로 둘째 부등식의 해에서 가장 큰 정수만 보면 된다. 끝점이 그 정수와 같으면 그 정수는 해에 ${closed(L1) ? "속한다" : "속하지 않는다"}.`,
             [
               `$${solT(L2)}$에 속하는 가장 큰 정수 $${M}$이 첫째 부등식의 해에 속하지 않아야 하므로 $${endT(L1)}${rs(rel)}${M}$이다.`,
               `가장 큰 정수 $${M}$은 찾았으나 조건을 세우지 못했다.`,
-              `경계값을 넣어 정수인 해가 있는지 보아 등호를 정해도 된다.`,
+              `경계값을 넣어 보고 등호를 정해도 된다.`,
               `끝점이 $${M}$과 같을 때를 거꾸로 따져 범위를 ${slip2}로 구했다.`,
             ],
             [
               solved.text,
               `끝점의 조건은 세웠으나 $a$에 대하여 풀지 못했다.`,
-              `경계값 $${num(letterFor(L1, M))}$의 양쪽 값을 넣어 범위를 정해도 된다.`,
+              `경계값 $${num(letterFor(L1, M))}$의 양쪽을 넣어 보아도 된다.`,
               `${why3} 범위를 ${aT(slip3)}로 구했다.`,
             ],
+            `따라서 상수 $a$의 값의 범위는 ${answer}이다.`,
           ],
         };
       },
@@ -1370,8 +1390,8 @@ export const i24: HighLessonSpecs = {
           steps: [
             solveT(L1, "첫째 부등식"),
             solveT(L2, "둘째 부등식"),
-            `해가 존재하려면 $${endT(L1)}$가 $${num(t)}$보다 작아야 하고, 두 끝점이 같을 때는 ${hiIn ? "두 부등식에 모두 등호가 있어 해가 존재하므로 같아도 된다" : "한쪽에 등호가 없어 해가 없으므로 같으면 안 된다"}.`,
-            `해가 모두 $${jT}$를 만족시키려면 $${endT(L1)}$가 $${p}$보다 크거나 같아야 한다. 두 끝점이 같을 때는 ${loIn ? (pIn ? `$x=${p}$가 범위에 속하므로 같아도 된다` : `해가 $${p}$를 포함하지 않으므로 같아도 된다`) : `해가 $x=${p}$를 포함하는데 $${p}$는 범위에 속하지 않으므로 같으면 안 된다`}.`,
+            `해가 존재하려면 $${endT(L1)}$가 $${num(t)}$보다 ${hiIn ? "작거나 같아야" : "작아야"} 하고, 두 끝점이 같을 때는 ${hiIn ? "두 부등식에 모두 등호가 있어 해가 존재하므로 같아도 된다" : "한쪽에 등호가 없어 해가 없으므로 같으면 안 된다"}.`,
+            `해가 모두 $${jT}$를 만족시키려면 $${endT(L1)}$가 $${p}$보다 ${loIn ? "크거나 같아야" : "커야"} 한다. 두 끝점이 같을 때는 ${loIn ? (pIn ? `$x=${p}$가 범위에 속하므로 같아도 된다` : `해가 $${p}$를 포함하지 않으므로 같아도 된다`) : `해가 $x=${p}$를 포함하는데 $${p}$는 범위에 속하지 않으므로 같으면 안 된다`}.`,
             `두 조건을 함께 쓰면 $${p}${loIn ? "\\le " : "<"}${endT(L1)}${hiIn ? "\\le " : "<"}${num(t)}$이다.`,
             ...(solved.text ? [solved.text] : []),
             `따라서 구하는 범위는 ${answer}이다.`,
@@ -1391,126 +1411,206 @@ export const i24: HighLessonSpecs = {
       difficulty: "심화하",
       title: "두 소금물을 섞은 농도의 범위로 정하는 소금물의 양",
       ability: "problem_solving",
-      plan: "섞은 소금물의 양과 소금의 양을 x의 식으로 나타내고, 농도의 범위를 A≤B≤C 꼴의 부등식으로 세운다. 분모의 소금물의 양이 x에 따라 바뀌므로 양변에 곱해 정리한다.",
-      why: "소금의 양과 섞은 소금물의 양을 모두 x로 나타내는 판단과 범위를 연립부등식으로 나누는 판단이 있다.",
+      plan: "섞은 소금물의 양과 소금의 양을 x의 식으로 나타내고, 농도의 범위를 A≤B≤C 꼴의 부등식으로 세운다. 분모의 소금물의 양이 x에 따라 바뀌므로 양변에 곱해 정리하고, 전체 양의 제한에서 나온 범위와 공통부분을 잡는다.",
+      why: "소금의 양과 섞은 소금물의 양을 모두 x로 나타내는 판단, 농도의 범위를 연립부등식으로 나누는 판단, 양의 제한이 위 끝을 바꾸는지 견주는 판단이 있다.",
       concepts: [4],
       pre: [CHAIN, APPLY, "m2-02-07-c2"],
-      prompt: `$@\\%$의 소금물 $@\\,\\mathrm{g}$에 $@\\%$의 소금물을 $x\\,\\mathrm{g}$ 섞어 농도가 $@\\%$ 이상 $@\\%$ 이하인 소금물을 만들려고 한다. $x$의 값의 범위는?`,
+      prompt: `$@\\%$의 소금물 $@\\,\\mathrm{g}$에 $@\\%$의 소금물을 $x\\,\\mathrm{g}$ 섞어 농도가 $@\\%$ 이상 $@\\%$ 이하이고 양이 $@\\,\\mathrm{g}$ 이하인 소금물을 만들려고 한다. $x$의 값의 범위는?`,
       args: [
-        [4, 200, 10, 6, 8],
-        [5, 300, 15, 7, 10],
-        [3, 100, 12, 5, 9],
-        [6, 400, 16, 8, 12],
-        [2, 250, 8, 4, 6],
-      ] as [p1: number, B: number, p2: number, c: number, d: number][],
-      make(p1: number, B: number, p2: number, c: number, d: number) {
+        [4, 200, 10, 6, 8, 500],
+        [5, 300, 15, 7, 10, 550],
+        [3, 100, 12, 5, 9, 250],
+        [6, 400, 16, 8, 12, 900],
+        [2, 250, 8, 4, 6, 600],
+      ] as [
+        p1: number,
+        B: number,
+        p2: number,
+        c: number,
+        d: number,
+        W: number,
+      ][],
+      make(p1: number, B: number, p2: number, c: number, d: number, W: number) {
         need(p1 < c && c < d && d < p2, "농도의 차례가 맞지 않습니다.");
-        const range = (lo: Frac, hi: Frac, strictBoth = false) =>
-          `$${num(lo)}${strictBoth ? "<" : "\\le "}x${strictBoth ? "<" : "\\le "}${num(hi)}$`;
+        const cap = F(W - B);
+        const range = (lo: Frac, hi: Frac, strictLo = false) =>
+          `$${num(lo)}${strictLo ? "<" : "\\le "}x\\le ${num(hi)}$`;
+        /** 농도에서 나온 범위에 양의 제한을 겹친 범위 */
+        const capped = (lo: Frac, hi: Frac, strictLo = false) =>
+          range(lo, fless(cap, hi) ? cap : hi, strictLo);
         const [lo, hi] = [F((c - p1) * B, p2 - c), F((d - p1) * B, p2 - d)];
-        const answer = range(lo, hi);
+        need(
+          fless(lo, cap) && fless(cap, hi),
+          "양의 제한이 위 끝을 바꾸어야 합니다.",
+        );
+        const answer = range(lo, cap);
         const salt = (p1 * B) / 100;
         need(Number.isInteger(salt), "소금의 양이 자연수여야 합니다.");
+        const capT = `$${B}+x\\le ${W}$에서 $x\\le ${W - B}$이므로`;
         const slips: [string, string][] = [
           [
-            range(F((c - p1) * B, p2), F((d - p1) * B, p2)),
-            `섞은 뒤 소금물의 양을 처음 소금물의 양으로 보아 $${c}\\times ${B}\\le ${salt * 100}+${p2}x\\le ${d}\\times ${B}$로 세웠다.`,
+            range(lo, hi),
+            `양이 $${W}\\,\\mathrm{g}$ 이하라는 조건을 빠뜨리고 농도의 조건 $${c}(${B}+x)\\le ${salt * 100}+${p2}x\\le ${d}(${B}+x)$만 풀었다.`,
           ],
           [
-            range(F(c * B, p2 - c), F(d * B, p2 - d)),
-            `처음 소금물에 든 소금을 빠뜨려 $${c}(${B}+x)\\le ${p2}x\\le ${d}(${B}+x)$로 세웠다.`,
-          ],
-          [range(lo, hi, true), "농도의 «이상», «이하»를 등호 없이 썼다."],
-          [
-            range(fadd(lo, F(B)), fadd(hi, F(B))),
-            `섞은 뒤 소금물 전체의 양을 구해 $${B}+${num(lo)}=${num(fadd(lo, F(B)))}$부터 $${B}+${num(hi)}=${num(fadd(hi, F(B)))}$까지를 답했다.`,
+            capped(F((c - p1) * B, p2), F((d - p1) * B, p2)),
+            `섞은 뒤 소금물의 양을 처음 소금물의 양으로 보아 $${c}\\times ${B}\\le ${salt * 100}+${p2}x\\le ${d}\\times ${B}$로 세우고, ${capT} 두 범위를 겹쳤다.`,
           ],
           [
-            range(F((p2 - d) * B, d - p1), F((p2 - c) * B, c - p1)),
-            `두 소금물의 농도를 바꾸어 넣어 $${c}(${B}+x)\\le ${p2 * B}+${p1}x\\le ${d}(${B}+x)$로 세웠다.`,
+            capped(F(c * B, p2 - c), F(d * B, p2 - d)),
+            `처음 소금물에 든 소금을 빠뜨려 $${c}(${B}+x)\\le ${p2}x\\le ${d}(${B}+x)$로 세우고, ${capT} 두 범위를 겹쳤다.`,
+          ],
+          [
+            capped(lo, hi, true),
+            `농도의 «이상»을 등호 없이 써서 $x>${num(lo)}$로 보았다.`,
+          ],
+          [
+            range(fadd(lo, F(B)), F(W)),
+            `섞은 뒤 소금물 전체의 양을 구해 $${B}+${num(lo)}=${num(fadd(lo, F(B)))}$부터 $${W}$까지를 답했다.`,
           ],
         ];
         return {
           branch: lo.d === 1 ? "아래 끝이 자연수" : "아래 끝이 분수",
-          slots: [p1, B, p2, c, d],
+          slots: [p1, B, p2, c, d, W],
           answer,
           steps: [
             `섞은 소금물의 양은 $(${B}+x)\\,\\mathrm{g}$이고, 그 속의 소금의 양은 $\\left(${salt}+\\dfrac{${p2}}{100}x\\right)\\mathrm{g}$이다.`,
             `농도가 $${c}\\%$ 이상 $${d}\\%$ 이하이므로 $\\dfrac{${c}}{100}(${B}+x)\\le ${salt}+\\dfrac{${p2}}{100}x\\le \\dfrac{${d}}{100}(${B}+x)$이고, 각 변에 $100$을 곱하면 $${c}(${B}+x)\\le ${salt * 100}+${p2}x\\le ${d}(${B}+x)$이다.`,
             `$${c}(${B}+x)\\le ${salt * 100}+${p2}x$에서 $${(c - p1) * B}\\le ${p2 - c}x$이므로 $x\\ge ${num(lo)}$이다.`,
             `$${salt * 100}+${p2}x\\le ${d}(${B}+x)$에서 $${p2 - d}x\\le ${(d - p1) * B}$이므로 $x\\le ${num(hi)}$이다.`,
-            `따라서 $${num(lo)}\\le x\\le ${num(hi)}$이다.`,
+            `양이 $${W}\\,\\mathrm{g}$ 이하이므로 $${B}+x\\le ${W}$에서 $x\\le ${W - B}$이고, $${W - B}<${num(hi)}$이므로 위 끝은 $${W - B}$이다.`,
+            `따라서 $${num(lo)}\\le x\\le ${W - B}$이다.`,
           ],
           wrong: texts(answer, slips),
         };
       },
-      check([p1, B, p2, c, d]) {
-        const [P1, M, P2, C, D] = [p1, B, p2, c, d].map(Number);
-        const r = solve([
+      check([p1, B, p2, c, d, W]) {
+        const [P1, M, P2, C, D, V] = [p1, B, p2, c, d, W].map(Number);
+        const mix = [
           `${C * M}+${C}x\\le ${P1 * M}+${P2}x`,
           `${P1 * M}+${P2}x\\le ${D * M}+${D}x`,
-        ]);
-        return res(writeRegion(r), endsOf(r));
+        ];
+        const r = solve([...mix, `${M}+x\\le ${V}`]);
+        // 농도만의 위 끝도 풀이에 나온다 — 양의 제한에 가려도 농도의 수를 읽게 한다.
+        return res(writeRegion(r), endsOf(r), endsOf(solve(mix)));
       },
     }),
     spec({
-      key: "integer-letter-count-for-count",
+      key: "moving-window-integer-letters",
       format: "단답형",
       difficulty: "심화하",
-      title: "정수인 해의 개수가 주어질 때 정수인 상수의 값의 합",
+      title: "두 끝점이 함께 움직일 때 정수인 해의 개수로 정하는 정수 a의 합",
       ability: "reasoning",
-      plan: "수만 있는 부등식의 해에서 가장 작은 정수를 찾아 공통부분에 들어갈 정수를 정하고, 끝점의 범위를 상수의 범위로 옮긴 뒤 그 안의 정수를 모두 더한다. 끝점이 정수일 때는 등호로 정한다.",
-      why: "들어갈 정수를 정하는 판단, 끝점의 등호를 정하는 판단, 분수 꼴의 끝점을 상수의 범위로 옮기는 판단이 있다.",
+      plan: "a가 정수이므로 첫째 부등식의 끝점은 정수이다. 둘째 부등식의 끝점이 정수인지는 a가 든 분자를 q로 나눈 나머지에 따라 갈리므로, 나머지마다 분자를 qm+s로 놓고 가장 큰 정수와 가장 작은 정수를 m으로 나타내어 정수의 개수가 주어진 수가 되는 정수 m을 구한 뒤 a로 되돌린다.",
+      why: "정수 a에서 한 끝점이 정수임을 보는 판단, 다른 끝점을 나머지로 나누어 따지는 판단, m이 정수가 되지 않는 경우를 버리는 판단이 있다.",
       concepts: [3],
       pre: [SYSTEM, COUNT, RANGE],
       prompt: `연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개가 되도록 하는 모든 정수 $a$의 값의 합을 구하시오.`,
       args: [
-        [[3, -1, 0, "\\le", 0, 2], [2, 0, 1, ">", 1, 0], 3],
-        [[2, 1, 0, "<", -2, 1], [1, 0, 3, "\\ge", -1, 1], 4],
-        [[5, -2, 0, "<", 1, 0], [3, 0, 0, "\\ge", 1, -6], 2],
-        [[1, -1, -3, "\\le", -4, 0], [4, 0, 1, ">", 1, -8], 5],
-        [[7, 2, 0, "<", 1, 0], [3, 0, -1, ">", 1, -3], 3],
-      ] as [L1: Lin, L2: Lin, count: number][],
-      make(L1: Lin, L2: Lin, count: number) {
-        need(!isUp(L1) && isUp(L2), "문자가 위 끝에 있어야 합니다.");
-        const R2 = xRegion(L2);
-        const t = endAt(L2);
-        const m = closed(L2) || t.d !== 1 ? Math.ceil(fv(t)) : fv(t) + 1;
-        const top = m + count - 1;
-        const want = Array.from({ length: count }, (_, i) => m + i);
-        // top 은 속하고 top+1 은 속하지 않는다.
-        const [loIn, hiIn] = closed(L1) ? [true, false] : [false, true];
-        const solved = boxForLetter(L1, top, loIn, top + 1, hiIn);
-        const r = fsweep(
-          [letterFor(L1, top), letterFor(L1, top + 1)],
-          (v) => ints(meet(xRegion(L1, v), R2)).length === count,
+        [1, 1, 2, ">", "\\le", 1, 5, 3],
+        [1, 1, 3, "\\ge", "<", -2, 4, 2],
+        [-1, -1, 2, "\\ge", "<", 1, 2, 4],
+        [1, 1, 3, ">", "\\le", -2, -1, 3],
+        [-1, -1, 3, "\\ge", "\\le", -2, 1, 2],
+      ] as [
+        s1: number,
+        s2: number,
+        q: number,
+        r1: Rel,
+        r2: Rel,
+        p: number,
+        r: number,
+        count: number,
+      ][],
+      make(
+        s1: number,
+        s2: number,
+        q: number,
+        r1: Rel,
+        r2: Rel,
+        p: number,
+        r: number,
+        count: number,
+      ) {
+        // 첫째: x - s1·a (r1) p → x (r1) s1·a + p, 둘째: q·x - s2·a (r2) r → x (r2) (s2·a + r)/q
+        const L1: Lin = [1, -s1, 0, r1, 0, p];
+        const L2: Lin = [q, -s2, 0, r2, 0, r];
+        need(
+          isUp(L1) && !isUp(L2),
+          "첫째는 아래 끝, 둘째는 위 끝이어야 합니다.",
         );
-        need(regionT(r) === regionT(solved.region), "범위가 맞지 않습니다.");
-        const as = ints(r);
+        const tau = s1 * s2;
+        need(
+          tau === 1,
+          "창의 너비가 a 에 따라 천천히 바뀌어야 값이 둘 이상 나옵니다.",
+        );
+        // 가장 작은 정수는 s1·a + low
+        const low = p + (strict(r1) ? 1 : 0);
+        const cases = Array.from({ length: q }, (_, s) => {
+          const drop = strict(r2) && s === 0 ? 1 : 0;
+          // 개수 = (1 - q)m + k0
+          const k0 = 1 - drop - (s - r) - low;
+          const m = (count - k0) / (1 - q);
+          const a = Number.isInteger(m) ? s2 * (q * m + s - r) : undefined;
+          return { s, drop, k0, m, a };
+        });
+        const as = cases.flatMap((c) => (c.a === undefined ? [] : [c.a]));
+        // 저작이 구한 a 를 값을 넣어 센 것과 맞춘다.
+        const brute = Array.from({ length: 401 }, (_, i) => i - 200).filter(
+          (a) => {
+            const bottom = s1 * a + low;
+            const U = (s2 * a + r) / q;
+            const top = strict(r2) ? Math.ceil(U) - 1 : Math.floor(U);
+            return top - bottom + 1 === count;
+          },
+        );
+        need(
+          listT([...as].sort((x, y) => x - y)) === listT(brute),
+          "정수 a 가 맞지 않습니다.",
+        );
         need(as.length >= 2, "정수인 상수가 모자랍니다.");
-        const total = as.reduce((x, y) => x + y, 0);
-        const [l1, l2] = closed(L1) ? ["\\le ", "<"] : ["<", "\\le "];
+        const sum = as.reduce((x, y) => x + y, 0);
+        const N = lin(s2, r, "a");
+        const caseT = ({ s, drop, k0, m, a }: (typeof cases)[number]) => {
+          const topT = lin(1, -drop, "m");
+          const bottomT = lin(q, s - r + low, "m");
+          const countT = lin(1 - q, k0, "m");
+          const why =
+            s === 0
+              ? `끝점이 정수 $m$이고 ${drop ? "해에 속하지 않으므로" : "해에 속하므로"}`
+              : `끝점이 $m$과 $m+1$ 사이에 있으므로`;
+          return `나머지가 $${s}$일 때 $${N}=${lin(q, s, "m")}$($m$은 정수)로 놓으면 $a=${lin(s2 * q, s2 * (s - r), "m")}$이다. ${why} 둘째 부등식의 해에 속하는 가장 큰 정수는 $${topT}$이고, 첫째 부등식의 해에 속하는 가장 작은 정수는 $${bottomT}$이므로 정수의 개수는 $${topT}-(${bottomT})+1=${countT}$이다. ${
+            a === undefined
+              ? `$${countT}=${count}$에서 $m=${num(F(count - k0, 1 - q))}$은 정수가 아니므로 이 경우는 없다.`
+              : `$${countT}=${count}$에서 $m=${m}$이므로 $a=${a}$이다.`
+          }`;
+        };
         return {
-          branch: closed(L1) ? "끝점을 포함" : "끝점을 포함하지 않음",
+          branch:
+            as.length === q
+              ? "나머지마다 a 가 있음"
+              : "a 가 없는 나머지가 있음",
           slots: [linT(L1), linT(L2), count],
-          answer: `$${total}$`,
+          answer: `$${sum}$`,
           steps: [
-            solveT(L2, "둘째 부등식"),
-            solveT(L1, "첫째 부등식"),
-            `둘째 부등식의 해에 속하는 정수는 작은 것부터 $${m}, ${m + 1}, ${m + 2}, \\cdots$이므로, 정수 $x$가 $${count}$개이려면 공통부분에 속하는 정수가 $${listT(want)}$이어야 한다.`,
-            `곧 $${top}$은 첫째 부등식의 해에 속하고 $${top + 1}$은 속하지 않아야 하므로 $${top}${l1}${endT(L1)}${l2}${top + 1}$이다.`,
-            solved.text,
-            `이 범위에 속하는 정수 $a$는 $${listT(as)}$이므로 그 합은 $${as.map((v, i) => (i && v >= 0 ? `+${v}` : `${v}`)).join("")}=${total}$이다.`,
+            `${solveT(L1, "첫째 부등식")} ${solveT(L2, "둘째 부등식")}`,
+            `$a$가 정수이므로 첫째 부등식의 끝점 $${lin(s1, p, "a")}$는 정수이고, 해에 속하는 가장 작은 정수는 $${lin(s1, low, "a")}$이다.`,
+            `둘째 부등식의 끝점 $${endT(L2)}$가 정수인지는 $${N}$을 $${q}$로 나눈 나머지에 따라 갈린다.`,
+            ...cases.map(caseT),
+            `따라서 정수 $a$는 $${listT([...as].sort((x, y) => x - y))}$이고, 그 합은 $${sum}$이다.`,
           ],
         };
       },
       check([t1, t2, count]) {
         const k = Number(count);
-        const r = aRange([t1, t2], (s) => integers(s).length === k);
-        const as = integers(r);
+        const list = [t1, t2].map(chain);
+        const as = Array.from({ length: 241 }, (_, i) => i - 120).filter(
+          (v) => integers(solveRead(list, { a: n(v) })).length === k,
+        );
         return res(
           as.reduce((x, y) => x + y, 0),
-          [endOf(t2), ...endsOf(r)],
+          [endOf(t1), endOf(t2)],
+          as.map((v) => n(v)),
         );
       },
     }),
@@ -1601,7 +1701,7 @@ export const i24: HighLessonSpecs = {
       args: [
         [[3, -1, 0, "\\ge", 1, 1], [1, -1, 0, "<", -1, 0], -1, 2],
         [[5, -1, 0, "\\ge", 2, 0], [2, -1, 0, "\\le", 0, 3], 1, 3],
-        [[1, 2, 1, "\\le", 4, 0], [3, 1, 0, "<", 1, 0], -3, -2],
+        [[1, 2, 0, "\\le", 4, 0], [3, 1, 0, "<", 1, 0], -3, -2],
         [[4, -1, -2, "\\ge", 1, 0], [1, -2, 0, "\\le", -2, 1], 0, 4],
         [[2, 1, 0, "\\ge", 4, -3], [3, -1, 0, ">", 1, 0], 2, 3],
       ] as [L1: Lin, L2: Lin, p: number, q: number][],
@@ -1672,24 +1772,23 @@ export const i24: HighLessonSpecs = {
           slots: [linT(L1, "a"), linT(L2, "b"), listT(set)],
           answer,
           steps: [
+            `두 부등식을 각각 풀고, 정수인 해의 양 끝에서 끝점의 범위를 정한다.`,
             [
-              `${solveT(L1, "첫째 부등식", "a")} ${solveT(L2, "둘째 부등식", "b")}`,
+              briefBoth([L1, "첫째", "a"], [L2, "둘째", "b"]),
               `두 부등식 가운데 하나만 풀었다.`,
-              `상수항부터 이항해도 같은 끝점을 얻는다.`,
+              `$x$항을 우변으로 모아 풀어도 끝점이 같다.`,
               `$a$가 든 항의 부호를 바꾸지 않고 옮겨 ${slip1}로 답했다.`,
             ],
-            line(L1, A, "a"),
             [
-              `이를 $a$에 대하여 풀면 ${aT(ra, "a")}이다.`,
+              `${line(L1, A, "a")} 이를 $a$에 대하여 풀면 ${aT(ra, "a")}이다.`,
               `범위를 세웠으나 $a$에 대하여 풀지 못했다.`,
-              `경계값을 넣어 정수인 해를 세어 보고 등호를 정해도 된다.`,
+              `경계값을 넣어 보고 등호를 정해도 된다.`,
               `끝점이 정수일 때의 등호를 거꾸로 따져 ${slipA}로 답했다.`,
             ],
-            line(L2, Bs, "b"),
             [
-              `이를 $b$에 대하여 풀면 ${aT(rb, "b")}이다.`,
+              `${line(L2, Bs, "b")} 이를 $b$에 대하여 풀면 ${aT(rb, "b")}이다.`,
               `범위를 세웠으나 $b$에 대하여 풀지 못했다.`,
-              `경계값을 넣어 정수인 해를 세어 보고 등호를 정해도 된다.`,
+              `경계값을 넣어 보고 등호를 정해도 된다.`,
               `끝점이 정수일 때의 등호를 거꾸로 따져 ${slipB}로 답했다.`,
             ],
             `따라서 ${answer}이다.`,
@@ -1893,7 +1992,7 @@ export const i24: HighLessonSpecs = {
             solveT(L2, "둘째 부등식"),
             solveT(L1, "첫째 부등식"),
             `둘째 부등식의 해에 속하는 가장 큰 정수는 $${m}$이고 첫째 부등식의 해는 오른쪽으로 열려 있으므로, 공통부분에 속하는 정수는 $${m}$에서 끝나는 연속한 정수이다.`,
-            `그 합이 $${S}$인 것은 $${plusT(k1)}=${S}$인 $${run(k1)}$이고, 또 $${k2}$부터 $${k1 - 1}$까지의 합이 $0$이므로 $${run(k2)}$의 합도 $${S}$이다. 가장 작은 정수가 $1$ 이상이면 그것이 작을수록 합이 커지고, $0$ 이하이면 그것이 작을수록 합이 작아지므로 이 밖의 경우는 없다.`,
+            `그 합이 $${S}$인 것은 ${k1 === m ? `$${S}$ 하나뿐인 경우이고` : `$${plusT(k1)}=${S}$인 $${run(k1)}$이고`}, 또 $${k2}$부터 $${k1 - 1}$까지의 합이 $0$이므로 $${run(k2)}$의 합도 $${S}$이다. 가장 작은 정수가 $1$ 이상이면 그것이 작을수록 합이 커지고, $0$ 이하이면 그것이 작을수록 합이 작아지므로 이 밖의 경우는 없다.`,
             `정수인 해가 $${run(k1)}$이려면 $${k1}$은 첫째 부등식의 해에 속하고 $${k1 - 1}$은 속하지 않아야 하므로 $${k1 - 1}${l1}${endT(L1)}${l2}${k1}$이다. ${s1.text}`,
             `정수인 해가 $${run(k2)}$이려면 $${k2}$는 첫째 부등식의 해에 속하고 $${k2 - 1}$은 속하지 않아야 하므로 $${k2 - 1}${l1}${endT(L1)}${l2}${k2}$이다. ${s2.text}`,
             `따라서 구하는 범위는 ${answer}이다.`,
@@ -1919,11 +2018,11 @@ export const i24: HighLessonSpecs = {
       pre: [CHAIN, APPLY, "m2-02-06-c1"],
       prompt: `$@\\,\\mathrm{km}$ 떨어진 두 지점 A, B 사이를 A에서 출발하여 처음에는 시속 $@\\,\\mathrm{km}$의 속력으로 걷다가 도중에 시속 $@\\,\\mathrm{km}$의 속력으로 뛰어서 B에 도착하려고 한다. 걸리는 시간이 $@$시간 $@$분 이상 $@$시간 $@$분 이하이고 걸어간 거리가 $x\\,\\mathrm{km}$일 때, $x$의 값의 범위는?`,
       args: [
-        [12, 4, 6, [2, 15], [2, 30]],
-        [10, 3, 6, [2, 20], [2, 50]],
-        [9, 4, 8, [1, 30], [1, 45]],
-        [15, 5, 10, [1, 57], [2, 24]],
-        [8, 4, 12, [1, 10], [1, 50]],
+        [12, 4, 6, [2, 15], [3, 20]],
+        [10, 3, 6, [2, 20], [3, 40]],
+        [9, 4, 8, [1, 40], [2, 30]],
+        [15, 5, 10, [1, 57], [3, 6]],
+        [8, 4, 12, [1, 10], [2, 10]],
       ] as [
         D: number,
         v1: number,
@@ -1974,10 +2073,20 @@ export const i24: HighLessonSpecs = {
             regionT(meet(span(dec(h1, m1), dec(h2, m2)), road)),
             `$${h2}$시간 $${m2}$분을 $${decT(h2, m2)}$시간처럼 분을 소수점 아래의 수로 보아 $${decT(h1, m1)}\\le ${body(v1, v2)}\\le ${decT(h2, m2)}$로 세웠다.`,
           ],
-          [
-            regionT(meet(span(T1, T2, v2, v1), road)),
-            `걸어간 거리와 뛰어간 거리를 바꾸어 $${num(T1)}\\le ${body(v2, v1)}\\le ${num(T2)}$로 세웠다.`,
-          ],
+          // 양의 제한이 위 끝을 정하면 거리를 바꾼 식은 아래 끝이 늘 0 에 걸린다 — 그때는 끝의 등호를 틀린 쪽을 쓴다.
+          raw[0].hi!.v >= D
+            ? [
+                regionT(
+                  meet(raw, [
+                    { lo: endOf2(F(0), false), hi: endOf2(F(D), true) },
+                  ]),
+                ),
+                `처음부터 끝까지 걸어도 된다고 보아 등호를 넣어 $x\\le ${D}$로 두었다.`,
+              ]
+            : [
+                regionT(meet(span(T1, T2, v2, v1), road)),
+                `걸어간 거리와 뛰어간 거리를 바꾸어 $${num(T1)}\\le ${body(v2, v1)}\\le ${num(T2)}$로 세웠다.`,
+              ],
           [
             regionT(
               meet(
@@ -2036,13 +2145,13 @@ export const i24: HighLessonSpecs = {
       check([D, v1, v2, h1, m1, h2, m2]) {
         need(Number(m1) < 60 && Number(m2) < 60, "분이 60보다 작아야 합니다.");
         const body = `\\dfrac{x}{${v1}}+\\dfrac{${D}-x}{${v2}}`;
-        const r = solve([
+        const time = [
           `${body}\\ge \\dfrac{${60 * Number(h1) + Number(m1)}}{60}`,
           `${body}\\le \\dfrac{${60 * Number(h2) + Number(m2)}}{60}`,
-          "x>0",
-          `x<${D}`,
-        ]);
-        return res(writeRegion(r), endsOf(r));
+        ];
+        const r = solve([...time, "x>0", `x<${D}`]);
+        // 시간만으로 정한 위 끝도 풀이에 나온다 — 거리의 제한에 가려도 시간의 수를 읽게 한다.
+        return res(writeRegion(r), endsOf(r), endsOf(solve(time)));
       },
     }),
     spec({
@@ -2108,7 +2217,7 @@ export const i24: HighLessonSpecs = {
           steps: [
             solveT(L1, "첫째 부등식"),
             solveT(L2, "둘째 부등식"),
-            `해가 존재하려면 $${E}$가 $${num(t)}$보다 ${lower ? "작아야" : "커야"} 하고, 두 끝점이 같을 때는 ${both ? `두 부등식에 모두 등호가 있어 $x=${num(t)}$가 해이므로 같아도 된다` : "한쪽에 등호가 없어 해가 없으므로 같으면 안 된다"}.`,
+            `해가 존재하려면 $${E}$가 $${num(t)}$보다 ${lower ? (both ? "작거나 같아야" : "작아야") : both ? "크거나 같아야" : "커야"} 하고, 두 끝점이 같을 때는 ${both ? `두 부등식에 모두 등호가 있어 $x=${num(t)}$가 해이므로 같아도 된다` : "한쪽에 등호가 없어 해가 없으므로 같으면 안 된다"}.`,
             `둘째 부등식의 해에 속하는 정수 가운데 ${lower ? "가장 큰" : "가장 작은"} 것은 $${m}$이고, 첫째 부등식의 해는 ${lower ? "오른쪽" : "왼쪽"}으로 열려 있으므로 $${m}$이 첫째 부등식의 해에 속하지 않으면 다른 정수도 속하지 않는다. 따라서 정수인 해가 없으려면 $${m}$이 첫째 부등식의 해에 속하지 않아야 하고, 끝점이 $${m}$과 같을 때는 $${m}$이 해에 ${closed(L1) ? "속하므로 같으면 안 된다" : "속하지 않으므로 같아도 된다"}.`,
             `두 조건을 함께 쓰면 $${box}$이다. ${solved.text}`,
           ],
@@ -2378,12 +2487,11 @@ export const i24: HighLessonSpecs = {
           steps: [
             `제품 A를 $x$개 만들면 제품 B는 $(${N}-x)$개 만든다.`,
             [
-              `재료의 제한에서 $${p1}x+${p2 === 1 ? "" : p2}(${N}-x)\\le ${M}$이고, 정리하면 ${p1 - p2 === 1 ? `$x\\le ${num(U)}$이다` : `$${cx(p1 - p2)}\\le ${M - p2 * N}$이고, 양변을 $${p1 - p2}$로 나누면 $x\\le ${num(U)}$이다`}.`,
-              `재료의 제한을 식으로 세웠으나 정리하지 못했다.`,
-              `B만 $${N}$개 만들 때의 재료에서 A를 하나 늘릴 때마다 재료가 $${p1 - p2}\\,\\mathrm{kg}$씩 늘어남을 써서 세워도 된다.`,
+              `재료의 제한에서 $${p1}x+${p2 === 1 ? "" : p2}(${N}-x)\\le ${M}$이고, 정리하면 ${p1 - p2 === 1 ? `$x\\le ${num(U)}$이다` : `$${cx(p1 - p2)}\\le ${M - p2 * N}$이고, 양변을 $${p1 - p2}$로 나누면 $x\\le ${num(U)}$이다`}. 작업 시간의 제한에서 $${h1 === 1 ? "" : h1}x+${h2}(${N}-x)\\le ${H}$이고, 정리하면 $${cx(h1 - h2)}\\le ${H - h2 * N}$이고, 양변을 음수 $${h1 - h2}$로 나누면 부등호의 방향이 바뀌어 $x\\ge ${num(Lw)}$이다.`,
+              `두 제한 가운데 하나만 식으로 세워 풀었다.`,
+              `B만 $${N}$개 만들 때를 기준으로, A를 하나 늘릴 때마다 재료가 $${p1 - p2}\\,\\mathrm{kg}$씩, 작업 시간이 $${h2 - h1}$시간씩 바뀜을 써서 세워도 된다.`,
               `재료의 식에 제품 B의 재료를 빠뜨려 ${slipMat}으로 답했다.`,
             ],
-            `작업 시간의 제한에서 $${h1 === 1 ? "" : h1}x+${h2}(${N}-x)\\le ${H}$이고, 정리하면 $${cx(h1 - h2)}\\le ${H - h2 * N}$이고, 양변을 음수 $${h1 - h2}$로 나누면 부등호의 방향이 바뀌어 $x\\ge ${num(Lw)}$이다.`,
             [
               `두 범위의 공통부분은 $${num(Lw)}\\le x\\le ${num(U)}$이고, $x$는 자연수이므로 $x=${xs.length <= 5 ? listT(xs) : `${l}, ${l + 1}, \\cdots, ${u}`}$이다. 따라서 방법은 $${xs.length}$가지이다.`,
               `두 범위의 공통부분은 구했으나 자연수인 $x$를 정하지 못했다.`,
@@ -2441,10 +2549,10 @@ export const i24: HighLessonSpecs = {
       prompt: `정수 $a$에 대하여 연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개일 때, 모든 $a$의 값의 합은?`,
       args: [
         [[2, -1, 0, "\\ge", 1, 0], [2, -1, -6, "<", 0, 0], 2, 3],
-        [[2, -2, 2, ">", 0, 0], [3, -1, 0, "<", 0, 8], 2, 2],
+        [[2, -2, 2, ">", 0, 0], [3, -1, 0, "<", 0, 12], 2, 4],
         [[2, 1, 1, "\\ge", 0, 0], [3, -1, 0, "\\le", 0, 5], 2, 1],
         [[5, -1, 1, ">", 3, 0], [2, -1, 0, "\\le", 1, 2], 3, 2],
-        [[2, 1, -1, "\\ge", 1, 0], [2, 1, 0, "<", 0, 5], 4, 1],
+        [[2, 1, -1, "\\ge", 1, 0], [2, 1, 0, "<", 0, 5], 4, 0],
       ] as [L1: Lin, L2: Lin, count: number, under: number][],
       make(L1: Lin, L2: Lin, count: number, under: number) {
         need(isUp(L1) && !isUp(L2), "아래 끝과 위 끝이 하나씩이어야 합니다.");
@@ -2603,20 +2711,20 @@ export const i24: HighLessonSpecs = {
       difficulty: "심화상",
       title: "금액의 범위와 개수의 비율을 함께 만족시키는 구매",
       ability: "problem_solving",
-      plan: "볼펜의 수를 x로 놓고 개수의 비율 조건과 금액의 범위를 각각 부등식으로 세운다. 금액의 식에서 x의 계수가 음수이므로 나눌 때 방향을 바꾸고, 세 부등식의 공통부분에서 자연수를 고른다.",
-      why: "비율 조건을 부등식으로 옮기는 판단, 음수로 나눌 때 방향을 바꾸는 판단, 분수인 끝점에서 자연수를 정하는 판단이 있다.",
+      plan: "볼펜의 수를 x로 놓고 개수의 비율 조건, 개수의 차 조건, 금액의 범위를 각각 부등식으로 세운다. 금액의 식에서 x의 계수가 음수이므로 나눌 때 방향을 바꾸고, 아래 끝이 둘이므로 큰 쪽을 골라 공통부분에서 자연수를 고른다.",
+      why: "비율 조건을 부등식으로 옮기는 판단, 음수로 나눌 때 방향을 바꾸는 판단, 두 아래 끝 가운데 어느 쪽이 공통부분을 정하는지 견주는 판단, 분수인 끝점에서 자연수를 정하는 판단이 있다.",
       concepts: [4],
       pre: [CHAIN, TWO_KINDS, WHOLE],
       prompt: [
-        `한 자루에 $@$원인 볼펜과 한 권에 $@$원인 공책을 합하여 $@$개 사려고 한다. 전체 금액이 $@$원 이상 $@$원 이하이고 공책의 수가 볼펜의 수의 $@$배보다 많도록 할 때, 살 수 있는 볼펜의 수를 모두 나열한 것은?`,
-        `한 자루에 $@$원인 볼펜과 한 권에 $@$원인 공책을 합하여 $@$개 사려고 한다. 전체 금액이 $@$원 이상 $@$원 이하이고 공책의 수가 볼펜의 수의 $@$배 이상이 되도록 할 때, 살 수 있는 볼펜의 수를 모두 나열한 것은?`,
+        `한 자루에 $@$원인 볼펜과 한 권에 $@$원인 공책을 합하여 $@$개 사려고 한다. 전체 금액이 $@$원 이상 $@$원 이하이고, 공책의 수가 볼펜의 수의 $@$배보다 많으며, 공책의 수에서 볼펜의 수를 뺀 값이 $@$ 이하가 되도록 할 때, 살 수 있는 볼펜의 수를 모두 나열한 것은?`,
+        `한 자루에 $@$원인 볼펜과 한 권에 $@$원인 공책을 합하여 $@$개 사려고 한다. 전체 금액이 $@$원 이상 $@$원 이하이고, 공책의 수가 볼펜의 수의 $@$배 이상이며, 공책의 수에서 볼펜의 수를 뺀 값이 $@$ 이하가 되도록 할 때, 살 수 있는 볼펜의 수를 모두 나열한 것은?`,
       ],
       args: [
-        [600, 1000, 30, 25500, 27000, 2, true],
-        [800, 1500, 24, 30500, 33000, 3, false],
-        [700, 1100, 40, 39000, 41400, 3, false],
-        [400, 900, 25, 19400, 21200, 4, true],
-        [900, 1300, 36, 41300, 43600, 2, false],
+        [600, 1000, 30, 25500, 28200, 2, 18, true],
+        [800, 1500, 24, 30500, 33000, 3, 16, false],
+        [700, 1100, 40, 39000, 41400, 3, 24, false],
+        [400, 900, 25, 19400, 21200, 4, 20, true],
+        [900, 1300, 36, 41300, 43600, 2, 17, false],
       ] as [
         p1: number,
         p2: number,
@@ -2624,6 +2732,7 @@ export const i24: HighLessonSpecs = {
         B1: number,
         B2: number,
         k: number,
+        D: number,
         more: boolean,
       ][],
       make(
@@ -2633,11 +2742,16 @@ export const i24: HighLessonSpecs = {
         B1: number,
         B2: number,
         k: number,
+        D: number,
         more: boolean,
       ) {
         need(p1 < p2, "볼펜이 더 싸야 합니다.");
         const g = p2 - p1;
-        const [lo, hi] = [F(p2 * N - B2, g), F(p2 * N - B1, g)];
+        const [cost, hi] = [F(p2 * N - B2, g), F(p2 * N - B1, g)];
+        // 공책 - 볼펜 = N - 2x ≤ D 에서 x ≥ (N - D)/2. 금액의 아래 끝과 견주어 큰 쪽이 아래 끝이다.
+        const gap = F(N - D, 2);
+        const binds = fless(cost, gap);
+        const lo = binds ? gap : cost;
         const cap = F(N, k + 1);
         const show = (z: number[]) => z.map((v) => `$${v}$`).join(", ");
         const pick = (a: Frac, b: Frac, ratio: Region) =>
@@ -2662,11 +2776,21 @@ export const i24: HighLessonSpecs = {
         const costT = `$${num(lo)}\\le x\\le ${num(hi)}$`;
         const first = answerZ[0];
         const last = answerZ[answerZ.length - 1];
+        const gapEq = `$${N}-2x\\le ${D}$`;
         const slips: [string, string][] = [
           [
             pick(lo, hi, [{}]),
-            `공책의 수에 대한 조건을 빠뜨리고 금액의 조건 ${costT}만 썼다.`,
+            `공책의 수가 볼펜의 수의 $${k}$배라는 조건을 빠뜨리고 ${costT}만 썼다.`,
           ],
+          binds
+            ? [
+                pick(cost, hi, ratioR(more)),
+                `${gapEq}의 조건을 빠뜨려 $${num(cost)}\\le x${more ? "<" : "\\le "}${num(cap)}$인 자연수를 골랐다.`,
+              ]
+            : [
+                pick(cost, fless(gap, hi) ? gap : hi, ratioR(more)),
+                `${gapEq}를 풀면서 음수로 나눌 때 방향을 바꾸지 않아 $x\\le ${num(gap)}$로 보았다.`,
+              ],
           [
             pick(lo, hi, ratioR(!more)),
             more
@@ -2693,51 +2817,53 @@ export const i24: HighLessonSpecs = {
         return {
           form: more ? 0 : 1,
           branch: more ? "보다 많다" : "이상",
-          slots: [p1, p2, N, B1, B2, k],
+          slots: [p1, p2, N, B1, B2, k, D],
           answer,
           steps: [
             `볼펜을 $x$자루 사면 공책은 $(${N}-x)$권이다.`,
             `공책의 수가 볼펜의 수의 $${k}$배${more ? "보다 많으므로" : " 이상이므로"} $${N}-x${more ? ">" : "\\ge "}${k}x$이고, 이항하여 정리하면 $${k + 1}x${more ? "<" : "\\le "}${N}$이므로 $x${more ? "<" : "\\le "}${num(cap)}$이다.`,
-            `전체 금액은 $(${p1}x+${p2}(${N}-x))$원이므로 $${B1}\\le ${p1}x+${p2}(${N}-x)\\le ${B2}$이고, 정리하면 $${B1}\\le ${p2 * N}-${g}x\\le ${B2}$이다. 각 변에서 $${p2 * N}$을 빼면 $${B1 - p2 * N}\\le -${g}x\\le ${B2 - p2 * N}$이고, 각 변을 음수 $-${g}$로 나누면 부등호의 방향이 바뀌어 $${num(lo)}\\le x\\le ${num(hi)}$이다.`,
-            `두 조건을 함께 쓰면 $${num(lo)}\\le x${more ? "<" : "\\le "}${num(cap)}$이고, $x$는 자연수이므로 $x=${listT(answerZ)}$이다.`,
+            `공책의 수에서 볼펜의 수를 뺀 값은 $(${N}-x)-x=${N}-2x$이므로 $${N}-2x\\le ${D}$이고, $-2x\\le ${D - N}$의 양변을 음수 $-2$로 나누면 $x\\ge ${num(gap)}$이다.`,
+            `전체 금액은 $(${p1}x+${p2}(${N}-x))$원이므로 $${B1}\\le ${p1}x+${p2}(${N}-x)\\le ${B2}$이고, 정리하면 $${B1}\\le ${p2 * N}-${g}x\\le ${B2}$이다. 각 변에서 $${p2 * N}$을 빼면 $${B1 - p2 * N}\\le -${g}x\\le ${B2 - p2 * N}$이고, 각 변을 음수 $-${g}$로 나누면 부등호의 방향이 바뀌어 $${num(cost)}\\le x\\le ${num(hi)}$이다.`,
+            `아래 끝 $${num(gap)}$과 $${num(cost)}$ 가운데 큰 것은 $${num(lo)}$이므로, 세 조건을 함께 쓰면 $${num(lo)}\\le x${more ? "<" : "\\le "}${num(cap)}$이고, $x$는 자연수이므로 $x=${listT(answerZ)}$이다.`,
             `따라서 살 수 있는 볼펜의 수는 ${answer}이다.`,
           ],
           wrong: texts(answer, slips),
         };
       },
-      check([p1, p2, N, B1, B2, k], form) {
-        const [a, b, m, lo, hi, r] = [p1, p2, N, B1, B2, k].map(Number);
+      check([p1, p2, N, B1, B2, k, D], form) {
+        const [a, b, m, lo, hi, r, d] = [p1, p2, N, B1, B2, k, D].map(Number);
         const z = Array.from({ length: m - 1 }, (_, i) => i + 1).filter((x) => {
           const cost = a * x + b * (m - x);
           const ok = form === 0 ? m - x > r * x : m - x >= r * x;
-          return lo <= cost && cost <= hi && ok;
+          return lo <= cost && cost <= hi && ok && m - x - x <= d;
         });
         const g = b - a;
         return res(
           z.map((v) => `$${v}$`).join(", "),
           [n(m, r + 1)],
+          [n(m - d, 2)],
           [n(b * m - hi, g), n(b * m - lo, g)],
           [z[0], z[z.length - 1]],
         );
       },
     }),
     spec({
-      key: "positive-letter-reciprocal-end",
+      key: "letter-sign-reciprocal-end",
       format: "단답형",
       difficulty: "심화상",
-      title: "양수인 상수로 나눈 끝점과 정수인 해의 개수",
+      title: "x의 계수인 상수의 부호를 나누어 정하는 정수인 해의 개수",
       ability: "understanding",
-      plan: "상수가 양수이므로 나누어도 방향이 그대로임을 써서 끝점을 분수 꼴로 나타낸다. 정수인 해의 개수에서 끝점의 범위를 세우고, 그 범위를 두 부등식으로 나누어 각각 양수인 상수를 곱해 상수의 범위로 바꾼다.",
-      why: "양수로 나누어 방향을 정하는 판단, 끝점의 등호를 정하는 판단, 상수로 나눈 꼴의 범위를 상수의 범위로 바꾸는 판단이 있다.",
+      plan: "x의 계수 a의 부호로 경우를 나눈다. a<0이면 두 해가 모두 위로 막혀 정수가 끝없이 많고, a=0이면 해가 없으므로 a>0일 때만 남는다. 그때 끝점을 분수 꼴로 나타내고, 정수인 해의 개수에서 끝점의 범위를 세운 뒤 두 부등식으로 나누어 양수 a를 곱해 a의 범위로 바꾼다.",
+      why: "a의 부호에 따라 나누는 방향이 바뀌는 판단, 음수일 때 정수가 끝없이 많아 버리는 판단, 끝점의 등호를 정하는 판단, 상수로 나눈 꼴의 범위를 a의 범위로 바꾸는 판단이 있다.",
       concepts: [3],
       pre: [SYSTEM, AXB, COUNT],
-      prompt: `양수 $a$에 대하여 연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개일 때, $a$의 값의 범위를 구하시오.`,
+      prompt: `실수 $a$에 대하여 연립부등식 ${SYS}를 만족시키는 정수 $x$가 $@$개일 때, $a$의 값의 범위를 구하시오.`,
       args: [
         [3, "\\ge", [3, 0, -1, "<", 1, 9], 2],
         [6, ">", [2, 0, 3, "\\le", 1, 7], 3],
         [10, "\\ge", [4, 0, 0, "<", 2, 12], 4],
         [5, ">", [2, 0, -3, "\\le", 0, 5], 2],
-        [9, "\\ge", [5, 0, -1, "\\le", 2, 12], 3],
+        [9, "\\ge", [5, 0, -1, "\\le", 2, 12], 1],
       ] as [p: number, rel: Rel, L2: Lin, count: number][],
       make(p: number, rel: Rel, L2: Lin, count: number) {
         need(up(rel) && !isUp(L2), "아래 끝과 위 끝이 하나씩이어야 합니다.");
@@ -2767,6 +2893,7 @@ export const i24: HighLessonSpecs = {
           answer: aT(r),
           steps: [
             solveT(L2, "둘째 부등식"),
+            `$a<0$이면 첫째 부등식의 양변을 음수 $a$로 나누어 $x${rs(flip(rel))}${E}$이므로, 두 해가 모두 위 끝만 있어 공통부분에 속하는 정수가 끝없이 많다. $a=0$이면 첫째 부등식의 좌변은 $x$에 관계없이 $0$이 되어 $${p}$보다 작으므로 해가 없다. 따라서 $a>0$이어야 한다.`,
             `$a>0$이므로 첫째 부등식 $ax${rs(rel)}${p}$의 양변을 $a$로 나누면 $x${rs(rel)}${E}$이다.`,
             `둘째 부등식의 해에 속하는 정수는 큰 것부터 $${m}, ${m - 1}, ${m - 2}, \\cdots$이므로, 정수 $x$가 $${count}$개이려면 공통부분에 속하는 정수가 $${listT(want)}$이어야 한다. 곧 $${lo + 1}$은 첫째 부등식의 해에 속하고 $${lo}$는 속하지 않아야 하므로 $${lo}${l1}${E}${l2}${lo + 1}$이다.`,
             `$${lo}${l1}${E}$에서 양변에 양수 $a$를 곱하면 ${lo === 1 ? `$a${open ? "\\le " : "<"}${p}$이고,` : `$${cx(lo, "a")}${l1}${p}$이므로 $a${open ? "\\le " : "<"}${num(F(p, lo))}$이고,`} $${E}${l2}${lo + 1}$에서 양변에 양수 $a$를 곱하면 $${p}${l2}${cx(lo + 1, "a")}$이므로 $a${open ? ">" : "\\ge "}${num(F(p, lo + 1))}$이다.`,
@@ -2776,12 +2903,13 @@ export const i24: HighLessonSpecs = {
       },
       check([t1, t2, count]) {
         const k = Number(count);
+        // a 의 부호를 미리 정하지 않는다 — 끝없이 많은 정수 · 해가 없음도 그대로 센다.
         const r = letterRangeOf(
           [t1, t2],
-          (s, v) => size(v) > 0 && integers(s).length === k,
+          (s) => s.every((iv) => iv.lo && iv.hi) && integers(s).length === k,
           "a",
           12,
-          0,
+          -12,
           12,
         );
         return res(writeRegion(r, "a"), [endOf(t2), ...endsOf(r)]);
@@ -2919,7 +3047,7 @@ export const i24: HighLessonSpecs = {
         ],
         [
           [3, -1, 0, ">", 2, 0],
-          [4, -4, 1, ">", 2, 0],
+          [4, -6, 1, ">", 2, 0],
           [5, 0, -1, "<", 3, 3],
           1,
         ],
@@ -3002,7 +3130,7 @@ export const i24: HighLessonSpecs = {
             ],
             `첫째와 둘째 부등식의 공통부분을 $x>L$이라 하면, 가장 작은 정수인 해 $k$에 대하여 $k-1\\le L<k$이다.`,
             [
-              `$x${rs(solRel(C))}${num(t)}$에서 정수인 해가 $${listT(want)}$이려면 $${lo}\\le L<${lo + 1}$이다.`,
+              `공통부분의 정수는 $x${rs(solRel(C))}${num(t)}$에 속하는 가장 큰 정수 $${want[want.length - 1]}$에서 끝나는 연속한 정수이므로, $${want.length}$개이면 $${listT(want)}$이다. 이렇게 되려면 $${lo}\\le L<${lo + 1}$이다.`,
               `정수인 해가 무엇인지는 정했으나 왼쪽 끝의 범위를 세우지 못했다.`,
               `왼쪽 끝에 $${lo}$, $${lo + 1}$을 넣어 등호를 정해도 된다.`,
               `왼쪽 끝이 정수일 때의 등호를 거꾸로 따져 ${togA}로 답했다.`,
@@ -3067,8 +3195,11 @@ export const i24: HighLessonSpecs = {
         const ans = `$${count}$개`;
         const slip1 = `$${
           Array.from({ length: N + 1 }, (_, i) => i).filter((x) => {
+            // 늘고 준 학생 수가 자연수이므로 x 는 0 도 N 도 아니다.
             const d = r1 * x + r2 * (N - x);
-            return x % G === 0 && 100 * p <= d && d <= 100 * q;
+            return (
+              x > 0 && x < N && x % G === 0 && 100 * p <= d && d <= 100 * q
+            );
           }).length
         }$개`;
         const slip2 = `$${multiples(F(p + r2 * N, s), F(q + r2 * N, s), G).length}$개`;

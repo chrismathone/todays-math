@@ -29,8 +29,10 @@ import {
 import {
   chain,
   type Chain,
+  grid,
   integers,
   regionOf,
+  sameRegion,
   solve,
   spansOf,
   writeRegion,
@@ -325,7 +327,7 @@ describe("부등식의 유형", () => {
   });
   it("객관식 한 유형의 다섯 문항은 정답 자리 ①~⑤를 한 번씩 쓴다", () => {
     // 고침이 끝난 차시부터 지킨다 — 앞 차시는 고치면서 여기에 더한다.
-    const placed = ["HC10226"];
+    const placed = ["HC10223", "HC10224", "HC10226"];
     for (const f of families.filter(
       (f) => placed.includes(f.high.lesson) && f.formats[0] === "객관식",
     ))
@@ -335,6 +337,26 @@ describe("부등식의 유형", () => {
           .sort(),
         f.id,
       ).toEqual(["①", "②", "③", "④", "⑤"]);
+  });
+  it("HC10223 계수가 문자의 제곱 꼴인 유형은 해의 방향 조건을 빼면 a 가 둘이다", () => {
+    const lesson = inequalityLessons.find((l) => l.lesson === "HC10223")!;
+    const s = lesson.specs.find(
+      (x) => x.key === "square-coefficient-given-solution",
+    )!;
+    const turn = (r: string) =>
+      r === "<" ? ">" : r === ">" ? "<" : r === "\\le " ? "\\ge " : "\\le ";
+    // 분모 30 의 격자 — 답과 버리는 후보의 분모(2, 3, 5)를 모두 덮는다.
+    const pts = grid(-30, 30, 30);
+    for (const args of s.args) {
+      const [text, sol] = s.make(...(args as never[])).slots.map(String);
+      const shown = solve([sol]);
+      const turned = solve([sol.replace(/\\ge |\\le |<|>/, turn)]);
+      const at = (want: ReturnType<typeof solve>) =>
+        pts.filter((v) => sameRegion(solve([text], { a: v }), want)).length;
+      // 방향까지 맞는 a 는 하나, 끝점만 맞는 a 는 모두 둘
+      expect(at(shown), text).toBe(1);
+      expect(at(shown) + at(turned), text).toBe(2);
+    }
   });
   it("서술형 채점 기준의 오류는 서로 다르고 바른 풀이와 같지 않다", () => {
     for (const { high } of families.filter((f) => f.formats[0] === "서술형"))
