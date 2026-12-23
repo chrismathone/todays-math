@@ -246,6 +246,11 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["GET"],
+    path: "/api/english/learn/listening/practice/analysis",
+    why: "본인의 듣기 영역별 분석 — 내 학습(원장님 2026-12-23)",
+  },
+  {
+    methods: ["GET"],
     path: "/api/english/learn/listening/practice/records",
     why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
   },

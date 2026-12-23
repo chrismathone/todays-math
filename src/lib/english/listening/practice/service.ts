@@ -54,6 +54,7 @@ import type {
   PracticeRunEvent,
   PracticeSetOutline,
   PracticeStudentCalendar,
+  PracticeStudentAnalysis,
   PracticeStudentRecords,
   PracticeTemplate,
   PracticeTemplateCreate,
@@ -84,6 +85,11 @@ import {
   summarizeSet,
   type PracticeCatalog,
 } from "./catalog";
+import {
+  analysisMetaFromRow,
+  buildAnalysis,
+  type AnalysisItem,
+} from "./analysis";
 import { calendarEntries, upcomingDays } from "./calendar";
 import { itemNames, scoreDictation, type DictationResult } from "./dictation";
 import { defaultRelistenAdvance } from "./playback";
@@ -1029,8 +1035,8 @@ export function createPracticeService(deps: {
         ),
         exams: [],
       };
-    const exams = (await homeworkExams(db, hw.id, from, to, studentId)).map((e) =>
-      settledExam(e, at.toISOString()),
+    const exams = (await homeworkExams(db, hw.id, from, to, studentId)).map(
+      (e) => settledExam(e, at.toISOString()),
     );
     return {
       settings: { ...hw.settings, dictationScope: "none" },
@@ -1752,6 +1758,83 @@ export function createPracticeService(deps: {
             };
           }),
       };
+    },
+
+    /**
+     * 학생 «내 학습» 영역별 분석(원장님 2026-12-23) — 회차 기록의 문항 칸에 영어 문항 표의 메타데이터를 붙여 축마다 센다
+     * (`analysis.ts`). 회차 줄은 마지막으로 연 때가 늦은 차례.
+     */
+    async studentAnalysis(
+      session: PracticeStudentSession,
+    ): Promise<PracticeStudentAnalysis> {
+      const records = await this.studentRecords(session, {});
+      const runs = await studentRunRecords(db, session.studentId);
+      const lastAt = new Map<string, string>();
+      for (const r of runs)
+        if ((lastAt.get(r.set_id) ?? "") < r.started_at)
+          lastAt.set(r.set_id, r.started_at);
+      const pairs = records.rounds.flatMap((round) =>
+        round.items.filter((i) => i.done).map((i) => [round.setId, i.itemId]),
+      );
+      const metaRows = pairs.length
+        ? await db.query<{
+            set_id: string;
+            item_id: string;
+            type: string | null;
+            ability: string | null;
+            theme: string | null;
+            difficulty: string | null;
+            words_per_minute: number | null;
+            metadata: unknown;
+          }>(
+            `SELECT DISTINCT ON (set_id, item_id) set_id::text AS set_id, item_id, type, ability, theme, difficulty,
+                    words_per_minute, metadata
+               FROM english_item
+              WHERE store = 'practice_set' AND removed_at IS NULL
+                AND (set_id::text, item_id) IN (SELECT * FROM unnest($1::text[], $2::text[]))
+              ORDER BY set_id, item_id, version DESC`,
+            [pairs.map((p) => p[0]), pairs.map((p) => p[1])],
+          )
+        : [];
+      const meta = new Map(
+        metaRows.map((r) => [
+          `${r.set_id}|${r.item_id}`,
+          analysisMetaFromRow(r),
+        ]),
+      );
+      const items: AnalysisItem[] = records.rounds.flatMap((round) =>
+        round.items.map((i) => ({
+          done: i.done,
+          firstTryCorrect: i.firstTryCorrect,
+          dictationFirstScore: i.dictationFirstScore,
+          elapsedMs: i.elapsedMs,
+          meta: meta.get(`${round.setId}|${i.itemId}`) ?? null,
+        })),
+      );
+      const rounds = records.rounds
+        .map((r) => {
+          const scores = r.items.flatMap((i) =>
+            i.done && i.dictationFirstScore !== null
+              ? [i.dictationFirstScore]
+              : [],
+          );
+          return {
+            setId: r.setId,
+            grade: r.grade,
+            year: r.year,
+            round: r.round,
+            kind: r.kind,
+            total: r.total,
+            done: r.done,
+            firstTry: r.firstTryCorrect,
+            dictation: scores.length
+              ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+              : null,
+            lastAt: lastAt.get(r.setId) ?? "",
+          };
+        })
+        .sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+      return buildAnalysis(items, rounds);
     },
 
     // ═══ 교사 ═══

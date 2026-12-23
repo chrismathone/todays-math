@@ -480,12 +480,7 @@ export const practiceCalendarQuerySchema = z.strictObject({
 });
 /** `upcoming` 앞으로 · `open` 오늘 아직 · `partial` 하다 말았다 · `missed` 안 했다 · `late` 늦게 다 했다 · `done` 제날 다 했다 */
 export type PracticeCalendarState =
-  | "upcoming"
-  | "open"
-  | "partial"
-  | "missed"
-  | "late"
-  | "done";
+  "upcoming" | "open" | "partial" | "missed" | "late" | "done";
 /** 과제 하나의 하루 — 문항 번호 · 정답은 싣지 않는다(앞날 몫을 미리 알리지 않는다) */
 export interface PracticeCalendarEntry {
   homeworkId: string;
@@ -532,6 +527,62 @@ export type PracticeRecordsQuery = z.infer<typeof practiceRecordsQuerySchema>;
  * «한 번에 맞힘»은 그 문항을 **처음 푼 판**(혼자 연습 · 실전 · 숙제 어느 것이든)의 처음 고른 답으로 센다(원장님
  * 2026-12-11) — 교사 회차 리포트 · 검사표 · A4 와 한 셈. 받아쓰기 평균은 문항마다 마지막으로 끝낸 판의 점수.
  */
+/**
+ * 학생 «내 학습» 영역별 분석(원장님 2026-12-23 «내 영역별로 어떻게 되어 있고 잘했네 못했네를 메타데이터별로») — 끝낸 문항의 결과를
+ * 영어 문항 표(`english_item`)의 메타데이터에 묶어 센 것. «한 번에 맞힘»은 회차 기록과 같은 원천(첫 실행의 첫 답).
+ */
+export interface PracticeAnalysisRow {
+  key: string;
+  label: string;
+  /** 끝낸 문항 수 */
+  done: number;
+  firstTry: number;
+  /** 한 번에 맞힌 비율(0 ~ 100) — 끝낸 것이 없으면 null */
+  rate: number | null;
+  /** 그 문항들의 처음 받아쓰기 점수 평균 — 받아쓰기가 없으면 null */
+  dictation: number | null;
+}
+export interface PracticeAnalysisGroup {
+  axis: string;
+  title: string;
+  /** 한 문항이 여러 줄에 들 수 있는가(까다로운 점 · 말의 쓰임) */
+  multi: boolean;
+  rows: PracticeAnalysisRow[];
+}
+export interface PracticeAnalysisPick extends PracticeAnalysisRow {
+  axis: string;
+  axisTitle: string;
+}
+export interface PracticeStudentAnalysis {
+  done: number;
+  firstTry: number;
+  rate: number | null;
+  dictation: number | null;
+  studyMs: number;
+  /** 메타데이터를 못 찾은 끝낸 문항(분석에서 빠짐) */
+  unknown: number;
+  /** 강점 · 연습할 것에 드는 최소 문항 수 */
+  minCount: number;
+  strengths: PracticeAnalysisPick[];
+  weaknesses: PracticeAnalysisPick[];
+  groups: PracticeAnalysisGroup[];
+  /** 회차 기록 — 마지막으로 푼 때가 늦은 차례(한 줄씩 — 회차가 쌓여도 길어지지 않게 화면이 앞 몇 줄만 펼친다) */
+  rounds: PracticeAnalysisRound[];
+}
+export interface PracticeAnalysisRound {
+  setId: string;
+  grade: string;
+  year: number;
+  round: number;
+  kind: string;
+  total: number;
+  done: number;
+  firstTry: number;
+  dictation: number | null;
+  /** 이 회차를 마지막으로 연 때 */
+  lastAt: string;
+}
+
 export interface PracticeStudentRecords {
   rounds: {
     setId: string;

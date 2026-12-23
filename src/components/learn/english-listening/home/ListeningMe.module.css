@@ -1,14 +1,16 @@
-/* 학생 «내 학습»(원장님 2026-12-23) — 영어듣기 홈과 같은 낱말(--learn-*) · 같은 카드 모양 */
+/* 학생 «내 학습»(원장님 2026-12-23) — 영역별 분석. 영어듣기 홈과 같은 낱말(--learn-*) · 같은 카드 모양 */
 .page {
-  --me-retry: #a15c07;
-  --me-retry-bg: #fdf3e2;
-  --me-retry-line: #f0d39f;
+  --me-good: var(--learn-done);
+  --me-good-bg: var(--learn-done-bg, #e9f5ee);
+  --me-work: #b4590a;
+  --me-work-bg: #fdf3e2;
+  --me-work-line: #f0d39f;
   width: min(100%, 1120px);
   margin: 0 auto;
   padding: 24px 24px 100px;
   color: var(--learn-ink);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .page :where(h1, h2, h3, p, ul, ol, dl, dd) {
   margin: 0;
@@ -32,10 +34,16 @@
   display: grid;
   gap: 20px;
 }
+.main,
+.side {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
 .section {
   display: grid;
   gap: 10px;
-  align-content: start;
   min-width: 0;
 }
 .section h2 {
@@ -46,14 +54,21 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px 16px;
+  gap: 4px 16px;
 }
 .card,
 .notice,
-.round {
+.stats,
+.axis,
+.pick {
   border: 1px solid var(--learn-line-soft);
   border-radius: var(--learn-radius);
   background: var(--learn-surface, #fff);
+}
+.card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
 }
 .notice {
   display: grid;
@@ -62,7 +77,8 @@
   padding: 20px;
   color: var(--learn-muted);
 }
-.button {
+.button,
+.more {
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--learn-control);
@@ -71,213 +87,278 @@
   color: var(--learn-ink);
   font: inherit;
 }
+.more {
+  justify-self: stretch;
+  margin-top: 6px;
+  font-size: 14px;
+}
 
-/* 모아 보기 */
-.card {
+/* 숫자 넷 — 한 줄 */
+.stats {
   display: grid;
-  gap: 18px;
-  padding: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.tiles > div {
+.stats > div {
   display: grid;
   gap: 2px;
-  padding: 12px 14px;
-  border-radius: var(--learn-radius-sm);
-  background: var(--learn-wash, #fafafa);
+  padding: 14px 18px;
 }
-.tiles dt {
+.stats > div + div {
+  border-left: 1px solid var(--learn-line-soft);
+}
+.stats dt {
   color: var(--learn-muted);
   font-size: 13px;
 }
-.tiles dd {
+.stats dd {
   font-size: 15px;
 }
-.tiles strong {
+.stats strong {
   margin-right: 2px;
   font-size: 26px;
   font-variant-numeric: tabular-nums;
 }
-.month {
-  color: var(--learn-muted);
-  font-size: 14px;
+
+/* 잘하는 영역 · 더 연습할 영역 */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
-.month strong {
-  color: var(--learn-done);
+.pick {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 16px 18px;
+  border-top-width: 4px;
 }
-.types {
+.pick h2 {
+  font-size: 16px;
+}
+.pickGood {
+  border-top-color: var(--me-good);
+}
+.pickGood h2,
+.pickGood .pickRate strong {
+  color: var(--me-good);
+}
+.pickWork {
+  border-top-color: var(--me-work);
+}
+.pickWork h2,
+.pickWork .pickRate strong {
+  color: var(--me-work);
+}
+.pick ol {
   display: grid;
   gap: 8px;
 }
-.types h3 {
-  font-size: 14px;
-  font-weight: 600;
+.pick li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.types ul {
+.pickText,
+.pickRate {
+  display: grid;
+  min-width: 0;
+}
+.pickText .meta,
+.pickRate .meta {
+  font-size: 13px;
+}
+.pickRate {
+  justify-items: end;
+  white-space: nowrap;
+}
+.pickRate strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 영역별 카드 */
+.legend {
+  color: var(--learn-muted);
+  font-size: 13px;
+}
+.avgKey {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  vertical-align: -1px;
+  background: var(--learn-ink);
+}
+/* 카드 높이가 저마다라 벽돌처럼 단으로 쌓는다(줄마다 맞추면 짧은 카드 아래가 빈다) */
+.axes {
+  columns: 310px;
+  column-gap: 12px;
+}
+.axis {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  break-inside: avoid;
+}
+.axis h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.axis ul {
   display: grid;
   gap: 6px;
 }
-.types li {
+.axis li {
   display: grid;
-  grid-template-columns: 8em minmax(0, 1fr) 4em;
+  grid-template-columns: minmax(0, 10.5em) minmax(40px, 1fr) 3em 3.2em;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
+  gap: 8px;
+  font-size: 13.5px;
 }
-.typeName {
+.rowLabel {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .bar {
+  position: relative;
   height: 10px;
-  overflow: hidden;
   border-radius: 5px;
   background: var(--learn-neutral);
 }
 .bar > span {
   display: block;
   height: 100%;
-  background: var(--learn-done);
+  border-radius: 5px;
+  background: var(--me-good);
 }
-.typeNum {
+.bar > i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--learn-ink);
+  opacity: 0.55;
+}
+.work .bar > span {
+  background: var(--me-work);
+}
+.few {
   color: var(--learn-muted);
+}
+.few .bar > span {
+  background: var(--learn-control);
+}
+.rowRate {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.work .rowRate {
+  color: var(--me-work);
+}
+.good .rowRate {
+  color: var(--me-good);
+}
+.rowCount {
+  color: var(--learn-muted);
+  font-size: 12.5px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* 회차별 기록 */
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  color: var(--learn-muted);
-  font-size: 13px;
+/* 오른쪽 — 이번 달 · 최근 회차 */
+.monthBig strong {
+  color: var(--me-good);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
 }
-.key {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-left: 8px;
-  border-radius: 3px;
+.monthBig span {
+  color: var(--learn-muted);
 }
 .rounds {
   display: grid;
-  gap: 8px;
 }
 .round {
   display: grid;
-  gap: 10px;
-  padding: 16px 20px;
+  gap: 4px;
+  padding: 10px 0;
+}
+.round + .round {
+  border-top: 1px solid var(--learn-line-soft);
+}
+.round .meta {
+  font-size: 13px;
 }
 .roundHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .roundTitle {
+  min-width: 0;
   font-weight: 600;
+  font-size: 14.5px;
 }
 .roundCount {
   color: var(--learn-muted);
+  font-size: 13px;
   white-space: nowrap;
-}
-.roundCount strong {
-  color: var(--learn-ink);
-}
-.cells {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
-  gap: 4px;
-}
-.cells li {
-  display: grid;
-  place-items: center;
-  height: 28px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.cell_first {
-  background: var(--learn-done);
-  color: #fff;
-}
-.cell_retry {
-  background: var(--me-retry-bg);
-  box-shadow: inset 0 0 0 1px var(--me-retry-line);
-  color: var(--me-retry);
-}
-.cell_todo {
+.progress {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
   background: var(--learn-neutral);
-  box-shadow: inset 0 0 0 1px var(--learn-control);
-  color: var(--learn-muted);
 }
-.legend .cell_first,
-.legend .cell_retry,
-.legend .cell_todo {
-  color: transparent;
+.progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--learn-accent);
 }
 
-/* 넓은 화면(학생 PC 1920 · 1366) — 왼쪽 회차별 기록 · 오른쪽 모아 보기 */
+/* 넓은 화면(학생 PC 1920 · 1366) — 왼쪽 분석 · 오른쪽 이번 달 · 최근 회차 */
 @media (min-width: 1200px) {
   .page {
     width: 100%;
     padding: 12px 0 24px;
-    font-size: 17px;
+    font-size: 16px;
   }
   .columns {
-    grid-template-columns: minmax(0, 1fr) minmax(440px, 36%);
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 24%);
+    gap: 24px;
     align-items: start;
   }
-  .columns > :first-child {
-    grid-column: 2;
-    grid-row: 1;
+  .side {
     position: sticky;
     top: 12px;
   }
-  .columns > :last-child {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .section h2 {
-    font-size: 20px;
-  }
-  .card {
-    padding: 24px;
-  }
-  .round {
-    padding: 18px 24px;
-  }
-  .cells {
-    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
-  }
-  .cells li {
-    height: 32px;
-    font-size: 13px;
-  }
 }
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .page {
     padding: 16px 12px 105px;
   }
-  .card {
-    padding: 16px;
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .round {
-    padding: 14px 16px;
+  .stats > div:nth-child(3) {
+    border-left: 0;
   }
-  .tiles strong {
+  .stats > div:nth-child(n + 3) {
+    border-top: 1px solid var(--learn-line-soft);
+  }
+  .stats strong {
     font-size: 22px;
   }
-  .types li {
-    grid-template-columns: 6.5em minmax(0, 1fr) 3.5em;
+  .picks {
+    grid-template-columns: 1fr;
+  }
+  .axes {
+    columns: 1;
   }
 }

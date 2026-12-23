@@ -9,8 +9,13 @@ import type {
   PracticeCalendarEntry,
   PracticeCalendarState,
   PracticeStudentCalendar,
+  PracticeStudentAnalysis,
   PracticeStudentRecords,
 } from "@/contracts/listeningPracticeHttp.contract";
+import {
+  buildAnalysis,
+  type AnalysisItem,
+} from "@/lib/english/listening/practice/analysis";
 import type {
   PracticeToday,
   PracticeTodayItem,
@@ -308,4 +313,88 @@ export function fixtureRecords(): PracticeStudentRecords {
       round("s-2026-2-orig", 2026, 2, "original", 20, "ooooxoooxoooooxooooo"),
     ],
   };
+}
+
+/** «내 학습» 장면의 분석 — 회차 기록 지어낸 것에 지어낸 메타데이터를 붙여 서버와 같은 함수(`buildAnalysis`)로 센다 */
+export function fixtureAnalysis(): PracticeStudentAnalysis {
+  const records = fixtureRecords();
+  const abilities = [
+    "detail",
+    "main_idea",
+    "inference",
+    "production",
+    "detail",
+  ];
+  const formats = [
+    "dialogue",
+    "dialogue",
+    "phone",
+    "announcement",
+    "monologue",
+    "broadcast",
+  ];
+  const themes = [
+    "school",
+    "leisure",
+    "food_shopping",
+    "daily",
+    "health",
+    "nature",
+  ];
+  const funcs = [
+    "제안하기",
+    "부탁하기",
+    "정보 묻기",
+    "설명하기",
+    "감사하기",
+    "권유하기",
+  ];
+  const items: AnalysisItem[] = records.rounds.flatMap((round, r) =>
+    round.items.map((i, n) => {
+      const k = r * 7 + n;
+      return {
+        done: i.done,
+        firstTryCorrect: i.firstTryCorrect,
+        dictationFirstScore: i.dictationFirstScore,
+        elapsedMs: i.elapsedMs,
+        meta: {
+          type: i.type,
+          ability: abilities[k % abilities.length]!,
+          theme: themes[k % themes.length]!,
+          difficulty: ["low", "mid", "mid", "high"][k % 4]!,
+          wordsPerMinute: 110 + ((k * 13) % 70),
+          format: formats[k % formats.length]!,
+          explicitness: k % 3 === 0 ? "implied" : "explicit",
+          numbers: k % 2,
+          changesMind: k % 5 === 0,
+          image: i.type === "visual" ? "picture" : null,
+          negativeStem: k % 7 === 0,
+          functions: [funcs[k % funcs.length]!],
+        },
+      };
+    }),
+  );
+  const lastAt = [
+    "2026-12-22T09:00:00Z",
+    "2026-12-23T08:00:00Z",
+    "2026-12-18T10:00:00Z",
+  ];
+  return buildAnalysis(
+    items,
+    records.rounds
+      .map((r, i) => ({
+        setId: r.setId,
+        grade: r.grade,
+        year: r.year,
+        round: r.round,
+        kind: r.kind,
+        total: r.total,
+        done: r.done,
+        firstTry: r.firstTryCorrect,
+        dictation:
+          r.dictationAverage === null ? null : Math.round(r.dictationAverage),
+        lastAt: lastAt[i]!,
+      }))
+      .sort((a, b) => b.lastAt.localeCompare(a.lastAt)),
+  );
 }

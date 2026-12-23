@@ -215,6 +215,11 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
   },
   {
     method: "GET",
+    path: "analysis",
+    run: async (c) => ok(await c.service.studentAnalysis(c.session)),
+  },
+  {
+    method: "GET",
     path: "records",
     run: async (c) =>
       ok(

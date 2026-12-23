@@ -16,7 +16,7 @@ import learn from "@/components/learn/learn.module.css";
 import {
   fixtureAssignments,
   fixtureCalendar,
-  fixtureRecords,
+  fixtureAnalysis,
   fixtureToday,
   type HomeScene,
 } from "./fixture";
@@ -45,7 +45,7 @@ export function ListeningHomeDevClient({
   );
   const meLoaders = useMemo<ListeningMeLoaders>(
     () => ({
-      records: async () => fixtureRecords(),
+      analysis: async () => fixtureAnalysis(),
       calendar: async (month) => fixtureCalendar(month, today, "busy"),
     }),
     [today],

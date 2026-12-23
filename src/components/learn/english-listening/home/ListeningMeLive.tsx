@@ -4,7 +4,7 @@
 import { useMemo } from "react";
 import {
   createHttpPracticeSource,
-  fetchStudentRecords,
+  fetchStudentAnalysis,
 } from "../practice/httpPracticeSource";
 import { practiceErrorLine, PracticeSourceError } from "../practice/source";
 import { ListeningMe, type ListeningMeLoaders } from "./ListeningMe";
@@ -25,7 +25,7 @@ export function ListeningMeLive({ month }: { month: string }) {
   const loaders = useMemo<ListeningMeLoaders>(() => {
     const source = createHttpPracticeSource();
     return {
-      records: () => plain(fetchStudentRecords),
+      analysis: () => plain(fetchStudentAnalysis),
       calendar: (m) => plain(() => source.calendar(m)),
     };
   }, []);

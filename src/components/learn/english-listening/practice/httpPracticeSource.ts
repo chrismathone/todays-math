@@ -13,6 +13,7 @@
 import type {
   PracticeMe,
   PracticeSetOutline,
+  PracticeStudentAnalysis,
   PracticeStudentRecords,
 } from "@/contracts/listeningPracticeHttp.contract";
 import { practiceMediaPaths } from "./practiceMedia";
@@ -71,9 +72,9 @@ async function optional<T>(path: string): Promise<T | null> {
   }
 }
 
-/** 학생의 회차 기록 전부(`GET records`) — «내 학습» 화면(원장님 2026-12-23) */
-export function fetchStudentRecords(): Promise<PracticeStudentRecords> {
-  return call<PracticeStudentRecords>("records");
+/** 학생의 영역별 분석(`GET analysis`) — «내 학습» 화면(원장님 2026-12-23) */
+export function fetchStudentAnalysis(): Promise<PracticeStudentAnalysis> {
+  return call<PracticeStudentAnalysis>("analysis");
 }
 
 export function createHttpPracticeSource(): PracticeSource {
