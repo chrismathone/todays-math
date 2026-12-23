@@ -157,10 +157,10 @@ export function readingFlowSummary(
 }
 
 /** 푸는 중인 차수 — 없으면 409. 판 번호가 다르면 409 */
-function openAttempt(
-  attempts: readonly ReadingFlowAttempt[],
+function openAttempt<A extends ReadingFlowAttempt>(
+  attempts: readonly A[],
   revision: number,
-): ReadingFlowAttempt {
+): A {
   const attempt = attempts.at(-1);
   if (!attempt || attempt.grade)
     throw new ReadingError(409, "NOT_OPEN", "푸는 중인 과제가 아닙니다.");
@@ -248,12 +248,12 @@ export function readingFlowStart(
 }
 
 /** 지금 묶음의 답을 저장한다 — `advance` 면 다음 묶음으로 넘어가고 지금 묶음은 잠긴다 */
-export function readingFlowSave(
+export function readingFlowSave<A extends ReadingFlowAttempt>(
   task: ReadingFlowTask,
-  attempts: readonly ReadingFlowAttempt[],
+  attempts: readonly A[],
   input: EnglishReadingStudentSave,
   now: Date,
-): { attempt: ReadingFlowAttempt; state: EnglishReadingAttemptState } {
+): { attempt: A; state: EnglishReadingAttemptState } {
   const attempt = openAttempt(attempts, input.revision);
   if (readingClosedOn(task, kstDateOf(now)))
     throw new ReadingError(409, "CLOSED", "받는 기간이 지났습니다.");
@@ -273,24 +273,30 @@ export function readingFlowSave(
 }
 
 /**
- * 제출한다 — 마지막 묶음에서만. 제한 시간이 끝났으면 어느 묶음에서든 받되, 그 뒤에 보낸 답은 받지 않고 저장돼 있던 답으로 채점한다.
+ * 제출한다 — 마지막 묶음에서만. 제한 시간이 끝났으면(시계가 0 이 된 바로 그때부터) 어느 묶음에서든 받는다 —
+ * 화면이 시계 0 에 스스로 제출하기 때문이다. 같이 보낸 답은 유예(`READING_TIME_GRACE_MS`) 안이면 받고,
+ * 유예까지 지났거나 받는 기간이 지났으면 버리고 저장돼 있던 답으로 채점한다.
  * 점수의 분모는 과제의 모든 문항이다 — 오답만 다시 푼 차수는 안 낸 문항의 앞 판정을 잇는다.
  */
-export function readingFlowSubmit(
+export function readingFlowSubmit<A extends ReadingFlowAttempt>(
   task: ReadingFlowTask,
-  attempts: readonly ReadingFlowAttempt[],
+  attempts: readonly A[],
   input: EnglishReadingStudentSubmit,
   now: Date,
 ): {
-  attempt: ReadingFlowAttempt;
+  attempt: A;
   state: EnglishReadingAttemptState;
   grade: EnglishReadingGrade;
 } {
   const attempt = openAttempt(attempts, input.revision);
-  const late =
-    timeOver(task, attempt, now) || readingClosedOn(task, kstDateOf(now));
-  const merged = mergeAnswers(task, attempt, late ? {} : input.answers);
-  if (!late && merged.step < merged.steps - 1)
+  const closed = readingClosedOn(task, kstDateOf(now));
+  const endsAt = readingEndsAt(task, attempt);
+  // 시간이 끝났으면 어느 묶음에서든 받는다 — 화면은 시계가 0 이 되는 순간 제출한다(유예를 기다리지 않는다)
+  const expired = endsAt !== null && now.getTime() > Date.parse(endsAt);
+  // 유예까지 지났으면 그때 보낸 답은 받지 않는다
+  const tooLate = closed || timeOver(task, attempt, now);
+  const merged = mergeAnswers(task, attempt, tooLate ? {} : input.answers);
+  if (!(expired || closed) && merged.step < merged.steps - 1)
     throw new ReadingError(409, "NOT_LAST", "아직 풀지 않은 묶음이 있습니다.");
   const previous =
     attempts.filter((entry) => entry.grade).at(-1)?.grade ?? null;
@@ -305,11 +311,11 @@ export function readingFlowSubmit(
  * 제출한 차수의 해설을 열어 봤다 — 재응시 조건. 정답을 아직 열지 않은 과제면 409.
  * 이미 본 것으로 적혀 있으면 바꿀 것이 없다(`state: null`).
  */
-export function readingFlowReview(
+export function readingFlowReview<A extends ReadingFlowAttempt>(
   task: ReadingFlowTask,
-  attempts: readonly ReadingFlowAttempt[],
+  attempts: readonly A[],
   now: Date,
-): { attempt: ReadingFlowAttempt; state: EnglishReadingAttemptState | null } {
+): { attempt: A; state: EnglishReadingAttemptState | null } {
   const attempt = attempts.at(-1);
   if (!attempt?.grade)
     throw new ReadingError(409, "NOT_SUBMITTED", "제출한 뒤에 볼 수 있습니다.");

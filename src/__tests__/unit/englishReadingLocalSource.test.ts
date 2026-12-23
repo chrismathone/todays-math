@@ -117,6 +117,33 @@ function value<T>(result: { ok: true; value: T } | { ok: false }): T {
   return result.value;
 }
 
+describe("지문 과제 — 제한 시간이 끝난 바로 그때", () => {
+  it("시간이 끝났으면 유예 안이라도 어느 묶음에서든 제출되고, 유예 안에 보낸 답은 받는다", async () => {
+    // 화면은 시계가 0 이 되는 순간 제출한다 — 그때 «아직 풀지 않은 묶음»으로 거절하면 학생이 제출하지 못한 채 선다
+    const w = await pair({ timeLimitMinutes: 10 });
+    const view = value(await w.both((s) => s.start(w.id)));
+    // 끝나기 전에는 첫 묶음에서 제출할 수 없다
+    w.at("2026-12-23T01:09:59.000Z");
+    const early = await w.both((s) =>
+      s.submit(w.id, {
+        revision: view.attempt!.revision,
+        answers: { s1q1: "4" },
+      }),
+    );
+    expect(early).toMatchObject({ ok: false, code: "NOT_LAST" });
+    w.at("2026-12-23T01:10:05.000Z");
+    const done = value(
+      await w.both((s) =>
+        s.submit(w.id, {
+          revision: view.attempt!.revision,
+          answers: { s1q1: "4" },
+        }),
+      ),
+    );
+    expect(done.attempt).toMatchObject({ status: "submitted", correct: 1 });
+  });
+});
+
 describe("지문 과제 — 서버 없는 원천은 서비스와 같은 답을 낸다", () => {
   it("받기 · 시작 · 묶음 넘기기 · 제출 · 해설 · 오답만 다시 · 막힘", async () => {
     const w = await pair();
