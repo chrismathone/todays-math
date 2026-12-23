@@ -14,7 +14,7 @@ import type {
 
 import { JUDGE_OMITTED, type ReadingJudgeMaterial } from "./prefilter";
 
-export const JUDGE_PROMPT_VERSION = "reading-judge-v1";
+export const JUDGE_PROMPT_VERSION = "reading-judge-v2";
 
 /** 모델이 고를 수 있는 범주 — 나머지(빈 답 · 인정 답과 같음 · 확신 낮음 · 응답 불량 · 판정 실패)는 코드가 붙인다 */
 type ModelCategory = Exclude<
@@ -75,7 +75,7 @@ const CATEGORY_GUIDE: Record<ModelCategory, string> = {
 
 const TYPE_RULES: Record<EnglishReadingSuggestionType, string> = {
   "문장 전환": `이 문항은 주어진 영어 문장을 발문이 시킨 구문으로 바꿔 쓰는 «문장 전환»이다.
-- 답은 바꿔 쓴 문장 전체여야 하고, 발문이 정한 틀과 낱말을 써야 한다.
+- 발문이 정한 틀과 낱말을 써야 한다. 틀이 없으면 바꿔 쓴 문장 전체를 써야 한다.
 - 뜻이 같은 낱말, 축약(is not 과 isn't), 절의 차례가 다른 것은 맞는 답이다.
 - 시제 · 수 · 어형이 하나라도 어긋나면 틀린 답이고 범주는 grammar 다.`,
   해석: `이 문항은 영어 문장을 우리말로 옮기는 «해석»이다.
@@ -116,6 +116,7 @@ ${JUDGE_MODEL_CATEGORIES[type].map((category) => `- ${category} ${CATEGORY_GUIDE
 규칙
 - 인정 답이 기준이다. 인정 답이 틀려 보여도 고치지 말고 criteriaMissing 을 고른다.
 - 대소문자와 문장부호는 보지 않는다.
+- 발문이 빈칸이 있는 틀(«→ Mina ____.»)을 주었으면 빈칸에 들어갈 말만 써도 온전한 답이다. 틀과 이어 읽어 판정한다.
 - 틀린 답을 맞다고 하는 것이 더 나쁘다. 다른 선생님이 다르게 매길 만하면 confidence 를 low 로 적는다.
 - note 는 학생 답의 어느 자리가 왜 그런지 우리말 한 줄, 40자 안팎으로 쓴다.
 - JSON 객체 하나만 답한다: {"note":"...","category":"...","verdict":"correct|wrong|hold","confidence":"high|low"}`,

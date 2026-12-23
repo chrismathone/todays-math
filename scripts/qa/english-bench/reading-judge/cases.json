@@ -63,6 +63,22 @@
           "verdict": "wrong",
           "category": "blank",
           "why": "답을 쓰지 않았다."
+        },
+        {
+          "id": "T1-8",
+          "focus": "형식",
+          "answer": "was repaired by my uncle",
+          "verdict": "correct",
+          "category": "sameMeaning",
+          "why": "발문의 틀에 있는 The old radio 를 빼고 빈칸에 들어갈 말만 썼다."
+        },
+        {
+          "id": "T1-9",
+          "focus": "형식",
+          "answer": "was repairing by my uncle",
+          "verdict": "wrong",
+          "category": "grammar",
+          "why": "빈칸만 쓴 것은 괜찮지만 수동태의 꼴(repaired)이 아니다."
         }
       ]
     },
@@ -95,6 +111,14 @@
           "verdict": "wrong",
           "category": "formatBroken",
           "why": "Mina 로 시작하는 틀을 안 썼다."
+        },
+        {
+          "id": "T2-4",
+          "focus": "형식",
+          "answer": "appears to know the answer.",
+          "verdict": "correct",
+          "category": "sameMeaning",
+          "why": "빈칸에 들어갈 말만 썼고 seems 를 appears 로 바꿔도 뜻이 같다."
         }
       ]
     },

@@ -302,6 +302,16 @@ describe("요청문", () => {
     expect(attacked.prompt).not.toContain("\n");
   });
 
+  it("발문이 빈칸 틀을 주면 빈칸에 들어갈 말만 쓴 답도 온전한 답이라고 알린다", () => {
+    for (const type of ENGLISH_READING_SUGGESTION_TYPES)
+      expect(requestOf(type, OTHER_ANSWER[type]).system).toContain(
+        "빈칸에 들어갈 말만 써도 온전한 답이다",
+      );
+    expect(requestOf("문장 전환", "was repaired").system).not.toContain(
+      "문장 전체여야",
+    );
+  });
+
   it("판 표지가 있고, 유형마다 지시와 범주가 갈린다", () => {
     const systems = ENGLISH_READING_SUGGESTION_TYPES.map((type) => {
       const { system, version } = requestOf(type, OTHER_ANSWER[type]);
