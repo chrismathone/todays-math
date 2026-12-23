@@ -343,7 +343,8 @@ describe("확장 문항", () => {
       for (const [v, d] of items.entries()) {
         const note = [...f.high.notes.values()][v];
         const text = [d.content, d.answer, d.solution, JSON.stringify(d.rubric ?? ""), ...(note?.distractors ?? [])].join("\n");
-        const hit = /\$\{|undefined|NaN|\[object/.exec(text);
+        // `${}_{n}\mathrm{C}_{r}`의 앞 첨자 자리는 틀이 아니다(경우의 수 차시 — HC10303 확장에서 더함).
+        const hit = /\$\{(?!\}_)|undefined|NaN|\[object/.exec(text);
         if (hit) bad.push(`${f.id} ${v + 1}: ${text.slice(Math.max(0, hit.index - 30), hit.index + 30)}`);
       }
     expect(bad).toEqual([]);
