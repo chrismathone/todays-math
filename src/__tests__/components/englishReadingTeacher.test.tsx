@@ -1,0 +1,451 @@
+/**
+ * 지문 과제 — 교사 화면의 낸 과제 목록 · 과제 내기 · 과제 한 벌. 운영 원천을 실제 라우터 · 서비스(PGlite)에 이어 돌린다
+ * (`readingTeacherWorld`). 한 학생의 답과 판정은 `englishReadingTeacherRecord.test.tsx`.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createHttpReadingTaskSource } from "@/components/english/reading-task/httpSource";
+import { ReadingTaskTeacher } from "@/components/english/reading-task/ReadingTaskTeacher";
+import { ENGLISH_READING_DEFAULT_RULES } from "@/contracts/englishReading.contract";
+
+import { readingSourceSet } from "../helpers/englishReadingFixture";
+import {
+  CLASS_A,
+  CLASS_B,
+  KIM,
+  LEE,
+  PARK,
+  readingTeacherWorld,
+  type ReadingTeacherWorld,
+} from "../helpers/readingTeacherWorld";
+import { installDialogShim } from "./EnglishStudio.harness";
+
+const TODAY = "2026-12-23";
+let w: ReadingTeacherWorld;
+
+beforeEach(async () => {
+  installDialogShim();
+  w = await readingTeacherWorld();
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const open = (props: { onBack?: () => void; active?: boolean } = {}) =>
+  render(
+    <ReadingTaskTeacher
+      source={{ ...createHttpReadingTaskSource(), today: () => TODAY }}
+      {...props}
+    />,
+  );
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const click = (name: string | RegExp) => fireEvent.click(button(name));
+const rowOf = (name: string) =>
+  screen
+    .getAllByRole("row")
+    .find((row) => within(row).queryByText(name)) as HTMLElement;
+
+async function openForm() {
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: "과제 내기" }));
+  await screen.findByRole("button", { name: "세트 고르기" });
+}
+async function pickSets(...titles: string[]) {
+  click("세트 고르기");
+  const dialog = await screen.findByRole("dialog", { name: "세트 고르기" });
+  for (const title of titles)
+    fireEvent.click(
+      await within(dialog).findByRole("checkbox", {
+        name: new RegExp(title),
+      }),
+    );
+  fireEvent.click(within(dialog).getByRole("button", { name: "적용" }));
+}
+function pickClass(name: string) {
+  click("대상 고르기");
+  const dialog = screen.getByRole("dialog", { name: "대상 고르기" });
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: new RegExp(name) }),
+  );
+  fireEvent.click(within(dialog).getByRole("button", { name: "적용" }));
+}
+
+describe("낸 과제 목록", () => {
+  it("줄마다 기간 · 문항 · 받는 학생 · 제출 · 판정 대기 · 상태를 보인다", async () => {
+    const first = await w.give();
+    await w.solve(first.id, KIM, { 1: "4", 2: "2", 4: "They protect it." });
+    const second = await w.give({
+      title: "마감 없는 과제",
+      endDate: null,
+      setIds: [readingSourceSet(1).id, readingSourceSet(2).id],
+      classIds: [CLASS_B],
+      rules: {
+        ...ENGLISH_READING_DEFAULT_RULES,
+        release: "manual",
+        reviewBeforeRetry: false,
+      },
+    });
+    await w.service.releaseAnswers(w.access, second.id);
+    await w.service.cancelTask(w.access, second.id);
+    open();
+
+    await screen.findByText("개구리 과제");
+    const a = rowOf("개구리 과제");
+    expect(a).toHaveTextContent("12-23 ~ 12-30");
+    expect(a).toHaveTextContent("4문항");
+    expect(a).toHaveTextContent("1 / 2명");
+    expect(a).toHaveTextContent("판정 대기 1");
+    expect(a).not.toHaveTextContent("취소됨");
+    expect(a).not.toHaveTextContent("정답 열림");
+    const b = rowOf("마감 없는 과제");
+    expect(b).toHaveTextContent("12-23 ~ 마감 없음");
+    expect(b).toHaveTextContent("8문항");
+    expect(b).toHaveTextContent("0 / 1명");
+    expect(b).not.toHaveTextContent("판정 대기");
+    expect(b).toHaveTextContent("취소됨");
+    expect(b).toHaveTextContent("정답 열림");
+    // 줄이 아니라 단추를 누른다
+    expect(within(a).getByRole("button", { name: /열기/ })).toBeVisible();
+  });
+
+  it("낸 과제가 없으면 알리고, 못 읽으면 까닭과 «다시 읽기»를 준다", async () => {
+    w.interceptNext((call) =>
+      call.path.endsWith("/tasks")
+        ? Response.json(
+            {
+              error: { code: "UNAVAILABLE", message: "저장소 준비 중입니다." },
+            },
+            { status: 503 },
+          )
+        : null,
+    );
+    open();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "저장소 준비 중입니다.",
+    );
+    click("다시 읽기");
+    expect(await screen.findByText(/낸 과제가 없습니다/)).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("«내 시험지»로 돌아가는 단추와, 다시 보일 때 새로 읽기", async () => {
+    const onBack = vi.fn();
+    const view = open({ onBack, active: true });
+    await screen.findByText(/낸 과제가 없습니다/);
+    click("내 시험지");
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    await w.give();
+    const source = { ...createHttpReadingTaskSource(), today: () => TODAY };
+    view.unmount();
+    const again = render(<ReadingTaskTeacher source={source} active />);
+    await screen.findByText("개구리 과제");
+    await w.give({ title: "그사이 낸 과제" });
+    again.rerender(<ReadingTaskTeacher source={source} active={false} />);
+    again.rerender(<ReadingTaskTeacher source={source} active />);
+    expect(await screen.findByText("그사이 낸 과제")).toBeVisible();
+  });
+});
+
+describe("과제 내기", () => {
+  it("고른 차례로 세트를 담고, 제목을 비우면 첫 세트 제목으로 낸다", async () => {
+    await openForm();
+    expect(button("과제 내기")).toBeDisabled();
+    await pickSets("개구리 지문 2", "개구리 지문 1");
+    const chosen = screen.getByRole("list", { name: "고른 세트" });
+    expect(
+      within(chosen)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      expect.stringContaining("개구리 지문 2"),
+      expect.stringContaining("개구리 지문 1"),
+    ]);
+    expect(screen.getByLabelText("제목")).toHaveAttribute(
+      "placeholder",
+      "개구리 지문 2",
+    );
+    pickClass("중2 A");
+    expect(screen.getByLabelText("시작 날")).toHaveValue(TODAY);
+    click("과제 내기");
+
+    expect(
+      await screen.findByText("과제를 냈습니다. 학생 2명 · 8문항."),
+    ).toHaveAttribute("role", "status");
+    await screen.findByRole("table", { name: "낸 과제" });
+    expect(rowOf("개구리 지문 2")).toHaveTextContent("0 / 2명");
+    const [post] = w.sent("POST", "/tasks");
+    expect(post!.body).toMatchObject({
+      title: "개구리 지문 2",
+      setIds: [readingSourceSet(2).id, readingSourceSet(1).id],
+      classIds: [CLASS_A],
+      studentIds: [],
+      startDate: TODAY,
+      rules: ENGLISH_READING_DEFAULT_RULES,
+    });
+  });
+
+  it("세트를 빼면 남은 것만 낸다 · 학생을 따로 고른다 · 마감 없음", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1", "개구리 지문 2");
+    click("개구리 지문 1 빼기");
+    // 반을 켠 뒤 한 명을 끄면 나머지가 «따로 고른 학생»이 된다
+    click("대상 고르기");
+    const dialog = screen.getByRole("dialog", { name: "대상 고르기" });
+    fireEvent.click(within(dialog).getByRole("button", { name: /중2 A/ }));
+    // 과제는 낼 때의 학생에게 걸린다 — 듣기 과제의 «새로 들어오는 학생도 받음»이 아니다
+    expect(dialog).toHaveTextContent("지금 반에 있는 학생에게 냅니다");
+    expect(dialog).not.toHaveTextContent("새로 들어오는");
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /김하나/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "적용" }));
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "마감" })).getByRole("button", {
+        name: "없음",
+      }),
+    );
+    expect(screen.queryByLabelText("마감 날")).toBeNull();
+    click("과제 내기");
+    await screen.findByText(/^과제를 냈습니다\./);
+    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+      setIds: [readingSourceSet(2).id],
+      classIds: [],
+      studentIds: [LEE],
+      endDate: null,
+    });
+  });
+
+  it("규칙을 고쳐 낸다 — 목표 점수 없음 · 횟수 · 제한 시간 · 답만 넣기", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 B");
+    const seg = (group: string, name: string) =>
+      fireEvent.click(
+        within(screen.getByRole("group", { name: group })).getByRole("button", {
+          name,
+        }),
+      );
+    seg("목표 점수", "없음");
+    click("응시 횟수 늘리기");
+    seg("제한 시간", "있음");
+    click("제한 시간(분) 늘리기");
+    fireEvent.click(screen.getByRole("switch", { name: /종이로 풀고 답만/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /틀린 문항만 다시/ }));
+    click("과제 내기");
+    await screen.findByText(/^과제를 냈습니다\./);
+    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+      rules: {
+        passMark: null,
+        maxAttempts: 4,
+        retryWrongOnly: false,
+        reviewBeforeRetry: true,
+        release: "afterSubmit",
+        answerOnly: true,
+        timeLimitMinutes: 25,
+      },
+    });
+  });
+
+  it("«제출 직후»가 아니면 해설 본 뒤 재응시를 고를 수 없고 까닭을 적는다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 B");
+    const review = screen.getByRole("switch", { name: /해설을 본 뒤 재응시/ });
+    expect(review).toBeChecked();
+    const release = screen.getByRole("group", { name: "정답 공개" });
+    fireEvent.click(
+      within(release).getByRole("button", { name: "선생님이 열 때" }),
+    );
+    expect(review).toBeDisabled();
+    expect(review).not.toBeChecked();
+    expect(
+      screen.getByText(/정답을 «제출 직후»에 열 때만 쓸 수 있습니다/),
+    ).toBeVisible();
+    click("과제 내기");
+    await screen.findByText(/^과제를 냈습니다\./);
+    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+      rules: { release: "manual", reviewBeforeRetry: false },
+    });
+  });
+
+  it("마감이 없으면 «마감 뒤» 공개로 낼 수 없다 · 마감이 시작보다 앞서면 낼 수 없다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 B");
+    fireEvent.change(screen.getByLabelText("마감 날"), {
+      target: { value: "2026-12-01" },
+    });
+    expect(screen.getByText("마감이 시작보다 앞섭니다.")).toBeVisible();
+    expect(button("과제 내기")).toBeDisabled();
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "마감" })).getByRole("button", {
+        name: "없음",
+      }),
+    );
+    expect(button("과제 내기")).toBeEnabled();
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "정답 공개" })).getByRole(
+        "button",
+        { name: "마감 뒤" },
+      ),
+    );
+    expect(
+      screen.getByText(/마감이 없으면 정답이 열리지 않습니다/),
+    ).toBeVisible();
+    expect(button("과제 내기")).toBeDisabled();
+  });
+
+  it("낼 수 없는 세트면 어느 세트 몇 번의 무엇인지 적고, 고른 것은 남는다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1", "고칠 것이 있는 지문");
+    pickClass("중2 A");
+    click("과제 내기");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("과제로 낼 수 없는 문항이 있습니다.");
+    expect(alert).toHaveTextContent(
+      "고칠 것이 있는 지문 · 2번 — 정답 번호가 보기 밖입니다.",
+    );
+    expect(screen.getByRole("list", { name: "고른 세트" })).toHaveTextContent(
+      "개구리 지문 1",
+    );
+  });
+
+  it("응답을 잃은 뒤 다시 내면 같은 열쇠라 과제가 하나다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 A");
+    // 첫 요청은 서버에 들어갔는데 응답만 잃었다
+    w.interceptNext((call) => {
+      if (call.method !== "POST") return null;
+      void w.service.createTask(w.access, call.body);
+      return new Response("", { status: 502 });
+    });
+    click("과제 내기");
+    await screen.findByRole("alert");
+    click("과제 내기");
+    expect(await screen.findByText(/^이미 낸 과제입니다\./)).toBeVisible();
+    const posts = w.sent("POST", "/tasks");
+    expect(posts).toHaveLength(2);
+    expect((posts[0]!.body as { requestId: string }).requestId).toBe(
+      (posts[1]!.body as { requestId: string }).requestId,
+    );
+    expect(await w.service.listTasks(w.access)).toHaveLength(1);
+  });
+
+  it("앞 요청이 다른 내용으로 들어갔으면 알리고, 다음 누름은 새 과제로 낸다", async () => {
+    await openForm();
+    await pickSets("개구리 지문 1");
+    pickClass("중2 A");
+    w.interceptNext((call) => {
+      if (call.method !== "POST") return null;
+      void w.service.createTask(w.access, call.body);
+      return new Response("", { status: 502 });
+    });
+    click("과제 내기");
+    await screen.findByRole("alert");
+    fireEvent.change(screen.getByLabelText("제목"), {
+      target: { value: "다시 낸 과제" },
+    });
+    click("과제 내기");
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "같은 요청으로 다른 내용의 과제가 이미 만들어졌습니다.",
+      ),
+    );
+    click("이 설정으로 새로 내기");
+    await screen.findByText(/^과제를 냈습니다\./);
+    expect(
+      (await w.service.listTasks(w.access)).map((task) => task.title).sort(),
+    ).toEqual(["개구리 지문 1", "다시 낸 과제"]);
+  });
+});
+
+describe("과제 한 벌", () => {
+  it("기간 · 규칙 요약 · 학생마다 차수의 점수와 상태", async () => {
+    const task = await w.give({ studentIds: [PARK] });
+    await w.solve(task.id, KIM, { 1: "1", 2: "2", 4: "They protect it." });
+    await w.service.start({ studentId: LEE }, task.id);
+    await w.service.revokeTarget(w.access, task.id, PARK);
+    w.readable.delete(PARK);
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+
+    expect(
+      await screen.findByRole("heading", { name: "개구리 과제" }),
+    ).toBeVisible();
+    const info = screen.getByRole("list", { name: "과제 규칙" });
+    for (const text of [
+      "12-23 ~ 12-30",
+      "목표 70점",
+      "3번까지",
+      "틀린 문항만 다시",
+      "해설을 본 뒤 재응시",
+      "정답은 제출 직후",
+    ])
+      expect(info).toHaveTextContent(text);
+    const kim = rowOf("김하나");
+    expect(kim).toHaveTextContent("중2 A");
+    expect(kim).toHaveTextContent("제출");
+    expect(kim).toHaveTextContent("1차 25점 · 1 / 4 · 판정 대기 1");
+    expect(rowOf("이둘")).toHaveTextContent("푸는 중");
+    const park = rowOf("이름을 읽을 수 없음");
+    expect(park).toHaveTextContent("뺌");
+    expect(park).toHaveTextContent("안 함");
+    // 제출 직후에 여는 과제에는 «정답 열기»가 없다
+    expect(
+      screen.queryByRole("button", { name: /정답 · 해설 열기/ }),
+    ).toBeNull();
+  });
+
+  it("정답 · 해설을 연다 — «선생님이 열 때»이고 아직 안 열었을 때만", async () => {
+    await w.give({
+      rules: {
+        ...ENGLISH_READING_DEFAULT_RULES,
+        release: "manual",
+        reviewBeforeRetry: false,
+      },
+    });
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "정답 · 해설 열기" }),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "정답과 해설을 열었습니다.",
+    );
+    expect(
+      screen.queryByRole("button", { name: "정답 · 해설 열기" }),
+    ).toBeNull();
+    expect(screen.getByText("정답 열림")).toBeVisible();
+    click("지문 과제");
+    await waitFor(() =>
+      expect(rowOf("개구리 과제")).toHaveTextContent("정답 열림"),
+    );
+  });
+
+  it("과제 취소는 한 번 되묻는다", async () => {
+    const task = await w.give();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "과제 취소" }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(w.sent("POST", "/cancel")).toHaveLength(0);
+    confirm.mockReturnValue(true);
+    click("과제 취소");
+    expect(await screen.findByText("취소됨")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "과제 취소" })).toBeNull();
+    expect(
+      (await w.service.task(w.access, task.id)).cancelledAt,
+    ).not.toBeNull();
+  });
+});

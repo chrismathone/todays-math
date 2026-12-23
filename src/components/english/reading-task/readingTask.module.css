@@ -1,0 +1,110 @@
+/*
+ * 지문 과제 교사 화면 — 모양은 듣기평가 연습 교사 화면(`practiceTeacher.module.css` 의 `.root`)의 것을 그대로 쓴다.
+ * 여기는 그 화면에 없던 자리(과제 머리의 규칙 줄 · 답과 판정 표)만 둔다. 색은 `.root` 의 `--pt-*` 토큰만.
+ */
+.frame {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 0 12px;
+}
+.head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  color: var(--pt-muted);
+  font-size: 13px;
+}
+.facts li:first-child {
+  color: var(--pt-ink);
+  font-weight: 650;
+}
+.pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tableCard {
+  overflow-x: auto;
+}
+.setCard {
+  margin-bottom: 16px;
+}
+.setCard h3 {
+  margin: 0;
+  padding: 14px 16px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.setCard table {
+  min-width: 760px;
+  table-layout: fixed;
+}
+.answer {
+  white-space: pre-wrap;
+}
+.circled {
+  font-size: 1.25em;
+  line-height: 1;
+}
+.answer small {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.verdict b {
+  margin-right: 6px;
+}
+.verdict small {
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.verdict[data-verdict="correct"] b {
+  color: var(--pt-done);
+}
+.verdict[data-verdict="wrong"] b {
+  color: var(--pt-danger);
+}
+.verdict[data-verdict="pending"] b {
+  color: var(--pt-warn);
+}
+/* 표 안의 고르기 칸은 줄 높이에 맞춰 낮게 — 공용 칸(42px)보다 특이도를 높인다 */
+.frame .judge [role="group"] button[aria-pressed] {
+  min-height: 32px;
+  --control-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.issues {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-weight: 500;
+}

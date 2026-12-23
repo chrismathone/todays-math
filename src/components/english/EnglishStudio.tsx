@@ -78,6 +78,11 @@ export type { EnglishNotice, EnglishPanelView, EnglishView } from "./views";
 const ListeningMaker = dynamic(() => import("./maker/ListeningMaker"), {
   ssr: false,
 });
+/** «지문 과제» — 열 때만 싣는다 */
+const ReadingTaskPanel = dynamic(
+  () => import("./reading-task/ReadingTaskPanel"),
+  { ssr: false },
+);
 
 export type EnglishStudioProps = {
   view: EnglishPanelView;
@@ -106,7 +111,15 @@ export type EnglishStudioProps = {
    * 하나에 계정 자료(영어 «문제 추출»의 작업 · ④ 시험지)와 AI 제작 세트를 같이 세운다. 셸이 계정 자료 쪽(열기 · 지우기 ·
    * 저장소)을 붙여 그리고, 이 화면은 AI 제작 세트 줄(`sets`)을 넘긴다. 없으면(시험 틀 · 계정 저장소 없음) 세트만 선다.
    */
-  renderLibrary?: (sets: LibraryExtraSource) => ReactNode;
+  renderLibrary?: (
+    sets: LibraryExtraSource,
+    headerActions?: ReactNode,
+  ) => ReactNode;
+  /**
+   * «내 시험지» 머리에 «지문 과제»로 들어가는 길을 둘까 — 서버 스위치 `ENGLISH_READING_TASK`(`readingTaskEnabled`)가
+   * 정한다. 기본은 꺼짐이고, 꺼져 있으면 단추도 요청도 없다.
+   */
+  readingTask?: boolean;
   /**
    * «시험지 만들기»의 계정 저장(원장님 2026-12-09 «저장되게 만든다») — 셸의 계정 저장소. 없으면 그 화면에만 둔다.
    * `openSheetRequest` 는 영어 «내 시험지»의 «시험지»(시험지 만들기에서 만든 것) 줄을 눌렀을 때, `forgottenSheet` 는 지웠을 때.
@@ -174,6 +187,7 @@ export default function EnglishStudio({
   onBankSeedHandled,
   onNotice,
   renderLibrary,
+  readingTask = false,
   storageScope,
   openSheetRequest,
   forgottenSheet,
@@ -205,6 +219,7 @@ export default function EnglishStudio({
   const [sets, setSets] = useState<
     Record<string, Load<EnglishSetSummary[]> | undefined>
   >({});
+  const [taskOpen, setTaskOpen] = useState(false);
   const [editor, setEditor] = useState<EditorSeed | null>(null);
   const editorRef = useRef<EnglishEditorHandle>(null);
   const editorId = useRef<string | null>(null);
@@ -540,12 +555,21 @@ export default function EnglishStudio({
       })),
     };
   }, [exams, sets, requestEditor, refreshSets, loadExams]);
+  // «지문 과제»는 시험 목록을 읽은 뒤에만 — 읽는 중의 화면은 갈래가 달라, 열어 둔 과제가 도중에 걷힌다.
+  const canTask = readingTask && canLibrary && exams.status === "ready";
+  const showTask = canTask && taskOpen && view === "english-library" && !editor;
+  const libraryActions = canTask ? (
+    <button type="button" onClick={() => setTaskOpen(true)}>
+      지문 과제
+    </button>
+  ) : undefined;
   // 셸이 계정 자료 쪽을 붙여 그린다. 없으면(시험 틀 · 계정 저장소 없음) 같은 부품에 세트 줄만.
   const library = renderLibrary ? (
-    renderLibrary(setSource)
+    renderLibrary(setSource, libraryActions)
   ) : (
     <PrivateLibrary
       product="english"
+      headerActions={libraryActions}
       canExport={false}
       canStudio={false}
       onOpenDraft={() => undefined}
@@ -707,7 +731,21 @@ export default function EnglishStudio({
           />
         </PersistentView>
       )}
-      <div hidden={view === "english-questions" || view === "english-maker"}>
+      {/* 시험이 있든 없든 같은 자리에 — 숨길 뿐 걷지 않아 쓰던 과제가 남는다 */}
+      {canTask && (
+        <PersistentView active={showTask}>
+          <ReadingTaskPanel
+            active={showTask}
+            backLabel={libraryLabel}
+            onBack={() => setTaskOpen(false)}
+          />
+        </PersistentView>
+      )}
+      <div
+        hidden={
+          view === "english-questions" || view === "english-maker" || showTask
+        }
+      >
         {!exam && view === "english-library" ? (
           library
         ) : !exam ? (

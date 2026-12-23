@@ -41,7 +41,8 @@ const q = (
   evidence,
 });
 
-const SETS: ReadingSourceSet[] = [
+/** 교사 시연(`/dev/english-reading-teacher`)도 이 세트를 쓴다 */
+export const READING_DEV_SETS: ReadingSourceSet[] = [
   {
     id: "5e1f0c2a-0000-4000-8000-000000000001",
     revision: 1,
@@ -157,6 +158,8 @@ const rules = (patch: Partial<EnglishReadingRules>): EnglishReadingRules => ({
   ...ENGLISH_READING_DEFAULT_RULES,
   ...patch,
 });
+
+const SETS = READING_DEV_SETS;
 
 export function readingDevTasks(today: string): LocalReadingTask[] {
   const due = (days: number) => {

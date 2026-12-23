@@ -483,6 +483,9 @@
 .root button.switch[aria-checked="true"]:enabled:hover {
   background: var(--pt-accent);
 }
+.root button.switch:disabled {
+  opacity: 0.42;
+}
 .root .switch::after {
   content: "";
   position: absolute;

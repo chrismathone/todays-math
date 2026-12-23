@@ -58,6 +58,7 @@ const FEATURE: Row[] = [
   ["listening-practice-teacher", "듣기평가 연습 · 교사 화면", PROD],
   ["listening-home", "영어듣기 · 학생 홈과 과제 달력"],
   ["english-reading", "영어 지문 과제 · 학생 풀이 화면"],
+  ["english-reading-teacher", "영어 지문 과제 · 교사 화면"],
 ];
 
 /** 종이 · 화면을 눈으로 확인하는 자리. */

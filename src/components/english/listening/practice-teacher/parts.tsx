@@ -2,7 +2,8 @@
 
 /**
  * 듣기평가 연습 교사 화면의 작은 부품 — 두 칸 이상 고르기 · 켜고 끄기 · 수 고르기 · 기호 칸.
- * 지금 폼의 부품 그대로(Hi-fi H1 `.seg` · `.sw` · `.stepper` · `.s`)이고 화면 밖에서는 쓰지 않는다.
+ * 지금 폼의 부품 그대로(Hi-fi H1 `.seg` · `.sw` · `.stepper` · `.s`)이고, 영어 지문 과제의 교사 화면
+ * (`src/components/english/reading-task/`)이 같은 디자인으로 같이 쓴다.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
@@ -52,11 +53,13 @@ export function Switch({
   onChange,
   title,
   detail,
+  disabled = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   title: string;
   detail?: string;
+  disabled?: boolean;
 }) {
   return (
     <span className={s.switchRow}>
@@ -66,6 +69,7 @@ export function Switch({
         aria-checked={checked}
         aria-label={detail ? `${title} · ${detail}` : title}
         className={s.switch}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
       />
       <b aria-hidden="true">{title}</b>
