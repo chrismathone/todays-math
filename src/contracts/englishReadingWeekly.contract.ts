@@ -1,0 +1,81 @@
+/**
+ * 오늘 영어 — 지문 과제의 «주간 오답»을 **학생에게** 보내는 꼴(보강 계획 단계 6).
+ *
+ * 🔴 정답 · 인정 답 · 해설 · 근거 · 채점 방식 · 전에 낸 답을 싣는 칸은 없다. 교사에게 가는 꼴(`WeeklyWrongWeek`)은 정답이 들어 있어
+ *    여기 두지 않고 `src/lib/english/reading/weekly/weeklyWrong.ts` 에 둔다 — 학생 화면은 그 폴더를 못 부른다(영어 울타리 시험).
+ */
+import { z } from "zod";
+
+import { englishReadingStudentQuestionSchema } from "./englishReadingStudent.contract";
+
+/** 되돌리는 주의 수 — 이번 주를 넣어 센다 */
+export const ENGLISH_READING_WEEKLY_WEEKS = 4;
+
+const { number, label, kind, choices, prompt, options } =
+  englishReadingStudentQuestionSchema.shape;
+
+export const englishReadingWeeklyQuestionSchema = z.strictObject({
+  /** `과제 번호:문항 id` — 여러 과제의 문항이 섞이므로 문항 id 만으로는 겹친다 */
+  id: z.string().regex(/^[0-9a-f-]{36}:s[1-9]\d?q[1-9]\d?$/),
+  taskTitle: z.string().min(1),
+  setTitle: z.string().min(1),
+  number,
+  label,
+  kind,
+  choices,
+  /** 답만 넣는 과제의 문항도 발문 · 보기가 온다 */
+  prompt: prompt.unwrap(),
+  options: options.unwrap(),
+  /** 틀린 뒤에 다시 풀어 맞혔다 */
+  solvedLater: z.boolean(),
+});
+export type EnglishReadingWeeklyQuestion = z.infer<
+  typeof englishReadingWeeklyQuestionSchema
+>;
+
+export const englishReadingWeeklyStepSchema = z.strictObject({
+  /** 푸는 차례(0부터) — 그 주 전체에서 센다. 한 화면에 한 걸음만 보인다 */
+  step: z.number().int().min(0),
+  kind: z.enum(["변형", "독해"]),
+  /** 원 지문 — 독해 걸음에만 */
+  passage: z.string().min(1).nullable(),
+  questions: z.array(englishReadingWeeklyQuestionSchema).min(1),
+});
+
+export const englishReadingWeeklyWeekSchema = z
+  .strictObject({
+    /** 월요일 · 일요일(학원 날짜) */
+    from: z.iso.date(),
+    to: z.iso.date(),
+    /** 그 주의 오답 문항 수 · 그 가운데 다시 풀어 맞힌 수 */
+    count: z.number().int().min(0),
+    solvedLater: z.number().int().min(0),
+    steps: z.array(englishReadingWeeklyStepSchema),
+  })
+  .superRefine((week, ctx) => {
+    const reading = week.steps.findIndex((step) => step.kind === "독해");
+    week.steps.forEach((step, index) => {
+      if ((step.kind === "독해") !== (step.passage !== null))
+        ctx.addIssue({
+          code: "custom",
+          path: ["steps", index, "passage"],
+          message: "원 지문은 독해 걸음에만 싣습니다.",
+        });
+      if (step.kind === "변형" && reading >= 0 && index > reading)
+        ctx.addIssue({
+          code: "custom",
+          path: ["steps", index],
+          message: "변형 걸음이 원 지문보다 뒤에 있습니다.",
+        });
+    });
+  });
+
+export const englishReadingWeeklyViewSchema = z.strictObject({
+  /** 이번 주부터 거꾸로 — 오답이 없는 주도 빈 채로 온다 */
+  weeks: z
+    .array(englishReadingWeeklyWeekSchema)
+    .length(ENGLISH_READING_WEEKLY_WEEKS),
+});
+export type EnglishReadingWeeklyView = z.infer<
+  typeof englishReadingWeeklyViewSchema
+>;
