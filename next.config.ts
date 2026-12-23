@@ -238,6 +238,10 @@ const nextConfig: NextConfig = {
     ],
     "/api/textbook/editions/*/publish/reserve": ["./data/concept-blank/*.json"],
     "/dev/fading/page": ["./data/concept-blank/*.json"],
+    "/learn/arcade/page": [
+      "./data/concept-blank/*.json",
+      "./src/lib/arithmetic-v2/presentation/*.json",
+    ],
     "/dev/math-arcade/page": [
       "./data/concept-blank/*.json",
       "./src/lib/arithmetic-v2/presentation/*.json",

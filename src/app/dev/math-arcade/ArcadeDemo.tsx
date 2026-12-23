@@ -226,7 +226,7 @@ export function ArcadeDemo({
             </label>
           ) : null}
           <span className={s.note}>
-            기록은 이 브라우저에만 남아요 · 학생에게는 아직 열지 않았어요
+            시연 화면이에요 · 기록은 이 브라우저에만 남아요
           </span>
         </div>
       </details>

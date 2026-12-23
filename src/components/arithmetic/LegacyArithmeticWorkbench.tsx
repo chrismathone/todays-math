@@ -631,20 +631,8 @@ export default function LegacyArithmeticWorkbench({
             <h2 className={s.catalogHeading}>
               연산 유형 <small>{filtered.length}개</small>
             </h2>
-            <p className={s.catalogCount}>
-              {filtered.length}개 유형 · 자연수 기초 연산
-            </p>
-            <p className={s.catalogCount}>
-              같은 조건으로 반복 생성할 수 있습니다. 가능한 식을 모두 담으면
-              순서만 바뀔 수 있고, 식이 하나뿐이면 그대로입니다.
-            </p>
-            {!preview && (
-              <p className={s.catalogCount}>
-                {usage.unavailable
-                  ? "사용 기록을 불러오지 못했습니다."
-                  : "내 학습지 사용 · 최근 30일 · 같은 연산 종류 안의 순위"}{" "}
-                원본 학습지 5장 이상·사용 유형 2개 이상일 때 순위를 표시합니다.
-              </p>
+            {!preview && usage.unavailable && (
+              <p className={s.catalogCount}>사용 기록을 불러오지 못했습니다.</p>
             )}
             <div
               className={`${s.catalog} ${s.typeCatalog}`}
