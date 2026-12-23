@@ -412,53 +412,55 @@ export const advanced: readonly HighSpec[] = [
     key: "quotient-of-high-power-sums",
     format: "객관식",
     difficulty: "심화상",
-    title: "차수가 둘씩 건너뛰는 세 거듭제곱의 합 사이의 관계",
+    title: "분자와 분모의 차수 간격이 다른 거듭제곱의 합의 비",
     ability: "reasoning",
-    plan: "두 근의 제곱을 근으로 하는 식을 세우고 거듭제곱을 곱하여 세 합의 관계식을 만든다.",
-    why: "차수가 둘씩 건너뛰는 것을 보고 두 근의 제곱이 만족하는 식을 스스로 세운 뒤 거듭제곱을 곱해야 하고, 나누는 값이 0이 아닌 까닭도 밝혀야 한다.",
+    plan: "분자에는 두 근의 제곱이 만족하는 식을, 분모에는 처음 방정식을 써서 둘을 같은 거듭제곱의 합의 배수로 고친다.",
+    why: "차수가 둘씩 건너뛰는 분자와 하나씩 건너뛰는 분모에 쓸 관계식을 저마다 정하고, 둘을 같은 거듭제곱의 합으로 묶은 뒤 그 값이 0이 아닌 까닭까지 밝혀야 한다.",
     concepts: [2, 4],
     pre: [PRE.byRoot, "h1-01-04-c1", PRE.fromRoots, PRE.disc],
     prompt: `이차방정식 $@=0$의 ${ROOTS}, $\\dfrac{@(@)}{@(@)}$의 값은?`,
     args: [
-      [-6, 2, 8, 4, 2],
-      [4, -3, 6, 2, 1],
-      [7, 5, 8, 3, 3],
-      [-5, 2, 6, 3, 0],
-      [8, -3, 8, 5, 4],
-    ] as [b: number, c: number, e: number, m: number, less: number][],
-    make(b: number, c: number, e: number, m: number, less: number) {
+      [-6, 3, 8, 2],
+      [4, -2, 6, 1],
+      [-5, 5, 8, 3],
+      [8, -4, 6, 0],
+      [-4, -6, 8, 4],
+    ] as [b: number, c: number, e: number, less: number][],
+    make(b: number, c: number, e: number, less: number) {
       const two = b * b - 2 * c;
-      const w = two / m;
+      const w = two / -b;
       const sum = (k: number) => `\\alpha^${k}+\\beta^${k}`;
-      const one = (l: string) =>
+      const wide = (l: string) =>
         `${l}^${e}-${two}${l}^${e - 2}+${c * c}${l}^${e - 4}=0`;
+      const next = (l: string) =>
+        `${l}^${e - 1}${sgn(b)}${l}^${e - 2}${sgn(c)}${l}^${e - 3}=0`;
       return {
         branch: c > 0 ? "상수항이 양수" : "상수항이 음수",
         slots: [
           tri(1, b, c),
           `${sum(e)}${lead(c * c)}`,
           sum(e - 4),
-          m,
-          sum(e - 2),
+          `${sum(e - 1)}${lead(c)}`,
+          sum(e - 3),
         ],
         answer: `$${w}$`,
         steps: [
           `${vieta(1, b, c)} 두 수 $\\alpha^2$, $\\beta^2$의 합은 $${wrap(-b)}^2-2\\times ${wrap(c)}=${two}$이고 곱은 $${wrap(c)}^2=${c * c}$이다.`,
-          `따라서 $\\alpha^2$, $\\beta^2$은 $t$에 대한 이차방정식 $${tri(1, -two, c * c, "t")}=0$의 두 근이다. $t=\\alpha^2$을 넣고 양변에 $\\alpha^${e - 4}$을 곱하면 $${one("\\alpha")}$이고, 같은 방법으로 $${one("\\beta")}$이다.`,
-          `두 식을 변끼리 더하여 정리하면 주어진 분수의 분자는 $${two}(${sum(e - 2)})$과 같다.`,
-          `처음 방정식의 판별식의 값이 $${disc(1, b, c)}$로 양수이므로 두 근은 실수이고, 두 근의 곱이 $0$이 아니므로 $${sum(e - 2)}$은 양수이다. 따라서 이 값으로 분자와 분모를 나누면 구하는 값은 $\\dfrac{${two}}{${m}}=${w}$이다.`,
+          `$\\alpha^2$, $\\beta^2$은 $(t-\\alpha^2)(t-\\beta^2)=0$의 두 근이고, 전개하면 $${tri(1, -two, c * c, "t")}=0$이다. $t=\\alpha^2$을 넣고 양변에 $\\alpha^${e - 4}$을 곱하면 $${wide("\\alpha")}$이고, 같은 방법으로 $${wide("\\beta")}$이다. 두 식을 변끼리 더하면 주어진 분수의 분자는 $${two}(${sum(e - 2)})$과 같다.`,
+          `또 $\\alpha$, $\\beta$는 처음 방정식의 근이므로 $x=\\alpha$를 넣고 양변에 $\\alpha^${e - 3}$을 곱하면 $${next("\\alpha")}$이고, 같은 방법으로 $${next("\\beta")}$이다. 두 식을 변끼리 더하면 분모는 $${-b}(${sum(e - 2)})$과 같다.`,
+          `처음 방정식의 판별식의 값이 $${disc(1, b, c)}$로 양수이므로 두 근은 실수이고, 두 근의 곱이 $0$이 아니므로 $${sum(e - 2)}$은 양수이다. 따라서 이 값으로 분자와 분모를 나누면 구하는 값은 $${b > 0 ? "-" : ""}\\dfrac{${two}}{${Math.abs(b)}}=${w}$이다.`,
         ],
         wrong: split(
           w,
           [
-            [two, "분모의 계수로 나누지 않았다."],
-            [-b, "차수가 하나씩 이어지는 관계식의 계수를 답했다."],
-            [c * c, "두 근의 제곱의 합 대신 제곱의 곱을 썼다."],
-            [w + 1, "분모의 계수로 나눌 때 틀렸다."],
+            [-w, "처음 두 근의 합의 부호를 바꾸지 않았다."],
+            [c, "분자와 분모에서 괄호 앞의 계수만 나누었다."],
+            [two, "분모를 정리하지 않고 분자의 계수만 답했다."],
+            [w + 1, "분자의 계수를 분모의 계수로 나눌 때 틀렸다."],
             [w - 1, "두 근의 제곱의 합을 작게 계산했다."],
             [w - 2, "두 근의 곱의 두 배를 잘못 뺐다."],
-            [w + 4, "두 근의 합의 제곱에서 곱의 두 배를 빼지 않았다."],
             [w - 3, "분자의 두 항을 정리할 때 계수를 잘못 더했다."],
+            [w + 2, "분모의 두 항을 정리할 때 계수를 잘못 더했다."],
           ],
           less,
         ),
@@ -471,14 +473,20 @@ export const advanced: readonly HighSpec[] = [
       const read = (t: string) => {
         const m = /^\\alpha\^(\d)\+\\beta\^\1([+-]\d+)?$/.exec(t);
         if (!m) throw Error("거듭제곱의 합이 아닙니다.");
-        return { sum: powerSum(f, Number(m[1])), times: Number(m[2] ?? 1) };
+        const e = Number(m[1]);
+        return { e, sum: powerSum(f, e), times: Number(m[2] ?? 1) };
       };
-      const [first, second, under] = [p, r, q].map(read);
-      const top = plus(first.sum, scale(second.sum, first.times));
-      need(signOf(val(under.sum)) > 0);
-      return res(rat(val(top).div(val(times(under.sum, E(m))))), [
+      const [a, b, c, d] = [p, r, m, q].map(read);
+      need(b.times === 1 && d.times === 1);
+      const top = val(plus(a.sum, scale(b.sum, a.times)));
+      const under = val(plus(c.sum, scale(d.sum, c.times)));
+      // 분자와 분모가 저마다 가운데 차수의 합의 몇 배인지도 확인한다.
+      const middle = val(powerSum(f, a.e - 2));
+      need(signOf(middle) > 0 && signOf(under) !== 0);
+      return res(rat(top.div(under)), [
         ...both(f),
-        rat(val(top).div(val(under.sum))),
+        rat(top.div(middle)),
+        rat(under.div(middle)),
       ]);
     },
   }),
@@ -685,10 +693,10 @@ export const advanced: readonly HighSpec[] = [
     prompt: `실수 $k$에 대하여 이차방정식 $x^2-(k@)x@k@=0$의 두 허근을 $\\alpha$, $\\beta$라 하자. $\\dfrac{\\alpha^2}{\\beta}$이 실수일 때, 모든 $k$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
       [3, 0, 3, 1],
-      [3, -2, 1, 2],
-      [-2, 0, -2, -1],
+      [2, -1, 1, 3],
+      [-5, 0, -5, -1],
       [4, -2, 2, 1],
-      [3, -4, -1, -2],
+      [1, -3, -2, -2],
     ] as [S: number, R: number, v: number, u: number][],
     make(S: number, R: number, v: number, u: number) {
       // 합 S에 대하여 곱은 vS+t이고 S^2=vS+t의 두 해가 S, R이다.

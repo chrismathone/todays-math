@@ -207,10 +207,10 @@ export const advanced: readonly HighSpec[] = [
     prompt: `방정식 $|x@|=ax@$의 한 근이 $@$일 때, 다른 한 근을 구하시오. (단, $a$는 상수이다.)`,
     args: [
       [2, 5, 14],
-      [1, 5, -3],
-      [1, 5, 4],
+      [5, 3, 3],
+      [-2, 7, 4],
       [-1, 2, -2],
-      [3, 5, -3],
+      [8, 4, 5],
     ] as [p: number, q: number, r: number][],
     make(p: number, q: number, r: number) {
       const v = Math.abs(r - p);
@@ -226,7 +226,7 @@ export const advanced: readonly HighSpec[] = [
         answer: `$${s}$`,
         steps: [
           `$x=${r}$를 넣으면 $|${r}${sgn(-p)}|=${r}a${sgn(q)}$, 즉 $${v}=${r}a${sgn(q)}$이므로 $a=${over(t, d)}$이다.`,
-          `$${r}$는 $${p}$${right ? "보다 크므로" : "보다 작으므로"} 주어진 근은 $x${right ? "\\geq" : "<"} ${p}$에서 나온 근이다. 각 범위에서는 일차방정식이 되어 근이 하나씩이므로 다른 한 근은 $x${right ? "<" : "\\geq"} ${p}$에서 찾는다.`,
+          `$${r}$는 $${p}$${right ? "보다 크므로" : "보다 작으므로"} 주어진 근은 $x${right ? "\\geq" : "<"} ${p}$에서 나온 근이다. 각 범위에서는 일차방정식이 되어 근이 많아야 하나이므로 다른 한 근은 $x${right ? "<" : "\\geq"} ${p}$에서 찾는다.`,
           `$x${right ? "<" : "\\geq"} ${p}$일 때 $${right ? line(-1, p) : line(1, -p)}=${rhs}$이고, 이를 풀면 $x=${s}$이다.`,
           `이 값은 $x${right ? "<" : "\\geq"} ${p}$를 만족하므로 다른 한 근은 $${s}$이다.`,
         ],
@@ -412,7 +412,7 @@ export const advanced: readonly HighSpec[] = [
     why: "거리의 조건을 식으로 옮긴 다음 두 이차방정식의 실근이 있는지 가려야 한다.",
     concepts: [3, 5],
     pre: [ABS.absolute, ABS.distance, ABS.completing],
-    prompt: `수직선 위에서 실수 $x$를 나타내는 점과 두 수 $@$, $@$를 나타내는 점 사이의 거리를 각각 구하여 곱한 값이 $@$이다. 모든 실수 $x$의 값을 구하고, 그 과정을 서술하시오.`,
+    prompt: `수직선 위에서 실수 $x$를 나타내는 점과 두 수 $@$, $@$를 나타내는 점 사이의 거리를 각각 구하여 곱한 값이 $@$일 때, 실수 $x$의 값을 모두 구하고, 그 과정을 서술하시오.`,
     args: [
       [2, 8, 7],
       [1, 5, 5],
@@ -446,7 +446,7 @@ export const advanced: readonly HighSpec[] = [
           [
             `뒤의 식을 완전제곱식으로 고치면 $${squareOf(h)}=${v}$이다.`,
             `우변이 음수인 식도 세웠으나 완전제곱식으로 고칠 때 우변의 값을 잘못 계산했다.`,
-            `두 수 사이에서 두 거리의 곱이 가장 클 때의 값과 견주어도 된다.`,
+            `두 수의 가운데에서 $x$까지의 거리를 $t$로 두고 식을 세워도 된다.`,
             `두 수의 바깥에 있는 점만 생각했다.`,
           ],
           v < 0
@@ -506,7 +506,7 @@ export const advanced: readonly HighSpec[] = [
           v < 0
             ? `실수의 제곱은 음수가 될 수 없으므로 $t$의 값이 없다`
             : !ts.every(Number.isInteger)
-              ? `$t=${around(h, v)[0]}$ 또는 $t=${around(h, v)[1]}$이고 ${good.length === 2 ? "두 값은 모두 양수이다" : "이 가운데 양수는 하나이다"}`
+              ? `$t=${around(h, v)[0]}$ 또는 $t=${around(h, v)[1]}$이다. ${good.length === 2 ? `$${around(0, v)[1]}<${h}$이므로 두 값은 모두 양수이다` : `$${around(0, v)[1]}>${h}$이므로 이 가운데 양수는 $t=${around(h, v)[1]}$ 하나이다`}`
               : ts.length === 1
                 ? `$t=${ts[0]}$이다`
                 : `$t=${ts[0]}$ 또는 $t=${ts[1]}$이다`;
@@ -570,8 +570,8 @@ export const advanced: readonly HighSpec[] = [
       [1, 3, 1, -3, 1],
       [2, 5, -2, 5, 2],
       [1, 4, 4, -2, 4],
-      [2, 3, -3, 7, 0],
-      [-1, 4, -4, 1, 3],
+      [3, 5, -3, 7, 0],
+      [-2, 6, -6, 3, 1],
     ] as [u: number, v: number, r: number, s: number, under: number][],
     make(u: number, v: number, r: number, s: number, under: number) {
       const ts = [u, v].filter((t) => t > 0);
@@ -602,6 +602,7 @@ export const advanced: readonly HighSpec[] = [
             [-w, "근의 부호를 반대로 썼다."],
             [r * s, "두 수의 합이 아니라 곱을 구했다."],
             [v, "$|x|$의 값을 $x$의 값으로 보았다."],
+            [w + 1, "인수분해할 두 수를 잘못 찾았다."],
           ],
           under,
         ),
@@ -679,9 +680,9 @@ export const advanced: readonly HighSpec[] = [
     prompt: `방정식 $|@|=k$가 서로 다른 세 실근을 가질 때, 세 실근의 곱을 구하시오. (단, $k$는 상수이다.)`,
     args: [
       [3, 1],
-      [1, -7],
+      [5, 7],
       [-2, -14],
-      [2, -1],
+      [4, 5],
       [-1, -2],
     ] as [h: number, c: number][],
     make(h: number, c: number) {
@@ -742,7 +743,7 @@ export const advanced: readonly HighSpec[] = [
       return {
         branch: p * q > 0 ? "두 경계의 부호가 같음" : "두 경계의 부호가 다름",
         slots: [s, t, s, t, N],
-        answer: `$m=${d}$, $x=${lo}$, $x=${hi}$`,
+        answer: `$m=${d}$, 해는 ${x([lo, hi])}`,
         steps: [
           `$x<${p}$일 때 좌변은 $${L}$이고 $x\\geq ${q}$일 때 좌변은 $${H}$이다. 두 범위에서는 일차방정식이 되므로 해가 각각 많아야 하나이다.`,
           [
@@ -754,7 +755,7 @@ export const advanced: readonly HighSpec[] = [
           [
             `따라서 해가 무수히 많은 것은 $k=${d}$일 때이고 $m=${d}$이다.`,
             `해가 무수히 많을 조건은 말했으나 상수의 값을 잘못 구했다.`,
-            `두 경계의 값을 넣은 좌변의 값이 서로 같음을 이용해도 된다.`,
+            `좌변이 일정함을 보인 범위에서 $x=${p}$를 넣어 그 값을 구해도 된다.`,
             `한 범위에서만 해를 구하고 상수를 정했다.`,
           ],
           `방정식의 우변은 $${N}\\times ${d}=${N * d}$이다. 이 값은 $${d}$가 아니므로 $${p}\\leq x<${q}$에는 해가 없다.`,
@@ -762,7 +763,7 @@ export const advanced: readonly HighSpec[] = [
             `$x<${p}$일 때 $${L}=${N * d}$에서 $x=${lo}$이고, 이 값은 $x<${p}$를 만족한다.`,
             `경계보다 작은 범위에서 해를 구했으나 그 범위에 드는지 확인하지 않았다.`,
             `작은 경계에서 왼쪽으로 떨어진 거리로 구해도 된다.`,
-            `두 식의 부호를 바꾸지 않았다.`,
+            `절댓값 안의 두 식이 모두 음수인데 부호를 바꾸지 않았다.`,
           ],
           [
             `$x\\geq ${q}$일 때 $${H}=${N * d}$에서 $x=${hi}$이고, 이 값은 $x\\geq ${q}$를 만족한다.`,
@@ -770,6 +771,7 @@ export const advanced: readonly HighSpec[] = [
             `두 해가 두 경계의 가운데에서 같은 거리에 있음을 이용해도 된다.`,
             `상수항을 이항할 때 부호를 바꾸지 않았다.`,
           ],
+          `따라서 $m=${d}$이고, 모든 해는 ${x([lo, hi])}이다.`,
         ],
       };
     },
@@ -784,7 +786,7 @@ export const advanced: readonly HighSpec[] = [
       need(r.kept.length === 2);
       const [lo, hi] = r.kept;
       return res(
-        `$m=${m}$, ${r.kept.map((z) => orX([z])).join(", ")}`,
+        `$m=${m}$, 해는 ${orX(r.kept)}`,
         n(m),
         eq("m", m),
         eq("x", lo),
@@ -796,68 +798,75 @@ export const advanced: readonly HighSpec[] = [
     key: "hidden-square-substitution",
     format: "서술형",
     difficulty: "심화중",
-    title: "완전제곱식을 만들어 절댓값으로 치환하는 방정식",
+    title: "숨은 제곱을 치환하여 정하는 세 실근과 상수",
     ability: "reasoning",
-    plan: "이차식에서 절댓값 안의 식의 제곱을 만들어 절댓값에 대한 이차방정식으로 바꾼다.",
-    why: "치환할 제곱이 식에 드러나 있지 않아 상수항을 나누어 스스로 만들어야 한다.",
+    plan: "절댓값 안의 식의 제곱을 만들어 치환하고 치환한 문자의 두 값이 0과 양수이어야 함을 밝힌다.",
+    why: "치환할 제곱을 스스로 만들고, 실근이 세 개라는 조건을 치환한 문자의 두 값의 조건으로 옮겨 상수를 정해야 한다.",
     concepts: [3, 4],
     pre: [ABS.absolute, ABS.squareSum, ABS.factor],
-    prompt: `방정식 $@|x@|@=0$의 모든 실근을 구하고, 그 과정을 서술하시오.`,
+    prompt: `방정식 $@|x@|+k=0$이 서로 다른 세 실근을 갖도록 하는 상수 $k$의 값과 그때의 세 실근을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [3, 3, -1],
-      [-2, 5, 1],
-      [1, 4, -2],
-      [-4, 3, 2],
-      [2, 6, -1],
-    ] as [p: number, u: number, v: number][],
-    make(p: number, u: number, v: number) {
-      const [B, k] = [-u - v, u * v];
+      [3, 2],
+      [-2, 5],
+      [1, 7],
+      [-4, 3],
+      [5, 6],
+    ] as [p: number, u: number][],
+    make(p: number, u: number) {
       const inner = `x${sgn(-p)}`;
       const front = tri(1, -2 * p, 0);
-      const good = [v, u].filter((t) => t > 0);
-      const all = asc(good.flatMap((t) => [p - t, p + t]));
+      const k = p * p;
+      const all = [p - u, p, p + u];
       return {
-        branch: v > 0 ? "치환한 두 값이 모두 양수" : "치환한 값 하나를 버림",
-        slots: [`${front}${lead(B)}`, sgn(-p), sgn(p * p + k)],
-        answer: cells(all),
+        branch:
+          p > 0 ? "절댓값 안의 상수항이 음수" : "절댓값 안의 상수항이 양수",
+        slots: [`${front}${lead(-u)}`, sgn(-p)],
+        answer: `$k=${k}$, 세 실근은 ${cells(all)}`,
         steps: [
-          `절댓값 안의 식을 제곱하면 $(${inner})^2=${tri(1, -2 * p, p * p)}$이므로 $${front}=(${inner})^2-${p * p}$이다.`,
+          `절댓값 안의 식을 제곱하면 $(${inner})^2=${tri(1, -2 * p, k)}$이므로 $${front}=(${inner})^2-${k}$이다.`,
           [
-            `$|${inner}|=t$라 하면 $t$는 $0$ 이상이고, 주어진 방정식은 $t^2-${p * p}${lead(B)}t${sgn(p * p + k)}=0$, 즉 $${tri(1, B, k, "t")}=0$이다.`,
+            `$|${inner}|=t$라 하면 $t$는 $0$ 이상이고, 주어진 방정식은 $t^2${lead(-u)}t+k-${k}=0$이다.`,
             `절댓값 안의 식의 제곱은 만들었으나 $t$에 대한 식으로 바르게 정리하지 못했다.`,
-            `$x\\geq ${p}$일 때와 $x<${p}$일 때로 나누어 두 이차방정식을 풀어도 된다.`,
+            `$x\\geq ${p}$일 때와 $x<${p}$일 때로 나누어 두 이차방정식을 세워도 된다.`,
             `제곱을 만들면서 더한 수를 다시 빼지 않았다.`,
           ],
+          `$t$의 값 하나에 대하여 $x$의 값은 $t$가 양수이면 두 개, $t=0$이면 한 개이고, $t$가 음수이면 없다. $t$의 값은 많아야 두 개이므로 실근이 세 개이려면 $t$의 값 하나는 $0$이고 다른 하나는 양수이어야 한다.`,
           [
-            `좌변을 인수분해하면 $(t${sgn(-v)})(t${sgn(-u)})=0$이므로 $t=${v}$ 또는 $t=${u}$이다.`,
+            `$t=0$을 넣으면 $k-${k}=0$이므로 $k=${k}$이다.`,
+            `$t$의 값 하나가 $0$이어야 함은 밝혔으나 $k$의 값을 잘못 구했다.`,
+            `실근이 세 개이려면 $x=${p}$가 근이어야 함을 밝히고 주어진 방정식에 $x=${p}$를 넣어도 된다.`,
+            `$t=0$일 때에도 $x$의 값이 두 개라고 보았다.`,
+          ],
+          [
+            `이때 $t^2${lead(-u)}t=0$, 즉 $t(t-${u})=0$이므로 $t=0$ 또는 $t=${u}$이고, $${u}$는 양수이므로 조건에 맞는다.`,
             `$t$에 대한 이차방정식의 두 근 가운데 하나만 바르게 구했다.`,
             `근의 공식으로 $t$의 값을 구해도 된다.`,
-            `인수분해할 두 수의 부호를 반대로 썼다.`,
+            `양변을 $t$로 나누어 $t=0$을 빠뜨렸다.`,
           ],
-          v > 0
-            ? `두 값은 모두 $0$ 이상이므로 버릴 것이 없다.`
-            : `$t$는 $0$ 이상이므로 $t=${v}$는 버린다.`,
           [
-            good
-              .map((t) => `$|${inner}|=${t}$에서 ${x([p - t, p + t])}이다.`)
-              .join(" "),
-            `치환한 값에서 $x$의 값을 하나라도 바르게 구했다.`,
+            `$|${inner}|=0$에서 $x=${p}$이고, $|${inner}|=${u}$에서 ${x([p - u, p + u])}이다.`,
+            `$t$의 두 값 가운데 하나에서만 $x$의 값을 바르게 구했다.`,
             `$(${inner})^2=t^2$에서 제곱근을 구해도 된다.`,
-            `$${inner}$이 음수인 경우를 빠뜨렸다.`,
+            `$${inner}$의 값이 음수인 경우를 빠뜨렸다.`,
           ],
-          `따라서 모든 실근은 ${cells(all)}이다.`,
+          `따라서 $k=${k}$이고, 세 실근은 ${cells(all)}이다.`,
         ],
       };
     },
-    check([f, s, c]) {
-      const r = rootsOf(`${f}|x${s}|${c}=0`);
+    check([f, s]) {
+      const { k, r } = only(
+        counts(`${f}|x${s}|+k=0`, -40, 60).filter((v) => v.size === 3),
+      );
       // x=p+t로 놓고 t가 0 이상일 때의 식을 다시 세운다.
       const p = minus(E("0"), E(`0${s}`));
-      const g = at(E(`${f}(x${s})${c}`), plus(E("t"), p));
+      const g = at(E(`${f}(x${s})+k`), plus(E("t"), p));
+      const ts = quadRoots(put(g, "k", k), "t");
+      need(ts.length === 2);
       return res(
-        writeAll(r.kept),
+        `$k=${k}$, 세 실근은 ${writeAll(r.kept)}`,
         g,
-        quadRoots(g, "t").map((z) => eq("t", z)),
+        eq("k", k),
+        ts.map((z) => eq("t", z)),
         r.kept.map((z) => eq("x", z)),
       );
     },
@@ -897,7 +906,7 @@ export const advanced: readonly HighSpec[] = [
           `$${front}=(${inner})^2-${low}$이므로 $|${inner}|=t$라 하면 $t^2-${2 * h}t+k-${low}=0$, 즉 $(t-${h})^2=${high}-k$이다.`,
           `$t$가 양수이면 $x$의 값은 두 개, $t=0$이면 한 개, $t$가 음수이면 없다. 따라서 네 실근을 가지려면 $t$의 값이 서로 다른 두 양수이어야 한다.`,
           `$t$의 값이 두 개이려면 $${high}-k>0$이고, 이때 두 값은 $${h}-\\sqrt{${high}-k}$, $${h}+\\sqrt{${high}-k}$이다. 작은 값이 양수이려면 $\\sqrt{${high}-k}<${h}$, 즉 $${high}-k<${h * h}$이어야 한다.`,
-          `두 부등식에서 $${low}<k<${high}$이므로 정수 $k$의 값의 합은 $${ks.length > 4 ? `${ks[0]}+${ks[1]}+\\cdots+${ks.at(-1)}` : ks.join("+")}=${w}$이다.`,
+          `두 조건은 각각 $k<${high}$, $k>${low}$이고, 두 조건을 모두 만족하는 $k$의 값의 범위는 $${low}<k<${high}$이다. 따라서 정수 $k$의 값의 합은 $${ks.length > 4 ? `${ks[0]}+${ks[1]}+\\cdots+${ks.at(-1)}` : ks.join("+")}=${w}$이다.`,
         ],
         wrong: split(
           w,
@@ -1025,9 +1034,9 @@ export const advanced: readonly HighSpec[] = [
     pre: [ABS.absolute, ABS.completing, ABS.fromRoots, ABS.double],
     prompt: `방정식 $|x^2+ax+b|=c$의 서로 다른 실근이 $@$, $@$, $@$의 세 개뿐일 때, 세 상수 $a$, $b$, $c$에 대하여 $a-b+c$의 값을 구하시오.`,
     args: [
-      [3, 4],
+      [5, 4],
       [-1, 2],
-      [2, 6],
+      [4, 6],
       [-2, 4],
       [1, 8],
     ] as [h: number, d: number][],
@@ -1086,11 +1095,11 @@ export const advanced: readonly HighSpec[] = [
     pre: [ABS.parts, ABS.multiply, ABS.absolute, ABS.factor],
     prompt: `실수 $x$에 대하여 복소수 $z=(x^2@|x|@)+(|x@|@)i$라 할 때, $z^2$이 음의 실수가 되도록 하는 모든 $x$의 값의 곱을 구하시오.`,
     args: [
-      [2, 3, 1, 2],
-      [1, 4, 2, 3],
+      [3, 4, 1, 2],
+      [1, 5, 2, 3],
       [2, 7, 3, 4],
       [2, 6, -1, 5],
-      [1, 3, -1, 2],
+      [2, 4, -1, 3],
     ] as [u: number, v: number, p: number, q: number][],
     make(u: number, v: number, p: number, q: number) {
       const ts = [u, v].filter((t) => t > 0);
@@ -1181,17 +1190,17 @@ export const advanced: readonly HighSpec[] = [
           [
             `이 값이 $${p}$보다 작으려면 $${Mp}-k<${(M + N) * p}$, 즉 $k>${-Np}$이어야 한다.`,
             `두 번째 해가 놓여야 하는 범위는 부등식으로 옮겼으나 $k$의 범위를 잘못 구했다.`,
-            `두 해의 크기를 직접 견주어도 된다.`,
+            `$${p}$에서 이 값을 뺀 수가 양수일 조건으로 구해도 된다.`,
             `양변에 음수를 곱할 때 부등호의 방향을 바꾸지 않았다.`,
           ],
-          `두 범위에서 해가 하나씩 나와야 하므로 $k>${-Np}$이다. 이때 $x\\geq ${p}$에서 나온 해는 양수이다.`,
+          `두 범위에서 해가 하나씩 나와야 하므로 $k\\geq ${-Np}$, $k>${-Np}$의 두 조건을 모두 만족하는 $k$를 구하면 $k>${-Np}$이다. 이때 $x\\geq ${p}$에서 나온 해는 양수이다.`,
           [
             `$x<${p}$에서 나온 해도 양수이려면 $${Mp}-k>0$, 즉 $k<${Mp}$이어야 한다.`,
             `작은 해도 양수이어야 함은 말했으나 $k$의 범위를 잘못 구했다.`,
             `$x=0$을 넣었을 때 좌변이 우변보다 커야 함을 이용해도 된다.`,
             `두 해가 있다는 조건만 구하고 부호를 확인하지 않았다.`,
           ],
-          `따라서 구하는 범위는 $${-Np}<k<${Mp}$이다.`,
+          `따라서 $k>${-Np}$, $k<${Mp}$의 두 조건을 모두 만족하는 $k$의 값의 범위는 $${-Np}<k<${Mp}$이다.`,
         ],
       };
     },
@@ -1261,7 +1270,7 @@ export const advanced: readonly HighSpec[] = [
             `$x${sgn(-p)}$이 음수인 경우를 빠뜨렸다.`,
           ],
           [
-            `$${p}+${kk}$는 양수이므로 세 실근을 가지려면 $${p}-${kk}>0$이어야 한다. 이를 만족하는 자연수 $k$는 $1$부터 $${count}$까지 $${count}$개이다.`,
+            `$k>0$이므로 $${p}+${kk}$와 $${p}-${kk}$는 서로 다르고, $${p}+${kk}$는 양수이다. 따라서 $0$과 다른 두 실근이 더 있으려면 $${p}-${kk}>0$이어야 하고, 이때 세 실근은 서로 다르다. 이를 만족하는 자연수 $k$는 $1$부터 $${count}$까지 $${count}$개이다.`,
             `남은 값이 양수이어야 함은 부등식으로 나타냈으나 자연수의 개수를 잘못 세었다.`,
             `$k$에 자연수를 차례로 넣어 확인해도 된다.`,
             `$${p}-${kk}$가 $0$ 이하일 때에도 근으로 세었다.`,

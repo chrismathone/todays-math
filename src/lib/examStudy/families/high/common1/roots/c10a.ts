@@ -380,7 +380,7 @@ export const basics: readonly HighSpec[] = [
             `새 두 근의 합은 $(\\alpha${sgn(h)})+(\\beta${sgn(h)})=(\\alpha+\\beta)${sgn(2 * h)}=${U}$이다.`,
             `새 두 근의 합을 처음 합의 식으로 나타냈으나 값을 잘못 계산했다.`,
             `두 근을 직접 구하여 더해도 된다.`,
-            `더한 수를 한 번만 더했다.`,
+            h > 0 ? `더한 수를 한 번만 더했다.` : `뺀 수를 한 번만 뺐다.`,
           ],
           `새 두 근의 곱은 $(\\alpha${sgn(h)})(\\beta${sgn(h)})=\\alpha\\beta${lead(h)}(\\alpha+\\beta)+${h * h}$이다.`,
           [

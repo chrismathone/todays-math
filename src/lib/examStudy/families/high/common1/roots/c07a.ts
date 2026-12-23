@@ -45,6 +45,37 @@ import { lead, tri } from "./kit";
 /** 검산에서 인쇄된 식에 근을 넣은 값 */
 const mapX = (f: Sum, z: Sum) => put(f, "x", z);
 
+/** `x^2+bx+c=0`(b는 짝수)을 풀고 범위에 맞는 근만 고르는 문장. 무리수의 부호는 제곱근의 크기로 정한다. */
+function halfRoots(
+  b: number,
+  c: number,
+  range: string,
+  ok: (v: number) => boolean,
+) {
+  const h = -b / 2;
+  const v = h * h - c;
+  const s = Math.sqrt(v);
+  const [text, value] = [around(h, v), [h - s, h + s]];
+  const good = text.filter((_, i) => ok(value[i]));
+  if (Number.isInteger(s))
+    return {
+      good,
+      solved: `좌변을 인수분해하면 $${factored(h - s, h + s)}=0$이므로 ${x(text)}이다.`,
+      slip: `인수분해할 두 수의 부호를 반대로 썼다.`,
+      said: keep(value, range, ok),
+    };
+  const size = `$\\sqrt{${v}}${s < Math.abs(h) ? "<" : ">"}${Math.abs(h)}$${good.length ? "이므로" : "에서"}`;
+  return {
+    good,
+    solved: `완전제곱식으로 고치면 $${squareOf(h)}=${v}$이므로 ${x(text)}이다.`,
+    slip: `완전제곱식으로 고칠 때 우변에 같은 수를 더하지 않았다.`,
+    said:
+      good.length === 1
+        ? `${size} 이 가운데 $${range}$을 만족하는 것은 $x=${good[0]}$뿐이다.`
+        : `${size} 두 값은 모두 $${range}$을 만족${good.length ? "한다" : "하지 않으므로 버린다"}.`,
+  };
+}
+
 /* ── |x-a|=k에 대한 명제 ── a와 k는 실수 */
 const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
@@ -324,7 +355,7 @@ export const basics: readonly HighSpec[] = [
     prompt: `$x^2=|@|$을 만족하는 모든 실수 $x$의 값을 구하시오.`,
     args: [
       [5, -6],
-      [5, 6],
+      [17, 60],
       [10, -24],
       [13, 30],
       [15, -54],
@@ -443,7 +474,7 @@ export const basics: readonly HighSpec[] = [
           `절댓값이 $${k}$인 수는 $${k}$와 $${-k}$이므로 $x^2${sgn(-m)}=${k}$ 또는 $x^2${sgn(-m)}=${-k}$이다.`,
           [
             `앞의 식에서 $x^2=${u}$이다.`,
-            `$${sgn(-m).slice(1)}$을 이항했으나 제곱의 값을 잘못 계산했다.`,
+            `좌변의 상수항을 이항했으나 제곱의 값을 잘못 계산했다.`,
             `$${tri(1, 0, -u)}=0$의 좌변을 인수분해해도 된다.`,
             `이항할 때 부호를 바꾸지 않았다.`,
           ],
@@ -485,7 +516,7 @@ export const basics: readonly HighSpec[] = [
     prompt: `방정식 $@=|x@|$의 모든 실근의 곱은?`,
     args: [
       [-8, 9, -1, 1, 8, 2, 5, 3],
-      [-6, 7, 3, 2, 5, 1, 4, 1],
+      [-2, -2, 4, 1, 2, -2, 3, 1],
       [2, -5, -1, -3, 2, -4, 1, 2],
       [-4, -2, 2, 0, 5, -1, 4, 0],
       [6, -3, -3, -6, 1, -7, 0, 4],
@@ -534,6 +565,7 @@ export const basics: readonly HighSpec[] = [
             [l1 * l2, "경계 미만인 범위의 식만 풀고 근을 견주지 않았다."],
             [all[0] + all[1], "실근의 곱이 아니라 합을 구했다."],
             [-w, "실근의 곱의 부호를 잘못 정했다."],
+            [w + 1, "이항하여 정리할 때 상수항을 잘못 계산했다."],
           ],
           under,
         ),
@@ -693,29 +725,23 @@ export const basics: readonly HighSpec[] = [
     title: "미지수와 그 절댓값의 곱이 있는 방정식",
     ability: "reasoning",
     plan: "미지수의 부호로 범위를 나누어 이차항의 부호가 다른 두 이차방정식을 푼다.",
-    why: "범위에 따라 이차항의 부호가 바뀌고 범위에 맞지 않는 근을 가려내야 한다.",
+    why: "범위에 따라 이차항의 부호가 바뀌고 무리수인 근의 부호까지 정하여 범위와 견주어야 한다.",
     concepts: [2, 3],
-    pre: [ABS.absolute, ABS.sign, ABS.factor],
+    pre: [ABS.absolute, ABS.sign, ABS.factor, ABS.completing],
     prompt: `방정식 $x|x|@x@=0$의 모든 실근을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [-5, 6, 2, 3, -6, 1],
-      [-5, -6, -1, 6, -3, -2],
-      [5, 6, -3, -2, -1, 6],
-      [-10, 24, 4, 6, -12, 2],
-      [13, -30, -15, 2, 3, 10],
-    ] as [
-      b: number,
-      e: number,
-      h1: number,
-      h2: number,
-      l1: number,
-      l2: number,
-    ][],
-    make(b: number, e: number, h1: number, h2: number, l1: number, l2: number) {
-      const all = asc([
-        ...[h1, h2].filter((v) => v >= 0),
-        ...[l1, l2].filter((v) => v < 0),
-      ]);
+      [-6, 8],
+      [-8, -9],
+      [6, 7],
+      [-10, 16],
+      [10, -11],
+    ] as [b: number, e: number][],
+    make(b: number, e: number) {
+      const [hi, lo] = [
+        halfRoots(b, e, "x\\geq 0", (v) => v >= 0),
+        halfRoots(-b, -e, "x<0", (v) => v < 0),
+      ];
+      const all = [...lo.good, ...hi.good];
       return {
         branch: `실근이 ${["", "한", "두", "세"][all.length]} 개`,
         slots: [sgn(b), sgn(e)],
@@ -723,20 +749,20 @@ export const basics: readonly HighSpec[] = [
         steps: [
           `$x\\geq 0$일 때 $|x|=x$이므로 주어진 방정식은 $${tri(1, b, e)}=0$이다.`,
           [
-            `좌변을 인수분해하면 $${factored(h1, h2)}=0$이므로 ${x([h1, h2])}이다.`,
+            hi.solved,
             `$x\\geq 0$일 때의 이차방정식은 세웠으나 근을 바르게 구하지 못했다.`,
             `근의 공식으로 두 근을 구해도 된다.`,
-            `인수분해할 두 수의 부호를 반대로 썼다.`,
+            hi.slip,
           ],
-          keep([h1, h2], "x\\geq 0", (v) => v >= 0),
+          hi.said,
           `$x<0$일 때 $|x|=-x$이므로 $${tri(-1, b, e)}=0$이고, 양변에 $-1$을 곱하면 $${tri(1, -b, -e)}=0$이다.`,
           [
-            `좌변을 인수분해하면 $${factored(l1, l2)}=0$이므로 ${x([l1, l2])}이다.`,
+            lo.solved,
             `$x<0$일 때 이차항의 부호가 바뀐 식은 세웠으나 근을 바르게 구하지 못했다.`,
             `$x=-t$라 하고 양수 $t$에 대한 방정식으로 바꾸어도 된다.`,
             `$x<0$일 때에도 $x|x|$를 $x^2$으로 바꾸었다.`,
           ],
-          `${keep([l1, l2], "x<0", (v) => v < 0)} 따라서 ${all.length > 1 ? "모든 실근은" : "실근은"} ${list(all)}${all.length > 1 ? "이다." : " 하나이다."}`,
+          `${lo.said} 따라서 ${all.length > 1 ? "모든 실근은" : "실근은"} ${list(all)}${all.length > 1 ? "이다." : " 하나이다."}`,
         ],
       };
     },
@@ -793,14 +819,14 @@ export const basics: readonly HighSpec[] = [
           [
             `앞의 식에서 ${shift} $${squareOf(h)}=${u}$이다.`,
             `좌변은 완전제곱식으로 고쳤으나 우변의 값을 잘못 계산했다.`,
-            `우변을 $0$으로 만들어 인수분해하거나 근의 공식을 써도 된다.`,
+            `우변을 $0$으로 만든 뒤 근의 공식으로 두 근을 구해도 된다.`,
             `좌변에만 $${h * h}$를 더했다.`,
           ],
           `따라서 ${x(around(h, u))}이다.`,
           [
             `뒤의 식에서 같은 방법으로 $${squareOf(h)}=${v}$이다.`,
             `우변이 $${-k}$인 식도 세웠으나 완전제곱식으로 고칠 때 우변의 값을 잘못 계산했다.`,
-            `근의 공식에서 근호 안의 수의 부호를 살펴도 된다.`,
+            `근의 공식으로 두 근을 직접 구하여 실수인지 확인해도 된다.`,
             `우변이 $${-k}$인 경우를 빠뜨렸다.`,
           ],
           v < 0
