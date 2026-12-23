@@ -26,6 +26,7 @@ const X = P.v("x");
 /** 계수가 모두 정수인 식 */
 const whole = (f: P) => span(0, f.deg()).every((e) => f.at("x", e).frac.d === 1);
 const ORDINAL = ["첫째", "둘째", "셋째", "넷째"];
+const gcdOf = (a: number, b: number): number => (b ? gcdOf(b, a % b) : a);
 const termName = (e: number) => (e === 0 ? "상수항" : e === 1 ? "$x$의 항" : `$x^${e}$의 항`);
 /**
  * 긴 나눗셈을 하되 `step`째 뺄셈(0부터)에서 x^e의 항만 빼지 않고 더한다 — 실제로 가장 흔한 부호 실수이다. 그 뒤는
@@ -245,7 +246,12 @@ export const x05: HighExpansion = reviewedOnly({
       each: () =>
         pick(grid(MONIC, LIN, [...REM, ...nonzero(9).map(String)]), "divisor-from-quotient"),
       test: (b, q, r) => !small(p(b).times(p(q)).plus(p(r)), 20) && "계수가 큼",
-      same: (b, q, r) => [division(p(b), p(q), p(r))],
+      // e440649a5 재검토: 답 B가 같고 몫만 상수배인 짝(나머지만 다름)을 `dq:` 열쇠로 막는다.
+      same: (b, q, r) => {
+        const Q = p(q);
+        const g = span(0, Q.deg()).map((e) => Math.abs(Q.at("x", e).n)).reduce(gcdOf, 0) || 1;
+        return [division(p(b), Q, p(r)), `dq:${p(b).tex}|${Q.over(g).tex}`];
+      },
       // 공개한 판의 «나머지를 빼지 않고 몫에 더했다 · 나눗셈이 끝난 뒤에 뺐다»는 나머지가 일차식이면 그 값에 이르지
       // 않고, «상수항 · 일차항의 부호를 잘못 정했다»는 계산한 값이 아니다. 실제로 그렇게 풀어 본 값으로 바꾼다.
       patch: (item: HighCase, b: string, q: string, r: string) => {
@@ -324,15 +330,24 @@ export const x05: HighExpansion = reviewedOnly({
       same: (b, r, l) => [remainders(p(b), p(r), p(l))],
       // 0c11f377d 검토: 기준 2의 대안 «이차항을 -4로 바꾸어»는 x²을 바꾸는 것이다. 기준 1의 만점에 «앞의 항은
       // 나누어떨어지므로 남은 곱만 나누면 된다»는 판단을 넣는다.
+      // e440649a5 재검토 4 · 5: 기준 2의 부분 점수가 만점과 같고, 기준 1의 대안이 새 만점의 근거 없이도 만점을 준다.
       patch: (item: HighCase, b: string) =>
         retext(
           retext(
-            retext(item, "이차항을 $", "$x^2$을 $"),
-            "남은 곱을 전개하면 $(",
-            `앞의 항은 $${b}$로 나누어떨어지므로 남은 곱만 나누면 된다. 남은 곱을 전개하면 $(`,
+            retext(
+              retext(
+                retext(item, "이차항을 $", "$x^2$을 $"),
+                "남은 곱을 전개하면 $(",
+                `앞의 항은 $${b}$로 나누어떨어지므로 남은 곱만 나누면 된다. 남은 곱을 전개하면 $(`,
+              ),
+              `$이고, 앞의 항은 $${b}$로 나누어떨어진다.`,
+              "$이다.",
+            ),
+            "남은 이차식을 나누는 식으로 다시 나누었다.",
+            "남은 이차식을 다시 나눌 때 몫은 바르게 정했으나 나머지의 한 항이 틀렸다.",
           ),
-          `$이고, 앞의 항은 $${b}$로 나누어떨어진다.`,
-          "$이다.",
+          "$f(x)$의 자리에 나머지를 바로 넣어 생각해도 된다.",
+          "$f(x)$의 자리에 나머지를 바로 넣어 생각해도 된다. 이때 나누어떨어지는 부분은 나머지에 영향을 주지 않음을 밝힌다.",
         ),
       count: 5,
     }),
@@ -368,12 +383,19 @@ export const x05: HighExpansion = reviewedOnly({
       },
       // 0c11f377d 검토: 기준 2의 부분 점수가 만점과 같고, 대안 «몫의 계수를 미지수로 놓고 전개해 견준다»는 뒤 차시
       // (미정계수법)이다. 기준 1이 허용한 «나누는 식의 차» 길을 기준 2에서도 허용한다.
-      patch: (item: HighCase, c: string, b: string) =>
-        retext(
+      // e440649a5 재검토 6: 관계식을 고친 뒤 남은 식이 이미 바른 식보다 차수가 낮으면 다시 나눌 것이 없다.
+      patch: (item: HighCase, c: string, b: string, q: string, r: string) => {
+        const [C, B, Q, R] = [p(c), p(b), p(q), p(r)];
+        const rest = B.minus(C).times(Q).plus(R);
+        const d = C.minus(B).tex;
+        return retext(
           retext(item, "바른 식으로 나누는 첫째 뺄셈을 하였다.", "몫의 첫 항만 바르게 정했다."),
           "몫의 계수를 미지수로 놓고 전개한 식과 견주어도 된다.",
-          `나누는 식의 차 $${p(c).minus(p(b)).tex}$을 써서 관계식을 고친 뒤, 남은 식을 $${c}$로 다시 나누어 몫에 더해도 된다.`,
-        ),
+          rest.deg() < C.deg()
+            ? `나누는 식의 차 $${d}$을 써서 관계식을 고친 뒤, 남은 식 $${rest.tex}$이 $${c}$보다 차수가 낮으므로 그대로 나머지로 삼아도 된다.`
+            : `나누는 식의 차 $${d}$을 써서 관계식을 고친 뒤, 남은 식을 $${c}$로 다시 나누어 몫에 더해도 된다.`,
+        );
+      },
       // 검토 뒤: 두 나머지가 같은 하나가 빠지고, 갈래의 상한(절반)으로 일곱이다.
       count: 7,
     }),
@@ -407,9 +429,10 @@ export const x05: HighExpansion = reviewedOnly({
         (b - t * t === 0 && "x의 항이 없음") ||
         (!(q + t * b > 0 && q - t * b <= 0) && "부호 조건") ||
         (Math.abs(q + t * b) > 40 && "값이 큼"),
-      // 나누는 식 x²+tx+b, 몫 x-t, 나머지 q+tb
-      same: (b, t, q) => [division(p(quad(1, t, b)), X.minus(t), P.num(q + t * b))],
-      count: 5,
+      // 나누는 식 x²+tx+b, 몫 x-t, 나머지 q+tb. e440649a5 재검토: 나누는 식(b, t)이 같고 나누어지는 식의 상수항 q만
+      // 다르면 후보 ±t와 답이 같다 — `cr:` 열쇠로 막는다.
+      same: (b, t, q) => [division(p(quad(1, t, b)), X.minus(t), P.num(q + t * b)), `cr:${b}|${t}`],
+      count: 3,
     }),
     "two-divisions-in-a-row": more<[string, number, string, number]>({
       domain: "두 일차식 x+c(c는 ±1~6, 서로 다름), 두 나머지는 ±1~7",
@@ -609,6 +632,11 @@ export const x05: HighExpansion = reviewedOnly({
             "조건을 만족하는 $a$의 값을 하나 찾았다.",
             "등식이 성립하는 $a$를 찾았으나 $b$를 구하지 않았다.",
           );
+        // e440649a5 재검토 7: 맞는 값이 여럿이면 «하나 찾았다»는 둘을 찾은 답안을 가르지 못한다.
+        if (good.length === 3)
+          out = retext(out, "조건을 만족하는 $a$의 값을 하나 찾았다.", "세 값 가운데 하나나 둘만 찾았다.");
+        if (good.length === 2)
+          out = retext(out, "조건을 만족하는 $a$의 값을 하나 찾았다.", "두 값 가운데 하나만 찾았다.");
         return out;
       },
       // 검토(0c11f377d) 뒤: 넷 가운데 하나([-12,-16])가 공개한 문항과 겹쳐 빠지면, 순서쌍이 하나인 갈래가 상한(절반)에
@@ -634,11 +662,20 @@ export const x05: HighExpansion = reviewedOnly({
       },
       same: (c, r, s, d) => [`rq:${c}|${d}|${r}|${s}`],
       // 0c11f377d 검토: 구하는 나머지를 삼차 이하의 식으로 놓고 직접 나누는 길도 기준 1에서 허용한다.
+      // e440649a5 재검토 3: 기준 1의 대안 길(네 계수로 놓고 직접 나누기)을 기준 2 · 3에서도 이어 받는다.
       patch: (item: HighCase) =>
         retext(
-          item,
-          "$L$을 $ax+b$로 놓고 전개하여 나누어도 된다.",
-          "구하는 나머지를 $ax^3+bx^2+cx+d$로 놓고 두 이차식으로 직접 나누어 나온 나머지를 주어진 것과 견주어도 된다.",
+          retext(
+            retext(
+              item,
+              "$L$을 $ax+b$로 놓고 전개하여 나누어도 된다.",
+              "구하는 나머지를 $ax^3+bx^2+cx+d$로 놓고 두 이차식으로 직접 나누어 나온 나머지를 주어진 것과 견주어도 된다.",
+            ),
+            "$x$의 계수와 상수항을 따로 견주어도 된다.",
+            "$x$의 계수와 상수항을 따로 견주어도 된다. 두 나머지를 견준 네 식을 세워 $a$, $b$를 구해도 된다.",
+          ),
+          "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다.",
+          "전개한 식을 두 이차식으로 각각 나누어 확인해도 된다. $c$, $d$까지 구해 삼차식을 완성해도 된다.",
         ),
       count: 5,
     }),
