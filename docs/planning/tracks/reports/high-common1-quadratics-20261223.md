@@ -23,21 +23,21 @@
 - 근거가 그림에만 있는 문항은 그림이 없으면 저장을 거절한다.
 - 작업 중에 찾은 구멍: 라벨의 숫자 윤곽을 지우거나 옮긴 SVG 가 통과했다(HC10213 에서 390건 가운데 90건). 인쇄되는 글자의 모양 · 차례 · 자리를 `data-label` 과 견주는 `glyphs.ts` 를 더해 막았고, 앞의 두 차시도 새 변조 묶음으로 다시 쟀다.
 
-## 3. 잰 값 (둘째 고침 뒤)
+## 3. 잰 값 (셋째 고침 뒤)
 
 | 검사 | HC10211 | HC10212 | HC10213 |
 |---|---|---|---|
 | 독립 검산에 걸린 문항 | 0 / 150 | 0 / 150 | 0 / 150 |
 | SVG 변조 거절 | 500 / 500 | 390 / 390 | 720 / 720 |
-| 별책 조판(학생용 · 해설 쪽 수) | 69 · 84쪽 | 59 · 84쪽 | 74 · 94쪽 |
+| 별책 조판(학생용 · 해설 쪽 수) | 69 · 83쪽 | 59 · 87쪽 | 74 · 94쪽 |
 | 조판에 놓인 문항 · 걸린 것 | 150 · 0 | 150 · 0 | 150 · 0 |
 | 정답 ±3 안의 오답(고치기 전 → 뒤) | 90 → 45 | 112 → 54 | 75 → 22 |
 
-- 발문의 수 변조: 1,806건 가운데 1,801건 거절. 나머지 5건은 `h1-short-0211-tangent-from-complex-root` 로, 바꾼 수가 답을 바꾸지 않는 자리다.
-- 그림 값 변조: 4,657건 모두 거절. 치수선의 끝을 다른 점으로 옮긴 것, 수를 바꾼 것, 점을 옮긴 것이 든다.
+- 발문의 수 변조: 1,808건 가운데 1,803건 거절. 나머지 5건은 `h1-short-0211-tangent-from-complex-root` 로, 바꾼 수가 답을 바꾸지 않는 자리다.
+- 그림 값 변조: 4,660건 모두 거절. 치수선의 끝을 다른 점으로 옮긴 것, 수를 바꾼 것, 점을 옮긴 것이 든다.
 - 객관식 정답 번호: ① 25 · ② 33 · ③ 37 · ④ 28 · ⑤ 27. 유형마다 정답 번호가 셋 이상이고 정답의 값이 넷 이상이다.
 - 기계 표기 정규식(시험에 넣은 여덟 규칙): 450문항의 발문 · 답 · 해설 · 채점 기준에서 0건.
-- 조판기가 센 그림은 40 · 30 · 53개다. 칸막이 밭 그림은 줄의 수만 보여 주어 두 쌍이 같고 한 번만 센다. 빠진 그림은 없다.
+- 조판기가 센 그림은 40 · 30 · 54개다. 칸막이 밭 그림은 줄의 수만 보여 주어 한 쌍(칸막이 2개, 40 m 와 56 m)이 같고 한 번만 센다. 빠진 그림은 없다.
 - 운영의 공통수학1 6,534행과 견줌(읽기 전용, 2026-12-23): 새 450문항 가운데 같은 발문 0 · 같은 뼈대 0 · 수식을 뺀 말이 같은 것 0. 다른 학년과 같은 발문 0.
   처음에는 `h1-mcq-0212-sum-of-extremes` 의 말이 교과서 문항과 같아서 발문을 새로 썼다.
 - 조판 중에 고친 것: HC10213 서술형 한 문항의 풀이와 채점 기준이 별책 한 쪽을 넘어 조판이 멈췄다. 단계를 나누고 채점 기준에 겹쳐 실리는 글을 줄였다.
@@ -52,7 +52,7 @@
 - **유형 수:** 칸마다 2유형이다. 최종 목표인 칸마다 3유형에는 45칸 모두 한 유형씩 모자란다.
 - **좌표평면 위의 도형 넓이 유형은 없다.** 좌표평면의 말과 도형 작도의 말이 한 발문에 있으면 막는 기존 규칙(D-100 ⑶)을 지켰다. 이 단원에서 자주 나오는 «포물선과 x축 사이의 직사각형» 꼴이 여기에 든다.
 - **실물 인쇄는 안 했다.** `/dev/print-check` 의 `high-common1-quadratic-graphs-20261223` 이 대기다. PDF 는 학생용의 일부 쪽과 해설 몇 쪽만 눈으로 봤다.
-- 둘째 고침에서 450문항의 발문 · 해설 · 채점 기준과 그림 125장을 저작한 쪽이 모두 읽었다. 고친 뒤의 문항을 저작하지 않은 검토자가 다시 읽지는 않았다.
+- 둘째 고침에서 450문항의 발문 · 해설 · 채점 기준과 그림 125장을 저작한 쪽이 모두 읽었다. 그 뒤 새 검토자 둘이 고친 347문항을 다시 풀었고, 그 의견을 8절에서 고쳤다. 셋째 고침에서 바뀐 44문항은 저작한 쪽만 다시 읽었다.
 - 승인 명부에 더하기, 운영 적재, 5,000행 한도 확인은 하지 않았다.
 
 ## 6. 둘째 고침 — 전수 검토 의견 19항목의 처리
@@ -103,8 +103,49 @@
 
 ## 7. 시험
 
-- 고등 문항 · 검수 화면 시험 34파일 726건 통과.
+- 고등 문항 · 검수 화면 시험 34파일 730건 통과. 셋째 고침에서 더한 네 시험은 고치기 전 코드(`f0220dc85`)에서 모두 실패하는 것을 확인했다.
 - `highItemsAdoptionPglite` · `highItemsReleasePglite` 2파일 7건 통과. 이미 승인한 문항의 적재와 출제 길이 그대로다.
 - 전체 시험 묶음은 돌리지 않았다. 병합하는 쪽에서 한 번 돌려야 한다.
-- 위 시험은 커밋 `e63dedfd7` 을 내장 디스크에 푼 사본에서 돌렸다. 외장 디스크 작업 폴더에서는 `._*` 파일 때문에, 함께 쓰는 `node_modules` 에서는 Prisma 클라이언트가 스키마보다 오래되어 PGlite 시험이 실패한다. 사본에만 클라이언트를 새로 만들었고 공용 `node_modules` 는 고치지 않았다.
+- 위 시험은 커밋 `c141a9a2c` 를 내장 디스크에 푼 사본에서 돌렸다. 외장 디스크 작업 폴더에서는 `._*` 파일 때문에, 함께 쓰는 `node_modules` 에서는 Prisma 클라이언트가 스키마보다 오래되어 PGlite 시험이 실패한다. 사본에만 클라이언트를 새로 만들었고 공용 `node_modules` 는 고치지 않았다.
 - 타입 검사: 클라이언트를 새로 만든 사본에서 저장소 전체 2건이다. 2건은 모두 `CommentarySection.tsx` 에서 났고(`modern-screenshot` 이 설치되지 않음), 이 작업의 파일에서 난 것은 0건이다.
+
+## 8. 셋째 고침 — 다시 푼 검토의 의견 8항목
+
+고친 347문항을 새 검토자 둘이 다시 푼 의견이다. 바뀐 문항은 44개(HC10211 6 · HC10212 29 · HC10213 9)이고, 그림이 바뀐 것은 HC10213 111 하나다. 44문항의 발문 · 해설 · 채점 기준과 바뀐 그림을 다시 읽고 봤다.
+
+🔴 **번호가 밀렸다.** `lesson-rows.ts` 의 차례는 유형 글의 해시로 정해져서, 유형을 고치면 그 유형과 이웃 유형의 번호가 바뀐다. 글은 같고 번호만 밀린 문항이 161개(25 · 65 · 71)다. 아래의 번호는 «새 번호(의견에 적힌 앞 번호)» 다.
+
+| 항목 | 유형 | 바뀐 문항 | 처리 |
+|---|---|---|---|
+| 1 | HC10212 complex-root-coefficients | 060(099) · 069(059) · 079(070) · 090(080) · 100(089) | 발문에 «한 근이 허수 p+qi이다. (단, i=√-1)» 를 적고 해설의 순환을 풀었다. 090 은 범위를 바꾸어 정답이 22 에서 36 이 되었고, 다섯 정답이 모두 다르다 |
+| 3 | HC10212 constant-below-difference | 113(114) · 124(123) · 134(134) | 축이 범위 안이면 «꼭짓점을 살피지 않고 …», 밖이면 앞의 문구를 쓴다 |
+| 4 | HC10213 square-and-rectangle-on-segment | 136(116) · 145(126) · 116(145) / 106(136) · 125(106) | 앞의 셋은 기준 2 에 꼭짓점의 함숫값을 넣고 부분 1점과 흔한 오류를 바꾸었다. 뒤의 둘(축이 범위 밖)은 부분 1점과 흔한 오류의 문구만 맞추었다 |
+| 5 | HC10213 fence-with-partitions | 111(111) | 칸막이 4개, 72 m, 정답 108. 그림도 새로 그렸다 |
+| 6 | HC10213 statements-on-fixed-sum | 037(028) · 018(008) | 037 의 ㄱ 과, 같은 꼴이던 018 의 ㄷ 에 (x-a)² 의 값이 어떻게 변하는지를 적었다. 나머지 설명은 고칠 것이 없었다 |
+| 7 | HC10211 remainder-from-line-intersections | 127(108) · 147(127) | «-2a-1» 로 쓰고 나누는 식을 바꾸었다. 나머지는 x+5, -6x+8 이다. 나머지의 기울기나 상수항이 주어진 직선과 같으면 생성이 멈춘다 |
+| 7 | HC10212 statements-on-moving-axis | 026(015) | «한가운데에 있어» |
+| 8 | HC10211 three-points-with-two-lines | 149(120) · 120(139) · 130(149) | k 가 작은 두 경우의 검토를 기준 2 에 넣고, 그것을 빠뜨린 답을 부분 1점으로 했다 |
+| 8 | HC10211 touching-x-axis-through-point | 113(134) | 점을 (-3, -4) 로 바꾸었다. 정답은 (-10, -25), (-2, -1) 이다. 점이 정답 순서쌍과 같으면 생성이 멈춘다 |
+| 8 | HC10213 sum-of-cubes-fixed-sum | 070(099) | x³+y³-x²y²+10xy 로 바꾸었다. 정답은 19 다 |
+
+**의견에 없었으나 같은 종류라 함께 고친 것(HC10212 20문항).** 3번과 4번의 흠이 아래 유형에도 있었다. 축이 범위 안인데 기준에 꼭짓점의 함숫값이 없거나, «흔한 오류» 대로 해도 정답이 나왔다. 발문과 정답은 그대로다.
+
+- extremes-with-positions: 102(132) · 112(142) · 122(102) · 132(112) · 142(122)
+- vertex-condition-then-range: 104(144) · 114(103) · 123(113) · 133(124) · 143(133)
+- absolute-value-on-range: 106(135) · 115(145) · 125(105) · 136(116) · 146(126)
+- product-of-four-factors: 108(117) · 118(128) · 128(138) · 138(148) · 148(107)
+
+### 8.1 해설이 쓰는 조건이 발문에 있는가 (의견 2)
+
+90유형의 발문 · 해설 · 검산 함수를 나란히 읽었다. 둘째 고침에서 구조나 조건을 바꾼 유형은 75개다. **발문에 없는 조건을 쓴 것은 complex-root-coefficients 하나였다.** 나머지 74개는 해설이 쓰는 조건이 발문이나 그림에 적혀 있고, 검산은 발문과 그림에서 읽은 것만 쓴다. 길이가 양수, 사람과 물건의 수가 음이 아닌 정수라는 것처럼 상황에서 정해지는 조건은 해설이 그 까닭을 적고 쓴다.
+
+| 차시 | 확인한 유형 | 결과 |
+|---|---|---|
+| HC10211 (26) | constant-touching-x-axis · shifted-roots-from-graph · extreme-constant-meeting-line · judge-position-with-x-axis · coordinates-of-line-intersections · tangent-with-given-slope · coefficients-from-line-graph · larger-slope-of-two-tangents · root-product-from-vertex-graph · touching-x-axis-through-point · judge-position-statements · difference-function-from-graph · common-tangent-of-two-parabolas · every-line-through-inner-point · tangent-to-graph-with-labeled-cuts · roots-of-composed-linear · count-pairs-missing-line · tangent-from-complex-root · sum-of-two-functions-from-graph · parabola-touching-two-lines · remainder-from-line-intersections · integer-x-intercepts · quadratic-in-function-from-graph · slopes-with-fixed-root-gap · three-points-with-two-lines · parallel-line-with-root-ratio | 모두 적혀 있음. roots-of-composed-linear 의 검산은 이차항의 계수를 1 로 두고 푸는데, 구하는 근은 그 계수와 관계가 없다 |
+| HC10212 (23) | **complex-root-coefficients** | **q≠0 이 발문에 없었고 검산도 그것을 전제했다. 고쳤다** |
+| | sum-of-extremes · range-read-from-graph · minimum-from-given-maximum · extremes-with-positions · open-endpoint-extremes · coefficients-from-two-extremes · sum-on-range-from-graph · vertex-condition-then-range · constant-below-difference · statements-on-moving-axis · square-of-function-from-graph · absolute-value-on-range · possible-right-ends · count-integers-two-roots · nested-square-on-range · product-of-four-factors · axis-cases-minimum · peak-of-piecewise-extreme · larger-of-two-functions · gap-of-extremes-fixed · moving-range-fixed-maximum · symmetric-function-both-signs | 모두 적혀 있음 |
+| HC10213 (26) | linear-condition-two-variables · rectangle-with-changing-sides · price-for-largest-sales · wire-into-square-and-rectangle · fence-with-partitions · inner-quadrilateral-smallest-area · profit-with-price-limits · rectangle-in-right-triangle · square-condition-restricts · open-box-side-area · remainder-links-coefficients · two-moving-points-triangle · group-fare-with-capacity · equal-ratio-three-variables · square-and-rectangle-on-segment · two-bikes-at-crossing · statements-on-fixed-sum · gap-of-two-real-roots · demand-line-from-graph · whole-steps-two-prices · triangle-in-square · cross-term-two-steps · board-on-house-wall · sum-of-cubes-fixed-sum · tax-in-two-stages · stretch-rate-from-maximum | 모두 적혀 있음 |
+
+complex-root-coefficients 의 검산은 이제 «허수» 를 발문에서 읽는다. 그 말이 없으면 q=0 인 경우까지 넣어 a+b 의 값을 다시 구하고, 답이 달라지면 거절한다. 시험은 다섯 문항마다 «허수» 를 지운 발문과 «수», «복소수» 로 바꾼 발문이 모두 거절되는지 본다. 이 시험은 등록된 글과 견주지 않고 발문만 읽어 다시 풀게 했다. 등록된 글과 견주는 검사는 글자 하나만 달라도 거절해서, 이런 구멍을 드러내지 못한다.
+
+🔴 **남은 한계:** 말로 적힌 조건을 지우는 변조는 이 유형에만 있다. 다른 유형의 변조는 수와 그림만 바꾸므로, 말로 된 조건이 빠진 것은 위처럼 사람이 읽어서 확인했다.
