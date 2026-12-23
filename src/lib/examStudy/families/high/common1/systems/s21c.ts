@@ -289,58 +289,59 @@ export const top21: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "two-digit-number-from-digit-squares-and-product-with-reversal",
+    key: "sum-of-two-digit-numbers-from-digit-form-and-reversal-difference",
     format: "단답형",
     difficulty: "심화상",
-    title: "각 자리의 숫자의 제곱의 합과 자리를 바꾼 수와의 곱으로 찾는 두 자리 자연수",
+    title: "각 자리의 숫자의 제곱의 합에서 곱을 뺀 값과 자리를 바꾼 수와의 차로 찾는 두 자리 자연수의 합",
     ability: "problem_solving",
-    plan: "두 숫자를 x, y로 놓아 (10x+y)(10y+x)를 x^2+y^2과 xy로 나타내 xy를 구하고, (x+y)^2과 (x-y)^2으로 합과 차를 정한다.",
-    why: "자리를 바꾼 수와의 곱을 x^2+y^2과 xy로 정리하는 것을 스스로 찾고, 어느 수가 더 큰지에 따라 x-y의 부호를 정해야 한다.",
+    plan: "두 숫자를 x, y로 놓아 자리를 바꾼 수와의 차를 9(x-y)로 나타내고, (x-y)^2과 주어진 식으로 xy와 x+y를 구한 뒤 x-y의 두 경우마다 두 자리 자연수인지 확인한다.",
+    why: "차의 부호를 모르므로 x-y의 두 경우를 나누어야 하고, 주어진 식에서 xy와 (x+y)^2을 끌어내는 계수를 정해야 하며, 십의 자리의 숫자가 0이 되는 경우를 버려야 한다.",
     concepts: [3, 5],
     pre: [SUM_PRODUCT, SUBST],
-    prompt: [
-      "두 자리 자연수가 있다. 이 수의 각 자리의 숫자의 제곱의 합은 $@$이고, 이 수와 이 수의 십의 자리의 숫자와 일의 자리의 숫자를 바꾼 수의 곱은 $@$이다. 이 수가 바꾼 수보다 클 때, 이 수를 구하시오.",
-      "두 자리 자연수가 있다. 이 수의 각 자리의 숫자의 제곱의 합은 $@$이고, 이 수와 이 수의 십의 자리의 숫자와 일의 자리의 숫자를 바꾼 수의 곱은 $@$이다. 이 수가 바꾼 수보다 작을 때, 이 수를 구하시오.",
-    ],
+    prompt:
+      "두 자리 자연수 가운데 십의 자리의 숫자와 일의 자리의 숫자의 제곱의 합에서 두 숫자의 곱을 뺀 값이 $@$이고, 이 수와 이 수의 십의 자리의 숫자와 일의 자리의 숫자를 바꾼 수의 차가 $@$인 것을 모두 더한 값을 구하시오.",
     args: [
-      [7, 2],
-      [6, 8],
-      [9, 1],
-      [3, 7],
-      [6, 4],
-    ] as [t: number, u: number][],
-    make(t: number, u: number) {
-      need(t >= 1 && u >= 1 && t !== u && t <= 9 && u <= 9, "두 숫자가 맞지 않습니다.");
-      const form = t > u ? 0 : 1;
-      const [S, P, Pr] = [t * t + u * u, (10 * t + u) * (10 * u + t), t * u];
-      const [s, d] = [t + u, t - u];
-      const rel = form ? "<" : ">";
+      [5, 2],
+      [7, 0],
+      [7, 3],
+      [9, 3],
+      [5, 0],
+    ] as [a: number, b: number][],
+    make(a: number, b: number) {
+      need(a > b && b >= 0 && a <= 9, "두 숫자가 맞지 않습니다.");
+      const [S, d] = [a * a - a * b + b * b, a - b];
+      const [v, s] = [a * b, a + b];
+      const ans = b ? 11 * (a + b) : 10 * a;
       return {
-        branch: form ? "이 수가 바꾼 수보다 작음" : "이 수가 바꾼 수보다 큼",
-        form,
-        slots: [`${S}`, `${P}`],
-        answer: `$${10 * t + u}$`,
+        branch: b ? "두 경우 모두 두 자리 자연수" : "한 경우는 십의 자리의 숫자가 0",
+        slots: [`${S}`, `${9 * d}`],
+        answer: `$${ans}$`,
         steps: [
-          `십의 자리의 숫자를 $x$, 일의 자리의 숫자를 $y$라 하면 $x$, $y$는 $0$ 이상 $9$ 이하의 정수이고, 이 수는 $10x+y$, 바꾼 수는 $10y+x$이다. $10x+y${rel}10y+x$이므로 $x${rel}y$이다.`,
-          `$x^2+y^2=${S}$이고 $(10x+y)(10y+x)=100xy+10x^2+10y^2+xy=101xy+10(x^2+y^2)$이므로 $101xy+${10 * S}=${P}$, 곧 $xy=${Pr}$이다.`,
-          `$(x+y)^2=x^2+y^2+2xy=${S}+${2 * Pr}=${s * s}$이고 $x+y\\ge 0$이므로 $x+y=${s}$이다.`,
-          `$(x-y)^2=x^2+y^2-2xy=${S}-${2 * Pr}=${d * d}$이고 $x${rel}y$이므로 $x-y=${d}$이다.`,
-          `두 식을 더하면 $2x=${s + d}$이므로 $x=${t}$이고 $y=${u}$이며, 두 수는 모두 $0$ 이상 $9$ 이하의 정수이다.`,
-          `따라서 구하는 자연수는 $${10 * t + u}$이다.`,
+          `십의 자리의 숫자를 $x$, 일의 자리의 숫자를 $y$라 하면 $x^2-xy+y^2=${S}$이다. 이 수는 $10x+y$, 바꾼 수는 $10y+x$이고 $(10x+y)-(10y+x)=9(x-y)$이므로, 두 수의 차가 $${9 * d}$이면 $x-y=${d}$ 또는 $x-y=${-d}$이다.`,
+          `어느 경우든 $(x-y)^2=${d * d}$이므로 $xy=(x^2-xy+y^2)-(x-y)^2=${S}-${d * d}=${v}$이고, $(x+y)^2=(x^2-xy+y^2)+3xy=${v ? `${S}+${3 * v}=` : ""}${s * s}$이다. $x+y\\ge 0$이므로 $x+y=${s}$이다.`,
+          b
+            ? `$x-y=${d}$이면 $x=${a}$, $y=${b}$이므로 이 수는 $${10 * a + b}$이고, $x-y=${-d}$이면 $x=${b}$, $y=${a}$이므로 이 수는 $${10 * b + a}$이다.`
+            : `$x-y=${d}$이면 $x=${a}$, $y=0$이므로 이 수는 $${10 * a}$이고, $x-y=${-d}$이면 $x=0$이므로 두 자리 자연수가 아니다.`,
+          b
+            ? `따라서 구하는 값은 $${10 * a + b}+${10 * b + a}=${ans}$이다.`
+            : `따라서 조건을 만족시키는 수는 $${ans}$ 하나이므로 구하는 값은 $${ans}$이다.`,
         ],
       };
     },
-    check([ST, PT], form) {
-      const [S, P] = [Number(ST), Number(PT)];
-      const hits: [number, number][] = [];
-      for (let x = 1; x <= 9; x++)
-        for (let y = 0; y <= 9; y++) {
-          const [me, swap] = [10 * x + y, 10 * y + x];
-          if (x * x + y * y === S && me * swap === P && (form ? me < swap : me > swap)) hits.push([x, y]);
-        }
-      need(hits.length === 1, "조건에 맞는 수가 하나가 아닙니다.");
-      const [[x, y]] = hits;
-      return res(n(10 * x + y), [eq("xy", x * y), eq("x+y", x + y), eq("x-y", x - y), eq("x", x), eq("y", y)]);
+    check([ST, DT]) {
+      const [S, D] = [Number(ST), Number(DT)];
+      // 두 자리 자연수를 모두 넣어, 두 조건이 모두 있어야 합이 정해지는지 본다.
+      const F = (x: number, y: number) => x * x - x * y + y * y;
+      const ds = Array.from({ length: 90 }, (_, i) => [Math.floor(i / 10) + 1, i % 10] as const);
+      const total = (l: readonly (readonly [number, number])[]) => l.reduce((t, [x, y]) => t + 10 * x + y, 0);
+      const both = ds.filter(([x, y]) => F(x, y) === S && Math.abs(9 * (x - y)) === D);
+      const onlyS = ds.filter(([x, y]) => F(x, y) === S);
+      const onlyD = ds.filter(([x, y]) => Math.abs(9 * (x - y)) === D);
+      need(both.length > 0, "조건에 맞는 수가 없습니다.");
+      need(onlyS.length > both.length && total(onlyS) !== total(both), "차의 조건이 없어도 답이 정해집니다.");
+      need(onlyD.length > both.length && total(onlyD) !== total(both), "첫째 조건이 없어도 답이 정해집니다.");
+      const [[x, y]] = both;
+      return res(n(total(both)), [eq("xy", x * y), eq("x+y", x + y)]);
     },
   }),
   spec({
@@ -412,7 +413,11 @@ export const top21: readonly HighSpec[] = [
             `이것을 둘째 식에 대입하여 정리하면 $${quadK}=0$이다.`,
             "대입했으나 $x$에 대하여 정리하지 못했다.",
             "첫째 식에 대입해도 같은 식을 얻는다.",
-            B ? "$xy$항의 부호를 잘못 써서 다른 식을 얻었다." : "$y^2$을 $(a+b)^2=a^2+b^2$으로 잘못 전개했다.",
+            B
+              ? "$xy$항의 부호를 잘못 써서 다른 식을 얻었다."
+              : al
+                ? `$(${yk})^2$을 $${times1(al * al, "x^2")}+(k${sgn(-c)})^2$으로 잘못 전개했다.`
+                : `$(k${sgn(-c)})^2$을 $k^2+${c * c}$으로 잘못 전개했다.`,
           ],
           [
             `$x$의 값마다 $y$의 값이 하나씩 정해지므로 해가 오직 한 쌍이려면 이 방정식이 중근을 가져야 한다. 판별식 $D=${sq}-${four}(${constK})=0$을 정리하면 $${quadIn(kp as [number, number, number], "k")}=0$, 곧 $${factorT(kp, "k")}=0$이므로 $k=${k1}$ 또는 $k=${k2}$이다.`,

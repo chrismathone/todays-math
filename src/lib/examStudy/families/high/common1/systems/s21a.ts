@@ -6,7 +6,7 @@
  * x+y와 xy로 바꾸어 이차방정식의 두 근으로 본다. 원과 직선이라는 말, 이차부등식을 풀어야 하는 조건은 쓰지 않는다.
  */
 import { coef, eq, n, need, plus, res, times, type Sum } from "../../check";
-import { spec, type HighSpec, type Marked } from "../../spec";
+import { spec, type HighSpec } from "../../spec";
 import {
   express,
   factors,
@@ -154,7 +154,7 @@ export const basics21: readonly HighSpec[] = [
     prompt: `연립방정식 $${SYSTEM}$의 두 해에서 $x$의 값과 $y$의 값을 모두 더한 값은?`,
     args: [
       [1, -1, -2, -3, 1, -2, -1, 0],
-      [1, 3, -2, 3, 2, 1, 2, 3],
+      [-3, 1, 2, 1, 2, -1, 2, 0],
       [-3, -1, -3, -1, 1, -1, 4, 2],
       [1, 2, -1, 2, 1, -2, 5, 4],
       [-1, -1, -2, 1, 3, 0, 3, 1],
@@ -216,10 +216,10 @@ export const basics21: readonly HighSpec[] = [
     pre: [SUM_PRODUCT, SUBST],
     prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x>y>0$인 해에서 $x$의 값은?`,
     args: [
-      [1, 6, 4, 4],
+      [-3, 11, 7, 4],
       [-1, 9, 5, 0],
-      [3, 11, 1, 3],
-      [-3, 5, 3, 2],
+      [3, 11, 1, 2],
+      [1, 13, 9, 3],
       [4, 11, 5, 1],
     ] as [k: number, s: number, d: number, under: number][],
     make(k: number, s: number, d: number, under: number) {
@@ -246,15 +246,20 @@ export const basics21: readonly HighSpec[] = [
         wrong: slips(
           x,
           [
-            [y, "$x+y$와 $x-y$를 구한 뒤 두 식을 빼서 얻은 값을 $x$의 값으로 썼다."],
+            [y, "$x+y$와 $x-y$를 구한 뒤 $y$의 값을 $x$의 값으로 썼다."],
             [s + d, "$x+y$와 $x-y$를 더한 뒤 $2$로 나누지 않았다."],
             [flipped, `첫째 식에서 $${times1(k, "xy")}$를 옮길 때 부호를 바꾸지 않았다.`],
             [s, "$x+y$의 값을 $x$의 값으로 썼다."],
             [d, "$x-y$의 값을 $x$의 값으로 썼다."],
-            [-y, `$x+y>0$을 쓰지 않고 $x+y=${-s}$로 골랐다.`],
-            [-x, `$x>y>0$을 쓰지 않고 $x+y=${-s}$, $x-y=${-d}$로 골랐다.`],
+            [s - d, `$x+y=${s}$에서 $x-y=${d}$를 빼서 얻은 값을 $x$의 값으로 썼다.`],
             [sum2, "$(x+y)^2$과 $(x-y)^2$의 값을 제곱근을 구하지 않고 더하여 $2$로 나누었다."],
             [(s * s + d) / 2, `$(x+y)^2=${s * s}$에서 제곱근을 구하지 않고 $x+y=${s * s}$로 썼다.`],
+            ...Array.from({ length: B }, (_, i) => i + 1)
+              .filter((b) => B % b === 0 && B / b > b)
+              .map((b): [number, string] => [
+                B / b,
+                `둘째 식만 보고 곱이 $${B}$인 두 자연수 $${B / b}$, $${b}$를 해로 고르고 첫째 식에 맞는지 확인하지 않았다.`,
+              ]),
           ],
           under,
         ),
@@ -282,9 +287,9 @@ export const basics21: readonly HighSpec[] = [
     prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 양수인 해를 $(p, q)$라 할 때, $p+q$의 값을 구하시오.`,
     args: [
       [[1, 2, -1], [2, 1, -3], 2, 2],
-      [[1, -3, 1], [1, -2, -1], 3, 2],
+      [[1, -1, -3], [1, -3, 1], 3, 2],
       [[1, -2, -2], [1, -3, 2], 3, 1],
-      [[1, 0, -3], [2, -3, -1], 2, 3],
+      [[1, 1, -2], [1, 2, -2], 2, 1],
       [[1, -3, 3], [2, -2, 1], 1, 1],
     ] as [Q1: number[], Q2: number[], a: number, t: number][],
     make(Q1: number[], Q2: number[], a: number, t: number) {
@@ -416,7 +421,7 @@ export const basics21: readonly HighSpec[] = [
           "두 식의 이차항이 같으므로 빼서 일차식을 만들고, 그 일차식을 $y$에 대하여 풀어 둘째 식에 대입한다.",
           [
             `첫째 식에서 둘째 식을 빼면 $${xy([0, 0, 0, -t * m, t, 0])}=${t * k}$이므로 $y=${linT(m, k)}$이다.`,
-            "두 식을 빼서 일차식을 얻었으나 $y$에 대하여 나타내지 못했다.",
+            "두 식을 빼서 일차식을 얻었으나 한 문자에 대하여 나타내지 못했다.",
             "일차식을 $x$에 대하여 풀어 대입해도 된다.",
             "두 식을 뺄 때 우변의 부호를 반대로 써서 다른 일차식을 얻었다.",
           ],
@@ -428,7 +433,7 @@ export const basics21: readonly HighSpec[] = [
           ],
           [
             `좌변을 인수분해하면 $${factorT(p)}=0$이므로 ${rootsT(p)}이고, $x=${x1}$이면 $y=${y1}$, $x=${x2}$이면 $y=${y2}$이다.`,
-            "$x$의 값은 구했으나 $y$의 값을 구하지 못했다.",
+            "한 문자의 값은 구했으나 다른 문자의 값을 구하지 못했다.",
             "근의 공식으로 $x$의 값을 구해도 된다.",
             "$x$의 값을 일차식에 넣을 때 상수항의 부호를 바꾸어 $y$의 값을 잘못 구했다.",
           ],
@@ -454,82 +459,71 @@ export const basics21: readonly HighSpec[] = [
     key: "real-pairs-from-square-sum-and-sum-plus-product",
     format: "서술형",
     difficulty: "기본",
-    title: "x+y와 xy로 바꾸어 푸는 연립방정식의 실수인 해",
+    title: "x+y와 xy로 바꾸어 푸는 연립방정식의 해",
     ability: "calculation",
-    plan: "x+y=u, xy=v로 놓아 u, v의 연립방정식을 풀고, u, v의 값마다 x, y를 두 근으로 하는 이차방정식을 세워 실수인 근을 찾는다.",
-    why: "u, v를 구한 뒤 이차방정식의 판별식으로 실수인 해가 나오는 경우를 가려야 한다.",
+    plan: "x+y=u, xy=v로 놓아 u, v의 연립방정식을 풀고, u, v의 값마다 x, y를 두 근으로 하는 이차방정식을 세워 근을 구한다.",
+    why: "두 식을 u, v의 식으로 바꾸는 것이 첫 결정이고, 그 뒤는 두 경우 모두 인수분해로 해가 나온다.",
     concepts: [3],
-    pre: [SUM_PRODUCT, ROOTS_OF, DISC],
-    prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것을 모두 순서쌍 $(x, y)$로 구하시오. 그 과정을 서술하시오.`,
+    pre: [SUM_PRODUCT, ROOTS_OF],
+    prompt: `연립방정식 $${SYSTEM}$의 해를 모두 순서쌍 $(x, y)$로 구하시오. 그 과정을 서술하시오.`,
     args: [
-      [1, 3],
-      [-1, 2],
-      [2, 5],
-      [0, 3],
-      [1, 4],
-    ] as [p: number, r: number][],
-    make(p: number, r: number) {
+      [1, -4, -3],
+      [3, -10, -5],
+      [2, -9, -8],
+      [-1, -9, -2],
+      [-4, -11, 7],
+    ] as [a: number, p: number, r: number][],
+    make(a: number, p: number, r: number) {
       const [u1, v1] = [p + r, p * r];
-      const B = u1 + v1;
+      const B = a * u1 + v1;
       const A = u1 * u1 - 2 * v1;
-      const cs = [1, 2, -(A + 2 * B)];
-      const us = rootsOf(cs).map(([a, b]) => a / b);
+      need(B + a * a !== 0, "둘째 식이 인수분해됩니다.");
+      const cs = [1, 2 * a, -(A + 2 * B)];
+      const us = rootsOf(cs).map(([m, d]) => m / d);
       need(us.every(Number.isInteger) && us[0] !== us[1], "u의 값이 서로 다른 정수가 아닙니다.");
-      const cases = us
-        .map((u) => ({ u, v: B - u, D: u * u - 4 * (B - u) }))
-        .sort((s, t) => (s.D < 0 ? 1 : 0) - (t.D < 0 ? 1 : 0) || s.u - t.u);
-      need(cases[0].D > 0, "실수인 해가 없습니다.");
-      const ofCase = ({ u, v, D }: (typeof cases)[number]): [Marked, [number, number][]] => {
+      const cases = us.map((u) => {
+        const v = B - a * u;
         const t = [1, -u, v];
-        if (D < 0)
-          return [
-            [
-              `$u=${u}$, $v=${v}$이면 $x$, $y$는 $${quadIn(t as [number, number, number], "t")}=0$의 두 근인데, 판별식 $D=${discV(t)}$이므로 실수인 해가 없다.`,
-              "판별식을 세웠으나 실수인 해가 있는지 판단하지 못했다.",
-              "근의 공식에서 근호 안의 값의 부호를 보아도 된다.",
-              "판별식의 부호를 확인하지 않고 이 경우에도 실수인 해가 있다고 썼다.",
-            ],
-            [],
-          ];
-        const [[a, b], [c, d]] = rootsOf(t);
-        const [r1, r2] = [a / b, c / d];
-        need(Number.isInteger(r1) && Number.isInteger(r2) && r1 !== r2, "근이 서로 다른 정수가 아닙니다.");
-        return [
-          [
-            `$u=${u}$, $v=${v}$이면 $x$, $y$는 $${quadIn(t as [number, number, number], "t")}=0$의 두 근이고, $${factorT(t, "t")}=0$에서 $t=${r1}$ 또는 $t=${r2}$이므로 해는 ${pts([[r1, r2], [r2, r1]])}이다.`,
-            "이차방정식은 세웠으나 근을 구하지 못했다.",
-            "근의 공식으로 $t$의 값을 구해도 된다.",
-            "$x$와 $y$를 바꾼 해를 같은 해로 보아 하나만 썼다.",
-          ],
-          [
+        const [[m1, d1], [m2, d2]] = rootsOf(t);
+        const [r1, r2] = [m1 / d1, m2 / d2];
+        need(u * u - 4 * v > 0 && Number.isInteger(r1) && Number.isInteger(r2), "근이 서로 다른 정수가 아닙니다.");
+        return {
+          u,
+          text: `$u=${u}$, $v=${v}$이면 $x$, $y$는 $${quadIn(t as [number, number, number], "t")}=0$의 두 근이고, $${factorT(t, "t")}=0$에서 $t=${r1}$ 또는 $t=${r2}$이므로 해는 ${pts([[r1, r2], [r2, r1]])}이다.`,
+          pairs: [
             [r1, r2],
             [r2, r1],
-          ],
-        ];
-      };
-      const [[one, first], [two, second]] = cases.map(ofCase);
-      const all = [...first, ...second];
+          ] as [number, number][],
+        };
+      });
+      const all = cases.flatMap((c) => c.pairs);
+      const lin = a === 1 ? "x+y+xy" : a === -1 ? "xy-x-y" : a > 0 ? `${a}x+${a}y+xy` : `xy${a}x${a}y`;
+      const linUV = `${times1(a, "u")}+v`;
       return {
-        branch: cases[1].D < 0 ? "한 경우만 실수인 해" : "두 경우 모두 실수인 해",
-        slots: [`x^2+y^2=${A}`, `x+y+xy=${B}`],
+        branch: Math.abs(a) === 1 ? "x+y의 계수의 절댓값이 1" : "x+y의 계수의 절댓값이 2 이상",
+        slots: [`x^2+y^2=${A}`, `${lin}=${B}`],
         answer: pts(all),
         steps: [
           "두 식은 $x$와 $y$를 바꾸어도 그대로이므로 $x+y=u$, $xy=v$로 놓고 $u$, $v$의 연립방정식으로 바꾼다.",
           [
-            `$x^2+y^2=(x+y)^2-2xy$이므로 두 식은 $u^2-2v=${A}$, $u+v=${B}$이다.`,
+            `$x^2+y^2=(x+y)^2-2xy$이므로 두 식은 $u^2-2v=${A}$, $${linUV}=${B}$이다.`,
             "$u$, $v$로 놓았으나 $x^2+y^2$을 $u$, $v$로 나타내지 못했다.",
             `첫째 식의 양변에 $2xy$를 더하여 $(x+y)^2=${A}+2xy$로 나타내도 된다.`,
             "$x^2+y^2=u^2+2v$로 잘못 바꾸었다.",
           ],
           [
-            `둘째 식에서 $v=${B}-u$를 첫째 식에 대입하면 $${quadIn(cs as [number, number, number], "u")}=0$, $${factorT(cs, "u")}=0$이므로 $u=${cases[0].u}$ 또는 $u=${cases[1].u}$이다.`,
+            `둘째 식에서 $v=${B}${times1(-a, "u").replace(/^(?!-)/, "+")}$를 첫째 식에 대입하면 $${quadIn(cs as [number, number, number], "u")}=0$, $${factorT(cs, "u")}=0$이므로 $u=${cases[0].u}$ 또는 $u=${cases[1].u}$이다.`,
             "$u$에 대한 이차방정식을 세웠으나 두 근 가운데 하나만 구했다.",
             "근의 공식으로 $u$의 값을 구해도 된다.",
-            `$v=${B}-u$를 대입할 때 $-2v$의 부호를 바꾸지 않아 다른 이차방정식을 얻었다.`,
+            "$v$를 대입할 때 $-2v$의 부호를 바꾸지 않아 다른 이차방정식을 얻었다.",
           ],
-          one,
-          two,
-          `따라서 $x$, $y$가 모두 실수인 해는 ${pts(all)}이다.`,
+          [
+            `${cases[0].text} 또 ${cases[1].text}`,
+            "두 경우 가운데 하나를 풀어 그 해만 구했다.",
+            "근의 공식으로 $t$의 값을 구해도 된다.",
+            "$x$와 $y$를 바꾼 해를 같은 해로 보아 경우마다 하나씩만 썼다.",
+          ],
+          `따라서 연립방정식의 해는 ${pts(all)}이다.`,
         ],
       };
     },
@@ -537,20 +531,14 @@ export const basics21: readonly HighSpec[] = [
       const [f, g] = [side(a), side(b)];
       const uv = toSumProduct(f);
       const all = solveSystem(f, g);
-      const groups = [...new Set(all.map(([x, y]) => size(plus(x, y))))].map((u) => {
-        const v = size(times(...all.find(([x, y]) => close(size(plus(x, y)), u))!));
-        return { u, v, D: u * u - 4 * v };
-      });
-      groups.sort((s, t) => (s.D < 0 ? 1 : 0) - (t.D < 0 ? 1 : 0) || s.u - t.u);
       const pairs = real(all);
-      const row = ({ u, v, D }: (typeof groups)[number]) =>
-        D < 0 ? [eq("D", D)] : pairs.filter(([x, y]) => close(size(plus(x, y)), u) && close(size(times(x, y)), v)).map(([x]) => eq("t", x));
+      need(pairs.length === all.length, "실수가 아닌 해가 있습니다.");
+      const us = [...new Set(pairs.map(([x, y]) => size(plus(x, y))))].sort((s, t) => s - t);
       return res(
         pairsText(pairs),
         [eq("u^2-2v", -size(coef(coef(uv, "u", 0), "v", 0)))],
-        groups.map(({ u }) => eq("u", u)),
-        row(groups[0]),
-        row(groups[1]),
+        us.map((u) => eq("u", u)),
+        pairs.map(([x]) => eq("t", x)),
       );
     },
   }),
@@ -565,16 +553,16 @@ export const applied21: readonly HighSpec[] = [
     title: "상수항을 없애 나눈 두 경우에서 해마다 구한 xy의 값의 합",
     ability: "understanding",
     plan: "상수항을 없애 인수분해한 두 일차식 x=ay를 한 식에 넣어 y^2을 구하고, 각 경우의 두 해에서 xy=ay^2이 같음을 이용한다.",
-    why: "y의 값을 구하지 않아도 y^2만으로 xy가 정해지고, 한 경우에 해가 두 쌍씩임을 세어야 한다.",
+    why: "y의 값을 구하지 않아도 y^2만으로 xy가 정해지고, 네 해가 두 경우에 두 쌍씩 나뉨을 알아야 한다.",
     concepts: [2],
     pre: [FACTOR, SUBST],
-    prompt: `연립방정식 $${SYSTEM}$의 실수인 해 $(x, y)$마다 $xy$의 값을 구할 때, 그 값을 모두 더한 것은?`,
+    prompt: `연립방정식 $${SYSTEM}$의 실수인 해 네 쌍을 $(x_1, y_1)$, $(x_2, y_2)$, $(x_3, y_3)$, $(x_4, y_4)$라 할 때, $x_1y_1+x_2y_2+x_3y_3+x_4y_4$의 값은?`,
     args: [
-      [[1, 0, 1], [1, -1, -1], 3, 1, 0],
+      [[1, 0, 1], [1, -1, -1], 3, 1, 1],
       [[1, -2, 3], [2, -1, 3], 2, 2, 3],
       [[1, -2, 3], [1, -1, 1], -1, 2, 2],
       [[1, -3, -2], [2, 1, 1], -1, 2, 0],
-      [[1, -2, -2], [2, -3, -2], -1, 3, 1],
+      [[1, -1, 1], [1, 2, -1], 3, 2, 4],
     ] as [Q1: number[], Q2: number[], a: number, t: number, under: number][],
     make(Q1: number[], Q2: number[], a: number, t: number, under: number) {
       const [c1, c2] = [atQ(Q1, a * t, t), atQ(Q2, a * t, t)];
@@ -592,7 +580,7 @@ export const applied21: readonly HighSpec[] = [
         ? flipped.reduce((s, [r, v]) => s + 2 * r * v, 0)
         : NaN;
       return {
-        branch: Number.isInteger(sq[0]) && Number.isInteger(sq[1]) ? "해가 모두 정수" : "무리수인 해가 있음",
+        branch: Number.isInteger(sq[0]) && Number.isInteger(sq[1]) ? "y^2의 값이 모두 정수" : "y^2의 값에 분수가 있음",
         slots,
         answer: `$${ft(ans)}$`,
         steps: [
@@ -601,7 +589,7 @@ export const applied21: readonly HighSpec[] = [
             (r, i) =>
               `$${lineT(r)}$를 첫째 식에 대입하면 ${homoInto(Q1, r, c1)}이므로 해가 두 쌍이고, 두 해에서 모두 $xy=${times1(r, "y^2")}=${ft(xys[i])}$이다.`,
           ),
-          `따라서 네 해의 $xy$의 값을 모두 더하면 $2\\times ${wrapT(ft(xys[0]))}+2\\times ${wrapT(ft(xys[1]))}=${ft(ans)}$이다.`,
+          `따라서 $x_1y_1+x_2y_2+x_3y_3+x_4y_4=2\\times ${wrapT(ft(xys[0]))}+2\\times ${wrapT(ft(xys[1]))}=${ft(ans)}$이다.`,
         ],
         wrong: slips(
           ans,
@@ -637,11 +625,11 @@ export const applied21: readonly HighSpec[] = [
     pre: [SUM_PRODUCT, ROOTS_OF, DISC],
     prompt: `연립방정식 $${SYSTEM}$에서 $x$, $y$가 실수일 때, $x^2+y^2$의 값은?`,
     args: [
-      [3, -1, 3],
-      [2, -1, 2],
-      [4, 3, 0],
+      [3, -1, 4],
+      [2, -1, 3],
+      [6, 8, 0],
       [5, 4, 1],
-      [6, 5, 0],
+      [6, 5, 2],
     ] as [u1: number, v1: number, under: number][],
     make(u1: number, v1: number, under: number) {
       const [A, B] = [u1 * u1 - v1, u1 + v1];
@@ -673,7 +661,9 @@ export const applied21: readonly HighSpec[] = [
             [ans + cx, "두 경우에서 구한 값을 모두 더했다."],
             [u1 * u1, "$x^2+y^2=(x+y)^2$으로 계산하여 $-2xy$를 빠뜨렸다."],
             [u1 * u1 + 2 * v1, "$x^2+y^2=(x+y)^2+2xy$로 계산했다."],
+            [u1 * u1 - 4 * v1, "$(x-y)^2=(x+y)^2-4xy$와 헷갈려 $x^2+y^2=u^2-4v$로 계산했다."],
             [flip, "$u$에 대한 이차방정식을 인수분해한 뒤 두 근의 부호를 반대로 읽었다."],
+            [u1 - 2 * v1, "$x^2+y^2=(x+y)^2-2xy$에 넣을 때 $u$의 값을 제곱하지 않았다."],
           ],
           under,
         ),
@@ -751,11 +741,11 @@ export const applied21: readonly HighSpec[] = [
     pre: [PYTHAGORAS, SUM_PRODUCT],
     prompt: "빗변의 길이가 $@$이고 넓이가 $@$인 직각삼각형의 둘레의 길이를 구하시오.",
     args: [
-      [6, 8],
-      [7, 9],
-      [11, 15],
-      [13, 15],
-      [9, 11],
+      [16, 22],
+      [19, 25],
+      [18, 24],
+      [21, 29],
+      [24, 32],
     ] as [c: number, s: number][],
     make(c: number, s: number) {
       const S = (s * s - c * c) / 4;
@@ -781,6 +771,8 @@ export const applied21: readonly HighSpec[] = [
       need(D > 0, "두 직각변의 길이가 정해지지 않습니다.");
       const legs = [(s - Math.sqrt(D)) / 2, (s + Math.sqrt(D)) / 2];
       need(legs[0] > 0 && close(legs[0] ** 2 + legs[1] ** 2, c * c), "두 직각변이 빗변과 맞지 않습니다.");
+      // 둘레가 xy 나 넓이와 같으면 식을 세우지 않고도 발문의 수나 중간값을 답으로 고를 수 있다.
+      need(s + c !== 2 * S && s + c !== S, "둘레의 길이가 xy 나 넓이와 같습니다.");
       return res(n(s + c), [eq("x+y", s), eq("xy", 2 * S)]);
     },
   }),
@@ -814,12 +806,8 @@ export const applied21: readonly HighSpec[] = [
         [r * ys[i], ys[i]],
         [-r * ys[i], -ys[i]],
       ]);
-      const caseStep = (r: number, y: number): Marked => [
-        `$${lineT(r)}$를 첫째 식에 대입하면 ${homoInto(Q1, r, c1)}이므로 ${plusMinus("y", y)}이고, $y=${y}$이면 $x=${r * y}$, $y=${-y}$이면 $x=${-r * y}$이다.`,
-        "$y$의 두 값은 구했으나 그에 맞는 $x$의 값을 구하지 못했다.",
-        "둘째 식에 대입해도 같은 해를 얻는다.",
-        "$y^2$의 값에서 $y$를 양수인 값 하나만 구했다.",
-      ];
+      const caseText = (r: number, y: number) =>
+        `$${lineT(r)}$를 첫째 식에 대입하면 ${homoInto(Q1, r, c1)}이므로 ${plusMinus("y", y)}이고, $y=${y}$이면 $x=${r * y}$, $y=${-y}$이면 $x=${-r * y}$이다.`;
       return {
         branch: r1 * r2 < 0 ? "두 일차식의 기울기 부호가 다름" : "두 일차식의 기울기 부호가 같음",
         slots,
@@ -838,8 +826,12 @@ export const applied21: readonly HighSpec[] = [
             "$x$에 대한 이차방정식으로 보고 근의 공식으로 풀어도 같은 두 경우를 얻는다.",
             `인수분해할 때 부호를 잘못 넣어 $${lineT(-r1)}$ 또는 $${lineT(-r2)}$로 나누었다.`,
           ],
-          caseStep(r1, ys[0]),
-          caseStep(r2, ys[1]),
+          [
+            `${caseText(r1, ys[0])} 또 ${caseText(r2, ys[1])}`,
+            "두 경우 가운데 하나를 풀어 그 해만 구했다.",
+            "둘째 식에 대입해도 같은 해를 얻는다.",
+            "$y^2$의 값에서 $y$를 양수인 값 하나만 구했다.",
+          ],
           `따라서 연립방정식의 해는 ${pts(pairs)}이다.`,
         ],
       };
@@ -857,8 +849,7 @@ export const applied21: readonly HighSpec[] = [
         pairsText(pairs),
         [eq("", homogeneous(f, g))],
         slopes.map((k) => eq("x", times(n(k), Y))),
-        row(slopes[0]),
-        row(slopes[1]),
+        [...row(slopes[0]), ...row(slopes[1])],
       );
     },
   }),
@@ -866,52 +857,52 @@ export const applied21: readonly HighSpec[] = [
     key: "two-digit-number-from-digit-squares-and-product",
     format: "서술형",
     difficulty: "응용",
-    title: "각 자리의 숫자의 제곱의 합과 곱으로 찾는 두 자리 자연수",
+    title: "각 자리의 숫자의 제곱의 합에서 곱을 뺀 값과 곱으로 찾는 두 자리 자연수",
     ability: "problem_solving",
-    plan: "두 자리의 숫자를 x, y로 놓아 제곱의 합과 곱을 식으로 세우고, (x+y)^2과 (x-y)^2으로 합과 차를 구한다.",
-    why: "숫자가 0 이상이라는 것과 십의 자리의 숫자가 더 크다는 조건으로 합과 차의 부호를 정해야 한다.",
+    plan: "두 자리의 숫자를 x, y로 놓아 x^2-xy+y^2과 xy의 식을 세우고, (x+y)^2과 (x-y)^2으로 합과 차를 구한다.",
+    why: "주어진 식을 (x+y)^2, (x-y)^2으로 바꾸는 계수를 정해야 하고, 숫자가 0 이상이라는 것과 십의 자리의 숫자가 더 크다는 조건으로 합과 차의 부호를 정해야 한다.",
     concepts: [3, 5],
     pre: [SUM_PRODUCT, SUBST],
     prompt:
-      "두 자리 자연수가 있다. 이 수의 십의 자리의 숫자와 일의 자리의 숫자의 제곱의 합은 $@$이고, 두 숫자의 곱은 $@$이다. 십의 자리의 숫자가 일의 자리의 숫자보다 클 때, 이 자연수를 구하시오. 그 과정을 서술하시오.",
+      "두 자리 자연수가 있다. 이 수의 십의 자리의 숫자와 일의 자리의 숫자의 제곱의 합에서 두 숫자의 곱을 뺀 값은 $@$이고, 두 숫자의 곱은 $@$이다. 십의 자리의 숫자가 일의 자리의 숫자보다 클 때, 이 자연수를 구하시오. 그 과정을 서술하시오.",
     args: [
-      [8, 3],
-      [7, 5],
-      [6, 2],
-      [9, 4],
-      [5, 2],
+      [3, 2],
+      [4, 3],
+      [6, 4],
+      [8, 1],
+      [9, 2],
     ] as [a: number, b: number][],
     make(a: number, b: number) {
-      const [S, P] = [a * a + b * b, a * b];
+      const [S, P] = [a * a - a * b + b * b, a * b];
       const [s, d] = [a + b, a - b];
       return {
-        branch: (a + b) % 2 ? "두 숫자의 합이 홀수" : "두 숫자의 합이 짝수",
+        branch: d === 1 ? "두 숫자의 차가 1" : "두 숫자의 차가 2 이상",
         slots: [`${S}`, `${P}`],
         answer: `$${10 * a + b}$`,
         steps: [
-          "두 숫자의 제곱의 합과 곱이 주어졌으므로, 두 숫자의 합과 차를 먼저 구한다.",
+          "주어진 두 값으로 두 숫자의 합과 차를 먼저 구한다.",
           [
-            `십의 자리의 숫자를 $x$, 일의 자리의 숫자를 $y$라 하면 $x^2+y^2=${S}$, $xy=${P}$이고, $x>y$, $y\\ge 0$이다.`,
+            `십의 자리의 숫자를 $x$, 일의 자리의 숫자를 $y$라 하면 $x^2-xy+y^2=${S}$, $xy=${P}$이고, $x>y$, $y\\ge 0$이다.`,
             "미지수를 정하였으나 식을 하나만 세웠다.",
             "일의 자리의 숫자를 먼저 미지수로 놓아도 된다.",
             `곱의 조건을 $10x\\times y=${P}$로 세웠다.`,
           ],
           [
-            `$(x+y)^2=x^2+y^2+2xy=${S}+${2 * P}=${s * s}$이고 $x+y\\ge 0$이므로 $x+y=${s}$이다.`,
+            `$(x+y)^2=(x^2-xy+y^2)+3xy=${S}+${3 * P}=${s * s}$이고 $x+y\\ge 0$이므로 $x+y=${s}$이다.`,
             "$(x+y)^2$의 값은 구했으나 $x+y$의 값을 정하지 못했다.",
-            `$y^2$에 대한 이차방정식 $y^4-${S}y^2+${P * P}=0$으로 풀어도 된다.`,
-            "$(x+y)^2=x^2+y^2+xy$로 계산했다.",
+            `$x=\\dfrac{${P}}{y}$를 첫째 식에 넣은 $y^4-${S + P}y^2+${P * P}=0$을 $y^2$에 대한 이차방정식으로 풀어 $x$, $y$를 구해도 된다.`,
+            "$(x+y)^2=(x^2-xy+y^2)+2xy$로 계산했다.",
           ],
           [
-            `$(x-y)^2=x^2+y^2-2xy=${S}-${2 * P}=${d * d}$이고 $x>y$이므로 $x-y=${d}$이다.`,
+            `$(x-y)^2=(x^2-xy+y^2)-xy=${S}-${P}=${d * d}$이고 $x>y$이므로 $x-y=${d}$이다.`,
             "$(x-y)^2$의 값은 구했으나 $x-y$의 부호를 정하지 못했다.",
-            `$x+y=${s}$, $xy=${P}$이므로 $x$, $y$를 $t^2-${s}t+${P}=0$의 두 근으로 구해도 된다.`,
+            `$x+y=${s}$, $xy=${P}$이므로 $x$, $y$를 $t^2-${s}t+${P}=0$의 두 근으로 구하거나, 앞 단계에서 $y^2$에 대한 이차방정식으로 $x$, $y$를 구했으면 그 가운데 $x>y$인 것을 골라도 된다.`,
             `$x-y=${-d}$를 골라 십의 자리의 숫자가 더 작은 수를 얻었다.`,
           ],
           [
             `두 식을 더하면 $2x=${s + d}$이므로 $x=${a}$이고, $y=${b}$이다.`,
-            "$x$의 값은 구했으나 $y$의 값을 구하지 못했다.",
-            "두 식을 빼서 $y$의 값을 먼저 구해도 된다.",
+            "한 숫자는 구했으나 다른 숫자를 구하지 못했다.",
+            "두 식을 빼서 $y$의 값을 먼저 구하거나, 이차방정식의 두 근으로 이미 구한 $x$, $y$의 값을 써도 된다.",
             "두 식을 더한 뒤 $2$로 나누지 않았다.",
           ],
           `따라서 구하는 자연수는 $${10 * a + b}$이다.`,
@@ -920,14 +911,22 @@ export const applied21: readonly HighSpec[] = [
     },
     check([ST, PT]) {
       const [S, P] = [Number(ST), Number(PT)];
-      const pick = realPairs(side(`x^2+y^2=${S}`), side(`xy=${P}`)).filter(
+      // 두 자리 자연수를 모두 넣어, 조건 셋이 모두 있어야 답이 하나로 정해지는지 본다.
+      const F = (x: number, y: number) => x * x - x * y + y * y;
+      const ds = Array.from({ length: 90 }, (_, i) => [Math.floor(i / 10) + 1, i % 10] as const);
+      const count = (useF: boolean, useP: boolean, useOrder: boolean) =>
+        ds.filter(([x, y]) => (!useF || F(x, y) === S) && (!useP || x * y === P) && (!useOrder || x > y)).length;
+      need(count(false, true, true) >= 2, "곱의 조건만으로 답이 정해집니다.");
+      need(count(true, false, true) >= 2, "첫째 조건만으로 답이 정해집니다.");
+      need(count(true, true, false) >= 2, "크기 조건이 없어도 답이 정해집니다.");
+      const pick = realPairs(side(`x^2-xy+y^2=${S}`), side(`xy=${P}`)).filter(
         ([x, y]) => isWhole(x) && isWhole(y) && size(x) > size(y) && size(y) >= 0 && size(x) <= 9,
       );
-      need(pick.length === 1, "조건에 맞는 숫자가 하나로 정해지지 않습니다.");
+      need(pick.length === 1 && count(true, true, true) === 1, "조건에 맞는 숫자가 하나로 정해지지 않습니다.");
       const [[x, y]] = pick;
       return res(
         plus(times(x, n(10)), y),
-        [eq("x^2+y^2", S), eq("xy", P)],
+        [eq("x^2-xy+y^2", S), eq("xy", P)],
         [eq("x+y", plus(x, y))],
         [eq("x-y", plus(x, times(y, n(-1))))],
         [eq("x", x), eq("y", y)],

@@ -203,6 +203,68 @@ describe("값은 맞아도 지면에 남는 흠", () => {
       }
     }
   });
+  it("두 자리 수 문항은 조건 하나를 빼면 답이 하나로 정해지지 않는다", () => {
+    const digits = Array.from({ length: 90 }, (_, i) => [
+      Math.floor(i / 10) + 1,
+      i % 10,
+    ]);
+    const F = ([x, y]: number[]) => x * x - x * y + y * y;
+    const one = families.find(
+      (g) => g.high.spec.key === "two-digit-number-from-digit-squares-and-product",
+    )!;
+    for (const item of itemsOf(one)) {
+      const [, f, p] = /뺀 값은 \$(\d+)\$이고, 두 숫자의 곱은 \$(\d+)\$/
+        .exec(item.content)!
+        .map(Number);
+      const keep = (useF: boolean, useP: boolean, useOrder: boolean) =>
+        digits.filter(
+          (d) =>
+            (!useF || F(d) === f) &&
+            (!useP || d[0] * d[1] === p) &&
+            (!useOrder || d[0] > d[1]),
+        );
+      const all = keep(true, true, true);
+      expect(all, item.content).toHaveLength(1);
+      expect(item.answer).toBe(`$${10 * all[0][0] + all[0][1]}$`);
+      for (const less of [keep(false, true, true), keep(true, false, true), keep(true, true, false)])
+        expect(less.length, item.content).toBeGreaterThan(1);
+    }
+    const sum = families.find(
+      (g) =>
+        g.high.spec.key ===
+        "sum-of-two-digit-numbers-from-digit-form-and-reversal-difference",
+    )!;
+    for (const item of itemsOf(sum)) {
+      const [, f, gap] = /뺀 값이 \$(\d+)\$이고, .*?차가 \$(\d+)\$인/
+        .exec(item.content)!
+        .map(Number);
+      const total = (useF: boolean, useGap: boolean) =>
+        digits
+          .filter(
+            (d) =>
+              (!useF || F(d) === f) &&
+              (!useGap || Math.abs(9 * (d[0] - d[1])) === gap),
+          )
+          .reduce((s, d) => s + 10 * d[0] + d[1], 0);
+      expect(item.answer).toBe(`$${total(true, true)}$`);
+      expect(total(false, true), item.content).not.toBe(total(true, true));
+      expect(total(true, false), item.content).not.toBe(total(true, true));
+    }
+  });
+  it("직각삼각형의 둘레는 두 직각변의 곱이나 넓이와 같지 않다", () => {
+    const f = families.find(
+      (g) =>
+        g.high.spec.key === "perimeter-of-right-triangle-from-hypotenuse-and-area",
+    )!;
+    for (const item of itemsOf(f)) {
+      const [, c, S] = /빗변의 길이가 \$(\d+)\$이고 넓이가 \$(\d+)\$/
+        .exec(item.content)!
+        .map(Number);
+      const perimeter = Math.sqrt(c * c + 4 * S) + c;
+      expect(item.answer).toBe(`$${perimeter}$`);
+      expect([2 * S, S], item.content).not.toContain(perimeter);
+    }
+  });
 });
 
 describe("연립이차방정식의 유형", () => {
@@ -273,10 +335,7 @@ describe("연립이차방정식의 유형", () => {
     }
   });
   it("객관식은 한 유형 안에서 정답의 자리와 값이 겹치지 않는다", () => {
-    // HC10221 은 검토 반영(다음 커밋)에서 함께 맞춘다.
-    for (const f of families.filter(
-      (f) => f.formats[0] === "객관식" && f.high.lesson !== "HC10221",
-    )) {
+    for (const f of families.filter((f) => f.formats[0] === "객관식")) {
       const items = itemsOf(f);
       const values = items.map((i) => {
         const options = [...i.content.matchAll(/([①②③④⑤]) (.+)/g)];
