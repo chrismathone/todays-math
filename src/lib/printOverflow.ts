@@ -1130,23 +1130,49 @@ export function quickAnswerBoxPx(answers: readonly string[]): number {
     quickAnswerCellUnits,
   } = JASEUP_MEASURED_PX;
 
-  const cellPx = (answer: string) => {
+  const cellPx = (answer: string, span: number) => {
     const width = displayWidth(normalizeOcrText(answer ?? ""));
     return (
       quickAnswerCellBase +
-      Math.max(1, Math.ceil(width / quickAnswerCellUnits)) * quickAnswerCellLine
+      Math.max(1, Math.ceil(width / (quickAnswerCellUnits * span))) *
+        quickAnswerCellLine
     );
   };
 
-  let total = quickAnswerTitle;
-  const rows = Math.ceil(answers.length / quickAnswerColumns);
-  for (let i = 0; i < answers.length; i += quickAnswerColumns) {
-    // 한 행의 높이는 그 행에서 **가장 높은 칸**이다 (grid 행).
-    total += Math.max(
-      ...answers.slice(i, i + quickAnswerColumns).map((a) => cellPx(a)),
-    );
+  // 한 행의 높이는 그 행에서 **가장 높은 칸**이다 (grid 행). 긴 답은 칸을 더 쓰고, 남은 칸이 모자라면 다음 행으로 간다.
+  const rows: number[] = [];
+  let used = quickAnswerColumns;
+  for (const answer of answers) {
+    const span = quickAnswerSpan(answer);
+    if (used + span > quickAnswerColumns) {
+      rows.push(0);
+      used = 0;
+    }
+    used += span;
+    rows[rows.length - 1] = Math.max(rows.at(-1)!, cellPx(answer, span));
   }
-  return total + quickAnswerRowGap * (rows - 1);
+  return (
+    quickAnswerTitle +
+    rows.reduce((sum, row) => sum + row, 0) +
+    quickAnswerRowGap * (rows.length - 1)
+  );
+}
+
+/**
+ * 「빠른 정답」 한 칸이 네 열 가운데 몇 칸을 쓰나 — 원장님 2026-08-26 «1행 4개, 긴 답은 넘치지 않게».
+ *
+ * 글은 칸 안에서 줄을 바꾸지만 **수식 하나는 끊기지 않아** 옆 칸의 번호를 덮었다(2026-12-23 실측 224칸 중 29칸).
+ * 그래서 폭은 답 전체가 아니라 **가장 긴 수식**이 정한다. 번호(문 28)를 뺀 자리는 한 칸 35px · 두 칸 113px 이고,
+ * 이 상자의 수식은 표시폭 1 이 약 5.3px 이다.
+ */
+export function quickAnswerSpan(answer: string): 1 | 2 | 4 {
+  const widest = Math.max(
+    0,
+    ...(normalizeOcrText(answer ?? "").match(/\$[^$]*\$/g) ?? []).map((atom) =>
+      displayWidth(atom),
+    ),
+  );
+  return widest <= 7 ? 1 : widest <= 20 ? 2 : 4;
 }
 
 /**

@@ -2130,6 +2130,32 @@ export const ITEMS: PrintCheckItem[] = [
     changedOn: "2026-08-26",
   },
   {
+    id: "high-paper-20261223",
+    title: "고등 여섯 과목의 시험지와 정답지 · 빠른 정답의 긴 답",
+    changed:
+      "고등 과목(공통수학1 · 공통수학2 · 대수 · 미적분1 · 확률과 통계 · 기하)을 출제 범위에 열면서 지면을 맞췄다. " +
+      "빠른 정답에서 한 칸보다 긴 식은 두 칸이나 한 줄을 다 쓴다(짧은 답은 1행 4개 그대로 · 중등 시험지도 같다). " +
+      "행렬과 다항식의 이름은 기울인 글자로, 로그의 밑은 log 에 붙여 찍는다.",
+    look:
+      "① 정답지 첫 장의 빠른 정답에서 긴 답이 옆 칸의 번호를 덮지 않는가. " +
+      "② 짧은 답만 있는 행은 전처럼 네 칸인가. " +
+      "③ 행렬 문항의 A · B · AB 가 기울어져 있고, 도형 문항의 점 이름은 곧은가. " +
+      "④ 로그의 밑이 log 바로 아래에 붙어 있는가. " +
+      "⑤ 분수와 적분이 이어지는 줄이 위아래로 겹치지 않는가.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/print/PrintAnswerKeyPage.tsx",
+      "src/lib/printOverflow.ts (quickAnswerSpan)",
+      "src/lib/math/textPreprocess.ts (italicizeAlgebraNames)",
+      "src/contracts/supportedGrades.ts",
+    ],
+    scale: "고등 출제 문항 18,855개 · 빠른 정답은 모든 학년의 정답지",
+    needs:
+      "대수나 미적분1 한 단원으로 20문항 시험지와 정답지, 중3 시험지의 정답지 한 장",
+    status: "대기",
+    changedOn: "2026-12-23",
+  },
+  {
     id: "print-quick-answer-1col",
     title: "정답지: 빠른 정답 상자 1단 내 유연 격자(flex-wrap) 압축",
     changed:

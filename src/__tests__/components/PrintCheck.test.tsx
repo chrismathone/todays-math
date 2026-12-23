@@ -310,7 +310,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 206: listening-practice-a4-steps — 듣기 과제 리포트의 «받아쓰기 · 다시 듣기 없는 과제».
     // 207: listening-practice-exam-homework — «실전처럼» 낸 과제의 학생 A4 · 검사표(2026-12-23).
     // 208: high-common1-quadratic-graphs-20261223 — 공통수학1 이차함수 자체 문항의 그래프 · 도형 그림.
-    expect(ITEMS.length).toBe(209);
+    // 210: high-paper-20261223 — 고등 여섯 과목의 시험지 · 빠른 정답의 긴 답(원장님 2026-12-23).
+    expect(ITEMS.length).toBe(210);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
