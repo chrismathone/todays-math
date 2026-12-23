@@ -57,6 +57,7 @@ import MakerKinds, { type MakerKind } from "./maker/MakerKinds";
 import MakerTabs from "./maker/MakerTabs";
 import m from "./maker/maker.module.css";
 import EnglishPrepView from "./EnglishPrepView";
+import type { ReadingSetOption } from "./reading-task/source";
 import {
   SOURCE_LABEL,
   examLabel,
@@ -132,7 +133,13 @@ export type EnglishStudioProps = {
   onSheetOpened?: (version: number) => void;
 };
 
-type EditorSeed = { id: string; examId: string; set?: EnglishSet };
+type EditorSeed = {
+  id: string;
+  examId: string;
+  set?: EnglishSet;
+  /** 이 세트로 «과제 내기»를 열었다 — 편집 화면은 숨길 뿐이라 돌아오면 보던 그대로다 */
+  assign?: ReadingSetOption;
+};
 
 /** Mount on first visit, then keep drafts and in-flight saves across menu changes. */
 function PersistentView({
@@ -315,11 +322,19 @@ export default function EnglishStudio({
     examList[0] ||
     null;
   const examId = exam?.id ?? null;
+  /** 열어 둔 세트의 시험 */
+  const editorExam =
+    (editor && examList.find((item) => item.id === editor.examId)) || exam;
 
   const selectExam = useCallback((id: string | null) => {
     setRequestedExamId(id);
     storeExam(id);
   }, []);
+  /** 세트에서 연 «과제 내기»를 닫는다 — 보던 세트가 선다 */
+  const closeAssign = useCallback(
+    () => setEditor((now) => now && { ...now, assign: undefined }),
+    [],
+  );
   const requestEditor = useCallback(
     (next: EditorSeed) => {
       const open = () => {
@@ -329,6 +344,7 @@ export default function EnglishStudio({
       };
       // Reopening the same set only reveals its preserved draft.
       if (editorId.current === next.id) {
+        closeAssign();
         callbacks.current.onNavigate("english-library");
       } else if (editorRef.current) {
         editorRef.current.requestLeave(open);
@@ -336,7 +352,7 @@ export default function EnglishStudio({
         open();
       }
     },
-    [selectExam],
+    [selectExam, closeAssign],
   );
   const acceptBankSeed = useCallback(
     (id?: string) => {
@@ -558,6 +574,8 @@ export default function EnglishStudio({
   // «지문 과제»는 시험 목록을 읽은 뒤에만 — 읽는 중의 화면은 갈래가 달라, 열어 둔 과제가 도중에 걷힌다.
   const canTask = readingTask && canLibrary && exams.status === "ready";
   const showTask = canTask && taskOpen && view === "english-library" && !editor;
+  const assign = canTask ? editor?.assign : undefined;
+  const showAssign = !!assign && view === "english-library";
   const libraryActions = canTask ? (
     <button type="button" onClick={() => setTaskOpen(true)}>
       지문 과제
@@ -741,9 +759,24 @@ export default function EnglishStudio({
           />
         </PersistentView>
       )}
+      {/* 세트에서 연 것은 따로 산다 — 보관함에서 쓰던 과제를 덮지 않는다 */}
+      {assign && (
+        <div hidden={!showAssign}>
+          <ReadingTaskPanel
+            key={assign.id}
+            active={showAssign}
+            set={assign}
+            backLabel="보던 세트"
+            onBack={closeAssign}
+          />
+        </div>
+      )}
       <div
         hidden={
-          view === "english-questions" || view === "english-maker" || showTask
+          view === "english-questions" ||
+          view === "english-maker" ||
+          showTask ||
+          showAssign
         }
       >
         {!exam && view === "english-library" ? (
@@ -789,18 +822,32 @@ export default function EnglishStudio({
           </>
         ) : (
           <>
-            {canLibrary && editor && (
+            {canLibrary && editor && editorExam && (
               <div hidden={view !== "english-library"}>
                 <EnglishEditor
                   ref={editorRef}
                   key={editor.id}
                   setId={editor.id}
                   initialSet={editor.set}
-                  exam={
-                    examList.find((item) => item.id === editor.examId) ?? exam
-                  }
+                  exam={editorExam}
                   onBack={() => setEditor(null)}
                   onNotice={(message) => onNotice(message)}
+                  onAssign={
+                    canTask
+                      ? (set) =>
+                          setEditor({
+                            ...editor,
+                            assign: {
+                              id: set.id,
+                              title: set.title,
+                              examId: set.examId,
+                              exam: `${editorExam.school} · ${examLabel(editorExam)}`,
+                              status: set.status,
+                              questions: set.questions.length,
+                            },
+                          })
+                      : undefined
+                  }
                   onSaved={(saved) => {
                     setBankVersion((version) => version + 1);
                     setEditor((current) =>

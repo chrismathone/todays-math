@@ -5,7 +5,7 @@
  * 멱등 열쇠는 창을 열 때 하나다. 응답을 잃고 다시 눌러도 과제는 하나이고, 앞 요청이 다른 내용으로 이미 들어가 있으면(409)
  * 그때만 새 열쇠로 바꿔 «이 설정으로 새로 내기»를 받는다.
  */
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import {
   ENGLISH_READING_CLASSES_MAX,
@@ -50,11 +50,17 @@ const TITLE_MAX = 160;
 
 export function TaskForm({
   source,
+  set,
   onBack,
+  onCancel = onBack,
   onCreated,
 }: {
   source: ReadingTaskSource;
+  /** 처음부터 담아 둘 세트 — 목록을 읽는 중이거나 못 읽어도 이 값으로 보이고 낼 수 있다 */
+  set?: ReadingSetOption;
+  /** 낸 과제 목록으로 */
   onBack: () => void;
+  onCancel?: () => void;
   onCreated: (task: ReadingTaskDetail, created: boolean) => void;
 }) {
   const today = source.today();
@@ -64,7 +70,7 @@ export function TaskForm({
   /** 앞 요청이 다른 내용으로 들어가 있어 새 열쇠를 쥐었다 */
   const [fresh, setFresh] = useState(false);
   const [title, setTitle] = useState("");
-  const [setIds, setSetIds] = useState<string[]>([]);
+  const [setIds, setSetIds] = useState<string[]>(set ? [set.id] : []);
   const [target, setTarget] = useState<Target>(EMPTY_TARGET);
   const [startDate, setStartDate] = useState(today);
   const [dueDate, setDueDate] = useState(() => addDays(today, 7));
@@ -75,14 +81,16 @@ export function TaskForm({
   const [error, setError] = useState<{ text: string; lines: string[] } | null>(
     null,
   );
+  // 보관함에서 쓰던 과제와 세트에서 연 과제가 같이 살아 있을 수 있다 — 고정 id 면 이름표가 숨은 쪽 칸을 가리킨다
+  const titleId = useId();
   const setsRef = useRef<HTMLButtonElement>(null);
   const targetRef = useRef<HTMLButtonElement>(null);
 
   const rules = effectiveRules(picked);
   const endDate = due === "on" ? dueDate : null;
   const chosen = setIds
-    .map((id) => sets.value?.find((set) => set.id === id))
-    .filter((set): set is ReadingSetOption => !!set);
+    .map((id) => [...(sets.value ?? []), set].find((one) => one?.id === id))
+    .filter((one): one is ReadingSetOption => !!one);
   const classList = classes.value ?? [];
   // 두 반에 다니는 학생은 한 번만 센다 — 서버도 한 번만 건다
   const students = new Set([
@@ -236,9 +244,9 @@ export function TaskForm({
                   </ol>
                 ) : null}
               </Field>
-              <Field label="제목" htmlFor="reading-task-title" span>
+              <Field label="제목" htmlFor={titleId} span>
                 <input
-                  id="reading-task-title"
+                  id={titleId}
                   className={s.input}
                   maxLength={TITLE_MAX}
                   value={title}
@@ -376,7 +384,7 @@ export function TaskForm({
                   "낸 뒤에 세트를 고쳐도 이 과제의 문항과 정답은 바뀌지 않습니다."}
               </p>
               <div className={`${s.row} ${s.end}`}>
-                <button type="button" className={s.btn} onClick={onBack}>
+                <button type="button" className={s.btn} onClick={onCancel}>
                   취소
                 </button>
                 <button

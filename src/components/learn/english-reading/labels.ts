@@ -100,3 +100,23 @@ export const RESULT_TEXT = {
   wrong: "오답",
   pending: "확인 중",
 } as const;
+
+// ── 주간 오답 ─────────────────────────────────────────────
+
+/** 다시 푼 답을 기계가 못 가렸다 — 선생님의 판정을 기다리는 것이 아니다 */
+export const COMPARE_LINE = "모범 답과 견주어 보세요";
+
+export const weekLabel = (week: { from: string; to: string }) =>
+  `${dayLabel(week.from)} ~ ${dayLabel(week.to)}`;
+
+/** 푸는 사이 오답 묶음이 바뀌어 채점이 거절되고 다시 불러왔을 때 — `left` 는 더 풀 문항이 있나, `dropped` 는 답을 쓴 채 빠진 문항의 수 */
+export const weeklyStaleLine = (left: boolean, dropped: number) =>
+  [
+    "그사이 오답이 바뀌어 다시 불러왔습니다.",
+    dropped ? `빠진 문항 ${dropped}개에 쓴 답은 채점하지 않습니다.` : null,
+    left
+      ? "남은 답은 그대로입니다. 확인하고 다시 채점해 주세요."
+      : "이 주에 더 풀 문항이 없습니다.",
+  ]
+    .filter(Boolean)
+    .join(" ");

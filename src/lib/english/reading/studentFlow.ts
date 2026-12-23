@@ -9,6 +9,7 @@
 import type {
   EnglishReadingAttemptState,
   EnglishReadingGrade,
+  EnglishReadingQuestion,
   EnglishReadingRules,
   EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
@@ -182,6 +183,12 @@ function openAttempt<A extends ReadingFlowAttempt>(
   return attempt;
 }
 
+/** 번호 문항에 낼 수 있는 답인가 — 있는 보기의 번호 하나 */
+export const isReadingChoice = (
+  question: Pick<EnglishReadingQuestion, "options">,
+  value: string,
+) => /^[1-5]$/.test(value) && Number(value) <= question.options.length;
+
 /**
  * 보낸 답을 지금 걸음에 얹는다 — 지금 걸음의 문항이 아니거나 번호 문항에 번호가 아닌 답이면 거절한다.
  * 빈 답은 지운다.
@@ -211,10 +218,7 @@ function mergeAnswers(
       delete merged[id];
       continue;
     }
-    if (
-      question.key.kind === "choice" &&
-      !(/^[1-5]$/.test(value) && Number(value) <= question.options.length)
-    )
+    if (question.key.kind === "choice" && !isReadingChoice(question, value))
       throw readingInvalid("보기 번호를 고르세요.", { question: id });
     merged[id] = question.key.kind === "choice" ? value : raw;
   }

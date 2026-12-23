@@ -5,13 +5,16 @@ import { useState } from "react";
 
 import { createHttpReadingTaskSource } from "./httpSource";
 import { ReadingTaskTeacher } from "./ReadingTaskTeacher";
+import type { ReadingSetOption } from "./source";
 
 export default function ReadingTaskPanel({
   active,
+  set,
   backLabel,
   onBack,
 }: {
   active: boolean;
+  set?: ReadingSetOption;
   backLabel: string;
   onBack: () => void;
 }) {
@@ -20,6 +23,7 @@ export default function ReadingTaskPanel({
     <ReadingTaskTeacher
       source={source}
       active={active}
+      set={set}
       backLabel={backLabel}
       onBack={onBack}
     />

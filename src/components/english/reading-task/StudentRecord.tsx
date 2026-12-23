@@ -34,11 +34,20 @@ import {
   ReadingRequestError,
   readingErrorText,
   type ReadingRecordQuestion,
+  type ReadingRecordSuggestion,
   type ReadingStudentRecord,
   type ReadingTarget,
   type ReadingTaskDetail,
   type ReadingTaskSource,
 } from "./source";
+import {
+  roundText,
+  seenSuggestions,
+  suggestedPicks,
+  suggestionReason,
+  suggestionTitle,
+  unsuggested,
+} from "./suggestionModel";
 import { useReading } from "./useReading";
 
 const VERDICT_OPTIONS = [
@@ -51,11 +60,14 @@ export function StudentRecord({
   task,
   target,
   onBack,
+  onWeekly,
 }: {
   source: ReadingTaskSource;
   task: ReadingTaskDetail;
   target: ReadingTarget;
   onBack: () => void;
+  /** 이 학생의 주간 오답으로 */
+  onWeekly: () => void;
 }) {
   const { studentId } = target;
   const reading = useReading(`${task.id}|${studentId}`, (signal) =>
@@ -64,6 +76,8 @@ export function StudentRecord({
   const [picks, setPicks] = useState<Record<string, ReadingPick>>({});
   const [chosen, setChosen] = useState(1);
   const [busy, setBusy] = useState(false);
+  /** AI 제안을 받는 중 — 몇 분이 걸릴 수 있어 `busy` 와 따로 둔다. 그동안에도 판정을 저장할 수 있다 */
+  const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   /** 이 화면을 연 뒤에 취소된 과제 — `task` 는 화면을 열 때의 것이다 */
@@ -78,6 +92,10 @@ export function StudentRecord({
     ? Math.min(ENGLISH_READING_GRANT_MAX, grantLeft(record))
     : 0;
   const count = Math.min(chosen, most);
+  const askable = record ? unsuggested(record).length : 0;
+  const suggested = record ? suggestedPicks(record, verdicts) : [];
+  /** 제안이 보이는 표는 판정 칸을 넓힌다 */
+  const wide = Object.keys(record?.suggestions ?? {}).length > 0;
 
   /** 바꾸고 돌려받은 기록을 그 자리에 놓는다. 거절(409)이면 보던 것이 낡은 것이다 — 다시 읽어 지금 것을 보이고 까닭을 적는다 */
   async function change(
@@ -124,6 +142,7 @@ export function StudentRecord({
           attempt: now.attempt!,
           revision: now.revision!,
           verdicts,
+          ...seenSuggestions(now, verdicts),
         }),
       `판정 ${picked}개를 저장했습니다.`,
       {
@@ -132,6 +151,28 @@ export function StudentRecord({
         onDone: () => setPicks({}),
       },
     );
+  /** AI 제안을 받는다 — 끝나든 끊기든 기록을 다시 읽는다. 응답을 잃어도 그사이 적힌 제안은 남아 있다 */
+  async function suggest() {
+    setAsking(true);
+    setError("");
+    setStatus("");
+    try {
+      setStatus(roundText(await source.suggest(task.id, studentId)));
+    } catch (e) {
+      setError(readingErrorText(e));
+    } finally {
+      setAsking(false);
+      reading.reload();
+    }
+  }
+  /** 정답 · 오답 제안대로 고른다 — 고르기만 하고 저장은 «판정 저장»이다. 이미 고른 문항은 그대로 둔다 */
+  const takeSuggested = () =>
+    setPicks((before) => ({
+      ...before,
+      ...Object.fromEntries(
+        suggested.map(([row, verdict]) => [row.id, pickOf(row, verdict)]),
+      ),
+    }));
   const limitOf = (now: ReadingStudentRecord) =>
     task.rules.maxAttempts + now.extraAttempts;
   const grant = (now: ReadingStudentRecord) =>
@@ -178,6 +219,9 @@ export function StudentRecord({
           ) : null}
           {record?.revokedAt ? <span className={s.pill}>뺌</span> : null}
         </span>
+        <button type="button" className={`${s.btn} ${s.sm}`} onClick={onWeekly}>
+          주간 오답
+        </button>
         {record && !record.revokedAt && !cancelled ? (
           <div className={t.actions}>
             {most ? (
@@ -252,19 +296,50 @@ export function StudentRecord({
               아직 제출한 답이 없습니다. 제출한 뒤에 판정할 수 있습니다.
             </p>
           ) : null}
+          {askable || suggested.length ? (
+            <div className={t.suggestBar}>
+              {askable ? (
+                <button
+                  type="button"
+                  className={s.btn}
+                  disabled={asking}
+                  onClick={() => void suggest()}
+                >
+                  {asking ? "AI 제안 받는 중" : "AI 제안 받기"}
+                </button>
+              ) : null}
+              {suggested.length ? (
+                <button
+                  type="button"
+                  className={s.btn}
+                  disabled={busy}
+                  onClick={takeSuggested}
+                >
+                  제안대로 고르기
+                </button>
+              ) : null}
+              <span className={s.mut}>
+                AI 제안은 점수에 들어가지 않습니다. 판정을 골라 저장해야
+                반영됩니다.
+              </span>
+            </div>
+          ) : null}
           {task.snapshot.sets.map((set) => (
             <section
               key={set.id}
               className={`${s.card} ${t.setCard} ${t.tableCard}`}
             >
               <h3>{set.title}</h3>
-              <table className={s.tb} aria-label={set.title}>
+              <table
+                className={wide ? `${s.tb} ${t.suggested}` : s.tb}
+                aria-label={set.title}
+              >
                 <colgroup>
                   <col style={{ width: 56 }} />
                   <col style={{ width: 96 }} />
                   <col />
                   <col />
-                  <col style={{ width: 128 }} />
+                  <col style={{ width: wide ? 240 : 128 }} />
                   {record.revision === null ? null : (
                     <col style={{ width: 156 }} />
                   )}
@@ -310,7 +385,10 @@ export function StudentRecord({
                             keyText(question.key)
                           )}
                         </td>
-                        <VerdictCell row={row} />
+                        <VerdictCell
+                          row={row}
+                          suggestion={record.suggestions?.[row.id]}
+                        />
                         {record.revision === null ? null : (
                           <td className={t.judge}>
                             {row.askedIn !== null ? (
@@ -362,13 +440,25 @@ export function StudentRecord({
   );
 }
 
-function VerdictCell({ row }: { row: ReadingRecordQuestion }) {
+function VerdictCell({
+  row,
+  suggestion,
+}: {
+  row: ReadingRecordQuestion;
+  suggestion?: ReadingRecordSuggestion;
+}) {
   if (!row.verdict) return <td>—</td>;
   return (
     <td className={t.verdict} data-verdict={row.verdict}>
       <b>{VERDICT_TEXT[row.verdict]}</b>
       {row.verdict !== "pending" && row.by ? (
         <small>{JUDGE_TEXT[row.by]}</small>
+      ) : null}
+      {suggestion ? (
+        <span className={t.suggestion}>
+          {suggestionTitle(suggestion)}
+          <small>{suggestionReason(suggestion)}</small>
+        </span>
       ) : null}
     </td>
   );

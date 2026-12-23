@@ -27,9 +27,7 @@ import {
 import type { EnglishReadingStudentView } from "@/contracts/englishReadingStudent.contract";
 
 import {
-  answerRows,
   BLOCK_LINE,
-  CIRCLED,
   clockLabel,
   closedSolvingLine,
   dueLabel,
@@ -39,6 +37,13 @@ import {
   unsavedLine,
 } from "./labels";
 import s from "./reading.module.css";
+import {
+  blank,
+  PassageSheet,
+  QuestionCard,
+  RESULT_TONE,
+  ReviewCard,
+} from "./ReadingParts";
 import {
   readingClosed,
   readingErrorLine,
@@ -50,7 +55,6 @@ import {
 
 type View = EnglishReadingStudentView;
 type Bundle = View["sets"][number]["bundles"][number];
-type Question = Bundle["questions"][number];
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "failed";
 
 /** 답을 고친 뒤 저장까지 기다리는 시간 */
@@ -62,11 +66,6 @@ const SAVE_LINE: Record<SaveState, string> = {
   saved: "저장됨",
   failed: "저장하지 못했습니다",
 };
-const RESULT_TONE = {
-  correct: "done",
-  wrong: "wrong",
-  pending: "wait",
-} as const;
 
 const openBundleOf = (view: View): Bundle | null =>
   view.sets
@@ -79,231 +78,6 @@ const stepKeyOf = (view: View) =>
   view.attempt?.status === "open"
     ? stepKey(view.attempt.ordinal, view.attempt.step)
     : null;
-
-const blank = (value: string | null | undefined) => !value || !value.trim();
-
-const CIRCLED_MARK = /([①-⑳])/;
-
-/** 앱 글꼴의 원문자(①~⑳)는 글자보다 작게 그려진다 — 편집 화면과 같은 값으로 키운다 */
-function marked(text: string) {
-  if (!CIRCLED_MARK.test(text)) return text;
-  return text.split(CIRCLED_MARK).map((piece, order) =>
-    CIRCLED_MARK.test(piece) ? (
-      <span className={s.circled} key={order}>
-        {piece}
-      </span>
-    ) : (
-      piece
-    ),
-  );
-}
-
-/** 발문 — 서버가 가른 조각 그대로(밑줄 · 부정어의 굵은 밑줄) */
-function Prompt({ parts }: { parts: NonNullable<Question["prompt"]> }) {
-  return (
-    <p className={s.prompt}>
-      {parts.map((part, order) =>
-        part.underline ? (
-          <u key={order}>
-            {part.strong ? (
-              <strong>{marked(part.text)}</strong>
-            ) : (
-              marked(part.text)
-            )}
-          </u>
-        ) : (
-          <span key={order}>{marked(part.text)}</span>
-        ),
-      )}
-    </p>
-  );
-}
-
-/** 보기 — 시험지 꼴(번호 원 + 글). 글이 없는 문항은 번호만 한 줄로 */
-function ChoiceList({
-  question,
-  value,
-  onChange,
-  answerKey,
-}: {
-  question: Question;
-  value: string | null;
-  /** 없으면 읽기 전용(결과 · 해설) */
-  onChange?: (value: string) => void;
-  /** 해설에서 — 정답 번호 */
-  answerKey?: string;
-}) {
-  const texts = Array.from(
-    { length: question.choices },
-    (_, i) => question.options?.[i] ?? "",
-  );
-  const pills = texts.every((text) => !text);
-  return (
-    <div className={pills ? `${s.choices} ${s.pills}` : s.choices}>
-      {texts.map((text, i) => {
-        const n = String(i + 1);
-        const body = (
-          <>
-            <span className={s.cn} data-number={i + 1} aria-hidden="true" />
-            {pills ? null : <span className={s.choiceText}>{text}</span>}
-          </>
-        );
-        return onChange ? (
-          <label key={n} className={s.choice}>
-            <input
-              className="sr-only"
-              type="radio"
-              name={`reading-${question.id}`}
-              checked={value === n}
-              onChange={() => onChange(n)}
-              aria-label={text ? `${CIRCLED[i]} ${text}` : CIRCLED[i]}
-            />
-            {body}
-          </label>
-        ) : (
-          <div
-            key={n}
-            className={s.choice}
-            data-mine={value === n ? "true" : undefined}
-            data-key={answerKey === n ? "true" : undefined}
-          >
-            {body}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-const choiceMark = (value: string | null) =>
-  value && /^[1-5]$/.test(value) ? CIRCLED[Number(value) - 1]! : null;
-
-function QuestionCard({
-  question,
-  value,
-  locked,
-  onChange,
-}: {
-  question: Question;
-  value: string;
-  /** 답을 더 받지 않는다 — 보이기만 한다 */
-  locked: boolean;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <fieldset
-      className={s.q}
-      disabled={locked}
-      aria-label={`${question.number}번 ${question.label}`}
-    >
-      <div className={s.qHead}>
-        <span className={s.qNo}>{question.number}</span>
-        <span className={s.chip}>{question.label}</span>
-      </div>
-      {question.prompt ? <Prompt parts={question.prompt} /> : null}
-      {question.kind === "choice" ? (
-        <ChoiceList
-          question={question}
-          value={value || null}
-          onChange={onChange}
-        />
-      ) : (
-        <textarea
-          className={s.answer}
-          rows={answerRows(question.label)}
-          value={value}
-          maxLength={3000}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label={`${question.number}번 답`}
-          placeholder="답"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-      )}
-    </fieldset>
-  );
-}
-
-/** 결과 · 해설의 문항 — 고칠 수 없다. 정답과 해설은 서버가 실어 준 때에만 */
-function ReviewCard({ question }: { question: Question }) {
-  const review = question.review;
-  const mine =
-    question.kind === "choice"
-      ? (choiceMark(question.answer) ?? "없음")
-      : blank(question.answer)
-        ? "없음"
-        : question.answer!;
-  return (
-    <fieldset
-      className={s.q}
-      aria-label={`${question.number}번 ${question.label}`}
-    >
-      <div className={s.qHead}>
-        <span className={s.qNo}>{question.number}</span>
-        <span className={s.chip}>{question.label}</span>
-        {question.result ? (
-          <span className={s.chip} data-tone={RESULT_TONE[question.result]}>
-            {RESULT_TEXT[question.result]}
-          </span>
-        ) : null}
-      </div>
-      {question.prompt ? <Prompt parts={question.prompt} /> : null}
-      {question.kind === "choice" ? (
-        <ChoiceList
-          question={question}
-          value={question.answer}
-          answerKey={review?.answer}
-        />
-      ) : null}
-      <p className={s.answers}>
-        <span>내 답 {marked(mine)}</span>
-        {review ? (
-          <span data-tone="key">
-            정답{" "}
-            {marked(
-              question.kind === "choice"
-                ? (choiceMark(review.answer) ?? review.answer)
-                : review.answer,
-            )}
-          </span>
-        ) : null}
-      </p>
-      {review?.explanation ? (
-        <dl className={s.reviewRow}>
-          <dt>해설</dt>
-          <dd>{review.explanation}</dd>
-        </dl>
-      ) : null}
-    </fieldset>
-  );
-}
-
-/** 폰 — 문항을 풀다가 지문을 다시 본다(아래에서 올라오는 창) */
-function PassageSheet({
-  passage,
-  onClose,
-}: {
-  passage: string;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal?.();
-  }, []);
-  return (
-    <dialog ref={ref} className={s.sheet} onClose={onClose} aria-label="지문">
-      <div className={s.sheetHead}>
-        <h2>지문</h2>
-        <button type="button" className={s.btn} onClick={onClose}>
-          닫기
-        </button>
-      </div>
-      <p className={s.passageText}>{passage}</p>
-    </dialog>
-  );
-}
 
 export function ReadingTaskApp({
   taskId,

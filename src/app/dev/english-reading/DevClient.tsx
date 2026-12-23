@@ -5,21 +5,28 @@ import { useMemo, useState } from "react";
 
 import { ReadingTaskApp } from "@/components/learn/english-reading/ReadingTaskApp";
 import { ReadingTasks } from "@/components/learn/english-reading/ReadingTasks";
+import { ReadingWeekly } from "@/components/learn/english-reading/ReadingWeekly";
 import learn from "@/components/learn/learn.module.css";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
 
 import { readingDevSource, readingDevTasks } from "./fixture";
+import { weeklyDevSource } from "./weeklyFixture";
+
+/** 주간 오답의 자리 — 과제 번호와 겹치지 않는다 */
+const WEEKLY = "weekly";
 
 export function ReadingDevClient({
   today,
   taskId,
 }: {
   today: string;
+  /** 바로 열 과제의 번호 — `weekly` 면 주간 오답 */
   taskId: string | null;
 }) {
   const source = useMemo(() => readingDevSource(today), [today]);
+  const weekly = useMemo(() => weeklyDevSource(today), [today]);
   const known = useMemo(
-    () => new Set(readingDevTasks(today).map((task) => task.id)),
+    () => new Set([WEEKLY, ...readingDevTasks(today).map((task) => task.id)]),
     [today],
   );
   const [open, setOpen] = useState<string | null>(
@@ -38,7 +45,8 @@ export function ReadingDevClient({
           borderBottom: "1px solid #eadfa8",
         }}
       >
-        시연 화면 ({today}) — 지어낸 과제 다섯. 새로 고치면 처음으로 돌아갑니다.
+        시연 화면 ({today}) — 지어낸 과제 다섯과 네 주의 오답. 새로 고치면
+        처음으로 돌아갑니다.
       </p>
       <StudentAppShell
         student={{ name: "시연 학생" }}
@@ -59,7 +67,9 @@ export function ReadingDevClient({
             setOpen(new URLSearchParams(target).get("task"));
           }}
         >
-          {open ? (
+          {open === WEEKLY ? (
+            <ReadingWeekly source={weekly} listHref={href(null)} />
+          ) : open ? (
             <ReadingTaskApp
               key={open}
               taskId={open}
@@ -67,7 +77,12 @@ export function ReadingDevClient({
               listHref={href(null)}
             />
           ) : (
-            <ReadingTasks source={source} taskHref={href} backHref={null} />
+            <ReadingTasks
+              source={source}
+              weekly={{ source: weekly, href: href(WEEKLY) }}
+              taskHref={href}
+              backHref={null}
+            />
           )}
         </div>
       </StudentAppShell>

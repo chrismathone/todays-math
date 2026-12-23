@@ -88,6 +88,24 @@ it("늦은 판정으로 마지막 응시에 빠진 오답이 있는 학생 — �
   expect(screen.queryByText(/마지막 응시에 나오지 않은/)).toBeNull();
 });
 
+it("AI 판정 제안 — 받아서 제안대로 고르고 저장하면 판정 대기가 준다(제안은 지어낸 것)", async () => {
+  await screen.findByRole("table", { name: "낸 과제" });
+  click("3주차 지문 — 개구리 · 도서관 열기");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "김가온 답 보기" }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "AI 제안 받기" }));
+  await screen.findByText(/^AI 제안 \d개를 받았습니다\.$/);
+  expect((await screen.findAllByText(/^AI 제안 정답/)).length).toBeGreaterThan(
+    0,
+  );
+  const before = screen.getAllByText("확인 중").length;
+  click("제안대로 고르기");
+  click("판정 저장");
+  await screen.findByText(/^판정 \d개를 저장했습니다\.$/);
+  expect(screen.queryAllByText("확인 중").length).toBeLessThan(before);
+});
+
 it("새 과제를 낸다 — 얼릴 수 없는 세트는 고칠 자리를 알린다", async () => {
   await screen.findByRole("table", { name: "낸 과제" });
   click("과제 내기");

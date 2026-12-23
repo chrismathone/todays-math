@@ -8,6 +8,11 @@ import type {
   EnglishReadingStudentTask,
   EnglishReadingStudentView,
 } from "@/contracts/englishReadingStudent.contract";
+import type {
+  EnglishReadingWeeklyAnswers,
+  EnglishReadingWeeklyResult,
+  EnglishReadingWeeklyView,
+} from "@/contracts/englishReadingWeekly.contract";
 
 export type ReadingAnswers = Record<string, string>;
 
@@ -42,6 +47,17 @@ export interface ReadingSource {
     taskId: string,
     input: { attempt: number },
   ): Promise<EnglishReadingStudentView>;
+}
+
+/** 주간 오답 다시 풀기 — 과제의 원천과 따로다. 이것을 못 읽어도 받은 과제는 그대로 보여야 한다 */
+export interface ReadingWeeklySource {
+  weekly(): Promise<EnglishReadingWeeklyView>;
+  /**
+   * 적은 문항만 채점한다. 같은 `requestId` 로 다시 보내면 처음 채점을 돌려준다. 묶음에서 빠진 문항이 섞이면 409 `CONFLICT`
+   */
+  answerWeekly(
+    input: EnglishReadingWeeklyAnswers,
+  ): Promise<EnglishReadingWeeklyResult>;
 }
 
 export class ReadingSourceError extends Error {

@@ -43,6 +43,7 @@ import {
   ListeningRuntimeError,
   student as listeningStudent,
 } from "../listening/runtime/database";
+import { listEnglishSetOptions } from "../questionBank";
 import type { ReadingSourceSet } from "./freeze";
 import type { ReadingHttpDeps } from "./http";
 import { createReadingService, type ReadingTeacherAccess } from "./service";
@@ -52,6 +53,7 @@ import {
   type ReadingDatabase,
   type ReadingSql,
 } from "./store";
+import { suggestionSettings } from "./suggestions/settings";
 
 function bind(
   client: Pick<Prisma.TransactionClient, "$queryRawUnsafe">,
@@ -246,6 +248,7 @@ async function teacherAccess(userId: string): Promise<ReadingTeacherAccess> {
           : [];
       });
     },
+    setOptions: () => listEnglishSetOptions(db, account),
     async classStudentIds(classId, tx) {
       if (tx) {
         const { client, scope } = await recheck(tx);
@@ -320,6 +323,14 @@ export const readingService = createReadingService({
   db: readingDatabase,
   now: () => new Date(),
   newId: () => crypto.randomUUID(),
+  suggestion: {
+    settings: suggestionSettings,
+    // 부를 때만 싣는다 — 학생 라우트도 이 모듈을 읽는다
+    send: async (input) =>
+      (await import("./suggestions/transport.server")).sendReadingSuggestion(
+        input,
+      ),
+  },
 });
 
 export const readingHttpDeps: ReadingHttpDeps = {

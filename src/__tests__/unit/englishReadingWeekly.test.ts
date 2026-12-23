@@ -369,6 +369,90 @@ describe("주간 오답 — 다시 푼 문항", () => {
       "2026-12-14": [id(1, "s1q2"), id(1, "s1q4")],
     });
   });
+
+  /** 이 묶음에서 다시 푼 답을 붙인다 — 주제(`s1q2`)의 것 */
+  const reviewed = (
+    row: WeeklyReadingRecord,
+    ...reviews: [at: string, verdict: "correct" | "wrong" | "pending"][]
+  ): WeeklyReadingRecord => ({
+    ...row,
+    reviews: reviews.map(([at, verdict]) => ({
+      question_id: "s1q2",
+      verdict,
+      answered_at: kst(at),
+    })),
+  });
+
+  it("이 묶음에서 다시 맞힌 문항도 «다시 풀어 맞힘»이다 — 틀린 때보다 뒤에 맞힌 것만, 틀린 것 · 판정 대기는 아니다", () => {
+    const row = record(1, [
+      { at: kst("2026-12-16T20:00:00"), answers: TOPIC_WRONG },
+    ]);
+    const solved = (...reviews: Parameters<typeof reviewed>[1][]) => {
+      const [thisWeek, lastWeek] = weeklyWrongWeeks(
+        [reviewed(row, ...reviews)],
+        NOW,
+      );
+      // 다시 풀다 또 틀려도 주는 옮기지 않는다
+      expect(thisWeek!.count).toBe(0);
+      expect(ids(lastWeek!)).toEqual([id(1, "s1q2")]);
+      expect(lastWeek!.solvedLater).toBe(
+        items(lastWeek!).filter((item) => item.solvedLater).length,
+      );
+      return lastWeek!.solvedLater === 1;
+    };
+    expect(solved()).toBe(false);
+    expect(solved(["2026-12-22T20:00:00", "correct"])).toBe(true);
+    expect(solved(["2026-12-16T19:59:59", "correct"])).toBe(false);
+    expect(solved(["2026-12-22T20:00:00", "wrong"])).toBe(false);
+    expect(solved(["2026-12-22T20:00:00", "pending"])).toBe(false);
+    expect(
+      solved(
+        ["2026-12-21T20:00:00", "correct"],
+        ["2026-12-22T20:00:00", "wrong"],
+      ),
+    ).toBe(true);
+  });
+
+  it("한 문항을 다시 맞혔다고 다른 문항이 맞은 것이 되지 않는다", () => {
+    const row = record(1, [
+      { at: TODAY_AT, answers: { ...TOPIC_WRONG, s1q3: "find" } },
+    ]);
+    const [week] = weeklyWrongWeeks(
+      [reviewed(row, ["2026-12-23T10:00:00", "correct"])],
+      NOW,
+    );
+    expect(
+      items(week!).map((item) => [item.question.id, item.solvedLater]),
+    ).toEqual([
+      ["s1q2", true],
+      ["s1q3", false],
+    ]);
+  });
+
+  it("같은 문항을 낸 과제가 둘이면 어느 쪽 번호로 다시 풀었든 맞은 것이다 — 그 과제를 다시 푸는 중이어도", () => {
+    const first = record(
+      1,
+      [{ at: kst("2026-12-15T10:00:00"), answers: TOPIC_WRONG }],
+      { sets: [readingSourceSet(1)] },
+    );
+    const second = reviewed(
+      record(2, [{ at: TODAY_AT, answers: TOPIC_WRONG }], {
+        sets: [readingSourceSet(1)],
+      }),
+      ["2026-12-23T10:00:00", "correct"],
+    );
+    const solvedIn = (rows: WeeklyReadingRecord[]) =>
+      weeklyWrongWeeks(rows, NOW).flatMap((week) =>
+        items(week).map((item) => [week.from, item.id, item.solvedLater]),
+      );
+    expect(solvedIn([first, second])).toEqual([
+      ["2026-12-21", id(2, "s1q2"), true],
+    ]);
+    // 뒤 과제가 닫히면 앞 과제의 오답이 다시 보인다 — 이미 다시 맞힌 문항이다
+    expect(solvedIn([first, solving(second)])).toEqual([
+      ["2026-12-14", id(1, "s1q2"), true],
+    ]);
+  });
 });
 
 const SENTENCE = "Many people want to protect its home.";

@@ -54,6 +54,7 @@ async function pair(rules: Partial<EnglishReadingRules> = {}) {
   const access: ReadingTeacherAccess = {
     viewer: { id: TEACHER, branchId: null },
     sets: async () => [readingSourceSet(1)],
+    setOptions: async () => [],
     classStudentIds: async () => null,
     students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
     branches: async () => [null],

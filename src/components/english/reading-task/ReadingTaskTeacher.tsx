@@ -13,6 +13,7 @@ import s from "@/components/check-sheet/checkSheet.module.css";
 import { periodText } from "./model";
 import t from "./readingTask.module.css";
 import type {
+  ReadingSetOption,
   ReadingTarget,
   ReadingTaskDetail,
   ReadingTaskSource,
@@ -21,27 +22,39 @@ import { StudentRecord } from "./StudentRecord";
 import { TaskDetail } from "./TaskDetail";
 import { TaskForm } from "./TaskForm";
 import { useReading } from "./useReading";
+import { WeeklyWrong } from "./WeeklyWrong";
 
 type View =
   | { at: "list" }
-  | { at: "form" }
+  | { at: "form"; set?: ReadingSetOption }
   | { at: "task"; taskId: string }
-  | { at: "student"; task: ReadingTaskDetail; target: ReadingTarget };
+  | {
+      at: "student";
+      task: ReadingTaskDetail;
+      target: ReadingTarget;
+      /** 그 학생의 주간 오답을 보는 중 — 뒤의 기록은 가려 둔다 */
+      weekly?: boolean;
+    };
 
 export function ReadingTaskTeacher({
   source,
   active = true,
+  set,
   onBack,
   backLabel = "내 시험지",
 }: {
   source: ReadingTaskSource;
   /** 보이는 동안만 읽는다 — 다시 보이면 새로 읽는다 */
   active?: boolean;
+  /** 세트 화면에서 왔다 — 목록이 아니라 그 세트가 담긴 «과제 내기»로 열고, 그 «취소»는 부른 화면으로 돌아간다 */
+  set?: ReadingSetOption;
   /** 부른 화면으로 — 없으면 단추가 없다 */
   onBack?: () => void;
   backLabel?: string;
 }) {
-  const [view, setView] = useState<View>({ at: "list" });
+  const [view, setView] = useState<View>(
+    set ? { at: "form", set } : { at: "list" },
+  );
   const [status, setStatus] = useState("");
   const go = (next: View, message = "") => {
     setView(next);
@@ -75,7 +88,9 @@ export function ReadingTaskTeacher({
       ) : view.at === "form" ? (
         <TaskForm
           source={source}
+          set={view.set}
           onBack={() => go({ at: "list" })}
+          onCancel={view.set && onBack}
           onCreated={(task, created) =>
             go(
               { at: "list" },
@@ -97,12 +112,26 @@ export function ReadingTaskTeacher({
           onOpenStudent={(task, target) => go({ at: "student", task, target })}
         />
       ) : (
-        <StudentRecord
-          source={source}
-          task={view.task}
-          target={view.target}
-          onBack={() => go({ at: "task", taskId: view.task.id })}
-        />
+        <>
+          {/* 주간 오답을 보고 와도 고르던 판정이 남게 기록은 걷지 않고 가리기만 한다 */}
+          <div hidden={view.weekly}>
+            <StudentRecord
+              source={source}
+              task={view.task}
+              target={view.target}
+              onBack={() => go({ at: "task", taskId: view.task.id })}
+              onWeekly={() => go({ ...view, weekly: true })}
+            />
+          </div>
+          {view.weekly ? (
+            <WeeklyWrong
+              source={source}
+              target={view.target}
+              active={active}
+              onBack={() => go({ ...view, weekly: false })}
+            />
+          ) : null}
+        </>
       )}
     </div>
   );

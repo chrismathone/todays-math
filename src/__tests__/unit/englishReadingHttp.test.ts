@@ -45,6 +45,14 @@ const KIM = uuid(21);
 const AHN = uuid(20);
 const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
 const fill = (route: string) => route.replaceAll("{id}", ID);
+const SET_OPTION = {
+  id: readingSourceSet(1).id,
+  title: readingSourceSet(1).title,
+  examId: uuid(400),
+  exam: "침산중학교 · 중2 · 2학기 기말고사",
+  status: "검토 완료" as const,
+  questions: 4,
+};
 
 /** `branch` 는 교사 · 반 · 학생의 지점이다 */
 async function world(enabled = true, branch: string | null = BRANCH) {
@@ -72,6 +80,7 @@ async function world(enabled = true, branch: string | null = BRANCH) {
       viewer: { id: userId, branchId: branch },
       sets: async (ids) =>
         ids.includes(readingSourceSet(1).id) ? [readingSourceSet(1)] : [],
+      setOptions: async () => [SET_OPTION],
       classStudentIds: async (classId) => (classId === CLASS ? [KIM] : null),
       students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
       branches: async () => [branch],
@@ -285,6 +294,11 @@ describe("지문 과제 API — 라우터", () => {
       ],
     });
     expect((await w.call("student", "GET", "classes")).status).toBe(404);
+    // 고를 세트의 목록도 교사 주소에만 — 범위와 차례는 `englishReadingSetOptions.test.ts` 가 본다
+    const sets = await w.call("teacher", "GET", "sets");
+    expect(sets.status).toBe(200);
+    expect(await sets.json()).toEqual({ data: [SET_OPTION] });
+    expect((await w.call("student", "GET", "sets")).status).toBe(404);
 
     type View = {
       data: { attempt: { ordinal: number; revision: number; step: number } };

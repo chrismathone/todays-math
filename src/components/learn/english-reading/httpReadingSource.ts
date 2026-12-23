@@ -5,9 +5,17 @@ import {
   englishReadingStudentTaskSchema,
   englishReadingStudentViewSchema,
 } from "@/contracts/englishReadingStudent.contract";
+import {
+  englishReadingWeeklyResultSchema,
+  englishReadingWeeklyViewSchema,
+} from "@/contracts/englishReadingWeekly.contract";
 import { READING_STUDENT_BASE } from "@/lib/readingTaskRoutes";
 
-import { ReadingSourceError, type ReadingSource } from "./source";
+import {
+  ReadingSourceError,
+  type ReadingSource,
+  type ReadingWeeklySource,
+} from "./source";
 
 const errorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
@@ -59,7 +67,7 @@ async function request<T>(
   return parsed.data.data;
 }
 
-export function createHttpReadingSource(): ReadingSource {
+export function createHttpReadingSource(): ReadingSource & ReadingWeeklySource {
   const task = (id: string, tail = "") =>
     `tasks/${encodeURIComponent(id)}${tail}`;
   const view = englishReadingStudentViewSchema;
@@ -70,5 +78,8 @@ export function createHttpReadingSource(): ReadingSource {
     save: (id, input) => request(task(id, "/answers"), view, input),
     submit: (id, input) => request(task(id, "/submit"), view, input),
     review: (id, input) => request(task(id, "/review"), view, input),
+    weekly: () => request("weekly", englishReadingWeeklyViewSchema),
+    answerWeekly: (input) =>
+      request("weekly/answers", englishReadingWeeklyResultSchema, input),
   };
 }

@@ -59,7 +59,8 @@ export interface ReadingAttemptView {
   endsAt?: string | null;
 }
 
-const reviewAnswer = (question: EnglishReadingQuestion) =>
+/** 해설과 함께 보이는 정답 — 인정 답이 여럿이면 다 적는다 */
+export const reviewAnswer = (question: EnglishReadingQuestion) =>
   question.key.kind === "choice"
     ? String(question.key.choice)
     : question.key.accepted.join(" / ");

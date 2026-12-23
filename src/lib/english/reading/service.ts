@@ -11,6 +11,7 @@
  */
 import { createHash } from "node:crypto";
 
+import type { EnglishSetStatus } from "@/contracts/english.contract";
 import {
   ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
   englishReadingGrantSchema,
@@ -67,13 +68,28 @@ import {
   type ReadingViewer,
   type TaskRow,
 } from "./store";
+import {
+  recordSuggestions,
+  runSuggestionRound,
+  suggestionItems,
+  type ReadingRecordSuggestion,
+  type SuggestionRoundResult,
+} from "./suggestions/round";
+import type { SuggestionSettings } from "./suggestions/settings";
+import { decideSuggestions } from "./suggestions/store";
+import type { SuggestionSend } from "./suggestions/transport.server";
+
+import { createReadingWeeklyService } from "./weekly/service";
 
 export { READING_TIME_GRACE_MS } from "./studentFlow";
+export type { ReadingWeeklyRecord } from "./weekly/service";
 
 export interface ReadingTeacherAccess {
   viewer: ReadingViewer;
   /** 이 교사가 쓸 수 있는 세트 — 범위 밖이거나 없는 것은 빠진다 */
   sets(ids: readonly string[]): Promise<ReadingSourceSet[]>;
+  /** 같은 범위의 세트 전부 — 과제 내기 창의 고르기 목록. 문항 · 정답 · 지문은 없다 */
+  setOptions(): Promise<ReadingSetOption[]>;
   /**
    * 과제를 걸 수 있는 반이면 그 반의 지금 학생 id, 아니면 null.
    * `tx` 를 주면 **그 트랜잭션의 연결로만** 지금 권한 · 지금 명단을 다시 읽는다 — 줄을 잠근 뒤의 재확인이다(아래 `students` 도 같다).
@@ -93,6 +109,16 @@ export interface ReadingTeacherAccess {
   /** 이 교사가 과제를 걸 수 있는 반과 그 반의 지금 학생 — 과제 내기 창의 고르기 목록 */
   classes(): Promise<ReadingClassOption[]>;
 }
+/** 과제에 담을 수 있는 세트 한 줄 — 문제 보관함의 세트와 그 시험 */
+export interface ReadingSetOption {
+  id: string;
+  title: string;
+  examId: string;
+  /** «침산중학교 · 중2 · 2학기 기말고사» */
+  exam: string;
+  status: EnglishSetStatus;
+  questions: number;
+}
 export interface ReadingClassOption {
   id: string;
   name: string;
@@ -107,6 +133,8 @@ export interface ReadingServiceDeps {
   newId(): string;
   /** 문항 순서를 섞는 난수(0 이상 1 미만) — 안 주면 `Math.random` */
   random?(): number;
+  /** AI 판정 제안 — 없거나 `settings` 가 null 이면 꺼진 것이다(제안 표를 읽지도 않는다) */
+  suggestion?: { settings(): SuggestionSettings | null; send: SuggestionSend };
 }
 
 export interface ReadingTaskDetail {
@@ -185,6 +213,8 @@ export interface ReadingStudentRecord {
     verdict: EnglishReadingVerdict | null;
     by: "machine" | "ai" | "teacher" | null;
   }[];
+  /** 문항마다 살아 있는 AI 판정 제안 — **칸이 있으면 켜진 것**이다(제안이 없어도 빈 객체). 교사에게만 */
+  suggestions?: Record<string, ReadingRecordSuggestion>;
 }
 
 function canonical(value: unknown): string {
@@ -351,7 +381,11 @@ export function createReadingService(deps: ReadingServiceDeps) {
     /** 푸는 중인 차수 — 가장 최근 차수가 아직 제출 전일 때 */
     const last = attempts.at(-1) ?? null;
     const open = last && !last.grade ? last : null;
+    const suggestions = deps.suggestion?.settings()
+      ? await recordSuggestions(tx, task.id, studentId)
+      : null;
     return {
+      ...(suggestions ? { suggestions } : {}),
       taskId: task.id,
       studentId,
       extraAttempts: target.extra_attempts,
@@ -428,6 +462,9 @@ export function createReadingService(deps: ReadingServiceDeps) {
   }
 
   return {
+    // ── 주간 오답(학생 · 교사) ──────────────────────────────────────────
+    ...createReadingWeeklyService(deps),
+
     // ── 교사 ────────────────────────────────────────────────────────────
 
     /**
@@ -676,9 +713,34 @@ export function createReadingService(deps: ReadingServiceDeps) {
     },
 
     /**
+     * 한 학생의 판정 대기 답에 AI 제안을 받는다 — 꺼져 있거나 범위 밖이면 404, 제안 표가 없으면 503. 점수는 바뀌지 않는다.
+     * 🔴 모델을 부르므로 길게는 280초가 걸린다 — 트랜잭션을 열지 않은 채 돈다. 그사이 교사가 판정을 저장할 수 있으므로 기록은 싣지
+     *    않는다: 늦게 온 응답의 기록이 화면의 더 새로운 기록을 덮지 않게, 받은 쪽이 다시 읽는다.
+     */
+    async suggest(
+      access: ReadingTeacherAccess,
+      taskId: string,
+      studentId: string,
+    ): Promise<SuggestionRoundResult> {
+      const settings = deps.suggestion?.settings();
+      if (!deps.suggestion || !settings) throw readingNotFound();
+      const task = await ownTask(db, access, taskId);
+      const before = await readRecord(db, task, studentId);
+      return runSuggestionRound(
+        { ...deps, settings, send: deps.suggestion.send },
+        suggestionItems(
+          before,
+          task.snapshot,
+          await taskAttempts(db, task.id, studentId),
+        ),
+      );
+    },
+
+    /**
      * 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다. 교사가 본 것이 가장 최근 제출 차수의 지금 판일 때만 받고,
      * 문항마다 그 답이 사는 모든 제출 차수에 적는다(`judgeReadingAttempts` — 이어받은 차수가 있으면 답을 낸 차수까지).
      * 푸는 중인 다음 차수가 있어도 된다 — 그 차수는 제출할 때 이 판정을 잇는다.
+     * AI 제안을 보고 가린 문항은 그 처분을 같은 트랜잭션에 적는다 — 제안이 꺼져 있으면 처분은 버리고 판정만 적는다.
      */
     async judge(
       access: ReadingTeacherAccess,
@@ -711,6 +773,22 @@ export function createReadingService(deps: ReadingServiceDeps) {
         if ("unknown" in judged)
           throw readingInvalid("과제에 없는 문항입니다.", {
             question: judged.unknown,
+          });
+        // 🔴 채점을 적기 **전에** 처분한다 — 뒤면 그 답이 더는 판정 대기가 아니라 409 가 난다. 처분이 돌려주는 판정은
+        //    `verdicts` 에서 온 것 그대로라(계약이 짝을 본다) 다시 합치지 않는다
+        if (input.suggestions && deps.suggestion?.settings())
+          await decideSuggestions(tx, {
+            taskId: task.id,
+            studentId,
+            decidedBy: access.viewer.id,
+            decisions: Object.entries(input.suggestions).map(
+              ([questionId, seen]) => ({
+                ...seen,
+                questionId,
+                verdict: input.verdicts[questionId]!,
+              }),
+            ),
+            now: deps.now(),
           });
         for (const [index, grade] of judged.grades.entries()) {
           if (!grade) continue;

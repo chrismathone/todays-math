@@ -167,6 +167,8 @@ const TABLE_ALLOWED = [
   "prisma/drafts/english-reading-task-tables.sql",
   // 주관식 답의 AI 판정 «제안» 표 둘(단계 4) — 🔴 미적용 SQL 초안. 위의 차수 표를 가리킨다
   "prisma/drafts/english-reading-suggestion-tables.sql",
+  // «주간 오답»을 다시 푼 답의 표 하나(단계 6) — 🔴 미적용 SQL 초안. 위의 대상 표를 가리킨다
+  "prisma/drafts/english-reading-weekly-tables.sql",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",
   "src/lib/english/",
@@ -423,7 +425,7 @@ function learnerLeaks(graph: Graph = SCAN.graph): string[] {
 // ── ⑵ 표·모델 접근 글자 ─────────────────────────────────────────
 
 const TABLE_NAME =
-  /\b(english_exam|english_material|english_question_set|english_reading_(?:task|target|attempt|suggestion(?:_call)?)|english_passage(?:_revision|_use|_receipt)?|english_listening_(?:set|publication|assignment|assignment_revision|target|attempt|receipt|release|broadcast|audit|media_asset|media_blob))\b/;
+  /\b(english_exam|english_material|english_question_set|english_reading_(?:task|target|attempt|review_answer|suggestion(?:_call)?)|english_passage(?:_revision|_use|_receipt)?|english_listening_(?:set|publication|assignment|assignment_revision|target|attempt|receipt|release|broadcast|audit|media_asset|media_blob))\b/;
 const CLIENT_ACCESS =
   /\.(englishExam|englishMaterial|englishQuestionSet|englishPassage(?:Revision|Use|Receipt)?|englishListening(?:Set|Publication|Assignment|AssignmentRevision|Target|Attempt|Receipt|Release|Broadcast|Audit|MediaAsset|MediaBlob))\b/;
 const PRISMA_NAMESPACE =

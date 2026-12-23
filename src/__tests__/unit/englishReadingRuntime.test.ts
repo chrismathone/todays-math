@@ -37,6 +37,7 @@ import {
   readingDatabase,
   readingHttpDeps,
 } from "@/lib/english/reading/runtime.server";
+import { CLAUDE_DEFAULT_MODEL } from "@/lib/ai/claudeModels";
 import {
   studentsInClassScopeWhere,
   studentsInClassWhere,
@@ -140,6 +141,26 @@ describe("지문 과제 — 운영 연결의 세트 · 트랜잭션 · 신호", 
 
   it("취소의 신호는 지점의 연결로 이어진다", () => {
     expect(readingHttpDeps.cancelled).toBe(wakeEywaBranchResults);
+  });
+
+  it("판정 제안은 서버 환경 변수가 여닫는다 — 꺼져 있으면 DB 에 묻기 전에 없는 것이다", async () => {
+    const access = await readingHttpDeps.teacher("root");
+    const suggest = () =>
+      readingHttpDeps.service.suggest(access, uuid(1), uuid(2));
+    db.$queryRawUnsafe.mockClear();
+    vi.stubEnv("ENGLISH_READING_SUGGESTION", undefined);
+    await expect(suggest()).rejects.toMatchObject({ status: 404 });
+    expect(db.$queryRawUnsafe).not.toHaveBeenCalled();
+    vi.stubEnv("ENGLISH_READING_SUGGESTION", "on");
+    vi.stubEnv(
+      "ENGLISH_READING_SUGGESTION_TOKEN_USD",
+      `${CLAUDE_DEFAULT_MODEL}:1:1`,
+    );
+    vi.stubEnv("ANTHROPIC_API_KEY", "key");
+    // 켜지면 과제부터 찾는다(여기서는 없는 과제다)
+    await expect(suggest()).rejects.toMatchObject({ status: 404 });
+    expect(db.$queryRawUnsafe).toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 });
 

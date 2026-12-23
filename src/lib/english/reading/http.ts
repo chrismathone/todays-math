@@ -5,8 +5,9 @@
  * 표의 줄을 빠짐없이 요구하므로, 표에 줄을 더하고 손잡이를 잊으면 타입 검사가 운다. 관문(교사 `accountRouteAccess.ts` · 학생
  * `studentRouteAccess.ts`)도 같은 표를 읽는다.
  *
- *   교사 `/api/english/reading/…`        — 과제 내기 · 목록 · 한 벌 · 취소 · 정답 열기 · 학생의 답과 판정 · 횟수 더 열기 · 대상에서 빼기
- *   학생 `/api/english/learn/reading/…`  — 받은 과제 · 본인 과제 · 시작 · 답 저장 · 제출 · 해설 확인
+ *   교사 `/api/english/reading/…`        — 과제 내기 · 목록 · 한 벌 · 취소 · 정답 열기 · 학생의 답과 판정 · 횟수 더 열기 · 대상에서 빼기 ·
+ *                                          학생의 주간 오답
+ *   학생 `/api/english/learn/reading/…`  — 받은 과제 · 본인 과제 · 시작 · 답 저장 · 제출 · 해설 확인 · 주간 오답과 다시 풀기
  *
  * 스위치(`ENGLISH_READING_TASK`)가 꺼져 있으면 전부 404. 쓰기는 같은 사이트 요청만. 응답은 `{ data }`, 거절은 `{ error: { code, message } }`.
  */
@@ -106,6 +107,7 @@ const TEACHER_HANDLERS: Record<
   Handler<{ access: ReadingTeacherAccess }>
 > = {
   "GET classes": async (c) => ok(await c.service.classes(c.access)),
+  "GET sets": async (c) => ok(await c.access.setOptions()),
   "GET tasks": async (c) => ok(await c.service.listTasks(c.access)),
   "POST tasks": async (c) => {
     const result = await c.service.createTask(c.access, await body(c.request));
@@ -133,6 +135,9 @@ const TEACHER_HANDLERS: Record<
     c.graded(record.studentId);
     return ok(record);
   },
+  // 제안은 점수를 바꾸지 않는다 — `graded` 를 부르지 않는다
+  "POST tasks/{id}/students/{id}/suggestions": async (c) =>
+    ok(await c.service.suggest(c.access, c.ids[0]!, c.ids[1]!)),
   "POST tasks/{id}/students/{id}/attempts": async (c) => {
     await c.service.grantAttempts(
       c.access,
@@ -147,6 +152,8 @@ const TEACHER_HANDLERS: Record<
     c.graded(c.ids[1]!);
     return ok(await c.service.studentRecord(c.access, c.ids[0]!, c.ids[1]!));
   },
+  "GET students/{id}/weekly": async (c) =>
+    ok(await c.service.studentWeekly(c.access, c.ids[0]!)),
 };
 
 const STUDENT_HANDLERS: Record<
@@ -171,6 +178,10 @@ const STUDENT_HANDLERS: Record<
   },
   "POST tasks/{id}/review": async (c) =>
     ok(await c.service.review(c.session, c.ids[0]!, await body(c.request))),
+  "GET weekly": async (c) => ok(await c.service.weekly(c.session)),
+  // 다시 푼 답은 과제의 결과가 아니다 — `graded` 를 부르지 않는다
+  "POST weekly/answers": async (c) =>
+    ok(await c.service.answerWeekly(c.session, await body(c.request))),
 };
 
 /** 표의 줄 가운데 방법 · 경로가 맞는 것 — `{id}` 자리가 uuid 가 아니면 없는 것으로 본다 */

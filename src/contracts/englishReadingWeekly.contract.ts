@@ -79,3 +79,58 @@ export const englishReadingWeeklyViewSchema = z.strictObject({
 export type EnglishReadingWeeklyView = z.infer<
   typeof englishReadingWeeklyViewSchema
 >;
+
+// ─────────────────────────────────────────────
+// 다시 풀기 — 보내는 것과 돌려받는 것
+// ─────────────────────────────────────────────
+
+/** 한 번에 보내는 답의 수 — 한 걸음의 문항이 더 많으면(같은 지문을 쓴 과제가 여럿일 때) 화면이 나눠 보낸다 */
+export const ENGLISH_READING_WEEKLY_ANSWERS_MAX = 30;
+
+const weeklyQuestionId = englishReadingWeeklyQuestionSchema.shape.id;
+
+/**
+ * 다시 푼 답 — 적은 문항만 채점하고 쌓는다. 비워 둔 문항도 빈 글로 보내야 채점된다(오답). `requestId` 는 채점 단추 한 번에 하나이고,
+ * 같은 열쇠로 다시 보내면 처음 채점을 돌려준다. 묶음에서 빠진 문항(교사가 판정을 고침 · 과제를 취소함)이 섞이면 409 `CONFLICT`.
+ */
+export const englishReadingWeeklyAnswersSchema = z.strictObject({
+  requestId: z.uuid(),
+  /** 푼 주의 월요일 */
+  week: z.iso.date(),
+  answers: z.record(weeklyQuestionId, z.string().max(3_000)).refine(
+    (answers) => {
+      const count = Object.keys(answers).length;
+      return count >= 1 && count <= ENGLISH_READING_WEEKLY_ANSWERS_MAX;
+    },
+    { message: "한 번에 보낼 수 있는 답의 수가 아닙니다." },
+  ),
+});
+export type EnglishReadingWeeklyAnswers = z.infer<
+  typeof englishReadingWeeklyAnswersSchema
+>;
+
+export const englishReadingWeeklyResultSchema = z.strictObject({
+  /** 이번에 푼 문항마다 — 정답과 해설은 푼 뒤에만, 푼 문항의 것만 간다 */
+  results: z
+    .array(
+      z.strictObject({
+        id: weeklyQuestionId,
+        /** 이번에 낸 답 */
+        answer: z.string(),
+        /** `pending` 은 기계가 못 가리는 답(해석 · 서술형 · 모범 답과 다른 문장 전환) — 교사의 판정 대기에 들지 않는다 */
+        result: z.enum(["correct", "wrong", "pending"]),
+        review: z.strictObject({
+          answer: z.string(),
+          explanation: z.string(),
+        }),
+        /** 전에 낸 틀린 답 — 안 썼으면 null */
+        previous: z.string().nullable(),
+      }),
+    )
+    .min(1),
+  /** 채점을 반영한 네 주의 묶음 */
+  view: englishReadingWeeklyViewSchema,
+});
+export type EnglishReadingWeeklyResult = z.infer<
+  typeof englishReadingWeeklyResultSchema
+>;

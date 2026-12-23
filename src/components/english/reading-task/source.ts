@@ -7,35 +7,32 @@ import type {
   EnglishReadingJudge,
   EnglishReadingTaskCreateInput,
 } from "@/contracts/englishReading.contract";
-import type { EnglishSetStatus } from "@/contracts/english.contract";
 import type { ReadingFreezeIssue } from "@/lib/english/reading/freeze";
 import type {
   ReadingClassOption,
+  ReadingSetOption,
   ReadingStudentRecord,
   ReadingTaskDetail,
   ReadingTaskSummary,
+  ReadingWeeklyRecord,
 } from "@/lib/english/reading/service";
+import type {
+  ReadingRecordSuggestion,
+  SuggestionRoundResult,
+} from "@/lib/english/reading/suggestions/round";
 
+export type { ReadingRecordSuggestion, SuggestionRoundResult };
 export type {
   ReadingClassOption,
   ReadingFreezeIssue,
+  ReadingSetOption,
   ReadingStudentRecord,
   ReadingTaskDetail,
   ReadingTaskSummary,
+  ReadingWeeklyRecord,
 };
 export type ReadingTarget = ReadingTaskDetail["targets"][number];
 export type ReadingRecordQuestion = ReadingStudentRecord["questions"][number];
-
-/** 과제에 담을 수 있는 세트 한 줄 — 문제 보관함의 세트와 그 시험 */
-export interface ReadingSetOption {
-  id: string;
-  title: string;
-  examId: string;
-  /** «침산중학교 · 중2 · 2학기 기말고사» */
-  exam: string;
-  status: EnglishSetStatus;
-  questions: number;
-}
 
 export interface ReadingTaskSource {
   /** 학원 날짜 오늘(YYYY-MM-DD) */
@@ -61,6 +58,11 @@ export interface ReadingTaskSource {
     studentId: string,
     input: EnglishReadingJudge,
   ): Promise<ReadingStudentRecord>;
+  /**
+   * 판정 대기 답에 AI 제안을 받는다 — 길게는 몇 분이 걸린다. 받은 수와 못 받은 까닭만 온다(제안은 기록을 다시 읽어 본다).
+   * 기록에 `suggestions` 칸이 있을 때만 부른다(없으면 꺼진 것이고 404 다).
+   */
+  suggest(taskId: string, studentId: string): Promise<SuggestionRoundResult>;
   /** 응시 횟수 더 열기 — `from` 은 보고 있던 기록의 `extraAttempts`. 그 값이 아니면 409(다시 보낸 요청이 두 번 더해지지 않는다) */
   grant(
     taskId: string,
@@ -68,6 +70,11 @@ export interface ReadingTaskSource {
     input: EnglishReadingGrant,
   ): Promise<ReadingStudentRecord>;
   revoke(taskId: string, studentId: string): Promise<ReadingStudentRecord>;
+  /** 한 학생의 주간 오답 — 이 교사가 볼 수 있는 과제에서 온 것만. 볼 수 없는 학생이면 404 */
+  studentWeekly(
+    studentId: string,
+    signal?: AbortSignal,
+  ): Promise<ReadingWeeklyRecord>;
 }
 
 /** 서버의 거절 — 말은 서버 것을 그대로 올린다 */

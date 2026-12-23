@@ -5,7 +5,8 @@
  *    다음에 풀 날짜는 계산하지 않는다(간격 반복이 아니다).
  *  - 같은 문항은 한 번만 든다. 여러 주에 걸쳐 틀렸으면 **가장 최근에 틀린 주**다 — «이번 주 오답»에 이번 주에 틀린 문항이 빠지지 않고,
  *    아직 틀리고 있는 문항이 처음 틀린 날로부터 네 주 만에 사라지지 않는다. 다른 과제로 또 낸 같은 문항(정답까지 같은 것)도 같은 문항이다.
- *  - 그 뒤에 맞혔으면 그 주에 남기고 `solvedLater` 로 표시한다.
+ *  - 그 뒤에 맞혔으면 — 뒤 차수에서든, 이 묶음을 다시 풀어서든(`reviews`) — 그 주에 남기고 `solvedLater` 로 표시한다. 이 묶음을 다시
+ *    풀다 또 틀려도 주는 옮기지 않는다: 주는 과제를 제출한 날이 정한다. 옮기면 네 주가 끝없이 늘어난다.
  *
  * 🔴 묶음에 있다는 것이 곧 «틀렸다»는 뜻이다 — 정답을 그 학생에게 열지 않은 과제는 통째로 뺀다(`readingReleased`).
  * 🔴 한 주의 변형 걸음이 모두 앞서고 원 지문이 든 독해 걸음은 뒤에 선다. 같은 지문을 쓴 과제가 여럿이면 문항을 한 지문으로 모아 종이와 같은
@@ -18,6 +19,7 @@ import type {
   EnglishReadingGrade,
   EnglishReadingQuestion,
   EnglishReadingSet,
+  EnglishReadingVerdict,
 } from "@/contracts/englishReading.contract";
 import type { EnglishReadingStudentQuestion } from "@/contracts/englishReadingStudent.contract";
 import {
@@ -44,6 +46,15 @@ export interface WeeklyReadingRecord {
   /** 이 학생을 대상에서 뺀 때 */
   revoked_at: string | null;
   attempts: readonly (ReadingFlowAttempt & { submitted_at: string | null })[];
+  /** 이 과제의 문항을 «주간 오답»에서 다시 푼 답 — 없으면 다시 푼 적이 없는 것이다 */
+  reviews?: readonly WeeklyReview[];
+}
+
+/** 다시 푼 답 하나 — 저장 계층의 행(`ReviewAnswerRow`)이 그대로 맞는다 */
+export interface WeeklyReview {
+  question_id: string;
+  verdict: EnglishReadingVerdict;
+  answered_at: string;
 }
 
 /** 오답 문항 하나 — 정답 · 해설이 들어 있다. 교사에게만 */
@@ -89,7 +100,7 @@ export interface WeeklyWrongWeek {
  * 문항의 답을 보여 준다). 다른 것은 하나다: 푸는 중인 채로 받는 기간이 끝난 과제는 연 것으로 본다. 더 받을 답이 없는데 닫아 두면,
  * 다시 풀기를 눌러 놓고 그만둔 학생의 오답이 묶음에 영영 안 나온다.
  */
-function openedToStudent(
+export function openedToStudent(
   { task, attempts }: WeeklyReadingRecord,
   today: string,
 ): boolean {
@@ -120,22 +131,28 @@ interface Answered {
   question: EnglishReadingQuestion;
   attempt: WeeklyReadingRecord["attempts"][number];
   at: number;
-  verdict: EnglishReadingGrade["verdicts"][string]["verdict"];
+  verdict: EnglishReadingVerdict;
+}
+
+/** 같은 문항의 기록 — 과제에서 낸 답 전부와, 이 묶음에서 다시 풀어 맞힌 때 */
+interface QuestionHistory {
+  answers: Answered[];
+  solvedAt: number[];
 }
 
 /**
- * 문항마다 낸 답 전부 — 이번 차수에 **낸** 문항만이다(이어받은 앞 판정은 그 차수의 답이 아니다). 학생이 보는 글과 채점 방식 · 정답이
+ * 문항마다의 기록 — 이번 차수에 **낸** 문항만이다(이어받은 앞 판정은 그 차수의 답이 아니다). 학생이 보는 글과 채점 방식 · 정답이
  * 모두 같아야 같은 문항이다: 정답을 고쳐 다시 낸 문항을 합치면 옛 정답의 오답이 새 정답의 맞음으로 지워진다.
  */
-function answersByQuestion(
+function historyByQuestion(
   records: readonly WeeklyReadingRecord[],
   today: string,
-): Answered[][] {
-  const byQuestion = new Map<string, Answered[]>();
+): QuestionHistory[] {
+  const byQuestion = new Map<string, QuestionHistory>();
   for (const record of records) {
-    const { task, attempts } = record;
+    const { task, attempts, reviews = [] } = record;
     if (task.cancelled_at || record.revoked_at) continue;
-    if (!openedToStudent(record, today)) continue;
+    const opened = openedToStudent(record, today);
     for (const set of task.snapshot.sets) {
       const passage = passageKey(set.passage);
       for (const question of set.questions) {
@@ -149,21 +166,28 @@ function answersByQuestion(
             ? question.key.choice
             : [...question.key.accepted].sort(),
         ]);
+        const history = byQuestion.get(key) ?? { answers: [], solvedAt: [] };
+        byQuestion.set(key, history);
+        // 다시 푼 답은 과제가 지금 닫혀 있어도(다음 차수를 푸는 중) 센다 — 같은 문항을 낸 다른 과제의 오답이 «안 푼 것»으로 되돌아간다
+        for (const review of reviews)
+          if (
+            review.question_id === question.id &&
+            review.verdict === "correct"
+          )
+            history.solvedAt.push(Date.parse(review.answered_at));
+        if (!opened) continue;
         for (const attempt of attempts) {
           const verdict = attempt.grade?.verdicts[question.id]?.verdict;
           if (!verdict || !attempt.submitted_at) continue;
           if (!attempt.state.questionIds.includes(question.id)) continue;
-          byQuestion.set(key, [
-            ...(byQuestion.get(key) ?? []),
-            {
-              record,
-              set,
-              question,
-              attempt,
-              at: Date.parse(attempt.submitted_at),
-              verdict,
-            },
-          ]);
+          history.answers.push({
+            record,
+            set,
+            question,
+            attempt,
+            at: Date.parse(attempt.submitted_at),
+            verdict,
+          });
         }
       }
     }
@@ -246,6 +270,10 @@ function planSteps(found: readonly Found[]): WeeklyWrongStep[] {
     .map((bundle, step) => ({ step, ...bundle }));
 }
 
+/** 되돌리는 주 가운데 가장 오래된 주의 월요일 — 이날 0시(학원 시각)부터 낸 답만 묶음을 바꾼다 */
+export const weeklyWrongFrom = (now: Date) =>
+  addDays(kstWeekOf(now), -7 * (ENGLISH_READING_WEEKLY_WEEKS - 1));
+
 /** 이번 주부터 거꾸로 네 주의 오답 묶음 — 정답이 들어 있다. 교사에게만 준다. 오답이 없는 주도 빈 채로 있다 */
 export function weeklyWrongWeeks(
   records: readonly WeeklyReadingRecord[],
@@ -256,19 +284,25 @@ export function weeklyWrongWeeks(
     ReturnType<typeof shownQuestions>
   >();
   const byWeek = new Map<string, Found[]>();
-  const wrongs = answersByQuestion(records, kstDateOf(now)).flatMap(
-    (answers) => {
+  const wrongs = historyByQuestion(records, kstDateOf(now)).flatMap(
+    ({ answers, solvedAt }) => {
       const wrong = answers
         .filter((entry) => entry.verdict === "wrong")
         .reduce<Answered | null>(
           (last, entry) => (last && last.at > entry.at ? last : entry),
           null,
         );
-      return wrong ? [{ wrong, answers }] : [];
+      if (!wrong) return [];
+      const solvedLater =
+        solvedAt.some((at) => at > wrong.at) ||
+        answers.some(
+          (entry) => entry.verdict === "correct" && entry.at > wrong.at,
+        );
+      return [{ wrong, solvedLater }];
     },
   );
   wrongs.sort((a, b) => a.wrong.at - b.wrong.at);
-  for (const { wrong, answers } of wrongs) {
+  for (const { wrong, solvedLater } of wrongs) {
     const { record, set, question, attempt } = wrong;
     if (!shown.has(record)) shown.set(record, shownQuestions(record, now));
     const week = kstWeekOf(new Date(wrong.at));
@@ -286,9 +320,7 @@ export function weeklyWrongWeeks(
           attempt: attempt.ordinal,
           submittedAt: attempt.submitted_at!,
           answer: attempt.state.answers[question.id] ?? null,
-          solvedLater: answers.some(
-            (entry) => entry.verdict === "correct" && entry.at > wrong.at,
-          ),
+          solvedLater,
         },
       },
     ]);

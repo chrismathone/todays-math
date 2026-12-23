@@ -140,6 +140,7 @@ async function world() {
   ): ReadingTeacherAccess => ({
     viewer,
     sets: async (ids) => ids.flatMap((id) => sets.get(id) ?? []),
+    setOptions: async () => [],
     classStudentIds: async (id) => CLASSES[id]?.students ?? null,
     students: async (ids) => ids.map((id) => ({ id, name: "학생" })),
     branches: async ({ classIds, studentIds }) => [

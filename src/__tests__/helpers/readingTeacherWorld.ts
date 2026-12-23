@@ -1,19 +1,18 @@
 /**
  * 지문 과제 교사 화면 시험의 바탕 — 운영 원천(`createHttpReadingTaskSource`)이 부르는 `fetch` 를 **실제 라우터와 서비스**
- * (`handleReadingHttp` · PGlite)에 잇는다. 응답 꼴을 시험이 지어내지 않는다. 시험 · 세트 목록(문제 보관함의 주소)만 여기서
- * 만들고, 계약으로 한 번 거른다. 학생이 푸는 일은 서비스에 바로 시킨다.
+ * (`handleReadingHttp` · PGlite)에 잇는다. 응답 꼴을 시험이 지어내지 않는다. 교사의 범위(세트 · 반 · 학생)만 여기서 만든다 —
+ * 운영의 범위와 세트 목록의 SQL 은 저마다의 시험이 본다. 학생이 푸는 일은 서비스에 바로 시킨다.
  */
+import { readFileSync } from "node:fs";
+
 import { vi } from "vitest";
 
-import {
-  englishExamListResponseSchema,
-  englishSetListResponseSchema,
-  type EnglishQuestion,
-} from "@/contracts/english.contract";
+import type { EnglishQuestion } from "@/contracts/english.contract";
 import type { ReadingSourceSet } from "@/lib/english/reading/freeze";
 import { handleReadingHttp } from "@/lib/english/reading/http";
 import {
   createReadingService,
+  type ReadingServiceDeps,
   type ReadingTeacherAccess,
 } from "@/lib/english/reading/service";
 import { READING_TEACHER_BASE } from "@/lib/readingTaskRoutes";
@@ -56,19 +55,39 @@ export interface ReadingCall {
   body: unknown;
 }
 
-export async function readingTeacherWorld() {
-  const { db } = await readingPglite({
+/** `suggestion` 을 주면 판정 제안의 표 둘까지 적용한다(`suggestionTables: false` 면 표 없이 켠다) */
+export async function readingTeacherWorld(
+  options: {
+    suggestion?: ReadingServiceDeps["suggestion"];
+    suggestionTables?: boolean;
+    sets?: ReadingSourceSet[];
+    now?: () => Date;
+  } = {},
+) {
+  const { db, pg } = await readingPglite({
     users: [TEACHER],
     classes: [CLASS_A, CLASS_B],
     students: [KIM, LEE, PARK],
   });
-  const sets = [readingSourceSet(1), readingSourceSet(2), badSet()];
-  const now = new Date("2026-12-23T01:00:00.000Z");
+  if (options.suggestion && options.suggestionTables !== false)
+    await pg.exec(
+      readFileSync(
+        "prisma/drafts/english-reading-suggestion-tables.sql",
+        "utf8",
+      ),
+    );
+  const sets = options.sets ?? [
+    readingSourceSet(1),
+    readingSourceSet(2),
+    badSet(),
+  ];
+  const now = options.now ?? (() => new Date("2026-12-23T01:00:00.000Z"));
   let seq = 1000;
   const service = createReadingService({
     db,
-    now: () => now,
+    now,
     newId: () => uuid(seq++),
+    suggestion: options.suggestion,
   });
   /** 이 교사가 지금 읽을 수 있는 학생 — 시험이 좁힌다 */
   const readable = new Set<string>([KIM, LEE, PARK]);
@@ -76,6 +95,15 @@ export async function readingTeacherWorld() {
   const access: ReadingTeacherAccess = {
     viewer: { id: TEACHER, branchId: null },
     sets: async (ids) => sets.filter((set) => ids.includes(set.id)),
+    setOptions: async () =>
+      sets.map((set) => ({
+        id: set.id,
+        title: set.title,
+        examId: EXAM,
+        exam: "침산중학교 · 중2 · 2학기 기말고사",
+        status: "검토 완료",
+        questions: set.questions.length,
+      })),
     classStudentIds: async (id) =>
       CLASSES.find((cls) => cls.id === id)?.students ?? null,
     students: async (ids) => ids.filter((id) => readable.has(id)).map(person),
@@ -87,7 +115,6 @@ export async function readingTeacherWorld() {
   const calls: ReadingCall[] = [];
   /** 다음 요청을 가로채 답한다(망 실패 · 5xx 흉내) — 한 번 쓰고 비운다 */
   let intercept: ((call: ReadingCall) => Response | null) | null = null;
-  const at = "2026-12-20T01:00:00.000Z";
   const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
     const { pathname } = new URL(url, "https://app.test");
     const method = init?.method ?? "GET";
@@ -102,43 +129,6 @@ export async function readingTeacherWorld() {
       intercept = null;
       return answer;
     }
-    if (pathname === "/api/english/exams")
-      return Response.json(
-        englishExamListResponseSchema.parse({
-          data: [
-            {
-              id: EXAM,
-              school: "침산중학교",
-              grade: "중2",
-              title: "2학기 기말고사",
-              examDate: null,
-              types: [],
-              materialCount: 0,
-              setCount: sets.length,
-              reviewedCount: sets.length,
-              createdAt: at,
-              updatedAt: at,
-            },
-          ],
-        }),
-      );
-    if (pathname === `/api/english/exams/${EXAM}/sets`)
-      return Response.json(
-        englishSetListResponseSchema.parse({
-          data: sets.map((set) => ({
-            id: set.id,
-            examId: EXAM,
-            title: set.title,
-            status: "검토 완료",
-            source: "manual",
-            questionCount: set.questions.length,
-            types: [...new Set(set.questions.map((q) => q.type))],
-            revision: set.revision,
-            createdAt: at,
-            updatedAt: at,
-          })),
-        }),
-      );
     if (pathname.startsWith(`${READING_TEACHER_BASE}/`))
       return handleReadingHttp(
         new Request(`https://app.test${pathname}`, {
@@ -168,7 +158,7 @@ export async function readingTeacherWorld() {
   async function solve(
     taskId: string,
     studentId: string,
-    answers: Partial<Record<1 | 2 | 3 | 4, string>>,
+    answers: Partial<Record<number, string>>,
   ) {
     const session = { studentId };
     let view = await service.start(
@@ -183,7 +173,7 @@ export async function readingTeacherWorld() {
     const answersOf = () =>
       Object.fromEntries(
         openBundle().questions.flatMap((q) => {
-          const text = answers[Number(q.id.split("q")[1]) as 1 | 2 | 3 | 4];
+          const text = answers[Number(q.id.split("q")[1])];
           return text ? [[q.id, text]] : [];
         }),
       );
@@ -200,6 +190,8 @@ export async function readingTeacherWorld() {
   }
 
   return {
+    db,
+    pg,
     service,
     access,
     calls,

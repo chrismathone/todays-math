@@ -125,6 +125,27 @@
   color: var(--pt-muted);
   font-size: 12px;
 }
+/* AI 제안 — 확정한 판정과 헷갈리지 않게 색을 쓰지 않는다. 까닭이 길어 이 칸이 넓어진 만큼 표도 넓힌다 */
+.setCard table.suggested {
+  min-width: 880px;
+}
+.verdict .suggestion {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.verdict .suggestion small {
+  display: block;
+  font-weight: 500;
+}
+.suggestBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
 .verdict[data-verdict="correct"] b {
   color: var(--pt-done);
 }
@@ -140,6 +161,13 @@
   --control-height: 32px;
   padding: 0 12px;
   font-size: 13px;
+}
+/* 주간 오답 — 여덟 칸이라 판정 표보다 넓다. 발문 · 해설이 길어 위로 맞춘다 */
+.setCard table.weekTable {
+  min-width: 1080px;
+}
+.frame table.weekTable td {
+  vertical-align: top;
 }
 .saveBar {
   display: flex;

@@ -81,6 +81,7 @@ async function world(options: { tables?: boolean } = {}) {
             return set ? [structuredClone(set)] : [];
           })
         : [],
+    setOptions: async () => [],
     classStudentIds: async (classId) =>
       id === TEACHER && classId === CLASS ? [KIM, LEE] : null,
     students: async (ids) =>

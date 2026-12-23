@@ -1,15 +1,10 @@
 /**
- * 지문 과제 교사 화면의 운영 원천 — `/api/english/reading/…`(`readingTaskRoutes.ts` 의 교사 표)와, 고를 세트는 문제 보관함이
- * 읽는 주소(`/api/english/exams` · `…/{id}/sets`) 그대로다. 두 쪽 다 `{ data }` 봉투, 거절은 `{ error: { code, message } }`.
+ * 지문 과제 교사 화면의 운영 원천 — `/api/english/reading/…`(`readingTaskRoutes.ts` 의 교사 표). `{ data }` 봉투, 거절은
+ * `{ error: { code, message } }`.
  */
-import {
-  englishExamListResponseSchema,
-  englishSetListResponseSchema,
-} from "@/contracts/english.contract";
 import { kstDateOf } from "@/lib/kstDate";
 import { READING_TEACHER_BASE } from "@/lib/readingTaskRoutes";
 
-import { examLabel } from "../englishClient";
 import {
   ReadingRequestError,
   type ReadingClassOption,
@@ -19,6 +14,8 @@ import {
   type ReadingTaskDetail,
   type ReadingTaskSource,
   type ReadingTaskSummary,
+  type ReadingWeeklyRecord,
+  type SuggestionRoundResult,
 } from "./source";
 
 const isIssues = (value: unknown): value is ReadingFreezeIssue[] =>
@@ -72,29 +69,7 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
   return {
     today: () => kstDateOf(new Date()),
     classes: (signal) => read<ReadingClassOption[]>("classes", signal),
-    async sets(signal) {
-      const exams = englishExamListResponseSchema.parse(
-        (await call("/api/english/exams", { signal })).body,
-      ).data;
-      const lists = await Promise.all(
-        exams.map(async (exam) => {
-          const { body } = await call(`/api/english/exams/${exam.id}/sets`, {
-            signal,
-          });
-          return englishSetListResponseSchema
-            .parse(body)
-            .data.map((set): ReadingSetOption => ({
-              id: set.id,
-              title: set.title,
-              examId: exam.id,
-              exam: `${exam.school} · ${examLabel(exam)}`,
-              status: set.status,
-              questions: set.questionCount,
-            }));
-        }),
-      );
-      return lists.flat();
-    },
+    sets: (signal) => read<ReadingSetOption[]>("sets", signal),
     tasks: (signal) => read<ReadingTaskSummary[]>("tasks", signal),
     task: (id, signal) => read<ReadingTaskDetail>(`tasks/${id}`, signal),
     async create(input) {
@@ -114,6 +89,10 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
       dataOf<ReadingStudentRecord>(
         await send(`${student(taskId, studentId)}/verdicts`, input),
       ),
+    suggest: async (taskId, studentId) =>
+      dataOf<SuggestionRoundResult>(
+        await send(`${student(taskId, studentId)}/suggestions`),
+      ),
     grant: async (taskId, studentId, input) =>
       dataOf<ReadingStudentRecord>(
         await send(`${student(taskId, studentId)}/attempts`, input),
@@ -122,5 +101,7 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
       dataOf<ReadingStudentRecord>(
         await send(`${student(taskId, studentId)}/revoke`),
       ),
+    studentWeekly: (studentId, signal) =>
+      read<ReadingWeeklyRecord>(`students/${studentId}/weekly`, signal),
   };
 }

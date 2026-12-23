@@ -75,9 +75,9 @@ export function readingDatabaseError(error: unknown): never {
   throw error;
 }
 
-const TS = (col: string) =>
+export const TS = (col: string) =>
   `to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
-const DAY = (col: string) => `to_char(${col}, 'YYYY-MM-DD')`;
+export const DAY = (col: string) => `to_char(${col}, 'YYYY-MM-DD')`;
 
 /** `ownedRowsWhere` 와 같은 조건 — 서비스 관리자는 전부 · 지점 관리자는 그 지점 · 그 밖은 내 것(내 지점 또는 지점 없음) */
 export interface ReadingViewer {
@@ -516,6 +516,47 @@ export function branchLatestResults(
        AND last.submitted_at >= $2::timestamptz AND last.submitted_at < $3::timestamptz`,
     [input.branchId, input.from, input.before],
   );
+}
+
+/**
+ * 한 학생이 `since` 부터 제출한 차수가 있는 과제와 그 과제의 차수 **전부**(푸는 중인 것까지, 차례대로) — «주간 오답»이 읽는다.
+ * 취소한 과제 · 대상에서 뺀 과제는 없다. `viewer` 를 주면 그 교사의 과제만이다.
+ */
+export async function studentTasksSince(
+  tx: ReadingSql,
+  studentId: string,
+  since: string,
+  viewer?: ReadingViewer,
+): Promise<{ task: StudentTaskRow; attempts: AttemptRow[] }[]> {
+  const scope = viewer ? taskScope(viewer, 3) : { sql: "TRUE", values: [] };
+  const rows = await tx.query<StudentTaskRow>(
+    `SELECT ${TASK_COLUMNS}, g.extra_attempts
+     FROM english_reading_target g JOIN english_reading_task t ON t.id = g.task_id
+     WHERE g.student_id = $1::uuid AND g.revoked_at IS NULL AND t.cancelled_at IS NULL
+       AND EXISTS (SELECT 1 FROM english_reading_attempt a
+         WHERE a.task_id = g.task_id AND a.student_id = g.student_id AND a.submitted_at >= $2::timestamptz)
+       AND ${scope.sql}
+     ORDER BY t.id`,
+    [studentId, since, ...scope.values],
+  );
+  const attempts = await tx.query<AttemptRow & { task_id: string }>(
+    `SELECT ${ATTEMPT_COLUMNS}, a.task_id::text AS task_id FROM english_reading_attempt a
+     WHERE a.student_id = $1::uuid AND a.task_id = ANY($2::text[]::uuid[])
+     ORDER BY a.ordinal`,
+    [studentId, rows.map((row) => row.id)],
+  );
+  return rows.flatMap((row) => {
+    const task = readTask(row);
+    if (!task) return [];
+    return [
+      {
+        task: { ...task, extra_attempts: row.extra_attempts },
+        attempts: attempts
+          .filter((attempt) => attempt.task_id === row.id)
+          .map(readAttempt),
+      },
+    ];
+  });
 }
 
 /** 새 차수 — 같은 차수 번호나 푸는 중인 차수가 이미 있으면 넣지 않고 false(두 탭의 동시 «시작») */

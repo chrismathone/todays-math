@@ -211,6 +211,7 @@ a.btn {
 }
 .steps {
   display: flex;
+  flex-wrap: wrap; /* 주간 오답은 묶음이 열을 넘을 수 있다 — 폰에서 칸 밖으로 나가지 않게 */
   gap: 4px;
 }
 .steps i {
@@ -584,9 +585,49 @@ label.choice:has(input:enabled) {
   color: var(--learn-muted);
   font-size: 14px;
 }
-.task .btn {
+.task .btn,
+.taskActions {
   grid-row: 1 / span 2;
   grid-column: 2;
+}
+/* 주간 오답 — 줄 끝의 단추가 둘일 수 있다 */
+.taskActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── 주간 오답 ─────────────────────────────── */
+.weekLine .btn {
+  margin-left: auto;
+}
+/* 목록의 한 주 — 단추가 없는 주(오답 없음)도 기간 아래에 적고, 옆 카드가 더 높아도 줄 사이가 벌어지지 않는다 */
+.week {
+  align-content: center;
+}
+.week .taskMeta {
+  grid-column: 1;
+}
+.weekPage {
+  scroll-margin-top: calc(var(--rd-top) + 16px);
+}
+/* 원래 자리(과제 · 세트 · 번호) — 문항 번호 아래 한 줄 */
+.origin {
+  color: var(--learn-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.q .origin {
+  margin: -4px 0 8px;
+}
+@media (min-width: 1200px) {
+  .wide .q > .origin {
+    grid-column: 1 / -1;
+  }
+}
+.actions .alert {
+  flex: 1 1 100%;
+  margin: 0;
 }
 
 /* ── 지문 시트(폰) ─────────────────────────── */
@@ -660,7 +701,8 @@ label.choice:has(input:enabled) {
   .task {
     grid-template-columns: minmax(0, 1fr);
   }
-  .task .btn {
+  .task .btn,
+  .taskActions {
     grid-row: auto;
     grid-column: auto;
   }

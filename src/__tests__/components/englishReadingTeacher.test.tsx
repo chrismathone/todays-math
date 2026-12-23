@@ -14,12 +14,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createHttpReadingTaskSource } from "@/components/english/reading-task/httpSource";
 import { ReadingTaskTeacher } from "@/components/english/reading-task/ReadingTaskTeacher";
+import type { ReadingSetOption } from "@/components/english/reading-task/source";
 import { ENGLISH_READING_DEFAULT_RULES } from "@/contracts/englishReading.contract";
 
 import { readingSourceSet } from "../helpers/englishReadingFixture";
 import {
   CLASS_A,
   CLASS_B,
+  EXAM,
   KIM,
   LEE,
   PARK,
@@ -41,7 +43,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const open = (props: { onBack?: () => void; active?: boolean } = {}) =>
+const open = (
+  props: {
+    onBack?: () => void;
+    backLabel?: string;
+    active?: boolean;
+    set?: ReadingSetOption;
+  } = {},
+) =>
   render(
     <ReadingTaskTeacher
       source={{ ...createHttpReadingTaskSource(), today: () => TODAY }}
@@ -158,7 +167,84 @@ describe("낸 과제 목록", () => {
   });
 });
 
+describe("세트에서 바로 낸 과제", () => {
+  /** 보던 세트 — 편집 화면이 이미 읽어 둔 값이다 */
+  const seen = (n: 1 | 3, title: string): ReadingSetOption => ({
+    id: readingSourceSet(n).id,
+    title,
+    examId: EXAM,
+    exam: "침산중학교 · 중2 · 2학기 기말고사",
+    status: "검토 완료",
+    questions: 4,
+  });
+  const chosen = () => screen.getByRole("list", { name: "고른 세트" });
+
+  it("그 세트가 담긴 «과제 내기»로 열린다 — 목록을 못 읽어도 낼 수 있고, 내면 보던 세트로 돌아가는 길이 남는다", async () => {
+    w.interceptNext((call) =>
+      call.path.endsWith("/sets") ? new Response("", { status: 503 }) : null,
+    );
+    const onBack = vi.fn();
+    open({ set: seen(1, "개구리 지문 1"), onBack, backLabel: "보던 세트" });
+    expect(screen.getByRole("heading", { name: "과제 내기" })).toBeVisible();
+    // 목록을 기다리지 않는다
+    expect(within(chosen()).getAllByRole("listitem")).toHaveLength(1);
+    expect(chosen()).toHaveTextContent("개구리 지문 1");
+    expect(chosen()).toHaveTextContent(
+      "침산중학교 · 중2 · 2학기 기말고사 · 4문항",
+    );
+    // 낸 과제 목록은 아직 볼 일이 없다
+    expect(w.sent("GET", "/tasks")).toHaveLength(0);
+    await waitFor(() => expect(button("대상 고르기")).toBeEnabled());
+    pickClass("중2 A");
+    click("과제 내기");
+    await screen.findByText("과제를 냈습니다. 학생 2명 · 4문항.");
+    expect(w.sent("POST", "/tasks")[0]!.body).toMatchObject({
+      title: "개구리 지문 1",
+      setIds: [readingSourceSet(1).id],
+    });
+    expect(onBack).not.toHaveBeenCalled();
+    click("보던 세트");
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("고르기 창에 그 세트가 켜져 있고 더 담을 수 있다 · «취소»는 보던 세트로 돌아간다", async () => {
+    const onBack = vi.fn();
+    open({ set: seen(1, "개구리 지문 1"), onBack });
+    await pickSets("개구리 지문 2");
+    expect(
+      within(chosen())
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      expect.stringContaining("개구리 지문 1"),
+      expect.stringContaining("개구리 지문 2"),
+    ]);
+    click("취소");
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("과제로 낼 수 없는 세트면 서버의 까닭을 그대로 보인다", async () => {
+    open({ set: seen(3, "고칠 것이 있는 지문") });
+    await waitFor(() => expect(button("대상 고르기")).toBeEnabled());
+    pickClass("중2 A");
+    click("과제 내기");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "고칠 것이 있는 지문 · 2번 — 정답 번호가 보기 밖입니다.",
+    );
+  });
+});
+
 describe("과제 내기", () => {
+  it("고를 세트는 한 요청으로 읽는다 — 시험마다 부르지 않는다", async () => {
+    await openForm();
+    await waitFor(() => expect(button("대상 고르기")).toBeEnabled());
+    expect(w.calls.map((call) => call.path).sort()).toEqual([
+      "/api/english/reading/classes",
+      "/api/english/reading/sets",
+      "/api/english/reading/tasks",
+    ]);
+  });
+
   it("고른 차례로 세트를 담고, 제목을 비우면 첫 세트 제목으로 낸다", async () => {
     await openForm();
     expect(button("과제 내기")).toBeDisabled();

@@ -6,11 +6,13 @@
 import {
   ReadingRequestError,
   type ReadingClassOption,
+  type ReadingRecordQuestion,
   type ReadingSetOption,
   type ReadingStudentRecord,
   type ReadingTaskDetail,
   type ReadingTaskSource,
 } from "@/components/english/reading-task/source";
+import { unsuggested } from "@/components/english/reading-task/suggestionModel";
 import {
   ENGLISH_READING_DEFAULT_RULES,
   ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
@@ -19,6 +21,7 @@ import {
   type EnglishReadingRules,
   type EnglishReadingSnapshot,
 } from "@/contracts/englishReading.contract";
+import type { EnglishReadingSuggestion } from "@/contracts/englishReadingSuggestion.contract";
 import {
   freezeReadingTask,
   type ReadingSourceSet,
@@ -27,6 +30,11 @@ import {
   gradeReadingAttempt,
   judgeReadingAttempts,
 } from "@/lib/english/reading/grade";
+import { prefilterReadingAnswer } from "@/lib/english/reading/judge/prefilter";
+import {
+  weeklyWrongWeeks,
+  type WeeklyReadingRecord,
+} from "@/lib/english/reading/weekly/weeklyWrong";
 
 import { READING_DEV_SETS } from "../english-reading/fixture";
 
@@ -98,6 +106,25 @@ interface Task {
   targets: Target[];
 }
 
+/** 모델에 물을 답에 돌려 가며 붙이는 지어낸 제안 — 시연 화면은 모델을 부르지 않는다 */
+const MADE_UP: EnglishReadingSuggestion[] = [
+  {
+    verdict: "correct",
+    category: "sameMeaning",
+    note: "(지어낸 제안) 표현만 다르고 인정 답과 뜻이 같습니다.",
+  },
+  {
+    verdict: "wrong",
+    category: "meaningDiffers",
+    note: "(지어낸 제안) 주어와 목적어가 뒤바뀌어 뜻이 다릅니다.",
+  },
+  {
+    verdict: "hold",
+    category: "lowConfidence",
+    note: "(지어낸 제안) 까닭의 한쪽만 적어 어떻게 볼지 갈립니다.",
+  },
+];
+
 function freeze(
   setIds: readonly string[],
   rules: EnglishReadingRules = ENGLISH_READING_DEFAULT_RULES,
@@ -136,10 +163,12 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
     const questionIds = previous?.grade
       ? all.filter((q) => previous.grade!.verdicts[q]?.verdict === "wrong")
       : all;
+    const ordinal = (previous?.ordinal ?? 0) + 1;
     return {
-      ordinal: (previous?.ordinal ?? 0) + 1,
+      ordinal,
       startedAt: now(),
-      submittedAt: options.open ? null : now(),
+      // 차수마다 1분 뒤 — 같은 때면 «주간 오답»이 뒤 차수에서 맞힌 것을 모른다
+      submittedAt: options.open ? null : `${today}T03:0${ordinal}:00.000Z`,
       revision: 1,
       questionIds,
       answers,
@@ -341,7 +370,28 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
       })),
     };
   }
+  /** 받은 제안 — 그 답을 낸 차수와 문항에 붙는다 */
+  const suggested = new Map<string, EnglishReadingSuggestion>();
+  const answerKey = (now: ReadingStudentRecord, row: ReadingRecordQuestion) =>
+    [now.taskId, now.studentId, row.askedIn, row.id].join("|");
   function record(taskId: string, studentId: string): ReadingStudentRecord {
+    const plain = plainRecord(taskId, studentId);
+    return {
+      ...plain,
+      suggestions: Object.fromEntries(
+        plain.questions.flatMap((row) => {
+          const suggestion = suggested.get(answerKey(plain, row));
+          return suggestion && row.verdict === "pending"
+            ? [[row.id, { attempt: row.askedIn!, ...suggestion }]]
+            : [];
+        }),
+      ),
+    };
+  }
+  function plainRecord(
+    taskId: string,
+    studentId: string,
+  ): ReadingStudentRecord {
     const { task, target: entry } = findTarget(taskId, studentId);
     const last = graded(entry);
     return {
@@ -492,6 +542,34 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
         );
       return record(taskId, studentId);
     },
+    async suggest(taskId, studentId) {
+      const { snapshot } = find(taskId);
+      const now = record(taskId, studentId);
+      const rows = unsuggested(now);
+      rows.forEach((row, index) => {
+        const question = snapshot.sets
+          .flatMap((set) => set.questions)
+          .find((entry) => entry.id === row.id)!;
+        const step = prefilterReadingAnswer(question, row.answer ?? "");
+        suggested.set(
+          answerKey(now, row),
+          step.kind === "decided"
+            ? step.suggestion
+            : MADE_UP[index % MADE_UP.length]!,
+        );
+      });
+      return {
+        added: rows.length,
+        left: {
+          capped: 0,
+          busy: 0,
+          timeout: 0,
+          failed: 0,
+          givenUp: 0,
+          changed: 0,
+        },
+      };
+    },
     async grant(taskId, studentId, { from, count }) {
       const { task, target: entry } = findTarget(taskId, studentId);
       if (task.cancelledAt) throw cancelled();
@@ -514,6 +592,52 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
     async revoke(taskId, studentId) {
       findTarget(taskId, studentId).target.revokedAt ??= now();
       return record(taskId, studentId);
+    },
+    async studentWeekly(studentId) {
+      const student = CLASSES.flatMap((cls) => cls.students).find(
+        (entry) => entry.id === studentId,
+      );
+      if (!student)
+        throw new ReadingRequestError(
+          "학생을 찾을 수 없습니다.",
+          404,
+          "NOT_FOUND",
+        );
+      const records = tasks.flatMap((task) =>
+        task.targets
+          .filter((entry) => entry.studentId === studentId)
+          .map((entry): WeeklyReadingRecord => ({
+            task: {
+              id: task.id,
+              title: task.title,
+              snapshot: task.snapshot,
+              rules: task.rules,
+              end_date: task.endDate,
+              released_at: task.releasedAt,
+              cancelled_at: task.cancelledAt,
+              extra_attempts: entry.extraAttempts,
+            },
+            revoked_at: entry.revokedAt,
+            attempts: entry.attempts.map((attempt) => ({
+              ordinal: attempt.ordinal,
+              revision: attempt.revision,
+              state: {
+                questionIds: attempt.questionIds,
+                answers: attempt.answers,
+                step: 0,
+                reviewed: false,
+              },
+              grade: attempt.grade,
+              started_at: attempt.startedAt,
+              submitted_at: attempt.submittedAt,
+            })),
+          })),
+      );
+      return {
+        studentId,
+        name: student.name,
+        weeks: weeklyWrongWeeks(records, new Date(now())),
+      };
     },
   };
 }

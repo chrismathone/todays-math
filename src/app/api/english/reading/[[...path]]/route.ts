@@ -10,6 +10,8 @@ import {
 } from "@/lib/readingTaskSwitch";
 
 export const runtime = "nodejs";
+/** AI 판정 제안 받기가 길게는 280초를 돈다(`suggestions/round.ts`) — 다른 주소는 금방 끝난다 */
+export const maxDuration = 300;
 type Context = { params: Promise<{ path?: string[] }> };
 
 async function handle(request: Request, context: Context) {

@@ -364,20 +364,38 @@ export type EnglishReadingTaskCreateInput = z.input<
  * 한 학생의 판정을 적는다 — 판정 대기를 가리거나 기계의 판정을 고친다.
  * `attempt` 는 보고 고른 차수(가장 최근 제출 차수)의 번호, `revision` 은 그 차수의 판 번호다. 판 번호는 차수마다 따로 오르므로
  * 둘 다 맞아야 적는다 — 읽은 뒤 학생이 다시 제출했으면 판 번호가 우연히 같아도 409.
+ *
+ * `suggestions` 는 AI 제안을 보고 가린 문항이다(없어도 된다) — 문항마다 그 제안이 붙은 차수와, 제안을 고친 까닭(없어도 된다).
+ * 받아들였는지 고쳤는지는 적지 않는다. 판정을 제안과 견주면 나온다.
  */
-export const englishReadingJudgeSchema = z.strictObject({
-  attempt: z.number().int().min(1),
-  revision: z.number().int().min(1),
-  verdicts: z
-    .record(englishReadingQuestionIdSchema, z.enum(["correct", "wrong"]))
-    .refine(
-      (verdicts) => {
-        const count = Object.keys(verdicts).length;
-        return count >= 1 && count <= 300;
-      },
-      { message: "판정할 문항을 고르세요." },
-    ),
-});
+export const englishReadingJudgeSchema = z
+  .strictObject({
+    attempt: z.number().int().min(1),
+    revision: z.number().int().min(1),
+    verdicts: z
+      .record(englishReadingQuestionIdSchema, z.enum(["correct", "wrong"]))
+      .refine(
+        (verdicts) => {
+          const count = Object.keys(verdicts).length;
+          return count >= 1 && count <= 300;
+        },
+        { message: "판정할 문항을 고르세요." },
+      ),
+    suggestions: z
+      .record(
+        englishReadingQuestionIdSchema,
+        z.strictObject({
+          attempt: z.number().int().min(1),
+          reason: z.string().trim().max(200).optional(),
+        }),
+      )
+      .optional(),
+  })
+  .refine(
+    ({ verdicts, suggestions = {} }) =>
+      Object.keys(suggestions).every((id) => id in verdicts),
+    { path: ["suggestions"], message: "판정한 문항의 제안만 처분합니다." },
+  );
 export type EnglishReadingJudge = z.infer<typeof englishReadingJudgeSchema>;
 
 // ─────────────────────────────────────────────
