@@ -2,5 +2,6 @@
 import type { HighLessonSpecs } from "../../spec";
 import { i23 } from "./i23";
 import { i24 } from "./i24";
+import { i25 } from "./i25";
 
-export const inequalityLessons: readonly HighLessonSpecs[] = [i23, i24];
+export const inequalityLessons: readonly HighLessonSpecs[] = [i23, i24, i25];

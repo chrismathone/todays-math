@@ -202,9 +202,12 @@ export function cutsOf(list: readonly Chain[]): Sum[] {
         cuts.push(...realRoots(polyNear(inner, m)));
     }
   cuts = sorted(cuts);
+  // 범위는 절댓값의 경계만으로 정한다. 앞 부등식이 더한 점으로 범위를 다시 나누면 정렬이 깨져
+  // 마지막 범위를 건너뛴 적이 있다(두 절댓값 부등식의 연립).
+  const zones = probes(cuts);
   for (const c of list)
     for (let i = 0; i + 1 < c.sides.length; i++)
-      for (const m of probes(cuts))
+      for (const m of zones)
         cuts.push(
           ...realRoots(
             minus(polyNear(c.sides[i], m), polyNear(c.sides[i + 1], m)),
