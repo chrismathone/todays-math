@@ -1,0 +1,9 @@
+/** 공통수학1 «4. 행렬»(HC10401~HC10404) 저작 목록 */
+import type { HighLessonSpecs } from "../../spec";
+import { m01a } from "./m01a";
+import { m01b } from "./m01b";
+import { m01c } from "./m01c";
+
+export const matrixLessons: readonly HighLessonSpecs[] = [
+  { lesson: "HC10401", specs: [...m01a, ...m01b, ...m01c] },
+];

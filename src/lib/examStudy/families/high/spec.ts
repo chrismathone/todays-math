@@ -79,6 +79,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
     choices: readonly string[],
     /** 그림에서 읽은 수와 이름. 그림이 있는 유형에서만 온다. */
     graph: Graph,
+    /** 인쇄되는 그림 스펙 그대로. 점을 잇는 길처럼 `graph`가 담지 않는 것을 읽는 유형만 쓴다. */
+    figure?: unknown,
   ): Checked;
 };
 /** 조건값의 꼴을 추론하기 위한 껍데기 */
