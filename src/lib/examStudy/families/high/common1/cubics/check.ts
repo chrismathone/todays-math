@@ -180,6 +180,61 @@ export function bothOmega(
   need(same(u, v), "어느 허근을 넣느냐에 따라 값이 다릅니다.");
   return u;
 }
+/* ── 수치로 센 근 ───────────────────────────────────────────────────────── */
+
+type C = [re: number, im: number];
+const cmul = ([a, b]: C, [c, d]: C): C => [a * c - b * d, a * d + b * c];
+const cdiv = ([a, b]: C, [c, d]: C): C => {
+  const m = c * c + d * d;
+  return [(a * c + b * d) / m, (b * c - a * d) / m];
+};
+/**
+ * 실수 계수(높은 차수부터) 다항식의 근을 수치로 모두 구한다(Durand–Kerner). 문자를 넣은 식의 근을
+ * 여러 값에 대해 셀 때 쓴다. 저작 쪽의 치환이나 판별식은 쓰지 않는다.
+ */
+export function numericRoots(cs: readonly number[]): C[] {
+  const top = cs[0];
+  need(top !== 0, "최고차항의 계수가 0입니다.");
+  const a = cs.map((c) => c / top);
+  const d = a.length - 1;
+  const at = (z: C): C => a.reduce<C>((s, c) => cmul(s, z).map((v, i) => v + (i ? 0 : c)) as C, [0, 0]);
+  let zs: C[] = Array.from({ length: d }, (_, k) => {
+    const r = 1 + Math.max(...a.map(Math.abs));
+    const t = (2 * Math.PI * k) / d + 0.4;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+  for (let it = 0; it < 2000; it++) {
+    let move = 0;
+    zs = zs.map((z, i) => {
+      let den: C = [1, 0];
+      zs.forEach((w, j) => {
+        if (j !== i) den = cmul(den, [z[0] - w[0], z[1] - w[1]]);
+      });
+      const step = cdiv(at(z), den);
+      move = Math.max(move, Math.hypot(...step));
+      return [z[0] - step[0], z[1] - step[1]];
+    });
+    if (move < 1e-14) break;
+  }
+  return zs;
+}
+/** 서로 다른 실근의 값. 중근은 수치로 둘로 갈라져도 하나로 센다. */
+export function distinctReals(cs: readonly number[]): number[] {
+  const out: number[] = [];
+  for (const [re, im] of numericRoots(cs))
+    if (Math.abs(im) < 1e-5 && !out.some((v) => Math.abs(v - re) < 1e-4))
+      out.push(re);
+  return out.sort((u, v) => u - v);
+}
+/** 인쇄된 식을 x의 다항식으로 읽은 계수(높은 차수부터). 문자는 수로 바꾸어 넣은 뒤에 부른다. */
+export function coefsOf(f: Sum, letter = "x"): number[] {
+  const d = degree(f, letter);
+  return Array.from({ length: d + 1 }, (_, e) => {
+    const v = val(coef(f, letter, d - e));
+    return Number(v.n) / Number(v.d);
+  });
+}
+
 export const real = (z: Sum) => {
   need(isReal(z), "실수가 아닙니다.");
   return z;

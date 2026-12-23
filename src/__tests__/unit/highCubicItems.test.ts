@@ -150,9 +150,10 @@ describe("값은 맞아도 지면에 남는 흠", () => {
     for (const f of families)
       for (const [v, item] of itemsOf(f).entries()) {
         const keys = new Set(
-          [...item.content.matchAll(/\$([^$\n]*x\^[34][^$\n]*)\$/g)].map(
-            ([, m]) => m.replace(/\s/g, ""),
-          ),
+          [...item.content.matchAll(/\$([^$\n]*x\^[34][^$\n]*)\$/g)]
+            .map(([, m]) => m.replace(/\s/g, ""))
+            // 수가 하나도 없는 일반형(x^3+ax^2+bx+c=0)은 뼈대이지 같은 방정식이 아니다.
+            .filter((m) => /\d/.test(m.replace(/\^\d|=0$/g, ""))),
         );
         for (const k of keys) {
           const owner = seen.get(k);

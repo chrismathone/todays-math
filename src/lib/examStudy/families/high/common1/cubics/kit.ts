@@ -8,6 +8,12 @@ import { P, sgn, wrap } from "../../mp";
 import type { Wrong } from "../../spec";
 import { formula, bothText, ratio } from "../equations/kit";
 
+/** 실수 계수 방정식의 한 허근 자리: 허수부분의 부호만 바꾼 수는 다른 근이라 답이 그대로다. */
+export const conjIdle = (...slots: number[]) => ({
+  slots,
+  why: "계수가 실수이므로 한 허근의 허수부분의 부호만 바꾼 수는 다른 한 근이고, 같은 방정식을 나타낸다.",
+});
+
 /** 앞 차시와 중학교에서 배운 개념의 번호 */
 export const PRE = {
   cubeFormula: "h1-01-11-c2",
@@ -48,7 +54,28 @@ export const PRE = {
   volume: "m1-07-04-c2",
   surface: "m1-07-04-c3",
   consecutive: "m1-03-08-c3",
+  pythagoras: "m2-08-01-c1",
+  cubicByTheorem: "h1-02-14-c1",
+  cubicByFormula: "h1-02-14-c2",
+  cubicCoefficient: "h1-02-14-c3",
+  cubicKinds: "h1-02-14-c4",
 } as const;
+
+/** 양의 정수의 제곱근. 제곱수이면 정수로 쓴다. */
+export function sqrtT(v: number): string {
+  const s = Math.round(Math.sqrt(v));
+  if (s * s === v) return `${s}`;
+  for (let k = Math.floor(Math.sqrt(v)); k > 1; k--)
+    if (v % (k * k) === 0) return `${k}\\sqrt{${v / (k * k)}}`;
+  return `\\sqrt{${v}}`;
+}
+/** 복소수 m+ni 의 글 */
+export function cT(m: number, n: number): string {
+  const im = `${Math.abs(n) === 1 ? "" : Math.abs(n)}i`;
+  if (!n) return `${m}`;
+  if (!m) return `${n < 0 ? "-" : ""}${im}`;
+  return `${m}${n < 0 ? "-" : "+"}${im}`;
+}
 
 export const poly = (cs: readonly number[], letter = "x") =>
   P.coef(cs, letter).tex;
@@ -226,10 +253,10 @@ export const fracAnswer = (v: number) => {
 };
 
 export const add = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
-/** `2+(-3)+4=3` */
+/** `2-3+4=3`. 음수를 더할 때 괄호를 쓰지 않고 뺄셈으로 쓴다. */
 export const sumT = (list: readonly number[]) => {
   const s = add(list);
-  const text = list.map((v, i) => (i ? `+${wrap(v)}` : `${v}`)).join("");
+  const text = list.map((v, i) => (i ? sgn(v) : `${v}`)).join("");
   return list.length > 1 ? `${text}=${s}` : `${s}`;
 };
 /** `2\times (-3)=-6` */
