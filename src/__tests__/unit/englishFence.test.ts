@@ -163,6 +163,12 @@ const TABLE_ALLOWED = [
   "prisma/drafts/listening-practice-set-tables.sql",
   // 같은 초안을 공유 DB 에 적용한 마이그레이션(원장님 승인 2026-12-11) — 본문이 초안 그대로라 같은 머리말을 품는다
   "prisma/migrations/20261211120000_listening_practice_set_tables/",
+  // 지문 과제 표 셋(2026-12-23 보강 계획 단계 0) · 주관식 답의 AI 판정 «제안» 표 둘(단계 4) · «주간 오답»을 다시 푼 답의 표 하나
+  // (단계 6)와 셋을 한 거래로 적용하는 도구 — 원장님 승인 2026-12-24
+  "prisma/migrations/20261224033000_english_reading_task/",
+  "prisma/migrations/20261224033100_english_reading_suggestion/",
+  "prisma/migrations/20261224033200_english_reading_weekly/",
+  "scripts/qa/apply-english-reading-migrations.ts",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",
   "src/lib/english/",
@@ -330,7 +336,7 @@ function learnerSensitive(abs: string): boolean {
   const file = rel(abs);
   return (
     inEnglish(abs) ||
-    /^src\/contracts\/english(?:V2|Listening(?:Media|Http)?)?\.contract\.ts$/.test(
+    /^src\/contracts\/english(?:V2|Reading|Listening(?:Media|Http)?)?\.contract\.ts$/.test(
       file,
     )
   );
@@ -348,14 +354,23 @@ const learnerDatabase = (abs: string) => {
 // Exact edges for server-side student reads. The unfiltered English/teacher-contract
 // graph above is still checked for every edge.
 const EXISTING_STUDENT_SERVER_EDGES = new Set([
-  // 수학 오락실의 학생 페이지(2026-12-23) — 본인의 세션 · 설정과, 본인의 학습 기록 · 문제은행 문항을 서버에서만 읽는다
+  // 수학 학습실의 학생 페이지(2026-12-23) — 본인의 세션 · 설정과, 본인의 학습 기록 · 문제은행 문항을 서버에서만 읽는다
   "src/app/learn/page.tsx → src/lib/math-arcade/studentArcadeGrade.ts",
   "src/app/learn/arcade/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/arcade/page.tsx → src/lib/learn/studentMathHidden.ts",
   "src/app/learn/arcade/page.tsx → src/lib/learn/testConsoleServer.ts",
   "src/app/learn/arcade/page.tsx → src/lib/journeyThemeStore.ts",
   "src/app/learn/arcade/page.tsx → src/lib/math-arcade/studentArcade.ts",
+  // 학습실 과제(2026-12-23) — 본인에게 배정된 그날 몫을 서버에서만 읽고, 그날 단원의 재료를 짓는다
+  "src/app/learn/arcade/page.tsx → src/lib/math-study/studentHome.ts",
+  "src/app/learn/arcade/homeworkArcade.ts → src/lib/math-arcade/studentArcade.ts",
+  "src/app/learn/arcade/homeworkArcade.ts → src/lib/math-arcade/bankDrillPool.ts",
+  "src/app/learn/page.tsx → src/lib/math-study/studentHome.ts",
+  "src/app/learn/page.tsx → src/lib/learn/testConsoleServer.ts",
   "src/app/learn/english-listening/layout.tsx → src/lib/learn/studentRequest.ts",
+  // 지문 과제의 학생 틀(2026-12-23) — 위 layout 과 같은 세션 읽기 하나다(스위치가 꺼져 있으면 그 전에 404).
+  // 화면 부품(`src/components/learn/english-reading/**`)은 그대로 막힌다 — 발문 · 보기의 그릴 꼴도 서버 투영이 내준다.
+  "src/app/learn/english-reading/layout.tsx → src/lib/learn/studentRequest.ts",
   // 듣기평가 연습의 학생 페이지(2026-12-11 · 학생 화면 2차 검토 S2-4) — 위 layout 과 같은 세션 읽기 하나다(학생 번호로 이 기기의
   // «열린 실전» 표지를 학생마다 둔다 · 학원 공용 PC). 화면 부품(`src/components/learn/**`)은 그대로 막힌다.
   "src/app/learn/english-listening/practice/page.tsx → src/lib/learn/studentRequest.ts",
@@ -381,7 +396,6 @@ const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/password/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/page.tsx → src/lib/learn/studentMathHidden.ts",
-  "src/app/learn/page.tsx → src/lib/journeyThemeStore.ts",
   // Textbook server page authentication and its assignment-checked bookmark.
   // Client components and every English/teacher-contract edge remain checked.
   "src/app/learn/textbook/[editionId]/concepts/[conceptKey]/page.tsx → src/lib/learn/studentRequest.ts",
@@ -416,7 +430,7 @@ function learnerLeaks(graph: Graph = SCAN.graph): string[] {
 // ── ⑵ 표·모델 접근 글자 ─────────────────────────────────────────
 
 const TABLE_NAME =
-  /\b(english_exam|english_material|english_question_set|english_passage(?:_revision|_use|_receipt)?|english_listening_(?:set|publication|assignment|assignment_revision|target|attempt|receipt|release|broadcast|audit|media_asset|media_blob))\b/;
+  /\b(english_exam|english_material|english_question_set|english_reading_(?:task|target|attempt|review_answer|suggestion(?:_call)?)|english_passage(?:_revision|_use|_receipt)?|english_listening_(?:set|publication|assignment|assignment_revision|target|attempt|receipt|release|broadcast|audit|media_asset|media_blob))\b/;
 const CLIENT_ACCESS =
   /\.(englishExam|englishMaterial|englishQuestionSet|englishPassage(?:Revision|Use|Receipt)?|englishListening(?:Set|Publication|Assignment|AssignmentRevision|Target|Attempt|Receipt|Release|Broadcast|Audit|MediaAsset|MediaBlob))\b/;
 const PRISMA_NAMESPACE =

@@ -1,4 +1,8 @@
-import type { ArithmeticGrade, ArithmeticV2CatalogEntry } from "../types";
+import {
+  ARITHMETIC_GRADES,
+  type ArithmeticGrade,
+  type ArithmeticV2CatalogEntry,
+} from "../types";
 
 /** Textbook table-of-contents order (owner request, 2026-10-16: the catalog
  * listed types in registration order, so 삼각비 sat on three different pages).
@@ -6,7 +10,9 @@ import type { ArithmeticGrade, ArithmeticV2CatalogEntry } from "../types";
  * ones of its semester, in first-appearance order, so nothing disappears.
  */
 const UNIT_ORDER: Readonly<
-  Record<ArithmeticGrade, readonly [readonly string[], readonly string[]]>
+  Partial<
+    Record<ArithmeticGrade, readonly [readonly string[], readonly string[]]>
+  >
 > = {
   초1: [
     ["9까지의 수", "여러 가지 모양", "덧셈과 뺄셈", "비교하기", "50까지의 수"],
@@ -138,17 +144,112 @@ const UNIT_ORDER: Readonly<
   ],
 };
 
-const GRADES: readonly ArithmeticGrade[] = [
-  "초1",
-  "초2",
-  "초3",
-  "초4",
-  "초5",
-  "초6",
-  "중1",
-  "중2",
-  "중3",
-];
+/** 고등은 학기가 없다 — 과목 안의 단원 차례만 있다. */
+const HIGH_UNIT_ORDER: Readonly<
+  Partial<Record<ArithmeticGrade, readonly string[]>>
+> = {
+  공통수학1: [
+    "다항식의 연산",
+    "항등식과 나머지정리",
+    "인수분해",
+    "복소수",
+    "이차방정식",
+    "이차방정식과 이차함수",
+    "여러 가지 방정식",
+    "여러 가지 부등식",
+    "순열과 조합",
+    "행렬",
+  ],
+  공통수학2: [
+    "평면좌표",
+    "직선의 방정식",
+    "원의 방정식",
+    "도형의 이동",
+    "집합",
+    "집합의 연산",
+    "명제와 조건",
+    "절대부등식",
+    "함수",
+    "합성함수와 역함수",
+    "유리식과 유리함수",
+    "무리식과 무리함수",
+  ],
+  "확률과 통계": [
+    "중복순열",
+    "같은 것이 있는 순열",
+    "중복조합",
+    "이항정리",
+    "이항계수의 성질",
+    "시행과 사건",
+    "확률의 뜻",
+    "확률의 덧셈정리와 여사건의 확률",
+    "조건부확률",
+    "확률의 곱셈정리",
+    "사건의 독립과 종속",
+    "독립시행의 확률",
+    "확률변수와 확률분포",
+    "이산확률변수",
+    "연속확률변수",
+    "이항분포",
+    "정규분포",
+    "모평균과 표본평균",
+    "모평균의 추정",
+    "모비율의 추정",
+  ],
+  기하: [
+    "포물선",
+    "타원",
+    "쌍곡선",
+    "이차곡선과 직선",
+    "공간도형과 정사영",
+    "공간좌표",
+    "구의 방정식",
+    "벡터의 연산",
+    "벡터의 성분",
+    "벡터의 내적",
+    "직선과 평면의 방정식",
+  ],
+  대수: [
+    "지수",
+    "로그",
+    "지수함수와 로그함수",
+    "지수방정식과 지수부등식",
+    "로그방정식과 로그부등식",
+    "삼각함수",
+    "삼각함수의 그래프",
+    "사인법칙과 코사인법칙",
+    "등차수열과 등비수열",
+    "수열의 합",
+    "수열의 귀납적 정의",
+  ],
+  미적분1: [
+    "함수의 극한",
+    "함수의 연속",
+    "미분계수와 도함수",
+    "접선의 방정식과 평균값 정리",
+    "함수의 증가와 감소, 극대와 극소",
+    "방정식과 부등식에의 활용",
+    "속도와 가속도",
+    "부정적분",
+    "정적분",
+    "정적분의 활용",
+  ],
+  미적분2: [
+    "수열의 극한",
+    "급수",
+    "지수함수와 로그함수의 미분",
+    "삼각함수의 덧셈정리",
+    "삼각함수의 미분",
+    "여러 가지 미분법",
+    "접선의 방정식",
+    "함수의 극대와 극소",
+    "방정식과 부등식에의 활용",
+    "속도와 가속도",
+    "여러 가지 적분법",
+    "정적분",
+    "정적분의 활용",
+  ],
+};
 
 type Placed = Pick<ArithmeticV2CatalogEntry, "grade" | "curriculum">;
 
@@ -163,11 +264,14 @@ export function sortArithmeticCatalog<T extends Placed>(
   });
   const rank = (type: T): [number, number, number, number] => {
     const { semester, unit } = type.curriculum;
-    const known = UNIT_ORDER[type.grade]?.[semester - 1] ?? [];
+    const known =
+      (semester === null
+        ? HIGH_UNIT_ORDER[type.grade]
+        : UNIT_ORDER[type.grade]?.[semester - 1]) ?? [];
     const position = known.indexOf(unit);
     return [
-      GRADES.indexOf(type.grade),
-      semester,
+      ARITHMETIC_GRADES.indexOf(type.grade),
+      semester ?? 0,
       position >= 0 ? position : known.length,
       position >= 0 ? 0 : firstSeen.get(`${type.grade}:${semester}:${unit}`)!,
     ];

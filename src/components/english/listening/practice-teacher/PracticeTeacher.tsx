@@ -31,7 +31,7 @@ import {
   type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import paper from "./reportPaper.module.css";
 
 type Tab = "homework" | "templates" | "check" | "items";

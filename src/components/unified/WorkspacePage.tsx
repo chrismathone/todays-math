@@ -5,6 +5,7 @@ import { getAccountAccess } from "@/lib/accountAccess";
 import { assignedPrintEnabled } from "@/lib/concept-blank/scan/printGate";
 import { fadingGate } from "@/lib/fading/enabled";
 import { listeningPracticeEnabled } from "@/lib/listeningPilot";
+import { readingTaskEnabled } from "@/lib/readingTaskSwitch";
 import { WORKSPACE_PRODUCT_BOOT_SCRIPT } from "./workspaceProductBoot";
 import type { ReasoningScope } from "@/lib/examStudy/reasoningScope";
 
@@ -43,6 +44,7 @@ export default async function WorkspacePage({
         assignedPrint={assignedPrintEnabled(user.id)}
         fadingGate={fadingGate()}
         listeningPractice={listeningPracticeEnabled()}
+        readingTask={readingTaskEnabled()}
         examReportTestId={examReportTestId}
         examPracticeAllowed={
           account?.role === "director" && account.approvalStatus === "approved"

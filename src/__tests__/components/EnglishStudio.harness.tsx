@@ -52,7 +52,10 @@ export function Harness({
   allowedMenus,
   storageScope,
   openSheetRequest,
+  readingTask,
 }: {
+  /** 지문 과제 스위치 — 셸이 서버에서 받아 내린다. 없으면 꺼짐 */
+  readingTask?: boolean;
   initialView?: EnglishPanelView;
   openSetId?: string;
   log: HarnessLog;
@@ -101,6 +104,7 @@ export function Harness({
         }
         storageScope={storageScope}
         openSheetRequest={openSheetRequest}
+        readingTask={readingTask}
       />
     </div>
   );

@@ -77,6 +77,7 @@ export function ListeningHome({
   dayHref,
   assignmentHref,
   homeLink,
+  readingLink,
 }: {
   loaders: ListeningHomeLoaders;
   /** 과제 한 몫을 여는 주소 */
@@ -86,6 +87,8 @@ export function ListeningHome({
   assignmentHref: (id: string) => string;
   /** 수학도 하는 학생의 «학습 홈» — 영어만 하면 없다 */
   homeLink?: string | null;
+  /** 지문 과제(받은 지문 · 문법 과제 목록) — 그 기능이 켜져 있을 때만 준다(2026-12-23) */
+  readingLink?: string | null;
 }) {
   const [today, setToday] = useState<PracticeToday | null>(null);
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
@@ -199,10 +202,19 @@ export function ListeningHome({
           {/* 날짜는 윗줄에 있다(원장님 2026-12-23) — 제목은 읽는 기계에만 */}
           <h1 className={s.srOnly}>영어듣기 · 오늘 과제</h1>
         </div>
-        {homeLink ? (
-          <Link href={homeLink} prefetch={false} className={s.button}>
-            학습 홈
-          </Link>
+        {homeLink || readingLink ? (
+          <span style={{ display: "inline-flex", gap: 8 }}>
+            {readingLink ? (
+              <Link href={readingLink} prefetch={false} className={s.button}>
+                지문 과제
+              </Link>
+            ) : null}
+            {homeLink ? (
+              <Link href={homeLink} prefetch={false} className={s.button}>
+                학습 홈
+              </Link>
+            ) : null}
+          </span>
         ) : null}
       </header>
       {items === null ? (

@@ -217,6 +217,10 @@ const SIGNED_RECEIVER = [
   "/api/integrations/eywa/v2/branch-menus",
   "/api/integrations/eywa/v2/concept-blank-records",
   `/api/integrations/eywa/v2/concept-blank-records/${UUID}`,
+  "/api/integrations/eywa/v2/english-results",
+  `/api/integrations/eywa/v2/english-results/${UUID}`,
+  "/api/integrations/eywa/v2/english-listening-results",
+  `/api/integrations/eywa/v2/english-listening-results/${UUID}`,
   "/api/integrations/eywa/v2/events",
   `/api/integrations/eywa/v2/events/${UUID}`,
   "/api/integrations/eywa/v2/process",
@@ -450,6 +454,7 @@ describe("🔴 첫 비밀번호를 바꾼 학생 — 지나가는 것의 집합�
         `GET /api/learn/fading/concepts/${UUID}`,
         "GET /api/learn/fading/daily",
         "POST /api/learn/math-arcade/rounds",
+        "GET /api/learn/math-study/today",
         // Existing test-console policy permits both; its handler restricts test accounts.
         "GET /api/learn/test-console",
         "POST /api/learn/test-console",

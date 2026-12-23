@@ -48,6 +48,7 @@ export function ProblemBody({
   return (
     <div
       data-problem-body
+      data-arithmetic={problem.arithmetic ? "" : undefined}
       style={{
         fontSize,
         lineHeight: compact ? 1.5 : 1.85,

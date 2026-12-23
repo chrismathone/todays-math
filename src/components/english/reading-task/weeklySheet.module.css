@@ -1,0 +1,62 @@
+/* 주간 오답 — 주마다의 머리 줄(기간 · A4 단추)과 A4 창의 고르기 · 배부 안내. 지면은 영어 지면(EnglishPrint.module.css)의 것이다 */
+.weekHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 16px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 두 칸의 글 길이가 다르다 — 글자 폭대로 나눈다 */
+.choices [role="group"] button[type="button"][aria-pressed] {
+  flex: 1 1 auto;
+}
+/* 좁은 화면에서는 고르기가 제목과 단추 아래 줄로 내려간다 */
+@media (max-width: 760px) {
+  .window dialog > header {
+    flex-wrap: wrap;
+  }
+  .window.window.window dialog > header > span:first-of-type {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}
+.notices {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+}
+.notices:empty {
+  display: none;
+}
+.notices > p {
+  margin: 0;
+}
+.handout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.handout p {
+  margin: 0;
+}
+.handout label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pt-ink);
+  font-weight: 600;
+}
+.handout input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--pt-accent);
+}

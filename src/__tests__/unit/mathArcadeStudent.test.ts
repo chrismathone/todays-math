@@ -25,7 +25,7 @@ const stateAt = (courseGrade: number) => {
   return { ...emptySrsState(), explorers };
 };
 
-describe("학생의 오락실", () => {
+describe("학생의 학습실", () => {
   it("오늘 할 일을 마쳤거나 할 것이 없는 날에만 열린다", () => {
     expect(
       (["todo", "in-progress", "done", "short", "empty"] as const).map(
@@ -34,7 +34,7 @@ describe("학생의 오락실", () => {
     ).toEqual(["pending", "pending", "done", "done", "nothing"]);
   });
 
-  it("중등 탐험 단원은 전부 오락실의 대단원에 이어진다", () => {
+  it("중등 탐험 단원은 전부 학습실의 대단원에 이어진다", () => {
     const middle = definitionUnits.filter((unit) => unit.grade >= 7);
     expect(middle.length).toBeGreaterThan(20);
     for (const unit of middle) {

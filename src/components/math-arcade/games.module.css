@@ -1,5 +1,5 @@
 /*
- * 수학 오락실 — 게임마다 다른 자리(B 초성 칸). 공통 모양은 `arcade.module.css`.
+ * 수학 학습실 — 게임마다 다른 자리(B 초성 칸). 공통 모양은 `arcade.module.css`.
  * 값의 출처: Hi-fi `scripts/design/math-arcade-hifi/base.mjs` 의 B 조각(K.cell · K.sentence).
  */
 .sentence {

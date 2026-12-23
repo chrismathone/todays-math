@@ -3,6 +3,8 @@ import {
   ARCADE_ROUND_LABEL_MAX,
   type ArcadeRoundInput,
 } from "@/contracts/mathArcade.contract";
+import type { ArcadeRoundHomework } from "@/contracts/mathStudyHomework.contract";
+import { kstDateOf } from "@/lib/kstDate";
 import type { CrushSummary } from "./crush";
 import type { ArcadeSummary } from "./types";
 import { updateWeakKinds, weakKindList, type WeakKinds } from "./weak";
@@ -96,16 +98,40 @@ export function arcadeWeakOf(
     .sort((a, b) => b.level - a.level);
 }
 
+/** 판들(옛것부터) → 학원 날짜마다 한 줄. 점수제 게임은 판 수에만 든다. */
+export function arcadeDaysOf(
+  rows: readonly { playedAt: Date; score: number; total: number | null }[],
+) {
+  const days = new Map<
+    string,
+    { date: string; rounds: number; right: number; asked: number }
+  >();
+  for (const { playedAt, score, total } of rows) {
+    const date = kstDateOf(playedAt);
+    const day = days.get(date) ?? { date, rounds: 0, right: 0, asked: 0 };
+    day.rounds++;
+    if (total !== null) {
+      day.right += score;
+      day.asked += total;
+    }
+    days.set(date, day);
+  }
+  return [...days.values()];
+}
+
 /**
  * 학생 계정에 보낸다. 같은 판은 번호가 같아 다시 보내도 한 줄이다 — 끊기거나 서버가 잠깐 못 받으면 두 번 더 보낸다.
  * 놀이를 막지 않는다: 끝내 못 보내도 판은 끝난다.
+ * `homework` 를 주면 수학 학습실 과제의 몫으로 보낸다 — 서버가 그 과제 날이 아니라고 하면(422) 다시 보내지 않고 false.
  */
 export async function sendArcadeRound(
   studentId: string,
   round: ArcadeRoundInput,
   wait: (ms: number) => Promise<void> = (ms) =>
     new Promise((resolve) => setTimeout(resolve, ms)),
+  homework?: ArcadeRoundHomework | null,
 ): Promise<boolean> {
+  const body = JSON.stringify(homework ? { ...round, homework } : round);
   for (const delay of [0, 2_000, 10_000]) {
     if (delay) await wait(delay);
     try {
@@ -115,7 +141,7 @@ export async function sendArcadeRound(
           "content-type": "application/json",
           "x-student-id": studentId,
         },
-        body: JSON.stringify(round),
+        body,
         keepalive: true,
       });
       if (response.ok) return true;

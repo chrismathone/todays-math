@@ -8,33 +8,26 @@
 import { practiceRelistens } from "@/contracts/listeningPracticeSteps.contract";
 import { useRef, useState } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
-import {
-  isoWeekday,
-  monthRange,
-  type CatalogSetSummary,
-} from "@/lib/english/listening/practice/homework";
+import { type CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
   homeworkHeadline,
   lateWindow,
   md,
   monthNumber,
   monthOf,
-  mdw,
   percentText,
   scoreText,
-  nextMonth,
   previousMonth,
   weekdayOf,
 } from "./model";
-import { DayPopover } from "./DayPopover";
 import {
-  GLYPH,
-  Icon,
-  MARK_TEXT,
-  glyphOf,
-  useLoaded,
-  type GlyphMark,
-} from "./parts";
+  CheckGrid as SharedCheckGrid,
+  MonthNav,
+  useCellPopover,
+  type CheckCell,
+} from "@/components/check-sheet/CheckSheet";
+import { DayPopover } from "./DayPopover";
+import { GLYPH, Icon, MARK_TEXT, glyphOf, useLoaded } from "./parts";
 import {
   type CheckRow,
   type CheckSheet,
@@ -44,7 +37,7 @@ import {
   type PreviewSetSummary,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 /** 숙제의 대상 이름 — «중2 화목반» · 반 밖 학생은 이름 */
 export function homeworkTarget(
@@ -115,16 +108,6 @@ export function CheckSheetTab({
   const [month, setMonth] = useState(current);
   const [picking, setPicking] = useState(false);
   const pickRef = useRef<HTMLButtonElement>(null);
-  const areaRef = useRef<HTMLDivElement>(null);
-  const [pop, setPop] = useState<{
-    /** 연 검사표의 열쇠 — 숙제 · 달이 바뀌면 칸 창은 저절로 닫힌다 */
-    sheetKey: string;
-    studentId: string;
-    name: string;
-    date: string;
-    position: { left: number; top: number };
-    opener: HTMLButtonElement;
-  } | null>(null);
 
   const homework = homeworks.find((h) => h.homeworkId === homeworkId) ?? null;
   const detail = homework ? details.get(homework.homeworkId) : undefined;
@@ -156,11 +139,12 @@ export function CheckSheetTab({
     (signal) => source.check(homeworkId!, lastMonth, signal),
     refresh,
   );
-  const open = pop && pop.sheetKey === sheetKey ? pop : null;
+  const { areaRef, open, toggle, close } = useCellPopover(sheetKey);
   const dayQ = useLoaded(
-    open && homeworkId ? `${homeworkId}|${open.studentId}|${open.date}` : null,
-    (signal) => source.day(homeworkId!, open!.studentId, open!.date, signal),
+    open && homeworkId ? `${homeworkId}|${open.rowId}|${open.date}` : null,
+    (signal) => source.day(homeworkId!, open!.rowId, open!.date!, signal),
   );
+  const openRow = sheet?.rows.find((r) => r.studentId === open?.rowId);
   const day = { record: dayQ.value, loading: dayQ.loading, error: dayQ.error };
 
   if (!homeworks.length)
@@ -190,35 +174,6 @@ export function CheckSheetTab({
   const examMode = homework.mode === "exam";
   const headline = homeworkHeadline(homework, catalog);
 
-  function openCell(row: CheckRow, date: string, el: HTMLButtonElement) {
-    if (open && open.studentId === row.studentId && open.date === date) {
-      setPop(null);
-      return;
-    }
-    const area = areaRef.current?.getBoundingClientRect();
-    const cell = el.getBoundingClientRect();
-    // 시안의 자리(placePops) — 칸 오른쪽 10px, 넘치면 칸 왼쪽 · 위는 칸 위 56px(머리 줄이 칸과 나란하게)
-    const width = Math.min(470, (area?.width ?? 470) - 16);
-    let left = area ? cell.right - area.left + 10 : 0;
-    if (area && left + width > area.width - 16)
-      left = Math.max(8, cell.left - area.left - width - 10);
-    const top = area ? Math.max(16, cell.top - area.top - 56) : 0;
-    if (!sheetKey) return;
-    setPop({
-      sheetKey,
-      studentId: row.studentId,
-      name: row.name,
-      date,
-      position: { left, top },
-      opener: el,
-    });
-  }
-  function closePop() {
-    const opener = open?.opener;
-    setPop(null);
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
-  }
-
   return (
     <>
       <div className={s.tools}>
@@ -234,34 +189,7 @@ export function CheckSheetTab({
             반 바꾸기
           </button>
         </div>
-        {/* 달 이동 — 에이와 출석부와 같은 꼴: 앞뒤 화살표, 가운데를 누르면 이번 달(원장님 2026-12-23) */}
-        <div role="group" aria-label="달" className={`${s.seg} ${s.monthNav}`}>
-          <button
-            type="button"
-            className={s.segItem}
-            aria-label="이전 달"
-            onClick={() => setMonth(previousMonth(month))}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className={s.segItem}
-            aria-pressed={month === current}
-            title="이번 달로"
-            onClick={() => setMonth(current)}
-          >
-            {Number(month.slice(0, 4))}년 {monthNumber(month)}월
-          </button>
-          <button
-            type="button"
-            className={s.segItem}
-            aria-label="다음 달"
-            onClick={() => setMonth(nextMonth(month))}
-          >
-            ›
-          </button>
-        </div>
+        <MonthNav month={month} current={current} onChange={setMonth} />
         <span className={s.summary}>{headline}</span>
         <div className={s.toolsEnd}>
           <button
@@ -344,10 +272,8 @@ export function CheckSheetTab({
             startDate={homework.settings.startDate}
             withPass={withPass}
             lateRows={lateRows}
-            picked={
-              open ? { studentId: open.studentId, date: open.date } : null
-            }
-            onCell={openCell}
+            picked={open}
+            onCell={(row, date, el) => toggle(row.studentId, date, el)}
             onName={(row) =>
               onOpenStudent(
                 { id: row.studentId, name: row.name },
@@ -355,27 +281,15 @@ export function CheckSheetTab({
               )
             }
           />
-          {open ? (
+          {open?.date && openRow ? (
             <DayPopover
-              name={open.name}
+              name={openRow.name}
               date={open.date}
               record={day.record}
               loading={day.loading}
               error={day.error}
               sets={sets}
-              cellGlyph={(() => {
-                const row = sheet.rows.find(
-                  (r) => r.studentId === open.studentId,
-                );
-                const mark = row?.marks[open.date] ?? null;
-                return mark
-                  ? glyphOf(
-                      mark,
-                      !!row?.late[open.date],
-                      examDayOf(row, open.date),
-                    )
-                  : null;
-              })()}
+              cellGlyph={cellOf(openRow, open.date)?.mark ?? null}
               passMark={homework.settings.passMark}
               dictationScope={homework.settings.dictationScope}
               relisten={
@@ -383,7 +297,7 @@ export function CheckSheetTab({
               }
               today={today}
               position={open.position}
-              onClose={closePop}
+              onClose={close}
             />
           ) : null}
           <div className={s.sheetFoot}>
@@ -463,210 +377,87 @@ export const sheetFormula = (sheet: CheckSheet) =>
 const examDayOf = (row: CheckRow | undefined, date: string) =>
   row?.exam?.days.find((d) => d.date === date);
 
-/** 검사표 표 — 화면(칸 · 이름이 단추)과 인쇄(글자만)가 같이 쓴다 */
+/** 한 칸 — 표와 칸 창이 같은 기호를 쓴다 */
+function cellOf(row: CheckRow, date: string): CheckCell | null {
+  const mark = row.marks[date] ?? null;
+  if (!mark) return null;
+  const exam = examDayOf(row, date);
+  const glyph = glyphOf(mark, !!row.late[date], exam);
+  const score = exam?.finished ? exam.score : null;
+  return {
+    mark: glyph,
+    text: `${MARK_TEXT[glyph]}${score === null ? "" : ` ${score}점`}`,
+    score,
+    below: !exam?.passed,
+  };
+}
+
+/** 듣기 과제의 검사표 — 공용 표(`check-sheet`)에 과제의 칸과 요약을 싣는다. 화면과 인쇄가 같이 쓴다 */
 export function CheckGrid({
   sheet,
   startDate,
   withPass,
-  lateRows,
-  picked = null,
-  onCell,
-  onName,
+  ...grid
 }: {
   sheet: CheckSheet;
-  /** 배정일 — 그 앞 날은 날짜도 적지 않고 막힌 칸으로(원장님 2026-12-23 «배정일 이전은 완전한 비활성화 · 날짜 자체를 표시하지 않는다») */
   startDate?: string;
   withPass: boolean;
   lateRows: ReadonlySet<string>;
-  picked?: { studentId: string; date: string } | null;
+  picked?: { rowId: string; date: string | null } | null;
   onCell?: (row: CheckRow, date: string, el: HTMLButtonElement) => void;
   onName?: (row: CheckRow) => void;
 }) {
-  const interactive = !!onCell;
-  /** 달의 날 수와 상관없이 늘 31칸(에이와 출석부처럼 — 원장님 2026-12-23) — 없는 날은 null 로 빈 칸 */
-  const homeworkDays = new Set(sheet.dates);
-  const last = Number(monthRange(sheet.month).to.slice(8));
-  const allDays = Array.from({ length: 31 }, (_, i) =>
-    i < last ? `${sheet.month}-${String(i + 1).padStart(2, "0")}` : null,
-  );
-  /** 배정일 앞 날 수 — 그 날들은 없는 것처럼 한 덩어리로 합쳐 가운데 «배정 전»만(날짜도 적지 않는다) */
-  const preCount = startDate
-    ? allDays.filter((d) => d !== null && d < startDate).length
-    : 0;
-  const days = allDays;
-  const shown = allDays.map((date, i) => ({ date, i })).slice(preCount);
-  const preBlock = (first: boolean) =>
-    preCount && first ? (
-      <td
-        colSpan={preCount}
-        rowSpan={sheet.rows.length + 1}
-        className={s.preBlock}
-      >
-        배정 전
-      </td>
-    ) : null;
-  const dayClass = (date: string | null) =>
-    `${s.dc} ${
-      date === null
-        ? s.noDay
-        : homeworkDays.has(date)
-          ? s.hwDay
-          : isoWeekday(date) > 5
-            ? s.we
-            : ""
-    }`;
-  const doneOn = (date: string) =>
-    sheet.rows.filter((r) => r.marks[date] === "done").length;
-  const past = (date: string) => sheet.rows.some((r) => r.marks[date]);
-  const examMode = sheet.mode === "exam";
+  const { totals } = sheet;
   return (
-    <div className={s.gridWrap}>
-      <table className={s.grid} aria-label="검사표">
-        {/* 칸 너비는 여기서만 정한다(표가 fixed) — 달을 넘겨도 같은 자리에 선다 */}
-        <colgroup>
-          <col className={s.colName} />
-          {days.map((_, i) => (
-            <col key={i} />
-          ))}
-          <col className={s.colRate1} />
-          <col className={s.colRate} />
-          {withPass || examMode ? <col className={s.colRate} /> : null}
-        </colgroup>
-        <thead>
-          <tr>
-            <th className={s.nmH} scope="col">
-              학생 · {sheet.rows.length}
-            </th>
-            {preCount ? (
-              <td colSpan={preCount} className={s.preHead} aria-hidden="true" />
-            ) : null}
-            {shown.map(({ date, i }) =>
-              date ? (
-                <th
-                  key={i}
-                  className={dayClass(date)}
-                  scope="col"
-                  data-homework={homeworkDays.has(date) ? "" : undefined}
-                >
-                  <b>{i + 1}</b>
-                  {weekdayOf(date)}
-                </th>
-              ) : (
-                <td key={i} className={dayClass(date)} aria-hidden="true" />
-              ),
-            )}
-            <th className={`${s.m} ${s.m1}`} scope="col">
-              한 번에 맞힘
-            </th>
-            <th className={s.m} scope="col">
-              수행률
-            </th>
-            {withPass || examMode ? (
-              <th className={s.m} scope="col">
-                {examMode ? "평균 점수" : "합격률"}
-              </th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {sheet.rows.map((row, rowIndex) => (
-            <tr
-              key={row.studentId}
-              className={lateRows.has(row.studentId) ? s.late : undefined}
-            >
-              <th scope="row" className={s.nm}>
-                {onName ? (
-                  <button
-                    type="button"
-                    className={s.nmBtn}
-                    onClick={() => onName(row)}
-                  >
-                    {row.name}
-                  </button>
-                ) : (
-                  row.name
-                )}
-              </th>
-              {preBlock(rowIndex === 0)}
-              {shown.map(({ date, i }) => {
-                if (!date || !homeworkDays.has(date))
-                  return <td key={i} className={dayClass(date)} />;
-                const mark = row.marks[date] ?? null;
-                const exam = examDayOf(row, date);
-                const glyph: GlyphMark | null = mark
-                  ? glyphOf(mark, !!row.late[date], exam)
-                  : null;
-                const score = exam?.finished ? exam.score : null;
-                return (
-                  <td key={i} className={dayClass(date)}>
-                    {glyph ? (
-                      interactive ? (
-                        <button
-                          type="button"
-                          className={s.s}
-                          data-mark={glyph}
-                          aria-label={`${row.name} ${mdw(date)} ${MARK_TEXT[glyph]}${score === null ? "" : ` ${score}점`}`}
-                          aria-expanded={
-                            picked?.studentId === row.studentId &&
-                            picked.date === date
-                          }
-                          onClick={(e) => onCell!(row, date, e.currentTarget)}
-                        >
-                          {GLYPH[glyph]}
-                        </button>
-                      ) : (
-                        <span className={s.s} data-mark={glyph}>
-                          {GLYPH[glyph]}
-                        </span>
-                      )
-                    ) : null}
-                    {score === null ? null : (
-                      <small
-                        className={s.dayScore}
-                        data-below={exam?.passed ? undefined : ""}
-                      >
-                        {score}
-                      </small>
-                    )}
-                  </td>
-                );
-              })}
-              <td className={`${s.m} ${s.m1}`}>
-                <b>{percentText(row.firstTryRate)}</b>
-                <small>
-                  {row.firstTryCorrect}/{row.itemsDone}
-                </small>
-              </td>
-              <td className={s.m}>{percentText(row.performanceRate)}</td>
-              {examMode ? (
-                <td className={s.m}>{scoreText(row.exam?.average)}</td>
-              ) : withPass ? (
-                <td className={s.m}>{percentText(row.passRate)}</td>
-              ) : null}
-            </tr>
-          ))}
-          <tr className={s.sum}>
-            <th scope="row" className={s.nm}>
-              반 · 한 학생
-            </th>
-            {preBlock(sheet.rows.length === 0)}
-            {shown.map(({ date, i }) => (
-              <td key={i} className={dayClass(date)}>
-                {date && past(date) ? doneOn(date) : ""}
-              </td>
-            ))}
-            <td className={`${s.m} ${s.m1}`}>
-              평균 {percentText(sheet.totals.firstTryRate)}
-            </td>
-            <td className={s.m}>{percentText(sheet.totals.performanceRate)}</td>
-            {examMode ? (
-              <td className={s.m}>{scoreText(sheet.totals.examAverage)}</td>
-            ) : withPass ? (
-              <td className={s.m}>{percentText(sheet.totals.passRate)}</td>
-            ) : null}
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <SharedCheckGrid
+      month={sheet.month}
+      rows={sheet.rows.map((row) => ({ ...row, id: row.studentId }))}
+      markedDays={new Set(sheet.dates)}
+      startDate={startDate}
+      cell={cellOf}
+      sumLabel="반 · 한 학생"
+      dayTotal={(date) =>
+        sheet.rows.some((r) => r.marks[date])
+          ? sheet.rows.filter((r) => r.marks[date] === "done").length
+          : ""
+      }
+      metrics={[
+        {
+          label: "한 번에 맞힘",
+          value: (row) => (
+            <>
+              <b>{percentText(row.firstTryRate)}</b>
+              <small>
+                {row.firstTryCorrect}/{row.itemsDone}
+              </small>
+            </>
+          ),
+          total: <>평균 {percentText(totals.firstTryRate)}</>,
+        },
+        {
+          label: "수행률",
+          value: (row) => percentText(row.performanceRate),
+          total: percentText(totals.performanceRate),
+        },
+        ...(sheet.mode === "exam"
+          ? [
+              {
+                label: "평균 점수",
+                value: (row: CheckRow) => scoreText(row.exam?.average),
+                total: scoreText(totals.examAverage),
+              },
+            ]
+          : withPass
+            ? [
+                {
+                  label: "합격률",
+                  value: (row: CheckRow) => percentText(row.passRate),
+                  total: percentText(totals.passRate),
+                },
+              ]
+            : []),
+      ]}
+      {...grid}
+    />
   );
 }

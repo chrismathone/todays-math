@@ -666,7 +666,7 @@ describe("Explorer concept memory inside the old shell", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("오락실 카드는 중등 과정 학생에게만, 오늘 공부를 마친 뒤에 열린다", async () => {
+  it("학습실 카드는 중등 과정 학생에게만, 오늘 공부를 마친 뒤에 열린다", async () => {
     const show = async (courseGrade: number, done: boolean, student = true) => {
       const plan = suppliedPlan();
       if (done) {
@@ -687,7 +687,7 @@ describe("Explorer concept memory inside the old shell", () => {
       await waitFor(() => expect(source.dailyPlan).toHaveBeenCalled());
       return shown;
     };
-    const card = () => screen.findByRole("region", { name: "오락실" });
+    const card = () => screen.findByRole("region", { name: "수학 학습실" });
 
     const closed = await show(8, false);
     expect(await card()).toHaveTextContent("오늘 학습을 마치면 열려요");
@@ -702,7 +702,7 @@ describe("Explorer concept memory inside the old shell", () => {
 
     const elementary = await show(5, true);
     await screen.findByText("오늘 공부를 마쳤어요");
-    expect(screen.queryByRole("region", { name: "오락실" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "수학 학습실" })).toBeNull();
     elementary.unmount();
   });
 

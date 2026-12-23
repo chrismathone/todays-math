@@ -107,7 +107,7 @@ export function ArcadeDemo({
   return (
     <div className={s.demo}>
       <details className={s.settings}>
-        <summary className={s.settingsToggle}>수학 오락실 · 시연 설정</summary>
+        <summary className={s.settingsToggle}>수학 학습실 · 시연 설정</summary>
         <div className={s.bar}>
           <label className={s.field}>
             <span>학년</span>
@@ -187,7 +187,7 @@ export function ArcadeDemo({
               onChange={(event) => set("start", event.target.value)}
             >
               <option value="home">탐험 홈 카드</option>
-              <option value="lobby">오락실 목록</option>
+              <option value="lobby">학습실 목록</option>
               {ARCADE_GAME_IDS.map((id) => (
                 <option key={id} value={id}>
                   {ARCADE_GAMES[id].name}

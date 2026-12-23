@@ -116,6 +116,7 @@ export default function EnglishEditor({
   onSaved,
   onDeleted,
   onNotice,
+  onAssign,
 }: {
   ref?: Ref<EnglishEditorHandle>;
   setId: string;
@@ -127,6 +128,8 @@ export default function EnglishEditor({
   onDeleted: (id: string) => void;
   /** 셸의 알림 줄 — «확인함» 같은 짧은 알림 */
   onNotice?: (message: string) => void;
+  /** 이 세트로 «과제 내기» — 저장된 그대로의 세트를 넘긴다. 없으면(지문 과제가 꺼짐) 단추도 없다 */
+  onAssign?: (set: EnglishSet) => void;
 }) {
   // The parent keys editors by set id. Later onSaved props must never trigger
   // another initial read (including after a conflict reload).
@@ -148,7 +151,8 @@ export default function EnglishEditor({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const busy = saving || deleting || loading;
-  const printReady = !dirty && !busy && !conflict;
+  /** 보이는 것이 저장된 것 그대로다 — 인쇄와 과제는 저장된 것으로 나간다 */
+  const saved = !dirty && !busy && !conflict;
   const requestLeave = (proceed: () => void) => {
     if (busy || saveInFlight.current) {
       onNotice?.("처리 중입니다. 완료된 뒤 다시 시도해 주세요.");
@@ -483,6 +487,17 @@ export default function EnglishEditor({
           <Icon name="print" size={18} />
           인쇄
         </button>
+        {onAssign && (
+          <button
+            type="button"
+            className={w.outlineButton}
+            disabled={!saved}
+            aria-describedby={`${uid}-saved`}
+            onClick={() => onAssign(draft)}
+          >
+            과제 내기
+          </button>
+        )}
         <button
           ref={deleteRef}
           type="button"
@@ -504,7 +519,7 @@ export default function EnglishEditor({
           {saving ? "저장 중…" : "저장"}
         </button>
       </div>
-      <p role="status" className={s.metaLine}>
+      <p role="status" id={`${uid}-saved`} className={s.metaLine}>
         {saving
           ? "변경 사항을 저장하고 있습니다."
           : conflict
@@ -512,6 +527,9 @@ export default function EnglishEditor({
             : dirty
               ? "저장하지 않은 변경 사항이 있습니다."
               : "모든 변경 사항이 저장되었습니다."}
+        {onAssign && !saved && !busy
+          ? ` ${conflict ? "다시 불러온" : "저장한"} 뒤 과제를 낼 수 있습니다.`
+          : null}
       </p>
       {loadError && (
         <p role="alert" className={s.formError}>
@@ -747,7 +765,7 @@ export default function EnglishEditor({
                 ["teacher", "교사용"],
               ] as const
             ).map(([view, label]) =>
-              printReady ? (
+              saved ? (
                 <a
                   key={view}
                   className={w.outlineButton}
@@ -769,7 +787,7 @@ export default function EnglishEditor({
               ),
             )}
           </div>
-          {!printReady && (
+          {!saved && (
             <>
               <p className={s.printNote} role="status">
                 {conflict

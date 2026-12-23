@@ -169,6 +169,22 @@ describe("public landing and authenticated main entry", () => {
     expect(mocks.bootstrap).not.toHaveBeenCalled();
   }, 1000);
 
+  it("지문 과제 스위치(ENGLISH_READING_TASK)는 글자 그대로 on 일 때만 작업실에 내려간다", async () => {
+    try {
+      for (const [value, on] of [
+        ["", false],
+        ["true", false],
+        ["on", true],
+      ] as const) {
+        vi.stubEnv("ENGLISH_READING_TASK", value);
+        const page = workspaceOf(await WorkspacePage({ user }));
+        expect(page.props.readingTask).toBe(on);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("does not fetch a disabled question bank or redirect a disabled reviewer in a loop", async () => {
     mocks.auth.mockResolvedValue({
       user: { ...user, role: "reviewer", menus: [] },

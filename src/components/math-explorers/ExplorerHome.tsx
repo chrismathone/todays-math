@@ -372,7 +372,7 @@ export default function ExplorerHome({
   studyBook?: boolean;
   separateExpedition?: boolean;
   dailyUnit?: string;
-  /** 오락실 카드(§8.27) — 여는 학생에게만 온다. */
+  /** 학습실 카드(§8.27) — 여는 학생에게만 온다. */
   arcadeToday?: ArcadeToday;
   onEnterArcade?: () => void;
   /** Read-only previews keep their action names instead of pretending to load. */
