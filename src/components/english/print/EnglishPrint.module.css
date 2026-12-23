@@ -282,6 +282,52 @@
   font-size: 9.5px;
 }
 
+/* ── 한 학생에게 주는 지면(주간 오답) — 위의 지면에 얹는 것만 ───
+   작업실의 창 안(지면 띠)과 몸(body) 바로 아래(재는 틀 · 인쇄 뿌리)에서 같은 크기여야 한다 — 물려받는 글자 속성을 여기서 정한다.
+   `contain: size` — 인쇄가 끊어 이은 블록(창 밖으로 긴 글)을 쪽 경계로 여겨 아래로 밀지 않게 한다. 크기는 A4 로 정해져 있다. */
+.owned {
+  contain: size;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 인쇄에서 흐려지는 회색을 쓰지 않는다 */
+.owned :is(.slimHead, .passageLabel, .footer) {
+  color: #3a3a40;
+}
+
+/* 이름표 «학생 답»이 한 줄에 든다 */
+.owned .teacherRow {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+
+.origin {
+  margin: 0 0 2px;
+  color: #3a3a40;
+  font-family: var(--paper-font-sans);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* 이어진 문항의 머리 — 높이는 `ENGLISH_CONTINUED_HEIGHT` */
+.continued {
+  margin: 0;
+  color: #3a3a40;
+  font-family: var(--paper-font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.slice {
+  overflow: hidden;
+}
+
 /* ── 인쇄 미리보기 — 묶음 고르기 · 배부 안내 (D-151 · 25 §12.11 3자 합의 H1) ───
    도구 줄의 틀 · 단추 높이 · 색은 수학 미리보기(`TestPrint.module.css`)의 것 그대로다. 여기는 영어에만 있는
    둘째 줄(묶음 단추)과 도구 줄 아래 카드(배부 순서 · 누출 줄)만. 화면에만 — 도구 줄과 같이 인쇄에서 숨는다. */

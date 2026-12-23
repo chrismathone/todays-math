@@ -19,7 +19,9 @@ import {
 } from "./EnglishPaper";
 import styles from "./EnglishPrint.module.css";
 import {
+  ENGLISH_PAGE_SLACK,
   ENGLISH_PARAGRAPH_GAP,
+  englishLineCuts,
   englishPaperBlocks,
   packEnglishBlocks,
   type EnglishPackResult,
@@ -28,6 +30,24 @@ import {
 
 const frame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** 블록 안의 글줄을 읽어 끊을 자리를 낸다 — 정답 상자가 있으면 그 위가 먼저다 */
+function lineCuts(block: HTMLElement) {
+  const { top } = block.getBoundingClientRect();
+  const lines: [number, number][] = [];
+  const range = document.createRange();
+  const texts = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    range.selectNodeContents(texts.currentNode);
+    for (const line of range.getClientRects?.() ?? [])
+      if (line.height) lines.push([line.top - top, line.bottom - top]);
+  }
+  const box = block.querySelector("[data-english-teacher-box]");
+  return englishLineCuts(
+    lines,
+    box ? box.getBoundingClientRect().top - top : undefined,
+  );
+}
 
 interface Measured {
   key: string;
@@ -38,6 +58,8 @@ interface Measured {
 export interface EnglishPagesState {
   /** 잰 쪽 나눔 — 재기 전이면 `undefined`(지면은 한 쪽에 전부 그린다) */
   pages: EnglishPackResult["pages"] | undefined;
+  /** 끊어 이은 블록의 끊은 자리 — `split` 일 때만 생긴다 */
+  cuts: EnglishPackResult["cuts"] | undefined;
   ready: boolean;
   /** 본문 자리가 40px 도 안 나온다 — 틀이 깨진 것이므로 쪽 나눔을 믿지 않는다 */
   layoutError: boolean;
@@ -48,7 +70,13 @@ export interface EnglishPagesState {
 }
 
 export function useEnglishPages(
-  props: Omit<EnglishPaperProps, "pages">,
+  props: Omit<EnglishPaperProps, "pages" | "cuts" | "only">,
+  {
+    split = false,
+  }: {
+    /** 한 쪽보다 긴 블록을 줄 사이에서 끊어 잇는다 — 안 주면 `oversized` 로 알리기만 한다 */
+    split?: boolean;
+  } = {},
 ): EnglishPagesState {
   const host = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<Measured | null>(null);
@@ -60,6 +88,7 @@ export function useEnglishPages(
     bundle,
     teacherNotes,
     questionNumbers,
+    questionNotes,
   } = props;
   // 묶음 · 교사용 안내 줄이 바뀌면 실리는 블록과 머리 높이가 바뀐다 — 다시 잰다(D-151)
   const key = useMemo(
@@ -72,8 +101,18 @@ export function useEnglishPages(
         bundle,
         teacherNotes,
         questionNumbers,
+        questionNotes,
       ]),
-    [set, exam, view, academyName, bundle, teacherNotes, questionNumbers],
+    [
+      set,
+      exam,
+      view,
+      academyName,
+      bundle,
+      teacherNotes,
+      questionNumbers,
+      questionNotes,
+    ],
   );
   // 🔴 재는 쪽과 그리는 쪽이 같은 블록 목록을 써야 한다 — 묶음을 빼고 재면 잰 높이가 엉뚱한 문항에 붙는다
   //    (묶음 객체는 그릴 때마다 새로 만들어질 수 있어, 내용으로 견주려고 글자로 바꿔 의존에 건다)
@@ -102,11 +141,11 @@ export function useEnglishPages(
       if (cancelled || !root || !root.getClientRects().length) return;
       const items = root.querySelector<HTMLElement>("[data-measure-items]");
       if (!items) return;
-      const heights = blocks.map(
-        (_, index) =>
-          items
-            .querySelector<HTMLElement>(`[data-measure-idx="${index}"]`)
-            ?.getBoundingClientRect().height ?? 0,
+      const elements = blocks.map((_, index) =>
+        items.querySelector<HTMLElement>(`[data-measure-idx="${index}"]`),
+      );
+      const heights = elements.map(
+        (element) => element?.getBoundingClientRect().height ?? 0,
       );
       const box = items.querySelector<HTMLElement>("[data-english-passage]");
       const paragraphSum = heights
@@ -137,6 +176,12 @@ export function useEnglishPages(
         blocks: blocks.map((block, index) => ({
           kind: block.kind,
           height: heights[index] ?? 0,
+          // 글줄은 첫 쪽에 통째로 안 들 만큼 긴 블록만 읽는다
+          ...(split &&
+          elements[index] &&
+          heights[index]! + passageChrome + ENGLISH_PAGE_SLACK > avail.first
+            ? { cuts: lineCuts(elements[index]) }
+            : {}),
         })),
         avail,
         passageChrome,
@@ -177,7 +222,7 @@ export function useEnglishPages(
       observer?.disconnect();
       cancelAnimationFrame(scheduled);
     };
-  }, [key, blocks, paragraphCount]);
+  }, [key, blocks, paragraphCount, split]);
 
   const ready = measured?.key === key;
   const layoutError =
@@ -198,6 +243,7 @@ export function useEnglishPages(
   //    모든 블록이 oversized 로 잡혀 소음만 된다(리드 검토 D1, 2026-09-30).
   return {
     pages: ready && !layoutError ? measured.result.pages : undefined,
+    cuts: ready && !layoutError ? measured.result.cuts : undefined,
     ready,
     layoutError,
     oversized: ready && !layoutError ? measured.result.oversized : [],
