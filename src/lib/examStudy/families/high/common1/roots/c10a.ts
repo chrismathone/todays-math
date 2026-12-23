@@ -54,11 +54,8 @@ const pairText = (p: number, v: number) => [
   `${p}-${part(v)}`,
 ];
 /** 무리수인 근의 근호 부분의 부호를 바꾼 수 */
-const flip = (z: Sum): Sum => {
-  const out: Sum = new Map();
-  for (const [k, c] of z) out.set(k, k.startsWith("1|") ? c : c.neg());
-  return out;
-};
+const flip = (z: Sum): Sum =>
+  new Map([...z].map(([k, c]) => [k, k.startsWith("1|") ? c : c.neg()]));
 /** 한 근과 그 켤레를 두 근으로 하는 이차식 */
 const fromOne = (z: Sum) => through(z, isReal(z) ? flip(z) : conj(z));
 
