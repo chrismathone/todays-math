@@ -223,6 +223,33 @@ describe("세트에서 바로 낸 과제", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
+  it("내는 중에는 나가지 못한다 — 닫고 다시 내면 새 열쇠라 과제가 둘이 된다. 실패하면 다시 나갈 수 있다", async () => {
+    let answer!: (response: Response) => void;
+    w.interceptNext((call) =>
+      call.method === "POST"
+        ? (new Promise<Response>((done) => {
+            answer = done;
+          }) as unknown as Response)
+        : null,
+    );
+    const onBack = vi.fn();
+    open({ set: seen(1, "개구리 지문 1"), onBack, backLabel: "보던 세트" });
+    await waitFor(() => expect(button("대상 고르기")).toBeEnabled());
+    pickClass("중2 A");
+    click("과제 내기");
+    for (const name of ["보던 세트", "낸 과제", "취소"])
+      await waitFor(() => expect(button(name)).toBeDisabled());
+    await waitFor(() => expect(answer).toBeTypeOf("function"));
+    answer(new Response("", { status: 502 }));
+    await screen.findByRole("alert");
+    for (const name of ["보던 세트", "낸 과제", "취소"])
+      expect(button(name)).toBeEnabled();
+    expect(onBack).not.toHaveBeenCalled();
+    click("과제 내기");
+    await screen.findByText("과제를 냈습니다. 학생 2명 · 4문항.");
+    expect(button("보던 세트")).toBeEnabled();
+  });
+
   it("과제로 낼 수 없는 세트면 서버의 까닭을 그대로 보인다", async () => {
     open({ set: seen(3, "고칠 것이 있는 지문") });
     await waitFor(() => expect(button("대상 고르기")).toBeEnabled());

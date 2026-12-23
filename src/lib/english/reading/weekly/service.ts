@@ -184,11 +184,13 @@ export function createReadingWeeklyService(deps: ReadingServiceDeps) {
             "같은 요청으로 다른 내용의 답이 이미 채점되었습니다. 새로고침 후 다시 시도해 주세요.",
           );
         const first = weeklyWrongFrom(now);
-        let records = await weeklyRecords(tx, {
-          studentId,
-          // 다시 온 요청의 주는 그사이 네 주 밖으로 나갔을 수 있다
-          from: again && week < first ? week : first,
-        });
+        let records = await weeklyRecords(tx, { studentId, from: first });
+        // 다시 온 요청의 주는 그사이 네 주 밖으로 나갔을 수 있다 — 그때는 처음 채점만 옛 기록에서 짓는다. 묶음까지 거기서 지으면
+        // 같은 때 새로 읽은 묶음과 수가 다르다
+        const answered =
+          again && week < first
+            ? await weeklyRecords(tx, { studentId, from: week })
+            : null;
         let rows = done;
         if (!again) {
           rows = gradeAnswers(records, week, answers, now);
@@ -203,7 +205,9 @@ export function createReadingWeeklyService(deps: ReadingServiceDeps) {
         }
         const rowOf = new Map(rows.map((row) => [itemId(row), row]));
         return englishReadingWeeklyResultSchema.parse({
-          results: ids.map((id) => resultOf(rowOf.get(id)!, records, now)),
+          results: ids.map((id) =>
+            resultOf(rowOf.get(id)!, answered ?? records, now),
+          ),
           view: weeklyWrongStudentView(weeklyWrongWeeks(records, now)),
         });
       });

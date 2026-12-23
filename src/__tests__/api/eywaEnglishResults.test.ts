@@ -357,6 +357,17 @@ describe("영어 지문 과제 결과 — 행과 지문", () => {
     ]);
   });
 
+  it("반의 에이와 번호가 바뀌면 행이 바뀌므로 그날의 지문도 바뀐다", async () => {
+    const task = await w.issue([[KIM, CLASS]]);
+    await w.solve(task, KIM);
+    const [before] = await w.days(TODAY, TODAY);
+    const moved = source(LOCAL_CLASS);
+    w.tables.class.find((c) => c.id === CLASS)!.eywaClassId = moved;
+    expect(await w.rows()).toMatchObject([{ sourceClassId: moved }]);
+    const [after] = await w.days(TODAY, TODAY);
+    expect(after!.sha256).not.toBe(before!.sha256);
+  });
+
   it("다시 풀면 가장 최근 제출 차수만 남는다 — 앞 차수의 날에서는 빠지고, 푸는 중인 차수는 안 나간다", async () => {
     const task = await w.issue([[KIM, CLASS]]);
     await w.solve(task, KIM, new Date("2026-12-21T03:00:00.000Z"));

@@ -74,16 +74,17 @@ async function loadDays(bindingId: string, from: Date, to: Date) {
     const sourceStudentId = students.get(r.student_id);
     if (!sourceStudentId) continue;
     if (r.class_id !== null && !classById.has(r.class_id)) continue;
+    const sourceClassId = r.class_id && (classById.get(r.class_id) ?? null);
     const testDate = kstDateOf(new Date(r.submitted_at));
     const found = days.get(testDate) ?? { entries: [], rows: [] };
     // 판정을 고치면 차수의 판 번호가 오른다 — 점수를 넣지 않아도 바뀜이 잡힌다.
     found.entries.push(
-      `${DIGEST_VERSION}:${r.task_id}:${sourceStudentId}:${r.attempt_id}:${r.revision}`,
+      `${DIGEST_VERSION}:${r.task_id}:${sourceStudentId}:${sourceClassId ?? ""}:${r.attempt_id}:${r.revision}`,
     );
     found.rows.push({
       sourceTestId: r.task_id,
       sourceStudentId,
-      sourceClassId: r.class_id && (classById.get(r.class_id) ?? null),
+      sourceClassId,
       kind: "english-reading",
       title: r.title,
       unitName: null,

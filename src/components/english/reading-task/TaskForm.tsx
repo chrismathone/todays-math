@@ -51,6 +51,8 @@ const TITLE_MAX = 160;
 export function TaskForm({
   source,
   set,
+  busy,
+  onBusy,
   onBack,
   onCancel = onBack,
   onCreated,
@@ -58,6 +60,12 @@ export function TaskForm({
   source: ReadingTaskSource;
   /** 처음부터 담아 둘 세트 — 목록을 읽는 중이거나 못 읽어도 이 값으로 보이고 낼 수 있다 */
   set?: ReadingSetOption;
+  /**
+   * 내는 중 — 응답이 올 때까지 이 창을 나가는 단추를 모두 잠근다(머리의 단추는 부모의 것이라 값을 부모가 쥔다). 나갔다 다시 열면 새
+   * 열쇠라, 앞 요청이 뒤늦게 들어가면 같은 과제가 둘이 된다.
+   */
+  busy: boolean;
+  onBusy: (busy: boolean) => void;
   /** 낸 과제 목록으로 */
   onBack: () => void;
   onCancel?: () => void;
@@ -77,7 +85,6 @@ export function TaskForm({
   const [due, setDue] = useState<"on" | "off">("on");
   const [picked, setPicked] = useState(ENGLISH_READING_DEFAULT_RULES);
   const [dialog, setDialog] = useState<"sets" | "target" | null>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; lines: string[] } | null>(
     null,
   );
@@ -122,7 +129,7 @@ export function TaskForm({
 
   async function submit() {
     if (!ready || busy) return;
-    setBusy(true);
+    onBusy(true);
     setError(null);
     try {
       const { task, created } = await source.create({
@@ -154,14 +161,20 @@ export function TaskForm({
             .concat(issue.set === null ? "" : " — ", issue.message),
         ),
       });
-      setBusy(false);
+    } finally {
+      onBusy(false);
     }
   }
 
   return (
     <>
       <div className={t.head}>
-        <button type="button" className={`${s.btn} ${s.sm}`} onClick={onBack}>
+        <button
+          type="button"
+          className={`${s.btn} ${s.sm}`}
+          disabled={busy}
+          onClick={onBack}
+        >
           <Icon name="chevron" size={14} flip />낸 과제
         </button>
         <h2>과제 내기</h2>
@@ -384,7 +397,12 @@ export function TaskForm({
                   "낸 뒤에 세트를 고쳐도 이 과제의 문항과 정답은 바뀌지 않습니다."}
               </p>
               <div className={`${s.row} ${s.end}`}>
-                <button type="button" className={s.btn} onClick={onCancel}>
+                <button
+                  type="button"
+                  className={s.btn}
+                  disabled={busy}
+                  onClick={onCancel}
+                >
                   취소
                 </button>
                 <button

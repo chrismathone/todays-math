@@ -1,6 +1,7 @@
 import "server-only";
 import type { PracticeHomeworkMode } from "@/contracts/listeningPracticeSteps.contract";
 import { db } from "@/lib/db";
+import { listeningNationalImportEnabled } from "@/lib/english/listening/nationalImport";
 import {
   finishedHomeworkDays,
   homeworkDayReader,
@@ -94,11 +95,19 @@ async function outgoingDays(
   });
 }
 
+/** 원본 스위치도 넣는다 — 끄면 고친 정답을 읽지 못해 «첫 답이 맞았나»가 풀 때의 판정으로 돌아간다(판 번호는 그대로다) */
 const digestOf = (days: readonly OutgoingDay[]) =>
   digest(
-    days.map(
-      (d) =>
-        `${DIGEST_VERSION}:${d.homeworkId}:${d.sourceStudentId}:${d.finishedAt}:${d.stamp}`,
+    days.map((d) =>
+      [
+        DIGEST_VERSION,
+        listeningNationalImportEnabled() ? "originals" : "",
+        d.homeworkId,
+        d.sourceStudentId,
+        d.sourceClassId ?? "",
+        d.finishedAt,
+        d.stamp,
+      ].join(":"),
     ),
   );
 

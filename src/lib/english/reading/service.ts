@@ -52,6 +52,7 @@ import {
   listTasks,
   lockTargetBranch,
   readingCancelled,
+  readingRevoked,
   ReadingError,
   readingConflict,
   readingInvalid,
@@ -650,12 +651,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
           (entry) => entry.student_id === studentId,
         );
         if (!target) throw readingNotFound();
-        if (target.revoked_at)
-          throw new ReadingError(
-            409,
-            "REVOKED",
-            "과제 대상에서 뺀 학생입니다.",
-          );
+        if (target.revoked_at) throw readingRevoked();
         if (target.extra_attempts !== from) throw readingConflict();
         // 깎아서 열지 않는다 — 화면은 청한 횟수를 그대로 «더 열었습니다»라고 알린다
         if (from + count > ENGLISH_READING_EXTRA_ATTEMPTS_MAX)
@@ -714,6 +710,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
 
     /**
      * 한 학생의 판정 대기 답에 AI 제안을 받는다 — 꺼져 있거나 범위 밖이면 404, 제안 표가 없으면 503. 점수는 바뀌지 않는다.
+     * 취소한 과제 · 뺀 학생이면 409 — 아무 데도 안 쓰이는 점수라, 값을 쓰고 학생의 답을 내보낼 까닭이 없다.
      * 🔴 모델을 부르므로 길게는 280초가 걸린다 — 트랜잭션을 열지 않은 채 돈다. 그사이 교사가 판정을 저장할 수 있으므로 기록은 싣지
      *    않는다: 늦게 온 응답의 기록이 화면의 더 새로운 기록을 덮지 않게, 받은 쪽이 다시 읽는다.
      */
@@ -725,7 +722,9 @@ export function createReadingService(deps: ReadingServiceDeps) {
       const settings = deps.suggestion?.settings();
       if (!deps.suggestion || !settings) throw readingNotFound();
       const task = await ownTask(db, access, taskId);
+      if (task.cancelled_at) throw readingCancelled();
       const before = await readRecord(db, task, studentId);
+      if (before.revokedAt) throw readingRevoked();
       return runSuggestionRound(
         { ...deps, settings, send: deps.suggestion.send },
         suggestionItems(

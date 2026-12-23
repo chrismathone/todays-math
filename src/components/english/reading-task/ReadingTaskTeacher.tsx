@@ -56,6 +56,8 @@ export function ReadingTaskTeacher({
     set ? { at: "form", set } : { at: "list" },
   );
   const [status, setStatus] = useState("");
+  /** 과제를 내는 중 — 응답이 올 때까지 «과제 내기»를 나가지 못한다 */
+  const [creating, setCreating] = useState(false);
   const go = (next: View, message = "") => {
     setView(next);
     setStatus(message);
@@ -68,7 +70,12 @@ export function ReadingTaskTeacher({
         description="문제 세트를 반에 과제로 내고, 학생의 답을 보고 판정합니다."
       >
         {onBack ? (
-          <button type="button" className={s.btn} onClick={onBack}>
+          <button
+            type="button"
+            className={s.btn}
+            disabled={creating}
+            onClick={onBack}
+          >
             {backLabel}
           </button>
         ) : null}
@@ -89,6 +96,8 @@ export function ReadingTaskTeacher({
         <TaskForm
           source={source}
           set={view.set}
+          busy={creating}
+          onBusy={setCreating}
           onBack={() => go({ at: "list" })}
           onCancel={view.set && onBack}
           onCreated={(task, created) =>

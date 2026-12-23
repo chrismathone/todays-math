@@ -494,6 +494,26 @@ describe("주간 오답 — 같은 요청을 다시 보내면", () => {
     expect(await w.rows()).toHaveLength(2);
   });
 
+  it("네 주가 지나 다시 보내도 같이 오는 묶음은 그때 읽는 것과 같다 — 옛 과제의 기록이 섞이지 않는다", async () => {
+    // 같은 문항을 낸 두 과제: 앞의 것은 네 주 밖으로 나가고, 뒤의 것은 그 뒤에야 정답을 연다
+    const old = await w.wrong("2026-12-27T12:00:00+09:00");
+    const recent = await w.wrong("2026-12-28T12:00:00+09:00", {
+      rules: {
+        release: "manual",
+        retryWrongOnly: false,
+        reviewBeforeRetry: false,
+      },
+    });
+    const late = { week: THIS_WEEK, answers: { [`${old}:s1q2`]: "2" } };
+    w.at("2026-12-29T12:00:00+09:00");
+    await send(late);
+    w.at("2027-01-18T00:00:00+09:00");
+    await w.service.releaseAnswers(w.access(), recent);
+    const { view } = await send(late);
+    expect(view).toEqual(await w.service.weekly(kim));
+    expect(view.weeks.some((week) => week.count > 0)).toBe(true);
+  });
+
   it.each([
     ["취소됐으면", () => cancel(task)],
     ["대상에서 빠졌으면", () => revoke(task)],

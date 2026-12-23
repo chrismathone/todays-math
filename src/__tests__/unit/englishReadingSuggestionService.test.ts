@@ -484,6 +484,27 @@ describe("판정 제안 — 한 바퀴", () => {
     expect(lee).toMatchObject({ record: { suggestions: {} }, left: NONE_LEFT });
     expect(send).not.toHaveBeenCalled();
   });
+
+  it("뺀 학생 · 취소한 과제에는 부르지 않는다 — 아무 데도 안 쓰이는 점수에 값을 쓰고 답을 내보내지 않게", async () => {
+    const w = await world();
+    const task = await w.solved();
+    await w.service.revokeTarget(w.access, task, KIM);
+    await expect(w.suggest(task)).rejects.toMatchObject({
+      status: 409,
+      code: "REVOKED",
+    });
+    const other = await w.solved();
+    await w.service.cancelTask(w.access, other);
+    await expect(w.suggest(other)).rejects.toMatchObject({
+      status: 409,
+      code: "CANCELLED",
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(await w.calls()).toEqual([]);
+    expect(await w.rows(`SELECT 1 FROM english_reading_suggestion`)).toEqual(
+      [],
+    );
+  });
 });
 
 describe("판정 제안 — 꺼짐과 없는 표", () => {

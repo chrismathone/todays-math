@@ -92,7 +92,9 @@ export function StudentRecord({
     ? Math.min(ENGLISH_READING_GRANT_MAX, grantLeft(record))
     : 0;
   const count = Math.min(chosen, most);
-  const askable = record ? unsuggested(record).length : 0;
+  // 취소한 과제 · 뺀 학생의 점수는 아무 데도 안 쓰인다 — 서버도 거절한다
+  const askable =
+    record && !record.revokedAt && !cancelled ? unsuggested(record).length : 0;
   const suggested = record ? suggestedPicks(record, verdicts) : [];
   /** 제안이 보이는 표는 판정 칸을 넓힌다 */
   const wide = Object.keys(record?.suggestions ?? {}).length > 0;
@@ -159,6 +161,8 @@ export function StudentRecord({
     try {
       setStatus(roundText(await source.suggest(task.id, studentId)));
     } catch (e) {
+      if (e instanceof ReadingRequestError && e.code === "CANCELLED")
+        setCancelled(true);
       setError(readingErrorText(e));
     } finally {
       setAsking(false);

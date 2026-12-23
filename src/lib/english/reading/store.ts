@@ -63,6 +63,8 @@ export const readingInvalid = (
 
 export const readingCancelled = () =>
   new ReadingError(409, "CANCELLED", "취소한 과제입니다.");
+export const readingRevoked = () =>
+  new ReadingError(409, "REVOKED", "과제 대상에서 뺀 학생입니다.");
 
 /** 표 · 칸이 없을 때만 503 — 다른 실패를 «DB 적용 안내»로 바꾸지 않는다 */
 export function readingDatabaseError(error: unknown): never {

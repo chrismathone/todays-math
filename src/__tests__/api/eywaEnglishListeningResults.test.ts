@@ -746,6 +746,22 @@ describe("영어 듣기 과제 결과 — 화면의 수와 같다", () => {
     expect(await matchesScreens([homework])).toMatchObject([
       { correctCount: 1 },
     ]);
+    // 원본 스위치를 끄면 고친 정답을 읽지 못해 수가 풀 때의 판정으로 돌아간다 — 그날을 다시 받아 가게 지문도 바뀐다
+    vi.stubEnv("ENGLISH_LISTENING_NATIONAL_IMPORT", "off");
+    expect(await w.rows(MON)).toMatchObject([{ correctCount: 0 }]);
+    const [off] = await w.days(MON, MON);
+    expect(off!.sha256).not.toBe(after!.sha256);
+  });
+
+  it("반의 에이와 번호가 바뀌면 행이 바뀌므로 그날의 지문도 바뀐다", async () => {
+    const homework = await w.issue([[KIM, CLASS]]);
+    await w.solve(homework, KIM, MON);
+    const [before] = await w.days(MON, MON);
+    const moved = source(LOCAL_CLASS);
+    w.tables.class.find((c) => c.id === CLASS)!.eywaClassId = moved;
+    expect(await w.rows(MON)).toMatchObject([{ sourceClassId: moved }]);
+    const [after] = await w.days(MON, MON);
+    expect(after!.sha256).not.toBe(before!.sha256);
   });
 });
 

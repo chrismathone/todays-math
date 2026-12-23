@@ -305,4 +305,22 @@ describe("AI 판정 제안 — 교사 화면", () => {
     await openStudent();
     expect(document.body.textContent).not.toContain("제안");
   });
+
+  it("보던 사이 과제가 취소됐으면 까닭을 알리고 단추를 거둔다 — 부르지 않는다", async () => {
+    await openStudent();
+    await w.service.cancelTask(w.access, task);
+    fireEvent.click(button(ASK));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "취소한 과제입니다.",
+    );
+    noButton(ASK);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("뺀 학생의 기록에는 «AI 제안 받기»가 없다", async () => {
+    await w.service.revokeTarget(w.access, task, KIM);
+    await openStudent();
+    expect(screen.getByText("뺌")).toBeVisible();
+    noButton(ASK);
+  });
 });
