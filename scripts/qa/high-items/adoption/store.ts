@@ -15,7 +15,11 @@ import {
   type PendingAdoptionItem,
 } from "@/lib/examStudy/storePendingAdoption";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
-import { engineProvenanceWith } from "@/lib/problem/engineProvenance";
+import {
+  ENGINE_APPROVAL_TABLE,
+  engineProvenanceFromApprovals,
+  engineProvenanceWith,
+} from "@/lib/problem/engineProvenance";
 import { formatRuleVersion } from "../../../db/problem-actual-format";
 import {
   discoverReferences,
@@ -182,7 +186,12 @@ export async function writeBatch(
 }
 
 /** 묶음 하나를 한 거래에서 승인한다. */
-export async function releaseBatch(host: Host, m: ItemManifest, b: Batch) {
+export async function releaseBatch(
+  host: Host,
+  m: ItemManifest,
+  b: Batch,
+  approvalTable = ENGINE_APPROVAL_TABLE,
+) {
   return host.$transaction(async (tx) => {
     await begin(tx);
     await assertFormat(tx, m);
@@ -190,8 +199,10 @@ export async function releaseBatch(host: Host, m: ItemManifest, b: Batch) {
     if (missing.length) stop(`${b.key}: 아직 넣지 않은 행 ${missing.length}개`);
     await assertNoTwin(tx, m, b);
     const ids = [...rows.values()].map((r) => r.id);
-    // 교재가 쓰는 자격 식 그대로, 이 묶음만 올린 목록으로 센다.
-    const { sql } = engineProvenanceWith(entriesOf(b));
+    // 교재가 쓰는 자격 식 그대로 센다. 승인 표로 바꾼 뒤에는 표에 넣고 지문까지 공개한 묶음만 지나간다.
+    const { sql } = approvalTable
+      ? engineProvenanceFromApprovals()
+      : engineProvenanceWith(entriesOf(b));
     const [ok] = await tx.$queryRaw<{ n: number; codes: number }[]>(Prisma.sql`
       SELECT count(*)::int AS n, count(DISTINCT p.problem_code)::int AS codes
       FROM public.problem p WHERE p.id = ANY(${ids}::uuid[]) AND ${Prisma.raw(sql)}`);
@@ -243,7 +254,10 @@ export async function revertBatch(
     if (!ids.length) return { removed: 0, kept: rows.size };
     const refs = (
       await discoverReferences(tx as Prisma.TransactionClient)
-    ).filter((r) => r.table !== "problem_metadata");
+    ).filter(
+      // 메타데이터와 승인은 문항에 딸린 기록이라 문항과 함께 지운다. 쓰인 기록이 아니다.
+      (r) => !["problem_metadata", "problem_engine_approval"].includes(r.table),
+    );
     const used = Object.entries(
       await referenceCounts(tx as Prisma.TransactionClient, refs, ids),
     ).find(([, c]) => Object.values(c).some((n) => n > 0));

@@ -268,7 +268,10 @@ async function assertUnused(tx: Tx, ids: readonly string[]) {
   if (!ids.length) return;
   const refs = (
     await discoverReferences(tx as Prisma.TransactionClient)
-  ).filter((r) => r.table !== "problem_metadata");
+  ).filter(
+    // 메타데이터와 승인은 문항에 딸린 기록이다. 쓰인 기록이 아니다.
+    (r) => !["problem_metadata", "problem_engine_approval"].includes(r.table),
+  );
   const counts = await referenceCounts(
     tx as Prisma.TransactionClient,
     refs,

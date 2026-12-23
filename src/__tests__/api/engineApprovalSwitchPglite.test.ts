@@ -1,0 +1,272 @@
+// @vitest-environment node
+/**
+ * 지금 승인된 고등 엔진 3,699행을 승인 표로 옮겨, 옛 정확 목록과 새 표가 같은 문항을 고르는지 전수로 견준다.
+ * 회복 849행과 원작 2,850행을 실제 채택 도구로 넣은 메모리 PostgreSQL이다. 운영 DB는 부르지 않는다.
+ */
+import { gunzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import type { PrismaClient } from "@prisma/client";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const state = vi.hoisted(() => ({ client: null as unknown }));
+vi.mock("@/lib/db", () => ({
+  get db() {
+    return state.client;
+  },
+}));
+
+import { compare } from "../../../scripts/qa/engine-approval/compare";
+import {
+  approve,
+  plan,
+  wantedOf,
+  type Host as ApprovalHost,
+} from "../../../scripts/qa/engine-approval/rows";
+import {
+  releaseType,
+  typesOf,
+  writeType,
+} from "../../../scripts/qa/high-gap-audit/adoption/store";
+import { readItemManifest } from "../../../scripts/qa/high-items/adoption/entries";
+import {
+  replayBatch,
+  type ItemManifest,
+} from "../../../scripts/qa/high-items/adoption/manifest";
+import {
+  releaseBatch,
+  revertBatch,
+  writeBatch,
+  type Absent,
+  type Host,
+} from "../../../scripts/qa/high-items/adoption/store";
+import { bankScopePredicateVersion } from "@/lib/bankScopeCounts";
+import { OPEN_MANIFESTS } from "@/lib/problem/engineApprovalManifests";
+import {
+  engineProvenanceFromApprovals,
+  engineProvenanceWith,
+  LIVE_HIGH_ENGINE_ENTRIES,
+} from "@/lib/problem/engineProvenance";
+import {
+  openHighCommon1World,
+  recoveryManifest,
+} from "../helpers/highCommon1World";
+import { pglitePrisma } from "../helpers/pglitePrisma";
+import type { Db } from "../helpers/textbookPglite";
+
+const itemsJson = readItemManifest();
+const manifest = JSON.parse(itemsJson) as ItemManifest;
+const { batches } = manifest;
+const recovery = wantedOf(
+  "recovery",
+  gunzipSync(
+    readFileSync("scripts/qa/reports/high-common1-recovery/manifest.json.gz"),
+  ).toString("utf8"),
+);
+const items = wantedOf("items", itemsJson);
+const wanted = [...recovery, ...items];
+const [RECOVERY_SHA, ITEMS_SHA] = [
+  recovery[0]!.manifestSha,
+  items[0]!.manifestSha,
+];
+const table = engineProvenanceFromApprovals();
+const ledger: Absent[] = [];
+
+let pg: Db;
+let client: PrismaClient;
+let host: ApprovalHost;
+
+const rows = async <T>(sql: string, values: unknown[] = []) =>
+  (await pg.query<T>(sql, values)).rows;
+const count = async (from: string) =>
+  (await rows<{ n: number }>(`SELECT count(*)::int AS n FROM ${from}`))[0]!.n;
+
+beforeAll(async () => {
+  const world = await openHighCommon1World(undefined, batches);
+  pg = world.pg;
+  client = pglitePrisma(pg, "engine-approval-switch").client;
+  state.client = client;
+  // 채우는 도구도 운영에서처럼 Prisma 엔진을 지난다.
+  host = client as unknown as ApprovalHost;
+  for (const type of typesOf(recoveryManifest)) {
+    await writeType(world.host, recoveryManifest, type, () => {});
+    await releaseType(world.host, recoveryManifest, type);
+  }
+  await pg.query(
+    `INSERT INTO bank_read_revision (id, format_version) VALUES (1, $1)
+     ON CONFLICT (id) DO UPDATE SET format_version = $1`,
+    [manifest.formatVersion],
+  );
+  for (const b of batches)
+    await writeBatch(
+      client as unknown as Host,
+      manifest,
+      b,
+      await replayBatch(b),
+      (l) => {
+        ledger.push(...l);
+      },
+    );
+}, 300_000);
+afterAll(async () => {
+  await client?.$disconnect();
+  await pg?.close();
+});
+
+it("승인 전에는 표가 아무 고등 문항도 내지 않고, 차이를 전부 짚는다", async () => {
+  const report = await compare(host);
+  expect(report).toMatchObject({ same: false, high: 3699, listed: 3699 });
+  expect(report.differences).toHaveLength(3699);
+  await expect(
+    releaseBatch(client as unknown as Host, manifest, batches[0]!, true),
+  ).rejects.toThrow("교재 자격 0/50");
+});
+
+it("명부와 다른 행은 까닭과 함께 빠지고, 계획 뒤에 바뀐 행이 있으면 그 거래는 넣지 않는다", async () => {
+  const [old, fresh] = [recovery[3]!.externalId, items[10]!.externalId];
+  await pg.exec("BEGIN");
+  await pg.query(
+    "UPDATE problem SET solution = solution || ' ' WHERE external_id = ANY($1)",
+    [[old, fresh]],
+  );
+  await pg.query("DELETE FROM problem WHERE external_id = $1", [
+    items[11]!.externalId,
+  ]);
+  const seen = await plan(host, wanted);
+  await pg.exec("ROLLBACK");
+  expect(seen.faults.map((f) => f.externalId)).toEqual([old, fresh]);
+  expect(seen.faults.every((f) => f.why.length > 0)).toBe(true);
+  expect(seen.missing).toEqual([items[11]!.externalId]);
+  expect(seen.ready).toHaveLength(3696);
+
+  const { ready } = await plan(host, recovery.slice(0, 20));
+  expect(ready).toHaveLength(20);
+  const id = ready[7]!.problemId;
+  await pg.query("CREATE TEMP TABLE kept_problem AS SELECT * FROM problem");
+  await pg.query(
+    "CREATE TEMP TABLE kept_metadata AS SELECT * FROM problem_metadata",
+  );
+  await pg.query("UPDATE problem SET answer = answer || ' ' WHERE id = $1", [
+    id,
+  ]);
+  await expect(approve(host, ready)).rejects.toThrow("바뀐 문항이 있다");
+  expect(await count("problem_engine_approval")).toBe(0);
+  // 글을 되돌리면 트리거가 묶음 열쇠와 형식 칸과 메타데이터를 비운다. 그 칸을 차례로 다시 채운다.
+  for (const columns of [
+    ["answer"],
+    ["question_group_key"],
+    ["actual_format", "actual_format_version", "actual_format_digest"],
+  ])
+    await pg.query(
+      `UPDATE problem p SET ${columns.map((c) => `${c} = k.${c}`).join(", ")}
+       FROM kept_problem k WHERE k.id = p.id AND p.id = $1`,
+      [id],
+    );
+  await pg.query(
+    `INSERT INTO problem_metadata SELECT * FROM kept_metadata WHERE problem_id = $1`,
+    [id],
+  );
+  await pg.exec("DROP TABLE kept_problem, kept_metadata");
+}, 60_000);
+
+it("3,699행을 채우고, 다시 돌리면 0행이며, 목록과 표가 고르는 문항이 같다", async () => {
+  const before = await rows(
+    "SELECT md5(string_agg(p::text, '' ORDER BY p.id)) AS hash FROM problem p",
+  );
+  const first = await plan(host, wanted);
+  expect({ ...first, ready: first.ready.length }).toEqual({
+    existing: 0,
+    ready: 3699,
+    missing: [],
+    faults: [],
+  });
+  const done: string[] = [];
+  expect(
+    await approve(host, first.ready, (made) => {
+      done.push(...made.map((m) => m.externalId));
+    }),
+  ).toBe(3699);
+  expect(new Set(done).size).toBe(3699);
+  // 옛 계획을 그대로 다시 넣어도, 새로 계획해도 늘지 않는다.
+  expect(await approve(host, first.ready)).toBe(0);
+  const again = await plan(host, wanted);
+  expect(again).toMatchObject({ existing: 3699, ready: [], faults: [] });
+  expect(await count("problem_engine_approval")).toBe(3699);
+  expect(
+    await rows(
+      "SELECT md5(string_agg(p::text, '' ORDER BY p.id)) AS hash FROM problem p",
+    ),
+  ).toEqual(before);
+
+  const report = await compare(host);
+  expect(report).toMatchObject({
+    same: true,
+    high: 3699,
+    listed: 3699,
+    closed: [],
+    differences: [],
+  });
+  expect(LIVE_HIGH_ENGINE_ENTRIES).toHaveLength(3699);
+  // Prisma 엔진이 실제로 만든 문장도 같은 문항을 고른다.
+  const picked = async (where: object) =>
+    (
+      await client.problem.findMany({
+        where,
+        select: { id: true },
+        orderBy: { id: "asc" },
+      })
+    ).map((r) => r.id);
+  const viaTable = await picked(table.where);
+  expect(viaTable).toHaveLength(report.selected.tableSql!);
+  expect(viaTable).toEqual(
+    await picked(engineProvenanceWith(LIVE_HIGH_ENGINE_ENTRIES).where),
+  );
+}, 180_000);
+
+it("원작 명부가 커져 지문이 바뀌어도, 먼저 승인된 행은 옛 지문으로 남고 다시 넣지 않는다", async () => {
+  const grown = items.map((w) => ({ ...w, manifestSha: "c".repeat(64) }));
+  expect(await plan(host, grown)).toMatchObject({ existing: 2850, ready: [] });
+}, 60_000);
+
+it("표에 있어도 지문을 배포하지 않은 명부의 문항은 출제되지 않는다", async () => {
+  const onlyRecovery = await compare(host, undefined, [RECOVERY_SHA]);
+  expect(onlyRecovery.same).toBe(false);
+  expect(onlyRecovery.closed).toEqual([{ sha: ITEMS_SHA, rows: 2850 }]);
+  expect(onlyRecovery.differences).toHaveLength(2850);
+  const none = engineProvenanceFromApprovals([]);
+  expect(await count(`problem p WHERE ${none.sql}`)).toBe(
+    await count(`problem p WHERE ${engineProvenanceWith([]).sql}`),
+  );
+  expect(await client.problem.count({ where: none.where })).toBe(
+    await client.problem.count({ where: engineProvenanceWith([]).where }),
+  );
+}, 60_000);
+
+it("채운 뒤에는 표의 자격으로 공개되고, 쓰이지 않은 검수 대기 묶음은 승인과 함께 되돌려진다", async () => {
+  const h = client as unknown as Host;
+  expect(await releaseBatch(h, manifest, batches[0]!, true)).toEqual({
+    opened: 50,
+    rows: 50,
+  });
+  expect(await revertBatch(h, batches[1]!, ledger)).toEqual({
+    removed: 50,
+    kept: 0,
+  });
+  expect(await count("problem_engine_approval")).toBe(3649);
+}, 60_000);
+
+it("미리 센 범위 수가 승인 표를 보는 조건을 받아들이고, 다른 칸은 거절한다", () => {
+  expect(bankScopePredicateVersion(table.where)).toMatch(/^v1:/);
+  expect(bankScopePredicateVersion(table.where)).not.toBe(
+    bankScopePredicateVersion(engineProvenanceWith([]).where),
+  );
+  expect(() =>
+    bankScopePredicateVersion({ engineApproval: { rowDigest: "x" } }),
+  ).toThrow();
+});
+
+it("지금 목록의 두 명부가 공개 지문에 모두 들어 있다", () => {
+  const open = OPEN_MANIFESTS.map((m) => m.sha256);
+  expect(new Set(open).size).toBe(open.length);
+  expect(open).toEqual(expect.arrayContaining([RECOVERY_SHA, ITEMS_SHA]));
+});
