@@ -152,7 +152,7 @@ export default function StudentMathExplorers({
   /** A local concept source plus an explorer snapshot; old actions cannot save. */
   preview?: boolean;
   student?: boolean;
-  /** 수학 오락실을 여는 반인가(중1 ~ 중3) — 서버가 정한다. */
+  /** 수학 학습실을 여는 반인가(중1 ~ 중3) — 서버가 정한다. */
   arcade?: boolean;
 } = {}) {
   // 테마 소품(상자 · 기지 · 별) — 효과 · 은행 미션까지 한 벌로 따른다.

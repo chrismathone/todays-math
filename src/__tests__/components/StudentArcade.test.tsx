@@ -53,7 +53,7 @@ beforeEach(() => {
   router.push.mockClear();
 });
 
-describe("학생의 오락실 화면", () => {
+describe("학생의 학습실 화면", () => {
   it("공부를 마치기 전에는 목록만 보이고 시작할 수 없다", () => {
     render(view("pending"));
     expect(screen.getByRole("status")).toHaveTextContent(

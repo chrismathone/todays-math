@@ -2,6 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { idParamSchema, uuidSchema } from "@/contracts/common.contract";
 import {
+  arcadeCheckResponseSchema,
+  arcadeMonthSchema,
   arcadeRoundInputSchema,
   arcadeRoundItemSchema,
   arcadeRoundSavedResponseSchema,
@@ -15,7 +17,14 @@ import {
   unauthorizedError,
   validationError,
 } from "@/lib/apiResponse";
+import { monthOf, monthRange, nextMonth } from "@/lib/calendarMonth";
+import {
+  accessibleClassesWhere,
+  ClassAccessDenied,
+  loadOperationalRosterSummary,
+} from "@/lib/classAccess";
 import { db } from "@/lib/db";
+import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { crossSiteError, noStore } from "@/lib/learn/accountRoutes";
 import { requireStudent } from "@/lib/learn/studentRequest";
 import { teacherGate } from "@/lib/math-srs/teacherGate";
@@ -28,14 +37,23 @@ import {
   requireOwnedStudentInClass,
 } from "@/lib/ownership";
 import { STUDENT_CHANGED_MESSAGE } from "@/lib/studentRouteAccess";
-import { arcadeWeakOf } from "./roundRecord";
+import { arcadeDaysOf, arcadeWeakOf } from "./roundRecord";
+import { arcadeGradeOf } from "./today";
 
 /** 약한 유형을 세는 판 수 · 교사에게 보이는 최근 판 수. */
 const WEAK_ROUNDS = 200;
 const RECENT_ROUNDS = 30;
+/** 한 학생의 한 달을 읽는 상한. */
+const MONTH_ROUNDS = 500;
+
+/** 그 달(학원 시간)에 논 판 */
+const playedIn = (month: string) => ({
+  gte: new Date(kstMidnight(monthRange(month).from)),
+  lt: new Date(kstMidnight(monthRange(nextMonth(month)).from)),
+});
 
 /**
- * POST /api/learn/math-arcade/rounds — 로그인한 학생의 오락실 한 판을 남긴다.
+ * POST /api/learn/math-arcade/rounds — 로그인한 학생의 학습실 한 판을 남긴다.
  * 학생은 세션에서만 정한다. 장기 복습 기록(`student_srs_state`) · 별은 읽지도 쓰지도 않는다.
  */
 export async function handleArcadeRoundSave(
@@ -79,6 +97,8 @@ export async function handleArcadeTeacherStudent(
   if (!scope.success) return noStore(validationError(scope.error));
   const classId = uuidSchema.nullable().safeParse(search.get("classId"));
   if (!classId.success) return noStore(validationError(classId.error));
+  const month = arcadeMonthSchema.nullable().safeParse(search.get("month"));
+  if (!month.success) return noStore(validationError(month.error));
   const owned = classId.data
     ? await requireOwnedStudentInClass(
         parsed.data.id,
@@ -105,7 +125,14 @@ export async function handleArcadeTeacherStudent(
     orderBy: { playedAt: "desc" },
     take: WEAK_ROUNDS,
   });
-  const rounds = rows.map((row) => ({
+  const monthRows = month.data
+    ? await db.mathArcadeRound.findMany({
+        where: { studentId: student.id, playedAt: playedIn(month.data) },
+        orderBy: { playedAt: "desc" },
+        take: MONTH_ROUNDS,
+      })
+    : rows.slice(0, RECENT_ROUNDS);
+  const roundOf = (row: (typeof rows)[number]) => ({
     id: row.id,
     game: row.game,
     scope: row.scope,
@@ -115,14 +142,75 @@ export async function handleArcadeTeacherStudent(
     elapsedMs: row.elapsedMs,
     playedAt: row.playedAt.toISOString(),
     items: z.array(arcadeRoundItemSchema).catch([]).parse(row.items),
-  }));
+  });
   return noStore(
     jsonOk(arcadeTeacherResponseSchema, {
       data: {
         student: { id: student.id, name: student.name },
-        weak: arcadeWeakOf([...rounds].reverse()),
-        rounds: rounds.slice(0, RECENT_ROUNDS),
+        weak: arcadeWeakOf(rows.map(roundOf).reverse()),
+        rounds: monthRows.map(roundOf),
       },
     }),
   );
+}
+
+/** GET /api/math-srs/arcade — 볼 수 있는 중등 반 하나의 한 달. 반을 안 고르면 첫 반이다. */
+export async function handleArcadeCheck(request: Request): Promise<Response> {
+  const access = await teacherGate(request);
+  if (access.response) return noStore(access.response);
+  const search = new URL(request.url).searchParams;
+  const scope = teacherScopeSchema.safeParse(Object.fromEntries(search));
+  if (!scope.success) return noStore(validationError(scope.error));
+  const today = kstDateOf(new Date());
+  const month = arcadeMonthSchema.safeParse(
+    search.get("month") ?? monthOf(today),
+  );
+  if (!month.success) return noStore(validationError(month.error));
+  const { branchId, classId } = scope.data;
+  try {
+    const accessible = await accessibleClassesWhere(access.account);
+    const classes = (
+      await db.class.findMany({
+        where: branchId ? { AND: [accessible, { branchId }] } : accessible,
+        select: { id: true, name: true, grade: true },
+        orderBy: { name: "asc" },
+      })
+    ).filter((cls) => arcadeGradeOf(cls.grade) !== null);
+    const picked = classId
+      ? classes.find((cls) => cls.id === classId)
+      : classes[0];
+    if (classId && !picked) return noStore(notFoundError("반"));
+    const students = picked
+      ? (await loadOperationalRosterSummary([picked], true)).filter(
+          (student) => !branchId || student.branchId === branchId,
+        )
+      : [];
+    const rows = await db.mathArcadeRound.findMany({
+      where: {
+        studentId: { in: students.map((student) => student.id) },
+        playedAt: playedIn(month.data),
+      },
+      select: { studentId: true, playedAt: true, score: true, total: true },
+      orderBy: { playedAt: "asc" },
+    });
+    return noStore(
+      jsonOk(arcadeCheckResponseSchema, {
+        data: {
+          today,
+          month: month.data,
+          classes: classes.map(({ id, name }) => ({ id, name })),
+          classId: picked?.id ?? null,
+          students: students.map(({ id, name }) => ({
+            id,
+            name,
+            days: arcadeDaysOf(rows.filter((row) => row.studentId === id)),
+          })),
+        },
+      }),
+    );
+  } catch (error) {
+    if (error instanceof ClassAccessDenied)
+      return noStore(jsonError("FORBIDDEN", error.message, 403));
+    throw error;
+  }
 }

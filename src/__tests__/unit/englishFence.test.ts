@@ -348,7 +348,7 @@ const learnerDatabase = (abs: string) => {
 // Exact edges for server-side student reads. The unfiltered English/teacher-contract
 // graph above is still checked for every edge.
 const EXISTING_STUDENT_SERVER_EDGES = new Set([
-  // 수학 오락실의 학생 페이지(2026-12-23) — 본인의 세션 · 설정과, 본인의 학습 기록 · 문제은행 문항을 서버에서만 읽는다
+  // 수학 학습실의 학생 페이지(2026-12-23) — 본인의 세션 · 설정과, 본인의 학습 기록 · 문제은행 문항을 서버에서만 읽는다
   "src/app/learn/page.tsx → src/lib/math-arcade/studentArcadeGrade.ts",
   "src/app/learn/arcade/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/arcade/page.tsx → src/lib/learn/studentMathHidden.ts",

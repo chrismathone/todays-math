@@ -362,7 +362,7 @@ describe("admin explorer settings", () => {
       where: { id: ids.studied },
     }))!;
     vi.spyOn(db.class, "findMany").mockResolvedValue([
-      { id: ids.classId, name: "지점 반" },
+      { id: ids.classId, name: "지점 반", grade: "중1" },
     ]);
     vi.spyOn(db.student, "findMany").mockResolvedValue([
       { ...canonical, branchId },

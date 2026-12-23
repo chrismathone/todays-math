@@ -50,10 +50,11 @@ export function srsTeacherManagementRoute(method: string, path: string) {
   );
 }
 
-/** «오늘의 기억» 새 앱의 교사 현황 끝점 — 반 현황과 학생 하나, 그리고 학생 하나의 오락실 기록(읽기뿐). */
+/** «오늘의 기억» 새 앱의 교사 현황 끝점 — 반 현황과 학생 하나, 그리고 학습실 검사표와 학생 하나의 학습실 기록(읽기뿐). */
 function srsFadingTeacherPath(path: string) {
   return (
     path === "/api/math-srs/fading" ||
+    path === "/api/math-srs/arcade" ||
     /^\/api\/students\/[^/]+\/math-srs\/arcade$/.test(path) ||
     /^\/api\/students\/[^/]+\/math-srs\/fading$/.test(path)
   );

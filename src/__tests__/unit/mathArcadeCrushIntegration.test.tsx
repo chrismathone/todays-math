@@ -33,7 +33,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("계산 블록 깨기의 오락실 연결", () => {
+describe("계산 블록 깨기의 학습실 연결", () => {
   it("마지막 게임으로 등록한다", () => {
     expect(ARCADE_GAME_IDS).toHaveLength(8);
     expect(ARCADE_GAME_IDS.at(-1)).toBe("crush");

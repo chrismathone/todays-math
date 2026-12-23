@@ -69,7 +69,7 @@ describe("인쇄 가림의 범위", () => {
   it("모듈 CSS 의 body 규칙은 모두 인쇄 표지 아래에 있다(다른 인쇄를 가리지 않는다)", () => {
     for (const file of [
       "reportPaper.module.css",
-      "practiceTeacher.module.css",
+      "../../../check-sheet/checkSheet.module.css",
     ]) {
       const css = readFileSync(path.join(dir, file), "utf8").replace(
         /\/\*[\s\S]*?\*\//g,

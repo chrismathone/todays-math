@@ -37,7 +37,7 @@ import {
   type StudentReport,
   type TeacherPracticeSource,
 } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 import {
   PRACTICE_NOTE_LINES,
   acceptNoteInput,

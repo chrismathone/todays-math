@@ -32,7 +32,7 @@ import {
 import { Field, Seg, Stepper } from "./parts";
 import type { StepPreviewAt } from "./previewWalk";
 import type { PreviewSetSummary, TeacherPracticeSource } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 // 학생 화면 묶음은 편집을 열 때만 받는다
 const StepPreview = dynamic(() => import("./StepPreview"), {

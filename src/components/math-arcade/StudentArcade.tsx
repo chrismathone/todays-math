@@ -9,7 +9,7 @@ import { ArcadeApp } from "./ArcadeApp";
 import s from "./arcade.module.css";
 
 /**
- * 학생의 오락실 화면. 학생 틀은 창에 돌아올 때마다 서버 화면을 다시 읽는데(`StudentAppShell`), 그때 재료가 새로 뽑혀 온다 —
+ * 학생의 학습실 화면. 학생 틀은 창에 돌아올 때마다 서버 화면을 다시 읽는데(`StudentAppShell`), 그때 재료가 새로 뽑혀 온다 —
  * 놀던 판의 재료가 바뀌지 않게 처음 받은 것으로 끝까지 논다. 학생 · 단원 · 열림이 바뀌면 화면이 `key` 로 새로 선다.
  */
 export function StudentArcade({

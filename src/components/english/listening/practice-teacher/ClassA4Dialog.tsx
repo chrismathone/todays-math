@@ -13,7 +13,7 @@ import { Icon, useLoaded } from "./parts";
 import { ReportPaper } from "./ReportPaper";
 import { noteKey } from "./StudentReportDrawer";
 import { type StudentReport, type TeacherPracticeSource } from "./source";
-import s from "./practiceTeacher.module.css";
+import s from "@/components/check-sheet/checkSheet.module.css";
 
 export function ClassA4Dialog({
   source,

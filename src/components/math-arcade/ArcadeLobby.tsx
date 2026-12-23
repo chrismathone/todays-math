@@ -37,14 +37,14 @@ export function ArcadeHomeCard({
 }) {
   const open = arcadeOpen(today);
   return (
-    <section className={s.homeCard} aria-label="오락실">
+    <section className={s.homeCard} aria-label="수학 학습실">
       <div className={s.homeMarks} aria-hidden="true">
         {ARCADE_GAME_IDS.map((id) => (
           <span key={id}>{ARCADE_GAMES[id].mark}</span>
         ))}
       </div>
       <div className={s.gameText}>
-        <div className={s.gameName}>오락실</div>
+        <div className={s.gameName}>수학 학습실</div>
         <div className={s.gameLine}>
           {open ? "배운 개념으로 한 판" : CLOSED_MESSAGE}
         </div>
@@ -61,7 +61,7 @@ export function ArcadeHomeCard({
 }
 
 /**
- * 오락실 목록(H3) — 테마 머리 · 탈것 · 길잡이 `guide` 자세.
+ * 학습실 목록(H3) — 테마 머리 · 탈것 · 길잡이 `guide` 자세.
  * 표지 그림과 진한 기호는 테마 공용이다. 내 최고 기록은 첫 판 뒤에 보인다.
  */
 export function ArcadeLobby({
@@ -103,7 +103,7 @@ export function ArcadeLobby({
         trailing={action}
       />
       <div className={`${s.scene} ${s.lobbyScene}`} style={boardStyle(theme)}>
-        <h1 className={s.lobbyTitle}>수학 오락실</h1>
+        <h1 className={s.lobbyTitle}>수학 학습실</h1>
         <ArcadeSoundToggle className={s.lobbySound} />
         {rider ? (
           // eslint-disable-next-line @next/next/no-img-element -- 진도판의 탈것(공개 그림)
@@ -118,8 +118,8 @@ export function ArcadeLobby({
           {today === "pending"
             ? CLOSED_MESSAGE
             : today === "nothing"
-              ? "오늘 할 공부가 없어서 오락실이 열려 있어요"
-              : "오늘 학습을 마쳐서 오락실이 열렸어요"}
+              ? "오늘 할 공부가 없어서 학습실이 열려 있어요"
+              : "오늘 학습을 마쳐서 학습실이 열렸어요"}
         </span>
       </div>
       {ARCADE_CATEGORIES.map((category) => (
