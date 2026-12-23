@@ -2153,7 +2153,7 @@ export const m02a: readonly HighSpec[] = [
           ),
           row(
             `$X=${solved}=${scaledT(terms)}=${mat(X)}$이다.`,
-            `$${scaledT(terms)}$와 같이 실수배한 행렬은 구했으나 더하기를 마치지 못했다.`,
+            `$${scaledT(terms)}$와 같이 실수배한 행렬은 구했으나 ${terms.slice(1).every(([c]) => c < 0) ? "빼기" : terms.slice(1).every(([c]) => c > 0) ? "더하기" : "더하고 빼기"}를 마치지 못했다.`,
             [
               `$X$의 $(i, j)$ 성분을 $x_{ij}$로 놓고 처음 등식의 같은 자리의 성분끼리 등식을 세워 풀어도 된다.`,
               mat(X),
