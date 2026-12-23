@@ -440,13 +440,15 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
     | ((item: HighCase, ...a: unknown[]) => HighCase)
     | undefined;
   const guard = m.guard;
+  const recheck = m.recheck;
   return {
     ...s,
     key: `${s.key}${EXPANSION_SUFFIX}`,
     more: m as unknown as More,
-    ...(guard && {
+    ...((guard || recheck) && {
       check: ((slots: string[], ...rest: unknown[]) => {
-        if (!guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (guard && !guard(slots)) throw Error(`${s.key}${EXPANSION_SUFFIX} 성립 조건을 어긴 발문`);
+        if (recheck) return recheck(slots);
         return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
       }) as HighSpec["check"],
     }),

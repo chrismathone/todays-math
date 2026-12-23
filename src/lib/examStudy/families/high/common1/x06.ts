@@ -13,8 +13,8 @@
  * 늘리지 않는 유형과 까닭:
  * - why-the-table-works: 발문이 «전개한 식의 계수를 견주어» 설명하라고 한다. 계수 비교는 항등식(HC10107)의 도구이다.
  */
-import { divisors } from "../check";
-import { aim, remark, seat, signSafe } from "../more";
+import { E, divisors, eq, put, res } from "../check";
+import { aim, remark, retext, rewrong, seat, signSafe } from "../more";
 import { P, p, sgn } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -51,6 +51,24 @@ const recenter = (cs: readonly number[], k: number) => {
     row = l.slice(0, -1);
   }
   return [...out, row[0]].reverse();
+};
+/**
+ * (x-k)에 대한 식 a(x-k)³+b(x-k)²+c(x-k)+d를 전개한 계수와, 그 식을 x-h로 세 번 조립제법한 아래 줄 · 세 나머지와
+ * 마지막 몫 · 그 합(sum-of-recentered-coefficients 의 늘린 판 해설과 검산).
+ */
+const resum = (k: number, d: number, c: number, b: number, a: number, h: number) => {
+  const T = X.minus(k);
+  const F = T.pow(3).times(a).plus(T.pow(2).times(b)).plus(T.times(c)).plus(d);
+  const cs = [3, 2, 1, 0].map((e) => F.at("x", e).n);
+  const rows: number[][] = [];
+  let row = cs;
+  for (let i = 0; i < 3; i++) {
+    const l = low(row, h);
+    rows.push(l);
+    row = l.slice(0, -1);
+  }
+  const parts = [last(rows[0]), last(rows[1]), last(rows[2]), row[0]];
+  return { cs, rows, parts, sum: parts.reduce((s, v) => s + v, 0) };
 };
 const LEAD = [1, 2, 3];
 const sq = (N: number) => span(1, N).filter((m) => N % (m * m) === 0);
@@ -104,9 +122,11 @@ export const x06: HighExpansion = {
         (!cs.slice(1, 4).includes(0) && "빠진 항 없음") ||
         (cs.slice(1, 4).every((c) => c === 0) && "가운데가 모두 0") ||
         (big(low(cs, k), 30) && "수가 큼"),
+      // 검토(0b519847c): 묻는 것이 몫뿐이라 상수항만 다른 두 식(x⁴-3x²-2 · x⁴-3x²+5를 x-2로)은 같은 문항이다. 나머지를
+      // 뺀 열쇠(`qo:`)를 더한다.
       same: (k, ...cs) => {
         const l = low(cs, k);
-        return [byLinear(k, l.slice(0, -1), last(l))];
+        return [byLinear(k, l.slice(0, -1), last(l)), `qo:${byLinear(k, l.slice(0, -1), 0)}`];
       },
       // 공개한 판의 «0을 쓰지 않았다» · «나머지까지 몫으로 읽었다»는 몫의 차수가 달라 풀지 않고 지운다. 차수가 같은
       // 실제 잘못으로 바꾼다.
@@ -211,8 +231,13 @@ export const x06: HighExpansion = {
       },
       same: (a, b, q2, q1, q0, r) => [division(X.times(a).minus(b), C([q2, q1, q0]), P.num(r))],
       // 공개한 판의 다섯째 오답 «묶어 낸 수의 부호를 반대로 했다»는 최고차항의 계수가 음수라 풀지 않고 지운다.
-      patch: (item: HighCase) => ({
-        ...item,
+      // 검토(0b519847c): 해설의 «둘째 식»이 무엇인지 앞에 이름이 없다. 식을 직접 적는다.
+      patch: (item: HighCase, a: number, _b: number, q2: number, q1: number, q0: number) => ({
+        ...retext(
+          item,
+          /, 둘째 식을 \$([^$]*)\$로 묶으면/,
+          `, $${C([a * q2, a * q1, a * q0]).tex}=$1$이므로`,
+        ),
         wrong: (item.wrong ?? []).filter(([, w]) => w !== "묶어 낸 수의 부호를 반대로 했다."),
       }),
       count: 5,
@@ -242,7 +267,12 @@ export const x06: HighExpansion = {
           wrong: distinct(item.answer.replace(/\$/g, ""), [
             [String(last(l)), "처음의 표에 있는 나머지를 그대로 썼다."],
             [String(cs[3]), "$f(x)$의 상수항을 나머지로 썼다."],
-            [String(last(low(top(l, -k), k))), "둘째 줄의 첫 수에서 $k$를 구할 때 부호를 반대로 정하였다."],
+            // 검토(0b519847c): k의 부호만 틀리면 표의 둘째 줄로 되찾은 f(x)는 그대로라 이 값이 나오지 않는다. 둘째 줄도
+            // 틀린 k로 다시 계산해야 이 값이다 — 설명을 끝까지 계산한 그대로 쓴다.
+            [
+              String(last(low(top(l, -k), k))),
+              "$k$의 부호를 반대로 정하고, 둘째 줄의 수도 그 $k$로 다시 계산하여 첫 줄을 되찾았다.",
+            ],
             [String(last(low(l, -k))), "첫 줄을 되찾지 않고 아래 줄의 수를 첫 줄에 써서 조립제법을 하였다."],
             [String(-last(l)), "처음의 나머지의 부호만 바꾸었다."],
           ]),
@@ -277,10 +307,16 @@ export const x06: HighExpansion = {
         const a = low(cs, u);
         return big([...a, ...low(a.slice(0, 3), v)], 30) && "수가 큼";
       },
+      // 검토(0b519847c)의 같은 흠: 답은 몫을 다시 나눈 나머지라 처음의 식의 상수항이 쓰이지 않는다. 처음의 나머지를 뺀
+      // 열쇠(`qo:`)를 더한다.
       same: (u, v, ...cs) => {
         const a = low(cs, u);
         const b = low(a.slice(0, 3), v);
-        return [byLinear(u, a.slice(0, -1), last(a)), byLinear(v, b.slice(0, -1), last(b))];
+        return [
+          byLinear(u, a.slice(0, -1), last(a)),
+          byLinear(v, b.slice(0, -1), last(b)),
+          `qo:${byLinear(u, a.slice(0, -1), 0)}`,
+        ];
       },
       count: 5,
     }),
@@ -299,9 +335,22 @@ export const x06: HighExpansion = {
         return (big([3, 2, 1, 0].map((e) => f.at("x", e).n), 30) && "수가 큼") || (r % a === 0 && "나머지가 a의 배수");
       },
       same: (a, b, q2, q1, q0, r) => [division(X.times(a).minus(b), C([q2, q1, q0]), P.num(r))],
-      // 첫 기준의 대안 «x를 묶어 내지 않고»는 묶는 것이 일차항의 계수이다.
-      patch: (item: HighCase, a: number, b: number) =>
-        remark(item, 1, 2, `일차항의 계수를 묶어 내지 않고 $${X.times(a).minus(b).tex}$로 직접 나누어도 된다.`),
+      // 검토(0b519847c): 발문이 «조립제법을 이용하여»라 직접 나눈 풀이는 만점 풀이가 아니다. 조립제법 안의 다른 길(처음의
+      // 식을 a로 나누어 첫 줄에 쓰기)을 대안으로 둔다. 해설의 «둘째 식» · «앞의 식»은 식을 직접 적는다.
+      patch: (item: HighCase, a: number, _b: number, q2: number, q1: number, q0: number) => {
+        const left = /\\left\(x[^$]*?\\right\)/.exec(String(item.steps[0]))?.[0] ?? "";
+        const [obj, dir] = a === 3 ? ["을", "으로"] : ["를", "로"];
+        return remark(
+          retext(
+            item,
+            /둘째 식에서 \$\d\$[을를] 묶어 앞의 식에 곱하면/,
+            `$${C([a * q2, a * q1, a * q0]).tex}=${a}(${C([q2, q1, q0]).tex})$이므로 $${a}$${obj} $${left}$에 곱하면`,
+          ),
+          1,
+          2,
+          `처음의 식을 $${a}$${dir} 나눈 식의 계수를 첫 줄에 쓰고 조립제법을 하여, 아래 줄에서 몫을 바로 읽고 마지막 수에 $${a}$${obj} 곱하여 나머지를 구해도 된다.`,
+        );
+      },
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -316,6 +365,9 @@ export const x06: HighExpansion = {
         return (big([a, b, c], 20) && "수가 큼") || ((a === 0 || b === 0 || c === 0) && "빈칸이 0");
       },
       same: (k, l0, l1, l2, t3) => [byLinear(k, [l0, l1, l2], t3 + k * l2)],
+      // 검토(0b519847c): 공개한 판의 «마지막 열의 수를 더하지 않았다»는 마지막 열에서 둘째 줄의 수를 더하지 않은 것으로도
+      // 읽혀 값이 갈린다. 보기의 값은 c를 빼고 a+b만 구한 값이다.
+      patch: (item: HighCase) => rewrong(item, "마지막 열의 수를 더하지 않았다.", "$c$를 더하지 않고 $a+b$만 구했다."),
       count: 5,
     }),
     "unknowns-on-both-sides": more<[number, number, number, number]>({
@@ -341,7 +393,7 @@ export const x06: HighExpansion = {
           [b + k * u, "첫 줄의 수를 구할 때 둘째 줄의 수를 빼지 않고 더했다."],
           [b, "아래 줄의 수를 첫 줄의 수로 읽었다."],
           [b - u, "몫의 일차항의 계수에 $k$를 곱하지 않았다."],
-          [b - k * t, "$x$의 계수의 열에서 몫의 일차항의 계수 대신 $x^2$의 계수를 $k$에 곱하였다."],
+          [b - k * t, "$x$의 계수의 열에서 몫의 일차항의 계수 대신 나누어지는 식의 $x^2$의 계수를 $k$에 곱하였다."],
           ...((r + c) % k === 0
             ? [[(r + c) / k - k * u, `$${c}+bk=${r}$에서 $${c}$를 옮길 때 부호를 바꾸지 않았다.`] as [number, string]]
             : []),
@@ -383,7 +435,9 @@ export const x06: HighExpansion = {
         const f = T.pow(3).plus(T.pow(2).times(b)).plus(T.times(c)).plus(d);
         return big([3, 2, 1, 0].map((e) => f.at("x", e).n), 60) && "수가 큼";
       },
-      same: (_k, b, c, d) => [recentered([1, b, c, d])],
+      // 검토(0b519847c): t의 식에서 상수항만 다른 짝(공개한 t³+t²-4t+5와 늘린 t³+t²-4t+2)은 같은 문항이다. 상수항을
+      // 뺀 열쇠를 더한다.
+      same: (_k, b, c, d) => [recentered([1, b, c, d]), `vn:${b},${c}`],
       count: 5,
     }),
     "constant-middle-row": more<[number, number, number]>({
@@ -393,7 +447,9 @@ export const x06: HighExpansion = {
       load: "f(x)의 계수의 절댓값 20 이하",
       each: () => pick(grid(LEAD, [2, 3, 4, 5, -1, -2, -3, -4, -5], nonzero(9)), "constant-middle-row"),
       test: (q, k, r) => big([q - q * k, r - q * k], 20) && "수가 큼",
-      same: (q, k, r) => [byLinear(k, [q, q, q], r)],
+      // 검토(0b519847c): x³의 계수와 둘째 줄의 수가 같고 나머지만 다르면 f(x)의 상수항만 다르다(공개한 판과 늘린 판이
+      // 겹쳤다). 나머지를 뺀 열쇠를 더한다.
+      same: (q, k, r) => [byLinear(k, [q, q, q], r), `cm:${q}|${q * k}`],
       // 둘째 기준의 오류 «세 수가 같은 까닭을 쓰지 않았다»는 답이 맞을 수 있다. 실제로 답이 틀리는 잘못으로 쓴다.
       patch: (item: HighCase, q: number, k: number) =>
         remark(item, 2, 3, `둘째 줄의 수 $${q * k}$를 아래 줄의 수로 그대로 옮겨 적었다.`),
@@ -413,6 +469,18 @@ export const x06: HighExpansion = {
         const o = low(top(l, -k), k);
         return [byLinear(-k, l.slice(0, -1), last(l)), byLinear(k, o.slice(0, -1), last(o))];
       },
+      // 검토(0b519847c): 삼차식을 되찾지 않고 잘못 쓴 표가 나타내는 식을 바른 일차식으로 묶어 고치는 맞는 풀이가 첫째
+      // 기준에서 까닭 없이 점수를 잃는다. 두 기준의 대안에 그 길을 더한다.
+      patch: (item: HighCase) =>
+        retext(
+          retext(
+            item,
+            /([을를]) 전개하여 구해도 된다\./,
+            "$1 전개하여 구해도 되고, 삼차식을 되찾지 않고 잘못 쓴 표가 나타내는 이 식을 바른 일차식으로 묶어 고쳐도 된다.",
+          ),
+          /되찾은 식을 \$[^$]*\$(?:으로|로) 직접 나누어도 된다\./,
+          "되찾은 식을 바른 일차식으로 직접 나누어도 되고, 묶어 고친 풀이는 남은 식을 바른 일차식으로 다시 나누어 몫에 더하면 된다.",
+        ),
       count: 5,
     }),
     /* ── 심화중 ── */
@@ -517,7 +585,13 @@ export const x06: HighExpansion = {
         const [a, b, c] = [u - k, w - k * u, r - k * w];
         return (k === h && "두 일차식이 같음") || (a * b === 0 && "ab가 0") || (c === 0 && "상수항이 0") || (big([a, b, c], 30) && "수가 큼");
       },
-      same: (k, h, m, r) => [byLinear(k, [1, -(h + m), h * m], r)],
+      // 검토(0b519847c): 세 일차식의 묶음이 같으면 나누는 차례와 나머지만 달라도 a, b와 답이 같다. 세 수의 간격(평행이동 ·
+      // 부호를 바꾼 것)을 열쇠로 더한다.
+      same: (k, h, m, r) => {
+        const [x, y, z] = [k, h, m].sort((s, t) => s - t);
+        const g = [y - x, z - y];
+        return [byLinear(k, [1, -(h + m), h * m], r), `qd:${[g.join(","), [...g].reverse().join(",")].sort()[0]}`];
+      },
       count: 5,
     }),
     "least-value-by-recentering": more<[number, number, number]>({
@@ -531,17 +605,32 @@ export const x06: HighExpansion = {
         const f = T.pow(4).plus(T.pow(2).times(m)).plus(v);
         return big([4, 3, 2, 1, 0].map((e) => f.at("x", e).n), 60) && "수가 큼";
       },
-      same: (_k, m, v) => [recentered([1, 0, m, 0, v])],
+      // 검토(0b519847c): 상수 v는 최솟값에만 더해지고, 평행이동(k)과 함께 바꾸어도 판단이 같다(공개한 t⁴+3t²+… ·
+      // t⁴+t²+…와 늘린 판이 겹쳤다). t²의 계수 m만 열쇠로 쓴다. 공개한 판이 1 · 2 · 3 · 5를 써서 둘이 남는다.
+      same: (_k, m) => [`lv:${m}`],
       // 첫 기준의 오류 «빠진 항이 있는지 살피지 않았다»는 빠진 항이 없는 식이라 일어나지 않는다. 넷째 기준의 오류
       // «함께 0이 되는지 확인하지 않았다»는 답이 맞을 수 있다. 답이 틀리는 잘못으로 바꾼다.
-      patch: (item: HighCase) =>
+      // 검토(0b519847c): 발문이 «조립제법을 거듭 이용하여»라 (x-k)⁴의 전개식을 빼는 길 · x=t+k를 대입해 전개하는 길은
+      // 만점 풀이가 아니다. 조립제법 안의 다른 길로 바꾼다.
+      patch: (item: HighCase, k: number) =>
         remark(
-          remark(item, 0, 3, "왼쪽에 쓰는 수의 부호를 반대로 하였다."),
-          3,
-          3,
-          "$t=0$이 아니라 $x=0$일 때 식의 값이 가장 작다고 보았다.",
+          remark(
+            remark(
+              remark(item, 0, 3, "왼쪽에 쓰는 수의 부호를 반대로 하였다."),
+              3,
+              3,
+              "$t=0$이 아니라 $x=0$일 때 식의 값이 가장 작다고 보았다.",
+            ),
+            0,
+            2,
+            "표를 이어 쓰지 않고 조립제법의 표를 네 번 따로 그려도 된다.",
+          ),
+          2,
+          2,
+          `$${X.minus(k).tex}$로 나눌 때마다 나누어지는 식을 몫과 나머지로 다시 쓰고, 그 몫에 다음 나눗셈의 식을 거듭 대입하여 정리해도 된다.`,
         ),
-      count: 5,
+      // 남는 m은 4 · 6 둘인데, 공개한 판이 «양수» 갈래에 셋이라 갈래의 상한(절반)으로 «음수» 갈래의 하나만 고를 수 있다.
+      count: 1,
     }),
     "tables-with-the-same-last-row": more<[number, number, number, number, number, number]>({
       domain: "f(x)를 나누는 x-a의 a는 ±1~3, g(x)의 x²의 계수 u는 ±1~5, f(x)의 계수는 최고차항 1 · 2, 나머지는 -5~5",
@@ -583,14 +672,26 @@ export const x06: HighExpansion = {
       branch: "상수항이 제곱수 / 제곱수가 아님",
       load: "N 600 이하",
       each: () => pick(span(8, 600).filter((N) => sq(N).length >= 2).map((N) => [N] as [number]), "exact-twice-by-the-same-divisor"),
-      same: (N) => [`et:${N}`],
+      // 검토(0b519847c): 352와 공개한 16은 제곱인 약수가 1, 4, 16으로 같아 k의 목록과 답이 같다. 제곱인 약수의 묶음을
+      // 열쇠로 쓴다.
+      same: (N) => [`et:${N}`, `es:${sq(N).join(",")}`],
       // 공개한 판의 «가능한 정수 하나를 빠뜨렸다» · «제곱인 약수를 거듭 세었다» · «약수의 제곱근을 잘못 구했다» ·
       // «제곱하여 약수가 되지 않는 수까지 세었다»는 그 값에 이르는 잘못이 아니다. 실제로 그렇게 센 값으로 바꾼다.
       patch: (item: HighCase, N: number) => {
         const r = 2 * sq(N).length;
         const d = divisors(N).length;
+        // 검토(0b519847c): 공개한 해설은 (x-k)²(x+m)을 전개해 계수를 견준다(항등식, HC10107). 두 조립제법의 표로 쓴다.
+        const steps = [...item.steps];
+        steps[0] =
+          `$x-k$로 나눈 몫을 $x^2+ux+t$, 그 몫을 다시 $x-k$로 나눈 몫을 $x+m$이라 할 때, 왼쪽에 $k$를, 첫 줄에 $1$, $a$, $b$, $${N}$을 쓴 조립제법의 아래 줄은 $1$, $a+k$, $b+k(a+k)$, $${N}+kt$이므로 $u=a+k$이고, 나누어떨어지므로 $${N}+kt=0$이다. ` +
+          `몫의 계수 $1$, $u$, $t$로 다시 조립제법을 하면 아래 줄은 $1$, $u+k$, $t+k(u+k)$이므로 $m=u+k$이고, 나누어떨어지므로 $t+km=0$이다.`;
+        steps[1] = String(steps[1]).replace(
+          /^\$a=m-2k\$에서 \$m=a\+2k\$이므로 \$m\$도 정수이고, 상수항에서 /,
+          `$m=u+k=a+2k$이므로 $m$도 정수이고, $t=-km$을 $${N}+kt=0$에 넣으면 `,
+        );
         return {
           ...item,
+          steps,
           wrong: distinct(item.answer.replace(/\$/g, ""), [
             [String(r / 2), "음의 정수를 빠뜨렸다."],
             [String(2 * d), "한 번만 나누어떨어지는 조건으로 보아 상수항의 약수인 정수를 모두 세었다."],
@@ -656,6 +757,27 @@ export const x06: HighExpansion = {
         return ((t === 0 || t === 1) && "계산이 없음") || (big([a * t ** 3 + b * t * t + c * t + d], 200) && "수가 큼");
       },
       same: (k, d, c, b, a, h) => [recentered([a, b, c, d]), `sr:${a},${b},${c},${d}|${h + 1 - k}`],
+      // 검토(0b519847c): 공개한 해설은 등식에 x=h+1을 넣어 계수의 합을 얻는다 — 수치대입(HC10107)이다. f(x)를 전개하고
+      // x-h로 조립제법을 세 번 하여 네 수를 실제로 구해 더한다. 검산도 그 네 수를 해설에서 찾는다(`recheck`).
+      patch: (item: HighCase, k: number, d: number, c: number, b: number, a: number, h: number) => {
+        const { cs, rows, parts, sum } = resum(k, d, c, b, a, h);
+        const bottom = (l: readonly number[]) => l.map((v) => `$${v}$`).join(", ");
+        const plus = parts.map((v, i) => (i && v < 0 ? `(${v})` : String(v))).join("+");
+        const steps = [...item.steps];
+        steps[0] = String(steps[0]).replace(/\$이다\.$/, `$이고, 전개하면 $f(x)=${C(cs).tex}$이다.`);
+        steps[1] =
+          `왼쪽에 $${h}$를, 첫 줄에 ${bottom(cs)}를 쓰고 조립제법을 하면 아래 줄은 ${bottom(rows[0])}이므로 첫째 나머지는 $${parts[0]}$이다. ` +
+          `몫의 계수로 되풀이하면 아래 줄은 ${bottom(rows[1])}이므로 둘째 나머지는 $${parts[1]}$이고, 다시 되풀이하면 아래 줄은 ${bottom(rows[2])}이므로 셋째 나머지는 $${parts[2]}$, 마지막 몫은 $${parts[3]}$이다.`;
+        steps[2] = `따라서 구하는 합은 $${plus}=${sum}$이다.`;
+        return { ...item, steps };
+      },
+      recheck: (slots) => {
+        const k = -p(String(slots[0])).at("x", 0).n;
+        const h = -p(String(slots[5])).at("x", 0).n;
+        const [d, c, b, a] = slots.slice(1, 5).map(Number);
+        const { parts, sum } = resum(k, d, c, b, a, h);
+        return { answer: sum, facts: [[...parts, sum]] };
+      },
       count: 5,
     }),
     "sum-of-quotient-coefficients": more<[number, number, number, number]>({
@@ -683,27 +805,58 @@ export const x06: HighExpansion = {
           "same-remainder-for-three-divisors",
         ),
       test: (u, v, w, r) => big([u + v + w, u * v + v * w + w * u, r - u * v * w], 40) && "수가 큼",
-      same: (u, v, w, r) => {
+      // 검토(0b519847c): 나누는 식 셋이 같고(평행이동 · 부호를 모두 바꾼 것 포함) 나머지만 다르면 a, b가 같고 c만
+      // 나머지만큼 옮겨진다. 나머지를 열쇠에서 뺀다.
+      same: (u, v, w) => {
         const [x, y, z] = [u, v, w].sort((s, t) => s - t);
         const g = [y - x, z - y];
-        return [`s3:${[g.join(","), [...g].reverse().join(",")].sort()[0]}|${r}`];
+        return [`s3:${[g.join(","), [...g].reverse().join(",")].sort()[0]}`];
       },
       // 둘째 기준의 대안 «나머지를 뺀 식이 세 일차식의 곱»은 인수정리(HC10107)이다. 셋째 기준의 오류 «조건을 확인하지
       // 않았다»는 답이 맞을 수 있다.
-      // 셋째 기준의 대안 «조립제법으로 확인해도 된다»는 c를 구하지 않는다. c를 구하는 다른 길로 쓴다.
-      patch: (item: HighCase) =>
-        remark(
+      // 검토(0b519847c): 첫째 식과 셋째 식의 차는 다른 식을 준다 — 같은 것은 a, b의 값이다. 셋째 기준의 만점은 c를
+      // 구한 것까지로 하고(발문은 검산을 묻지 않는다), 세 나머지의 확인은 채점하지 않는 해설 줄로 옮긴다.
+      patch: (item: HighCase) => {
+        const line = item.steps[3];
+        if (typeof line === "string") throw Error("same-remainder-for-three-divisors~2: 셋째 기준이 없습니다.");
+        const [full, check] = String(line[0]).split(" 이때 ");
+        const next = remark(
           remark(
-            remark(item, 2, 2, "$c$를 없앨 때 첫째 식과 셋째 식의 차를 써도 같은 두 식을 얻는다."),
+            remark(
+              remark(item, 2, 2, "$c$를 없앨 때 첫째 식과 셋째 식의 차를 써도 같은 $a$, $b$의 값을 얻는다."),
+              3,
+              2,
+              "구한 두 값을 둘째나 셋째 나머지의 식에 대입하여 $c$를 구해도 된다.",
+            ),
             3,
-            2,
-            "구한 두 값을 둘째나 셋째 나머지의 식에 대입하여 $c$를 구하고, 조립제법으로 세 나머지를 확인해도 된다.",
+            3,
+            "$c$에 대한 식에서 이항할 때 부호를 바꾸지 않았다.",
           ),
           3,
-          3,
-          "$c$에 대한 식에서 이항할 때 부호를 바꾸지 않았다.",
-        ),
-      count: 5,
+          0,
+          full,
+        );
+        const steps = [...next.steps];
+        if (check) steps.splice(4, 0, `확인하면 ${check}`);
+        return { ...next, steps };
+      },
+      // 공개한 판의 검산은 셋째 채점 줄에서 세 일차식의 곱(확인)까지 찾는다. 확인을 채점하지 않는 줄로 옮겼으므로 셋째
+      // 줄에서는 c의 값만 찾는다.
+      recheck: ([A, B, D, r]) => {
+        const f = E("x^3+ax^2+bx+c");
+        const ks = [A, B, D].map((g) => -p(String(g)).at("x", 0).n);
+        const [u, v, w] = ks;
+        const R = Number(r);
+        const [a, b, c] = [-(u + v + w), u * v + v * w + w * u, R - u * v * w];
+        return res(
+          `$a=${a}$, $b=${b}$, $c=${c}$`,
+          ks.map((k) => put(f, "x", k)),
+          [eq("a", a), eq("b", b)],
+          [eq("c", c)],
+        );
+      },
+      // 나머지를 열쇠에서 빼니 나누는 세 식의 간격이 서로 다른 조건이 넷뿐이다 — 판단이 같은 것으로 채우지 않는다.
+      count: 4,
     }),
     "only-one-recentered-form": more<[number, number, number, number, number]>({
       domain: "k는 ±1~3, 삼차식의 계수는 최고차항 1~3, 나머지는 ±1~6",
@@ -723,11 +876,18 @@ export const x06: HighExpansion = {
       same: (k, ...cs) => [recentered(recenter(cs, k))],
       // 셋째 기준의 대안 «x=k를 대입하여 d를 구한다»는 나머지정리(HC10107), 넷째 기준의 대안 «전개하여 계수를
       // 견준다»는 항등식(HC10107)이다. 첫째 · 둘째 기준의 오류는 답이 맞을 수 있는 «쓰지 않았다»이다.
+      // 검토(0b519847c): 첫째 기준의 대안 «두 식의 차의 최고차항을 살펴도 된다»는 발문의 «나눗셈의 몫과 나머지를
+      // 이용하여»를 지키지 않고 계수를 견주는 길(HC10107)에 가깝다. 나눗셈의 하나뿐임을 쓰는 다른 말로 바꾼다.
       patch: (item: HighCase, k: number) =>
         remark(
           remark(
             remark(
-              remark(item, 0, 3, "$d$를 처음의 식의 상수항으로 보았다."),
+              remark(
+                remark(item, 0, 3, "$d$를 처음의 식의 상수항으로 보았다."),
+                0,
+                2,
+                `앞의 세 항이 $${X.minus(k).tex}$로 나누어떨어지는 식임을 먼저 밝히고, 나눗셈의 나머지가 하나뿐이므로 $d$가 정해진다고 써도 된다.`,
+              ),
               1,
               3,
               "$c$를 첫째 몫의 상수항으로 보았다.",
