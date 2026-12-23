@@ -24,6 +24,7 @@ import { x02 } from "./common1/x02";
 import { x03 } from "./common1/x03";
 import { x04 } from "./common1/x04";
 import { x05 } from "./common1/x05";
+import { x06 as e06 } from "./common1/equations/x06";
 import { verifyDraft } from "../../evidence";
 import {
   createHighItemFamily,
@@ -33,14 +34,7 @@ import {
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { answerKey } from "./check";
-import {
-  lookAt,
-  machine,
-  pickMore,
-  Taken,
-  widen,
-  type Verdict,
-} from "./more";
+import { lookAt, machine, pickMore, Taken, widen, type Verdict } from "./more";
 import type { HighExpansion, HighLessonSpecs, HighSpec } from "./spec";
 
 export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
@@ -62,7 +56,14 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...quadraticLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
-export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03, x04, x05];
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [
+  x01,
+  x02,
+  x03,
+  x04,
+  x05,
+  e06,
+];
 
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
@@ -83,14 +84,18 @@ function passes(
     const f = createHighItemFamily(lesson, { ...s, args: [args] });
     const d = f.generate(0, 0);
     // 문제은행 칸의 상한(풀이 10,000자) 안에 들어야 싣는다(HC10103 integers-from-sum-and-cubes 의 긴 풀이).
-    const stored = d.rubric ? serializeNativeSolution(d.solution, d.rubric) : d.solution;
+    const stored = d.rubric
+      ? serializeNativeSolution(d.solution, d.rubric)
+      : d.solution;
     const ok =
       stored.length <= 10_000 &&
       verifyDraft(f, d).valid &&
       !machine([d.content, d.answer].join("\n")).length &&
       !machine(
-        [d.solution, JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\")]
-          .join("\n"),
+        [
+          d.solution,
+          JSON.stringify(d.rubric ?? "").replaceAll("\\\\", "\\"),
+        ].join("\n"),
         true,
       ).length;
     if (!ok) return false;
@@ -109,7 +114,11 @@ export function choiceTwin(d: { content: string; answer: string }): string {
   const statements = raw.every((c) => /^[ㄱ-ㅎ](,\s*[ㄱ-ㅎ])*$/.test(c.trim()))
     ? d.content.split("\n").filter((l) => /^\s*[ㄱ-ㅎ]\./.test(l))
     : [];
-  return JSON.stringify([[...choices].sort(), choices[at] ?? d.answer, statements]);
+  return JSON.stringify([
+    [...choices].sort(),
+    choices[at] ?? d.answer,
+    statements,
+  ]);
 }
 
 /** 공개한 모든 발문의 열쇠. 확장 판은 이것과 겹치지 않게 고른다. */
@@ -135,8 +144,7 @@ export function sameOfPublished(
 ): ((args: readonly unknown[]) => readonly string[]) | undefined {
   const x = HIGH_EXPANSIONS.find((e) => e.lesson === lesson);
   const f = (x?.more[key]?.same ?? x?.same?.[key]) as
-    | ((...a: unknown[]) => readonly string[])
-    | undefined;
+    ((...a: unknown[]) => readonly string[]) | undefined;
   return f && ((args) => f(...args));
 }
 /** 한 차시의 공개한 모든 문항의 «같은 수» 열쇠 */
@@ -177,7 +185,9 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         if (!m || m.count === 0) continue;
         const wide = widen(s, m);
         // 고를 때만 고치기 전의 오답 · 손질로 정답 번호를 센다(`More.pickAs` — 낸 조건을 그대로 둔다).
-        const pick = m.pickAs ? widen(s, { ...m, ...m.pickAs } as typeof m) : wide;
+        const pick = m.pickAs
+          ? widen(s, { ...m, ...m.pickAs } as typeof m)
+          : wide;
         const args = pickMore(
           pick,
           s.args,
@@ -201,7 +211,9 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         if (s.args.length || !s.more)
           throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
         const old = s.more.pickAs?.make;
-        const pick: HighSpec = old ? { ...s, make: old as HighSpec["make"] } : s;
+        const pick: HighSpec = old
+          ? { ...s, make: old as HighSpec["make"] }
+          : s;
         const args = pickMore(
           pick,
           [],
