@@ -12,6 +12,7 @@ import {
   isArcadeChapter,
 } from "@/lib/math-arcade/pool";
 import { ARCADE_GAME_IDS } from "@/lib/math-arcade/types";
+import { buildArcadeBankPool } from "@/lib/math-arcade/bankDrillPool";
 import { buildArcadeDrillPool } from "@/lib/math-arcade/drillStandard";
 import { buildArcadeCalcPool } from "@/lib/math-arcade/calcStandard";
 import { crushDifficulty } from "@/lib/math-arcade/crush";
@@ -83,7 +84,12 @@ export default async function MathArcadeDevPage({
       calcPool={buildArcadeCalcPool(chapterKey)}
       // «유형 계산»은 중등부터 — 초등 답 꼴(대분수 · 나머지)은 아직 판정하지 않는다
       drillPool={
-        grade.startsWith("중") ? buildArcadeDrillPool(chapterKey, seed) : []
+        grade.startsWith("중")
+          ? [
+              ...buildArcadeDrillPool(chapterKey, seed),
+              ...(await buildArcadeBankPool(chapterKey)),
+            ]
+          : []
       }
       boardCards={boardDeck.cards}
       boardLead={boardDeck.lead}

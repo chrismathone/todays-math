@@ -23,6 +23,7 @@ import { calcChapterKey, seedOf } from "./calcStandard";
 import { drillWhy } from "./drillWhy";
 import type { DrillAnswer, DrillItem } from "./drill";
 import { arcadeRng } from "./rng";
+import { speak } from "./speak";
 
 /**
  * «유형 계산»의 재료 — 대단원 하나의 연산대장 유형 전부에서 몇 문항씩.
@@ -62,16 +63,6 @@ const neverNegative = (latex: string, unit: string, asked: string) =>
   !latex.startsWith("-") &&
   !/[xy=]/.test(latex.replace(/\\[a-z]+/g, "")) &&
   (unit !== "" || /표준편차/.test(asked) || !/[-−]/.test(asked));
-
-/** 지면은 «하시오», 오락실은 해요체다. 엔진의 «반지름를» 같은 조사도 여기서 맞춘다. */
-const speak = (text: string) =>
-  text
-    .replace(/시오(?=\.|$)/g, "세요")
-    .replace(
-      /([가-힣])[을를](?= 구하)/g,
-      (_, last: string) =>
-        last + ((last.charCodeAt(0) - 0xac00) % 28 ? "을" : "를"),
-    );
 
 /** 지면의 본문(`content`)에서 답 칸 · 그림 자리를 떼고 줄로 가른다. */
 function linesOf(content: string): DrillItem["lines"] {

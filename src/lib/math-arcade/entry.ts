@@ -1,5 +1,10 @@
 import { COMBO_SHOWN_FROM } from "@/lib/math-srs/combo";
-import type { ArcadeMark, ArcadeSummary, ArcadeWrongItem } from "./types";
+import type {
+  ArcadeConcept,
+  ArcadeMark,
+  ArcadeSummary,
+  ArcadeWrongItem,
+} from "./types";
 
 /**
  * «답을 써서 내는» 두 게임(유형 계산 · 예·반례 쓰기)의 한 판 — 묻기 → 풀이 → 다음 … → 끝.
@@ -29,6 +34,8 @@ export type EntryItem = {
   /** 정답(또는 답이 되는 보기 하나). */
   correct: string;
   why: string;
+  /** 이 문항이 묻는 개념 — 틀렸을 때 뜻 문장을 함께 보인다. */
+  concept?: ArcadeConcept;
 };
 
 export type EntryAnswer = {

@@ -5,6 +5,8 @@ import { arithmeticV2Definitions } from "@/lib/arithmetic-v2/registry";
 import { BLANK_TREE } from "@/lib/concept-blank/sections";
 import { answerChoices, latexSignature } from "@/lib/math-arcade/answerChoices";
 import { arcadeBoardDeck } from "@/lib/math-arcade/boardCards";
+import { getConceptBlankGradeBank } from "@/lib/concept-blank/bank/runtime";
+import { buildArcadePool } from "@/lib/math-arcade/pool";
 import { boardStart, pickBoardCards } from "@/lib/math-arcade/board";
 import {
   buildArcadeCalcPool,
@@ -269,6 +271,19 @@ describe("예·반례 쓰기", () => {
   });
   it("초등 단원에는 아직 없다", () => {
     expect(exampleItems("초5::1-2 약수와 배수", "약수와 배수")).toEqual([]);
+  });
+  it("문항마다 그 단원의 개념 하나가 은행의 뜻 문장으로 붙는다", () => {
+    for (const [key, specs] of Object.entries(ARCADE_EXAMPLES)) {
+      const { exampleConcepts = [] } = buildArcadePool(
+        getConceptBlankGradeBank(key.split("::")[0]!),
+        key,
+      );
+      expect(exampleConcepts, key).toHaveLength(specs.length);
+      for (const concept of exampleConcepts) {
+        expect(concept, key).not.toBeNull();
+        expect(concept!.text).not.toContain("$$");
+      }
+    }
   });
 });
 

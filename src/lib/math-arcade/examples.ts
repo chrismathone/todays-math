@@ -6,6 +6,7 @@ import {
 } from "./entry";
 import { UNREADABLE } from "./drill";
 import { arcadeRng } from "./rng";
+import type { ArcadePool } from "./types";
 import { weakKindList, type WeakKinds } from "./weak";
 
 /**
@@ -1186,6 +1187,7 @@ export function judgeExample(
 export function exampleItems(
   chapterKey: string,
   chapterTitle: string,
+  concepts: ArcadePool["exampleConcepts"] = [],
 ): EntryItem[] {
   return (ARCADE_EXAMPLES[chapterKey] ?? []).map((spec, i) => {
     const first = spec.eg[0]!.map((value, at) =>
@@ -1202,6 +1204,7 @@ export function exampleItems(
       judge: (given) => judgeExample(spec, given),
       correct: first,
       why: spec.why,
+      ...(concepts[i] ? { concept: concepts[i] } : {}),
     };
   });
 }

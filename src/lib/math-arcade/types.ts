@@ -131,7 +131,12 @@ export type ArcadeClozeItem = {
 };
 
 /** 대단원 하나치의 재료 — 서버가 은행에서 뽑아 화면으로 보낸다(은행 전체를 브라우저에 싣지 않는다). */
+/** 예·반례 문항이 묻는 개념 — 은행의 용어와 뜻 문장. */
+export type ArcadeConcept = { term: string; text: string };
+
 export type ArcadePool = {
+  /** `ARCADE_EXAMPLES` 와 같은 차례. 초등 단원에는 없다. */
+  exampleConcepts?: (ArcadeConcept | null)[];
   /** `학년::대단원` — 예: `초5::1-2 약수와 배수`. */
   chapterKey: string;
   grade: string;

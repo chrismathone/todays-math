@@ -83,6 +83,7 @@ export function EntryGame({
   const scope = useRef<HTMLDivElement>(null);
   const firstInput = useRef<HTMLInputElement>(null);
   const problem = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLFormElement>(null);
   const kind = useRef<HTMLSpanElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   useAnswerKeys(scope);
@@ -109,7 +110,10 @@ export function EntryGame({
       const timer = window.setTimeout(next, RIGHT_PAUSE_MS);
       return () => window.clearTimeout(timer);
     }
-    if (answer) nextButton.current?.focus();
+    if (!answer) return;
+    // 풀이가 길면 판이 넘친다 — 문제 첫머리보다 풀이가 먼저 보이게 끝으로
+    body.current?.scrollTo?.({ top: body.current.scrollHeight });
+    nextButton.current?.focus({ preventScroll: true });
   }, [answer, next]);
   useEffect(() => {
     if (state.phase !== "asking") return;
@@ -164,6 +168,7 @@ export function EntryGame({
           stripLabel="문제마다 첫 답"
         />
         <form
+          ref={body}
           className={e.body}
           data-missed={missed || undefined}
           onSubmit={submit}
@@ -275,7 +280,7 @@ export function EntryGame({
               </div>
             )}
             {missed ? (
-              <div data-arcade-rect="feedback">
+              <div className={e.feedback} data-arcade-rect="feedback">
                 <ArcadeWhy
                   label={game === "drill" ? "정답과 푸는 길" : "맞는 예와 까닭"}
                 >
@@ -283,6 +288,14 @@ export function EntryGame({
                     <FadingMath text={item.correct} />
                   </b>
                   <FadingMath text={item.why} />
+                  {item.concept ? (
+                    <span className={e.concept}>
+                      <b>
+                        개념 · <FadingMath text={item.concept.term} />
+                      </b>{" "}
+                      <FadingMath text={item.concept.text} />
+                    </span>
+                  ) : null}
                 </ArcadeWhy>
                 <ArcadeNext
                   buttonRef={nextButton}

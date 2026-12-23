@@ -239,8 +239,9 @@ export function ArcadeApp({
   const rainCrumb = rainPool.length ? chapterCrumb : grade;
   const drills = useMemo(() => drillPool.map(drillEntry), [drillPool]);
   const examples = useMemo(
-    () => exampleItems(pool.chapterKey, pool.chapterTitle),
-    [pool.chapterKey, pool.chapterTitle],
+    () =>
+      exampleItems(pool.chapterKey, pool.chapterTitle, pool.exampleConcepts),
+    [pool.chapterKey, pool.chapterTitle, pool.exampleConcepts],
   );
   const { gesture, cue } = useArcadeRoundSounds();
   const open = arcadeOpen(today);
@@ -488,6 +489,9 @@ export function ArcadeApp({
                   : `${grade} 카드`,
                 rain: rainPool.length ? "이 단원의 식" : `${grade} 전체의 식`,
                 nextLine: "중1 일차방정식",
+                ...(drills.some((item) => item.kind.startsWith("bank:"))
+                  ? { drill: "연산 유형 + 문제은행" }
+                  : {}),
                 crush: calcPool.length ? "이 단원의 식" : `${grade} 전체의 식`,
               }
         }

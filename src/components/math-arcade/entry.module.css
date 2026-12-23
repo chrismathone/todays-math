@@ -41,6 +41,20 @@
 .body[data-missed] .figure {
   max-height: 170px;
 }
+/* 풀이가 길면 문제 칸을 짓누르지 않고 판째 넘겨 본다. «다음 문제»는 늘 아래에 붙어 있다 */
+.body[data-missed] {
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.body[data-missed] .problem {
+  overflow: visible;
+}
+.feedback > :last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
 .deck {
   min-width: 0;
 }
@@ -77,6 +91,13 @@
 }
 .body[data-missed] .choice[data-state="rest"] {
   display: none;
+}
+/* 이 문항이 묻는 개념의 뜻 문장(개념 은행) */
+.concept {
+  display: block;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--learn-track, #dde3ec);
 }
 .entry {
   display: flex;

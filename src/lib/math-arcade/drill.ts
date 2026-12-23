@@ -36,9 +36,9 @@ export const NOT_REDUCED = "값은 맞아요. 기약분수로 써요.";
 function bare(raw: string, unit: string) {
   const text = raw
     .normalize("NFKC")
-    .trim()
-    .replace(/^[a-z]\s*=\s*/i, "");
-  const tail = unit.normalize("NFKC");
+    .replace(/\s+/g, "")
+    .replace(/^[a-z]=/i, "");
+  const tail = unit.normalize("NFKC").replace(/\s+/g, "");
   return tail && text.endsWith(tail) ? text.slice(0, -tail.length) : text;
 }
 
@@ -83,26 +83,26 @@ export function drillEntry(item: DrillItem): EntryItem {
   };
 }
 
-/** 한 판에서 약한 유형이 차지하는 끝 — 다 채우면 새 유형을 만날 자리가 없다. */
-export const WEAK_PER_ROUND = 5;
+/** 한 판에 섞는 문제은행 문항 — 앞의 여섯은 연산 유형, 뒤의 넷은 그 단원의 활용. */
+export const BANK_PER_ROUND = 4;
+const isBank = (item: { kind: string }) => item.kind.startsWith("bank:");
 
 /**
- * 한 판 — 다시 볼 유형부터 다섯까지, 나머지는 유형마다 하나씩 고르게. 유형이 열보다 적으면 한 바퀴 더 돈다.
- * 다시 볼 유형은 앞에 몰지 않고 섞는다(약한 것만 이어지면 첫머리에서 지친다).
+ * 유형마다 하나씩 고르게 `size` 개. 유형이 모자라면 한 바퀴 더 돈다.
+ * 다시 볼 유형이 먼저 들지만 절반까지만 — 다 채우면 새 유형을 만날 자리가 없다. 앞에 몰지 않고 섞는다.
  */
-export function pickDrillRound(
+function pickKinds(
   pool: readonly EntryItem[],
   weak: WeakKinds,
-  seed: number,
-  size = ENTRY_ROUND_SIZE,
+  rng: ReturnType<typeof arcadeRng>,
+  size: number,
 ): EntryItem[] {
-  const rng = arcadeRng(seed);
   const byKind = new Map<string, EntryItem[]>();
   for (const item of rng.shuffle(pool))
     byKind.set(item.kind, [...(byKind.get(item.kind) ?? []), item]);
   const first = weakKindList(weak)
     .filter((kind) => byKind.has(kind))
-    .slice(0, WEAK_PER_ROUND);
+    .slice(0, Math.ceil(size / 2));
   const kinds = [
     ...first,
     ...rng.shuffle([...byKind.keys()].filter((kind) => !first.includes(kind))),
@@ -114,4 +114,28 @@ export function pickDrillRound(
     picked.push(...layer.slice(0, size - picked.length));
   }
   return rng.shuffle(picked);
+}
+
+/**
+ * 한 판 — 연산 유형을 먼저 풀고 문제은행 문항으로 넘어간다.
+ * 연산 유형이 적은 단원(중1 «기본 도형»은 하나)은 같은 유형을 거듭 묻지 않게 문제은행이 자리를 채운다.
+ */
+export function pickDrillRound(
+  pool: readonly EntryItem[],
+  weak: WeakKinds,
+  seed: number,
+  size = ENTRY_ROUND_SIZE,
+): EntryItem[] {
+  const rng = arcadeRng(seed);
+  const bank = pool.filter(isBank);
+  const calc = pool.filter((item) => !isBank(item));
+  const calcKinds = new Set(calc.map((item) => item.kind)).size;
+  const fromBank = Math.min(
+    bank.length,
+    Math.max(BANK_PER_ROUND, size - calcKinds * 2),
+  );
+  return [
+    ...pickKinds(calc, weak, rng, size - fromBank),
+    ...pickKinds(bank, weak, rng, fromBank),
+  ];
 }
