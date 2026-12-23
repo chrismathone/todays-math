@@ -6,6 +6,8 @@ export const ABS = "m1-02-02-c1";
 export const LINEAR = "m1-03-06-c5";
 export const PATTERN = "m1-03-13-c5";
 export const SYSTEM = "m2-03-01-c5";
+/** 음수인 계수로 나눌 때 부등호의 방향을 바꾸는 일차부등식 */
+export const INEQUALITY = "m2-02-02-c7";
 export const SUBSTITUTE = "m2-03-02-c2";
 export const NO_SOLUTION = "m2-03-05-c3";
 export const MANY = "m2-03-05-c2";

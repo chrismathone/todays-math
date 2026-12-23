@@ -71,6 +71,8 @@ const numeric = (tex: string): number | null => {
 const arithmetic = (text: string) => {
   const faults: string[] = [];
   let checked = 0;
+  for (const [same] of text.matchAll(/\$([^$\n]+)\$에서 \$\1\$/g))
+    faults.push(`같은 식: ${same}`);
   for (const [, math] of text.matchAll(/\$([^$\n]+)\$/g)) {
     const parts = math.split("=");
     for (let k = 0; k + 1 < parts.length; k++) {
@@ -211,6 +213,7 @@ describe("행렬의 유형", () => {
   it("해설 · 오답 풀이 · 채점 기준의 수 계산은 적힌 대로 나온다", () => {
     for (const [bad, n] of [
       ["$a_{11}=-1=-1$", 1],
+      ["$a=5$에서 $a=5$", 1],
       ["$3+4=8$", 1],
       ["$4\\leq k\\leq 4$", 1],
       ["$(-2)^2+1=6$", 1],
