@@ -71,7 +71,7 @@ export const k03c: readonly HighSpec[] = [
           strict(v, [
             [
               C(n - r, r),
-              `고르지 않는 수 사이의 자리만 세고 양 끝 가운데 한쪽을 빠뜨려 자리를 $${n - r}$개로 보아 $${cEq(n - r, r)}$로 구했다.`,
+              `양 끝의 자리 가운데 한쪽을 빠뜨려 자리를 $${n - r}$개로 보아 $${cEq(n - r, r)}$로 구했다.`,
             ],
             [
               C(n - r - 1, r),
@@ -130,28 +130,32 @@ export const k03c: readonly HighSpec[] = [
     key: "right-triangles-in-regular-polygon",
     format: "객관식",
     difficulty: "심화상",
-    title: "원에 내접하는 정다각형의 꼭짓점으로 만드는 직각삼각형",
+    title: "원에 내접하는 정다각형의 꼭짓점과 원의 중심으로 만드는 직각삼각형",
     ability: "reasoning",
-    plan: "원에 내접하는 삼각형이 직각삼각형이 되는 것은 한 변이 지름일 때뿐이므로, 지름이 되는 두 꼭짓점과 나머지 한 꼭짓점을 차례로 고른다.",
-    why: "직각삼각형을 «지름 하나와 꼭짓점 하나»의 고르기로 바꾸고, 지름의 개수를 꼭짓점의 수에서 구해야 한다.",
+    plan: "원에 내접하는 삼각형이 직각삼각형이 되는 것은 한 변이 지름일 때뿐이므로 지름과 나머지 한 꼭짓점을 고르고, 원의 중심이 꼭짓점이면 직각이 중심에 있어야 하는 것을 따로 센다.",
+    why: "직각삼각형을 «지름 하나와 꼭짓점 하나»의 고르기로 바꾸고, 원의 중심이 꼭짓점인 경우를 나누어 직각이 놓일 자리를 판단해야 한다.",
     concepts: [5, 1],
     pre: [INSCRIBED, PRODUCT_RULE],
     prompt: [
-      `원에 내접하는 정$@$각형의 세 꼭짓점을 꼭짓점으로 하는 삼각형 가운데 직각삼각형의 개수는?`,
+      `원에 내접하는 정$@$각형의 꼭짓점과 원의 중심 가운데 세 점을 꼭짓점으로 하는 삼각형 가운데 직각삼각형의 개수는?`,
       `원에 내접하는 정$@$각형의 세 꼭짓점을 꼭짓점으로 하는 삼각형 가운데 직각삼각형이 아닌 것의 개수는?`,
     ],
     args: [
-      [12, true, 1],
+      [10, true, 1],
       [8, false, 2],
-      [10, false, 3],
-      [14, false, 4],
-      [16, false, 5],
+      [12, false, 3],
+      [16, false, 4],
+      [20, false, 5],
     ] as [n: number, not: boolean, at: At][],
     make(n: number, not: boolean, at: At) {
       const m = n / 2;
       const right = m * (n - 2);
       const all = C(n, 3);
-      const v = not ? all - right : right;
+      const v = not ? all - right : right + n;
+      if (!not && n % 4 !== 0)
+        throw Error(
+          "중심에서 직각을 이루는 두 꼭짓점이 없으면 중심이 쓸모없는 조건이 됩니다.",
+        );
       /** 직각삼각형을 잘못 센 값, 어떻게 잘못 셌는지, 그 계산 */
       const wrongRight: [number, string, string][] = [
         [
@@ -171,20 +175,29 @@ export const k03c: readonly HighSpec[] = [
         ],
         [n - 2, `지름 하나에 대해서만 셋째 꼭짓점을 골라`, `$${n - 2}$`],
       ];
+      const q = n / 4;
       return {
         form: not ? 1 : 0,
-        branch: not ? "직각삼각형이 아닌 것" : "직각삼각형",
+        branch: not ? "직각삼각형이 아닌 것" : "중심을 꼭짓점으로 쓸 수 있음",
         slots: [n],
         answer: `$${v}$`,
         steps: [
+          ...(not
+            ? []
+            : [
+                `세 꼭짓점이 모두 정$${n}$각형의 꼭짓점인 경우와 원의 중심 O가 한 꼭짓점인 경우로 나누면 두 경우는 겹치지 않는다.`,
+              ]),
           `원에 내접하는 삼각형의 한 각이 직각이면 그 각이 마주 보는 호는 반원이므로 마주 보는 변은 지름이다. 거꾸로 한 변이 지름이면 그 변의 맞은편 각은 반원에 대한 원주각이므로 직각이다.`,
           `정$${n}$각형의 꼭짓점은 원 위에 같은 간격으로 놓이므로 꼭짓점마다 지름의 반대쪽 끝도 꼭짓점이고, 두 꼭짓점을 잇는 지름은 $${n}\\div 2=${m}$개이다.`,
-          `지름 하나를 고르면 셋째 꼭짓점은 지름의 두 끝을 뺀 $${n - 2}$개 가운데 어느 것이어도 되고, 직각삼각형 하나에는 지름인 변이 하나뿐이므로 같은 직각삼각형이 두 번 세어지지 않는다. 직각삼각형은 $${m}\\times ${n - 2}=${right}$개이다.`,
+          `지름 하나를 고르면 셋째 꼭짓점은 지름의 두 끝을 뺀 $${n - 2}$개 가운데 어느 것이어도 되고, 직각삼각형 하나에는 지름인 변이 하나뿐이므로 같은 직각삼각형이 두 번 세어지지 않는다. ${not ? "" : "세 꼭짓점이 모두 정다각형의 꼭짓점인 "}직각삼각형은 $${m}\\times ${n - 2}=${right}$개이다.`,
           ...(not
             ? [
                 `전체 삼각형은 $${cEq(n, 3)}$개이므로 직각삼각형이 아닌 것은 $${all}-${right}=${v}$개이다.`,
               ]
-            : [`따라서 직각삼각형의 개수는 $${v}$이다.`]),
+            : [
+                `O가 꼭짓점이고 나머지 두 꼭짓점이 A, B이면 $\\overline{OA}=\\overline{OB}$이므로 삼각형 OAB는 이등변삼각형이고, 두 밑각은 크기가 같아 직각이 될 수 없다. 그러므로 직각은 O에 있어야 한다. 이웃한 두 꼭짓점과 O가 이루는 각은 $360^\\circ\\div ${n}=${360 / n}^\\circ$이므로 $\\angle AOB=90^\\circ$인 것은 A와 B 사이가 $${n}\\div 4=${q}$칸일 때이고, 이런 B는 A의 양쪽에 하나씩 있다. 꼭짓점 $${n}$개마다 $2$개씩 세면 한 삼각형이 A, B에서 두 번 세어지므로 $${n}\\times 2\\div 2=${n}$개이다.`,
+                `따라서 합의 법칙에 의하여 직각삼각형의 개수는 $${right}+${n}=${v}$이다.`,
+              ]),
         ],
         wrong: placed(
           v,
@@ -204,46 +217,61 @@ export const k03c: readonly HighSpec[] = [
                   [all, `직각삼각형을 빼지 않고 $${cEq(n, 3)}$으로 구했다.`],
                 ]
               : [
-                  ...wrongRight.map(([w, how, calc]): [number, string] => [
-                    w,
-                    `${how} ${calc}로 구했다.`,
+                  [
+                    right,
+                    `원의 중심을 꼭짓점으로 하는 삼각형을 빠뜨려 $${m}\\times ${n - 2}=${right}$로 구했다.`,
+                  ],
+                  [
+                    right + n / 2,
+                    `중심에서 직각을 이루는 두 꼭짓점을 꼭짓점마다 한쪽만 보고 두 번 센 것으로 여겨 다시 나누어 $${n}\\div 2=${n / 2}$개로 세어 $${right}+${n / 2}=${right + n / 2}$로 구했다.`,
+                  ],
+                  [
+                    right + 2 * n,
+                    `중심에서 직각을 이루는 두 꼭짓점을 꼭짓점마다 양쪽으로 세고 두 번 센 것을 나누지 않아 $${right}+${2 * n}=${right + 2 * n}$으로 구했다.`,
+                  ],
+                  [
+                    n * (n - 2) + 2 * n,
+                    `지름의 한 끝이 될 꼭짓점을 $${n}$가지로 골라 지름 하나를 두 번 세고, 중심에서 직각을 이루는 두 꼭짓점도 꼭짓점마다 양쪽으로 세어 두 번 센 것을 나누지 않아 $${n * (n - 2)}+${2 * n}=${n * (n - 2) + 2 * n}$로 구했다.`,
+                  ],
+                  [
+                    right + C(n, 2) - m,
+                    `중심이 꼭짓점인 삼각형은 모두 직각삼각형이라고 보아 지름이 아닌 두 꼭짓점의 짝 $${C(n, 2)}-${m}=${C(n, 2) - m}$개를 더해 $${right}+${C(n, 2) - m}=${right + C(n, 2) - m}$로 구했다.`,
+                  ],
+                  ...wrongRight.map(([w, how]): [number, string] => [
+                    w + n,
+                    `${how} 세 꼭짓점이 모두 정다각형의 꼭짓점인 직각삼각형을 $${w}$개로 보고 중심을 꼭짓점으로 하는 $${n}$개를 더해 $${w}+${n}=${w + n}$으로 구했다.`,
                   ]),
-                  [
-                    m,
-                    `직각삼각형의 빗변이 되는 지름의 개수 $${m}$을 답으로 골랐다.`,
-                  ],
-                  [
-                    all,
-                    `직각인 조건을 쓰지 않고 삼각형을 모두 세어 $${cEq(n, 3)}$으로 구했다.`,
-                  ],
-                  [
-                    all - right,
-                    `직각삼각형이 아닌 것을 세어 $${all}-${right}=${all - right}$로 구했다.`,
-                  ],
                 ],
           ),
           at,
-          all,
+          not ? all : C(n + 1, 3),
         ),
       };
     },
     check([n], form) {
       fresh();
       const N = int(n);
-      need(N >= 6 && N <= 16, "조건이 알맞지 않습니다.");
-      const dots = ring(N);
+      need(N >= 6 && N <= 20, "조건이 알맞지 않습니다.");
+      // 꼭짓점 0부터 N-1까지는 원 위에 같은 간격으로, 점 N은 원의 중심이다.
+      const dots = [...ring(N), [0, 0]];
+      const at = (t: number[], i: number) => {
+        const a = dots[t[i]];
+        const b = dots[t[(i + 1) % 3]];
+        const c = dots[t[(i + 2) % 3]];
+        return [b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]];
+      };
+      const flat = (t: number[]) => {
+        const [x1, y1, x2, y2] = at(t, 0);
+        return Math.abs(x1 * y2 - y1 * x2) < 1e-9;
+      };
       const isRight = (t: number[]) =>
         [0, 1, 2].some((i) => {
-          const a = dots[t[i]];
-          const b = dots[t[(i + 1) % 3]];
-          const c = dots[t[(i + 2) % 3]];
-          return (
-            Math.abs(
-              (b[0] - a[0]) * (c[0] - a[0]) + (b[1] - a[1]) * (c[1] - a[1]),
-            ) < 1e-9
-          );
+          const [x1, y1, x2, y2] = at(t, i);
+          return Math.abs(x1 * x2 + y1 * y2) < 1e-9;
         });
-      const tri = picks(range(0, N - 1), 3);
+      const tri = picks(range(0, form === 1 ? N - 1 : N), 3).filter(
+        (t) => !flat(t),
+      );
       return res(count(tri, (t) => (form === 1 ? !isRight(t) : isRight(t))));
     },
   }),
@@ -334,14 +362,23 @@ export const k03c: readonly HighSpec[] = [
       const parts = ok.map(ways);
       const v = parts.reduce((s, x) => s + x, 0);
       const caseT = (s: number[]) => {
-        const head = `${s.map((x, i) => `${names[i]} $${x}$명`).join(", ")}인 경우는`;
+        const head = `$(${s.join(", ")})$인 경우는`;
         const whole = s.flatMap((x, i) => (x === sizes[i] ? [names[i]] : []));
-        const rest = s.flatMap((x, i) =>
-          x === sizes[i] ? [] : [C(sizes[i], x)],
+        const left = s.flatMap((x, i) =>
+          x === sizes[i] ? [] : [[sizes[i], x] as const],
         );
+        const exprs = left.map(([n, x]) => (x === 1 ? `${n}` : cT(n, x)));
+        const vals = left.map(([n, x]) => C(n, x));
+        const named = left.some(([, x]) => x > 1);
+        const calc =
+          left.length === 1
+            ? named
+              ? `${exprs[0]}=${vals[0]}`
+              : `${vals[0]}`
+            : `${exprs.join("\\times ")}=${named ? `${vals.join("\\times ")}=` : ""}${ways(s)}`;
         return whole.length
-          ? `${head} ${whole.join(", ")} 팀에서는 모두 뽑으므로 $${rest.length > 1 ? `${rest.join("\\times ")}=` : ""}${ways(s)}$가지`
-          : `${head} $${rest.join("\\times ")}=${ways(s)}$가지`;
+          ? `${head} ${whole.join(", ")} 팀에서는 모두 뽑으므로 $${calc}$가지`
+          : `${head} $${calc}$가지`;
       };
       return {
         branch: gone.length
@@ -350,7 +387,7 @@ export const k03c: readonly HighSpec[] = [
         slots: [a, b, c, r],
         answer: `$${v}$`,
         steps: [
-          `세 팀에서 뽑히는 인원을 차례로 빨강, 파랑, 노랑의 순서로 쓰면, 모두 $1$명 이상이고 합이 $${r}$인 짝은 ${splits.map((s) => `$(${s.join(", ")})$`).join(", ")}이다. 인원의 짝이 다르면 다른 뽑기이므로 이 경우들은 겹치지 않는다.`,
+          `세 팀에서 뽑히는 인원을 빨강, 파랑, 노랑의 순서로 쓰면, 모두 $1$명 이상이고 합이 $${r}$인 짝은 ${splits.map((s) => `$(${s.join(", ")})$`).join(", ")}이다. 인원의 짝이 다르면 다른 뽑기이므로 이 경우들은 겹치지 않는다.`,
           ...(gone.length
             ? [
                 `이 가운데 ${gone
@@ -474,7 +511,7 @@ export const k03c: readonly HighSpec[] = [
     concepts: [5, 1],
     pre: [DIAGONAL, SUM_RULE],
     prompt: `볼록 $@$각형의 대각선 가운데 서로 다른 두 개를 고를 때, 고른 두 대각선이 다각형의 내부에서 만나지 않는 경우의 수를 구하고, 그 과정을 서술하시오.`,
-    args: [[7], [8], [9], [10], [11]] as [n: number][],
+    args: [[7], [8], [9], [12], [11]] as [n: number][],
     make(n: number) {
       const D = (n * (n - 3)) / 2;
       const pairs = C(D, 2);
@@ -485,6 +522,8 @@ export const k03c: readonly HighSpec[] = [
       need((n * sum) / 4 === meet, "대각선마다 센 수가 맞지 않습니다.");
       const share = n * C(n - 3, 2);
       need(share !== v, "끝점을 공유하는 짝이 답과 같습니다.");
+      // 만나는 짝 대신 끝점을 공유하는 짝을 빼는 잘못된 풀이가 답과 같아지지 않게 한다.
+      need(share !== meet, "끝점을 공유하는 짝과 만나는 짝의 수가 같습니다.");
       return {
         branch: n % 2 ? "꼭짓점이 홀수 개" : "꼭짓점이 짝수 개",
         slots: [n],

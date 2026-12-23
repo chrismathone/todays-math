@@ -69,18 +69,30 @@ type V = number | string;
 const keyOf = (v: V) => (typeof v === "number" ? `${v}` : v.replace(/\s/g, ""));
 /** 실제로 해 본 채점 줄. 시험이 모든 채점 줄이 여기를 지났는지 본다. */
 export const ROWS = new WeakSet<object>();
+const STARTS = new WeakSet<object>();
+/**
+ * 다른 방법의 첫 단계(그 문항의 수로 쓴다). 이 방법은 이 채점 줄의 값과 다른 중간값을 거치므로
+ * 값 비교를 건너뛰고, 나머지 단계는 다음 채점 줄의 다른 풀이가 그 중간값을 이어 받아 답에 닿는다.
+ * 다음 줄의 다른 풀이 혼자 완결된 풀이가 되면 앞 기준의 점수를 잃으므로 이렇게 짝을 맞춘다.
+ */
+export const startOf = (text: string, value: V): readonly [string, V] => {
+  const t = [text, value] as const;
+  STARTS.add(t);
+  return t;
+};
 /**
  * 채점 줄. 다른 풀이로 실제 계산한 값은 이 줄이 구하는 값과 같아야 하고, 흔한 오류대로 계산한 값은
- * 달라야 한다. 맞지 않으면 생성이 멈춘다.
+ * 달라야 한다. 맞지 않으면 생성이 멈춘다. 다른 방법의 첫 단계(`startOf`)만 값이 달라도 된다.
  */
 export function row(
   full: string,
   partial: string,
-  [alternative, byAlternative]: readonly [string, V],
+  alt: readonly [string, V],
   [error, byError]: readonly [string, V],
   right: V,
 ): Marked {
-  if (keyOf(byAlternative) !== keyOf(right))
+  const [alternative, byAlternative] = alt;
+  if (!STARTS.has(alt) && keyOf(byAlternative) !== keyOf(right))
     throw Error(`다른 풀이의 값 ${byAlternative}이 ${right}와 다릅니다.`);
   if (keyOf(byError) === keyOf(right))
     throw Error(`흔한 오류대로 해도 ${right}가 나옵니다. ${error}`);
