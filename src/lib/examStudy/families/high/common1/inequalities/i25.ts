@@ -1064,7 +1064,7 @@ export const i25: HighLessonSpecs = {
             ],
             [
               `두 범위가 겹치려면 $a-${d}${rs(touchH)}${hi}$이고 $a+${d}${rs(flip(touch))}${lo}$이어야 한다. ${edge("a-" + d, hi, H.in)} ${edge("a+" + d, lo, L.in)} 따라서 $a${rs(touchH)}${hi + d}$, $a${rs(flip(touch))}${lo - d}$이다.`,
-              `겹칠 조건을 세웠으나 끝점이 같을 때 공통부분이 생기는지 따지지 못했다.`,
+              `겹칠 조건은 세웠으나 끝점이 같을 때를 잘못 판단해 등호를 틀렸다.`,
               `두 범위가 겹치지 않을 조건 ${regionT(
                 [
                   // 답의 나머지: 답이 끝점을 빼면 나머지는 그 끝점을 품는다.
@@ -1465,13 +1465,25 @@ export const i25: HighLessonSpecs = {
       args: [
         [3, "\\le", 2, 7],
         [-4, "\\le", 3, 5],
-        [6, "<", 4, 2],
-        [-1, "\\le", 5, 9],
-        [5, "<", 2, 3],
+        [6, "<", -2, 4],
+        [1, "\\le", -5, 9],
+        [5, "<", 3, 7],
       ] as [m: number, rel: Rel, a: number, b: number][],
       make(m: number, rel: Rel, a: number, b: number) {
-        const [lo, hi] = [F(-b - m, a), F(b - m, a)];
+        // 해의 양 끝. a<0 이면 -b-m 쪽이 오른쪽 끝이 된다.
+        const ends = [F(-b - m, a), F(b - m, a)].sort((u, v) => fv(u) - fv(v));
+        const [lo, hi] = ends;
         need(fv(lo) + fv(hi) !== 0, "가운데가 0이면 a를 정할 수 없습니다.");
+        // (b-m)/a=-1 이면 a+b=m 이라 a, b 를 구하지 않아도 발문의 상수가 답이 된다.
+        need(
+          fv(F(b - m, a)) !== -1 && a + b !== Math.abs(m),
+          "발문의 상수가 그대로 답이 됩니다.",
+        );
+        need(
+          ![fv(lo), fv(hi)].includes(a + b),
+          "해의 끝이 그대로 답이 됩니다.",
+        );
+        const pos = a > 0;
         const given = meet(single(flip(rel), lo), single(rel, hi));
         const sg = (v: number) => (v < 0 ? `${v}` : `+${v}`);
         const ka = (v: Frac) =>
@@ -1487,11 +1499,13 @@ export const i25: HighLessonSpecs = {
           slots: [`|ax${sg(m)}|${rs(rel)}b`, regionT(given).replace(/\$/g, "")],
           answer: `$${a + b}$`,
           steps: [
-            `$|ax${sg(m)}|\\ge 0$이므로 $b<0$이면 해가 없고, $b=0$이면 해는 ${strict(rel) ? "없다" : "많아야 한 점이다"}. 해가 ${regionT(given)}이므로 $b>0$이다.`,
+            strict(rel)
+              ? `$|ax${sg(m)}|\\ge 0$이므로 $b\\le 0$이면 해가 없다. 해가 ${regionT(given)}이므로 $b>0$이다.`
+              : `$|ax${sg(m)}|\\ge 0$이므로 $b<0$이면 해가 없고, $b=0$이면 해는 많아야 한 점이다. 해가 ${regionT(given)}이므로 $b>0$이다.`,
             `$a=0$이면 부등식은 $${Math.abs(m)}${rs(rel)}b$가 되어 해가 모든 실수이거나 없으므로 $a\\ne 0$이다.`,
             `$b>0$이므로 주어진 부등식은 $-b${rs(rel)}ax${sg(m)}${rs(rel)}b$와 같고, 각 변에 $${-m}$을 더하면 $-b${sg(-m)}${rs(rel)}ax${rs(rel)}b${sg(-m)}$이다.`,
-            `(i) $a>0$이면 각 변을 $a$로 나누어 $\\dfrac{-b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{b${sg(-m)}}{a}$이다. 이것이 ${regionT(given)}와 같으므로 $-b${sg(-m)}=${ka(lo)}$, $b${sg(-m)}=${ka(hi)}$이다. 두 식을 더하면 $${-2 * m}=${ka(sum)}$이므로 $a=${a}$이고, 이 값은 $a>0$을 만족시킨다. 이때 $b=${fv(hi) < 0 ? `\\left(${tm(hi)}\\right)` : tm(hi)}\\times ${a}${sg(m)}=${b}$이다.`,
-            `(ii) $a<0$이면 각 변을 $a$로 나눌 때 부등호의 방향이 바뀌어 $\\dfrac{b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{-b${sg(-m)}}{a}$이다. 이것이 ${regionT(given)}와 같으면 $b${sg(-m)}=${ka(lo)}$, $-b${sg(-m)}=${ka(hi)}$이고, 두 식을 더하면 $${-2 * m}=${ka(sum)}$에서 $a=${a}$이므로 $a<0$에 맞지 않는다.`,
+            `(i) $a>0$이면 각 변을 $a$로 나누어 $\\dfrac{-b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{b${sg(-m)}}{a}$이다. 이것이 ${regionT(given)}와 같${pos ? "으므로" : "으면"} $-b${sg(-m)}=${ka(lo)}$, $b${sg(-m)}=${ka(hi)}$이${pos ? "다. 두 식을 더하면" : "고, 두 식을 더하면"} $${-2 * m}=${ka(sum)}$${pos ? `이므로 $a=${a}$이고, 이 값은 $a>0$을 만족시킨다. 이때 $b=${fv(hi) === 1 ? a : `${fv(hi) < 0 ? `\\left(${tm(hi)}\\right)` : tm(hi)}\\times ${a}`}${sg(m)}=${b}$이다.` : `에서 $a=${a}$이므로 $a>0$에 맞지 않는다.`}`,
+            `(ii) $a<0$이면 각 변을 $a$로 나눌 때 부등호의 방향이 바뀌어 $\\dfrac{b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{-b${sg(-m)}}{a}$이다. 이것이 ${regionT(given)}와 같${pos ? "으면" : "으므로"} $b${sg(-m)}=${ka(lo)}$, $-b${sg(-m)}=${ka(hi)}$이${pos ? "고, 두 식을 더하면" : "다. 두 식을 더하면"} $${-2 * m}=${ka(sum)}$${pos ? `에서 $a=${a}$이므로 $a<0$에 맞지 않는다.` : `이므로 $a=${a}$이고, 이 값은 $a<0$을 만족시킨다. 이때 $b=${fv(lo) === 1 ? a : `${fv(lo) < 0 ? `\\left(${tm(lo)}\\right)` : tm(lo)}\\times (${a})`}${sg(m)}=${b}$이다.`}`,
             `따라서 $a=${a}$, $b=${b}$이고 $a+b=${a}+${b}=${a + b}$이다.`,
           ],
         };
@@ -1702,6 +1716,11 @@ export const i25: HighLessonSpecs = {
         need(total(zb) !== s, "기준 4 의 오류가 정답과 같습니다.");
         const caseT = (dom: string, cst: number, R0: Region, zz: number[]) =>
           `$${dom}$일 때 $-${t}${rs(rel)}${p}x-${cst}${rs(rel)}${t}$에서 ${regionT(R0)}이므로 자연수 $x$는 $${zz.join(", ")}$이다.`;
+        // 푼 범위가 그 경우의 범위를 벗어날 때만 «그 경우인 것만 고르지 못했다»가 생길 수 있다.
+        const casePart = (dom: string, R0: Region, D0: Region) =>
+          regionT(meet(R0, D0)) === regionT(meet(R0, nat))
+            ? `$${dom}$일 때 $x$의 범위는 구했으나 그 안의 자연수를 빠뜨리거나 더 넣었다.`
+            : `$${dom}$일 때 $x$의 범위는 구했으나 $${dom}$인 것만 고르지 못했다.`;
         return {
           branch: form ? "끝점 제외" : "끝점 포함",
           form,
@@ -1716,19 +1735,19 @@ export const i25: HighLessonSpecs = {
             ],
             [
               caseT(`x<${xs}`, M, raw1, z1),
-              `$x<${xs}$일 때 $x$의 범위는 구했으나 $x<${xs}$인 것만 고르지 못했다.`,
+              casePart(`x<${xs}`, raw1, dom1),
               `$x<${xs}$인 자연수를 하나씩 넣어 보아도 된다.`,
               err1,
             ],
             [
               caseT(`x\\ge ${xs}`, B, raw2, z2),
-              `$x\\ge ${xs}$일 때 $x$의 범위는 구했으나 $x\\ge ${xs}$인 것만 고르지 못했다.`,
+              casePart(`x\\ge ${xs}`, raw2, dom2),
               `$x\\ge ${xs}$인 자연수를 하나씩 넣어 보아도 된다.`,
               err2,
             ],
             [
-              `두 경우를 합치면 구하는 합은 $${addT(z)}=${s}$이다.`,
-              `두 경우의 자연수는 모두 찾았으나 합을 구하지 못했다.`,
+              `두 경우를 합치면 구하는 합은 $${addT(z)}$이다.`,
+              `두 경우의 자연수를 합치는 식은 세웠으나 합을 틀렸다.`,
               `두 경우의 자연수를 수직선 위에 함께 나타내어 모아도 된다.`,
               `$x=${xs}$일 때도 배송비를 낸다고 보아 합을 $${total(zb)}$로 구했다.`,
             ],
@@ -2601,17 +2620,23 @@ export const i25: HighLessonSpecs = {
             other,
             `해의 ${nearSide} 끝이 $${otherPc.label}$에 있다고 보고 $${lenT(otherNear)}=${L}$에서 $k=${num(other)}$를 얻었으나, 이 값이 $${otherCond}$를 만족시키는지 확인하지 않았다.`,
           ]);
+        // 해가 x=p 에 대하여 대칭이라고 잘못 보아 한쪽 끝까지의 거리를 두 배로 한 잘못.
+        // 두 꺾인 점 사이에서 좌변은 (w-1)|x-p|+D, x=p 의 바깥쪽에서는 (w+1)|x-p|+D 이다.
+        const twice = (m: number) => {
+          const dist = m === 1 ? `k-${D}` : `\\dfrac{k-${D}}{${m}}`;
+          return [dist, m === 1 ? `2(k-${D})` : `2\\times ${dist}`] as const;
+        };
         const symMid = fadd(F(D), fmul(F(L), F(w - 1, 2)));
-        const symMidT = w === 2 ? `2(k-${D})` : `\\dfrac{2(k-${D})}{${w - 1}}`;
+        const [midDist, midTwice] = twice(w - 1);
         list.push([
           symMid,
-          `양 끝을 모두 두 꺾인 점 사이 범위의 식으로 구해 해의 길이를 $${symMidT}$로 보고 $${symMidT}=${L}$에서 $k=${num(symMid)}$를 얻었다.`,
+          `해가 $x=${p}$에 대하여 대칭이라고 보아, 두 꺾인 점 사이 범위의 식 $${linT(...mid)}=k$로 구한 $x=${p}$에서 ${nearSide} 끝까지의 거리 $${midDist}$의 $2$배를 해의 길이로 보고 $${midTwice}=${L}$에서 $k=${num(symMid)}$를 얻었다.`,
         ]);
         const symOut = fadd(F(D), fmul(F(L), F(w + 1, 2)));
-        const symOutT = `\\dfrac{2(k-${D})}{${w + 1}}`;
+        const [outDist, outTwice] = twice(w + 1);
         list.push([
           symOut,
-          `양 끝을 모두 $x=${p}$ 바깥쪽 범위의 식으로 구해 해의 길이를 $${symOutT}$로 보고 $${symOutT}=${L}$에서 $k=${num(symOut)}$를 얻었다.`,
+          `해가 $x=${p}$에 대하여 대칭이라고 보아, $x=${p}$에서 ${farSide} 끝까지의 거리 $${outDist}$의 $2$배를 해의 길이로 보고 $${outTwice}=${L}$에서 $k=${num(symOut)}$를 얻었다.`,
         ]);
         list.push([
           F(L),
@@ -2653,7 +2678,7 @@ export const i25: HighLessonSpecs = {
           const nearOnly = fdiv(fsub(F(L), nc), nk);
           list.push([
             nearOnly,
-            `해의 길이를 $x=${p}$에서 ${nearSide} 끝까지의 거리로만 보아 $${dir > 0 ? `${endT(near)}-${wrap(String(p))}` : `${p}-${wrap(endT(near))}`}=${L}$에서 $k=${num(nearOnly)}$를 얻었다.`,
+            `해의 길이를 $x=${p}$에서 ${nearSide} 끝까지의 거리로만 보아 $${dir > 0 ? `${endT(near)}-${p < 0 ? `(${p})` : p}` : `${p}-${wrap(endT(near))}`}=${L}$에서 $k=${num(nearOnly)}$를 얻었다.`,
           ]);
         }
         return {
@@ -3128,16 +3153,20 @@ export const i25: HighLessonSpecs = {
           const dom = side > 0 ? `x\\ge ${num(b)}` : `x\\le ${num(b)}`;
           const kA = `(k${A < 0 ? "+" : "-"}${Math.abs(A)})x${rs(geRel)}${B}`;
           const fr = `\\dfrac{${B}}{k${A < 0 ? "+" : "-"}${Math.abs(A)}}`;
+          // 끝 조각의 일차부등식은 그 조각에서만, «늘 A보다 크다(작다)»는 x 의 부호가 같은 쪽에서만 참이다.
           return side > 0
-            ? `$${dom}$에서 $${kA}$이므로 $k>${A}$이면 $${dom}$, $x${rs(geRel)}${fr}$인 해가 있고, $g(x)$는 늘 $${A}$보다 크`
-            : `$${dom}$에서 $${kA}$이므로 $k<${A}$이면 $${dom}$, $x${rs(st ? "<" : "\\le")}${fr}$인 해가 있고, $g(x)$는 늘 $${A}$보다 작으`;
+            ? `$${dom}$에서 주어진 부등식은 $${kA}$이므로 $k>${A}$이면 $${dom}$, $x${rs(geRel)}${fr}$인 해가 있고, $x>0$에서 좌변을 $x$로 나눈 값 $g(x)$는 늘 $${A}$보다 크`
+            : `$${dom}$에서 주어진 부등식은 $${kA}$이므로 $k<${A}$이면 $${dom}$, $x${rs(st ? "<" : "\\le")}${fr}$인 해가 있고, $x<0$에서 좌변을 $x$로 나눈 값 $g(x)$는 늘 $${A}$보다 작으`;
         };
         const rSay = rAt
-          ? `$x>0$에서 $g(x)$는 $x=${num(bestR!)}$일 때 가장 작은 값 $${num(rV)}$를 가지므로 $x>0$인 해가 있으려면 $k${rs(rIn ? geRel : ">")}${num(rV)}$이다.`
+          ? `$x>0$에서 좌변을 $x$로 나눈 값 $g(x)$는 $x=${num(bestR!)}$일 때 가장 작은 값 $${num(rV)}$를 가지므로 $x>0$인 해가 있으려면 $k${rs(rIn ? geRel : ">")}${num(rV)}$이다.`
           : `${tail(1)}므로 $x>0$인 해가 있으려면 $k>${slopeR}$이다.`;
         const lSay = lAt
-          ? `$x<0$에서 $g(x)$는 $x=${num(bestL!)}$일 때 가장 큰 값 $${num(lV)}$를 가지므로 $x<0$인 해가 있으려면 $k${rs(lIn ? leRel : "<")}${num(lV)}$이다.`
+          ? `$x<0$에서 좌변을 $x$로 나눈 값 $g(x)$는 $x=${num(bestL!)}$일 때 가장 큰 값 $${num(lV)}$를 가지므로 $x<0$인 해가 있으려면 $k${rs(lIn ? leRel : "<")}${num(lV)}$이다.`
           : `${tail(-1)}므로 $x<0$인 해가 있으려면 $k<${slopeL}$이다.`;
+        // 등호가 있으면 직선이 그래프와 만나는 점도 해이고, 없으면 직선이 그래프보다 위에 있는 점만 해이다.
+        const lineAlt = (side: string, got: string) =>
+          `${side}에서 직선 $y=kx$가 좌변의 그래프${st ? "보다 위에 있는" : "와 만나거나 그래프보다 위에 있는"} 부분이 있을 조건을 그래프로 구해도 ${got}를 얻는다.`;
         const rWrong = rAt
           ? st
             ? `$x=${num(bestR!)}$에서도 해가 있다고 보아 $k\\ge ${num(rV)}$로 썼다.`
@@ -3157,13 +3186,19 @@ export const i25: HighLessonSpecs = {
             [
               rSay,
               `$x>0$에서 $x$로 나눈 식은 세웠으나 $k$의 범위를 정하지 못했다.`,
-              `$x>0$에서 직선 $y=kx$와 좌변의 그래프를 견주어도 된다.`,
+              lineAlt(
+                "$x>0$",
+                `$k${rs(rAt ? (rIn ? geRel : ">") : ">")}${rAt ? num(rV) : slopeR}$`,
+              ),
               rWrong,
             ],
             [
               lSay,
               `$x<0$에서 부등호의 방향은 바꾸었으나 $k$의 범위를 정하지 못했다.`,
-              `$x<0$에서 직선 $y=kx$와 좌변의 그래프를 견주어도 된다.`,
+              lineAlt(
+                "$x<0$",
+                `$k${rs(lAt ? (lIn ? leRel : "<") : "<")}${lAt ? num(lV) : slopeL}$`,
+              ),
               lWrong,
             ],
             [
@@ -3273,6 +3308,12 @@ export const i25: HighLessonSpecs = {
         };
         const domT1 = `0\\le t<${T}`;
         const domT2 = `${T}\\le t\\le ${2 * T}`;
+        const betweenT = (dom: string) =>
+          `두 점의 좌표의 차가 $${d}$, $-${d}$가 되는 시각을 먼저 구하고, 그 사이의 시각 가운데 $${dom}$에 드는 것을 택해도 된다.`;
+        const partOf = (A: number, B: number, dom: string) =>
+          A
+            ? `$${dom}$에서 두 점 사이의 거리를 절댓값으로 나타내었으나 부등식을 풀지 못했다.`
+            : `$${dom}$에서 두 점 사이의 거리가 $${Math.abs(B)}$로 일정함은 구했으나 조건을 만족시키는지 판단하지 못했다.`;
         /**
          * 한 범위의 흔한 오류. 그 범위의 해를 잘못 쓴 채로 다른 범위의 해와 합친 시간이 정답과 같으면
          * (우연히 같은 오류) 다음 오류를 쓴다.
@@ -3329,15 +3370,17 @@ export const i25: HighLessonSpecs = {
             ],
             [
               caseT(A1, B1, domT1, raw1, R1),
-              `$${domT1}$에서 두 점 사이의 거리를 절댓값으로 나타내었으나 부등식을 풀지 못했다.`,
-              `두 점의 좌표의 차가 $${d}$, $-${d}$가 되는 시각을 먼저 구하고 그 사이의 시각을 택해도 된다.`,
+              partOf(A1, B1, domT1),
+              A1
+                ? betweenT(domT1)
+                : `두 점이 같은 빠르기로 같은 방향으로 움직여 거리가 $${Math.abs(B1)}$로 바뀌지 않음을 이용해도 된다.`,
               caseErr(A1, B1, dom1, domT1, raw1, R1, R2),
             ],
             [
               caseT(A2, B2, domT2, raw2, R2),
-              `$${domT2}$에서 두 점 사이의 거리를 절댓값으로 나타내었으나 부등식을 풀지 못했다.`,
+              partOf(A2, B2, domT2),
               A2
-                ? `두 점의 좌표의 차가 $${d}$, $-${d}$가 되는 시각을 먼저 구하고 그 사이의 시각을 택해도 된다.`
+                ? betweenT(domT2)
                 : `$t=${T}$일 때 두 점 사이의 거리가 $${Math.abs(B2)}$이고, 그 뒤로는 두 점이 같은 빠르기로 같은 방향으로 움직여 거리가 바뀌지 않음을 이용해도 된다.`,
               caseErr(A2, B2, dom2, domT2, raw2, R2, R1),
             ],
