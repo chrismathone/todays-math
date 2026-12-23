@@ -19,12 +19,12 @@
  * - least-middle-coefficient: 남는 조건이 «꼭짓점이 범위 안» 갈래뿐(바깥 갈래는 |a|<4에서 답이 0이라 발문의
  *   «0 이상»과 겹친다)이어서 갈래의 상한(절반)을 넘는다.
  */
-import { aim, rebox, seat, signSafe } from "../more";
-import { P, frac, num } from "../mp";
+import { aim, rebox, remark, reline, retext, seat, signSafe } from "../more";
+import { P, frac, num, sgn } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
 import { gaps } from "./same";
-import { x13Extra } from "./x13extra";
+import { squareForm, x13Extra } from "./x13extra";
 
 const X = P.v("x");
 const C = (...cs: number[]) => P.coef(cs);
@@ -135,6 +135,133 @@ const rootOf = (v: number) => {
   return r * r === v ? r : undefined;
 };
 
+/** x에 대한 정수 계수 식의 값 */
+const valueAt = (f: P, v: number) => f.put("x", v).at("x", 0).n;
+/** 빠진 차수(계수가 0인 항)가 있는가 */
+const hasGap = (f: P) => span(0, f.deg()).some((e) => f.at("x", e).zero);
+/**
+ * 보기 g에 x=0, 1, -1을 넣은 값이 f의 값을 나누는가(HC10113 검토: 넣어 보기만으로 정답만 남는 보기). 나누면 넣어
+ * 보기로는 버릴 수 없는 보기이다.
+ */
+const survives = (f: P, g: P) =>
+  [0, 1, -1].every((v) => {
+    const [fv, gv] = [valueAt(f, v), valueAt(g, v)];
+    return fv === 0 || (gv !== 0 && fv % gv === 0);
+  });
+/** quadratic-factor-of-a-cubic의 실제로 잘못 나눈 몫(넣어 보기로 버릴 수 없는 것을 앞에) */
+function quadWrongs(r: number, p: number, k: number) {
+  const G = C(1, p, k);
+  const F = X.minus(r).times(G);
+  const list: [P, string][] = [
+    [
+      F.div(X.plus(r))[0],
+      `$f(${r})=0$에서 인수를 $${X.plus(r).tex}$로 보고 나눈 몫을 답으로 썼다.`,
+    ],
+    ...[0, 1].flatMap((step) =>
+      [2, 1, 0].flatMap((e): [P, string][] => {
+        const q = slipQuotient(F, X.minus(r), step, e);
+        return q
+          ? [
+              [
+                q,
+                `$${X.minus(r).tex}$로 나눌 때 ${ORDINAL[step]} 뺄셈에서 ${termName(e)}을 빼지 않고 더했다.`,
+              ],
+            ]
+          : [];
+      }),
+    ),
+    [
+      C(1, p, -k),
+      `몫의 상수항을 $f(x)$의 상수항 $${-r * k}$를 $${-r}$가 아니라 $${r}$로 나누어 구했다.`,
+    ],
+    [
+      X.plus(r),
+      `값이 $0$이 되는 수 $${r}$의 부호를 그대로 붙여 $${X.plus(r).tex}$를 인수로 보았다.`,
+    ],
+  ];
+  const seen = new Set([G.tex]);
+  const kept = list.filter(
+    ([g]) => !seen.has(g.tex) && Boolean(seen.add(g.tex)),
+  );
+  const alive = kept.filter(([g]) => survives(F, g));
+  const wrong: Wrong[] = [
+    ...alive,
+    ...kept.filter((w) => !alive.includes(w)),
+  ].map(([g, why]) => [g.tex, why]);
+  return { alive: alive.length, wrong };
+}
+/** 피타고라스 수의 열쇠(닮은 직각삼각형은 같다) */
+const rightKey = (b: number, a: number) => {
+  const h = Math.round(Math.sqrt(a * a - (b / 2) ** 2));
+  const g = gcd(gcd(b / 2, h), a);
+  return `tri:${[b / 2 / g, h / g].sort((u, v) => u - v).join(",")},${a / g}`;
+};
+/** 세 정수의 합이 S, 곱이 Q인 조합(작은 것부터, 순서를 뺀 것) */
+const sumProduct = (S: number, Q: number) => {
+  const lim = Math.abs(Q);
+  const out: number[][] = [];
+  for (let a = -lim; a <= lim; a++)
+    for (let b = a; b <= lim; b++) {
+      const c = S - a - b;
+      if (c >= b && a * b * c === Q) out.push([a, b, c]);
+    }
+  return out;
+};
+
+/**
+ * statements-on-a-cubic-with-parameter: 진술 하나를 거꾸로 판단한 까닭(HC10113 검토 — «ㄴ이 옳은데 옳지 않다고
+ * 보았다»에는 왜 그렇게 보았는지가 없었다). 진술마다 그 판단에 실제로 이르는 잘못을 적는다.
+ */
+function statementWhy(
+  r: number,
+  t: number,
+  good: number,
+  K: number,
+  N: number,
+): [string, string, string] {
+  const m = t * t;
+  const splits = rootOf(K * K - 4 * m) !== undefined;
+  const third = frac(-(r * r + m), r);
+  const count = new Set([frac(2 * t), frac(-2 * t), third].map((v) => num(v)))
+    .size;
+  const pairs = span(1, m)
+    .filter((v) => m % v === 0)
+    .flatMap((v) => [
+      [v, m / v],
+      [-v, -m / v],
+    ]);
+  const one = good
+    ? `ㄱ은 $k$에 대하여 정리하지 않아 $${X.minus(r).tex}$가 늘 인수인 것을 보지 못하고 옳지 않다고 보았다.`
+    : `ㄱ은 $f(${r})=0$에서 값이 $0$이 되는 수의 부호를 그대로 붙여 $${X.plus(r).tex}$를 늘 인수로 보았다.`;
+  const near = [...pairs].sort(
+    (u, v) => Math.abs(u[0] + u[1] - K) - Math.abs(v[0] + v[1] - K),
+  );
+  const off = pairs.find(([u, v]) => u + v !== K)!;
+  const two = splits
+    ? `ㄴ은 곱이 $${m}$인 두 정수의 짝 가운데 $(${off[0]}, ${off[1]})$만 살피고 합이 $${K}$가 아니어서 옳지 않다고 보았다.`
+    : `ㄴ은 곱이 $${m}$인 두 정수 $${near[0][0]}$, $${near[0][1]}$의 합 $${near[0][0] + near[0][1]}$를 $${K}$로 잘못 보아 세 일차식으로 나뉜다고 보았다.`;
+  const ways: [number, string][] = [
+    [2, `$${X.minus(r).tex}$가 다시 인수가 되는 경우를 빠뜨려`],
+    [
+      1,
+      "완전제곱식이 되는 경우를 빠뜨리고 $x-r$ 꼴이 다시 인수가 되는 경우만 세어",
+    ],
+    [
+      new Set([num(frac(2 * t)), num(third)]).size,
+      `완전제곱식이 되는 $k$를 $${2 * t}$ 하나로만 보아`,
+    ],
+    ...(count === 2
+      ? ([[3, "겹치는 값을 두 번 세어"]] as [number, string][])
+      : []),
+  ];
+  const way =
+    count === N
+      ? ways.find(([v]) => v !== N)!
+      : (ways.find(([v]) => v === N) ?? [N, "경우를 잘못 세어"]);
+  const three = `ㄷ은 ${way[1].replace("$x-r$ 꼴", `$${X.minus(r).tex}$`)} $k$를 $${way[0]}$개로 보고 ${count === N ? "옳지 않다" : "옳다"}고 보았다.`;
+  return [one, two, three];
+}
+
 /* ── integer-pairs-from-two-lines: (x+ay+b)(x+cy+d)=N의 정수해 ── */
 function pairCount(
   a: number,
@@ -226,46 +353,21 @@ export const x13: HighExpansion = {
           grid(nonzero(3), span(-4, 4), nonzero(6)),
           "quadratic-factor-of-a-cubic",
         ),
+      // HC10113 검토: 보기에 x=0, ±1을 넣어 값이 f의 값을 나누는지만 보아도 정답만 남는 조건은 뺀다. 넣어 보기로
+      // 버릴 수 없는 오답이 둘 이상이어야 하고, 그 오답을 보기의 앞에 둔다.
       test: (r, p, k) =>
         (intRoot(C(1, p, k)) && "이차식이 더 나뉨") ||
-        (!small(X.minus(r).times(C(1, p, k)), 20) && "계수가 큼"),
+        (!small(X.minus(r).times(C(1, p, k)), 20) && "계수가 큼") ||
+        (quadWrongs(r, p, k).alive < 2 && "넣어 보기만으로 정답이 남음"),
       // x를 -x로 바꾸면 (x+r)(x²-px+k)이다.
       twin: (r, p, k) => least([r, p, k], [-r, -p, k]),
       same: (r, p, k) => [polyKey(X.minus(r).times(C(1, p, k)))],
       // 공개한 판의 «일차항의 계수의 부호를 반대로 썼다» · «빼야 할 수를 더하여 몫을 구했다»는 그 실수로 나눈 몫이
       // 아니다. 실제로 잘못 나눈 몫으로 다시 짓는다.
-      patch: (item: HighCase, r: number, p: number, k: number) => {
-        const G = C(1, p, k);
-        const F = X.minus(r).times(G);
-        const list: Wrong[] = [
-          [
-            F.div(X.plus(r))[0].tex,
-            `$f(${r})=0$에서 인수를 $${X.plus(r).tex}$로 보고 나눈 몫을 답으로 썼다.`,
-          ],
-          ...[0, 1].flatMap((step) =>
-            [2, 1, 0].flatMap((e): Wrong[] => {
-              const q = slipQuotient(F, X.minus(r), step, e);
-              return q
-                ? [
-                    [
-                      q.tex,
-                      `$${X.minus(r).tex}$로 나눌 때 ${ORDINAL[step]} 뺄셈에서 ${termName(e)}을 빼지 않고 더했다.`,
-                    ],
-                  ]
-                : [];
-            }),
-          ),
-          [
-            C(1, p, -k).tex,
-            `몫의 상수항을 $f(x)$의 상수항 $${-r * k}$를 $${-r}$가 아니라 $${r}$로 나누어 구했다.`,
-          ],
-          [
-            X.plus(r).tex,
-            `값이 $0$이 되는 수 $${r}$의 부호를 그대로 붙여 $${X.plus(r).tex}$를 인수로 보았다.`,
-          ],
-        ];
-        return { ...item, wrong: distinct(G.tex, list) };
-      },
+      patch: (item: HighCase, r: number, p: number, k: number) => ({
+        ...item,
+        wrong: quadWrongs(r, p, k).wrong,
+      }),
       count: 5,
     }),
     "arrange-by-the-lower-degree-letter": more<
@@ -355,8 +457,9 @@ export const x13: HighExpansion = {
           "cubic-value-at-a-near-round-number",
         ),
       test: (v, a, b) => (v + a) ** 2 * (v + b) > 1_100_000 && "값이 큼",
-      // 대입하는 수만 다른 것은 같은 인수분해이다.
-      twin: (_v, a, b) => sqlin(a, b),
+      // 대입하는 수만 다른 것은 같은 인수분해이다. 평행이동한 식((x-1)²(x-2)와 (x-3)²(x-4))은 x+a를 같은 수로
+      // 만들면 같은 곱이 되므로 두 상수의 차로도 막는다(HC10113 검토).
+      twin: (_v, a, b) => [sqlin(a, b), `tr:${b - a}`],
       same: (_v, a, b) => [sqlin(a, b)],
       count: 5,
     }),
@@ -394,18 +497,75 @@ export const x13: HighExpansion = {
             .times(C(1, p, k)),
         ),
       ],
+      // HC10113 검토: 어느 정수를 먼저 찾아도 되는 것을 대안에 적고, 빠진 차수가 없는 식에는 «빠진 차수를 0으로
+      // 채우지 않음»의 오류를 쓰지 않는다. 남은 이차식이 더 나뉘지 않음은 상수항의 약수를 넣은 값으로 보인다.
+      patch: (item: HighCase, r: number, s: number, p: number, k: number) => {
+        const G = C(1, p, k);
+        const H = X.minus(s).times(G);
+        const F = X.minus(r).times(H);
+        const ds = span(1, Math.abs(k))
+          .filter((v) => k % v === 0)
+          .flatMap((v) => [v, -v]);
+        let out = remark(
+          item,
+          0,
+          2,
+          `조립제법의 나머지가 $0$인지 살펴도 되고, 값이 $0$이 되는 다른 정수 $${s}$를 먼저 찾아 $${X.minus(s).tex}$가 인수임을 보여도 된다.`,
+        );
+        out = remark(
+          out,
+          1,
+          2,
+          `몫의 계수를 문자로 놓고 비교하여도 되고, $${X.minus(s).tex}$로 먼저 나누어 몫 $${X.minus(r).times(G).tex}$를 얻어도 된다.`,
+        );
+        if (!hasGap(F))
+          out = remark(
+            out,
+            1,
+            3,
+            "조립제법에서 곱한 값을 더하지 않고 빼어 몫의 계수가 틀렸다.",
+          );
+        out = remark(
+          out,
+          2,
+          2,
+          `처음 식에 두 정수를 모두 대입하고 두 일차식의 곱으로 나누어도 되며, $${X.minus(s).tex}$로 먼저 나누었다면 몫에 $x=${r}$을 넣어 같은 이차식 $${G.tex}$를 얻는다.`,
+        );
+        if (hasGap(H))
+          out = remark(
+            out,
+            2,
+            3,
+            "몫을 다시 나눌 때 빠진 차수의 자리를 $0$으로 채우지 않았다.",
+          );
+        return remark(
+          out,
+          3,
+          0,
+          `$${G.tex}$의 값이 $0$이 되는 정수는 상수항 $${k}$의 약수이다. ${ds.map((v) => `$x=${v}$`).join(", ")}을 넣은 값은 차례로 ${ds.map((v) => `$${valueAt(G, v)}$`).join(", ")}이고, 모두 $0$이 아니므로 $${G.tex}=0$을 만족시키는 정수가 없다. 따라서 이 이차식은 계수가 정수인 일차식으로 더 나눌 수 없다.`,
+        );
+      },
       count: 5,
     }),
     "choose-the-letter-to-arrange": more<[number, number]>({
-      domain: "(x+ky)(x²-p²)의 k는 ±1~3, p는 1~6",
+      domain: "(x+ky)(x²-p²)의 k는 ±1~3, p는 1~9",
       when: "y에 대하여 일차식, x에 대하여 삼차식이다.",
       branch: "차수가 낮은 문자의 계수가 양수 / 음수",
-      load: "p는 6 이하",
+      load: "p는 9 이하",
       each: () =>
-        spread(grid(nonzero(3), span(1, 6)), "choose-the-letter-to-arrange"),
-      // y를 -y로 바꾸면 k의 부호만 바뀐다.
-      twin: (k, p) => kp(k, p),
+        spread(grid(nonzero(3), span(1, 9)), "choose-the-letter-to-arrange"),
+      // y를 y의 배수로 바꾸어도(k만 다름) 풀이가 같다(HC10113 검토 — 공개한 (x-y)(x²-9)와 (x-2y)(x²-9)). 남는 열쇠는
+      // p이다.
+      twin: (_k, p) => `p:${p}`,
       same: (k, p) => [kp(k, p)],
+      // 대안의 풀이도 발문이 묻는 «그 문자를 고른 까닭»을 말해야 만점이다.
+      patch: (item: HighCase) =>
+        remark(
+          item,
+          0,
+          2,
+          "$x$에 대하여 정리하고 두 항씩 묶어도 되며, 이때는 두 항씩 묶으면 공통인수가 생기는 까닭으로 그 방법을 고른 것을 말해야 한다.",
+        ),
       count: 5,
     }),
 
@@ -511,6 +671,18 @@ export const x13: HighExpansion = {
         ),
       twin: (a, b) => rq(a, b, 1),
       same: (a, b) => [rq(a, b, 1)],
+      // HC10113 검토(막는 흠): 두 계수의 합이 0이면 공개한 틀이 x³의 계수가 빠진 자리에 «(x+1/x)»를 남기고 t의
+      // 이차식을 «t²-2t»로 쓴다. 그 두 글을 바로잡는다(공개한 판에는 합이 0인 조건이 없다).
+      patch: (item: HighCase) =>
+        retext(
+          retext(
+            item,
+            "\\dfrac{1}{x^2}\\left(x+\\dfrac{1}{x}\\right)",
+            "\\dfrac{1}{x^2}",
+          ),
+          "괄호 안의 식은 $t^2-2t",
+          "괄호 안의 식은 $t^2-2",
+        ),
       count: 5,
     }),
     "square-based-box-from-volume": more<[number, number, number]>({
@@ -526,8 +698,9 @@ export const x13: HighExpansion = {
       test: (a, b, h) =>
         (h - b + a <= 0 && "길이가 양수가 아님") ||
         ((h - b + a) ** 2 > 400 && "값이 큼"),
-      // 높이만 다른 것은 같은 인수분해이다.
-      twin: (a, b) => sqlin(a, b),
+      // 높이만 다른 것은 같은 인수분해이다. 평행이동한 식((x+1)²(x+4)와 (x+2)²(x+5))은 높이를 맞추면 밑면이 같으므로
+      // 두 상수의 차로도 막는다(HC10113 검토).
+      twin: (a, b) => [sqlin(a, b), `tr:${b - a}`],
       same: (a, b) => [sqlin(a, b)],
       count: 5,
     }),
@@ -544,11 +717,46 @@ export const x13: HighExpansion = {
           ),
           "rational-zero-of-a-cubic",
         ),
+      // HC10113 검토: 남은 이차식이 더 나뉘지 않는 까닭을 완전제곱 꼴(늘 양수)로 보이므로, 그렇게 보일 수 있는
+      // 이차식(4c-p²>0)만 쓴다.
       test: (k, m, p, c) =>
         (intRoot(C(1, p, c)) && "이차식이 더 나뉨") ||
-        (!small(C(k, -m).times(C(1, p, c)), 30) && "계수가 큼"),
+        (!small(C(k, -m).times(C(1, p, c)), 30) && "계수가 큼") ||
+        (4 * c - p * p <= 0 && "이차식이 늘 양수가 아님"),
       twin: (k, m, p, c) => least([k, m, p, c], [k, -m, -p, c]),
       same: (k, m, p, c) => [polyKey(C(k, -m).times(C(1, p, c)))],
+      // HC10113 검토: 최고차항의 계수가 4이면 분모가 2인 분수도 후보이다(일차식 px-m의 p는 계수의 약수). 몫을 구하는
+      // 기준의 부분 점수가 만점과 같았다. 일차식으로 바로 나눈 풀이는 공통인수를 옮기는 기준에서도 받는다.
+      patch: (item: HighCase, k: number, m: number, p: number, c: number) => {
+        const [L, G] = [C(k, -m), C(1, p, c)];
+        const lead = span(2, k)
+          .filter((v) => k % v === 0)
+          .map((v) => `$${v}$`)
+          .join(" 또는 ");
+        let out = remark(
+          item,
+          0,
+          0,
+          `계수가 정수인 일차식 $px-m$이 인수라면, 다른 인수와 최고차항의 계수끼리 곱하여 $${k}$가 되므로 $p$는 $${k}$의 약수이고, 상수항끼리 곱하여 $${-m * c}$가 되므로 $m$은 상수항 $${-m * c}$의 약수이다. 이때 $x=\\dfrac{m}{p}$에서 값이 $0$이다. 정수로는 값이 $0$이 되지 않으므로 분모가 ${lead}이고 분자가 상수항의 약수인 분수를 대입한다.`,
+        );
+        out = remark(
+          out,
+          2,
+          1,
+          "일차식으로 나누는 식을 세웠으나 몫의 계수 가운데 하나를 잘못 구했다.",
+        );
+        out = remark(
+          out,
+          3,
+          2,
+          `두 인수의 곱을 전개하여 확인하여도 된다. $${L.tex}$로 바로 나누어 몫 $${G.tex}$를 얻었으면 공통인수를 옮기지 않아도 이 기준의 점수를 준다.`,
+        );
+        return reline(
+          out,
+          4,
+          `$${G.tex}=${squareForm(p, c)}$는 늘 양수이므로 값이 $0$이 되는 유리수가 없고, 이 이차식은 더 나눌 수 없다.`,
+        );
+      },
       count: 5,
     }),
     "isosceles-from-cyclic-products": more<[number, number]>({
@@ -559,17 +767,28 @@ export const x13: HighExpansion = {
       load: "둘레 120 이하",
       each: () =>
         [
-          [30, 17],
-          [14, 25],
-          [48, 25],
-          [40, 29],
-          [42, 29],
           [18, 41],
           [24, 37],
+          [48, 25],
+          [40, 29],
+          [14, 25],
+          [42, 29],
+          [30, 17],
         ] as [number, number][],
-      // 닮은 삼각형(세 변을 같은 배로 늘인 것)은 같은 문항이다.
-      twin: (b, a) => `${b / gcd(a, b)}:${a / gcd(a, b)}`,
-      count: 5,
+      // 닮은 삼각형(세 변을 같은 배로 늘인 것)은 같은 문항이다. 높이를 구하는 직각삼각형이 같으면(7, 24, 25의 두
+      // 다리 가운데 어느 쪽을 밑변의 반으로 쓰든) 넓이와 같은 두 변이 같으므로 같은 문항이다(HC10113 검토).
+      twin: (b, a) => [`${b / gcd(a, b)}:${a / gcd(a, b)}`, rightKey(b, a)],
+      // HC10113 검토: 기준 1에서 b에 대하여 정리하는 풀이를 받았으므로 그 뒤의 묶음도 기준 2의 대안에 적는다.
+      patch: (item: HighCase) =>
+        remark(
+          item,
+          1,
+          2,
+          "$a=c$를 대입한 값이 $0$임을 이용하여 인수를 찾아도 되고, 앞에서 $b$에 대하여 정리했으면 $(a-c)b^2+(a^2-c^2)b+ac(a-c)=(a-c)\\{b^2+(a+c)b+ac\\}=(a-c)(a+b)(b+c)$로 묶어도 된다.",
+        ),
+      // 둘레 120 이하에서 공개한 판(3, 4, 5 · 5, 12, 13 · 8, 15, 17)과 다른 직각삼각형은 넷(7, 24, 25 · 20, 21, 29 ·
+      // 9, 40, 41 · 12, 35, 37)뿐이고, 갈래의 상한(절반) 안에서 셋까지 고를 수 있다.
+      count: 3,
     }),
 
     /* ── 심화하 ── */
@@ -602,9 +821,12 @@ export const x13: HighExpansion = {
           (count !== N && count !== N + 1 && "ㄷ의 개수를 바꾸어도 같음")
         );
       },
-      // x를 -x로 바꾸면 r과 k의 부호가 바뀐다.
-      twin: (r, t, good, K, N) =>
+      // x를 -x로 바꾸면 r과 k의 부호가 바뀐다. 다항식(r, t)이 같으면 진술의 수만 바꾼 문항이다(HC10113 검토 — 공개한
+      // 판과 다항식 · ㄱ · ㄷ이 같고 ㄴ의 k만 다른 문항이 있었다).
+      twin: (r, t, good, K, N) => [
         least([r, t, good, K, N], [-r, t, good, -K, N]),
+        `poly:${least([r, t], [-r, t])}`,
+      ],
       patch: (
         item: HighCase,
         r: number,
@@ -619,13 +841,23 @@ export const x13: HighExpansion = {
         const count = new Set(
           [frac(2 * t), frac(-2 * t), third].map((v) => num(v)),
         ).size;
-        return rebox(
-          item,
-          [good === 1, splits, count === N],
-          [r, t, good, K, N],
-        );
+        const ok = [good === 1, splits, count === N];
+        const why = statementWhy(r, t, good, K, N);
+        const boxed = rebox(item, ok, [r, t, good, K, N]);
+        return {
+          ...boxed,
+          wrong: (boxed.wrong ?? []).map(([label]): Wrong => {
+            const chosen = String(label).split(", ");
+            const text = ["ㄱ", "ㄴ", "ㄷ"]
+              .map((name, i) => (chosen.includes(name) !== ok[i] ? why[i] : ""))
+              .filter(Boolean)
+              .join(" ");
+            return [label, text];
+          }),
+        };
       },
-      count: 5,
+      // 다항식이 공개한 판과 다른 것만 쓰면(HC10113 검토) 갈래의 상한 안에서 하나만 남는다. 채우지 않는다.
+      count: 1,
     }),
     "constant-that-splits-into-two-lines": more<
       [number, number, number, number]
@@ -723,13 +955,13 @@ export const x13: HighExpansion = {
       count: 0,
     }),
     "cubic-values-that-are-squares": more<[number, number, number]>({
-      domain: "(n+a)²(n+b)의 a는 1~5, b는 -3~6(0과 a가 아님), 상한 M은 30~150",
+      domain: "(n+a)²(n+b)의 a는 1~5, b는 -6~6(0과 a가 아님), 상한 M은 30~150",
       when: "n+a는 0이 아니다. 알맞은 n이 둘 이상이다. M+1이 알맞은 수여서 상한을 하나 늘리면 개수가 바뀐다.",
       branch: "남은 일차식의 상수항이 양수 / 음수",
       load: "M 150 이하",
       each: () =>
         spread(
-          grid(span(30, 150), span(1, 5), span(-3, 6)).filter(
+          grid(span(30, 150), span(1, 5), span(-6, 6)).filter(
             ([, a, b]) => b !== 0 && b !== a,
           ),
           "cubic-values-that-are-squares",
@@ -739,10 +971,13 @@ export const x13: HighExpansion = {
           2 &&
           "알맞은 n이 적음") ||
         (rootOf(M + 1 + b) === undefined && "상한을 늘려도 개수가 같음"),
-      // 상한만 다른 것은 같은 문항이다.
-      twin: (_M, a, b) => sqlin(a, b),
+      // 상한만 다른 것은 같은 문항이다. 알맞은 n의 목록은 남는 인수 n+b만으로 정해지므로(HC10113 검토 — 남는 인수가
+      // 모두 n-2인 두 문항과 공개한 문항) b가 같으면 같은 문항이다.
+      twin: (_M, a, b) => [sqlin(a, b), `b:${b}`],
       same: (_M, a, b) => [sqlin(a, b)],
-      count: 5,
+      // 공개한 판은 남는 인수의 상수항이 양수인 것이 넷이라, 상한(절반)을 지키려면 음수인 것을 셋 더해야 한다(b를
+      // -6까지 넓혔다).
+      count: 3,
     }),
 
     /* ── 심화중 ── */
@@ -772,10 +1007,20 @@ export const x13: HighExpansion = {
             ),
           "integer-pairs-from-two-lines",
         ),
-      test: (_a, b, _c, d, N) =>
-        (N - b * d === 0 || N - 2 * b * d === 0) && "우변이 0",
-      // 두 일차식이 같으면 우변의 수만 다른 문항이다.
-      twin: (a, b, c, d) => lines(a, b, c, d),
+      // HC10113 검토: 답이 0인 조건은 해설이 «짝은 이고»로 깨지므로 뺀다.
+      test: (a, b, c, d, N) =>
+        ((N - b * d === 0 || N - 2 * b * d === 0) && "우변이 0") ||
+        (pairCount(a, b, c, d, N) === 0 && "순서쌍이 없음"),
+      // 두 일차식이 같으면 우변의 수만 다른 문항이다. 곱 N과 정수를 얻는 약수의 짝이 같으면 푸는 일이 같다(HC10113
+      // 검토 — 둘 다 uv=16이고 짝마다 순서쌍이 하나씩인 두 문항).
+      twin: (a, b, c, d, N) => [
+        lines(a, b, c, d),
+        `uv:${N}:${span(1, N)
+          .filter((v) => N % v === 0)
+          .flatMap((v) => [v, -v])
+          .filter((u) => Number.isInteger((N / u - u - (d - b)) / (c - a)))
+          .join(",")}`,
+      ],
       same: (a, b, c, d) => [lines(a, b, c, d)],
       // 공개한 판의 «약수의 짝을 겹쳐 세었다 · 하나 빠뜨렸다»는 그 값에 이르는 잘못이 아니다. 실제로 그렇게 센 값으로
       // 다시 짓는다.
@@ -812,9 +1057,10 @@ export const x13: HighExpansion = {
             "두 인수의 값을 맞바꾼 짝을 같은 것으로 보아 절댓값이 작은 쪽이 앞인 짝만 세었다.",
           ],
         ];
+        // HC10113 검토: 두 상수항이 같으면 «두 인수의 차에서 0을 뺀 수»가 된다.
         return aim(
           {
-            ...item,
+            ...retext(item, "두 인수의 차에서 $0$을 뺀 수가", "두 인수의 차가"),
             wrong: distinct(
               String(out),
               list.filter(([v]) => Number(v) > 0),
@@ -865,9 +1111,18 @@ export const x13: HighExpansion = {
           ),
           "primes-of-a-palindromic-number",
         ),
-      twin: (p, k) => rq(p, k, 1),
+      // HC10113 검토: 한 이차식이 x²+2x+1(=121=11²)이면 해설이 완전제곱식을 그대로 두고, 두 이차식이 같으면 소인수가
+      // 적어 «서로 다른 소인수의 합»이 뜻을 잃는다(11⁴).
+      test: (p, k) =>
+        ((p === 2 || k === 2) && "완전제곱식인 인수") ||
+        (p === k && "두 인수가 같음"),
+      // 한 이차식에 일차항이 없으면(x²+1) 가운데 숫자가 늘 2이고 101과 다른 인수의 곱으로 똑같이 풀린다(공개한 판에
+      // 둘 있다) — 같은 문항으로 본다.
+      twin: (p, k) => (p === 0 ? "p0" : rq(p, k, 1)),
       same: (p, k) => [rq(p, k, 1)],
-      count: 5,
+      // 늘리지 않는다: 위의 둘을 빼면 남는 조건은 (1, 4) · (1, 5) · (1, 6) · (1, 7)이고 모두 «두 이차식에 모두 일차항이
+      // 있음» 갈래인데, 공개한 판이 그 갈래에 이미 셋이라 하나를 더하면 갈래의 상한(절반)을 넘는다(보고서에 적는다).
+      count: 0,
     }),
     "ratio-from-a-homogeneous-cubic": more<[number, number, number, number]>({
       domain:
@@ -906,6 +1161,28 @@ export const x13: HighExpansion = {
         ),
       twin: (k, p) => kp(k, p),
       same: (k, p) => [kp(k, p)],
+      // HC10113 검토: 부분 점수가 만점과 같은 기준(문자를 골라 정리함 · 한 경우의 y)을 «한 것과 빠진 것»으로 적고,
+      // 값이 하나뿐인데 쓴 «차례로»를 지운다.
+      patch: (item: HighCase) => {
+        let out = remark(
+          item,
+          0,
+          1,
+          "$y$에 대하여 정리하려 했으나 $y$의 계수나 $y$가 없는 부분을 잘못 모았다.",
+        );
+        out = remark(
+          out,
+          3,
+          1,
+          "각 $x$에서 $y$를 구하는 식을 세웠으나 $y$가 자연수인 경우를 모두 고르지 못했다.",
+        );
+        // 값이 하나뿐이면 «차례로»를 지운다.
+        return retext(
+          out,
+          /의 값은 차례로 (\$[^$]*\$)이므로/,
+          "의 값은 $1이므로",
+        );
+      },
       count: 5,
     }),
 
@@ -1082,12 +1359,22 @@ export const x13: HighExpansion = {
           grid(nonzero(5), nonzero(8)).filter(([t, u]) => t !== u),
           "two-equal-integers-from-a-cycle",
         ),
-      test: (t, u) => Math.abs(t * t * u) > 200 && "값이 큼",
+      // HC10113 검토: 합과 곱이 맞는 세 정수가 (t, t, u) 하나뿐이면 첫째 등식(돌려 쓴 식이 0)을 지워도 답이 같다.
+      // 합과 곱이 같은 다른 세 정수가 있어 첫째 등식이 그것을 거르는 조건만 쓴다.
+      test: (t, u) =>
+        (Math.abs(t * t * u) > 200 && "값이 큼") ||
+        (sumProduct(2 * t + u, t * t * u).length < 2 &&
+          "첫째 등식이 쓰이지 않음"),
       // 세 수를 같은 배로 늘이거나 부호를 모두 바꾼 것은 같은 문항이다.
       twin: (t, u) => {
         const g = gcd(t, u) * Math.sign(t);
         return `${t / g},${u / g}`;
       },
+      // 합이 0이면 공개한 틀이 «0-2t», «t²(0-2t)»로 쓴다.
+      patch: (item: HighCase, t: number, u: number) =>
+        2 * t + u === 0
+          ? retext(retext(item, "$0-2t$", "$-2t$"), "t^2(0-2t)=", "-2t^3=")
+          : item,
       count: 5,
     }),
     "all-triples-on-a-cyclic-cube-expression": more<[number]>({
@@ -1122,19 +1409,51 @@ export const x13: HighExpansion = {
       count: 5,
     }),
     "prove-cubic-has-no-integer-factor": more<[number, number]>({
-      domain: "x³+Kx+c의 K는 -8~8, c는 2~12",
+      // 상수항이 공개한 판(2~6)과 달라야 하므로 20까지 넓힌다. «같은 계수가 나옴» 갈래는 c=rs(r+s) 꼴(12, 20)뿐이다.
+      domain: "x³+Kx+c의 K는 ±1~8, c는 7~20",
       when: "상수항의 약수를 넣은 값이 모두 0이 아니다.",
       branch: "서로 다른 약수에서 같은 계수가 나옴 / 약수마다 다른 계수가 나옴",
-      load: "c 12 이하",
+      load: "c 20 이하",
       each: () =>
         spread(
-          grid(span(-8, 8), span(2, 12)),
+          grid(span(-8, 8), span(2, 20)),
           "prove-cubic-has-no-integer-factor",
         ),
-      test: (K, c) => intRoot(C(1, 0, K, c)) && "정수에서 0이 됨",
-      twin: (K, c) => `${K},${c}`,
+      // HC10113 검토: x의 항이 없는 식(K=0)은 «x의 계수를 k로 바꾼 식»이라는 발문과 맞지 않는다.
+      test: (K, c) =>
+        (intRoot(C(1, 0, K, c)) && "정수에서 0이 됨") ||
+        (K === 0 && "x의 항이 없음"),
+      // 뒤 물음의 답(k의 목록)과 앞 물음에서 넣는 약수는 상수항만으로 정해진다(HC10113 검토 — 상수항이 6인 두 문항과
+      // 공개한 x³+x+6). 상수항이 같으면 같은 문항이다.
+      twin: (K, c) => [`${K},${c}`, `c:${c}`],
       same: (K, c) => [polyKey(C(1, 0, K, c))],
-      count: 5,
+      // HC10113 검토: «모두 0이 아니므로 인수분해되지 않는다»는 결론을 약수를 넣는 기준의 만점에 넣고, 부분 점수가
+      // 만점과 같던 계수의 식 기준을 «한 것과 빠진 것»으로 적는다.
+      patch: (item: HighCase) => {
+        const [crit, line] = [item.steps[1], item.steps[2]];
+        if (typeof crit === "string" || typeof line !== "string")
+          throw Error(
+            "prove-cubic-has-no-integer-factor 해설의 꼴이 다릅니다.",
+          );
+        const merged = remark(item, 1, 0, `${crit[0]} ${line}`);
+        const out = remark(
+          reline(
+            merged,
+            2,
+            "이제 $x$의 계수를 $k$로 바꾼 식이 인수분해되는 $k$를 찾는다.",
+          ),
+          3,
+          1,
+          "약수 $r$에 대하여 $r^3+kr$과 상수항의 합이 $0$인 식을 세웠으나 $k$에 대하여 풀지 못했다.",
+        );
+        return remark(
+          out,
+          1,
+          1,
+          "약수를 대입하여 값을 구했으나 모두 $0$이 아니어서 인수분해되지 않는다는 결론을 쓰지 않았다.",
+        );
+      },
+      count: 3,
     }),
   },
   extra: x13Extra,

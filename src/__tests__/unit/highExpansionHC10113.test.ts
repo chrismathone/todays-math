@@ -29,16 +29,16 @@ const CELLS = {
   "기본 서술형": 28,
   "응용 객관식": 26,
   "응용 단답형": 28,
-  "응용 서술형": 28,
+  "응용 서술형": 22,
   "심화하 객관식": 19,
-  "심화하 단답형": 19,
-  "심화하 서술형": 19,
-  "심화중 객관식": 24,
-  "심화중 단답형": 20,
+  "심화하 단답형": 23,
+  "심화하 서술형": 17,
+  "심화중 객관식": 20,
+  "심화중 단답형": 11,
   "심화중 서술형": 15,
   "심화상 객관식": 10,
   "심화상 단답형": 19,
-  "심화상 서술형": 20,
+  "심화상 서술형": 18,
 };
 const textOf = (
   f: (typeof wide)[number]["f"],
@@ -113,6 +113,66 @@ describe("HC10113 확장 판", () => {
       }
     expect(seen).toBeGreaterThan(0);
     expect(bad).toEqual([]);
+  });
+  it("검토(2026-12-24)가 찾은 흠이 다시 나지 않는다", () => {
+    const rules: [string, RegExp][] = [
+      ["답이 0개인 조건(«짝은 이고»)", /짝은 이고|짝은 \$?\s*\$?이다/],
+      [
+        "계수의 합이 0인 대칭 사차식의 «(x+1/x)»",
+        /\\dfrac\{1\}\{x\^2\}\\left\(x\+/,
+      ],
+      ["계수의 합이 0인 대칭 사차식의 «t²-2t»", /괄호 안의 식은 \$t\^2-2t/],
+      ["합이 0일 때의 «0-2t»", /0-2t/],
+      // 해설의 식에서만 본다(오답 설명의 «-1×(-1)로 계산했다»는 그 잘못을 적은 것이다).
+      [
+        "계수 1을 곱한 표기(«-1×(-2)²»)",
+        /(?:\^\d+|\))[+-]1\\times |=[+-]?1\\times \(/,
+      ],
+      ["값이 하나인데 «차례로»", /의 값은 차례로 \$[^$]*\$이므로/],
+      ["값이 하나인데 «이 가운데 … 없다»", /이 가운데 소수인 것은 없다/],
+      ["되풀이한 «다른 인수는»", /다른 인수는 \$/],
+      ["쓰이지 않는 «a<b<c»(세 수의 곱 유형)", /\(\$a<b<c\$\)가 \$a\+b\+c=/],
+      ["괄호 없는 음수의 제곱(«-4^2/2»)", /\\dfrac\{-\d+\^2\}/],
+      ["«두 인수의 차에서 0을 뺀»", /차에서 \$0\$을 뺀/],
+      [
+        "까닭 없는 부등식의 해(«이 부등식을 만족시키는 정수는»)",
+        /이 부등식을 만족시키는 정수는/,
+      ],
+      [
+        "만점과 같은 부분 점수(«…바르게 구했다»)",
+        /"condition":"[^"]*(바르게 구했다|바르게 인수분해했다|빠짐없이 골랐다|하나가 \$1\$이어야 함을 밝혔다|알맞은 \$n\$을 골랐다)\."/,
+      ],
+    ];
+    const bad: string[] = [];
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const text = textOf(f, d, v);
+        for (const [name, re] of rules)
+          if (re.test(name.startsWith("계수 1") ? d.solution : text))
+            bad.push(`${f.id} ${v + 1}: ${name}`);
+      }
+    expect(bad).toEqual([]);
+  });
+  it("검토로 뺀 유형은 늘리지 않고, 세 수의 식은 정수가 아닌 세 수만 쓴다", () => {
+    const ids = wide.map(({ f }) => f.id);
+    expect(
+      ids.some((id) => id.endsWith("reciprocal-quartic-with-a-square-factor")),
+    ).toBe(false);
+    expect(
+      ids.some((id) => id.includes("primes-of-a-palindromic-number")),
+    ).toBe(false);
+    const cube = wide.find(({ f }) =>
+      f.id.endsWith("cube-cycle-from-gaps-and-sum"),
+    )!;
+    for (const d of cube.items) {
+      const [p, q, s] = (
+        /a-b=(-?\d+)\$, \$b-c=(-?\d+)\$, \$a\+b\+c=(-?\d+)/.exec(d.content) ??
+        []
+      )
+        .slice(1)
+        .map(Number);
+      expect((((s - p - 2 * q) % 3) + 3) % 3).not.toBe(0);
+    }
   });
   it("뒤 차시의 도구(근의 공식 · 판별식 · 허수)를 해설과 채점 기준에 쓰지 않는다", () => {
     const bad: string[] = [];

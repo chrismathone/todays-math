@@ -65,6 +65,17 @@ const flipX = (f: P) => {
 };
 /** 같은 다항식의 열쇠(x를 -x로 바꾼 것을 지운다 — `x13.ts`의 것과 같은 글) */
 export const polyKey = (f: P) => `poly:${[f.tex, flipX(f).tex].sort()[0]}`;
+/** 정수 계수 이차식 v²+pv+c를 «(v+e)²+f» 꼴로(p가 홀수이면 분수) */
+export const squareForm = (p: number, c: number, v = "x") => {
+  if (p === 0) return `${v}^2${sgn(c)}`;
+  if (p % 2 === 0)
+    return `(${v}${sgn(p / 2)})^2${c === (p * p) / 4 ? "" : sgn(c - (p * p) / 4)}`;
+  const top = 4 * c - p * p;
+  return `\\left(${v}${p > 0 ? "+" : "-"}\\dfrac{${Math.abs(p)}}{2}\\right)^2${top < 0 ? "-" : "+"}\\dfrac{${Math.abs(top)}}{4}`;
+};
+/** -p/2를 TeX로 */
+const halfOf = (p: number) =>
+  p % 2 === 0 ? `${-p / 2}` : `${p > 0 ? "-" : ""}\\dfrac{${Math.abs(p)}}{2}`;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 /** 여러 조건 가운데 가장 작은 글 */
 const least = (...list: readonly (readonly unknown[])[]) =>
@@ -82,6 +93,9 @@ const rootsOf = (f: Sum) => range(-40, 40).filter((v) => at(f, "x", v) === 0);
 const lin = (r: number) => X.minus(r).tex;
 /** 괄호를 친 음수 */
 const w = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/** 계수 c와 식 base의 곱을 부호와 함께 쓴다(계수가 ±1이면 1을 쓰지 않는다 — HC10113 검토 «-1×(-2)²») */
+const times1 = (c: number, base: string) =>
+  c === 1 ? `+${base}` : c === -1 ? `-${base}` : `${sgn(c)}\\times ${base}`;
 /** 다른 문자가 계수에 든 식을 x의 최고차항의 계수가 1인 식으로 나눈 몫. 나머지가 있으면 거절한다(`p13.ts`의 것). */
 function quotient(a: Sum, b: Sum): Sum {
   const d = degree(b);
@@ -178,7 +192,7 @@ const constantMakingAFactor = spec({
         answer: `$${k}$`,
         steps: [
           `$${lin(r)}$이 $f(x)$의 인수이면 $f(x)$를 $${lin(r)}$로 나눈 나머지가 $0$이므로 $f(${r})=0$이다.`,
-          `$f(${r})=${w(r)}^3${sgn(a)}\\times ${w(r)}^2${sgn(b)}\\times ${w(r)}+k=${v}+k$이다.`,
+          `$f(${r})=${w(r)}^3${times1(a, `${w(r)}^2`)}${times1(b, w(r))}+k=${v}+k$이다.`,
           `$${v}+k=0$이므로 $k=${k}$이다.`,
         ],
         wrong,
@@ -488,13 +502,18 @@ const coefficientThenFactor = spec({
         ),
         "coefficient-then-factor",
       ),
+    // HC10113 검토: f(-r)=0으로 잘못 놓아도 같은 a가 나오거나(기준 1의 오류가 정답에 이름) x+r도 인수이면(기준 2의
+    // 오류 «나머지가 0이 아닌데»가 거짓) 채점의 오류가 서지 않는다.
     test: (r, s, t) => {
       const a = -(r + s + t);
       const B = r * s + r * t + s * t;
+      const Cc = -r * s * t;
       return (
         ((a === 0 || B === 0) && "계수가 0") ||
         (Math.max(Math.abs(a), Math.abs(B), Math.abs(r * s * t)) > 40 &&
-          "값이 큼")
+          "값이 큼") ||
+        (r ** 3 + B * r - Cc === a * r * r && "f(-r)=0으로 놓아도 같은 a") ||
+        ([s, t].includes(-r) && "x+r도 인수")
       );
     },
     twin: (r, s, t) => least([r, s, t], [-r, -t, -s]),
@@ -519,20 +538,20 @@ const coefficientThenFactor = spec({
       steps: [
         "인수정리로 $a$를 먼저 정하고, 알게 된 인수로 나눈 몫을 다시 인수분해한다.",
         [
-          `$${lin(r)}$이 인수이므로 $f(${r})=0$이다. $f(${r})=${w(r)}^3+${w(r)}^2a${sgn(B)}\\times ${w(r)}${sgn(Cc)}=${r * r === 1 ? "" : r * r}a${sgn(v0)}$이고 이 값이 $0$이므로 $a=${a}$이다.`,
+          `$${lin(r)}$이 인수이므로 $f(${r})=0$이다. $f(${r})=${w(r)}^3+${w(r)}^2a${times1(B, w(r))}${sgn(Cc)}=${r * r === 1 ? "" : r * r}a${sgn(v0)}$이고 이 값이 $0$이므로 $a=${a}$이다.`,
           `$f(${r})=0$을 세웠다.`,
           `조립제법으로 $${lin(r)}$로 나눈 나머지를 $a$에 대한 식으로 나타내어 $0$으로 놓아도 된다.`,
           `$f(${-r})=0$으로 놓아 $a=${wrongA.tex}$로 구했다.`,
         ],
         [
           `$f(x)=${C(1, a, B, Cc).tex}$를 조립제법으로 $${lin(r)}$로 나누면 몫의 계수는 차례로 $${row.slice(0, 3).join("$, $")}$이고 나머지는 $0$이다. 몫은 $${Q.tex}$이다.`,
-          `$${lin(r)}$로 나눈 몫을 바르게 구했다.`,
+          `조립제법(또는 나눗셈)의 틀은 바르게 세웠으나 몫의 계수 가운데 하나를 잘못 구했다.`,
           `직접 나누거나, 몫을 $x^2+px+q$로 놓고 $(${lin(r)})(x^2+px+q)$를 전개하여 계수를 견주어도 된다.`,
           `조립제법에서 $${r}$ 대신 $${-r}$를 곱해 내려 나머지가 $0$이 아닌데 몫을 그대로 썼다.`,
         ],
         [
           `몫 $${Q.tex}$는 곱이 $${s * t}$, 합이 $${-(s + t)}$인 두 수 $${-s}$, $${-t}$로 인수분해되어 $(${lin(s)})(${lin(t)})$이다. 따라서 $f(x)=(${lin(r)})(${lin(s)})(${lin(t)})$이다.`,
-          "몫을 두 일차식의 곱으로 바르게 인수분해했다.",
+          `몫을 두 일차식의 곱으로 바르게 인수분해했으나 $${lin(r)}$를 곱하여 $f(x)$의 인수분해로 쓰지 않았다.`,
           `몫에 다시 $x=${s}$를 넣어 $0$이 되는 것을 확인하고 조립제법으로 나누어도 된다.`,
           `곱이 $${s * t}$, 합이 $${s + t}$인 두 수를 골라 $(x${sgn(s)})(x${sgn(t)})$로 썼다.`,
         ],
@@ -600,23 +619,25 @@ const arrangeThreeLetters = spec({
       answer: `$(${L.tex})(${M.tex})$`,
       steps: [
         "문자마다 차수를 보고 차수가 가장 낮은 문자에 대하여 정리한다.",
+        // HC10113 검토: 부분 점수를 «한 것과 빠진 것»으로 적고, z로 정리하는 풀이 · x에 대한 이차식으로 바로 나누는
+        // 풀이를 기준마다 받는다. 마지막 기준의 오류는 정답에 이르지 않는 것으로 적는다.
         [
           `$x$는 이차, $y$와 $z$는 일차이므로 $y$에 대하여 정리하면 $(${L.times(p).tex})y$와 $y$가 없는 부분 $${rest.tex}$의 합이다.`,
-          "차수가 가장 낮은 문자를 골라 정리했다.",
-          `$z$에 대하여 정리하면 $(${M.times(r).tex})z$와 $z$가 없는 부분 $${X.times(M).tex}$의 합이고, 공통인수 $${M.tex}$로 묶어도 된다.`,
+          "차수가 가장 낮은 문자 $y$를 골랐으나 $y$의 계수나 $y$가 없는 부분을 잘못 모았다.",
+          `$z$에 대하여 정리하면 $(${M.times(r).tex})z$와 $z$가 없는 부분 $${X.times(M).tex}$의 합이고, 공통인수 $${M.tex}$로 묶어도 된다. 또 $x$에 대한 이차식 $x^2+(${Y.times(p).plus(Z.times(r)).plus(q).tex})x+(${Z.times(r).times(Y.times(p).plus(q)).tex})$로 정리하여 곱이 $${Z.times(r).times(Y.times(p).plus(q)).tex}$, 합이 $${Y.times(p).plus(Z.times(r)).plus(q).tex}$인 두 식 $${Z.times(r).tex}$, $${Y.times(p).plus(q).tex}$로 바로 인수분해해도 된다.`,
           "$x$에 대하여 정리하여 이차식으로 인수분해하려다 계수에 두 문자가 섞여 공통인수를 찾지 못했다.",
         ],
         [
-          `$y$가 없는 부분을 $x$에 대한 이차식으로 보면 곱이 $${Z.times(r * q).tex}$, 합이 $${Z.times(r).plus(q).tex}$인 두 식 $${Z.times(r).tex}$, $${q}$로 인수분해되어 $(${L.tex})(${xq.tex})$이다. 다른 인수는 $${xq.tex}$이다.`,
-          "$y$가 없는 부분을 바르게 인수분해했다.",
-          `$y$가 없는 부분을 $${Z.times(r).tex}(${xq.tex})+x(${xq.tex})$로 묶어도 된다.`,
+          `$y$가 없는 부분을 $x$에 대한 이차식으로 보면 곱이 $${Z.times(r * q).tex}$, 합이 $${Z.times(r).plus(q).tex}$인 두 식 $${Z.times(r).tex}$, $${q}$로 인수분해되어 $(${L.tex})(${xq.tex})$이다. 따라서 $y$의 계수와 $y$가 없는 부분에 공통인 인수는 $${L.tex}$이다.`,
+          "$y$가 없는 부분을 $x$에 대한 이차식으로 보았으나 두 인수 가운데 하나를 잘못 구했다.",
+          `$y$가 없는 부분을 $${Z.times(r).tex}(${xq.tex})+x(${xq.tex})$로 묶어도 된다. $z$에 대하여 정리했으면 $z$가 없는 부분을 $x(${M.tex})$로 묶은 것을, $x$에 대한 이차식으로 바로 나누었으면 그 인수분해를 이 기준의 답으로 본다.`,
           `$y$가 없는 부분을 $(${L.tex})(${X.minus(q).tex})$로 써서 상수의 부호를 반대로 보았다.`,
         ],
         [
           `따라서 주어진 식은 $${p === 1 ? "" : p === -1 ? "-" : p}(${L.tex})y+(${L.tex})(${xq.tex})=(${L.tex})(${M.tex})$이다.`,
-          "공통인수로 묶어 바르게 인수분해했다.",
+          `공통인수 $${L.tex}$를 찾았으나 묶은 뒤 남는 인수를 잘못 썼다.`,
           "두 일차식의 곱을 전개하여 처음 식과 같은지 확인해도 된다.",
-          `공통인수 $${L.tex}$로 묶을 때 $y$의 계수 $${p}$를 빠뜨렸다.`,
+          `공통인수 $${L.tex}$로 묶을 때 $y$의 항을 빠뜨리고 $(${L.tex})(${xq.tex})$로 썼다.`,
         ],
         `인수분해한 결과는 $(${L.tex})(${M.tex})$이다.`,
       ],
@@ -632,8 +653,9 @@ const arrangeThreeLetters = spec({
     const rz = int(coef(coef(yc, "z", 1), "x", 0));
     need(rz % p === 0);
     const L = E(`x+(${rz / p})z`);
-    const m = quotient(rest, L);
-    return res(f, [rest], [m], [f]);
+    // y가 없는 부분이 L로 나누어떨어져야 한다(나누어떨어지지 않으면 quotient가 멈춘다). 채점 줄 2는 공통인수 L을 본다.
+    quotient(rest, L);
+    return res(f, [rest], [L], [f]);
   },
 });
 
@@ -674,7 +696,9 @@ const cubeCycleValue = spec({
     "세 수 $a$, $b$, $c$에 대하여 $a-b=@$, $b-c=@$, $a+b+c=@$일 때, $a^3(b-c)+b^3(c-a)+c^3(a-b)$의 값은?",
   args: [],
   more: {
-    domain: "a-b=p, b-c=q는 ±1~5(p+q≠0, p≠q), a+b+c=s는 ±1~12(세 수가 정수)",
+    // HC10113 검토: 세 수가 작은 정수이면 값을 넣어 보아 바로 풀린다. 세 수가 정수가 아닌 합만 쓴다.
+    domain:
+      "a-b=p, b-c=q는 ±1~5(p+q≠0, p≠q), a+b+c=s는 ±1~12(세 수가 정수가 아님 — 값을 넣어 보아 풀 수 없음)",
     when: "실제로 그렇게 계산한 오답이 넷 이상이다.",
     branch: "세 수의 합이 양수 / 음수",
     load: "값의 절댓값 800 이하",
@@ -682,7 +706,7 @@ const cubeCycleValue = spec({
       spread(
         grid(nonzero(5), nonzero(5), nonzero(12)).filter(
           ([p, q, s]) =>
-            p + q !== 0 && p !== q && (((s - p - 2 * q) % 3) + 3) % 3 === 0,
+            p + q !== 0 && p !== q && (((s - p - 2 * q) % 3) + 3) % 3 !== 0,
         ),
         "cube-cycle-from-gaps-and-sum",
       ),
@@ -693,9 +717,10 @@ const cubeCycleValue = spec({
         (wrong.length < 4 && "오답이 모자람")
       );
     },
-    // 두 차의 짝(배수 · 순서 · 부호를 지움)이 같고 합의 크기가 같으면 같은 문항이다.
-    twin: (p, q, s) => `${gapsOf(p, q)}|${Math.abs(s)}`,
-    same: (p, q, s) => [`cub:${gapsOf(p, q)}|${Math.abs(s)}`],
+    // 두 차의 짝(배수 · 순서 · 부호를 지움)이 같으면 합만 바꾼 같은 문항이다(HC10113 검토 — 두 차가 같고 합만 다른
+    // 두 문항).
+    twin: (p, q) => gapsOf(p, q),
+    same: (p, q) => [`cub:${gapsOf(p, q)}`],
     count: 4,
   },
   make(p: number, q: number, s: number) {
@@ -717,11 +742,14 @@ const cubeCycleValue = spec({
   },
   check([p0, q0, s0]) {
     const [p, q, s] = [int(String(p0)), int(String(q0)), int(String(s0))];
-    const c = (s - p - 2 * q) / 3;
-    need(Number.isInteger(c));
-    const b = c + q;
-    const a = b + p;
-    return res(a ** 3 * (b - c) + b ** 3 * (c - a) + c ** 3 * (a - b), c - a);
+    // 세 수를 3배 한 정수로 계산한다(식은 4차 동차식이므로 값은 3⁴로 나눈 것).
+    const c = s - p - 2 * q;
+    need(c % 3 !== 0);
+    const b = c + 3 * q;
+    const a = b + 3 * p;
+    const top = a ** 3 * (b - c) + b ** 3 * (c - a) + c ** 3 * (a - b);
+    need(top % 81 === 0);
+    return res(top / 81, (c - a) / 3);
   },
 });
 
@@ -862,7 +890,7 @@ const commonLinearFactor = spec({
   concepts: [1],
   pre: [ZERO, VALUE],
   prompt:
-    "두 다항식 $@$, $@$에 공통인 인수 가운데 일차식이 $x+k$일 때, 상수 $k$의 값을 구하시오.",
+    "두 다항식 $@$, $@$에 공통인 인수 가운데 일차식이 $x+k$일 때, 정수 $k$의 값을 구하시오.",
   args: [],
   more: {
     domain:
@@ -927,7 +955,7 @@ const commonLinearFactor = spec({
       steps: [
         `첫째 식에 $x=${r}$을 넣으면 $0$이므로 조립제법으로 $${lin(r)}$로 나누면 $${F1.tex}=(${lin(r)})(${G1.tex})$이다.`,
         `둘째 식에 $x=${r}$을 넣으면 $0$이므로 같은 방법으로 $${F2.tex}=(${lin(r)})(${G2.tex})$이다.`,
-        `$${G1.tex}$와 $${G2.tex}$는 값이 $0$이 되는 정수가 없어 더 인수분해되지 않는다. 따라서 공통인 일차 인수는 $${lin(r)}$이고 $k=${-r}$이다.`,
+        `$${G1.tex}$와 $${G2.tex}$는 값이 $0$이 되는 정수가 없으므로 두 식에서 값이 $0$이 되는 정수는 모두 $${r}$ 하나뿐이다. $k$가 정수이면 $x+k$가 두 식의 인수일 때 $x=-k$에서 두 식의 값이 $0$이므로 $-k=${r}$이다. 따라서 공통인 일차 인수는 $${lin(r)}$이고 $k=${-r}$이다.`,
       ],
     };
   },
@@ -944,19 +972,22 @@ const commonLinearFactor = spec({
   },
 });
 
-/** 부피가 (x+α)(x+β)(x+γ)인 직육면체의 모서리의 합 */
+/**
+ * 부피가 (x+α)(x+β)(x+γ)인 직육면체의 가장 넓은 면의 넓이. HC10113 검토: 모서리의 합은 4(3x+α+β+γ)라 x²의 계수만
+ * 읽어도 답이 나와 인수분해가 필요 없었다. 가장 넓은 면은 세 길이를 알아야 고를 수 있다.
+ */
 const boxEdgeSum = spec({
   key: "box-edges-from-a-cubic-volume",
   format: "단답형",
   difficulty: "응용",
-  title: "부피의 식을 인수분해하여 구하는 모서리의 합",
+  title: "부피의 식을 인수분해하여 구하는 가장 넓은 면의 넓이",
   ability: "problem_solving",
-  plan: "부피의 식을 세 일차식의 곱으로 인수분해하고, 주어진 x에서 세 모서리의 길이를 구해 모서리 12개의 합을 구한다.",
+  plan: "부피의 식을 세 일차식의 곱으로 인수분해하고, 주어진 x에서 세 모서리의 길이를 구해 가장 긴 두 모서리로 이루어진 면의 넓이를 구한다.",
   why: "인수분해한 결과를 도형의 길이로 읽는 두 단계이다.",
   concepts: [1, 5],
   pre: [ZERO, VALUE],
   prompt:
-    "부피가 $@$인 직육면체의 세 모서리의 길이가 모두 $x$의 계수가 $1$이고 상수항이 정수인 $x$에 대한 일차식이다. $x=@$일 때, 이 직육면체의 모든 모서리의 길이의 합을 구하시오.",
+    "부피가 $@$인 직육면체의 세 모서리의 길이가 모두 $x$의 계수가 $1$이고 상수항이 정수인 $x$에 대한 일차식이다. $x=@$일 때, 이 직육면체의 면 가운데 넓이가 가장 큰 면의 넓이를 구하시오.",
   args: [],
   more: {
     domain: "세 일차식 x+α, x+β, x+γ의 α<β<γ는 -4~6, x는 5~12",
@@ -984,7 +1015,7 @@ const boxEdgeSum = spec({
   make(a: number, b: number, c: number, k: number) {
     const V = X.plus(a).times(X.plus(b)).times(X.plus(c));
     const lens = [k + a, k + b, k + c];
-    const total = 4 * (lens[0] + lens[1] + lens[2]);
+    const total = lens[1] * lens[2];
     const r = -a;
     const [Q] = V.div(X.minus(r));
     return {
@@ -997,7 +1028,7 @@ const boxEdgeSum = spec({
       steps: [
         `$x=${r}$을 넣으면 부피의 식이 $0$이 되므로 $${lin(r)}$이 인수이고, 조립제법으로 나누면 몫은 $${Q.tex}$이다.`,
         `$${Q.tex}=(${X.plus(b).tex})(${X.plus(c).tex})$이므로 부피의 식은 $(${X.plus(a).tex})(${X.plus(b).tex})(${X.plus(c).tex})$이고, 세 모서리의 길이는 $${X.plus(a).tex}$, $${X.plus(b).tex}$, $${X.plus(c).tex}$이다.`,
-        `$x=${k}$일 때 세 모서리의 길이는 $${lens.join("$, $")}$이고, 같은 길이의 모서리가 $4$개씩이므로 합은 $4\\times(${lens.join("+")})=${total}$이다.`,
+        `$x=${k}$일 때 세 모서리의 길이는 $${lens.join("$, $")}$이다. 직육면체의 면은 두 모서리로 이루어진 직사각형이므로 가장 넓은 면은 긴 두 모서리 $${lens[2]}$, $${lens[1]}$로 이루어지고, 넓이는 $${lens[2]}\\times ${lens[1]}=${total}$이다.`,
       ],
     };
   },
@@ -1006,98 +1037,8 @@ const boxEdgeSum = spec({
     const k = int(String(k0));
     const rs = rootsOf(f);
     need(rs.length === 3 && rs.every((v) => k - v > 0));
-    return res(
-      4 * rs.reduce((s, v) => s + (k - v), 0),
-      ...rs.map((v) => k - v),
-    );
-  },
-});
-
-/** (x+e)²(x²+qx+1)=(x²+2ex+1)(x²+qx+1) */
-const rq = (a: number, b: number) =>
-  `rq1:${least(
-    [a, b].sort((u, v) => u - v),
-    [-a, -b].sort((u, v) => u - v),
-  )}`;
-
-const reciprocalWithSquare = spec({
-  key: "reciprocal-quartic-with-a-square-factor",
-  format: "서술형",
-  difficulty: "응용",
-  title: "완전제곱식이 숨은 계수가 대칭인 사차식",
-  ability: "problem_solving",
-  plan: "x²으로 나누어 x+1/x=t로 놓고 t의 이차식을 인수분해한 뒤 되돌리고, 나온 이차식이 더 인수분해되는지 본다.",
-  why: "치환으로 두 이차식을 얻은 뒤 하나가 완전제곱식인 것까지 알아보아야 끝난다.",
-  concepts: [4],
-  pre: [ARRANGE, CROSS],
-  prompt: "다항식 $@$를 인수분해하시오. 그 과정도 서술하시오.",
-  args: [],
-  more: {
-    domain: "(x²+2ex+1)(x²+qx+1)에서 e는 ±1, q는 -5~5(±2와 2e가 아님)",
-    when: "x²+qx+1은 값이 0이 되는 정수가 없어 더 나뉘지 않는다.",
-    branch: "완전제곱식이 (x+1)² / (x-1)²",
-    load: "q의 절댓값 5 이하",
-    each: () =>
-      spread(
-        grid([1, -1], span(-5, 5)).filter(
-          ([, q]) => Math.abs(q) !== 2 && q !== 0,
-        ),
-        "reciprocal-quartic-with-a-square-factor",
-      ),
-    test: (e, q) => q === 2 * e && "같은 인수",
-    twin: (e, q) => least([e, q], [-e, -q]),
-    same: (e, q) => [polyKey(C(1, 2 * e, 1).times(C(1, q, 1))), rq(2 * e, q)],
-    count: 4,
-  },
-  make(e: number, q: number) {
-    const A = C(1, 2 * e, 1);
-    const G = C(1, q, 1);
-    const F = A.times(G);
-    const a = 2 * e + q;
-    const b = 2 + 2 * e * q;
-    const T = P.v("t");
-    const tq = T.pow(2)
-      .plus(T.times(a))
-      .plus(b - 2);
-    const sq = X.plus(e);
-    return {
-      branch: e > 0 ? "완전제곱식이 (x+1)²" : "완전제곱식이 (x-1)²",
-      slots: [F.tex],
-      answer: `$(${sq.tex})^2(${G.tex})$`,
-      steps: [
-        "계수가 가운데 항을 기준으로 대칭이므로 $x^2$으로 묶어 $x+\\dfrac{1}{x}$에 대한 식으로 바꾼다.",
-        [
-          `$x\\ne 0$일 때 주어진 식은 $x^2\\left(x^2+\\dfrac{1}{x^2}${sgn(a)}\\left(x+\\dfrac{1}{x}\\right)${sgn(b)}\\right)$이다. $x+\\dfrac{1}{x}=t$로 놓으면 $x^2+\\dfrac{1}{x^2}=t^2-2$이므로 괄호 안은 $${tq.tex}=(${T.plus(2 * e).tex})(${T.plus(q).tex})$이다.`,
-          "$t$에 대한 이차식을 바르게 세워 인수분해했다.",
-          `$x=${-e}$을 넣으면 $0$이므로 조립제법으로 $${sq.tex}$로 두 번 나누어 몫 $${G.tex}$를 얻어도 된다.`,
-          "$x^2+\\dfrac{1}{x^2}$을 $t^2+2$로 놓아 $t$에 대한 이차식의 상수항이 틀렸다.",
-        ],
-        [
-          `$x^2$을 두 인수에 하나씩 곱하면 주어진 식은 두 이차식 $${A.tex}$, $${G.tex}$의 곱이다. 두 다항식이 같으므로 이 등식은 $x=0$에서도 성립한다.`,
-          "치환한 식을 $x$에 대한 식으로 바르게 되돌렸다.",
-          `$(x^2+mx+1)(x^2+nx+1)$로 놓고 전개하여 $m+n=${a}$, $mn+2=${b}$에서 $m$, $n$을 구해도 된다.`,
-          `$x^2$을 곱하지 않고 $\\left(x+\\dfrac{1}{x}${sgn(2 * e)}\\right)\\left(x+\\dfrac{1}{x}${sgn(q)}\\right)$에서 멈추었다.`,
-        ],
-        [
-          `$${A.tex}=(${sq.tex})^2$이고, $${G.tex}$는 값이 $0$이 되는 정수가 없어 더 인수분해되지 않는다. 따라서 주어진 식은 $(${sq.tex})^2(${G.tex})$이다.`,
-          "완전제곱식을 알아보고 끝까지 인수분해했다.",
-          `$x=${-e}$을 넣으면 $${A.tex}$가 $0$이 되는 것으로 $${sq.tex}$가 인수임을 확인해도 된다.`,
-          `$${A.tex}$를 완전제곱식으로 보지 않고 그대로 두었다.`,
-        ],
-        `인수분해한 결과는 $(${sq.tex})^2(${G.tex})$이다.`,
-      ],
-    };
-  },
-  check([text]) {
-    const f = E(String(text));
-    const r = only(rootsOf(f));
-    const [h] = divide(f, E(`x-(${r})`));
-    const [g, left] = divide(h, E(`x-(${r})`));
-    need(left.size === 0 && rootsOf(g).length === 0);
-    const a = int(coef(f, "x", 3));
-    const b = int(coef(f, "x", 2));
-    need(int(coef(f, "x", 1)) === a && int(coef(f, "x", 0)) === 1);
-    return res(f, [E(`t^2+(${a})t+(${b - 2})`)], [g], [f]);
+    const ls = rs.map((v) => k - v).sort((u, v) => u - v);
+    return res(ls[1] * ls[2], ...ls);
   },
 });
 
@@ -1169,7 +1110,7 @@ const xyLinear = spec({
         ],
         [
           `$x$, $y$가 자연수이므로 $${X.plus(b).tex}\\ge ${1 + b}$, $${Y.plus(a).tex}\\ge ${1 + a}$이다. 곱이 $${N}$인 정수의 짝 가운데 이 범위에 드는 $(${X.plus(b).tex}, ${Y.plus(a).tex})$는 ${facts.replace(/\(/g, "$(").replace(/\)/g, ")$")}이다.`,
-          "두 인수의 범위를 정하고 약수의 짝을 빠짐없이 골랐다.",
+          "두 인수의 범위를 정했으나 그 범위에 드는 약수의 짝 가운데 일부를 빠뜨렸다.",
           `곱이 $${N}$인 정수의 짝을 모두 넣어 $x$, $y$가 자연수인 것만 남겨도 된다.`,
           neg
             ? `두 인수를 양수로만 보아 음수인 약수의 짝을 빠뜨렸다.`
@@ -1177,7 +1118,7 @@ const xyLinear = spec({
         ],
         [
           `각 짝에서 $x$, $y$를 구하면 ${list}이고 모두 $${pairs.length}$개이다.`,
-          "각 짝에서 순서쌍을 바르게 구했다.",
+          "짝에서 순서쌍을 구했으나 한 짝에서 $x$나 $y$를 잘못 구했다.",
           "구한 순서쌍을 처음 등식에 넣어 성립하는지 확인해도 된다.",
           `각 짝에서 $x$를 구할 때 $${b}$를 빼야 할 것을 더하였다.`,
         ],
@@ -1238,7 +1179,10 @@ function doubleWrongs(r: number, p: number) {
       k1 - k2,
       `완전제곱식이 되는 조건을 $k=-\\left(\\dfrac{${p}}{2}\\right)^2$으로 놓았다.`,
     ],
-    [k1 + k2 * 2, `완전제곱식이 되는 조건을 $k=\\dfrac{${p}^2}{2}$로 놓았다.`],
+    [
+      k1 + k2 * 2,
+      `완전제곱식이 되는 조건을 $k=\\dfrac{${w(p)}^2}{2}$로 놓았다.`,
+    ],
   ];
   return { k1, k2, wrong: distinct(String(k1 + k2), list) };
 }
@@ -1293,7 +1237,7 @@ const doubleFactorConstants = spec({
         answer: `$${k1 + k2}$`,
         steps: [
           `$k$에 대하여 정리하면 $${C(1, p - r, -p * r, 0).tex}+k(${lin(r)})$이고, $${C(1, p - r, -p * r, 0).tex}=x(${lin(r)})(${X.plus(p).tex})$이므로 주어진 식은 $(${lin(r)})(x^2${sgn(p)}x+k)$이다.`,
-          `$x^2${sgn(p)}x+k$가 $${lin(r)}$을 인수로 가지면 $${r * r}${sgn(p * r)}+k=0$이므로 $k=${k1}$이다.`,
+          `$(x-\\alpha)^2$ 꼴의 인수가 생기려면 이차식 $x^2${sgn(p)}x+k$가 남은 일차식 $${lin(r)}$을 인수로 갖거나, 스스로 완전제곱식이어야 한다. $x^2${sgn(p)}x+k$가 $${lin(r)}$을 인수로 가지면 $${r * r}${sgn(p * r)}+k=0$이므로 $k=${k1}$이다.`,
           `$x^2${sgn(p)}x+k$가 완전제곱식이면 $(x${sgn(half)})^2$이므로 $k=${k2}$이다.`,
           `두 값은 서로 다르므로 구하는 합은 $${k1}${sgn(k2)}=${k1 + k2}$이다.`,
         ],
@@ -1437,16 +1381,19 @@ const primeValuesOfCubic = spec({
     const nG = nOf(G);
     const b1 = B(r + 1);
     const ans = all.map((n) => `$n=${n}$`).join(", ");
-    const oneText = one.length
-      ? `$${nG}=1$인 자연수는 $${one.join("$, $")}$이고, 이때 $n${sgn(-r)}$의 값은 $${one.map((n) => n - r).join("$, $")}$이다. 이 가운데 소수인 것은 ${
-          one.filter((n) => isP(n - r)).length
-            ? one
-                .filter((n) => isP(n - r))
-                .map((n) => `$n=${n}$일 때`)
-                .join(", ")
-            : "없다"
-        }.`
-      : `$${nG}=1$인 자연수는 없다.`;
+    // HC10113 검토: 값이 하나뿐인데 «이 가운데 소수인 것은 없다»로 여럿처럼 썼다.
+    const good = one.filter((n) => isP(n - r));
+    const oneText = !one.length
+      ? `$${nG}=1$인 자연수는 없다.`
+      : one.length === 1
+        ? `$${nG}=1$인 자연수는 $n=${one[0]}$이고, 이때 $n${sgn(-r)}=${one[0] - r}$이므로 소수${good.length ? "이다" : "가 아니다"}.`
+        : `$${nG}=1$인 자연수는 $${one.join("$, $")}$이고, 이때 $n${sgn(-r)}$의 값은 차례로 $${one.map((n) => n - r).join("$, $")}$이다. ${
+            good.length
+              ? `이 가운데 소수가 되는 것은 ${good.map((n) => `$n=${n}$`).join(", ")}일 때이다.`
+              : "어느 값도 소수가 아니다."
+          }`;
+    // 자연수에서 이차식의 가장 작은 값(꼭짓점에 가장 가까운 자연수)
+    const low = span(1, 40).reduce((m, n) => (B(n) < B(m) ? n : m), 1);
     return {
       branch: one.length
         ? "이차식이 1이 되는 자연수가 있음"
@@ -1457,19 +1404,19 @@ const primeValuesOfCubic = spec({
         `$n=${r}$을 넣으면 $0$이 되므로 $n${sgn(-r)}$이 인수이다.`,
         [
           `조립제법으로 나누면 몫은 $${nG}$이므로 주어진 식은 $(n${sgn(-r)})(${nG})$이다.`,
-          "주어진 식을 바르게 인수분해했다.",
+          `$n${sgn(-r)}$이 인수임은 찾았으나 몫의 계수를 잘못 구했다.`,
           `직접 나누거나, 몫을 $n^2+an+b$로 놓고 $(n${sgn(-r)})(n^2+an+b)$를 전개하여 계수를 견주어도 된다.`,
           `$n=${-r}$을 넣어 인수를 $n${sgn(r)}$로 보았다.`,
         ],
         [
-          `자연수 $n$에서 $${nG}\\ge 1$이므로, 값이 양수이려면 $n${sgn(-r)}\\ge 1$이어야 한다. 소수는 $1$과 자기 자신의 곱으로만 나타나므로 두 인수 가운데 하나가 $1$이다.`,
-          "두 인수의 부호를 따지고 하나가 $1$이어야 함을 밝혔다.",
+          `$${nG}=${squareForm(p, q, "n")}$이므로 이 값은 $n$이 $${halfOf(p)}$에 가까울수록 작고, 자연수 $n$에서 가장 작은 값은 $n=${low}$일 때의 $${B(low)}$이다. 따라서 자연수 $n$에서 $${nG}\\ge ${B(low)}$이므로, 주어진 식의 값이 양수이려면 $n${sgn(-r)}\\ge 1$이어야 한다. 소수는 $1$과 자기 자신의 곱으로만 나타나므로 두 인수 가운데 하나가 $1$이다.`,
+          `두 인수 가운데 하나가 $1$이어야 함은 밝혔으나 $${nG}$가 늘 양수인 까닭이나 $n${sgn(-r)}$의 부호를 따지지 않았다.`,
           `$n=1$부터 차례로 넣어 값을 구하고, $n${sgn(-r)}$과 $${nG}$가 모두 $2$ 이상이면 소수가 아님을 써서 확인해도 된다.`,
           `$n${sgn(-r)}=1$인 경우만 보고 $${nG}=1$인 경우를 따지지 않았다.`,
         ],
         [
-          `$n${sgn(-r)}=1$이면 $n=${r + 1}$이고, 이때 $${nG}=${b1}$${isP(b1) ? "은 소수이다" : "은 소수가 아니다"}. ${oneText}`,
-          "두 경우를 모두 따져 알맞은 $n$을 골랐다.",
+          `$n${sgn(-r)}=1$이면 $n=${r + 1}$이고, 이때 $${nG}=${b1}$이므로 소수${isP(b1) ? "이다" : "가 아니다"}. ${oneText}`,
+          "두 경우를 나누었으나 한 경우에서 다른 인수가 소수인지 판단을 잘못했다.",
           "구한 $n$을 처음 식에 넣어 값이 소수인지 확인해도 된다.",
           "두 인수 가운데 하나가 $1$일 때 다른 인수가 소수인지 확인하지 않았다.",
         ],
@@ -1516,7 +1463,8 @@ function sharedWrongs(r: number, p: number, s: number, t: number) {
 const sharedFactorConstants = spec({
   key: "constants-giving-a-shared-linear-factor",
   format: "객관식",
-  difficulty: "심화중",
+  // HC10113 검토: 같은 차시의 심화하 «같은 인수가 두 번 나오게 하는 상수»와 생각의 걸음이 같다.
+  difficulty: "심화하",
   title: "두 다항식이 공통인 일차 인수를 갖게 하는 상수",
   ability: "reasoning",
   plan: "k에 대하여 정리하여 f(x)=(x-r)(x²+px+k)로 고치고, g(x)의 두 인수가 각각 x²+px+k의 인수가 되는 경우로 나눈다.",
@@ -1586,12 +1534,12 @@ const sharedFactorConstants = spec({
   },
 });
 
-/** a<b<c 자연수, a+b+c=s, (a+b)(b+c)(c+a)=V → abc */
+/** a≤b≤c 자연수, a+b+c=s, (a+b)(b+c)(c+a)=V → abc (순서를 뺀 세 수) */
 function sumProductTriples(s: number, V: number) {
   const out: number[][] = [];
   for (const a of span(1, s))
-    for (const b of span(a + 1, s))
-      for (const c of span(b + 1, s))
+    for (const b of span(a, s))
+      for (const c of span(b, s))
         if (a + b + c === s && (a + b) * (b + c) * (c + a) === V)
           out.push([a, b, c]);
   return out;
@@ -1599,7 +1547,8 @@ function sumProductTriples(s: number, V: number) {
 const pairSumsToProduct = spec({
   key: "product-of-three-from-sum-and-pair-sums",
   format: "단답형",
-  difficulty: "심화중",
+  // HC10113 검토: 같은 차시의 심화하와 생각의 걸음이 같다. 쓰이지 않던 조건 a<b<c를 뺐다.
+  difficulty: "심화하",
   title: "합과 두 수씩의 합의 곱으로 정하는 세 수의 곱",
   ability: "reasoning",
   plan: "a+b=s-c처럼 바꾸어 (s-a)(s-b)(s-c)=V로 놓고, 합이 2s인 V의 세 약수를 찾아 a, b, c를 정한다.",
@@ -1607,7 +1556,7 @@ const pairSumsToProduct = spec({
   concepts: [3, 5],
   pre: [ARRANGE, VALUE],
   prompt:
-    "세 자연수 $a$, $b$, $c$($a<b<c$)가 $a+b+c=@$, $(a+b)(b+c)(c+a)=@$를 만족시킬 때, $abc$의 값을 구하시오.",
+    "세 자연수 $a$, $b$, $c$가 $a+b+c=@$, $(a+b)(b+c)(c+a)=@$를 만족시킬 때, $abc$의 값을 구하시오.",
   args: [],
   more: {
     domain: "세 자연수 a<b<c는 1~12",
@@ -1644,12 +1593,13 @@ const pairSumsToProduct = spec({
     const all = span(1, V)
       .filter((A) => V % A === 0)
       .flatMap((A) =>
-        span(1, A - 1)
-          .filter((B) => (V / A) % B === 0 && V / A / B < B)
+        span(1, A)
+          .filter((B) => (V / A) % B === 0 && V / A / B <= B)
           .map((B) => [A, B, V / A / B]),
       );
     const sum = all.filter(([A, B, Cc]) => A + B + Cc === 2 * s);
     const ok = sum.filter(([A, B, Cc]) => B + Cc > A);
+    const show = (t: number[]) => `$(${t.join(", ")})$`;
     return {
       branch:
         sum.length > 1
@@ -1659,9 +1609,9 @@ const pairSumsToProduct = spec({
       answer: `$${a * b * c}$`,
       steps: [
         `$a+b=${s}-c$, $b+c=${s}-a$, $c+a=${s}-b$이므로 $(${s}-a)(${s}-b)(${s}-c)=${V}$이다.`,
-        `$A=${s}-a$, $B=${s}-b$, $C=${s}-c$로 놓으면 $A>B>C>0$, $A+B+C=${2 * s}$, $ABC=${V}$이다.`,
-        `곱이 $${V}$이고 합이 $${2 * s}$인 세 자연수 $A>B>C$는 ${sum.map(([A, B, Cc]) => `$(${A}, ${B}, ${Cc})$`).join(", ")}${sum.length > 1 ? `이고, $a=\\dfrac{B+C-A}{2}$가 자연수인 것은 $(${ok[0].join(", ")})$뿐이다` : "이다"}.`,
-        `따라서 $a=${s}-${b + c}=${a}$, $b=${s}-${a + c}=${b}$, $c=${s}-${a + b}=${c}$이고 $abc=${a * b * c}$이다.`,
+        `$A=${s}-a$, $B=${s}-b$, $C=${s}-c$로 놓으면 $A$, $B$, $C$는 자연수이고 $A+B+C=${2 * s}$, $ABC=${V}$이다. 또 $a=${s}-A=\\dfrac{B+C-A}{2}$이므로 $a$, $b$, $c$가 자연수이려면 세 수 $A$, $B$, $C$ 가운데 어느 것도 나머지 둘의 합보다 작아야 한다.`,
+        `곱이 $${V}$이고 합이 $${2 * s}$인 세 자연수는 순서를 생각하지 않으면 ${sum.map(show).join(", ")}${sum.length > 1 ? `이고, 가장 큰 수가 나머지 둘의 합보다 작은 것은 ${show(ok[0])}뿐이다` : "이고, 가장 큰 수가 나머지 둘의 합보다 작다"}.`,
+        `따라서 $a$, $b$, $c$는 순서를 생각하지 않으면 $${s}-${b + c}=${a}$, $${s}-${a + c}=${b}$, $${s}-${a + b}=${c}$이고 $abc=${a * b * c}$이다.`,
       ],
     };
   },
@@ -1669,7 +1619,7 @@ const pairSumsToProduct = spec({
     const [s, V] = [int(String(s0)), int(String(V0))];
     const found = sumProductTriples(s, V);
     const [a, b, c] = only(found);
-    return res(a * b * c, eq("a", a), eq("b", b), eq("c", c));
+    return res(a * b * c, a, b, c);
   },
 });
 
@@ -1685,6 +1635,44 @@ function quotientIntegers(p: number, q: number, u: number, v: number) {
     ...new Set([...zero, ...near.filter((n) => R(n) % g(n) === 0)]),
   ].sort((x, y) => x - y);
   return { g, R, near, zero, good };
+}
+/**
+ * n²+cn+d≤0의 정수해를 까닭과 함께(HC10113 검토 — «이 부등식을 만족시키는 정수는 …뿐이다»에 까닭이 없었다).
+ * c가 짝수이면 (n+c/2)²≤K, 홀수이면 양변에 4를 곱해 (2n+c)²≤D로 범위를 좁힌다.
+ */
+function ineqText(c: number, d: number) {
+  const sols = span(-60, 60).filter((n) => n * n + c * n + d <= 0);
+  const h = nOf(C(1, c, d));
+  const list = sols.length
+    ? `정수 $n$은 $${sols.join("$, $")}$이다`
+    : "만족시키는 정수 $n$이 없다";
+  if (c % 2 === 0) {
+    const e = c / 2;
+    const K = e * e - d;
+    const sq = e === 0 ? "n^2" : `(n${sgn(e)})^2`;
+    if (K < 0)
+      return {
+        sols,
+        text: `$${h}\\le 0$인데 $${e === 0 ? h : `${h}=${sq}${sgn(-K)}`}>0$이므로 ${list}`,
+      };
+    const s = Math.floor(Math.sqrt(K));
+    return {
+      sols,
+      text: `$${h}\\le 0$, 곧 $${sq}\\le ${K}$이므로 $${-e - s}\\le n\\le ${-e + s}$이고, ${list}`,
+    };
+  }
+  const D = c * c - 4 * d;
+  const sq = `(2n${sgn(c)})^2`;
+  if (D < 1)
+    return {
+      sols,
+      text: `$${h}\\le 0$이고 양변에 $4$를 곱하면 $${sq}\\le ${D}$인데 $2n${sgn(c)}$는 홀수이므로 ${list}`,
+    };
+  const s = Math.floor(Math.sqrt(D));
+  return {
+    sols,
+    text: `$${h}\\le 0$이고 양변에 $4$를 곱하면 $${sq}\\le ${D}$이므로 $|2n${sgn(c)}|\\le ${s}$이고, ${list}`,
+  };
 }
 const polynomialQuotientIntegers = spec({
   key: "integers-making-a-polynomial-quotient-integer",
@@ -1711,10 +1699,19 @@ const polynomialQuotientIntegers = spec({
         "integers-making-a-polynomial-quotient-integer",
       ),
     test: (p, q, m, u, v) => {
-      const { g, good } = quotientIntegers(p, q, u, v);
+      const { g, R, near, good } = quotientIntegers(p, q, u, v);
       const F = C(1, p, q).times(X.plus(m)).plus(C(u, v));
+      // 해설의 두 부등식에서 얻은 정수가 크기 비교로 남는 후보와 같아야 한다.
+      const both = [
+        ...new Set([
+          ...ineqText(p - u, q - v).sols,
+          ...ineqText(p + u, q + v).sols,
+        ]),
+      ].sort((x, y) => x - y);
+      const cand = near.filter((n) => R(n) !== 0);
       return (
-        (span(-60, 60).some((n) => g(n) === 0) && "나누는 식이 0이 됨") ||
+        (both.join() !== cand.join() && "해설의 후보가 맞지 않음") ||
+        (span(-60, 60).some((n) => g(n) < 1) && "나누는 식이 양수가 아님") ||
         ((good.length < 2 || good.length > 6) && "개수가 맞지 않음") ||
         (!small(F, 30) && "계수가 큼")
       );
@@ -1741,7 +1738,8 @@ const polynomialQuotientIntegers = spec({
         zero.length
           ? `$${Rt}=0$이면 $n=${zero[0]}$이고, 이때 값은 정수이다.`
           : `$${Rt}=0$이 되는 정수 $n$은 없다.`,
-        `$${Rt}\\ne 0$이면 $|${nOf(G)}|\\le|${Rt}|$이어야 한다. 이 부등식을 만족시키는 정수는 $${cand.join("$, $")}$뿐이다.`,
+        `$${nOf(G)}=${squareForm(p, q, "n")}>0$이므로 정수 $n$에서 $${nOf(G)}$는 $1$ 이상의 정수이다. $${Rt}\\ne 0$이면 $${nOf(G)}$가 $${Rt}$의 약수이므로 $${nOf(G)}\\le|${Rt}|$이어야 하고, 나머지의 부호에 따라 $${Rt}>0$일 때 $${nOf(G)}\\le ${Rt}$, $${Rt}<0$일 때 $${nOf(G)}\\le ${nOf(C(-u, -v))}$이다.`,
+        `$${nOf(G)}\\le ${Rt}$이면 ${ineqText(p - u, q - v).text}. $${nOf(G)}\\le ${nOf(C(-u, -v))}$이면 ${ineqText(p + u, q + v).text}. 따라서 후보는 $${cand.join("$, $")}$뿐이다.`,
         `이 가운데 실제로 나누어떨어지는 것은 ${
           cand
             .filter((n) => R(n) % g(n) === 0)
@@ -1779,7 +1777,6 @@ export const x13Extra: readonly HighSpec[] = [
   integerQuotientCount,
   commonLinearFactor,
   boxEdgeSum,
-  reciprocalWithSquare,
   xyLinear,
   doubleFactorConstants,
   threeLinearKs,
