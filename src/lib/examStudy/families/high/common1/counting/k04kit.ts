@@ -63,7 +63,16 @@ export const groupWays = (sizes: readonly number[]) =>
 /** 이름 없는 묶음으로 나누는 식과 값. 크기가 같은 묶음이 없으면 나누지 않는다. */
 export const groupT = (sizes: readonly number[]) => {
   const sorted = [...sizes].sort((a, b) => b - a);
-  const head = prodCT(sorted);
+  // 한 개짜리 묶음도 고르는 식으로 쓴다. 나누는 수 앞의 맨 수(`\times 2\div 2!`)는 어디서 왔는지 안 보인다.
+  let left = sorted.reduce((s, x) => s + x, 0);
+  const head = sorted
+    .slice(0, -1)
+    .map((s) => {
+      const t = cT(left, s);
+      left -= s;
+      return t;
+    })
+    .join("\\times ");
   const v = groupWays(sorted);
   if (!repeats(sorted).length)
     return sorted.length === 2
@@ -71,7 +80,7 @@ export const groupT = (sizes: readonly number[]) => {
       : `${head}=${v}`;
   return `${head}\\div ${repeatT(sorted)}=${v}`;
 };
-/** n개를 parts개(0이면 두 개 이상 몇 개든)의 묶음으로, 묶음마다 min개 이상 나누는 크기의 짝(큰 것부터) */
+/** n개를 parts개(0이면 두 개 이상 몇 개든)의 묶음으로, 묶음마다 min개 이상 나누는 크기들(큰 것부터) */
 export function sizePatterns(n: number, parts: number, min: number) {
   const out: number[][] = [];
   const go = (left: number, cap: number, cur: number[]) => {
@@ -173,7 +182,7 @@ export function insides(l: Part, r: Part) {
   return {
     ways: PART[l].ways * PART[r].ways,
     text: said.length
-      ? `쪽마다 팀을 넣는 방법은 ${said.join(", ")}이다.`
+      ? `쪽마다 팀을 넣는 방법을 센다. ${said.join(", ")}이다.`
       : "쪽마다 팀이 맞붙는 방법은 하나로 정해진다.",
   };
 }
