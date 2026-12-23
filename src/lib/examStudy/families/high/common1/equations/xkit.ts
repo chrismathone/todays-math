@@ -1,0 +1,123 @@
+/**
+ * 방정식 차시(HC10201~) 확장 판이 함께 쓰는 도구. 검산 쪽 도구(`check.ts`)와 저작 쪽 표기 도구를 섞지 않는다:
+ * `audit`은 인쇄된 글(발문의 칸)이나 조건값에서 다시 계산하고, 오답 설명의 글을 열쇠로 견준다.
+ */
+import { aim, seat } from "../../more";
+import type { HighCase, HighSpec, Wrong } from "../../spec";
+
+/** 오답의 값을 수로 읽는다. 수가 아니면 글 그대로. */
+const valueOf = (v: Wrong[0]) => String(v).replace(/\$/g, "").trim();
+
+/** 오답 목록에서 앞의 서로 다른 넷 */
+export function firstFour(item: HighCase): Wrong[] {
+  const seen = new Set([valueOf(item.answer)]);
+  const out: Wrong[] = [];
+  for (const w of item.wrong ?? []) {
+    const k = valueOf(w[0]);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(w);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+/**
+ * 오답의 값이 설명대로 계산한 값과 같은지. 다르면 그 까닭. 보기로 쓰일 수 있는 모든 오답을 본다(정답 자리를 돌리면
+ * 뒤의 오답도 보기가 된다).
+ */
+export function mismatch(
+  item: HighCase,
+  expect: Readonly<Record<string, number | string>>,
+): string | false {
+  if (firstFour(item).length < 4) return "서로 다른 오답이 넷이 아님";
+  for (const [v, why] of item.wrong ?? []) {
+    if (!(why in expect)) return `설명을 계산으로 확인하지 못한 오답: ${why}`;
+    const want = expect[why];
+    const same =
+      typeof want === "number"
+        ? Number(valueOf(v)) === want
+        : valueOf(v) === want;
+    if (!same) return `«${why}»대로 하면 ${want}인데 보기는 ${v}`;
+  }
+  return false;
+}
+/** 공개한 유형의 풀이 함수로 문항을 만든다(늘린 판의 글과 같은 함수). */
+export function baseOf(specs: readonly HighSpec[]) {
+  return (key: string, ...args: unknown[]): HighCase => {
+    const s = specs.find((v) => v.key === key);
+    if (!s) throw Error(key);
+    return (s.make as (...a: unknown[]) => HighCase)(...args);
+  };
+}
+/** 저작한 오답 앞의 n개만 남기고(이웃한 수로 채운 오답을 걷는다) 정답 자리를 조건마다 돌린다. */
+export const keep =
+  (n: number) =>
+  (item: HighCase, ...args: unknown[]) =>
+    aim({ ...item, wrong: (item.wrong ?? []).slice(0, n) }, seat(args));
+/** 오답을 통째로 바꾸고 정답 자리를 조건마다 돌린다. */
+export const rewrite = (
+  item: HighCase,
+  wrong: readonly Wrong[],
+  args: readonly unknown[],
+) => aim({ ...item, wrong: [...wrong] }, seat(args));
+/**
+ * 조건의 해시가 정한 정답 자리(`seat`)에 정답을 놓을 수 있는지. `aim`은 그 자리에 놓을 수 없으면 가장 가까운 끝으로
+ * 붙어, 오답이 정답의 한쪽에 몰린 유형은 정답 번호도 한곳에 몰린다(HC10201 grid ②③ 다섯씩, count-neither ④ 여섯).
+ * 놓을 수 있는 조건만 남기면 정답 자리는 해시를 따라 고르게 퍼진다. `test`에서 쓴다.
+ */
+export function fits(
+  answer: number,
+  wrong: readonly Wrong[],
+  args: readonly unknown[],
+): boolean {
+  const seen = new Set<number>([answer]);
+  let [lo, hi] = [0, 0];
+  for (const [v] of wrong) {
+    const x = Number(valueOf(v));
+    if (!Number.isFinite(x) || seen.has(x)) continue;
+    seen.add(x);
+    if (x < answer) lo++;
+    else hi++;
+  }
+  const at = seat(args);
+  return at >= Math.max(0, 4 - hi) && at <= Math.min(4, lo);
+}
+/** `fits`를 지난 조건의 정답을 해시가 정한 자리에 놓는다. */
+export const evenly = (item: HighCase, args: readonly unknown[]): HighCase =>
+  aim(item, seat(args));
+/**
+ * 두 후보 목록을 정해진 차례로 짝짓는다(모든 짝을 만들면 너무 많을 때). 두 목록을 각각 섞은 차례에서 i번째끼리,
+ * 짧은 쪽은 걸음을 달리하여 되풀이한다. 난수를 쓰지 않으므로 언제나 같은 짝이 나온다.
+ */
+export function pairUp<A, B>(a: readonly A[], b: readonly B[]): [A, B][] {
+  const n = Math.max(a.length, b.length);
+  let step = 7;
+  while (gcd(step, b.length) !== 1) step++;
+  return Array.from(
+    { length: n },
+    (_, i) => [a[i % a.length], b[(i * step + 3) % b.length]] as [A, B],
+  );
+}
+/** 정수의 최대공약수 */
+export const gcd = (a: number, b: number): number =>
+  b ? gcd(b, a % b) : Math.abs(a);
+/** 여러 꼴 가운데 사전순으로 가장 앞의 것 */
+export const least = (...keys: string[]) => [...keys].sort()[0];
+/** 수 뒤의 목적격 조사 */
+export const eul = (k: number) =>
+  [0, 1, 3, 6, 7, 8].includes(Math.abs(k) % 10) ? "을" : "를";
+/** 수 뒤의 주격 조사 */
+export const iga = (k: number) =>
+  [0, 1, 3, 6, 7, 8].includes(Math.abs(k) % 10) ? "이" : "가";
+/** 일차식 px+qy+c의 글. 계수 1은 쓰지 않는다. */
+export function lin2(p: number, q: number, c = 0, u = "x", v = "y"): string {
+  const term = (k: number, l: string, first: boolean) => {
+    if (!k) return "";
+    const size = Math.abs(k) === 1 ? "" : `${Math.abs(k)}`;
+    return `${k < 0 ? "-" : first ? "" : "+"}${size}${l}`;
+  };
+  const head = term(p, u, true);
+  const mid = term(q, v, !head);
+  const tail = c ? `${c < 0 ? "-" : head || mid ? "+" : ""}${Math.abs(c)}` : "";
+  return `${head}${mid}${tail}` || "0";
+}
