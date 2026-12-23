@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 
-import { uuidSchema } from "./common.contract";
+import { isoDateSchema, uuidSchema } from "./common.contract";
 import { englishQuestionTypeSchema } from "./english.contract";
 
 export const ENGLISH_READING_SNAPSHOT_VERSION = 1;
@@ -261,3 +261,53 @@ export const englishReadingGradeSchema = z.strictObject({
   provisional: z.boolean(),
 });
 export type EnglishReadingGrade = z.infer<typeof englishReadingGradeSchema>;
+
+// ─────────────────────────────────────────────
+// 과제 만들기(교사)
+// ─────────────────────────────────────────────
+
+export const ENGLISH_READING_CLASSES_MAX = 30;
+export const ENGLISH_READING_STUDENTS_MAX = 300;
+
+export const englishReadingTaskCreateSchema = z
+  .strictObject({
+    /** 멱등 열쇠 — 화면이 만들기 창마다 하나 */
+    requestId: uuidSchema,
+    title: z.string().trim().min(1).max(160),
+    /** 담을 세트 — 차례가 푸는 차례다 */
+    setIds: z.array(uuidSchema).min(1).max(ENGLISH_READING_SETS_MAX),
+    classIds: z.array(uuidSchema).max(ENGLISH_READING_CLASSES_MAX).default([]),
+    studentIds: z
+      .array(uuidSchema)
+      .max(ENGLISH_READING_STUDENTS_MAX)
+      .default([]),
+    startDate: isoDateSchema,
+    endDate: isoDateSchema.nullable(),
+    rules: englishReadingRulesSchema.default(ENGLISH_READING_DEFAULT_RULES),
+  })
+  .superRefine((input, ctx) => {
+    if (new Set(input.setIds).size !== input.setIds.length)
+      ctx.addIssue({
+        code: "custom",
+        path: ["setIds"],
+        message: "같은 세트를 두 번 담을 수 없습니다.",
+      });
+    if (!input.classIds.length && !input.studentIds.length)
+      ctx.addIssue({
+        code: "custom",
+        path: ["classIds"],
+        message: "받을 반이나 학생을 고르세요.",
+      });
+    if (input.endDate !== null && input.endDate < input.startDate)
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: "마감이 시작보다 앞섭니다.",
+      });
+  });
+export type EnglishReadingTaskCreate = z.infer<
+  typeof englishReadingTaskCreateSchema
+>;
+export type EnglishReadingTaskCreateInput = z.input<
+  typeof englishReadingTaskCreateSchema
+>;

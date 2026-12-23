@@ -1,0 +1,444 @@
+/**
+ * 지문 과제 — 표 읽기 · 쓰기. 표는 미적용 초안 `prisma/drafts/english-reading-task-tables.sql` 의 것이다.
+ *
+ * 🔴 모든 SQL 매개변수에 형을 적는다(`$1::uuid` · `$2::jsonb` …) — Prisma 6 은 문자열을 text 로 보낸다
+ *    (교훈 2026-11-25). 시험은 PGlite 에 Prisma 의 형을 흉내 내어 돈다(`englishReadingFixture.ts`).
+ * 🔴 날짜 · 시각은 글자로 꺼낸다(`to_char`) — 드라이버마다 Date 로 바꾸는 방식이 달라서.
+ * 표가 없으면(42P01 …) `ReadingUnavailableError`(503) — DB 먼저 · 코드 나중을 지키지 않은 배포가 500 이 되지 않게.
+ */
+import {
+  englishReadingAttemptStateSchema,
+  englishReadingGradeSchema,
+  englishReadingRulesSchema,
+  englishReadingSnapshotSchema,
+  type EnglishReadingAttemptState,
+  type EnglishReadingGrade,
+  type EnglishReadingRules,
+  type EnglishReadingSnapshot,
+} from "@/contracts/englishReading.contract";
+
+export interface ReadingSql {
+  query<T extends object>(
+    sql: string,
+    values?: readonly unknown[],
+  ): Promise<T[]>;
+}
+export interface ReadingDatabase extends ReadingSql {
+  transaction<T>(run: (tx: ReadingSql) => Promise<T>): Promise<T>;
+}
+
+export class ReadingError extends Error {
+  /** `detail` 은 응답 본문에 `error` 옆으로 붙는다(예: 얼리지 못한 자리 `issues`) */
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly detail?: Record<string, unknown>,
+  ) {
+    super(message);
+    this.name = "ReadingError";
+  }
+}
+export class ReadingUnavailableError extends ReadingError {
+  constructor() {
+    super(
+      503,
+      "UNAVAILABLE",
+      "지문 과제 저장소가 준비되지 않았습니다. DB 적용 후 다시 이용해 주세요.",
+    );
+  }
+}
+export const readingNotFound = () =>
+  new ReadingError(404, "NOT_FOUND", "과제를 찾을 수 없습니다.");
+export const readingConflict = () =>
+  new ReadingError(
+    409,
+    "CONFLICT",
+    "다른 화면에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
+  );
+export const readingInvalid = (
+  message: string,
+  detail?: Record<string, unknown>,
+) => new ReadingError(400, "VALIDATION_ERROR", message, detail);
+
+/** 표 · 칸이 없을 때만 503 — 다른 실패를 «DB 적용 안내»로 바꾸지 않는다 */
+export function readingDatabaseError(error: unknown): never {
+  const e = error as { code?: string; meta?: { code?: string } };
+  if (
+    ["42P01", "42703", "P2021", "P2022"].includes(e?.code ?? "") ||
+    ["42P01", "42703"].includes(e?.meta?.code ?? "")
+  )
+    throw new ReadingUnavailableError();
+  throw error;
+}
+
+const TS = (col: string) =>
+  `to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+const DAY = (col: string) => `to_char(${col}, 'YYYY-MM-DD')`;
+
+/** `ownedRowsWhere` 와 같은 조건 — 서비스 관리자는 전부 · 지점 관리자는 그 지점 · 그 밖은 내 것(내 지점 또는 지점 없음) */
+export interface ReadingViewer {
+  id: string;
+  isAdmin?: boolean;
+  isSuperAdmin?: boolean;
+  branchId?: string | null;
+}
+function taskScope(viewer: ReadingViewer, first: number) {
+  if (viewer.isSuperAdmin === true) return { sql: "TRUE", values: [] };
+  if (viewer.isAdmin === true && viewer.branchId)
+    return { sql: `t.branch_id = $${first}::uuid`, values: [viewer.branchId] };
+  return {
+    sql: `t.owner_id = $${first}::uuid AND (t.branch_id IS NULL OR t.branch_id = $${first + 1}::uuid)`,
+    values: [viewer.id, viewer.branchId ?? null],
+  };
+}
+
+// ── 과제 ────────────────────────────────────────────────────────────────
+
+export interface TaskRow {
+  id: string;
+  owner_id: string;
+  branch_id: string | null;
+  request_digest: string;
+  revision: number;
+  title: string;
+  snapshot: EnglishReadingSnapshot;
+  rules: EnglishReadingRules;
+  start_date: string;
+  end_date: string | null;
+  released_at: string | null;
+  created_at: string;
+  cancelled_at: string | null;
+}
+const TASK_COLUMNS = `t.id::text AS id, t.owner_id::text AS owner_id, t.branch_id::text AS branch_id,
+  t.request_digest::text AS request_digest, t.revision, t.title, t.snapshot, t.rules,
+  ${DAY("t.start_date")} AS start_date, ${DAY("t.end_date")} AS end_date,
+  ${TS("t.released_at")} AS released_at, ${TS("t.created_at")} AS created_at, ${TS("t.cancelled_at")} AS cancelled_at`;
+
+/**
+ * 저장된 JSON 을 지금 계약으로 다시 읽는다. 🔴 못 읽는 얼린 묶음 · 규칙(뒤 판이 쓴 꼴)은 과제째 없는 것으로 본다 —
+ * 모르는 꼴을 짐작으로 채점하지 않는다.
+ */
+function readTask(row: TaskRow | undefined): TaskRow | null {
+  if (!row) return null;
+  const snapshot = englishReadingSnapshotSchema.safeParse(row.snapshot);
+  const rules = englishReadingRulesSchema.safeParse(row.rules);
+  if (!snapshot.success || !rules.success) return null;
+  return { ...row, snapshot: snapshot.data, rules: rules.data };
+}
+
+/**
+ * 과제 한 벌과 받는 학생을 넣는다. 같은 교사 · 같은 멱등 열쇠가 이미 있으면 아무것도 넣지 않고 false.
+ * 대상 행은 한 번에(`unnest`). 🔴 배열은 글자 배열로 보낸다 — Prisma 6 은 null 만 든 배열을 int4 배열로 보낸다. 반 없음 = 빈 글자.
+ */
+export async function insertTask(
+  tx: ReadingSql,
+  row: {
+    id: string;
+    ownerId: string;
+    branchId: string | null;
+    requestId: string;
+    requestDigest: string;
+    title: string;
+    snapshot: EnglishReadingSnapshot;
+    rules: EnglishReadingRules;
+    startDate: string;
+    endDate: string | null;
+    now: string;
+    targets: { studentId: string; classId: string | null }[];
+  },
+): Promise<boolean> {
+  const inserted = await tx.query<{ id: string }>(
+    `INSERT INTO english_reading_task
+       (id, owner_id, branch_id, request_id, request_digest, title, snapshot, rules, start_date, end_date, created_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::text, $6::varchar, $7::jsonb, $8::jsonb, $9::date, $10::date,
+       $11::timestamptz)
+     ON CONFLICT (owner_id, request_id) DO NOTHING
+     RETURNING id::text AS id`,
+    [
+      row.id,
+      row.ownerId,
+      row.branchId,
+      row.requestId,
+      row.requestDigest,
+      row.title,
+      JSON.stringify(row.snapshot),
+      JSON.stringify(row.rules),
+      row.startDate,
+      row.endDate,
+      row.now,
+    ],
+  );
+  if (!inserted.length) return false;
+  await tx.query(
+    `INSERT INTO english_reading_target (task_id, student_id, class_id)
+     SELECT $1::uuid, x.student_id::uuid, NULLIF(x.class_id, '')::uuid
+     FROM unnest($2::text[], $3::text[]) AS x(student_id, class_id)
+     RETURNING student_id::text AS student_id`,
+    [
+      row.id,
+      row.targets.map((target) => target.studentId),
+      row.targets.map((target) => target.classId ?? ""),
+    ],
+  );
+  return true;
+}
+
+export async function findTaskByRequest(
+  tx: ReadingSql,
+  ownerId: string,
+  requestId: string,
+): Promise<TaskRow | null> {
+  const rows = await tx.query<TaskRow>(
+    `SELECT ${TASK_COLUMNS} FROM english_reading_task t
+     WHERE t.owner_id = $1::uuid AND t.request_id = $2::uuid`,
+    [ownerId, requestId],
+  );
+  return readTask(rows[0]);
+}
+
+/** 교사가 볼 수 있는 과제 — 범위 밖이면 없는 것 */
+export async function findTask(
+  tx: ReadingSql,
+  viewer: ReadingViewer,
+  taskId: string,
+  options: { lock?: boolean } = {},
+): Promise<TaskRow | null> {
+  const scope = taskScope(viewer, 2);
+  const rows = await tx.query<TaskRow>(
+    `SELECT ${TASK_COLUMNS} FROM english_reading_task t
+     WHERE t.id = $1::uuid AND ${scope.sql}${options.lock ? " FOR UPDATE" : ""}`,
+    [taskId, ...scope.values],
+  );
+  return readTask(rows[0]);
+}
+
+export async function updateTask(
+  tx: ReadingSql,
+  taskId: string,
+  patch: { releasedAt?: string; cancelledAt?: string },
+): Promise<void> {
+  await tx.query(
+    `UPDATE english_reading_task
+     SET released_at = COALESCE(released_at, $2::timestamptz),
+         cancelled_at = COALESCE(cancelled_at, $3::timestamptz),
+         revision = revision + 1
+     WHERE id = $1::uuid
+     RETURNING id::text AS id`,
+    [taskId, patch.releasedAt ?? null, patch.cancelledAt ?? null],
+  );
+}
+
+// ── 대상 ────────────────────────────────────────────────────────────────
+
+export interface TargetRow {
+  student_id: string;
+  class_id: string | null;
+  extra_attempts: number;
+  revoked_at: string | null;
+}
+export function taskTargets(
+  tx: ReadingSql,
+  taskId: string,
+): Promise<TargetRow[]> {
+  return tx.query<TargetRow>(
+    `SELECT g.student_id::text AS student_id, g.class_id::text AS class_id, g.extra_attempts,
+       ${TS("g.revoked_at")} AS revoked_at
+     FROM english_reading_target g WHERE g.task_id = $1::uuid ORDER BY g.student_id`,
+    [taskId],
+  );
+}
+
+/** 대상 한 줄을 고친다 — 없으면 false. `extra` 는 더할 횟수(표의 상한 20 을 넘기지 않는다) */
+export async function updateTarget(
+  tx: ReadingSql,
+  taskId: string,
+  studentId: string,
+  patch: { extra?: number; revokedAt?: string },
+): Promise<boolean> {
+  const rows = await tx.query<{ student_id: string }>(
+    `UPDATE english_reading_target
+     SET extra_attempts = LEAST(20, extra_attempts + $3::int),
+         revoked_at = COALESCE(revoked_at, $4::timestamptz)
+     WHERE task_id = $1::uuid AND student_id = $2::uuid
+     RETURNING student_id::text AS student_id`,
+    [taskId, studentId, patch.extra ?? 0, patch.revokedAt ?? null],
+  );
+  return rows.length > 0;
+}
+
+// ── 학생이 받은 과제 ────────────────────────────────────────────────────
+
+export interface StudentTaskRow extends TaskRow {
+  extra_attempts: number;
+}
+
+/**
+ * 이 학생이 받은 과제 하나 — 취소 · 대상에서 뺌 · 시작 날 전이면 없는 것. `lock` 은 대상 줄을 잠근다(같은 학생의 두 요청을 줄 세운다).
+ */
+export async function findStudentTask(
+  tx: ReadingSql,
+  studentId: string,
+  taskId: string,
+  today: string,
+  options: { lock?: boolean } = {},
+): Promise<StudentTaskRow | null> {
+  const rows = await tx.query<StudentTaskRow>(
+    `SELECT ${TASK_COLUMNS}, g.extra_attempts
+     FROM english_reading_target g JOIN english_reading_task t ON t.id = g.task_id
+     WHERE g.task_id = $1::uuid AND g.student_id = $2::uuid AND g.revoked_at IS NULL
+       AND t.cancelled_at IS NULL AND t.start_date <= $3::date${options.lock ? " FOR UPDATE OF g" : ""}`,
+    [taskId, studentId, today],
+  );
+  const task = readTask(rows[0]);
+  return task ? { ...task, extra_attempts: rows[0]!.extra_attempts } : null;
+}
+
+export interface StudentTaskSummaryRow {
+  id: string;
+  title: string;
+  start_date: string;
+  end_date: string | null;
+  total: number;
+  attempts: number;
+  open: boolean;
+  last_score: number | null;
+  best_score: number | null;
+}
+
+/** 받은 과제 목록 — 문항은 읽지 않는다(문항 수만 센다). 🔴 count · sum 은 int 로 바꿔 꺼낸다(운영은 int8 을 BigInt 로 준다) */
+export function studentTaskSummaries(
+  tx: ReadingSql,
+  studentId: string,
+  today: string,
+): Promise<StudentTaskSummaryRow[]> {
+  return tx.query<StudentTaskSummaryRow>(
+    `SELECT t.id::text AS id, t.title, ${DAY("t.start_date")} AS start_date, ${DAY("t.end_date")} AS end_date,
+       (SELECT COALESCE(sum(jsonb_array_length(s->'questions')), 0)::int
+          FROM jsonb_array_elements(t.snapshot->'sets') AS s) AS total,
+       (SELECT count(*)::int FROM english_reading_attempt a
+          WHERE a.task_id = t.id AND a.student_id = g.student_id) AS attempts,
+       EXISTS (SELECT 1 FROM english_reading_attempt a
+          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NULL) AS open,
+       (SELECT a.score FROM english_reading_attempt a
+          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL
+          ORDER BY a.ordinal DESC LIMIT 1) AS last_score,
+       (SELECT max(a.score)::int FROM english_reading_attempt a
+          WHERE a.task_id = t.id AND a.student_id = g.student_id AND a.submitted_at IS NOT NULL) AS best_score
+     FROM english_reading_target g JOIN english_reading_task t ON t.id = g.task_id
+     WHERE g.student_id = $1::uuid AND g.revoked_at IS NULL AND t.cancelled_at IS NULL
+       AND t.start_date <= $2::date
+     ORDER BY t.end_date NULLS LAST, t.created_at DESC`,
+    [studentId, today],
+  );
+}
+
+// ── 차수 ────────────────────────────────────────────────────────────────
+
+export interface AttemptRow {
+  id: string;
+  student_id: string;
+  ordinal: number;
+  revision: number;
+  state: EnglishReadingAttemptState;
+  grade: EnglishReadingGrade | null;
+  started_at: string;
+  submitted_at: string | null;
+}
+const ATTEMPT_COLUMNS = `a.id::text AS id, a.student_id::text AS student_id, a.ordinal, a.revision, a.state, a.grade,
+  ${TS("a.started_at")} AS started_at, ${TS("a.submitted_at")} AS submitted_at`;
+
+function readAttempt(row: AttemptRow): AttemptRow {
+  return {
+    ...row,
+    state: englishReadingAttemptStateSchema.parse(row.state),
+    grade:
+      row.grade === null ? null : englishReadingGradeSchema.parse(row.grade),
+  };
+}
+
+/** 한 과제의 차수 — 학생을 주면 그 학생 것만. 차수 차례대로 */
+export async function taskAttempts(
+  tx: ReadingSql,
+  taskId: string,
+  studentId?: string,
+): Promise<AttemptRow[]> {
+  const rows = await tx.query<AttemptRow>(
+    `SELECT ${ATTEMPT_COLUMNS} FROM english_reading_attempt a
+     WHERE a.task_id = $1::uuid AND ($2::uuid IS NULL OR a.student_id = $2::uuid)
+     ORDER BY a.student_id, a.ordinal`,
+    [taskId, studentId ?? null],
+  );
+  return rows.map(readAttempt);
+}
+
+/** 새 차수 — 같은 차수 번호나 푸는 중인 차수가 이미 있으면 넣지 않고 false(두 탭의 동시 «시작») */
+export async function insertAttempt(
+  tx: ReadingSql,
+  row: {
+    id: string;
+    taskId: string;
+    studentId: string;
+    ordinal: number;
+    state: EnglishReadingAttemptState;
+    now: string;
+  },
+): Promise<boolean> {
+  const rows = await tx.query<{ id: string }>(
+    `INSERT INTO english_reading_attempt (id, task_id, student_id, ordinal, state, started_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::int, $5::jsonb, $6::timestamptz)
+     ON CONFLICT DO NOTHING
+     RETURNING id::text AS id`,
+    [
+      row.id,
+      row.taskId,
+      row.studentId,
+      row.ordinal,
+      JSON.stringify(row.state),
+      row.now,
+    ],
+  );
+  return rows.length > 0;
+}
+
+/**
+ * 차수를 고친다 — 판 번호가 맞을 때만(다른 탭이 먼저 바꿨으면 false). `grade` 를 주면 제출이다(이미 제출한 차수면 제출 시각은 그대로).
+ */
+export async function updateAttempt(
+  tx: ReadingSql,
+  row: {
+    id: string;
+    revision: number;
+    state: EnglishReadingAttemptState;
+    grade?: EnglishReadingGrade;
+    now: string;
+  },
+): Promise<boolean> {
+  const { grade } = row;
+  const rows = await tx.query<{ id: string }>(
+    grade
+      ? `UPDATE english_reading_attempt
+         SET state = $3::jsonb, grade = $4::jsonb, score = $5::int, correct = $6::int, pending = $7::int,
+             total = $8::int, submitted_at = COALESCE(submitted_at, $9::timestamptz), revision = revision + 1
+         WHERE id = $1::uuid AND revision = $2::int
+         RETURNING id::text AS id`
+      : `UPDATE english_reading_attempt
+         SET state = $3::jsonb, revision = revision + 1
+         WHERE id = $1::uuid AND revision = $2::int
+         RETURNING id::text AS id`,
+    grade
+      ? [
+          row.id,
+          row.revision,
+          JSON.stringify(row.state),
+          JSON.stringify(grade),
+          grade.score,
+          grade.correct,
+          grade.pending,
+          grade.total,
+          row.now,
+        ]
+      : [row.id, row.revision, JSON.stringify(row.state)],
+  );
+  return rows.length > 0;
+}

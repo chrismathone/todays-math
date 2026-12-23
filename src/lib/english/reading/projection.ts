@@ -46,6 +46,10 @@ export interface ReadingAttemptView {
   state: EnglishReadingAttemptState;
   /** 제출 전이면 null */
   grade: EnglishReadingGrade | null;
+  /** 저장 판 번호 — 안 주면 1 */
+  revision?: number;
+  /** 제한 시간이 끝나는 때 — 제한이 없으면 null */
+  endsAt?: string | null;
 }
 
 const reviewAnswer = (question: EnglishReadingQuestion) =>
@@ -153,6 +157,8 @@ export function projectReadingStudentView(input: {
             0,
           ),
           provisional: current.grade?.provisional ?? false,
+          revision: current.revision ?? 1,
+          endsAt: current.grade ? null : (current.endsAt ?? null),
         }
       : null,
     history: attempts
