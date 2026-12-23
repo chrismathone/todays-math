@@ -12,6 +12,8 @@ import { grid, nonzero, span, spread } from "./grid";
 import type { HighExpansion } from "../spec";
 
 const isSquare = (v: number) => v >= 0 && Number.isInteger(Math.sqrt(v));
+/** 근호 안에 1이 아닌 제곱수의 약수가 없다(√8처럼 더 간단히 할 수 있는 수를 뺀다). */
+const squareFree = (v: number) => [4, 9, 16, 25, 36].every((q) => v % q !== 0);
 const cube = (s: number, m: number) => s ** 3 - 3 * m * s;
 /** 정답 자리를 조건마다 돌린다(객관식). */
 const turn = { patch: (item: HighCase, ...args: unknown[]) => aim(item, seat(args)) };
@@ -107,7 +109,7 @@ export const x04: HighExpansion = {
       twin: (k) => `${Math.abs(k)}`,
     }),
     "conjugates-after-rationalizing": more<[number, number, number]>({
-      domain: "분자 k는 1~12, 분모 a±√b에서 a는 2~6, b는 2~40(제곱수가 아님)",
+      domain: "분자 k는 1~12, 분모 a±√b에서 a는 2~6, b는 2~40(제곱수를 약수로 갖지 않음)",
       when: "a²-b가 양수이고 k를 나누어야 유리화한 두 수의 합과 곱이 정수이다.",
       branch: "분자와 분모가 약분됨 / 약분한 뒤 계수가 남음",
       load: "답 400 이하",
@@ -115,7 +117,7 @@ export const x04: HighExpansion = {
         spread(
           grid(span(1, 12), span(2, 6), span(2, 40)).filter(([k, a, b]) => {
             const D = a * a - b;
-            return !isSquare(b) && D > 0 && k % D === 0;
+            return squareFree(b) && D > 0 && k % D === 0;
           }),
           "conjugates-after-rationalizing",
         ),
@@ -195,7 +197,14 @@ export const x04: HighExpansion = {
           grid(span(1, 9), span(1, 9), span(1, 9)).filter(([a, b, c]) => a <= b && b <= c),
           "box-diagonal-from-edges-and-surface",
         ),
-      test: (a, b, c) => a * a + b * b + c * c > 200 && "값이 큼",
+      test: (a, b, c) => {
+        const Q = a * a + b * b + c * c;
+        return (
+          (Q > 200 && "값이 큼") ||
+          (a === c && "정육면체") ||
+          (!isSquare(Q) && !squareFree(Q) && "근호를 더 간단히 할 수 있음")
+        );
+      },
       count: 9,
       twin: (a, b, c) => `${a + b + c},${a * b + b * c + c * a}`,
     }),
@@ -249,7 +258,8 @@ export const x04: HighExpansion = {
       test: (s, m) => {
         const t = [2, s];
         for (let i = 2; i <= 5; i++) t[i] = s * t[i - 1] - m * t[i - 2];
-        return Math.abs(t[5]) > 1500 && "값이 큼";
+        // 공개한 판의 두 수는 모두 실수이다(x²+y²이 음수인 조건을 내지 않는다).
+        return (s * s < 4 * m && "실수가 아님") || (Math.abs(t[5]) > 1500 && "값이 큼");
       },
       count: 9,
       twin: (s, m) => `${Math.abs(s)},${m}`,
