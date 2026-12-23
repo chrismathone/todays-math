@@ -454,14 +454,14 @@ const fractionFormula = spec({
         [
           `분모의 최소공배수 $${L}$을 양변에 곱하면 $${tri(A, B, C0)}=0$이다.`,
           `양변에 $${L}$을 곱한다고 썼으나 정리한 식의 계수 하나를 틀렸다.`,
-          `분모를 없애지 않고 분수인 계수를 그대로 근의 공식에 넣어 같은 두 근을 얻어도 된다.`,
+          `분모를 없애지 않고 분수인 계수를 그대로 근의 공식에 넣어도 되고, 양변을 $x^2$의 계수로 나눈 뒤 완전제곱식으로 고쳐도 된다.`,
           `양변에 $${L}$을 곱할 때 상수항에는 곱하지 않았다.`,
         ],
         `근의 공식에 넣으면 $x=\\dfrac{${-B}\\pm \\sqrt{${B * B}-4\\times ${A}\\times ${wrapN(C0)}}}{${2 * A}}=\\dfrac{${-B}\\pm \\sqrt{${D}}}{${2 * A}}$이다.`,
         [
           `$${inner}$이므로 ${orRoots(r)}이다.`,
           `근호 안의 수를 정리했으나 두 근 가운데 하나만 바르게 썼다.`,
-          `앞 기준에서 분모를 없애지 않았다면 분수인 계수를 근의 공식에 넣고 분자와 분모에 $${L}$을 곱하여 정리해도 된다.`,
+          `앞 기준에서 분모를 없애지 않았다면 분수인 계수를 근의 공식에 넣고 분자와 분모에 $${L}$을 곱하여 정리해도 되고, 완전제곱식으로 고쳤다면 우변의 제곱근을 구하여 두 근을 써도 된다.`,
           D < 0
             ? `근호 안의 수가 음수여서 근이 없다고 답했다.`
             : `근호 안의 수를 정리할 때 분자만 약분하고 분모는 그대로 두었다.`,
@@ -558,10 +558,13 @@ const substitute: HighSpec = spec({
         (distinctG(answer, wrong) < 4 && "오답이 모자람")
       );
     },
-    // x를 x+k로 옮기면 h만 u의 배수만큼 바뀐다. x를 -x로 바꾸면 (h, s)의 부호가 함께 바뀐다.
-    twin: (u: number, h: number, s: number, w: number) => {
-      const r = (v: number) => ((v % u) + u) % u;
-      return [`${u}|${r(h)}|${s}|${w}`, `${u}|${r(-h)}|${-s}|${w}`].sort()[0];
+    // x의 근은 (s-h±wi)/u이다. x를 옮기거나 -x로 바꾸어도, t의 방정식을 옮겨도(s) 허수부분 w/u와 치환한 식의
+    // x의 계수 u는 그대로이다(HC10206 검토 36과 38 — «x²=-16»과 «(x-7)²=-16»). u와 w를 같은 배로 늘인 것도 x의 근의
+    // 허수부분 w/u가 같아 같은 문항이다(차시 시험의 평행이동 검사가 찾았다).
+    twin: (u: number, _h: number, _s: number, w: number) => {
+      const g = (x: number, y: number): number =>
+        y ? g(y, x % y) : Math.abs(x);
+      return `${u / g(u, w)}|${w / g(u, w)}`;
     },
     same: (u: number, h: number, s: number, w: number) => {
       const [b, c] = [-2 * s, s * s + w * w];
@@ -802,10 +805,12 @@ function reduceCase(p: number, w: number, m: number, u: number, v: number) {
 const alphaPoly = (u: number, v: number) =>
   `\\alpha^2${u === 0 ? "" : u === 1 ? "+\\alpha" : u === -1 ? "-\\alpha" : `${sgn(u)}\\alpha`}${sgn(v)}`;
 
+// HC10206 검토 65~68: 식 하나로 차수를 낮추어 대입하는 한 갈래 풀이여서 응용이다. 구하는 값이 실수인 조건
+// (2p+u=0)은 α가 사라져 «허수부분이 양수인 근»이 쓸모없는 조건이 되므로 뺀다.
 const reduceDegree: HighSpec = spec({
   key: "value-at-imaginary-root",
   format: "객관식",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "허근을 대입한 이차식의 값",
   ability: "calculation",
   plan: "허수부분이 양수인 근을 고르고, 근이 만족하는 등식으로 α²을 일차식으로 바꾸어 대입한다.",
@@ -818,8 +823,8 @@ const reduceDegree: HighSpec = spec({
   more: {
     domain:
       "x²-2px+(p²+w²m)=0, p는 ±1~4, 근의 허수부분 w√m에서 w는 1~3, m은 1, 2, 3, 5, 6, 7, α²+uα+v의 u는 ±6 이하, v는 ±1~9",
-    when: "상수항 p²+w²m은 40 이하. 실제 잘못으로 센 오답이 넷이어야 한다. 2p+u=0이면 값이 실수이다.",
-    branch: "구하는 값이 허수 / 구하는 값이 실수",
+    when: "상수항 p²+w²m은 40 이하. 실제 잘못으로 센 오답이 넷이어야 한다. 2p+u=0이면 값이 실수이고 어느 근을 넣어도 같아 «허수부분이 양수인 근»이 쓸모없으므로 뺀다.",
+    branch: "구하는 식에 α의 일차항이 있음 / 없음",
     load: "값의 실수부분 30 이하",
     each: () =>
       spread(
@@ -835,6 +840,7 @@ const reduceDegree: HighSpec = spec({
     test: (p: number, w: number, m: number, u: number, v: number) => {
       const { answer, answerG, wrong } = reduceCase(p, w, m, u, v);
       return (
+        (2 * p + u === 0 && "값이 실수여서 근을 고르는 조건이 쓸모없음") ||
         (Math.abs(answer[0]) > 30 && "값이 큼") ||
         (distinctG(answerG, wrong) < 4 && "오답이 모자람")
       );
@@ -883,7 +889,10 @@ const reduceDegree: HighSpec = spec({
     const k = 2 * p + u;
     const linear = k === 0 ? `${v - c}` : `${lead(k)}\\alpha${sgn(v - c)}`;
     return {
-      branch: k === 0 ? "구하는 값이 실수" : "구하는 값이 허수",
+      branch:
+        u === 0
+          ? "구하는 식에 α의 일차항이 없음"
+          : "구하는 식에 α의 일차항이 있음",
       slots: [tri(1, -2 * p, c), alphaPoly(u, v)],
       answer: `$${result}$`,
       steps: [
@@ -917,10 +926,12 @@ function partsOf(s: Sum, m: number) {
   return [r, k] as const;
 }
 
+// HC10206 검토 72~75: 근의 공식과 분모의 유리화 한 갈래이고, 같은 생각의 공개 유형(irrational-leading-
+// coefficient)이 응용이다.
 const rationalize = spec({
   key: "rationalize-irrational-root",
   format: "단답형",
-  difficulty: "심화하",
+  difficulty: "응용",
   title: "계수가 무리수인 이차방정식의 근을 유리화하기",
   ability: "calculation",
   plan: "근의 공식에 무리수 계수를 넣어 근호 안을 정리하고, 분모의 무리수를 유리화한다.",
@@ -1015,10 +1026,12 @@ function putK(g: Sum, k: number): Sum {
   return out;
 }
 
+// HC10206 검토 100~103: (x+k)²으로 고치면 실수부분이 -k라는 한 줄로 k가 나오거나 k의 이차방정식 하나로 끝나
+// 심화하로 옮긴다(대입하여 두 식을 세우는 것과 값을 모두 찾는 경우 나누기는 남는다).
 const knownPart = spec({
   key: "imaginary-root-with-one-known-part",
   format: "서술형",
-  difficulty: "심화중",
+  difficulty: "심화하",
   title: "실수부분이나 허수부분만 알려진 허근",
   ability: "reasoning",
   plan: "허근을 미지수가 든 복소수로 놓고 대입하여 실수부분과 허수부분이 모두 0인 두 식을 세운다.",

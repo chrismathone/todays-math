@@ -14,7 +14,11 @@ import { factored } from "../equations/kit";
 import { PRE } from "./kit";
 
 /* ── 새 구조: 중근을 갖게 하는 k가 둘일 때의 큰 중근 ── */
-/** x²-2kx+(qk+p)=0. D/4=k²-qk-p=(k-k1)(k-k2)이고 k마다 중근은 k이다. */
+/**
+ * x²+2kx+(qk+p)=0. D/4=k²-qk-p=(k-k1)(k-k2)이고 k마다 중근은 -k이다. 처음 판(x²-2kx)은 중근이 k 자신이어서 «큰 k»를
+ * 답해도 맞았다(HC10208 검토 4~7). 일차항의 부호를 바꾸어 큰 중근이 -k1(작은 k의 부호를 바꾼 것)이 되게 했다 — 두 k가
+ * 부호만 다르지 않으므로(q≠0) -k1은 큰 k(k2)와 다르다.
+ */
 const kTerm = (q: number, p: number) =>
   `${q === 1 ? "+" : q === -1 ? "-" : sgn(q)}k${sgn(p)}`;
 const largerDoubleRoot: HighSpec = spec({
@@ -28,7 +32,7 @@ const largerDoubleRoot: HighSpec = spec({
   concepts: [1, 3],
   pre: [PRE.double, PRE.linear],
   prompt:
-    "$x$에 대한 이차방정식 $x^2-2kx@=0$이 중근을 갖도록 하는 실수 $k$의 값은 두 개이다. 이때 생기는 두 중근 가운데 큰 것을 구하시오.",
+    "$x$에 대한 이차방정식 $x^2+2kx@=0$이 중근을 갖도록 하는 실수 $k$의 값은 두 개이다. 이때 생기는 두 중근 가운데 큰 것을 구하시오.",
   args: [],
   more: {
     domain:
@@ -57,29 +61,112 @@ const largerDoubleRoot: HighSpec = spec({
     const [q, p] = [k1 + k2, -k1 * k2];
     const K = P.coef([1, -q, -p], "k").tex;
     const one = (k: number) =>
-      `$k=${k}$이면 주어진 방정식은 $${P.coef([1, -2 * k, k * k]).tex}=0$, 곧 $${factored(k, k)}=0$이므로 중근은 $${k}$이다.`;
+      `$k=${k}$이면 주어진 방정식은 $${P.coef([1, 2 * k, k * k]).tex}=0$, 곧 $${factored(-k, -k)}=0$이므로 중근은 $${-k}$이다.`;
     return {
       branch: k1 * k2 > 0 ? "두 k의 부호가 같음" : "두 k의 부호가 다름",
       slots: [kTerm(q, p)],
-      answer: `$${k2}$`,
+      answer: `$${-k1}$`,
       steps: [
-        `중근을 가지려면 판별식 $D$가 $0$이어야 한다. $D=(-2k)^2-4(${P.coef([q, p], "k").tex})=4(${K})$이다.`,
+        `중근을 가지려면 판별식 $D$가 $0$이어야 한다. $D=(2k)^2-4(${P.coef([q, p], "k").tex})=4(${K})$이다.`,
         `$${K}=0$에서 $${factored(k1, k2, "k")}=0$이므로 $k=${k1}$ 또는 $k=${k2}$이다.`,
         `${one(k1)} 또 ${one(k2)}`,
-        `따라서 두 중근 가운데 큰 것은 $${k2}$이다.`,
+        `따라서 두 중근 가운데 큰 것은 $${-k1}$이다.`,
       ],
     };
   },
   check([slot]) {
-    // 상수항 qk+p를 읽고, 정수 k를 하나씩 넣어 D/4=k²-(qk+p)가 0인 것을 모은다. 그때 중근은 x=k이다.
+    // 상수항 qk+p를 읽고, 정수 k를 하나씩 넣어 D/4=k²-(qk+p)가 0인 것을 모은다. 그때 중근은 x=-k이다.
     const c = E(`0${slot}`);
     const [q, p] = [int(coef(c, "k", 1)), int(coef(c, "k", 0))];
     const ks = range(-40, 40).filter((k) => k * k - (q * k + p) === 0);
     need(ks.length === 2);
     return res(
-      n(Math.max(...ks)),
+      n(Math.max(...ks.map((k) => -k))),
       ks.map((k) => eq("k", n(k))),
     );
+  },
+});
+
+/* ── 새 구조: 중근의 조건으로 정한 상수를 이차항의 계수로 쓴 방정식 ── */
+const gcdOf = (x: number, y: number): number =>
+  y ? gcdOf(y, x % y) : Math.abs(x);
+/** -a/b를 기약분수로 */
+function minusOver(a: number, b: number): string {
+  const g = gcdOf(a, b);
+  const [u, v] = [(-a / g) * Math.sign(b), Math.abs(b) / g];
+  return v === 1 ? `${u}` : `${u < 0 ? "-" : ""}\\dfrac{${Math.abs(u)}}{${v}}`;
+}
+/**
+ * ax²+2bx+k=0이 중근을 가지면 k=b²/a이고, 이 k를 이차항의 계수로 쓴 kx²+2bx+a=0도 판별식이 같아(b²-ka=0) 중근
+ * -a/b를 갖는다. 공개 constant-plus-double-root(상수를 정하고 그 방정식의 중근)와 달리, 정한 상수로 «다른» 방정식을
+ * 세우고 그 판별식이 다시 0이 됨을 보아야 한다.
+ */
+const swappedDouble: HighSpec = spec({
+  key: "double-root-after-swapping-coefficients",
+  format: "단답형",
+  difficulty: "응용",
+  title: "중근의 조건으로 정한 상수를 이차항의 계수로 쓴 방정식의 근",
+  ability: "reasoning",
+  plan: "판별식을 0으로 두어 상수를 정한 뒤, 그 상수로 세운 방정식을 완전제곱식으로 고친다.",
+  why: "정한 상수를 이차항의 계수로 옮긴 방정식도 판별식이 0이 되어 중근을 가짐을 알아보아야 한다.",
+  concepts: [1, 2],
+  pre: [PRE.double, PRE.linear],
+  prompt:
+    "이차방정식 $@+k=0$이 중근을 가질 때, 이차방정식 $kx^2@=0$의 근을 구하시오. (단, $k$는 상수이다.)",
+  args: [],
+  more: {
+    domain: "ax²+2bx+k=0에서 a는 1~6, b는 ±1~12",
+    when: "k=b²/a가 자연수이고 60 이하이다.",
+    branch: "근이 정수 / 정수가 아님",
+    load: "k 60 이하",
+    each: () => spread(grid(span(1, 6), nonzero(12)), "x08-swapped-double"),
+    test: (a: number, b: number) =>
+      ((b * b) % a !== 0 && "k가 정수가 아님") ||
+      ((b * b) / a > 60 && "k가 큼"),
+    // a, b를 같은 수배 하면 k도 그 수배가 되어 두 방정식이 모두 상수배이다. x를 -x로 바꾸면 b의 부호만 바뀐다.
+    twin: (a: number, b: number) => {
+      const g = gcdOf(a, b);
+      return `${a / g}|${Math.abs(b) / g}`;
+    },
+    same: (a: number, b: number) => {
+      const g = gcdOf(a, b);
+      return [`h8:swap:${a / g}|${Math.abs(b) / g}`];
+    },
+    count: 4,
+  },
+  make(a: number, b: number) {
+    const k = (b * b) / a;
+    const root = minusOver(a, b);
+    const first = P.coef([a, 2 * b, 0]).tex;
+    const tail = `${sgn(2 * b)}x${sgn(a)}`;
+    const ka = a === 1 ? "k" : `${a}k`;
+    // (bx+a)²=(-bx-a)²이므로 x의 계수를 양수로 쓴다.
+    const [u, w] = b > 0 ? [b, a] : [-b, -a];
+    const square = `(${u === 1 ? "" : u}x${sgn(w)})^2`;
+    return {
+      branch: a === gcdOf(a, b) ? "근이 정수" : "근이 정수가 아님",
+      slots: [first, tail],
+      answer: `$${root}$`,
+      steps: [
+        `$${first}+k=0$이 중근을 가지므로 판별식을 $D$라 하면 $\\dfrac{D}{4}=${b < 0 ? `(${b})` : b}^2-${ka}=0$이고, $k=${k}$이다.`,
+        `이때 두 번째 방정식은 $${k}x^2${tail}=0$이다.`,
+        a === 1
+          ? `좌변을 인수분해하면 $${square}=0$이다.`
+          : `양변을 $${a}$배 하면 $${P.coef([b * b, 2 * a * b, a * a]).tex}=0$, 곧 $${square}=0$이다.`,
+        `따라서 구하는 근은 $x=${root}$(중근)이다.`,
+      ],
+    };
+  },
+  check([s, t]) {
+    // 앞 방정식의 계수에서 판별식이 0이 되는 k를 구하고, 그 k를 이차항의 계수로 쓴 방정식의 중근을 구한다.
+    const f = E(s);
+    const [A, B] = [int(coef(f, "x", 2)), int(coef(f, "x", 1))];
+    need(A > 0 && (B * B) % (4 * A) === 0);
+    const k = (B * B) / (4 * A);
+    const g = E(`${k}x^2${t}`);
+    const [b2, c2] = [int(coef(g, "x", 1)), int(coef(g, "x", 0))];
+    need(b2 * b2 === 4 * k * c2);
+    return res(n(-b2, 2 * k), [eq("k", n(k))]);
   },
 });
 
@@ -89,19 +176,55 @@ export const x08: HighExpansion = {
   more: {
     /* ── 기본 ── */
     "constant-plus-double-root": more<[number, number]>({
-      domain: "ax²-2arx+k=0에서 a는 1~5, 중근 r은 ±1~8",
+      domain: "ax²-2arx+k=0에서 a는 1~5, 중근 r은 ±1~9",
       when: "k=ar²이 100 이하. 답 k+r이 0이 아니다.",
       branch: "이차항의 계수가 1 / 1이 아님",
       load: "k 100 이하",
-      each: () => spread(grid(span(1, 5), nonzero(8)), "x08-double-root"),
+      each: () => spread(grid(span(1, 5), nonzero(9)), "x08-double-root"),
       test: (a, r) =>
         (a * r * r > 100 && "k가 큼") || (a * r * r + r === 0 && "답이 0"),
-      // 중근 r과 이차항의 계수 a가 문항의 수다. x를 -x로 바꾸면 r의 부호만 바뀐다(판단이 같다).
-      twin: (a, r) => `${a}|${Math.abs(r)}`,
+      // 양변을 a로 나누면 x²-2rx+k/a=0이어서 중근 r만 문항의 수다(HC10208 검토 2와 공개-12 — 이차항의 계수와 부호만
+      // 다른 같은 문항). x를 -x로 바꾸면 r의 부호만 바뀐다.
+      twin: (_a, r) => `${Math.abs(r)}`,
       same: (a, r) => [`h8:double:${a}|${Math.abs(r)}`],
       // 갈래(이차항의 계수가 1인가)마다 절반 이하를 지키면 셋이다.
       count: 3,
     }),
+    /* ── 심화하 ── */
+    "right-triangle-from-double-root": more<[number, number]>({
+      domain:
+        "빗변 a와 두 변 b, c가 서로소인 피타고라스 세 수(유클리드 공식, m≤8)이고 b, c는 두 차례 모두",
+      when: "a+c는 120 이하. 넓이 bc/2가 자연수이다(한 변이 짝수이므로 늘 그렇다).",
+      branch: "c가 b보다 긺 / c가 b보다 짧음",
+      load: "a+c 120 이하",
+      each: () =>
+        spread(
+          grid(span(2, 8), span(1, 7)).flatMap(([m, k]) => {
+            if (k >= m || (m - k) % 2 === 0 || gcdOf(m, k) !== 1) return [];
+            const [u, v, h] = [m * m - k * k, 2 * m * k, m * m + k * k];
+            return [
+              [h + v, u],
+              [h + u, v],
+            ] as [number, number][];
+          }),
+          "x08-right-triangle",
+        ),
+      test: (s: number) => s > 120 && "a+c가 큼",
+      // 세 변을 같은 수배 하면 같은 삼각형의 닮은꼴이다. 기약인 두 변 b, c만 남긴다.
+      twin: (s: number, b: number) => {
+        const d = (b * b) / s;
+        const c = (s - d) / 2;
+        const g = gcdOf(b, c);
+        return `${b / g}|${c / g}`;
+      },
+      same: (s: number, b: number) => {
+        const d = (b * b) / s;
+        const c = (s - d) / 2;
+        const g = gcdOf(b, c);
+        return [`h8:tri:${b / g}|${c / g}`];
+      },
+      count: 5,
+    }),
   },
-  extra: [largerDoubleRoot],
+  extra: [largerDoubleRoot, swappedDouble],
 };

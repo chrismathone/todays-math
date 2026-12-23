@@ -16,7 +16,7 @@
  * - prove-conjugate-is-root: 증명하라는 발문에 증명을 보는 채점 기준이 없다(공개한 판의 흠 — 보고만 한다). 늘리면
  *   같은 흠이 늘어난다.
  */
-import { aim, remark, seat } from "../../more";
+import { aim, reline, remark, seat } from "../../more";
 import { P } from "../../mp";
 import {
   more,
@@ -29,8 +29,13 @@ import { coef, int, type Sum } from "../../check";
 import { formula, rootText } from "./kit";
 import { gap, type G } from "./check";
 import {
+  absorb,
+  lead,
   fits,
   gcd,
+  remarks,
+  shiftKey,
+  shiftOfRoots,
   gcd3,
   isSquare,
   mix,
@@ -52,6 +57,18 @@ const placed = (
   args: readonly unknown[],
 ) => (fits(answer, wrong, args) ? false : "정답 자리를 놓을 수 없음");
 const at = (f: Sum, e: number) => int(coef(f, "x", e));
+/** x²+bx+c=0을 완전제곱식으로 고친 «(x+b/2)²=(b²-4c)/4» */
+function halfSquare(b: number, c: number): string {
+  const part = (n: number, d: number) => {
+    const g = gcd(Math.abs(n), d) || 1;
+    const [u, v] = [n / g, d / g];
+    return v === 1
+      ? `${u}`
+      : `${u < 0 ? "-" : ""}\\dfrac{${Math.abs(u)}}{${v}}`;
+  };
+  const h = part(b, 2);
+  return `\\left(x${h.startsWith("-") ? h : `+${h}`}\\right)^2=${part(b * b - 4 * c, 4)}`;
+}
 
 /* ── root-with-positive-imaginary-part ── */
 const ROOT = {
@@ -158,7 +175,8 @@ export const x06: HighExpansion = {
         );
       },
       same: (a, b, c) => [qkey(a, b, c)],
-      twin: (a, b, c) => qkey(a, b, c),
+      // 평행이동만 다른 식(«(x+4)²=-3»과 «(x+2)²=-3» — 검토 12와 공개-6)도 같은 문항이다.
+      twin: (a, b, c) => [qkey(a, b, c), shiftKey(a, b, c)],
       patch: (item: HighCase, a: number, b: number, c: number) => ({
         ...item,
         wrong: rootWrong(a, b, c),
@@ -189,7 +207,8 @@ export const x06: HighExpansion = {
         (p * p + k * k * m > 40 && "상수항이 큼") ||
         (m > 1 && k > 2 && "근호 앞의 수가 큼"),
       same: (p, k, m) => [qkeyOfRoots(p, k * k * m)],
-      twin: (p, k, m) => qkeyOfRoots(p, k * k * m),
+      // 근의 실수부분만 다른 것(평행이동 — 검토 3과 공개-1)도 같은 문항이다.
+      twin: (p, k, m) => [qkeyOfRoots(p, k * k * m), shiftOfRoots(k * k * m)],
       patch: (item: HighCase, p: number, k: number, m: number) => ({
         ...item,
         wrong: givenWrong(p, k, m),
@@ -213,8 +232,8 @@ export const x06: HighExpansion = {
         }
         return false;
       },
-      // 새 구조가 정수 허근의 «같은 수» 열쇠를 먼저 가져가 셋이 남는다(차시 전체 열쇠).
-      count: 3,
+      // 새 구조가 정수 허근의 «같은 수» 열쇠를 먼저 가져가고, 평행이동 열쇠(근의 차의 제곱)가 공개 문항과 겹치는 것을 막아 하나가 남는다.
+      count: 1,
     }),
     "other-root-from-one-root": more<[number, number, number]>({
       domain:
@@ -227,7 +246,11 @@ export const x06: HighExpansion = {
       test: (_f, r, s) =>
         (r === s && "같은 근") || (Math.abs(r * s) > 30 && "상수항이 큼"),
       same: (_f, r, s) => [qkey(1, -r - s, r * s)],
-      twin: (form, r, s) => `${form}|${signless(r, s)}`,
+      // 두 근을 같이 옮긴 것(평행이동)은 같은 문항이다. 주어진 근과 구할 근의 차만 남긴다.
+      twin: (form, r, s) => [
+        `${form}|${signless(r, s)}`,
+        `${form}|d${Math.abs(r - s)}`,
+      ],
       count: 5,
     }),
     "squares-of-two-imaginary-roots": more<[number, number, number]>({
@@ -238,8 +261,10 @@ export const x06: HighExpansion = {
       each: () => spread(grid(nonzero(6), span(1, 4), M), "x06-squares"),
       test: (_p, k, m) => k * k * m > 60 && "우변이 큼",
       same: (p, k, m) => [qkeyOfRoots(p, k * k * m)],
-      twin: (p, k, m) => `${Math.abs(p)}|${k * k * m}`,
-      count: 3,
+      // 평행이동만 다른 것(«(x-5)²=-16»과 «(x+2)²=-16» — 검토 23과 공개-17)은 같은 문항이다.
+      twin: (_p, k, m) => `${k * k * m}`,
+      // 평행이동 열쇠로 공개 문항과 겹치는 것을 빼고, 새 구조(substitute)가 같은 허근의 열쇠를 먼저 가져가 하나가 남는다.
+      count: 1,
     }),
     "solve-by-completing-square": more<[number, number, number, number]>({
       domain:
@@ -254,7 +279,8 @@ export const x06: HighExpansion = {
         ),
       test: (a, p, k, m) => a * (p * p + k * k * m) > 45 && "계수가 큼",
       same: (_a, p, k, m) => [qkeyOfRoots(p, k * k * m)],
-      twin: (_a, p, k, m) => `${Math.abs(p)}|${k * k * m}`,
+      // x²의 계수(식 전체의 상수배)와 근의 실수부분(평행이동)만 다른 것은 같은 문항이다(검토 29와 33, 32와 공개-22).
+      twin: (_a, _p, k, m) => `${k * k * m}`,
       // 부분 점수는 덜 한 상태를 적는다(«양변에 같은 수를 더하여 좌변을 완전제곱식으로 만들었다»는 만점 줄과 같다).
       // 발문이 완전제곱식을 쓰라 했으므로 둘째 기준의 대안도 완전제곱식의 풀이로 적는다.
       patch: (item: HighCase) =>
@@ -289,18 +315,32 @@ export const x06: HighExpansion = {
         ),
       test: (a, p, k, m) => a * (p * p + k * k * m) > 45 && "계수가 큼",
       same: (_a, p, k, m) => [qkeyOfRoots(p, k * k * m)],
-      twin: (_a, p, k, m) => `${Math.abs(p)}|${k * k * m}`,
+      // 상수배 · 평행이동만 다른 것은 같은 문항이다(검토 34와 공개-26).
+      twin: (_a, _p, k, m) => `${k * k * m}`,
+      // 발문이 «근임을 보이고»를 요구하므로 첫 기준의 만점은 좌변에 대입하여 0이 됨을 보인 데까지이다(HC10206
+      // 검토 34). 맞는 다른 풀이(완전제곱식으로 두 근을 구함 · 켤레복소수)를 두 기준에 짝지어 둔다.
       patch: (item: HighCase) =>
-        remark(
-          remark(
-            item,
-            0,
-            1,
-            "주어진 수를 제곱하여 전개했으나 $i^2$을 $-1$로 바꾸어 정리하지 못했다.",
-          ),
-          4,
-          1,
-          "제곱근 가운데 하나만 찾아 주어진 근만 다시 얻었다.",
+        absorb(
+          remarks(item, [
+            [
+              0,
+              1,
+              "주어진 수를 제곱하여 정리했으나 좌변에 대입하여 값이 $0$이 됨을 보이지 못했다.",
+            ],
+            [
+              0,
+              2,
+              "주어진 방정식을 완전제곱식으로 고쳐 두 근을 구하고, 주어진 수가 그 가운데 하나임을 보여도 된다.",
+            ],
+            [4, 1, "제곱근 가운데 하나만 찾아 주어진 근만 다시 얻었다."],
+            [
+              4,
+              2,
+              "근의 공식으로 두 근을 구해도 되고, 앞 기준에서 두 근을 이미 구했다면 주어진 수가 아닌 근을 써도 된다. 계수가 모두 실수이므로 주어진 근의 켤레복소수도 근이라는 성질로 구해도 된다.",
+            ],
+          ]),
+          0,
+          [1],
         ),
       // 새 구조가 같은 허근의 열쇠를 먼저 가져가 한 문항만 남는다.
       count: 1,
@@ -351,7 +391,8 @@ export const x06: HighExpansion = {
         return placed(p + w, partsWrong(p, w), [a, b, c, d, m, p, w, 0]);
       },
       same: (_a, _b, _c, _d, _m, p, w) => [qkeyOfRoots(p, w)],
-      twin: (_a, _b, _c, _d, _m, p, w) => `${p}|${w}`,
+      // 옮긴 뒤의 식은 m{(x-p)²+w}=0이어서 근의 실수부분 p는 평행이동이다.
+      twin: (_a, _b, _c, _d, _m, p, w) => [`${p}|${w}`, `w${w}`],
       patch: (item: HighCase, ...args: number[]) =>
         rewrite(item, partsWrong(args[5], args[6]), args),
       audit: (_a, _b, _c, _d, _m, p, w) =>
@@ -390,8 +431,10 @@ export const x06: HighExpansion = {
         return Math.abs(v) > 300 && "답이 큼";
       },
       same: (_f, _a, p, k, m) => [qkeyOfRoots(p, k * k * m)],
-      twin: (form, a, p, k, m) => `${form}|${a}|${p}|${k * k * m}`,
-      count: 5,
+      // 근의 실수부분(평행이동) · x²의 계수(상수배) · 모르는 계수의 자리만 다른 것은 같은 문항이다(검토 45와 49,
+      // 47과 48).
+      twin: (_form, _a, _p, k, m) => `${k * k * m}`,
+      count: 3,
     }),
     "chosen-root-shared-with-another": more<[number, number, number, number]>({
       domain: "첫째 방정식의 두 근 r<s는 ±1~7, k는 ±1~7",
@@ -415,7 +458,18 @@ export const x06: HighExpansion = {
         );
       },
       same: (_f, r, s) => [qkey(1, -r - s, r * s)],
-      twin: (form, r, s, k) => signless(form ? s : r, k),
+      // 두 방정식을 함께 옮긴 것(평행이동)과 x를 -x로 바꾼 것(작은 근 ↔ 큰 근)도 같은 문항이다. 첫째 식의 두 근의
+      // 차, 고른 근의 자리, 둘째 식에서 고른 근과 다른 근의 차만 남긴다.
+      twin: (form, r, s, k) => {
+        const v = form ? s : r;
+        return [
+          signless(v, k),
+          [
+            `${s - r}|${form}|${-2 * v - k}`,
+            `${s - r}|${1 - form}|${2 * v + k}`,
+          ].sort()[0],
+        ];
+      },
       count: 5,
     }),
     "reciprocal-sums-from-equation": more<[number, number]>({
@@ -429,24 +483,38 @@ export const x06: HighExpansion = {
         (Math.abs(k ** 3 + 3 * k) > 500 && "값이 큼"),
       same: (form, k) => [qkey(1, -k, form ? -1 : 1)],
       twin: (form, k) => `${form}|${Math.abs(k)}`,
+      // 허용 풀이는 글자대로 따라 하면 정답에 닿아야 한다(HC10206 검토 59~61): α-1/α는 역수를 α에서 «빼고», 곱한
+      // 값은 (α∓1/α)(α²+1/α²)=α³∓1/α³+αβ(β∓α)이므로 형식 0은 α+1/α를 빼고 형식 1은 α-1/α를 더한다.
       patch: (item: HighCase, form: number) => {
         const o = form ? "-" : "+";
-        return remark(
-          remark(
-            remark(
-              item,
-              1,
-              1,
-              `근을 대입한 등식의 양변을 $\\alpha$로 나누었으나 $\\alpha${o}\\dfrac{1}{\\alpha}$의 값을 정리하지 못했다.`,
-            ),
+        const one = `$\\alpha${o}\\dfrac{1}{\\alpha}$`;
+        return remarks(item, [
+          [
+            1,
+            1,
+            `근을 대입한 등식의 양변을 $\\alpha$로 나누었으나 ${one}의 값을 정리하지 못했다.`,
+          ],
+          [
+            1,
+            2,
+            `근의 공식으로 $\\alpha$를 구한 뒤 역수를 유리화하여 $\\alpha$${form ? "에서 빼도" : "에 더해도"} 된다.`,
+          ],
+          [
             2,
             1,
             "양변을 제곱한 식을 세웠으나 가운데 항을 처리하여 값을 구하지 못했다.",
-          ),
-          4,
-          1,
-          "세제곱한 식을 세웠으나 $3$배한 항을 바꾸어 값을 끝까지 구하지 못했다.",
-        );
+          ],
+          [
+            4,
+            1,
+            "세제곱한 식을 세웠으나 $3$배한 항을 바꾸어 값을 끝까지 구하지 못했다.",
+          ],
+          [
+            4,
+            2,
+            `$\\alpha^2+\\dfrac{1}{\\alpha^2}$의 값에 ${one}의 값을 곱한 뒤, ${form ? `그 곱에 ${one}의 값을 더하여` : `그 곱에서 ${one}의 값을 빼어`} 구해도 된다.`,
+          ],
+        ]);
       },
       count: 3,
     }),
@@ -468,6 +536,25 @@ export const x06: HighExpansion = {
         return [qkey(a, r * r - (p + r + 1) * r, c)];
       },
       twin: (p, r) => `${p}|${r}`,
+      // x²의 계수가 0이 되는 k를 버리는 까닭(이차방정식이 아님)을 둘째 기준의 만점에 넣는다(HC10206 검토 54~58).
+      // 새 채점 줄을 끼우지 않는다: 검산의 «채점 줄마다 중간값»이 밀린다.
+      patch: (item: HighCase, p: number, r: number) =>
+        lead(
+          remarks(item, [
+            [
+              4,
+              1,
+              `다른 한 근을 구했으나 $k=${p}$를 $x^2$의 계수가 $0$이 되어 이차방정식이 아니라는 까닭으로 버리는 것을 쓰지 않았다.`,
+            ],
+            [
+              4,
+              2,
+              `$k=${p}$를 넣으면 일차방정식이 됨을 보여 버려도 되고, 좌변을 $x-1$로 나눈 몫에서 다른 한 근을 구해도 된다.`,
+            ],
+          ]),
+          4,
+          `$x^2$의 계수가 $0$이 되는 $k=${p}$를 버리고 $k=${r}$을 넣은 식의 `,
+        ),
       count: 5,
     }),
     /* ── 심화하 ── */
@@ -569,7 +656,8 @@ export const x06: HighExpansion = {
         );
       },
       // 허수부분의 방정식은 실근 후보를 찾는 곁의 식이어서 차시 전체의 «같은 수»로 견주지 않는다.
-      twin: (r, s, c) => `${signless(r, s)}|${c}`,
+      // x를 -x로, k를 -k로 함께 바꾸면 (r, s)가 (-s, -r)이 된다(작은 것부터 쓴 짝 — 검토 78과 공개-77).
+      twin: (r, s, c) => [`${r},${s}`, `${-s},${-r}`].sort()[0] + `|${c}`,
       patch: (item: HighCase, r: number, s: number) => ({
         ...item,
         branch:
@@ -624,16 +712,42 @@ export const x06: HighExpansion = {
       },
       same: (L, S) => [qkey(1, -L / 2, S)],
       twin: (L, S) => qkey(1, -L / 2, S),
+      // 두 값이 모두 양수여서 변의 길이가 될 수 있다는 확인과 «있다»는 판단을 둘째 기준의 만점에 넣는다(HC10206
+      // 검토 81~83). 연립이차방정식을 허용 풀이로 두지 않는다(뒤 차시).
+      // 풀이는 다섯 줄이어야 하므로 줄을 접지 않고, 확인 줄을 만점 글 뒤에 옮긴 뒤 마지막 줄을 «있다»와 «두 변»으로
+      // 나눈다(고르는 조건이 실근인 것만 남기므로 «없다» 갈래는 없다).
       patch: (item: HighCase, L: number, S: number) => {
         const v = (L / 4) ** 2 - S;
+        const [check, last] = [item.steps[3], item.steps[4]] as string[];
+        const sides = last.replace(/^따라서 이러한 직사각형이 있고, /, "");
+        const done = reline(
+          reline(
+            lead(
+              remarks(item, [
+                [
+                  1,
+                  2,
+                  "두 변의 길이를 두 문자로 두고 둘레와 넓이의 식에서 한 문자를 없애 같은 이차방정식을 세워도 된다.",
+                ],
+                [
+                  2,
+                  1,
+                  "두 근을 구했으나 두 값이 모두 양수여서 이웃한 두 변의 길이가 될 수 있는지 확인하지 않았다.",
+                ],
+              ]),
+              2,
+              "",
+              ` ${check}`,
+            ),
+            3,
+            `따라서 둘레의 길이가 $${L}$이고 넓이가 $${S}$인 직사각형이 있다.`,
+          ),
+          4,
+          sides.startsWith("이웃한") ? sides : `이웃한 두 변의 길이는 ${sides}`,
+        );
         return {
-          ...item,
-          branch:
-            v < 0
-              ? "허근이어서 없음"
-              : isSquare(v)
-                ? "있음, 두 변이 자연수"
-                : "있음, 두 변이 무리수",
+          ...done,
+          branch: isSquare(v) ? "있음, 두 변이 자연수" : "있음, 두 변이 무리수",
         };
       },
       count: 3,
@@ -649,12 +763,38 @@ export const x06: HighExpansion = {
         return (
           (k === p && "두 방정식이 같음") ||
           (k === m && "중근") ||
+          // p=4m이면 k=p일 때 두 방정식이 중근 하나를 함께 가져 «오직 하나의 공통인 근»이 둘째 답이 된다.
+          (p * p === 4 * m * p && "k=p에서도 공통인 근이 하나") ||
           (!k && "k가 0") ||
           ((Math.abs(m * k) > 40 || Math.abs(m * p) > 40) && "상수항이 큼")
         );
       },
       same: (p, m) => [qkey(1, p, m * (-m - p))],
       twin: (p, m) => signless(p, m),
+      // HC10206 검토 84~88: 첫 기준의 허용 풀이 «k를 t로 나타내어 대입»은 삼차방정식으로 가므로 «뒤의 식에서 앞의
+      // 식을 빼어도»로 바꾼다. 오류는 그대로 하면 답이 틀리는 것으로 쓴다. 두 방정식이 같아지는 경우를 버리는
+      // 까닭(서로 다른 두 근 — 완전제곱식으로 보인다)을 둘째 기준의 만점에 넣는다.
+      patch: (item: HighCase, p: number, m: number) => {
+        const it = reline(
+          remarks(item, [
+            [1, 2, "뒤의 식에서 앞의 식을 변끼리 빼어 정리해도 된다."],
+            [1, 3, "변끼리 뺄 때 뒤의 식의 상수항의 부호를 바꾸지 않았다."],
+            [
+              3,
+              1,
+              `$t=${m}$을 넣어 $k$의 값을 구했으나 $k=${p}$인 경우를 버리는 까닭(두 방정식이 같아져 공통인 근이 둘이 됨)을 쓰지 않았다.`,
+            ],
+            [3, 3, `$k=${p}$인 경우도 답에 넣어 $k$의 값을 둘로 답했다.`],
+          ]),
+          2,
+          `$k=${p}$이면 두 방정식은 모두 $${tri(1, p, m * p)}=0$으로 같다. 이 방정식을 완전제곱식으로 고치면 $${halfSquare(p, m * p)}$이고 우변이 $0$이 아니므로 서로 다른 두 근을 갖는다.`,
+        );
+        return lead(
+          it,
+          3,
+          `그러므로 $k=${p}$인 경우는 공통인 근이 둘이어서 버린다. `,
+        );
+      },
       count: 5,
     }),
     /* ── 심화중 ── */
@@ -769,7 +909,11 @@ export const x06: HighExpansion = {
       twin: (p, k, m, r, s, im) => {
         const b = p * p + k * k * m;
         const a = im ? -2 * r : -(r + s);
-        return `${Math.abs(a)}|${b}`;
+        // 두 학생의 식을 함께 옮긴 것(평행이동)은 같은 문항이다: 두 학생의 근의 차의 제곱만 남긴다.
+        return [
+          `${Math.abs(a)}|${b}`,
+          `${k * k * m}|${im ? -4 * s * s : (r - s) ** 2}`,
+        ];
       },
       count: 5,
     }),
@@ -796,7 +940,15 @@ export const x06: HighExpansion = {
       test: (t, a, r) =>
         (!Number.isInteger((-a - 2 * r) / t) && "k가 정수가 아님") ||
         (Math.abs(r * r + a * r) > 40 && "n이 큼"),
-      twin: (t, a, r) => `${-t * r}|${-r * r - a * r}|${(-a - 2 * r) / t}`,
+      // k를 k+h로 옮기면 a만 th만큼 바뀌고(n도 함께), x를 -x로 · k를 -k로 바꾸면 (a, r)의 부호가 바뀐다(검토 104와
+      // 107). t, r과 a를 t로 나눈 나머지만 남긴다.
+      twin: (t, a, r) => {
+        const mod = (v: number) => ((v % t) + Math.abs(t)) % Math.abs(t);
+        return [
+          `${-t * r}|${-r * r - a * r}|${(-a - 2 * r) / t}`,
+          [`${t}|${r}|${mod(a)}`, `${t}|${-r}|${mod(-a)}`].sort()[0],
+        ];
+      },
       count: 5,
     }),
     /* ── 심화상 ── */
@@ -844,19 +996,37 @@ export const x06: HighExpansion = {
         );
       },
       same: (e, _w, s, t) => [qkeyOfRoots(s + e, t)],
-      // x를 -x로 바꾸면 (e, s)의 부호가 함께 바뀐다.
-      twin: (e, w, s, t) => `${w}|${t}|${signless(e, s)}`,
+      // x를 옮기면 e가, k를 옮기면 e와 s가 함께 바뀐다(검토 115와 117, 116과 118). 허수부분의 제곱 w(k-s)²+t의
+      // w와 최솟값 t만 남긴다.
+      twin: (e, w, s, t) => [`${w}|${t}|${signless(e, s)}`, `${w}|${t}`],
+      // «항상 허근을 가짐을 보이시오»의 결론을 둘째 기준의 만점에 넣고, 그래프로 읽는 허용 풀이를 뺀다(HC10206
+      // 검토 114~118).
       patch: (item: HighCase) =>
-        remark(
-          remark(
-            item,
-            0,
-            1,
-            "$x$에 대한 완전제곱식을 만들었으나 우변을 $k$의 식으로 정리하지 못했다.",
-          ),
+        absorb(
+          remarks(item, [
+            [
+              0,
+              1,
+              "$x$에 대한 완전제곱식을 만들었으나 우변을 $k$의 식으로 정리하지 못했다.",
+            ],
+            [
+              1,
+              1,
+              "$k$에 대한 이차식을 완전제곱식으로 고쳐 그 값이 항상 양수임을 보였으나, $x$에 대한 완전제곱식이 항상 음수여서 허근을 갖는다는 결론을 쓰지 않았다.",
+            ],
+            [
+              1,
+              2,
+              "앞 기준에서 근의 공식을 썼다면 근호 안의 식을 같은 완전제곱식으로 고쳐 $k$의 값에 관계없이 음수임을 보여도 된다.",
+            ],
+            [
+              4,
+              2,
+              "괄호 안의 완전제곱식이 $0$이 될 때 가장 작아짐을 써서 구해도 된다.",
+            ],
+          ]),
           1,
-          1,
-          "$k$에 대한 이차식을 완전제곱식으로 고치기 시작했으나 남는 상수를 바르게 구하지 못했다.",
+          [2],
         ),
       count: 5,
     }),
@@ -871,6 +1041,21 @@ export const x06: HighExpansion = {
         return (N < 1 && "N이 1보다 작음") || (N > 16 && "N이 큼");
       },
       twin: (m, c) => `${c + m * m}`,
+      // 곱이 N인 두 정수의 «순서 없는» 짝만으로도 k(두 수의 합+2m)가 모두 나온다. t의 값을 모두 쓰지 않은 이 맞는
+      // 풀이가 셋째 · 넷째 기준에서 점수를 잃지 않게 허용 풀이로 둔다(HC10206 검토 119~123).
+      patch: (item: HighCase, m: number, c: number) =>
+        remarks(item, [
+          [
+            3,
+            2,
+            `곱이 $${c + m * m}$인 두 정수의 순서 없는 짝을 모두 나열해도 된다. 이때 $t$의 값을 모두 쓰지 않아도 된다.`,
+          ],
+          [
+            4,
+            2,
+            `앞 기준에서 순서 없는 짝을 나열했다면 $k$는 짝의 두 수의 합보다 $${Math.abs(2 * m)}$만큼 ${m > 0 ? "크다" : "작다"}는 것으로 $k$의 값을 구해도 된다.`,
+          ],
+        ]),
       count: 5,
     }),
   },
