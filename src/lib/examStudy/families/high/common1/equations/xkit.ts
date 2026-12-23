@@ -86,6 +86,44 @@ export function fits(
 export const evenly = (item: HighCase, args: readonly unknown[]): HighCase =>
   aim(item, seat(args));
 /**
+ * 정답을 놓을 수 있는 자리(0~4)의 목록. 정답과 다른 오답 가운데 정답보다 작은 것이 정답 앞에, 큰 것이 뒤에 선다.
+ * 오답이 정답의 한쪽에 몰린 유형(개수를 세는 문항 따위)은 `fits`를 지나는 조건이 드물어, 놓을 수 있는 자리 가운데서
+ * 해시로 고른다(HC10202).
+ */
+export function seatsFor(answer: number, wrong: readonly Wrong[]): number[] {
+  const seen = new Set<number>([answer]);
+  let [lo, hi] = [0, 0];
+  for (const [v] of wrong) {
+    const x = Number(valueOf(v));
+    if (!Number.isFinite(x) || seen.has(x)) continue;
+    seen.add(x);
+    if (x < answer) lo++;
+    else hi++;
+  }
+  const out: number[] = [];
+  for (let at = Math.max(0, 4 - hi); at <= Math.min(4, lo); at++) out.push(at);
+  return out;
+}
+/** 놓을 수 있는 자리 가운데 조건의 해시로 하나를 골라 정답을 놓는다. 놓을 자리가 없으면 그대로. */
+export function aimAmong(
+  item: HighCase,
+  answer: number,
+  args: readonly unknown[],
+): HighCase {
+  const at = seatsFor(answer, item.wrong ?? []);
+  return at.length ? aim(item, at[seat(args) % at.length]) : item;
+}
+/** `evenly`처럼 쓰되, 정답이 수이면 놓을 수 있는 자리 가운데서 고른다(`aimAmong`). */
+export function spreadOut(item: HighCase, args: readonly unknown[]): HighCase {
+  const a = Number(valueOf(item.answer));
+  return Number.isFinite(a) ? aimAmong(item, a, args) : aim(item, seat(args));
+}
+/** `keep`처럼 오답 앞의 n개만 남기고, 정답 자리는 `spreadOut`으로 돌린다. */
+export const keepAmong =
+  (n: number) =>
+  (item: HighCase, ...args: unknown[]) =>
+    spreadOut({ ...item, wrong: (item.wrong ?? []).slice(0, n) }, args);
+/**
  * 두 후보 목록을 정해진 차례로 짝짓는다(모든 짝을 만들면 너무 많을 때). 두 목록을 각각 섞은 차례에서 i번째끼리,
  * 짧은 쪽은 걸음을 달리하여 되풀이한다. 난수를 쓰지 않으므로 언제나 같은 짝이 나온다.
  */
