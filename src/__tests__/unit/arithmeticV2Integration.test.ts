@@ -29,6 +29,7 @@ describe("real family integration with versioned core", () => {
         "대수",
         "미적분1",
         "미적분2",
+        "공통수학2",
       ]),
     );
     for (const type of catalog)

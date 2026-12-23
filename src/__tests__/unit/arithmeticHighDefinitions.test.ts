@@ -155,6 +155,20 @@ describe("고등 연산 유형", () => {
       "정적분",
       "정적분의 활용",
     ]);
+    expect(units("공통수학2")).toEqual([
+      "평면좌표",
+      "직선의 방정식",
+      "원의 방정식",
+      "도형의 이동",
+      "집합",
+      "집합의 연산",
+      "명제와 조건",
+      "절대부등식",
+      "함수",
+      "합성함수와 역함수",
+      "유리식과 유리함수",
+      "무리식과 무리함수",
+    ]);
     expect(units("미적분2")).toEqual([
       "수열의 극한",
       "급수",
@@ -179,6 +193,15 @@ describe("고등 연산 유형", () => {
       for (const index of sample(definition.domainSize, 1500)) {
         const candidate = definition.problemAt(index);
         expect(definition.verify(candidate)).toBe(true);
+        // 빠진 값은 검산을 지나친다 — 집합의 원소 자리가 비어 나간 적이 있다.
+        for (const text of [
+          candidate.prompt.instruction,
+          candidate.prompt.layout === "math" ? candidate.prompt.text : "",
+          candidate.answer.text,
+        ])
+          expect(text).not.toMatch(
+            /undefined|NaN|null|Infinity|,\s*,|[{(]\s*,|,\s*[})]/,
+          );
         expect(arithmeticV2CandidateSchema.safeParse(candidate).success).toBe(
           true,
         );

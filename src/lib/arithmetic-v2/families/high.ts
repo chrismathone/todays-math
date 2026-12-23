@@ -1,6 +1,8 @@
 import type { ArithmeticV2Definition } from "../types";
 import { HIGH_ANTIDERIVATIVE_DEFINITIONS } from "./high/antiderivatives";
+import { HIGH_CIRCLE_DEFINITIONS } from "./high/circles";
 import { HIGH_COMPLEX_DEFINITIONS } from "./high/complex";
+import { HIGH_COORDINATE_DEFINITIONS } from "./high/coordinates";
 import { HIGH_COUNTING_DEFINITIONS } from "./high/counting";
 import { HIGH_DEFINITE_INTEGRAL_DEFINITIONS } from "./high/definiteIntegrals";
 import { HIGH_DERIVATIVE_USE_DEFINITIONS } from "./high/derivativeUses";
@@ -9,15 +11,21 @@ import { HIGH_DIFFERENTIATION_DEFINITIONS } from "./high/differentiation";
 import { HIGH_EQUATION_DEFINITIONS } from "./high/equations";
 import { HIGH_EXP_LOG_DEFINITIONS } from "./high/expLogEquations";
 import { HIGH_EXPONENT_DEFINITIONS } from "./high/exponent";
+import { HIGH_FUNCTION_DEFINITIONS } from "./high/functions";
 import { HIGH_INEQUALITY_DEFINITIONS } from "./high/inequalities";
 import { HIGH_INTEGRAL_DEFINITIONS } from "./high/integrals";
 import { HIGH_LIMIT_DEFINITIONS } from "./high/limits";
 import { HIGH_LOGARITHM_DEFINITIONS } from "./high/logarithm";
 import { HIGH_MATRIX_DEFINITIONS } from "./high/matrix";
 import { HIGH_POLYNOMIAL_DEFINITIONS } from "./high/polynomial";
+import { HIGH_PROPOSITION_DEFINITIONS } from "./high/propositions";
+import { HIGH_RADICAL_FUNCTION_DEFINITIONS } from "./high/radicalFunctions";
+import { HIGH_RATIONAL_FUNCTION_DEFINITIONS } from "./high/rationalFunctions";
 import { HIGH_SEQUENCE_LIMIT_DEFINITIONS } from "./high/sequenceLimits";
 import { HIGH_SEQUENCE_DEFINITIONS } from "./high/sequences";
+import { HIGH_SET_DEFINITIONS } from "./high/sets";
 import { HIGH_TRANSCENDENTAL_DEFINITIONS } from "./high/transcendental";
+import { HIGH_TRANSFORM_DEFINITIONS } from "./high/transforms";
 import { HIGH_TRIGONOMETRY_DEFINITIONS } from "./high/trigonometry";
 
 /** 고등 연산 유형. 과목을 더할 때 여기에 잇는다. 이미 낸 유형의 id · 도메인 차례는 바꾸지 않는다. */
@@ -45,4 +53,13 @@ export const HIGH_DEFINITIONS: readonly ArithmeticV2Definition[] = [
   ...HIGH_DERIVATIVE_USE_DEFINITIONS,
   ...HIGH_ANTIDERIVATIVE_DEFINITIONS,
   ...HIGH_DEFINITE_INTEGRAL_DEFINITIONS,
+  // 공통수학2
+  ...HIGH_COORDINATE_DEFINITIONS,
+  ...HIGH_CIRCLE_DEFINITIONS,
+  ...HIGH_TRANSFORM_DEFINITIONS,
+  ...HIGH_SET_DEFINITIONS,
+  ...HIGH_PROPOSITION_DEFINITIONS,
+  ...HIGH_FUNCTION_DEFINITIONS,
+  ...HIGH_RATIONAL_FUNCTION_DEFINITIONS,
+  ...HIGH_RADICAL_FUNCTION_DEFINITIONS,
 ];
