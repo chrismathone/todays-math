@@ -21,6 +21,7 @@ import { rootLessons } from "./common1/roots";
 import { quadraticLessons } from "./common1/quadratics";
 import { x01 } from "./common1/x01";
 import { x02 } from "./common1/x02";
+import { x03 } from "./common1/x03";
 import { verifyDraft } from "../../evidence";
 import {
   createHighItemFamily,
@@ -58,7 +59,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...quadraticLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
-export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02];
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02, x03];
 
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
