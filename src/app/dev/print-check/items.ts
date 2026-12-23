@@ -5129,6 +5129,28 @@ export const ITEMS: PrintCheckItem[] = [
     needs:
       "문항을 은행에 실은 뒤 세 차시의 그림 문항을 섞은 2단 시험지를 정답과 해설까지 인쇄한다. 싣기 전에는 별책 조판 PDF 로 본다.",
   },
+  {
+    id: "english-reading-result-sheet",
+    changedOn: "2026-12-23",
+    title: "영어 지문 과제 — 반별 결과 A4",
+    changed:
+      "지문 과제 하나의 결과를 반마다 새 장으로 뽑는 선생님용 세로 A4 지면이 생겼다. 머리에 제출 · 평균 · 목표 도달 · 판정 대기, 학생마다 1차 · 최고 · 최근 점수와 1차에서 최근까지의 점 두 개, 상태 한 줄. " +
+      "한 장에 안 드는 반은 머리와 표 머리를 다시 싣고 «(이어서)»로 잇고, 반 평균 줄과 메모 칸은 그 반의 마지막 장에만 있다.",
+    look:
+      "(제안) ① 흑백에서 목표 도달 · 목표 미달이 낱말로, 미제출(이은 테두리)과 판정 대기(끊은 테두리)가 테두리로 갈리는가 ② 1차의 속 빈 점과 최근의 찬 점, 목표 점선과 옅은 회색 띠가 보이는가 ③ 두 줄로 접힌 긴 이름과 «잠정» 같은 작은 글자가 읽히는가 ④ 메모 칸의 줄 간격이 손으로 쓸 만한가. " +
+      "불합격: 꼬리말 잘림 · 빈 쪽 · 한 장이 두 쪽에 걸침 · 인쇄한 쪽 수가 단추의 장 수와 다름.",
+    lookFromSource: false,
+    evidence: [
+      "docs/design/mockups/english-reading-result-sheet-wire-20261223.html («가. 학생 줄»)",
+      "src/components/english/reading-task/ResultSheet.tsx",
+      "src/components/english/reading-task/ResultSheetDialog.tsx",
+      "src/components/english/reading-task/resultSheetPages.ts",
+    ],
+    scale: "반마다 한 장 — 스무 명 남짓을 넘으면 두 장부터",
+    status: "대기",
+    needs:
+      "/dev/english-reading-result-sheet → 장면 «반 셋과 개별 배정» → «반별 결과 A4» → «5장 인쇄하기». A4 100% 로 컬러 한 번 · 흑백 한 번. 메모 칸이 가장 낮은 때는 장면 «한 장에 꽉 찬 20명».",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

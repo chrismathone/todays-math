@@ -754,6 +754,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     prep: "발행한 듣기 자료를 학생용·교사용으로 각각 출력",
     how: "발행 문서 생성기(`src/lib/english/listening/print.ts`)를 학생용 · 교사용으로 돌려 학생 문서에 대본 · 해석 · 정답 · 해설 필드와 글이 0인지(서버 제거) 확인하고, `ListeningPrint` 를 긴 발문 · 보기 5 · 여러 대화 픽스처로 page.pdf(A4 100%). 판정: 문항 상자가 쪽 경계에 걸려 잘림 0, 상자끼리 교차 0, 여백 = @page 값, 다음 쪽 넘김이 문항 단위, 교사용에 정답 번호 · 대본 존재.",
   },
+  "english-reading-result-sheet": {
+    verdict: "실물",
+    sheet: "english",
+    line: "지문 과제 반별 결과가 반마다 새 장이고 흑백에서도 상태가 갈린다",
+    prep: "/dev/english-reading-result-sheet → 반별 결과 A4 → 5장 인쇄하기를 A4 100% 컬러 · 흑백",
+    how: "장 나누기 · 머리 수치는 `englishReadingResultSheet.test.ts`, 창과 인쇄 뿌리는 `englishReadingResultSheet.test.tsx` 가 잠근다. 2026-12-23 Chromium 인쇄 매체에서 다섯 장면의 세로 넘침 0 · PDF 쪽 수 = 장의 수를 쟀다. 남는 것은 흑백 프린터에서 점선 테두리 · 속 빈 점 · 옅은 회색 띠가 구별되는지다.",
+    paper: [3],
+  },
   "studio-export-condition-and-solve-layout": {
     verdict: "내부",
     sheet: "studio",
