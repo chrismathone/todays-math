@@ -40,6 +40,7 @@ import {
 import { P, sgn, wrap } from "../mp";
 import { spec, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
+import { eulOf } from "./xkit";
 
 const EXPAND = "m2-01-08-c1";
 const VALUE = "m2-01-08-c3";
@@ -171,18 +172,31 @@ const twin2 = ([u, v, w, b, g0]: Twin2) => {
  * - x²의 계수에서 1을 빼지 않음: a'=a-1
  * - bx의 부호를 바꾸지 않음: b'=-b
  */
+/**
+ * 묻는 값 a+b+R(1). R(x)는 둘째 식 x²+bx+g0을 나누는 식으로 나눈 나머지 — 차수가 같아 한 번 빼야 한다(검토 21 —
+ * 처음 판은 a+b만 물어 «차가 나누어떨어진다» 한 판단뿐이었다). R(1)=1+b+g0-D(1).
+ */
+const twin2Val = (s: Twin2, a1: number, b1: number) => {
+  const [u, v, , , g0] = s;
+  return a1 + b1 + (1 + b1 + g0 - (1 - u) * (1 - v));
+};
 const twin2Wrong = (s: Twin2): Wrong[] => {
-  const [u, v, w, b] = s;
+  const [u, v, w, b, g0] = s;
   const { a, D } = twin2(s);
   const m = u + v;
+  const G = C(1, b, g0);
   return [
     [
-      a + 2 * m + b - 2 * m * w,
+      twin2Val(s, a + 2 * m, b - 2 * m * w),
       `$${D.tex}$의 $x$의 계수의 부호를 반대로 보아 $${C(1, m, u * v).tex}$와 몫의 곱으로 계수를 비교하였다.`,
     ],
-    [a - 2 * w + b - 2 * m * w, `상수항을 비교할 때 부호를 잘못 보아 몫을 $${C(1, -w).tex}$로 구하였다.`],
-    [a - 1 + b, `두 식을 뺄 때 $x^2$의 계수에서 $1$을 빼지 않아 $a=${a - 1}$로 구하였다.`],
-    [a - b, `두 식을 뺄 때 $bx$의 부호를 바꾸지 않아 $b=${-b}$로 구하였다.`],
+    [twin2Val(s, a - 2 * w, b - 2 * m * w), `상수항을 비교할 때 부호를 잘못 보아 몫을 $${C(1, -w).tex}$로 구하였다.`],
+    [twin2Val(s, a - 1, b), `두 식을 뺄 때 $x^2$의 계수에서 $1$을 빼지 않아 $a=${a - 1}$로 구하였다.`],
+    [twin2Val(s, a, -b), `두 식을 뺄 때 $bx$의 부호를 바꾸지 않아 $b=${-b}$로 구하였다.`],
+    [
+      a + b + (1 + b + g0),
+      `$${G.tex}$을 나누는 식으로 나누지 않고 그대로 나머지로 보아 $R(1)=${1 + b + g0}$로 구하였다.`,
+    ],
   ];
 };
 /** 심화하 객관식: 두 식의 차를 실제로 나누는 식과 몫의 곱으로 맞추어 a, b를 구한다. */
@@ -237,7 +251,11 @@ const pow = ([h, a, b, k]: Pow) => {
   const lin1 = k * a * b ** (k - 1);
   const ans = T.times(lin1).plus(b ** k);
   const D = h ? `(${T.tex})^2` : "x^2";
-  return { T, R, lin1, ans, D };
+  // 발문은 (x-h)³으로 나눈 나머지 P3을 준다 — P3을 다시 (x-h)²으로 나누어 R을 되찾는 단계가 하나 더 든다(검토 21).
+  const cc = (a > 0 ? -1 : 1) * (Math.abs(a) === 2 ? 2 : 1);
+  const P3 = T.pow(2).times(cc).plus(R);
+  const D3 = h ? `(${T.tex})^3` : "x^3";
+  return { T, R, lin1, ans, D, cc, P3, D3 };
 };
 const powWrong = (s: Pow): [P, string][] => {
   const [h, a, b, k] = s;
@@ -398,12 +416,101 @@ export const x08Extra: HighSpec[] = [
   }),
 
   /* ── 기본 · 서술형 ──
+   * 새로운 것: 나누어지는 식, 몫, 나머지를 알 때 나누는 식을 구한다 — 나머지를 빼면 몫으로 나누어떨어지고 그 몫이
+   * 나누는 식이다. 공개한 기본 서술형은 계수 비교로 구하는 몫과 나머지, 나누어떨어지게 하는 일차식이다. */
+  spec<[number, number, number, number, number, number]>({
+    key: "divisor-from-quotient-and-remainder",
+    format: "서술형",
+    difficulty: "기본",
+    title: "몫과 나머지로 되찾는 나누는 식",
+    ability: "understanding",
+    plan: "나눗셈의 식에서 나머지를 이항하여 몫으로 나누어떨어지는 식을 만들고, 그 식을 몫으로 나눈다.",
+    why: "나눗셈의 식에서 나누는 식과 몫이 같은 자리에 있음을 알고, 나머지의 차수 조건을 확인해야 한다.",
+    concepts: [1],
+    pre: [EXPAND],
+    prompt:
+      "다항식 $@$를 다항식 $B(x)$로 나누었을 때의 몫이 $@$이고 나머지가 $@$이다. $B(x)$를 구하고, 그 과정을 서술하시오.",
+    args: [],
+    more: {
+      domain: "몫 ax+u(a는 1, 2, u는 절댓값 1~3), 나누는 식 x²+px+q(p는 절댓값 1~3, q는 절댓값 1~4), 나머지 bx+c(b는 a의 배수로 절댓값 1~4, c는 절댓값 1~4)",
+      when: "나누어지는 식에 빠진 항이 있으면 뺀다. 나머지를 빼지 않고 나누면 몫이 정수 계수가 되도록 b는 a의 배수이다.",
+      branch: "몫의 일차항의 계수가 1 / 2",
+      load: "나누어지는 식의 계수의 절댓값 30 이하",
+      each: () =>
+        spread(
+          grid([1, 2], nonzero(3), nonzero(3), nonzero(4), nonzero(4), nonzero(4)).filter(([a, , , , b]) => b % a === 0),
+          "divisor-from-quotient-and-remainder",
+        ) as [number, number, number, number, number, number][],
+      test(a, u, p, q, b, c) {
+        const A = C(a, u).times(C(1, p, q)).plus(C(b, c));
+        if ([3, 2, 1, 0].some((e) => A.at("x", e).zero)) return "항이 빠짐";
+        if ([3, 2, 1, 0].some((e) => Math.abs(A.at("x", e).n) > 30)) return "계수가 큼";
+        return false;
+      },
+      count: 10,
+      // 나누는 식(답)이 같거나, 몫과 나머지가 같으면 같은 계산이다.
+      twin: (a, u, p, q, b, c) => [`B${p}|${q}`, `Q${a}|${u}|${b}|${c}`],
+      audit(a, u, p, q, b, c) {
+        // 검산 쪽 도구로 (A-R)÷Q를 실제로 나누어 나머지가 0이고 몫이 답인지 본다.
+        const A = C(a, u).times(C(1, p, q)).plus(C(b, c));
+        const [g, r] = divide(minus(E(A.tex), E(C(b, c).tex)), E(C(a, u).tex));
+        if (!isNil(r) || !same(g, E(C(1, p, q).tex))) return "나누는 식이 다름";
+        // 오류(나머지를 빼지 않고 나눔)는 나누어떨어지지 않거나 다른 몫을 낸다.
+        const [g2] = divide(E(A.tex), E(C(a, u).tex));
+        return same(g2, g) && "나머지를 빼지 않아도 같은 몫";
+      },
+    },
+    make(a, u, p, q, b, c) {
+      const Q = C(a, u);
+      const B = C(1, p, q);
+      const R = C(b, c);
+      const A = Q.times(B).plus(R);
+      const AR = A.minus(R);
+      const [B2] = A.div(Q);
+      return {
+        branch: a === 1 ? "몫의 일차항의 계수가 1" : "몫의 일차항의 계수가 2",
+        slots: [A.tex, Q.tex, R.tex],
+        answer: `$B(x)=${B.tex}$`,
+        steps: [
+          [
+            `나눗셈의 식은 $${A.tex}=(${Q.tex})B(x)${tail(R)}$이고, 나머지를 이항하면 $${AR.tex}=(${Q.tex})B(x)$이다.`,
+            `나눗셈의 식을 썼으나 나머지를 이항하지 않았다.`,
+            `$B(x)=x^2+mx+n$으로 놓고 우변을 전개하여 양변의 계수를 비교해도 된다.`,
+            `몫과 나머지의 자리를 바꾸어 $${A.tex}=(${R.tex})B(x)${tail(Q)}$로 썼다.`,
+          ],
+          `따라서 $${AR.tex}$는 $${Q.tex}$로 나누어떨어지고, 그 몫이 $B(x)$이다.`,
+          [
+            `$${AR.tex}$를 $${Q.tex}$로 나누면 $${AR.tex}=(${Q.tex})(${B.tex})$이므로 $B(x)=${B.tex}$이다.`,
+            `$${AR.tex}$를 $${Q.tex}$로 나누기 시작하였으나 몫을 끝까지 구하지 않았다.`,
+            `$(${Q.tex})(x^2+mx+n)$을 전개하여 $${AR.tex}$와 계수를 비교해도 된다.`,
+            `나머지를 빼지 않고 $${A.tex}$를 $${Q.tex}$로 나누어 몫 $${B2.tex}$를 $B(x)$로 보았다.`,
+          ],
+          [
+            `$B(x)=${B.tex}$는 이차식이고 나머지 $${R.tex}$는 일차식이므로 나머지의 차수가 나누는 식의 차수보다 낮다. 실제로 $(${Q.tex})(${B.tex})${tail(R)}$을 전개하면 $${A.tex}$와 같다.`,
+            `나머지의 차수가 나누는 식의 차수보다 낮음을 확인하였으나 전개하여 견주지 않았다.`,
+            `$x$에 한 수를 넣어 양변의 값이 같은지 확인해도 된다.`,
+            `나머지를 더하지 않고 $(${Q.tex})(${B.tex})$만 전개하여 $${A.tex}$와 견주었다.`,
+          ],
+          `따라서 $B(x)=${B.tex}$이다.`,
+        ],
+      };
+    },
+    check([a, q, r]) {
+      const ar = minus(E(a), E(r));
+      const [g, rest] = divide(ar, E(q));
+      need(isNil(rest) && degree(g) === 2 && degree(g) > degree(E(r)));
+      return res(`$B(x)=${showOf(g)}$`, [ar], [g], [E(a)]);
+    },
+  }),
+
+  /* ── 응용 · 서술형 (2) ──
    * 새로운 것: 두 다항식의 나머지만 알 때 곱의 나머지를 구한다 — 나머지끼리의 곱이 이차식이라 한 번 더 나누어야
-   * 한다. 공개한 기본 서술형은 계수 비교로 구하는 몫과 나머지, 나누어떨어지게 하는 일차식이다. */
+   * 한다(검토 21 — 기본에는 무거워 응용으로 옮겼다). 공개한 응용 서술형은 함숫값을 뺀 식의 나눗셈과 함숫값 하나로
+   * 완성하는 삼차식이다. */
   spec<Prod>({
     key: "product-of-two-remainders",
     format: "서술형",
-    difficulty: "기본",
+    difficulty: "응용",
     title: "두 나머지로 구하는 곱의 나머지",
     ability: "reasoning",
     plan: "두 나눗셈의 식을 곱해 나누는 식의 배수인 부분을 묶고, 남은 나머지끼리의 곱을 다시 나눈다.",
@@ -485,7 +592,7 @@ export const x08Extra: HighSpec[] = [
           [
             `$${M.tex}$를 $${D.tex}$로 한 번 더 나누면 $${M.tex}=${head(ac, `(${D.tex})`)}${tail(R)}$이므로 나머지는 $${R.tex}$이다.`,
             `$${M.tex}$를 $${D.tex}$로 나누기 시작하였으나 나머지를 끝까지 구하지 않았다.`,
-            `두 식의 차가 $${D.tex}$의 배수이므로 $x^2$ 대신 $${C(-p, -q).tex}$를 넣어 차수를 낮추어도 된다.`,
+            `$x^2$에서 $${C(-p, -q).tex}$를 뺀 차가 $${D.tex}$이므로 $x^2$ 대신 $${C(-p, -q).tex}$를 넣어 차수를 낮추어도 된다.`,
             `$x^2$ 대신 $${C(p, q).tex}$를 넣어 나머지를 $${bad.tex}$로 구하였다.`,
           ],
           `따라서 구하는 나머지는 $${R.tex}$이다.`,
@@ -669,8 +776,9 @@ export const x08Extra: HighSpec[] = [
         if (b - (u ** 3 + A * u * u + D0 - c) / u === k) return "오류의 값이 답과 같음";
         return false;
       },
-      count: 10,
-      twin: (u, p, q, b, c) => `${u}|${p}|${q}|${b}|${c}`,
+      count: 6,
+      // 몫과 x²의 계수가 같으면 상수항이나 나머지만 다른 같은 계산이다(검토 20 — 160 · 162 · 168).
+      twin: (u, p) => `${u}|${p}`,
       audit(u, p, q, b, c) {
         // 대안: g(x)=x²+mx+n으로 놓고 계수를 비교한다.
         const A = p + u;
@@ -743,12 +851,12 @@ export const x08Extra: HighSpec[] = [
     difficulty: "심화하",
     title: "같은 식으로 나눈 나머지가 같은 두 다항식",
     ability: "problem_solving",
-    plan: "두 식의 차가 나누는 식으로 나누어떨어짐을 쓰고, 차의 차수와 최고차항으로 몫의 꼴을 정해 계수를 비교한다.",
-    why: "«나머지가 같다»를 «차가 나누어떨어진다»로 바꾸고, 몫을 모르는 채로 그 꼴을 정해야 한다.",
+    plan: "두 식의 차가 나누는 식으로 나누어떨어짐을 쓰고, 차의 차수와 최고차항으로 몫의 꼴을 정해 계수를 비교한 뒤, 둘째 식을 한 번 나누어 공통인 나머지를 구한다.",
+    why: "«나머지가 같다»를 «차가 나누어떨어진다»로 바꾸어 몫의 꼴을 정하고, 나누는 식과 차수가 같은 식은 그대로 나머지가 될 수 없음을 읽어야 한다.",
     concepts: [1, 2],
     pre: [EXPAND, EQUATION],
     prompt:
-      "두 다항식 $x^3+ax^2@$, $x^2+bx@$를 $@$로 나누었을 때의 나머지가 서로 같을 때, 상수 $a$, $b$에 대하여 $a+b$의 값은?",
+      "두 다항식 $x^3+ax^2@$, $x^2+bx@$를 $@$로 나누었을 때의 나머지가 서로 같다. 이 나머지를 $R(x)$라 할 때, 상수 $a$, $b$에 대하여 $a+b+R(1)$의 값은?",
     args: [],
     more: {
       domain: "나누는 식 (x-u)(x-v)(u<v, 절댓값 1~3), 차의 남은 인수 x+w(w는 -3~3), b는 절댓값 1~4, 둘째 식의 상수항은 1~5",
@@ -769,7 +877,9 @@ export const x08Extra: HighSpec[] = [
         if (s[0] + s[1] === 0) return "나누는 식의 일차항이 빠짐";
         if (!F1 || !F0) return "첫째 식의 항이 빠짐";
         if (a === 1) return "차의 이차항이 빠짐";
-        if (!fourNear(a + b, twin2Wrong(s))) return "보기가 넷이 아니거나 동떨어짐";
+        // 나누는 식이 x=1에서 0이면 «둘째 식을 그대로 나머지로 본» 잘못이 같은 R(1)을 낸다.
+        if (s[0] === 1 || s[1] === 1) return "R(1)이 나누지 않아도 같음";
+        if (!fourNear(twin2Val(s, a, b), twin2Wrong(s))) return "보기가 넷이 아니거나 동떨어짐";
         return false;
       },
       count: 10,
@@ -783,7 +893,10 @@ export const x08Extra: HighSpec[] = [
         if (a2 !== a || b2 !== b) return "정답이 다름";
         // 나누는 식의 x의 계수의 부호를 반대로 본 잘못을 실제 나눗셈의 식으로 따로 푼다.
         const [a1, b1] = twin2Check(fs, sgn(g0), C(1, u + v, u * v).tex);
-        return a1 + b1 !== twin2Wrong(s)[0][0] && "부호를 반대로 본 값이 다름";
+        if (twin2Val(s, a1, b1) !== twin2Wrong(s)[0][0]) return "부호를 반대로 본 값이 다름";
+        // 공통인 나머지를 검산 쪽 도구로 둘째 식을 실제로 나누어 구한다.
+        const [, r] = divide(E(C(1, b, g0).tex), E(D.tex));
+        return a + b + int(put(r, "x", 1)) !== twin2Val(s, a, b) && "R(1)이 다름";
       },
     },
     make(...s) {
@@ -791,23 +904,28 @@ export const x08Extra: HighSpec[] = [
       const { a, F1, F0, D } = twin2(s);
       const m = u + v;
       const diff = `x^3+(a-1)x^2+(${F1}-b)x${sgn(F0 - g0)}`;
+      const G = C(1, b, g0);
+      const R = G.minus(D);
+      const R1 = value(R, 1);
       return {
         branch: u * v > 0 ? "나누는 식의 두 근의 부호가 같음" : "나누는 식의 두 근의 부호가 다름",
         slots: [`${more1(F1, "x")}${sgn(F0)}`, sgn(g0), D.tex],
-        answer: `$${a + b}$`,
+        answer: `$${a + b + R1}$`,
         steps: [
           `두 식을 $${D.tex}$로 나눈 나머지가 같으므로 두 식의 차 $${diff}$은 $${D.tex}$로 나누어떨어진다.`,
           `차는 최고차항의 계수가 $1$인 삼차식이므로 몫을 $x+s$로 놓으면 $${diff}=(${D.tex})(x+s)$이다.`,
           `우변을 전개하면 $x^3+(s${sgn(-m)})x^2+(${u * v}${more1(-m, "s")})x${more1(u * v, "s")}$이다.`,
           `상수항을 비교하면 $${co(u * v, "s")}=${F0 - g0}$에서 $s=${w}$이고, $x^2$의 계수를 비교하면 $a-1=${w - m}$, $x$의 계수를 비교하면 $${F1}-b=${u * v - m * w}$이다.`,
-          `따라서 $a=${a}$, $b=${b}$이므로 $a+b=${a + b}$이다.`,
+          `따라서 $a=${a}$, $b=${b}$이다. 둘째 식 $${G.tex}$은 나누는 식과 차수가 같으므로 그대로 나머지가 될 수 없고, $${G.tex}=(${D.tex})${tail(R)}$이므로 $R(x)=${R.tex}$, $R(1)=${R1}$이다.`,
+          `따라서 $a+b+R(1)=${a}${sgn(b)}${sgn(R1)}=${a + b + R1}$이다.`,
         ],
         wrong: twin2Wrong(s),
       };
     },
     check([fs, gs, d]) {
       const [a, b] = twin2Check(String(fs), String(gs), String(d));
-      return res(a + b, [eq("a", a), eq("b", b)]);
+      const [, r] = divide(E(`x^2+(${b})x${gs}`), E(String(d)));
+      return res(a + b + int(put(r, "x", 1)), [eq("a", a), eq("b", b)]);
     },
   }),
 
@@ -847,7 +965,8 @@ export const x08Extra: HighSpec[] = [
         return false;
       },
       count: 10,
-      twin: (k, a, p) => `${k}|${a}|${p}`,
+      // 차수와 나누는 식이 같으면 일차항의 계수만 다른 같은 계산이다(검토 20 — 197 · 199 · 205, 198 · 200).
+      twin: (k, a) => `${k}|${a}`,
     },
     make(k, a, p) {
       const F = X.pow(k).plus(C(p, 0));
@@ -1304,7 +1423,8 @@ export const x08Extra: HighSpec[] = [
         return false;
       },
       count: 10,
-      twin: (p, q, a, b, u, v) => `${p}|${q}|${a}|${b}|${u}|${v}`,
+      // 나누는 식이 같거나 답이 같으면(나누어떨어지게 하는 식이 같을 때) 같은 계산을 되풀이한다.
+      twin: (p, q, a, b, u, v) => [`d${p}|${q}|${u}|${v}`, `a${a}|${b}|${u}|${v}`],
       audit(p, q, a, b, u, v) {
         const D = C(1, p, q);
         const M = C(1, a, b);
@@ -1347,13 +1467,14 @@ export const x08Extra: HighSpec[] = [
             `$f(x)$를 $${E2.tex}$로 직접 나누어 나머지의 두 계수를 $0$으로 놓아도 된다.`,
             `$x=${-u}$, $x=${-v}$를 대입하였다.`,
           ],
+          // 기준 2: 두 대입식을 모두 세워야 만점(하나면 부분 점수). 직접 나눈 풀이도 이 기준을 받는다(검토 11).
           [
-            line(u, Du),
-            `$x=${u}$를 대입하였으나 식을 정리하지 않았다.`,
-            `$f(${u})$를 직접 전개하여 계산한 뒤 $0$으로 놓아도 된다.`,
+            `${line(u, Du)} 또 ${line(v, Dv)}`,
+            `두 값 가운데 하나만 대입하여 $a$, $b$에 대한 식을 세웠다.`,
+            `$f(x)$를 $${E2.tex}$로 직접 나누어 나머지의 두 계수를 $0$으로 놓아 $a$, $b$에 대한 두 식을 얻어도 된다.`,
             `$${D.tex}$에 $x=${u}$를 넣은 값을 곱하지 않고 $${inner(u)}${sgn(value(R, u))}=0$으로 놓았다.`,
           ],
-          line(v, Dv),
+          `이 두 식은 $a$, $b$에 대한 연립일차방정식이다.`,
           [
             `두 식을 연립하여 풀면 $a=${a}$, $b=${b}$이다.`,
             `두 식을 연립하였으나 $a$, $b$ 가운데 하나만 구하였다.`,
@@ -1382,27 +1503,28 @@ export const x08Extra: HighSpec[] = [
     difficulty: "심화상",
     title: "일차식의 제곱으로 나눈 거듭제곱의 나머지",
     ability: "reasoning",
-    plan: "나머지를 나누는 식의 밑에 대한 식으로 고쳐 쓰고, 거듭제곱을 전개할 때 제곱 이상의 항이 나누는 식의 배수임을 쓴다.",
-    why: "거듭제곱의 나머지가 나머지의 거듭제곱의 나머지와 같고, 그중 상수항과 일차항만 남는 까닭을 알아야 한다.",
+    plan: "세제곱으로 나눈 나머지를 다시 제곱으로 나누어 f(x)의 나머지를 되찾고, 그 나머지를 밑에 대한 식으로 고쳐 거듭제곱을 전개한다.",
+    why: "나누는 식이 바뀌면 나머지를 다시 구해야 함을 읽고, 거듭제곱의 나머지가 나머지의 거듭제곱의 나머지와 같아 상수항과 일차항만 남는 까닭을 알아야 한다.",
     concepts: [1, 4],
     pre: [EXPAND],
     prompt:
-      "다항식 $f(x)$를 $@$으로 나누었을 때의 나머지가 $@$일 때, $\\{f(x)\\}^{@}$을 같은 식으로 나누었을 때의 나머지는?",
+      "다항식 $f(x)$를 $@$으로 나누었을 때의 나머지가 $@$일 때, $\\{f(x)\\}^{@}$을 $@$으로 나누었을 때의 나머지는?",
     args: [],
     more: {
-      domain: "나누는 식 (x-h)²(h는 -1, 0, 1), 나머지에 h를 넣은 값 b(-1, ±2), 나머지의 x의 계수 a(b가 -1이면 절댓값 1~3, ±2이면 1~2), 지수 n(b가 -1이면 4~10의 짝수, ±2이면 3~5)",
+      domain: "나누는 식 (x-h)²(h는 ±1 — h가 0이면 세제곱의 나머지에서 이차항만 지우면 되어 단계가 서지 않는다), 나머지에 h를 넣은 값 b(-1, ±2), 나머지의 x의 계수 a(b가 -1이면 절댓값 1~3, ±2이면 1~2), 지수 n(b가 -1이면 4~10의 짝수, ±2이면 3~5)",
       when: "b가 1이거나, -1이고 n이 홀수이면 오답이 정답과 같아져 쓰지 않는다. 나머지의 상수항이 0이면 뺀다.",
-      branch: "x²으로 나눔 / (x-h)²으로 나눔",
+      branch: "나누는 식이 (x-1)³ / (x+1)³",
       load: "나머지의 계수의 절댓값 200 이하",
       each: () =>
         spread(
-          grid([-1, 0, 1], nonzero(3), [-2, -1, 2], span(3, 10)).filter(
+          grid([-1, 1], nonzero(3), [-2, -1, 2], span(3, 10)).filter(
             ([, a, b, k]) => (b === -1 ? k >= 4 && k % 2 === 0 : k <= 5 && Math.abs(a) <= 2),
           ),
           "power-of-a-remainder",
         ) as Pow[],
       test(...s) {
-        const { ans, R } = pow(s);
+        const { ans, R, P3 } = pow(s);
+        if ([2, 1, 0].some((e) => P3.at("x", e).zero)) return "발문의 나머지에 빠진 항";
         if ([1, 0].some((e) => ans.at("x", e).zero)) return "답의 항이 빠짐";
         if ([1, 0].some((e) => Math.abs(ans.at("x", e).n) > 200)) return "계수가 큼";
         if (R.at("x", 0).zero) return "나머지의 상수항이 0";
@@ -1410,11 +1532,13 @@ export const x08Extra: HighSpec[] = [
         return false;
       },
       count: 10,
-      // x를 -x로 바꾸면 h와 a의 부호가 함께 바뀐다.
-      twin: (h, a, b, k) => least(`${h}|${a}|${b}|${k}`, `${-h}|${-a}|${b}|${k}`),
+      // x를 -x로 바꾸면 h와 a의 부호가 함께 바뀐다. 지수만 다른 것도 같은 계산이다.
+      twin: (h, a, b) => least(`${h}|${a}|${b}`, `${-h}|${-a}|${b}`),
       audit(...s) {
         const [h, , , k] = s;
-        const { ans, R, D } = pow(s);
+        const { ans, R, D, P3 } = pow(s);
+        // 발문의 나머지를 (x-h)²으로 나눈 나머지가 R인지
+        if (!same(divide(E(P3.tex), E(D))[1], E(R.tex))) return "되찾은 나머지가 다름";
         const [, r] = divide(power(E(R.tex), k), E(D));
         if (!same(r, E(ans.tex))) return "나머지가 다름";
         if (h) {
@@ -1427,14 +1551,15 @@ export const x08Extra: HighSpec[] = [
     },
     make(...s) {
       const [h, a, b, k] = s;
-      const { T, R, lin1, ans, D } = pow(s);
+      const { T, R, lin1, ans, D, cc, P3, D3 } = pow(s);
       const t = h ? "t" : "x";
       const body = `${b}${more1(a, t)}`;
       return {
-        branch: h ? "(x-h)²으로 나눔" : "x²으로 나눔",
-        slots: [D, R.tex, k],
+        branch: h > 0 ? "나누는 식이 (x-1)³" : "나누는 식이 (x+1)³",
+        slots: [D3, P3.tex, k, D],
         answer: `$${ans.tex}$`,
         steps: [
+          `$f(x)=${D3}A(x)${tail(P3)}$이고 $${D3}$은 $${D}$의 배수이다. 또 $${P3.tex}=${head(cc, D)}${tail(R)}$이므로, $f(x)$를 $${D}$으로 나누었을 때의 나머지는 $${R.tex}$이다.`,
           `$f(x)=${D}Q(x)${tail(R)}$로 놓고 $\\{f(x)\\}^{${k}}$을 전개하면 $${D}$을 인수로 갖지 않는 항은 $(${R.tex})^{${k}}$에서만 나오므로, 구하는 나머지는 $(${R.tex})^{${k}}$을 $${D}$으로 나누었을 때의 나머지와 같다.`,
           ...(h ? [`$t=${T.tex}$로 놓으면 $${R.tex}=${body}$이고, 나누는 식은 $t^2$이다.`] : []),
           `$(${body})^{${k}}$을 전개하면 $${t}^2$ 이상의 항은 모두 $${t}^2$의 배수이다. 남는 상수항은 $${wrap(b)}^{${k}}=${b ** k}$이고, 일차항은 $${k}$개의 괄호 가운데 하나에서 $${co(a, t)}$를, 나머지 괄호에서 $${b}$를 골라 곱한 것을 모두 더한 $${k}\\times${wrap(a)}\\times${wrap(b)}^{${k - 1}}${t}=${co(lin1, t)}$이다.`,
@@ -1445,74 +1570,79 @@ export const x08Extra: HighSpec[] = [
         wrong: powWrong(s).map(([w, why]): Wrong => [w.tex, why]),
       };
     },
-    check([d, r, k]) {
-      const [, rem] = divide(power(E(r), Number(k)), E(d));
+    check([d3, p3, k, d]) {
+      // (x-h)³이 (x-h)²의 배수이므로 f(x)의 나머지는 발문의 나머지를 (x-h)²으로 나눈 것이다.
+      need(isNil(divide(E(d3), E(d))[1]));
+      const [, rem] = divide(power(E(p3), Number(k)), E(d));
       need(degree(rem) === 1);
       return res(rem);
     },
   }),
 
   /* ── 심화상 · 단답형 (1) ──
-   * 새로운 것: f(x)를 f(x)-x로 나눈 나머지가 x임을 보고, {f(x)}³의 나머지를 x³의 나머지로 바꾼다. 공개한 심화상
-   * 단답형은 두 나머지를 갖는 차수가 가장 작은 다항식과 제곱을 대입한 식을 나누는 이차식이다. */
-  spec<[number, number, number, number]>({
-    key: "composite-over-shifted-self",
+   * 새로운 것: f(x)를 f(x)-kx로 나눈 나머지가 kx임을 보고 {f(x)}³의 나머지를 k³x³의 나머지로 바꾼 뒤, 그 나머지가
+   * 상수가 되는 조건을 k에 대한 방정식으로 세워 경우를 나눈다(k=0은 조건에서 뺀다). 공개한 심화상 단답형은 두
+   * 나머지를 갖는 차수가 가장 작은 다항식과 제곱을 대입한 식을 나누는 이차식이다. (검토 21 — 처음 판은 k=1로
+   * 고정한 나눗셈 하나뿐이라 심화상에 못 미쳤다.) */
+  spec<[number, number]>({
+    key: "cube-over-shifted-self-is-constant",
     format: "단답형",
     difficulty: "심화상",
-    title: "자신에서 x를 뺀 식으로 나눈 나머지",
+    title: "자신에서 kx를 뺀 식으로 나눈 나머지가 상수일 조건",
     ability: "reasoning",
-    plan: "f(x)를 f(x)-x로 나눈 나머지가 x임을 써서 f(x) 자리에 x를 넣고, 남는 삼차식을 다시 나눈다.",
-    why: "나누는 식이 f(x)로 쓰여 있어도 그 나머지가 무엇인지 읽어 곱의 나머지로 바꾸어야 한다.",
+    plan: "f(x)를 f(x)-kx로 나눈 나머지가 kx임을 써서 세제곱의 나머지를 k³x³의 나머지로 바꾸고, x의 계수가 0이 되는 k를 경우로 나누어 찾는다.",
+    why: "나누는 식이 f(x)로 쓰여 있어도 그 나머지를 읽어 차수를 낮추고, 나머지가 상수라는 조건을 k에 대한 방정식으로 바꾸어 k=0인 경우를 가려야 한다.",
     concepts: [1, 4],
-    pre: [EXPAND],
+    pre: [EXPAND, EQUATION],
     prompt:
-      "이차식 $f(x)=@$에 대하여 다항식 $\\{f(x)\\}^3@f(x)@$를 $f(x)-x$로 나누었을 때의 나머지를 구하시오.",
+      "이차식 $f(x)=@$에 대하여 다항식 $\\{f(x)\\}^3$을 $f(x)-kx$로 나누었을 때의 나머지가 상수가 되도록 하는 $0$이 아닌 상수 $k$의 값을 모두 구하시오.",
     args: [],
     more: {
-      domain: "f(x)=x²+px+q(p는 -3~3, q는 절댓값 1~4), f(x)의 계수 c(절댓값 1~3), 상수항 d(1~5)",
-      when: "나머지의 x의 계수나 상수항이 0이면 뺀다.",
-      branch: "나머지의 x의 계수가 양수 / 음수",
-      load: "나머지의 계수의 절댓값 40 이하",
-      each: () =>
-        spread(
-          grid(span(-3, 3), nonzero(4), nonzero(3), nonzero(5)),
-          "composite-over-shifted-self",
-        ) as [number, number, number, number][],
-      test(p, q, c, d) {
-        const Dd = C(1, p - 1, q);
-        const [, R] = X.pow(3).plus(X.times(c)).plus(d).div(Dd);
-        const [x1, x0] = [R.at("x", 1), R.at("x", 0)];
-        if (x1.zero || x0.zero) return "나머지의 항이 빠짐";
-        if (Math.abs(x1.n) > 40 || Math.abs(x0.n) > 40) return "계수가 큼";
-        return false;
-      },
-      count: 10,
-      twin: (p, q, c, d) => `${p}|${q}|${c}|${d}`,
+      domain: "f(x)=x²+px+s²(p는 -4~4, s는 1~4)",
+      when: "x를 -x로 바꾼 짝(p와 k의 부호가 함께 바뀜)은 같은 문항이다. |p|=s이면 한 근이 0이라 그 경우를 버려야 한다.",
+      branch: "일차항의 계수가 양수 / 0 이하",
+      load: "f의 계수의 절댓값 16 이하",
+      each: () => spread(grid(span(-4, 4), span(1, 4)), "cube-over-shifted-self-is-constant") as [number, number][],
+      count: 8,
+      twin: (p, s) => least(`${p}|${s}`, `${-p}|${s}`),
     },
-    make(p, q, c, d) {
+    make(p, s) {
+      const q = s * s;
       const F = C(1, p, q);
-      const Dd = C(1, p - 1, q);
-      const G = X.pow(3).plus(X.times(c)).plus(d);
-      const [Qd, R] = G.div(Dd);
+      const ks = [p - s, p + s];
+      const kept = ks.filter((k) => k !== 0);
+      const kp = p ? `(k${sgn(-p)})` : "k";
+      // p=0이면 괄호 없이 «x²-kx+9», «(k²-9)x»로 쓴다(검토 — «(-k)x», «{k²-9}»).
+      const lin = p ? `(${p}-k)x` : "-kx";
+      const coefK = p ? `\\{${kp}^2-${q}\\}` : `(k^2-${q})`;
+      const answer = kept.map((k) => `$${k}$`).join(", ");
       return {
-        branch: R.at("x", 1).n > 0 ? "나머지의 x의 계수가 양수" : "나머지의 x의 계수가 음수",
-        slots: [F.tex, sign1(c), sgn(d)],
-        answer: `$${R.tex}$`,
+        branch: p > 0 ? "일차항의 계수가 양수" : "일차항의 계수가 0 이하",
+        slots: [F.tex],
+        answer,
         steps: [
-          `$f(x)-x=${Dd.tex}$는 이차식이고 $f(x)=\\{f(x)-x\\}+x$이므로, $f(x)$를 $f(x)-x$로 나누었을 때의 몫은 $1$, 나머지는 $x$이다.`,
-          `$f(x)=\\{f(x)-x\\}+x$를 세제곱하여 전개하면 $f(x)-x$를 인수로 갖지 않는 항은 $x^3$뿐이므로, $\\{f(x)\\}^3${sign1(c)}f(x)${sgn(d)}$를 $f(x)-x$로 나누었을 때의 나머지는 $${G.tex}$를 $${Dd.tex}$로 나누었을 때의 나머지와 같다.`,
-          `$${G.tex}$를 $${Dd.tex}$로 나누면 몫이 $${Qd.tex}$이고 나머지가 $${R.tex}$이다.`,
-          `따라서 구하는 나머지는 $${R.tex}$이다.`,
+          `$f(x)-kx=x^2${lin.startsWith("-") ? lin : `+${lin}`}+${q}$는 이차식이고 $f(x)=\\{f(x)-kx\\}+kx$이므로, $\\{f(x)\\}^3$을 전개하면 $f(x)-kx$를 인수로 갖지 않는 항은 $k^3x^3$뿐이다. 따라서 구하는 나머지는 $k^3x^3$을 $f(x)-kx$로 나누었을 때의 나머지와 같다.`,
+          `$x^2=\\{f(x)-kx\\}+${kp}x-${q}$이므로 $x^3=x\\cdot x^2$에서 $x^3$을 $f(x)-kx$로 나누었을 때의 나머지는 $${kp}x^2-${q}x$의 나머지, 곧 $${coefK}x-${q}${kp}$이다.`,
+          `따라서 $\\{f(x)\\}^3$을 $f(x)-kx$로 나누었을 때의 나머지는 $k^3${coefK}x-${p ? `${q}k^3${kp}` : `${q}k^4`}$이고, 이것이 상수이려면 $k^3${coefK}=0$이어야 한다.`,
+          p
+            ? `$k\\ne0$이므로 $${kp}^2=${q}$이고, $k${sgn(-p)}=${s}$ 또는 $k${sgn(-p)}=${-s}$에서 $k=${p + s}$ 또는 $k=${p - s}$이다.${
+                kept.length < 2 ? ` 이 가운데 $k=0$은 조건에 맞지 않으므로 $k=${kept[0]}$뿐이다.` : ""
+              }`
+            : `$k\\ne0$이므로 $k^2=${q}$이고, $k=${s}$ 또는 $k=${-s}$이다.`,
+          `따라서 구하는 $k$의 값은 ${answer}이다.`,
         ],
       };
     },
-    check([f, cs, ds]) {
+    check([f]) {
+      // 검산 쪽 도구로 k마다 실제로 나누어 나머지가 상수인 0이 아닌 k를 모은다.
       const fx = E(String(f));
-      const c = cs === "+" ? 1 : cs === "-" ? -1 : Number(cs);
-      const g = plus(plus(power(fx, 3), scale(fx, c)), n(Number(ds)));
-      const [, r] = divide(g, minus(fx, X0));
-      need(degree(r) === 1);
-      return res(r);
+      const ks = range(-12, 12).filter((k) => {
+        if (!k) return false;
+        const [, r] = divide(power(fx, 3), minus(fx, scale(X0, k)));
+        return degree(r) <= 0;
+      });
+      need(ks.length >= 1);
+      return res(ks.map((k) => `$${k}$`).join(", "));
     },
   }),
 
@@ -1551,9 +1681,19 @@ export const x08Extra: HighSpec[] = [
         if (Math.abs(U) > 80 || V > 80) return "계수가 큼";
         return false;
       },
-      count: 10,
-      // x를 -x로 바꾸면 x의 계수의 부호만 바뀐다. 묻는 자리 t는 열쇠에 넣지 않는다.
-      twin: (c, a, b) => `${c}|${Math.abs(2 * a * b)}|${a * a * c * c + b * b}`,
+      // 상수배한 짝을 막으면 x²-4 갈래가 넷뿐이라 한 갈래 절반 이하를 지키는 수가 여덟이다.
+      count: 8,
+      // x를 -x로 바꾸면 x의 계수의 부호만 바뀐다. 묻는 자리 t는 열쇠에 넣지 않는다. 나머지 ax+b를 상수배한 것
+      // (제곱의 나머지가 제곱수배)과 같은 문항의 다른 해 (b/c, ac)를 고른 것도 같은 계산이다(검토 18 — 385/387 ·
+      // 386/390). 계수를 최대공약수로 나누어 견준다.
+      twin: (c, a, b) => {
+        const g = (x: number, y: number): number => (y ? g(y, x % y) : Math.abs(x));
+        const key = (p: number, q: number) => {
+          const d = g(Math.abs(p), Math.abs(q));
+          return `${c}|${Math.abs(p / d)}|${Math.abs(q / d)}`;
+        };
+        return least(key(a, b), key(b / c, a * c));
+      },
     },
     make(c, a, b, t) {
       const D = `x^2-${c * c}`;
@@ -1611,8 +1751,8 @@ export const x08Extra: HighSpec[] = [
     difficulty: "심화상",
     title: "두 이차식으로 나눈 몫이 같은 다항식",
     ability: "reasoning",
-    plan: "두 나눗셈의 식을 빼어 몫에 일차식을 곱한 것이 일차 이하임을 보이고, 몫이 0인 경우와 상수인 경우를 나누어 계수를 비교한다.",
-    why: "몫을 모르는 채로 차수만으로 몫의 꼴을 정하고, 경우를 빠짐없이 따져야 한다.",
+    plan: "두 나눗셈의 식을 빼어 몫에 일차식을 곱한 것이 일차 이하임을 보이고, 몫을 상수로 놓아 두 계수를 비교한다.",
+    why: "몫을 모르는 채로 차수만으로 몫의 꼴을 정하고, 몫과 모르는 나머지를 한꺼번에 정해야 한다.",
     concepts: [1, 2],
     pre: [EXPAND, EQUATION],
     prompt:
@@ -1640,7 +1780,8 @@ export const x08Extra: HighSpec[] = [
         return false;
       },
       count: 10,
-      twin: (p1, q1, p2, q2, al, be, s) => `${p1}|${q1}|${p2}|${q2}|${al}|${be}|${s}`,
+      // 두 나누는 식이 같으면 첫 나머지와 몫만 다른 같은 계산이다.
+      twin: (p1, q1, p2, q2) => `${p1}|${q1}|${p2}|${q2}`,
       audit(p1, q1, p2, q2, al, be, s) {
         // 오류: 몫이 0인 경우만 보면 f(x)는 첫 나머지 그 자체가 되어 답과 다르다.
         const F = C(1, p1, q1).times(s).plus(C(al, be));
@@ -1679,13 +1820,14 @@ export const x08Extra: HighSpec[] = [
             `$Q(x)$의 최고차항을 양변에서 견주어 그 차수가 $0$임을 보여도 된다.`,
             `$Q(x)$를 일차식으로 놓았다.`,
           ],
+          // 기준 3: Q(x)=s로 놓고 계수를 비교하여 s, k를 구한다(0인 경우를 따로 버리는 것은 요구하지 않는다 — 검토 12).
           [
-            `$Q(x)=0$이면 두 나머지가 같아야 하는데 두 나머지의 $x$의 계수가 서로 다르므로(차례로 $${al}$, $${ga}$) 그럴 수 없다. 따라서 $Q(x)=s$ ($s\\ne0$인 상수)이다.`,
-            `$Q(x)$가 상수임을 알았으나 $0$인 경우를 따지지 않았다.`,
-            `$Q(x)=s$로 놓고 $s=0$이면 양변의 $x$의 계수가 맞지 않음을 보여도 된다.`,
-            `$Q(x)=0$인 경우만 생각하여 $f(x)=${R1.tex}$로 보았다.`,
+            `$Q(x)=s$로 놓으면 둘째 나머지의 $x$의 계수가 $${ga}$이므로 $(${Dd.tex})s=${right}$이다. 양변의 계수를 비교하면 $${co(p1 - p2, "s")}=${ga - al}$, $${co(q1 - q2, "s")}=k${sgn(-be)}$이므로 $s=${s}$, $k=${k}$이다.`,
+            `$Q(x)=s$로 놓았으나 계수를 비교하여 $s$, $k$를 모두 구하지는 못하였다.`,
+            `$x$의 계수에서 $s$를 먼저 구하고 상수항에서 $k$를 구해도 된다.`,
+            `상수항을 비교할 때 첫 나머지의 상수항 $${be}$${eulOf(be)} 빠뜨려 $k=${s * (q1 - q2)}$로 구하였다.`,
           ],
-          `$(${Dd.tex})s=${right}$에서 양변의 계수를 비교하면 $${co(p1 - p2, "s")}=${ga - al}$, $${co(q1 - q2, "s")}=k${sgn(-be)}$이므로 $s=${s}$, $k=${k}$이다.`,
+          `이때 $s=${s}$는 $0$이 아니므로 두 몫은 모두 상수 $${s}$이다.`,
           `따라서 $k=${k}$이고 $f(x)=${head(s, `(${D1.tex})`)}${tail(R1)}=${F.tex}$이다.`,
         ],
       };
