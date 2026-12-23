@@ -23,7 +23,7 @@ describe("real family integration with versioned core", () => {
     expect(new Set(catalog.map((type) => type.id)).size).toBe(catalog.length);
     // 초1 joined on 2026-10-16 (track A, families/elementaryComplete/grade1.ts).
     expect(new Set(catalog.map((type) => type.grade))).toEqual(
-      new Set([...ARITHMETIC_SCHOOL_GRADES, "공통수학1", "대수"]),
+      new Set([...ARITHMETIC_SCHOOL_GRADES, "공통수학1", "대수", "미적분1"]),
     );
     for (const type of catalog)
       expect(type.domainSize).toBeGreaterThanOrEqual(type.defaultCount);

@@ -1,10 +1,13 @@
 import type { ArithmeticV2Definition } from "../types";
 import { HIGH_COMPLEX_DEFINITIONS } from "./high/complex";
 import { HIGH_COUNTING_DEFINITIONS } from "./high/counting";
+import { HIGH_DERIVATIVE_DEFINITIONS } from "./high/derivatives";
 import { HIGH_EQUATION_DEFINITIONS } from "./high/equations";
 import { HIGH_EXP_LOG_DEFINITIONS } from "./high/expLogEquations";
 import { HIGH_EXPONENT_DEFINITIONS } from "./high/exponent";
 import { HIGH_INEQUALITY_DEFINITIONS } from "./high/inequalities";
+import { HIGH_INTEGRAL_DEFINITIONS } from "./high/integrals";
+import { HIGH_LIMIT_DEFINITIONS } from "./high/limits";
 import { HIGH_LOGARITHM_DEFINITIONS } from "./high/logarithm";
 import { HIGH_MATRIX_DEFINITIONS } from "./high/matrix";
 import { HIGH_POLYNOMIAL_DEFINITIONS } from "./high/polynomial";
@@ -25,4 +28,8 @@ export const HIGH_DEFINITIONS: readonly ArithmeticV2Definition[] = [
   ...HIGH_EXP_LOG_DEFINITIONS,
   ...HIGH_TRIGONOMETRY_DEFINITIONS,
   ...HIGH_SEQUENCE_DEFINITIONS,
+  // 미적분1
+  ...HIGH_LIMIT_DEFINITIONS,
+  ...HIGH_DERIVATIVE_DEFINITIONS,
+  ...HIGH_INTEGRAL_DEFINITIONS,
 ];

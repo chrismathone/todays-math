@@ -173,6 +173,18 @@ const HIGH_UNIT_ORDER: Readonly<
     "수열의 합",
     "수열의 귀납적 정의",
   ],
+  미적분1: [
+    "함수의 극한",
+    "함수의 연속",
+    "미분계수와 도함수",
+    "접선의 방정식과 평균값 정리",
+    "함수의 증가와 감소, 극대와 극소",
+    "방정식과 부등식에의 활용",
+    "속도와 가속도",
+    "부정적분",
+    "정적분",
+    "정적분의 활용",
+  ],
 };
 
 type Placed = Pick<ArithmeticV2CatalogEntry, "grade" | "curriculum">;
