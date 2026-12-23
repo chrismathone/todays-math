@@ -719,7 +719,8 @@ export const x01Extra: readonly HighSpec[] = [
       each: () =>
         spread(
           grid(nonzero(6), nonzero(6), nonzero(3), nonzero(8)).filter(
-            ([k0, k1]) => k0 !== k1,
+            // 두 근의 합이 0이면 실수부분이 k² 한 항이어서 발문에 «(k^2)»가 찍힌다(검토 44).
+            ([k0, k1]) => k0 !== k1 && k0 + k1 !== 0,
           ),
           "one-letter-two-parts",
         ),
