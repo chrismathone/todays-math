@@ -12,6 +12,7 @@ import {
   isArcadeChapter,
 } from "@/lib/math-arcade/pool";
 import { ARCADE_GAME_IDS } from "@/lib/math-arcade/types";
+import { buildArcadeCalcPool } from "@/lib/math-arcade/calcStandard";
 import { crushDifficulty } from "@/lib/math-arcade/crush";
 import {
   JOURNEY_THEMES,
@@ -78,6 +79,7 @@ export default async function MathArcadeDevPage({
       chapters={arcadeChapters()}
       chapterKey={chapterKey}
       pool={pool}
+      calcPool={buildArcadeCalcPool(chapterKey)}
       boardCards={boardCards}
       theme={JOURNEY_THEMES[themeId]}
       guide={guide}

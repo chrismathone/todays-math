@@ -31,6 +31,7 @@ import {
   type CrushState,
   type CrushSummary,
 } from "@/lib/math-arcade/crush";
+import type { CrushItem } from "@/lib/math-arcade/crushItems";
 import {
   ArcadeSoundToggle,
   ArcadeSubHeader,
@@ -408,12 +409,17 @@ export function CrushGame({
   grade,
   seed,
   difficulty = "normal",
+  pool,
+  crumb = grade,
   onExit,
   onDone,
 }: {
   grade: string;
   seed: number;
   difficulty?: CrushDifficulty;
+  /** 고른 대단원의 연산대장 재료 — 없으면 학년 식으로 논다. */
+  pool?: readonly CrushItem[];
+  crumb?: string;
   onExit?: () => void;
   onDone: (summary: CrushSummary) => void;
 }) {
@@ -421,7 +427,7 @@ export function CrushGame({
   const { reduceMotion } = useLearningMotion();
   const { gesture, cue, streakAccent } = useArcadeRoundSounds();
   const [scene, commit] = useArcadeState<Scene>(() => ({
-    state: crushStart(grade, seed, difficulty),
+    state: crushStart(grade, seed, difficulty, pool),
     feedback: null,
     stageIndex: null,
   }));
@@ -619,7 +625,7 @@ export function CrushGame({
           back="그만하기"
           onBack={onExit}
           backDisabled={reason !== null}
-          crumb={grade}
+          crumb={crumb}
           trailing={<ArcadeSoundToggle />}
         />
       )}
@@ -762,7 +768,13 @@ export function CrushGame({
             className={s.input}
             data-arcade-rect="input"
             type="text"
-            inputMode={grade.startsWith("중") ? "text" : "numeric"}
+            inputMode={
+              grade.startsWith("중")
+                ? "text"
+                : pool?.length
+                  ? "decimal"
+                  : "numeric"
+            }
             enterKeyHint="go"
             spellCheck={false}
             autoCapitalize="off"

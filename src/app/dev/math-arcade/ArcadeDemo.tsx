@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import { GUIDE_IDS } from "@/contracts/mathSrsGuide.contract";
+import type { CrushItem } from "@/lib/math-arcade/crushItems";
 import type { ArcadeChapter } from "@/lib/math-arcade/pool";
 import {
   ARCADE_GAMES,
@@ -54,6 +55,7 @@ export function ArcadeDemo({
   chapters,
   chapterKey,
   pool,
+  calcPool,
   boardCards,
   theme,
   guide,
@@ -68,6 +70,7 @@ export function ArcadeDemo({
   chapters: { grade: string; chapters: ArcadeChapter[] }[];
   chapterKey: string;
   pool: ArcadePool;
+  calcPool: readonly CrushItem[];
   boardCards: ArcadeBoardCard[];
   theme: JourneyTheme;
   guide: GuideId | null;
@@ -231,6 +234,7 @@ export function ArcadeDemo({
           <ArcadeApp
             key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${startCrushDifficulty}|${startBoardDifficulty}|${seed}`}
             pool={pool}
+            calcPool={calcPool}
             boardCards={boardCards}
             theme={theme}
             guide={guide}
