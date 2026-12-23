@@ -1,7 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
+import type { ArcadeToday } from "@/lib/math-arcade/today";
 import {
   ARCADE_CATEGORIES,
   ARCADE_GAMES,
@@ -17,8 +19,7 @@ import {
 } from "./ArcadeParts";
 import s from "./arcade.module.css";
 
-/** 오늘 학습의 상태 — 마치면 그날 내내 열리고, 할 공부가 없는 날도 열린다(§8.27 «열리는 때»). */
-export type ArcadeToday = "done" | "pending" | "nothing";
+export type { ArcadeToday };
 
 export const arcadeOpen = (today: ArcadeToday) => today !== "pending";
 const CLOSED_MESSAGE = "오늘 학습을 마치면 열려요";
@@ -74,6 +75,7 @@ export function ArcadeLobby({
   closed = [],
   onBack,
   onStart,
+  action,
 }: {
   theme: JourneyTheme;
   guide: GuideId | null;
@@ -88,12 +90,18 @@ export function ArcadeLobby({
   closed?: readonly ArcadeGameId[];
   onBack?: () => void;
   onStart: (game: ArcadeGameId) => void;
+  action?: ReactNode;
 }) {
   const open = arcadeOpen(today);
   const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
   return (
     <div className={s.screen}>
-      <ArcadeSubHeader back="학습 홈" onBack={onBack} crumb={crumb} />
+      <ArcadeSubHeader
+        back="학습 홈"
+        onBack={onBack}
+        crumb={crumb}
+        trailing={action}
+      />
       <div className={`${s.scene} ${s.lobbyScene}`} style={boardStyle(theme)}>
         <h1 className={s.lobbyTitle}>수학 오락실</h1>
         <ArcadeSoundToggle className={s.lobbySound} />

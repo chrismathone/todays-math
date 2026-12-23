@@ -167,10 +167,19 @@ export function saveCrushRound(
   );
 }
 
-/** 브라우저의 저장소 — 없거나 막혀 있으면 null. */
-export function browserArcadeStore(): ArcadeRecordStore | null {
+/** 브라우저의 저장소 — 없거나 막혀 있으면 null. 학생이 있으면 그 학생의 칸만 쓴다(한 기기를 여럿이 써도 안 섞인다). */
+export function browserArcadeStore(
+  studentId?: string,
+): ArcadeRecordStore | null {
   try {
-    return typeof window === "undefined" ? null : window.localStorage;
+    if (typeof window === "undefined") return null;
+    const store = window.localStorage;
+    if (!studentId) return store;
+    const own = (key: string) => `${key}@${studentId}`;
+    return {
+      getItem: (key) => store.getItem(own(key)),
+      setItem: (key, value) => store.setItem(own(key), value),
+    };
   } catch {
     return null;
   }

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
@@ -27,7 +33,12 @@ import {
 } from "@/lib/math-arcade/drill";
 import type { EntryItem } from "@/lib/math-arcade/entry";
 import { exampleItems, pickExampleRound } from "@/lib/math-arcade/examples";
-import { readWeakKinds, saveWeakKinds } from "@/lib/math-arcade/weak";
+import {
+  readWeakKinds,
+  saveWeakKinds,
+  updateWeakKinds,
+  type WeakKinds,
+} from "@/lib/math-arcade/weak";
 import {
   arcadeRoundRecord,
   crushRoundRecord,
@@ -120,6 +131,7 @@ type View =
 const ELEMENTARY = /^초/;
 const NO_CALC: readonly CrushItem[] = [];
 const NO_DRILL: readonly DrillItem[] = [];
+const NO_WEAK: WeakKinds = {};
 const subscribeNever = () => () => {};
 const RAIN_MODE_KEY = "math-arcade:rain-mode:v1";
 const RAIN_SETUP_KEY = "math-arcade:rain-setup:v1";
@@ -208,9 +220,18 @@ export function ArcadeApp({
   startBoardDifficulty = "normal",
   startCrushDifficulty = "normal",
   studentId,
+  weakKinds = NO_WEAK,
+  onHome,
+  lobbyAction,
 }: {
   /** 로그인한 학생 — 있으면 한 판이 끝날 때마다 계정에 남긴다. */
   studentId?: string;
+  /** 계정의 기록에서 센 이 단원의 다시 볼 유형 — `studentId` 와 같이 온다(시연은 브라우저의 것을 쓴다). */
+  weakKinds?: WeakKinds;
+  /** «학습 홈» — 없으면 시연의 홈 카드로 간다. */
+  onHome?: () => void;
+  /** 목록 머리의 단추 — 학생 화면의 «단원 바꾸기». */
+  lobbyAction?: ReactNode;
   pool: ArcadePool;
   /** 고른 대단원의 연산대장 재료(`calcStandard.ts` — 서버가 뽑는다). 비면 계산 블록 깨기는 학년 식으로 논다. */
   calcPool?: readonly CrushItem[];
@@ -254,6 +275,7 @@ export function ArcadeApp({
   );
   const { gesture, cue } = useArcadeRoundSounds();
   const open = arcadeOpen(today);
+  const [weakNow, setWeakNow] = useState(weakKinds);
   const conditionOf = useCallback(
     (
       game: ArcadeSummary["game"],
@@ -300,7 +322,9 @@ export function ArcadeApp({
           retryOnly: false,
         };
       if (game === "drill" || game === "example") {
-        const weak = readWeakKinds(browserArcadeStore(), pool.chapterKey);
+        const weak = studentId
+          ? weakNow
+          : readWeakKinds(browserArcadeStore(), pool.chapterKey);
         return {
           game,
           items:
@@ -312,7 +336,7 @@ export function ArcadeApp({
       }
       return game === "rain" ? { game, mode, difficulty } : { game };
     },
-    [pool, drills, examples],
+    [pool, drills, examples, studentId, weakNow],
   );
 
   const boardSetupGroups = useMemo(
@@ -373,7 +397,7 @@ export function ArcadeApp({
   const best = useMemo(() => {
     const out: Partial<Record<ArcadeGameId, string>> = {};
     if (!hydrated || view.kind !== "lobby") return out;
-    const store = browserArcadeStore();
+    const store = browserArcadeStore(studentId);
     for (const game of ARCADE_GAME_IDS) {
       if (game === "crush" || game === "board") continue;
       const record = readArcadeRecord(store, game, conditionOf(game));
@@ -416,6 +440,7 @@ export function ArcadeApp({
     selectedCrush,
     boardSetupGroups,
     selectedBoard,
+    studentId,
   ]);
 
   const play = useCallback(
@@ -446,7 +471,7 @@ export function ArcadeApp({
   const finish = useCallback(
     (round: Round, key: number) => (summary: ArcadeSummary) => {
       const save = saveArcadeRound(
-        browserArcadeStore(),
+        browserArcadeStore(studentId),
         round.game === "board"
           ? boardRecordCondition(boardScope, round.difficulty)
           : conditionOf(
@@ -456,7 +481,11 @@ export function ArcadeApp({
             ),
         summary,
       );
-      saveWeakKinds(browserArcadeStore(), pool.chapterKey, summary.results);
+      if (!studentId)
+        saveWeakKinds(browserArcadeStore(), pool.chapterKey, summary.results);
+      // 계정에는 «틀린 것만 다시»가 안 남는다 — 이 화면의 셈도 같은 규칙으로 간다
+      else if (!summary.retryOnly)
+        setWeakNow((weak) => updateWeakKinds(weak, summary.results ?? []));
       const record =
         studentId &&
         arcadeRoundRecord(
@@ -517,8 +546,9 @@ export function ArcadeApp({
                 crush: calcPool.length ? "이 단원의 식" : `${grade} 전체의 식`,
               }
         }
-        onBack={() => setView({ kind: "home" })}
+        onBack={onHome ?? (() => setView({ kind: "home" }))}
         onStart={startGame}
+        action={lobbyAction}
       />
     );
 
@@ -552,7 +582,7 @@ export function ArcadeApp({
           status={(selection) => {
             const { mode, difficulty } = rainSettings(selection);
             const record = readArcadeRecord(
-              browserArcadeStore(),
+              browserArcadeStore(studentId),
               "rain",
               conditionOf("rain", mode, difficulty),
             );
@@ -587,7 +617,7 @@ export function ArcadeApp({
               boardDifficulty(selection.difficulty),
             );
             const record = readArcadeRecord(
-              browserArcadeStore(),
+              browserArcadeStore(studentId),
               "board",
               condition,
             );
@@ -625,7 +655,10 @@ export function ArcadeApp({
               crushScope,
               crushDifficulty(selection.difficulty),
             );
-            const record = readCrushRecord(browserArcadeStore(), condition);
+            const record = readCrushRecord(
+              browserArcadeStore(studentId),
+              condition,
+            );
             return record ? `내 최고 ${crushScoreText(record.best.score)}` : "";
           }}
           onBack={toLobby}
@@ -834,7 +867,7 @@ export function ArcadeApp({
               round.difficulty,
             );
             const save = saveCrushRound(
-              browserArcadeStore(),
+              browserArcadeStore(studentId),
               condition,
               summary,
             );
