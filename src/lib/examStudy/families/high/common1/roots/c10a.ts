@@ -34,7 +34,18 @@ import {
   sumProduct,
   through,
 } from "./check";
-import { PRE, PROD, SUM, bySP, head, lead, over, tri, vieta } from "./kit";
+import {
+  PRE,
+  PROD,
+  SUM,
+  bySP,
+  head,
+  lead,
+  over,
+  paren,
+  tri,
+  vieta,
+} from "./kit";
 
 type Tri = readonly [a: number, b: number, c: number];
 const ROOTS = "두 근을 $\\alpha$, $\\beta$라 할 때";
@@ -43,10 +54,6 @@ const both = (f: Sum) => {
   const [s, p] = sumProduct(f);
   return [eq(SUM, s), eq(PROD, p)];
 };
-const paren = (text: string) =>
-  text.startsWith("-") || text.startsWith("\\dfrac")
-    ? `\\left(${text}\\right)`
-    : text;
 /** 근호 안이 v인 수를 더하거나 뺀 수. v가 음수이면 허수이다. */
 const part = (v: number) => surd(pull(Math.abs(v)), v < 0);
 const pairText = (p: number, v: number) => [
@@ -377,7 +384,7 @@ export const basics: readonly HighSpec[] = [
           ],
           `새 두 근의 곱은 $(\\alpha${sgn(h)})(\\beta${sgn(h)})=\\alpha\\beta${lead(h)}(\\alpha+\\beta)+${h * h}$이다.`,
           [
-            `값을 넣으면 두 근의 곱은 $${c}${sgn(h * S)}+${h * h}=${V}$이다.`,
+            `값을 넣으면 새 두 근의 곱은 $${c}${sgn(h * S)}+${h * h}=${V}$이다.`,
             `새 두 근의 곱을 전개하여 정리했다.`,
             `두 근을 직접 구하여 곱해도 된다.`,
             `전개할 때 두 근의 합이 든 항을 빠뜨렸다.`,
@@ -589,7 +596,7 @@ export const basics: readonly HighSpec[] = [
         slots: [k, `${p}+\\sqrt{${m}}`],
         answer: `$${a + b}$`,
         steps: [
-          `분모와 분자에 $${p}-\\sqrt{${m}}$을 곱하면 $\\dfrac{${k}}{${p}+\\sqrt{${m}}}=\\dfrac{${k}(${p}-\\sqrt{${m}})}{${d}}=${z}$이다.`,
+          `분모와 분자에 $${p}-\\sqrt{${m}}$을 곱하면 $\\dfrac{${k}}{${p}+\\sqrt{${m}}}=\\dfrac{${k}(${p}-\\sqrt{${m}})}{${p * p}-${m}}=${z}$이다.`,
           `$a$, $b$가 유리수이므로 다른 한 근은 $${y}$이다.`,
           `두 근의 합이 $${2 * j * p}$이므로 $a=${a}$이고, 두 근의 곱이 $${(j * p) ** 2}-${j * j * m}=${b}$이므로 $b=${b}$이다.`,
           `따라서 $a+b=${a}+${b}=${a + b}$이다.`,
@@ -696,7 +703,7 @@ export const basics: readonly HighSpec[] = [
           ],
           `새 두 근의 곱을 전개하면 $\\alpha\\beta+1+1+\\dfrac{1}{\\alpha\\beta}=\\alpha\\beta+2+\\dfrac{1}{\\alpha\\beta}$이다.`,
           [
-            `값을 넣으면 두 근의 곱은 $${c}+2+\\dfrac{1}{${c}}=${over(V, c)}$이다.`,
+            `값을 넣으면 새 두 근의 곱은 $${c}+2+\\dfrac{1}{${c}}=${over(V, c)}$이다.`,
             `곱을 전개하여 네 항을 모두 썼다.`,
             `$\\dfrac{(\\alpha\\beta+1)^2}{\\alpha\\beta}$으로 고쳐 계산해도 된다.`,
             `전개할 때 가운데의 두 항을 빠뜨렸다.`,
@@ -890,7 +897,7 @@ export const basics: readonly HighSpec[] = [
     why: "잘못된 공식에서도 합과 곱을 식으로 계산하여 어느 값이 달라지는지 알아내야 한다.",
     concepts: [1],
     pre: [PRE.formula, PRE.difference, PRE.sumProduct],
-    prompt: `이차방정식 $x^2+ax+b=0$을 푸는데 근의 공식을 $x=\\dfrac{-a\\pm\\sqrt{a^2-b}}{2}$로 잘못 기억하여 두 근 $@$, $@$를 얻었다. 두 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+    prompt: `어떤 학생이 이차방정식 $x^2+ax+b=0$을 푸는데 근의 공식을 $x=\\dfrac{-a\\pm\\sqrt{a^2-b}}{2}$로 잘못 기억하여 두 근 $@$, $@$를 얻었다. 두 상수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
     args: [
       [4, -1],
       [3, 2],
@@ -961,7 +968,7 @@ export const basics: readonly HighSpec[] = [
           `$f(x)-x=0$의 두 근이 $${r}$, $${s}$이므로 이차항의 계수를 $a$라 하면 $f(x)-x=a${F}$이다.`,
           `$x=${k}$를 넣으면 $f(${k})-${wrap(k)}=${N - k}$이고 우변은 $${at(k)}a$이므로 $a=${m}$이다.`,
           `따라서 $f(x)=${c}${F}+x$이다.`,
-          `$x=${t}$를 넣으면 $f(${t})=${m}\\times ${wrap(at(t))}+${wrap(t)}=${w}$이다.`,
+          `$x=${t}$를 넣으면 $f(${t})=${m === 1 ? at(t) : `${c}${m === -1 ? "" : "\\times "}${wrap(at(t))}`}+${wrap(t)}=${w}$이다.`,
         ],
       };
     },

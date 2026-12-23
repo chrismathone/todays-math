@@ -321,7 +321,7 @@ export const advanced: readonly HighSpec[] = [
     why: "절댓값 안이 이차식이라 우변의 부호로 근을 가려야 하고 네 값을 모두 확인해야 한다.",
     concepts: [2, 3],
     pre: [ABS.absolute, ABS.opposite, ABS.factor],
-    prompt: `방정식 $|@|=@$의 모든 실근을 구하고, 그 과정을 서술하시오.`,
+    prompt: `방정식 $|@|=@$을 만족하는 실수 $x$의 값을 모두 구하고, 그 과정을 서술하시오.`,
     args: [
       [-2, -5, -1, 1, -2, 3, -1, 4],
       [1, -3, 2, -1, -1, 2, -4, 1],

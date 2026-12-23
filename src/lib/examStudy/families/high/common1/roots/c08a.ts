@@ -46,6 +46,7 @@ import {
   QUARTER,
   add,
   disc,
+  discOfText,
   discText,
   head,
   kindText,
@@ -55,13 +56,11 @@ import {
   signText,
   sumText,
   tri,
-  withB,
 } from "./kit";
 
 type Tri = readonly [a: number, b: number, c: number];
 const eqn = ([a, b, c]: Tri) => `${tri(a, b, c)}=0`;
 const D = (f: Sum) => eq("D", discOf(f));
-const B = (f: Sum) => eq("b", coef(f, "x", 1));
 const D4 = (f: Sum) => eq(QUARTER, quarter(discOf(f)));
 
 /* ── 판별식에 대한 명제 ── ax^2+bx+c=0, a b c는 실수이고 a는 0이 아니다. */
@@ -87,7 +86,7 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
     "이 방정식이 허근을 가지면 이차방정식 $cx^2+bx+a=0$도 허근을 갖는다.",
     true,
-    "허근을 가지면 $ac$가 양수이어서 $c$는 $0$이 아니고, 두 방정식의 판별식은 모두 $b^2-4ac$로 같다.",
+    "허근을 가지면 $D<0$이므로 $4ac>b^2$이고, $b^2$은 $0$ 이상이므로 $ac>0$이다. 따라서 $c$는 $0$이 아니어서 뒤의 식도 이차방정식이고, 두 방정식의 판별식은 모두 $b^2-4ac$로 같다.",
     "두 방정식의 판별식이 같음을 놓쳤다.",
   ],
   [
@@ -105,7 +104,7 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
   [
     "이 방정식이 허근을 가지면 $ac$는 양수이다.",
     true,
-    "$b^2-4ac$가 음수이면 $4ac$는 $b^2$보다 크고, $b^2$은 $0$ 이상이므로 $ac$는 양수이다.",
+    "허근을 가지면 $D<0$이므로 $4ac>b^2$이고, $b^2$은 $0$ 이상이므로 $ac>0$이다.",
     "실수의 제곱이 $0$ 이상임을 쓰지 않았다.",
   ],
   [
@@ -126,6 +125,36 @@ const claims: readonly (readonly [string, boolean, string, string])[] = [
     "$a=1$, $b=0$, $c=0$이면 두 방정식은 모두 $x^2=0$으로 중근을 갖는다.",
     "$b=0$인 경우를 살피지 않았다.",
   ],
+  [
+    "이 방정식의 판별식의 값이 $0$이면 근은 $x=0$이다.",
+    false,
+    "$a=1$, $b=-2$, $c=1$이면 $D=0$이지만 $(x-1)^2=0$에서 근은 $x=1$이다.",
+    "판별식의 값을 근으로 보았다.",
+  ],
+  [
+    "$b=0$이면 이 방정식은 중근을 갖는다.",
+    false,
+    "$a=1$, $b=0$, $c=-1$이면 $x^2=1$이므로 서로 다른 두 실근 $-1$, $1$을 갖는다.",
+    "일차항이 없으면 판별식이 $0$이라고 보았다.",
+  ],
+  [
+    "$a$, $b$, $c$가 모두 양수이면 이 방정식은 실근을 갖는다.",
+    false,
+    "$a=1$, $b=1$, $c=1$이면 $D=-3$이므로 허근을 갖는다.",
+    "계수의 부호만 보고 근의 종류를 정했다.",
+  ],
+  [
+    "이 방정식이 실근을 가지면 이차방정식 $ax^2+bx+c+1=0$도 실근을 갖는다.",
+    false,
+    "$a=1$, $b=2$, $c=1$이면 $D=0$이지만 $x^2+2x+2=0$의 판별식은 $-4$이다.",
+    "상수항이 커지면 판별식도 달라진다는 점을 놓쳤다.",
+  ],
+  [
+    "$c=0$이면 이 방정식은 실근을 갖는다.",
+    true,
+    "$D=b^2$이고, 실수의 제곱은 $0$ 이상이다.",
+    "주어진 조건을 판별식에 대입하지 않았다.",
+  ],
 ];
 const kind = (a: number, b: number, c: number) =>
   Math.sign((b * b) / (4 * a * a) - c / a);
@@ -140,13 +169,19 @@ const holds: readonly ((a: number, b: number, c: number) => boolean)[] = [
   (a, b, c) => kind(a, b, c) <= 0 || kind(a, b, -c) >= 0,
   (a, b, c) => kind(a, b, c) !== 0 || kind(a, b, a + c) < 0,
   (a, b, c) => kind(a, b, c) !== 0 || kind(a, 2 * b, c) > 0,
+  (a, b, c) => kind(a, b, c) !== 0 || b === 0,
+  (a, b, c) => b !== 0 || kind(a, b, c) === 0,
+  (a, b, c) => a <= 0 || b <= 0 || c <= 0 || kind(a, b, c) >= 0,
+  (a, b, c) => kind(a, b, c) < 0 || kind(a, b, c + 1) >= 0,
+  (a, b, c) => c !== 0 || kind(a, b, c) >= 0,
 ];
+/** 다섯 문항에 서로 다른 명제 열다섯 개를 나누어 정답의 자리가 흩어지게 한다. */
 const boxes = [
-  [0, 1, 2],
-  [3, 4, 6],
-  [5, 7, 8],
-  [9, 0, 3],
-  [2, 6, 5],
+  [0, 11, 7],
+  [1, 2, 10],
+  [12, 4, 6],
+  [14, 3, 9],
+  [8, 13, 5],
 ];
 
 export const basics: readonly HighSpec[] = [
@@ -222,7 +257,7 @@ export const basics: readonly HighSpec[] = [
         slots: [tri(...given)],
         answer: `$${eqn(right)}$`,
         steps: [
-          `이차방정식 $${eqn(given)}$에서 ${withB(given[1])} ${nameD} $${discText(...given)}$이므로 ${kindText(d)}을 갖는다.`,
+          `이차방정식 ${discOfText(tri(...given))} $${discText(...given)}$이므로 ${kindText(d)}을 갖는다.`,
           `보기의 이차방정식의 판별식의 값을 각각 구하면 ${[right, ...rest].map((r) => `$${eqn(r)}$에서 $${disc(...r)}$`).join(", ")}이다.`,
           `이 가운데 ${kindText(d)}을 갖는 것은 판별식의 값이 ${signText(d)}인 $${eqn(right)}$이다.`,
         ],
@@ -236,7 +271,7 @@ export const basics: readonly HighSpec[] = [
       const g = E(f);
       const left = (c: string) => E(c.replace(/\$/g, "").replace(/=0$/, ""));
       const hit = only(choices.filter((c) => kindOf(left(c)) === kindOf(g)));
-      return res(hit, [B(g), D(g), discOf(left(hit))]);
+      return res(hit, [g, D(g), discOf(left(hit))]);
     },
   }),
   spec({
@@ -298,6 +333,10 @@ export const basics: readonly HighSpec[] = [
     make(form: number, rows: [number, number, number, number][]) {
       const ds = rows.map(([a, k, m, c]) => k * k * m - 4 * a * c);
       const want = form ? -1 : 1;
+      const fs = rows.map(([a, k, m, c]) => {
+        const b = surd([k, m]).replace(/^(-?)1$/, "$1");
+        return `${head(a)}x^2${b.startsWith("-") ? b : `+${b}`}x${sgn(c)}`;
+      });
       const { answer, wrong } = boxed(
         ds.map((d) => Math.sign(d) === want),
         ds.map((d) =>
@@ -309,16 +348,13 @@ export const basics: readonly HighSpec[] = [
       return {
         branch: form ? "허근을 갖는 것을 고름" : "실근을 갖는 것을 고름",
         form,
-        slots: rows.map(([a, k, m, c]) => {
-          const b = surd([k, m]).replace(/^(-?)1$/, "$1");
-          return `${head(a)}x^2${b.startsWith("-") ? b : `+${b}`}x${sgn(c)}`;
-        }),
+        slots: fs,
         answer,
         steps: [
           ...rows.map(([a, k, m, c], i) => {
             const b = surd([k, m]);
             const text = m > 1 || k < 0 ? `(${b})` : b;
-            return `${"ㄱㄴㄷ"[i]}. ${withB(b)} $D=${text}^2-4\\times ${a}\\times ${wrap(c)}=${ds[i]}$이므로 ${kindText(ds[i])}을 갖는다.`;
+            return `${"ㄱㄴㄷ"[i]}. ${i ? `같은 방법으로 $${fs[i]}=0$에서` : discOfText(fs[i])} $D=${text}^2-4\\times ${a}\\times ${wrap(c)}=${ds[i]}$이므로 ${kindText(ds[i])}을 갖는다.`;
           }),
           `따라서 구하는 것은 ${answer}이다.`,
         ],
@@ -334,7 +370,7 @@ export const basics: readonly HighSpec[] = [
             signOf(val(discOf(f))) === want ? ["ㄱㄴㄷ"[i]] : [],
           )
           .join(", "),
-        fs.flatMap((f) => [B(f), D(f)]),
+        fs.flatMap((f) => [f, D(f)]),
       );
     },
   }),
@@ -408,7 +444,7 @@ export const basics: readonly HighSpec[] = [
         slots: form ? [tri(a, b, 0), N] : [tri(a, b, 0)],
         answer: `$${v}$`,
         steps: [
-          `${withB(b)} ${nameD} $D=${wrap(b)}^2-4\\times ${a}\\times k=${b * b}-${4 * a}k$이다.`,
+          `이차방정식 ${discOfText(`${tri(a, b, 0)}+k`)} $D=${wrap(b)}^2-4\\times ${a}\\times k=${b * b}-${4 * a}k$이다.`,
           form
             ? `허근을 가지려면 $D<0$이어야 하므로 $k>${edge}$이다.`
             : `실근을 가지려면 $D\\ge 0$이어야 하므로 $k\\le ${edge}$이다.`,
@@ -426,7 +462,7 @@ export const basics: readonly HighSpec[] = [
         1,
         form ? int(t) : 80,
       );
-      return res(hit.length, [B(f), D(f), rat(zeroOf(discOf(f)))]);
+      return res(hit.length, [f, D(f), rat(zeroOf(discOf(f)))]);
     },
   }),
   spec({
@@ -509,7 +545,7 @@ export const basics: readonly HighSpec[] = [
         steps: [
           `우변의 $k$를 이항하면 $${tri(a, b, c)}-k=0$이다.`,
           [
-            `${withB(b)} ${nameD} $D=${wrap(b)}^2-4\\times ${wrap(a)}\\times (${c}-k)=${d}$이다.`,
+            `이차방정식 ${discOfText(`${tri(a, b, c)}-k`)} $D=${wrap(b)}^2-4\\times ${wrap(a)}\\times (${c}-k)=${d}$이다.`,
             `상수항을 $${c}-k$로 바르게 읽었다.`,
             `완전제곱식으로 고친 뒤 우변의 식을 $k$로 나타내도 된다.`,
             `상수항을 $${c}$로만 보고 판별식을 계산했다.`,
@@ -534,7 +570,7 @@ export const basics: readonly HighSpec[] = [
       const t = text(k);
       return res(
         `서로 다른 두 실근 $k${more}${t}$, 중근 $k=${t}$, 서로 다른 두 허근 $k${less}${t}$`,
-        [B(f), D(f)],
+        [f, D(f)],
         eq("k", k),
       );
     },
@@ -741,14 +777,14 @@ export const basics: readonly HighSpec[] = [
       const [hi, lo] = [b * b - 4 * e, c * c - 4 * g];
       const ks = range(Math.floor(lo / 4) + 1, Math.floor(hi / 4));
       const show = (u: number, w: number) =>
-        `${withB(u)} $D=${wrap(u)}^2-4(${w ? `${w}+k` : "k"})=${u * u - 4 * w}-4k$`;
+        `$${tri(1, u, w)}+k=0$에서 $D=${wrap(u)}^2-4${w ? `(${w}+k)` : "k"}=${u * u - 4 * w}-4k$이다.`;
       return {
         branch: hi % 4 ? "경계가 정수가 아님" : "경계가 정수임",
         slots: [tri(1, b, e), tri(1, c, g)],
         answer: `$${add(ks)}$`,
         steps: [
-          `판별식을 $D$로 나타내면 앞의 방정식에서 ${show(b, e)}이고, 실근을 가지려면 $D\\ge 0$이어야 하므로 $k\\le ${over(hi, 4)}$이다.`,
-          `뒤의 방정식에서 ${show(c, g)}이고, 허근을 가지려면 $D<0$이어야 하므로 $k>${over(lo, 4)}$이다.`,
+          `판별식을 $D$로 나타내면 앞의 방정식 ${show(b, e)} 실근을 가지려면 $D\\ge 0$이어야 하므로 $k\\le ${over(hi, 4)}$이다.`,
+          `뒤의 방정식 ${show(c, g)} 허근을 가지려면 $D<0$이어야 하므로 $k>${over(lo, 4)}$이다.`,
           `두 조건을 함께 만족하는 정수 $k$는 ${list(ks)}이다.`,
           `따라서 구하는 합은 $${add(ks)}$이다.`,
         ],
@@ -760,7 +796,7 @@ export const basics: readonly HighSpec[] = [
       const hit = having(g, (k, v) => k < 0 && first.includes(v));
       return res(
         hit.reduce((a, b) => a + b, 0),
-        [f, g].flatMap((h) => [B(h), D(h), rat(zeroOf(discOf(h)))]),
+        [f, g].flatMap((h) => [h, D(h), rat(zeroOf(discOf(h)))]),
       );
     },
   }),
@@ -864,7 +900,7 @@ export const basics: readonly HighSpec[] = [
         answer: `$k=${k}$`,
         steps: [
           [
-            `${withB(P.coef([1, a], "k").tex)} ${nameD} $D=${mid}^2-4(${last})=${D.tex}$이다.`,
+            `이차방정식 ${discOfText(`x^2+${mid}x${last.startsWith("-") ? last : `+${last}`}`)} $D=${mid}^2-4(${last})=${D.tex}$이다.`,
             `판별식을 $k$의 식으로 바르게 썼다.`,
             `$x$에 대한 완전제곱식으로 고친 뒤 우변의 식을 살펴도 된다.`,
             `상수항의 문자를 빠뜨리고 판별식을 계산했다.`,
@@ -899,7 +935,7 @@ export const basics: readonly HighSpec[] = [
       const move = minus(E("k"), rat(k));
       return res(
         `$k=${text(k)}$`,
-        [B(E(s)), eq("D", d)],
+        [E(s), eq("D", d)],
         eq("D", plus(times(move, move), rat(least))),
         eq("k", k),
       );
@@ -929,9 +965,10 @@ export const basics: readonly HighSpec[] = [
         three.map((c) => c[3]) as [string, string, string],
       );
       return {
-        branch: ok.every(Boolean)
-          ? "세 명제를 모두 보임"
-          : "반례로 거짓임을 보임",
+        branch:
+          ok.filter(Boolean).length === 1
+            ? "거짓인 명제 둘에 반례를 듦"
+            : "참인 명제 둘을 보임",
         form,
         slots: [],
         answer,
@@ -1092,10 +1129,10 @@ export const basics: readonly HighSpec[] = [
     prompt: `삼각형의 세 변의 길이 $a$, $b$, $c$에 대하여 $x$에 대한 이차방정식 $(a+c)x^2+2bx+a-c=0$이 중근을 갖는다. $a+c=@$, $b=@$일 때, 이 삼각형의 넓이를 구하시오.`,
     args: [
       [8, 4],
-      [9, 3],
+      [49, 7],
       [18, 12],
-      [25, 5],
-      [16, 8],
+      [25, 15],
+      [50, 20],
     ] as [m: number, b: number][],
     make(m: number, b: number) {
       const d = (b * b) / m;
@@ -1171,7 +1208,7 @@ export const basics: readonly HighSpec[] = [
         answer: `$${A.plus(B).tex}$`,
         steps: [
           [
-            `${withB(b)} ${nameD} $${QUARTER}=${wrap(b / 2)}^2-(k${sgn(c)})=${P.coef([-1, t], "k").tex}$이다.`,
+            `이차방정식 ${discOfText(`${tri(1, b, 0)}+k${sgn(c)}`)} $${QUARTER}=${wrap(b / 2)}^2-(k${sgn(c)})=${P.coef([-1, t], "k").tex}$이다.`,
             `판별식에 상수항 전체를 넣었다.`,
             `완전제곱식으로 고친 뒤 우변의 식을 살펴도 된다.`,
             `괄호를 풀 때 상수의 부호를 바꾸지 않았다.`,
@@ -1206,7 +1243,7 @@ export const basics: readonly HighSpec[] = [
         need(signOf(val(put(g, "k", rat(t)))) * e >= 0);
         return scale(g, e);
       });
-      return res(plus(open[0], open[1]), [B(f), D4(f)], rat(t), [
+      return res(plus(open[0], open[1]), [f, D4(f)], rat(t), [
         eq(`\\sqrt{(k${p})^2}`, open[0]),
         eq(`|k${r}|`, open[1]),
       ]);

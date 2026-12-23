@@ -93,7 +93,14 @@ export const PROD = "\\alpha\\beta";
 /** 이차방정식의 근과 계수의 관계를 쓰는 첫 문장 */
 export const vieta = (a: number, b: number, c: number) =>
   `근과 계수의 관계에서 $${SUM}=${over(-b, a)}$, $${PROD}=${over(c, a)}$이다.`;
-/** 판별식에 넣는 일차항의 계수를 밝히는 말 */
-export const withB = (b: number | string) => `$x$의 계수는 $b=${b}$이고`;
+const inParen = (text: string) => `\\left(${text}\\right)`;
+/** 더하거나 곱하는 자리의 수. 음수일 때만 괄호로 묶는다. */
+export const paren = (text: string) =>
+  text.startsWith("-") ? inParen(text) : text;
+/** 거듭제곱의 밑. 음수와 분수를 괄호로 묶는다. */
+export const powerBase = (text: string) =>
+  /^(?:-|\\dfrac)/.test(text) ? inParen(text) : text;
 /** 이차방정식의 판별식을 처음 쓸 때의 말 */
 export const nameD = "판별식을 $D$라 하면";
+/** 어느 방정식의 판별식인지 식으로 밝히는 말. 일차항의 부호는 판별식의 값에 드러나지 않으므로 식을 그대로 적는다. */
+export const discOfText = (f: string) => `$${f}=0$의 ${nameD}`;

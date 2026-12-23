@@ -34,7 +34,7 @@ import {
   quadRoots,
   write,
 } from "../equations/check";
-import { cnum, pull, surd, zmul, type Z } from "../equations/kit";
+import { cnum, factored, pull, surd, type Z } from "../equations/kit";
 import {
   X,
   equation,
@@ -47,7 +47,7 @@ import {
   text,
   through,
 } from "./check";
-import { PRE, PROD, SUM, bySP, disc, head, lead, tri, vieta } from "./kit";
+import { PRE, PROD, SUM, add, bySP, disc, head, lead, tri, vieta } from "./kit";
 
 type Tri = readonly [a: number, b: number, c: number];
 const ROOTS = "두 근을 $\\alpha$, $\\beta$라 할 때";
@@ -62,6 +62,7 @@ const flip = (z: Sum) => {
   return minus(rat(r), rest);
 };
 const pairOf = (z: Sum) => (isReal(z) ? flip(z) : conj(z));
+const fromSurd = (z: Sum) => through(z, flip(z));
 
 export const advanced: readonly HighSpec[] = [
   /* ── 심화중 ── */
@@ -125,64 +126,69 @@ export const advanced: readonly HighSpec[] = [
     key: "root-from-fractional-part",
     format: "객관식",
     difficulty: "심화중",
-    title: "무리수의 소수 부분으로 주어진 근",
+    title: "소수 부분이 이차방정식의 근이 되는 자연수의 제곱근",
     ability: "reasoning",
-    plan: "소수 부분을 근호로 나타내어 근을 유리화하고 짝이 되는 근과의 합과 곱을 구한다.",
-    why: "소수 부분과 유리화를 거쳐야 근의 꼴이 드러나고 짝이 되는 근을 정할 수 있다.",
+    plan: "정수 부분을 문자로 두고 짝이 되는 근과의 합과 곱에서 두 자연수의 곱의 조건을 얻는다.",
+    why: "근호 안의 수를 모르므로 정수 부분과 나머지를 스스로 문자로 두고, 소수 부분의 범위에 맞지 않는 짝을 버려야 한다.",
     concepts: [1, 3],
-    pre: [PRE.rationalize, PRE.irrational, PRE.sumProduct],
-    prompt: `$\\sqrt{@}$의 소수 부분을 $t$라 하자. 두 유리수 $a$, $b$에 대하여 이차방정식 $x^2+ax+b=0$의 한 근이 $\\dfrac{@}{t}$일 때, $ab$의 값은?`,
+    pre: [PRE.divisor, PRE.irrational, PRE.sumProduct],
+    prompt: `제곱수가 아닌 자연수 $n$에 대하여 $\\sqrt{n}$의 소수 부분을 $t$라 하자. 두 유리수 $a$, $b$에 대하여 이차방정식 $x^2+ax+b=0$의 한 근이 $t$이고 $ab=@$일 때, 모든 $n$의 값의 합은?`,
     args: [
-      [7, 1, 2],
-      [13, 1, 1],
-      [22, 1, 3],
-      [6, 2, 4],
-      [29, 1, 0],
-    ] as [v: number, j: number, less: number][],
-    make(v: number, j: number, less: number) {
-      const k = Math.floor(Math.sqrt(v));
-      const d = v - k * k;
-      const [a, b] = [-2 * j * k, j * j * (k * k - v)];
-      const w = a * b;
-      const r = `${head(j)}\\sqrt{${v}}`;
+      [6, 2],
+      [4, 1],
+      [10, 3],
+      [2, 0],
+      [8, 4],
+    ] as [half: number, less: number][],
+    make(half: number, less: number) {
+      const all = range(1, half)
+        .filter((k) => half % k === 0)
+        .map((k) => [k, half / k] as const);
+      const fit = all.filter(([k, r]) => r <= 2 * k);
+      const ns = fit.map(([k, r]) => k * k + r);
+      const w = add(ns);
       return {
-        branch: j === 1 ? "유리화한 근의 계수가 1" : "유리화한 근의 계수가 2",
-        slots: [v, j * d],
+        branch: ns.length > 2 ? "알맞은 수가 셋" : "알맞은 수가 둘",
+        slots: [-2 * half],
         answer: `$${w}$`,
         steps: [
-          `$${k * k}<${v}<${(k + 1) ** 2}$이므로 $\\sqrt{${v}}$의 정수 부분은 $${k}$이고 $t=\\sqrt{${v}}-${k}$이다.`,
-          `주어진 근은 $\\dfrac{${j * d}}{\\sqrt{${v}}-${k}}=\\dfrac{${j * d}(\\sqrt{${v}}+${k})}{${v}-${k * k}}=${j * k}+${r}$이다.`,
-          `$a$, $b$가 유리수이므로 다른 한 근은 $${j * k}-${r}$이다.`,
-          `두 근의 합이 $${2 * j * k}$이므로 $a=${a}$이고, 두 근의 곱이 $${(j * k) ** 2}-${j * j * v}=${b}$이므로 $b=${b}$이다. 따라서 $ab=${w}$이다.`,
+          `$\\sqrt{n}$의 정수 부분을 $k$라 하면 $t=-k+\\sqrt{n}$이다. $n-k^2=r$라 하면 $k^2<n<(k+1)^2$에서 $r$는 $2k$ 이하의 자연수이다.`,
+          `$a$, $b$가 유리수이므로 다른 한 근은 $-k-\\sqrt{n}$이다. 두 근의 합이 $-2k$이므로 $a=2k$이고, 두 근의 곱이 $k^2-n=-r$이므로 $b=-r$이다.`,
+          `$ab=-2kr=${-2 * half}$에서 $kr=${half}$이다. $r$가 $2k$ 이하이어야 하므로 $k$, $r$의 값은 차례로 ${fit.map(([k, r]) => `$${k}$, $${r}$`).join(" 또는 ")}이다.`,
+          `$n=k^2+r$이므로 $n$의 값은 ${ns.map((v) => `$${v}$`).join(", ")}이고, 구하는 합은 $${ns.join("+")}=${w}$이다.`,
         ],
         wrong: split(
           w,
           [
-            [-w, "두 근의 합의 부호를 바꾸지 않았다."],
-            [a + b, "두 계수를 곱하지 않고 더했다."],
-            [w / 2, "두 근의 합에서 정수 부분을 한 번만 더했다."],
-            [w + 2 * k, "두 근의 곱을 계산할 때 틀렸다."],
-            [w - 2 * k, "정수 부분의 제곱을 잘못 계산했다."],
-            [w + 4 * k, "유리화할 때 분모를 잘못 계산했다."],
-            [w + 6 * k, "정수 부분을 하나 크게 잡았다."],
-            [w + 8 * k, "소수 부분의 분모를 나누지 않았다."],
+            [
+              add(all.map(([k, r]) => k * k + r)),
+              "나머지가 정수 부분의 두 배 이하라는 조건을 쓰지 않았다.",
+            ],
+            [ns.at(-1)!, "가장 큰 수 하나만 답했다."],
+            [w - ns[0], "알맞은 수 가운데 하나를 빠뜨렸다."],
+            [add(fit.map(([k]) => k * k)), "정수 부분의 제곱만 더했다."],
+            [w + half, "나머지를 한 번 더 더했다."],
+            [w + 2 * half, "두 계수의 곱의 절댓값을 더했다."],
+            [w + 1, "정수 부분의 제곱을 잘못 계산했다."],
+            [w + 3, "나머지를 잘못 더했다."],
           ],
           less,
         ),
       };
     },
-    check([s, d]) {
-      const v = int(E(s));
-      const whole = only(
-        range(0, 60).filter((k) => k * k <= v && v < (k + 1) ** 2),
+    check([s]) {
+      const T = E(s);
+      // 자연수를 하나씩 넣어 소수 부분을 근으로 갖는 식을 실제로 만든다.
+      const ns = range(2, 500).filter((v) => {
+        const root = E(`\\sqrt{${v}}`);
+        if (isWhole(root)) return false;
+        const f = fromSurd(minus(root, n(Math.floor(Math.sqrt(v)))));
+        return !minus(times(coef(f, "x", 1), coef(f, "x", 0)), T).size;
+      });
+      return res(
+        ns.reduce((a, b) => a + b, 0),
+        [eq("ab", T), ...ns.map((v) => n(v))],
       );
-      const t = minus(E(`\\sqrt{${s}}`), n(whole));
-      const under = val(mul(t, flip(t)));
-      const z = times(times(E(d), flip(t)), rat(val(n(1)).div(under)));
-      need(!minus(mul(z, t), E(d)).size && !isWhole(z));
-      const f = through(z, flip(z));
-      const [a, b] = [coef(f, "x", 1), coef(f, "x", 0)];
-      return res(mul(a, b), [eq("t", t), eq("a", a), eq("b", b)]);
     },
   }),
   spec({
@@ -275,59 +281,68 @@ export const advanced: readonly HighSpec[] = [
     key: "coefficients-as-new-roots",
     format: "서술형",
     difficulty: "심화중",
-    title: "한 허근으로 정한 두 계수를 근으로 하는 이차방정식",
+    title:
+      "문자가 든 허근과 계수의 합으로 정한 두 계수를 근으로 하는 이차방정식",
     ability: "problem_solving",
-    plan: "분모를 실수로 고쳐 근을 정리하고 켤레근으로 계수를 구한 뒤 새 식을 세운다.",
-    why: "복소수의 나눗셈과 켤레근, 새 방정식의 합과 곱을 차례로 이어야 한다.",
+    plan: "켤레근과의 합과 곱을 문자로 나타내어 문자의 값을 구하고 허근이 되는 것만 골라 새 식을 세운다.",
+    why: "근에 든 문자의 값을 계수의 합으로 정하고, 근이 허수라는 조건으로 한 값을 버린 뒤 두 계수를 새 방정식의 근으로 바꾸어 보아야 한다.",
     concepts: [1, 3],
-    pre: ["h1-02-03-c4", PRE.pair, PRE.sumProduct],
-    prompt: `두 실수 $a$, $b$에 대하여 이차방정식 $x^2+ax+b=0$의 한 근이 $\\dfrac{@}{@}$이다. $a$, $b$를 두 근으로 하고 $x^2$의 계수가 $1$인 이차방정식을 구하고, 그 과정을 서술하시오.`,
+    pre: ["h1-02-03-c4", PRE.pair, PRE.sumProduct, PRE.factor],
+    prompt: `세 실수 $a$, $b$, $k$에 대하여 이차방정식 $x^2+ax+b=0$의 한 허근이 $\\dfrac{k@}{@}$이고 $a+b=@$이다. $a$, $b$를 두 근으로 하고 $x^2$의 계수가 $1$인 이차방정식을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [
-        [2, 1],
-        [1, 1],
-      ],
-      [
-        [1, 2],
-        [1, -1],
-      ],
-      [
-        [3, -1],
-        [2, 1],
-      ],
-      [
-        [-1, 3],
-        [1, 2],
-      ],
-      [
-        [2, -3],
-        [1, 1],
-      ],
-    ] as [z: Z, d: Z][],
-    make(z: Z, d: Z) {
-      const top = zmul(z, d);
+      [[1, 1], 3],
+      [[1, -1], 2],
+      [[2, -1], 4],
+      [[2, 1], 6],
+      [[3, 1], -4],
+    ] as [d: Z, m: number][],
+    make(d: Z, m: number) {
+      // 근은 (k+mi)/(u+vi)이고, k=no이면 근이 실수가 된다.
+      const [u, v] = d;
+      const N = u * u + v * v;
+      const no = (m * u) / v;
+      const k = 2 * u - no;
+      const z = [(k * u + m * v) / N, (m * u - k * v) / N] as const;
       const [a, b] = [-2 * z[0], z[0] ** 2 + z[1] ** 2];
-      const bar = cnum(d[0], -d[1]);
-      const one = cnum(...z);
+      const s = a + b;
+      const top = `k${m < 0 ? "-" : "+"}${Math.abs(m)}i`;
+      const bar = cnum(u, -v);
+      const [re, im] = [
+        P.coef([u, m * v], "k").tex,
+        P.coef([-v, m * u], "k").tex,
+      ];
+      const [low, high] = [Math.min(k, no), Math.max(k, no)];
+      const real = (no * u + m * v) / N;
       return {
         branch: z[0] > 0 ? "두 근의 합이 양수" : "두 근의 합이 음수",
-        slots: [cnum(...top), cnum(...d)],
+        slots: [top.slice(1), cnum(...d), s],
         answer: `$${bySP(a + b, a * b)}=0$`,
         steps: [
           [
-            `분모와 분자에 $${bar}$를 곱하면 $\\dfrac{${cnum(...top)}}{${cnum(...d)}}=\\dfrac{(${cnum(...top)})(${bar})}{${d[0] ** 2 + d[1] ** 2}}=${one}$이다.`,
+            `분모와 분자에 $${bar}$를 곱하면 분모는 $${N}$이고, 분자는 $(${top})(${bar})=(${re})+(${im})i$이다.`,
             `분모의 켤레복소수를 분모와 분자에 곱했다.`,
             `근을 $p+qi$로 두고 분모를 곱하여 두 실수를 구해도 된다.`,
             `분모의 켤레복소수를 분모에만 곱했다.`,
           ],
+          `$a$, $b$가 실수이므로 다른 한 근은 이 근의 켤레복소수이다. 두 근의 합은 $\\dfrac{2(${re})}{${N}}$이고, 두 근의 곱은 $\\dfrac{(${top})(${top.replace(/[+-]/, (c) => (c === "+" ? "-" : "+"))})}{(${cnum(...d)})(${bar})}=\\dfrac{k^2+${m * m}}{${N}}$이다.`,
           [
-            `$a$, $b$가 실수이므로 다른 한 근은 켤레복소수 $${cnum(z[0], -z[1])}$이다.`,
-            `계수가 실수임을 까닭으로 들었다.`,
-            `구한 근을 대입하여 실수부분과 허수부분이 $0$임을 써도 된다.`,
-            `부호를 모두 바꾼 수를 다른 근으로 보았다.`,
+            `두 근의 합은 $-a$, 곱은 $b$이므로 $a+b=${s}$에서 $k^2+${m * m}-2(${re})=${N}\\times ${s}$이고, 정리하면 $${tri(1, -2 * u, m * m - 2 * m * v - N * s, "k")}=0$이다.`,
+            `두 계수를 문자로 나타내어 계수의 합의 조건에 넣었다.`,
+            `근을 $p+qi$로 두고 $-2p+p^2+q^2$의 값으로 식을 세워도 된다.`,
+            `두 근의 합의 부호를 바꾸지 않고 $a$에 넣었다.`,
           ],
-          `두 근의 합이 $${2 * z[0]}$이므로 $a=${a}$이고, 두 근의 곱이 $${wrap(z[0])}^2+${wrap(z[1])}^2=${b}$이므로 $b=${b}$이다.`,
-          `$a+b=${a + b}$, $ab=${a * b}$이다.`,
+          [
+            `좌변을 인수분해하면 $${factored(low, high, "k")}=0$이므로 $k=${low}$ 또는 $k=${high}$이다. $k=${no}$이면 주어진 근이 실수 $${real}$이 되므로 $k=${k}$이다.`,
+            `근이 허수가 아닌 경우를 찾아 버렸다.`,
+            `분자의 허수부분이 $0$이 되는 $k$의 값을 먼저 구하여 빼도 된다.`,
+            `두 값을 모두 답으로 보았다.`,
+          ],
+          [
+            `$k=${k}$이면 주어진 근은 $${cnum(z[0], z[1])}$이므로 두 근의 합과 곱에서 $a=${a}$, $b=${b}$이고, $ab=${a * b}$이다.`,
+            `구한 문자의 값으로 두 계수를 정했다.`,
+            `두 근의 합과 곱의 식에 $k$의 값을 바로 넣어도 된다.`,
+            `두 근의 합의 부호를 바꾸지 않고 $a$로 답했다.`,
+          ],
           [
             `따라서 구하는 이차방정식은 $${bySP(a + b, a * b)}=0$이다.`,
             `두 계수의 합과 곱으로 새 식을 세웠다.`,
@@ -337,12 +352,26 @@ export const advanced: readonly HighSpec[] = [
         ],
       };
     },
-    check([s, t]) {
-      const z = div(C(s), C(t));
-      need(!isReal(z));
+    check([s, t, sum]) {
+      const [m, S] = [C(`0${s}`), E(sum)];
+      const at = (k: number) => div(plus(n(k), m), C(t));
+      const both = range(-60, 60).filter((k) => {
+        const f = through(at(k), conj(at(k)));
+        return !minus(plus(coef(f, "x", 1), coef(f, "x", 0)), S).size;
+      });
+      need(both.length === 2);
+      const z = at(only(both.filter((k) => !isReal(at(k)))));
       const f = through(z, conj(z));
-      const g = through(coef(f, "x", 1), coef(f, "x", 0));
-      return res(equation(g), z, conj(z), g);
+      const [a, b] = [coef(f, "x", 1), coef(f, "x", 0)];
+      const top = mul(plus(E("k"), m), conj(C(t)));
+      return res(
+        equation(through(a, b)),
+        top,
+        times(minus(E("k"), n(both[0])), minus(E("k"), n(both[1]))),
+        both.map((k) => eq("k", k)),
+        [z, eq("a", a), eq("b", b)],
+        through(a, b),
+      );
     },
   }),
   spec({
@@ -444,7 +473,7 @@ export const advanced: readonly HighSpec[] = [
         answer: `$${w}$`,
         steps: [
           `조건에서 $\\alpha P(\\alpha)-1=0$, $\\beta P(\\beta)-1=0$이므로 삼차식 $xP(x)-1$은 $x=\\alpha$, $x=\\beta$에서 값이 $0$이다.`,
-          `두 근은 서로 다르므로 $xP(x)-1$은 $(x-\\alpha)(x-\\beta)=${F.tex}$로 나누어떨어진다. 최고차항의 계수가 $${k}$이므로 $xP(x)-1=(${F.tex})(${head(k)}x+m)$이다.`,
+          `주어진 방정식의 판별식의 값이 $${disc(1, b, c)}$로 $0$이 아니어서 두 근은 서로 다르므로 $xP(x)-1$은 $(x-\\alpha)(x-\\beta)=${F.tex}$로 나누어떨어진다. 최고차항의 계수가 $${k}$이므로 $xP(x)-1=(${F.tex})(${head(k)}x+m)$이다.`,
           `$x=0$을 넣으면 $-1=${head(c)}m$이므로 $m=${m}$이다.`,
           `우변을 전개하고 $1$을 더하면 $xP(x)=${G.times(P.v("x")).tex}$이므로 $P(x)=${G.tex}$이다. 따라서 $P(${t})=${w}$이다.`,
         ],
@@ -749,25 +778,28 @@ export const advanced: readonly HighSpec[] = [
       const N = (3 * r * r) / 2 + 3 * h * h;
       const T = tri(1, -S, (S * S - N) / 2, "z");
       const [low, high] = [h - r, h + r];
+      // 세 수의 합이 음수이면 -(z+3)처럼 음의 부호를 앞으로 낸다.
+      const [rest, middle] =
+        S > 0 ? [`${S}-z`, `-(${S}-z)`] : [`z+${-S}`, `+(z+${-S})`];
       return {
         branch: h > 0 ? "세 수의 합이 양수" : "세 수의 합이 음수",
         slots: [S, N],
         answer: `최댓값 $${high}$, 최솟값 $${low}$`,
         steps: [
           [
-            `$x+y=${S}-z$, $x^2+y^2=${N}-z^2$이므로 $2xy=(${S}-z)^2-(${N}-z^2)$에서 $xy=${T}$이다.`,
+            `$x+y=${S}-z$, $x^2+y^2=${N}-z^2$이므로 $2xy=(${rest})^2-(${N}-z^2)$에서 $xy=${T}$이다.`,
             `두 수의 합과 곱을 $z$의 식으로 나타냈다.`,
             `$y=${S}-x-z$를 제곱의 합에 넣어 $x$에 대한 이차방정식을 세워도 된다.`,
             `$x^2+y^2$을 $(x+y)^2$으로 바꾸어 계산했다.`,
           ],
-          `$x$, $y$는 $t$에 대한 이차방정식 $t^2-(${S}-z)t+(${T})=0$의 두 실근이다.`,
+          `$x$, $y$는 $t$에 대한 이차방정식 $t^2${middle}t+(${T})=0$의 두 실근이다.`,
           [
-            `이 방정식의 판별식을 $D$라 하면 $D=(${S}-z)^2-4(${T})=${tri(-3, 2 * S, 2 * N - S * S, "z")}$이고 $D\\ge 0$이어야 한다.`,
+            `이 방정식의 판별식을 $D$라 하면 $D=(${rest})^2-4(${T})=${tri(-3, 2 * S, 2 * N - S * S, "z")}$이고 $D\\ge 0$이어야 한다.`,
             `두 수가 실수라는 조건을 판별식의 부호로 나타냈다.`,
             `$(x-y)^2\\ge 0$을 합과 곱으로 나타내어도 같은 식을 얻는다.`,
             `판별식이 $0$보다 큰 경우만 생각했다.`,
           ],
-          `$D=-3(z${sgn(-h)})^2+${3 * r * r}\\ge 0$이므로 $(z${sgn(-h)})^2\\le ${r * r}$이고, $-${r}\\le z${sgn(-h)}\\le ${r}$이다.`,
+          `$D=-3(z${sgn(-h)})^2+${3 * r * r}\\ge 0$이므로 $(z${sgn(-h)})^2\\le ${r * r}$이다. 제곱하여 $${r * r}$ 이하인 실수는 $-${r}$ 이상 $${r}$ 이하이므로 $-${r}\\le z${sgn(-h)}\\le ${r}$이다.`,
           [
             `따라서 $${low}\\le z\\le ${high}$이다. $z=${high}$이면 $x=y=${h - r / 2}$, $z=${low}$이면 $x=y=${h + r / 2}$이므로 최댓값은 $${high}$, 최솟값은 $${low}$이다.`,
             `범위를 구하고 양 끝의 값을 갖는 경우를 확인했다.`,

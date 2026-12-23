@@ -9,6 +9,7 @@ import {
   minus,
   n,
   need,
+  only,
   plus,
   put,
   range,
@@ -31,6 +32,7 @@ import {
   kindName,
   kindOf,
   quarter,
+  signOf,
   zeroOf,
 } from "./check";
 import {
@@ -38,13 +40,13 @@ import {
   QUARTER,
   add,
   disc,
+  discOfText,
   head,
   kindText,
   lead,
   nameD,
   sumText,
   tri,
-  withB,
 } from "./kit";
 
 const K = P.v("k");
@@ -122,19 +124,19 @@ export const advanced: readonly HighSpec[] = [
     key: "combination-becomes-perfect-square",
     format: "객관식",
     difficulty: "심화중",
-    title: "두 이차식을 합쳐 완전제곱식을 만드는 상수",
+    title: "두 이차식을 합쳐 실수인 계수의 일차식의 제곱 만들기",
     ability: "calculation",
-    plan: "합친 식을 정리하고 판별식이 0이 되는 상수를 인수분해로 구한다.",
-    why: "이차항의 계수까지 문자가 되는 식을 정리하고 이차방정식을 한 번 더 풀어야 한다.",
+    plan: "판별식이 0이 되는 상수를 모두 구한 뒤 이차항의 계수가 양수인 것만 고른다.",
+    why: "판별식의 조건만으로는 부족하므로 계수가 실수라는 말을 이차항의 계수의 부호로 바꾸고 일차식까지 찾아야 한다.",
     concepts: [1, 4],
     pre: [PRE.perfectWhen, PRE.factor, PRE.squareSum],
-    prompt: `이차식 $@+k(@)$이 완전제곱식이 되도록 하는 모든 실수 $k$의 값의 곱은?`,
+    prompt: `이차식 $@+k(@)$이 계수가 실수인 일차식의 제곱이 되도록 하는 실수 $k$의 값에 대하여, 그 일차식의 값이 $0$이 되는 $x$의 값을 $p$라 할 때, $k+p$의 값은?`,
     args: [
-      [-1, 2, 2, -1, 3],
+      [-3, 1, 2, -1, 3],
       [2, 0, 3, -2, 2],
-      [1, -2, 4, -3, 4],
+      [1, -2, 4, -5, 4],
       [3, 1, -2, 3, 1],
-      [0, 2, 5, -4, 0],
+      [-2, 3, 5, -4, 0],
     ] as [r: number, s: number, u: number, v: number, less: number][],
     make(r: number, s: number, u: number, v: number, less: number) {
       const f = [u + v, -2 * (u * r + v * s), u * r * r + v * s * s] as const;
@@ -142,7 +144,10 @@ export const advanced: readonly HighSpec[] = [
       const [A, B, C] = [0, 1, 2].map((i) => K.times(g[i]).plus(f[i]));
       const D = B.pow(2).minus(A.times(C).times(4));
       const c = (r - s) * (r - s);
-      const w = u * v;
+      // k=-u이면 (v-u)(x-s)^2, k=-v이면 (u-v)(x-r)^2이다.
+      const [k, p, no, other] = u < v ? [-u, s, -v, r] : [-v, r, -u, s];
+      const top = Math.abs(u - v);
+      const w = k + p;
       return {
         branch:
           f[2] > 0 ? "앞의 식의 상수항이 양수" : "앞의 식의 상수항이 음수",
@@ -150,17 +155,18 @@ export const advanced: readonly HighSpec[] = [
         answer: `$${w}$`,
         steps: [
           `주어진 식을 $x$에 대하여 정리하면 $(${A.tex})x^2+(${B.tex})x+${C.tex}$이다.`,
-          `이차식이 완전제곱식이려면 이 식을 $0$으로 둔 이차방정식의 판별식 $D$가 $0$이어야 한다. $D=(${B.tex})^2-4(${A.tex})(${C.tex})=${D.tex}$이다.`,
+          `일차식의 제곱이 되려면 이 식을 $0$으로 둔 이차방정식이 중근을 가져야 하므로 판별식 $D$가 $0$이어야 한다. $D=(${B.tex})^2-4(${A.tex})(${C.tex})=${D.tex}$이다.`,
           `$-${4 * c}$으로 묶으면 $D=-${4 * c}${factored(-u, -v, "k")}$이므로 $k=${-u}$ 또는 $k=${-v}$이다.`,
-          `두 값에서 $x^2$의 계수는 $0$이 아니므로 구하는 곱은 $${wrap(-u)}\\times ${wrap(-v)}=${w}$이다.`,
+          `계수가 실수인 일차식을 제곱하면 $x^2$의 계수는 양수이다. $x^2$의 계수 $${A.tex}$의 값은 $k=${no}$일 때 $${-top}$, $k=${k}$일 때 $${top}$이므로 $k=${k}$이다.`,
+          `이때 주어진 식은 $${top}${moved("x", p)}$이므로 $p=${p}$이고, $k+p=${k}+${wrap(p)}=${w}$이다.`,
         ],
         wrong: split(
           w,
           [
-            [-w, "근의 부호를 하나만 바꾸었다."],
-            [-u - v, "두 값의 곱이 아니라 합을 구했다."],
-            [-u, "두 값 가운데 하나만 골랐다."],
-            [-v, "두 값 가운데 다른 하나만 골랐다."],
+            [no + other, "이차항의 계수가 음수인 값을 골랐다."],
+            [k - p, "일차식의 값이 0이 되는 수의 부호를 바꾸었다."],
+            [k + other, "두 값에 짝이 되는 일차식을 서로 바꾸었다."],
+            [k, "p의 값을 더하지 않았다."],
             [w + 4, "판별식을 정리할 때 상수항을 잘못 계산했다."],
             [w - 4, "판별식에서 상수항의 부호를 잘못 보았다."],
           ],
@@ -174,7 +180,13 @@ export const advanced: readonly HighSpec[] = [
       const d = discOf(h);
       const [r, s] = intRoots(d, "k");
       need(s !== undefined && [r, s].every((k) => !kindOf(put(h, "k", k))));
-      return res(r * s, [eq("D", d), eq("k", r), eq("k", s)]);
+      // 큰 수를 넣은 값까지 양수인 것만 실수인 일차식의 제곱이다.
+      const good = [r, s].filter(
+        (k) => signOf(val(put(put(h, "k", k), "x", 97))) > 0,
+      );
+      const k = only(good);
+      const [z] = intRoots(put(h, "k", k));
+      return res(k + z, [eq("D", d), eq("k", r), eq("k", s), eq("p", z)]);
     },
   }),
   spec({
@@ -209,8 +221,8 @@ export const advanced: readonly HighSpec[] = [
         answer: `$${v}$`,
         steps: [
           `두 방정식이 모두 허근을 갖는 경우를 전체에서 뺀다.`,
-          `앞의 방정식에서 ${withB(2 * b)} ${nameD} $${QUARTER}=${wrap(b)}^2-(k${sgn(e)})=${lo}-k$이므로, 허근을 가지려면 $k>${lo}$이어야 한다.`,
-          `뒤의 방정식에서 ${withB(2 * c)} $${QUARTER}=${wrap(c)}^2-(-k${sgn(g)})=k${sgn(-hi)}$이므로, 허근을 가지려면 $k<${hi}$이어야 한다.`,
+          `앞의 방정식 ${discOfText(`${tri(1, 2 * b, 0)}+k${sgn(e)}`)} $${QUARTER}=${wrap(b)}^2-(k${sgn(e)})=${lo}-k$이므로, 허근을 가지려면 $k>${lo}$이어야 한다.`,
+          `같은 방법으로 뒤의 방정식 $${tri(1, 2 * c, 0)}-k${sgn(g)}=0$에서 $${QUARTER}=${wrap(c)}^2-(-k${sgn(g)})=k${sgn(-hi)}$이므로, 허근을 가지려면 $k<${hi}$이어야 한다.`,
           `모두 허근을 갖는 자연수 $k$는 ${list(out)}의 $${out.length}$개이므로 구하는 개수는 $${N}-${out.length}=${v}$이다.`,
         ],
       };
@@ -222,10 +234,7 @@ export const advanced: readonly HighSpec[] = [
       );
       return res(
         hit.length,
-        fs.flatMap((f) => [
-          eq(QUARTER, quarter(discOf(f))),
-          eq("b", coef(f, "x", 1)),
-        ]),
+        fs.flatMap((f) => [eq(QUARTER, quarter(discOf(f))), f]),
       );
     },
   }),
@@ -291,56 +300,59 @@ export const advanced: readonly HighSpec[] = [
     why: "문자가 둘인 판별식에서 차의 제곱을 찾아내고 최소가 되는 경우의 방정식을 다시 풀어야 한다.",
     concepts: [2, 3],
     pre: ["m3-02-01-c9", PRE.squareRoot, PRE.kinds],
-    prompt: `두 실수 $a$, $b$에 대하여 $x$에 대한 이차방정식 $@(x-a)(x-b)=@$이 항상 서로 다른 두 실근을 가짐을 보이고, 판별식의 최솟값과 그때의 두 실근을 $a$의 식으로 나타내시오. 또 그 과정을 서술하시오.`,
+    prompt: `두 실수 $a$, $b$에 대하여 $x$에 대한 이차방정식 $(x-a)(x-b@)-@=0$이 항상 서로 다른 두 실근을 가짐을 보이고, 이 방정식의 판별식의 최솟값과 그때의 두 실근을 $a$의 식으로 나타내시오. 또 그 과정을 서술하시오.`,
     args: [
       [1, 2],
-      [2, 1],
-      [1, 3],
-      [3, 2],
-      [2, 3],
+      [-2, 1],
+      [3, 3],
+      [-1, 5],
+      [-4, 4],
     ] as [m: number, s: number][],
     make(m: number, s: number) {
-      const t = m * s * s;
-      const c = head(m);
+      const t = s * s;
+      const far = `(a-b${sgn(m)})^2`;
       return {
-        branch: m === 1 ? "이차항의 계수가 1" : "이차항의 계수가 1이 아님",
-        slots: [c, t],
-        answer: `판별식의 최솟값 $${4 * m * t}$, 두 실근 $x=a-${s}$ 또는 $x=a+${s}$`,
+        branch: m > 0 ? "더한 수가 양수" : "더한 수가 음수",
+        slots: [sgn(m), t],
+        answer: `판별식의 최솟값 $${4 * t}$, 두 실근 $x=a-${s}$ 또는 $x=a+${s}$`,
         steps: [
-          `주어진 식을 정리하면 $${c}x^2-${c}(a+b)x+${c}ab-${t}=0$이다.`,
+          `주어진 식을 정리하면 $x^2-(a+b${sgn(-m)})x+a(b${sgn(-m)})-${t}=0$이다.`,
           [
-            `${nameD} $D=${m === 1 ? "" : m * m}(a+b)^2-${4 * m}(${c}ab-${t})=${m === 1 ? "" : m * m}(a-b)^2+${4 * m * t}$이다.`,
+            `${nameD} $D=(a+b${sgn(-m)})^2-4\\{a(b${sgn(-m)})-${t}\\}=${far}+${4 * t}$이다.`,
             `판별식을 $a$, $b$의 식으로 바르게 썼다.`,
-            `$(a+b)^2-4ab=(a-b)^2$을 먼저 보인 뒤 대입해도 된다.`,
-            `$(a+b)^2$만 보고 $ab$가 든 항을 함께 정리하지 않았다.`,
+            `두 수의 합의 제곱에서 곱의 $4$배를 빼면 차의 제곱이 됨을 먼저 보인 뒤 대입해도 된다.`,
+            `$(a+b${sgn(-m)})^2$만 보고 $ab$가 든 항을 함께 정리하지 않았다.`,
           ],
           [
-            `실수의 제곱은 $0$ 이상이므로 $D\\ge ${4 * m * t}$이고, $D$는 항상 양수이다. 따라서 주어진 방정식은 항상 서로 다른 두 실근을 갖는다.`,
+            `실수의 제곱은 $0$ 이상이므로 $D\\ge ${4 * t}$이고, $D$는 항상 양수이다. 따라서 주어진 방정식은 항상 서로 다른 두 실근을 갖는다.`,
             `차의 제곱이 $0$ 이상임을 까닭으로 들었다.`,
-            `$a=b$인 경우와 아닌 경우로 나누어 설명해도 된다.`,
+            `$a-b${sgn(m)}$의 값이 $0$인 경우와 아닌 경우로 나누어 설명해도 된다.`,
             `$a$, $b$에 몇 개의 수만 넣어 보고 결론을 냈다.`,
           ],
-          `$D$가 최소인 때는 $a=b$일 때이고, 이때 방정식은 $${c}(x-a)^2=${t}$이다.`,
+          `$D$가 최소인 때는 $${far}=0$, 곧 $b=a${sgn(m)}$일 때이고, 이때 방정식은 $(x-a)^2-${t}=0$이다.`,
           [
-            `$(x-a)^2=${s * s}$에서 $x-a=-${s}$ 또는 $x-a=${s}$이므로 두 실근은 $x=a-${s}$ 또는 $x=a+${s}$이다.`,
+            `$(x-a)^2=${t}$에서 $x-a=-${s}$ 또는 $x-a=${s}$이므로 두 실근은 $x=a-${s}$ 또는 $x=a+${s}$이다.`,
             `최소가 되는 조건을 넣어 방정식을 풀었다.`,
-            `근의 공식에 $a=b$를 넣어 같은 근을 구해도 된다.`,
+            `근의 공식에 $b=a${sgn(m)}$를 넣어 같은 근을 구해도 된다.`,
             `제곱근 가운데 양수인 것만 써서 근을 하나만 구했다.`,
           ],
         ],
       };
     },
     check([m, t]) {
-      const f = minus(times(E(m || "1"), E("(x-a)(x-b)")), E(t));
+      const f = minus(E(`(x-a)(x-b${m})`), E(t));
       const d = discOf(f);
-      const least = put(d, "b", E("a"));
-      // 최솟값을 뺀 나머지는 차의 제곱에 양수를 곱한 꼴이다.
-      const rest = minus(d, least);
-      const c = coef(coef(rest, "a", 2), "b", 0);
-      need(isNil(minus(rest, times(c, E("(a-b)^2")))));
+      // 판별식을 b의 이차식으로 보고 한가운데의 값에서 최솟값을 찾는다.
+      const top = val(coef(d, "b", 2));
+      need(top.eq(val(n(1))));
+      const low = scale(coef(d, "b", 1), -1);
+      const b = times(low, n(1, 2));
+      const least = put(d, "b", b);
+      const gap = minus(E("b"), b);
+      need(isNil(minus(minus(d, least), times(gap, gap))));
       const v = val(least);
-      need(val(c).cmp(val(n(0))) > 0 && v.cmp(val(n(0))) > 0);
-      const [r, s] = intRoots(put(put(f, "a", 0), "b", 0));
+      need(v.cmp(val(n(0))) > 0);
+      const [r, s] = intRoots(put(put(f, "b", b), "a", 0));
       need(s !== undefined && r === -s);
       return res(
         `판별식의 최솟값 $${v.n}$, 두 실근 $x=a-${s}$ 또는 $x=a+${s}$`,
@@ -461,7 +473,7 @@ export const advanced: readonly HighSpec[] = [
         steps: [
           `${nameD} $${QUARTER}=a^2-${M}$이고, 근의 공식에서 $x=-a\\pm\\sqrt{a^2-${M}}$이다.`,
           `두 근이 모두 정수이려면 $a^2-${M}=t^2$인 $0$ 이상의 정수 $t$가 있어야 하고, 이를 고치면 $(a+t)(a-t)=${M}$이다.`,
-          `$a+t$와 $a-t$의 합은 $2a$로 짝수이므로 두 수는 모두 짝수이거나 모두 홀수이다. 곱이 $${M}$인 두 자연수 가운데 이를 만족하는 짝은 ${pairs.map(([u, v]) => `$${u}$와 $${v}$`).join(", ")}이다.`,
+          `$a+t$는 양수이고 두 수의 곱도 양수이므로 $a-t$도 양수이다. 따라서 두 수는 모두 자연수이고, 합이 $2a$로 짝수이므로 모두 짝수이거나 모두 홀수이다. 곱이 $${M}$인 두 자연수 가운데 이를 만족하는 짝은 ${pairs.map(([u, v]) => `$${u}$와 $${v}$`).join(", ")}이다.`,
           `이때 $a$의 값은 각각 두 수의 합의 절반인 ${list(as)}이므로 구하는 합은 $${sumText(as)}=${w}$이다.`,
         ],
         wrong: split(
@@ -498,59 +510,83 @@ export const advanced: readonly HighSpec[] = [
     key: "real-roots-for-every-real-parameter",
     format: "객관식",
     difficulty: "심화상",
-    title: "모든 실수에 대하여 실근을 갖게 하는 상수의 최댓값",
+    title: "모든 실수에 대하여 한쪽은 실근, 다른 쪽은 허근을 갖게 하는 정수",
     ability: "reasoning",
-    plan: "판별식을 문자에 대한 완전제곱식으로 고쳐 그 최솟값이 0 이상일 조건을 구한다.",
-    why: "모든 실수라는 조건을 판별식의 최솟값에 대한 조건으로 바꾸어야 한다.",
+    plan: "두 판별식을 완전제곱식으로 고쳐 하나는 최솟값, 다른 하나는 최댓값의 부호를 정한다.",
+    why: "모든 실수라는 조건을 한쪽에서는 판별식의 최솟값, 다른 쪽에서는 최댓값의 조건으로 저마다 바꾸고 두 범위를 겹쳐야 한다.",
     concepts: [2, 3],
-    pre: [PRE.completing, PRE.least, PRE.inequality],
-    prompt: `모든 실수 $a$에 대하여 $x$에 대한 이차방정식 $x^2+2(a@)x@a+k=0$이 실근을 갖도록 하는 실수 $k$의 최댓값은?`,
+    pre: [PRE.completing, PRE.kinds, PRE.inequality],
+    prompt: `모든 실수 $a$에 대하여 $x$에 대한 이차방정식 $x^2+2(a@)x@a+k=0$은 실근을 갖고, $x$에 대한 이차방정식 $x^2+2ax+2a^2@a+k=0$은 허근을 갖는다. 이를 만족하는 모든 정수 $k$의 값의 합은?`,
     args: [
-      [3, 4, 3],
-      [1, 6, 1],
-      [-2, 2, 0],
-      [4, 2, 2],
-      [-4, -4, 4],
-    ] as [p: number, m: number, less: number][],
-    make(p: number, m: number, less: number) {
+      [3, 4, 1, 3],
+      [3, 2, -1, 1],
+      [-4, -4, 2, 0],
+      [4, 6, 3, 2],
+      [-3, -4, -2, 4],
+    ] as [p: number, m: number, r: number, less: number][],
+    make(p: number, m: number, r: number, less: number) {
       const h = p - m / 2;
-      const w = p * p - h * h;
+      const [top, low] = [p * p - h * h, r * r];
+      const ks = range(low + 1, top);
+      const w = add(ks);
+      const shown =
+        ks.length > 5
+          ? `${ks[0]}+${ks[1]}+\\cdots+${ks[ks.length - 1]}`
+          : ks.join("+");
       return {
-        branch: h > 0 ? "최소가 되는 값이 음수" : "최소가 되는 값이 양수",
-        slots: [sgn(p), lead(m)],
+        branch:
+          h > 0
+            ? "앞의 판별식이 최소가 되는 값이 음수"
+            : "앞의 판별식이 최소가 되는 값이 양수",
+        slots: [sgn(p), lead(m), lead(2 * r)],
         answer: `$${w}$`,
         steps: [
-          `${nameD} $${QUARTER}=(a${sgn(p)})^2-(${head(m)}a+k)=${tri(1, 2 * h, p * p, "a")}-k$이다.`,
-          `이 식을 $a$에 대한 완전제곱식으로 고치면 $${QUARTER}=${moved("a", -h)}${w ? sgn(w) : ""}-k$이다.`,
-          `$a$가 모든 실수의 값을 가질 때 이 식의 최솟값은 $a=${-h}$일 때의 값인 $${w}-k$이다.`,
-          `모든 실수 $a$에 대하여 실근을 가지려면 최솟값이 $0$ 이상이어야 하므로 $k\\le ${w}$이고, $k$의 최댓값은 $${w}$이다.`,
+          `두 방정식의 판별식을 $4$로 나눈 값을 차례로 $P$, $Q$라 하면 $P=(a${sgn(p)})^2-(${head(m)}a+k)=${moved("a", -h)}+${top}-k$이고, $Q=a^2-(2a^2${lead(2 * r)}a+k)=-${moved("a", -r)}+${low}-k$이다.`,
+          `$${moved("a", -h)}$은 $0$ 이상이고 $a=${-h}$일 때 $0$이므로 $P$의 최솟값은 $${top}-k$이다. 모든 실수 $a$에 대하여 $P$가 $0$ 이상이려면 $${top}-k\\ge 0$, 즉 $k\\le ${top}$이어야 한다.`,
+          `$-${moved("a", -r)}$은 $0$ 이하이고 $a=${-r}$일 때 $0$이므로 $Q$의 최댓값은 $${low}-k$이다. 모든 실수 $a$에 대하여 $Q$가 음수이려면 $${low}-k<0$, 즉 $k>${low}$이어야 한다.`,
+          `따라서 $${low}<k\\le ${top}$인 정수 $k$의 값의 합은 $${shown}=${w}$이다.`,
         ],
         wrong: split(
           w,
           [
-            [p * p, "완전제곱식으로 고칠 때 뺀 수를 빠뜨렸다."],
-            [-w, "부등식을 정리할 때 부호를 바꾸지 않았다."],
-            [p * p + h * h, "완전제곱식으로 고칠 때 뺄 수를 더했다."],
-            [-h, "판별식이 최소가 되는 a의 값을 답했다."],
-            [w - 1, "중근을 갖는 경우를 빼고 정수만 생각했다."],
-            [w + 6, "일차항의 계수를 절반으로 줄이지 않았다."],
-            [w - 4, "상수항을 옮길 때 계산이 틀렸다."],
-            [w - 7, "일차항을 이항할 때 부호를 잘못 썼다."],
+            [w - top, "앞의 방정식이 중근을 갖는 경우를 뺐다."],
+            [w + low, "뒤의 방정식이 중근을 갖는 경우를 넣었다."],
+            [ks.length, "정수의 합이 아니라 개수를 구했다."],
+            [
+              add(range(low + 1, p * p)),
+              "완전제곱식으로 고칠 때 뺀 수를 빠뜨렸다.",
+            ],
+            [w - low - 1, "범위의 가장 작은 정수를 빠뜨렸다."],
+            [top, "앞의 방정식의 조건만 써서 가장 큰 정수를 답했다."],
+            [w + top + 1, "범위의 끝값을 하나 크게 잡았다."],
+            [w + top + low, "범위의 양 끝을 모두 잘못 잡았다."],
           ],
           less,
         ),
       };
     },
-    check([p, m]) {
-      const f = E(`x^2+2(a${p})x${m}a+k`);
-      const d = quarter(discOf(f));
-      // 판별식을 a의 이차식으로 보면 실근이 둘이 되지 않아야 한다.
-      const k = zeroOf(discOf(d, "a"));
-      const one = val(n(1));
-      need(kindOf(put(d, "k", rat(k.add(one))), "a") > 0);
-      need(kindOf(put(d, "k", rat(k.add(one.neg()))), "a") < 0);
-      const a = zeroOf(plus(scale(E("a"), 2), coef(d, "a", 1)), "a");
-      return res(rat(k), [eq(QUARTER, d), eq("a", a)]);
+    check([p, m, r]) {
+      const one = E(`x^2+2(a${p})x${m}a+k`);
+      const two = E(`x^2+2ax+2a^2${r}a+k`);
+      const [d, e] = [one, two].map((f) => quarter(discOf(f)));
+      const lead2 = (f: Sum) => signOf(val(coef(f, "a", 2)));
+      need(lead2(d) > 0 && lead2(e) < 0);
+      // 판별식의 부호가 a에 따라 바뀌지 않는 정수 k를 하나씩 넣어 찾는다.
+      const hit = range(-60, 60).filter(
+        (k) =>
+          kindOf(put(d, "k", k), "a") <= 0 && kindOf(put(e, "k", k), "a") < 0,
+      );
+      need(hit.length > 2 && hit.length < 60);
+      const mid = [d, e].map((f) =>
+        zeroOf(
+          plus(scale(times(coef(f, "a", 2), E("a")), 2), coef(f, "a", 1)),
+          "a",
+        ),
+      );
+      return res(
+        hit.reduce((a, b) => a + b, 0),
+        [eq("P", d), eq("Q", e), ...mid.map((a) => eq("a", a))],
+      );
     },
   }),
   spec({
@@ -577,6 +613,10 @@ export const advanced: readonly HighSpec[] = [
         .filter(([, t]) => t >= 0 && Number.isInteger(Math.sqrt(t)));
       const flat = rows.filter(([, t]) => t === 0).map(([y]) => y);
       const two = rows.filter(([, t]) => t > 0).map(([y]) => y);
+      const squares = range(0, 6)
+        .map((d) => d * d)
+        .filter((d) => d <= R);
+      const fit = squares.filter((d) => squares.includes(R - d));
       const v = flat.length + 2 * two.length;
       const c = p * p - R;
       const tail = `2y^2${lead(-2 * p)}y${sgn(c)}`;
@@ -589,9 +629,9 @@ export const advanced: readonly HighSpec[] = [
         steps: [
           `주어진 등식을 $x$에 대한 이차방정식으로 보면 $x^2-2yx+(${tail})=0$이다.`,
           `${nameD} $${QUARTER}=y^2-(${tail})=${R}-${moved("y", p)}$이고, $x=y\\pm\\sqrt{${R}-${moved("y", p)}}$이다.`,
-          `$x$가 정수이려면 $${R}-${moved("y", p)}$의 값이 $0$이거나 자연수의 제곱이어야 한다. 이를 만족하는 정수 $y$는 ${list(rows.map(([y]) => y))}이다.`,
+          `$x$가 정수이려면 $${R}-${moved("y", p)}$의 값이 $0$이거나 자연수의 제곱이어야 한다. $${moved("y", p)}$은 $${R}$ 이하인 정수의 제곱이므로 그 값은 ${list(squares)} 가운데 하나이고, $${R}$에서 뺀 값도 이 가운데 하나인 것은 ${list(fit)}${fit.length > 1 ? "이다" : "뿐이다"}. 따라서 정수 $y$는 ${list(rows.map(([y]) => y))}이다.`,
           flat.length
-            ? `판별식의 값이 $0$인 $y=${flat.join("$, $y=")}$에서는 $x$가 하나씩, 나머지 $${two.length}$개의 $y$에서는 $x$가 둘씩 정해지므로 순서쌍의 개수는 $${flat.length}+2\\times ${two.length}=${v}$이다.`
+            ? `판별식의 값이 $0$인 $y=${flat.join("$, $y=")}$에서는 $x$가 하나씩, 나머지 $y=${two.join("$, $y=")}$에서는 $x$가 ${two.length > 1 ? "둘씩" : "두 개"} 정해지므로 순서쌍의 개수는 $${flat.length}+2\\times ${two.length}=${v}$이다.`
             : `$y$의 값마다 판별식의 값이 양수여서 $x$가 둘씩 정해지므로 순서쌍의 개수는 $2\\times ${two.length}=${v}$이다.`,
         ],
       };
@@ -645,7 +685,7 @@ export const advanced: readonly HighSpec[] = [
         steps: [
           `$${F}=0$과 $${G}=0$의 판별식을 $4$로 나눈 값은 각각 $${f}$, $${g}$이다.`,
           `실근이 셋이려면 한 방정식만 중근을 갖거나, 두 방정식이 저마다 두 실근을 가지면서 한 근만 같아야 한다.`,
-          `한쪽이 중근을 갖는 경우에 $k=${second ? p * p : q * q - c}$이면 ${second ? "뒤" : "앞"}의 방정식이 허근을 가지므로 알맞지 않다. $k=${k1}$이면 ${second ? "뒤" : "앞"}의 방정식은 중근 $x=${second ? q : p}$를 갖고, 다른 방정식은 판별식을 $4$로 나눈 값이 $${other}$인 서로 다른 두 무리수인 근을 가지므로 실근이 셋이다.`,
+          `한쪽이 중근을 갖는 경우에 $k=${second ? p * p : q * q - c}$이면 ${second ? "뒤" : "앞"}의 방정식이 허근을 가지므로 알맞지 않다. $k=${k1}$이면 ${second ? "뒤" : "앞"}의 방정식은 중근 $x=${second ? q : p}$를 갖고, 다른 방정식은 판별식을 $4$로 나눈 값이 $${other}$이므로 서로 다른 두 실근을 갖는다. 이 두 실근은 무리수이어서 앞의 중근과 다르므로 실근이 셋이다.`,
           `한 근이 같은 경우에 두 식을 변끼리 빼면 $${P.coef([2 * (q - p), -c]).tex}=0$이므로 같은 근은 $x=${x}$이고 $k=${k2}$이다. 이때 두 방정식의 근은 각각 ${list([x, u])}과 ${list([x, w])}이므로 실근이 셋이다.`,
           `따라서 구하는 합은 $${k1}+${wrap(k2)}=${k1 + k2}$이다.`,
         ],
@@ -760,6 +800,9 @@ export const advanced: readonly HighSpec[] = [
       const [S, T] = [3 * u, 3 * u * u - 3 * v * v];
       const [c, a] = [u + 2 * v, u - v];
       const last = tri(1, -S, T, "c");
+      // 합이 음수이면 -(-3-c)t 대신 +(c+3)t로 적는다.
+      const middle = S < 0 ? `+(c+${-S})t` : `-(${S}-c)t`;
+      const square = S < 0 ? `(c+${-S})^2` : `(${S}-c)^2`;
       return {
         branch: T > 0 ? "곱의 합이 양수" : "곱의 합이 음수",
         slots: [S, T],
@@ -771,14 +814,14 @@ export const advanced: readonly HighSpec[] = [
             `$b$를 없애고 $a$에 대한 이차방정식을 바로 만들어도 된다.`,
             `곱의 합에서 $c(a+b)$를 빼지 않았다.`,
           ],
-          `두 실수 $a$, $b$를 근으로 하고 $t^2$의 계수가 $1$인 이차방정식은 $t^2-(${S}-c)t+${last}=0$이다.`,
+          `두 실수 $a$, $b$를 근으로 하고 $t^2$의 계수가 $1$인 이차방정식은 $(t-a)(t-b)=0$이고, 전개하면 $t^2-(a+b)t+ab=0$, 즉 $t^2${middle}+${last}=0$이다.`,
           [
-            `$a$, $b$가 실수이므로 이 방정식의 판별식 $D$는 $0$ 이상이다. $D=(${S}-c)^2-4(${last})=-3${moved("c", u)}+${12 * v * v}$이다.`,
+            `$a$, $b$가 실수이므로 이 방정식의 판별식 $D$는 $0$ 이상이다. $D=${square}-4(${last})=-3${moved("c", u)}+${12 * v * v}$이다.`,
             `판별식을 $c$의 식으로 나타냈다.`,
             `$(a-b)^2=(a+b)^2-4ab$가 $0$ 이상임을 이용해도 된다.`,
             `판별식이 $0$ 이하라고 두었다.`,
           ],
-          `$D\\ge 0$에서 $${moved("c", u)}\\le ${4 * v * v}$이므로 $c${sgn(-u)}\\le ${2 * v}$이고, $c$의 최댓값은 $c=${c}$이다.`,
+          `$D\\ge 0$에서 $${moved("c", u)}\\le ${4 * v * v}$이다. $c${sgn(-u)}$의 값이 $${2 * v}$보다 크면 $${moved("c", u)}$은 $${4 * v * v}$보다 크므로 $c${sgn(-u)}\\le ${2 * v}$이어야 한다. 따라서 $c\\le ${c}$이고, $c$의 최댓값은 $${c}$이다.`,
           [
             `이때 $D=0$이므로 $a=b$이고, $a+b=${S}-${wrap(c)}=${2 * a}$에서 $a=${a}$, $b=${a}$이다. 실제로 두 수의 곱은 $${a * a}$이고 $ab+bc+ca=${a * a}+${wrap(c * 2 * a)}=${T}$이므로 조건에 맞는다.`,
             `최대일 때 두 수가 같음을 말했다.`,

@@ -9,6 +9,14 @@ import {
 import { E, rat, same } from "@/lib/examStudy/families/high/check";
 import { rootLessons } from "@/lib/examStudy/families/high/common1/roots";
 import {
+  rootsOf,
+  size,
+} from "@/lib/examStudy/families/high/common1/roots/absolute";
+import {
+  looseDiscriminant,
+  needlessParens,
+} from "@/lib/examStudy/families/high/common1/roots/wording";
+import {
   discOf,
   having,
   intRoots,
@@ -69,7 +77,70 @@ describe("판별식과 근의 검산 도구", () => {
   });
 });
 
+describe("절댓값 기호를 포함한 방정식의 검산 도구", () => {
+  const read = (equation: string) => {
+    const { kept, cast, many } = rootsOf(equation);
+    return { kept: kept.map(size), cast: cast.map(size), many };
+  };
+  it("범위에 맞는 근만 남기고 버린 값을 따로 준다", () => {
+    expect(read("|x-1|=2x")).toEqual({
+      kept: [1 / 3],
+      cast: [-1],
+      many: false,
+    });
+    expect(read("|x|^2-2|x|-3=0")).toMatchObject({ kept: [-3, 3] });
+    expect(read("|x-1|=-2").kept).toEqual([]);
+  });
+  it("절댓값이 둘이면 함께 나올 수 있는 부호만 풀고 해가 끝없이 많은 경우를 알린다", () => {
+    expect(read("|x-1|+|x+2|=5").kept).toEqual([-3, 2]);
+    expect(read("|x-1|+|x+2|=3").many).toBe(true);
+    expect(read("|x-1|+|x+2|=2")).toMatchObject({ kept: [], many: false });
+  });
+});
+
+describe("값은 맞아도 지면에 남는 흠", () => {
+  it("규칙이 흠을 잡고 까닭이 있는 괄호는 지나친다", () => {
+    for (const bad of [
+      "$4-4(k)$",
+      "$3+\\left(\\dfrac{1}{2}\\right)$",
+      "$2\\times (3)$",
+    ])
+      expect(needlessParens(bad), bad).toHaveLength(1);
+    for (const good of [
+      "$f(2)+P(x)$",
+      "$\\left(\\dfrac{1}{2}\\right)^2$",
+      "$2\\times (-3)$",
+      "$(k+1)x$",
+    ])
+      expect(needlessParens(good), good).toEqual([]);
+    expect(
+      looseDiscriminant("방정식 $2(x-a)(x-b)=2$의 판별식의 최솟값"),
+    ).toHaveLength(1);
+    expect(
+      looseDiscriminant("방정식 $(x-a)(x-b)-1=0$의 판별식의 최솟값"),
+    ).toEqual([]);
+  });
+  it("네 차시의 발문 · 보기 · 해설에 그런 흠이 없다", () => {
+    let count = 0;
+    for (const f of families)
+      for (const [v] of f.high.spec.args.entries()) {
+        const item = f.generate(0, v);
+        // JSON이 두 겹으로 적은 역슬래시를 되돌려야 \left와 \dfrac을 본다.
+        const text = JSON.stringify(item).replaceAll("\\\\", "\\");
+        count += 1;
+        expect(needlessParens(text), f.id).toEqual([]);
+        expect(looseDiscriminant(item.content), f.id).toEqual([]);
+      }
+    expect(count).toBe(150 * codes.length);
+  });
+});
+
 describe("판별식 뒤 차시의 유형", () => {
+  it("절댓값 차시만 성취기준의 확장으로 열고 근거를 남긴다", () => {
+    expect(highLesson("HC10207").extension).toMatch(/\S/);
+    for (const code of codes.filter((c) => c !== "HC10207"))
+      expect(highLesson(code).extension, code).toBeUndefined();
+  });
   it("차시마다 서른 유형 이상이고 제목 · 전략 · 발문의 뼈대가 앞 차시와도 겹치지 않는다", () => {
     for (const { specs } of rootLessons)
       expect(specs.length).toBeGreaterThanOrEqual(30);

@@ -41,6 +41,8 @@ import {
   head,
   lead,
   over,
+  paren,
+  powerBase,
   tri,
   vieta,
 } from "./kit";
@@ -54,10 +56,6 @@ const both = (f: Sum) => {
   const [s, p] = sumProduct(f);
   return [eq(SUM, s), eq(PROD, p)];
 };
-const paren = (text: string) =>
-  text.startsWith("-") || text.startsWith("\\dfrac")
-    ? `\\left(${text}\\right)`
-    : text;
 
 /* ── 두 근에 대한 명제 ── x^2-Sx+P=0, S와 P는 실수 */
 const claims: readonly (readonly [string, boolean, string, string])[] = [
@@ -394,7 +392,7 @@ export const basics: readonly HighSpec[] = [
           ],
           `$(\\alpha+\\beta)^2=\\alpha^2+2\\alpha\\beta+\\beta^2$이므로 $\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta$이다.`,
           [
-            `두 값을 넣으면 $\\alpha^2+\\beta^2=${paren(S)}^2-2\\times ${paren(T)}=${u}$이다.`,
+            `두 값을 넣으면 $\\alpha^2+\\beta^2=${powerBase(S)}^2-2\\times ${paren(T)}=${u}$이다.`,
             `제곱의 합을 합과 곱의 식으로 바꾸었다.`,
             `두 근이 방정식을 만족함을 이용하여 차수를 낮추어도 된다.`,
             `$2\\alpha\\beta$를 빼지 않고 더했다.`,
@@ -439,7 +437,7 @@ export const basics: readonly HighSpec[] = [
       [-3, 2, 3, 2],
       [1, -1, 5, 2],
       [3, 1, -3, 3],
-      [4, 1, -2, 3],
+      [4, 1, -4, 3],
     ] as [u: number, v: number, w: number, k: number][],
     make(u: number, v: number, w: number, k: number) {
       const m = (k * w - u) / (1 - k * v);

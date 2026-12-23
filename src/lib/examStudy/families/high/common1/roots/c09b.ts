@@ -25,6 +25,7 @@ import { isReal, mul, quadRoots } from "../equations/check";
 import { factored } from "../equations/kit";
 import {
   X,
+  discOf,
   intRoots,
   kindOf,
   powerSum,
@@ -32,6 +33,7 @@ import {
   size,
   sumProduct,
   through,
+  zeroOf,
 } from "./check";
 import {
   PRE,
@@ -86,7 +88,7 @@ export const advanced: readonly HighSpec[] = [
         steps: [
           `$f(x)=0$의 두 근을 $\\alpha$, $\\beta$라 하면 $${SUM}=${S}$, $${PROD}=${T}$이다.`,
           `$f(${p}x${sgn(q)})=0$이려면 $${p}x${sgn(q)}=\\alpha$ 또는 $${p}x${sgn(q)}=\\beta$이어야 하므로 두 근은 $\\dfrac{\\alpha${sgn(-q)}}{${p}}$, $\\dfrac{\\beta${sgn(-q)}}{${p}}$이다.`,
-          `두 근의 곱의 분자는 $(\\alpha${sgn(-q)})(\\beta${sgn(-q)})=\\alpha\\beta${lead(-q)}(\\alpha+\\beta)+${q * q}=${T}${sgn(-q * S)}+${q * q}=${top}$이다.`,
+          `이 두 근을 곱하면 분모는 $${p}\\times ${p}=${p * p}$이고, 분자는 $(\\alpha${sgn(-q)})(\\beta${sgn(-q)})=\\alpha\\beta${lead(-q)}(\\alpha+\\beta)+${q * q}=${T}${sgn(-q * S)}+${q * q}=${top}$이다.`,
           `따라서 구하는 곱은 $\\dfrac{${top}}{${p * p}}=${w}$이다.`,
         ],
         wrong: split(
@@ -138,7 +140,9 @@ export const advanced: readonly HighSpec[] = [
       const part = (t: number, r: number) =>
         `(${t}-\\alpha)(${t}-\\beta)=${over(r, a)}`;
       const value = (t: number, r: number) =>
-        `${head(a)}${a === 1 ? wrap(t) : `\\times ${wrap(t)}`}^2${sgn(f[1])}\\times ${wrap(t)}${sgn(f[2])}=${r}`;
+        `${a === 1 ? "" : `${a}\\times `}${wrap(t)}^2${Math.abs(f[1]) === 1 ? sgn(f[1] * t) : `${sgn(f[1])}\\times ${wrap(t)}`}${sgn(f[2])}=${r}`;
+      const [g, h] = [u, v].map((r) => over(r, a));
+      const around = (s: string) => (s.startsWith("-") ? `(${s})` : s);
       return {
         branch: a === 1 ? "이차항의 계수가 1" : "이차항의 계수가 1이 아님",
         slots: [F, p, p, q, q],
@@ -147,7 +151,7 @@ export const advanced: readonly HighSpec[] = [
           `두 근이 $\\alpha$, $\\beta$이므로 $${F}=${head(a)}(x-\\alpha)(x-\\beta)$이다.`,
           `$x=${p}$를 넣으면 좌변은 $${value(p, u)}$이므로 $${part(p, u)}$이다.`,
           `$x=${q}$를 넣으면 좌변은 $${value(q, v)}$이므로 $${part(q, v)}$이다.`,
-          `따라서 구하는 값은 $${a === 1 ? `${wrap(u)}\\times ${wrap(v)}` : `\\dfrac{${wrap(u)}\\times ${wrap(v)}}{${a * a}}`}=${w}$이다.`,
+          `따라서 구하는 값은 두 곱을 서로 곱한 $${around(g)}\\times ${around(h)}=${w}$이다.`,
         ],
         wrong: split(
           w,
@@ -187,7 +191,7 @@ export const advanced: readonly HighSpec[] = [
     why: "문자를 없앤 뒤 양변에 같은 수를 더해 곱의 꼴로 바꾸는 발상이 필요하다.",
     concepts: [1, 3],
     pre: [PRE.divisor, "m3-02-02-c3", PRE.expand],
-    prompt: `이차방정식 $x^2-kx+k@=0$의 두 근이 모두 자연수가 되도록 하는 모든 상수 $k$의 값의 합을 구하시오.`,
+    prompt: `이차방정식 $x^2-kx+k@=0$의 두 근이 모두 자연수가 되도록 하는 모든 상수 $k$의 값의 합을 구하시오. (단, 중근은 서로 같은 두 근으로 본다.)`,
     args: [[5], [11], [8], [15], [9]] as [c: number][],
     make(c: number) {
       const M = c + 1;
@@ -340,7 +344,7 @@ export const advanced: readonly HighSpec[] = [
     why: "두 근의 관계와 합에서 새 이차방정식이 나오고 두 해를 모두 살펴야 한다.",
     concepts: [1, 3],
     pre: [PRE.factor, PRE.solution],
-    prompt: `이차방정식 $@+k@=0$이 두 실근을 갖고, 한 근이 다른 한 근의 제곱과 같다. 모든 실수 $k$의 값을 구하고, 그 과정을 서술하시오.`,
+    prompt: `이차방정식 $@+k@=0$이 두 실근을 갖고, 한 근이 다른 한 근의 제곱과 같다. 모든 실수 $k$의 값을 구하고, 그 과정을 서술하시오. (단, 중근은 서로 같은 두 근으로 본다.)`,
     args: [
       [2, 1],
       [3, -2],
@@ -353,7 +357,9 @@ export const advanced: readonly HighSpec[] = [
       const s = -t - 1;
       const [k, l] = [t ** 3 - w, s ** 3 - w];
       const one = (r: number) =>
-        `$t=${r}$일 때 두 근은 $${r}$, $${r * r}$이고 두 근의 곱은 $${r ** 3}$이다.`;
+        r === 1
+          ? `$t=1$일 때 두 근은 $1$, $1$로 중근이고, $1$은 $1$의 제곱과 같으므로 조건에 맞는다. 이때 두 근의 곱은 $1$이다.`
+          : `$t=${r}$일 때 두 근은 $${r}$, $${r * r}$이고 두 근의 곱은 $${r ** 3}$이다.`;
       return {
         branch: w > 0 ? "더한 상수가 양수" : "더한 상수가 음수",
         slots: [tri(1, -S, 0), sgn(w)],
@@ -406,46 +412,53 @@ export const advanced: readonly HighSpec[] = [
     key: "quotient-of-high-power-sums",
     format: "객관식",
     difficulty: "심화상",
-    title: "차수가 이어지는 세 거듭제곱의 합 사이의 관계",
+    title: "차수가 둘씩 건너뛰는 세 거듭제곱의 합 사이의 관계",
     ability: "reasoning",
-    plan: "근을 대입한 식에 거듭제곱을 곱하여 이어지는 세 합의 관계식을 만든다.",
-    why: "높은 차수의 값을 계산하지 않고 방정식에 거듭제곱을 곱해 관계를 끌어내야 한다.",
+    plan: "두 근의 제곱을 근으로 하는 식을 세우고 거듭제곱을 곱하여 세 합의 관계식을 만든다.",
+    why: "차수가 둘씩 건너뛰는 것을 보고 두 근의 제곱이 만족하는 식을 스스로 세운 뒤 거듭제곱을 곱해야 하고, 나누는 값이 0이 아닌 까닭도 밝혀야 한다.",
     concepts: [2, 4],
-    pre: [PRE.byRoot, "h1-01-04-c1", PRE.solution],
+    pre: [PRE.byRoot, "h1-01-04-c1", PRE.fromRoots, PRE.disc],
     prompt: `이차방정식 $@=0$의 ${ROOTS}, $\\dfrac{@(@)}{@(@)}$의 값은?`,
     args: [
-      [-6, 2, 8, 2, 2],
-      [4, -3, 7, 2, 1],
-      [-9, 5, 9, 3, 3],
-      [10, 3, 6, 5, 0],
-      [-8, -5, 8, 2, 4],
+      [-6, 2, 8, 4, 2],
+      [4, -3, 6, 2, 1],
+      [7, 5, 8, 3, 3],
+      [-5, 2, 6, 3, 0],
+      [8, -3, 8, 5, 4],
     ] as [b: number, c: number, e: number, m: number, less: number][],
     make(b: number, c: number, e: number, m: number, less: number) {
-      const w = -b / m;
+      const two = b * b - 2 * c;
+      const w = two / m;
       const sum = (k: number) => `\\alpha^${k}+\\beta^${k}`;
       const one = (l: string) =>
-        `${l}^${e}${lead(b)}${l}^${e - 1}${lead(c)}${l}^${e - 2}=0`;
+        `${l}^${e}-${two}${l}^${e - 2}+${c * c}${l}^${e - 4}=0`;
       return {
         branch: c > 0 ? "상수항이 양수" : "상수항이 음수",
-        slots: [tri(1, b, c), `${sum(e)}${lead(c)}`, sum(e - 2), m, sum(e - 1)],
+        slots: [
+          tri(1, b, c),
+          `${sum(e)}${lead(c * c)}`,
+          sum(e - 4),
+          m,
+          sum(e - 2),
+        ],
         answer: `$${w}$`,
         steps: [
-          `$\\alpha$는 근이므로 $\\alpha^2${lead(b)}\\alpha${sgn(c)}=0$이고, 양변에 $\\alpha^${e - 2}$을 곱하면 $${one("\\alpha")}$이다.`,
-          `같은 방법으로 $${one("\\beta")}$이다.`,
-          `두 식을 변끼리 더하면 $(${sum(e)})${lead(b)}(${sum(e - 1)})${lead(c)}(${sum(e - 2)})=0$이므로, 주어진 분수의 분자는 $${-b}(${sum(e - 1)})$과 같다.`,
-          `두 근은 $0$이 아닌 서로 다른 실수이고 절댓값이 다르므로 $${sum(e - 1)}$은 $0$이 아니다. 분자를 이 값으로 나누면 $${-b}$이므로 구하는 값은 $\\dfrac{${-b}}{${m}}=${w}$이다.`,
+          `${vieta(1, b, c)} 두 수 $\\alpha^2$, $\\beta^2$의 합은 $${wrap(-b)}^2-2\\times ${wrap(c)}=${two}$이고 곱은 $${wrap(c)}^2=${c * c}$이다.`,
+          `따라서 $\\alpha^2$, $\\beta^2$은 $t$에 대한 이차방정식 $${tri(1, -two, c * c, "t")}=0$의 두 근이다. $t=\\alpha^2$을 넣고 양변에 $\\alpha^${e - 4}$을 곱하면 $${one("\\alpha")}$이고, 같은 방법으로 $${one("\\beta")}$이다.`,
+          `두 식을 변끼리 더하여 정리하면 주어진 분수의 분자는 $${two}(${sum(e - 2)})$과 같다.`,
+          `처음 방정식의 판별식의 값이 $${disc(1, b, c)}$로 양수이므로 두 근은 실수이고, 두 근의 곱이 $0$이 아니므로 $${sum(e - 2)}$은 양수이다. 따라서 이 값으로 분자와 분모를 나누면 구하는 값은 $\\dfrac{${two}}{${m}}=${w}$이다.`,
         ],
         wrong: split(
           w,
           [
-            [-w, "관계식을 이항할 때 부호를 바꾸지 않았다."],
-            [-b, "분모의 계수로 나누지 않았다."],
-            [c, "일차항의 계수 대신 상수항을 썼다."],
-            [-c, "상수항의 부호를 바꾸어 답했다."],
-            [w + 1, "관계식의 계수를 1만큼 크게 읽었다."],
-            [w - 1, "관계식의 계수를 1만큼 작게 읽었다."],
-            [w - 2, "분모의 계수를 분자에서 뺐다."],
-            [w + 4, "분자의 두 항을 정리할 때 계수를 더했다."],
+            [two, "분모의 계수로 나누지 않았다."],
+            [-b, "차수가 하나씩 이어지는 관계식의 계수를 답했다."],
+            [c * c, "두 근의 제곱의 합 대신 제곱의 곱을 썼다."],
+            [w + 1, "분모의 계수로 나눌 때 틀렸다."],
+            [w - 1, "두 근의 제곱의 합을 작게 계산했다."],
+            [w - 2, "두 근의 곱의 두 배를 잘못 뺐다."],
+            [w + 4, "두 근의 합의 제곱에서 곱의 두 배를 빼지 않았다."],
+            [w - 3, "분자의 두 항을 정리할 때 계수를 잘못 더했다."],
           ],
           less,
         ),
@@ -453,8 +466,7 @@ export const advanced: readonly HighSpec[] = [
     },
     check([s, p, r, m, q]) {
       const f = E(s);
-      const [z, w] = quadRoots(f).map(size);
-      need(z[1] === 0 && Math.abs(Math.abs(z[0]) - Math.abs(w[0])) > 1e-9);
+      need(kindOf(f) > 0 && sumProduct(f)[1].size > 0);
       // 거듭제곱의 합을 관계식 없이 실제로 곱하여 구한다.
       const read = (t: string) => {
         const m = /^\\alpha\^(\d)\+\\beta\^\1([+-]\d+)?$/.exec(t);
@@ -463,7 +475,9 @@ export const advanced: readonly HighSpec[] = [
       };
       const [first, second, under] = [p, r, q].map(read);
       const top = plus(first.sum, scale(second.sum, first.times));
+      need(signOf(val(under.sum)) > 0);
       return res(rat(val(top).div(val(times(under.sum, E(m))))), [
+        ...both(f),
         rat(val(top).div(val(under.sum))),
       ]);
     },
@@ -542,42 +556,51 @@ export const advanced: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "두 근과 주어진 길이가 이등변삼각형의 세 변일 때",
     ability: "problem_solving",
-    plan: "같은 두 변이 두 근인 경우와 아닌 경우로 나누고 삼각형이 되는지 확인한다.",
-    why: "같은 두 변이 어느 것인지 경우를 나누고 세 변의 조건으로 맞지 않는 것을 버려야 한다.",
+    plan: "두 근이 같은 경우와 한 근이 주어진 길이인 경우로 나누고 삼각형이 되는지 확인한다.",
+    why: "같은 두 변이 어느 것인지 경우를 나누어 저마다 다른 방정식을 세우고, 나온 값마다 근의 부호와 세 변의 조건을 확인하여 맞지 않는 것을 버려야 한다.",
     concepts: [1, 3],
-    pre: [PRE.triangleSides, PRE.double, "m2-04-01-c1"],
-    prompt: `이차방정식 $@+k=0$의 두 근과 $@$이 어떤 이등변삼각형의 세 변의 길이일 때, 모든 실수 $k$의 값의 합을 구하시오.`,
+    pre: [PRE.triangleSides, PRE.disc, PRE.factor, "m2-04-01-c1"],
+    prompt: `세 변의 길이가 $@$과 이차방정식 $x^2-kx@k@=0$의 두 근인 이등변삼각형이 있도록 하는 모든 실수 $k$의 값의 합을 구하시오. (단, 중근은 서로 같은 두 근으로 본다.)`,
     args: [
-      [5, 6],
-      [7, 4],
-      [4, 6],
-      [9, 5],
-      [8, 9],
-    ] as [s: number, p: number][],
-    make(s: number, p: number) {
-      const other = 2 * s - p;
+      [3, -1, 5],
+      [4, -2, 2],
+      [7, 3, 4],
+      [9, 5, 3],
+      [6, -2, 10],
+    ] as [m: number, l: number, p: number][],
+    make(m: number, l: number, p: number) {
+      // 중근은 m(k=2m) 또는 l(k=2l)이고, 한 근이 p이면 k=third이다.
+      const [a, c] = [(m + l) / 2, -m * l];
+      const third = (p * p + c) / (p - a);
+      const other = third - p;
       const fits = other < 2 * p;
-      const w = s * s + (fits ? p * other : 0);
+      const ks = [2 * m, ...(l > 0 ? [2 * l] : []), ...(fits ? [third] : [])];
+      const w = add(ks);
+      const same = (r: number) =>
+        r > 0
+          ? `$k=${2 * r}$이면 세 변의 길이가 $${r}$, $${r}$, $${p}$이고 $${r}+${r}>${p}$이므로 삼각형이 된다.`
+          : `$k=${2 * r}$이면 중근이 $${r}$이어서 변의 길이가 될 수 없다.`;
       return {
-        branch: fits ? "두 경우가 모두 알맞음" : "한 경우만 알맞음",
-        slots: [tri(1, -2 * s, 0), p],
+        branch: ks.length > 2 ? "세 값이 모두 알맞음" : "맞지 않는 값이 있음",
+        slots: [p, lead(a), sgn(c)],
         answer: `$${w}$`,
         steps: [
-          `두 근의 합은 $${2 * s}$이고 두 근의 곱은 $k$이다.`,
-          `두 근이 같은 두 변인 경우에 두 근은 모두 $${s}$이다. 세 변의 길이 $${s}$, $${s}$, $${p}$에서 $${s}+${s}>${p}$이므로 삼각형이 되고 $k=${s}\\times ${s}=${s * s}$이다.`,
-          `한 근이 $${p}$인 경우에 다른 한 근은 $${2 * s}-${p}=${other}$이다. 세 변의 길이 $${p}$, $${p}$, $${other}$에서 ${
+          `두 근이 서로 같은 경우에는 판별식의 값이 $0$이므로 $k^2-4(${head(a)}k${sgn(c)})=${tri(1, -4 * a, -4 * c, "k")}=0$이다. $${factored(2 * l, 2 * m, "k")}=0$에서 $k=${2 * l}$ 또는 $k=${2 * m}$이고, 두 근의 합이 $k$이므로 중근은 $k$의 절반이다.`,
+          `${same(l)} ${same(m)}`,
+          `두 근이 서로 다른 경우에는 한 근이 $${p}$이어야 한다. $x=${p}$를 넣으면 $${p * p}-${p}k${lead(a)}k${sgn(c)}=0$이므로 $k=${third}$이고, 다른 한 근은 $${third}-${p}=${other}$이다.`,
+          `세 변의 길이가 $${p}$, $${p}$, $${other}$일 때 ${
             fits
-              ? `$${p}+${p}>${other}$이므로 삼각형이 되고 $k=${p}\\times ${other}=${p * other}$이다.`
-              : `$${p}+${p}<${other}$이므로 삼각형이 될 수 없다.`
+              ? `$${p}+${p}>${other}$이므로 삼각형이 된다.`
+              : `$${p}+${p}${2 * p === other ? "=" : "<"}${other}$이므로 삼각형이 될 수 없다.`
           }`,
-          fits
-            ? `따라서 구하는 합은 $${s * s}+${p * other}=${w}$이다.`
+          ks.length > 1
+            ? `따라서 구하는 합은 $${ks.join("+")}=${w}$이다.`
             : `따라서 알맞은 $k$의 값은 $${w}$ 하나이므로 구하는 합은 $${w}$이다.`,
         ],
       };
     },
-    check([s, t]) {
-      const f = plus(E(s), E("k"));
+    check([t, a, c]) {
+      const f = E(`x^2-kx${a}k${c}`);
       const p = int(E(t));
       const good = range(1, 200).filter((k) => {
         const g = put(f, "k", k);
@@ -589,10 +612,14 @@ export const advanced: readonly HighSpec[] = [
           a > 0 && a + b > c + 1e-9 && (same(z, w) || same(z, p) || same(w, p))
         );
       });
-      const S = sumProduct(put(f, "k", 0))[0];
+      // 정수가 아닌 k가 빠지지 않도록 두 경우의 방정식을 따로 풀어 견준다.
+      const d = discOf(f);
+      const third = zeroOf(put(f, "x", p), "k");
+      const all = [...intRoots(d, "k"), int(rat(third))];
+      need(all.length === 3 && good.every((k) => all.includes(k)));
       return res(
         good.reduce((a, b) => a + b, 0),
-        [S, minus(S, n(p)), ...good.map((k) => n(k))],
+        [d, ...all.map((k) => eq("k", k)), rat(third.add(val(n(-p))))],
       );
     },
   }),
@@ -625,7 +652,7 @@ export const advanced: readonly HighSpec[] = [
         answer: `$${w}$`,
         steps: [
           `두 근의 합은 $${SUM}=${S}$이므로 $f(\\alpha)=\\beta=${S}-\\alpha$, $f(\\beta)=\\alpha=${S}-\\beta$이다.`,
-          `따라서 이차식 $f(x)+x${sgn(-S)}$는 $x=\\alpha$, $x=\\beta$에서 값이 $0$이고, 두 근이 서로 다르므로 $(x-\\alpha)(x-\\beta)$로 나누어떨어진다.`,
+          `따라서 이차식 $f(x)+x${sgn(-S)}$는 $x=\\alpha$, $x=\\beta$에서 값이 $0$이다. 주어진 방정식의 판별식의 값이 $${disc(1, b, c)}$로 $0$이 아니어서 두 근이 서로 다르므로, 이 이차식은 $(x-\\alpha)(x-\\beta)$로 나누어떨어진다.`,
           `$f(x)$의 이차항의 계수가 $${m}$이므로 $f(x)+x${sgn(-S)}=${m === 1 ? F.tex : `${m}(${F.tex})`}$이고, $f(x)=${f.tex}$이다.`,
           `따라서 $f(${t})=${w}$이다.`,
         ],
@@ -679,12 +706,12 @@ export const advanced: readonly HighSpec[] = [
         steps: [
           `계수가 실수이므로 두 허근 $\\alpha$, $\\beta$는 서로 켤레복소수이다.`,
           [
-            `$\\dfrac{\\alpha^2}{\\beta}$이 실수이면 그 켤레복소수 $\\dfrac{\\beta^2}{\\alpha}$과 같으므로 $\\alpha^3=\\beta^3$, 곧 $\\alpha^3-\\beta^3=0$이다.`,
+            `$\\dfrac{\\alpha^2}{\\beta}$의 켤레복소수는 $\\dfrac{\\beta^2}{\\alpha}$이고, 복소수가 실수라는 것은 켤레복소수가 자신과 같다는 것과 같은 조건이다. 따라서 주어진 조건은 $\\alpha^3=\\beta^3$, 곧 $\\alpha^3-\\beta^3=0$과 같다.`,
             `실수는 켤레복소수가 자신과 같음을 썼다.`,
             `분모와 분자에 $\\alpha$를 곱하여 $\\alpha^3$이 실수임을 보여도 된다.`,
             `두 허근이 켤레임을 쓰지 않고 $\\alpha^2=\\beta$라고 했다.`,
           ],
-          `좌변을 인수분해하면 $(\\alpha-\\beta)(\\alpha^2+\\alpha\\beta+\\beta^2)=0$이고 $\\alpha$와 $\\beta$는 서로 다르므로 $\\alpha^2+\\alpha\\beta+\\beta^2=(\\alpha+\\beta)^2-\\alpha\\beta=0$이다.`,
+          `좌변을 인수분해하면 $(\\alpha-\\beta)(\\alpha^2+\\alpha\\beta+\\beta^2)=0$이고 $\\alpha$와 $\\beta$는 서로 다르므로, 이 조건은 다시 $\\alpha^2+\\alpha\\beta+\\beta^2=(\\alpha+\\beta)^2-\\alpha\\beta=0$과 같다.`,
           [
             `$${SUM}=k${sgn(u)}$, $${PROD}=${last}$를 넣어 정리하면 $(k${sgn(u)})^2-(${last})=${tri(1, 2 * u - v, u * u - w, "k")}=0$이고, $${factored(low, high, "k")}=0$에서 $k=${low}$ 또는 $k=${high}$이다.`,
             `합과 곱을 $k$의 식으로 나타내어 넣었다.`,
@@ -735,7 +762,7 @@ export const advanced: readonly HighSpec[] = [
     why: "세 미지수를 곱의 관계로 묶고 제곱의 합을 이용해 하나씩 없애야 한다.",
     concepts: [1, 3],
     pre: [PRE.squareRoot, PRE.byRoot, "m3-02-01-c2"],
-    prompt: `두 이차방정식 $x^2+ax@=0$, $x^2+bx@=0$이 양수인 근 하나를 함께 갖는다. 두 방정식의 나머지 한 근의 제곱의 합이 $@$일 때, 두 상수 $a$, $b$의 값을 구하고, 그 과정을 서술하시오.`,
+    prompt: `두 이차방정식 $x^2+ax@=0$, $x^2+bx@=0$이 양수인 근 하나를 함께 갖는다. 두 방정식의 나머지 근을 차례로 $p$, $q$라 할 때, $p^2+q^2=@$이다. 두 상수 $a$, $b$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
       [2, 3, 4],
       [3, 1, -2],
@@ -755,7 +782,7 @@ export const advanced: readonly HighSpec[] = [
         answer: `$a=${-t - p}$, $b=${-t - q}$`,
         steps: [
           [
-            `함께 갖는 양수인 근을 $t$, 나머지 한 근을 각각 $p$, $q$라 하면 $tp=${M}$, $tq=${N}$이다.`,
+            `함께 갖는 양수인 근을 $t$라 하면 두 근의 곱에서 $tp=${M}$, $tq=${N}$이다.`,
             `두 방정식에서 두 근의 곱을 바르게 썼다.`,
             `$p$와 $q$를 $t$의 식으로 바로 나타내어도 된다.`,
             `두 근의 곱의 부호를 바꾸어 썼다.`,
