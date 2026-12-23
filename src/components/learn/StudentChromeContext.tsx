@@ -7,8 +7,10 @@ export type StudentProduct = "math" | "english";
 
 /** 학생 주소 → 과목. 영어 듣기 아래만 영어다. */
 export function studentProductFor(pathname: string): StudentProduct {
-  return pathname === "/learn/english-listening" ||
-    pathname.startsWith("/learn/english-listening/")
+  // 영어듣기와 지문 과제(`/learn/english-reading` — 2026-12-23)가 오늘 영어 색이다
+  return ["/learn/english-listening", "/learn/english-reading"].some(
+    (root) => pathname === root || pathname.startsWith(`${root}/`),
+  )
     ? "english"
     : "math";
 }

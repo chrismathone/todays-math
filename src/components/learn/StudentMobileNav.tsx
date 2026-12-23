@@ -83,10 +83,13 @@ export function StudentMobileNav({
   const mine =
     pathname === "/learn/english-listening/me" ||
     pathname.startsWith("/learn/english-listening/me/");
+  // 지문 과제(`/learn/english-reading`)도 영어 칸이다 — 학생 메뉴 값이 같다(2026-12-23)
   const english =
     !mine &&
     (pathname === "/learn/english-listening" ||
-      pathname.startsWith("/learn/english-listening/"));
+      pathname.startsWith("/learn/english-listening/") ||
+      pathname === "/learn/english-reading" ||
+      pathname.startsWith("/learn/english-reading/"));
   if (
     pathname === "/learn/login" ||
     pathname === "/learn/password" ||

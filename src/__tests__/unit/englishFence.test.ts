@@ -351,6 +351,9 @@ const learnerDatabase = (abs: string) => {
 // graph above is still checked for every edge.
 const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/english-listening/layout.tsx → src/lib/learn/studentRequest.ts",
+  // 지문 과제의 학생 틀(2026-12-23) — 위 layout 과 같은 세션 읽기 하나다(스위치가 꺼져 있으면 그 전에 404).
+  // 화면 부품(`src/components/learn/english-reading/**`)은 그대로 막힌다 — 발문 · 보기의 그릴 꼴도 서버 투영이 내준다.
+  "src/app/learn/english-reading/layout.tsx → src/lib/learn/studentRequest.ts",
   // 듣기평가 연습의 학생 페이지(2026-12-11 · 학생 화면 2차 검토 S2-4) — 위 layout 과 같은 세션 읽기 하나다(학생 번호로 이 기기의
   // «열린 실전» 표지를 학생마다 둔다 · 학원 공용 PC). 화면 부품(`src/components/learn/**`)은 그대로 막힌다.
   "src/app/learn/english-listening/practice/page.tsx → src/lib/learn/studentRequest.ts",
