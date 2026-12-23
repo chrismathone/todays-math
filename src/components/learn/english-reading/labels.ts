@@ -24,17 +24,15 @@ export function clockLabel(ms: number): string {
 
 type BlockReason = NonNullable<EnglishReadingStudentView["next"]["reason"]>;
 
-/** 다시 풀 수 없는 까닭 */
+/** 새 차수를 열 수 없는 까닭 */
 export const BLOCK_LINE: Record<BlockReason, string> = {
   open: "푸는 중인 차수가 있습니다.",
   passed: "목표를 채웠습니다. 다시 풀지 않아도 됩니다.",
+  closed: "받는 기간이 지나 더 풀 수 없습니다.",
   exhausted: "응시 횟수를 모두 썼습니다.",
   review: "해설을 본 뒤에 다시 풀 수 있습니다.",
   pending: "선생님 확인을 기다리는 문항이 있습니다.",
 };
-
-/** 받는 기간이 지났다 — 새 차수를 열 수 없는 자리에 */
-export const CLOSED_LINE = "받는 기간이 지나 더 풀 수 없습니다.";
 
 /** 받는 기간이 지난 풀이 화면의 알림 — `unsaved` 는 화면에는 있지만 저장되지 않은 답의 수 */
 export const closedSolvingLine = (unsaved: number) =>

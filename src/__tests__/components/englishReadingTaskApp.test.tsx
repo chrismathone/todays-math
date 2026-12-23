@@ -393,9 +393,20 @@ describe("지문 과제 — 학생 풀이 화면", () => {
     expect(screen.queryByText(/다시 풀 수 있습니다/)).toBeNull();
   });
 
-  it("받는 기간이 지난 과제의 «시작» — 거절되면 단추 대신 까닭이 선다", async () => {
+  it("받는 기간이 지난 과제를 열면 처음부터 «시작» 대신 까닭이 선다", async () => {
     open(source({}, () => LATE));
-    fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+    expect(
+      await screen.findByText("받는 기간이 지나 더 풀 수 없습니다."),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "시작" })).toBeNull();
+  });
+
+  it("화면이 열려 있는 동안 받는 기간이 지난 과제의 «시작» — 거절되면 단추 대신 까닭이 선다", async () => {
+    let now = new Date("2026-12-23T01:00:00.000Z");
+    open(source({}, () => now));
+    const begin = await screen.findByRole("button", { name: "시작" });
+    now = LATE;
+    fireEvent.click(begin);
     expect(
       await screen.findByText("받는 기간이 지나 더 풀 수 없습니다."),
     ).toBeVisible();

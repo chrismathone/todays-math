@@ -31,7 +31,6 @@ import {
   BLOCK_LINE,
   CIRCLED,
   clockLabel,
-  CLOSED_LINE,
   closedSolvingLine,
   dueLabel,
   RESULT_TEXT,
@@ -327,7 +326,7 @@ export function ReadingTaskApp({
   const [saveState, setSaveState] = useState<SaveState>("idle");
   /**
    * 받는 기간이 지났다 — 열 때 이미 지난 것은 뷰의 `attempt.closed` 가, 화면이 열려 있는 동안 지난 것은 서버의 거절(`CLOSED`)이 알린다.
-   * 한 번 지난 기간은 되돌아오지 않으므로 켜기만 한다(제출한 뒤의 뷰에는 그 표지가 없다)
+   * 한 번 지난 기간은 되돌아오지 않으므로 켜기만 한다. 푸는 중이 아닌 화면에서는 `next.reason` 의 «closed» 가 같은 말을 한다
    */
   const [closed, setClosed] = useState(false);
   const closedRef = useRef(false);
@@ -746,7 +745,7 @@ export function ReadingTaskApp({
             ))}
           </ul>
           {closed ? (
-            <p className={s.note}>{CLOSED_LINE}</p>
+            <p className={s.note}>{BLOCK_LINE.closed}</p>
           ) : view.next.allowed ? (
             <button
               type="button"
@@ -908,7 +907,7 @@ export function ReadingTaskApp({
           ) : null}
           {/* 목표를 채운 학생에게는 기간이 지난 것이 까닭이 아니다 */}
           {closed && view.next.reason !== "passed" ? (
-            <span className={s.note}>{CLOSED_LINE}</span>
+            <span className={s.note}>{BLOCK_LINE.closed}</span>
           ) : view.next.allowed ? (
             <button
               type="button"

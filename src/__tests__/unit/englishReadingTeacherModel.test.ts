@@ -9,6 +9,7 @@ import {
   keptPicks,
   pickOf,
   resultGroups,
+  resultSummary,
   resultSummaryText,
   targetResult,
   wrongsLeftOut,
@@ -300,6 +301,30 @@ describe("요약 한 줄", () => {
         target({ attempts: attempts([10, 1], 60) }),
       ]),
     ).toBe("제출 2 / 2명 · 평균 50점(잠정 포함) · 판정 대기 2");
+  });
+
+  it("수로도 준다 — 인쇄 지면이 요약 한 줄과 같은 셈을 쓴다", () => {
+    expect(
+      resultSummary([
+        target({ attempts: attempts([40, 2]) }),
+        target({ attempts: attempts(45, null) }),
+        target(),
+        target({ attempts: attempts([0, 5]), revokedAt: at }),
+      ]),
+    ).toEqual({
+      submitted: 2,
+      live: 3,
+      average: 43,
+      provisional: true,
+      pending: 2,
+    });
+    expect(resultSummary([target()])).toEqual({
+      submitted: 0,
+      live: 1,
+      average: null,
+      provisional: false,
+      pending: 0,
+    });
   });
 
   it("제출한 학생이 없으면 평균을 지어내지 않는다", () => {

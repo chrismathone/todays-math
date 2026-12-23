@@ -129,7 +129,7 @@ export function projectReadingStudentView(input: {
   attempts: readonly ReadingAttemptView[];
   /** 가장 최근 차수의 정답을 열었나(`readingReleased`) */
   released: boolean;
-  /** 받는 기간이 지났나(`readingClosedOn`) — 푸는 중인 차수에만 뜻이 있다 */
+  /** 받는 기간이 지났나(`readingClosedOn`) — 푸는 중이면 저장된 답으로 제출만 되고, 아니면 새 차수를 열 수 없다 */
   closed: boolean;
   /** 응답을 짓는 때(서버 시계) */
   now: Date;
@@ -144,6 +144,12 @@ export function projectReadingStudentView(input: {
       reviewed: attempt.state.reviewed,
     })),
   );
+  let blocked: EnglishReadingStudentView["next"]["reason"] = next.allowed
+    ? null
+    : next.reason;
+  // 기간이 지났으면 «해설을 본 뒤에 다시 풀 수 있습니다»가 거짓말이 된다. 푸는 중 · 목표 달성은 기간과 상관없이 그것이 까닭이다
+  if (input.closed && blocked !== "open" && blocked !== "passed")
+    blocked = "closed";
 
   const sets: EnglishReadingStudentView["sets"] = [];
   const submitted = Boolean(current?.grade);
@@ -242,9 +248,7 @@ export function projectReadingStudentView(input: {
         score: attempt.grade!.score,
         provisional: attempt.grade!.provisional,
       })),
-    next: next.allowed
-      ? { allowed: true, reason: null }
-      : { allowed: false, reason: next.reason },
+    next: { allowed: blocked === null, reason: blocked },
     sets,
   } satisfies EnglishReadingStudentView);
 }

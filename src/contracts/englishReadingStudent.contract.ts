@@ -64,10 +64,11 @@ export const englishReadingStudentSetSchema = z.strictObject({
   bundles: z.array(englishReadingStudentBundleSchema).min(1),
 });
 
-/** 새 차수를 못 여는 까닭 — 푸는 중 · 목표 달성 · 횟수 소진 · 해설을 아직 안 봄 · 판정 대기 */
+/** 새 차수를 못 여는 까닭 — 푸는 중 · 목표 달성 · 받는 기간이 지남 · 횟수 소진 · 해설을 아직 안 봄 · 판정 대기 */
 export const ENGLISH_READING_BLOCK_REASONS = [
   "open",
   "passed",
+  "closed",
   "exhausted",
   "review",
   "pending",

@@ -16,8 +16,9 @@ import {
   groupCountText,
   NO_NAME,
   resultGroups,
-  resultSummaryText,
+  resultSummary,
   targetResult,
+  type ReadingResultSummary,
   type ReadingTargetResult,
 } from "./model";
 import type { ReadingTarget, ReadingTaskDetail } from "./source";
@@ -56,17 +57,11 @@ export interface ResultSheetRow {
   /** 1차와 최근 점수 — 낸 차수가 없으면 null */
   dots: { first: number; last: number } | null;
 }
-export interface ResultSheetNumbers {
-  submitted: number;
-  /** 받는 학생 — 대상에서 뺀 학생은 들지 않는다 */
-  live: number;
+export interface ResultSheetNumbers extends ReadingResultSummary {
   untouched: number;
   solving: number;
-  average: number | null;
-  provisional: boolean;
   /** 목표 점수가 없는 과제면 null */
   reached: number | null;
-  pending: number;
   pendingStudents: number;
 }
 export interface ResultSheetPage {
@@ -103,23 +98,6 @@ const average = (scores: readonly number[]) =>
     ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length)
     : null;
 
-const SUMMARY =
-  /^제출 (\d+) \/ (\d+)명 · 평균 (?:—|(\d+)점(\(잠정 포함\))?) · 판정 대기 (\d+)$/;
-
-/** 화면의 요약 한 줄을 그대로 읽는다 — 같은 셈을 두 벌로 두지 않으려고. 꼴이 바뀌면 던진다(틀린 수를 찍지 않는다) */
-function summaryOf(targets: readonly ReadingTarget[]) {
-  const text = resultSummaryText(targets);
-  const read = SUMMARY.exec(text);
-  if (!read) throw new Error(`반별 결과의 요약을 읽을 수 없습니다: ${text}`);
-  return {
-    submitted: Number(read[1]),
-    live: Number(read[2]),
-    average: read[3] === undefined ? null : Number(read[3]),
-    provisional: read[4] !== undefined,
-    pending: Number(read[5]),
-  };
-}
-
 function rowOf(target: ReadingTarget, passMark: number | null): ResultSheetRow {
   const result = targetResult(target, passMark);
   const name = target.name ?? NO_NAME;
@@ -151,7 +129,7 @@ export function resultSheets(
     const rows = group.targets.map((target) => rowOf(target, passMark));
     const live = rows.filter((row) => !row.removed);
     const done = live.filter((row) => row.result.last);
-    const summary = summaryOf(group.targets);
+    const summary = resultSummary(group.targets);
     const numbers: ResultSheetNumbers = {
       ...summary,
       untouched: live.filter((row) => !row.result.tries).length,

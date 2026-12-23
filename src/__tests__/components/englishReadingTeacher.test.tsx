@@ -533,6 +533,33 @@ describe("과제 한 벌", () => {
     expect(within(table).getAllByRole("button")).toHaveLength(3);
   });
 
+  it("반별 결과 A4 — 보고 있는 과제의 지면을 열고, 닫으면 단추로 돌아온다. 취소한 과제에도 있다", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    const task = await w.give({ studentIds: [PARK] });
+    await w.solve(task.id, KIM, { 1: "4" });
+    await w.service.cancelTask(w.access, task.id);
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: /열기/ }));
+    const opener = await screen.findByRole("button", {
+      name: "반별 결과 A4",
+    });
+    fireEvent.click(opener);
+
+    const dialog = await screen.findByRole("dialog", { name: "반별 결과 A4" });
+    const sheets = within(dialog).getAllByRole("article");
+    expect(sheets.map((sheet) => sheet.getAttribute("aria-label"))).toEqual([
+      "중2 A 반별 결과 1 / 2",
+      "개별 배정 반별 결과 2 / 2",
+    ]);
+    expect(sheets[0]).toHaveTextContent("개구리 과제");
+    expect(sheets[0]).toHaveTextContent("김하나");
+    expect(sheets[0]).toHaveTextContent(TODAY);
+    fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(opener).toHaveFocus();
+    expect(print).not.toHaveBeenCalled();
+  });
+
   it("기간 · 규칙 요약과, 처음 푸는 학생 · 뺀 학생", async () => {
     const task = await w.give({ studentIds: [PARK] });
     await w.service.start({ studentId: LEE }, task.id, { attempt: 1 });

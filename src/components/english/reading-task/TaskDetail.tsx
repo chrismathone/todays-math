@@ -4,7 +4,7 @@
  * 낸 과제 한 벌 — 기간 · 규칙 · 정답 열기 · 취소와, 반별 결과(학생마다 1차 · 최고 · 최근 점수 · 응시 횟수 · 상태).
  * 차수마다의 맞은 수는 «답 보기»에 있다. 창에 돌아오면 새로 읽는다.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Icon } from "../listening/practice-teacher/parts";
 import s from "../listening/practice-teacher/practiceTeacher.module.css";
@@ -19,6 +19,7 @@ import {
   type ReadingScore,
 } from "./model";
 import t from "./readingTask.module.css";
+import { ResultSheetDialog } from "./ResultSheetDialog";
 import {
   readingErrorText,
   ReadingRequestError,
@@ -110,6 +111,8 @@ export function TaskDetail({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetButton = useRef<HTMLButtonElement>(null);
   const task = reading.value;
 
   async function change(
@@ -157,23 +160,34 @@ export function TaskDetail({
                 <span className={s.pill}>정답 열림</span>
               ) : null}
             </span>
-            {task.cancelledAt ? null : (
-              <div className={t.actions}>
-                {task.rules.release === "manual" && !task.releasedAt ? (
-                  <button
-                    type="button"
-                    className={`${s.btn} ${s.pri}`}
-                    disabled={busy}
-                    onClick={() =>
-                      void change(
-                        () => source.release(taskId),
-                        "정답과 해설을 열었습니다.",
-                      )
-                    }
-                  >
-                    정답 · 해설 열기
-                  </button>
-                ) : null}
+            <div className={t.actions}>
+              {task.rules.release === "manual" &&
+              !task.releasedAt &&
+              !task.cancelledAt ? (
+                <button
+                  type="button"
+                  className={`${s.btn} ${s.pri}`}
+                  disabled={busy}
+                  onClick={() =>
+                    void change(
+                      () => source.release(taskId),
+                      "정답과 해설을 열었습니다.",
+                    )
+                  }
+                >
+                  정답 · 해설 열기
+                </button>
+              ) : null}
+              <button
+                ref={sheetButton}
+                type="button"
+                className={s.btn}
+                onClick={() => setSheetOpen(true)}
+              >
+                <Icon name="print" size={16} />
+                반별 결과 A4
+              </button>
+              {task.cancelledAt ? null : (
                 <button
                   type="button"
                   className={s.btn}
@@ -182,8 +196,8 @@ export function TaskDetail({
                 >
                   과제 취소
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </>
         ) : null}
       </div>
@@ -245,6 +259,14 @@ export function TaskDetail({
               ))}
             </table>
           </div>
+          {sheetOpen ? (
+            <ResultSheetDialog
+              task={task}
+              today={source.today()}
+              returnFocus={sheetButton}
+              onClose={() => setSheetOpen(false)}
+            />
+          ) : null}
         </>
       ) : reading.error ? (
         <button type="button" className={s.btn} onClick={reading.reload}>

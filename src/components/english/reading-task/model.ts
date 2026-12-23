@@ -132,21 +132,45 @@ export function targetResult(
   };
 }
 
-/** «제출 2 / 4명 · 평균 63점(잠정 포함) · 판정 대기 1» — 평균은 제출한 학생의 최근 점수, 뺀 학생은 세지 않는다 */
-export function resultSummaryText(targets: readonly ReadingTarget[]): string {
+export interface ReadingResultSummary {
+  /** 한 번이라도 제출한 학생 · 받는 학생 — 뺀 학생은 어디에도 들지 않는다 */
+  submitted: number;
+  live: number;
+  /** 제출한 학생의 최근 점수로 낸다 — 아무도 안 냈으면 null */
+  average: number | null;
+  provisional: boolean;
+  pending: number;
+}
+
+/** 여러 학생의 요약 — 화면의 한 줄과 인쇄 지면의 머리 수치가 같이 쓴다 */
+export function resultSummary(
+  targets: readonly ReadingTarget[],
+): ReadingResultSummary {
   const live = targets
     .filter((target) => !target.revokedAt)
     .map((target) => targetResult(target, null));
   const scores = live.flatMap((row) => (row.last ? [row.last] : []));
-  const average = scores.length
-    ? `${Math.round(
-        scores.reduce((sum, entry) => sum + entry.score, 0) / scores.length,
-      )}점${scores.some((entry) => entry.provisional) ? "(잠정 포함)" : ""}`
-    : "—";
+  return {
+    submitted: scores.length,
+    live: live.length,
+    average: scores.length
+      ? Math.round(
+          scores.reduce((sum, entry) => sum + entry.score, 0) / scores.length,
+        )
+      : null,
+    provisional: scores.some((entry) => entry.provisional),
+    pending: live.reduce((sum, row) => sum + row.pending, 0),
+  };
+}
+
+/** «제출 2 / 4명 · 평균 63점(잠정 포함) · 판정 대기 1» */
+export function resultSummaryText(targets: readonly ReadingTarget[]): string {
+  const { submitted, live, average, provisional, pending } =
+    resultSummary(targets);
   return [
-    `제출 ${scores.length} / ${live.length}명`,
-    `평균 ${average}`,
-    `판정 대기 ${live.reduce((sum, row) => sum + row.pending, 0)}`,
+    `제출 ${submitted} / ${live}명`,
+    `평균 ${average === null ? "—" : `${average}점${provisional ? "(잠정 포함)" : ""}`}`,
+    `판정 대기 ${pending}`,
   ].join(" · ");
 }
 

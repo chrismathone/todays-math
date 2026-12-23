@@ -1117,5 +1117,22 @@ describe("⑬ 받는 기간이 지난 미완료 차수는 뷰가 먼저 알린�
       closed: false,
       correct: 1,
     });
+    // 다시 풀 수 없는 까닭은 «해설을 아직 안 봄»이 아니라 기간이다
+    expect(done.next).toEqual({ allowed: false, reason: "closed" });
+  });
+
+  it("새 차수를 열 수 없는 까닭으로도 적는다 — 시작 전인 과제도, 다만 목표를 채운 학생에게는 그대로 «목표 달성»이다", async () => {
+    const { task } = await w.create({ rules: w.rules({ passMark: 50 }) });
+    const lee = { studentId: LEE };
+    const fresh = () => w.service.studentView(lee, task.id);
+    expect((await fresh()).next).toEqual({ allowed: true, reason: null });
+    expect((await solve(task.id, HALF)).next.reason).toBe("passed");
+
+    w.at("2027-01-06T15:00:00.000Z");
+    expect((await fresh()).next).toEqual({ allowed: false, reason: "closed" });
+    await rejects(w.service.start(lee, task.id, { attempt: 1 }), 409, "CLOSED");
+    expect((await w.service.studentView(kim, task.id)).next.reason).toBe(
+      "passed",
+    );
   });
 });
