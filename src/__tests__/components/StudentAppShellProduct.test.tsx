@@ -64,7 +64,7 @@ describe("메뉴", () => {
     const banner = screen.getByRole("banner");
     // 오늘 날짜도 윗줄에(원장님 2026-12-23 «날짜도 헤더에»)
     expect(banner).toHaveTextContent(
-      /^오늘 수학탐험도감영어 듣기내 학습\d+월 \d+일 \([일월화수목금토]\)·이서준·로그아웃$/,
+      /^오늘 수학수학 학습실영어 듣기내 학습\d+월 \d+일 \([일월화수목금토]\)·이서준·로그아웃$/,
     );
     // 폰의 아래 메뉴는 윗줄 밖에 그대로
     expect(
@@ -79,9 +79,9 @@ describe("메뉴", () => {
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("보통 학생 — 탐험 · 도감이 먼저다", () => {
+  it("보통 학생 — 수학 학습실이 먼저다(탐험 · 도감은 2026-12-23 걷음)", () => {
     open();
-    expect(tabs()).toEqual(["탐험", "도감", "영어 듣기", "내 학습"]);
+    expect(tabs()).toEqual(["수학 학습실", "영어 듣기", "내 학습"]);
   });
 
   it("영어만 하는 학생 — 영어 듣기 하나", () => {
@@ -93,9 +93,11 @@ describe("메뉴", () => {
   it("내 학습 — 영어 듣기와 따로 «지금 화면»이 된다(원장님 2026-12-23 «내 학습 란»)", () => {
     nav.pathname = "/learn/english-listening/me";
     open({ math: false });
-    const [menu] = screen.getAllByRole("navigation", { name: "학생 학습 메뉴" });
-    expect(
-      menu!.querySelector('[aria-current="page"]')?.textContent,
-    ).toBe("내 학습");
+    const [menu] = screen.getAllByRole("navigation", {
+      name: "학생 학습 메뉴",
+    });
+    expect(menu!.querySelector('[aria-current="page"]')?.textContent).toBe(
+      "내 학습",
+    );
   });
 });

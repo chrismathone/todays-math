@@ -1,13 +1,10 @@
 "use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { MarkdownRenderer } from "@/components/math/MarkdownRenderer";
 import {
   textbookStudentAttemptSchema,
   textbookStudentConceptSchema,
-  textbookReviewStartSchema,
   type TextbookStudentConcept,
 } from "@/contracts/textbookStudent.contract";
 import {
@@ -24,14 +21,6 @@ const labels = {
   map: "개념 지도",
   figure: "그림 백지",
 };
-const reviewLabels: Record<string, string> = {
-  "no-current-reviewed-explorer-link":
-    "선생님이 복습할 개념 연결을 확인하고 있어요.",
-  "no-existing-concept-record":
-    "이 개념의 학습 기록이 쌓이면 복습으로 이어갈 수 있어요.",
-  "learning-records-unavailable":
-    "학습 기록 연결을 확인하고 있어요. 잠시 뒤 다시 시도해 주세요.",
-};
 
 export function TextbookConceptActivity({
   studentId,
@@ -44,7 +33,6 @@ export function TextbookConceptActivity({
   conceptKey: string;
   initialConcept?: TextbookStudentConcept;
 }) {
-  const router = useRouter();
   const [concept, setConcept] = useState(initialConcept ?? null);
   const [form, setForm] = useState<"recall" | "term" | "cloze">(
     initialConcept?.blanks[0]?.form ?? "recall",
@@ -62,9 +50,7 @@ export function TextbookConceptActivity({
     form: string;
     response: string;
   } | null>(null);
-  const reviewRequest = useRef<string | null>(null);
   const base = `/api/learn/textbook/editions/${editionId}/concepts/${conceptKey}`;
-  const href = `/learn/textbook/${editionId}/concepts/${conceptKey}`;
   useEffect(() => {
     const controller = new AbortController();
     void Promise.all([
@@ -126,36 +112,6 @@ export function TextbookConceptActivity({
       submitRequest.current = null;
       setNotice("답변을 저장했어요. 선생님이 확인할 수 있어요.");
       setResponse("");
-    } catch (caught) {
-      redirectStudentSession(caught);
-      setError(studentTextbookError(caught));
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function review() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    reviewRequest.current ??= crypto.randomUUID();
-    try {
-      const result = await studentTextbookRequest(
-        `${base}/review`,
-        textbookReviewStartSchema,
-        { body: { requestId: reviewRequest.current }, studentId },
-      );
-      if (result.href) {
-        router.push(
-          `${result.href}&${new URLSearchParams({ fromTextbook: href })}`,
-        );
-      } else {
-        setNotice(
-          reviewLabels[result.reasonCode ?? ""] ??
-            "지금 이 개념의 복습을 열 수 없어요. 선생님께 확인해 주세요.",
-        );
-        reviewRequest.current = null;
-      }
     } catch (caught) {
       redirectStudentSession(caught);
       setError(studentTextbookError(caught));
@@ -257,24 +213,6 @@ export function TextbookConceptActivity({
               교재의 종이 활동을 완성하고 선생님께 보여 주세요.
             </p>
           )}
-          <div className={s.review}>
-            <h2>배운 개념 다시 확인하기</h2>
-            {concept.reviewAccess.available ? (
-              <button disabled={busy} onClick={() => void review()}>
-                개념 복습 이어가기
-              </button>
-            ) : (
-              <p>
-                {reviewLabels[concept.reviewAccess.reasonCode ?? ""] ??
-                  "이 개념의 복습 준비를 확인하고 있어요."}
-              </p>
-            )}
-            <Link
-              href={`/learn?view=collection&${new URLSearchParams({ fromTextbook: href })}`}
-            >
-              내 개념 도감
-            </Link>
-          </div>
           {attempts.length > 0 && (
             <section className={s.history}>
               <h2>내 활동 기록</h2>
