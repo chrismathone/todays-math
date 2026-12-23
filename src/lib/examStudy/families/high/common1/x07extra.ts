@@ -304,8 +304,8 @@ export const x07Extra: readonly HighSpec[] = [
     difficulty: "기본",
     title: "상수항을 뺀 계수의 합",
     ability: "understanding",
-    plan: "전개한 식을 계수 문자로 놓은 항등식에 x=1, x=0을 대입하여 모든 계수의 합과 상수항을 구한다.",
-    why: "x=1을 대입한 값이 모든 계수의 합이고 x=0을 대입한 값이 상수항임을 알아야 한다.",
+    plan: "전개한 식을 계수 문자로 놓은 항등식에 $x=1$, $x=0$을 대입하여 모든 계수의 합과 상수항을 구한다.",
+    why: "$x=1$을 대입한 값이 모든 계수의 합이고 $x=0$을 대입한 값이 상수항임을 알아야 한다.",
     concepts: [1, 2],
     pre: [VALUE, EXPAND],
     prompt: "다항식 $(@)^@$을 전개한 식에서 상수항을 제외한 모든 항의 계수의 합을 구하시오.",
@@ -1021,8 +1021,8 @@ export const x07Extra: readonly HighSpec[] = [
     difficulty: "심화중",
     title: "두 칸 떨어진 함숫값의 차",
     ability: "problem_solving",
-    plan: "f(0)=f(2)가 등식에 x=1을 대입한 식임을 읽어 p를 정하고, 차의 차수로 f(x)가 삼차식임을 정한 뒤 계수를 비교한다.",
-    why: "f(0)=f(2)를 x=1의 대입으로 읽어야 p가 정해지고, f(0)에서 두 칸씩만 옮겨 갈 수 있어 홀수에서의 값은 더해 가는 것으로 구할 수 없다.",
+    plan: "$f(0)=f(2)$가 등식에 $x=1$을 대입한 식임을 읽어 $p$를 정하고, 차의 차수로 $f(x)$가 삼차식임을 정한 뒤 계수를 비교한다.",
+    why: "$f(0)=f(2)$를 $x=1$의 대입으로 읽어야 $p$가 정해지고, $f(0)$에서 두 칸씩만 옮겨 갈 수 있어 홀수에서의 값은 더해 가는 것으로 구할 수 없다.",
     concepts: [1, 3],
     pre: [EXPAND, "m3-02-01-c3"],
     prompt:
@@ -1049,10 +1049,20 @@ export const x07Extra: readonly HighSpec[] = [
         if (v === d) return "답이 f(0)과 같음";
         return false;
       },
-      count: 10,
+      // 비 s : a가 아홉뿐이라(1:-1 · 1:1 · 1:3 · 1:4 · 1:5 · 2:1 · 2:3 · 2:5 · 2:7) 두 갈래 4:4로 여덟을 고른다.
+      count: 8,
       // f를 -f로 바꾸면 우변 · f(0) · 답의 부호만 바뀐다. 묻는 자리와 f(0)은 열쇠에 넣지 않는다(f(0)만 다른 것은 같은
       // 계산 — 둘째 검토 4 · 253/256). f(0)=f(2)는 x를 -x로 바꾸면 성립하지 않아 그 짝은 없다.
-      twin: (a, b) => least(`${a}|${b}`, `${-a}|${-b}`),
+      // f에 수를 곱한 것도 같은 계산이다(마지막 검토 1 — 254/255 · 251/259). f(x)-f(0)=x(x-2)(ax+s)에서 s=b+2a이므로
+      // 비 s : a로 가른다.
+      twin: (a, b) => {
+        const s = b + 2 * a;
+        const g = (function gcd(p: number, q: number): number {
+          return q ? gcd(q, p % q) : Math.abs(p);
+        })(a, s);
+        const sign = Math.sign(a);
+        return `${(a / g) * sign}:${(s / g) * sign}`;
+      },
     },
     make(a, b, d, k) {
       const c = -4 * a - 2 * b;
@@ -1364,8 +1374,8 @@ export const x07Extra: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "f(x)와 xf(1-x)가 엮인 항등식",
     ability: "problem_solving",
-    plan: "x=0, x=1을 대입하여 상수 a를 정하고, x=k와 x=1-k를 대입한 두 식에서 둘째 식에 k를 곱해 빼서 f(1-k)를 없앤다.",
-    why: "짝이 되는 두 값을 두 번 찾아야 하고, 없앨 때 곱하는 수가 상수가 아니라 대입한 값이라 계수가 1-k+k²이 된다.",
+    plan: "$x=0$, $x=1$을 대입하여 상수 $a$를 정하고, $x=k$와 $x=1-k$를 대입한 두 식에서 둘째 식에 $k$를 곱해 빼서 $f(1-k)$를 없앤다.",
+    why: "짝이 되는 두 값을 두 번 찾아야 하고, 없앨 때 곱하는 수가 상수가 아니라 대입한 값이라 계수가 $1-k+k^2$이 된다.",
     concepts: [1, 2],
     pre: [VALUE, SYSTEM],
     prompt:
@@ -1448,8 +1458,8 @@ export const x07Extra: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "f(x)f(x+1)로 정하는 이차식",
     ability: "problem_solving",
-    plan: "f(x)=ax²+bx+c로 놓아 f(x+1)을 구하고, 곱의 x⁴ · x³ · x²의 계수를 차례로 비교한다.",
-    why: "f(x+1)의 계수가 세 문자의 식이라 곱의 계수가 복잡하고, a의 부호를 조건으로 골라야 한다.",
+    plan: "$f(x)=ax^2+bx+c$로 놓아 $f(x+1)$을 구하고, 곱의 $x^4$ · $x^3$ · $x^2$의 계수를 차례로 비교한다.",
+    why: "$f(x+1)$의 계수가 세 문자의 식이라 곱의 계수가 복잡하고, $a$의 부호를 조건으로 골라야 한다.",
     concepts: [1, 3],
     pre: [EXPAND, "m3-02-01-c3"],
     prompt:
@@ -1518,7 +1528,7 @@ export const x07Extra: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "f(x+y)-f(x-y)로 정하는 다항식",
     ability: "reasoning",
-    plan: "y=x를 대입하여 f(2x)-f(0)을 구하고 x 대신 x/2를 넣어 f(x)를 얻은 뒤, 함숫값으로 f(0)을 정하고 거꾸로 확인한다.",
+    plan: "$y=x$를 대입하여 $f(2x)-f(0)$을 구하고 $x$ 대신 $\\frac{x}{2}$를 넣어 $f(x)$를 얻은 뒤, 함숫값으로 $f(0)$을 정하고 거꾸로 확인한다.",
     why: "두 문자의 항등식에서 알맞은 대입을 찾아야 하고, 대입으로 얻은 식이 조건을 만족시키는지 따로 보여야 한다.",
     concepts: [1, 4],
     pre: [EXPAND, VALUE],

@@ -33,10 +33,12 @@ const HC10107_CELLS = {
   "심화하 서술형": 32,
   // 검토: constant-under-a-condition은 서로 다른 문항이 |m|마다 하나뿐이라 9에서 3으로 줄였다(둘째 검토 6 · 13).
   "심화중 객관식": 32,
-  // 검토: 늘린 sum-rule-with-cross-term이 표시보다 쉬워 9에서 3으로 줄였다.
-  "심화중 단답형": 32,
-  // 새 구조 둘(consistent-fixed-point · product-with-reflection) + 공개 유형 하나
-  "심화중 서술형": 39,
+  // 검토: 늘린 sum-rule-with-cross-term이 표시보다 쉬워 9에서 3으로 줄였다. 새 구조 difference-over-two-steps는
+  // f에 수를 곱한 짝을 막자 여덟이다(마지막 검토 1).
+  "심화중 단답형": 30,
+  // 새 구조 둘(consistent-fixed-point · product-with-reflection) + 공개 유형 하나. 그 공개 유형은 k의 부호를 바꾼 짝을
+  // 막자 일곱이다(마지막 검토 3).
+  "심화중 서술형": 37,
   // 둘째 검토 1 · 4 · 6: values-linked-by-an-identity는 서로 다른 문항이 m마다 하나라 늘리지 않는다(공개한 판이 m을
   // 다 썼다). 새 구조 composed-quadratic(4) · x-and-one-minus-x(8)는 상수항만 다른 짝을 막아 열에 못 미친다.
   "심화상 객관식": 22,
@@ -73,6 +75,10 @@ const SAME: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
   ["constant-ratio", [5, 2, 3], [5, -3, 3]],
   // y의 계수의 부호만 다름(229/233 · 230/231)
   ["constant-under-a-condition", [4, -1, 1], [-4, 3, -3]],
+  // 마지막 검토 2: x를 λx로 바꾼 짝(87/85)
+  ["constant-ratio", [6, 2, -3], [3, 2, -3]],
+  // 마지막 검토 3: k의 부호를 바꾼 짝(293/296)
+  ["root-that-ignores-the-parameter", [2, 2, 1], [2, -2, 3]],
 ];
 /** 새 구조의 같은 짝(twin은 `more.twin`) */
 const SAME_EXTRA: [key: string, a: readonly unknown[], b: readonly unknown[]][] = [
@@ -80,6 +86,8 @@ const SAME_EXTRA: [key: string, a: readonly unknown[], b: readonly unknown[]][] 
   ["scaled-argument", [3, 1, 3, -1, -2, -1], [3, 1, 3, -1, 3, 1]],
   // 우변의 부호만 다름(253/256)
   ["difference-over-two-steps", [2, -1, -4, 1], [-2, 1, -1, 3]],
+  // f에 수를 곱한 짝(마지막 검토 1 — 254/255: s : a가 1 : 1)
+  ["difference-over-two-steps", [1, -1, -1, 3], [-2, 2, 5, 1]],
   // f(x)의 상수항만 다름(313 · 305 · 311)
   ["composed-quadratic", [1, -4, -2, -2], [1, -4, 1, -2]],
   // f(x)의 상수항만 다름(322/326)
@@ -96,7 +104,12 @@ describe("HC10107 확장 판", () => {
     expect(Object.fromEntries(cells)).toEqual(HC10107_CELLS);
   });
   it("새 구조는 열일곱이고 저마다 정한 수를 고른다", () => {
-    const sizes: Record<string, number> = { "composed-quadratic": 4, "x-and-one-minus-x": 8 };
+    const sizes: Record<string, number> = {
+      "composed-quadratic": 4,
+      "x-and-one-minus-x": 8,
+      // f(x)-f(0)=x(x-2)(ax+s)의 비 s : a가 아홉뿐이다(마지막 검토 1)
+      "difference-over-two-steps": 8,
+    };
     expect(x07Extra).toHaveLength(17);
     for (const s of x07Extra) {
       const f = wide.find((g) => g.high.spec.key === s.key);
@@ -120,16 +133,19 @@ describe("HC10107 확장 판", () => {
   });
   it("검토가 같은 문항이라 한 짝은 twin 열쇠가 같다(늘린 문항끼리 · 공개 문항과의 사이 모두에 쓰인다)", () => {
     type Twin = (...args: readonly unknown[]) => unknown;
+    // 열쇠가 여럿인 twin(배열)은 하나라도 같으면 같은 문항으로 막는다(`twinKeys`).
+    const keys = (v: unknown) => (Array.isArray(v) ? v : [v]).map((k) => JSON.stringify(k));
+    const shares = (x: unknown, y: unknown) => keys(x).some((k) => keys(y).includes(k));
     for (const [key, a, b] of SAME) {
       const twin = (x07.more as unknown as Record<string, { twin?: Twin }>)[key]?.twin;
       expect(twin, key).toBeDefined();
-      expect(JSON.stringify(twin!(...a)), key).toBe(JSON.stringify(twin!(...b)));
+      expect(shares(twin!(...a), twin!(...b)), `${key} ${JSON.stringify(twin!(...a))} ${JSON.stringify(twin!(...b))}`).toBe(true);
     }
     const eq = (x07Extra.find((s) => s.key === "equal-arguments")!.more as unknown as { twin: Twin }).twin;
     expect(eq(3, -1, 3, 2)).toEqual(eq(-3, 1, 3, 2));
     for (const [key, a, b] of SAME_EXTRA) {
       const twin = (x07Extra.find((s) => s.key === key)!.more as unknown as { twin: Twin }).twin;
-      expect(JSON.stringify(twin(...a)), key).toBe(JSON.stringify(twin(...b)));
+      expect(shares(twin(...a), twin(...b)), key).toBe(true);
     }
     // values-linked-by-an-identity는 늘리지 않는다(둘째 검토 1).
     expect(wide.some((f) => f.id.includes("values-linked-by-an-identity"))).toBe(false);
