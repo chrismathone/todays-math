@@ -9,7 +9,7 @@ import {
   highFamilyId,
 } from "@/lib/examStudy/families/high/family";
 import { verifyDraft } from "@/lib/examStudy/evidence";
-import { idleBy, mutations, tally } from "./mutations";
+import { figures, idleBy, mutations, tally } from "./mutations";
 
 const show = process.argv.includes("--show");
 const only = process.argv.slice(2).filter((a) => /^HC/.test(a));
@@ -50,6 +50,7 @@ for (const { lesson, specs } of HIGH_LESSON_SPECS) {
 }
 for (const [k, v] of cells) if (v < 10) console.log(`부족 ${k} ${v}`);
 console.log("변조", JSON.stringify(tally), Object.fromEntries(idleBy));
+if (figures.items) console.log("그림 변조", JSON.stringify(figures));
 console.log("정답 번호", Object.fromEntries([...places].sort()));
 console.log(
   `조합 ${cells.size}, 문항 ${[...cells.values()].reduce((a, b) => a + b, 0)}, 걸린 것 ${bad}`,

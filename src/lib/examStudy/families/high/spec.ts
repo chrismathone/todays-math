@@ -9,6 +9,9 @@ import type { ReasoningDifficulty } from "@/contracts/difficulty";
 import type { ExamStudyFormat } from "@/contracts/examStudy.contract";
 import type { MethodMark } from "../reasoning/types";
 import type { Sum } from "../reasoning/high/equivalence";
+import type { Drawn, Graph } from "./graph";
+import type { GraphSpec } from "./plot";
+import type { ShapeSpec } from "./shape";
 
 export type Slot = string | number;
 /** 오답과 그 오답이 나오는 잘못된 생각 */
@@ -31,6 +34,8 @@ export type HighCase = {
   steps: readonly (string | Marked)[];
   /** 객관식만. 서로 다르고 정답과도 다른 넷이 남아야 한다. */
   wrong?: readonly Wrong[];
+  /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
+  figure?: GraphSpec | ShapeSpec;
 };
 export type Fact = number | Sum | { name: string; value: number | Sum };
 /** 검산이 발문에서 다시 구한 답과, 해설에 있어야 하는 중간값 */
@@ -38,6 +43,8 @@ export type Checked = {
   answer: string | number | Sum;
   /** 객관식 · 단답형은 한 줄, 서술형은 채점 줄마다 한 줄 */
   facts: readonly (readonly Fact[])[];
+  /** 그림이 있는 유형에서, 발문과 그림에 적힌 수로 다시 구한 그림의 내용 */
+  drawn?: Drawn;
 };
 export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   key: string;
@@ -57,6 +64,11 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
   standards?: readonly string[];
   /** 바꾸어도 답이 그대로인 수가 든 발문의 자리와 그 까닭. 변조 시험이 이 자리에만 허용한다. */
   idle?: { slots: readonly number[]; why: string };
+  /**
+   * 그림이 있어야 하는 유형. 그림에만 있는 조건(only)과 발문에도 있는 조건(both)을 적는다.
+   * 이 칸이 있으면 모든 문항에 그림이 있어야 하고, 그림이 빠진 문항은 검산과 저장에서 거절된다.
+   */
+  figure?: { only?: string; both?: string };
   prompt: string | readonly string[];
   /** 문항마다의 조건값 */
   args: readonly A[];
@@ -65,6 +77,8 @@ export type HighSpec<A extends readonly unknown[] = readonly unknown[]> = {
     slots: readonly string[],
     form: number,
     choices: readonly string[],
+    /** 그림에서 읽은 수와 이름. 그림이 있는 유형에서만 온다. */
+    graph: Graph,
   ): Checked;
 };
 /** 조건값의 꼴을 추론하기 위한 껍데기 */
