@@ -79,6 +79,8 @@ export function withLabelMetrics(spec: unknown, includeV2 = true): unknown {
         record.cellLines !== undefined ||
         record.rowHeight !== undefined ||
         record.footer !== undefined ||
+        // 교과서 꼴 표(보통 굵기) — 머리 «P(0≤Z≤z)» 를 날 글자 길이로 재면 폭을 넘는다(2026-12-23, 미래엔).
+        record.textWeight !== undefined ||
         // 왼쪽 라벨 · 열 묶음 라벨도 수식이면 잰 치수로 자리를 잡는다(2026-12-09, 초3 2-5).
         record.rowStartLabels !== undefined ||
         record.columnBraces !== undefined));

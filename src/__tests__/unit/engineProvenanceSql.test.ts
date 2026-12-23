@@ -9,7 +9,7 @@
  */
 import { PGlite } from "@electric-sql/pglite";
 import { PrismaClient, type Prisma } from "@prisma/client";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
 import {
@@ -17,7 +17,11 @@ import {
   LIVE_HIGH_ENGINE_ENTRIES,
   REVIEWED_FORMULA_FAMILY_KEYS,
   engineProblemWhere,
+  engineProvenanceFromApprovals,
 } from "@/lib/problem/engineProvenance";
+import { OPEN_MANIFESTS } from "@/lib/problem/engineApprovalManifests";
+import highEngineEntries from "@/lib/problem/highEngineEntries.json";
+import highItemEntries from "@/lib/problem/highItemEntries.json";
 import {
   ENGINE_FAMILY_PREFIXES,
   engineProblemWhere as legacyEngineProblemWhere,
@@ -109,7 +113,11 @@ type Row = {
   unitId?: string;
   difficulty?: string;
   format?: string | null;
+  /** 승인 표에 이 지문으로 적혀 있다. DB 의 트리거가 막는 어긋난 승인은 넣지 않는다. */
+  approval?: string;
 };
+const OPEN = "a".repeat(64);
+const CLOSED = "b".repeat(64);
 const high = (e: typeof highMcq) => ({
   family: e.familyKey,
   external: e.externalId,
@@ -267,13 +275,30 @@ const ROWS: Row[] = [
     family: nativeFamilyKey("m3-factor-error-proof-r1"),
     external: "engine-native-desc:m3-factor-error-proof-r1|s20261018|v1",
   },
-  { name: "공통수학1 객관식 — 명부의 행", engine: true, ...high(highMcq) },
-  { name: "공통수학1 단답형 — 명부의 행", engine: true, ...high(highShort) },
+  {
+    name: "공통수학1 객관식 — 명부의 행",
+    engine: true,
+    ...high(highMcq),
+    approval: OPEN,
+  },
+  {
+    name: "공통수학1 단답형 — 명부의 행",
+    engine: true,
+    ...high(highShort),
+    approval: OPEN,
+  },
   {
     name: "공통수학1 — 명부 밖 외부 키(잠긴 옛 행)",
     engine: false,
     ...high(highMcq),
     external: highMcq.externalId + "x",
+  },
+  {
+    name: "공통수학1 — 승인됐지만 명부의 지문이 배포되지 않았다",
+    engine: false,
+    ...high(highMcq),
+    external: highMcq.externalId + "y",
+    approval: CLOSED,
   },
   {
     name: "공통수학1 — 다른 묶음의 외부 키",
@@ -310,24 +335,28 @@ const ROWS: Row[] = [
     engine: false,
     ...high(highMcq),
     format: "short_answer",
+    approval: OPEN,
   },
   {
     name: "공통수학1 — 실제 형식이 비었다(본문이 바뀐 행)",
     engine: false,
     ...high(highMcq),
     format: null,
+    approval: OPEN,
   },
   {
     name: "공통수학1 — 메타데이터 없음",
     engine: false,
     ...high(highMcq),
     metadata: null,
+    approval: OPEN,
   },
   {
     name: "공통수학1 — 엔진 근거가 아니다",
     engine: false,
     ...high(highMcq),
     metadata: "imported",
+    approval: OPEN,
   },
   {
     name: "공통수학1 — 원본 파일이 있다",
@@ -360,7 +389,8 @@ beforeAll(async () => {
       external_id text, question_type text, origin_problem_id uuid, source_file text, exam_id text,
       unit_id uuid NOT NULL, difficulty difficulty NOT NULL, actual_format text
     );
-    CREATE TABLE problem_metadata (problem_id uuid PRIMARY KEY, provenance text NOT NULL);`);
+    CREATE TABLE problem_metadata (problem_id uuid PRIMARY KEY, provenance text NOT NULL);
+    CREATE TABLE problem_engine_approval (problem_id uuid PRIMARY KEY, manifest_sha char(64) NOT NULL);`);
   for (const [i, row] of ROWS.entries()) {
     await pg.query(
       `INSERT INTO problem VALUES ($1, $2::problem_source, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
@@ -383,6 +413,11 @@ beforeAll(async () => {
       await pg.query(`INSERT INTO problem_metadata VALUES ($1, $2)`, [
         uuid(i + 1),
         row.metadata,
+      ]);
+    if (row.approval)
+      await pg.query(`INSERT INTO problem_engine_approval VALUES ($1, $2)`, [
+        uuid(i + 1),
+        row.approval,
       ]);
   }
 }, 60_000);
@@ -408,24 +443,57 @@ async function sqlIds(predicate: string, values: unknown[] = []) {
 }
 
 describe("엔진 문항 — Prisma 판과 SQL 판은 같은 답을 낸다", () => {
-  it("픽스처 전부에서 세 판(실제 Prisma · SQL 판 · 문제은행 수 세기 컴파일러)이 같다", async () => {
-    // 픽스처가 갈래마다 하나씩은 엔진 · 엔진 아님 양쪽을 덮는다(분모가 0 이 아니다)
-    expect(expected.length).toBeGreaterThanOrEqual(7);
-    expect(ROWS.length - expected.length).toBeGreaterThanOrEqual(15);
-    const prisma = await prismaIds(engineProblemWhere);
-    const names = (ids: string[]) =>
-      ids.map((id) => ROWS[Number(id.slice(-12)) - 1]!.name);
-    expect(names(prisma)).toEqual(names(expected));
-    expect(names(await sqlIds(ENGINE_PROBLEM_SQL))).toEqual(names(expected));
-    const compiled = questionPredicateSql(engineProblemWhere);
-    expect(names(await sqlIds(compiled.text, compiled.values))).toEqual(
-      names(expected),
-    );
-    // «엔진 아님»을 NOT(…) 으로 세도 나머지 전부다 — 판정이 NULL 이면(갈래 키 없는 manual) 어느 쪽에도 안 잡힌다
-    const all = ROWS.map((_, i) => uuid(i + 1));
-    expect(names(await sqlIds(`NOT ${ENGINE_PROBLEM_SQL}`))).toEqual(
-      names(all.filter((id) => !expected.includes(id))),
-    );
+  it.each([
+    ["정확 목록", { where: engineProblemWhere, sql: ENGINE_PROBLEM_SQL }],
+    ["승인 표", engineProvenanceFromApprovals([OPEN])],
+  ])(
+    "%s: 픽스처 전부에서 세 판(실제 Prisma · SQL 판 · 문제은행 수 세기 컴파일러)이 같다",
+    async (_, { where, sql }) => {
+      // 픽스처가 갈래마다 하나씩은 엔진 · 엔진 아님 양쪽을 덮는다(분모가 0 이 아니다)
+      expect(expected.length).toBeGreaterThanOrEqual(7);
+      expect(ROWS.length - expected.length).toBeGreaterThanOrEqual(15);
+      const prisma = await prismaIds(where);
+      const names = (ids: string[]) =>
+        ids.map((id) => ROWS[Number(id.slice(-12)) - 1]!.name);
+      expect(names(prisma)).toEqual(names(expected));
+      expect(names(await sqlIds(sql))).toEqual(names(expected));
+      const compiled = questionPredicateSql(where);
+      expect(names(await sqlIds(compiled.text, compiled.values))).toEqual(
+        names(expected),
+      );
+      // «엔진 아님»을 NOT(…) 으로 세도 나머지 전부다 — 판정이 NULL 이면(갈래 키 없는 manual) 어느 쪽에도 안 잡힌다
+      const all = ROWS.map((_, i) => uuid(i + 1));
+      expect(names(await sqlIds(`NOT ${sql}`))).toEqual(
+        names(all.filter((id) => !expected.includes(id))),
+      );
+    },
+  );
+
+  it("승인 표는 ENGINE_APPROVAL_TABLE 이 정확히 on 일 때만 읽는다", async () => {
+    // 기본은 정확 목록이다. 표가 없는 DB 에 이 코드가 먼저 서도 조회가 그대로다.
+    for (const [value, reads] of [
+      [undefined, false],
+      ["true", false],
+      ["on", true],
+    ] as const) {
+      vi.resetModules();
+      vi.stubEnv("ENGINE_APPROVAL_TABLE", value);
+      const live = await import("@/lib/problem/engineProvenance");
+      expect(live.ENGINE_PROBLEM_SQL.includes("problem_engine_approval")).toBe(
+        reads,
+      );
+      expect(
+        JSON.stringify(live.engineProblemWhere).includes("engineApproval"),
+      ).toBe(reads);
+    }
+    vi.unstubAllEnvs();
+  });
+
+  it("두 정확 목록의 명부 지문이 공개 지문에 들어 있다", () => {
+    // 명부가 커지면 지문이 바뀐다. 목록만 갱신하고 공개 지문을 안 더하면 새 문항이 표에서 빠진다.
+    const open = OPEN_MANIFESTS.map((m) => m.sha256);
+    expect(open).toContain(highEngineEntries.source.sha256);
+    expect(open).toContain(highItemEntries.source.sha256);
   });
 
   it("공식 키를 꺼내는 provenance where 의 OR 절은 엔진 표지 머리마다 startsWith 하나 + 공식 키 in 하나뿐이다", () => {

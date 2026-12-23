@@ -22,9 +22,6 @@ vi.mock("@/app/actions/auth", () => ({ signOutAction: vi.fn() }));
 vi.mock("@/components/unified/useDevAi", () => ({
   DevAiProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("@/components/unified/DevAiStatusPanel", () => ({
-  default: () => null,
-}));
 vi.mock("@/components/fading/teacher/SrsWorkspaceView", () => ({
   SrsWorkspaceView: () => null,
 }));

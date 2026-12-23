@@ -374,47 +374,7 @@ results.pdf.sheet = (
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
-// ── 회차 · 재생 줄 · 숙제에 쓰기 ──
-await tab("회차");
-await page.getByRole("table", { name: "회차" }).waitFor();
-// 최종 그림(final-9)의 자리 — 중1 2025 2회 변형 하. 음원이 없는(지어낸) 세트면 다음 후보로
-for (const name of [
-  "중1 2025 2회 변형 하",
-  "중1 2025 1회 변형 하",
-  "중2 2025 1회 변형 중",
-  "중1 2025 2회 실제 기출",
-]) {
-  await page.getByRole("button", { name: `${name} 재생` }).click();
-  await page.getByRole("region", { name: "재생 줄" }).waitFor();
-  await page.waitForFunction(
-    () =>
-      !/읽는 중/.test(
-        document.querySelector('[aria-label="재생 줄"]').textContent,
-      ),
-  );
-  const text = await page
-    .getByRole("region", { name: "재생 줄" })
-    .textContent();
-  if (!text.includes("음원이 없는")) {
-    results.roundsPlayed = name;
-    break;
-  }
-}
-await page.waitForTimeout(1200);
-await shot("9-rounds", { fullPage: false });
-results.player = await page.evaluate(() => {
-  const bar = document.querySelector('[aria-label="재생 줄"]');
-  const wrap = document.querySelector('[class*="roundsWrap"]');
-  const cs = getComputedStyle(wrap);
-  return {
-    bar: Math.round(bar.getBoundingClientRect().height),
-    padBottom: cs.paddingBottom,
-    marginBottom: cs.marginBottom,
-  };
-});
-await page.getByRole("button", { name: "숙제에 쓰기" }).click();
-await page.getByRole("button", { name: "대상 고르기" }).waitFor();
-await shot("10-prefill", { fullPage: false });
+// 옛 9 · 10(회차 표 · 재생 줄)은 «듣기 문항»이 됐다 — `items-shots.mjs`(2026-12-22)
 
 // ── 검토 반영(2026-12-11) — B1 · F3 · F4 를 진짜 브라우저로 잰다 ──
 // B1: 이 화면이 인쇄하지 않을 때(인쇄 작업 없음) 인쇄 매체로 바꿔도 작업실이 가려지지 않는다(다른 인쇄가 빈 종이가 되던 것)

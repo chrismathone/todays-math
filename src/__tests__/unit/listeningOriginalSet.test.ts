@@ -1670,3 +1670,55 @@ describe("문장 밖 말소리 덩이 — 확인 목록(리드 결정 · 6S3 뒤
     expect(build()).toEqual([]);
   });
 });
+
+describe("직접 청취로 확인한 구간", () => {
+  const heard = {
+    number: 2,
+    index: 1,
+    reason: "sentence_review" as const,
+    startMs: 41000,
+    endMs: 43000,
+    audioSha256: "a".repeat(64),
+    enSha256: textSha256("Clouds will roll in after lunch."),
+    by: "검토자",
+    at: "2026-12-22",
+    note: "두 번 들음",
+  };
+  it("일치하는 한 건만 닫고 문장과 다른 확인 건은 유지한다", () => {
+    const before = buildOriginalPracticeSet(round());
+    const after = buildOriginalPracticeSet(
+      round({ overrides: { heard: [heard] } }),
+    );
+    expect(after.set).toEqual(before.set);
+    expect(after.closed).toContainEqual(
+      expect.objectContaining({
+        number: 2,
+        index: 1,
+        reason: heard.reason,
+        by: heard.by,
+      }),
+    );
+    expect(after.review).toEqual(
+      before.review.filter((r) => r.reason !== heard.reason),
+    );
+  });
+  it("문항, 문장, 까닭, 양끝, 영어, 음원이 달라지면 다시 확인한다", () => {
+    for (const change of [
+      { number: 3 },
+      { index: 2 },
+      { reason: "word_gap" as const },
+      { startMs: 41001 },
+      { endMs: 43001 },
+      { enSha256: "" },
+      { audioSha256: "" },
+    ]) {
+      const result = buildOriginalPracticeSet(
+        round({ overrides: { heard: [{ ...heard, ...change }] } }),
+      );
+      expect(result.review.some((r) => r.reason === heard.reason)).toBe(true);
+      expect(result.review.some((r) => r.reason === "override_unmatched")).toBe(
+        true,
+      );
+    }
+  });
+});

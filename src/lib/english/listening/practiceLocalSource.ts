@@ -13,7 +13,11 @@
  * (혼자 연습 · 실전 · 숙제 가운데 답한 시각이 가장 이른 것 · `firstAnswers` · `examAttempts`)과 `roundReport`.
  * «이어 할 번호»는 서버에 묻는 중인 칸이라(검토 F7) 여기서 짓는다 — 혼자 연습에서 끝낸 문항 다음의 첫 번호.
  */
-import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
+import type {
+  ListeningPracticeGrade,
+  ListeningPracticeItem,
+} from "@/contracts/listeningPractice.contract";
+import type { PracticeHomeworkMode } from "@/contracts/listeningPracticeSteps.contract";
 import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
 import { PracticeSourceError } from "@/components/learn/english-listening/practice/source";
 import type {
@@ -26,6 +30,7 @@ import type {
 } from "@/components/learn/english-listening/practice/types";
 import {
   memoryPracticeCatalog,
+  roundSet,
   type PracticeCatalog,
 } from "./practice/catalog";
 import {
@@ -37,6 +42,7 @@ import {
   advanceExam,
   examSteps,
   gradeExam,
+  passedItems,
   settleExam,
   startExam,
   type ExamGrade,
@@ -53,11 +59,12 @@ import {
 import {
   examAttempts,
   firstAnswers,
+  homeworkExamDay,
   resumeNumber,
   roundReport,
   type AnswerAttempt,
 } from "./practice/report";
-import { projectExam, projectRun } from "./practice/view";
+import { projectExam, projectRun, type ExamQuestion } from "./practice/view";
 import { kstDateOf } from "@/lib/kstDate";
 
 /**
@@ -82,6 +89,8 @@ interface ExamRow {
   revision: number;
   set_id: string;
   set_version: number;
+  /** «실전처럼» 낸 과제의 하루 판이면 그 과제 — 혼자 하는 실전은 null */
+  homework: LocalPracticeHomework | null;
   state: ExamState;
   grade: ExamGrade | null;
 }
@@ -89,6 +98,8 @@ interface ExamRow {
 /** 부르는 쪽이 주는 «오늘 숙제» 하나 — 세트 · 문항 · 교사의 설정 */
 export interface LocalPracticeHomework {
   homeworkId: string;
+  /** 푸는 방식 — 없으면 한 문항씩 */
+  mode?: PracticeHomeworkMode;
   date: string;
   setId: string;
   itemIds: string[];
@@ -160,15 +171,64 @@ export function createLocalPracticeSource(
       now().toISOString(),
     );
   async function examView(row: ExamRow): Promise<PracticeExamView> {
-    const set = await catalog.get(row.set_id);
-    if (!set)
-      throw new PracticeSourceError(
-        404,
-        "NOT_FOUND",
-        "듣기평가 연습을 찾을 수 없습니다.",
-      );
-    return projectExam(row, set, now().toISOString());
+    const questions: ExamQuestion[] = [];
+    for (const { itemId } of row.state.items)
+      questions.push({
+        item: (await setItem(row.set_id, itemId)).item,
+        setId: row.set_id,
+        version: row.set_version,
+      });
+    const hw = row.homework;
+    return projectExam(
+      row,
+      questions,
+      now().toISOString(),
+      hw
+        ? {
+            homeworkId: hw.homeworkId,
+            date: hw.date,
+            passMark: hw.policy.passMark,
+            practiced: new Set(
+              [...runs.values()]
+                .filter(
+                  (r) =>
+                    r.homework_id === hw.homeworkId && r.state.phase === "done",
+                )
+                .map((r) => r.item_id),
+            ),
+          }
+        : undefined,
+    );
   }
+  /** 문항들로 실전 한 판을 연다 */
+  function openExam(
+    setId: string,
+    items: readonly ListeningPracticeItem[],
+    homework: LocalPracticeHomework | null,
+  ): ExamRow {
+    const row: ExamRow = {
+      id: newId(),
+      revision: 1,
+      set_id: setId,
+      set_version: LOCAL_SET_VERSION,
+      homework,
+      grade: null,
+      state: startExam(
+        items.map((i) => ({
+          itemId: i.itemId,
+          type: i.type,
+          answer: i.answer,
+          choiceCount: i.choices.length,
+        })),
+        examSteps({ items }),
+        now().toISOString(),
+      ),
+    };
+    exams.set(row.id, row);
+    return row;
+  }
+  const homeworkExam = (hw: LocalPracticeHomework) =>
+    [...exams.values()].find((e) => e.homework?.homeworkId === hw.homeworkId);
   function persistExam(row: ExamRow, state: ExamState): ExamRow {
     if (state === row.state) return row;
     const next: ExamRow = {
@@ -199,7 +259,12 @@ export function createLocalPracticeSource(
       }
     for (const exam of exams.values())
       attempts.push(
-        ...examAttempts(exam.id, settleExam(exam.state, at), kstDate),
+        ...examAttempts(
+          exam.id,
+          settleExam(exam.state, at),
+          kstDate,
+          exam.homework ? "homework" : "exam",
+        ),
       );
     return firstAnswers(attempts);
   }
@@ -332,11 +397,29 @@ export function createLocalPracticeSource(
       const set = (await catalog.summaries()).find(
         (set) => set.setId === hw.setId,
       );
+      const row = hw.mode === "exam" ? homeworkExam(hw) : undefined;
+      const exam =
+        row && persistExam(row, settleExam(row.state, now().toISOString()));
+      const passed = exam && passedItems(exam.state);
       const homework: PracticeTodayHomework = {
         homeworkId: hw.homeworkId,
         policy: hw.policy,
+        ...(hw.mode === "exam"
+          ? {
+              mode: hw.mode,
+              exam: exam
+                ? {
+                    examId: exam.id,
+                    ...homeworkExamDay(
+                      { ...exam, homework_date: hw.date },
+                      hw.policy.passMark,
+                    ),
+                  }
+                : null,
+            }
+          : {}),
         late: [],
-        items: hw.itemIds.map((itemId) => {
+        items: hw.itemIds.map((itemId, position) => {
           const item = set?.items.find((i) => i.itemId === itemId);
           const run = [...runs.values()].find(
             (r) =>
@@ -353,12 +436,23 @@ export function createLocalPracticeSource(
             kind: set?.kind ?? null,
             number: item?.number ?? null,
             type: item?.type ?? null,
-            runId: run?.id ?? null,
-            status: !run
-              ? "todo"
-              : run.state.phase === "done"
-                ? "done"
-                : "doing",
+            ...(hw.mode === "exam"
+              ? {
+                  runId: null,
+                  status: !passed
+                    ? "todo"
+                    : passed.has(position)
+                      ? "done"
+                      : "doing",
+                }
+              : {
+                  runId: run?.id ?? null,
+                  status: !run
+                    ? "todo"
+                    : run.state.phase === "done"
+                      ? "done"
+                      : "doing",
+                }),
           };
         }),
       };
@@ -381,7 +475,7 @@ export function createLocalPracticeSource(
         throw new PracticeSourceError(
           409,
           "NOT_TODAY",
-          "그날 숙제에 없는 문항입니다.",
+          "그날 과제에 없는 문항입니다.",
         );
       if (!homework && !start.dictationForm)
         throw new PracticeSourceError(
@@ -402,13 +496,24 @@ export function createLocalPracticeSource(
             r.state.phase !== "done",
       );
       if (existing) return view(existing);
+      if (homework?.mode === "exam" && !start.fromExamId)
+        throw new PracticeSourceError(
+          409,
+          "EXAM_HOMEWORK",
+          "실전처럼 푸는 과제입니다. 화면을 새로 고쳐 시작해 주세요.",
+        );
       let carried: { examId: string } | undefined;
       if (start.fromExamId) {
         const exam = exams.get(start.fromExamId);
         const graded = exam?.grade?.items.find(
           (i) => i.itemId === start.itemId,
         );
-        if (!exam || !graded || exam.set_id !== start.setId)
+        if (
+          !exam ||
+          !graded ||
+          exam.set_id !== start.setId ||
+          exam.homework?.homeworkId !== homework?.homeworkId
+        )
           throw new PracticeSourceError(
             404,
             "NOT_FOUND",
@@ -512,7 +617,7 @@ export function createLocalPracticeSource(
     },
 
     async startExam(setId) {
-      const set = await catalog.get(setId);
+      const set = roundSet(await catalog.get(setId));
       if (!set)
         throw new PracticeSourceError(
           404,
@@ -521,31 +626,32 @@ export function createLocalPracticeSource(
         );
       const at = now().toISOString();
       for (const open of exams.values())
-        if (!open.state.finishedAt) {
+        if (!open.homework && !open.state.finishedAt) {
           const settled = persistExam(open, settleExam(open.state, at));
           // 시작한 실전은 취소가 없다 — 끝나지 않은 판이 있으면 그 판을 돌려준다(서버와 같다)
           if (!settled.state.finishedAt) return examView(settled);
         }
-      const row: ExamRow = {
-        id: newId(),
-        revision: 1,
-        set_id: setId,
-        set_version: LOCAL_SET_VERSION,
-        grade: null,
-        state: startExam(
-          set.items.map((i) => ({
-            itemId: i.itemId,
-            type: i.type,
-            answer: i.answer,
-            choiceCount: i.choices.length,
-            durationMs: i.audio.endMs - i.audio.startMs,
-          })),
-          examSteps(set),
-          at,
-        ),
-      };
-      exams.set(row.id, row);
-      return examView(row);
+      return examView(openExam(setId, set.items, null));
+    },
+
+    async startHomeworkExam({ homeworkId }) {
+      const hw = input.homework;
+      const set = hw && roundSet(await catalog.get(hw.setId));
+      if (!set || hw.homeworkId !== homeworkId || hw.mode !== "exam")
+        throw new PracticeSourceError(
+          404,
+          "NOT_FOUND",
+          "듣기평가 연습을 찾을 수 없습니다.",
+        );
+      const mine = homeworkExam(hw);
+      if (mine)
+        return examView(
+          persistExam(mine, settleExam(mine.state, now().toISOString())),
+        );
+      const items = hw.itemIds.flatMap((id) =>
+        set.items.filter((i) => i.itemId === id),
+      );
+      return examView(openExam(hw.setId, items, hw));
     },
 
     async getExam(examId) {

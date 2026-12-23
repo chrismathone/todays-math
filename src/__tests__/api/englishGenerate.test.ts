@@ -239,6 +239,21 @@ describe("POST /api/english/generate — 문지기 순서", () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
+  it("시험 없이 학년만으로도 만든다 — 시험은 저장할 때 고른다(2026-12-22)", async () => {
+    const { examId: _examId, ...free } = body;
+    void _examId;
+    const neither = await call(free);
+    expect(neither.status).toBe(400);
+    expect(JSON.stringify((await errorOf(neither)).details)).toContain("grade");
+    expect(mockCreate).not.toHaveBeenCalled();
+
+    mockCreate.mockResolvedValueOnce(aiTextResponse(JSON.stringify(draft)));
+    const res = await call({ ...free, grade: "고2" });
+    expect(res.status).toBe(200);
+    expect(mockRequireOwned).not.toHaveBeenCalled();
+    expect(JSON.stringify(mockCreate.mock.calls)).toContain("대상 학년: 고2");
+  });
+
   it("시험이 없으면 404 — 헬퍼의 응답을 그대로 돌려준다", async () => {
     mockRequireOwned.mockResolvedValue({
       ok: false,
@@ -797,5 +812,102 @@ describe("기본 공급자 — Claude Sonnet 5.5 (원장님 2026-11-11 «전부 
     expect(JSON.stringify(error)).not.toContain("ANTHROPIC");
     expect(mockRun).not.toHaveBeenCalled();
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("개발용 열쇠 스위치 — ENGLISH_DEV_AI=api 를 켠 개발 서버만 운영과 같은 API 길", () => {
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("AUTH_URL", "");
+    vi.stubEnv("NEXTAUTH_URL", "");
+    vi.stubEnv("ENGLISH_AI_VENDOR", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-anthropic-key");
+    mockRun.mockResolvedValue(JSON.stringify(draft));
+  });
+
+  it("켜면 IP 로 연 화면에서도 Claude API 로 만들고 구독 CLI 는 부르지 않는다", async () => {
+    vi.stubEnv("ENGLISH_DEV_AI", "api");
+    const response = await call(body, {
+      url: "http://0.0.0.0:3001",
+      host: "192.0.2.10:3001",
+      origin: "http://192.0.2.10:3001",
+    });
+    expect(response.status).toBe(200);
+    expect(mockRun).toHaveBeenCalledOnce();
+    expect(mockRun.mock.calls[0]![0].vendor).toBe("anthropic");
+    expect(mockCli).not.toHaveBeenCalled();
+  });
+
+  it("켜도 다른 사이트에서 온 요청은 막는다", async () => {
+    vi.stubEnv("ENGLISH_DEV_AI", "api");
+    const response = await call(body, {
+      url: "http://0.0.0.0:3001",
+      host: "192.0.2.10:3001",
+      origin: "http://attacker.example",
+    });
+    expect(response.status).toBe(403);
+    expect(mockRun).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, "", "on", "subscription"])(
+    "값이 %s 이면 전처럼 유료 API 로 가지 않는다",
+    async (value) => {
+      vi.stubEnv("ENGLISH_DEV_AI", value);
+      vi.stubEnv("DEV_AI_MODE", "");
+      const response = await call(body);
+      expect(response.status).toBe(503);
+      expect(mockRun).not.toHaveBeenCalled();
+      expect(mockCreate).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("구독 스위치 — ENGLISH_DEV_AI=cli 를 켠 개발 서버는 IP 로 연 화면에서도 구독으로 만든다", () => {
+  const lan = {
+    url: "http://0.0.0.0:3001",
+    host: "192.0.2.10:3001",
+    origin: "http://192.0.2.10:3001",
+  };
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("AUTH_URL", "");
+    vi.stubEnv("NEXTAUTH_URL", "");
+    vi.stubEnv("DEV_AI_MODE", "subscription-cli");
+    vi.stubEnv("DEV_AI_PROVIDER", "claude");
+    vi.stubEnv("ENGLISH_DEV_AI", "cli");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-anthropic-key");
+  });
+  // 구독이 막혀도 유료 API 로 넘어가지 않는다
+  afterEach(() => {
+    expect(mockRun).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("로그인한 교사의 요청을 구독 CLI 로 만들고 정한 모델을 쓴다", async () => {
+    vi.stubEnv("ENGLISH_DEV_CLI_MODEL", "sonnet");
+    mockModels.mockResolvedValue({
+      models: ["opus", "sonnet"],
+      defaultModel: "opus",
+      efforts: {},
+    });
+    expect((await call(body, lan)).status).toBe(200);
+    expect(mockCli).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "claude", model: "sonnet" }),
+    );
+  });
+
+  it("로그인하지 않았거나 다른 사이트에서 왔으면 CLI 를 부르지 않는다", async () => {
+    mockSession.mockResolvedValueOnce(null);
+    expect((await call(body, lan)).status).toBe(401);
+    expect(
+      (await call(body, { ...lan, origin: "http://attacker.example" })).status,
+    ).toBe(403);
+    expect((await call(body, { ...lan, origin: null })).status).toBe(403);
+    expect(mockCli).not.toHaveBeenCalled();
+  });
+
+  it("구독이 실패하면 502 로 끝난다", async () => {
+    mockCli.mockRejectedValue(new Error("한도"));
+    expect((await call(body, lan)).status).toBe(502);
   });
 });

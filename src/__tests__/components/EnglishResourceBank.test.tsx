@@ -160,7 +160,7 @@ afterEach(() => {
 });
 
 describe("English resource bank", () => {
-  it("registers exact original, separately confirms rights, prepares for a selected exam and permits atomic shell handoff", async () => {
+  it("registers exact original, separately confirms rights, opens the maker without an exam and permits atomic shell handoff", async () => {
     let current: EnglishPassageDetail | null = null;
     const writes: { path: string; body: Record<string, unknown> }[] = [];
     const fetcher = installFetch((url, init) => {
@@ -183,7 +183,6 @@ describe("English resource bank", () => {
           return json({
             data: {
               requestId: secondId,
-              examId,
               path: body.path,
               passageRef: { passageId, textRevision: 1, snapshotHash: hash },
               title: current!.title,
@@ -219,7 +218,7 @@ describe("English resource bank", () => {
       ).toBe(true);
     });
     render(<EnglishResourceBank {...props({ onUsePassage })} />);
-    await screen.findByText(/보관 중인 지문이 없습니다/);
+    await screen.findByRole("heading", { name: "자료가 없습니다" });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent("이 페이지 0개");
     expect(
@@ -247,19 +246,14 @@ describe("English resource bank", () => {
     ).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "이용 근거 저장" }));
     await screen.findByRole("heading", { name: "학교 텃밭" });
-    await screen.findByLabelText("대상 시험", { exact: true });
-    change("대상 시험", examId);
-    change("제작 경로", "chatgpt");
+    // 외부 모델 전송을 확인하지 않았으므로 원문 복원으로 연다 — 시험은 저장할 때 고른다.
     expect(
-      screen.getByRole("button", { name: "선택한 시험에서 문제 만들기" }),
-    ).toBeDisabled();
-    change("제작 경로", "cloze");
-    fireEvent.click(
-      screen.getByRole("button", { name: "선택한 시험에서 문제 만들기" }),
-    );
+      screen.getByText("외부 모델 전송이 미확인이라 원문 복원으로 엽니다."),
+    ).toBeVisible();
+    expect(screen.queryByText(/ChatGPT/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "이 지문으로 만들기" }));
     await waitFor(() => expect(onUsePassage).toHaveBeenCalledTimes(1));
     expect(onUsePassage.mock.calls[0][0]).toMatchObject({
-      examId,
       path: "cloze",
       text: exactText,
     });
@@ -269,7 +263,10 @@ describe("English resource bank", () => {
     ).toEqual(["generation_input"]);
     expect(
       writes.find((request) => request.path.endsWith("/prepare"))?.body,
-    ).toEqual({ examId, path: "cloze", textRevision: 1 });
+    ).toEqual({ path: "cloze", textRevision: 1 });
+    expect(
+      fetcher.mock.calls.some(([url]) => String(url).includes("/exams")),
+    ).toBe(false);
   });
 
   it("does not query listening, exams or sources for bank-only access; denied bank issues no request", async () => {
@@ -277,9 +274,9 @@ describe("English resource bank", () => {
     const view = render(
       <EnglishResourceBank {...props({ allowedMenus: ["english-bank"] })} />,
     );
-    await screen.findByText(/보관 중인 지문이 없습니다/);
+    await screen.findByRole("heading", { name: "자료가 없습니다" });
     expect(
-      screen.queryByRole("tab", { name: "듣기은행" }),
+      screen.queryByRole("button", { name: "듣기" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "기존 자료 가져오기" }),
@@ -295,7 +292,7 @@ describe("English resource bank", () => {
         {...props({ allowedMenus: ["english-listening"] })}
       />,
     );
-    expect(screen.getByText(/자료은행을 이용할 권한이 없습니다/)).toBeVisible();
+    expect(screen.getByText(/자료함을 이용할 권한이 없습니다/)).toBeVisible();
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -354,16 +351,15 @@ describe("English resource bank", () => {
         expect(
           screen.getByText(/24,000자 초과 지문은 보관·열람 전용/),
         ).toBeVisible();
-        expect(screen.queryByLabelText("대상 시험")).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", { name: "이 지문으로 만들기" }),
+        ).not.toBeInTheDocument();
       } else {
         expect(
-          screen.getByRole("option", { name: "ChatGPT · 최대 18,000자" }),
-        ).toBeDisabled();
+          screen.getByText(/18,000자 초과 지문은 원문 복원으로만/),
+        ).toBeVisible();
         expect(
-          screen.getByRole("option", { name: "AI 생성 · 최대 18,000자" }),
-        ).toBeDisabled();
-        expect(
-          screen.getByRole("option", { name: "원문 복원 · 최대 24,000자" }),
+          screen.getByRole("button", { name: "이 지문으로 만들기" }),
         ).toBeEnabled();
       }
     },
@@ -521,7 +517,10 @@ describe("English resource bank", () => {
     fireEvent.click(screen.getByRole("button", { name: "지문 저장" }));
     await screen.findByRole("heading", { name: "저장한 제목" });
     current = passage({ ...current, title: "서버 최신 제목", revision: 3 });
-    fireEvent.click(screen.getByRole("button", { name: "목록 새로고침" }));
+    // 저장 뒤 목록을 다시 읽는 동안에는 단추가 없다
+    fireEvent.click(
+      await screen.findByRole("button", { name: "목록 새로고침" }),
+    );
     await screen.findByRole("heading", { name: "서버 최신 제목" });
     fireEvent.click(screen.getByRole("button", { name: "보관 해제" }));
     fireEvent.click(
@@ -534,7 +533,7 @@ describe("English resource bank", () => {
     expect(onOpenSet).toHaveBeenCalledWith(setId);
     expect(screen.getByText(/과거 출처/)).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "선택한 시험에서 문제 만들기" }),
+      screen.queryByRole("button", { name: "이 지문으로 만들기" }),
     ).not.toBeInTheDocument();
   });
 
@@ -626,7 +625,9 @@ describe("English resource bank", () => {
     );
     await screen.findByRole("heading", { name: "학교 텃밭" });
     expect(
-      screen.getByText(/가져온 경로: 세트에 기록된 입력 원문/),
+      within(screen.getByRole("region", { name: "가져온 경로" })).getByText(
+        "세트에 기록된 입력 원문",
+      ),
     ).toBeVisible();
     expect(
       fetcher.mock.calls.some(([url]) => String(url).includes("/materials")),
@@ -827,7 +828,7 @@ describe("English resource bank", () => {
       if (url.pathname.endsWith("/listening/bank")) return paged([]);
     });
     render(<EnglishResourceBank {...props()} />);
-    fireEvent.click(screen.getByRole("tab", { name: "듣기은행" }));
+    fireEvent.click(screen.getByRole("button", { name: "듣기" }));
     const source = screen.getByLabelText("듣기 출처", {
       exact: true,
     }) as HTMLSelectElement;
@@ -886,19 +887,17 @@ describe("English resource bank", () => {
     const onOpenListening = vi.fn();
     const initialProps = props({ onOpenListening });
     const view = render(<EnglishResourceBank {...initialProps} />);
-    await screen.findByText(/보관 중인 지문이 없습니다/);
+    await screen.findByRole("heading", { name: "자료가 없습니다" });
     expect(
       fetcher.mock.calls.some(([url]) => String(url).includes("/listening")),
     ).toBe(false);
-    fireEvent.keyDown(screen.getByRole("tab", { name: "지문은행" }), {
-      key: "ArrowRight",
-    });
-    expect(screen.getByRole("tab", { name: "듣기은행" })).toHaveAttribute(
-      "aria-selected",
+    fireEvent.click(screen.getByRole("button", { name: "듣기" }));
+    expect(screen.getByRole("button", { name: "듣기" })).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
     fireEvent.click(await screen.findByRole("button", { name: /학교 대화/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "원본 편집" }));
+    fireEvent.click(await screen.findByRole("button", { name: "자료 수정" }));
     expect(onOpenListening).toHaveBeenCalledWith(secondId);
     change("듣기 학년", "중2");
     change("연도", "2026");
@@ -927,9 +926,88 @@ describe("English resource bank", () => {
     view.rerender(
       <EnglishResourceBank {...initialProps} allowedMenus={["english-bank"]} />,
     );
-    await screen.findByText(/보관 중인 지문이 없습니다/);
+    await screen.findByRole("heading", { name: "자료가 없습니다" });
     expect(
       fetcher.mock.calls.some(([path]) => String(path).includes("/listening")),
     ).toBe(false);
+  });
+
+  it("외부 모델 전송까지 확인한 지문은 AI로 만들기로 연다 · 근거가 없으면 열지 않는다", async () => {
+    let current = passage({
+      rights: {
+        ...confirmed,
+        allowedUses: ["generation_input", "external_model"],
+      },
+    });
+    const bodies: unknown[] = [];
+    installFetch((url, init) => {
+      if (url.pathname.endsWith("/prepare")) {
+        bodies.push(JSON.parse(String(init.body)));
+        return json({
+          data: {
+            requestId: secondId,
+            path: "api",
+            passageRef: { passageId, textRevision: 1, snapshotHash: hash },
+            title: current.title,
+            text: current.text,
+          },
+        });
+      }
+      if (url.pathname.endsWith(passageId)) return json({ data: current });
+      if (url.pathname === "/api/english/passages")
+        return paged([summary(current)]);
+    });
+    const onUsePassage = vi.fn();
+    const view = render(<EnglishResourceBank {...props({ onUsePassage })} />);
+    await openPassage();
+    fireEvent.click(screen.getByRole("button", { name: "이 지문으로 만들기" }));
+    await waitFor(() => expect(onUsePassage).toHaveBeenCalledTimes(1));
+    expect(bodies).toEqual([{ path: "api", textRevision: 1 }]);
+    view.unmount();
+    current = passage();
+    render(<EnglishResourceBank {...props()} />);
+    await openPassage();
+    expect(
+      screen.getByRole("button", { name: "이 지문으로 만들기" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("이용 근거를 확인하면 문제를 만들 수 있습니다."),
+    ).toBeVisible();
+  });
+
+  it("빈 자료함에서 지문 · 듣기 등록을 바로 연다", async () => {
+    installFetch((url) =>
+      url.pathname.endsWith("/listening/bank") ? paged([]) : undefined,
+    );
+    render(<EnglishResourceBank {...props()} />);
+    await screen.findByRole("heading", { name: "자료가 없습니다" });
+    fireEvent.click(screen.getByRole("button", { name: "듣기 등록" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "직접 제작한 듣기 자료 등록",
+      }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "등록 닫기" }));
+    fireEvent.click(await screen.findByRole("button", { name: "지문 등록" }));
+    expect(screen.getByRole("heading", { name: "새 지문 등록" })).toBeVisible();
+  });
+
+  it("탭은 만들기 권한이 같이 있을 때만 서고, 만들기를 누르면 그 화면을 연다", async () => {
+    installFetch(() => undefined);
+    const onOpenMaker = vi.fn();
+    const view = render(<EnglishResourceBank {...props({ onOpenMaker })} />);
+    const tabs = screen.getByRole("navigation", { name: "문제 제작 화면" });
+    expect(
+      within(tabs).getByRole("button", { name: "자료함" }),
+    ).toHaveAttribute("aria-current", "page");
+    fireEvent.click(within(tabs).getByRole("button", { name: "만들기" }));
+    expect(onOpenMaker).toHaveBeenCalledTimes(1);
+    view.rerender(
+      <EnglishResourceBank {...props({ allowedMenus: ["english-bank"] })} />,
+    );
+    expect(
+      screen.queryByRole("navigation", { name: "문제 제작 화면" }),
+    ).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: "자료가 없습니다" });
   });
 });

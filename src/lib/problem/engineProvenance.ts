@@ -7,6 +7,7 @@ import {
 } from "@/contracts/choiceStockAdoption.contract";
 import type { Difficulty } from "@/contracts/difficulty";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
+import { OPEN_MANIFESTS } from "./engineApprovalManifests";
 import highEngineEntries from "./highEngineEntries.json";
 import highItemEntries from "./highItemEntries.json";
 import {
@@ -118,7 +119,7 @@ const HIGH_ACTUAL_FORMATS = {
 /** Adoption stores the replayed recipe's unique external ID and engine evidence.
  * Content edits invalidate that evidence. Approval and issue eligibility are
  * checked by the caller, independently of provenance. */
-const whereWith = (high: readonly HighEngineEntry[]) =>
+const whereWith = (high: Prisma.ProblemWhereInput | null) =>
   ({
     ...legacyEngineProblemWhere,
     OR: [
@@ -149,23 +150,47 @@ const whereWith = (high: readonly HighEngineEntry[]) =>
           ...exactNativeChoiceStock,
         ],
       },
-      ...(high.length
+      ...(high
         ? [
             {
               originProblemId: null,
               sourceFile: null,
               examId: null,
               metadata: { provenance: "engine" },
-              OR: groupHigh(high).map(({ externalIds, ...rest }) => ({
-                ...rest,
-                actualFormat: HIGH_ACTUAL_FORMATS[rest.questionType],
-                externalId: { in: [...externalIds] },
-              })),
+              ...high,
             },
           ]
         : []),
     ],
   }) satisfies Prisma.ProblemWhereInput;
+/** 옛 방식: 정확 목록이 질의에 그대로 실린다. */
+const listedWhere = (
+  high: readonly HighEngineEntry[],
+): Prisma.ProblemWhereInput | null =>
+  high.length
+    ? {
+        OR: groupHigh(high).map(({ externalIds, ...rest }) => ({
+          ...rest,
+          actualFormat: HIGH_ACTUAL_FORMATS[rest.questionType],
+          externalId: { in: [...externalIds] },
+        })),
+      }
+    : null;
+/**
+ * 새 방식: DB 의 승인 표. 외부 키 · 유형 키 · 차시 · 난이도 · 형식은 승인할 때 견주었고, 바뀌면 트리거가 승인을
+ * 지우므로 다시 보지 않는다. 실제 형식은 글이 그대로여도 다시 계산될 수 있어 옛 방식처럼 여기서 본다.
+ */
+const approvedWhere = (
+  manifests: readonly string[],
+): Prisma.ProblemWhereInput | null =>
+  manifests.length
+    ? {
+        engineApproval: { manifestSha: { in: [...manifests] } },
+        OR: Object.entries(HIGH_ACTUAL_FORMATS).map(
+          ([questionType, actualFormat]) => ({ questionType, actualFormat }),
+        ),
+      }
+    : null;
 
 /* ────────────────────────────────────────────────────────────────────────────
  * 같은 정의의 원시 SQL 판 — 교재 질의(`src/lib/textbook/server/bankSource.ts`)가 쓴다.
@@ -219,8 +244,8 @@ const AUTHORED_CHOICE_STOCK_SQL = `(
     ])}
   )`;
 
-const highSql = (high: readonly HighEngineEntry[]) =>
-  high.length
+const highSql = (high: string | null) =>
+  high
     ? `
     OR (
       p."origin_problem_id" IS NULL
@@ -230,7 +255,12 @@ const highSql = (high: readonly HighEngineEntry[]) =>
         SELECT 1 FROM "problem_metadata" high_meta
         WHERE high_meta."problem_id" = p."id" AND high_meta."provenance" = 'engine'
       )
-      AND ${anyOf(
+      AND ${high}
+    )`
+    : "";
+const listedSql = (high: readonly HighEngineEntry[]) =>
+  high.length
+    ? anyOf(
         groupHigh(high).map(
           ({ externalIds, familyKey, unitId, difficulty, questionType }) =>
             `(p."family_key" = ${literal(familyKey)} AND p."unit_id" = ${literal(unitId)}::uuid
@@ -238,14 +268,26 @@ const highSql = (high: readonly HighEngineEntry[]) =>
           AND p."actual_format" = ${literal(HIGH_ACTUAL_FORMATS[questionType])}
           AND ${inList(`p."external_id"`, externalIds)})`,
         ),
-      )}
-    )`
-    : "";
+      )
+    : null;
+const approvedSql = (manifests: readonly string[]) =>
+  manifests.length
+    ? `EXISTS (
+        SELECT 1 FROM "problem_engine_approval" approval
+        WHERE approval."problem_id" = p."id" AND ${inList(`approval."manifest_sha"`, manifests)}
+      )
+      AND ${anyOf(
+        Object.entries(HIGH_ACTUAL_FORMATS).map(
+          ([questionType, actualFormat]) =>
+            `(p."question_type" = ${literal(questionType)} AND p."actual_format" = ${literal(actualFormat)})`,
+        ),
+      )}`
+    : null;
 /**
  * `engineProblemWhere` 의 SQL 판 — 별칭 `p`. 참 · 거짓만 낸다: 갈래 키가 NULL 인 manual 행은 `starts_with` · `IN` 이
  * NULL 을 내므로 `COALESCE(…, FALSE)` 로 감싼다(`NOT (…)` 으로 «엔진 아님»을 셀 때 그 행이 양쪽에서 빠지지 않게).
  */
-const sqlWith = (high: readonly HighEngineEntry[]) => `COALESCE((
+const sqlWith = (high: string | null) => `COALESCE((
   p."source" = 'manual'
   AND p."source_material_id" IS NULL
   AND (
@@ -256,8 +298,23 @@ const sqlWith = (high: readonly HighEngineEntry[]) => `COALESCE((
 
 /** 두 판을 늘 같은 고등 목록에서 만든다. 검수 시험은 시범 목록을 주어 같은 길을 확인한다. */
 export const engineProvenanceWith = (high: readonly HighEngineEntry[]) => ({
-  where: whereWith(high),
-  sql: sqlWith(high),
+  where: whereWith(listedWhere(high)),
+  sql: sqlWith(listedSql(high)),
 });
+/** 같은 정의를 승인 표로 읽는다. 표에 있어도 지문이 `manifests` 에 없으면 엔진 문항이 아니다. */
+export const engineProvenanceFromApprovals = (
+  manifests: readonly string[] = OPEN_MANIFESTS.map((m) => m.sha256),
+) => ({
+  where: whereWith(approvedWhere(manifests)),
+  sql: sqlWith(approvedSql(manifests)),
+});
+/**
+ * 고등 문항의 자격을 어디서 읽는가. `ENGINE_APPROVAL_TABLE=on` 이면 승인 표, 아니면 지금까지의 정확 목록이다.
+ * 🔴 표를 만들고 채운 뒤 두 방식의 차이가 0 임을 확인하고 켠다(prisma/drafts/engine-approval-20261223/README.md).
+ *    표가 없는 DB 에서 켜면 은행과 교재 조회가 실패한다. 되돌릴 때는 이 값을 걷고 다시 배포한다.
+ */
+export const ENGINE_APPROVAL_TABLE = process.env.ENGINE_APPROVAL_TABLE === "on";
 export const { where: engineProblemWhere, sql: ENGINE_PROBLEM_SQL } =
-  engineProvenanceWith(LIVE_HIGH_ENGINE_ENTRIES);
+  ENGINE_APPROVAL_TABLE
+    ? engineProvenanceFromApprovals()
+    : engineProvenanceWith(LIVE_HIGH_ENGINE_ENTRIES);

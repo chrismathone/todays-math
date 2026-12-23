@@ -1,12 +1,5 @@
-.root {
-  margin-bottom: 18px;
-}
 .form {
-  margin-top: 14px;
-  padding: 20px;
-  border: 1px solid var(--e-line);
-  border-radius: var(--card-radius, 12px);
-  background: white;
+  min-width: 0;
 }
 .form h2 {
   margin: 0 0 18px;
@@ -88,9 +81,6 @@
   }
 }
 @media (max-width: 600px) {
-  .form {
-    padding: 14px;
-  }
   .fields,
   .files {
     grid-template-columns: 1fr;

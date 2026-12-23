@@ -1,12 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
-import { englishListeningDocumentSchema } from "@/contracts/englishListening.contract";
+import {
+  englishListeningDocumentSchema,
+  listeningLinesTranscript,
+} from "@/contracts/englishListening.contract";
 import {
   listeningCreateSetSchema,
   listeningDraftSchema,
   listeningReviewSetSchema,
+  listeningRevisionInputSchema,
   listeningUpdateSetSchema,
+  type ListeningDraft,
+  type ListeningDraftGroupInput,
   type ListeningSetDetail,
   type ListeningSetSummary,
 } from "@/contracts/englishListeningHttp.contract";
@@ -160,26 +166,84 @@ export async function createSet(
   await audit(tx, id, account.id, "set_created", { revision: 1 }, now);
   return setDetail(tx, account, id);
 }
+/**
+ * AI 음성이 있는 묶음의 문장 칸을 서버가 정리한다. 요청이 적은 `linesStale` 은 버리고, 음성을 만든 뒤 문장(글 · 화자 · 차례 ·
+ * 시각)이 바뀌었으면 표지를 단다. 음원 자체를 갈아 끼웠으면 문장 시각은 옛 음원의 것이라 지운다.
+ */
+export function normalizeListeningLines(
+  group: ListeningDraftGroupInput,
+  previous: ListeningDraftGroupInput | undefined,
+): ListeningDraftGroupInput["transcript"] {
+  const {
+    lines,
+    linesStale: _client,
+    speechPace: sent,
+    ...rest
+  } = group.transcript;
+  if (!lines) return rest;
+  // 대본 글은 문장에서 짓는다 — 화면은 문장만 고치면 된다. 문장을 두고 글 칸만 고친 요청은 고침이 말없이 사라지므로 돌려보낸다.
+  const derived = listeningLinesTranscript(lines);
+  for (const key of ["text", "spokenText", "translation"] as const)
+    if (rest[key] !== derived[key] && rest[key] !== previous?.transcript[key])
+      throw invalid(
+        "문장으로 나뉜 대본입니다. 대본과 해석은 문장별로 고쳐 주세요.",
+      );
+  const sameAudio = group.audio?.assetId === previous?.audio?.assetId;
+  // 음원이 있으면 그것을 만든 빠르기는 서버가 안다 — 요청이 빼거나 바꿔 보내도 지킨다.
+  const speechPace =
+    (group.audio && sameAudio && previous?.transcript.speechPace) || sent;
+  const transcript = {
+    ...rest,
+    ...derived,
+    ...(speechPace ? { speechPace } : {}),
+  };
+  if (!sameAudio)
+    return {
+      ...transcript,
+      lines: lines.map((line) => ({ ...line, time: null, clipKey: null })),
+    };
+  const spoken = (value: typeof lines | undefined) =>
+    listeningValueHash(
+      (value ?? []).map(({ id, speaker, text, time }) => ({
+        id,
+        speaker,
+        text,
+        time,
+      })),
+    );
+  const stale =
+    group.audio &&
+    (previous?.transcript.linesStale ||
+      spoken(previous?.transcript.lines) !== spoken(lines));
+  return { ...transcript, lines, ...(stale ? { linesStale: true } : {}) };
+}
 export async function updateSet(
   tx: ListeningTx,
   account: AccountAccess,
   id: string,
   input: unknown,
   now: string,
+  /** 서버가 방금 음성을 만들어 매단 묶음 — 이 묶음의 문장 시각은 요청이 아니라 서버의 값이다. */
+  { spokenGroupId }: { spokenGroupId?: string } = {},
 ) {
   const data = listeningUpdateSetSchema.parse(input);
   const row = await ownedSet(tx, account, id);
   expected(row.revision, data.expectedRevision);
   await checkExam(tx, account, data.examId);
   const groups = data.groups.map((group) => {
-    const previous = row.document.groups.find(
-      (g) => g.id === group.id,
-    )?.transcript;
+    const previousGroup = row.document.groups.find((g) => g.id === group.id);
+    const previous = previousGroup?.transcript;
+    const transcript =
+      group.id === spokenGroupId
+        ? group.transcript
+        : normalizeListeningLines(group, previousGroup);
     const unchanged =
       previous &&
-      previous.text === group.transcript.text &&
-      previous.spokenText === group.transcript.spokenText &&
-      previous.translation === group.transcript.translation;
+      previous.text === transcript.text &&
+      previous.spokenText === transcript.spokenText &&
+      previous.translation === transcript.translation &&
+      listeningValueHash(previous.lines ?? null) ===
+        listeningValueHash(transcript.lines ?? null);
     return {
       ...group,
       questions: group.questions.map((question) => ({
@@ -190,7 +254,7 @@ export async function updateSet(
         }),
       })),
       transcript: {
-        ...group.transcript,
+        ...transcript,
         revision: previous ? previous.revision + (unchanged ? 0 : 1) : 1,
       },
       reviews: noReviews(),
@@ -224,6 +288,7 @@ export async function updateSet(
     id,
     ...groups.flatMap((g) => [
       g.id,
+      ...(g.transcript.lines ?? []).map((line) => line.id),
       ...g.questions.flatMap((q) => [q.id, ...q.choices.map((c) => c.id)]),
     ]),
   ];
@@ -247,6 +312,16 @@ export async function updateSet(
     now,
   );
   return setDetail(tx, account, id);
+}
+export async function recordSpeech(
+  tx: ListeningTx,
+  account: AccountAccess,
+  id: string,
+  payload: unknown,
+  now: string,
+) {
+  await ownedSet(tx, account, id);
+  await audit(tx, id, account.id, "speech_bought", payload, now);
 }
 export async function verifiedMedia(
   tx: ListeningTx,
@@ -278,6 +353,47 @@ export async function verifiedMedia(
     throw invalid("음원 범위가 일치하지 않습니다.");
   return completion;
 }
+type ReviewKind = keyof ListeningDraft["groups"][number]["reviews"];
+/** 확인한 이 · 때 · 내용 지문을 묶음에 적는다 — 음성은 지금 보관된 것과 같은지 다시 본다 */
+async function stampReviews(
+  tx: ListeningTx,
+  account: AccountAccess,
+  row: SetRow,
+  document: ListeningDraft,
+  groups: ListeningDraft["groups"],
+  kinds: readonly ReviewKind[],
+  now: string,
+) {
+  const complete = englishListeningDocumentSchema.parse(document);
+  if (!complete.rightsReview)
+    throw invalid("출처와 권리를 먼저 확인해 주세요.");
+  if (!groups.length) throw invalid("검수할 묶음이 필요합니다.");
+  const stamp = {
+    reviewerId: account.id,
+    reviewedAt: now,
+    revision: document.revision,
+    contentHash: listeningContentHash(complete),
+  };
+  for (const { audio, transcript, reviews } of groups) {
+    if (!audio) throw invalid("검수할 묶음이 필요합니다.");
+    if (kinds.includes("content")) reviews.content = stamp;
+    const heard = kinds.filter((kind) => kind !== "content");
+    if (!heard.length) continue;
+    const readiness = await verifiedMedia(tx, row, audio.assetId);
+    if (
+      readiness.sha256 !== audio.sha256 ||
+      readiness.durationMs !== audio.durationMs
+    )
+      throw invalid("검증된 음원 정보와 다릅니다.");
+    for (const kind of heard)
+      reviews[kind] = {
+        ...stamp,
+        assetId: audio.assetId,
+        sha256: audio.sha256,
+        transcriptRevision: transcript.revision,
+      };
+  }
+}
 export async function reviewSet(
   tx: ListeningTx,
   account: AccountAccess,
@@ -300,32 +416,16 @@ export async function reviewSet(
     document.revision++;
     for (const group of document.groups) group.reviews = noReviews();
   } else {
-    const complete = englishListeningDocumentSchema.parse(document);
-    if (!complete.rightsReview)
-      throw invalid("출처와 권리를 먼저 확인해 주세요.");
     const group = document.groups.find((group) => group.id === data.groupId);
-    if (!group?.audio) throw invalid("검수할 묶음이 필요합니다.");
-    const stamp = {
-      reviewerId: account.id,
-      reviewedAt: now,
-      revision: document.revision,
-      contentHash: listeningContentHash(complete),
-    };
-    if (data.kind === "content") group.reviews.content = stamp;
-    else {
-      const readiness = await verifiedMedia(tx, row, group.audio.assetId);
-      if (
-        readiness.sha256 !== group.audio.sha256 ||
-        readiness.durationMs !== group.audio.durationMs
-      )
-        throw invalid("검증된 음원 정보와 다릅니다.");
-      group.reviews[data.kind] = {
-        ...stamp,
-        assetId: group.audio.assetId,
-        sha256: group.audio.sha256,
-        transcriptRevision: group.transcript.revision,
-      };
-    }
+    await stampReviews(
+      tx,
+      account,
+      row,
+      document,
+      group ? [group] : [],
+      [data.kind],
+      now,
+    );
   }
   const changed = await tx.$executeRaw(
     Prisma.sql`UPDATE english_listening_set SET document=${json(document)},revision=revision+1,updated_at=${new Date(now)} WHERE id=${id}::uuid AND revision=${data.expectedRevision}`,
@@ -377,6 +477,46 @@ export async function publishSet(
     now,
   );
   return publication;
+}
+/**
+ * 선생님이 한 번에 확인한다(2026-12-22) — 묶음마다 내용 · 음성 · 구간을 따로 누르던 것과 발행을 한 걸음으로 묶는다. 적히는 기록은 같다.
+ * 🔴 권리 확인은 대신하지 않는다 — 따로 확인하지 않은 자료는 거절한다. 부르는 자리는 «확인 끝 · 과제에 쓰기» 단추 하나다.
+ */
+export async function readySet(
+  tx: ListeningTx,
+  account: AccountAccess,
+  id: string,
+  input: unknown,
+  now: string,
+) {
+  const { expectedRevision } = listeningRevisionInputSchema.parse(input);
+  const row = await ownedSet(tx, account, id);
+  assertNationalImportOpen(row.document);
+  expected(row.revision, expectedRevision);
+  const document = listeningDraftSchema.parse(row.document);
+  await stampReviews(
+    tx,
+    account,
+    row,
+    document,
+    document.groups,
+    ["content", "audio", "alignment"],
+    now,
+  );
+  const changed = await tx.$executeRaw(
+    Prisma.sql`UPDATE english_listening_set SET document=${json(document)},revision=revision+1,updated_at=${new Date(now)} WHERE id=${id}::uuid AND revision=${expectedRevision}`,
+  );
+  if (changed !== 1) throw invalid("검수 저장 충돌입니다.");
+  await audit(
+    tx,
+    id,
+    account.id,
+    "review_all",
+    { contentRevision: document.revision, groups: document.groups.length },
+    now,
+  );
+  await publishSet(tx, account, id, expectedRevision + 1, now);
+  return setDetail(tx, account, id);
 }
 export async function deleteSet(
   tx: ListeningTx,

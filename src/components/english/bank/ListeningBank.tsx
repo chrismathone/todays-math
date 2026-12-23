@@ -1,23 +1,36 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { ENGLISH_GRADES } from "@/contracts/english.contract";
 import { englishListeningBankResponseSchema } from "@/contracts/englishBank.contract";
 import w from "@/components/unified/Workroom.module.css";
-import s from "../EnglishStudio.module.css";
+import m from "../maker/maker.module.css";
 import { bankUrl, useBankQuery } from "./bankClient";
 import { BankError, BankLoading, BankPagination } from "./BankFeedback";
 import { ListeningAssessmentImport } from "./ListeningAssessmentImport";
 import ListeningBankMaterial from "./ListeningBankMaterial";
+import LibraryFrame, { LibraryEmpty, LibraryRow } from "./LibraryFrame";
 import b from "./EnglishResourceBank.module.css";
+import l from "./library.module.css";
 
 export default function ListeningBank({
   active,
   onOpenListening,
   onState,
+  nav,
+  kinds,
+  startRegister = false,
+  onRegisterPassage,
 }: {
   active: boolean;
   onOpenListening: (id: string) => void;
   onState?: (dirty: boolean, busy: boolean) => void;
+  nav?: ReactNode;
+  kinds?: ReactNode;
+  /** 등록 칸을 연 채로 시작한다 — 빈 지문 자료함에서 «듣기 등록»을 눌러 왔을 때 */
+  startRegister?: boolean;
+  onRegisterPassage?: () => void;
 }) {
+  const [registering, setRegistering] = useState(startRegister);
+  const [uploadBusy, setUploadBusy] = useState(false);
   const work = useRef({
     upload: { dirty: false, busy: false },
     basket: { dirty: false, busy: false },
@@ -25,6 +38,7 @@ export default function ListeningBank({
   const reportUpload = useCallback(
     (dirty: boolean, busy: boolean) => {
       work.current.upload = { dirty, busy };
+      setUploadBusy(busy);
       onState?.(
         dirty || work.current.basket.dirty,
         busy || work.current.basket.busy,
@@ -84,194 +98,221 @@ export default function ListeningBank({
     own.data.meta.nationalImport === true
   )
     setNationalImport(true);
-  return (
+  const applyFilter = (patch: Partial<typeof filter> = {}) => {
+    setFilter({ q: query.trim(), level, year, round, ...patch });
+    setCursors([""]);
+    setSelected("");
+  };
+  const filtered = Boolean(
+    filter.q || filter.level || filter.year || filter.round || kind !== "own",
+  );
+  const empty =
+    result.status === "ready" &&
+    !result.data.data.length &&
+    !filtered &&
+    cursors.length === 1 &&
+    !registering &&
+    !selected;
+  const register = (
     <>
-      <ListeningAssessmentImport
-        active={active}
-        nationalImport={nationalImport}
-        onState={reportUpload}
-        onImported={(id) => {
-          setKind("own");
-          setQuery("");
-          setLevel("");
-          setFilter({ q: "", level: "", year: "", round: "" });
-          setCursors([""]);
-          setSelected(id);
-          setGeneration((value) => value + 1);
-        }}
-      />
-      <div className={b.listeningFilterContainer}>
+      <button
+        type="button"
+        className={w.primaryButton}
+        aria-expanded={registering}
+        disabled={uploadBusy}
+        onClick={() => setRegistering((value) => !value)}
+      >
+        {registering ? "등록 닫기" : "듣기 등록"}
+      </button>
+      {empty && onRegisterPassage ? (
+        <button
+          type="button"
+          className={w.outlineButton}
+          onClick={onRegisterPassage}
+        >
+          지문 등록
+        </button>
+      ) : null}
+    </>
+  );
+  return (
+    <LibraryFrame
+      name="듣기"
+      nav={nav}
+      kinds={kinds}
+      loading={result.status === "loading"}
+      foot={empty ? null : register}
+      actions={
+        selected && !registering ? (
+          <button
+            type="button"
+            className={w.outlineButton}
+            onClick={() => onOpenListening(selected)}
+          >
+            자료 수정
+          </button>
+        ) : null
+      }
+      filters={
         <form
-          className={b.listeningFilters}
+          className={`${l.filters} ${l.three}`}
           aria-label="듣기 검색"
           onSubmit={(event) => {
             event.preventDefault();
-            setFilter({ q: query.trim(), level, year, round });
-            setCursors([""]);
-            setSelected("");
+            applyFilter();
           }}
         >
-          <label className={`${s.field} ${b.listeningQuery}`}>
-            듣기 자료·문항 검색
+          <div className={l.search}>
             <input
               type="search"
+              aria-label="듣기 자료·문항 검색"
               maxLength={200}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              placeholder="찾기"
             />
-          </label>
-          <label className={`${s.field} ${b.listeningGrade}`}>
-            듣기 학년
-            <select
-              aria-label="듣기 학년"
-              value={level}
-              onChange={(event) => setLevel(event.target.value)}
-            >
-              <option value="">모든 학년</option>
-              {ENGLISH_GRADES.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
-          <label className={`${s.field} ${b.listeningSource}`}>
-            듣기 출처
-            <select
-              aria-label="듣기 출처"
-              value={kind}
-              onChange={(event) => {
-                setKind(event.target.value as typeof kind);
-                setCursors([""]);
-                setSelected("");
-              }}
-            >
-              <option value="own">내 범위의 듣기 자료</option>
-              <option value="authored">직접 작성한 문항</option>
-              <option value="reconstructed">음원 기반 재구성 자료</option>
-            </select>
-          </label>
-          <label className={`${s.field} ${b.listeningYear}`}>
-            연도
-            <input
-              type="number"
-              min={1900}
-              max={2200}
-              step={1}
-              placeholder="모든 연도"
-              value={year}
-              onChange={(event) => setYear(event.target.value)}
-            />
-          </label>
-          <label className={`${s.field} ${b.listeningRound}`}>
-            회차
-            <input
-              type="number"
-              min={1}
-              max={10}
-              step={1}
-              placeholder="모든 회차"
-              value={round}
-              onChange={(event) => setRound(event.target.value)}
-            />
-          </label>
-          <div className={b.listeningFilterActions}>
             <button type="submit" className={w.outlineButton}>
               검색
             </button>
-            <button
-              type="button"
-              className={w.outlineButton}
-              onClick={() => setGeneration((v) => v + 1)}
-            >
-              새로고침
-            </button>
           </div>
-        </form>
-      </div>
-      <p className={b.note}>
-        직접 작성·녹음하거나 직접 작성한 대본으로 만든 TTS 자료를 듣고, 필요한
-        문항을 담아 시험지를 만드세요.
-      </p>
-      <div className={b.layout}>
-        <section
-          className={b.catalog}
-          aria-label="듣기 목록"
-          aria-busy={result.status === "loading"}
-        >
-          <h2 className={b.listHeading}>듣기 목록</h2>
-          {result.status === "loading" ? (
-            <BankLoading />
-          ) : result.status === "error" ? (
-            <BankError
-              message={result.message}
-              onRetry={() => setGeneration((v) => v + 1)}
-            />
-          ) : (
-            <>
-              <p role="status" className={b.resultCount}>
-                이 페이지 {result.data.data.length}개
-              </p>
-              <ul className={b.list} aria-label="듣기 검색 결과" tabIndex={0}>
-                {own.status === "ready" &&
-                  own.data.data.map((item) => (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        className={b.rowButton}
-                        aria-pressed={selected === item.id}
-                        onClick={() => setSelected(item.id)}
-                      >
-                        <strong>{item.title}</strong>
-                        <span className={b.meta}>
-                          {item.level || "학년 미지정"}
-                          {item.source
-                            ? ` · ${item.source.year}년${item.source.round ? ` ${item.source.round}회` : ""}`
-                            : ""}
-                          {" · "}
-                          {item.questionCount ?? item.groupCount}
-                          {item.questionCount === undefined
-                            ? "개 묶음"
-                            : "문항"}
-                          {item.reconstructedQuestionCount
-                            ? " · 음원 기반 재구성"
-                            : ""}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-              </ul>
-              {!result.data.data.length && (
-                <p className={b.note}>
-                  {filter.q ||
-                  filter.level ||
-                  filter.year ||
-                  filter.round ||
-                  kind !== "own" ||
-                  cursors.length > 1
-                    ? "조건에 맞는 듣기 자료가 없습니다. 검색 조건을 바꿔 주세요."
-                    : "등록된 듣기 자료가 없습니다. 직접 제작한 듣기 자료를 등록하세요."}
-                </p>
-              )}
-              <BankPagination
-                page={cursors.length}
-                hasNext={Boolean(result.data.meta.nextCursor)}
-                onPrevious={() => setCursors((v) => v.slice(0, -1))}
-                onNext={() => {
-                  if (result.data.meta.nextCursor)
-                    setCursors((v) => [...v, result.data.meta.nextCursor!]);
-                }}
-              />
-            </>
-          )}
-        </section>
-        <section className={b.detail} aria-label="듣기 상세">
-          <ListeningBankMaterial
-            active={active}
-            setId={selected}
-            onOpenListening={onOpenListening}
-            onState={reportBasket}
+          <select
+            aria-label="듣기 출처"
+            className={l.wide}
+            value={kind}
+            onChange={(event) => {
+              setKind(event.target.value as typeof kind);
+              setCursors([""]);
+              setSelected("");
+            }}
+          >
+            <option value="own">내 범위의 듣기 자료</option>
+            <option value="authored">직접 작성한 문항</option>
+            <option value="reconstructed">음원 기반 재구성 자료</option>
+          </select>
+          <select
+            aria-label="듣기 학년"
+            value={level}
+            onChange={(event) => {
+              setLevel(event.target.value);
+              applyFilter({ level: event.target.value });
+            }}
+          >
+            <option value="">학년</option>
+            {ENGLISH_GRADES.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+          <input
+            type="number"
+            aria-label="연도"
+            min={1900}
+            max={2200}
+            step={1}
+            placeholder="연도"
+            value={year}
+            onChange={(event) => setYear(event.target.value)}
           />
-        </section>
+          <input
+            type="number"
+            aria-label="회차"
+            min={1}
+            max={10}
+            step={1}
+            placeholder="회차"
+            value={round}
+            onChange={(event) => setRound(event.target.value)}
+          />
+        </form>
+      }
+      list={
+        result.status === "loading" ? (
+          <BankLoading />
+        ) : result.status === "error" ? (
+          <BankError
+            message={result.message}
+            onRetry={() => setGeneration((v) => v + 1)}
+          />
+        ) : (
+          <>
+            <div className={l.count}>
+              <p role="status">이 페이지 {result.data.data.length}개</p>
+              <button
+                type="button"
+                className={m.textButton}
+                aria-label="목록 새로고침"
+                onClick={() => setGeneration((v) => v + 1)}
+              >
+                새로고침
+              </button>
+            </div>
+            {result.data.data.length ? (
+              <ul className={l.list} aria-label="듣기 검색 결과">
+                {result.data.data.map((item) => (
+                  <LibraryRow
+                    key={item.id}
+                    title={item.title}
+                    side={item.level || "미지정"}
+                    selected={selected === item.id}
+                    disabled={uploadBusy}
+                    onSelect={() => {
+                      setSelected(item.id);
+                      setRegistering(false);
+                    }}
+                  />
+                ))}
+              </ul>
+            ) : filtered || cursors.length > 1 ? (
+              <p className={`${b.note} ${l.pad}`}>
+                조건에 맞는 듣기 자료가 없습니다.
+              </p>
+            ) : null}
+            {cursors.length > 1 || result.data.meta.nextCursor ? (
+              <div className={l.pad}>
+                <BankPagination
+                  page={cursors.length}
+                  hasNext={Boolean(result.data.meta.nextCursor)}
+                  onPrevious={() => setCursors((v) => v.slice(0, -1))}
+                  onNext={() => {
+                    if (result.data.meta.nextCursor)
+                      setCursors((v) => [...v, result.data.meta.nextCursor!]);
+                  }}
+                />
+              </div>
+            ) : null}
+          </>
+        )
+      }
+    >
+      <div className={l.form} hidden={!registering}>
+        <ListeningAssessmentImport
+          active={active && registering}
+          nationalImport={nationalImport}
+          open={registering}
+          onState={reportUpload}
+          onImported={(id) => {
+            setRegistering(false);
+            setKind("own");
+            setQuery("");
+            setLevel("");
+            setYear("");
+            setRound("");
+            setFilter({ q: "", level: "", year: "", round: "" });
+            setCursors([""]);
+            setSelected(id);
+            setGeneration((value) => value + 1);
+          }}
+        />
       </div>
-    </>
+      {empty ? <LibraryEmpty>{register}</LibraryEmpty> : null}
+      {/* 담은 문항이 남게 늘 붙여 둔다 — 등록 칸을 열거나 자료를 바꿔도 비지 않는다 */}
+      <div className={l.material} hidden={registering || empty}>
+        <ListeningBankMaterial
+          active={active && !registering}
+          setId={selected}
+          onOpenListening={onOpenListening}
+          onState={reportBasket}
+        />
+      </div>
+    </LibraryFrame>
   );
 }

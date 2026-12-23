@@ -87,7 +87,6 @@ import WorkroomHome, { formatDraftDate } from "./WorkroomHome";
 import Icon, { type WorkspaceIconName } from "./WorkspaceIcon";
 import TodayMathMark from "@/components/brand/TodayMathMark";
 import { DevAiProvider } from "./useDevAi";
-import DevAiStatusPanel from "./DevAiStatusPanel";
 import s from "./Workroom.module.css";
 import { useEnglishExtractCart } from "./useEnglishExtractCart";
 import { ENGLISH_WORKSPACE_TITLE, holdDocumentTitle } from "./workspaceTitle";
@@ -397,7 +396,7 @@ const mathNav: NavItem[] = [
     group: "own",
   },
 ];
-/** 오늘의 영어 옆 메뉴 — 위 셋은 수학의 같은 자리와 짝이고, AI 문제 제작 · 영어듣기 · 자료은행은 영어만의 메뉴다. */
+/** 오늘의 영어 옆 메뉴 — 위 셋은 수학의 같은 자리와 짝이고, 문제 제작 · 영어듣기 · 자료은행은 영어만의 메뉴다. */
 const englishNav: NavItem[] = [
   {
     id: "english",
@@ -438,11 +437,11 @@ const englishNav: NavItem[] = [
     group: "common",
   },
   // 여기부터 영어만의 메뉴 — 금 아래
-  // AI 문제 제작은 영어만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07)
+  // 문제 제작은 영어만의 메뉴라 금 아래 첫 줄(원장님 2026-12-07)
   {
     id: "english-maker",
-    label: "AI 문제 제작",
-    short: "AI 제작",
+    label: "문제 제작",
+    short: "문제 제작",
     icon: "spark",
     group: "own",
   },
@@ -453,15 +452,19 @@ const englishNav: NavItem[] = [
     icon: "headphones",
     group: "own",
   },
-  // «시험지 만들기»가 수학과 같은 책꽂이 그림을 쓰므로 자료은행은 문서 그림으로 — 접힌 옆 메뉴는 그림만 보인다
+  // 문제 제작의 «자료함» 탭(원장님 2026-12-22 «하나로 통일») — 옆 메뉴에는 따로 서지 않는다(`navTabParent`).
+  // 권한 id 와 주소(#english-bank)는 그대로다.
   {
     id: "english-bank",
-    label: "자료은행",
-    short: "자료은행",
+    label: "자료함",
+    short: "자료함",
     icon: "paper",
     group: "own",
   },
 ];
+/** 다른 메뉴의 탭으로 여는 뷰 → 옆 메뉴에서 그 자리를 맡는 뷰 */
+const navTabParent = (id: View): View | null =>
+  id === "english-bank" ? "english-maker" : null;
 /** 접힌 옆 메뉴의 마크 귀퉁이 딱지 — 그림만 남은 메뉴에서 지금 제품을 알린다 */
 const PRODUCT_BADGE: Record<WorkspaceProduct, string> = {
   math: "수",
@@ -676,11 +679,19 @@ function UnifiedWorkspaceContent({
   // 출력은 각 출처 메뉴의 마지막 단계이며, 공용 export 뷰는 빠른 검색과 현재 시험지에서 연다.
   const availableNav = navItemsOf[product]
     .filter((item) => can(item.id) && workspaceMenuInSidebar(menuOf(item.id)))
-    .map((item) =>
-      item.id === "library" || item.id === "english-library"
-        ? { ...item, label: libraryLabel }
-        : item,
-    );
+    .flatMap((item) => {
+      const parentId = navTabParent(item.id);
+      if (!parentId)
+        return item.id === "library" || item.id === "english-library"
+          ? [{ ...item, label: libraryLabel }]
+          : [item];
+      // 탭의 부모가 켜져 있으면 그 메뉴가 대신한다. 꺼져 있으면 부모의 이름 · 그림으로 이 탭을 바로 연다.
+      const parent = allNavItems.find((entry) => entry.id === parentId);
+      return !parent || can(parentId) ? [] : [{ ...parent, id: item.id }];
+    });
+  /** 옆 메뉴에서 켜 보일 줄 */
+  const viewTab = view && navTabParent(view);
+  const navView = viewTab && can(viewTab) ? viewTab : view;
   // 금은 아래 묶음의 **첫 메뉴**에 붙는다(메뉴 id 에 박지 않는다 — 그 메뉴가 꺼진 계정에서 금이 사라졌다).
   // 위 묶음이 비어 있으면 가를 것이 없으므로 금도 없다.
   const ownStart = availableNav.some((item) => item.group === "common")
@@ -695,7 +706,9 @@ function UnifiedWorkspaceContent({
     .map((item) =>
       item.id === "library" || item.id === "english-library"
         ? { ...item, label: libraryLabel }
-        : item,
+        : item.id === "english-bank"
+          ? { ...item, label: "문제 제작 · 자료함" }
+          : item,
     );
   const quickNav = quickNamed.map((item) =>
     quickNamed.some(
@@ -945,6 +958,11 @@ function UnifiedWorkspaceContent({
   });
   const [bankMakerSeed, setBankMakerSeed] = useState<EnglishBankMakerSeed>();
   const [openListening, setOpenListening] = useState<{
+    id: string;
+    version: number;
+  }>();
+  /** 영어듣기 → 문제 제작 · 듣기: 고칠 자료 */
+  const [editListening, setEditListening] = useState<{
     id: string;
     version: number;
   }>();
@@ -2151,7 +2169,7 @@ function UnifiedWorkspaceContent({
         )}
         <WorkspaceNavigation
           items={availableNav}
-          view={view}
+          view={navView}
           ownStart={ownStart}
           collapsed={sidebarCollapsed}
           outputCount={selected.length}
@@ -2195,13 +2213,6 @@ function UnifiedWorkspaceContent({
               </button>
             </div>
           )}
-        {/* 자료 제작의 연결 상태는 지식 작업실의 서버 판단 경로와 별개다. */}
-        {product === "math" && view !== "ontology" && can("studio") && (
-          <DevAiStatusPanel
-            collapsed={sidebarCollapsed}
-            onExpand={toggleSidebar}
-          />
-        )}
         {(hasMenus || currentUser) && (
           <div className={s.sidebarFooter}>
             {hasMenus && (
@@ -2756,6 +2767,20 @@ function UnifiedWorkspaceContent({
                             : current,
                         )
                       }
+                      onOpenListening={
+                        can("english-listening")
+                          ? (id) => {
+                              if (navigate("english-listening"))
+                                setOpenListening({ id, version: Date.now() });
+                            }
+                          : undefined
+                      }
+                      editListeningRequest={editListening}
+                      onEditListeningOpened={(version) =>
+                        setEditListening((current) =>
+                          current?.version === version ? undefined : current,
+                        )
+                      }
                       onNotice={englishNotice}
                       renderLibrary={renderEnglishLibrary}
                       storageScope={storageScope}
@@ -2780,6 +2805,14 @@ function UnifiedWorkspaceContent({
                     <ListeningStudio
                       active={view === "english-listening"}
                       practice={listeningPractice}
+                      onEditInMaker={
+                        can("english-maker")
+                          ? (id) => {
+                              if (navigate("english-maker"))
+                                setEditListening({ id, version: Date.now() });
+                            }
+                          : undefined
+                      }
                       openSetRequest={openListening}
                       onSetOpened={(version) =>
                         setOpenListening((current) =>
@@ -2812,11 +2845,9 @@ function UnifiedWorkspaceContent({
                             version: current.version + 1,
                           }));
                       }}
-                      onNewExam={
-                        canCreateEnglishExam
-                          ? () => {
-                              if (navigate("english")) setModal("english-exam");
-                            }
+                      onOpenMaker={
+                        can("english-maker")
+                          ? () => navigate("english-maker")
                           : undefined
                       }
                       onNotice={setNotice}

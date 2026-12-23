@@ -51,7 +51,7 @@ export function TargetPicker({
   onCancel,
 }: {
   classes: readonly ClassOption[];
-  /** 지금 걸린 숙제(대상까지) — 반 카드 · 학생 줄의 «진행 중» 표시 */
+  /** 지금 출제한 과제(대상까지) — 반 카드 · 학생 줄의 «진행 중» 표시 */
   live: readonly HomeworkDetail[];
   initial: Target;
   returnFocus: RefObject<HTMLButtonElement | null>;
@@ -181,7 +181,7 @@ export function TargetPicker({
               {c.name}
               <span>
                 {c.students.length}명
-                {classLive.has(c.id) ? " · 듣기 숙제 진행 중" : ""}
+                {classLive.has(c.id) ? " · 듣기 과제 진행 중" : ""}
               </span>
             </button>
           ))}
@@ -216,7 +216,7 @@ export function TargetPicker({
                         />
                         <b>{st.name}</b>
                         {others ? (
-                          <span>다른 듣기 숙제 {others}개 진행 중</span>
+                          <span>다른 듣기 과제 {others}개 진행 중</span>
                         ) : null}
                       </label>
                     </li>

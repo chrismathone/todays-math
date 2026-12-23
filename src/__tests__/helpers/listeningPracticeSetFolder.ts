@@ -362,8 +362,10 @@ export function memoryPracticeAudio() {
         assetId: input.assetId,
         bytes: input.bytes.length,
         mimeType: "audio/mpeg",
+        // 실제 저장(`setImport.server.ts`)처럼 1MB 씩
         read: async function* () {
-          yield input.bytes;
+          for (let at = 0; at < input.bytes.length; at += 1024 * 1024)
+            yield input.bytes.subarray(at, at + 1024 * 1024);
         },
       });
       records.set(

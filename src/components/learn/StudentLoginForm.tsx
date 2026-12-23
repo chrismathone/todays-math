@@ -120,9 +120,7 @@ export function StudentLoginForm() {
             {pending ? "들어가는 중…" : "들어가기"}
           </button>
         </form>
-        <p className={s.help}>
-          처음이면 선생님께 받은 비밀번호로 들어온 뒤 새 비밀번호로 바꿉니다.
-        </p>
+        <p className={s.help}>선생님께 받은 아이디와 비밀번호로 들어갑니다.</p>
         <Link href="/login" className={s.alt}>
           원장님 로그인 ›
         </Link>

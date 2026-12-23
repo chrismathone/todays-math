@@ -152,7 +152,7 @@ export const periodLong = (p: { from: string; to: string }) => {
   return `${p.from} ~ ${p.to}`;
 };
 
-/** 다음 월요일(오늘이 월요일이면 다음 주) — 새 숙제의 시작일 */
+/** 다음 월요일(오늘이 월요일이면 다음 주) — 과제 출제의 시작일 */
 export function nextMonday(today: string): string {
   const w = isoWeekday(today);
   return addDays(today, 8 - w);
@@ -188,13 +188,22 @@ export function typeLines(report: Pick<StudentReport, "byType" | "homework">) {
   return { cut, lines };
 }
 
-/** 회차 줄의 이름(«2025 1회» + «실제») */
+/** 표의 한 칸에 드는 자료 이름 — 회차 이름만 한 자리라 긴 이름은 자른다(A4 는 한 장이다) */
+export const shortTitle = (title: string) =>
+  title.length > 18 ? `${title.slice(0, 17).trimEnd()}…` : title;
+/** 회차 줄의 이름(«2025 1회» + «실제») — 만든 자료는 자료 이름 */
 export const roundRowLabel = (r: {
+  title?: string;
   year: number | null;
   round: number | null;
   kind: ListeningPracticeSetKind | null;
 }) => ({
-  title: r.year && r.round ? roundLabel(r.year, r.round) : "알 수 없는 회차",
+  title:
+    r.year && r.round
+      ? roundLabel(r.year, r.round)
+      : r.title
+        ? shortTitle(r.title)
+        : "알 수 없는 회차",
   kindLabel: r.kind ? KIND_REPORT[r.kind] : "",
 });
 
@@ -224,10 +233,19 @@ export function homeworkKinds(
 
 /** «2025 1회부터 실제 기출 → 변형 하 · 월 ~ 금 5문항» — 검사표 도구 줄 */
 export function homeworkHeadline(
-  homework: { settings: HomeworkSettings; setIds: readonly string[] },
+  homework: {
+    settings: HomeworkSettings;
+    setIds: readonly string[];
+    /** 직접 고른 문항 수 — 범위 칸은 옛 판을 위한 값이라 읽지 않는다 */
+    picked?: number | null;
+  },
   sets: readonly Pick<CatalogSetSummary, "setId" | "kind">[],
 ): string {
   const settings = homework.settings;
+  if (homework.picked)
+    return `담은 문항 ${homework.picked}개 · ${weekdaysLabel(
+      settings.weekdays,
+    )} ${settings.itemsPerDay}문항`;
   const start =
     settings.start.mode === "round"
       ? `${roundLabel(settings.start.year, settings.start.round)}부터`
@@ -251,12 +269,22 @@ function setName(s: CatalogSetSummary) {
 export function planPreview(
   settings: HomeworkSettings,
   sets: readonly CatalogSetSummary[],
+  /** 직접 고른 문항이면 그 차례(범위로 짜지 않는다). 만든 자료는 `sets` 에 없다 — 이름과 번호를 같이 준다 */
+  picked?: readonly (PlannedItem & { title: string; number: number })[],
 ): PlanPreview {
-  const sequence = homeworkSequence(settings, sets);
+  const sequence = picked ? [...picked] : homeworkSequence(settings, sets);
   const byId = new Map(sets.map((s) => [s.setId, s]));
-  const numberOf = new Map(
-    sets.flatMap((s) => s.items.map((i) => [i.itemId, i.number] as const)),
+  const made = new Map(
+    picked?.flatMap((p) => (byId.has(p.setId) ? [] : [[p.setId, p.title]])),
   );
+  const nameOf = (setId: string) => {
+    const set = byId.get(setId);
+    return set ? setName(set) : made.get(setId);
+  };
+  const numberOf = new Map([
+    ...(picked ?? []).map((p) => [p.itemId, p.number] as const),
+    ...sets.flatMap((s) => s.items.map((i) => [i.itemId, i.number] as const)),
+  ]);
   const dates = settings.weekdays.length
     ? homeworkDates(settings, sequence, settings.startDate, settings.endDate)
     : [];
@@ -273,14 +301,14 @@ export function planPreview(
     ),
   );
   const firstWeek = dates.slice(0, 5).map((date) => {
-    const groups: { set: CatalogSetSummary; numbers: number[] }[] = [];
-    for (const p of planForDate(settings, sequence, date)) {
-      const set = byId.get(p.setId);
-      if (!set) continue;
+    const groups: { setId: string; name: string; numbers: number[] }[] = [];
+    for (const { setId, itemId } of planForDate(settings, sequence, date)) {
+      const name = nameOf(setId);
+      if (name === undefined) continue;
       const last = groups.at(-1);
-      const n = numberOf.get(p.itemId) ?? 0;
-      if (last && last.set.setId === set.setId) last.numbers.push(n);
-      else groups.push({ set, numbers: [n] });
+      const n = numberOf.get(itemId) ?? 0;
+      if (last && last.setId === setId) last.numbers.push(n);
+      else groups.push({ setId, name, numbers: [n] });
     }
     const range = (ns: number[]) =>
       ns.length === 1
@@ -288,43 +316,35 @@ export function planPreview(
         : `${Math.min(...ns)} ~ ${Math.max(...ns)}번`;
     return {
       date,
-      sets: groups.map((g) => setName(g.set)).join(" · "),
+      sets: groups.map((g) => g.name).join(" · "),
       numbers: groups.map((g) => range(g.numbers)).join(" · "),
     };
   });
-  // 구성 — 같은 학년 · 난이도가 이어진 묶음마다
-  const runs: {
-    grade: ListeningPracticeGrade;
-    kind: ListeningPracticeSetKind;
-    setIds: string[];
-    count: number;
-  }[] = [];
-  for (const p of planned) {
-    const set = byId.get(p.setId);
-    if (!set) continue;
+  // 구성 — 같은 학년 · 난이도가 이어진 묶음마다. 만든 자료는 자료마다
+  const runs: { key: string; setIds: string[]; count: number }[] = [];
+  for (const { setId } of planned) {
+    const set = byId.get(setId);
+    if (!set && !made.has(setId)) continue;
+    const key = set ? `${set.grade} ${set.kind}` : setId;
     const last = runs.at(-1);
-    if (last && last.grade === set.grade && last.kind === set.kind) {
+    if (last?.key === key) {
       last.count++;
-      if (!last.setIds.includes(set.setId)) last.setIds.push(set.setId);
-    } else
-      runs.push({
-        grade: set.grade,
-        kind: set.kind,
-        setIds: [set.setId],
-        count: 1,
-      });
+      if (!last.setIds.includes(setId)) last.setIds.push(setId);
+    } else runs.push({ key, setIds: [setId], count: 1 });
   }
   const composition = runs
     .map((r) => {
+      const title = made.get(r.setIds[0]!);
+      if (title !== undefined) return `${title} ${r.count}문항`;
       const first = byId.get(r.setIds[0]!)!;
       const lastSet = byId.get(r.setIds.at(-1)!)!;
       const where =
         r.setIds.length >= 4
-          ? `${gradeLabel(r.grade)} 네 회차`
+          ? `${gradeLabel(first.grade)} 네 회차`
           : r.setIds.length === 1
             ? roundLabel(first.year, first.round)
             : `${roundLabel(first.year, first.round)} ~ ${roundLabel(lastSet.year, lastSet.round)}`;
-      return `${where} ${KIND_LONG[r.kind]} ${r.count}문항`;
+      return `${where} ${KIND_LONG[first.kind]} ${r.count}문항`;
     })
     .join(", 이어서 ");
   return {
@@ -333,24 +353,6 @@ export function planPreview(
     weeks: span,
     firstWeek,
     composition,
-  };
-}
-
-/** 받아쓰기 한 줄(«틀린 문항만 받아쓰기(기본형) · 70점 미달이면 다시») */
-export function dictationLine(
-  s: Pick<
-    HomeworkSettings,
-    "dictationScope" | "dictationForm" | "passMark" | "retryBelowPass"
-  >,
-): { scope: string; tail: string | null } {
-  if (s.dictationScope === "none")
-    return { scope: "받아쓰기 없음", tail: null };
-  const form = s.dictationForm === "advanced" ? "심화형" : "기본형";
-  return {
-    scope: `${s.dictationScope === "all" ? "모든 문항" : "틀린 문항만"} 받아쓰기(${form})`,
-    tail: s.retryBelowPass
-      ? `${s.passMark}점 미달이면 다시`
-      : `${s.passMark}점 미달이면 «미달»로 넘김`,
   };
 }
 
@@ -367,11 +369,8 @@ export const homeworkLive = (
 ) => !h.cancelledAt && h.settings.endDate >= today;
 
 export const percentText = (v: number | null) => (v === null ? "—" : `${v}%`);
+export const scoreText = (v: number | null | undefined) =>
+  v == null ? "—" : `${v}점`;
 
-/** 다시 듣기 넘어가기 — 숙제 폼의 두 칸 */
-export const RELISTEN_LABEL: Record<RelistenAdvance, string> = {
-  manual: "누를 때만",
-  auto: "저절로",
-};
 /** 시험 종류의 기본값 — 서버의 종류 기본값 표 그대로(지금 숙제는 모두 전국 영어듣기능력평가 = «누를 때만») */
 export const DEFAULT_RELISTEN: RelistenAdvance = defaultRelistenAdvance();

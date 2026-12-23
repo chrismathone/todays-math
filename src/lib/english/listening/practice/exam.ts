@@ -39,6 +39,12 @@ export interface ExamItemShape {
   type: string;
   answer: number;
   choiceCount: number;
+  /**
+   * 문항이 든 세트와 그 판 — «실전처럼» 낸 과제의 판만(하루 몫이 회차 여럿 · 은행 · 만든 자료에 걸친다). 회차 하나를 푸는 혼자 하는
+   * 실전은 판의 칸(`set_id` · `set_version`)에 하나만 적는다.
+   */
+  setId?: string;
+  setVersion?: number;
 }
 
 /** 걸음의 짜임 — 문항 자리(`items` 의 index · 차례대로)와 그 걸음의 음원 길이(묶음은 한 구간이라 한 번) */

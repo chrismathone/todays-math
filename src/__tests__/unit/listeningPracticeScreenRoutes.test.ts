@@ -61,6 +61,8 @@ const CALLS: Record<string, (s: PracticeSource) => Promise<unknown>> = {
   getRun: (s) => s.getRun(ID),
   runEvent: (s) => s.runEvent(ID, 1, { type: "listened" }),
   startExam: (s) => s.startExam(ID),
+  startHomeworkExam: (s) =>
+    s.startHomeworkExam({ homeworkId: ID, homeworkDate: "2026-12-14" }),
   getExam: (s) => s.getExam(ID),
   examEvent: (s) => s.examEvent(ID, 1, { type: "next", index: 0 }),
   mediaProblem: (s) => s.mediaProblem(s.setAudioUrl(ID, ASSET)),

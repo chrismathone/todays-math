@@ -19,7 +19,7 @@ async function loadPaperFonts() {
   const sans = css.getPropertyValue("--font-pretendard").trim();
   await Promise.all([
     serif
-      ? fonts.load(`600 24px ${serif}`, "영어 듣기 숙제 리포트 Let's")
+      ? fonts.load(`600 24px ${serif}`, "영어 듣기 과제 리포트 Let's")
       : null,
     serif ? fonts.load(`400 13px ${serif}`, "The") : null,
     sans ? fonts.load(`700 13px ${sans}`, "한 번에 맞힘 0123") : null,

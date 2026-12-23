@@ -23,6 +23,7 @@ import {
   savePassageUse,
   validateBankSetReference,
 } from "@/lib/english/bank/service";
+import { englishItemSetChanged } from "@/lib/english/items/capture";
 import {
   draftRejected,
   readEnglishV1Body,
@@ -35,6 +36,9 @@ import {
 import { validateEnglishDraft } from "@/lib/english/validate";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import { requireOwnedEnglishExam } from "@/lib/ownership";
+
+/** 응답이 나간 뒤 새 글을 AI 로 가른다(`items/capture.ts`) — 그 시간까지 이 제한에 든다 */
+export const maxDuration = 300;
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -202,6 +206,7 @@ async function handlePost(request: NextRequest, { params }: RouteContext) {
       if (verified) await savePassageUse(tx, created.id, verified);
       return { row: created, created: true as const };
     });
+    englishItemSetChanged({ store: "question_set", setId: saved.row.id });
     return jsonOk(
       englishSetResponseSchema,
       { data: serializeEnglishSet(saved.row) },

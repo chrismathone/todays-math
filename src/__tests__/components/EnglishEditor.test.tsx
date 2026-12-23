@@ -604,7 +604,7 @@ describe("[EnglishEditor] 읽기 모양 · 칸 높이 · 글꼴 (원장님 2026-
   it("🔴 화면에는 앱 글꼴 하나 — 영어 스튜디오 화면 CSS 에 명조(세리프) 글꼴이 없다", () => {
     for (const file of [
       "src/components/english/EnglishStudio.module.css",
-      "src/components/english/EnglishMaker.module.css",
+      "src/components/english/maker/maker.module.css",
     ]) {
       const css = readFileSync(path.join(process.cwd(), file), "utf8").replace(
         /\/\*[\s\S]*?\*\//g,

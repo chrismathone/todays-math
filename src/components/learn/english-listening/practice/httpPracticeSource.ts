@@ -124,7 +124,11 @@ export function createHttpPracticeSource(): PracticeSource {
       const me = await optional<Partial<PracticeMe>>("me").catch(() => null);
       return me?.grade ?? null;
     },
-    startRun: (input) => call("runs", { method: "POST", body: input }),
+    // 학생 판의 흐름(수정안)은 서버가 정한다(원장님 2026-12-22) — 화면의 칸은 보내지 않는다(요청 계약에 없는 칸이라 400)
+    startRun: ({ revised, ...input }) => {
+      void revised;
+      return call("runs", { method: "POST", body: input });
+    },
     getRun: (runId) => call(`runs/${encodeURIComponent(runId)}`),
     runEvent: (runId, revision, event) =>
       call(`runs/${encodeURIComponent(runId)}/events`, {
@@ -132,6 +136,8 @@ export function createHttpPracticeSource(): PracticeSource {
         body: { revision, event },
       }),
     startExam: (setId) => call("exams", { method: "POST", body: { setId } }),
+    startHomeworkExam: (input) =>
+      call("exams", { method: "POST", body: input }),
     getExam: (examId) => call(`exams/${encodeURIComponent(examId)}`),
     examEvent: (examId, revision, event) =>
       call(`exams/${encodeURIComponent(examId)}/events`, {

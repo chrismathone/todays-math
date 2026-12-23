@@ -29,6 +29,7 @@ import type { Session } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 
 import { studentAccountBlocked } from "./accountBlock";
+import { studentMustChangePassword } from "./studentPasswordPolicy";
 import type { ManagedStudentAccess } from "@/lib/eywa/managedStudentAccess";
 
 /** 학생 Credentials 공급자 id — `signIn("student", …)` · `/api/auth/callback/student` */
@@ -90,7 +91,8 @@ export async function studentTokenFor(
       accountId: row.id,
       studentId: row.studentId,
       name: row.student.name,
-      mustChangePassword: row.mustChangePassword,
+      // 비밀번호 바꾸기는 닫혀 있다(원장님 2026-12-22) — 첫 로그인 표시가 있어도 가두지 않는다
+      mustChangePassword: studentMustChangePassword(row.mustChangePassword),
     },
   };
 }

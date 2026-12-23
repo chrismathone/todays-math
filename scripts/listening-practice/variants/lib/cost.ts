@@ -25,7 +25,13 @@ import {
   parseRoundRef,
   roundLabel,
   variantRoot,
+  type BankRef,
   type RoundRef,
+  type SetRef,
+  BANK_BUNDLES,
+  BANK_NARRATOR_CACHE,
+  BANK_ROOT,
+  BANK_SHARED_DIR,
 } from "./paths";
 import { SAMPLE_RATE } from "./timeline";
 import {
@@ -116,8 +122,11 @@ export function originalWhisper(
   return { runs, minutes: seconds / 60 };
 }
 
-export function ttsSpend(ref: RoundRef) {
-  const cacheDir = clipCacheDir(ref);
+export function ttsSpend(ref: SetRef) {
+  return cacheSpend(clipCacheDir(ref));
+}
+/** 받아 둔 조각 폴더 하나에 든 값. */
+export function cacheSpend(cacheDir: string) {
   let clips = 0;
   let seconds = 0;
   let chars = 0;
@@ -382,6 +391,44 @@ export function allRoundCosts(
     .reduce((n, entry) => n + entry.usd, 0);
   const total = rows.reduce((n, row) => n + row.totalUsd, 0) + unassigned;
   return { rows, unassignedRetryUsd: unassigned, totalUsd: total };
+}
+
+/** 은행의 다시 함 장부 — 변형 장부와 따로. `round` 칸은 «bank/중2/1». */
+export const BANK_RETRY_LEDGER = path.join(
+  BANK_SHARED_DIR,
+  "retry-ledger.jsonl",
+);
+export const bankKey = (ref: BankRef) => `bank/${ref.grade}/${ref.bank}`;
+
+/** 은행 묶음 하나에 든 값 — 합성과 다시 함뿐이다(은행은 유료 전사를 쓰지 않는다). */
+export function bankCost(
+  ref: BankRef,
+  retries = readRetryLedger(BANK_RETRY_LEDGER),
+): number {
+  return (
+    ttsSpend(ref).usd +
+    retries
+      .filter((entry) => entry.round === bankKey(ref))
+      .reduce((n, entry) => n + entry.usd, 0)
+  );
+}
+
+/** 은행 전체에 든 값(같이 쓰는 안내 목소리까지) — 변형에 든 값은 넣지 않는다. */
+export function allBankCosts(): number {
+  const retries = readRetryLedger(BANK_RETRY_LEDGER);
+  let total = retries
+    // 묶음에 속하지 않는 것 — 같이 쓰는 안내 목소리의 다시 함.
+    .filter(
+      (entry) =>
+        entry.round === null || entry.round.startsWith("bank/_shared/"),
+    )
+    .reduce((n, entry) => n + entry.usd, 0);
+  total += cacheSpend(BANK_NARRATOR_CACHE).usd;
+  for (const grade of GRADES)
+    for (const bank of BANK_BUNDLES)
+      if (existsSync(path.join(BANK_ROOT, grade, String(bank))))
+        total += bankCost({ grade, bank }, retries);
+  return total;
 }
 
 /**

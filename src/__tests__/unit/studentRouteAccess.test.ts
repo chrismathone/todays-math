@@ -21,6 +21,7 @@ describe("🔴 학생 API 라우트는 전부 학생 관문을 지난다 (2026-1
   // 시험은 빠진 줄까지 그대로 잠갔다 — 그래서 반대 방향(라우트 파일 → 관문)을 전수로 본다.
   const CLOSED_ON_PURPOSE = new Set([
     "POST /api/learn/math-srs/course/plan", // 결정5: 학생 계획 writer 은퇴, 직접 처리기도 인증 뒤 403
+    "POST /api/learn/password", // 학생은 비밀번호를 못 바꾼다(원장님 2026-12-22) — studentPasswordPolicy.ts
     "POST /api/learn/login", // 로그인한 학생에게는 닫는다 — 로그인 안 한 사람의 갈래가 연다
   ]);
   const root = path.join(process.cwd(), "src/app/api/learn");
@@ -108,7 +109,6 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET|POST /api/learn/math-srs/replay",
       "GET|HEAD /learn",
       "GET|HEAD /learn/lectures",
-      "GET|HEAD /learn/password",
       "GET|HEAD /learn/watch/{id}",
       "GET|HEAD /learn/l/{id}",
       "GET|HEAD /learn/math-srs",
@@ -140,7 +140,6 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "POST /api/learn/watch",
       "POST /api/learn/l/watch/sessions",
       "POST /api/learn/l/watch/events",
-      "POST /api/learn/password",
       // 학생 화면에서 난 오류도 모은다(원장님 2026-09-22) — 보내기 하나뿐, 읽는 것은 없다
       "POST /api/logs/client",
       // 테스트 도구판 — 경로만 연다. 시험용 계정인지는 라우트가 DB 로 본다(원장님 2026-09-28)
@@ -267,11 +266,18 @@ describe("학생 세션 — 허용 목록 밖은 막힌다", () => {
     );
   });
 
-  it("학생 화면 넷", () => {
+  it("🔴 비밀번호 바꾸기는 닫혀 있다 — 화면은 학생 홈으로 · API 는 403 (원장님 2026-12-22)", () => {
+    expect(active("GET", "/learn/password")).toStrictEqual({
+      kind: "redirect",
+      to: "/learn",
+    });
+    expect(active("POST", "/api/learn/password").kind).toBe("forbidden");
+  });
+
+  it("학생 화면 셋", () => {
     for (const p of [
       "/learn",
       "/learn/",
-      "/learn/password",
       "/learn/watch/0a8c2e1b-7a9d-4b5e-8f10-2b3c4d5e6f70",
     ])
       expect(active("GET", p), p).toStrictEqual({ kind: "allow" });
@@ -360,7 +366,6 @@ describe("학생 세션 — 허용 목록 밖은 막힌다", () => {
       ["POST", "/api/learn/textbook/watch/sessions"],
       ["POST", "/api/learn/textbook/watch/events"],
       ["POST", "/api/learn/watch"],
-      ["POST", "/api/learn/password"],
       ["POST", "/api/learn/logout"],
       ["GET", "/api/auth/session"],
       ["GET", "/api/auth/csrf"],

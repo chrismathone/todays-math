@@ -2,9 +2,10 @@ import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import { inspectListeningMedia } from "./inspect";
 import { MAX_DURATION_MS, MAX_PLAYBACK_BYTES } from "./mp3";
 
-type Question = ListeningDraft["groups"][number]["questions"][number] & {
-  audioRange?: { startMs: number; endMs: number };
-};
+type Question = Pick<
+  ListeningDraft["groups"][number]["questions"][number],
+  "id" | "evidence"
+> & { audioRange?: { startMs: number; endMs: number } };
 export interface ListeningWaveClipPlan {
   header: Buffer;
   durationMs: number;

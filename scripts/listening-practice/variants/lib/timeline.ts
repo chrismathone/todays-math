@@ -26,12 +26,14 @@ export const ORIGINAL_TIMING = {
   afterIntroMs: 1500,
   afterStartMs: 1600,
   afterGroupIntroMs: 1000,
+  /** 은행만 — 따로 읽는 «N번.» 과 발문 사이. */
+  numberToPromptMs: 400,
   /** 문항 음원 구간을 대화 끝에서 조금 더 둔다(마지막 숨). */
   itemTailMs: 500,
 } as const;
 
 export type ClipRole =
-  "intro" | "start" | "group" | "prompt" | "line" | "outro";
+  "intro" | "start" | "group" | "number" | "prompt" | "line" | "outro";
 
 export interface ClipStep {
   kind: "clip";
@@ -114,6 +116,12 @@ export function sharedStemNumbers(source: VariantSource): Set<number> {
 export interface PlanOptions {
   /** 처음 안내의 학년(기본 중2 — 시험용). 명령은 늘 `--grade` 로 준다. */
   grade?: GradeKo;
+  /**
+   * 은행만 — «N번.» 을 발문과 다른 조각으로 읽는다(2026-12-22). 문항만 골라 내도 번호가 어긋나지 않게, 문항 구간
+   * (`itemSpans`)은 발문에서 시작하고 «N번.» 과 묶음 안내는 회차를 이어 틀 때만 들린다. 묶음 안내가 있는 문항도
+   * 저마다 제 발문을 다 읽는다(번호만 읽히지 않게).
+   */
+  splitNumbers?: boolean;
   /** 맨 앞 시작 신호음과 그 뒤 쉼. */
   startSignal?: { samples: number; gapMs: number };
 }
@@ -141,7 +149,27 @@ export function planSetAudio(
   silence(ORIGINAL_TIMING.afterStartMs);
   const shared = sharedStemNumbers(source);
   const passages = passageNumbers(source);
-  const prompt = (item: VariantSource["items"][number]) =>
+  if (options.splitNumbers && passages.size)
+    throw new Error("은행에는 한 담화 두 문항을 두지 않습니다.");
+  const prompt = (item: VariantSource["items"][number]) => {
+    if (options.splitNumbers) {
+      clip({
+        clipId: `q${item.number}-number`,
+        role: "number",
+        text: spokenItemNumbers(`${item.number}번.`),
+        narrator: true,
+        itemNumber: item.number,
+      });
+      silence(ORIGINAL_TIMING.numberToPromptMs);
+      clip({
+        clipId: `q${item.number}-prompt`,
+        role: "prompt",
+        text: item.stemSpokenKo ?? item.stemKo,
+        narrator: true,
+        itemNumber: item.number,
+      });
+      return;
+    }
     clip({
       clipId: `q${item.number}-prompt`,
       role: "prompt",
@@ -149,6 +177,7 @@ export function planSetAudio(
       narrator: true,
       itemNumber: item.number,
     });
+  };
   const dialogue = (item: VariantSource["items"][number]) =>
     item.lines.forEach((line, index) => {
       if (index > 0) silence(source.turnPauseMs);
@@ -257,7 +286,7 @@ export interface ItemSpan {
 }
 
 /**
- * 문항 음원 구간: 묶음 안내(있으면) 또는 «N번» 시작 → 마지막 말 끝 + 꼬리.
+ * 문항 음원 구간: 묶음 안내(있으면) 또는 «N번» 시작(«N번» 을 따로 읽는 은행은 발문 시작) → 마지막 말 끝 + 꼬리.
  * 한 담화 두 문항의 뒤 문항(`sharedWith` — 뒤 번호 → 앞 번호)은 앞 문항의 구간을 그대로 쓴다.
  */
 export function itemSpans(
@@ -282,13 +311,17 @@ export function itemSpans(
         ? byItem.get(numbers[position + 1])![0].startSample
         : timeline.totalSamples;
     const lastEnd = lines[lines.length - 1].endSample;
+    // «N번.» 을 따로 읽는 음원(은행)은 발문에서 시작한다.
+    const first = clips.some((clip) => clip.role === "number")
+      ? clips.find((clip) => clip.role === "prompt")!
+      : clips[0];
     const tail = Math.min(
       lastEnd + Math.round(ORIGINAL_TIMING.itemTailMs * SAMPLES_PER_MS),
       nextStart,
     );
     return {
       number,
-      startMs: samplesToMs(clips[0].startSample),
+      startMs: samplesToMs(first.startSample),
       endMs: samplesToMs(tail),
       dialogueStartMs: samplesToMs(lines[0].startSample),
       dialogueEndMs: samplesToMs(lastEnd),

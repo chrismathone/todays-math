@@ -135,6 +135,8 @@ OPTIONAL: dict[str, frozenset[str]] = {
         "rowArrowLane", "columnBraces", "rowStartLabels",
         # 엔진 6차 B6 — 칸 사이 금 위 소수점 · 칸에서 칸으로 화살표(2026-12-09, 초4 2-3-1 · 2-3-3).
         "points", "cellArrows",
+        # 고등 교과서 표(표준정규분포표 · 확률분포표) — 보통 굵기 글자(2026-12-23, 미래엔). 양옆 테두리 없는 꼴은 borders:"open".
+        "textWeight",
     }),
 }
 
@@ -3881,8 +3883,10 @@ def _validate_table(spec: Mapping[str, Any], *, narrow_ok: bool = False) -> None
         raise ValueError('columnTitleAlign 은 "center", "left" 또는 "right" 여야 합니다')
     if "footer" in spec:
         _validate_tape_label(spec["footer"], "footer")
-    if spec.get("borders", "grid") not in ("grid", "columns", "ladder"):
-        raise ValueError('borders 는 "grid", "columns" 또는 "ladder" 여야 합니다')
+    if spec.get("textWeight", "bold") not in ("bold", "normal"):
+        raise ValueError('textWeight 는 "bold" 또는 "normal" 이어야 합니다')
+    if spec.get("borders", "grid") not in ("grid", "columns", "ladder", "open"):
+        raise ValueError('borders 는 "grid", "columns", "ladder" 또는 "open" 이어야 합니다')
     if spec.get("borders") == "ladder" and (spec["headers"] is not None or rows < 2 or cols < 2
                                             or "rowRules" in spec or "columnRules" in spec):
         raise ValueError('borders:"ladder" 는 headers:null · 두 줄 · 두 칸 이상, rowRules · columnRules 없이 씁니다')
@@ -4032,6 +4036,8 @@ def _table(spec: Mapping[str, Any]) -> str:
     below the table and its arrows. rowEndLabels (one string per body row, or "" for no label)
     places text outside the right edge.
     borders:"columns" keeps only interior column dividers; "grid" is the default.
+    borders:"open" keeps every row rule and interior divider but no outer left/right edge
+    (high-school probability tables). textWeight:"normal" sets every cell in regular weight.
 borders:"ladder" (headers:null) draws the short-division ladder of elementary textbooks:
 a vertical rule after the first column and a rule under each row but the last, both only
 beside the value columns — first column = divisors, last row = what remains ("" in column 0).
@@ -4093,7 +4099,9 @@ def _table_layout(
     ladder = spec.get("borders") == "ladder"
     row_rules = spec.get("rowRules", [])
     column_rules = spec.get("columnRules", [])
-    custom_grid = columns_only or ladder or bool(row_rules or column_rules)
+    open_sides = spec.get("borders") == "open"
+    plain = spec.get("textWeight") == "normal"
+    custom_grid = columns_only or ladder or open_sides or bool(row_rules or column_rules)
 
     def label_width(label: str, size: float) -> float:
         return _measured_label(label, size, metrics)[0]
@@ -4212,12 +4220,13 @@ def _table_layout(
                 ring_x = max(xs[i] + 2, min(center - ring_w / 2, xs[i + 1] - ring_w - 2))
                 parts.append(_rect(ring_x, y + 2, ring_w, ring_h, rx=ring_h / 2,
                                    fill="none", sw=1.2))
-            weight = "700" if is_header or (header_column and i == 0) else "400" if ladder else "600"
+            weight = "400" if plain else "700" if is_header or (header_column and i == 0) else "400" if ladder else "600"
             if ladder and str(cell) == "":
                 continue  # 빈 <text> 가 지면 조판에서 옆 칸 라벨을 못 바꾸게 했다(L 밖 첫 칸)
             if block:
                 parts.extend(_tape_text_block(cx, y + (rh - block[1]) / 2, block, fs,
-                                              left=left, weight=weight, muted=i in muted_columns))
+                                              left=left, weight=weight, muted=i in muted_columns,
+                                              center_runs=plain))
             else:
                 parts.append(_text(cx, y + rh / 2, cell, size=fs,
                                    anchor="start" if left else "middle", weight=weight, muted=i in muted_columns))
@@ -4233,7 +4242,7 @@ def _table_layout(
         ys = [top + rh * r for r in range(len(grid) + 1)]
         parts.extend(_table_rules(ys, pad_l, xs[-1], row_rules, () if columns_only else range(len(ys))))
         parts.extend(_table_rules(xs, top, bottom, column_rules,
-                                  range(1, cols) if columns_only else range(cols + 1), vertical=True))
+                                  range(1, cols) if columns_only or open_sides else range(cols + 1), vertical=True))
     elif grid_in_front:
         parts.extend(divider(x) for x in xs[1:-1])
     for r, label in enumerate(row_ends):
@@ -6459,10 +6468,15 @@ def _tape_label_layout(
 
 def _tape_text_block(
     cx: float, top: float, block: tuple[float, float, list], fs: float = 13, *,
-    left: bool = False, weight: str = "400", muted: bool = False,
+    left: bool = False, weight: str = "400", muted: bool = False, center_runs: bool = False,
 ) -> list[str]:
+    """center_runs — 한 덩이짜리 줄은 어림 폭 대신 가운데 기준으로 놓는다(한글 줄이 왼쪽으로 치우치지 않게)."""
     parts = []
     for span, y, runs, advances in block[2]:
+        if center_runs and not left and len(runs) == 1:
+            parts.append(_text(cx, top + y, runs[0], size=fs, anchor="middle",
+                               weight=weight, baseline="alphabetic", muted=muted))
+            continue
         x = cx if left else cx - span / 2
         for run, advance in zip(runs, advances):
             parts.append(_text(x, top + y, run, size=fs, anchor="start",

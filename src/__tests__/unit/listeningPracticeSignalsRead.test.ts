@@ -86,6 +86,8 @@ const practice = createPracticeService({
   catalog,
   now: () => new Date(clock),
   newId: () => uuid(ids++),
+  // 혼자 연습 · 실전을 연 판 — 운영의 학생은 배정된 숙제만(원장님 2026-12-22)
+  selfPractice: true,
 });
 /** 규칙 판마다 새 서비스 — 시험마다 다른 판을 써서 앞 시험의 결과가 섞이지 않게 */
 const service = (rulesVersion: number, over: Partial<SignalServiceDeps> = {}) =>

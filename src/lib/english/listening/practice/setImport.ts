@@ -44,6 +44,7 @@ import {
   type ListeningPracticeImageRef,
   type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
+import type { SharedPracticeSet } from "@/contracts/listeningPracticeBank.contract";
 import {
   decodeMp3,
   MAX_DURATION_MS,
@@ -84,6 +85,26 @@ export interface PracticeImportRefusal {
   message: string;
 }
 
+export interface PracticeImportAudio {
+  path: string;
+  bytes: Buffer;
+  placeholder: string;
+  originalSha256: string;
+  playbackSha256: string;
+  /** 재생 표현(ID3 를 걷은 프레임 열)의 원본 안 자리 */
+  start: number;
+  endExclusive: number;
+  durationMs: number;
+}
+export interface PracticeImportClip {
+  itemId: string;
+  number: number;
+  start: number;
+  endExclusive: number;
+  durationMs: number;
+}
+type Refuse = (code: string, message: string) => unknown;
+
 export interface PracticeImportPlan {
   folder: string;
   /** «중2/2026-2» · «중2/2026-2/low» — 폴더 이름에서 */
@@ -96,24 +117,8 @@ export interface PracticeImportPlan {
   review: number | null;
   /** 같은 음원 구간을 쓰는 문항 묶음(실전 한 걸음 — 둘 이상인 것만) · 문항 번호 */
   steps: number[][];
-  audio: null | {
-    path: string;
-    bytes: Buffer;
-    placeholder: string;
-    originalSha256: string;
-    playbackSha256: string;
-    /** 재생 표현(ID3 를 걷은 프레임 열)의 원본 안 자리 */
-    start: number;
-    endExclusive: number;
-    durationMs: number;
-  };
-  clips: {
-    itemId: string;
-    number: number;
-    start: number;
-    endExclusive: number;
-    durationMs: number;
-  }[];
+  audio: PracticeImportAudio | null;
+  clips: PracticeImportClip[];
   images: {
     key: string;
     file: string;
@@ -287,20 +292,7 @@ export async function planPracticeSetFolder(input: {
     );
   plan.origin = set.kind === "original" ? "original" : "variant";
   plan.sentences = set.items.reduce((n, i) => n + i.sentences.length, 0);
-  // 실전 걸음(같은 구간을 쓰는 이웃 문항 — 검토 F1 · 묶음의 정의는 실전의 `examSteps` 한 곳)과 걸음 사이의 쉼(검토 S1)
-  const steps = examSteps(set);
-  const numbers = (step: (typeof steps)[number]) =>
-    step.items.map((i) => set.items[i]!.number);
-  const segment = (step: (typeof steps)[number]) =>
-    set.items[step.items[0]!]!.audio;
-  plan.steps = steps.filter((s) => s.items.length > 1).map(numbers);
-  for (let i = 1; i < steps.length; i++) {
-    const gap = segment(steps[i]!).startMs - segment(steps[i - 1]!).endMs;
-    if (gap < PRACTICE_CLIP_GAP_WARN_MS)
-      plan.warnings.push(
-        `문항 사이 쉼이 ${gap}ms 입니다(${numbers(steps[i - 1]!).at(-1)} · ${numbers(steps[i]!)[0]}번) — 실전 구간 앞뒤 여유(약 0.1초)에 이웃 소리가 섞일 수 있습니다.`,
-      );
-  }
+  plan.steps = sharedSteps(set, plan.warnings);
   if (set.kind === "original" && !input.nationalImport)
     refuse(
       "NATIONAL_IMPORT_OFF",
@@ -323,62 +315,16 @@ export async function planPracticeSetFolder(input: {
     );
 
   // ── 음원 ──
-  const placeholders = [...new Set(set.items.map((i) => i.audio.assetId))];
-  if (placeholders.length !== 1)
-    refuse(
-      "PLACEHOLDER_MULTI",
-      `세트의 음원 자리표가 ${placeholders.length}개입니다 — 회차 음원 하나만 받습니다.`,
-    );
   const audioPath =
     input.audioPath ??
     (set.kind === "original"
       ? originalAudioPathFor(folder)
       : path.join(folder, "audio.mp3"));
-  let audioBytes: Buffer | null = null;
-  try {
-    audioBytes = await readFile(audioPath);
-    reads.set("audio.mp3", sha256(audioBytes));
-  } catch {
-    refuse("AUDIO_MISSING", "음원 파일을 찾지 못했습니다.");
-  }
-  if (audioBytes && audioBytes.length > PRACTICE_AUDIO_MAX_BYTES) {
-    refuse(
-      "AUDIO_TOO_LARGE",
-      `음원이 ${PRACTICE_AUDIO_MAX_BYTES / 1024 / 1024}MB 를 넘습니다.`,
-    );
-    audioBytes = null;
-  }
-  if (audioBytes && placeholders.length === 1) {
-    try {
-      const validated = await validateListeningDriveMp3(audioBytes);
-      plan.audio = {
-        path: audioPath,
-        bytes: audioBytes,
-        placeholder: placeholders[0]!,
-        originalSha256: validated.originalSha256,
-        playbackSha256: validated.sha256,
-        start: validated.start,
-        endExclusive: validated.endExclusive,
-        durationMs: validated.durationMs,
-      };
-    } catch {
-      refuse("AUDIO_INVALID", "음원이 MP3 로 끝까지 풀리지 않습니다.");
-    }
-  }
+  plan.audio = await readSetAudio(audioPath, set.items, refuse, (bytes) =>
+    reads.set("audio.mp3", sha256(bytes)),
+  );
   if (plan.audio) {
     const audio = plan.audio;
-    // 가변 비트율(VBR)은 거절 — 혼자 연습이 회차 음원 안을 시각으로 옮겨 트는데 VBR 이면 문장 경계가 어긋난다
-    let vbr: string | null = null;
-    try {
-      vbr = practiceVariableBitrate(audio.bytes);
-    } catch {
-      refuse("AUDIO_INVALID", "음원의 프레임 머리를 읽지 못했습니다.");
-    }
-    if (vbr)
-      refuse(
-        "AUDIO_VBR",
-        `음원이 가변 비트율(VBR)입니다 — ${vbr}. 혼자 연습은 음원 안을 시각으로 옮겨 트는데 VBR 이면 브라우저(Safari 등)에서 문장 경계가 어긋납니다. 고정 비트율(CBR)로 다시 구운 뒤 싣습니다.`,
-      );
     if (
       set.kind === "original" &&
       audio.placeholder !== originalAudioPlaceholder(audio.originalSha256)
@@ -414,40 +360,7 @@ export async function planPracticeSetFolder(input: {
           `변형 음원이 그 회차의 원본 음원과 같습니다(${round!.split(path.sep).join("/")}) — 원본을 변형으로 싣지 않습니다.`,
         );
     }
-    const late = set.items.filter((i) => i.audio.endMs > audio.durationMs);
-    if (late.length)
-      refuse(
-        "AUDIO_SHORT",
-        `음원(${audio.durationMs}ms)보다 늦게 끝나는 문항이 있습니다: ${late.map((i) => i.number).join(", ")}번.`,
-      );
-    else
-      try {
-        const ranges = practiceClipRanges(audio.bytes, set.items);
-        const playback = audio.bytes.subarray(audio.start, audio.endExclusive);
-        for (const [position, range] of ranges.entries()) {
-          const item = set.items[position]!;
-          const decoded = await decodeMp3(
-            playback.subarray(range.start, range.endExclusive),
-            {
-              maxDurationMs: MAX_DURATION_MS,
-              maxPlaybackBytes: MAX_PLAYBACK_BYTES,
-            },
-            async () => {},
-          );
-          if (decoded.durationMs < item.audio.endMs - item.audio.startMs)
-            throw new Error("short");
-          plan.clips.push({
-            itemId: item.itemId,
-            number: item.number,
-            start: range.start,
-            endExclusive: range.endExclusive,
-            durationMs: decoded.durationMs,
-          });
-        }
-      } catch {
-        plan.clips = [];
-        refuse("CLIP", "실전 문항 구간을 MP3 프레임으로 잘라 풀지 못했습니다.");
-      }
+    plan.clips = await cutSetClips(audio, set.items, refuse);
   }
 
   // ── 그림 ──
@@ -574,12 +487,146 @@ export async function planPracticeSetFolder(input: {
 }
 
 /**
+ * 실전 걸음(같은 구간을 쓰는 이웃 문항 — 검토 F1 · 묶음의 정의는 실전의 `examSteps` 한 곳) 가운데 문항이 둘 이상인 것의 번호.
+ * 걸음 사이의 쉼이 짧으면 `warnings` 에 적는다(검토 S1).
+ */
+export function sharedSteps(
+  set: Pick<ListeningPracticeSet, "items">,
+  warnings: string[],
+): number[][] {
+  const steps = examSteps(set);
+  const numbers = (step: (typeof steps)[number]) =>
+    step.items.map((i) => set.items[i]!.number);
+  const segment = (step: (typeof steps)[number]) =>
+    set.items[step.items[0]!]!.audio;
+  for (let i = 1; i < steps.length; i++) {
+    const gap = segment(steps[i]!).startMs - segment(steps[i - 1]!).endMs;
+    if (gap < PRACTICE_CLIP_GAP_WARN_MS)
+      warnings.push(
+        `문항 사이 쉼이 ${gap}ms 입니다(${numbers(steps[i - 1]!).at(-1)} · ${numbers(steps[i]!)[0]}번) — 실전 구간 앞뒤 여유(약 0.1초)에 이웃 소리가 섞일 수 있습니다.`,
+      );
+  }
+  return steps.filter((s) => s.items.length > 1).map(numbers);
+}
+
+/** 세트의 음원 한 벌 — 자리표가 하나이고, 상한 안이고, 고정 비트율의 MP3 로 끝까지 풀리는가. 못 읽으면 거절을 적고 null */
+export async function readSetAudio(
+  file: string,
+  items: ListeningPracticeSet["items"],
+  refuse: Refuse,
+  onRead?: (bytes: Buffer) => unknown,
+): Promise<PracticeImportAudio | null> {
+  const placeholders = [...new Set(items.map((i) => i.audio.assetId))];
+  if (placeholders.length !== 1)
+    refuse(
+      "PLACEHOLDER_MULTI",
+      `세트의 음원 자리표가 ${placeholders.length}개입니다 — 회차 음원 하나만 받습니다.`,
+    );
+  let bytes: Buffer;
+  try {
+    bytes = await readFile(file);
+  } catch {
+    refuse("AUDIO_MISSING", "음원 파일을 찾지 못했습니다.");
+    return null;
+  }
+  onRead?.(bytes);
+  if (bytes.length > PRACTICE_AUDIO_MAX_BYTES) {
+    refuse(
+      "AUDIO_TOO_LARGE",
+      `음원이 ${PRACTICE_AUDIO_MAX_BYTES / 1024 / 1024}MB 를 넘습니다.`,
+    );
+    return null;
+  }
+  if (placeholders.length !== 1) return null;
+  let audio: PracticeImportAudio;
+  try {
+    const validated = await validateListeningDriveMp3(bytes);
+    audio = {
+      path: file,
+      bytes,
+      placeholder: placeholders[0]!,
+      originalSha256: validated.originalSha256,
+      playbackSha256: validated.sha256,
+      start: validated.start,
+      endExclusive: validated.endExclusive,
+      durationMs: validated.durationMs,
+    };
+  } catch {
+    refuse("AUDIO_INVALID", "음원이 MP3 로 끝까지 풀리지 않습니다.");
+    return null;
+  }
+  // 가변 비트율(VBR)은 거절 — 혼자 연습이 회차 음원 안을 시각으로 옮겨 트는데 VBR 이면 문장 경계가 어긋난다
+  let vbr: string | null = null;
+  try {
+    vbr = practiceVariableBitrate(bytes);
+  } catch {
+    refuse("AUDIO_INVALID", "음원의 프레임 머리를 읽지 못했습니다.");
+  }
+  if (vbr)
+    refuse(
+      "AUDIO_VBR",
+      `음원이 가변 비트율(VBR)입니다 — ${vbr}. 혼자 연습은 음원 안을 시각으로 옮겨 트는데 VBR 이면 브라우저(Safari 등)에서 문장 경계가 어긋납니다. 고정 비트율(CBR)로 다시 구운 뒤 싣습니다.`,
+    );
+  return audio;
+}
+
+/** 문항마다의 실전 구간 — 음원 안에 있고, 잘라 낸 조각이 저마다 끝까지 풀리는가. 아니면 거절을 적고 빈 배열 */
+export async function cutSetClips(
+  audio: PracticeImportAudio,
+  items: ListeningPracticeSet["items"],
+  refuse: Refuse,
+): Promise<PracticeImportClip[]> {
+  const late = items.filter((i) => i.audio.endMs > audio.durationMs);
+  if (late.length) {
+    refuse(
+      "AUDIO_SHORT",
+      `음원(${audio.durationMs}ms)보다 늦게 끝나는 문항이 있습니다: ${late.map((i) => i.number).join(", ")}번.`,
+    );
+    return [];
+  }
+  const clips: PracticeImportClip[] = [];
+  try {
+    const playback = audio.bytes.subarray(audio.start, audio.endExclusive);
+    for (const [position, range] of practiceClipRanges(
+      audio.bytes,
+      items,
+    ).entries()) {
+      const item = items[position]!;
+      const decoded = await decodeMp3(
+        playback.subarray(range.start, range.endExclusive),
+        {
+          maxDurationMs: MAX_DURATION_MS,
+          maxPlaybackBytes: MAX_PLAYBACK_BYTES,
+        },
+        async () => {},
+      );
+      if (decoded.durationMs < item.audio.endMs - item.audio.startMs)
+        throw new Error("short");
+      clips.push({
+        itemId: item.itemId,
+        number: item.number,
+        start: range.start,
+        endExclusive: range.endExclusive,
+        durationMs: decoded.durationMs,
+      });
+    }
+  } catch {
+    refuse("CLIP", "실전 문항 구간을 MP3 프레임으로 잘라 풀지 못했습니다.");
+    return [];
+  }
+  return clips;
+}
+
+/**
  * 문항 id 가 다른 세트와 겹치면 계획에 거절(`ITEM_ID_COLLISION`)을 더한다(연습 서버 6차 S22). 겹침의 상대는 같은 실행에서 앞서 계획한
  * 폴더(`planned` — 문항 id → 세트 id · 이 계획의 id 를 여기에 더한다 · 거절된 폴더도 — 고쳐 실을 때 어차피 겹친다)와, `db` 가 있으면
  * DB 의 실린 판 전부(옛 판까지 — `readPracticeItemIdOwners`). 같은 세트의 id 는 겹침이 아니다. CLI 가 폴더마다 계획 뒤에 부른다.
  */
 export async function checkPracticeItemIdCollisions(
-  plan: PracticeImportPlan,
+  plan: {
+    set: SharedPracticeSet | null;
+    refusals: PracticeImportRefusal[];
+  },
   context: { planned: Map<string, string>; db: PracticeSql | null },
 ) {
   const set = plan.set;
@@ -612,7 +659,7 @@ const UUID_SHAPE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** 세트 안의 uuid 꼴 글자 가운데 소문자 한 꼴(`practiceId`)이 아닌 것의 자리(`items.0.itemId` 꼴) */
-function upperCaseIds(value: unknown, at: string[] = []): string[] {
+export function upperCaseIds(value: unknown, at: string[] = []): string[] {
   if (typeof value === "string")
     return UUID_SHAPE.test(value) && value !== practiceId(value)
       ? [at.join(".") || "세트"]
@@ -795,6 +842,90 @@ export const practiceAudioAssetId = (
 ) => practiceStoreUuid(`audio:${carrierSetId}:${originalSha256}`);
 
 /**
+ * 음원을 운반 세트의 자산으로 올리고(있으면 다시 씀), 세트의 음원 자리표를 그 자산으로 바꾼다. 매체 지도의 음원 쪽도 같이 낸다.
+ */
+export async function storeSetAudio<Set extends SharedPracticeSet>(
+  plan: { set: Set; audio: PracticeImportAudio; clips: PracticeImportClip[] },
+  ownerId: string,
+  store: PracticeAudioStore,
+  now: Date,
+): Promise<{
+  uploaded: "uploaded" | "reused";
+  assetId: string;
+  set: Set;
+  media: Omit<PracticeSetMedia, "images">;
+}> {
+  const { audio } = plan;
+  const carrierSetId = await store.ensureCarrier(ownerId, now);
+  const assetId = practiceAudioAssetId(carrierSetId, audio.originalSha256);
+  const playbackBytes = audio.endExclusive - audio.start;
+  const found = await store.findAsset(assetId);
+  if (found) {
+    if (
+      found.setId !== carrierSetId ||
+      found.ownerId !== ownerId ||
+      found.state !== "ready" ||
+      found.playbackSha256 !== audio.playbackSha256 ||
+      found.playbackBytes !== playbackBytes
+    )
+      throw new Error("같은 ID 의 음원 자산이 이 음원과 다릅니다.");
+    try {
+      await store.checkAsset(assetId);
+    } catch {
+      throw new Error(
+        "같은 ID 의 음원 자산이 있지만 저장소의 객체가 없습니다 — 자산을 정리한 뒤 다시 싣습니다.",
+      );
+    }
+  } else
+    await store.putAsset({
+      assetId,
+      carrierSetId,
+      ownerId,
+      bytes: audio.bytes,
+      playback: {
+        start: audio.start,
+        endExclusive: audio.endExclusive,
+        sha256: audio.playbackSha256,
+        durationMs: audio.durationMs,
+      },
+      now,
+    });
+  return {
+    uploaded: found ? "reused" : "uploaded",
+    assetId,
+    set: {
+      ...plan.set,
+      items: plan.set.items.map((item) => ({
+        ...item,
+        audio: { ...item.audio, assetId },
+      })),
+    },
+    media: {
+      v: 1,
+      carrierSetId,
+      ownerId,
+      audio: [
+        {
+          placeholder: audio.placeholder,
+          assetId,
+          mimeType: "audio/mpeg",
+          originalSha256: audio.originalSha256,
+          playbackSha256: audio.playbackSha256,
+          playbackBytes,
+          durationMs: audio.durationMs,
+        },
+      ],
+      clips: Object.fromEntries(
+        plan.clips.map(({ itemId, start, endExclusive, durationMs }) => [
+          itemId,
+          { assetId, start, endExclusive, durationMs },
+        ]),
+      ),
+    },
+  };
+}
+
+/**
  * 계획대로 쓴다. 거절이 하나라도 있으면 아무것도 쓰지 않고 던진다.
  * 차례: 지금 판과 지문이 같으면 끝(쓰지 않음) → 운반 세트 → 음원 자산(있으면 다시 씀) → [그림 · 판] 한 거래.
  */
@@ -829,77 +960,14 @@ export async function applyPracticeImportPlan(
       images: { inserted: 0, existing: 0 },
     };
 
-  const carrierSetId = await deps.audio.ensureCarrier(ownerId, now);
-  const assetId = practiceAudioAssetId(carrierSetId, audio.originalSha256);
-  const playbackBytes = audio.endExclusive - audio.start;
-  const found = await deps.audio.findAsset(assetId);
-  let uploaded: "uploaded" | "reused" = "reused";
-  if (found) {
-    if (
-      found.setId !== carrierSetId ||
-      found.ownerId !== ownerId ||
-      found.state !== "ready" ||
-      found.playbackSha256 !== audio.playbackSha256 ||
-      found.playbackBytes !== playbackBytes
-    )
-      throw new Error("같은 ID 의 음원 자산이 이 음원과 다릅니다.");
-    try {
-      await deps.audio.checkAsset(assetId);
-    } catch {
-      throw new Error(
-        "같은 ID 의 음원 자산이 있지만 저장소의 객체가 없습니다 — 자산을 정리한 뒤 다시 싣습니다.",
-      );
-    }
-  } else {
-    await deps.audio.putAsset({
-      assetId,
-      carrierSetId,
-      ownerId,
-      bytes: audio.bytes,
-      playback: {
-        start: audio.start,
-        endExclusive: audio.endExclusive,
-        sha256: audio.playbackSha256,
-        durationMs: audio.durationMs,
-      },
-      now,
-    });
-    uploaded = "uploaded";
-  }
-
-  const stored: ListeningPracticeSet = {
-    ...set,
-    items: set.items.map((item) => ({
-      ...item,
-      audio: { ...item.audio, assetId },
-    })),
-  };
-  const media: PracticeSetMedia = {
-    v: 1,
-    carrierSetId,
+  const { uploaded, assetId, ...stored } = await storeSetAudio(
+    { set, audio, clips: plan.clips },
     ownerId,
-    audio: [
-      {
-        placeholder: audio.placeholder,
-        assetId,
-        mimeType: "audio/mpeg",
-        originalSha256: audio.originalSha256,
-        playbackSha256: audio.playbackSha256,
-        playbackBytes,
-        durationMs: audio.durationMs,
-      },
-    ],
-    clips: Object.fromEntries(
-      plan.clips.map((c) => [
-        c.itemId,
-        {
-          assetId,
-          start: c.start,
-          endExclusive: c.endExclusive,
-          durationMs: c.durationMs,
-        },
-      ]),
-    ),
+    deps.audio,
+    now,
+  );
+  const media: PracticeSetMedia = {
+    ...stored.media,
     images: Object.fromEntries(
       plan.images.map((i) => [
         i.key,
@@ -928,7 +996,7 @@ export async function applyPracticeImportPlan(
         })
       ]++;
     const put = await putPracticeSetVersion(tx, {
-      set: stored,
+      set: stored.set,
       media,
       contentSha256: plan.contentSha256!,
       source: {
