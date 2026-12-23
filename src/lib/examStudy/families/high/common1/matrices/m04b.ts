@@ -350,7 +350,7 @@ export const m04b: readonly HighSpec[] = [
         -1,
         1,
         1,
-        6,
+        5,
         [0, 0],
       ],
       [
@@ -441,24 +441,25 @@ export const m04b: readonly HighSpec[] = [
           [0, 1].map((j) => linT([lin(i, j)[0], 0, lin(i, j)[1]])),
         ),
       );
-      const odd = n % 2 === 1;
+      // 지수가 짝수이면 (AB)^n=(kE)^{n/2}이어서 A, B, x를 쓰지 않고 답이 나온다.
+      need(n % 2 === 1, "지수가 짝수이면 A, B, x 없이 (AB)^n이 정해집니다.");
       const m = Math.floor(n / 2);
       const c = k ** m;
       const I = eye();
       const sc = (s: number, X: M) => X.map((r) => r.map((x) => s * x));
-      const tail = odd ? P : I;
-      const v = sc(c, tail);
+      const v = sc(c, P);
       const [An, Bn] = [pow(A, n), pow(B, n)];
       const kE = k === 1 ? "E" : `${k === -1 ? "-" : k}E`;
       const powKE = k === 1 ? `E^{${m}}` : `(${kE})^{${m}}`;
       const cT = (s: number) => (s === 1 ? "" : s === -1 ? "-" : `${s}`);
-      const named = (s: number) => `${cT(s)}${odd ? "AB" : "E"}`;
+      const named = (s: number) => `${cT(s)}AB`;
       const at = pt(bi + 1, bj + 1);
       // 절댓값이 2000 이상인 성분이 든 행렬은 보기로 쓰지 않는다.
       const small = (X: M, why: string): [M, string][] =>
         X.flat().every((u) => Math.abs(u) < 2000) ? [[X, why]] : [];
       return {
-        branch: odd ? "지수가 홀수" : "지수가 짝수",
+        // 지수는 늘 홀수이다. (kE)^m 의 부호를 따지는지로 가른다.
+        branch: k < 0 ? "지수가 홀수, k가 음수" : "지수가 홀수, k가 양수",
         slots: [
           mat(A),
           mat([
@@ -473,20 +474,14 @@ export const m04b: readonly HighSpec[] = [
           `$AB=${PxT}$이다.`,
           `$(AB)^2$의 $${at}$ 성분은 $${linT([q2, q1, q0], "x^2", "x")}$이고 이것이 $${want(bi, bj)}$와 같으므로 $${linT([q2, q1, qc], "x^2", "x")}=0$, $${co(q2)}${fx(roots[0])}${fx(roots[1])}=0$에서 $x=${roots[0]}$ 또는 $x=${roots[1]}$이다.`,
           `$x=${rej}$이면 $AB=${mat(Pr)}$이고 $(AB)^2=${mat(Pr2)}$이므로 $(AB)^2=${kE}$를 만족시키지 않아 버린다. $x=${x0}$이면 $AB=${mat(P)}$이고 $(AB)^2=${mat(P2)}=${kE}$이므로 맞는다.`,
-          odd
-            ? `$${n}=2\\times ${m}+1$이므로 $(AB)^{${n}}=((AB)^2)^{${m}}AB=${powKE}AB=${named(c)}$이다.`
-            : `$${n}=2\\times ${m}$이므로 $(AB)^{${n}}=((AB)^2)^{${m}}=${powKE}=${named(c)}$이다.`,
+          `$${n}=2\\times ${m}+1$이므로 $(AB)^{${n}}=((AB)^2)^{${m}}AB=${powKE}AB=${named(c)}$이다.`,
           `따라서 $(AB)^{${n}}=${mat(v)}$이다.`,
         ],
         wrong: wrongMats(v, [
-          ...(odd
-            ? [
-                [
-                  sc(c, Pr),
-                  `버려야 할 $x=${rej}$를 택하여 $AB=${mat(Pr)}$로 놓고 $(AB)^{${n}}=${named(c)}$로 계산하였다.`,
-                ] as [M, string],
-              ]
-            : []),
+          [
+            sc(c, Pr),
+            `버려야 할 $x=${rej}$를 택하여 $AB=${mat(Pr)}$로 놓고 $(AB)^{${n}}=${named(c)}$로 계산하였다.`,
+          ],
           ...small(
             mul(An, Bn),
             `$(AB)^{${n}}$을 $A^{${n}}B^{${n}}$으로 보았다.`,
@@ -494,7 +489,7 @@ export const m04b: readonly HighSpec[] = [
           ...(k < 0
             ? [
                 [
-                  sc(-c, tail),
+                  sc(-c, P),
                   `$${kE}$를 ${m % 2 ? "홀수" : "짝수"} 번 곱한 것의 부호를 반대로 보아 $${powKE}=${cT(-c)}E$로 계산하였다.`,
                 ] as [M, string],
               ]
@@ -502,42 +497,33 @@ export const m04b: readonly HighSpec[] = [
           ...(k !== 1
             ? [
                 [
-                  sc(k * m, tail),
+                  sc(k * m, P),
                   `거듭제곱 $${powKE}$을 실수배 $${m}\\times ${wrap(k)}E$로 보아 $${named(k * m)}$로 계산하였다.`,
                 ] as [M, string],
                 [
-                  sc(k, tail),
+                  sc(k, P),
                   `$${powKE}$에서 지수를 $E$에만 붙여 $${kE}$로 보았다.`,
                 ] as [M, string],
               ]
             : [
                 [
-                  sc(m, tail),
+                  sc(m, P),
                   `거듭제곱 $E^{${m}}$을 실수배 $${m}E$로 보아 $${named(m)}$로 계산하였다.`,
                 ] as [M, string],
               ]),
-          odd
-            ? ([
-                sc(c, I),
-                `$(AB)^{${n}}=((AB)^2)^{${m}}AB$에서 $AB$를 곱하지 않았다.`,
-              ] as [M, string])
-            : ([
-                sc(c, P),
-                `$${n}=2\\times ${m}$인데 $AB$를 한 번 더 곱하여 $(AB)^{${n}}=((AB)^2)^{${m}}AB$로 보았다.`,
-              ] as [M, string]),
+          [
+            sc(c, I),
+            `$(AB)^{${n}}=((AB)^2)^{${m}}AB$에서 $AB$를 곱하지 않았다.`,
+          ],
           ...small(
             mul(Bn, An),
             `$(AB)^{${n}}$을 $B^{${n}}A^{${n}}$으로 보았다.`,
           ),
           // 위의 오답이 모자랄 때만 쓰인다. 두 2×2 행렬의 BA도 (BA)^2=kE이다.
-          ...(odd
-            ? [
-                [
-                  sc(c, mul(B, A)),
-                  `곱하는 순서를 바꾸어 $BA=${mat(mul(B, A))}$를 구해 $(BA)^{${n}}$을 계산하였다.`,
-                ] as [M, string],
-              ]
-            : []),
+          [
+            sc(c, mul(B, A)),
+            `곱하는 순서를 바꾸어 $BA=${mat(mul(B, A))}$를 구해 $(BA)^{${n}}$을 계산하였다.`,
+          ],
         ]),
       };
     },
@@ -545,6 +531,8 @@ export const m04b: readonly HighSpec[] = [
       const km = /^(-?\d*)E$/.exec(kE.trim());
       need(!!km, "kE를 읽을 수 없습니다.");
       const k = km![1] === "" ? 1 : km![1] === "-" ? -1 : Number(km![1]);
+      // 지수가 짝수이면 (AB)^n=(kE)^{n/2}이어서 A, B, x가 답에 쓰이지 않는다.
+      need(Number(n) % 2 === 1, "지수가 짝수입니다.");
       const Px = mMul(readM(a), readM(b));
       const Q = mMul(Px, Px);
       const eqs = [0, 1].flatMap((i) =>

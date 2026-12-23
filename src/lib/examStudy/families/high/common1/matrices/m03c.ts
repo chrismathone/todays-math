@@ -667,92 +667,117 @@ export const m03c: readonly HighSpec[] = [
     key: "profit-price-bound",
     format: "서술형",
     difficulty: "심화상",
-    title: "이익을 견주어 정하는 판매가의 범위",
+    title: "세 가게의 이익을 견주어 정하는 판매가의 범위",
     ability: "problem_solving",
-    plan: "개수의 행렬과 판매가·원가의 행렬의 곱으로 두 가게의 이익을 x의 일차식으로 나타내고, 이익의 부등식을 음수로 나누어 x의 위 끝을 구한 뒤, 원가보다 크다는 조건으로 아래 끝을 정해 그 사이의 100의 배수를 센다.",
-    why: "곱의 성분으로 이익의 식을 세운 뒤 x의 계수가 음수여서 부등호의 방향을 바꾸어야 하고, 이익의 조건은 위 끝만 정하므로 원가 조건으로 아래 끝을 정해 두 조건을 함께 써야 개수가 정해진다.",
+    plan: "개수의 행렬과 판매가·원가의 행렬의 곱으로 세 가게의 이익을 x의 일차식으로 나타내고, 한 가게의 이익이 나머지 두 가게의 이익보다 각각 많을 두 부등식을 음수로 나누어 풀어 두 위 끝 가운데 작은 쪽을 고른 뒤, 원가보다 크다는 조건으로 아래 끝을 정해 그 사이의 100의 배수를 센다.",
+    why: "곱의 성분으로 세 가게의 이익의 식을 세운 뒤 두 부등식에서 모두 부등호의 방향을 바꾸어야 하고, 두 위 끝 가운데 어느 가게와 견준 조건이 범위를 정하는지 가려야 하며, 이익의 조건은 위 끝만 정하므로 원가 조건으로 아래 끝을 정해 세 조건을 함께 써야 개수가 정해진다.",
     concepts: [1, 4],
     pre: [TABLE, INEQUALITY],
-    prompt: [
-      `다음 첫째 표는 두 가게 갑, 을에서 하루 동안 팔린 세 가지 상품의 개수를, 둘째 표는 상품 한 개의 판매가와 원가를 나타낸 것이다.\n\n$@$\n\n(단위: 원)\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 하자. 행렬 $AB$를 이용하여 가게 을의 하루 이익이 가게 갑의 하루 이익보다 많게 되는 $x$의 값의 개수를 구하고, 그 과정을 서술하시오. (단, $x$는 @의 원가보다 큰 $100$의 배수이고, 이익은 판매가의 총합에서 원가의 총합을 뺀 값이다.)`,
-      `다음 첫째 표는 두 가게 갑, 을에서 하루 동안 팔린 세 가지 상품의 개수를, 둘째 표는 상품 한 개의 판매가와 원가를 나타낸 것이다.\n\n$@$\n\n(단위: 원)\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 하자. 행렬 $AB$를 이용하여 가게 갑의 하루 이익이 가게 을의 하루 이익보다 많게 되는 $x$의 값의 개수를 구하고, 그 과정을 서술하시오. (단, $x$는 @의 원가보다 큰 $100$의 배수이고, 이익은 판매가의 총합에서 원가의 총합을 뺀 값이다.)`,
-    ],
+    prompt: `다음 첫째 표는 세 가게 갑, 을, 병에서 하루 동안 팔린 세 가지 상품의 개수를, 둘째 표는 상품 한 개의 판매가와 원가를 나타낸 것이다.\n\n$@$\n\n(단위: 원)\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 하자. 행렬 $AB$를 이용하여 가게 @의 하루 이익이 나머지 두 가게의 하루 이익보다 모두 많게 되는 $x$의 값의 개수를 구하고, 그 과정을 서술하시오. (단, $x$는 @의 원가보다 큰 $100$의 배수이고, 이익은 판매가의 총합에서 원가의 총합을 뺀 값이다.)`,
     args: [
       [
         ["찐빵", "호떡", "붕어빵"],
-        [12, 15, 16],
-        [15, 16, 10],
+        [
+          [12, 15, 16],
+          [15, 16, 10],
+          [13, 10, 19],
+        ],
         [1500, 2000],
         [900, 1200, 1000],
       ],
       [
         ["팥빙수", "식혜", "떡"],
-        [18, 25, 12],
-        [10, 20, 30],
+        [
+          [18, 25, 12],
+          [10, 20, 30],
+          [23, 27, 8],
+        ],
         [1200, 900],
         [700, 600, 2000],
       ],
       [
         ["머핀", "스콘", "타르트"],
-        [22, 12, 14],
-        [30, 14, 8],
+        [
+          [22, 12, 14],
+          [30, 14, 8],
+          [10, 17, 16],
+        ],
         [1000, 2000],
         [600, 1700, 3000],
       ],
       [
         ["카레", "짜장", "볶음밥"],
-        [22, 20, 10],
-        [16, 15, 25],
+        [
+          [22, 20, 10],
+          [16, 15, 25],
+          [19, 11, 30],
+        ],
         [2500, 1800],
         [1500, 1000, 1250],
       ],
       [
         ["와플", "도넛", "케이크"],
-        [14, 24, 20],
-        [15, 30, 12],
+        [
+          [14, 24, 20],
+          [15, 30, 12],
+          [25, 18, 7],
+        ],
         [3000, 1500],
         [1800, 900, 2500],
       ],
-    ] as [
-      goods: string[],
-      g: number[],
-      e: number[],
-      S: number[],
-      C: number[],
-    ][],
-    make(goods: string[], g: number[], e: number[], S: number[], C: number[]) {
+    ] as [goods: string[], H: number[][], S: number[], C: number[]][],
+    make(goods: string[], H: number[][], S: number[], C: number[]) {
+      const names = ["갑", "을", "병"];
       const m = [S[0] - C[0], S[1] - C[1]];
-      // 이익이 더 많아야 하는 가게(form 0이면 을, 1이면 갑)가 셋째 상품을 덜 팔아 x의 계수가 음수가 된다.
-      const form = e[2] < g[2] ? 0 : 1;
-      const [w, l] = form ? [g, e] : [e, g];
-      const [wN, lN] = form ? ["갑", "을"] : ["을", "갑"];
-      const d = w[2] - l[2];
-      need(d < 0, "x의 계수가 음수가 아닙니다.");
+      // 이익이 가장 많아야 하는 가게가 셋째 상품을 가장 적게 팔아, 두 부등식의 x의 계수가 모두 음수가 된다.
+      const W = H.findIndex((h) => H.every((k) => k === h || k[2] > h[2]));
+      need(W >= 0, "셋째 상품을 가장 적게 판 가게가 하나가 아닙니다.");
+      const L = [0, 1, 2].filter((i) => i !== W);
       const P = (h: number[]) => h[0] * m[0] + h[1] * m[1] - h[2] * C[2];
-      const [pg, pe] = [P(g), P(e)];
-      const [pw, pl] = form ? [pg, pe] : [pe, pg];
-      const bound = (pl - pw) / d;
-      const xs: number[] = [];
-      for (let x = 100; x < bound; x += 100) if (x > C[2]) xs.push(x);
+      const p = H.map(P);
+      const d = L.map((i) => H[W][2] - H[i][2]);
+      const k = L.map((i) => p[i] - p[W]);
+      const U = L.map((_, j) => k[j] / d[j]);
+      const between = (lo: number, hi: number) => {
+        const xs: number[] = [];
+        for (let x = 100; x < hi; x += 100) if (x > lo) xs.push(x);
+        return xs;
+      };
+      // 위 끝을 정하는 쪽(t)과 정하지 않는 쪽(f)
+      const [t, f] = U[0] < U[1] ? [0, 1] : [1, 0];
+      const xs = between(C[2], U[t]);
       const v = xs.length;
-      // 두 조건이 모두 일한다: 원가 조건이 아래 끝을, 이익의 조건이 위 끝을 정하고 사이에 둘 이상 남는다.
+      // 세 조건이 모두 일한다: 원가 조건이 아래 끝을, 두 이익 조건 가운데 하나가 위 끝을 정하고 사이에 둘 이상 남으며,
+      // 다른 이익 조건만 쓰거나 원가 조건을 빼면 개수가 달라진다.
       need(v >= 2, "원가와 이익의 조건 사이에 100의 배수가 둘 이상 없습니다.");
-      const noCost = Math.ceil(bound / 100) - 1;
+      const loose = between(C[2], U[f]).length;
+      need(loose > v, "위 끝을 고르지 않아도 개수가 같습니다.");
+      const noCost = between(0, U[t]).length;
       need(noCost > v, "원가 조건이 개수를 바꾸지 않습니다.");
+      need(
+        H.every((h) => P(h) + h[2] * (C[2] + 100) > 0),
+        "이익이 음수인 가게가 있습니다.",
+      );
       const lin = (h: number[], c0: number) => linT([h[2], 0, c0]);
       const sale = (h: number[]) => h[0] * S[0] + h[1] * S[1];
       const cost = (h: number[]) => h[0] * C[0] + h[1] * C[1] + h[2] * C[2];
-      const bT = frT(bound);
+      const PT = H.map((h, i) => lin(h, p[i]));
+      const UT = U.map(frT);
+      const [wN, lN] = [names[W], L.map((i) => names[i])];
+      const ABT = `\\begin{pmatrix}${H.map((h) => `${lin(h, sale(h))}&${cost(h)}`).join("\\\\")}\\end{pmatrix}`;
+      const profitsT = `갑, 을, 병의 이익은 차례로 ${PT.map((s) => `$${s}$`).join(", ")}`;
+      const PL = (j: number) => linT([d[j], 0, -k[j]]);
       return {
-        branch: form
-          ? "갑의 이익이 더 많아야 하고 x의 계수가 음수"
-          : "을의 이익이 더 많아야 하고 x의 계수가 음수",
-        form,
+        branch:
+          H[L[t]][2] > H[L[f]][2]
+            ? "위 끝을 정하는 가게가 셋째 상품을 더 많이 판 가게"
+            : "위 끝을 정하는 가게가 셋째 상품을 더 적게 판 가게",
         slots: [
-          table("가게", goods, [
-            ["갑", g],
-            ["을", e],
-          ]),
+          table(
+            "가게",
+            goods,
+            H.map((h, i) => [names[i], h]),
+          ),
           table(
             "상품",
             ["판매가", "원가"],
@@ -762,47 +787,48 @@ export const m03c: readonly HighSpec[] = [
               [goods[2], ["x", C[2]]],
             ],
           ),
+          wN,
           goods[2],
         ],
         answer: `$${v}$`,
         steps: [
-          `$AB$의 제$1$행, 제$2$행의 두 성분은 차례로 가게 갑, 을의 판매가의 총합과 원가의 총합이므로, 같은 행의 두 성분의 차가 그 가게의 이익이다.`,
+          `$AB$의 제$1$행, 제$2$행, 제$3$행의 두 성분은 차례로 가게 갑, 을, 병의 판매가의 총합과 원가의 총합이므로, 그 차가 이익이다.`,
           row(
-            `$AB=\\begin{pmatrix}${lin(g, sale(g))}&${cost(g)}\\\\${lin(e, sale(e))}&${cost(e)}\\end{pmatrix}$이므로 갑의 이익은 $${lin(g, pg)}$, 을의 이익은 $${lin(e, pe)}$이다.`,
-            `$AB$를 계산했으나 두 가게의 이익을 $x$의 식으로 나타내지 못했다.`,
+            `$AB=${ABT}$이므로 ${profitsT}이다.`,
+            `$AB$를 계산했으나 세 가게의 이익을 $x$의 식으로 나타내지 못했다.`,
             [
-              `상품마다 한 개의 이익 $${m[0]}$, $${m[1]}$, $${linT([1, 0, -C[2]])}$에 개수를 곱해 더해도 갑의 이익은 $${lin(g, pg)}$, 을의 이익은 $${lin(e, pe)}$이다.`,
-              `${lin(g, pg)};${lin(e, pe)}`,
+              `$AB\\begin{pmatrix}1\\\\-1\\end{pmatrix}$의 성분은 $AB$의 각 행의 두 성분의 차이므로, 이 곱을 계산해도 ${profitsT}이다.`,
+              PT.join(";"),
             ],
             [
-              `원가의 총합을 빼지 않고 판매가의 총합을 이익으로 보아 $${lin(g, sale(g))}$, $${lin(e, sale(e))}$로 놓았다.`,
-              `${lin(g, sale(g))};${lin(e, sale(e))}`,
+              `원가의 총합을 빼지 않고 판매가의 총합을 이익으로 보아 ${H.map((h) => `$${lin(h, sale(h))}$`).join(", ")}로 놓았다.`,
+              H.map((h) => lin(h, sale(h))).join(";"),
             ],
-            `${lin(g, pg)};${lin(e, pe)}`,
+            PT.join(";"),
           ),
           row(
-            `$${lin(w, pw)}>${lin(l, pl)}$에서 $${co(d)}x>${pl - pw}$이므로 양변을 음수 $${d}$로 나누어 $x<${bT}$이다.`,
-            `부등식을 세웠으나 $x$의 범위를 구하지 못했다.`,
+            `$${PT[W]}>${PT[L[0]]}$, $${PT[W]}>${PT[L[1]]}$에서 $${co(d[0])}x>${k[0]}$, $${co(d[1])}x>${k[1]}$이므로 $x<${UT[0]}$, $x<${UT[1]}$이다.`,
+            `두 부등식 가운데 하나만 세워 풀었다.`,
             [
-              `${wN}의 이익에서 ${lN}의 이익을 뺀 $${linT([d, 0, pw - pl])}$가 양수일 조건으로 풀어도 $x<${bT}$이다.`,
-              `<${bound}`,
+              `이익의 차 $${PL(0)}$, $${PL(1)}$가 모두 양수일 조건으로 풀어도 $x<${UT[0]}$, $x<${UT[1]}$이다.`,
+              `<${U[0]};<${U[1]}`,
             ],
             [
-              `음수 $${d}$로 나눌 때 부등호의 방향을 바꾸지 않아 $x>${bT}$로 놓았다.`,
-              `>${bound}`,
+              `음수로 나눌 때 부등호의 방향을 바꾸지 않아 $x>${UT[0]}$, $x>${UT[1]}$로 놓았다.`,
+              `>${U[0]};>${U[1]}`,
             ],
-            `<${bound}`,
+            `<${U[0]};<${U[1]}`,
           ),
           row(
-            `$x$는 ${goods[2]}의 원가 $${C[2]}$보다 커야 하므로 $${C[2]}<x<${bT}$이고, 이 범위의 $100$의 배수는 ${xs.map((x) => `$${x}$`).join(", ")}이므로 $${v}$개이다.`,
-            `$x$의 범위를 구했으나 원가 조건과 함께 써서 $100$의 배수를 바르게 세지 못했다.`,
+            `$${UT[t]}<${UT[f]}$이므로 두 부등식을 모두 만족시키는 범위는 $x<${UT[t]}$이다. 또 $x$는 원가 $${C[2]}$보다 커야 하므로 $${C[2]}<x<${UT[t]}$이고, 이 범위의 $100$의 배수는 $${xs[0]}$부터 $${xs[v - 1]}$까지 $${v}$개이다.`,
+            `작은 위 끝과 원가로 아래 끝까지 정했으나 그 사이의 $100$의 배수의 개수를 잘못 세었다.`,
             [
-              `$x=100t$로 놓으면 $${frT(C[2] / 100)}<t<${frT(bound / 100)}$인 자연수 $t$는 $${xs[0] / 100}$부터 $${xs[v - 1] / 100}$까지이므로 $${v}$개이다.`,
+              `$x=100t$로 놓으면 $${frT(C[2] / 100)}<t<${frT(U[t] / 100)}$인 자연수 $t$는 $${xs[0] / 100}$부터 $${xs[v - 1] / 100}$까지이므로 $${v}$개이다.`,
               `${v}`,
             ],
             [
-              `원가 조건을 빠뜨리고 $x<${bT}$인 $100$의 배수를 모두 세어 $${noCost}$개로 구했다.`,
-              `${noCost}`,
+              `${lN[f]}과 견준 조건만 써서 $${C[2]}<x<${UT[f]}$로 놓아 $${loose}$개로 구했다.`,
+              `${loose}`,
             ],
             `${v}`,
           ),
@@ -810,23 +836,31 @@ export const m03c: readonly HighSpec[] = [
         ],
       };
     },
-    check([t1, t2, who], form) {
+    check([t1, t2, best, who]) {
+      const counts = readTable(t1);
       const AB = mMul(tableM(t1), tableM(t2));
       const row2 = readTable(t2).rows.find((r) => r.name === who);
       need(row2 !== undefined, "상품의 이름을 찾을 수 없습니다.");
       const cost = num(row2!.cells[1]);
-      const profit = [0, 1].map((i) => minus(AB[i][0], AB[i][1]));
-      // form 0은 을(제2행)의 이익이, 1은 갑(제1행)의 이익이 더 많아야 한다.
-      const [wi, li] = form ? [0, 1] : [1, 0];
-      const gap = (x: number) =>
-        at(profit[wi], x, "x") - at(profit[li], x, "x");
-      const bound = -gap(0) / (gap(1) - gap(0));
+      const profit = AB.map((r) => minus(r[0], r[1]));
+      const wi = counts.rows.findIndex((r) => r.name === best);
+      need(wi >= 0, "가게의 이름을 찾을 수 없습니다.");
+      const li = [0, 1, 2].filter((i) => i !== wi);
+      const gap = (i: number, x: number) =>
+        at(profit[wi], x, "x") - at(profit[i], x, "x");
+      // 이익의 차가 0이 되는 x. 차는 x의 일차식이다.
+      const bounds = li.map((i) => -gap(i, 0) / (gap(i, 1) - gap(i, 0)));
       const ok: number[] = [];
       for (let x = 100; x <= 20000; x += 100)
-        if (x > cost && gap(x) > 0) ok.push(x);
+        if (x > cost && li.every((i) => gap(i, x) > 0)) ok.push(x);
       need(ok.length > 0, "알맞은 x가 없습니다.");
       need(ok.length < 190, "x의 범위에 위 끝이 없습니다.");
-      return res(ok.length, profit, [exact(bound)], [ok.length]);
+      return res(
+        ok.length,
+        li.map((i) => profit[i]).concat(profit[wi]),
+        bounds.map(exact),
+        [exact(Math.min(...bounds)), ok.length],
+      );
     },
   }),
 ];

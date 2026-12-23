@@ -696,7 +696,7 @@ export const m04c: readonly HighSpec[] = [
         3,
         1,
         5,
-        [0, 0],
+        [1, 0],
       ],
       [
         [
@@ -707,7 +707,7 @@ export const m04c: readonly HighSpec[] = [
         -2,
         1,
         6,
-        [1, 1],
+        [1, 0],
       ],
       [
         [
@@ -751,7 +751,9 @@ export const m04c: readonly HighSpec[] = [
       const k = u - w;
       need(Math.abs(k) !== 1, "나누는 수가 1입니다.");
       const kA = sub(N, kx(w, eye()));
-      const [hi, hj]: [number, number] = i !== j ? [i, j] : [1, 0];
+      // 묻는 성분은 p^nA+q^nB의 성분이고 A=(N-wE)/k 이므로, x를 감춘 자리가 아니면 x 없이 답이 나온다.
+      need(i !== j && pn !== qn, "묻는 성분이 x와 무관합니다.");
+      const [hi, hj]: [number, number] = [i, j];
       const x0 = N[hi][hj];
       const [m, c] = [kA[hi][hi], kA[hj][hi]];
       need(m !== 0 && c !== 0, "x를 정할 성분이 0입니다.");
@@ -771,7 +773,11 @@ export const m04c: readonly HighSpec[] = [
       const at = pt(i + 1, j + 1);
       const right = combT(pn, qn);
       return {
-        branch: i === j ? "대각선 위의 성분" : "대각선 밖의 성분",
+        // 묻는 성분은 늘 x를 감춘 대각선 밖의 성분이다. 계수의 거듭제곱에서 부호를 따지는지로 가른다.
+        branch:
+          p < 0 || q < 0
+            ? "대각선 밖의 성분, 음수인 계수의 거듭제곱"
+            : "대각선 밖의 성분, 양수인 계수의 거듭제곱",
         slots: [given, withX(N), ex, n, at],
         answer: `$${v}$`,
         steps: [
@@ -850,6 +856,12 @@ export const m04c: readonly HighSpec[] = [
       const n = Number(k);
       const X = add(kx(p, A), kx(q, B));
       const v = pow(X, n)[i][j];
+      // (pA+qB)^n=p^nA+q^nB의 묻는 성분이 x에 따라 달라지지 않으면 AB=O로 x를 정하지 않아도 답이 나온다.
+      const byX = (t: number) => {
+        const M = build(t);
+        return p ** n * M.A[i][j] + q ** n * M.B[i][j];
+      };
+      need(byX(x + 1) !== byX(x), "묻는 성분이 x와 무관합니다.");
       return res(
         v,
         [E("A"), E("B")],

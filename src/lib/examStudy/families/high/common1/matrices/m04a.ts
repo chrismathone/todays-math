@@ -1381,6 +1381,15 @@ export const m04a: readonly HighSpec[] = [
       const ba11 = `${p * a + q * b}`;
       const ab12 = linT([s, 0, a * q]);
       const ba12 = linT([p, 0, q * c]);
+      // (1, 1) 말고 x가 정해지는 성분. AB는 제1행에, BA는 제2열에 x가 있으므로 (2, 1) 성분에는 x가 없고,
+      // (1, 2) 성분은 x의 계수 s, p가 다를 때, (2, 2) 성분은 BA의 x의 계수 r가 0이 아닐 때만 x를 정한다.
+      const others = [
+        ...(s !== p ? [[pt(1, 2), `${ab12}=${ba12}`] as const] : []),
+        ...(r !== 0
+          ? [[pt(2, 2), `${linT([r, 0, s * c])}=${b * q + c * s}`] as const]
+          : []),
+      ];
+      need(others.length > 0, "다른 성분으로 x를 정할 수 없습니다.");
       return {
         branch: x > 0 ? "x가 양수" : "x가 음수",
         slots: [a, b, c, mat(B)],
@@ -1429,7 +1438,7 @@ export const m04a: readonly HighSpec[] = [
             `$${ab11}=${ba11}$이므로 $x=${x}$이다.`,
             `$(1, 1)$ 성분을 견준 등식을 세웠으나 $x$를 구하지 못했다.`,
             [
-              `$(1, 1)$ 성분 대신 다른 성분을 견주어도 된다. 예를 들어 $(1, 2)$ 성분을 견준 등식 $${ab12}=${ba12}$을 풀어도 $x=${x}$이다.`,
+              `$(1, 1)$ 성분 대신 ${others.map(([at]) => `$${at}$ 성분`).join("이나 ")}을 견주어도 된다. 예를 들어 $${others[0][0]}$ 성분을 견준 등식 $${others[0][1]}$을 풀어도 $x=${x}$이다.`,
               `${x}`,
             ],
             unit

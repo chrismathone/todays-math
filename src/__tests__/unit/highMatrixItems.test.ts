@@ -481,6 +481,49 @@ describe("행렬의 유형", () => {
     const power = specOf("involution-power-count");
     const [IA] = power.args[0];
     expect(() => power.make(IA, IA, 30)).toThrow();
+    // (AB)^2=kE 에서 지수가 짝수이면 (AB)^n=(kE)^{n/2} 이어서 A, B, x 없이 답이 나온다.
+    const involution = specOf("involution-product-power");
+    for (const [PA, f, g, x0, n, by] of involution.args)
+      expect(() => involution.make(PA, f, g, x0, Number(n) + 1, by)).toThrow(
+        "짝수",
+      );
+    // A=(N-wE)/k 이므로 x를 감춘 자리가 아닌 성분은 x 없이 나온다.
+    for (const [CA, uw, p, q, n] of idem.args)
+      for (const at of [
+        [0, 0],
+        [1, 1],
+      ])
+        expect(() => idem.make(CA, uw, p, q, n, at)).toThrow("무관");
+  });
+  it("검산도 짝수 지수와 x와 무관한 성분을 묻는 발문을 거절한다", () => {
+    const family = (key: string) => {
+      const f = families.find((x) => x.id.endsWith(key));
+      if (!f) throw new Error(key);
+      return f;
+    };
+    const involution = family("involution-product-power");
+    for (const item of itemsOf(involution)) {
+      expect(involution.verify(item).valid).toBe(true);
+      const n = Number(/\(AB\)\^\{(\d+)\}/.exec(item.content)![1]);
+      const even = item.content.replaceAll(`(AB)^{${n}}`, `(AB)^{${n + 1}}`);
+      expect(involution.verify({ ...item, content: even }).errors).toEqual([
+        "지수가 짝수입니다.",
+      ]);
+    }
+    // 서술형은 발문을 출제 조건과 먼저 견주므로, 검산에 인쇄된 자리를 바꾸어 넣는다.
+    const idem = family("complementary-idempotent");
+    const check = (
+      specOf("complementary-idempotent") as unknown as {
+        check: (slots: readonly string[]) => unknown;
+      }
+    ).check;
+    for (const item of itemsOf(idem)) {
+      expect(idem.verify(item).valid).toBe(true);
+      const slots = (item.parameters as { slots: string[] }).slots;
+      expect(() => check(slots)).not.toThrow();
+      for (const at of ["(1, 1)", "(2, 2)"])
+        expect(() => check([...slots.slice(0, 4), at])).toThrow("무관");
+    }
   });
   it("발문의 행렬은 유형 사이에서 같은 것을 쓰지 않는다", () => {
     const owner = new Map<string, string>();
