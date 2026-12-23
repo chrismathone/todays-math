@@ -50,9 +50,15 @@ const STORED_DIMENSIONS: readonly CountDimension[] = ["unit", "family"];
 const REFRESH_LOCK_KEY = "4823190077";
 const INSERT_CHUNK = 2000;
 const UNIT_SENTINEL = "00000000-0000-4000-8000-000000000000";
-/** 마이그레이션 `20261222120000_bank_scope_counts` 의 트리거가 표지를 남기는 표 · 메타데이터 칸 */
-const TRIGGER_TABLES = new Set(["problem", "problem_metadata"]);
-const TRIGGER_METADATA_COLUMNS = new Set(["problem_id", "provenance"]);
+/**
+ * 트리거가 표지를 남기는 표와, 딸린 표에서 볼 수 있는 칸. 메타데이터는 `20261222120000_bank_scope_counts`,
+ * 승인 표는 `20261223120000_problem_engine_approval` 의 트리거다(승인은 고칠 수 없어 넣기 · 지우기만 본다).
+ */
+const TRIGGER_TABLES: Readonly<Record<string, readonly string[] | "all">> = {
+  problem: "all",
+  problem_metadata: ["problem_id", "provenance"],
+  problem_engine_approval: ["problem_id", "manifest_sha"],
+};
 
 export function bankScopeCountsEnabled(): boolean {
   return process.env.BANK_SCOPE_COUNTS !== "off";
@@ -120,8 +126,8 @@ export function bankScopeWhere(
  * 계산하므로 여기 들지 않는다 — 저장하는 것은 옛 SQL 의 칸 그대로다.
  *
  * 범위 조건이 트리거가 지키는 곳 밖을 보면 거절한다 — 그 변경은 표지를 안 남겨 저장값이 낡는다.
- * 지키는 곳은 허용 목록이다(리드 2026-12-22): 표는 문항 · 문항 메타데이터 둘, 메타데이터 칸은 `provenance`
- * 하나(트리거가 그 칸의 바뀜만 본다). 엔진 정의를 고치다 다른 표 · 칸이 들면 여기서 거절되고, 읽는 쪽은
+ * 지키는 곳은 허용 목록(`TRIGGER_TABLES`)이다(리드 2026-12-22): 메타데이터 칸은 `provenance`
+ * 하나(트리거가 그 칸의 바뀜만 본다), 승인 표는 명부 지문 하나다. 엔진 정의를 고치다 다른 표 · 칸이 들면 여기서 거절되고, 읽는 쪽은
  * 옛 길(맞지만 느린 셈)로 간다 — 트리거를 넓힌 뒤 목록을 넓힌다.
  */
 export function bankScopePredicateVersion(
@@ -143,16 +149,19 @@ export function bankScopePredicateVersion(
   )
     throw new Error("BANK_SCOPE_PREDICATE_CROSSES_TABLES");
   for (const [, table] of sql.text.matchAll(/\bpublic\.([a-z_]+)/g))
-    if (!TRIGGER_TABLES.has(table!))
+    if (!Object.hasOwn(TRIGGER_TABLES, table!))
       throw new Error("BANK_SCOPE_PREDICATE_CROSSES_TABLES");
-  for (const [, alias] of sql.text.matchAll(
-    /\bpublic\.problem_metadata\s+(?:AS\s+)?([a-z_]+)/gi,
-  ))
-    for (const [, column] of sql.text.matchAll(
-      new RegExp(`\\b${alias}\\."?([a-z_]+)"?`, "g"),
+  for (const [name, allowed] of Object.entries(TRIGGER_TABLES)) {
+    if (allowed === "all") continue;
+    for (const [, alias] of sql.text.matchAll(
+      new RegExp(`\\bpublic\\.${name}\\s+(?:AS\\s+)?([a-z_]+)`, "gi"),
     ))
-      if (!TRIGGER_METADATA_COLUMNS.has(column!))
-        throw new Error("BANK_SCOPE_PREDICATE_METADATA_COLUMN");
+      for (const [, column] of sql.text.matchAll(
+        new RegExp(`\\b${alias}\\."?([a-z_]+)"?`, "g"),
+      ))
+        if (!allowed.includes(column!))
+          throw new Error("BANK_SCOPE_PREDICATE_METADATA_COLUMN");
+  }
   return `v1:${createHash("sha256")
     .update(
       JSON.stringify([
