@@ -1141,7 +1141,7 @@ export function quickAnswerBoxPx(answers: readonly string[]): number {
 
   // 한 행의 높이는 그 행에서 **가장 높은 칸**이다 (grid 행). 긴 답은 칸을 더 쓰고, 남은 칸이 모자라면 다음 행으로 간다.
   const rows: number[] = [];
-  let used = quickAnswerColumns;
+  let used: number = quickAnswerColumns;
   for (const answer of answers) {
     const span = quickAnswerSpan(answer);
     if (used + span > quickAnswerColumns) {
