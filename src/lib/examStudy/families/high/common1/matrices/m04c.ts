@@ -11,6 +11,7 @@ import {
   add,
   boxed,
   eye,
+  frT,
   isZero,
   kx,
   mat,
@@ -52,7 +53,7 @@ export const m04c: readonly HighSpec[] = [
       slots: [1],
       why: "AB와 BA가 다른 B의 성분을 조금 바꾸어도 AB와 BA는 여전히 다르므로 답이 그대로이다.",
     },
-    prompt: `두 행렬 $A=@$, $B=@$에 대하여 <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $E$는 단위행렬, $O$는 영행렬이다.)\n\n<보기>\nㄱ. $(A+B)^2=A^2+2AB+B^2$\nㄴ. $A^{@}B=BA^{@}$\nㄷ. $A^{@}+A^{@}+A^{@}=O$`,
+    prompt: `두 행렬 $A=@$, $B=@$에 대하여 <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $O$는 영행렬이다.)\n\n<보기>\nㄱ. $(A+B)^2=A^2+2AB+B^2$\nㄴ. $A^{@}B=BA^{@}$\nㄷ. $A^{@}+A^{@}+A^{@}=O$`,
     args: [
       [
         [
@@ -162,7 +163,7 @@ export const m04c: readonly HighSpec[] = [
         [
           "",
           t2,
-          `$A^2=${mat(A2)}$, $A^3=A^2A=${mat(A3)}=${s < 0 ? "-" : ""}E$이다. $${n1}=3\\times ${q}${r ? `+${r}` : ""}$이므로 $A^{${n1}}=${name}$이다. ${why2}`,
+          `단위행렬을 $E$라 하면 $A^2=${mat(A2)}$, $A^3=A^2A=${mat(A3)}=${s < 0 ? "-" : ""}E$이다. $${n1}=3\\times ${q}${r ? `+${r}` : ""}$이므로 $A^{${n1}}=${name}$이다. ${why2}`,
           t2
             ? comm || r !== 0
               ? `ㄴ에서 행렬의 곱셈에서는 교환법칙이 성립하지 않으므로 $A^{${n1}}B\\neq BA^{${n1}}$이라고 판단했다.`
@@ -222,13 +223,13 @@ export const m04c: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "곱셈의 교환법칙이 성립하는 두 행렬의 세제곱의 합과 차",
     ability: "problem_solving",
-    plan: "AB=BA를 써서 세제곱을 전개하고, 주어진 합 또는 차와 곱만으로 A^3+B^3 또는 A^3-B^3을 나타낸 뒤 계산한다.",
-    why: "A와 B를 따로 알 수 없으므로 교환법칙으로 전개식을 정리하는 판단과, 그 식을 주어진 행렬로 계산하는 판단이 함께 필요하다.",
+    plan: "AB=BA를 써서 합 또는 차의 제곱을 전개해 주어진 A^2+B^2에서 AB를 구하고, 세제곱을 전개하여 A^3+B^3 또는 A^3-B^3을 주어진 행렬로 나타낸 뒤 계산한다.",
+    why: "A와 B를 따로 알 수 없으므로 교환법칙으로 제곱을 전개해 AB를 끌어내는 판단, 세제곱의 전개식을 정리하는 판단, 그 식을 주어진 행렬로 계산하는 판단이 함께 필요하다.",
     concepts: [1, 5, 4],
     pre: [PRODUCT, MATRIX_POWER],
     prompt: [
-      `두 이차정사각행렬 $A$, $B$가 $AB=BA$, $A+B=@$, $AB=@$를 만족시킬 때, 행렬 $A^3+B^3$과 같은 행렬은?`,
-      `두 이차정사각행렬 $A$, $B$가 $AB=BA$, $A-B=@$, $AB=@$를 만족시킬 때, 행렬 $A^3-B^3$과 같은 행렬은?`,
+      `두 이차정사각행렬 $A$, $B$가 $AB=BA$, $A+B=@$, $A^2+B^2=@$를 만족시킬 때, 행렬 $A^3+B^3$과 같은 행렬은?`,
+      `두 이차정사각행렬 $A$, $B$가 $AB=BA$, $A-B=@$, $A^2+B^2=@$를 만족시킬 때, 행렬 $A^3-B^3$과 같은 행렬은?`,
     ],
     args: [
       [
@@ -300,15 +301,20 @@ export const m04c: readonly HighSpec[] = [
       const op = form ? "-" : "+";
       const S = `A${op}B`;
       const name = `A^3${op}B^3`;
+      // 주는 것은 A^2+B^2 = (S)^2 ∓ 2AB = M^2 + 2·sg·N
+      const Q = add(M2, kx(2 * sg, N));
+      const twoN = sub(M2, Q).map((r) => r.map((x) => -sg * x));
+      // 흔한 오류: AB 를 구할 때 2 로 나누지 않음(N 대신 2N), 부호를 반대로(N 대신 -N)
       return {
         branch: form ? "세제곱의 차" : "세제곱의 합",
         form,
-        slots: [mat(M), mat(N)],
+        slots: [mat(M), mat(Q)],
         answer: `$${mat(v)}$`,
         steps: [
-          `$AB=BA$이므로 $(${S})^2=A^2${op}2AB+B^2$이고, $(${S})^3=(${S})(A^2${op}2AB+B^2)=A^3${op}3A^2B+3AB^2${op}B^3$이다.`,
+          `$AB=BA$이므로 $(${S})^2=A^2${op}2AB+B^2$이고, $(${S})^2=${mat(M2)}$이므로 $${form ? "-" : ""}2AB=${mat(M2)}-${mat(Q)}$, 곧 $2AB=${mat(twoN)}$, $AB=${mat(N)}$이다.`,
+          `$(${S})^3=(${S})(A^2${op}2AB+B^2)=A^3${op}3A^2B+3AB^2${op}B^3$이다.`,
           `그러므로 $${name}=(${S})^3${form ? "+" : "-"}3AB(${S})$이다.`,
-          `$(${S})^2=${mat(M2)}$, $(${S})^3=${mat(M3)}$, $AB(${S})=${mat(NM)}$이다.`,
+          `$(${S})^3=${mat(M3)}$, $AB(${S})=${mat(NM)}$이다.`,
           `따라서 $${name}=${mat(M3)}${form ? "+" : "-"}3${mat(NM)}=${mat(v)}$이다.`,
         ],
         wrong: wrongMats(v, [
@@ -317,20 +323,28 @@ export const m04c: readonly HighSpec[] = [
             `$${name}=(${S})^3${form ? "+" : "-"}3AB$로 보아 $${S}$를 곱하지 않았다.`,
           ],
           [
+            add(M3, kx(6 * sg, NM)),
+            `$AB$를 구할 때 $2$로 나누지 않아 $AB=${mat(twoN)}$로 보았다.`,
+          ],
+          [
+            add(M3, kx(-3 * sg, NM)),
+            `$(${S})^2$의 전개에서 $2AB$의 부호를 반대로 하여 $AB=${mat(kx(-1, N))}$로 보았다.`,
+          ],
+          [
             add(M3, kx(sg, NM)),
             `$(${S})^3$을 전개할 때 $A^2B$, $AB^2$의 계수를 $${form ? "-1" : "1"}$, $1$로 보았다.`,
           ],
           [M3, `$(${S})^3=${name}$으로 보았다.`],
-          [
-            mul(M, add(M2, kx(2 * sg, N))),
-            `$${name}=(${S})(A^2+B^2)$으로 보았다.`,
-          ],
+          [mul(M, Q), `$${name}=(${S})(A^2+B^2)$으로 보았다.`],
         ]),
       };
     },
-    check([m, n], form) {
+    check([m, q], form) {
       const M = nums(readM(m));
-      const N = nums(readM(n));
+      const Q = nums(readM(q));
+      // AB=BA 이므로 (A±B)^2 = A^2 ± 2AB + B^2 → ±2AB = M^2 - Q
+      const sg = form ? -1 : 1;
+      const N = sub(mul(M, M), Q).map((r) => r.map((x) => (sg * x) / 2));
       need(
         same(mul(M, N), mul(N, M)),
         "AB가 A+B와 곱셈에 대하여 바꿀 수 없습니다.",
@@ -346,72 +360,78 @@ export const m04c: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "AB+BA=O인 두 행렬의 합의 거듭제곱",
     ability: "problem_solving",
-    plan: "주어진 등식을 AB+BA=O로 바꾸어 x, y를 구하고, (A+B)^2이 단위행렬의 실수배임을 보여 지수를 2로 나누어 줄인다.",
-    why: "(A+B)^2=A^2+B^2이 AB+BA=O와 같다는 판단, 그 성분으로 미지수를 정하는 판단, 제곱이 단위행렬의 실수배인 행렬의 거듭제곱을 줄이는 판단이 모두 필요하다.",
+    plan: "주어진 등식을 AB+BA=O로 바꾸고, B^2=kE에서 y를 x로 나타내어 넣은 이차방정식의 정수인 근을 고른 뒤, (A+B)^2이 단위행렬의 실수배임을 보여 지수를 2로 나누어 줄인다.",
+    why: "(A+B)^2=A^2+B^2이 AB+BA=O와 같다는 판단, 두 조건을 합친 이차방정식에서 정수가 아닌 근을 버리는 판단, 제곱이 단위행렬의 실수배인 행렬의 거듭제곱을 줄이는 판단이 모두 필요하다.",
     concepts: [1, 2, 4],
     pre: [PRODUCT, EQUAL, MATRIX_POWER],
-    prompt: `두 행렬 $A=@$, $B=\\begin{pmatrix}x&@\\\\@&y\\end{pmatrix}$가 $(A+B)^2=A^2+B^2$을 만족시킬 때, 행렬 $(A+B)^{@}$의 $@$ 성분을 구하시오. (단, $x$, $y$는 실수이다.)`,
+    prompt: `두 행렬 $A=@$, $B=\\begin{pmatrix}x&y\\\\1&-x\\end{pmatrix}$가 $(A+B)^2=A^2+B^2$, $B^2=@E$를 만족시킬 때, 행렬 $(A+B)^{@}$의 $@$ 성분을 구하시오. (단, $x$, $y$는 정수이고, $E$는 단위행렬이다.)`,
     args: [
       [
         [
-          [-3, -3],
-          [-1, 3],
+          [-1, -2],
+          [3, 1],
         ],
-        -3,
-        3,
+        1,
         5,
         [0, 1],
       ],
       [
         [
-          [-1, -1],
-          [-3, 1],
+          [2, 1],
+          [3, -2],
         ],
-        -2,
-        2,
-        6,
-        [1, 1],
+        1,
+        3,
+        [0, 1],
       ],
       [
         [
-          [1, -2],
-          [2, -1],
+          [-2, -2],
+          [-3, 2],
         ],
         -1,
-        2,
+        4,
+        [0, 0],
+      ],
+      [
+        [
+          [-2, 4],
+          [-3, 2],
+        ],
+        1,
         3,
         [1, 0],
       ],
       [
         [
-          [2, -2],
-          [2, -2],
+          [1, 4],
+          [-3, -1],
         ],
         3,
-        1,
-        7,
-        [1, 0],
-      ],
-      [
-        [
-          [2, 2],
-          [-2, -2],
-        ],
-        1,
         3,
-        5,
         [0, 1],
       ],
-    ] as [A: M, b2: number, b3: number, n: number, at: [number, number]][],
-    make(A: M, b2: number, b3: number, n: number, [i, j]: [number, number]) {
+    ] as [A: M, k: number, n: number, at: [number, number]][],
+    make(A: M, k: number, n: number, [i, j]: [number, number]) {
       const [[p, q], [r]] = A;
-      need(A[1][1] === -p && p !== 0 && q !== 0, "A의 꼴이 아닙니다.");
-      const k = q * b3 + r * b2;
-      const x = -k / (2 * p);
-      need(Number.isInteger(x) && x !== 0, "x가 0이 아닌 정수가 아닙니다.");
+      need(
+        A[1][1] === -p && p !== 0 && q !== 0 && r !== 0,
+        "A의 꼴이 아닙니다.",
+      );
+      // AB+BA=(2px+q+ry)E, y=k-x^2 → r x^2 - 2p x - (q+rk) = 0
+      const [qa, qb, qc] = [r, -2 * p, -(q + r * k)];
+      const D = qb * qb - 4 * qa * qc;
+      need(D > 0 && Number.isInteger(Math.sqrt(D)), "근이 유리수가 아닙니다.");
+      const roots = [-1, 1].map((s) => (-qb + s * Math.sqrt(D)) / (2 * qa));
+      const good = roots.filter((u) => Number.isInteger(u));
+      need(good.length === 1, "정수인 근이 하나가 아닙니다.");
+      const x = good[0];
+      const fr = roots.find((u) => u !== x)!;
+      need(Number.isInteger(r * fr), "인수분해의 계수가 정수가 아닙니다.");
+      const y = k - x * x;
       const B = [
-        [x, b2],
-        [b3, -x],
+        [x, y],
+        [1, -x],
       ];
       need(isZero(add(mul(A, B), mul(B, A))), "AB+BA가 영행렬이 아닙니다.");
       const S = add(A, B);
@@ -426,49 +446,54 @@ export const m04c: readonly HighSpec[] = [
       const v = R[i][j];
       need(v !== 0, "답이 0입니다.");
       const at = pt(i + 1, j + 1);
+      const quad = `${co(qa)}x^2${qb ? `${cE(qb)}x` : ""}${sgn(qc)}`;
+      const fac = `(x${sgn(-x)})(${co(r)}x${sgn(-r * fr)})`;
+      const cT = c < 0 ? `(${c})` : `${c}`;
+      const tail =
+        m === 1
+          ? n % 2
+            ? `$(A+B)^3=(A+B)^2(A+B)=${c}(A+B)$이다.`
+            : ""
+          : n % 2
+            ? `$${n}=2\\times ${m}+1$이므로 $(A+B)^{${n}}=((A+B)^2)^{${m}}(A+B)=${cT}^{${m}}(A+B)=${c ** m}(A+B)$이다.`
+            : `$${n}=2\\times ${m}$이므로 $(A+B)^{${n}}=((A+B)^2)^{${m}}=${cT}^{${m}}E=${c ** m}E$이다.`;
+      need(tail !== "", "지수가 2입니다.");
       return {
         branch: n % 2 ? "지수가 홀수" : "지수가 짝수",
-        slots: [mat(A), b2, b3, n, at],
+        slots: [mat(A), k, n, at],
         answer: `$${v}$`,
         steps: [
           `$(A+B)^2=A^2+AB+BA+B^2$이므로 주어진 등식에서 $AB+BA=O$이다.`,
-          `$AB+BA$의 $(1, 2)$ 성분은 $${co(q)}x${cE(q)}y$이므로 $y=-x$이다.`,
-          `$AB+BA$의 $(1, 1)$ 성분은 $${co(2 * p)}x${sgn(k)}$이므로 $x=${x}$, $y=${-x}$이다.`,
+          `$B^2=\\begin{pmatrix}x^2+y&0\\\\0&x^2+y\\end{pmatrix}=${k === 1 ? "" : k === -1 ? "-" : k}E$이므로 $y=${k}-x^2$이다.`,
+          `$AB+BA=\\begin{pmatrix}${co(2 * p)}x${sgn(q)}${cE(r)}y&0\\\\0&${co(2 * p)}x${sgn(q)}${cE(r)}y\\end{pmatrix}$이므로 $${co(2 * p)}x${sgn(q)}${cE(r)}y=0$이다. 여기에 $y=${k}-x^2$을 넣으면 $${quad}=0$, $${fac}=0$이므로 $x=${x}$ 또는 $x=${frT(fr)}$이고, $x$는 정수이므로 $x=${x}$, $y=${y}$이다. 이때 $AB+BA=O$이다.`,
           `$A+B=${mat(S)}$이고 $(A+B)^2=${mat(S2)}=${c}E$이다.`,
-          n % 2
-            ? `$${n}=2\\times ${m}+1$이므로 $(A+B)^{${n}}=((A+B)^2)^{${m}}(A+B)=${c}^{${m}}(A+B)=${c ** m}(A+B)$이다.`
-            : `$${n}=2\\times ${m}$이므로 $(A+B)^{${n}}=((A+B)^2)^{${m}}=${c}^{${m}}E=${c ** m}E$이다.`,
+          tail,
           n % 2
             ? `따라서 구하는 성분은 $${c ** m}\\times ${wrap(S[i][j])}=${v}$이다.`
             : `따라서 구하는 성분은 $${v}$이다.`,
         ],
       };
     },
-    check([a, b2, b3, k, place]) {
-      const A = readM(a);
-      const B: SM = [
-        [E("x"), E(b2)],
-        [E(b3), E("y")],
-      ];
-      const [AB, BA] = [mMul(A, B), mMul(B, A)];
-      const eqs = AB.flatMap((r, i) =>
-        r.map((u, j) => minus(u, minus(E("0"), BA[i][j]))),
-      ).filter((e) => e.size);
-      const got = trySolve(eqs, ["x", "y"]);
-      need(Array.isArray(got), "x, y가 하나로 정해지지 않습니다.");
-      const [x, y] = (got as unknown[]).map((v) => num(rat(v as never)));
-      const S = nums(A).map((r, i) =>
-        r.map(
-          (u, j) =>
-            u +
-            [
-              [x, num(E(b2))],
-              [num(E(b3)), y],
-            ][i][j],
-        ),
-      );
+    check([a, kk, nn, place]) {
+      const A = nums(readM(a));
+      const k = num(E(kk));
+      // x 는 정수, y=k-x^2 도 정수. AB+BA=O 를 직접 견주어 맞는 x 를 모두 찾는다.
+      const hits: number[] = [];
+      for (let x = -30; x <= 30; x++) {
+        const B = [
+          [x, k - x * x],
+          [1, -x],
+        ];
+        if (isZero(add(mul(A, B), mul(B, A)))) hits.push(x);
+      }
+      need(hits.length === 1, "x가 하나로 정해지지 않습니다.");
+      const x = hits[0];
+      const S = add(A, [
+        [x, k - x * x],
+        [1, -x],
+      ]);
       const [i, j] = readPlace(place);
-      return res(pow(S, Number(k))[i][j], [eq("x", x)]);
+      return res(pow(S, Number(nn))[i][j], [eq("x", x)]);
     },
   }),
   spec({
@@ -489,8 +514,8 @@ export const m04c: readonly HighSpec[] = [
           [1, 2],
         ],
         [
-          [1, 0],
-          [-1, -1],
+          [1, 3],
+          [0, -1],
         ],
         59,
       ],
@@ -518,23 +543,23 @@ export const m04c: readonly HighSpec[] = [
       ],
       [
         [
-          [-1, 0],
-          [-2, 1],
+          [-3, -4],
+          [2, 3],
         ],
         [
-          [1, -1],
-          [0, -1],
+          [-1, -3],
+          [0, 1],
         ],
         60,
       ],
       [
         [
-          [-2, 1],
-          [-3, 2],
+          [-1, -1],
+          [0, 1],
         ],
         [
-          [1, -1],
-          [0, -1],
+          [0, 1],
+          [1, 0],
         ],
         29,
       ],
@@ -556,29 +581,53 @@ export const m04c: readonly HighSpec[] = [
       need(ok(N + 1), "N+1이 조건을 만족시키지 않습니다.");
       const P2 = mul(P, P);
       const P3 = mul(P2, P);
+      // 한 주기 안의 거듭제곱이 서로 다른지 확인한다(그래야 «E 인 것», «AB 인 것»이 나머지 하나씩으로 정해진다).
+      const cycle = Array.from({ length: c }, (_, k) => pow(P, k + 1));
+      need(
+        new Set(cycle.map((X) => JSON.stringify(X))).size === c,
+        "한 주기 안의 거듭제곱이 서로 다르지 않습니다.",
+      );
+      const word = c === 3 ? "세" : c === 4 ? "네" : "여섯";
+      const names =
+        c === 4
+          ? ["AB", "-E", "-AB", "E"]
+          : c === 3
+            ? ["AB", "(AB)^2", "E"]
+            : ["AB", "(AB)^2", "-E", "-AB", "-(AB)^2", "E"];
+      const rems = names.map((_, k) => (k + 1) % c);
+      const table = names
+        .map((nm, k) => [nm, `(AB)^${k + 1}`, k] as const)
+        .filter(([nm, self, k]) => k > 0 && nm !== self)
+        .map(([nm, , k]) => `$(AB)^{${k + 1}}=${nm}$`)
+        .join(", ");
       const powers =
         c === 4
-          ? `$AB=${mat(P)}$, $(AB)^2=${mat(P2)}=-E$이므로 $(AB)^3=-AB$, $(AB)^4=E$이고, $AB$를 네 번 곱하기 전에는 $E$가 되지 않는다.`
+          ? `$AB=${mat(P)}$, $(AB)^2=${mat(P2)}=-E$이므로 ${table}이다.`
           : c === 3
-            ? `$AB=${mat(P)}$, $(AB)^2=${mat(P2)}$, $(AB)^3=${mat(P3)}=E$이고, $AB$를 세 번 곱하기 전에는 $E$가 되지 않는다.`
-            : `$AB=${mat(P)}$, $(AB)^2=${mat(P2)}$, $(AB)^3=${mat(P3)}=-E$이므로 $(AB)^4=-AB$, $(AB)^5=-(AB)^2$, $(AB)^6=E$이고, $AB$를 여섯 번 곱하기 전에는 $E$가 되지 않는다.`;
+            ? `$AB=${mat(P)}$, $(AB)^2=${mat(P2)}$, $(AB)^3=${mat(P3)}=E$이므로 ${table}이다.`
+            : `$AB=${mat(P)}$, $(AB)^2=${mat(P2)}$, $(AB)^3=${mat(P3)}=-E$이므로 ${table}이다.`;
+      const repeat = `$(AB)^{${c}}=E$이므로 이 ${word} 행렬이 이 차례로 되풀이되고, ${word} 행렬은 서로 다르다. 그러므로 $(AB)^n$은 $n$을 $${c}$로 나눈 나머지가 ${rems
+        .map((x) => `$${x}$`)
+        .join(
+          ", ",
+        )}일 때 차례로 ${names.map((nm) => `$${nm}$`).join(", ")}이다.`;
       const evenRule =
         c === 3
-          ? `$n$은 $3$의 배수인 짝수, 곧 $6$의 배수`
+          ? `$n$을 $3$으로 나눈 나머지가 $0$인 짝수, 곧 $6$의 배수`
           : `$n$은 $${c}$의 배수`;
       const oddRule =
         c === 3
-          ? `$n-1$은 $3$의 배수인 짝수, 곧 $6$의 배수`
-          : `$n-1$은 $${c}$의 배수`;
+          ? `$n$을 $3$으로 나눈 나머지가 $1$인 홀수, 곧 $6$으로 나눈 나머지가 $1$인 수`
+          : `$n$을 $${c}$로 나눈 나머지가 $1$인 수`;
       return {
         branch: `AB를 ${c === 3 ? "세" : c === 4 ? "네" : "여섯"} 번 곱하면 단위행렬`,
         slots: [mat(A), mat(B), N],
         answer: `$${v}$`,
         steps: [
           `단위행렬을 $E$라 하면 $A^2=${mat(mul(A, A))}=E$, $B^2=${mat(mul(B, B))}=E$이므로 $n$이 짝수이면 $A^nB^n=E$, $n$이 홀수이면 $A^nB^n=AB$이다.`,
-          powers,
-          `$n$이 짝수이면 $(AB)^n=E$이어야 하므로 ${evenRule}이다.`,
-          `$n$이 홀수이면 $(AB)^n=AB$, 곧 $(AB)^{n-1}=E$이어야 하므로 ${oddRule}이다.`,
+          `${powers} ${repeat}`,
+          `$n$이 짝수이면 $(AB)^n=E$이어야 하고, 위에서 $E$인 것은 나머지가 $0$일 때뿐이므로 ${evenRule}이다.`,
+          `$n$이 홀수이면 $(AB)^n=AB$이어야 하고, 위에서 $AB$인 것은 나머지가 $1$일 때뿐이므로 ${oddRule}이다.`,
           `$${N}$ 이하에서 $${L}$의 배수는 $${zero}$개, $${L}$로 나눈 나머지가 $1$인 수는 $${one}$개이다.`,
           `따라서 구하는 개수는 $${zero}+${one}=${v}$이다.`,
         ],
@@ -607,67 +656,87 @@ export const m04c: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "합이 단위행렬이고 곱이 영행렬인 두 행렬의 일차결합의 거듭제곱",
     ability: "reasoning",
-    plan: "B=E-A로 바꾸어 A^2=A, B^2=B, BA=O를 보이고, (pA+qB)^n=p^nA+q^nB로 줄인 뒤 A+B, A-B에서 A, B를 구해 성분을 계산한다.",
-    why: "A, B를 몰라도 두 조건만으로 거듭제곱의 꼴을 정하는 판단과, 합과 차에서 A, B를 구하는 판단이 함께 필요하다.",
+    plan: "B=E-A로 바꾸어 A^2=A, B^2=B, BA=O를 보이고, (pA+qB)^n=p^nA+q^nB로 줄인 뒤 A+B=E와 주어진 일차결합에서 A, B를 구해 성분을 계산한다.",
+    why: "A, B를 몰라도 두 조건만으로 거듭제곱의 꼴을 정하는 판단과, 두 일차결합을 연립하여 A, B를 구하는 판단이 함께 필요하고, 지수가 커서 직접 곱하기보다 꼴을 정하는 것이 필요하다.",
     concepts: [2, 3, 4, 5],
     pre: [PRODUCT, MATRIX_POWER],
-    prompt: `두 이차정사각행렬 $A$, $B$가 $A+B=E$, $AB=O$를 만족시키고 $A-B=@$일 때, 행렬 $(@)^{@}$의 $@$ 성분을 구하고, 그 과정을 서술하시오. (단, $E$는 단위행렬, $O$는 영행렬이다.)`,
+    prompt: `두 이차정사각행렬 $A$, $B$가 $A+B=E$, $AB=O$를 만족시키고 $@=@$일 때, 행렬 $(@)^{@}$의 $@$ 성분을 구하고, 그 과정을 서술하시오. (단, $E$는 단위행렬, $O$는 영행렬이다.)`,
     args: [
       [
         [
           [-1, -2],
           [1, 2],
         ],
+        [1, -1],
         2,
         -1,
-        5,
+        7,
         [0, 1],
       ],
       [
         [
-          [2, -1],
-          [2, -1],
+          [3, -3],
+          [2, -2],
         ],
+        [2, -1],
         -1,
         2,
-        4,
+        6,
         [1, 0],
       ],
       [
         [
-          [3, 2],
-          [-3, -2],
+          [2, -1],
+          [2, -1],
         ],
+        [1, 3],
         3,
         1,
-        3,
+        5,
         [0, 0],
       ],
       [
         [
-          [-2, 3],
-          [-2, 3],
+          [-2, -6],
+          [1, 3],
         ],
+        [1, -2],
         -2,
-        3,
-        3,
+        1,
+        6,
         [1, 1],
       ],
       [
         [
-          [2, 2],
-          [-1, -1],
+          [4, 2],
+          [-6, -3],
         ],
+        [3, 1],
         1,
         -2,
-        4,
-        [1, 1],
+        7,
+        [0, 1],
       ],
-    ] as [A: M, p: number, q: number, n: number, at: [number, number]][],
-    make(A: M, p: number, q: number, n: number, [i, j]: [number, number]) {
+    ] as [
+      A: M,
+      uw: [number, number],
+      p: number,
+      q: number,
+      n: number,
+      at: [number, number],
+    ][],
+    make(
+      A: M,
+      [u, w]: [number, number],
+      p: number,
+      q: number,
+      n: number,
+      [i, j]: [number, number],
+    ) {
       const B = sub(eye(), A);
       need(same(mul(A, A), A) && isZero(mul(A, B)), "A^2=A, AB=O가 아닙니다.");
-      const N = sub(A, B);
+      need(u !== w, "주어진 식으로 A, B가 정해지지 않습니다.");
+      const N = add(kx(u, A), kx(w, B));
       const [pn, qn] = [p ** n, q ** n];
       const v = pn * A[i][j] + qn * B[i][j];
       const X = add(kx(p, A), kx(q, B));
@@ -675,33 +744,37 @@ export const m04c: readonly HighSpec[] = [
         same(pow(X, n), add(kx(pn, A), kx(qn, B))),
         "거듭제곱이 맞지 않습니다.",
       );
-      const A2 = add(N, eye());
-      const slip = pn * A2[i][j] + qn * (i === j ? 1 - A2[i][j] : -A2[i][j]);
+      // (u-w)A = N - wE
+      const uA = sub(N, kx(w, eye()));
+      const slipA = uA;
+      const slip = pn * slipA[i][j] + qn * ((i === j ? 1 : 0) - slipA[i][j]);
+      need(Math.abs(u - w) !== 1, "나누는 수가 1입니다.");
       need(slip !== v, "오류가 답에 닿습니다.");
       need(n * p !== pn || n * q !== qn, "오류가 답에 닿습니다.");
+      const given = combT(u, w);
       const ex = combT(p, q);
       const at = pt(i + 1, j + 1);
       const right = combT(pn, qn);
       return {
         branch: i === j ? "대각선 위의 성분" : "대각선 밖의 성분",
-        slots: [mat(N), ex, n, at],
+        slots: [given, mat(N), ex, n, at],
         answer: `$${v}$`,
         steps: [
           row(
             `$B=E-A$이므로 $A^2=A(E-B)=A-AB=A$, $B^2=(E-A)B=B-AB=B$, $BA=(E-A)A=A-A^2=O$이다.`,
-            `$B=E-A$를 써서 $A^2=A-AB$로 바꾸었다.`,
+            `$B=E-A$를 써서 $A^2=A-AB$로 바꾸었으나 $A^2=A$, $B^2=B$, $BA=O$를 모두 보이지 못했다.`,
             [
-              `$AB=O$에 $B=E-A$를 넣으면 $A-A^2=O$이므로 $A^2=A$이고, $A=E-B$를 넣으면 $B-B^2=O$이므로 $B^2=B$이며, $BA=(E-A)A=A-A^2=O$이다.`,
+              `$A$, $B$를 먼저 구해 $A^2=A$, $B^2=B$, $BA=O$를 직접 곱하여 확인해도 된다. 이 풀이에서는 세 곱을 모두 바르게 계산하면 이 기준의 $2$점을 준다.`,
               "A;B;O",
             ],
             [`$AB=O$이므로 $A=O$ 또는 $B=O$라고 보았다.`, "A=O"],
             "A;B;O",
           ),
           row(
-            `$(${ex})^2=${co(p * p)}A^2${cE(p * q)}(AB+BA)${cE(q * q)}B^2=${combT(p * p, q * q)}$이고, $(${ex})^3=(${combT(p * p, q * q)})(${ex})=${combT(p ** 3, q ** 3)}$이다.${n > 3 ? ` 이와 같이 $${ex}$를 한 번 곱할 때마다 $A$, $B$의 계수에 각각 $${p}$, $${q}$가 곱해지므로 $(${ex})^{${n}}=${right}$이다.` : ""}`,
+            `$(${ex})^2=${co(p * p)}A^2${cE(p * q)}(AB+BA)${cE(q * q)}B^2=${combT(p * p, q * q)}$이고, $(${ex})^3=(${combT(p * p, q * q)})(${ex})=${combT(p ** 3, q ** 3)}$이다. 이와 같이 $${ex}$를 한 번 곱할 때마다 $A$, $B$의 계수에 각각 $${p}$, $${q}$가 곱해지므로 $(${ex})^{${n}}=${right}$이다.`,
             `$(${ex})^2=${combT(p * p, q * q)}$까지 구했다.`,
             [
-              `$A$의 계수와 $B$의 계수를 따로 보면 $AB=BA=O$이므로 각각 $${p}$와 $${q}$를 $${n}$번 곱한 것이 되어 $(${ex})^{${n}}=${right}$이다.`,
+              `$A$, $B$를 먼저 구해 $${ex}$를 숫자 행렬로 나타낸 뒤 직접 거듭 곱하여 $(${ex})^{${n}}$을 구해도 된다. 이 풀이에서는 곱한 결과가 바르면 이 기준의 $2$점을 준다.`,
               right,
             ],
             [
@@ -711,31 +784,40 @@ export const m04c: readonly HighSpec[] = [
             right,
           ),
           row(
-            `$A+B=E$, $A-B=${mat(N)}$에서 $2A=${mat(A2)}$이므로 $A=${mat(A)}$, $B=E-A=${mat(B)}$이다. 그러므로 $(${ex})^{${n}}$의 $${at}$ 성분은 $${pn}\\times ${wrap(A[i][j])}+${wrap(qn)}\\times ${wrap(B[i][j])}=${v}$이다.`,
-            `$A=${mat(A)}$, $B=${mat(B)}$를 구했다.`,
+            `$A+B=E$에서 $B=E-A$를 $${given}=${mat(N)}$에 넣으면 $${co(u - w)}A${w ? `${w < 0 ? "-" : "+"}${w === 1 || w === -1 ? "E" : `${Math.abs(w)}E`}` : ""}=${mat(N)}$이므로 $${co(u - w)}A=${mat(uA)}$, $A=${mat(A)}$, $B=E-A=${mat(B)}$이다. 그러므로 $(${ex})^{${n}}$의 $${at}$ 성분은 $${pn}\\times ${wrap(A[i][j])}+${wrap(qn)}\\times ${wrap(B[i][j])}=${v}$이다.`,
+            `$A$, $B$를 바르게 구했으나 성분을 끝까지 계산하지 못했다.`,
             [
-              `$${ex}=${mat(X)}$를 $${n}$번 곱한 행렬 $${mat(pow(X, n))}$에서 $${at}$ 성분을 읽어도 $${v}$이다.`,
+              `$${ex}=${mat(X)}$를 $${n}$번 곱한 행렬에서 $${at}$ 성분을 읽어도 $${v}$이다.`,
               `${v}`,
             ],
             [
-              `$A-B=${mat(N)}$에 $B=E-A$를 넣고 $2$로 나누지 않아 $A=${mat(A2)}$로 보았다.`,
+              `$${co(u - w)}A=${mat(uA)}$에서 $${u - w}$로 나누지 않고 이 행렬을 $A$로 썼다.`,
               `${slip}`,
             ],
             `${v}`,
           ),
-          `이때 $AB=${mat(A)}${mat(B)}=${mat(mul(A, B))}=O$로 조건을 모두 만족시킨다.`,
+          `이때 구한 $A$, $B$를 곱하면 $AB=O$이므로 조건을 모두 만족시킨다.`,
           `따라서 구하는 성분은 $${v}$이다.`,
         ],
       };
     },
-    check([n0, ex, k, place]) {
+    check([g, n0, ex, k, place]) {
       const N = nums(readM(n0));
-      const s = E(ex);
-      const p = num(put(put(s, "A", 1), "B", 0));
-      const q = num(put(put(s, "A", 0), "B", 1));
-      need(num(put(put(s, "A", 0), "B", 0)) === 0, "식을 읽을 수 없습니다.");
-      const A = N.map((r, x) => r.map((u, y) => (u + (x === y ? 1 : 0)) / 2));
-      const B = N.map((r, x) => r.map((u, y) => ((x === y ? 1 : 0) - u) / 2));
+      const coef = (t: string) => {
+        const s = E(t);
+        const p = num(put(put(s, "A", 1), "B", 0));
+        const q = num(put(put(s, "A", 0), "B", 1));
+        need(num(put(put(s, "A", 0), "B", 0)) === 0, "식을 읽을 수 없습니다.");
+        return [p, q];
+      };
+      const [u, w] = coef(g);
+      need(u !== w, "A, B가 정해지지 않습니다.");
+      const [p, q] = coef(ex);
+      // uA + w(E-A) = N → A = (N - wE)/(u-w)
+      const A = N.map((r, x) =>
+        r.map((t, y) => (t - (x === y ? w : 0)) / (u - w)),
+      );
+      const B = A.map((r, x) => r.map((t, y) => (x === y ? 1 : 0) - t));
       need(isZero(mul(A, B)), "AB가 영행렬이 아닙니다.");
       const [i, j] = readPlace(place);
       const n = Number(k);
@@ -841,8 +923,8 @@ export const m04c: readonly HighSpec[] = [
             `y=${k}x`,
           ),
           row(
-            `$AB$의 $(1, 2)$ 성분 $${a1 * b2}+xz$와 $BA$의 $(1, 2)$ 성분 $${co(b1)}x${sgn(b2 * a2)}$가 같으므로 $xz=${co(b1)}x${sgn(bd)}$, 곧 $z=${zT}$이다. $z$가 정수이려면 $x$의 절댓값이 $${Math.abs(d)}$의 약수이어야 하므로 $x$는 ${list(divs)} 가운데 하나이다.`,
-            `$xz=${co(b1)}x${sgn(bd)}$를 세웠다.`,
+            `$AB$의 $(1, 2)$ 성분 $${a1 * b2}+xz$와 $BA$의 $(1, 2)$ 성분 $${co(b1)}x${sgn(b2 * a2)}$가 같으므로 $xz=${co(b1)}x${sgn(bd)}$이다. $x=0$이면 좌변은 $0$, 우변은 $${bd}$이 되어 맞지 않으므로 $x\\neq 0$이고, 곧 $z=${zT}$이다. $z$가 정수이려면 $x$의 절댓값이 $${Math.abs(d)}$의 약수이어야 하므로 $x$는 ${list(divs)} 가운데 하나이다.`,
+            `$xz=${co(b1)}x${sgn(bd)}$를 세웠으나 $x\\neq 0$을 밝히지 못했다.`,
             [
               `$(2, 1)$ 성분을 견준 $y(${b1}-z)=${-b3 * d}$에 $y=${co(k)}x$를 넣어도 $z=${zT}$이므로 $x$는 ${list(divs)} 가운데 하나이다.`,
               divs.join(";"),
@@ -851,7 +933,7 @@ export const m04c: readonly HighSpec[] = [
             divs.join(";"),
           ),
           row(
-            `${sol.map((s) => `$x=${s.x}$이면 $y=${s.y}$, $z=${s.z}$이므로 $x+y+z=${s.t}$이다.`).join(" ")} 그러므로 최댓값은 $x=${best.x}$일 때의 $${v}$이다.`,
+            `$x$의 값에 따라 ${sol.map((s) => `$x=${s.x}$, $y=${s.y}$, $z=${s.z}$이면 $x+y+z=${s.t}$`).join(", ")}이다. 그러므로 최댓값은 $x=${best.x}$일 때의 $${v}$이다.`,
             `$x$의 값마다 $y$, $z$를 구했다.`,
             [
               `$x+y+z=${tT}$에 $x$의 값을 차례로 넣어 견주어도 최댓값은 $${v}$이다.`,

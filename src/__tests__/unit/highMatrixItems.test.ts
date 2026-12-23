@@ -113,6 +113,50 @@ const sameKey = (content: string) => {
   ].join("|");
 };
 
+/**
+ * 발문의 숫자 행렬 묶음으로 «같은 문항»을 가르는 열쇠. 모든 행렬을 함께 전치하거나 행과 열의 번호를 함께
+ * 맞바꾼 것, 행렬마다 부호를 바꾸거나 같은 수를 곱한 것, 이름을 맞바꾼 것(순서를 지운다)을 같은 것으로 본다.
+ * 문자가 든 행렬은 글자 그대로 둔다. 숫자 행렬이 없으면 빈 열쇠다.
+ */
+const matrixKey = (content: string) => {
+  const ms = [
+    ...content.matchAll(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g),
+  ].map(([raw, body]) => {
+    const m = body.split("\\\\").map((r) => r.split("&").map((x) => x.trim()));
+    return m.flat().length >= 4 && m.flat().every((x) => /^-?\d+$/.test(x))
+      ? m.map((r) => r.map(Number))
+      : raw;
+  });
+  if (ms.every((m) => typeof m === "string")) return "";
+  const T = (m: number[][]) => m[0].map((_, j) => m.map((r) => r[j]));
+  const P = (m: number[][]) =>
+    m
+      .slice()
+      .reverse()
+      .map((r) => r.slice().reverse());
+  const norm = (m: number[][]) => {
+    const g = m.flat().reduce((s, v) => gcd(s, v), 0) || 1;
+    const s = (m.flat().find((x) => x !== 0) ?? 1) < 0 ? -1 : 1;
+    return JSON.stringify(m.map((r) => r.map((x) => (s * x) / g)));
+  };
+  return [(m: number[][]) => m, T, P, (m: number[][]) => T(P(m))]
+    .map((g) =>
+      ms
+        .map((m) => (typeof m === "string" ? m : norm(g(m))))
+        .sort()
+        .join(";"),
+    )
+    .sort()[0];
+};
+const specOf = (key: string) => {
+  const s = matrixLessons.flatMap((l) => l.specs).find((x) => x.key === key);
+  if (!s) throw new Error(key);
+  return s as unknown as {
+    args: unknown[][];
+    make: (...a: unknown[]) => unknown;
+  };
+};
+
 describe("행렬의 채점 줄과 <보기>", () => {
   it("다른 풀이의 값이 다르거나 흔한 오류대로 해도 답이 나오면 생성이 멈춘다", () => {
     expect(ROWS.has(row("a", "b", ["c", 1], ["d", 2], 1))).toBe(true);
@@ -290,6 +334,7 @@ describe("행렬의 유형", () => {
       base.replace(/A=/, "B="),
       base.replace("x+2", "x-2"),
       base.replace(/\d+/g, (d) => `${Number(d) * 3}`),
+      base.replace("(1, 2)", "(2, 1)"),
       base
         .replace(/\$x|x\+/g, (w) => w.replace("x", "p"))
         .replace(/\$y|\\\\y/g, (w) => w.replace("y", "q")),
@@ -304,6 +349,79 @@ describe("행렬의 유형", () => {
         expect(seen.get(k), `${f.id} #${v}`).toBeUndefined();
         seen.set(k, `${f.id} #${v}`);
       }
+  });
+  it("한 유형 안에서 발문의 행렬을 전치 · 번호 맞바꿈 · 부호 · 배수 · 이름 맞바꿈으로만 바꾼 문항은 없다", () => {
+    const tex = (m: number[][]) =>
+      `\\begin{pmatrix}${m.map((r) => r.join("&")).join("\\\\")}\\end{pmatrix}`;
+    const at = (a: number[][], b: number[][]) =>
+      `두 행렬 $A=${tex(a)}$, $B=${tex(b)}$에 대하여 $(AB)^{5}$`;
+    const [a, b] = [
+      [
+        [1, 2],
+        [-1, 3],
+      ],
+      [
+        [0, 4],
+        [1, -2],
+      ],
+    ];
+    const T = (m: number[][]) => m[0].map((_, j) => m.map((r) => r[j]));
+    const P = (m: number[][]) =>
+      m
+        .slice()
+        .reverse()
+        .map((r) => r.slice().reverse());
+    const neg = (m: number[][]) => m.map((r) => r.map((x) => -x));
+    const base = matrixKey(at(a, b));
+    for (const [name, other] of [
+      ["전치", at(T(a), T(b))],
+      ["번호 맞바꿈", at(P(a), P(b))],
+      ["부호", at(neg(a), b)],
+      [
+        "배수",
+        at(
+          a.map((r) => r.map((x) => 3 * x)),
+          b,
+        ),
+      ],
+      ["이름 맞바꿈", at(b, a)],
+    ] as const)
+      expect(matrixKey(other), name).toBe(base);
+    expect(matrixKey(at(T(a), b))).not.toBe(base);
+    expect(
+      matrixKey(
+        at(
+          [
+            [1, 2],
+            [-1, 4],
+          ],
+          b,
+        ),
+      ),
+    ).not.toBe(base);
+    for (const f of families) {
+      const seen = new Map<string, number>();
+      for (const [v, item] of itemsOf(f).entries()) {
+        const k = matrixKey(item.content);
+        if (!k) continue;
+        expect(seen.get(k), `${f.id} #${v}`).toBeUndefined();
+        seen.set(k, v);
+      }
+    }
+  });
+  it("조건이 일하지 않거나 주어진 것이 답이 되는 수는 생성이 멈춘다", () => {
+    const absorbing = specOf("absorbing-pair");
+    const [S, form, , ks] = absorbing.args[0];
+    expect(() => absorbing.make(S, form, 2, ks)).toThrow();
+    const given = specOf("distribute-given-products");
+    const [P0, Q0, p] = given.args[0];
+    expect(() => given.make(P0, Q0, p, p)).toThrow("실수배");
+    const idem = specOf("complementary-idempotent");
+    const [A0, , ...rest] = idem.args[0];
+    expect(() => idem.make(A0, [2, 2], ...rest)).toThrow("정해지지");
+    const power = specOf("involution-power-count");
+    const [IA] = power.args[0];
+    expect(() => power.make(IA, IA, 30)).toThrow();
   });
   it("발문의 행렬은 유형 사이에서 같은 것을 쓰지 않는다", () => {
     const owner = new Map<string, string>();

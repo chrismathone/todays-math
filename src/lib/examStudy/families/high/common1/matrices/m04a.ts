@@ -406,8 +406,8 @@ export const m04a: readonly HighSpec[] = [
       [2, 1, 6, [0, 0]],
       [1, -2, 5, [0, 1]],
       [-1, 3, 4, [1, 1]],
-      [3, -1, 5, [1, 0]],
-      [2, -1, 7, [0, 1]],
+      [3, -2, 5, [1, 0]],
+      [1, 3, 7, [0, 1]],
     ] as [a: number, b: number, n: number, at: [number, number]][],
     make(a: number, b: number, n: number, [i, j]: [number, number]) {
       const A = [
@@ -533,7 +533,16 @@ export const m04a: readonly HighSpec[] = [
         slots: [mat(A), mat(B), at],
         answer: `$${v}$`,
         steps: [
-          `분배법칙에 의하여 $(A+B)^2=(A+B)(A+B)=A^2+AB+BA+B^2$이므로 $(A+B)^2-(A^2+2AB+B^2)=BA-AB$이다.`,
+          row(
+            `분배법칙에 의하여 $(A+B)^2=(A+B)(A+B)=A^2+AB+BA+B^2$이므로 $(A+B)^2-(A^2+2AB+B^2)=BA-AB$이다.`,
+            `$(A+B)^2=A^2+AB+BA+B^2$까지 펼쳤으나 차를 $BA-AB$로 정리하지 못했다.`,
+            [
+              `$(A+B)^2$과 $A^2+2AB+B^2$을 각각 행렬로 계산하여 빼는 식을 세웠으면 이 기준을 채운 것으로 본다.`,
+              "BA-AB",
+            ],
+            [`$(A+B)^2=A^2+2AB+B^2$으로 펼쳐 차를 영행렬로 놓았다.`, "O"],
+            "BA-AB",
+          ),
           row(
             `$AB$의 $${at}$ 성분은 $A$의 ${rowT(i)}과 $B$의 ${colT(j)}로 구하므로 $${entryT(A, B, i, j)}$이다.`,
             `$AB$의 $${at}$ 성분을 구하는 식을 세웠으나 계산을 끝내지 못했다.`,
@@ -551,7 +560,7 @@ export const m04a: readonly HighSpec[] = [
             `$BA$의 $${at}$ 성분은 $B$의 ${rowT(i)}과 $A$의 ${colT(j)}로 구하므로 $${entryT(B, A, i, j)}$이다.`,
             `$BA$의 $${at}$ 성분을 구하는 식을 세웠으나 계산을 끝내지 못했다.`,
             [
-              `$BA=${mat(BA)}$를 모두 구해 $${at}$ 성분을 읽어도 $${ba}$이다.`,
+              `$BA=${mat(BA)}$를 모두 구해 $${at}$ 성분을 읽어도 $${ba}$이다. $(A+B)^2$과 $A^2+2AB+B^2$을 따로 계산하는 풀이에서는 $(A+B)^2$의 $${at}$ 성분 $${S[i][j]}$을 바르게 구하면 이 기준을 채운다.`,
               `${ba}`,
             ],
             [
@@ -579,7 +588,7 @@ export const m04a: readonly HighSpec[] = [
       const [i, j] = readPlace(t);
       const [A, B] = [readM(a), readM(b)];
       const [ab, ba] = [int(mMul(A, B)[i][j]), int(mMul(B, A)[i][j])];
-      return res(ba - ab, [ab], [ba], [ba - ab]);
+      return res(ba - ab, [E("BA-AB")], [ab], [ba], [ba - ab]);
     },
   }),
   spec({
@@ -678,17 +687,27 @@ export const m04a: readonly HighSpec[] = [
               `$A${cE(p)}E=${mat(A.map((r, x) => r.map((u, y) => u + (x === y ? p : 0))))}$, $A${cE(q)}E=${mat(A.map((r, x) => r.map((u, y) => u + (x === y ? q : 0))))}$을 먼저 구해 곱해도 같은 행렬이다.`,
               sumT,
             ],
-            [
-              `$${p * q}E$를 수 $${p * q}$로 보아 모든 성분에 $${p * q}$를 더하는 식으로 놓았다.`,
-              `${sumT}J`,
-            ],
+            d
+              ? [
+                  `$EA$, $AE$는 $A$로 바꾸었으나 $E^2$의 항을 빠뜨려 $A^2${cE(s)}A$로 놓았다.`,
+                  `A^2${cE(s)}A`,
+                ]
+              : [
+                  `$${p * q}E$를 수 $${p * q}$로 보아 모든 성분에 $${p * q}$를 더하는 식으로 놓았다.`,
+                  `${sumT}J`,
+                ],
             sumT,
           ),
           row(
             `$A^2$의 $${at}$ 성분은 $${entryT(A, A, i, j)}$이다.`,
             `$A^2$을 구했으나 $${at}$ 성분을 읽지 못했다.`,
             [
-              `$A^2=${mat(A2)}$에서 $${at}$ 성분을 읽어도 $${A2[i][j]}$이다.`,
+              `$A^2=${mat(A2)}$에서 $${at}$ 성분을 읽어도 $${A2[i][j]}$이다. $A${cE(p)}E$, $A${cE(q)}E$를 먼저 구해 직접 곱하는 풀이에서는 그 곱의 $${at}$ 성분을 구하는 식 $${entryT(
+                A.map((r, x) => r.map((u, y) => u + (x === y ? p : 0))),
+                A.map((r, x) => r.map((u, y) => u + (x === y ? q : 0))),
+                i,
+                j,
+              )}$을 세우면 이 기준을 채운다.`,
               `${A2[i][j]}`,
             ],
             [
@@ -699,7 +718,7 @@ export const m04a: readonly HighSpec[] = [
           ),
           row(
             `$${sumT}$의 $${at}$ 성분은 $${A2[i][j]}${times}${d ? sgn(p * q) : ""}=${v}$이다.`,
-            `$A^2${cE(s)}A$의 $${at}$ 성분까지 구했다.`,
+            `$${sumT}$의 $${at}$ 성분을 구하는 식을 세웠으나 계산을 끝내지 못했다.`,
             [
               `$(A${cE(p)}E)(A${cE(q)}E)$를 직접 곱한 $${at}$ 성분도 $${v}$이다.`,
               `${v}`,
@@ -758,8 +777,8 @@ export const m04a: readonly HighSpec[] = [
       ],
       [
         [
-          [-2, 1],
-          [-3, 1],
+          [2, 1],
+          [-7, -3],
         ],
         31,
       ],
@@ -793,23 +812,57 @@ export const m04a: readonly HighSpec[] = [
       const name = (k: number, s: number) =>
         `$${s < 0 ? "-" : ""}${["E", "A", "A^2"][((k % 3) + 3) % 3]}$`;
       const v = name(r, sign);
+      // 오답은 적힌 대로 계산한 A^k 꼴이다. A^k = t^{⌊k/3⌋} A^{k mod 3} 로 줄여 보기에 쓴다.
+      const powOf = (k: number, s = 1) =>
+        name(k % 3, s * (t === -1 && Math.floor(k / 3) % 2 === 1 ? -1 : 1));
+      const rest = r ? (r === 1 ? "A" : "A^2") : "";
+      const tail = rest ? `$${rest}$` : "";
       const list: [string, string][] = [
+        // A^3=E 인데 -E 로 잘못 구하면 (-E)^m 의 부호가 바뀌는 것은 m 이 홀수일 때뿐이다.
+        ...(t === -1 || m % 2 === 1
+          ? [
+              [
+                name(r, -sign),
+                t === -1
+                  ? sign < 0
+                    ? `$-E$를 홀수 번 곱해도 $E$라고 보아 $(-E)^{${m}}=E$로 계산하였다.`
+                    : `$-E$를 짝수 번 곱해도 $-E$라고 보아 $(-E)^{${m}}=-E$로 계산하였다.`
+                  : `$A^3$을 $-E$로 잘못 계산하여 $(-E)^{${m}}=-E$를 곱하였다.`,
+              ] as [string, string],
+            ]
+          : []),
+        ...(r
+          ? [
+              [
+                `$${sign < 0 ? "-" : ""}E+${rest}$`,
+                `곱 $(A^3)^{${m}}${rest}$를 합으로 보아 $A^{${n}}=(A^3)^{${m}}+${rest}=${sign < 0 ? "-" : ""}E+${rest}$로 계산하였다.`,
+              ] as [string, string],
+              [
+                name(0, t === -1 && m % 2 === 1 ? -1 : 1),
+                `$A^{${n}}=(A^3)^{${m}}${rest}$에서 ${tail}${r === 1 ? "를" : "을"} 곱하지 않았다.`,
+              ] as [string, string],
+              [
+                powOf(3 * (m + 1)),
+                `$${n}$을 $3$으로 나눈 몫을 올려 $A^{${n}}$을 $(A^3)^{${m + 1}}$로 보았다.`,
+              ] as [string, string],
+              [
+                powOf(3 * (m + 1) + 3 - r),
+                `$${n}=3\\times ${m + 1}-${3 - r}$로 놓고 빼야 할 지수를 더하여 $A^{${n}}=(A^3)^{${m + 1}}${3 - r === 1 ? "A" : "A^2"}$로 계산하였다.`,
+              ] as [string, string],
+            ]
+          : []),
         [
-          name(r, -sign),
-          t === -1
-            ? `$(-E)^{${m}}$의 부호를 잘못 정하였다.`
-            : `$A^3=-E$로 잘못 계산하여 부호를 바꾸었다.`,
+          powOf(m),
+          `$3$으로 나눈 몫 $${m}$을 지수로 보아 $A^{${m}}$을 구하였다.`,
         ],
         [
-          name(r + 1, sign),
-          `$${n}$을 $3$으로 나눈 나머지를 $${(r + 1) % 3}$로 잘못 구하였다.`,
+          `$${t * m}${["E", "A", "A^2"][r]}$`,
+          `거듭제곱 $(A^3)^{${m}}$을 실수배 $${m}A^3$으로 보아 $A^{${n}}=${m}A^3${rest}=${t * m}${["E", "A", "A^2"][r]}$로 계산하였다.`,
         ],
         [
-          name(r + 2, sign),
-          `$${n}$을 $3$으로 나눈 나머지를 $${(r + 2) % 3}$로 잘못 구하였다.`,
+          powOf(n - 1),
+          `$A^{${n}}$을 $A$를 $${n}$번 곱한 것이 아니라 $${n - 1}$번 곱한 것으로 보아 $A^{${n - 1}}$을 구하였다.`,
         ],
-        [name(m, sign), `$3$으로 나눈 몫 $${m}$을 지수로 보았다.`],
-        [name(r + 1, -sign), `나머지와 부호를 모두 잘못 정하였다.`],
       ];
       const seen = new Set([v]);
       const wrong = list
@@ -871,9 +924,9 @@ export const m04a: readonly HighSpec[] = [
     pre: [PRODUCT, SCALAR],
     idle: {
       slots: [0],
-      why: "식을 정리하면 A의 실수배만 남으므로, (1, 1) 성분이 아닌 A의 성분은 바꾸어도 답이 그대로이다.",
+      why: "식을 정리하면 A의 실수배만 남으므로, 묻는 자리가 아닌 A의 성분은 바꾸어도 답이 그대로이다.",
     },
-    prompt: `행렬 $A=@$와 단위행렬 $E$에 대하여 행렬 $(A+@E)^2-(A-@E)^2$의 $(1, 1)$ 성분은?`,
+    prompt: `행렬 $A=@$와 단위행렬 $E$에 대하여 행렬 $(A+@E)^2-(A-@E)^2$의 $@$ 성분은?`,
     args: [
       [
         [
@@ -881,30 +934,34 @@ export const m04a: readonly HighSpec[] = [
           [-2, 1],
         ],
         2,
+        [0, 0],
         0,
       ],
       [
         [
-          [-1, -3],
-          [-2, 1],
+          [-4, -3],
+          [1, -5],
         ],
         3,
+        [0, 1],
         1,
       ],
       [
         [
-          [3, 1],
-          [3, 2],
+          [2, -1],
+          [5, 3],
         ],
-        2,
+        3,
+        [1, 1],
         2,
       ],
       [
         [
           [1, -3],
-          [-1, 4],
+          [1, 4],
         ],
-        2,
+        4,
+        [1, 0],
         3,
       ],
       [
@@ -913,16 +970,19 @@ export const m04a: readonly HighSpec[] = [
           [-3, 1],
         ],
         3,
+        [1, 1],
         4,
       ],
-    ] as [A: M, k: number, under: number][],
-    make(A: M, k: number, under: number) {
-      const a = A[0][0];
+    ] as [A: M, k: number, at: [number, number], under: number][],
+    make(A: M, k: number, [i, j]: [number, number], under: number) {
+      const a = A[i][j];
       const v = 4 * k * a;
-      const ones = A[0][0] + A[0][1] + A[0][0] + A[1][0];
+      // 단위행렬의 성분을 모두 1로 보면 (i, j) 성분에 i행의 합과 j열의 합이 더해진다.
+      const ones = A[i][0] + A[i][1] + A[0][j] + A[1][j];
+      const at = `(${i + 1}, ${j + 1})`;
       return {
         branch: a > 0 ? "성분이 양수" : "성분이 음수",
-        slots: [mat(A), k, k],
+        slots: [mat(A), k, k, at],
         answer: `$${v}$`,
         steps: [
           `$A(${k}E)=(${k}E)A=${k}A$, $(${k}E)^2=${k * k}E$이다.`,
@@ -942,36 +1002,41 @@ export const m04a: readonly HighSpec[] = [
               `$(A+${k}E)^2$에서 $${2 * k}A$만 남기고 $(A-${k}E)^2$의 $-${2 * k}A$를 빼지 않았다.`,
             ],
             [2 * k * ones, `단위행렬 $E$의 성분을 모두 $1$로 보아 계산하였다.`],
-            [
-              v + 2 * k * k,
-              `$(A-${k}E)^2$을 $A^2-${2 * k}A-${k * k}E$로 펼쳤다.`,
-            ],
+            ...(i === j
+              ? [
+                  [
+                    v + 2 * k * k,
+                    `$(A-${k}E)^2$을 $A^2-${2 * k}A-${k * k}E$로 펼쳤다.`,
+                  ] as [number, string],
+                ]
+              : []),
             [4 * a, `$${k}E$를 $E$로 보아 $4A$의 성분을 구하였다.`],
           ],
           under,
         ),
       };
     },
-    check([a, k1, k2]) {
+    check([a, k1, k2, at]) {
       const A = readM(a);
+      const [i, j] = readPlace(at);
       const shift = (s: number) =>
         A.map((r, x) => r.map((u, y) => (x === y ? E(`${num(u) + s}`) : u)));
       const P = mMul(shift(num(E(k1))), shift(num(E(k1))));
       const Q = mMul(shift(-num(E(k2))), shift(-num(E(k2))));
-      return res(num(P[0][0]) - num(Q[0][0]));
+      return res(num(P[i][j]) - num(Q[i][j]));
     },
   }),
   spec({
     key: "distribute-given-products",
     format: "단답형",
     difficulty: "응용",
-    title: "두 곱이 주어질 때 분배법칙으로 구하는 곱",
+    title: "두 식의 곱이 주어질 때 분배법칙으로 구하는 곱",
     ability: "calculation",
-    plan: "A(pB+qC)=pAB+qAC로 펼쳐 주어진 두 곱으로 계산한다.",
-    why: "B, C를 모르므로 곱을 직접 할 수 없고, 분배법칙과 실수배의 성질로 주어진 곱만 써야 한다.",
+    plan: "주어진 두 곱을 분배법칙으로 펼쳐 AB, AC에 대한 연립 등식으로 보고 AB, AC를 구한 뒤, A(pB+qC)=pAB+qAC로 계산한다.",
+    why: "B, C를 모르므로 곱을 직접 할 수 없고, 분배법칙으로 펼친 두 등식을 연립하여 AB, AC를 먼저 구해야 한다.",
     concepts: [5],
-    pre: [PRODUCT, SCALAR],
-    prompt: `세 이차정사각행렬 $A$, $B$, $C$에 대하여 $AB=@$, $AC=@$일 때, 행렬 $A(@)$의 모든 성분의 합을 구하시오.`,
+    pre: [PRODUCT, SCALAR, LINEAR],
+    prompt: `세 이차정사각행렬 $A$, $B$, $C$에 대하여 $A(@)=@$, $A(@)=@$일 때, 행렬 $A(@)$의 모든 성분의 합을 구하시오.`,
     args: [
       [
         [
@@ -1030,36 +1095,85 @@ export const m04a: readonly HighSpec[] = [
           [0, 3],
           [-2, 1],
         ],
-        2,
-        2,
+        3,
+        1,
       ],
     ] as [P: M, Q: M, p: number, q: number][],
     make(P: M, Q: M, p: number, q: number) {
-      const R = P.map((r, i) => r.map((v, j) => p * v + q * Q[i][j]));
+      // P = AB, Q = AC 는 발문에 주지 않고, 두 식의 곱으로만 준다.
+      const lin = (b: number, c: number) =>
+        P.map((r, i) => r.map((x, j) => b * x + c * Q[i][j]));
+      const comboOf = (b: number, c: number) =>
+        `${co(b)}B${c < 0 ? "-" : "+"}${co(Math.abs(c))}C`;
+      const prodOf = (b: number, c: number) =>
+        `${co(b)}AB${c < 0 ? "-" : "+"}${co(Math.abs(c))}AC`;
+      const sumDiff = q < 0;
+      const [g1, g2]: [number, number][] = sumDiff
+        ? [
+            [1, 1],
+            [1, -1],
+          ]
+        : [
+            [1, 1],
+            [2, 1],
+          ];
+      // 묻는 식이 주어진 식 하나의 실수배이면 다른 등식이 쓰이지 않는다.
+      need(
+        [g1, g2].every(([b, c]) => b * q !== c * p),
+        "묻는 식이 주어진 식의 실수배입니다.",
+      );
+      const [G1, G2] = [lin(...g1), lin(...g2)];
+      const R = lin(p, q);
       const v = total(R);
-      const combo = `${co(p)}B${q < 0 ? "-" : "+"}${co(Math.abs(q))}C`;
+      need(
+        [P, Q, G1, G2].every((X) => total(X) !== v),
+        "주어진 행렬의 성분의 합이 답과 같습니다.",
+      );
+      const combo = comboOf(p, q);
       return {
-        branch: q < 0 ? "두 곱의 차" : "두 곱의 합",
-        slots: [mat(P), mat(Q), combo],
+        branch: sumDiff ? "합과 차의 곱이 주어짐" : "두 합의 곱이 주어짐",
+        slots: [comboOf(...g1), mat(G1), comboOf(...g2), mat(G2), combo],
         answer: `$${v}$`,
         steps: [
-          `분배법칙과 실수배의 성질에 의하여 $A(${combo})=${co(p)}AB${q < 0 ? "-" : "+"}${co(Math.abs(q))}AC$이다.`,
-          `$${co(p)}AB${q < 0 ? "-" : "+"}${co(Math.abs(q))}AC=${mat(R)}$이다.`,
+          `분배법칙과 실수배의 성질에 의하여 $${prodOf(...g1)}=${mat(G1)}$, $${prodOf(...g2)}=${mat(G2)}$이다.`,
+          sumDiff
+            ? `두 등식을 변끼리 더하면 $2AB=${mat(
+                sub(
+                  G1,
+                  G2.map((r) => r.map((x) => -x)),
+                ),
+              )}$, 빼면 $2AC=${mat(sub(G1, G2))}$이므로 $AB=${mat(P)}$, $AC=${mat(Q)}$이다.`
+            : `둘째 등식에서 첫째 등식을 변끼리 빼면 $AB=${mat(P)}$이고, 이를 첫째 등식에 넣으면 $AC=${mat(Q)}$이다.`,
+          `$A(${combo})=${prodOf(p, q)}$이다.`,
+          `$${prodOf(p, q)}=${mat(R)}$이다.`,
           `따라서 모든 성분의 합은 $${R.flat()
             .map((x, k) => (k === 0 ? `${x}` : sgn(x)))
             .join("")}=${v}$이다.`,
         ],
       };
     },
-    check([p, q, combo]) {
-      const m = /^(-?\d*)B([+-]\d*)C$/.exec(combo.trim());
-      need(!!m, "식을 읽을 수 없습니다.");
-      const c = (s: string) =>
-        s === "" || s === "+" ? 1 : s === "-" ? -1 : Number(s);
-      const [P, Q] = [readM(p), readM(q)];
-      const R = P.map((r, i) =>
-        r.map((v, j) => c(m![1]) * num(v) + c(m![2]) * num(Q[i][j])),
+    check([c1, g1, c2, g2, combo]) {
+      const coefs = (t: string) => {
+        const m = /^(-?\d*)B([+-]\d*)C$/.exec(t.trim());
+        need(!!m, "식을 읽을 수 없습니다.");
+        const c = (s: string) =>
+          s === "" || s === "+" ? 1 : s === "-" ? -1 : Number(s);
+        return [c(m![1]), c(m![2])];
+      };
+      const [[b1, d1], [b2, d2], [p, q]] = [c1, c2, combo].map(coefs);
+      const det = b1 * d2 - b2 * d1;
+      need(det !== 0, "두 등식으로 AB, AC가 정해지지 않습니다.");
+      const [G1, G2] = [readM(g1), readM(g2)].map((X) =>
+        X.map((r) => r.map((x) => num(x))),
       );
+      // b1 AB + d1 AC = G1, b2 AB + d2 AC = G2
+      const AB = G1.map((r, i) =>
+        r.map((x, j) => (x * d2 - d1 * G2[i][j]) / det),
+      );
+      const AC = G1.map((r, i) =>
+        r.map((x, j) => (b1 * G2[i][j] - b2 * x) / det),
+      );
+      const R = AB.map((r, i) => r.map((x, j) => p * x + q * AC[i][j]));
       return res(R.flat().reduce((s, x) => s + x, 0));
     },
   }),
@@ -1258,20 +1372,40 @@ export const m04a: readonly HighSpec[] = [
         "AB와 BA가 같지 않습니다.",
       );
       const [[p, q], [r, s]] = B;
-      const slip = r / (q * b);
-      need(q * b !== 0 && slip !== x, "나누는 오류가 답을 냅니다.");
+      // 흔한 오류: r 이 ±1 이면 상수항을 옮기며 부호를 바꾸지 않은 것, 아니면 나누는 수를 거꾸로 한 것
+      const unit = Math.abs(r) === 1;
+      need(!unit || a * p !== 0, "이항 오류가 답을 냅니다.");
+      const slip = unit ? (q * b + 2 * a * p) / r : r / (q * b);
+      need(q * b !== 0 && slip !== x, "흔한 오류가 답을 냅니다.");
       const ab11 = linT([r, 0, a * p]);
       const ba11 = `${p * a + q * b}`;
+      const ab12 = linT([s, 0, a * q]);
+      const ba12 = linT([p, 0, q * c]);
       return {
         branch: x > 0 ? "x가 양수" : "x가 음수",
         slots: [a, b, c, mat(B)],
         answer: `$${x}$`,
         steps: [
-          `분배법칙에 의하여 $(A+B)(A-B)=A^2-AB+BA-B^2$이므로, 등식이 성립하려면 $-AB+BA=O$, 곧 $AB=BA$이어야 한다.`,
+          row(
+            `분배법칙에 의하여 $(A+B)(A-B)=A^2-AB+BA-B^2$이므로, 등식이 성립하려면 $-AB+BA=O$, 곧 $AB=BA$이어야 한다.`,
+            `$(A+B)(A-B)=A^2-AB+BA-B^2$으로 펼쳤으나 등식이 성립할 조건을 $AB=BA$로 정리하지 못했다.`,
+            [
+              `$(A+B)(A-B)-(A^2-B^2)=BA-AB$이므로 이것이 영행렬일 조건으로 $AB=BA$를 얻어도 된다.`,
+              "AB=BA",
+            ],
+            [
+              `$(A+B)(A-B)=A^2-B^2$이 늘 성립한다고 보아 아무 조건도 세우지 않았다.`,
+              "조건 없음",
+            ],
+            "AB=BA",
+          ),
           row(
             `$AB$의 $(1, 1)$ 성분은 $A$의 제$1$행과 $B$의 제$1$열로 구하므로 $${ab11}$이다.`,
             `$AB$의 $(1, 1)$ 성분을 구하는 식을 세웠으나 정리하지 못했다.`,
-            [`$AB$를 모두 구해 $(1, 1)$ 성분을 읽어도 $${ab11}$이다.`, ab11],
+            [
+              `$AB$를 모두 구해 $(1, 1)$ 성분을 읽어도 $${ab11}$이다. $(1, 2)$ 성분을 견주는 풀이에서는 $AB$의 $(1, 2)$ 성분 $${ab12}$를 바르게 구하면 이 기준을 채운다.`,
+              ab11,
+            ],
             [
               `$A$의 제$1$행과 $B$의 제$1$행을 곱하여 $${linT([q, 0, a * p])}$로 놓았다.`,
               linT([q, 0, a * p]),
@@ -1281,7 +1415,10 @@ export const m04a: readonly HighSpec[] = [
           row(
             `$BA$의 $(1, 1)$ 성분은 $B$의 제$1$행과 $A$의 제$1$열로 구하므로 $${entryT(B, A, 0, 0)}$이다.`,
             `$BA$의 $(1, 1)$ 성분을 구하는 식을 세웠으나 계산을 끝내지 못했다.`,
-            [`$BA$를 모두 구해 $(1, 1)$ 성분을 읽어도 $${ba11}$이다.`, ba11],
+            [
+              `$BA$를 모두 구해 $(1, 1)$ 성분을 읽어도 $${ba11}$이다. $(1, 2)$ 성분을 견주는 풀이에서는 $BA$의 $(1, 2)$ 성분 $${ba12}$를 바르게 구하면 이 기준을 채운다.`,
+              ba11,
+            ],
             [
               `$BA$의 성분도 $A$의 제$1$행과 $B$의 제$1$열로 계산하여 $${ab11}$로 놓았다.`,
               ab11,
@@ -1289,19 +1426,23 @@ export const m04a: readonly HighSpec[] = [
             ba11,
           ),
           row(
-            `$${ab11}=${ba11}$이므로 $x=${x}$이다.`,
-            `$(1, 1)$ 성분을 견준 등식을 세웠으나 풀지 못했다.`,
+            `$${ab11}=${ba11}$이므로 $x=${x}$이고, 이때 $AB=BA=${mat(AB)}$로 나머지 성분도 모두 같다.`,
+            `$(1, 1)$ 성분을 견준 등식에서 $x=${x}$를 구했으나 나머지 성분이 같은지 확인하지 않았다.`,
             [
-              `$(1, 2)$ 성분을 견준 등식 $${linT([s, 0, a * q])}=${linT([p, 0, q * c])}$을 풀어도 $x=${x}$이다.`,
+              `$(1, 2)$ 성분을 견준 등식 $${ab12}=${ba12}$을 풀어 $x=${x}$를 얻고 나머지 성분을 확인해도 된다.`,
               `${x}`,
             ],
-            [
-              `$${co(r)}x=${q * b}$의 양변을 $${q * b}$로 나누어 $x=${frT(slip)}$로 놓았다.`,
-              frT(slip),
-            ],
+            unit
+              ? [
+                  `$${a * p}$를 우변으로 옮길 때 부호를 바꾸지 않아 ${r === 1 ? "" : `$-x=${q * b + 2 * a * p}$, `}$x=${frT(slip)}$로 놓았다.`,
+                  frT(slip),
+                ]
+              : [
+                  `$${co(r)}x=${q * b}$에서 $x$를 구할 때 나누는 수를 거꾸로 하여 $x=${frT(slip)}$로 놓았다.`,
+                  frT(slip),
+                ],
             `${x}`,
           ),
-          `$x=${x}$이면 $AB=BA=${mat(AB)}$로 나머지 성분도 모두 같다.`,
           `따라서 $x=${x}$이다.`,
         ],
       };
@@ -1323,7 +1464,7 @@ export const m04a: readonly HighSpec[] = [
         eqs.every((t) => num(put(t, "x", exact(x))) === 0),
         "AB와 BA가 같아지지 않습니다.",
       );
-      return res(x, [AB[0][0]], [int(BA[0][0])], [eq("x", x)]);
+      return res(x, [E("BA-AB")], [AB[0][0]], [int(BA[0][0])], [eq("x", x)]);
     },
   }),
   spec({
@@ -1332,31 +1473,19 @@ export const m04a: readonly HighSpec[] = [
     difficulty: "응용",
     title: "곱이 영행렬인 두 행렬을 바꾸어 곱한 행렬",
     ability: "reasoning",
-    plan: "AB=O의 제1열에서 a, b를 구한 뒤 BA를 계산하여, AB=O이어도 BA는 영행렬이 아닐 수 있음을 확인한다.",
-    why: "영행렬이 아닌 두 행렬의 곱이 영행렬이 되는 조건으로 미지수를 정하고, 순서를 바꾼 곱을 다시 계산해야 한다.",
+    plan: "AB=O의 제1열에서 a, b를 구하고 제2열도 0임을 확인한 뒤 BA를 계산하여, AB=O이어도 BA는 영행렬이 아닐 수 있음을 확인한다.",
+    why: "영행렬이 아닌 두 행렬의 곱이 영행렬이 되는 조건으로 두 미지수를 모두 정하고, 순서를 바꾼 곱을 다시 계산해야 한다.",
     concepts: [1, 3],
     pre: [PRODUCT, LINEAR],
-    prompt: `두 행렬 $A=\\begin{pmatrix}a&@\\\\@&b\\end{pmatrix}$, $B=@$에 대하여 $AB=O$일 때, 행렬 $BA$의 $@$ 성분을 구하고, 그 과정을 서술하시오. (단, $O$는 영행렬이다.)`,
+    prompt: `두 행렬 $A=\\begin{pmatrix}a&@\\\\@&b\\end{pmatrix}$, $B=@$에 대하여 $AB=O$일 때, 행렬 $BA$의 모든 성분의 합을 구하고, 그 과정을 서술하시오. (단, $O$는 영행렬이다.)`,
     args: [
-      [2, 3, [2, -1], -3, [1, 0]],
-      [-1, 2, [1, 2], 2, [0, 1]],
-      [3, -4, [3, -2], 1, [0, 0]],
-      [4, 1, [2, -1], -1, [0, 1]],
-      [-2, -3, [1, -1], 3, [1, 1]],
-    ] as [
-      p: number,
-      q: number,
-      uw: [number, number],
-      k: number,
-      at: [number, number],
-    ][],
-    make(
-      p: number,
-      q: number,
-      [u, w]: [number, number],
-      k: number,
-      [i, j]: [number, number],
-    ) {
+      [2, 3, [2, -1], -3],
+      [-1, 2, [1, 2], 2],
+      [3, -4, [3, -2], 1],
+      [4, 1, [2, -1], -1],
+      [-2, -3, [1, 3], 3],
+    ] as [p: number, q: number, uw: [number, number], k: number][],
+    make(p: number, q: number, [u, w]: [number, number], k: number) {
       const [a, b] = [(-p * w) / u, (-q * u) / w];
       need(
         Number.isInteger(a) && Number.isInteger(b),
@@ -1375,24 +1504,32 @@ export const m04a: readonly HighSpec[] = [
         "AB가 영행렬이 아닙니다.",
       );
       const BA = mul(B, A);
-      const v = BA[i][j];
+      const v = total(BA);
       need(v !== 0, "답이 0입니다.");
+      // 묻는 합에 a, b 가 모두 쓰여야 «하나만 구했다»가 부분 점수가 된다.
+      need(
+        u + w !== 0 && k !== 0,
+        "모든 성분의 합에 a, b가 모두 쓰이지 않습니다.",
+      );
       // 흔한 오류: BA=O로 보아 B의 제1행과 A의 두 열로 식을 세움
       const [a2, b2] = [-k * q, -p / k];
       need(!(a2 === a && b2 === b), "흔한 오류가 답을 냅니다.");
-      const at = pt(i + 1, j + 1);
+      const col2 =
+        k === 1
+          ? `제$2$열과 제$1$열이 같으므로`
+          : `제$2$열이 제$1$열의 $${k}$배이므로`;
       return {
         branch:
           k > 0 ? "B의 제2열이 제1열의 양수배" : "B의 제2열이 제1열의 음수배",
-        slots: [p, q, mat(B), at],
+        slots: [p, q, mat(B)],
         answer: `$${v}$`,
         steps: [
           `$AB=O$는 $AB$의 네 성분이 모두 $0$이라는 뜻이다.`,
           row(
-            `$AB$의 $(1, 1)$ 성분은 $${co(u)}a${sgn(p * w)}$, $(2, 1)$ 성분은 $${q * u}${w < 0 ? "-" : "+"}${co(Math.abs(w))}b$이므로 $a=${a}$, $b=${b}$이다.`,
+            `$AB$의 $(1, 1)$ 성분은 $${co(u)}a${sgn(p * w)}$, $(2, 1)$ 성분은 $${q * u}${w < 0 ? "-" : "+"}${co(Math.abs(w))}b$이므로 $a=${a}$, $b=${b}$이다. $B$의 ${col2} $AB$의 제$2$열의 성분도 $0$이다.`,
             `$AB$의 성분으로 등식을 세웠으나 $a$, $b$ 가운데 하나만 구했다.`,
             [
-              `$B$의 제$2$열이 제$1$열의 $${k}$배이므로 $AB$의 제$2$열의 성분으로 등식을 세워도 $a=${a}$, $b=${b}$이다.`,
+              `$B$의 ${col2} $AB$의 제$2$열의 성분으로 등식을 세워도 $a=${a}$, $b=${b}$이다.`,
               `${a};${b}`,
             ],
             [
@@ -1402,22 +1539,23 @@ export const m04a: readonly HighSpec[] = [
             `${a};${b}`,
           ),
           row(
-            `$A=${mat(A)}$이므로 $BA$의 $${at}$ 성분은 $${entryT(B, A, i, j)}$이다.`,
-            `$a$, $b$를 넣은 $A$를 썼으나 $BA$의 성분을 끝까지 계산하지 못했다.`,
+            `$A=${mat(A)}$이므로 $BA=${mat(BA)}$이고, 모든 성분의 합은 $${BA.flat()
+              .map((x, l) => (l === 0 ? `${x}` : sgn(x)))
+              .join("")}=${v}$이다.`,
+            `$a$, $b$를 넣은 $A$를 썼으나 $BA$를 끝까지 계산하지 못했다.`,
             [
-              `$BA=${mat(BA)}$를 모두 구해 $${at}$ 성분을 읽어도 $${v}$이다.`,
+              `$BA$의 모든 성분의 합은 $B$의 제$1$열, 제$2$열의 성분의 합에 각각 $A$의 제$1$행, 제$2$행의 성분의 합을 곱하여 더한 것이므로 $${u + w}\\times ${wrap(a + p)}+${wrap(k * (u + w))}\\times ${wrap(q + b)}=${v}$로 구해도 된다.`,
               `${v}`,
             ],
             [`$AB=O$이므로 $BA=O$로 보아 $0$으로 놓았다.`, "0"],
             `${v}`,
           ),
           `이처럼 $A\\neq O$, $B\\neq O$이고 $AB=O$이어도 $BA\\neq O$일 수 있다.`,
-          `따라서 구하는 성분은 $${v}$이다.`,
+          `따라서 구하는 합은 $${v}$이다.`,
         ],
       };
     },
-    check([p, q, bm, t]) {
-      const [i, j] = readPlace(t);
+    check([p, q, bm]) {
       const A: SM = [
         [E("a"), E(p)],
         [E(q), E("b")],
@@ -1433,7 +1571,7 @@ export const m04a: readonly HighSpec[] = [
         "AB가 영행렬이 되지 않습니다.",
       );
       const BA = mMul(B, A);
-      const v = at(BA[i][j]);
+      const v = BA.flat().reduce((s, x) => s + at(x), 0);
       return res(v, [eq("a", a), eq("b", b)], [v]);
     },
   }),
