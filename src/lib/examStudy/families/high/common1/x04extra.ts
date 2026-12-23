@@ -15,6 +15,7 @@ import { aim, rebox, seat } from "../more";
 import { P, sgn, wrap } from "../mp";
 import { spec, type HighSpec } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
+import { pair, pairOf, rationalPair, triple, tripleFamily } from "./same";
 
 const SQUARE = "m3-02-01-c3";
 const SQUARE_CHANGE = "m3-02-01-c9";
@@ -61,7 +62,30 @@ const squareOf = (text: string) => {
 };
 const sign = (v: number, plus: string, minus: string) => (v > 0 ? plus : minus);
 
-export const x04Extra: readonly HighSpec[] = [
+/**
+ * HC10104 새 구조 검토(msg_a6db7b2d4cae) 뒤 뺀 구조. 조건 해석이나 경우 나누기가 표시(심화중 이상은 둘 이상)에 못
+ * 미치고, 조건을 더해 맞추면 다른 구조(남긴 것)와 같아진다. 코드는 지우지 않고 이 목록으로 출제에서 뺀다 — 늘린
+ * 판의 번호를 다시 맞대어 볼 때 무엇이 빠졌는지 남긴다.
+ * - three-squares-from-reciprocal-sum(217~224), squares-from-two-shifted-triple-products(211~216),
+ *   reciprocal-gap-from-equation(240~243): 심화하인데 해석이 하나다.
+ * - fraction-of-squares-over-other(253~256), three-squares-from-cube-sum(275~280), pair-sums-products-from-three
+ *   (288~293), sum-from-reciprocal-squares(303~308): 심화중인데 공식에 차례로 넣거나 해석이 하나다.
+ * - sixth-powers-from-two-quadratic-forms(346~353), fraction-of-cubes-over-product(371~378): 심화상인데 해석이
+ *   하나 이하다.
+ */
+const DROPPED = new Set([
+  "three-squares-from-reciprocal-sum",
+  "squares-from-two-shifted-triple-products",
+  "reciprocal-gap-from-equation",
+  "fraction-of-squares-over-other",
+  "three-squares-from-cube-sum",
+  "pair-sums-products-from-three",
+  "sum-from-reciprocal-squares",
+  "sixth-powers-from-two-quadratic-forms",
+  "fraction-of-cubes-over-product",
+]);
+
+const drafted: readonly HighSpec[] = [
   /* ── 기본 · 객관식 ──
    * 새로운 것: 합과 곱으로 세제곱의 합을 구한다(공개한 기본 객관식은 두 수의 차 · 곱을 구하는 제곱의 변형뿐이다). */
   spec<[number, number]>({
@@ -87,10 +111,13 @@ export const x04Extra: readonly HighSpec[] = [
           "cube-sum-from-sum-and-product",
         ),
       test: (s, m) =>
-        (s * s <= 4 * m && "실수가 아님") || (Math.abs(s ** 3 - 3 * m * s) > 800 && "값이 큼"),
+        (s * s <= 4 * m && "실수가 아님") ||
+        (rationalPair(s, m) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+        (Math.abs(s ** 3 - 3 * m * s) > 800 && "값이 큼"),
       // x, y를 -x, -y로 바꾸면 합의 부호만 바뀌고 답은 부호만 바뀐다.
       twin: (s, m) => `${Math.abs(s)}|${m}`,
-      count: 6,
+      same: (s, m) => [pairOf(s, m)],
+      count: 4,
     },
     make(s, m) {
       const c = s ** 3 - 3 * m * s;
@@ -150,12 +177,18 @@ export const x04Extra: readonly HighSpec[] = [
         ((s * s) % m !== 0 && "답이 정수가 아님") ||
         (Math.abs((s * s - 2 * m) / m) > 100 && "값이 큼"),
       twin: (s, m) => `${Math.abs(s)}|${m}`,
+      same: (s, m) => [pairOf(s, m)],
       count: 4,
     },
     make(s, m) {
       const Q = s * s - 2 * m;
       const v = Q / m;
       const byS = Q % s === 0 ? ([[Q / s, "$x^2+y^2$을 $xy$ 대신 $x+y$로 나누었다."]] as [number, string][]) : [];
+      // 정답보다 작은 잘못이 하나뿐이면 정답이 늘 ① · ② 자리에 놓인다(HC10104 시험: 넷 모두 ②).
+      const low = [
+        ...((s - 2 * m) % m === 0 ? [[(s - 2 * m) / m, "$x^2+y^2$을 구할 때 $x+y$를 제곱하지 않았다."]] : []),
+        ...(Q % (2 * m) === 0 ? [[Q / (2 * m), "$xy$ 대신 $2xy$로 나누었다."]] : []),
+      ] as [number, string][];
       return aim(
         {
           branch: sign(m, "곱이 양수", "곱이 음수"),
@@ -172,6 +205,7 @@ export const x04Extra: readonly HighSpec[] = [
             [(s * s + 2 * m) / m, "$x^2+y^2$을 $(x+y)^2+2xy$로 계산했다."],
             [(s * s - 4 * m) / m, "분자에 $x^2+y^2$ 대신 $(x-y)^2$을 썼다."],
             ...byS,
+            ...low,
           ],
         },
         seat([s, m]),
@@ -206,8 +240,12 @@ export const x04Extra: readonly HighSpec[] = [
       branch: "곱이 양수 / 음수",
       load: "답 200 이하",
       each: () => spread(grid(nonzero(9), nonzero(20)), "sum-square-from-gap-and-product"),
-      test: (d, m) => (d * d + 4 * m <= 0 && "합의 제곱이 양수가 아님") || (d * d + 4 * m > 200 && "값이 큼"),
+      test: (d, m) =>
+        (d * d + 4 * m <= 0 && "합의 제곱이 양수가 아님") ||
+        (Number.isInteger(Math.sqrt(d * d + 4 * m)) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+        (d * d + 4 * m > 200 && "값이 큼"),
       twin: (d, m) => `${Math.abs(d)}|${m}`,
+      same: (d, m) => [pair(d * d + 4 * m, d * d)],
       count: 4,
     },
     make(d, m) {
@@ -257,6 +295,7 @@ export const x04Extra: readonly HighSpec[] = [
         ),
       test: (s, Q) => (Q <= 0 && "제곱의 합이 양수가 아님") || (3 * Q < s * s && "실수가 아님") || (Q > 120 && "값이 큼"),
       twin: (s, Q) => `${Math.abs(s)}|${Q}`,
+      same: (s, Q) => [tripleFamily(s, (s * s - Q) / 2)],
       count: 6,
     },
     make(s, Q) {
@@ -316,7 +355,8 @@ export const x04Extra: readonly HighSpec[] = [
         const g = Math.sqrt(2 * Q - s * s);
         return ratio(g, s);
       },
-      count: 8,
+      same: (L, Q) => [pair((L / 4) ** 2, 2 * Q - (L / 4) ** 2)],
+      count: 4,
     },
     make(L, Q) {
       const s = L / 4;
@@ -379,13 +419,14 @@ export const x04Extra: readonly HighSpec[] = [
       "$x+\\dfrac{1}{x}=@$일 때, $x^2+\\dfrac{1}{x^2}$의 값과 $x^3+\\dfrac{1}{x^3}$의 값을 차례로 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "x+1/x는 ±3~12",
-      when: "x가 실수이고 1이 아니도록 x+1/x의 절댓값이 3 이상이다.",
+      domain: "x+1/x는 ±11~16",
+      when: "x가 실수이고 1이 아니도록 x+1/x의 절댓값이 3 이상이다. 3~10은 같은 x+1/x를 쓰는 다른 유형(공개 · 네제곱)에 남긴다.",
       branch: "합이 양수 / 음수",
-      load: "답의 절댓값 1700 이하",
-      each: () => spread(nonzero(12).filter((k) => Math.abs(k) >= 3).map((k) => [k] as [number]), "reciprocal-cubes-from-sum"),
+      load: "답의 절댓값 4100 이하",
+      each: () => spread(nonzero(16).filter((k) => Math.abs(k) >= 11).map((k) => [k] as [number]), "reciprocal-cubes-from-sum"),
       twin: (k) => `${Math.abs(k)}`,
-      count: 6,
+      same: (k) => [pair(k * k, k * k - 4)],
+      count: 4,
     },
     make(k) {
       const Q = k * k - 2;
@@ -454,7 +495,8 @@ export const x04Extra: readonly HighSpec[] = [
       },
       // x, y를 같은 배로 늘인 조건은 같은 문제이다(제곱의 합과 곱이 함께 k²배).
       twin: (Q, m) => ratio(m, Q),
-      count: 6,
+      same: (Q, m) => [pair(Q + 2 * m, Q - 2 * m)],
+      count: 4,
     },
     make(Q, m) {
       const d = Math.sqrt(Q - 2 * m);
@@ -489,35 +531,38 @@ export const x04Extra: readonly HighSpec[] = [
     },
   }),
 
-  /* 새로운 것: 이차식이 0이 되는 조건을 x로 나누어 x+1/x로 바꾼 뒤 네제곱의 합까지 두 번 제곱한다. */
+  /* 새로운 것: 이차식이 0이 되는 조건을 x로 나누어 x-1/x로 바꾼 뒤 네제곱의 합까지 두 번 제곱한다.
+   * (처음 판은 x²-kx+1=0에서 x+1/x를 얻었으나, 같은 x+1/x를 쓰는 공개 · 새 유형과 «같은 수»가 겹쳐 남는 k가 없었다.) */
   spec<[string]>({
     key: "reciprocal-fourth-from-equation",
     format: "객관식",
     difficulty: "응용",
     title: "등식을 x로 나누어 구하는 네제곱의 합",
     ability: "reasoning",
-    plan: "x가 0이 아님을 보이고 양변을 x로 나누어 x+1/x를 얻은 뒤 두 번 제곱한다.",
-    why: "주어진 등식을 x+1/x의 값으로 바꾸는 판단이 먼저이다.",
+    plan: "x가 0이 아님을 보이고 양변을 x로 나누어 x-1/x를 얻은 뒤 두 번 제곱한다.",
+    why: "주어진 등식을 x-1/x의 값으로 바꾸는 판단이 먼저이고, 제곱할 때 부호가 바뀌는 항을 다룬다.",
     concepts: [3],
     pre: [SQUARE_CHANGE, "m2-02-01-c3"],
     prompt: "$x$가 $@=0$을 만족할 때, $x^4+\\dfrac{1}{x^4}$의 값은?",
     args: [],
     more: {
-      domain: "x²-kx+1에서 k는 ±3~10",
-      when: "x가 실수이도록 k의 절댓값이 3 이상이다.",
+      domain: "x²-kx-1에서 k는 ±1~13",
+      when: "상수항이 -1이므로 x는 늘 0이 아닌 실수이다.",
       branch: "x의 계수가 음수 / 양수",
-      load: "답 10000 이하",
+      load: "답 31000 이하",
       each: () =>
         spread(
-          nonzero(10).filter((k) => Math.abs(k) >= 3).map((k) => [T.pow(2).plus(T.times(-k)).plus(1).tex] as [string]),
+          nonzero(13).map((k) => [T.pow(2).plus(T.times(-k)).minus(1).tex] as [string]),
           "reciprocal-fourth-from-equation",
         ),
       twin: (f) => `${Math.abs(int(coef(E(f), "x", 1)))}`,
+      // x와 -1/x: 합이 k, 곱이 -1
+      same: (f) => [pairOf(-int(coef(E(f), "x", 1)), -1)],
       count: 4,
     },
     make(f) {
       const k = -int(coef(E(f), "x", 1));
-      const Q = k * k - 2;
+      const Q = k * k + 2;
       const F = Q * Q - 2;
       return aim(
         {
@@ -525,17 +570,16 @@ export const x04Extra: readonly HighSpec[] = [
           slots: [f],
           answer: `$${F}$`,
           steps: [
-            `$x=0$이면 좌변이 $1$이 되어 등식이 성립하지 않으므로 $x\\ne 0$이다. 양변을 $x$로 나누면 $x${sgn(-k)}+\\dfrac{1}{x}=0$, 곧 $x+\\dfrac{1}{x}=${k}$이다.`,
-            `$x^2+\\dfrac{1}{x^2}=\\left(x+\\dfrac{1}{x}\\right)^2-2=${wrap(k)}^2-2=${Q}$이다.`,
+            `$x=0$이면 좌변이 $-1$이 되어 등식이 성립하지 않으므로 $x\\ne 0$이다. 양변을 $x$로 나누면 $x${sgn(-k)}-\\dfrac{1}{x}=0$, 곧 $x-\\dfrac{1}{x}=${k}$이다.`,
+            `$x^2+\\dfrac{1}{x^2}=\\left(x-\\dfrac{1}{x}\\right)^2+2=${wrap(k)}^2+2=${Q}$이다.`,
             `$x^4+\\dfrac{1}{x^4}=\\left(x^2+\\dfrac{1}{x^2}\\right)^2-2=${Q}^2-2=${F}$이다.`,
           ],
           wrong: [
             [Q * Q, "마지막에 $2$를 빼지 않았다."],
-            [k ** 4 - 2, `$x^2+\\dfrac{1}{x^2}$을 $${k * k}$로 보았다.`],
-            [(k * k + 2) ** 2 - 2, "$x^2+\\dfrac{1}{x^2}$을 구할 때 $2$를 빼지 않고 더했다."],
-            [k ** 4, "두 번 모두 $2$를 빼지 않았다."],
+            [(k * k - 2) ** 2 - 2, "$x^2+\\dfrac{1}{x^2}$을 구할 때 $2$를 더하지 않고 뺐다."],
+            [k ** 4 - 2, `$x^2+\\dfrac{1}{x^2}$을 $\\left(x-\\dfrac{1}{x}\\right)^2=${k * k}$로 보았다.`],
             [Q * Q + 2, "마지막에 $2$를 빼지 않고 더했다."],
-            [(k * k - 4) ** 2 - 2, "$x^2+\\dfrac{1}{x^2}$을 $\\left(x+\\dfrac{1}{x}\\right)^2-4$로 계산했다."],
+            [(k * k + 4) ** 2 - 2, "$x^2+\\dfrac{1}{x^2}$을 $\\left(x-\\dfrac{1}{x}\\right)^2+4$로 계산했다."],
             [Q * Q - 4, "$x^4+\\dfrac{1}{x^4}$을 $\\left(x^2+\\dfrac{1}{x^2}\\right)^2-4$로 계산했다."],
           ],
         },
@@ -544,11 +588,11 @@ export const x04Extra: readonly HighSpec[] = [
     },
     check([f]) {
       const g = E(f);
-      need(int(coef(g, "x", 2)) === 1 && int(coef(g, "x", 0)) === 1);
+      need(int(coef(g, "x", 2)) === 1 && int(coef(g, "x", 0)) === -1);
       const K = -int(coef(g, "x", 1));
-      need(Math.abs(K) > 2);
-      // 답은 K의 부호와 상관없으므로 x+1/x의 값으로 x의 계수의 부호를 바꾼 발문을 잡는다.
-      return res(pow2(K, 1, 4), eq("x+\\dfrac{1}{x}", K), pow2(K, 1, 2));
+      need(K !== 0);
+      // x와 -1/x를 합이 K, 곱이 -1인 두 수로 본다(네제곱은 x⁴+1/x⁴).
+      return res(pow2(K, -1, 4), eq("x-\\dfrac{1}{x}", K), pow2(K, -1, 2));
     },
   }),
 
@@ -567,21 +611,28 @@ export const x04Extra: readonly HighSpec[] = [
     prompt: "$x+y=@$, $x^3+y^3=@$일 때, $x^2+y^2$의 값을 구하시오.",
     args: [],
     more: {
-      domain: "x+y는 ±1~6, xy는 ±1~12, 세제곱의 합은 (x+y)³-3xy(x+y)",
+      domain: "x+y는 ±2~9, xy는 ±1~20, 세제곱의 합은 (x+y)³-3xy(x+y)",
       when: "x, y가 서로 다른 실수이도록 (x+y)²>4xy이다.",
       branch: "곱이 양수 / 음수",
-      load: "세제곱의 합의 절댓값 500 이하",
+      load: "세제곱의 합의 절댓값 900 이하",
       each: () =>
         spread(
-          grid(nonzero(6), nonzero(12)).map(([s, m]) => [s, s ** 3 - 3 * m * s] as [number, number]),
+          grid(nonzero(9), nonzero(20)).map(([s, m]) => [s, s ** 3 - 3 * m * s] as [number, number]),
           "squares-from-sum-and-cube-sum",
         ),
       test: (s, C) => {
         const m = (s ** 3 - C) / (3 * s);
-        return (s * s <= 4 * m && "실수가 아님") || (Math.abs(C) > 500 && "값이 큼");
+        // 합이 ±1이면 3xy(x+y)에 x+y를 곱하지 않은 잘못도 정답이 된다(HC10104 새 구조 검토 127 · 129 · 131).
+        return (
+          (Math.abs(s) === 1 && "합이 ±1") ||
+          (s * s <= 4 * m && "실수가 아님") ||
+          (rationalPair(s, m) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+          (Math.abs(C) > 900 && "값이 큼")
+        );
       },
       twin: (s, C) => `${Math.abs(s)}|${(s ** 3 - C) / (3 * s)}`,
-      count: 8,
+      same: (s, C) => [pairOf(s, (s ** 3 - C) / (3 * s))],
+      count: 4,
     },
     make(s, C) {
       const m = (s ** 3 - C) / (3 * s);
@@ -638,6 +689,7 @@ export const x04Extra: readonly HighSpec[] = [
       },
       // a, b, c를 -a, -b, -c로 바꾸면 합과 곱의 부호가 바뀌고 답은 부호만 바뀐다.
       twin: (s, Q, p) => `${Math.abs(s)}|${Q}|${s < 0 ? -p : p}`,
+      same: (s, Q, p) => triple(s, (s * s - Q) / 2, p),
       count: 6,
     },
     make(s, Q, p) {
@@ -698,6 +750,7 @@ export const x04Extra: readonly HighSpec[] = [
         const [s, d] = [Math.sqrt(N + 2 * A), Math.sqrt(N - 2 * A)];
         return ratio(d, s);
       },
+      same: (D, A) => [pair(squareOf(D) + 2 * A, squareOf(D) - 2 * A)],
       count: 6,
     },
     make(D, A) {
@@ -757,26 +810,28 @@ export const x04Extra: readonly HighSpec[] = [
       "두 정사각형의 넓이의 차가 $@$이고, 한 변의 길이의 차가 $@$이다. 두 정사각형의 둘레의 길이의 합과 넓이의 합을 차례로 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "큰 변 x는 2~20, 작은 변 y는 1~x-1(자연수)",
+      domain: "큰 변 x는 2~25, 작은 변 y는 1~x-1(자연수)",
       when: "넓이의 차가 변의 차로 나누어떨어진다(변이 자연수이므로 늘 그렇다).",
-      branch: "변의 차가 1 / 2 이상",
-      load: "넓이의 차 300 이하",
+      branch: "변의 차가 홀수 / 짝수",
+      load: "넓이의 차 500 이하",
       each: () =>
         spread(
-          grid(span(2, 20), span(1, 19))
-            .filter(([x, y]) => y < x && x * x - y * y <= 300)
+          grid(span(2, 25), span(1, 24))
+            // 변의 차가 1이면 (x-y)²과 x-y가 같아 제곱하지 않은 잘못을 가를 수 없다(검토 78 · 84).
+            .filter(([x, y]) => y < x && x - y > 1 && x * x - y * y <= 500)
             .map(([x, y]) => [x * x - y * y, x - y] as [number, number]),
           "two-square-tiles",
         ),
       twin: (Ev, d) => ratio(d, Ev / d),
-      count: 6,
+      same: (Ev, d) => [pair((Ev / d) ** 2, d * d)],
+      count: 4,
     },
     make(Ev, d) {
       const s = Ev / d;
       const [x, y] = [(s + d) / 2, (s - d) / 2];
       const Q = x * x + y * y;
       return {
-        branch: d === 1 ? "변의 차가 1" : "변의 차가 2 이상",
+        branch: d % 2 === 1 ? "변의 차가 홀수" : "변의 차가 짝수",
         slots: [Ev, d],
         answer: `$${4 * s}$, $${Q}$`,
         steps: [
@@ -815,67 +870,149 @@ export const x04Extra: readonly HighSpec[] = [
   }),
 
   /* ── 심화하 · 객관식 ──
-   * 새로운 것: 합과 곱에서 네제곱의 차를 구한다. 차의 부호(크기 조건)와 제곱의 합 두 가지를 따로 정해 곱한다. */
+   * 새로운 것: 제곱의 합과 곱에서 네제곱의 차를 구한다. 두 크기 조건 x>y, |x|<|y|를 각각 차와 합의 부호로 옮겨야
+   * 한다(HC10104 새 구조 검토 191~196: 합이 주어지면 부호 판단이 하나뿐이었다 — 합 대신 제곱의 합을 준다). */
   spec<[number, number]>({
     key: "fourth-power-gap-with-order",
     format: "객관식",
     difficulty: "심화하",
-    title: "크기 조건으로 구하는 네제곱의 차",
+    title: "두 크기 조건으로 부호를 정하는 네제곱의 차",
     ability: "reasoning",
-    plan: "x⁴-y⁴=(x²+y²)(x+y)(x-y)로 나누고, 차는 크기 조건으로, 제곱의 합은 변형식으로 구한다.",
-    why: "차의 제곱에서 부호를 조건으로 고르는 판단과 제곱의 합을 구하는 판단 두 가지가 필요하다.",
+    plan: "x⁴-y⁴=(x²+y²)(x+y)(x-y)로 나누고, x>y로 차의 부호를, |x|<|y|로 합의 부호를 정한다.",
+    why: "두 크기 조건을 각각 차와 합의 부호로 옮기는 판단 두 가지가 필요하다.",
     concepts: [1],
     pre: [SQUARE_CHANGE, ROOT, "m3-02-01-c5"],
-    prompt: "$x>y$인 두 실수 $x$, $y$에 대하여 $x+y=@$, $xy=@$일 때, $x^4-y^4$의 값은?",
+    prompt: "두 실수 $x$, $y$가 $x>y$, $|x|<|y|$를 만족하고 $x^2+y^2=@$, $xy=@$일 때, $x^4-y^4$의 값은?",
     args: [],
     more: {
-      domain: "x>y인 두 정수 x, y는 -8~8 (합과 곱이 0이 아님)",
-      when: "차의 제곱이 제곱수가 되도록 두 수를 정수로 고른다.",
-      branch: "합이 양수 / 음수",
-      load: "답의 절댓값 3000 이하",
+      domain: "x>y, |x|<|y|인 0이 아닌 두 정수 x, y는 -9~9",
+      when: "y는 음수이고 x+y<0이다. 합이나 차의 절댓값이 1이면 오답 설명 하나가 정답과 같아져 뺀다.",
+      branch: "x가 양수 / 음수",
+      load: "답의 절댓값 5000 이하",
       each: () =>
         spread(
-          grid(span(-8, 8), span(-8, 8))
-            .filter(([x, y]) => x > y && x + y !== 0 && x * y !== 0 && Math.abs(x ** 4 - y ** 4) <= 3000)
-            .map(([x, y]) => [x + y, x * y] as [number, number]),
+          grid(span(-9, 9), span(-9, 9))
+            .filter(
+              ([x, y]) =>
+                x > y &&
+                Math.abs(x) < Math.abs(y) &&
+                x !== 0 &&
+                x - y > 1 &&
+                -(x + y) > 1 &&
+                Math.abs(x ** 4 - y ** 4) <= 5000,
+            )
+            .map(([x, y]) => [x * x + y * y, x * y] as [number, number]),
           "fourth-power-gap-with-order",
         ),
-      // (x, y)를 (-y, -x)로 바꾸면 합의 부호만 바뀐다. 두 수를 같은 배로 늘인 조건도 같은 문제이다.
-      twin: (s, m) => ratio(m, s * s),
-      count: 6,
+      // 두 수를 같은 배로 늘인 조건은 같은 문제이다.
+      twin: (Q, m) => ratio(m, Q),
+      same: (Q, m) => [pair(Q + 2 * m, Q - 2 * m)],
+      count: 4,
     },
-    make(s, m) {
-      const d = Math.sqrt(s * s - 4 * m);
-      const Q = s * s - 2 * m;
-      const v = Q * s * d;
+    make(Q, m) {
+      const [p, d] = [Math.sqrt(Q + 2 * m), Math.sqrt(Q - 2 * m)];
+      const v = -Q * p * d;
       return aim(
         {
-          branch: sign(s, "합이 양수", "합이 음수"),
-          slots: [s, m],
+          branch: m < 0 ? "x가 양수" : "x가 음수",
+          slots: [Q, m],
           answer: `$${v}$`,
           steps: [
-            `$(x-y)^2=(x+y)^2-4xy=${wrap(s)}^2-4\\times ${wrap(m)}=${d * d}$이고 $x>y$이므로 $x-y=${d}$이다.`,
-            `$x^2+y^2=(x+y)^2-2xy=${wrap(s)}^2-2\\times ${wrap(m)}=${Q}$이다.`,
-            `$x^4-y^4=(x^2+y^2)(x^2-y^2)=(x^2+y^2)(x+y)(x-y)$이므로 그 값은 $${Q}\\times ${wrap(s)}\\times ${d}=${v}$이다.`,
+            `$x>y$이므로 $x-y>0$이다. $y\\ge 0$이면 $|x|<y$에서 $x<y$가 되어 $x>y$에 어긋나므로 $y<0$이고, $x\\le |x|<|y|=-y$이므로 $x+y<0$이다.`,
+            `$(x-y)^2=x^2+y^2-2xy=${Q}-2\\times ${wrap(m)}=${d * d}$이므로 $x-y=${d}$이다.`,
+            `$(x+y)^2=x^2+y^2+2xy=${Q}+2\\times ${wrap(m)}=${p * p}$이므로 $x+y=-${p}$이다.`,
+            `$x^4-y^4=(x^2+y^2)(x+y)(x-y)$이므로 그 값은 $${Q}\\times (-${p})\\times ${d}=${v}$이다.`,
           ],
           wrong: [
-            [-v, "$x>y$를 쓰지 않고 $x-y$를 음수로 골랐다."],
-            [s * s * s * d, "$x^2+y^2$ 대신 $(x+y)^2$을 곱했다."],
-            [Q * s * d * d, "$x-y$ 대신 $(x-y)^2$을 곱했다."],
-            [Q * d, "$x+y$를 곱하지 않았다."],
-            [(s * s + 2 * m) * s * d, "$x^2+y^2$을 $(x+y)^2+2xy$로 계산했다."],
+            [-v, "$|x|<|y|$를 쓰지 않고 $x+y$를 양수로 골랐다."],
+            [-(p ** 3) * d, "$x^2+y^2$ 대신 $(x+y)^2$의 값을 곱했다."],
+            [-Q * p * d * d, "$x-y$ 대신 $(x-y)^2$의 값을 곱했다."],
+            [Q * p * p * d, "$x+y$ 대신 $(x+y)^2$의 값을 곱했다."],
+            [-(d ** 3) * p, "$x^2+y^2$ 대신 $(x-y)^2$의 값을 곱했다."],
+            [-2 * Q * p * d, "$x^2+y^2$ 대신 $(x+y)^2+(x-y)^2$의 값을 곱했다."],
           ],
         },
-        seat([s, m]),
+        // 고른 네 조건의 [Q, m] 해시가 정답을 ② · ③에만 놓아 순서를 바꾸어 해시한다(HC10104 시험).
+        seat([m, Q]),
       );
     },
-    check([s, m]) {
-      const [S, M] = [int(s), int(m)];
-      const d = squareRoot(S * S - 4 * M);
-      need(d !== undefined && d > 0);
-      // 두 수를 직접 구해 네제곱의 차를 계산한다.
-      const [x, y] = [(S + d!) / 2, (S - d!) / 2];
-      return res(x ** 4 - y ** 4, d! * d!, S * S - 2 * M);
+    check([q, m]) {
+      const [Q, M] = [int(q), int(m)];
+      const [p, d] = [squareRoot(Q + 2 * M), squareRoot(Q - 2 * M)];
+      need(p !== undefined && d !== undefined && p > 0 && d > 0);
+      // 네 부호의 짝 가운데 두 조건을 모두 만족하는 두 수를 직접 찾아 네제곱의 차를 계산한다.
+      const found = [p!, -p!].flatMap((s) => [d!, -d!].map((g) => [(s + g) / 2, (s - g) / 2]));
+      const [x, y] = only(found.filter(([a, b]) => a > b && Math.abs(a) < Math.abs(b)));
+      return res(x ** 4 - y ** 4, d! * d!, p! * p!);
+    },
+  }),
+
+  /* 새로운 것: 곱의 절댓값만 주어 곱의 부호와 합의 부호를 모두 나누고, 네 값 가운데 가장 큰 것을 고른다. */
+  spec<[number, number]>({
+    key: "greatest-cube-sum-from-absolute-product",
+    format: "객관식",
+    difficulty: "심화하",
+    title: "곱의 절댓값으로 구하는 세제곱의 합의 최댓값",
+    ability: "reasoning",
+    plan: "xy=±r로 나누고, 각 경우 x+y=±√((x+y)²)로 다시 나누어 x³+y³=(x+y)(x²-xy+y²)의 값을 모두 구한다.",
+    why: "곱의 부호와 합의 부호를 차례로 나누는 판단 두 가지와 네 값을 견주는 판단이 필요하다.",
+    concepts: [1, 2],
+    pre: [SQUARE_CHANGE, ROOT, VALUE],
+    prompt: "두 실수 $x$, $y$가 $x^2+y^2=@$, $|xy|=@$를 만족할 때, $x^3+y^3$의 최댓값은?",
+    args: [],
+    more: {
+      domain: "두 수의 절댓값 a>b는 1~12",
+      when: "a+b, a-b가 모두 자연수이고 1이 아니다.",
+      branch: "|xy|가 짝수 / 홀수",
+      load: "답 2000 이하",
+      each: () =>
+        spread(
+          grid(span(1, 12), span(1, 12))
+            .filter(([a, b]) => a - b > 1 && a ** 3 + b ** 3 <= 2000)
+            .map(([a, b]) => [a * a + b * b, a * b] as [number, number]),
+          "greatest-cube-sum-from-absolute-product",
+        ),
+      twin: (Q, r) => ratio(r, Q),
+      same: (Q, r) => [pair(Q + 2 * r, Q - 2 * r)],
+      count: 4,
+    },
+    make(Q, r) {
+      const [p, d] = [Math.sqrt(Q + 2 * r), Math.sqrt(Q - 2 * r)];
+      const [v, w] = [p * (Q - r), d * (Q + r)];
+      return aim(
+        {
+          branch: r % 2 === 0 ? "|xy|가 짝수" : "|xy|가 홀수",
+          slots: [Q, r],
+          answer: `$${v}$`,
+          steps: [
+            `$|xy|=${r}$이므로 $xy=${r}$ 또는 $xy=-${r}$이다.`,
+            `$xy=${r}$이면 $(x+y)^2=${Q}+2\\times ${r}=${p * p}$이므로 $x+y=${p}$ 또는 $x+y=-${p}$이고, $x^3+y^3=(x+y)(x^2-xy+y^2)=(x+y)\\times ${Q - r}$의 값은 $${v}$ 또는 $${-v}$이다.`,
+            `$xy=-${r}$이면 $(x+y)^2=${Q}-2\\times ${r}=${d * d}$이므로 $x+y=${d}$ 또는 $x+y=-${d}$이고, $x^3+y^3=(x+y)\\times ${Q + r}$의 값은 $${w}$ 또는 $${-w}$이다.`,
+            `네 값 가운데 가장 큰 것은 $${v}$이다.`,
+          ],
+          wrong: [
+            [w, `$xy=-${r}$인 경우만 생각하였다.`],
+            [p * (Q + r), `$xy=${r}$일 때 $x^2-xy+y^2$ 대신 $x^2+xy+y^2$의 값을 곱하였다.`],
+            [p ** 3, "$x^3+y^3$ 대신 $(x+y)^3$의 최댓값을 구하였다."],
+            [p * (Q - 2 * r), `$xy=${r}$일 때 $x^2-xy+y^2$을 $x^2+y^2-2xy$로 계산하였다.`],
+            [d * (Q - r), `$xy=-${r}$일 때 $x^2-xy+y^2$을 $x^2+y^2-|xy|$로 계산하였다.`],
+            // 정답보다 큰 잘못이 둘뿐이면 정답이 ③ · ④에만 놓인다(HC10104 시험).
+            [p * Q, `$xy=${r}$일 때 $x^2-xy+y^2$에서 $xy$를 빼지 않고 $x^2+y^2$의 값을 곱하였다.`],
+          ],
+        },
+        seat([Q, r]),
+      );
+    },
+    check([q, r]) {
+      const [Q, R] = [int(q), int(r)];
+      need(R > 0);
+      // x², y²은 합이 Q, 곱이 R²인 두 수이다. 두 수의 절댓값을 구해 부호를 모두 넣어 본다.
+      const g = squareRoot(Q * Q - 4 * R * R);
+      need(g !== undefined);
+      const [a, b] = [squareRoot((Q + g!) / 2), squareRoot((Q - g!) / 2)];
+      need(a !== undefined && b !== undefined);
+      const all = [a!, -a!].flatMap((x) => [b!, -b!].map((y) => x ** 3 + y ** 3));
+      return res(Math.max(...all), Q + 2 * R, Q - 2 * R);
     },
   }),
 
@@ -908,10 +1045,17 @@ export const x04Extra: readonly HighSpec[] = [
         ),
       test: (a, _b, A, _c, _d, B) => {
         const [s, m] = [(A - B) / (2 * a), (A + B) / 2 - a * a];
-        return (s * s <= 4 * m && "실수가 아님") || (Math.abs(s ** 3 - 3 * m * s) > 800 && "값이 큼");
+        // 옮긴 곱의 값이 0이면 (x+a)(y+a)=0이 되어 한 수가 바로 정해진다(HC10104 새 구조 검토 169).
+        return (
+          ((A === 0 || B === 0) && "한 수가 바로 정해짐") ||
+          (s * s <= 4 * m && "실수가 아님") ||
+          (rationalPair(s, m) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+          (Math.abs(s ** 3 - 3 * m * s) > 800 && "값이 큼")
+        );
       },
       // x, y를 -x, -y로 바꾸면 두 등식이 맞바뀌고 답은 부호만 바뀐다.
       twin: (a, _b, A, _c, _d, B) => `${a}|${Math.abs((A - B) / (2 * a))}|${(A + B) / 2 - a * a}`,
+      same: (a, _b, A, _c, _d, B) => [pairOf((A - B) / (2 * a), (A + B) / 2 - a * a)],
       count: 4,
     },
     make(a, _b, A, _c, _d, B) {
@@ -1061,73 +1205,156 @@ export const x04Extra: readonly HighSpec[] = [
   }),
 
   /* ── 심화하 · 서술형 ──
-   * 새로운 것: 크기 조건이 없으므로 차의 두 부호를 모두 생각해 세제곱의 차의 값을 모두 구한다(공개한 gap 유형은
-   * 크기 조건으로 하나를 고른다). */
+   * 새로운 것: 제곱의 합과 곱의 제곱만 주어 곱의 부호와 차의 부호를 모두 나누고 세제곱의 차의 값을 모두 구한다
+   * (HC10104 새 구조 검토 234~239: 합과 곱을 주면 경우 나누기가 하나이고 두 값이 부호만 달랐다). */
   spec<[number, number]>({
     key: "cube-gap-both-orders",
     format: "서술형",
     difficulty: "심화하",
-    title: "크기 조건 없이 구하는 세제곱의 차의 모든 값",
+    title: "곱의 부호와 차의 부호로 나누어 구하는 세제곱의 차",
     ability: "reasoning",
-    plan: "차의 제곱에서 차의 두 값을 모두 얻고, 각각 x²+xy+y²을 곱한다.",
-    why: "두 수의 크기가 정해지지 않았으므로 경우를 나누어야 한다.",
+    plan: "xy=±r로 나누고, 각 경우 (x-y)²에서 x-y=±√로 다시 나누어 x²+xy+y²을 곱한다.",
+    why: "곱의 부호와 차의 부호 두 가지를 차례로 나누어야 하고, 경우마다 x²+xy+y²의 값이 다르다.",
     concepts: [1, 2],
     pre: [SQUARE_CHANGE, ROOT],
-    prompt: "$x+y=@$, $xy=@$일 때, $x^3-y^3$의 값을 모두 구하고, 그 과정을 서술하시오.",
+    prompt: "두 실수 $x$, $y$에 대하여 $x^2+y^2=@$, $x^2y^2=@$일 때, $x^3-y^3$의 값을 모두 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "x, y는 서로 다른 정수 -9~9 (합과 곱이 0이 아님)",
-      when: "차의 제곱이 제곱수가 되도록 두 수를 정수로 고른다.",
-      branch: "곱이 양수 / 음수",
-      load: "답의 절댓값 1500 이하",
+      domain: "두 수의 절댓값 a>b는 1~12",
+      when: "a+b, a-b가 자연수이다.",
+      branch: "|x-y|가 홀수 / 짝수",
+      load: "답의 절댓값 2000 이하",
       each: () =>
         spread(
-          grid(span(-9, 9), span(-9, 9))
-            .filter(([x, y]) => x > y && x + y !== 0 && x * y !== 0 && Math.abs(x ** 3 - y ** 3) <= 1500)
-            .map(([x, y]) => [x + y, x * y] as [number, number]),
+          grid(span(1, 12), span(1, 12))
+            .filter(([a, b]) => a > b && a ** 3 + b ** 3 <= 2000)
+            .map(([a, b]) => [a * a + b * b, a * a * b * b] as [number, number]),
           "cube-gap-both-orders",
         ),
-      twin: (s, m) => ratio(m, s * s),
-      count: 6,
+      twin: (Q, P) => ratio(Math.sqrt(P), Q),
+      same: (Q, P) => [pair(Q + 2 * Math.sqrt(P), Q - 2 * Math.sqrt(P))],
+      count: 4,
     },
-    make(s, m) {
-      const d = Math.sqrt(s * s - 4 * m);
-      const v = d * (s * s - m);
+    make(Q, P) {
+      const r = Math.sqrt(P);
+      const [p, d] = [Math.sqrt(Q + 2 * r), Math.sqrt(Q - 2 * r)];
+      // xy=r이면 |x-y|=d, xy=-r이면 |x-y|=p
+      const [u, w] = [d * (Q + r), p * (Q - r)];
+      const all = `$${w}$, $${u}$, $${-u}$, $${-w}$`;
       return {
-        branch: sign(m, "곱이 양수", "곱이 음수"),
-        slots: [s, m],
-        answer: `$${v}$ 또는 $${-v}$`,
+        branch: d % 2 ? "|x-y|가 홀수" : "|x-y|가 짝수",
+        slots: [Q, P],
+        answer: all,
         steps: [
-          `$x$, $y$의 크기에 대한 조건이 없으므로 $x>y$인 경우와 $x<y$인 경우를 모두 생각한다.`,
+          `$x$, $y$의 부호와 크기에 대한 조건이 없으므로 $xy$의 부호와 $x-y$의 부호를 모두 나누어 생각한다. $x^3-y^3=(x-y)(x^2+xy+y^2)$이다.`,
           [
-            `$(x-y)^2=(x+y)^2-4xy=${wrap(s)}^2-4\\times ${wrap(m)}=${d * d}$이므로 $x-y=${d}$ 또는 $x-y=-${d}$이다.`,
-            `$(x-y)^2=${d * d}$까지 구하였다.`,
-            `$x$, $y$를 각각 구하여 두 경우를 나누어도 된다.`,
-            `$x-y=${d}$인 경우만 생각하였다.`,
+            `$x^2y^2=(xy)^2=${P}$이므로 $xy=${r}$ 또는 $xy=-${r}$이다.`,
+            `$(xy)^2=${P}$로 나타냈으나 $xy$의 값을 구하지 않았다.`,
+            `$|xy|=${r}$로 쓰고 $xy$의 두 부호를 나누어도 된다.`,
+            `$xy=${r}$인 경우만 생각하였다.`,
           ],
           [
-            `$x^2+xy+y^2=(x+y)^2-xy=${wrap(s)}^2-${wrap(m)}=${s * s - m}$이다.`,
-            `$x^3-y^3=(x-y)(x^2+xy+y^2)$로 나타냈으나 $x^2+xy+y^2$의 값을 구하지 않았다.`,
-            `$x^3-y^3=(x-y)^3+3xy(x-y)$로 구해도 된다.`,
-            `$x^2+xy+y^2$을 $(x+y)^2-2xy$로 계산하였다.`,
+            `$xy=${r}$이면 $(x-y)^2=x^2+y^2-2xy=${Q}-${2 * r}=${d * d}$이므로 $x-y=${d}$ 또는 $x-y=-${d}$이고, $x^2+xy+y^2=${Q + r}$이므로 $x^3-y^3$의 값은 $${u}$ 또는 $${-u}$이다.`,
+            `$xy=${r}$일 때 $x-y=\\pm ${d}$를 구했으나 $x^3-y^3$의 값을 둘 다 구하지는 않았다.`,
+            `$x^3-y^3=(x-y)^3+3xy(x-y)$에 $x-y=\\pm ${d}$를 넣어 $${u}$, $${-u}$를 구해도 된다.`,
+            `$x^2+xy+y^2$ 대신 $x^2-xy+y^2=${Q - r}$을 곱하였다.`,
           ],
           [
-            `$x^3-y^3=(x-y)(x^2+xy+y^2)$이므로 $x-y=${d}$이면 $${v}$, $x-y=-${d}$이면 $${-v}$이다.`,
-            `한 경우의 값만 구하였다.`,
-            `두 경우의 값이 부호만 다름을 들어 한 값에서 다른 값을 바로 써도 된다.`,
-            `$x^2-xy+y^2$을 곱하여 $${d * (s * s - 3 * m)}$을 구하였다.`,
+            `$xy=-${r}$이면 $(x-y)^2=${Q}+${2 * r}=${p * p}$이므로 $x-y=${p}$ 또는 $x-y=-${p}$이고, $x^2+xy+y^2=${Q - r}$이므로 $x^3-y^3$의 값은 $${w}$ 또는 $${-w}$이다.`,
+            `$xy=-${r}$일 때 $x-y=\\pm ${p}$를 구했으나 $x^3-y^3$의 값을 둘 다 구하지는 않았다.`,
+            `$x^3-y^3=(x-y)^3+3xy(x-y)$에 $x-y=\\pm ${p}$를 넣어 $${w}$, $${-w}$를 구해도 된다.`,
+            `$xy=-${r}$인데 $(x-y)^2$을 구할 때 $2xy$를 빼어 $${d * d}$로 계산하였다.`,
+            [0],
           ],
-          `따라서 $x^3-y^3$의 값은 $${v}$ 또는 $${-v}$이다.`,
+          `따라서 $x^3-y^3$의 값은 ${all}이다.`,
         ],
       };
     },
-    check([s, m]) {
-      const [S, M] = [int(s), int(m)];
-      const d = squareRoot(S * S - 4 * M);
-      need(d !== undefined && d > 0);
-      const [x, y] = [(S + d!) / 2, (S - d!) / 2];
-      const v = x ** 3 - y ** 3;
-      return res(`$${v}$ 또는 $${-v}$`, d! * d!, S * S - M, v);
+    check([q, s]) {
+      const [Q, P] = [int(q), int(s)];
+      // x², y²은 합이 Q, 곱이 P인 두 수이다. 두 수의 절댓값을 구해 부호를 모두 넣어 본다.
+      const g = squareRoot(Q * Q - 4 * P);
+      need(g !== undefined && g > 0);
+      const [a, b] = [squareRoot((Q + g!) / 2), squareRoot((Q - g!) / 2)];
+      need(a !== undefined && b !== undefined && b! > 0);
+      const vals = [...new Set([a!, -a!, b!, -b!].flatMap((x) => [a!, -a!, b!, -b!].filter((y) => Math.abs(y) !== Math.abs(x)).map((y) => x ** 3 - y ** 3)))];
+      vals.sort((m, n) => n - m);
+      const r = a! * b!;
+      return res(vals.map((v) => `$${v}$`).join(", "), r, (a! - b!) ** 2, (a! + b!) ** 2);
+    },
+  }),
+
+  /* ── 심화하 · 단답형 ──
+   * 새로운 것: 합의 제곱만 주어 합의 두 부호를 나누고, 세제곱의 합에서 곱을 얻은 뒤 실수가 아닌 경우를 버린다. */
+  spec<[number, number]>({
+    key: "gap-from-sum-square-and-cube-sum",
+    format: "단답형",
+    difficulty: "심화하",
+    title: "합의 제곱과 세제곱의 합으로 구하는 차",
+    ability: "reasoning",
+    plan: "x+y=±√로 나누고 각 경우 세제곱의 합에서 곱을 구한 뒤, (x-y)²이 음수인 경우를 버리고 x>y로 차를 정한다.",
+    why: "합의 부호를 나누는 판단과 실수 조건으로 한 경우를 버리는 판단 두 가지가 필요하다.",
+    concepts: [1, 2],
+    pre: [SQUARE_CHANGE, ROOT],
+    prompt: "$x>y$인 두 실수 $x$, $y$에 대하여 $(x+y)^2=@$, $x^3+y^3=@$일 때, $x-y$의 값을 구하시오.",
+    args: [],
+    more: {
+      domain: "x>y인 두 정수 x, y는 -12~12 (합이 0이 아님)",
+      when: "다른 부호의 합에서는 (x-y)²=(12xy-5(x+y)²)/3<0이어서 늘 버려진다. 차가 1이면 제곱근을 구하지 않은 잘못이 가려져 뺀다.",
+      branch: "합이 양수 / 음수",
+      load: "세제곱의 합의 절댓값 2000 이하",
+      each: () =>
+        spread(
+          grid(span(-12, 12), span(-12, 12))
+            .filter(([x, y]) => x - y > 1 && x + y !== 0 && Math.abs(x ** 3 + y ** 3) <= 2000)
+            .map(([x, y]) => [(x + y) ** 2, x ** 3 + y ** 3] as [number, number]),
+          "gap-from-sum-square-and-cube-sum",
+        ),
+      twin: (S, C) => ratio(C * C, S ** 3),
+      // 실수인 경우의 합과 곱(정수)으로 견준다.
+      same: (S, C) =>
+        [Math.sqrt(S), -Math.sqrt(S)]
+          .map((s) => [s, (s ** 3 - C) / (3 * s)])
+          .filter(([s, m]) => s * s >= 4 * m)
+          .map(([s, m]) => pairOf(s, m)),
+      count: 4,
+    },
+    make(S, C) {
+      const q = Math.sqrt(S);
+      // 3xy = (x+y)² - (x³+y³)/(x+y)
+      const [tp, tn] = [S - C / q, S + C / q];
+      const g = (t: number) => (3 * S - 4 * t) / 3;
+      const real = g(tp) >= 0 ? q : -q;
+      const [t, other] = real > 0 ? [tp, tn] : [tn, tp];
+      const d = Math.sqrt(g(t));
+      const third = (n: number) => (n % 3 === 0 ? `${n / 3}` : `${n < 0 ? "-" : ""}\\dfrac{${Math.abs(n)}}{3}`);
+      const at = (s: number, n: number) =>
+        `$x+y=${s}$이면 $3xy=(x+y)^2-\\dfrac{x^3+y^3}{x+y}=${S}-${wrap(C / s)}=${n}$이므로 $xy=${third(n)}$이고, $(x-y)^2=(x+y)^2-4xy=${third(3 * S - 4 * n)}$이다.`;
+      return {
+        branch: real > 0 ? "합이 양수" : "합이 음수",
+        slots: [S, C],
+        answer: `$${d}$`,
+        steps: [
+          `$(x+y)^2=${S}$이므로 $x+y=${q}$ 또는 $x+y=-${q}$이다. $x^3+y^3=(x+y)^3-3xy(x+y)$에서 $3xy=(x+y)^2-\\dfrac{x^3+y^3}{x+y}$이다.`,
+          at(real, t),
+          at(-real, other),
+          `실수 $x$, $y$의 차의 제곱은 음수일 수 없으므로 $x+y=${-real}$인 경우는 버린다. $x+y=${real}$일 때 $(x-y)^2=${d * d}$이고 $x>y$이므로 $x-y=${d}$이다.`,
+        ],
+      };
+    },
+    check([s, c]) {
+      const [S, C] = [int(s), int(c)];
+      const q = squareRoot(S);
+      need(q !== undefined && q > 0);
+      // 합의 두 부호마다 두 수를 다시 구해 실수인 것만 남긴다.
+      const found = [q!, -q!].flatMap((t) => {
+        const m = (t ** 3 - C) / (3 * t);
+        const g = t * t - 4 * m;
+        return g >= 0 ? [Math.sqrt(g)] : [];
+      });
+      const d = only(found);
+      need(Number.isInteger(d) && d > 0);
+      return res(d, d * d);
     },
   }),
 
@@ -1482,6 +1709,7 @@ export const x04Extra: readonly HighSpec[] = [
         const s = Math.sqrt(squareOf(D) + S);
         return `${ratio(S, s * s)}|${ratio(V, s ** 3)}`;
       },
+      same: (D, S, V) => triple(Math.sqrt(squareOf(D) + S), S / 2, V),
       count: 8,
     },
     make(D, S, V) {
@@ -1543,20 +1771,21 @@ export const x04Extra: readonly HighSpec[] = [
     prompt: "두 실수 $x$, $y$에 대하여 $x-y=@$, $x^3-y^3=@$일 때, 순서쌍 $(x, y)$를 모두 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "x>y인 두 정수 x, y는 -9~9 (x+y≠0)",
+      domain: "x>y인 두 정수 x, y는 -12~12 (x+y≠0)",
       when: "합의 제곱이 양수이고 순서쌍이 정수가 되도록 두 수를 정수로 고른다.",
       branch: "곱이 양수 / 음수",
-      load: "세제곱의 차 800 이하",
+      load: "세제곱의 차 1500 이하",
       each: () =>
         spread(
-          grid(span(-9, 9), span(-9, 9))
-            .filter(([x, y]) => x > y && x + y !== 0 && x * y !== 0 && x ** 3 - y ** 3 <= 800)
+          grid(span(-12, 12), span(-12, 12))
+            .filter(([x, y]) => x > y && x + y !== 0 && x * y !== 0 && x ** 3 - y ** 3 <= 1500)
             .map(([x, y]) => [x - y, x ** 3 - y ** 3] as [number, number]),
           "pairs-from-gap-and-cube-gap",
         ),
       // (x, y)를 (-y, -x)로 바꾸어도 같은 조건이다. 두 수를 같은 배로 늘인 조건도 같은 문제이다.
       twin: (d, V) => ratio((V - d ** 3) / (3 * d), d * d),
-      count: 6,
+      same: (d, V) => [pair(d * d + (4 * (V - d ** 3)) / (3 * d), d * d)],
+      count: 4,
     },
     make(d, V) {
       const m = (V - d ** 3) / (3 * d);
@@ -1710,6 +1939,7 @@ export const x04Extra: readonly HighSpec[] = [
           (V1 <= 0 && "제곱의 합이 양수가 아님") || (!threeReal(s, e, p) && "실수가 아님");
       },
       twin: (s, e, p) => `${Math.abs(s)}|${e}|${Math.abs(p)}`,
+      same: (s, e, p) => triple(s, e, p),
       count: 8,
     },
     make(s, e, p, V1, V2) {
@@ -1830,24 +2060,25 @@ export const x04Extra: readonly HighSpec[] = [
     prompt: "두 실수 $x$, $y$에 대하여 $x+y=@$, $x^4+y^4=@$일 때, $xy$의 값을 구하시오.",
     args: [],
     more: {
-      domain: "x+y는 1~6, xy는 -15 이상 (x+y)²/4 이하인 0이 아닌 정수",
+      domain: "x+y는 1~8, xy는 -15 이상 (x+y)²/4 이하인 0이 아닌 정수",
       when: "x, y가 실수이도록 xy≤(x+y)²/4이다. 다른 근 2(x+y)²-xy는 늘 이 조건에 어긋난다.",
       branch: "곱이 양수 / 음수",
-      load: "네제곱의 합 5000 이하",
+      load: "네제곱의 합 8000 이하",
       each: () =>
         spread(
-          grid(span(1, 6), span(-15, 9))
-            .filter(([s, m]) => m !== 0 && 4 * m <= s * s)
+          grid(span(1, 8), span(-15, 16))
+            .filter(([s, m]) => m !== 0 && 4 * m < s * s && !rationalPair(s, m))
             .map(([s, m]) => [s, s ** 4 - 4 * s * s * m + 2 * m * m] as [number, number]),
           "product-from-sum-and-fourth-powers",
         ),
-      test: (_, F) => F > 5000 && "값이 큼",
+      test: (_, F) => F > 8000 && "값이 큼",
       // 두 수를 같은 배로 늘인 조건은 같은 문제이다.
       twin: (s, F) => {
         const m = (2 * s * s - Math.sqrt(2 * s ** 4 + 2 * F)) / 2;
         return ratio(m, s * s);
       },
-      count: 8,
+      same: (s, F) => [pairOf(s, (2 * s * s - Math.sqrt(2 * s ** 4 + 2 * F)) / 2)],
+      count: 4,
     },
     make(s, F) {
       const m = (2 * s * s - Math.sqrt(2 * s ** 4 + 2 * F)) / 2;
@@ -1862,7 +2093,7 @@ export const x04Extra: readonly HighSpec[] = [
           `$x^2+y^2=(x+y)^2-2xy=${s * s}-2xy$이고 $x^4+y^4=(x^2+y^2)^2-2(xy)^2$이다.`,
           `$xy=t$로 놓으면 $(${s * s}-2t)^2-2t^2=${F}$이고, 전개하여 정리하면 $2t^2-${4 * s * s}t${sgn(s ** 4 - F)}=0$이다.`,
           `양변을 $2$로 나누면 $t^2-${lead}t${sgn(c)}=0$, 곧 $(t${sgn(-m)})(t${sgn(-other)})=0$이므로 $t=${m}$ 또는 $t=${other}$이다.`,
-          `$x$, $y$가 실수이므로 $(x-y)^2=(x+y)^2-4xy=${s * s}-4t\\ge 0$, 곧 $t\\le \\dfrac{${s * s}}{4}$이어야 한다. $t=${other}$이면 이 조건에 어긋나고, $t=${m}$이면 $(x-y)^2=${s * s - 4 * m}$로 맞는다.`,
+          `$x$, $y$가 실수이므로 $(x-y)^2=(x+y)^2-4xy=${s * s}-4t\\ge 0$, 곧 $t\\le ${s % 2 === 0 ? `${(s * s) / 4}` : `\\dfrac{${s * s}}{4}`}$이어야 한다. $t=${other}$이면 이 조건에 어긋나고, $t=${m}$이면 $(x-y)^2=${s * s - 4 * m}$로 맞는다.`,
           `따라서 $xy=${m}$이다.`,
         ],
       };
@@ -1893,25 +2124,32 @@ export const x04Extra: readonly HighSpec[] = [
       "두 정수 $x$, $y$에 대하여 $x+y+xy=@$, $x^2y+xy^2=@$일 때, $x^2+y^2$의 값을 모두 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "두 정수 x≥y는 -9~9이고 x+y, xy, (x+y)+xy가 0이 아니며 x+y≠xy",
+      domain: "두 정수 x>y는 -15~15이고 x+y, xy, (x+y)+xy가 0이 아니며 x+y≠xy",
       when: "두 경우의 합과 곱이 서로 다르다.",
-      branch: "맞는 경우가 하나 / 둘",
-      load: "x²y+xy²의 절댓값 300 이하",
+      branch: "맞는 경우의 곱이 양수 / 음수",
+      load: "x²y+xy²의 절댓값 900 이하",
       each: () =>
         spread(
-          grid(span(-9, 9), span(-9, 9))
-            .filter(([x, y]) => x >= y)
+          grid(span(-15, 15), span(-15, 15))
+            .filter(([x, y]) => x > y)
             .map(([x, y]) => [x + y, x * y] as const)
-            .filter(([u, v]) => u !== 0 && v !== 0 && u + v !== 0 && u !== v && Math.abs(u * v) <= 300)
+            // x+y+xy=-1이면 (x+1)(y+1)=0이어서 한 수가 바로 -1로 정해진다(HC10104 새 구조 검토 399 · 401 · 403).
+            .filter(([u, v]) => u !== 0 && v !== 0 && u + v !== 0 && u + v !== -1 && u !== v && Math.abs(u * v) <= 900)
             .map(([u, v]) => [u + v, u * v] as [number, number]),
           "integer-pair-from-sum-plus-product",
         ),
       twin: (A, B) => `${A}|${B}`,
-      count: 8,
+      // 합 u와 곱 v는 u+v=A, uv=B의 두 경우이다. 실수인 경우의 두 수로 견준다.
+      same: (A, B) =>
+        range(-300, 300)
+          .filter((u) => u * u - A * u + B === 0 && u * u >= 4 * (A - u))
+          .map((u) => pairOf(u, A - u)),
+      count: 4,
     },
     make(A, B) {
       // u는 u²-Au+B=0의 정수 해, v=A-u
-      const roots = range(-60, 60).filter((u) => u * u - A * u + B === 0);
+      // 두 근은 x+y와 xy이다(xy는 225까지).
+      const roots = range(-300, 300).filter((u) => u * u - A * u + B === 0);
       const [r1, r2] = roots;
       const valid = (u: number, v: number) => {
         const g = u * u - 4 * v;
@@ -1932,7 +2170,8 @@ export const x04Extra: readonly HighSpec[] = [
       };
       const eqU = U.pow(2).plus(U.times(-A)).plus(B).tex;
       return {
-        branch: both ? "맞는 경우가 둘" : "맞는 경우가 하나",
+        // x+y+xy=-1을 뺀 뒤로는 두 경우가 모두 맞는 조건이 드물어, 맞는 경우의 곱의 부호로 나눈다.
+        branch: good[0][1] > 0 ? "맞는 경우의 곱이 양수" : "맞는 경우의 곱이 음수",
         slots: [A, B],
         answer: values.map((v) => `$${v}$`).join(", "),
         steps: [
@@ -1983,66 +2222,89 @@ export const x04Extra: readonly HighSpec[] = [
     key: "equal-values-give-product",
     format: "서술형",
     difficulty: "심화상",
-    title: "x+c/x=y+c/y인 서로 다른 두 수",
+    title: "x+c/x=y+c/y에서 두 경우로 나누어 구하는 세제곱의 합",
     ability: "reasoning",
-    plan: "식을 옮겨 x-y로 묶고, x≠y이므로 다른 인수가 0임에서 xy를 얻은 뒤 세제곱의 합을 구한다.",
-    why: "조건 «서로 다른»을 나누는 근거로 쓰는 판단과, 실수 조건을 확인하는 판단이 필요하다.",
+    plan: "식을 옮겨 (x-y)(1-c/(xy))=0으로 묶고, x=y인 경우와 xy=c인 경우로 나눈 뒤 실수 조건으로 가려낸다.",
+    why: "묶은 식에서 두 경우를 모두 세우는 판단과, xy=c인 경우에 실수 x, y가 있는지 따지는 판단이 필요하다.",
     concepts: [1, 3],
     pre: ["m2-02-01-c3", VALUE],
     prompt:
-      "서로 다른 두 실수 $x$, $y$에 대하여 $x+\\dfrac{@}{x}=y+\\dfrac{@}{y}$이고 $x+y=@$일 때, $x^3+y^3$의 값을 구하고, 그 과정을 서술하시오.",
+      "두 실수 $x$, $y$에 대하여 $x+\\dfrac{@}{x}=y+\\dfrac{@}{y}$이고 $x+y=@$일 때, $x^3+y^3$의 값을 모두 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
-      domain: "c는 1~12, x+y는 ±1~9",
-      when: "x, y가 서로 다른 실수이도록 (x+y)²>4c이다.",
-      branch: "합이 양수 / 음수",
+      domain: "c는 1~12, x+y는 ±2~10의 짝수",
+      when: "(x+y)²=4c이면 두 경우가 같아 뺀다. (x+y)²>4c이면 두 값, (x+y)²<4c이면 x=y인 경우 하나이다.",
+      branch: "두 경우 모두 / 한 경우만",
       load: "답의 절댓값 800 이하",
       each: () =>
         spread(
-          grid(span(1, 12), nonzero(9)).map(([c, s]) => [c, c, s] as [number, number, number]),
+          grid(span(1, 12), [2, 4, 6, 8, 10, -2, -4, -6, -8, -10]).map(([c, s]) => [c, c, s] as [number, number, number]),
           "equal-values-give-product",
         ),
-      test: (c, _c, s) => (s * s <= 4 * c && "실수가 아님") || (Math.abs(s ** 3 - 3 * c * s) > 800 && "값이 큼"),
+      test: (c, _c, s) =>
+        (s * s === 4 * c && "두 경우가 같음") ||
+        (rationalPair(s, c) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+        (Math.abs(s ** 3 - 3 * c * s) > 800 && "값이 큼"),
       // x, y를 -x, -y로 바꾸면 합과 답의 부호만 바뀐다. 두 수를 같은 배로 늘인 조건도 같은 문제이다.
       twin: (c, _c, s) => ratio(c, s * s),
-      count: 8,
+      // x=y인 경우는 늘 «같은 두 수»여서 견주지 않고, xy=c인 경우가 실수일 때 그 두 수로 견준다.
+      same: (c, _c, s) => (s * s > 4 * c ? [pairOf(s, c)] : []),
+      count: 6,
     },
     make(c, _c, s) {
-      const v = s ** 3 - 3 * c * s;
+      const h = s / 2;
+      const v1 = 2 * h ** 3;
+      const v2 = s ** 3 - 3 * c * s;
+      const both = s * s > 4 * c;
+      const answer = both ? `$${v1}$ 또는 $${v2}$` : `$${v1}$`;
       return {
-        branch: sign(s, "합이 양수", "합이 음수"),
+        branch: both ? "두 경우 모두" : "한 경우만",
         slots: [c, c, s],
-        answer: `$${v}$`,
+        answer,
         steps: [
-          `$x^3+y^3=(x+y)^3-3xy(x+y)$이고 $x+y$가 주어졌으므로 $xy$를 구하면 된다.`,
+          `$x$, $y$는 분모에 있으므로 $0$이 아니다. 주어진 등식을 정리하여 $x$와 $y$의 관계를 구한다.`,
           [
-            `$x$, $y$는 $0$이 아니므로 양변에 $xy$를 곱하면 $x^2y+${c}y=xy^2+${c}x$이고, 옮기면 $xy(x-y)=${c}x-${c}y=${c}(x-y)$이므로 $(x-y)(xy-${c})=0$이다.`,
-            `양변에 $xy$를 곱했으나 $x-y$로 묶지 않았다.`,
-            `$\\dfrac{1}{x}-\\dfrac{1}{y}=-\\dfrac{x-y}{xy}$를 써서 $(x-y)\\left(1-\\dfrac{${c}}{xy}\\right)=0$으로 묶어도 된다.`,
-            `옮길 때 부호를 잘못 써서 $(x-y)(xy+${c})=0$을 얻었다.`,
+            `등식을 옮기면 $x-y=\\dfrac{${c}}{y}-\\dfrac{${c}}{x}=\\dfrac{${c}(x-y)}{xy}$이므로 $(x-y)\\left(1-\\dfrac{${c}}{xy}\\right)=0$이고, $x=y$ 또는 $xy=${c}$이다.`,
+            `$x-y=\\dfrac{${c}(x-y)}{xy}$를 얻었으나 두 경우로 나누지 않았다.`,
+            `양변에 $xy$를 곱하여 $(x-y)(xy-${c})=0$으로 정리하고 두 경우로 나누어도 된다.`,
+            `양변을 $x-y$로 나누어 $xy=${c}$인 경우만 얻었다.`,
           ],
           [
-            `$x\\ne y$이므로 $x-y\\ne 0$이고, $xy-${c}=0$에서 $xy=${c}$이다.`,
-            `$xy=${c}$를 구했으나 $x-y$로 나눌 수 있는 까닭($x\\ne y$)을 밝히지 않았다.`,
-            `$x=y$인 경우를 따로 두고 서로 다르다는 조건으로 버린 뒤 $xy=${c}$를 얻어도 된다.`,
-            `$x-y=0$인 경우도 답이 될 수 있다고 하였다.`,
+            `$x=y$이면 $x+y=${s}$에서 $x=y=${h}$이고, $x^3+y^3=2\\times ${wrap(h)}^3=${v1}$이다.`,
+            `$x=y=${h}$를 구했으나 $x^3+y^3$의 값을 구하지 않았다.`,
+            `$xy=${h * h}$를 $x^3+y^3=(x+y)^3-3xy(x+y)$에 넣어 구해도 된다.`,
+            `$x=y$이면 등식이 늘 성립하므로 값을 정할 수 없다고 보고 이 경우를 버렸다.`,
+            [0],
           ],
-          [
-            `$(x-y)^2=(x+y)^2-4xy=${s * s}-${4 * c}=${s * s - 4 * c}>0$이므로 서로 다른 실수 $x$, $y$가 있고, $x^3+y^3=(x+y)^3-3xy(x+y)=${wrap(s)}^3-3\\times ${c}\\times ${wrap(s)}=${v}$이다.`,
-            `$xy=${c}$를 이용해 $x^3+y^3$의 식을 세웠으나 계산하지 않았다.`,
-            `$x$, $y$를 각각 구하여 세제곱하여 더해도 된다.`,
-            `$3xy(x+y)$를 빼지 않고 더하여 $${s ** 3 + 3 * c * s}$를 구하였다.`,
-          ],
-          `따라서 $x^3+y^3=${v}$이다.`,
+          both
+            ? [
+                `$xy=${c}$이면 $(x-y)^2=(x+y)^2-4xy=${s * s}-${4 * c}=${s * s - 4 * c}>0$이므로 실수 $x$, $y$가 있고, $x^3+y^3=(x+y)^3-3xy(x+y)=${wrap(s)}^3-3\\times ${c}\\times ${wrap(s)}=${v2}$이다.`,
+                `$xy=${c}$일 때 $x^3+y^3=${v2}$를 구했으나 실수 $x$, $y$가 있는지 확인하지 않았다.`,
+                `실수임을 확인한 뒤 $x^3+y^3=(x+y)\\{(x+y)^2-3xy\\}=${s}\\times ${s * s - 3 * c}$로 구해도 된다.`,
+                `$3xy(x+y)$를 빼지 않고 더하여 $${s ** 3 + 3 * c * s}$를 구하였다.`,
+                [0],
+              ]
+            : [
+                `$xy=${c}$이면 $(x-y)^2=(x+y)^2-4xy=${s * s}-${4 * c}=${s * s - 4 * c}<0$이므로 이런 실수 $x$, $y$는 없다.`,
+                `$xy=${c}$일 때 $(x-y)^2=${s * s - 4 * c}$을 구했으나 실수가 없다고 밝히지 않았다.`,
+                `$x^2+y^2=(x+y)^2-2xy=${s * s - 2 * c}$이 $2xy=${2 * c}$보다 작아 $(x-y)^2=x^2+y^2-2xy<0$임을 보여도 된다.`,
+                `$xy=${c}$일 때의 값 $${v2}$도 답에 넣었다.`,
+                [0],
+              ],
+          `따라서 $x^3+y^3$의 값은 ${both ? `$${v1}$ 또는 $${v2}$` : `$${v1}$`}이다.`,
         ],
       };
     },
     check([c1, c2, s]) {
       const [C, S] = [int(c1), int(s)];
-      need(int(c2) === C && C !== 0);
-      need(S * S > 4 * C);
-      const v = pow2(S, C, 3);
-      return res(v, E(`${C}x-${C}y`), eq("xy", C), v);
+      need(int(c2) === C && C !== 0 && S % 2 === 0 && S * S !== 4 * C);
+      // x=y인 경우: 두 수가 S/2. xy=C인 경우: 합이 S, 곱이 C인 두 수가 실수일 때만.
+      const v1 = pow2(S, (S / 2) ** 2, 3);
+      const v2 = pow2(S, C, 3);
+      const both = S * S > 4 * C;
+      return res(both ? `$${v1}$ 또는 $${v2}$` : `$${v1}$`, eq("xy", C), v1, S * S - 4 * C);
     },
   }),
 ];
+
+export const x04Extra: readonly HighSpec[] = drafted.filter((s) => !DROPPED.has(s.key));

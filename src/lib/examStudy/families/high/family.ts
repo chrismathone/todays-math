@@ -114,19 +114,27 @@ const numeric = (choice: string) => {
   if (!m) return null;
   return (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : Number(m[3]) / Number(m[4]));
 };
+/** `numeric`에 더해 `\sqrt{n}`, `a\sqrt{n}`(부호 포함)의 값도 읽는다. `HighCase.roots`인 문항만. */
+export const rootValue = (choice: string): number | null => {
+  const m = /^\$(-?)(\d*)\\sqrt\{(\d+)\}\$$/.exec(choice);
+  if (!m) return numeric(choice);
+  return (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : 1) * Math.sqrt(Number(m[3]));
+};
 /** 수는 작은 것부터, `ㄱ, ㄴ`은 짧은 것부터 놓는다. 그 밖에는 정답의 자리를 고르게 돌린다. */
 function arrange(
   id: string,
   index: number,
   right: string,
   wrong: readonly (readonly [string, string])[],
+  roots?: boolean,
 ) {
   const all = [[right, ""] as const, ...wrong];
-  const values = all.map(([c]) => numeric(c));
+  const value = roots ? rootValue : numeric;
+  const values = all.map(([c]) => value(c));
   // 수가 넷 이상이면 작은 것부터 놓고, 수가 아닌 보기는 맨 뒤에 둔다.
   if (values.filter((v) => v !== null).length >= 4)
     return [...all].sort(
-      (a, b) => (numeric(a[0]) ?? Infinity) - (numeric(b[0]) ?? Infinity),
+      (a, b) => (value(a[0]) ?? Infinity) - (value(b[0]) ?? Infinity),
     );
   if (all.every(([c]) => /^[ㄱ-ㅎ](?:, [ㄱ-ㅎ])*$/.test(c)))
     return [...all].sort(
@@ -190,7 +198,10 @@ export function createHighItemFamily(
         ? []
         : [
             marked(
-              line.map(fitJosa) as unknown as Parameters<typeof marked>[0],
+              [
+                ...line.slice(0, 4).map((t) => fitJosa(t as string)),
+                ...line.slice(4),
+              ] as unknown as Parameters<typeof marked>[0],
             ),
           ],
     );
@@ -201,7 +212,7 @@ export function createHighItemFamily(
     let right = answer;
     let distractors: string[] = [];
     if (s.format === "객관식") {
-      const list = arrange(id, index, answer, pickWrong(id, answer, item));
+      const list = arrange(id, index, answer, pickWrong(id, answer, item), item.roots);
       content += `\n\n${list.map(([c], i) => `${CHOICE_MARKS[i]} ${c}`).join("\n")}`;
       const at = list.findIndex(([, because]) => !because);
       right = CHOICE_MARKS[at];

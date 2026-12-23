@@ -4,20 +4,45 @@
  * 공개한 `p04.ts`는 고치지 않는다. 공개한 유형마다 새 조건을 고르는 법(`more`)만 적고, 새 구조는 `x04extra.ts`에
  * 둔다. 이 차시의 조건은 대부분 «합 · 곱 · 차»의 수여서 x를 -x로(합의 부호만 바뀜), 두 수의 이름을 바꾸는 것만으로
  * 같은 문항이 된다. 그래서 거의 모든 유형에 답에 쓰이는 값의 열쇠(`twin`)를 적는다.
+ *
+ * HC10104 검토 뒤(msg_9be6220b44de · msg_a6db7b2d4cae):
+ * - 유형 안의 열쇠(`twin`)는 배수까지 지운다(두 수를 같은 배로 늘인 조건: 합 s와 곱 m이면 m/s²).
+ * - 차시 전체의 «같은 수» 열쇠(`same`, `same.ts`)로 다른 유형과도 겹치지 않게 고른다(묻는 값만 다른 문항, 조건과
+ *   답을 맞바꾼 문항). 실수가 아닌 두 수 · 세 수는 이 열쇠가 «!»로 시작해 고르지 않는다.
+ * - 표시보다 쉽다는 유형(cubes-with-sign-condition, fifth-powers-by-two-steps, cubes-from-shifted-product)은 늘린
+ *   수를 넷으로 줄이고 그 칸은 새 구조(`x04extra.ts`)로 채운다.
+ * - 늘릴 수 없는 유형(같은 수 더하기 · 배수를 지우면 남는 조건이 없음)은 늘리지 않는다: least-value-with-reciprocal-
+ *   range, greatest-of-three-reals, two-cases-from-cubic-relation.
  */
-import { aim, rewrong, seat } from "../more";
+import { aim, reafter, remark, reline, rewrong, seat } from "../more";
 import { more, type HighCase, type Wrong } from "../spec";
 import { x04Extra } from "./x04extra";
 import { grid, nonzero, span, spread } from "./grid";
+import { frac, gaps, pair, pairOf, rationalPair, squareFreePart, triple, tripleFamily } from "./same";
 import type { HighExpansion } from "../spec";
 
 const isSquare = (v: number) => v >= 0 && Number.isInteger(Math.sqrt(v));
 /** 근호 안에 1이 아닌 제곱수의 약수가 없다(√8처럼 더 간단히 할 수 있는 수를 뺀다). */
 const squareFree = (v: number) => [4, 9, 16, 25, 36].every((q) => v % q !== 0);
 const cube = (s: number, m: number) => s ** 3 - 3 * m * s;
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 /** 정답 자리를 조건마다 돌린다(객관식). */
 const turn = { patch: (item: HighCase, ...args: unknown[]) => aim(item, seat(args)) };
+/** 답이 양수인 객관식에서 음수인 오답을 걷고 정답 자리를 돌린다(풀지 않고 지울 수 있는 보기를 두지 않는다). */
+const positive = (item: HighCase, ...args: unknown[]) =>
+  aim({ ...item, wrong: (item.wrong ?? []).filter((w) => Number(w[0]) > 0) }, seat(args));
 const evens = (a: number, b: number) => span(a, b).filter((v) => v % 2 === 0);
+/** 공개한 naturals 유형의 풀이와 같이 p²+pq+q²=N인 차 (p, q)와 그때의 a */
+const gapRows = (s: number, N: number) =>
+  grid(span(0, 10), span(0, 10))
+    .filter(([u, v]) => u * u + u * v + v * v === N)
+    .map(([u, v]) => ({ u, v, a: (s - 2 * u - v) / 3 }))
+    .map((g) => ({ ...g, ok: Number.isInteger(g.a) && g.a > 0 }));
+/** a<b<c(또는 같음)인 세 수의 이웃한 차로 고친 열쇠. 세 수 a, a-u, a-u-v */
+const gapsOf = (u: number, v: number) => {
+  const t = [0, -u, -u - v].sort((x, y) => x - y);
+  return gaps(t[1] - t[0], t[2] - t[1]);
+};
 
 export const x04: HighExpansion = {
   lesson: "HC10104",
@@ -35,9 +60,12 @@ export const x04: HighExpansion = {
           }),
           "gap-from-sum-and-product",
         ),
-      count: 9,
-      // x, y를 -x, -y로 바꾸면 합의 부호만 바뀌고 차는 같다.
-      twin: (s, m) => `${Math.abs(s)},${m}`,
+      // 차시 전체 «같은 수» 열쇠(새 구조가 먼저 고른다)로 남는 것이 셋인데, 양수 보기만 남기면 정답보다 작은 잘못이
+      // 하나 · 둘뿐이라 정답이 ② · ③에만 놓인다. 갈래와 답의 상한을 맞추는 하나만 늘린다.
+      count: 1,
+      // x, y를 -x, -y로 바꾸면 합의 부호만 바뀌고, 같은 배로 늘이면 m/s²이 같다.
+      twin: (s, m) => frac(m, s * s),
+      same: (s, m) => [pairOf(s, m)],
       wrong: (s, m) =>
         [
           // 두 수를 구한 뒤 차 대신 한 수를 답한 값. d와 s는 홀짝이 같아 두 수는 정수이다.
@@ -50,7 +78,8 @@ export const x04: HighExpansion = {
             ? [[Math.sqrt(s * s + 4 * m), "곱의 네 배를 빼지 않고 더했다."] as Wrong]
             : []),
         ],
-      ...turn,
+      // x>y이므로 답은 양수이다. 음수 보기는 풀지 않고 지워진다(HC10104 검토 5: 양수 보기가 정답 하나뿐).
+      patch: positive,
     }),
     "product-from-gap-and-squares": more<[number, number]>({
       domain: "차 d는 ±1~9, 제곱의 합 Q는 2~90",
@@ -61,9 +90,11 @@ export const x04: HighExpansion = {
       test: (d, Q) =>
         ((Q - d * d) % 2 !== 0 && "곱이 정수가 아님") ||
         (Q === d * d && "곱이 0") ||
-        (2 * Q < d * d && "실수인 두 수가 없음"),
+        (2 * Q < d * d && "실수인 두 수가 없음") ||
+        (isSquare(2 * Q - d * d) && "두 수가 유리수(차가 필요한 유형에 남긴다)"),
       count: 9,
-      twin: (d, Q) => `${Math.abs(d)},${Q}`,
+      twin: (d, Q) => frac(Q, d * d),
+      same: (d, Q) => [pair(2 * Q - d * d, d * d)],
       ...turn,
     }),
     "volume-gap-of-two-cubes": more<[number, number]>({
@@ -73,7 +104,10 @@ export const x04: HighExpansion = {
       load: "답 700 이하",
       each: () => spread(grid(span(1, 7), span(1, 30)), "volume-gap-of-two-cubes"),
       test: (d, m) => d ** 3 + 3 * m * d > 700 && "값이 큼",
-      count: 9,
+      // 차시 전체 «같은 수» 열쇠로 남는 두 수가 모자라 늘리지 않는다(갈래 · 답의 상한을 맞출 수 없다).
+      count: 0,
+      twin: (d, m) => frac(m, d * d),
+      same: (d, m) => [pair(d * d + 4 * m, d * d)],
     }),
     "squares-of-three-gaps": more<[number, number]>({
       domain: "합 s는 ±1~10, 두 수씩의 곱의 합 e는 ±1~30",
@@ -83,8 +117,9 @@ export const x04: HighExpansion = {
       each: () => spread(grid(nonzero(10), nonzero(30)), "squares-of-three-gaps"),
       test: (s, e) => (s * s <= 3 * e && "실수가 없음") || (2 * (s * s - 3 * e) > 300 && "값이 큼"),
       count: 9,
-      // a, b, c를 -a, -b, -c로 바꾸면 합의 부호만 바뀐다.
-      twin: (s, e) => `${Math.abs(s)},${e}`,
+      // a, b, c를 -a, -b, -c로 바꾸면 합의 부호만 바뀌고, 같은 배로 늘이면 e/s²이 같다.
+      twin: (s, e) => frac(e, s * s),
+      same: (s, e) => [tripleFamily(s, e)],
     }),
     "squares-on-rectangle-sides": more<[number, number]>({
       domain: "둘레 L은 8~40의 짝수, 넓이 A는 2~99",
@@ -97,6 +132,8 @@ export const x04: HighExpansion = {
         return (s * s <= 4 * A && "두 변이 실수가 아니거나 같음") || (s * s - 2 * A > 400 && "값이 큼");
       },
       count: 9,
+      twin: (L, A) => frac(4 * A, L * L),
+      same: (L, A) => [pairOf(L / 2, A)],
     }),
     "two-squares-from-reciprocal-gap": more<[number]>({
       domain: "주어진 차 k는 ±1~10",
@@ -104,9 +141,11 @@ export const x04: HighExpansion = {
       branch: "차가 양수 / 음수",
       load: "k 10 이하",
       each: () => spread(nonzero(10).map((k) => [k] as [number]), "two-squares-from-reciprocal-gap"),
-      // 공개한 판이 |k|=2~6을 썼으므로 남은 것은 1, 7, 8, 9, 10이다.
-      count: 5,
+      // 공개한 판이 |k|=2~6을 썼으므로 남은 것은 1, 7, 8, 9, 10이다. 차시 전체 «같은 수» 열쇠로 하나만 남는다.
+      count: 1,
       twin: (k) => `${Math.abs(k)}`,
+      // x와 1/x: 합의 제곱 k²+4, 차의 제곱 k²
+      same: (k) => [pair(k * k + 4, k * k)],
     }),
     "conjugates-after-rationalizing": more<[number, number, number]>({
       domain: "분자 k는 1~12, 분모 a±√b에서 a는 2~6, b는 2~40(제곱수를 약수로 갖지 않음)",
@@ -127,9 +166,13 @@ export const x04: HighExpansion = {
         const m = (k * k) / D;
         return s * s - 3 * m > 400 && "값이 큼";
       },
-      count: 9,
-      // 합과 곱이 같으면 두 수가 같다.
-      twin: (k, a, b) => `${(2 * a * k) / (a * a - b)},${(k * k) / (a * a - b)}`,
+      // 차시 전체 «같은 수» 열쇠로 남는 것이 다섯이다.
+      count: 5,
+      // 분모가 같고 분자만 다르면 두 수가 같은 배이다(HC10104 검토 51 · 54, 52와 공개-32, 새 판 86과 91).
+      twin: (_k, a, b) => `${a},${b}`,
+      same: (k, a, b) => [pairOf((2 * a * k) / (a * a - b), (k * k) / (a * a - b))],
+      // 답 x²-xy+y²은 양수이므로 음수 보기는 풀지 않고 지워진다(새 판 검토 21: 86~88의 ①).
+      patch: positive,
     }),
     "gap-square-from-a-factor-of-cubes": more<[number, number]>({
       domain: "합 s는 ±1~8, 곱 m은 ±1~20에서 세제곱의 합 c=s(s²-3m)과 t=s²-3m을 준다",
@@ -143,9 +186,16 @@ export const x04: HighExpansion = {
             .map(([s, m]) => [s * (s * s - 3 * m), s * s - 3 * m] as [number, number]),
           "gap-square-from-a-factor-of-cubes",
         ),
-      test: (c) => Math.abs(c) > 400 && "값이 큼",
-      count: 9,
-      twin: (c, t) => `${Math.abs(c)},${t}`,
+      test: (c, t) =>
+        (rationalPair(c / t, ((c / t) ** 2 - t) / 3) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+        (Math.abs(c) > 400 && "값이 큼"),
+      // 차시 전체 «같은 수» 열쇠로 남는 것이 셋이다.
+      count: 3,
+      twin: (c, t) => {
+        const s = c / t;
+        return frac((s * s - t) / 3, s * s);
+      },
+      same: (c, t) => [pairOf(c / t, ((c / t) ** 2 - t) / 3)],
       // 공개한 판의 오답은 곱의 부호에 따라 모두 정답의 한쪽에 몰려 정답이 ② · ④에만 놓였다.
       wrong: (c, t) => {
         const s = c / t;
@@ -155,7 +205,17 @@ export const x04: HighExpansion = {
           [s * s, "$(x+y)^2$에서 $4xy$를 빼지 않았다."],
         ];
       },
-      ...turn,
+      // 공개한 판의 설명 «곱을 한 번 더 뺐다»대로 하면 (x-y)², 곧 정답이 나온다. 보기의 값 t-2m은 두 번 더 뺀
+      // 것이다(HC10104 검토 61 · 62 · 64 · 65).
+      patch: (item, c, t) =>
+        aim(
+          rewrong(
+            item,
+            "$x^2-xy+y^2$에서 곱을 한 번 더 뺐다.",
+            "$x^2-xy+y^2$에서 곱을 한 번만 더 빼야 하는데 두 번 더 뺐다.",
+          ),
+          seat([c, t]),
+        ),
     }),
     "cubes-of-two-fractions-with-fixed-product": more<[number, number, number]>({
       domain: "a는 2~4, b는 a의 배수로 12 이하, 차 k는 ±1~5",
@@ -168,10 +228,11 @@ export const x04: HighExpansion = {
           "cubes-of-two-fractions-with-fixed-product",
         ),
       test: (a, b, k) => Math.abs(k ** 3 + (3 * b * k) / a) > 500 && "값이 큼",
-      // 곱 b/a는 1~6뿐이고 열쇠가 (곱, |k|)여서 갈래(곱이 1인가)를 지키며 고를 수 있는 것이 다섯이다.
-      count: 5,
-      // 답에 쓰이는 값은 곱 b/a와 차 k이다. x를 -x로 바꾸면 k의 부호만 바뀐다.
-      twin: (a, b, k) => `${b / a},${Math.abs(k)}`,
+      // 차시 전체 «같은 수» 열쇠로 «곱이 1»인 갈래가 하나만 남아 늘리지 않는다.
+      count: 0,
+      // 두 분수 u=x/a, v=b/x는 u-v=k, uv=b/a이다. 같은 배로 늘이면 (b/a)/k²이 같다.
+      twin: (a, b, k) => frac(b, a * k * k),
+      same: (a, b, k) => [pair(k * k * a + 4 * b, k * k * a)],
     }),
     "squares-from-reciprocal-sum": more<[number, number]>({
       domain: "합 s는 ±1~12, 역수의 합 k는 ±1~6",
@@ -183,9 +244,13 @@ export const x04: HighExpansion = {
           grid(nonzero(12), nonzero(6)).filter(([s, k]) => s % k === 0 && s * s >= (4 * s) / k),
           "squares-from-reciprocal-sum",
         ),
-      test: (s, k) => s * s - (2 * s) / k > 200 && "값이 큼",
-      count: 9,
-      twin: (s, k) => `${Math.abs(s)},${s / k}`,
+      test: (s, k) =>
+        (rationalPair(s, s / k) && "두 수가 유리수(차가 필요한 유형에 남긴다)") || (s * s - (2 * s) / k > 200 && "값이 큼"),
+      // 차시 전체 «같은 수» 열쇠로 남는 것이 다섯이다.
+      count: 5,
+      // 곱 m=s/k이고 m/s²=1/(sk)이다. 두 수를 같은 배로 늘인 조건(HC10104 검토 75 · 82)이 같은 열쇠가 된다.
+      twin: (s, k) => `${s * k}`,
+      same: (s, k) => [pairOf(s, s / k)],
     }),
     "box-diagonal-from-edges-and-surface": more<[number, number, number]>({
       domain: "세 모서리 a≤b≤c는 1~9",
@@ -205,8 +270,27 @@ export const x04: HighExpansion = {
           (!isSquare(Q) && !squareFree(Q) && "근호를 더 간단히 할 수 있음")
         );
       },
-      count: 9,
-      twin: (a, b, c) => `${a + b + c},${a * b + b * c + c * a}`,
+      // 같은 배와 «같은 수»(차시 전체의 세 수)를 지우면 갈래와 답의 상한을 맞추는 것이 하나다.
+      count: 1,
+      // 세 모서리를 같은 배로 늘인 것은 같은 문항이다(HC10104 검토 87 · 91과 공개-52).
+      twin: (a, b, c) => {
+        const g = gcd(gcd(a, b), c);
+        return `${(a + b + c) / g},${(a * b + b * c + c * a) / (g * g)}`;
+      },
+      same: (a, b, c) => triple(a + b + c, a * b + b * c + c * a, a * b * c),
+      // 기준 2(겉넓이의 식)는 모서리의 합을 쓰지 않으므로 앞 기준에 기대지 않는다. 부분 점수는 만점과 갈리게
+      // «식은 세웠으나 겉넓이의 값과 같다고 놓지 않음»으로 적는다(HC10104 검토 83~91, 새 판 147 · 149).
+      patch: (item, a, b, c) =>
+        reafter(
+          remark(
+            item,
+            2,
+            1,
+            `겉넓이를 세 쌍의 직사각형의 넓이의 합 $2(ab+bc+ca)$로 나타냈으나 주어진 겉넓이 $${2 * (a * b + b * c + c * a)}$와 같다고 놓지 않았다.`,
+          ),
+          2,
+          [],
+        ),
     }),
     "right-triangle-area-from-perimeter": more<[number, number]>({
       domain: "빗변 h는 5~25, 두 변의 합 s는 h보다 크고 h√2 이하",
@@ -221,7 +305,15 @@ export const x04: HighExpansion = {
           "right-triangle-area-from-perimeter",
         ),
       test: (h, L) => ((L - h) ** 2 - h * h) / 4 > 300 && "값이 큼",
-      count: 7,
+      // 닮은 삼각형과 다른 유형의 두 수(직사각형의 두 변 등)와 같은 것을 지우면 갈래와 답의 상한을 맞출 수 없어 늘리지 않는다.
+      count: 0,
+      // 닮은 삼각형(빗변과 둘레가 같은 배)은 같은 문항이다(HC10104 검토 92 · 94 · 95).
+      twin: (h, L) => {
+        const g = gcd(h, L);
+        return `${h / g},${L / g}`;
+      },
+      // 두 변 a, b: (a+b)²=s², (a-b)²=2h²-s²
+      same: (h, L) => [pair((L - h) ** 2, 2 * h * h - (L - h) ** 2)],
     }),
     "cubes-with-sign-condition": more<[number, number, number]>({
       domain: "합의 절댓값 t는 2~8, 곱 m은 1~t²/4, 두 수가 양수 / 음수",
@@ -235,10 +327,14 @@ export const x04: HighExpansion = {
             .map(([t, m, f]) => [t * t - 2 * m, m, f] as [number, number, number]),
           "cubes-with-sign-condition",
         ),
-      test: (Q, m) => Math.abs(cube(Math.sqrt(Q + 2 * m), m)) > 400 && "값이 큼",
-      count: 9,
-      // 두 음수는 두 양수의 부호를 바꾼 것이어서 같은 문항이다.
-      twin: (Q, m) => `${Q},${m}`,
+      test: (Q, m) =>
+        (isSquare(Q - 2 * m) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+        (Math.abs(cube(Math.sqrt(Q + 2 * m), m)) > 400 && "값이 큼"),
+      // 표시(심화하)보다 쉽다(HC10104 검토 99~107: 부호 판단 하나). 공개한 판의 표시는 그대로 두고 늘리지 않는다
+      // (차시 전체 «같은 수» 열쇠로도 남는 것이 없다).
+      count: 0,
+      twin: (Q, m) => frac(m, Q + 2 * m),
+      same: (Q, m) => [pair(Q + 2 * m, Q - 2 * m)],
       // 공개한 판의 실제 오답은 -r 하나만 정답의 반대쪽에 있어 정답이 ② · ④에만 놓였다.
       wrong: (Q, m, f) => {
         const s = (f ? -1 : 1) * Math.sqrt(Q + 2 * m);
@@ -258,11 +354,17 @@ export const x04: HighExpansion = {
       test: (s, m) => {
         const t = [2, s];
         for (let i = 2; i <= 5; i++) t[i] = s * t[i - 1] - m * t[i - 2];
-        // 공개한 판의 두 수는 모두 실수이다(x²+y²이 음수인 조건을 내지 않는다).
-        return (s * s < 4 * m && "실수가 아님") || (Math.abs(t[5]) > 1500 && "값이 큼");
+        return (
+          (s * s < 4 * m && "실수가 아님") ||
+          (rationalPair(s, m) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+          (Math.abs(t[5]) > 1500 && "값이 큼")
+        );
       },
-      count: 9,
-      twin: (s, m) => `${Math.abs(s)},${m}`,
+      // 표시(심화하)보다 쉽다(HC10104 검토 108~116: 공식을 차례로 씀). 늘린 수를 줄인다. 실수가 아닌 조건(검토
+      // 109 · 112 · 114 · 116)은 «같은 수» 열쇠가 막는다. 차시 전체 열쇠로 갈래와 답의 상한을 맞출 수 없어 늘리지 않는다.
+      count: 0,
+      twin: (s, m) => frac(m, s * s),
+      same: (s, m) => [pairOf(s, m)],
       ...turn,
     }),
     "reciprocal-cube-gap-by-range": more<[number, number]>({
@@ -275,22 +377,32 @@ export const x04: HighExpansion = {
           [1, 7, 8, 9, 10].flatMap((t) => [0, 1].map((f) => [t * t + 2, f] as [number, number])),
           "reciprocal-cube-gap-by-range",
         ),
-      count: 5,
+      // 차시 전체 «같은 수» 열쇠로 갈래와 답의 상한을 맞출 수 없어 늘리지 않는다.
+      count: 0,
       twin: (Q) => `${Q}`,
+      same: (Q) => [pair(Q + 2, Q - 2)],
     }),
     "cubes-from-shifted-product": more<[number, number, number]>({
       domain: "합 s는 ±1~6, 더하는 수 k는 1~5, 곱의 값 v는 -30~60",
-      when: "곱 xy=v-ks-k²이 0이 아니다.",
+      when: "곱 xy=v-ks-k²이 0이 아니고, 실수 x, y가 있도록 s²≥4xy.",
       branch: "곱이 양수 / 음수",
       load: "답의 절댓값 800 이하",
       each: () => spread(grid(nonzero(6), span(1, 5), span(-30, 60)), "cubes-from-shifted-product"),
       test: (s, k, v) => {
         const m = v - k * s - k * k;
-        return (m === 0 && "곱이 0") || (Math.abs(cube(s, m)) > 800 && "값이 큼");
+        return (
+          (m === 0 && "곱이 0") ||
+          (s * s < 4 * m && "실수가 아님") ||
+          (rationalPair(s, m) && "두 수가 유리수(차가 필요한 유형에 남긴다)") ||
+          (Math.abs(cube(s, m)) > 800 && "값이 큼")
+        );
       },
-      count: 9,
-      // 답에 쓰이는 값은 합과 곱이다. 더하는 수만 바꾼 것, x를 -x로 바꾼 것은 같은 문항이다.
-      twin: (s, k, v) => `${Math.abs(s)},${v - k * s - k * k}`,
+      // 표시(심화하)보다 쉽다(HC10104 검토 117~125). 늘린 수를 줄인다. 실수가 아닌 조건(검토 117 · 120 · 122)은
+      // «같은 수» 열쇠가 막는다. 차시 전체 열쇠로 남는 것이 하나다.
+      count: 1,
+      // 답에 쓰이는 값은 합과 곱이다. 더하는 수만 바꾼 것, x를 -x로 바꾼 것, 같은 배로 늘인 것은 같은 문항이다.
+      twin: (s, k, v) => frac(v - k * s - k * k, s * s),
+      same: (s, k, v) => [pairOf(s, v - k * s - k * k)],
     }),
     "two-cubes-volume-from-surface": more<[number, number]>({
       domain: "모서리의 합 s는 3~12, 곱 m은 1~s²/4",
@@ -309,7 +421,11 @@ export const x04: HighExpansion = {
         const m = (s * s - Q) / 2;
         return s * (Q - m) > 1500 && "값이 큼";
       },
-      count: 9,
+      // 차시 전체 «같은 수» 열쇠로 갈래와 답의 상한을 맞추는 것이 하나다.
+      count: 1,
+      // 두 모서리를 같은 배로 늘인 것은 같은 문항이다(HC10104 검토 143과 공개-87).
+      twin: (s, S) => frac(S, s * s),
+      same: (s, S) => [pairOf(s, (s * s - S / 6) / 2)],
     }),
     "constant-by-two-gaps": more<[number, number]>({
       domain: "두 차 u, v는 ±1~7",
@@ -318,12 +434,34 @@ export const x04: HighExpansion = {
       load: "답 150 이하",
       each: () => spread(grid(nonzero(7), nonzero(7)), "constant-by-two-gaps"),
       test: (u, v) => u * u + u * v + v * v > 150 && "값이 큼",
-      count: 9,
-      twin: (u, v) => [Math.abs(u), Math.abs(v), Math.abs(u + v)].sort((a, b) => a - b).join(","),
+      // 차시 전체 «같은 수» 열쇠(세 수의 이웃한 차)로 남는 것이 셋이다.
+      count: 3,
+      // 세 차를 같은 배로 늘인 것도 같은 문항이다(HC10104 검토 139와 공개-81, 132 · 138 · 133).
+      twin: (u, v) => {
+        const g = gcd(u, v);
+        return [Math.abs(u / g), Math.abs(v / g), Math.abs((u + v) / g)].sort((a, b) => a - b).join(",");
+      },
+      same: (u, v) => [gapsOf(u, v)],
+      patch: (item, u, v) => {
+        const w = u + v;
+        // 해설의 «세 차가 모두 정해지므로 일정하다»를 채점 기준 2의 만점 글에 넣는다(HC10104 검토 131~139).
+        const line = item.steps[1];
+        let out = remark(
+          item,
+          1,
+          0,
+          `${typeof line === "string" ? line : line[0]} 세 차 $a-b$, $b-c$, $a-c$가 모두 정해지므로 식의 값은 $a$, $b$, $c$의 값에 관계없이 일정하다.`,
+        );
+        out = reline(out, 2, "이제 세 차의 제곱의 합으로 식의 값을 구한다.");
+        // 세 차가 모두 양수이면 «음수를 제곱할 때 부호를 그대로 두었다»는 일어날 수 없다(검토 135 · 137).
+        return u > 0 && v > 0 && w > 0
+          ? remark(out, 3, 3, `세 차를 제곱하지 않고 그대로 더하였다.`)
+          : out;
+      },
     }),
     "real-pairs-from-sum-plus-product": more<[number, number]>({
       domain: "실수 쌍을 만드는 두 정수 x0≤y0는 -6~6",
-      when: "x+y가 -1이면 두 경우가 겹쳐 하나가 되므로 뺀다.",
+      when: "x+y가 -1이면 두 경우가 겹쳐 하나가 되므로 뺀다. x+y+xy=-1이면 (x+1)(y+1)=0이 되어 한 수가 바로 정해지므로 뺀다.",
       branch: "두 경우가 모두 가능 / 한 경우만 가능",
       load: "x²+y² 72 이하",
       each: () =>
@@ -331,17 +469,29 @@ export const x04: HighExpansion = {
           grid(span(-6, 6), span(-6, 6)).filter(([a, b]) => a <= b && a + b !== -1),
           "real-pairs-from-sum-plus-product",
         ),
-      count: 9,
+      test: (a, b) => (a + 1) * (b + 1) === 0 && "한 수가 바로 정해짐",
+      // 차시 전체 «같은 수» 열쇠로 갈래와 답의 상한을 맞추는 것이 하나다.
+      count: 1,
       twin: (a, b) => `${a + b + a * b},${a * a + b * b}`,
+      same: (a, b) => {
+        const A = a + b + a * b;
+        return [a + b, -(a + b) - 2]
+          .filter((s) => s * s >= 4 * (A - s))
+          .map((s) => pairOf(s, A - s));
+      },
       // 공개한 판의 «합이 양수인 경우 / 음수인 경우»는 두 합의 부호가 그와 다를 때 거짓이다. 합의 값으로 적는다.
+      // «곱이 아니라 합의 값을 더했다»는 실수인 경우가 하나뿐이면 더할 것이 없다(HC10104 검토 151 · 153 · 155 · 157).
       patch(item, a, b) {
         const s = a + b;
         const t = -s - 2;
-        const next = rewrong(
+        const A = s + a * b;
+        const one = [s, t].filter((v) => v * v >= 4 * (A - v)).length === 1;
+        let next = rewrong(
           rewrong(item, "합이 음수인 경우만 답으로 골랐다.", `$x+y=${t}$인 경우의 곱만 답으로 골랐다.`),
           "합이 양수인 경우만 답으로 골랐다.",
           `$x+y=${s}$인 경우의 곱만 답으로 골랐다.`,
         );
+        if (one) next = rewrong(next, "곱이 아니라 합의 값을 더했다.", "곱이 아니라 $x+y$의 값을 답으로 썼다.");
         return aim(next, seat([a, b]));
       },
     }),
@@ -356,8 +506,35 @@ export const x04: HighExpansion = {
           "sum-from-fourth-power-factors",
         ),
       test: (s, m) => (s * s - m) * (s * s - 3 * m) > 2500 && "값이 큼",
-      count: 9,
-      ...turn,
+      // 차시 전체 «같은 수» 열쇠로 갈래와 답의 상한을 맞추는 것이 하나다.
+      count: 1,
+      twin: (s, m) => frac(m, s * s),
+      same: (s, m) => [pairOf(s, m)],
+      // 두 양수이면 x²+xy+y²=A에서 A<(x+y)²<2A이다. 이 범위에 드는 보기가 정답 하나뿐이면 둘째 조건 없이 고를 수
+      // 있다(HC10104 검토 158~166, 새 판 267 · 272~274). 범위 안의 값이 나오는 실제 잘못 셋을 앞세운다.
+      wrong: (s, m) => {
+        const root = (v: number) => (isSquare(v) ? Math.sqrt(v) : `\\sqrt{${v}}`);
+        const fine = (v: number) => isSquare(v) || squareFree(v);
+        const U = s * s - m;
+        const V = s * s - 3 * m;
+        const out: Wrong[] = [];
+        // x²+y² 자리에 x²+xy+y²의 값 A를 넣었다: (x+y)²=A+2xy
+        if (fine(s * s + m))
+          out.push([root(s * s + m), `$x^2+y^2$ 대신 $x^2+xy+y^2$의 값 $${U}$에 $2xy$를 더했다.`]);
+        // 두 식을 빼서 얻은 2xy를 xy로 보았다: (x+y)²=x²+y²+2(2xy)
+        if (fine(s * s + 2 * m))
+          out.push([root(s * s + 2 * m), `두 식을 빼서 얻은 $2xy=${2 * m}$을 $xy$의 값으로 보았다.`]);
+        // 두 식을 더한 값을 (x+y)²으로 보았다
+        if (fine(U + V))
+          out.push([root(U + V), `두 식 $x^2+xy+y^2=${U}$과 $x^2-xy+y^2=${V}$을 더한 값을 $(x+y)^2$으로 보았다.`]);
+        return out;
+      },
+      patch: (item, s, m) => {
+        // 범위 안의 잘못을 앞에 두고 나머지 보기로 정답 자리를 돌린다.
+        const lead = (item.wrong ?? []).filter((w) => typeof w[0] === "string" || /x\^2\+xy\+y\^2|2xy=|두 식/.test(w[1]));
+        const out = aim({ ...item, roots: true, wrong: [...lead, ...(item.wrong ?? []).filter((w) => !lead.includes(w))] }, seat([s, m]));
+        return out;
+      },
     }),
     "squares-from-three-pair-sums": more<[number, number, number]>({
       domain: "세 수 a≤b≤c는 0이 아닌 -6~6",
@@ -371,11 +548,13 @@ export const x04: HighExpansion = {
         ),
       test: (a, b, c) => Math.abs((a + b) * (b + c) * (c + a)) > 500 && "값이 큼",
       count: 9,
-      // 세 수의 부호를 모두 바꾸면 합과 곱의 부호만 바뀌고 답은 같다.
+      // 세 수의 부호를 모두 바꾸거나 같은 배로 늘이면 같은 문항이다.
       twin: (a, b, c) => {
+        const g = gcd(gcd(a, b), c);
         const k = (v: number[]) => v.sort((x, y) => x - y).join(",");
-        return [k([a, b, c]), k([-a, -b, -c])].sort()[0];
+        return [k([a / g, b / g, c / g]), k([-a / g, -b / g, -c / g])].sort()[0];
       },
+      same: (a, b, c) => triple(a + b + c, a * b + b * c + c * a, a * b * c),
     }),
     "pair-sum-from-fourth-powers": more<[number, number]>({
       domain: "|ab+bc+ca|의 값 q는 2, 4, 6, 8, 9, 10, 11, 14이고 F=2q²",
@@ -387,56 +566,61 @@ export const x04: HighExpansion = {
           [2, 4, 6, 8, 9, 10, 11, 14].flatMap((q) => [0, 1].map((f) => [2 * q * q, f] as [number, number])),
           "pair-sum-from-fourth-powers",
         ),
-      count: 7,
-      twin: (F) => `${F}`,
-    }),
-    "least-value-with-reciprocal-range": more<[number, number]>({
-      domain: "t의 계수 m은 2 또는 6~18의 짝수, 상수 k는 -15~40",
-      when: "m=4이면 꼭짓점이 범위의 끝이라 «근호 안의 수가 양수»가 거짓이므로 뺀다. 상수항이 0이 되는 k는 뺀다.",
-      branch: "꼭짓점이 범위 안 / 밖",
-      load: "답의 절댓값 100 이하",
-      each: () =>
-        spread(
-          grid([2, 6, 8, 10, 12, 14, 16, 18], span(-15, 40)).filter(
-            ([m, k]) => k !== 0 && k !== 2 && k - 2 - (m * m) / 4 !== 0,
-          ),
-          "least-value-with-reciprocal-range",
-        ),
-      test: (m, k) => Math.abs(m >= 6 ? k - 2 - (m * m) / 4 : k - 2) > 100 && "값이 큼",
+      // 세 수를 같은 배로 늘이면 q는 제곱배가 된다(HC10104 검토 172 · 173: F=8과 128). q의 제곱 인수를 걷은 수가
+      // 같으면 같은 문항이다. 공개한 판이 3, 5, 7, 13을 써서 남는 것은 1, 2, 6, 10, 11, 14이고, 갈래가 절반을 넘지
+      // 않게 다섯을 둔다.
       count: 5,
+      twin: (F) => `${squareFreePart(Math.sqrt(F / 2))}`,
+      same: (F) => [tripleFamily(0, -Math.sqrt(F / 2))],
     }),
+    // least-value-with-reciprocal-range는 늘리지 않는다(HC10104 검토 183~187): x+1/x의 계수가 같고 끝의 상수만
+    // 다른 조건은 같은 문항이다. 공개한 판이 쓰지 않은 계수 12~18은 모두 «꼭짓점이 범위 안»이어서, 늘리면 그 갈래가
+    // 절반을 넘는다(«범위 밖»은 계수 2뿐).
     "naturals-from-sum-and-gap-form": more<[number, number]>({
-      domain: "합 s는 6~36, N=p²+pq+q²꼴의 수 49 이하",
-      when: "세 자연수가 하나 이상 있어야 한다.",
+      domain: "합 s는 6~36, N=p²+pq+q²꼴의 수 7~49",
+      when: "세 자연수가 하나 이상 있어야 한다. N이 작으면 차의 경우가 너무 적다(HC10104 검토 189: N=1).",
       branch: "맞는 것이 여럿 / 하나",
       load: "N 49 이하",
       each: () => {
         const Ns = [...new Set(grid(span(0, 7), span(0, 7)).map(([p, q]) => p * p + p * q + q * q))].filter(
-          (v) => v > 0 && v <= 49,
+          (v) => v >= 7 && v <= 49,
         );
         return spread(grid(span(6, 36), Ns), "naturals-from-sum-and-gap-form");
       },
       test: (s, N) => {
-        let found = 0;
-        for (let p = 0; p * p <= N; p++)
-          for (let q = 0; q * q <= N; q++)
-            if (p * p + p * q + q * q === N && (s - 2 * p - q) % 3 === 0 && s - 2 * p - q > 0) found++;
-        return found === 0 && "맞는 세 수가 없음";
+        const good = gapRows(s, N).filter((g) => g.ok);
+        return (
+          (good.length === 0 && "맞는 세 자연수가 없음") ||
+          // 기준 2의 흔한 오류가 답을 바꾸려면 빠뜨릴 차의 순서쌍이 답에 있어야 한다(검토 196).
+          (!good.some((g) => g.u > g.v || g.u === 0 || g.v === 0) && "기준 2의 오류가 답을 바꾸지 않음")
+        );
       },
-      count: 9,
+      // 차시 전체 «같은 수» 열쇠로 남는 것이 셋이다.
+      count: 3,
+      // 세 수에 같은 수를 더하면 합만 3씩 바뀌고 답도 그만큼 옮겨진다(HC10104 검토 188~193, 공개-117과 192).
+      // 맞는 차의 순서쌍 전체를 같은 배까지 지워 견준다.
+      twin: (s, N) => {
+        const good = gapRows(s, N).filter((g) => g.ok);
+        const g = good.reduce((x, r) => gcd(gcd(x, r.u), r.v), 0) || 1;
+        return good.map((r) => `${r.u / g},${r.v / g}`).sort().join(";");
+      },
+      same: (s, N) => {
+        const good = gapRows(s, N).filter((g) => g.ok);
+        return good.length === 1 ? [gaps(good[0].u, good[0].v)] : [];
+      },
+      patch: (item, s, N) => {
+        const good = gapRows(s, N).filter((g) => g.ok);
+        // 빠뜨렸을 때 답이 바뀌는 경우만 오류로 적는다(검토 196 · 194~196: 한 차가 0인 경우가 없음).
+        const error = good.some((g) => g.u > g.v)
+          ? "$p\\le q$인 경우만 조사하여 두 차를 바꾼 경우를 빠뜨렸다."
+          : "한 차가 $0$인 경우를 빠뜨렸다.";
+        return remark(item, 2, 3, error);
+      },
     }),
     // integer-pairs-with-cube-sum은 늘리지 않는다: 공개한 판의 «하나 더 세었다» 같은 오답은 그 값에 이르는 잘못을
     // 말하지 않고, 잘못된 풀이를 실제로 따라 센 값 넷이 서로 다른 조건은 «여럿» 갈래에 몰려 갈래의 절반을 넘는다.
-    "greatest-of-three-reals": more<[number, number]>({
-      domain: "가운데 값 k는 ±1~5, 폭 g는 2, 4, 6, 8",
-      when: "g가 짝수여야 제곱의 합이 정수이다.",
-      branch: "세 수의 합이 양수 / 음수",
-      load: "제곱의 합 200 이하",
-      each: () => spread(grid(nonzero(5), [2, 4, 6, 8]), "greatest-of-three-reals"),
-      test: (k, g) => (3 * g * g + 6 * k * k) / 2 > 200 && "값이 큼",
-      count: 9,
-      ...turn,
-    }),
+    // greatest-of-three-reals는 늘리지 않는다(새 판 검토 337 · 340 · 343): 최댓값은 a=b일 때이고, 세 수에 같은 수를
+    // 더하고 같은 배로 늘이면 모든 조건이 공개한 다섯 문항과 같은 꼴(두 수가 같고 한 수가 다름)이 된다.
     "cyclic-reciprocal-product": more<[number, number, number]>({
       domain: "세 값 a, b, c는 ±1~5",
       when: "실수 x, y, z가 있으려면 (abc-a-b-c)²≥4이고, y나 z가 정해지지 않는 경우(bc=1 등)는 뺀다.",
@@ -460,33 +644,30 @@ export const x04: HighExpansion = {
       branch: "합이 양수 / 음수",
       load: "x³+1/x³의 절댓값 500 이하",
       each: () => spread([7, -7, 8, -8].map((t) => [t ** 3 - 3 * t] as [number]), "integer-reciprocal-sum-from-cubes"),
-      count: 1,
+      // 차시 전체 «같은 수» 열쇠로 갈래와 답의 상한을 맞출 수 없어 늘리지 않는다.
+      count: 0,
       twin: (C) => `${Math.abs(C)}`,
+      same: (C) => {
+        const t = span(-20, 20).find((v) => v ** 3 - 3 * v === C);
+        return t === undefined ? [] : [pair(t * t, t * t - 4)];
+      },
     }),
     // existence-of-three-reals는 늘리지 않는다: 공개한 다섯 문항의 갈래가 3 : 2이고 «없다»가 이미 둘이어서,
     // 답 하나가 삼분의 일을 넘지 않게 하면 «부등식에 어긋남» 갈래를 더할 수 없고 «등호» 갈래는 절반에 닿는다.
-    "two-cases-from-cubic-relation": more<[number, number]>({
-      domain: "셋째 수 k는 ±1~6, 제곱의 합 Q는 2~100",
-      when: "xy=(k²-Q)/2가 0이 아닌 정수이고, 두 수가 같은 경우(Q=2k²) 또는 x+y=-k에서 정수 두 수가 나오는 경우.",
-      branch: "두 수가 같은 경우 / 합이 정해지는 경우",
-      load: "Q 100 이하",
-      each: () =>
-        spread(
-          grid(nonzero(6), span(2, 100)).filter(([k, Q]) => {
-            const m = (k * k - Q) / 2;
-            if (!Number.isInteger(m) || m === 0) return false;
-            if (Q === 2 * k * k) return true;
-            const g = 2 * Q - k * k;
-            return g > 0 && isSquare(g) && (Math.sqrt(g) - k) % 2 === 0;
-          }),
-          "two-cases-from-cubic-relation",
-        ),
-      count: 3,
-      // k를 -k로 바꾸면 x, y를 -x, -y로 바꾼 같은 문항이다.
-      twin: (k, Q) => `${Math.abs(k)},${Q}`,
-    }),
+    // two-cases-from-cubic-relation은 늘리지 않는다(HC10104 검토 216~218): «두 수가 같은 경우»의 조건은 셋째 수를
+    // 몇 배로 하든 같은 문항이고(216 · 217과 공개-147 · 150), «합이 정해지는 경우»만 늘리면 그 갈래가 절반을 넘는다.
   },
   extra: x04Extra,
+  // 늘리지 않는 공개 유형의 «같은 수» 열쇠. 늘린 판과 새 구조는 이것과도 겹치지 않게 고른다.
+  same: {
+    // 합 3k, 제곱의 합 (3g²+6k²)/2이므로 곱의 합은 3k²-3g²/4이다.
+    "greatest-of-three-reals": ((k: number, g: number) => [tripleFamily(3 * k, 3 * k * k - (3 * g * g) / 4)]) as never,
+    "existence-of-three-reals": ((s: number, e: number) => (s * s >= 3 * e ? [tripleFamily(s, e)] : [])) as never,
+    "two-cases-from-cubic-relation": ((k: number, Q: number) => {
+      const m = (k * k - Q) / 2;
+      return Q === 2 * k * k ? [pair(4 * k * k, 0)] : [pairOf(-k, m)];
+    }) as never,
+  },
 };
 
 /** x+1/y=a, y+1/z=b, z+1/x=c를 만족하는 0이 아닌 실수 x, y, z가 있는가 */

@@ -256,6 +256,18 @@ export function remark(
   next[part] = text;
   return { ...item, steps: item.steps.map((l, i) => (i === at ? next : l)) };
 }
+/** 서술형 채점 줄 `at`이 기대는 앞 채점 줄(0부터)을 정한다. 앞 값을 쓰지 않는 기준은 `[]`. */
+export function reafter(item: HighCase, at: number, after: readonly number[]): HighCase {
+  const line = item.steps[at];
+  if (typeof line === "string") throw Error(`${at}번 줄은 채점 줄이 아닙니다.`);
+  const next = [line[0], line[1], line[2], line[3], after] as const;
+  return { ...item, steps: item.steps.map((l, i) => (i === at ? next : l)) };
+}
+/** `More.same`의 열쇠들. 없으면 빈 목록. */
+export function sameKeys(s: HighSpec, args: readonly unknown[]): readonly string[] {
+  const f = s.more?.same as ((...a: unknown[]) => readonly string[]) | undefined;
+  return f ? f(...args) : [];
+}
 /** 채점 줄이 아닌 줄 `at`을 바꾼다. */
 export function reline(item: HighCase, at: number, text: string): HighCase {
   if (typeof item.steps[at] !== "string")
@@ -273,7 +285,9 @@ export function retext(
   return {
     ...item,
     steps: item.steps.map((l) =>
-      typeof l === "string" ? f(l) : (l.map(f) as unknown as typeof l),
+      typeof l === "string"
+        ? f(l)
+        : ([...l.slice(0, 4).map((t) => f(t as string)), ...l.slice(4)] as unknown as typeof l),
     ),
   };
 }
@@ -287,14 +301,22 @@ const numOf = (v: unknown): number | null => {
  * 그렇게 고를 수 없으면 가장 가까운 개수로 고른다. 오답의 값과 까닭은 바꾸지 않는다.
  */
 export function aim(item: HighCase, below: number): HighCase {
-  const right = numOf(item.answer);
+  // `roots`인 문항은 무리수 보기도 값으로 견준다(`family.ts`의 `rootValue`와 같은 읽기).
+  const read = (v: unknown) => {
+    const t = String(v).replace(/\$/g, "").trim();
+    const m = /^(-?)(\d*)\\sqrt\{(\d+)\}$/.exec(t);
+    return item.roots && m
+      ? (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : 1) * Math.sqrt(Number(m[3]))
+      : numOf(v);
+  };
+  const right = read(item.answer);
   const list = item.wrong ?? [];
   if (right === null) return item;
   const seen = new Set<number>([right]);
   const lo: Wrong[] = [];
   const hi: Wrong[] = [];
   for (const w of list) {
-    const v = numOf(w[0]);
+    const v = read(w[0]);
     // 까닭을 말하지 않는 채운 값은 보기로 앞세우지 않는다(재검토 2-5 · 6).
     if (v === null || seen.has(v) || vague(w[1])) continue;
     seen.add(v);
@@ -452,6 +474,11 @@ export function pickMore(
    * 만든 것과 견주어야 한다. 없으면 `full`.
    */
   published?: (args: readonly unknown[]) => Verdict,
+  /**
+   * 차시 전체에서 이미 쓴 «같은 수» 열쇠(`More.same`). 공개한 문항의 열쇠로 시작해 고를 때마다 늘어난다.
+   * 다른 유형이라도 열쇠가 같은 조건은 고르지 않는다.
+   */
+  lessonSame?: Set<string>,
 ): unknown[][] {
   const more = s.more;
   if (!more) throw Error(`${s.key} 확장 조건이 없습니다.`);
@@ -483,6 +510,8 @@ export function pickMore(
     const list = [...(args as readonly unknown[])];
     if (more.test?.(...(list as never[]))) continue;
     if (more.audit?.(...(list as never[]))) continue;
+    // «같은 수» 열쇠가 «!»로 시작하면 그 수가 실수가 아니다(두 수 · 세 수가 없는 조건). 고르지 않는다.
+    if (sameKeys(s, list).some((k) => k.startsWith("!"))) continue;
     const look = lookAt(s, list);
     if (!look || taken.has(look)) continue;
     if (echoes(fitJosa(look.item.answer), look.stem)) continue;
@@ -517,7 +546,8 @@ export function pickMore(
         const verdict =
           taken.has(c.look) ||
           (answers.get(c.look.answer) ?? 0) >= cap ||
-          t.some((k) => twins.has(`t:${k}`))
+          t.some((k) => twins.has(`t:${k}`)) ||
+          (lessonSame && sameKeys(s, c.args).some((k) => lessonSame.has(k)))
             ? false
             : judge(c);
         if (verdict === false || (verdict.twin && twins.has(`c:${verdict.twin}`))) {
@@ -534,6 +564,7 @@ export function pickMore(
       const best = pool.reduce((x, y) => (score(y) < score(x) ? y : x));
       lane.splice(lane.indexOf(best.c), 1);
       taken.add(best.c.look);
+      if (lessonSame) for (const k of sameKeys(s, best.c.args)) lessonSame.add(k);
       add(branches, b);
       add(answers, best.c.look.answer);
       for (const k of best.t) twins.add(`t:${k}`);

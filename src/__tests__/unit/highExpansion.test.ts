@@ -14,13 +14,16 @@ import {
   choiceTwin,
   highExpansionFamilies,
   highItemFamilies,
+  publishedSame,
 } from "@/lib/examStudy/families/high";
+import { gaps, pair, pairOf, triple, tripleFamily } from "@/lib/examStudy/families/high/common1/same";
 import { answerKey } from "@/lib/examStudy/families/high/check";
 import {
   echoes,
   lookAt,
   machine,
   realWrong,
+  sameKeys,
   scaledKey,
   shapeKey,
   stemKey,
@@ -331,5 +334,54 @@ describe("확장 문항", () => {
     for (const { f } of xDrafts)
       if (f.formats[0] === "객관식")
         for (const x of f.high.notes.values()) expect(x.distractors, f.id).toHaveLength(4);
+  });
+  it("«같은 수» 열쇠를 쓰는 차시(HC10104부터)는 차시 전체에서 같은 수의 열쇠가 겹치지 않고 실수가 아닌 조건이 없다(HC10104 검토)", () => {
+    const bad: string[] = [];
+    for (const x of HIGH_EXPANSIONS) {
+      if (!x.same) continue;
+      const seen = publishedSame(x.lesson);
+      for (const f of wide) {
+        if (f.high.lesson !== x.lesson) continue;
+        for (const a of f.high.spec.args)
+          for (const k of sameKeys(f.high.spec, a as unknown[])) {
+            if (k.startsWith("!") || seen.has(k)) bad.push(`${f.id} ${JSON.stringify(a)} ${k}`);
+            seen.add(k);
+          }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+  it("«같은 수» 열쇠는 배수 · 부호 · 모두에 같은 수 더하기 · 같은 두 수의 다른 값 묻기를 같은 것으로 본다(HC10104 검토)", () => {
+    // 두 수의 합과 곱: (2, -3)과 (-4, -12)는 두 수 3, -1과 6, -2(두 배)이다.
+    expect(pairOf(2, -3)).toBe(pairOf(-4, -12));
+    // 제곱의 합과 곱(cube-gap-from-squares-and-product)으로 쓴 같은 두 수 3, -1
+    expect(pair(10 + 2 * -3, 10 - 2 * -3)).toBe(pairOf(2, -3));
+    // 세 수 1, 2, 4와 11, 12, 14(모두 10을 더함)는 이웃한 차가 1, 2로 같고, 2, 4, 8(두 배)의 차 2, 4도 같은 열쇠이다.
+    expect(gaps(1, 2)).toBe(gaps(2, 4));
+    // 실수가 아닌 두 수 · 세 수는 «!»로 막는다.
+    expect(pairOf(1, 1).startsWith("!")).toBe(true);
+    expect(tripleFamily(1, 1).startsWith("!")).toBe(true);
+    expect(triple(3, 3, 1)).toContain(tripleFamily(3, 3));
+  });
+  it("서술형 채점의 부분 점수 · 대안 · 오류가 서로 겹치지 않고, 오류가 만점 줄과 같지 않다(HC10104 검토)", () => {
+    type Crit = {
+      expected: string;
+      alternatives?: string[];
+      errors?: string[];
+      scoring?: { partial?: { condition: string }[] };
+    };
+    const bad: string[] = [];
+    for (const { f, items } of xDrafts)
+      for (const [v, d] of items.entries()) {
+        const cs = ((d.rubric as { criteria?: Crit[] } | undefined)?.criteria ?? []) as Crit[];
+        for (const c of cs) {
+          const alt = new Set(c.alternatives ?? []);
+          const part = (c.scoring?.partial ?? []).map((p) => p.condition);
+          for (const p of part) if (alt.has(p)) bad.push(`${f.id} ${v + 1} 부분=대안: ${p}`);
+          for (const e of c.errors ?? [])
+            if (alt.has(e) || part.includes(e) || e === c.expected) bad.push(`${f.id} ${v + 1} 오류: ${e}`);
+        }
+      }
+    expect(bad).toEqual([]);
   });
 });

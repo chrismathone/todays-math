@@ -28,6 +28,11 @@ export type Marked = readonly [
   partial: string,
   alternative: string,
   error: string,
+  /**
+   * 이 기준이 기대는 앞 채점 줄의 차례(0부터). 없으면 앞의 모든 채점 줄이다(공개한 판은 모두 이것). 앞 값을 쓰지
+   * 않는 기준은 `[]`(HC10104 검토 83~91: 겉넓이 식은 모서리의 합을 쓰지 않는다).
+   */
+  after?: readonly number[],
 ];
 export type HighCase = {
   /** 풀이가 갈라지는 조건. 수만 다른 것은 같은 갈래이다. */
@@ -40,6 +45,11 @@ export type HighCase = {
   steps: readonly (string | Marked)[];
   /** 객관식만. 서로 다르고 정답과도 다른 넷이 남아야 한다. */
   wrong?: readonly Wrong[];
+  /**
+   * 객관식만. 보기에 `\sqrt{n}`, `a\sqrt{n}` 꼴의 무리수가 섞일 때 그 값까지 크기 차례로 놓는다(없으면 무리수
+   * 보기는 맨 뒤 — 공개한 판은 모두 이것). 정답 근처의 무리수 오답을 둘 때 쓴다(HC10104 검토 158~166).
+   */
+  roots?: boolean;
   /** 그림이 필요한 유형만. 그래프는 `plot.ts`, 길이가 적힌 도형은 `shape.ts`로 만든다. */
   figure?: GraphSpec | ShapeSpec;
 };
@@ -106,6 +116,11 @@ export type HighExpansion = {
   lesson: string;
   more: Readonly<Record<string, More<never>>>;
   extra: readonly HighSpec[];
+  /**
+   * 늘리지 않는 공개 유형의 «같은 수» 열쇠(`More.same`과 같은 뜻). 있으면 이 차시의 확장 판은 공개한 모든 문항과
+   * 늘린 모든 문항의 열쇠가 겹치지 않게 고른다.
+   */
+  same?: Readonly<Record<string, (...args: never[]) => readonly string[]>>;
 };
 /** 조건값의 꼴을 손으로 적는 `More` 껍데기 */
 export const more = <A extends readonly unknown[]>(m: More<A>) =>
@@ -145,6 +160,12 @@ export type More<A extends readonly unknown[] = readonly unknown[]> = {
    */
   twin?(...args: A): string | readonly string[];
   /**
+   * 차시 전체에서 견주는 «같은 수» 열쇠(HC10104 검토 뒤). 문항이 실제로 다루는 두 수 · 세 수(또는 도형의 변)를
+   * 구해, 배수 · 부호 · 순서(또 차만 쓰는 유형은 모든 수에 같은 수를 더한 것)를 지운 열쇠로 돌려준다. 다른
+   * 유형이라도 열쇠가 같으면 «묻는 값만 다른 문항» 또는 «조건과 답을 맞바꾼 문항»이므로 고르지 않는다.
+   */
+  same?(...args: A): readonly string[];
+  /**
    * 조건 하나의 흠을 스스로 견준다(오답 설명대로 계산한 값 = 보기, «오류»대로 한 결과 ≠ 정답, «대안»의 결과 = 정답).
    * 흠이 있으면 그 까닭을 돌려준다. 고르는 단계가 버리고, 시험이 확장 판 전체에 다시 돌린다.
    */
@@ -160,6 +181,7 @@ export const marked = (m: Marked): MethodMark => ({
   partial: m[1],
   alternative: m[2],
   error: m[3],
+  ...(m[4] ? { after: m[4] } : {}),
 });
 
 /* ── 조사 ─────────────────────────────────────────────────────────────── */

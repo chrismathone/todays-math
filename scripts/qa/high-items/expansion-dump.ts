@@ -11,8 +11,13 @@ import {
   HIGH_LESSON_SPECS,
   highItemFamilies,
   publishedKeys,
+  publishedSame,
 } from "@/lib/examStudy/families/high";
-import { createHighItemFamily, highFamilyId } from "@/lib/examStudy/families/high/family";
+import {
+  createHighItemFamily,
+  highFamilyId,
+  type HighItemFamily,
+} from "@/lib/examStudy/families/high/family";
 import { pickMore, widen, type Verdict } from "@/lib/examStudy/families/high/more";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import type { HighSpec } from "@/lib/examStudy/families/high/spec";
@@ -54,37 +59,56 @@ async function main() {
   for (const x of HIGH_EXPANSIONS) {
     const places = new Map<string, number>();
     const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === x.lesson)!.specs;
+    // index.ts 와 같게: «같은 수» 열쇠를 쓰는 차시는 공개 문항의 열쇠에서 시작하고 새 구조를 먼저 고른다.
+    const same = x.same ? publishedSame(x.lesson) : undefined;
     const run = (s: HighSpec, prior: readonly (readonly unknown[])[], judge: (a: readonly unknown[]) => Verdict, pub?: (a: readonly unknown[]) => Verdict) => {
       // 수를 줄이면 갈래 · 답의 상한도 줄어 고르는 것이 달라진다. 지나는 수를 아래로 찾는다.
       for (let n = s.more!.count; n > 0; n--) {
         const snap = taken.clone();
         const seats = new Map(places);
+        const keys = same && new Set(same);
         try {
           const t = { ...s, more: { ...s.more!, count: n } } as HighSpec;
-          const got = pickMore(t, prior, taken, judge, places, pub);
+          const got = pickMore(t, prior, taken, judge, places, pub, same);
           if (n < s.more!.count) short.push(`${x.lesson} ${s.key} ${n}/${s.more!.count}`);
           return got;
         } catch (e) {
           if (!probe || !/모자랍니다/.test(String(e))) throw e;
+          if (n === s.more!.count) console.error(String((e as Error).message));
           taken = snap;
           places.clear();
           for (const [k, v] of seats) places.set(k, v);
+          if (same && keys) {
+            same.clear();
+            for (const k of keys) same.add(k);
+          }
         }
       }
       short.push(`${x.lesson} ${s.key} 0/${s.more!.count}`);
       return [];
     };
-    const fams = [];
-    for (const s of specs) {
-      const m = x.more[s.key];
-      if (!m) continue;
-      const wide = widen(s, m);
-      const args = run(wide, s.args, (a) => passes(x.lesson, wide, a), (a) => passes(x.lesson, s, a));
-      if (args.length) fams.push(createHighItemFamily(x.lesson, { ...wide, args }, highFamilyId(x.lesson, s)));
-    }
-    for (const s of x.extra) {
-      const args = run(s, [], (a) => passes(x.lesson, s, a));
-      if (args.length) fams.push(createHighItemFamily(x.lesson, { ...s, args }));
+    const fams: HighItemFamily[] = [];
+    const widened = () => {
+      for (const s of specs) {
+        const m = x.more[s.key];
+        if (!m || m.count === 0) continue;
+        const wide = widen(s, m);
+        const args = run(wide, s.args, (a) => passes(x.lesson, wide, a), (a) => passes(x.lesson, s, a));
+        if (args.length) fams.push(createHighItemFamily(x.lesson, { ...wide, args }, highFamilyId(x.lesson, s)));
+      }
+    };
+    const fresh = () => {
+      for (const s of x.extra) {
+        const args = run(s, [], (a) => passes(x.lesson, s, a));
+        if (args.length) fams.push(createHighItemFamily(x.lesson, { ...s, args }));
+      }
+    };
+    if (same) {
+      fresh();
+      widened();
+    } else {
+      widened();
+      fresh();
     }
     if (x.lesson !== lesson) continue;
     // 검토자의 번호와 같게 난이도 → 형식 → 유형 id 차례로 이어 센다.

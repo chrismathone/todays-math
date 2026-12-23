@@ -124,6 +124,31 @@ export function publishedKeys(): Taken {
   return taken;
 }
 
+/**
+ * 공개한 유형 하나의 «같은 수» 열쇠를 구하는 함수: 늘린 판의 `more.same`, 없으면 차시의 `same`.
+ * 열쇠를 쓰지 않는 차시나 유형이면 undefined.
+ */
+export function sameOfPublished(
+  lesson: string,
+  key: string,
+): ((args: readonly unknown[]) => readonly string[]) | undefined {
+  const x = HIGH_EXPANSIONS.find((e) => e.lesson === lesson);
+  const f = (x?.more[key]?.same ?? x?.same?.[key]) as
+    | ((...a: unknown[]) => readonly string[])
+    | undefined;
+  return f && ((args) => f(...args));
+}
+/** 한 차시의 공개한 모든 문항의 «같은 수» 열쇠 */
+export function publishedSame(lesson: string): Set<string> {
+  const out = new Set<string>();
+  const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === lesson)?.specs ?? [];
+  for (const s of specs) {
+    const f = sameOfPublished(lesson, s.key);
+    if (f) for (const args of s.args) for (const k of f(args)) out.add(k);
+  }
+  return out;
+}
+
 let expanded: readonly HighItemFamily[] | undefined;
 /**
  * 확장 판(`more.ts`). 공개한 유형마다 `<키>~2`를, 새 구조(`extra`)는 제 키로 만든다.
@@ -134,7 +159,7 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
   if (expanded) return expanded;
   const taken = publishedKeys();
   const out: HighItemFamily[] = [];
-  for (const { lesson, more, extra } of HIGH_EXPANSIONS) {
+  for (const { lesson, more, extra, same } of HIGH_EXPANSIONS) {
     // 차시 안의 확장 객관식 정답 번호를 함께 세어 고르게 한다.
     const places = new Map<string, number>();
     const specs = HIGH_LESSON_SPECS.find((l) => l.lesson === lesson)?.specs;
@@ -142,31 +167,56 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
     for (const key of Object.keys(more))
       if (!specs.some((s) => s.key === key))
         throw Error(`${lesson} 공개한 유형에 없는 키: ${key}`);
-    for (const s of specs) {
-      const m = more[s.key];
-      if (!m) continue;
-      const wide = widen(s, m);
-      const args = pickMore(
-        wide,
-        s.args,
-        taken,
-        (a) => passes(lesson, wide, a),
-        places,
-        (a) => passes(lesson, s, a),
-      );
-      out.push(
-        createHighItemFamily(
-          lesson,
-          { ...wide, args },
-          highFamilyId(lesson, s),
-        ),
-      );
-    }
-    for (const s of extra) {
-      if (s.args.length || !s.more)
-        throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
-      const args = pickMore(s, [], taken, (a) => passes(lesson, s, a), places);
-      out.push(createHighItemFamily(lesson, { ...s, args }));
+    // «같은 수» 열쇠를 쓰는 차시(HC10104부터)는 공개한 모든 문항의 열쇠에서 시작한다.
+    const lessonSame = same ? publishedSame(lesson) : undefined;
+    const widened = () => {
+      for (const s of specs) {
+        const m = more[s.key];
+        // count 0: 늘릴 조건이 남지 않아 늘리지 않는 유형(설명은 그 more에 적는다).
+        if (!m || m.count === 0) continue;
+        const wide = widen(s, m);
+        const args = pickMore(
+          wide,
+          s.args,
+          taken,
+          (a) => passes(lesson, wide, a),
+          places,
+          (a) => passes(lesson, s, a),
+          lessonSame,
+        );
+        out.push(
+          createHighItemFamily(
+            lesson,
+            { ...wide, args },
+            highFamilyId(lesson, s),
+          ),
+        );
+      }
+    };
+    const fresh = () => {
+      for (const s of extra) {
+        if (s.args.length || !s.more)
+          throw Error(`${s.key} 새 구조는 more로만 조건을 고릅니다.`);
+        const args = pickMore(
+          s,
+          [],
+          taken,
+          (a) => passes(lesson, s, a),
+          places,
+          undefined,
+          lessonSame,
+        );
+        out.push(createHighItemFamily(lesson, { ...s, args }));
+      }
+    };
+    // «같은 수» 열쇠를 쓰는 차시는 두 수 · 세 수가 차시 전체에서 모자라므로 새 구조를 먼저 고른다(«문항 수를
+    // 채우는 것보다 서로 다른 구조가 먼저다» — HC10104 검토). 그 앞 차시는 지금까지의 차례 그대로다.
+    if (lessonSame) {
+      fresh();
+      widened();
+    } else {
+      widened();
+      fresh();
     }
   }
   return (expanded = out);
