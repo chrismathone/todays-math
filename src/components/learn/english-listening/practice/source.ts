@@ -21,6 +21,7 @@ import type {
 import type { PracticeStudentCalendar } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
 import { SegmentPlayError } from "./segmentPlayer";
+import type { SignalTransport } from "./signalRecorder";
 
 export interface PracticeSource {
   sets(): Promise<PracticeSetSummary[]>;
@@ -69,6 +70,11 @@ export interface PracticeSource {
    * 서버가 거절했으면 그 거절(404 · 409 `ALREADY_PLAYED` · `EXAM_OPEN`), 응답이 없으면 망 오류(던진다).
    */
   mediaProblem(url: string): Promise<PracticeSourceError | null>;
+  /**
+   * 학생 신호를 보낼 길(보고서 signals.md §5) — 운영 원천(서버의 판 id)만 단다. 없으면 화면은 신호를 적지 않는다
+   * (시연 · 교사 «학생 화면» · `/dev` 의 메모리 원천 — 그 판 id 는 서버에 없다).
+   */
+  signals?: SignalTransport;
 }
 
 export interface PracticeAudioClip {

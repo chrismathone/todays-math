@@ -1,0 +1,283 @@
+/* 학생 «내 학습»(원장님 2026-12-23) — 영어듣기 홈과 같은 낱말(--learn-*) · 같은 카드 모양 */
+.page {
+  --me-retry: #a15c07;
+  --me-retry-bg: #fdf3e2;
+  --me-retry-line: #f0d39f;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 24px 24px 100px;
+  color: var(--learn-ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.page :where(h1, h2, h3, p, ul, ol, dl, dd) {
+  margin: 0;
+}
+.page :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.meta {
+  color: var(--learn-muted);
+}
+.columns {
+  display: grid;
+  gap: 20px;
+}
+.section {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.section h2 {
+  font-size: 17px;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.card,
+.notice,
+.round {
+  border: 1px solid var(--learn-line-soft);
+  border-radius: var(--learn-radius);
+  background: var(--learn-surface, #fff);
+}
+.notice {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 20px;
+  color: var(--learn-muted);
+}
+.button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--learn-control);
+  border-radius: var(--learn-radius-sm);
+  background: var(--learn-surface, #fff);
+  color: var(--learn-ink);
+  font: inherit;
+}
+
+/* 모아 보기 */
+.card {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tiles > div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--learn-radius-sm);
+  background: var(--learn-wash, #fafafa);
+}
+.tiles dt {
+  color: var(--learn-muted);
+  font-size: 13px;
+}
+.tiles dd {
+  font-size: 15px;
+}
+.tiles strong {
+  margin-right: 2px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.month {
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+.month strong {
+  color: var(--learn-done);
+}
+.types {
+  display: grid;
+  gap: 8px;
+}
+.types h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.types ul {
+  display: grid;
+  gap: 6px;
+}
+.types li {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr) 4em;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.typeName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--learn-neutral);
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--learn-done);
+}
+.typeNum {
+  color: var(--learn-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 회차별 기록 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: var(--learn-muted);
+  font-size: 13px;
+}
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  border-radius: 3px;
+}
+.rounds {
+  display: grid;
+  gap: 8px;
+}
+.round {
+  display: grid;
+  gap: 10px;
+  padding: 16px 20px;
+}
+.roundHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.roundTitle {
+  font-weight: 600;
+}
+.roundCount {
+  color: var(--learn-muted);
+  white-space: nowrap;
+}
+.roundCount strong {
+  color: var(--learn-ink);
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+  gap: 4px;
+}
+.cells li {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cell_first {
+  background: var(--learn-done);
+  color: #fff;
+}
+.cell_retry {
+  background: var(--me-retry-bg);
+  box-shadow: inset 0 0 0 1px var(--me-retry-line);
+  color: var(--me-retry);
+}
+.cell_todo {
+  background: var(--learn-neutral);
+  box-shadow: inset 0 0 0 1px var(--learn-control);
+  color: var(--learn-muted);
+}
+.legend .cell_first,
+.legend .cell_retry,
+.legend .cell_todo {
+  color: transparent;
+}
+
+/* 넓은 화면(학생 PC 1920 · 1366) — 왼쪽 회차별 기록 · 오른쪽 모아 보기 */
+@media (min-width: 1200px) {
+  .page {
+    width: 100%;
+    padding: 12px 0 24px;
+    font-size: 17px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 36%);
+    gap: 28px;
+    align-items: start;
+  }
+  .columns > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 12px;
+  }
+  .columns > :last-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .section h2 {
+    font-size: 20px;
+  }
+  .card {
+    padding: 24px;
+  }
+  .round {
+    padding: 18px 24px;
+  }
+  .cells {
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  }
+  .cells li {
+    height: 32px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: 16px 12px 105px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .round {
+    padding: 14px 16px;
+  }
+  .tiles strong {
+    font-size: 22px;
+  }
+  .types li {
+    grid-template-columns: 6.5em minmax(0, 1fr) 3.5em;
+  }
+}

@@ -16,6 +16,7 @@ import type {
   PracticeStudentRecords,
 } from "@/contracts/listeningPracticeHttp.contract";
 import { practiceMediaPaths } from "./practiceMedia";
+import { browserSignalTransport } from "./usePracticeSignals";
 import { PracticeSourceError, type PracticeSource } from "./source";
 import type {
   PracticeExamView,
@@ -68,6 +69,11 @@ async function optional<T>(path: string): Promise<T | null> {
       return null;
     throw reason;
   }
+}
+
+/** 학생의 회차 기록 전부(`GET records`) — «내 학습» 화면(원장님 2026-12-23) */
+export function fetchStudentRecords(): Promise<PracticeStudentRecords> {
+  return call<PracticeStudentRecords>("records");
 }
 
 export function createHttpPracticeSource(): PracticeSource {
@@ -175,5 +181,7 @@ export function createHttpPracticeSource(): PracticeSource {
         await response.json().catch(() => null),
       );
     },
+    // 학생 신호(보고서 signals.md §5) — 판 · 실전 id 가 서버의 것이라 운영 원천만 단다
+    signals: browserSignalTransport,
   };
 }

@@ -150,6 +150,7 @@ describe("학생 아래 메뉴", () => {
       ["탐험", "/learn"],
       ["도감", "/learn?view=collection"],
       ["영어 듣기", "/learn/english-listening"],
+      ["내 학습", "/learn/english-listening/me"],
     ]);
     view.rerender(
       <StudentChromeContext.Provider

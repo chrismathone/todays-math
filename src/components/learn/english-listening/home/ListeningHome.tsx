@@ -3,7 +3,7 @@
 /**
  * 학생 «영어듣기» 홈(원장님 2026-12-23 «시작화면 고도화» · «미래에 숙제가 있다는 사실, 과거에 내가 뭐했다는 사실을 알 수 있게»).
  *
- * 넓은 화면: 왼쪽에 오늘 과제(문항마다 칸인 진행 띠 · 큰 단추) → 밀린 과제 → 선생님이 배정한 듣기 → 앞으로의 과제,
+ * 넓은 화면: 왼쪽에 오늘 과제(문항마다 칸인 진행 띠 · 큰 단추) → 밀린 과제 → 선생님이 배정한 듣기(앞으로의 과제는 달력의 «예정» 칸 — 되풀이하지 않는다),
  * 오른쪽에 달력(달 이동 · 날마다 상태 · 날을 누르면 아래에 그날). 폰은 같은 차례로 한 줄.
  * 자료는 부르는 쪽이 주는 읽기 함수 넷으로 받는다 — 운영은 서버, `/dev/listening-home` 은 지어낸 자료.
  */
@@ -27,6 +27,7 @@ import {
   addDays,
   dayLabel,
   dayState,
+  entryChip,
   entryLine,
   entryTitle,
   monthCells,
@@ -37,6 +38,13 @@ import {
   WEEKDAYS,
 } from "./calendarView";
 import s from "./ListeningHome.module.css";
+
+/** 과제 한 몫의 이름 — 달력과 같게 첫 자료 이름 · 자료가 여럿이면 «… 외 n» */
+function portionTitle(portion: HomeworkPortion): string {
+  const first = portion.items[0];
+  const sets = new Set(portion.items.map((i) => i.setId)).size;
+  return `${(first && homeworkTitle(first)) || "듣기평가 과제"}${sets > 1 ? ` 외 ${sets - 1}` : ""}`;
+}
 
 /** 늦은 몫을 받는 날 수 — 서버 `HOMEWORK_LATE_DAYS` 와 같다 */
 const LATE_DAYS = 7;
@@ -144,6 +152,26 @@ export function ListeningHome({
   const todays = portions.filter((p) => !p.late);
   const late = portions.filter((p) => p.late && portionLeft(p).length > 0);
   const date = today?.date ?? calendar?.today ?? "";
+  // 달력 칸은 끝낸 문항만 센다 — 오늘 몫을 하던 중이면(풀던 문항이 있으면) «하는 중»으로 오늘 카드와 맞춘다
+  const shownCalendar = useMemo(() => {
+    if (!calendar) return null;
+    const going = new Set(
+      portions
+        .filter((p) => p.items.some((i) => i.status !== "todo"))
+        .map((p) => `${p.homework.homeworkId}|${p.date}`),
+    );
+    return {
+      ...calendar,
+      days: calendar.days.map((d) => ({
+        ...d,
+        homeworks: d.homeworks.map((h) =>
+          h.state === "open" && going.has(`${h.homeworkId}|${d.date}`)
+            ? { ...h, state: "partial" as const }
+            : h,
+        ),
+      })),
+    };
+  }, [calendar, portions]);
 
   if (error)
     return (
@@ -168,8 +196,8 @@ export function ListeningHome({
     <main className={s.page} data-product="english">
       <header className={s.head}>
         <div>
-          <p className={s.eyebrow}>오늘 영어 · 영어듣기</p>
-          <h1>{date ? dayLabel(date) : "영어듣기"}</h1>
+          {/* 날짜는 윗줄에 있다(원장님 2026-12-23) — 제목은 읽는 기계에만 */}
+          <h1 className={s.srOnly}>영어듣기 · 오늘 과제</h1>
         </div>
         {homeLink ? (
           <Link href={homeLink} prefetch={false} className={s.button}>
@@ -238,33 +266,12 @@ export function ListeningHome({
                 </ul>
               </section>
             ) : null}
-            {calendar?.upcoming.length ? (
-              <section
-                className={`${s.section} ${s.after}`}
-                aria-labelledby="ahead-head"
-              >
-                <h2 id="ahead-head">앞으로의 과제</h2>
-                <ul className={s.ahead}>
-                  {calendar.upcoming.map((day) =>
-                    day.homeworks.map((h) => (
-                      <li key={`${day.date}-${h.homeworkId}`}>
-                        <span className={s.aheadDate}>
-                          {dayLabel(day.date)}
-                        </span>
-                        <span>{entryTitle(h)}</span>
-                        <span className={s.meta}>{h.planned}문항</span>
-                      </li>
-                    )),
-                  )}
-                </ul>
-              </section>
-            ) : null}
           </div>
           <aside className={s.side}>
             {month ? (
               <CalendarCard
                 month={month}
-                calendar={calendar?.month === month ? calendar : null}
+                calendar={calendar?.month === month ? shownCalendar : null}
                 today={date}
                 picked={picked}
                 onPick={setPicked}
@@ -310,15 +317,12 @@ function TodaySection({
         portions.map((p) => {
           const left = portionLeft(p).length;
           const going = p.items.some((i) => i.status !== "todo");
-          const first = p.items[0];
           const done = p.items.filter((i) => i.status === "done").length;
           const finished = isExamPortion(p) ? !!p.exam?.finished : left === 0;
           return (
             <article key={p.key} className={s.today}>
               <div className={s.todayText}>
-                <p className={s.todayTitle}>
-                  {(first && homeworkTitle(first)) || "듣기평가 과제"}
-                </p>
+                <p className={s.todayTitle}>{portionTitle(p)}</p>
                 <p className={s.meta}>{portionLine(p)}</p>
                 <ol
                   className={s.strip}
@@ -344,7 +348,11 @@ function TodaySection({
                   prefetch={false}
                   className={s.start}
                 >
-                  {p.exam?.finished ? "결과 보기" : going ? "이어 하기" : "시작"}
+                  {p.exam?.finished
+                    ? "결과 보기"
+                    : going
+                      ? "이어 하기"
+                      : "시작"}
                 </Link>
               )}
             </article>
@@ -362,18 +370,16 @@ function PortionRow({
   portion: HomeworkPortion;
   href: string;
 }) {
-  const first = portion.items[0];
   const going = portion.items.some((i) => i.status !== "todo");
   return (
     <li className={`${s.row} ${s.lateRow}`}>
       <div>
         <p className={s.meta}>
-          {dayLabel(portion.date)} 몫 · {dayLabel(addDays(portion.date, LATE_DAYS))}
+          {dayLabel(portion.date)} 몫 ·{" "}
+          {dayLabel(addDays(portion.date, LATE_DAYS))}
           까지
         </p>
-        <p className={s.rowTitle}>
-          {(first && homeworkTitle(first)) || "듣기평가 과제"}
-        </p>
+        <p className={s.rowTitle}>{portionTitle(portion)}</p>
         <p className={s.meta}>
           {isExamPortion(portion)
             ? portionLine(portion)
@@ -410,138 +416,151 @@ function CalendarCard({
   );
   const weeks = useMemo(() => monthCells(month), [month]);
   const tally = calendar ? monthTally(calendar.days, today) : null;
-  // 고른 날이 없으면 오늘 · 오늘이 이 달이 아니면 그 달의 첫 과제 날
-  const shown =
-    picked ??
-    (byDate.has(today) ? today : (calendar?.days[0]?.date ?? null));
+  // 학생이 누른 날만 아래에 펼친다 — 처음부터 오늘을 펼치면 왼쪽 «오늘 과제»와 같은 말이다(원장님 2026-12-23 «중복 멘트 제거»)
+  const shown = picked;
   const day = shown ? byDate.get(shown) : undefined;
   const thisMonth = today.slice(0, 7);
   return (
-    <section className={s.calendar} aria-labelledby="calendar-head">
-      <div className={s.calHead}>
-        <h2 id="calendar-head">과제 달력</h2>
-        <div className={s.monthNav}>
-          <button
-            type="button"
-            aria-label="지난달"
-            onClick={() => onMonth(shiftMonth(month, -1))}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className={s.monthName}
-            onClick={() => onMonth(thisMonth)}
-            disabled={month === thisMonth}
-            title={month === thisMonth ? undefined : "이번 달로"}
-          >
-            {monthLabel(month)}
-          </button>
-          <button
-            type="button"
-            aria-label="다음 달"
-            onClick={() => onMonth(shiftMonth(month, 1))}
-          >
-            ›
-          </button>
+    <section className={s.section} aria-labelledby="calendar-head">
+      <h2 id="calendar-head">과제 달력</h2>
+      <div className={s.calendar}>
+        <div className={s.calHead}>
+          {tally ? (
+            <p className={s.tally}>
+              지난 과제 날 {tally.due}일 중 <strong>{tally.done}일</strong> 다
+              함{tally.ahead ? ` · 남은 과제 날 ${tally.ahead}일` : ""}
+            </p>
+          ) : (
+            <p className={s.tally}>&nbsp;</p>
+          )}
+          <div className={s.monthNav}>
+            <button
+              type="button"
+              aria-label="지난달"
+              onClick={() => onMonth(shiftMonth(month, -1))}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className={s.monthName}
+              onClick={() => onMonth(thisMonth)}
+              disabled={month === thisMonth}
+              title={month === thisMonth ? undefined : "이번 달로"}
+            >
+              {monthLabel(month)}
+            </button>
+            <button
+              type="button"
+              aria-label="다음 달"
+              onClick={() => onMonth(shiftMonth(month, 1))}
+            >
+              ›
+            </button>
+          </div>
         </div>
-      </div>
-      {tally ? (
-        <p className={s.tally}>
-          지난 과제 날 {tally.due}일 중 <strong>{tally.done}일</strong> 다 함
-          {tally.ahead ? ` · 남은 과제 날 ${tally.ahead}일` : ""}
-        </p>
-      ) : (
-        <p className={s.tally}>&nbsp;</p>
-      )}
-      <table className={s.grid}>
-        <thead>
-          <tr>
-            {WEEKDAYS.map((w) => (
-              <th key={w} scope="col">
-                {w}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week, i) => (
-            <tr key={i}>
-              {week.map((date, j) => {
-                if (!date) return <td key={j} />;
-                const entry = byDate.get(date);
-                const n = Number(date.slice(8));
-                const cls = [
-                  s.day,
-                  date === today ? s.isToday : "",
-                  date === shown ? s.isPicked : "",
-                ].join(" ");
-                if (!entry)
+        <table className={s.grid}>
+          <thead>
+            <tr>
+              {WEEKDAYS.map((w) => (
+                <th key={w} scope="col">
+                  {w}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((week, i) => (
+              <tr key={i}>
+                {week.map((date, j) => {
+                  if (!date) return <td key={j} />;
+                  const entry = byDate.get(date);
+                  const n = Number(date.slice(8));
+                  const cls = [
+                    s.day,
+                    date === today ? s.isToday : "",
+                    date === shown ? s.isPicked : "",
+                  ].join(" ");
+                  if (!entry)
+                    return (
+                      <td key={date} className={cls}>
+                        <span className={s.dayNo}>{n}</span>
+                      </td>
+                    );
+                  const state = dayState(entry);
                   return (
                     <td key={date} className={cls}>
-                      <span className={s.dayNo}>{n}</span>
+                      <button
+                        type="button"
+                        className={`${s.dayButton} ${s[`st_${state}`]}`}
+                        aria-pressed={date === shown}
+                        aria-label={`${dayLabel(date)} ${stateWord(state, date, today)}`}
+                        onClick={() => onPick(date)}
+                      >
+                        <span className={s.dayTop}>
+                          <span className={s.dayNo}>{n}</span>
+                          <span className={s.mark}>
+                            {stateWord(state, date, today)}
+                          </span>
+                        </span>
+                        {/* 그날 무엇을 · 얼마나 — 둘까지 보이고 나머지는 «외 n» */}
+                        {entry.homeworks.slice(0, 2).map((h) => (
+                          <span key={h.homeworkId} className={s.chip}>
+                            {entryChip(h)}
+                          </span>
+                        ))}
+                        {entry.homeworks.length > 2 ? (
+                          <span className={s.chip}>
+                            외 {entry.homeworks.length - 2}
+                          </span>
+                        ) : null}
+                      </button>
                     </td>
                   );
-                const state = dayState(entry);
-                return (
-                  <td key={date} className={cls}>
-                    <button
-                      type="button"
-                      className={`${s.dayButton} ${s[`st_${state}`]}`}
-                      aria-pressed={date === shown}
-                      aria-label={`${dayLabel(date)} ${stateWord(state, date, today)}`}
-                      onClick={() => onPick(date)}
-                    >
-                      <span className={s.dayNo}>{n}</span>
-                      <span className={s.mark}>
-                        {stateWord(state, date, today)}
-                      </span>
-                    </button>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className={s.dayDetail} aria-live="polite">
-        {shown && day ? (
-          <>
-            <p className={s.detailDate}>{dayLabel(shown)}</p>
-            <ul>
-              {day.homeworks.map((h) => (
-                <li key={h.homeworkId}>
-                  <div>
-                    <p className={s.rowTitle}>{entryTitle(h)}</p>
-                    <p className={s.meta}>
-                      <span className={`${s.badge} ${s[`st_${h.state}`]}`}>
-                        {stateWord(h.state, shown, today)}
-                      </span>{" "}
-                      {entryLine(h)}
-                    </p>
-                  </div>
-                  {h.canDo ? (
-                    <Link
-                      href={dayHref(h.homeworkId, shown)}
-                      prefetch={false}
-                      className={s.button}
-                    >
-                      {h.done ? "이어 하기" : "시작"}
-                    </Link>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className={s.meta}>
-            {calendar
-              ? calendar.days.length
-                ? "날짜를 누르면 그날 과제가 보입니다."
-                : "이 달에는 과제가 없습니다."
-              : "달력을 불러오는 중입니다…"}
-          </p>
-        )}
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className={s.dayDetail} aria-live="polite">
+          {shown && day ? (
+            <>
+              <p className={s.detailDate}>{dayLabel(shown)}</p>
+              <ul>
+                {day.homeworks.map((h) => (
+                  <li key={h.homeworkId}>
+                    <div>
+                      <p className={s.rowTitle}>{entryTitle(h)}</p>
+                      <p className={s.meta}>
+                        <span className={`${s.badge} ${s[`st_${h.state}`]}`}>
+                          {stateWord(h.state, shown, today)}
+                        </span>{" "}
+                        {entryLine(h)}
+                      </p>
+                    </div>
+                    {h.canDo ? (
+                      <Link
+                        href={dayHref(h.homeworkId, shown)}
+                        prefetch={false}
+                        className={s.button}
+                      >
+                        {h.done || h.state === "partial" ? "이어 하기" : "시작"}
+                      </Link>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className={s.meta}>
+              {calendar
+                ? calendar.days.length
+                  ? "날짜를 누르면 그날 과제가 보입니다."
+                  : "이 달에는 과제가 없습니다."
+                : "달력을 불러오는 중입니다…"}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );

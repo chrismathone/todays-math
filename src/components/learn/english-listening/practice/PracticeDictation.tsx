@@ -36,7 +36,17 @@ import type { SendRun } from "./PracticeItemFlow";
 import { hangulToKeys, sameLetter } from "./dictationInput";
 import { showSpeakers, speakerName } from "./labels";
 import { SpeedPicker, Step } from "./parts";
+import type { PracticeSignals } from "./usePracticeSignals";
+import { playWithSignals } from "./signalPlayback";
 import s from "./practice.module.css";
+
+/** 신호를 적지 않는 자리(흐름이 훅을 안 넘긴 때) */
+const NO_SIGNALS: PracticeSignals = {
+  begin() {},
+  record() {},
+  flush() {},
+  exit() {},
+};
 
 type Sheet = NonNullable<PracticeRunView["dictation"]>["sheet"][number];
 type Submission = { index: number; answers?: string[]; skipped?: boolean };
@@ -233,9 +243,12 @@ export function PracticeDictation({
   onAudioFail,
   onFailed,
   clock = realClock,
+  signals = NO_SIGNALS,
 }: {
   header: React.ReactNode;
   run: PracticeRunView;
+  /** 학생 신호(보고서 signals.md §5 — 문장 칸 · 키 · 지움 · Enter · 넘김 · 채움 · 문장 재생) */
+  signals?: PracticeSignals;
   source: PracticeSource;
   player: SegmentPlayer;
   send: SendRun;
@@ -295,32 +308,35 @@ export function PracticeDictation({
   };
 
   const play = useCallback(
-    function again(index: number) {
+    /** `auto` — 화면이 저절로 틀었다(문장이 지금이 된 때 · 수정안의 되풀이) · Space · 단추는 false */
+    function again(index: number, auto = false) {
       gap.current?.();
       gap.current = null;
       const time = run.sentenceTimes.find((t) => t.index === index);
       if (!time) return;
-      player
-        .play(
-          source.setAudioUrl(run.setId, run.audio.assetId),
-          time.startMs,
-          time.endMs,
-        )
-        .done.then(
-          (finished) => {
-            // 끝까지 들었고 아직 그 문장이면 쉬었다 다시 — 맞혀서 다음 문장으로 가면 이 재생은 멈춤(false)으로 온다
-            if (!repeat || !finished) return;
-            if (curRef.current !== index || submitting.current) return;
-            gap.current = clock.after(REPEAT_GAP_MS, () => {
-              gap.current = null;
-              if (curRef.current === index && !submitting.current) again(index);
-            });
-          },
-          (reason: unknown) => {
-            if (repeat) setHalted(true);
-            onAudioFail?.(reason);
-          },
-        );
+      playWithSignals(
+        signals,
+        player,
+        source.setAudioUrl(run.setId, run.audio.assetId),
+        time.startMs,
+        time.endMs,
+        { s: index, auto },
+      ).done.then(
+        (finished) => {
+          // 끝까지 들었고 아직 그 문장이면 쉬었다 다시 — 맞혀서 다음 문장으로 가면 이 재생은 멈춤(false)으로 온다
+          if (!repeat || !finished) return;
+          if (curRef.current !== index || submitting.current) return;
+          gap.current = clock.after(REPEAT_GAP_MS, () => {
+            gap.current = null;
+            if (curRef.current === index && !submitting.current)
+              again(index, true);
+          });
+        },
+        (reason: unknown) => {
+          if (repeat) setHalted(true);
+          onAudioFail?.(reason);
+        },
+      );
     },
     [
       clock,
@@ -330,6 +346,7 @@ export function PracticeDictation({
       run.audio.assetId,
       run.sentenceTimes,
       run.setId,
+      signals,
       source,
     ],
   );
@@ -340,6 +357,20 @@ export function PracticeDictation({
     return () => waiting.current?.();
   }, []);
 
+  // 학생 신호 — 문장 칸이 지금이 됐다(문장 걸린 시간 · 첫 키 반응의 시작). 소리를 트는 효과보다 먼저
+  useEffect(() => {
+    if (retry || cur === null) return;
+    // 이 효과는 흐름(부모)의 효과보다 먼저 돈다 — 판을 이어 열어 곧장 받아쓰기면 부모의 기록기가 아직 없다. 그래서 이 렌더의
+    // 효과가 다 돈 뒤에 적고, 걸음도 여기서 한 번 더 연다(같은 걸음이면 기록기가 넘긴다)
+    const at = cur;
+    const round = dictation.attempts + 1;
+    const form = dictation.form;
+    queueMicrotask(() => {
+      signals.begin("dictation", round);
+      signals.record({ type: "dictStart", s: at, form });
+    });
+  }, [cur, retry, dictation.attempts, dictation.form, signals]);
+
   // 문장이 지금이 되면 그 문장을 튼다 · 하나뿐인 입력 칸을 그 말풍선 자리로 옮기고 초점(폰 자판이 그대로 남는다)
   useEffect(() => {
     if (retry) return;
@@ -348,7 +379,7 @@ export function PracticeDictation({
       box?.blur();
       return;
     }
-    play(cur);
+    play(cur, true);
     const bubble = currentRef.current;
     if (box && bubble) box.style.top = `${bubble.offsetTop}px`;
     if (box && document.activeElement !== box)
@@ -433,9 +464,24 @@ export function PracticeDictation({
         continue;
       }
       typed = true;
+      const keySlot = next.slot;
+      const keyPos = next.filled[keySlot] ?? 0;
       const step = typeLetter(current.answers, next, ch);
       next = step.cursor;
+      // 학생 신호 — 키 하나(맞음 · 틀리면 그 자리의 바른 글자). 메모리에 넣기만 한다(키마다 네트워크 없음)
+      const ok = step.cursor.wrong === null;
+      const want = ok ? undefined : current.answers[keySlot]?.[keyPos];
+      signals.record({
+        type: "key",
+        s: current.index,
+        slot: keySlot,
+        pos: keyPos,
+        ch,
+        ok,
+        ...(want ? { want } : {}),
+      });
       if (step.complete) {
+        signals.record({ type: "done", s: current.index });
         advance({ index: current.index, answers: [...current.answers] });
         return;
       }
@@ -446,9 +492,31 @@ export function PracticeDictation({
     else if (typed) setForeign(false);
   }
 
-  function skip() {
+  function skip(via: "enter" | "button") {
     if (!current || busy || submitting.current) return;
+    // 학생 신호 — 넘긴 때의 커서(칸 · 그 칸에 들어간 글자 수)를 함께. `advance` 가 커서를 비우기 전에 읽는다(2F1)
+    const at = cursorRef.current;
+    signals.record({
+      type: "skip",
+      s: current.index,
+      via,
+      slot: at.slot,
+      pos: at.filled[at.slot] ?? 0,
+    });
     advance({ index: current.index, skipped: true });
+  }
+
+  /** 지움(Backspace · 조합 중 지움) — 빨간 글자를 걷는다. 학생 신호는 그 자리를 적는다 */
+  function erase() {
+    const at = cursorRef.current;
+    if (cur !== null)
+      signals.record({
+        type: "erase",
+        s: cur,
+        slot: at.slot,
+        pos: at.filled[at.slot] ?? 0,
+      });
+    setCursor({ ...at, wrong: null });
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -456,7 +524,7 @@ export function PracticeDictation({
     if (composing.current || event.nativeEvent.isComposing) return;
     if (event.key === "Backspace") {
       event.preventDefault();
-      setCursor({ ...cursorRef.current, wrong: null });
+      erase();
     } else if (event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       // 수정안은 저절로 되풀이한다 — Space 로 다시 틀지 않는다
@@ -465,8 +533,11 @@ export function PracticeDictation({
       event.preventDefault();
       // 수정안은 넘기기가 없다 — 맞혀야 다음 문장
       if (repeat || event.repeat) return;
-      if (armed) skip();
-      else setArmed(true);
+      if (armed) skip("enter");
+      else {
+        if (cur !== null) signals.record({ type: "enter", s: cur });
+        setArmed(true);
+      }
     }
   }
 
@@ -486,8 +557,7 @@ export function PracticeDictation({
       same++;
     fed.current = keys;
     if (keys.length > same) letters(keys.slice(same));
-    else if (keys.length < before.length)
-      setCursor({ ...cursorRef.current, wrong: null });
+    else if (keys.length < before.length) erase();
   }
 
   /** 칸에 든 글자를 판정하고 칸을 비운다 */
@@ -665,7 +735,7 @@ export function PracticeDictation({
                         type="button"
                         className={`${s.btn} ${s.sm} ${armed ? s.armed : ""}`}
                         onMouseDown={(event) => event.preventDefault()}
-                        onClick={skip}
+                        onClick={() => skip("button")}
                       >
                         넘기기{kbd("Enter")}
                       </button>

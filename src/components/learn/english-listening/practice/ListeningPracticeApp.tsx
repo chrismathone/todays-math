@@ -159,6 +159,7 @@ export function ListeningPracticeApp({
   revisedLabel = false,
   homeworkOnly = false,
   openHomework,
+  onHome,
   clock = realClock,
 }: {
   source: PracticeSource;
@@ -197,9 +198,18 @@ export function ListeningPracticeApp({
   homeworkOnly?: boolean;
   /** 영어듣기 첫 화면의 숙제 줄에서 왔다 — 처음 불러온 뒤 한 번 그 몫을 연다 */
   openHomework?: { homeworkId: string; date: string };
+  /**
+   * 영어듣기 첫 화면으로 돌아가기(운영 학생 화면 — 원장님 2026-12-23 «나가기 누르니까 다시 이 화면으로»). 주면 판 나가기 · 회차 끝 ·
+   * 실전 끝 · 실전 안내의 뒤로 · 틀린 문항 연습 끝 · 연 몫이 없음이 모두 첫 화면으로 간다 — 이 화면의 과제 목록은 보이지 않는다.
+   */
+  onHome?: () => void;
 }) {
   const examKey = openExamKey(owner);
-  const listLabel = homeworkOnly ? "과제 목록으로" : "회차 목록으로";
+  const listLabel = onHome
+    ? "처음 화면으로"
+    : homeworkOnly
+      ? "과제 목록으로"
+      : "회차 목록으로";
   // 재생기는 한 벌 — memo 값은 React 가 버릴 수 있어 state 로 쥔다(검토 S12)
   const [own] = useState(() => (injected ? null : createAudioSegmentPlayer()));
   const player = injected ?? own!;
@@ -581,6 +591,7 @@ export function ListeningPracticeApp({
         p.date === openHomework.date,
     );
     if (portion) void Promise.resolve().then(() => startHomework(portion));
+    else onHome?.();
     // 한 번만 — 처음 받은 숙제로 연다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openHomework, sets, today]);
@@ -717,7 +728,7 @@ export function ListeningPracticeApp({
         noRelisten={roundEnd.noRelisten}
         summary={roundEnd.summary}
         listLabel={listLabel}
-        onList={() => setRoundEnd(null)}
+        onList={() => (onHome ? onHome() : setRoundEnd(null))}
       />
     );
   if (exam?.at === "run")
@@ -739,6 +750,7 @@ export function ListeningPracticeApp({
         elapsedMs={exam.elapsedMs}
         listLabel={listLabel}
         onList={() => {
+          if (onHome) return onHome();
           setExam(null);
           setReload((n) => n + 1);
         }}
@@ -763,6 +775,7 @@ export function ListeningPracticeApp({
         busy={examBusy}
         onStart={() => void beginExam(exam.target, exam.title)}
         onBack={() => {
+          if (onHome) return onHome();
           setExam(null);
           setExamError("");
         }}
@@ -779,6 +792,7 @@ export function ListeningPracticeApp({
         spec={session.spec}
         index={session.index}
         onExit={() => {
+          if (onHome) return onHome();
           onPosition?.(null);
           setSession(null);
           setReload((n) => n + 1);
@@ -800,6 +814,7 @@ export function ListeningPracticeApp({
             // 혼자 연습 · 숙제는 회차 끝(final-7) · 틀린 문항 연습은 목록으로
             if (session.spec.mode !== "wrong")
               void showRoundEnd(session.spec, records);
+            else onHome?.();
           }
         }}
       />

@@ -105,6 +105,21 @@ export function entryTitle(entry: PracticeCalendarEntry): string {
   return `${name || "듣기평가 과제"}${entry.moreSets ? ` 외 ${entry.moreSets}` : ""}`;
 }
 
+/**
+ * 달력 칸의 한 줄(원장님 2026-12-23 «달력에도 어떤 학습이 예정 · 진행했는지 간단하게») — 자료 종류 + 양.
+ * 예정 «변형 중 10문항» · 한 것 «변형 중 7/10» · 실전으로 낸 것은 점수 «기출 85점». 자세한 것은 날을 누르면 아래에.
+ */
+export function entryChip(entry: PracticeCalendarEntry): string {
+  const kind = entry.kind
+    ? KIND_LONG[entry.kind as ListeningPracticeSetKind]
+    : entry.mode === "exam"
+      ? "실전"
+      : "듣기";
+  if (entry.score !== null) return `${kind} ${entry.score}점`;
+  if (entry.state === "upcoming") return `${kind} ${entry.planned}문항`;
+  return `${kind} ${entry.done}/${entry.planned}`;
+}
+
 /** «10문항 중 7문항 · 한 번에 맞힘 6» · 실전은 점수 */
 export function entryLine(entry: PracticeCalendarEntry): string {
   if (entry.state === "upcoming") return `${entry.planned}문항`;
@@ -116,7 +131,10 @@ export function entryLine(entry: PracticeCalendarEntry): string {
 }
 
 /** 그 달에서 다 한 날 / 지난 과제 날(오늘 포함) */
-export function monthTally(days: readonly PracticeCalendarDay[], today: string) {
+export function monthTally(
+  days: readonly PracticeCalendarDay[],
+  today: string,
+) {
   const past = days.filter((d) => d.date <= today);
   return {
     due: past.length,

@@ -1,7 +1,13 @@
 /**
  * 학생 영어듣기 홈(원장님 2026-12-23) — 오늘 과제 · 밀린 과제 · 앞으로 · 과제 달력. 자료는 `/dev/listening-home` 과 같은 지어낸 것.
  */
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -77,7 +83,7 @@ describe("calendarView — 달력 칸 · 낱말", () => {
 });
 
 describe("ListeningHome", () => {
-  it("오늘 과제 · 밀린 과제 · 배정한 듣기 · 앞으로의 과제", async () => {
+  it("오늘 과제 · 밀린 과제 · 배정한 듣기 · 앞으로의 과제는 목록 없이", async () => {
     render(
       <ListeningHome
         loaders={loaders()}
@@ -89,33 +95,41 @@ describe("ListeningHome", () => {
     expect(
       within(today).getByRole("list", { name: "10문항 중 3문항 끝냄" }),
     ).toBeInTheDocument();
-    expect(within(today).getByRole("link", { name: "이어 하기" })).toHaveAttribute(
-      "href",
-      "/p?homework=hw-steps&date=2026-12-23",
-    );
+    expect(
+      within(today).getByRole("link", { name: "이어 하기" }),
+    ).toHaveAttribute("href", "/p?homework=hw-steps&date=2026-12-23");
     const late = screen.getByRole("region", { name: "밀린 과제" });
-    expect(within(late).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    expect(
+      within(late)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual([
       expect.stringContaining("12월 21일 (월) 몫 · 12월 28일 (월)까지"),
       expect.stringContaining("4문항 남음"),
     ]);
     expect(
       screen.getByRole("region", { name: "선생님이 배정한 듣기" }),
     ).toHaveTextContent("1단원 대화 듣기");
-    const ahead = await screen.findByRole("region", { name: "앞으로의 과제" });
-    expect(within(ahead).getAllByRole("listitem")).toHaveLength(3);
+    // 앞으로의 과제는 달력의 «예정» 칸이 보인다 — 목록으로 되풀이하지 않는다(원장님 2026-12-23 «중복 멘트 제거»)
+    expect(screen.queryByRole("region", { name: "앞으로의 과제" })).toBeNull();
   });
 
   it("달력 — 과제 날만 단추 · 날을 누르면 그날 · 달을 넘기면 그 달을 읽는다", async () => {
     const l = loaders();
     render(
-      <ListeningHome loaders={l} portionHref={href} assignmentHref={() => "#"} />,
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
     );
     const cal = await screen.findByRole("region", { name: "과제 달력" });
     await within(cal).findByRole("button", { name: "12월 21일 (월) 안 함" });
     // 과제가 없는 날은 단추가 아니다(D-30)
     expect(within(cal).queryByRole("button", { name: /12월 20일/ })).toBeNull();
-    // 처음에는 오늘이 골라져 있다
-    expect(cal).toHaveTextContent("10문항 중 3문항 끝냄");
+    // 오늘은 왼쪽 «오늘 과제»가 보이므로 달력 아래에 되풀이하지 않는다 — 날을 누르라는 한 줄만
+    expect(cal).not.toHaveTextContent("10문항 중 3문항 끝냄");
+    expect(cal).toHaveTextContent("날짜를 누르면 그날 과제가 보입니다.");
     await userEvent.click(
       within(cal).getByRole("button", { name: "12월 21일 (월) 안 함" }),
     );
@@ -132,7 +146,9 @@ describe("ListeningHome", () => {
     await userEvent.click(within(cal).getByRole("button", { name: "다음 달" }));
     await waitFor(() => expect(l.calendar).toHaveBeenLastCalledWith("2027-01"));
     expect(within(cal).getByText("2027년 1월")).toBeInTheDocument();
-    await userEvent.click(within(cal).getByRole("button", { name: "2027년 1월" }));
+    await userEvent.click(
+      within(cal).getByRole("button", { name: "2027년 1월" }),
+    );
     await waitFor(() => expect(l.calendar).toHaveBeenLastCalledWith("2026-12"));
   });
 
@@ -140,7 +156,11 @@ describe("ListeningHome", () => {
     const empty = loaders("quiet");
     empty.today.mockResolvedValue({ date: TODAY, homeworks: [] });
     render(
-      <ListeningHome loaders={empty} portionHref={href} assignmentHref={() => "#"} />,
+      <ListeningHome
+        loaders={empty}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
     );
     expect(
       await screen.findByText("다음 과제 12월 24일 (목) · 20문항"),
@@ -153,16 +173,30 @@ describe("ListeningHome", () => {
         assignmentHref={() => "#"}
       />,
     );
-    expect(await screen.findByText("오늘 과제를 마쳤습니다.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("오늘 과제를 마쳤습니다."),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "밀린 과제" })).toBeNull();
   });
 
   it("읽기에 실패하면 다시 불러오기", async () => {
     const l = loaders();
     l.today.mockRejectedValueOnce(new Error("목록을 불러오지 못했습니다."));
-    render(<ListeningHome loaders={l} portionHref={href} assignmentHref={() => "#"} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("목록을 불러오지 못했습니다.");
-    await userEvent.click(screen.getByRole("button", { name: "다시 불러오기" }));
-    expect(await screen.findByRole("region", { name: "오늘 과제" })).toBeInTheDocument();
+    render(
+      <ListeningHome
+        loaders={l}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "목록을 불러오지 못했습니다.",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "다시 불러오기" }),
+    );
+    expect(
+      await screen.findByRole("region", { name: "오늘 과제" }),
+    ).toBeInTheDocument();
   });
 });

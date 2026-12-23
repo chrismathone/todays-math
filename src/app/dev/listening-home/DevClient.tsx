@@ -7,11 +7,16 @@ import {
   ListeningHome,
   type ListeningHomeLoaders,
 } from "@/components/learn/english-listening/home/ListeningHome";
+import {
+  ListeningMe,
+  type ListeningMeLoaders,
+} from "@/components/learn/english-listening/home/ListeningMe";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
 import learn from "@/components/learn/learn.module.css";
 import {
   fixtureAssignments,
   fixtureCalendar,
+  fixtureRecords,
   fixtureToday,
   type HomeScene,
 } from "./fixture";
@@ -20,6 +25,7 @@ const SCENES: { id: HomeScene; label: string }[] = [
   { id: "busy", label: "밀린 과제가 있는 날" },
   { id: "quiet", label: "다 해 온 학생" },
   { id: "clear", label: "오늘 과제를 마친 뒤" },
+  { id: "me", label: "내 학습" },
 ];
 
 export function ListeningHomeDevClient({
@@ -36,6 +42,13 @@ export function ListeningHomeDevClient({
       assignments: async () => fixtureAssignments(scene),
     }),
     [today, scene],
+  );
+  const meLoaders = useMemo<ListeningMeLoaders>(
+    () => ({
+      records: async () => fixtureRecords(),
+      calendar: async (month) => fixtureCalendar(month, today, "busy"),
+    }),
+    [today],
   );
   return (
     <div className={learn.page}>
@@ -67,14 +80,22 @@ export function ListeningHomeDevClient({
         enabled={["english-listening"]}
         math={false}
         preview
-        previewPath="/learn/english-listening"
+        previewPath={
+          scene === "me"
+            ? "/learn/english-listening/me"
+            : "/learn/english-listening"
+        }
       >
-        <ListeningHome
-          key={`${scene}-${today}`}
-          loaders={loaders}
-          portionHref={() => "/dev/listening-practice"}
-          assignmentHref={() => "#"}
-        />
+        {scene === "me" ? (
+          <ListeningMe loaders={meLoaders} month={today.slice(0, 7)} />
+        ) : (
+          <ListeningHome
+            key={`${scene}-${today}`}
+            loaders={loaders}
+            portionHref={() => "/dev/listening-practice"}
+            assignmentHref={() => "#"}
+          />
+        )}
       </StudentAppShell>
     </div>
   );

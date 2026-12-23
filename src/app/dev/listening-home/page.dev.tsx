@@ -2,14 +2,16 @@
  * `/dev/listening-home` — 학생 «영어듣기» 홈 미리보기(원장님 2026-12-23 «홈화면을 만들것» · «dev서버에서»).
  * 오늘 과제 · 밀린 과제 · 앞으로의 과제 · 과제 달력을 지어낸 자료로 본다. 개발 서버에만 선다(`page.dev.tsx`).
  *
- * 주소 꼬리: `?scene=busy|quiet|clear` — 장면 · `?date=2026-12-23` — 오늘로 볼 날.
+ * «내 학습»(회차별 기록 · 모아 보기)도 `?scene=me` 로 본다.
+ *
+ * 주소 꼬리: `?scene=busy|quiet|clear|me` — 장면 · `?date=2026-12-23` — 오늘로 볼 날.
  */
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ListeningHomeDevClient } from "./DevClient";
 import type { HomeScene } from "./fixture";
 
-const SCENES: readonly HomeScene[] = ["busy", "quiet", "clear"];
+const SCENES: readonly HomeScene[] = ["busy", "quiet", "clear", "me"];
 
 export default async function ListeningHomeDevPage({
   searchParams,

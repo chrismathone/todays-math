@@ -9,6 +9,7 @@ import type {
   PracticeCalendarEntry,
   PracticeCalendarState,
   PracticeStudentCalendar,
+  PracticeStudentRecords,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type {
   PracticeToday,
@@ -19,7 +20,7 @@ import {
   monthCells,
 } from "@/components/learn/english-listening/home/calendarView";
 
-export type HomeScene = "busy" | "quiet" | "clear";
+export type HomeScene = "busy" | "quiet" | "clear" | "me";
 
 interface FixtureHomework {
   id: string;
@@ -212,7 +213,9 @@ export function fixtureToday(today: string, scene: HomeScene): PracticeToday {
   };
 }
 
-export function fixtureAssignments(scene: HomeScene): ListeningStudentListItem[] {
+export function fixtureAssignments(
+  scene: HomeScene,
+): ListeningStudentListItem[] {
   if (scene !== "busy") return [];
   return [
     {
@@ -225,4 +228,84 @@ export function fixtureAssignments(scene: HomeScene): ListeningStudentListItem[]
       audioSource: "student_device",
     } as ListeningStudentListItem,
   ];
+}
+
+/** «내 학습» 장면의 회차 기록(`GET records` 꼴) — 지어낸 학생의 한 달 */
+export function fixtureRecords(): PracticeStudentRecords {
+  const types = [
+    "purpose",
+    "detail",
+    "inference",
+    "number",
+    "relationship",
+    "location",
+    "emotion",
+    "reply",
+    "visual",
+    "gist",
+  ];
+  const round = (
+    setId: string,
+    year: number,
+    r: number,
+    kind: string,
+    total: number,
+    marks: string,
+  ): PracticeStudentRecords["rounds"][number] => {
+    const items = Array.from({ length: total }, (_, i) => {
+      const m = marks[i] ?? "-";
+      const done = m !== "-";
+      return {
+        itemId: `${setId}-${i + 1}`,
+        number: i + 1,
+        type: types[i % types.length]!,
+        done,
+        firstTryCorrect: done ? m === "o" : null,
+        dictationFirstScore: done
+          ? m === "o"
+            ? 92 - (i % 3) * 6
+            : 64 + (i % 4) * 5
+          : null,
+        dictationFirstPassed: done ? m === "o" : null,
+        sentencePlays: done ? (m === "o" ? 1 : 4) : 0,
+        elapsedMs: done ? 95_000 + (i % 5) * 21_000 : null,
+      };
+    });
+    const doneItems = items.filter((i) => i.done);
+    const byType: Record<
+      string,
+      { total: number; done: number; firstTryCorrect: number }
+    > = {};
+    for (const i of items) {
+      const t = (byType[i.type] ??= { total: 0, done: 0, firstTryCorrect: 0 });
+      t.total += 1;
+      if (i.done) t.done += 1;
+      if (i.firstTryCorrect) t.firstTryCorrect += 1;
+    }
+    const scores = doneItems.map((i) => i.dictationFirstScore!);
+    return {
+      setId,
+      grade: "middle1",
+      year,
+      round: r,
+      kind,
+      total,
+      done: doneItems.length,
+      firstTryCorrect: doneItems.filter((i) => i.firstTryCorrect).length,
+      dictationAverage: scores.length
+        ? scores.reduce((a, b) => a + b, 0) / scores.length
+        : null,
+      sentencePlays: items.reduce((n, i) => n + i.sentencePlays, 0),
+      resumeNumber: doneItems.length < total ? doneItems.length + 1 : null,
+      byType,
+      items,
+    } as PracticeStudentRecords["rounds"][number];
+  };
+  return {
+    rounds: [
+      round("s-2025-1-mid", 2025, 1, "mid", 10, "oooxooxooo"),
+      round("s-2026-1-mid", 2026, 1, "mid", 10, "ooxoxo----"),
+      round("s-2026-2-orig", 2026, 2, "original", 20, "ooooxoooxoooooxooooo"),
+    ],
+  };
 }
