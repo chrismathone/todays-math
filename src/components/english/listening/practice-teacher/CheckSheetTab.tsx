@@ -6,10 +6,11 @@
  * 숫자는 서버(`GET homeworks/{id}/check`)가 센 것 그대로다. 화면이 세는 것은 «반 · 한 학생» 줄의 날마다 다 한 수뿐이다.
  */
 import { practiceRelistens } from "@/contracts/listeningPracticeSteps.contract";
-import { Fragment, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
-  daysBetween,
+  isoWeekday,
+  monthRange,
   type CatalogSetSummary,
 } from "@/lib/english/listening/practice/homework";
 import {
@@ -21,6 +22,7 @@ import {
   mdw,
   percentText,
   scoreText,
+  nextMonth,
   previousMonth,
   weekdayOf,
 } from "./model";
@@ -104,14 +106,6 @@ export function CheckSheetTab({
   onPrintSheet: (sheet: CheckSheet, title: string, headline: string) => void;
 }) {
   const current = monthOf(today);
-  const months = useMemo(
-    () => [
-      previousMonth(previousMonth(current)),
-      previousMonth(current),
-      current,
-    ],
-    [current],
-  );
   const [month, setMonth] = useState(current);
   const [picking, setPicking] = useState(false);
   const pickRef = useRef<HTMLButtonElement>(null);
@@ -234,18 +228,33 @@ export function CheckSheetTab({
             반 바꾸기
           </button>
         </div>
-        <div role="group" aria-label="달" className={s.seg}>
-          {months.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={s.segItem}
-              aria-pressed={m === month}
-              onClick={() => setMonth(m)}
-            >
-              {monthNumber(m)}월
-            </button>
-          ))}
+        {/* 달 이동 — 에이와 출석부와 같은 꼴: 앞뒤 화살표, 가운데를 누르면 이번 달(원장님 2026-12-23) */}
+        <div role="group" aria-label="달" className={`${s.seg} ${s.monthNav}`}>
+          <button
+            type="button"
+            className={s.segItem}
+            aria-label="이전 달"
+            onClick={() => setMonth(previousMonth(month))}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className={s.segItem}
+            aria-pressed={month === current}
+            title="이번 달로"
+            onClick={() => setMonth(current)}
+          >
+            {Number(month.slice(0, 4))}년 {monthNumber(month)}월
+          </button>
+          <button
+            type="button"
+            className={s.segItem}
+            aria-label="다음 달"
+            onClick={() => setMonth(nextMonth(month))}
+          >
+            ›
+          </button>
         </div>
         <span className={s.summary}>{headline}</span>
         <div className={s.toolsEnd}>
@@ -461,9 +470,22 @@ export function CheckGrid({
   onName?: (row: CheckRow) => void;
 }) {
   const interactive = !!onCell;
-  /** 이어지지 않는 날 사이(주말 등)에 좁은 칸 */
-  const gapBefore = (i: number) =>
-    i > 0 && daysBetween(sheet.dates[i - 1]!, sheet.dates[i]!) > 1;
+  /** 달의 날 수와 상관없이 늘 31칸(에이와 출석부처럼 — 원장님 2026-12-23) — 없는 날은 null 로 빈 칸 */
+  const homeworkDays = new Set(sheet.dates);
+  const last = Number(monthRange(sheet.month).to.slice(8));
+  const days = Array.from({ length: 31 }, (_, i) =>
+    i < last ? `${sheet.month}-${String(i + 1).padStart(2, "0")}` : null,
+  );
+  const dayClass = (date: string | null) =>
+    `${s.dc} ${
+      date === null
+        ? s.noDay
+        : homeworkDays.has(date)
+          ? s.hwDay
+          : isoWeekday(date) > 5
+            ? s.we
+            : ""
+    }`;
   const doneOn = (date: string) =>
     sheet.rows.filter((r) => r.marks[date] === "done").length;
   const past = (date: string) => sheet.rows.some((r) => r.marks[date]);
@@ -471,22 +493,36 @@ export function CheckGrid({
   return (
     <div className={s.gridWrap}>
       <table className={s.grid} aria-label="검사표">
+        {/* 칸 너비는 여기서만 정한다(표가 fixed) — 달을 넘겨도 같은 자리에 선다 */}
+        <colgroup>
+          <col className={s.colName} />
+          {days.map((_, i) => (
+            <col key={i} />
+          ))}
+          <col className={s.colRate1} />
+          <col className={s.colRate} />
+          {withPass || examMode ? <col className={s.colRate} /> : null}
+        </colgroup>
         <thead>
           <tr>
             <th className={s.nmH} scope="col">
               학생 · {sheet.rows.length}
             </th>
-            {sheet.dates.map((date, i) => (
-              <Fragment key={date}>
-                {gapBefore(i) ? (
-                  <th className={s.we} aria-hidden="true" />
-                ) : null}
-                <th className={s.dc} scope="col">
-                  <b>{Number(date.slice(8))}</b>
+            {days.map((date, i) =>
+              date ? (
+                <th
+                  key={i}
+                  className={dayClass(date)}
+                  scope="col"
+                  data-homework={homeworkDays.has(date) ? "" : undefined}
+                >
+                  <b>{i + 1}</b>
                   {weekdayOf(date)}
                 </th>
-              </Fragment>
-            ))}
+              ) : (
+                <td key={i} className={dayClass(date)} aria-hidden="true" />
+              ),
+            )}
             <th className={`${s.m} ${s.m1}`} scope="col">
               한 번에 맞힘
             </th>
@@ -519,7 +555,9 @@ export function CheckGrid({
                   row.name
                 )}
               </th>
-              {sheet.dates.map((date, i) => {
+              {days.map((date, i) => {
+                if (!date || !homeworkDays.has(date))
+                  return <td key={i} className={dayClass(date)} />;
                 const mark = row.marks[date] ?? null;
                 const exam = examDayOf(row, date);
                 const glyph: GlyphMark | null = mark
@@ -527,42 +565,37 @@ export function CheckGrid({
                   : null;
                 const score = exam?.finished ? exam.score : null;
                 return (
-                  <Fragment key={date}>
-                    {gapBefore(i) ? (
-                      <td className={s.we} aria-hidden="true" />
-                    ) : null}
-                    <td className={s.dc}>
-                      {glyph ? (
-                        interactive ? (
-                          <button
-                            type="button"
-                            className={s.s}
-                            data-mark={glyph}
-                            aria-label={`${row.name} ${mdw(date)} ${MARK_TEXT[glyph]}${score === null ? "" : ` ${score}점`}`}
-                            aria-expanded={
-                              picked?.studentId === row.studentId &&
-                              picked.date === date
-                            }
-                            onClick={(e) => onCell!(row, date, e.currentTarget)}
-                          >
-                            {GLYPH[glyph]}
-                          </button>
-                        ) : (
-                          <span className={s.s} data-mark={glyph}>
-                            {GLYPH[glyph]}
-                          </span>
-                        )
-                      ) : null}
-                      {score === null ? null : (
-                        <small
-                          className={s.dayScore}
-                          data-below={exam?.passed ? undefined : ""}
+                  <td key={i} className={dayClass(date)}>
+                    {glyph ? (
+                      interactive ? (
+                        <button
+                          type="button"
+                          className={s.s}
+                          data-mark={glyph}
+                          aria-label={`${row.name} ${mdw(date)} ${MARK_TEXT[glyph]}${score === null ? "" : ` ${score}점`}`}
+                          aria-expanded={
+                            picked?.studentId === row.studentId &&
+                            picked.date === date
+                          }
+                          onClick={(e) => onCell!(row, date, e.currentTarget)}
                         >
-                          {score}
-                        </small>
-                      )}
-                    </td>
-                  </Fragment>
+                          {GLYPH[glyph]}
+                        </button>
+                      ) : (
+                        <span className={s.s} data-mark={glyph}>
+                          {GLYPH[glyph]}
+                        </span>
+                      )
+                    ) : null}
+                    {score === null ? null : (
+                      <small
+                        className={s.dayScore}
+                        data-below={exam?.passed ? undefined : ""}
+                      >
+                        {score}
+                      </small>
+                    )}
+                  </td>
                 );
               })}
               <td className={`${s.m} ${s.m1}`}>
@@ -583,13 +616,10 @@ export function CheckGrid({
             <th scope="row" className={s.nm}>
               반 · 한 학생
             </th>
-            {sheet.dates.map((date, i) => (
-              <Fragment key={date}>
-                {gapBefore(i) ? (
-                  <td className={s.we} aria-hidden="true" />
-                ) : null}
-                <td className={s.dc}>{past(date) ? doneOn(date) : ""}</td>
-              </Fragment>
+            {days.map((date, i) => (
+              <td key={i} className={dayClass(date)}>
+                {date && past(date) ? doneOn(date) : ""}
+              </td>
             ))}
             <td className={`${s.m} ${s.m1}`}>
               평균 {percentText(sheet.totals.firstTryRate)}

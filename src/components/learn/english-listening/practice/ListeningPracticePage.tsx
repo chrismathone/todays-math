@@ -5,6 +5,7 @@
  * 바꾸기») — 형 고르기 없이 기본형 · 판의 흐름은 서버가 수정안으로 연다(이미 적힌 옛 판은 옛 흐름 그대로).
  * 배정된 숙제만이다(원장님 2026-12-22 «배정된 숙제가 없으면 아무것도 할 수 없도록»).
  */
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createHttpPracticeSource } from "./httpPracticeSource";
 import { ListeningPracticeApp } from "./ListeningPracticeApp";
@@ -18,6 +19,7 @@ export function ListeningPracticePage({
   openHomework?: { homeworkId: string; date: string };
 }) {
   const [source] = useState(createHttpPracticeSource);
+  const router = useRouter();
   // 배정된 숙제만(원장님 2026-12-22) — 혼자 연습 · 실전처럼 · 학년 바꾸기는 없다(서버도 403 HOMEWORK_ONLY)
   return (
     <ListeningPracticeApp
@@ -26,6 +28,8 @@ export function ListeningPracticePage({
       revised
       homeworkOnly
       openHomework={openHomework}
+      // 과제는 영어듣기 첫 화면에서 연다 — 끝나거나 나가면 그리로 돌아간다(이 화면의 과제 목록은 옛 첫 화면이었다)
+      onHome={() => router.push("/learn/english-listening")}
     />
   );
 }

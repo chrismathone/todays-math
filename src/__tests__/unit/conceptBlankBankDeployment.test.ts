@@ -75,7 +75,7 @@ describe("concept blank deployment data", () => {
       cpSync(join(root, "e5plus.json"), gradeFile);
       const reader = createConceptBlankBankReader(folder);
       const bank = reader.getGrade("초5");
-      expect(bank.concepts).toHaveLength(1430);
+      expect(bank.concepts).toHaveLength(1431);
       writeFileSync(gradeFile, "[]");
       expect(reader.getGrade("초5")).toBe(bank);
       expect(() =>

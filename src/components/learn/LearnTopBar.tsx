@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import type { LearnStudent } from "@/contracts/studentAccount.contract";
 
@@ -12,6 +12,19 @@ import s from "./learn.module.css";
 /** 윗줄의 학생 — 목록 · 재생은 이름 · 반, 첫 로그인은 이름만(반은 목록 API 가 준다 — D-128 ⑵) */
 type TopBarStudent = Pick<LearnStudent, "name"> &
   Partial<Pick<LearnStudent, "className">>;
+
+/** «12월 23일 (수)» — 학원의 날(서울 시각) */
+const DAY_FORMAT = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul",
+  month: "long",
+  day: "numeric",
+  weekday: "short",
+});
+export function todayLabel(at: Date): string {
+  const part = (type: string) =>
+    DAY_FORMAT.formatToParts(at).find((p) => p.type === type)?.value ?? "";
+  return `${part("month")} ${part("day")}일 (${part("weekday")})`;
+}
 
 /**
  * 학생 화면 윗줄 — 과목 이름 · 이름 · 반 · 나가기 (시안 `sTop`).
@@ -31,6 +44,14 @@ export function LearnTopBar({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  // 오늘 날짜는 윗줄에(원장님 2026-12-23 «날짜도 헤더에») — 서버와 그림이 어긋나지 않게 화면에 붙은 뒤 적는다
+  const [day, setDay] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => setDay(todayLabel(new Date()));
+    update();
+    window.addEventListener("focus", update);
+    return () => window.removeEventListener("focus", update);
+  }, []);
 
   async function leave() {
     if (pending || chrome.preview) return;
@@ -54,6 +75,12 @@ export function LearnTopBar({
       <b>{product === "english" ? "오늘 영어" : "오늘 수학"}</b>
       {menu}
       <span className={s.who}>
+        {day ? (
+          <>
+            <span className={s.headDate}>{day}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        ) : null}
         {student ? (
           <>
             <span>

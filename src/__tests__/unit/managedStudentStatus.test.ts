@@ -135,6 +135,18 @@ afterEach(() => {
 });
 
 describe("managed student summary", () => {
+  it("에이와에 안 묶인 학생은 시험용이어도 제 반이 있고, 묶인 시험용 학생은 없다", async () => {
+    fixture.tables.student.push({
+      id: "demo",
+      classId: "demo-class",
+      eywaBindingId: null,
+      isTest: true,
+      eywaWithdrawnAt: null,
+    });
+    expect(await activeStudentClassIds("demo")).toEqual(["demo-class"]);
+    fixture.tables.student[0].isTest = true;
+    expect(await activeStudentClassIds("student")).toEqual([]);
+  });
   it("counts only operational tests in the frozen binding and excludes private prediction work", async () => {
     const result = await getEywaStudentStatus("binding", "source-student");
     expect(result.linked).toBe(true);

@@ -761,11 +761,13 @@ export async function homeworkRunRecords(
   homeworkId: string,
   from: string,
   to: string,
+  studentId: string | null = null,
 ): Promise<RunRecordRow[]> {
   const rows = await tx.query<RawRecordRow>(
     `SELECT ${RECORD_COLUMNS} FROM english_listening_practice_run r
-     WHERE r.homework_id = $1::uuid AND r.homework_date BETWEEN $2::date AND $3::date`,
-    [homeworkId, from, to],
+     WHERE r.homework_id = $1::uuid AND r.homework_date BETWEEN $2::date AND $3::date
+       AND ($4::uuid IS NULL OR r.student_id = $4::uuid)`,
+    [homeworkId, from, to, studentId],
   );
   return rows.map(toRecord);
 }

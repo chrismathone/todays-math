@@ -11,6 +11,8 @@ const tabs = [
   { href: "/learn?view=collection", label: "도감", icon: "book" },
   { href: "/learn/lectures", label: "강의", icon: "play" },
   { href: "/learn/english-listening", label: "영어 듣기", icon: "headphones" },
+  // 내가 한 듣기의 기록(원장님 2026-12-23 «내 학습 란») — 영어 듣기가 열린 학생만
+  { href: "/learn/english-listening/me", label: "내 학습", icon: "chart" },
 ] as const;
 
 function TabIcon({ name }: { name: (typeof tabs)[number]["icon"] }) {
@@ -20,6 +22,15 @@ function TabIcon({ name }: { name: (typeof tabs)[number]["icon"] }) {
         <path d="M4 14v-3a8 8 0 0 1 16 0v3" />
         <rect x="3" y="12" width="4" height="8" rx="2" />
         <rect x="17" y="12" width="4" height="8" rx="2" />
+      </svg>
+    );
+  if (name === "chart")
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 20h16" />
+        <rect x="5.5" y="11" width="3" height="6" rx="1" />
+        <rect x="10.5" y="7" width="3" height="10" rx="1" />
+        <rect x="15.5" y="4" width="3" height="13" rx="1" />
       </svg>
     );
   if (name === "compass")
@@ -69,9 +80,13 @@ export function StudentMobileNav({
     pathname === "/learn/lectures" ||
     pathname.startsWith("/learn/watch/") ||
     pathname.startsWith("/learn/l/");
+  const mine =
+    pathname === "/learn/english-listening/me" ||
+    pathname.startsWith("/learn/english-listening/me/");
   const english =
-    pathname === "/learn/english-listening" ||
-    pathname.startsWith("/learn/english-listening/");
+    !mine &&
+    (pathname === "/learn/english-listening" ||
+      pathname.startsWith("/learn/english-listening/"));
   if (
     pathname === "/learn/login" ||
     pathname === "/learn/password" ||
@@ -85,7 +100,7 @@ export function StudentMobileNav({
       className={`${s.nav} ${desktop ? s.desktop : ""}`}
       aria-label="학생 학습 메뉴"
       data-student-global-nav="true"
-      data-product={english ? "english" : "math"}
+      data-product={english || mine ? "english" : "math"}
     >
       {tabs
         .filter(
@@ -93,7 +108,7 @@ export function StudentMobileNav({
             (chrome.math !== false ||
               (tab.icon !== "compass" && tab.icon !== "book")) &&
             (tab.icon !== "play" || chrome.enabled.includes("lectures")) &&
-            (tab.icon !== "headphones" ||
+            ((tab.icon !== "headphones" && tab.icon !== "chart") ||
               chrome.enabled.includes("english-listening")),
         )
         .map((tab) => {
@@ -104,7 +119,9 @@ export function StudentMobileNav({
                 ? collection
                 : tab.icon === "headphones"
                   ? english
-                  : !lectures && !collection && !english;
+                  : tab.icon === "chart"
+                    ? mine
+                    : !lectures && !collection && !english && !mine;
           return (
             <Link
               key={tab.href}

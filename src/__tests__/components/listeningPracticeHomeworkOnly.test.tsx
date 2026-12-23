@@ -185,6 +185,45 @@ describe("배정된 숙제만", () => {
     expect(screen.getByText("과제", { selector: "span" })).toBeTruthy();
   });
 
+  it("첫 화면에서 연 몫은 나가기 · 없는 몫이면 첫 화면으로 돌아간다(옛 과제 목록을 보이지 않는다)", async () => {
+    const clock = testClock();
+    const audio = fakePlayer(clock);
+    const onHome = vi.fn();
+    const { unmount } = render(
+      <ListeningPracticeApp
+        source={practiceSource(clock, [practiceSet()], practiceHomework())}
+        player={audio.player}
+        clock={clock.clock}
+        revised
+        homeworkOnly
+        openHomework={{ homeworkId: HOMEWORK_ID, date: "2026-12-11" }}
+        onHome={onHome}
+      />,
+    );
+    await screen.findByRole("radio", { name: /자전거 고치기/ });
+    fireEvent.click(screen.getByRole("button", { name: "나가기" }));
+    expect(onHome).toHaveBeenCalledTimes(1);
+    unmount();
+
+    // 이미 지난 몫 · 없는 몫을 짚은 주소 — 과제 목록 대신 첫 화면으로
+    const missing = vi.fn();
+    render(
+      <ListeningPracticeApp
+        source={practiceSource(clock, [practiceSet()], practiceHomework())}
+        player={audio.player}
+        clock={clock.clock}
+        revised
+        homeworkOnly
+        openHomework={{ homeworkId: HOMEWORK_ID, date: "2026-11-01" }}
+        onHome={missing}
+      />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(missing).toHaveBeenCalledTimes(1));
+  });
+
   it("창에 돌아오면 숙제를 다시 읽는다", async () => {
     const clock = testClock();
     const audio = fakePlayer(clock);

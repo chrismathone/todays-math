@@ -85,18 +85,18 @@ function setup(options?: Parameters<typeof createLocalTeacherSource>[0]) {
   return source;
 }
 const group = (name: string) => screen.getByRole("group", { name });
-const pressed = (name: string) =>
-  within(group(name))
-    .getAllByRole("button")
-    .filter((b) => b.getAttribute("aria-pressed") === "true")
-    .map((b) => b.textContent);
 
 async function openCheck(month?: string) {
   fireEvent.click(screen.getByRole("tab", { name: "검사표" }));
   await screen.findByRole("table", { name: "검사표" });
   if (month) {
-    fireEvent.click(within(group("달")).getByRole("button", { name: month }));
-    await waitFor(() => expect(pressed("달")).toEqual([month]));
+    // 화살표로 그 달까지 — 가운데 이름이 그 달이 될 때까지(오늘은 12월)
+    const shown = () =>
+      within(group("달")).getAllByRole("button")[1]!.textContent!;
+    while (!shown().endsWith(` ${month}`))
+      fireEvent.click(
+        within(group("달")).getByRole("button", { name: "이전 달" }),
+      );
     await screen.findByRole("table", { name: "검사표" });
   }
 }
@@ -212,9 +212,15 @@ describe("숙제 — 숙제 출제 폼", () => {
     fireEvent.click(
       within(group("범위")).getByRole("button", { name: "유형만" }),
     );
-    fireEvent.change(screen.getByRole("combobox", { name: "유형" }), {
-      target: { value: "detail" },
-    });
+    // 여러 개를 고른다(원장님 2026-12-23) — 켜고 · 끄고 · 마지막 하나는 남는다
+    const pick = (name: string) =>
+      within(group("유형")).getByRole("button", { name });
+    expect(pick("세부 내용")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(pick("세부 내용"));
+    expect(pick("세부 내용")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(pick("적절한 응답"));
+    fireEvent.click(pick("목적"));
+    fireEvent.click(pick("적절한 응답"));
     fireEvent.click(
       within(group("받아쓰기")).getByRole("button", { name: "없음" }),
     );
@@ -239,7 +245,12 @@ describe("숙제 — 숙제 출제 폼", () => {
       classIds: [],
       studentIds: mid2.students.slice(0, 2).map((s) => s.id),
       settings: {
-        start: { mode: "type", type: "detail", grades: ["middle1"] },
+        start: {
+          mode: "type",
+          type: "purpose",
+          types: ["purpose", "detail"],
+          grades: ["middle1"],
+        },
         weekdays: [1, 3],
         dictationScope: "none",
         relistenAdvance: "manual",
@@ -280,8 +291,9 @@ describe("검사표", () => {
     const sum = within(table).getByText("반 · 한 학생").closest("tr")!;
     const doneOn = (date: string) =>
       sheet.rows.filter((r) => r.marks[date] === "done").length;
-    // 이름 칸은 줄 머리(th) — 첫 칸(cell)이 첫 날
-    expect(within(sum).getAllByRole("cell")[0]).toHaveTextContent(
+    // 이름 칸은 줄 머리(th) — 칸(cell)은 1일부터 늘 31칸(30일까지인 11월도), 뒤에 셈 셋
+    expect(within(sum).getAllByRole("cell")).toHaveLength(34);
+    expect(within(sum).getAllByRole("cell")[1]).toHaveTextContent(
       String(doneOn("2026-11-02")),
     );
     expect(sum).toHaveTextContent(`평균 ${sheet.totals.firstTryRate}%`);
@@ -301,6 +313,28 @@ describe("검사표", () => {
         "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 과제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("달을 넘겨도 늘 31칸 — 다음 달 숙제 날도 보이고, 가운데를 누르면 이번 달", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    await openCheck();
+    const nav = within(group("달"));
+    const label = () => nav.getAllByRole("button")[1]!;
+    const cols = () =>
+      screen.getByRole("table", { name: "검사표" }).querySelectorAll("col")
+        .length;
+    const here = cols();
+    expect(label()).toHaveTextContent("2026년 12월");
+    fireEvent.click(nav.getByRole("button", { name: "다음 달" }));
+    expect(label()).toHaveTextContent("2027년 1월");
+    await screen.findByRole("table", { name: "검사표" });
+    expect(cols()).toBe(here);
+    fireEvent.click(label());
+    expect(label()).toHaveTextContent("2026년 12월");
+    fireEvent.click(nav.getByRole("button", { name: "이전 달" }));
+    await screen.findByRole("table", { name: "검사표" });
+    expect(cols()).toBe(here);
   });
 
   it("칸을 누르면 그날 기록 작은 창 — 처음 답 · 맞음 · 다시 들음 · 받아쓰기", async () => {

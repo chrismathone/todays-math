@@ -907,15 +907,15 @@ button.play {
   padding-bottom: 8px;
 }
 .bub {
-  align-self: flex-start;
-  max-width: 90%;
+  /* 말하는 이와 상관없이 가운데 한 줄 · 같은 폭(원장님 2026-12-23 «좌우 없이 그냥 가운데 정렬») — 말하는 이는 이름과 바탕색으로 */
+  align-self: center;
+  width: 100%;
   padding: 8px 12px 9px;
   border-radius: 12px;
   background: var(--learn-surface);
   border: 1px solid var(--learn-track);
 }
 .bubM {
-  align-self: flex-end;
   background: var(--learn-wash);
   border-color: var(--learn-line);
 }
@@ -1799,10 +1799,8 @@ button.play {
     gap: 12px;
     margin-top: 16px;
   }
-  /* 말하는 이마다 한쪽 칸을 채운다 — 짧은 문장도 가운데까지 와서 눈이 끝에서 끝으로 오가지 않는다 */
   .bub {
-    min-width: calc(50% - 6px);
-    max-width: 82%;
+    max-width: 1120px;
     padding: 9px 20px 11px;
     border-radius: 16px;
   }

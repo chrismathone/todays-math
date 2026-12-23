@@ -36,6 +36,8 @@ import { BLANK_SECTIONS } from "./sections";
  *  · 형식마다 수 — 본 수(하 · 중 · 상 EG2). 둘째 형식부터는 «앞 형식의 본 수와 같음» 1비트를 먼저 둔다(A · B · C · D 의
  *    «개념 수»는 기본이 같은 재고라 흔히 같다). B · C 만 extras(○× · 적용)를 잇는다 — A · D · E 의 extras 는 합치기가
  *    쓰지 않아 싣지 않는다(되살리면 0).
+ *  · 회차 — 2회부터만: 1비트 `1` + (회차 − 2) EG0. 1회는 아무것도 싣지 않아 옛 코드와 글자까지 같다
+ *    (끝 비트는 0 뿐이라 `1` 이 오면 회차다).
  *
  * 은행 지문 — 그 고르기로 **지면에 찍히는 문항 전부**(id · 정답 · 문장 · 그림 — 머리 빼고 합치기 결과 그대로)와 소단원 열쇠에서 낸
  * 20비트 — 그리고 그 문항들이 **어느 장에 드는지**(쪽 나눔 `planSheet` 의 결과). 은행이나 쪽 나눔 규칙이 바뀐 뒤의 지면과 옛 지면을
@@ -108,6 +110,10 @@ class BitReader {
       if (zeros > 16) throw new RangeError("수가 너무 크다");
     }
     return (1 << (zeros + k)) + this.read(zeros + k) - (1 << k);
+  }
+  /** 다음 비트가 1 인가 — 끝 채움은 0 뿐이라 1 이면 더 읽을 것이 있다. */
+  more(): boolean {
+    return this.bits[this.at] === 1;
   }
   /** 다 읽은 뒤 남은 것은 5비트 미만의 0 이어야 한다. */
   done(): boolean {
@@ -235,6 +241,7 @@ export function canonicalSheetSelection(
         ? { 하: extras.하, 중: extras.중, 상: extras.상 }
         : { ...ZERO },
     })),
+    ...((selection.round ?? 1) > 1 ? { round: selection.round } : {}),
   };
 }
 
@@ -278,6 +285,10 @@ function writeSelection(selection: ConceptBlankSelection): number[] {
     } else levels(counts);
     if (HAS_EXTRAS.has(form)) levels(extras);
   });
+  if (selection.round) {
+    out.bit(true);
+    out.expGolomb(selection.round - 2, 0);
+  }
   return out.symbols();
 }
 
@@ -321,8 +332,13 @@ function readSelection(
     const extras = HAS_EXTRAS.has(form) ? levels() : { ...ZERO };
     forms.push({ form, counts, extras });
   });
+  const round = input.more() && input.bit() ? input.expGolomb(0) + 2 : null;
   if (!input.done()) return null;
-  const parsed = conceptBlankSelectionSchema.safeParse({ sections, forms });
+  const parsed = conceptBlankSelectionSchema.safeParse({
+    sections,
+    forms,
+    ...(round ? { round } : {}),
+  });
   return parsed.success ? parsed.data : null;
 }
 
