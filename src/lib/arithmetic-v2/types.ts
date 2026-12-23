@@ -42,6 +42,7 @@ export const ARITHMETIC_OPEN_GRADES: readonly ArithmeticGrade[] = [
   "미적분1",
   "미적분2",
   "기하",
+  "확률과 통계",
 ];
 export function isArithmeticHighSubject(grade: string): boolean {
   return (ARITHMETIC_HIGH_SUBJECTS as readonly string[]).includes(grade);

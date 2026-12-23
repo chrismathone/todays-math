@@ -90,6 +90,18 @@ describe("고등 연산 유형", () => {
       }
   });
 
+  // 식이 \\text 하나뿐이면 지면은 글 문항으로 보고 지시문보다 앞에 찍는다.
+  it("식 줄이 지시문보다 앞에 찍히지 않는다", () => {
+    for (const definition of HIGH_DEFINITIONS)
+      for (const index of sample(definition.domainSize, 60)) {
+        const { prompt } = definition.problemAt(index);
+        if (prompt.layout === "math" && prompt.instruction)
+          expect(prompt.latex, definition.id).not.toBe(
+            `\\text{${prompt.text}}`,
+          );
+      }
+  });
+
   // 대문자만 있는 $A$ 와 붙여 쓴 AB 는 지면이 점 · 선분 이름으로 보고 바로 세운다.
   it("행렬 이름은 도형 이름으로 읽히지 않게 적는다", () => {
     for (const definition of HIGH_DEFINITIONS.filter(
@@ -168,6 +180,28 @@ describe("고등 연산 유형", () => {
       "합성함수와 역함수",
       "유리식과 유리함수",
       "무리식과 무리함수",
+    ]);
+    expect(units("확률과 통계")).toEqual([
+      "중복순열",
+      "같은 것이 있는 순열",
+      "중복조합",
+      "이항정리",
+      "이항계수의 성질",
+      "시행과 사건",
+      "확률의 뜻",
+      "확률의 덧셈정리와 여사건의 확률",
+      "조건부확률",
+      "확률의 곱셈정리",
+      "사건의 독립과 종속",
+      "독립시행의 확률",
+      "확률변수와 확률분포",
+      "이산확률변수",
+      "연속확률변수",
+      "이항분포",
+      "정규분포",
+      "모평균과 표본평균",
+      "모평균의 추정",
+      "모비율의 추정",
     ]);
     expect(units("기하")).toEqual([
       "포물선",

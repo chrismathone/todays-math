@@ -1,5 +1,6 @@
 import type { ArithmeticV2Definition } from "../types";
 import { HIGH_ANTIDERIVATIVE_DEFINITIONS } from "./high/antiderivatives";
+import { HIGH_ARRANGEMENT_DEFINITIONS } from "./high/arrangements";
 import { HIGH_CIRCLE_DEFINITIONS } from "./high/circles";
 import { HIGH_COMPLEX_DEFINITIONS } from "./high/complex";
 import { HIGH_CONIC_LINE_DEFINITIONS } from "./high/conicLines";
@@ -10,6 +11,7 @@ import { HIGH_DEFINITE_INTEGRAL_DEFINITIONS } from "./high/definiteIntegrals";
 import { HIGH_DERIVATIVE_USE_DEFINITIONS } from "./high/derivativeUses";
 import { HIGH_DERIVATIVE_DEFINITIONS } from "./high/derivatives";
 import { HIGH_DIFFERENTIATION_DEFINITIONS } from "./high/differentiation";
+import { HIGH_DISTRIBUTION_DEFINITIONS } from "./high/distributions";
 import { HIGH_EQUATION_DEFINITIONS } from "./high/equations";
 import { HIGH_EXP_LOG_DEFINITIONS } from "./high/expLogEquations";
 import { HIGH_EXPONENT_DEFINITIONS } from "./high/exponent";
@@ -19,8 +21,10 @@ import { HIGH_INTEGRAL_DEFINITIONS } from "./high/integrals";
 import { HIGH_LIMIT_DEFINITIONS } from "./high/limits";
 import { HIGH_LOGARITHM_DEFINITIONS } from "./high/logarithm";
 import { HIGH_MATRIX_DEFINITIONS } from "./high/matrix";
+import { HIGH_NORMAL_DEFINITIONS } from "./high/normal";
 import { HIGH_PLANE_DEFINITIONS } from "./high/planes";
 import { HIGH_POLYNOMIAL_DEFINITIONS } from "./high/polynomial";
+import { HIGH_PROBABILITY_DEFINITIONS } from "./high/probability";
 import { HIGH_PROPOSITION_DEFINITIONS } from "./high/propositions";
 import { HIGH_RADICAL_FUNCTION_DEFINITIONS } from "./high/radicalFunctions";
 import { HIGH_RATIONAL_FUNCTION_DEFINITIONS } from "./high/rationalFunctions";
@@ -73,4 +77,9 @@ export const HIGH_DEFINITIONS: readonly ArithmeticV2Definition[] = [
   ...HIGH_SPACE_DEFINITIONS,
   ...HIGH_VECTOR_DEFINITIONS,
   ...HIGH_PLANE_DEFINITIONS,
+  // 확률과 통계
+  ...HIGH_ARRANGEMENT_DEFINITIONS,
+  ...HIGH_PROBABILITY_DEFINITIONS,
+  ...HIGH_DISTRIBUTION_DEFINITIONS,
+  ...HIGH_NORMAL_DEFINITIONS,
 ];
