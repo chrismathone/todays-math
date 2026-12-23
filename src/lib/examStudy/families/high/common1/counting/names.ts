@@ -16,6 +16,8 @@ export const COMMON_DIVISOR = "m1-01-03-c1";
 export const MULTIPLE = "m1-01-04-c1";
 export const LINEAR = "m1-03-06-c5";
 export const INEQUALITY = "m2-02-02-c7";
+/** 중3 인수분해를 이용한 이차방정식의 풀이 */
+export const QUAD_FACTOR = "m3-03-01-c5";
 /** 앞 차시의 개념 */
 /** 이차방정식의 판별식(HC10208) */
 export const DISCRIMINANT = "h1-02-08-c1";
