@@ -81,25 +81,27 @@ export const deepLow: readonly HighSpec[] = [
     key: "extreme-constant-for-real-pairs",
     format: "객관식",
     difficulty: "심화하",
-    title: "실수인 해가 서로 다른 두 쌍이 되도록 하는 정수 k의 최댓값과 최솟값",
+    title: "x, y가 모두 0이 아닌 실수인 해가 서로 다른 두 쌍이 되도록 하는 정수 k의 최댓값과 최솟값",
     ability: "reasoning",
-    plan: "y를 소거한 x의 이차방정식이 서로 다른 두 실근을 가질 조건을 판별식으로 세워 k의 범위를 구하고, 그 범위에 드는 정수 가운데 끝의 것을 고른다.",
-    why: "서로 다른 두 쌍이라는 조건에서 중근인 경우를 빼 D>0으로 세우는 것과, 범위의 끝값이 범위에 드는지 따져 정수를 고르는 것을 스스로 해야 한다.",
+    plan: "y를 소거한 x의 이차방정식이 서로 다른 두 실근을 가질 조건을 판별식으로 세워 k의 범위를 구하고, x=0이나 y=0인 해가 생기는 k를 빼서 남은 정수 가운데 끝의 것을 고른다.",
+    why: "서로 다른 두 쌍이라는 조건을 D>0으로 세우는 것과, 두 쌍 가운데 하나라도 좌표가 0이면 조건에 맞는 해가 한 쌍뿐이 되므로 그런 k를 찾아 빼는 것을 함께 해야 한다. 뺀 k가 범위의 끝 정수여서 답이 안쪽으로 옮겨 간다.",
     concepts: [2],
     pre: [SUBST, DISC_PARAMETER],
     prompt: [
-      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것이 서로 다른 두 쌍이 되도록 하는 정수 $k$의 최댓값은?`,
-      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 실수인 것이 서로 다른 두 쌍이 되도록 하는 정수 $k$의 최솟값은?`,
+      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 $0$이 아닌 실수인 것이 서로 다른 두 쌍이 되도록 하는 정수 $k$의 최댓값은?`,
+      `연립방정식 $${SYSTEM}$의 해 가운데 $x$, $y$가 모두 $0$이 아닌 실수인 것이 서로 다른 두 쌍이 되도록 하는 정수 $k$의 최솟값은?`,
     ],
     args: [
-      [2, 1, 1, [1, 2, 0, 0, 4, 0], 0],
-      [1, -1, 1, [1, 2, 0, 0, 8, 0], 3],
-      [2, -1, 2, [1, -2, 0, 0, 4, 0], 0],
-      [1, 1, -3, [1, -3, 0, -1, -5, 0], 4],
-      [1, 1, 1, [1, 3, 0, 0, 6, 0], 2],
+      [1, -1, 1, [-1, -1, 0, 0, 2, 0], 0],
+      [1, 1, -2, [-2, -1, 0, -2, -2, 0], 1],
+      [1, 1, 2, [1, 2, 0, 2, 1, 0], 2],
+      [1, 1, -2, [-1, -2, 0, 1, -1, 0], 3],
+      // [2, -1, 0, -2, 2, 0] 은 -2x를 2x로 바꿔도 x=0과 y=0이 같은 k에서 생겨 답이 그대로였다(변이 검사).
+      [1, -1, -2, [2, -1, 0, -4, 4, 0], 4],
     ] as [a: number, b: number, c: number, Q: number[], under: number][],
     make(a: number, b: number, c: number, Q: number[], under: number) {
       const [lam, mu] = solvedY(a, b, c);
+      need(lam !== 0 && mu !== 0, "일차식이 좌표축과 만나는 점이 원점이거나 없습니다.");
       const lin = linT(lam, mu);
       const [P, B, C] = intoY(Q, lam, mu);
       const { poly, dT, dV, beta } = withK(P, B, C);
@@ -107,51 +109,74 @@ export const deepLow: readonly HighSpec[] = [
       const s = P > 0 ? 1 : -1;
       const word = form ? "최솟값" : "최댓값";
       const e = 1e-9;
-      // 끝값 b에서 범위(최솟값이면 k>b, 최댓값이면 k<b)에 드는 정수 가운데 끝의 것. strict 가 아니면 끝값을 넣는다.
-      const bound = (b: number, strict = true) =>
-        form
+      // x=0이면 y=mu, y=0이면 x=x1. 그 해가 생기는 k
+      const x1 = -mu / lam;
+      const [k0, k1] = [C, P * x1 * x1 + B * x1 + C];
+      need(B !== 0 && 2 * P * x1 + B !== 0, "좌표가 0인 해가 중근입니다.");
+      /**
+       * 끝값 b에서 범위(최솟값이면 k>b, 최댓값이면 k<b)에 드는 정수 가운데 끝의 것. strict 가 아니면 끝값을
+       * 넣는다. 뺄 값 out은 건너뛰고 안쪽으로 간다.
+       */
+      const bound = (b: number, out: readonly number[], strict = true) => {
+        let k = form
           ? strict
             ? Math.floor(b + e) + 1
             : Math.ceil(b - e)
           : strict
             ? Math.ceil(b - e) - 1
             : Math.floor(b + e);
-      const ans = bound(beta);
+        while (out.some((v) => Math.abs(v - k) < e)) k += form ? 1 : -1;
+        return k;
+      };
+      const both = [k0, k1];
+      const ans = bound(beta, both);
+      const ans0 = bound(beta, []);
+      need(ans !== ans0, "좌표가 0인 해를 빼도 답이 그대로입니다.");
       const whole = Number.isInteger(Math.round(beta * 1e6) / 1e6);
-      // 첫째 식을 y에 대하여 풀 때 상수항의 부호를 잘못 옮긴 학생의 끝값.
-      const flipped = withK(...intoY(Q, lam, -mu)).beta;
+      const sign = form ? ">" : "<";
+      // 첫째 식을 y에 대하여 풀 때 상수항의 부호를 잘못 옮긴 학생. 좌표가 0인 해도 그 식으로 찾는다.
+      const f2 = intoY(Q, lam, -mu);
+      const fx = mu / lam;
+      const flipped = bound(withK(...f2).beta, [f2[2], f2[0] * fx * fx + f2[1] * fx + f2[2]]);
+      const xT = ft(x1);
       return {
-        branch: whole ? "범위의 끝값이 정수" : "범위의 끝값이 정수가 아님",
+        branch:
+          Math.abs(ans0 - k0) < e ? "x=0인 해가 끝의 정수를 막음" : "y=0인 해가 끝의 정수를 막음",
         form,
         slots: [lineEq(a, b, c), `${xy(Q)}=k`],
         answer: `$${ans}$`,
         steps: [
           `첫째 식에서 $y=${lin}$이다. 이것을 둘째 식에 대입하면 $${putY(Q, lin)}=k$이고, 정리하면 $${poly}=0$이다.`,
-          `$x$의 값 하나에 첫째 식으로 실수 $y$가 하나씩 정해지므로, $x$, $y$가 모두 실수인 해가 서로 다른 두 쌍이려면 이 $x$에 대한 이차방정식이 서로 다른 두 실근을 가져야 한다.`,
-          `판별식을 $D$라 하면 $D=${dT}=${dV}$이고, $D>0$이어야 하므로 $${dV}>0$, 곧 $k${form ? ">" : "<"}${ft(beta)}$이다.`,
-          whole
-            ? `$k=${ft(beta)}$이면 $D=0$이라 중근을 가지므로 실수인 해가 한 쌍뿐이다. 따라서 정수 $k$의 ${word}은 $${ans}$이다.`
-            : `$${ft(beta)}$보다 ${form ? "큰 정수 가운데 가장 작은" : "작은 정수 가운데 가장 큰"} 것은 $${ans}$이므로 정수 $k$의 ${word}은 $${ans}$이다.`,
+          `$x$의 값 하나에 첫째 식으로 실수 $y$가 하나씩 정해지므로, 실수인 해가 서로 다른 두 쌍이려면 이 $x$에 대한 이차방정식이 서로 다른 두 실근을 가져야 한다. 판별식을 $D$라 하면 $D=${dT}=${dV}$이고, $D>0$에서 $k${sign}${ft(beta)}$이다.${whole ? ` $k=${ft(beta)}$이면 중근을 가져 해가 한 쌍뿐이므로 넣지 않는다.` : ""}`,
+          `또 두 쌍 가운데 $x$나 $y$가 $0$인 것이 있으면 조건에 맞는 해는 한 쌍뿐이다. $x=0$이면 $y=${mu}$이고 둘째 식에서 $k=${k0}$이다. $y=0$이면 $x=${xT}$이고 둘째 식에서 $k=${ft(k1)}$이다. 이때 $D>0$이어서 다른 한 쌍이 따로 있지만 조건에 맞는 해는 한 쌍뿐이므로 $k\\ne ${k0}$, $k\\ne ${ft(k1)}$이어야 한다.`,
+          `따라서 $k${sign}${ft(beta)}$이고 $k\\ne ${k0}$, $k\\ne ${ft(k1)}$인 정수 가운데 ${form ? "가장 작은" : "가장 큰"} 것은 $${ans}$이므로 정수 $k$의 ${word}은 $${ans}$이다.`,
         ],
         wrong: slips(
           ans,
           [
+            [ans0, `$D>0$인 정수 가운데 끝의 것을 고르고, $x$나 $y$가 $0$인 해가 생기는 $k=${ans0}$를 빼지 않았다.`],
             [
-              bound(beta, false),
+              bound(beta, [k0]),
+              `$x=0$인 해가 생기는 $k=${k0}$는 뺐으나 $y=0$인 해가 생기는 $k=${ft(k1)}$를 빼지 않았다.`,
+            ],
+            [
+              bound(beta, [k1]),
+              `$y=0$인 해가 생기는 $k=${ft(k1)}$는 뺐으나 $x=0$인 해가 생기는 $k=${k0}$를 빼지 않았다.`,
+            ],
+            [
+              bound(beta, both, false),
               "중근을 가질 때도 해가 서로 다른 두 쌍이라고 보아 $D\\ge 0$으로 풀었다.",
             ],
-            [bound(C - (B * B) / P), "판별식을 (일차항의 계수)$^2-$(이차항의 계수)$\\times$(상수항)으로 계산했다."],
-            [bound(C - (B * B) / (4 * s)), "판별식을 계산할 때 이차항의 계수를 곱하지 않았다."],
+            [bound(C - (B * B) / P, both), "판별식을 (일차항의 계수)$^2-$(이차항의 계수)$\\times$(상수항)으로 계산했다."],
+            [bound(C - (B * B) / (4 * s), both), "판별식을 계산할 때 이차항의 계수를 곱하지 않았다."],
             [
-              bound(C - (B * B) / (16 * P)),
+              bound(C - (B * B) / (16 * P), both),
               "$\\dfrac{D}{4}$를 쓰면서 일차항의 계수를 반으로 나누고도 상수항 쪽의 $4$를 그대로 두었다.",
             ],
             [
-              mu === 0 ? Number.NaN : bound(flipped),
+              flipped,
               `첫째 식을 $y$에 대하여 풀 때 상수항의 부호를 잘못 옮겨 $y=${linT(lam, -mu)}$를 대입했다.`,
             ],
-            [Math.trunc(beta), `$k${form ? ">" : "<"}${ft(beta)}$의 끝값에서 소수 부분을 버린 정수를 답했다.`],
-            [beta, `$k${form ? ">" : "<"}${ft(beta)}$의 끝값을 그대로 답했다.`],
           ],
           under,
           asFrac,
@@ -166,17 +191,21 @@ export const deepLow: readonly HighSpec[] = [
       const up = size(put(D, "k", plus(beta, n(1)))) > 0;
       need(form ? up : !up, "최댓값과 최솟값이 바뀌었습니다.");
       const b0 = size(beta);
-      const ans = form ? Math.floor(b0 + 1e-9) + 1 : Math.ceil(b0 - 1e-9) - 1;
-      // 정답에서는 서로 다른 두 쌍, 그 바로 바깥의 정수에서는 두 쌍이 아니다.
-      for (const [t, two] of [
-        [ans, true],
-        [ans + (form ? -1 : 1), false],
-      ] as const)
-        need(
-          realPairs(f, put(g, "k", n(t))).length === 2 === two,
-          "끝의 정수에서 실수인 해의 개수가 맞지 않습니다.",
-        );
-      return res(n(ans), [eq("D", D)]);
+      const step = form ? 1 : -1;
+      /** k=t일 때 x, y가 모두 0이 아닌 실수인 해의 개수 */
+      const count = (t: number) =>
+        realPairs(f, put(g, "k", n(t))).filter(
+          ([x, y]) => Math.abs(size(x)) > 1e-9 && Math.abs(size(y)) > 1e-9,
+        ).length;
+      // 끝의 바로 바깥 정수에서 안쪽으로 가며 처음으로 두 쌍이 되는 정수
+      let t = form ? Math.floor(b0 + 1e-9) : Math.ceil(b0 - 1e-9);
+      need(count(t) < 2, "끝의 바깥 정수에서 해가 두 쌍입니다.");
+      let tries = 0;
+      do {
+        t += step;
+        need((tries += 1) < 50, "두 쌍이 되는 정수를 찾지 못했습니다.");
+      } while (count(t) !== 2);
+      return res(n(t), [eq("D", D)]);
     },
   }),
   spec({
@@ -192,7 +221,7 @@ export const deepLow: readonly HighSpec[] = [
     prompt: `연립방정식 $${cases("@", "@=@")}$의 해가 $x$, $y$가 모두 실수인 서로 다른 두 쌍이고, 두 쌍의 $x$의 값의 곱이 $@$일 때, 상수 $a$의 값은?`,
     args: [
       [-1, [1, -2, 1, 0, -4, 0], -4, 4, 4],
-      [-1, [1, -3, 1, 0, 5, 0], -6, 6, 1],
+      [1, [1, 1, 1, 0, 6, 0], -3, 10, 1],
       [-2, [1, 3, 2, 0, 4, 0], -3, 3, 3],
       [-1, [1, -3, 1, 0, 3, 0], -1, 1, 0],
       [-2, [1, 2, 1, 0, -3, 0], -7, 11, 0],
@@ -203,7 +232,10 @@ export const deepLow: readonly HighSpec[] = [
       const L = b + 2 * c * m;
       need(A > 0 && c !== 0 && e !== 0 && r !== 0, "정리한 식의 꼴이 맞지 않습니다.");
       // 정리한 식: A x^2 + (L a + e m) x + (c a^2 + e a - r) = 0
-      const D = (v: number) => (L * v + e * m) ** 2 - 4 * A * (c * v * v + e * v - r);
+      // 잘못 정리한 식은 상수항의 a의 계수(ee)나 옮긴 우변(rr)만 다르다. 판별식도 그 식으로 계산한다.
+      const Dw = (v: number, ee: number, rr: number) =>
+        (L * v + e * m) ** 2 - 4 * A * (c * v * v + ee * v - rr);
+      const D = (v: number) => Dw(v, e, r);
       /** c a^2 + e a = rhs 의 정수인 두 근 */
       const pair = (rhs: number, ee = e) => {
         const d = ee * ee + 4 * c * rhs;
@@ -226,10 +258,17 @@ export const deepLow: readonly HighSpec[] = [
       const prodT = A === 1 ? cT : `\\dfrac{${cT}}{${A}}`;
       const aEq = [c, e, -(r + p * A)] as [number, number, number];
       const lin = `${times1(m, "x")}+a`;
-      /** 잘못 세운 a의 방정식에서 판별식으로 하나를 고른 것 */
-      const pick = (rhs: number, ee = e) => {
-        const live = pair(rhs, ee).filter((w) => D(w) > 0);
-        return live.length === 1 ? live[0] : NaN;
+      /**
+       * 잘못 세운 a의 방정식에서, 같은 잘못이 든 x의 이차방정식의 판별식으로 하나를 고른 것. 정수인 후보가
+       * 없으면 보기가 될 수 없고(NaN), 후보가 있는데 남는 값이 둘이거나 없으면 설명대로 한 값이 정해지지
+       * 않으므로 생성을 멈춘다.
+       */
+      const pick = (rhs: number, ee = e, rr = r) => {
+        const all = pair(rhs, ee);
+        if (!all.length) return NaN;
+        const live = all.filter((w) => Dw(w, ee, rr) > 0);
+        need(live.length === 1, `오답의 설명대로 a의 값이 하나로 정해지지 않습니다. ${all}`);
+        return live[0];
       };
       return {
         branch: a > bad ? "큰 값을 남김" : "작은 값을 남김",
@@ -250,7 +289,7 @@ export const deepLow: readonly HighSpec[] = [
             [pick(r - p * A), "두 근의 곱의 부호를 반대로 썼다."],
             [(-p * A - e * m) / L, "두 근의 곱을 써야 할 자리에 두 근의 합의 식을 썼다."],
             [pick(r + p * A, -e), `상수항을 정리할 때 $${times1(e, "a")}$의 부호를 반대로 썼다.`],
-            [pick(p * A - r), `우변의 $${r}$을 좌변으로 옮길 때 부호를 바꾸지 않았다.`],
+            [pick(p * A - r, e, -r), `우변의 $${r}$을 좌변으로 옮길 때 부호를 바꾸지 않았다.`],
           ],
           under,
           asFrac,

@@ -15,7 +15,15 @@ import { ft, quadIn, sgn, times1 } from "./kit";
 
 export type Sys = { c: number; p: number; r: number };
 /** 보기의 종류. countT·productT는 참인 문장, countF·productF는 거짓인 문장이다. */
-export type Key = "countT" | "countF" | "always" | "productT" | "productF" | "single" | "sumSign";
+export type Key =
+  | "countT"
+  | "countF"
+  | "always"
+  | "alwaysPairs"
+  | "productT"
+  | "productF"
+  | "single"
+  | "sumSign";
 /** `[보기의 글, 참인가, 해설, 이 보기를 잘못 판단한 까닭]` */
 export type Claim = readonly [string, boolean, string, string];
 
@@ -66,6 +74,13 @@ const productAt = (S: Sys, v: number) => {
   return -P.Ec / P.A(v);
 };
 
+/** 반례가 있는 «항상» 보기를 잘못 본 학생이 확인한 k. 0에서 실수인 해가 없으면 그다음 자연수에서 찾는다. */
+export function seen(S: Sys): number {
+  const P = parts(S);
+  for (let k = 0; k < 20; k++) if (P.A(k) !== 0 && P.D4(k) > 0) return k;
+  throw Error("실수인 해가 있는 k를 찾지 못했습니다.");
+}
+
 /** 보기 하나 */
 export function claim(S: Sys, key: Key, k0 = 0): Claim {
   const P = parts(S);
@@ -91,22 +106,24 @@ export function claim(S: Sys, key: Key, k0 = 0): Claim {
         `이차항의 계수가 $0$이 되는 경우를 빠뜨려 $k$의 값을 $${nD}$개로 세었다.`,
       ];
     }
-    case "always": {
+    case "always":
+    case "alwaysPairs": {
       if (S.r < 0 && Ec > 0)
         return [
           "$k$의 값에 관계없이 $x$, $y$가 모두 실수인 해가 있다.",
           true,
           `이차항의 계수가 $0$이 아니면 $${d4(S)}$에서 $${times1(-S.p * S.r, "k^2")}\\ge 0$이므로 $\\dfrac{D}{4}\\ge ${Ec}$이고, 실근을 가진다. 이차항의 계수가 $0$이면 일차방정식이 되고 $x$의 계수가 $0$이 아니므로 해가 있다. 두 경우 모두 $x$가 실수이면 $y$도 실수이다.`,
-          "이차항의 계수가 $0$이 되는 $k$에서는 판별식을 쓸 수 없어 실수인 해가 없다고 보았다.",
+          key === "always"
+            ? "이차항의 계수가 $0$이 되는 $k$에서는 판별식을 쓸 수 없어 실수인 해가 없다고 보았다."
+            : `실수인 해가 항상 두 쌍 있어야 한다고 읽어, 해가 한 쌍뿐인 $k=-${ft(kl)}$, $k=${ft(kl)}$을 반례로 들었다.`,
         ];
+      need(key === "always", "항상 두 쌍으로 읽는 까닭은 참인 갈래에만 씁니다.");
       need(P.A(k0) !== 0 && D4(k0) < 0, "반례가 아닙니다.");
       return [
         "$k$의 값에 관계없이 $x$, $y$가 모두 실수인 해가 있다.",
         false,
         `$k=${k0}$이면 위 방정식은 $${at(S, k0)}=0$이고, $\\dfrac{D}{4}=${D4(k0)}$로 음수이므로 실근이 없다. 이때 $x$, $y$가 모두 실수인 해는 없다.`,
-        S.r > 0
-          ? "$k=0$일 때 실수인 해가 있는 것만 보고 항상 성립한다고 보았다."
-          : "$\\dfrac{D}{4}$의 $k^2$의 계수가 양수인 것만 보고 판별식이 항상 양수라고 보았다.",
+        `$k=${seen(S)}$일 때 실수인 해가 있는 것만 보고 항상 성립한다고 보았다.`,
       ];
     }
     case "productT":
@@ -127,7 +144,7 @@ export function claim(S: Sys, key: Key, k0 = 0): Claim {
         `$k=${ft(kl)}$이면 해는 $x=${ft(x1)}$, $y=${ft(y1)}$ 한 쌍뿐이다.`,
         true,
         `$k=${ft(kl)}$이면 이차항의 계수가 $0$이 되어 위 방정식은 $${times1(-2 * S.p * S.c * kl, "x")}${sgn(-Ec)}=0$이므로 $x=${ft(x1)}$이고, 이때 $y=${ft(y1)}$이다. 해는 한 쌍뿐이다.`,
-        "이차항의 계수가 $0$인데도 판별식의 부호로 해의 개수를 따져 두 쌍이라고 보았다.",
+        `$${times1(-2 * S.p * S.c * kl, "x")}${sgn(-Ec)}=0$을 풀 때 부호를 틀려 $x=${ft(-x1)}$로 보았다.`,
       ];
     }
     case "sumSign": {
@@ -160,23 +177,84 @@ export function misjudged(S: Sys, key: Key, k0 = 0): boolean {
     case "always":
       // 일차방정식이 되는 k를 «해가 없음»으로 본다.
       if (S.r < 0 && P.Ec > 0) return [-1, 1].every((u) => P.A(u / P.s) !== 0);
-      // k=0 하나만 보거나, D/4의 k^2의 계수의 부호만 본다.
-      return S.r > 0 ? P.D4(0) > 0 : -S.p * S.r > 0;
+      // 실수인 해가 있는 k 하나만 본다.
+      return P.D4(seen(S)) > 0;
+    case "alwaysPairs":
+      // «항상 두 쌍»으로 읽으면, 일차방정식이 되어 해가 한 쌍뿐인 k가 반례가 된다.
+      return [-1, 1].every((u) => P.A(u / P.s) !== 0);
     case "productT":
     case "productF": {
       const v = productAt(S, k0);
       const say = key === "productT" ? v : -v;
       return Math.abs(-v - say) < eps;
     }
-    case "single":
-      // 일차방정식인데 D/4 의 부호로 센다. 양수이면 두 쌍이라고 본다.
-      return !(P.D4(1 / P.s) > 0);
+    case "single": {
+      // 일차방정식 -2pck x - Ec = 0 을 풀 때 부호를 틀리면 x=Ec/(2pck)가 된다. 보기의 x와 같아야 옳다고 본다.
+      const kl = 1 / P.s;
+      const x1 = -P.Ec / (2 * S.p * S.c * kl);
+      return Math.abs(-x1 - x1) < eps;
+    }
     case "sumSign": {
       // 0<k<1/s 에서는 이차항의 계수도 k도 양수이다. 그 범위에서 서로 다른 두 실근인 k만 보고 합의 부호를 본다.
       const ks = Array.from({ length: 199 }, (_, i) => (i + 1) / (200 * P.s)).filter((k) => P.D4(k) > 0);
       return ks.length > 0 && ks.every((k) => -P.B(k) / P.A(k) > 0);
     }
   }
+}
+
+/**
+ * 보기 하나를 판단하면서 학생이 기대는 «k에서의 해의 쌍의 수». wrong이면 적힌 까닭대로 잘못 판단한 학생의
+ * 것이다. k가 "all"이면 이차항의 계수가 0이 아닌 모든 k에서의 수이다.
+ * 한 오답 보기 안에서 이것들이 서로 어긋나면, 같은 학생이 같은 k를 두 가지로 센 것이다.
+ */
+export type Belief = { k: number | "all"; pairs: number };
+export function beliefs(S: Sys, key: Key, k0: number, wrong: boolean): Belief[] {
+  const P = parts(S);
+  const lin = [-1, 1].map((u) => u / P.s);
+  const dz = P.nD ? [-1, 1].map((u) => u * Math.sqrt(P.k2)) : [];
+  const dAll: Belief[] = P.nD ? [] : [{ k: "all", pairs: P.D4(0) > 0 ? 2 : 0 }];
+  switch (key) {
+    case "countT":
+    case "countF":
+      // 판별식이 0인 k는 한 쌍. 맞게 판단하면 일차방정식이 되는 k도 한 쌍으로 센다.
+      return [
+        ...dz.map((k) => ({ k, pairs: 1 })),
+        ...dAll,
+        ...(wrong ? [] : lin.map((k) => ({ k, pairs: 1 }))),
+      ];
+    case "always":
+    case "alwaysPairs":
+      if (S.r < 0 && P.Ec > 0)
+        return [
+          { k: "all", pairs: 2 },
+          ...lin.map((k) => ({ k, pairs: wrong && key === "always" ? 0 : 1 })),
+        ];
+      return wrong ? [{ k: seen(S), pairs: 2 }] : [{ k: k0, pairs: 0 }];
+    case "productT":
+    case "productF":
+      return [{ k: k0, pairs: 2 }];
+    case "single":
+      // 맞게 보든, 부호만 틀려 x를 잘못 구하든 한 쌍으로 센다.
+      return [{ k: lin[1], pairs: 1 }];
+    case "sumSign":
+      return wrong ? [] : [{ k: k0, pairs: 2 }];
+  }
+}
+/** 한 학생의 판단들이 같은 k를 다르게 세지 않는가 */
+export function consistent(S: Sys, list: readonly Belief[]): boolean {
+  const P = parts(S);
+  const all = new Set(list.filter((b) => b.k === "all").map((b) => b.pairs));
+  if (all.size > 1) return false;
+  const [whole] = [...all];
+  const at = new Map<number, number>();
+  for (const { k, pairs } of list) {
+    if (k === "all") continue;
+    const key = Math.round(k * 1e6) / 1e6;
+    if (at.has(key) && at.get(key) !== pairs) return false;
+    at.set(key, pairs);
+    if (whole !== undefined && P.A(k) !== 0 && pairs !== whole) return false;
+  }
+  return true;
 }
 
 /** `-\dfrac{4}{3}`, `2` 를 수로 */
@@ -221,7 +299,8 @@ export function holds(S: Sys, key: Key, k0 = 0): boolean {
       const say = Number(text.match(/\$(\d+)\$개/)![1]);
       return say === lin + dz;
     }
-    case "always": {
+    case "always":
+    case "alwaysPairs": {
       const d2 = size(coef(D, "k", 2));
       const d0 = size(coef(D, "k", 0));
       if (d0 > 0 && d2 >= 0) return true;

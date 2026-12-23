@@ -25,7 +25,7 @@ import {
   wrapT,
   xy,
 } from "./kit";
-import { DIAGONAL, DISC, FACTOR, PYTHAGORAS, SUBST, realPairs } from "./s19a";
+import { DIAGONAL, DISC, FACTOR, PYTHAGORAS, SUBST, close, realPairs } from "./s19a";
 import { kOf, lf, lineT } from "./s20a";
 import { ROOTS_OF, SUM_PRODUCT, coefXY, homogeneous, homoInto, noConstant, unfactored } from "./s21a";
 
@@ -229,60 +229,87 @@ export const top21: readonly HighSpec[] = [
     key: "largest-sum-of-coordinates-as-product-constant-varies",
     format: "단답형",
     difficulty: "심화상",
-    title: "xy=k의 k가 실수 전체에서 변할 때 실수인 해의 x+y의 최댓값",
+    title: "xy=k의 k가 범위 안에서 변할 때 실수인 해의 x+y의 최댓값",
     ability: "reasoning",
-    plan: "x+y=u로 놓아 u^2을 k의 일차식으로 나타내고, x, y가 실수일 조건 u^2-4k≥0을 k의 일차부등식으로 풀어 u^2이 가장 큰 k를 찾는다.",
-    why: "실수일 조건을 판별식으로 세우고, u^2이 k가 클수록 커진다는 것을 보아 범위의 끝에서 가장 크며 그때 실제로 해가 있음을 스스로 따져야 한다.",
+    plan: "x+y=u로 놓아 u^2을 k의 일차식으로 나타내고, x, y가 실수일 조건 u^2-4k≥0을 k의 일차부등식으로 푼다. u^2이 k와 함께 커지는지 작아지는지로 경우를 나누어, 실수 조건의 끝과 주어진 k의 범위의 끝 가운데 최댓값이 나오는 자리를 찾는다.",
+    why: "xy의 계수에 따라 u^2이 k가 클수록 커지기도 하고 작을수록 커지기도 하므로 경우를 나누어야 하고, 실수 조건만 보면 접점(x=y)에서 최댓값을 잡거나 한없이 커진다고 보게 된다. 주어진 k의 범위가 최댓값의 자리를 범위의 끝으로 옮기며, 그 범위를 빼면 답이 달라진다.",
     concepts: [3, 4],
     pre: [SUM_PRODUCT, ROOTS_OF, DISC],
-    prompt: `$k$의 값이 실수 전체에서 변할 때, 연립방정식 $${cases("@", "xy=k")}$의 실수인 해 $(x, y)$에 대하여 $x+y$의 최댓값을 구하시오.`,
+    prompt: ["이하", "이상"].map(
+      (side) =>
+        `$k$의 값이 $@$ ${side}인 실수 전체에서 변할 때, 연립방정식 $${cases("@", "xy=k")}$의 실수인 해 $(x, y)$에 대하여 $x+y$의 최댓값을 구하시오.`,
+    ),
+    // k의 범위가 최댓값의 자리를 옮기도록 고른 값(독립 검토 HC10221 131 ~ 135 — 실수 조건 하나로 끝나지 않게).
     args: [
-      [1, 1, 12],
-      [2, -1, 27],
-      [2, 1, 80],
-      [5, -2, 18],
-      [3, -5, 25],
-    ] as [a: number, b: number, A: number][],
-    make(a: number, b: number, A: number) {
+      [3, -1, 19, -1],
+      [2, -1, 27, 1],
+      [1, 3, 5, -4],
+      [2, -3, 8, 6],
+      [1, 8, 6, -5],
+    ] as [a: number, b: number, A: number, g: number][],
+    make(a: number, b: number, A: number, g: number) {
       // a(u^2-2k)+bk=A 에서 au^2=A+mk, a(u^2-4k)=A-pk
       const [p, m] = [2 * a + b, 2 * a - b];
-      need(p > 0 && m > 0, "x+y가 한없이 커집니다.");
+      need(p > 0 && m !== 0, "실수 조건이 k의 위쪽 끝을 주지 않습니다.");
       const alpha = A / p;
-      const M2 = (4 * A) / p;
-      const M = Math.sqrt(M2);
-      need(Number.isInteger(M), "최댓값이 정수가 아닙니다.");
+      // 주어진 범위의 끝 g가 실수 조건의 끝보다 작아야 범위 안에 실수인 해가 있고, 최댓값이 g에서 난다.
+      need(g < alpha, "주어진 범위의 끝이 실수 조건의 끝보다 작지 않습니다.");
+      const U2 = (A + m * g) / a;
+      const U = Math.sqrt(U2);
+      need(U2 > 0 && Number.isInteger(U), "최댓값이 정수가 아닙니다.");
+      // 실수 조건만 보았을 때의 값(m>0 이면 접점의 값)과 달라야 한다.
+      const M = Math.sqrt((4 * A) / p);
+      need(m < 0 || !close(M, U), "주어진 범위를 빼도 최댓값이 같습니다.");
       const lead = (t: string) => (a === 1 ? t : `${a}(${t})`);
       const au = times1(a, "u^2");
+      const gap = U2 - 4 * g;
+      const range = m > 0 ? `k\\le ${g}` : `${g}\\le k\\le ${ft(alpha)}`;
       return {
-        branch: b > 0 ? "xy의 계수가 양수" : "xy의 계수가 음수",
-        slots: [`${xy([a, b, a, 0, 0, 0])}=${A}`],
-        answer: `$${M}$`,
+        branch: m > 0 ? "u^2이 k가 클수록 커짐" : "u^2이 k가 작을수록 커짐",
+        form: m > 0 ? 0 : 1,
+        slots: [`${g}`, `${xy([a, b, a, 0, 0, 0])}=${A}`],
+        answer: `$${U}$`,
         steps: [
           `$x+y=u$로 놓으면 $x^2+y^2=u^2-2k$이므로 첫째 식은 $${lead("u^2-2k")}${tm(b, "k")}=${A}$, 곧 $${au}=${A}${tm(m, "k")}$이다.`,
           "$x$, $y$는 $t^2-ut+k=0$의 두 근이므로, $x$, $y$가 실수인 것은 $u$가 실수이고 판별식 $u^2-4k$가 $0$ 이상인 것과 같다.",
-          `$${lead("u^2-4k")}=${A}${tm(m, "k")}${tm(-4 * a, "k")}=${A}${tm(-p, "k")}\\ge 0$에서 $k\\le ${ft(alpha)}$이다.`,
-          `$${au}=${A}${tm(m, "k")}$는 $k$가 클수록 커지므로, $k\\le ${ft(alpha)}$이면 $u^2\\le ${M2}$이고 $u\\le ${M}$이다.`,
-          `$k=${ft(alpha)}$일 때 $u^2=${M2}$이고 $u^2-4k=0$이므로, $x=y=${ft(M / 2)}$이면 $x+y=${M}$인 실수인 해가 된다.`,
-          `따라서 $x+y$의 최댓값은 $${M}$이다.`,
+          `$${lead("u^2-4k")}=${A}${tm(m, "k")}${tm(-4 * a, "k")}=${A}${tm(-p, "k")}\\ge 0$에서 $k\\le ${ft(alpha)}$이다. ${
+            m > 0
+              ? `주어진 범위의 끝 $${g}$는 $${ft(alpha)}$보다 작으므로, $k\\le ${g}$이면 이 조건은 늘 성립한다.`
+              : `주어진 범위 $k\\ge ${g}$와 함께 보면 $${range}$이다.`
+          }`,
+          m > 0
+            ? `$${au}=${A}${tm(m, "k")}$는 $k$가 클수록 커지므로, $k\\le ${g}$에서는 $k=${g}$일 때 가장 크고 $u^2\\le ${U2}$, 곧 $u\\le ${U}$이다. 실수 조건의 끝 $k=${ft(alpha)}$는 주어진 범위 밖이다.`
+            : `$${au}=${A}${tm(m, "k")}$는 $k$가 작을수록 커지므로, $${range}$에서는 $k=${g}$일 때 가장 크고 $u^2\\le ${U2}$, 곧 $u\\le ${U}$이다. 실수 조건의 끝 $k=${ft(alpha)}$에서는 오히려 $u^2$이 가장 작다.`,
+          `$k=${g}$일 때 $u^2=${U2}$이고 $u^2-4k=${gap}$이므로, $u=${U}$이면 $x$, $y$는 $${quadIn([1, -U, g], "t")}=0$의 서로 다른 두 실근이고 $x+y=${U}$인 실수인 해가 있다.`,
+          `따라서 $x+y$의 최댓값은 $${U}$이다.`,
         ],
       };
     },
-    check([q]) {
+    check([gT, q], form) {
       const f = side(q);
       const [a, b, c] = [coefXY(f, 2, 0), coefXY(f, 1, 1), coefXY(f, 0, 2)];
       need(a === c && a > 0 && !coefXY(f, 1, 0) && !coefXY(f, 0, 1), "꼴이 다릅니다.");
       const A = -coefXY(f, 0, 0);
+      const g = Number(gT);
       // k=j/den 마다 x^2, y^2을 z^2-Pz+k^2=0의 두 근으로 보아 실수인 해가 있는지 가리고, (x+y)^2=P+2k를 잰다.
       const den = 12;
-      let best = -Infinity;
-      let at = NaN;
-      for (let j = -60 * den; j <= 60 * den; j++) {
-        const P = A * den - b * j; // x^2+y^2 = P/(a·den)
-        if (P < 0 || P * P - 4 * a * a * j * j < 0) continue;
-        const sum2 = (P + 2 * a * j) / (a * den);
-        if (sum2 > best + 1e-12) [best, at] = [sum2, j];
-      }
+      const scan = (inRange: (k: number) => boolean) => {
+        let best = -Infinity;
+        let at = NaN;
+        for (let j = -60 * den; j <= 60 * den; j++) {
+          if (!inRange(j / den)) continue;
+          const P = A * den - b * j; // x^2+y^2 = P/(a·den)
+          if (P < 0 || P * P - 4 * a * a * j * j < 0) continue;
+          const sum2 = (P + 2 * a * j) / (a * den);
+          if (sum2 > best + 1e-12) [best, at] = [sum2, j];
+        }
+        return { best, at };
+      };
+      const { best, at } = scan((k) => (form ? k >= g : k <= g));
       need(Math.abs(at) < 60 * den, "x+y가 한없이 커집니다.");
+      // 더한 조건(k의 범위)을 빼면 최댓값이 달라지거나 한없이 커져야 한다.
+      const loose = scan(() => true);
+      need(Math.abs(loose.at) >= 60 * den || !close(loose.best, best), "k의 범위를 빼도 최댓값이 같습니다.");
       const M = Math.sqrt(best);
       need(Number.isInteger(whole(M)), "최댓값이 정수가 아닙니다.");
       return res(n(whole(M)), [eq("k", n(at, den)), eq("u^2", n(whole(best)))]);

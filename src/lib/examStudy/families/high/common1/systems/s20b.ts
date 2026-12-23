@@ -356,51 +356,79 @@ export const deep20: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "인수분해되는 관계식으로 찾는 두 자리 자연수",
     ability: "problem_solving",
-    plan: "두 숫자의 관계를 상수항이 없는 이차방정식으로 세워 인수분해하고, 숫자가 음이 아닌 정수라는 것으로 한 경우를 고른다.",
-    why: "인수분해한 두 경우 가운데 숫자의 조건에 맞는 것을 고르고, 구한 값이 한 자리 자연수인지 확인해야 한다.",
+    plan: "두 숫자의 관계를 상수항이 없는 이차방정식으로 세워 인수분해하고, 두 경우 모두 다른 조건에 넣어 숫자가 0부터 9까지의 정수이고 십의 자리 숫자가 0이 아닌 것만 남긴다.",
+    why: "인수분해한 두 경우가 모두 양수인 해를 주므로 부호로는 고를 수 없고, 두 경우를 끝까지 풀어 숫자가 정수가 아니거나 한 자리를 넘는 쪽을 자릿수의 조건으로 버려야 한다.",
     concepts: [4],
     pre: [FACTOR, SUBST],
-    prompt: ["두 숫자의 곱은 $@$이다", "두 숫자의 제곱의 합은 $@$이다"].map(
-      (second) =>
-        `두 자리 자연수의 십의 자리 숫자를 $x$, 일의 자리 숫자를 $y$라 하자. 십의 자리 숫자의 제곱에서 일의 자리 숫자의 제곱을 뺀 값은 두 숫자의 곱의 $@$배이고, ${second}. 이 두 자리 자연수를 구하시오.`,
+    prompt: [
+      "십의 자리 숫자의 제곱과 일의 자리 숫자의 제곱의 $@$배의 합은 두 숫자의 곱의 $@$배와 같고",
+      "일의 자리 숫자의 제곱과 십의 자리 숫자의 제곱의 $@$배의 합은 두 숫자의 곱의 $@$배와 같고",
+    ].flatMap((first) =>
+      ["두 숫자의 곱은 $@$이다", "두 숫자의 제곱의 합은 $@$이다"].map(
+        (second) =>
+          `두 자리 자연수의 십의 자리 숫자를 $x$, 일의 자리 숫자를 $y$라 하자. ${first}, ${second}. 이 두 자리 자연수를 구하시오.`,
+      ),
     ),
     args: [
-      [2, 1, 0, 18],
-      [3, 1, 1, 40],
-      [3, 2, 0, 24],
-      [4, 1, 1, 68],
-      [4, 3, 0, 12],
-    ] as [m: number, n: number, form: number, v: number][],
-    make(m: number, n: number, form: number, v: number) {
-      const [top, bottom] = [m * m - n * n, m * n];
-      const r = `\\dfrac{${top}}{${bottom}}`;
-      // y^2 의 값
-      const y2 = form === 0 ? (n * v) / m : (n * n * v) / (m * m + n * n);
-      const y = Math.sqrt(y2);
-      need(Number.isInteger(y), "일의 자리 숫자가 정수가 아닙니다.");
-      const x = (m * y) / n;
-      need(Number.isInteger(x) && x <= 9 && y >= 1, "십의 자리 숫자가 한 자리가 아닙니다.");
-      const into =
-        form === 0
-          ? `$x=${ratioT(m / n, "y")}$를 $xy=${v}$에 대입하면 $${ratioT(m / n, "y^2")}=${v}$`
-          : `$x=${ratioT(m / n, "y")}$를 $x^2+y^2=${v}$에 대입하면 $${ratioT((m * m + n * n) / (n * n), "y^2")}=${v}$`;
+      [2, 3, 0, 18],
+      [2, 8, 0, 32],
+      [1, 4, 2, 36],
+      [1, 3, 1, 40],
+      [2, 3, 3, 45],
+    ] as [t1: number, t2: number, form: number, v: number][],
+    make(t1: number, t2: number, form: number, v: number) {
+      need(0 < t1 && t1 < t2, "두 비가 알맞지 않습니다.");
+      // form 의 앞 자리: 0이면 x=ty, 1이면 y=tx. 뒤 자리: 0이면 곱, 1이면 제곱의 합
+      const [swap, sq] = [form >> 1, form & 1];
+      const [u, w] = swap ? ["y", "x"] : ["x", "y"];
+      /** u=t w 일 때 w^2 의 계수와 w, u */
+      const one = (t: number) => {
+        const K = sq ? t * t + 1 : t;
+        const w2 = v / K;
+        const r = Math.round(Math.sqrt(w2));
+        const whole = r * r === w2 && Number.isInteger(w2);
+        return { t, K, w2, w: r, u: t * r, whole, fits: whole && r >= 1 && t * r <= 9 };
+      };
+      const cases = [one(t1), one(t2)];
+      const live = cases.filter((c) => c.fits);
+      need(live.length === 1, "자릿수의 조건에 맞는 경우가 하나가 아닙니다.");
+      need(cases.every((c) => c.w2 > 0), "두 경우가 모두 양수인 해를 주지 않습니다.");
+      const [good] = live;
+      const bad = cases.find((c) => !c.fits)!;
+      const [x, y] = swap ? [good.w, good.u] : [good.u, good.w];
+      const given = sq ? `x^2+y^2=${v}` : `xy=${v}`;
+      const say = (c: (typeof cases)[number]) => {
+        const head = `$${u}=${times1(c.t, w)}$를 $${given}$에 대입하면 $${times1(c.K, `${w}^2`)}=${v}$${c.K === 1 ? "" : `, 곧 $${w}^2=${ft(c.w2)}$`}이다.`;
+        if (!c.whole) return `${head} 이를 만족시키는 정수 $${w}$는 없으므로 맞지 않는다.`;
+        if (!c.fits)
+          return `${head} $${w}$는 $0$ 이상이므로 $${w}=${c.w}$이고 $${u}=${c.u}$인데, $${u}$가 한 자리 수가 아니므로 맞지 않는다.`;
+        return `${head} $${w}$는 $0$ 이상이므로 $${w}=${c.w}$이고 $${u}=${c.u}$이다.`;
+      };
       return {
-        branch: form === 0 ? "두 숫자의 곱이 주어짐" : "두 숫자의 제곱의 합이 주어짐",
+        branch: bad.whole ? "버리는 경우의 숫자가 한 자리를 넘음" : "버리는 경우의 숫자가 정수가 아님",
         form,
-        slots: form === 0 ? [r, v] : [r, v],
+        slots: [t1 * t2, t1 + t2, v],
         answer: `$${10 * x + y}$`,
         steps: [
-          `조건에서 $x^2-y^2=${r}xy$이므로 양변에 $${bottom}$을 곱하여 정리하면 $${xy([bottom, -top, -bottom, 0, 0, 0])}=0$이다.`,
-          `좌변을 인수분해하면 $(${times1(m, "x")}+${times1(n, "y")})(${times1(n, "x")}-${times1(m, "y")})=0$이므로 $x=${ratioT(-n / m, "y")}$ 또는 $x=${ratioT(m / n, "y")}$이다. $x$는 $1$ 이상이고 $y$는 $0$ 이상이므로 $x=${ratioT(-n / m, "y")}$는 맞지 않고, $x=${ratioT(m / n, "y")}$이다.`,
-          `${into}, 곧 $y^2=${y2}$이다. $y$는 $0$ 이상이므로 $y=${y}$이고, $x=${x}$이다.`,
-          `$x=${x}$, $y=${y}$는 모두 한 자리 수이므로 구하는 두 자리 자연수는 $${10 * x + y}$이다.`,
+          `조건에서 $${u}^2+${t1 * t2}${w}^2=${t1 + t2}xy$이므로 정리하면 $${u}^2-${t1 + t2}${u}${w}+${t1 * t2}${w}^2=0$이다.`.replace(
+            "yx",
+            "xy",
+          ),
+          `좌변을 인수분해하면 $(${u}-${times1(t1, w)})(${u}-${times1(t2, w)})=0$이므로 $${u}=${times1(t1, w)}$ 또는 $${u}=${times1(t2, w)}$이다. 두 경우 모두 $x$, $y$가 양수일 수 있으므로 둘 다 따진다.`,
+          `${say(cases[0])} ${say(cases[1])}`,
+          `따라서 $x=${x}$, $y=${y}$이고, 구하는 두 자리 자연수는 $${10 * x + y}$이다.`,
         ],
       };
     },
-    check([r, v], form) {
-      const [top, bottom] = readFrac(r);
-      const f = side(`${bottom}x^2-${top}xy-${bottom}y^2=0`);
-      const g = side(form === 0 ? `xy=${v}` : `x^2+y^2=${v}`);
+    check([a, b, v], form) {
+      const [swap, sq] = [form >> 1, form & 1];
+      const f = side(swap ? `y^2+${a}x^2-${b}xy=0` : `x^2+${a}y^2-${b}xy=0`);
+      const g = side(sq ? `x^2+y^2=${v}` : `xy=${v}`);
+      // 자릿수의 조건이 없으면 양수인 해가 두 쌍 이상이어야 한다(두 경우가 모두 남는다).
+      need(
+        realPairs(f, g).filter(([x, y]) => size(x) > 0 && size(y) > 0).length >= 2,
+        "두 경우가 모두 남지 않습니다.",
+      );
       const ok = realPairs(f, g).filter(([x, y]) => {
         const [a, b] = [size(x), size(y)];
         return Number.isInteger(a) && Number.isInteger(b) && a >= 1 && a <= 9 && b >= 0 && b <= 9;
@@ -1030,7 +1058,8 @@ export const deep20: readonly HighSpec[] = [
       [2, 4, 10],
       [-1, -3, -6],
       [3, 5, 20],
-      [-2, -4, -5],
+      // [-2, -4, -5] 는 [2, 4, 10] 에 x→2x, y→-2y 를 넣고 k를 네 배로 본 것과 같아 비가 다른 짝으로 바꾼다.
+      [-1, -2, 5],
     ] as [a: number, b: number, qq: number][],
     make(a: number, b: number, qq: number) {
       const G = (t: number) => t * t + 1;

@@ -6,7 +6,7 @@
  * 쓰지 않는다. 검산은 문자에 수를 넣어 x^2의 이차방정식으로 실수인 해를 세는 다른 길로 한다.
  */
 import { coef, eq, n, need, plus, put, res, times, type Sum } from "../../check";
-import { spec, type HighSpec } from "../../spec";
+import { spec, type HighSpec, type Wrong } from "../../spec";
 import { express, pairsText, real, side, size, solveSystem, toSumProduct } from "./check";
 import {
   SYSTEM,
@@ -382,23 +382,36 @@ export const deep21: readonly HighSpec[] = [
     key: "constants-and-other-pair-from-given-pair",
     format: "서술형",
     difficulty: "심화하",
-    title: "한 해가 주어진 연립방정식의 상수와 나머지 해",
+    title: "한 해의 y좌표가 상수로 주어진 연립방정식의 상수와 나머지 해",
     ability: "reasoning",
-    plan: "주어진 해를 두 식에 넣어 상수를 구하고, 이차항이 같은 두 식을 빼서 얻은 일차식을 대입한 x의 이차방정식이 주어진 해의 x를 근으로 가짐을 써서 다른 근을 구한다.",
-    why: "상수를 구한 뒤 어떤 식을 묶을지 정해야 하고, 이미 아는 근을 써서 인수분해해야 한다.",
+    plan: "주어진 해를 상수가 없는 둘째 식에 넣어 m의 이차방정식을 풀고 m의 부호 조건으로 하나를 고른 뒤, 첫째 식에서 a를 구하고, 이차항이 같은 두 식을 빼서 얻은 일차식을 대입한 x의 이차방정식이 주어진 해의 x를 근으로 가짐을 써서 다른 근을 구한다.",
+    why: "m의 값이 둘 나오므로 부호 조건으로 하나를 골라야 하고(조건을 빼면 a와 나머지 해가 하나로 정해지지 않는다), 상수를 구한 뒤 이미 아는 근을 써서 인수분해해야 한다.",
     concepts: [1],
     pre: [SUBST, FACTOR],
-    prompt: `연립방정식 $${SYSTEM}$의 한 해가 $@$일 때, 상수 $a$, $b$의 값과 나머지 해를 구하시오. 그 과정을 서술하시오.`,
+    prompt: [">", "<"].map(
+      (rel) =>
+        `연립방정식 $${SYSTEM}$의 한 해가 $@$일 때, 상수 $a$, $m$의 값과 나머지 해를 구하시오. 그 과정을 서술하시오. (단, $m${rel}0$이다.)`,
+    ),
     args: [
-      [[1, 1, -1], 1, 2, 3, -3, 2, -2],
-      [[1, -1, 2], 2, 1, 1, -2, 2, -3],
-      [[2, 1, -1], 1, 2, 4, 2, 2, 1],
-      [[1, 1, 1], 1, 2, 2, -2, 3, -1],
-      [[2, -1, 1], 2, 1, -3, 2, -2, 1],
+      // m의 두 값이 부호가 달라 조건으로 하나를 고르도록 고른 계수(독립 검토 HC10221 81 ~ 85).
+      [[1, 1, -1], 2, 1, 3, -3, 1, -2],
+      [[1, -1, 2], 1, -2, 4, -2, 2, -1],
+      [[2, 1, -1], -1, 2, 4, -1, 1, -2],
+      [[1, 1, 1], 2, -1, 3, -3, 2, -2],
+      [[2, -1, 1], -2, 1, 4, -1, 1, -2],
     ] as [Q: number[], x0: number, y0: number, a: number, p: number, q: number, b: number][],
     make(Q: number[], x0: number, y0: number, a: number, p: number, q: number, b: number) {
       const Q0 = atQ(Q, x0, y0);
       const [c1, c2] = [Q0 + a * x0 + p * y0, Q0 + q * x0 + b * y0];
+      // 둘째 식에 x=x0, y=m 을 넣은 m의 이차방정식. 다른 근은 부호가 달라 조건으로 버린다.
+      const mq: [number, number, number] = [Q[2], Q[1] * x0 + b, Q[0] * x0 * x0 + q * x0 - c2];
+      need(mq[0] !== 0, "m에 대한 이차방정식이 아닙니다.");
+      const m2 = -mq[1] / mq[0] - y0;
+      need(Number.isInteger(m2) && m2 * y0 < 0, "m의 다른 값이 정수가 아니거나 부호가 같습니다.");
+      const [saidM, km] = settle([mq[0], mq[1], mq[2]], "m");
+      // 버린 m으로 구한 a. 조건을 빼면 a가 하나로 정해지지 않는다.
+      const a2 = (c1 - atQ(Q, x0, m2) - p * m2) / x0;
+      need(!close(a2, a), "m의 두 값에서 a가 같습니다.");
       const [lx, ly, lc] = [a - q, p - b, c1 - c2];
       need(Math.abs(ly) === 1, "일차식을 y에 대하여 바로 풀 수 없습니다.");
       const [m, nn] = [-lx / ly, lc / ly];
@@ -413,23 +426,27 @@ export const deep21: readonly HighSpec[] = [
       const y1 = m * x1 + nn;
       need(Number.isInteger(x1) && Number.isInteger(y1) && x1 !== x0, "나머지 해가 정수가 아닙니다.");
       unfactored(`${xy([...Q, a, p, 0])}=${c1}`, `${xy([...Q, q, b, 0])}=${c2}`);
-      const slots = [
-        `${xy([...Q, 0, 0, 0])}+ax${tm(p, "y")}=${c1}`,
-        `${xy([...Q, q, 0, 0])}+by=${c2}`,
-        `(${x0}, ${y0})`,
-      ];
-      const answer = `$a=${a}$, $b=${b}$, $(${x1}, ${y1})$`;
+      const rel = y0 > 0 ? ">" : "<";
+      const slots = [`${xy([...Q, 0, 0, 0])}+ax${tm(p, "y")}=${c1}`, `${xy([...Q, q, b, 0])}=${c2}`, `(${x0}, m)`];
+      const answer = `$a=${a}$, $m=${y0}$, $(${x1}, ${y1})$`;
       return {
-        branch: x1 * x0 > 0 ? "두 해의 x의 부호가 같음" : "두 해의 x의 부호가 다르거나 0",
+        branch: y0 > 0 ? "양수인 m을 고름" : "음수인 m을 고름",
+        form: y0 > 0 ? 0 : 1,
         slots,
         answer,
         steps: [
-          "주어진 해를 두 식에 대입하여 상수를 먼저 구하고, 이차항이 같은 두 식을 빼서 일차식을 만든다.",
+          "주어진 해를 상수가 없는 둘째 식에 대입하여 $m$을 먼저 구하고, 첫째 식에서 $a$를 구한 뒤 이차항이 같은 두 식을 빼서 일차식을 만든다.",
           [
-            `첫째 식에 $x=${x0}$, $y=${y0}$을 대입하면 $${withLetter(Q0 + p * y0, x0, "a")}=${c1}$이므로 $a=${a}$이고, 둘째 식에 대입하면 $${withLetter(Q0 + q * x0, y0, "b")}=${c2}$이므로 $b=${b}$이다.`,
-            "$a$, $b$ 가운데 하나만 구했다.",
-            "대입하기 전에 두 식을 각각 $a$, $b$에 대한 일차식으로 정리해도 된다.",
-            "주어진 해의 $x$와 $y$를 바꾸어 대입하여 다른 상수를 얻었다.",
+            `둘째 식에 $x=${x0}$, $y=m$을 대입하여 정리하면 ${saidM}이다. $${factorT(km, "m")}=0$이므로 $m=${y0}$ 또는 $m=${m2}$이고, $m${rel}0$이므로 $m=${y0}$이다.`,
+            `$m$의 두 값은 구했으나 $m${rel}0$인 것을 고르지 못했다.`,
+            "근의 공식으로 $m$의 값을 구해도 된다.",
+            `조건을 거꾸로 읽어 $m=${m2}$을 골랐다.`,
+          ],
+          [
+            `첫째 식에 $x=${x0}$, $y=${y0}$을 대입하면 $${withLetter(Q0 + p * y0, x0, "a")}=${c1}$이므로 $a=${a}$이다.`,
+            "$a$에 대한 일차방정식은 세웠으나 $a$의 값을 구하지 못했다.",
+            "대입하기 전에 첫째 식을 $a$에 대한 일차식으로 정리해도 된다.",
+            `$y$에 버린 값 $${m2}$를 넣어 다른 $a$를 얻었다.`,
           ],
           [
             `첫째 식에서 둘째 식을 빼면 $${xy([0, 0, 0, lx, ly, 0])}=${lc}$, 곧 $y=${linT(m, nn)}$이다.`,
@@ -437,42 +454,49 @@ export const deep21: readonly HighSpec[] = [
             "일차식을 $x$에 대하여 풀어 대입해도 같은 해를 얻는다.",
             "두 식을 뺄 때 우변의 부호를 바꾸지 않아 다른 일차식을 얻었다.",
           ],
+          // 긴 대입식은 채점 기준에 되풀이되지 않게 배점 없는 줄에 둔다(별책 한 쪽 높이).
+          `이것을 둘째 식에 대입하면 $${putY(g6.slice(0, 5).concat(0), linT(m, nn))}=${c2}$이다.`,
+          // 다른 근과 그때의 y는 한 기준으로 본다(기준이 여섯이면 별책 한 쪽을 넘는다).
           [
-            `이것을 둘째 식에 대입하면 $${putY(g6.slice(0, 5).concat(0), linT(m, nn))}=${c2}$이고, 정리하면 ${said}이다. 이 방정식은 $x=${x0}$을 근으로 가지므로 $${factorT(k)}=0$, 곧 $x=${x0}$ 또는 $x=${x1}$이다.`,
-            "대입하여 정리하였으나 근을 구하지 못했다.",
-            `근과 계수의 관계에서 두 근의 곱이 $${ft(k[2] / k[0])}$이므로 다른 근을 구해도 된다.`,
-            "인수분해할 때 근의 부호를 반대로 썼다.",
-          ],
-          [
-            `$x=${x1}$이면 $y=${by(m, `${x1}`)}${nn ? sgn(nn) : ""}=${y1}$이므로 나머지 해는 $(${x1}, ${y1})$이다.`,
-            "$x$의 값은 구했으나 $y$의 값을 구하지 못했다.",
-            `$x=${x1}$을 첫째 식에 대입하여 나온 $y$의 값 가운데 일차식을 만족시키는 것을 골라도 된다.`,
+            `$y=${linT(m, nn)}$를 대입한 식을 정리하면 ${said}이다. 이 방정식은 $x=${x0}$을 근으로 가지므로 $${factorT(k)}=0$에서 $x=${x1}$이고, $y=${by(m, `${x1}`)}${nn ? sgn(nn) : ""}=${y1}$이므로 나머지 해는 $(${x1}, ${y1})$이다.`,
+            "다른 근 $x$의 값은 구했으나 그때의 $y$의 값을 구하지 못했다.",
+            `근과 계수의 관계에서 두 근의 곱이 $${ft(k[2] / k[0])}$임을 써도 된다. 일차식을 $x$에 대하여 풀었으면 $y$에 대한 이차방정식이 $y=${y0}$을 근으로 가짐을 써서 $y$의 값을 먼저 구한 뒤 $x$의 값을 구해도 된다.`,
             `주어진 해 $(${x0}, ${y0})$을 나머지 해로 썼다.`,
           ],
-          `따라서 $a=${a}$, $b=${b}$이고 나머지 해는 $(${x1}, ${y1})$이다.`,
+          `따라서 $a=${a}$, $m=${y0}$이고 나머지 해는 $(${x1}, ${y1})$이다.`,
         ],
       };
     },
-    check([fT, gT, pT]) {
-      const [x0, y0] = (pT.match(/-?\d+/g) ?? []).map(Number);
-      const solveFor = (h: Sum, letter: string) => {
-        const at = put(put(h, "x", x0), "y", y0);
-        const [one, zero] = [coef(at, letter, 1), coef(at, letter, 0)];
-        return -size(zero) / size(one);
+    check([fT, gT, pT], form) {
+      const x0 = Number((pT.match(/-?\d+/) ?? [])[0]);
+      const [fa, g] = [side(fT), side(gT)];
+      // 둘째 식에 x=x0, y=m 을 넣은 m의 이차방정식을 풀어 부호 조건에 맞는 것을 고른다.
+      const at = put(side(gT.replaceAll("y", "m")), "x", x0);
+      const [A, B, C] = [2, 1, 0].map((i) => size(coef(at, "m", i)));
+      const D = B * B - 4 * A * C;
+      need(A !== 0 && D > 0, "m의 값이 서로 다른 두 실수가 아닙니다.");
+      const ms = [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)];
+      const ok = ms.filter((v) => (form ? v < 0 : v > 0));
+      need(ok.length === 1, "m의 부호 조건에 맞는 값이 하나가 아닙니다.");
+      const aOf = (y0: number) => {
+        const h = put(put(fa, "x", x0), "y", y0);
+        return -size(coef(h, "a", 0)) / size(coef(h, "a", 1));
       };
-      const [fa, gb] = [side(fT), side(gT)];
-      const [a, b] = [solveFor(fa, "a"), solveFor(gb, "b")];
-      const [f, g] = [put(fa, "a", a), put(gb, "b", b)];
+      const [y0] = ok;
+      const a = aOf(y0);
+      // 더한 조건(m의 부호)을 빼면 a가 하나로 정해지지 않는다.
+      need(!close(aOf(ms.find((v) => v !== y0)!), a), "m의 부호 조건을 빼도 a가 같습니다.");
+      const f = put(fa, "a", a);
       const all = solveSystem(f, g);
       const rest = all.filter(([x, y]) => !(close(size(x), x0) && close(size(y), y0)));
       need(rest.length === 1 && real(rest).length === 1, "나머지 해가 하나가 아닙니다.");
       const [[x1, y1]] = rest;
       return res(
-        `$a=${a}$, $b=${b}$, ${pairsText(rest)}`,
-        [eq("a", a), eq("b", b)],
+        `$a=${a}$, $m=${y0}$, ${pairsText(rest)}`,
+        [eq("m", y0), eq("m", ms.find((v) => v !== y0)!)],
+        [eq("a", a)],
         [eq("y", express(plus(f, times(g, n(-1))), "y")[1])],
-        [eq("x", x0), eq("x", x1)],
-        [eq("y", y1)],
+        [eq("x", x1), eq("y", y1)],
       );
     },
   }),
@@ -571,22 +595,23 @@ export const deep21: readonly HighSpec[] = [
     key: "sum-for-real-pair-with-signed-x-after-scaling-constants",
     format: "객관식",
     difficulty: "심화중",
-    title: "두 식에 수를 곱해 상수항을 없앤 뒤 실수인 해 가운데 x의 부호가 정해진 것에서 구하는 x+y의 값",
+    title: "두 식에 수를 곱해 상수항을 없앤 뒤 x의 부호가 정해진 실수인 해에서 구하는 x+y의 최댓값 또는 최솟값",
     ability: "reasoning",
-    plan: "두 식의 상수항을 최소공배수로 맞추어 빼서 인수분해되는 식을 만들고, 실수인 해가 없는 경우를 버린 뒤 남은 두 해 가운데 x의 부호 조건에 맞는 것을 골라 x+y를 계산한다.",
-    why: "두 식 모두에 수를 곱해야 상수항이 같아지고, 한 경우는 y^2이 음수라서 버리며, 남은 경우의 두 해는 부호만 다르므로 x의 부호 조건과 x, y의 관계식으로 y의 부호를 정해야 한다.",
+    plan: "두 식의 상수항을 최소공배수로 맞추어 빼서 인수분해되는 식을 만들고, 두 경우 모두에서 실수인 해를 구한 뒤 x의 부호 조건으로 경우마다 한 쌍을 골라 두 x+y의 값을 견준다.",
+    why: "두 식 모두에 수를 곱해야 상수항이 같아지고, 두 경우가 모두 실수인 해를 주므로 x의 부호 조건만으로는 한 쌍이 정해지지 않는다. 경우마다 x, y의 관계식으로 y의 부호를 정해 고른 해의 x+y를 견주어야 하고, x의 부호 조건을 빼면 네 해 가운데에서 견주게 되어 답이 달라진다.",
     concepts: [2],
     pre: [FACTOR, SUBST],
     prompt: [
-      `연립방정식 $${SYSTEM}$의 해 $(x, y)$ 가운데 $x$, $y$가 실수이고 $x>0$인 것에 대하여 $x+y$의 값은?`,
-      `연립방정식 $${SYSTEM}$의 해 $(x, y)$ 가운데 $x$, $y$가 실수이고 $x<0$인 것에 대하여 $x+y$의 값은?`,
+      `연립방정식 $${SYSTEM}$의 해 $(x, y)$ 가운데 $x$, $y$가 실수이고 $x<0$인 것에 대하여 $x+y$의 최댓값은?`,
+      `연립방정식 $${SYSTEM}$의 해 $(x, y)$ 가운데 $x$, $y$가 실수이고 $x>0$인 것에 대하여 $x+y$의 최솟값은?`,
     ],
     args: [
-      [[1, -1, -3], 3, [1, 0, -5], 4, -1, 0],
-      [[1, 1, -4], 4, [2, 5, -1], 6, -1, 0],
-      [[1, 4, -1], -4, [1, 5, 3], -3, 1, 0],
-      [[1, -1, -4], 2, [2, 0, -5], 3, 1, 0],
-      [[1, -4, -1], 5, [1, -5, 2], 4, 1, 0],
+      // 두 경우가 모두 실수인 해를 주도록 고른 계수(독립 검토 HC10221 91 ~ 95 — 기본 16 ~ 20번과 풀이가 같지 않게).
+      [[1, 3, -6], 3, [1, 3, -2], 4, -1, 0],
+      [[1, 4, -6], 6, [1, 4, -3], 9, -1, 1],
+      [[1, -3, -6], 12, [1, 1, 2], 8, 1, 2],
+      [[1, 1, -6], 6, [2, 5, -2], 10, 1, 3],
+      [[1, 2, -6], 2, [1, 3, -1], 3, 1, 4],
     ] as [Q1: number[], c1: number, Q2: number[], c2: number, px: number, under: number][],
     make(Q1: number[], c1: number, Q2: number[], c2: number, px: number, under: number) {
       need(px === 1 || px === -1, "x의 부호 조건이 맞지 않습니다.");
@@ -594,56 +619,80 @@ export const deep21: readonly HighSpec[] = [
       unfactored(...slots);
       const cut = noConstant(Q1, c1, Q2, c2);
       need(Math.abs(cut.mf) !== 1 && Math.abs(cut.mg) !== 1, "한 식에만 수를 곱하면 됩니다.");
-      const sq = cut.lines.map((r) => c1 / kOf(Q1, r));
-      const okI = sq.findIndex((v) => v > 0);
-      need(okI >= 0 && sq[1 - okI] < 0, "실수인 해가 한 경우에서만 나오지 않습니다.");
-      const [ok, no] = [cut.lines[okI], cut.lines[1 - okI]];
-      const [y2, y2n] = [sq[okI], sq[1 - okI]];
       // y^2 이 유리수의 제곱일 때만 답이 유리수로 나온다.
       const root = (v: number) => {
         const r = Math.sqrt(v);
         return Math.abs(Math.round(r * 36) - r * 36) < 1e-9 ? Math.round(r * 36) / 36 : NaN;
       };
-      const y0 = root(y2);
-      need(Number.isFinite(y0) && ok !== 0 && ok !== -1, "답이 유리수가 아니거나 x+y가 0입니다.");
-      // x=ok·y 이고 x의 부호가 px 이므로 y의 부호는 ok·px 의 부호이다.
-      const ys = Math.sign(ok * px) * y0;
-      const ans = (ok + 1) * ys;
-      const yn = root(-y2n);
-      const [xRel, yRel, xBad] = [px > 0 ? ">" : "<", ok * px > 0 ? ">" : "<", px > 0 ? "<" : ">"];
+      // x=t·y 이고 x의 부호가 px 이므로 y의 부호는 t·px 의 부호이다.
+      const cases = cut.lines.map((t) => {
+        const y2 = c1 / kOf(Q1, t);
+        const y0 = root(y2);
+        const ys = Math.sign(t * px) * y0;
+        return { t, y2, y0, ys, v: (t + 1) * ys };
+      });
+      need(
+        cases.every((c) => c.y2 > 0 && Number.isFinite(c.y0) && c.t !== 0 && c.t !== -1),
+        "두 경우가 모두 유리수인 실수 해를 주지 않거나 x+y가 0입니다.",
+      );
+      // 정수 t(0, -1 이 아님)에서는 t(t+1)>0 이라 x+y의 부호가 x의 부호와 같다.
+      // 그래서 x<0일 때의 최댓값과 x>0일 때의 최솟값은 모두 절댓값이 작은 쪽이다.
+      need(!close(Math.abs(cases[0].v), Math.abs(cases[1].v)), "두 경우의 x+y의 크기가 같습니다.");
+      const [pick, other] = Math.abs(cases[0].v) < Math.abs(cases[1].v) ? cases : [cases[1], cases[0]];
+      const ans = pick.v;
+      const [xRel, xBad, ext, more] = [
+        px > 0 ? ">" : "<",
+        px > 0 ? "<" : ">",
+        px > 0 ? "최솟값" : "최댓값",
+        px > 0 ? "작은" : "큰",
+      ];
+      /** x의 부호 조건을 빼고 구한 값은 보기에 있어야 한다. */
+      const loose = (list: Wrong[]) => {
+        need(list.some(([w]) => w === asFrac(-other.v)), "x의 부호 조건을 빼고 구한 값이 보기에 없습니다.");
+        return list;
+      };
+      const say =(c: (typeof cases)[number]) =>
+        `$${lineT(c.t)}$를 첫째 식에 대입하면 ${homoInto(Q1, c.t, c1)}이므로 $y=${ft(c.y0)}$ 또는 $y=${ft(-c.y0)}$이다. $x${xRel}0$이려면 $y${c.t * px > 0 ? ">" : "<"}0$이어야 하므로 $y=${ft(c.ys)}$, $x=${ft(c.t * c.ys)}$이고, $x+y=${ft(c.v)}$이다.`;
       return {
-        form: px > 0 ? 0 : 1,
-        branch: ok > 0 ? "남은 해에서 x, y의 부호가 같음" : "남은 해에서 x, y의 부호가 다름",
+        form: px > 0 ? 1 : 0,
+        branch: pick.t > 0 ? "x, y의 부호가 같은 경우의 해를 고름" : "x, y의 부호가 다른 경우의 해를 고름",
         slots,
         answer: asFrac(ans),
         steps: [
           `${cut.text}이다. 좌변을 인수분해하면 $(${lf(cut.lines[0])})(${lf(cut.lines[1])})=0$이므로 $${lineT(cut.lines[0])}$ 또는 $${lineT(cut.lines[1])}$이다.`,
-          `$${lineT(no)}$를 첫째 식에 대입하면 ${homoInto(Q1, no, c1)}이므로 실수인 $y$가 없다.`,
-          `$${lineT(ok)}$를 첫째 식에 대입하면 ${homoInto(Q1, ok, c1)}이므로 $y=${ft(y0)}$ 또는 $y=${ft(-y0)}$이다. $x=${times1(ok, "y")}$이므로 $x${xRel}0$이려면 $y${yRel}0$이어야 하고, $y=${ft(ys)}$, $x=${ft(ok * ys)}$이다.`,
-          `따라서 $x+y=${ft(ok * ys)}+${wrapT(ft(ys))}=${ft(ans)}$이다.`,
+          say(cases[0]),
+          say(cases[1]),
+          `$x${xRel}0$인 실수인 해는 두 쌍이고, 그 $x+y$의 값 $${ft(cases[0].v)}$, $${ft(cases[1].v)}$ 가운데 ${more} 것은 $${ft(ans)}$이다. 따라서 구하는 ${ext}은 $${ft(ans)}$이다.`,
         ],
-        wrong: slips(
+        wrong: loose(
+          slips(
           ans,
           [
-            [-ans, `$y=${ft(-ys)}$로 골라 $x${xBad}0$인 해에서 값을 구했다.`],
-            [
-              Number.isFinite(yn) && no !== 0 ? (no + 1) * Math.sign(no * px) * yn : NaN,
-              `$${lineT(no)}$인 경우의 $y^2=${ft(y2n)}$을 $${ft(-y2n)}$으로 잘못 보아 그 경우에서 값을 구했다.`,
-            ],
-            [ok * ys, "$x+y$ 대신 $x$의 값을 답했다."],
-            [(ok + 1) * Math.sign(ok * px) * y2, "$y^2$의 값을 $y$의 값으로 썼다."],
-            [ok * y2, "$x+y$ 대신 두 해에서 같은 $xy$의 값을 답했다."],
+            [other.v, `두 경우에서 고른 $x+y$의 값 가운데 ${px > 0 ? "큰" : "작은"} 것을 답했다.`],
+            [-other.v, `$x${xRel}0$인 조건을 빼고 네 해 가운데에서 $x+y$의 ${ext}을 구했다.`],
+            [-ans, `$${lineT(pick.t)}$인 경우에서 $y=${ft(-pick.ys)}$로 골라 $x${xBad}0$인 해에서 값을 구했다.`],
+            [pick.t * pick.ys, "$x+y$ 대신 $x$의 값을 답했다."],
+            [(pick.t + 1) * Math.sign(pick.t * px) * pick.y2, "$y^2$의 값을 $y$의 값으로 썼다."],
           ],
           under,
           asFrac,
+          ),
         ),
       };
     },
     check([a, b], form) {
-      const pairs = realPairs(side(a), side(b)).filter(([x]) => (form ? size(x) < 0 : size(x) > 0));
-      need(pairs.length === 1, "실수이고 x의 부호 조건에 맞는 해가 한 쌍이 아닙니다.");
-      const [[x, y]] = pairs;
-      return res(plus(x, y), [eq("", homogeneous(side(a), side(b)))]);
+      const all = realPairs(side(a), side(b));
+      const sums = all.map(([x, y]) => plus(x, y));
+      const pick = (ok: (i: number) => boolean) => {
+        const at = sums.map((_, i) => i).filter(ok);
+        return at.reduce((u, v) => ((form ? size(sums[v]) < size(sums[u]) : size(sums[v]) > size(sums[u])) ? v : u));
+      };
+      const signed = (i: number) => (form ? size(all[i][0]) > 0 : size(all[i][0]) < 0);
+      need(all.filter((_, i) => signed(i)).length === 2, "x의 부호 조건에 맞는 실수인 해가 두 쌍이 아닙니다.");
+      const best = pick(signed);
+      // 더한 조건(x의 부호)을 빼면 네 해 가운데에서 견주게 되어 답이 달라져야 한다.
+      need(!close(size(sums[pick(() => true)]), size(sums[best])), "x의 부호 조건을 빼도 답이 같습니다.");
+      return res(sums[best], [eq("", homogeneous(side(a), side(b)))]);
     },
   }),
   spec({
@@ -660,9 +709,10 @@ export const deep21: readonly HighSpec[] = [
     args: [
       [[1, -3, 1, 2, 0, 0], [2, -6, 2, 1, 1], 1, 2, 1, 0],
       [[1, 2, 2, 3, 2, 0], [3, 6, 6, 5, 2], 1, 3, 4, 0],
-      [[1, 3, 1, 1, -1, 4], [2, 6, 2, 1, -1], 1, 2, 2, 0],
+      // 버리는 n의 값에서 구한 값이 정답과 같지 않도록 고른 계수(독립 검토 HC10221 96 · 99).
+      [[1, 3, 1, -2, 3, 0], [2, 6, 2, 0, 2], 1, 2, 2, 4],
       [[1, -1, 1, 0, 4, 4], [2, -2, 2, 5, 3], 1, 2, 1, 0],
-      [[1, 1, -1, 1, 1, 4], [2, 2, -2, 1, 3], 1, 2, 2, 0],
+      [[1, 3, -1, -3, -2, 0], [2, 6, -2, 0, 2], 1, 2, 1, 2],
     ] as [f6: number[], g5: number[], s1: number, s2: number, P0: number, under: number][],
     make(f6: number[], g5: number[], s1: number, s2: number, P0: number, under: number) {
       need([0, 1, 2].every((i) => f6[i] * s2 === g5[i] * s1), "이차항의 비가 다릅니다.");
@@ -701,6 +751,14 @@ export const deep21: readonly HighSpec[] = [
       const ans = P0 + yy;
       // 답이 발문의 값이나 풀이의 중간값과 같으면 계산 없이 고를 수 있다.
       need(![P0, -f0, kAt(nOk), nOk, nNo, yy, S].some((v) => close(v, ans)), "답이 발문의 값이나 중간값과 같습니다.");
+      // 버리는 n의 값에서 같은 식으로 구한 값. 정답과 같으면 판별식을 보지 않아도 정답이 나오므로 쓰지 않는다.
+      const dropped = P0 + m * m * P0 + m * nNo * sumAt(nNo) + nNo * nNo;
+      need(!close(dropped, ans), "버리는 n의 값에서 구한 값이 정답과 같습니다.");
+      /** 버리는 n의 값에서 구한 값은 보기에 있어야 한다. */
+      const keep = (list: Wrong[]) => {
+        need(list.some(([w]) => w === asFrac(dropped)), "버리는 n의 값에서 구한 값이 보기에 없습니다.");
+        return list;
+      };
       const xCoef = B0 ? (B1 > 0 ? `+(${linT(B1, B0, "n")})x` : `-(${linT(-B1, -B0, "n")})x`) : tm(B1, "nx");
       return {
         branch: nOk > nNo ? "큰 n의 값을 고름" : "작은 n의 값을 고름",
@@ -714,22 +772,21 @@ export const deep21: readonly HighSpec[] = [
           `$y_1y_2=(${linT(m, nOk, "x_1")})(${linT(m, nOk, "x_2")})=${m * m === 1 ? "" : m * m}x_1x_2${tm(m * nOk, "(x_1+x_2)")}+${nOk * nOk}=${ft(yy)}$이다.`,
           `따라서 $x_1x_2+y_1y_2=${P0}+${wrapT(ft(yy))}=${ft(ans)}$이다.`,
         ],
-        wrong: slips(
-          ans,
-          [
+        wrong: keep(
+          slips(
+            ans,
             [
-              P0 + m * m * P0 + m * nNo * sumAt(nNo) + nNo * nNo,
-              `판별식을 확인하지 않고 $n=${nNo}$인 경우에서 값을 구했다.`,
+              [dropped, `판별식을 확인하지 않고 $n=${nNo}$인 경우에서 값을 구했다.`],
+              [yy, "$x_1x_2$를 더하지 않고 $y_1y_2$만 구했다."],
+              [P0 + m * m * P0, `$y_1y_2=${times1(m * m, "x_1x_2")}$로 계산하여 나머지 항을 빠뜨렸다.`],
+              [P0 + m * m * P0 + m * nOk * S, `$y_1y_2$를 전개할 때 상수항 $${nOk * nOk}$을 빠뜨렸다.`],
+              [P0 + m * m * P0 + nOk * nOk, `$y_1y_2$를 전개할 때 $${times1(m * nOk, "(x_1+x_2)")}$를 빠뜨렸다.`],
+              [P0 + m * m * P0 - m * nOk * S + nOk * nOk, "근과 계수의 관계에서 두 근의 합의 부호를 반대로 썼다."],
+              [kAt(nOk), "$x_1x_2+y_1y_2$ 대신 상수 $k$의 값을 답했다."],
             ],
-            [yy, "$x_1x_2$를 더하지 않고 $y_1y_2$만 구했다."],
-            [P0 + m * m * P0, `$y_1y_2=${times1(m * m, "x_1x_2")}$로 계산하여 나머지 항을 빠뜨렸다.`],
-            [P0 + m * m * P0 + m * nOk * S, `$y_1y_2$를 전개할 때 상수항 $${nOk * nOk}$을 빠뜨렸다.`],
-            [P0 + m * m * P0 + nOk * nOk, `$y_1y_2$를 전개할 때 $${times1(m * nOk, "(x_1+x_2)")}$를 빠뜨렸다.`],
-            [P0 + m * m * P0 - m * nOk * S + nOk * nOk, "근과 계수의 관계에서 두 근의 합의 부호를 반대로 썼다."],
-            [kAt(nOk), "$x_1x_2+y_1y_2$ 대신 상수 $k$의 값을 답했다."],
-          ],
-          under,
-          asFrac,
+            under,
+            asFrac,
+          ),
         ),
       };
     },

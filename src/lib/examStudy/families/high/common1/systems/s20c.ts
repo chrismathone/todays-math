@@ -64,11 +64,13 @@ const num = (v: number) => n(v);
  * (TTT, FTT, TTF, FTF, TFF)
  */
 export const JUDGE20: readonly (readonly [Sys20, readonly Key20[], number])[] = [
-  [{ a: 2, b: -1, p: 10 }, [["three2"], ["atMid", -8], ["sumYT"]], 5],
+  // 기울기 2와 3. 다른 문항(-1과 2)과 배율만 다른 연립방정식이 되지 않게 고른다.
+  [{ a: 2, b: 3, p: 10 }, [["three2"], ["atMid", -4], ["sumYT"]], 5],
   [{ a: 1, b: 3, p: 10 }, [["atZero"], ["sumXT"], ["noneLow", -15]], 4],
   [{ a: -1, b: 2, p: 5 }, [["atHi"], ["sumYT"], ["sumXF"]], 3],
   [{ a: 3, b: -1, p: 4 }, [["three1"], ["sumYT"], ["noneMid", -1]], 2],
-  [{ a: 1, b: -3, p: 2 }, [["three2"], ["atZero"], ["sumXF"]], 1],
+  // 기울기 2와 -3. 기울기 1과 -3은 바로 위 문항(3과 -1)에 x→2x, y→-2y 를 넣은 것과 같았다.
+  [{ a: 2, b: -3, p: 4 }, [["three2"], ["atZero"], ["sumXF"]], 1],
 ];
 
 /* ── 28: y=cx 꼴의 두 일차식 ── */

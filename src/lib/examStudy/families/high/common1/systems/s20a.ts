@@ -90,7 +90,10 @@ export function intoHomo(g: readonly number[], a: number, c: number) {
           .map((v, i) => (v ? `${i && v > 0 ? "+" : v < 0 ? "-" : ""}${times1(Math.abs(v), "y^2")}` : ""))
           .join("")
       : putX([...g, 0, 0, 0], times1(a, "y"));
-  return `$${put1}=${c}$이고, 정리하면 $${times1(K, "y^2")}=${c}$, 곧 $y^2=${ft(c / K)}$`;
+  // 정리한 식의 y^2의 계수가 1이면 나눌 것이 없으므로 «곧»으로 같은 식을 되풀이하지 않는다.
+  return K === 1
+    ? `$${put1}=${c}$이고, 정리하면 $y^2=${c}$`
+    : `$${put1}=${c}$이고, 정리하면 $${times1(K, "y^2")}=${c}$, 곧 $y^2=${ft(c / K)}$`;
 }
 /** 두 정수의 최대공약수에 첫 수의 부호를 붙인 것. 묶어 낼 공통인수 */
 export function common(a: number, b: number): number {

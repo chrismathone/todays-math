@@ -137,7 +137,7 @@ export const JUDGE: readonly (readonly [
   // (거짓, 참, 참) — 답 ㄴ, ㄷ
   [{ c: 1, p: 4, r: -8 }, [["countF", 0], ["single", 0], ["productT", 1]], 4],
   // (참, 참, 참) — 답 ㄱ, ㄴ, ㄷ
-  [{ c: 3, p: 1, r: -3 }, [["countT", 0], ["always", 0], ["productT", 2]], 5],
+  [{ c: 3, p: 1, r: -3 }, [["countT", 0], ["alwaysPairs", 0], ["productT", 2]], 5],
 ];
 
 /* ── 27: 그림 ── */
@@ -292,7 +292,7 @@ export const deepHigh: readonly HighSpec[] = [
           `근과 계수의 관계에서 $\\alpha_1+\\alpha_2=${St}$, $\\alpha_1\\alpha_2=${Pt}$이므로 $\\alpha_1^2+\\alpha_2^2=(\\alpha_1+\\alpha_2)^2-2\\alpha_1\\alpha_2=${St.includes("\\dfrac") ? `\\left(${St}\\right)` : `(${St})`}^2-2${A / g2 === 1 ? `(${Pt})` : `\\times ${Pt}`}=${vertex}$이다. 해가 한 쌍뿐일 때도 중근을 두 번 센 것과 같으므로 이 식이 그대로 성립한다.`,
           inside
             ? `이 식을 $k$에 대한 이차함수로 보면 꼭짓점은 $k=${ft(kv)}$일 때이고 이 값은 범위 $${range}$에 속하므로, $k=${ft(kv)}$일 때 최솟값 $${ft(min)}$을 가진다. 이때 $D=${ft(D1 * kv + D0)}$로 양수이므로 실수인 두 해가 있다.`
-            : `이 식을 $k$에 대한 이차함수로 보면 꼭짓점은 $k=${ft(kv)}$일 때이고 이 값은 범위 $${range}$ 밖에 있다. 범위에서 $k$의 값이 ${up ? "커질수록" : "작아질수록"} $\\alpha_1^2+\\alpha_2^2$의 값도 커지므로 $k=${ft(bound)}$일 때 최솟값 $${ft(min)}$을 가진다. 이때 $D=0$이므로 해는 한 쌍뿐이고 $\\alpha_1=\\alpha_2=${ft(x0)}$이다.`,
+            : `이 식을 $k$에 대한 이차함수로 보면 꼭짓점은 $k=${ft(kv)}$일 때이고 이 값은 범위 $${range}$ 밖에 있다. 범위에서 $k$의 값이 ${up ? "커질수록" : "작아질수록"} $\\alpha_1^2+\\alpha_2^2$의 값${up ? "도" : "은"} 커지므로 $k=${ft(bound)}$일 때 최솟값 $${ft(min)}$을 가진다. 이때 $D=0$이므로 해는 한 쌍뿐이고 $\\alpha_1=\\alpha_2=${ft(x0)}$이다.`,
           `따라서 구하는 최솟값은 $${ft(min)}$이다.`,
         ],
         wrong: slips(

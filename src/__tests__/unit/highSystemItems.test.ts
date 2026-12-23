@@ -7,7 +7,7 @@ import {
   HIGH_LESSON_SPECS,
   highItemFamilies,
 } from "@/lib/examStudy/families/high";
-import { E, put, same } from "@/lib/examStudy/families/high/check";
+import { E, coef, put, same, type Sum } from "@/lib/examStudy/families/high/check";
 import {
   givenAnswer,
   looseDiscriminant,
@@ -15,9 +15,12 @@ import {
 } from "@/lib/examStudy/families/high/common1/roots/wording";
 import { systemLessons } from "@/lib/examStudy/families/high/common1/systems";
 import { JUDGE } from "@/lib/examStudy/families/high/common1/systems/s19d";
+import { realPairs } from "@/lib/examStudy/families/high/common1/systems/s19a";
 import {
+  beliefs,
   boxedAll,
   claim,
+  consistent,
   holds,
   misjudged,
 } from "@/lib/examStudy/families/high/common1/systems/s19judge";
@@ -34,6 +37,7 @@ import {
   real,
   reduced,
   side,
+  size,
   solveSystem,
   toSumProduct,
 } from "@/lib/examStudy/families/high/common1/systems/check";
@@ -486,5 +490,364 @@ describe("연립이차방정식의 유형", () => {
         highFigureFault({ ...item, figureSpec: null, figureSvg: "<svg/>" }, f),
       ).toBe("그림이 없는 유형입니다.");
     }
+  });
+});
+
+/* ── 독립 검토의 반영(2026-12-23): 오답 · 조건 · 중복을 발문에서 다시 세워 견준다 ── */
+
+const specOf = (lesson: string, key: string) => {
+  const s = systemLessons
+    .find((l) => l.lesson === lesson)!
+    .specs.find((t) => t.key === key);
+  expect(s, `${lesson} ${key}`).toBeDefined();
+  return s!;
+};
+/** `$-\dfrac{3}{2}$`, `$4$` 를 수로 */
+const valueOf = (t: string) => {
+  const m = t.match(/^\$(-?)(?:\\dfrac\{(\d+)\}\{(\d+)\}|(\d+))\$$/);
+  expect(m, t).not.toBeNull();
+  return (m![1] ? -1 : 1) * (m![4] ? Number(m![4]) : Number(m![2]) / Number(m![3]));
+};
+const near = (u: number, v: number) => Math.abs(u - v) < 1e-6;
+/** 두 식의 실수인 해를 수로 */
+const pairsOf = (f: string, g: string) =>
+  realPairs(side(f), side(g)).map(([x, y]) => [size(x), size(y)] as const);
+/** 일차식 `y=Lx+a` 의 L */
+const slopeOf = (line: string) => {
+  const f = side(line);
+  return -size(coef(coef(f, "x", 1), "y", 0)) / size(coef(coef(f, "x", 0), "y", 1));
+};
+/** 이차식의 계수 [x^2, xy, y^2, x, y] */
+const quadOf = (text: string) =>
+  [[2, 0], [1, 1], [0, 2], [1, 0], [0, 1]].map(([i, j]) =>
+    size(coef(coef(side(`${text}=0`), "x", i), "y", j)),
+  );
+
+/** 식의 항: x^i y^j 의 수 계수와, 상수 문자(k 등)가 붙은 상수항의 계수 */
+function termsOf(text: string) {
+  const plain = text.replace(/\\[a-zA-Z]+/g, "");
+  const letters = [...new Set(plain.match(/[a-wz]/g) ?? [])];
+  const f = side(text);
+  const nums: [string, number][] = [];
+  const marks: [string, number][] = [];
+  for (let i = 0; i <= 2; i++)
+    for (let j = 0; i + j <= 2; j++) {
+      const c = coef(coef(f, "x", i), "y", j);
+      const zero = letters.reduce((s: Sum, l) => coef(s, l, 0), c);
+      if (Math.abs(size(zero)) > 1e-9) nums.push([`${i}${j}`, size(zero)]);
+      for (const l of letters) {
+        const one = letters.filter((o) => o !== l).reduce((s: Sum, o) => coef(s, o, 0), coef(c, l, 1));
+        if (Math.abs(size(one)) > 1e-9) marks.push([`${i}${j}${l}`, size(one)]);
+      }
+    }
+  // 상수 문자가 x, y에 곱해진 식(ax+by=… 꼴)은 문자의 값이 발문의 다른 자료(주어진 해 등)로 정해지므로
+  // 식만으로는 같은 문항인지 가릴 수 없다. 그런 식은 읽지 않는다.
+  if (marks.some(([m]) => !m.startsWith("00"))) throw Error(`상수 문자가 미지수에 곱해진 식: ${text}`);
+  return { nums, marks };
+}
+/**
+ * x→sx, y→ty (swap 이면 x, y를 맞바꿈) 한 뒤 식마다 배수를 지운 글. 상수 문자는 연립방정식 전체에서
+ * 한 배수로만 바꿀 수 있으므로(k→ck), 처음 나온 그 문자의 계수로 나누어 적는다.
+ */
+function scaledKey(eqs: readonly ReturnType<typeof termsOf>[], s: number, t: number, swap: boolean) {
+  const rows = eqs
+    .map(({ nums, marks }) => {
+      const ent = nums
+        .map(([k, v]) => {
+          const [i, j] = [Number(k[0]), Number(k[1])];
+          return [swap ? `${j}${i}` : `${i}${j}`, v * s ** i * t ** j] as const;
+        })
+        .sort(([a], [b]) => (a < b ? -1 : 1));
+      const lead = ent[0]?.[1] ?? 1;
+      return {
+        head: ent.map(([k, v]) => `${k}:${(v / lead).toFixed(6)}`).join(","),
+        letters: marks.map(([m, v]) => [m, v / lead] as const).sort(([a], [b]) => (a < b ? -1 : 1)),
+      };
+    })
+    .sort((a, b) => (a.head < b.head ? -1 : a.head > b.head ? 1 : 0));
+  const base = new Map<string, number>();
+  for (const r of rows) for (const [m, v] of r.letters) if (!base.has(m.slice(2))) base.set(m.slice(2), v);
+  return rows
+    .map((r) => `${r.head}|${r.letters.map(([m, v]) => `${m}:${(v / base.get(m.slice(2))!).toFixed(6)}`).join(",")}`)
+    .join("&");
+}
+const SCALES = [1, 2, 3, 1 / 2, 1 / 3, 2 / 3, 3 / 2].flatMap((v) => [v, -v]);
+/** 같은 유형 안에서 x, y를 배수로 바꾸면(맞바꿈 포함) 같아지는 연립방정식의 짝 */
+function scaledTwins(systems: readonly (readonly string[])[]) {
+  const eqs = systems.map((list) => list.map(termsOf));
+  const owner = new Map<string, number>();
+  eqs.forEach((e, n) => owner.set(scaledKey(e, 1, 1, false), n));
+  const twins: [number, number][] = [];
+  eqs.forEach((e, n) => {
+    for (const s of SCALES)
+      for (const t of SCALES)
+        for (const swap of [false, true]) {
+          const m = owner.get(scaledKey(e, s, t, swap));
+          if (m !== undefined && m > n && !twins.some(([a, b]) => a === n && b === m)) twins.push([n, m]);
+        }
+  });
+  return twins;
+}
+
+describe("독립 검토의 반영 — 오답 · 조건 · 중복", () => {
+  it("HC10219 61~65: 우변의 부호를 틀린 오답은 그 잘못된 식의 판별식까지 확인한 값 하나다", () => {
+    const s = specOf("HC10219", "constant-from-sum-of-x");
+    // y=Lx+a 를 넣은 x의 이차방정식에서 두 근의 곱이 P이고 판별식이 양수인 a (rr 은 좌변으로 옮긴 우변)
+    const solveA = (line: string, lhs: string, rr: number, P: number) => {
+      const L = slopeOf(line);
+      const [A, B, C, D, Ey] = quadOf(lhs);
+      const lead = A + B * L + C * L * L;
+      // C a^2 + Ey a - rr = P·lead
+      const [qa, qb, qc] = [C, Ey, -rr - P * lead];
+      const disc = qb * qb - 4 * qa * qc;
+      if (disc < 0) return [];
+      const as = qa ? [(-qb - Math.sqrt(disc)) / (2 * qa), (-qb + Math.sqrt(disc)) / (2 * qa)] : [-qc / qb];
+      return as.filter((a) => {
+        const xc = (B + 2 * C * L) * a + D + Ey * L;
+        return xc * xc - 4 * lead * (C * a * a + Ey * a - rr) > 1e-9;
+      });
+    };
+    let signSlips = 0;
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const [line, lhs, r, P] = it.slots as [string, string, number, number];
+      expect(solveA(line, lhs, r, P).map((v) => Math.round(v * 1e6) / 1e6)).toEqual([valueOf(it.answer)]);
+      for (const [w, why] of it.wrong ?? []) {
+        if (!why.includes("부호를 바꾸지 않았다")) continue;
+        signSlips += 1;
+        // 우변을 부호 그대로 옮긴 식에서도 판별식까지 확인하면 값이 하나로 정해지고, 그 값이 보기이다.
+        const got = solveA(line, lhs, -r, P);
+        expect(got, why).toHaveLength(1);
+        expect(near(got[0], typeof w === "number" ? w : valueOf(String(w))), why).toBe(true);
+      }
+    }
+    expect(signSlips).toBeGreaterThan(0);
+  });
+
+  it("HC10219 66~70: «0이 아닌» 조건을 빼면 정수 k의 끝값이 달라진다", () => {
+    const s = specOf("HC10219", "extreme-constant-for-real-pairs");
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const [line, curve] = it.slots as [string, string];
+      const end = (nonzero: boolean) => {
+        const ks = Array.from({ length: 81 }, (_, i) => i - 40).filter(
+          (k) =>
+            pairsOf(line, curve.replace("k", `(${k})`)).filter(
+              ([x, y]) => !nonzero || (Math.abs(x) > 1e-9 && Math.abs(y) > 1e-9),
+            ).length === 2,
+        );
+        return it.form ? Math.min(...ks) : Math.max(...ks);
+      };
+      expect(end(true), it.answer).toBe(valueOf(it.answer));
+      expect(end(false), it.answer).not.toBe(end(true));
+    }
+  });
+
+  it("HC10219 121~125: 한 보기의 설명 안에서 두 판단이 같은 k를 다르게 세지 않는다", () => {
+    const check = (rename: (key: string) => string) =>
+      JUDGE.flatMap(([S, keys, place]) => {
+        const claims = keys.map(([key, k0]) => claim(S, key, k0));
+        const truth = keys.map(([key, k0]) => holds(S, key, k0));
+        return boxedAll(claims, place).sets.map((set) => {
+          const missed = [0, 1, 2].map((i) => set.includes(i) !== truth[i]);
+          return consistent(
+            S,
+            keys.flatMap(([key, k0], i) =>
+              beliefs(S, rename(key) as typeof key, k0, missed[i]),
+            ),
+          );
+        });
+      });
+    expect(check((key) => key).every(Boolean)).toBe(true);
+    // 고치기 전의 까닭(124번: «항상 성립»을 k=±1/s 에서 해가 없다고 본 것)은 이 검사에 걸린다.
+    expect(check((key) => (key === "alwaysPairs" ? "always" : key)).some((ok) => !ok)).toBe(true);
+  });
+
+  it("HC10220 76~80: 두 경우가 모두 양수인 해를 주고 자릿수의 조건이 하나를 고른다", () => {
+    const s = specOf("HC10220", "two-digit-number-from-factored-relation");
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const [ab, sum, v] = it.slots as number[];
+      const [swap, sq] = [(it.form ?? 0) >> 1, (it.form ?? 0) & 1];
+      const f = swap ? `y^2+${ab}x^2-${sum}xy=0` : `x^2+${ab}y^2-${sum}xy=0`;
+      const g = sq ? `x^2+y^2=${v}` : `xy=${v}`;
+      const positive = pairsOf(f, g).filter(([x, y]) => x > 0 && y > 0);
+      // 자릿수의 조건을 빼면 양수인 해가 두 쌍 남아 답이 하나로 정해지지 않는다.
+      expect(positive.length, it.answer).toBeGreaterThanOrEqual(2);
+      const digits = positive.filter(
+        ([x, y]) => Number.isInteger(Math.round(x * 1e9) / 1e9) && Number.isInteger(Math.round(y * 1e9) / 1e9) && x <= 9 && y <= 9,
+      );
+      expect(digits, it.answer).toHaveLength(1);
+      expect(it.answer).toBe(`$${Math.round(10 * digits[0][0] + digits[0][1])}$`);
+    }
+  });
+
+  it("같은 유형 안에서 x, y를 배수로 바꾸면 같아지는 연립방정식을 쓰지 않는다", () => {
+    // 고치기 전의 HC10220 121 · 124번은 x, y를 두 배로 하고 k를 네 배로 보면 같았다 — 이 검사가 그것을 잡는다.
+    expect(
+      scaledTwins([
+        ["2x^2+xy-y^2=0", "x^2+y^2-5x=k"],
+        ["2x^2+xy-y^2=0", "x^2+y^2-10x=k"],
+      ]),
+    ).toEqual([[0, 1]]);
+    // 이 검사가 더 찾은 짝: HC10220 116 · 117번(x→2x, y→-2y), 122 · 123번(x→2x, y→-2y).
+    expect(
+      scaledTwins([
+        ["x^2-6xy+8y^2=0", "x^2+y^2+10y=k"],
+        ["x^2+6xy+8y^2=0", "x^2+y^2-5y=k"],
+      ]),
+    ).toEqual([[0, 1]]);
+    expect(
+      scaledTwins([
+        ["3x^2+2xy-y^2=0", "x^2+y^2-4x=k"],
+        ["3x^2-2xy-y^2=0", "x^2+y^2-2x=k"],
+      ]),
+    ).toEqual([[0, 1]]);
+    // 같은 k가 두 식에 함께 들어 있으면 k의 배수는 두 식에 같이 걸린다 — 두 식 사이 k 계수의 비가 다르면 다른 문항이다.
+    expect(
+      scaledTwins([
+        ["x^2+y^2=2k+12", "xy=3k-6"],
+        ["x^2+y^2=4k+12", "xy=3k-6"],
+      ]),
+    ).toEqual([]);
+    let checked = 0;
+    for (const f of families) {
+      const systems = itemsOf(f).map((item) =>
+        [...item.content.matchAll(/\\begin\{cases\}(.*?)\\end\{cases\}/g)].flatMap(([, body]) =>
+          body.split("\\\\").map((e) => e.trim()),
+        ),
+      );
+      if (systems.some((list) => !list.length)) continue;
+      let twins: [number, number][];
+      try {
+        twins = scaledTwins(systems);
+      } catch {
+        continue; // 검산 도구가 읽지 못하는 식(분수 계수 등)은 건너뛴다.
+      }
+      checked += 1;
+      expect(twins, f.id).toEqual([]);
+    }
+    expect(checked).toBeGreaterThanOrEqual(40);
+  });
+
+  it("HC10221 96~100: 판별식으로 버리는 n의 값에서 구한 값은 정답과 다르고 보기에 있다", () => {
+    const s = specOf("HC10221", "sum-of-products-of-coordinates-with-constant-from-product-condition");
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const dropped = (it.wrong ?? []).find(([, why]) => why.includes("판별식을 확인하지 않고"));
+      expect(dropped, it.answer).toBeDefined();
+      expect(dropped![0]).not.toBe(it.answer);
+    }
+    // 고치기 전의 96 · 99번 계수는 생성 단계에서 멈춘다.
+    expect(() => s.make([1, 1, -1, 1, 1, 4], [2, 2, -2, 1, 3], 1, 2, 2, 0)).toThrow(/버리는 n의 값/);
+    expect(() => s.make([1, 3, 1, 1, -1, 4], [2, 6, 2, 1, -1], 1, 2, 2, 0)).toThrow(/버리는 n의 값/);
+  });
+
+  it("HC10221 91~95: 두 경우가 모두 실수인 해를 주고, x의 부호 조건을 빼면 답이 달라진다", () => {
+    const s = specOf("HC10221", "sum-for-real-pair-with-signed-x-after-scaling-constants");
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const [f, g] = it.slots as [string, string];
+      const all = pairsOf(f, g);
+      expect(all, it.answer).toHaveLength(4);
+      const sums = (list: typeof all) => list.map(([x, y]) => x + y);
+      // form 0: x<0인 것의 최댓값, form 1: x>0인 것의 최솟값
+      const best = (list: typeof all) => (it.form ? Math.min(...sums(list)) : Math.max(...sums(list)));
+      const signed = all.filter(([x]) => (it.form ? x > 0 : x < 0));
+      expect(signed, it.answer).toHaveLength(2);
+      expect(near(best(signed), valueOf(it.answer)), it.answer).toBe(true);
+      expect(near(best(all), best(signed)), it.answer).toBe(false);
+    }
+  });
+
+  it("HC10221 81~85: m의 두 값 가운데 부호 조건이 하나를 고르고, 조건을 빼면 a가 하나로 정해지지 않는다", () => {
+    const s = specOf("HC10221", "constants-and-other-pair-from-given-pair");
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const [first, second, given] = it.slots as [string, string, string];
+      const x0 = Number(given.match(/-?\d+/)![0]);
+      // 둘째 식에 x=x0, y=m 을 넣은 m의 이차방정식
+      const at = put(side(second.replaceAll("y", "m")), "x", x0);
+      const [A, B, C] = [2, 1, 0].map((i) => size(coef(at, "m", i)));
+      const r = Math.sqrt(B * B - 4 * A * C);
+      const ms = [(-B - r) / (2 * A), (-B + r) / (2 * A)];
+      const aOf = (m: number) => {
+        const h = put(put(side(first), "x", x0), "y", m);
+        return -size(coef(h, "a", 0)) / size(coef(h, "a", 1));
+      };
+      const kept = ms.filter((m) => (it.form ? m < 0 : m > 0));
+      expect(kept, it.answer).toHaveLength(1);
+      expect(it.answer).toContain(`$a=${aOf(kept[0])}$, $m=${kept[0]}$`);
+      expect(near(aOf(ms[0]), aOf(ms[1])), it.answer).toBe(false);
+    }
+  });
+
+  it("HC10221 131~135: k의 범위가 최댓값의 자리를 옮기고, 범위를 빼면 최댓값이 달라진다", () => {
+    const s = specOf("HC10221", "largest-sum-of-coordinates-as-product-constant-varies");
+    for (const a of s.args) {
+      const it = s.make(...a);
+      const [gT, q] = it.slots as [string, string];
+      const g = Number(gT);
+      const f = side(q);
+      const [a2, b2, A] = [[2, 0], [1, 1], [0, 0]].map(([i, j]) => size(coef(coef(f, "x", i), "y", j)));
+      // k를 1/24 간격으로 넣는다. xy=k 이고 x^2+y^2=S 인 실수 x, y가 있는 것은 S≥2|k| 와 같고, 그때 x+y의 가장 큰 값은 √(S+2k)이다.
+      const top = (inRange: (k: number) => boolean) => {
+        let best = -Infinity;
+        for (let j = -2400; j <= 2400; j++) {
+          const k = j / 24;
+          const S = (-A - b2 * k) / a2;
+          if (inRange(k) && S >= 2 * Math.abs(k) - 1e-12) best = Math.max(best, Math.sqrt(S + 2 * k));
+        }
+        return best;
+      };
+      const kept = top((k) => (it.form ? k >= g : k <= g));
+      expect(near(kept, valueOf(it.answer)), it.answer).toBe(true);
+      // 범위를 빼면 접점의 값으로 바뀌거나(u^2 이 k와 함께 커질 때) 재는 끝까지 커진다.
+      expect(top(() => true), it.answer).toBeGreaterThan(kept + 1e-6);
+    }
+  });
+
+  it("채점 기준이 x를 먼저 구하지 않는 길을 허용하면 뒤의 기준도 그 길을 허용한다", () => {
+    let count = 0;
+    for (const f of families.filter((g) => g.formats[0] === "서술형"))
+      for (const item of itemsOf(f)) {
+        const alts = ((item.rubric as { criteria?: { alternatives?: string[] }[] } | undefined)?.criteria ?? []).map((c) => (c.alternatives ?? []).join(" "));
+        const at = alts.findIndex((t) => /에 대하여 풀어 대입해도/.test(t) && t.includes("$x$에 대하여"));
+        if (at < 0) continue;
+        count += 1;
+        expect(
+          alts.slice(at + 1).some((t) => /\$y\$에 대한 이차방정식|\$y\$의 값을 먼저/.test(t)),
+          f.id,
+        ).toBe(true);
+      }
+    expect(count).toBeGreaterThan(0);
+  });
+
+  it("채점 기준의 만점 다른 풀이 · 부분 점수 · 흔한 오류가 같은 문장을 나눠 갖지 않는다", () => {
+    type Criterion = {
+      alternatives?: string[];
+      errors?: string[];
+      scoring?: { partial?: { condition: string }[] };
+    };
+    const sentences = (t: string) =>
+      t.split(/(?<=다\.)\s+/).map((s) => s.trim()).filter((s) => s.length > 8);
+    let count = 0;
+    for (const f of families.filter((g) => g.formats[0] === "서술형"))
+      for (const item of itemsOf(f))
+        for (const c of (item.rubric as { criteria?: Criterion[] } | undefined)?.criteria ?? []) {
+          count += 1;
+          const alts = new Set((c.alternatives ?? []).flatMap(sentences));
+          const partial = (c.scoring?.partial ?? []).flatMap((p) => sentences(p.condition));
+          const errors = (c.errors ?? []).flatMap(sentences);
+          for (const s of [...partial, ...errors]) expect(alts.has(s), `${f.id}: ${s}`).toBe(false);
+          for (const s of partial) expect(errors.includes(s), `${f.id}: ${s}`).toBe(false);
+        }
+    expect(count).toBeGreaterThan(0);
+  });
+
+  it("해설에 같은 식을 «곧»으로 되풀이하지 않는다", () => {
+    for (const f of families)
+      for (const item of itemsOf(f))
+        expect(textOf(item).match(/\$([^$\n]+)\$, 곧 \$\1\$/)?.[0], f.id).toBeUndefined();
   });
 });
