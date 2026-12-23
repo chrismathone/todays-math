@@ -263,6 +263,36 @@ describe("한 학생의 답과 판정", () => {
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
+    it("한 학생에게 모두 20번까지 — 남은 만큼만 고를 수 있고, 다 열면 단추 대신 까닭이 선다", async () => {
+      const task = await w.give();
+      for (let from = 0; from < 15; from += 5)
+        await w.service.grantAttempts(w.access, task.id, LEE, {
+          from,
+          count: 5,
+        });
+      await w.service.grantAttempts(w.access, task.id, LEE, {
+        from: 15,
+        count: 3,
+      });
+      await openStudent("이둘");
+      click("더 열 횟수 늘리기");
+      expect(
+        screen.getByRole("button", { name: "더 열 횟수 늘리기" }),
+      ).toBeDisabled();
+      click("응시 횟수 더 열기");
+      await screen.findByText("응시 횟수를 2번 더 열었습니다.");
+      expect(screen.getByText(/· 모두 23번까지/)).toBeVisible();
+      expect(
+        screen.queryByRole("button", { name: "응시 횟수 더 열기" }),
+      ).toBeNull();
+      expect(
+        screen.getByText("응시 횟수를 더 열 수 있는 만큼 모두 열었습니다."),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: "대상에서 빼기" }),
+      ).toBeEnabled();
+    });
+
     it("그사이 취소한 과제 · 뺀 학생 — 서버의 까닭을 그대로 보이고, 더는 누를 수 없다", async () => {
       const task = await w.give();
       await openStudent("이둘");

@@ -13,12 +13,14 @@
 import { noteCharEm, noteParagraphLines } from "@/lib/examReport/v2Note";
 
 import {
+  averageScore,
   groupCountText,
   NO_NAME,
   resultGroups,
   resultSummary,
   targetResult,
   type ReadingResultSummary,
+  type ReadingScore,
   type ReadingTargetResult,
 } from "./model";
 import type { ReadingTarget, ReadingTaskDetail } from "./source";
@@ -78,9 +80,9 @@ export interface ResultSheetPage {
   rows: ResultSheetRow[];
   /** 반 평균 줄과 메모 칸 — 그 반의 마지막 장에만 */
   closing: {
-    first: number | null;
-    best: number | null;
-    last: number | null;
+    first: ReadingScore | null;
+    best: ReadingScore | null;
+    last: ReadingScore | null;
     memoLines: number;
   } | null;
   /** 어림한 높이(메모 칸은 가장 낮을 때) */
@@ -92,11 +94,6 @@ const widthEm = (text: string) =>
 /** 폭 표는 보통 굵기의 것이다 — 굵은 글은 넓게 본다 */
 const linesIn = (text: string, px: number, font: number, wider: number) =>
   noteParagraphLines(text, px / font / wider);
-
-const average = (scores: readonly number[]) =>
-  scores.length
-    ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length)
-    : null;
 
 function rowOf(target: ReadingTarget, passMark: number | null): ResultSheetRow {
   const result = targetResult(target, passMark);
@@ -141,12 +138,8 @@ export function resultSheets(
           : done.filter((row) => row.result.last!.score >= passMark).length,
       pendingStudents: live.filter((row) => row.result.pending).length,
     };
-    const scores = (pick: "first" | "best") =>
-      average(
-        done.flatMap(({ result }) =>
-          result[pick] ? [result[pick].score] : [],
-        ),
-      );
+    const mean = (pick: "first" | "best" | "last") =>
+      averageScore(done.flatMap(({ result }) => result[pick] ?? []));
     // 옆에 «(이어서)»가 설 자리를 남기고, 명조라 폭 표보다 넓게 본다 — 적게 어림하면 꼬리말이 잘린다
     const headPx =
       SHEET_PX.head +
@@ -182,9 +175,9 @@ export function resultSheets(
           ...page,
           rows: rest,
           closing: {
-            first: scores("first"),
-            best: scores("best"),
-            last: summary.average,
+            first: mean("first"),
+            best: mean("best"),
+            last: mean("last"),
             memoLines: Math.min(
               MEMO.lines,
               Math.max(1, Math.floor((memoPx - MEMO.chrome) / MEMO.line)),

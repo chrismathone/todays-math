@@ -244,6 +244,13 @@ describe("마지막 응시에 나오지 않은 오답 — 횟수를 더 열면 �
       { extraAttempts: 1 },
       today,
     ],
+    [
+      "더 열 수 있는 횟수까지 다 썼다 — 더 열어 줄 수 없다",
+      {},
+      {},
+      { extraAttempts: 20, attempts: attempts(25, ...Array(21).fill(50)) },
+      today,
+    ],
     ["목표에 이미 닿았다", { passMark: 50 }, {}, {}, today],
     ["받는 기간이 지났다", {}, {}, {}, "2027-01-07"],
     ["취소한 과제", {}, { cancelledAt: at }, {}, today],

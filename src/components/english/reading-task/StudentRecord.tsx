@@ -11,11 +11,14 @@
  */
 import { useState } from "react";
 
+import { ENGLISH_READING_GRANT_MAX } from "@/contracts/englishReading.contract";
+
 import { Icon, Seg, Stepper } from "../listening/practice-teacher/parts";
 import s from "../listening/practice-teacher/practiceTeacher.module.css";
 import {
   answerText,
   attemptText,
+  grantLeft,
   JUDGE_TEXT,
   keptPicks,
   keyText,
@@ -59,7 +62,7 @@ export function StudentRecord({
     source.record(task.id, studentId, signal),
   );
   const [picks, setPicks] = useState<Record<string, ReadingPick>>({});
-  const [count, setCount] = useState(1);
+  const [chosen, setChosen] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -70,6 +73,11 @@ export function StudentRecord({
   const picked = Object.keys(verdicts).length;
   const leftOut =
     record && !cancelled ? wrongsLeftOut(task, record, source.today()) : 0;
+  /** 한 번에 더 열 수 있는 횟수 — 남은 것이 적으면 그만큼까지만 고른다 */
+  const most = record
+    ? Math.min(ENGLISH_READING_GRANT_MAX, grantLeft(record))
+    : 0;
+  const count = Math.min(chosen, most);
 
   /** 바꾸고 돌려받은 기록을 그 자리에 놓는다. 거절(409)이면 보던 것이 낡은 것이다 — 다시 읽어 지금 것을 보이고 까닭을 적는다 */
   async function change(
@@ -172,22 +180,30 @@ export function StudentRecord({
         </span>
         {record && !record.revokedAt && !cancelled ? (
           <div className={t.actions}>
-            <Stepper
-              label="더 열 횟수"
-              value={count}
-              unit="번"
-              min={1}
-              max={5}
-              onChange={setCount}
-            />
-            <button
-              type="button"
-              className={s.btn}
-              disabled={busy}
-              onClick={() => void grant(record)}
-            >
-              응시 횟수 더 열기
-            </button>
+            {most ? (
+              <>
+                <Stepper
+                  label="더 열 횟수"
+                  value={count}
+                  unit="번"
+                  min={1}
+                  max={most}
+                  onChange={setChosen}
+                />
+                <button
+                  type="button"
+                  className={s.btn}
+                  disabled={busy}
+                  onClick={() => void grant(record)}
+                >
+                  응시 횟수 더 열기
+                </button>
+              </>
+            ) : (
+              <span className={s.note}>
+                응시 횟수를 더 열 수 있는 만큼 모두 열었습니다.
+              </span>
+            )}
             <button
               type="button"
               className={s.btn}

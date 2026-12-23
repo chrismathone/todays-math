@@ -287,8 +287,30 @@ describe("반 평균 줄", () => {
         target({ attempts: attempts(100), revokedAt: at }),
       ]),
     );
-    expect(page!.closing).toMatchObject({ first: 33, best: 63, last: 53 });
-    expect(page!.closing!.last).toBe(page!.numbers!.average);
+    const fixed = (score: number) => ({ score, provisional: false });
+    expect(page!.closing).toMatchObject({
+      first: fixed(33),
+      best: fixed(63),
+      last: fixed(53),
+    });
+    expect(page!.closing!.last!.score).toBe(page!.numbers!.average);
+  });
+
+  it("세 평균은 저마다 잠정인지를 안다 — 최근이 확정돼도 1차에 판정 대기가 남았으면 1차 평균은 잠정이다", () => {
+    const [page] = resultSheets(
+      task([
+        target({ attempts: attempts([20, 1], 80) }),
+        target({ attempts: attempts(40) }),
+        // 뺀 학생의 잠정은 옮지 않는다
+        target({ attempts: attempts([0, 3]), revokedAt: at }),
+      ]),
+    );
+    expect(page!.numbers!.provisional).toBe(false);
+    expect(page!.closing).toMatchObject({
+      first: { score: 30, provisional: true },
+      best: { score: 60, provisional: false },
+      last: { score: 60, provisional: false },
+    });
   });
 });
 

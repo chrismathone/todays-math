@@ -252,9 +252,13 @@ export function ResultSheet({
             {closing ? (
               <tr className={r.average}>
                 <td>반 평균</td>
-                <td>{closing.first ?? "—"}</td>
-                <td>{closing.best ?? "—"}</td>
-                <td>{closing.last ?? "—"}</td>
+                {[closing.first, closing.best, closing.last].map(
+                  (value, index) => (
+                    <td key={index}>
+                      <Score value={value} />
+                    </td>
+                  ),
+                )}
                 <td colSpan={3} />
               </tr>
             ) : null}
@@ -278,8 +282,8 @@ export function ResultSheet({
 
       <footer className={r.foot}>
         <span>
-          평균 = 제출한 학생의 최근 점수, 뺀 학생은 세지 않음 · 잠정 = 판정 대기
-          문항이 남아 점수가 오를 수 있음
+          평균은 제출한 학생만, 뺀 학생은 세지 않음 · 잠정 = 판정 대기 문항이
+          남아 점수가 오를 수 있음
         </span>
         <span>
           {printedOn} · {page.no} / {page.of}

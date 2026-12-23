@@ -384,12 +384,16 @@ export type EnglishReadingJudge = z.infer<typeof englishReadingJudgeSchema>;
 // 응시 횟수 더 열기(교사)
 // ─────────────────────────────────────────────
 
+/** 한 학생에게 더 열 수 있는 횟수 — 통틀어, 그리고 한 번에. 앞의 것은 표의 CHECK(`extra_attempts` 0 ~ 20)와 같은 수다 */
+export const ENGLISH_READING_EXTRA_ATTEMPTS_MAX = 20;
+export const ENGLISH_READING_GRANT_MAX = 5;
+
 /**
  * 한 학생에게 응시 횟수를 `count` 번 더 연다. `from` 은 교사가 보고 있던 «지금까지 더 연 횟수»(학생 기록의 `extraAttempts`)다 —
- * 그 값일 때만 더한다. 응답을 잃고 다시 보낸 요청이 두 번 더해지지 않게.
+ * 그 값일 때만 더한다. 응답을 잃고 다시 보낸 요청이 두 번 더해지지 않게. 통틀어 상한을 넘는 요청은 깎아 받지 않고 거절한다(서비스).
  */
 export const englishReadingGrantSchema = z.strictObject({
   from: z.number().int().min(0),
-  count: z.number().int().min(1).max(5),
+  count: z.number().int().min(1).max(ENGLISH_READING_GRANT_MAX),
 });
 export type EnglishReadingGrant = z.infer<typeof englishReadingGrantSchema>;

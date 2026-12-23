@@ -1,8 +1,9 @@
 /** 지문 과제 교사 화면의 말과 셈 — 기간 · 규칙 요약 · 차수 · 반별 결과 · 정답과 판정의 글. 순수 함수다. */
-import type {
-  EnglishReadingKey,
-  EnglishReadingRelease,
-  EnglishReadingRules,
+import {
+  ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
+  type EnglishReadingKey,
+  type EnglishReadingRelease,
+  type EnglishReadingRules,
 } from "@/contracts/englishReading.contract";
 
 import { planNextReadingAttempt } from "@/lib/english/reading/attempt";
@@ -132,6 +133,19 @@ export function targetResult(
   };
 }
 
+/** 점수들의 평균 — 하나라도 잠정이면 평균도 잠정이다. 없으면 null */
+export const averageScore = (
+  scores: readonly ReadingScore[],
+): ReadingScore | null =>
+  scores.length
+    ? {
+        score: Math.round(
+          scores.reduce((sum, entry) => sum + entry.score, 0) / scores.length,
+        ),
+        provisional: scores.some((entry) => entry.provisional),
+      }
+    : null;
+
 export interface ReadingResultSummary {
   /** 한 번이라도 제출한 학생 · 받는 학생 — 뺀 학생은 어디에도 들지 않는다 */
   submitted: number;
@@ -150,15 +164,12 @@ export function resultSummary(
     .filter((target) => !target.revokedAt)
     .map((target) => targetResult(target, null));
   const scores = live.flatMap((row) => (row.last ? [row.last] : []));
+  const mean = averageScore(scores);
   return {
     submitted: scores.length,
     live: live.length,
-    average: scores.length
-      ? Math.round(
-          scores.reduce((sum, entry) => sum + entry.score, 0) / scores.length,
-        )
-      : null,
-    provisional: scores.some((entry) => entry.provisional),
+    average: mean?.score ?? null,
+    provisional: mean?.provisional ?? false,
     pending: live.reduce((sum, row) => sum + row.pending, 0),
   };
 }
@@ -275,6 +286,10 @@ export function keptPicks(
   };
 }
 
+/** 이 학생에게 더 열어 줄 수 있는 남은 횟수 */
+export const grantLeft = (record: ReadingStudentRecord): number =>
+  Math.max(0, ENGLISH_READING_EXTRA_ATTEMPTS_MAX - record.extraAttempts);
+
 /**
  * 마지막 응시에 나오지 않은 오답의 수 — **횟수를 더 열면 다시 풀 수 있을 때만** 센다(아니면 0). 판정이 늦어 그 전에 시작한 재응시에서
  * 빠진 문항이다(`judgeReadingAttempts` 의 «남는 한계»). 다시 풀 수 있는지는 학생 쪽과 같은 함수에 «횟수가 하나 더 있다면»으로 묻는다.
@@ -293,6 +308,7 @@ export function wrongsLeftOut(
     !last ||
     last.score === null ||
     attempts.length < task.rules.maxAttempts + record.extraAttempts ||
+    !grantLeft(record) ||
     !task.rules.retryWrongOnly ||
     task.cancelledAt ||
     record.revokedAt ||

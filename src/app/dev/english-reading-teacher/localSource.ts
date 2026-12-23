@@ -13,6 +13,7 @@ import {
 } from "@/components/english/reading-task/source";
 import {
   ENGLISH_READING_DEFAULT_RULES,
+  ENGLISH_READING_EXTRA_ATTEMPTS_MAX,
   englishReadingTaskCreateSchema,
   type EnglishReadingGrade,
   type EnglishReadingRules,
@@ -501,6 +502,12 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
           "REVOKED",
         );
       if (entry.extraAttempts !== from) throw conflict();
+      if (from + count > ENGLISH_READING_EXTRA_ATTEMPTS_MAX)
+        throw new ReadingRequestError(
+          "한 학생에게 더 열 수 있는 횟수는 모두 20번까지입니다.",
+          400,
+          "VALIDATION_ERROR",
+        );
       entry.extraAttempts += count;
       return record(taskId, studentId);
     },

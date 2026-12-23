@@ -111,7 +111,11 @@ describe("지면의 말", () => {
     expect(sheet).toHaveTextContent("평균59점최근 점수 · 잠정 포함");
     expect(sheet).toHaveTextContent("목표 도달6명제출한 11명 중");
     expect(sheet).toHaveTextContent("판정 대기4문항학생 3명");
-    expect(cells(sheet, "반 평균")[3]).toBe("59");
+    expect(cells(sheet, "반 평균")[3]).toBe("잠정 59");
+    // 꼬리말이 1차 · 최고 평균까지 «최근 점수»라고 하지 않는다
+    expect(sheet).toHaveTextContent(
+      "평균은 제출한 학생만, 뺀 학생은 세지 않음 · 잠정 = 판정 대기 문항이 남아 점수가 오를 수 있음",
+    );
   });
 
   it("장마다 머리와 표 머리를 다시 싣고, 이어지는 장은 «(이어서)»라 적는다", () => {
