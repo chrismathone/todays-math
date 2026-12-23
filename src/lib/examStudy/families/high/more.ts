@@ -222,6 +222,56 @@ export function seat(args: readonly unknown[]): number {
   return h % 5;
 }
 
+/**
+ * ㄱㄴㄷ 문항의 오답을 참인 묶음이 아닌 여섯 묶음 모두로 다시 짓는다. 각 오답의 설명은 그 묶음이 어느 진술을
+ * 거꾸로 읽었는지를 적는다(오답 설명이 그 보기의 값에 이른다). 처음 자리는 조건의 해시로 돌려 정답 번호가
+ * 한곳에 몰리지 않게 한다.
+ */
+export function rebox(item: HighCase, ok: readonly boolean[], args: readonly unknown[]): HighCase {
+  const names = ["ㄱ", "ㄴ", "ㄷ"];
+  const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
+  const say = (s: number[]) => s.map((i) => names[i]).join(", ");
+  const truth = say([0, 1, 2].filter((i) => ok[i]));
+  const others = sets.filter((s) => say(s) !== truth);
+  const why = (s: number[]) => {
+    const yes = [0, 1, 2].filter((i) => s.includes(i) && !ok[i]);
+    const no = [0, 1, 2].filter((i) => !s.includes(i) && ok[i]);
+    const part = [
+      yes.length ? `${say(yes)}이 옳지 않은데 옳다고 보았` : "",
+      no.length ? `${say(no)}이 옳은데 옳지 않다고 보았` : "",
+    ].filter(Boolean);
+    return `${part.join("고, ")}다.`;
+  };
+  let h = 0;
+  for (const c of JSON.stringify(args)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const start = h % others.length;
+  const order = others.map((_, i) => others[(start + i) % others.length]);
+  return { ...item, wrong: order.map((s) => [say(s), why(s)] as Wrong) };
+}
+
+/**
+ * 발문의 수 하나를 1 키우거나 부호 하나를 바꾸어도 «읽는 값»이 그대로인 조건이 있는가. 그런 수는 답에 닿지
+ * 않아 문항의 조건이 되지 못한다. read 가 던지면 그 바꿈은 읽을 수 없는 발문이므로 세지 않는다.
+ */
+export function idle(slots: readonly string[], read: (slots: string[]) => string): boolean {
+  const base = read([...slots]);
+  return slots.some((slot, i) => {
+    const numbers = [...slot.matchAll(/(?<![\d.^])\d+/g)].map(
+      (m) => slot.slice(0, m.index) + String(Number(m[0]) + 1) + slot.slice(m.index + m[0].length),
+    );
+    const signs = [...slot.matchAll(/(?<=[\w)}])[+-]/g)].map(
+      (m) => slot.slice(0, m.index) + (m[0] === "+" ? "-" : "+") + slot.slice(m.index + 1),
+    );
+    return [...numbers, ...signs].some((next) => {
+      try {
+        return read(slots.map((v, j) => (i === j ? next : v))) === base;
+      } catch {
+        return false;
+      }
+    });
+  });
+}
+
 /** 확장 판 유형의 키. 원래 유형의 키 뒤에 판 번호를 붙인다. */
 export const EXPANSION_SUFFIX = "~2";
 

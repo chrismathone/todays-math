@@ -20,6 +20,7 @@ import { equationLessons } from "./common1/equations";
 import { rootLessons } from "./common1/roots";
 import { quadraticLessons } from "./common1/quadratics";
 import { x01 } from "./common1/x01";
+import { x02 } from "./common1/x02";
 import { verifyDraft } from "../../evidence";
 import {
   createHighItemFamily,
@@ -57,7 +58,7 @@ export const HIGH_LESSON_SPECS: readonly HighLessonSpecs[] = [
   ...quadraticLessons,
 ];
 /** 확장 판. 차시마다 하나, 공개한 차시 파일과 따로 둔다. 이 차례대로 조건을 고른다. */
-export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01];
+export const HIGH_EXPANSIONS: readonly HighExpansion[] = [x01, x02];
 
 let built: readonly HighItemFamily[] | undefined;
 /** 공개한 판. 확장 판은 읽지 않으므로 확장 판을 더해도 이 목록과 판 번호는 그대로다. */
@@ -94,9 +95,14 @@ function passes(
 }
 /** 객관식의 보기 다섯과 정답의 열쇠. 보기의 차례는 보지 않는다. */
 export function choiceTwin(d: { content: string; answer: string }): string {
-  const choices = parseProblemContent(d.content).choices.map((c) => answerKey(c.trim()));
+  const { choices: raw } = parseProblemContent(d.content);
+  const choices = raw.map((c) => answerKey(c.trim()));
   const at = "①②③④⑤".indexOf(d.answer.trim());
-  return JSON.stringify([[...choices].sort(), choices[at] ?? d.answer]);
+  // ㄱㄴㄷ 문항은 보기가 늘 같은 글자 묶음이어서, 참인 묶음과 진술의 식이 함께 같아야 같은 문항이다.
+  const statements = raw.every((c) => /^[ㄱ-ㅎ](,\s*[ㄱ-ㅎ])*$/.test(c.trim()))
+    ? d.content.split("\n").filter((l) => /^\s*[ㄱ-ㅎ]\./.test(l))
+    : [];
+  return JSON.stringify([[...choices].sort(), choices[at] ?? d.answer, statements]);
 }
 
 /** 공개한 모든 발문의 열쇠. 확장 판은 이것과 겹치지 않게 고른다. */

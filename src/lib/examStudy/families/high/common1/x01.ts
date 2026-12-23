@@ -5,7 +5,7 @@
  * `x01extra.ts`에 둔다. 후보는 `grid`로 모두 짝짓고 `spread`로 정해진 차례에 놓는다. 성립하지 않거나 계산만
  * 무거운 후보는 `test`가 버린다.
  */
-import { aim, remark, reline, retext, seat } from "../more";
+import { aim, rebox, remark, reline, retext, seat } from "../more";
 import { P, p } from "../mp";
 import { more, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -578,29 +578,7 @@ export const x01: HighExpansion = {
       // (검토 177~185).
       patch(item, ...args) {
         const [m, r, a, k, l, b, u, v, c] = args;
-        const ok = [a === m, b === (k === l ? r : m), c === (u === v ? r : m)];
-        const names = ["ㄱ", "ㄴ", "ㄷ"];
-        const sets = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
-        const say = (s: number[]) => s.map((i) => names[i]).join(", ");
-        const truth = say([0, 1, 2].filter((i) => ok[i]));
-        const others = sets.filter((s) => say(s) !== truth);
-        const why = (s: number[]) => {
-          const yes = [0, 1, 2].filter((i) => s.includes(i) && !ok[i]);
-          const no = [0, 1, 2].filter((i) => !s.includes(i) && ok[i]);
-          const part = [
-            yes.length ? `${say(yes)}이 옳지 않은데 옳다고 보았` : "",
-            no.length ? `${say(no)}이 옳은데 옳지 않다고 보았` : "",
-          ].filter(Boolean);
-          return `${part.join("고, ")}다.`;
-        };
-        let h = 0;
-        for (const ch of JSON.stringify(args)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-        const start = h % others.length;
-        const order = others.map((_, i) => others[(start + i) % others.length]);
-        return {
-          ...item,
-          wrong: order.map((s) => [say(s), why(s)] as Wrong),
-        };
+        return rebox(item, [a === m, b === (k === l ? r : m), c === (u === v ? r : m)], args);
       },
     }),
     "digits-as-coefficients": more<[number, number, number[]]>({
