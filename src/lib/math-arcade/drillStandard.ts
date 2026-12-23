@@ -80,6 +80,18 @@ function linesOf(content: string): DrillItem["lines"] {
     });
 }
 
+/** 중2는 $y$축 방향의 평행이동만 배운다 — $x$축으로 옮기는 문항은 싣지 않는다. */
+const tooEarly = (type: ArithmeticV2Definition, item: ArithmeticV2Candidate) =>
+  type.id === "m2-fd-linear-translation" &&
+  !/축 방향으로 \$?0\$?,/.test(JSON.stringify(item.prompt));
+
+/** «20 + 15π/2 cm» 의 단위는 값 전체에 붙는다 — 두 항 이상이면 괄호로 묶는다. */
+const grouped = (latex: string) =>
+  latex.replace(
+    /^((?!\\left\().+[+-].+?)(\\,\\mathrm\{.+)$/,
+    "\\left($1\\right)$2",
+  );
+
 function sample(type: ArithmeticV2Definition, seed: number, count: number) {
   const rng = arcadeRng((seedOf(type.id) ^ seed) >>> 0);
   const picked = new Map<
@@ -90,6 +102,7 @@ function sample(type: ArithmeticV2Definition, seed: number, count: number) {
   for (let i = 0; i < TRIES && picked.size < count; i++) {
     const index = rng.int(0, type.domainSize - 1);
     const item = type.problemAt(index);
+    if (tooEarly(type, item)) continue;
     // 정답을 바꿔 보기를 만들 수 없는 답(«0» · 근호 없는 근)은 뒤로 — 다른 문항의 답을 빌리면 모양만 보고 고른다
     if (
       i < TRIES / 2 &&
@@ -154,7 +167,10 @@ export function buildArcadeDrillPool(
     const answer = typed(item.answer);
     const rng = arcadeRng(seedOf(`${type.id}:${index}`));
     const unit = arithmeticGeometryAnswerUnit(item.prompt);
-    const lines = linesOf(problem.content);
+    const lines = linesOf(problem.content).map((line) => ({
+      ...line,
+      text: line.text.replace(/^(.+그래프를) \$x\$축 방향으로 \$0\$, /, "$1 "),
+    }));
     const instruction = problem.arithmetic?.groupInstruction;
     const choices = answer
       ? null
@@ -176,13 +192,19 @@ export function buildArcadeDrillPool(
       {
         id: `${type.id}:${index}`,
         kind: type.id,
-        label: arithmeticTypeTitle(type.title),
+        // «함숫값»은 중2에서 배우는 말
+        label: arithmeticTypeTitle(type.title).replace(
+          /함숫값/,
+          type.id.startsWith("m1-") ? "$y$$의 값" : "함숫값",
+        ),
         lines: instruction ? [{ text: speak(instruction) }, ...lines] : lines,
         ...(problem.figureSvg ? { svg: problem.figureSvg } : {}),
         ...(answer ? { answer } : {}),
-        ...(choices ?? {}),
+        ...(choices
+          ? { ...choices, choices: choices.choices.map(grouped) }
+          : {}),
         unit,
-        correct: `$${item.answer.latex}$`,
+        correct: `$${grouped(item.answer.latex)}$`,
         why: drillWhy(type.id),
       },
     ];

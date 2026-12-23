@@ -23,7 +23,9 @@ export type ExampleSpec = {
   why: string;
 };
 
-const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+/** 소수 · 분수를 셈한 오차만 봐준다 — 크게 잡으면 큰 수에서 1 차이를 같다고 한다. */
+const near = (a: number, b: number) =>
+  Math.abs(a - b) < 1e-11 * Math.max(1, Math.abs(a), Math.abs(b));
 const nat = (n: number) => Number.isInteger(n) && n > 0;
 const nats = (...n: number[]) => n.every(nat);
 const plus = (...n: number[]) => n.every((each) => each > 0);
@@ -85,7 +87,7 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
         "짝수는 모두 2로 나누어떨어져서 2보다 큰 짝수는 합성수예요.",
       ),
       q(
-        against("홀수는 모두 소수이다", "소수가 아닌 홀수를 써요."),
+        against("홀수는 모두 소수이다", "소수가 아닌 홀수인 자연수를 써요."),
         "답",
         (n) => nat(n) && n % 2 === 1 && !prime(n),
         "9 | 1 | 15",
@@ -145,9 +147,9 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
         ),
         "a b",
         (a, b) => Math.abs(a!) > Math.abs(b!) && a! < b!,
-        "-5 2 | -3 -1",
+        "-3 -1 | -5 2",
         "5 2 | 1 3",
-        "음수는 절댓값이 클수록 더 작아요.",
+        "음수끼리는 절댓값이 클수록 더 작아요. 음수는 절댓값이 커도 양수보다 작아요.",
       ),
       q(
         "정수가 아닌 음의 유리수를 써요.",
@@ -189,7 +191,7 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
       q(
         "해가 $x=2$인 일차방정식 $ax+b=0$을 만들어요. $a$는 0이 아니에요.",
         "a b",
-        (a, b) => a !== 0 && near(2 * a! + b!, 0),
+        (a, b) => a !== 0 && near(b! / a!, -2),
         "1 -2 | 3 -6",
         "1 2 | 0 0",
         "$x=2$를 넣어 $2a+b=0$이 되면 돼요.",
@@ -231,7 +233,7 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
       q(
         "정비례 $y=2x$의 그래프 위의 점을 써요. 원점은 빼요.",
         "x y",
-        (x, y) => x !== 0 && near(y!, 2 * x!),
+        (x, y) => x !== 0 && near(y! / x!, 2),
         "1 2 | -3 -6",
         "2 1 | 0 0",
         "$x$좌표를 2배 한 것이 $y$좌표예요.",
@@ -442,10 +444,10 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
         (n) => nat(n) && without(n, 2, 5) !== 1,
         "3 | 7 | 6",
         "8 | 10 | 1",
-        "분모에 2와 5가 아닌 소인수가 있으면 유한소수로 나타낼 수 없어요.",
+        "$\\frac{1}{n}$은 더 약분되지 않아요. 그래서 $n$에 2와 5가 아닌 소인수가 있으면 유한소수로 나타낼 수 없어요.",
       ),
       q(
-        "$\\frac{3}{n}$이 유한소수가 되게 하는 3의 배수 $n$을 써요.",
+        "$\\frac{3}{n}$이 유한소수가 되게 하는 3의 배수인 자연수 $n$을 써요.",
         "n",
         (n) => nat(n) && n % 3 === 0 && without(n / 3, 2, 5) === 1,
         "6 | 3 | 15",
@@ -685,7 +687,7 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
         "대응변의 길이의 비가 닮음비와 같아요.",
       ),
       q(
-        "두 내각이 $50^{\\circ}$, $60^{\\circ}$인 삼각형과 닮은 삼각형의 두 내각을 써요. $50^{\\circ}$와 $60^{\\circ}$를 그대로 쓰지 않아요.",
+        "두 내각이 $50^{\\circ}$, $60^{\\circ}$인 삼각형과 닮은 삼각형의 두 내각을 써요. $50^{\\circ}$, $60^{\\circ}$의 짝은 빼요.",
         "a b",
         (a, b) =>
           a !== b &&
@@ -792,7 +794,7 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
       ),
       q(
         against(
-          "삼각형의 두 변의 제곱의 합은 항상 나머지 변의 제곱이다",
+          "세 변의 길이가 $a\\le b\\le c$인 삼각형에서 항상 $a^{2}+b^{2}=c^{2}$이다",
           "반례가 되는 삼각형의 세 변을 써요.",
         ),
         "a b c",
@@ -1159,9 +1161,11 @@ export const ARCADE_EXAMPLES: Readonly<Record<string, readonly ExampleSpec[]>> =
       q(
         "1, 3, 5와 분산이 같은 다른 세 자료를 써요.",
         "a b c",
-        (...n) => near(spread(...n), 8 / 3) && !near(sum(...n), 9),
-        "2 4 6 | 11 13 15",
-        "1 3 5 | 1 2 3",
+        (...n) =>
+          near(spread(...n), 8 / 3) &&
+          !up(...n).every((each, i) => near(each, [1, 3, 5][i]!)),
+        "2 4 6 | 11 13 15 | 5/7 27/7 31/7",
+        "1 3 5 | 5 1 3 | 1 2 3",
         "모든 자료에 같은 수를 더하면 흩어진 정도는 그대로예요.",
       ),
     ],

@@ -7,7 +7,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   /* ── 중1 수와 연산 ── */
   [
     /^m1-prime-factorization$/,
-    "작은 소수부터 차례로 나누고, 몫이 소수가 되면 나눈 수와 마지막 몫을 곱으로 써요.",
+    "작은 소수부터 차례로 나누고, 몫이 소수가 되면 나눈 수와 마지막 몫을 곱으로 써요. 처음부터 소수이면 그 수를 그대로 써요.",
   ],
   [
     /^m1-(?:divisor-count|number-of-divisors|divisors?-)/,
@@ -22,17 +22,21 @@ const WHY: readonly (readonly [RegExp, string])[] = [
     "소인수분해해서 나온 소인수를 모두 모으고, 지수는 큰 쪽을 골라요.",
   ],
   [
+    /^m1-square-multiplier$/,
+    "소인수분해해서 지수가 홀수인 소인수를 찾아요. 그 소인수를 한 번씩 곱한 수가 가장 작은 $a$예요. 그 수를 곱하거나 그 수로 나누면 모든 지수가 짝수가 돼요.",
+  ],
+  [
     /^m1-(?:square|perfect)/,
     "소인수분해해서 지수가 홀수인 소인수를 찾아요. 모든 지수가 짝수가 되면 제곱수예요.",
   ],
   [
     /^m1-negative-square$/,
-    "$-a^{2}$은 $a$만 제곱한 뒤 $-$를 붙인 것이고, $(-a)^{2}$은 $-a$를 두 번 곱한 것이에요.",
+    "괄호가 없으면 수만 거듭제곱한 뒤 $-$를 붙이고, 괄호가 있으면 $-$까지 지수만큼 곱해요. $-2^{2}=-4$, $(-2)^{2}=4$, $(-2)^{3}=-8$이에요.",
   ],
   [/^m1-integer-power$/, "음수를 짝수 번 곱하면 $+$, 홀수 번 곱하면 $-$예요."],
   [
     /^m1-reciprocal$/,
-    "역수는 곱해서 1이 되는 수예요. 부호는 그대로 두고 분자와 분모를 바꿔요.",
+    "역수는 곱해서 1이 되는 수예요. 소수는 분수로 고치고 정수는 분모를 1로 본 뒤, 부호는 그대로 두고 분자와 분모를 바꿔요.",
   ],
   [/^m1-absolute-value$/, "절댓값은 0까지의 거리라 부호를 뗀 수예요."],
   [
@@ -45,7 +49,16 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m1-decimal-fraction-mixed$/,
-    "소수를 분수로 고친 뒤 통분해서 계산해요. 음수를 빼는 것은 양수를 더하는 것과 같아요.",
+    "소수를 분수로 고쳐요. 덧셈·뺄셈은 통분하고, 곱셈은 분자끼리 분모끼리 곱하고, 나눗셈은 역수를 곱해요.",
+  ],
+  [
+    /^m1-integer-multiply$/,
+    "부호부터 정해요. 같으면 $+$, 다르면 $-$. 그다음 절댓값끼리 곱해요.",
+  ],
+  [/^m1-integer-subtract$/, "빼는 수의 부호를 바꾸어 덧셈으로 고쳐요."],
+  [
+    /^m1-(?:rational|integer-fraction)-add$/,
+    "분모가 다르면 통분해요. 부호가 같으면 절댓값을 더하고, 다르면 큰 절댓값에서 작은 절댓값을 빼요. 부호는 절댓값이 큰 쪽을 따라요.",
   ],
   [
     /^m1-(?:integer|rational|integer-fraction)-(?:multiply|divide)$/,
@@ -65,7 +78,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m1-(?:integer-(?:mixed|power)|numeric|rational-grouped)/,
-    "거듭제곱 → 괄호 → 곱셈·나눗셈 → 덧셈·뺄셈의 차례로 계산해요.",
+    "괄호 안을 먼저, 그다음 거듭제곱 → 곱셈·나눗셈 → 덧셈·뺄셈의 차례로 계산해요. 같은 차례끼리는 앞에서부터 해요.",
   ],
 
   /* ── 중1 문자와 식 · 일차방정식 ── */
@@ -87,7 +100,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m1-linear-fraction-combine$/,
-    "분모를 통분해 분자끼리 괄호째 더한 뒤 약분해요.",
+    "통분해서 분자끼리 괄호째 더하거나 빼요. 빼는 괄호는 안의 부호를 모두 바꿔요. 마지막에 약분해요.",
   ],
   [
     /^m1-linear-(?:add|distribute)/,
@@ -107,7 +120,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m1-linear-equation/,
-    "괄호를 풀고 $x$가 있는 항은 왼쪽, 수는 오른쪽으로 옮겨요. 옮긴 항은 부호가 바뀌어요.",
+    "괄호를 풀고 $x$가 있는 항은 왼쪽, 수는 오른쪽으로 옮겨요. 옮긴 항은 부호가 바뀌어요. 마지막에 $x$의 계수로 양변을 나눠요.",
   ],
 
   /* ── 중1 좌표 · 비례 ── */
@@ -125,7 +138,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m1-fd-direct-constant$/,
-    "정비례 $y=ax$에서는 $\\frac{y}{x}$가 늘 $a$예요.",
+    "정비례 $y=ax$에서는 $x$가 0이 아닐 때 $\\frac{y}{x}$가 늘 $a$예요.",
   ],
   [
     /^m1-fd-direct/,
@@ -384,11 +397,11 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-recurring-rational-operations$/,
-    "순환소수를 먼저 분수로 고친 뒤 통분해서 계산해요.",
+    "순환소수를 먼저 분수로 고쳐요. 덧셈·뺄셈은 통분하고, 나눗셈은 역수를 곱해요.",
   ],
   [
     /^m2-recurring-nth-digit$/,
-    "소수로 나타내 순환마디를 찾고, 순환이 시작된 뒤의 자리 수를 마디의 길이로 나눈 나머지를 봐요.",
+    "소수로 나타내 순환마디를 찾고, 순환이 시작된 뒤의 자리 수를 마디의 길이로 나눈 나머지를 봐요. 나머지가 0이면 마디의 마지막 숫자예요.",
   ],
   [
     /^m2-terminating-minimum-multiplier$/,
@@ -404,7 +417,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-exponent-quotient-missing$/,
-    "밑이 같은 거듭제곱의 나눗셈은 지수끼리 빼요.",
+    "밑이 같은 거듭제곱의 나눗셈에서 앞의 지수가 더 크면, 앞의 지수에서 뒤의 지수를 빼요.",
   ],
   [/^m2-exponent-power-missing$/, "거듭제곱의 거듭제곱은 지수끼리 곱해요."],
   [
@@ -425,7 +438,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-monomial-divide$/,
-    "나누는 식을 분모로 써요. 계수는 약분하고 같은 문자는 지수를 빼요.",
+    "나누는 식을 분모로 써요. 계수는 약분하고, 같은 문자는 큰 지수에서 작은 지수를 빼요. 지수가 같으면 약분되어 1이에요.",
   ],
   [
     /^m2-monomial-mixed/,
@@ -538,7 +551,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-fd-linear-translation$/,
-    "$x$축 방향으로 $p$, $y$축 방향으로 $q$만큼 옮기면 $x$ 대신 $x-p$를 넣고 끝에 $q$를 더해요.",
+    "$y$축 방향으로 $q$만큼 옮기면 식의 끝에 $q$를 더해요. 기울기는 그대로예요.",
   ],
   [/^m2-fd-implicit-slope$/, "$y=ax+b$ 꼴로 고치면 $x$의 계수가 기울기예요."],
   [/^m2-fd-intersection/, "교점의 좌표는 두 식을 연립한 방정식의 해예요."],
@@ -566,7 +579,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-circum-three-base-angles$/,
-    "외심이 만드는 세 이등변삼각형의 밑각을 하나씩 더하면 $90^{\\circ}$예요.",
+    "외심이 삼각형의 안에 있으면, 외심이 만드는 세 이등변삼각형의 밑각을 하나씩 더해 $90^{\\circ}$예요.",
   ],
   [/^m2-circum-equal-radii$/, "외심에서 세 꼭짓점까지의 거리는 모두 같아요."],
   [
@@ -679,6 +692,10 @@ const WHY: readonly (readonly [RegExp, string])[] = [
     /^m2-parallel-triangle-base$/,
     "$DE\\parallel BC$이면 $AD:AB=DE:BC$예요. $AD:DB$와 헷갈리지 않아요.",
   ],
+  [
+    /^m2-parallel-triangle-whole-side$/,
+    "$DE\\parallel BC$이면 $AD:DB=AE:EC$예요. $EC$를 구한 뒤 $AE$를 더하면 $AC$예요.",
+  ],
   [/^m2-parallel-triangle/, "$DE\\parallel BC$이면 $AD:DB=AE:EC$예요."],
   [/^m2-triangle-bisector-segment$/, "내각의 이등분선이면 $AB:AC=BD:DC$예요."],
   [/^m2-external-bisector/, "외각의 이등분선이면 $AB:AC=BD:CD$예요."],
@@ -743,7 +760,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-fd-coin/,
-    "전체 경우는 2를 던진 횟수만큼 곱한 수예요. 앞면이 나오는 자리를 세요.",
+    "전체 경우는 2를 던진 횟수만큼 곱한 수예요. 앞면이 나오는 자리를 세요. 앞면이 0번이면 한 가지예요.",
   ],
   [/^m2-fd-single-die/, "전체 6가지 중 조건에 맞는 눈을 모두 세요."],
   [
@@ -777,7 +794,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m2-fd-balls-three-exact$/,
-    "빨간 공이 몇 번째에 나오는지 나눠 센 뒤, 한 경우의 확률에 그 가짓수를 곱해요.",
+    "빨간 공이 몇 번째에 나오는지 나눠 센 뒤, 한 경우의 확률에 그 가짓수를 곱해요. 0번이면 한 가지예요.",
   ],
   [
     /^m2-fd-independent/,
@@ -816,11 +833,11 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m3-sqrt-natural-multiplier$/,
-    "근호 안을 소인수분해해 지수가 모두 짝수가 되게 하는 가장 작은 수를 곱해요.",
+    "근호 안의 수를 소인수분해해 지수가 홀수인 소인수를 찾아요. 그 소인수를 한 번씩 곱한 수가 가장 작은 $x$예요. 그 수를 곱하거나 그 수로 나누면 지수가 모두 짝수가 돼요.",
   ],
   [
     /^m3-sqrt-integer-part$/,
-    "근호 안의 수를 이웃한 두 제곱수 사이에 끼워 정수 부분을 찾아요.",
+    "근호 안의 수를 이웃한 두 제곱수 사이에 끼워 정수 부분을 찾아요. 근호 밖에서 더하거나 뺀 정수도 함께 계산해요.",
   ],
   [/^m3-sqrt-decimal-part$/, "소수 부분은 수에서 그 정수 부분을 뺀 것이에요."],
   [
@@ -884,7 +901,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m3-perfect-square-linear-coefficient$/,
-    "양 끝 항의 제곱근 $a$, $b$를 구하면 가운데 계수는 $2ab$예요.",
+    "$x^{2}$의 계수와 상수항의 양의 제곱근을 $a$, $b$라 하면 양수인 가운데 계수는 $2ab$예요.",
   ],
 
   /* ── 중3 이차방정식 ── */
@@ -915,7 +932,11 @@ const WHY: readonly (readonly [RegExp, string])[] = [
 
   /* ── 중3 이차함수 ── */
   [
-    /^m3-fd-quadratic-(?:vertex-[xy]|axis|vertex-form|extreme)/,
+    /^m3-fd-quadratic-extreme/,
+    "$y=a(x-p)^{2}+q$ 꼴로 고쳐요. $a>0$이면 $q$가 최솟값, $a<0$이면 $q$가 최댓값이에요.",
+  ],
+  [
+    /^m3-fd-quadratic-(?:vertex-[xy]|axis|vertex-form)/,
     "$y=a(x-p)^{2}+q$ 꼴로 고치면 꼭짓점은 $(p, q)$, 축은 $x=p$예요.",
   ],
   [/^m3-fd-quadratic-y-intercept$/, "$y$절편은 $x=0$일 때의 $y$의 값이에요."],
@@ -943,7 +964,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   /* ── 중3 삼각비 ── */
   [
     /^m3-trig-ratio$/,
-    "$\\sin$은 (높이)/(빗변), $\\cos$은 (밑변)/(빗변), $\\tan$는 (높이)/(밑변)이에요. 모르는 변은 피타고라스 정리로 구해요.",
+    "각 $A$에서 $\\sin$은 (마주 보는 변)/(빗변), $\\cos$은 (붙어 있는 직각변)/(빗변), $\\tan$는 (마주 보는 변)/(붙어 있는 직각변)이에요. 모르는 변은 피타고라스 정리로 구해요.",
   ],
   [
     /^m3-trig-ratio-from-another$/,
@@ -951,7 +972,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m3-trig-special-(?:value|squared|expression)/,
-    "$30^{\\circ}$, $45^{\\circ}$, $60^{\\circ}$의 $\\sin$은 차례로 $\\frac{1}{2}$, $\\frac{\\sqrt{2}}{2}$, $\\frac{\\sqrt{3}}{2}$이고 $\\cos$은 거꾸로예요.",
+    "$30^{\\circ}$, $45^{\\circ}$, $60^{\\circ}$의 $\\sin$은 차례로 $\\frac{1}{2}$, $\\frac{\\sqrt{2}}{2}$, $\\frac{\\sqrt{3}}{2}$이고 $\\cos$은 거꾸로예요. $\\tan$는 차례로 $\\frac{\\sqrt{3}}{3}$, $1$, $\\sqrt{3}$이에요.",
   ],
   [
     /^m3-trig-special-length$/,
@@ -959,7 +980,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m3-trig-(?:triangle-area|area-given-sine)$/,
-    "두 변과 그 끼인각을 알면 삼각형의 넓이는 $\\frac{1}{2}ab\\sin C$예요.",
+    "삼각형의 넓이는 두 변의 길이와 그 끼인각의 $\\sin$을 곱한 값의 절반이에요.",
   ],
   [
     /^m3-trig-parallelogram-area/,
@@ -967,7 +988,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m3-trig-(?:side-from-area-sine|sine-from-area)$/,
-    "넓이 $\\frac{1}{2}ab\\sin C$에 아는 값을 넣고 남은 것을 구해요.",
+    "삼각형의 넓이는 두 변의 길이와 그 끼인각의 $\\sin$을 곱한 값의 절반이에요. 아는 값을 넣고 남은 것을 구해요.",
   ],
   [
     /^m3-trig-endpoint-values$/,
@@ -983,7 +1004,7 @@ const WHY: readonly (readonly [RegExp, string])[] = [
   ],
   [
     /^m3-trig-length-given-ratio$/,
-    "삼각비를 두 변의 비로 쓰고, 아는 변의 길이를 곱해요.",
+    "삼각비를 두 변의 비로 쓰고, 아는 변의 길이를 넣어 등식을 풀어요.",
   ],
 
   /* ── 중3 원 ── */

@@ -6,6 +6,7 @@ import { BLANK_TREE } from "@/lib/concept-blank/sections";
 import { answerChoices, latexSignature } from "@/lib/math-arcade/answerChoices";
 import { arcadeBoardDeck } from "@/lib/math-arcade/boardCards";
 import { getConceptBlankGradeBank } from "@/lib/concept-blank/bank/runtime";
+import { EXAMPLE_CONCEPTS } from "@/lib/math-arcade/exampleConcepts";
 import { buildArcadePool } from "@/lib/math-arcade/pool";
 import { boardStart, pickBoardCards } from "@/lib/math-arcade/board";
 import {
@@ -119,7 +120,11 @@ describe("중등 대단원의 유형 계산", () => {
         ).toBe("wrong");
       } else {
         expect(item.choices, item.id).toHaveLength(4);
-        const values = item.choices!.map(latexSignature);
+        const values = item.choices!.map((each) =>
+          // 단위 앞의 괄호는 묶는 표시일 뿐이다
+          latexSignature(each.replace(/^\\left\((.+)\\right\)(?=\\,)/, "$1")),
+        );
+        expect(values, item.choices!.join(" | ")).not.toContain(null);
         expect(new Set(values).size, item.choices!.join(" | ")).toBe(4);
         expect(`$${item.choices![item.answerIndex!]}$`).toBe(item.correct);
       }
@@ -279,10 +284,13 @@ describe("예·반례 쓰기", () => {
         key,
       );
       expect(exampleConcepts, key).toHaveLength(specs.length);
-      for (const concept of exampleConcepts) {
-        expect(concept, key).not.toBeNull();
+      // «-» 는 알맞은 개념 문장이 은행에 없다고 적어 둔 자리다
+      const ids = EXAMPLE_CONCEPTS[key]!.split(" ");
+      exampleConcepts.forEach((concept, i) => {
+        if (ids[i] === "-") return;
+        expect(concept, `${key} ${ids[i]}`).not.toBeNull();
         expect(concept!.text).not.toContain("$$");
-      }
+      });
     }
   });
 });
@@ -322,5 +330,52 @@ describe("복습판 · 산성비의 단원 재료", () => {
         expect(item.choices[item.answerIndex]).toBe(item.answer);
       }
     }
+  });
+});
+
+describe("독립 검산에서 나온 것 (2026-12-23)", () => {
+  const byKind = (key: string, kind: string) =>
+    buildArcadeDrillPool(key, 3).filter((item) => item.kind === kind);
+
+  it("평균이 같아도 분산이 같은 다른 자료면 맞다", () => {
+    const spec = ARCADE_EXAMPLES["중3::7. 통계"]![4]!;
+    expect(judgeExample(spec, ["5/7", "27/7", "31/7"]).kind).toBe("right");
+    expect(judgeExample(spec, ["5", "1", "3"]).kind).toBe("wrong");
+  });
+  it("셈의 오차는 봐주고 큰 수의 1 차이는 가른다", () => {
+    const judge = (key: string, at: number, given: string[]) =>
+      judgeExample(ARCADE_EXAMPLES[key]![at]!, given).kind;
+    expect(judge("중3::7. 통계", 4, ["1001.1", "1003.1", "1005.1"])).toBe(
+      "right",
+    );
+    expect(judge("중2::8. 피타고라스 정리", 4, ["1", "40000", "40000"])).toBe(
+      "right",
+    );
+    expect(judge("중3::3. 이차방정식", 1, ["100000", "2500000001"])).toBe(
+      "wrong",
+    );
+  });
+  it("중2 평행이동은 y축 방향만 낸다", () => {
+    const items = byKind("중2::4. 함수", "m2-fd-linear-translation");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items)
+      expect(item.lines.map((line) => line.text).join()).not.toContain("$x$축");
+  });
+  it("두 항인 길이는 괄호로 묶고 단위를 붙인다", () => {
+    const items = byKind("중1::6. 평면도형", "m1-sector-perimeter");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.correct).toMatch(/^\$\\left\(.+\\right\)\\,/);
+      // 정답만 괄호가 있으면 모양으로 고른다
+      for (const each of item.choices!) expect(each).toMatch(/^\\left\(/);
+      expect(`$${item.choices![item.answerIndex!]}$`).toBe(item.correct);
+    }
+  });
+  it("그 학년에서 안 쓰는 말이 없다", () => {
+    for (const key of Object.keys(ARCADE_EXAMPLES))
+      for (const item of buildArcadeDrillPool(key, 3))
+        expect(
+          [item.label, ...item.lines.map((line) => line.text)].join(" "),
+        ).not.toMatch(key.startsWith("중1") ? /대칭이동|함숫값/ : /실근/);
   });
 });
