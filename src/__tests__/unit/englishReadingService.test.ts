@@ -279,6 +279,25 @@ describe("지문 과제 — 만들기", () => {
     expect(await w.service.classes(w.access(OTHER_TEACHER))).toEqual([]);
   });
 
+  it("마감이 없는 과제는 정답을 «마감 뒤»에 열 수 없다 — 영영 열리지 않기 때문이다", async () => {
+    const rules = {
+      ...ENGLISH_READING_DEFAULT_RULES,
+      reviewBeforeRetry: false,
+      release: "afterDue" as const,
+    };
+    await rejects(
+      w.service.createTask(w.access(), w.input({ endDate: null, rules })),
+      400,
+      "VALIDATION_ERROR",
+    );
+    // 마감이 있으면 된다
+    const { created } = await w.service.createTask(
+      w.access(),
+      w.input({ rules }),
+    );
+    expect(created).toBe(true);
+  });
+
   it("쓸 수 없는 세트 · 걸 수 없는 반 · 꼴이 틀린 요청을 거절한다", async () => {
     await rejects(
       w.service.createTask(w.access(), w.input({ setIds: [uuid(777)] })),
@@ -820,6 +839,50 @@ describe("지문 과제 — 교사가 보는 것과 판정", () => {
     const view = await w.service.studentView(kim, taskId);
     expect(view.attempt).toMatchObject({ score: 75, provisional: false });
     expect(view.next).toEqual({ allowed: false, reason: "passed" });
+  });
+
+  it("학생이 다시 푸는 동안에도 교사에게 보이는 답은 판정이 가리키는 제출한 답이다", async () => {
+    await solve(taskId, { q1: "4", q2: "1", q3: "discover", q4: "첫 답" });
+    await w.service.review(kim, taskId);
+    const second = await w.service.start(kim, taskId);
+    // 2차에서 틀린 q2 에 새 답을 저장만 하고 제출하지 않았다
+    await w.service.save(kim, taskId, {
+      revision: second.attempt!.revision,
+      answers: { s1q2: "2" },
+      advance: false,
+    });
+    const record = await w.service.studentRecord(w.access(), taskId, KIM);
+    const q2 = record.questions.find((x) => x.id === "s1q2")!;
+    // 답 · 판정 · 낸 차수는 모두 제출한 1차의 것 — 저장만 한 2차의 답("2")이 섞이지 않는다
+    expect(q2).toMatchObject({
+      answer: "1",
+      verdict: "wrong",
+      askedIn: 1,
+      solvingIn: 2,
+    });
+    // 2차에 내지 않은 문항은 푸는 중이 아니다
+    expect(record.questions.find((x) => x.id === "s1q1")).toMatchObject({
+      answer: "4",
+      askedIn: 1,
+      solvingIn: null,
+    });
+  });
+
+  it("처음 푸는 중인 학생의 기록에는 답이 없다 — 제출 전의 답은 교사에게 가지 않는다", async () => {
+    const first = await w.service.start(kim, taskId);
+    await w.service.save(kim, taskId, {
+      revision: first.attempt!.revision,
+      answers: { s1q1: "4" },
+      advance: false,
+    });
+    const record = await w.service.studentRecord(w.access(), taskId, KIM);
+    expect(record.revision).toBeNull();
+    expect(record.questions.find((x) => x.id === "s1q1")).toMatchObject({
+      answer: null,
+      verdict: null,
+      askedIn: null,
+      solvingIn: 1,
+    });
   });
 
   it("앞 차수의 판정 대기를 교사가 가리면 다음 차수가 그 판정을 잇는다", async () => {

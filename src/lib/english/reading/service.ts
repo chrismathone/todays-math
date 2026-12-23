@@ -154,8 +154,11 @@ export interface ReadingStudentRecord {
     number: number;
     type: EnglishReadingQuestion["type"];
     grading: EnglishReadingQuestion["grading"];
-    /** 이 문항을 낸 가장 최근 차수 — 낸 적이 없으면 null */
+    /** 이 문항을 낸 가장 최근 **제출한** 차수 — 제출한 차수에서 낸 적이 없으면 null */
     askedIn: number | null;
+    /** 학생이 지금 이 문항을 다시(또는 처음) 푸는 중이면 그 차수 — 그 차수의 답은 제출 전이라 싣지 않는다 */
+    solvingIn: number | null;
+    /** `askedIn` 차수에 낸 답 — 판정(`verdict`)이 가리키는 답이다 */
     answer: string | null;
     verdict: EnglishReadingVerdict | null;
     by: "machine" | "ai" | "teacher" | null;
@@ -290,6 +293,9 @@ export function createReadingService(deps: ReadingServiceDeps) {
     if (!target) throw readingNotFound();
     const attempts = await taskAttempts(tx, task.id, studentId);
     const graded = attempts.filter((attempt) => attempt.grade).at(-1) ?? null;
+    /** 푸는 중인 차수 — 가장 최근 차수가 아직 제출 전일 때 */
+    const last = attempts.at(-1) ?? null;
+    const open = last && !last.grade ? last : null;
     return {
       taskId: task.id,
       studentId,
@@ -307,9 +313,13 @@ export function createReadingService(deps: ReadingServiceDeps) {
       })),
       questions: task.snapshot.sets.flatMap((set) =>
         set.questions.map((question) => {
+          // 답은 판정이 가리키는 것 — 이 문항을 낸 **제출한** 차수 가운데 가장 최근의 답이다.
+          // 푸는 중인 차수의 답(저장만 한 것)을 섞으면 교사가 제출하지 않은 답을 보고 앞 차수를 판정하게 된다.
           const asked = attempts
-            .filter((attempt) =>
-              attempt.state.questionIds.includes(question.id),
+            .filter(
+              (attempt) =>
+                attempt.grade &&
+                attempt.state.questionIds.includes(question.id),
             )
             .at(-1);
           const verdict = graded?.grade?.verdicts[question.id] ?? null;
@@ -320,6 +330,10 @@ export function createReadingService(deps: ReadingServiceDeps) {
             type: question.type,
             grading: question.grading,
             askedIn: asked?.ordinal ?? null,
+            solvingIn:
+              open && open.state.questionIds.includes(question.id)
+                ? open.ordinal
+                : null,
             answer: asked?.state.answers[question.id] ?? null,
             verdict: verdict?.verdict ?? null,
             by: verdict?.by ?? null,

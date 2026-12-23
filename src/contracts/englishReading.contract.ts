@@ -298,6 +298,14 @@ export const englishReadingTaskCreateSchema = z
         path: ["classIds"],
         message: "받을 반이나 학생을 고르세요.",
       });
+    // 마감이 없으면 «마감 뒤»가 오지 않는다 — 정답이 영영 열리지 않는 과제를 받지 않는다
+    if (input.endDate === null && input.rules.release === "afterDue")
+      ctx.addIssue({
+        code: "custom",
+        path: ["rules", "release"],
+        message:
+          "마감이 없는 과제는 정답을 «마감 뒤»에 열 수 없습니다. 마감을 정하거나 공개 시점을 바꾸세요.",
+      });
     if (input.endDate !== null && input.endDate < input.startDate)
       ctx.addIssue({
         code: "custom",
