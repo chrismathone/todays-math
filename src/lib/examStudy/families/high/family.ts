@@ -85,7 +85,13 @@ export function inspectSpec(
   figureSpec: unknown,
 ): Checked {
   if (!s.figure) return s.check(slots, form, choices, NO_GRAPH);
-  const checked = s.check(slots, form, choices, readGraph(figureSpec));
+  const checked = s.check(
+    slots,
+    form,
+    choices,
+    readGraph(figureSpec),
+    figureSpec,
+  );
   const faults = graphFaults(figureSpec, checked.drawn);
   if (faults.length) throw Error(`그림이 조건과 다릅니다. ${faults[0]}`);
   return checked;
