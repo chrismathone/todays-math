@@ -127,6 +127,38 @@ export function homeworkSequence(
   return out;
 }
 
+/**
+ * 직접 고른 문항으로 낸 과제의 범위 칸 — 문항을 고르는 데 쓰지 않지만 설정 계약이 비워 둘 수 없다. **회차가 있는 첫 문항의 회차**를
+ * 적는다(담은 것이 모두 만든 자료면 회차가 없다 — `null` · 화면이 보낸 회차를 그대로 둔다):
+ *  - 이 기능을 모르는 옛 판은 문항을 얼린 차례(`sequence`)에서 읽으므로 푸는 문항은 같고, 이 칸은 선생님 화면의 «무엇을» 글에만 쓴다
+ *    («2025 1회부터 변형 상»). 실제로 처음 푸는 회차라 가장 덜 틀린 말이다.
+ *  - `mode: "round"` 여야 한다 — `type` 이면 `planForDate` 가 차례를 처음으로 되돌려 되풀이한다.
+ *  - `afterRounds: "stop"` — 다 내면 끝난다(더 올라갈 단계가 없다).
+ */
+export function settingsForPicked<
+  T extends Pick<HomeworkPlanSettings, "start" | "kind" | "afterRounds">,
+>(
+  settings: T,
+  first: Pick<CatalogSetSummary, "grade" | "year" | "round" | "kind"> | null,
+): T {
+  const { start } = settings;
+  return {
+    ...settings,
+    start: first
+      ? {
+          mode: "round",
+          grade: first.grade,
+          year: first.year,
+          round: first.round,
+        }
+      : start.mode === "round"
+        ? start
+        : { mode: "round", grade: start.grades[0]!, year: 2026, round: 1 },
+    kind: first?.kind ?? settings.kind,
+    afterRounds: "stop",
+  };
+}
+
 /** 그날이 숙제 날이면 몇 번째 숙제 날인가(0부터). 기간 밖 · 요일 밖이면 null. */
 export function homeworkDayIndex(
   settings: Pick<HomeworkPlanSettings, "weekdays" | "startDate" | "endDate">,

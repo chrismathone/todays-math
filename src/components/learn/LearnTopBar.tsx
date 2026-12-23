@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { LearnStudent } from "@/contracts/studentAccount.contract";
 
@@ -14,10 +14,19 @@ type TopBarStudent = Pick<LearnStudent, "name"> &
   Partial<Pick<LearnStudent, "className">>;
 
 /**
- * 학생 화면 윗줄 — «오늘의수학» · 이름 · 반 · 나가기 (시안 `sTop`).
+ * 학생 화면 윗줄 — 과목 이름 · 이름 · 반 · 나가기 (시안 `sTop`).
+ * 과목 이름과 색은 지금 화면을 따른다 — 수학 «오늘 수학»(파랑) · 영어 «오늘 영어»(빨강 · 교사 작업실의 오늘 영어 색)
+ * (원장님 2026-12-22 «상단 색상을 수학이냐 영어냐에 따라서 색 구분 · 이름하고»).
  * 나가기는 학생 로그아웃 API(`POST /api/learn/logout`) — 원장님 로그아웃(서버 액션 → `/login`)과 따로다(D-125 ⑷).
  */
-export function LearnTopBar({ student }: { student: TopBarStudent | null }) {
+export function LearnTopBar({
+  student,
+  menu,
+}: {
+  student: TopBarStudent | null;
+  /** 과목 이름 옆의 학생 메뉴(원장님 2026-12-22 «상단에 학생 메뉴») — 폰 · 태블릿에서는 화면 아래 메뉴가 대신한다 */
+  menu?: ReactNode;
+}) {
   const chrome = useStudentChrome();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -39,9 +48,11 @@ export function LearnTopBar({ student }: { student: TopBarStudent | null }) {
   }
 
   if (chrome.managed) return null;
+  const product = chrome.product ?? "math";
   return (
-    <header className={s.top} data-student-header="true">
-      <b>오늘 수학</b>
+    <header className={s.top} data-student-header="true" data-product={product}>
+      <b>{product === "english" ? "오늘 영어" : "오늘 수학"}</b>
+      {menu}
       <span className={s.who}>
         {student ? (
           <>

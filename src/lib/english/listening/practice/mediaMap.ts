@@ -20,65 +20,70 @@ export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const count = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 
-export const practiceSetMediaSchema = z
-  .strictObject({
-    v: z.literal(1),
-    carrierSetId: z.uuid(),
-    ownerId: z.uuid(),
-    audio: z
-      .array(
+const setMediaSchema = <Mime extends string>(imageMime: Mime) =>
+  z
+    .strictObject({
+      v: z.literal(1),
+      carrierSetId: z.uuid(),
+      ownerId: z.uuid(),
+      audio: z
+        .array(
+          z.strictObject({
+            /** 세트 원고(set.json)의 자리표 — 들인 뒤 문서에서는 `assetId` 로 바뀌어 있다 */
+            placeholder: z.uuid(),
+            assetId: z.uuid(),
+            mimeType: z.literal("audio/mpeg"),
+            originalSha256: sha256,
+            playbackSha256: sha256,
+            playbackBytes: count.min(1),
+            durationMs: count.min(1),
+          }),
+        )
+        .min(1)
+        .max(4),
+      clips: z.record(
+        z.uuid(),
         z.strictObject({
-          /** 세트 원고(set.json)의 자리표 — 들인 뒤 문서에서는 `assetId` 로 바뀌어 있다 */
-          placeholder: z.uuid(),
           assetId: z.uuid(),
-          mimeType: z.literal("audio/mpeg"),
-          originalSha256: sha256,
-          playbackSha256: sha256,
-          playbackBytes: count.min(1),
+          start: count,
+          endExclusive: count.min(1),
           durationMs: count.min(1),
         }),
-      )
-      .min(1)
-      .max(4),
-    clips: z.record(
-      z.uuid(),
-      z.strictObject({
-        assetId: z.uuid(),
-        start: count,
-        endExclusive: count.min(1),
-        durationMs: count.min(1),
-      }),
-    ),
-    images: z.record(
-      z.string().min(5).max(300),
-      z.strictObject({
-        sha256,
-        mimeType: z.literal("image/png"),
-        width: z.number().int().min(1).max(4000),
-        height: z.number().int().min(1).max(4000),
-        bytes: count.min(1),
-      }),
-    ),
-  })
-  .superRefine((media, ctx) => {
-    const assets = new Map(media.audio.map((a) => [a.assetId, a]));
-    if (assets.size !== media.audio.length)
-      ctx.addIssue({ code: "custom", message: "음원 자산이 겹칩니다." });
-    for (const [itemId, clip] of Object.entries(media.clips)) {
-      const asset = assets.get(clip.assetId);
-      if (
-        !asset ||
-        clip.start >= clip.endExclusive ||
-        clip.endExclusive > asset.playbackBytes
-      )
-        ctx.addIssue({
-          code: "custom",
-          path: ["clips", itemId],
-          message: "실전 구간이 음원 밖입니다.",
-        });
-    }
-  });
+      ),
+      images: z.record(
+        z.string().min(5).max(300),
+        z.strictObject({
+          sha256,
+          mimeType: z.literal(imageMime),
+          width: z.number().int().min(1).max(4000),
+          height: z.number().int().min(1).max(4000),
+          bytes: count.min(1),
+        }),
+      ),
+    })
+    .superRefine((media, ctx) => {
+      const assets = new Map(media.audio.map((a) => [a.assetId, a]));
+      if (assets.size !== media.audio.length)
+        ctx.addIssue({ code: "custom", message: "음원 자산이 겹칩니다." });
+      for (const [itemId, clip] of Object.entries(media.clips)) {
+        const asset = assets.get(clip.assetId);
+        if (
+          !asset ||
+          clip.start >= clip.endExclusive ||
+          clip.endExclusive > asset.playbackBytes
+        )
+          ctx.addIssue({
+            code: "custom",
+            path: ["clips", itemId],
+            message: "실전 구간이 음원 밖입니다.",
+          });
+      }
+    });
+export const practiceSetMediaSchema = setMediaSchema("image/png");
 export type PracticeSetMedia = z.infer<typeof practiceSetMediaSchema>;
+/** 은행 묶음의 그림은 WebP 이고, 바이트는 비공개 보관함에 있다(`bankImages.ts`) */
+export const bankSetMediaSchema = setMediaSchema("image/webp");
+export type BankSetMedia = z.infer<typeof bankSetMediaSchema>;
 
 /** 세트가 쓰는 그림 열쇠 전부(발문 그림 · 그림 보기) — 문항 차례대로, 겹치면 한 번 */
 export function practiceImageRefs(set: Pick<ListeningPracticeSet, "items">) {
@@ -133,8 +138,8 @@ export function practiceItemImageKeys(
  * 맞지 않는 까닭을 글로 돌려준다(빈 배열이면 맞다).
  */
 export function practiceMediaMismatches(
-  set: ListeningPracticeSet,
-  media: PracticeSetMedia,
+  set: Pick<ListeningPracticeSet, "items">,
+  media: PracticeSetMedia | BankSetMedia,
 ): string[] {
   const out: string[] = [];
   const assets = new Set(media.audio.map((a) => a.assetId));

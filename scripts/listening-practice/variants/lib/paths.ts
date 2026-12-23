@@ -4,7 +4,7 @@
  * 🔴 원본은 읽기만 한다. 만든 것(세트 JSON · MP3 · 전사 결과)은 저장소 밖에 둔다.
  * 🔴 키는 파일 경로로 읽어 메모리에만 둔다 — 화면에 찍지 않고 워크트리에 복사하지 않는다.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { ListeningPracticeGrade } from "../../../../src/contracts/listeningPractice.contract";
 
@@ -81,19 +81,63 @@ export function guardPilotRound(ref: RoundRef, argv = process.argv): void {
     );
 }
 
-/** 폴더 이름 «2025-1». */
-export const roundName = (ref: RoundRef) => `${ref.year}-${ref.round}`;
-/** 화면 · 보고용 «고1 2025-1». */
-export const roundLabel = (ref: RoundRef) => `${ref.grade} ${roundName(ref)}`;
-export const gradeCode = (ref: RoundRef): ListeningPracticeGrade =>
+/**
+ * 듣기 문항 은행의 묶음(2026-12-22) — `--grade 중2 --bank 1`. 회차 대신 묶음 번호(1 ~ 15)를 갖고, 자리 · 예산 · 장부가
+ * 변형과 따로다(`listening-bank/`). 은행을 받는 명령은 `refFromArgs` 를 쓰고, 나머지(유료 전사 · 원본 재기)는 회차만 받는다.
+ */
+export const BANK_BUNDLES = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+] as const;
+export interface BankRef {
+  grade: GradeKo;
+  bank: (typeof BANK_BUNDLES)[number];
+}
+export type SetRef = RoundRef | BankRef;
+export const isBank = (ref: SetRef): ref is BankRef => "bank" in ref;
+
+export function parseBankRef(
+  grade: string | null | undefined,
+  bank: string | null | undefined,
+): BankRef {
+  const usage = "--grade 중1|중2|중3|고1|고2|고3 --bank 1 ~ 15";
+  if (!grade || !bank) throw new Error(`학년 · 묶음을 주세요: ${usage}`);
+  grade = grade.normalize("NFC");
+  if (!Object.hasOwn(GRADE_CODES, grade))
+    throw new Error(`모르는 학년 «${grade}» — ${usage}`);
+  if (!BANK_BUNDLES.some((n) => String(n) === bank))
+    throw new Error(`모르는 묶음 «${bank}» — ${usage}`);
+  return { grade: grade as GradeKo, bank: Number(bank) as BankRef["bank"] };
+}
+
+/** `--round` 나 `--bank` 가운데 하나만. */
+export function refFromArgs(argv = process.argv): SetRef {
+  const bank = argValue("--bank", argv);
+  if (bank === null) return roundFromArgs(argv);
+  if (argValue("--round", argv) !== null)
+    throw new Error("--round 와 --bank 는 하나만 주세요.");
+  return parseBankRef(argValue("--grade", argv), bank);
+}
+
+/** 폴더 이름 «2025-1» · 은행은 묶음 번호 «1». */
+export const roundName = (ref: SetRef) =>
+  isBank(ref) ? String(ref.bank) : `${ref.year}-${ref.round}`;
+/** 화면 · 보고용 «고1 2025-1» · «중2 은행 1». */
+export const roundLabel = (ref: SetRef) =>
+  `${ref.grade} ${isBank(ref) ? "은행 " : ""}${roundName(ref)}`;
+export const gradeCode = (ref: SetRef): ListeningPracticeGrade =>
   GRADE_CODES[ref.grade];
 
 /** 원본(읽기만): `listening-originals/{학년}/{해-회}/`. */
 export const originalDir = (ref: RoundRef) =>
   path.join(DATA_ROOT, "listening-originals", ref.grade, roundName(ref));
-/** 만든 것: `listening-variants/{학년}/{해-회}/`. */
-export const variantRoot = (ref: RoundRef) =>
-  path.join(DATA_ROOT, "listening-variants", ref.grade, roundName(ref));
+export const BANK_ROOT = path.join(DATA_ROOT, "listening-bank");
+/** 만든 것: `listening-variants/{학년}/{해-회}/` · 은행은 `listening-bank/{학년}/{묶음}/`. */
+export const variantRoot = (ref: SetRef) =>
+  path.join(
+    isBank(ref) ? BANK_ROOT : path.join(DATA_ROOT, "listening-variants"),
+    ref.grade,
+    roundName(ref),
+  );
 
 export const LEVELS = ["low", "mid", "high"] as const;
 export type VariantLevel = (typeof LEVELS)[number];
@@ -102,15 +146,37 @@ export const LEVEL_LABELS: Record<VariantLevel, string> = {
   mid: "중",
   high: "상",
 };
-export const levelDir = (ref: RoundRef, level: VariantLevel) =>
+export const levelDir = (ref: SetRef, level: VariantLevel) =>
   path.join(variantRoot(ref), level);
 /** 합성 조각 캐시 — 같은 글 · 목소리 · 설정이면 다시 사지 않는다. */
-export const clipCacheDir = (ref: RoundRef) =>
+export const clipCacheDir = (ref: SetRef) =>
   path.join(variantRoot(ref), "_clip-cache");
 export const originalStructureDir = (ref: RoundRef) =>
   path.join(variantRoot(ref), "_original-structure");
+/** 은행의 안내 목소리(«N번.» · 발문 · 시작 · 끝) 조각 — 글과 목소리가 같으면 모든 묶음이 한 번 산 것을 같이 쓴다. */
+export const BANK_NARRATOR_CACHE = path.join(
+  BANK_ROOT,
+  "_shared",
+  "_narrator-cache",
+);
 /** 회차와 무관한 것(시작 신호음 파일). */
 export const SHARED_DIR = path.join(DATA_ROOT, "listening-variants", "_shared");
+/** 은행의 것 — 예산 · 장부 · 배정표 · 문항 원고. 변형의 `_shared` 와 섞지 않는다. */
+export const BANK_SHARED_DIR = path.join(BANK_ROOT, "_shared");
+export const sharedDirFor = (ref: SetRef) =>
+  isBank(ref) ? BANK_SHARED_DIR : SHARED_DIR;
+/**
+ * 이 파일이 있으면 은행 합성도 메인 `.env` 의 첫 열쇠를 읽는다 — 은행 열쇠가 막히거나 상한에 닿았을 때 사람이 둔다
+ * (2026-12-23 원장님 «혹시 모자르면 1번 키로 마저 채워»). 글: `{"at", "why", "spentUsd"}`(넘어갈 때까지 든 값).
+ */
+export const FIRST_KEY_SWITCH = path.join(
+  BANK_SHARED_DIR,
+  "voice-by-first-key.json",
+);
+export const onFirstKey = () => existsSync(FIRST_KEY_SWITCH);
+/** 은행의 합성은 제 열쇠를 읽는다(2026-12-22 원장님 — 은행 합성에만 쓰는 열쇠 · 기간 한도가 걸려 있다). */
+export const openAiKeyName = (ref: SetRef, first = onFirstKey()) =>
+  isBank(ref) && !first ? "LISTENING_BANK_OPENAI_API_KEY" : "OPENAI_API_KEY";
 
 /** `--level low|mid|high` — 빠지거나 틀리면 거절. */
 export function levelFromArgs(argv = process.argv): VariantLevel {
@@ -142,6 +208,11 @@ export const KR_VOCAB_PDF = path.join(
 export const OPENAI_ENV_FILE = TEST_ROOT
   ? path.join(TEST_ROOT, "keys", "openai.env")
   : "/Users/bagsoseon/orca/todays-math/.env";
+/** 은행의 열쇠가 있는 파일 — 변형과 다르다. */
+export const openAiEnvFile = (ref: SetRef, first = onFirstKey()) =>
+  !isBank(ref) || first || TEST_ROOT
+    ? OPENAI_ENV_FILE
+    : "/Users/bagsoseon/orca/todays-math/.env.development.local";
 export const ELEVENLABS_ENV_FILE = TEST_ROOT
   ? path.join(TEST_ROOT, "keys", "elevenlabs.env")
   : "/Users/bagsoseon/orca/workspaces/todays-math/at-lec/.env.local";

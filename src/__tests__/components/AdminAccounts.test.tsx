@@ -145,11 +145,11 @@ describe("account menu product tabs", () => {
   it("expands the legacy grant into three independently editable English menus", () => {
     const { onLockChange } = review({ ...pendingAccount, menus: ["english"] });
     fireEvent.click(tab("오늘 영어"));
-    // 영어만의 «문제 만들기»(옆 메뉴 «AI 문제 제작»)는 금 아래 첫 줄(원장님 2026-12-07)
+    // 영어만의 «문제 제작»는 금 아래 첫 줄(원장님 2026-12-07)
     expect(labels()).toEqual([
       "학교별 내신 대비",
       "문제 보관함",
-      "문제 만들기",
+      "문제 제작",
       "영어듣기",
       "자료은행",
     ]);
@@ -163,9 +163,9 @@ describe("account menu product tabs", () => {
     expect(panel().getByRole("group")).toHaveAccessibleName("오늘 영어 3 / 5");
     expect(onLockChange).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "변경 저장" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("checkbox", { name: "문제 만들기" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "문제 제작" }));
     expect(
-      screen.getByRole("checkbox", { name: "문제 만들기" }),
+      screen.getByRole("checkbox", { name: "문제 제작" }),
     ).not.toBeChecked();
     expect(
       screen.getByRole("checkbox", { name: "학교별 내신 대비" }),
@@ -186,7 +186,7 @@ describe("account menu product tabs", () => {
     const { onLockChange } = review(account);
     fireEvent.click(screen.getByRole("checkbox", { name: "문제 추출" }));
     fireEvent.click(tab("오늘 영어"));
-    fireEvent.click(screen.getByRole("checkbox", { name: "문제 만들기" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "문제 제작" }));
     fireEvent.click(tab("오늘 수학"));
     expect(screen.getByRole("checkbox", { name: "문제 추출" })).toBeChecked();
     expect(
@@ -195,7 +195,7 @@ describe("account menu product tabs", () => {
     expect(panel().getByRole("group")).toHaveAccessibleName("오늘 수학 3 / 11");
     expect(onLockChange).toHaveBeenLastCalledWith(true);
     fireEvent.click(tab("오늘 영어"));
-    expect(screen.getByRole("checkbox", { name: "문제 만들기" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "문제 제작" })).toBeChecked();
     expect(
       fetchMock.mock.calls.filter(([, init]) => init?.method === "PATCH"),
     ).toHaveLength(0);
@@ -300,7 +300,7 @@ describe("account menu product tabs", () => {
     );
     review(account);
     fireEvent.click(tab("오늘 영어"));
-    fireEvent.click(screen.getByRole("checkbox", { name: "문제 만들기" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "문제 제작" }));
     fireEvent.click(screen.getByRole("button", { name: "변경 저장" }));
     await screen.findByText("계정 변경을 저장했습니다.");
     const patch = fetchMock.mock.calls.find(
@@ -478,10 +478,10 @@ describe("account menu product tabs", () => {
     review();
     fireEvent.click(screen.getByRole("checkbox", { name: "문제 추출" }));
     fireEvent.click(tab("오늘 영어"));
-    fireEvent.click(screen.getByRole("checkbox", { name: "문제 만들기" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "문제 제작" }));
     fireEvent.click(screen.getByRole("button", { name: "변경 취소" }));
     expect(
-      screen.getByRole("checkbox", { name: "문제 만들기" }),
+      screen.getByRole("checkbox", { name: "문제 제작" }),
     ).not.toBeChecked();
     fireEvent.click(tab("오늘 수학"));
     expect(
@@ -498,8 +498,8 @@ describe("account menu product tabs", () => {
       target: { value: "새 이름" },
     });
     fireEvent.click(tab("오늘 영어"));
-    fireEvent.click(screen.getByRole("checkbox", { name: "문제 만들기" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "문제 만들기" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "문제 제작" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "문제 제작" }));
     expect(onLockChange).toHaveBeenLastCalledWith(true);
     expect(screen.getByRole("button", { name: "변경 저장" })).toBeEnabled();
   });
@@ -519,7 +519,7 @@ describe("account menu product tabs", () => {
         .forEach((input) => expect(input).toBeDisabled());
       fireEvent.click(tab("오늘 영어"));
       expect(
-        screen.getByRole("checkbox", { name: "문제 만들기" }),
+        screen.getByRole("checkbox", { name: "문제 제작" }),
       ).toBeDisabled();
       expect(tab("오늘 영어")).toHaveAttribute("aria-selected", "true");
     },
@@ -544,13 +544,11 @@ describe("account menu product tabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "변경 저장" }));
     await screen.findByText(/다른 관리자가 이 계정을 변경했습니다/);
     fireEvent.click(tab("오늘 영어"));
-    expect(
-      screen.getByRole("checkbox", { name: "문제 만들기" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "문제 제작" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "최신 정보 불러오기" }));
     await screen.findByText(/최신 정보를 불러왔습니다/);
-    expect(screen.getByRole("checkbox", { name: "문제 만들기" })).toBeEnabled();
-    expect(screen.getByRole("checkbox", { name: "문제 만들기" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "문제 제작" })).toBeEnabled();
+    expect(screen.getByRole("checkbox", { name: "문제 제작" })).toBeChecked();
     fireEvent.click(tab("오늘 수학"));
     expect(
       screen.getByRole("checkbox", { name: "문제 추출" }),

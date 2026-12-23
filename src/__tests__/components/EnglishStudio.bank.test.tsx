@@ -16,7 +16,7 @@ vi.mock("@/components/english/EnglishMakerView", () => ({
   }: {
     exam: EnglishExam;
     bankSeed?: EnglishBankMakerSeed;
-    onBankSeedAccepted?: (examId: string) => void;
+    onBankSeedAccepted?: (examId?: string) => void;
     onBankSeedHandled?: (requestId: string) => void;
   }) {
     return (

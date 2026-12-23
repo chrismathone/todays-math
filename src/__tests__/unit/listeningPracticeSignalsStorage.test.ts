@@ -74,6 +74,8 @@ const practice = createPracticeService({
   catalog,
   now: () => new Date(clock),
   newId: () => uuid(ids++),
+  // 혼자 연습 · 실전을 연 판 — 운영의 학생은 배정된 숙제만(원장님 2026-12-22)
+  selfPractice: true,
 });
 const signals = createSignalService({
   db: proxy,

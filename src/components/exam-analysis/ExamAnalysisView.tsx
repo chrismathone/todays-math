@@ -454,7 +454,10 @@ export function ListScreen({
       {/* 거르기 줄 · 표 — «내 시험지»(PrivateLibrary)와 같은 부품. 바깥 여백은 작업실 것을 쓰므로 0 */}
       <div className={lib.library} style={{ padding: 0 }}>
         <div className={lib.filterBar} role="group" aria-label="시험지 거르기">
-          <div className={lib.filterSelects}>
+          <div
+            className={`${lib.filterSelects} ${s.filters}`}
+            data-fields={filterFields.length}
+          >
             {filterFields.map((f) => (
               <span key={f.key} className={lib.filterField}>
                 <span className={lib.filterName} aria-hidden="true">
@@ -578,7 +581,10 @@ export function ListScreen({
                           {p.title}
                         </button>
                       </td>
-                      <td className={s.countCell}>
+                      <td
+                        className={s.countCell}
+                        data-counted={p.totalQuestions ? true : undefined}
+                      >
                         {p.totalQuestions ? p.totalQuestions : "—"}
                       </td>
                       <td className={s.statusCell}>

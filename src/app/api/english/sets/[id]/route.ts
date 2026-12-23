@@ -19,6 +19,7 @@ import {
 } from "@/contracts/english.contract";
 import { jsonOk, notFoundError, validationError } from "@/lib/apiResponse";
 import { db } from "@/lib/db";
+import { englishItemSetChanged } from "@/lib/english/items/capture";
 import {
   draftRejected,
   readEnglishV1Body,
@@ -31,6 +32,9 @@ import { storedEnglishSetVersion } from "@/lib/english/v2/versionGate";
 import { validateEnglishDraft } from "@/lib/english/validate";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import { requireOwnedEnglishExam } from "@/lib/ownership";
+
+/** 응답이 나간 뒤 새 글을 AI 로 가른다(`items/capture.ts`) — 그 시간까지 이 제한에 든다 */
+export const maxDuration = 300;
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -101,6 +105,7 @@ async function handlePut(request: NextRequest, { params }: RouteContext) {
         revision: { increment: 1 },
       },
     });
+    englishItemSetChanged({ store: "question_set", setId: id });
     return jsonOk(englishSetResponseSchema, {
       data: serializeEnglishSet(updated),
     });
@@ -137,6 +142,7 @@ async function handleDelete(request: NextRequest, { params }: RouteContext) {
   if (!owned.ok) return owned.response;
 
   await db.englishQuestionSet.delete({ where: { id } });
+  englishItemSetChanged({ store: "question_set", setId: id });
   return jsonOk(deleteResponseSchema, { data: { id } });
 }
 

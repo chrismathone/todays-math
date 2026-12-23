@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
+import { studentMustChangePassword } from "@/lib/learn/studentPasswordPolicy";
 import { canAccessListeningPilot } from "@/lib/listeningPilot";
 import { effectiveWorkspaceMenuPolicy } from "@/lib/workspaceMenuPolicy.server";
 import { withinOwnerScope } from "@/lib/ownerScope";
@@ -187,7 +188,7 @@ export async function student(tx: ListeningTx, actor: ListeningActor) {
   if (
     !account ||
     account.disabledAt ||
-    account.mustChangePassword ||
+    studentMustChangePassword(account.mustChangePassword) ||
     account.studentId !== actor.session.studentId ||
     account.student.eywaWithdrawnAt
   )

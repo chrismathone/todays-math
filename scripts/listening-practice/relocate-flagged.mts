@@ -327,6 +327,7 @@ for (const row of plan) {
         round: row.id,
         sentences: [...row.human, ...tool],
         stems: row.overrides.stems ?? [],
+        ...(row.overrides.heard ? { heard: row.overrides.heard } : {}),
       },
       null,
       1,

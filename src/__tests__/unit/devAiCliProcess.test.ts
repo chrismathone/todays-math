@@ -12,6 +12,27 @@ import {
 const executable = { command: process.execPath, prefix: [] };
 const env = subscriptionEnvironment(process.env);
 
+describe("구독 CLI 에 넘기는 환경", () => {
+  it("맥의 로그인 보관함을 여는 USER 는 넘기고 열쇠 · 토큰은 넘기지 않는다", () => {
+    expect(
+      subscriptionEnvironment({
+        HOME: "/Users/teacher",
+        USER: "teacher",
+        ANTHROPIC_API_KEY: "secret",
+        CLAUDE_CODE_OAUTH_TOKEN: "secret",
+      }),
+    ).toMatchObject({ HOME: "/Users/teacher", USER: "teacher" });
+    expect(
+      Object.values(
+        subscriptionEnvironment({
+          ANTHROPIC_API_KEY: "secret",
+          CLAUDE_CODE_OAUTH_TOKEN: "secret",
+        }),
+      ),
+    ).not.toContain("secret");
+  });
+});
+
 describe("owned subscription subprocess lifecycle", () => {
   it("hands both permits to FIFO waiters without letting new arrivals overtake", async () => {
     const slots = new ProcessSlots();

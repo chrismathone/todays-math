@@ -30,6 +30,7 @@ import {
   practiceGradeOf,
   type PracticeAccess,
 } from "./service";
+import { createOwnPracticeSets } from "./ownSets";
 import { createStoredPracticeCatalog } from "./setStore";
 import {
   practiceDatabaseError,
@@ -150,10 +151,16 @@ export const practiceCatalog = createStoredPracticeCatalog(practiceDatabase, {
   includeOriginals: () => listeningNationalImportEnabled(),
 });
 
+/** 직접 만든 듣기의 발행본 — 과제 · 판(이 서비스)과 음원 · 그림(`media.server.ts`)이 같은 것을 쓴다 */
+export const practiceOwnSets = createOwnPracticeSets(practiceDatabase, {
+  nationalOpen: () => listeningNationalImportEnabled(),
+});
+
 export const practiceService = createPracticeService({
   db: practiceDatabase,
   access: prismaPracticeAccess,
   catalog: practiceCatalog,
+  own: practiceOwnSets,
 });
 
 export const practiceHttpDeps: PracticeHttpDeps = {

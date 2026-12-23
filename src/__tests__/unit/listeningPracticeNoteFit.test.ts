@@ -15,7 +15,7 @@ import {
 } from "@/components/english/listening/practice-teacher/noteFit";
 
 const SENT =
-  "11월에는 숙제를 거의 빠짐없이 했고 한 번에 맞히는 비율이 꾸준히 올랐습니다. 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. ".repeat(
+  "11월에는 과제를 거의 빠짐없이 했고 한 번에 맞히는 비율이 꾸준히 올랐습니다. 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. ".repeat(
     8,
   );
 const SOLID = "가나다라마바사아자차카타파하".repeat(40);

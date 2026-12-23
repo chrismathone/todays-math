@@ -76,6 +76,7 @@ describe("listening route separation", () => {
       ["POST", "/api/english/listening/assignments"],
       ["GET", "/api/english/listening/assignments/a"],
       ["POST", "/api/english/listening/sets/a/publish"],
+      ["POST", "/api/english/listening/sets/a/ready"],
       ...["targets", "cancel", "release", "broadcast", "retry"].map(
         (action) => ["POST", `/api/english/listening/assignments/a/${action}`],
       ),
@@ -148,5 +149,26 @@ describe("listening route separation", () => {
     expect(studentGateFor(false, "GET", `${media}/original`).kind).toBe(
       "forbidden",
     );
+  });
+  it("AI 만들기 둘은 문제 제작과 영어듣기가 다 있어야 열린다", () => {
+    for (const path of [
+      "/api/english/listening/generate",
+      "/api/english/listening/generate/speech",
+    ]) {
+      const open = (...menus: AccountAccess["menus"]) =>
+        englishRouteAllowed(menus, "POST", path);
+      expect(open("english-maker", "english-listening")).toBe(true);
+      expect(open("english-maker")).toBe(false);
+      expect(open("english-listening")).toBe(false);
+      expect(open("english-bank", "english-library")).toBe(false);
+      expect(
+        englishRouteAllowed(
+          ["english-maker", "english-listening"],
+          "GET",
+          path,
+        ),
+      ).toBe(false);
+      expect(studentGateFor(false, "POST", path).kind).toBe("forbidden");
+    }
   });
 });

@@ -159,7 +159,7 @@ describe("실전처럼", () => {
     await waitFor(() => expect(nextButton().textContent).toContain("10초"));
     // 화면이 모르는 사이(창이 잠든 사이)에 13초가 지났다
     t.advance(13000);
-    fireEvent.click(screen.getByRole("radio", { name: /숙제하기/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /과제하기/ }));
     expect(
       await screen.findByText(
         "2. 표를 보면서 대화를 듣고, 고른 수업을 고르시오.",
@@ -726,8 +726,8 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     await waitFor(() => expect(nextButton().disabled).toBe(false));
     fireEvent.click(nextButton());
     fireEvent.keyDown(window, { key: "3" });
-    fireEvent.click(radio(/숙제하기/));
-    expect(radio(/숙제하기/).checked).toBe(false);
+    fireEvent.click(radio(/과제하기/));
+    expect(radio(/과제하기/).checked).toBe(false);
     expect(await screen.findByText(STEP2)).toBeTruthy();
     expect(net.count("answer")).toBe(1);
     expect(screen.queryByRole("alert")).toBeNull();

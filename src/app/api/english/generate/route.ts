@@ -1,6 +1,6 @@
 /**
  * POST /api/english/generate — AI 직접 생성 (D-148 · 25 §3 · §4.3).
- * 개발은 로컬 구독 CLI만, 운영은 `resolveEnglishVendor`의 기존 API 경로를 쓴다.
+ * 개발은 로컬 구독 CLI, 운영은 `resolveEnglishVendor`의 기존 API 경로를 쓴다. 개발 서버의 스위치는 `src/lib/english/devAi.ts`.
  *
  * **저장하지 않는다** — 초안만 돌려주고, 저장은 클라이언트가 `POST /api/english/exams/{id}/sets` 로 한다
  * (변형 미리보기 `api/problems/transform` 과 같은 결: 결과를 보기 전에 쌓이지 않는다).
@@ -15,13 +15,11 @@
  */
 import type { NextRequest } from "next/server";
 
-import { rejectDevAiRequest } from "@/app/api/dev/unified/ai/guard";
 import {
   englishGenerateRequestSchema,
   englishGenerateResponseSchema,
   englishGradeSchema,
 } from "@/contracts/english.contract";
-import { sameOriginMutation } from "@/lib/accountAccess";
 import { AI_BUSY_MESSAGE, admitAiWork } from "@/lib/aiAdmission";
 import { db } from "@/lib/db";
 import { bankMenuDenied, bankErrorResponse } from "@/lib/english/bank/http";
@@ -41,6 +39,10 @@ import {
   unauthorizedError,
   validationError,
 } from "@/lib/apiResponse";
+import {
+  englishMakerOriginAllowed,
+  englishSubscriptionOnly,
+} from "@/lib/english/devAi";
 import {
   ENGLISH_DRAFT_REJECTED,
   EnglishDraftRejectedError,
@@ -62,14 +64,8 @@ export const runtime = "nodejs";
 async function handlePost(request: NextRequest) {
   const session = await getSessionUser();
   if (!session) return unauthorizedError();
-  const development = process.env.NODE_ENV === "development";
-  // 개발은 AUTH_URL 대신 실제 loopback Host와 정확히 같은 Origin을 요구한다.
-  // Next가 127.0.0.1 URL을 localhost로 정규화하는 경우도 공용 guard가 처리한다.
-  if (
-    development
-      ? rejectDevAiRequest(request) !== null
-      : !sameOriginMutation(request)
-  )
+  const subscriptionOnly = englishSubscriptionOnly();
+  if (!englishMakerOriginAllowed(request))
     return jsonError("FORBIDDEN", "같은 사이트에서 요청해 주세요.", 403);
 
   const body = await request.json().catch(() => undefined);
@@ -77,10 +73,17 @@ async function handlePost(request: NextRequest) {
   if (!parsed.success) return validationError(parsed.error);
 
   // 없으면 404 · 소유 범위 밖 403 — 다른 영어 라우트와 같은 헬퍼(base 병합 뒤 임시 `examLookup.ts` 를 걷었다).
-  const owned = await requireOwnedEnglishExam(session, parsed.data.examId);
-  if (!owned.ok) return owned.response;
-  // 표의 grade 는 string — 계약 목록 밖 값이면 여기서 500 으로 드러난다(조용히 다른 학년으로 생성하지 않는다).
-  const grade = englishGradeSchema.parse(owned.data.grade);
+  // 시험 없이 학년만으로도 만든다(2026-12-22) — 시험은 저장할 때 고르고, 그때 sets POST 가 소유를 본다.
+  const { examId } = parsed.data;
+  let grade = parsed.data.grade;
+  if (examId) {
+    const owned = await requireOwnedEnglishExam(session, examId);
+    if (!owned.ok) return owned.response;
+    // 표의 grade 는 string — 계약 목록 밖 값이면 여기서 500 으로 드러난다(조용히 다른 학년으로 생성하지 않는다).
+    grade ??= englishGradeSchema.parse(owned.data.grade);
+  }
+  // 계약이 둘 중 하나를 요구한다 — 여기는 형을 좁히는 자리다
+  if (!grade) return jsonError("VALIDATION_ERROR", "학년을 골라 주세요.", 400);
 
   // 한 사람이 동시에 띄우는 생성은 둘까지 — 요청 하나가 모델을 셋까지 부르는데 한도가 없었다(2026-10-07 검수).
   const release = admitAiWork("english-generate", session.id);
@@ -93,7 +96,7 @@ async function handlePost(request: NextRequest) {
       if (parsed.data.mode === "new")
         throw new EnglishBankError("PASSAGE_TEXT_MISMATCH");
       await db.$transaction(async (tx) => {
-        await ownedBankExam(tx, session, parsed.data.examId);
+        if (examId) await ownedBankExam(tx, session, examId);
         await validateBankReference(
           tx,
           session,
@@ -103,13 +106,13 @@ async function handlePost(request: NextRequest) {
         );
       });
     }
-    const subscription = development
+    const subscription = subscriptionOnly
       ? await createEnglishSubscriptionTransport(request.signal)
       : undefined;
     const draft = await generateEnglishDraft(parsed.data, grade, {
       transport: subscription?.call,
     });
-    if (development && request.signal.aborted)
+    if (subscriptionOnly && request.signal.aborted)
       return new Response(null, { status: 499 });
     // 200 — 만든 자원이 없다. 저장은 클라이언트가 sets POST 로. 부른 모델 · 프롬프트 판은 «만든 조건»에 실린다
     return jsonOk(englishGenerateResponseSchema, {
@@ -117,7 +120,7 @@ async function handlePost(request: NextRequest) {
       model: subscription?.model ?? englishGenerationModel(),
     });
   } catch (error) {
-    if (development && request.signal.aborted)
+    if (subscriptionOnly && request.signal.aborted)
       return new Response(null, { status: 499 });
     if (error instanceof EnglishBankError) return bankErrorResponse(error);
     if (error instanceof AiCapacityError)
@@ -129,7 +132,7 @@ async function handlePost(request: NextRequest) {
     if (error instanceof AiConfigError)
       return jsonError(
         "AI_GENERATION_FAILED",
-        development
+        subscriptionOnly
           ? "개발용 구독 AI 연결이 설정되지 않았습니다. CLI 설정을 확인해 주세요."
           : "AI 연결이 설정되지 않았습니다.",
         503,
@@ -141,7 +144,7 @@ async function handlePost(request: NextRequest) {
     if (error instanceof AiGenerationError)
       return jsonError(
         "AI_GENERATION_FAILED",
-        development
+        subscriptionOnly
           ? "구독 CLI로 영어 초안을 생성하지 못했습니다. CLI 연결을 확인해 주세요."
           : "AI 지문·문제 생성에 실패했습니다. 다시 시도해 주세요.",
         502,

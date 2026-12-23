@@ -311,9 +311,7 @@ function PanelBody({
           {/* D-165 — 초기 비밀번호는 늘 기본 비밀번호라 «한 번만 보임»이 아니다 */}
           <p className={s.onceK}>초기 비밀번호</p>
           <b className={`${s.onceV} ${s.mono}`}>{pin}</b>
-          <p className={s.onceN}>
-            학생에게 전하면 첫 로그인에서 숫자 4자리 새 비밀번호로 바꿉니다.
-          </p>
+          <p className={s.onceN}>학생은 이 비밀번호로 계속 로그인합니다.</p>
         </div>
       ) : null}
       {errorLine}

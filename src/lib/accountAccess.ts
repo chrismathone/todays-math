@@ -28,11 +28,17 @@ export const getAccountAccess = cache(
 export function sameOriginMutation(request: Request): boolean {
   const origin = request.headers.get("origin");
   const configured = process.env.AUTH_URL || process.env.NEXTAUTH_URL;
-  const expected = configured
-    ? new URL(configured).origin
-    : new URL(request.url).origin;
+  const url = new URL(request.url);
+  const expected = configured ? new URL(configured).origin : url.origin;
+  // 개발 서버를 0.0.0.0 에 띄우면(폰 · 다른 PC 로 열기) request.url 이 0.0.0.0 이라 localhost · IP 로 들어온 쓰기가
+  // 다 막힌다 — 개발에서만, AUTH_URL 을 비웠을 때 Host 머리의 출처도 같은 출처로 본다(운영은 그대로)
+  const host = request.headers.get("host");
+  const devOrigin =
+    process.env.NODE_ENV !== "production" && !configured && host
+      ? `${url.protocol}//${host}`
+      : null;
   return (
-    origin === expected &&
+    (origin === expected || (devOrigin !== null && origin === devOrigin)) &&
     request.headers.get("sec-fetch-site") !== "cross-site"
   );
 }

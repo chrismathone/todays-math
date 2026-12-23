@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import StudentMathExplorers from "@/components/math-explorers/StudentMathExplorers";
 import { fadingEnabled } from "@/lib/fading/enabled";
 import { readJourneyTheme } from "@/lib/journeyThemeStore";
+import { getStudentHomeWithoutMath } from "@/lib/learn/studentMathHidden";
 import { getStudentSession } from "@/lib/learn/studentRequest";
 import { TextbookReturnLink } from "@/components/learn/textbook/TextbookReturnLink";
 
@@ -23,6 +24,9 @@ export default async function LearnHomePage({
   ]);
   if (!student) redirect("/learn/login");
   if (student.mustChangePassword) redirect("/learn/password");
+  // 수학을 숨긴 학생(영어만 — 원장님 2026-12-22)은 그 학생에게 열린 화면이 첫 화면이다
+  const withoutMath = await getStudentHomeWithoutMath(student.studentId);
+  if (withoutMath) redirect(withoutMath);
   // 탐험이 학생의 기본 화면이다. 새 개념 복습은 이 화면 안에서 열며,
   // 기존 진도·풀이 기록과 새 복습 기록은 각자의 저장 경로를 유지한다.
   const view = query.view === "collection" ? "collection" : undefined;

@@ -1,5 +1,6 @@
 /** Listening domain contract. Parse strictly; never downgrade an unknown schema. */
 import { z } from "zod";
+import { englishGradeSchema } from "./english.contract";
 import { englishV2RightsSchema } from "./englishV2.contract";
 import { listeningQuestionMetadataSchema } from "./englishListeningMetadata.contract";
 import {
@@ -30,6 +31,58 @@ export const listeningEvidenceSchema = z
   .strictObject({ startMs: ms, endMs: ms })
   .refine((range) => range.startMs < range.endMs);
 export const listeningChoiceSchema = z.strictObject({ id, text: text(2000) });
+
+/**
+ * 말하는 사람 — 연습 세트(`listeningPractice.contract.ts`)의 화자 표지와 같은 글자.
+ * M 남자 · W 여자 · B 남학생 · G 여학생 · N 한국어 안내(발문을 읽는 목소리).
+ */
+export const LISTENING_SPEAKERS = ["M", "W", "B", "G", "N"] as const;
+export const listeningSpeakerSchema = z.enum(LISTENING_SPEAKERS);
+export type ListeningSpeaker = z.infer<typeof listeningSpeakerSchema>;
+
+/** 난이도 — 연습 세트의 변형본과 같은 이름(하 · 중 · 상). */
+export const LISTENING_DIFFICULTIES = ["low", "mid", "high"] as const;
+export const listeningDifficultySchema = z.enum(LISTENING_DIFFICULTIES);
+/** 읽는 빠르기를 정하는 두 값 — 음성 만들기 요청의 `grade` · `difficulty` 와 같다. */
+export const listeningSpeechPaceSchema = z.strictObject({
+  grade: englishGradeSchema,
+  difficulty: listeningDifficultySchema,
+});
+export type ListeningSpeechPace = z.infer<typeof listeningSpeechPaceSchema>;
+
+/**
+ * 대본 한 문장(AI 만들기 · 2026-12-22) — 반복 듣기 · 받아쓰기의 단위. `time` 은 그 묶음 음원 안의 구간이고, 음성을 만들기
+ * 전에는 null 이다. `clipKey` 는 그 구간을 만든 글 · 목소리 · 빠르기의 지문 — 고친 문장만 다시 살 때 견준다.
+ */
+export const listeningTranscriptLineSchema = z.strictObject({
+  id,
+  speaker: listeningSpeakerSchema,
+  text: text(1000),
+  translation: text(1000).nullable(),
+  time: listeningEvidenceSchema.nullable(),
+  clipKey: hash.nullable(),
+});
+export type ListeningTranscriptLine = z.infer<
+  typeof listeningTranscriptLineSchema
+>;
+/** 문장들이 짓는 대본 글 — 대본 칸(`transcript.text` · `spokenText` · `translation`)과 늘 같아야 한다. */
+export function listeningLinesTranscript(
+  lines: readonly Pick<
+    ListeningTranscriptLine,
+    "speaker" | "text" | "translation"
+  >[],
+) {
+  const said = lines.filter((line) => line.speaker !== "N");
+  const labeled = (line: (typeof said)[number], value: string) =>
+    `${line.speaker}: ${value}`;
+  return {
+    text: said.map((line) => labeled(line, line.text)).join("\n"),
+    spokenText: said.map((line) => line.text).join(" "),
+    translation: said.some((line) => line.translation)
+      ? said.map((line) => labeled(line, line.translation ?? "")).join("\n")
+      : null,
+  };
+}
 export const listeningQuestionSchema = z.strictObject({
   id,
   prompt: text(2000),
@@ -42,6 +95,8 @@ export const listeningQuestionSchema = z.strictObject({
   answerChoiceId: id,
   explanation: text(10000),
   evidence: z.array(listeningEvidenceSchema).min(1).max(50),
+  /** 근거 문장(`transcript.lines` 의 id) — 음성을 다시 만들면 이것으로 `evidence` 시각을 다시 매긴다. */
+  evidenceLineIds: z.array(id).max(50).optional(),
 });
 export type ListeningQuestion = z.infer<typeof listeningQuestionSchema>;
 
@@ -66,6 +121,17 @@ export const listeningGroupSchema = z.strictObject({
     text: text(40000),
     spokenText: text(40000),
     translation: text(40000).nullable(),
+    lines: z.array(listeningTranscriptLineSchema).min(1).max(200).optional(),
+    /**
+     * 음성을 만든 뒤 문장을 고쳤다(글 · 화자 · 차례 · 더함 · 지움) — 서버가 매기고, 음성을 다시 만들면 없어진다.
+     * 이 표지가 있으면 검수 · 발행으로 가지 못한다. 요청이 보낸 값은 쓰지 않는다(`runtime/sets.ts`).
+     */
+    linesStale: z.literal(true).optional(),
+    /**
+     * 이 묶음의 음성을 만든 빠르기(음성이 없으면 만들 때 고른 것). 다시 만들 때 이 값을 보내야 고친 문장만 산다 — 빠르기가
+     * 다르면 모든 문장이 다른 소리라 전부 다시 산다. 음원이 있으면 서버의 값이고, `lines` 가 없으면 이 칸도 없다.
+     */
+    speechPace: listeningSpeechPaceSchema.optional(),
   }),
   questions: z.array(listeningQuestionSchema).min(1).max(30),
   reviews: z.strictObject({
@@ -124,9 +190,53 @@ export const englishListeningDocumentSchema = z
       assets.add(group.audio.assetId);
       hashes.add(group.audio.sha256);
       transcripts.add(group.transcript.text);
+      const { lines } = group.transcript;
+      if (group.transcript.linesStale)
+        ctx.addIssue({
+          code: "custom",
+          message: "Transcript lines changed after the audio was made",
+        });
+      if (lines) {
+        lines.forEach((line) => unique(line.id));
+        let previousEnd = 0;
+        for (const { time } of lines) {
+          // 발행 · 검수로 가는 자료는 문장 시각이 다 있고, 차례대로이고, 음원 안에 있어야 한다.
+          if (
+            !time ||
+            time.startMs < previousEnd ||
+            time.endMs > group.audio.durationMs
+          ) {
+            ctx.addIssue({
+              code: "custom",
+              message: "Transcript line timing is missing or out of range",
+            });
+            break;
+          }
+          previousEnd = time.endMs;
+        }
+        const derived = listeningLinesTranscript(lines);
+        if (
+          derived.text !== group.transcript.text ||
+          derived.spokenText !== group.transcript.spokenText ||
+          derived.translation !== group.transcript.translation
+        )
+          ctx.addIssue({
+            code: "custom",
+            message: "Transcript lines differ from the transcript text",
+          });
+      }
       for (const question of group.questions) {
         unique(question.id);
         question.choices.forEach((choice) => unique(choice.id));
+        if (
+          question.evidenceLineIds?.some(
+            (lineId) => !lines?.some((line) => line.id === lineId),
+          )
+        )
+          ctx.addIssue({
+            code: "custom",
+            message: "Evidence line is outside the transcript",
+          });
         if (
           !question.choices.some(
             (choice) => choice.id === question.answerChoiceId,
