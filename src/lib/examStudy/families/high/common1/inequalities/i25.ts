@@ -218,6 +218,28 @@ function halfSlip(p: number, q: number, rel: Rel, k: number): [Region, string] {
       : `각 변을 $${p}$로 나누면서 상수항은 나누지 않아 $${num(F(-k, p))}${rs(rel)}${x}${rs(rel)}${num(F(k, p))}$로 구했다.`,
   ];
 }
+/**
+ * |px+q| (rel) k 를 거리로 읽는 다른 풀이. p 가 1 이 아니면 양변을 p 로 나눈 뒤의 거리의 한계를 적는다.
+ * (|px+q| 는 x 와 -q/p 사이의 거리의 p 배다.)
+ */
+function distanceAlt(p: number, q: number, rel: Rel, k: number): string {
+  need(p > 0, "x 의 계수가 양수여야 합니다.");
+  const c = num(F(-q, p));
+  const lim = num(F(k, p));
+  const kind = strict(rel)
+    ? inside(rel)
+      ? "보다 작은"
+      : "보다 큰"
+    : inside(rel)
+      ? " 이하인"
+      : " 이상인";
+  const inner = q ? `x${q > 0 ? "+" : "-"}${num(F(Math.abs(q), p))}` : "x";
+  const head =
+    p === 1
+      ? `$${absIneq(p, q, rel, k)}$를`
+      : `양변을 $${p}$${p === 3 || p === 6 ? "으로" : "로"} 나눈 $\\left|${inner}\\right|${rs(rel)}${lim}$를`;
+  return `${head} 수직선 위에서 $x$와 $${c}$ 사이의 거리가 $${lim}$${kind} 것으로 보아 풀어도 된다.`;
+}
 /** 구간마다 정수를 세는 글 */
 
 /** 부등호의 부정 (`<` ↔ `\ge`, `\le` ↔ `>`) */
@@ -308,7 +330,7 @@ export const i25: HighLessonSpecs = {
       args: [
         [2, -1, "<", 11, 1],
         [3, -5, "<", 10, 3],
-        [4, 7, "\\le", 9, 1],
+        [4, 7, "\\le", 9, 0],
         [5, 1, "\\le", 5, 2],
         [3, -2, "\\le", 10, 4],
       ] as [p: number, q: number, rel: Rel, k: number, under: number][],
@@ -361,6 +383,18 @@ export const i25: HighLessonSpecs = {
               [
                 total(w),
                 `$x${L.in ? "\\ge " : ">"}${L.t}$에서 가장 작은 정수를 $${f}$로 잡아 정수 $${w.join(", ")}$의 합을 $${addT(w)}$로 구했다.`,
+              ] as [number, string],
+            ];
+          }),
+          ...r.flatMap(({ hi: H }) => {
+            // 분수인 위 끝에서 가장 큰 정수를 올림으로 잡는 잘못
+            if (!H || Number.isInteger(H.v)) return [];
+            const c = Math.ceil(H.v);
+            const w = [...z, c];
+            return [
+              [
+                total(w),
+                `$x${H.in ? "\\le " : "<"}${H.t}$에서 가장 큰 정수를 $${c}$로 잡아 정수 $${w.join(", ")}$의 합을 $${addT(w)}$로 구했다.`,
               ] as [number, string],
             ];
           }),
@@ -538,8 +572,10 @@ export const i25: HighLessonSpecs = {
             ...rows,
             [
               `세 범위에서 구한 해를 합치면 ${answer}이다.`,
-              `범위마다 해를 구했으나 합쳐서 답을 쓰지 못했다.`,
-              `범위마다 구한 해를 수직선 위에 나타내어 이어지는 부분을 하나로 읽어도 된다.`,
+              `세 범위의 해를 모았으나 끝점의 등호를 틀렸다.`,
+              r.length > 1
+                ? `범위마다 구한 해를 수직선 위에 나타내어 두 부분을 ‘또는’으로 이어 읽어도 된다.`
+                : `범위마다 구한 해를 수직선 위에 나타내어 이어지는 부분을 하나로 읽어도 된다.`,
               `세 범위에서 구한 해의 공통부분을 답으로 썼다.`,
             ],
           ],
@@ -600,7 +636,7 @@ export const i25: HighLessonSpecs = {
         const near =
           p === 1
             ? lin(1, q)
-            : `x-${num(center).startsWith("-") ? `\\left(${num(center)}\\right)` : num(center)}`;
+            : `\\left|x${fv(center) < 0 ? "+" : "-"}${num(F(Math.abs(q), p))}\\right|`;
         return {
           branch: strict(r1) ? "아래 수 제외" : "아래 수 포함",
           slots: [`${m}${rs(r1)}|${e}|${rs(r2)}${M}`],
@@ -610,18 +646,18 @@ export const i25: HighLessonSpecs = {
             [
               directLines(p, q, low, m).join(" "),
               `$|${e}|${rs(low)}${m}$를 두 일차부등식으로 나누어 적었으나 $x$의 범위를 구하지 못했다.`,
-              `$|${e}|${rs(low)}${m}$을 수직선 위에서 $x$와 $${num(center)}$ 사이의 거리가 $${dist(m)}$${strict(low) ? "보다 큰" : " 이상인"} 점으로 보아 $|${near}|${rs(low)}${dist(m)}$로 풀어도 된다.`,
+              `${p === 1 ? "" : `$${near}${rs(low)}${dist(m)}$로 고쳐 `}$x$가 $${num(center)}$에서 $${dist(m)}$${strict(low) ? "보다 멀리" : " 이상"} 떨어진 점이므로 ${regionT(R1)}로 읽어도 된다.`,
               `$|${e}|${rs(low)}${m}$를 $-${m}${rs(flip(low))}${e}${rs(flip(low))}${m}$로 풀어 ${regionT(swapped)}를 얻었다.`,
             ],
             [
               directLines(p, q, r2, M).join(" "),
               `$|${e}|${rs(r2)}${M}$를 이어 쓴 부등식으로 적었으나 각 변을 정리하지 못했다.`,
-              `$|${e}|${rs(r2)}${M}$을 $x$와 $${num(center)}$ 사이의 거리가 $${dist(M)}$${strict(r2) ? "보다 작은" : " 이하인"} 점으로 보아 풀어도 된다.`,
+              `$x$가 $${num(center)}$에서 $${dist(M)}$${strict(r2) ? "보다 가까운" : " 이내인"} 점으로 보아도 된다.`,
               `$|${e}|${rs(r2)}${M}$에서 절댓값 기호를 그냥 떼어 ${regionT(onlyUp)}만 얻었다.`,
             ],
             [
               `두 해의 공통부분은 ${regionT(R)}이고, 이를 만족시키는 정수는 $${z.join(", ")}$이다.`,
-              `두 해는 구했으나 공통부분을 정하지 못했다.`,
+              `공통부분은 바르게 정했으나 그 안의 정수를 다 찾지 못했다.`,
               `두 해를 수직선 위에 나타내어 겹치는 부분을 읽어도 된다.`,
               `$|${e}|=${m}$이 되는 끝점을 거꾸로 따져 정수 $${zt.join(", ")}$을 모아 합을 $${addT(zt)}$로 구했다.`,
             ],
@@ -750,9 +786,9 @@ export const i25: HighLessonSpecs = {
         `부등식 $|@x-a|<b$의 해가 $@$일 때, 두 상수 $a$, $b$에 대하여 $ab$의 값은?`,
       ],
       args: [
-        [2, 0, 3, 5, 2],
-        [3, 1, -2, 4, 1],
-        [4, 0, 7, 5, 2],
+        [2, 0, 3, 5, 4],
+        [3, 1, -2, 4, 0],
+        [4, 0, 7, 5, 3],
         [3, 0, 3, 6, 2],
         [5, 1, -2, 3, 1],
       ] as [p: number, form: number, a: number, b: number, under: number][],
@@ -780,11 +816,18 @@ export const i25: HighLessonSpecs = {
             F(-b),
             `해의 양 끝을 거꾸로 짝지어 $\\dfrac{a-b}{${p}}=${num(M)}$, $\\dfrac{a+b}{${p}}=${num(m)}$으로 놓아`,
           ),
-          prod(
-            F(2 * a),
-            F((p * (a + b)) / 1 - 2 * a),
-            `$a-b=${num(fmul(F(p), m))}$, $a+b=${num(fmul(F(p), M))}$을 더한 $2a=${2 * a}$에서 $2$로 나누지 않아`,
-          ),
+          // 2a 를 2 로 나누지 않고 a=2a 로 둔 뒤, 두 식 가운데 한 식에 넣어 b 를 구한다.
+          // a+b 식에 넣은 값이 정답과 같으면 a-b 식에 넣는다.
+          ((): [Frac, string] => {
+            const viaSum = a + b - 2 * a;
+            const useSum = 2 * a * viaSum !== v;
+            const bb = useSum ? viaSum : 2 * a - (a - b);
+            return prod(
+              F(2 * a),
+              F(bb),
+              `$a-b=${a - b}$, $a+b=${a + b}$을 더한 $2a=${2 * a}$에서 $2$로 나누지 않아 $a=${2 * a}$로 두고, 이것을 $a${useSum ? "+" : "-"}b=${useSum ? a + b : a - b}$에 넣어`,
+            );
+          })(),
           prod(
             half(fadd(m, fmul(F(p), M))),
             half(fsub(fmul(F(p), M), m)),
@@ -795,6 +838,11 @@ export const i25: HighLessonSpecs = {
             F(b),
             `$|${p}x-a|$의 해의 가운데를 $-\\dfrac{a}{${p}}$로 보아 $-\\dfrac{a}{${p}}=${num(half(fadd(m, M)))}$으로 놓아`,
           ),
+          prod(
+            F(a),
+            half(fsub(M, m)),
+            `가운데 $\\dfrac{a}{${p}}=${num(half(fadd(m, M)))}$에서 $a$는 바르게 구했으나 해의 길이의 절반 $${num(half(fsub(M, m)))}$을 $\\dfrac{b}{${p}}$가 아니라 $b$로 보아`,
+          ),
         ];
         return {
           branch: form ? "끝점 제외" : "끝점 포함",
@@ -802,7 +850,9 @@ export const i25: HighLessonSpecs = {
           slots: [p, given.replace(/\$/g, "")],
           answer: `$${v}$`,
           steps: [
-            `$b>0$이어야 해가 있으므로 주어진 부등식은 $-b${rs(rel)}${p}x-a${rs(rel)}b$와 같다.`,
+            form
+              ? `$b\\le 0$이면 해가 없으므로 $b>0$이고, 주어진 부등식은 $-b${rs(rel)}${p}x-a${rs(rel)}b$와 같다.`
+              : `$b<0$이면 해가 없고 $b=0$이면 해가 $x=\\dfrac{a}{${p}}$ 하나뿐이므로 $b>0$이고, 주어진 부등식은 $-b${rs(rel)}${p}x-a${rs(rel)}b$와 같다.`,
             `각 변에 $a$를 더하고 $${p}$로 나누면 $\\dfrac{a-b}{${p}}${rs(rel)}x${rs(rel)}\\dfrac{a+b}{${p}}$이다.`,
             `이것이 ${given}와 같으므로 $\\dfrac{a-b}{${p}}=${num(m)}$, $\\dfrac{a+b}{${p}}=${num(M)}$, 즉 $a-b=${a - b}$, $a+b=${a + b}$이다.`,
             `두 식을 더하면 $2a=${2 * a}$에서 $a=${a}$이고, $b=${a + b}-${a < 0 ? `\\left(${a}\\right)` : a}=${b}$이다.`,
@@ -914,6 +964,17 @@ export const i25: HighLessonSpecs = {
         const R = meet(R1, R2);
         const z = ints(R);
         need(z.length > 0, "정수인 해가 없습니다.");
+        // «또는»으로 나온 갈래 가운데 다른 해와 겹치지 않아 버리는 것은 까닭을 적는다.
+        const dropped = [
+          [R1, R2],
+          [R2, R1],
+        ].flatMap(([A, B]) =>
+          A.length > 1
+            ? A.filter((iv) => !meet([iv], B).length).map(
+                (iv) => `$${ivT(iv)}$은 ${regionT(B)}과 공통부분이 없다.`,
+              )
+            : [],
+        );
         return {
           branch: R.length > 1 ? "두 조각" : "한 조각",
           slots: [absIneq(p1, q1, r1, k1), absIneq(p2, q2, r2, k2)],
@@ -921,7 +982,7 @@ export const i25: HighLessonSpecs = {
           steps: [
             ...directLines(p1, q1, r1, k1),
             ...directLines(p2, q2, r2, k2),
-            `두 해의 공통부분은 ${regionT(R)}이고, 정수 $x$는 ${countSay(R)}개이다.`,
+            `${dropped.length ? `${dropped.join(" ")} 따라서 ` : ""}두 해의 공통부분은 ${regionT(R)}이고, 정수 $x$는 ${countSay(R)}개이다.`,
           ],
         };
       },
@@ -976,6 +1037,13 @@ export const i25: HighLessonSpecs = {
         need(contain.length > 0, "포함 조건의 범위가 비었습니다.");
         const R2 = `a-${d}${rs(r2)}x${rs(r2)}a+${d}`;
         const t1 = absIneq(p, q, r1, k);
+        /** 둘째 범위의 끝 e 가 첫째 범위의 끝 v 와 같을 때 x=v 가 공통부분에 드는지 */
+        const edge = (e: string, v: number, inFirst: boolean) =>
+          `$${e}=${v}$이면 $x=${v}$${
+            inFirst && !strict(r2)
+              ? "가 두 부등식을 모두 만족시키므로 등호를 넣는다."
+              : `가 ${inFirst ? "둘째" : "첫째"} 범위에 속하지 않으므로 등호를 넣지 않는다.`
+          }`;
         return {
           branch: strict(touch) && strict(touchH) ? "끝점 제외" : "끝점 포함",
           slots: [t1, `${rs(r2)}${d}`],
@@ -985,17 +1053,17 @@ export const i25: HighLessonSpecs = {
             [
               `첫째 부등식에서 ${directLines(p, q, r1, k).join(" ")}`,
               `$${t1}$를 이어 쓴 부등식으로 고쳤으나 $x$의 범위를 구하지 못했다.`,
-              `$${t1}$을 수직선 위에서 $x$와 $${num(F(-q, p))}$ 사이의 거리로 보아 풀어도 된다.`,
+              distanceAlt(p, q, r1, k),
               `$${t1}$에서 절댓값 기호를 그냥 떼어 ${regionT(linear(p, r1, k - q))}만 얻었다.`,
             ],
             [
               `$${d}>0$이므로 $|x-a|${rs(r2)}${d}$는 $-${d}${rs(r2)}x-a${rs(r2)}${d}$와 같고, 각 변에 $a$를 더하면 $${R2}$이다.`,
               `둘째 부등식을 이어 쓴 부등식으로 고쳤으나 $x$의 범위를 $a$로 나타내지 못했다.`,
               `$|x-a|${rs(r2)}${d}$는 $x$와 $a$ 사이의 거리가 $${d}$${strict(r2) ? "보다 작은" : " 이하인"} 것이므로 $${R2}$이다.`,
-              `$|x-a|${rs(r2)}${d}$의 해를 $-a-${d}${rs(r2)}x${rs(r2)}-a+${d}$로 잘못 옮겼다.`,
+              `각 변에 $a$를 더해야 할 것을 빼서 $|x-a|${rs(r2)}${d}$의 해를 $-a-${d}${rs(r2)}x${rs(r2)}-a+${d}$로 구했다.`,
             ],
             [
-              `두 범위가 겹치려면 $a-${d}${rs(touchH)}${hi}$이고 $a+${d}${rs(flip(touch))}${lo}$이어야 하므로 $a${rs(touchH)}${hi + d}$, $a${rs(flip(touch))}${lo - d}$이다.`,
+              `두 범위가 겹치려면 $a-${d}${rs(touchH)}${hi}$이고 $a+${d}${rs(flip(touch))}${lo}$이어야 한다. ${edge("a-" + d, hi, H.in)} ${edge("a+" + d, lo, L.in)} 따라서 $a${rs(touchH)}${hi + d}$, $a${rs(flip(touch))}${lo - d}$이다.`,
               `겹칠 조건을 세웠으나 끝점이 같을 때 공통부분이 생기는지 따지지 못했다.`,
               `두 범위가 겹치지 않을 조건 ${regionT(
                 [
@@ -1075,7 +1143,7 @@ export const i25: HighLessonSpecs = {
             `화씨온도 $F$와 $${F0}$의 차는 $|F-${F0}|$로 나타낼 수 있다.`,
             [
               `조건은 $|F-${F0}|${rs(rel)}${t}$이고, $F=\\dfrac{9}{5}C+32$를 넣으면 $\\left|${nine}+32-${F0}\\right|${rs(rel)}${t}$이다. $32-${F0}=${-c}$이므로 $\\left|${g}\\right|${rs(rel)}${t}$이다.`,
-              `차가 $${t}$${form ? "보다 작다" : " 이하이다"}는 조건을 절댓값으로 나타냈으나 $C$에 대한 식으로 바꾸지 못했다.`,
+              `차가 $${t}$${form ? "보다 작다" : " 이하라"}는 조건을 절댓값으로 나타냈으나 $C$에 대한 식으로 바꾸지 못했다.`,
               `먼저 $${F0 - t}${rs(rel)}F${rs(rel)}${F0 + t}$를 구한 뒤 $F=\\dfrac{9}{5}C+32$를 넣어도 된다.`,
               `차를 절댓값 없이 $F-${F0}${rs(rel)}${t}$로만 세워 ${onlyUp}를 얻었다.`,
             ],
@@ -1087,7 +1155,7 @@ export const i25: HighLessonSpecs = {
             ],
             [
               `각 변에 $\\dfrac{5}{9}$를 곱하면 ${answer}이다.`,
-              `$${nine}$의 범위는 구했으나 $C$의 범위로 바꾸지 못했다.`,
+              `각 변에 $\\dfrac{5}{9}$를 곱했으나 한쪽 끝만 바르게 구했다.`,
               `각 변을 $\\dfrac{9}{5}$로 나누어도 ${answer}이다.`,
               `각 변에 $\\dfrac{9}{5}$를 곱해 ${regionT(timesSlip, "C")}를 얻었다.`,
             ],
@@ -1121,7 +1189,7 @@ export const i25: HighLessonSpecs = {
       pre: [ABS, SYSTEM, CHAIN],
       prompt: `부등식 $@$를 만족시키는 자연수 $x$의 개수는?`,
       args: [
-        [5, 4, "<", 2, 1],
+        [8, 7, "<", 2, 0],
         [3, 4, "\\le", 3, 3],
         [2, 2, "<", 2, 2],
         [6, 5, "\\le", 3, 4],
@@ -1206,7 +1274,7 @@ export const i25: HighLessonSpecs = {
               : strict(rel)
                 ? `$|${e}|>0$에서 $x\\ne ${a}$이다.`
                 : `$|${e}|\\ge 0$은 항상 참이다.`,
-            `두 조건을 함께 만족시키는 범위는 ${regionT(R)}${b - c || !strict(rel) ? "" : ` 중 $x\\ne ${a}$인 것`}이다.`,
+            `두 조건을 함께 만족시키는 범위는 ${regionT(R)}이다.`,
             `이 가운데 자연수 $x$는 ${countSay(natural(R))}개이다.`,
           ],
           wrong: ordered(N, list, under),
@@ -1258,18 +1326,29 @@ export const i25: HighLessonSpecs = {
           );
         const le = !strict(rel);
         const answer = range(d(N), le, d(N + 1), !le);
-        const at = (i: number) => {
-          const x = list[i - 1].x;
+        const atX = (x: number) => {
           const body = `${p === 1 ? "" : `${p}\\times `}${x < 0 && p !== 1 ? `\\left(${x}\\right)` : x}${q < 0 ? q : `+${q}`}`;
           const calc = p * x + q < 0 ? `-\\left(${body}\\right)` : body;
-          return `$x=${x}$일 때 $|${e}|=${calc}=${d(i)}$`;
+          return `$x=${x}$일 때 $|${e}|=${calc}=${Math.abs(p * x + q)}$`;
         };
+        const at = (i: number) => atX(list[i - 1].x);
         const half = F(N - 1, 2);
+        // 값이 같은 정수를 하나로 세는 잘못: 서로 다른 값의 차례로 끝을 잡는다.
+        const distinct = [...new Set(list.map((u) => u.d))];
+        const [dN, dN1] = [distinct[N - 1], distinct[N]];
         const slips: [string, string][] = [
           [
             range(d(N), !le, d(N + 1), le),
             `$k=${d(N)}$일 때와 $k=${d(N + 1)}$일 때 정수가 들어가는지를 거꾸로 따져 등호를 반대로 붙였다.`,
           ],
+          ...(dN !== d(N)
+            ? [
+                [
+                  range(dN, le, dN1, !le),
+                  `$|${e}|$의 값이 같은 두 정수를 하나로 세어, 서로 다른 값이 작은 쪽부터 $${N}$개 들어가도록 ${atX(list.find((u) => u.d === dN)!.x)}을 아래 끝, ${atX(list.find((u) => u.d === dN1)!.x)}을 위 끝으로 잡았다.`,
+                ] as [string, string],
+              ]
+            : []),
           [
             `$k=${num(half)}$`,
             `정수의 개수를 $2k+1$로 보아 $2k+1=${N}$에서 $k=${num(half)}$ 하나만 답으로 골랐다.`,
@@ -1305,7 +1384,7 @@ export const i25: HighLessonSpecs = {
           answer,
           steps: [
             `정수 $x$마다 $|${e}|$의 값을 작은 것부터 구하면 ${Array.from({ length: N + 1 }, (_, i) => at(i + 1)).join(", ")}이다.`,
-            `부등식을 만족시키는 정수는 $|${e}|$의 값이 $k$${le ? " 이하" : "보다 작은"}인 것이므로, 그 개수가 $${N}$이려면 작은 쪽부터 ${nth(N)} 값 $${d(N)}$은 $k$${le ? " 이하" : "보다 작고"}${le ? "이고" : ""}, ${nth(N + 1)} 값 $${d(N + 1)}$은 $k$${le ? "보다 커야" : " 이상이어야"} 한다.`,
+            `부등식을 만족시키는 정수는 $|${e}|$의 값이 $k$${le ? " 이하인" : "보다 작은"} 것이므로, 그 개수가 $${N}$이려면 작은 쪽부터 ${nth(N)} 값 $${d(N)}$은 $k$${le ? " 이하" : "보다 작고"}${le ? "이고" : ""}, ${nth(N + 1)} 값 $${d(N + 1)}$은 $k$${le ? "보다 커야" : " 이상이어야"} 한다.`,
             `따라서 $k$의 값의 범위는 ${answer}이다.`,
           ],
           wrong: texts(answer, slips),
@@ -1376,13 +1455,13 @@ export const i25: HighLessonSpecs = {
       key: "abs-letter-coefficient-from-solution",
       format: "단답형",
       difficulty: "심화하",
-      title: "x의 계수가 미지수인 절댓값 부등식의 해로 두 양수 구하기",
+      title: "x의 계수가 미지수인 절댓값 부등식의 해로 두 상수 구하기",
       ability: "calculation",
-      plan: "|ax+m|≤b를 이어 쓴 부등식으로 풀어 해의 양 끝을 a, b의 분수식으로 나타내고, 주어진 양 끝과 같게 놓아 분모를 없앤 두 일차방정식을 연립한다.",
-      why: "양 끝이 a로 나눈 분수식이라 분모를 없애 a, b에 대한 연립방정식으로 바꾸는 단계가 더 있다.",
+      plan: "해가 길이가 있는 범위임에서 b>0, a≠0을 밝히고, |ax+m|≤b를 이어 쓴 부등식으로 고친 뒤 a>0과 a<0으로 나누어 양 끝을 주어진 양 끝과 같게 놓아 연립하고, 얻은 a가 그 경우에 맞는지 확인한다.",
+      why: "b와 a의 부호를 스스로 정해야 하고, a의 부호에 따라 나눌 때 부등호의 방향이 바뀌어 양 끝의 짝이 달라지므로 두 경우를 풀어 맞지 않는 쪽을 버려야 한다.",
       concepts: [4, 2],
-      pre: [ABS, CHAIN, SOLVE],
-      prompt: `부등식 $@$의 해가 $@$일 때, 두 양수 $a$, $b$에 대하여 $a+b$의 값을 구하시오.`,
+      pre: [ABS, CHAIN, SOLVE, BY_NEGATIVE],
+      prompt: `두 상수 $a$, $b$에 대하여 부등식 $@$의 해가 $@$이다. 이때 $a+b$의 값을 구하시오.`,
       args: [
         [3, "\\le", 2, 7],
         [-4, "\\le", 3, 5],
@@ -1408,11 +1487,12 @@ export const i25: HighLessonSpecs = {
           slots: [`|ax${sg(m)}|${rs(rel)}b`, regionT(given).replace(/\$/g, "")],
           answer: `$${a + b}$`,
           steps: [
+            `$|ax${sg(m)}|\\ge 0$이므로 $b<0$이면 해가 없고, $b=0$이면 해는 ${strict(rel) ? "없다" : "많아야 한 점이다"}. 해가 ${regionT(given)}이므로 $b>0$이다.`,
+            `$a=0$이면 부등식은 $${Math.abs(m)}${rs(rel)}b$가 되어 해가 모든 실수이거나 없으므로 $a\\ne 0$이다.`,
             `$b>0$이므로 주어진 부등식은 $-b${rs(rel)}ax${sg(m)}${rs(rel)}b$와 같고, 각 변에 $${-m}$을 더하면 $-b${sg(-m)}${rs(rel)}ax${rs(rel)}b${sg(-m)}$이다.`,
-            `$a>0$이므로 각 변을 $a$로 나누면 $\\dfrac{-b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{b${sg(-m)}}{a}$이다.`,
-            `이것이 ${regionT(given)}와 같으므로 $-b${sg(-m)}=${ka(lo)}$, $b${sg(-m)}=${ka(hi)}$이다.`,
-            `두 식을 더하면 $${-2 * m}=${ka(sum)}$이므로 $a=${a}$이고, $b=${tm(hi)}\\times ${a}${sg(m)}=${b}$이다.`,
-            `따라서 $a+b=${a}+${b}=${a + b}$이다.`,
+            `(i) $a>0$이면 각 변을 $a$로 나누어 $\\dfrac{-b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{b${sg(-m)}}{a}$이다. 이것이 ${regionT(given)}와 같으므로 $-b${sg(-m)}=${ka(lo)}$, $b${sg(-m)}=${ka(hi)}$이다. 두 식을 더하면 $${-2 * m}=${ka(sum)}$이므로 $a=${a}$이고, 이 값은 $a>0$을 만족시킨다. 이때 $b=${fv(hi) < 0 ? `\\left(${tm(hi)}\\right)` : tm(hi)}\\times ${a}${sg(m)}=${b}$이다.`,
+            `(ii) $a<0$이면 각 변을 $a$로 나눌 때 부등호의 방향이 바뀌어 $\\dfrac{b${sg(-m)}}{a}${rs(rel)}x${rs(rel)}\\dfrac{-b${sg(-m)}}{a}$이다. 이것이 ${regionT(given)}와 같으면 $b${sg(-m)}=${ka(lo)}$, $-b${sg(-m)}=${ka(hi)}$이고, 두 식을 더하면 $${-2 * m}=${ka(sum)}$에서 $a=${a}$이므로 $a<0$에 맞지 않는다.`,
+            `따라서 $a=${a}$, $b=${b}$이고 $a+b=${a}+${b}=${a + b}$이다.`,
           ],
         };
       },
@@ -1420,10 +1500,10 @@ export const i25: HighLessonSpecs = {
         const m = Number(/ax([+-]\d+)/.exec(text)![1]);
         const want = solve([given]);
         const [lo, hi] = endsOf(want);
-        // 해의 가운데는 -m/a, 반너비는 b/a 이다.
+        // 해의 가운데는 a 의 부호와 관계없이 -m/a, 반너비는 b/|a| 이다.
         const s = val(plus(lo, hi));
         const a = n(-2 * m * Number(s.d), Number(s.n));
-        const b = times(a, times(minus(hi, lo), n(1, 2)));
+        const b = times(n(Math.abs(size(a))), times(minus(hi, lo), n(1, 2)));
         need(same(solve([text], { a, b }), want), "해가 맞지 않습니다.");
         return res(plus(a, b), [eq("a", a), b]);
       },
@@ -1475,10 +1555,14 @@ export const i25: HighLessonSpecs = {
               `조건을 거꾸로 세워 $|${aB}|${rs(not)}${k}$로 보아 ${regionT(inner, "a")}를 얻었다.`,
             ],
             [
-              `$${aB}${rs(flip(rel))}-${k}$ 또는 $${aB}${rs(rel)}${k}$이므로 ${answer}이다.`,
+              b
+                ? `$${aB}${rs(flip(rel))}-${k}$ 또는 $${aB}${rs(rel)}${k}$이므로 ${answer}이다.`
+                : `$|a|${rs(rel)}${k}$이므로 ${answer}이다.`,
               `두 경우로 나누었으나 $a$의 범위를 구하지 못했다.`,
               `수직선 위에서 $a$와 $${b}$ 사이의 거리가 $${k}$${strict(rel) ? "보다 큰" : " 이상인"} 점으로 보아 읽어도 된다.`,
-              `$-${k}${rs(flip(rel))}${aB}${rs(flip(rel))}${k}$로 풀어 ${regionT(meet(single(rel, F(b - k)), single(flip(rel), F(b + k))), "a")}를 얻었다.`,
+              b
+                ? `$-${k}${rs(flip(rel))}${aB}${rs(flip(rel))}${k}$로 풀어 ${regionT(meet(single(rel, F(b - k)), single(flip(rel), F(b + k))), "a")}를 얻었다.`
+                : `$|a|${rs(rel)}${k}$를 $-${k}${rs(flip(rel))}a${rs(flip(rel))}${k}$로 풀었다.`,
             ],
             `따라서 구하는 $a$의 값의 범위는 ${answer}이다.`,
           ],
@@ -1512,72 +1596,164 @@ export const i25: HighLessonSpecs = {
       difficulty: "심화하",
       title: "예산과의 차가 허용 범위 안이 되는 구매 개수",
       ability: "problem_solving",
-      plan: "낸 금액을 x의 식으로 세우고 예산과의 차를 절댓값으로 나타낸 뒤, 이어 쓴 부등식을 풀어 그 안의 자연수를 모은다.",
-      why: "문장의 «차가 얼마 이하»를 절댓값으로 옮기고, 배송비를 빠뜨리지 않으며, 분수 끝점에서 자연수의 처음과 끝을 가려야 한다.",
-      concepts: [2],
-      pre: [ABS, CHAIN, SOLVE],
+      plan: "물건값이 기준 금액 미만인지 이상인지로 나누어 낸 금액을 x의 식으로 세우고, 경우마다 예산과의 차에 대한 절댓값 부등식을 풀어 그 경우의 x의 범위와의 공통부분에서 자연수를 모은 뒤 더한다.",
+      why: "배송비가 붙는지에 따라 식이 달라져 경우를 나누어야 하고, 경우마다 푼 해를 그 경우의 범위로 잘라야 하며, 물건값이 기준 금액과 같을 때 어느 경우인지 가려야 한다.",
+      concepts: [2, 3],
+      pre: [ABS, CHAIN, SOLVE, SYSTEM],
       prompt: [
-        `한 개에 $@$원인 물건을 $x$개 사고 배송비 $@$원을 더하여 낸 금액과 $@$원의 차가 $@$원 이하가 되게 하려고 한다. 가능한 자연수 $x$의 값의 합을 구하고, 그 과정을 서술하시오.`,
-        `한 개에 $@$원인 물건을 $x$개 사고 배송비 $@$원을 더하여 낸 금액과 $@$원의 차가 $@$원보다 작게 되게 하려고 한다. 가능한 자연수 $x$의 값의 합을 구하고, 그 과정을 서술하시오.`,
+        `한 개에 $@$원인 물건을 $x$개 살 때, 물건값의 합이 $@$원 미만이면 배송비 $@$원을 더 내고 그 이상이면 내지 않는다. 낸 금액과 $@$원의 차가 $@$원 이하인 자연수 $x$의 값의 합을 구하고, 그 과정을 서술하시오.`,
+        `한 개에 $@$원인 물건을 $x$개 살 때, 물건값의 합이 $@$원 미만이면 배송비 $@$원을 더 내고 그 이상이면 내지 않는다. 낸 금액과 $@$원의 차가 $@$원보다 작은 자연수 $x$의 값의 합을 구하고, 그 과정을 서술하시오.`,
       ],
       args: [
-        [1200, 3000, 15000, 2000, 0],
-        [800, 2500, 10000, 1500, 1],
-        [1500, 4000, 20000, 2500, 0],
-        [600, 3500, 12000, 1300, 1],
-        [2000, 5000, 29000, 3000, 0],
-      ] as [p: number, c: number, B: number, t: number, form: number][],
-      make(p: number, c: number, B: number, t: number, form: number) {
+        [1200, 3000, 15000, 2000, 12000, 0],
+        [800, 2500, 10000, 1500, 8000, 1],
+        [1500, 4000, 20000, 2500, 15000, 0],
+        [600, 3500, 12000, 1300, 9000, 1],
+        [2000, 5000, 29000, 3000, 24000, 0],
+      ] as [
+        p: number,
+        c: number,
+        B: number,
+        t: number,
+        S: number,
+        form: number,
+      ][],
+      make(
+        p: number,
+        c: number,
+        B: number,
+        t: number,
+        S: number,
+        form: number,
+      ) {
         const rel: Rel = form ? "<" : "\\le";
+        need(S % p === 0, "기준 금액이 한 개 값의 배수여야 합니다.");
+        const xs = S / p;
         const M = B - c;
-        const R = meet(
-          single(flip(rel), F(M - t, p)),
-          single(rel, F(M + t, p)),
+        const raw = (cst: number, r: Rel = rel): Region =>
+          meet(single(flip(r), F(cst - t, p)), single(r, F(cst + t, p)));
+        const nat = single("\\ge", 1);
+        const dom1 = meet(nat, single("<", F(xs)));
+        const dom2 = single("\\ge", F(xs));
+        const raw1 = raw(M);
+        const raw2 = raw(B);
+        const z1 = ints(meet(raw1, dom1));
+        const z2 = ints(meet(raw2, dom2));
+        need(
+          z1.length > 0 && z2.length > 0,
+          "두 경우 모두 자연수가 있어야 합니다.",
         );
-        need(fv(F(M - t, p)) > 0, "아래 끝이 양수여야 합니다.");
-        const z = ints(R);
+        const z = [...z1, ...z2];
         const s = total(z);
-        const onlyUp = meet(single("\\ge", 1), single(rel, F(M + t, p)));
-        const noShip = meet(
-          single(flip(rel), F(B - t, p)),
-          single(rel, F(B + t, p)),
+        // 기준 1: 배송비가 없어지는 경우를 빠뜨리고 모든 x에 배송비를 더함
+        const allShip = ints(meet(raw1, nat));
+        need(total(allShip) !== s, "기준 1 의 오류가 정답과 같습니다.");
+        /** 한 경우의 잘못을 정답과 다른 결과가 나오는 것으로 고른다. */
+        const pick = (cands0: [number[], string][], what: string): string => {
+          // 두 경우에서 겹쳐 나온 수는 한 번만 센다.
+          const cands = cands0.map(
+            ([w, t2]) =>
+              [[...new Set(w)].sort((u, v) => u - v), t2] as [number[], string],
+          );
+          const hit = cands.find(([w]) => total(w) !== s);
+          need(!!hit, `${what}의 오류가 정답과 같습니다.`);
+          return `${hit![1]} 합을 $${total(hit![0])}$로 구했다.`;
+        };
+        const err1 = pick(
+          [
+            [
+              [...ints(meet(raw1, nat)), ...z2],
+              `$x<${xs}$와의 공통부분을 잡지 않아`,
+            ],
+            [
+              [...ints(meet(raw(M, toggle(rel)), dom1)), ...z2],
+              `$x<${xs}$일 때 끝점의 등호를 거꾸로 붙여`,
+            ],
+            [
+              [...ints(meet(raw2, dom1)), ...z2],
+              `$x<${xs}$일 때 배송비를 빠뜨려`,
+            ],
+          ],
+          "기준 2",
         );
+        const err2 = pick(
+          [
+            [
+              [...z1, ...ints(meet(raw2, nat))],
+              `$x\\ge ${xs}$와의 공통부분을 잡지 않아`,
+            ],
+            [
+              [...z1, ...ints(meet(raw(B, toggle(rel)), dom2))],
+              `$x\\ge ${xs}$일 때 끝점의 등호를 거꾸로 붙여`,
+            ],
+            // 기준 1 의 오류(배송비를 늘 더함)와 겹치지 않게, 이 경우 안에서 절댓값의 한쪽만 푼 잘못을 쓴다.
+            [
+              [...z1, ...ints(meet(single(rel, F(B + t, p)), dom2))],
+              `$x\\ge ${xs}$일 때 절댓값 기호를 그대로 떼어 $${p}x-${B}${rs(rel)}${t}$만 풀어`,
+            ],
+          ],
+          "기준 3",
+        );
+        // 기준 4: 물건값이 기준 금액과 같을 때도 배송비를 낸다고 본 잘못
+        const zb = [
+          ...ints(meet(raw1, meet(nat, single("\\le", F(xs))))),
+          ...ints(meet(raw2, single(">", F(xs)))),
+        ];
+        need(total(zb) !== s, "기준 4 의 오류가 정답과 같습니다.");
+        const caseT = (dom: string, cst: number, R0: Region, zz: number[]) =>
+          `$${dom}$일 때 $-${t}${rs(rel)}${p}x-${cst}${rs(rel)}${t}$에서 ${regionT(R0)}이므로 자연수 $x$는 $${zz.join(", ")}$이다.`;
         return {
           branch: form ? "끝점 제외" : "끝점 포함",
           form,
-          slots: [p, c, B, t],
+          slots: [p, S, c, B, t],
           answer: `$${s}$`,
           steps: [
-            `낸 금액은 $${p}x+${c}$원이므로 조건은 $|${p}x+${c}-${B}|${rs(rel)}${t}$, 즉 $|${p}x-${M}|${rs(rel)}${t}$이다.`,
             [
-              `$${t}>0$이므로 $-${t}${rs(rel)}${p}x-${M}${rs(rel)}${t}$이고, 각 변에 $${M}$을 더하면 $${M - t}${rs(rel)}${p}x${rs(rel)}${M + t}$이다.`,
-              `이어 쓴 부등식으로 고쳤으나 각 변을 정리하지 못했다.`,
-              `낸 금액이 $${B - t}$원${form ? "보다 크고" : " 이상이고"} $${B + t}$원${form ? "보다 작다" : " 이하이다"}로 보아 $${B - t}${rs(rel)}${p}x+${c}${rs(rel)}${B + t}$를 풀어도 된다.`,
-              `배송비를 빼고 $|${p}x-${B}|${rs(rel)}${t}$로 세워 ${regionT(noShip)}를 얻었다.`,
+              `$${p}x<${S}$, 곧 $x<${xs}$이면 낸 금액이 $${p}x+${c}$원이므로 조건은 $|${p}x-${M}|${rs(rel)}${t}$이고, $x\\ge ${xs}$이면 $|${p}x-${B}|${rs(rel)}${t}$이다.`,
+              `$x<${xs}$일 때의 식은 세웠으나 $x\\ge ${xs}$일 때의 식을 세우지 못했다.`,
+              `낸 금액이 $${B - t}$원${form ? "보다 크고" : " 이상이고"} $${B + t}$원${form ? "보다 작다고" : " 이하라고"} 보아 세워도 된다.`,
+              `$x\\ge ${xs}$일 때도 배송비를 더해 합을 $${total(allShip)}$로 구했다.`,
             ],
             [
-              `각 변을 $${p}$로 나누면 ${regionT(R)}이다.`,
-              `$${p}x$의 범위는 구했으나 $x$의 범위로 바꾸지 못했다.`,
-              `$${p}x$의 범위에 드는 $${p}$의 배수를 찾아 $x$를 정해도 된다.`,
-              `$-${t}${rs(rel)}${p}x-${M}$를 빠뜨리고 $${p}x${rs(rel)}${M + t}$만 풀어 자연수 $x$의 범위를 ${regionT(onlyUp)}로 보았다.`,
+              caseT(`x<${xs}`, M, raw1, z1),
+              `$x<${xs}$일 때 $x$의 범위는 구했으나 $x<${xs}$인 것만 고르지 못했다.`,
+              `$x<${xs}$인 자연수를 하나씩 넣어 보아도 된다.`,
+              err1,
             ],
             [
-              `이를 만족시키는 자연수 $x$는 $${z.join(", ")}$이므로 그 합은 $${addT(z)}$이다.`,
-              `$x$의 범위는 구했으나 그 안의 자연수를 모두 찾지 못했다.`,
-              `가장 작은 수와 가장 큰 수의 합에 개수를 곱하고 $2$로 나누어 합을 구해도 된다.`,
-              `자연수의 개수를 세어 ${countT(z[0], z[z.length - 1])}를 답으로 썼다.`,
+              caseT(`x\\ge ${xs}`, B, raw2, z2),
+              `$x\\ge ${xs}$일 때 $x$의 범위는 구했으나 $x\\ge ${xs}$인 것만 고르지 못했다.`,
+              `$x\\ge ${xs}$인 자연수를 하나씩 넣어 보아도 된다.`,
+              err2,
+            ],
+            [
+              `두 경우를 합치면 구하는 합은 $${addT(z)}=${s}$이다.`,
+              `두 경우의 자연수는 모두 찾았으나 합을 구하지 못했다.`,
+              `두 경우의 자연수를 수직선 위에 함께 나타내어 모아도 된다.`,
+              `$x=${xs}$일 때도 배송비를 낸다고 보아 합을 $${total(zb)}$로 구했다.`,
             ],
             `따라서 가능한 자연수 $x$의 값의 합은 $${s}$이다.`,
           ],
         };
       },
-      check([p, c, B, t], form) {
-        const r = solve([`|${p}x+${c}-${B}|${form ? "<" : "\\le "}${t}`]);
-        const z = integers(r).filter((v) => v >= 1);
-        const M = Number(B) - Number(c);
-        return res(sumOf(z), [M - Number(t), M + Number(t)], endsOf(r), [
+      check([p, S, c, B, t], form) {
+        // 발문을 그대로 읽어 자연수 x마다 낸 금액을 세어 본다.
+        const [P, Sv, C, Bv, T] = [p, S, c, B, t].map(Number);
+        const z: number[] = [];
+        for (let x = 1; x <= 400; x++) {
+          const paid = P * x + (P * x < Sv ? C : 0);
+          const d = Math.abs(paid - Bv);
+          if (form ? d < T : d <= T) z.push(x);
+        }
+        need(z.length > 0, "가능한 x가 없습니다.");
+        const r = form ? "<" : "\\le ";
+        return res(
           sumOf(z),
-        ]);
+          [n(Sv, P)],
+          endsOf(solve([`|${P}x+${C}-${Bv}|${r}${T}`])),
+          endsOf(solve([`|${P}x-${Bv}|${r}${T}`])),
+          [sumOf(z)],
+        );
       },
     }),
     /* ── 심화중 ── */
@@ -1594,10 +1770,10 @@ export const i25: HighLessonSpecs = {
       prompt: `부등식 $|x-a|@$의 해가 부등식 $@$의 해에 포함되도록 하는 모든 정수 $a$의 값의 합은?`,
       args: [
         [2, -3, "\\le", 7, "<", 2, 1],
-        [1, 1, "<", 6, "\\le", 2, 3],
+        [1, 1, "<", 6, "\\le", 2, 2],
         [3, -2, "<", 10, "<", 1, 4],
-        [2, 5, "\\le", 9, "\\le", 2, 3],
-        [1, -4, "\\le", 8, "<", 3, 2],
+        [2, 5, "\\le", 9, "\\le", 2, 0],
+        [1, -4, "\\le", 8, "<", 3, 3],
       ] as [
         p: number,
         q: number,
@@ -1643,6 +1819,9 @@ export const i25: HighLessonSpecs = {
         );
         const L = num(lo);
         const H = num(hi);
+        // 두 해는 «첫째 · 둘째» 가 아니라 식으로 부른다(발문의 차례와 헷갈리지 않게).
+        const big = `$${absIneq(p, q, r1, k)}$의 해`;
+        const small = `$|x-a|${rs(r2)}${d}$의 해`;
         /** 범위 안 정수의 합을 구하는 글 */
         const sumSay = (r: Region) => `$${addT(ints(r))}$`;
         const list: [number, string][] = [
@@ -1660,9 +1839,30 @@ export const i25: HighLessonSpecs = {
           ],
           [
             total(ints(R1)),
-            `둘째 해의 가운데 $a$만 첫 해 ${regionT(R1)} 안에 있으면 된다고 보아 그 안의 정수의 합을 ${sumSay(R1)}로 구했다.`,
+            `${small}의 가운데 $a$만 ${big} ${regionT(R1)} 안에 있으면 된다고 보아 그 안의 정수의 합을 ${sumSay(R1)}로 구했다.`,
+          ],
+          [
+            zA.length,
+            `${regionT(A, "a")}는 바르게 구했으나 정수 $a$의 값의 합이 아니라 개수를 세어 ${countT(zA[0], zA[zA.length - 1])}로 답했다.`,
           ],
         ];
+        // 포함 조건의 한쪽 끝에서 반지름을 빠뜨린 잘못
+        const loose: [Region, string][] = [
+          [
+            meet(single(relL, lo), single(relH, fsub(hi, F(d)))),
+            `$a-${d}${rs(relL)}${L}$를 $a${rs(relL)}${L}$로 써 왼쪽 끝에서 $${d}$를 빠뜨리고`,
+          ],
+          [
+            meet(single(relL, fadd(lo, F(d))), single(relH, hi)),
+            `$a+${d}${rs(relH)}${H}$를 $a${rs(relH)}${H}$로 써 오른쪽 끝에서 $${d}$를 빠뜨리고`,
+          ],
+        ];
+        for (const [r, why] of loose)
+          if (ints(r).length > 1)
+            list.push([
+              total(ints(r)),
+              `${why} ${regionT(r, "a")}의 정수의 합을 ${sumSay(r)}로 구했다.`,
+            ]);
         if (p > 1) {
           const [lo2, hi2] = [F(-k - q), F(k - q)];
           const A2 = meet(
@@ -1671,7 +1871,7 @@ export const i25: HighLessonSpecs = {
           );
           list.push([
             total(ints(A2)),
-            `$${lin(p, q)}$의 범위를 $${p}$로 나누지 않아 첫 해를 $${-k - q}${rs(r1)}x${rs(r1)}${k - q}$로 보고 ${regionT(A2, "a")}의 정수의 합을 ${sumSay(A2)}로 구했다.`,
+            `$${lin(p, q)}$의 범위를 $${p}$로 나누지 않아 ${big}를 $${-k - q}${rs(r1)}x${rs(r1)}${k - q}$로 보고 ${regionT(A2, "a")}의 정수의 합을 ${sumSay(A2)}로 구했다.`,
           ]);
         }
         return {
@@ -1684,7 +1884,7 @@ export const i25: HighLessonSpecs = {
           steps: [
             `${directLines(p, q, r1, k).join(" ")}`,
             `$|x-a|${rs(r2)}${d}$의 해는 $a-${d}${rs(r2)}x${rs(r2)}a+${d}$이다.`,
-            `이 범위가 ${regionT(R1)}에 포함되려면 $a-${d}${rs(relL)}${L}$이고 $a+${d}${rs(relH)}${H}$이어야 한다. ${closed1 ? `첫 해가 양 끝을 포함하므로 끝점이 같아도 포함된다.` : open2 ? `둘째 해가 양 끝을 포함하지 않으므로 끝점이 같아도 포함된다.` : `끝점이 같으면 둘째 해의 끝이 첫 해에 들지 않으므로 등호가 빠진다.`}`,
+            `이 범위가 ${regionT(R1)}에 포함되려면 $a-${d}${rs(relL)}${L}$이고 $a+${d}${rs(relH)}${H}$이어야 한다. ${closed1 ? `${big}가 양 끝을 포함하므로 끝점이 같아도 포함된다.` : open2 ? `${small}가 양 끝을 포함하지 않으므로 끝점이 같아도 포함된다.` : `끝점이 같으면 ${small}의 끝이 ${big}에 들지 않으므로 등호가 빠진다.`}`,
             `따라서 ${regionT(A, "a")}이고, 정수 $a$의 값의 합은 ${sumSay(A)}이다.`,
           ],
           wrong: ordered(S, list, under),
@@ -1714,10 +1914,10 @@ export const i25: HighLessonSpecs = {
       pre: [ABS_SPLIT, SOLVE, CHAIN],
       prompt: `부등식 $@$를 만족시키는 자연수 $x$의 개수가 $@$가 되도록 하는 모든 자연수 $k$의 값의 합은?`,
       args: [
-        [-1, 3, "\\le", 5, 2],
+        [-1, 3, "\\le", 5, 0],
         [-2, 5, "\\le", 6, 2],
         [-3, 2, "<", 4, 3],
-        [-4, 1, "\\le", 4, 2],
+        [-4, 1, "\\le", 4, 1],
         [-1, 6, "<", 8, 4],
       ] as [a: number, b: number, rel: Rel, N: number, under: number][],
       make(a: number, b: number, rel: Rel, N: number, under: number) {
@@ -1763,7 +1963,36 @@ export const i25: HighLessonSpecs = {
         const fence = Array.from({ length: 60 }, (_, i) => i + 1).filter(
           (k) => nat(region(k)).length === N + 1,
         );
+        // 범위를 나누어 놓고 한 범위의 해를 빠뜨리면 자연수가 줄어 더 큰 k를 고르게 된다.
+        const onlyRight = ks(
+          (k) => nat(meet(region(k), single("\\ge", F(b)))).length,
+        );
+        // 오른쪽 끝이 정수인 이웃 k에서 그 끝의 등호를 거꾸로 따지면 같은 개수를 주는 k가 셋으로 보인다.
+        const third = [good[0] - 1, good[1] + 1].find(
+          (k) =>
+            k > D &&
+            (a + b + k) % 2 === 0 &&
+            nat(solvePw(f, toggle(rel), k)).length === N,
+        );
+        const three =
+          third === undefined ? [] : [...good, third].sort((p, q) => p - q);
         const list: [number, string][] = [
+          ...(third !== undefined
+            ? [
+                [
+                  total(three),
+                  `$k=${third}$일 때 해의 오른쪽 끝 $${(a + b + third) / 2}$${strict(rel) ? "을 해에 넣어" : "을 해에서 빼"} 자연수를 $${N}$개로 세어, $k=${three.join("$, $k=")}$의 합을 ${sumOrOne(three)}로 구했다.`,
+                ] as [number, string],
+              ]
+            : []),
+          ...(onlyRight.length
+            ? [
+                [
+                  total(onlyRight),
+                  `$x\\ge ${b}$인 범위에서만 해를 구해 $${b}\\le x${rs(rel)}\\dfrac{${a + b}+k}{2}$의 자연수를 세어 $k=${onlyRight.join("$, $k=")}$을 얻고 합을 ${sumOrOne(onlyRight)}로 구했다.`,
+                ] as [number, string],
+              ]
+            : []),
           [
             good[0],
             `${show(good[0])}임을 찾고, 같은 개수를 주는 $k=${good[1]}$를 빠뜨렸다.`,
@@ -1836,19 +2065,37 @@ export const i25: HighLessonSpecs = {
       difficulty: "심화중",
       title: "계수가 다른 두 절댓값의 합에 대한 부등식의 정수인 해의 합",
       ability: "calculation",
-      plan: "두 절댓값 안의 식이 0이 되는 점으로 세 범위를 나누되, x의 계수가 2 이상인 쪽의 경계는 분수가 될 수 있음에 주의하여 범위마다 풀고 합친 뒤 정수를 더한다.",
-      why: "경계점이 분수가 되거나 범위마다 계수가 달라 부호를 바르게 정해야 하고, 합친 해의 끝이 분수여서 정수의 처음과 끝을 가려야 한다.",
-      concepts: [1],
-      pre: [ABS_SPLIT, SOLVE, BY_NEGATIVE],
-      prompt: `부등식 $@$를 만족시키는 모든 정수 $x$의 값의 합을 구하시오.`,
+      plan: "첫째 부등식은 두 절댓값 안의 식이 0이 되는 점으로 세 범위를 나누어 풀어 합치고, 둘째 부등식은 «또는»으로 이어진 두 범위로 푼 뒤, 두 해의 공통부분에서 정수를 모아 더한다.",
+      why: "첫째 부등식은 경계점이 분수가 될 수 있고 범위마다 계수가 달라 부호를 바르게 정해야 하며, 둘째 부등식의 «또는»으로 나뉜 두 범위를 각각 첫째 해와 겹쳐 공통부분을 두 조각으로 읽어야 한다.",
+      concepts: [1, 2],
+      pre: [ABS_SPLIT, SOLVE, BY_NEGATIVE, SYSTEM],
+      prompt: `연립부등식 $\\begin{cases}@\\\\ @\\end{cases}$를 만족시키는 모든 정수 $x$의 값의 합을 구하시오.`,
       args: [
-        [2, -6, 1, "<", 12],
-        [3, 3, -2, "\\le", 14],
-        [2, 5, -3, "<", 15],
-        [3, -9, 2, "\\le", 13],
-        [2, 1, -4, "<", 11],
-      ] as [p: number, q: number, r: number, rel: Rel, m: number][],
-      make(p: number, q: number, r: number, rel: Rel, m: number) {
+        [2, -6, 1, "<", 12, -2, "\\ge", 2],
+        [3, 3, -2, "\\le", 14, -1, "\\ge", 2],
+        [2, 5, -3, "<", 15, -1, ">", 2],
+        [3, -9, 2, "\\le", 13, -2, ">", 1],
+        [2, 1, -4, "<", 11, -1, "\\ge", 2],
+      ] as [
+        p: number,
+        q: number,
+        r: number,
+        rel: Rel,
+        m: number,
+        s: number,
+        rel2: Rel,
+        d: number,
+      ][],
+      make(
+        p: number,
+        q: number,
+        r: number,
+        rel: Rel,
+        m: number,
+        s: number,
+        rel2: Rel,
+        d: number,
+      ) {
         const f: Pw = {
           terms: [
             [1, p, q],
@@ -1856,24 +2103,41 @@ export const i25: HighLessonSpecs = {
           ],
         };
         const lines = caseLines(f, rel, m);
-        const R = union(lines);
+        const R1 = union(lines);
+        const R2 = solvePw(one(1, s), rel2, d);
+        need(R2.length === 2, "둘째 해가 두 조각이어야 합니다.");
+        need(
+          R2.every((iv) => ints(meet([iv], R1)).length > 0),
+          "둘째 해의 두 조각이 모두 첫째 해와 정수를 나누어야 합니다.",
+        );
+        const R = meet(R1, R2);
         const z = ints(R);
-        need(z.length > 1, "정수인 해가 둘 이상이어야 합니다.");
+        need(z.length < ints(R1).length, "둘째 부등식이 정수를 덜어야 합니다.");
+        need(total(z) !== 0, "합이 0이면 안 됩니다.");
         return {
           branch: strict(rel) ? "끝점 제외" : "끝점 포함",
-          slots: [`${pwT(f)}${rs(rel)}${m}`],
+          slots: [`${pwT(f)}${rs(rel)}${m}`, absIneq(1, s, rel2, d)],
           answer: `$${total(z)}$`,
           steps: [
-            `절댓값 안의 식은 각각 $x=${num(F(-q, p))}$, $x=${-r}$에서 $0$이 되므로 세 범위로 나눈다.`,
-            ...lines.map((l) => l.text),
-            `세 범위의 해를 합치면 ${regionT(R)}이고, 이를 만족시키는 정수는 $${z[0]}$부터 $${z[z.length - 1]}$까지이다.`,
+            `첫째 부등식에서 절댓값 안의 식은 각각 $x=${num(F(-q, p))}$, $x=${-r}$에서 $0$이 되므로 세 범위로 나눈다.`,
+            ...lines.map((l) =>
+              l.text.replace("주어진 부등식은", "첫째 부등식은"),
+            ),
+            `세 범위의 해를 합치면 첫째 부등식의 해는 ${regionT(R1)}이다.`,
+            ...directLines(1, s, rel2, d),
+            `두 해의 공통부분은 ${regionT(R)}이고, 이를 만족시키는 정수는 $${z.join(", ")}$이다.`,
             `따라서 모든 정수 $x$의 값의 합은 $${addT(z)}$이다.`,
           ],
         };
       },
-      check([text]) {
-        const r = solve([text]);
-        return res(sumOf(integers(r)), endsOf(r));
+      check([t1, t2]) {
+        const r = solve([t1, t2]);
+        return res(
+          sumOf(integers(r)),
+          endsOf(solve([t1])),
+          endsOf(solve([t2])),
+          endsOf(r),
+        );
       },
     }),
     spec({
@@ -2027,13 +2291,42 @@ export const i25: HighLessonSpecs = {
             "a",
           );
         const answer = range(lo, loIn, hi, hiIn);
+        /** 정수 목록 zs 에서 같은 방법으로 N 개를 남길 때의 a 의 범위 (정수가 N 개 이하이면 없음) */
+        const ansOf = (zs: readonly number[]) => {
+          if (zs.length <= N) return undefined;
+          const kp = up ? zs.slice(zs.length - N) : zs.slice(0, N);
+          const [i2, o2] = up ? [kp[0], kp[0] - 1] : [kp[N - 1], kp[N - 1] + 1];
+          return range(up ? o2 : i2, loIn, up ? i2 : o2, hiIn);
+        };
+        const t1 = absIneq(p, q, r1, k);
+        const list = (v: readonly number[]) =>
+          v.map((w) => `$${w}$`).join(", ");
+        // 기준 1 의 오류: 첫째 부등식을 잘못 풀어 남기는 쪽의 정수가 달라지는 것만 쓴다(답이 우연히 같은 오류는 버린다).
+        // 기준 2 의 오류: 끝점의 등호를 거꾸로 본 정수 목록이 남기는 쪽을 바꾸면 그것을, 아니면
+        // 남기는 쪽 끝점에 가장 가까운 정수를 끝점 바깥의 정수로 잡은 목록을 쓴다.
         const tog = toggle(r1);
         const zt = ints(
           meet(single(flip(tog), F(-k - q, p)), single(tog, F(k - q, p))),
         );
-        const t1 = absIneq(p, q, r1, k);
-        const list = (v: readonly number[]) =>
-          v.map((w) => `$${w}$`).join(", ");
+        const zo = up ? [...z, z[z.length - 1] + 1] : [z[0] - 1, ...z];
+        const byToggle = !!ansOf(zt) && ansOf(zt) !== answer;
+        const slip2 = byToggle
+          ? `끝점의 등호를 거꾸로 보아 정수를 ${list(zt)}로 적어 ${ansOf(zt)}를 얻었다.`
+          : `${up ? "가장 큰" : "가장 작은"} 정수를 끝점 $${num(up ? F(k - q, p) : F(-k - q, p))}$ 바깥의 $${up ? z[z.length - 1] + 1 : z[0] - 1}$로 잡아 정수를 ${list(zo)}로 적어 ${ansOf(zo)}를 얻었다.`;
+        need(ansOf(zo) !== answer, "기준 2 의 오류가 정답과 같습니다.");
+        // 기준 1 의 오류: 첫째 부등식을 잘못 풀어 남기는 쪽의 정수가 달라지는 것만 쓴다(답이 우연히 같은 오류는 버린다).
+        // 등호를 거꾸로 본 잘못은 기준 2 가 쓰면 여기서는 뺀다.
+        const slip1 = directSlips(p, q, r1, k)
+          .filter(
+            ([r, why]) =>
+              r.length === 1 &&
+              r[0].lo &&
+              r[0].hi &&
+              !(byToggle && why.includes("등호")),
+          )
+          .map(([r, why]) => [ansOf(ints(r)), why, r] as const)
+          .find(([a]) => a && a !== answer);
+        need(!!slip1, "기준 1 의 오류가 없습니다.");
         return {
           branch: up ? "위에서부터 남김" : "아래에서부터 남김",
           slots: [t1, rs(r2), N],
@@ -2043,14 +2336,14 @@ export const i25: HighLessonSpecs = {
             [
               `첫째 부등식에서 ${directLines(p, q, r1, k).join(" ")}`,
               `$${t1}$를 이어 쓴 부등식으로 고쳤으나 $x$의 범위를 구하지 못했다.`,
-              `$${t1}$을 수직선 위에서 $x$와 $${num(F(-q, p))}$ 사이의 거리로 보아 풀어도 된다.`,
-              `$${t1}$에서 절댓값 기호를 그냥 떼어 ${regionT(linear(p, r1, k - q))}만 얻었다.`,
+              distanceAlt(p, q, r1, k),
+              `${slip1![1]} 그러면 해는 ${regionT(slip1![2])}이고, 그 안의 정수 가운데 ${up ? "큰" : "작은"} 것부터 $${N}$개를 남겨 ${slip1![0]}를 얻었다.`,
             ],
             [
               `이 범위의 정수는 ${list(z)}이고, 남아야 할 $${N}$개는 ${list(keep)}이다.`,
               `첫째 부등식의 해는 구했으나 그 안의 정수를 모두 찾지 못했다.`,
               `해를 수직선 위에 나타내어 정수를 ${up ? "오른쪽" : "왼쪽"}부터 세어도 된다.`,
-              `끝점의 등호를 거꾸로 보아 정수를 ${list(zt)}로 적었다.`,
+              slip2,
             ],
             [
               `$x=${inner}$는 $x${rs(r2)}a$를 만족시키고 $x=${outer}$는 만족시키지 않아야 하므로 $${inner}${rs(r2)}a$이고 $${outer}${rs(negate(r2))}a$이다. 즉 ${answer}이다.`,
@@ -2121,6 +2414,39 @@ export const i25: HighLessonSpecs = {
         const R = meet(R1, R2);
         const z = ints(R);
         const noLeft = meet(R1, single("\\ge", 0));
+        const countWith = (r: Region) => ints(meet(r, R2)).length;
+        // 기준 1 의 오류는 끝의 개수가 달라지는 것만 쓴다. x<0 을 빠뜨려도 개수가 같으면
+        // 두 거리를 바꾸어 읽은 잘못(|x| ≤ k|x-b|)을 쓴다.
+        const g2: Pw = { terms: [[k, 1, -b]] };
+        const swapped = union(
+          caseLines(
+            one(1, 0),
+            "\\le",
+            g2,
+            piecesOf(breaks({ terms: [[1, 1, 0], ...g2.terms] })),
+          ),
+        );
+        // 0≤x<b 에서 |x-b| 를 x-b 로 둔 잘못: 그 범위 전체가 해가 된다(k≥1).
+        const midSign = join(meet(R1, single("<", 0)), single("\\ge", 0));
+        const slip1 = (
+          [
+            [
+              noLeft,
+              `$x<0$인 범위를 빠뜨려 첫째 조건의 해를 ${regionT(noLeft)}로만 얻고`,
+            ],
+            [
+              midSign,
+              `$0\\le x<${b}$인 범위에서 $|x-${b}|$를 $x-${b}$로 두어 이 범위 전체를 해로 보고 첫째 조건의 해를 ${regionT(midSign)}로 얻고`,
+            ],
+            [
+              swapped,
+              `학교까지의 거리와 집까지의 거리를 바꾸어 $|x|\\le ${k}|x-${b}|$로 세워 첫째 조건의 해를 ${regionT(swapped)}로 얻고`,
+            ],
+          ] as [Region, string][]
+        )
+          .map(([r, t]) => [countWith(r), t] as const)
+          .find(([c]) => c !== z.length);
+        need(!!slip1, "기준 1 의 오류가 정답과 같습니다.");
         const noMid = union(l2.filter((l) => l !== l2[1]));
         const either = join(R1, R2);
         const eitherN = (() => {
@@ -2140,7 +2466,7 @@ export const i25: HighLessonSpecs = {
               `첫째 조건에서 ${brief(f1, "\\le", g1, l1)} 따라서 첫째 조건의 해는 ${regionT(R1)}이다.`,
               `범위를 나누어 식을 세웠으나 범위마다의 해를 합치지 못했다.`,
               `학교까지의 거리가 집까지의 거리의 $${k}$배와 같아지는 두 점을 먼저 찾고, 그 바깥쪽과 안쪽을 따져 범위를 읽어도 된다.`,
-              `$x<0$인 범위를 빠뜨려 첫째 조건의 해를 ${regionT(noLeft)}로만 얻었다.`,
+              `${slip1![1]}, 공통부분의 정수를 $${slip1![0]}$개로 세었다.`,
             ],
             [
               `둘째 조건에서 ${brief(f2, "\\le", s, l2)} 따라서 둘째 조건의 해는 ${regionT(R2)}이다.`,
@@ -2185,11 +2511,11 @@ export const i25: HighLessonSpecs = {
       pre: [ABS_SPLIT, SOLVE, CHAIN],
       prompt: `부등식 $@\\le k$의 해가 $\\alpha\\le x\\le \\beta$이고 $\\beta-\\alpha=@$일 때, 상수 $k$의 값은?`,
       args: [
-        [2, 1, 4, 8, false, 3],
-        [2, 4, -2, 4, true, 3],
+        [2, 1, 4, 8, false, 1],
+        [2, 4, -2, 4, true, 4],
         [3, 0, 4, 9, false, 2],
         [3, 7, -1, 6, true, 3],
-        [4, 0, 5, 16, false, 3],
+        [4, -2, 4, 8, true, 0],
       ] as [
         w: number,
         p: number,
@@ -2296,6 +2622,40 @@ export const i25: HighLessonSpecs = {
           farOnly,
           `해의 길이를 $x=${p}$에서 ${farSide} 끝까지의 거리 $\\dfrac{k-${D}}{${w + 1}}$로만 보아 $\\dfrac{k-${D}}{${w + 1}}=${L}$에서 $k=${num(farOnly)}$를 얻었다.`,
         ]);
+        {
+          // 맞는 경우의 길이 식 c1·k+c0 에서 생기는 잘못 둘
+          const near = midOk ? mid : out;
+          const [n1, n0] = root(near);
+          const [f1, f0] = root(far);
+          const c1 = fmul(F(dir), fsub(n1, f1));
+          const c0 = fmul(F(dir), fsub(n0, f0));
+          // 상수항끼리의 차를 빠뜨린 잘못: c1·k=L
+          const noConst = fdiv(F(L), c1);
+          if (fv(c0) !== 0)
+            list.push([
+              noConst,
+              `양 끝 $x=${endT(near)}$, $x=${endT(far)}$의 차에서 상수항끼리의 차를 빠뜨려 $k$가 든 항만 남기고 $${num(c1)}k=${L}$에서 $k=${num(noConst)}$를 얻었다.`,
+            ]);
+          // 빼는 끝의 분자 부호를 바꾸지 않은 잘못: k의 계수가 n1+f1 이 된다.
+          const s1 = fmul(F(dir), fadd(n1, f1));
+          if (fv(s1) > 0) {
+            const slip = fdiv(fsub(F(L), c0), s1);
+            list.push([
+              slip,
+              `$${lenT(near)}$에서 빼는 분수의 분자 가운데 상수항의 부호만 바꾸고 $k$의 부호는 바꾸지 않아 $${num(s1)}k${fv(c0) < 0 ? "-" : "+"}${num(F(Math.abs(c0.n), c0.d))}=${L}$로 정리하고 $k=${num(slip)}$를 얻었다.`,
+            ]);
+          }
+          // x=p 에서 가까운 끝까지의 거리만 해의 길이로 본 잘못
+          const [nk, nc] = [
+            fmul(F(dir), n1),
+            fsub(fmul(F(dir), n0), F(dir * p)),
+          ];
+          const nearOnly = fdiv(fsub(F(L), nc), nk);
+          list.push([
+            nearOnly,
+            `해의 길이를 $x=${p}$에서 ${nearSide} 끝까지의 거리로만 보아 $${dir > 0 ? `${endT(near)}-${wrap(String(p))}` : `${p}-${wrap(endT(near))}`}=${L}$에서 $k=${num(nearOnly)}$를 얻었다.`,
+          ]);
+        }
         return {
           branch: midOk ? "끝이 두 점 사이" : "끝이 바깥",
           slots: [pwT(f), L],
@@ -2341,11 +2701,11 @@ export const i25: HighLessonSpecs = {
       pre: [ABS, POINT, ABS_SPLIT],
       prompt: `직선 도로 위의 두 공장 A, B의 위치를 각각 수 $0$, $@$로 나타낸다(단위는 $\\mathrm{km}$). 도로 위의 위치 $x$에 창고를 두고 공장 A와는 하루에 $@$번, 공장 B와는 하루에 $@$번 오가며, 한 번 오갈 때마다 창고와 공장 사이의 거리 $1\\,\\mathrm{km}$당 $1$만 원의 비용이 든다. 하루 비용이 가장 적을 때보다 더 드는 비용이 $@$만 원 이하인 위치 중 $x$가 정수인 곳의 개수는?`,
       args: [
-        [6, 1, 3, 10, 0],
+        [6, 1, 3, 10, 4],
         [8, 2, 1, 7, 0],
-        [6, 2, 3, 15, 0],
-        [6, 1, 2, 12, 0],
-        [4, 2, 5, 10, 0],
+        [6, 2, 3, 15, 1],
+        [6, 1, 2, 12, 2],
+        [4, 2, 5, 10, 3],
       ] as [b: number, m: number, k: number, E: number, under: number][],
       make(b: number, m: number, k: number, E: number, under: number) {
         need(m !== k, "두 공장을 오가는 횟수가 달라야 합니다.");
@@ -2425,6 +2785,18 @@ export const i25: HighLessonSpecs = {
           ints(noDiv).length,
           `범위마다 부등식을 풀 때 $x$의 계수로 나누지 않아 해를 ${regionT(noDiv)}로 보고 정수를 ${countSay(noDiv)}개로 세었다.`,
         ]);
+        // 세 범위 가운데 한 범위의 해를 빠뜨린 잘못
+        for (const l of lines) {
+          if (!l.part.length) continue;
+          const rest = lines
+            .filter((o) => o !== l)
+            .reduce<Region>((acc, o) => join(acc, o.part), []);
+          if (!rest.length) continue;
+          list.push([
+            ints(rest).length,
+            `$${l.piece.label}$인 범위의 해를 빠뜨리고 나머지 범위의 해 ${regionT(rest)}만 합쳐 정수를 ${countSay(rest)}개로 세었다.`,
+          ]);
+        }
         const pcs = piecesOf(breaks(f));
         return {
           branch: m > k ? "A 쪽이 무거움" : "B 쪽이 무거움",
@@ -2515,6 +2887,17 @@ export const i25: HighLessonSpecs = {
         const condI = st ? `k\\le ${q}` : `k<${q}`;
         const fI = st ? `4k-2` : `4k+2`;
         const fII = `2k+${cII}`;
+        // k<1 인 자연수는 없으므로 등호가 있고 q=1 이면 (i)은 k=1 하나만 따진다.
+        const noI = !st && q === 1;
+        need(!(noI && okI), "(i)이 비었는데 답이 (i)에 있습니다.");
+        const lineI = noI
+          ? `(i) $k=1$이면 $1-k=0$이므로 $t$는 $0$부터 $2$까지이고, 정수 $x$는 $1+2\\times 2=5$개이다.`
+          : st
+            ? `(i) $${condI}$이면 $${q}-k\\ge 0$이므로 $t$는 $${q}-k+1$부터 $${q}+k-1$까지 $2k-1$개이고 모두 $1$ 이상이므로, 정수 $x$는 $2(2k-1)=${fI}$개이다.`
+            : `(i) $${condI}$이면 $${q}-k>0$이므로 $t$는 $${q}-k$부터 $${q}+k$까지 $2k+1$개이고 모두 $1$ 이상이므로, 정수 $x$는 $2(2k+1)=${fI}$개이다. $k=${q}$이면 $t$는 $0$부터 $${2 * q}$까지이므로 정수 $x$는 $1+2\\times ${2 * q}=${4 * q + 1}$개이다.`;
+        const judgeI = noI
+          ? `$k=1$이면 개수가 $5$로 ${okQ ? `$${N}$과 같다` : `$${N}$이 아니다`}.`
+          : `(i)에서 $${fI}=${N}$이면 $k=${num(kI)}$이고 ${judge(kI, okI, condI)}.${st ? "" : ` $k=${q}$이면 개수가 $${4 * q + 1}$이므로 ${okQ ? "알맞다" : "알맞지 않다"}.`}`;
         return {
           branch: okI
             ? "아래 끝이 양수"
@@ -2525,11 +2908,9 @@ export const i25: HighLessonSpecs = {
           answer: `$${k}$`,
           steps: [
             `$|${e}|=t$로 두면 $t$는 $0$ 이상의 정수이고, 주어진 부등식은 $|t-${q}|${rs(rel)}k$, 곧 $${q}-k${rs(rel)}t${rs(rel)}${q}+k$이다. $t=0$이면 $x=${p}$ 하나이고, $t\\ge 1$이면 $x=${pm}$로 두 개이다.`,
-            st
-              ? `(i) $${condI}$이면 $${q}-k\\ge 0$이므로 $t$는 $${q}-k+1$부터 $${q}+k-1$까지 $2k-1$개이고 모두 $1$ 이상이므로, 정수 $x$는 $2(2k-1)=${fI}$개이다.`
-              : `(i) $${condI}$이면 $${q}-k>0$이므로 $t$는 $${q}-k$부터 $${q}+k$까지 $2k+1$개이고 모두 $1$ 이상이므로, 정수 $x$는 $2(2k+1)=${fI}$개이다. $k=${q}$이면 $t$는 $0$부터 $${2 * q}$까지이므로 정수 $x$는 $1+2\\times ${2 * q}=${4 * q + 1}$개이다.`,
+            lineI,
             `(ii) $k>${q}$이면 $${q}-k<0$이므로 $t$는 $0$부터 $${q}+k${st ? "-1" : ""}$까지이고, 정수 $x$는 $1+2(${q}+k${st ? "-1" : ""})=${fII}$개이다.`,
-            `개수가 $${N}$이므로 (i)에서 $${fI}=${N}$이면 $k=${num(kI)}$이고 ${judge(kI, okI, condI)}.${st ? "" : ` $k=${q}$이면 개수가 $${4 * q + 1}$이므로 ${okQ ? "알맞다" : "알맞지 않다"}.`} (ii)에서 $${fII}=${N}$이면 $k=${num(kII)}$이고 ${judge(kII, okII, `k>${q}`)}.`,
+            `개수가 $${N}$이므로 ${judgeI} (ii)에서 $${fII}=${N}$이면 $k=${num(kII)}$이고 ${judge(kII, okII, `k>${q}`)}.`,
             `따라서 $k=${k}$이고, 이때 해는 ${regionT(R)}이다.`,
           ],
         };
@@ -2721,65 +3102,72 @@ export const i25: HighLessonSpecs = {
           if (!A) return B > 0 ? frac : `-${frac}`;
           return `${A}${B > 0 ? "+" : "-"}${frac}`;
         };
-        const move = (B: number, last: boolean) =>
-          B > 0
-            ? `$x$가 커질수록 ${last ? "작아진다" : "작아지며"}`
-            : B < 0
-              ? `$x$가 커질수록 ${last ? "커진다" : "커지며"}`
-              : last
-                ? "일정하다"
-                : "일정하며";
-        const sideT = (sign: 1 | -1) => {
-          const parts = pcs.flatMap((pc) => {
+        const sidePieces = (sign: 1 | -1) =>
+          pcs.flatMap((pc) => {
             const part = meet(pc.region, single(sign > 0 ? ">" : "<", 0));
             return part.length ? [[part, pieceAt(f, pc.probe)] as const] : [];
           });
-          return parts
-            .map(
-              ([part, [A, B]], i) =>
-                `${regionT(part)}에서 $${hT(A, B)}$이고 ${move(B, i === parts.length - 1)}`,
-            )
+        const sideT = (sign: 1 | -1) =>
+          sidePieces(sign)
+            .map(([part, [A, B]]) => `${regionT(part)}에서 $${hT(A, B)}$`)
             .join(", ");
-        };
+        // 조각마다 x로 나눈 분수의 분자 부호로 증감을 읽는다(분자가 0인 조각은 일정).
+        const flat = [...sidePieces(1), ...sidePieces(-1)].some(
+          ([, [, B]]) => !B,
+        );
+        const moveT = `각 조각은 분자가 양수이면 감소하고 음수이면 증가${flat ? "하고, 분수가 없는 조각은 일정하다" : "한다"}.`;
         const geRel: Rel = st ? ">" : "\\ge";
         const leRel: Rel = st ? "<" : "\\le";
+        /**
+         * 끝 조각에서 해가 있는 것과 없는 것을 일차부등식으로 보인다. 끝 조각의 좌변은 Ax+B 이고
+         * Ax+B (rel) kx 는 (k-A)x (≥ 또는 >) B 이다.
+         */
+        const tail = (side: 1 | -1) => {
+          const b = side > 0 ? bs[bs.length - 1] : bs[0];
+          const [A, B] = pieceAt(f, side > 0 ? fadd(b, F(1)) : fsub(b, F(1)));
+          const dom = side > 0 ? `x\\ge ${num(b)}` : `x\\le ${num(b)}`;
+          const kA = `(k${A < 0 ? "+" : "-"}${Math.abs(A)})x${rs(geRel)}${B}`;
+          const fr = `\\dfrac{${B}}{k${A < 0 ? "+" : "-"}${Math.abs(A)}}`;
+          return side > 0
+            ? `$${dom}$에서 $${kA}$이므로 $k>${A}$이면 $${dom}$, $x${rs(geRel)}${fr}$인 해가 있고, $g(x)$는 늘 $${A}$보다 크`
+            : `$${dom}$에서 $${kA}$이므로 $k<${A}$이면 $${dom}$, $x${rs(st ? "<" : "\\le")}${fr}$인 해가 있고, $g(x)$는 늘 $${A}$보다 작으`;
+        };
         const rSay = rAt
-          ? `$x>0$에서 좌변을 $x$로 나눈 값은 $x=${num(bestR!)}$일 때 가장 작은 값 $${num(rV)}$를 가지므로, $x>0$인 해가 있으려면 $k${rs(rIn ? geRel : ">")}${num(rV)}$이다.`
-          : `$x>0$에서 좌변을 $x$로 나눈 값은 항상 $${slopeR}$보다 크고 $x$가 커질수록 $${slopeR}$에 얼마든지 가까워지므로, $x>0$인 해가 있으려면 $k>${slopeR}$이다.`;
+          ? `$x>0$에서 $g(x)$는 $x=${num(bestR!)}$일 때 가장 작은 값 $${num(rV)}$를 가지므로 $x>0$인 해가 있으려면 $k${rs(rIn ? geRel : ">")}${num(rV)}$이다.`
+          : `${tail(1)}므로 $x>0$인 해가 있으려면 $k>${slopeR}$이다.`;
         const lSay = lAt
-          ? `$x<0$에서 좌변을 $x$로 나눈 값은 $x=${num(bestL!)}$일 때 가장 큰 값 $${num(lV)}$를 가지므로, $x<0$인 해가 있으려면 $k${rs(lIn ? leRel : "<")}${num(lV)}$이다.`
-          : `$x<0$에서 좌변을 $x$로 나눈 값은 항상 $${slopeL}$보다 작고 $x$가 작아질수록 $${slopeL}$에 얼마든지 가까워지므로, $x<0$인 해가 있으려면 $k<${slopeL}$이다.`;
+          ? `$x<0$에서 $g(x)$는 $x=${num(bestL!)}$일 때 가장 큰 값 $${num(lV)}$를 가지므로 $x<0$인 해가 있으려면 $k${rs(lIn ? leRel : "<")}${num(lV)}$이다.`
+          : `${tail(-1)}므로 $x<0$인 해가 있으려면 $k<${slopeL}$이다.`;
         const rWrong = rAt
           ? st
             ? `$x=${num(bestR!)}$에서도 해가 있다고 보아 $k\\ge ${num(rV)}$로 썼다.`
             : `등호를 빼 $k>${num(rV)}$로 썼다.`
-          : `$x$가 커질 때 가까워지는 값 $${slopeR}$도 가질 수 있다고 보아 $k\\ge ${slopeR}$로 썼다.`;
+          : `$k=${slopeR}$일 때도 해가 있다고 보아 $k\\ge ${slopeR}$로 썼다.`;
         const lWrong = lAt
           ? st
             ? `$x=${num(bestL!)}$에서도 해가 있다고 보아 $k\\le ${num(lV)}$로 썼다.`
             : `등호를 빼 $k<${num(lV)}$로 썼다.`
-          : `$x$가 작아질 때 가까워지는 값 $${slopeL}$도 가질 수 있다고 보아 $k\\le ${slopeL}$로 썼다.`;
+          : `$k=${slopeL}$일 때도 해가 있다고 보아 $k\\le ${slopeL}$로 썼다.`;
         return {
           branch: `${rAt ? "오른쪽은 꺾인 점" : "오른쪽은 기울기"} · ${lAt ? "왼쪽은 꺾인 점" : "왼쪽은 기울기"}`,
           slots: [`${pwT(f)}${rs(rel)}kx`],
           answer,
           steps: [
-            `좌변을 범위를 나누어 정리하면 ${pcs.map((pc) => `$${pc.label}$일 때 $${linT(...pieceAt(f, pc.probe))}$`).join(", ")}이다.`,
-            `$x>0$이면 양변을 $x$로 나누어 좌변을 $x$로 나눈 값이 $k$${st ? "보다 작은" : " 이하인"} $x$가 있으면 되고, $x<0$이면 부등호의 방향이 바뀌어 그 값이 $k$${st ? "보다 큰" : " 이상인"} $x$가 있으면 된다. 좌변을 $x$로 나눈 값은 ${sideT(1)}. 또 ${sideT(-1)}.`,
+            `좌변은 ${pcs.map((pc) => `$${pc.label}$일 때 $${linT(...pieceAt(f, pc.probe))}$`).join(", ")}이다. 좌변을 $x$로 나눈 값을 $g(x)$라 하면, 양변을 $x$로 나누어 $x>0$이면 $g(x)$가 $k$${st ? "보다 작아야" : " 이하여야"} 하고, $x<0$이면 $k$${st ? "보다 커야" : " 이상이어야"} 한다. $g(x)$는 ${sideT(1)}이고, ${sideT(-1)}이다. ${moveT}`,
             [
               rSay,
-              `$x>0$일 때 양변을 $x$로 나눈 식은 세웠으나 $k$의 범위를 정하지 못했다.`,
-              `직선 $y=kx$가 $x>0$에서 좌변의 그래프와 만나거나 그 위에 놓일 조건을, 원점과 꺾인 점을 잇는 직선의 기울기와 그래프의 기울기를 견주어 구해도 된다.`,
+              `$x>0$에서 $x$로 나눈 식은 세웠으나 $k$의 범위를 정하지 못했다.`,
+              `$x>0$에서 직선 $y=kx$와 좌변의 그래프를 견주어도 된다.`,
               rWrong,
             ],
             [
               lSay,
-              `$x<0$일 때 양변을 $x$로 나누면서 부등호의 방향은 바꾸었으나 $k$의 범위를 정하지 못했다.`,
-              `직선 $y=kx$가 $x<0$에서 좌변의 그래프와 만나거나 그 위에 놓일 조건을 기울기로 따져도 된다.`,
+              `$x<0$에서 부등호의 방향은 바꾸었으나 $k$의 범위를 정하지 못했다.`,
+              `$x<0$에서 직선 $y=kx$와 좌변의 그래프를 견주어도 된다.`,
               lWrong,
             ],
             [
-              `$x=0$이면 좌변은 $${f0}$, 우변은 $0$이므로 성립하지 않는다. 따라서 $x>0$인 해나 $x<0$인 해가 있어야 하므로 ${answer}이다.`,
+              `$x=0$이면 좌변 $${f0}$이 우변 $0$보다 커 해가 아니므로 두 경우를 합친 ${answer}이다.`,
               `두 경우의 범위는 각각 구했으나 하나로 합치지 못했다.`,
               `두 경우의 범위를 수직선 위에 함께 나타내어 합쳐도 된다.`,
               `두 경우의 범위의 공통부분을 잡아 해가 존재하는 $k$가 없다고 했다.`,
@@ -2826,7 +3214,7 @@ export const i25: HighLessonSpecs = {
       why: "점 P가 되돌아오는 때를 기준으로 경우를 나누어야 하고, 범위마다 푼 해를 시간의 범위로 잘라 합쳐야 한다.",
       concepts: [3, 1],
       pre: [ABS, POINT, ABS_SPLIT],
-      prompt: `수직선 위의 원점을 출발한 점 $\\mathrm{P}$는 양의 방향으로 매초 $@$의 빠르기로 움직이다가 좌표가 $@$인 점에 닿으면 곧바로 같은 빠르기로 되돌아와 원점에서 멈춘다. 점 $\\mathrm{P}$와 동시에 출발한 점 $\\mathrm{Q}$의 출발한 지 $t$초 후의 좌표는 $@$이다. 점 $\\mathrm{P}$가 움직이는 동안 두 점 $\\mathrm{P}$, $\\mathrm{Q}$ 사이의 거리가 $@$ 이하인 시간은 모두 몇 초인지 구하고, 그 과정을 서술하시오.`,
+      prompt: `수직선의 원점을 출발한 점 $\\mathrm{P}$는 양의 방향으로 매초 $@$의 빠르기로 가다가 좌표가 $@$인 점에서 곧바로 같은 빠르기로 되돌아와 원점에서 멈춘다. 동시에 출발한 점 $\\mathrm{Q}$의 $t$초 후의 좌표는 $@$이다. 점 $\\mathrm{P}$가 움직이는 동안 두 점 사이의 거리가 $@$ 이하인 시간은 모두 몇 초인지 구하고, 그 과정을 서술하시오.`,
       args: [
         [3, 18, 6, 1, 2],
         [2, 16, 3, 1, 1],
@@ -2885,6 +3273,10 @@ export const i25: HighLessonSpecs = {
         };
         const domT1 = `0\\le t<${T}`;
         const domT2 = `${T}\\le t\\le ${2 * T}`;
+        /**
+         * 한 범위의 흔한 오류. 그 범위의 해를 잘못 쓴 채로 다른 범위의 해와 합친 시간이 정답과 같으면
+         * (우연히 같은 오류) 다음 오류를 쓴다.
+         */
         const caseErr = (
           A: number,
           B: number,
@@ -2892,10 +3284,30 @@ export const i25: HighLessonSpecs = {
           domT: string,
           raw: Region,
           R: Region,
-        ) =>
-          regionT(raw, "t") !== regionT(R, "t")
-            ? `$${domT}$와의 공통부분을 잡지 않아 ${regionT(raw, "t")}로 썼다.`
-            : `거리가 $${d}$보다 큰 때를 구해 ${regionT(meet(absSol(A, B, ">"), dom), "t")}로 썼다.`;
+          other: Region,
+        ) => {
+          const wrongs: [Region, string][] = [];
+          if (
+            regionT(raw, "t") !== regionT(R, "t") &&
+            raw.every((iv) => iv.lo && iv.hi)
+          )
+            wrongs.push([
+              raw,
+              `$${domT}$와의 공통부분을 잡지 않아 ${regionT(raw, "t")}로 쓰고`,
+            ]);
+          const over = meet(absSol(A, B, ">"), dom);
+          wrongs.push([
+            over,
+            over.length
+              ? `거리가 $${d}$보다 큰 때를 구해 ${regionT(over, "t")}로 쓰고`
+              : `거리가 $${d}$보다 큰 때를 구해 $${domT}$에서는 해가 없다고 보고`,
+          ]);
+          const pick = wrongs
+            .map(([r, t]) => [lenOf(join(r, other)), t] as const)
+            .find(([v]) => num(v) !== num(total));
+          need(!!pick, "범위의 오류가 정답과 같습니다.");
+          return `${pick![1]}, 시간을 모두 $${num(pick![0])}$초로 구했다.`;
+        };
         const stay = meet(
           absSol(A1, B1),
           meet(single("\\ge", 0), single("\\le", 2 * T)),
@@ -2919,15 +3331,15 @@ export const i25: HighLessonSpecs = {
               caseT(A1, B1, domT1, raw1, R1),
               `$${domT1}$에서 두 점 사이의 거리를 절댓값으로 나타내었으나 부등식을 풀지 못했다.`,
               `두 점의 좌표의 차가 $${d}$, $-${d}$가 되는 시각을 먼저 구하고 그 사이의 시각을 택해도 된다.`,
-              caseErr(A1, B1, dom1, domT1, raw1, R1),
+              caseErr(A1, B1, dom1, domT1, raw1, R1, R2),
             ],
             [
               caseT(A2, B2, domT2, raw2, R2),
               `$${domT2}$에서 두 점 사이의 거리를 절댓값으로 나타내었으나 부등식을 풀지 못했다.`,
               A2
                 ? `두 점의 좌표의 차가 $${d}$, $-${d}$가 되는 시각을 먼저 구하고 그 사이의 시각을 택해도 된다.`
-                : `두 점이 같은 빠르기로 같은 방향으로 움직여 거리가 바뀌지 않음을 이용해도 된다.`,
-              caseErr(A2, B2, dom2, domT2, raw2, R2),
+                : `$t=${T}$일 때 두 점 사이의 거리가 $${Math.abs(B2)}$이고, 그 뒤로는 두 점이 같은 빠르기로 같은 방향으로 움직여 거리가 바뀌지 않음을 이용해도 된다.`,
+              caseErr(A2, B2, dom2, domT2, raw2, R2, R1),
             ],
             `두 범위에서 구한 시각을 합치면 두 점 사이의 거리가 $${d}$ 이하인 때는 ${regionT(all, "t")}이다.`,
             `따라서 그 시간은 모두 $${lensT}=${num(total)}$(초)이다.`,
