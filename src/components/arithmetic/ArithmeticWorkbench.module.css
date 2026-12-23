@@ -206,6 +206,8 @@
   /* 첫 화면(패널 위 끝이 머리 아래)에서도 만들기 단추가 보이게 */
   max-height: calc(100dvh - 160px);
   min-height: min(560px, calc(100dvh - 160px));
+  /* 아래 끝은 왼쪽 마지막 카드 줄에 맞춘다 — 쪽 넘김 줄(위 여백 16 + 단추 44)만큼 띄운다(원장님 2026-12-23). */
+  margin-bottom: 60px;
 }
 .gradeSettings .settingsContent {
   flex: 1 1 auto;
@@ -216,6 +218,22 @@
 }
 .gradeSettings .settingsContent > :not(.selectedTypes) {
   flex: none;
+}
+/* 연습지 구성 판은 카드 목록 높이에 묶여 있다 — 유형 하나와 그 조건 상자가 안쪽 스크롤 없이
+   들어가도록 판 안의 세로 여백만 좁힌다(원장님 2026-12-23 «쓸데없이 스크롤 안 생기게»). */
+.gradeSettings .settingsContent > label,
+.gradeSettings .constraints label {
+  margin-bottom: 10px;
+}
+.gradeSettings .constraints {
+  margin: 10px 0 0;
+  padding: 8px 12px 10px;
+}
+.gradeSettings .constraints > div {
+  margin-bottom: 8px;
+}
+.gradeSettings .selectedTypes {
+  margin-bottom: 6px;
 }
 .selectedTypes {
   flex: 1 1 auto;
