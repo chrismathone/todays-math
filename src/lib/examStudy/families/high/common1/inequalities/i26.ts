@@ -22,9 +22,14 @@ import {
   val,
   type Sum,
 } from "../../check";
-import { plot } from "../../plot";
+import { plot, type GraphSpec, type Plot, type Pt } from "../../plot";
 import { withGraph } from "../../graph";
-import { spec, type HighLessonSpecs, type Wrong } from "../../spec";
+import {
+  spec,
+  type HighCase,
+  type HighLessonSpecs,
+  type Wrong,
+} from "../../spec";
 import {
   integers,
   realRoots,
@@ -135,6 +140,164 @@ const relOf = (text: string) =>
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 /** 이차식 ax^2+bx+c 의 글 */
 const qT = (a: number, b: number, c: number) => expr([a, b, c]);
+/**
+ * x축에 적힌 수가 제 점보다 다른 점(다른 수, 점선의 발)에 가까이 놓이면 다른 점의 수로 읽힌다. 그런 그림은 던진다.
+ * 이름표는 가운데 맞춤으로 px(x)+dx 에 놓인다(plot.ts 의 UNDER). 지면의 폭 320, 여백 48 도 plot.ts 의 값이다.
+ */
+export function clearX(fig: GraphSpec): GraphSpec {
+  const [x0, x1] = fig.xRange as [number, number];
+  const px = (x: number) => 48 + ((x - x0) / (x1 - x0)) * (320 - 96);
+  const labels = (
+    fig.labels as { at: number[]; dx: number; anchor: string; text: string }[]
+  ).filter(
+    (l) => l.at[1] === 0 && /^\$-?\d+\$$/.test(l.text) && l.anchor === "middle",
+  );
+  const segs = (fig.segments ?? []) as {
+    from: number[];
+    to: number[];
+    dashed?: boolean;
+  }[];
+  const feet = [
+    ...labels.map((l) => l.at[0]),
+    ...segs
+      .filter((s) => s.dashed && s.from[0] === s.to[0])
+      .map((s) => s.from[0]),
+  ];
+  for (const l of labels) {
+    const c = px(l.at[0]) + Number(l.dx);
+    const own = Math.abs(c - px(l.at[0]));
+    for (const f of feet)
+      if (f !== l.at[0])
+        need(
+          Math.abs(c - px(f)) > own + 5,
+          `x축에 적힌 ${l.text}의 자리가 $x=${f}$에 더 가깝습니다.`,
+        );
+  }
+  clearCurve(fig);
+  return fig;
+}
+/**
+ * 그래프의 이름과 y축의 수가 그래프에 닿아 보이지 않는가. 공용 plot.ts 는 글자 상자만
+ * 피하므로, 괄호의 아래 끝이나 글자 옆이 곡선에 붙는 것은 여기서 따로 막는다.
+ */
+function clearCurve(fig: GraphSpec) {
+  const [x0, x1] = fig.xRange as [number, number];
+  const [y0, y1] = fig.yRange as [number, number];
+  const P = ([x, y]: number[]) => [
+    48 + ((x - x0) / (x1 - x0)) * 224,
+    280 - 48 - ((y - y0) / (y1 - y0)) * 184,
+  ];
+  const curves = (fig.curves ?? []) as {
+    coefficients: number[];
+    domain: number[];
+  }[];
+  const ink = curves.map(({ coefficients: c, domain: [a, b] }) =>
+    Array.from({ length: 401 }, (_, i) => {
+      const x = a + ((b - a) * i) / 400;
+      return P([x, c.reduce((s, k) => s * x + k, 0)]);
+    }),
+  );
+  const em = (ch: string) =>
+    ch === "="
+      ? 1.34
+      : /[-+]/.test(ch)
+        ? 0.8
+        : /[()]/.test(ch)
+          ? 0.4
+          : /[A-Z]/.test(ch)
+            ? 0.8
+            : 0.58;
+  for (const l of fig.labels as {
+    at: number[];
+    dx: number;
+    dy: number;
+    anchor: string;
+    text: string;
+  }[]) {
+    // y절편의 수는 그래프가 지나는 점 바로 옆에 적으니 가까운 것이 맞다. 이름만 잰다.
+    if (!/^\$y=/.test(l.text)) continue;
+    const w =
+      [...l.text.replace(/[$^{}\\]/g, "")].reduce((s, ch) => s + em(ch), 0) *
+      17;
+    const [u, v] = P(l.at);
+    const x = u + Number(l.dx);
+    const y = v + Number(l.dy);
+    const left =
+      l.anchor === "start" ? x : l.anchor === "end" ? x - w : x - w / 2;
+    // 괄호와 y 의 꼬리는 글자 상자의 아래로 더 내려온다. 그림으로 맞추어 보니
+    // 이 상자에서 2 떨어지면 틈이 보이고, 0 이면 괄호가 곡선의 끝에 붙었다(HC10226 94번).
+    const [L, T, R, B] = [left, y - 14, left + w, y + 8];
+    ink.forEach((pts, i) => {
+      const gap = Math.min(
+        ...pts.map(([p, q]) =>
+          Math.hypot(Math.max(L - p, 0, p - R), Math.max(T - q, 0, q - B)),
+        ),
+      );
+      need(gap > 1, `${l.text}가 ${i + 1}번째 그래프에 닿아 보입니다.`);
+    });
+  }
+}
+/**
+ * 그림을 그리고 clearX 로 잰다. 걸리면 그림의 틀을 옆이나 위아래로 넓혀(공용 plot 의 reach)
+ * 이름표가 다른 자리에 놓이게 해 본다. 처음 틀이 통과하면 그림은 그대로이다.
+ */
+export function plotX(p: Plot): GraphSpec {
+  const base = plot(p);
+  const [x0, x1] = base.xRange as [number, number];
+  const [y0, y1] = base.yRange as [number, number];
+  const [dx, dy] = [(x1 - x0) * 0.15, (y1 - y0) * 0.15];
+  const wider: Pt[][] = [
+    [],
+    [[0, y1 + dy]],
+    [[x0 - dx, 0]],
+    [[x1 + dx, 0]],
+    [[0, y0 - dy]],
+    [
+      [x0 - dx, 0],
+      [x1 + dx, 0],
+    ],
+    [[0, y1 + 2 * dy]],
+    [
+      [x0 - dx, 0],
+      [0, y1 + dy],
+    ],
+    [
+      [x1 + dx, 0],
+      [0, y1 + dy],
+    ],
+    [
+      [x0 - dx, 0],
+      [0, y0 - dy],
+    ],
+    [
+      [x1 + dx, 0],
+      [0, y0 - dy],
+    ],
+    [[0, y0 - 2 * dy]],
+  ];
+  let first: unknown;
+  for (const more of wider)
+    try {
+      return clearX(
+        more.length
+          ? plot({ ...p, reach: [...(p.reach ?? []), ...more] })
+          : base,
+      );
+    } catch (e) {
+      first ??= e;
+    }
+  throw first;
+}
+/** 그림의 두 근과 y절편으로 f(x)=a(x-p)(x-r) 의 a 를 구하는 문장 */
+function aStep(p: number, r: number, c: number): string {
+  const a = c / (p * r);
+  need(Number.isInteger(a) && a !== 0, "y절편으로 정한 a가 정수가 아닙니다.");
+  return `그림에서 $f(x)=a(${expr([1, -p])})(${expr([1, -r])})$로 놓으면 $f(0)=a\\times ${paren(-p)}\\times ${paren(-r)}=${c}$이므로 $a=${a}$이다.`;
+}
+/** 곱셈 기호 뒤의 수. 음수만 괄호로 감싼다. */
+const paren = (v: number) => (v < 0 ? `(${v})` : `${v}`);
+/** 수 a 에서 수 b 를 빼는 식. 음수만 괄호로 감싼다. */
+const less = (a: number, b: number) => (b < 0 ? `${a}-(${b})` : `${a}-${b}`);
 /** 근 p 의 일차 인수 «x-p» 또는 «2x+1» */
 function factorOf(p: Frac): string {
   return expr([p.d, -p.n]);
@@ -168,6 +331,11 @@ function signed(k: number, p: Frac, r: Frac, rel: Rel): Region {
     ? join(single(eq0 ? "\\le" : "<", p), single(eq0 ? "\\ge" : ">", r))
     : meet(single(eq0 ? "\\ge" : ">", p), single(eq0 ? "\\le" : "<", r));
 }
+/** «…로 답했다» — 답이 «해는 없다»처럼 문장이면 «해가 없다고 답했다» */
+const answered = (ans: string) =>
+  /다$/.test(ans)
+    ? `${ans.replace(/는 없다$/, "가 없다")}고 답했다`
+    : `${ans}로 답했다`;
 /** 부등호를 반대 방향으로 (등호는 그대로) */
 const turn = (r: Rel): Rel =>
   r === "<" ? ">" : r === ">" ? "<" : r === "\\le" ? "\\ge" : "\\le";
@@ -321,12 +489,13 @@ export const i26: HighLessonSpecs = {
         only: "두 그래프가 만나는 두 점의 좌표와 이차함수의 그래프가 x축과 만나는 두 점의 x좌표",
       },
       prompt: `이차함수 $y=f(x)$의 그래프와 직선 $y=g(x)$가 그림과 같이 두 점에서 만날 때, 부등식 $@$를 만족시키는 모든 정수 $x$의 값의 합은?`,
+      // x축에 적는 네 수는 서로 2 이상 떨어뜨려 수가 다른 점의 점선 밑에 놓이지 않게 한다(clearX).
       args: [
-        [-1, -2, 6, -3, 4, ">", 0, 0],
+        [-1, -2, 6, 2, 4, ">", 0, 0],
         [1, -3, 6, -2, 4, "<", 1, 0],
-        [-1, -1, 5, -2, 4, "\\ge", 2, 1],
-        [1, -5, 2, -4, 3, "\\le", 3, 0],
-        [1, -4, 5, -3, 6, "\\le", 4, 1],
+        [-1, -1, 7, -3, 4, "\\ge", 2, 1],
+        [1, -5, 2, -3, 5, "\\le", 3, 0],
+        [1, -4, 5, -2, 7, "\\le", 4, 1],
       ] as [
         a: number,
         s: number,
@@ -402,7 +571,7 @@ export const i26: HighLessonSpecs = {
           branch: `${a > 0 ? "아래로 볼록" : "위로 볼록"}, ${eq0 ? "끝점 포함" : "끝점 제외"}`,
           slots: [shown],
           answer: `$${N}$`,
-          figure: plot({
+          figure: plotX({
             curves: [
               { c, name: "y=f(x)" },
               { c: [m, yp - m * p], name: "y=g(x)" },
@@ -490,7 +659,7 @@ export const i26: HighLessonSpecs = {
               : `좌변의 이차식은 정수의 범위에서 인수분해되지 않으므로 근의 공식을 쓴다.`,
             `$${qT(A, B, C)}=0$에서 근의 공식으로 $x=${lo.t}$ 또는 $x=${hi.t}$이다.`,
             `그래프가 아래로 볼록하므로 해는 $${lo.t}${rs(std)}x${rs(std)}${hi.t}$이다.`,
-            `${M > 1 ? `$${rootT}=\\sqrt{${M * M * S}}$이고 ` : ""}$${k * k}<${M * M * S}<${(k + 1) * (k + 1)}$이므로 $${k}<${rootT}<${k + 1}$이다. 따라서 $${Math.floor(lo.v)}<${lo.t}<${Math.floor(lo.v) + 1}$이고 $${Math.floor(hi.v)}<${hi.t}<${Math.floor(hi.v) + 1}$이다.`,
+            `${M > 1 ? `$${rootT}=\\sqrt{${M * M * S}}$이고 ` : ""}$${k * k}<${M * M * S}<${(k + 1) * (k + 1)}$이므로 $${k}<${rootT}<${k + 1}$이고, 두 끝점은 $${Math.floor(lo.v)}<${lo.t}<${Math.floor(lo.v) + 1}$, $${Math.floor(hi.v)}<${hi.t}<${Math.floor(hi.v) + 1}$이다.`,
             `따라서 정수 $x$는 $${z[0]}$부터 $${z[z.length - 1]}$까지 $${z.length}$개이다.`,
           ],
         };
@@ -557,7 +726,7 @@ export const i26: HighLessonSpecs = {
             `${flipped ? "우변" : "좌변"}을 전개하면 $${qT(1, u + v, u * v)}$이다.`,
             `이차식이 좌변에 오도록 이항하여 정리하면 $${qT(A, B, C)}${rs(rel)}0$이다.`,
             `$${qT(A, B, C)}=${factT(1, F(p), F(r))}$이므로 이차함수 $y=${qT(A, B, C)}$의 그래프는 $x$축과 $x=${p}$, $x=${r}$에서 만나고 아래로 볼록하다.`,
-            `${readT("y", rel, "$x$축과 만나는 두 점").replace(/\.$/, "")}이므로 해는 ${regionT(R)}이다.`,
+            `${readT("y", rel, "$x$축과 만나는 두 점")} 곧 해는 ${regionT(R)}이다.`,
             `이 범위의 정수는 $${z.join(", ")}$이고, 그 합은 $${addT(z)}$이다.`,
           ],
         };
@@ -625,21 +794,21 @@ export const i26: HighLessonSpecs = {
             `우변을 좌변으로 이항하고 이차항의 계수가 양수가 되도록 정리한다.`,
             [
               `우변을 이항하여 정리하면 $${moved}$이고, 양변에 $-1$을 곱하면 부등호의 방향이 바뀌어 $${stdT}$이다.`,
-              `이항하여 $${moved}$로 정리했으나 이차항의 계수를 양수로 바꾸지 못했다.`,
+              `이항하여 $${moved}$로 정리했으나 그 뒤를 잇지 못했다.`,
               `$-1$을 곱하지 않고 위로 볼록한 이차함수 $y=${qT(-A, -B, -C)}$의 그래프가 $x$축보다 ${sideWord(rel)}에 있는 범위를 찾아도 된다.`,
               `양변에 $-1$을 곱하고 부등호의 방향을 바꾸지 않아 $${qT(A, B, C)}${rs(rel)}0$을 풀었다.`,
             ],
             [
               `$${qT(A, B, C)}=${fact}$이므로 이차함수 $y=${qT(A, B, C)}$의 그래프는 $x$축과 $x=${num(p)}$, $x=${num(r)}$에서 만나고 아래로 볼록하다.`,
               `$x$축과 만나는 두 점은 구했으나 그래프가 볼록한 방향을 쓰지 못했다.`,
-              `근의 공식으로 $${qT(A, B, C)}=0$의 두 근 $${num(p)}$, $${num(r)}$를 구해도 된다.`,
+              `$-1$을 곱하지 않았으면 $${qT(-A, -B, -C)}=${factT(-k, p, r)}$이므로 이차함수 $y=${qT(-A, -B, -C)}$의 그래프가 $x$축과 $x=${num(p)}$, $x=${num(r)}$에서 만나고 위로 볼록하다고 써도 된다.`,
               `$${wrongFact}$로 잘못 인수분해하여 $x=${num(wp)}$, $x=${num(wr)}$에서 만난다고 보았다.`,
             ],
             [
               `$${stdT}$인 범위는 그래프가 $x$축보다 ${sideWord(std)}에 있는 부분${strict(std) ? "이고, 등호가 없어 두 점은 넣지 않으므로" : "과 $x$축과 만나는 두 점이므로"} 해는 ${answer}이다.`,
               `그래프가 $x$축보다 ${sideWord(std)}에 있는 범위는 골랐으나 두 점의 포함 여부를 정하지 못했다.`,
               `두 근 사이의 수 $x=${probe}$에서 좌변의 값이 $${atMid}$이므로 ${above(std) ? "두 근 사이에서는 성립하지 않아 두 근의 바깥쪽을" : "두 근 사이에서 성립하여 두 근 사이를"} 고르고, ${strict(std) ? "등호가 없으므로 두 근을 빼도" : "등호가 있으므로 두 근을 넣어도"} 된다.`,
-              `부등호의 방향과 반대로 그래프가 $x$축보다 ${sideWord(turn(std))}에 있는 범위를 골라 ${opposite}로 답했다.`,
+              `부등호의 방향과 반대로 그래프가 $x$축보다 ${sideWord(turn(std))}에 있는 범위를 골라 ${answered(opposite)}.`,
             ],
             `따라서 구하는 해는 ${answer}이다.`,
           ],
@@ -665,7 +834,8 @@ export const i26: HighLessonSpecs = {
       pre: [DISCRIMINANT, X_AXIS, PROPERTY],
       prompt: `부등식 $@$의 해를 구하고, 그 과정을 서술하시오.`,
       args: [
-        [[1, 0, 5], ">", [4, 1], 0],
+        // 21(x≠1)과 같은 꼴이던 것을 -1 을 곱해야 하는 «한 점»으로 — 22 의 한 점과는 접점과 부호 처리가 다르다.
+        [[0, 4, 0], "\\ge", [4, 0, 1], 0],
         [[1, 3, 0], "\\le", [1, -1], 0],
         [[1, -4, 8], "<", [2, -2], 0],
         [[0, 2, 1], "<", [1, 4, 4], 1],
@@ -692,10 +862,13 @@ export const i26: HighLessonSpecs = {
         const answer =
           D === 0 ? regionT(R0) : above(std) ? "모든 실수" : "해는 없다";
         const top = C - (B * B) / (4 * A);
-        const sq = `${A === 1 ? "" : A}(${expr([1, B / (2 * A)])})^2`;
+        // A(x-p)^2 를 (p 의 분모)를 묶은 꼴 k(dx-n)^2 로 쓴다 — 소수가 나오지 않게.
+        const kq = A / (p.d * p.d);
+        need(Number.isInteger(kq), "완전제곱식의 계수가 정수가 아닙니다.");
+        const sq = `${kq === 1 ? "" : kq}(${factorOf(p)})^2`;
         const stdT = `${qT(A, B, C)}${rs(std)}0`;
         const tidy = back
-          ? `우변으로 이항하여 정리하면 $0${rs(rawRel)}${qT(raw[0], raw[1], raw[2])}$, 곧 $${qT(raw[0], raw[1], raw[2])}${rs(turn(rawRel))}0$이다.`
+          ? `좌변을 우변으로 이항하여 정리하면 $0${rs(rel)}${qT(raw[0], raw[1], raw[2])}$, 곧 $${qT(raw[0], raw[1], raw[2])}${rs(rawRel)}0$이다.`
           : `우변을 이항하여 정리하면 $${qT(raw[0], raw[1], raw[2])}${rs(rawRel)}0$이다.`;
         const wrongD = B * B + 4 * A * C;
         const answerOther =
@@ -740,7 +913,7 @@ export const i26: HighLessonSpecs = {
             ],
             [
               D === 0
-                ? `$${stdT}$인 $x$는 ${above(std) ? `그래프가 $x$축보다 위쪽에 있는 부분${strict(std) ? "이고, 등호가 없으므로 접하는 점은 빠진다" : "과 접하는 점이다"}` : `그래프가 $x$축보다 아래쪽에 있는 부분${strict(std) ? "인데 그런 부분이 없고, 등호가 없으므로 접하는 점도 해가 아니다" : "이 없으므로 접하는 점뿐이다"}`}. 따라서 해는 ${answer}이다.`
+                ? `$${stdT}$인 $x$는 ${above(std) ? `그래프가 $x$축보다 위쪽에 있는 부분${strict(std) ? `이고, 등호가 없으므로 접하는 점 $x=${num(p)}$${josaEul(num(p)) === "을" ? "은" : "는"} 빠진다` : `과 접하는 점 $x=${num(p)}$이다`}` : `그래프가 $x$축보다 아래쪽에 있는 부분${strict(std) ? `인데 그런 부분이 없고, 등호가 없으므로 접하는 점 $x=${num(p)}$도 해가 아니다` : `이 없으므로 접하는 점 $x=${num(p)}$뿐이다`}`}.`
                 : `좌변은 모든 $x$에서 $${top}$ 이상이므로 $${stdT}$인 $x$는 ${above(std) ? "모든 실수이다" : "없다"}.`,
               D === 0
                 ? `그래프와 $x$축의 위치는 바르게 썼으나 접하는 점에서 등호를 따지지 못했다.`
@@ -748,7 +921,7 @@ export const i26: HighLessonSpecs = {
               D === 0
                 ? `$x=${num(p)}$을 넣으면 좌변이 $0$이 되어 부등식이 ${strict(std) ? "성립하지 않고" : "성립하고"}, 그 밖의 $x$에서는 좌변이 양수임을 따로 확인해도 된다.`
                 : `$x=0$일 때 좌변이 $${C}$으로 양수이고 그래프가 $x$축과 만나지 않으므로 좌변은 언제나 양수임을 써도 된다.`,
-              `부등호${D === 0 ? "의 등호" : "의 방향"}를 거꾸로 따져 ${answerOther}로 답했다.`,
+              `부등호${D === 0 ? "의 등호를" : "의 방향을"} 거꾸로 따져 ${answered(answerOther)}.`,
             ],
             finalT(answer),
           ],
@@ -832,12 +1005,12 @@ export const i26: HighLessonSpecs = {
           [
             "",
             !!t1,
-            `그래프가 아래로 볼록하고 $x$축과 $x=${p}$, $x=${r}$에서 만나므로 $f(x)\\le 0$의 해는 $${p}\\le x\\le ${r}$이고, 정수 $x$는 $${r}-(${p})+1=${count}$개이다.`,
+            `그래프가 아래로 볼록하고 $x$축과 $x=${p}$, $x=${r}$에서 만나므로 $f(x)\\le 0$의 해는 $${p}\\le x\\le ${r}$이고, 정수 $x$는 $${less(r, p)}+1=${count}$개이다.`,
             t1
-              ? `등호를 놓쳐 $x$축과 만나는 두 점을 빼고 세어 개수를 $${r}-(${p})-1=${count - 2}$로 보았다.`
+              ? `등호를 놓쳐 $x$축과 만나는 두 점을 빼고 세어 개수를 $${less(r, p)}-1=${count - 2}$로 보았다.`
               : said1 === r - p - 1
-                ? `등호를 놓쳐 $x$축과 만나는 두 점을 빼고 세어 $${r}-(${p})-1=${said1}$개로 보았다.`
-                : `끝 수에서 첫 수를 빼어 $${r}-(${p})=${said1}$개로 보았다.`,
+                ? `등호를 놓쳐 $x$축과 만나는 두 점을 빼고 세어 $${less(r, p)}-1=${said1}$개로 보았다.`
+                : `끝 수에서 첫 수를 빼어 $${less(r, p)}=${said1}$개로 보았다.`,
           ],
           [
             "",
@@ -860,7 +1033,7 @@ export const i26: HighLessonSpecs = {
           branch: `${t1 ? "ㄱ" : ""}${t2 ? "ㄴ" : ""}${t3 ? "ㄷ" : ""} 옳음`,
           slots: [said1, c, said2, k, said3],
           answer,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(a, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [c],
@@ -968,13 +1141,13 @@ export const i26: HighLessonSpecs = {
           branch: `${a > 0 ? "아래로 볼록" : "위로 볼록"}, 일차식의 근이 ${s < p ? "왼쪽" : s > r ? "오른쪽" : "가운데"}`,
           slots: [linT, rs(rel)],
           answer,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(a, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [a * p * r],
           }),
           steps: [
-            `그림에서 $f(x)$는 $x=${p}$, $x=${r}$에서 $0$이고, 그래프가 ${a > 0 ? "아래로" : "위로"} 볼록하므로 $${p}<x<${r}$에서 ${fSign[0]}, $x<${p}$ 또는 $x>${r}$에서 ${fSign[1]}이다.`,
+            `${aStep(p, r, a * p * r)} $a${a > 0 ? ">" : "<"}0$이므로 $f(x)$는 $${p}<x<${r}$에서 ${fSign[0]}, $x<${p}$ 또는 $x>${r}$에서 ${fSign[1]}이다.`,
             `일차식 $${linT}$는 $x=${s}$에서 $0$이고, $x>${s}$에서 ${u > 0 ? "양수" : "음수"}, $x<${s}$에서 ${u > 0 ? "음수" : "양수"}이다.`,
             `세 점 $${roots.join("$, $")}$로 나눈 네 범위에서 곱 $(${linT})f(x)$의 부호는 왼쪽부터 차례로 $${signs.join("$, $")}$이다.`,
             `${above(rel) ? "곱이 양수" : "곱이 음수"}인 범위${strict(rel) ? "를 모으고, 등호가 없으므로 세 점은 넣지 않는다" : "와 곱이 $0$인 세 점을 모은다"}.`,
@@ -1029,16 +1202,16 @@ export const i26: HighLessonSpecs = {
           branch: `${a > 0 ? "아래로 볼록" : "위로 볼록"}, 일차식의 계수가 ${u > 0 ? "양수" : "음수"}`,
           slots: [inner, rs(rel)],
           answer: `$${total(z)}$`,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(a, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [a * p * r],
           }),
           steps: [
-            `그림에서 $f(t)$는 $t=${p}$, $t=${r}$에서 $0$이고, 그래프가 ${a > 0 ? "아래로" : "위로"} 볼록하다.`,
+            `${aStep(p, r, a * p * r)} $a${a > 0 ? ">" : "<"}0$이므로 그래프는 ${a > 0 ? "아래로" : "위로"} 볼록하고, $f(t)$는 $t=${p}$, $t=${r}$에서 $0$이다.`,
             `$f(t)${rs(rel)}0$인 $t$의 범위는 그래프가 $x$축보다 ${sideWord(rel)}에 있는 부분${strict(rel) ? "" : "과 두 점"}이므로 $${p}${e}t${e}${r}$이다.`,
             `$t=${inner}$를 넣으면 $${p}${e}${inner}${e}${r}$이다.`,
-            `각 변에 $${-v}$를 더하고 $${u}$로 나누면${u < 0 ? " 부등호의 방향이 바뀌어" : ""} $${num(L)}${e}x${e}${num(H)}$이다.`,
+            `${v > 0 ? `각 변에서 $${v}$를 빼` : `각 변에 $${-v}$를 더하`}${u === 1 ? "면" : u === -1 ? "고 $-1$을 곱하면" : `고 $${u}$로 나누면`}${u < 0 ? " 부등호의 방향이 바뀌어" : ""} $${num(L)}${e}x${e}${num(H)}$이다.`,
             `이 범위의 정수는 $${z.join(", ")}$이고, 그 합은 $${addT(z)}$이다.`,
           ],
         };
@@ -1058,30 +1231,35 @@ export const i26: HighLessonSpecs = {
       key: "launch-height-duration",
       format: "단답형",
       difficulty: "응용",
-      title: "쏘아 올린 공의 높이가 기준 이상인 시간",
+      title: "쏘아 올린 공의 높이가 기준 이상 또는 이하인 시간",
       ability: "problem_solving",
-      plan: "높이의 식이 기준 이상이라는 이차부등식을 세워 풀고, 시각이 0 이상이라는 조건과 겹쳐 시간의 길이를 구한다.",
+      plan: "높이의 식이 기준 이상(이하)이라는 이차부등식을 세워 풀고, 시각이 0 이상이라는 조건과 겹쳐 시간의 길이를 구한다. 이하를 물으면 지면에 떨어지는 시각까지 구해 두 조각을 더한다.",
       why: "부등식을 세우고 인수분해한 뒤 시각의 범위를 따지는 단계가 이어진다.",
       concepts: [5, 1],
       pre: [FACTOR, X_CUT, PROPERTY],
       prompt: [
         `지면에서 쏘아 올린 공의 $t$초 후의 높이가 $(@)$ m일 때, 공의 높이가 $@$ m 이상인 시간은 몇 초 동안인지 구하시오. (단, 공을 쏘아 올린 뒤 지면에 떨어질 때까지만 생각한다.)`,
         `지면으로부터 높이가 $@$ m인 곳에서 쏘아 올린 공의 $t$초 후의 높이가 $(@)$ m일 때, 공의 높이가 $@$ m 이상인 시간은 몇 초 동안인지 구하시오. (단, 공을 쏘아 올린 뒤 지면에 떨어질 때까지만 생각한다.)`,
+        `지면에서 쏘아 올린 공의 $t$초 후의 높이가 $(@)$ m일 때, 공이 날아가는 동안 공의 높이가 $@$ m 이하인 시간은 모두 몇 초 동안인지 구하시오. (단, 공을 쏘아 올린 뒤 지면에 떨어질 때까지만 생각한다.)`,
+        `지면으로부터 높이가 $@$ m인 곳에서 쏘아 올린 공의 $t$초 후의 높이가 $(@)$ m일 때, 공이 날아가는 동안 공의 높이가 $@$ m 이하인 시간은 모두 몇 초 동안인지 구하시오. (단, 공을 쏘아 올린 뒤 지면에 떨어질 때까지만 생각한다.)`,
       ],
       args: [
-        [30, 0, 40],
-        [25, 10, 40],
-        [18, 20, 12],
-        [19, 0, 12],
-        [12, 24, 15],
-      ] as [v: number, h0: number, H: number][],
-      make(v: number, h0: number, H: number) {
+        // 두 시각 사이(이상) · 처음 높이부터(이상) · 처음과 끝의 두 조각(이하, 처음 높이 0 · 처음 높이 있음)
+        // · 처음 높이가 기준보다 높아 끝의 한 조각(이하) — 다섯 문항의 근의 처리가 모두 다르다.
+        [30, 0, 40, 0],
+        [15, 50, 30, 1],
+        [18, 20, 12, 0],
+        [45, 0, 90, 1],
+        [21, 20, 38, 1],
+      ] as [v: number, h0: number, H: number, below: number][],
+      make(v: number, h0: number, H: number, below: number) {
         const hT = expr([-5, v, h0], "t");
         const [t1, t2] = ratRoots(5, -v, H - h0);
-        const lo = fless(t1, F(0)) ? F(0) : t1;
-        const len = fadd(t2, fneg(lo));
         const stdT = expr([5, -v, H - h0], "t");
         const factorT = factT(5 / (t1.d * t2.d), t1, t2).replace(/x/g, "t");
+        if (below) return low(v, h0, H, hT, t1, t2, stdT, factorT);
+        const lo = fless(t1, F(0)) ? F(0) : t1;
+        const len = fadd(t2, fneg(lo));
         return {
           branch: fless(t1, F(0)) ? "시각 0부터" : "두 시각 사이",
           form: h0 ? 1 : 0,
@@ -1101,15 +1279,32 @@ export const i26: HighLessonSpecs = {
         };
       },
       check(slots, form) {
-        const [h, H] = form ? slots.slice(1) : slots;
+        const withH0 = form % 2 === 1;
+        const below = form >= 2;
+        const [h, H] = withH0 ? slots.slice(1) : slots;
         const hx = E(h.replace(/t/g, "x"));
         // 쏘아 올린 순간(t=0)의 높이가 발문에 적힌 높이와 같아야 한다.
         need(
-          sign(minus(put(hx, "x", 0), E(form ? slots[0] : "0"))) === 0,
+          sign(minus(put(hx, "x", 0), E(withH0 ? slots[0] : "0"))) === 0,
           "처음 높이가 식과 다릅니다.",
         );
-        const text = `${h.replace(/t/g, "x")}\\ge ${H}`;
-        const r = solve([text, "x\\ge 0"]);
+        const x = h.replace(/t/g, "x");
+        if (below) {
+          // 날아가는 동안(0 ≤ t, 높이 ≥ 0) 높이가 H 이하인 조각들의 길이의 합
+          const r = solve([`${x}\\le ${H}`, "x\\ge 0", `${x}\\ge 0`]);
+          need(
+            r.length >= 1 && r.every((iv) => !!iv.lo && !!iv.hi),
+            "시각의 범위가 유한한 구간이 아닙니다.",
+          );
+          const len = r.reduce<Sum>(
+            (s, iv) => plus(s, minus(iv.hi!.v, iv.lo!.v)),
+            n(0),
+          );
+          return res(len, endsOf(solve([`${x}\\le ${H}`])), realRoots(hx), [
+            len,
+          ]);
+        }
+        const r = solve([`${x}\\ge ${H}`, "x\\ge 0"]);
         need(
           r.length === 1 && !!r[0].lo && !!r[0].hi,
           "시각의 범위가 하나의 구간이 아닙니다.",
@@ -1164,7 +1359,8 @@ export const i26: HighLessonSpecs = {
         return {
           branch: `${k > 0 ? "아래쪽" : "위쪽"}, ${fracEnd ? "분수인 끝점" : "정수인 끝점"}`,
           slots: [fT, gT, word],
-          answer: `$${z.length}$`,
+          // 발문이 범위와 개수를 함께 묻는다.
+          answer: `${regionT(R)}, $${z.length}$개`,
           steps: [
             `이차함수의 그래프가 직선보다 ${word}에 있으려면 같은 $x$에서 이차함수의 값이 직선의 값보다 ${k > 0 ? "작아야" : "커야"} 한다.`,
             [
@@ -1180,14 +1376,16 @@ export const i26: HighLessonSpecs = {
               `두 근의 바깥을 골라 $x<${num(p)}$ 또는 $x>${num(r)}$로 보았다.`,
             ],
             [
-              `두 교점에서는 두 그래프의 높이가 같으므로 범위에 넣지 않는다. ${fracEnd ? `$${num(p)}$보다 큰 가장 작은 정수는 $${lowInt}$이므로 ` : ""}정수 $x$는 $${z.join(", ")}$의 $${z.length}$개이다.`,
+              `두 교점에서는 두 그래프의 높이가 같으므로 범위에 넣지 않는다. ${fracEnd ? `$${num(p)}$보다 큰 가장 작은 정수는 $${lowInt}$이므로 ` : ""}${z.length === 1 ? `정수 $x$는 $${z[0]}$ 하나뿐이므로 $1$개이다.` : `정수 $x$는 $${z.join(", ")}$의 $${z.length}$개이다.`}`,
               `범위는 구했으나 그 안의 정수를 세지 못했다.`,
-              `$x=${z[0]}$부터 $x=${z[z.length - 1]}$까지 하나씩 넣어 두 값을 비교하며 세어도 된다.`,
+              z.length === 1
+                ? `$x=${z[0]}$을 넣어 두 값을 비교해 보아도 된다.`
+                : `$x=${z[0]}$부터 $x=${z[z.length - 1]}$까지 하나씩 넣어 두 값을 비교하며 세어도 된다.`,
               fracEnd
                 ? `$${num(p)}$보다 큰 가장 작은 정수를 $${Math.floor(fv(p))}$로 잡아 $${z.length + 1}$개로 셌다.`
                 : `두 교점의 $x$좌표 $${num(p)}$, $${num(r)}$도 넣어 $${z.length + 2}$개로 셌다.`,
             ],
-            `따라서 구하는 정수의 개수는 $${z.length}$이다.`,
+            `따라서 구하는 범위는 ${regionT(R)}이고, 이 범위에 속하는 정수 $x$의 개수는 $${z.length}$이다.`,
           ],
         };
       },
@@ -1199,37 +1397,66 @@ export const i26: HighLessonSpecs = {
         let d = minus(f, g);
         if (sign(coef(d, "x", 2)) < 0) d = scale(d, -1);
         const z = integers(region);
-        return res(z.length, [d], endsOf(region), [z.length]);
+        return res(
+          `${writeRegion(region)}, $${z.length}$개`,
+          [d],
+          endsOf(region),
+          [z.length],
+        );
       },
     }),
     spec({
       key: "price-revenue-reason",
       format: "서술형",
       difficulty: "응용",
-      title: "가격을 올릴 때 판매 금액이 기준 이상이 되는 자연수의 개수",
+      title:
+        "가격을 올릴 때 판매 금액이 기준 이상 · 초과 · 이하가 되는 자연수의 개수",
       ability: "problem_solving",
-      plan: "올린 가격과 줄어든 판매량의 곱으로 판매 금액의 부등식을 세워 이차부등식으로 풀고, x가 자연수임을 써서 개수를 센다.",
+      plan: "올린 가격과 줄어든 판매량의 곱으로 판매 금액의 부등식을 세워 이차부등식으로 풀고, x가 자연수임을 써서 개수를 센다. 이하를 물으면 두 근의 바깥에서 판매량이 0보다 많은 범위까지만 센다.",
       why: "식 세우기, 이차부등식 풀기, 자연수의 범위 따지기를 이어야 한다.",
       concepts: [5, 1],
       pre: [FACTOR, X_CUT, PROPERTY],
-      prompt: `한 개에 $@$원인 물건을 하루에 $@$개씩 판다. 이 물건의 가격을 $100x$원 올리면 하루 판매량은 $@x$개 줄어든다고 할 때, 하루 판매 금액이 $@$원 이상이 되도록 하는 자연수 $x$의 개수를 구하고, 그 과정을 서술하시오.`,
+      prompt: [
+        `한 개에 $@$원인 물건을 하루에 $@$개씩 판다. 이 물건의 가격을 $100x$원 올리면 하루 판매량은 $@x$개 줄어든다고 할 때, 하루 판매 금액이 $@$원 이상이 되도록 하는 자연수 $x$의 개수를 구하고, 그 과정을 서술하시오.`,
+        `한 개에 $@$원인 물건을 하루에 $@$개씩 판다. 이 물건의 가격을 $100x$원 올리면 하루 판매량은 $@x$개 줄어든다고 할 때, 하루 판매 금액이 $@$원보다 많아지도록 하는 자연수 $x$의 개수를 구하고, 그 과정을 서술하시오.`,
+        `한 개에 $@$원인 물건을 하루에 $@$개씩 판다. 이 물건의 가격을 $100x$원 올리면 하루 판매량은 $@x$개 줄어든다고 할 때, 하루 판매 금액이 $@$원 이하가 되도록 하는 자연수 $x$의 개수를 구하고, 그 과정을 서술하시오. (단, 하루 판매량은 $0$개보다 많다.)`,
+      ],
       args: [
-        [20, 2, 50, 10, 20],
-        [30, 5, 40, -4, 14],
-        [15, 4, 45, 12, 18],
-        [40, 3, 60, -5, 25],
-        [25, 2, 55, 6, 24],
-      ] as [p: number, d: number, m: number, x1: number, x2: number][],
-      make(p: number, d: number, m: number, x1: number, x2: number) {
+        // 이상(두 끝이 자연수 · 아래 끝이 자연수가 아님) · 초과(두 끝을 뺌) · 이하(두 근의 바깥, 판매량이 위 끝)
+        // — 이하는 아래 끝이 자연수인 것과 아닌 것.
+        [20, 2, 50, 10, 20, 2],
+        [30, 5, 40, -4, 14, 0],
+        [15, 4, 45, 12, 18, 1],
+        [40, 3, 60, -5, 25, 2],
+        [25, 2, 55, 6, 24, 0],
+      ] as [
+        p: number,
+        d: number,
+        m: number,
+        x1: number,
+        x2: number,
+        mode: number,
+      ][],
+      make(
+        p: number,
+        d: number,
+        m: number,
+        x1: number,
+        x2: number,
+        mode: number,
+      ): HighCase {
         need(x1 + x2 === m - p && x2 < m, "두 근이 맞지 않습니다.");
         const K = p * m + x1 * x2;
         const [P, Q, R] = [100 * p, d * m, 100 * d * K];
-        const lo = Math.max(1, x1);
-        const count = x2 - lo + 1;
         const stdT = qT(1, -(m - p), x1 * x2);
         const fact = factT(1, F(x1), F(x2));
+        if (mode)
+          return revenueOther(p, d, m, x1, x2, mode, P, Q, R, K, stdT, fact);
+        const lo = Math.max(1, x1);
+        const count = x2 - lo + 1;
         return {
           branch: x1 < 1 ? "아래 끝이 자연수가 아님" : "두 끝이 자연수",
+          form: 0,
           slots: [P, Q, d, R],
           answer: `$${count}$`,
           steps: [
@@ -1253,20 +1480,25 @@ export const i26: HighLessonSpecs = {
               `해의 범위는 구했으나 자연수 $x$의 개수를 세지 못했다.`,
               `$x=${lo}$부터 $x=${x2}$까지 하나씩 세어도 된다.`,
               x1 < 1
-                ? `$${x1}\\le x\\le ${x2}$인 정수를 모두 세어 $${x2}-(${x1})+1=${x2 - x1 + 1}$개로 답했다.`
+                ? `$${x1}\\le x\\le ${x2}$인 정수를 모두 세어 $${less(x2, x1)}+1=${x2 - x1 + 1}$개로 답했다.`
                 : `두 끝을 빼고 세어 $${x2}-${x1}-1=${x2 - x1 - 1}$개로 답했다.`,
             ],
             `따라서 구하는 자연수 $x$의 개수는 $${count}$이다.`,
           ],
         };
       },
-      check([P, Q, d, R]) {
+      check([P, Q, d, R], form) {
         const f = minus(times(E(`${P}+100x`), E(`${Q}-${d}x`)), E(R));
-        const region = productRegion([f], "ge");
-        const z = integers(region).filter((v) => v >= 1);
+        const rel = ["ge", ">", "le"][form];
+        const region = productRegion([f], rel);
         const monic = times(f, n(-1, 100 * Number(d)));
-        const ends = endsOf(region);
-        return res(z.length, [monic], ends, [z.length]);
+        // 자연수 x 를 하나씩 넣어 센다. 이하를 물으면 판매량이 0 보다 많아야 한다.
+        const z: number[] = [];
+        for (let x = 1; x <= 400; x++) {
+          if (form === 2 && Number(Q) - Number(d) * x <= 0) break;
+          if (holdsAt(put(f, "x", x), rel)) z.push(x);
+        }
+        return res(z.length, [monic], endsOf(region), [z.length]);
       },
     }),
 
@@ -1286,11 +1518,11 @@ export const i26: HighLessonSpecs = {
       },
       prompt: `이차함수 $y=f(x)$의 그래프와 직선 $y=g(x)$가 그림과 같이 한 점에서 접할 때, 부등식 $@$의 해는?`,
       args: [
-        [1, -2, 2, 3, "\\le", 0],
-        [1, -3, 3, 2, "<", 0],
+        [1, -2, 2, 4, "\\le", 0],
+        [1, -3, 4, -1, "<", 0],
         [-1, -1, 4, 2, "\\ge", 0],
         [1, -1, 3, -3, "<", 1],
-        [-1, -4, 1, -2, "\\le", 1],
+        [-1, -4, 1, 3, ">", 0],
       ] as [
         a: number,
         p: number,
@@ -1347,7 +1579,7 @@ export const i26: HighLessonSpecs = {
           branch: `${a > 0 ? "아래로 볼록" : "위로 볼록"}, 접점이 ${inside ? "두 근 사이" : "두 근 바깥"}, ${strict(rel) ? "등호 없음" : "등호 있음"}${swap ? ", g(x)-f(x)" : ""}`,
           slots: [`${prodT}${rs(shown)}0`],
           answer,
-          figure: plot({
+          figure: plotX({
             curves: [
               { c, name: "y=f(x)" },
               { c: [slope, ft - slope * t], name: "y=g(x)" },
@@ -1362,7 +1594,8 @@ export const i26: HighLessonSpecs = {
                   `$g(x)-f(x)=-\\{f(x)-g(x)\\}$이므로 주어진 부등식은 $\\{f(x)-g(x)\\}f(x)${rs(rel)}0$과 같다.`,
                 ]
               : []),
-            `$f(x)-g(x)$는 이차항의 계수가 $f(x)$와 같고 접점 $x=${t}$에서만 $0$이 되므로 $f(x)-g(x)=${sq}$이다. 따라서 $x\\ne ${t}$에서 $f(x)-g(x)${a > 0 ? ">" : "<"}0$이다.`,
+            `그림에서 $f(x)=a(${expr([1, -p])})(${expr([1, -r])})$로 놓으면 접점에서 $f(${t})=a\\times ${paren(t - p)}\\times ${paren(t - r)}=${ft}$이므로 $a=${a}$이다.`,
+            `$g(x)$는 일차식이므로 $f(x)-g(x)$의 이차항의 계수는 $f(x)$의 이차항의 계수 $${a}$와 같고, $f(x)-g(x)$는 접점 $x=${t}$에서만 $0$이 되므로 $f(x)-g(x)=${sq}$이다. 따라서 $x\\ne ${t}$에서 $f(x)-g(x)${a > 0 ? ">" : "<"}0$이다.`,
             `그림에서 $f(x)$는 $x=${p}$, $x=${r}$에서 $0$이고, 그래프가 ${a > 0 ? "아래로" : "위로"} 볼록하다.`,
             `$x\\ne ${t}$에서는 곱의 부호가 ${a > 0 ? "$f(x)$의 부호와 같으므로" : "$f(x)$의 부호와 반대이므로"} 부등식은 $f(x)${rs(fRel)}0$과 같고, 이 범위는 ${regionT(signed(a, F(p), F(r), fRel))}이다.`,
             `$x=${t}$에서는 곱이 $0$이므로 ${strict(rel) ? "등호가 없어 해에서 뺀다" : "등호가 있어 해에 넣는다"}.`,
@@ -1499,13 +1732,13 @@ export const i26: HighLessonSpecs = {
           branch: `${q < r && s > r ? "두 근이 엇갈림" : q > p && s < r ? "한쪽이 안에 듦" : "근이 떨어짐"}, ${eq0 ? "등호 있음" : "등호 없음"}`,
           slots: [qText, rs(rel)],
           answer: `$${N}$`,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(1, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [p * r],
           }),
           steps: [
-            `그림에서 $f(x)$는 $x=${p}$, $x=${r}$에서 $0$이고 아래로 볼록하므로 두 근 사이에서 음수, 바깥에서 양수이다.`,
+            `${aStep(p, r, p * r)} $a>0$이므로 $f(x)$는 두 근 사이에서 음수, 바깥에서 양수이다.`,
             `$${qText}=${factT(1, F(q), F(s))}$이므로 이 식은 $x=${q}$, $x=${s}$에서 $0$이고, 두 근 사이에서 음수, 바깥에서 양수이다.`,
             `네 점 $${order.join("$, $")}$로 나눈 다섯 범위에서 곱의 부호는 왼쪽부터 차례로 $${signs.join("$, $")}$이다.`,
             `곱이 음수인 범위${eq0 ? "와 곱이 $0$인 네 점을 모으면" : "를 모으면"} ${regionT(R)}이고, 이 범위의 정수는 $${z.join(", ")}$이다.`,
@@ -1531,19 +1764,26 @@ export const i26: HighLessonSpecs = {
       difficulty: "심화하",
       title: "분수 꼴의 무리수 끝점을 어림하여 구하는 정수인 해의 합",
       ability: "calculation",
-      plan: "이차항의 계수를 양수로 맞추고 근의 공식으로 분수 꼴의 두 근을 구한 뒤, 제곱근을 두 정수 사이에 넣어 각 끝점이 놓인 범위를 좁혀 정수를 찾는다.",
-      why: "분모가 있는 무리수 끝점을 두 단계로 어림해야 하고, 끝점 근처의 정수를 잘못 넣기 쉽다.",
+      plan: "양변을 전개하여 모든 항을 한쪽으로 모으고 이차항의 계수를 양수로 맞춘 뒤, 근의 공식으로 분수 꼴의 두 근을 구하고, 제곱근을 두 정수 사이에 넣어 각 끝점이 놓인 범위를 좁혀 정수를 찾는다.",
+      why: "양변에 이차항이 있는 식을 모으며 부등호의 방향을 정해야 하고, 분모가 있는 무리수 끝점을 두 단계로 어림해야 한다.",
       concepts: [1, 2],
       pre: [FORMULA, X_CUT, PROPERTY],
-      prompt: `이차부등식 $@$를 만족시키는 모든 정수 $x$의 값의 합을 구하시오.`,
+      prompt: `부등식 $@$를 만족시키는 모든 정수 $x$의 값의 합을 구하시오.`,
+      // 양변에 이차항이 있어 모으는 방향과 부호를 정해야 한다. 둘째와 다섯째는 모으면 이차항의 계수가 음수이다.
       args: [
-        [2, -6, 1, "\\le"],
-        [-3, -6, 4, "\\ge"],
-        [2, 2, -7, "<"],
-        [4, -4, -11, "\\le"],
-        [-2, -10, -9, ">"],
-      ] as [a: number, b: number, c: number, rel: Rel][],
-      make(a: number, b: number, c: number, rel: Rel) {
+        ["x(2x-3)", "\\le", "3x-1"],
+        ["6-x-x^2", "\\ge", "(2x+1)(x+2)"],
+        ["x(x+3)", "<", "7-x^2+x"],
+        ["(2x-1)^2", "\\le", "12"],
+        ["(x+1)(x-2)", ">", "4x^2-15x+7"],
+      ] as [lhs: string, rel: Rel, rhs: string][],
+      make(lhs: string, rel: Rel, rhs: string) {
+        const d = minus(E(lhs), E(rhs));
+        const [a, b, c] = [2, 1, 0].map((e) => {
+          const q = val(coef(d, "x", e));
+          need(q.d === BigInt(1), "계수가 정수가 아닙니다.");
+          return Number(q.n);
+        });
         const std = a < 0 ? turn(rel) : rel;
         need(!above(std), "두 근 사이가 아닙니다.");
         const [A, B, C] = a < 0 ? [-a, -b, -c] : [a, b, c];
@@ -1570,12 +1810,14 @@ export const i26: HighLessonSpecs = {
         );
         return {
           branch: a < 0 ? "이차항의 계수가 음수" : "이차항의 계수가 양수",
-          slots: [`${qT(a, b, c)}${rs(rel)}0`],
+          slots: [`${lhs}${rs(rel)}${rhs}`],
           answer: `$${total(z)}$`,
           steps: [
-            a < 0
-              ? `양변에 $-1$을 곱하면 부등호의 방향이 바뀌어 $${qT(A, B, C)}${rs(std)}0$이다.`
-              : `좌변은 정수의 범위에서 인수분해되지 않으므로 근의 공식을 쓴다.`,
+            `양변을 전개하여 모든 항을 좌변으로 옮기면 $${qT(a, b, c)}${rs(rel)}0$이다.${
+              a < 0
+                ? ` 양변에 $-1$을 곱하면 부등호의 방향이 바뀌어 $${qT(A, B, C)}${rs(std)}0$이다.`
+                : ""
+            } 좌변은 정수의 범위에서 인수분해되지 않으므로 근의 공식을 쓴다.`,
             `$${qT(A, B, C)}=0$의 판별식은 $${D}$이고, 근의 공식으로 두 근은 $x=${lo.t}$, $x=${hi.t}$이다. 따라서 해는 $${lo.t}${rs(std)}x${rs(std)}${hi.t}$이다.`,
             `${M > 1 ? `$${rootT}=\\sqrt{${M * M * S}}$이고 ` : ""}$${k * k}<${M * M * S}<${(k + 1) * (k + 1)}$이므로 $${k}<${rootT}<${k + 1}$이다.`,
             `그러므로 $${num(loL)}<${lo.t}<${num(loH)}$이고 $${num(hiL)}<${hi.t}<${num(hiH)}$이다.`,
@@ -1585,7 +1827,9 @@ export const i26: HighLessonSpecs = {
       },
       check([text]) {
         const r = solve([text]);
-        return res(sumOf(integers(r)), endsOf(r));
+        // 모든 항을 좌변으로 옮긴 식이 해설에 있어야 한다. 정수 합이 우연히 같은 변조를 이것이 가른다.
+        const [lhs, rhs] = String(text).split(/<|>|\\le|\\ge/);
+        return res(sumOf(integers(r)), [minus(E(lhs), E(rhs)), ...endsOf(r)]);
       },
     }),
     spec({
@@ -1594,74 +1838,166 @@ export const i26: HighLessonSpecs = {
       difficulty: "심화하",
       title: "연속하는 자연수에 대한 조건을 만족시키는 자연수의 개수",
       ability: "problem_solving",
-      plan: "조건을 n에 대한 이차부등식으로 세워 근의 공식으로 풀고, 무리수인 끝점을 어림한 뒤 n이 자연수임을 써서 개수를 센다.",
-      why: "문장을 식으로 옮기고, 무리수 끝점의 어림과 자연수의 범위를 함께 따져야 한다.",
+      plan: "조건을 n에 대한 이차부등식으로 세워 근의 공식으로 풀고, 무리수인 끝점을 제곱수 사이에 넣어 어림한 뒤, n이 자연수라는 것과 문제의 다른 조건(가장 작은 수도 자연수, 홀수, 짝수를 2n으로 나타냄, 이항한 뒤의 부호)을 함께 따져 개수를 센다.",
+      why: "문장을 식으로 옮기는 판단, 무리수 끝점의 어림, n의 아래 끝이나 홀짝 같은 조건의 해석을 함께 해야 한다.",
       concepts: [5, 1],
       pre: [FORMULA, PROPERTY, SOLVE],
       prompt: [
+        `연속하는 세 자연수 $n-1$, $n$, $n+1$의 제곱의 합이 $@$ 이하일 때, 자연수 $n$의 개수를 구하시오.`,
+        `연속하는 세 자연수 $n$, $n+1$, $n+2$의 제곱의 합이 $@$ 이하일 때, 이를 만족시키는 홀수 $n$의 개수를 구하시오.`,
+        `연속하는 두 짝수의 곱이 $@$보다 작을 때, 두 짝수 가운데 작은 것이 될 수 있는 수의 개수를 구하시오. (단, 두 짝수는 모두 자연수이다.)`,
         `연속하는 세 자연수 $n$, $n+1$, $n+2$에 대하여 가장 큰 수의 제곱이 나머지 두 수의 곱의 $@$배보다 클 때, 자연수 $n$의 개수를 구하시오.`,
-        `연속하는 세 자연수 $n$, $n+1$, $n+2$의 제곱의 합이 $@$ 이하일 때, 자연수 $n$의 개수를 구하시오.`,
-        `연속하는 두 짝수 $2n$, $2n+2$의 곱이 $@$보다 작을 때, 자연수 $n$의 개수를 구하시오.`,
+        `연속하는 세 자연수 $n-1$, $n$, $n+1$에 대하여 가장 작은 수와 가장 큰 수의 곱이 가운데 수의 $@$배보다 작을 때, 자연수 $n$의 개수를 구하시오.`,
       ],
+      // 문항마다 어림 말고 따로 정할 것이 하나씩 있다: n≥2 · 홀수 · 짝수를 2n 으로 · 이항한 뒤의 부호 · n≥2.
       args: [
-        [0, 2],
-        [1, 200],
-        [2, 300],
-        [1, 500],
-        [2, 1000],
+        [0, 200],
+        [1, 305],
+        [2, 600],
+        [3, 2],
+        [4, 10],
       ] as [form: number, m: number][],
       make(form: number, m: number) {
-        // 정리한 이차식 n^2 + Bn + C < 0 (또는 ≤ 0) 의 계수와 처음 식
-        const [A, B, C, rel, first] =
-          form === 0
-            ? ([m - 1, m - 4, -4, "<", `(n+2)^2>${m}n(n+1)`] as const)
-            : form === 1
-              ? ([
-                  1,
-                  2,
-                  -(m - 5) / 3,
-                  "\\le",
-                  `n^2+(n+1)^2+(n+2)^2\\le ${m}`,
-                ] as const)
-              : ([1, 1, -m / 4, "<", `2n(2n+2)<${m}`] as const);
+        // 정리한 이차식 An^2 + Bn + C (< 또는 ≤) 0 의 계수, 처음 식, 정리하는 글, n 의 아래 끝, 홀수만 세는지
+        type Form = [
+          number,
+          number,
+          number,
+          Rel,
+          string,
+          (q: string) => string,
+          number,
+          boolean,
+        ];
+        const forms: (() => Form)[] = [
+          () => [
+            1,
+            0,
+            -(m - 2) / 3,
+            "\\le",
+            `(n-1)^2+n^2+(n+1)^2\\le ${m}`,
+            (q) =>
+              `$3n^2+2\\le ${m}$이고, 정리하여 양변을 $3$으로 나누면 $${q}\\le 0$이다.`,
+            2,
+            false,
+          ],
+          () => [
+            1,
+            2,
+            -(m - 5) / 3,
+            "\\le",
+            `n^2+(n+1)^2+(n+2)^2\\le ${m}`,
+            (q) =>
+              `$3n^2+6n+5\\le ${m}$이고, 정리하여 양변을 $3$으로 나누면 $${q}\\le 0$이다.`,
+            1,
+            true,
+          ],
+          () => [
+            1,
+            1,
+            -m / 4,
+            "<",
+            `2n(2n+2)<${m}`,
+            (q) =>
+              `$4n^2+4n<${m}$이고, 양변을 $4$로 나누어 정리하면 $${q}<0$이다.`,
+            1,
+            false,
+          ],
+          () => [
+            m - 1,
+            m - 4,
+            -4,
+            "<",
+            `(n+2)^2>${m}n(n+1)`,
+            (q) =>
+              `$n^2+4n+4>${m}n^2+${m}n$이고, 모든 항을 우변으로 옮기면 $0>${q}$, 곧 $${q}<0$이다.`,
+            1,
+            false,
+          ],
+          () => [
+            1,
+            -m,
+            -1,
+            "<",
+            `(n-1)(n+1)<${m}n`,
+            (q) => `$n^2-1<${m}n$이고, 정리하면 $${q}<0$이다.`,
+            2,
+            false,
+          ],
+        ];
+        const [A, B, C, rel, first, tidyOf, low, odd] = forms[form]();
         need(Number.isInteger(C), "계수가 정수가 아닙니다.");
+        const tidy = tidyOf(expr([A, B, C], "n"));
         const [lo, hi] = surd(A, B, C);
-        const k = Math.floor(hi.v);
-        const R = [{ lo: { ...lo, in: false }, hi: { ...hi, in: false } }];
-        const z = ints(R).filter((v) => v >= 1);
-        const [, top, den] =
+        const R = [
+          { lo: { ...lo, in: !strict(rel) }, hi: { ...hi, in: !strict(rel) } },
+        ];
+        const all = ints(R).filter((v) => v >= low);
+        const z = odd ? all.filter((v) => v % 2 !== 0) : all;
+        need(lo.v < low, "아래 끝이 n의 아래 끝보다 큽니다.");
+        // 위 끝 어림: hi = (Bn + M√S)/Ad
+        const [, inner, den] =
           /^(?:\\dfrac\{(.+)\}\{(\d+)\}|(.+))$/.exec(hi.t) ?? [];
-        void top;
-        void den;
-        const tidy =
-          form === 0
-            ? `$n^2+4n+4>${m}n^2+${m}n$이고, 정리하면 $${expr([A, B, C], "n")}<0$이다.`
-            : form === 1
-              ? `$3n^2+6n+5\\le ${m}$이고, 정리하여 양변을 $3$으로 나누면 $${expr([A, B, C], "n")}\\le 0$이다.`
-              : `$4n^2+4n<${m}$이고, 양변을 $4$로 나누어 정리하면 $${expr([A, B, C], "n")}<0$이다.`;
+        const top = inner ?? hi.t;
+        const Ad = Number(den ?? 1);
+        const [, bT, mT, sT] =
+          /^(-?\d+)?\+?(\d*)\\sqrt\{(\d+)\}$/.exec(top) ?? [];
+        need(!!sT, "위 끝을 읽을 수 없습니다.");
+        const [Bn, M, S] = [Number(bT ?? 0), Number(mT || 1), Number(sT)];
+        const q = Math.floor(Math.sqrt(M * M * S));
+        const k = Math.floor((Bn + q) / Ad);
+        need(
+          (Bn + q + 1) / Ad <= k + 1,
+          "위 끝의 어림이 두 정수 사이로 좁혀지지 않습니다.",
+        );
+        const rootT = `${M > 1 ? M : ""}\\sqrt{${S}}`;
+        const hiLo = num(F(Bn + q, Ad));
+        const hiHi = num(F(Bn + q + 1, Ad));
+        const est = `$${q * q}<${M * M * S}<${(q + 1) * (q + 1)}$이므로 $${q}<${rootT}<${q + 1}$이${hi.t === rootT ? "다" : `고, $${hiLo}<${hi.t}<${hiHi}$이다`}. 또 $${lo.t}<0$이다.`;
+        const count =
+          low === 2
+            ? `$n-1$도 자연수이므로 $n\\ge 2$이고, $2\\le n\\le ${k}$인 자연수 $n$은 $${k}-2+1=${z.length}$개이다.`
+            : odd
+              ? `$1\\le n\\le ${k}$인 홀수 $n$은 $${z.join(", ")}$의 $${z.length}$개이다.`
+              : form === 2
+                ? `작은 짝수를 $2n$으로 놓았으므로 $n$은 자연수이고, $1\\le n\\le ${k}$인 $n$마다 작은 짝수 $2n$이 하나씩 정해지므로 $${z.length}$개이다.`
+                : `$n$은 자연수이므로 $n=1$부터 $n=${k}$까지 $${z.length}$개이다.`;
         return {
-          branch: ["제곱과 곱의 비교", "제곱의 합", "두 짝수의 곱"][form],
+          branch: [
+            "n-1 도 자연수",
+            "홀수만 셈",
+            "짝수를 2n 으로",
+            "이항하면 부호가 바뀜",
+            "n-1 도 자연수, 곱과 배수",
+          ][form],
           form,
           slots: [m],
           answer: `$${z.length}$`,
           steps: [
-            `조건을 식으로 쓰면 $${first}$이다.`,
+            form === 2
+              ? `작은 짝수를 $2n$($n$은 자연수)으로 놓으면 큰 짝수는 $2n+2$이고, 조건은 $${first}$이다.`
+              : `조건을 식으로 쓰면 $${first}$이다.`,
             `전개하면 ${tidy}`,
-            `근의 공식으로 $${expr([A, B, C], "n")}=0$의 두 근은 $n=${lo.t.replace(/x/g, "n")}$, $n=${hi.t}$이므로 $${lo.t}${rs(rel)}n${rs(rel)}${hi.t}$이다.`,
-            `$${k}<${hi.t}<${k + 1}$이고 $${lo.t}<1$이다.`,
-            `$n$은 자연수이므로 $n=1$부터 $n=${k}$까지 $${z.length}$개이다.`,
+            `${B ? "근의 공식으로 " : ""}$${expr([A, B, C], "n")}=0$의 두 근은 $n=${lo.t}$, $n=${hi.t}$이므로 $${lo.t}${rs(rel)}n${rs(rel)}${hi.t}$이다.`,
+            est,
+            count,
           ],
         };
       },
       check([m], form) {
-        const text =
-          form === 0
-            ? `(x+2)^2>${m}x(x+1)`
-            : form === 1
-              ? `x^2+(x+1)^2+(x+2)^2\\le ${m}`
-              : `2x(2x+2)<${m}`;
+        const M = Number(m);
+        const [text, low, odd] = (
+          [
+            [`(x-1)^2+x^2+(x+1)^2\\le ${M}`, 2, false],
+            [`x^2+(x+1)^2+(x+2)^2\\le ${M}`, 1, true],
+            [`2x(2x+2)<${M}`, 1, false],
+            [`(x+2)^2>${M}x(x+1)`, 1, false],
+            [`(x-1)(x+1)<${M}x`, 2, false],
+          ] as const
+        )[form];
         const r = solve([text]);
-        return res(integers(r).filter((v) => v >= 1).length, endsOf(r));
+        const z = integers(r).filter((v) => v >= low && (!odd || v % 2 !== 0));
+        return res(z.length, endsOf(r));
       },
     }),
     spec({
@@ -1751,7 +2087,7 @@ export const i26: HighLessonSpecs = {
               `길이는 양수이므로 $x>0$, $${w}-${k === 1 ? "" : k}x>0$에서 $0<x<${num(cap)}$이고, $x\\ge ${num(x2)}$는 버려 $0<x\\le ${num(x1)}$이다.`,
               `해는 구했으나 길의 폭의 범위를 따지지 못했다.`,
               `$x\\ge ${num(x2)}$이면 $${w}-${k === 1 ? "" : k}x<0$이므로 버리면 $0<x\\le ${num(x1)}$만 남는다.`,
-              `길이의 조건 없이 $0<x\\le ${num(x1)}$ 또는 $x\\ge ${num(x2)}$로 답했다.`,
+              `$x>0$만 쓰고 꽃을 심는 부분의 가로의 길이가 양수라는 조건 $${w}-${k === 1 ? "" : k}x>0$을 빠뜨리고 $0<x\\le ${num(x1)}$ 또는 $x\\ge ${num(x2)}$로 답했다.`,
             ],
             `따라서 구하는 범위는 ${answer}이다.`,
           ],
@@ -1852,7 +2188,9 @@ export const i26: HighLessonSpecs = {
             ],
             [
               vLine,
-              `인수분해는 했으나 이 인수의 부호가 바뀌는 범위를 정하지 못했다.`,
+              Dv > 0
+                ? `인수분해는 했으나 이 인수의 부호가 바뀌는 범위를 정하지 못했다.`
+                : `$${vT}=${vFact}$로 고쳤으나 $x=${num(vr1)}$에서만 $0$이고 그 밖에서 양수임을 밝히지 못했다.`,
               `근의 공식으로 $${vT}=0$의 근을 구해 부호를 정해도 된다.`,
               Dv > 0
                 ? `두 근 사이에서 이 인수가 양수라고 보았다.`
@@ -1860,13 +2198,15 @@ export const i26: HighLessonSpecs = {
             ],
             [
               Du === 0
-                ? `$x\\ne ${tu}$에서는 앞의 인수가 양수이므로 곱의 부호는 $${vT}$의 부호와 같다. $x=${tu}$에서는 곱이 $0$이므로 ${strict(rel) ? "등호가 없어 뺀다" : "등호가 있어 넣는다"}. 따라서 해는 ${answer}이다.`
-                : `앞의 인수가 언제나 ${uSign}이므로 부등식은 $${vT}${rs(relU)}0$과 같다. 따라서 해는 ${answer}이다.`,
+                ? `$x\\ne ${tu}$에서는 앞의 인수가 양수이므로 곱의 부호는 $${vT}$의 부호와 같다. $x=${tu}$에서는 곱이 $0$이므로 ${strict(rel) ? "등호가 없어 뺀다" : "등호가 있어 넣는다"}.`
+                : `앞의 인수가 언제나 ${uSign}이므로 ${ua > 0 ? "양변을 이 인수로 나누어도 부등호의 방향은 그대로이고" : "양변을 이 인수로 나누면 부등호의 방향이 바뀌어"} 부등식은 $${vT}${rs(relU)}0$과 같다.`,
               `두 인수의 부호는 정했으나 곱의 부호를 모아 해를 쓰지 못했다.`,
               `범위마다 두 인수의 부호를 표로 정리해 곱의 부호를 읽어도 된다.`,
               Du === 0
-                ? `곱이 $0$이 되는 점 $x=${tu}$를 ${strict(rel) ? "빼지 않아" : "빠뜨려"} ${regionT(slip)}로 답했다.`
-                : `앞의 인수를 ${ua > 0 ? "음수" : "양수"}로 보아 부등호의 방향을 바꾸어 ${regionT(slip)}로 답했다.`,
+                ? `곱이 $0$이 되는 점 $x=${tu}$를 ${strict(rel) ? "빼지 않아" : "빠뜨려"} ${answered(regionT(slip))}.`
+                : ua > 0
+                  ? `앞의 인수를 음수로 보아 부등호의 방향을 바꾸어 ${answered(regionT(slip))}.`
+                  : `앞의 인수가 음수인데 양변을 이 인수로 나눌 때 부등호의 방향을 바꾸지 않고 ${answered(regionT(slip))}.`,
             ],
             finalT(answer),
           ],
@@ -1882,9 +2222,8 @@ export const i26: HighLessonSpecs = {
           writeRegion(region),
           [U, eq("D", n(Number(D.n), Number(D.d)))],
           vr.length ? vr : [n(0)],
-          endsOf(region).length
-            ? endsOf(region)
-            : [eq("D", n(Number(D.n), Number(D.d)))],
+          // 셋째 줄은 앞의 인수가 0 이 되는 점(D=0) 또는 그 인수로 나눈 뒤의 식(D<0)을 적는다.
+          D.n === BigInt(0) ? realRoots(U) : [V],
         );
       },
     }),
@@ -1971,7 +2310,7 @@ export const i26: HighLessonSpecs = {
           branch: `${r - p > Math.abs(k) ? "두 구간이 겹침" : "두 구간이 떨어짐"}, ${k > 0 ? "오른쪽으로" : "왼쪽으로"}, ${strict(rel) ? "등호 없음" : "등호 있음"}`,
           slots: [inner, rs(rel)],
           answer,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(a, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [a * p * r],
@@ -2005,82 +2344,93 @@ export const i26: HighLessonSpecs = {
       title:
         "정리하면 완전제곱식이나 판별식이 음수인 이차부등식의 해에 대한 <보기>",
       ability: "understanding",
-      plan: "각 부등식을 한쪽으로 모아 이차항의 계수를 양수로 맞추고, 판별식과 부등호의 방향, 등호를 함께 따져 해가 없는지, 한 점인지, 한 점을 뺀 모든 실수인지, 모든 실수인지를 가린다.",
-      why: "세 부등식마다 이항과 부호 맞추기, 판별식, 등호의 처리를 각각 판단해야 한다.",
+      plan: "상수 a가 든 부등식은 모든 항을 한쪽으로 모아 a로 묶고 a의 부호에 따라 부등호의 방향을 정해 a로 나눈다. 그 뒤 이차항의 계수를 양수로 맞추고, 판별식과 부등호의 방향, 등호를 함께 따져 해가 없는지, 한 점인지, 한 점을 뺀 모든 실수인지, 모든 실수인지를 가린다.",
+      why: "세 부등식마다 a의 부호에 따른 방향, 판별식, 등호의 처리를 각각 판단해야 한다.",
       concepts: [3, 1],
       pre: [DISCRIMINANT, X_AXIS, PROPERTY],
-      prompt: `<보기>에서 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. 부등식 $@$의 해는 @.\nㄴ. 부등식 $@$의 해는 @.\nㄷ. 부등식 $@$의 해는 @.`,
+      prompt: `상수 $a$가 $a@0$일 때, <보기>에서 옳은 것만을 있는 대로 고른 것은?\n\n<보기>\nㄱ. 부등식 $@$의 해는 @.\nㄴ. 부등식 $@$의 해는 @.\nㄷ. 부등식 $@$의 해는 @.`,
+      // 문항마다 a 가 든 문장이 둘, 없는 문장이 하나다. 거짓인 문장은 잘못 하나로 그 꼴이 나온다(thinkOf).
       args: [
         [
+          "<",
           [
-            ["x^2+9", "\\ge", "6x", "all"],
+            ["ax^2+9a", "\\ge", "6ax", "one"],
             ["4x-4", ">", "x^2", "one"],
-            ["2x^2+3", "<", "x^2-2x", "all"],
+            ["ax^2+3a", "<", "-2ax", "none"],
           ],
           1,
         ],
         [
+          ">",
           [
-            ["x^2+4", ">", "4x", "all"],
-            ["6x", "\\ge", "x^2+9", "one"],
-            ["x^2+5", ">", "2x", "none"],
+            ["ax^2+4a", ">", "4ax", "all"],
+            ["10x", "\\ge", "x^2+25", "one"],
+            ["ax^2+5a", ">", "2ax", "none"],
           ],
           2,
         ],
         [
+          "<",
           [
-            ["x^2+1", "\\le", "2x", "none"],
-            ["x^2+1", "\\le", "x", "one"],
-            ["2x-1", "<", "x^2", "butone"],
+            ["ax^2+a", "\\ge", "2ax", "none"],
+            ["x^2+1", "\\le", "x", "all"],
+            ["ax^2+16a", "<", "8ax", "butone"],
           ],
           3,
         ],
         [
+          ">",
           [
-            ["x^2+2", "<", "2x", "butone"],
-            ["10x", "\\le", "x^2+25", "all"],
-            ["8x-16", "\\ge", "x^2", "one"],
+            ["9x^2+1", "<", "6x", "butone"],
+            ["ax^2+2a", "\\ge", "2ax", "all"],
+            ["4ax^2+a", "\\le", "4ax", "one"],
           ],
           4,
         ],
         [
+          "<",
           [
-            ["x^2+9", ">", "-6x", "butone"],
-            ["x^2+3", "<", "2x", "none"],
-            ["4x^2+1", "\\ge", "4x", "all"],
+            ["ax^2+25a", "<", "-10ax", "butone"],
+            ["2x^2+3", "<", "2x", "none"],
+            ["ax^2+ax+a", "\\le", "0", "all"],
           ],
           5,
         ],
       ] as [
+        sg: Rel,
         claims: [L: string, rel: Rel, R: string, said: Kind][],
         place: number,
       ][],
-      make(list: [string, Rel, string, Kind][], place: number) {
+      make(sg: Rel, list: [string, Rel, string, Kind][], place: number) {
+        const neg = sg === "<";
+        need(sg === "<" || sg === ">", "a의 부호가 아닙니다.");
         const lines = list.map(([L, rel, R, said]) => {
-          const d = minus(E(L), E(R));
+          const hasA = /a/.test(L + R);
+          // a 가 든 식은 a 로 묶은 괄호 안의 식을 본다(a=1 을 넣은 식). a=0 이면 0 이어야 한다.
+          const raw = (v: string) =>
+            minus(E(L.replace(/a/g, v)), E(R.replace(/a/g, v)));
+          const d = hasA ? raw("(1)") : minus(E(L), E(R));
+          if (hasA) {
+            const zero = raw("(0)");
+            need(
+              [2, 1, 0].every((e) => val(coef(zero, "x", e)).n === BigInt(0)),
+              "a로 묶이지 않는 항이 있습니다.",
+            );
+          }
           const cs = [2, 1, 0].map((e) => {
             const q = val(coef(d, "x", e));
             need(q.d === BigInt(1), "계수가 정수가 아닙니다.");
             return Number(q.n);
           });
-          const flip = cs[0] < 0;
-          const [A, B, C] = flip ? cs.map((v) => -v) : cs;
+          need(!hasA || cs[0] > 0, "a로 묶은 식의 이차항의 계수가 음수입니다.");
+          // 양변을 a 로 나누거나 -1 을 곱해 이차항의 계수를 양수로 맞춘다.
+          const flip = hasA ? neg : cs[0] < 0;
+          const [A, B, C] = !hasA && flip ? cs.map((v) => -v) : cs;
           const rel2 = flip ? turn(rel) : rel;
           const D = B * B - 4 * A * C;
           need(D <= 0, "판별식이 양수입니다.");
           const t = F(-B, 2 * A);
-          const kind: Kind =
-            D < 0
-              ? above(rel2)
-                ? "all"
-                : "none"
-              : rel2 === "\\ge"
-                ? "all"
-                : rel2 === ">"
-                  ? "butone"
-                  : rel2 === "\\le"
-                    ? "one"
-                    : "none";
+          const kind = kindFor(D, rel2);
           const stdT = qT(A, B, C);
           const sq = factT(A / (t.d * t.d), t, t);
           const dT = `D=${B < 0 ? `(${B})` : B}^2-4\\times ${A}\\times ${C < 0 ? `(${C})` : C}=${D}`;
@@ -2095,8 +2445,22 @@ export const i26: HighLessonSpecs = {
                   : kind === "one"
                     ? `이므로 $${sq}\\le 0$은 $x=${tt}$일 때만 성립하여 해는 $x=${tt}$ 하나뿐이다.`
                     : `이므로 $${sq}>0$은 $x=${tt}$에서만 성립하지 않아 해는 $x\\ne ${tt}$인 모든 실수이다.`;
-          const solved = `$${L}${rs(rel)}${R}$을 정리하면 ${flip ? "양변에 $-1$을 곱하여 " : ""}$${stdT}${rs(rel2)}0$이고, $${dT}$${tail}`;
-          const think = thinkOf(kind, said, D, tt);
+          const solved = hasA
+            ? `$${L}${rs(rel)}${R}$${R === "0" ? "의 좌변을" : "의 모든 항을 좌변으로 옮겨"} $a$로 묶으면 $a(${stdT})${rs(rel)}0$이고, $a${rs(sg)}0$이므로 양변을 $a$로 나누면 ${neg ? "부등호의 방향이 바뀌어 " : ""}$${stdT}${rs(rel2)}0$이다. 이때 $${dT}$${tail}`
+            : `$${L}${rs(rel)}${R}$을 정리하면 ${flip ? "양변에 $-1$을 곱하여 " : ""}$${stdT}${rs(rel2)}0$이고, $${dT}$${tail}`;
+          const think = thinkOf(
+            kind,
+            said,
+            D,
+            tt,
+            rel2,
+            flip,
+            hasA
+              ? neg
+                ? `양변을 음수 $a$로 나눌 때 부등호의 방향을 바꾸지 않았다.`
+                : `양변을 양수 $a$로 나눌 때 부등호의 방향을 바꾸었다.`
+              : undefined,
+          );
           return { L, rel, R, said, kind, solved, think };
         });
         const claims = lines.map((l): [string, boolean, string, string] => [
@@ -2110,13 +2474,16 @@ export const i26: HighLessonSpecs = {
           branch: lines
             .map((l) => (l.kind === l.said ? "참" : "거짓"))
             .join(" "),
-          slots: lines.flatMap((l) => [
-            `${l.L}${rs(l.rel)}${l.R}`,
-            KIND_WORD[l.said],
-          ]),
+          slots: [
+            rs(sg),
+            ...lines.flatMap((l) => [
+              `${l.L}${rs(l.rel)}${l.R}`,
+              KIND_WORD[l.said],
+            ]),
+          ],
           answer,
           steps: [
-            `각 부등식을 한쪽으로 모아 이차항의 계수를 양수로 맞춘 뒤 판별식을 본다.`,
+            `각 부등식을 한쪽으로 모으고, $a$가 든 것은 $a$로 묶어 $a$의 부호에 맞게 나눈 뒤, 이차항의 계수가 양수인 꼴에서 판별식을 본다.`,
             ...lines.map(
               (l, i) =>
                 `${"ㄱㄴㄷ"[i]}. ${l.solved} 그러므로 ${"ㄱㄴㄷ"[i]}은 ${l.kind === l.said ? "옳다" : "옳지 않다"}.`,
@@ -2126,18 +2493,25 @@ export const i26: HighLessonSpecs = {
           wrong,
         };
       },
-      check(slots) {
+      check([sg, ...slots]) {
         const truth: boolean[] = [];
         const facts: Sum[] = [];
+        // a 에는 주어진 부호의 수 둘을 넣어 본다. 두 값에서 해의 꼴이 같아야 한다.
+        const samples =
+          sg === "<" ? ["(-1)", "(-3)"] : sg === ">" ? ["(1)", "(5)"] : [];
+        need(samples.length === 2, "a의 부호를 읽을 수 없습니다.");
         for (let i = 0; i < 3; i++) {
           const [text, word] = [slots[2 * i], slots[2 * i + 1]];
           const said = (Object.keys(KIND_WORD) as Kind[]).find(
             (k) => KIND_WORD[k] === word,
           );
           need(!!said, "해의 꼴을 읽을 수 없습니다.");
-          const r = solve([text]);
-          truth.push(kindOf(r) === said);
-          const [L, R] = sides(text);
+          const kinds = samples.map((v) =>
+            kindOf(solve([text.replace(/a/g, v)])),
+          );
+          need(kinds[0] === kinds[1], "a의 크기에 따라 해의 꼴이 바뀝니다.");
+          truth.push(kinds[0] === said);
+          const [L, R] = sides(text.replace(/a/g, "(1)"));
           let d = minus(L, R);
           if (sign(coef(d, "x", 2)) < 0) d = scale(d, -1);
           facts.push(d);
@@ -2155,23 +2529,66 @@ export const i26: HighLessonSpecs = {
       title:
         "한 포물선이 다른 포물선보다 아래쪽 또는 위쪽에 있는 범위의 정수의 합",
       ability: "problem_solving",
-      plan: "두 이차함수의 차를 만들어 이차항의 계수의 부호를 보고 부등식을 정리한 뒤, 인수분해로 교점의 x좌표를 구해 범위를 정하고 정수를 더한다.",
-      why: "어느 쪽에서 어느 쪽을 뺄지와 차의 이차항의 계수의 부호를 스스로 정해야 하고, 분수인 끝점 근처의 정수를 가려야 한다.",
+      plan: "두 그래프가 만나는 점의 x좌표를 두 식에 넣어 상수 a를 구하고, 두 이차함수의 차를 만들어 이차항의 계수의 부호를 보고 부등식을 정리한 뒤, 인수분해로 교점의 x좌표를 구해 범위를 정하고 정수를 더한다.",
+      why: "만나는 점으로 a를 정하는 단계, 어느 쪽에서 어느 쪽을 뺄지와 차의 이차항의 계수의 부호를 정하는 단계, 분수인 끝점 근처의 정수를 가리는 단계를 스스로 이어야 한다.",
       concepts: [4, 1],
       pre: [MEETING, FACTOR, PROPERTY],
-      prompt: `두 이차함수 $y=@$, $y=@$에 대하여 이차함수 $y=@$의 그래프가 이차함수 $y=@$의 그래프보다 @에 있는 $x$의 값의 범위에 속하는 모든 정수 $x$의 값의 합을 구하시오.`,
+      prompt: `두 이차함수 $y=@$, $y=@$의 그래프가 $x=@$인 점에서 만난다. 이차함수 $y=@$의 그래프가 이차함수 $y=@$의 그래프보다 @에 있는 $x$의 값의 범위에 속하는 모든 정수 $x$의 값의 합을 구하시오. (단, $a$는 상수이다.)`,
+      // 마지막 두 수: a 로 가린 계수가 f(0) 인지 g(1) 인지와 그 차수(2 는 상수항, 1 은 x 의 계수), 만나는 점의 x좌표
       args: [
-        [[1, -1, -4], [-1, 2, 1], "아래쪽", 0],
-        [[3, -2, -1], [1, 5, 3], "위쪽", 1],
-        [[-1, 2, 3], [2, -9, -17], "위쪽", 0],
-        [[2, 1, -6], [-1, -5, 3], "위쪽", 1],
-        [[-2, 3, 4], [1, -11, -1], "아래쪽", 1],
-      ] as [f: number[], g: number[], word: string, swap: number][],
-      make(f: number[], g: number[], word: string, swap: number) {
+        [[1, -1, -4], [-1, 2, 1], "아래쪽", 0, [0, 2], -1],
+        [[3, -2, -1], [1, 5, 3], "위쪽", 1, [1, 1], 4],
+        [[-1, 2, 3], [2, -9, -17], "위쪽", 0, [1, 2], 5],
+        [[2, 1, -6], [-1, -5, 3], "위쪽", 1, [0, 1], -3],
+        [[-2, 3, 4], [1, -11, 19], "아래쪽", 1, [0, 1], 3],
+      ] as [
+        f: number[],
+        g: number[],
+        word: string,
+        swap: number,
+        hide: [which: number, at: number],
+        k: number,
+      ][],
+      make(
+        f: number[],
+        g: number[],
+        word: string,
+        swap: number,
+        [which, at]: [number, number],
+        k: number,
+      ) {
         const [fT, gT] = [qT(f[0], f[1], f[2]), qT(g[0], g[1], g[2])];
+        need(at === 1 || at === 2, "a로 가리는 계수는 x의 계수나 상수항이다.");
+        need(
+          f[0] * k * k + f[1] * k + f[2] === g[0] * k * k + g[1] * k + g[2],
+          "두 그래프가 그 점에서 만나지 않습니다.",
+        );
+        // a 로 가린 식
+        const hidden = which ? g : f;
+        const aValue = hidden[at];
+        const lead =
+          hidden[0] === 1 ? "" : hidden[0] === -1 ? "-" : `${hidden[0]}`;
+        const sgn = (v: number) => (v < 0 ? `${v}` : `+${v}`);
+        const hidT =
+          at === 2
+            ? `${lead}x^2${hidden[1] ? `${hidden[1] === 1 ? "+" : hidden[1] === -1 ? "-" : sgn(hidden[1])}x` : ""}+a`
+            : `${lead}x^2+ax${sgn(hidden[2])}`;
+        const [fA, gA] = which ? [fT, hidT] : [hidT, gT];
+        // x=k 를 넣은 값: 가린 쪽은 (a 를 뺀 수) + (a 의 배수)·a
+        const rest =
+          hidden[0] * k * k +
+          (at === 1 ? 0 : hidden[1] * k) +
+          (at === 2 ? 0 : hidden[2]);
+        const mul = at === 2 ? 1 : k;
+        const other = which ? f : g;
+        const otherV = other[0] * k * k + other[1] * k + other[2];
+        need(mul !== 0, "만나는 점에서 a가 사라집니다.");
+        const aPart = `${mul === 1 ? "" : mul === -1 ? "-" : mul}a`;
+        const hidAt = rest ? `${aPart}${sgn(rest)}` : aPart;
         // 묻는 쪽(주어)이 swap 이면 g 이다.
         const [subj, obj] = swap ? [g, f] : [f, g];
         const [sT, oT] = swap ? [gT, fT] : [fT, gT];
+        const [sA, oA] = swap ? [gA, fA] : [fA, gA];
         const rel: Rel = word === "아래쪽" ? "<" : ">";
         const d = [0, 1, 2].map((i) => subj[i] - obj[i]);
         const flip = d[0] < 0;
@@ -2183,9 +2600,10 @@ export const i26: HighLessonSpecs = {
         const z = ints(R);
         return {
           branch: `${word}, 차의 이차항의 계수가 ${flip ? "음수" : "양수"}, ${x1.d === 1 && x2.d === 1 ? "정수인 끝점" : "분수인 끝점"}`,
-          slots: [fT, gT, sT, oT, word],
+          slots: [fA, gA, k, sA, oA, word],
           answer: `$${total(z)}$`,
           steps: [
+            `두 그래프가 $x=${k}$인 점에서 만나므로 $x=${k}$를 두 식에 넣은 값이 같다. ${which ? `$${otherV}=${hidAt}$` : `$${hidAt}=${otherV}$`}에서 $a=${aValue}$이므로 두 이차함수는 $y=${fT}$, $y=${gT}$이다.`,
             `이차함수 $y=${sT}$의 그래프가 $y=${oT}$의 그래프보다 ${word}에 있으려면 $${sT}${rs(rel)}${oT}$이어야 한다.`,
             `우변을 이항하여 정리하면 $${qT(d[0], d[1], d[2])}${rs(rel)}0$이고, ${flip ? `양변에 $-1$을 곱하면 $${qT(pos[0], pos[1], pos[2])}<0$이다.` : "이차항의 계수가 양수이다."}`,
             `$${qT(pos[0], pos[1], pos[2])}=${factT(pos[0] / (x1.d * x2.d), x1, x2)}$이므로 $${num(x1)}<x<${num(x2)}$이다.`,
@@ -2194,15 +2612,22 @@ export const i26: HighLessonSpecs = {
           ],
         };
       },
-      check([fT, gT, sT, oT, word]) {
+      check([fA, gA, k, sA, oA, word]) {
         need(
-          (sT === fT && oT === gT) || (sT === gT && oT === fT),
+          (sA === fA && oA === gA) || (sA === gA && oA === fA),
           "묻는 두 함수가 주어진 두 함수가 아닙니다.",
         );
+        // 만나는 점에서 두 값이 같다는 식은 a 의 일차식이다.
+        const gap = minus(put(E(fA), "x", E(k)), put(E(gA), "x", E(k)));
+        const [c1, c0] = [val(coef(gap, "a", 1)), val(coef(gap, "a", 0))];
+        need(c1.n !== BigInt(0), "만나는 점으로 a를 정할 수 없습니다.");
+        const q = c0.neg().div(c1);
+        const aN = n(Number(q.n), Number(q.d));
+        const [S, O] = [put(E(sA), "a", aN), put(E(oA), "a", aN)];
         const rel = word === "아래쪽" ? "<" : word === "위쪽" ? ">" : "";
         need(!!rel, "위쪽, 아래쪽이 아닙니다.");
-        const region = compare(E(sT), rel, E(oT));
-        return res(sumOf(integers(region)), endsOf(region));
+        const region = compare(S, rel, O);
+        return res(sumOf(integers(region)), [eq("a", aN)], endsOf(region));
       },
     }),
     spec({
@@ -2265,20 +2690,31 @@ export const i26: HighLessonSpecs = {
       difficulty: "심화중",
       title: "f(x)와 f(m)을 비교하는 이차부등식을 만족시키는 정수의 개수",
       ability: "reasoning",
-      plan: "f(x)-f(m)을 정리하면 x=m을 근으로 가지므로 x-m을 인수로 묶어 다른 근을 찾고, 이차항의 계수의 부호로 범위를 고른 뒤 정수를 센다.",
-      why: "f(x)가 증가한다고 보아 x와 m을 바로 비교하는 함정을 피하고, 다른 근과 이차항의 계수의 부호를 스스로 따져야 한다.",
+      plan: "f(p)=f(q)에서 그래프의 축을 구해 상수 a를 정하고, f(x)-f(m)을 정리하면 x=m을 근으로 가지므로 x-m을 인수로 묶어 다른 근을 찾고, 이차항의 계수의 부호로 범위를 고른 뒤 정수를 센다.",
+      why: "같은 함숫값을 갖는 두 점에서 축과 a를 정하는 판단, f(x)가 증가한다고 보아 x와 m을 바로 비교하는 함정을 피해 다른 근과 이차항의 계수의 부호를 따지는 판단을 스스로 해야 한다.",
       concepts: [2, 1],
       pre: [VERTEX, FACTOR, PROPERTY],
-      prompt: `이차함수 $f(x)=@$에 대하여 부등식 $f(x)@f(@)$를 만족시키는 정수 $x$의 개수를 구하고, 그 과정을 서술하시오.`,
+      prompt: `이차함수 $f(x)=@$가 $f(@)=f(@)$를 만족시킬 때, 부등식 $f(x)@f(@)$를 만족시키는 정수 $x$의 개수를 구하고, 그 과정을 서술하시오. (단, $a$는 상수이다.)`,
+      // 축에서 기준점 m 까지의 거리가 문항마다 다르다(1, 3, 4, 2.5, 5).
       args: [
-        [1, -4, 1, -1, "<"],
-        [2, 6, -3, 1, "\\le"],
-        [-1, 2, 5, 5, "\\ge"],
-        [3, -3, 2, -2, "<"],
-        [-2, -8, 1, 1, "\\ge"],
-      ] as [A: number, B: number, C: number, m: number, rel: Rel][],
-      make(A: number, B: number, C: number, m: number, rel: Rel) {
+        [1, 3, -1, 5, 1, "\\le"],
+        [2, -3, -5, 3, 2, "\\le"],
+        [-1, 5, -3, 7, 6, "\\ge"],
+        [3, 2, -2, 1, -3, "<"],
+        [-2, 1, 0, 6, 8, "\\ge"],
+      ] as [A: number, C: number, p: number, q: number, m: number, rel: Rel][],
+      make(A: number, C: number, p: number, q: number, m: number, rel: Rel) {
+        const B = -A * (p + q);
+        need(B !== 0, "a가 0입니다.");
+        const axis = num(F(p + q, 2));
         const fT = qT(A, B, C);
+        const lead = A === 1 ? "" : A === -1 ? "-" : `${A}`;
+        const fAT = `${lead}x^2+ax${C < 0 ? C : `+${C}`}`;
+        need(
+          m !== p && m !== q,
+          "기준점이 같은 함숫값의 두 점 가운데 하나이면 다른 근이 바로 보입니다.",
+        );
+        const axisT = `${A > 0 ? "-" : ""}\\dfrac{a}{${2 * Math.abs(A)}}`;
         const fm = A * m * m + B * m + C;
         const m2 = -B / A - m;
         need(Number.isInteger(m2) && m2 !== m, "다른 근이 알맞지 않습니다.");
@@ -2299,9 +2735,15 @@ export const i26: HighLessonSpecs = {
         const mT = m < 0 ? `(${m})` : `${m}`;
         return {
           branch: `${A > 0 ? "이차항의 계수 양수" : "이차항의 계수 음수"}, ${strict(rel) ? "등호 없음" : "등호 있음"}, 다른 근이 ${m2 < m ? "왼쪽" : "오른쪽"}`,
-          slots: [fT, rs(rel), m],
+          slots: [fAT, p, q, rs(rel), m],
           answer: `$${cnt}$`,
           steps: [
+            [
+              `$f(${p})=f(${q})$이므로 그래프의 축은 직선 $x=${axis}$이다. 축의 방정식은 $x=${axisT}$이므로 $${axisT}=${axis}$에서 $a=${B}$이고, $f(x)=${fT}$이다.`,
+              `그래프의 축이 직선 $x=${axis}$임은 구했으나 $a$의 값을 구하지 못했다.`,
+              `$f(${p})=f(${q})$에 두 수를 넣어 $a$에 대한 일차방정식을 풀어 $a=${B}$를 구해도 된다.`,
+              `$${axisT}=${axis}$에서 부호를 빠뜨려 $a=${-B}$로 구했다.`,
+            ],
             `부등식을 $f(x)-f(${m})${rs(rel)}0$으로 놓고 좌변을 인수분해한다.`,
             [
               `$f(${m})=${A === 1 ? "" : A === -1 ? "-" : `${A}\\times `}${mT}^2${B < 0 ? "-" : "+"}${Math.abs(B)}\\times ${mT}${C < 0 ? "-" : "+"}${Math.abs(C)}=${fm}$이므로 부등식은 $${dT}${rs(rel)}0$이다.`,
@@ -2318,24 +2760,37 @@ export const i26: HighLessonSpecs = {
                 : `이차항의 계수가 음수인 것을 놓쳐 두 근의 바깥 $x${strict(rel) ? "<" : "\\le "}${lo}$ 또는 $x${strict(rel) ? ">" : "\\ge "}${hi}$를 골랐다.`,
             ],
             [
-              `이 범위의 정수는 $${z[0]}$부터 $${z[cnt - 1]}$까지이므로 $${z[cnt - 1]}-(${z[0]})+1=${cnt}$개이다.`,
+              `이 범위의 정수는 $${z[0]}$부터 $${z[cnt - 1]}$까지이므로 $${less(z[cnt - 1], z[0])}+1=${cnt}$개이다.`,
               `범위는 구했으나 정수의 개수를 세지 못했다.`,
               `정수 $${z.join(", ")}$를 하나씩 세어도 된다.`,
               strict(rel)
-                ? `등호가 없는데 두 끝 $${lo}$, $${hi}$까지 넣어 $${hi}-(${lo})+1=${cnt + 2}$개로 셌다.`
-                : `등호가 있는데 두 끝 $${lo}$, $${hi}$를 빼고 $${hi}-(${lo})-1=${cnt - 2}$개로 셌다.`,
+                ? `등호가 없는데 두 끝 $${lo}$, $${hi}$까지 넣어 $${less(hi, lo)}+1=${cnt + 2}$개로 셌다.`
+                : `등호가 있는데 두 끝 $${lo}$, $${hi}$를 빼고 $${less(hi, lo)}-1=${cnt - 2}$개로 셌다.`,
             ],
             `따라서 구하는 정수의 개수는 $${cnt}$이다.`,
           ],
         };
       },
-      check([fT, rel, m]) {
-        const f = E(fT);
+      check([fAT, p, q, rel, m]) {
+        const fa = E(fAT);
+        // f(p)=f(q) 는 a 의 일차식이다.
+        const gap = minus(put(fa, "x", E(p)), put(fa, "x", E(q)));
+        const [c1, c0] = [val(coef(gap, "a", 1)), val(coef(gap, "a", 0))];
+        need(c1.n !== BigInt(0), "f(p)=f(q)로 a를 정할 수 없습니다.");
+        const aq = c0.neg().div(c1);
+        const aN = n(Number(aq.n), Number(aq.d));
+        const f = put(fa, "a", aN);
         const fm = put(f, "x", E(m));
         const d = minus(f, fm);
         const region = compare(f, relOf(rel), fm);
         const z = integers(region);
-        return res(z.length, [d, eq(`f(${m})`, fm)], realRoots(d), [z.length]);
+        return res(
+          z.length,
+          [eq("a", aN)],
+          [d, eq(`f(${m})`, fm)],
+          realRoots(d),
+          [z.length],
+        );
       },
     }),
     spec({
@@ -2464,8 +2919,9 @@ export const i26: HighLessonSpecs = {
         [1, -2, 6, 4, "<"],
         [1, -3, 1, -6, "\\ge"],
         [-1, -1, 5, 2, ">"],
-        [-1, -5, 1, 2, "\\le"],
-        [1, -1, 5, 4, "\\le"],
+        // 문항마다 (a의 부호, k의 부호, 0이 되는 점의 자리)가 다르다.
+        [-1, -5, 1, -4, "\\le"],
+        [1, -3, 3, -2, "\\le"],
       ] as [a: number, p: number, r: number, k: number, rel: Rel][],
       make(a: number, p: number, r: number, k: number, rel: Rel) {
         const x0 = (p + r - k) / 2;
@@ -2499,7 +2955,7 @@ export const i26: HighLessonSpecs = {
                       rel,
                     ),
                   ),
-                  `$f(${inner})-f(x)=0$인 $x$를 $\\dfrac{${p}+${r}+${k < 0 ? `(${k})` : k}}{2}=${wrongX}$로 잘못 구했다.`,
+                  `$f(${inner})-f(x)=0$인 $x$는 축의 $x$좌표 $${num(F(p + r, 2))}$에서 이동한 수의 절반 $${num(F(k, 2))}$${josaEul(num(F(k, 2)))} 빼야 하는데 더하여 $x=${num(F(p + r, 2))}+${paren(k / 2)}=${wrongX}$로 잘못 구했다.`,
                 ] as [string, string],
               ]
             : []),
@@ -2530,7 +2986,7 @@ export const i26: HighLessonSpecs = {
           branch: `${a > 0 ? "아래로 볼록" : "위로 볼록"}, 기울기 ${slope > 0 ? "양수" : "음수"}, 일차식의 근이 ${x0 < p ? "왼쪽" : x0 > r ? "오른쪽" : "가운데"}`,
           slots: [`\\{f(${inner})-f(x)\\}f(x)${rs(rel)}0`],
           answer,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(a, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [c],
@@ -2630,7 +3086,7 @@ export const i26: HighLessonSpecs = {
           branch: `${p < 0 && r > 0 ? "두 구간이 겹침" : "두 구간이 떨어짐"}, ${strict(rel) ? "등호 없음" : "등호 있음"}, ${above(rel) ? "곱이 양수" : "곱이 음수"}${neg ? ", 앞에 음의 부호" : ""}`,
           slots: [shownT],
           answer,
-          figure: plot({
+          figure: plotX({
             curves: [{ c: through(a, p, r), name: "y=f(x)" }],
             x: [p, r],
             y: [a * p * r],
@@ -2725,7 +3181,7 @@ export const i26: HighLessonSpecs = {
           slots: [uT, vT, rs(rel)],
           answer: `$${total(z)}$`,
           steps: [
-            `$${uT}=0$은 인수분해되지 않으므로 근의 공식으로 $x=${lo.t}$, $x=${hi.t}$이고, $${vT}=${factT(1, v1, v2)}$이므로 $x=${num(v1)}$, $x=${num(v2)}$이다.`,
+            `$${uT}$는 정수의 범위에서 인수분해되지 않으므로 $${uT}=0$을 근의 공식으로 풀면 $x=${lo.t}$, $x=${hi.t}$이고, $${vT}=${factT(1, v1, v2)}$이므로 $x=${num(v1)}$, $x=${num(v2)}$이다.`,
             `$${k * k}<${M * M * S}<${(k + 1) * (k + 1)}$이므로 $${k}<${mT}\\sqrt{${S}}<${k + 1}$이고, $${base - k - 1}<${lo.t}<${base - k}$, $${base + k}<${hi.t}<${base + k + 1}$이다.`,
             `네 근을 작은 것부터 늘어놓으면 $${order.map(name).join("$, $")}$이고, 이 네 점으로 나눈 다섯 범위에서 곱의 부호는 왼쪽부터 차례로 $${signs.join("$, $")}$이다.`,
             `곱이 음수인 범위${strict(rel) ? "에 속하는" : "와 곱이 $0$인 점에 속하는"} 정수는 $${z.join(", ")}$이다.`,
@@ -2831,12 +3287,14 @@ export const i26: HighLessonSpecs = {
       concepts: [1, 3, 2],
       pre: [FORMULA, FACTOR, PROPERTY],
       prompt: `$x\\ge @$일 때 $f(x)=@$, $x<@$일 때 $f(x)=@$인 함수 $f(x)$에 대하여 부등식 $f(x)@$를 만족시키는 정수 $x$의 개수를 구하고, 그 과정을 서술하시오.`,
+      // 두 식의 해에는 모두 제 범위 밖의 정수가 있고, 그 정수는 반대쪽 식의 해가 아니다(조건을 빠뜨리면 답이 바뀐다).
+      // 넷째는 x≥k 쪽이 한 점, 다섯째는 x<k 쪽이 비어 있다.
       args: [
-        [0, [1, -2, -3], [1, 4, -3], "<", 0],
-        [2, [1, -6, 5], [1, 0, -3], "\\le", 2],
-        [-1, [1, 2, -8], [1, 6, 2], "<", 7],
-        [1, [-1, 4, 0], [0, 1, 4], "\\ge", 3],
-        [3, [1, -8, 12], [1, -4, 2], "\\le", -2],
+        [-1, [1, 8, -4], [1, 5, -12], "<", 5],
+        [-2, [1, 8, 6], [1, 3, -12], "\\le", 2],
+        [0, [1, 6, -1], [2, 4, -6], "<", 6],
+        [2, [-1, -4, 9], [0, 1, 1], "\\ge", -3],
+        [1, [1, -6, 2], [1, -14, 52], "\\le", 3],
       ] as [k: number, f1: number[], f2: number[], rel: Rel, M: number][],
       make(k: number, f1: number[], f2: number[], rel: Rel, M: number) {
         const f1T = qT(f1[0], f1[1], f1[2]);
@@ -2860,6 +3318,26 @@ export const i26: HighLessonSpecs = {
         need(
           z1.length < 60 && z2.length < 60 && cnt > 0,
           "정수의 개수가 유한하지 않습니다.",
+        );
+        need(
+          (z1.length > 0 && z2.length > 0) || z1.includes(k),
+          "한 범위가 비면 경계의 정수가 해여야 합니다.",
+        );
+        // 범위의 조건을 빠뜨리면 답이 달라져야 한다: 각 식의 해에 제 범위 밖의 정수가 있고,
+        // 그 정수는 반대쪽 식의 해가 아니어야 한다(반대쪽 해와 겹치면 모은 정수가 그대로다).
+        const outside = (
+          c: number[],
+          other: number[],
+          inRange: (x: number) => boolean,
+        ) => {
+          for (let x = -40; x <= 40; x++)
+            if (!inRange(x) && holds(at(c, x)) && !holds(at(other, x)))
+              return true;
+          return false;
+        };
+        need(
+          outside(f1, f2, (x) => x >= k) && outside(f2, f1, (x) => x < k),
+          "범위의 조건을 빠뜨려도 답이 그대로입니다.",
         );
         // 각 범위의 식으로 정리한 부등식과 그 해(글)
         const branch = (c: number[], R: Rel) => {
@@ -2943,19 +3421,21 @@ export const i26: HighLessonSpecs = {
               `$x\\ge ${k}$일 때 ${tidyT(f1T, b1)}이고, ${b1.how}이다. 이 가운데 $x\\ge ${k}$인 부분은 ${part1.length ? `${p1T}이고, 정수는 ${words(z1)}이다` : "없다"}.`,
               `$x\\ge ${k}$일 때의 부등식은 풀었으나 $x\\ge ${k}$인 부분만 남기지 못했다.`,
               `$x\\ge ${k}$인 정수를 차례로 넣어 $f(x)${rs(rel)}${M}$인지 확인하여 ${words(z1)}를 찾아도 된다.`,
-              `$x\\ge ${k}$라는 조건을 빠뜨리고 ${b1.sol} 전체를 해로 보았다.`,
+              `범위의 조건 $x\\ge ${k}$를 빠뜨리고 ${b1.sol} 전체를 해로 보았다.`,
             ],
             [
               `$x<${k}$일 때 ${tidyT(f2T, b2)}이고, ${b2.how}이다. 이 가운데 $x<${k}$인 부분은 ${part2.length ? `${p2T}이고, 정수는 ${words(z2)}이다` : "없다"}.`,
               `$x<${k}$일 때의 부등식은 풀었으나 $x<${k}$인 부분만 남기지 못했다.`,
               `$x<${k}$인 정수를 차례로 넣어 $f(x)${rs(rel)}${M}$인지 확인하여 ${words(z2)}를 찾아도 된다.`,
-              `$x<${k}$라는 조건을 빠뜨리고 ${b2.sol} 전체를 해로 보았다.`,
+              `범위의 조건 $x<${k}$를 빠뜨리고 ${b2.sol} 전체를 해로 보았다.`,
             ],
             [
               `두 범위의 정수를 모으면 $${cnt}$개이다.`,
               `두 범위의 해는 구했으나 정수를 모아 세지 못했다.`,
               `두 범위의 해를 수직선 위에 함께 나타내어 정수를 세어도 $${cnt}$개이다.`,
-              `두 범위 가운데 한 범위의 정수만 세어 $${Math.max(z1.length, z2.length)}$개로 답했다.`,
+              z1.length && z2.length
+                ? `두 범위 가운데 한 범위의 정수만 세어 $${Math.max(z1.length, z2.length)}$개로 답했다.`
+                : `$x\\ge ${k}$의 등호를 놓쳐 경계의 정수 $${k}$를 빼고 $${cnt - 1}$개로 답했다.`,
             ],
             `따라서 구하는 정수의 개수는 $${cnt}$이다.`,
           ],
@@ -2980,81 +3460,184 @@ export const i26: HighLessonSpecs = {
         );
       },
     }),
+    // 벽을 한 변으로 쓰는 울타리(wall-fence-reason)는 벽의 조건(일차부등식)과 겹치는 것이 핵심이라
+    // 연립이차부등식 차시(HC10230)로 옮겼다. 그 자리의 심화상 서술형이다.
     spec({
-      key: "wall-fence-reason",
+      key: "root-parameter-integer-count-reason",
       format: "서술형",
       difficulty: "심화상",
-      title: "벽을 한 변으로 쓰는 울타리 안의 넓이가 기준 이상인 범위",
-      ability: "problem_solving",
-      plan: "벽에 수직인 변의 길이를 x로 놓아 넓이에 대한 이차부등식을 풀고, 벽과 평행한 변이 벽의 길이를 넘지 않는다는 조건과 길이가 양수라는 조건으로 해를 좁힌다.",
-      why: "넓이의 부등식 말고도 벽의 길이가 범위를 자르는지 스스로 따져야 하고, 자르지 않는 경우와 자르는 경우를 가려야 한다.",
-      concepts: [5, 1],
-      pre: [FACTOR, X_CUT, SOLVE],
-      prompt: `길이가 $@$ m인 울타리를 모두 써서, 길이가 $@$ m인 곧은 벽을 한 변으로 하는 직사각형 모양의 우리를 만들려고 한다. 벽에 수직인 변의 길이를 $x$ m라 할 때, 우리의 넓이가 $@$ m$^2$ 이상이 되도록 하는 $x$의 값의 범위를 구하고, 그 과정을 서술하시오. (단, 벽에 붙는 변에는 울타리를 쓰지 않는다.)`,
+      title:
+        "정수인 해의 개수와 그 해의 조건으로 정하는 이차부등식의 정수 상수",
+      ability: "reasoning",
+      plan: "이차항의 계수를 양수로 맞추어 좌변을 (x-k)(x-a)로 인수분해하고, 두 근 k, a의 크기를 a>k, a<k, a=k로 나누어 정수인 해의 개수로 a의 값을 구한 뒤, 정수인 해에 대한 조건으로 하나를 고른다.",
+      why: "부등호의 방향을 정하는 판단, 문자인 근과 수인 근의 크기를 나누는 판단, 끝점이 해에 드는지에 따라 개수를 세는 판단, 두 후보 가운데 조건에 맞는 것을 고르는 판단을 스스로 해야 한다.",
+      concepts: [1, 2],
+      pre: [FACTOR, SOLVE],
+      prompt: `$x$에 대한 이차부등식 $@$을 만족시키는 정수 $x$는 $@$개이고, @. 정수 $a$의 값을 구하고, 그 과정을 서술하시오.`,
+      // 문항마다 고정된 근 k, 개수 n, 조건, 답이 큰 쪽인지 작은 쪽인지가 다르다.
       args: [
-        [40, 20, 150],
-        [30, 24, 100],
-        [36, 16, 144],
-        [50, 36, 200],
-        [48, 24, 280],
-      ] as [L: number, W: number, S: number][],
-      make(L: number, W: number, S: number) {
-        const std = [2, -L, S];
-        const g0 = gcd(gcd(2, L), S);
-        const pos = std.map((v) => v / g0);
-        const [x1, x2] = ratRoots(pos[0], pos[1], pos[2]);
-        const wallMin = F(L - W, 2);
-        const cuts = fless(x1, wallMin);
-        need(!feq(x1, wallMin), "벽의 조건이 끝점과 같습니다.");
-        need(fless(wallMin, x2), "벽의 조건이 범위를 모두 지웁니다.");
-        const lo = cuts ? wallMin : x1;
-        const answer = `$${num(lo)}\\le x\\le ${num(x2)}$`;
+        [2, 0, "<", 3, "pos"],
+        [-1, 1, "\\le", 5, "neg"],
+        [3, 1, "<", 4, "minNeg"],
+        [-2, 0, "\\le", 6, "sumNeg"],
+        [1, 1, "<", 2, "sumPos"],
+      ] as [k: number, neg: number, R: Rel, n: number, cond: Cond][],
+      make(k: number, neg: number, R: Rel, cnt: number, cond: Cond) {
+        need(cnt >= 2, "a=k일 때와 개수가 겹치지 않도록 개수는 2 이상이다.");
+        const eqIn = !strict(R);
+        const shown = neg ? turn(R) : R;
+        const [posT, shownT] = [paramQuad(k, false), paramQuad(k, !!neg)];
+        const xk = expr([1, -k]);
+        // 끝점을 넣는지에 따라 두 근 사이의 정수는 a-k-1 개 또는 a-k+1 개이다.
+        const up = eqIn ? k + cnt - 1 : k + cnt + 1;
+        const lo = eqIn ? k - cnt + 1 : k - cnt - 1;
+        const span = (u: number, v: number) =>
+          Array.from({ length: v - u + 1 }, (_, i) => u + i);
+        const zUp = eqIn ? span(k, up) : span(k + 1, up - 1);
+        const zLo = eqIn ? span(lo, k) : span(lo + 1, k - 1);
+        const [okUp, okLo] = [holds(cond, zUp), holds(cond, zLo)];
+        need(okUp !== okLo, "조건이 두 후보 가운데 하나만 고르지 않습니다.");
+        const [ans, rej] = okUp ? [up, lo] : [lo, up];
+        const [e1, e2] = eqIn ? [up + 2, lo - 2] : [up - 2, lo + 2];
+        need(e1 !== ans && e2 !== ans, "끝점을 잘못 센 값이 답과 같습니다.");
+        // (x-k)(x+a) 로 잘못 인수분해하면 근이 -a 가 되어 a 의 후보가 -up, -lo 가 된다.
+        need(
+          !neg ? -up !== ans && -lo !== ans : true,
+          "부호를 잘못 인수분해한 값이 답과 같습니다.",
+        );
+        const listT = (z: number[]) => z.join(", ");
+        const factored = `(${xk})(x-a)${rs(R)}0`;
+        const upCount = aMinus(eqIn ? k - 1 : k + 1);
+        const loCount = mMinusA(eqIn ? k + 1 : k - 1);
         return {
-          branch: cuts ? "벽이 범위를 자름" : "벽이 범위를 자르지 않음",
-          slots: [L, W, S],
-          answer,
+          branch: `${neg ? "이차항의 계수 음수" : "이차항의 계수 양수"}, ${eqIn ? "등호 있음" : "등호 없음"}, 답이 ${ans > k ? "큰 쪽" : "작은 쪽"}`,
+          slots: [`${shownT}${rs(shown)}0`, cnt, COND[cond]],
+          answer: `$${ans}$`,
           steps: [
-            `벽과 평행한 변의 길이는 $(${L}-2x)$ m이다.`,
+            neg
+              ? [
+                  `양변에 $-1$을 곱하면 부등호의 방향이 바뀌어 $${posT}${rs(R)}0$이고, 좌변을 인수분해하면 $${factored}$이다.`,
+                  `양변에 $-1$을 곱해 $${posT}${rs(R)}0$으로 정리했으나 좌변을 인수분해하지 못했다.`,
+                  `좌변을 $-(${xk})(x-a)$로 인수분해한 뒤 양변을 $-1$로 나누어 부등호의 방향을 바꾸어도 $${factored}$이다.`,
+                  `양변에 $-1$을 곱할 때 부등호의 방향을 바꾸지 않고 $(${xk})(x-a)${rs(shown)}0$으로 놓았다.`,
+                ]
+              : [
+                  `좌변을 인수분해하면 $${factored}$이다.`,
+                  `$x=${k}$를 넣으면 좌변이 $0$이 됨은 보였으나 좌변을 인수분해하지 못했다.`,
+                  `$x=${k}$를 넣으면 좌변이 $0$이 되므로 좌변은 $${xk}$를 인수로 가져 $${factored}$로 나타내도 된다.`,
+                  `인수분해에서 부호를 잘못하여 $(${xk})(x+a)${rs(R)}0$으로 놓았다.`,
+                ],
+            `해는 두 근 $${k}$, $a$의 크기에 따라 달라지므로 $a>${k}$, $a<${k}$, $a=${k}$인 경우로 나누어 정수인 해를 센다.`,
             [
-              `넓이의 조건은 $x(${L}-2x)\\ge ${S}$이고, 정리하면 $${qT(2, -L, S)}\\le 0$${g0 > 1 ? `, 곧 $${qT(pos[0], pos[1], pos[2])}\\le 0$` : ""}이다. $${qT(pos[0], pos[1], pos[2])}=${factT(pos[0] / (x1.d * x2.d), x1, x2)}$이므로 $${num(x1)}\\le x\\le ${num(x2)}$이다.`,
-              `넓이의 부등식은 세웠으나 해를 구하지 못했다.`,
-              `근의 공식으로 $${qT(pos[0], pos[1], pos[2])}=0$의 두 근 $${num(x1)}$, $${num(x2)}$를 구해 두 근 사이를 골라도 된다.`,
-              `두 근의 바깥을 골라 $x\\le ${num(x1)}$ 또는 $x\\ge ${num(x2)}$로 보았다.`,
+              `$a>${k}$이면 해는 $${k}${rs(R)}x${rs(R)}a$이고 정수인 해는 $${eqIn ? k : k + 1}$부터 $${eqIn ? "a" : "a-1"}$까지 $${upCount}$개이므로 $${upCount}=${cnt}$에서 $a=${up}$이다. $a<${k}$이면 해는 $a${rs(R)}x${rs(R)}${k}$이고 정수인 해는 $${eqIn ? "a" : "a+1"}$부터 $${eqIn ? k : k - 1}$까지 $${loCount}$개이므로 $${loCount}=${cnt}$에서 $a=${lo}$이다. $a=${k}$이면 부등식은 $(${xk})^2${rs(R)}0$이 되어 ${eqIn ? `정수인 해는 $${k}$ 하나뿐이므로` : "해가 없으므로"} 알맞지 않다.`,
+              `$a>${k}$인 경우에서 $a=${up}$은 구했으나 $a<${k}$, $a=${k}$인 경우를 따지지 못했다.`,
+              `수직선에 근 $${k}$${josaEul(String(k))} 찍고 다른 근 $a$를 그 오른쪽과 왼쪽에 놓아, 두 근 사이${eqIn ? "(두 근 포함)" : ""}에 정수가 $${cnt}$개 들도록 하면 $a=${up}$ 또는 $a=${lo}$이다.`,
+              eqIn
+                ? `등호가 있는데 두 끝 $${k}$, $a$를 정수인 해에서 빼고 세어 $a=${e1}$ 또는 $a=${e2}$로 구했다.`
+                : `등호가 없는데 두 끝 $${k}$, $a$까지 정수인 해에 넣어 세어 $a=${e1}$ 또는 $a=${e2}$로 구했다.`,
             ],
             [
-              `길이는 양수이므로 $x>0$, $${L}-2x>0$에서 $0<x<${num(F(L, 2))}$이고, 벽과 평행한 변은 벽보다 길 수 없으므로 $${L}-2x\\le ${W}$에서 $x\\ge ${num(wallMin)}$이다.`,
-              `길이가 양수라는 조건은 썼으나 벽의 길이에서 나오는 조건을 세우지 못했다.`,
-              `벽과 평행한 변의 길이 $${L}-2x$가 $0$보다 크고 $${W}$ 이하이어야 하므로 $${num(wallMin)}\\le x<${num(F(L, 2))}$이라고 해도 된다.`,
-              `벽과 평행한 변이 벽보다 길어도 된다고 보아 벽의 조건을 세우지 않았다.`,
+              `$a=${up}$이면 정수인 해는 $${listT(zUp)}$이고 ${judge(cond, zUp)}. $a=${lo}$이면 정수인 해는 $${listT(zLo)}$이고 ${judge(cond, zLo)}. 그러므로 조건을 만족시키는 것은 $a=${ans}$일 때뿐이다.`,
+              `두 경우의 정수인 해는 적었으나 조건으로 $a$의 값 하나를 고르지 못했다.`,
+              `정수인 해는 근 $${k}$${eqIn ? "부터" : "의 바로 옆부터"} 한쪽으로 이어지는 정수 $${cnt}$개이므로 $${listT(zUp)}$이거나 $${listT(zLo)}$이다. 조건에 맞는 쪽은 $${listT(okUp ? zUp : zLo)}$이고, 두 근 사이${eqIn ? "(두 근 포함)" : ""}에 이 정수들만 들어가도록 하면 $a=${ans}$이다.`,
+              `조건을 확인하지 않고 $a${rej > k ? ">" : "<"}${k}$인 경우만 따져 $a=${rej}$로 답했다.`,
             ],
-            [
-              cuts
-                ? `넓이의 조건 $${num(x1)}\\le x\\le ${num(x2)}$ 가운데 $x\\ge ${num(wallMin)}$인 부분만 남으므로 구하는 범위는 ${answer}이다.`
-                : `$${num(x1)}\\le x\\le ${num(x2)}$은 모두 $${num(wallMin)}\\le x<${num(F(L, 2))}$에 속하므로 구하는 범위는 ${answer}이다.`,
-              `두 조건은 구했으나 함께 만족시키는 범위를 정하지 못했다.`,
-              `넓이의 조건과 길이의 조건을 수직선 위에 함께 나타내어 겹치는 부분을 읽으면 ${answer}이다.`,
-              cuts
-                ? `벽의 조건을 빠뜨리고 $${num(x1)}\\le x\\le ${num(x2)}$로 답했다.`
-                : `벽의 조건을 거꾸로 써서 $x\\le ${num(wallMin)}$인 부분을 골랐다.`,
-            ],
-            `따라서 구하는 범위는 ${answer}이다.`,
+            `따라서 $a=${ans}$이다.`,
           ],
         };
       },
-      check([L, W, S]) {
-        const area = `x(${L}-2x)\\ge ${S}`;
-        const r = solve([area, "x>0", `${L}-2x>0`, `${L}-2x\\le ${W}`]);
-        const f = primitive(minus(E(`x(${L}-2x)`), E(S)));
+      check([ineq, cnt, sentence]) {
+        const [lhs, rhs] = String(ineq).split(/<|>|\\le|\\ge/);
+        const P = minus(E(lhs), E(rhs));
+        // a 의 계수가 0 이 되는 x 가 a 와 상관없는 근 k 이다. 그 자리에서 식 전체가 0 이어야 한다.
+        const lin = coef(P, "a", 1);
+        const [c1, c0] = [val(coef(lin, "x", 1)), val(coef(lin, "x", 0))];
+        need(c1.n !== BigInt(0), "a의 계수가 x의 일차식이 아닙니다.");
+        const kq = c0.neg().div(c1);
+        const K = n(Number(kq.n), Number(kq.d));
+        need(put(P, "x", K).size === 0, "a와 상관없는 근이 없습니다.");
+        const cond = (Object.keys(COND) as Cond[]).find(
+          (c) => COND[c] === sentence,
+        );
+        need(!!cond, "정수인 해의 조건을 읽지 못했습니다.");
+        const want = Number(cnt);
+        const found: number[] = [];
+        const chosen: number[] = [];
+        for (let a = -60; a <= 60; a++) {
+          const z = integers(solve([String(ineq)], { a }));
+          if (z.length !== want) continue;
+          found.push(a);
+          if (holds(cond!, z)) chosen.push(a);
+        }
+        need(found.length === 2, "개수가 맞는 a가 둘이 아닙니다.");
+        need(chosen.length === 1, "조건을 만족시키는 a가 하나가 아닙니다.");
+        // 첫 채점 줄에는 이차항의 계수를 양수로 맞춘 식(인수분해한 꼴)이 있어야 한다.
+        const lead = val(coef(P, "x", 2));
         return res(
-          writeRegion(r),
-          [f, ...realRoots(f)],
-          [n(Number(L) - Number(W), 2)],
-          endsOf(r),
+          chosen[0],
+          [lead.n < BigInt(0) ? minus(n(0), P) : P],
+          [K, ...found],
+          chosen,
         );
       },
     }),
   ],
 };
+
+/** 정수인 해에 대한 조건 */
+type Cond = "pos" | "neg" | "minNeg" | "sumPos" | "sumNeg";
+const COND: Record<Cond, string> = {
+  pos: "이 정수들은 모두 양수이다",
+  neg: "이 정수들은 모두 음수이다",
+  minNeg: "이 정수들 가운데 가장 작은 것은 음수이다",
+  sumPos: "이 정수들의 합은 양수이다",
+  sumNeg: "이 정수들의 합은 음수이다",
+};
+function holds(cond: Cond, z: readonly number[]): boolean {
+  const s = z.reduce((u, v) => u + v, 0);
+  return cond === "pos"
+    ? z.every((v) => v > 0)
+    : cond === "neg"
+      ? z.every((v) => v < 0)
+      : cond === "minNeg"
+        ? Math.min(...z) < 0
+        : cond === "sumPos"
+          ? s > 0
+          : s < 0;
+}
+/** 수 뒤의 보조사 «은/는» */
+const josaEun = (v: number) =>
+  "013678".includes(String(v).slice(-1)) ? "은" : "는";
+/** 조건을 정수인 해에 대어 본 문장. «…이고» 뒤에 이어진다. */
+function judge(cond: Cond, z: readonly number[]): string {
+  const ok = holds(cond, z);
+  const s = z.reduce((u, v) => u + v, 0);
+  if (cond === "pos" || cond === "neg") {
+    if (ok) return `모두 ${cond === "pos" ? "양수" : "음수"}이다`;
+    // 조건을 깨는 수 가운데 0 에 가장 가까운 것(대개 0)을 든다.
+    const bad =
+      cond === "pos"
+        ? Math.max(...z.filter((v) => v <= 0))
+        : Math.min(...z.filter((v) => v >= 0));
+    return `$${bad}$${josaEun(bad)} ${cond === "pos" ? "양수" : "음수"}가 아니다`;
+  }
+  if (cond === "minNeg") {
+    const m = Math.min(...z);
+    return `가장 작은 것은 $${m}$이므로 ${ok ? "조건에 맞는다" : "음수가 아니다"}`;
+  }
+  return `그 합은 $${s}$이므로 ${ok ? "조건에 맞는다" : cond === "sumPos" ? "양수가 아니다" : "음수가 아니다"}`;
+}
+/** a 에서 수 m 을 뺀 식 «a-m» */
+const aMinus = (m: number) => (m === 0 ? "a" : m < 0 ? `a+${-m}` : `a-${m}`);
+/** 수 m 에서 a 를 뺀 식 «m-a» */
+const mMinusA = (m: number) => (m === 0 ? "-a" : `${m}-a`);
+/** (x-k)(x-a) 를 전개한 식. neg 이면 -1 을 곱한 식이다. */
+function paramQuad(k: number, neg: boolean): string {
+  const sum = k > 0 ? `a+${k}` : `a-${-k}`;
+  const ka = (m: number) => (m === 1 ? "a" : m === -1 ? "-a" : `${m}a`);
+  const c = ka(neg ? -k : k);
+  return `${neg ? "-" : ""}x^2${neg ? "+" : "-"}(${sum})x${c.startsWith("-") ? c : `+${c}`}`;
+}
 
 /** 수 뒤의 목적격 조사. 분수는 분자를 마지막에 읽는다. */
 function josaEul(t: string): string {
@@ -3089,34 +3672,66 @@ function kindOf(r: Found): Kind | "other" {
     return "butone";
   return "other";
 }
-/** <보기> 문장을 잘못 판단하게 되는 생각 */
-function thinkOf(kind: Kind, said: Kind, D: number, t: string): string {
+/** 이차항의 계수를 양수로 맞춘 부등식(판별식 D ≤ 0)의 해의 꼴 */
+function kindFor(D: number, rel: Rel): Kind {
+  if (D < 0) return above(rel) ? "all" : "none";
+  return rel === "\\ge"
+    ? "all"
+    : rel === ">"
+      ? "butone"
+      : rel === "\\le"
+        ? "one"
+        : "none";
+}
+/**
+ * <보기> 문장을 잘못 판단하게 되는 생각. 실제로 저지르는 잘못 하나를 따라 푼 해의 꼴을 계산하여,
+ * 거짓인 문장은 그 잘못으로 문장의 꼴이 나와야 하고(없으면 던진다), 참인 문장은 다른 꼴이 나와야 한다.
+ * rel 은 이차항의 계수를 양수로 맞춘 뒤의 부등호, flip 은 그때 -1 을 곱했는지이다.
+ */
+function thinkOf(
+  kind: Kind,
+  said: Kind,
+  D: number,
+  t: string,
+  rel: Rel,
+  flip: boolean,
+  dirText?: string,
+): string {
+  const dir: [Kind, string] = [
+    kindFor(D, turn(rel)),
+    dirText ??
+      (flip
+        ? `양변에 $-1$을 곱할 때 부등호의 방향을 바꾸지 않았다.`
+        : `부등호의 방향을 반대로 보았다.`),
+  ];
+  const eq: [Kind, string][] =
+    D === 0
+      ? [
+          [
+            kindFor(D, toggle(rel)),
+            strict(rel)
+              ? `등호가 없는데 좌변이 $0$이 되는 $x=${t}$에서도 성립한다고 보았다.`
+              : `등호가 있는데 좌변이 $0$이 되는 $x=${t}$${josaEul(t)} 해에서 뺐다.`,
+          ],
+        ]
+      : [];
+  const byD: [Kind, string][] =
+    D < 0
+      ? [
+          ["none", `판별식이 음수이면 부등호와 상관없이 해가 없다고 보았다.`],
+          [
+            "all",
+            `판별식이 음수이면 부등호와 상관없이 해가 모든 실수라고 보았다.`,
+          ],
+        ]
+      : [];
   if (kind === said) {
-    if (kind === "all")
-      return D < 0
-        ? `판별식이 음수이면 해가 없다고 보았다.`
-        : `$x=${t}$에서 좌변이 $0$이 되어 해가 아니라고 보았다.`;
-    if (kind === "one") return `완전제곱식이 $0$ 이하인 실수는 없다고 보았다.`;
-    if (kind === "butone")
-      return `완전제곱식은 항상 $0$ 이상이므로 모든 실수가 해라고 보았다.`;
-    return D < 0
-      ? `판별식이 음수이면 해가 모든 실수라고 보았다.`
-      : `$x=${t}$에서 등호가 성립한다고 보았다.`;
+    const found = [...eq, ...byD, dir].find(([k]) => k !== kind);
+    return found![1];
   }
-  const key = `${kind}>${said}`;
-  const table: Record<string, string> = {
-    "none>one":
-      D < 0
-        ? `꼭짓점에서 등호가 성립한다고 보았다.`
-        : `등호가 없는데도 $x=${t}$에서 성립한다고 보았다.`,
-    "none>all": `부등호의 방향을 반대로 보았다.`,
-    "none>butone": `판별식이 $0$인 경우와 같이 보았다.`,
-    "butone>all": `$x=${t}$에서 좌변이 $0$이 되는 것을 놓쳤다.`,
-    "all>none": `좌변이 항상 양수인 것을 거꾸로 보았다.`,
-    "one>none": `등호가 있어 $x=${t}$에서 성립하는 것을 놓쳤다.`,
-  };
-  need(!!table[key], `까닭이 없는 판단입니다. ${key}`);
-  return table[key];
+  const found = [dir, ...eq, ...byD].find(([k]) => k === said);
+  need(!!found, `한 번의 잘못으로 나오지 않는 꼴입니다. ${kind}>${said}`);
+  return found![1];
 }
 
 /** 정수인 근들로 나눈 범위마다 부호를 보아 모은 해 */
@@ -3173,6 +3788,115 @@ function primitive(f: Sum): Sum {
   return times(f, n(Number(sg * L), Number(G)));
 }
 /** ax^2+bx+c=0 의 두 유리수 근(작은 것부터) */
+/** price-revenue-reason 의 «보다 많아지도록»(mode 1)과 «이하»(mode 2) 물음 */
+function revenueOther(
+  p: number,
+  d: number,
+  m: number,
+  x1: number,
+  x2: number,
+  mode: number,
+  P: number,
+  Q: number,
+  R: number,
+  K: number,
+  stdT: string,
+  fact: string,
+): HighCase {
+  const more = mode === 1;
+  const rel = more ? ">" : "\\le ";
+  const stdRel = more ? "<" : "\\ge ";
+  const count = more ? x2 - x1 - 1 : (x1 >= 1 ? x1 : 0) + (m - x2);
+  need(count > 0, "자연수가 없습니다.");
+  need(!more || x1 >= 1, "보다 많아지도록은 두 끝이 자연수여야 합니다.");
+  const third: [string, string, string, string] = more
+    ? [
+        `$x$는 자연수이므로 $${x1}<x<${x2}$인 자연수 $x$는 $${x1 + 1}$부터 $${x2 - 1}$까지 $${x2 - 1}-${x1 + 1}+1=${count}$개이다.`,
+        `해의 범위는 구했으나 자연수 $x$의 개수를 세지 못했다.`,
+        `$x=${x1 + 1}$부터 $x=${x2 - 1}$까지 하나씩 세어도 된다.`,
+        `«보다 많아지도록»인데 두 끝도 넣어 $${x2}-${x1}+1=${x2 - x1 + 1}$개로 답했다.`,
+      ]
+    : [
+        `하루 판매량이 $0$개보다 많으므로 $${Q}-${d}x>0$, 곧 $x<${m}$이다. ${
+          x1 >= 1
+            ? `자연수 $x$는 $1\\le x\\le ${x1}$인 것 $${x1}$개와 $${x2}\\le x\\le ${m - 1}$인 것 $${m - 1}-${x2}+1=${m - x2}$개이므로 모두 $${count}$개이다.`
+            : `$${x1}<1$이므로 $x\\le ${x1}$인 자연수는 없고, $${x2}\\le x\\le ${m - 1}$인 자연수 $x$는 $${m - 1}-${x2}+1=${count}$개이다.`
+        }`,
+        `두 범위는 구했으나 판매량의 조건으로 위 끝을 정하지 못했다.`,
+        `$x=${x2}$부터 $x=${m - 1}$까지${x1 >= 1 ? `, $x=1$부터 $x=${x1}$까지` : ""} 하나씩 세어도 된다.`,
+        x1 >= 1
+          ? `$x\\le ${x1}$인 자연수를 빠뜨리고 $${m - x2}$개로 답했다.`
+          : `판매량이 $0$이 되는 $x=${m}$도 넣어 $${count + 1}$개로 답했다.`,
+      ];
+  return {
+    branch: more
+      ? "보다 많음, 두 끝을 뺌"
+      : x1 >= 1
+        ? "이하, 두 조각"
+        : "이하, 위쪽 한 조각",
+    form: mode,
+    slots: [P, Q, d, R],
+    answer: `$${count}$`,
+    steps: [
+      `가격을 $100x$원 올리면 한 개의 가격은 $(${P}+100x)$원, 하루 판매량은 $(${Q}-${d}x)$개이다.`,
+      [
+        `판매 금액은 $(${P}+100x)(${Q}-${d}x)$원이므로 $(${P}+100x)(${Q}-${d}x)${rel}${R}$이다. 양변을 $${100 * d}$로 나누면 $(${p}+x)(${m}-x)${rel}${K}$이고, 전개하여 정리하면 $${stdT}${stdRel}0$이다.`,
+        `가격과 판매량을 $x$로 나타내어 부등식은 세웠으나 정리하지 못했다.`,
+        `양변을 $100$으로 나눈 $(${p}+x)(${Q}-${d}x)${rel}${d * K}$에서 정리해도 된다.`,
+        `판매량을 $(${Q}-x)$개로 보아 부등식을 세웠다.`,
+      ],
+      [
+        more
+          ? `$${stdT}=${fact}$이므로 $${x1}<x<${x2}$이다.`
+          : `$${stdT}=${fact}$이므로 $x\\le ${x1}$ 또는 $x\\ge ${x2}$이다.`,
+        `인수분해는 했으나 해의 범위를 정하지 못했다.`,
+        `근의 공식으로 $${stdT}=0$의 두 근 $${x1}$, $${x2}$를 구해 ${more ? "두 근 사이를" : "두 근의 바깥을"} 골라도 된다.`,
+        more
+          ? `두 근의 바깥을 골라 $x<${x1}$ 또는 $x>${x2}$로 보았다.`
+          : `두 근 사이를 골라 $${x1}\\le x\\le ${x2}$로 보았다.`,
+      ],
+      third,
+      `따라서 구하는 자연수 $x$의 개수는 $${count}$이다.`,
+    ],
+  };
+}
+/**
+ * launch-height-duration 의 «이하» 물음: 날아가는 동안(0 ≤ t ≤ 떨어지는 시각) 높이가 H 이하인 시간.
+ * 처음 높이가 H 보다 낮으면 처음과 끝의 두 조각, 높거나 같으면 끝의 한 조각이다.
+ */
+function low(
+  v: number,
+  h0: number,
+  H: number,
+  hT: string,
+  t1: Frac,
+  t2: Frac,
+  stdT: string,
+  factorT: string,
+) {
+  const [s, T] = ratRoots(5, -v, -h0);
+  need(!fless(F(0), s) && fless(t2, T), "떨어지는 시각이 맞지 않습니다.");
+  const landT = expr([5, -v, -h0], "t");
+  const landF = factT(5 / (s.d * T.d), s, T).replace(/x/g, "t");
+  const two = fless(F(0), t1);
+  const len = two ? fadd(t1, fadd(T, fneg(t2))) : fadd(T, fneg(t2));
+  const piece = (a: Frac, b: Frac) => `${num(b)}-${num(a)}`;
+  return {
+    branch: two ? "처음과 끝의 두 조각" : "끝의 한 조각",
+    form: (h0 ? 1 : 0) + 2,
+    slots: h0 ? [h0, hT, H] : [hT, H],
+    answer: `$${num(len)}$`,
+    steps: [
+      `공의 높이가 $${H}$ m 이하이려면 $${hT}\\le ${H}$이어야 한다.`,
+      `모든 항을 우변으로 옮기면 $0\\le ${stdT}$, 곧 $${stdT}\\ge 0$이다. $${stdT}=${factorT}$이므로 $t\\le ${num(t1)}$ 또는 $t\\ge ${num(t2)}$이다.`,
+      `공이 지면에 떨어지는 것은 높이가 $0$일 때이므로 $${hT}=0$에서 $${landT}=0$, 곧 $${landF}=0$에서 $t=${num(s)}$ 또는 $t=${num(T)}$이고, $t>0$이므로 $t=${num(T)}$이다. 공이 날아가는 동안은 $0\\le t\\le ${num(T)}$이다.`,
+      two
+        ? `이 범위와 겹치면 $0\\le t\\le ${num(t1)}$ 또는 $${num(t2)}\\le t\\le ${num(T)}$이므로 그 시간은 $${num(t1)}+(${piece(t2, T)})=${num(len)}$(초)이다.`
+        : `$${num(t1)}<0$이므로 쏘아 올린 순간에는 공이 $${H}$ m보다 높고, 이 범위와 겹치면 $${num(t2)}\\le t\\le ${num(T)}$이므로 그 시간은 $${piece(t2, T)}=${num(len)}$(초)이다.`,
+      `따라서 공의 높이가 $${H}$ m 이하인 시간은 모두 $${num(len)}$초 동안이다.`,
+    ],
+  };
+}
 function ratRoots(a: number, b: number, c: number): [Frac, Frac] {
   const D = b * b - 4 * a * c;
   const s = Math.round(Math.sqrt(D));

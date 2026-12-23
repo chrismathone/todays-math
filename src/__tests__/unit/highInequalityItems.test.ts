@@ -51,6 +51,11 @@ import {
   svgFaults,
 } from "@/lib/examStudy/families/high/graph";
 import { numberLine } from "@/lib/examStudy/families/high/line";
+import { plot } from "@/lib/examStudy/families/high/plot";
+import {
+  clearX,
+  plotX,
+} from "@/lib/examStudy/families/high/common1/inequalities/i26";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { changedFigures } from "../../../scripts/qa/high-items/mutations";
 
@@ -602,5 +607,46 @@ describe("수직선 그림", () => {
     ])
       expect(svgFaults(spec, other).length).toBeGreaterThan(0);
     void E;
+  });
+});
+
+describe("HC10226 좌표평면 그림의 이름표", () => {
+  const frame = {
+    version: "graph-1" as const,
+    width: 320,
+    height: 280,
+    xRange: [-5, 5],
+    yRange: [-5, 5],
+  };
+  it("x축의 수가 다른 점의 점선에 더 가까우면 그리지 않는다", () => {
+    const at = (dx: number) => ({
+      ...frame,
+      segments: [{ from: [1.5, 0], to: [1.5, 3], dashed: true }],
+      labels: [
+        { at: [1, 0], text: "$1$", dx, dy: 20, size: 17, anchor: "middle" },
+      ],
+    });
+    // 1 의 발은 px 182.4, 1.5 의 점선은 px 193.6 이다. 11 만큼 옮기면 1.5 쪽에 붙는다.
+    expect(() => clearX(at(11))).toThrow("더 가깝습니다");
+    expect(() => clearX(at(0))).not.toThrow();
+  });
+  it("그래프의 이름이 곡선에 닿으면 그리지 않는다", () => {
+    const named = (at: number[], dy: number) => ({
+      ...frame,
+      curves: [{ coefficients: [1, 0, -4], domain: [-3, 3] }],
+      labels: [{ at, text: "$y=f(x)$", dx: 0, dy, size: 17, anchor: "middle" }],
+    });
+    // 곡선의 오른쪽 끝 (3, 5) 바로 위에 놓으면 괄호의 아래가 곡선 끝에 닿는다.
+    expect(() => clearX(named([3, 5], -2))).toThrow("닿아 보입니다");
+    expect(() => clearX(named([-4, -4], 0))).not.toThrow();
+  });
+  it("심화중 94번(검토 차례)의 그림은 처음 틀에서 이름이 곡선에 닿고, 틀을 넓혀 떼어 놓는다", () => {
+    const p = {
+      curves: [{ c: [1, 3, -4], name: "y=f(x)" }],
+      x: [-4, 1],
+      y: [-4],
+    };
+    expect(() => clearX(plot(p))).toThrow("닿아 보입니다");
+    expect(() => plotX(p)).not.toThrow();
   });
 });
