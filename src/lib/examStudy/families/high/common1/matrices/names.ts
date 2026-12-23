@@ -40,4 +40,6 @@ export const TABLE = "h1-04-01-c4";
 export const SCALAR = "h1-04-02-c1";
 export const EQUAL_SUM = "h1-04-02-c2";
 export const ADD = "h1-04-02-c3";
+export const MATRIX_EQUATION = "h1-04-02-c4";
+export const ADD_RULES = "h1-04-02-c5";
 export const PRODUCT = "h1-04-03-c1";

@@ -73,6 +73,21 @@ const peakT = (a: number, b: number, c: number, x = "x") => {
   return `${lead}${inner}^2${k === 0 ? "" : k > 0 ? `+${frT(k)}` : frT(k)}`;
 };
 
+/** 분수일 수 있는 계수와 문자의 항을 이은 글. `-\frac{1}{2}x^2+3x+\frac{1}{2}k` */
+const termsT = (list: readonly (readonly [number, string])[]) =>
+  list
+    .filter(([c]) => c !== 0)
+    .map(([c, s], t) => {
+      const body =
+        s === ""
+          ? frT(Math.abs(c))
+          : Math.abs(c) === 1
+            ? s
+            : `${frT(Math.abs(c))}${s}`;
+      return `${c < 0 ? "-" : t ? "+" : ""}${body}`;
+    })
+    .join("") || "0";
+
 export const m01b: readonly HighSpec[] = [
   /* ── 심화하 ── */
   spec({
@@ -208,7 +223,7 @@ export const m01b: readonly HighSpec[] = [
         answer: `$${v}$`,
         steps: [
           `$x^2-2px+q=0$의 판별식을 $D$라 하면 $\\frac{D}{4}=p^2-q$이고, 서로 다른 실근의 개수는 $\\frac{D}{4}$가 양수이면 $2$, $0$이면 $1$, 음수이면 $0$이다.`,
-          `$a_{ij}$를 정하는 $\\frac{D}{4}$는 $i^2-(${text})$이다.`,
+          `$a_{ij}$를 정하는 $\\frac{D}{4}$는 $${/^[^+-]+$/.test(text) ? `i^2-${text}` : `i^2-(${text})`}$이다.`,
           ...Array.from({ length: m }, (_, i) => `${line(i + 1)}이다.`),
           `따라서 $A=${mat(Array.from({ length: m }, (_, i) => Array.from({ length: cols }, (_, j) => N(D(i + 1, j + 1)))))}$이고, 모든 성분의 합은 $${v}$이다.`,
         ],
@@ -269,13 +284,13 @@ export const m01b: readonly HighSpec[] = [
     key: "equal-off-diagonal-max",
     format: "단답형",
     difficulty: "심화하",
-    title: "(1, 2) 성분과 (2, 1) 성분이 같은 행렬의 식의 최댓값",
+    title: "(1, 2) 성분과 (2, 1) 성분이 같은 행렬의 식의 최댓값과 상수",
     ability: "problem_solving",
-    plan: "두 성분이 같다는 식에서 한 문자를 다른 문자의 이차식으로 나타내고, 구하는 식을 완전제곱식으로 바꾼다.",
-    why: "성분의 조건을 한 문자의 이차식으로 바꾸어 최댓값 문제로 옮겨야 한다.",
+    plan: "두 성분이 같다는 식에서 한 문자를 다른 문자와 상수의 식으로 나타내고, 구하는 식을 완전제곱식으로 바꾸어 최댓값을 상수로 나타낸 뒤 주어진 값과 같게 놓는다.",
+    why: "성분의 조건을 한 문자의 이차식으로 바꾸어 최댓값을 상수의 식으로 구하고, 그 값이 주어진 값과 같다는 조건으로 상수를 정해야 한다.",
     concepts: [1, 3],
     pre: [QMAX, SUBSTITUTE],
-    prompt: `두 실수 $x$, $y$에 대하여 행렬 $A=\\begin{pmatrix}x&@\\\\@&y\\end{pmatrix}$의 $(1, 2)$ 성분과 $(2, 1)$ 성분이 같을 때, $@$의 최댓값을 구하시오.`,
+    prompt: `두 실수 $x$, $y$에 대하여 행렬 $A=\\begin{pmatrix}x&@\\\\@&y\\end{pmatrix}$의 $(1, 2)$ 성분과 $(2, 1)$ 성분이 같다. $@$의 최댓값이 $@$일 때, 상수 $k$의 값을 구하시오.`,
     args: [
       [
         [1, 0, 0, 1],
@@ -321,47 +336,74 @@ export const m01b: readonly HighSpec[] = [
           ? yv.replace(/^\+/, "")
           : `${xs}${yv}`;
       };
-      const [A2, A1, A0] = [0, 1, 2].map((t) => f21[t] - f12[t]);
+      // (2, 1) 성분의 상수항이 상수 k이다.
+      const k = f21[2];
+      const showK = ([a, b, , d]: number[]) =>
+        `${a || b ? `${quadT(a, b, 0)}+k` : "k"}${d === 0 ? "" : d === 1 ? "+y" : d === -1 ? "-y" : `${sgn(d)}y`}`;
+      const [A2, A1] = [0, 1].map((t) => f21[t] - f12[t]);
       const dy = f12[3] - f21[3];
       need(dy !== 0, "y를 나타낼 수 없습니다.");
-      // y = (A2 x^2 + A1 x + A0) / dy
-      const Y = [A2 / dy, A1 / dy, A0 / dy];
-      const T = [be * Y[0], al + be * Y[1], be * Y[2]];
+      // y = (A2 x^2 + A1 x + k - f12[2]) / dy
+      const Y = [A2 / dy, A1 / dy, -f12[2] / dy, 1 / dy];
+      const T = [be * Y[0], al + be * Y[1], be * Y[2], be * Y[3]];
       need(T[0] < 0, "최댓값이 없습니다.");
-      const [h, k] = vertex(T[0], T[1], T[2]);
+      const [h, base] = vertex(T[0], T[1], T[2]);
+      const top = base + T[3] * k;
       const goal = linT([al, be, 0]);
-      const yT = `${Y.every((v) => Number.isInteger(v)) ? quadT(Y[0], Y[1], Y[2]) : `\\frac{${quadT(A2, A1, A0)}}{${dy}}`}`;
+      const kTerm = termsT([[T[3], "k"]]);
+      const kSigned = kTerm.startsWith("-") ? kTerm : `+${kTerm}`;
+      const maxT = termsT([
+        [base, ""],
+        [T[3], "k"],
+      ]);
       return {
         branch: Number.isInteger(h)
           ? "꼭짓점의 x좌표가 정수"
           : "꼭짓점의 x좌표가 분수",
-        slots: [show(f12), show(f21), goal],
-        answer: `$${frT(k)}$`,
+        slots: [show(f12), showK(f21), goal, frT(top)],
+        answer: `$${k}$`,
         steps: [
-          `$(1, 2)$ 성분과 $(2, 1)$ 성분이 같으므로 $${show(f12)}=${show(f21)}$이다.`,
-          `이 식을 $y$에 대하여 풀면 $y=${yT}$이다.`,
-          `따라서 $${goal}=${frT(T[0])}x^2${T[1] ? `${T[1] > 0 ? "+" : "-"}${frT(Math.abs(T[1]))}x` : ""}${T[2] ? `${T[2] > 0 ? "+" : "-"}${frT(Math.abs(T[2]))}` : ""}=${peakT(T[0], T[1], T[2])}$이다.`,
-          `$x$는 모든 실수의 값을 가질 수 있고 그때마다 $y$가 하나로 정해지므로, $x=${frT(h)}$일 때 최댓값 $${frT(k)}$를 갖는다.`,
-          `따라서 구하는 최댓값은 $${frT(k)}$이다.`,
+          `$(1, 2)$ 성분과 $(2, 1)$ 성분이 같으므로 $${show(f12)}=${showK(f21)}$이다.`,
+          `이 식을 $y$에 대하여 풀면 $y=${termsT([
+            [Y[0], "x^2"],
+            [Y[1], "x"],
+            [Y[3], "k"],
+            [Y[2], ""],
+          ])}$이다.`,
+          `따라서 $${goal}=${termsT([
+            [T[0], "x^2"],
+            [T[1], "x"],
+            [T[3], "k"],
+            [T[2], ""],
+          ])}=${peakT(T[0], T[1], T[2])}${kSigned}$이다.`,
+          `$x$는 모든 실수의 값을 가질 수 있고 그때마다 $y$가 하나로 정해지므로, $x=${frT(h)}$일 때 최댓값 $${maxT}$를 갖는다.`,
+          `최댓값이 $${frT(top)}$이므로 $${maxT}=${frT(top)}$에서 $k=${k}$이다.`,
         ],
       };
     },
-    check([f12, f21, goal]) {
-      // (1, 2) 성분 - (2, 1) 성분 = (x의 식) + cy·y = 0
+    check([f12, f21, goal, top]) {
+      // (1, 2) 성분 - (2, 1) 성분 = (x, k의 식) + cy·y = 0
       const d = minus(E(f12), E(f21));
       const cy = num(coef(d, "y", 1));
       need(cy !== 0, "y를 나타낼 수 없습니다.");
-      const rest = put(d, "y", 0);
-      const y = (x: number) => -num(put(rest, "x", x)) / cy;
       const g = E(goal);
       const [a, b] = [num(coef(g, "x", 1)), num(coef(g, "y", 1))];
-      // 구하는 식은 x의 이차식이다. 세 점에서 계수를 구한다.
-      const T = (x: number) => a * x + b * y(x);
-      const [t0, t1, t2] = [T(0), T(1), T(-1)];
-      const A2 = (t1 + t2) / 2 - t0;
-      const A1 = (t1 - t2) / 2;
-      need(A2 < 0, "최댓값이 없습니다.");
-      return res(fr(t0 - (A1 * A1) / (4 * A2)));
+      /** 상수 k일 때 구하는 식의 최댓값. 구하는 식은 x의 이차식이므로 세 점에서 계수를 구한다. */
+      const peak = (k: number) => {
+        const rest = put(put(d, "y", 0), "k", k);
+        const y = (x: number) => -num(put(rest, "x", x)) / cy;
+        const T = (x: number) => a * x + b * y(x);
+        const [t0, t1, t2] = [T(0), T(1), T(-1)];
+        const A2 = (t1 + t2) / 2 - t0;
+        const A1 = (t1 - t2) / 2;
+        need(A2 < 0, "최댓값이 없습니다.");
+        return t0 - (A1 * A1) / (4 * A2);
+      };
+      // 최댓값은 k의 일차식이다.
+      const [p0, p1] = [peak(0), peak(1)];
+      need(p1 !== p0, "최댓값이 상수에 따라 바뀌지 않습니다.");
+      const k = (num(E(top)) - p0) / (p1 - p0);
+      return res(fr(k), [eq("k", fr(k))]);
     },
   }),
   spec({
@@ -392,16 +434,23 @@ export const m01b: readonly HighSpec[] = [
       const k = none[0];
       const o = -k;
       const mx = m === 1 ? "x" : `${m}x`;
-      /** 우변 k+d-ck 에 수를 넣은 글 */
+      // 우변 k+d-ck 를 정리한 (1-c)k+d
+      const ck = 1 - c;
+      need(ck !== 0, "우변이 k에 따라 바뀌지 않습니다.");
+      const rhsT = termsT([
+        [ck, "k"],
+        [d, ""],
+      ]);
+      /** 정리한 우변에 수를 넣은 글 */
       const rhs = (t: number) =>
-        `${t}${sgn(d)}${c === 1 ? `-${wrap(t)}` : c === -1 ? `+${wrap(t)}` : `${sgn(-c)}\\times ${wrap(t)}`}`;
+        `${ck === 1 ? `${t}` : ck === -1 ? `-${wrap(t)}` : `${ck}\\times ${wrap(t)}`}${sgn(d)}`;
       return {
         branch: k > 0 ? "양수인 k" : "음수인 k",
         slots: [m, c, sgn(d)],
         answer: `$${k}$`,
         steps: [
           `같은 자리의 성분끼리 같아야 하므로 $kx+y=${c}$, $${mx}+ky=k${sgn(d)}$이다.`,
-          `첫째 식에서 $y=${c}-kx$를 둘째 식에 대입하면 $${mx}+k(${c}-kx)=k${sgn(d)}$, 곧 $(${m}-k^2)x=k${sgn(d)}${sgn(-c)}k$이다.`,
+          `첫째 식에서 $y=${c}-kx$를 둘째 식에 대입하면 $${mx}+k(${c}-kx)=k${sgn(d)}$, 곧 $(${m}-k^2)x=${rhsT}$이다.`,
           `$${m}-k^2\\neq 0$이면 $x$가 하나로 정해지고 $y$도 정해지므로 $x$, $y$가 존재한다.`,
           `$${m}-k^2=0$이면 $k=${s}$ 또는 $k=${-s}$이다. $k=${o}$이면 우변이 $${rhs(o)}=0$이 되어 모든 $x$가 식을 만족시키므로 해가 무수히 많다.`,
           `$k=${k}$이면 우변이 $${rhs(k)}=${rest(k)}$이 되어 $0\\times x=${rest(k)}$을 만족시키는 $x$가 없다. 따라서 구하는 $k$의 값은 $${k}$이다.`,
@@ -512,11 +561,11 @@ export const m01b: readonly HighSpec[] = [
     difficulty: "심화하",
     title: "모든 실수에 대하여 같은 두 행렬",
     ability: "reasoning",
-    plan: "모든 실수 x에 대하여 두 행렬이 같으면 같은 자리의 성분이 항등식이므로, 계수를 비교해 상수를 차례로 구하고 나머지 식으로 확인한다.",
-    why: "한 성분에서 얻은 값을 다른 성분에 넣어 남은 상수를 구하고, 넘치는 조건이 맞는지 확인해야 한다.",
+    plan: "모든 실수 x에 대하여 두 행렬이 같으면 같은 자리의 성분이 항등식이므로, 계수를 비교해 c의 두 후보를 구하고 다른 성분의 조건으로 하나를 고른다.",
+    why: "한 성분에서 c의 제곱만 정해져 두 후보가 나오고, 다른 성분의 항등식으로 맞지 않는 후보를 버려야 한다.",
     concepts: [3],
     pre: [IDENTITY, "h1-01-07-c3"],
-    prompt: `모든 실수 $x$에 대하여 두 행렬 $A=\\begin{pmatrix}x^2+ax+b&bx@\\end{pmatrix}$, $B=\\begin{pmatrix}(x@)(x+c)&@x+c@\\end{pmatrix}$가 서로 같을 때, 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하고, 그 과정을 서술하시오.`,
+    prompt: `모든 실수 $x$에 대하여 두 행렬 $A=\\begin{pmatrix}x^2+ax+b&bx@\\end{pmatrix}$, $B=\\begin{pmatrix}(x@)(x+c)&@x+c^2@\\end{pmatrix}$가 서로 같을 때, 상수 $a$, $b$, $c$에 대하여 $a+b+c$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
       [-2, 3, 4],
       [3, 2, -5],
@@ -527,9 +576,11 @@ export const m01b: readonly HighSpec[] = [
     make(p: number, c: number, g: number) {
       const b = p * c;
       const a = p + c;
-      const e = c + g;
+      const e = c * c + g;
       const f = b;
       const v = a + b + c;
+      const ac = Math.abs(c);
+      need(ac > 0 && g !== 0, "c의 두 후보가 갈리지 않습니다.");
       const fx = f === 1 ? "x" : f === -1 ? "-x" : `${f}x`;
       return {
         branch: c > 0 ? "양수인 c" : "음수인 c",
@@ -538,29 +589,32 @@ export const m01b: readonly HighSpec[] = [
         steps: [
           `모든 실수 $x$에 대하여 $A=B$이면 같은 자리의 성분이 $x$에 대한 항등식이다.`,
           row(
-            `$(1, 2)$ 성분에서 $bx${sgn(e)}=${fx}+c${sgn(g)}$이 항등식이므로 계수를 비교하면 $b=${f}$이고 $c${sgn(g)}=${e}$에서 $c=${c}$이다.`,
-            `$(1, 2)$ 성분의 계수를 비교했으나 $b$, $c$ 가운데 하나를 잘못 구했다.`,
-            [`$x=0$, $x=1$을 넣어 얻은 두 식으로 구해도 된다.`, `${f};${c}`],
+            `$(1, 2)$ 성분에서 $bx${sgn(e)}=${fx}+c^2${sgn(g)}$이 항등식이므로 계수를 비교하면 $b=${f}$이고 $c^2${sgn(g)}=${e}$에서 $c^2=${ac * ac}$, 곧 $c=${ac}$ 또는 $c=${-ac}$이다.`,
+            `$(1, 2)$ 성분의 계수를 비교했으나 $c$의 값을 하나만 구했다.`,
             [
-              `상수항을 비교할 때 $c=${e}${sgn(g)}$로 옮겨 $c=${e + g}$로 구했다.`,
+              `$x=0$, $x=1$을 넣어 얻은 두 식으로 구해도 $b=${f}$, $c^2=${ac * ac}$이다.`,
+              `${f};${ac * ac}`,
+            ],
+            [
+              `상수항을 비교할 때 $${g}$를 우변으로 옮기며 부호를 바꾸지 않아 $c^2=${e + g}$으로 놓았다.`,
               `${f};${e + g}`,
             ],
-            `${f};${c}`,
+            `${f};${ac * ac}`,
           ),
           row(
-            `$(1, 1)$ 성분에서 $(x${sgn(p)})(x+c)=x^2+(c${sgn(p)})x${sgn(p)}c$이므로 $a=c${sgn(p)}=${a}$, $b=${p}c$이다.`,
-            `$(1, 1)$ 성분을 전개하여 비교했으나 $a$의 값을 잘못 구했다.`,
+            `$(1, 1)$ 성분에서 $(x${sgn(p)})(x+c)=x^2+(c${sgn(p)})x${sgn(p)}c$이므로 $a=c${sgn(p)}$, $b=${p}c$이다. $b=${f}$이므로 $c=${c}$이고, $c=${-c}$이면 $${p}c=${-b}$이 되어 맞지 않는다. 따라서 $a=${c}${sgn(p)}=${a}$이다.`,
+            `$(1, 1)$ 성분을 전개하여 비교했으나 $c$의 두 후보 가운데 하나를 고르지 못했다.`,
             [
-              `$x=1$을 넣으면 $1+a+b=${1 + p}\\times ${wrap(1 + c)}$이므로 $a=${(1 + p) * (1 + c) - 1 - b}$이다.`,
-              a,
+              `$c$의 두 후보를 $x=0$일 때의 $(1, 1)$ 성분 $b=${p}c$에 넣어 보아도 $c=${c}$만 맞고, $x=1$을 넣으면 $1+a+b=${1 + p}\\times ${wrap(1 + c)}$이므로 $a=${a}$이다.`,
+              `${c};${a}`,
             ],
             [
               `전개식의 $x$의 계수를 $${p}c$로 잘못 보아 $a=${p * c}$로 구했다.`,
-              p * c,
+              `${c};${p * c}`,
             ],
-            a,
+            `${c};${a}`,
           ),
-          `이때 $b=${p}\\times ${wrap(c)}=${b}$도 $(1, 2)$ 성분에서 구한 값과 같으므로 모든 성분이 항등식이 된다.`,
+          `이때 $a=${a}$, $b=${b}$, $c=${c}$이면 두 성분이 모두 항등식이 된다.`,
           `따라서 $a+b+c=${a}+${wrap(b)}+${wrap(c)}=${v}$이다.`,
         ],
       };
@@ -569,15 +623,25 @@ export const m01b: readonly HighSpec[] = [
       const A1 = E("x^2+ax+b");
       const B1 = E(`(x${p})(x+c)`);
       const A2 = E(`bx${e}`);
-      const B2 = E(`${f || "1"}x+c${g}`);
+      const B2 = E(`${f || "1"}x+c^2${g}`);
       const list = [
         ...cells(minus(A1, B1), ["x"]),
         ...cells(minus(A2, B2), ["x"]),
       ].filter((s) => s.size);
-      const out = trySolve(list, ["a", "b", "c"]);
-      need(Array.isArray(out), "상수가 하나로 정해지지 않습니다.");
-      const [a, b, c] = ints2(out as Q[]);
-      return res(a + b + c, [eq("b", b), eq("c", c)], [eq("a", a)]);
+      // c의 제곱이 든 식이 있으므로 c의 정수 후보마다 a, b를 푼다.
+      const found: number[][] = [];
+      for (let c = -30; c <= 30; c++) {
+        const rest = list.map((s) => put(s, "c", c)).filter((s) => s.size);
+        const out = trySolve(rest, ["a", "b"]);
+        if (Array.isArray(out)) found.push([...ints2(out), c]);
+      }
+      need(found.length === 1, "상수가 하나로 정해지지 않습니다.");
+      const [a, b, c] = found[0];
+      return res(
+        a + b + c,
+        [eq("b", b), eq("c^2", c * c)],
+        [eq("c", c), eq("a", a)],
+      );
     },
   }),
 
@@ -597,7 +661,7 @@ export const m01b: readonly HighSpec[] = [
       [8, 7, -14, 0],
       [5, 3, 19, 1],
       [2, 2, 8, 2],
-      [4, 2, 8, 3],
+      [5, 6, 10, 3],
       [7, 7, -19, 4],
     ] as [b: number, a: number, c: number, under: number][],
     make(b: number, a: number, c: number, under: number) {
@@ -630,6 +694,21 @@ export const m01b: readonly HighSpec[] = [
       const swapped = countFor(N, b, a);
       const listPairs = (list: readonly (readonly [number, number])[]) =>
         list.map(([x, y]) => `$(${x}, ${y})$`).join(", ");
+      // 두 수가 모두 음수이면 -(a-1) ≤ x-a ≤ -1, -(b-1) ≤ y-b ≤ -1 이다.
+      const bound = (a - 1) * (b - 1);
+      let negLine: string;
+      if (neg.length) {
+        negLine = `두 수가 모두 음수인 경우 $x-${a}\\geq ${1 - a}$, $y-${b}\\geq ${1 - b}$을 만족시키는 짝은 ${neg
+          .map(([x, y]) => `$(${x - a})\\times (${y - b})$`)
+          .join(", ")}뿐이므로 순서쌍은 ${listPairs(neg)}이다.`;
+      } else if (a === 1 || b === 1) {
+        negLine = `두 수가 모두 음수인 경우는 $${a === 1 ? `x-1\\geq 0` : `y-1\\geq 0`}$이므로 없다.`;
+      } else {
+        need(bound < N, "음수인 짝이 없는 까닭을 크기로 말할 수 없습니다.");
+        const span = (u: number, L: string) =>
+          u === 2 ? `${L}-${u}=-1` : `${1 - u}\\leq ${L}-${u}\\leq -1`;
+        negLine = `두 수가 모두 음수인 경우 $${span(a, "x")}$, $${span(b, "y")}$이므로 두 수의 곱은 많아야 $${a - 1}\\times ${b - 1}=${bound}$이고, $${bound}<${N}$이므로 이런 경우는 없다.`;
+      }
       return {
         branch: neg.length
           ? "음수인 인수의 짝도 답이 됨"
@@ -641,9 +720,7 @@ export const m01b: readonly HighSpec[] = [
           `$xy-${b}x-${a}y+${a * b}=${N}$이므로 $(x-${a})(y-${b})=${N}$이다.`,
           `$x$, $y$가 자연수이므로 $x-${a}\\geq ${1 - a}$, $y-${b}\\geq ${1 - b}$인 정수이고, 두 수의 곱은 $${N}$이다.`,
           `두 수가 모두 양수인 경우 $x-${a}$는 $${N}$의 양의 약수이므로 순서쌍은 ${listPairs(pos)}이다.`,
-          neg.length
-            ? `두 수가 모두 음수인 경우 $x\\geq 1$, $y\\geq 1$을 만족시키는 것은 ${listPairs(neg)}이다.`
-            : `두 수가 모두 음수인 경우 $x-${a}\\geq ${1 - a}$, $y-${b}\\geq ${1 - b}$을 만족시키면서 곱이 $${N}$인 것은 없다.`,
+          negLine,
           `따라서 순서쌍 $(x, y)$의 개수는 $${v}$이다.`,
         ],
         wrong: wrongs(
@@ -658,7 +735,8 @@ export const m01b: readonly HighSpec[] = [
             ],
             [zeroToo, "$x$, $y$가 $0$일 때도 자연수로 보아 함께 셌다."],
             [
-              wrongN,
+              // 곱이 0이 되면 순서쌍이 무수히 많아 개수가 나오지 않는다.
+              N2 === 0 ? NaN : wrongN,
               `상수항을 옮길 때 부호를 잘못하여 $(x-${a})(y-${b})=${N2}$로 놓았다.`,
             ],
             [
@@ -672,7 +750,7 @@ export const m01b: readonly HighSpec[] = [
             ],
             [2 * v, "$x$와 $y$를 바꾼 순서쌍도 세었다."],
             [
-              noAB,
+              c === 0 ? NaN : noAB,
               `인수분해할 때 양변에 $${a * b}$를 더하지 않아 $(x-${a})(y-${b})=${c}$로 놓았다.`,
             ],
             [
@@ -819,7 +897,13 @@ export const m01b: readonly HighSpec[] = [
           `$${lt}$의 값을 $s$라 하면 조건에서 $${rt}=s${shift ? sgn(-shift) : ""}$이다.`,
           `집합의 두 원소로 합 $t$를 만드는 순서쌍의 수를 $N(t)$라 하면 ${sums.map((s) => `$N(${s})=${N.get(s)}$`).join(", ")}이다.`,
           `$s$의 값마다 두 쌍을 고르는 방법은 곱의 법칙에 따라 $N(s)\\times N(${shift ? `s${sgn(-shift)}` : "s"})$이다.`,
-          `$s$의 값에 따라 ${terms.map(([s, p, q]) => `$N(${s})\\times N(${s - shift})=${p}\\times ${q}$`).join(", ")}이다.`,
+          `$s$의 값에 따라 ${terms.map(([s, p, q]) => `$N(${s})\\times N(${s - shift})=${p}\\times ${q}$`).join(", ")}이다.${sums
+            .filter((s) => !N.has(s - shift))
+            .map(
+              (s) =>
+                ` $s=${s}$이면 $N(${s - shift})=0$이므로 이런 경우는 없다.`,
+            )
+            .join("")}`,
           `따라서 합의 법칙에 따라 구하는 개수는 $${terms.map(([, p, q]) => `${p}\\times ${q}`).join("+")}=${v}$이다.`,
         ],
         wrong: wrongs(
@@ -937,7 +1021,7 @@ export const m01b: readonly HighSpec[] = [
       [3, 2, "ij+j", (i: number, j: number) => i * j + j, 13],
       [3, 2, "i^2-j", (i: number, j: number) => i * i - j, 22],
       [3, 2, "ij-i", (i: number, j: number) => i * j - i, 8],
-      [2, 3, "i+j^2", (i: number, j: number) => i + j * j, 24],
+      [2, 3, "2i+j^2", (i: number, j: number) => 2 * i + j * j, 22],
     ] as [
       m: number,
       cols: number,
@@ -1009,8 +1093,8 @@ export const m01b: readonly HighSpec[] = [
         answer: `$${frT(v)}$`,
         steps: [
           `$${text}$에 행과 열의 번호를 넣으면 행렬 $A$의 성분은 차례로 ${C.map((c) => (c === 0 ? "$|k|$" : `$|${c}-k|$`)).join(", ")}이다.`,
-          `모든 성분의 합을 $f(k)$라 하면 $f(k)$는 $k$와 ${[...new Set(sorted)].map((c) => `$${c}$`).join(", ")} 사이의 거리를 더한 것이다.`,
-          `$f(k)$는 $${sorted[len / 2 - 1]}\\leq k\\leq ${sorted[len / 2]}$에서 가장 작은 값 $${fmin}$을 갖고, $k\\leq ${sorted[len / 2 - 1]}$에서는 $k$가 작아질수록, $k\\geq ${sorted[len / 2]}$에서는 $k$가 커질수록 $f(k)$가 커진다. 따라서 $f(k)=${S}$인 $k$는 양쪽에 하나씩 있다.`,
+          `모든 성분의 합을 $f(k)$라 하면 $f(k)$는 수직선에서 $k$부터 ${sorted.map((c) => `$${c}$`).join(", ")}까지의 거리를 모두 더한 것이다.`,
+          `$f(k)$는 ${sorted[len / 2 - 1] === sorted[len / 2] ? `$k=${sorted[len / 2]}$에서` : `$${sorted[len / 2 - 1]}\\leq k\\leq ${sorted[len / 2]}$에서`} 가장 작은 값 $${fmin}$을 갖고, $k\\leq ${sorted[len / 2 - 1]}$에서는 $k$가 작아질수록, $k\\geq ${sorted[len / 2]}$에서는 $k$가 커질수록 $f(k)$가 커진다. 따라서 $f(k)=${S}$인 $k$는 양쪽에 하나씩 있다.`,
           ...sols.map(
             ({ k, piece }) =>
               `$${range(piece)}$에서 $f(k)=${lin(piece.a, piece.b)}$이므로 $${lin(piece.a, piece.b)}=${S}$에서 $k=${frT(k)}$이고, 이 값은 범위 안에 있다.`,
@@ -1084,6 +1168,10 @@ export const m01b: readonly HighSpec[] = [
       }
       const v = rows.reduce((s, [, c]) => s + c, 0);
       const cut = Math.floor(N / k);
+      // x의 범위가 비는 작은 y
+      const empty = Array.from({ length: cut }, (_, t) => t + 1).filter(
+        (y) => k * y - 1 < p * y + 1,
+      );
       const small = rows.filter(([y]) => k * y - 1 <= N - 1);
       const big = rows.filter(([y]) => k * y - 1 > N - 1);
       need(
@@ -1102,7 +1190,12 @@ export const m01b: readonly HighSpec[] = [
         steps: [
           `성분이 모두 자연수이므로 $y\\geq 1$, $${first}\\geq 1$, $${second}\\geq 1$, $${N}-x\\geq 1$이다.`,
           `이를 $x$에 대하여 정리하면 $${p === 1 ? "" : p}y+1\\leq x$, $x\\leq ${k}y-1$, $x\\leq ${N - 1}$이다.`,
-          `$${k}y-1\\leq ${N - 1}$, 곧 $y\\leq ${cut}$이면 $x$는 $${p === 1 ? "" : p}y+1\\leq x\\leq ${k}y-1$인 정수이므로 ${listT(small)}이다.`,
+          `$${k}y-1\\leq ${N - 1}$, 곧 $y\\leq ${cut}$이면 $x$는 $${p === 1 ? "" : p}y+1\\leq x\\leq ${k}y-1$인 정수이므로 ${empty
+            .map(
+              (y) =>
+                `$y=${y}$이면 $${p * y + 1}\\leq x\\leq ${k * y - 1}$이라 $x$가 없고, `,
+            )
+            .join("")}${listT(small)}이다.`,
           `$y\\geq ${cut + 1}$이면 $x$는 $${p === 1 ? "" : p}y+1\\leq x\\leq ${N - 1}$인 정수이고, 이런 $x$가 있으려면 $${p === 1 ? "" : p}y+1\\leq ${N - 1}$이어야 하므로 ${listT(big)}이다.`,
           `따라서 순서쌍의 개수는 $${rows.map(([, c]) => c).join("+")}=${v}$이다.`,
         ],
@@ -1133,10 +1226,10 @@ export const m01b: readonly HighSpec[] = [
     pre: [RANGE_EXTREME, QMAX],
     prompt: `두 실수 $x$, $y$에 대하여 행렬 $A=\\begin{pmatrix}x+@&y\\\\x^2@x&@-x\\end{pmatrix}$의 $(1, 2)$ 성분과 $(2, 1)$ 성분이 같고, $(1, 1)$ 성분과 $(2, 2)$ 성분이 모두 음수가 아니다. $y$의 최댓값을 $M$, 최솟값을 $m$이라 할 때, $M+m$의 값을 구하고, 그 과정을 서술하시오.`,
     args: [
-      [1, -2, 4],
-      [3, 2, 3],
+      [2, -2, 5],
+      [3, 2, 4],
       [2, -4, 5],
-      [4, 4, 1],
+      [4, 4, 6],
       [1, -6, 5],
     ] as [p: number, q: number, r: number][],
     make(p: number, q: number, r: number) {
@@ -1151,6 +1244,13 @@ export const m01b: readonly HighSpec[] = [
       const m = f(h);
       const M = Math.max(lo, hi);
       const v = M + m;
+      // 흔한 오류 x+p≥0 → x≥p 를 따라가면 범위가 p≤x≤r 이 된다. 그 범위가 점 하나 이상이고 답이 달라야 한다.
+      need(p < r, "잘못 옮긴 범위가 비거나 점 하나입니다.");
+      const slipYs = [p, r, ...(h >= p && h <= r ? [h] : [])].map(f);
+      need(
+        Math.max(...slipYs) + Math.min(...slipYs) !== v,
+        "잘못 옮긴 범위로도 같은 답이 나옵니다.",
+      );
       const yT = `x^2${q === 0 ? "" : q === 1 ? "+x" : q === -1 ? "-x" : `${sgn(q)}x`}`;
       const sq = `(x${sgn(-h)})^2${sgn(m)}`;
       return {
@@ -1216,10 +1316,10 @@ export const m01b: readonly HighSpec[] = [
     why: "아래끝과 위끝이 여러 조건에서 나와 가장 강한 것을 골라야 하고, 등호가 없는 부등식을 정수의 범위로 바꾸어야 한다.",
     concepts: [3, 4],
     pre: [SYSTEM, "m2-02-03-c5"],
-    prompt: `두 반 A, B의 학생 가운데 두 동아리 P, Q에 가입한 학생 수를 반을 행, 동아리를 열로 하여 나타낸 행렬이 $X=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$이다. 행렬 $\\begin{pmatrix}a+b&c+d&a+c\\end{pmatrix}$가 행렬 $\\begin{pmatrix}@&@&@\\end{pmatrix}$와 같고, B반에서 P에 가입한 학생 수가 Q에 가입한 학생 수보다 많다. $a$, $b$, $c$, $d$가 모두 자연수일 때, 순서쌍 $(a, b, c, d)$의 개수를 구하고, 그 과정을 서술하시오.`,
+    prompt: `두 반 A, B의 학생 가운데 두 동아리 P, Q에 가입한 학생 수를 반을 행, 동아리를 열로 하여 나타낸 행렬이 $X=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$이다. 행렬 $\\begin{pmatrix}a+b&c+d&a+c\\end{pmatrix}$가 행렬 $\\begin{pmatrix}@&@&@\\end{pmatrix}$와 같고, B반에서 P에 가입한 학생 수가 Q에 가입한 학생 수보다 많다. $a$, $b$, $c$, $d$가 모두 자연수일 때, 순서쌍 $(a, b, c, d)$의 개수를 구하고, 그 과정을 서술하시오. (단, 반은 A, B의 차례로, 동아리는 P, Q의 차례로 센다.)`,
     args: [
       [15, 9, 14],
-      [9, 10, 15],
+      [14, 17, 20],
       [20, 12, 19],
       [30, 13, 22],
       [25, 16, 26],
@@ -1230,6 +1330,7 @@ export const m01b: readonly HighSpec[] = [
       const top = Math.ceil(P - r / 2) - 1;
       const U = Math.min(s - 1, P - 1, top);
       need(P - r + 1 > 1, "d가 자연수라는 조건이 쓰이지 않습니다.");
+      need(top < Math.min(s - 1, P - 1), "c>d라는 조건이 쓰이지 않습니다.");
       need(U >= L + 1, "a가 둘 이상이 아닙니다.");
       const v = U - L + 1;
       const half = r % 2 === 0 ? `${P - r / 2}` : `${frT(P - r / 2)}`;

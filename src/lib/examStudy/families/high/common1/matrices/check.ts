@@ -5,13 +5,18 @@
  * 행과 열을 곱해 더하고, 거듭제곱은 한 번씩 곱해 나간다.
  */
 import {
+  degree,
   E,
   int,
+  isNil,
   minus,
   n,
   need,
   plus,
+  put,
+  rat,
   same,
+  solve,
   times,
   total,
   type Sum,
@@ -72,6 +77,84 @@ export const showM = (a: SM | readonly (readonly number[])[]) =>
   `$\\begin{pmatrix}${a
     .map((r) => r.map((v) => (typeof v === "number" ? v : int(v))).join("&"))
     .join("\\\\")}\\end{pmatrix}$`;
+
+/* ── 행렬의 문자가 든 식과 등식 ─────────────────────────────────────── */
+
+/**
+ * 행렬의 문자(A, B, X, …)가 든 식을 성분마다 읽는다. known에 있는 문자에는 그 행렬의 같은 자리 성분을 넣고,
+ * O는 영행렬로 읽는다. known에 없는 문자(모르는 행렬, 실수)는 그대로 남는다.
+ */
+export function entrywise(text: string, known: Record<string, SM>): SM {
+  const shapes = Object.values(known).map((m) => shape(m).join());
+  need(
+    shapes.length > 0 && shapes.every((s) => s === shapes[0]),
+    "크기가 같은 행렬이 아닙니다.",
+  );
+  const [r, c] = shape(Object.values(known)[0]);
+  const s = put(E(text), "O", 0);
+  return Array.from({ length: r }, (_, i) =>
+    Array.from({ length: c }, (_, j) =>
+      Object.entries(known).reduce((v, [L, M]) => put(v, L, M[i][j]), s),
+    ),
+  );
+}
+/** `왼쪽=오른쪽` 꼴의 행렬의 등식을 성분마다 (왼쪽)-(오른쪽)=0인 식으로 읽는다. */
+export function entryEqs(text: string, known: Record<string, SM>): SM {
+  const sides = text.split("=");
+  need(sides.length === 2, "등식이 아닙니다.");
+  const [l, r] = sides.map((s) => entrywise(s, known));
+  return l.map((row, i) => row.map((v, j) => minus(v, r[i][j])));
+}
+/** 행렬의 등식들을 성분마다 풀어 모르는 행렬을 구한다. 해가 하나로 정해지지 않으면 던진다. */
+export function solveMats(
+  eqs: readonly string[],
+  known: Record<string, SM>,
+  unknown: readonly string[],
+): Record<string, SM> {
+  const all = eqs.map((t) => entryEqs(t, known));
+  const out: Record<string, SM> = Object.fromEntries(
+    unknown.map((L) => [L, all[0].map((r) => r.map(() => n(0)))]),
+  );
+  all[0].forEach((r, i) =>
+    r.forEach((_, j) =>
+      solve(
+        all.map((m) => m[i][j]),
+        unknown,
+      ).forEach((v, k) => {
+        out[unknown[k]][i][j] = rat(v);
+      }),
+    ),
+  );
+  return out;
+}
+/**
+ * 여러 등식에서 모르는 문자를 하나씩 구해 나간다. 아직 모르는 문자가 하나뿐이고 그 문자에 대해 일차인 등식을
+ * 차례로 풀고, 다 구한 뒤에는 모든 등식이 맞는지 본다.
+ */
+export function chain(
+  eqs: readonly Sum[],
+  letters: readonly string[],
+): Map<string, Sum> {
+  const got = new Map<string, Sum>();
+  let left = [...eqs];
+  while (got.size < letters.length) {
+    const open = (s: Sum) =>
+      letters.filter((L) => !got.has(L) && degree(s, L) > 0);
+    const k = left.findIndex(
+      (s) => open(s).length === 1 && degree(s, open(s)[0]) === 1,
+    );
+    need(k >= 0, "차례로 풀 수 있는 등식이 없습니다.");
+    const L = open(left[k])[0];
+    const v = rat(solve([left[k]], [L])[0]);
+    got.set(L, v);
+    left = left.map((s) => put(s, L, v));
+  }
+  need(
+    left.every((s) => isNil(s)),
+    "구한 값이 등식을 모두 만족시키지 않습니다.",
+  );
+  return got;
+}
 
 /** `\begin{array}{c|cc}…\end{array}` 꼴의 표. 첫 줄과 첫 칸은 이름이다. */
 export function readTable(text: string): {

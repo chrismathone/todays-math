@@ -9,6 +9,7 @@ import {
 } from "@/lib/examStudy/families/high";
 import { matrixLessons } from "@/lib/examStudy/families/high/common1/matrices";
 import { readM } from "@/lib/examStudy/families/high/common1/matrices/check";
+import { stableStringify } from "@/lib/examStudy/identity";
 import {
   ROWS,
   boxed,
@@ -44,6 +45,49 @@ const machine = (text: string) =>
   [...text.matchAll(/\$([^$\n]+)\$/g)].flatMap(([, math]) =>
     MACHINE.filter(([, at]) => at.test(math)).map(([k]) => `${k}: ${math}`),
   );
+/** 수만 있는 TeX 식의 값. 문자가 섞였거나 읽지 못하면 null 이다. */
+const numeric = (tex: string): number | null => {
+  let s = tex
+    .replace(/\\left|\\right/g, "")
+    .replace(/\\times|\\cdot/g, "*")
+    .replace(/\\div/g, "/")
+    .replace(/\s/g, "");
+  for (let i = 0; i < 5; i++)
+    s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
+  s = s.replace(/\^\{([^{}]*)\}/g, "**($1)").replace(/\^(\d)/g, "**$1");
+  if (!/^[-+*/().\d]+$/.test(s) || !/\d/.test(s)) return null;
+  s = s.replace(/(^|[(*/+-])-(\d+(\.\d+)?)\*\*/g, "$1(-$2)**");
+  try {
+    const v = Function(`return (${s});`)() as unknown;
+    return typeof v === "number" && Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
+  }
+};
+/**
+ * 해설 · 오답 풀이 · 채점 기준에 적힌 수 계산이 적힌 대로 나오는지 본다.
+ * 수만 있는 등식은 계산해 견주고, 같은 식을 «=» 로 되풀이한 것과 한 점뿐인 범위를 잡는다.
+ */
+const arithmetic = (text: string) => {
+  const faults: string[] = [];
+  let checked = 0;
+  for (const [, math] of text.matchAll(/\$([^$\n]+)\$/g)) {
+    const parts = math.split("=");
+    for (let k = 0; k + 1 < parts.length; k++) {
+      const a = parts[k].trim();
+      const b = parts[k + 1].trim();
+      if (a && a === b && !/^[a-z]$/.test(a)) faults.push(`같은 식: ${math}`);
+      const va = numeric(a.replace(/^.*(?:\\leq|\\geq|<|>|,)/, ""));
+      const vb = numeric(b.replace(/(?:\\leq|\\geq|<|>|,).*$/, ""));
+      if (va === null || vb === null) continue;
+      checked++;
+      if (Math.abs(va - vb) > 1e-9) faults.push(`계산: ${math}`);
+    }
+    const one = /(-?\d+)\\leq [a-z]\\leq (-?\d+)/.exec(math);
+    if (one && one[1] === one[2]) faults.push(`한 점의 범위: ${math}`);
+  }
+  return { faults, checked };
+};
 /** 글에 쓰면 안 되는 낱말 */
 const BANNED = /\?|필요충분조건|역행렬|행렬식|케일리|해밀턴|수학적 귀납법|수열/;
 
@@ -163,6 +207,31 @@ describe("행렬의 유형", () => {
         expect(text.replace(item.content, ""), f.id).not.toMatch(BANNED);
         expect(item.content.replace(/\?/g, ""), f.id).not.toMatch(BANNED);
       }
+  });
+  it("해설 · 오답 풀이 · 채점 기준의 수 계산은 적힌 대로 나온다", () => {
+    for (const [bad, n] of [
+      ["$a_{11}=-1=-1$", 1],
+      ["$3+4=8$", 1],
+      ["$4\\leq k\\leq 4$", 1],
+      ["$(-2)^2+1=6$", 1],
+      ["$\\frac{9}{2}+\\frac{1}{2}\\times (-6)=\\frac{3}{2}$", 0],
+      ["$2\\times 3-1=5$, $f(3)=27$", 0],
+    ] as const)
+      expect(arithmetic(bad).faults, bad).toHaveLength(n);
+    let checked = 0;
+    for (const f of families)
+      for (const item of itemsOf(f)) {
+        const note = f.high.notes.get(stableStringify(item.parameters));
+        const text = [
+          item.solution,
+          ...(note?.distractors ?? []),
+          JSON.stringify(item.rubric ?? "").replaceAll("\\\\", "\\"),
+        ].join("\n");
+        const r = arithmetic(text);
+        checked += r.checked;
+        expect(r.faults, f.id).toEqual([]);
+      }
+    expect(checked).toBeGreaterThan(300);
   });
   it("서술형의 채점 줄은 모두 다른 풀이와 흔한 오류를 실제로 계산해 본 줄이다", () => {
     let rows = 0;

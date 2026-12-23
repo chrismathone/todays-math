@@ -15,6 +15,7 @@ import {
   put,
   res,
   type Sum,
+  val,
 } from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { readRoads } from "./check";
@@ -56,6 +57,11 @@ const polyT = (terms: readonly (readonly [number, number])[], x = "x") => {
     })
     .join("");
   return out || "0";
+};
+/** 문자가 없는 유리수 식의 값 */
+const toNumber = (s: Sum) => {
+  const v = val(s);
+  return Number(v.n) / Number(v.d);
 };
 const C = (n: number, r: number) => {
   let v = 1;
@@ -247,117 +253,149 @@ export const m01c: readonly HighSpec[] = [
     difficulty: "심화상",
     title: "상수가 든 식으로 정한 성분에 대한 참과 거짓",
     ability: "reasoning",
-    plan: "성분을 상수 k의 식으로 나타내어, 두 성분의 차가 k에 관계없는지, 모든 성분의 합이 양수가 되는 자연수의 개수가 몇인지 각각 따진다.",
-    why: "두 성분의 차에서 k가 지워지는지를 식으로 보이고, 여섯 성분의 합에서 행과 열의 번호가 몇 번씩 더해지는지 세고, 부등식의 등호를 따져 자연수를 세어야 한다.",
+    plan: "성분을 상수 k의 식으로 나타내어, 두 성분의 차의 부호가 k의 범위에 따라 갈리는 곳을 찾고, 모든 성분의 합에 대한 이차부등식의 정수해를 세고, 두 성분의 합의 최솟값을 완전제곱식으로 구한다.",
+    why: "ㄱ은 k의 범위에 따라 참과 거짓이 갈리는 곳을 찾아 주어진 범위와 견주어야 하고, ㄴ은 여섯 성분의 합에서 같은 식이 몇 번 더해지는지 세어 이차부등식을 풀어야 하며, ㄷ은 최솟값을 주는 k가 정수가 아님을 보아야 한다.",
     concepts: [2],
-    pre: [VALUE, "m2-02-03-c5"],
-    prompt: `$2\\times 3$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=@$일 때, <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이다.)\n\n<보기>\nㄱ. $k$의 값에 관계없이 $a_{12}=a_{21}$이다.\nㄴ. 행렬 $A$의 모든 성분의 합이 양수가 되도록 하는 자연수 $k$의 개수는 $@$이다.\nㄷ. $k$의 값에 관계없이 $a_{13}<a_{22}$이다.`,
+    pre: [VALUE, "h1-02-26-c1"],
+    idle: {
+      slots: [1, 3, 4],
+      why: "ㄱ의 범위의 끝이나 ㄴ, ㄷ에 적힌 값을 바꾸어도, 그 설명이 이미 옳지 않거나 범위가 좁아지는 쪽이면 판단이 그대로이다.",
+    },
+    prompt: `$2\\times 3$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=@$일 때, <보기>에서 옳은 것만을 있는 대로 고른 것은? (단, $k$는 실수이다.)\n\n<보기>\nㄱ. $k>@$이면 $a_{12}>a_{21}$이다.\nㄴ. 행렬 $A$의 모든 성분의 합이 $@$보다 작도록 하는 정수 $k$의 개수는 $@$이다.\nㄷ. $a_{11}+a_{22}$의 최솟값은 $@$이다.`,
     args: [
-      [1, 0, true, 4],
-      [1, 2, false, 1],
-      [-1, 8, true, 5],
-      [0, 4, false, 3],
-      [2, -3, true, 2],
-    ] as [alpha: number, beta: number, honest: boolean, place: number][],
-    make(alpha: number, beta: number, honest: boolean, place: number) {
-      const jT =
-        alpha === 0
-          ? ""
-          : alpha === 1
-            ? "+j^2"
-            : alpha === -1
-              ? "-j^2"
-              : `${sgn(alpha)}j^2`;
-      const text = `i^2${jT}-k(i+j)${beta ? sgn(beta) : ""}`;
-      const a = (i: number, j: number) =>
-        [i * i + alpha * j * j + beta, i + j] as const;
-      const cT = (i: number, j: number) => {
-        const [c, s] = a(i, j);
-        return `${c}-${s}k`;
+      [1, 1, 51, true, false, 2],
+      [2, 0, 39, true, true, 4],
+      [-1, 2, 27, false, true, 3],
+      [3, 1, 111, true, true, 5],
+      [-2, 2, 99, true, false, 1],
+    ] as [
+      alpha: number,
+      c: number,
+      S: number,
+      honestB: boolean,
+      honestC: boolean,
+      place: number,
+    ][],
+    make(
+      alpha: number,
+      c: number,
+      S: number,
+      honestB: boolean,
+      honestC: boolean,
+      place: number,
+    ) {
+      need(alpha !== 0, "열의 번호가 쓰이지 않습니다.");
+      const jT = alpha === 1 ? "+j" : alpha === -1 ? "-j" : `${sgn(alpha)}j`;
+      const text = `(i-k)^2${jT}`;
+      // a_12 - a_21 = 2k - 3 + alpha 이고, 0이 되는 k가 t이다.
+      const t = (3 - alpha) / 2;
+      const okA = c >= t;
+      const diffT = linT([2, 0, alpha - 3], "k", "y");
+      // 모든 성분의 합 f(k) = 6k^2 - 18k + 15 + 12alpha, 흔한 오류로는 2k^2 - 6k + 5 + 12alpha
+      const f = (k: number) => 6 * k * k - 18 * k + 15 + 12 * alpha;
+      const g = (k: number) => 2 * k * k - 6 * k + 5 + 12 * alpha;
+      const below = (h: (k: number) => number) => {
+        const ks: number[] = [];
+        for (let k = -60; k <= 60; k++) if (h(k) < S) ks.push(k);
+        return ks;
       };
-      const d1 = a(1, 2)[0] - a(2, 1)[0];
-      const d2 = a(1, 3)[0] - a(2, 2)[0];
-      const S0 = 15 + 28 * alpha + 6 * beta;
-      const count = (S: number, per: number) => {
-        let t = 0;
-        while (S - per * (t + 1) > 0) t++;
-        return t;
-      };
-      const real = count(S0, 21);
-      const slip = count(S0, 9);
-      need(real !== slip, "흔한 오류로 센 값이 같습니다.");
-      const c = honest ? real : slip;
-      // 잘못 판단한 계산이 실제로 반대의 판단을 내는지 확인한다.
-      const swapD2 = 9 + alpha - (4 + 4 * alpha);
-      const flatD2 = 1 + 3 * alpha - (4 + 2 * alpha);
-      if (d2 < 0) need(swapD2 >= 0, "ㄷ의 잘못된 판단이 같은 결론을 냅니다.");
-      else need(flatD2 < 0, "ㄷ의 잘못된 판단이 같은 결론을 냅니다.");
+      const ks = below(f);
+      const slipKs = below(g);
+      // S가 경계의 값이어야 S를 바꾸었을 때 개수가 바뀐다.
+      need(f(ks[0] - 1) === S, "ㄴ의 기준이 경계의 값이 아닙니다.");
+      need(
+        ks.length >= 2 && slipKs.length !== ks.length,
+        "ㄴ의 흔한 오류가 같은 개수를 냅니다.",
+      );
+      const N = honestB ? ks.length : slipKs.length;
+      // a_11 + a_22 = 2k^2 - 6k + 5 + 3alpha 의 최솟값은 k = 3/2 에서 1/2 + 3alpha, 정수로만 보면 1 + 3alpha
+      const low = 0.5 + 3 * alpha;
+      const slipLow = 1 + 3 * alpha;
+      const m = honestC ? low : slipLow;
+      const [lo, hi] = [ks[0], ks.at(-1)!];
+      // ㄱ을 잘못 판단하는 실제 실수: 전개를 잘못해 차를 상수로 보거나, 한 값만 넣어 본 것
+      const slipA = alpha - 3;
+      if (okA) need(slipA <= 0, "ㄱ의 잘못된 판단이 같은 결론을 냅니다.");
+      else
+        need(
+          c < t && 2 * (c + 1) - 3 + alpha > 0,
+          "ㄱ의 잘못된 판단이 같은 결론을 냅니다.",
+        );
       const claims: [string, boolean, string, string][] = [
         [
           "",
-          d1 === 0,
-          `$a_{12}=${cT(1, 2)}$, $a_{21}=${cT(2, 1)}$이므로 $a_{12}-a_{21}=${d1}$이다.`,
-          d1 === 0
-            ? "ㄱ에서 $-k(i+j)$를 $-ki+j$로 잘못 풀어 $a_{12}$와 $a_{21}$이 다르다고 판단했다."
-            : "ㄱ에서 $a_{12}$와 $a_{21}$의 $k$의 계수가 같은 것만 보고 옳다고 판단했다.",
+          okA,
+          `$a_{12}=(1-k)^2${sgn(2 * alpha)}$, $a_{21}=(2-k)^2${sgn(alpha)}$이므로 $a_{12}-a_{21}=${diffT}$이고, $a_{12}>a_{21}$은 $k>${frT(t)}$와 같다. ${
+            okA
+              ? c === t
+                ? `따라서 $k>${c}$이면 $a_{12}>a_{21}$이다.`
+                : `$${c}>${frT(t)}$이므로 $k>${c}$이면 $k>${frT(t)}$이고 $a_{12}>a_{21}$이다.`
+              : `$k=${frT(t)}$이면 $k>${c}$이지만 $a_{12}=a_{21}$이다.`
+          }`,
+          okA
+            ? `ㄱ에서 $(i-k)^2$을 $i^2-2k+k^2$으로 잘못 전개하여 $a_{12}-a_{21}=${slipA}$로 구하고 옳지 않다고 판단했다.`
+            : `ㄱ에서 $k=${c + 1}$ 하나만 넣어 $a_{12}-a_{21}=${2 * (c + 1) - 3 + alpha}$로 구하고 옳다고 판단했다.`,
         ],
         [
           "",
-          honest,
-          `모든 성분의 합은 $i^2$이 $1$, $4$로 세 번씩, $j^2$이 $1$, $4$, $9$로 두 번씩 더해지고, $i+j$의 합은 $3\\times (1+2)+2\\times (1+2+3)=21$이므로 $${S0}-21k$이다. $${S0}-21k>0$에서 $k<${frT(S0 / 21)}$이므로 자연수 $k$의 개수는 $${real}$이다.${honest ? "" : ` 이것은 $${c}$와 다르다.`}`,
-          honest
-            ? `ㄴ에서 $i+j$의 합을 $(1+2)+(1+2+3)=9$로 세어 자연수 $k$의 개수를 $${slip}$로 구하고 옳지 않다고 판단했다.`
-            : `ㄴ에서 $i+j$의 합을 $(1+2)+(1+2+3)=9$로 세어 자연수 $k$의 개수를 $${slip}$로 구하고 옳다고 판단했다.`,
+          honestB,
+          `$(1-k)^2$과 $(2-k)^2$이 세 번씩 더해지고 열의 번호에서 오는 항은 두 행에서 $${alpha === 1 ? "" : `${wrap(alpha)}\\times `}(1+2+3)$씩 더해지므로 모든 성분의 합은 $f(k)=6k^2-18k${sgn(15 + 12 * alpha)}$이다. $f(k)$는 $k=\\frac{3}{2}$에 대하여 대칭이고 $f(${hi})=${f(hi)}<${S}$, $f(${hi + 1})=${f(hi + 1)}\\geq ${S}$이므로 $f(k)<${S}$인 정수 $k$는 $${lo}$부터 $${hi}$까지 $${ks.length}$개이다.`,
+          `ㄴ에서 $(1-k)^2$과 $(2-k)^2$을 한 번씩만 더해 정수 $k$의 개수를 $${slipKs.length}$로 구하고 ${honestB ? "옳지 않다고" : "옳다고"} 판단했다.`,
         ],
         [
           "",
-          d2 < 0,
-          `$a_{13}=${cT(1, 3)}$, $a_{22}=${cT(2, 2)}$이므로 $a_{13}-a_{22}=${d2}$이고, $k$가 지워진다.`,
-          d2 < 0
-            ? "ㄷ에서 $a_{13}$에 $i=3$, $j=1$을 넣어 옳지 않다고 판단했다."
-            : "ㄷ에서 $a_{13}$을 구할 때 $j^2$ 대신 $j$를 넣어 옳다고 판단했다.",
+          honestC,
+          `$a_{11}+a_{22}=(1-k)^2+(2-k)^2${sgn(3 * alpha)}=2\\left(k-\\frac{3}{2}\\right)^2${low > 0 ? "+" : "-"}${frT(Math.abs(low))}$이므로 최솟값은 $k=\\frac{3}{2}$일 때 $${frT(low)}$이다.`,
+          `ㄷ에서 $k$를 정수로만 생각하여 $k=1$일 때의 값 $${slipLow}$를 최솟값으로 보고 ${honestC ? "옳지 않다고" : "옳다고"} 판단했다.`,
         ],
       ];
       const { answer, wrong } = boxed(claims, place);
       return {
-        branch: honest ? "ㄴ의 개수가 맞음" : "ㄴ의 개수가 틀림",
-        slots: [text, c],
+        branch: okA ? "ㄱ의 범위가 충분함" : "ㄱ의 범위가 모자람",
+        slots: [text, c, S, N, frT(m)],
         answer,
         steps: [
-          `$a_{ij}$에 행과 열의 번호를 넣으면 각 성분은 $k$의 일차식이다.`,
+          `$a_{ij}$에 행과 열의 번호를 넣으면 각 성분은 $k$의 이차식이다.`,
           ...claims.map(
-            (cl, t) =>
-              `${"ㄱㄴㄷ"[t]}. ${cl[2]} 그러므로 ${"ㄱㄴㄷ"[t]}은 ${cl[1] ? "옳다" : "옳지 않다"}.`,
+            (cl, n) =>
+              `${"ㄱㄴㄷ"[n]}. ${cl[2]} 그러므로 ${"ㄱㄴㄷ"[n]}은 ${cl[1] ? "옳다" : "옳지 않다"}.`,
           ),
           `옳은 것은 ${answer}이다.`,
         ],
         wrong,
       };
     },
-    check([text, c]) {
+    check([text, c, S, N, m]) {
       const cell = (i: number, j: number) =>
         E(text.replace(/i/g, `(${i})`).replace(/j/g, `(${j})`));
-      const at0 = (s: Sum, k: number) => int(put(s, "k", k));
+      const value = (s: Sum, k: number) => toNumber(put(s, "k", fr(k)));
+      // ㄱ: a_12 - a_21 은 k의 일차식이다. 기울기가 양수이면 k>c 에서 늘 양수인지는 k=c 에서의 값으로 가른다.
       const d1 = minus(cell(1, 2), cell(2, 1));
-      const d2 = minus(cell(1, 3), cell(2, 2));
-      const okA = at0(d1, 0) === 0 && at0(d1, 1) === 0;
-      const okC = at0(d2, 0) === at0(d2, 1) && at0(d2, 0) < 0;
+      const slope = value(d1, 1) - value(d1, 0);
+      const C0 = int(E(c));
+      const okA = slope > 0 && value(d1, C0) >= 0;
+      // ㄴ: 모든 성분의 합이 S보다 작은 정수 k
       let total: Sum = new Map();
       for (let i = 1; i <= 2; i++)
         for (let j = 1; j <= 3; j++)
           total = minus(total, minus(new Map(), cell(i, j)));
-      need(
-        at0(total, 1) < at0(total, 0),
-        "모든 성분의 합이 k가 커질수록 작아지지 않습니다.",
-      );
-      let real = 0;
-      while (at0(total, real + 1) > 0) real++;
-      const okB = real === int(E(`${c}`));
+      const bound = int(E(S));
+      let count = 0;
+      for (let k = -60; k <= 60; k++) if (value(total, k) < bound) count++;
+      const okB = count === int(E(N));
+      // ㄷ: a_11 + a_22 는 k의 이차식이다. 세 점에서 계수를 구해 꼭짓점의 값을 얻는다.
+      const s2 = minus(cell(1, 1), minus(new Map(), cell(2, 2)));
+      const [t0, t1, t2] = [0, 1, -1].map((k) => value(s2, k));
+      const A2 = (t1 + t2) / 2 - t0;
+      const A1 = (t1 - t2) / 2;
+      need(A2 > 0, "최솟값이 없습니다.");
+      const low = t0 - (A1 * A1) / (4 * A2);
+      const okC = Math.abs(low - toNumber(E(m))) < 1e-9;
       return res(
-        ["ㄱ", "ㄴ", "ㄷ"].filter((_x, t) => [okA, okB, okC][t]).join(", "),
-        [eq("a_{12}-a_{21}", at0(d1, 0))],
-        [eq("", total), eq("", int(E(`${c}`)))],
-        [eq("a_{13}-a_{22}", at0(d2, 0))],
+        ["ㄱ", "ㄴ", "ㄷ"].filter((_x, n) => [okA, okB, okC][n]).join(", "),
+        [eq("a_{12}-a_{21}", d1)],
+        [eq("", count)],
+        [eq("", fr(low))],
       );
     },
   }),
@@ -435,11 +473,11 @@ export const m01c: readonly HighSpec[] = [
           [
             [2, 1],
             [1, 2],
-            [2, 2],
           ],
           [
             [2, 2],
             [1, 1],
+            [1, 2],
           ],
         ],
       ],
@@ -582,7 +620,11 @@ export const m01c: readonly HighSpec[] = [
         steps: [
           `두 행렬이 같으므로 $x-y=k$, $xy=${B}$이다.`,
           `$y=x-k$를 대입하면 $x(x-k)=${B}$, 곧 $x^2-kx${moved}=0$이다. 이 방정식의 실근 $x$마다 $y$가 하나씩 정해지므로 $f(k)$는 이 이차방정식의 서로 다른 실근의 개수이다.`,
-          `판별식을 $D$라 하면 $D=k^2+${/^[a-z]$/.test(B) ? `4${B}` : /^-?\d+$/.test(B) ? `4\\times ${wrap(Number(B))}` : `4(${B})`}=${Dt}$이다.`,
+          `판별식을 $D$라 하면 $D=${(() => {
+            const middle = `k^2+${/^[a-z]$/.test(B) ? `4${B}` : /^-?\d+$/.test(B) ? `4\\times ${wrap(Number(B))}` : `4(${B})`}`;
+            // 정리한 식이 처음 식과 같으면 한 번만 쓴다.
+            return middle === Dt ? Dt : `${middle}=${Dt}`;
+          })()}$이다.`,
           rangeT,
           `$${-M}\\leq k\\leq ${M}$인 정수 $k$ 가운데 $f(k)=2$인 것은 ${listT(two)}의 $${two.length}$개이고, ${one.length ? `$f(k)=1$인 것은 ${listT(one)}의 $${one.length}$개이다.` : "$f(k)=1$인 것은 없다."} 나머지 정수 $k$에서는 $f(k)=0$이다.`,
           `따라서 구하는 값은 $2\\times ${two.length}+1\\times ${one.length}=${v}$이다.`,
@@ -628,7 +670,7 @@ export const m01c: readonly HighSpec[] = [
           [1, 1, 0],
           [0, 1, 0],
         ],
-        ["D", "P"],
+        ["P", "Q"],
         15,
       ],
       [
@@ -636,23 +678,23 @@ export const m01c: readonly HighSpec[] = [
           [0, 1, 0],
           [1, 0, 1],
         ],
-        ["Q", "D"],
-        9,
+        ["P", "Q"],
+        3,
       ],
       [
         [
           [1, 0, 0],
           [0, 0, 1],
         ],
-        ["Q", "P"],
-        4,
+        ["P", "Q"],
+        10,
       ],
       [
         [
           [1, 1, 1],
           [0, 1, 0],
         ],
-        ["D", "Q"],
+        ["P", "Q"],
         8,
       ],
     ] as [m: number[][], towns: string[], n: number][],
@@ -786,7 +828,7 @@ export const m01c: readonly HighSpec[] = [
       [-2, 3],
       [1, 2],
       [-4, 1],
-      [-3, 4],
+      [-3, 5],
       [2, 5],
     ] as [r1: number, r2: number][],
     make(r1: number, r2: number) {
@@ -835,7 +877,9 @@ export const m01c: readonly HighSpec[] = [
             inside
               ? `$k=${frT(h)}$는 $k$의 범위에 들지 않으므로, 범위의 끝에서 $k=${r1}$일 때 $${F(r1)}$, $k=${r2}$일 때 $${F(r2)}$이고, 최솟값은 $k=${at2}$일 때 $${frT(best)}$이다.`
               : `$k=${frT(h)}$는 $k\\leq ${r1}$를 만족시키므로 최솟값은 $k=${frT(h)}$일 때 $${frT(best)}$이다.`,
-            "최솟값을 구했으나 $k$의 범위를 확인하지 않았다.",
+            inside
+              ? "범위의 끝에서 값을 구했으나 한쪽 끝의 값만 구했다."
+              : "최솟값을 구했으나 $k$의 범위를 확인하지 않았다.",
             inside
               ? [
                   `$k\\leq ${r1}$에서는 $k$가 작아질수록, $k\\geq ${r2}$에서는 $k$가 커질수록 값이 커지므로 두 끝의 값만 견주어도 된다.`,

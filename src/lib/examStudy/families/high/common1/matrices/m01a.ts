@@ -100,6 +100,71 @@ export function roadFigure(
   });
 }
 const rm = (s: string) => `\\mathrm{${s}}`;
+/**
+ * 길 그림 문항에서 묻는 정류장. keep은 마을 P, Q와의 길(0 또는 1)로 그 정류장인지를 가르고,
+ * slip은 실제로 흔히 잘못 세는 정류장이다.
+ */
+type RoadAsk = "both" | "one" | "none" | "first" | "any";
+const ROAD_ASK: Record<
+  RoadAsk,
+  {
+    text: string;
+    branch: string;
+    cols: string;
+    other: string;
+    keep: (p: number, q: number) => boolean;
+    slip: (p: number, q: number) => boolean;
+    slipText: string;
+  }
+> = {
+  both: {
+    text: "두 마을과 모두 길로 이어진",
+    branch: "두 마을과 모두 이어진 정류장",
+    cols: "같은 열의 두 성분이 모두 $1$인 열",
+    other: "같은 열의 두 성분의 곱이 $1$인 열을 세어도 된다.",
+    keep: (p, q) => p === 1 && q === 1,
+    slip: (p, q) => p + q > 0,
+    slipText: "두 마을 가운데 적어도 한 마을과 이어진 정류장을 세어",
+  },
+  one: {
+    text: "두 마을 가운데 한 마을하고만 길로 이어진",
+    branch: "한 마을하고만 이어진 정류장",
+    cols: "같은 열의 두 성분 가운데 하나만 $1$인 열",
+    other: "같은 열의 두 성분의 합이 $1$인 열을 세어도 된다.",
+    keep: (p, q) => p + q === 1,
+    slip: (p, q) => p + q > 0,
+    slipText: "두 마을 가운데 적어도 한 마을과 이어진 정류장을 세어",
+  },
+  none: {
+    text: "어느 마을과도 길로 이어지지 않은",
+    branch: "어느 마을과도 이어지지 않은 정류장",
+    cols: "같은 열의 두 성분이 모두 $0$인 열",
+    other: "같은 열의 두 성분의 합이 $0$인 열을 세어도 된다.",
+    keep: (p, q) => p + q === 0,
+    slip: (p, q) => p * q === 0,
+    slipText: "같은 열의 두 성분 가운데 하나라도 $0$인 열을 세어",
+  },
+  first: {
+    text: "마을 P와는 길로 이어지고 마을 Q와는 길로 이어지지 않은",
+    branch: "한쪽 마을과만 이어진 정류장",
+    cols: "제$1$행의 성분은 $1$이고 제$2$행의 성분은 $0$인 열",
+    other:
+      "같은 열에서 제$1$행의 성분에서 제$2$행의 성분을 뺀 값이 $1$인 열을 세어도 된다.",
+    keep: (p, q) => p === 1 && q === 0,
+    slip: (p) => p === 1,
+    slipText: "마을 Q와의 길을 따지지 않고 마을 P와 이어진 정류장을 모두 세어",
+  },
+  any: {
+    text: "두 마을 가운데 적어도 한 마을과 길로 이어진",
+    branch: "적어도 한 마을과 이어진 정류장",
+    cols: "같은 열의 두 성분 가운데 적어도 하나가 $1$인 열",
+    other:
+      "정류장의 개수 $3$에서 두 성분이 모두 $0$인 열의 개수를 빼어도 된다.",
+    keep: (p, q) => p + q > 0,
+    slip: (p, q) => p === 1 && q === 1,
+    slipText: "두 마을과 모두 이어진 정류장만 세어",
+  },
+};
 
 export const m01a: readonly HighSpec[] = [
   /* ── 기본 ── */
@@ -186,6 +251,16 @@ export const m01a: readonly HighSpec[] = [
         ts.reduce((s, [c, i, j]) => s + c * f(i, j), 0);
       const v = value(read);
       const expr = comboT(terms.map(([c, i, j]) => [c, at("a", i, j)]));
+      // 행과 열의 번호를 바꾸어 읽을 수 있는 성분은 바꾼 자리가 행렬 안에 있는 것뿐이다.
+      const swappable = terms.filter(
+        ([, i, j]) => i !== j && j <= A.length && i <= A[0].length,
+      );
+      const swapT = swappable
+        .map(
+          ([, i, j]) =>
+            `$${at("a", i, j)}$를 제$${j}$행 제$${i}$열의 성분 $${read(j, i)}$`,
+        )
+        .join(", ");
       return {
         branch: terms.some(([c, i, j]) => c < 0 && read(i, j) < 0)
           ? "음수인 성분을 뺌"
@@ -201,8 +276,12 @@ export const m01a: readonly HighSpec[] = [
           v,
           [
             [
-              value((i, j) => (i <= 2 && j <= 2 ? read(j, i) : read(i, j))),
-              "$a_{12}$를 제$2$행 제$1$열의 성분으로 읽는 것처럼 행과 열의 번호를 바꾸어 읽었다.",
+              value((i, j) =>
+                swappable.some(([, a, b]) => a === i && b === j)
+                  ? read(j, i)
+                  : read(i, j),
+              ),
+              `행과 열의 번호를 바꾸어 ${swapT}로 읽었다.`,
             ],
             [
               value((i, j) => read(3 - i, j)),
@@ -387,10 +466,14 @@ export const m01a: readonly HighSpec[] = [
         const cells: string[] = [];
         for (let i = 1; i <= m; i++)
           for (let j = 1; j <= n; j++)
-            if (pick(i, j) === k)
+            if (pick(i, j) === k) {
+              const filled = putIJ(texts[k], i, j);
+              const v = `${A[i - 1][j - 1]}`;
+              // 식에 문자가 없어 넣은 식이 값 그대로이면 한 번만 쓴다.
               cells.push(
-                `$${at("a", i, j)}=${putIJ(texts[k], i, j)}=${A[i - 1][j - 1]}$`,
+                `$${at("a", i, j)}=${filled === v ? "" : `${filled}=`}${v}$`,
               );
+            }
         return `${kinds[k]} 성분은 ${cells.join(", ")}이다.`;
       };
       return {
@@ -614,62 +697,63 @@ export const m01a: readonly HighSpec[] = [
     concepts: [1, 4],
     pre: [VALUE, "m1-03-13-c5"],
     figure: { only: "마을과 정류장을 잇는 길" },
-    prompt: `다음 그림은 두 마을 $\\mathrm{@}$, $\\mathrm{@}$와 세 정류장 $\\mathrm{A}$, $\\mathrm{B}$, $\\mathrm{C}$ 사이에 놓인 길을 선으로 나타낸 것이다. $i$번째 마을과 $j$번째 정류장을 잇는 길이 있으면 $1$, 없으면 $0$을 $(i, j)$ 성분으로 하는 행렬 $M$을 구하고, 두 마을과 모두 길로 이어진 정류장의 개수를 구하시오. 그 과정을 서술하시오. (단, 마을과 정류장은 위에 적은 차례로 센다.)`,
+    prompt: `다음 그림은 두 마을 $\\mathrm{P}$, $\\mathrm{Q}$와 세 정류장 $\\mathrm{A}$, $\\mathrm{B}$, $\\mathrm{C}$ 사이에 놓인 길을 선으로 나타낸 것이다. $i$번째 마을과 $j$번째 정류장을 잇는 길이 있으면 $1$, 없으면 $0$을 $(i, j)$ 성분으로 하는 행렬 $M$을 구하고, @ 정류장의 개수를 구하시오. 그 과정을 서술하시오. (단, 마을과 정류장은 위에 적은 차례로 센다.)`,
     args: [
       [
         [
           [1, 1, 0],
           [0, 1, 1],
         ],
-        ["P", "Q"],
+        "both",
       ],
       [
         [
           [1, 0, 1],
-          [1, 1, 1],
+          [0, 1, 1],
         ],
-        ["D", "P"],
+        "one",
       ],
       [
         [
           [1, 0, 0],
-          [0, 1, 1],
+          [0, 0, 1],
         ],
-        ["Q", "D"],
+        "none",
       ],
       [
         [
           [1, 1, 1],
           [0, 1, 0],
         ],
-        ["Q", "P"],
+        "first",
       ],
       [
         [
-          [0, 1, 1],
-          [0, 1, 0],
+          [1, 0, 1],
+          [1, 1, 0],
         ],
-        ["D", "Q"],
+        "any",
       ],
-    ] as [M: number[][], towns: string[]][],
-    make(M: number[][], towns: string[]) {
-      const both = [0, 1, 2].filter((j) => M[0][j] && M[1][j]);
-      const any = [0, 1, 2].filter((j) => M[0][j] || M[1][j]).length;
-      const k = both.length;
-      const T = [0, 1, 2].map((j) => [M[0][j], M[1][j]]);
+    ] as [M: number[][], kind: RoadAsk][],
+    make(M: number[][], kind: RoadAsk) {
+      const towns = ["P", "Q"];
       const names = ["A", "B", "C"];
+      const ask = ROAD_ASK[kind];
+      const cols = [0, 1, 2].filter((j) => ask.keep(M[0][j], M[1][j]));
+      const slip = [0, 1, 2].filter((j) => ask.slip(M[0][j], M[1][j])).length;
+      const k = cols.length;
+      need(slip !== k, "흔한 오류로도 같은 개수가 나옵니다.");
+      const T = [0, 1, 2].map((j) => [M[0][j], M[1][j]]);
       const cells = M.flatMap((r, i) =>
         r.map((v, j) => `$${at("m", i + 1, j + 1)}=${v}$`),
       ).join(", ");
       return {
-        branch: k
-          ? "두 마을과 모두 이어진 정류장이 있음"
-          : "두 마을과 모두 이어진 정류장이 없음",
-        slots: towns,
+        branch: ask.branch,
+        slots: [ask.text],
         answer: `$M=${mat(M)}$, $${k}$`,
         figure: roadFigure(M, towns, names),
         steps: [
-          `$M$의 행은 마을, 열은 정류장을 나타내므로 $M$은 행이 $2$개, 열이 $3$개인 행렬이다.`,
+          `$M$의 $(i, j)$ 성분을 $m_{ij}$로 나타낸다. $M$의 행은 마을, 열은 정류장을 나타내므로 $M$은 행이 $2$개, 열이 $3$개인 행렬이다.`,
           row(
             `그림에서 길을 읽으면 ${cells}이므로 $M=${mat(M)}$이다.`,
             `그림에서 성분을 읽었으나 성분 가운데 하나를 잘못 적었다.`,
@@ -680,25 +764,23 @@ export const m01a: readonly HighSpec[] = [
             ],
             mat(M),
           ),
-          `두 마을과 모두 이어진 정류장은 같은 열의 두 성분이 모두 $1$인 열이 나타낸다.`,
+          `${ask.text} 정류장은 ${ask.cols}이 나타낸다.`,
           row(
             k
-              ? `같은 열의 두 성분이 모두 $1$인 것은 ${both.map((j) => `제$${j + 1}$열`).join("과 ")}이므로 구하는 정류장은 ${both.map((j) => `$${rm(names[j])}$`).join(", ")}이고 그 개수는 $${k}$이다.`
-              : `같은 열의 두 성분이 모두 $1$인 열이 없으므로 구하는 정류장의 개수는 $${k}$이다.`,
+              ? `그런 열은 ${cols.map((j) => `제$${j + 1}$열`).join(", ")}이므로 구하는 정류장은 ${cols.map((j) => `$${rm(names[j])}$`).join(", ")}이고 그 개수는 $${k}$이다.`
+              : `그런 열이 없으므로 구하는 정류장의 개수는 $${k}$이다.`,
             `같은 열의 두 성분을 견주었으나 개수를 잘못 셌다.`,
-            [`같은 열의 두 성분의 곱이 $1$인 열을 세어도 된다.`, k],
-            [
-              `두 마을 가운데 적어도 한 마을과 이어진 정류장을 세어 $${any}$으로 답했다.`,
-              any,
-            ],
+            [ask.other, k],
+            [`${ask.slipText} $${slip}$으로 답했다.`, slip],
             k,
           ),
-          `따라서 $M=${mat(M)}$이고, 두 마을과 모두 이어진 정류장의 개수는 $${k}$이다.`,
+          `따라서 $M=${mat(M)}$이고, ${ask.text} 정류장의 개수는 $${k}$이다.`,
         ],
       };
     },
-    check(towns, _f, _c, _g, figure) {
+    check([text], _f, _c, _g, figure) {
       const r = readRoads(figure);
+      const towns = ["P", "Q"];
       const stops = ["A", "B", "C"];
       need(
         r.names.length === 5 &&
@@ -708,14 +790,21 @@ export const m01a: readonly HighSpec[] = [
       const M = towns.map((t) => stops.map((p) => r.roads(t, p)));
       need(
         !r.roads(towns[0], towns[1]) &&
-          ["PQ", "PR", "QR"].every((p) => !r.roads(p[0], p[1])),
+          ["AB", "AC", "BC"].every((p) => !r.roads(p[0], p[1])),
         "마을끼리나 정류장끼리 잇는 길이 있습니다.",
       );
       need(
         M.flat().every((v) => v <= 1),
         "같은 두 곳을 잇는 길이 둘 이상입니다.",
       );
-      const k = [0, 1, 2].filter((j) => M[0][j] && M[1][j]).length;
+      // 묻는 정류장의 뜻은 발문의 글에서 읽는다.
+      const kind = (Object.keys(ROAD_ASK) as RoadAsk[]).find(
+        (key) => ROAD_ASK[key].text === text,
+      );
+      need(!!kind, "묻는 정류장을 읽을 수 없습니다.");
+      const k = [0, 1, 2].filter((j) =>
+        ROAD_ASK[kind!].keep(M[0][j], M[1][j]),
+      ).length;
       return {
         ...res(
           `$M=${showM(M).slice(1, -1)}$, $${k}$`,
@@ -825,7 +914,7 @@ export const m01a: readonly HighSpec[] = [
       [
         [8, 5, 7],
         [6, 9, 4],
-        [3, 1, "갑", "독서"],
+        [1, 2, "을", "축구"],
         [
           "을",
           [
@@ -855,7 +944,7 @@ export const m01a: readonly HighSpec[] = [
       [
         [9, 3, 6],
         [5, 7, 2],
-        [2, 2, "을", "미술"],
+        [2, 1, "갑", "미술"],
         [
           "갑",
           [
@@ -884,7 +973,7 @@ export const m01a: readonly HighSpec[] = [
       [
         [7, 10, 4],
         [3, 6, 11],
-        [3, 2, "을", "독서"],
+        [1, 2, "을", "축구"],
         [
           "갑",
           [
@@ -917,6 +1006,13 @@ export const m01a: readonly HighSpec[] = [
       const A = [0, 1, 2].map((c) => [first[c], second[c]]);
       const name = at("a", i, j);
       const okRead = classes[j - 1] === cls && clubs[i - 1] === club;
+      // 행과 열을 표의 행과 열로 읽으면 a_ij는 표의 제i행(반) 제j열(동아리)의 수이다.
+      need(
+        i <= 2 && i !== j,
+        "표의 자리로 읽을 수 없거나 바꾸어 읽어도 같은 자리입니다.",
+      );
+      const misRead = classes[i - 1] === cls && clubs[j - 1] === club;
+      need(misRead !== okRead, "표의 자리로 읽어도 ㄱ의 판단이 같습니다.");
       const expr = terms.map(([p, q]) => at("a", p, q)).join("+");
       const exprV = terms.reduce((s, [p, q]) => s + A[p - 1][q - 1], 0);
       const whoseRow = whose === "갑" ? first : second;
@@ -945,9 +1041,7 @@ export const m01a: readonly HighSpec[] = [
           "",
           okRead,
           `$${name}$의 값은 $${j}$번째 반 ${classes[j - 1]}에서 $${i}$번째 동아리 ${clubs[i - 1]}에 가입한 학생 수이다.`,
-          okRead
-            ? `ㄱ에서 $${name}$의 행과 열을 표의 행과 열로 읽어 옳지 않다고 판단했다.`
-            : `ㄱ에서 $${name}$의 행과 열을 표의 행과 열로 읽어 옳다고 판단했다.`,
+          `ㄱ에서 $${name}$를 표의 제$${i}$행 제$${j}$열의 수, 곧 ${classes[i - 1]}반에서 ${clubs[j - 1]} 동아리에 가입한 학생 수로 읽어 ${okRead ? "옳지 않다고" : "옳다고"} 판단했다.`,
         ],
         [
           "",
@@ -1039,7 +1133,7 @@ export const m01a: readonly HighSpec[] = [
     prompt: `$@\\times @$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=mi+nj$이다. $a_{@}=@$이고 행렬 $A$의 모든 성분의 합이 $@$일 때, $a_{@}$의 값을 구하시오. (단, $m$, $n$은 상수이다.)`,
     args: [
       [2, 3, -1, 3, [1, 2], [2, 3]],
-      [3, 2, 3, -1, [2, 1], [3, 1]],
+      [3, 2, 2, -3, [2, 2], [3, 1]],
       [2, 3, 4, -1, [1, 3], [2, 2]],
       [3, 2, -2, 5, [1, 2], [3, 1]],
       [2, 3, 5, -3, [2, 1], [1, 3]],
@@ -1118,36 +1212,55 @@ export const m01a: readonly HighSpec[] = [
     difficulty: "응용",
     title: "절댓값으로 정한 성분의 가장 큰 값과 가장 작은 값",
     ability: "calculation",
-    plan: "번호를 넣은 식의 부호를 따져 절댓값을 구하고 모든 성분을 견준다.",
-    why: "성분마다 절댓값 안의 부호가 달라 모두 구해 견주어야 한다.",
+    plan: "주어진 성분의 절댓값에서 상수의 두 후보를 구해 부호의 조건으로 하나를 고르고, 번호를 넣은 식의 절댓값을 모두 구해 견준다.",
+    why: "절댓값이 주어진 성분에서 상수가 둘로 갈려 조건으로 골라야 하고, 성분마다 절댓값 안의 부호가 달라 모두 구해 견주어야 한다.",
     concepts: [2],
     pre: [ABS, VALUE],
-    prompt: `$@\\times @$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=|@|$일 때, 행렬 $A$의 성분 가운데 가장 큰 값과 가장 작은 값의 합을 구하시오.`,
+    prompt: `$@\\times @$ 행렬 $A$의 $(i, j)$ 성분 $a_{ij}$가 $a_{ij}=|@+k|$이다. $a_{11}=@$이고 $@$일 때, 행렬 $A$의 성분 가운데 가장 큰 값과 가장 작은 값의 합을 구하시오. (단, $k$는 상수이다.)`,
     args: [
-      [2, 3, [3, -2, 0]],
-      [3, 2, [1, -3, 0]],
-      [2, 3, [3, -4, -1]],
-      [3, 2, [3, -5, 1]],
-      [2, 3, [4, -2, 1]],
-    ] as [m: number, n: number, f: [number, number, number]][],
-    make(m: number, n: number, f: [number, number, number]) {
-      const text = linT(f, "i", "j");
-      const inner = (i: number, j: number) => f[0] * i + f[1] * j + f[2];
-      const A = grid(m, n, (i, j) => Math.abs(inner(i, j)));
-      const all = A.flat();
-      const [hi, lo] = [Math.max(...all), Math.min(...all)];
+      [2, 3, [3, -2], 1],
+      [3, 2, [1, -3], -2],
+      [2, 3, [3, -4], -1],
+      [3, 2, [3, -5], 9],
+      [2, 3, [4, -3], -6],
+    ] as [m: number, n: number, f: [number, number], k: number][],
+    make(m: number, n: number, [a, b]: [number, number], k: number) {
+      const text = linT([a, b, 0], "i", "j");
+      const value = (kk: number) =>
+        grid(m, n, (i, j) => Math.abs(a * i + b * j + kk));
+      const A = value(k);
+      const v = A[0][0];
+      const c0 = a + b;
+      const [k1, k2] = [v - c0, -v - c0];
+      const other = k1 === k ? k2 : k1;
+      need(
+        v > 0 && Math.sign(other) !== Math.sign(k),
+        "부호의 조건으로 상수가 하나로 정해지지 않습니다.",
+      );
+      const cond = k > 0 ? "k>0" : "k<0";
+      const extremes = (B: number[][]) => {
+        const all = B.flat();
+        return [Math.max(...all), Math.min(...all)] as const;
+      };
+      const [hi, lo] = extremes(A);
+      need(
+        extremes(value(other)).reduce((s, x) => s + x, 0) !== hi + lo,
+        "다른 상수로도 같은 답이 나옵니다.",
+      );
+      const withK = linT([a, b, k], "i", "j");
       const line = (i: number) =>
         `제$${i}$행은 ${Array.from(
           { length: n },
           (_, j) =>
-            `$${at("a", i, j + 1)}=|${putIJ(text, i, j + 1)}|=${A[i - 1][j]}$`,
+            `$${at("a", i, j + 1)}=|${putIJ(withK, i, j + 1)}|=${A[i - 1][j]}$`,
         ).join(", ")}이다.`;
       return {
         branch: lo ? "가장 작은 값이 양수" : "가장 작은 값이 0",
-        slots: [m, n, text],
+        slots: [m, n, text, v, cond],
         answer: `$${hi + lo}$`,
         steps: [
-          `$a_{ij}$는 $i$에 행의 번호, $j$에 열의 번호를 넣은 식의 절댓값이다.`,
+          `$a_{11}=|k${sgn(c0)}|=${v}$이므로 $k${sgn(c0)}=${v}$ 또는 $k${sgn(c0)}=${-v}$이고, $k=${k1}$ 또는 $k=${k2}$이다.`,
+          `$${cond}$이므로 $k=${k}$이고, $a_{ij}=|${withK}|$이다.`,
           ...Array.from({ length: m }, (_, i) => line(i + 1)),
           `따라서 $A=${mat(A)}$이고, 가장 큰 값은 $${hi}$, 가장 작은 값은 $${lo}$이다.`,
           lo === 0
@@ -1156,17 +1269,25 @@ export const m01a: readonly HighSpec[] = [
         ],
       };
     },
-    check([m, n, text]) {
+    check([m, n, text, v, cond]) {
       const [r, c] = [int(E(m)), int(E(n))];
       need(
         r >= 1 && c >= 1 && r <= 3 && c <= 3,
         "행렬의 크기가 알맞지 않습니다.",
       );
+      const c0 = int(entry(text, 1, 1));
+      const a11 = int(E(v));
+      const sign = cond === "k>0" ? 1 : cond === "k<0" ? -1 : 0;
+      need(sign !== 0 && a11 >= 0, "조건을 읽을 수 없습니다.");
+      const ks = [a11 - c0, -a11 - c0].filter((x) => Math.sign(x) === sign);
+      need(ks.length === 1, "상수가 하나로 정해지지 않습니다.");
+      const k = ks[0];
       const all: number[] = [];
       for (let i = 1; i <= r; i++)
-        for (let j = 1; j <= c; j++) all.push(Math.abs(int(entry(text, i, j))));
+        for (let j = 1; j <= c; j++)
+          all.push(Math.abs(int(entry(text, i, j)) + k));
       const [hi, lo] = [Math.max(...all), Math.min(...all)];
-      return res(hi + lo, [eq("a_{11}", all[0])]);
+      return res(hi + lo, [eq("k", k)]);
     },
   }),
   spec({
@@ -1414,7 +1535,7 @@ export const m01a: readonly HighSpec[] = [
             `${eq1};${eq2}`,
           ),
           row(
-            `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다. 이때 ${A.flatMap((rw, p) => rw.map((f, q) => `$${at("a", p + 1, q + 1)}=${valueOf(f)}$`)).join(", ")}로 모두 자연수이므로 조건에 맞는다.`,
+            `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다. 이때 ${A.flatMap((rw, p) => rw.map((f, q) => `$${at("a", p + 1, q + 1)}=${valueOf(f)}$`)).join(", ")}이다. $x$, $y$가 자연수이고 네 성분이 모두 음이 아닌 정수이므로 조건에 맞는다.`,
             `연립방정식을 풀었으나 $x$, $y$ 가운데 하나를 잘못 구했다.`,
             [
               `한 식을 한 문자에 대하여 풀어 다른 식에 대입해도 된다.`,
