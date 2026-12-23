@@ -179,6 +179,32 @@ describe("ListeningHome", () => {
     expect(screen.queryByRole("region", { name: "밀린 과제" })).toBeNull();
   });
 
+  it("지문 과제로 가는 길은 주소를 받았을 때만 선다(스위치가 꺼져 있으면 지금 화면 그대로)", async () => {
+    render(
+      <ListeningHome
+        loaders={loaders()}
+        portionHref={href}
+        assignmentHref={() => "#"}
+      />,
+    );
+    await screen.findByRole("region", { name: "오늘 과제" });
+    expect(screen.queryByRole("link", { name: "지문 과제" })).toBeNull();
+    cleanup();
+    render(
+      <ListeningHome
+        loaders={loaders()}
+        portionHref={href}
+        assignmentHref={() => "#"}
+        readingLink="/learn/english-reading"
+      />,
+    );
+    await screen.findByRole("region", { name: "오늘 과제" });
+    expect(screen.getByRole("link", { name: "지문 과제" })).toHaveAttribute(
+      "href",
+      "/learn/english-reading",
+    );
+  });
+
   it("읽기에 실패하면 다시 불러오기", async () => {
     const l = loaders();
     l.today.mockRejectedValueOnce(new Error("목록을 불러오지 못했습니다."));
