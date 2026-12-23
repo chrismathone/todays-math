@@ -23,19 +23,20 @@ export type PendingAdoptionItem = {
   familyKey: string;
   difficulty: Difficulty;
   problemType: "활용" | "서술형";
-  questionType: "객관식" | "서술형";
+  questionType: "객관식" | "단답형" | "서술형";
   content: string;
   answer: string;
   solution: string;
   figureSvg: string | null;
-  actualFormat: "multiple_choice" | "descriptive";
+  actualFormat: "multiple_choice" | "short_answer" | "descriptive";
   actualFormatDigest: string;
   metadata: ProblemMetadata;
 };
 type Match = { id: string; externalId: string; same: boolean; status: string };
 
 export async function storePendingAdoption(
-  teacherId: string,
+  /** 고른 교사. 채택 명부로 넣는 공용 문항에는 주인이 없다. */
+  teacherId: string | null,
   selected: readonly PendingAdoptionItem[],
   beforeInsert?: (
     tx: Pick<Prisma.TransactionClient, "$queryRaw">,

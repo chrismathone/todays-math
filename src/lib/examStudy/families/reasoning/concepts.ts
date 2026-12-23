@@ -1,3 +1,4 @@
+import { highTargetOf } from "./high/targets";
 import { m2WrittenPhase2TenthSystemsTargets } from "./m2WrittenPhase2TenthSystems/targets";
 import { m2WrittenPhase2EleventhApplicationsTargets } from "./m2WrittenPhase2EleventhApplications/targets";
 import { m2WrittenPhase2TwelfthModelingTargets } from "./m2WrittenPhase2TwelfthModeling/targets";
@@ -2097,5 +2098,5 @@ export function conceptsOfStrategy(familyId: string): readonly string[] {
     return reasoningConceptIds[familyId];
   return Object.hasOwn(nativeReasoningConceptIds, familyId)
     ? nativeReasoningConceptIds[familyId]
-    : [];
+    : (highTargetOf(familyId)?.concepts ?? []);
 }

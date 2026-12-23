@@ -5,7 +5,10 @@ import {
   choiceStockLessonGrade,
   requiresExactNativeChoice,
 } from "@/contracts/choiceStockAdoption.contract";
+import type { Difficulty } from "@/contracts/difficulty";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
+import highEngineEntries from "./highEngineEntries.json";
+import highItemEntries from "./highItemEntries.json";
 import {
   ENGINE_FAMILY_PREFIXES,
   engineProblemWhere as legacyEngineProblemWhere,
@@ -50,41 +53,119 @@ const authoredChoiceStockIds = (grade: string) =>
     .filter(({ unit }) => unit.grade === grade)
     .map(({ id }) => id);
 
+/**
+ * 고등 원작의 출제 자격. `reasoning:reasoning-h1-` 같은 머리로 통째로 인정하지 않고, 검수를 마친
+ * 행을 외부 키 · 유형 키 · 차시 · 난이도까지 하나씩 올린다. 초5 이상 객관식 재고와 같은 방식이다.
+ */
+export type HighEngineEntry = {
+  externalId: string;
+  familyKey: string;
+  unitId: string;
+  difficulty: Difficulty;
+  questionType: "객관식" | "단답형" | "서술형";
+};
+/**
+ * 운영에서 인정하는 고등 행 — 공통수학1 회복 명부의 849행뿐이다. 다른 고등 과목과 명부 밖의 옛 행은 없다.
+ * 손으로 고치지 않는다: `scripts/qa/high-gap-audit/adoption/live-entries.ts --write` 가 명부에서 만든다.
+ * 행의 실제 형식(`actual_format`)과 엔진 근거 메타데이터까지 맞아야 한다. 본문을 고치면 DB 트리거가 둘을 지워 자격을 잃는다.
+ * 출처만 인정한다. 검수 대기 · 잠긴 행은 여기 있어도 출제 자격(`problemEligibleWhere`)에서 빠진다.
+ *
+ * 새 원작의 목록(`highItemEntries.json`)은 지금 비어 있다. 공개하기로 정한 뒤
+ * `scripts/qa/high-items/adoption/entries.ts --write` 가 채택 명부에서 만든다.
+ */
+export const LIVE_HIGH_ENGINE_ENTRIES: readonly HighEngineEntry[] = [
+  ...(highEngineEntries.groups as readonly HighEngineGroup[]),
+  ...(highItemEntries.groups as readonly HighEngineGroup[]),
+].flatMap(({ externalIds, ...rest }) =>
+  externalIds.map((externalId) => ({ externalId, ...rest })),
+);
+
+type HighEngineGroup = Omit<HighEngineEntry, "externalId"> & {
+  externalIds: readonly string[];
+};
+/**
+ * 네 칸이 같은 행을 한 조건으로 묶는다. 행마다 다섯 칸을 견주는 것과 뜻이 같고, 인자 수가 행 수의
+ * 다섯 배에서 «행 수 + 묶음 × 4»로 준다.
+ */
+function groupHigh(high: readonly HighEngineEntry[]): HighEngineGroup[] {
+  const groups = new Map<
+    string,
+    Omit<HighEngineEntry, "externalId"> & { externalIds: string[] }
+  >();
+  for (const { externalId, ...rest } of high) {
+    const { familyKey, unitId, difficulty, questionType } = rest;
+    const key = JSON.stringify([familyKey, unitId, difficulty, questionType]);
+    const group = groups.get(key);
+    if (group) group.externalIds.push(externalId);
+    else
+      groups.set(key, {
+        familyKey,
+        unitId,
+        difficulty,
+        questionType,
+        externalIds: [externalId],
+      });
+  }
+  return [...groups.values()];
+}
+
+const HIGH_ACTUAL_FORMATS = {
+  객관식: "multiple_choice",
+  단답형: "short_answer",
+  서술형: "descriptive",
+} as const;
+
 /** Adoption stores the replayed recipe's unique external ID and engine evidence.
  * Content edits invalidate that evidence. Approval and issue eligibility are
  * checked by the caller, independently of provenance. */
-export const engineProblemWhere = {
-  ...legacyEngineProblemWhere,
-  OR: [
-    {
-      AND: [
-        { OR: legacyEngineProblemWhere.OR },
-        // Stock-only adaptations strip `legacy:` from their stored family key.
-        // The resulting `mid:` key alone does not establish engine authorship.
-        {
-          OR: [
-            { externalId: null },
-            { NOT: { externalId: { in: stockOnlyAdaptationIds } } },
-          ],
-        },
-      ],
-    },
-    {
-      questionType: "객관식",
-      originProblemId: null,
-      sourceFile: null,
-      examId: null,
-      metadata: { provenance: "engine" },
-      OR: [
-        ...CHOICE_STOCK_GRADES.map((grade) => ({
-          familyKey: { startsWith: `mcq:${grade}:` },
-          externalId: { in: authoredChoiceStockIds(grade) },
-        })),
-        ...exactNativeChoiceStock,
-      ],
-    },
-  ],
-} satisfies Prisma.ProblemWhereInput;
+const whereWith = (high: readonly HighEngineEntry[]) =>
+  ({
+    ...legacyEngineProblemWhere,
+    OR: [
+      {
+        AND: [
+          { OR: legacyEngineProblemWhere.OR },
+          // Stock-only adaptations strip `legacy:` from their stored family key.
+          // The resulting `mid:` key alone does not establish engine authorship.
+          {
+            OR: [
+              { externalId: null },
+              { NOT: { externalId: { in: stockOnlyAdaptationIds } } },
+            ],
+          },
+        ],
+      },
+      {
+        questionType: "객관식",
+        originProblemId: null,
+        sourceFile: null,
+        examId: null,
+        metadata: { provenance: "engine" },
+        OR: [
+          ...CHOICE_STOCK_GRADES.map((grade) => ({
+            familyKey: { startsWith: `mcq:${grade}:` },
+            externalId: { in: authoredChoiceStockIds(grade) },
+          })),
+          ...exactNativeChoiceStock,
+        ],
+      },
+      ...(high.length
+        ? [
+            {
+              originProblemId: null,
+              sourceFile: null,
+              examId: null,
+              metadata: { provenance: "engine" },
+              OR: groupHigh(high).map(({ externalIds, ...rest }) => ({
+                ...rest,
+                actualFormat: HIGH_ACTUAL_FORMATS[rest.questionType],
+                externalId: { in: [...externalIds] },
+              })),
+            },
+          ]
+        : []),
+    ],
+  }) satisfies Prisma.ProblemWhereInput;
 
 /* ────────────────────────────────────────────────────────────────────────────
  * 같은 정의의 원시 SQL 판 — 교재 질의(`src/lib/textbook/server/bankSource.ts`)가 쓴다.
@@ -138,15 +219,45 @@ const AUTHORED_CHOICE_STOCK_SQL = `(
     ])}
   )`;
 
+const highSql = (high: readonly HighEngineEntry[]) =>
+  high.length
+    ? `
+    OR (
+      p."origin_problem_id" IS NULL
+      AND p."source_file" IS NULL
+      AND p."exam_id" IS NULL
+      AND EXISTS (
+        SELECT 1 FROM "problem_metadata" high_meta
+        WHERE high_meta."problem_id" = p."id" AND high_meta."provenance" = 'engine'
+      )
+      AND ${anyOf(
+        groupHigh(high).map(
+          ({ externalIds, familyKey, unitId, difficulty, questionType }) =>
+            `(p."family_key" = ${literal(familyKey)} AND p."unit_id" = ${literal(unitId)}::uuid
+          AND p."question_type" = ${literal(questionType)} AND p."difficulty" = ${literal(difficulty)}
+          AND p."actual_format" = ${literal(HIGH_ACTUAL_FORMATS[questionType])}
+          AND ${inList(`p."external_id"`, externalIds)})`,
+        ),
+      )}
+    )`
+    : "";
 /**
  * `engineProblemWhere` 의 SQL 판 — 별칭 `p`. 참 · 거짓만 낸다: 갈래 키가 NULL 인 manual 행은 `starts_with` · `IN` 이
  * NULL 을 내므로 `COALESCE(…, FALSE)` 로 감싼다(`NOT (…)` 으로 «엔진 아님»을 셀 때 그 행이 양쪽에서 빠지지 않게).
  */
-export const ENGINE_PROBLEM_SQL = `COALESCE((
+const sqlWith = (high: readonly HighEngineEntry[]) => `COALESCE((
   p."source" = 'manual'
   AND p."source_material_id" IS NULL
   AND (
     (${ENGINE_FAMILY_SQL} AND ${NOT_STOCK_ONLY_SQL})
-    OR ${AUTHORED_CHOICE_STOCK_SQL}
+    OR ${AUTHORED_CHOICE_STOCK_SQL}${highSql(high)}
   )
 ), FALSE)`;
+
+/** 두 판을 늘 같은 고등 목록에서 만든다. 검수 시험은 시범 목록을 주어 같은 길을 확인한다. */
+export const engineProvenanceWith = (high: readonly HighEngineEntry[]) => ({
+  where: whereWith(high),
+  sql: sqlWith(high),
+});
+export const { where: engineProblemWhere, sql: ENGINE_PROBLEM_SQL } =
+  engineProvenanceWith(LIVE_HIGH_ENGINE_ENTRIES);

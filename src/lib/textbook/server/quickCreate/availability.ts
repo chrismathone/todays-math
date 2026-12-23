@@ -6,6 +6,7 @@ import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { TEXTBOOK_BANK_ROW_SQL } from "../bankSource";
 import { type TextbookSql, uuidList } from "../sql";
+import { countFamilies } from "@/lib/generator/familyKey";
 import { QUICK_CREATE_DIFFICULTIES } from "./context";
 
 type Availability = NonNullable<
@@ -109,4 +110,45 @@ export async function loadQuickCreateAvailability(
     };
   }
   return availability;
+}
+
+/**
+ * 난이도마다 서로 다른 유형의 수. 한 소단원에 유형마다 한 문항만 담으므로(`variety.ts`) 담을 수 있는 양의 상한이다.
+ * 같은 유형의 판정은 고르기와 같은 `familyIdOf` 를 쓴다.
+ */
+export async function loadQuickCreateFamilies(
+  sql: TextbookSql,
+  unitIds: readonly string[],
+): Promise<Map<string, Record<Difficulty, number>>> {
+  if (!unitIds.length) return new Map();
+  const rows = await sql.query<{
+    id: string;
+    unitId: string;
+    familyKey: string | null;
+    tier: string;
+  }>(
+    `SELECT min(p."id"::text) AS "id", p."unit_id" AS "unitId", p."family_key" AS "familyKey",
+      p."difficulty"::text AS "tier"
+     FROM "problem" p WHERE p."unit_id" IN ${uuidList("$1")} AND p."pool"::text = $2::text
+       AND p."review_status"::text = 'approved' AND p."direct_use_allowed" = true AND p."answer" <> $3::text
+       AND ${TEXTBOOK_BANK_ROW_SQL}
+     GROUP BY p."unit_id", p."family_key", p."difficulty"`,
+    [JSON.stringify(unitIds), DEFAULT_PROBLEM_POOL, MISSING_ANSWER],
+  );
+  const count = (unitId: string, difficulty: Difficulty) => {
+    const tiers: readonly string[] = QUICK_CREATE_DIFFICULTIES[difficulty];
+    return countFamilies(
+      rows.filter((row) => row.unitId === unitId && tiers.includes(row.tier)),
+    );
+  };
+  return new Map(
+    unitIds.map((id) => [
+      id,
+      {
+        basic: count(id, "basic"),
+        standard: count(id, "standard"),
+        challenge: count(id, "challenge"),
+      },
+    ]),
+  );
 }

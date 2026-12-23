@@ -13,6 +13,7 @@ const order: ReasoningGrade[] = [
   "중1",
   "중2",
   "중3",
+  "공통수학1",
 ];
 const requirements: readonly [ReasoningGrade, RegExp][] = [
   ["초5", /최대공약수|최소공배수|공약수|공배수|대칭축|산술평균|평균값/],
@@ -29,6 +30,10 @@ const requirements: readonly [ReasoningGrade, RegExp][] = [
 ];
 const advanced =
   /판별식|필요충분조건|미분계수|도함수|부정적분|정적분|나머지정리|조립제법|코사인법칙|사인법칙|이차부등식|등차수열|등비수열|복소수|\\(?:pmod|bmod|mod|log|binom|sum|prod|int|lim)\b/;
+/** 공통수학1에서 배우는 말은 열고, 뒤 과목과 공식 범위 밖의 말만 막는다.
+ * 행렬은 행과 열이 각각 2 이하인 곱셈까지이며 역행렬과 행렬식은 없다. */
+const beyondCommon1 =
+  /필요충분조건|필요조건|충분조건|대우|귀류법|합성함수|유리함수|무리함수|미분계수|도함수|부정적분|정적분|코사인법칙|사인법칙|삼각함수|등차수열|등비수열|수학적 귀납법|이항정리|중복순열|중복조합|원순열|역행렬|행렬식|고유값|케일리|가우스 기호|\\(?:pmod|bmod|mod|log|binom|sum|prod|int|lim|det|sin|cos|tan)\b/;
 
 export function checkReasoningScope(
   author: Pick<ReasoningFamily, "id" | "grade" | "title">,
@@ -59,7 +64,7 @@ export function checkReasoningScope(
     );
   const level = order.indexOf(author.grade);
   const invalid =
-    advanced.exec(text) ??
+    (author.grade === "공통수학1" ? beyondCommon1 : advanced).exec(text) ??
     requirements
       .find(([grade, re]) => level < order.indexOf(grade) && re.test(text))?.[1]
       .exec(text);

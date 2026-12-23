@@ -1,4 +1,5 @@
 import {
+  QUICK_CREATE_SCOPE_MESSAGE,
   quickCreateCatalogSchema,
   quickCreateInputSchema,
   quickCreateResultSchema,
@@ -42,8 +43,7 @@ export const GET = withErrorLog(
         grade: Number(query.get("grade")),
         semester: Number(query.get("semester")),
       });
-      if (!parsed.success)
-        throw invalid("자동 교재는 초3~초6, 중1~중3을 지원합니다.");
+      if (!parsed.success) throw invalid(QUICK_CREATE_SCOPE_MESSAGE);
       return Response.json(
         quickCreateCatalogSchema.parse({
           ...(await listQuickCreateUnits(db, parsed.data)),

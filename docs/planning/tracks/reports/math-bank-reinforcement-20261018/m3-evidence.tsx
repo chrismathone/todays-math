@@ -275,7 +275,11 @@ export async function writeM3Evidence() {
     "79dad5b8536ae01cd02f73b17883a8c85d9ac610c4202db2d11a0a3d188c0044";
   const oldKeys = registeredTypes()
     .filter(
-      (entry) => entry.grade === "중3" && entry.rpmBook !== "manual-20261018",
+      (entry) =>
+        entry.grade === "중3" &&
+        entry.rpmBook !== "manual-20261018" &&
+        entry.rpmBook !== "choose-20261222" &&
+        entry.rpmBook !== "gap-20261222",
     )
     .map((entry) => entry.key);
   const oldHash = createHash("sha256");

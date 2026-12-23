@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { liveChoiceStockManifests } from "@/lib/examStudy/choiceStock/liveManifests";
 import {
   ENGINE_PROBLEM_SQL,
+  LIVE_HIGH_ENGINE_ENTRIES,
   REVIEWED_FORMULA_FAMILY_KEYS,
   engineProblemWhere,
 } from "@/lib/problem/engineProvenance";
@@ -79,6 +80,18 @@ const g5 = entries.find(({ unit }) => unit.grade === "초5")!;
 const anotherG5 = entries.find(
   (entry) => entry.unit.grade === "초5" && entry.unit.id !== g5.unit.id,
 )!;
+const highMcq = LIVE_HIGH_ENGINE_ENTRIES.find(
+  (e) => e.questionType === "객관식",
+)!;
+const highShort = LIVE_HIGH_ENGINE_ENTRIES.find(
+  (e) => e.questionType === "단답형",
+)!;
+const highOther = LIVE_HIGH_ENGINE_ENTRIES.find(
+  (e) =>
+    e.unitId !== highMcq.unitId &&
+    e.familyKey !== highMcq.familyKey &&
+    e.questionType === "객관식",
+)!;
 const formula = REVIEWED_FORMULA_FAMILY_KEYS[0]!;
 
 type Row = {
@@ -95,7 +108,17 @@ type Row = {
   metadata?: string | null;
   unitId?: string;
   difficulty?: string;
+  format?: string | null;
 };
+const high = (e: typeof highMcq) => ({
+  family: e.familyKey,
+  external: e.externalId,
+  unitId: e.unitId,
+  difficulty: e.difficulty,
+  questionType: e.questionType,
+  metadata: "engine",
+  format: e.questionType === "객관식" ? "multiple_choice" : "short_answer",
+});
 const mcq = {
   family: authored.familyKey,
   external: authored.id,
@@ -244,6 +267,80 @@ const ROWS: Row[] = [
     family: nativeFamilyKey("m3-factor-error-proof-r1"),
     external: "engine-native-desc:m3-factor-error-proof-r1|s20261018|v1",
   },
+  { name: "공통수학1 객관식 — 명부의 행", engine: true, ...high(highMcq) },
+  { name: "공통수학1 단답형 — 명부의 행", engine: true, ...high(highShort) },
+  {
+    name: "공통수학1 — 명부 밖 외부 키(잠긴 옛 행)",
+    engine: false,
+    ...high(highMcq),
+    external: highMcq.externalId + "x",
+  },
+  {
+    name: "공통수학1 — 다른 묶음의 외부 키",
+    engine: false,
+    ...high(highMcq),
+    external: highOther.externalId,
+  },
+  {
+    name: "공통수학1 — 유형 키가 다르다",
+    engine: false,
+    ...high(highMcq),
+    family: highOther.familyKey,
+  },
+  {
+    name: "공통수학1 — 차시가 다르다",
+    engine: false,
+    ...high(highMcq),
+    unitId: highOther.unitId,
+  },
+  {
+    name: "공통수학1 — 난이도가 다르다",
+    engine: false,
+    ...high(highMcq),
+    difficulty: highMcq.difficulty === "기본" ? "응용" : "기본",
+  },
+  {
+    name: "공통수학1 — 적힌 형식이 다르다",
+    engine: false,
+    ...high(highMcq),
+    questionType: "단답형",
+  },
+  {
+    name: "공통수학1 — 실제 형식이 다르다",
+    engine: false,
+    ...high(highMcq),
+    format: "short_answer",
+  },
+  {
+    name: "공통수학1 — 실제 형식이 비었다(본문이 바뀐 행)",
+    engine: false,
+    ...high(highMcq),
+    format: null,
+  },
+  {
+    name: "공통수학1 — 메타데이터 없음",
+    engine: false,
+    ...high(highMcq),
+    metadata: null,
+  },
+  {
+    name: "공통수학1 — 엔진 근거가 아니다",
+    engine: false,
+    ...high(highMcq),
+    metadata: "imported",
+  },
+  {
+    name: "공통수학1 — 원본 파일이 있다",
+    engine: false,
+    ...high(highMcq),
+    sourceFile: "x",
+  },
+  {
+    name: "공통수학1 — 변형의 자식",
+    engine: false,
+    ...high(highMcq),
+    origin: true,
+  },
   {
     name: "강의 확인 문제",
     engine: false,
@@ -261,12 +358,12 @@ beforeAll(async () => {
     CREATE TABLE problem (
       id uuid PRIMARY KEY, source problem_source NOT NULL, source_material_id uuid, family_key text,
       external_id text, question_type text, origin_problem_id uuid, source_file text, exam_id text,
-      unit_id uuid NOT NULL, difficulty difficulty NOT NULL
+      unit_id uuid NOT NULL, difficulty difficulty NOT NULL, actual_format text
     );
     CREATE TABLE problem_metadata (problem_id uuid PRIMARY KEY, provenance text NOT NULL);`);
   for (const [i, row] of ROWS.entries()) {
     await pg.query(
-      `INSERT INTO problem VALUES ($1, $2::problem_source, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      `INSERT INTO problem VALUES ($1, $2::problem_source, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
       [
         uuid(i + 1),
         row.source ?? "manual",
@@ -279,6 +376,7 @@ beforeAll(async () => {
         row.examId ?? null,
         row.unitId ?? uuid(902),
         row.difficulty ?? "기본",
+        row.format ?? null,
       ],
     );
     if (row.metadata)
@@ -363,6 +461,9 @@ describe("엔진 문항 — Prisma 판과 SQL 판은 같은 답을 낸다", () =
     expect(ENGINE_PROBLEM_SQL).toContain(`'${stockOnly.id}'`);
     expect(ENGINE_PROBLEM_SQL).toContain(`'${authored.id}'`);
     // 외부 키 «engine-» 머리로 가르지 않는다(리드 결정 — 정의는 하나)
-    expect(ENGINE_PROBLEM_SQL).not.toMatch(/'engine-/);
+    const listed = new Set(LIVE_HIGH_ENGINE_ENTRIES.map((e) => e.externalId));
+    const literals = [...ENGINE_PROBLEM_SQL.matchAll(/'(engine-[^']*)'/g)];
+    expect(literals).toHaveLength(849);
+    expect(literals.filter(([, key]) => !listed.has(key!))).toEqual([]);
   });
 });

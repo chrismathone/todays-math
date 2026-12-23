@@ -4,7 +4,7 @@ import type { FormatInput } from "./provenance";
 /** Same transitive source fingerprint as the DB backfill. A test locks this to
  * formatRuleVersion(); update it and backfill after changing the classifier. */
 export const ACTUAL_FORMAT_VERSION =
-  "format-v1:0abe8076483d35cba8e968e00583a69c71080705b3cc4f52fcf74afb5ec8aaa9";
+  "format-v1:4632f77465ca858a791672c825a804480e00b4a52a045445fb2dfa2dcea3defa";
 
 // Fallback scope belongs to one read transaction and its request-local map. It never
 // becomes a process cache, nor survives into another transaction/client.

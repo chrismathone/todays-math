@@ -16,20 +16,49 @@ import {
 } from "./textbookConceptFormats.contract";
 
 const scopeFields = {
-  schoolLevel: z.enum(["elementary", "middle"]),
+  schoolLevel: z.enum(["elementary", "middle", "high"]),
   grade: z.number().int().min(1).max(6),
   semester: z.union([z.literal(1), z.literal(2)]),
 };
-function supportedGrade(value: { schoolLevel: string; grade: number }) {
+/** 고등은 과목이 곧 범위다. 고1 1학기 하나만 열고, 그것이 공통수학1이다. */
+export const QUICK_CREATE_HIGH_COURSE = "공통수학1";
+export const QUICK_CREATE_SCOPE_MESSAGE =
+  "자동 교재는 초3~초6, 중1~중3, 공통수학1을 지원합니다.";
+function supportedScope(value: {
+  schoolLevel: string;
+  grade: number;
+  semester: number;
+}) {
+  if (value.schoolLevel === "high")
+    return value.grade === 1 && value.semester === 1;
   return value.schoolLevel === "elementary"
     ? value.grade >= 3 && value.grade <= 6
     : value.grade <= 3;
 }
+/** 단원 표의 학년 이름. 고등은 과목 이름이 학년 칸에 있다. */
+export function quickCreateGradeLabel(scope: {
+  schoolLevel: "elementary" | "middle" | "high";
+  grade: number;
+}): string {
+  if (scope.schoolLevel === "high") return QUICK_CREATE_HIGH_COURSE;
+  return `${scope.schoolLevel === "elementary" ? "초" : "중"}${scope.grade}`;
+}
+/** 화면 · 표지에 쓰는 범위 이름. 과목은 학기를 덧붙이지 않는다. */
+export function quickCreateScopeLabel(scope: {
+  schoolLevel: "elementary" | "middle" | "high";
+  grade: number;
+  semester: number;
+}): string {
+  const label = quickCreateGradeLabel(scope);
+  return scope.schoolLevel === "high"
+    ? label
+    : `${label} ${scope.semester}학기`;
+}
 export const quickCreateScopeSchema = z
   .strictObject(scopeFields)
-  .refine(supportedGrade, {
+  .refine(supportedScope, {
     path: ["grade"],
-    message: "자동 교재는 초3~초6, 중1~중3을 지원합니다.",
+    message: QUICK_CREATE_SCOPE_MESSAGE,
   });
 export const quickCreateDifficultySchema = z.enum([
   "basic",
@@ -179,12 +208,25 @@ const formattedQuickCreateRequest = z
     delete book.cast;
     return book;
   })
-  .refine(supportedGrade, {
+  .refine(supportedScope, {
     path: ["grade"],
-    message: "자동 교재는 초3~중3을 지원합니다.",
+    message: QUICK_CREATE_SCOPE_MESSAGE,
   })
   .superRefine((input, ctx) => {
     const components = effectiveQuickCreateComponents(input);
+    // 개념 백지 뒤의 강의 QR 도 개념 원고가 있어야 놓인다.
+    if (
+      input.schoolLevel === "high" &&
+      (input.insertLectureQr ||
+        input.conceptFormat !== "dialogue" ||
+        QUICK_CREATE_HIGH_UNAVAILABLE.some((key) => components[key]))
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["components"],
+        message:
+          "공통수학1은 개념 원고와 대표예제 짝이 아직 없어 문제 구성만 담을 수 있습니다. 준비 중인 구성을 꺼 주세요.",
+      });
     const orderIssue =
       input.componentOrder &&
       componentOrderIssue(
@@ -235,6 +277,39 @@ export const quickCreateInputSchema = z.preprocess((value) => {
   }
   return value;
 }, formattedQuickCreateRequest);
+/**
+ * 개념 은행 · 단원 도입 · 쉬어가기 원고에서 오는 구성. 원고는 초3~중3에만 있어 공통수학1에서는 담지 않는다.
+ * 대표예제 짝도 담지 않는다 — 고등 유형 하나에는 풀이 구조가 여럿이라 «같은 방법으로 연습하기»를 보장할 수 없다.
+ * 켠 채로 보내면 빈 지면을 만드는 대신 거절한다.
+ */
+export const QUICK_CREATE_HIGH_UNAVAILABLE = [
+  "unitIntro",
+  "dialogue",
+  "concepts",
+  "termRecall",
+  "clozeRecall",
+  "sentenceRecall",
+  "preparation",
+  "errorCheck",
+  "dialogueCheck",
+  "conceptStudy",
+  "conceptBlankTest",
+  "explainActivity",
+  "conceptMap",
+  "conceptIndex",
+  "rest",
+  "workedExamples",
+] as const satisfies readonly (keyof QuickCreateComponents)[];
+/** 그 학교급에서 담을 수 있는 구성만 남긴다. 초 · 중은 그대로다. */
+export function availableQuickCreateComponents(
+  schoolLevel: "elementary" | "middle" | "high",
+  components: QuickCreateComponents,
+): QuickCreateComponents {
+  if (schoolLevel !== "high") return components;
+  const result = { ...components };
+  for (const key of QUICK_CREATE_HIGH_UNAVAILABLE) result[key] = false;
+  return result;
+}
 export type QuickCreateComponents = z.infer<typeof quickCreateComponentsSchema>;
 export type QuickCreateCast = z.infer<typeof quickCreateCastSchema>;
 export type QuickCreateScope = z.infer<typeof quickCreateScopeSchema>;
@@ -300,6 +375,17 @@ export const quickCreateCatalogSchema = z.strictObject({
         label: z.string().min(1).max(300),
         problemCount: z.number().int().nonnegative(),
         conceptCount: z.number().int().nonnegative(),
+        /**
+         * 난이도마다 서로 다른 유형의 수. 한 소단원에는 유형마다 한 문항만 담으므로, 유형이 적은 과목은
+         * 문항 수만 보이면 담을 수 있는 양을 크게 읽는다. 지금은 공통수학1만 보낸다.
+         */
+        families: z
+          .strictObject({
+            basic: z.number().int().nonnegative(),
+            standard: z.number().int().nonnegative(),
+            challenge: z.number().int().nonnegative(),
+          })
+          .optional(),
         /** Bank eligibility counts; actual printable counts may be lower if figures are missing. */
         availability: z
           .strictObject({

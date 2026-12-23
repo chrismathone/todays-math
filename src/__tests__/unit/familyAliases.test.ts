@@ -50,4 +50,27 @@ describe("source-proven family aliases", () => {
       "mid:중2|다른 조합",
     );
   });
+
+  it("treats the first and revised editions of a 공통수학1 type as one family", () => {
+    const first = "high:high-gap-20261222|경우의 수|H1-040";
+    const revised = "high:high-gap-r2-20261223|경우의 수|H1-040";
+    expect(canonicalFamilyKey("u", revised)).toBe(first);
+    expect(canonicalFamilyKey("u", first)).toBe(first);
+    expect(familyKeyVariants("u", revised)).toEqual([first, revised]);
+    expect(familyKeyVariants("u", first)).toEqual([first, revised]);
+    const at = (id: string, unitId: string, familyKey: string) => ({
+      id,
+      unitId,
+      familyKey,
+    });
+    expect(countFamilies([at("a", "u", first), at("b", "u", revised)])).toBe(1);
+    // 다른 유형 · 다른 단원은 따로 센다.
+    expect(
+      countFamilies([
+        at("a", "u", first),
+        at("b", "u", revised.replace("H1-040", "H1-041")),
+        at("c", "v", revised),
+      ]),
+    ).toBe(3);
+  });
 });

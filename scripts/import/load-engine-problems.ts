@@ -91,6 +91,15 @@ import {
   defaultJudgeRegistry,
   type JudgeRegistry,
 } from "../../src/lib/middle/judge/registry";
+import {
+  generateHighGapProblem,
+  registeredHighGapTypes,
+} from "../../src/lib/high/gap";
+import {
+  highExternalId,
+  highFamilyKey,
+  highVariantKey,
+} from "../../src/lib/high/loadKey";
 import { renderFigureSpec } from "../../src/lib/figure/renderFigureSpec";
 // 판정 규칙은 관문 판정기가 유일한 자리다 — 옮겨 적지 않는다.
 import { deadBackslashHits } from "../qa/probe-middle-raw-latex";
@@ -194,7 +203,19 @@ export type NativeDescriptiveTarget = {
   definitionIds: string[];
   variants?: number;
 };
+/**
+ * 고등 기출 보강 유형(`src/lib/high/gap/`). RPM 고등 등록부(가지 `high-wiring` 의 `engine: "high"`)와는
+ * 등록부가 다르고, 열쇠는 같은 `loadKey.ts` 로 짓는다.
+ */
+export type HighGapTarget = {
+  engine: "high-gap";
+  /** 등록 키를 하나씩 적는다 — 모르는 키 · 겹친 키는 멈춘다. */
+  typeKeys: string[];
+  /** 유형마다 몇 벌 (기본 3) */
+  variants?: number;
+};
 export type Target =
+  | HighGapTarget
   | ElemTarget
   | MiddleTarget
   | ComboTarget
@@ -213,7 +234,7 @@ type Generation = Omit<
   NonNullable<ProblemMetadata["details"]["generation"]>,
   "engine" | "origin"
 >;
-type EngineMetadata = Pick<ProblemMetadata, "typeKey"> & {
+export type EngineMetadata = Pick<ProblemMetadata, "typeKey"> & {
   details: Pick<
     ProblemMetadata["details"],
     "typeLabel" | "conceptLinks" | "difficultyBasis"
@@ -704,16 +725,91 @@ export function buildTargetRows(
       return buildComboRows(t, seedBase, deps.evidence);
     case "judge":
       return buildJudgeRows(t, seedBase, deps.judges, deps.evidence);
+    case "high-gap":
+      return buildHighGapRows(t, seedBase, deps.evidence);
     case "native-descriptive":
       return buildNativeDescriptiveRows(t, seedBase);
     default: {
       const unknown: never = t;
       throw new Error(
         `모르는 적재 대상이다: ${JSON.stringify(unknown).slice(0, 120)}` +
-          ` — engine 은 elem · middle · combo · judge · native-descriptive 이다`,
+          ` — engine 은 elem · middle · combo · judge · high-gap · native-descriptive 이다`,
       );
     }
   }
+}
+
+export function buildHighGapRows(
+  t: HighGapTarget,
+  seedBase: number,
+  evidence?: Map<string, EngineMetadata>,
+): Row[] {
+  const types = exactSelection(
+    registeredHighGapTypes(),
+    t.typeKeys,
+    (e) => e.key,
+  );
+  return types.flatMap((entry) => {
+    const familyKey = highFamilyKey(entry.key);
+    const got = expandFamily((v) => {
+      const p = generateHighGapProblem(entry.key, seedBase, v);
+      return {
+        content: p.content,
+        answer: p.answer,
+        solution: p.solution,
+        ...(p.distractors === undefined ? {} : { distractors: p.distractors }),
+        familyKey,
+        problemType:
+          p.difficulty === "연산" || p.difficulty === "기본" ? "계산" : "활용",
+        difficulty: p.difficulty,
+        figureSpec: (p.figureSpec as Record<string, unknown> | null) ?? null,
+        variant: v,
+        facts: p.facts,
+      };
+    }, t.variants ?? 3);
+    midSkippedMcq += got.skippedMcq;
+    return got.items.map((item) => {
+      const it = item as typeof item & {
+        difficulty: Difficulty;
+        figureSpec: Record<string, unknown> | null;
+        variant: number;
+        facts: Record<string, number> | undefined;
+      };
+      const at = { typeKey: entry.key, seed: seedBase, variant: it.variant };
+      const externalId = highExternalId({
+        ...at,
+        questionType: it.questionType,
+      });
+      evidence?.set(externalId, {
+        typeKey: entry.key,
+        details: {
+          typeLabel: entry.rpmTitle,
+          generation: {
+            familyId: entry.key,
+            seed: seedBase,
+            variant: it.variant,
+            parameters: numericParameters(it.facts),
+          },
+        },
+      });
+      return {
+        externalId,
+        variantKey: highVariantKey(at),
+        familyKey,
+        unitKey: `${entry.grade} / ${entry.unitSection}`,
+        grade: entry.grade,
+        section: entry.unitSection,
+        content: it.content,
+        answer: it.answer,
+        solution: it.solution,
+        difficulty: it.difficulty,
+        problemType: it.problemType,
+        questionType: it.questionType,
+        figureSpec: it.figureSpec,
+        origin: `고등 ${entry.key} ${entry.rpmTitle}`,
+      };
+    });
+  });
 }
 
 export function buildNativeDescriptiveRows(
@@ -757,7 +853,7 @@ export function buildNativeDescriptiveRows(
 /** 중등에서 객관식을 못 만들어 건너뛴 수 — 계획 보고에 찍는다. */
 let midSkippedMcq = 0;
 
-function numericParameters(facts: Record<string, number> | undefined) {
+export function numericParameters(facts: Record<string, number> | undefined) {
   const entries = Object.entries(facts ?? {}).filter(([, value]) =>
     Number.isFinite(value),
   );
@@ -767,9 +863,9 @@ function numericParameters(facts: Record<string, number> | undefined) {
 // ────────────────────────────── 그림 ──────────────────────────────
 
 /** 한 스펙을 그린 결과 — **뺀 치수 이름을 함께** 들고 온다. */
-type FigureDraw = { svg: string; dropped: readonly string[] };
+export type FigureDraw = { svg: string; dropped: readonly string[] };
 
-function problemMetadata(
+export function problemMetadata(
   row: Row,
   unit: { grade: string; chapter: string; section: string },
   drawing: FigureDraw | null,
@@ -941,7 +1037,9 @@ export async function applyEnginePlan(
               ? `판정형 ${new Set(made.map((r) => r.familyKey)).size}개`
               : t.engine === "native-descriptive"
                 ? `본래 서술형 ${t.definitionIds.length}개`
-                : `${t.grade} ${t.unitSection}`
+                : t.engine === "high-gap"
+                  ? `고등 보강 ${t.typeKeys.length}개`
+                  : `${t.grade} ${t.unitSection}`
       } → ${made.length}문항`,
     );
     rows.push(...made);
@@ -1157,6 +1255,19 @@ export async function applyEnginePlan(
     console.log(
       `그림 ${drawn}장 그림 · 실패 ${failed}` +
         ` · 렌더 호출 ${bySpec.size}회 (같은 스펙 ${drawn + failed - bySpec.size}건은 다시 안 그렸다)`,
+    );
+  // 기출 보강 유형은 길이가 **그림에만** 있는 꼴이 있다 — 치수가 빠지거나 그림이 없으면 못 푼다.
+  const unsolvable = fresh.filter(
+    (r) =>
+      r.figureSpec &&
+      /gap-20261222\|/.test(r.familyKey) &&
+      (drawings.get(r.externalId)?.dropped.length ?? 1) > 0,
+  );
+  if (unsolvable.length > 0)
+    throw new Error(
+      `보강 문항의 그림이 없거나 치수가 빠졌다 — 싣지 않는다: ${unsolvable
+        .map((r) => r.externalId)
+        .join(", ")}`,
     );
   // 🔴 **조용히 빼지 않는다.** 자리가 없어 떨어뜨린 치수를 세어 찍는다 — 안 찍으면
   //    「치수가 사라진 그림」이 멀쩡해 보이는 오답으로 들어간다(2026-08-30).
@@ -1551,7 +1662,7 @@ async function revert(ledgerFile: string) {
   // ⚠️ 결합형(`engine-mid-combo:`)·판정형(`engine-mid-judge:`)도 이 적재기가 넣는다 — 종전 식
   //    `^engine-(elem|mid):` 는 그 둘을 «우리 것이 아니다»로 읽어 되돌리기를 통째로 멈췄다.
   const mine = led.rows.filter((r) =>
-    /^engine-(?:elem|mid|mid-combo|mid-judge):/.test(r.externalId),
+    /^engine-(?:elem|mid|mid-combo|mid-judge|high):/.test(r.externalId),
   );
   if (mine.length !== led.rows.length)
     throw new Error(

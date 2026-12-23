@@ -1,0 +1,186 @@
+// @vitest-environment node
+/** 고등 등록부의 차시 · 성취기준 · 개념 연결과, 고등이 공개 목록에 새지 않는다는 것을 지킨다. */
+import { expect, it, vi } from "vitest";
+import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
+import { buildUnitCodePrefixes } from "@/lib/problemCode";
+import { SUPPORTED_GRADES } from "@/contracts/supportedGrades";
+import {
+  highReasoningAdoptionRequestSchema,
+  reasoningAdoptionRequestSchema,
+} from "@/contracts/reasoningAdoption.contract";
+import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
+import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
+import {
+  conceptsOfStrategy,
+  reasoningConceptIds,
+} from "@/lib/examStudy/families/reasoning/concepts";
+import { checkReasoningScope } from "@/lib/examStudy/families/reasoning/gradeScope";
+import {
+  HIGH_REASONING_STUDY_FAMILIES,
+  highReasoningAuthors,
+} from "@/lib/examStudy/families/reasoning/high";
+import {
+  HIGH_CONCEPTS,
+  HIGH_LESSONS,
+  highLesson,
+  highLessonKey,
+} from "@/lib/examStudy/families/reasoning/high/curriculum";
+import { highItemFamilies } from "@/lib/examStudy/families/high";
+import { highReasoningTargets } from "@/lib/examStudy/families/reasoning/high/targets";
+import { validateStudyFamilies } from "@/lib/examStudy/registryCore";
+import {
+  LIVE_HIGH_ENGINE_ENTRIES,
+  engineProblemWhere,
+} from "@/lib/problem/engineProvenance";
+import { ENGINE_FAMILY_PREFIXES } from "@/lib/problem/provenance";
+
+vi.mock("server-only", () => ({}));
+
+it("53차시의 이름 · 차례 · 코드가 교육과정 시드와 같고 성취기준 코드가 있다", () => {
+  const seeded = buildUnitCodePrefixes(CURRICULUM_UNITS)
+    .filter((u) => u.grade === "공통수학1")
+    .map((u) => [u.prefix, u.chapter, u.section]);
+  expect(HIGH_LESSONS.map((l) => [l.code, l.chapter, l.section])).toEqual(
+    seeded,
+  );
+  expect(seeded).toHaveLength(53);
+  for (const { standards } of HIGH_LESSONS) {
+    expect(standards.length).toBeGreaterThan(0);
+    for (const code of standards)
+      expect(code).toMatch(
+        /^10공수1-(?:01-0[1-3]|02-(?:0[1-9]|1[01])|03-0[1-3]|04-0[12])$/,
+      );
+  }
+  expect(new Set(HIGH_LESSONS.flatMap((l) => l.standards)).size).toBe(19);
+  expect(() => highLesson("HC19999")).toThrow();
+});
+
+it("대단원마다 심화중 · 심화상 하나씩이고 차시 · 개념 · 기준이 한 곳을 가리킨다", () => {
+  expect(Object.keys(highReasoningTargets).sort()).toEqual(
+    highReasoningAuthors.map((a) => a.id).sort(),
+  );
+  const cells = highReasoningAuthors.map((author) => {
+    const target = highReasoningTargets[author.id];
+    const lesson = highLesson(target.lesson);
+    expect(author.id).toMatch(/^reasoning-h1-/);
+    expect([lesson.course, lesson.section, lesson.scope]).toEqual([
+      author.grade,
+      author.section,
+      "linked",
+    ]);
+    expect(target.concepts.length).toBeGreaterThan(0);
+    for (const id of target.concepts)
+      expect(HIGH_CONCEPTS.find((c) => c.id === id)?.section).toBe(
+        highLessonKey(lesson),
+      );
+    // 차시의 기준을 반드시 쓰고, 더 쓴 기준도 이 과목의 것이다.
+    expect(target.standards).toEqual(
+      expect.arrayContaining([...lesson.standards]),
+    );
+    const known = new Set(HIGH_LESSONS.flatMap((l) => l.standards));
+    expect(target.standards.every((s) => known.has(s))).toBe(true);
+    expect(conceptsOfStrategy(author.id)).toEqual(target.concepts);
+    return `${lesson.chapter}|${author.difficulty}`;
+  });
+  expect(new Set(cells).size).toBe(8);
+});
+
+it("선수 개념은 중등 은행이나 고등 조회처에 실제로 있고 목표 개념과 겹치지 않는다", () => {
+  const known = new Set([
+    ...HIGH_CONCEPTS.map((c) => c.id),
+    ...(["중1", "중2", "중3"] as const).flatMap((g) =>
+      getConceptBlankCoreGradeBank(g).concepts.map((c) => c.id),
+    ),
+  ]);
+  for (const { id, prerequisites } of highReasoningAuthors) {
+    expect(prerequisites?.length, id).toBeGreaterThan(0);
+    for (const concept of prerequisites!) {
+      expect(known.has(concept), `${id} ${concept}`).toBe(true);
+      expect(highReasoningTargets[id].concepts).not.toContain(concept);
+    }
+  }
+  expect(new Set(HIGH_CONCEPTS.map((c) => c.id)).size).toBe(
+    HIGH_CONCEPTS.length,
+  );
+});
+
+it("고등 추론은 공개 학년 · 운영 등록부 · 요청 계약 · 출제 자격 어디에도 들어가지 않는다", () => {
+  validateStudyFamilies(HIGH_REASONING_STUDY_FAMILIES);
+  expect(SUPPORTED_GRADES as readonly string[]).not.toContain("공통수학1");
+  expect(
+    REASONING_STUDY_FAMILIES.some((f) => f.id.startsWith("reasoning-h")),
+  ).toBe(false);
+  expect(
+    Object.keys(reasoningConceptIds).some((id) => id.startsWith("reasoning-h")),
+  ).toBe(false);
+  for (const key of [
+    "reasoning:reasoning-h1-x",
+    "mcq:공통수학1:h1-mcq-x",
+    "short:공통수학1:h1-short-x",
+  ])
+    expect(ENGINE_FAMILY_PREFIXES.some((p) => key.startsWith(p))).toBe(false);
+  expect(
+    REASONING_STUDY_FAMILIES.some((f) => /^(?:h1-|reasoning-h1-)/.test(f.id)),
+  ).toBe(false);
+  // 운영 목록에는 회복 명부의 계산 문항만 있다. 추론 등록부의 유형은 하나도 없다.
+  expect(
+    LIVE_HIGH_ENGINE_ENTRIES.filter(
+      (e) =>
+        !/^high:high-gap-(?:20261222|r2-20261223)\|/.test(e.familyKey) &&
+        !highItemFamilies().some((f) => e.familyKey.endsWith(`:${f.id}`)),
+    ),
+  ).toEqual([]);
+  const listed = JSON.stringify(engineProblemWhere);
+  for (const { id } of HIGH_REASONING_STUDY_FAMILIES)
+    expect(listed).not.toContain(id);
+  for (const family of HIGH_REASONING_STUDY_FAMILIES)
+    expect(family).toMatchObject({
+      directSelectionOnly: true,
+      recipeScopedVersion: true,
+    });
+  const input = {
+    recipe: {
+      course: "공통수학1",
+      familyIds: [HIGH_REASONING_STUDY_FAMILIES[0].id],
+      seed: 1,
+      count: 1,
+      format: "서술형",
+      maxPerFamily: 1,
+      excludeContentDigests: [],
+    },
+    expectedDigest: "a".repeat(64),
+    itemIds: [`exam-study:${"a".repeat(32)}`],
+  };
+  expect(reasoningAdoptionRequestSchema.safeParse(input).success).toBe(false);
+  expect(highReasoningAdoptionRequestSchema.safeParse(input).success).toBe(
+    true,
+  );
+  expect(
+    highReasoningAdoptionRequestSchema.safeParse({
+      ...input,
+      recipe: { ...input.recipe, course: "공통수학2" },
+    }).success,
+  ).toBe(false);
+});
+
+it("공통수학1의 말은 열되 뒤 과목의 말과 중학 유형의 기존 제한은 그대로 막는다", () => {
+  const author = highReasoningAuthors[0];
+  const entry = author.cases[0];
+  const withText = (grade: "중3" | "공통수학1", text: string) => () =>
+    checkReasoningScope({ ...author, grade }, { ...entry, content: text }, "");
+  for (const word of ["나머지정리", "판별식", "이차부등식", "복소수"]) {
+    expect(withText("공통수학1", word)).not.toThrow();
+    expect(withText("중3", word)).toThrow(word);
+  }
+  for (const word of [
+    "필요충분조건",
+    "역행렬",
+    "행렬식",
+    "도함수",
+    "등차수열",
+    "$\\sum a$",
+    "$\\log 2$",
+    "$\\det A$",
+  ])
+    expect(withText("공통수학1", word), word).toThrow();
+});

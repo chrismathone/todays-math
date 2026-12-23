@@ -11,6 +11,7 @@ import {
 } from "@/contracts/textbookExchange.contract";
 import {
   effectiveQuickCreateComponents,
+  QUICK_CREATE_HIGH_COURSE,
   quickCreateInputSchema,
   quickCreateScopeSchema,
   type QuickCreateCatalog,
@@ -62,6 +63,8 @@ import {
 import {
   getConceptIndex,
   DEFAULT_QUICK_CREATE_CAST,
+  defaultTitleOf,
+  displayCodeOf,
   gradeLabel,
   keyOf,
   type ItemPlan,
@@ -95,7 +98,10 @@ import {
   quickCreateLectureQrBlocks,
   quickCreateLectureQrSource,
 } from "./quickCreate/lectureQrs";
-import { loadQuickCreateAvailability } from "./quickCreate/availability";
+import {
+  loadQuickCreateAvailability,
+  loadQuickCreateFamilies,
+} from "./quickCreate/availability";
 import { quickCreateLectures } from "./lectureChecks";
 import { assembleExchange } from "./exchange";
 import { compareLectures } from "./lectureComparison";
@@ -109,7 +115,8 @@ export type { QuickCreateDependencies } from "./quickCreate/context";
 
 const seedKeys = new Set(CURRICULUM_UNITS.map(keyOf));
 /** Elementary seed chapters encode semester directly. Middle seed chapters 1–4 are algebra;
- * 5 onward are the second-semester geometry/statistics sequence (all three middle grades). */
+ * 5 onward are the second-semester geometry/statistics sequence (all three middle grades).
+ * 공통수학1 is a whole first-semester course. Other high-school courses are not offered. */
 export function quickCreateSemester(
   unit: Pick<UnitRow, "grade" | "chapter" | "section">,
 ): 1 | 2 | null {
@@ -122,6 +129,7 @@ export function quickCreateSemester(
     const chapter = /^(\d+)\.\s/.exec(unit.chapter);
     return chapter ? (Number(chapter[1]) <= 4 ? 1 : 2) : null;
   }
+  if (unit.grade === QUICK_CREATE_HIGH_COURSE) return 1;
   return null;
 }
 export async function scopedUnits(
@@ -145,10 +153,12 @@ export async function listQuickCreateUnits(
 ): Promise<QuickCreateCatalog> {
   const scope = quickCreateScopeSchema.parse(input);
   const units = await scopedUnits(sql, scope);
-  const availability = await loadQuickCreateAvailability(
-    sql,
-    units.map((unit) => unit.id),
-  );
+  const unitIds = units.map((unit) => unit.id);
+  const availability = await loadQuickCreateAvailability(sql, unitIds);
+  const families =
+    scope.schoolLevel === "high"
+      ? await loadQuickCreateFamilies(sql, unitIds)
+      : undefined;
   return {
     units: units.map((unit) => ({
       id: unit.id,
@@ -158,6 +168,7 @@ export async function listQuickCreateUnits(
       problemCount: unit.problemCount,
       conceptCount: getConceptIndex(unit.grade).get(keyOf(unit))?.length ?? 0,
       availability: availability.get(unit.id),
+      ...(families ? { families: families.get(unit.id) } : {}),
     })),
   };
 }
@@ -239,8 +250,7 @@ export async function createQuickTextbook(
           );
         const bookId = randomUUID(),
           editionId = randomUUID();
-        const title =
-          input.title ?? `${gradeLabel(scope)} ${input.semester}학기 자동 교재`;
+        const title = input.title ?? defaultTitleOf(scope);
         // 지면의 학원 이름 — 지금 지점의 값을 판본에 얼린다(기본 이름이면 적지 않는다)
         const academy = await actorTextbookAcademy(tx, actor);
         const config: TextbookConfig = textbookConfigSchema.parse({
@@ -250,7 +260,7 @@ export async function createQuickTextbook(
           semester: scope.semester,
           volume: 1,
           volumeCount: 1,
-          displayCode: `${gradeLabel(scope)}-${scope.semester}`,
+          displayCode: displayCodeOf(scope),
           title,
           curriculumVersion: "2022",
           mode:

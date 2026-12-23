@@ -1784,6 +1784,8 @@ describe("중1 4차 확대 갈래 — ㉢ 형제와의 겹침", () => {
       const mine = build(e.key, OVERLAP_SEED);
       const sibs = all.filter((t) => {
         if (t.key === e.key) return false;
+        // 2026-12-22 읽음 — 보강 M1-031 은 a 를 구해 «점의 개수»를, 61W 는 «y좌표의 합»을 묻는다.
+        if (t.rpmBook === "gap-20261222") return false;
         try {
           return (
             generateMiddleProblem(t.key, OVERLAP_SEED, 0).unitSection ===
