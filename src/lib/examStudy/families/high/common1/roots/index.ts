@@ -2,5 +2,6 @@
 import type { HighLessonSpecs } from "../../spec";
 import { c08 } from "./c08";
 import { c09 } from "./c09";
+import { c10 } from "./c10";
 
-export const rootLessons: readonly HighLessonSpecs[] = [c08, c09];
+export const rootLessons: readonly HighLessonSpecs[] = [c08, c09, c10];

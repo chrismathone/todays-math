@@ -18,6 +18,7 @@ import {
   range,
   rat,
   scale,
+  show,
   times,
   total,
   val,
@@ -108,7 +109,9 @@ export const quadOf = (b: Sum | number, c: Sum | number): Sum =>
     times(typeof b === "number" ? n(b) : b, X),
     typeof c === "number" ? n(c) : c,
   );
-/** 근삿값의 정수 거듭제곱의 합 */
+/** `$x^2-3x+1=0$`과 같은 답의 글. 항의 차례와 관계없이 견준다. */
+export const equation = (f: Sum) => show(f).replace(/\$$/, "=0$");
+/** 두 근의 정수 거듭제곱의 합. 실제로 거듭 곱하여 더한다. */
 export const powerSum = (f: Sum, e: number): Sum => {
   const [z, w] = quadRoots(f);
   const up = (v: Sum) =>
