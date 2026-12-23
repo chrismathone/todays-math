@@ -18,6 +18,10 @@ import {
   ClassAccessDenied,
   studentsInClassWhere,
 } from "@/lib/classAccess";
+import {
+  wakeEywaStudentResults,
+  wakeEywaStudentsResults,
+} from "@/lib/eywa/resultsWake";
 import { listeningServiceEnabled } from "@/lib/listeningPilot";
 import { listeningNationalImportEnabled } from "../nationalImport";
 import {
@@ -33,6 +37,7 @@ import {
 import { createOwnPracticeSets } from "./ownSets";
 import { createStoredPracticeCatalog } from "./setStore";
 import {
+  homeworkTargets,
   practiceDatabaseError,
   PracticeError,
   type PracticeDatabase,
@@ -175,4 +180,12 @@ export const practiceHttpDeps: PracticeHttpDeps = {
     ]);
     return signalHandler(signalHttpDeps)(...args);
   },
+  // 에이와에 «결과를 가져가라»(내용 없는 신호) — 결과 통로는 `/api/integrations/eywa/v2/english-listening-results`
+  graded: wakeEywaStudentResults,
+  cancelled: (homeworkId) =>
+    wakeEywaStudentsResults(async () =>
+      (await homeworkTargets(practiceDatabase, homeworkId)).map(
+        (target) => target.student_id,
+      ),
+    ),
 };

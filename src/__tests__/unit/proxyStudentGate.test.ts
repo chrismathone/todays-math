@@ -219,6 +219,8 @@ const SIGNED_RECEIVER = [
   `/api/integrations/eywa/v2/concept-blank-records/${UUID}`,
   "/api/integrations/eywa/v2/english-results",
   `/api/integrations/eywa/v2/english-results/${UUID}`,
+  "/api/integrations/eywa/v2/english-listening-results",
+  `/api/integrations/eywa/v2/english-listening-results/${UUID}`,
   "/api/integrations/eywa/v2/events",
   `/api/integrations/eywa/v2/events/${UUID}`,
   "/api/integrations/eywa/v2/process",

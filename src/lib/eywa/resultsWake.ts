@@ -63,7 +63,25 @@ export function wakeEywaBranchResults(branchId: string): void {
   });
 }
 
-type FindBinding = () => Promise<string | null | undefined>;
+/**
+ * 영어 듣기 과제를 취소한 뒤 — 받은 학생들의 연결마다 같은 신호를 한 번씩 보낸다. 듣기 과제의 지점 칸은 **낸 교사의** 지점이라
+ * (다른 지점의 서비스 관리자가 이 지점 반에 낼 수 있다) `wakeEywaBranchResults` 로는 받은 쪽에 안 갈 수 있다.
+ * 학생 목록은 부르는 쪽이 함수로 준다 — 응답이 나간 뒤에 읽고, 여기서는 영어 표를 모른다.
+ */
+export function wakeEywaStudentsResults(
+  findStudentIds: () => Promise<readonly string[]>,
+): void {
+  wake(async () => {
+    const students = await db.student.findMany({
+      where: { id: { in: [...(await findStudentIds())] } },
+      select: { eywaBindingId: true },
+    });
+    return students.map((s) => s.eywaBindingId);
+  });
+}
+
+type Found = string | null | undefined;
+type FindBinding = () => Promise<Found | Found[]>;
 
 function wake(find: FindBinding): void {
   try {
@@ -75,8 +93,15 @@ function wake(find: FindBinding): void {
 
 async function send(find: FindBinding): Promise<void> {
   try {
-    const bindingId = await find();
-    if (!bindingId) return;
+    for (const bindingId of new Set([await find()].flat()))
+      if (bindingId) await sendTo(bindingId);
+  } catch {
+    // 누구에게 보낼지 못 찾았다 — 아래와 같은 까닭으로 삼킨다.
+  }
+}
+
+async function sendTo(bindingId: string): Promise<void> {
+  try {
     const config = bindingConfigs(bindingId).find(
       (c) => c.bindingId === bindingId,
     );
