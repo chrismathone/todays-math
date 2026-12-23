@@ -6,8 +6,12 @@ import { k01c } from "./k01c";
 import { k02a } from "./k02a";
 import { k02b } from "./k02b";
 import { k02c } from "./k02c";
+import { k03a } from "./k03a";
+import { k03b } from "./k03b";
+import { k03c } from "./k03c";
 
 export const countingLessons: readonly HighLessonSpecs[] = [
   { lesson: "HC10301", specs: [...k01a, ...k01b, ...k01c] },
   { lesson: "HC10302", specs: [...k02a, ...k02b, ...k02c] },
+  { lesson: "HC10303", specs: [...k03a, ...k03b, ...k03c] },
 ];

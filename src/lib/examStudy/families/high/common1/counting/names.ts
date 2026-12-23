@@ -36,3 +36,7 @@ export const COMB_RULE = "h1-03-03-c2";
 export const COMB_PROPERTY = "h1-03-03-c3";
 export const PICK_THEN_LINE = "h1-03-03-c4";
 export const FIGURES = "h1-03-03-c5";
+/** 중1 다각형의 대각선, 중2 기울기와 한 직선 위의 세 점, 중3 원주각과 중심각 */
+export const DIAGONAL = "m1-06-01-c9";
+export const COLLINEAR = "m2-04-03-c7";
+export const INSCRIBED = "m3-06-03-c3";
