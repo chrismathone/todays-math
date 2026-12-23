@@ -10,8 +10,13 @@ import { c29b } from "./c29b";
 import { c29c } from "./c29c";
 import { c29d } from "./c29d";
 import { c29e } from "./c29e";
+import { c31a } from "./c31a";
+import { c31b } from "./c31b";
+import { c31c } from "./c31c";
+import { c31d } from "./c31d";
 
 export const conditionLessons: readonly HighLessonSpecs[] = [
   { lesson: "HC10228", specs: [...c28a, ...c28b, ...c28c, ...c28d, ...c28e] },
   { lesson: "HC10229", specs: [...c29a, ...c29b, ...c29c, ...c29d, ...c29e] },
+  { lesson: "HC10231", specs: [...c31a, ...c31b, ...c31c, ...c31d] },
 ];
