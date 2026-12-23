@@ -1,8 +1,8 @@
 -- 오늘 영어 «지문 과제» — 지문 · 문법 문제 세트를 학생에게 내고 화면에서 풀어 채점한다.
 -- 계획: docs/planning/english-classcard-parity-plan-20261223.md (단계 0)
 --
--- 🔴 미적용 초안이다. 공유 DB 에 적용하지 않았다 — 원장님 승인 뒤 리드가 마이그레이션으로 옮겨 적용한다. 순서는 DB 먼저 · 코드 나중.
---    적용 전에는 서버 스위치 `ENGLISH_READING_TASK` 가 꺼져 있고(기본), 켜도 표가 없으면 503 이다(`ReadingUnavailableError`).
+-- 적용은 scripts/qa/apply-english-reading-migrations.ts(셋을 한 거래로) — 원장님 승인 2026-12-24. 🔴 DB 먼저 · 코드 나중.
+--    표가 없는 서버에서는 스위치 `ENGLISH_READING_TASK` 를 켜도 503 이다(`ReadingUnavailableError`).
 --
 -- 새 표 셋을 만들 뿐이다. 지금 있는 표 · 칸 · 제약 · 행은 건드리지 않는다.
 --  - 듣기 과제 표(`english_listening_practice_homework …`)에 얹지 않은 까닭: 그 표는 «요일 × 하루 문항 수»의 날마다 몫과
@@ -11,6 +11,7 @@
 --    `snapshot` 에 얼려 둔다(계약 `englishReadingSnapshotSchema`). 어느 세트의 어느 판에서 떴는지는 그 안에 기록으로만 남는다.
 -- 시험: src/__tests__/helpers/englishReadingFixture.ts 가 이 파일을 PGlite 에 그대로 적용한다.
 
+-- statement
 -- 과제 한 벌. 소유 범위는 듣기 과제와 같다(만든 교사 owner_id · 그때 지점 branch_id).
 CREATE TABLE IF NOT EXISTS english_reading_task (
   id uuid PRIMARY KEY,
@@ -35,13 +36,17 @@ CREATE TABLE IF NOT EXISTS english_reading_task (
   cancelled_at timestamptz NULL,
   CHECK (end_date IS NULL OR (start_date <= end_date AND end_date - start_date <= 366))
 );
+-- statement
 CREATE UNIQUE INDEX IF NOT EXISTS english_reading_task_request_key
   ON english_reading_task(owner_id, request_id);
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_task_owner_idx
   ON english_reading_task(owner_id, created_at);
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_task_branch_idx
   ON english_reading_task(branch_id, created_at);
 
+-- statement
 -- 받는 학생. 반으로 걸었으면 그때의 반을 적는다(학생을 따로 골랐으면 NULL).
 CREATE TABLE IF NOT EXISTS english_reading_target (
   task_id uuid NOT NULL REFERENCES english_reading_task(id) ON DELETE RESTRICT,
@@ -52,9 +57,11 @@ CREATE TABLE IF NOT EXISTS english_reading_target (
   revoked_at timestamptz NULL,
   PRIMARY KEY (task_id, student_id)
 );
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_target_student_idx
   ON english_reading_target(student_id) WHERE revoked_at IS NULL;
 
+-- statement
 -- 한 차수(응시 한 번). 학생 · 과제마다 1차부터 차례로 쌓이고, 푸는 중인 차수는 하나뿐이다.
 CREATE TABLE IF NOT EXISTS english_reading_attempt (
   id uuid PRIMARY KEY,
@@ -81,14 +88,18 @@ CREATE TABLE IF NOT EXISTS english_reading_attempt (
   CHECK ((submitted_at IS NULL) = (total IS NULL)),
   CHECK (correct IS NULL OR correct + pending <= total)
 );
+-- statement
 CREATE UNIQUE INDEX IF NOT EXISTS english_reading_attempt_ordinal_key
   ON english_reading_attempt(task_id, student_id, ordinal);
+-- statement
 -- 푸는 중인 차수는 학생 · 과제마다 하나 — 두 탭이 동시에 «시작»을 눌러도 둘이 되지 않는다
 CREATE UNIQUE INDEX IF NOT EXISTS english_reading_attempt_open_key
   ON english_reading_attempt(task_id, student_id) WHERE submitted_at IS NULL;
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_attempt_student_idx
   ON english_reading_attempt(student_id, started_at);
 
+-- statement
 -- RLS — 듣기 과제 표와 같다: 켜고, 공개 역할(anon · authenticated)과 PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙는다.
 DO $$
 DECLARE t text; r text;

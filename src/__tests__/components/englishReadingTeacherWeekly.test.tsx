@@ -42,7 +42,10 @@ describe("한 학생의 주간 오답", () => {
     let clock = Date.parse("2026-12-23T01:00:00.000Z");
     w = await readingTeacherWorld({ now: () => new Date((clock += 1000)) });
     await w.pg.exec(
-      readFileSync("prisma/drafts/english-reading-weekly-tables.sql", "utf8"),
+      readFileSync(
+        "prisma/migrations/20261224033200_english_reading_weekly/migration.sql",
+        "utf8",
+      ),
     );
   });
 

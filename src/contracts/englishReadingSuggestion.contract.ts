@@ -100,3 +100,15 @@ export const englishReadingSuggestionSchema = z
 export type EnglishReadingSuggestion = z.infer<
   typeof englishReadingSuggestionSchema
 >;
+
+/** «AI 판정 제안»을 켜고 끄기 — 서비스 전체에 하나이고 최고관리자만 바꾼다 */
+export const englishReadingSuggestionSwitchSchema = z.strictObject({
+  on: z.boolean(),
+});
+export interface EnglishReadingSuggestionSwitch {
+  /** 지금 제안을 받을 수 있나 */
+  on: boolean;
+  /** 월 상한(달러) — 서버에 AI 설정이 없어 켤 수 없으면 null */
+  monthlyUsd: number | null;
+  canChange: boolean;
+}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 지문 과제 — 판정 제안의 저장(보강 계획 단계 4). 미적용 초안 SQL 둘(과제 표 셋 → 제안 표 둘)을 PGlite 에 그대로 적용해 돈다.
+ * 지문 과제 — 판정 제안의 저장(보강 계획 단계 4). 마이그레이션 SQL 둘(과제 표 셋 → 제안 표 둘)을 PGlite 에 그대로 적용해 돈다.
  * 설계: docs/planning/tracks/reports/english-reading-suggestion-storage-20261223.md
  *
  * PGlite 는 연결이 하나라 진짜로 겹친 두 요청은 못 만든다. 겹침은 «첫 문장이 잠금»과 표의 유일 색인, 그리고 잠금 문장이 돌아온 직후에
@@ -56,7 +56,8 @@ import {
   uuid,
 } from "../helpers/englishReadingFixture";
 
-const DRAFT = "prisma/drafts/english-reading-suggestion-tables.sql";
+const DRAFT =
+  "prisma/migrations/20261224033100_english_reading_suggestion/migration.sql";
 const TEACHER = uuid(1);
 const TASK = uuid(100);
 const [KIM, LEE] = [uuid(21), uuid(22)];

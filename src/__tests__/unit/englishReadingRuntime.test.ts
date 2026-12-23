@@ -157,9 +157,12 @@ describe("지문 과제 — 운영 연결의 세트 · 트랜잭션 · 신호", 
       `${CLAUDE_DEFAULT_MODEL}:1:1`,
     );
     vi.stubEnv("ANTHROPIC_API_KEY", "key");
-    // 켜지면 과제부터 찾는다(여기서는 없는 과제다)
+    // 변수가 갖춰져도 화면의 스위치가 꺼져 있으면(줄이 없다) 부르지 않는다
+    await expect(suggest()).rejects.toMatchObject({ code: "SUGGESTION_OFF" });
+    // 둘 다 켜지면 과제부터 찾는다(여기서는 없는 과제다)
+    db.$queryRawUnsafe.mockResolvedValueOnce([{ enabled: true }] as never);
     await expect(suggest()).rejects.toMatchObject({ status: 404 });
-    expect(db.$queryRawUnsafe).toHaveBeenCalled();
+    expect(db.$queryRawUnsafe).toHaveBeenCalledTimes(3);
     vi.unstubAllEnvs();
   });
 });

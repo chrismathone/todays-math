@@ -4,12 +4,12 @@
 
 🔴 **표는 미적용 초안이다.** 공유 DB 에 적용하지 않았다. 적용은 원장님 승인 뒤다.
 
-| 무엇                                           | 어디                                                       |
-| ---------------------------------------------- | ---------------------------------------------------------- |
-| 표 초안                                        | `prisma/drafts/english-reading-suggestion-tables.sql`      |
-| 호출 기록(예약 · 정산 · 다시 쓰기 · 죽은 예약) | `src/lib/english/reading/suggestions/calls.ts`             |
-| 제안(적기 · 읽기 · 교사 처분 · 세기)           | `src/lib/english/reading/suggestions/store.ts`             |
-| 시험                                           | `src/__tests__/unit/englishReadingSuggestionStore.test.ts` |
+| 무엇                                           | 어디                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| 표 초안                                        | `prisma/migrations/20261224033100_english_reading_suggestion/migration.sql` |
+| 호출 기록(예약 · 정산 · 다시 쓰기 · 죽은 예약) | `src/lib/english/reading/suggestions/calls.ts`                              |
+| 제안(적기 · 읽기 · 교사 처분 · 세기)           | `src/lib/english/reading/suggestions/store.ts`                              |
+| 시험                                           | `src/__tests__/unit/englishReadingSuggestionStore.test.ts`                  |
 
 ## 1. 표 둘
 

@@ -1,5 +1,5 @@
 /**
- * 지문 과제 시험의 공용 바탕 — 미적용 초안 SQL(`prisma/drafts/english-reading-task-tables.sql`)을 PGlite 에 그대로 적용하고,
+ * 지문 과제 시험의 공용 바탕 — 마이그레이션(`prisma/migrations/20261224033000_english_reading_task/migration.sql`)을 PGlite 에 그대로 적용하고,
  * Prisma 6 의 매개변수 형을 흉내 내어 돈다(교훈 2026-11-25 — 듣기 연습 바탕 `listeningPracticeFixture.ts` 와 같은 방식).
  */
 import { readFileSync } from "node:fs";
@@ -17,7 +17,7 @@ import {
 import { bindPrismaPglite } from "./prismaPglite";
 
 export const READING_TABLES_DRAFT =
-  "prisma/drafts/english-reading-task-tables.sql";
+  "prisma/migrations/20261224033000_english_reading_task/migration.sql";
 
 export const uuid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -56,6 +56,7 @@ export async function readingPglite(
     CREATE TABLE branch(id uuid PRIMARY KEY);
     CREATE TABLE class(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id));
     CREATE TABLE student(id uuid PRIMARY KEY, branch_id uuid NULL REFERENCES branch(id), class_id uuid NULL REFERENCES class(id));
+    ${readFileSync("prisma/migrations/20260930020000_app_setting/migration.sql", "utf8")}
     ${insert('"user"', rows.users)}
     ${insert("branch", rows.branches)}
     ${insertBranched("class", rows.classes)}

@@ -2,7 +2,7 @@
 
 > [보강 계획](../../english-classcard-parity-plan-20261223.md) 단계 6. **2026-12-24 — §2 «나»(새 표 하나)와 §6 추천안대로 구현했다.** 아래는 짓기 전에 쓴 설계다.
 > 서버 `src/lib/english/reading/weekly/` · 학생 화면 `/learn/english-reading/weekly` · 교사 화면 `WeeklyWrong.tsx` · A4 `WeeklySheetDialog.tsx`.
-> 표 초안 `prisma/drafts/english-reading-weekly-tables.sql` 은 **공유 DB 에 적용하지 않았다** — 적용은 원장님 승인 뒤, 코드보다 먼저다.
+> 표 초안 `prisma/migrations/20261224033200_english_reading_weekly/migration.sql` 은 **공유 DB 에 적용하지 않았다** — 적용은 원장님 승인 뒤, 코드보다 먼저다.
 
 ## 1. 지금 함수가 주는 것
 

@@ -55,6 +55,16 @@ export const READING_TEACHER_ROUTES = [
     path: "students/{id}/weekly",
     why: "한 학생의 주간 오답 — 틀린 답 · 정답 · 해설",
   },
+  {
+    method: "GET",
+    path: "suggestion-switch",
+    why: "AI 판정 제안이 켜져 있나",
+  },
+  {
+    method: "POST",
+    path: "suggestion-switch",
+    why: "AI 판정 제안 켜고 끄기(최고관리자)",
+  },
 ] as const;
 
 export const READING_STUDENT_ROUTES = [

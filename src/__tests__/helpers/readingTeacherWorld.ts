@@ -60,6 +60,9 @@ export async function readingTeacherWorld(
   options: {
     suggestion?: ReadingServiceDeps["suggestion"];
     suggestionTables?: boolean;
+    /** 화면의 «AI 판정 제안» 스위치 — 안 주면 켠다. null 은 아무도 만진 적이 없는 것이다 */
+    suggestionOn?: boolean | null;
+    superAdmin?: boolean;
     sets?: ReadingSourceSet[];
     now?: () => Date;
   } = {},
@@ -72,10 +75,19 @@ export async function readingTeacherWorld(
   if (options.suggestion && options.suggestionTables !== false)
     await pg.exec(
       readFileSync(
-        "prisma/drafts/english-reading-suggestion-tables.sql",
+        "prisma/migrations/20261224033100_english_reading_suggestion/migration.sql",
         "utf8",
       ),
     );
+  const { suggestionOn = true } = options;
+  if (options.suggestion && suggestionOn !== null)
+    await pg.query(
+      `INSERT INTO app_setting(key, value, updated_at) VALUES ('english.reading-suggestion', $1::jsonb, now())`,
+      [JSON.stringify({ on: suggestionOn })],
+    );
+  const switched = vi.fn<(userId: string, on: boolean) => Promise<void>>(
+    async () => {},
+  );
   const sets = options.sets ?? [
     readingSourceSet(1),
     readingSourceSet(2),
@@ -93,7 +105,11 @@ export async function readingTeacherWorld(
   const readable = new Set<string>([KIM, LEE, PARK]);
   const person = (id: string) => ({ id, name: NAMES[id]! });
   const access: ReadingTeacherAccess = {
-    viewer: { id: TEACHER, branchId: null },
+    viewer: {
+      id: TEACHER,
+      branchId: null,
+      isSuperAdmin: options.superAdmin === true,
+    },
     sets: async (ids) => sets.filter((set) => ids.includes(set.id)),
     setOptions: async () =>
       sets.map((set) => ({
@@ -144,6 +160,7 @@ export async function readingTeacherWorld(
           // 에이와 신호는 이 시험의 일이 아니다 — 판정 저장이 부르므로 빈 것을 둔다
           graded: () => {},
           cancelled: () => {},
+          switched,
           teacher: async () => access,
           student: async () => {
             throw new Error("학생 길은 이 시험에 없습니다.");
@@ -196,6 +213,8 @@ export async function readingTeacherWorld(
     access,
     calls,
     readable,
+    /** 스위치를 바꾼 것의 감사 기록 */
+    switched,
     solve,
     /** 과제를 서비스로 바로 낸다(화면을 거치지 않고 장면을 세울 때) */
     async give(patch: Record<string, unknown> = {}) {

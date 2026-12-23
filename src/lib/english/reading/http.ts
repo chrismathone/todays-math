@@ -6,7 +6,7 @@
  * `studentRouteAccess.ts`)도 같은 표를 읽는다.
  *
  *   교사 `/api/english/reading/…`        — 과제 내기 · 목록 · 한 벌 · 취소 · 정답 열기 · 학생의 답과 판정 · 횟수 더 열기 · 대상에서 빼기 ·
- *                                          학생의 주간 오답
+ *                                          학생의 주간 오답 · AI 판정 제안 켜고 끄기
  *   학생 `/api/english/learn/reading/…`  — 받은 과제 · 본인 과제 · 시작 · 답 저장 · 제출 · 해설 확인 · 주간 오답과 다시 풀기
  *
  * 스위치(`ENGLISH_READING_TASK`)가 꺼져 있으면 전부 404. 쓰기는 같은 사이트 요청만. 응답은 `{ data }`, 거절은 `{ error: { code, message } }`.
@@ -44,6 +44,8 @@ export interface ReadingHttpDeps {
   graded: (studentId: string) => void;
   /** 이 지점의 과제를 취소했다 — 같은 신호를 그 지점의 연결로. 지점이 없는 과제에는 부르지 않는다(에이와로 나가는 결과가 없다). */
   cancelled: (branchId: string) => void;
+  /** «AI 판정 제안»을 켜거나 껐다 — 감사 기록. 던지지 않는다. */
+  switched: (userId: string, on: boolean) => Promise<void>;
 }
 
 /**
@@ -99,6 +101,7 @@ interface Context {
   ids: string[];
   graded: ReadingHttpDeps["graded"];
   cancelled: ReadingHttpDeps["cancelled"];
+  switched: ReadingHttpDeps["switched"];
 }
 type Handler<Who> = (context: Context & Who) => Promise<Response>;
 
@@ -154,6 +157,16 @@ const TEACHER_HANDLERS: Record<
   },
   "GET students/{id}/weekly": async (c) =>
     ok(await c.service.studentWeekly(c.access, c.ids[0]!)),
+  "GET suggestion-switch": async (c) =>
+    ok(await c.service.suggestionSwitch(c.access)),
+  "POST suggestion-switch": async (c) => {
+    const now = await c.service.setSuggestionSwitch(
+      c.access,
+      await body(c.request),
+    );
+    await c.switched(c.access.viewer.id, now.on);
+    return ok(now);
+  },
 };
 
 const STUDENT_HANDLERS: Record<
@@ -227,6 +240,7 @@ export async function handleReadingHttp(
     ids: found.ids,
     graded: deps.graded,
     cancelled: deps.cancelled,
+    switched: deps.switched,
   };
   try {
     if (actor.kind === "student")

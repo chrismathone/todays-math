@@ -163,12 +163,12 @@ const TABLE_ALLOWED = [
   "prisma/drafts/listening-practice-set-tables.sql",
   // 같은 초안을 공유 DB 에 적용한 마이그레이션(원장님 승인 2026-12-11) — 본문이 초안 그대로라 같은 머리말을 품는다
   "prisma/migrations/20261211120000_listening_practice_set_tables/",
-  // 지문 과제 표 셋(2026-12-23 보강 계획 단계 0) — 🔴 미적용 SQL 초안. 영어 모듈 밖에서는 이 파일만 그 표 이름을 안다
-  "prisma/drafts/english-reading-task-tables.sql",
-  // 주관식 답의 AI 판정 «제안» 표 둘(단계 4) — 🔴 미적용 SQL 초안. 위의 차수 표를 가리킨다
-  "prisma/drafts/english-reading-suggestion-tables.sql",
-  // «주간 오답»을 다시 푼 답의 표 하나(단계 6) — 🔴 미적용 SQL 초안. 위의 대상 표를 가리킨다
-  "prisma/drafts/english-reading-weekly-tables.sql",
+  // 지문 과제 표 셋(2026-12-23 보강 계획 단계 0) · 주관식 답의 AI 판정 «제안» 표 둘(단계 4) · «주간 오답»을 다시 푼 답의 표 하나
+  // (단계 6)와 셋을 한 거래로 적용하는 도구 — 원장님 승인 2026-12-24
+  "prisma/migrations/20261224033000_english_reading_task/",
+  "prisma/migrations/20261224033100_english_reading_suggestion/",
+  "prisma/migrations/20261224033200_english_reading_weekly/",
+  "scripts/qa/apply-english-reading-migrations.ts",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",
   "src/lib/english/",

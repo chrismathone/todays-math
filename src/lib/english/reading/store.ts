@@ -1,5 +1,5 @@
 /**
- * 지문 과제 — 표 읽기 · 쓰기. 표는 미적용 초안 `prisma/drafts/english-reading-task-tables.sql` 의 것이다.
+ * 지문 과제 — 표 읽기 · 쓰기. 표는 `prisma/migrations/20261224033000_english_reading_task/migration.sql` 의 것이다.
  *
  * 🔴 모든 SQL 매개변수에 형을 적는다(`$1::uuid` · `$2::jsonb` …) — Prisma 6 은 문자열을 text 로 보낸다
  *    (교훈 2026-11-25). 시험은 PGlite 에 Prisma 의 형을 흉내 내어 돈다(`englishReadingFixture.ts`).

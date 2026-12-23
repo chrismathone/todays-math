@@ -1,6 +1,6 @@
 /**
  * 지문 과제 — 판정 **제안**의 저장: 답 하나에 붙은 제안을 적고, 아직 쓸 수 있는 것만 꺼내고, 교사의 처분을 적는다.
- * 표는 미적용 초안 `prisma/drafts/english-reading-suggestion-tables.sql` 의 `english_reading_suggestion` 이다.
+ * 표는 `prisma/migrations/20261224033100_english_reading_suggestion/migration.sql` 의 `english_reading_suggestion` 이다.
  * 설계: docs/planning/tracks/reports/english-reading-suggestion-storage-20261223.md
  *
  * 🔴 제안은 점수를 바꾸지 않는다. `decideSuggestions` 가 돌려준 판정을 부른 쪽이 **같은 트랜잭션**에서 채점에 적어야 점수가 된다.

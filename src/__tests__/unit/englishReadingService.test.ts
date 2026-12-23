@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 지문 과제 — 표와 서비스(보강 계획 단계 0). 미적용 초안 SQL 을 PGlite 에 그대로 적용해 돈다.
+ * 지문 과제 — 표와 서비스(보강 계획 단계 0). 마이그레이션 SQL 을 PGlite 에 그대로 적용해 돈다.
  * 완료 조건: «세트를 배정하고 고쳐도 얼린 묶음이 그대로다. 학생 응답에 정답 · 해설 · 근거가 없다».
  */
 import { beforeEach, describe, expect, it } from "vitest";

@@ -372,20 +372,28 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
   }
   /** 받은 제안 — 그 답을 낸 차수와 문항에 붙는다 */
   const suggested = new Map<string, EnglishReadingSuggestion>();
+  let suggestionOn = true;
+  const suggestionSwitch = () => ({
+    on: suggestionOn,
+    monthlyUsd: 30,
+    canChange: true,
+  });
   const answerKey = (now: ReadingStudentRecord, row: ReadingRecordQuestion) =>
     [now.taskId, now.studentId, row.askedIn, row.id].join("|");
   function record(taskId: string, studentId: string): ReadingStudentRecord {
     const plain = plainRecord(taskId, studentId);
     return {
       ...plain,
-      suggestions: Object.fromEntries(
-        plain.questions.flatMap((row) => {
-          const suggestion = suggested.get(answerKey(plain, row));
-          return suggestion && row.verdict === "pending"
-            ? [[row.id, { attempt: row.askedIn!, ...suggestion }]]
-            : [];
-        }),
-      ),
+      suggestions: !suggestionOn
+        ? undefined
+        : Object.fromEntries(
+            plain.questions.flatMap((row) => {
+              const suggestion = suggested.get(answerKey(plain, row));
+              return suggestion && row.verdict === "pending"
+                ? [[row.id, { attempt: row.askedIn!, ...suggestion }]]
+                : [];
+            }),
+          ),
     };
   }
   function plainRecord(
@@ -569,6 +577,11 @@ export function createLocalReadingTaskSource(today: string): ReadingTaskSource {
           changed: 0,
         },
       };
+    },
+    suggestionSwitch: async () => suggestionSwitch(),
+    async setSuggestionSwitch(on) {
+      suggestionOn = on;
+      return suggestionSwitch();
     },
     async grant(taskId, studentId, { from, count }) {
       const { task, target: entry } = findTarget(taskId, studentId);

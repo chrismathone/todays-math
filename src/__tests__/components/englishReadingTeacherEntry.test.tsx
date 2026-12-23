@@ -65,7 +65,10 @@ it("켜지면 «지문 과제»로 들어가고 «내 시험지»로 돌아온�
     await screen.findByRole("heading", { level: 1, name: "지문 과제" }),
   ).toBeVisible();
   expect(await screen.findByText(/^낸 과제가 없습니다/)).toBeVisible();
-  expect(reads).toEqual(["/api/english/reading/tasks"]);
+  expect([...reads].sort()).toEqual([
+    "/api/english/reading/suggestion-switch",
+    "/api/english/reading/tasks",
+  ]);
   expect(
     screen.queryByRole("heading", { level: 1, name: "내 시험지" }),
   ).toBeNull();

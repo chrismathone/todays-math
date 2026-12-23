@@ -146,6 +146,17 @@
   gap: 8px 12px;
   margin: 0 0 14px;
 }
+/* 과제 목록 아래 — 최고관리자만 보는 «AI 판정 제안» 한 줄 */
+.suggestSwitch {
+  margin-top: 20px;
+}
+/* 폰에서 이름이 설명에 눌려 접히지 않게 */
+.suggestSwitch b {
+  flex: none;
+}
+.suggestSwitch p {
+  margin: 10px 0 0;
+}
 .verdict[data-verdict="correct"] b {
   color: var(--pt-done);
 }

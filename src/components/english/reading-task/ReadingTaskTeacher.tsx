@@ -19,6 +19,7 @@ import type {
   ReadingTaskSource,
 } from "./source";
 import { StudentRecord } from "./StudentRecord";
+import { SuggestionSwitch } from "./SuggestionSwitch";
 import { TaskDetail } from "./TaskDetail";
 import { TaskForm } from "./TaskForm";
 import { useReading } from "./useReading";
@@ -239,6 +240,7 @@ function TaskList({
       ) : (
         <p className={s.loading}>과제를 읽는 중입니다.</p>
       )}
+      <SuggestionSwitch source={source} active={active} />
     </>
   );
 }

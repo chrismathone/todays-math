@@ -292,7 +292,7 @@ export type EnglishReadingGrade = z.infer<typeof englishReadingGradeSchema>;
 
 export const ENGLISH_READING_CLASSES_MAX = 30;
 export const ENGLISH_READING_STUDENTS_MAX = 300;
-/** 시작부터 마감까지의 상한(일) — 표의 CHECK 와 같은 수다(`prisma/drafts/english-reading-task-tables.sql`) */
+/** 시작부터 마감까지의 상한(일) — 표의 CHECK 와 같은 수다(`prisma/migrations/20261224033000_english_reading_task/migration.sql`) */
 export const ENGLISH_READING_PERIOD_DAYS_MAX = 366;
 
 export const englishReadingTaskCreateSchema = z

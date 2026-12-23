@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 지문 과제 — «주간 오답 다시 풀기»의 표 · 서비스 · 주소(보강 계획 단계 6). 미적용 초안 SQL 을 PGlite 에 그대로 적용해 돈다.
+ * 지문 과제 — «주간 오답 다시 풀기»의 표 · 서비스 · 주소(보강 계획 단계 6). 마이그레이션 SQL 을 PGlite 에 그대로 적용해 돈다.
  * 설계: docs/planning/tracks/reports/english-reading-weekly-wrong-20261223.md
  *
  * 무엇이 어느 주에 드는지는 순수 함수의 시험(`englishReadingWeekly.test.ts`)이 본다. 여기는 읽는 범위 · 멱등 · 409 · 누출 · 주소다.
@@ -44,7 +44,8 @@ import {
   uuid,
 } from "../helpers/englishReadingFixture";
 
-const DRAFT = "prisma/drafts/english-reading-weekly-tables.sql";
+const DRAFT =
+  "prisma/migrations/20261224033200_english_reading_weekly/migration.sql";
 const [TEACHER, OTHER_TEACHER] = [uuid(1), uuid(2)];
 const BRANCH = uuid(5);
 const [KIM, LEE] = [uuid(21), uuid(22)];
@@ -769,6 +770,7 @@ describe("주간 오답 — 주소와 관문", () => {
         cancelled: () => {
           throw new Error("신호를 보내면 안 됩니다.");
         },
+        switched: async () => {},
       },
     );
 

@@ -30,6 +30,10 @@ import {
   type EnglishReadingStudentTask,
   type EnglishReadingStudentView,
 } from "@/contracts/englishReadingStudent.contract";
+import {
+  englishReadingSuggestionSwitchSchema,
+  type EnglishReadingSuggestionSwitch,
+} from "@/contracts/englishReadingSuggestion.contract";
 import { kstDateOf } from "@/lib/kstDate";
 
 import { freezeReadingTask, type ReadingSourceSet } from "./freeze";
@@ -78,6 +82,7 @@ import {
 } from "./suggestions/round";
 import type { SuggestionSettings } from "./suggestions/settings";
 import { decideSuggestions } from "./suggestions/store";
+import { setSuggestionSwitch, suggestionSwitchOn } from "./suggestions/switch";
 import type { SuggestionSend } from "./suggestions/transport.server";
 
 import { createReadingWeeklyService } from "./weekly/service";
@@ -134,7 +139,10 @@ export interface ReadingServiceDeps {
   newId(): string;
   /** 문항 순서를 섞는 난수(0 이상 1 미만) — 안 주면 `Math.random` */
   random?(): number;
-  /** AI 판정 제안 — 없거나 `settings` 가 null 이면 꺼진 것이다(제안 표를 읽지도 않는다) */
+  /**
+   * AI 판정 제안 — 없거나 `settings` 가 null 이면 이 서버에서는 켤 수 없다(스위치도 제안 표도 읽지 않는다).
+   * 켤 수 있어도 화면의 스위치(`suggestions/switch.ts`)가 켜져 있을 때만 돈다.
+   */
   suggestion?: { settings(): SuggestionSettings | null; send: SuggestionSend };
 }
 
@@ -294,6 +302,21 @@ async function resolveTargets(
 export function createReadingService(deps: ReadingServiceDeps) {
   const { db } = deps;
 
+  /** 지금 제안을 쓰나 — 서버 변수가 갖춰졌고 화면의 스위치도 켜져 있을 때만 */
+  const suggesting = async (sql: ReadingSql) =>
+    Boolean(deps.suggestion?.settings()) && (await suggestionSwitchOn(sql));
+
+  async function suggestionSwitch(
+    access: ReadingTeacherAccess,
+  ): Promise<EnglishReadingSuggestionSwitch> {
+    const settings = deps.suggestion?.settings();
+    return {
+      on: await suggesting(db),
+      monthlyUsd: settings ? settings.capNanoUsd / 1_000_000_000 : null,
+      canChange: access.viewer.isSuperAdmin === true,
+    };
+  }
+
   function detailOf(
     task: TaskRow,
     targets: Awaited<ReturnType<typeof taskTargets>>,
@@ -382,7 +405,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
     /** 푸는 중인 차수 — 가장 최근 차수가 아직 제출 전일 때 */
     const last = attempts.at(-1) ?? null;
     const open = last && !last.grade ? last : null;
-    const suggestions = deps.suggestion?.settings()
+    const suggestions = (await suggesting(tx))
       ? await recordSuggestions(tx, task.id, studentId)
       : null;
     return {
@@ -708,8 +731,39 @@ export function createReadingService(deps: ReadingServiceDeps) {
       return readRecord(db, await ownTask(db, access, taskId), studentId);
     },
 
+    suggestionSwitch,
+
+    /** AI 판정 제안을 켜고 끈다 — 최고관리자만. 켤 수 없는 서버에서는 켜기만 거절하고 끄기는 받는다 */
+    async setSuggestionSwitch(
+      access: ReadingTeacherAccess,
+      raw: unknown,
+    ): Promise<EnglishReadingSuggestionSwitch> {
+      if (access.viewer.isSuperAdmin !== true)
+        throw new ReadingError(
+          403,
+          "FORBIDDEN",
+          "AI 판정 제안은 최고관리자만 켜고 끌 수 있습니다.",
+        );
+      const parsed = englishReadingSuggestionSwitchSchema.safeParse(raw);
+      if (!parsed.success) throw readingInvalid("요청이 올바르지 않습니다.");
+      const { on } = parsed.data;
+      if (on && !deps.suggestion?.settings())
+        throw new ReadingError(
+          409,
+          "SUGGESTION_UNAVAILABLE",
+          "서버에 AI 설정이 없어 켤 수 없습니다.",
+        );
+      await setSuggestionSwitch(db, {
+        on,
+        by: access.viewer.id,
+        now: deps.now(),
+      });
+      return suggestionSwitch(access);
+    },
+
     /**
-     * 한 학생의 판정 대기 답에 AI 제안을 받는다 — 꺼져 있거나 범위 밖이면 404, 제안 표가 없으면 503. 점수는 바뀌지 않는다.
+     * 한 학생의 판정 대기 답에 AI 제안을 받는다 — 켤 수 없는 서버이거나 범위 밖이면 404, 스위치가 꺼져 있으면 409, 제안 표가 없으면
+     * 503. 점수는 바뀌지 않는다.
      * 취소한 과제 · 뺀 학생이면 409 — 아무 데도 안 쓰이는 점수라, 값을 쓰고 학생의 답을 내보낼 까닭이 없다.
      * 🔴 모델을 부르므로 길게는 280초가 걸린다 — 트랜잭션을 열지 않은 채 돈다. 그사이 교사가 판정을 저장할 수 있으므로 기록은 싣지
      *    않는다: 늦게 온 응답의 기록이 화면의 더 새로운 기록을 덮지 않게, 받은 쪽이 다시 읽는다.
@@ -721,6 +775,12 @@ export function createReadingService(deps: ReadingServiceDeps) {
     ): Promise<SuggestionRoundResult> {
       const settings = deps.suggestion?.settings();
       if (!deps.suggestion || !settings) throw readingNotFound();
+      if (!(await suggesting(db)))
+        throw new ReadingError(
+          409,
+          "SUGGESTION_OFF",
+          "AI 판정 제안이 꺼져 있습니다.",
+        );
       const task = await ownTask(db, access, taskId);
       if (task.cancelled_at) throw readingCancelled();
       const before = await readRecord(db, task, studentId);
@@ -775,7 +835,7 @@ export function createReadingService(deps: ReadingServiceDeps) {
           });
         // 🔴 채점을 적기 **전에** 처분한다 — 뒤면 그 답이 더는 판정 대기가 아니라 409 가 난다. 처분이 돌려주는 판정은
         //    `verdicts` 에서 온 것 그대로라(계약이 짝을 본다) 다시 합치지 않는다
-        if (input.suggestions && deps.suggestion?.settings())
+        if (input.suggestions && (await suggesting(tx)))
           await decideSuggestions(tx, {
             taskId: task.id,
             studentId,

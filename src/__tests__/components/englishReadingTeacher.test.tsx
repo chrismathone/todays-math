@@ -268,6 +268,7 @@ describe("과제 내기", () => {
     expect(w.calls.map((call) => call.path).sort()).toEqual([
       "/api/english/reading/classes",
       "/api/english/reading/sets",
+      "/api/english/reading/suggestion-switch",
       "/api/english/reading/tasks",
     ]);
   });

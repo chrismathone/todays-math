@@ -2,8 +2,8 @@
 -- 계획: docs/planning/english-classcard-parity-plan-20261223.md (단계 4)
 -- 설계: docs/planning/tracks/reports/english-reading-suggestion-storage-20261223.md
 --
--- 🔴 미적용 초안이다. 공유 DB 에 적용하지 않았다 — 적용은 원장님 승인 뒤다. 순서는 지문 과제 표 셋
---    (`prisma/drafts/english-reading-task-tables.sql`) → 이 파일 → 코드.
+-- 적용은 scripts/qa/apply-english-reading-migrations.ts — 원장님 승인 2026-12-24. 🔴 DB 먼저 · 코드 나중. 지문 과제 표 셋
+--    (`20261224033000_english_reading_task`) 뒤에 온다. 부르는 것은 화면의 «AI 판정 제안» 스위치가 켜져 있을 때뿐이다.
 --
 -- 새 표 둘을 만들 뿐이다. 지금 있는 표 · 칸 · 제약 · 행은 건드리지 않는다(지문 과제의 채점 JSON 도 그대로다).
 --  - 제안은 채점이 아니다. 점수는 차수의 `grade` 가 정하고, 거기에는 교사가 확정한 판정만 들어간다.
@@ -11,6 +11,7 @@
 --    모듈이 넣을 때와 꺼낼 때 그것으로 읽는다. 표는 꼴(빈 값 · 짝이 맞는 칸)만 지킨다.
 -- 시험: src/__tests__/unit/englishReadingSuggestionStore.test.ts 가 이 파일을 PGlite 에 그대로 적용한다.
 
+-- statement
 -- 모델을 부른 기록 한 줄 = 값의 예약 · 정산과, 같은 물음에 다시 쓰는 결과.
 -- 🔴 학생 · 과제 · 차수 · 지점 · 교사 칸이 없다. 누구의 답인지는 아래 «제안» 표만 안다.
 CREATE TABLE IF NOT EXISTS english_reading_suggestion_call (
@@ -46,17 +47,22 @@ CREATE TABLE IF NOT EXISTS english_reading_suggestion_call (
   CHECK (settled_at IS NOT NULL OR (verdict IS NULL AND input_tokens IS NULL AND NOT expired)),
   CHECK (NOT expired OR (verdict IS NULL AND input_tokens IS NULL AND cost_nano_usd = reserved_nano_usd))
 );
+-- statement
 -- 같은 물음을 동시에 둘이 부르지 않는다
 CREATE UNIQUE INDEX IF NOT EXISTS english_reading_suggestion_call_running_key
   ON english_reading_suggestion_call(ask_key) WHERE settled_at IS NULL;
+-- statement
 -- 같은 물음의 쓸 수 있는 결과는 하나다
 CREATE UNIQUE INDEX IF NOT EXISTS english_reading_suggestion_call_result_key
   ON english_reading_suggestion_call(ask_key) WHERE verdict IS NOT NULL;
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_suggestion_call_ask_idx
   ON english_reading_suggestion_call(ask_key);
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_suggestion_call_month_idx
   ON english_reading_suggestion_call(month);
 
+-- statement
 -- 제안 한 줄 = 한 차수에서 한 문항에 낸 답 하나에 붙은 제안과 교사의 처분. 과제 · 학생 · 차수 번호는 `attempt_id` 가 안다.
 CREATE TABLE IF NOT EXISTS english_reading_suggestion (
   -- 그 답을 **낸** 차수(제출한 것) — 제출한 차수의 답은 바뀌지 않으므로 차수와 문항이 답 하나를 가리킨다
@@ -80,9 +86,11 @@ CREATE TABLE IF NOT EXISTS english_reading_suggestion (
   CHECK ((decided_at IS NULL) = (decided_by IS NULL)),
   CHECK (decided_at IS NOT NULL OR (decided_verdict IS NULL AND decided_reason IS NULL))
 );
+-- statement
 CREATE INDEX IF NOT EXISTS english_reading_suggestion_call_id_idx
   ON english_reading_suggestion(call_id);
 
+-- statement
 -- RLS — 지문 과제 표와 같다: 켜고, 공개 역할(anon · authenticated)과 PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙는다.
 DO $$
 DECLARE t text; r text;

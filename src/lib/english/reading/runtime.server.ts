@@ -1,7 +1,7 @@
 /**
  * 지문 과제 — 운영 연결. 표는 Prisma 의 원시 SQL, 권한은 기존 헬퍼(메뉴 정책 · 소유 범위 · 반 쓰기 권한 · 학생 계정)다.
  *
- * 🔴 표는 미적용 초안이다(`prisma/drafts/english-reading-task-tables.sql`) — 적용 전에는 스위치가 꺼져 있고, 켜도 503 이다.
+ * 표의 정본은 `prisma/migrations/20261224033000_english_reading_task/migration.sql` 이다. 표가 없는 서버에서는 스위치를 켜도 503 이다.
  * 권한:
  *  - 교사는 «문제 보관함»(`english-library`) 메뉴가 켜진 계정 — 세트를 읽는 권한과 같다. 세트는 부모 시험의 소유 범위로 거른다
  *    (`ownedRowsWhere` — 세트 API 와 같은 판정). 과제를 거는 반은 `assertClassWrite(…, "test:write")`, 학생은
@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { englishQuestionSchema } from "@/contracts/english.contract";
 import { sameOriginMutation } from "@/lib/accountAccess";
+import { recordAudit } from "@/lib/audit";
 import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import {
   accessibleClassesWhere,
@@ -340,6 +341,13 @@ export const readingHttpDeps: ReadingHttpDeps = {
   teacher: teacherAccess,
   graded: wakeEywaStudentResults,
   cancelled: wakeEywaBranchResults,
+  switched: (actorId, on) =>
+    recordAudit({
+      actorId,
+      action: "admin.english_reading_suggestion_changed",
+      outcome: "success",
+      details: { on },
+    }),
   async student(session) {
     try {
       const account = await db.$transaction((tx) =>

@@ -1,5 +1,5 @@
 /**
- * 지문 과제 — «주간 오답»에서 다시 푼 답의 저장(보강 계획 단계 6). 표는 미적용 초안 `prisma/drafts/english-reading-weekly-tables.sql` 의
+ * 지문 과제 — «주간 오답»에서 다시 푼 답의 저장(보강 계획 단계 6). 표는 `prisma/migrations/20261224033200_english_reading_weekly/migration.sql` 의
  * `english_reading_review_answer` 이고, 더하기만 한다 — 고치거나 지우는 함수가 없다.
  *
  * 🔴 이 표를 읽는 것은 «주간 오답» 서비스(`weekly/service.ts`)뿐이다. 과제 풀이 · 과제 목록 · 교사의 판정 · 에이와 결과가 읽기 시작하면

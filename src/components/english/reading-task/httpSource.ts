@@ -7,6 +7,7 @@ import { READING_TEACHER_BASE } from "@/lib/readingTaskRoutes";
 
 import {
   ReadingRequestError,
+  type EnglishReadingSuggestionSwitch,
   type ReadingClassOption,
   type ReadingFreezeIssue,
   type ReadingSetOption,
@@ -92,6 +93,12 @@ export function createHttpReadingTaskSource(): ReadingTaskSource {
     suggest: async (taskId, studentId) =>
       dataOf<SuggestionRoundResult>(
         await send(`${student(taskId, studentId)}/suggestions`),
+      ),
+    suggestionSwitch: (signal) =>
+      read<EnglishReadingSuggestionSwitch>("suggestion-switch", signal),
+    setSuggestionSwitch: async (on) =>
+      dataOf<EnglishReadingSuggestionSwitch>(
+        await send("suggestion-switch", { on }),
       ),
     grant: async (taskId, studentId, input) =>
       dataOf<ReadingStudentRecord>(

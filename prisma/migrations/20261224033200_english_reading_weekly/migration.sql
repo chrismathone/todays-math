@@ -2,8 +2,8 @@
 -- 계획: docs/planning/english-classcard-parity-plan-20261223.md (단계 6)
 -- 설계: docs/planning/tracks/reports/english-reading-weekly-wrong-20261223.md (§2 «나»)
 --
--- 🔴 미적용 초안이다. 공유 DB 에 적용하지 않았다 — 적용은 원장님 승인 뒤다. 순서는 지문 과제 표 셋
---    (`prisma/drafts/english-reading-task-tables.sql`) → 이 파일 → 코드. 이 표만 없으면 «주간 오답»만 503 이고 과제는 그대로 돈다.
+-- 적용은 scripts/qa/apply-english-reading-migrations.ts — 원장님 승인 2026-12-24. 🔴 DB 먼저 · 코드 나중. 지문 과제 표 셋
+--    (`20261224033000_english_reading_task`) 뒤에 온다. 이 표만 없으면 «주간 오답»만 503 이고 과제는 그대로 돈다.
 --
 -- 새 표 하나를 만들 뿐이다. 지금 있는 표 · 칸 · 제약 · 행은 건드리지 않는다(지문 과제의 채점 JSON 도 그대로다).
 --  - 고치지 않고 더하기만 한다. 같은 문항을 여러 번 다시 풀면 푼 만큼 줄이 쌓인다.
@@ -11,6 +11,7 @@
 --  - 판정 · 판정한 쪽의 값 목록은 여기 적지 않는다 — 계약(`englishReading.contract.ts`) 한 곳에 있다. 표는 꼴만 지킨다.
 -- 시험: src/__tests__/unit/englishReadingWeeklyService.test.ts 가 이 파일을 PGlite 에 그대로 적용한다.
 
+-- statement
 -- 한 줄 = 다시 푼 문항 하나. 정답 · 해설은 과제의 얼린 묶음에 있고 여기 없다.
 CREATE TABLE IF NOT EXISTS english_reading_review_answer (
   student_id uuid NOT NULL,
@@ -33,10 +34,12 @@ CREATE TABLE IF NOT EXISTS english_reading_review_answer (
   -- 빈 답은 어느 유형이든 오답이다(`judgeReadingAnswer`)
   CHECK (answer <> '' OR verdict = 'wrong')
 );
+-- statement
 -- 한 학생의 최근 네 주를 읽는다
 CREATE INDEX IF NOT EXISTS english_reading_review_answer_student_idx
   ON english_reading_review_answer(student_id, answered_at);
 
+-- statement
 -- RLS — 지문 과제 표와 같다: 켜고, 공개 역할(anon · authenticated)과 PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙는다.
 DO $$
 DECLARE t text; r text;

@@ -1,6 +1,6 @@
 /**
  * 지문 과제 — 판정 제안의 **호출 기록**: 값의 예약 · 정산, 같은 물음의 결과 다시 쓰기, 죽은 예약 정리.
- * 표는 미적용 초안 `prisma/drafts/english-reading-suggestion-tables.sql` 의 `english_reading_suggestion_call` 이다.
+ * 표는 `prisma/migrations/20261224033100_english_reading_suggestion/migration.sql` 의 `english_reading_suggestion_call` 이다.
  * 설계: docs/planning/tracks/reports/english-reading-suggestion-storage-20261223.md
  *
  * 한 번 부르는 차례: `reserveSuggestionCall` → (`reserved` 일 때만) 모델 → `settleSuggestionCall` → `recordSuggestion`(`store.ts`).

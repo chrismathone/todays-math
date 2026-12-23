@@ -7,6 +7,7 @@ import type {
   EnglishReadingJudge,
   EnglishReadingTaskCreateInput,
 } from "@/contracts/englishReading.contract";
+import type { EnglishReadingSuggestionSwitch } from "@/contracts/englishReadingSuggestion.contract";
 import type { ReadingFreezeIssue } from "@/lib/english/reading/freeze";
 import type {
   ReadingClassOption,
@@ -21,7 +22,11 @@ import type {
   SuggestionRoundResult,
 } from "@/lib/english/reading/suggestions/round";
 
-export type { ReadingRecordSuggestion, SuggestionRoundResult };
+export type {
+  EnglishReadingSuggestionSwitch,
+  ReadingRecordSuggestion,
+  SuggestionRoundResult,
+};
 export type {
   ReadingClassOption,
   ReadingFreezeIssue,
@@ -63,6 +68,11 @@ export interface ReadingTaskSource {
    * 기록에 `suggestions` 칸이 있을 때만 부른다(없으면 꺼진 것이고 404 다).
    */
   suggest(taskId: string, studentId: string): Promise<SuggestionRoundResult>;
+  /** AI 판정 제안이 켜져 있나 · 이 계정이 바꿀 수 있나 */
+  suggestionSwitch(
+    signal?: AbortSignal,
+  ): Promise<EnglishReadingSuggestionSwitch>;
+  setSuggestionSwitch(on: boolean): Promise<EnglishReadingSuggestionSwitch>;
   /** 응시 횟수 더 열기 — `from` 은 보고 있던 기록의 `extraAttempts`. 그 값이 아니면 409(다시 보낸 요청이 두 번 더해지지 않는다) */
   grant(
     taskId: string,

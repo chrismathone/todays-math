@@ -69,6 +69,7 @@ async function world(enabled = true, branch: string | null = BRANCH) {
   const deps: ReadingHttpDeps = {
     graded: (studentId) => void graded.push(studentId),
     cancelled: (branchId) => void cancelled.push(branchId),
+    switched: async () => {},
     service: createReadingService({
       db,
       now: () => new Date("2026-12-23T01:00:00.000Z"),
