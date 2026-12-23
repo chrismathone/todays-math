@@ -24,7 +24,7 @@ import {
   val,
   type Sum,
 } from "../check";
-import { aim, seat } from "../more";
+import { aim, idle, seat } from "../more";
 import { P, p, sgn, wrap } from "../mp";
 import { spec, type HighSpec, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
@@ -1717,4 +1717,213 @@ export const x01Extra: readonly HighSpec[] = [
       return res(`$a=${at("a")}$, $b$는 모든 실수`, [eq("a", at("a"))], [eq("B", fixed)]);
     },
   }),
+
+  /* ── 심화상 · 단답형 (재검토 뒤 더함) ──
+   * 새로운 것: 더하고 빼는 부호 여덟 가지를 모두 따져 상수가 되는 식만 고른다. x²의 계수만 보면 남는 식이 있어
+   * x의 계수까지 살펴야 하고, 남은 식의 상수를 견주어야 답이 난다. 공개한 유형은 배수(수)를 구하거나
+   * (two-coefficients-vanish) 계수를 바꾸어 놓은 합을 센다(six-arrangements). */
+  spec<[string, string, string, string]>({
+    key: "signs-to-constant",
+    format: "단답형",
+    difficulty: "심화상",
+    title: "부호를 골라 상수가 되는 식",
+    ability: "reasoning",
+    plan: "여덟 식의 x²의 계수를 먼저 보고, 0인 것 가운데 x의 계수도 0인 식을 골라 상수를 견준다.",
+    why: "여덟 경우를 빠짐없이 따지되, 차수가 높은 항부터 조건을 걸어 경우를 줄이는 전략을 스스로 세워야 한다.",
+    concepts: [2, 4],
+    pre: [SUM, DIFF],
+    prompt:
+      "네 다항식 $A=@$, $B=@$, $C=@$, $D=@$에 대하여 $A\\pm B\\pm C\\pm D$ 꼴의 여덟 식 가운데 상수인 식을 모두 찾을 때, 그 상수 가운데 가장 큰 값을 구하시오. (단, 복부호는 각각 따로 정한다.)",
+    args: [],
+    more: {
+      domain: "A, B, C는 이차식 표(열 줄)에서 서로 다르게, D는 부호 하나를 골라 상수가 되도록 x², x의 계수를 정하고 상수항은 ±1~6",
+      when: "x²의 계수만 0이고 x의 계수는 0이 아닌 식이 없으면 x의 계수를 살피지 않아도 되므로 뺀다. D의 x²의 계수가 0이거나 계수가 9보다 크면 뺀다.",
+      branch: "상수가 되는 식이 둘 / 하나",
+      load: "계수의 절댓값 9 이하",
+      each: () => {
+        const T = [
+          [1, 3, -2],
+          [2, -1, 4],
+          [1, -2, 5],
+          [3, 1, -1],
+          [2, 4, -3],
+          [1, -1, -4],
+          [2, -3, 1],
+          [1, 2, 3],
+          [3, -2, 2],
+          [2, 1, -5],
+          // 위의 식과 x², x의 계수가 같고 상수항만 다른 식: B, C로 함께 고르면 상수가 되는 식이 둘이 된다.
+          [1, 3, 4],
+          [2, -1, -3],
+          [2, -3, -4],
+        ];
+        const signs = grid([1, -1], [1, -1], [1, -1]);
+        return spread(
+          grid(T, T, T, signs, nonzero(6)).flatMap(([a, b, c, [e2, e3, e4], d0]) => {
+            if (a === b || b === c || a === c) return [];
+            const d = [0, 1].map((i) => -e4 * (a[i] + e2 * b[i] + e3 * c[i]));
+            if (!d[0] || d.some((v) => Math.abs(v) > 9)) return [];
+            return [[q(...a), q(...b), q(...c), q(d[0], d[1], d0)] as [string, string, string, string]];
+          }),
+          "signs-to-constant",
+        );
+      },
+      test(a, b, c, d) {
+        const s = signsToConstant([a, b, c, d]);
+        return (
+          (!s.good.length && "상수인 식 없음") ||
+          (s.flat.length === s.good.length && "x의 계수를 살피지 않아도 됨") ||
+          (idle([a, b, c, d], (v) => String(signsToConstant(v).best)) && "계수 하나를 바꾸어도 답이 같음")
+        );
+      },
+      count: 10,
+      // B, C, D의 차례를 바꾼 것은 같은 문항이다.
+      twin: (a, b, c, d) => [a, ...[b, c, d].sort()].join("|"),
+    },
+    make(a, b, c, d) {
+      const s = signsToConstant([a, b, c, d]);
+      const names = (l: readonly Pattern[]) => l.map((t) => `$${t.name}$`).join(", ");
+      return {
+        branch: s.good.length > 1 ? "상수가 되는 식이 둘" : "상수가 되는 식이 하나",
+        slots: [a, b, c, d],
+        answer: `$${s.best}$`,
+        steps: [
+          `상수이려면 $x^2$의 계수와 $x$의 계수가 모두 $0$이어야 한다. 여덟 식 가운데 $x^2$의 계수가 $0$인 것은 ${names(s.flat)}이다.`,
+          `이 가운데 ${names(s.flat.filter((t) => !s.good.includes(t)))}는 $x$의 계수가 $0$이 아니므로 상수가 아니고, 상수인 식은 ${names(s.good)}이다.`,
+          `${s.good.map((t) => `$${t.name}=${t.value}$`).join(", ")}이므로 가장 큰 값은 $${s.best}$이다.`,
+        ],
+      };
+    },
+    check(slots) {
+      const F = slots.map((t) => E(t));
+      let best: number | null = null;
+      for (const [e2, e3, e4] of grid([1, -1], [1, -1], [1, -1])) {
+        const sum = plus(plus(F[0], scale(F[1], e2)), plus(scale(F[2], e3), scale(F[3], e4)));
+        if (degree(sum, "x") > 0) continue;
+        const v = int(sum);
+        best = best === null ? v : Math.max(best, v);
+      }
+      need(best !== null);
+      return res(best!);
+    },
+  }),
+
+  /* ── 심화상 · 서술형 (재검토 뒤 더함) ──
+   * 새로운 것: 두 조건식이 «언제» 다항식 A, B를 정하지 못하는지 따진다. 한 문자를 없애는 식의 계수가 0이 되는
+   * 경우와 아닌 경우를 나누어, 없는 까닭(0=0이 아닌 식)까지 보인다. 공개한 유형은 정해지는 A, B를 구하거나
+   * (sum-and-difference) 배수의 합으로 나타낼 조건을 계수로 따진다(expressible-parameter). */
+  spec<[string, string, number, string]>({
+    key: "no-pair-for-k",
+    format: "서술형",
+    difficulty: "심화상",
+    title: "두 조건을 만족하는 다항식이 없을 조건",
+    ability: "reasoning",
+    plan: "첫째 식에 p를 곱해 둘째 식에서 빼서 A를 없애고, B의 계수가 0인 경우와 아닌 경우로 나눈다.",
+    why: "계수가 문자일 때 «나눌 수 있는가»로 경우를 나누고, 0=0이 아닌 식이 나오면 해가 없음을 스스로 판단해야 한다.",
+    concepts: [2, 4],
+    pre: [SUM, DIFF],
+    prompt:
+      "두 다항식 $A$, $B$가 $@=@$, $@A+kB=@$를 만족한다. 이를 만족하는 두 다항식 $A$, $B$가 존재하지 않도록 하는 상수 $k$의 값을 구하고, 그 과정을 서술하시오.",
+    args: [],
+    more: {
+      domain: "F, G는 이차식 표(여덟 줄), p는 2~4, m은 ±1~4",
+      when: "G=pF이면 k=pm에서 A, B가 무수히 많으므로 뺀다.",
+      branch: "B의 배수 m이 양수 / 음수",
+      load: "계수의 절댓값 20 이하",
+      each: () => {
+        const T = [
+          [2, -3, 1],
+          [1, 4, -2],
+          [3, 1, 5],
+          [-1, 2, 3],
+          [2, 5, -4],
+          [1, -2, -6],
+          [4, -1, 2],
+          [-2, 3, 1],
+        ];
+        return spread(
+          grid(nonzero(4), T, [2, 3, 4], T).map(
+            ([m, f, pp, g]) =>
+              [`A${m > 0 ? "+" : "-"}${Math.abs(m) === 1 ? "" : Math.abs(m)}B`, q(...f), pp, q(...g)] as [
+                string,
+                string,
+                number,
+                string,
+              ],
+          ),
+          "no-pair-for-k",
+        );
+      },
+      test(lhs, f, pp, g) {
+        const H = p(g).minus(p(f).times(pp));
+        return (H.zero && "G가 pF") || ([0, 1, 2].some((e) => Math.abs(H.at("x", e).n) > 20) && "계수가 큼");
+      },
+      count: 10,
+      twin: (lhs, f, pp, g) => `${pp * mOf(lhs)}|${p(g).minus(p(f).times(pp)).tex}`,
+    },
+    make(lhs, f, pp, g) {
+      const m = mOf(lhs);
+      const k = pp * m;
+      const H = p(g).minus(p(f).times(pp));
+      const pF = p(f).times(pp);
+      return {
+        branch: m > 0 ? "B의 배수 m이 양수" : "B의 배수 m이 음수",
+        slots: [lhs, f, String(pp), g],
+        answer: `$k=${k}$`,
+        steps: [
+          `첫째 식을 $${pp}$배 하여 둘째 식에서 빼면 $A$가 없어지고 $B$에 대한 식만 남는다.`,
+          [
+            `첫째 식의 양변에 $${pp}$를 곱하면 $${pp}A${sgn(k)}B=${pF.tex}$이고, 둘째 식에서 이를 빼면 $(k${sgn(-k)})B=${H.tex}$이다.`,
+            `첫째 식에 $${pp}$를 곱한 식을 세웠으나 둘째 식에서 빼어 $B$에 대한 식을 만들지 않았다.`,
+            `첫째 식에서 $A=${p(f).tex}${sgn(-m).replace(/1$/, "")}B$로 나타내 둘째 식에 넣어도 $(k${sgn(-k)})B=${H.tex}$를 얻는다.`,
+            `첫째 식에 $${pp}$를 곱하지 않고 빼서 $B$의 계수를 $k${sgn(-m)}$로 보았다.`,
+          ],
+          [
+            `$k\\ne ${k}$이면 $k${sgn(-k)}$가 $0$이 아니므로 $(k${sgn(-k)})B=${H.tex}$의 양변을 $k${sgn(-k)}$로 나누어 다항식 $B$가 정해지고, $A=${p(f).tex}${m > 0 ? "-" : "+"}${Math.abs(m) === 1 ? "" : Math.abs(m)}B$도 정해지므로 두 식을 만족하는 $A$, $B$가 있다.`,
+            `$k\\ne ${k}$일 때 $B$를 나타냈으나 $A$도 정해짐을 밝히지 않았다.`,
+            `$k\\ne ${k}$이면 $B$의 계수가 $0$이 아니므로 양변을 그 수로 나눌 수 있다는 것으로 설명해도 된다.`,
+            `$k\\ne ${k}$일 때도 양변을 나눌 수 없다고 보아 어떤 $k$에서도 $A$, $B$가 없다고 하였다.`,
+          ],
+          [
+            `$k=${k}$이면 좌변이 $0$이 되어 $0=${H.tex}$이어야 하는데, 우변은 $0$이 아닌 다항식이므로 두 식을 만족하는 $A$, $B$가 없다.`,
+            `$k=${k}$일 때 좌변이 $0$이 됨을 썼으나 우변이 $0$이 아님을 밝히지 않았다.`,
+            `$k=${k}$이면 둘째 식의 좌변이 첫째 식의 좌변의 $${pp}$배인데 $${p(g).tex}$는 $${pF.tex}$와 다르므로 모순이라고 설명해도 된다.`,
+            `$k=${k}$이면 $A$, $B$가 무수히 많다고 보았다.`,
+          ],
+          `따라서 구하는 상수는 $k=${k}$이다.`,
+        ],
+      };
+    },
+    check([lhs, f, pp, g]) {
+      const m = int(coef(E(lhs), "B", 1));
+      const P0 = int(pp);
+      const H = minus(E(g), scale(E(f), P0));
+      need(!same(H, n(0)));
+      // 채점 줄마다: B에 대한 식의 우변 · k≠pm에서 B를 나타낸 식 · k=pm에서 0과 같아야 하는 식
+      return res(`$k=${P0 * m}$`, [H], [H], [H]);
+    },
+  }),
 ];
+
+type Pattern = { name: string; value: number };
+/** A±B±C±D 여덟 식 가운데 x²의 계수가 0인 것(flat)과 상수인 것(good), 상수의 가장 큰 값 */
+function signsToConstant(slots: readonly string[]) {
+  const F = slots.map(p);
+  const flat: Pattern[] = [];
+  const good: Pattern[] = [];
+  for (const [e2, e3, e4] of grid([1, -1], [1, -1], [1, -1])) {
+    const s = F[0].plus(F[1].times(e2)).plus(F[2].times(e3)).plus(F[3].times(e4));
+    if (s.at("x", 2).n) continue;
+    const t = { name: `A${e2 > 0 ? "+" : "-"}B${e3 > 0 ? "+" : "-"}C${e4 > 0 ? "+" : "-"}D`, value: s.at("x", 0).n };
+    flat.push(t);
+    if (!s.at("x", 1).n) good.push(t);
+  }
+  const best = good.length ? Math.max(...good.map((t) => t.value)) : NaN;
+  return { flat, good, best };
+}
+/** «A+2B», «A-B» 꼴에서 B의 배수 */
+function mOf(lhs: string): number {
+  const m = /^A([+-])(\d*)B$/.exec(lhs);
+  if (!m) throw new Error(`배수를 읽을 수 없음: ${lhs}`);
+  return (m[1] === "+" ? 1 : -1) * (m[2] ? Number(m[2]) : 1);
+}

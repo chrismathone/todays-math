@@ -8,6 +8,7 @@
 import { aim, seat } from "../more";
 import { P } from "../mp";
 import { more } from "../spec";
+import { x03Extra } from "./x03extra";
 import { grid, nonzero, span, spread } from "./grid";
 import type { HighExpansion } from "../spec";
 
@@ -390,5 +391,5 @@ export const x03: HighExpansion = {
       count: 9,
     }),
   },
-  extra: [],
+  extra: x03Extra,
 };
