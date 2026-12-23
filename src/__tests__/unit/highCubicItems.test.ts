@@ -202,8 +202,7 @@ describe("값은 맞아도 지면에 남는 흠", () => {
         );
       return [text(1, 1), text(-1, 1), text(1, -1), text(-1, -1)].sort()[0];
     };
-    // 통과한 HC10214 에서 이 시험이 처음 찾은 쌍. 검토자에게 알리고 그대로 둔다(2026-12-23 HC10215 3회차).
-    const known = new Set(["h1-short-0214-sum-of-k-for-common-root 4"]);
+    const known = new Set<string>();
     let count = 0;
     for (const code of codes) {
       const seen = new Map<string, string>();

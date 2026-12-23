@@ -263,7 +263,7 @@ export const middle: readonly HighSpec[] = [
       [[1, 2, 3], -6],
       [[-3, -1, 2], 6],
       [[-4, 1, 2], 4],
-      [[-2, 1, 3], 6],
+      [[-2, 1, 4], 8],
       [[-6, 1, 3], -6],
     ] as [roots: number[], c: number][],
     make(roots: number[], c: number) {
