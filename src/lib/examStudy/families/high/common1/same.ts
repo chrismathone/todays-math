@@ -3,6 +3,8 @@
  * 배수 · 부호 · 순서를 지운다. 다른 유형이라도 열쇠가 같으면 «묻는 값만 다른 문항» 또는 «조건과 답을 맞바꾼
  * 문항»이다(HC10104 검토: 공개-1과 늘린 191, 152와 공개-25, 83과 163).
  */
+import { P } from "../mp";
+
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 /** 약분한 분수의 글(분모는 양수) */
 export const frac = (a: number, b: number): string => {
@@ -69,4 +71,43 @@ export const gaps = (p: number, q: number): string => {
   const g = gcd(Math.abs(p), Math.abs(q)) || 1;
   const [u, v] = [Math.abs(p) / g, Math.abs(q) / g];
   return `g:${Math.min(u, v)},${Math.max(u, v)}`;
+};
+
+/* ── 다항식의 나눗셈(HC10105부터) ──────────────────────────────────────────── */
+
+const X = P.v("x");
+/** 정수 계수 식의 계수의 최대공약수에 최고차항의 부호를 붙인 수(0인 식은 1) */
+const content = (f: P): number => {
+  if (f.zero) return 1;
+  const cs = Array.from({ length: f.deg() + 1 }, (_, e) => f.at("x", e).frac).map((c) => c.n / c.d);
+  const g = cs.reduce((a, c) => gcd(a, Math.round(Math.abs(c))), 0) || 1;
+  return Math.sign(f.at("x", f.deg()).frac.n) * g;
+};
+/** x를 -x로 바꾼 식 */
+const flip = (f: P): P => f.put("x", X.times(-1));
+/**
+ * 나눗셈 A=BQ+R의 열쇠. 나누는 식과 몫의 자리(맞바꾸어도 A가 같다), 나누는 식과 몫의 상수배(나머지는 두 상수의
+ * 곱으로 나눈다), A 전체의 상수배, x를 -x로 바꾼 것을 지운다. 몫을 묻든 나머지를 묻든 처음의 식을 묻든(조건과 답을
+ * 맞바꾼 문항) 같은 열쇠이다.
+ */
+export const division = (B: P, Q: P, R: P): string => {
+  const one = (b: P, q: P, r: P) => {
+    const [cb, cq] = [content(b), content(q)];
+    const [u, v] = [b.over(cb).tex, q.over(cq).tex].sort();
+    return `d:${u}|${v}|${r.over(cb * cq).tex}`;
+  };
+  return [one(B, Q, R), one(flip(B), flip(Q), flip(R))].sort()[0];
+};
+/**
+ * 알 수 없는 식들을 B로 나눈 나머지만 다루는 문항의 열쇠(두 식의 곱 · 일차식을 곱한 식의 나머지). 나머지들의
+ * 차례 · 상수배, x를 -x로 바꾼 것을 지운다. `(B; R, S)`로 f(x)g(x)를 묻는 것과 `(B; R, L)`로 L·f(x)를 묻는 것은
+ * 같은 계산이다.
+ */
+export const remainders = (B: P, ...rs: readonly P[]): string => {
+  const one = (b: P, list: readonly P[]) =>
+    `m:${b.over(content(b)).tex}|${list
+      .map((r) => r.over(content(r)).tex)
+      .sort()
+      .join("|")}`;
+  return [one(B, rs), one(flip(B), rs.map(flip))].sort()[0];
 };
