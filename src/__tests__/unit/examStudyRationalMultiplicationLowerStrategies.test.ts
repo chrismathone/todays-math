@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import { GET, POST } from "@/app/api/exam/practice/route";
 import { POST as resolve } from "@/app/api/exam/practice/resolve/route";
 import type { ExamStudyGeneration } from "@/contracts/examStudy.contract";
@@ -86,6 +87,7 @@ describe("J10204 rational multiplication, lower challenge", () => {
     const familyIds = data.families
       .filter(
         (family) =>
+          !isLaterStudyBook(family.id) &&
           family.unitSections.includes("유리수의 곱셈") &&
           family.formats.includes(format) &&
           (!family.difficulties.length ||
