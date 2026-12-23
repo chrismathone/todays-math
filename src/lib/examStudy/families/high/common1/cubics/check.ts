@@ -47,10 +47,7 @@ function integral(f: Sum, letter: string): bigint[] {
   const cs: Q[] = Array.from({ length: d + 1 }, (_, e) =>
     val(coef(f, letter, e)),
   );
-  const lcm = cs.reduce(
-    (m, c) => (m * c.d) / gcd(m, c.d),
-    BigInt(1),
-  );
+  const lcm = cs.reduce((m, c) => (m * c.d) / gcd(m, c.d), BigInt(1));
   return cs.map((c) => (c.n * lcm) / c.d);
 }
 /** 유리수인 근의 후보: 상수항의 약수를 최고차항의 계수의 약수로 나눈 수와 0 */
@@ -64,8 +61,7 @@ function candidates(f: Sum, letter: string): Q[] {
     for (const d of divisors(top)) out.push(q(p, d), q(-p, d));
   return out;
 }
-const isRoot = (f: Sum, v: Q, letter: string) =>
-  !put(f, letter, rat(v)).size;
+const isRoot = (f: Sum, v: Q, letter: string) => !put(f, letter, rat(v)).size;
 /**
  * 방정식 f=0의 근을 중복도까지 모두 구한다. 유리수인 근을 하나씩 떼어 내고, 남은 식이 이차이면 그 두 근을,
  * 사차이면 두 이차식의 곱으로 갈라 각각의 두 근을 낸다. 그 밖의 식은 던진다.
@@ -163,7 +159,7 @@ export function omegaValue(text: string, w: Sum, name = "\\omega"): Sum {
   const bar = conj(w);
   let body = text.replaceAll("\\left", "").replaceAll("\\right", "");
   // 분모에 허수가 있는 분수는 공용 파서가 읽지 못하므로 분자와 분모의 값을 따로 구해 나눈 값으로 바꾼다.
-  for (let from = 0; ; ) {
+  for (let from = 0; ;) {
     const at = body.indexOf("\\dfrac{", from);
     if (at < 0) break;
     const [top, mid] = braced(body, at + 6);
@@ -188,7 +184,8 @@ function braced(text: string, open: number): [string, number] {
   let depth = 0;
   for (let j = open; j < text.length; j++) {
     if (text[j] === "{") depth++;
-    if (text[j] === "}" && --depth === 0) return [text.slice(open + 1, j), j + 1];
+    if (text[j] === "}" && --depth === 0)
+      return [text.slice(open + 1, j), j + 1];
   }
   throw Error("중괄호의 짝이 맞지 않습니다.");
 }
@@ -198,12 +195,12 @@ function braced(text: string, open: number): [string, number] {
 export const atN = (text: string, k: number) =>
   text
     .replace(/\{(\d*)n\}/g, (_, c: string) => `{${(c ? Number(c) : 1) * k}}`)
-    .replace(/(^|[^a-zA-Z\\])n(?![a-zA-Z])/g, (_, before: string) => `${before}${k}`);
+    .replace(
+      /(^|[^a-zA-Z\\])n(?![a-zA-Z])/g,
+      (_, before: string) => `${before}${k}`,
+    );
 /** 두 허근 어느 것을 넣어도 값이 같아야 한다. */
-export function bothOmega(
-  equation: string,
-  value: (w: Sum) => Sum,
-): Sum {
+export function bothOmega(equation: string, value: (w: Sum) => Sum): Sum {
   const [a, b] = imaginaryRoots(equation);
   const [u, v] = [reduce(value(a)), reduce(value(b))];
   need(same(u, v), "어느 허근을 넣느냐에 따라 값이 다릅니다.");
@@ -212,11 +209,6 @@ export function bothOmega(
 /* ── 수치로 센 근 ───────────────────────────────────────────────────────── */
 
 type C = [re: number, im: number];
-const cmul = ([a, b]: C, [c, d]: C): C => [a * c - b * d, a * d + b * c];
-const cdiv = ([a, b]: C, [c, d]: C): C => {
-  const m = c * c + d * d;
-  return [(a * c + b * d) / m, (b * c - a * d) / m];
-};
 /**
  * 실수 계수(높은 차수부터) 다항식의 근을 수치로 모두 구한다(Durand–Kerner). 문자를 넣은 식의 근을
  * 여러 값에 대해 셀 때 쓴다. 저작 쪽의 치환이나 판별식은 쓰지 않는다.
@@ -226,7 +218,6 @@ export function numericRoots(cs: readonly number[]): C[] {
   need(top !== 0, "최고차항의 계수가 0입니다.");
   const a = cs.map((c) => c / top);
   const d = a.length - 1;
-  const at = (z: C): C => a.reduce<C>((s, c) => cmul(s, z).map((v, i) => v + (i ? 0 : c)) as C, [0, 0]);
   let zs: C[] = Array.from({ length: d }, (_, k) => {
     const r = 1 + Math.max(...a.map(Math.abs));
     const t = (2 * Math.PI * k) / d + 0.4;
@@ -234,26 +225,39 @@ export function numericRoots(cs: readonly number[]): C[] {
   });
   for (let it = 0; it < 2000; it++) {
     let move = 0;
-    zs = zs.map((z, i) => {
-      let den: C = [1, 0];
-      zs.forEach((w, j) => {
-        if (j !== i) den = cmul(den, [z[0] - w[0], z[1] - w[1]]);
-      });
-      const step = cdiv(at(z), den);
-      move = Math.max(move, Math.hypot(...step));
-      return [z[0] - step[0], z[1] - step[1]];
+    // 근이 겹치면 끝까지 돈다. 수를 배열에 담지 않아야 빠르다.
+    zs = zs.map(([x, y], i) => {
+      let [p, q] = [0, 0];
+      for (const c of a) [p, q] = [p * x - q * y + c, p * y + q * x];
+      let [u, v] = [1, 0];
+      for (let j = 0; j < d; j++) {
+        if (j === i) continue;
+        const [e, f] = [x - zs[j][0], y - zs[j][1]];
+        [u, v] = [u * e - v * f, u * f + v * e];
+      }
+      const m = u * u + v * v;
+      const [re, im] = [(p * u + q * v) / m, (q * u - p * v) / m];
+      move = Math.max(move, Math.hypot(re, im));
+      return [x - re, y - im];
     });
     if (move < 1e-14) break;
   }
   return zs;
 }
-/** 서로 다른 실근의 값. 중근은 수치로 둘로 갈라져도 하나로 센다. */
+const seenReals = new Map<string, readonly number[]>();
+/** 서로 다른 실근의 값. 중근은 수치로 둘로 갈라져도 하나로 센다. 한 문항의 검산이 같은 식을 여러 번 물어 기억해 둔다. */
 export function distinctReals(cs: readonly number[]): number[] {
-  const out: number[] = [];
-  for (const [re, im] of numericRoots(cs))
-    if (Math.abs(im) < 1e-5 && !out.some((v) => Math.abs(v - re) < 1e-4))
-      out.push(re);
-  return out.sort((u, v) => u - v);
+  const key = cs.join();
+  let out = seenReals.get(key);
+  if (!out) {
+    const found: number[] = [];
+    for (const [re, im] of numericRoots(cs))
+      if (Math.abs(im) < 1e-5 && !found.some((v) => Math.abs(v - re) < 1e-4))
+        found.push(re);
+    out = found.sort((u, v) => u - v);
+    seenReals.set(key, out);
+  }
+  return [...out];
 }
 /** 인쇄된 식을 x의 다항식으로 읽은 계수(높은 차수부터). 문자는 수로 바꾸어 넣은 뒤에 부른다. */
 export function coefsOf(f: Sum, letter = "x"): number[] {
