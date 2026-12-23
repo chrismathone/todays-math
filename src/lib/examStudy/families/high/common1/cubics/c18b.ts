@@ -19,7 +19,7 @@ import {
   same,
   write,
 } from "./check";
-import { PRE, fracAnswer, fx, placed, poly, sgn, sumT, tm, wrap } from "./kit";
+import { PRE, fracAnswer, fx, placed, poly, sgn, strictPlaced, sumT, tm, wrap } from "./kit";
 import { CUBE_MINUS, CUBE_ONE, QUAD_MINUS, basis, conjText, cyc, rootOf } from "./c18a";
 
 /** 1부터 N까지 k를 늘리며 ω^k를 넘긴다. */
@@ -468,19 +468,19 @@ export const middle18: readonly HighSpec[] = [
     },
   }),
   spec({
-    key: "product-of-two-real-numbers-from-norm-and-sum",
+    key: "fourth-power-sum-of-two-real-numbers-from-norm-and-sum",
     format: "객관식",
     difficulty: "심화중",
-    title: "두 실수의 합과 켤레복소수로 만든 곱이 주어질 때 두 실수의 세제곱의 합",
+    title: "두 실수의 합과 켤레복소수로 만든 곱이 주어질 때 두 실수의 네제곱의 합",
     ability: "problem_solving",
-    plan: "켤레복소수도 근임을 써서 $(a+b\\omega)(a+b\\overline{\\omega})$를 $a^2-ab+b^2$으로 바꾸고, $(a+b)^2-3ab$로 고쳐 $ab$를 구한 뒤, $a^3+b^3=(a+b)^3-3ab(a+b)$에 넣는다.",
-    why: "켤레복소수 쌍의 곱을 두 근의 합 · 곱으로 바꾸는 판단, 대칭식을 합과 곱으로 고쳐 $ab$를 구하는 판단, 세제곱의 합을 다시 합과 곱으로 나타내는 판단이 이어진다.",
+    plan: "켤레복소수도 근임을 써서 $(a+b\\omega)(a+b\\overline{\\omega})$를 $a^2-ab+b^2$으로 바꾸고, $(a+b)^2-3ab$로 고쳐 $ab$를 구한 뒤, $a^2+b^2$을 거쳐 $a^4+b^4=(a^2+b^2)^2-2(ab)^2$에 넣는다.",
+    why: "켤레복소수 쌍의 곱을 두 근의 합 · 곱으로 바꾸는 판단, 대칭식을 합과 곱으로 고쳐 $ab$를 구하는 판단, 네제곱의 합을 제곱의 합과 곱으로 두 번 나누어 나타내는 판단이 이어진다.",
     concepts: [3, 4],
     pre: [PRE.conjRule, PRE.vieta, PRE.vietaValue],
-    prompt: `방정식 $x^2+x+1=0$의 한 근을 $\\omega$라 할 때, 두 실수 $a$, $b$가 $a+b=@$, $(a+b\\omega)(a+b\\overline{\\omega})=@$를 만족시킨다. $a^3+b^3$의 값은?`,
+    prompt: `방정식 $x^2+x+1=0$의 한 근을 $\\omega$라 할 때, 두 실수 $a$, $b$가 $a+b=@$, $(a+b\\omega)(a+b\\overline{\\omega})=@$를 만족시킨다. $a^4+b^4$의 값은?`,
     args: [
       [4, 7, 0],
-      [5, 13, 4],
+      [5, 13, 3],
       [6, 12, 3],
       [2, 7, 1],
       [7, 19, 2],
@@ -488,23 +488,24 @@ export const middle18: readonly HighSpec[] = [
     make(s: number, k: number, place: number) {
       const ab = (s * s - k) / 3;
       need(Number.isInteger(ab) && s * s - 4 * ab >= 0, "두 실수가 없습니다.");
-      /** ab의 값에서 a³+b³ */
-      const cube = (x: number) => s ** 3 - 3 * x * s;
-      const v = cube(ab);
+      /** ab의 값에서 a⁴+b⁴ */
+      const fourth = (x: number) => (s * s - 2 * x) ** 2 - 2 * x * x;
+      const sq = s * s - 2 * ab;
+      const v = fourth(ab);
       return {
         branch: ab > 0 ? "곱이 양수" : "곱이 음수",
         slots: [s, k],
         answer: `$${v}$`,
-        wrong: placed(
+        wrong: strictPlaced(
           v,
           writable([
-            [cube(s * s - k), `$\\omega+\\overline{\\omega}=1$로 보아 $a^2+ab+b^2=${k}$로 세웠다.`],
-            [cube((s * s - k) / 2), `가운데 항을 빠뜨려 $a^2+b^2=${k}$로 보았다.`],
-            [s ** 3 - 3 * ab, "$a^3+b^3=(a+b)^3-3ab$로 고쳤다."],
-            [cube((k - s * s) / 3), "$a^2-ab+b^2=(a+b)^2+3ab$로 고쳤다."],
-            [cube((s * s + k) / 3), `$${s * s}-3ab=${k}$에서 $${k}$를 옮길 때 부호를 바꾸지 않아 $3ab=${s * s}+${k}$로 계산했다.`],
-            [s ** 3 + 3 * ab * s, "$a^3+b^3=(a+b)^3+3ab(a+b)$로 고쳤다."],
-            [cube(k - s * s), "$a^2-ab+b^2=(a+b)^2+ab$로 고쳤다."],
+            [fourth(s * s - k), `$\\omega+\\overline{\\omega}=1$로 보아 $a^2+ab+b^2=${k}$로 세웠다.`],
+            [fourth((s * s - k) / 2), `가운데 항을 빠뜨려 $a^2+b^2=${k}$로 보았다.`],
+            [sq * sq - 2 * ab, "$a^4+b^4=(a^2+b^2)^2-2ab$로 고쳤다."],
+            [sq * sq - ab * ab, "$a^4+b^4=(a^2+b^2)^2-(ab)^2$으로 고쳤다."],
+            [sq * sq, "$a^2+b^2$의 값을 제곱한 것을 $a^4+b^4$로 보았다."],
+            [fourth((k - s * s) / 3), "$a^2-ab+b^2=(a+b)^2+3ab$로 고쳤다."],
+            [fourth((s * s + k) / 3), `$${s * s}-3ab=${k}$에서 $${k}$를 옮길 때 부호를 바꾸지 않아 $3ab=${s * s}+${k}$로 계산했다.`],
           ]),
           place,
         ),
@@ -512,8 +513,8 @@ export const middle18: readonly HighSpec[] = [
           conjText(1),
           "$(a+b\\omega)(a+b\\overline{\\omega})=a^2+ab(\\omega+\\overline{\\omega})+b^2\\omega\\overline{\\omega}=a^2-ab+b^2$이다.",
           `$a^2-ab+b^2=(a+b)^2-3ab$이므로 주어진 값을 넣으면 $${s * s}-3ab=${k}$이고, $ab=${ab}$이다.`,
-          "$a^3+b^3=(a+b)^3-3ab(a+b)$이다.",
-          `따라서 $a^3+b^3=${s ** 3}${sgn(-3 * ab * s)}=${v}$이다.`,
+          `$a^2+b^2=(a+b)^2-2ab=${s * s}${sgn(-2 * ab)}=${sq}$이다.`,
+          `따라서 $a^4+b^4=(a^2+b^2)^2-2(ab)^2=${sq * sq}-${2 * ab * ab}=${v}$이다.`,
         ],
       };
     },
@@ -533,10 +534,11 @@ export const middle18: readonly HighSpec[] = [
       const root = (-c1 + Math.sqrt(disc)) / (2 * c2);
       const other = Number(s) - root;
       const ab = root * other;
-      const cubes = root ** 3 + other ** 3;
+      const fourths = root ** 4 + other ** 4;
+      const squares = root ** 2 + other ** 2;
       need(Math.abs(ab * 3 - Math.round(ab * 3)) < 1e-6, "곱이 유리수가 아닙니다.");
-      need(Math.abs(cubes - Math.round(cubes)) < 1e-6, "세제곱의 합이 정수가 아닙니다.");
-      return res(n(Math.round(cubes)), [rat(q(Math.round(ab * 3), 3))]);
+      need(Math.abs(fourths - Math.round(fourths)) < 1e-6, "네제곱의 합이 정수가 아닙니다.");
+      return res(n(Math.round(fourths)), [rat(q(Math.round(ab * 3), 3))], [n(Math.round(squares))]);
     },
   }),
   spec({
@@ -676,7 +678,9 @@ export const middle18: readonly HighSpec[] = [
             `나머지 정리에서 $P(1)=${r}$이고, 항등식에 $x=1$을 넣으면 $x^3-1$이 $0$이 되어 $a+b+c=${r}$이다.`,
             "$x=1$을 넣었으나 나머지 정리로 $P(1)$의 값을 정하지 못했다.",
             `$x-1$로 나눈 나머지가 $${r}$이므로 $P(1)=${r}$임을 먼저 밝히고 넣어도 된다.`,
-            "$x=1$에서 $P(1)=0$으로 보아 $a+b+c=0$으로 세웠다.",
+            r === 0
+              ? "$x^3-1$에 $x=1$을 넣은 값을 $0$으로 보지 않아 $Q(1)$을 남겼다."
+              : "$x=1$에서 $P(1)=0$으로 보아 $a+b+c=0$으로 세웠다.",
           ],
           [
             `$P(x)$를 $x^2+x+1$로 나눈 나머지가 $${poly([m, nn])}$이므로 $P(\\omega)=${poly([m, nn], "\\omega")}$이다. 한편 $x=\\omega$를 넣으면 $P(\\omega)=a\\omega^2+b\\omega+c=(c-a)+(b-a)\\omega$이므로, 실수 계수를 비교하면 $c-a=${nn}$, $b-a=${m}$이다.`,
@@ -753,7 +757,7 @@ export const middle18: readonly HighSpec[] = [
             `${CUBE_MINUS} 양변을 제곱하면 $\\omega^6=1$이다.`,
             "$\\omega^3=-1$은 구했으나 $\\omega^6=1$을 쓰지 않았다.",
             "$\\omega^{n}$의 값을 $n=1$부터 $6$까지 차례로 구해도 된다.",
-            "$\\omega^3=1$로 보았다.",
+            "$\\omega^3=-1$의 양변을 제곱하여 $\\omega^6=-1$로 보았다.",
           ],
           [
             "$\\omega^{n}$은 $n$을 $6$으로 나눈 나머지가 $0$, $1$, $2$, $3$, $4$, $5$일 때 차례로 $1$, $\\omega$, $\\omega^2$, $-1$, $-\\omega$, $-\\omega^2$이다. 근의 공식에서 $\\omega=\\dfrac{1\\pm\\sqrt{3}i}{2}$이고 $\\omega^2=\\omega-1$이므로, $\\omega$, $-\\omega^2$의 실수부분은 $\\dfrac{1}{2}$, $\\omega^2$, $-\\omega$의 실수부분은 $-\\dfrac{1}{2}$이며, 실수부분이 같은 두 수끼리는 허수부분의 부호가 다르다. 이 넷은 허수라서 $1$, $-1$과도 다르므로 여섯 값은 서로 다르다.",

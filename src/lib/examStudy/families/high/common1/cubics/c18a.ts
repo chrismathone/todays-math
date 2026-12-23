@@ -420,7 +420,7 @@ export const basics: readonly HighSpec[] = [
             "$\\omega^3=-1$은 구했으나 $\\overline{\\omega}$도 근임을 밝히지 않았다.",
             "$\\overline{\\omega}^3=\\overline{\\omega^3}=-1$로 밝혀도 된다.",
             pick([
-              [noSign, "$\\omega^3=1$로 보았다."],
+              [noSign, "$\\omega+\\overline{\\omega}=1$은 그대로 두고 $\\omega^3=1$로 지수를 줄였다."],
               [sumSign, "$x^2-x+1=0$ 대신 $x^2+x+1=0$의 근으로 보았다."],
             ]),
           ],
