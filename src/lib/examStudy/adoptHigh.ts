@@ -19,8 +19,10 @@ import { actualFormatDigest } from "@/lib/problem/actualFormat";
 import { deadBackslashHits } from "@/lib/problem/latexIntegrity";
 import type { CurriculumContentDomain } from "@/lib/problem/metadata/curriculum";
 import { classifyFormat } from "@/lib/problem/provenance";
+import { unsafeSvgReason } from "@/lib/textbook/unsafeSvgReason";
 import { verifyDraft } from "./evidence";
 import { highFamilyKey, type HighItemFamily } from "./families/high/family";
+import { svgFaults } from "./families/high/graph";
 import { highLesson } from "./families/reasoning/high/curriculum";
 import { contentDigest, logicalKey, sha256, stableStringify } from "./identity";
 import { examStudyItemMetadata } from "./problemMetadata";
@@ -45,6 +47,27 @@ const bankText = problemSchema.pick({
   solution: true,
 });
 
+/**
+ * 그림이 있어야 하는 유형은 그림이 있고, 그 그림의 좌표를 다시 읽은 것이 조건과 맞을 때만 저장한다.
+ * 그림이 없는 유형에는 그림이 붙지 않아야 한다.
+ */
+export function highFigureFault(
+  item: Pick<ExamStudyItem, "figureSpec" | "figureSvg" | "content">,
+  family: Pick<HighItemFamily, "representation">,
+): string | null {
+  const { figureSpec: spec, figureSvg: svg } = item;
+  if (family.representation === "text")
+    return spec !== null ||
+      svg !== null ||
+      figurelessPointer(false, item.content)
+      ? "그림이 없는 유형입니다."
+      : null;
+  if (!spec || !svg) return "필수 그림이 없습니다.";
+  if (Buffer.byteLength(svg, "utf8") > 512 * 1024 || unsafeSvgReason(svg))
+    return "그림을 온전히 보관할 수 없습니다.";
+  return svgFaults(spec, svg)[0] ?? null;
+}
+
 export function prepareHighItem(
   item: ExamStudyItem,
   family: HighItemFamily,
@@ -62,9 +85,7 @@ export function prepareHighItem(
     item.familyId !== family.id ||
     item.familyVersion !== family.version ||
     item.questionType !== format ||
-    item.figureSvg !== null ||
-    item.figureSpec !== null ||
-    figurelessPointer(false, item.content) ||
+    highFigureFault(item, family) !== null ||
     !hasRealAnswer(item.answer) ||
     item.contentDigest !== contentDigest(item) ||
     item.logicalKey !== logicalKey(family, parameters)
@@ -119,7 +140,7 @@ export function prepareHighItem(
     externalId,
     ...fields,
     difficulty: item.difficulty,
-    figureSvg: null,
+    figureSvg: item.figureSvg,
     actualFormat,
     actualFormatDigest: formatDigest,
     metadata: {

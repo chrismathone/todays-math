@@ -8,7 +8,10 @@ import {
   matches,
   pieceOf,
 } from "@/lib/examStudy/families/high/check";
-import type { HighItemFamily } from "@/lib/examStudy/families/high/family";
+import {
+  inspectSpec,
+  type HighItemFamily,
+} from "@/lib/examStudy/families/high/family";
 import { template } from "@/lib/examStudy/families/high/spec";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { circledValueRaw } from "@/lib/math/circledNumber";
@@ -28,6 +31,75 @@ export function changed(slot: string): string[] {
   );
   return [...numbers, ...signs];
 }
+type Row = Record<string, unknown>;
+/**
+ * 그림 스펙의 변조. 하나만 바꾼 것과, 적힌 수 · 점 · 점선을 함께 옮겨 그림 안에서는 앞뒤가 맞는 것을
+ * 모두 낸다. 첫 변조는 그림을 빼는 것이다.
+ */
+export function changedFigures(spec: unknown): [string, unknown][] {
+  const out: [string, unknown][] = [["그림 없음", null]];
+  const alter = (name: string, edit: (s: Record<string, Row[]>) => void) => {
+    const copy = structuredClone(spec) as Record<string, Row[]>;
+    edit(copy);
+    out.push([name, copy]);
+  };
+  const s = spec as Record<string, Row[]> & { axes?: boolean };
+  const num = (l: Row) => /^\$(-?\d+)\$$/.exec(String(l.text))?.[1];
+  s.labels.forEach((l, i) => {
+    alter(`글자 지움 ${l.text}`, (c) => c.labels.splice(i, 1));
+    const v = num(l);
+    if (v === undefined) return;
+    alter(`수 바꿈 ${v}`, (c) => (c.labels[i].text = `$${Number(v) + 1}$`));
+    if (s.axes === false) return;
+    const at = l.at as number[];
+    const k = at[1] === 0 && at[0] === Number(v) ? 0 : 1;
+    alter(`함께 옮김 ${v}`, (c) => {
+      const move = (p: number[]) => {
+        if (p[k] === Number(v)) p[k] += 1;
+      };
+      c.labels[i].text = `$${Number(v) + 1}$`;
+      move(c.labels[i].at as number[]);
+      for (const d of c.points ?? []) move(d.at as number[]);
+      for (const g of (c.segments ?? []).filter((g) => g.dashed)) {
+        move(g.from as number[]);
+        move(g.to as number[]);
+      }
+    });
+  });
+  s.points?.forEach((_, i) => {
+    alter("점 지움", (c) => c.points.splice(i, 1));
+    alter("점 옮김", (c) => ((c.points[i].at as number[])[0] += 1));
+    alter("끝점 뒤집음", (c) => (c.points[i].open = !c.points[i].open));
+  });
+  s.curves?.forEach((curve, i) => {
+    alter("곡선 지움", (c) => c.curves.splice(i, 1));
+    (curve.coefficients as number[]).forEach((_, k) =>
+      alter(
+        "계수 바꿈",
+        (c) => ((c.curves[i].coefficients as number[])[k] += 1),
+      ),
+    );
+    for (const k of [0, 1])
+      alter("범위 바꿈", (c) => {
+        const d = c.curves[i].domain as number[];
+        d[k] += (d[1 - k] - d[k]) / 4;
+      });
+  });
+  s.polygons?.forEach((p, i) =>
+    (p.points as number[][]).forEach((_, k) =>
+      alter(
+        "꼭짓점 옮김",
+        (c) => ((c.polygons[i].points as number[][])[k][0] += 1),
+      ),
+    ),
+  );
+  s.segments?.forEach((_, i) =>
+    alter("선분 지움", (c) => c.segments.splice(i, 1)),
+  );
+  return out;
+}
+export const figures = { items: 0, tried: 0, rejected: 0 };
+
 /** idle: 답에 닿지 않는 수라고 저작이 밝힌 자리에서, 바꾸어도 답과 중간값이 같은 것 */
 export const tally = { tried: 0, rejected: 0, idle: 0 };
 export const idleBy = new Map<string, number>();
@@ -66,7 +138,7 @@ export function mutations(
         tally.tried++;
         let kept = false;
         try {
-          const r = s.check(read, form, choices);
+          const r = inspectSpec(s, read, form, choices, item.figureSpec);
           kept =
             matches(answer, r.answer) &&
             r.facts.flat().every((x) => pieceOf(item.solution, x));
@@ -80,6 +152,16 @@ export function mutations(
         } else out.push(`변조를 통과시킴: ${slot} → ${next} | ${item.content}`);
       }
     });
+    if (item.figureSpec) {
+      figures.items++;
+      for (const [name, spec] of changedFigures(item.figureSpec)) {
+        figures.tried++;
+        const altered = { ...item, figureSpec: spec } as ExamStudyDraft;
+        if (f.verify(altered).valid)
+          out.push(`그림 변조를 통과시킴: ${name} | ${item.content}`);
+        else figures.rejected++;
+      }
+    }
     if (s.format !== "서술형") {
       const wrong = { ...item, answer: item.answer + "$0$" };
       if (f.verify(wrong).valid) out.push("바꾼 답을 통과시킴");
