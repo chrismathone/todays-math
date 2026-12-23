@@ -223,8 +223,9 @@ function route(f: Sum, g: Sum): Pair[] {
     if (cf.n && cg.n) {
       const h = minus(times(f, rat(cg)), times(g, rat(cf)));
       const split = factors(h);
-      need(!!split, "상수항을 없앤 식이 인수분해되지 않습니다.");
-      return distinct(split!.flatMap((l) => onLine(l, f)));
+      if (split) return distinct(split.flatMap((l) => onLine(l, f)));
+      // 동차식이 인수분해되지 않아도 두 식이 대칭이면 x+y, xy로 푼다(HC10221).
+      need(symmetric(f) && symmetric(g), "상수항을 없앤 식이 인수분해되지 않습니다.");
     }
   }
   if (symmetric(f) && symmetric(g)) return bySumProduct(f, g);
