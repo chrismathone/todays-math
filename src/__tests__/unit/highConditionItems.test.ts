@@ -127,12 +127,13 @@ const shiftK = ([c0, c1, c2]: K3, t: number): K3 => [c0 + c1 * t + c2 * t * t, c
 const FLIP: Record<string, string> = { "\\ge": "\\le", "\\le": "\\ge", ">": "<", "<": ">" };
 /** HC10229 에서 열쇠로 잰 문항들 */
 function rangeKeys() {
-  const out: { f: (typeof families)[number]; v: number; key: string }[] = [];
+  const out: { f: (typeof families)[number]; v: number; key: string; loose: string }[] = [];
   for (const f of families) {
     if (f.high.lesson !== "HC10229") continue;
     for (const [v, item] of itemsOf(f).entries()) {
-      const key = rangeKeyOf(item.content.split("①")[0]);
-      if (key) out.push({ f, v, key });
+      const body = item.content.split("①")[0];
+      const key = rangeKeyOf(body);
+      if (key) out.push({ f, v, key, loose: rangeKeyOf(body, true)! });
     }
   }
   return out;
@@ -144,20 +145,57 @@ function rangeKeys() {
  * 상수항의 k 일차 부분이나 k 상수 부분)을 지우고, k 의 부호를 맞춘다. 범위가 여럿이면 모두 같은 끝에서 잰다.
  * 이차항의 계수에 k 가 있는 문항, 이차식이 둘 이상이거나 x · k 밖의 문자가 있는 문항은 재지 않는다(undefined).
  */
-function rangeKeyOf(body: string): string | undefined {
-  // 범위: a≤x≤b, a<x<b, x≥a, x<b 등. 끝없는 쪽은 null
-  const ranges = [...body.matchAll(/\$(?:(-?\d+)(\\le |<))?x(?:(\\le |<|\\ge |>)(-?\d+))?\$/g)]
+function rangeKeyOf(body: string, loose = false): string | undefined {
+  /** loose 이면 부등식의 등호를 가리지 않는다(< 와 ≤ 를 같게) */
+  const lo = (r: string) => (!loose ? r : r === "<" ? "\\le" : r === ">" ? "\\ge" : r);
+  // 범위: a≤x≤b, a<x<b, x≥a, x<b 등. 끝은 정수나 분수(\dfrac). 끝없는 쪽은 null
+  const NUM = String.raw`-?(?:\d+|\\dfrac\{\d+\}\{\d+\})`;
+  const num = (s: string) => {
+    const m = s.match(/^(-?)\\dfrac\{(\d+)\}\{(\d+)\}$/);
+    return m ? ((m[1] ? -1 : 1) * Number(m[2])) / Number(m[3]) : Number(s);
+  };
+  const rangeRe = new RegExp(String.raw`\$(?:(${NUM})(\\le |<))?x(?:(\\le |<|\\ge |>)(${NUM}))?\$`, "g");
+  let ranges = [...body.matchAll(rangeRe)]
     .filter(([, a, , , b]) => a !== undefined || b !== undefined)
     .map(([, a, r1, r2, b]): [number | null, string, number | null, string] =>
       a !== undefined
-        ? [Number(a), r1!, b === undefined ? null : Number(b), r2 ?? ""]
+        ? [num(a), r1!, b === undefined ? null : num(b), r2 ?? ""]
         : r2 === "\\ge " || r2 === ">"
-          ? [Number(b), r2 === ">" ? "<" : "\\le ", null, ""]
-          : [null, "", Number(b), r2!],
+          ? [num(b!), r2 === ">" ? "<" : "\\le ", null, ""]
+          : [null, "", num(b!), r2!],
     );
-  const ineqs = [...body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)].map(([, m]) => m);
-  if (!ranges.length || ineqs.length !== 1) return undefined;
-  const math = ineqs[0];
+  // 정수 x 만 보는 문항은 범위를 정수의 닫힌 끝으로 고친다(x>1 과 x≥2, x≤-9/4 와 x≤-3 은 같은 범위다).
+  const ints = /모든 정수 \$x\$/.test(body);
+  if (ints)
+    ranges = ranges.map(([p, pr, q, qr]) => [
+      p === null ? null : pr === "<" ? Math.floor(p) + 1 : Math.ceil(p),
+      p === null ? "" : "\\le ",
+      q === null ? null : qr === "<" ? Math.ceil(q) - 1 : Math.floor(q),
+      q === null ? "" : "\\le ",
+    ]);
+  if (!ranges.length) return undefined;
+  // 재는 식: 이차식 하나 · (x-r)×이차식 · 두 이차함수의 그래프의 위아래(앞의 식에서 뒤의 식을 뺀다)
+  const prod = body.match(/\$\(x([+-]\d+)\)\(([^()$]*x\^2[^()$]*)\)(\\le |\\ge |<|>)0\$/);
+  const graphs = [...body.matchAll(/\$y=([^$\n]*x\^2[^$\n]*)\$/g)].map(([, m]) => m);
+  let math: string;
+  if (prod) math = `${prod[2]}${prod[3]}0`;
+  else if (graphs.length === 2 && /그래프보다/.test(body)) {
+    const rel = /항상 아래쪽/.test(body)
+      ? "<"
+      : /위쪽에 있는 부분이 없/.test(body)
+        ? "\\le "
+        : /항상 위쪽/.test(body)
+          ? ">"
+          : /아래쪽에 있는 부분이 없/.test(body)
+            ? "\\ge "
+            : undefined;
+    if (!rel) return undefined;
+    math = `${graphs[0]}-(${graphs[1]})${rel}0`;
+  } else {
+    const ineqs = [...body.matchAll(/\$([^$\n]*x\^2[^$\n]*)\$/g)].map(([, m]) => m);
+    if (ineqs.length !== 1) return undefined;
+    math = ineqs[0];
+  }
   if (/[a-jl-wyz|]/.test(math.replace(/\\[a-zA-Z]+/g, ""))) return undefined;
   let read, As, Bs, Cs;
   try {
@@ -169,6 +207,17 @@ function rangeKeyOf(body: string): string | undefined {
   const [A, a1, a2] = fitK(As);
   if (a1 !== 0 || a2 !== 0) return undefined;
   const [B, C] = [fitK(Bs), fitK(Cs)];
+  const root = prod ? -Number(prod[1]) : null;
+  // 정수 x 에서 축에 가장 가까운 정수가 범위에 들면 범위는 답에 쓰이지 않는다. 그때는 범위 없이 이차식의 꼴만 잰다.
+  if (ints && root === null && B[1] === 0 && B[2] === 0) {
+    const nearest = Math.round(-B[0] / (2 * A));
+    if (ranges.every(([p, , q]) => (p === null || p <= nearest) && (q === null || nearest <= q))) {
+      const b = Math.abs((B[0] + 2 * A * nearest) / A);
+      const c = C.map((x) => x / A);
+      const rel = lo(A < 0 ? FLIP[read.rel] : read.rel);
+      return ["범위없음", rel, b, Math.abs(c[1]), c[2]].map((x) => String(typeof x === "number" ? Math.round(x * 1e6) / 1e6 + 0 : x)).join(" ");
+    }
+  }
   const los = ranges.map((r) => r[0]);
   const his = ranges.map((r) => r[2]);
   const ends: [number, number][] = [];
@@ -188,8 +237,11 @@ function rangeKeyOf(body: string): string | undefined {
     const spans = ranges
       .map(([p, pr, q, qr]) => (s > 0 ? [at(p), pr, qr, at(q)] : [at(q), qr, pr, at(p)]).join(":"))
       .sort();
-    const rel = A < 0 ? FLIP[read.rel] : read.rel;
-    return [spans.join(","), rel, ...[...b, ...c].map((n) => String(Math.round(n * 1e6) / 1e6 + 0))].join(" ");
+    // (x-r)×이차식은 x→-x 에서 일차식의 부호가 바뀌므로 부등호도 뒤집는다. 일차식의 근도 옮긴 자리로 적는다.
+    const rel0 = A < 0 ? FLIP[read.rel] : read.rel;
+    const rel = lo(root !== null && s < 0 ? FLIP[rel0] : rel0);
+    const r = root === null ? [] : [`근 ${s * (root - x0) + 0}`];
+    return [spans.join(","), rel, ...r, ...[...b, ...c].map((n) => String(Math.round(n * 1e6) / 1e6 + 0))].join(" ");
   });
   return keys.sort()[0];
 }
@@ -456,16 +508,50 @@ describe("이차부등식의 조건의 유형", () => {
     expect(rangeKeyOf("$x\\ge 1$인 모든 실수 $x$에 대하여 이차부등식 $x^2-2kx+3\\ge 0$")).toBe(
       rangeKeyOf("$x\\le -1$인 모든 실수 $x$에 대하여 이차부등식 $x^2+2kx+3\\ge 0$"),
     );
+    // 재검토(2026-12-24)가 찾은 네 짝 — 열쇠가 못 잡던 까닭: 분수 끝을 못 읽음 · 정수 범위를 닫힌 끝으로 안 고침 ·
+    // 곱 (x-r)(…) 과 두 그래프의 위아래를 안 읽음 · 범위가 답에 안 쓰이는 정수 문항 · 등호만 다른 짝.
+    for (const [p, q, isLoose] of [
+      [
+        "$-5\\le x\\le 0$인 모든 실수 $x$에 대하여 부등식 $(x+2)(x^2-2kx+k^2-1)\\le 0$이",
+        "$-4\\le x\\le 1$인 모든 실수 $x$에 대하여 부등식 $(x+2)(x^2+2kx+k^2-1)\\ge 0$이",
+        false,
+      ],
+      [
+        "$x\\le -\\dfrac{9}{4}$인 모든 정수 $x$에 대하여 이차부등식 $3x^2+14x+k\\ge 0$이",
+        "$x>1$인 모든 정수 $x$에 대하여 이차부등식 $3x^2-8x+k\\ge 0$이",
+        false,
+      ],
+      [
+        "$x<\\dfrac{5}{2}$인 모든 정수 $x$에 대하여 이차부등식 $2x^2-3x+k\\ge 0$이",
+        "$x\\ge -1$인 모든 정수 $x$에 대하여 이차부등식 $-2x^2+7x+k\\le 0$이",
+        false,
+      ],
+      [
+        "$-3\\le x\\le 2$에서 이차함수 $y=x^2-2x+k$의 그래프가 이차함수 $y=3x^2+2x+1$의 그래프보다 위쪽에 있는 부분이 없도록",
+        "$0\\le x\\le 5$에서 이차함수 $y=2x^2+3x+k$의 그래프가 이차함수 $y=4x^2-5x+3$의 그래프보다 항상 아래쪽에 있도록",
+        true,
+      ],
+    ] as const) {
+      expect(rangeKeyOf(p, isLoose), p).toBeTruthy();
+      expect(rangeKeyOf(p, isLoose), q).toBe(rangeKeyOf(q, isLoose));
+    }
+    // 정수 x 라도 축에 가장 가까운 정수가 범위 밖이면 범위를 견준다.
+    expect(rangeKeyOf("$x>1$인 모든 정수 $x$에 대하여 이차부등식 $3x^2-8x+k\\ge 0$이")).not.toBe(
+      rangeKeyOf("$x>0$인 모든 정수 $x$에 대하여 이차부등식 $3x^2-8x+k\\ge 0$이"),
+    );
     const keys = rangeKeys();
-    // 열쇠가 재는 유형의 수. 그래프의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 곱 · 두 식의 유형과
+    // 열쇠가 재는 유형의 수. 그래프와 직선의 위아래 · f(x)로 적은 식 · 문자 계수 · 치환 · 절댓값 · 두 식의 유형과
     // 범위의 끝이 k 로 움직이는 유형(2026-12-24 에 상수항이 k 의 이차식인 유형을 0≤x≤k 로 바꾸어 12)은 재지 않는다
     // (그 유형들은 유형 안에서 인자가 바뀌는 자리가 달라 손으로 견주었다). 줄면 열쇠가 문항을 놓치기 시작한 것이다.
-    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(12);
+    // 재검토(2026-12-24) 뒤 두 이차함수의 그래프의 위아래와 (x-r)×이차식을 재어 14.
+    expect(new Set(keys.map((k) => k.f.high.spec.key)).size).toBe(14);
     const owner = new Map<string, string>();
     const clash: string[] = [];
-    for (const { f, v, key } of keys) {
+    // 한 유형 안에서는 부등식의 등호만 다른 것도 같은 문항으로 본다(재검토 2026-12-24: «상수와 등호만 다르다»).
+    // 범위의 끝이 열렸는지 닫혔는지는 그대로 견준다.
+    for (const { f, v, loose } of keys) {
       const who = `${f.high.spec.key}#${v + 1}`;
-      const k = `${f.high.spec.key} ${key}`;
+      const k = `${f.high.spec.key} ${loose}`;
       const seen = owner.get(k);
       if (seen) clash.push(`${seen} = ${who}`);
       else owner.set(k, who);

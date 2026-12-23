@@ -796,6 +796,19 @@ export const c29d: readonly HighSpec[] = [
             ? `$${fT}${rel}0$의 좌변을 인수분해하면 $${twoX}${rel}0$이므로 해는 ${sol}이다.`
             : `$${fT}${rel}0$의 양변을 $${a}$로 나누면 부등호의 방향이 바뀌어 $${polyT([1, -(r1 + r2), r1 * r2], "x")}${gt}0$이고, 좌변을 인수분해하면 $${pairT(r1, r2)}${gt}0$이므로 해는 ${sol}이다.`;
       const [oLe, oGe] = strict ? ["\\le ", "\\ge "] : ["<", ">"];
+      const ext = a > 0 ? "최솟값" : "최댓값";
+      /** 수(분수는 분자)로 끝나는 식 뒤의 «로/으로» — 받침이 ㄹ 이 아닌 영 · 삼 · 육 뒤에만 «으로» */
+      const ro = (v: number) => {
+        const abs = Math.abs(v);
+        let num = abs;
+        if (!Number.isInteger(abs))
+          for (let d = 2; d <= 1000; d++)
+            if (Math.abs(abs * d - Math.round(abs * d)) < 1e-9) {
+              num = Math.round(abs * d);
+              break;
+            }
+        return "036".includes(String(num).at(-1)!) ? "으로" : "로";
+      };
       const flipB = strict
         ? `$${rangeT([L2, true], [U2, true])}$`
         : `$${rangeT([L2, false], [U2, false])}$`;
@@ -820,14 +833,14 @@ export const c29d: readonly HighSpec[] = [
           [
             `앞의 범위 $${loT}\\le x\\le ${hiT}$ 전체가 $x${lt}${ft(r1)}$ 쪽에 있으려면 $${hiT}${lt}${ft(r1)}$, 곧 $k${lt}${ft(L)}$이고, $x${gt}${ft(r2)}$ 쪽에 있으려면 $${loT}${gt}${ft(r2)}$, 곧 $k${gt}${ft(U)}$이다. 따라서 앞의 조건은 ${setT(A)}이다.`,
             "앞의 범위가 해의 한쪽에 있어야 함은 밝혔으나 두 경우 가운데 한 경우만 바르게 세웠다.",
-            `수직선에 해와 앞의 범위를 함께 그려 끝의 자리를 읽어도 된다.`,
+            `수직선에 해와 앞의 범위를 함께 그려 읽거나, 좌변의 ${ext}으로 같은 범위를 얻어도 만점이다.`,
             `$x${lt}${ft(r1)}$ 쪽의 조건을 범위의 왼쪽 끝으로 세워 $${loT}${lt}${ft(r1)}$${after(r1, "을를")} 조건으로 놓았다.`,
           ],
           [
             `뒤의 범위 $${lo2T}\\le x\\le ${hi2T}$에 성립하지 않는 $x$가 있다는 것은, 이 범위의 모든 $x$에서 성립하지는 않는다는 것이다. 모든 $x$에서 성립하는 $k$는 같은 방법으로 $k${lt}${ft(L2)}$ 또는 $k${gt}${ft(U2)}$이므로, 뒤의 조건은 그 나머지 ${flipB}이다.`,
             "«성립하지 않는 $x$가 있다»를 «모든 $x$에서 성립하지는 않는다»로 바꾸었으나 그 $k$의 범위를 바르게 구하지 못했다.",
-            `뒤의 범위가 두 근 사이 $${rangeT([r1, strict], [r2, strict], "x")}$와 겹칠 조건 $${lo2T}${oLe}${ft(r2)}$, $${hi2T}${oGe}${ft(r1)}$${after(r1, "을를")} 바로 세워도 된다.`,
-            `나머지를 잡으면서 등호를 거꾸로 다루어 뒤의 조건을 ${wrongB}${after(U2, "을를")} 놓았다.`,
+            `뒤의 범위가 두 근 사이 $${rangeT([r1, strict], [r2, strict], "x")}$와 겹칠 조건 $${lo2T}${oLe}${ft(r2)}$, $${hi2T}${oGe}${ft(r1)}$${after(r1, "을를")} 바로 세우거나, 좌변의 ${ext}으로 같은 범위를 얻어도 만점이다.`,
+            `나머지를 잡으면서 등호를 거꾸로 다루어 뒤의 조건을 ${wrongB}${ro(U2)} 놓았다.`,
           ],
           [
             `두 조건 ${setT(A)}${after(U) === "가" ? "와" : "과"} ${flipB}의 공통부분을 구하면, 구하는 $k$의 값의 범위는 ${ans}이다.`,
@@ -880,7 +893,7 @@ export const c29d: readonly HighSpec[] = [
       [1, -1, -6, -9],
       [0, -2, -16, -20],
       [1, -1, -8, -2],
-      [0, 2, 10, -24],
+      [0, -2, -8, -24],
     ] as [form: number, m: number, b: number, c: number][],
     make(form: number, m: number, b: number, c: number) {
       const strict = form === 0;
@@ -931,7 +944,11 @@ export const c29d: readonly HighSpec[] = [
           [
             `$k=0$이면 $f(x)=${b}x${c}$의 최댓값이 $f(${m})=${b * m + c}$이므로 ${zeroOk ? "조건을 만족시킨다" : "조건을 만족시키지 않는다"}. $k>0$이면 아래로 볼록하여 최댓값은 양 끝 가운데 한 곳의 값이고, $f(0)=${c}$${after(c, "은는")} 음수이므로 $f(${m})=${fm}${r}0$이어야 하며 ${pos}.`,
             "$k=0$과 $k>0$을 나누었으나 최댓값이 생기는 끝을 밝히지 못했다.",
-            tAlt,
+            `${
+              zeroOk
+                ? `$f(${m})${r}0$에서 $k${r}${ft(kE)}$를 먼저 얻고 여기에 $k\\ge 0$이 들어감을 밝혔으면 나누지 않아도 만점이다.`
+                : `$f(${m})${r}0$에서 $k${r}${ft(kE)}$를 먼저 얻고 남은 $k$에서 $k=0$과 $k>0$을 다루었으면 만점이다.`
+            } ${tAlt}`,
             "$k>0$일 때 아래로 볼록한 그래프의 최댓값을 꼭짓점에서의 값으로 보았다.",
           ],
           `$k<0$이면 그래프가 위로 볼록하고 축은 직선 $x=${axisT}$이다. 이 축은 $k<0$일 때 언제나 $x=0$보다 ${m > 0 ? "오른쪽" : "왼쪽"}에 있고, $${axisT}${m > 0 ? "<" : ">"}${m}$의 양변에 음수 $k$를 곱하면 $k<${ft(kS)}$이다.`,

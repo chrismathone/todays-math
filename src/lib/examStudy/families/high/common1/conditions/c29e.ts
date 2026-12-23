@@ -152,6 +152,10 @@ export const c29e: readonly HighSpec[] = [
       const cut = -C / (B + p);
       const linSol = `$k${B + p > 0 ? (strict ? ">" : "\\ge ") : strict ? "<" : "\\le "}${ft(cut)}$`;
       const countIf = (f: (k: number) => boolean) => ks.filter(f).length;
+      // k>h 를 따지지 않고 이차부등식의 해를 다 세면 k≤h 쪽의 해가 끼어든다: 앞 경우와 겹치는 것과 앞 경우에 없는 것
+      const lowQ = ks.filter((k) => k <= h && holds(m - k * k + p * k));
+      const dupK = lowQ.filter((k) => one.includes(k));
+      const extraK = lowQ.filter((k) => !one.includes(k));
       const list: [number, string][] = [
         [free, "범위의 오른쪽 끝이 $k$로 움직이는 것을 보지 않고 최솟값을 늘 꼭짓점에서의 값으로 보았다."],
         [one.length, `$k>${ft(h)}$인 경우를 빠뜨리고 $0<k\\le ${ft(h)}$인 경우만 세었다.`],
@@ -161,7 +165,12 @@ export const c29e: readonly HighSpec[] = [
           countIf((k) => (k <= h ? !strict ? (B + p) * k + C > 0 : (B + p) * k + C >= 0 : !strict ? m - k * k + p * k > 0 : m - k * k + p * k >= 0)),
           strict ? "두 경우의 부등식에 모두 등호를 넣었다." : "두 경우의 부등식에서 모두 등호를 뺐다.",
         ],
-        [countIf((k) => k <= h && holds((B + p) * k + C)) + countIf((k) => holds(m - k * k + p * k)), `두 경우의 자연수를 셀 때 $k>${ft(h)}$인 조건을 따지지 않고 이차부등식의 해를 모두 세었다.`],
+        [
+          one.length + countIf((k) => holds(m - k * k + p * k)),
+          `$k>${ft(h)}$인 경우에서 이 조건을 따지지 않고 이차부등식의 해인 자연수를 모두 세어 앞 경우의 개수에 더했다.${
+            dupK.length ? ` 그래서 두 경우에 함께 드는 ${listT(dupK)}${after(dupK[dupK.length - 1], "을를")} 두 번 세었다.` : ""
+          }${extraK.length ? ` 그리고 앞 경우에 들지 않는 ${listT(extraK)}까지 넣었다.` : ""}`,
+        ],
         [
           holds(Math.max(C, 80 * 80 + B * 80 + C) - 80 * 80 + p * 80)
             ? NaN
@@ -331,7 +340,7 @@ export const c29e: readonly HighSpec[] = [
     ],
     args: [
       [0, 2, 1, 3, -1, -7],
-      [0, -2, -4, 1, 2, -1],
+      [0, 1, -3, 2, 2, -4],
       [1, -1, -3, 1, 2, -9],
       [1, -2, -5, 0, -2, -1],
       [0, -1, -3, 1, -2, -4],
@@ -365,14 +374,14 @@ export const c29e: readonly HighSpec[] = [
       const judge = (k: number) => {
         const s = other(k);
         const need1 = ge
-          ? `범위의 모든 $x$에서 $${bare(s)}\\ge 0$이어야 한다. 곧 다른 근 $${s}$${after(s)} 범위의 왼쪽 끝 $${a}$보다 크지 않아야 한다`
-          : `범위의 모든 $x$에서 $${bare(s)}\\le 0$이어야 한다. 곧 다른 근 $${s}$${after(s)} 범위의 오른쪽 끝 $${b}$보다 작지 않아야 한다`;
+          ? `이 $x$에서 모두 $${bare(s)}\\ge 0$이어야 한다. 곧 다른 근 $${s}$${after(s)} 범위의 왼쪽 끝 $${a}$보다 크지 않아야 한다`
+          : `이 $x$에서 모두 $${bare(s)}\\le 0$이어야 한다. 곧 다른 근 $${s}$${after(s)} 범위의 오른쪽 끝 $${b}$보다 작지 않아야 한다`;
         const verdict = !ok(k)
           ? `$${s}${ge ? ">" : "<"}${end}$이어서 ${ge ? `$${a}\\le x<${Math.min(s, r)}$` : `$${Math.max(s, r)}<x\\le ${b}$`}에서 성립하지 않으므로 $k=${k}$${after(k, "은는")} 버린다.`
           : s === end
             ? `다른 근이 범위의 ${ge ? "왼쪽" : "오른쪽"} 끝과 같고, $x=${s}$에서는 식의 값이 $0$이 되어 성립하므로 $k=${k}$${after(k, "은는")} 조건을 만족시킨다.`
             : `$${s}${ge ? "<" : ">"}${end}$이므로 $k=${k}$${after(k, "은는")} 조건을 만족시킨다.`;
-        return `$k=${k}$이면 $q(x)=${qAt(k)}=${fac(s)}$이므로 주어진 식은 $${cube(s)}$이다. $x=${r}$${after(r)} 아닌 범위의 $x$에서 $${lr}^2>0$이므로 ${need1}. ${verdict}`;
+        return `$k=${k}$이면 $q(x)=${qAt(k)}=${fac(s)}$이므로 주어진 식은 $${cube(s)}$이다. $x=${r}$에서는 식의 값이 $0$이어서 성립하고, $x=${r}$${after(r)} 아닌 범위의 모든 $x$에서는 $${lr}^2>0$이므로 ${need1}. ${verdict}`;
       };
       return {
         branch: keep.length === 2 ? "두 후보가 모두 남음" : edge ? "다른 근이 범위의 끝에 와서 남음" : "한 후보를 버림",
@@ -661,7 +670,9 @@ export const c29e: readonly HighSpec[] = [
           [
             gMin,
             "$g(t)$의 꼭짓점을 구했으나 $t$의 범위에서의 최솟값을 고르지 못했다.",
-            `$t$의 범위의 양 끝과 꼭짓점에서의 $g(t)$의 값을 모두 구해 가장 작은 값을 골라도 된다.`,
+            G.inside
+              ? `축이 $t$의 범위 안에 있음을 밝히고, 양 끝과 꼭짓점에서의 $g(t)$의 값을 모두 구해 가장 작은 값을 골라도 된다.`
+              : `꼭짓점이 $t$의 범위 밖에 있음을 밝히고, 양 끝에서의 $g(t)$의 값만 견주어 작은 값을 골라도 된다.`,
             G.inside
               ? `축이 $t$의 범위 안에 있는데 최솟값을 범위의 끝에서의 값 $${kc(wrongMin)}$로 보았다.`
               : `축이 $t$의 범위 밖에 있는데 최솟값을 꼭짓점에서의 값 $${kc(wrongMin)}$로 보았다.`,

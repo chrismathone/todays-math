@@ -198,7 +198,7 @@ export const c29b: readonly HighSpec[] = [
     args: [
       [0, -1, 3, [3, -1], [1, 1, 3]],
       [1, -3, 2, [1, -2], [3, 2, 1]],
-      [0, 0, 5, [2, 3], [4, -5, 3]],
+      [0, 0, 4, [1, 3], [5, -1, 5]],
       [1, -3, 1, [1, 1], [2, -3, 5]],
       [0, -2, 2, [4, 1], [1, -3, 2]],
     ] as [form: number, lo: number, hi: number, f: [a: number, b: number], g: [a: number, b: number, c: number]][],

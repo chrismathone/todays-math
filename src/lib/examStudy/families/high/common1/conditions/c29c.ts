@@ -329,10 +329,10 @@ export const c29c: readonly HighSpec[] = [
     ],
     args: [
       [0, 1, [3, -8]],
-      [1, 5 / 2, [2, -3]],
+      [1, -1, [3, 7]],
       [2, -1, [-2, 7]],
       [3, -2, [-4, -15]],
-      [4, -9 / 4, [3, 14]],
+      [4, -9 / 4, [5, 24]],
     ] as [form: number, end: number, f: [number, number]][],
     make(form: number, end: number, [A, B]: [number, number]) {
       const up = A > 0;
