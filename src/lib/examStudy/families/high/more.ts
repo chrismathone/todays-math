@@ -109,19 +109,31 @@ export function echoes(answer: string, stem: string): boolean {
 export function realWrong(item: HighCase): boolean {
   const answer = fitJosa(item.answer);
   const wrong = item.wrong ?? [];
-  const own = wrong.slice(0, wrong.length - fillers(wrong, answer));
+  const own = wrong.length - fillers(wrong, answer);
+  // `family.ts`의 `pickWrong`처럼 앞에서부터 서로 다른 넷을 고른다. 고른 넷이 모두 채운 값이 아니고
+  // 까닭이 있는 설명이어야 한다(재검토 2-5 · 6: «잘못 계산했다»만으로는 그 값이 나오는지 알 수 없다).
   const seen = new Set([answerKey(answer)]);
-  for (const [value] of own) {
+  let picked = 0;
+  for (const [i, [value, because]] of wrong.entries()) {
     const text = fitJosa(
       typeof value === "number" || !/[$가-힣ㄱ-ㅎ]/.test(value)
         ? `$${value}$`
         : value,
     );
-    seen.add(answerKey(text));
-    if (seen.size === 5) return true;
+    const k = answerKey(text);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    if (i >= own || vague(because)) return false;
+    if (++picked === 4) return true;
   }
   return false;
 }
+/**
+ * 어떤 잘못인지 말하지 않는 오답 설명. 그 보기의 값이 그 잘못에서 나오는지 확인할 수 없다.
+ * «…을 잘못 계산했다», «계산이 틀렸다», «잘못 셌다», «빠뜨리거나 더 셌다»가 설명의 전부인 것.
+ */
+export const vague = (because: string): boolean =>
+  /^[^.]*(잘못 (계산했|셌|구했)다|계산이 틀렸다|빠뜨리거나 더 셌다)\.?$/.test(because.trim());
 
 /** 인쇄되면 안 되는 기계 표기. 수식 안만 본다(이차함수 차시의 시험과 같은 규칙). */
 const MACHINE: readonly (readonly [name: string, at: RegExp])[] = [
@@ -206,7 +218,8 @@ export function aim(item: HighCase, below: number): HighCase {
   const hi: Wrong[] = [];
   for (const w of list) {
     const v = numOf(w[0]);
-    if (v === null || seen.has(v)) continue;
+    // 까닭을 말하지 않는 채운 값은 보기로 앞세우지 않는다(재검토 2-5 · 6).
+    if (v === null || seen.has(v) || vague(w[1])) continue;
     seen.add(v);
     (v < right ? lo : hi).push(w);
   }
@@ -346,6 +359,11 @@ export function pickMore(
   taken: Taken,
   full: (args: readonly unknown[]) => Verdict,
   places?: Map<string, number>,
+  /**
+   * 공개한 조건의 판정. 공개한 문항은 확장 판의 `patch`를 지나지 않고 그대로 나가므로, 보기의 열쇠는 원래 유형으로
+   * 만든 것과 견주어야 한다. 없으면 `full`.
+   */
+  published?: (args: readonly unknown[]) => Verdict,
 ): unknown[][] {
   const more = s.more;
   if (!more) throw Error(`${s.key} 확장 조건이 없습니다.`);
@@ -367,7 +385,7 @@ export function pickMore(
     add(branches, l.item.branch);
     add(answers, l.answer);
     for (const t of own(args)) twins.add(`t:${t}`);
-    const v = full(args);
+    const v = (published ?? full)(args);
     if (v && v.twin) twins.add(`c:${v.twin}`);
   }
   const total = prior.length + more.count;

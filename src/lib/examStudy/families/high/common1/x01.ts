@@ -43,6 +43,30 @@ const LINEAR = [q(3, -2), q(-2, 5), q(4, 1), q(-5, -3), q(1, 6), q(-1, -4)];
 
 type N5 = [number, number, number, number, number];
 type N9 = [number, number, number, number, number, number, number, number, number];
+/** degree-of-combination 의 ㄱ, ㄴ, ㄷ이 옳은가. ㄴ, ㄷ은 두 배수가 같으면 차수가 r, 다르면 m이다. */
+const truth = ([m, r, a, k, l, b, u, v, c]: readonly number[]): boolean[] => [
+  a === m,
+  b === (k === l ? r : m),
+  c === (u === v ? r : m),
+];
+/** 참 · 거짓의 꼴: ㄱ의 참 · 거짓과, ㄴ · ㄷ을 «같은 배수 / 다른 배수»의 꼴로 나눈 참 · 거짓(차례는 보지 않음) */
+const shape = (args: readonly number[]): string => {
+  const [, , , k, l, , u, v] = args;
+  const ok = truth(args);
+  const rest = [
+    `${k === l ? "같은" : "다른"}${Number(ok[1])}`,
+    `${u === v ? "같은" : "다른"}${Number(ok[2])}`,
+  ].sort();
+  return `${Number(ok[0])}|${rest.join(",")}`;
+};
+/** 공개한 판(p01.ts)의 degree-of-combination 조건 다섯. 확장 판은 이 꼴을 되풀이하지 않는다. */
+const PUBLISHED_COMBINATIONS: readonly N9[] = [
+  [3, 1, 3, 2, 2, 1, 1, 2, 1],
+  [4, 2, 2, 3, 1, 4, 5, 5, 2],
+  [3, 2, 3, 1, 3, 2, 4, 4, 3],
+  [5, 3, 5, 2, 5, 5, 3, 3, 3],
+  [4, 1, 1, 2, 2, 4, 1, 3, 4],
+];
 
 export const x01: HighExpansion = {
   lesson: "HC10101",
@@ -237,6 +261,8 @@ export const x01: HighExpansion = {
         (d === f && "상수항이 0") ||
         ([2, 4, 5, 9].includes(Math.abs(k) % 10) && "조사가 «이었다»와 맞지 않음"),
       count: 9,
+      // a, b, 상수항이 같고 x의 계수의 부호만 다르면 같은 문항이다(재검토 59 · 62).
+      twin: (c, d, e, f, k) => `${e}|${k - c}|${d - f}|${Math.abs(k)}`,
       // b=0인 갈래에서는 «괄호 앞의 음의 부호를 -bx에 적용하지 않았다»대로 해도 b=0이 나온다(검토 59 · 62 · 65).
       patch(item, c, d, e, f, k) {
         if (k - c) return item;
@@ -280,7 +306,9 @@ export const x01: HighExpansion = {
         const l = p(a).at("x", 1).n + k * p(b).at("x", 1).n;
         return (
           (Math.abs(lead(p(a))) > 12 && "계수가 큼") ||
-          (l === 0 && "일차식이 아님")
+          (l === 0 && "일차식이 아님") ||
+          // k=1이면 «x의 계수에 k를 곱하지 않았다»로도 정답이 나온다(재검토 100).
+          (k === 1 && "k가 1")
         );
       },
       count: 9,
@@ -431,10 +459,19 @@ export const x01: HighExpansion = {
           [1, 2],
           [0, 2],
         ].map(([i, j]) => fs[i].plus(fs[j]));
+        const x2 = fs.map((f) => f.at("x", 2).n);
         return (
           (new Set([a, b, c]).size < 3 && "같은 식") ||
           (sums.some((s) => s.zero) && "합이 0") ||
-          (!sums.some((s) => s.deg() === 1) && "일차식인 쌍이 없음")
+          (!sums.some((s) => s.deg() === 1) && "일차식인 쌍이 없음") ||
+          // 채점 줄의 오류 «부호를 잘못 읽어 x²항이 없어진다»가 실제로 생기려면 이차식으로 남는 쌍의 두 x²의
+          // 계수가 같아야 한다(재검토 141 · 144 · 146).
+          ([
+            [0, 1],
+            [1, 2],
+            [0, 2],
+          ].some(([i, j], n) => sums[n].deg() === 2 && x2[i] !== x2[j]) &&
+            "이차식으로 남는 쌍의 x²의 계수가 다름")
         );
       },
       count: 9,
@@ -563,23 +600,19 @@ export const x01: HighExpansion = {
           ] as N9;
         }
       },
-      test: (m, r, a, k, l, b, u, v, c) =>
-        ![a === m, b === (k === l ? r : m), c === (u === v ? r : m)].some(
-          Boolean,
-        ) && "옳은 보기가 없음",
-      count: 9,
+      test: (...args) =>
+        (!truth(args).some(Boolean) && "옳은 보기가 없음") ||
+        // 공개한 판과 참 · 거짓의 꼴이 같으면 차수와 배수만 바꾼 문항이다(재검토 177~185와 공개-66 · 69 · 70).
+        (PUBLISHED_COMBINATIONS.some((w) => shape(w) === shape(args)) && "공개한 문항과 꼴이 같음"),
+      // 참 · 거짓의 꼴은 공개한 다섯을 빼면 열둘뿐이다. 차수와 배수만 바꾸어 같은 꼴을 되풀이하지 않는다(재검토 177~185).
+      count: 6,
       // 두 차수와 옳은 것의 묶음이 같으면 같은 문항으로 본다(검토 177 · 180과 공개-69, 178 · 184와 공개-67).
-      twin(m, r, a, k, l, b, u, v, c) {
-        const ok = [a === m, b === (k === l ? r : m), c === (u === v ? r : m)];
-        return `${m}|${r}|${ok.map(Number).join("")}`;
-      },
+      // 차수 · 배수 · 차례를 빼고 «ㄱ / 같은 배수의 꼴 / 다른 배수의 꼴»의 참 · 거짓이 같아도 같은 문항이다.
+      twin: (...args) => shape(args),
       // 공개한 판의 오답 설명은 보기 번호에 붙어 있어 문항마다 참 · 거짓이 다르면 틀린다. 보기마다 정답과 다르게
       // 판단한 진술을 계산해 쓰고, 넷을 고르는 차례를 조건마다 바꾸어 «⑤의 꼴»이 정답을 알려 주지 않게 한다
       // (검토 177~185).
-      patch(item, ...args) {
-        const [m, r, a, k, l, b, u, v, c] = args;
-        return rebox(item, [a === m, b === (k === l ? r : m), c === (u === v ? r : m)], args);
-      },
+      patch: (item, ...args) => rebox(item, truth(args), args),
     }),
     "digits-as-coefficients": more<[number, number, number[]]>({
       domain:
@@ -816,6 +849,8 @@ export const x01: HighExpansion = {
         (a + c === 0 && "합에 x²항이 없음") ||
         (Math.abs(a * at * at + b * at + c) > 120 && "값이 큼"),
       count: 9,
+      // a, c, 대입하는 수가 같고 b만 다르면 답(A-B)이 같은 가까운 짝이다(재검토 288 · 291).
+      twin: (a, b, c, at) => `${a}|${c}|${at}`,
     }),
     // only-one-multiplier 는 늘리지 않는다. 발문이 «+@B»여서 음수를 곱하는 갈래는 «+-»가 찍히고(공개한 판의
     // 둘째 문항이 그 꼴이다), 양수를 곱하는 갈래만으로는 한 갈래가 절반을 넘는다.
@@ -864,6 +899,8 @@ export const x01: HighExpansion = {
           `같은 방법으로 $2B=${f[1].times(2).tex}$, $2C=${f[2].times(2).tex}$이므로 $B=${b}$, $C=${c}$이다. 세 결과의 합으로 $A+B+C$가 하나로 정해지고 각 식도 그 합과 한 결과로 하나씩 정해지므로 다른 답은 없다. 결과를 놓는 차례를 바꾸어도 세 다항식의 이름만 바뀐다.`,
         );
         out = remark(out, 3, 1, `나머지 두 식을 구했으나 다른 답이 없는 이유를 쓰지 않았다.`);
+        // 구한 A를 둘째 · 셋째 결과에 넣으면 C-B와 B-C만 나와 B, C가 정해지지 않는다(재검토 313~321 기준 3).
+        out = remark(out, 3, 2, `구한 $A$를 첫째 결과에 넣어 $B+C$를 구한 뒤, 둘째 결과와 더하거나 빼서 $B$, $C$를 구해도 된다.`);
         out = remark(out, 3, 3, `$2B$, $2C$를 구한 뒤 $2$로 나누지 않았다.`);
         return reline(out, 4, `따라서 처음 세 다항식은 $${a}$, $${b}$, $${c}$이다.`);
       },

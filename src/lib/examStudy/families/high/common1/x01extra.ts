@@ -123,6 +123,8 @@ const ksOf = (a: string, b: string) => {
   return [...new Set(ks)];
 };
 const ORD = ["", "첫째", "둘째", "셋째", "넷째"];
+/** 음이 아닌 두 정수의 최대공약수 */
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const KN = ["", "일", "이", "삼", "사"];
 const two = (u: number, v: number, a = "A", b = "B") =>
   P.v(a).times(u).plus(P.v(b).times(v)).tex;
@@ -184,6 +186,15 @@ export const x01Extra: readonly HighSpec[] = [
         }
       },
       count: 10,
+      // 정리한 식에서 묻는 자리까지의 항이 같으면, 답에 쓰이지 않는 뒤의 계수만 다른 같은 문항이다(재검토 2 · 10, 4 · 6).
+      twin(t, ord) {
+        const f = p(t);
+        return [0, 1, 2, 3]
+          .filter((e) => f.at("x", e).n)
+          .slice(0, ord)
+          .map((e) => `${f.at("x", e).n}x${e}`)
+          .join(",");
+      },
     },
     make(t, ord) {
       const f = p(t);
@@ -345,14 +356,22 @@ export const x01Extra: readonly HighSpec[] = [
       each: () =>
         spread(
           grid(
-            [q(2, -1, 3), q(1, 4, -2), q(-3, 2, 5), q(1, 0, -2, 3), q(4, 3, -1), q(-1, 2, 0, -4)],
-            [q(1, 3, -2), q(-2, 1, 4), q(3, -5, 1), q(2, -3), q(-4, 1), q(5, 2, -3)],
+            [
+              q(2, -1, 3), q(1, 4, -2), q(-3, 2, 5), q(1, 0, -2, 3), q(4, 3, -1), q(-1, 2, 0, -4),
+              q(2, 5, -1), q(-2, -3, 4), q(3, 0, -5), q(2, -1, 3, 1), q(-1, -3, 1, 2), q(5, -2, 2),
+            ],
+            [
+              q(1, 3, -2), q(-2, 1, 4), q(3, -5, 1), q(2, -3), q(-4, 1), q(5, 2, -3),
+              q(-1, -4, 3), q(3, 2), q(-2, 5), q(1, -2, 6), q(2, -1, -5), q(-3, -4),
+            ],
           ).filter(([a, b]) => a !== b),
           "sum-and-difference",
         ),
       test: (a, b) =>
         (p(a).plus(p(b)).zero || p(a).minus(p(b)).zero) && "식이 0",
       count: 10,
+      // 답의 A나 B가 같은 문항이 한 시험지에 실리면 답이 겹친다(재검토 66 · 67 · 70 · 74, 69 · 72 · 74).
+      twin: (a, b) => [`A|${a}`, `B|${b}`],
     },
     make(a, b) {
       const [A, B] = [p(a), p(b)];
@@ -641,8 +660,10 @@ export const x01Extra: readonly HighSpec[] = [
         steps: [
           `각 줄이 바로 앞 줄과 같은 식인지 차례로 확인한다.`,
           [
-            `괄호 앞의 부호가 $-$이면 괄호 안의 모든 항의 부호를 바꾸어 풀므로 $A-(B-C)=A-B+C$이다.`,
-            `괄호를 푸는 규칙을 썼으나 ㉠의 식과 견주지 않았다.`,
+            // 만점 글에 ㉠이 맞는지의 판단을 넣어 «견주지 않았다»와 갈리게 한다(재검토 158~167 기준 1).
+            `괄호 앞의 부호가 $-$이면 괄호 안의 모든 항의 부호를 바꾸어 풀므로 $A-(B-C)=A-B+C$이다. ` +
+              (kind === 0 ? `㉠의 $A-B-C$는 이와 다르다.` : `㉠은 이와 같으므로 맞다.`),
+            `괄호를 푸는 규칙만 쓰고 ㉠이 맞는지 판단하지 않았다.`,
             `$B-C$를 먼저 계산한 뒤 $A$에서 빼어 견주어도 된다.`,
             `괄호 안의 둘째 항의 부호를 바꾸지 않았다.`,
           ],
@@ -769,7 +790,9 @@ export const x01Extra: readonly HighSpec[] = [
             "계수가 큼") ||
           (p(b).zero && "B가 0") ||
           // 답이 0이면 k의 부호를 모두 반대로 구해도 합이 0이어서 오류가 정답이 된다(검토 194).
-          (ksOf(a, b).reduce((s, k) => s + k, 0) === 0 && "답이 0")
+          (ksOf(a, b).reduce((s, k) => s + k, 0) === 0 && "답이 0") ||
+          // 서로 다른 k의 개수가 합과 같으면 «k의 값의 개수를 구했다»가 정답이 된다(재검토 193).
+          (ksOf(a, b).length === ksOf(a, b).reduce((s, k) => s + k, 0) && "개수와 합이 같음")
         );
       },
       count: 9,
@@ -939,8 +962,16 @@ export const x01Extra: readonly HighSpec[] = [
         );
       },
       count: 10,
-      // 첫째 식의 배수의 비와 둘째 식이 같으면 같은 문항이다(검토 242 · 244의 3A+3B와 2A+2B).
-      twin: (m, al, be, c, form) => `${form}|${al / be}|${c}`,
+      // 첫째 식의 배수의 비와 둘째 식이 같으면 같은 문항이다(검토 242 · 244의 3A+3B와 2A+2B). A와 B의 이름을
+      // 맞바꾸거나 한 식에 -1을 곱한 것도 같은 문항으로 본다(재검토 242 · 245의 -A+B와 A-B).
+      twin(m, al, be, c, form) {
+        const key = (u: number, v: number, f: number) => {
+          const g = gcd(Math.abs(u), Math.abs(v));
+          const s = u < 0 ? -1 : 1;
+          return `${f}|${(s * u) / g}:${(s * v) / g}|${Math.abs(c)}`;
+        };
+        return [key(al, be, form), key(be, al, 1 - form)].sort()[0];
+      },
     },
     make(m, al, be, c, form) {
       const K = form ? (al * c) / be : (be * c) / al;
@@ -978,7 +1009,8 @@ export const x01Extra: readonly HighSpec[] = [
           [
             `실제로 $k=${K}$일 때 $A=${ea.tex}$, $B=${eb.tex}$로 잡으면 $${u}=${ea.times(al).plus(eb.times(be)).tex}$, $${v.replace("k", String(K)).replace(/^1A|(?<=[+-])1B$/, (t) => t.slice(1))}=${ea.times(ka).plus(eb.times(kb)).tex}$이므로 두 식의 차수가 모두 $${m}$보다 낮다.`,
             `예를 들었으나 두 식의 차수가 모두 낮아짐을 확인하지 않았다.`,
-            `$a:b=${al < 0 ? be : -be}:${Math.abs(al)}$인 다른 예를 들어도 된다.`,
+            // 비는 기약으로 적는다(재검토 238의 2:2).
+            `$a:b=${(al < 0 ? be : -be) / gcd(Math.abs(al), Math.abs(be))}:${Math.abs(al) / gcd(Math.abs(al), Math.abs(be))}$인 다른 예를 들어도 된다.`,
             `예로 든 식이 ${KN[m]}차식이 아니다.`,
           ],
           `따라서 $k=${K}$이다.`,
@@ -1325,7 +1357,7 @@ export const x01Extra: readonly HighSpec[] = [
     more: {
       domain: "A, B의 x²의 계수는 ±1~3, C의 x²의 계수는 -6~6, 범위 L은 3~5, x의 계수는 표에서",
       when: "x의 계수까지 0이 되는 쌍이 있으면 일차식이 아니므로 뺀다. 답은 2 이상 9 이하이다.",
-      branch: "x의 계수가 0인 쌍을 뺌 / 빼는 쌍 없음",
+      branch: "빼는 쌍의 두 수의 부호가 다르거나 0이 있음 / 부호가 같음",
       load: "순서쌍 아홉 개 이하",
       each: () =>
         spread(
@@ -1354,23 +1386,31 @@ export const x01Extra: readonly HighSpec[] = [
       test(a, b, c, L) {
         const [A, B, C] = [a, b, c].map(p);
         if (a === b) return "같은 식";
+        let cut = 0;
         const count = (l: number) => {
           let all = 0;
+          cut = 0;
           for (let m = -l; m <= l; m++)
             for (let k = -l; k <= l; k++) {
               const s = A.times(m).plus(B.times(k)).minus(C);
               if (s.deg() === 1 && !s.at("x", 2).n) all++;
+              else if (!s.at("x", 2).n) cut++;
             }
           return all;
         };
         const all = count(L);
+        const dropped = cut;
         return (
           ((all < 2 || all > 9) && "답의 크기") ||
+          // 빼는 쌍이 없으면 x의 계수를 살피지 않아도 답이 나온다(재검토 323 · 325 · 327 · 329 · 331).
+          (dropped === 0 && "빼는 쌍 없음") ||
           // 범위를 하나 넓혀도 개수가 같으면 범위 조건이 답에 닿지 않는다(변조 시험).
           (count(L + 1) === all && "범위가 답에 닿지 않음")
         );
       },
       count: 10,
+      // A와 C가 같으면 B의 부호만 바꾼 가까운 짝이 생긴다(재검토 322 · 328).
+      twin: (a, b, c) => `${a}|${c}`,
     },
     make(a, b, c, L) {
       const [A, B, C] = [a, b, c].map(p);
@@ -1387,7 +1427,7 @@ export const x01Extra: readonly HighSpec[] = [
       const cut = pairs.filter((pp) => !good.includes(pp));
       // 정답이 ④ · ⑤에 묶여 있었다(검토 333~342). 실제 잘못 센 값 가운데에서 정답의 자리를 고르게 한다.
       return aim({
-        branch: cut.length ? "x의 계수가 0인 쌍을 뺌" : "빼는 쌍 없음",
+        branch: cut.some(([m, k]) => m * k <= 0) ? "빼는 쌍의 두 수의 부호가 다르거나 0이 있음" : "빼는 쌍의 두 수의 부호가 같음",
         slots: [a, b, c, L],
         answer: `$${r}$`,
         steps: [
@@ -1476,9 +1516,15 @@ export const x01Extra: readonly HighSpec[] = [
           (A.minus(C).zero && "A-C가 0")
         );
       },
-      count: 10,
-      // A+B, B+C가 같으면 A-C를 구하는 부분이 같다(검토 364 · 367).
-      twin: (a, b, c) => `${p(a).plus(p(b)).tex}|${p(b).plus(p(c)).tex}`,
+      // 가까운 짝을 걷으면 갈래 하나에 넷씩 남는다. 채우려고 비슷한 문항을 더하지 않는다.
+      count: 8,
+      // A+B, B+C가 같으면 A-C를 구하는 부분이 같다(검토 364 · 367). 답의 A-C가 같거나 C+D, D+A가 같아도
+      // 가까운 짝이다(재검토 278 · 281 · 283).
+      twin: (a, b, c, d) => [
+        `${p(a).plus(p(b)).tex}|${p(b).plus(p(c)).tex}`,
+        `A-C|${p(a).minus(p(c)).tex}`,
+        `${p(c).plus(p(d)).tex}|${p(d).plus(p(a)).tex}`,
+      ],
     },
     make(a, b, c, d) {
       const [A, B, C, D] = [a, b, c, d].map(p);
@@ -1526,7 +1572,7 @@ export const x01Extra: readonly HighSpec[] = [
       why: "A는 차수가 판단을 정한다. 최고차항 아래의 계수나 상수항을 바꾸어도 a, b의 조건은 같다(일차식이면 지워지는 k의 값만 달라진다).",
     },
     prompt:
-      "두 다항식 $A=@$, $B=(a@)x^3+(b@)x^2@x@$에 대하여 $0$이 아닌 모든 실수 $k$에서 $A+kB$의 차수가 $A$의 차수와 같도록 하는 상수 $a$, $b$의 조건을 구하고, 그 과정을 서술하시오.",
+      "두 다항식 $A=@$, $B=(a@)x^3+(b@)x^2@x@$에 대하여 $0$이 아닌 모든 실수 $k$에서 $A+kB$의 차수가 $A$의 차수와 같도록 하는 상수 $a$, $b$의 조건이 있으면 구하고, 없으면 그 까닭을 밝히시오. 또 그 과정을 서술하시오.",
     args: [],
     more: {
       domain: "A는 일차식 · 이차식 · 삼차식 표, B의 x³, x²의 계수는 a, b에 0이 아닌 수를 더한 것, x의 계수 γ는 절댓값 2~4, 상수항은 0이 아님",
@@ -1552,14 +1598,15 @@ export const x01Extra: readonly HighSpec[] = [
         );
       },
       count: 10,
-      // 답에 쓰이지 않는 낮은 차수의 계수만 다르면 같은 문항이다(검토 408 · 414, 409 · 415).
+      // 답에 쓰이지 않는 낮은 차수의 계수만 다르면 같은 문항이다(검토 408 · 414, 409 · 415). A가 같고 B의 높은
+      // 계수 하나가 같아도 가까운 짝이다(재검토 353 · 356, 354 · 362, 357 · 360).
       twin(a, al, be, ga) {
         const A = p(a);
         const d = A.deg();
         return d === 1
-          ? `1|${-A.at("x", 1).n / ga}`
+          ? [`1|${-A.at("x", 1).n / ga}`, `1|${a}|${al}|${be}`]
           : d === 2
-            ? `2|${al}|${be}`
+            ? [`2|${al}|${be}`, `2|${a}|a${al}`, `2|${a}|b${be}`]
             : `3|${al}`;
       },
     },
@@ -1592,13 +1639,14 @@ export const x01Extra: readonly HighSpec[] = [
         d === 3
           ? [
               `$a=${-al}$이면 $B=(b${sgn(be)})x^2${sgn(ga)}x${sgn(de)}$로 이차 이하이므로, $A+kB$의 $x^3$의 계수는 $${A.at("x", 3).n}$ 그대로 남는다. 따라서 $b$가 어떤 값이어도 $A+kB$의 차수는 $3$이다.`,
-              `$a$의 값을 구했으나 $b$에 조건이 없음을 밝히지 않았다.`,
+              // 부분 점수는 이 기준의 내용(x³항이 남음)만 센다(재검토 355 · 358 · 361 기준 2).
+              `$B$가 이차 이하가 됨을 썼으나 $x^3$항이 그대로 남는 까닭을 밝히지 않았다.`,
               `$x^3$항이 남는 것을 먼저 보이고 $B$의 나머지 항은 차수를 높이지 않음을 들어도 된다.`,
               `$x^2$항이 지워지는 $k$가 있다고 보아 $b=${-be}$로 정하였다.`,
             ]
           : [
               d === 2
-                ? `$b${sgn(be)}$가 $0$이 아니면 $k=${A.at("x", 2).n < 0 ? "" : "-"}\\dfrac{${Math.abs(A.at("x", 2).n)}}{b${sgn(be)}}$에서 $x^2$항이 없어져 차수가 낮아지므로 $b${sgn(be)}=0$, 곧 $b=${-be}$이어야 한다.`
+                ? `$b${sgn(be)}$가 $0$이 아니면 $k=${A.at("x", 2).n < 0 ? "" : "-"}\\dfrac{${Math.abs(A.at("x", 2).n)}}{b${sgn(be)}}$는 $0$이 아니고, 이 $k$에서 $x^2$항이 없어져 차수가 낮아지므로 $b${sgn(be)}=0$, 곧 $b=${-be}$이어야 한다.`
                 : `$B$에 $x^2$항이 있으면 $0$이 아닌 $k$에서 차수가 $2$가 되므로 $b${sgn(be)}=0$, 곧 $b=${-be}$이어야 한다.`,
               `$x^2$의 계수에 대한 조건을 따졌다.`,
               `$a$의 값을 넣은 $B$로 $A+kB$를 정리해 보아도 된다.`,
@@ -1617,7 +1665,8 @@ export const x01Extra: readonly HighSpec[] = [
               ]
             : [
                 `이때 $B=${P.coef([ga, de]).tex}$은 일차식이므로 $0$이 아닌 모든 $k$에서 $A+kB$의 $x^2$항이 남고 차수는 $2$이다.`,
-                `$a$, $b$의 조건을 구했으나 그때 차수가 같은지 확인하지 않았다.`,
+                // 부분 점수는 이 기준의 내용(x²항이 남음)만 센다(재검토 354 · 357 · 360 · 362 기준 3).
+                `$B$가 일차식이 됨을 썼으나 $x^2$항이 남음을 밝히지 않았다.`,
                 `조건을 만족하는 $B$로 $A+kB$를 정리해 보아도 된다.`,
                 `필요한 조건만 구하고 실제로 차수가 같은지 확인하지 않았다.`,
               ],

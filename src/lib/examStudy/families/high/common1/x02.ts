@@ -439,6 +439,11 @@ export const x02: HighExpansion = {
       load: "n 24 이하",
       each: () => spread(grid(span(2, 8), span(2, 9)), "plateau-of-coefficients"),
       count: 9,
+      // 실제 잘못된 풀이가 정답보다 큰 쪽에 둘뿐이어서 정답이 ③ · ④에만 놓였다. 양쪽에 하나씩 더한다.
+      wrong: (M, N) => [
+        [M * (2 * M + N - 2), "모든 항의 계수가 가장 큰 값이라고 보았다."],
+        [M * (N + 1), "계수가 가장 큰 항의 개수를 $n$으로 보았다."],
+      ],
       // 정답이 늘 ④에 놓였다(오답 넷 가운데 셋이 정답보다 작다). 자리를 조건마다 돌린다.
       patch: (item, M, N) => aim(item, seat([M, N])),
     }),
@@ -468,6 +473,15 @@ export const x02: HighExpansion = {
         ),
       // 항이 둘인 식은 가장 낮은 차수와 차수가 같으면 보기가 같아져 넷까지만 서로 다르다.
       count: 7,
+      // 정답보다 작은 실제 오답이 하나뿐이어서 정답이 ③ · ④에만 놓였다. 작은 쪽의 실제 잘못을 더한다.
+      wrong(t) {
+        const f = p(t);
+        const low = [0, 1, 2, 3, 4, 5].find((e) => !f.at("x", e).zero)!;
+        return [
+          [2 * low + 1, "상수 $1$이 인수인 경우를 $A$와 $B$ 가운데 한쪽에서만 셌다."],
+          [low, "$x$의 거듭제곱이 인수인 경우만 세고 두 인수의 순서를 구별하지 않았다."],
+        ];
+      },
     }),
     "sparse-exponents-recover": more<[number, number, number, number]>({
       domain: "네 자연수 a, b, c, d는 2~7",

@@ -24,6 +24,7 @@ import {
   stemKey,
   Taken,
   twinKeys,
+  vague,
 } from "@/lib/examStudy/families/high/more";
 import { fitJosa } from "@/lib/examStudy/families/high/spec";
 
@@ -47,11 +48,12 @@ const HC10101_CELLS = {
   "응용 객관식": 38,
   "응용 단답형": 37,
   "응용 서술형": 38,
-  "심화하 객관식": 37,
+  // 재검토 뒤: degree-of-combination~2 9 → 6(참 · 거짓의 꼴), four-cyclic-sums 10 → 8(가까운 짝)
+  "심화하 객관식": 34,
   "심화하 단답형": 38,
   "심화하 서술형": 34,
   "심화중 객관식": 29,
-  "심화중 단답형": 47,
+  "심화중 단답형": 45,
   "심화중 서술형": 29,
   "심화상 객관식": 29,
   "심화상 단답형": 22,
@@ -120,6 +122,25 @@ describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
         );
         expect(why || false, `${f.id} ${JSON.stringify(args)}`).toBe(false);
       }
+  });
+  it("늘린 문항의 오답 설명은 어떤 잘못인지 말한다(«잘못 계산했다»만으로 끝나지 않는다)", () => {
+    expect(vague("$x$의 계수를 잘못 계산했다.")).toBe(true);
+    expect(vague("대입한 값을 잘못 계산했다.")).toBe(true);
+    expect(vague("겹치는 차수를 잘못 셌다.")).toBe(true);
+    expect(vague("$x$의 계수에 $k$를 곱하지 않았다.")).toBe(false);
+    const bad: string[] = [];
+    for (const { f } of xDrafts)
+      for (const { distractors } of f.high.notes.values())
+        for (const d of distractors)
+          if (vague(d.replace(/^\S+\s/, ""))) bad.push(`${f.id} ${d}`);
+    expect(bad).toEqual([]);
+  });
+  it("열쇠는 두 식의 이름을 맞바꾸거나 한 식에 -1을 곱한 조건을 같은 것으로 본다(재검토 242 · 245)", () => {
+    const spec = wide.find((f) => f.id.endsWith("two-combinations-both-low"))!.high.spec;
+    // -A+B와 kA-3B / A-B와 -3A+kB: 이름을 바꾸면 글자까지 같다.
+    expect(twinKeys(spec, [3, -1, 1, -3, 1])).toEqual(twinKeys(spec, [3, 1, -1, -3, 0]));
+    // A-B와 -A+B
+    expect(twinKeys(spec, [2, 1, -1, 2, 0])).toEqual(twinKeys(spec, [2, -1, 1, 2, 0]));
   });
   it("한 유형의 객관식 정답 자리가 세 곳 이상에 놓인다", () => {
     for (const { f, items } of xDrafts) {

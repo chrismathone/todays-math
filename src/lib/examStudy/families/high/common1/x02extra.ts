@@ -739,12 +739,12 @@ export const x02Extra: readonly HighSpec[] = [
     prompt: "$(x^@+x^@+x^@)(x^@+x^@+x^@)$를 전개하여 동류항끼리 정리하였을 때, 항의 개수는?",
     args: [],
     more: {
-      domain: "두 식의 지수는 각각 2~7에서 서로 다른 셋(작은 것부터)",
+      domain: "두 식의 지수는 각각 2~9에서 서로 다른 셋(작은 것부터)",
       when: "모든 곱의 계수가 1이므로 동류항을 모아도 항이 없어지지 않는다. 겹치는 차수가 없으면 답이 9여서 뺀다.",
       branch: "서로 다른 차수가 여섯 이하 / 일곱 이상",
       load: "지수 14 이하",
       each: () => {
-        const sets = grid(span(2, 7), span(2, 7), span(2, 7)).filter(
+        const sets = grid(span(2, 9), span(2, 9), span(2, 9)).filter(
           ([a, b, c]) => a < b && b < c,
         );
         return spread(
@@ -793,7 +793,12 @@ export const x02Extra: readonly HighSpec[] = [
             [6, "두 식의 항의 개수를 더했다."],
             [hi - lo + 1, "가장 낮은 차수부터 가장 높은 차수까지 모든 차수가 있다고 보았다."],
             [once, "겹치는 차수의 항은 서로 지워진다고 보았다."],
-            ...near(r, "겹치는 차수를 잘못 셌다."),
+            [
+              new Set([a, b, c].flatMap((u) => [d, e, f].map((v) => u * v))).size,
+              "거듭제곱끼리 곱할 때 지수를 곱하여 차수를 셌다.",
+            ],
+            [r - once, "동류항이 있는 차수만 셌다."],
+            [9 - r, "동류항으로 묶여 줄어든 항의 개수를 구했다."],
           ]),
         },
         seat([a, b, c, d, e, f]),

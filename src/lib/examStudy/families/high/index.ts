@@ -146,6 +146,7 @@ export function highExpansionFamilies(): readonly HighItemFamily[] {
         taken,
         (a) => passes(lesson, wide, a),
         places,
+        (a) => passes(lesson, s, a),
       );
       out.push(
         createHighItemFamily(
