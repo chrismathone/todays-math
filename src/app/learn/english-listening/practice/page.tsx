@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ListeningPracticePage } from "@/components/learn/english-listening/practice/ListeningPracticePage";
 import { getStudentSession } from "@/lib/learn/studentRequest";
@@ -31,6 +31,8 @@ export default async function Page({
     searchParams ?? {},
   ]);
   const open = openHomeworkSchema.safeParse(query).data;
+  // 과제는 영어듣기 첫 화면에서 연다 — 몫을 짚지 않은 주소(옛 즐겨찾기 · 직접 친 주소)는 첫 화면으로
+  if (!open) redirect("/learn/english-listening");
   return (
     <ListeningPracticePage
       owner={student?.studentId}

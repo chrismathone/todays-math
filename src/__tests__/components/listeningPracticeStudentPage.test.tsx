@@ -7,6 +7,8 @@ import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 const seen: Record<string, unknown>[] = [];
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock(
   "@/components/learn/english-listening/practice/ListeningPracticeApp",
   () => ({
@@ -32,5 +34,8 @@ describe("운영 학생 화면", () => {
     expect(typeof (props.source as { startRun?: unknown }).startRun).toBe(
       "function",
     );
+    // 나가기 · 끝은 영어듣기 첫 화면으로(원장님 2026-12-23 «나가기 누르니까 다시 이 화면으로»)
+    (props.onHome as () => void)();
+    expect(push).toHaveBeenCalledWith("/learn/english-listening");
   });
 });
