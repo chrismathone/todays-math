@@ -7,6 +7,7 @@ import {
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
+import { privateDocumentKinds } from "@/lib/privateWorkspace";
 
 /** 영어 «문제 추출»을 모두에게 열기 전에 먼저 쓰는 계정(원장님 2026-12-23) */
 const early: AccountAccess = {
@@ -19,7 +20,7 @@ const early: AccountAccess = {
   branchId: null,
   branchRole: null,
   approvalStatus: "approved",
-  menus: ["studio", "english-school", "english-library", "english-maker"],
+  menus: ["english-school", "english-library", "english-maker"],
 };
 const other = { ...early, id: "11111111-1111-4111-8111-111111111111" };
 const PATH = "/api/english/extract/page";
@@ -39,8 +40,35 @@ describe("영어 «문제 추출»을 먼저 쓰는 계정", () => {
     expect(englishExtractUsable(other)).toBe(false);
   });
 
-  it("목록에 있어도 «문제 추출» 메뉴가 꺼져 있으면 닫힌다", () => {
-    const off: AccountAccess = { ...early, menus: ["english-library"] };
+  it("수학 메뉴 없이 쓴다 — 추출이 쓰는 공용 길만 열리고 수학은 닫혀 있다", () => {
+    for (const [method, path] of [
+      ["GET", "/api/studio/pdf-worker"],
+      ["GET", "/api/studio/ai"],
+      ["PUT", "/api/library/assets/a"],
+      ["PUT", "/api/library/documents/a"],
+    ] as const) {
+      expect(accountRouteAllowed(early, method, path), path).toBe(true);
+    }
+    for (const path of [
+      "/api/studio/problems",
+      "/api/studio/demo",
+      "/api/problems",
+      "/api/units",
+      "/api/tests",
+      "/api/arithmetic/catalog",
+      "/api/textbook",
+      "/api/concept",
+    ])
+      expect(accountRouteAllowed(early, "GET", path), path).toBe(false);
+    expect(privateDocumentKinds(early)).toEqual([]);
+    expect(accountRouteAllowed(other, "GET", "/api/studio/ai")).toBe(false);
+    expect(accountRouteAllowed(other, "PUT", "/api/library/assets/a")).toBe(
+      false,
+    );
+  });
+
+  it("목록에 있어도 영어 메뉴가 하나도 없으면 닫힌다", () => {
+    const off: AccountAccess = { ...early, menus: ["teaching"] };
     expect(accountRouteAllowed(off, "POST", PATH)).toBe(false);
     expect(englishExtractUsable(off)).toBe(false);
   });
