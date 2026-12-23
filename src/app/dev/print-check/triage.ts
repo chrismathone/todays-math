@@ -1480,7 +1480,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
   "arithmetic-high-common1-20261223": {
     verdict: "실물",
     sheet: "arithmetic",
-    line: "고등 연산(공통수학1)의 지수 · 근호 안의 음의 부호 · 켤레복소수 윗줄이 또렷하고, 풀이를 쓸 자리가 넉넉하다",
+    line: "고등 연산의 지수 · 근호 안 음의 부호 · 켤레 윗줄이 또렷하고 풀이 자리가 넉넉하다",
     prep: "연산대장에서 공통수학1의 네 단원마다 두세 유형씩 담아 «유형» 템플릿 2단으로 문제지와 정답지를 출력",
     how: "코드로 끝낸 것: `arithmeticHighDefinitions.test.ts` 가 40유형의 검산 · 변조 거절 · 중복 없음 · 다시 열기 · KaTeX 조판을 본다. 실제 Chromium 의 출력 화면에서 조판 오류 0 과 줄이 바뀌는 자리를 눈으로 봤다. 종이에만 남는 것: 작은 지수와 근호 안 부호가 읽히는가 · 손으로 풀 자리가 모자라지 않는가.",
     hold: "여섯 줄의 견본에 고등 연산 학습지가 없다 — 한 벌을 따로 뽑아 본다.",
