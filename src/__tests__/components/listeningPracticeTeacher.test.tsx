@@ -79,8 +79,8 @@ afterEach(() => cleanup());
 
 const mid2 = DEMO_CLASSES.find((c) => c.name === "중2 화목반")!;
 
-function setup() {
-  const source = createLocalTeacherSource();
+function setup(options?: Parameters<typeof createLocalTeacherSource>[0]) {
+  const source = createLocalTeacherSource(options);
   render(<PracticeTeacher source={source} />);
   return source;
 }
@@ -101,13 +101,13 @@ async function openCheck(month?: string) {
   }
 }
 
-describe("숙제 — 새 숙제 폼", () => {
-  it("대상 · 요일을 고르면 첫 주가 나오고, «숙제 걸기»는 계약 꼴로 보낸다", async () => {
+describe("숙제 — 숙제 출제 폼", () => {
+  it("대상 · 요일을 고르면 첫 주가 나오고, «출제하기»는 계약 꼴로 보낸다", async () => {
     const source = setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
 
-    const submit = screen.getByRole("button", { name: "숙제 걸기" });
+    const submit = screen.getByRole("button", { name: "출제하기" });
     expect(submit).toBeDisabled();
     expect(
       screen.getByText("대상과 요일을 고르면 첫 주 일정이 여기에 나옵니다."),
@@ -129,7 +129,7 @@ describe("숙제 — 새 숙제 폼", () => {
     ).toBeChecked();
     expect(within(picker).getAllByRole("checkbox")).toHaveLength(12);
     expect(
-      within(picker).getByText("다른 듣기 숙제 1개 진행 중"),
+      within(picker).getByText("다른 듣기 과제 1개 진행 중"),
     ).toBeInTheDocument();
     fireEvent.click(within(picker).getByRole("button", { name: "적용" }));
     await waitFor(() =>
@@ -143,7 +143,7 @@ describe("숙제 — 새 숙제 폼", () => {
     );
     for (const day of ["월", "화", "수", "목", "금"])
       fireEvent.click(
-        within(group("숙제 요일")).getByRole("button", { name: day }),
+        within(group("과제 요일")).getByRole("button", { name: day }),
       );
 
     const side = screen.getByRole("region", { name: "이렇게 나갑니다" });
@@ -154,12 +154,12 @@ describe("숙제 — 새 숙제 폼", () => {
     expect(rows[0]).toHaveTextContent(/12-14\s*월\s*2025 1회 중\s*1 ~ 5번/);
     expect(rows[4]).toHaveTextContent(/12-18\s*금\s*2025 2회 중\s*1 ~ 5번/);
     expect(side).toHaveTextContent(
-      "숙제 20번 · 100문항 — 중2 네 회차 변형 중 80문항, 이어서 2025 1회 변형 상 20문항",
+      "과제 20번 · 100문항 — 중2 네 회차 변형 중 80문항, 이어서 2025 1회 변형 상 20문항",
     );
     expect(side).toHaveTextContent(
-      "지금 숙제(11-02 ~ 12-11 · 실제 기출 → 변형 하)가 끝난 다음 월요일부터 이어집니다.",
+      "지금 과제(11-02 ~ 12-11 · 실제 기출 → 변형 하)가 끝난 다음 월요일부터 이어집니다.",
     );
-    expect(screen.getByText("4주 · 숙제 20번")).toBeInTheDocument();
+    expect(screen.getByText("4주 · 과제 20번")).toBeInTheDocument();
 
     expect(submit).toBeEnabled();
     fireEvent.click(submit);
@@ -182,14 +182,17 @@ describe("숙제 — 새 숙제 폼", () => {
       afterRounds: "nextLevel",
       relistenAdvance: "manual",
     });
-    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
-    expect(screen.getByRole("status")).toHaveTextContent("숙제를 걸었습니다.");
+    await screen.findByRole("heading", { name: "출제한 과제 4개" });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "과제를 출제했습니다.",
+    );
   });
 
-  it("반 전원을 끄고 학생을 고르면 학생 id 로 보낸다 · «유형만»은 유형 꼴", async () => {
-    const source = setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+  it("반 전원을 끄고 학생을 고르면 학생 id 로 보낸다 · «유형만»은 유형 꼴 · 틀 표가 없는 서버의 받아쓰기 칸", async () => {
+    // 틀 표가 아직 없는 서버 — 단계 대신 «받아쓰기 틀린 문항 · 없음»만 고르는 꼴(틀이 있는 폼은 listeningPracticeTemplatesTeacher)
+    const source = setup({ templates: "closed" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
     fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
     const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
     fireEvent.click(
@@ -215,17 +218,22 @@ describe("숙제 — 새 숙제 폼", () => {
     fireEvent.click(
       within(group("받아쓰기")).getByRole("button", { name: "없음" }),
     );
-    expect(screen.queryByRole("group", { name: "받아쓰기 꼴" })).toBeNull();
+    // 새 학생 흐름(수정안)에 닿지 않는 칸은 두지 않는다(원장님 2026-12-22)
+    for (const gone of ["받아쓰기 꼴", "다시 듣기 넘어가기", "합격선"])
+      expect(screen.queryByRole("group", { name: gone })).toBeNull();
+    expect(
+      screen.queryByRole("switch", { name: /합격선 미달이면/ }),
+    ).toBeNull();
+    expect(
+      within(group("받아쓰기"))
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["틀린 문항", "없음"]);
     for (const day of ["월", "수"])
       fireEvent.click(
-        within(group("숙제 요일")).getByRole("button", { name: day }),
+        within(group("과제 요일")).getByRole("button", { name: day }),
       );
-    fireEvent.click(
-      within(group("다시 듣기 넘어가기")).getByRole("button", {
-        name: "저절로",
-      }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     await waitFor(() => expect(source.created).toHaveLength(1));
     expect(source.created[0]).toMatchObject({
       classIds: [],
@@ -234,7 +242,7 @@ describe("숙제 — 새 숙제 폼", () => {
         start: { mode: "type", type: "detail", grades: ["middle1"] },
         weekdays: [1, 3],
         dictationScope: "none",
-        relistenAdvance: "auto",
+        relistenAdvance: "manual",
       },
     });
   });
@@ -243,7 +251,7 @@ describe("숙제 — 새 숙제 폼", () => {
 describe("검사표", () => {
   it("11월 칸 · 한 번에 맞힘 · 반 합계 · 지난 숙제를 안 한 학생 띠", async () => {
     const source = setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck("11월");
     const homeworkId = (await source.homeworks()).find(
       (h) => h.settings.startDate === "2026-11-02",
@@ -278,8 +286,8 @@ describe("검사표", () => {
     );
     expect(sum).toHaveTextContent(`평균 ${sheet.totals.firstTryRate}%`);
 
-    const banner = screen.getByRole("region", { name: "지난 숙제" });
-    expect(banner).toHaveTextContent("지난 숙제(12-09 수)를 안 한 학생 3명");
+    const banner = screen.getByRole("region", { name: "지난 과제" });
+    expect(banner).toHaveTextContent("지난 과제(12-09 수)를 안 한 학생 3명");
     expect(
       within(banner)
         .getAllByRole("button")
@@ -290,14 +298,14 @@ describe("검사표", () => {
     );
     expect(
       screen.getByText(
-        "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 숙제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날",
+        "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 과제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날",
       ),
     ).toBeInTheDocument();
   });
 
   it("칸을 누르면 그날 기록 작은 창 — 처음 답 · 맞음 · 다시 들음 · 받아쓰기", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck("11월");
     const cell = screen.getByRole("button", {
       name: "김도현 11-24(화) 늦게 함",
@@ -337,7 +345,7 @@ describe("검사표", () => {
 describe("그날 기록 — 하루가 여러 회차에 걸칠 때", () => {
   it("«유형만» 하루 10문항이 회차 둘에 걸치면 회차마다 묶고, 머리도 회차 둘을 말한다", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     const row = screen.getByRole("cell", { name: /고1 토요반/ }).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: "검사표" }));
     await screen.findByRole("table", { name: "검사표" });
@@ -491,7 +499,7 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
     const { source, report, high, low } = await skewedReport();
     const wrapped = { ...source, report: async () => report };
     render(<PracticeTeacher source={wrapped} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     fireEvent.click(screen.getByRole("button", { name: "김도현" }));
     const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
@@ -531,7 +539,7 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
 
   it("검사표의 늦은 칸 — 그날 기록은 «늦게 함 — 낸 날» · 오늘 칸도 그날 기록이 기호를 보인다", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     const today = createLocalTeacherSource().today();
     const cell = screen
@@ -555,20 +563,20 @@ describe("검사표 — 달 첫날 띠 · 이름 줄 머리 · 옆 창 초점(�
   it("이번 달에 지난 숙제 날이 없으면(12월 1일) 띠는 지난달 마지막 숙제 날의 안 한 학생", async () => {
     const source = createLocalTeacherSource({ today: "2026-12-01" });
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: /걸린 숙제/ });
+    await screen.findByRole("heading", { name: /출제한 과제/ });
     await openCheck();
     const nov = await source.check(demoUuid("homework:mid2"), "2026-11");
     expect(nov.lastDue).not.toBeNull();
-    const banner = await screen.findByRole("region", { name: "지난 숙제" });
+    const banner = await screen.findByRole("region", { name: "지난 과제" });
     expect(banner).toHaveTextContent(
-      `지난 숙제(${nov.lastDue!.date.slice(5)} 월)를 안 한 학생 ${nov.lastDue!.missedStudentIds.length}명`,
+      `지난 과제(${nov.lastDue!.date.slice(5)} 월)를 안 한 학생 ${nov.lastDue!.missedStudentIds.length}명`,
     );
     expect(banner).toHaveTextContent("12-07 까지 늦게 낼 수 있음");
   });
 
   it("학생 이름 칸은 줄 머리(th scope=row)", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     const table = screen.getByRole("table", { name: "검사표" });
     const heads = within(table).getAllByRole("rowheader");
@@ -581,7 +589,7 @@ describe("검사표 — 달 첫날 띠 · 이름 줄 머리 · 옆 창 초점(�
 
   it("옆 창 — 처음 초점은 닫기 · Tab 은 창 안에서 돈다 · Esc 는 바탕에서도 닫고 연 단추로 돌아간다", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     const name = screen.getByRole("button", { name: "김도현" });
     name.focus();
@@ -615,59 +623,6 @@ describe("검사표 — 달 첫날 띠 · 이름 줄 머리 · 옆 창 초점(�
 });
 
 describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변이", () => {
-  it("회차 탭 — A 를 누르고 곧 B 를 누르면 늦게 온 A 의 응답은 버린다(S3)", async () => {
-    const local = createLocalTeacherSource();
-    const sets = await local.previewSets();
-    const pick = (kind: string) =>
-      sets.find(
-        (x) =>
-          x.grade === "middle1" &&
-          x.year === 2025 &&
-          x.round === 2 &&
-          x.kind === kind,
-      )!;
-    const [a, b] = [pick("low"), pick("mid")];
-    const aAsset = (await local.previewSet(a.setId)).set.items[0]!.audio
-      .assetId;
-    let releaseA!: () => void;
-    const urls: [string, string][] = [];
-    const source = {
-      ...local,
-      previewSet: async (setId: string) => {
-        const set = await local.previewSet(setId);
-        if (setId === a.setId)
-          await new Promise<void>((r) => {
-            releaseA = r;
-          });
-        return set;
-      },
-      audioUrl: (setId: string, assetId: string) => {
-        urls.push([setId, assetId]);
-        return `/a/${setId}/${assetId}`;
-      },
-    };
-    render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("tab", { name: "회차" }));
-    const table = await screen.findByRole("table", { name: "회차" });
-    fireEvent.click(
-      within(table).getByRole("button", { name: "중1 2025 2회 변형 하 재생" }),
-    );
-    fireEvent.click(
-      within(table).getByRole("button", { name: "중1 2025 2회 변형 중 재생" }),
-    );
-    const bar = await screen.findByRole("region", { name: "재생 줄" });
-    await waitFor(() =>
-      expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 중"),
-    );
-    await waitFor(() => expect(urls.some(([id]) => id === b.setId)).toBe(true));
-    await act(async () => releaseA());
-    expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 중");
-    expect(
-      urls.filter(([id, asset]) => id === b.setId && asset === aAsset),
-    ).toEqual([]);
-  });
-
   it("숙제 폼 — 실패 뒤 같은 내용은 같은 열쇠, 내용을 바꾸면 새 열쇠(S4)", async () => {
     const local = createLocalTeacherSource();
     const keys: string[] = [];
@@ -683,8 +638,8 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
     fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
     const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
     fireEvent.click(
@@ -695,9 +650,9 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
       expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
     );
     fireEvent.click(
-      within(group("숙제 요일")).getByRole("button", { name: "월" }),
+      within(group("과제 요일")).getByRole("button", { name: "월" }),
     );
-    const submit = screen.getByRole("button", { name: "숙제 걸기" });
+    const submit = screen.getByRole("button", { name: "출제하기" });
     fireEvent.click(submit);
     await waitFor(() => expect(keys).toHaveLength(1));
     await waitFor(() => expect(submit).toBeEnabled());
@@ -706,18 +661,18 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
     expect(keys[1]).toBe(keys[0]);
     await waitFor(() => expect(submit).toBeEnabled());
     fireEvent.click(
-      within(group("숙제 요일")).getByRole("button", { name: "수" }),
+      within(group("과제 요일")).getByRole("button", { name: "수" }),
     );
     fireEvent.click(submit);
     await waitFor(() => expect(keys).toHaveLength(3));
     expect(keys[2]).not.toBe(keys[1]);
-    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+    await screen.findByRole("heading", { name: "출제한 과제 4개" });
   });
 
   it("숙제 폼 — 시작일은 오늘부터(오늘은 된다 · 어제는 안 된다 · T11)", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
     const start = screen.getByLabelText("시작일");
     fireEvent.change(start, { target: { value: "2026-12-10" } });
     expect(screen.queryByText("시작일은 오늘부터 고를 수 있습니다")).toBeNull();
@@ -794,6 +749,77 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
     expect(open.container).toHaveTextContent(/12-10\(.\) 까지 늦게 낼 수 있음/);
     open.unmount();
     expect(at("2026-12-11").container).toHaveTextContent("이 지났습니다");
+  });
+
+  it("만든 자료는 회차 대신 자료 이름으로 — 그날 기록 · 회차별 표", () => {
+    const item = (itemId: string, setId: string, number: number) => ({
+      itemId,
+      setId,
+      number,
+      type: "detail",
+      done: true,
+      firstChoice: 1,
+      laterChoices: [],
+      correct: true,
+      answer: 1,
+      replays: 0,
+      earlier: null,
+    });
+    const { container } = render(
+      <DayPopover
+        name="김도현"
+        date="2026-12-03"
+        record={{
+          homeworkId: "h",
+          studentId: "s",
+          date: "2026-12-03",
+          mark: "done",
+          lateOn: null,
+          setId: "a",
+          titles: { a: "소풍 준비", b: "직접 녹음" },
+          items: [item("1", "a", 1), item("2", "a", 2), item("3", "b", 1)],
+          dictation: null,
+        }}
+        loading={false}
+        error=""
+        sets={[]}
+        cellGlyph="done"
+        passMark={70}
+        dictationScope="wrongOnly"
+        today="2026-12-10"
+        position={{ left: 0, top: 0 }}
+        onClose={() => {}}
+      />,
+    );
+    expect(container).toHaveTextContent("묶음 2개 · 3문항");
+    expect(container).toHaveTextContent("소풍 준비 · 1 ~ 2번");
+    expect(container).toHaveTextContent("직접 녹음 · 1번");
+    expect(container).not.toHaveTextContent("회차 모름");
+
+    const round = {
+      grade: "high1" as const,
+      year: null,
+      round: null,
+      kind: null,
+      done: 2,
+      firstTryCorrect: 1,
+      sentencePlays: 3,
+      averageScore: null,
+    };
+    expect(
+      reportRounds(
+        {
+          rounds: [
+            { ...round, setId: "a", title: "소풍 준비" },
+            { ...round, setId: "b", title: "가".repeat(40) },
+          ],
+        } as unknown as Parameters<typeof reportRounds>[0],
+        [],
+      ).map(({ title, open }) => [title, open]),
+    ).toEqual([
+      ["소풍 준비", false],
+      [`${"가".repeat(17)}…`, false],
+    ]);
   });
 
   it("그날 기록 — 첫 답이 앞선 판이면 그 표지, 아니면 없음(T17)", () => {
@@ -873,7 +899,7 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
     ).toHaveLength(4);
     cleanup();
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     fireEvent.click(screen.getByRole("button", { name: "김도현" }));
     const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
@@ -886,7 +912,7 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
 
   it("받아쓰기 없는 숙제의 검사표 — 합격률 칸이 없고 그 까닭을 적는다(T24)", async () => {
     setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     const row = screen.getByRole("cell", { name: /고1 토요반/ }).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: "검사표" }));
     const table = await screen.findByRole("table", { name: "검사표" });
@@ -896,7 +922,7 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
     expect(heads).toContain("수행률");
     expect(heads).not.toContain("합격률");
     expect(
-      screen.getByText(/받아쓰기가 없는 숙제라 합격률 칸이 없습니다/),
+      screen.getByText(/받아쓰기가 없는 과제라 합격률 칸이 없습니다/),
     ).toBeInTheDocument();
   });
 });
@@ -919,8 +945,8 @@ describe("A4 숙제한 날 — 한 달 31칸 · 숙제 둘(검토 F3 · S5 · �
       expect(mine.length).toBe(total.length > 24 ? 2 : 1);
     }
     expect(rows.filter((r) => r.label).map((r) => r.label)).toEqual([
-      expect.stringMatching(/^숙제 ① /),
-      expect.stringMatching(/^숙제 ② /),
+      expect.stringMatching(/^과제 ① /),
+      expect.stringMatching(/^과제 ② /),
     ]);
     const { container } = render(
       <ReportPaper
@@ -1066,7 +1092,7 @@ describe("그날 기록 작은 창 — 글(DayPopover)", () => {
 describe("학생 리포트 옆 창 · A4", () => {
   it("이름을 누르면 기본 지난달 · 숫자 넷 · 낮음 문턱 · 한마디를 A4 로", async () => {
     const source = setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     fireEvent.click(screen.getByRole("button", { name: "김도현" }));
     const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
@@ -1108,14 +1134,14 @@ describe("학생 리포트 옆 창 · A4", () => {
 
     fireEvent.change(
       within(drawer).getByRole("textbox", { name: "A4 에 넣을 한마디" }),
-      { target: { value: "듣기 숙제를 꾸준히 했습니다." } },
+      { target: { value: "듣기 과제를 꾸준히 했습니다." } },
     );
     const print = vi.spyOn(window, "print").mockImplementation(() => {});
     fireEvent.click(within(drawer).getByRole("button", { name: "A4 인쇄" }));
     await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
     const sheet = document.querySelector("[data-print-root]")!;
-    expect(sheet).toHaveTextContent("영어 듣기 숙제 리포트");
-    expect(sheet).toHaveTextContent("듣기 숙제를 꾸준히 했습니다.");
+    expect(sheet).toHaveTextContent("영어 듣기 과제 리포트");
+    expect(sheet).toHaveTextContent("듣기 과제를 꾸준히 했습니다.");
     const plays = [...sheet.querySelectorAll("b")]
       .map((b) => b.textContent ?? "")
       .filter((t) => /^\d+(번|회)$/.test(t));
@@ -1145,7 +1171,7 @@ describe("학생 리포트 옆 창 · A4", () => {
       />,
     );
     expect(container.querySelectorAll("[data-rule]")).toHaveLength(4);
-    expect(container).toHaveTextContent("영어 듣기 숙제 리포트");
+    expect(container).toHaveTextContent("영어 듣기 과제 리포트");
     expect(container).toHaveTextContent("21번 · 월 ~ 금 하루 5문항");
     rerender(
       <ReportPaper
@@ -1290,46 +1316,7 @@ describe("낮음 문턱 — 적힌(반올림한) 숫자끼리", () => {
   });
 });
 
-describe("회차 · 반 전체 A4", () => {
-  it("«숙제에 쓰기»는 학년 · 시작 회차 · 난이도만 채워 새 숙제를 연다", async () => {
-    setup();
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("tab", { name: "회차" }));
-    const table = await screen.findByRole("table", { name: "회차" });
-    expect(table).toHaveTextContent("준비 중");
-    fireEvent.click(
-      within(table).getByRole("button", { name: "중1 2025 2회 변형 하 재생" }),
-    );
-    const bar = await screen.findByRole("region", { name: "재생 줄" });
-    await waitFor(() =>
-      expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 하"),
-    );
-    fireEvent.click(within(bar).getByRole("button", { name: "숙제에 쓰기" }));
-
-    expect(
-      await screen.findByText(/회차 표의 «숙제에 쓰기»로 채웠습니다/),
-    ).toHaveTextContent(
-      "회차 표의 «숙제에 쓰기»로 채웠습니다 — 중1 · 2025 2회 · 변형 하. 대상과 요일을 고르세요.",
-    );
-    expect(screen.getByRole("tab", { name: "숙제" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(pressed("학년")).toEqual(["중1"]);
-    expect(pressed("난이도")).toEqual(["하"]);
-    expect(pressed("숙제 요일")).toEqual([]);
-    expect(screen.getByRole("combobox", { name: "시작 회차" })).toHaveValue(
-      "2025-2",
-    );
-    expect(
-      screen.getByRole("button", { name: "대상 고르기" }).parentElement,
-    ).toHaveTextContent("아직 고르지 않음");
-    expect(
-      screen.getByText("요일을 고르면 숙제 수가 나옵니다"),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeDisabled();
-  });
-
+describe("반 전체 A4", () => {
   it("반 전체 A4 — 한 학생에 한 장 · 빈 칸 수(서버 한마디 · 공백만이면 빈 칸)", async () => {
     const local = createLocalTeacherSource();
     // 서버에 적힌 한마디 — 윤채원은 글, 김도현은 공백만(검토 T16)
@@ -1350,7 +1337,7 @@ describe("회차 · 반 전체 A4", () => {
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck("11월");
     fireEvent.click(screen.getByRole("button", { name: "반 전체 A4" }));
     const dialog = await screen.findByRole("dialog", { name: "반 전체 A4" });
@@ -1405,7 +1392,7 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     name = "김도현",
   ) {
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await openCheck();
     fireEvent.click(screen.getByRole("button", { name }));
     const drawer = await screen.findByRole("dialog", {
@@ -1433,7 +1420,7 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     expect(hint()).toHaveTextContent("A4 에는 4줄까지 — 더 들어가지 않습니다");
     expect(hint()).toHaveAttribute("data-refused");
     // 긴 한 문단도 줄로 센다(글자 수가 아니라 칸 폭)
-    const long = "꾸준히 숙제를 해 왔습니다. ".repeat(40);
+    const long = "꾸준히 과제를 해 왔습니다. ".repeat(40);
     fireEvent.change(box, { target: { value: long } });
     expect(box).toHaveValue("가\n나\n다\n라");
     fireEvent.change(box, { target: { value: "가\n나" } });
@@ -1768,29 +1755,25 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       play.mockClear();
       const source = {
         ...local,
-        audioUrl: () => "/a.mp3",
-        previewSet: async (
-          ...args: Parameters<typeof local.previewSet>
-        ): ReturnType<typeof local.previewSet> => {
-          const x = await local.previewSet(...args);
-          if (!changed) return x;
+        body: async (
+          ...args: Parameters<typeof local.body>
+        ): ReturnType<typeof local.body> => {
+          const x = await local.body(...args);
           return {
             ...x,
-            set: {
-              ...x.set,
-              items: x.set.items.map((i) =>
-                i.itemId !== first.itemId
-                  ? i
-                  : {
-                      ...i,
-                      sentences: i.sentences.map((st) =>
-                        st.index === first.sentence
-                          ? { ...st, en: `${st.en} (고침)` }
-                          : st,
-                      ),
-                    },
-              ),
-            },
+            audioUrl: () => "/a.mp3",
+            items: x.items.map((i) =>
+              !changed || i.itemId !== first.itemId
+                ? i
+                : {
+                    ...i,
+                    sentences: i.sentences.map((st) =>
+                      st.index === first.sentence
+                        ? { ...st, en: `${st.en} (고침)` }
+                        : st,
+                    ),
+                  },
+            ),
           };
         },
       };
@@ -1932,7 +1915,7 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     expect(bars.querySelectorAll("[data-dict-day]").length).toBeGreaterThan(0);
   });
 
-  it("응답을 잃은 숙제 걸기 — 목록을 다시 읽어 앞 요청이 들어갔으면 «이미 걸렸습니다»(2S1)", async () => {
+  it("응답을 잃은 출제하기 — 목록을 다시 읽어 앞 요청이 들어갔으면 «이미 출제됐습니다»(2S1)", async () => {
     const local = createLocalTeacherSource();
     const source = {
       ...local,
@@ -1944,13 +1927,13 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await fillNewHomework();
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
-    expect(await screen.findByText(/^이미 걸렸습니다/)).toHaveTextContent(
-      /^이미 걸렸습니다 — 앞서 보낸 요청이 들어가 있었습니다\. 학생 \d+명 · \d+문항 차례\.$/,
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
+    expect(await screen.findByText(/^이미 출제됐습니다/)).toHaveTextContent(
+      /^이미 출제됐습니다 — 앞서 보낸 요청이 들어가 있었습니다\. 학생 \d+명 · \d+문항 차례\.$/,
     );
-    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+    await screen.findByRole("heading", { name: "출제한 과제 4개" });
   });
 
   it("결과 모르는 실패(5xx)인데 들어가지 않았으면 실패 글 그대로 · 목록 그대로(2S1)", async () => {
@@ -1968,16 +1951,16 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await fillNewHomework();
     const before = homeworks.mock.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     expect(
       await screen.findByText("게이트웨이가 응답하지 않았습니다"),
     ).toBeInTheDocument();
     expect(homeworks.mock.calls.length).toBe(before + 1);
-    expect(screen.queryByText(/이미 걸렸습니다/)).toBeNull();
-    expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeEnabled();
+    expect(screen.queryByText(/이미 출제됐습니다/)).toBeNull();
+    expect(screen.getByRole("button", { name: "출제하기" })).toBeEnabled();
   });
 
   it("400 같은 «결과를 아는» 실패는 목록을 다시 읽지 않는다(2S1)", async () => {
@@ -1991,17 +1974,17 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await fillNewHomework();
     const before = homeworks.mock.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     expect(
       await screen.findByText("요청을 확인해 주세요."),
     ).toBeInTheDocument();
     expect(homeworks.mock.calls.length).toBe(before);
   });
 
-  it("다시 읽은 목록에서 «이미 있던 같은 숙제» · «설정이 다른 새 숙제»는 앞 요청으로 치지 않는다(2S1)", async () => {
+  it("다시 읽은 목록에서 «이미 있던 같은 숙제» · «설정이 다른 숙제 출제»는 앞 요청으로 치지 않는다(2S1)", async () => {
     const local = createLocalTeacherSource();
     let mode: "ok" | "lost" | "other" = "ok";
     const source = {
@@ -2023,36 +2006,36 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await fillNewHomework();
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
-    expect(await screen.findByText(/^숙제를 걸었습니다/)).toBeInTheDocument();
-    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
+    expect(await screen.findByText(/^과제를 출제했습니다/)).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "출제한 과제 4개" });
 
     // 같은 내용을 다시 — 이번엔 들어가지 않고 응답만 잃음. 이미 있던 같은 숙제(아는 id)는 앞 요청이 아니다
     mode = "lost";
     await fillNewHomework();
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     expect(
       await screen.findByText(
         "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+    expect(screen.queryByText(/^이미 출제됐습니다/)).toBeNull();
 
-    // 그사이 설정이 다른 새 숙제가 생겼어도 앞 요청이 아니다
+    // 그사이 설정이 다른 숙제 출제가 생겼어도 앞 요청이 아니다
     mode = "other";
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: "출제하기" })).toBeEnabled(),
     );
     expect(
       screen.getByText("요청을 처리하지 못했습니다. 다시 시도해 주세요."),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+    expect(screen.queryByText(/^이미 출제됐습니다/)).toBeNull();
   });
 
-  it("409 IDEMPOTENCY_CONFLICT — 앞 요청이 지금 설정 그대로 들어갔으면 «이미 걸렸습니다»", async () => {
+  it("409 IDEMPOTENCY_CONFLICT — 앞 요청이 지금 설정 그대로 들어갔으면 «이미 출제됐습니다»", async () => {
     const local = createLocalTeacherSource();
     const homeworks = vi.fn(local.homeworks);
     const source = {
@@ -2063,20 +2046,20 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       ) => {
         await local.createHomework(...args);
         throw new PracticeRequestError(
-          "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다.",
+          "같은 요청으로 다른 내용의 과제가 이미 만들어졌습니다.",
           409,
           "IDEMPOTENCY_CONFLICT",
         );
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await fillNewHomework();
     const before = homeworks.mock.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
-    expect(await screen.findByText(/^이미 걸렸습니다/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
+    expect(await screen.findByText(/^이미 출제됐습니다/)).toBeInTheDocument();
     expect(homeworks.mock.calls.length).toBeGreaterThan(before);
-    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+    await screen.findByRole("heading", { name: "출제한 과제 4개" });
   });
 
   it("409 IDEMPOTENCY_CONFLICT — 앞 요청이 다른 설정으로 들어갔으면 알리고, 다시 누르면 새 열쇠로 지금 설정을 건다", async () => {
@@ -2101,22 +2084,22 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       },
     };
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     await fillNewHomework();
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     expect(
       await screen.findByText(
-        "앞서 보낸 요청이 다른 설정으로 걸렸습니다. 숙제 목록을 확인하세요. 이 설정으로도 걸려면 «이 설정으로 다시 걸기»를 누르세요.",
+        "앞서 보낸 요청이 다른 설정으로 출제됐습니다. 과제 목록을 확인하세요. 이 설정으로도 출제하려면 «이 설정으로 다시 출제»를 누르세요.",
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+    expect(screen.queryByText(/^이미 출제됐습니다/)).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: "이 설정으로 다시 걸기" }),
+      screen.getByRole("button", { name: "이 설정으로 다시 출제" }),
     );
-    expect(await screen.findByText(/^숙제를 걸었습니다/)).toBeInTheDocument();
+    expect(await screen.findByText(/^과제를 출제했습니다/)).toBeInTheDocument();
     expect(keys).toHaveLength(2);
     expect(keys[1]).not.toBe(keys[0]);
-    await screen.findByRole("heading", { name: "걸린 숙제 5개" });
+    await screen.findByRole("heading", { name: "출제한 과제 5개" });
   });
 
   it("시연 원천도 서버처럼 — 같은 열쇠 · 같은 내용은 처음 것, 다른 내용은 409 IDEMPOTENCY_CONFLICT", async () => {
@@ -2140,9 +2123,9 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     ).rejects.toMatchObject({ status: 409, code: "IDEMPOTENCY_CONFLICT" });
   });
 
-  /** 새 숙제 — 중2 화목반 · 월요일(나머지는 기본값) */
+  /** 숙제 출제 — 중2 화목반 · 월요일(나머지는 기본값) */
   async function fillNewHomework() {
-    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
     fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
     const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
     fireEvent.click(
@@ -2153,10 +2136,10 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
     );
     fireEvent.click(
-      within(group("숙제 요일")).getByRole("button", { name: "월" }),
+      within(group("과제 요일")).getByRole("button", { name: "월" }),
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: "출제하기" })).toBeEnabled(),
     );
   }
 
@@ -2322,7 +2305,7 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
     const shown = container.querySelectorAll("[data-cal-row]").length;
     expect(shown).toBeLessThanOrEqual(4);
     const more = container.querySelector("[data-cal-more]")!;
-    expect(more).toHaveTextContent(/^외 \d+건 — 앞 숙제의 날은 검사표에서$/);
+    expect(more).toHaveTextContent(/^외 \d+건 — 앞 과제의 날은 검사표에서$/);
   });
 
   it("머리 줄 어림 — 짧으면 한 줄 · 설정이 다른 숙제 넷이면 두 줄 · 더 길면 셋(4S2)", () => {
@@ -2330,7 +2313,7 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
       { label: "학생", value: "나윤슬" },
       { label: "반", value: cls },
       { label: "기간", value: "2026년 11월" },
-      { label: "숙제", value: hw },
+      { label: "과제", value: hw },
     ];
     expect(paperMetaLines(meta("21번 · 월 ~ 금 하루 5문항"))).toBe(1);
     // shots 실측 2줄(나윤슬 — 큰 반 숙제 넷)
@@ -2395,7 +2378,7 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
     const article = container.querySelector("article")!;
     expect(article.dataset.metaLines).toBe("2");
     expect(container.querySelector("[data-cal-more]")).toHaveTextContent(
-      "외 1건 — 앞 숙제의 날은 검사표에서",
+      "외 1건 — 앞 과제의 날은 검사표에서",
     );
     expect(container).toHaveTextContent("날마다 첫 번 점수");
     expect(container).not.toHaveTextContent(/날마다 첫 번 점수 · 합격선/);
@@ -2419,8 +2402,8 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
     source: Parameters<typeof PracticeTeacher>[0]["source"],
   ) {
     render(<PracticeTeacher source={source} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
-    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "과제 출제" }));
     fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
     const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
     fireEvent.click(
@@ -2433,7 +2416,7 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
     fireEvent.click(screen.getByRole("button", { name: "월" }));
   }
 
-  it("500 은 «결과 모름» — 목록을 다시 읽어 들어갔으면 «이미 걸렸습니다»(3S4 T4)", async () => {
+  it("500 은 «결과 모름» — 목록을 다시 읽어 들어갔으면 «이미 출제됐습니다»(3S4 T4)", async () => {
     const local = createLocalTeacherSource();
     const source = {
       ...local,
@@ -2445,8 +2428,8 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
       },
     };
     await openNew(source);
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
-    expect(await screen.findByText(/^이미 걸렸습니다/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
+    expect(await screen.findByText(/^이미 출제됐습니다/)).toBeInTheDocument();
   });
 
   it("다시 읽은 목록의 같은 설정 · 다른 학생 숙제는 앞 요청이 아니다(3S4 T3)", async () => {
@@ -2469,13 +2452,13 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
       },
     };
     await openNew(source);
-    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    fireEvent.click(screen.getByRole("button", { name: "출제하기" }));
     expect(
       await screen.findByText(
         "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+    expect(screen.queryByText(/^이미 출제됐습니다/)).toBeNull();
   });
 
   it("닫기가 저장 실패로 한 번 거절된 뒤 글을 고치면, 다음 닫기는 다시 저장한다(3S4 T1)", async () => {
@@ -2484,7 +2467,7 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
       throw new PracticeRequestError("잠시 쓸 수 없습니다", 503, "UNAVAILABLE");
     });
     render(<PracticeTeacher source={{ ...local, saveNote }} />);
-    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await screen.findByRole("heading", { name: "출제한 과제 3개" });
     fireEvent.click(screen.getByRole("tab", { name: "검사표" }));
     fireEvent.click(await screen.findByRole("button", { name: "김도현" }));
     const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });

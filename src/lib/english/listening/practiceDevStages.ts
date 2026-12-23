@@ -56,8 +56,10 @@ export const PRACTICE_DEV_STAGES = [
   { id: "rev-listen", group: "revised", label: "듣기 · 문제 함께" },
   { id: "rev-wrong", group: "revised", label: "틀린 뒤 받아쓰기 · 해석" },
   { id: "rev-item-end", group: "revised", label: "문항 끝 · 기록" },
-  { id: "homework", group: "homework", label: "숙제 시작" },
+  { id: "homework", group: "homework", label: "과제 시작" },
   { id: "homework-dictation-retry", group: "homework", label: "받아쓰기 다시" },
+  { id: "homework-exam", group: "homework", label: "실전처럼 과제" },
+  { id: "homework-exam-end", group: "homework", label: "실전처럼 결과" },
 ] as const satisfies readonly {
   id: string;
   group: PracticeDevStageGroup;
@@ -72,7 +74,7 @@ export const isPracticeDevStage = (
   PRACTICE_DEV_STAGES.some((stage) => stage.id === value);
 
 /** 한 담화를 두 물음이 같이 쓰는 걸음이 있는 세트인가(고2 · 고3 19 · 20번) */
-export const hasPairStep = (set: ListeningPracticeSet) =>
+export const hasPairStep = (set: Pick<ListeningPracticeSet, "items">) =>
   examSteps(set).some((step) => step.items.length > 1);
 
 export interface PracticeDevSetSummary extends CatalogSetSummary {
@@ -92,8 +94,7 @@ export function devStageAvailable(
   homework: LocalPracticeHomework | null,
 ): boolean {
   if (stage === "list" || stage === "rev-start") return true;
-  if (stage === "homework" || stage === "homework-dictation-retry")
-    return !!homework;
+  if (stage.startsWith("homework")) return !!homework;
   if (!set) return false;
   if (stage === "exam-pair") return set.hasPairStep;
   return true;
@@ -134,10 +135,15 @@ export async function prepareDevStage(
       skew += Math.max(0, ms);
     },
   };
+  const examHomework =
+    input.stage === "homework-exam" || input.stage === "homework-exam-end";
   const local = createLocalPracticeSource({
     catalog,
     grade: input.grade,
-    homework: input.homework,
+    homework:
+      input.homework && examHomework
+        ? { ...input.homework, mode: "exam" }
+        : input.homework,
     setAudioUrl: input.setAudioUrl,
     imageUrl: input.imageUrl,
     now: clock.now,
@@ -157,7 +163,8 @@ export async function prepareDevStage(
 
   if (input.stage === "list") return { source, open: null };
   if (input.stage === "rev-start") return { source, open: null, revised: true };
-  if (input.stage === "homework") return { source, open: { at: "homework" } };
+  if (input.stage === "homework" || input.stage === "homework-exam")
+    return { source, open: { at: "homework" } };
 
   const summaries = await catalog.summaries();
   const basis =
@@ -165,7 +172,8 @@ export async function prepareDevStage(
     summaries.find((s) => s.grade === input.grade) ??
     summaries[0];
   const setId =
-    input.stage === "homework-dictation-retry"
+    input.stage === "homework-dictation-retry" ||
+    input.stage === "homework-exam-end"
       ? input.homework?.setId
       : basis?.setId;
   if (!setId) throw new Error("열 수 있는 회차가 없습니다.");
@@ -249,8 +257,8 @@ export async function prepareDevStage(
       });
     return exev(view, { type: "next", index });
   }
-  async function finishedExam(setId: string) {
-    let view = await local.startExam(setId);
+  async function finishedExam(first: Promise<PracticeExamView>) {
+    let view = await first;
     while (!view.finished && view.step) view = await examStep(view);
     return view;
   }
@@ -348,12 +356,23 @@ export async function prepareDevStage(
       };
     }
     case "exam-end": {
-      const view = await finishedExam(setId);
+      const view = await finishedExam(local.startExam(setId));
       return { source, open: { at: "examEnd", examId: view.examId } };
     }
     case "exam-wrong": {
-      const view = await finishedExam(setId);
+      const view = await finishedExam(local.startExam(setId));
       return { source, open: { at: "examWrong", examId: view.examId } };
+    }
+    // 끝난 과제 판 — 과제 카드의 «결과 보기»와 같은 길로 열린다
+    case "homework-exam-end": {
+      const hw = input.homework!;
+      await finishedExam(
+        local.startHomeworkExam({
+          homeworkId: hw.homeworkId,
+          homeworkDate: hw.date,
+        }),
+      );
+      return { source, open: { at: "homework" } };
     }
     case "homework-dictation-retry": {
       const hw = input.homework!;

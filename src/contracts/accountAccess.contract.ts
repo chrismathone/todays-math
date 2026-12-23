@@ -33,8 +33,8 @@ export const WORKSPACE_MENUS = [
   { id: "srs", label: "오늘의 기억 · SRS" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },
   { id: "english-library", label: "문제 보관함", product: "english" },
-  // 2026-12-07 구분선 기준 — 영어만의 메뉴라 금 아래 첫 줄(옆 메뉴 «AI 문제 제작»)
-  { id: "english-maker", label: "문제 만들기", product: "english" },
+  // 2026-12-07 구분선 기준 — 영어만의 메뉴라 금 아래 첫 줄(이름은 옆 메뉴와 같은 «문제 제작» — 원장님 2026-12-22)
+  { id: "english-maker", label: "문제 제작", product: "english" },
   { id: "english-listening", label: "영어듣기", product: "english" },
   { id: "english-bank", label: "자료은행", product: "english" },
 ] as const;
@@ -87,11 +87,22 @@ export function examAnalysisPreviewer(account: {
  * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다.** 시험 `englishExtractRoutes.test.ts` · `UnifiedWorkspace.access.test.tsx`.
  */
 export const ENGLISH_EXTRACT_OPEN = false;
+/**
+ * 모두에게 열기 전에 먼저 쓰는 계정의 번호(원장님 2026-12-23). 막는 문만 지난다 — 메뉴 `studio` 와 영어 메뉴는 그대로 켜져 있어야 한다.
+ * `ENGLISH_EXTRACT_OPEN` 을 true 로 바꾸면 이 목록은 지운다.
+ */
+export const ENGLISH_EXTRACT_EARLY_ACCOUNTS: readonly string[] = [
+  "e8b1d2d9-8dcf-4e2d-be69-8bea2fb09948",
+];
 export function englishExtractOpenFor(
-  account: { isSuperAdmin?: boolean | null },
+  account: { id?: string | null; isSuperAdmin?: boolean | null },
   open: boolean = ENGLISH_EXTRACT_OPEN,
 ): boolean {
-  return open || account.isSuperAdmin === true;
+  return (
+    open ||
+    account.isSuperAdmin === true ||
+    (!!account.id && ENGLISH_EXTRACT_EARLY_ACCOUNTS.includes(account.id))
+  );
 }
 
 /**
@@ -101,6 +112,7 @@ export function englishExtractOpenFor(
  */
 export function englishExtractUsable(
   account: {
+    id?: string | null;
     isSuperAdmin?: boolean | null;
     menus: readonly WorkspaceMenu[];
   },
@@ -260,7 +272,7 @@ export function workspaceMenuOptionsOf(
       },
       {
         id: "english-maker",
-        label: "문제 만들기",
+        label: "문제 제작",
         permission: "english-maker",
       },
       {

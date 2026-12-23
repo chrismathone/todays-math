@@ -143,8 +143,8 @@ export function transcriptKey(
     .slice(0, 24);
 }
 
-/** 보낼 MP3(모노 64kbps) — 판 꼬리표 · 메타데이터 없이(같은 표본 · 같은 판이면 같은 바이트). */
-export function pcmToMp3(pcm: Int16Array): Buffer {
+/** 보낼 MP3(모노 64kbps — 사람이 들을 것은 `bitrate` 로 올린다) — 판 꼬리표 · 메타데이터 없이(같은 표본 · 같은 판이면 같은 바이트). */
+export function pcmToMp3(pcm: Int16Array, bitrate = "64k"): Buffer {
   return execFileSync(
     "ffmpeg",
     [
@@ -170,7 +170,7 @@ export function pcmToMp3(pcm: Int16Array): Buffer {
       "-codec:a",
       "libmp3lame",
       "-b:a",
-      "64k",
+      bitrate,
       "-f",
       "mp3",
       "pipe:1",

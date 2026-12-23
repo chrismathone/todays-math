@@ -44,6 +44,9 @@ const { practiceSqlOf, prismaPracticeAudioStore } = await load(
 const { readPracticeSetState } = await load(
   import("@/lib/english/listening/practice/setStore"),
 );
+const { refreshEnglishItems } = await load(
+  import("@/lib/english/items/sources"),
+);
 
 const BOOLEAN = new Set(["apply", "against-db", "help"]);
 const VALUED = new Set(["set", "audio", "owner", "originals"]);
@@ -141,6 +144,23 @@ try {
     console.log(
       `  → ${result.outcome === "unchanged" ? "그대로" : result.outcome === "created" ? "새 세트" : "새 판"} · 판 ${result.version} · 음원 ${result.audio}${result.assetId ? `(${result.assetId})` : ""} · 그림 새로 ${result.images.inserted} · 있던 것 ${result.images.existing}`,
     );
+    // 문항 목록(`english_item`)에도 맞춘다 — 못 맞춰도 실은 세트는 그대로고, `scripts/english-items/backfill.ts` 가 메운다
+    try {
+      const items = await refreshEnglishItems(
+        database!,
+        { store: "practice_set", setId: plan.set!.setId },
+        { write: true },
+      );
+      console.log(
+        items.state === "ready"
+          ? `  → 문항 목록 새로 ${items.added} · 바뀜 ${items.changed} · 그대로 ${items.same} · 거둠 ${items.removed}`
+          : `  ! 문항 목록에 넣지 못했습니다 — ${items.state === "skipped" ? items.reason : "세트가 없습니다."}`,
+      );
+    } catch (error) {
+      console.log(
+        `  ! 문항 목록에 넣지 못했습니다 — ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 } finally {
   await prisma?.$disconnect();

@@ -1,19 +1,15 @@
 .shell {
-  --student-content-width: 1600px;
+  /* 1920×1080 에서 좌우 32px 만 남긴다(원장님 2026-12-22) — 머리 띠(learn.module.css `.top`)와 같은 좌우 끝 */
+  --student-content-width: 1920px;
   min-height: 100dvh;
   background: var(--math-atelier-bg, #f7f5f0);
   color: var(--learn-ink, #192f52);
 }
 
-.navigation,
 .content {
   width: min(100%, var(--student-content-width));
   margin-inline: auto;
   padding-inline: 24px;
-}
-
-.navigation {
-  padding-top: 16px;
 }
 
 .content {
@@ -32,11 +28,14 @@
   padding: 0;
 }
 
-.shell:has([data-student-practice="true"]) .navigation {
-  display: none;
+@media (min-width: 1200px) {
+  .content {
+    padding-inline: 32px;
+  }
 }
 
-.shell:has([data-student-practice="true"]) > nav {
+/* 푸는 동안에는 메뉴(윗줄 · 폰 아래)를 숨긴다 */
+.shell:has([data-student-practice="true"]) [data-student-global-nav] {
   display: none;
 }
 
@@ -46,10 +45,17 @@
   background: var(--learn-nav, #14243d);
 }
 
-@media (max-width: 767px) {
-  .navigation {
-    display: none;
+/* 아래 메뉴가 선 화면(폰 · 태블릿)은 그 자리만큼 비운다 — 메뉴가 없는 화면 · 푸는 동안은 비우지 않는다 */
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
+  .shell:has(> [data-student-global-nav]):not(
+      :has([data-student-practice="true"])
+    )
+    .content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+@media (max-width: 767px) {
   .content {
     padding: 16px 12px calc(96px + env(safe-area-inset-bottom, 0px));
   }

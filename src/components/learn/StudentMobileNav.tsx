@@ -85,10 +85,13 @@ export function StudentMobileNav({
       className={`${s.nav} ${desktop ? s.desktop : ""}`}
       aria-label="학생 학습 메뉴"
       data-student-global-nav="true"
+      data-product={english ? "english" : "math"}
     >
       {tabs
         .filter(
           (tab) =>
+            (chrome.math !== false ||
+              (tab.icon !== "compass" && tab.icon !== "book")) &&
             (tab.icon !== "play" || chrome.enabled.includes("lectures")) &&
             (tab.icon !== "headphones" ||
               chrome.enabled.includes("english-listening")),

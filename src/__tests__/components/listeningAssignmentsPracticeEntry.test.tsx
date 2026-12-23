@@ -1,7 +1,8 @@
 /**
- * 학생 «영어듣기» 첫 화면 — 머리 아래 «듣기평가 연습» 입구 한 줄(D-166). 배정 목록을 읽는 동안에도 보인다.
+ * 학생 «영어듣기» 첫 화면 — «듣기평가 연습» 입구 한 줄(D-166)은 2026-12-22 에 걷었다(배정된 것의 한 목록 · 원장님
+ * «선생님의 배정화면과 학생의 듣기 화면을 완전하게 연동»). 아래 메뉴의 지금 자리는 그대로다.
  */
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -16,24 +17,16 @@ import { StudentChromeContext } from "@/components/learn/StudentChromeContext";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("영어듣기 첫 화면의 듣기평가 연습 입구", () => {
-  it("머리 아래 한 줄 · 이 화면의 카드와 단추 · /learn/english-listening/practice 로", () => {
+  it("입구 카드는 걷었다 — 연습 숙제는 배정 목록에 같이 선다(원장님 2026-12-22 · listeningAssignmentsHomework.test.tsx)", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => new Promise(() => {})),
     );
     // 연습 스위치가 켜진 때(서버가 `practice` 를 내려준다 — 꺼짐은 listeningPracticeSwitchScreens.test.tsx)
     render(<ListeningAssignments practice />);
-    const entry = screen.getByRole("list", { name: "듣기평가 연습" });
-    expect(
-      within(entry).getByRole("heading", { name: "듣기평가 연습" }),
-    ).toBeTruthy();
-    const link = within(entry).getByRole("link", { name: "열기" });
-    expect(link.getAttribute("href")).toBe("/learn/english-listening/practice");
-    // 배정 목록(읽는 중)보다 위
-    const loading = screen.getByRole("status");
-    expect(
-      entry.compareDocumentPosition(loading) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "듣기평가 연습" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "열기" })).toBeNull();
+    expect(screen.getByRole("status")).toBeTruthy();
   });
 });
 

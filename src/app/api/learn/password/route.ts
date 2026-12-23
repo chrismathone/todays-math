@@ -5,6 +5,7 @@
  * - 지금 번호를 대 본다 — 로그인과 **같은 잠금**(`verifyStudentPin`)을 탄다. 틀리면 잠금 수에 들고,
  *   다섯 번이면 로그인도 잠긴다(세션을 가진 사람이 지금 번호를 알아내는 길을 막는다).
  * - 바꾸면 첫 로그인 표시를 내리고 `passwordChangedAt` 을 찍는다. 저장은 해시만.
+ * 🔴 닫혀 있다(원장님 2026-12-22 · `STUDENT_SELF_PASSWORD_CHANGE`) — 관문도 막지만 여기서도 거절한다.
  * 첫 로그인 학생도 여기는 온다(관문 허용 목록의 한 갈래). 대응 계약: src/contracts/studentAccount.contract.ts
  */
 import type { NextRequest } from "next/server";
@@ -25,6 +26,7 @@ import { recordAudit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { studentAccountBlocked } from "@/lib/learn/accountBlock";
 import { crossSiteError } from "@/lib/learn/accountRoutes";
+import { STUDENT_SELF_PASSWORD_CHANGE } from "@/lib/learn/studentPasswordPolicy";
 import { studentLoginDeps } from "@/lib/learn/loginDeps";
 import { hashStudentPin } from "@/lib/learn/pinHash";
 import {
@@ -36,6 +38,8 @@ import { requireStudent } from "@/lib/learn/studentRequest";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
 async function handlePost(request: NextRequest) {
+  if (!STUDENT_SELF_PASSWORD_CHANGE)
+    return jsonError("FORBIDDEN", "비밀번호는 바꿀 수 없습니다.", 403);
   const gate = await requireStudent({ active: false });
   if (gate.response) return gate.response;
   if (!sameOriginMutation(request)) return crossSiteError();

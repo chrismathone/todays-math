@@ -200,6 +200,22 @@ export interface GenerateEnglishOptions {
   transport?: EnglishGenerationTransport;
 }
 
+/** 개발 서버도 운영과 같은 유료 API 로 만드는가 — 스위치의 뜻은 `devAi.ts`. 켜지 않으면 구독 CLI 만 쓴다. */
+export const englishDevApi = () => process.env.ENGLISH_DEV_AI === "api";
+
+/**
+ * 부를 전송 하나 — 받은 것이 없으면 지금 공급자의 API. 듣기 대본 만들기(`listening/generate/script.ts`)도 이 길이다.
+ * 개발 라우트가 전송 주입을 빠뜨려도 과금 API로 내려가지 않는다(스위치를 켠 개발 서버만 뺀다).
+ */
+export function englishGenerationTransport(
+  transport?: EnglishGenerationTransport,
+): EnglishGenerationTransport {
+  if (transport) return transport;
+  if (process.env.NODE_ENV === "development" && !englishDevApi())
+    throw new AiConfigError("개발용 구독 AI 연결이 설정되지 않았습니다.");
+  return ENGLISH_TRANSPORTS[resolveEnglishVendor()];
+}
+
 /**
  * 생성 요청(계약을 지난 값) + 시험의 학년 → 초안. 출력 한도는 전송마다 정한다 — Claude 는
  * `ENGLISH_CLAUDE_MAX_OUTPUT_TOKENS`, 되돌린 길은 `openai.ts` 의 값(생각 · 추론이 예산을 같이 쓴다).
@@ -210,11 +226,7 @@ export async function generateEnglishDraft(
   { now = Date.now, transport }: GenerateEnglishOptions = {},
 ): Promise<EnglishDraft> {
   const started = now();
-  // 개발 라우트가 전송 주입을 빠뜨려도 과금 API로 내려가지 않는다.
-  if (process.env.NODE_ENV === "development" && !transport)
-    throw new AiConfigError("개발용 구독 AI 연결이 설정되지 않았습니다.");
-  const call: EnglishGenerationTransport =
-    transport ?? ENGLISH_TRANSPORTS[resolveEnglishVendor()];
+  const call = englishGenerationTransport(transport);
   const system = buildEnglishSystemPrompt();
   const attempt = async () => {
     const raw = await call({

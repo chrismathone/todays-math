@@ -14,6 +14,7 @@ import type {
   TestConsoleState,
 } from "@/contracts/testConsole.contract";
 
+import { STUDENT_SELF_PASSWORD_CHANGE } from "@/lib/learn/studentPasswordPolicy";
 import s from "./TestConsole.module.css";
 
 const ENDPOINT = "/api/learn/test-console";
@@ -269,16 +270,18 @@ export function TestConsole() {
                         )}
                         {section.id === "account" && (
                           <div className={s.buttons}>
-                            <button
-                              type="button"
-                              className={s.btn}
-                              disabled={busy}
-                              onClick={() =>
-                                void act({ type: "must-change-password" })
-                              }
-                            >
-                              첫 로그인 상태로
-                            </button>
+                            {STUDENT_SELF_PASSWORD_CHANGE && (
+                              <button
+                                type="button"
+                                className={s.btn}
+                                disabled={busy}
+                                onClick={() =>
+                                  void act({ type: "must-change-password" })
+                                }
+                              >
+                                첫 로그인 상태로
+                              </button>
+                            )}
                             <button
                               type="button"
                               className={s.btn}

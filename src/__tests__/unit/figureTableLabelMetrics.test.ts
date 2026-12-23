@@ -57,4 +57,26 @@ describe("withLabelMetrics — 표 왼쪽 라벨 · 열 묶음 라벨", () => {
       "$\\mathrm{km}$",
     );
   });
+
+  it("보통 굵기(교과서 꼴) 표는 머리의 수식을 재어 확률표가 기본 폭에 든다", async () => {
+    const table = {
+      version: "elem-1",
+      kind: "table",
+      headers: ["$z$", "$\\mathrm{P}(0\\leq Z\\leq z)$"],
+      rows: [["$0.5$", "$0.1915$"]],
+      borders: "open",
+    };
+    const normal = { ...table, textWeight: "normal" };
+    const measured = withLabelMetrics(normal) as {
+      label_metrics?: Record<string, number[]>;
+    };
+    expect(Object.keys(measured.label_metrics ?? {})).toContain(
+      table.headers[1],
+    );
+    const result = await renderFigureSpec(normal, { strict: true });
+    if (!result.ok) throw new Error(result.error);
+    expect(result.svg).toContain("<svg");
+    // 재지 않는 옛 길은 TeX 글자 수로 재어 폭을 넘긴다 — 이 가드가 무는 자리다
+    expect((await renderFigureSpec(table, { strict: true })).ok).toBe(false);
+  });
 });

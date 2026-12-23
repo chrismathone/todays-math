@@ -213,7 +213,7 @@ describe("숙제 날 · 그날 할 문항", () => {
   });
   it("회차 모드는 사다리 끝에서 멈춘다 — 숙제 날 목록에서도 빠진다", () => {
     const s = settings();
-    const seq = homeworkSequence(s, catalog); // 12문항 → 숙제 날 넷
+    const seq = homeworkSequence(s, catalog); // 12문항 → 과제 날 넷
     expect(planForDate(s, seq, "2026-12-14")).toHaveLength(3);
     expect(planForDate(s, seq, "2026-12-16")).toEqual([]);
     expect(homeworkDates(s, seq, "2026-12-01", "2026-12-31")).toEqual([

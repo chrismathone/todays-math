@@ -11,7 +11,6 @@ import ConfirmDialog from "@/components/unified/ConfirmDialog";
 import w from "@/components/unified/Workroom.module.css";
 import s from "../EnglishStudio.module.css";
 import { jsonInit, messageOf, requestEnglish } from "../englishClient";
-import BankExamPicker from "./BankExamPicker";
 import { BankError } from "./BankFeedback";
 import b from "./EnglishResourceBank.module.css";
 
@@ -125,25 +124,40 @@ export function PassageRights({
   );
 }
 
-export function PassagePrepare({
+/**
+ * 이 지문을 어느 방식으로 여는가 — 이용 근거와 길이가 정한다(시험은 저장할 때 고른다).
+ * 외부 모델 전송을 확인했고 AI 가 받는 길이면 AI로 만들기, 아니면 원문 복원, 근거가 없으면 열지 않는다.
+ */
+export function passageMakerPath(
+  passage: EnglishPassageDetail,
+): EnglishBankMakerSeed["path"] | null {
+  const { status, allowedUses } = passage.rights;
+  if (status !== "confirmed" || !allowedUses.includes("generation_input"))
+    return null;
+  if (
+    allowedUses.includes("external_model") &&
+    passage.text.length <= ENGLISH_BANK_PATH_LIMITS.api
+  )
+    return "api";
+  return passage.text.length <= ENGLISH_BANK_PATH_LIMITS.cloze ? "cloze" : null;
+}
+
+export function PassageUse({
   active,
   passage,
   onUse,
-  onNewExam,
   onState,
+  onError,
   locked,
 }: {
   active: boolean;
   passage: EnglishPassageDetail;
   onUse: (seed: EnglishBankMakerSeed) => void;
-  onNewExam?: () => void;
   onState: (dirty: boolean, busy: boolean) => void;
+  onError: (message: string) => void;
   locked: boolean;
 }) {
-  const [examId, setExamId] = useState("");
-  const [path, setPath] = useState<EnglishBankMakerSeed["path"]>("cloze");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const activeRef = useRef(active);
   useEffect(() => {
     activeRef.current = active;
@@ -151,29 +165,17 @@ export function PassagePrepare({
       activeRef.current = false;
     };
   }, [active]);
-  useEffect(() => {
-    onState(false, busy);
-  }, [busy, onState]);
-  const rights = passage.rights;
-  const hasRights =
-    rights.status === "confirmed" &&
-    rights.allowedUses.includes("generation_input") &&
-    (path === "cloze" || rights.allowedUses.includes("external_model"));
-  const tooLong = passage.text.length > ENGLISH_BANK_PATH_LIMITS[path];
+  const path = passageMakerPath(passage);
   async function prepare() {
-    if (busy || !active || !examId || !hasRights || tooLong) return;
+    if (busy || !active || !path) return;
     setBusy(true);
     onState(false, true);
-    setError("");
+    onError("");
     try {
       const result = englishPassagePrepareResponseSchema.parse(
         await requestEnglish(
           `/api/english/passages/${passage.id}/prepare`,
-          jsonInit("POST", {
-            examId,
-            path,
-            textRevision: passage.textRevision,
-          }),
+          jsonInit("POST", { path, textRevision: passage.textRevision }),
         ),
       );
       if (activeRef.current) {
@@ -181,73 +183,21 @@ export function PassagePrepare({
         onUse(result.data);
       }
     } catch (cause) {
-      setError(messageOf(cause));
+      if (activeRef.current) onError(messageOf(cause));
     } finally {
       setBusy(false);
       onState(false, false);
     }
   }
   return (
-    <form
-      aria-label="문제 제작 연결"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void prepare();
-      }}
+    <button
+      type="button"
+      className={w.primaryButton}
+      disabled={busy || locked || !active || !path}
+      onClick={() => void prepare()}
     >
-      <h3>이 지문으로 문제 만들기</h3>
-      <fieldset className={b.fieldset} disabled={busy || locked}>
-        <BankExamPicker
-          active={active}
-          value={examId}
-          onChange={setExamId}
-          onNewExam={onNewExam}
-        />
-        <label className={s.field}>
-          제작 경로
-          <select
-            aria-label="제작 경로"
-            value={path}
-            onChange={(event) => setPath(event.target.value as typeof path)}
-          >
-            <option value="cloze">원문 복원 · 최대 24,000자</option>
-            <option
-              value="chatgpt"
-              disabled={passage.text.length > ENGLISH_BANK_PATH_LIMITS.chatgpt}
-            >
-              ChatGPT · 최대 18,000자
-            </option>
-            <option
-              value="api"
-              disabled={passage.text.length > ENGLISH_BANK_PATH_LIMITS.api}
-            >
-              AI 생성 · 최대 18,000자
-            </option>
-          </select>
-        </label>
-      </fieldset>
-      {!hasRights && (
-        <p className={b.note}>
-          {path === "cloze"
-            ? "문제 제작 입력의 이용 근거를 먼저 확인해 주세요."
-            : "문제 제작 입력과 외부 모델 전송의 이용 근거를 각각 확인해 주세요."}
-        </p>
-      )}
-      {tooLong && (
-        <p className={b.note}>
-          선택한 제작 경로의 길이 제한을 초과했습니다. 본문을 자동으로 자르지
-          않습니다.
-        </p>
-      )}
-      {error && <BankError message={error} />}
-      <button
-        type="submit"
-        className={w.primaryButton}
-        disabled={busy || locked || !active || !examId || !hasRights || tooLong}
-      >
-        {busy ? "제작 준비 중…" : "선택한 시험에서 문제 만들기"}
-      </button>
-    </form>
+      {busy ? "여는 중…" : "이 지문으로 만들기"}
+    </button>
   );
 }
 

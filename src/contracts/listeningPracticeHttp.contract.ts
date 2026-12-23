@@ -12,6 +12,12 @@ import {
   type ListeningPracticeGrade,
 } from "./listeningPractice.contract";
 import { listeningQuestionTypeSchema } from "./englishListeningMetadata.contract";
+import {
+  practiceFlowStepsSchema,
+  practiceHomeworkModeSchema,
+  type PracticeFlowSteps,
+  type PracticeHomeworkMode,
+} from "./listeningPracticeSteps.contract";
 
 /**
  * 연습 id(uuid)의 한 꼴 — 소문자(세트 저장소 2차 검토 2S1). uuid 검사는 대문자도 지나고 SQL `::uuid` 는 대소문자를 가리지 않지만,
@@ -117,21 +123,62 @@ export type ListeningPracticeHomeworkSettings = z.infer<
   typeof listeningPracticeHomeworkSettingsSchema
 >;
 
-export const practiceHomeworkCreateSchema = z
-  .strictObject({
-    /**
-     * 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠 · 같은 내용으로 두 번 보내면 처음 것 하나.
-     * 같은 열쇠에 **다른 내용**(반 · 학생 · 설정)이면 409 `IDEMPOTENCY_CONFLICT`(교사 화면 2차 검토 2S1) — 앞 요청이 이미
-     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침 · id 대소문자, 요일 · 유형 모드 학년의 차례, 서버가 채우는 기본값은 내용이 아니다(7차 검토 S23).
-     */
-    requestId: practiceUuidSchema,
-    classIds: z.array(practiceUuidSchema).max(30).default([]),
-    studentIds: z.array(practiceUuidSchema).max(300).default([]),
-    settings: listeningPracticeHomeworkSettingsSchema,
-  })
-  .refine((v) => v.classIds.length + v.studentIds.length > 0, {
-    message: "반이나 학생을 하나 이상 고르세요.",
-  });
+/**
+ * 과제 틀의 설정(원장님 2026-12-22) — 과제 설정에서 대상과 기간을 뺀 것. 받아쓰기 범위 · 형 · 다시 듣기 넘어가기는 단계 구성이 정하므로
+ * 여기 없다. 요일은 비워 둘 수 있다(낼 때 고른다). 범위도 비워 둘 수 있다(`start: null` — 단계와 하루 문항 수만 담은 틀. 이때
+ * `kind` · `afterRounds` 는 쓰지 않는다). 직접 고른 문항은 틀에 담지 않는다(원장님 2026-12-22).
+ */
+export const practiceTemplateSettingsSchema = z.strictObject({
+  start: practiceHomeworkStartSchema.nullable(),
+  kind: listeningPracticeSetKindSchema,
+  itemsPerDay: z.number().int().min(1).max(20),
+  weekdays: z
+    .array(z.number().int().min(1).max(7))
+    .max(7)
+    .refine((w) => new Set(w).size === w.length, "요일이 겹칩니다."),
+  afterRounds: practiceAfterRoundsSchema,
+  /** 받아쓰기의 합격선 — 받아쓰기 칸이 여럿이어도 과제에 하나다(검사표 · 리포트의 합격률이 하나라서) */
+  passMark: z.number().int().min(50).max(100),
+});
+export type PracticeTemplateSettings = z.infer<
+  typeof practiceTemplateSettingsSchema
+>;
+export const PRACTICE_TEMPLATE_NAME_MAX = 40;
+const templateBody = {
+  name: z.string().trim().min(1).max(PRACTICE_TEMPLATE_NAME_MAX),
+  settings: practiceTemplateSettingsSchema,
+  steps: practiceFlowStepsSchema,
+  /** 푸는 방식 — 안 주면 새 틀은 한 문항씩 · 고치기는 적혀 있던 그대로. 🔴 `settings` 안에 넣지 않는다(이 칸을 모르는 판이 그 틀을 읽다 깨진다) */
+  mode: practiceHomeworkModeSchema.optional(),
+};
+/** 틀 저장 — `requestId` 는 저장 한 번에 하나(같은 열쇠로 다시 보내면 처음 만든 틀) */
+export const practiceTemplateCreateSchema = z.strictObject({
+  requestId: practiceUuidSchema,
+  ...templateBody,
+});
+/** 틀 고치기 — 판 번호가 어긋나면 409 `CONFLICT`(다른 사람이 먼저 고쳤다). 이미 낸 과제는 바뀌지 않는다 */
+export const practiceTemplateUpdateSchema = z.strictObject({
+  revision: z.number().int().min(1),
+  ...templateBody,
+});
+export type PracticeTemplateCreate = z.infer<
+  typeof practiceTemplateCreateSchema
+>;
+export type PracticeTemplateUpdate = z.infer<
+  typeof practiceTemplateUpdateSchema
+>;
+/** 저장한 틀 하나 — `GET templates` 의 한 줄 · 만들기 · 고치기의 응답 */
+export interface PracticeTemplate {
+  templateId: string;
+  revision: number;
+  name: string;
+  settings: PracticeTemplateSettings;
+  steps: PracticeFlowSteps;
+  mode: PracticeHomeworkMode;
+  updatedAt: string;
+  /** 내가 만든 틀인가 — 지점 관리자는 지점의 다른 선생님 틀도 본다 */
+  mine: boolean;
+}
 
 export const practiceRevisionSchema = z.strictObject({
   revision: z.number().int().min(1),
@@ -147,7 +194,10 @@ export const practiceRunStartSchema = z
     homeworkDate: practiceDateSchema.optional(),
     /** 혼자 연습의 받아쓰기 형 — 학생이 회차를 시작할 때 한 번 고른다(숙제 판은 교사의 형을 쓰고 이 값은 안 본다) */
     dictationForm: practiceDictationFormSchema.optional(),
-    /** «틀린 문항 연습하기» — 이 실전에서 틀린 문항이면 그 틀림을 «첫 번째 틀림»으로 이어받는다(혼자 연습만) */
+    /**
+     * «틀린 문항 연습하기» — 이 실전에서 틀린 문항이면 그 틀림을 «첫 번째 틀림»으로 이어받는다. 혼자 연습이면 혼자 본 실전의 번호,
+     * «실전처럼» 낸 과제면(`homeworkId` 와 같이) 그 과제 · 그날의 판 번호다.
+     */
     fromExamId: practiceUuidSchema.optional(),
   })
   .refine((v) => v.homeworkId !== undefined || v.dictationForm !== undefined, {
@@ -156,11 +206,7 @@ export const practiceRunStartSchema = z
   })
   .refine((v) => v.homeworkId !== undefined || v.homeworkDate === undefined, {
     path: ["homeworkDate"],
-    message: "숙제 날짜는 숙제 판에만 씁니다.",
-  })
-  .refine((v) => v.homeworkId === undefined || v.fromExamId === undefined, {
-    path: ["fromExamId"],
-    message: "실전에서 잇는 판은 혼자 연습입니다.",
+    message: "과제 날짜는 과제 판에만 씁니다.",
   });
 
 const typed = z.string().max(200);
@@ -176,6 +222,8 @@ export const practiceRunEventSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("translation"), on: z.boolean() }),
   z.strictObject({ type: z.literal("retry") }),
+  /** 문제풀이 단계가 있는 과제의 판만 — 틀림 안내 · 다시 듣기 · 정답 해설 칸을 마쳤다 */
+  z.strictObject({ type: z.literal("next") }),
   z.strictObject({
     type: z.literal("dictation"),
     form: practiceDictationFormSchema,
@@ -200,9 +248,17 @@ export const practiceRunCommandSchema = z.strictObject({
   event: practiceRunEventSchema,
 });
 
-export const practiceExamStartSchema = z.strictObject({
-  setId: practiceUuidSchema,
-});
+/**
+ * 실전 시작 — 회차 하나(혼자 하는 실전) 또는 «실전처럼» 낸 과제의 하루 몫(그날이 없으면 오늘 · 늦은 과제는 기한 뒤 7일까지).
+ * 과제의 하루 몫은 학생마다 판 하나다 — 이미 있으면(끝났어도) 그 판을 돌려준다.
+ */
+export const practiceExamStartSchema = z.union([
+  z.strictObject({ setId: practiceUuidSchema }),
+  z.strictObject({
+    homeworkId: practiceUuidSchema,
+    homeworkDate: practiceDateSchema.optional(),
+  }),
+]);
 /**
  * 화면이 보이던 **걸음**(`current`) — 서버가 시각으로 넘겼으면 409 `MOVED_ON` 과 새 상태. 걸음은 문항 하나 또는
  * 한 담화를 같이 쓰는 묶음(고2 · 고3 19 · 20번 — 한 화면에 물음 둘 · 원장님 2026-12-11)
@@ -332,6 +388,19 @@ export interface PracticeReportNote {
   updatedAt: string;
 }
 
+/**
+ * «실전처럼» 낸 과제의 하루 판 — 검사표 · 학생 리포트 · 그날 기록이 같은 꼴로 싣는다. 판을 열지 않은 날은 없다.
+ * `score`(100점) · `correct` · `passed`(합격선 이상인가 — 표시만 · 미달이어도 다시 치지 않는다)는 끝난 판만.
+ */
+export interface PracticeHomeworkExamDay {
+  date: string;
+  finished: boolean;
+  score: number | null;
+  correct: number | null;
+  total: number;
+  passed: boolean | null;
+}
+
 /** 첫 답 표지 — 첫 답이 난 판의 종류 · 학원 날짜 · 이 숙제 판보다 앞선 판인가 */
 export interface PracticeFirstTryMark {
   correct: boolean;
@@ -362,6 +431,8 @@ export interface PracticeHomeworkDay {
   mark: "done" | "partial" | "missed" | "open" | null;
   lateOn: string | null;
   setId: string | null;
+  /** 직접 만든 듣기의 자료 이름(세트 번호마다) — 회차가 없는 세트다. 그날 하나도 없으면 칸이 없다 */
+  titles?: Record<string, string>;
   items: {
     itemId: string;
     setId: string;
@@ -382,6 +453,8 @@ export interface PracticeHomeworkDay {
     firstPassed: boolean;
     lastScore: number | null;
   } | null;
+  /** «실전처럼» 낸 과제만 — 그날의 판(아직 열지 않았으면 null). 한 문항씩 낸 과제에는 칸이 없다 */
+  exam?: PracticeHomeworkExamDay | null;
 }
 
 /** 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균») — `setId` 를 주면 그 회차만 */

@@ -8,14 +8,17 @@ import { useState } from "react";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
 import { PracticeTeacher } from "@/components/english/listening/practice-teacher/PracticeTeacher";
-import { createLocalTeacherSource } from "@/components/english/listening/practice-teacher/localSource";
+import {
+  createLocalTeacherSource,
+  type DemoScene,
+} from "@/components/english/listening/practice-teacher/localSource";
 import type { DemoSet } from "@/components/english/listening/practice-teacher/demoData";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import workroom from "@/components/unified/Workroom.module.css";
 import studio from "@/components/english/listening/ListeningTeacherWorkspace.module.css";
-import tabs from "@/components/english/EnglishTabs.module.css";
 import f from "./devFrame.module.css";
 import { practiceDirectorPreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
+import { demoToneUrl } from "./demoTone";
 import { ListeningRoleSwitch } from "../listening-practice/RoleSwitch";
 
 const MEDIA = "/dev/listening-practice/media";
@@ -36,12 +39,10 @@ const MENU_LOW: readonly (readonly [
   string,
   Parameters<typeof WorkspaceIcon>[0]["name"],
 ])[] = [
-  ["AI 문제 제작", "spark"],
+  ["문제 제작", "spark"],
   ["영어듣기", "headphones"],
   ["자료은행", "paper"],
 ];
-
-type Area = "materials" | "create" | "assignments" | "practice";
 
 export function PracticeTeacherDevClient({
   real,
@@ -52,8 +53,8 @@ export function PracticeTeacherDevClient({
 }: {
   real: DemoSet[];
   originNote: string;
-  /** `big` = 30명 매일 숙제 · 숙제 둘(인쇄 잘림 재기) */
-  scene?: "default" | "big";
+  /** `big` = 30명 매일 숙제 · 숙제 둘(인쇄 잘림 재기) · `exam` = 중2 과제가 «실전처럼» */
+  scene?: DemoScene;
   /** 오늘로 볼 학원 날짜(없으면 시연 기본) */
   today?: string;
   /** 세트 저장소의 운영 세트(원장 전용 preview 길)로 읽는다 — 개발 폴더가 없을 때 · 운영 */
@@ -79,13 +80,13 @@ export function PracticeTeacherDevClient({
         stored
           ? practiceDirectorPreviewPaths.audio(setId, assetId)
           : `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
+      fabricatedAudioUrl: demoToneUrl,
       imageUrl: (setId, key) =>
         stored
           ? practiceDirectorPreviewPaths.image(setId, key)
           : `${MEDIA}/image/${encodeKey(key)}`,
     }),
   );
-  const [area, setArea] = useState<Area>("practice");
 
   return (
     <div
@@ -135,43 +136,16 @@ export function PracticeTeacherDevClient({
             <div className={studio.workspace}>
               <WorkspacePageHeader
                 title="영어듣기"
-                description="듣기 자료를 준비하고 수업·학습·짧은 연습평가에 사용합니다."
-              >
-                <button type="button" onClick={() => setArea("create")}>
-                  새 자료 만들기
-                </button>
-              </WorkspacePageHeader>
-              <nav
-                className={`${tabs.tabs} ${studio.areaTabs}`}
-                aria-label="영어듣기 영역"
-              >
-                {(
-                  [
-                    ["materials", "듣기 자료"],
-                    ["create", "만들기"],
-                    ["assignments", "과제와 결과"],
-                    ["practice", "듣기평가 연습"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    type="button"
-                    key={key}
-                    className={tabs.tab}
-                    aria-pressed={area === key}
-                    onClick={() => setArea(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-              {area === "practice" ? (
-                <PracticeTeacher source={source} />
-              ) : (
-                <p className={f.notice}>
-                  이 시연에는 «듣기평가 연습»만 있습니다. 다른 영역은
-                  작업실(/#english-listening)에서 봅니다.
-                </p>
-              )}
+                description="반에 과제를 내고 검사표로 확인합니다."
+              />
+              <PracticeTeacher
+                source={source}
+                onEditInMaker={() =>
+                  window.alert(
+                    "작업실에서는 «문제 제작»이 이 자료를 엽니다(시연 화면에는 없습니다).",
+                  )
+                }
+              />
             </div>
           </section>
         </main>

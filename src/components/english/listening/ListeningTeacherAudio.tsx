@@ -13,10 +13,13 @@ export function ListeningTeacherAudio({
   url,
   durationMs,
   disabled,
+  compact = false,
 }: {
   url: string | undefined;
   durationMs: number;
   disabled: boolean;
+  /** 문제 제작 — 한 줄로 선다(상태 글줄은 읽어 주기만 한다) */
+  compact?: boolean;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const active = useRef(false);
@@ -91,7 +94,10 @@ export function ListeningTeacherAudio({
 
   const unavailable = !url || disabled;
   return (
-    <section className={styles.player} aria-label="교사 음원 재생">
+    <section
+      className={`${styles.player} ${compact ? styles.compact : ""}`}
+      aria-label="교사 음원 재생"
+    >
       {url ? (
         <audio
           ref={audioRef}
@@ -145,13 +151,16 @@ export function ListeningTeacherAudio({
         <span className={styles.time}>
           {clock(position)} / {clock(duration)}
         </span>
-        <button
-          type="button"
-          disabled={unavailable || pending}
-          onClick={() => void play(true)}
-        >
-          처음부터 재생
-        </button>
+        {/* 한 줄로 설 때는 막대가 좁아진다 — 막대를 앞으로 끌면 된다 */}
+        {compact ? null : (
+          <button
+            type="button"
+            disabled={unavailable || pending}
+            onClick={() => void play(true)}
+          >
+            처음부터 재생
+          </button>
+        )}
       </div>
       <p className={styles.muted} role="status">
         {!url

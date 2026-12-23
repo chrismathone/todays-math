@@ -7,7 +7,7 @@ import { readCliModelSettings, resolveCliModel } from "@/lib/dev-ai/cli-models";
 import { subscriptionEnvironment } from "@/lib/dev-ai/cli-process";
 import type { EnglishGenerationTransport } from "./generate";
 
-/** The route must first pass the shared loopback/origin guard and English access checks. */
+/** The route must first pass `englishMakerOriginAllowed` (devAi.ts) and English access checks. */
 export async function createEnglishSubscriptionTransport(
   signal: AbortSignal,
 ): Promise<{
@@ -29,7 +29,11 @@ export async function createEnglishSubscriptionTransport(
       provider,
       subscriptionEnvironment(process.env),
     );
-    model = resolveCliModel(settings, undefined).model;
+    // 비우면 CLI 설정의 기본 모델. 운영(Sonnet)과 견주려면 `sonnet` 을 적는다.
+    model = resolveCliModel(
+      settings,
+      process.env.ENGLISH_DEV_CLI_MODEL?.trim() || undefined,
+    ).model;
     signal.throwIfAborted();
   } catch {
     // Do not log or return local profile paths, CLI output or account details.

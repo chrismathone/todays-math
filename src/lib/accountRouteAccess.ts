@@ -82,6 +82,11 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
   { method: "POST", path: "homeworks/{id}/cancel" },
   { method: "GET", path: "homeworks/{id}/students/{id}/days/{date}" },
   { method: "PUT", path: "students/{id}/report-note" },
+  // 과제 틀(원장님 2026-12-22)
+  { method: "GET", path: "templates" },
+  { method: "POST", path: "templates" },
+  { method: "PUT", path: "templates/{id}" },
+  { method: "POST", path: "templates/{id}/delete" },
   { method: "GET", path: "homeworks/{id}/plan" },
   { method: "GET", path: "homeworks/{id}/check" },
   { method: "GET", path: "students/{id}/report" },
@@ -93,6 +98,15 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
       "preview/sets/{id}",
       "preview/sets/{id}/audio/{id}",
       "preview/sets/{id}/images/**",
+      // 직접 만든 듣기
+      "preview/own",
+      "preview/own/{id}",
+      "preview/own/{id}/audio/{id}",
+      "preview/own/{id}/images/**",
+      // 만든 자료의 지금 모습(발행 전이어도)
+      "preview/made/{id}",
+      "preview/made/{id}/audio/{id}",
+      "preview/made/{id}/images/**",
     ].map((path) => ({ method, path })),
   ),
   // 학습 신호 지표(listen-signals) — 학생 기간 · 학생 한 회차 · 반. 읽기만 · 🔴 교사만(학생 화면에는 없다 — 원장님 2026-12-11)
@@ -127,6 +141,11 @@ export function englishRouteAllowed(
   const listeningMaterial = listening || bank;
   const read = method === "GET" || method === "HEAD";
   if (path === "/api/english/questions") return library && read;
+  // 영어 문항 찾기 · 메타데이터 고치기 — 지문 문항과 듣기 문항을 가르는 것은 라우트다(`english/items/http.ts`)
+  if (path === "/api/english/items")
+    return (library || maker || listening) && read;
+  if (/^\/api\/english\/items\/[^/]+$/.test(path))
+    return (library || maker || listening) && (read || method === "PATCH");
   if (path === "/api/english/questions/scopes") return library && read;
   if (
     path === "/api/english/questions/candidates" ||
@@ -166,7 +185,7 @@ export function englishRouteAllowed(
     return (
       listeningMaterial && (read || method === "PATCH" || method === "DELETE")
     );
-  if (/^\/api\/english\/listening\/sets\/[^/]+\/publish$/.test(path))
+  if (/^\/api\/english\/listening\/sets\/[^/]+\/(publish|ready)$/.test(path))
     return listening && method === "POST";
   if (/^\/api\/english\/listening\/sets\/[^/]+\/(review|media)$/.test(path))
     return listeningMaterial && method === "POST";
@@ -178,6 +197,12 @@ export function englishRouteAllowed(
     )
   )
     return listeningMaterial && method === "POST";
+  // AI 로 듣기 만들기 — 만들기(문제 제작)와 듣기 자료 둘 다 있어야 한다. 음성은 문장마다 돈이 든다.
+  if (
+    path === "/api/english/listening/generate" ||
+    path === "/api/english/listening/generate/speech"
+  )
+    return method === "POST" && maker && listening;
   if (path === "/api/english/listening/classes") return listening && read;
   if (path === "/api/english/listening/assignments")
     return listening && (read || method === "POST");
@@ -189,6 +214,8 @@ export function englishRouteAllowed(
     )
   )
     return listening && method === "POST";
+  // 듣기평가 연습 — 교사의 «학생 화면»(원장님 2026-12-22). 학생 기록을 적지 않는 미리 보기 · 읽기만 · 영어듣기 메뉴
+  if (path === "/english/listening/practice/student") return listening && read;
   // 듣기평가 연습(D-166) — 이 뿌리 아래는 표 하나(`LISTENING_PRACTICE_TEACHER_RULES`)만 본다 · 영어듣기 메뉴
   if (under(path, LISTENING_PRACTICE_TEACHER_BASE))
     return listening && listeningPracticeTeacherRule(method, path);

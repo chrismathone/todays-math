@@ -253,7 +253,7 @@ function confirmRights() {
   fireEvent.click(screen.getByLabelText(rightsLabel));
 }
 function register() {
-  fireEvent.click(screen.getByRole("button", { name: "듣기은행에 등록" }));
+  fireEvent.click(screen.getByRole("button", { name: "자료함에 등록" }));
 }
 
 beforeEach(() => {
@@ -285,7 +285,7 @@ describe("ListeningAssessmentImport", () => {
     const server = serverFixture();
     openForm();
     await prepareFiles();
-    const submit = screen.getByRole("button", { name: "듣기은행에 등록" });
+    const submit = screen.getByRole("button", { name: "자료함에 등록" });
     expect(submit).toBeDisabled();
     fireEvent.submit(submit.closest("form")!);
     expect(await screen.findByRole("alert")).toHaveTextContent("출처 확인");
@@ -497,7 +497,7 @@ describe("ListeningAssessmentImport", () => {
     expect(screen.getByLabelText("연도")).toHaveAttribute("min", "2025");
     expect(screen.getByLabelText("회차")).toHaveAttribute("max", "2");
     fireEvent.submit(
-      screen.getByRole("button", { name: "듣기은행에 등록" }).closest("form")!,
+      screen.getByRole("button", { name: "자료함에 등록" }).closest("form")!,
     );
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("2025 · 2026년 1 · 2회만");

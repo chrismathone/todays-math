@@ -120,6 +120,10 @@ const service = createPracticeService({
   catalog: memoryPracticeCatalog([WIRE]),
   now: () => new Date(clock),
   newId: () => uuid(ids++),
+  // 옛 흐름(다시 듣기 · 다시 풀기)의 판 — 운영의 새 학생 판은 수정안이다(원장님 2026-12-22 · `listeningPracticeStudentRevised.test.ts`)
+  flow: "original",
+  // 혼자 연습 · 실전을 연 판 — 운영의 학생은 배정된 숙제만(원장님 2026-12-22)
+  selfPractice: true,
 });
 let requests = 600;
 const homework = (studentIds: string[], over: Record<string, unknown> = {}) =>
@@ -654,8 +658,8 @@ describe("7 실전처럼", () => {
       expect(JSON.stringify(r)).not.toMatch(/band|중2|middle2/);
     }
     expect(results[0]!.wrong).toEqual([
-      { itemId: ITEMS[0], number: 1, type: "reply" },
-      { itemId: ITEMS[2], number: 3, type: "gist" },
+      { itemId: ITEMS[0], setId: WIRE.setId, number: 1, type: "reply" },
+      { itemId: ITEMS[2], setId: WIRE.setId, number: 3, type: "gist" },
     ]);
     // «틀린 문항 연습하기» — 실전의 틀림(안 고른 3번도)을 «첫 번째 틀림»으로 이어받는다(원장님 2026-12-11 Hi-fi 세부)
     const runs: RunView[] = [];

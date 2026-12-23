@@ -2,14 +2,17 @@
  * 원고 + 합성 시각 → 계약 세트(`listeningPracticeSetSchema`). parse 를 통과해야 쓴다.
  * ID 는 이름에서 정해지는 UUID(v5 꼴)라 다시 만들어도 같다.
  */
+import { z } from "zod";
 import {
+  listeningPracticeGradeSchema,
+  listeningPracticeItemSchema,
   listeningPracticeSetSchema,
   type ListeningPracticeSet,
 } from "../../../../src/contracts/listeningPractice.contract";
 import { LISTENING_SOURCE_APPROVAL_D166 } from "../../../../src/contracts/englishListeningSource.contract";
 import type { VariantSource } from "./source";
 import type { ItemSpan } from "./timeline";
-import { gradeCode, type RoundRef } from "./paths";
+import { BANK_BUNDLES, gradeCode, type BankRef, type RoundRef } from "./paths";
 import {
   nameUuid,
   variantAudioPlaceholderId,
@@ -42,70 +45,113 @@ export function toPracticeSet(
   spans: ItemSpan[],
   ref: RoundRef,
 ): ListeningPracticeSet {
-  const byNumber = new Map(spans.map((span) => [span.number, span]));
-  const sourceByNumber = new Map(
-    source.items.map((item) => [item.number, item]),
-  );
-  const assetId = audioAssetIdFor(ref, source.level);
-  const set = {
+  return listeningPracticeSetSchema.parse({
     setId: setIdFor(ref, source.level),
     grade: gradeCode(ref),
     year: ref.year,
     round: ref.round,
     kind: source.level,
     approval: { ...LISTENING_SOURCE_APPROVAL_D166 },
-    items: source.items.map((item) => {
-      const span = byNumber.get(item.number);
-      if (!span) throw new Error(`${item.number}번의 시각이 없습니다.`);
-      // 한 담화 두 문항의 뒤 문항은 앞 문항의 담화(말 차례)를 같이 싣는다.
-      const lines =
-        item.sharedWith === undefined
-          ? item.lines
-          : sourceByNumber.get(item.sharedWith)!.lines;
-      if (span.sentences.length !== lines.length)
-        throw new Error(`${item.number}번 문장 수와 시각 수가 다릅니다.`);
-      return {
-        itemId: variantItemId(idSet(ref, source.level), item.number),
-        number: item.number,
-        type: item.type,
-        stemKo: item.stemKo,
-        ...(item.stemImage
-          ? {
-              stemImage: {
-                key: item.stemImage.key,
-                width: item.stemImage.width,
-                height: item.stemImage.height,
-                alt: item.stemImage.alt,
+    items: practiceItems(
+      source,
+      spans,
+      audioAssetIdFor(ref, source.level),
+      (number) => variantItemId(idSet(ref, source.level), number),
+    ),
+  });
+}
+
+/**
+ * 은행 묶음의 세트 — 도구 안의 꼴이다. 연습 세트 계약은 회차(해 · 회)를 요구해 은행을 담지 못한다. 문항의 꼴은 계약과 같다.
+ */
+export const bankSetSchema = z.strictObject({
+  setId: z.uuid(),
+  grade: listeningPracticeGradeSchema,
+  bank: z.number().int().min(1).max(BANK_BUNDLES.length),
+  kind: z.enum(["low", "mid", "high"]),
+  items: z.array(listeningPracticeItemSchema).length(20),
+});
+export type BankSet = z.infer<typeof bankSetSchema>;
+/** 은행의 이름 머리 «bank:middle2:1:mid» — 변형의 이름과 겹치지 않는다. */
+export const bankSetKey = (ref: BankRef, level: VariantSource["level"]) =>
+  `bank:${gradeCode(ref)}:${ref.bank}:${level}`;
+export function toBankSet(
+  source: VariantSource,
+  spans: ItemSpan[],
+  ref: BankRef,
+): BankSet {
+  const key = bankSetKey(ref, source.level);
+  return bankSetSchema.parse({
+    setId: nameUuid(`${key}:set`),
+    grade: gradeCode(ref),
+    bank: ref.bank,
+    kind: source.level,
+    items: practiceItems(source, spans, nameUuid(`${key}:audio`), (number) =>
+      nameUuid(`${key}:item:${number}`),
+    ),
+  });
+}
+
+function practiceItems(
+  source: VariantSource,
+  spans: ItemSpan[],
+  assetId: string,
+  itemId: (number: number) => string,
+) {
+  const byNumber = new Map(spans.map((span) => [span.number, span]));
+  const sourceByNumber = new Map(
+    source.items.map((item) => [item.number, item]),
+  );
+  return source.items.map((item) => {
+    const span = byNumber.get(item.number);
+    if (!span) throw new Error(`${item.number}번의 시각이 없습니다.`);
+    // 한 담화 두 문항의 뒤 문항은 앞 문항의 담화(말 차례)를 같이 싣는다.
+    const lines =
+      item.sharedWith === undefined
+        ? item.lines
+        : sourceByNumber.get(item.sharedWith)!.lines;
+    if (span.sentences.length !== lines.length)
+      throw new Error(`${item.number}번 문장 수와 시각 수가 다릅니다.`);
+    return {
+      itemId: itemId(item.number),
+      number: item.number,
+      type: item.type,
+      stemKo: item.stemKo,
+      ...(item.stemImage
+        ? {
+            stemImage: {
+              key: item.stemImage.key,
+              width: item.stemImage.width,
+              height: item.stemImage.height,
+              alt: item.stemImage.alt,
+            },
+          }
+        : {}),
+      choices: item.choices.map((choice) =>
+        choice.kind === "text"
+          ? { kind: "text" as const, text: choice.text }
+          : {
+              kind: "image" as const,
+              image: {
+                key: choice.image.key,
+                width: choice.image.width,
+                height: choice.image.height,
+                alt: choice.image.alt,
               },
-            }
-          : {}),
-        choices: item.choices.map((choice) =>
-          choice.kind === "text"
-            ? { kind: "text" as const, text: choice.text }
-            : {
-                kind: "image" as const,
-                image: {
-                  key: choice.image.key,
-                  width: choice.image.width,
-                  height: choice.image.height,
-                  alt: choice.image.alt,
-                },
-              },
-        ),
-        answer: item.answer,
-        audio: { assetId, startMs: span.startMs, endMs: span.endMs },
-        sentences: lines.map((line, index) => ({
-          index,
-          speaker: source.cast[line.who].speaker,
-          en: line.en,
-          ko: line.ko,
-          startMs: span.sentences[index].startMs,
-          endMs: span.sentences[index].endMs,
-        })),
-      };
-    }),
-  };
-  return listeningPracticeSetSchema.parse(set);
+            },
+      ),
+      answer: item.answer,
+      audio: { assetId, startMs: span.startMs, endMs: span.endMs },
+      sentences: lines.map((line, index) => ({
+        index,
+        speaker: source.cast[line.who].speaker,
+        en: line.en,
+        ko: line.ko,
+        startMs: span.sentences[index].startMs,
+        endMs: span.sentences[index].endMs,
+      })),
+    };
+  });
 }
 
 /** 정답 번호의 분포 — 보기 다섯이면 세트 20문항에 넷씩이 고르다. */

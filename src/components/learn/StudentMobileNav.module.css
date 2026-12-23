@@ -1,40 +1,61 @@
 .nav {
   display: none;
 }
+/* 윗줄 안의 메뉴(원장님 2026-12-22) — 단추 꼴이 아니라 아이콘과 글을 한 줄로, 사이는 얇은 칸막이. 지금 자리는 글자색으로만 */
 .desktop {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin-right: auto;
+  margin-left: 12px;
 }
 .desktop .tab {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 48px;
-  padding: 10px 18px;
-  border: 1px solid var(--learn-track, #dce5f1);
-  border-radius: 12px;
-  color: var(--learn-muted, #647998);
-  background: var(--learn-surface, #fff);
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 20px;
+  border-radius: 8px;
+  color: var(--learn-ink, #192f52);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
 }
+.desktop .tab::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 18px;
+  background: var(--learn-line, #bfdbfe);
+  content: "";
+  transform: translateY(-50%);
+}
+.desktop .tab:hover {
+  color: var(--learn-accent-hover, #2563eb);
+}
 .desktop .tab svg {
-  width: 22px;
-  height: 22px;
+  flex: none;
+  width: 21px;
+  height: 21px;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .desktop .tab[aria-current="page"] {
-  color: var(--learn-accent, #3159df);
-  background: var(--learn-soft, #edf2ff);
-  border-color: var(--learn-accent, #3159df);
+  color: var(--learn-accent-hover, #2563eb);
+  font-weight: 700;
+}
+.desktop .tab:focus-visible {
+  outline: 3px solid var(--learn-focus, #93c5fd);
+  outline-offset: -3px;
 }
 
-@media (max-width: 767px) {
+/* 폰 · 태블릿은 같은 꼴 — 화면 아래(원장님 2026-12-22). 가로로 든 태블릿은 폭이 PC 와 같아 손가락 기기인지도 본다 */
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
   .nav {
     position: fixed;
     z-index: 20;
@@ -85,5 +106,18 @@
   .tab:focus-visible {
     outline: 3px solid var(--learn-focus);
     outline-offset: -3px;
+  }
+}
+
+/* 태블릿 — 가운데 600px 판이라 위 두 귀를 둥글린다 */
+@media (min-width: 768px) and (max-width: 1199px),
+  (min-width: 768px) and (hover: none) and (pointer: coarse) {
+  .nav {
+    border: 1px solid var(--learn-track);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .tab {
+    font-size: 13px;
   }
 }

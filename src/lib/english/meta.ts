@@ -35,7 +35,7 @@ export interface EnglishMetaExtra {
  */
 export function englishMetaFromConditions(
   path: Exclude<Path, "cloze">,
-  conditions: Omit<EnglishGenerateRequest, "examId">,
+  conditions: Omit<EnglishGenerateRequest, "examId" | "grade">,
   extra: EnglishMetaExtra = {},
 ): EnglishSetMeta {
   const meta: EnglishSetMeta = {

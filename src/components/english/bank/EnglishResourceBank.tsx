@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WorkspaceMenu } from "@/contracts/accountAccess.contract";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
-import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import s from "../EnglishStudio.module.css";
+import MakerHead from "../maker/MakerHead";
+import MakerTabs from "../maker/MakerTabs";
+import m from "../maker/maker.module.css";
 import { useBankDraftGuard } from "./BankDraftGuard";
 import PassageBank from "./PassageBank";
 import ListeningBank from "./ListeningBank";
+import { LibraryKinds, type LibraryKind } from "./LibraryFrame";
 import b from "./EnglishResourceBank.module.css";
+import l from "./library.module.css";
 
 export type EnglishResourceBankProps = {
   active?: boolean;
@@ -16,20 +20,24 @@ export type EnglishResourceBankProps = {
   onUsePassage: (seed: EnglishBankMakerSeed) => void;
   onOpenListening: (id: string) => void;
   onOpenSet: (id: string) => void;
-  onNewExam?: () => void;
+  /** 문제 제작의 «만들기» 탭으로 */
+  onOpenMaker?: () => void;
   onNotice?: (message: string) => void;
 };
 
+/** 문제 제작의 «자료함» 탭 — 지문과 듣기 자료를 찾고 등록하고, 지문은 만들기로 넘긴다(전 «자료은행» 메뉴). */
 export default function EnglishResourceBank({
   active = true,
   allowedMenus,
   onUsePassage,
   onOpenListening,
   onOpenSet,
-  onNewExam,
+  onOpenMaker,
   onNotice,
 }: EnglishResourceBankProps) {
-  const [tab, setTab] = useState<"passage" | "listening">("passage");
+  const [tab, setTab] = useState<LibraryKind>("passage");
+  // 다른 쪽 «등록»을 눌러 넘어왔으면 그 쪽은 등록 칸을 연 채로 선다
+  const [startRegister, setStartRegister] = useState(false);
   const [state, setState] = useState({ dirty: false, busy: false });
   const stateRef = useRef(state);
   const onState = useCallback((dirty: boolean, busy: boolean) => {
@@ -62,118 +70,63 @@ export default function EnglishResourceBank({
     return () =>
       window.removeEventListener("english-bank-before-leave", beforeLeave);
   }, [active, allowed, onNotice]);
+  const open = (kind: LibraryKind, register = false) =>
+    guard(() => {
+      onState(false, false);
+      setStartRegister(register);
+      setTab(kind);
+    });
+  const nav = (
+    <MakerTabs
+      screen="english-bank"
+      menus={onOpenMaker ? allowedMenus : ["english-bank"]}
+      onOpen={() => onOpenMaker?.()}
+    />
+  );
+  const kinds = listeningAllowed ? (
+    <LibraryKinds kind={shownTab} onChange={(kind) => open(kind)} />
+  ) : null;
   return (
-    <div className={`${s.studio} ${b.root}`} hidden={!active}>
-      <WorkspacePageHeader
-        title="자료은행"
-        description="원문을 보관하고, 필요한 자료로 다시 만듭니다."
-      />
+    <div
+      className={`${s.studio} ${m.maker} ${b.root} ${l.library}`}
+      hidden={!active}
+    >
       {!allowed ? (
-        <p role="status" className={b.note}>
-          자료은행을 이용할 권한이 없습니다.
-        </p>
+        <>
+          <MakerHead />
+          <p role="status" className={b.note}>
+            자료함을 이용할 권한이 없습니다.
+          </p>
+        </>
       ) : (
         <>
-          <div
-            role="tablist"
-            aria-label="자료 종류"
-            className={`${s.tabs} ${b.tabs}`}
-            onKeyDown={(event) => {
-              if (
-                !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-              )
-                return;
-              event.preventDefault();
-              const buttons = Array.from(
-                event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                  "button",
-                ),
-              );
-              const current = buttons.indexOf(
-                event.target as HTMLButtonElement,
-              );
-              const index =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? buttons.length - 1
-                    : (current +
-                        (event.key === "ArrowRight" ? 1 : -1) +
-                        buttons.length) %
-                      buttons.length;
-              buttons[index]?.click();
-              buttons[index]?.focus();
-            }}
-          >
-            <button
-              type="button"
-              role="tab"
-              id="bank-passage-tab"
-              tabIndex={shownTab === "passage" ? 0 : -1}
-              aria-controls="bank-passage-panel"
-              aria-selected={shownTab === "passage"}
-              className={s.tab}
-              onClick={() => {
-                if (shownTab !== "passage")
-                  guard(() => {
-                    onState(false, false);
-                    setTab("passage");
-                  });
-              }}
-            >
-              지문은행
-            </button>
-            {listeningAllowed && (
-              <button
-                type="button"
-                role="tab"
-                id="bank-listening-tab"
-                tabIndex={shownTab === "listening" ? 0 : -1}
-                aria-controls="bank-listening-panel"
-                aria-selected={shownTab === "listening"}
-                className={s.tab}
-                onClick={() => {
-                  if (shownTab !== "listening")
-                    guard(() => {
-                      onState(false, false);
-                      setTab("listening");
-                    });
-                }}
-              >
-                듣기은행
-              </button>
-            )}
-          </div>
           {shownTab === "passage" ? (
-            <div
-              role="tabpanel"
-              id="bank-passage-panel"
-              aria-labelledby="bank-passage-tab"
-            >
-              <PassageBank
-                active={active}
-                allowedMenus={allowedMenus}
-                busy={state.busy}
-                guard={guard}
-                onState={onState}
-                onUsePassage={onUsePassage}
-                onOpenSet={onOpenSet}
-                onNewExam={onNewExam}
-                onNotice={onNotice}
-              />
-            </div>
+            <PassageBank
+              active={active}
+              allowedMenus={allowedMenus}
+              busy={state.busy}
+              guard={guard}
+              onState={onState}
+              onUsePassage={onUsePassage}
+              onOpenSet={onOpenSet}
+              onNotice={onNotice}
+              nav={nav}
+              kinds={kinds}
+              startRegister={startRegister}
+              onRegisterListening={
+                listeningAllowed ? () => open("listening", true) : undefined
+              }
+            />
           ) : (
-            <div
-              role="tabpanel"
-              id="bank-listening-panel"
-              aria-labelledby="bank-listening-tab"
-            >
-              <ListeningBank
-                active={active && listeningAllowed}
-                onOpenListening={onOpenListening}
-                onState={onState}
-              />
-            </div>
+            <ListeningBank
+              active={active && listeningAllowed}
+              onOpenListening={onOpenListening}
+              onState={onState}
+              nav={nav}
+              kinds={kinds}
+              startRegister={startRegister}
+              onRegisterPassage={() => open("passage", true)}
+            />
           )}
           {confirmation}
         </>

@@ -17,6 +17,7 @@
  *    **먼저** 태운다. 여기서 막지 않으면 학생은 «로그인 안 한 사람»이 볼 수 있는 것을 다 본다.
  */
 import { CLIENT_LOG_ENDPOINT } from "@/contracts/errorLogValues";
+import { STUDENT_SELF_PASSWORD_CHANGE } from "@/lib/learn/studentPasswordPolicy";
 import { compileRoutePattern, normalizeRoutePathname } from "@/lib/routeAccess";
 
 export type LearnGate =
@@ -315,7 +316,6 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   { methods: PAGE, path: STUDENT_HOME, why: "하나의 수학 탐험 홈" },
   { methods: PAGE, path: "/learn/lectures", why: "내 강의 자료" },
-  { methods: PAGE, path: STUDENT_PASSWORD_PAGE, why: "비밀번호 바꾸기 화면" },
   { methods: PAGE, path: "/learn/watch/{id}", why: "재생 화면" },
   { methods: PAGE, path: "/learn/l/{id}", why: "학생 강의 QR" },
   {
@@ -447,7 +447,8 @@ const ACTIVE_RULES: readonly Rule[] = [
     path: "/api/learn/l/watch/events",
     why: "강의 QR 시청 증빙",
   },
-  { methods: ["POST"], path: "/api/learn/password", why: "비밀번호 바꾸기" },
+  // 비밀번호 바꾸기 — 닫혀 있으면(원장님 2026-12-22) 허용 목록에 없다 → 화면은 학생 홈으로 · API 는 403
+  ...(STUDENT_SELF_PASSWORD_CHANGE ? PASSWORD_RULES : []),
   {
     methods: ["POST"],
     path: CLIENT_LOG_ENDPOINT,

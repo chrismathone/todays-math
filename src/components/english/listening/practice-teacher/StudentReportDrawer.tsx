@@ -6,7 +6,6 @@
  * 실전 모드 · 가장 많이 다시 들은 문장(그 문장만 재생) · A4 에 넣을 한마디(학생 · 기간마다 서버에 한 글 — 칸을 떠나면 저장).
  * 창은 모달이다 — 초점은 창 안에서만 돌고, Esc 는 어디서든 닫고, 닫으면 연 단추(이름 · 띠의 이름)로 초점이 돌아간다(검토 F6).
  */
-import { kstDateOf } from "@/lib/kstDate";
 import { useEffect, useId, useRef, useState } from "react";
 import { PracticeRequestError } from "./source";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
@@ -14,6 +13,7 @@ import {
   KIND_LONG,
   defaultPeriod,
   kindsFlow,
+  shortTitle,
   md,
   periodOptions,
   typeLabel,
@@ -22,13 +22,18 @@ import {
 import { Icon, useLoaded } from "./parts";
 import {
   ReportPaper,
+  NO_DICTATION,
+  NO_RELISTEN,
+  examNote,
   passMarks,
+  reportExams,
+  reportMissing,
   reportNumbers,
   reportRounds,
 } from "./ReportPaper";
 import {
   practiceErrorText,
-  type PreviewSet,
+  type SetBody,
   type StudentReport,
   type TeacherPracticeSource,
 } from "./source";
@@ -79,7 +84,7 @@ export function StudentReportDrawer({
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
-  const full = useRef(new Map<string, Promise<PreviewSet>>());
+  const full = useRef(new Map<string, Promise<SetBody>>());
   const [playing, setPlaying] = useState<string | null>(null);
 
   // 한마디 — 서버 글(판 번호와 함께)을 받아 두고, 이 화면에서 고친 글은 `notes` 에 둔다
@@ -319,12 +324,15 @@ export function StudentReportDrawer({
       return;
     }
     if (!full.current.has(r.setId))
-      full.current.set(r.setId, source.previewSet(r.setId));
+      full.current.set(
+        r.setId,
+        source.body(r.title ? "own" : "practice", r.setId),
+      );
     try {
       const set = await full.current.get(r.setId)!;
-      const item = set.set.items.find((i) => i.itemId === r.itemId);
+      const item = set.items.find((i) => i.itemId === r.itemId);
       const sentence = item?.sentences.find((x) => x.index === r.sentence);
-      const url = item ? source.audioUrl(r.setId, item.audio.assetId) : "";
+      const url = item?.audio ? set.audioUrl(item.audio.assetId) : "";
       if (!item || !sentence || !url) {
         setPlayError("이 문장의 음원이 없습니다.");
         return;
@@ -351,12 +359,12 @@ export function StudentReportDrawer({
   const rounds = report ? reportRounds(report, sets) : [];
   const types = report ? typeLines(report) : null;
   const marks = report ? passMarks(report) : [];
+  const missing = report
+    ? reportMissing(report)
+    : { relisten: false, dictation: false };
   // 막대는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
   const barDays = report ? report.days.filter((d) => d.counted) : [];
-  const exams = report
-    ? [...report.exams].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
-    : [];
-  const kstDay = (iso: string) => kstDateOf(new Date(iso));
+  const exams = report ? reportExams(report) : [];
 
   return (
     <>
@@ -500,7 +508,7 @@ export function StudentReportDrawer({
                             <b>{r.firstTryCorrect}</b>
                           </td>
                           <td className={`${s.r} ${s.num}`}>
-                            {r.sentencePlays}
+                            {missing.relisten ? "—" : r.sentencePlays}
                           </td>
                           <td className={`${s.r} ${s.num}`}>
                             {r.averageScore === null
@@ -518,7 +526,9 @@ export function StudentReportDrawer({
                           <b>{report.homework.firstTryCorrect}</b>
                         </td>
                         <td className={`${s.r} ${s.num}`}>
-                          {rounds.reduce((n, r) => n + r.sentencePlays, 0)}
+                          {missing.relisten
+                            ? "—"
+                            : rounds.reduce((n, r) => n + r.sentencePlays, 0)}
                         </td>
                         <td className={`${s.r} ${s.num}`}>
                           {report.homework.averageScore === null
@@ -574,56 +584,67 @@ export function StudentReportDrawer({
                 <div>
                   <p className={s.secH}>
                     받아쓰기 점수{" "}
-                    <small>
-                      숙제 날마다 · 점선 = 합격선{" "}
-                      {(marks.length ? marks : [70]).join(" · ")}
-                    </small>
-                  </p>
-                  <div className={s.dict} aria-label="받아쓰기 점수 막대">
-                    {(marks.length ? marks : [70]).map((m) => (
-                      <span
-                        key={m}
-                        className={s.cut}
-                        style={{ bottom: (m * 64) / 100 }}
-                      />
-                    ))}
-                    {barDays.map((d) =>
-                      d.dictationScore === null ? (
-                        <i
-                          key={`${d.homeworkId}-${d.date}`}
-                          data-dict-day={d.date}
-                        />
-                      ) : (
-                        // 합격 색은 서버의 그날 판정(first)만 — 점수로 다시 판정하지 않는다(검토 F2)
-                        <i
-                          key={`${d.homeworkId}-${d.date}`}
-                          data-dict-day={d.date}
-                          data-ok={d.pass === "first" ? "" : undefined}
-                          data-no={d.pass === "first" ? undefined : ""}
-                          style={{ height: (d.dictationScore * 64) / 100 }}
-                          title={`${md(d.date)} ${d.dictationScore}점`}
-                        />
-                      ),
+                    {missing.dictation ? null : (
+                      <small>
+                        과제 날마다 · 점선 = 합격선{" "}
+                        {(marks.length ? marks : [70]).join(" · ")}
+                      </small>
                     )}
-                  </div>
-                  <div className={s.dx}>
-                    <span>{barDays[0] ? md(barDays[0].date) : ""}</span>
-                    <span>빈 자리 = 받아쓰기 없음</span>
-                    <span>
-                      {barDays.at(-1) ? md(barDays.at(-1)!.date) : ""}
-                    </span>
-                  </div>
+                  </p>
+                  {missing.dictation ? (
+                    <p className={s.mut} style={{ fontSize: 13 }}>
+                      {NO_DICTATION}
+                    </p>
+                  ) : (
+                    <>
+                      <div className={s.dict} aria-label="받아쓰기 점수 막대">
+                        {(marks.length ? marks : [70]).map((m) => (
+                          <span
+                            key={m}
+                            className={s.cut}
+                            style={{ bottom: (m * 64) / 100 }}
+                          />
+                        ))}
+                        {barDays.map((d) =>
+                          d.dictationScore === null ? (
+                            <i
+                              key={`${d.homeworkId}-${d.date}`}
+                              data-dict-day={d.date}
+                            />
+                          ) : (
+                            // 합격 색은 서버의 그날 판정(first)만 — 점수로 다시 판정하지 않는다(검토 F2)
+                            <i
+                              key={`${d.homeworkId}-${d.date}`}
+                              data-dict-day={d.date}
+                              data-ok={d.pass === "first" ? "" : undefined}
+                              data-no={d.pass === "first" ? undefined : ""}
+                              style={{ height: (d.dictationScore * 64) / 100 }}
+                              title={`${md(d.date)} ${d.dictationScore}점`}
+                            />
+                          ),
+                        )}
+                      </div>
+                      <div className={s.dx}>
+                        <span>{barDays[0] ? md(barDays[0].date) : ""}</span>
+                        <span>빈 자리 = 받아쓰기 없음</span>
+                        <span>
+                          {barDays.at(-1) ? md(barDays.at(-1)!.date) : ""}
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div>
                   <p className={s.secH}>
-                    실전 모드 <small>20문항 한 번에 · 100점</small>
+                    실전 모드{" "}
+                    <small>{examNote(report, "20문항 한 번에 · 100점")}</small>
                   </p>
                   {exams.length ? (
                     <>
                       <div className={s.band}>
                         {exams.map((e, i) => (
                           <span
-                            key={e.examId}
+                            key={e.key}
                             data-last={i === exams.length - 1 ? "" : undefined}
                             style={{ left: `${e.score}%` }}
                           />
@@ -636,12 +657,9 @@ export function StudentReportDrawer({
                       </div>
                       <div className={s.bandl}>
                         {exams.map((e, i) => (
-                          <span key={e.examId}>
-                            {i === exams.length - 1 ? "●" : "○"}{" "}
-                            {md(kstDay(e.finishedAt))} <b>{e.score}점</b> ·{" "}
-                            {e.year} {e.round}회{" "}
-                            {e.kind ? KIND_LONG[e.kind] : ""}
-                            {e.timeUp ? " · 시간 끝" : ""}
+                          <span key={e.key}>
+                            {i === exams.length - 1 ? "●" : "○"} {md(e.date)}{" "}
+                            <b>{e.score}점</b> · {e.title}
                           </span>
                         ))}
                       </div>
@@ -681,7 +699,9 @@ export function StudentReportDrawer({
                                       ? "실제"
                                       : KIND_LONG[set.kind]
                                   } ${r.number ?? ""}번`
-                                : ""}
+                                : r.title
+                                  ? ` · ${shortTitle(r.title)} ${r.number ?? ""}번`
+                                  : ""}
                             </small>
                           </p>
                           <em>{r.plays}회 다시</em>
@@ -691,7 +711,9 @@ export function StudentReportDrawer({
                   </ul>
                 ) : (
                   <p className={s.mut} style={{ fontSize: 13 }}>
-                    이 기간에 다시 들은 문장이 없습니다.
+                    {missing.relisten
+                      ? NO_RELISTEN
+                      : "이 기간에 다시 들은 문장이 없습니다."}
                   </p>
                 )}
               </div>

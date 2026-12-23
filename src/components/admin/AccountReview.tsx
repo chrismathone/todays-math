@@ -140,7 +140,7 @@ export default function AccountReview({
     menus.some((menu) => !originalMenus.includes(menu));
   const personalMenuError =
     menusChanged && !isPersonalMenuSelectionRepresentable(menus)
-      ? "영어듣기·자료은행을 개인 메뉴로 선택하려면 학교별 내신 대비·문제 만들기·문제 보관함 중 하나 이상도 선택해 주세요. 지점에서 차단된 개인 선택은 보존됩니다."
+      ? "영어듣기·자료은행을 개인 메뉴로 선택하려면 학교별 내신 대비·문제 제작·문제 보관함 중 하나 이상도 선택해 주세요. 지점에서 차단된 개인 선택은 보존됩니다."
       : null;
   const branchRoleChanged =
     Boolean(branchId) && branchRole !== originalBranchRole;
