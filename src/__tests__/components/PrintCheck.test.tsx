@@ -315,7 +315,10 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 212: arithmetic-high-algebra-20261223 — 고등 연산대장 대수 열한 단원.
     // 213: arithmetic-high-calculus1-20261223 — 고등 연산대장 미적분1 열 단원.
     // 214: arithmetic-high-calculus2-20261223 — 고등 연산대장 미적분2 열세 단원.
-    expect(ITEMS.length).toBe(214);
+    // 215: arithmetic-high-common2-20261223 — 고등 연산대장 공통수학2 열두 단원.
+    // 216: arithmetic-high-geometry-20261223 — 고등 연산대장 기하 열한 단원.
+    // 217: arithmetic-high-statistics-20261223 — 고등 연산대장 확률과 통계 스무 단원.
+    expect(ITEMS.length).toBe(217);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
