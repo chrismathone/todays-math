@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import { verifyCandidate } from "@/lib/examStudy/choiceStock/verifyCandidate";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { M3_REAL_NUMBERS_LOWER_STRATEGIES_MCQ } from "@/lib/examStudy/families/multipleChoice/m3RealNumbersLowerStrategies";
@@ -95,6 +96,7 @@ describe("J30102 irrational and real numbers, lower challenge", () => {
     const familyIds = families
       .filter(
         (family) =>
+          !isLaterStudyBook(family.id) &&
           family.unitSections.includes("무리수와 실수") &&
           family.formats.includes(format) &&
           (!family.difficulties.length ||
