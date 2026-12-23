@@ -327,6 +327,49 @@ export function aim(item: HighCase, below: number): HighCase {
   const head = [...lo.slice(0, k), ...hi.slice(0, 4 - k)];
   return { ...item, wrong: [...head, ...list.filter((w) => !head.includes(w))] };
 }
+/**
+ * `aim`의 목표를 고친다: 목표가 ①이 아닌데 `aim`이 정답을 ④에 놓게 되고 정답보다 작은 실제 잘못이 넷 이상이면
+ * ⑤로 올린다. 정답보다 작은 잘못이 넷인 문항이 드물어 ⑤가 모자란 차시(HC10104
+ * d77aaeef4 재검토 7 — 정답 번호 ⑤가 둘)에서 쓴다. 다른 자리는 그대로 둔다. 읽기는 `aim`과 같다(채운 값 · 같은
+ * 값은 세지 않는다).
+ */
+export function rise(item: HighCase, below: number): number {
+  const read = (v: unknown) => {
+    const t = String(v).replace(/\$/g, "").trim();
+    const m = /^(-?)(\d*)\\sqrt\{(\d+)\}$/.exec(t);
+    return item.roots && m
+      ? (m[1] ? -1 : 1) * (m[2] ? Number(m[2]) : 1) * Math.sqrt(Number(m[3]))
+      : numOf(v);
+  };
+  const right = read(item.answer);
+  if (right === null) return below;
+  const seen = new Set<number>([right]);
+  let lo = 0;
+  let hi = 0;
+  for (const w of item.wrong ?? []) {
+    const v = read(w[0]);
+    if (v === null || seen.has(v) || vague(w[1])) continue;
+    seen.add(v);
+    if (v < right) lo++;
+    else hi++;
+  }
+  const k = Math.max(4 - hi, Math.min(below, lo));
+  // 목표가 ①이면 올리지 않는다(정답보다 큰 잘못이 하나뿐인 유형이 ⑤에만 몰리지 않게).
+  return k === 3 && lo >= 4 && below >= 1 ? 4 : below;
+}
+/**
+ * `aim`과 같되, 보기 다섯 가운데 부호만 다른 짝이 «정답과 그 부호를 바꾼 값» 하나뿐이면 그 오답을 걷고 다시
+ * 놓는다(HC10104 d77aaeef4 재검토 5 — 짝이 하나뿐이면 풀지 않고 그 둘 가운데서 고른다). 짝이 둘 이상이면 둔다.
+ */
+export function signSafe(item: HighCase, below: number): HighCase {
+  const out = aim(item, below);
+  const v = [out.answer, ...(out.wrong ?? []).filter((w) => !vague(w[1])).slice(0, 4).map((w) => w[0])].map(numOf);
+  const a = v[0];
+  if (a === null || a === 0) return out;
+  const pairs = v.filter((x) => x !== null && x > 0 && v.includes(-x)).length;
+  if (!v.includes(-a) || pairs >= 2) return out;
+  return aim({ ...item, wrong: (item.wrong ?? []).filter((w) => numOf(w[0]) !== -a) }, below);
+}
 /** 조건마다 정해지는 0~4의 수. `aim`의 목표로 쓴다. */
 export function seat(args: readonly unknown[]): number {
   let h = 0;

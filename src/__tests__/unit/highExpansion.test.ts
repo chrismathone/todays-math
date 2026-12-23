@@ -198,6 +198,24 @@ describe("되풀이를 막는 시험(HC10101 독립 검토 뒤)", () => {
       expect(at.size, `${f.id} ${[...items.map((d) => d.answer)].join("")}`).toBeGreaterThanOrEqual(3);
     }
   });
+  it("«같은 수» 열쇠를 쓰는 차시의 객관식은 부호만 다른 보기의 짝이 «정답과 그 부호를 바꾼 값» 하나뿐이지 않다(HC10104 d77aaeef4 재검토 5)", () => {
+    const sameLessons = new Set(HIGH_EXPANSIONS.filter((x) => x.same).map((x) => x.lesson));
+    const bad: string[] = [];
+    let seen = 0;
+    for (const { f, items } of xDrafts) {
+      if (f.formats[0] !== "객관식" || !sameLessons.has(f.high.lesson)) continue;
+      for (const d of items) {
+        const vals = [...d.content.matchAll(/[①②③④⑤]\s*\$(-?\d+)\$/g)].map((m) => Number(m[1]));
+        if (vals.length !== 5) continue;
+        seen++;
+        const a = vals["①②③④⑤".indexOf(d.answer.trim())];
+        const pairs = vals.filter((v) => v > 0 && vals.includes(-v)).length;
+        if (a && vals.includes(-a) && pairs < 2) bad.push(`${f.id} ${vals.join(",")} ${d.answer}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
+    expect(bad).toEqual([]);
+  });
 });
 
 describe("확장 판의 틀", () => {

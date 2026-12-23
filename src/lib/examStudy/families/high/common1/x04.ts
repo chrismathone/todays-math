@@ -14,8 +14,11 @@
  * - 늘릴 수 없는 유형(같은 수 더하기 · 배수를 지우면 남는 조건이 없음)은 늘리지 않는다: least-value-with-reciprocal-
  *   range, greatest-of-three-reals, two-cases-from-cubic-relation.
  */
-import { aim, reafter, remark, reline, rewrong, seat } from "../more";
+import { aim as base, reafter, remark, reline, rewrong, rise, seat, signSafe as baseSafe } from "../more";
 import { more, type HighCase, type Wrong } from "../spec";
+/** 정답 번호 ⑤가 모자라(d77aaeef4 재검토 7) 목표 ④를 ⑤로 올릴 수 있으면 올린다(`rise`). */
+const aim = (item: HighCase, below: number) => base(item, rise(item, below));
+const signSafe = (item: HighCase, below: number) => baseSafe(item, rise(item, below));
 import { x04Extra } from "./x04extra";
 import { grid, nonzero, span, spread } from "./grid";
 import { frac, gaps, pair, pairOf, rationalPair, squareFreePart, triple, tripleFamily } from "./same";
@@ -95,7 +98,21 @@ export const x04: HighExpansion = {
       count: 9,
       twin: (d, Q) => frac(Q, d * d),
       same: (d, Q) => [pair(2 * Q - d * d, d * d)],
-      ...turn,
+      // 부호만 다른 보기의 짝이 정답 하나뿐이면 풀지 않고 고른다(d77aaeef4 재검토 5: 8, 10~13). 정답보다 작은 실제
+      // 잘못을 더해 정답이 ④ · ⑤에도 놓이게 한다(재검토 7: 정답 번호에 ④ · ⑤가 없음).
+      wrong: (d, Q) => {
+        const m = (Q - d * d) / 2;
+        return [
+          [-2 * m, "이항할 때 부호를 바꾸지 않았고 $2$로 나누지도 않았다."] as Wrong,
+          ...(d % 2 === 0
+            ? [
+                [Q / 2 - d * d, "$x^2+y^2$만 $2$로 나누고 $(x-y)^2$은 나누지 않았다."] as Wrong,
+                [Q - (d * d) / 2, "$(x-y)^2$만 $2$로 나누고 $x^2+y^2$은 나누지 않았다."] as Wrong,
+              ]
+            : []),
+        ];
+      },
+      patch: (item, ...args) => signSafe(item, seat(args)),
     }),
     "volume-gap-of-two-cubes": more<[number, number]>({
       domain: "두 변의 차 d는 1~7, 넓이 m은 1~30",
@@ -166,13 +183,23 @@ export const x04: HighExpansion = {
         const m = (k * k) / D;
         return s * s - 3 * m > 400 && "값이 큼";
       },
-      // 차시 전체 «같은 수» 열쇠로 남는 것이 다섯이다.
-      count: 5,
+      // 차시 전체 «같은 수» 열쇠로 남는 것이 하나다(d77aaeef4 재검토 반영 뒤 — 다른 유형의 고른 조건이 바뀌었다).
+      count: 1,
       // 분모가 같고 분자만 다르면 두 수가 같은 배이다(HC10104 검토 51 · 54, 52와 공개-32, 새 판 86과 91).
       twin: (_k, a, b) => `${a},${b}`,
       same: (k, a, b) => [pairOf((2 * a * k) / (a * a - b), (k * k) / (a * a - b))],
       // 답 x²-xy+y²은 양수이므로 음수 보기는 풀지 않고 지워진다(새 판 검토 21: 86~88의 ①).
-      patch: positive,
+      // 곱을 몇 번 빼거나 더했는지 적는다(d77aaeef4 재검토 4: 58 ⑤, 60 ⑤). 공개한 판의 글은 그대로 둔다.
+      patch: (item, ...args) =>
+        positive(
+          rewrong(
+            rewrong(item, "곱을 한 번만 뺐다.", "합의 제곱에서 곱을 세 번이 아니라 한 번만 뺐다."),
+            "곱을 빼지 않고 더했다.",
+            "합의 제곱에서 곱을 빼지 않고 한 번 더했다.",
+          ),
+          // 정답 자리가 두 곳(①, ②)에만 놓여(재검토 반영 뒤) 해시에 넣는 차례를 바꾼다.
+          ...[...args].reverse(),
+        ),
     }),
     "gap-square-from-a-factor-of-cubes": more<[number, number]>({
       domain: "합 s는 ±1~8, 곱 m은 ±1~20에서 세제곱의 합 c=s(s²-3m)과 t=s²-3m을 준다",
@@ -209,12 +236,14 @@ export const x04: HighExpansion = {
       // 것이다(HC10104 검토 61 · 62 · 64 · 65).
       patch: (item, c, t) =>
         aim(
+          // (x-y)²은 양수이므로 음수 보기는 풀지 않고 지워진다(재검토 반영 뒤 61 ① · ②, 63 ①).
           rewrong(
-            item,
+            { ...item, wrong: (item.wrong ?? []).filter((w) => Number(w[0]) > 0) },
             "$x^2-xy+y^2$에서 곱을 한 번 더 뺐다.",
             "$x^2-xy+y^2$에서 곱을 한 번만 더 빼야 하는데 두 번 더 뺐다.",
           ),
-          seat([c, t]),
+          // 정답 자리가 두 곳(③, ⑤)에만 놓여(재검토 반영 뒤) 해시에 넣는 차례를 바꾼다.
+          seat([t, c]),
         ),
     }),
     "cubes-of-two-fractions-with-fixed-product": more<[number, number, number]>({
@@ -246,8 +275,8 @@ export const x04: HighExpansion = {
         ),
       test: (s, k) =>
         (rationalPair(s, s / k) && "두 수가 유리수(차가 필요한 유형에 남긴다)") || (s * s - (2 * s) / k > 200 && "값이 큼"),
-      // 차시 전체 «같은 수» 열쇠로 남는 것이 다섯이다.
-      count: 5,
+      // 차시 전체 «같은 수» 열쇠로 남는 것이 셋이다(d77aaeef4 재검토 반영 뒤 — 앞 유형의 고른 조건이 바뀌었다).
+      count: 3,
       // 곱 m=s/k이고 m/s²=1/(sk)이다. 두 수를 같은 배로 늘인 조건(HC10104 검토 75 · 82)이 같은 열쇠가 된다.
       twin: (s, k) => `${s * k}`,
       same: (s, k) => [pairOf(s, s / k)],
@@ -470,8 +499,9 @@ export const x04: HighExpansion = {
           "real-pairs-from-sum-plus-product",
         ),
       test: (a, b) => (a + 1) * (b + 1) === 0 && "한 수가 바로 정해짐",
-      // 차시 전체 «같은 수» 열쇠로 갈래와 답의 상한을 맞추는 것이 하나다.
-      count: 1,
+      // 차시 전체 «같은 수» 열쇠로 하나가 남았으나, 부호만 다른 짝이 정답 하나뿐인 보기를 걷으면(d77aaeef4 재검토
+      // 5 — 123) 갈래와 답의 상한을 맞추는 것이 남지 않는다. 늘리지 않는다.
+      count: 0,
       twin: (a, b) => `${a + b + a * b},${a * a + b * b}`,
       same: (a, b) => {
         const A = a + b + a * b;
@@ -492,7 +522,8 @@ export const x04: HighExpansion = {
           `$x+y=${s}$인 경우의 곱만 답으로 골랐다.`,
         );
         if (one) next = rewrong(next, "곱이 아니라 합의 값을 더했다.", "곱이 아니라 $x+y$의 값을 답으로 썼다.");
-        return aim(next, seat([a, b]));
+        // 부호만 다른 짝이 정답 하나뿐인 보기를 두지 않는다(d77aaeef4 재검토 5와 같은 결함: 123).
+        return signSafe(next, seat([a, b]));
       },
     }),
     "sum-from-fourth-power-factors": more<[number, number]>({

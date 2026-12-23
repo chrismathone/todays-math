@@ -11,11 +11,14 @@
  * 나머지에서, 세 수의 것은 t³-st²+et-p로 나눈 나머지에서, 정수 조건은 정수 쌍을 모두 넣어 보아서 구한다.
  */
 import { E, coef, divide, eq, int, need, only, poly, power, range, res, squareRoot } from "../check";
-import { aim, rebox, seat } from "../more";
+import { aim as base, rebox, rise, seat, signSafe as baseSafe } from "../more";
 import { P, sgn, wrap } from "../mp";
-import { spec, type HighSpec } from "../spec";
+import { spec, type HighCase, type HighSpec, type Wrong } from "../spec";
+/** 정답 번호 ⑤가 모자라(d77aaeef4 재검토 7) 목표 ④를 ⑤로 올릴 수 있으면 올린다(`rise`). */
+const aim = (item: HighCase, below: number) => base(item, rise(item, below));
+const signSafe = (item: HighCase, below: number) => baseSafe(item, rise(item, below));
 import { grid, nonzero, span, spread } from "./grid";
-import { pair, pairOf, rationalPair, triple, tripleFamily } from "./same";
+import { pair, pairOf, rationalPair, squareFreePart, triple, tripleFamily } from "./same";
 
 const SQUARE = "m3-02-01-c3";
 const SQUARE_CHANGE = "m3-02-01-c9";
@@ -61,6 +64,9 @@ const squareOf = (text: string) => {
   return m ? Number(m[1]) : int(text) ** 2;
 };
 const sign = (v: number, plus: string, minus: string) => (v > 0 ? plus : minus);
+/** k√n의 글(n은 제곱 인수가 없는 수, n=1이면 정수 k) */
+const surd = (k: number, n: number) =>
+  n === 1 ? `${k}` : `${k === 1 ? "" : k === -1 ? "-" : k}\\sqrt{${n}}`;
 
 /**
  * HC10104 새 구조 검토(msg_a6db7b2d4cae) 뒤 뺀 구조. 조건 해석이나 경우 나누기가 표시(심화중 이상은 둘 이상)에 못
@@ -173,6 +179,8 @@ const drafted: readonly HighSpec[] = [
           "ratio-sum-from-sum-and-product",
         ),
       test: (s, m) =>
+        // |xy|=1이면 마지막 나눗셈을 빠뜨려도 답(또는 그 부호만 바꾼 값)이 나온다(d77aaeef4 재검토 6: 15, 17, 18).
+        (Math.abs(m) === 1 && "곱이 ±1") ||
         (s * s <= 4 * m && "실수가 아님") ||
         ((s * s) % m !== 0 && "답이 정수가 아님") ||
         (Math.abs((s * s - 2 * m) / m) > 100 && "값이 큼"),
@@ -200,12 +208,15 @@ const drafted: readonly HighSpec[] = [
             `따라서 구하는 값은 $${Q}\\div ${wrap(m)}=${v}$이다.`,
           ],
           wrong: [
+            ...low,
+            [(s * s - 4 * m) / m, "분자에 $x^2+y^2$ 대신 $(x-y)^2$을 썼다."],
             [Q, "분자 $x^2+y^2$만 구하고 $xy$로 나누지 않았다."],
             [(s * s) / m, "분자에 $x^2+y^2$ 대신 $(x+y)^2$을 썼다."],
             [(s * s + 2 * m) / m, "$x^2+y^2$을 $(x+y)^2+2xy$로 계산했다."],
-            [(s * s - 4 * m) / m, "분자에 $x^2+y^2$ 대신 $(x-y)^2$을 썼다."],
             ...byS,
-            ...low,
+            // 정답 자리가 ②에 몰려(d77aaeef4 재검토 반영 뒤 15~18 모두 ②) 양쪽에 실제 잘못을 하나씩 더한다.
+            [(s * s - 3 * m) / m, "분자 $x^2+y^2$을 $(x+y)^2-3xy$로 계산했다."],
+            [(s * s - m) / m, "분자 $x^2+y^2$을 $(x+y)^2-xy$로 계산했다."],
           ],
         },
         seat([s, m]),
@@ -510,15 +521,20 @@ const drafted: readonly HighSpec[] = [
             `$(x-y)^2=x^2+y^2-2xy=${Q}-2\\times ${wrap(m)}=${d * d}$이고 $x>y$이므로 $x-y=${d}$이다.`,
             `$x^3-y^3=(x-y)(x^2+xy+y^2)=${d}\\times (${Q}${sgn(m)})=${v}$이다.`,
           ],
-          wrong: [
-            [-v, "$x>y$라는 조건을 쓰지 않고 $x-y$를 음수로 골랐다."],
+          wrong: ([
+            // 정답의 부호만 바꾼 보기(«x>y를 쓰지 않았다»)는 부호가 다른 짝이 그것 하나뿐이라 풀지 않고 고른다
+            // (d77aaeef4 재검토 5: 61~63). 다른 길의 실제 잘못으로 바꾼다.
+            [d ** 3 - 3 * m * d, "$x^3-y^3=(x-y)^3+3xy(x-y)$에서 $3xy(x-y)$를 더하지 않고 뺐다."],
             [d * (Q - m), "$x^2+xy+y^2$ 대신 $x^2-xy+y^2$을 곱했다."],
             [d * d * (Q + m), "$x-y$ 대신 $(x-y)^2$을 곱했다."],
             [d ** 3, "$(x-y)^3$을 그대로 $x^3-y^3$으로 보았다."],
             [d * Q, "$x^2+xy+y^2$에서 $xy$를 빠뜨렸다."],
-          ],
+            // 곱이 음수이면 정답보다 작은 잘못이 없어 정답이 ①에만, 양수이면 큰 잘못이 하나뿐이라 ④ · ⑤에만 놓였다.
+            [d * (Q + 2 * m), "$x^2+xy+y^2$ 대신 $(x+y)^2=x^2+2xy+y^2$을 곱했다."],
+            // x>y이면 x³>y³이라 답은 양수이다. 음수인 보기는 조건 하나로 지워진다(재검토 반영 뒤 60 ①).
+          ] as Wrong[]).filter(([w]) => Number(w) > 0),
         },
-        seat([Q, m]),
+        seat([m, Q]),
       );
     },
     check([Q, m]) {
@@ -581,6 +597,8 @@ const drafted: readonly HighSpec[] = [
             [Q * Q + 2, "마지막에 $2$를 빼지 않고 더했다."],
             [(k * k + 4) ** 2 - 2, "$x^2+\\dfrac{1}{x^2}$을 $\\left(x-\\dfrac{1}{x}\\right)^2+4$로 계산했다."],
             [Q * Q - 4, "$x^4+\\dfrac{1}{x^4}$을 $\\left(x^2+\\dfrac{1}{x^2}\\right)^2-4$로 계산했다."],
+            // 정답보다 작은 잘못이 셋뿐이라 정답이 ⑤에 놓이지 않았다(d77aaeef4 재검토 7).
+            [k ** 4 + 2, "$x^4+\\dfrac{1}{x^4}$을 $\\left(x-\\dfrac{1}{x}\\right)^4+2$로 계산했다."],
           ],
         },
         seat([f]),
@@ -912,7 +930,8 @@ const drafted: readonly HighSpec[] = [
     make(Q, m) {
       const [p, d] = [Math.sqrt(Q + 2 * m), Math.sqrt(Q - 2 * m)];
       const v = -Q * p * d;
-      return aim(
+      // 부호만 다른 짝이 정답 하나뿐인 보기를 두지 않는다(d77aaeef4 재검토 5와 같은 결함: 102~105).
+      return signSafe(
         {
           branch: m < 0 ? "x가 양수" : "x가 음수",
           slots: [Q, m],
@@ -923,14 +942,18 @@ const drafted: readonly HighSpec[] = [
             `$(x+y)^2=x^2+y^2+2xy=${Q}+2\\times ${wrap(m)}=${p * p}$이므로 $x+y=-${p}$이다.`,
             `$x^4-y^4=(x^2+y^2)(x+y)(x-y)$이므로 그 값은 $${Q}\\times (-${p})\\times ${d}=${v}$이다.`,
           ],
-          wrong: [
+          wrong: ([
             [-v, "$|x|<|y|$를 쓰지 않고 $x+y$를 양수로 골랐다."],
             [-(p ** 3) * d, "$x^2+y^2$ 대신 $(x+y)^2$의 값을 곱했다."],
             [-Q * p * d * d, "$x-y$ 대신 $(x-y)^2$의 값을 곱했다."],
             [Q * p * p * d, "$x+y$ 대신 $(x+y)^2$의 값을 곱했다."],
             [-(d ** 3) * p, "$x^2+y^2$ 대신 $(x-y)^2$의 값을 곱했다."],
             [-2 * Q * p * d, "$x^2+y^2$ 대신 $(x+y)^2+(x-y)^2$의 값을 곱했다."],
-          ],
+            // 정답보다 큰 실제 잘못이 모자라 정답이 ③ · ④에만 놓였다(d77aaeef4 재검토 반영 뒤 100~103).
+            [-Q * d, "$x^2-y^2=(x+y)(x-y)$에서 $x+y$를 빠뜨렸다."],
+            [-Q * p, "$x^2-y^2=(x+y)(x-y)$에서 $x-y$를 빠뜨렸다."],
+            // |x|<|y|이면 x⁴<y⁴이라 답은 음수이다. 양수인 보기(부호만 바꾼 값 포함)는 조건 하나로 지워진다.
+          ] as Wrong[]).filter(([w]) => Number(w) < 0),
         },
         // 고른 네 조건의 [Q, m] 해시가 정답을 ② · ③에만 놓아 순서를 바꾸어 해시한다(HC10104 시험).
         seat([m, Q]),
@@ -1016,25 +1039,28 @@ const drafted: readonly HighSpec[] = [
     },
   }),
 
-  /* 새로운 것: 두 «옮긴 곱»의 등식을 전개해 더하고 빼서 합과 곱을 함께 얻는다. 공개한 cubes-from-shifted-product는
-   * 합이 주어지고 옮긴 곱 하나로 곱만 구한다. */
+  /* 새로운 것: 두 «옮긴 곱»의 등식을 전개해 더하고 빼서 합과 곱을 함께 얻고(해석 하나), 크기 조건 x>y로 차의
+   * 부호를 정해(해석 둘) 세제곱의 차를 구한다. 공개한 cubes-from-shifted-product는 합이 주어지고 옮긴 곱 하나로
+   * 곱만 구한다. d77aaeef4 재검토 3(99~101 «전개해서 더하고 빼면 끝난다»)으로 세제곱의 합을 묻던 것을 바꿨다.
+   * 조건을 고르는 법(차례 · 거름 · 열쇠)은 바꾸기 전과 같다 — 차시 전체 «같은 수» 열쇠로 다른 유형의 고른 조건이
+   * 밀리지 않게 한다. 두 수는 무리수이므로 답은 k√n 꼴이다. */
   spec<[number, number, number, number, number, number]>({
-    key: "cubes-from-two-shifted-products",
+    key: "cube-gap-from-two-shifted-products",
     format: "객관식",
     difficulty: "심화하",
-    title: "두 옮긴 곱으로 구하는 세제곱의 합",
+    title: "두 옮긴 곱과 크기 조건으로 구하는 세제곱의 차",
     ability: "reasoning",
-    plan: "두 식을 전개하여 빼면 합이, 더하면 곱이 나온다. 그 뒤 세제곱의 합의 변형식을 쓴다.",
-    why: "두 조건을 각각 합과 곱의 식으로 해석하고 연립하는 판단이 필요하다.",
+    plan: "두 식을 전개하여 빼면 합이, 더하면 곱이 나온다. 차의 제곱을 구해 x>y로 차를 정하고 세제곱의 차의 인수분해를 쓴다.",
+    why: "두 조건을 합과 곱의 식으로 해석해 연립하고, 크기 조건으로 차의 두 값 가운데 하나를 골라야 한다.",
     concepts: [1, 2],
-    pre: ["m3-02-01-c6", "m2-03-01-c5"],
-    prompt: "$(x+@)(y+@)=@$, $(x-@)(y-@)=@$일 때, $x^3+y^3$의 값은?",
+    pre: ["m3-02-01-c6", "m2-03-01-c5", ROOT],
+    prompt: "$x>y$인 두 실수 $x$, $y$에 대하여 $(x+@)(y+@)=@$, $(x-@)(y-@)=@$일 때, $x^3-y^3$의 값은?",
     args: [],
     more: {
       domain: "옮긴 수 a는 1~4, x+y는 ±1~8, xy는 ±1~15",
-      when: "x, y가 서로 다른 실수이도록 (x+y)²>4xy이다.",
+      when: "x, y가 서로 다른 실수이도록 (x+y)²>4xy이다. 두 수가 무리수이다((x+y)²-4xy가 제곱수가 아님).",
       branch: "합이 양수 / 음수",
-      load: "답의 절댓값 800 이하",
+      load: "x³+y³의 절댓값 800 이하",
       each: () =>
         spread(
           grid(span(1, 4), nonzero(8), nonzero(15)).map(([a, s, m]) => {
@@ -1053,33 +1079,45 @@ const drafted: readonly HighSpec[] = [
           (Math.abs(s ** 3 - 3 * m * s) > 800 && "값이 큼")
         );
       },
-      // x, y를 -x, -y로 바꾸면 두 등식이 맞바뀌고 답은 부호만 바뀐다.
+      // (x, y)를 (-y, -x)로 바꾸면 x>y가 그대로이고 두 등식이 맞바뀌며 합의 부호만 바뀐다. 답은 같다.
       twin: (a, _b, A, _c, _d, B) => `${a}|${Math.abs((A - B) / (2 * a))}|${(A + B) / 2 - a * a}`,
       same: (a, _b, A, _c, _d, B) => [pairOf((A - B) / (2 * a), (A + B) / 2 - a * a)],
       count: 4,
     },
     make(a, _b, A, _c, _d, B) {
       const [s, m] = [(A - B) / (2 * a), (A + B) / 2 - a * a];
-      const v = s ** 3 - 3 * m * s;
+      const D = s * s - 4 * m;
+      const n = squareFreePart(D);
+      const f = Math.sqrt(D / n);
+      const d = surd(f, n);
+      const k = f * (s * s - m);
       const lead = a === 1 ? "" : `${a}`;
-      const m2 = m + a * a;
+      // 모든 보기를 같은 근호의 배수로 둔다(정수 보기는 꼴만 보고 지워진다). 정답의 부호만 바꾼 값은 두지 않는다.
+      const wrong = (
+        [
+          [f * (s * s - 3 * m), "$x^2+xy+y^2$ 대신 $x^2-xy+y^2=(x+y)^2-3xy$를 곱했다."],
+          [f * (s * s + m), "$x^2+xy+y^2$을 $(x+y)^2+xy$로 계산했다."],
+          [f * (s * s - 2 * m), "$x^2+xy+y^2$에서 $xy$를 빠뜨려 $x^2+y^2$을 곱했다."],
+          [D * f, "$(x-y)^3$을 그대로 $x^3-y^3$으로 보았다."],
+          [f * (D - 3 * m), "$x^3-y^3=(x-y)^3+3xy(x-y)$에서 $3xy(x-y)$를 더하지 않고 뺐다."],
+        ] as [number, string][]
+      )
+        // x>y이면 x³>y³이라 답은 양수이다. 음수인 보기는 조건 하나로 지워진다.
+        .filter(([c]) => c > 0 && c !== k)
+        .map(([c, why]) => [surd(c, n), why] as Wrong);
       return aim(
         {
           branch: sign(s, "합이 양수", "합이 음수"),
           slots: [a, a, A, a, a, B],
-          answer: `$${v}$`,
+          answer: `$${surd(k, n)}$`,
+          roots: true,
           steps: [
             `두 식을 전개하면 $xy+${lead}(x+y)+${a * a}=${A}$, $xy-${lead}(x+y)+${a * a}=${B}$이다.`,
             `두 식을 빼면 $${2 * a}(x+y)=${A - B}$이므로 $x+y=${s}$이고, 두 식을 더하면 $2xy+${2 * a * a}=${A + B}$이므로 $xy=${m}$이다.`,
-            `$x^3+y^3=(x+y)^3-3xy(x+y)=${wrap(s)}^3-3\\times ${wrap(m)}\\times ${wrap(s)}=${v}$이다.`,
+            `$(x-y)^2=(x+y)^2-4xy=${wrap(s)}^2-4\\times ${wrap(m)}=${D}$이므로 $x-y=${d}$ 또는 $x-y=-${d}$이다. $x>y$이므로 $x-y>0$이고, $x-y=-${d}$는 버린다. 따라서 $x-y=${d}$이다.`,
+            `$x^3-y^3=(x-y)(x^2+xy+y^2)=(x-y)\\{(x+y)^2-xy\\}=${d}\\times (${s * s}${sgn(-m)})=${surd(k, n)}$이다.`,
           ],
-          wrong: [
-            [8 * s ** 3 - 6 * m * s, `두 식을 뺀 $${A - B}$를 $${2 * a}$가 아니라 $${a}$로 나누어 $x+y$를 두 배로 구했다.`],
-            [s ** 3 - 3 * m2 * s, `두 식을 더한 뒤 $${2 * a * a}$을 빼지 않아 $xy$를 $${m2}$로 구했다.`],
-            [s ** 3 + 3 * m * s, "$3xy(x+y)$를 빼지 않고 더했다."],
-            [s ** 3 - 3 * m, "$3xy$에 $x+y$를 곱하지 않았다."],
-            [s ** 3, "$(x+y)^3$을 그대로 $x^3+y^3$으로 보았다."],
-          ],
+          wrong,
         },
         seat([a, A, B]),
       );
@@ -1090,8 +1128,11 @@ const drafted: readonly HighSpec[] = [
       const [Av, Bv] = [int(A), int(B)];
       need((Av - Bv) % (2 * a) === 0 && (Av + Bv) % 2 === 0);
       const [S, M] = [(Av - Bv) / (2 * a), (Av + Bv) / 2 - a * a];
-      need(S * S > 4 * M);
-      return res(pow2(S, M, 3), eq("x+y", S), eq("xy", M));
+      const D = S * S - 4 * M;
+      need(D > 0 && squareRoot(D) === undefined);
+      // 다른 길: x³-y³=(x-y)³+3xy(x-y)=(x-y)(D+3xy). x-y=f√n(제곱 인수 f를 밖으로 낸 것)
+      const f = only(range(1, 40).filter((t) => D % (t * t) === 0 && squareFreePart(D / (t * t)) === D / (t * t)));
+      return res(`$${surd(f * (D + 3 * M), D / (f * f))}$`, eq("x+y", S), eq("xy", M));
     },
   }),
 
@@ -1263,7 +1304,7 @@ const drafted: readonly HighSpec[] = [
             `$xy=-${r}$이면 $(x-y)^2=${Q}+${2 * r}=${p * p}$이므로 $x-y=${p}$ 또는 $x-y=-${p}$이고, $x^2+xy+y^2=${Q - r}$이므로 $x^3-y^3$의 값은 $${w}$ 또는 $${-w}$이다.`,
             `$xy=-${r}$일 때 $x-y=\\pm ${p}$를 구했으나 $x^3-y^3$의 값을 둘 다 구하지는 않았다.`,
             `$x^3-y^3=(x-y)^3+3xy(x-y)$에 $x-y=\\pm ${p}$를 넣어 $${w}$, $${-w}$를 구해도 된다.`,
-            `$xy=-${r}$인데 $(x-y)^2$을 구할 때 $2xy$를 빼어 $${d * d}$로 계산하였다.`,
+            `$xy=-${r}$인데 $(x-y)^2$을 구할 때 $2xy$를 빼지 않고 더하여 $${d * d}$로 계산하였다.`,
             [0],
           ],
           `따라서 $x^3-y^3$의 값은 ${all}이다.`,
@@ -1688,7 +1729,7 @@ const drafted: readonly HighSpec[] = [
     concepts: [4],
     pre: [PYTHAGORAS, "m1-07-04-c3", ROOT],
     prompt:
-      "대각선의 길이가 $@$, 겉넓이가 $@$, 부피가 $@$인 직육면체가 있다. 이 직육면체의 세 모서리를 각각 한 모서리로 하는 세 정육면체의 부피의 합을 구하고, 그 과정을 서술하시오.",
+      "대각선의 길이가 $@$, 겉넓이가 $@$, 부피가 $@$인 직육면체가 있다. 이 직육면체의 한 꼭짓점에서 만나는 세 모서리를 각각 한 모서리로 하는 세 정육면체의 부피의 합을 구하고, 그 과정을 서술하시오.",
     args: [],
     more: {
       domain: "세 모서리 a≤b≤c는 1~14인 자연수(모두 같지는 않음)",
