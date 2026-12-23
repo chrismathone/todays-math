@@ -348,7 +348,7 @@ export function PracticeTeacher({
           onClassA4={(homeworkId, students) =>
             setClassA4({ homeworkId, students })
           }
-          onPrintSheet={(sheet, title, headline) =>
+          onPrintSheet={(sheet, title, headline, startDate) =>
             print(
               [
                 <div
@@ -362,6 +362,7 @@ export function PracticeTeacher({
                   </p>
                   <CheckGrid
                     sheet={sheet}
+                    startDate={startDate}
                     withPass={sheet.dictationScope !== "none"}
                     lateRows={new Set()}
                   />

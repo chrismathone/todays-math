@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import type { LearnStudent } from "@/contracts/studentAccount.contract";
 
+import { hardNavigate } from "@/lib/learn/hardNavigate";
 import { postLogout } from "./learnApi";
 import { useStudentChrome } from "./StudentChromeContext";
 import s from "./learn.module.css";
@@ -41,7 +41,6 @@ export function LearnTopBar({
   menu?: ReactNode;
 }) {
   const chrome = useStudentChrome();
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   // 오늘 날짜는 윗줄에(원장님 2026-12-23 «날짜도 헤더에») — 서버와 그림이 어긋나지 않게 화면에 붙은 뒤 적는다
@@ -60,8 +59,8 @@ export function LearnTopBar({
     const result = await postLogout();
     // 성공이면 서버가 준 학생 로그인 주소로 · 세션이 이미 없으면(401) 어차피 로그인으로
     if (result.ok || result.status === 401) {
-      router.replace(result.ok ? result.data.redirectTo : "/learn/login");
-      router.refresh();
+      // 페이지를 새로 연다 — `router.replace` + `refresh` 는 운영에서 새로고침이 이겨 윗줄만 사라진 화면이 남았다
+      hardNavigate(result.ok ? result.data.redirectTo : "/learn/login");
       return;
     }
     setPending(false);

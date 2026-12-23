@@ -12,6 +12,13 @@ import { notoSerifKR, pretendard } from "./fonts";
 export const metadata: Metadata = {
   title: "오늘 수학",
   description: "진도 기반 수학 시험지 자동 출제",
+  // 외부 수집 차단(원장님 2026-12-23) — 검색 · AI 수집에 안 남긴다. next.config 의 X-Robots-Tag 와 한 벌.
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: { index: false, follow: false, noimageindex: true },
+  },
 };
 
 export default function RootLayout({
