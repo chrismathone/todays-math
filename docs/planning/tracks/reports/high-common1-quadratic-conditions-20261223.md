@@ -127,3 +127,66 @@
 
 검사: `audit.ts HC10228` 걸린 것 0 · 변조 872/872 · 정답 번호 ①~⑤ 각 10 · 운영 대조 HC10228 겹침 0 · 지면 150행 배치 문제 0(학생용 52쪽 · 해설 77쪽) ·
 `highConditionItems`(16개) 등 8파일 142/142 · type-check · eslint 오류 0.
+
+## 3. HC10229 제한된 범위에서 항상 성립하는 이차부등식 — 30유형 150문항
+
+파일: `conditions/c29a.ts`(기본) · `c29b.ts`(응용) · `c29c.ts`(심화하) · `c29d.ts`(심화중) · `c29e.ts`(심화상), 이 차시의 표기 `c29kit.ts`, 검산 `check.ts`(범위에서 k 의 범위를 다시 세우는 `kOnSpan` · `spanOn` 등).
+모든 유형을 **범위에서의 최대 · 최소**로 푼다 — 축이 범위 안 · 왼쪽 · 오른쪽으로 경우를 나누고, 끝이 열렸는지와 등호를 발문에 적는다. 연립이차부등식을 풀어야 하는 유형은 없고(조건은 일차 또는 k 에 대한 이차부등식 하나), 근의 분리(HC10232)로 풀리는 유형도 없다. 그림이 꼭 필요한 유형이 없어 그림은 0장이다.
+
+| 난도 | 형식 | 유형 키 | 제목 | 능력 | 정답(5문항) |
+|---|---|---|---|---|---|
+| 기본 | 객관식 | `half-line-constant-minimum` | 한쪽으로 끝없는 범위에서 항상 성립하는 이차부등식의 상수항 k의 최솟값 | calculation | $-14$ · $-5$ · $11$ · $5$ · $8$ |
+| 기본 | 객관식 | `closed-range-bound-by-constant` | 닫힌 범위에서 이차식의 값이 항상 k보다 작거나 큰 k의 최솟값 또는 최댓값 | calculation | $5$ · $17$ · $-3$ · $-28$ · $9$ |
+| 기본 | 단답형 | `linear-coefficient-endpoints-integer-count` | 닫힌 범위에서 항상 0 이하인 이차식의 일차항의 계수 k가 되는 정수의 개수 | calculation | $7$ · $8$ · $6$ · $10$ · $1$ |
+| 기본 | 단답형 | `has-solution-closed-range-integer-minimum` | 닫힌 범위에 해가 적어도 하나 있는 이차부등식의 상수항 k의 최솟값 | understanding | $-7$ · $-5$ · $-15$ · $-12$ · $-9$ |
+| 기본 | 서술형 | `downward-closed-range-written` | 위로 볼록한 이차식이 닫힌 범위에서 항상 0 이상일 상수항 k의 범위 | reasoning | $k\ge 15$ · $k>5$ · $k\ge 30$ · $k>10$ · $k\ge -5$ |
+| 기본 | 서술형 | `parabola-below-line-on-range-written` | 닫힌 범위에서 포물선이 직선보다 아래쪽에 있도록 하는 k의 범위 | understanding | $k<-7$ · $k\le -17$ · $k<-21$ · $k\le 0$ · $k<-11$ |
+| 응용 | 객관식 | `open-range-endpoint-extreme` | 끝이 열린 범위에서 부호가 일정한 이차식의 상수항 k의 최댓값 또는 최솟값 | understanding | $-27$ · $-10$ · $-6$ · $24$ · $35$ |
+| 응용 | 객관식 | `half-line-no-solution-maximum` | 한쪽으로 끝없는 범위에 해가 없는 위로 볼록한 이차부등식의 상수항 k의 최댓값 | understanding | $-5$ · $-2$ · $17$ · $12$ · $4$ |
+| 응용 | 단답형 | `parabola-below-parabola-on-range` | 닫힌 범위에서 한 포물선이 다른 포물선보다 아래쪽에 있도록 하는 정수 k의 최댓값 | understanding | $-22$ · $-33$ · $-26$ · $-24$ · $-17$ |
+| 응용 | 단답형 | `both-signs-on-range-integer-count` | 닫힌 범위에서 이차식의 값이 양수인 곳과 음수인 곳이 모두 있는 정수 k의 개수 | problem_solving | $8$ · $10$ · $12$ · $16$ · $11$ |
+| 응용 | 서술형 | `parabola-below-line-slope-written` | 닫힌 범위에서 포물선이 직선보다 아래쪽에 있도록 하는 기울기 m의 범위 | reasoning | $-\dfrac{1}{2}<m<4$ · $-7\le m\le \dfrac{1}{2}$ · $\dfrac{11}{3}<m<5$ · $-7\le m\le -3$ · $\dfrac{4}{3}<m<3$ |
+| 응용 | 서술형 | `has-solution-endpoints-or-written` | 닫힌 범위에 해가 있는 이차부등식의 일차항의 계수 k의 범위 | reasoning | $k\le -3$ 또는 $k\ge 0$ · $k<1$ 또는 $k>5$ · $k\le -3$ 또는 $k\ge \dfrac{1}{3}$ · $k<-7$ 또는 $k>-2$ · $k\le 3$ 또는 $k\ge 6$ |
+| 심화하 | 객관식 | `judge-always-some-both-on-range` | 닫힌 범위에서 항상 성립할 조건, 해를 가질 조건, 두 부호가 모두 나올 조건에 대한 설명의 참과 거짓 | reasoning | ㄱ · ㄴ · ㄱ, ㄷ · ㄴ, ㄷ · ㄱ, ㄴ, ㄷ |
+| 심화하 | 객관식 | `letter-leading-fixed-axis-range-ends` | 이차항의 계수가 문자인 부등식이 닫힌 범위에서 항상 성립하도록 하는 k의 범위의 양 끝의 합 | problem_solving | $1$ · $4$ · $\dfrac{25}{4}$ · $\dfrac{32}{5}$ · $\dfrac{80}{7}$ |
+| 심화하 | 단답형 | `range-end-from-extreme-constant` | 항상 성립하도록 하는 k의 최댓값 또는 최솟값이 주어질 때 범위의 끝 a의 값 | problem_solving | $4$ · $-1$ · $1$ · $2$ · $-5$ |
+| 심화하 | 단답형 | `integer-x-only-constant-extreme` | 한쪽으로 끝없는 범위의 모든 정수 x에서 성립하도록 하는 상수항 k의 최솟값 또는 최댓값 | problem_solving | $-8$ · $5$ · $8$ · $7$ · $-4$ |
+| 심화하 | 서술형 | `half-line-moving-axis-written` | 축이 움직이는 이차식이 한쪽으로 끝없는 범위에서 항상 성립하도록 하는 k의 범위 | reasoning | $-\dfrac{5}{2}\le k\le 2$ · $-\dfrac{13}{4}\le k\le 3$ · $k<\dfrac{13}{6}$ · $-5<k<3$ · $k\le \dfrac{5}{4}$ |
+| 심화하 | 서술형 | `graph-between-two-lines-written` | 닫힌 범위에서 이차함수의 그래프가 두 직선 사이에 있도록 하는 상수항 k의 범위 | reasoning | $\dfrac{1}{4}<k<10$ · $5\le k\le 10$ · $6<k<\dfrac{39}{4}$ · $10\le k\le 18$ · $-\dfrac{5}{2}\le k\le 4$ |
+| 심화중 | 객관식 | `moving-axis-vertex-quadratic-range-ends` | 축과 꼭짓점의 값이 함께 움직이는 이차식이 닫힌 범위에서 항상 성립하도록 하는 k의 범위의 양 끝 | problem_solving | $-5$ · $7$ · $\dfrac{25}{4}$ · $\dfrac{3}{2}$ · $\dfrac{16}{3}$ |
+| 심화중 | 객관식 | `holds-on-one-range-not-other-integer-count` | 한 범위에서는 항상 성립하지만 다른 범위에서는 항상 성립하지는 않는 상수항 k가 되는 정수의 개수 | problem_solving | $7$ · $16$ · $9$ · $4$ · $5$ |
+| 심화중 | 단답형 | `two-variables-max-below-min-extreme` | 두 범위에서 따로 고른 두 수에 대하여 한 이차함수의 값이 다른 이차함수의 값보다 항상 크지 않도록 하는 k의 최댓값 또는 최솟값 | problem_solving | $-1$ · $11$ · $-6$ · $6$ · $-\dfrac{1}{2}$ |
+| 심화중 | 단답형 | `letter-leading-half-line-moving-axis-minimum` | 이차항의 계수가 문자인 부등식이 한쪽으로 끝없는 범위에서 항상 성립하도록 하는 k의 최솟값 | problem_solving | $\dfrac{5}{4}$ · $2$ · $\dfrac{8}{3}$ · $3$ · $\dfrac{5}{3}$ |
+| 심화중 | 서술형 | `moving-window-outside-roots-written` | k에 따라 움직이는 닫힌 범위에서 항상 성립하는 이차부등식의 k의 범위 | reasoning | $k<-4$ 또는 $k>2$ · $k\le 1$ 또는 $k\ge 6$ · $k<-4$ 또는 $k>4$ · $k\le -3$ 또는 $k\ge 3$ · $k<-3$ 또는 $k>4$ |
+| 심화중 | 서술형 | `letter-leading-has-solution-closed-range-written` | 이차항의 계수가 문자인 부등식을 만족시키는 x가 닫힌 범위에 적어도 하나 있도록 하는 k의 범위 | reasoning | $k>-9$ · $k\ge 3$ · $k>-4$ · $k\ge -8$ · $k>-16$ |
+| 심화상 | 객관식 | `constant-quadratic-in-k-integer-count` | 상수항이 k에 대한 이차식인 이차부등식이 닫힌 범위에서 항상 성립하도록 하는 정수 k의 개수 | problem_solving | $4$ · $6$ · $3$ · $9$ · $8$ |
+| 심화상 | 객관식 | `moving-window-least-constant-equation-product` | 길이가 일정한 범위가 움직일 때 항상 성립하도록 하는 상수항의 최솟값 또는 최댓값이 주어진 값이 되는 범위의 왼쪽 끝의 곱 | reasoning | $-27$ · $18$ · $14$ · $11$ · $10$ |
+| 심화상 | 단답형 | `linear-factor-sign-then-quadratic-extreme` | 일차식과 이차식의 곱이 닫힌 범위에서 부호가 일정하도록 하는 상수항 k의 최솟값 또는 최댓값 | reasoning | $4$ · $-3$ · $-7$ · $2$ · $-6$ |
+| 심화상 | 단답형 | `absolute-split-range-minimum` | 절댓값이 있는 식을 두 이차식으로 나누어 닫힌 범위에서 항상 성립하도록 하는 k의 최솟값 | problem_solving | $8$ · $16$ · $15$ · $6$ · $14$ |
+| 심화상 | 서술형 | `line-through-origin-between-parabolas-written` | 닫힌 범위에서 원점을 지나는 직선이 두 포물선 사이에 있도록 하는 기울기 k의 범위 | reasoning | $2\le k\le 4$ · $-2\le k\le 6$ · $3\le k\le 6$ · $4\le k\le 16$ · $0\le k\le 12$ |
+| 심화상 | 서술형 | `substitution-quadratic-in-quadratic-written` | 이차식을 한 문자로 치환한 부등식이 닫힌 범위에서 항상 성립하도록 하는 k의 범위 | reasoning | $k\ge 3$ · $k>\dfrac{49}{4}$ · $k\ge 15$ · $k>5$ · $k\ge -15$ |
+
+### 3.1 HC10229 검사 결과 (2026-12-24)
+
+| 검사 | 결과 |
+|---|---|
+| `audit.ts HC10229` | 15칸 · 150문항 · 걸린 것 0 · 객관식 정답 번호 ①~⑤ 각 10 |
+| 변조(`mutations.ts`, audit 안) | 967 / 967 거절 · 그대로 통과 0 |
+| 운영 대조(`compare-live.ts`, 읽기 전용) | 새 문항 4,650(승인 4,350 + HC10228 · HC10229) 가운데 HC10229 의 같은 글 0 · 같은 뼈대 0 · 이름만 바꾼 것 0 · 같은 문구 0 |
+| 지면(`lesson-rows.ts` → `textbook_sheet.ts`) | 150행 모두 배치 · 학생용 51쪽 · 해설 82쪽 · 문제 0 |
+| 시험 | `highConditionItems`(19개) · `highItems`(38) · `highSystemItems`(33) · `highEngineEntries`(6) · `highReasoningRegistry`(5) · `highRegistry`(10) · `highTypeCatalog`(7) · `highJosa`(20) — 8파일 138 / 138 통과 |
+| `npm run type-check` · eslint(바꾼 파일) | 오류 0 · 경고 0 |
+
+시험에 더한 것
+
+- **HC10229 의 같은 문항 열쇠**(`rangeKeyOf`) — 수로 적힌 범위와 이차부등식 하나를 읽어, 범위의 한 끝을 0 으로 옮기고(x 평행이동, x→−x 는 다른 끝에서 재어 작은 쪽), 이차항의 계수로 나누고(배수 · 부호, 부등호도 함께), k 를 옮기고 부호를 맞춘 열쇠. 한 유형 안에서도, 유형 사이에서도 같은 열쇠가 없다. 열쇠가 실제로 잡는지 손으로 만든 짝 다섯(x 평행이동 · x→−x · 양변 −2배 · k→−k+3 · 한쪽 범위의 x→−x)과 다른 범위 하나로 시험한다.
+  **열쇠가 재는 유형은 30개 가운데 13개다** — 그래프의 위아래 · f(x) 로 적은 식 · 이차항의 계수가 문자 · 치환 · 절댓값 · 곱 · 두 식이 든 유형은 읽지 않는다. 그 유형들은 유형 안의 문항끼리 범위 · 식을 손으로 견주었다. 재는 유형의 수를 13 으로 묶어 두어, 열쇠가 문항을 놓치기 시작하면 시험이 운다.
+- 판별식 열쇠(`quadKeys`)의 두 시험은 HC10228 에만 건다 — 범위가 붙은 차시에서는 판별식이 같아도 다른 문항이다.
+- 서술형 채점 기준: 원점을 지나는 직선 유형은 아래쪽 포물선을 한 끝에서만 보면 · 위쪽 포물선을 양 끝에서만 보면(꼭짓점이 범위 안일 때) 답이 달라지는지, 치환 유형은 t 의 범위를 잘못 잡는 세 길 가운데 하나가 답을 바꾸는지를 촘촘한 격자에서 직접 잰 극값으로 확인한다(풀이의 공식을 쓰지 않음).
+
+저작 중에 고친 것 가운데 다시 볼 만한 것
+
+- **해설 별책의 한 쪽을 넘던 서술형 넷** — 채점 기준이 단계의 글을 «기준» 과 «만점» 에 한 번씩 더 적어, 점수를 받는 단계의 글은 지면에 세 번 나온다. 원점을 지나는 직선 유형은 축이 범위 밖인 두 경우를 한 기준으로 묶고(기준 넷 → 셋) 머리 글을 점수 없는 단계로 옮겼다. 이차항의 계수가 문자인 «적어도 하나» 유형은 k<0 의 두 경우를 한 기준으로 묶고, 경계가 모두 정수인 인자로 바꿨다(한 문항의 분수 많게는 37개 → 6개). 두 직선 사이 · 움직이는 범위 유형은 문장만 줄였다. 각 줄의 중간값은 그 기준의 글 안에 남겼다(`methodEvidence`).
+- 변조가 통과하던 자리는 거의 «바꾼 값이 해설의 다른 자리에 우연히 있는 것» 이었다 — 두 범위 유형에서 한 범위의 끝을 옮기면 다른 범위의 끝값과 같아지는 인자, 일차식 곱 유형에서 일차식의 근을 옮겨도 답이 같은 인자. 인자를 바꾸거나 해설에 그 값을 사실로 묶었다.
+- 끝값 하나만 넣어 답이 정해지는 문항(«적어도 하나» 유형의 끝 경우)은 범위의 다른 끝이 놀아 변조에 걸렸다 — 꼭짓점의 경우가 답을 정하는 인자로 바꿨다.
+- 유형 사이의 같은 이차식(x²−6x+k≥0 · x²−4x+k≥0 · x²+6x+k≥0 등 넷)을 인자를 바꿔 없앴다. 움직이는 범위의 «곱» 유형은 한 경우만 본 풀이가 정답과 같은 값을 내는 인자(근 하나가 1)를 `need` 로 막았다.

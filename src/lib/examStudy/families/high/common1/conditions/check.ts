@@ -402,3 +402,32 @@ export function kOnSpan(f: Sum, rel: Rel, s: Span, mode: "all" | "some", quad: b
   );
 }
 const plusSum = (a: Sum, b: Sum) => minus(a, times(b, n(-1)));
+/** k+q 의 식 */
+export const kPlus = (v: Q, k = "k"): Sum => minus(E(k), rat(v.neg()));
+/** 발문의 수(글)로 x 의 범위를 만든다. 끝이 null 이면 그쪽으로 끝없다. */
+export const spanN = (lo: string | number | null, loIn: boolean, hi: string | number | null, hiIn: boolean): Span => ({
+  lo: lo === null ? null : val(E(String(lo))),
+  loIn,
+  hi: hi === null ? null : val(E(String(hi))),
+  hiIn,
+});
+/** 위로 끝없는 한 조각 [lo, ∞) 의 끝 */
+export function lowEnd(pieces: readonly Piece[]): { v: Q; inc: boolean } {
+  need(pieces.length === 1 && pieces[0].lo !== null && pieces[0].hi === null, "위로 끝없는 범위가 아닙니다.");
+  return { v: pieces[0].lo!, inc: pieces[0].loIn };
+}
+/** 아래로 끝없는 한 조각 (-∞, hi] 의 끝 */
+export function highEnd(pieces: readonly Piece[]): { v: Q; inc: boolean } {
+  need(pieces.length === 1 && pieces[0].lo === null && pieces[0].hi !== null, "아래로 끝없는 범위가 아닙니다.");
+  return { v: pieces[0].hi!, inc: pieces[0].hiIn };
+}
+/** 끝 v 위쪽(inc 이면 v 포함)의 가장 작은 정수 */
+export const intAbove = ({ v, inc }: { v: Q; inc: boolean }) => {
+  const f = Math.floor(qNum(v));
+  return v.d === BigInt(1) ? (inc ? Number(v.n) : Number(v.n) + 1) : f + 1;
+};
+/** 끝 v 아래쪽(inc 이면 v 포함)의 가장 큰 정수 */
+export const intBelow = ({ v, inc }: { v: Q; inc: boolean }) => {
+  const c = Math.ceil(qNum(v));
+  return v.d === BigInt(1) ? (inc ? Number(v.n) : Number(v.n) - 1) : c - 1;
+};
