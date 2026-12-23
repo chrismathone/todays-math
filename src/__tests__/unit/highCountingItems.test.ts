@@ -404,6 +404,38 @@ describe("경우의 수의 유형", () => {
         seen.set(k, `${f.id} #${v}`);
       }
   });
+  it("마을 그림 유형의 다섯 문항은 길의 짜임이 서로 다르다(색의 수 · 이름만 바꾼 그림을 막는다)", () => {
+    /** 마을 이름을 모두 바꾸어 본 길의 목록 가운데 가장 앞선 것. 같은 짜임이면 같은 열쇠가 나온다. */
+    const shape = (names: string[], edges: [string, string][]) => {
+      const perms = lines(names.map((_, i) => i));
+      let best = "";
+      for (const p of perms) {
+        const at = (u: string) => p[names.indexOf(u)];
+        const k = edges
+          .map(([a, b]) => [at(a), at(b)].sort((x, y) => x - y).join("-"))
+          .sort()
+          .join(" ");
+        if (!best || k < best) best = k;
+      }
+      return `${names.length}:${best}`;
+    };
+    let towns = 0;
+    for (const f of families) {
+      const keys = itemsOf(f).flatMap((item) => {
+        if (!item.figureSpec) return [];
+        try {
+          const { names, edges } = readTowns(item.figureSpec);
+          return [shape(names, edges)];
+        } catch {
+          return []; // 바둑판 길 그림
+        }
+      });
+      if (keys.length === 0) continue;
+      towns++;
+      expect(new Set(keys).size, f.id).toBe(keys.length);
+    }
+    expect(towns).toBeGreaterThan(0);
+  });
   it("그림이 있는 문항은 그림을 빼거나 바꾸면 검산과 저장에서 거절된다", () => {
     const drawn = families.filter((f) => f.representation !== "text");
     expect(drawn.length).toBeGreaterThan(0);

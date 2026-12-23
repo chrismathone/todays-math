@@ -2,7 +2,8 @@
  * HC10301 경우의 수 — 심화하 · 심화중.
  *
  * 경우를 나누는 기준을 먼저 세우고, 나눈 경우가 겹치지 않고 빠짐이 없는 까닭을 적는다.
- * 여사건으로 셀 때는 무엇의 여사건인지 적는다. 순열 · 조합의 수의 기호는 쓰지 않는다.
+ * 전체에서 빼어 셀 때는 무엇과 무엇으로 나뉘는지 적는다(«여사건»은 확률의 낱말이라 쓰지 않는다).
+ * 순열 · 조합의 수의 기호는 쓰지 않는다.
  */
 import { res } from "../../check";
 import { spec, type HighSpec } from "../../spec";
@@ -224,7 +225,7 @@ export const k01b: readonly HighSpec[] = [
     why: "어느 장수로 경우를 나눌지 정하고, 경우마다 남은 장수의 범위를 «적어도 한 장» 조건으로 다시 정해야 한다.",
     concepts: [1, 3],
     pre: [OR_RULE, LINEAR, HOW],
-    prompt: `한 장에 $1$점, $@$점, $@$점인 세 종류의 카드가 종류마다 충분히 많이 있다. 세 종류의 카드를 저마다 적어도 한 장씩 골라 점수의 합이 $@$점이 되게 하는 방법의 수는? (단, 같은 종류의 카드끼리는 서로 구별하지 않는다.)`,
+    prompt: `한 장에 $1$점, $@$점, $@$점인 세 종류의 카드가 종류마다 충분히 많이 있다. 세 종류의 카드를 저마다 적어도 한 장씩 골라 점수의 합이 $@$점이 되게 하는 방법의 수는? (단, 같은 종류의 카드끼리는 서로 구별하지 않고, 고르는 순서는 생각하지 않는다.)`,
     args: [
       [2, 3, 17, 1],
       [2, 5, 24, 2],
@@ -245,8 +246,11 @@ export const k01b: readonly HighSpec[] = [
         .concat(range(zs.length + 1, n).filter((z) => n - q * z >= p))
         .map((z) => Math.floor((n - q * z) / p))
         .reduce((s, k) => s + k, 0);
-      // y를 0부터 센 것
-      const y0 = per.map((k) => k + 1).reduce((s, k) => s + k, 0);
+      // y를 0부터 센 것: z의 범위도 x≥1 만으로 정해져 넓어진다.
+      const y0 = range(1, n)
+        .filter((z) => n - q * z - 1 >= 0)
+        .map((z) => Math.floor((n - q * z - 1) / p) + 1)
+        .reduce((s, k) => s + k, 0);
       return {
         branch: n % 2 ? "점수의 합이 홀수" : "점수의 합이 짝수",
         slots: [p, q, n],
@@ -271,7 +275,7 @@ export const k01b: readonly HighSpec[] = [
             ],
             [
               y0,
-              `$y$를 $0$부터 세어 $z$마다 하나씩 더 세어 $${y0}$개로 구했다.`,
+              `$${p}$점 카드는 고르지 않아도 된다고 보아 $y$를 $0$부터 세어 $${y0}$개로 구했다.`,
             ],
             [
               v + Math.floor((n - 1) / p),
@@ -381,19 +385,23 @@ export const k01b: readonly HighSpec[] = [
           ["A", 0, 2],
           ["B", 3, 4],
           ["C", 3, 0],
-          ["D", 6, 4],
-          ["E", 6, 0],
-          ["F", 9, 2],
+          ["D", 6, 2],
+          ["E", 9, 4],
+          ["F", 9, 0],
+          ["G", 12, 2],
         ],
         [
           ["A", "B"],
           ["A", "C"],
-          ["B", "D"],
-          ["C", "E"],
           ["B", "C"],
+          ["B", "D"],
+          ["C", "D"],
           ["D", "E"],
           ["D", "F"],
           ["E", "F"],
+          ["E", "G"],
+          ["F", "G"],
+          ["C", "F"],
         ],
       ],
       [
@@ -619,6 +627,11 @@ export const k01b: readonly HighSpec[] = [
       // 끊긴 길의 양 끝 교차로를 모두 지날 수 없다고 본 것
       const both = corner(table(A, B, [], [s, e]));
       const across = s[1] === e[1] ? "가로" : "세로";
+      // 끊긴 길의 끝 교차로 e까지 가는 길: 끊긴 길 쪽의 수를 더하지 않는다.
+      const atE = t[e[1]][e[0]];
+      const fullE = corner(table(A, e, []));
+      const endT = across === "가로" ? "오른쪽 끝" : "위쪽 끝";
+      const otherSide = across === "가로" ? "아래쪽" : "왼쪽";
       for (let y = 0; y <= h; y++)
         for (let x = 0; x <= w; x++) {
           for (const nb of [
@@ -638,8 +651,21 @@ export const k01b: readonly HighSpec[] = [
         steps: [
           `가장 짧은 거리로 가려면 오른쪽으로 $${w}$칸, 위쪽으로 $${h}$칸만 가야 하므로, 어느 교차로에 이르는 길은 바로 왼쪽 교차로에서 오거나 바로 아래쪽 교차로에서 온다. 두 경우는 겹치지 않으므로 그 교차로까지 가는 길의 수는 두 교차로까지의 수를 더한 것이다.`,
           row(
-            `끊긴 ${across} 길로는 올 수 없으므로 그 길 쪽의 수는 더하지 않는다. A부터 아래쪽 줄에서 위쪽 줄로 차례로 구하면 ${tableT(t)}이다.`,
-            `교차로마다 더하는 방법은 썼으나 끊긴 길에서 더하지 말아야 할 수를 잘못 처리했다.`,
+            `끊긴 ${across} 길로는 올 수 없으므로, 끊긴 길의 ${endT} 교차로에는 끊긴 길 쪽의 수를 더하지 않고 바로 ${otherSide} 교차로에서 오는 수만 센다. 그 교차로까지 가는 길은 $${atE}$가지이다.`,
+            `교차로마다 왼쪽과 아래쪽 교차로의 수를 더한다는 것은 썼으나 끊긴 길을 처리하지 못했다.`,
+            [
+              `끊긴 길의 ${endT} 교차로까지 가는 길을 A에서부터 직접 늘어놓으면 끊긴 길을 지나지 않는 것은 $${atE}$가지이다.`,
+              atE,
+            ],
+            [
+              `끊긴 길을 그대로 있다고 보아 끊긴 길의 ${endT} 교차로까지를 $${fullE}$가지로 셌다.`,
+              fullE,
+            ],
+            atE,
+          ),
+          row(
+            `A부터 아래쪽 줄에서 위쪽 줄로 교차로마다 차례로 구하면 ${tableT(t)}이다. 따라서 B까지 가는 가장 짧은 길은 $${v}$가지이다.`,
+            `끊긴 길을 바르게 처리했으나 B까지 교차로의 수를 하나 이상 잘못 더했다.`,
             [
               `끊긴 길이 없을 때의 $${full}$가지에서 끊긴 길을 지나는 $${before}\\times ${after}=${before * after}$가지를 빼도 $${full}-${before * after}=${v}$이다.`,
               v,
@@ -650,14 +676,7 @@ export const k01b: readonly HighSpec[] = [
             ],
             v,
           ),
-          row(
-            `따라서 B까지 가는 가장 짧은 길은 $${v}$가지이다.`,
-            `교차로의 수는 구했으나 B에 이르는 수를 읽지 못했다.`,
-            [`B의 바로 왼쪽과 바로 아래쪽 교차로의 수를 더해도 $${v}$이다.`, v],
-            [`끊긴 길을 그대로 있다고 보아 $${full}$가지로 구했다.`, full],
-            v,
-          ),
-          `끊긴 길을 지나는 길은 모두 빠졌고, 남은 길은 모두 한 번씩 세어졌다.`,
+          `끊긴 길을 지나는 길은 모두 빠졌고, 남은 길은 왼쪽에서 오는 것과 아래쪽에서 오는 것으로 나뉘어 한 번씩 세어졌다.`,
           `구하는 경우의 수는 $${v}$이다.`,
         ],
         figure: gridFigure(
@@ -680,7 +699,23 @@ export const k01b: readonly HighSpec[] = [
         "칸의 수가 그림과 다릅니다.",
       );
       const v = streets.shortest(A, B).length;
-      return { answer: v, facts: [[v], [v]], drawn: streets.drawn };
+      // 직사각형 안에서 그림에 없는 단위 길을 찾고, 그 위쪽 · 오른쪽 끝 교차로까지의 길을 센다.
+      const missing: Pt[] = [];
+      for (let y = A[1]; y <= B[1]; y++)
+        for (let x = A[0]; x <= B[0]; x++)
+          for (const nb of [
+            [x + 1, y],
+            [x, y + 1],
+          ] as Pt[])
+            if (
+              nb[0] <= B[0] &&
+              nb[1] <= B[1] &&
+              !streets.steps.has(`${x},${y}|${nb[0]},${nb[1]}`)
+            )
+              missing.push(nb);
+      need(missing.length === 1, "끊긴 길이 한 군데가 아닙니다.");
+      const atE = streets.shortest(A, missing[0]).length;
+      return { answer: v, facts: [[atE], [v]], drawn: streets.drawn };
     },
   }),
   spec({
@@ -751,7 +786,7 @@ export const k01b: readonly HighSpec[] = [
           `판별식을 $D$라 하면 $D=a^2-4\\times ${c}b=a^2-${4 * c}b$이다.`,
           row(
             `${word} $D${rel}0$이어야 하고, ${eqWord}. 따라서 $${bound}$이고, $a$의 값으로 경우를 나누면 $a=1, 2, 3, 4, 5, 6$일 때 이것을 만족시키는 $b$의 개수는 차례로 ${per.map((k) => `$${k}$`).join(", ")}이다.`,
-            `판별식은 세웠으나 근의 조건에 맞는 부등식을 세우지 못했다.`,
+            `근의 조건에 맞는 부등식은 세웠으나 $a$의 값마다 $b$의 개수를 하나 이상 잘못 세었다.`,
             [
               `$b$의 값으로 경우를 나누어 $a^2${rel}${4 * c}b$인 $a$를 세어도 ${byB.map((k) => `$${k}$`).join(", ")}개로 모두 $${v}$가지이다.`,
               v,
@@ -768,7 +803,7 @@ export const k01b: readonly HighSpec[] = [
           ),
           row(
             `$a$의 값이 다르면 겹치지 않으므로 합의 법칙에 의하여 $${sumT(per)}$이다.`,
-            `$a$의 값마다 $b$의 개수를 세었으나 하나 이상 잘못 세었거나 더하지 못했다.`,
+            `$a$의 값마다 $b$의 개수는 바르게 세었으나 더하지 못했다.`,
             [
               `$(a, b)$의 순서쌍 $36$개마다 $D$의 부호를 확인해 세어도 $${v}$가지이다.`,
               v,
@@ -820,18 +855,29 @@ export const k01b: readonly HighSpec[] = [
     pre: [AND_RULE, OR_RULE, ADD_OR_TIMES],
     figure: { only: "마을 사이에 바로 이어진 길", both: "마을의 수" },
     prompt: `그림과 같이 마을 $@$개 사이에 길 $@$개가 있다. 서로 다른 $@$가지 색 가운데에서 골라 마을마다 깃발을 하나씩 세우는데, 길로 바로 이어진 두 마을에는 서로 다른 색의 깃발을 세우는 경우의 수는? (단, 길로 바로 이어지지 않은 두 마을에는 같은 색의 깃발을 세워도 되고, 쓰지 않는 색이 있어도 된다.)`,
+    // 덧붙는 마을은 네모의 마을 한 곳이나, 길로 이어진 두 곳에만 이어진다(어느 경우든 피할 색의 수가 정해진다).
     args: [
-      [4, null, 1],
-      [3, null, 2],
-      [3, ["E", ["B"], 8, 0], 3],
-      [4, ["E", ["A", "B"], 2, -3], 4],
-      [5, null, 5],
-    ] as [
-      k: number,
-      extra: [string, string[], number, number] | null,
-      at: At,
-    ][],
-    make(k: number, extra: [string, string[], number, number] | null, at: At) {
+      [4, [], 1],
+      [
+        3,
+        [
+          ["E", ["B"], 7, -2],
+          ["F", ["D"], -3, 6],
+        ],
+        2,
+      ],
+      [3, [["E", ["B"], 7, -2]], 3],
+      [4, [["E", ["A", "B"], 2, -3]], 4],
+      [
+        5,
+        [
+          ["E", ["A", "B"], 2, -3],
+          ["F", ["C", "D"], 2, 7],
+        ],
+        5,
+      ],
+    ] as [k: number, extras: [string, string[], number, number][], at: At][],
+    make(k: number, extras: [string, string[], number, number][], at: At) {
       const towns: Town[] = [
         ["A", 0, 0],
         ["B", 4, 0],
@@ -844,25 +890,38 @@ export const k01b: readonly HighSpec[] = [
         ["C", "D"],
         ["D", "A"],
       ];
-      if (extra) {
-        towns.push([extra[0], extra[2], extra[3]]);
-        for (const u of extra[1]) roads.push([u, extra[0]]);
+      for (const [name, adj, x, y] of extras) {
+        towns.push([name, x, y]);
+        for (const u of adj) roads.push([u, name]);
       }
+      const extra = extras.length > 0;
       const same = k * (k - 1) * (k - 1);
       const diff = k * (k - 1) * (k - 2) * (k - 2);
       const sq = same + diff;
-      const e = extra ? k - extra[1].length : 1;
+      const es = extras.map(([, adj]) => k - adj.length);
+      const e = es.reduce((s, x) => s * x, 1);
       const v = sq * e;
+      const names = extras.map(([n]) => n).join(", ");
+      const eT = es.length > 1 ? `${timesT(es)}=${e}` : `${e}`;
       const tail = extra
-        ? `마지막으로 ${extra[0]}는 길로 이어진 ${extra[1].join(", ")}의 색을 피하므로${extra[1].length === 2 ? ` (${extra[1].join(", ")}의 색은 서로 다르다)` : ""} $${k}-${extra[1].length}=${e}$가지씩이고, 곱의 법칙에 의하여 $${sq}\\times ${e}=${v}$이다.`
+        ? `마지막으로 ${extras
+            .map(
+              ([n, adj], i) =>
+                `${n}는 길로 이어진 ${adj.join(", ")}의 색을 피하므로${adj.length === 2 ? ` (${adj.join(", ")}의 색은 서로 다르다)` : ""} $${k}-${adj.length}=${es[i]}$가지`,
+            )
+            .join(
+              ", ",
+            )}씩이고, 곱의 법칙에 의하여 $${sq}\\times ${timesT(es)}=${v}$이다.`
         : `따라서 구하는 경우의 수는 $${same}+${diff}=${v}$이다.`;
       const times = (x: number) => (extra ? x * e : x);
+      const timesTail = (x: number) =>
+        extra ? `에 $${eT}$를 곱해 $${x * e}$` : "";
       const allDiff = k >= 4 ? k * (k - 1) * (k - 2) * (k - 3) : 0;
       return {
         branch: extra
-          ? extra[1].length === 2
+          ? extras.some(([, adj]) => adj.length === 2)
             ? "세모가 붙은 네모"
-            : "한 마을이 더 달린 네모"
+            : "마을이 더 달린 네모"
           : "네모",
         slots: [towns.length, roads.length, k],
         answer: `$${v}$`,
@@ -880,33 +939,33 @@ export const k01b: readonly HighSpec[] = [
           [
             [
               times(diff),
-              `A와 C의 색이 같은 경우를 빠뜨려 ${extra ? `$${diff}\\times ${e}=${diff * e}$` : `$${diff}$`}로 구했다.`,
+              `A와 C의 색이 같은 경우를 빠뜨려 $${diff}$${timesTail(diff)}로 구했다.`,
             ],
             [
               times(same),
-              `A와 C의 색이 다른 경우를 빠뜨려 ${extra ? `$${same}\\times ${e}=${same * e}$` : `$${same}$`}로 구했다.`,
+              `A와 C의 색이 다른 경우를 빠뜨려 $${same}$${timesTail(same)}로 구했다.`,
             ],
             [
               times(same + k * (k - 1) ** 3),
-              `A와 C의 색이 다른 경우에도 B와 D가 한 색만 피한다고 보아 $${same}+${k * (k - 1) ** 3}=${same + k * (k - 1) ** 3}$${extra ? `에 $${e}$를 곱해 $${(same + k * (k - 1) ** 3) * e}$` : ""}로 구했다.`,
+              `A와 C의 색이 다른 경우에도 B와 D가 한 색만 피한다고 보아 $${same}+${k * (k - 1) ** 3}=${same + k * (k - 1) ** 3}$${timesTail(same + k * (k - 1) ** 3)}로 구했다.`,
             ],
             [
               times(sq + k * (k - 1)),
-              `A와 C가 같은 경우와 B와 D가 같은 경우를 따로 세어 더해, 둘 다 같은 $${k * (k - 1)}$가지를 두 번 세어 $${sq + k * (k - 1)}$${extra ? `에 $${e}$를 곱해 $${(sq + k * (k - 1)) * e}$` : ""}로 구했다.`,
+              `A와 C의 색이 같은 $${same}$가지와 B와 D의 색이 같은 $${same}$가지${allDiff ? `, 네 마을의 색이 모두 다른 $${allDiff}$가지` : ""}를 더하면서 두 쌍이 모두 같은 $${k * (k - 1)}$가지를 빼지 않아 $${[same, same, allDiff].filter((x) => x > 0).join("+")}=${sq + k * (k - 1)}$${timesTail(sq + k * (k - 1))}로 구했다.`,
             ],
             [
               times(k * (k - 1) ** 3),
-              `D도 C의 색만 피하면 된다고 보아 $${k}\\times ${k - 1}\\times ${k - 1}\\times ${k - 1}=${k * (k - 1) ** 3}$${extra ? `에 $${e}$를 곱해 $${k * (k - 1) ** 3 * e}$` : ""}로 구했다.`,
+              `D도 C의 색만 피하면 된다고 보아 $${k}\\times ${k - 1}\\times ${k - 1}\\times ${k - 1}=${k * (k - 1) ** 3}$${timesTail(k * (k - 1) ** 3)}로 구했다.`,
             ],
             [
-              times(k * (k - 1) * (k - 2) * (k - 2) + k * (k - 1) * (k - 2)),
-              `A와 C의 색이 같은 경우에 B와 D가 서로 달라야 한다고 보아 $${k}\\times ${k - 1}\\times ${k - 2}=${k * (k - 1) * (k - 2)}$를 더해 ${extra ? `$${diff + k * (k - 1) * (k - 2)}\\times ${e}=${(diff + k * (k - 1) * (k - 2)) * e}$` : `$${diff}+${k * (k - 1) * (k - 2)}=${diff + k * (k - 1) * (k - 2)}$`}로 구했다.`,
+              times(diff + k * (k - 1) * (k - 2)),
+              `A와 C의 색이 같은 경우에 B와 D가 서로 달라야 한다고 보아 $${k}\\times ${k - 1}\\times ${k - 2}=${k * (k - 1) * (k - 2)}$를 더해 $${diff}+${k * (k - 1) * (k - 2)}=${diff + k * (k - 1) * (k - 2)}$${timesTail(diff + k * (k - 1) * (k - 2))}로 구했다.`,
             ],
             ...(allDiff
               ? ([
                   [
                     times(allDiff),
-                    `네 마을의 색이 모두 달라야 한다고 보아 $${k}\\times ${k - 1}\\times ${k - 2}\\times ${k - 3}=${allDiff}$${extra ? `에 $${e}$를 곱해 $${allDiff * e}$` : ""}로 구했다.`,
+                    `네 마을의 색이 모두 달라야 한다고 보아 $${k}\\times ${k - 1}\\times ${k - 2}\\times ${k - 3}=${allDiff}$${timesTail(allDiff)}로 구했다.`,
                   ],
                 ] as [number, string][])
               : []),
@@ -914,15 +973,15 @@ export const k01b: readonly HighSpec[] = [
               ? ([
                   [
                     sq,
-                    `${extra[0]}에 깃발을 세우는 경우를 빠뜨려 $${sq}$로 구했다.`,
+                    `${names}에 깃발을 세우는 경우를 빠뜨려 $${sq}$로 구했다.`,
                   ],
                   [
-                    sq * k,
-                    `${extra[0]}는 아무 색이나 고를 수 있다고 보아 $${sq}\\times ${k}=${sq * k}$로 구했다.`,
+                    sq * k ** es.length,
+                    `${names}는 아무 색이나 고를 수 있다고 보아 $${sq}\\times ${timesT(es.map(() => k))}=${sq * k ** es.length}$로 구했다.`,
                   ],
                   [
-                    sq + e,
-                    `${extra[0]}의 $${e}$가지를 곱하지 않고 더해 $${sq}+${e}=${sq + e}$로 구했다.`,
+                    sq + es.reduce((s, x) => s + x, 0),
+                    `${names}의 가짓수를 곱하지 않고 더해 $${[sq, ...es].join("+")}=${sq + es.reduce((s, x) => s + x, 0)}$로 구했다.`,
                   ],
                 ] as [number, string][])
               : ([
@@ -969,8 +1028,8 @@ export const k01b: readonly HighSpec[] = [
     pre: [AND_RULE, OR_RULE, ADD_OR_TIMES],
     prompt: `$0$부터 $@$까지의 숫자 가운데에서 같은 숫자를 여러 번 써도 되도록 골라 세 자리 자연수를 만들 때, 각 자리의 숫자의 합이 $3$의 배수인 수의 개수는?`,
     args: [
-      [5, 1],
-      [4, 2],
+      [5, 2],
+      [4, 1],
       [6, 3],
       [7, 4],
       [8, 5],
@@ -993,7 +1052,11 @@ export const k01b: readonly HighSpec[] = [
           .every((ch) => Number(ch) <= d),
       );
       const total = nums.length;
-      const lead0 = (d + 1) ** 3 / 3;
+      // 백의 자리에 0이 오는 것까지 센 것: 000부터 세 자리를 모두 센다.
+      const lead0 = count(
+        tuples([digits, digits, digits]),
+        ([x, y, z]) => (x + y + z) % 3 === 0,
+      );
       const distinct = count(nums, (x) => {
         const s = String(x).split("");
         return (
@@ -1042,14 +1105,10 @@ export const k01b: readonly HighSpec[] = [
         wrong: placed(
           v,
           [
-            ...(Number.isInteger(lead0)
-              ? ([
-                  [
-                    lead0,
-                    `백의 자리에 $0$이 오는 것까지 세어 $${d + 1}$개의 숫자로 만든 $${(d + 1) ** 3}$개의 $3$분의 $1$인 $${lead0}$으로 구했다.`,
-                  ],
-                ] as [number, string][])
-              : []),
+            [
+              lead0,
+              `백의 자리에도 $0$이 올 수 있다고 보아 백의 자리에서 나머지가 $0$인 숫자를 $${c[0]}$개로 세어 $${lead0}$개로 구했다.`,
+            ],
             [
               total - v,
               `합이 $3$의 배수가 아닌 수의 개수 $${total}-${v}=${total - v}$를 답으로 썼다.`,
@@ -1059,6 +1118,15 @@ export const k01b: readonly HighSpec[] = [
               `서로 다른 숫자만 써야 한다고 보아 $${distinct}$개로 구했다.`,
             ],
             [noZero, `숫자 $0$을 쓰지 않는 수만 세어 $${noZero}$개로 구했다.`],
+            // 2, 5의 배수처럼 일의 자리만 보고 가른 것. 답과 같아지면 넣지 않는다.
+            ...(d * (d + 1) * c[0] !== v
+              ? ([
+                  [
+                    d * (d + 1) * c[0],
+                    `일의 자리의 숫자가 $3$의 배수이면 $3$의 배수라고 보아 $${prodT([d, d + 1, c[0]])}$로 구했다.`,
+                  ],
+                ] as [number, string][])
+              : []),
             [
               sameRes,
               `세 숫자의 나머지가 모두 같은 경우만 세어 $${sameRes}$개로 구했다.`,
@@ -1066,10 +1134,6 @@ export const k01b: readonly HighSpec[] = [
             [
               oneEach,
               `세 숫자의 나머지가 모두 다른 경우만 세어 $${oneEach}$개로 구했다.`,
-            ],
-            [
-              sameRes + oneEach + cf[0] * c[0],
-              `백의 자리 숫자의 나머지가 $0$인 경우를 두 번 세어 $${sameRes + oneEach}+${cf[0] * c[0]}=${sameRes + oneEach + cf[0] * c[0]}$으로 구했다.`,
             ],
             [
               total,
@@ -1132,8 +1196,8 @@ export const k01b: readonly HighSpec[] = [
         v += js.length;
         rows.push(
           js.length
-            ? `$500$원짜리가 $${i}$개이면 남은 $${R}$원을 $100$원짜리 $j$개와 $50$원짜리로 내는데, $50$원짜리가 $${c}$개 이하이려면 $100j\\geq ${R}-${50 * c}=${R - 50 * c}$이어야 하므로 $j$는 ${js.map((j) => `$${j}$`).join(", ")}의 $${js.length}$가지`
-            : `$500$원짜리가 $${i}$개이면 남은 $${R}$원은 $100$원짜리와 $50$원짜리를 모두 써도 $${100 * b}+${50 * c}=${100 * b + 50 * c}$원까지만 낼 수 있어 $0$가지`,
+            ? `$500$원짜리가 $${i}$개이면 남은 $${R}$원을 $100$원짜리 $j$개와 $50$원짜리로 낸다. $100j$는 남은 $${R}$원을 넘을 수 없고 $j$는 가진 $${b}$개를 넘을 수 없으므로 $j\\leq ${Math.min(b, Math.floor(R / 100))}$이다. 또 $50$원짜리가 $${c}$개 이하이려면 $100j\\geq ${R}-${50 * c}=${R - 50 * c}$이어야 하므로 $j$는 ${js.map((j) => `$${j}$`).join(", ")}의 $${js.length}$가지이다.`
+            : `$500$원짜리가 $${i}$개이면 남은 $${R}$원은 $100$원짜리와 $50$원짜리를 모두 써도 $${100 * b}+${50 * c}=${100 * b + 50 * c}$원까지만 낼 수 있어 $0$가지이다.`,
         );
       }
       need(per.length >= 2, "경우가 하나뿐입니다.");
@@ -1144,7 +1208,7 @@ export const k01b: readonly HighSpec[] = [
         steps: [
           `$500$원짜리의 개수로 경우를 나눈다. $500$원짜리의 개수가 다르면 지불하는 방법도 다르므로 경우끼리 겹치지 않는다.`,
           `$100$원짜리의 개수를 정하면 남은 금액을 $50$원짜리로 내야 하므로 $50$원짜리의 개수는 하나로 정해진다.`,
-          `${rows.join(", ")}이다.`,
+          rows.join(" "),
           `따라서 구하는 방법의 수는 $${sumT(per)}$이다.`,
         ],
       };
@@ -1176,7 +1240,7 @@ export const k01b: readonly HighSpec[] = [
     args: [
       [4, 0],
       [5, 0],
-      [4, 1],
+      [6, 1],
       [5, 1],
       [5, 2],
     ] as [n: number, k: number][],
@@ -1186,8 +1250,11 @@ export const k01b: readonly HighSpec[] = [
       const pick = k === 0 ? 1 : k === 1 ? n : (n * (n - 1)) / 2;
       const v = pick * D[m];
       const build = (t: number): string[] => {
+        // 4명 이상을 세울 때만 2명의 값을 쓴다.
         const out = [
-          `자기 선물을 받는 학생이 한 명도 없는 경우는 $2$명이면 서로 바꾸는 $1$가지, $3$명이면 차례로 돌려 받는 두 방향의 $2$가지이다.`,
+          t > 3
+            ? `자기 선물을 받는 학생이 한 명도 없는 경우는 $2$명이면 서로 바꾸는 $1$가지, $3$명이면 차례로 돌려 받는 두 방향의 $2$가지이다.`
+            : `$3$명이 아무도 자기 선물을 받지 않는 경우는 차례로 돌려 받는 두 방향의 $2$가지이다.`,
         ];
         for (let s = 4; s <= t; s++)
           out.push(
@@ -1237,7 +1304,7 @@ export const k01b: readonly HighSpec[] = [
     title: "끊긴 길이 있는 바둑판 길에서 한 지점을 피해 가는 길",
     ability: "problem_solving",
     plan: "끊긴 길을 뺀 가장 짧은 길 전체에서, P를 지나는 길을 P까지의 길과 P부터의 길의 곱으로 구해 뺀다.",
-    why: "끊긴 길을 처리하는 판단과 P를 지나는 길을 여사건으로 빼는 판단이 함께 필요하다.",
+    why: "끊긴 길을 처리하는 판단과, 전체에서 P를 지나는 길을 빼는 판단이 함께 필요하다.",
     concepts: [1, 2, 5],
     pre: [OR_RULE, AND_RULE, ADD_OR_TIMES],
     figure: { only: "길의 모양과 끊긴 길, P의 자리", both: "출발점과 도착점" },
@@ -1332,10 +1399,10 @@ export const k01b: readonly HighSpec[] = [
         slots: [w, h],
         answer: `$${v}$`,
         steps: [
-          `가장 짧은 거리로 가려면 오른쪽과 위쪽으로만 가야 하므로, 각 교차로까지 가는 길의 수는 바로 왼쪽과 바로 아래쪽 교차로까지의 수를 더한 것이다. 끊긴 길로는 더하지 않는다.`,
-          `A에서 B까지 가는 길 전체에서 P를 지나는 길을 빼어 구한다. P를 지나지 않는 길은 P를 지나는 길의 여사건이다.`,
+          `가장 짧은 거리로 가려면 오른쪽과 위쪽으로만 가야 한다. 그러므로 어느 교차로에 이르는 길은 바로 왼쪽 교차로에서 오거나 바로 아래쪽 교차로에서 온다. 각 교차로까지 가는 길의 수는 그 두 교차로까지의 수를 더한 것이고, 끊긴 길 쪽의 수는 더하지 않는다.`,
+          `A에서 B까지 가는 길은 P를 지나는 길과 지나지 않는 길로 나뉘고, 둘은 겹치지 않는다. 그러므로 A에서 B까지 가는 길 전체에서 P를 지나는 길을 빼어 구한다.`,
           row(
-            `A에서 B까지 가는 가장 짧은 길은 ${tableT(table(A, B, [gone]))}이므로 $${T}$가지이다.`,
+            `A가 있는 맨 아래쪽 줄부터 위쪽 줄로 차례로 구하면 ${tableT(table(A, B, [gone]))}이다. 따라서 A에서 B까지 가는 가장 짧은 길은 $${T}$가지이다.`,
             `교차로마다 더하는 방법은 썼으나 끊긴 길에서 더하지 말아야 할 수를 잘못 처리했다.`,
             [
               `끊긴 길이 없을 때의 $${full}$가지에서 끊긴 길을 지나는 $${full - T}$가지를 빼도 $${T}$가지이다.`,
@@ -1455,7 +1522,7 @@ export const k01b: readonly HighSpec[] = [
               v,
             ],
             [
-              `$a${r1} b$의 등호를 잘못 읽어 $a$의 개수를 ${ca2.map((x) => `$${x}$`).join(", ")}로 세어 $${slipV}$가지로 구했다.`,
+              `${r1 === "<" || r1 === ">" ? `$a${r1} b$를 $a${swap(r1)} b$로 잘못 읽어` : `$a${r1} b$의 등호를 빠뜨려 $a${swap(r1)} b$로 읽고`} $a$의 개수를 ${ca2.map((x) => `$${x}$`).join(", ")}로 세어 $${slipV}$가지로 구했다.`,
               slipV,
             ],
             v,
