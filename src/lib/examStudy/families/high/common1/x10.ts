@@ -12,10 +12,16 @@
  *   없다.
  * - multipliers-and-remainders: ㄱㄴㄷ의 주장을 손으로 적은 유형이어서 조건을 넓힐 수 없다.
  */
-import { remark } from "../more";
-import { more, type HighExpansion, type Wrong } from "../spec";
+import { remark, reline, retext } from "../more";
+import {
+  more,
+  type HighCase,
+  type HighExpansion,
+  type More,
+  type Wrong,
+} from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
-import { C, X, expand, value } from "./linear";
+import { C, X, chain, expand, value } from "./linear";
 import { x10Extra } from "./x10extra";
 import { distinct, gcd, least, points, turn } from "./x10kit";
 
@@ -23,7 +29,7 @@ export { points };
 
 export const x10: HighExpansion = {
   lesson: "HC10110",
-  more: {
+  more: branchJosa({
     "value-from-a-quadratic-remainder": more<
       [number, number, [number, number], number]
     >({
@@ -173,8 +179,40 @@ export const x10: HighExpansion = {
         (!distinct([r, s, t]) && "근이 겹침") ||
         (Math.min(r, s) > 0 && "음수인 근이 없음"),
       count: 5,
-      twin: (r, s, t) => least(`${r},${s}|${t}`, `${-s},${-r}|${-t}`),
+      // 나누어떨어짐을 설명하는 부분(9점 가운데 4점)은 나누는 식의 두 근만 쓴다. 남은 근 t만 다른 두 문항은 설명이
+      // 글자까지 같다(재검토 5: 52와 53) — 열쇠에 t를 넣지 않는다.
+      twin: (r, s) => least(`${r},${s}`, `${-s},${-r}`),
       same: (r, s, t) => [points([r, s, t], [0, 0, 0]).replace("p:", "z:")],
+      patch: (item, r, s) => {
+        const D = chain([r, s]);
+        // 재검토 2: 발문이 «나머지를 ax+b로 놓아» 설명하라고 하므로 몫을 다시 나누는 풀이는 대안에서 뺀다. 기준 2의
+        // 만점에 «나머지가 0이므로 나누어떨어진다»는 결론을 넣는다.
+        const out = remark(
+          remark(
+            remark(
+              item,
+              0,
+              2,
+              `나머지의 차수가 나누는 식의 차수보다 낮다는 까닭을 밝혔으면 일차 이하의 나머지를 다른 문자로 놓아도 된다.`,
+            ),
+            1,
+            0,
+            `${(item.steps[1] as readonly string[])[0]} 따라서 나머지가 $0$이므로 $f(x)$는 $${D}$로 나누어떨어진다.`,
+          ),
+          1,
+          1,
+          `두 값을 대입한 식을 바르게 세웠으나 $a$, $b$의 값을 구하지 않았거나 나누어떨어진다는 결론을 쓰지 않았다.`,
+        );
+        // 둘째 기준으로 옮긴 결론 줄은 해설에서 한 번만 쓴다(해설은 다섯 줄 이상이어야 하므로 잇는 말로 바꾼다).
+        return {
+          ...out,
+          steps: out.steps.map((l) =>
+            typeof l === "string" && l.startsWith("따라서 나머지가 $0$이므로")
+              ? "이 결과를 이용하여 주어진 다항식의 몫을 구한다."
+              : l,
+          ),
+        };
+      },
     }),
     "equal-remainders-give-the-quotient": more<
       [number, number, number, number, number]
@@ -199,14 +237,15 @@ export const x10: HighExpansion = {
         (r >= s && "같은 나누는 식(순서)") ||
         (!distinct([r, s, t]) && "근이 겹침"),
       count: 5,
-      // 모든 근에 같은 수를 더한 것, x를 -x로 바꾼 것, 식 전체의 부호를 바꾼 것(k의 부호), 같은 나머지 K만 다른 것은
-      // 같은 문항이다 — 열쇠에 k의 부호를 넣지 않는다(독립 검토 (가) 2: 65는 공개-23을 뒤집고 부호를 바꾼 것).
-      twin: (k, r, s, t) =>
+      // 모든 근에 같은 수를 더한 것, x를 -x로 바꾼 것, 식 전체를 몇 배 한 것(k), 같은 나머지 K만 다른 것은 같은
+      // 문항이다 — 열쇠는 세 근의 간격과 나누는 식의 짝만 쓴다(재검토 1: 44는 공개-22를 옮기고 k만 바꾼 것, 43은
+      // 공개-23을 x→-2-x로 옮긴 것).
+      twin: (_k, r, s, t) =>
         least(
           ...[1, -1].map((d) => {
             const [a, b, c] = [d * r, d * s, d * t];
             const lo = Math.min(a, b, c);
-            return `${Math.abs(k)}|${[a - lo, b - lo].sort((x, y) => x - y)}|${c - lo}`;
+            return `${[a - lo, b - lo].sort((x, y) => x - y)}|${c - lo}`;
           }),
         ),
     }),
@@ -262,17 +301,35 @@ export const x10: HighExpansion = {
           [`${u}`, "짝수 차수의 묶음만 나누고 홀수 차수의 묶음을 빠뜨렸다."],
         ];
       },
-      patch: (item) => ({
-        ...item,
-        wrong: (item.wrong ?? []).filter(
-          ([, w]) =>
-            ![
-              "홀수 차수의 묶음의 부호를 잘못 계산했다.",
-              "짝수 차수의 묶음의 부호를 잘못 계산했다.",
-              "일차항을 한 번 더 더했다.",
-            ].includes(w),
-        ),
-      }),
+      patch: (item) => {
+        const out = {
+          ...item,
+          wrong: (item.wrong ?? []).filter(
+            ([, w]) =>
+              ![
+                "홀수 차수의 묶음의 부호를 잘못 계산했다.",
+                "짝수 차수의 묶음의 부호를 잘못 계산했다.",
+                "일차항을 한 번 더 더했다.",
+              ].includes(w),
+          ),
+        };
+        // 재검토 6 (78): 홀수 차수의 묶음이 상수 c이면 «x(c)»로 찍힌다 — cx로 쓰고 x×c로 본다고 적는다.
+        const first = out.steps[0];
+        const hit =
+          typeof first === "string" &&
+          first.match(/\$x\((-?\d+)\)\$의 합이다\./);
+        if (!hit) return out;
+        const c = Number(hit[1]);
+        const cx = c === 1 ? "x" : c === -1 ? "-x" : `${c}x`;
+        return reline(
+          out,
+          0,
+          (first as string).replace(
+            hit[0],
+            `$${cx}$의 합이다(홀수 차수의 묶음은 $${cx}=x\\times ${c < 0 ? `(${c})` : c}$로 본다).`,
+          ),
+        );
+      },
     }),
     "sum-and-product-of-two-values": more<[number, number, number, number]>({
       domain: "두 근 r<s는 -3~4, 두 함숫값 u, v는 ±1~8",
@@ -393,6 +450,48 @@ export const x10: HighExpansion = {
         (Math.abs(r * r * q) > 90 && "값이 큼"),
       count: 5,
       twin: (r, q) => `${Math.abs(r)}|${q}`,
+      patch: (item, r) => {
+        const Lr = X.minus(r).tex;
+        const sq = `(${Lr})^2`;
+        const E2 = expand([r, r]).tex;
+        // 재검토 2: 기준 1에서 허용한 «몫을 이차식으로 놓고 계수 비교»와 «전개한 제곱으로 직접 나누기»의 짝을 기준
+        // 2 · 3에 두고, 기준 3에 «몫도 같은 인수를 갖는다»는 근거를 넣는다. 기준 4의 대안은 검산이 아니라 b를 구하는 법.
+        let out = remark(
+          item,
+          0,
+          2,
+          `몫을 이차식 $x^2+cx+d$로 놓고 $f(x)=${sq}(x^2+cx+d)$의 계수를 비교하여도 된다.`,
+        );
+        out = remark(
+          out,
+          1,
+          2,
+          `조립제법이나 직접 나눗셈으로 몫을 구하여도 된다. 계수를 비교하는 풀이는 $c$, $d$를 $a$, $b$로 나타내는 식을 세웠으면, $f(x)$를 $${E2}$로 직접 나누는 풀이는 나머지를 $a$, $b$의 식으로 구했으면 이 기준의 점수를 준다.`,
+        );
+        const [why, three] = [out.steps[2], out.steps[3]];
+        if (typeof why !== "string" || typeof three === "string")
+          throw Error("factor-theorem: 해설의 꼴이 다르다");
+        out = remark(out, 3, 0, `${why} ${three[0]}`);
+        out = remark(
+          out,
+          3,
+          2,
+          `조립제법을 한 번 더 써서 나머지가 $0$임을 이용해도 된다. 계수를 비교하는 풀이는 그 연립방정식에서 $a$를, $${E2}$로 직접 나누는 풀이는 나머지의 일차항의 계수가 $0$임에서 $a$를 구했으면 이 기준의 점수를 준다.`,
+        );
+        out = remark(
+          out,
+          4,
+          2,
+          `$f(${r})=0$에 $a$의 값을 넣어 $b$를 구해도 된다.`,
+        );
+        // 해설의 «몫도 인수로 갖는다» 줄은 셋째 기준으로 옮겼다(해설은 다섯 줄 이상이어야 하므로 잇는 말로 바꾼다).
+        return {
+          ...out,
+          steps: out.steps.map((l) =>
+            l === why ? "이제 몫에 인수정리를 한 번 더 쓴다." : l,
+          ),
+        };
+      },
     }),
     "remainder-with-a-known-factor": more<
       [number, number, number, [number, number, number]]
@@ -424,6 +523,18 @@ export const x10: HighExpansion = {
           `${-r},${-s},${-k}|${[hs[0], -hs[1], hs[2]]}`,
         ),
       same: (r, s, k) => [points([r, s], [0, k * (s - r)])],
+      patch: (item, r, s, k, hs) => {
+        const sum = X.minus(r)
+          .times(k)
+          .plus(C(...hs));
+        // 재검토 2: R(x)에 더한 식을 합친 이차식을 한꺼번에 나누는 풀이도 같은 점수로 둔다.
+        return remark(
+          item,
+          3,
+          2,
+          `더한 식에 $x=${r}$, $x=${s}$를 대입하여 나머지를 구해도 된다. $R(x)$와 더한 식을 합친 $${sum.tex}$를 한꺼번에 $${expand([r, s]).tex}$로 나누어 나머지를 구해도 되고, 그 나머지가 맞으면 다음 기준의 점수도 준다.`,
+        );
+      },
     }),
     "divisor-from-matching-values": more<
       [number[], [number, number], number[]]
@@ -618,6 +729,46 @@ export const x10: HighExpansion = {
       },
       count: 5,
       twin: (r, A, s, lo, hi) => `${A}|${s - r}|${lo - r}|${hi - r}`,
+      patch: (item, r, _A, s) => {
+        // 재검토 5: «R(x)가 일차 이하이므로 양 끝에서 양수이면 사이에서도 양수»가 어느 기준에도 없었다 — 해설의
+        // 이 줄을 기준 3의 만점 글 앞에 넣는다.
+        const reason = item.steps[2];
+        if (typeof reason !== "string" || typeof item.steps[3] === "string")
+          throw Error("remainder-positive: 해설의 꼴이 다르다");
+        const three = item.steps[3];
+        // 해설은 다섯 줄 이상이어야 하므로 까닭 줄은 잇는 말로 바꾸어 남긴다.
+        let out: typeof item = {
+          ...item,
+          steps: [
+            item.steps[0],
+            item.steps[1],
+            "이제 범위의 양 끝에서 $R(x)$의 값을 살핀다.",
+            [
+              `${reason} ${three[0]}`,
+              three[1],
+              three[2],
+              three[3],
+              ...three.slice(4),
+            ] as unknown as typeof three,
+            ...item.steps.slice(4),
+          ],
+        };
+        out = remark(
+          out,
+          3,
+          1,
+          `양 끝 값 가운데 하나만 $k$로 나타냈거나, $R(x)$가 일차 이하이므로 양 끝에서 양수이면 사이에서도 양수라는 까닭을 밝히지 않았다.`,
+        );
+        // 재검토 막는 흠 1: x의 차가 1이면 «두 값의 차로 나누지 않았다»는 값을 바꾸지 않는다.
+        if (Math.abs(s - r) === 1)
+          out = remark(
+            out,
+            1,
+            3,
+            `두 식을 변끼리 뺄 때 빼는 순서를 다르게 하여 $a$의 부호를 반대로 구하였다.`,
+          );
+        return out;
+      },
     }),
     "coefficients-trade-places": more<[number, number, number, number, number]>(
       {
@@ -646,10 +797,12 @@ export const x10: HighExpansion = {
         count: 5,
         twin: (m, h, k, _t, a) => `${m},${h},${k},${a}`,
         // 공개한 판의 «대입한 뒤의 상수항을 잘못 계산하였다» · «전개할 때 부호를 잘못 썼다»는 어떤 잘못인지 말하지 않는다.
-        patch: (item, m, _h, k, t) => {
+        patch: (item, m, h, k, t) => {
           const D = C(1, 0, -m);
+          const G = C(1, 0, -h);
           const Q = X.times(k).minus(k);
-          return remark(
+          const cubic = `${X.pow(3).times(k).tex}+px^2+qx+e`;
+          let out = remark(
             remark(
               item,
               3,
@@ -660,6 +813,29 @@ export const x10: HighExpansion = {
             3,
             `구한 $a$, $b$의 값을 서로 바꾸어 넣었다.`,
           );
+          // 재검토 (가): f(x)를 미정계수로 놓고 두 이차식으로 직접 나누는 풀이도 기준 1 · 2에 짝을 둔다. 기준 5의
+          // «두 나눗셈을 직접 해서 확인»은 검산이지 다른 풀이가 아니라 뺀다.
+          out = remark(
+            out,
+            0,
+            2,
+            `둘째 나눗셈의 식을 먼저 세워도 된다. $f(x)=${cubic}$로 놓고 두 이차식으로 각각 직접 나누어도 된다.`,
+          );
+          out = remark(
+            out,
+            1,
+            2,
+            `두 나눗셈의 식을 같다고 놓고 계수를 비교하여도 된다. $f(x)=${cubic}$를 $${D.tex}$, $${G.tex}$로 각각 직접 나누어 두 나머지를 $p$, $q$, $e$로 나타내었으면 이 기준의 점수를 준다.`,
+          );
+          out = remark(
+            out,
+            4,
+            2,
+            `미정계수로 놓은 풀이에서는 구한 계수를 모두 넣어 $f(x)$를 나타내면 된다.`,
+          );
+          // 재검토 (마) 158: «x²-4=(x²)-4»는 좌우가 같은 식이다 — 괄호 없이 f(x)=x²(…)-4(…)+ax+b로 바로 쓴다.
+          out = retext(out, "(x^2)(", "x^2(");
+          return retext(out, /\$[^$]*=\(x\^2\)[-+]\d+\$이므로 /, "");
         },
       },
     ),
@@ -828,6 +1004,47 @@ export const x10: HighExpansion = {
       twin: (p2, p1, _p0, d) => {
         const k0 = -(3 * d + 2 * p2) / 6;
         return `${d}|${3 * k0 * k0 + 3 * k0 * d + d * d + p2 * (2 * k0 + d) + p1}`;
+      },
+      patch: (item, p2, p1, _p0, d) => {
+        const k0 = -(3 * d + 2 * p2) / 6;
+        const low = 3 * k0 * k0 + 3 * k0 * d + d * d + p2 * (2 * k0 + d) + p1;
+        // 재검토 (가): 기준 1에서 허용한 «직접 나누기»의 뒷부분을 기준 2 · 3에 둔다.
+        let out = remark(
+          item,
+          1,
+          2,
+          `두 점을 지나는 직선의 기울기로 보아도 된다. 첫째 기준에서 $f(x)$를 직접 나누었으면 나머지의 일차항의 계수를 $k$의 식으로 얻은 것으로 이 기준의 점수를 준다.`,
+        );
+        out = remark(
+          out,
+          2,
+          2,
+          `세제곱의 차를 인수분해하여 계산하여도 된다. 직접 나누어 얻은 일차항의 계수를 정리하여 $m$을 구해도 된다.`,
+        );
+        if (k0 !== 0) return out;
+        // 재검토 막는 흠 2: k의 최소가 0이면 m=3k²+c가 이미 완전제곱식이라 «고치면»에 새로 할 일이 없다.
+        const tail = low < 0 ? `${low}` : low > 0 ? `+${low}` : "";
+        return remark(
+          remark(
+            remark(
+              remark(
+                out,
+                3,
+                0,
+                `$m=3k^2${tail}$에서 $k^2\\geq 0$이므로 $m\\geq ${low}$이고, 등호는 $k=0$일 때 성립한다.`,
+              ),
+              3,
+              1,
+              `$3k^2\\geq 0$임을 밝혔으나 등호가 성립하는 $k$의 값을 밝히지 않았다.`,
+            ),
+            3,
+            2,
+            `이차함수 $m=3k^2${tail}$의 그래프의 꼭짓점이 $(0, ${low})$임을 이용해도 된다.`,
+          ),
+          3,
+          3,
+          `$3k^2$의 최솟값을 $3$으로 보아 최솟값을 $${low + 3}$으로 구하였다.`,
+        );
       },
     }),
     "rearranged-remainders": more<
@@ -1084,6 +1301,28 @@ export const x10: HighExpansion = {
         const g = gcd(u * u, v) || 1;
         return `${Math.sign(u)}|${(u * u) / g}/${v / g}`;
       },
+      patch: (item, _u, v) => {
+        const never = "(답이 맞아도 이 기준의 점수를 주지 않는다)";
+        const square = Number.isInteger(Math.sqrt(v));
+        // 재검토 (가) · (다): 직접 나누기의 뒷부분을 기준 2에 두고, 경우를 빠뜨리면 답이 맞아도 그 기준의 점수를
+        // 주지 않는다고 적는다. 막는 흠 3: b²=v인 정수 b가 없으면 «b가 음수인 경우를 빠뜨렸다»는 일어날 수 없다.
+        let out = remark(
+          item,
+          1,
+          2,
+          `상수항의 약수로 $b$의 값을 먼저 나누어도 된다. 첫째 기준에서 직접 나누었으면 나머지의 두 계수가 $0$이라는 식을 세운 것으로 이 기준의 점수를 준다.`,
+        );
+        out = remark(out, 1, 3, `$a(d-b)=0$에서 한 경우만 생각하였다${never}.`);
+        out = remark(out, 2, 3, `이 경우를 살피지 않았다${never}.`);
+        return remark(
+          out,
+          3,
+          3,
+          square
+            ? `$b$가 음수인 경우를 빠뜨렸다${never}.`
+            : `$b$가 정수가 아님을 밝히지 않고 이 경우를 버렸다.`,
+        );
+      },
     }),
     "a-prime-above-the-common-remainder": more<
       [number, number, number, number, number]
@@ -1125,10 +1364,47 @@ export const x10: HighExpansion = {
       twin: (a, b, c, _K, q) =>
         least(`${b - a},${c - b}|${q}`, `${c - b},${b - a}|${q}`),
     }),
-  },
+  }),
   extra: x10Extra,
   same: {},
 };
+
+/** 받침에 따라 «이 / 가»를 고른다. */
+const batchim = (ch: string) => {
+  const c = ch.charCodeAt(0) - 0xac00;
+  return c >= 0 && c <= 11171 && c % 28 !== 0;
+};
+/**
+ * 공개한 판의 갈래 이름은 공용 `kit.ts`의 `sign`이 «${이름}이 양수»로 지어 «계수이 양수» · «나머지이 음수» · «두 근의
+ * 차이 음수»로 찍힌다(재검토 (마)). 늘린 판의 갈래 이름만 받침에 맞게 고친다. 공개한 문항과 늘린 문항이 같은 `make`를
+ * 지나므로(`pickMore`의 갈래 세기) 갈래 상한은 그대로 함께 센다. 공개한 문항의 글은 바뀌지 않는다.
+ */
+function branchJosa(
+  all: Record<string, More<never>>,
+): Record<string, More<never>> {
+  const fix = (b: string) =>
+    b.replace(
+      /([가-힣])(이|가) (양수|음수|0)/g,
+      (_, w: string, _j: string, rest: string) =>
+        `${w}${batchim(w) ? "이" : "가"} ${rest}`,
+    );
+  return Object.fromEntries(
+    Object.entries(all).map(([k, m]) => {
+      const p = m.patch as
+        ((item: HighCase, ...a: unknown[]) => HighCase) | undefined;
+      return [
+        k,
+        {
+          ...m,
+          patch: (item: HighCase, ...a: unknown[]) => {
+            const out = p ? p(item, ...a) : item;
+            return { ...out, branch: fix(out.branch) };
+          },
+        } as unknown as More<never>,
+      ];
+    }),
+  );
+}
 
 /** 세 근 xs에서 x=t의 값을 세 나머지로 나타낼 때의 계수(라그랑주 가중치) */
 function weights(xs: readonly number[], t: number): number[] {

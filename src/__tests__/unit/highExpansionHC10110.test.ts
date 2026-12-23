@@ -39,12 +39,13 @@ const HC10110_CELLS = {
   "기본 객관식": 28,
   "기본 단답형": 28,
   "기본 서술형": 28,
-  "응용 객관식": 40,
+  // 재검토 7: 새 유형 셋(x³-4x로 나눈 거듭제곱 · 제곱의 나머지 뒤 일차식 · 합과 차 뒤 곱)을 응용으로 내렸다.
+  "응용 객관식": 48,
   "응용 단답형": 27,
-  "응용 서술형": 24,
-  "심화하 객관식": 28,
+  "응용 서술형": 32,
+  "심화하 객관식": 20,
   "심화하 단답형": 32,
-  "심화하 서술형": 32,
+  "심화하 서술형": 24,
   "심화중 객관식": 23,
   "심화중 단답형": 22,
   "심화중 서술형": 24,
@@ -145,22 +146,24 @@ describe("HC10110 확장 판", () => {
     }
   });
 
-  it("제곱식의 나머지와 같은 나머지로 정하는 삼차식: 채점 오류를 따르면 답에 이르지 않는다", () => {
-    for (const { a } of made("monic-cubic-with-equal-remainders")) {
-      const [r, s, t, q, m, b, d] = a;
-      const f = (x: number) => (x - r) ** 2 * (x - d) + m * x + b;
-      // 몫을 1로 본 식, f(-q)로 구한 값, 나머지의 값을 빠뜨려 구한 d는 모두 답과 다르다.
-      expect((q - r) ** 2 + m * q + b).not.toBe(f(q));
-      expect(f(-q)).not.toBe(f(q));
-      const A = (t - r) ** 2 - (s - r) ** 2;
-      expect(((t - r) ** 2 * t - (s - r) ** 2 * s) / A).not.toBe(d);
-      // 근의 부호를 바꾸어 세운 방정식의 해도 d와 다르다(정해지지 않으면 NaN).
-      const [u, v] = s !== 0 ? [-s, t] : [s, -t];
-      const A2 = (v - r) ** 2 - (u - r) ** 2;
-      if (A2 !== 0)
-        expect(
-          ((v - r) ** 2 * v - (u - r) ** 2 * u + m * (v - u)) / A2,
-        ).not.toBe(d);
+  it("제곱식의 나머지와 절댓값이 같은 두 나머지로 정하는 삼차식: 두 경우를 모두 풀어야 답이 되고 채점 오류는 답에 이르지 않는다", () => {
+    for (const { a, m: item } of made("monic-cubic-with-equal-remainders")) {
+      const [r, s, t, q, m, b] = a;
+      // 발문만으로 다시 푼다: 몫을 x-d로 놓고 |f(s)|=|f(t)|를 만족시키는 d를 찾는다.
+      const f = (x: number, d: number) => (x - r) ** 2 * (x - d) + m * x + b;
+      const ds: number[] = [];
+      for (let num = -400; num <= 400; num++) {
+        const d = num / 4;
+        if (Math.abs(Math.abs(f(s, d)) - Math.abs(f(t, d))) < 1e-9) ds.push(d);
+      }
+      expect(ds.length, String(a)).toBe(2);
+      const vs = ds.map((d) => f(q, d)).sort((x, y) => x - y);
+      expect(item.answer, String(a)).toBe(`$${vs[0]}$, $${vs[1]}$`);
+      // 몫을 1로 본 식, f(-q)로 구한 값은 경우마다 답과 다르다.
+      for (const d of ds) {
+        expect((q - r) ** 2 + m * q + b).not.toBe(f(q, d));
+        expect(f(-q, d)).not.toBe(f(q, d));
+      }
     }
   });
 
@@ -220,6 +223,64 @@ describe("HC10110 확장 판", () => {
     expect(tw("equal-remainders-give-the-quotient~2", 3, -3, -1, 1)).toEqual(
       tw("equal-remainders-give-the-quotient~2", 3, 3, 1, -1),
     );
+    // 재검토 1: 공개-22 (-2(x+1)(x-2)(x-5))를 1만큼 옮기고 삼차항의 계수만 3으로 바꾼 것(44)
+    expect(tw("equal-remainders-give-the-quotient~2", 3, -2, 1, 4)).toEqual(
+      tw("equal-remainders-give-the-quotient~2", -2, -1, 2, 5),
+    );
+    // 재검토 1: 공개-23 (3(x+1)(x+3)(x-1), 나누는 식 x²+4x+3)을 x→-2-x로 옮긴 것(43, 나누는 식 x²-1)
+    expect(tw("equal-remainders-give-the-quotient~2", -2, -1, 1, -3)).toEqual(
+      tw("equal-remainders-give-the-quotient~2", 3, -3, -1, 1),
+    );
+    // 재검토 5: 나누는 식이 같고 남은 근만 다른 것(52 · 53)
+    expect(tw("two-zeros-make-a-quadratic-factor~2", -4, -2, 1)).toEqual(
+      tw("two-zeros-make-a-quadratic-factor~2", -4, -2, 3),
+    );
+    // 재검토 7: 나누는 식이 같고 나머지만 다른 것(67 · 70), 둘째 나누는 식의 근의 부호만 다른 것(68 · 69)
+    expect(tw("remainder-of-f-of-x-squared", -1, 3, 4, -6)).toEqual(
+      tw("remainder-of-f-of-x-squared", -1, 3, -4, -2),
+    );
+    expect(tw("remainder-of-f-of-x-squared", -1, 2, -3, 3)).toEqual(
+      tw("remainder-of-f-of-x-squared", 1, 2, 3, 0),
+    );
+  });
+
+  it("재검토 (마): 풀이 계획(abilityEvidence)의 수식이 수식 기호 안에서 끊기지 않는다", () => {
+    for (const f of wide) {
+      const ev = String(
+        (f as unknown as { instructional?: { abilityEvidence?: string } })
+          .instructional?.abilityEvidence ?? "",
+      );
+      // «x³-$1$=(x-$1$)» 꼴: 수식 문자 바로 뒤에서 숫자만 따로 감싼 것
+      expect(ev, f.id).not.toMatch(/[A-Za-z0-9)^+\-=(³²]\$\d+\$/);
+    }
+  });
+
+  it("재검토 기준: 결론 · 근거 · 다른 풀이가 채점 기준에 있다", () => {
+    const rubric = (key: string) =>
+      xDrafts
+        .find((d) => d.f.id.endsWith(`-${key}`))!
+        .items.map((d) => JSON.stringify(d.rubric));
+    for (const r of rubric("two-zeros-make-a-quadratic-factor~2")) {
+      expect(r).toContain("나머지가 $0$이므로");
+      expect(r).not.toContain("몫을 다시");
+    }
+    for (const r of rubric("factor-theorem-used-twice~2"))
+      expect(r).toMatch(/나누어떨어지므로 .*도 .*[을를] 인수로 갖는다/);
+    for (const r of rubric("remainder-positive-on-an-interval~2"))
+      expect(r).toContain("사이에서도 항상 양수");
+    for (const r of rubric("coefficients-trade-places~2")) {
+      expect(r).not.toContain("직접 해서 확인");
+      expect(r).not.toContain("=(x^2)");
+    }
+    for (const r of rubric("every-quadratic-that-divides~2"))
+      expect(r).toContain("답이 맞아도");
+    for (const r of [
+      ...rubric("remainder-from-a-quotient-chain"),
+      ...rubric("square-divisor-by-two-divisions"),
+    ])
+      expect(r).not.toMatch(/전개하지 않았다|전개하여 정리하지 않았다/);
+    for (const r of rubric("square-divisor-by-two-divisions"))
+      expect(r).not.toContain("바로 나누었으면");
   });
 
   it("공개 문항과 겹침: 늘린 문항의 열쇠는 같은 유형의 공개 문항 열쇠와 겹치지 않는다", () => {
@@ -336,9 +397,9 @@ describe("HC10110 확장 판", () => {
           ...(note?.distractors ?? []),
         ].join("\n");
         if (/(?<![a-z\\])xx\(/.test(text)) bad.push(`${f.id} ${v + 1} xx(`);
-        // 늘린 공개 유형(~2)의 갈래 이름은 공개한 판과 같아야 갈래 상한을 함께 센다 — 공용 kit.ts의 `sign`이 지은
-        // 이름이라 여기서는 새 유형만 본다(보고서에 적음).
-        const branch = f.high.base ? "" : String(note?.branch ?? "");
+        // 늘린 공개 유형(~2)의 갈래 이름도 받침에 맞게 고친다(재검토 (마) — x10.ts의 `branchJosa`).
+        const branch = String(note?.branch ?? "");
+        if (/x\(-?\d+\)\$/.test(text)) bad.push(`${f.id} ${v + 1} x(수)`);
         const m = branch.match(/([가-힣])(이|가) (양수|음수)/);
         if (m) {
           const c = m[1].charCodeAt(0) - 0xac00;
