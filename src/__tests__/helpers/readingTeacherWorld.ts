@@ -144,6 +144,8 @@ export async function readingTeacherWorld() {
           service,
           enabled: () => true,
           sameOrigin: () => true,
+          // 에이와 신호는 이 시험의 일이 아니다 — 판정 저장이 부르므로 빈 것을 둔다
+          graded: () => {},
           teacher: async () => access,
           student: async () => {
             throw new Error("학생 길은 이 시험에 없습니다.");
