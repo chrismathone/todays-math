@@ -22,6 +22,7 @@ import userEvent from "@testing-library/user-event";
 import type { EnglishBankMakerSeed } from "@/contracts/englishBank.contract";
 import { signOutAction } from "@/app/actions/auth";
 import {
+  ENGLISH_EXTRACT_EARLY_ACCOUNTS,
   ENGLISH_EXTRACT_OPEN,
   WORKSPACE_MENUS,
   WORKSPACE_OUTPUT_MENUS,
@@ -1899,6 +1900,21 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
     expect(labels()).toEqual([...ENGLISH_NAV_WITH_STUDIO, "영어듣기"]);
     expect(groupStarts()).toEqual(["문제 제작"]);
     expect(iconOf("문제 추출")).toBe(mathCrop);
+  });
+
+  it("먼저 쓰는 계정(ENGLISH_EXTRACT_EARLY_ACCOUNTS)은 최고관리자가 아니어도 영어 «문제 추출»이 선다", async () => {
+    render(
+      <UnifiedWorkspace
+        initialData={initialData}
+        allowedMenus={["studio", "english-library", "english-maker"]}
+        currentUser={{ ...user, isAdmin: false, isSuperAdmin: false }}
+        storageScope={ENGLISH_EXTRACT_EARLY_ACCOUNTS[0]}
+      />,
+    );
+    fireEvent.click(brand());
+    fireEvent.click(screen.getByRole("option", { name: "오늘 영어" }));
+    await screen.findByRole("heading", { name: "영어 패널" });
+    expect(labels()).toContain("문제 추출");
   });
 
   it("영어 «기출분석»은 수학과 같은 자리 · 같은 그림 · 같은 메뉴 값(examAnalysis) — 주소는 #english-exam-analysis(2026-12-08)", async () => {

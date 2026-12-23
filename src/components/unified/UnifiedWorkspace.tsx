@@ -592,7 +592,11 @@ function UnifiedWorkspaceContent({
   const canUseWorksheetDrafts = WORKSHEET_DRAFT_MENUS.some((menu) =>
     enabledMenus.has(menu),
   );
-  const englishExtractOpen = englishExtractOpenFor(currentUser ?? {});
+  // `storageScope` 는 로그인한 계정의 번호다 — 서버 관문과 같은 «먼저 쓰는 계정» 판정을 화면도 쓴다
+  const englishExtractOpen = englishExtractOpenFor({
+    id: storageScope,
+    isSuperAdmin: currentUser?.isSuperAdmin,
+  });
   /** 영어 제품을 쓸 수 있나 — 메뉴 값이 수학과 같은 영어 «문제 추출»은 이것까지 본다. */
   const englishProduct = workspaceMenusOf("english").some((menu) =>
     enabledMenus.has(menu),
