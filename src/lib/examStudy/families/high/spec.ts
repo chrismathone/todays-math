@@ -16,6 +16,12 @@ import type { ShapeSpec } from "./shape";
 export type Slot = string | number;
 /** 오답과 그 오답이 나오는 잘못된 생각 */
 export type Wrong = readonly [value: Slot, because: string];
+/**
+ * 정답 곁의 이웃한 수로 채운 오답(`kit.ts`의 `near` · `split`). 글은 바꾸지 않고 표지만 단다. 확장 판은 이 오답을
+ * 보기로 쓰지 않는다(HC10101~10103 검토: «계수를 더할 때 부호를 잘못 읽었다» 같은 채움 보기는 설명대로 해도
+ * 그 값이 나오지 않는다).
+ */
+export const FILLED = new WeakSet<object>();
 /** 채점 줄: 해설 문단, 부분점수 1점의 조건, 다른 풀이, 잦은 오류 */
 export type Marked = readonly [
   full: string,

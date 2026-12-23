@@ -20,6 +20,7 @@ import {
   echoes,
   lookAt,
   machine,
+  realWrong,
   scaledKey,
   shapeKey,
   stemKey,
@@ -306,6 +307,25 @@ describe("확장 문항", () => {
       cells.set(k, (cells.get(k) ?? 0) + items.length);
     }
     expect(Object.fromEntries(cells)).toEqual(HC10101_CELLS);
+  });
+  it("발문 · 정답 · 해설 · 채점 기준 · 오답 설명에 치환되지 않은 틀과 undefined · NaN · [object가 없다(HC10103 검토 1-1)", () => {
+    const bad: string[] = [];
+    for (const { f, items } of xDrafts)
+      for (const [v, d] of items.entries()) {
+        const note = [...f.high.notes.values()][v];
+        const text = [d.content, d.answer, d.solution, JSON.stringify(d.rubric ?? ""), ...(note?.distractors ?? [])].join("\n");
+        const hit = /\$\{|undefined|NaN|\[object/.exec(text);
+        if (hit) bad.push(`${f.id} ${v + 1}: ${text.slice(Math.max(0, hit.index - 30), hit.index + 30)}`);
+      }
+    expect(bad).toEqual([]);
+  });
+  it("늘린 객관식은 이웃한 수로 채운 보기(near · split)를 쓰지 않고 실제 잘못의 값 넷을 보기로 쓴다(HC10101~10103 검토)", () => {
+    const bad: string[] = [];
+    for (const f of wide)
+      if (f.formats[0] === "객관식")
+        for (const a of f.high.spec.args)
+          if (!realWrong(f.high.spec.make(...(a as never[])))) bad.push(`${f.id} ${JSON.stringify(a)}`);
+    expect(bad).toEqual([]);
   });
   it("객관식 오답은 서로 다르고 정답과 다르다", () => {
     for (const { f } of xDrafts)

@@ -16,6 +16,7 @@
 import { normalizeTaskText } from "../../identity";
 import { E, answerKey } from "./check";
 import {
+  FILLED,
   fitJosa,
   template,
   type HighCase,
@@ -115,6 +116,14 @@ export class Taken {
     const u = look.scaled.unit;
     return units.some((v) => v % u === 0 || u % v === 0);
   }
+  /** 고르기를 시험해 볼 때 쓰는 사본(`expansion-dump.ts --probe`) */
+  clone(): Taken {
+    const t = new Taken();
+    for (const v of this.exact) t.exact.add(v);
+    for (const v of this.shapes) t.shapes.add(v);
+    for (const [k, v] of this.scaled) t.scaled.set(k, [...v]);
+    return t;
+  }
   add(look: Pick<Look, "exact" | "scaled" | "shape">) {
     this.exact.add(look.exact);
     this.shapes.add(look.shape);
@@ -171,7 +180,7 @@ export function realWrong(item: HighCase): boolean {
     const k = answerKey(text);
     if (seen.has(k)) continue;
     seen.add(k);
-    if (i >= own || vague(because)) return false;
+    if (i >= own || FILLED.has(wrong[i]) || vague(because)) return false;
     if (++picked === 4) return true;
   }
   return false;
@@ -376,7 +385,7 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
         return (s.check as (...a: unknown[]) => ReturnType<HighSpec["check"]>)(slots, ...rest);
       }) as HighSpec["check"],
     }),
-    ...((extra || patch) && {
+    ...({
       make: (...args: unknown[]) => {
         let item = s.make(...args);
         if (extra) {
@@ -384,6 +393,8 @@ export function widen(s: HighSpec, m: More<never>): HighSpec {
           const own = w.slice(0, w.length - fillers(w, fitJosa(item.answer)));
           item = { ...item, wrong: [...own, ...extra(...args)] };
         }
+        // 이웃한 수로 채운 오답은 확장 판의 보기에 쓰지 않는다(HC10101~10103 검토 — 설명대로 해도 그 값이 나오지 않는다).
+        if (item.wrong) item = { ...item, wrong: item.wrong.filter((w) => !FILLED.has(w)) };
         return patch ? patch(item, ...args) : item;
       },
     }),

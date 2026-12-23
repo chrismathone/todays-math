@@ -5,7 +5,7 @@
  * 같은 꼴로 넓게 만들고, 제품의 검산 · 발문의 겹침 · 답의 되풀이 · 갈래와 답의 상한은 `pickMore`가 거른다.
  * 갈래가 둘인 유형은 공개한 다섯 문항이 3 : 2로 갈려 있어 대부분 9로 둔다.
  */
-import { aim, seat } from "../more";
+import { aim, rewrong, seat } from "../more";
 import { P } from "../mp";
 import { more } from "../spec";
 import { x03Extra } from "./x03extra";
@@ -205,7 +205,8 @@ export const x03: HighExpansion = {
       each: () => spread(grid(span(1, 5), span(1, 12)), "numbers-from-gap-of-cubes"),
       count: 9,
       // 공개한 판의 오답은 정답보다 큰 것이 적어 정답이 ③ · ④에만 놓였다.
-      wrong: (k, a) => [[2 * (a + k) + k, "음수인 해 $n=-${a + k}$의 부호를 바꾸어 작은 수를 $${a + k}$로 잡았다."]],
+      // 처음 판은 따옴표로 써서 «${a + k}»가 그대로 찍혔다(HC10103 검토 1-1).
+      wrong: (k, a) => [[2 * (a + k) + k, `음수인 해 $n=-${a + k}$의 부호를 바꾸어 작은 수를 $${a + k}$로 잡았다.`]],
       ...turn,
     }),
     "cube-from-inner-coefficients": more<[number, number]>({
@@ -250,16 +251,9 @@ export const x03: HighExpansion = {
         ),
       count: 9,
     }),
-    "prime-gap-of-cubes": more<[number]>({
-      domain: "상한은 20~600",
-      when: "같은 순서쌍이 되는 상한은 같은 문항이다.",
-      branch: "소수가 아닌 값이 섞임 / 모두 소수",
-      load: "상한 600 이하",
-      each: () => spread(span(20, 600).map((v) => [v] as [number]), "prime-gap-of-cubes"),
-      // «모두 소수» 갈래의 서로 다른 순서쌍 모음이 여섯뿐이다.
-      count: 7,
-      ...turn,
-    }),
+    // prime-gap-of-cubes는 늘리지 않는다(HC10103 검토 202~208). 늘린 일곱 문항 가운데 다섯이 공개한 문항이나 서로와
+    // 값의 목록과 답이 같았고, 채움 보기(«소수가 아닌 수를 잘못 가려냈다»)를 걷으면 공개한 판의 갈래(섞임 4 : 모두
+    // 소수 1)를 절반 이하로 맞출 «모두 소수» 조건이 실제 잘못 넷을 내지 못한다.
     "cube-with-square-root": more<[number, number, number]>({
       domain: "a, b는 ±1~3, 근호 안의 수 d는 2, 3, 5, 6, 7",
       when: "공개한 판과 같다.",
@@ -332,6 +326,18 @@ export const x03: HighExpansion = {
       load: "상수 9 이하",
       each: () => spread(sorted3(-4, 9).filter(([a, b, c]) => a && b && c), "cubes-minus-product-of-shifts"),
       count: 9,
+      // 채움 보기(«연립한 식을 잘못 풀었다» — 정답 ±1~3)를 걷으면 실제 오답이 모두 정답보다 작아 정답이 ③ · ④에만
+      // 놓인다. 연립하는 두 식을 실제로 잘못 세운 값(정답보다 크다)을 더한다(HC10103 검토 245~252).
+      wrong: (a, b, c) => {
+        const s = a + b + c;
+        const T = a * a + b * b + c * c - a * b - b * c - c * a;
+        const out: [number, string][] = [];
+        if ((s * s + T) % 2 === 0)
+          out.push([(s * s + T) / 2, "$(a+b+c)^2$을 $p+q$로 보아 $p+q=" + s * s + "$, $p-q=" + T + "$을 연립했다."]);
+        if ((6 * T + s * s) % 3 === 0)
+          out.push([(6 * T + s * s) / 3, "$x$의 계수 $" + 3 * T + "$을 그대로 $p-q$의 값으로 보았다."]);
+        return out;
+      },
       ...turn,
     }),
     "squeezed-between-cubes": more<[number, number, number]>({

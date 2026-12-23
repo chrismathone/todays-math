@@ -45,6 +45,19 @@ export const x02: HighExpansion = {
         return `${i}:${f.deg()}|${f.at("x", f.deg()).n}|${f.at("x", 0).n}`;
       }),
       count: 3,
+      // 채움 보기(«양 끝 항의 부호를 잘못 읽었다» — 정답 ±1~3)는 설명대로 해도 그 값이 나오지 않았다(HC10102 재검토 1).
+      // 부호를 실제로 바꾸거나 차수를 높은 쪽으로 본 값을 쓴다.
+      wrong: (a, b) => {
+        const [A, B] = [p(a), p(b)];
+        const [da, db] = [A.deg(), B.deg()];
+        const lead = A.at("x", da).n * B.at("x", db).n;
+        const c = A.at("x", 0).n * B.at("x", 0).n;
+        return [
+          [da + db - lead + c, "최고차항의 계수의 부호를 반대로 썼다."],
+          ...(c ? [[da + db + lead - c, "상수항의 부호를 반대로 썼다."] as const] : []),
+          [Math.max(da, db) + lead + c, "곱의 차수를 차수가 높은 식의 차수로 보았다."],
+        ];
+      },
       // «차수를 더하지 않았다»는 «두 차수를 곱했다»와 섞여 읽힌다. 실제 값은 l을 합에서 뺀 m+n이다.
       // 세 문항의 정답 자리가 둘에 몰렸다. 조건의 해시로 자리를 돌린다.
       patch: (item, a, b) =>
