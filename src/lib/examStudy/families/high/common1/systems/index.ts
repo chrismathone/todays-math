@@ -2,7 +2,9 @@
 import type { HighLessonSpecs } from "../../spec";
 import { applied, basics } from "./s19a";
 import { deepLow } from "./s19b";
+import { deepMid } from "./s19c";
+import { deepHigh } from "./s19d";
 
 export const systemLessons: readonly HighLessonSpecs[] = [
-  { lesson: "HC10219", specs: [...basics, ...applied, ...deepLow] },
+  { lesson: "HC10219", specs: [...basics, ...applied, ...deepLow, ...deepMid, ...deepHigh] },
 ];

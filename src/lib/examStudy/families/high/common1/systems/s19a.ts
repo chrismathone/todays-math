@@ -53,7 +53,6 @@ import {
   putX,
   putY,
   quadIn,
-  quotFr,
   rootsOf,
   rootsT,
   settle,
@@ -202,10 +201,10 @@ export const basics: readonly HighSpec[] = [
     prompt: `연립방정식 $${SYSTEM}$의 해 가운데 $x$의 값이 큰 것을 $x=p$, $y=q$라 할 때, $q$의 값은?`,
     args: [
       [1, -1, 3, 2, 1, 3],
-      [1, -2, 1, -1, 3, 1],
+      [1, -2, 1, -1, 3, 3],
       [2, -1, 2, 3, -2, 2],
       [-1, 0, 4, -2, 5, 0],
-      [1, 1, 5, 1, -4, 1],
+      [1, 1, 5, 1, -4, 3],
     ] as [a: number, r1: number, r2: number, m: number, n: number, under: number][],
     make(a: number, r1: number, r2: number, m: number, n: number, under: number) {
       const quad = [a, -a * (r1 + r2) + m, a * r1 * r2 + n] as const;
@@ -226,13 +225,16 @@ export const basics: readonly HighSpec[] = [
           [
             [y1, "$x$의 값이 작은 해의 $y$의 값을 답했다."],
             [r2, "$p$의 값을 답했다."],
-            [m * r2 - n, "일차식의 상수항의 부호를 반대로 넣었다."],
+            [
+              m * r2 - n,
+              "$p$의 값을 일차식에 넣을 때 상수항의 부호를 반대로 썼다.",
+            ],
             [y1 + y2, "두 해의 $y$의 값을 더했다."],
             [
               -m * r1 + n,
               "인수분해한 뒤 근의 부호를 바꾸지 않아 $x$의 값의 부호가 반대로 나왔다.",
             ],
-            [m * r2, "일차식의 상수항을 빠뜨리고 계산했다."],
+            [m * r2, "$p$의 값을 일차식에 넣을 때 상수항을 빠뜨렸다."],
           ],
           under,
         ),
@@ -398,7 +400,9 @@ export const basics: readonly HighSpec[] = [
             `좌변을 인수분해하면 $${factorT(cs, "y")}=0$이므로 ${either("y", [y1, y2])}이다.`,
             "이차방정식을 인수분해했으나 두 근 가운데 하나만 바르게 구했다.",
             "근의 공식으로 $y$의 값을 구해도 된다.",
-            "인수분해한 뒤 근의 부호를 바꾸지 않아 첫째 식을 만족시키지 않는 값을 얻었다.",
+            B === 0
+              ? `$y^2=${y1 * y1}$에서 $y=${Math.abs(y1)}$만 얻어 음수인 근을 빠뜨렸다.`
+              : "인수분해한 뒤 근의 부호를 바꾸지 않아 $y$의 두 값을 반대 부호로 얻었다.",
           ],
           [
             thenOther("y", "x", [
@@ -506,7 +510,7 @@ export const basics: readonly HighSpec[] = [
               : "중근은 구했으나 그에 맞는 $y$의 값을 구하지 못했다.",
             "근의 공식으로 $x$의 값을 구해도 된다.",
             D
-              ? "인수분해한 뒤 근의 부호를 바꾸지 않아 첫째 식을 만족시키지 않는 값을 얻었다."
+              ? "인수분해한 뒤 근의 부호를 바꾸지 않아 둘째 식을 만족시키지 않는 해를 얻었다."
               : "중근을 두 번 세어 해가 두 쌍이라고 했다.",
           ],
           `따라서 $x$, $y$가 모두 실수인 해는 ${pair}의 $${list.length}$개이다.`,
@@ -623,7 +627,7 @@ export const applied: readonly HighSpec[] = [
       [1, 2, -1, 3, 2],
       [2, -1, 3, -1, 3],
       [1, -1, -1, -3, 4],
-      [-1, 2, 2, -2, 1],
+      [-1, 2, 2, -2, 0],
       [3, -1, 2, 4, 4],
     ] as [s: number, t: number, a: number, b: number, under: number][],
     make(s: number, t: number, a: number, b: number, under: number) {
@@ -884,7 +888,9 @@ export const applied: readonly HighSpec[] = [
             `근과 계수의 관계에서 $\\alpha_1+\\alpha_2=${ft(S1)}$, $\\alpha_1\\alpha_2=${ft(P)}$이다.`,
             "두 근의 합과 곱 가운데 하나만 바르게 구했다.",
             "근의 공식으로 두 근을 구해 직접 더하고 곱해도 된다.",
-            "두 근의 합을 일차항의 계수를 이차항의 계수로 나눈 값 그대로 써서 부호가 반대로 나왔다.",
+            S1
+              ? "두 근의 합을 일차항의 계수를 이차항의 계수로 나눈 값 그대로 써서 부호가 반대로 나왔다."
+              : `두 근의 곱을 상수항 $${p[2]}$ 그대로 써서 이차항의 계수 $${p[0]}$로 나누지 않았다.`,
           ],
           [
             `$\\beta_1=${linT(lam, mu, "\\alpha_1")}$, $\\beta_2=${linT(lam, mu, "\\alpha_2")}$이므로 $\\alpha_1\\beta_1+\\alpha_2\\beta_2=${shape}$이다. 여기서 $\\alpha_1^2+\\alpha_2^2=(\\alpha_1+\\alpha_2)^2-2\\alpha_1\\alpha_2=${square}=${S2}$${S1 ? "이므로" : "이고 $\\alpha_1+\\alpha_2=0$이므로"} 구하는 값은 $${value}$이다.`,
@@ -962,7 +968,7 @@ export const applied: readonly HighSpec[] = [
             `이때 첫째 식은 $${lineEq(a, -1, p)}$이므로 $y=${lin}$이다. 이것을 둘째 식 $${xy(Q)}=${q}$에 대입하면 $${putY(Q, lin)}=${q}$이고, 정리하면 ${text}이다.`,
             "정한 상수를 넣었으나 $x$에 대한 이차방정식으로 정리하지 못했다.",
             "첫째 식을 $x$에 대하여 풀어 대입해도 된다.",
-            `$x(${lin})$을 전개할 때 상수항의 부호를 잘못 넣었다.`,
+            `$x(${lin})$을 전개할 때 일차항의 부호를 잘못 넣었다.`,
           ],
           [
             `좌변을 인수분해하면 $${factorT(cs)}=0$이므로 ${rootsT(cs)}이다. $x=${s}$은 주어진 해의 $x$의 값이고, $x=${ft(x1)}$이면 $y=${ft(y1)}$이다.`,
