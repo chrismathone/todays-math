@@ -187,7 +187,7 @@ export const middle: readonly HighSpec[] = [
     prompt: `삼차방정식 $@=0$의 한 허근 $\\alpha$에 대하여 $\\alpha^3$이 실수일 때, 실수 $k$의 값을 구하시오.`,
     args: [
       ["x", 1, 3],
-      ["x2", 1, 3],
+      ["x2", 1, 6],
       ["x", 2, 1],
       ["x2", 1, 4],
       ["x", 1, 5],
