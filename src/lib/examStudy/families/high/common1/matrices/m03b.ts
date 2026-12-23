@@ -5,11 +5,26 @@
  * 인수분해, 자연수의 경우 세기를 더한다. 곱셈의 교환법칙, 단위행렬, 영행렬이 되는 곱, 되풀이되는 거듭제곱,
  * 결합법칙과 분배법칙은 다음 차시의 것이라 쓰지 않는다.
  */
-import { E, eq, int, minus, need, put, rat, res, solve } from "../../check";
+import {
+  coef,
+  degree,
+  E,
+  eq,
+  int,
+  minus,
+  need,
+  put,
+  rat,
+  res,
+  solve,
+  times,
+  type Sum,
+} from "../../check";
 import { spec, type HighSpec } from "../../spec";
 import { mMul, readM, readTable, type SM } from "./check";
 import {
   boxed,
+  dotT,
   entryT,
   frT,
   linT,
@@ -29,6 +44,11 @@ import { FACTOR, LINEAR, MATRIX, SQUARE_ROOT, SYSTEM, TABLE } from "./names";
 
 const tableM = (text: string): SM => readTable(text).rows.map((r) => r.cells);
 const sizeOf = (m: M) => [m.length, m[0].length] as const;
+const gcdOf = (a: number, b: number): number =>
+  b === 0 ? Math.abs(a) : gcdOf(b, a % b);
+/** 받침이 있으면 «이», 없으면 «가» */
+const iga = (w: string) =>
+  (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "이" : "가";
 /** `AB`, `B^2` 를 앞 행렬과 뒤 행렬의 이름으로 */
 const factors = (x: string) =>
   x.endsWith("^2") ? ([x[0], x[0]] as const) : ([x[0], x[1]] as const);
@@ -39,61 +59,108 @@ export const m03b: readonly HighSpec[] = [
     key: "fourth-power-entry",
     format: "객관식",
     difficulty: "심화하",
-    title: "한 번씩 곱해 구하는 네제곱의 성분",
-    ability: "calculation",
-    plan: "A^2=AA, A^3=A^2A, A^4=A^3A를 차례로 구하고 A^4의 (1, 2) 성분을 읽는다.",
-    why: "곱셈을 세 번 이어서 해야 하고, (1, 2) 성분이 곱할 때마다 어떻게 바뀌는지 계산으로 따라가야 한다.",
+    title: "두 거듭제곱의 조건으로 정하는 성분과 네제곱",
+    ability: "reasoning",
+    plan: "A^2의 (1, 1) 성분에서 t의 두 값을 구하고, A^3의 (1, 1) 성분의 부호로 하나를 고른 뒤 A^4=A^3A의 (1, 2) 성분을 계산한다.",
+    why: "A^2의 조건만으로는 t가 두 값이어서 A^3의 성분을 t의 식으로 구해 부호를 따져야 하고, A^3의 성분의 부호가 t의 부호와 같다고 짐작하면 틀리는 경우가 있다.",
     concepts: [1, 3],
-    pre: [MATRIX],
-    prompt: `행렬 $A=@$에 대하여 행렬 $A^4$의 $(1, 2)$ 성분은?`,
+    pre: [MATRIX, SQUARE_ROOT],
+    prompt: `행렬 $A=@$에 대하여 $A^2$의 $(1, 1)$ 성분이 $@$이고 $A^3$의 $(1, 1)$ 성분이 @일 때, $A^4$의 $(1, 2)$ 성분은? (단, $t$는 실수이다.)`,
     args: [
-      [-3, 1, 2, 0],
-      [-3, 1, -1, 1],
-      [1, 3, 3, 2],
-      [-2, -2, -1, 3],
-      [-3, -3, 1, 4],
-    ] as [p: number, a: number, q: number, under: number][],
-    make(p: number, a: number, q: number, under: number) {
+      [-3, 2, -2, 1],
+      [1, 3, 2, 3],
+      [3, -1, 2, 2],
+      [-2, 3, 1, 4],
+      [1, 2, -3, 2],
+    ] as [a: number, b: number, t0: number, under: number][],
+    make(a: number, b: number, t0: number, under: number) {
+      const ab = a * b;
+      const c = t0 * t0 + ab;
+      const r = Math.abs(t0);
+      // A^3 의 (1, 1) 성분은 t(t^2+3ab), A^4 의 (1, 2) 성분은 4at(t^2+ab)
+      const third = (t: number) => t * (t * t + 3 * ab);
+      need(
+        third(r) !== 0 && Math.sign(third(r)) !== Math.sign(third(-r)),
+        "A^3의 성분의 부호로 t가 갈리지 않습니다.",
+      );
+      const pos = third(t0) > 0;
       const A = [
-        [p, a],
-        [0, q],
+        [t0, a],
+        [b, t0],
       ];
-      const [A2, A3, A4] = [pow(A, 2), pow(A, 3), pow(A, 4)];
-      const v = A4[0][1];
+      const A3 = pow(A, 3);
+      const v = pow(A, 4)[0][1];
+      const tk = (k: number) => `${co(k)}t`;
+      const plusT = (k: number) => (k < 0 ? `${k}` : `+${k}`);
+      const sq = `t^2${plusT(ab)}`;
+      const sameSign = pos === t0 > 0;
+      const flip = -v;
+      const w3 = a * (3 * c - 2 * ab);
       return {
-        branch:
-          p * q > 0 ? "대각선 성분의 부호가 같음" : "대각선 성분의 부호가 다름",
-        slots: [mat(A)],
+        branch: sameSign
+          ? "A^3의 성분의 부호가 t의 부호와 같음"
+          : "A^3의 성분의 부호가 t의 부호와 다름",
+        slots: [
+          mat([
+            ["t", a],
+            [b, "t"],
+          ]),
+          c,
+          pos ? "양수" : "음수",
+        ],
         answer: `$${v}$`,
         steps: [
-          `$A^2=AA=${mat(A2)}$이다.`,
-          `$A^3=A^2A=${mat(A2)}${mat(A)}=${mat(A3)}$이다.`,
-          `$A^4=A^3A$의 $(1, 2)$ 성분은 $A^3$의 제$1$행과 $A$의 제$2$열의 성분을 차례로 곱하여 더한 것이므로 $${entryT(A3, A, 0, 1)}$이다.`,
+          `$A^2=AA=\\begin{pmatrix}${sq}&${tk(2 * a)}\\\\${tk(2 * b)}&${sq}\\end{pmatrix}$이므로 $${sq}=${c}$에서 $t^2=${r * r}$이고 $t=${-r}$ 또는 $t=${r}$이다.`,
+          `$A^3=A^2A$의 $(1, 1)$ 성분은 $(${sq})t${a < 0 ? "-" : "+"}${tk(Math.abs(2 * a))}\\times ${wrap(b)}=t^3${ab * 3 < 0 ? "" : "+"}${tk(3 * ab)}$이다.`,
+          `$t=${r}$이면 이 성분은 $${third(r)}$, $t=${-r}$이면 $${third(-r)}$이므로 ${pos ? "양수" : "음수"}인 것은 $t=${t0}$이다.`,
+          `$A=${mat(A)}$에서 $A^3=${mat(A3)}$이므로 $A^4=A^3A$의 $(1, 2)$ 성분은 $${entryT(A3, A, 0, 1)}$이다.`,
           `따라서 $A^4$의 $(1, 2)$ 성분은 $${v}$이다.`,
         ],
         wrong: wrongs(
           v,
           [
-            [A3[0][1], `한 번 덜 곱하여 $A^3$의 $(1, 2)$ 성분을 구했다.`],
-            [4 * a, `곱할 때마다 $(1, 2)$ 성분이 $${a}$씩 늘어난다고 보았다.`],
             [
-              A2[0][1] ** 2,
-              `$A^4$의 $(1, 2)$ 성분을 $A^2$의 $(1, 2)$ 성분의 제곱으로 구했다.`,
+              flip,
+              sameSign
+                ? `$A^3$의 성분의 부호를 따지지 않고 $t=${-t0}$을 골랐다.`
+                : `$A^3$의 $(1, 1)$ 성분의 부호가 $t$의 부호와 같다고 보아 $t=${-t0}$을 골랐다.`,
+            ],
+            [w3, `한 번 덜 곱하여 $A^3$의 $(1, 2)$ 성분을 구했다.`],
+            [
+              (2 * a * t0) ** 2,
+              `$A^4$의 $(1, 2)$ 성분을 $A^2$의 $(1, 2)$ 성분 $${2 * a * t0}$의 제곱으로 구했다.`,
             ],
             [
-              a * (p + q) ** 3,
-              `$(1, 2)$ 성분이 곱할 때마다 $${p + q}$배가 된다고 보았다.`,
+              4 * b * t0 * c,
+              `$A^4$의 $(1, 2)$ 성분 대신 $(2, 1)$ 성분을 읽었다.`,
             ],
-            [a ** 4, `성분마다 네제곱하였다.`],
+            [
+              4 * a * t0,
+              `$A^4$의 $(1, 2)$ 성분을 $A^2$의 $(1, 2)$ 성분 $${2 * a * t0}$의 $2$배로 보았다.`,
+            ],
           ],
           under,
         ),
       };
     },
-    check([a]) {
-      const A = readM(a);
-      const A4 = mMul(mMul(mMul(A, A), A), A);
-      return res(int(A4[0][1]));
+    check([m, c, sign]) {
+      const A = readM(m);
+      const A2 = mMul(A, A);
+      const A3 = mMul(A2, A);
+      const A4 = mMul(A3, A);
+      const at = (s: Sum, t: number) => num(put(s, "t", exact(t)));
+      const f = (t: number) => at(A2[0][0], t) - Number(c);
+      const [f0, f1, fm] = [f(0), f(1), f(-1)];
+      const [qa, qb, qc] = [(f1 + fm) / 2 - f0, (f1 - fm) / 2, f0];
+      need(qa !== 0, "t의 이차방정식이 아닙니다.");
+      const D = qb * qb - 4 * qa * qc;
+      need(D > 0, "t가 두 값이 아닙니다.");
+      const ts = [-1, 1].map((e) => (-qb + e * Math.sqrt(D)) / (2 * qa));
+      const want = sign.includes("양") ? 1 : -1;
+      const ok = ts.filter((t) => Math.sign(at(A3[0][0], t)) === want);
+      need(ok.length === 1, "조건에 맞는 t가 하나가 아닙니다.");
+      const [t] = ok;
+      return res(at(A4[0][1], t), [eq("t", exact(t))]);
     },
   }),
   spec({
@@ -138,7 +205,7 @@ export const m03b: readonly HighSpec[] = [
           [0, 1, 2],
           [1, -1, 3],
         ],
-        ["CB", "BC", "B^2"],
+        ["BA", "BC", "B^2"],
         [1, 0],
         [false, true, false],
         2,
@@ -147,11 +214,12 @@ export const m03b: readonly HighSpec[] = [
         [[1], [-2], [3]],
         [[2, 0, -1]],
         [
-          [1, 2],
-          [-3, 1],
+          [2, -1, 1],
+          [0, 1, -2],
+          [1, 3, 0],
         ],
-        ["AB", "BA", "C^2"],
-        [0, 1],
+        ["BC", "AB", "C^2"],
+        [1, 0],
         [true, true, false],
         3,
       ],
@@ -222,16 +290,36 @@ export const m03b: readonly HighSpec[] = [
       const sameSize =
         size[P1].length === size[Q1].length &&
         size[P1][0].length === size[Q1][0].length;
-      const err1 = t1
-        ? !rowsColsSame
-          ? `ㄱ에서 $${P1}$의 행의 수와 $${Q1}$의 열의 수를 견주어 계산할 수 없다고 판단했다.`
-          : !sameSize
-            ? `ㄱ에서 덧셈처럼 두 행렬의 크기가 같아야 곱할 수 있다고 보아 계산할 수 없다고 판단했다.`
-            : ""
-        : rowsColsSame
-          ? `ㄱ에서 $${P1}$의 행의 수와 $${Q1}$의 열의 수가 같으면 곱할 수 있다고 보아 옳다고 판단했다.`
-          : "";
+      const swapped = `${Q1}${P1}`;
+      const err1 =
+        !t1 && P1 !== Q1 && can(swapped)
+          ? `ㄱ에서 $${swapped}$를 계산할 수 있으므로 순서를 바꾼 $${X}$도 계산할 수 있다고 보았다.`
+          : t1
+            ? !rowsColsSame
+              ? `ㄱ에서 $${P1}$의 행의 수와 $${Q1}$의 열의 수를 견주어 계산할 수 없다고 판단했다.`
+              : !sameSize
+                ? `ㄱ에서 덧셈처럼 두 행렬의 크기가 같아야 곱할 수 있다고 보아 계산할 수 없다고 판단했다.`
+                : ""
+            : rowsColsSame
+              ? `ㄱ에서 $${P1}$의 행의 수와 $${Q1}$의 열의 수가 같으면 곱할 수 있다고 보아 옳다고 판단했다.`
+              : "";
       need(err1 !== "", "ㄱ의 흔한 오류가 없습니다.");
+      // ㄱ의 잘못된 판단을 옳은 ㄴ, ㄷ의 곱에 그대로 쓰면 그 보기도 버리게 되는지 본다.
+      // 버리게 되면 «ㄱ만 잘못 판단한» 오답의 까닭이 그 오답의 조합과 맞지 않는다.
+      const ruleSays = (x: string) => {
+        const [P, Q] = factors(x);
+        if (t1 && !rowsColsSame) return size[P].length === size[Q][0].length;
+        if (t1)
+          return (
+            size[P].length === size[Q].length &&
+            size[P][0].length === size[Q][0].length
+          );
+        return true;
+      };
+      need(
+        (!t2 || ruleSays(Y)) && (!t3 || ruleSays(Z)),
+        "ㄱ의 잘못된 판단이 옳은 다른 보기도 버리게 합니다.",
+      );
       // ㄴ
       need(can(Y), "ㄴ의 곱을 계산할 수 없습니다.");
       const PY = prod(Y);
@@ -333,60 +421,65 @@ export const m03b: readonly HighSpec[] = [
     key: "unknown-prices",
     format: "단답형",
     difficulty: "심화하",
-    title: "낸 금액의 행렬로 구하는 물건의 값",
+    title: "두 사람의 금액으로 구하는 셋째 사람의 금액",
     ability: "problem_solving",
-    plan: "개수의 행렬과 값의 행렬의 곱을 성분으로 계산하고, 낸 금액과 같다고 놓아 연립방정식을 푼다.",
-    why: "곱의 각 성분이 한 사람이 낸 금액임을 읽어 식을 세우고, 두 식을 함께 풀어야 한다.",
-    concepts: [1, 4],
+    plan: "3×2 행렬과 2×1 행렬의 곱을 성분으로 나타내고, 앞의 두 성분으로 연립방정식을 풀어 물건의 값을 구한 뒤 셋째 성분을 계산한다.",
+    why: "곱의 각 성분이 한 사람이 낸 금액임을 읽어 알려진 두 성분으로 값을 구하고, 그 값으로 모르는 성분을 다시 계산해야 한다.",
+    concepts: [1, 2, 4],
     pre: [TABLE, SYSTEM],
-    prompt: `다음 표는 두 사람이 산 두 가지 물건의 개수를 나타낸 것이다.\n\n$@$\n\n표의 수를 차례대로 성분으로 하는 행렬을 $A$라 하고, @ 한 개의 값을 $x$원, @ 한 개의 값을 $y$원이라 할 때, $B=\\begin{pmatrix}x\\\\y\\end{pmatrix}$에 대하여 두 사람이 낸 금액을 차례로 성분으로 하는 행렬은 $AB=@$이다. $x+y$의 값을 구하시오.`,
+    prompt: `다음 표는 세 사람이 산 두 가지 물건의 개수를 나타낸 것이다.\n\n$@$\n\n표의 수를 차례대로 성분으로 하는 행렬을 $A$라 하고, @ 한 개의 값을 $x$원, @ 한 개의 값을 $y$원이라 할 때, $B=\\begin{pmatrix}x\\\\y\\end{pmatrix}$에 대하여 세 사람이 낸 금액을 차례로 성분으로 하는 행렬은 $AB=@$이다. 상수 $m$의 값을 구하시오.`,
     args: [
       [
-        ["민서", "준호"],
+        ["민서", "준호", "하윤"],
         ["도넛", "우유"],
         [
           [3, 2],
           [1, 4],
+          [2, 5],
         ],
         1500,
         900,
       ],
       [
-        ["지우", "하린"],
+        ["지우", "하린", "시우"],
         ["김밥", "어묵"],
         [
           [2, 3],
           [4, 1],
+          [3, 4],
         ],
         2500,
         1000,
       ],
       [
-        ["서준", "예나"],
+        ["서준", "예나", "유준"],
         ["공책", "연필"],
         [
           [5, 2],
           [3, 4],
+          [2, 7],
         ],
         1200,
         600,
       ],
       [
-        ["도윤", "수아"],
+        ["도윤", "수아", "이안"],
         ["사과", "귤"],
         [
           [4, 6],
           [2, 9],
+          [5, 3],
         ],
         800,
         300,
       ],
       [
-        ["은우", "지안"],
+        ["은우", "지안", "로아"],
         ["빵", "주스"],
         [
           [2, 5],
           [3, 2],
+          [4, 3],
         ],
         2200,
         1400,
@@ -394,10 +487,17 @@ export const m03b: readonly HighSpec[] = [
     ] as [people: string[], goods: string[], A: M, x: number, y: number][],
     make(people: string[], goods: string[], A: M, x: number, y: number) {
       const P = mul(A, [[x], [y]]);
-      const [e1, e2] = [
-        linT([A[0][0], A[0][1], 0]),
-        linT([A[1][0], A[1][1], 0]),
-      ];
+      const [e1, e2, e3] = A.map((r) => linT([r[0], r[1], 0]));
+      const m = P[2][0];
+      // 셋째 행이 앞의 두 행의 합이나 차이면 값을 구하지 않고 금액만 더하거나 빼어 답이 나온다.
+      need(
+        [1, -1].every(
+          (k) =>
+            A[2].some((u, j) => u !== A[0][j] + k * A[1][j]) &&
+            A[2].some((u, j) => u !== k * A[0][j] + A[1][j]),
+        ),
+        "셋째 사람의 개수가 앞의 두 사람의 합이나 차입니다.",
+      );
       return {
         branch:
           A[0][0] * A[1][1] > A[0][1] * A[1][0]
@@ -411,14 +511,15 @@ export const m03b: readonly HighSpec[] = [
           ),
           goods[0],
           goods[1],
-          mat(P),
+          mat([[P[0][0]], [P[1][0]], ["m"]]),
         ],
-        answer: `$${x + y}$`,
+        answer: `$${m}$`,
         steps: [
-          `$A=${mat(A)}$이므로 $AB=\\begin{pmatrix}${e1}\\\\${e2}\\end{pmatrix}$이다.`,
-          `$AB=${mat(P)}$이므로 같은 자리의 성분을 비교하면 $${e1}=${P[0][0]}$, $${e2}=${P[1][0]}$이다.`,
+          `$A=${mat(A)}$는 $3\\times 2$ 행렬, $B$는 $2\\times 1$ 행렬이므로 $AB=\\begin{pmatrix}${e1}\\\\${e2}\\\\${e3}\\end{pmatrix}$이다.`,
+          `제$1$행, 제$2$행의 성분을 비교하면 $${e1}=${P[0][0]}$, $${e2}=${P[1][0]}$이다.`,
           `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이다.`,
-          `따라서 $x+y=${x}+${y}=${x + y}$이다.`,
+          `$m$은 $AB$의 $(3, 1)$ 성분이므로 $m=${dotT(A[2], [x, y])}$이다.`,
+          `따라서 $m=${m}$이다.`,
         ],
       };
     },
@@ -430,228 +531,231 @@ export const m03b: readonly HighSpec[] = [
         [minus(X[0][0], P[0][0]), minus(X[1][0], P[1][0])],
         ["x", "y"],
       ).map((v) => int(rat(v)));
-      return res(x + y, [eq("x", x), eq("y", y)]);
+      const L = minus(X[2][0], P[2][0]);
+      const m = solve([put(put(L, "x", x), "y", y)], ["m"]).map((v) =>
+        int(rat(v)),
+      )[0];
+      return res(m, [eq("x", x), eq("y", y)]);
     },
   }),
   spec({
     key: "outer-product-cube",
     format: "단답형",
     difficulty: "심화하",
-    title: "열 행렬과 행 행렬의 곱의 세제곱",
-    ability: "calculation",
-    plan: "A=XY를 먼저 계산하고, A^2=AA, A^3=A^2A를 차례로 구해 묻는 성분을 읽는다.",
-    why: "2×1 행렬과 1×2 행렬의 곱이 2×2 행렬임을 읽고, 그 행렬의 거듭제곱을 이어서 계산해야 한다.",
+    title: "두 거듭제곱의 성분으로 정하는 열 행렬과 행 행렬",
+    ability: "reasoning",
+    plan: "A=XY를 x, y의 식으로 나타내고, A^2의 (1, 2) 성분에서 py+qx의 값을, A^3의 (1, 1) 성분에서 y를 구한 뒤 x를 구해 A^3의 (2, 2) 성분을 계산한다.",
+    why: "A^2와 A^3의 성분을 x, y의 식으로 계산해 공통인 식 py+qx로 묶어야 두 조건을 차례로 쓸 수 있다.",
     concepts: [1, 2, 3],
-    pre: [MATRIX],
-    prompt: `두 행렬 $X=@$, $Y=@$에 대하여 $A=XY$일 때, 행렬 $A^3$의 $@$ 성분을 구하시오.`,
+    pre: [MATRIX, SYSTEM],
+    prompt: `두 행렬 $X=@$, $Y=@$에 대하여 $A=XY$라 하자. 행렬 $A^2$의 $(1, 2)$ 성분이 $@$이고, 행렬 $A^3$의 $(1, 1)$ 성분이 $@$일 때, 행렬 $A^3$의 $(2, 2)$ 성분을 구하시오.`,
     args: [
-      [
-        [1, -1],
-        [2, 4],
-        [0, 1],
-      ],
-      [
-        [2, 1],
-        [2, -1],
-        [1, 1],
-      ],
-      [
-        [3, -1],
-        [2, 3],
-        [0, 0],
-      ],
-      [
-        [-1, 2],
-        [1, 2],
-        [1, 0],
-      ],
-      [
-        [1, 3],
-        [2, -2],
-        [0, 1],
-      ],
-    ] as [x: number[], y: number[], at: [number, number]][],
-    make(x: number[], y: number[], [i, j]: [number, number]) {
-      const X = x.map((v) => [v]);
-      const Y = [y];
-      const A = mul(X, Y);
+      [1, -2, 3, 4],
+      [-1, 1, 4, 2],
+      [1, 2, -2, 1],
+      [2, 2, 4, -3],
+      [-2, -1, 1, -2],
+    ] as [p: number, q: number, x0: number, y0: number][],
+    make(p: number, q: number, x0: number, y0: number) {
+      const s = p * y0 + q * x0;
+      need(s !== 0, "py+qx가 0입니다.");
+      const [c2, c3] = [p * q * s, p * y0 * s * s];
+      const A = mul([[p], [x0]], [[y0, q]]);
       const A2 = pow(A, 2);
-      const v = pow(A, 3)[i][j];
+      const v = pow(A, 3)[1][1];
+      const yT = (k: number) => `${co(k)}y`;
+      const wT = (t: string) => (t.startsWith("-") ? `(${t})` : t);
+      const sT = linT([q, p, 0]);
       return {
-        branch: i === j ? "대각선 위의 성분" : "대각선 밖의 성분",
-        slots: [mat(X), mat(Y), pt(i + 1, j + 1)],
+        branch: s > 0 ? "py+qx가 양수" : "py+qx가 음수",
+        slots: [mat([[p], ["x"]]), mat([["y", q]]), c2, c3],
         answer: `$${v}$`,
         steps: [
-          `$X$는 $2\\times 1$ 행렬, $Y$는 $1\\times 2$ 행렬이므로 $A=XY$는 $2\\times 2$ 행렬이고 $A=${mat(A)}$이다.`,
-          `$A^2=AA=${mat(A)}${mat(A)}=${mat(A2)}$이다.`,
-          `$A^3=A^2A$의 $${pt(i + 1, j + 1)}$ 성분은 $A^2$의 제$${i + 1}$행과 $A$의 제$${j + 1}$열의 성분을 차례로 곱하여 더한 것이므로 $${entryT(A2, A, i, j)}$이다.`,
+          `$A=XY=\\begin{pmatrix}${yT(p)}&${p * q}\\\\xy&${co(q)}x\\end{pmatrix}$이다.`,
+          `$A^2=AA$의 $(1, 2)$ 성분은 $${yT(p)}\\times ${wrap(p * q)}+${wrap(p * q)}\\times ${wT(`${co(q)}x`)}=${p * q}(${sT})$이고, 이 값이 $${c2}$이므로 $${sT}=${s}$이다.`,
+          `$A^2$의 $(1, 1)$ 성분은 $${yT(p)}\\times ${wT(yT(p))}+${wrap(p * q)}\\times xy=${yT(p)}(${sT})=${yT(p * s)}$이고, $(1, 2)$ 성분은 $${p * q * s}$이다.`,
+          `$A^3=A^2A$의 $(1, 1)$ 성분은 $${yT(p * s)}\\times ${wT(yT(p))}+${wrap(p * q * s)}\\times xy=${yT(p * s)}(${sT})=${yT(p * s * s)}$이고, 이 값이 $${c3}$이므로 $y=${y0}$이다.`,
+          `$${sT}=${s}$에서 $x=${x0}$이므로 $A=${mat(A)}$, $A^2=${mat(A2)}$이다.`,
+          `$A^3=A^2A$의 $(2, 2)$ 성분은 $${entryT(A2, A, 1, 1)}$이다.`,
           `따라서 구하는 성분은 $${v}$이다.`,
         ],
       };
     },
-    check([x, y, t]) {
-      const [i, j] = readPlace(t);
-      const A = mMul(readM(x), readM(y));
-      return res(int(mMul(mMul(A, A), A)[i][j]));
+    check([xm, ym, c2, c3]) {
+      const A = mMul(readM(xm), readM(ym));
+      const A2 = mMul(A, A);
+      const A3 = mMul(A2, A);
+      const L = minus(A2[0][1], E(c2));
+      need(degree(L, "x") <= 1 && degree(L, "y") <= 1, "일차식이 아닙니다.");
+      const cx = coef(L, "x", 1);
+      need(
+        degree(cx, "y") === 0 && num(cx) !== 0,
+        "x를 y로 나타낼 수 없습니다.",
+      );
+      // L=0 을 x 에 대하여 풀어 넣으면 A^3 의 (1, 1) 성분의 조건은 y 의 일차방정식이다.
+      const xOf = times(coef(L, "x", 0), exact(-1 / num(cx)));
+      const G = minus(put(A3[0][0], "x", xOf), E(c3));
+      need(degree(G, "y") === 1, "y가 하나로 정해지지 않습니다.");
+      const [y] = solve([G], ["y"]);
+      const yv = num(rat(y));
+      const xv = num(put(xOf, "y", exact(yv)));
+      const at = put(put(A3[1][1], "x", exact(xv)), "y", exact(yv));
+      return res(num(at), [eq("x", exact(xv)), eq("y", exact(yv))]);
     },
   }),
   spec({
     key: "unknown-count-calories",
     format: "서술형",
     difficulty: "심화하",
-    title: "금액의 합으로 정한 주문 수와 열량의 합",
+    title: "금액의 차와 열량의 차로 정하는 두 반의 주문 수",
     ability: "problem_solving",
-    plan: "AB의 (i, 1) 성분이 그 반이 낸 금액이므로 이것으로 모르는 주문 수를 구하고, 같은 행의 (i, 2) 성분으로 열량의 합을 구한다.",
-    why: "곱의 두 성분이 각각 무엇을 뜻하는지 가려, 한 성분으로 모르는 수를 구한 뒤 다른 성분을 계산해야 한다.",
+    plan: "AB의 제1열은 두 반의 금액, 제2열은 두 반의 열량의 합임을 읽어, 금액의 차와 열량의 차로 a, b의 연립방정식을 세워 풀고 두 반의 금액을 더한다.",
+    why: "곱의 네 성분이 각각 어느 반의 무엇인지 가려 차의 등식을 바른 순서로 세워야 하고, 두 등식을 함께 풀어야 한다.",
     concepts: [1, 4],
-    pre: [TABLE, LINEAR],
-    idle: {
-      slots: [0],
-      why: "묻지 않는 반의 주문 수는 바꾸어도 답이 그대로이다.",
-    },
-    prompt: `다음 첫째 표는 두 반 사랑반, 믿음반에서 주문한 두 가지 음식의 개수를, 둘째 표는 음식 한 개의 값과 열량을 나타낸 것이다.\n\n$@$\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 하자. 행렬 $AB$의 $@$ 성분이 $@$일 때, @이 주문한 음식의 열량의 합은 몇 kcal인지 구하고, 그 과정을 서술하시오.`,
+    pre: [TABLE, SYSTEM],
+    prompt: `다음 첫째 표는 두 반 사랑반, 믿음반에서 주문한 두 가지 음식의 개수를, 둘째 표는 음식 한 개의 값과 열량을 나타낸 것이다.\n\n$@$\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 하자. 믿음반이 낸 금액은 사랑반이 낸 금액보다 $@$원 많고, 사랑반이 주문한 음식의 열량의 합은 믿음반보다 $@$ kcal 많을 때, 두 반이 낸 금액의 합은 몇 원인지 행렬 $AB$를 이용하여 구하고, 그 과정을 서술하시오.`,
     args: [
-      [
-        ["김밥", "라면"],
-        [
-          [12, 8],
-          [10, 15],
-        ],
-        [1, 0],
-        [
-          [3000, 480],
-          [4000, 520],
-        ],
-      ],
-      [
-        ["샌드위치", "샐러드"],
-        [
-          [7, 6],
-          [9, 14],
-        ],
-        [0, 0],
-        [
-          [4500, 380],
-          [6000, 240],
-        ],
-      ],
-      [
-        ["피자", "파스타"],
-        [
-          [5, 11],
-          [8, 6],
-        ],
-        [1, 1],
-        [
-          [9000, 750],
-          [8000, 620],
-        ],
-      ],
-      [
-        ["우동", "덮밥"],
-        [
-          [13, 11],
-          [16, 9],
-        ],
-        [0, 1],
-        [
-          [5000, 450],
-          [7000, 680],
-        ],
-      ],
-      [
-        ["국수", "만두"],
-        [
-          [8, 9],
-          [14, 20],
-        ],
-        [0, 0],
-        [
-          [6000, 520],
-          [5000, 410],
-        ],
-      ],
-    ] as [foods: string[], A: M, at: [number, number], B: M][],
-    make(foods: string[], A: M, [i, c]: [number, number], B: M) {
-      const classes = ["사랑반", "믿음반"];
-      const a = A[i][c];
-      const o = 1 - c;
-      const shown = A.map((r, k) =>
-        r.map((v, l) => (k === i && l === c ? "a" : `${v}`)),
-      );
+      [["김밥", "라면"], 17, 9, 3, 10, [3000, 480, 4000, 520]],
+      [["샌드위치", "샐러드"], 12, 17, 13, 9, [4500, 380, 6000, 240]],
+      [["피자", "파스타"], 18, 17, 9, 11, [9000, 750, 8000, 620]],
+      [["우동", "덮밥"], 5, 4, 8, 11, [5000, 450, 7000, 680]],
+      [["국수", "만두"], 12, 17, 6, 3, [6000, 520, 5000, 410]],
+    ] as [
+      foods: string[],
+      a: number,
+      b: number,
+      p: number,
+      q: number,
+      B: [number, number, number, number],
+    ][],
+    make(
+      foods: string[],
+      a: number,
+      b: number,
+      p: number,
+      q: number,
+      [m1, k1, m2, k2]: [number, number, number, number],
+    ) {
+      const A = [
+        [a, p],
+        [q, b],
+      ];
+      const B = [
+        [m1, k1],
+        [m2, k2],
+      ];
       const P = mul(A, B);
-      const M1 = P[i][0];
-      const v = P[i][1];
-      const rest = A[i][o] * B[o][0];
-      const slipA = M1 / B[c][0];
-      const slipV = B[0][1] + B[1][1];
-      const termA = `${B[c][0]}a`;
-      const lhs = c === 0 ? `${termA}+${rest}` : `${rest}+${termA}`;
-      const terms = [0, 1]
-        .map((l) => (l === c ? termA : `${A[i][l]}\\times ${B[l][0]}`))
-        .join("+");
+      const D = P[1][0] - P[0][0];
+      const K = P[0][1] - P[1][1];
+      need(D > 0 && K > 0, "금액과 열량의 차의 부호가 맞지 않습니다.");
+      const v = P[0][0] + P[1][0];
+      // 두 등식: -m1 a + m2 b = r1, k1 a - k2 b = r2
+      const r1 = D - m1 * q + m2 * p;
+      const r2 = K - k2 * p + k1 * q;
+      const solve2x = (s1: number, s2: number) => {
+        const det = -m1 * -k2 - m2 * k1;
+        return [(s1 * -k2 - m2 * s2) / det, (-m1 * s2 - k1 * s1) / det];
+      };
+      need(
+        solve2x(r1, r2).every((u, k) => u === [a, b][k]),
+        "연립방정식의 해가 맞지 않습니다.",
+      );
+      // 금액의 차를 거꾸로 세운 등식
+      const r1x = -D - m1 * q + m2 * p;
+      const [ax, bx] = solve2x(r1x, r2);
+      // 열량의 차를 거꾸로 세운 등식
+      const r2x = -K - k2 * p + k1 * q;
+      const g = gcdOf(k1, m1);
+      const [u1, u2] = [k1 / g, m1 / g];
+      const bCoef = u1 * m2 - u2 * k2;
+      const bRhs = u1 * r1 + u2 * r2;
+      need(bRhs / bCoef === b, "소거한 식이 맞지 않습니다.");
+      const timesT = (u: number) =>
+        u === 1 ? "" : `의 양변에 $${u}$를 곱하여`;
+      const money = (i: number) =>
+        i === 0 ? `${m1}a+${m2 * p}` : `${m1 * q}+${m2}b`;
+      const kcal = (i: number) =>
+        i === 0 ? `${k1}a+${k2 * p}` : `${k1 * q}+${k2}b`;
+      const e1 = linT([-m1, m2, 0], "a", "b");
+      const e2 = linT([k1, -k2, 0], "a", "b");
       return {
         branch:
-          c === 0 ? "첫째 음식의 주문 수를 모름" : "둘째 음식의 주문 수를 모름",
+          a > q
+            ? "사랑반이 첫째 음식을 더 많이 주문함"
+            : "믿음반이 첫째 음식을 더 많이 주문함",
         slots: [
-          table(
-            "반",
-            foods,
-            shown.map((r, k) => [classes[k], r] as const),
-          ),
+          table("반", foods, [
+            ["사랑반", ["a", `${p}`]],
+            ["믿음반", [`${q}`, "b"]],
+          ] as const),
           table(
             "음식",
             ["값(원)", "열량(kcal)"],
             B.map((r, k) => [foods[k], r] as const),
           ),
-          pt(i + 1, 1),
-          M1,
-          classes[i],
+          D,
+          K,
         ],
         answer: `$${v}$`,
         steps: [
-          `$AB$의 제$${i + 1}$행의 두 성분은 ${classes[i]}이 주문한 음식의 값의 합과 열량의 합이다.`,
+          `$AB=\\begin{pmatrix}${money(0)}&${kcal(0)}\\\\${money(1)}&${kcal(1)}\\end{pmatrix}$이고, 제$1$행, 제$2$행은 차례로 사랑반, 믿음반의 것이며 제$1$열은 금액, 제$2$열은 열량의 합이다.`,
           row(
-            `$AB$의 $${pt(i + 1, 1)}$ 성분은 $${terms}=${lhs}$이므로 $${lhs}=${M1}$이고, $${termA}=${M1 - rest}$에서 $a=${a}$이다.`,
-            `$AB$의 $${pt(i + 1, 1)}$ 성분으로 등식을 세웠으나 $a$의 값을 구하지 못했다.`,
+            `믿음반의 금액에서 사랑반의 금액을 빼면 $${D}$이므로 $(${money(1)})-(${money(0)})=${D}$, 곧 $${e1}=${r1}$이다.`,
+            `두 반의 금액을 $a$, $b$의 식으로 나타냈으나 금액의 차의 등식을 세우지 못했다.`,
             [
-              `${classes[i]}이 낸 금액에서 ${foods[o]}의 값 $${A[i][o]}\\times ${B[o][0]}=${rest}$을 빼면 ${foods[c]}의 값의 합이 $${M1 - rest}$이므로 $a=${a}$이다.`,
-              `${a}`,
+              `사랑반의 금액에 $${D}$을 더한 것이 믿음반의 금액이라고 놓아도 $${e1}=${r1}$이다.`,
+              `${r1}`,
             ],
             [
-              `${foods[o]}의 값을 빼지 않고 $${termA}=${M1}$으로 놓아 $a=${frT(slipA)}$를 얻었다.`,
-              `${frT(slipA)}`,
+              `차를 거꾸로 하여 사랑반의 금액에서 믿음반의 금액을 뺀 것을 $${D}$으로 놓아 $${e1}=${r1x}$로 세웠다.`,
+              `${r1x}`,
             ],
-            `${a}`,
+            `${r1}`,
           ),
           row(
-            `$a=${a}$이므로 $AB$의 $${pt(i + 1, 2)}$ 성분은 $${entryT(A, B, i, 1)}$이다.`,
-            `$a$의 값을 구했으나 $AB$의 $${pt(i + 1, 2)}$ 성분을 계산하지 못했다.`,
+            `사랑반의 열량의 합에서 믿음반의 열량의 합을 빼면 $${K}$이므로 $(${kcal(0)})-(${kcal(1)})=${K}$, 곧 $${e2}=${r2}$이다.`,
+            `열량의 합의 식을 바르게 세웠으나 계산이 틀렸다.`,
             [
-              `음식마다 열량의 합 $${A[i][0]}\\times ${B[0][1]}=${A[i][0] * B[0][1]}$, $${A[i][1]}\\times ${B[1][1]}=${A[i][1] * B[1][1]}$을 따로 구해 더해도 $${v}$이다.`,
-              `${v}`,
+              `믿음반의 열량의 합에 $${K}$을 더한 것이 사랑반의 열량의 합이라고 놓아도 $${e2}=${r2}$이다.`,
+              `${r2}`,
             ],
             [
-              `주문 수를 곱하지 않고 두 음식의 열량만 더하여 $${slipV}$를 얻었다.`,
-              `${slipV}`,
+              `차를 거꾸로 하여 믿음반의 열량의 합에서 사랑반의 열량의 합을 뺀 것을 $${K}$으로 놓아 $${e2}=${r2x}$로 세웠다.`,
+              `${r2x}`,
             ],
-            `${v}`,
+            `${r2}`,
           ),
-          `$AB$의 $${pt(i + 1, 2)}$ 성분은 ${classes[i]}이 주문한 음식의 열량의 합이다.`,
-          `따라서 ${classes[i]}이 주문한 음식의 열량의 합은 $${v}$ kcal이다.`,
+          row(
+            `두 식을 연립하여 풀면 $a=${a}$, $b=${b}$이고, 둘 다 자연수이므로 알맞다.`,
+            `연립방정식을 세웠으나 $a$, $b$ 가운데 하나만 구했다.`,
+            [
+              `첫째 식${timesT(u1)}, 둘째 식${timesT(u2)} 더하면 $a$가 없어져 $${co(bCoef)}b=${bRhs}$에서 $b=${b}$이고, 이것을 첫째 식에 넣으면 $a=${a}$이다.`,
+              `${a};${b}`,
+            ],
+            [
+              `금액의 차를 거꾸로 세운 식을 풀어 $a=${frT(ax)}$, $b=${frT(bx)}$로 구했다.`,
+              `${frT(ax)};${frT(bx)}`,
+            ],
+            `${a};${b}`,
+          ),
+          `사랑반이 낸 금액은 $${m1}\\times ${a}+${m2 * p}=${P[0][0]}$, 믿음반이 낸 금액은 $${m1 * q}+${m2}\\times ${b}=${P[1][0]}$이다.`,
+          `따라서 두 반이 낸 금액의 합은 $${P[0][0]}+${P[1][0]}=${v}$원이다.`,
         ],
       };
     },
-    check([t1, t2, place, m1, who]) {
-      const T1 = readTable(t1);
-      const i = T1.rows.findIndex((r) => r.name === who);
-      const [pi, pj] = readPlace(place);
-      need(i === pi && pj === 0, "묻는 반과 주어진 성분의 행이 다릅니다.");
+    check([t1, t2, d, k]) {
       const P = mMul(tableM(t1), tableM(t2));
-      const [q] = solve([minus(P[i][0], E(m1))], ["a"]);
-      const a = rat(q);
-      const v = int(put(P[i][1], "a", a));
-      return res(v, [eq("a", int(a))], [v]);
+      const L1 = minus(minus(P[1][0], P[0][0]), E(d));
+      const L2 = minus(minus(P[0][1], P[1][1]), E(k));
+      const rhs = (L: Sum) => -num(put(put(L, "a", 0), "b", 0));
+      const [a, b] = solve([L1, L2], ["a", "b"]).map((u) => num(rat(u)));
+      need(
+        [a, b].every((u) => Number.isInteger(u) && u > 0),
+        "주문 수가 자연수가 아닙니다.",
+      );
+      const at = (s: Sum) => num(put(put(s, "a", a), "b", b));
+      const v = at(P[0][0]) + at(P[1][0]);
+      return res(v, [rhs(L1)], [rhs(L2)], [eq("a", a), eq("b", b)]);
     },
   }),
   spec({
@@ -699,7 +803,13 @@ export const m03b: readonly HighSpec[] = [
               `$b^2-${V}=0$에서 $(b-${r})(b+${r})=0$이므로 $b=${r}$ 또는 $b=-${r}$이다.`,
               `${r};${-r}`,
             ],
-            [`$b^2=${V}$에서 $b=${r}$만 구했다.`, `${r}`],
+            // 양수 하나만 구하는 오류는 b 가 양수인 문항에서 답에 닿으므로 쓰지 않는다.
+            pos
+              ? [
+                  `$A^2$의 $(2, 2)$ 성분을 $2b$로 계산하여 $2b=${V}$, $b=${frT(V / 2)}$로 구했다.`,
+                  `${frT(V / 2)}`,
+                ]
+              : [`$b^2=${V}$에서 양수인 $b=${r}$만 구했다.`, `${r}`],
             `${r};${-r}`,
           ),
           row(
@@ -796,24 +906,28 @@ export const m03b: readonly HighSpec[] = [
             [be, b],
           ])}$이다.`,
         ],
+        // 오답은 a+b, a-b 의 부호를 고른 값에서 바로 계산한다. 설명과 값이 한 자리에서 나온다.
         wrong: wrongs(
           v,
           [
-            [
-              E1(b, a),
-              `$a-b$의 부호를 거꾸로 잡아 $a=${b}$, $b=${a}$로 구했다.`,
-            ],
-            [
-              E1(-a, -b),
-              `$a+b$의 부호를 거꾸로 잡아 $a=${-a}$, $b=${-b}$로 구했다.`,
-            ],
-            [
-              E1(-b, -a),
-              `$a+b$와 $a-b$의 부호를 모두 거꾸로 잡아 $a=${-b}$, $b=${-a}$로 구했다.`,
-            ],
+            ...(
+              [
+                [-1, 1, `$a+b$의 부호 조건만 거꾸로 적용하여`],
+                [1, -1, `$a-b$의 부호 조건만 거꾸로 적용하여`],
+                [-1, -1, `두 부호 조건을 모두 거꾸로 적용하여`],
+              ] as [number, number, string][]
+            ).map(([fs, fd, why]): [number, string] => {
+              const S1 = fs * (posSum ? s : -s);
+              const D1 = fd * (gt ? d : -d);
+              const [x, y] = [(S1 + D1) / 2, (S1 - D1) / 2];
+              return [
+                E1(x, y),
+                `${why} $a+b=${S1}$, $a-b=${D1}$로 놓고 풀어 $a=${x}$, $b=${y}$로 구했다.`,
+              ];
+            }),
             [
               E1(s, d),
-              `$a+b$, $a-b$의 값 $${s}$, $${d}$을 $a$, $b$의 값으로 보았다.`,
+              `제곱근의 부호를 따지지 않은 값 $${s}$, $${d}$을 $a$, $b$의 값으로 보았다.`,
             ],
           ],
           under,
@@ -879,8 +993,8 @@ export const m03b: readonly HighSpec[] = [
         [4, 6, 5],
         [
           [1200, 1200, 1200],
-          [1400, 1300, 1100],
-          [1300, 1500, 1600],
+          [1300, 1400, 1100],
+          [1500, 1300, 1600],
         ],
         20000,
         2000,
@@ -891,8 +1005,8 @@ export const m03b: readonly HighSpec[] = [
         [3, 5, 4],
         [
           [1700, 1700, 1700],
-          [1500, 1500, 1400],
-          [1800, 1900, 1700],
+          [1500, 1400, 1500],
+          [1800, 1700, 1900],
         ],
         20000,
         1500,
@@ -914,7 +1028,7 @@ export const m03b: readonly HighSpec[] = [
         ["테이프", "파일", "자"],
         [5, 3, 6],
         [
-          [1000, 1100, 1000],
+          [1000, 1000, 1100],
           [2300, 1700, 1700],
           [1400, 1400, 1400],
         ],
@@ -926,9 +1040,9 @@ export const m03b: readonly HighSpec[] = [
         ["수첩", "형광펜", "클립"],
         [4, 5, 3],
         [
-          [2100, 1900, 1700],
+          [1900, 2100, 1700],
           [1700, 1700, 1700],
-          [2500, 2300, 2500],
+          [2300, 2500, 2500],
         ],
         24000,
         3000,
@@ -963,57 +1077,80 @@ export const m03b: readonly HighSpec[] = [
       const rawWin = raw.indexOf(rawPick);
       need(rawWin !== win, "배송비가 고르는 가게를 바꾸지 않습니다.");
       const word = form ? "많은" : "적은";
-      const third = [0, 1, 2].find((k) => k !== win && k !== rawWin)!;
-      const choice = (k: number, u: number) => `가게 ${stores[k]}, $${u}$원`;
-      // 보기는 가게와 금액의 짝이다. 같은 짝은 한 번만 쓰고 앞에서부터 넷을 쓴다.
-      const list: [string, string][] = [
-        [
-          choice(rawWin, rawPick),
-          `배송비를 따지지 않고 산 금액만 견주어 가게 ${stores[rawWin]}를 골랐다.`,
-        ],
-        [
-          choice(rawWin, pay[rawWin]),
-          `산 금액이 가장 ${word} 가게 ${stores[rawWin]}를 고른 뒤 배송비를 더했다.`,
-        ],
-        ...(raw[win] < N
+      const opp = form ? "적은" : "많은";
+      const at = (k: number) => stores[k];
+      const choice = (k: number, u: number) => `가게 ${at(k)}, $${u}$원`;
+      const best = (vs: readonly number[]) => vs.indexOf(pick(...vs));
+      // 오답의 값은 그 설명대로 계산한 금액에서 나온다(가게와 금액을 한 자리에서 정한다).
+      const allFee = raw.map((t) => t + F);
+      const kAll = best(allFee);
+      const kWorst = pay.indexOf((form ? Math.min : Math.max)(...pay));
+      const kCheap = raw.indexOf(Math.min(...raw));
+      const list: [string, number, string][] = [
+        raw[win] < N
           ? [
-              [
-                choice(win, raw[win]),
-                `가게 ${stores[win]}를 바르게 골랐으나 배송비를 더하지 않았다.`,
-              ] as [string, string],
+              choice(win, raw[win]),
+              raw[win],
+              `가게 ${at(win)}를 바르게 골랐으나 배송비를 더하지 않았다.`,
             ]
           : [
-              [
-                choice(win, v + F),
-                `산 금액이 $${N}$원 이상인 가게 ${stores[win]}에도 배송비를 더했다.`,
-              ] as [string, string],
-            ]),
+              choice(win, v + F),
+              v + F,
+              `가게 ${at(win)}를 바르게 고른 뒤, 붙지 않는 배송비를 더했다.`,
+            ],
         [
-          choice(third, pay[third]),
-          `내는 금액을 잘못 견주어 가게 ${stores[third]}를 골랐다.`,
+          choice(rawWin, rawPick),
+          rawPick,
+          `배송비를 따지지 않고 산 금액만 견주어 가게 ${at(rawWin)}를 골랐다.`,
         ],
-        ...(raw[third] < N
+        ...[0, 1, 2]
+          .filter((k) => raw[k] < N)
+          .map((k): [string, number, string] => {
+            const dropped = pay.map((u, l) => (l === k ? raw[l] : u));
+            const kd = best(dropped);
+            return [
+              choice(kd, dropped[kd]),
+              dropped[kd],
+              `가게 ${at(k)}의 배송비를 빠뜨려 내는 금액이 가장 ${word} 가게를 ${at(kd)}로 보았다.`,
+            ];
+          }),
+        [
+          choice(kAll, allFee[kAll]),
+          allFee[kAll],
+          `산 금액이 $${N}$원 이상인 가게에도 배송비를 더하여 가게 ${at(kAll)}를 골랐다.`,
+        ],
+        [
+          choice(kWorst, pay[kWorst]),
+          pay[kWorst],
+          `내는 금액을 바르게 구했으나 가장 ${opp} 가게 ${at(kWorst)}를 골랐다.`,
+        ],
+        ...(form
           ? [
               [
-                choice(third, raw[third]),
-                `배송비를 더하지 않고 가게 ${stores[third]}의 금액을 골랐다.`,
-              ] as [string, string],
-            ]
-          : []),
-        ...(raw[rawWin] >= N
-          ? [
-              [
-                choice(rawWin, rawPick + F),
-                `산 금액이 $${N}$원 이상인 가게 ${stores[rawWin]}에도 배송비를 더했다.`,
-              ] as [string, string],
+                choice(kCheap, raw[kCheap]),
+                raw[kCheap],
+                `배송비를 빠뜨리고, 산 금액이 가장 적은 가게 ${at(kCheap)}를 골랐다.`,
+              ] as [string, number, string],
             ]
           : []),
       ];
-      const seen = new Set<string>();
-      const wrong = list
-        .filter(([c]) => !seen.has(c) && seen.add(c))
-        .slice(0, 4);
-      need(wrong.length === 4, "서로 다른 오답이 넷이 아닙니다.");
+      const seen = new Set<string>([choice(win, v)]);
+      const once = list.filter(([c]) => !seen.has(c) && seen.add(c));
+      // 정답이 보기 가운데 가장 크거나 가장 작으면 풀지 않고 고를 수 있으므로 양쪽에 오답을 둔다.
+      const pickFour = () => {
+        for (let a = 0; a < once.length; a++)
+          for (let b = a + 1; b < once.length; b++)
+            for (let c = b + 1; c < once.length; c++)
+              for (let d = c + 1; d < once.length; d++) {
+                const four = [a, b, c, d].map((i) => once[i]);
+                if (four.some((w) => w[1] > v) && four.some((w) => w[1] < v))
+                  return four;
+              }
+        return undefined;
+      };
+      const four = pickFour();
+      need(!!four, "정답의 양쪽에 오는 서로 다른 오답 넷이 없습니다.");
+      const wrong = four!.map(([c, , why]) => [c, why] as [string, string]);
       return {
         branch: form ? "가장 많은 금액" : "가장 적은 금액",
         form,
@@ -1183,19 +1320,19 @@ export const m03b: readonly HighSpec[] = [
     key: "square-given-whole",
     format: "서술형",
     difficulty: "심화중",
-    title: "제곱 전체가 주어진 행렬의 성분",
+    title: "제곱의 세 성분과 대소 조건으로 정하는 행렬",
     ability: "reasoning",
-    plan: "A^2의 (2, 1), (1, 2) 성분에서 a+c와 b를 구하고, (2, 2) 성분에서 c의 두 값을 얻은 뒤 (1, 1) 성분으로 하나를 고른다.",
-    why: "성분 넷 가운데 셋으로는 c가 두 값으로 남으므로 남은 성분으로 맞지 않는 쪽을 버려야 한다.",
+    plan: "A^2의 (2, 1), (1, 2) 성분에서 a+c와 b를 구하고, (2, 2) 성분에서 c의 두 값을 얻은 뒤 (1, 1) 성분과 (2, 2) 성분의 대소로 하나를 골라 (1, 1) 성분을 계산한다.",
+    why: "주어진 세 성분으로는 c가 두 값으로 남고 (1, 1) 성분이 주어지지 않아, 두 경우의 a를 모두 구해 대소 조건으로 한쪽을 버려야 한다.",
     concepts: [1, 3],
     pre: [SQUARE_ROOT, SYSTEM],
-    prompt: `행렬 $A=\\begin{pmatrix}a&b\\\\1&c\\end{pmatrix}$에 대하여 $A^2=@$일 때, $a-c$의 값을 구하고, 그 과정을 서술하시오. (단, $a$, $b$, $c$는 실수이다.)`,
+    prompt: `행렬 $A=\\begin{pmatrix}a&b\\\\1&c\\end{pmatrix}$에 대하여 $A^2$의 $(1, 2)$ 성분이 $@$, $(2, 1)$ 성분이 $@$, $(2, 2)$ 성분이 $@$이고, $(1, 1)$ 성분은 $(2, 2)$ 성분보다 @. $A^2$의 $(1, 1)$ 성분을 구하고, 그 과정을 서술하시오. (단, $a$, $b$, $c$는 실수이다.)`,
     args: [
-      [2, 3, 1],
       [-1, 2, 3],
-      [3, -2, -1],
-      [1, -3, 2],
-      [-4, 1, -2],
+      [-4, 1, 3],
+      [2, 3, -3],
+      [-5, -3, 4],
+      [3, 2, -2],
     ] as [a: number, b: number, c: number][],
     make(a: number, b: number, c: number) {
       const A = [
@@ -1208,14 +1345,21 @@ export const m03b: readonly HighSpec[] = [
       const t = Math.abs(c);
       const other = -c;
       const aOther = R - other;
-      need(aOther * aOther + b !== P, "다른 c도 (1, 1) 성분을 만족시킵니다.");
+      const big = a * a > c * c;
+      need(a * a !== c * c, "(1, 1) 성분과 (2, 2) 성분이 같습니다.");
+      // 버릴 c 는 대소 조건을 거꾸로 만족시켜야 한다(조건이 c 를 가른다).
+      need(
+        aOther * aOther > t * t !== big && aOther * aOther !== t * t,
+        "대소 조건이 c를 가르지 않습니다.",
+      );
       const slipB = Q / T;
+      const word = big ? "크다" : "작다";
       return {
         branch: c > 0 ? "양수 c를 택함" : "음수 c를 택함",
-        slots: [mat(S)],
-        answer: `$${a - c}$`,
+        slots: [Q, R, T, word],
+        answer: `$${P}$`,
         steps: [
-          `$A^2=AA=\\begin{pmatrix}a^2+b&ab+bc\\\\a+c&b+c^2\\end{pmatrix}$이므로 $a^2+b=${P}$, $b(a+c)=${Q}$, $a+c=${R}$, $b+c^2=${T}$이다.`,
+          `$A^2=AA=\\begin{pmatrix}a^2+b&ab+bc\\\\a+c&b+c^2\\end{pmatrix}$이므로 $b(a+c)=${Q}$, $a+c=${R}$, $b+c^2=${T}$이다.`,
           row(
             `$a+c=${R}$을 $b(a+c)=${Q}$에 넣으면 $${co(R)}b=${Q}$이므로 $b=${b}$이다.`,
             `성분을 비교한 네 등식을 세웠으나 $b$의 값을 구하지 못했다.`,
@@ -1230,182 +1374,312 @@ export const m03b: readonly HighSpec[] = [
             `${b}`,
           ),
           row(
-            `$b+c^2=${T}$에서 $c^2=${T - b}$이므로 $c=${t}$ 또는 $c=-${t}$이다. $c=${other}$이면 $a=${aOther}$이고 $a^2+b=${aOther * aOther + b}$가 되어 $${P}$와 달라 버린다. $c=${c}$이면 $a=${a}$이고 $a^2+b=${P}$로 맞는다.`,
-            `$c$의 두 값을 구했으나 $(1, 1)$ 성분으로 하나를 고르지 못했다.`,
+            `$b+c^2=${T}$에서 $c^2=${T - b}$이므로 $c=${t}$ 또는 $c=-${t}$이다.`,
+            `$c^2$의 값을 구했으나 $c$의 값을 하나만 구했다.`,
             [
-              `$a=${R}-c$를 $a^2+b=${P}$에 넣으면 $(${R}-c)^2=${P - b}$이고, $c=${t}$, $c=-${t}$ 가운데 이를 만족시키는 것은 $c=${c}$뿐이다.`,
+              `$c^2-${t * t}=0$에서 $(c-${t})(c+${t})=0$이므로 $c=${t}$ 또는 $c=-${t}$이다.`,
+              `${t};${-t}`,
+            ],
+            [`$b$를 옮기지 않고 $c^2=${T}$으로 놓았다.`, `c^2=${T}`],
+            `${t};${-t}`,
+          ),
+          row(
+            `$(1, 1)$ 성분 $a^2+b$와 $(2, 2)$ 성분 $b+c^2$의 대소는 $a^2$과 $c^2$의 대소와 같다. $c=${other}$이면 $a=${aOther}$이고 $a^2=${aOther * aOther}$이 $c^2=${t * t}$보다 ${big ? "작아서" : "커서"} 조건에 맞지 않으므로 버리고, $c=${c}$이면 $a=${a}$이고 $a^2=${a * a}$이 $c^2=${t * t}$보다 ${big ? "크므로" : "작으므로"} 맞는다.`,
+            `$c$의 두 값에 대하여 $a$를 구했으나 대소 조건으로 하나를 고르지 못했다.`,
+            [
+              `두 경우의 $(1, 1)$ 성분 $a^2+b$를 직접 구해 $(2, 2)$ 성분 $${T}$과 견주어도 $c=${c}$, $a=${a}$이다.`,
               `${a};${c}`,
             ],
             [
-              `$(1, 1)$ 성분으로 확인하지 않고 $c=${other}$, $a=${aOther}$로 구했다.`,
+              `대소를 거꾸로 보아 $c=${other}$, $a=${aOther}$를 골랐다.`,
               `${aOther};${other}`,
             ],
             `${a};${c}`,
           ),
-          `이때 $A=${mat(A)}$이면 $A^2=${mat(S)}$로 조건과 같다.`,
-          `따라서 $a-c=${a}-${wrap(c)}=${a - c}$이다.`,
+          `$A^2$의 $(1, 1)$ 성분은 $a^2+b=${wrap(a)}^2+${wrap(b)}=${P}$이다.`,
+          `따라서 $A^2$의 $(1, 1)$ 성분은 $${P}$이다.`,
         ],
       };
     },
-    check([sq]) {
-      const S = readM(sq);
+    check([q, r, t, word]) {
       const A: SM = [
         [E("a"), E("b")],
         [exact(1), E("c")],
       ];
       const P = mMul(A, A);
-      const R = num(S[1][0]);
-      const b = num(S[0][1]) / R;
-      const found: [number, number][] = [];
+      const R = Number(r);
+      need(R !== 0, "a+c가 0입니다.");
+      const b = Number(q) / R;
+      const c2 = Number(t) - b;
+      need(c2 > 0, "c가 두 값이 아닙니다.");
+      const found: [number, number, number][] = [];
       for (const sg of [1, -1]) {
-        const c = sg * Math.sqrt(num(S[1][1]) - b);
+        const c = sg * Math.sqrt(c2);
         const a = R - c;
         const at = (x: SM[number][number]) =>
           num(put(put(put(x, "a", exact(a)), "b", exact(b)), "c", exact(c)));
-        if (
-          P.every((r, i) =>
-            r.every((x, j) => Math.abs(at(x) - num(S[i][j])) < 1e-9),
-          )
-        )
-          found.push([a, c]);
+        const same =
+          Math.abs(at(P[0][1]) - Number(q)) < 1e-9 &&
+          Math.abs(at(P[1][0]) - R) < 1e-9 &&
+          Math.abs(at(P[1][1]) - Number(t)) < 1e-9;
+        const ok = word.includes("크")
+          ? at(P[0][0]) > at(P[1][1])
+          : at(P[0][0]) < at(P[1][1]);
+        if (same && ok) found.push([a, c, at(P[0][0])]);
       }
-      need(found.length === 1, "a, c가 하나로 정해지지 않습니다.");
-      const [[a, c]] = found;
-      return res(a - c, [eq("b", b)], [eq("a", a), eq("c", c)]);
+      need(found.length === 1, "조건에 맞는 행렬이 하나가 아닙니다.");
+      const [[a, c, v]] = found;
+      return res(
+        v,
+        [eq("b", exact(b))],
+        [Math.sqrt(c2)],
+        [eq("a", exact(a)), eq("c", exact(c))],
+      );
     },
   }),
   spec({
     key: "unknown-counts-sold",
     format: "서술형",
     difficulty: "심화중",
-    title: "판매액과 원가의 합으로 정하는 판매 개수",
+    title: "이익의 등식과 두 조건으로 정하는 판매 개수",
     ability: "problem_solving",
-    plan: "1×3 행렬과 3×2 행렬의 곱의 두 성분을 판매액의 합과 원가의 합으로 놓아 x, y의 연립방정식을 세우고 푼다.",
-    why: "곱의 두 성분이 각각 무엇을 뜻하는지 읽어 두 식을 세워야 하고, 구한 값이 자연수인지 확인해야 한다.",
+    plan: "AB의 두 성분의 차로 x, y의 일차방정식 하나를 세워 자연수인 순서쌍을 모두 찾고, 원가의 합의 조건과 개수의 대소 조건으로 하나를 고른다.",
+    why: "등식이 하나뿐이어서 자연수인 쌍이 여럿 나오므로, 원가의 합의 조건과 개수의 대소 조건을 차례로 써야 하나로 정해진다.",
     concepts: [1, 4],
-    pre: [TABLE, SYSTEM],
-    prompt: `다음 첫째 표는 어느 가게에서 하루 동안 팔린 세 가지 상품의 개수를, 둘째 표는 상품 한 개의 판매가와 원가를 나타낸 것이다.\n\n$@$\n\n(단위: 원)\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 할 때, $AB=@$이다. 이 가게에서 하루 동안 팔린 @, @의 개수의 합을 구하고, 그 과정을 서술하시오.`,
+    pre: [TABLE, LINEAR],
+    idle: {
+      slots: [3],
+      why: "원가의 합의 기준은 이웃한 두 순서쌍의 원가의 합 사이에 있어 조금 바꾸어도 남는 순서쌍이 그대로이다.",
+    },
+    prompt: `다음 첫째 표는 어느 가게에서 하루 동안 팔린 세 가지 상품의 개수를, 둘째 표는 상품 한 개의 판매가와 원가를 나타낸 것이다.\n\n$@$\n\n(단위: 원)\n\n$@$\n\n두 표의 수를 차례대로 성분으로 하는 행렬을 각각 $A$, $B$라 하자. 행렬 $AB$의 $(1, 1)$ 성분에서 $(1, 2)$ 성분을 뺀 값은 $@$이고, $(1, 2)$ 성분은 $@$ @이다. @ @보다 많이 팔렸을 때, @, @의 개수의 합을 구하고, 그 과정을 서술하시오.`,
     args: [
       [
         ["연필", "공책", "자"],
-        [12, 8, 5],
+        5,
         [
           [800, 500],
           [1500, 1000],
           [1200, 700],
         ],
+        14,
+        6,
+        16200,
+        "이상",
       ],
       [
         ["우유", "주스", "빵"],
-        [15, 6, 10],
+        10,
         [
           [1000, 600],
           [1500, 1000],
           [2000, 1100],
         ],
+        13,
+        9,
+        27000,
+        "이상",
       ],
       [
         ["양말", "모자", "장갑"],
-        [4, 9, 3],
+        3,
         [
           [3000, 1800],
-          [12000, 7000],
+          [9000, 6000],
           [8000, 5000],
         ],
+        7,
+        9,
+        82000,
+        "이하",
       ],
       [
         ["사과", "배", "감"],
-        [14, 10, 20],
+        20,
         [
           [1500, 900],
           [3000, 2000],
           [1000, 600],
         ],
+        10,
+        7,
+        34000,
+        "이상",
       ],
       [
         ["볼펜", "형광펜", "필통"],
-        [7, 11, 2],
+        2,
         [
           [1200, 700],
           [1800, 1000],
           [5000, 3200],
         ],
+        18,
+        10,
+        29200,
+        "이하",
       ],
-    ] as [goods: string[], x: number[], B: M][],
-    make(goods: string[], [x, y, k]: number[], B: M) {
-      const P = mul([[x, y, k]], B)[0];
-      const [R, C] = P;
-      const e1 = linT([B[0][0], B[1][0], 0]);
-      const e2 = linT([B[0][1], B[1][1], 0]);
-      const r1 = R - B[2][0] * k;
-      const r2 = C - B[2][1] * k;
-      const det = B[0][0] * B[1][1] - B[1][0] * B[0][1];
-      need(det !== 0, "연립방정식의 해가 하나가 아닙니다.");
-      // 흔한 오류: 셋째 상품의 금액을 개수를 곱하지 않고 한 개 값만 뺌
-      const s1 = R - B[2][0];
-      const s2 = C - B[2][1];
-      const sx = (s1 * B[1][1] - B[1][0] * s2) / det;
-      const sy = (B[0][0] * s2 - s1 * B[0][1]) / det;
+    ] as [
+      goods: string[],
+      k: number,
+      B: M,
+      x0: number,
+      y0: number,
+      T: number,
+      op: string,
+    ][],
+    make(
+      goods: string[],
+      k: number,
+      B: M,
+      x0: number,
+      y0: number,
+      T: number,
+      op: string,
+    ) {
+      const [a, b, m3] = B.map((r) => r[0] - r[1]);
+      const G = a * x0 + b * y0 + m3 * k;
+      const r = G - m3 * k;
+      const g = gcdOf(a, gcdOf(b, r));
+      const [a1, b1, r1] = [a / g, b / g, r / g];
+      const sols: [number, number][] = [];
+      for (let y = 1; b1 * y < r1; y++)
+        if ((r1 - b1 * y) % a1 === 0) sols.push([(r1 - b1 * y) / a1, y]);
+      const cost = ([x, y]: readonly number[]) =>
+        B[0][1] * x + B[1][1] * y + B[2][1] * k;
+      const fits = (p: readonly number[]) =>
+        op === "이상" ? cost(p) >= T : cost(p) <= T;
+      const more = x0 > y0;
+      const ordered = ([x, y]: readonly number[]) => (more ? x > y : x < y);
+      const S1 = sols.filter(fits);
+      const S2 = sols.filter(ordered);
+      const both = S1.filter(ordered);
+      need(
+        both.length === 1 && both[0][0] === x0 && both[0][1] === y0,
+        "두 조건으로 하나가 정해지지 않습니다.",
+      );
+      // 조건 하나만 쓰면 하나로 정해지지 않아야 두 조건을 모두 써야 한다.
+      need(S1.length >= 2 && S2.length >= 2, "조건 하나로 정해집니다.");
+      const wrongOrder = S1.filter(([x, y]) => (more ? x < y : x > y));
+      need(wrongOrder.length > 0, "대소를 거꾸로 본 쌍이 없습니다.");
+      // 흔한 오류: y만 자연수로 보고 x가 자연수인지 확인하지 않음
+      const yOnly = Math.ceil(r1 / b1) - 1;
+      need(yOnly !== sols.length, "y만 센 수가 순서쌍의 수와 같습니다.");
+      const step = cost([x0 - b1, y0 + a1]) - cost([x0, y0]);
+      const pairT = (ps: readonly (readonly number[])[]) =>
+        ps.map(([x, y]) => `$(${x}, ${y})$`).join(", ");
+      const pairV = (ps: readonly (readonly number[])[]) =>
+        ps.map(([x, y]) => `${x},${y}`).join(";") || "없음";
+      const [X, Y] = goods;
+      const e = linT([a, b, 0]);
+      const eR = linT([a1, b1, 0]);
       return {
-        branch: x > y ? "첫째 상품이 더 많이 팔림" : "둘째 상품이 더 많이 팔림",
+        branch: more ? "첫째 상품이 더 많이 팔림" : "둘째 상품이 더 많이 팔림",
         slots: [
           table("상품", goods, [["개수", ["x", "y", `${k}`]]]),
           table(
             "상품",
             ["판매가", "원가"],
-            B.map((r, l) => [goods[l], r] as const),
+            B.map((row0, l) => [goods[l], row0] as const),
           ),
-          mat([P]),
-          goods[0],
-          goods[1],
+          G,
+          T,
+          op,
+          `${more ? X : Y}${iga(more ? X : Y)}`,
+          more ? Y : X,
+          X,
+          Y,
         ],
-        answer: `$${x + y}$`,
+        answer: `$${x0 + y0}$`,
         steps: [
-          `$A=\\begin{pmatrix}x&y&${k}\\end{pmatrix}$는 $1\\times 3$ 행렬, $B=${mat(B)}$는 $3\\times 2$ 행렬이므로 $AB$는 $1\\times 2$ 행렬이고, 두 성분은 판매가의 합과 원가의 합이다.`,
+          `$A=\\begin{pmatrix}x&y&${k}\\end{pmatrix}$는 $1\\times 3$ 행렬, $B$는 $3\\times 2$ 행렬이므로 $AB=\\begin{pmatrix}${linT([B[0][0], B[1][0], B[2][0] * k])}&${linT([B[0][1], B[1][1], B[2][1] * k])}\\end{pmatrix}$이고, 두 성분은 차례로 판매가의 합과 원가의 합이다.`,
           row(
-            `$AB=\\begin{pmatrix}${e1}+${B[2][0] * k}&${e2}+${B[2][1] * k}\\end{pmatrix}$이므로 $${e1}=${r1}$, $${e2}=${r2}$이다.`,
-            `$AB$의 두 성분을 $x$, $y$의 식으로 나타냈으나 주어진 행렬과 비교한 등식을 하나만 세웠다.`,
+            `$(1, 1)$ 성분에서 $(1, 2)$ 성분을 빼면 $${linT([a, b, m3 * k])}=${G}$이므로 $${e}=${r}$, 곧 $${eR}=${r1}$이다.`,
+            `두 성분의 차를 $x$, $y$의 식으로 나타냈으나 등식을 정리하지 못했다.`,
             [
-              `판매가의 합 $${R}$에서 ${goods[2]}의 판매가 $${k}\\times ${B[2][0]}$을 빼고, 원가의 합 $${C}$에서 ${goods[2]}의 원가 $${k}\\times ${B[2][1]}$을 빼도 $${e1}=${r1}$, $${e2}=${r2}$이다.`,
-              `${r1};${r2}`,
+              `상품 한 개의 판매가에서 원가를 뺀 값 $${a}$, $${b}$, $${m3}$에 개수를 곱하여 더해도 $${e}=${r}$이다.`,
+              `${r}`,
             ],
             [
-              `${goods[2]}의 개수 $${k}$를 곱하지 않고 한 개의 값만 빼어 $${e1}=${s1}$, $${e2}=${s2}$로 놓았다.`,
-              `${s1};${s2}`,
+              `${goods[2]}의 개수 $${k}$를 곱하지 않고 한 개의 값만 빼어 $${e}=${G - m3}$으로 놓았다.`,
+              `${G - m3}`,
             ],
-            `${r1};${r2}`,
+            `${r}`,
           ),
           row(
-            `두 식을 연립하여 풀면 $x=${x}$, $y=${y}$이고, 둘 다 자연수이므로 알맞다.`,
-            `연립방정식을 세웠으나 $x$, $y$ 가운데 하나만 구했다.`,
+            `$x$, $y$는 자연수이므로 $${eR}=${r1}$을 만족시키는 순서쌍 $(x, y)$는 ${pairT(sols)}의 $${sols.length}$개이다.`,
+            `자연수인 순서쌍을 찾았으나 일부를 빠뜨렸다.`,
             [
-              `두 식에 $x=${x}$, $y=${y}$를 넣어 보면 모두 성립한다.`,
-              `${x};${y}`,
+              `$x=\\frac{${r1}-${co(b1)}y}{${a1}}$가 자연수가 되는 $y$를 $1$부터 차례로 넣어 찾아도 $${sols.length}$개이다.`,
+              `${sols.length}`,
             ],
             [
-              `${goods[2]}의 개수를 곱하지 않은 식을 풀어 $x=${frT(sx)}$, $y=${frT(sy)}$로 구했다.`,
-              `${frT(sx)};${frT(sy)}`,
+              `$y$만 자연수인지 보고 $x$가 자연수인지 확인하지 않아 $${yOnly}$개로 셌다.`,
+              `${yOnly}`,
             ],
-            `${x};${y}`,
+            `${sols.length}`,
           ),
-          `이때 $AB=${mat([P])}$로 주어진 행렬과 같다.`,
-          `따라서 ${goods[0]}, ${goods[1]}의 개수의 합은 $${x}+${y}=${x + y}$이다.`,
+          row(
+            `원가의 합은 차례로 ${sols.map((p) => `$${cost(p)}$`).join(", ")}이므로 $${T}$ ${op}인 것은 ${pairT(S1)}이다.`,
+            `순서쌍마다 원가의 합을 구했으나 조건에 맞는 것을 고르지 못했다.`,
+            [
+              `$x$가 $${b1}$ 줄고 $y$가 $${a1}$ 늘 때마다 원가의 합이 $${Math.abs(step)}$씩 ${step > 0 ? "커지므로" : "작아지므로"} 한 쌍의 원가의 합에서 차례로 견주어도 ${pairT(S1)}이다.`,
+              pairV(S1),
+            ],
+            [
+              `부등호의 방향을 거꾸로 보아 원가의 합이 $${T}$ ${op === "이상" ? "이하" : "이상"}인 쌍을 골랐다.`,
+              pairV(sols.filter((p) => !fits(p))),
+            ],
+            pairV(S1),
+          ),
+          row(
+            `이 가운데 ${more ? X : Y}${iga(more ? X : Y)} ${more ? Y : X}보다 많이 팔린 것은 $x=${x0}$, $y=${y0}$뿐이다.`,
+            `원가의 조건에 맞는 쌍을 구했으나 개수의 대소 조건으로 하나를 고르지 못했다.`,
+            [
+              `개수의 대소 조건을 먼저 써서 ${pairT(S2)}을 남긴 뒤 원가의 조건을 써도 $x=${x0}$, $y=${y0}$이다.`,
+              `${x0},${y0}`,
+            ],
+            [
+              `개수의 대소를 거꾸로 보아 ${pairT(wrongOrder)}을 골랐다.`,
+              pairV(wrongOrder),
+            ],
+            `${x0},${y0}`,
+          ),
+          `따라서 ${X}, ${Y}의 개수의 합은 $${x0}+${y0}=${x0 + y0}$이다.`,
         ],
       };
     },
-    check([t1, t2, p]) {
+    check([t1, t2, G, T, op, more, less]) {
+      const names = readTable(t1).columns;
       const AB = mMul(tableM(t1), tableM(t2));
-      const P = readM(p);
-      const [x, y] = solve(
-        [minus(AB[0][0], P[0][0]), minus(AB[0][1], P[0][1])],
-        ["x", "y"],
-      ).map((v) => int(rat(v)));
-      need(x > 0 && y > 0, "개수가 자연수가 아닙니다.");
-      const zero = (s: SM[number][number]) =>
-        num(put(put(s, "x", exact(0)), "y", exact(0)));
-      const r1 = num(P[0][0]) - zero(AB[0][0]);
-      const r2 = num(P[0][1]) - zero(AB[0][1]);
-      return res(x + y, [r1, r2], [eq("x", x), eq("y", y)]);
+      const L = minus(minus(AB[0][0], AB[0][1]), E(G));
+      const [ca, cb] = ["x", "y"].map((l) => num(coef(L, l, 1)));
+      const c0 = num(put(put(L, "x", 0), "y", 0));
+      need(ca > 0 && cb > 0, "개수의 계수가 양수가 아닙니다.");
+      const sols: [number, number][] = [];
+      for (let y = 1; cb * y < -c0; y++) {
+        const x = (-c0 - cb * y) / ca;
+        if (Number.isInteger(x) && x > 0) sols.push([x, y]);
+      }
+      const cost = ([x, y]: [number, number]) =>
+        num(put(put(AB[0][1], "x", x), "y", y));
+      const up = op.trim() === "이상";
+      const fit = sols.filter((p) =>
+        up ? cost(p) >= Number(T) : cost(p) <= Number(T),
+      );
+      const big = names.findIndex((w) => more.startsWith(w));
+      const small = names.indexOf(less.trim());
+      need(
+        [0, 1].includes(big) && [0, 1].includes(small) && big !== small,
+        "대소 조건의 상품을 읽을 수 없습니다.",
+      );
+      const pick = fit.filter((p) => p[big] > p[small]);
+      need(pick.length === 1, "조건에 맞는 순서쌍이 하나가 아닙니다.");
+      const [[x, y]] = pick;
+      const r = -c0;
+      return res(x + y, [r], [sols.length], sols.map(cost), [
+        eq("x", x),
+        eq("y", y),
+      ]);
     },
   }),
 ];

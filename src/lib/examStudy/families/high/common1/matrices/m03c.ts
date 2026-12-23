@@ -292,13 +292,13 @@ export const m03c: readonly HighSpec[] = [
     key: "exact-cost-pairs",
     format: "단답형",
     difficulty: "심화상",
-    title: "금액이 정해지고 열량에 하한이 있는 간식의 가짓수",
+    title: "금액에 상한, 열량에 하한이 있는 간식의 가짓수",
     ability: "problem_solving",
-    plan: "1×2 행렬과 2×2 행렬의 곱의 두 성분을 금액과 열량으로 놓고, 금액의 등식을 만족시키는 자연수의 짝을 모두 찾은 뒤 열량의 조건으로 거른다.",
-    why: "곱의 두 성분의 뜻을 읽어 일차방정식의 자연수 해를 빠짐없이 나열해야 하고, 그 가운데 부등식을 만족시키는 것만 세어야 한다.",
+    plan: "1×2 행렬과 2×2 행렬의 곱의 두 성분을 금액과 열량으로 놓아 두 부등식을 세우고, y의 범위를 정한 뒤 y마다 두 부등식이 함께 허락하는 자연수 x를 센다.",
+    why: "곱의 두 성분의 뜻을 읽어 방향이 다른 두 부등식을 세워야 하고, y마다 x의 아래 끝은 열량의 조건이, 위 끝은 금액의 조건이 정하므로 두 조건을 함께 써야 빠짐없이 센다.",
     concepts: [1, 4],
     pre: [TABLE, LINEAR],
-    prompt: `다음 표는 두 가지 간식 한 개의 값과 열량을 나타낸 것이다.\n\n$@$\n\n@ $x$개, @ $y$개를 살 때, $A=\\begin{pmatrix}x&y\\end{pmatrix}$와 표의 수를 차례대로 성분으로 하는 행렬 $B$에 대하여 행렬 $AB$의 $(1, 1)$ 성분이 $@$이고 $(1, 2)$ 성분이 $@$ 이상이 되도록 하는 자연수 $x$, $y$의 순서쌍 $(x, y)$의 개수를 구하시오.`,
+    prompt: `다음 표는 두 가지 간식 한 개의 값과 열량을 나타낸 것이다.\n\n$@$\n\n@ $x$개, @ $y$개를 살 때, $A=\\begin{pmatrix}x&y\\end{pmatrix}$와 표의 수를 차례대로 성분으로 하는 행렬 $B$에 대하여 행렬 $AB$의 $(1, 1)$ 성분이 $@$ 이하이고 $(1, 2)$ 성분이 $@$ 이상이 되도록 하는 자연수 $x$, $y$의 순서쌍 $(x, y)$의 개수를 구하시오.`,
     args: [
       [
         ["떡", "약과"],
@@ -306,8 +306,8 @@ export const m03c: readonly HighSpec[] = [
           [800, 150],
           [1200, 300],
         ],
-        12000,
-        2,
+        8000,
+        1650,
       ],
       [
         ["쿠키", "젤리"],
@@ -315,8 +315,8 @@ export const m03c: readonly HighSpec[] = [
           [1500, 400],
           [1000, 250],
         ],
-        20000,
-        1,
+        9000,
+        1950,
       ],
       [
         ["빵", "사탕"],
@@ -324,8 +324,8 @@ export const m03c: readonly HighSpec[] = [
           [2000, 300],
           [500, 200],
         ],
-        15000,
-        3,
+        7000,
+        1300,
       ],
       [
         ["주먹밥", "만두"],
@@ -333,8 +333,8 @@ export const m03c: readonly HighSpec[] = [
           [600, 100],
           [900, 250],
         ],
-        10800,
-        1,
+        6000,
+        1250,
       ],
       [
         ["핫도그", "어묵"],
@@ -342,26 +342,44 @@ export const m03c: readonly HighSpec[] = [
           [900, 200],
           [600, 150],
         ],
-        12600,
-        0,
+        9000,
+        2000,
       ],
-    ] as [foods: string[], B: M, C: number, kAt: number][],
-    make(foods: string[], B: M, C: number, kAt: number) {
-      const pairs: [number, number][] = [];
-      for (let x = 1; x * B[0][0] < C; x++) {
-        const r = C - x * B[0][0];
-        if (r % B[1][0] === 0) pairs.push([x, r / B[1][0]]);
-      }
-      const cal = ([x, y]: [number, number]) => x * B[0][1] + y * B[1][1];
-      const K = cal(pairs[kAt]);
-      const good = pairs.filter((u) => cal(u) >= K);
-      need(good.length < pairs.length, "열량의 조건이 거르지 않습니다.");
-      const v = good.length;
-      const up = B[0][1] * B[1][0] > B[1][1] * B[0][0];
-      const e1 = linT([B[0][0], B[1][0], 0]);
-      const e2 = linT([B[0][1], B[1][1], 0]);
+    ] as [foods: string[], B: M, C: number, K: number][],
+    make(foods: string[], B: M, C: number, K: number) {
+      const [[p1, k1], [p2, k2]] = B;
+      const yMax = Math.floor((C - p1) / p2);
+      const rows = Array.from({ length: yMax }, (_, i) => {
+        const y = i + 1;
+        const lo = Math.max(1, Math.ceil((K - k2 * y) / k1));
+        const hi = Math.floor((C - p2 * y) / p1);
+        return { y, lo, hi, n: Math.max(0, hi - lo + 1) };
+      });
+      const v = rows.reduce((s, r) => s + r.n, 0);
+      // 두 조건이 모두 세는 수를 바꾸고, 경계 위의 점이 있어 «이상», «이하»가 쓰여야 한다.
+      const all = rows.reduce((s, r) => s + Math.max(0, r.hi), 0);
+      need(all !== v && v > 0, "열량의 조건이 거르지 않습니다.");
+      const pts = rows.flatMap((r) =>
+        Array.from({ length: r.n }, (_, k) => [r.lo + k, r.y] as const),
+      );
+      need(
+        pts.some(([x, y]) => p1 * x + p2 * y === C) &&
+          pts.some(([x, y]) => k1 * x + k2 * y === K),
+        "경계 위의 점이 없습니다.",
+      );
+      const e1 = linT([p1, p2, 0]);
+      const e2 = linT([k1, k2, 0]);
+      const rowT = (r: (typeof rows)[number]) =>
+        r.n === 0
+          ? `$y=${r.y}$이면 없고`
+          : r.lo === r.hi
+            ? `$y=${r.y}$이면 $x=${r.lo}$의 $1$개`
+            : `$y=${r.y}$이면 $${r.lo}\\leq x\\leq ${r.hi}$의 $${r.n}$개`;
       return {
-        branch: up ? "x가 클수록 열량이 큼" : "y가 클수록 열량이 큼",
+        branch:
+          k1 * p2 > k2 * p1
+            ? "같은 값으로 첫째 간식의 열량이 큼"
+            : "같은 값으로 둘째 간식의 열량이 큼",
         slots: [
           table(
             "간식",
@@ -376,10 +394,13 @@ export const m03c: readonly HighSpec[] = [
         answer: `$${v}$`,
         steps: [
           `$B=${mat(B)}$이므로 $AB=\\begin{pmatrix}${e1}&${e2}\\end{pmatrix}$이고, 두 성분은 차례로 산 간식의 값의 합과 열량의 합이다.`,
-          `$${e1}=${C}$을 만족시키는 자연수의 순서쌍은 ${pairs.map(([x, y]) => `$(${x}, ${y})$`).join(", ")}이다.`,
-          `각 순서쌍의 열량의 합 $${e2}$는 차례로 ${pairs.map((u) => `$${cal(u)}$`).join(", ")}이다.`,
-          `이 가운데 $${K}$ 이상인 것은 ${good.map(([x, y]) => `$(${x}, ${y})$`).join(", ")}이다.`,
-          `따라서 순서쌍의 개수는 $${v}$이다.`,
+          `조건에서 $${e1}\\leq ${C}$, $${e2}\\geq ${K}$이다.`,
+          `$x\\geq 1$이므로 첫째 부등식에서 $${p2}y\\leq ${C - p1}$이고, 자연수 $y$는 $${yMax}$ 이하이다.`,
+          `$y$마다 $x$의 아래 끝은 열량의 조건에서, 위 끝은 금액의 조건에서 정해지므로 ${rows.map(rowT).join(", ")}이다.`,
+          `따라서 순서쌍의 개수는 $${rows
+            .filter((r) => r.n > 0)
+            .map((r) => r.n)
+            .join("+")}=${v}$이다.`,
         ],
       };
     },
@@ -389,32 +410,42 @@ export const m03c: readonly HighSpec[] = [
       const coef = (s: Sum) =>
         [0, 1].map((i) => num(put(put(s, "x", exact(1 - i)), "y", exact(i))));
       const [[p1, p2], [c1, c2]] = [coef(AB[0][0]), coef(AB[0][1])];
-      const cals: number[] = [];
-      let count = 0;
-      for (let x = 1; x <= 500; x++)
-        for (let y = 1; y <= 500; y++)
-          if (p1 * x + p2 * y === num(E(C))) {
-            cals.push(c1 * x + c2 * y);
-            if (c1 * x + c2 * y >= num(E(K))) count++;
+      const per: number[] = [];
+      const [cap, floor] = [num(E(C)), num(E(K))];
+      // 문항은 «이하», «이상»을 쓰므로 두 경계 위에 놓이는 순서쌍이 있어야 한다.
+      let [onC, onK] = [false, false];
+      for (let y = 1; y <= 200; y++) {
+        let n = 0;
+        for (let x = 1; x <= 200; x++)
+          if (p1 * x + p2 * y <= cap && c1 * x + c2 * y >= floor) {
+            n++;
+            onC ||= p1 * x + p2 * y === cap;
+            onK ||= c1 * x + c2 * y === floor;
           }
-      return res(count, cals);
+        if (n) per.push(n);
+      }
+      need(onC && onK, "경계 위의 순서쌍이 없습니다.");
+      return res(
+        per.reduce((s, u) => s + u, 0),
+        per,
+      );
     },
   }),
   spec({
     key: "product-range-min",
     format: "단답형",
     difficulty: "심화상",
-    title: "곱의 성분으로 정한 범위에서 곱의 두 성분의 합의 최솟값",
+    title: "곱의 성분으로 정한 범위에서 곱의 두 성분의 합의 최댓값과 최솟값",
     ability: "calculation",
-    plan: "AB의 네 성분을 x의 식으로 구하고, 두 성분에 대한 조건에서 x의 범위를 얻은 뒤, 대각선의 두 성분의 합인 이차식의 꼭짓점이 그 범위에 드는지 따져 최솟값을 구한다.",
-    why: "곱의 성분으로 일차부등식 둘을 세워 음수로 나눌 때의 방향까지 따져 범위를 얻고, 꼭짓점의 위치에 따라 최솟값을 얻는 자리가 달라진다.",
+    plan: "AB의 네 성분을 x의 식으로 구하고, 두 성분에 대한 조건에서 x의 범위를 얻은 뒤, 대각선의 두 성분의 합인 이차식의 꼭짓점이 범위의 어느 쪽 밖에 있는지 따져 두 끝에서 최솟값과 최댓값을 구한다.",
+    why: "곱의 성분으로 일차부등식 둘을 세워 음수로 나눌 때의 방향까지 따져 범위의 두 끝을 얻어야 하고, 꼭짓점이 범위 밖에 있어 가까운 끝에서 최솟값, 먼 끝에서 최댓값을 얻으므로 두 조건이 모두 답에 쓰인다.",
     concepts: [1],
     pre: [INEQUALITY, RANGE_EXTREME],
-    prompt: `두 행렬 $A=@$, $B=@$에 대하여 행렬 $AB$의 $(2, 1)$ 성분은 $@$ 이상이고 $(1, 2)$ 성분은 $@$ 이상이다. 행렬 $AB$의 $(1, 1)$ 성분과 $(2, 2)$ 성분의 합의 최솟값을 구하시오. (단, $x$는 실수이다.)`,
+    prompt: `두 행렬 $A=@$, $B=@$에 대하여 행렬 $AB$의 $(2, 1)$ 성분은 $@$ 이상이고 $(1, 2)$ 성분은 $@$ 이상이다. 행렬 $AB$의 $(1, 1)$ 성분과 $(2, 2)$ 성분의 합의 최댓값과 최솟값의 합을 구하시오. (단, $x$는 실수이다.)`,
     args: [
-      [2, 1, -4, 3, -4, -1, 3],
+      [2, 1, -4, 3, -4, 3, 6],
       [1, -2, 6, -2, 6, 1, 4],
-      [-1, 3, -2, 4, -2, -2, 2],
+      [-1, 3, -2, 4, -2, -4, -1],
       [3, 2, 1, -5, 8, -2, 1],
       [-2, 1, 5, -3, -10, 1, 3],
     ] as [
@@ -455,9 +486,12 @@ export const m03c: readonly HighSpec[] = [
       const f = (x: number) => x * x + t * x + c0;
       need(t % 2 === 0, "꼭짓점이 정수가 아닙니다.");
       const h = -t / 2;
-      const inside = h >= lo && h <= hi;
-      const xm = inside ? h : h < lo ? lo : hi;
-      const v = f(xm);
+      // 꼭짓점이 범위 안이면 최솟값에 두 조건이 쓰이지 않으므로 밖에만 둔다.
+      need(h < lo || h > hi, "꼭짓점이 범위 안에 있습니다.");
+      const left = h < lo;
+      const [xm, xf] = left ? [lo, hi] : [hi, lo];
+      const [mn, mx] = [f(xm), f(xf)];
+      const v = mn + mx;
       const step = (k: number, L: number, c: number) => {
         const tail = `${linT([k, 0, c])}\\ge ${L}`;
         const b = (L - c) / k;
@@ -465,19 +499,18 @@ export const m03c: readonly HighSpec[] = [
           ? `$${tail}$에서 $x\\ge ${b}$`
           : `$${tail}$에서 양변을 음수 $${k}$로 나누면 $x\\le ${b}$`;
       };
-      const plugged = `${wrap(xm)}^2${t < 0 ? "-" : "+"}${Math.abs(t)}\\times ${wrap(xm)}${sgn(c0)}`;
+      const plugged = (z: number) =>
+        `${wrap(z)}^2${t < 0 ? "-" : "+"}${Math.abs(t)}\\times ${wrap(z)}${sgn(c0)}`;
       return {
-        branch: inside ? "꼭짓점이 범위 안" : "꼭짓점이 범위 밖",
+        branch: left ? "꼭짓점이 범위의 왼쪽 밖" : "꼭짓점이 범위의 오른쪽 밖",
         slots: [mat(A), mat(B), L1, L2],
         answer: `$${v}$`,
         steps: [
           `$AB$의 $(1, 1)$ 성분은 $x^2${sgn(p * s)}$, $(1, 2)$ 성분은 $${linT([r, 0, p * t])}$, $(2, 1)$ 성분은 $${linT([u, 0, 0])}$, $(2, 2)$ 성분은 $${linT([t, 0, q * r])}$이다.`,
           `${step(u, L1, 0)}이고, ${step(r, L2, p * t)}이므로 $${lo}\\le x\\le ${hi}$이다.`,
           `$(1, 1)$ 성분과 $(2, 2)$ 성분의 합은 $${polyT([1, t, c0], "x")}=(x${sgn(-h)})^2${sgn(c0 - h * h)}$이다.`,
-          inside
-            ? `꼭짓점의 $x$좌표 $${h}$가 $${lo}\\le x\\le ${hi}$에 들어 있으므로 $x=${h}$일 때 최소이고, 그 값은 $${v}$이다.`
-            : `꼭짓점의 $x$좌표 $${h}$가 $${lo}\\le x\\le ${hi}$ 밖에 있으므로 꼭짓점에 가까운 끝 $x=${xm}$일 때 최소이고, 그 값은 $${plugged}=${v}$이다.`,
-          `따라서 구하는 최솟값은 $${v}$이다.`,
+          `꼭짓점의 $x$좌표 $${h}$가 $${lo}\\le x\\le ${hi}$의 ${left ? "왼쪽" : "오른쪽"} 밖에 있으므로 이 범위에서 $x$가 커질수록 합이 ${left ? "커진다" : "작아진다"}. 꼭짓점에 가까운 끝 $x=${xm}$일 때 최소이고 그 값은 $${plugged(xm)}=${mn}$, 먼 끝 $x=${xf}$일 때 최대이고 그 값은 $${plugged(xf)}=${mx}$이다.`,
+          `따라서 구하는 값은 $${mx}+${wrap(mn)}=${v}$이다.`,
         ],
       };
     },
@@ -495,12 +528,17 @@ export const m03c: readonly HighSpec[] = [
         if (k > 0) lo = Math.max(lo, b0);
         else hi = Math.min(hi, b0);
       }
-      need(lo <= hi, "범위가 비었습니다.");
+      need(
+        lo <= hi && isFinite(lo) && isFinite(hi),
+        "범위가 닫혀 있지 않습니다.",
+      );
       const g = (x: number) => val(P[0][0], x) + val(P[1][1], x);
       const lead = (g(1) + g(-1)) / 2 - g(0);
+      need(lead > 0, "아래로 볼록이 아닙니다.");
       const vx = -(g(1) - g(-1)) / 2 / (2 * lead);
       const xm = Math.min(hi, Math.max(lo, vx));
-      return res(g(xm), [lo, hi]);
+      const most = Math.max(g(lo), g(hi));
+      return res(g(xm) + most, [lo, hi]);
     },
   }),
   spec({
@@ -671,7 +709,7 @@ export const m03c: readonly HighSpec[] = [
       [
         ["와플", "도넛", "케이크"],
         [14, 30, 12],
-        [20, 22, 20],
+        [15, 24, 20],
         [3000, 1500],
         [1800, 900, 2500],
       ],
@@ -694,7 +732,12 @@ export const m03c: readonly HighSpec[] = [
           ? Math.floor(bound / 100) * 100 + 100
           : Math.ceil(bound / 100) * 100 - 100;
       const lowCost = Math.floor(C[2] / 100) * 100 + 100;
-      const v = d > 0 ? Math.max(raw, lowCost) : raw;
+      // 원가 조건만으로 답이 나오면 이익을 견줄 까닭이 없으므로, 이익의 경계가 원가의 경계보다 안쪽이어야 한다.
+      need(
+        d > 0 ? raw > lowCost : raw > C[2],
+        "이익의 조건이 끝을 정하지 않습니다.",
+      );
+      const v = raw;
       need(v > C[2], "원가보다 큰 x가 없습니다.");
       const P = (h: number[]) => h[0] * m[0] + h[1] * m[1] - h[2] * C[2];
       const [pg, pe] = [P(g), P(e)];
@@ -705,9 +748,9 @@ export const m03c: readonly HighSpec[] = [
       const sign = d > 0 ? ">" : "<";
       return {
         branch:
-          d > 0 && lowCost > raw
-            ? "원가 조건이 끝을 정함"
-            : "이익의 부등식이 끝을 정함",
+          d > 0
+            ? "x의 계수가 양수라 아래 끝이 정해짐"
+            : "x의 계수가 음수라 위 끝이 정해짐",
         form,
         slots: [
           table("가게", goods, [
@@ -757,7 +800,7 @@ export const m03c: readonly HighSpec[] = [
             `${sign}${bound}`,
           ),
           d > 0
-            ? `$x>${bT}$인 $100$의 배수 가운데 가장 작은 것은 $${raw}$이고, $x$는 원가 $${C[2]}$보다 커야 하므로 $x\\ge ${lowCost}$이다. 두 조건을 함께 만족시키는 가장 작은 $x$는 $${v}$이다.`
+            ? `$x>${bT}$인 $100$의 배수 가운데 가장 작은 것은 $${raw}$이고, 이는 원가 $${C[2]}$보다 크다.`
             : `$x<${bT}$인 $100$의 배수 가운데 가장 큰 것은 $${raw}$이고, 이는 원가 $${C[2]}$보다 크다.`,
           `따라서 구하는 $x$의 ${d > 0 ? "최솟값" : "최댓값"}은 $${v}$이다.`,
         ],
