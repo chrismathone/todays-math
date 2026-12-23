@@ -20,11 +20,28 @@
  * - 발문의 수 하나를 바꾸어도 답이 같은 조건(변조 시험)은 `test`로 뺀다 — sum-of-exponents-with-power-equation은
  *   범위 바로 다음 수가 조건에 맞는 것만, decimal-digits-as-exponents는 분자 · 분모를 키우면 합이 바뀌는 것만.
  */
-import { aim, seat } from "../more";
+import { aim, remark, retext, seat } from "../more";
+import { P } from "../mp";
 import { more, type HighCase, type HighExpansion, type Wrong } from "../spec";
 import { grid, nonzero, span, spread } from "./grid";
-import { flip, size, zadd, zmul, zsub, zt, type Z } from "./equations/kit";
+import { flip, size, zadd, zmul, zp, zsub, zt, type Z } from "./equations/kit";
 import { x204Extra } from "./x204extra";
+
+/**
+ * 검토(2026-12-24) 뒤에 더한 것:
+ * - 주기를 쓰는 해설에는 «i⁴=1»(또는 «네제곱한 값이 1»)이라는 까닭을 붙인다(`why4`).
+ * - «되풀이되는 간격을 d로 보았다»는 오답은 조건에 맞는 첫 수부터 d씩 건너 센 값이다(`stride`) — 범위를 d로
+ *   나눈 몫이 아니다. `highExpansionHC10204.test.ts`가 해설의 첫 수와 발문의 범위로 다시 센다.
+ * - 범위의 끝 · 배수 · 부호 · 켤레만 다른 조건은 같은 판단이라 열쇠로 막는다.
+ */
+const stride = (N: number, first: number, d: number) =>
+  first > N ? 0 : Math.floor((N - first) / d) + 1;
+/** «허수단위의 거듭제곱의 값은 … 나머지로 정해진다»에 까닭을 붙인다. */
+const REST = "허수단위의 거듭제곱의 값은 지수를 $4$로 나눈 나머지로 정해";
+const rest4 = (item: HighCase) => retext(item, REST, `$i^4=1$이므로 ${REST}`);
+/** 같은 식을 두 번 잇는 «=A=A»와 «1×i»를 걷는다(검토 44). */
+const tidy = (item: HighCase) =>
+  retext(retext(item, /([+-])1\\times i/g, "$1i"), /=([^=$]+)=\1\$/g, "=$1$");
 
 const UNITS: readonly Z[] = [
   [1, 0],
@@ -140,6 +157,7 @@ export const x204: HighExpansion = {
           "exponent-making-given-product",
         ),
       twin: (a, t) => [mod(a), t].join(","),
+      patch: (item: HighCase) => rest4(item),
       count: 5,
     }),
     "power-in-denominator": more<[number, number, number, number]>({
@@ -176,8 +194,8 @@ export const x204: HighExpansion = {
         ((Math.abs(c) ** a > 1024 || Math.abs(d) ** b > 1024) && "값이 큼") ||
         (size(zadd(zpow([0, c], a), zpow([0, d], b))) === 0 && "값이 0") ||
         (c === d && a === b && "같은 항"),
-      twin: (c, a, d, b) =>
-        [JSON.stringify([c, a, d, b]), JSON.stringify([d, b, c, a])].sort()[0],
+      // 지수의 짝이 같으면 계수의 부호 · 크기만 다른 같은 계산이다(검토 20 · 21 — (-3i)²+(4i)⁴와 (2i)²+(-4i)⁴).
+      twin: (_c, a, _d, b) => [a, b].sort((p, q) => p - q).join(","),
       count: 5,
     }),
     "cycle-shown-then-used": more<[number, number, number]>({
@@ -303,7 +321,7 @@ export const x204: HighExpansion = {
             ],
             [zt(plusOne(A, B)), "두 식을 곱할 때 $i^2$을 $1$로 계산했다."],
           ];
-          return { ...item, wrong: distinct(zt(r), list) };
+          return tidy({ ...item, wrong: distinct(zt(r), list) });
         },
         count: 5,
       },
@@ -335,8 +353,8 @@ export const x204: HighExpansion = {
       count: 5,
     }),
     "alternating-coefficients": more<[number, number, number]>({
-      domain: "두 계수 ±1~6(서로 다름), 마지막 지수 15~70(4의 배수가 아님)",
-      when: "네 항씩 묶은 합이 0이고 남는 항이 있다.",
+      domain: "두 계수 ±1~6(서로 다름), 마지막 지수 15~70(4로 나눈 나머지가 2)",
+      when: "네 항씩 묶은 합이 0이고 남는 항이 둘이라 두 계수가 모두 답에 쓰인다(남는 항이 하나 · 셋이면 한 계수만 쓰인다 — 검토 57 · 59 · 60).",
       branch: "남는 항의 수",
       load: "지수 70 이하",
       each: () =>
@@ -346,13 +364,23 @@ export const x204: HighExpansion = {
           ),
           "alternating-coefficients",
         ),
-      // 두 계수의 부호를 모두 바꾼 것은 값의 부호만 다르다.
-      twin: (a, b, N) =>
-        [
-          JSON.stringify([a, b, mod(N)]),
-          JSON.stringify([-a, -b, mod(N)]),
-        ].sort()[0],
-      count: 5,
+      test: (_a, _b, N) => mod(N) !== 2 && "계수 하나가 답에 쓰이지 않음",
+      // 두 계수를 같은 수로 곱하거나 부호를 모두 바꾼 것은 값도 그 수배이다(검토 58 — 공개 판의 1, -1과 5, -5).
+      twin: (a, b) => {
+        const g = gcd(a, b);
+        return [
+          JSON.stringify([a / g, b / g]),
+          JSON.stringify([-a / g, -b / g]),
+        ].sort()[0];
+      },
+      patch: (item: HighCase) =>
+        retext(
+          item,
+          "$i$의 거듭제곱의 값은 네 항마다",
+          "$i^4=1$이므로 $i$의 거듭제곱의 값은 네 항마다",
+        ),
+      // 남는 항이 둘인 갈래만 남아, 공개 판이 둘을 쓴 그 갈래의 상한(절반)까지 하나만 늘린다.
+      count: 1,
     }),
     "cases-by-remainder": more<[number, number]>({
       domain:
@@ -380,8 +408,29 @@ export const x204: HighExpansion = {
           span(5, 40).map((N) => [N] as [number]),
           "product-of-first-powers",
         ),
+      // 값이 1이면 «지수를 곱한» 오류(1부터 N까지의 곱은 4의 배수)와 «합을 하나 덜 더한» 오류도 1이 된다(검토 77).
+      test: (N) => mod((N * (N + 1)) / 2) === 0 && "오류가 정답과 같음",
       twin: (N) => String(mod(N, 8)),
-      count: 3,
+      // 해설의 «다른 방법»(연속한 네 인수의 곱이 -1)이 두 기준에서 모두 점수를 받게 한다(검토 75~77).
+      patch: (item: HighCase, N: number) => {
+        const S = (N * (N + 1)) / 2;
+        const one = remark(
+          item,
+          1,
+          2,
+          "네 수씩 묶어 더해도 되고, 지수의 합을 구하지 않고 연속한 네 인수의 곱이 $-1$임을 밝혀도 된다.",
+        );
+        return remark(
+          one,
+          3,
+          2,
+          S % 2
+            ? "$(-1)$의 거듭제곱과 $i$의 곱으로 고쳐도 되고, 네 인수씩 묶은 곱과 남은 인수의 곱으로 구해도 된다."
+            : "$i^2=-1$만 써서 $-1$의 거듭제곱으로 고쳐도 되고, 네 인수씩 묶은 곱과 남은 인수의 곱으로 구해도 된다.",
+        );
+      },
+      // 남은 나머지 둘(N≡3, 6 (mod 8)) 가운데 지수의 합이 홀수인 갈래는 공개 판이 셋을 써서 하나만 늘린다.
+      count: 1,
     }),
 
     /* ── 심화하 ── */
@@ -413,7 +462,8 @@ export const x204: HighExpansion = {
           }),
           "count-exponents-of-quotient",
         ),
-      twin: (z, w, t, N) => [z[0] === -w[1] ? 1 : -1, t, mod(N)].join(","),
+      // 분수의 값과 우변이 같으면 범위만 다른 같은 계산이다(검토 78 · 80, 81 · 82와 공개 판 63 · 64).
+      twin: (z, w, t) => [z[0] === -w[1] ? 1 : -1, t].join(","),
       patch: (
         item: HighCase,
         z: Z,
@@ -429,17 +479,19 @@ export const x204: HighExpansion = {
           (k) => zt(zpow(unit, k || 4)) === zt(target),
         )!;
         const v = withRest(N, r).length;
+        const first = r || 4;
         const r2 = [1, 2, 3, 0].find(
           (k) => zt(zpow([0, neg ? 1 : -1], k || 4)) === zt(target),
         )!;
         const list: Wrong[] = [
           [v - 1, "조건에 맞는 처음의 수 하나를 빠뜨리고 세었다."],
           [v + 1, "범위를 넘는 수까지 세었다."],
-          [Math.floor(N / 2), "되풀이되는 간격을 $2$로 보았다."],
-          [Math.floor(N / 8), "되풀이되는 간격을 $8$로 보았다."],
+          // 간격을 잘못 본 오답은 조건에 맞는 첫 수부터 그 간격으로 센 값이다(검토 80 · 81 · 83).
+          [stride(N, first, 2), "되풀이되는 간격을 $2$로 보았다."],
+          [stride(N, first, 8), "되풀이되는 간격을 $8$로 보았다."],
           // 정답이 가운데에만 놓이지 않게 위 · 아래에 실제로 잘못 센 값을 더 둔다.
-          [Math.floor(N / 3), "되풀이되는 간격을 $3$으로 보았다."],
-          [Math.floor(N / 6), "되풀이되는 간격을 $6$으로 보았다."],
+          [stride(N, first, 3), "되풀이되는 간격을 $3$으로 보았다."],
+          [stride(N, first, 6), "되풀이되는 간격을 $6$으로 보았다."],
           [
             v + withRest(N, r2).length,
             "분수의 값이 $i$인 경우와 $-i$인 경우를 모두 세었다.",
@@ -453,9 +505,17 @@ export const x204: HighExpansion = {
             "나머지를 따지지 않고 $4$의 배수의 개수를 세었다.",
           ],
         ];
-        return aim({ ...item, wrong: distinct(String(v), list) }, under);
+        return aim(
+          retext(
+            { ...item, wrong: distinct(String(v), list) },
+            "이고, 그 뒤로 이 네 값이 되풀이된다.",
+            "이다. 넷째 값이 $1$이므로 그 뒤로 이 네 값이 되풀이된다.",
+          ),
+          under,
+        );
       },
-      count: 5,
+      // (분수의 값, 우변)의 짝 여덟 가운데 공개 판이 다섯을 썼다.
+      count: 3,
     }),
     "weighted-sum-of-powers": more<[number]>({
       domain: "마지막 지수 20~99",
@@ -517,6 +577,13 @@ export const x204: HighExpansion = {
         ),
       test: (r, N) => mod(N) === r && "답이 범위의 수",
       twin: (r, N) => [r, mod(N)].join(","),
+      // «연속한 네 거듭제곱의 합은 0»에 까닭을 붙인다(검토 — 주기를 쓰는 해설의 까닭).
+      patch: (item: HighCase) =>
+        retext(
+          item,
+          "연속한 네 거듭제곱의 합은 $0$이므로",
+          "연속한 네 거듭제곱의 합은 $i^k+i^{k+1}+i^{k+2}+i^{k+3}=i^k(1+i-1-i)=0$이므로",
+        ),
       count: 5,
     }),
     "root-in-denominator-powers": more<[Z, number, Z, number]>({
@@ -538,20 +605,25 @@ export const x204: HighExpansion = {
         const val = (u: Z, k: number) => zpow([0, Math.sign(sq(u)[1])], k / 2);
         return size(zadd(val(z, a), val(w, b))) === 0 && "값이 0";
       },
+      // 부호와 배수를 걷어 내면 두 지수만 남는다 — 지수의 짝이 같으면 같은 계산이다(검토 100 · 101과 공개 판 76).
       twin: (z, a, w, b) => {
         const one = (u: Z, k: number) => `${Math.sign(sq(u)[1])}:${mod(k / 2)}`;
-        return [one(z, a), one(w, b)].sort().join("|");
+        return [
+          [one(z, a), one(w, b)].sort().join("|"),
+          [a, b].sort((p, q) => p - q).join(","),
+        ];
       },
       count: 5,
     }),
     "conjugate-powers-sum-real": more<[Z, number]>({
-      domain: "z는 ±1±i 또는 ±2±2i, 지수 3~13",
+      domain: "z는 ±1±i 또는 ±2±2i, 지수 3~13과 16",
       when: "z의 거듭제곱의 실수부분이 0이 아니다(값이 0이면 실수임을 보이는 일만 남는다).",
       branch: "지수가 홀수 / 짝수",
       load: "값의 절댓값 5000 이하",
       each: () =>
         spread(
-          grid([...DIAG(1), ...DIAG(2)], span(3, 13)),
+          // 지수가 같은 문항을 하나로 줄이자 짝수 지수가 4 · 8뿐이라, 공개 판의 홀수 넷을 넘지 않게 16을 더한다.
+          grid([...DIAG(1), ...DIAG(2)], [...span(3, 13), 16]),
           "conjugate-powers-sum-real",
         ),
       test: (z, k) => {
@@ -560,9 +632,33 @@ export const x204: HighExpansion = {
           (v[0] === 0 && "값이 0") || (Math.abs(2 * v[0]) > 5000 && "값이 큼")
         );
       },
-      // z와 그 켤레복소수는 같은 식이다.
-      twin: (z, k) => [[zt(z), zt(flip(z))].sort().join("|"), k].join(","),
-      count: 5,
+      // 지수가 같으면 z의 부호 · 켤레 · 배수만 다른 같은 계산이다(검토 107 · 108 · 110 — 셋 다 네제곱).
+      twin: (_z, k) => String(k),
+      // 발문이 «실수임을 보이고»를 요구하므로 그 까닭을 채점 줄에 넣는다(검토 106~110). 채점 줄의 수는 검산의
+      // 중간값(z²과 z^k)의 줄 수와 같아야 하므로, 실수인 까닭은 z^k을 구하는 줄에 이어 쓴다.
+      patch: (item: HighCase, _z: Z, k: number) => {
+        const [conj, real2, square, power, last] = item.steps as [
+          string,
+          string,
+          HighCase["steps"][number],
+          readonly [string, string, string, string],
+          string,
+        ];
+        const show = [
+          `${power[0]} 처음에 본 것처럼 $\\overline{z^{${k}}}=(\\overline{z})^{${k}}$이므로 ${real2.replace(/^따라서 /, "")}`,
+          `$z^{${k}}$은 바르게 구했으나 주어진 식이 실수인 까닭을 쓰지 않았다.`,
+          // 지수가 3이면 네 개씩 묶을 수 없다(검토 106).
+          `${k < 4 ? "$z$를 차례로 세 번 곱해도 되고" : "네제곱이 실수임을 이용하여 네 개씩 묶어도 되고"}, $z^{${k}}$과 $(\\overline{z})^{${k}}$을 각각 계산하여 두 허수부분이 서로 지워짐을 보여도 된다.`,
+          power[3],
+        ] as const;
+        const [head, tail] = last.split("이고, ");
+        return {
+          ...item,
+          steps: [conj, square, show, `${head}이다.`, tail],
+        };
+      },
+      // 공개 판이 홀수 지수를 넷 써서 짝수 지수(4 · 8 · 16) 셋만 늘린다.
+      count: 3,
     }),
     "real-unknowns-with-powers": more<[number, Z, number, number, number]>({
       domain: "i의 지수 10~60, 밑은 ±1±i, 홀수 지수 3~9, 두 실수 ±1~5",
@@ -581,6 +677,51 @@ export const x204: HighExpansion = {
           "real-unknowns-with-powers",
         ),
       twin: (a, z, k) => [mod(a), zt(z), k].join(","),
+      // 두 부분을 견주어 두 식을 세우는 일을 채점 줄에 넣고, «앞의 식 · 뒤의 식»을 식으로 밝힌다(검토 111~115).
+      patch: (
+        item: HighCase,
+        a: number,
+        z: Z,
+        k: number,
+        x: number,
+        y: number,
+      ) => {
+        const [A, D] = [ip(a), zpow(z, k)];
+        const R = zadd(zmul(real(x), A), zmul(real(y), D));
+        const [X, Y] = [P.v("x"), P.v("y")];
+        const [f, g] = [0, 1].map((j) => X.times(A[j]).plus(Y.times(D[j])));
+        const [one, two] = [`$${f.tex}=${R[0]}$`, `$${g.tex}=${R[1]}$`];
+        const [p0, sqLine, p2, setUp, solve, last] = item.steps as [
+          HighCase["steps"][number],
+          string,
+          readonly [string, string, string, string],
+          string,
+          readonly [string, string, string, string],
+          string,
+        ];
+        const solved = solve[0]
+          .split("앞의 식")
+          .join(one)
+          .split("뒤의 식")
+          .join(two);
+        const merged = [
+          `${setUp} ${solved}`,
+          "실수부분과 허수부분을 견주어 두 식을 바르게 세웠으나 연립방정식을 끝까지 풀지 못했다.",
+          solve[2],
+          "실수부분의 식과 허수부분의 식을 서로 바꾸어 견주었다.",
+        ] as const;
+        // 밑의 세제곱은 제곱을 한 번 더 곱한 것이라 앞 줄의 제곱을 되풀이하지 않는다(검토 111).
+        const cube =
+          k === 3
+            ? ([
+                `따라서 $(${zt(z)})^{3}=${zp(sq(z))}(${zt(z)})=${zt(D)}$이다.`,
+                p2[1],
+                p2[2],
+                p2[3],
+              ] as const)
+            : p2;
+        return { ...item, steps: [p0, sqLine, cube, merged, last] };
+      },
       count: 5,
     }),
 
@@ -602,7 +743,9 @@ export const x204: HighExpansion = {
           ),
           "count-signed-real-powers",
         ),
-      twin: (_z, s, N) => [s, mod(N, 8)].join(","),
+      // 조건에 맞는 n이 같으면(부호와 개수가 같으면) 밑과 범위만 다른 같은 계산이다(검토 117과 공개 판 93).
+      twin: (_z, s, N) =>
+        [s, withRest(N, s === "양" ? 0 : 4, 8).length].join(","),
       patch: (item: HighCase, _z: Z, s: string, N: number, under: number) => {
         const v = withRest(N, s === "양" ? 0 : 4, 8).length;
         const list: Wrong[] = [
@@ -610,8 +753,12 @@ export const x204: HighExpansion = {
           [v + 1, "범위를 넘는 수까지 세었다."],
           [Math.floor(N / 4), "부호를 따지지 않고 $4$의 배수를 모두 세었다."],
           [Math.floor(N / 2), "짝수 제곱이면 모두 실수라고 보았다."],
-          // 정답이 가운데에만 놓이지 않게 위 · 아래에 실제로 잘못 센 값을 더 둔다.
-          [Math.floor(N / 16), "되풀이되는 간격을 $16$으로 보았다."],
+          // 정답이 가운데에만 놓이지 않게 위 · 아래에 실제로 잘못 센 값을 더 둔다. 간격을 잘못 본 값은 조건에 맞는
+          // 첫 수부터 센다(검토 118 · 120).
+          [
+            stride(N, s === "양" ? 8 : 4, 16),
+            "되풀이되는 간격을 $16$으로 보았다.",
+          ],
           [N - v, "조건에 맞지 않는 자연수의 개수를 세었다."],
           [
             withRest(N, s === "양" ? 4 : 0, 8).length,
@@ -653,9 +800,19 @@ export const x204: HighExpansion = {
         const r = [1, 2, 3, 4].find(
           (k) => zt(zpow([0, Math.sign(sq(z)[1])], k)) === zt(ip(t)),
         )!;
-        return mod(N + 1) !== mod(r) && "범위를 키워도 합이 같음";
+        return (
+          // 우변이 1이면 발문에 «×1»이 남고 해설이 «나머지는 4»라 쓴다(검토 122).
+          (t === 0 && "우변의 거듭제곱이 1") ||
+          (mod(N + 1) !== mod(r) && "범위를 키워도 합이 같음")
+        );
       },
-      twin: (z, t, N) => [Math.sign(sq(z)[1]), t, mod(N)].join(","),
+      // 조건에 맞는 n이 같으면 밑의 부호 · 배수와 범위만 다른 같은 계산이다(검토 123과 공개 판 99).
+      twin: (z, t, N) => {
+        const r = [1, 2, 3, 4].find(
+          (k) => zt(zpow([0, Math.sign(sq(z)[1])], k)) === zt(ip(t)),
+        )!;
+        return [r, withRest(N, r).length].join(",");
+      },
       patch: (item: HighCase, z: Z, t: number, N: number, under: number) => {
         const c = sq(z)[1];
         const r = [1, 2, 3, 4].find(
@@ -678,7 +835,14 @@ export const x204: HighExpansion = {
           [v - hit[0], "조건에 맞는 처음의 수를 빠뜨렸다."],
           [v + hit[0], "처음의 수를 두 번 더했다."],
         ];
-        return aim({ ...item, wrong: distinct(String(v), list) }, under);
+        return aim(
+          retext(
+            { ...item, wrong: distinct(String(v), list) },
+            "이고 이 값이 되풀이된다.",
+            "이다. 넷째 값이 $1$이므로 이 값이 되풀이된다.",
+          ),
+          under,
+        );
       },
       count: 5,
     }),
@@ -721,6 +885,38 @@ export const x204: HighExpansion = {
         ),
       // 합이 0인 갈래는 범위의 나머지가 셋뿐이라, 범위의 수가 다른 것(나머지마다의 개수가 다르다)을 다른 조건으로 센다.
       twin: (N, e) => [N, e].join(","),
+      // 풀이의 핵심인 나머지의 짝을 정하는 일을 채점 줄에 둔다(검토 136~140). 검산의 중간값이 «나머지마다의 개수 ·
+      // 짝마다의 개수 · 합»의 차례라, 둘째 기준이 «짝을 정하고 짝마다 센다», 셋째 기준이 합이다.
+      patch: (item: HighCase, _N: number, e: number) => {
+        const [intro, counts, cond, pairs, each, sum] = item.steps as [
+          string,
+          HighCase["steps"][number],
+          string,
+          string,
+          readonly [string, string, string, string],
+          readonly [string, string, string, string],
+        ];
+        const pairLine = [
+          `${pairs.replace(/이다\.$/, "이고,")} ${each[0]}`,
+          "나머지의 짝은 바르게 정했으나 짝마다의 개수 가운데 일부를 잘못 구했다.",
+          "$m$을 $4$로 나눈 나머지마다 알맞은 $n$의 나머지를 찾아 표로 정리해도 된다.",
+          e < 0
+            ? "$i^m=-i^n$에서 $m$과 $n$을 $4$로 나눈 나머지가 같다고 보았다."
+            : e === 3
+              ? "$4$의 배수인 지수가 들어가는 짝을 빠뜨렸다."
+              : "나머지의 합이 $4$ 이상이 되는 짝을 빠뜨렸다.",
+        ] as const;
+        const total = [
+          sum[0],
+          "네 짝의 개수를 모두 더하려 했으나 덧셈을 틀렸다.",
+          sum[2],
+          sum[3],
+        ] as const;
+        return rest4({
+          ...item,
+          steps: [intro, counts, cond, pairLine, total],
+        });
+      },
       count: 5,
     }),
     "fourth-power-then-bound": more<[Z, number, number]>({
@@ -754,14 +950,17 @@ export const x204: HighExpansion = {
           (loose === n && "절댓값만 견준 오류가 답과 같음")
         );
       },
+      // 네제곱 · 조건 · 답이 같으면 밑의 부호 · 켤레와 경계만 다른 같은 판단이다(검토 144 · 145와 공개 판 118 · 119).
       twin: (z, form, bound) => {
         const four = zpow(z, 4)[0];
         const n = span(1, 20).find((k) =>
           form === 0 ? four ** k > bound : four ** k < bound,
         );
-        return [zt(sq(z)), form, n].join(",");
+        return [four, form, n].join(",");
       },
-      count: 5,
+      // 남는 열쇠는 (-4, 양, 4) · (-4, 음, 3) · (-4, 음, 7)뿐이다. 앞의 것은 답 4가 발문의 4n에 겹쳐 빠지고, 음의 값
+      // 갈래는 공개 판이 둘을 써서 갈래의 상한(절반)까지 하나만 늘린다.
+      count: 1,
     }),
 
     /* ── 심화상 ── */
@@ -812,8 +1011,11 @@ export const x204: HighExpansion = {
           ].map((V) => [V, seat([V])] as [number, number]),
           "size-of-weighted-sum",
         ),
+      // 주어진 값이 홀수이면 맞는 n이 하나뿐이라 보기의 수를 n에 넣어 보면 답이 골라진다(검토 147 · 150). 맞는 n이
+      // 둘인 짝수만 쓴다.
       test: (V) =>
-        !span(1, 100).some((n) => size(partial(n)) === V) && "맞는 n이 없음",
+        (V % 2 === 1 && "맞는 n이 하나") ||
+        (!span(1, 100).some((n) => size(partial(n)) === V) && "맞는 n이 없음"),
       twin: (V) => String(V),
       patch: (item: HighCase, V: number, under: number) => {
         const hit = span(1, 100).filter((n) => size(partial(n)) === V);
@@ -827,12 +1029,14 @@ export const x204: HighExpansion = {
               [2 * a, "$n$이 $4$의 배수인 경우만 찾았다."],
               [2 * a - 1, "$n$을 $4$로 나눈 나머지가 $3$인 경우만 찾았다."],
               [4 * a, "두 경우의 $n$이 같다고 보고 더했다."],
+              // 설명대로 다시 계산한 값이다(검토 146 · 148 · 149): 맞는 두 n은 2a와 2a-1이다.
               [
                 4 * a + 1,
-                "나머지가 $3$인 경우를 $n=4k+3$의 $k$ 대신 $k+1$로 구했다.",
+                "나머지가 $3$인 경우를 $n=4(k+1)-1$ 대신 $n=4(k+1)+1$로 구했다.",
               ],
+              [4 * a - 3, "나머지가 $3$인 경우를 $n=4k+1$로 구했다."],
               [
-                4 * a - 3,
+                4 * a - 5,
                 "나머지가 $3$인 경우를 $n=4k+3$의 $k$ 대신 $k-1$로 구했다.",
               ],
               // 정답보다 큰 실제 잘못이 둘뿐이면 정답이 두 자리에만 놓인다.
@@ -860,7 +1064,8 @@ export const x204: HighExpansion = {
             ];
         return aim({ ...item, wrong: distinct(String(v), list) }, under);
       },
-      count: 5,
+      // 짝수 갈래만 남고, 공개 판이 그 갈래를 둘 써서 갈래의 상한(절반)까지 하나만 늘린다.
+      count: 1,
     }),
     "decimal-digits-as-exponents": more<[number, number, number]>({
       domain:
@@ -933,7 +1138,8 @@ export const x204: HighExpansion = {
           grid(span(3, 9), [0, 1, 2, 3]),
           "two-exponents-from-given-product",
         ),
-      twin: (s, t) => [s, t].join(","),
+      // 우변이 서로 켤레이면 답의 m, n을 맞바꾼 것이다(검토 164와 공개 판 142).
+      twin: (s, t) => [s, Math.min(t, mod(4 - t))].join(","),
       count: 5,
     }),
     "weighted-sum-of-power-sums": more<[number, number]>({
@@ -947,6 +1153,14 @@ export const x204: HighExpansion = {
           "weighted-sum-of-power-sums",
         ),
       twin: (M, N) => [M, Math.floor(N / 4)].join(","),
+      // «x=-1인 경우를 살피지 않았다»는 그대로 해도 f(n)=0이 맞는다(검토 166~170).
+      patch: (item: HighCase) =>
+        remark(
+          item,
+          2,
+          3,
+          "$n$이 $4$의 배수가 아닐 때도 항이 모두 $1$이라고 보았다.",
+        ),
       count: 5,
     }),
   },

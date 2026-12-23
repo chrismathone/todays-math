@@ -28,15 +28,15 @@ const CELLS = {
   "기본 단답형": 24,
   "기본 서술형": 24,
   "응용 객관식": 24,
-  "응용 단답형": 24,
-  "응용 서술형": 17,
-  "심화하 객관식": 24,
+  "응용 단답형": 20,
+  "응용 서술형": 15,
+  "심화하 객관식": 22,
   "심화하 단답형": 24,
-  "심화하 서술형": 20,
+  "심화하 서술형": 18,
   "심화중 객관식": 20,
   "심화중 단답형": 20,
-  "심화중 서술형": 20,
-  "심화상 객관식": 20,
+  "심화중 서술형": 16,
+  "심화상 객관식": 16,
   "심화상 단답형": 15,
   "심화상 서술형": 20,
 };
@@ -137,9 +137,10 @@ const RECOMPUTE: Record<
       )!;
     const [c, T, N] = [Number(m[1]), Number(m[2]), Number(m[3])];
     const value = (x: C) => add(x, sc(c, mul(x, x)), mul(x, mul(x, x)));
-    const hits = Array.from({ length: N }, (_, j) => j + 1).filter(
+    const hitList = Array.from({ length: N }, (_, j) => j + 1).filter(
       (n) => value(ipow(n))[1] === 0 && value(ipow(n))[0] === T,
-    ).length;
+    );
+    const hits = hitList.length;
     const withRest = (r: number) =>
       Array.from({ length: N }, (_, j) => j + 1).filter((n) => n % 4 === r)
         .length;
@@ -153,11 +154,42 @@ const RECOMPUTE: Record<
       [/^\$n=0\$도/, () => hits + 1],
       [/^\$n=4\$를 빠뜨리고/, () => hits - 1],
       [/^\$x=-1\$일 때와 \$x=1\$일 때를 모두/, () => withRest(2) + withRest(0)],
-      [/^되풀이되는 간격을 \$8\$로/, () => Math.floor(N / 8)],
+      // 조건에 맞는 첫 수부터 8씩 건너 센다(검토 83 — 범위를 8로 나눈 몫이 아니다).
+      [/^되풀이되는 간격을 \$8\$로/, () => stride(N, hitList[0], 8)],
       [/^조건에 맞지 않는/, () => N - hits],
     ];
   },
+  // 검토 146~150: 오답 설명대로 n을 다시 구해 더한다. 맞는 n은 z를 실제로 더해 찾는다.
+  "size-of-weighted-sum~2": (content) => {
+    const V = Number(/z\\overline\{z\}=(\d+)\$/.exec(content)![1]);
+    const zOf = (n: number) => sum(n, (k) => sc(k, ipow(k)));
+    const hit = Array.from({ length: 100 }, (_, j) => j + 1).filter((n) => {
+      const z = zOf(n);
+      return z[0] ** 2 + z[1] ** 2 === V;
+    });
+    const n1 = hit.find((n) => n % 4 === 0)!;
+    const n2 = hit.find((n) => n % 4 === 3)!;
+    return [
+      [/^\$n\$이 \$4\$의 배수인 경우만/, () => n1],
+      [/^\$n\$을 \$4\$로 나눈 나머지가 \$3\$인 경우만/, () => n2],
+      [/^두 경우의 \$n\$이 같다고/, () => 2 * n1],
+      // n2 = 4(k+1)-1을 4(k+1)+1로: n2+2
+      [/^나머지가 \$3\$인 경우를 \$n=4\(k\+1\)-1\$ 대신/, () => n1 + n2 + 2],
+      // n2 = 4k+3을 4k+1로: n2-2
+      [/^나머지가 \$3\$인 경우를 \$n=4k\+1\$로/, () => n1 + n2 - 2],
+      // k를 하나 작게: n2-4
+      [
+        /^나머지가 \$3\$인 경우를 \$n=4k\+3\$의 \$k\$ 대신 \$k-1\$로/,
+        () => n1 + n2 - 4,
+      ],
+      // 8(k+1)²=V를 8k²=V로 풀면 k가 하나 커진다: n2+4
+      [/^넷째 경우의/, () => n1 + n2 + 4],
+    ];
+  },
 };
+/** 첫 수 first부터 d씩 건너 N 이하에서 센 개수 */
+const stride = (N: number, first: number, d: number) =>
+  first > N ? 0 : Math.floor((N - first) / d) + 1;
 
 describe("HC10204 확장 판", () => {
   it("칸마다의 문항 수는 보고서의 표와 같다", () => {
@@ -224,6 +256,111 @@ describe("HC10204 확장 판", () => {
       }
     }
     expect(seen).toBeGreaterThan(30);
+    expect(bad).toEqual([]);
+  });
+  it("개수를 세는 객관식의 오답은 해설의 첫 수와 발문의 범위로 설명대로 다시 센 값이다(검토 80 · 81 · 83 · 118 · 120)", () => {
+    const bad: string[] = [];
+    let seen = 0;
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const head =
+          /\$(\d+)\$ 이하(?:의 자연수 가운데|에서) 이러한 (?:자연)?수는 \$(\d+)\$/.exec(
+            d.solution,
+          );
+        const lines = noteOf(f, v)?.distractors ?? [];
+        if (!head || !lines.length) continue;
+        const [N, first] = [Number(head[1]), Number(head[2])];
+        const answerMark = /^([①②③④⑤])/.exec(d.answer.replace(/\$/g, ""));
+        const choices = choicesOf(d.content);
+        const answer = Number(
+          (answerMark ? choices.get(answerMark[1]) : d.answer)!.replace(
+            /\$/g,
+            "",
+          ),
+        );
+        for (const line of lines) {
+          const [mark, ...rest] = line.split(" ");
+          const because = rest.join(" ");
+          const step = /^되풀이되는 간격을 \$(\d+)\$/.exec(because);
+          const want = step
+            ? stride(N, first, Number(step[1]))
+            : /^(?:조건에 맞는 )?처음의 수 하나를 빠뜨/.test(because)
+              ? answer - 1
+              : /^범위를 넘는 수까지 세었다/.test(because)
+                ? answer + 1
+                : undefined;
+          if (want === undefined) continue;
+          seen++;
+          const shown = Number(choices.get(mark)!.replace(/\$/g, ""));
+          if (shown !== want)
+            bad.push(
+              `${f.id} ${v + 1} ${mark}: ${shown} ≠ ${want} «${because}»`,
+            );
+        }
+      }
+    expect(seen).toBeGreaterThan(20);
+    expect(bad).toEqual([]);
+  });
+  it("검토(2026-12-24)가 찾은 글의 흠이 다시 나지 않는다", () => {
+    const bad: string[] = [];
+    const rules: [string, RegExp][] = [
+      ["나머지가 4", /\$4\$로 나눈 나머지는 \$4\$이다/],
+      ["같은 식을 두 번", /=([^=$\n]+)=\1\$/],
+      ["1을 곱한 표기", /[-+=(]1\\times [a-z(]/],
+      ["발문에 없는 n", /i\^\{n\+1\}=i\^n/],
+      ["×1", /\\times 1\$/],
+      ["지수 0", /\)\^0|\^\{0\}|i\^0/],
+      ["되풀이되는 제곱", /따라서 \$\([^)]*\)\^\{?2\}?=/],
+      ["x=-1 오류(정답과 같음)", /\$x=-1\$인 경우를 살피지 않았다/],
+    ];
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        const text = [d.solution, JSON.stringify(d.rubric ?? "")].join("\n");
+        for (const [name, re] of rules)
+          if (re.test(text) || (name === "×1" && re.test(d.content)))
+            bad.push(`${f.id} ${v + 1}: ${name}`);
+        // 거듭제곱의 주기를 쓰면 까닭(네제곱이 1)을 함께 적는다(검토 11~14 · 25~28 · 39~42 · 78~85).
+        if (
+          /값이 되풀이|네 항마다 되풀이|나머지로 정해|=4\\times \d+(\+\d)?\$이므로 \$i\^/.test(
+            d.solution,
+          ) &&
+          !/\^4=1|\^\{4\}=1|넷째 값이 \$1\$|\(i\^4\)|1\+i-1-i/.test(d.solution)
+        )
+          bad.push(`${f.id} ${v + 1}: 주기의 까닭`);
+      }
+    expect(bad).toEqual([]);
+  });
+  it("보기를 넣어 고를 수 있는 크기 문항(맞는 n이 하나)과 짝을 정하지 않는 순서쌍 채점은 없다", () => {
+    const bad: string[] = [];
+    for (const { f, items } of wide)
+      for (const [v, d] of items.entries()) {
+        if (
+          f.id.endsWith("size-of-weighted-sum~2") &&
+          !/짝수이므로/.test(d.solution)
+        )
+          bad.push(`${f.id} ${v + 1}: 홀수 값`);
+        if (
+          f.id.endsWith("exponent-pairs-by-remainder~2") &&
+          !/나머지의 짝은/.test(
+            (d.rubric?.criteria ?? []).map((c) => c.expected).join("\n"),
+          )
+        )
+          bad.push(`${f.id} ${v + 1}: 짝을 정하는 기준 없음`);
+        if (
+          f.id.endsWith("conjugate-powers-sum-real~2") &&
+          !/실수부분의 두 배/.test(
+            (d.rubric?.criteria ?? []).map((c) => c.expected).join("\n"),
+          )
+        )
+          bad.push(`${f.id} ${v + 1}: 실수임을 보는 기준 없음`);
+        if (
+          f.id.endsWith("real-unknowns-with-powers~2") &&
+          !/두 부분을 각각 견주면/.test(
+            (d.rubric?.criteria ?? []).map((c) => c.expected).join("\n"),
+          )
+        )
+          bad.push(`${f.id} ${v + 1}: 두 식을 세우는 기준 없음`);
+      }
     expect(bad).toEqual([]);
   });
   it("뒤 차시의 도구(세제곱하여 1이 되는 허수 · 음수의 제곱근 · 판별식)를 쓰지 않는다", () => {
