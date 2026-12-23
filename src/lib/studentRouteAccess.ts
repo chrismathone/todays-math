@@ -241,6 +241,11 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["GET"],
+    path: "/api/english/learn/listening/practice/calendar",
+    why: "본인의 듣기 과제 달력 — 지난 날 한 것 · 앞으로 할 날(원장님 2026-12-23)",
+  },
+  {
+    methods: ["GET"],
     path: "/api/english/learn/listening/practice/records",
     why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
   },

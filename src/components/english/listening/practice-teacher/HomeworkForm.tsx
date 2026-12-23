@@ -30,7 +30,7 @@ import {
   nextMonday,
   planPreview,
   roundLabel,
-  typeLabel,
+  typesLabel,
   weekdayChar,
   weekdaysLabel,
 } from "./model";
@@ -362,7 +362,7 @@ export function HomeworkForm({
   const what =
     range.scope === "round"
       ? `${gradeHead}${roundLabel(year, round)}부터`
-      : `${gradeHead}${typeLabel(range.type)}만`;
+      : `${gradeHead}${typesLabel({ type: range.types[0]!, types: [...range.types] })}만`;
   const next =
     range.scope === "round" ? afterText(range.after, grade, kind) : null;
 

@@ -82,7 +82,7 @@ function typeLetter(
   return { cursor: { ...cursor, filled, wrong: null }, complete: true };
 }
 
-/** 말풍선의 자리 — «M» 은 오른쪽(시안). M 이 없는 대화는 두 번째로 나온 화자를 오른쪽에. */
+/** 카드의 바탕색 두 가지 — «M» 이 한쪽, M 이 없는 대화는 두 번째로 나온 화자. 자리는 모두 가운데 한 줄이다. */
 export function sideOf(speakers: readonly string[]) {
   const right = speakers.includes("M")
     ? "M"

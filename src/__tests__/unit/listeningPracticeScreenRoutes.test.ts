@@ -55,6 +55,7 @@ const CALLS: Record<string, (s: PracticeSource) => Promise<unknown>> = {
   setItems: (s) => s.setItems(ID),
   roundRecord: (s) => s.roundRecord(ID),
   today: (s) => s.today(),
+  calendar: (s) => s.calendar("2026-12"),
   studentGrade: (s) => s.studentGrade(),
   startRun: (s) =>
     s.startRun({ setId: ID, itemId: ID, dictationForm: "basic" }),

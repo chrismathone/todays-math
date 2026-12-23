@@ -120,6 +120,7 @@ export function createHttpPracticeSource(): PracticeSource {
       return record;
     },
     today: () => call("today"),
+    calendar: (month) => call(`calendar?month=${encodeURIComponent(month)}`),
     async studentGrade() {
       const me = await optional<Partial<PracticeMe>>("me").catch(() => null);
       return me?.grade ?? null;

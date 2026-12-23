@@ -18,6 +18,7 @@ import type {
   PracticeSetSummary,
   PracticeToday,
 } from "./types";
+import type { PracticeStudentCalendar } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
 import { SegmentPlayError } from "./segmentPlayer";
 
@@ -34,6 +35,8 @@ export interface PracticeSource {
    */
   roundRecord(setId: string): Promise<PracticeRoundRecord | null>;
   today(): Promise<PracticeToday>;
+  /** 달력 한 달(YYYY-MM) — 지난 과제 날에 한 것 · 앞으로 있는 과제 날 */
+  calendar(month: string): Promise<PracticeStudentCalendar>;
   /** 학생의 학년 — 서버가 아직 안 주면 null */
   studentGrade(): Promise<ListeningPracticeGrade | null>;
   startRun(input: PracticeRunStart): Promise<PracticeRunView>;

@@ -18,7 +18,7 @@ import {
   KIND_LONG,
   gradeLabel,
   roundLabel,
-  typeLabel,
+  typesLabel,
   weekdaysLabel,
 } from "./model";
 
@@ -69,7 +69,7 @@ export function templateConditions(settings: PracticeTemplateSettings): string {
     ? "범위 정하지 않음"
     : start.mode === "round"
       ? `${gradeLabel(start.grade)} · ${roundLabel(start.year, start.round)}부터 ${KIND_LONG[settings.kind]}`
-      : `${start.grades.map(gradeLabel).join(" · ")} · ${typeLabel(start.type)}만 ${KIND_LONG[settings.kind]}`;
+      : `${start.grades.map(gradeLabel).join(" · ")} · ${typesLabel(start)}만 ${KIND_LONG[settings.kind]}`;
   const days = weekdaysLabel(settings.weekdays);
   return `${range} · ${days ? `${days} ` : ""}하루 ${settings.itemsPerDay}문항`;
 }

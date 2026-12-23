@@ -53,6 +53,7 @@ import type {
   PracticeReportNoteSaved,
   PracticeRunEvent,
   PracticeSetOutline,
+  PracticeStudentCalendar,
   PracticeStudentRecords,
   PracticeTemplate,
   PracticeTemplateCreate,
@@ -83,6 +84,7 @@ import {
   summarizeSet,
   type PracticeCatalog,
 } from "./catalog";
+import { calendarEntries, upcomingDays } from "./calendar";
 import { itemNames, scoreDictation, type DictationResult } from "./dictation";
 import { defaultRelistenAdvance } from "./playback";
 import {
@@ -254,7 +256,16 @@ export function homeworkRequestDigest(input: {
   const { settings } = input;
   const start =
     settings.start.mode === "type"
-      ? { ...settings.start, grades: [...settings.start.grades].sort() }
+      ? {
+          ...settings.start,
+          ...(settings.start.types
+            ? {
+                type: [...settings.start.types].sort()[0],
+                types: [...settings.start.types].sort(),
+              }
+            : {}),
+          grades: [...settings.start.grades].sort(),
+        }
       : settings.start;
   return listeningValueHash(
     JSON.parse(
@@ -1003,6 +1014,7 @@ export function createPracticeService(deps: {
     from: string,
     to: string,
     at: Date,
+    studentId: string | null = null,
   ): Promise<{
     settings: HomeworkRow["settings"];
     records: HomeworkDayRun[];
@@ -1012,12 +1024,12 @@ export function createPracticeService(deps: {
     if (hw.mode !== "exam")
       return {
         settings: hw.settings,
-        records: (await homeworkRunRecords(db, hw.id, from, to)).map(
+        records: (await homeworkRunRecords(db, hw.id, from, to, studentId)).map(
           toHomeworkRecord,
         ),
         exams: [],
       };
-    const exams = (await homeworkExams(db, hw.id, from, to)).map((e) =>
+    const exams = (await homeworkExams(db, hw.id, from, to, studentId)).map((e) =>
       settledExam(e, at.toISOString()),
     );
     return {
@@ -1574,6 +1586,93 @@ export function createPracticeService(deps: {
         );
       }
       return view;
+    },
+
+    /**
+     * 학생 달력 — 그 달의 과제 날마다 한 일과 할 일, 그리고 내일부터 가까운 과제 날 셋(원장님 2026-12-23). 날 표지는 검사표와
+     * 같은 셈(`homeworkDays`)이다. 거둔 과제는 한 것이 있는 날만 남긴다(«과거에 내가 뭐했다»). 열린 실전은 세지 않는다.
+     */
+    async studentCalendar(
+      session: PracticeStudentSession,
+      query: { month: string },
+    ): Promise<PracticeStudentCalendar> {
+      const me = await access.student(session);
+      const clock = now();
+      const today = kstDateOf(clock);
+      const { from, to } = monthRange(query.month);
+      const homeworks = await studentHomeworks(
+        db,
+        me.studentId,
+        from,
+        to,
+        true,
+      );
+      // 앞날은 60일 안에서 찾는다
+      const ahead = upcomingDays(
+        await studentHomeworks(
+          db,
+          me.studentId,
+          addDays(today, 1),
+          addDays(today, 60),
+        ),
+        today,
+        60,
+      );
+      const facts = await Promise.all(
+        homeworks.map(async (hw) => ({
+          hw,
+          ...(await homeworkFacts(hw, from, to, clock, me.studentId)),
+        })),
+      );
+      const runs = await studentsAnswerRuns(db, [me.studentId]);
+      const exams = await allExams(db, [me.studentId]);
+      const firstTry = await firstTryFrom(
+        runs,
+        exams.filter((e) => settledExam(e, clock.toISOString()).finished_at),
+        clock,
+      );
+      const days = calendarEntries({
+        studentId: me.studentId,
+        from,
+        to,
+        today,
+        firstTry,
+        homeworks: facts.map(({ hw, settings, records, exams: held }) => ({
+          homeworkId: hw.id,
+          mode: hw.mode,
+          settings,
+          sequence: hw.sequence,
+          cancelledDate: cancelledDateOf(hw),
+          records,
+          exams: held.map((e) => e.day),
+        })),
+      });
+      const index = await catalogIndex(
+        studentOwn(me.studentId, clock),
+        [...days, ...ahead].flatMap((d) =>
+          d.homeworks.flatMap((h) => h.setIds),
+        ),
+      );
+      const named = (day: (typeof days)[number]) => ({
+        date: day.date,
+        homeworks: day.homeworks.map(({ setIds, ...entry }) => {
+          const label: Partial<ReturnType<typeof index.label>> = index.label(
+            setIds[0]!,
+          );
+          delete label.setId;
+          return {
+            ...entry,
+            ...(label as Omit<ReturnType<typeof index.label>, "setId">),
+            moreSets: setIds.length - 1,
+          };
+        }),
+      });
+      return {
+        month: query.month,
+        today,
+        days: days.map(named),
+        upcoming: ahead.map(named),
+      };
     },
 
     /**

@@ -49,23 +49,40 @@ export const practiceAfterRoundsSchema = z.enum([
   "stop",
 ]);
 
-export const practiceHomeworkStartSchema = z.discriminatedUnion("mode", [
-  z.strictObject({
-    mode: z.literal("round"),
-    grade: listeningPracticeGradeSchema,
-    year: z.union([z.literal(2025), z.literal(2026)]),
-    round: z.union([z.literal(1), z.literal(2)]),
-  }),
-  z.strictObject({
-    mode: z.literal("type"),
-    type: listeningQuestionTypeSchema.exclude(["unknown"]),
-    grades: z
-      .array(listeningPracticeGradeSchema)
-      .min(1)
-      .max(6)
-      .refine((g) => new Set(g).size === g.length, "학년이 겹칩니다."),
-  }),
-]);
+export const practiceHomeworkStartSchema = z
+  .discriminatedUnion("mode", [
+    z.strictObject({
+      mode: z.literal("round"),
+      grade: listeningPracticeGradeSchema,
+      year: z.union([z.literal(2025), z.literal(2026)]),
+      round: z.union([z.literal(1), z.literal(2)]),
+    }),
+    z.strictObject({
+      mode: z.literal("type"),
+      type: listeningQuestionTypeSchema.exclude(["unknown"]),
+      /**
+       * 유형을 둘 이상 고른 과제(원장님 2026-12-23) — `type` 까지 다 든 목록. 🔴 하나만 고르면 이 칸을 쓰지 않는다: 이 칸을 모르는
+       * 옛 판은 이 칸이 든 과제를 못 읽는다. 읽을 때는 `homeworkStartTypes` 를 지난다.
+       */
+      types: z
+        .array(listeningQuestionTypeSchema.exclude(["unknown"]))
+        .min(2)
+        .refine((t) => new Set(t).size === t.length, "유형이 겹칩니다.")
+        .optional(),
+      grades: z
+        .array(listeningPracticeGradeSchema)
+        .min(1)
+        .max(6)
+        .refine((g) => new Set(g).size === g.length, "학년이 겹칩니다."),
+    }),
+  ])
+  .refine(
+    (start) =>
+      start.mode === "round" ||
+      !start.types ||
+      start.types.includes(start.type),
+    "고른 유형이 서로 맞지 않습니다.",
+  );
 
 /**
  * 숙제 설정 — 서일 숙제 설정의 기능(분석 보고서 §4.1)을 교사 Wire A(원장님 2026-12-11)의 칸으로.
@@ -455,6 +472,53 @@ export interface PracticeHomeworkDay {
   } | null;
   /** «실전처럼» 낸 과제만 — 그날의 판(아직 열지 않았으면 null). 한 문항씩 낸 과제에는 칸이 없다 */
   exam?: PracticeHomeworkExamDay | null;
+}
+
+/** 학생 달력(원장님 2026-12-23 «미래에 숙제가 있다는 사실, 과거에 내가 뭐했다는 사실») */
+export const practiceCalendarQuerySchema = z.strictObject({
+  month: practiceMonthSchema,
+});
+/** `upcoming` 앞으로 · `open` 오늘 아직 · `partial` 하다 말았다 · `missed` 안 했다 · `late` 늦게 다 했다 · `done` 제날 다 했다 */
+export type PracticeCalendarState =
+  | "upcoming"
+  | "open"
+  | "partial"
+  | "missed"
+  | "late"
+  | "done";
+/** 과제 하나의 하루 — 문항 번호 · 정답은 싣지 않는다(앞날 몫을 미리 알리지 않는다) */
+export interface PracticeCalendarEntry {
+  homeworkId: string;
+  mode: PracticeHomeworkMode;
+  /** 그날 첫 문항의 자료 이름표 */
+  grade: string | null;
+  year: number | null;
+  round: number | null;
+  kind: string | null;
+  title?: string;
+  /** 그날 자료가 여럿이면 첫 자료 말고 몇 */
+  moreSets: number;
+  planned: number;
+  done: number;
+  /** 끝낸 문항 가운데 한 번에 맞힌 수 — 끝낸 것이 없으면 null */
+  firstTryCorrect: number | null;
+  /** «실전처럼» 낸 과제의 끝낸 판 점수 */
+  score: number | null;
+  state: PracticeCalendarState;
+  /** 지금 풀 수 있다 — 오늘 몫 · 받는 기한 안의 지난 몫 */
+  canDo: boolean;
+}
+export interface PracticeCalendarDay {
+  date: string;
+  homeworks: PracticeCalendarEntry[];
+}
+export interface PracticeStudentCalendar {
+  month: string;
+  today: string;
+  /** 과제가 있는 날만 · 날짜 차례 */
+  days: PracticeCalendarDay[];
+  /** 내일부터 가까운 과제 날 셋 — 보고 있는 달과 상관없다 */
+  upcoming: PracticeCalendarDay[];
 }
 
 /** 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균») — `setId` 를 주면 그 회차만 */
