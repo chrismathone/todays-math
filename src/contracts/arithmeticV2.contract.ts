@@ -98,6 +98,10 @@ export const arithmeticV2AnswerSchema = z
       "remainder",
       "polynomial",
       "surd",
+      "complex",
+      "matrix",
+      "interval",
+      "expression",
     ]),
     exact: z
       .array(

@@ -1,4 +1,8 @@
-import type { ArithmeticGrade, ArithmeticV2CatalogEntry } from "../types";
+import {
+  ARITHMETIC_GRADES,
+  type ArithmeticGrade,
+  type ArithmeticV2CatalogEntry,
+} from "../types";
 
 /** Textbook table-of-contents order (owner request, 2026-10-16: the catalog
  * listed types in registration order, so 삼각비 sat on three different pages).
@@ -6,7 +10,9 @@ import type { ArithmeticGrade, ArithmeticV2CatalogEntry } from "../types";
  * ones of its semester, in first-appearance order, so nothing disappears.
  */
 const UNIT_ORDER: Readonly<
-  Record<ArithmeticGrade, readonly [readonly string[], readonly string[]]>
+  Partial<
+    Record<ArithmeticGrade, readonly [readonly string[], readonly string[]]>
+  >
 > = {
   초1: [
     ["9까지의 수", "여러 가지 모양", "덧셈과 뺄셈", "비교하기", "50까지의 수"],
@@ -138,17 +144,12 @@ const UNIT_ORDER: Readonly<
   ],
 };
 
-const GRADES: readonly ArithmeticGrade[] = [
-  "초1",
-  "초2",
-  "초3",
-  "초4",
-  "초5",
-  "초6",
-  "중1",
-  "중2",
-  "중3",
-];
+/** 고등은 학기가 없다 — 과목 안의 단원 차례만 있다. */
+const HIGH_UNIT_ORDER: Readonly<
+  Partial<Record<ArithmeticGrade, readonly string[]>>
+> = {
+  공통수학1: ["다항식의 연산", "항등식과 나머지정리", "인수분해", "복소수"],
+};
 
 type Placed = Pick<ArithmeticV2CatalogEntry, "grade" | "curriculum">;
 
@@ -163,11 +164,14 @@ export function sortArithmeticCatalog<T extends Placed>(
   });
   const rank = (type: T): [number, number, number, number] => {
     const { semester, unit } = type.curriculum;
-    const known = UNIT_ORDER[type.grade]?.[semester - 1] ?? [];
+    const known =
+      (semester === null
+        ? HIGH_UNIT_ORDER[type.grade]
+        : UNIT_ORDER[type.grade]?.[semester - 1]) ?? [];
     const position = known.indexOf(unit);
     return [
-      GRADES.indexOf(type.grade),
-      semester,
+      ARITHMETIC_GRADES.indexOf(type.grade),
+      semester ?? 0,
       position >= 0 ? position : known.length,
       position >= 0 ? 0 : firstSeen.get(`${type.grade}:${semester}:${unit}`)!,
     ];

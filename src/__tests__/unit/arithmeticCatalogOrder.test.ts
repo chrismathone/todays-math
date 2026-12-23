@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { listArithmeticV2Types } from "@/lib/arithmetic-v2";
+import { ARITHMETIC_GRADES } from "@/lib/arithmetic-v2/types";
 import { sortArithmeticCatalog } from "@/lib/arithmetic-v2/presentation/catalogOrder";
 
 describe("catalog in textbook unit order", () => {
@@ -15,17 +16,7 @@ describe("catalog in textbook unit order", () => {
     const seen = new Set<string>();
     let previous = "";
     let lastRank = -1;
-    const grades = [
-      "초1",
-      "초2",
-      "초3",
-      "초4",
-      "초5",
-      "초6",
-      "중1",
-      "중2",
-      "중3",
-    ];
+    const grades = ARITHMETIC_GRADES;
     for (const type of sorted) {
       const key = `${type.grade}:${type.curriculum.semester}:${type.curriculum.unit}`;
       if (key !== previous) {
@@ -33,7 +24,8 @@ describe("catalog in textbook unit order", () => {
         seen.add(key);
         previous = key;
       }
-      const rank = grades.indexOf(type.grade) * 2 + type.curriculum.semester;
+      const rank =
+        grades.indexOf(type.grade) * 2 + (type.curriculum.semester ?? 1);
       expect(rank).toBeGreaterThanOrEqual(lastRank);
       lastRank = rank;
     }

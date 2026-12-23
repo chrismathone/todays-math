@@ -99,9 +99,11 @@ export function gradeArithmeticDensity(
     rounds.some((round) =>
       round.items.some(
         (item) =>
-          ["rational", "polynomial", "surd"].includes(item.answer.kind) ||
+          !["integer", "decimal", "remainder"].includes(item.answer.kind) ||
           (item.prompt.layout === "math" &&
-            /\\(?:frac|sqrt)/.test(item.prompt.latex)),
+            /\\(?:frac|sqrt|begin|lim|sum|int)(?![A-Za-z])/.test(
+              item.prompt.latex,
+            )),
       ),
     )
     ? 12

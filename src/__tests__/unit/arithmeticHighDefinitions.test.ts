@@ -1,0 +1,179 @@
+// @vitest-environment node
+import katex from "katex";
+import { describe, expect, it } from "vitest";
+import {
+  arithmeticV2CandidateSchema,
+  arithmeticV2PromptIdentity,
+} from "@/contracts/arithmeticV2.contract";
+import {
+  ARITHMETIC_V2_CATALOG_VERSION,
+  ARITHMETIC_V2_ENGINE_VERSION,
+  buildArithmeticV2Sheet,
+  listArithmeticV2Types,
+  reopenArithmeticV2Sheet,
+} from "@/lib/arithmetic-v2";
+import { HIGH_DEFINITIONS } from "@/lib/arithmetic-v2/families/high";
+import { sortArithmeticCatalog } from "@/lib/arithmetic-v2/presentation/catalogOrder";
+import {
+  ARITHMETIC_GRADES,
+  ARITHMETIC_OPEN_GRADES,
+  isArithmeticHighSubject,
+  type ArithmeticV2Candidate,
+} from "@/lib/arithmetic-v2/types";
+import { arithmeticProseNotation } from "@/lib/arithmetic-v2/presentation/notation";
+import { arithmeticTypeTitle } from "@/lib/arithmetic-v2/presentation/text";
+import { arithmeticToStudioProblems } from "@/lib/arithmeticOutput";
+import { tokenizeMath } from "@/lib/math/segments";
+
+/** 큰 도메인은 고르게 건너뛰어 본다. 마지막 문항은 늘 본다. */
+function sample(size: number, count: number): number[] {
+  const step = Math.max(1, Math.floor(size / count));
+  const out: number[] = [];
+  for (let i = 0; i < size; i += step) out.push(i);
+  if (out.at(-1) !== size - 1) out.push(size - 1);
+  return out;
+}
+
+/** 답의 정규형 숫자를 하나씩 1 만큼 바꾼 변조본. 표시는 그대로 둔다. */
+function tampered(candidate: ArithmeticV2Candidate): ArithmeticV2Candidate[] {
+  return candidate.answer.exact.map((value, at) => ({
+    ...candidate,
+    answer: {
+      ...candidate.answer,
+      exact: candidate.answer.exact.map((old, i) =>
+        i === at ? String(BigInt(value) + BigInt(1)) : old,
+      ),
+    },
+  }));
+}
+
+describe("고등 연산 유형", () => {
+  it("과목 · 단원은 있고 학기는 없다", () => {
+    const catalog = new Map(listArithmeticV2Types().map((t) => [t.id, t]));
+    for (const definition of HIGH_DEFINITIONS) {
+      expect(isArithmeticHighSubject(definition.grade)).toBe(true);
+      expect(catalog.get(definition.id)?.curriculum).toEqual({
+        semester: null,
+        unit: definition.curriculum!.unit,
+      });
+    }
+  });
+
+  // 글 변환기는 «a+bi» 를 $a$$+$bi 로 쪼갠다. 제목은 말로, 지시문의 식은 $…$ 로 적는다.
+  it("제목에는 식이 없고, 지시문의 식은 지면에서 쪼개지지 않는다", () => {
+    for (const definition of HIGH_DEFINITIONS) {
+      expect(definition.title).not.toMatch(/[A-Za-z²³⁴±]/);
+      expect(arithmeticTypeTitle(definition.title)).toBe(definition.title);
+      const { instruction = "" } = definition.problemAt(0).prompt;
+      expect(arithmeticProseNotation(instruction)).toBe(instruction);
+      expect(instruction.replace(/\$[^$]+\$/g, "")).not.toMatch(/[A-Za-z$]/);
+    }
+  });
+
+  it("고르는 목록은 유형이 있는 학년 · 과목과 같다", () => {
+    expect(new Set(ARITHMETIC_OPEN_GRADES)).toEqual(
+      new Set(listArithmeticV2Types().map((t) => t.grade)),
+    );
+  });
+
+  it("초중등 뒤에 과목 · 단원 차례로 놓인다", () => {
+    const sorted = sortArithmeticCatalog(listArithmeticV2Types());
+    const ranks = sorted.map((t) => ARITHMETIC_GRADES.indexOf(t.grade));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    expect([
+      ...new Set(
+        sorted
+          .filter((t) => t.grade === "공통수학1")
+          .map((t) => t.curriculum.unit),
+      ),
+    ]).toEqual(["다항식의 연산", "항등식과 나머지정리", "인수분해", "복소수"]);
+  });
+
+  it.each(HIGH_DEFINITIONS.map((d) => [d.id, d] as const))(
+    "%s — 검산 · 계약 · 중복 없음 · 조판",
+    (_id, definition) => {
+      const seen = new Set<string>();
+      for (const index of sample(definition.domainSize, 1500)) {
+        const candidate = definition.problemAt(index);
+        expect(definition.verify(candidate)).toBe(true);
+        expect(arithmeticV2CandidateSchema.safeParse(candidate).success).toBe(
+          true,
+        );
+        const identity = arithmeticV2PromptIdentity(candidate.prompt);
+        expect(seen.has(identity)).toBe(false);
+        seen.add(identity);
+      }
+      for (const index of sample(definition.domainSize, 40)) {
+        const candidate = definition.problemAt(index);
+        for (const latex of [
+          candidate.prompt.layout === "math" ? candidate.prompt.latex : "",
+          candidate.answer.latex,
+        ])
+          expect(() =>
+            katex.renderToString(latex, { throwOnError: true }),
+          ).not.toThrow();
+      }
+    },
+  );
+
+  it.each(HIGH_DEFINITIONS.map((d) => [d.id, d] as const))(
+    "%s — 고친 답 · 다른 문항의 답 · 고친 발문은 거절한다",
+    (_id, definition) => {
+      const indexes = sample(definition.domainSize, 25);
+      for (const index of indexes) {
+        const candidate = definition.problemAt(index);
+        for (const wrong of tampered(candidate))
+          expect(definition.verify(wrong)).toBe(false);
+        for (const other of indexes) {
+          const { answer } = definition.problemAt(other);
+          if (answer.latex !== candidate.answer.latex)
+            expect(definition.verify({ ...candidate, answer })).toBe(false);
+        }
+        if (candidate.prompt.layout === "math")
+          expect(
+            definition.verify({
+              ...candidate,
+              prompt: {
+                ...candidate.prompt,
+                latex: `${candidate.prompt.latex}+1`,
+              },
+            }),
+          ).toBe(false);
+      }
+      for (const bad of [-1, 0.5, definition.domainSize])
+        expect(() => definition.problemAt(bad)).toThrow(RangeError);
+    },
+  );
+
+  it("저장본을 다시 열어도 같고, 지면 글이 모두 조판된다", () => {
+    const sheet = buildArithmeticV2Sheet({
+      engineVersion: ARITHMETIC_V2_ENGINE_VERSION,
+      catalogVersion: ARITHMETIC_V2_CATALOG_VERSION,
+      seed: "high-arithmetic",
+      rounds: [
+        {
+          allocations: HIGH_DEFINITIONS.map((d) => ({
+            typeId: d.id,
+            count: 5,
+          })),
+        },
+      ],
+    });
+    expect(reopenArithmeticV2Sheet(JSON.parse(JSON.stringify(sheet)))).toEqual(
+      sheet,
+    );
+    const problems = arithmeticToStudioProblems(sheet);
+    expect(problems).toHaveLength(HIGH_DEFINITIONS.length * 5);
+    for (const problem of problems) {
+      expect(problem.grade).toBe("공통수학1");
+      for (const part of tokenizeMath(`${problem.content}\n${problem.answer}`))
+        if (part.type !== "text")
+          expect(() =>
+            katex.renderToString(part.value, {
+              throwOnError: true,
+              strict: "ignore",
+            }),
+          ).not.toThrow();
+    }
+  });
+});

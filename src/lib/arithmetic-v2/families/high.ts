@@ -1,0 +1,9 @@
+import type { ArithmeticV2Definition } from "../types";
+import { HIGH_COMPLEX_DEFINITIONS } from "./high/complex";
+import { HIGH_POLYNOMIAL_DEFINITIONS } from "./high/polynomial";
+
+/** 고등 연산 유형. 과목을 더할 때 여기에 잇는다. 이미 낸 유형의 id · 도메인 차례는 바꾸지 않는다. */
+export const HIGH_DEFINITIONS: readonly ArithmeticV2Definition[] = [
+  ...HIGH_POLYNOMIAL_DEFINITIONS,
+  ...HIGH_COMPLEX_DEFINITIONS,
+];
