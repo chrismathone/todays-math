@@ -4,7 +4,7 @@
  *  - 주는 학원 시각의 월요일 0시 ~ 일요일이고, 문항은 **틀린 답을 제출한 날**의 주에 든다. 이번 주를 넣어 네 주를 돌려준다.
  *    다음에 풀 날짜는 계산하지 않는다(간격 반복이 아니다).
  *  - 같은 문항은 한 번만 든다. 여러 주에 걸쳐 틀렸으면 **가장 최근에 틀린 주**다 — «이번 주 오답»에 이번 주에 틀린 문항이 빠지지 않고,
- *    아직 틀리고 있는 문항이 처음 틀린 날로부터 네 주 만에 사라지지 않는다. 다른 과제로 또 낸 같은 문항도 같은 문항이다.
+ *    아직 틀리고 있는 문항이 처음 틀린 날로부터 네 주 만에 사라지지 않는다. 다른 과제로 또 낸 같은 문항(정답까지 같은 것)도 같은 문항이다.
  *  - 그 뒤에 맞혔으면 그 주에 남기고 `solvedLater` 로 표시한다.
  *
  * 🔴 묶음에 있다는 것이 곧 «틀렸다»는 뜻이다 — 정답을 그 학생에게 열지 않은 과제는 통째로 뺀다(`readingReleased`).
@@ -29,7 +29,6 @@ import { addDays, kstWeekOf } from "@/lib/achievement/period";
 import { kstDateOf } from "@/lib/kstDate";
 
 import { planEnglishBundles, type EnglishBundleKind } from "../../bundle";
-import { tokenizeEnglish } from "../../quality";
 import { judgeReadingAnswer, tallyReadingGrade } from "../grade";
 import { readingReleased } from "../projection";
 import {
@@ -102,9 +101,17 @@ function openedToStudent(
   });
 }
 
-/** 같은 지문인가를 가르는 열쇠 — 낱말만 본다(띄어쓰기 · 문장부호 · 대소문자는 지문을 가르지 않는다) */
+/**
+ * 같은 지문인가를 가르는 열쇠 — 뜻을 안 바꾸는 차이(줄바꿈 · 겹친 공백 · 따옴표 모양 · 유니코드 꼴)만 지운다. 문장부호나 대소문자가
+ * 다르면 다른 글이다: 하나로 모으면 뒤쪽 문항이 제 지문이 아닌 첫 지문을 받는다.
+ */
 const passageKey = (passage: string) =>
-  tokenizeEnglish(passage).tokens.join(" ") || passage;
+  passage
+    .normalize("NFC")
+    .replace(/[‘’ʼ`´]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** 제출한 차수에서 그 문항에 낸 답 하나 */
 interface Answered {
@@ -116,7 +123,10 @@ interface Answered {
   verdict: EnglishReadingGrade["verdicts"][string]["verdict"];
 }
 
-/** 문항(학생이 보는 글이 같으면 같은 문항)마다 낸 답 전부 — 이번 차수에 **낸** 문항만이다(이어받은 앞 판정은 그 차수의 답이 아니다) */
+/**
+ * 문항마다 낸 답 전부 — 이번 차수에 **낸** 문항만이다(이어받은 앞 판정은 그 차수의 답이 아니다). 학생이 보는 글과 채점 방식 · 정답이
+ * 모두 같아야 같은 문항이다: 정답을 고쳐 다시 낸 문항을 합치면 옛 정답의 오답이 새 정답의 맞음으로 지워진다.
+ */
 function answersByQuestion(
   records: readonly WeeklyReadingRecord[],
   today: string,
@@ -134,6 +144,10 @@ function answersByQuestion(
           question.type,
           question.prompt,
           question.options,
+          question.grading,
+          question.key.kind === "choice"
+            ? question.key.choice
+            : [...question.key.accepted].sort(),
         ]);
         for (const attempt of attempts) {
           const verdict = attempt.grade?.verdicts[question.id]?.verdict;
@@ -324,11 +338,15 @@ export function weeklyWrongStudentView(
   });
 }
 
-/** 다시 푼 답을 과제와 같은 규칙으로 채점한다 — 한 주를 통째로, 또는 한 걸음만. 답이 없는 문항은 오답이다. `answers` 의 열쇠는 문항의 `id` */
+/**
+ * 다시 푼 답을 과제와 같은 규칙으로 채점한다 — 한 주를 통째로, 또는 한 걸음만. 답이 없는 문항은 오답이다. `answers` 의 열쇠는 문항의 `id`.
+ * 다시 풀 문항이 없으면 null — 푸는 사이 교사가 판정을 고치거나 과제를 취소하면 빌 수 있고, 채점 계약은 문항이 하나는 있어야 한다.
+ */
 export function gradeWeeklyWrong(
   items: readonly Pick<WeeklyWrongItem, "id" | "question">[],
   answers: Readonly<Record<string, string>>,
-): EnglishReadingGrade {
+): EnglishReadingGrade | null {
+  if (!items.length) return null;
   return tallyReadingGrade(
     Object.fromEntries(
       items.map(({ id, question }) => [

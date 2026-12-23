@@ -18,10 +18,15 @@ import {
   type EnglishReadingSuggestionCategory,
 } from "@/contracts/englishReadingSuggestion.contract";
 
+import type { ReadingJudgeRequest } from "../judge/prompt";
 import type { ReadingDatabase, ReadingSql } from "../store";
 
 /** 예약 하나의 수명 — 경로 상한 300초보다 길다. 이때까지 정산이 없으면 죽은 예약으로 본다 */
 export const SUGGESTION_LEASE_MS = 360_000;
+/** 보내는 쪽이 호출 하나에 거는 시간 한도 — 수명보다 짧아야, 죽은 것으로 치고 자리를 돌려준 호출이 아직 돌고 있지 않다 */
+export const SUGGESTION_SEND_TIMEOUT_MS = 240_000;
+/** 보낸 글 밖에서 붙는 입력(말머리 · 제어 토큰)의 몫 — 사진 채점(`concept-blank/scan/reservation.ts`)과 같은 수 */
+const FRAMING_TOKENS = 1_024;
 /** 같은 물음에 돈이 들고도 결과를 못 받은 횟수의 상한 — 닿으면 그 물음은 더 부르지 않고 교사에게 맡긴다 */
 export const SUGGESTION_PAID_FAILURES_MAX = 3;
 
@@ -39,7 +44,7 @@ export const isSuggestionFailure = (suggestion: EnglishReadingSuggestion) =>
  */
 export function readingSuggestionAskKey(
   model: string,
-  request: { version: string; system: string; prompt: string },
+  request: ReadingJudgeRequest,
 ): string {
   return createHash("sha256")
     .update(
@@ -50,12 +55,14 @@ export function readingSuggestionAskKey(
 
 export interface SuggestionReservation {
   id: string;
-  askKey: string;
+  /** 모델에 보낼 글 그대로 — 물음의 지문 · 요청문 판 · 예약액을 여기서 셈한다. 부르는 쪽이 액수를 적는 칸은 없다 */
+  request: ReadingJudgeRequest;
   /** 생각 강도처럼 답을 바꾸는 설정이 있으면 이름에 같이 적는다(지문에도 이 값이 든다) */
   model: string;
-  promptVersion: string;
-  /** 이 호출이 쓸 수 있는 **최대** 값 — 입력 상계와 출력 한도로 셈한다. 상한은 이 값이 상계일 때만 지켜진다 */
-  reservedNanoUsd: number;
+  /** 공급자에 건 출력 한도(생각 토큰 포함) — 보낼 때 건 수와 같아야 예약액이 상계다 */
+  maxOutputTokens: number;
+  /** 그 모델의 토큰 하나 값(나노달러 — 백만 토큰에 1달러면 1,000) */
+  tokenNanoUsd: { input: number; output: number };
   capNanoUsd: number;
   /** 서비스 전체에서 동시에 부르는 수 */
   maxConcurrent: number;
@@ -71,7 +78,19 @@ export type SuggestionReserveResult =
   | { kind: "inFlight" | "busy" | "capped" | "givenUp" };
 
 const isAmount = (value: number) => Number.isSafeInteger(value) && value >= 0;
+const isPositive = (value: number) => isAmount(value) && value > 0;
 const monthOf = (now: Date) => now.toISOString().slice(0, 7);
+
+/** 이 호출이 쓸 수 있는 **최대** 값 — 토큰 하나는 적어도 한 바이트이므로 보낼 글의 바이트 수가 입력 토큰의 상계다 */
+const maxNanoUsd = ({
+  request,
+  maxOutputTokens,
+  tokenNanoUsd,
+}: SuggestionReservation) =>
+  (Buffer.byteLength(request.system + request.prompt, "utf8") +
+    FRAMING_TOKENS) *
+    tokenNanoUsd.input +
+  maxOutputTokens * tokenNanoUsd.output;
 
 /** 쓴 값(끝난 줄은 실제 값, 도는 줄은 예약액)과 지금 도는 수 — 달은 예약한 때의 UTC 달, 도는 수는 달을 가리지 않는다 */
 export async function suggestionUsage(
@@ -96,16 +115,23 @@ export async function reserveSuggestionCall(
   db: ReadingDatabase,
   input: SuggestionReservation,
 ): Promise<SuggestionReserveResult> {
-  const { askKey, reservedNanoUsd, capNanoUsd, maxConcurrent, now } = input;
+  const { request, capNanoUsd, maxConcurrent, now } = input;
+  const reservedNanoUsd = maxNanoUsd(input);
   // 환경 변수를 잘못 읽은 NaN 은 아래의 견줌을 전부 거짓으로 만들어 상한을 없앤다
   if (
     !isAmount(capNanoUsd) ||
-    !isAmount(reservedNanoUsd) ||
-    reservedNanoUsd === 0 ||
-    !Number.isSafeInteger(maxConcurrent) ||
-    maxConcurrent < 1
+    ![
+      maxConcurrent,
+      input.maxOutputTokens,
+      input.tokenNanoUsd.input,
+      input.tokenNanoUsd.output,
+      reservedNanoUsd,
+    ].every(isPositive)
   )
-    throw new RangeError("월 상한 · 예약액 · 동시 수가 올바르지 않습니다.");
+    throw new RangeError(
+      "월 상한 · 동시 수 · 출력 한도 · 단가가 올바르지 않습니다.",
+    );
+  const askKey = readingSuggestionAskKey(input.model, request);
 
   return db.transaction(async (tx) => {
     // 결과 열이 void 면 Prisma 가 거절한다(교훈 2026-11-25) — 상수를 꺼낸다
@@ -159,7 +185,7 @@ export async function reserveSuggestionCall(
         monthOf(now),
         askKey,
         input.model,
-        input.promptVersion,
+        request.version,
         reservedNanoUsd,
         now.toISOString(),
         new Date(now.getTime() + SUGGESTION_LEASE_MS).toISOString(),

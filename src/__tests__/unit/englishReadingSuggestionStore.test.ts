@@ -3,18 +3,29 @@
  * 지문 과제 — 판정 제안의 저장(보강 계획 단계 4). 미적용 초안 SQL 둘(과제 표 셋 → 제안 표 둘)을 PGlite 에 그대로 적용해 돈다.
  * 설계: docs/planning/tracks/reports/english-reading-suggestion-storage-20261223.md
  *
- * PGlite 는 연결이 하나라 진짜로 겹친 두 요청은 못 만든다. 겹침은 «예약의 첫 문장이 잠금»과 표의 유일 색인으로 본다.
+ * PGlite 는 연결이 하나라 진짜로 겹친 두 요청은 못 만든다. 겹침은 «첫 문장이 잠금»과 표의 유일 색인, 그리고 잠금 문장이 돌아온 직후에
+ * 다른 요청의 변경을 끼워 넣는 것(`whileWaiting`)으로 본다.
  */
 import { readFileSync } from "node:fs";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { EnglishReadingGrade } from "@/contracts/englishReading.contract";
+import type { EnglishQuestion } from "@/contracts/english.contract";
+import {
+  ENGLISH_READING_DEFAULT_RULES,
+  type EnglishReadingGrade,
+} from "@/contracts/englishReading.contract";
 import type { EnglishReadingSuggestion } from "@/contracts/englishReadingSuggestion.contract";
+import { freezeReadingTask } from "@/lib/english/reading/freeze";
 import {
   judgeReadingAttempts,
   tallyReadingGrade,
 } from "@/lib/english/reading/grade";
+import { prefilterReadingAnswer } from "@/lib/english/reading/judge/prefilter";
+import {
+  buildReadingJudgeRequest,
+  JUDGE_PROMPT_VERSION,
+} from "@/lib/english/reading/judge/prompt";
 import {
   ReadingUnavailableError,
   updateAttempt,
@@ -29,6 +40,7 @@ import {
   suggestionUsage,
   SUGGESTION_LEASE_MS,
   SUGGESTION_PAID_FAILURES_MAX,
+  SUGGESTION_SEND_TIMEOUT_MS,
 } from "@/lib/english/reading/suggestions/calls";
 import {
   decideSuggestions,
@@ -38,13 +50,17 @@ import {
   tallySuggestions,
 } from "@/lib/english/reading/suggestions/store";
 
-import { readingPglite, uuid } from "../helpers/englishReadingFixture";
+import {
+  readingPglite,
+  readingSourceSet,
+  uuid,
+} from "../helpers/englishReadingFixture";
 
 const DRAFT = "prisma/drafts/english-reading-suggestion-tables.sql";
 const TEACHER = uuid(1);
 const TASK = uuid(100);
 const [KIM, LEE] = [uuid(21), uuid(22)];
-const VERSION = "reading-judge-v1";
+const VERSION = JUDGE_PROMPT_VERSION;
 const MODEL = "claude-sonnet-5-5";
 const NOW = new Date("2026-12-23T01:00:00.000Z");
 const later = (ms: number) => new Date(NOW.getTime() + ms);
@@ -69,6 +85,40 @@ const unread: EnglishReadingSuggestion = {
   category: "badResponse",
   note: "판정 응답을 읽지 못했습니다.",
 };
+/** 사전 거름이 부르지 않고 정하는 제안 — 답이 인정 답과 같을 때 */
+const matched: EnglishReadingSuggestion = {
+  verdict: "correct",
+  category: "matched",
+  note: "인정 답과 같습니다.",
+};
+
+/** 얼린 문항 — s1q1 ~ s1q5 서술형 · s1q6 · s1q7 해석. 발문이 저마다 달라 같은 답이어도 다른 물음이다 */
+const ESSAY_KEY = "They want to protect its home.";
+const READING_KEY = "그 개구리는 낮에 잔다.";
+const essay = (n: number): EnglishQuestion => ({
+  type: "서술형",
+  prompt: `사람들이 바라는 것을 영어 한 문장으로 쓰시오. (${n})`,
+  options: [],
+  answer: ESSAY_KEY,
+  explanation: "해설",
+  evidence: "Many people want to protect its home.",
+});
+const frozen = freezeReadingTask(
+  [
+    readingSourceSet(1, [
+      ...[1, 2, 3, 4, 5].map(essay),
+      ...[6, 7].map((n) => ({
+        ...essay(n),
+        type: "해석" as const,
+        prompt: `다음 문장을 우리말로 옮기시오. (${n})\nThe frog sleeps during the day.`,
+        answer: READING_KEY,
+      })),
+    ]),
+  ],
+  ENGLISH_READING_DEFAULT_RULES,
+);
+if (!frozen.ok) throw new Error(frozen.message);
+const { snapshot } = frozen;
 
 let pg: Awaited<ReturnType<typeof readingPglite>>["pg"];
 let db: ReadingDatabase;
@@ -88,7 +138,8 @@ beforeEach(async () => {
     TRUNCATE english_reading_task, english_reading_suggestion_call CASCADE;
     INSERT INTO english_reading_task
       (id, owner_id, request_id, request_digest, title, snapshot, rules, start_date)
-    VALUES ('${TASK}', '${TEACHER}', '${uuid(900)}', '${"a".repeat(64)}', '개구리 과제', '{}', '{}', '2026-12-23');
+    VALUES ('${TASK}', '${TEACHER}', '${uuid(900)}', '${"a".repeat(64)}', '개구리 과제',
+      '${JSON.stringify(snapshot).replaceAll("'", "''")}', '{}', '2026-12-23');
     INSERT INTO english_reading_target (task_id, student_id) VALUES ('${TASK}', '${KIM}'), ('${TASK}', '${LEE}');
   `);
   seq = 1000;
@@ -113,10 +164,11 @@ async function attempt(
   answers: Record<string, string>,
   verdicts?: Verdicts,
   studentId = KIM,
+  sql: ReadingSql = db,
 ) {
   const id = uuid(seq++);
   const grade = verdicts ? gradeOf(verdicts) : null;
-  await db.query(
+  await sql.query(
     `INSERT INTO english_reading_attempt
        (id, task_id, student_id, ordinal, state, grade, score, correct, pending, total, started_at, submitted_at)
      VALUES ($1::uuid, $2::uuid, $3::uuid, $4::int, $5::jsonb, $6::jsonb, $7::int, $8::int, $9::int, $10::int,
@@ -174,25 +226,42 @@ async function judge(
   expect(saved).toBe(true);
 }
 
-const askKey = (prompt: string, model = MODEL, version = VERSION) =>
-  readingSuggestionAskKey(model, { version, system: "규칙", prompt });
+const asking = (prompt: string, version: string = VERSION) => ({
+  version,
+  system: "규칙",
+  prompt,
+});
+const askKey = (prompt: string, model = MODEL, version: string = VERSION) =>
+  readingSuggestionAskKey(model, asking(prompt, version));
 
-/** 월 상한 100 · 예약 40 · 동시 둘 — 셋째 예약이 돈이든 자리든 걸리는 작은 수다 */
-const reserve = (
+type Reservation = Parameters<typeof reserveSuggestionCall>[1];
+/**
+ * 월 상한 10만 · 예약 4만 · 동시 둘 — 셋째 예약이 돈이든 자리든 걸리는 작은 수다. 토큰 하나를 1나노달러로 두고 출력 한도를 골라 예약액을
+ * `amount` 로 맞춘다.
+ */
+const reservation = (
   prompt: string,
-  patch: Partial<Parameters<typeof reserveSuggestionCall>[1]> = {},
-) =>
-  reserveSuggestionCall(db, {
+  {
+    amount = 40_000,
+    ...patch
+  }: Partial<Reservation> & { amount?: number } = {},
+): Reservation => {
+  const request = patch.request ?? asking(prompt);
+  return {
     id: uuid(seq++),
-    askKey: askKey(prompt),
+    request,
     model: MODEL,
-    promptVersion: VERSION,
-    reservedNanoUsd: 40,
-    capNanoUsd: 100,
+    maxOutputTokens:
+      amount - 1_024 - Buffer.byteLength(request.system + request.prompt),
+    tokenNanoUsd: { input: 1, output: 1 },
+    capNanoUsd: 100_000,
     maxConcurrent: 2,
     now: NOW,
     ...patch,
-  });
+  };
+};
+const reserve = (...args: Parameters<typeof reservation>) =>
+  reserveSuggestionCall(db, reservation(...args));
 async function reserved(...args: Parameters<typeof reserve>) {
   const result = await reserve(...args);
   if (result.kind !== "reserved") throw new Error(`예약 못 함: ${result.kind}`);
@@ -211,21 +280,88 @@ const settle = (
     ...patch,
   });
 
-const record = (
+/** 그 문항 · 그 답에 실제로 보내는 요청문 */
+function requestFor(questionId: string, answer: string) {
+  const question = snapshot.sets[0]!.questions.find((q) => q.id === questionId);
+  const step = prefilterReadingAnswer(question!, answer);
+  if (step.kind !== "ask") throw new Error("부르지 않는 답");
+  return buildReadingJudgeRequest(step.material);
+}
+/** 그 문항 · 그 답을 물어 받은 호출 — 같은 물음이면 받아 둔 것을 다시 쓴다 */
+async function called(
+  questionId: string,
+  answer: string,
+  suggestion = same,
+  model = MODEL,
+) {
+  const result = await reserve("", {
+    request: requestFor(questionId, answer),
+    model,
+    capNanoUsd: 1_000_000,
+  });
+  if (result.kind === "reused") return result.callId;
+  if (result.kind !== "reserved") throw new Error(`못 부름: ${result.kind}`);
+  await settle(result.callId, { suggestion });
+  return result.callId;
+}
+
+type Recorded = Parameters<typeof recordSuggestion>[1];
+/** `callId` 를 안 주면 그 문항 · 그 답을 물은 호출을 지어 매단다 */
+async function record(
   attemptId: string,
-  patch: Partial<Parameters<typeof recordSuggestion>[1]> = {},
-) =>
-  recordSuggestion(db, {
+  patch: Partial<Recorded> = {},
+  database: ReadingDatabase = db,
+) {
+  const input = {
     attemptId,
     questionId: "s1q4",
-    questionType: "서술형",
+    questionType: "서술형" as const,
     answer: "답 가",
     suggestion: same,
     promptVersion: VERSION,
-    callId: null,
     now: NOW,
     ...patch,
-  });
+  };
+  const callId =
+    patch.callId === undefined
+      ? await called(input.questionId, input.answer, input.suggestion)
+      : patch.callId;
+  return recordSuggestion(database, { ...input, callId });
+}
+/** 부르지 않고 규칙으로 정한 제안 */
+const byRule = { answer: ESSAY_KEY, suggestion: matched, callId: null };
+
+/** 트랜잭션의 문장을 하나씩 지켜본다 — 트랜잭션 밖의 질의는 던진다 */
+const watching = (
+  after: (sql: string, tx: ReadingSql) => unknown,
+): ReadingDatabase => ({
+  query: () => {
+    throw new Error("트랜잭션 밖의 질의");
+  },
+  transaction: (run) =>
+    db.transaction((tx) =>
+      run({
+        query: async <T extends object>(
+          sql: string,
+          values?: readonly unknown[],
+        ) => {
+          const rows = await tx.query<T>(sql, values);
+          await after(sql, tx);
+          return rows;
+        },
+      }),
+    ),
+});
+/** `table` 의 줄을 잠그려고 기다리는 동안 다른 요청이 커밋한 것처럼 — 잠금 문장이 돌아온 직후에 끼워 넣는다 */
+const whileWaiting = (
+  table: string,
+  change: (tx: ReadingSql) => Promise<unknown>,
+) =>
+  watching((sql, tx) =>
+    new RegExp(`FROM ${table} [\\s\\S]*FOR SHARE`).test(sql)
+      ? change(tx)
+      : undefined,
+  );
 const live = (studentId?: string) =>
   liveSuggestions(db, { taskId: TASK, studentId });
 const decide = (
@@ -397,7 +533,7 @@ describe("물음의 지문", () => {
       askKey("답 가"),
       askKey("답 나"),
       askKey("답 가", "claude-opus-5-5"),
-      askKey("답 가", MODEL, "reading-judge-v2"),
+      askKey("답 가", MODEL, "v9"),
       // 판을 올리지 않고 규칙만 고친 경우도 다른 물음이 된다
       readingSuggestionAskKey(MODEL, {
         version: VERSION,
@@ -423,7 +559,7 @@ describe("예약과 정산", () => {
   it("부르기 전에 예약하고, 끝나면 실제 값으로 맞춘다", async () => {
     const callId = await reserved("답 가");
     expect(await suggestionUsage(db, NOW)).toEqual({
-      usedNanoUsd: 40,
+      usedNanoUsd: 40_000,
       running: 1,
     });
     expect(await settle(callId, { costNanoUsd: 10 })).toBe(true);
@@ -431,6 +567,28 @@ describe("예약과 정산", () => {
       usedNanoUsd: 10,
       running: 0,
     });
+  });
+
+  it("예약액은 모듈이 셈한다 — (보낼 글의 바이트 + 1,024) × 입력 단가 + 출력 한도 × 출력 단가", async () => {
+    await reserved("답 가", {
+      maxOutputTokens: 4_000,
+      tokenNanoUsd: { input: 2_000, output: 10_000 },
+      capNanoUsd: 1_000_000_000,
+    });
+    // «규칙» 6바이트 + «답 가» 7바이트
+    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(
+      (6 + 7 + 1_024) * 2_000 + 4_000 * 10_000,
+    );
+  });
+
+  it("물음의 지문과 요청문 판은 보낼 글에서 나온다 — 부르는 쪽이 따로 적지 않는다", async () => {
+    await reserved("답 가", { model: "m", request: asking("답 가", "v9") });
+    const { rows } = await pg.query(
+      `SELECT ask_key, model, prompt_version FROM english_reading_suggestion_call`,
+    );
+    expect(rows).toEqual([
+      { ask_key: askKey("답 가", "m", "v9"), model: "m", prompt_version: "v9" },
+    ]);
   });
 
   it("같은 물음이 돌고 있으면 또 부르지 않고, 끝났으면 그 결과를 다시 쓴다", async () => {
@@ -460,19 +618,19 @@ describe("예약과 정산", () => {
   it("월 상한 — 쓴 값과 잡아 둔 값에 이번 예약을 더해 상한까지만", async () => {
     const first = await reserved("답 가", { maxConcurrent: 9 });
     await reserved("답 나", { maxConcurrent: 9 });
-    // 40 + 40 + 40 > 100
+    // 4만 + 4만 + 4만 > 10만
     expect(await reserve("답 다", { maxConcurrent: 9 })).toEqual({
       kind: "capped",
     });
-    // 40 + 40 + 20 = 100 은 된다
-    await reserved("답 라", { reservedNanoUsd: 20, maxConcurrent: 9 });
-    expect(
-      await reserve("답 다", { reservedNanoUsd: 1, maxConcurrent: 9 }),
-    ).toEqual({ kind: "capped" });
+    // 4만 + 4만 + 2만 = 10만은 된다
+    await reserved("답 라", { amount: 20_000, maxConcurrent: 9 });
+    expect(await reserve("답 다", { amount: 2_000, maxConcurrent: 9 })).toEqual(
+      { kind: "capped" },
+    );
     // 실제 값이 예약보다 적으면 남은 만큼 다시 열린다
     await settle(first, { costNanoUsd: 0 });
     await reserved("답 다", { maxConcurrent: 9 });
-    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(100);
+    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(100_000);
   });
 
   it("받아 둔 결과를 지금 계약으로 못 읽으면 쓰지도, 또 부르지도 않는다", async () => {
@@ -491,45 +649,55 @@ describe("예약과 정산", () => {
 
   it("달은 예약한 때(UTC)로 센다 — 다음 달에 끝나도 앞 달에 든다", async () => {
     const eve = new Date("2026-12-31T23:59:00.000Z");
-    const callId = await reserved("답 가", { now: eve, reservedNanoUsd: 100 });
+    const callId = await reserved("답 가", { now: eve, amount: 100_000 });
     const next = new Date("2027-01-01T00:01:00.000Z");
     expect((await suggestionUsage(db, next)).usedNanoUsd).toBe(0);
     await settle(callId, { costNanoUsd: 70, now: next });
     expect((await suggestionUsage(db, eve)).usedNanoUsd).toBe(70);
     expect((await suggestionUsage(db, next)).usedNanoUsd).toBe(0);
-    await reserved("답 나", { now: next, reservedNanoUsd: 100 });
+    await reserved("답 나", { now: next, amount: 100_000 });
   });
 
   it("값을 모르면 예약액 전부를 쓴 것으로 센다 — 결과는 쓴다", async () => {
     await settle(await reserved("답 가"), { costNanoUsd: null, tokens: null });
-    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(40);
+    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(40_000);
     expect(await reserve("답 가")).toMatchObject({ kind: "reused" });
   });
 
   it("실제 값이 예약을 넘어도 그대로 적는다 — 그만큼 다음 예약이 줄어든다", async () => {
-    await settle(await reserved("답 가"), { costNanoUsd: 90 });
-    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(90);
+    await settle(await reserved("답 가"), { costNanoUsd: 90_000 });
+    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(90_000);
     expect(await reserve("답 나")).toEqual({ kind: "capped" });
   });
 
   it("동시 수를 넘으면 부르지 않는다", async () => {
-    const first = await reserved("답 가", { reservedNanoUsd: 1 });
-    await reserved("답 나", { reservedNanoUsd: 1 });
-    expect(await reserve("답 다", { reservedNanoUsd: 1 })).toEqual({
-      kind: "busy",
-    });
+    const amount = 2_000;
+    const first = await reserved("답 가", { amount });
+    await reserved("답 나", { amount });
+    expect(await reserve("답 다", { amount })).toEqual({ kind: "busy" });
     await settle(first, { costNanoUsd: 1 });
-    await reserved("답 다", { reservedNanoUsd: 1 });
+    await reserved("답 다", { amount });
   });
 
-  it("상한 · 동시 수가 수가 아니면 막는다 — 환경 변수를 잘못 읽으면 견줌이 전부 거짓이라 무제한이 된다", async () => {
+  it("보내는 시간 한도는 경로 상한(300초)과 예약의 수명보다 짧다 — 죽은 예약으로 친 호출이 아직 돌면 동시 수를 넘긴다", () => {
+    expect(SUGGESTION_SEND_TIMEOUT_MS).toBeLessThan(300_000);
+    expect(SUGGESTION_LEASE_MS).toBeGreaterThan(300_000);
+  });
+
+  it("상한 · 동시 수 · 출력 한도 · 단가가 올바른 수가 아니면 막는다 — 환경 변수를 잘못 읽으면 견줌이 전부 거짓이라 무제한이 된다", async () => {
+    const token = { input: 1, output: 1 };
     for (const patch of [
       { capNanoUsd: Number.NaN },
       { capNanoUsd: Number.POSITIVE_INFINITY },
       { maxConcurrent: Number.NaN },
       { maxConcurrent: 0 },
-      { reservedNanoUsd: 0 },
-      { reservedNanoUsd: 0.5 },
+      { maxOutputTokens: Number.NaN },
+      { maxOutputTokens: 0 },
+      { tokenNanoUsd: { ...token, input: 0 } },
+      { tokenNanoUsd: { ...token, output: 0 } },
+      { tokenNanoUsd: { ...token, output: Number.NaN } },
+      // 셈이 안전한 정수를 넘는다
+      { tokenNanoUsd: { ...token, output: Number.MAX_SAFE_INTEGER } },
     ])
       await expect(
         reserve("답 가", patch),
@@ -544,30 +712,10 @@ describe("예약과 정산", () => {
 
   it("예약은 한 트랜잭션이고 첫 문장이 잠금이다 — 겹친 두 요청이 같은 합계를 읽지 않는다", async () => {
     const seen: string[] = [];
-    const watched: ReadingDatabase = {
-      query: () => {
-        throw new Error("트랜잭션 밖의 질의");
-      },
-      transaction: (run) =>
-        db.transaction((tx) =>
-          run({
-            query: (sql, values) => {
-              seen.push(sql);
-              return tx.query(sql, values);
-            },
-          }),
-        ),
-    };
-    await reserveSuggestionCall(watched, {
-      id: uuid(seq++),
-      askKey: askKey("답 가"),
-      model: MODEL,
-      promptVersion: VERSION,
-      reservedNanoUsd: 40,
-      capNanoUsd: 100,
-      maxConcurrent: 2,
-      now: NOW,
-    });
+    await reserveSuggestionCall(
+      watching((sql) => seen.push(sql)),
+      reservation("답 가"),
+    );
     expect(seen[0]).toContain("pg_advisory_xact_lock");
     expect(seen.length).toBeGreaterThan(1);
   });
@@ -583,7 +731,7 @@ describe("실패와 죽은 예약", () => {
     expect(await reserve("답 가")).toEqual({ kind: "givenUp" });
     // 다른 물음과 다음 요청문 판은 막지 않는다
     await reserved("답 나");
-    await reserved("답 가", { askKey: askKey("답 가", MODEL, "v2") });
+    await reserved("답 가", { request: asking("답 가", "v9") });
   });
 
   it("값이 들지 않은 실패(부르기 전에 거절당함)는 세지 않는다", async () => {
@@ -604,7 +752,7 @@ describe("실패와 죽은 예약", () => {
     const after = later(SUGGESTION_LEASE_MS);
     await reserved("답 나", { now: after, maxConcurrent: 1 });
     expect(await suggestionUsage(db, after)).toEqual({
-      usedNanoUsd: 80,
+      usedNanoUsd: 80_000,
       running: 1,
     });
     // 죽은 예약의 값도 상한에 든다
@@ -618,7 +766,7 @@ describe("실패와 죽은 예약", () => {
     expect(await expireSuggestionCalls(db, after)).toBe(1);
     expect(await expireSuggestionCalls(db, after)).toBe(0);
     expect(await settle(callId, { costNanoUsd: 1, now: after })).toBe(false);
-    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(40);
+    expect((await suggestionUsage(db, NOW)).usedNanoUsd).toBe(40_000);
     expect(await reserve("답 가", { now: after })).toMatchObject({
       kind: "reserved",
     });
@@ -640,9 +788,7 @@ describe("실패와 죽은 예약", () => {
 describe("제안 적기와 읽기", () => {
   it("판정 대기인 답에 적고, 어느 차수의 어떤 문항에 무엇으로 만든 것인지 꺼낸다", async () => {
     const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
-    const callId = await reserved("답 가");
-    await settle(callId);
-    expect(await record(a1, { callId })).toBe(true);
+    expect(await record(a1)).toBe(true);
     expect(await live()).toEqual([
       {
         studentId: KIM,
@@ -659,9 +805,25 @@ describe("제안 적기와 읽기", () => {
   });
 
   it("부르지 않고 규칙으로 정한 제안은 모델이 없다", async () => {
-    const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
-    expect(await record(a1)).toBe(true);
-    expect(await live()).toMatchObject([{ model: null }]);
+    const a1 = await attempt(1, { s1q4: ESSAY_KEY }, { s1q4: "pending" });
+    expect(await record(a1, byRule)).toBe(true);
+    expect(await live()).toMatchObject([{ model: null, suggestion: matched }]);
+  });
+
+  it("부르지 않았다는 제안은 규칙이 그 답에 정한 그대로일 때만 적는다", async () => {
+    const a1 = await attempt(
+      1,
+      { s1q4: ESSAY_KEY, s1q5: "답 가" },
+      { s1q4: "pending", s1q5: "pending" },
+    );
+    // 다른 답의 규칙 제안이 밀려 왔다
+    expect(await record(a1, { ...byRule, suggestion: same })).toBe(false);
+    // 규칙이 정하지 못해 물어야 하는 답인데 부르지 않았다고 한다
+    expect(await record(a1, { questionId: "s1q5", callId: null })).toBe(false);
+    // 규칙이 정한 제안에 다른 문항의 호출을 매단다
+    const callId = await called("s1q5", "답 가");
+    expect(await record(a1, { ...byRule, callId })).toBe(false);
+    expect(await record(a1, byRule)).toBe(true);
   });
 
   it("한 결과를 다른 학생의 같은 답에 다시 쓴다 — 제안은 학생마다 한 줄", async () => {
@@ -672,8 +834,7 @@ describe("제안 적기와 읽기", () => {
       { s1q4: "pending" },
       LEE,
     );
-    const callId = await reserved("답 가");
-    await settle(callId);
+    const callId = await called("s1q4", "답 가");
     expect(await record(mine, { callId })).toBe(true);
     expect(await record(theirs, { callId })).toBe(true);
     expect((await live()).map((row) => row.studentId).sort()).toEqual([
@@ -709,7 +870,68 @@ describe("제안 적기와 읽기", () => {
   it("보낸 답과 저장된 답이 다르면 적지 않는다 — 여럿을 한꺼번에 돌리다 짝이 밀린 것", async () => {
     const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
     expect(await record(a1, { answer: "답 나" })).toBe(false);
-    expect(await record(a1, { questionId: "s1q9" })).toBe(false);
+    // 과제에 없는 문항
+    const callId = await called("s1q4", "답 가");
+    expect(await record(a1, { questionId: "s1q9", callId })).toBe(false);
+  });
+
+  it("다른 문항 · 다른 답을 물은 호출의 결과면 적지 않는다", async () => {
+    const a1 = await attempt(
+      1,
+      { s1q4: "답 가", s1q5: "답 가" },
+      { s1q4: "pending", s1q5: "pending" },
+    );
+    // 답 · 판정 · 까닭 · 요청문 판이 모두 같고 문항만 다르다
+    const callId = await called("s1q4", "답 가");
+    expect(await record(a1, { questionId: "s1q5", callId })).toBe(false);
+    const other = await called("s1q4", "답 나");
+    expect(await record(a1, { callId: other })).toBe(false);
+    expect(await count("english_reading_suggestion")).toBe(0);
+    expect(await record(a1, { callId })).toBe(true);
+  });
+
+  it("유형이 얼린 문항의 것과 다르면 적지 않는다", async () => {
+    const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
+    expect(await record(a1, { questionType: "해석" })).toBe(false);
+  });
+
+  it("과제 → 대상 차례로 잠근 뒤 따로 된 문장으로 넣는다 — 학생끼리 · 제안끼리는 과제 줄에서 서로 막지 않는다", async () => {
+    const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
+    const seen: string[] = [];
+    await record(
+      a1,
+      {},
+      watching((sql) => seen.push(sql)),
+    );
+    expect(seen).toHaveLength(3);
+    expect(seen[0]).toMatch(/FROM english_reading_task t[\s\S]*FOR SHARE OF t/);
+    expect(seen[1]).toMatch(/FROM english_reading_target g[\s\S]*FOR SHARE/);
+    expect(seen[2]).toMatch(/INSERT INTO english_reading_suggestion/);
+  });
+
+  it("잠금을 기다리는 동안 교사가 판정했거나 학생이 다시 냈으면 적지 않는다", async () => {
+    const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
+    const callId = await called("s1q4", "답 가");
+    // 교사의 판정은 과제 줄을, 학생의 제출은 대상 줄을 잡고 있다
+    const judged = whileWaiting("english_reading_task", (tx) =>
+      judge(tx, a1, { s1q4: "wrong" }),
+    );
+    expect(await record(a1, { callId }, judged)).toBe(false);
+
+    const b1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" }, LEE);
+    const again = whileWaiting("english_reading_target", (tx) =>
+      attempt(2, { s1q4: "답 나" }, { s1q4: "pending" }, LEE, tx),
+    );
+    expect(await record(b1, { callId }, again)).toBe(false);
+    expect(await count("english_reading_suggestion")).toBe(0);
+  });
+
+  it("얼린 묶음을 지금 계약으로 못 읽으면(뒤 판이 쓴 꼴) 적지 않는다", async () => {
+    const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
+    await pg.query(
+      `UPDATE english_reading_task SET snapshot = jsonb_set(snapshot, '{version}', '99')`,
+    );
+    expect(await record(a1)).toBe(false);
   });
 
   it("푸는 중인 차수에는 적지 않는다", async () => {
@@ -718,11 +940,11 @@ describe("제안 적기와 읽기", () => {
 
   it("그 호출의 결과가 아니면 적지 않는다 — 끝나지 않은 호출 · 다른 판정 · 다른 판", async () => {
     const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
-    const callId = await reserved("답 가");
+    const callId = await reserved("", { request: requestFor("s1q4", "답 가") });
     expect(await record(a1, { callId })).toBe(false);
     await settle(callId);
     expect(await record(a1, { callId, suggestion: differs })).toBe(false);
-    expect(await record(a1, { callId, promptVersion: "v2" })).toBe(false);
+    expect(await record(a1, { callId, promptVersion: "v9" })).toBe(false);
     expect(await record(a1, { callId })).toBe(true);
   });
 
@@ -743,17 +965,22 @@ describe("제안 적기와 읽기", () => {
   it("답 하나에 제안 하나 — 두 번째는 버리고 처음 것을 그대로 둔다", async () => {
     const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
     expect(await record(a1)).toBe(true);
-    expect(await record(a1, { suggestion: differs })).toBe(false);
+    // 같은 물음을 다른 모델로 물어 다른 판정을 받았다
+    const other = await called("s1q4", "답 가", differs, "claude-opus-5-5");
+    expect(await record(a1, { suggestion: differs, callId: other })).toBe(
+      false,
+    );
     expect(await live()).toMatchObject([{ suggestion: same }]);
   });
 
   it("계약을 어긴 제안은 적지 않고 던진다 — 짝이 안 맞는 범주 · 목록 밖의 유형", async () => {
     const a1 = await attempt(1, { s1q4: "답 가" }, { s1q4: "pending" });
+    const callId = await called("s1q4", "답 가");
     await expect(
-      record(a1, { suggestion: { ...differs, verdict: "correct" } }),
+      record(a1, { callId, suggestion: { ...differs, verdict: "correct" } }),
     ).rejects.toThrow();
     await expect(
-      record(a1, { questionType: "주제" as never }),
+      record(a1, { callId, questionType: "주제" as never }),
     ).rejects.toThrow();
     expect(await count("english_reading_suggestion")).toBe(0);
   });
@@ -951,37 +1178,46 @@ describe("과대 · 과소 채점 세기", () => {
     const pending: Verdicts = {
       s1q1: "pending",
       s1q2: "pending",
-      s1q3: "pending",
-      s1q4: "pending",
       s1q5: "pending",
+      s1q6: "pending",
+      s1q7: "pending",
     };
     const a1 = await attempt(
       1,
-      Object.fromEntries(Object.keys(pending).map((id) => [id, "답 가"])),
+      {
+        s1q1: "답 가",
+        s1q2: "답 가",
+        s1q5: "답 가",
+        s1q6: "답 가",
+        s1q7: READING_KEY,
+      },
       pending,
     );
-    const callId = await reserved("답 가");
-    await settle(callId);
-    await record(a1, { questionId: "s1q1", callId }); // ○ → 받아들였다가 나중에 × 로 뒤집음
+    await record(a1, { questionId: "s1q1" }); // ○ → 받아들였다가 나중에 × 로 뒤집음
     await record(a1, { questionId: "s1q2", suggestion: differs }); // × → ○ 로 고침
     await record(a1, {
-      questionId: "s1q3",
+      questionId: "s1q6",
       questionType: "해석",
       suggestion: differs,
     }); // 제안을 처분하지 않고 바로 판정
-    await record(a1, { questionId: "s1q4", questionType: "해석" }); // 버리고 아직 판정 전
+    await record(a1, {
+      ...byRule,
+      questionId: "s1q7",
+      questionType: "해석",
+      answer: READING_KEY,
+    }); // 버리고 아직 판정 전
     await record(a1, { questionId: "s1q5", suggestion: unsure }); // 아직 안 봄
 
     const verdicts = await decide([
       { questionId: "s1q1", attempt: 1, verdict: "correct" },
       { questionId: "s1q2", attempt: 1, verdict: "correct" },
-      { questionId: "s1q4", attempt: 1, verdict: null },
+      { questionId: "s1q7", attempt: 1, verdict: null },
     ]);
-    await judge(db, a1, { ...verdicts, s1q3: "wrong" });
+    await judge(db, a1, { ...verdicts, s1q6: "wrong" });
     await judge(db, a1, { s1q1: "wrong" });
 
     const range = { from: NOW, before: later(1) };
-    const base = { promptVersion: VERSION, model: null, answers: 1 };
+    const base = { promptVersion: VERSION, model: MODEL, answers: 1 };
     const rows = await tallySuggestions(db, range);
     expect(rows).toHaveLength(5);
     expect(rows).toEqual(
@@ -990,7 +1226,6 @@ describe("과대 · 과소 채점 세기", () => {
         {
           ...base,
           questionType: "서술형",
-          model: MODEL,
           suggested: "correct",
           category: "sameMeaning",
           confirmed: "wrong",
@@ -1013,11 +1248,13 @@ describe("과대 · 과소 채점 세기", () => {
           confirmed: "wrong",
           handled: "untouched",
         },
+        // 규칙으로 정한 제안 — 모델이 없다
         {
           ...base,
           questionType: "해석",
+          model: null,
           suggested: "correct",
-          category: "sameMeaning",
+          category: "matched",
           confirmed: null,
           handled: "dismissed",
         },

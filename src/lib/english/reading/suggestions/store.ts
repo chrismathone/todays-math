@@ -7,9 +7,14 @@
  * 🔴 권한은 여기서 보지 않는다 — 부르는 쪽이 과제를 교사의 범위로 먼저 찾는다(`reading/store.ts` 의 `findTask`).
  * 🔴 교사에게만 간다. 학생 화면 · 학생 응답은 이 모듈을 부르지 않는다.
  */
+import { isDeepStrictEqual } from "node:util";
+
 import { z } from "zod";
 
-import type { EnglishReadingVerdict } from "@/contracts/englishReading.contract";
+import {
+  englishReadingSnapshotSchema,
+  type EnglishReadingVerdict,
+} from "@/contracts/englishReading.contract";
 import {
   ENGLISH_READING_SUGGESTION_TYPES,
   englishReadingSuggestionSchema,
@@ -17,8 +22,15 @@ import {
   type EnglishReadingSuggestionType,
 } from "@/contracts/englishReadingSuggestion.contract";
 
-import { readingConflict, readingInvalid, type ReadingSql } from "../store";
-import { isSuggestionFailure } from "./calls";
+import { prefilterReadingAnswer } from "../judge/prefilter";
+import { buildReadingJudgeRequest } from "../judge/prompt";
+import {
+  readingConflict,
+  readingInvalid,
+  type ReadingDatabase,
+  type ReadingSql,
+} from "../store";
+import { isSuggestionFailure, readingSuggestionAskKey } from "./calls";
 
 /** 교사가 적는 까닭의 상한(글자) */
 export const SUGGESTION_REASON_MAX = 200;
@@ -40,11 +52,16 @@ const awaitingJudge = (question: string) =>
        AND later.submitted_at IS NOT NULL AND later.state->'questionIds' @> to_jsonb(${question}))`;
 
 /**
- * 제안을 적는다. 도착하기 전에 낡았으면(학생이 다시 냄 · 교사가 먼저 판정함), 보낸 답이 저장된 답과 다르면, 그 호출의 결과가
- * 아니면, 이미 제안이 있으면 적지 않고 false. 실패한 제안도 false — 그 답은 판정 대기로 남는다.
+ * 제안을 적는다. 도착하기 전에 낡았으면(학생이 다시 냄 · 교사가 먼저 판정함), 보낸 답이 저장된 답과 다르면, 유형이 얼린 문항의 것과
+ * 다르면, 그 문항 · 그 답을 물은 호출의 결과가 아니면, 이미 제안이 있으면 적지 않고 false. 실패한 제안도 false — 그 답은 판정 대기로
+ * 남는다.
+ *
+ * 스스로 짧은 트랜잭션을 열어 과제 → 대상 차례로 잠근다. 교사의 판정은 과제 줄을, 학생의 제출은 (과제 줄은 나눠 잡고) 대상 줄을 혼자
+ * 잡으므로(`reading/store.ts` 의 `findTask` · `findStudentTask`) 둘 다 잡아야 두 쪽과 줄이 선다. 🔴 넣는 것은 **따로 된 문장**이어야
+ * 기다린 뒤의 새 값을 읽는다.
  */
 export async function recordSuggestion(
-  sql: ReadingSql,
+  db: ReadingDatabase,
   input: {
     /** 그 답을 낸 차수 */
     attemptId: string;
@@ -54,7 +71,7 @@ export async function recordSuggestion(
     answer: string;
     suggestion: EnglishReadingSuggestion;
     promptVersion: string;
-    /** 이 제안을 만든(또는 다시 쓴) 호출 — 부르지 않고 규칙으로 정했으면 null */
+    /** 이 제안을 만든(또는 다시 쓴) 호출 — 부르지 않고 규칙(`judge/prefilter.ts`)으로 정했으면 null */
     callId: string | null;
     now: Date;
   },
@@ -64,35 +81,90 @@ export async function recordSuggestion(
   );
   const type = typeSchema.parse(input.questionType);
   if (isSuggestionFailure(input.suggestion)) return false;
-  const rows = await sql.query<{ question_id: string }>(
-    `INSERT INTO english_reading_suggestion
-       (attempt_id, question_id, question_type, verdict, category, note, prompt_version, call_id, created_at)
-     SELECT a.id, $2::text, $3::text, $5::text, $6::text, $7::text, $8::text, $9::uuid, $10::timestamptz
-     FROM english_reading_attempt a
-     WHERE a.id = $1::uuid
-       AND a.state->'questionIds' @> to_jsonb($2::text)
-       AND COALESCE(a.state->'answers'->>$2::text, '') = $4::text
-       AND ${awaitingJudge("$2::text")}
-       AND ($9::uuid IS NULL OR EXISTS (
-         SELECT 1 FROM english_reading_suggestion_call c
-         WHERE c.id = $9::uuid AND c.prompt_version = $8::text
-           AND c.verdict = $5::text AND c.category = $6::text AND c.note = $7::text))
-     ON CONFLICT (attempt_id, question_id) DO NOTHING
-     RETURNING question_id`,
-    [
-      input.attemptId,
-      input.questionId,
-      type,
-      input.answer,
-      verdict,
-      category,
-      note,
-      input.promptVersion,
-      input.callId,
-      input.now.toISOString(),
-    ],
+  return db.transaction(async (tx) => {
+    const [found] = await tx.query<AskedRow>(
+      `SELECT t.snapshot, c.model, c.ask_key::text AS ask_key
+       FROM english_reading_task t LEFT JOIN english_reading_suggestion_call c ON c.id = $2::uuid
+       WHERE t.id = (SELECT a.task_id FROM english_reading_attempt a WHERE a.id = $1::uuid)
+       FOR SHARE OF t`,
+      [input.attemptId, input.callId],
+    );
+    if (!found || !madeFor(found, { ...input, type })) return false;
+    await tx.query(
+      `SELECT g.student_id::text AS student_id FROM english_reading_target g
+       WHERE (g.task_id, g.student_id) =
+         (SELECT a.task_id, a.student_id FROM english_reading_attempt a WHERE a.id = $1::uuid)
+       FOR SHARE`,
+      [input.attemptId],
+    );
+    const rows = await tx.query<{ question_id: string }>(
+      `INSERT INTO english_reading_suggestion
+         (attempt_id, question_id, question_type, verdict, category, note, prompt_version, call_id, created_at)
+       SELECT a.id, $2::text, $3::text, $5::text, $6::text, $7::text, $8::text, $9::uuid, $10::timestamptz
+       FROM english_reading_attempt a
+       WHERE a.id = $1::uuid
+         AND a.state->'questionIds' @> to_jsonb($2::text)
+         AND COALESCE(a.state->'answers'->>$2::text, '') = $4::text
+         AND ${awaitingJudge("$2::text")}
+         AND ($9::uuid IS NULL OR EXISTS (
+           SELECT 1 FROM english_reading_suggestion_call c
+           WHERE c.id = $9::uuid AND c.prompt_version = $8::text
+             AND c.verdict = $5::text AND c.category = $6::text AND c.note = $7::text))
+       ON CONFLICT (attempt_id, question_id) DO NOTHING
+       RETURNING question_id`,
+      [
+        input.attemptId,
+        input.questionId,
+        type,
+        input.answer,
+        verdict,
+        category,
+        note,
+        input.promptVersion,
+        input.callId,
+        input.now.toISOString(),
+      ],
+    );
+    return rows.length > 0;
+  });
+}
+
+/** 얼린 묶음과, 매달 호출이 물은 것(호출이 없으면 둘 다 null) */
+interface AskedRow {
+  snapshot: unknown;
+  model: string | null;
+  ask_key: string | null;
+}
+
+/**
+ * 이 제안이 **그 문항 · 그 답**에서 나왔나. 얼린 문항과 답으로 물음을 다시 지어, 물어야 하는 답이면 호출의 지문과 견주고 규칙이 정하는
+ * 답이면 규칙의 제안과 견준다. 여기서 믿은 답이 저장된 답인지는 넣는 문장이 본다.
+ */
+function madeFor(
+  found: AskedRow,
+  input: {
+    questionId: string;
+    type: EnglishReadingSuggestionType;
+    answer: string;
+    suggestion: EnglishReadingSuggestion;
+  },
+): boolean {
+  const question = englishReadingSnapshotSchema
+    .safeParse(found.snapshot)
+    .data?.sets.flatMap((set) => set.questions)
+    .find(({ id }) => id === input.questionId);
+  if (question?.type !== input.type) return false;
+  const step = prefilterReadingAnswer(question, input.answer);
+  if (step.kind === "decided")
+    return isDeepStrictEqual(step.suggestion, input.suggestion);
+  return (
+    found.model !== null &&
+    found.ask_key ===
+      readingSuggestionAskKey(
+        found.model,
+        buildReadingJudgeRequest(step.material),
+      )
   );
-  return rows.length > 0;
 }
 
 export interface LiveSuggestion {

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { EnglishQuestion } from "@/contracts/english.contract";
 import {
   ENGLISH_READING_DEFAULT_RULES,
+  englishReadingGradeSchema,
   type EnglishReadingGrade,
   type EnglishReadingRules,
 } from "@/contracts/englishReading.contract";
@@ -419,21 +420,26 @@ describe("주간 오답 — 원 지문과 변형 문항", () => {
   });
 
   it("다른 과제가 같은 지문을 쓰면 한 지문으로 모은다 — 먼저 낸 과제의 지문이 뒤 과제의 답을 보여 주지 않는다", () => {
+    const passage = `${READING_PASSAGE} People in the café say it's "rare".`;
     const reading = record(
       1,
       [{ at: kst("2026-12-21T10:00:00"), answers: { s1q1: "1" } }],
-      { sets: [setOf(1, [TOPIC])] },
+      { sets: [setOf(1, [TOPIC], passage)] },
     );
     const variant = record(
       2,
       [{ at: kst("2026-12-22T10:00:00"), answers: { s1q1: "3", s1q2: "5" } }],
       {
-        // 띄어쓰기 · 문장부호만 다른 같은 글
+        // 줄바꿈 · 앞뒤 빈칸 · 따옴표 모양 · 유니코드 꼴만 다른 같은 글
         sets: [
           setOf(
             2,
             [GRAMMAR, choice("내용 일치", "4", "일치하는 것은?")],
-            READING_PASSAGE.replace(/\. /g, ".\n\n").replace("frog,", "frog"),
+            `\n${passage}\n`
+              .replace(/\. /g, ".\n\n")
+              .replace("it's", "it’s")
+              .replace('"rare"', "“rare”")
+              .normalize("NFD"),
           ),
         ],
       },
@@ -442,6 +448,26 @@ describe("주간 오답 — 원 지문과 변형 문항", () => {
       ["변형", false, [id(2, "s1q1")]],
       ["독해", true, [id(1, "s1q1"), id(2, "s1q2")]],
     ]);
+  });
+
+  it("문장부호나 대소문자가 다르면 다른 글이다 — 문항마다 제 지문을 받는다", () => {
+    const texts = [
+      `${READING_PASSAGE} Let's eat, Grandma!`,
+      `${READING_PASSAGE} Let's eat Grandma!`,
+      `${READING_PASSAGE} let's eat Grandma!`,
+    ];
+    const records = texts.map((text, index) =>
+      record(index + 1, [{ at: TODAY_AT, answers: { s1q1: "1" } }], {
+        sets: [setOf(index + 1, [TOPIC], text)],
+      }),
+    );
+    const [week] = weeklyWrongWeeks(records, NOW);
+    expect(
+      week!.steps.map((step) => [
+        step.passage,
+        step.items.map((item) => item.id),
+      ]),
+    ).toEqual(texts.map((text, index) => [text, [id(index + 1, "s1q1")]]));
   });
 
   it("다른 과제의 변형 문항끼리도 답을 보여 주는 쪽이 뒤에 선다", () => {
@@ -500,6 +526,68 @@ describe("주간 오답 — 원 지문과 변형 문항", () => {
     expect(items(weeks[1]!)).toMatchObject([
       { id: id(1, "s1q1"), solvedLater: true },
     ]);
+  });
+
+  /** 지난주에 `first` 로 틀리고 이번 주에 `second` 로 맞힌 문항 — 지난주의 오답이 «다시 풀어 맞힘»이 됐나 */
+  const solvedBy = (
+    first: [EnglishQuestion, string],
+    second: [EnglishQuestion, string],
+    change = (row: WeeklyReadingRecord) => row,
+  ) => {
+    const [before, after] = [first, second].map(([question, answer], index) =>
+      record(
+        index + 1,
+        [
+          {
+            at: index ? TODAY_AT : kst("2026-12-15T10:00:00"),
+            answers: { s1q1: answer },
+          },
+        ],
+        { sets: [setOf(index + 1, [question])] },
+      ),
+    );
+    const weeks = weeklyWrongWeeks([before!, change(after!)], NOW);
+    expect(weeks[0]!.count).toBe(0);
+    expect(items(weeks[1]!)).toMatchObject([{ id: id(1, "s1q1") }]);
+    return weeks[1]!.solvedLater === 1;
+  };
+
+  it("정답을 고쳐 다시 낸 문항은 다른 문항이다 — 옛 정답의 오답이 새 정답의 맞음으로 지워지지 않는다", () => {
+    // 정답 2 를 3 으로 고쳤다 — 학생은 두 번 다 3 을 골랐다
+    expect(solvedBy([TOPIC, "3"], [{ ...TOPIC, answer: "3" }, "3"])).toBe(
+      false,
+    );
+    expect(solvedBy([TOPIC, "3"], [TOPIC, "2"])).toBe(true);
+  });
+
+  it("인정 답은 차례를 가리지 않고 견준다 — 하나라도 더하거나 빼면 다른 정답이다", () => {
+    const word = (answer: string): EnglishQuestion => ({
+      ...choice("영영풀이", answer, "뜻풀이에 맞는 낱말을 쓰시오."),
+      options: [],
+    });
+    const wrong: [EnglishQuestion, string] = [word("discovered / find"), "x"];
+    expect(solvedBy(wrong, [word("find / discovered"), "find"])).toBe(true);
+    expect(solvedBy(wrong, [word("discovered"), "discovered"])).toBe(false);
+  });
+
+  it("채점 방식이 다르면 다른 문항이다", () => {
+    const essay: EnglishQuestion = {
+      ...choice("서술형", "To protect it.", "까닭을 쓰시오."),
+      options: [],
+    };
+    // 같은 유형 · 같은 인정 답을 뒤 판이 글자 대조로 얼렸다
+    const exact = (row: WeeklyReadingRecord): WeeklyReadingRecord => {
+      row.task.snapshot.sets[0]!.questions[0]!.grading = "exact";
+      row.attempts[0]!.grade!.verdicts.s1q1!.verdict = "correct";
+      return row;
+    };
+    const judgedLater = (row: WeeklyReadingRecord) =>
+      judged(row, { s1q1: "correct" });
+    // 빈 답은 채점 방식과 상관없이 오답이다
+    expect(solvedBy([essay, ""], [essay, "To protect it."], exact)).toBe(false);
+    expect(solvedBy([essay, ""], [essay, "To protect it."], judgedLater)).toBe(
+      true,
+    );
   });
 
   it("같은 문항이 한 차수에 둘 있고 하나만 맞혔으면 «다시 풀어 맞힘»이 아니다", () => {
@@ -619,7 +707,7 @@ describe("주간 오답 — 다시 푼 답의 채점", () => {
     });
     expect(
       Object.fromEntries(
-        Object.entries(grade.verdicts).map(([key, entry]) => [
+        Object.entries(grade!.verdicts).map(([key, entry]) => [
           key,
           entry.verdict,
         ]),
@@ -644,5 +732,10 @@ describe("주간 오답 — 다시 푼 답의 채점", () => {
       [id(1, "s1q1")]: "4",
     });
     expect(grade).toMatchObject({ total: 1, correct: 1, score: 100 });
+    expect(englishReadingGradeSchema.parse(grade)).toEqual(grade);
+  });
+
+  it("다시 풀 문항이 없으면 채점이 없다 — 채점 계약은 문항이 하나는 있어야 한다", () => {
+    expect(gradeWeeklyWrong([], { [id(1, "s1q1")]: "4" })).toBeNull();
   });
 });
