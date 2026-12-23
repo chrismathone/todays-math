@@ -107,7 +107,16 @@ type AdapterDefinition = Pick<
   difficulty?: Difficulty;
   legacyKey?: string;
   components?: readonly StudyRequirementId[];
+  recipeScopedVersion?: true;
 };
+
+/** 이 묶음까지는 이미 나간 연습지의 판에 들어 있다. 목록에 더하지 않는다 —
+ * 뒤에 들어온 묶음은 그 유형을 고를 수 있는 연습지의 판에만 넣는다. */
+const MANIFEST_BOOKS = new Set(["manual-20261018", "textbook-20261125"]);
+function scopedMiddleKey(key: string): boolean {
+  const book = key.split("|")[0]!;
+  return !/^\d-\d$/.test(book) && !MANIFEST_BOOKS.has(book);
+}
 
 function adapter(definition: AdapterDefinition): ExamStudyFamily | undefined {
   const reinforcement = legacyReinforcement(definition.id, definition.make);
@@ -150,6 +159,7 @@ function adapter(definition: AdapterDefinition): ExamStudyFamily | undefined {
     title: reinforcement?.title ?? definition.title,
     course: definition.course,
     source: definition.source,
+    ...(definition.recipeScopedVersion && { recipeScopedVersion: true }),
     unitIds: definition.unitIds,
     unitSections: definition.unitSections,
     fulfills: reinforcement
@@ -289,6 +299,7 @@ export function legacyStudyFamilies(): readonly ExamStudyFamily[] {
       unitSections: [entry.unitSection],
       legacyKey: entry.key,
       components: COMPONENTS_BY_KEY[entry.key],
+      ...(scopedMiddleKey(entry.key) && { recipeScopedVersion: true }),
       make(seed, variant) {
         const p = generateMiddleProblem(entry.key, seed, variant);
         return {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isLaterStudyBook } from "../helpers/laterStudyBooks";
 import katex from "katex";
 import { GET, POST } from "@/app/api/exam/practice/route";
 import { POST as resolve } from "@/app/api/exam/practice/resolve/route";
@@ -237,6 +238,7 @@ describe("J30502 advanced trigonometric ratios", () => {
     const familyIds = data.families
       .filter(
         (entry) =>
+          !isLaterStudyBook(entry.id) &&
           entry.unitSections.includes(section) &&
           entry.formats.includes(format) &&
           (!entry.difficulties.length ||
