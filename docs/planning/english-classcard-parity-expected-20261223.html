@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 영어 업그레이드 예상 결과</title>
+<style>
+  /* 틀: 왼쪽 차례, 오른쪽에 요약 → 고리의 전과 후 → 사람별 전과 후 → 차수별 도달 → 항목별 표 → 그대로인 것 → 전제.
+     «지금»은 회색, «뒤»는 파랑. 세 차는 색 띠 하나씩. ○ △ × 는 채움으로 가른다. */
+  :root {
+    color-scheme: light;
+    --ink: #172b4d;
+    --ink-2: #3d4f6b;
+    --muted: #64768f;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --tint: #edf0f6;
+    --line: #dde3ec;
+    --accent: #2563eb;
+    --accent-soft: #e8f0fe;
+    --w1: #2563eb;
+    --w2: #1f7a55;
+    --w3: #6d4fc4;
+    --pass: #1f7a55;
+    --pass-soft: #e4f2eb;
+    --fail: #b5432c;
+    --fail-soft: #fbe9e4;
+    --warn: #996b11;
+    --warn-soft: #fbf3dc;
+    --font: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --mono: ui-monospace, "D2Coding", "SF Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 16px; line-height: 1.7;
+    word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+  }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  strong { font-weight: 700; }
+
+  .page { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 40px 0 32px; }
+  nav.toc .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  nav.toc a { display: block; padding: 7px 12px; border-radius: 7px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; border-left: 3px solid transparent; }
+  nav.toc a:hover { background: var(--tint); text-decoration: none; }
+  nav.toc a.on { background: var(--surface); color: var(--ink); font-weight: 700; border-left-color: var(--accent); }
+  main { min-width: 0; padding: 40px 0 120px; }
+
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); }
+  h1 { font-size: 40px; line-height: 1.22; letter-spacing: -0.025em; margin: 10px 0 18px; font-weight: 800; text-wrap: balance; }
+  .lede { font-size: 19px; line-height: 1.65; color: var(--ink-2); max-width: 760px; margin: 0; }
+  .lede b { color: var(--ink); }
+  .state { display: inline-block; margin-top: 18px; font-size: 13.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 4px 14px; }
+
+  /* 전 → 후 타일 */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 16px; }
+  .tile .t { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .tile .n { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 6px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+  .tile .n .was { font-size: 20px; font-weight: 700; color: #9aa8bd; }
+  .tile .n .arr { color: #9aa8bd; font-size: 16px; }
+  .tile .n .now { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--accent); }
+  .tile .n small { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .tile .d { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+  section { margin-top: 88px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+  .sec-no { font-size: 14px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  h2 { font-size: 28px; line-height: 1.3; letter-spacing: -0.02em; margin: 0; font-weight: 800; text-wrap: balance; }
+  .sec-lede { font-size: 17px; color: var(--ink-2); max-width: 740px; margin: 8px 0 28px; }
+  h3 { font-size: 20px; letter-spacing: -0.01em; margin: 48px 0 6px; font-weight: 750; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 740px; margin: 0 0 16px; }
+  h4 { font-size: 16px; margin: 0 0 8px; font-weight: 700; }
+  p { margin: 12px 0; max-width: 740px; }
+  ul { margin: 8px 0; padding-left: 20px; max-width: 760px; }
+  li { margin: 6px 0; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* 고리 줄 */
+  .lanes { display: grid; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .lane { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .lane > b { font-size: 13.5px; color: var(--muted); font-weight: 700; line-height: 1.4; }
+  .lane > b small { display: block; font-weight: 500; font-size: 12.5px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: stretch; }
+  .flow .s { border-radius: 10px; padding: 9px 13px; font-size: 14.5px; font-weight: 650; line-height: 1.4; position: relative; }
+  .flow .s:not(:last-child)::after { content: "›"; position: absolute; right: -12px; top: 50%; transform: translate(50%, -54%); color: #7d8ca3; font-size: 20px; font-weight: 600; }
+  .flow .s.have { background: var(--pass-soft); }
+  .flow .s.none { background: var(--fail-soft); color: #8a3a28; }
+  .flow .s.new { background: var(--accent); color: #fff; }
+  .flow .s.new2 { background: var(--w2); color: #fff; }
+  .sep { border-top: 1px dashed var(--line); margin: 4px 0; }
+  .keyline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .keyline i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* 전 · 후 두 칸 */
+  .ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); margin-top: 18px; }
+  .ba > header { grid-column: 1 / -1; padding: 18px 24px; border-bottom: 1px solid var(--tint); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ba > header h3 { margin: 0; font-size: 21px; }
+  .ba > header span { font-size: 14.5px; color: var(--muted); }
+  .ba .col { padding: 18px 24px 22px; }
+  .ba .col.before { background: #fafbfd; border-right: 1px solid var(--tint); }
+  .ba .col h4 { font-size: 12.5px; letter-spacing: 0.06em; font-weight: 800; margin: 0 0 10px; }
+  .ba .col.before h4 { color: var(--muted); }
+  .ba .col.after h4 { color: var(--accent); }
+  .ba ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: s; }
+  .ba ol li { counter-increment: s; position: relative; padding-left: 34px; margin: 0; font-size: 15px; line-height: 1.55; }
+  .ba ol li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .ba .before ol li::before { background: var(--tint); color: var(--muted); }
+  .ba .after ol li::before { background: var(--accent-soft); color: var(--accent); }
+  .ba .before ol li { color: var(--ink-2); }
+  .ba li .st { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 7px; border-radius: 5px; margin-left: 6px; vertical-align: 1px; color: var(--w); background: color-mix(in srgb, var(--w) 11%, #fff); white-space: nowrap; }
+  .ba .out { font-size: 14px; color: var(--muted); margin: 12px 0 0; max-width: none; }
+
+  /* 차수별 도달 */
+  .reach { position: relative; padding-top: 26px; overflow: hidden; }
+  .reach::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--w); }
+  .reach .name { font-size: 13px; font-weight: 800; color: var(--w); letter-spacing: 0.04em; }
+  .reach .big { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .reach .big small { font-size: 15px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .meter { height: 10px; border-radius: 5px; background: var(--tint); overflow: hidden; margin: 10px 0 14px; display: flex; }
+  .meter i { display: block; height: 100%; background: var(--w); }
+  .meter i.base { background: #a9b5c7; }
+  .reach ul { padding-left: 18px; font-size: 14.5px; margin: 0; }
+  .reach li { margin: 5px 0; }
+  .w0 { --w: #7d8ca3; } .w1 { --w: var(--w1); } .w2 { --w: var(--w2); } .w3 { --w: var(--w3); }
+
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; }
+  th, td { text-align: left; vertical-align: middle; padding: 10px 16px; border-top: 1px solid var(--tint); }
+  thead th { border-top: 0; font-size: 13px; font-weight: 700; color: var(--muted); background: #fafbfd; white-space: nowrap; }
+  td.k { font-weight: 650; }
+  td.c, th.c { text-align: center; width: 76px; }
+  td.note { color: var(--ink-2); font-size: 14px; }
+  tr.grp th { background: var(--tint); font-size: 12.5px; letter-spacing: 0.06em; color: var(--ink-2); padding: 7px 16px; font-weight: 800; }
+  tr.changed td.k { color: var(--accent); }
+  .dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--c, var(--ink)); display: inline-block; vertical-align: -2px; }
+  .dot.o { background: var(--c, var(--ink)); }
+  .dot.t { background: linear-gradient(90deg, var(--c, var(--ink)) 50%, transparent 50%); }
+  .dot.x { border-color: #c3cddb; }
+  .dot.q { border-style: dashed; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13.5px; color: var(--ink-2); margin: 0 0 14px; align-items: center; }
+  .legend .dot { margin-right: 7px; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; color: var(--muted); background: var(--tint); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .chips span { font-size: 13.5px; line-height: 1.4; padding: 4px 10px; border-radius: 7px; background: var(--tint); color: var(--ink-2); }
+
+  .callout { border-radius: 12px; padding: 14px 18px; font-size: 15px; max-width: 780px; background: var(--accent-soft); margin: 16px 0; }
+  .callout.warn { background: var(--warn-soft); }
+  .callout b:first-child { margin-right: 8px; }
+
+  .kv { display: grid; grid-template-columns: 188px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+  .kv > dt, .kv > dd { padding: 14px 20px; margin: 0; border-top: 1px solid var(--tint); }
+  .kv > dt:first-of-type, .kv > dt:first-of-type + dd { border-top: 0; }
+  .kv > dt { font-weight: 700; font-size: 14.5px; background: #fafbfd; }
+  .kv > dd { font-size: 15px; line-height: 1.65; }
+
+  footer { margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+
+  @media (max-width: 1020px) {
+    .page { grid-template-columns: 1fr; gap: 0; padding: 0 20px; }
+    nav.toc { position: static; max-height: none; padding: 20px 0 0; }
+    nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.toc .label { display: none; }
+    nav.toc a { border-left: 0; background: var(--surface); border: 1px solid var(--line); padding: 5px 11px; font-size: 13.5px; }
+    main { padding-top: 28px; }
+    h1 { font-size: 30px; }
+    .lede { font-size: 17px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g2, .g3 { grid-template-columns: 1fr; }
+    section { margin-top: 64px; }
+    h2 { font-size: 24px; }
+    .lane { grid-template-columns: 1fr; gap: 6px; }
+    .ba { grid-template-columns: 1fr; }
+    .ba .col.before { border-right: 0; border-bottom: 1px solid var(--tint); }
+    .kv { grid-template-columns: 1fr; }
+    .kv > dt { border-top: 1px solid var(--line); padding-bottom: 4px; background: var(--surface); }
+    .kv > dd { border-top: 0; padding-top: 4px; }
+    .tw table { min-width: 720px; }
+  }
+  @media (max-width: 460px) { .tiles { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    nav.toc { display: none; }
+    .page { display: block; padding: 0; max-width: none; }
+    section { margin-top: 28pt; }
+    .card, .ba, .kv, .tile, .lanes { break-inside: avoid; }
+    .tw { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc" aria-label="차례">
+  <div class="label">차례</div>
+  <ol>
+    <li><a href="#top">요약</a></li>
+    <li><a href="#s1">1. 고리의 전과 후</a></li>
+    <li><a href="#s2">2. 사람별 전과 후</a></li>
+    <li><a href="#s3">3. 차수별 도달</a></li>
+    <li><a href="#s4">4. 항목별 표</a></li>
+    <li><a href="#s5">5. 그대로인 것</a></li>
+    <li><a href="#s6">6. 전제와 불확실</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header id="top">
+  <div class="eyebrow">예상 결과 보고서 · 2026-12-23</div>
+  <h1>업그레이드하면<br>무엇이 달라지나</h1>
+  <p class="lede">지금 오늘 영어는 지문 · 문법 문제를 <b>만들어 종이로 내는 곳</b>입니다.
+    업그레이드가 끝나면 <b>만든 문제를 학생이 화면에서 풀고, 채점되고, 성적표와 에이와까지 이어지는 곳</b>이 됩니다.
+    아래는 <a href="english-classcard-parity-plan-20261223.html">보강 계획</a>대로 됐을 때의 예상입니다.</p>
+  <span class="state">예상입니다 · 단계가 끝날 때마다 실제 결과로 고칩니다</span>
+
+  <div class="tiles">
+    <div class="tile"><div class="t">견줌표에서 «있음»인 항목</div>
+      <div class="n"><span class="was">9</span><span class="arr">→</span><span class="now">14</span><small>/ 20</small></div>
+      <div class="d">2차가 끝난 때. 3차까지 가면 16, 문법 코스 · 스피킹까지 하면 19</div></div>
+    <div class="tile"><div class="t">지문 · 문법 문제가 나가는 길</div>
+      <div class="n"><span class="was">종이</span><span class="arr">→</span><span class="now">화면 + 종이</span></div>
+      <div class="d">종이 지면과 HWPX 는 그대로 남습니다</div></div>
+    <div class="tile"><div class="t">화면에서 채점되는 유형</div>
+      <div class="n"><span class="was">0</span><span class="arr">→</span><span class="now">14</span><small>유형</small></div>
+      <div class="d">1차에 11유형(기계), 2차에 나머지 셋(AI + 교사 확정)</div></div>
+    <div class="tile"><div class="t">에이와로 가는 영어 기록</div>
+      <div class="n"><span class="was">없음</span><span class="arr">→</span><span class="now">듣기 + 지문</span></div>
+      <div class="d">1차의 단계 3. 보여 주는 화면은 에이와 쪽 일</div></div>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-no">01</span><h2>고리의 전과 후</h2></div>
+  <p class="sec-lede">클래스카드의 본체인 «배정 → 풀이 → 채점 → 성적표» 고리가 어디까지 서는지입니다.</p>
+
+  <div class="lanes">
+    <div class="lane"><b>듣기<small>지금</small></b>
+      <div class="flow"><div class="s have">문항 은행</div><div class="s have">과제 배정</div><div class="s have">학생 풀이</div><div class="s have">자동 채점</div><div class="s have">검사표 · 성적표</div><div class="s none">에이와로</div></div></div>
+    <div class="lane"><b>지문 · 문법<small>지금</small></b>
+      <div class="flow"><div class="s have">문제 세트 제작</div><div class="s none">과제 배정</div><div class="s none">학생 풀이</div><div class="s none">자동 채점</div><div class="s none">성적표</div><div class="s none">에이와로</div></div></div>
+    <div class="sep"></div>
+    <div class="lane"><b>듣기<small>1차 뒤</small></b>
+      <div class="flow"><div class="s have">문항 은행</div><div class="s have">과제 배정</div><div class="s have">학생 풀이</div><div class="s have">자동 채점</div><div class="s have">검사표 · 성적표</div><div class="s new">에이와로</div></div></div>
+    <div class="lane"><b>지문 · 문법<small>1차 뒤</small></b>
+      <div class="flow"><div class="s have">문제 세트 제작</div><div class="s new">과제 배정</div><div class="s new">학생 풀이</div><div class="s new">자동 채점 · 11유형</div><div class="s new">성적표</div><div class="s new">에이와로</div></div></div>
+    <div class="lane"><b>지문 · 문법<small>2차 뒤</small></b>
+      <div class="flow"><div class="s have">문제 세트 제작</div><div class="s have">과제 배정</div><div class="s have">학생 풀이</div><div class="s new2">채점 · 14유형 전부</div><div class="s new2">오답 설명</div><div class="s new2">주 단위 오답 복습</div><div class="s have">성적표 · 에이와</div></div></div>
+    <div class="keyline"><span><i style="background:var(--pass-soft); border:1px solid #b9dccb"></i>있음</span><span><i style="background:var(--fail-soft); border:1px solid #efc6bc"></i>없음</span><span><i style="background:var(--accent)"></i>1차에 새로 섬</span><span><i style="background:var(--w2)"></i>2차에 새로 섬</span></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-no">02</span><h2>사람별 전과 후</h2></div>
+  <p class="sec-lede">같은 일을 지금은 어떻게 하고, 뒤에는 어떻게 하게 되는지입니다. 줄 끝의 표지는 그 일이 서는 차수입니다.</p>
+
+  <div class="ba">
+    <header><h3>교사</h3><span>지문 문제로 한 반을 시험 볼 때</span></header>
+    <div class="col before">
+      <h4>지금</h4>
+      <ol>
+        <li>지문을 넣어 문제 세트를 만든다</li>
+        <li>학생용 · 교사용 A4 로 인쇄해 나눠 준다</li>
+        <li>걷어서 채점한다. 프로그램은 답을 모른다</li>
+        <li>점수와 틀린 문항은 프로그램 밖에 적는다</li>
+        <li>다시 볼 학생에게는 같은 종이를 다시 준다</li>
+      </ol>
+      <p class="out">세트를 고치면 앞서 낸 문제가 바뀝니다. 옛 판이 남지 않습니다.</p>
+    </div>
+    <div class="col after">
+      <h4>뒤</h4>
+      <ol>
+        <li>지문을 넣어 문제 세트를 만든다(그대로)</li>
+        <li>듣기와 같은 «과제» 탭에서 반 · 학생 · 날짜를 골라 낸다 <span class="st w1">1차</span></li>
+        <li>학생이 풀면 바로 채점된다. 서술형은 AI 판정을 한 화면에서 훑어 확정한다 <span class="st w1">1차</span> <span class="st w2">2차</span></li>
+        <li>점수 · 틀린 문항 · 1차/최고/최종 점수가 검사표와 성적표에 선다 <span class="st w1">1차</span></li>
+        <li>목표 점수에 못 미친 학생은 틀린 문항만 스스로 다시 푼다 <span class="st w1">1차</span></li>
+      </ol>
+      <p class="out">낸 과제는 그때의 문제로 얼립니다. 세트를 고쳐도 낸 과제는 그대로입니다. 종이로 풀게 하고 답만 넣게 할 수도 있습니다.</p>
+    </div>
+  </div>
+
+  <div class="ba">
+    <header><h3>학생</h3><span>영어 과제를 받았을 때</span></header>
+    <div class="col before">
+      <h4>지금</h4>
+      <ol>
+        <li>화면에서 할 수 있는 영어는 듣기 과제뿐이다</li>
+        <li>지문 문제는 종이로 받는다</li>
+        <li>맞았는지는 선생님이 돌려줄 때 안다</li>
+        <li>왜 틀렸는지는 해설지를 보거나 선생님께 묻는다</li>
+      </ol>
+    </div>
+    <div class="col after">
+      <h4>뒤</h4>
+      <ol>
+        <li>폰이나 PC 에서 배정된 지문 과제를 푼다. 배정된 것만 보인다 <span class="st w1">1차</span></li>
+        <li>내면 점수와 틀린 문항이 보인다. 목표 점수에 못 미치면 해설을 본 뒤 틀린 문항만 다시 푼다 <span class="st w1">1차</span></li>
+        <li>서술형 · 해석도 화면에 쓴다. 판정이 «확인 중»이었다가 선생님 확정 뒤 점수에 든다 <span class="st w2">2차</span></li>
+        <li>틀린 문항에서 단추를 누르면 내가 쓴 답을 짚은 설명이 나온다 <span class="st w2">2차</span></li>
+        <li>그 주에 틀린 문항이 «이번 주 오답»으로 다시 온다 <span class="st w2">2차</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="ba">
+    <header><h3>원장 · 에이와</h3><span>영어 성적을 모아 볼 때</span></header>
+    <div class="col before">
+      <h4>지금</h4>
+      <ol>
+        <li>에이와에서 보이는 것은 수학 기록뿐이다</li>
+        <li>영어 듣기 성적은 오늘 영어 화면에서 인쇄해서 본다</li>
+        <li>지문 문제 성적은 프로그램에 없다</li>
+        <li>영어만 듣는 학생은 에이와에서 자동으로 들어오지 않을 수 있다</li>
+      </ol>
+    </div>
+    <div class="col after">
+      <h4>뒤</h4>
+      <ol>
+        <li>에이와가 영어 듣기 · 지문 과제의 점수와 문항 진단을 날마다 끌어간다 <span class="st w1">1차</span></li>
+        <li>영어 반 · 영어만 듣는 학생이 에이와에서 넘어온다 <span class="st w1">1차</span></li>
+        <li>학부모 전달 · 알림 · 반 관리는 에이와에서 한다(에이와 쪽 일)</li>
+        <li>클래스카드는 출판사 단어 세트와 문법훈련이 필요한 반만 좌석을 산다</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-no">03</span><h2>차수별 도달</h2></div>
+  <p class="sec-lede">조사 보고서의 견줌표 30항목에서 단어 · 레벨테스트 · 게임 7항목(인재원 SRS 몫이거나 하지 않는 것)과 관리 3항목(에이와)을 뺀 20항목이 오늘 영어의 몫입니다. 그 가운데 «있음»이 몇인지로 셌습니다.</p>
+
+  <div class="grid g2">
+    <div class="card reach w0">
+      <div class="name">지금</div>
+      <div class="big">9<small>/ 20</small></div>
+      <div class="meter"><i class="base" style="width:45%"></i></div>
+      <ul>
+        <li>지문 문제 제작 · 시험지 추출 · 기출분석</li>
+        <li>듣기 기출 · 자체 제작 · 받아쓰기</li>
+        <li>성적표(듣기) · 시험지 인쇄 · 다지점</li>
+      </ul>
+    </div>
+    <div class="card reach w1">
+      <div class="name">1차 뒤 — 고리 세우기</div>
+      <div class="big">13<small>/ 20 · +4</small></div>
+      <div class="meter"><i class="base" style="width:45%"></i><i style="width:20%"></i></div>
+      <ul>
+        <li>학생 온라인 응시와 자동 채점(지문 11유형)</li>
+        <li>과제 배정 · 마감</li>
+        <li>목표 점수 · 응시 횟수 · 오답만 재응시</li>
+        <li>외부 연결(에이와 영어 통로)</li>
+      </ul>
+    </div>
+    <div class="card reach w2">
+      <div class="name">2차 뒤 — AI 판정 · 여기가 «클래스카드 수준»</div>
+      <div class="big">14<small>/ 20 · +1</small></div>
+      <div class="meter"><i class="base" style="width:45%"></i><i style="width:20%; background:var(--w1)"></i><i style="width:5%"></i></div>
+      <ul>
+        <li>주관식 AI 채점(문장 전환 · 해석 · 서술형)</li>
+        <li>표의 항목 밖: 학생 답을 짚는 오답 설명, 주 단위 누적 오답 복습</li>
+      </ul>
+    </div>
+    <div class="card reach w3">
+      <div class="name">3차 뒤 — 넓히기</div>
+      <div class="big">16<small>/ 20 · +2</small></div>
+      <div class="meter"><i class="base" style="width:45%"></i><i style="width:20%; background:var(--w1)"></i><i style="width:5%; background:var(--w2)"></i><i style="width:10%"></i></div>
+      <ul>
+        <li>끊어 읽기 · 직독직해, 어순 배열(조각 맞추기)</li>
+        <li>표의 항목 밖: 듣기 대본의 단어 뜻, 묶음 크기</li>
+        <li>문법 코스 · 문법 은행 · 스피킹까지 하면 19. 하기 전에 따로 판단합니다</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><b>남는 하나</b>20번째는 «학원 로고 인쇄 · 브랜딩»입니다. 지금 지점 이름만 찍고, 이 계획에서는 건드리지 않습니다.</div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-no">04</span><h2>항목별 표</h2></div>
+  <p class="sec-lede">오늘 영어 열이 차수마다 어떻게 바뀌는지입니다. 바뀌는 줄은 이름이 파랑입니다.</p>
+
+  <div class="legend">
+    <span><i class="dot o"></i>있음</span><span><i class="dot t"></i>일부</span><span><i class="dot x"></i>없음</span><span><i class="dot q"></i>하기 전에 판단</span>
+  </div>
+
+  <div class="tw"><table id="matrix">
+    <thead><tr><th>항목</th><th class="c">클래스카드</th><th class="c">지금</th><th class="c">1차 뒤</th><th class="c">2차 뒤</th><th class="c">3차 뒤</th><th>달라지는 것</th></tr></thead>
+    <tbody>
+      <tr class="grp"><th colspan="7">응시 · 과제</th></tr>
+      <tr><td class="k">학생 온라인 응시 · 자동 채점</td><td>o</td><td>t</td><td>o</td><td>o</td><td>o</td><td>듣기만 → 지문 · 문법 문제까지</td></tr>
+      <tr><td class="k">과제 배정 · 마감</td><td>o</td><td>t</td><td>o</td><td>o</td><td>o</td><td>듣기 과제만 → 지문 과제도 같은 탭에서</td></tr>
+      <tr><td class="k">목표 점수 · 응시 횟수 · 오답만 재응시</td><td>o</td><td>x</td><td>o</td><td>o</td><td>o</td><td>과제마다 정하고 과제 틀에 저장</td></tr>
+      <tr><td class="k">주관식 AI 채점</td><td>o</td><td>x</td><td>x</td><td>o</td><td>o</td><td>AI 판정 + 교사 확정. 1차에서는 글자 대조와 교사 확인</td></tr>
+
+      <tr class="grp"><th colspan="7">문장 · 스피킹</th></tr>
+      <tr><td class="k">끊어 읽기 · 직독직해</td><td>o</td><td>x</td><td>x</td><td>x</td><td>o</td><td>지문은행의 글에서 만든다</td></tr>
+      <tr><td class="k">어순 배열 · 영작</td><td>o</td><td>t</td><td>t</td><td>t</td><td>o</td><td>지면 문항 → 화면에서 조각 맞추기. 1차부터 타이핑 응시는 된다</td></tr>
+      <tr><td class="k">스피킹 녹음 · 쉐도잉 판정</td><td>o</td><td>x</td><td>x</td><td>x</td><td>q</td><td>한국 학생 발음에서의 인식을 먼저 잰 뒤</td></tr>
+
+      <tr class="grp"><th colspan="7">문법</th></tr>
+      <tr><td class="k">문법 코스</td><td>o</td><td>x</td><td>x</td><td>x</td><td>q</td><td>클래스카드 좌석과 값을 견준 뒤</td></tr>
+      <tr><td class="k">문법 문제은행(교과서 레슨 대응)</td><td>o</td><td>x</td><td>x</td><td>x</td><td>q</td><td>위와 같이 판단</td></tr>
+
+      <tr class="grp"><th colspan="7">리포트 · 연결</th></tr>
+      <tr><td class="k">성적표</td><td>o</td><td>o</td><td>o</td><td>o</td><td>o</td><td>듣기 성적표에 지문 줄이 더해진다. 2차에 오답 묶음 A4</td></tr>
+      <tr><td class="k">외부 연결(API)</td><td>x</td><td>t</td><td>o</td><td>o</td><td>o</td><td>수학만 → 에이와가 영어 결과도 끌어간다</td></tr>
+
+      <tr class="grp"><th colspan="7">이미 있는 것 — 그대로</th></tr>
+      <tr><td class="k">내신 지문 문제 제작</td><td>t</td><td>o</td><td>o</td><td>o</td><td>o</td><td>그대로. 2차에 «번호별 오답 설명»을 같이 만들지 재 본다</td></tr>
+      <tr><td class="k">시험지에서 문제 추출 · 기출분석</td><td>x</td><td>o</td><td>o</td><td>o</td><td>o</td><td>그대로</td></tr>
+      <tr><td class="k">듣기 기출 · 자체 제작 · 받아쓰기</td><td>o</td><td>o</td><td>o</td><td>o</td><td>o</td><td>3차에 대본 단어 뜻 · 묶음 크기</td></tr>
+      <tr><td class="k">시험지 인쇄 · 다지점</td><td>o</td><td>o</td><td>o</td><td>o</td><td>o</td><td>그대로</td></tr>
+      <tr><td class="k">학원 로고 인쇄 · 브랜딩</td><td>o</td><td>t</td><td>t</td><td>t</td><td>t</td><td>건드리지 않는다</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:14px; color:var(--muted)">한 줄에 여러 항목을 묶은 곳이 있어 줄 수는 20보다 적습니다. 클래스카드 열은 조사 보고서의 값입니다.</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-no">05</span><h2>그대로인 것</h2></div>
+  <p class="sec-lede">업그레이드가 끝나도 오늘 영어에 생기지 않는 것입니다. 맡는 곳이 따로 있습니다.</p>
+  <div class="grid g3">
+    <div class="card">
+      <h4>인재원 SRS 가 맡는다</h4>
+      <div class="chips"><span>단어 암기</span><span>간격 반복</span><span>취약 단어</span><span>단어 테스트</span><span>AI 단어장</span><span>레벨테스트</span><span>게임과 랭킹</span></div>
+    </div>
+    <div class="card">
+      <h4>에이와가 맡는다</h4>
+      <div class="chips"><span>학생 · 반 · 계정 관리</span><span>학부모 전달</span><span>쪽지 · 공지 · 폰 알림</span><span>실시간 모니터링</span></div>
+    </div>
+    <div class="card">
+      <h4>클래스카드에만 남는다</h4>
+      <div class="chips"><span>출판사 공식 자료</span><span>수업용 퀴즈배틀</span></div>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:0">문법훈련은 단계 9 를 하지 않는 동안 여기에 듭니다.</p>
+    </div>
+  </div>
+  <h3>바뀌지 않게 지키는 것</h3>
+  <ul>
+    <li>지금의 듣기 과제 · 성적표 · 종이 지면은 그대로 돕니다. 새 기능은 새 표에 두고 스위치를 꺼 둔 채 올립니다.</li>
+    <li>학생에게 가는 응답에는 정답 · 해설 · 근거가 실리지 않습니다. 시험이 글자 그대로 견줍니다.</li>
+    <li>화면의 디자인은 Wire → Hi-fi 로 원장님이 고르신 것만 섭니다.</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-no">06</span><h2>전제와 불확실</h2></div>
+  <p class="sec-lede">위의 예상이 그대로 되려면 맞아야 하는 것들입니다.</p>
+  <div class="callout warn"><b>낼 문제의 양</b>고리가 서도 낼 세트가 없으면 쓰이지 않습니다. 운영에 쌓인 지문 세트 수는 확인하지 않았습니다(12-22 문서는 묶음 2개).</div>
+  <dl class="kv">
+    <dt>에이와 쪽 작업</dt><dd>이 계획은 영어 결과를 내주는 통로까지입니다. 에이와가 그것을 받아 보여 주고 학부모께 전하는 일은 에이와 저장소에서 따로 해야 합니다.</dd>
+    <dt>AI 채점의 정확도</dt><dd>재 보지 않았습니다. 사람이 답을 단 시험 묶음에서 미리 적은 기준을 넘어야 2차가 섭니다. 클래스카드도 40건 중 3건이 의심스러웠습니다.</dd>
+    <dt>AI 채점의 값</dt><dd>재 보지 않았습니다. 월 상한을 두고 그 안에서 돕니다.</dd>
+    <dt>화면의 모양</dt><dd>학생 풀이 화면과 교사 확정 화면은 시안을 고르신 뒤에 정해집니다. 이 보고서의 «뒤» 는 하는 일만 적었습니다.</dd>
+    <dt>숫자</dt><dd>«있음» 수는 조사 보고서의 견줌표를 그대로 센 것입니다. 항목을 다르게 나누면 달라집니다.</dd>
+    <dt>날짜</dt><dd>붙이지 않았습니다. 단계가 끝날 때마다 이 보고서를 실제 결과로 고칩니다.</dd>
+  </dl>
+</section>
+
+<footer>
+  근거는 <a href="classcard-feature-survey-20261223.html">클래스카드 조사 보고서</a>와
+  <a href="english-classcard-parity-plan-20261223.html">보강 계획</a>입니다.
+</footer>
+
+</main>
+</div>
+
+<script>
+(function () {
+  // 표: o t x q 글자를 채움 표지로 바꾸고, 차수 사이에 값이 바뀐 줄을 짚는다.
+  var NAME = { o: '있음', t: '일부', x: '없음', q: '하기 전에 판단' };
+  document.querySelectorAll('#matrix tbody tr:not(.grp)').forEach(function (tr) {
+    var tds = tr.querySelectorAll('td');
+    var seq = [];
+    for (var i = 1; i <= 5; i++) {
+      var v = tds[i].textContent.trim();
+      if (i >= 2) seq.push(v);
+      tds[i].className = 'c';
+      tds[i].textContent = '';
+      var dot = document.createElement('i');
+      dot.className = 'dot ' + v;
+      dot.setAttribute('role', 'img');
+      dot.setAttribute('aria-label', NAME[v]);
+      if (i === 1) dot.style.setProperty('--c', '#7d8ca3');
+      else if (v !== 'x') dot.style.setProperty('--c', '#2563eb');
+      tds[i].appendChild(dot);
+    }
+    tds[6].className = 'note';
+    if (seq.some(function (v) { return v !== seq[0]; })) tr.classList.add('changed');
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function mark() {
+    var y = window.scrollY + 140, on = 0;
+    targets.forEach(function (el, i) { if (el && el.getBoundingClientRect().top + window.scrollY <= y) on = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === on); });
+  }
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
