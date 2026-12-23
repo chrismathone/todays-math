@@ -124,3 +124,11 @@ sha256 · `review.json` 자신은 빼고). 열쇠 `audio.mp3` 의 뜻은 «이 �
 `setSha256` 은 세트 파일(`setFile`) 글의 sha256 이다.
 
 결과 해석과 첫 실측은 `docs/planning/tracks/reports/listening-practice-20261210/core.md`, 24회차 원본 세트는 같은 폴더의 `original-sets.md`.
+
+### 시각을 바꾸지 않은 청취 확인
+
+`overrides/{학년-연도-회}.json`의 선택 배열 `heard`는 음원 검토 경고 하나를 직접 듣고 현재 값으로 확인했을 때만 쓴다.
+`review.json`의 해당 경고에서 `number`, `reason`, `startMs`와 존재하는 `endMs`, `index`를 그대로 옮긴다.
+`audioSha256`은 원본 음원의 지문이며 경고에 `en`이 있으면 `enSha256`도 붙인다. `by`, `at`, `note`에는 검토자와 날짜, 들은 근거를 적는다.
+일치하면 세트 내용을 바꾸지 않고 `closed`에 남긴다. 달라지거나 경고가 사라지면 `override_unmatched`로 다시 확인한다.
+`relocate-flagged.mts`도 이 배열을 보존한다.

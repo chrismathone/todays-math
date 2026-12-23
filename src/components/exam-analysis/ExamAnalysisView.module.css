@@ -180,15 +180,73 @@ table td.countCell {
   align-self: flex-start;
 }
 
-/* 좁은 화면 — 고정 폭 칸들이 시험지 칸을 짓눌러 이름이 한 글자씩 세로로 섰다(원장님 2026-12-13).
-   표에 최소 폭을 두고 그보다 좁으면 표만 옆으로 넘겨 본다. 이름은 낱말 단위로 줄을 바꾼다. */
+/* 목록 표 — 고정 폭 칸들이 시험지 칸을 짓누르지 않게 최소 폭을 두고, 그보다 좁으면 표만 옆으로 넘겨 본다
+   (원장님 2026-12-13). 이름은 낱말 단위로 줄을 바꾼다. */
 .listBoard {
+  /* 숨은 «열기» 머리(.sr — absolute)가 이 칸을 벗어나 쪽 전체를 옆으로 밀지 않게 여기에 가둔다 */
+  position: relative;
   overflow-x: auto;
-}
-.listTable {
-  min-width: 1040px;
 }
 .listTable td:nth-child(3) {
   overflow-wrap: break-word;
   word-break: keep-all;
+}
+@container (width > 800px) {
+  .listTable {
+    min-width: 1040px;
+  }
+}
+/* 폭 800 이하 — 표 틀(PrivateLibrary .table)이 «내 시험지» 칸 이름의 카드 줄로 바뀌는데 이 표에는 그 이름이 없어
+   칸이 흩어졌다(원장님 2026-12-22). 칸 차례 그대로 두 줄로 세운다:
+   번호 · 학제 · 시험지 · 문항 / 분석 · 총평 · 만든 사람 · 올린 날 … 열기 · 지우기. */
+@container (max-width: 800px) {
+  .listTable.listTable tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 16px;
+  }
+  .listTable.listTable tbody td {
+    width: auto;
+    text-align: left;
+  }
+  .listTable.listTable tbody td:nth-child(3) {
+    /* 번호 · 학제 · 문항이 쓰고 남는 자리를 다 쓴다 — «분석»부터는 아랫줄 */
+    flex: 1 1 calc(100% - 140px);
+  }
+  .listTable.listTable tbody :is(.countCell, .ownerCell) {
+    color: var(--learn-muted);
+    font-size: 12px;
+  }
+  .listTable.listTable tbody .openCell {
+    margin-left: auto;
+  }
+  /* 머리 줄이 없으니 숫자에 단위를 붙인다 */
+  .listTable.listTable tbody .countCell[data-counted]::after {
+    content: "문항";
+  }
+}
+/* 거르기 띠의 칸이 둘(영어) · 셋(수학)일 때 — 720 이하 2열 · 300 이하 1열에서도 바깥 모서리만 둥글게 */
+@container (max-width: 720px) {
+  .filters.filters > span:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .filters.filters > span:nth-child(3) > select {
+    border-radius: 0 0 8px 8px;
+  }
+  .filters.filters[data-fields="2"] > span:nth-child(1) > select {
+    border-radius: 8px 0 0 8px;
+  }
+  .filters.filters[data-fields="2"] > span:nth-child(2) > select {
+    border-radius: 0 8px 8px 0;
+  }
+}
+@container (max-width: 300px) {
+  .filters.filters[data-fields="2"] > span:nth-child(1) > select {
+    border-radius: 8px 8px 0 0;
+  }
+  .filters.filters[data-fields="2"] > span:nth-child(2) > select {
+    border-radius: 0 0 8px 8px;
+  }
 }

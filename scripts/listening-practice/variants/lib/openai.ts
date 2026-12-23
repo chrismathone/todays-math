@@ -17,7 +17,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { RETRY_LEDGER, type RetryLedgerEntry } from "./cost";
+import { BANK_RETRY_LEDGER, RETRY_LEDGER, type RetryLedgerEntry } from "./cost";
 import { OPENAI_TRANSCRIBE_USD_PER_MINUTE, estimateTtsUsd } from "./voices";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,17 +35,25 @@ export class ChargedError extends Error {
   }
 }
 
-/** 다시 함 장부에 한 줄. 회차는 캐시 경로에서 읽는다(`listening-variants/{학년}/{해-회}/…`). */
+/** 은행의 자리 — «listening-bank/{학년}/{묶음}» 또는 같이 쓰는 안내 목소리. */
+const BANK_PATH = /listening-bank\/([^/]+)\/(\d{1,2}|_narrator-cache)(?:\/|$)/;
+/** 다시 함 장부에 한 줄. 회차는 캐시 경로에서 읽는다(`listening-variants/{학년}/{해-회}/…` · 은행은 `listening-bank/{학년}/{묶음}/…` — 제 장부에). */
 export function recordRetryCharge(
   entry: Omit<RetryLedgerEntry, "at" | "round"> & { where: string },
-  file = RETRY_LEDGER,
+  file?: string,
 ) {
+  const bank = BANK_PATH.exec(entry.where.normalize("NFC"));
+  file ??= bank ? BANK_RETRY_LEDGER : RETRY_LEDGER;
   const match = /listening-variants\/([^/]+)\/(\d{4}-\d)\//.exec(
     entry.where.normalize("NFC"),
   );
   const line: RetryLedgerEntry = {
     at: new Date().toISOString(),
-    round: match ? `${match[1]}/${match[2]}` : null,
+    round: bank
+      ? `bank/${bank[1]}/${bank[2]}`
+      : match
+        ? `${match[1]}/${match[2]}`
+        : null,
     kind: entry.kind,
     reason: entry.reason,
     usd: Number(entry.usd.toFixed(5)),
@@ -160,10 +168,16 @@ export async function speechPcm(
           );
         throw error;
       }
-      if (!response.ok)
-        throw new Error(
-          `합성 실패 ${response.status}: ${(await response.text()).slice(0, 200)}`,
-        );
+      if (!response.ok) {
+        const message = `합성 실패 ${response.status}: ${(await response.text()).slice(0, 200)}`;
+        // 은행의 열쇠에는 기간 한도가 있다 — 한도에 닿으면 되풀이하지 않고 멈춘다.
+        if (
+          response.status === 429 &&
+          BANK_PATH.test(cacheDir.normalize("NFC"))
+        )
+          throw new NoRetryError(message);
+        throw new Error(message);
+      }
       const buffer = Buffer.from(await response.arrayBuffer());
       if (buffer.length < 2400)
         throw new ChargedError(

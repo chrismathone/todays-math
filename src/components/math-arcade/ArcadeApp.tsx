@@ -19,6 +19,7 @@ import {
   type CrushDifficulty,
   type CrushSummary,
 } from "@/lib/math-arcade/crush";
+import type { CrushItem } from "@/lib/math-arcade/crushItems";
 import { pickTruthRound } from "@/lib/math-arcade/truth";
 import { pickChosungRound } from "@/lib/math-arcade/chosung";
 import {
@@ -102,6 +103,7 @@ type View =
     };
 
 const ELEMENTARY = /^초/;
+const NO_CALC: readonly CrushItem[] = [];
 const subscribeNever = () => () => {};
 const RAIN_MODE_KEY = "math-arcade:rain-mode:v1";
 const RAIN_SETUP_KEY = "math-arcade:rain-setup:v1";
@@ -175,6 +177,7 @@ function preferredRainMode(): RainMode {
  */
 export function ArcadeApp({
   pool,
+  calcPool = NO_CALC,
   boardCards,
   theme,
   guide,
@@ -187,6 +190,8 @@ export function ArcadeApp({
   startCrushDifficulty = "normal",
 }: {
   pool: ArcadePool;
+  /** 고른 대단원의 연산대장 재료(`calcStandard.ts` — 서버가 뽑는다). 비면 계산 블록 깨기는 학년 식으로 논다. */
+  calcPool?: readonly CrushItem[];
   boardCards: ArcadeBoardCard[];
   theme: JourneyTheme;
   guide: GuideId | null;
@@ -200,6 +205,11 @@ export function ArcadeApp({
   startCrushDifficulty?: CrushDifficulty;
 }) {
   const grade = pool.grade;
+  // 기록은 같은 재료끼리만 견준다 — 단원 재료로 논 판은 대단원, 아니면 예전대로 학년
+  const crushScope = calcPool.length ? pool.chapterKey : grade;
+  const crushCrumb = calcPool.length
+    ? `${grade} · ${pool.chapterTitle}`
+    : grade;
   const { gesture, cue } = useArcadeRoundSounds();
   const open = arcadeOpen(today);
   const conditionOf = useCallback(
@@ -219,7 +229,7 @@ export function ArcadeApp({
     round.game === "rain"
       ? `${grade} · ${RAIN_MODE_LABELS[round.mode]} · ${RAIN_DIFFICULTY_LABELS[round.difficulty]}`
       : round.game === "crush"
-        ? `${grade} · ${CRUSH_DIFFICULTIES[round.difficulty].label}`
+        ? `${crushCrumb} · ${CRUSH_DIFFICULTIES[round.difficulty].label}`
         : round.game === "nextLine"
           ? ELEMENTARY.test(grade)
             ? "중1 시연 · 일차방정식"
@@ -320,7 +330,7 @@ export function ArcadeApp({
     const difficulty = crushDifficulty(selection.difficulty);
     const crush = readCrushRecord(
       store,
-      crushRecordCondition(grade, difficulty),
+      crushRecordCondition(crushScope, difficulty),
     );
     if (crush)
       out.crush = `${CRUSH_DIFFICULTIES[difficulty].label} · 내 최고 ${crushScoreText(crush.best.score)}`;
@@ -343,6 +353,7 @@ export function ArcadeApp({
     view,
     conditionOf,
     grade,
+    crushScope,
     selectedCrush,
     boardSetupGroups,
     selectedBoard,
@@ -516,13 +527,13 @@ export function ArcadeApp({
         <RoundSetup
           title={ARCADE_GAMES.crush.name}
           description={`답을 맞히면 블록이 켜져요. ${crushRuleText} 색이 섞인 블록은 가진 색 어느 쪽과도 이어져요. 켜진 블록은 20초 동안 더 이어지지 않으면 사라지고, 틀리면 블록이 하나 내려와요. 한 번에 많이 터뜨리거나 연달아 터뜨리면 점수가 커요.`}
-          crumb={grade}
+          crumb={crushCrumb}
           groups={CRUSH_SETUP_GROUPS}
           storageKey={CRUSH_SETUP_KEY}
           repeat={view.repeat ?? selectedCrush}
           status={(selection) => {
             const condition = crushRecordCondition(
-              grade,
+              crushScope,
               crushDifficulty(selection.difficulty),
             );
             const record = readCrushRecord(browserArcadeStore(), condition);
@@ -698,9 +709,14 @@ export function ArcadeApp({
           grade={grade}
           seed={view.seed}
           difficulty={round.difficulty}
+          pool={calcPool}
+          crumb={crushCrumb}
           onExit={toLobby}
           onDone={(summary) => {
-            const condition = crushRecordCondition(grade, round.difficulty);
+            const condition = crushRecordCondition(
+              crushScope,
+              round.difficulty,
+            );
             const save = saveCrushRound(
               browserArcadeStore(),
               condition,

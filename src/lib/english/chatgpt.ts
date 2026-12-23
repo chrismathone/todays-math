@@ -42,8 +42,11 @@ import {
   validateEnglishDraft,
 } from "./validate";
 
-/** 만들기 조건 — 생성 요청 계약에서 `examId` 만 뺀 것(ChatGPT 탭과 API 탭이 같이 쓴다). */
-export type EnglishMakerConditions = Omit<EnglishGenerateRequest, "examId">;
+/** 만들기 조건 — 생성 요청 계약에서 대상(`examId` · `grade`)을 뺀 것. */
+export type EnglishMakerConditions = Omit<
+  EnglishGenerateRequest,
+  "examId" | "grade"
+>;
 
 export interface ChatgptRequestInput {
   exam: Pick<EnglishExam, "school" | "grade" | "title">;

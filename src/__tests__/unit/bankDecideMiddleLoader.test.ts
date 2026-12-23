@@ -27,6 +27,7 @@ import {
   readEvidence,
   TRIG_KEY,
 } from "../helpers/bankDecideEngineEvidence";
+import figureFrameFixture from "./__fixtures__/bankDecideMiddleLoader.figure-frame-20261218.json";
 import josaChangesFixture from "./__fixtures__/bankDecideMiddleLoader.josa-20261223.json";
 
 /**
@@ -60,6 +61,7 @@ const JOSA_CHANGES: Record<
   string,
   { family: string; before: string; after: string }
 > = josaChangesFixture;
+const FIGURE_FRAME_CHANGES: typeof JOSA_CHANGES = figureFrameFixture;
 
 /** Ten significant digits: far finer than a drawn figure, coarser than a platform's last bit. */
 const stable = (value: unknown): unknown =>
@@ -230,6 +232,16 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
         JOSA_CHANGES[row.id]?.after === row.hash,
     );
     expect(josaChanges).toHaveLength(Object.keys(JOSA_CHANGES).length);
+    // 2026-12-18(bd754ce47) — 교재 81mm 칸에 맞추려고 실물 장면 넷의 그림 여백과 글자 크기만 바꿨다.
+    // 앞뒤 행을 칸마다 견줘 figureSpec 밖은 같음을 확인했다. 이 값에서 이 값으로 바뀐 것만 지나간다.
+    const figureFrameChanges = changed.filter(
+      (row) =>
+        FIGURE_FRAME_CHANGES[row.id]?.before === beforeById.get(row.id) &&
+        FIGURE_FRAME_CHANGES[row.id]?.after === row.hash,
+    );
+    expect(figureFrameChanges).toHaveLength(
+      Object.keys(FIGURE_FRAME_CHANGES).length,
+    );
     expect(
       changed
         .filter((row) => row.format !== "객관식")
@@ -237,7 +249,8 @@ describe("B5: 중등 적재 행의 실제 오답 배선", () => {
           (row) =>
             !boundaryChanges.includes(row) &&
             !digitsChanges.includes(row) &&
-            !josaChanges.includes(row),
+            !josaChanges.includes(row) &&
+            !figureFrameChanges.includes(row),
         )
         .map(({ id, family, format }) => ({ id, family, format })),
     ).toEqual([]);

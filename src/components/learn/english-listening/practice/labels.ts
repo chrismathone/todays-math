@@ -106,5 +106,6 @@ const SPEAKER_NAMES: Record<string, string> = {
   N: "설명",
 };
 export const speakerName = (code: string) => SPEAKER_NAMES[code] ?? code;
-export const showSpeakers = (speakers: readonly string[]) =>
-  new Set(speakers).size > 1;
+export const showSpeakers = (speakers: readonly (string | null)[]) =>
+  // 누가 말하는지 적지 않은 줄은 세지 않는다(손으로 쓴 대본)
+  new Set(speakers.filter(Boolean)).size > 1;

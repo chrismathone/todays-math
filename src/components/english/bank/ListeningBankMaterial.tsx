@@ -132,104 +132,113 @@ function MaterialGroup({
           음원 길이 {timeLabel(group.audio.durationMs)} · 재생할 때 불러옵니다.
         </p>
       ) : null}
-      {group.transcript?.text ? (
-        <details className={c.officialTranscript}>
-          <summary>기존 대본 보기</summary>
-          <p className={c.transcriptRaw}>{group.transcript.text}</p>
-        </details>
-      ) : null}
-      <ol className={c.questions}>
-        {group.questions.map((raw, questionIndex) => {
-          const question = raw as Question;
-          const number = question.sourceNumber ?? questionIndex + 1;
-          const fullImage = hasFullListeningQuestionImage(question.image);
-          return (
-            <li key={question.id}>
-              <label className={c.questionLabel}>
-                <input
-                  type="checkbox"
-                  checked={checked.has(question.id)}
-                  onChange={() => onToggle(question.id)}
-                  disabled={!group.audio}
-                  aria-label={fullImage ? `${number}번 문항 담기` : undefined}
-                />
-                <span>
-                  <strong>
-                    {fullImage
-                      ? `${number}번 문항 담기`
-                      : `${number}. ${question.prompt || "문항 이미지"}`}
-                  </strong>
-                </span>
-              </label>
-              {question.metadata && (
-                <p className={b.meta}>
-                  {LISTENING_QUESTION_ORIGIN_LABELS[question.metadata.origin]} ·{" "}
-                  {
-                    LISTENING_QUESTION_TYPE_LABELS[
-                      question.metadata.questionType
-                    ]
-                  }
-                  {question.metadata.topics.length
-                    ? ` · ${question.metadata.topics.join(" · ")}`
-                    : ""}
-                  {question.metadata.reconstruction?.verification ===
-                  "needs_review"
-                    ? " · 교사 검토 필요"
-                    : ""}
-                </p>
-              )}
-              {question.instruction &&
-              (fullImage || !question.prompt.includes(question.instruction)) ? (
-                <p>{question.instruction}</p>
-              ) : null}
-              {question.image ? (
-                <Image
-                  className={c.questionImage}
-                  unoptimized
-                  src={question.image.dataUrl}
-                  width={question.image.width}
-                  height={question.image.height}
-                  alt={fullImage ? question.prompt : `${number}번 시각 자료`}
-                />
-              ) : null}
-              {!fullImage &&
-              (!question.image ||
-                hasListeningChoiceText(
-                  question.choices.map((choice) => choice.text),
-                )) ? (
-                <ol className={c.choices}>
-                  {question.choices.map((choice, choiceIndex) => (
-                    <li key={choice.id}>
-                      {listeningChoiceMarks[choiceIndex]}{" "}
-                      {listeningChoiceBody(choice.text, choiceIndex)}
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
-              {question.audioRange && mediaUrl ? (
-                <button
-                  type="button"
-                  className={w.outlineButton}
-                  onClick={() =>
-                    seek(
-                      question.audioRange!.startMs,
-                      wholeSourceAudio ? undefined : question.audioRange!.endMs,
-                    )
-                  }
-                >
-                  {wholeSourceAudio
-                    ? `${timeLabel(question.audioRange.startMs)}부터 이어 듣기`
-                    : `${timeLabel(question.audioRange.startMs)}–${timeLabel(question.audioRange.endMs)} 문항 듣기`}
-                </button>
-              ) : wholeSourceAudio ? null : (
-                <span className={b.meta}>
-                  개별 음원 구간 미지정 · 회차 전체 음원 제공
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      <div
+        className={c.reading}
+        data-transcript={group.transcript?.text ? "" : undefined}
+      >
+        {group.transcript?.text ? (
+          <details className={c.officialTranscript} open>
+            <summary>기존 대본 보기</summary>
+            <p className={c.transcriptRaw}>{group.transcript.text}</p>
+          </details>
+        ) : null}
+        <ol className={c.questions}>
+          {group.questions.map((raw, questionIndex) => {
+            const question = raw as Question;
+            const number = question.sourceNumber ?? questionIndex + 1;
+            const fullImage = hasFullListeningQuestionImage(question.image);
+            return (
+              <li key={question.id}>
+                <label className={c.questionLabel}>
+                  <input
+                    type="checkbox"
+                    checked={checked.has(question.id)}
+                    onChange={() => onToggle(question.id)}
+                    disabled={!group.audio}
+                    aria-label={fullImage ? `${number}번 문항 담기` : undefined}
+                  />
+                  <span>
+                    <strong>
+                      {fullImage
+                        ? `${number}번 문항 담기`
+                        : `${number}. ${question.prompt || "문항 이미지"}`}
+                    </strong>
+                  </span>
+                </label>
+                {question.metadata && (
+                  <p className={b.meta}>
+                    {LISTENING_QUESTION_ORIGIN_LABELS[question.metadata.origin]}{" "}
+                    ·{" "}
+                    {
+                      LISTENING_QUESTION_TYPE_LABELS[
+                        question.metadata.questionType
+                      ]
+                    }
+                    {question.metadata.topics.length
+                      ? ` · ${question.metadata.topics.join(" · ")}`
+                      : ""}
+                    {question.metadata.reconstruction?.verification ===
+                    "needs_review"
+                      ? " · 교사 검토 필요"
+                      : ""}
+                  </p>
+                )}
+                {question.instruction &&
+                (fullImage ||
+                  !question.prompt.includes(question.instruction)) ? (
+                  <p>{question.instruction}</p>
+                ) : null}
+                {question.image ? (
+                  <Image
+                    className={c.questionImage}
+                    unoptimized
+                    src={question.image.dataUrl}
+                    width={question.image.width}
+                    height={question.image.height}
+                    alt={fullImage ? question.prompt : `${number}번 시각 자료`}
+                  />
+                ) : null}
+                {!fullImage &&
+                (!question.image ||
+                  hasListeningChoiceText(
+                    question.choices.map((choice) => choice.text),
+                  )) ? (
+                  <ol className={c.choices}>
+                    {question.choices.map((choice, choiceIndex) => (
+                      <li key={choice.id}>
+                        {listeningChoiceMarks[choiceIndex]}{" "}
+                        {listeningChoiceBody(choice.text, choiceIndex)}
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {question.audioRange && mediaUrl ? (
+                  <button
+                    type="button"
+                    className={w.outlineButton}
+                    onClick={() =>
+                      seek(
+                        question.audioRange!.startMs,
+                        wholeSourceAudio
+                          ? undefined
+                          : question.audioRange!.endMs,
+                      )
+                    }
+                  >
+                    {wholeSourceAudio
+                      ? `${timeLabel(question.audioRange.startMs)}부터 이어 듣기`
+                      : `${timeLabel(question.audioRange.startMs)}–${timeLabel(question.audioRange.endMs)} 문항 듣기`}
+                  </button>
+                ) : wholeSourceAudio ? null : (
+                  <span className={b.meta}>
+                    개별 음원 구간 미지정 · 회차 전체 음원 제공
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </section>
   );
 }
@@ -507,295 +516,292 @@ export default function ListeningBankMaterial({
   const canPrint = Boolean(created?.document.rightsReview);
   return (
     <div ref={materialElement} className={c.material}>
-      {setId && active ? (
-        loadError?.setId === setId ? (
-          <BankError
-            message={loadError.message}
-            onRetry={() => setGeneration((value) => value + 1)}
-          />
-        ) : !current ? (
-          <BankLoading />
-        ) : (
-          <>
-            <h2>{current.detail.document.title}</h2>
-            <p className={b.meta}>
-              {current.detail.document.level || "학년 미지정"} ·{" "}
-              {current.detail.document.groups.reduce(
-                (total, group) => total + group.questions.length,
-                0,
-              )}
-              문항
-            </p>
-            <div className={b.actions}>
-              <button
-                type="button"
-                className={w.primaryButton}
-                disabled={
-                  busy ||
-                  !current.detail.document.groups.some(
-                    (group) => group.audio && group.questions.length,
-                  )
-                }
-                onClick={() => add(true)}
-              >
-                전체 회차 담기
-              </button>
-              <button
-                type="button"
-                className={w.outlineButton}
-                disabled={busy || !checked.size}
-                onClick={() => add(false)}
-              >
-                선택 {checked.size}문항 담기
-              </button>
-              <button
-                type="button"
-                className={w.outlineButton}
-                onClick={() => onOpenListening(setId)}
-              >
-                원본 편집
-              </button>
-            </div>
-            {current.detail.document.groups.map((group, index) => (
-              <MaterialGroup
-                key={`${setId}:${group.id}:${current.documentHash}`}
-                group={group}
-                index={index}
-                wholeSourceAudio={usesWholeSourceAssessmentAudio({
-                  source: current.detail.document.source,
-                  groups: [group],
-                })}
-                mediaUrl={
-                  group.audio
-                    ? current.detail.mediaUrlsByAssetId[group.audio.assetId]
-                    : undefined
-                }
-                checked={checked}
-                onToggle={(id) =>
-                  setChecked((previous) => {
-                    const next = new Set(previous);
-                    if (next.has(id)) next.delete(id);
-                    else next.add(id);
-                    return next;
-                  })
-                }
-              />
-            ))}
-            {!current.detail.document.groups.length ? (
-              <p className={b.note}>
-                문항이 없습니다. 원본 편집에서 음원과 문항을 추가해 주세요.
+      <div className={c.main}>
+        {setId && active ? (
+          loadError?.setId === setId ? (
+            <BankError
+              message={loadError.message}
+              onRetry={() => setGeneration((value) => value + 1)}
+            />
+          ) : !current ? (
+            <BankLoading />
+          ) : (
+            <>
+              <h2>{current.detail.document.title}</h2>
+              <p className={b.meta}>
+                {current.detail.document.level || "학년 미지정"} ·{" "}
+                {current.detail.document.groups.reduce(
+                  (total, group) => total + group.questions.length,
+                  0,
+                )}
+                문항
               </p>
-            ) : null}
-          </>
-        )
-      ) : (
-        <p className={b.note}>
-          자료를 선택하면 여기서 듣고, 전체 회차나 개별 문항을 담을 수 있습니다.
-        </p>
-      )}
-      <section className={c.basket} aria-label="듣기 시험지 장바구니">
-        <div className={c.basketHeading}>
-          <h2>담은 문항 · {questionCount}문항</h2>
-          <button
-            type="button"
-            className={w.outlineButton}
-            disabled={busy || !basket.length}
-            onClick={() => {
-              setBasket([]);
-              setNotice("장바구니를 비웠습니다.");
-            }}
-          >
-            전체 비우기
-          </button>
-        </div>
-        {!basket.length ? (
-          <p className={b.note}>여러 자료의 문항을 함께 담을 수 있습니다.</p>
+              <div className={b.actions}>
+                <button
+                  type="button"
+                  className={w.primaryButton}
+                  disabled={
+                    busy ||
+                    !current.detail.document.groups.some(
+                      (group) => group.audio && group.questions.length,
+                    )
+                  }
+                  onClick={() => add(true)}
+                >
+                  전체 회차 담기
+                </button>
+                <button
+                  type="button"
+                  className={w.outlineButton}
+                  disabled={busy || !checked.size}
+                  onClick={() => add(false)}
+                >
+                  선택 {checked.size}문항 담기
+                </button>
+              </div>
+              {current.detail.document.groups.map((group, index) => (
+                <MaterialGroup
+                  key={`${setId}:${group.id}:${current.documentHash}`}
+                  group={group}
+                  index={index}
+                  wholeSourceAudio={usesWholeSourceAssessmentAudio({
+                    source: current.detail.document.source,
+                    groups: [group],
+                  })}
+                  mediaUrl={
+                    group.audio
+                      ? current.detail.mediaUrlsByAssetId[group.audio.assetId]
+                      : undefined
+                  }
+                  checked={checked}
+                  onToggle={(id) =>
+                    setChecked((previous) => {
+                      const next = new Set(previous);
+                      if (next.has(id)) next.delete(id);
+                      else next.add(id);
+                      return next;
+                    })
+                  }
+                />
+              ))}
+              {!current.detail.document.groups.length ? (
+                <p className={b.note}>
+                  문항이 없습니다. 자료 수정에서 음원과 문항을 추가해 주세요.
+                </p>
+              ) : null}
+            </>
+          )
         ) : (
-          <ol className={c.basketList}>
-            {basket.map((entry, index) => (
-              <li key={entryKey(entry.selection)}>
-                <div className={c.basketHeading}>
-                  <strong>
-                    {index + 1}. {entry.title} · 음원 {entry.sourceNumber}
-                  </strong>
-                  <div className={c.orderActions}>
-                    <button
-                      type="button"
-                      className={w.outlineButton}
-                      aria-label={`${entry.title} 위로 이동`}
-                      disabled={busy || index === 0}
-                      onClick={() => move(index, -1)}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className={w.outlineButton}
-                      aria-label={`${entry.title} 아래로 이동`}
-                      disabled={busy || index === basket.length - 1}
-                      onClick={() => move(index, 1)}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      className={w.outlineButton}
-                      disabled={busy}
-                      onClick={() =>
-                        setBasket((previous) =>
-                          previous.filter(
-                            (_, itemIndex) => itemIndex !== index,
-                          ),
-                        )
-                      }
-                    >
-                      묶음 빼기
-                    </button>
-                  </div>
-                </div>
-                <ul className={c.basketQuestions}>
-                  {entry.questions.map((question) => (
-                    <li key={question.id}>
-                      <span>
-                        {question.number}번 · {question.prompt || "원본 문항"}
-                      </span>
+          <p className={b.note}>듣기 자료를 선택하세요</p>
+        )}
+      </div>
+      <div className={c.side}>
+        <section className={c.basket} aria-label="듣기 시험지 장바구니">
+          <div className={c.basketHeading}>
+            <h2>담은 문항 · {questionCount}문항</h2>
+            <button
+              type="button"
+              className={w.outlineButton}
+              disabled={busy || !basket.length}
+              onClick={() => {
+                setBasket([]);
+                setNotice("장바구니를 비웠습니다.");
+              }}
+            >
+              전체 비우기
+            </button>
+          </div>
+          {!basket.length ? (
+            <p className={b.note}>여러 자료의 문항을 함께 담을 수 있습니다.</p>
+          ) : (
+            <ol className={c.basketList}>
+              {basket.map((entry, index) => (
+                <li key={entryKey(entry.selection)}>
+                  <div className={c.basketHeading}>
+                    <strong>
+                      {index + 1}. {entry.title} · 음원 {entry.sourceNumber}
+                    </strong>
+                    <div className={c.orderActions}>
+                      <button
+                        type="button"
+                        className={w.outlineButton}
+                        aria-label={`${entry.title} 위로 이동`}
+                        disabled={busy || index === 0}
+                        onClick={() => move(index, -1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className={w.outlineButton}
+                        aria-label={`${entry.title} 아래로 이동`}
+                        disabled={busy || index === basket.length - 1}
+                        onClick={() => move(index, 1)}
+                      >
+                        ↓
+                      </button>
                       <button
                         type="button"
                         className={w.outlineButton}
                         disabled={busy}
-                        aria-label={`${entry.title} ${question.number}번 빼기`}
-                        onClick={() => removeQuestion(index, question.id)}
+                        onClick={() =>
+                          setBasket((previous) =>
+                            previous.filter(
+                              (_, itemIndex) => itemIndex !== index,
+                            ),
+                          )
+                        }
                       >
-                        빼기
+                        묶음 빼기
                       </button>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        )}
-        <div className={c.createRow}>
-          <label className={s.field}>
-            새 시험지 제목
-            <input
-              value={title}
-              maxLength={200}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className={w.primaryButton}
-            disabled={
-              busy ||
-              !questionCount ||
-              !title.trim() ||
-              (missingRanges && !includeWholeAudio) ||
-              basket.length > 30
-            }
-            onClick={() => void create()}
-          >
-            {busy ? "처리 중…" : "담은 문항으로 시험지 만들기"}
-          </button>
-        </div>
-        {missingRanges ? (
-          <p className={b.notice}>
-            <label>
+                    </div>
+                  </div>
+                  <ul className={c.basketQuestions}>
+                    {entry.questions.map((question) => (
+                      <li key={question.id}>
+                        <span>
+                          {question.number}번 · {question.prompt || "원본 문항"}
+                        </span>
+                        <button
+                          type="button"
+                          className={w.outlineButton}
+                          disabled={busy}
+                          aria-label={`${entry.title} ${question.number}번 빼기`}
+                          onClick={() => removeQuestion(index, question.id)}
+                        >
+                          빼기
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className={c.createRow}>
+            <label className={s.field}>
+              새 시험지 제목
               <input
-                type="checkbox"
-                checked={includeWholeAudio}
-                onChange={(event) => setIncludeWholeAudio(event.target.checked)}
-              />{" "}
-              구간 미지정 문항은 회차 전체 음원과 함께 만들기
+                value={title}
+                maxLength={200}
+                onChange={(event) => setTitle(event.target.value)}
+              />
             </label>
-            <br />
-            시험지에는 선택한 문항만 넣습니다. 문항별 음원만 사용하려면 원본
-            편집에서 시작·끝 시각을 지정해 주세요.
-          </p>
-        ) : null}
-        {basket.length > 30 ? (
-          <p className={b.notice}>
-            시험지 하나에는 음원 묶음 30개까지 담을 수 있습니다.
-          </p>
-        ) : null}
-      </section>
-      {notice ? (
-        <p className={b.notice} role="status">
-          {notice}
-        </p>
-      ) : null}
-      {created ? (
-        <section className={c.created} aria-label="만든 듣기 시험지">
-          <h2>{created.document.title}</h2>
-          {!canPrint ? (
-            <div className={c.createRow}>
-              <label className={s.field}>
-                출처와 이용 권리 확인 근거
-                <input
-                  value={rightsBasis}
-                  maxLength={1000}
-                  onChange={(event) => setRightsBasis(event.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                className={w.primaryButton}
-                disabled={busy || !rightsBasis.trim()}
-                onClick={() => void confirmRights()}
-              >
-                사용 권리 확인
-              </button>
-            </div>
-          ) : null}
-          <div className={b.actions}>
-            {canPrint &&
-            created.document.rights.allowedUses.includes("distribution") ? (
-              <a
-                className={w.outlineButton}
-                href={`/english/listening/sets/${created.id}/draft-print?view=student&revision=${created.revision}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                학생용 시험지 인쇄
-              </a>
-            ) : null}
-            {canPrint ? (
-              <a
-                className={w.outlineButton}
-                href={`/english/listening/sets/${created.id}/draft-print?view=teacher&revision=${created.revision}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                교사용 정답·해설 인쇄
-              </a>
-            ) : null}
             <button
               type="button"
-              className={w.outlineButton}
-              onClick={() => onOpenListening(created.id)}
+              className={w.primaryButton}
+              disabled={
+                busy ||
+                !questionCount ||
+                !title.trim() ||
+                (missingRanges && !includeWholeAudio) ||
+                basket.length > 30
+              }
+              onClick={() => void create()}
             >
-              검수·학생 배정
+              {busy ? "처리 중…" : "담은 문항으로 시험지 만들기"}
             </button>
           </div>
-          {canPrint
-            ? created.document.groups.map((group, index) =>
-                group.audio ? (
-                  <div key={group.id} className={c.outputAudio}>
-                    <strong>시험 음원 {index + 1}</strong>
-                    <audio
-                      className={c.player}
-                      controls
-                      preload="metadata"
-                      src={created.mediaUrlsByAssetId[group.audio.assetId]}
-                      aria-label={`시험 음원 ${index + 1}`}
-                    />
-                  </div>
-                ) : null,
-              )
-            : null}
+          {missingRanges ? (
+            <p className={b.notice}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={includeWholeAudio}
+                  onChange={(event) =>
+                    setIncludeWholeAudio(event.target.checked)
+                  }
+                />{" "}
+                구간 미지정 문항은 회차 전체 음원과 함께 만들기
+              </label>
+              <br />
+              시험지에는 선택한 문항만 넣습니다. 문항별 음원만 사용하려면 자료
+              수정에서 시작·끝 시각을 지정해 주세요.
+            </p>
+          ) : null}
+          {basket.length > 30 ? (
+            <p className={b.notice}>
+              시험지 하나에는 음원 묶음 30개까지 담을 수 있습니다.
+            </p>
+          ) : null}
         </section>
-      ) : null}
+        {notice ? (
+          <p className={b.notice} role="status">
+            {notice}
+          </p>
+        ) : null}
+        {created ? (
+          <section className={c.created} aria-label="만든 듣기 시험지">
+            <h2>{created.document.title}</h2>
+            {!canPrint ? (
+              <div className={c.createRow}>
+                <label className={s.field}>
+                  출처와 이용 권리 확인 근거
+                  <input
+                    value={rightsBasis}
+                    maxLength={1000}
+                    onChange={(event) => setRightsBasis(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={w.primaryButton}
+                  disabled={busy || !rightsBasis.trim()}
+                  onClick={() => void confirmRights()}
+                >
+                  사용 권리 확인
+                </button>
+              </div>
+            ) : null}
+            <div className={b.actions}>
+              {canPrint &&
+              created.document.rights.allowedUses.includes("distribution") ? (
+                <a
+                  className={w.outlineButton}
+                  href={`/english/listening/sets/${created.id}/draft-print?view=student&revision=${created.revision}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  학생용 시험지 인쇄
+                </a>
+              ) : null}
+              {canPrint ? (
+                <a
+                  className={w.outlineButton}
+                  href={`/english/listening/sets/${created.id}/draft-print?view=teacher&revision=${created.revision}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  교사용 정답·해설 인쇄
+                </a>
+              ) : null}
+              <button
+                type="button"
+                className={w.outlineButton}
+                onClick={() => onOpenListening(created.id)}
+              >
+                검수·학생 배정
+              </button>
+            </div>
+            {canPrint
+              ? created.document.groups.map((group, index) =>
+                  group.audio ? (
+                    <div key={group.id} className={c.outputAudio}>
+                      <strong>시험 음원 {index + 1}</strong>
+                      <audio
+                        className={c.player}
+                        controls
+                        preload="metadata"
+                        src={created.mediaUrlsByAssetId[group.audio.assetId]}
+                        aria-label={`시험 음원 ${index + 1}`}
+                      />
+                    </div>
+                  ) : null,
+                )
+              : null}
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

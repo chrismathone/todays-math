@@ -33,8 +33,6 @@ import type {
   PracticeRoundRecord,
   PracticeSetSummary,
   PracticeToday,
-  PracticeTodayHomework,
-  PracticeTodayItem,
 } from "./types";
 import {
   FORM_KEY,
@@ -48,7 +46,19 @@ import {
   remembered,
   roundTitle,
 } from "./labels";
+import { practiceRelistens } from "@/contracts/listeningPracticeSteps.contract";
 import { PracticeItemFlow, type SessionSpec } from "./PracticeItemFlow";
+import {
+  examPortionTitle,
+  homeworkPortions,
+  homeworkTitle,
+  isExamPortion,
+  monthDay,
+  portionLeft,
+  portionLine,
+  portionsDone,
+  type HomeworkPortion,
+} from "./homework";
 import s from "./practice.module.css";
 
 interface RoundGroup {
@@ -93,72 +103,6 @@ const resumeLabel = (n: number) => (n > 1 ? `${n - 1}번까지` : `${n}번부터
 const resumeKind = (group: RoundGroup) =>
   KINDS.find((k) => resumable(group.kinds[k]?.progress?.resumeNumber)) ?? null;
 
-/** 숙제 한 몫 — 오늘 몫 또는 받는 기한(7일) 안의 지난 몫 */
-interface HomeworkPortion {
-  key: string;
-  homework: PracticeTodayHomework;
-  date: string;
-  late: boolean;
-  items: PracticeTodayItem[];
-}
-
-function homeworkPortions(today: PracticeToday | null): HomeworkPortion[] {
-  if (!today) return [];
-  const out: HomeworkPortion[] = [];
-  for (const homework of today.homeworks) {
-    if (homework.items.length)
-      out.push({
-        key: `${homework.homeworkId}-${today.date}`,
-        homework,
-        date: today.date,
-        late: false,
-        items: homework.items,
-      });
-    for (const late of homework.late)
-      if (late.items.some((i) => i.status !== "done"))
-        out.push({
-          key: `${homework.homeworkId}-${late.date}`,
-          homework,
-          date: late.date,
-          late: true,
-          items: late.items,
-        });
-  }
-  return out;
-}
-
-const DICTATION_FORM: Record<PracticeDictationForm, string> = {
-  basic: "기본형",
-  advanced: "심화형",
-};
-
-/** «받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시» */
-function policyLine(policy: PracticeTodayHomework["policy"]): string {
-  if (policy.dictationScope === "none") return "받아쓰기 없음";
-  return [
-    `받아쓰기 ${DICTATION_FORM[policy.dictationForm]}`,
-    policy.dictationScope === "wrongOnly" ? "틀린 문항만" : null,
-    policy.retryBelowPass ? `${policy.passMark} 미만 다시` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-/** «2026 봄 · 변형 중» — 학년은 학생의 것이라 뺀다 */
-function homeworkTitle(item: PracticeTodayItem): string {
-  return [
-    item.year && item.round ? roundTitle(item.year, item.round) : null,
-    item.kind ? KIND_LONG[item.kind] : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-const monthDay = (date: string) => {
-  const [, m, d] = date.split("-").map(Number);
-  return `${m}월 ${d}일`;
-};
-
 interface Session {
   spec: SessionSpec;
   index: number;
@@ -166,9 +110,12 @@ interface Session {
   records: RoundEntry[];
 }
 
+/** 실전으로 풀 것 — 회차 하나, 또는 «실전처럼» 낸 과제의 하루 몫 */
+type ExamTarget = { set: PracticeSetSummary } | { portion: HomeworkPortion };
+
 /** 실전처럼 — 안내(밝은 판) → 도는 중(남색) → 끝(밝은 판) */
 type ExamStage =
-  | { at: "intro"; set: PracticeSetSummary; title: string }
+  | { at: "intro"; target: ExamTarget; title: string }
   | { at: "run"; view: PracticeExamView; title: string }
   | {
       at: "end";
@@ -209,6 +156,9 @@ export function ListeningPracticeApp({
   onPosition,
   owner,
   revised: revisedApp = false,
+  revisedLabel = false,
+  homeworkOnly = false,
+  openHomework,
   clock = realClock,
 }: {
   source: PracticeSource;
@@ -232,12 +182,24 @@ export function ListeningPracticeApp({
    */
   owner?: string;
   /**
-   * 시연 화면 전용 — 수정안(원장님 2026-12-14)을 학생처럼 처음부터. 이 화면에서 여는 혼자 연습 · 실전의 틀린 문항 연습이
-   * 모두 수정안 판(듣는 동안 문제 · 틀리면 곧장 받아쓰기 · 해석 · 기본형만)이다.
+   * 수정안(원장님 2026-12-14) — 이 화면에서 여는 혼자 연습 · 숙제 · 실전의 틀린 문항 연습이 모두 수정안 판(듣는 동안 문제 ·
+   * 틀리면 곧장 받아쓰기 · 해석 · 기본형만)이다. 운영 학생 화면 · 교사의 «학생 화면»은 늘 켠다(원장님 2026-12-22 «수정안으로
+   * 바꾸기» — 판의 흐름은 서버가 정하고 화면은 형 고르기를 숨긴다) · 시연은 «수정안» 줄에서만.
    */
   revised?: boolean;
+  /** 시연 화면 전용 — 수정안 판의 머리에 «수정안» 표를 단다(시연은 옛 흐름과 나란히 보인다) */
+  revisedLabel?: boolean;
+  /**
+   * 배정된 숙제만(원장님 2026-12-22 «배정된 숙제가 없으면 아무것도 할 수 없도록») — 운영 학생 화면. 학년 바꾸기 · «혼자 연습»
+   * 회차 목록 · «실전처럼»을 그리지 않고 숙제 묶음만(숙제 밖의 판 · 실전 시작은 서버도 403 `HOMEWORK_ONLY`). 이 기기에서 하던
+   * 실전은 «이어 하기»만 남긴다. 교사의 «학생 화면» · 시연은 끈다(회차 · 실전까지 열어 본다).
+   */
+  homeworkOnly?: boolean;
+  /** 영어듣기 첫 화면의 숙제 줄에서 왔다 — 처음 불러온 뒤 한 번 그 몫을 연다 */
+  openHomework?: { homeworkId: string; date: string };
 }) {
   const examKey = openExamKey(owner);
+  const listLabel = homeworkOnly ? "과제 목록으로" : "회차 목록으로";
   // 재생기는 한 벌 — memo 값은 React 가 버릴 수 있어 state 로 쥔다(검토 S12)
   const [own] = useState(() => (injected ? null : createAudioSegmentPlayer()));
   const player = injected ?? own!;
@@ -261,6 +223,7 @@ export function ListeningPracticeApp({
   // 회차 끝 — 숫자는 서버 기록(`GET records?setId=` · 검토 F8)을 받은 뒤에 그린다(null 은 받는 중)
   const [roundEnd, setRoundEnd] = useState<{
     title: string;
+    noRelisten?: boolean;
     summary: RoundSummary | null;
   } | null>(null);
   const gradeButton = useRef<HTMLButtonElement>(null);
@@ -315,6 +278,10 @@ export function ListeningPracticeApp({
             title: `${roundTitle(set.year, set.round)} · ${gradeLabel(set.grade)} · ${KIND_LONG[set.kind]}`,
             form: revised || revisedApp ? "basic" : form,
             ...(revised || revisedApp ? { revised: true } : {}),
+            // 시연의 «단계 바로 가기»가 연 수정안 판도 시연 표
+            ...(revised || (revisedApp && revisedLabel)
+              ? { revisedLabel: true }
+              : {}),
             items: ordered.map((i) => ({
               setId: set.setId,
               itemId: i.itemId,
@@ -329,7 +296,7 @@ export function ListeningPracticeApp({
         setError(practiceErrorLine(reason));
       }
     },
-    [player, source, onPosition, revisedApp],
+    [player, source, onPosition, revisedApp, revisedLabel],
   );
 
   useEffect(() => {
@@ -359,6 +326,15 @@ export function ListeningPracticeApp({
     };
   }, [exam, session, source, reload, examKey]);
 
+  /** 받은 판을 연다 — 과제의 판은 이미 끝났으면 곧장 결과(다시 보기 · 나가 있는 동안 시각으로 끝난 판) */
+  function showExam(view: PracticeExamView, title: string) {
+    setExam(
+      view.homework && view.finished
+        ? { at: "end", view, title, elapsedMs: null }
+        : { at: "run", view, title },
+    );
+  }
+
   async function resumeExam(memo: { examId: string; title: string }) {
     if (examBusy) return;
     setExamBusy(true);
@@ -366,7 +342,7 @@ export function ListeningPracticeApp({
     try {
       const view = await source.getExam(memo.examId);
       onPosition?.(null);
-      setExam({ at: "run", view, title: memo.title });
+      showExam(view, memo.title);
     } catch (reason) {
       setError(practiceErrorLine(reason));
     } finally {
@@ -377,12 +353,26 @@ export function ListeningPracticeApp({
   const jumped = useRef(false);
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      source.sets(),
-      source.studentGrade(),
-      // 숙제를 못 읽어도 혼자 연습은 연다
-      source.today().catch(() => null),
-    ]).then(
+    const load: Promise<
+      [
+        PracticeSetSummary[],
+        ListeningPracticeGrade | null,
+        PracticeToday | null,
+      ]
+    > = homeworkOnly
+      ? // 과제만 — 과제를 못 읽으면 알린다 · 회차 목록은 과제의 이름에만 쓴다(못 읽어도 연다) · 학년은 묻지 않는다
+        Promise.all([
+          source.sets().catch((): PracticeSetSummary[] => []),
+          null,
+          source.today(),
+        ])
+      : Promise.all([
+          source.sets(),
+          source.studentGrade(),
+          // 숙제를 못 읽어도 혼자 연습은 연다
+          source.today().catch(() => null),
+        ]);
+    load.then(
       ([list, own, homework]) => {
         if (cancelled) return;
         setToday(homework);
@@ -415,12 +405,35 @@ export function ListeningPracticeApp({
     return () => {
       cancelled = true;
     };
-  }, [source, reload, start, startAt]);
+  }, [source, reload, start, startAt, homeworkOnly]);
+
+  // 창에 돌아오면 숙제를 다시 읽는다(선생님이 그사이 숙제를 걸거나 거둘 수 있다) — 목록에 있을 때만
+  const onList = !session && !exam && !roundEnd;
+  useEffect(() => {
+    if (!onList) return;
+    const again = () => {
+      if (document.visibilityState !== "hidden") setReload((n) => n + 1);
+    };
+    window.addEventListener("focus", again);
+    document.addEventListener("visibilitychange", again);
+    return () => {
+      window.removeEventListener("focus", again);
+      document.removeEventListener("visibilitychange", again);
+    };
+  }, [onList]);
 
   const titleOf = (set: PracticeSetSummary) =>
     `${roundTitle(set.year, set.round)} · ${gradeLabel(set.grade)} · ${KIND_LONG[set.kind]}`;
 
   function startHomework(portion: HomeworkPortion) {
+    if (isExamPortion(portion)) {
+      const title = examPortionTitle(portion);
+      setError("");
+      setExamError("");
+      if (portion.exam) void resumeExam({ examId: portion.exam.examId, title });
+      else setExam({ at: "intro", target: { portion }, title });
+      return;
+    }
     const items = portion.items
       .filter((i) => i.status !== "done")
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
@@ -433,10 +446,14 @@ export function ListeningPracticeApp({
     setSession({
       spec: {
         mode: "homework",
-        title: set ? titleOf(set) : homeworkTitle(first) || "숙제",
+        title: set ? titleOf(set) : homeworkTitle(first) || "과제",
         homeworkId: portion.homework.homeworkId,
         homeworkDate: portion.date,
+        ...(practiceRelistens(portion.homework.policy.steps) === false
+          ? { noRelisten: true }
+          : {}),
         ...(revisedApp ? { revised: true } : {}),
+        ...(revisedApp && revisedLabel ? { revisedLabel: true } : {}),
         items: items.map((i) => ({
           setId: i.setId,
           itemId: i.itemId,
@@ -449,12 +466,24 @@ export function ListeningPracticeApp({
     });
   }
 
-  async function beginExam(set: PracticeSetSummary, title: string) {
+  async function beginExam(target: ExamTarget, title: string) {
     if (examBusy) return;
     setExamBusy(true);
     setExamError("");
     player.unlock();
     try {
+      if ("portion" in target) {
+        // 이 기기의 «하던 실전» 표지는 쓰지 않는다 — 과제 목록이 서버의 판을 안다
+        const { homework, date } = target.portion;
+        const view = await source.startHomeworkExam({
+          homeworkId: homework.homeworkId,
+          homeworkDate: date,
+        });
+        onPosition?.(null);
+        showExam(view, title);
+        return;
+      }
+      const { set } = target;
       const view = await source.startExam(set.setId);
       // 끝나지 않은 실전이 있으면 서버가 그 판을 돌려준다 — 그 회차의 이름으로
       const own = sets?.find((x) => x.setId === view.setId);
@@ -494,9 +523,11 @@ export function ListeningPracticeApp({
     [source, examKey],
   );
 
-  /** 실전 끝의 «틀린 문항 연습하기» — 틀린 문항만 다시 듣기부터(남색) */
+  /** 실전 끝의 «틀린 문항 연습하기» — 틀린 문항만 다시 듣기부터(남색). 과제의 판이면 그 과제의 단계대로, 아직 안 해 본 것만 */
   function practiceWrong(view: PracticeExamView, title: string) {
-    const wrong = [...(view.wrong ?? [])].sort((a, b) => a.number - b.number);
+    const wrong = (view.wrong ?? [])
+      .filter((w) => !w.practiced)
+      .sort((a, b) => a.number - b.number);
     if (!wrong.length) return;
     player.unlock();
     setExam(null);
@@ -504,11 +535,20 @@ export function ListeningPracticeApp({
       spec: {
         mode: "wrong",
         title,
-        form: remembered(FORM_KEY, ["basic", "advanced"] as const) ?? "basic",
+        ...(view.homework
+          ? {
+              homeworkId: view.homework.homeworkId,
+              homeworkDate: view.homework.date,
+            }
+          : {
+              form:
+                remembered(FORM_KEY, ["basic", "advanced"] as const) ?? "basic",
+            }),
         fromExamId: view.examId,
         ...(revisedApp ? { revised: true } : {}),
+        ...(revisedApp && revisedLabel ? { revisedLabel: true } : {}),
         items: wrong.map((w) => ({
-          setId: view.setId,
+          setId: w.setId,
           itemId: w.itemId,
           number: w.number,
         })),
@@ -530,6 +570,20 @@ export function ListeningPracticeApp({
     // 한 번만 — 부르는 함수들은 매 그림마다 새로 지어지지만 처음 받은 회차로 연다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [devOpen, sets, today]);
+  // 영어듣기 첫 화면의 숙제 줄에서 왔다 — 숙제를 받은 뒤 한 번 그 몫을 연다(없거나 다 한 몫이면 목록 그대로)
+  const homeworkOpened = useRef(false);
+  useEffect(() => {
+    if (!openHomework || homeworkOpened.current || !sets || !today) return;
+    homeworkOpened.current = true;
+    const portion = homeworkPortions(today).find(
+      (p) =>
+        p.homework.homeworkId === openHomework.homeworkId &&
+        p.date === openHomework.date,
+    );
+    if (portion) void Promise.resolve().then(() => startHomework(portion));
+    // 한 번만 — 처음 받은 숙제로 연다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openHomework, sets, today]);
   function openDev(
     devOpen: PracticeDevOpen,
     sets: PracticeSetSummary[],
@@ -585,7 +639,7 @@ export function ListeningPracticeApp({
       }
       case "examIntro": {
         const set = setOf(devOpen.setId);
-        if (set) setExam({ at: "intro", set, title: titleOf(set) });
+        if (set) setExam({ at: "intro", target: { set }, title: titleOf(set) });
         return;
       }
       case "exam": {
@@ -633,11 +687,12 @@ export function ListeningPracticeApp({
     const local = summarizeRound(records, spec.items.length);
     const setIds = [...new Set(spec.items.map((i) => i.setId))];
     // 실전 뒤 «틀린 문항 연습하기»는 이번 판의 기록으로(서버의 «한 번에»는 실전의 첫 답이라 늘 0 — 보고서)
+    const { title, noRelisten } = spec;
     if (spec.mode === "wrong" || !setIds.length) {
-      setRoundEnd({ title: spec.title, summary: local });
+      setRoundEnd({ title, noRelisten, summary: local });
       return;
     }
-    setRoundEnd({ title: spec.title, summary: null });
+    setRoundEnd({ title, noRelisten, summary: null });
     const found = await Promise.all(
       setIds.map((id) => source.roundRecord(id).catch(() => null)),
     );
@@ -650,7 +705,7 @@ export function ListeningPracticeApp({
         : homeworkSummaryFrom(known, spec.items);
     setRoundEnd((now) =>
       now && now.title === spec.title && now.summary === null
-        ? { title: spec.title, summary: summary ?? local }
+        ? { title, noRelisten, summary: summary ?? local }
         : now,
     );
   }
@@ -659,7 +714,9 @@ export function ListeningPracticeApp({
     return (
       <RoundEnd
         title={roundEnd.title}
+        noRelisten={roundEnd.noRelisten}
         summary={roundEnd.summary}
+        listLabel={listLabel}
         onList={() => setRoundEnd(null)}
       />
     );
@@ -680,21 +737,31 @@ export function ListeningPracticeApp({
         exam={exam.view}
         title={exam.title}
         elapsedMs={exam.elapsedMs}
+        listLabel={listLabel}
         onList={() => {
           setExam(null);
           setReload((n) => n + 1);
         }}
-        onPractice={() => practiceWrong(exam.view, exam.title)}
+        // 숙제만 — 혼자 한 실전의 틀린 문항 연습은 숙제 밖의 판이라 서버가 닫는다(하던 실전을 끝낸 뒤에는 결과만)
+        onPractice={
+          homeworkOnly && !exam.view.homework
+            ? undefined
+            : () => practiceWrong(exam.view, exam.title)
+        }
       />
     );
   if (exam?.at === "intro")
     return (
       <ExamIntro
         title={exam.title}
-        total={exam.set.items}
+        total={
+          "portion" in exam.target
+            ? exam.target.portion.items.length
+            : exam.target.set.items
+        }
         error={examError}
         busy={examBusy}
-        onStart={() => void beginExam(exam.set, exam.title)}
+        onStart={() => void beginExam(exam.target, exam.title)}
         onBack={() => {
           setExam(null);
           setExamError("");
@@ -738,6 +805,66 @@ export function ListeningPracticeApp({
       />
     );
 
+  const portions = homeworkPortions(today);
+  const homeworkCard = (portion: HomeworkPortion) => {
+    const first = portion.items[0];
+    const left = portionLeft(portion);
+    const going = portion.items.some((i) => i.status !== "todo");
+    return (
+      <div key={portion.key} className={s.hw} role="group" aria-label="과제">
+        <span>
+          {portion.late ? `과제 · ${monthDay(portion.date)} 몫` : "과제 · 오늘"}
+        </span>
+        <b>{first ? homeworkTitle(first) : "과제"}</b>
+        <p>{portionLine(portion)}</p>
+        {left.length || portion.exam?.finished ? (
+          <button
+            type="button"
+            className={`${s.btn} ${left.length ? s.pri : ""}`}
+            disabled={examBusy}
+            onClick={() => startHomework(portion)}
+          >
+            {left.length ? (going ? "이어 하기" : "시작") : "결과 보기"}
+          </button>
+        ) : null}
+      </div>
+    );
+  };
+  const homeworkCards = portions.map(homeworkCard);
+  /** 이 기기에서 하던 실전 — 숙제만이어도 «이어 하기»로 끝낸다(새 실전은 서버가 닫는다) */
+  const examCard = (
+    <div className={s.ex}>
+      <div>
+        <h2>실전처럼</h2>
+        <p>
+          {openExam
+            ? `하던 실전 · ${openExam.title}`
+            : `${itemCount}문항을 시험처럼 한 번에 · 대화는 한 번씩`}
+        </p>
+      </div>
+      {openExam ? (
+        <button
+          ref={examButton}
+          type="button"
+          className={`${s.btn} ${s.pri}`}
+          disabled={examBusy}
+          onClick={() => void resumeExam(openExam)}
+        >
+          이어 하기
+        </button>
+      ) : (
+        <button
+          ref={examButton}
+          type="button"
+          className={s.btn}
+          onClick={() => setExamPick(true)}
+        >
+          열기
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <main className={s.app} aria-labelledby="listening-practice-title">
       <div className={s.pagehead}>
@@ -748,7 +875,32 @@ export function ListeningPracticeApp({
           {error}
         </p>
       ) : null}
-      {sets === null || grade === null ? (
+      {homeworkOnly ? (
+        sets === null || today === null ? (
+          error ? null : (
+            <p className={s.origin} role="status">
+              과제를 불러오는 중입니다.
+            </p>
+          )
+        ) : (
+          <>
+            {portions.length === 0 ? (
+              <p className={s.origin}>
+                배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.
+              </p>
+            ) : portionsDone(portions) ? (
+              <>
+                <p className={s.origin}>오늘 과제를 마쳤습니다.</p>
+                {/* 끝난 «실전처럼» 과제만 남긴다 — 결과와 틀린 문항 연습으로 가는 길 */}
+                {portions.filter((p) => p.exam?.finished).map(homeworkCard)}
+              </>
+            ) : (
+              homeworkCards
+            )}
+            {openExam ? examCard : null}
+          </>
+        )
+      ) : sets === null || grade === null ? (
         error ? null : (
           <p className={s.origin} role="status">
             회차를 불러오는 중입니다.
@@ -768,39 +920,7 @@ export function ListeningPracticeApp({
               바꾸기
             </button>
           </div>
-          {homeworkPortions(today).map((portion) => {
-            const first = portion.items[0];
-            const left = portion.items.filter((i) => i.status !== "done");
-            const going = portion.items.some((i) => i.status !== "todo");
-            return (
-              <div
-                key={portion.key}
-                className={s.hw}
-                role="group"
-                aria-label="숙제"
-              >
-                <span>
-                  {portion.late
-                    ? `숙제 · ${monthDay(portion.date)} 몫`
-                    : "숙제 · 오늘"}
-                </span>
-                <b>{first ? homeworkTitle(first) : "숙제"}</b>
-                <p>
-                  {policyLine(portion.homework.policy)}
-                  {left.length ? "" : " · 끝냈습니다"}
-                </p>
-                {left.length ? (
-                  <button
-                    type="button"
-                    className={`${s.btn} ${s.pri}`}
-                    onClick={() => startHomework(portion)}
-                  >
-                    {going ? "이어 하기" : "시작"}
-                  </button>
-                ) : null}
-              </div>
-            );
-          })}
+          {homeworkCards}
           <p className={s.lh}>
             혼자 연습
             <span>한 번에 맞힌 수 · {itemCount}문항</span>
@@ -857,38 +977,7 @@ export function ListeningPracticeApp({
           ) : (
             <p className={s.origin}>이 학년의 회차가 아직 없습니다.</p>
           )}
-          {groups.length ? (
-            <div className={s.ex}>
-              <div>
-                <h2>실전처럼</h2>
-                <p>
-                  {openExam
-                    ? `하던 실전 · ${openExam.title}`
-                    : `${itemCount}문항을 시험처럼 한 번에 · 대화는 한 번씩`}
-                </p>
-              </div>
-              {openExam ? (
-                <button
-                  ref={examButton}
-                  type="button"
-                  className={`${s.btn} ${s.pri}`}
-                  disabled={examBusy}
-                  onClick={() => void resumeExam(openExam)}
-                >
-                  이어 하기
-                </button>
-              ) : (
-                <button
-                  ref={examButton}
-                  type="button"
-                  className={s.btn}
-                  onClick={() => setExamPick(true)}
-                >
-                  열기
-                </button>
-              )}
-            </div>
-          ) : null}
+          {groups.length ? examCard : null}
           {originNote ? <p className={s.origin}>{originNote}</p> : null}
         </>
       )}
@@ -934,7 +1023,7 @@ export function ListeningPracticeApp({
           onPick={(set, title) => {
             setExamPick(false);
             setExamError("");
-            setExam({ at: "intro", set, title });
+            setExam({ at: "intro", target: { set }, title });
           }}
         />
       ) : null}

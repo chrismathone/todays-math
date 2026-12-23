@@ -38,6 +38,21 @@ function gradeLadder(grade: string): string[] {
 }
 
 /**
+ * 단원 재료에서 판에 없는 답 하나 — 유형을 먼저 고르게 뽑는다(식이 많은 유형만 나오지 않게).
+ * 재료가 없거나 답이 바닥나면 null — 부르는 쪽이 학년 식으로 채운다.
+ */
+export function crushPoolItem(
+  pool: readonly CrushItem[],
+  rng: ArcadeRng,
+  taken: ReadonlySet<number>,
+): CrushItem | null {
+  const open = pool.filter((item) => !taken.has(item.answer));
+  if (!open.length) return null;
+  const kind = rng.pick([...new Set(open.map((item) => item.kind))]);
+  return rng.pick(open.filter((item) => item.kind === kind));
+}
+
+/**
  * 판에 들어갈 식 하나. `taken` 은 지금 판에 있는 답(켜진 블록 포함)이다 — 같은 답이 화면에 둘 있으면
  * 한 번 계산한 답(또는 흔한 수)을 되풀이해 치는 것만으로 블록이 켜진다(원장님 2026-12-12 «같은 답이 화면에 없도록»).
  * 중3(답 38가지) · 초6(48가지)처럼 답의 가짓수가 판(54칸)보다 적은 학년은 판이 차면 아래 학년의 식으로 채운다.

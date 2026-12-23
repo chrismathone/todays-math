@@ -13,6 +13,7 @@ import {
   type ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
 import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
+import type { PracticeHomeworkMode } from "@/contracts/listeningPracticeSteps.contract";
 import type { ItemRecord } from "@/lib/english/listening/practice/flow";
 import {
   addDays,
@@ -291,6 +292,45 @@ export function fabricatedSet(
   };
 }
 
+/**
+ * 지어낸 발문 — «예시 · »로 시작해 가짜라는 것이 드러난다. 목록(`demoItems.ts`)과 본문이 같은 글을 쓴다.
+ * 유형마다 둘 · 긴 것 하나(목록이 긴 발문을 어떻게 자르는지 보는 자리).
+ */
+const PROMPTS: Record<string, readonly string[]> = {
+  gist: [
+    "무엇에 관한 이야기인지 고르시오.",
+    "남자가 하는 말의 요지를 고르시오.",
+  ],
+  purpose: [
+    "여자가 전화한 까닭을 고르시오.",
+    "안내 방송을 하는 까닭을 고르시오.",
+  ],
+  opinion: ["남자의 생각으로 알맞은 것을 고르시오.", "여자의 의견을 고르시오."],
+  detail: [
+    "남자가 할 일을 고르시오.",
+    "행사에 관한 말 가운데 맞지 않는 것을 고르시오.",
+    "두 사람이 학교 텃밭에 심을 것을 정하면서 나눈 이야기를 끝까지 듣고, 여자가 토요일 아침에 한 선생님을 만나기 전에 먼저 하기로 한 일로 가장 알맞은 것을 고르시오. 단, 남자가 하기로 한 일은 답이 아닙니다.",
+  ],
+  inference: ["여자가 이어서 할 일을 짐작해 고르시오."],
+  number: ["남자가 낼 돈을 고르시오.", "두 사람이 만날 시각을 고르시오."],
+  relationship: ["두 사람의 사이를 고르시오."],
+  location: ["두 사람이 있는 곳을 고르시오."],
+  emotion: ["여자의 기분을 고르시오."],
+  sequence: ["일이 일어난 차례를 고르시오."],
+  reply: [
+    "여자의 마지막 말에 이어질 남자의 말을 고르시오.",
+    "알맞은 대답을 고르시오.",
+  ],
+  visual: [
+    "그림에서 두 사람이 찾는 것을 고르시오.",
+    "표를 보면서 두 사람이 고른 것을 고르시오.",
+  ],
+};
+export function demoPrompt(type: string, seed: string): string {
+  const list = PROMPTS[type] ?? PROMPTS.detail!;
+  return `예시 · ${list[hash(seed) % list.length]}`;
+}
+
 /** 지어낸 영어 문장 — 기출 대본이 아니다 */
 const LINES: [string, string, string][] = [
   [
@@ -388,7 +428,7 @@ export function fabricatedPracticeSet(set: DemoSet): ListeningPracticeSet {
         itemId: item.itemId,
         number: item.number,
         type: item.type as ListeningPracticeSet["items"][number]["type"],
-        stemKo: `지어낸 발문 · ${item.number}번`,
+        stemKo: demoPrompt(item.type, item.itemId),
         choices: Array.from({ length: item.choices }, (_, k) => ({
           kind: "text" as const,
           text: `지어낸 보기 ${k + 1}`,
@@ -433,6 +473,8 @@ export interface DemoHomework {
   classKey: DemoClassKey | null;
   /** 반 밖에서 따로 넣은 학생(이름) */
   extra?: readonly string[];
+  /** 푸는 방식 — 없으면 한 문항씩 */
+  mode?: PracticeHomeworkMode;
 }
 const base = {
   dictationForm: "basic" as const,
@@ -497,6 +539,16 @@ export const DEMO_HOMEWORKS: DemoHomework[] = [
     },
   },
 ];
+/** «실전처럼» 장면의 숙제 — 기본 셋에서 중2 반의 과제만 «실전처럼»으로 낸 것(받아쓰기 없음) */
+export const DEMO_EXAM_HOMEWORKS: DemoHomework[] = DEMO_HOMEWORKS.map((h) =>
+  h.classKey === "mid2"
+    ? {
+        ...h,
+        mode: "exam",
+        settings: { ...h.settings, dictationScope: "none" },
+      }
+    : h,
+);
 /** 큰 반 장면의 숙제 — 기본 셋 + 매일 숙제(30명) + 월 ~ 토 숙제(그중 여섯 명 · 합격선 80) */
 export const DEMO_BIG_HOMEWORKS: DemoHomework[] = [
   ...DEMO_HOMEWORKS,
@@ -778,13 +830,16 @@ export function demoRecords(
       const next = rng(`records:${homework.homeworkId}:${student.id}`);
       let novemberIndex = 0;
       for (const date of dates) {
-        const mark = plannedMark(
+        const planned = plannedMark(
           homework,
           student.name,
           date,
           date < "2026-12-01" ? novemberIndex : -1,
           next,
         );
+        // «실전처럼»은 하루 몫을 끝까지 쳐야 기록이 된다 — 일부만 한 날이 없다
+        const mark =
+          homework.mode === "exam" && planned === "p" ? "o" : planned;
         if (date >= "2026-11-01" && date < "2026-12-01") novemberIndex++;
         if (mark === "x" || mark === "t") continue;
         const plan = planForDate(homework.settings, sequence, date);

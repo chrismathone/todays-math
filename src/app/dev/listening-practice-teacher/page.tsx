@@ -5,7 +5,7 @@
  * 개발 서버에 `LISTENING_PRACTICE_DEV_ROOT` 가 있으면 그 폴더의 세트(음원 · 그림은 학생 시연의 `media/` 길, 세트 한 벌은
  * 옆 `set/{id}` 길), 없으면(운영 포함) 세트 저장소의 지금 판(학생 시연과 같은 원장 전용 `preview/` 길) — 2026-12-14 운영에 넣음.
  * 빈 자리는 지어낸 세트로 채운다.
- * `?scene=big` 은 큰 반 장면(30명 매일 숙제 · 숙제 둘 — 인쇄 잘림 재기) · `?today=2026-12-01` 은 그날을 오늘로.
+ * `?scene=exam` 은 중2 과제를 «실전처럼»으로 낸 장면 · `?scene=big` 은 큰 반 장면(30명 매일 숙제 · 숙제 둘 — 인쇄 잘림 재기) · `?today=2026-12-01` 은 그날을 오늘로.
  * 🔴 운영 세트를 읽으니 최고관리자와 시연 계정(`LISTENING_DEMO_VIEWER_IDS`)만 — 학생 시연과 같은 관문.
  */
 import { notFound } from "next/navigation";
@@ -60,9 +60,10 @@ export default async function PracticeTeacherDevPage({
     ))
   )
     notFound();
-  // `?scene=big` — 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) · `?today=YYYY-MM-DD` — 달 첫날 띠 등
+  // `?scene=exam` — 중2 과제를 «실전처럼»으로 낸 장면 · `?scene=big` — 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) · `?today=YYYY-MM-DD` — 달 첫날 띠 등
   const query = await searchParams;
-  const scene = query.scene === "big" ? "big" : "default";
+  const scene =
+    query.scene === "big" || query.scene === "exam" ? query.scene : "default";
   const today = /^\d{4}-\d{2}-\d{2}$/.test(query.today ?? "")
     ? query.today
     : undefined;
@@ -76,17 +77,17 @@ export default async function PracticeTeacherDevPage({
     real = library.origin === "fake" ? [] : library.sets.map(demoSet);
     originNote =
       library.origin === "fake"
-        ? "개발 자료 없음(LISTENING_PRACTICE_DEV_ROOT) — 세트는 모두 지어낸 것 · 음원 없음."
+        ? "개발 자료 없음(LISTENING_PRACTICE_DEV_ROOT) — 세트는 모두 지어낸 것 · 소리는 신호음."
         : `개발 자료 — 세트 ${real.length}개` +
           (library.skipped.length
             ? ` · 건너뜀 ${library.skipped.length}`
             : "") +
-          " · 빈 회차는 지어낸 세트(음원 없음)";
+          " · 빈 회차는 지어낸 세트(소리는 신호음)";
   } else {
     const { practiceCatalog } =
       await import("@/lib/english/listening/practice/runtime.server");
     real = (await practiceCatalog.list()).map(({ set }) => demoSet(set));
-    originNote = `운영 자료 — 세트 ${real.length}개 · 빈 회차는 지어낸 세트(음원 없음)`;
+    originNote = `운영 자료 — 세트 ${real.length}개 · 빈 회차는 지어낸 세트(소리는 신호음)`;
   }
   return (
     <PracticeTeacherDevClient

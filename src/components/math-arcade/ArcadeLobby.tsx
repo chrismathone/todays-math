@@ -3,6 +3,7 @@
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
+  ARCADE_CATEGORIES,
   ARCADE_GAMES,
   ARCADE_GAME_IDS,
   type ArcadeGameId,
@@ -107,41 +108,54 @@ export function ArcadeLobby({
               : "오늘 학습을 마쳐서 오락실이 열렸어요"}
         </span>
       </div>
-      <ul className={s.games}>
-        {ARCADE_GAME_IDS.map((id) => {
-          const info = ARCADE_GAMES[id];
-          const record = best[id];
-          return (
-            <li key={id} className={s.game} data-game={id}>
-              <div className={s.cover} aria-hidden="true">
-                <span className={s.thumb} data-mark={id}>
-                  {info.mark}
-                </span>
-              </div>
-              <div className={s.gameText}>
-                <div className={s.gameName}>
-                  {info.name}
-                  {id === "nextLine" && showDemoTag ? (
-                    <span className={s.demoTag}>중1 시연</span>
+      {ARCADE_CATEGORIES.map((category) => (
+        <section
+          key={category.id}
+          className={s.category}
+          aria-labelledby={`arcade-${category.id}`}
+        >
+          <h2 id={`arcade-${category.id}`} className={s.categoryTitle}>
+            {category.label}
+          </h2>
+          <ul className={s.games}>
+            {ARCADE_GAME_IDS.filter(
+              (id) => ARCADE_GAMES[id].category === category.id,
+            ).map((id) => {
+              const info = ARCADE_GAMES[id];
+              const record = best[id];
+              return (
+                <li key={id} className={s.game} data-game={id}>
+                  <div className={s.cover} aria-hidden="true">
+                    <span className={s.thumb} data-mark={id}>
+                      {info.mark}
+                    </span>
+                  </div>
+                  <div className={s.gameText}>
+                    <div className={s.gameName}>
+                      {info.name}
+                      {id === "nextLine" && showDemoTag ? (
+                        <span className={s.demoTag}>중1 시연</span>
+                      ) : null}
+                    </div>
+                    <div className={s.gameLine}>{info.line}</div>
+                    {record ? <div className={s.gameLine}>{record}</div> : null}
+                  </div>
+                  {open ? (
+                    <button
+                      type="button"
+                      className={s.start}
+                      onClick={() => onStart(id)}
+                      aria-label={`${info.name} 시작`}
+                    >
+                      시작
+                    </button>
                   ) : null}
-                </div>
-                <div className={s.gameLine}>{info.line}</div>
-                {record ? <div className={s.gameLine}>{record}</div> : null}
-              </div>
-              {open ? (
-                <button
-                  type="button"
-                  className={s.start}
-                  onClick={() => onStart(id)}
-                  aria-label={`${info.name} 시작`}
-                >
-                  시작
-                </button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

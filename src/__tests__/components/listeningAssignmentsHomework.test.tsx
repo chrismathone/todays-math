@@ -1,0 +1,161 @@
+/**
+ * 학생의 «영어듣기» 첫 화면 — 배정된 것의 한 목록(원장님 2026-12-22 «선생님의 배정화면과 학생의 듣기 화면을 완전하게 연동»).
+ *
+ *  - 듣기평가 연습의 숙제 몫(오늘 · 받는 기한 안의 늦은 몫)과 기존 듣기 과제를 한 목록에 — «듣기평가 연습» 입구 카드는 없다.
+ *  - 숙제 줄의 단추는 그 몫을 바로 여는 주소(`/learn/english-listening/practice?homework=&date=`).
+ *  - 둘 다 없으면 빈 상태 한 줄 · 숙제를 다 했으면 «오늘 숙제를 마쳤습니다.»
+ *  - 창에 돌아오면 다시 읽는다.
+ *  - 연습 스위치가 꺼져 있으면 연습 API 를 부르지 않는다(지금 그대로).
+ */
+import { act, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { ListeningAssignments } from "@/components/learn/english-listening/ListeningAssignments";
+import type { PracticeToday } from "@/components/learn/english-listening/practice/types";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const HW = "3c9d1e2f-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
+const SET = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e01";
+const item = (n: number, status: "todo" | "doing" | "done") => ({
+  setId: SET,
+  itemId: `7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e1${n}`,
+  grade: "middle2" as const,
+  year: 2026,
+  round: 1,
+  kind: "original" as const,
+  number: n,
+  type: "number",
+  runId: null,
+  status,
+});
+const today = (
+  items: ReturnType<typeof item>[],
+  late: PracticeToday["homeworks"][number]["late"] = [],
+): PracticeToday => ({
+  date: "2026-12-22",
+  homeworks: [
+    {
+      homeworkId: HW,
+      policy: {
+        dictationScope: "wrongOnly",
+        dictationForm: "basic",
+        passMark: 70,
+        retryBelowPass: true,
+      },
+      items,
+      late,
+    },
+  ],
+});
+const ASSIGNMENT = {
+  id: "5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+  title: "3단원 듣기",
+  mode: "practice",
+  audioSource: "student_device",
+  opensAt: "2026-12-20T00:00:00.000Z",
+  closesAt: "2026-12-29T00:00:00.000Z",
+  status: "ready",
+};
+
+function stub(assignments: unknown[], practice: PracticeToday | null) {
+  const fetcher = vi.fn(async (input: string) => {
+    const url = String(input);
+    if (url.startsWith("/api/english/learn/listening/practice/today"))
+      return Response.json(practice ?? { date: "2026-12-22", homeworks: [] });
+    if (url === "/api/english/learn/listening")
+      return Response.json({ data: assignments });
+    return Response.json(
+      { error: { code: "NOT_FOUND", message: "없음" } },
+      { status: 404 },
+    );
+  });
+  vi.stubGlobal("fetch", fetcher);
+  return fetcher;
+}
+
+describe("영어듣기 첫 화면 — 배정된 것의 한 목록", () => {
+  it("숙제 몫과 듣기 과제가 한 목록 · 입구 카드는 없다 · 숙제 줄은 그 몫을 바로 연다", async () => {
+    stub([ASSIGNMENT], today([item(1, "todo"), item(2, "todo")]));
+    render(<ListeningAssignments practice />);
+    const list = await screen.findByRole("list", { name: "배정된 듣기" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByText("듣기평가 과제 · 오늘")).toBeTruthy();
+    expect(within(rows[0]!).getByText("2026 봄 · 실제 기출")).toBeTruthy();
+    expect(
+      within(rows[0]!).getByRole("link", { name: "시작" }).getAttribute("href"),
+    ).toBe(`/learn/english-listening/practice?homework=${HW}&date=2026-12-22`);
+    expect(within(rows[1]!).getByText("3단원 듣기")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "듣기평가 연습" })).toBeNull();
+    expect(screen.queryByText("회차 연습 · 실전처럼 · 듣기 과제")).toBeNull();
+  });
+
+  it("하던 몫은 «이어 하기» · 늦은 몫은 날짜로 · 다 한 오늘 몫은 줄이 없다", async () => {
+    stub(
+      [],
+      today(
+        [item(1, "done"), item(2, "done")],
+        [{ date: "2026-12-19", items: [item(1, "doing"), item(2, "todo")] }],
+      ),
+    );
+    render(<ListeningAssignments practice />);
+    const list = await screen.findByRole("list", { name: "배정된 듣기" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(
+      within(rows[0]!).getByText("듣기평가 과제 · 12월 19일 몫"),
+    ).toBeTruthy();
+    expect(
+      within(rows[0]!)
+        .getByRole("link", { name: "이어 하기" })
+        .getAttribute("href"),
+    ).toBe(`/learn/english-listening/practice?homework=${HW}&date=2026-12-19`);
+  });
+
+  it("둘 다 없으면 빈 상태 한 줄", async () => {
+    stub([], null);
+    render(<ListeningAssignments practice />);
+    expect(
+      await screen.findByText(
+        "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "배정된 듣기" })).toBeNull();
+  });
+
+  it("오늘 숙제를 다 했고 다른 것이 없으면 «오늘 숙제를 마쳤습니다.»", async () => {
+    stub([], today([item(1, "done"), item(2, "done")]));
+    render(<ListeningAssignments practice />);
+    expect(await screen.findByText("오늘 과제를 마쳤습니다.")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "배정된 듣기" })).toBeNull();
+  });
+
+  it("창에 돌아오면 다시 읽는다", async () => {
+    const fetcher = stub([], null);
+    render(<ListeningAssignments practice />);
+    await screen.findByText(
+      "배정된 과제가 없습니다. 선생님이 과제를 내면 여기에 표시됩니다.",
+    );
+    const calls = fetcher.mock.calls.length;
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(fetcher.mock.calls.length).toBe(calls + 2);
+  });
+
+  it("연습 스위치가 꺼져 있으면 연습 API 를 부르지 않는다 · 빈 상태는 지금 문구", async () => {
+    const fetcher = stub([], null);
+    render(<ListeningAssignments />);
+    expect(
+      await screen.findByText(
+        "배정된 듣기가 없습니다. 선생님이 자료를 배정하면 여기에 표시됩니다.",
+      ),
+    ).toBeTruthy();
+    expect(
+      fetcher.mock.calls.some(([url]) => String(url).includes("/practice")),
+    ).toBe(false);
+  });
+});

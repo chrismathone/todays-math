@@ -1,0 +1,745 @@
+/* 문제 제작 — Hi-fi H3(원장님 2026-12-22 확정). 색은 영어 제품의 --learn-* 만 쓴다(파랑을 섞지 않는다).
+   넓은 화면에서는 본문이 화면 바닥까지 차고 칸 안에서만 굴러간다 — [만들기]와 [초안 저장]이 늘 보인다. */
+.maker {
+  container: maker / inline-size;
+  min-width: 0;
+  color: var(--learn-ink, #172b4d);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  --panel-line: #d8e0ed;
+}
+.maker *,
+.picker * {
+  box-sizing: border-box;
+}
+.maker [hidden] {
+  display: none;
+}
+.maker :is(button, input, select, textarea, summary):focus-visible,
+.picker :is(button, input, select):focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 2px;
+}
+.maker button,
+.picker button {
+  font-family: inherit;
+}
+.maker button:disabled {
+  cursor: not-allowed;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 머리 ── */
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+.headActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+.tabs button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--panel-line, #d8e0ed);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tabs button[aria-current="page"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.primary,
+.outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.primary {
+  background: var(--learn-accent);
+  color: #fff;
+}
+.primary:hover:not(:disabled) {
+  background: var(--learn-accent-hover);
+}
+.outline {
+  border-color: var(--learn-control);
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+}
+.outline:hover:not(:disabled) {
+  background: var(--learn-soft);
+}
+.outline[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.primary:disabled,
+.outline:disabled {
+  opacity: 0.5;
+}
+/* 칸 안의 작은 단추 — 밑줄 글자 대신 상자(원장님 2026-12-22 «버튼형식으로. 전부 통일») */
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 작업실 공통 규칙이 단추 높이를 이 값으로 키운다 */
+  --control-height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font-size: 13px;
+  font-weight: 600;
+}
+.textButton:hover:not(:disabled) {
+  background: var(--learn-soft);
+}
+.textButton:disabled {
+  opacity: 0.5;
+}
+.select,
+.examSelect {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.select {
+  width: 100%;
+}
+.examSelect {
+  width: 260px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.select:disabled,
+.examSelect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── 알림 줄 ── */
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.strip[data-tone="danger"],
+.alert {
+  border: 1px solid var(--learn-danger, #b42318);
+  background: var(--learn-danger-bg, #fff0ee);
+  color: var(--learn-danger, #b42318);
+}
+.alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.alert p {
+  margin: 0;
+}
+.alert ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.hint,
+.meta {
+  margin: 0;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+}
+.meta {
+  white-space: nowrap;
+}
+
+/* ── 붙은 단추 ── */
+.seg {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+}
+.seg > * {
+  min-height: 42px;
+}
+.seg > * + * {
+  border-left: 1px solid var(--learn-control);
+}
+.seg button,
+.seg label span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 42px;
+  padding: 0 13px;
+  color: var(--learn-muted, #596c86);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seg button {
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: none;
+}
+.seg button:first-child {
+  border-left: 0;
+}
+.seg label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+.seg label span {
+  padding: 0 6px;
+}
+.seg input,
+.chips input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.seg button:hover:not(:disabled),
+.seg label:hover input:not(:disabled) + span,
+.chips label:hover input:not(:disabled) + span {
+  background: var(--learn-soft);
+}
+.seg button[aria-pressed="true"],
+.seg input:checked + span {
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.seg input:focus-visible + span,
+.seg button:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: -3px;
+}
+.seg button:disabled,
+.seg input:disabled + span,
+.chips input:disabled + span {
+  opacity: 0.5;
+}
+.seg label:has(input:disabled),
+.chips label:has(input:disabled) {
+  cursor: not-allowed;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips label {
+  position: relative;
+  cursor: pointer;
+}
+.chips label span {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  color: var(--learn-muted, #596c86);
+  font-weight: 600;
+}
+.chips input:checked + span {
+  border-color: var(--learn-accent);
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+}
+.chips input:focus-visible + span {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 2px;
+}
+
+/* ── 본문 ── */
+.board {
+  height: max(440px, calc(100dvh - var(--maker-top, 72px) - 16px));
+  min-width: 0;
+}
+.compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 560px;
+  gap: 12px;
+  height: 100%;
+}
+.source,
+.conditions,
+.result,
+.summary {
+  min-width: 0;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px 20px;
+}
+.sourceHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sourceTitle {
+  min-width: 0;
+}
+.sourceActions {
+  margin-left: auto;
+}
+.maker .sourceText {
+  flex: 1;
+  width: 100%;
+  min-height: 160px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.9;
+  resize: none;
+}
+/* 칸이 커서 글 칸 대신 판의 테두리로 초점을 보인다 */
+.maker .sourceText:focus-visible {
+  outline: none;
+}
+.source:has(.sourceText:focus-visible) {
+  border-color: var(--learn-accent);
+  box-shadow: 0 0 0 1px var(--learn-accent);
+}
+.sourceText::placeholder {
+  color: var(--learn-muted, #596c86);
+}
+.empty {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--learn-muted, #596c86);
+}
+.empty p {
+  margin: 0;
+}
+.conditions {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.conditionScroll {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+}
+.fieldRow {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fieldRow legend {
+  float: left;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 44px;
+}
+.fieldRow > div {
+  min-width: 0;
+}
+.conditionFoot {
+  display: grid;
+  gap: 12px;
+  max-height: 60%;
+  padding: 12px 16px;
+  border-top: 1px solid var(--panel-line);
+  overflow: auto;
+}
+.makeRow {
+  display: flex;
+  gap: 8px;
+}
+.makeRow .primary {
+  flex: 1;
+}
+
+/* ── 만든 뒤 ── */
+.summaryBlock {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px 4px 16px;
+}
+.summary p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.summary p span {
+  margin-left: 12px;
+  color: var(--learn-muted, #596c86);
+}
+.maker .summary .outline {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+}
+.resultSource,
+.resultQuestions {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.resultSource {
+  padding: 12px 16px;
+  border-right: 1px solid var(--panel-line);
+}
+.resultSourceHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.resultSourceHead h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.resultSourceHead .meta {
+  margin-right: auto;
+}
+.badge {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--learn-soft);
+  color: var(--learn-accent-hover);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge[data-tone="done"] {
+  background: var(--learn-done-bg, #e9f5ee);
+  color: var(--learn-done, #1d7550);
+}
+.badge[data-tone="danger"] {
+  background: var(--learn-danger-bg, #fff0ee);
+  color: var(--learn-danger, #b42318);
+}
+.passage {
+  margin: 8px 0 0;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+.original {
+  margin-top: 16px;
+  border-top: 1px solid var(--panel-line);
+}
+.original summary {
+  padding: 10px 0;
+  color: var(--learn-muted, #596c86);
+  cursor: pointer;
+}
+.resultQuestions > .alert {
+  margin: 12px 16px;
+}
+/* 문항은 줄 차례로 읽는다. 칸 사이 금은 1px 틈으로 비친 바탕이다. */
+.questionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.questionGrid article {
+  min-width: 0;
+  padding: 12px 16px;
+  border-right: 1px solid var(--panel-line);
+  border-bottom: 1px solid var(--panel-line);
+}
+.questionGrid header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.questionGrid header strong {
+  color: var(--learn-accent-hover);
+  font-size: 14px;
+}
+.questionGrid header span {
+  color: var(--learn-muted, #596c86);
+}
+.questionGrid header .answer {
+  margin-left: auto;
+  color: var(--learn-ink, #172b4d);
+  font-weight: 700;
+}
+/* 읽기 모양은 공용 문항 부품 그대로 두고, 이 화면에서만 촘촘하게 */
+.questionGrid article > div:not(.editFields) {
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.questionGrid article > div:not(.editFields) > p:first-child {
+  font-weight: 650;
+}
+.questionGrid article dl {
+  margin-top: 2px;
+  padding: 8px 10px;
+  background: #f1f3f8;
+  font-size: 13px;
+}
+.editFields {
+  display: grid;
+  gap: 8px;
+}
+.editField {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.editField textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  resize: none;
+}
+
+/* ── 원문 고르기 창 ── */
+.picker {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.pickerTools {
+  display: flex;
+  gap: 8px;
+}
+.pickerTools input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--learn-control);
+  border-radius: 8px;
+  font: inherit;
+}
+.pickerTools .select {
+  width: auto;
+}
+.picker h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.pickerList {
+  margin: 0 0 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d8e0ed;
+  border-radius: 8px;
+  list-style: none;
+}
+.pickerList li + li {
+  border-top: 1px solid #d8e0ed;
+}
+.pickerList button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  background: #fff;
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.pickerList button:hover:not(:disabled) {
+  background: var(--learn-soft);
+}
+.pickerList button:disabled {
+  color: var(--learn-muted, #596c86);
+  cursor: not-allowed;
+}
+.pickerList strong {
+  flex: 1;
+  min-width: 0;
+}
+.pickerList span {
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@container maker (max-width: 1400px) {
+  .compose {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+  .maker .sourceText {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .result {
+    grid-template-columns: minmax(0, 0.46fr) minmax(0, 1fr);
+  }
+  .questionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* 좁은 화면 — 칸을 쌓고 쪽 전체가 굴러간다 */
+@container maker (max-width: 860px) {
+  .board {
+    height: auto;
+  }
+  .compose,
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .result {
+    overflow: visible;
+  }
+  .maker .sourceText {
+    min-height: 240px;
+  }
+  .conditionScroll,
+  .conditionFoot {
+    max-height: none;
+    overflow: visible;
+  }
+  .resultSource {
+    border-right: 0;
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .summary,
+  .strip {
+    flex-wrap: wrap;
+  }
+  .summary p {
+    flex-basis: 100%;
+  }
+  .headActions {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}
+@container maker (max-width: 560px) {
+  .questionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fieldRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .fieldRow legend {
+    line-height: 28px;
+  }
+  .source {
+    padding: 12px;
+  }
+  .seg button {
+    flex: 1;
+    padding: 0 8px;
+  }
+}

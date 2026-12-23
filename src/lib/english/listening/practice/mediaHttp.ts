@@ -11,6 +11,8 @@
  *   sets/{setId}                          세트 하나(대본 · 해석 · 정답 · 문항 구간)
  *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청
  *   sets/{setId}/images/{열쇠…}            그림
+ *   own · own/{setId}[/audio/… · /images/…]  직접 만든 듣기의 발행본 — 만든 선생님과 그 지점 관리자에게만(아니면 404)
+ *   made/{자료}[/audio/… · /images/…]          만든 자료의 지금 모습(발행 전이어도) — 같은 판정 · 목록은 없다
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 404.
  */
 import { z } from "zod";
@@ -112,29 +114,47 @@ export async function handlePracticePreviewHttp<Actor = string>(
   const [a, b, c, d, e, ...rest] = path;
   return readOnly(request, deps.enabled, async (media) => {
     const json = (data: unknown) => Response.json(data, { headers: HEADERS });
-    if (a !== "sets") return notFound();
-    if (b === undefined) {
-      const data = await deps.media.previewSets(actor);
+    const answer = async (data: Promise<unknown>) => {
+      const body = await data;
       return media.method === "HEAD"
         ? new Response(null, { headers: HEADERS })
-        : json(data);
-    }
-    if (!uuid(b)) return notFound();
-    if (c === undefined) {
-      const data = await deps.media.previewSet(actor, id(b));
-      return media.method === "HEAD"
-        ? new Response(null, { headers: HEADERS })
-        : json(data);
-    }
-    if (c === "audio" && uuid(d) && e === undefined)
-      return deps.media.previewAudio(actor, id(b), id(d), media);
+        : json(body);
+    };
+    const { media: read } = deps;
+    const whole = b === undefined;
+    if (whole && a === "sets") return answer(read.previewSets(actor));
+    if (whole && a === "own") return answer(read.previewOwnSets(actor));
+    if (whole || !uuid(b)) return notFound();
+    const routes = {
+      sets: {
+        body: () => read.previewSet(actor, id(b)),
+        audio: (asset: string) => read.previewAudio(actor, id(b), asset, media),
+        image: (key: string) =>
+          read.previewImage(actor, id(b), key, {
+            ...media,
+            ifNoneMatch: request.headers.get("if-none-match"),
+          }),
+      },
+      own: {
+        body: () => read.previewOwnSet(actor, id(b)),
+        audio: (asset: string) =>
+          read.previewOwnAudio(actor, id(b), asset, media),
+        image: (key: string) => read.previewOwnImage(actor, id(b), key, media),
+      },
+      made: {
+        body: () => read.previewMade(actor, id(b)),
+        audio: (asset: string) =>
+          read.previewMadeAudio(actor, id(b), asset, media),
+        image: (key: string) => read.previewMadeImage(actor, id(b), key, media),
+      },
+    };
+    if (a !== "sets" && a !== "own" && a !== "made") return notFound();
+    const route = routes[a];
+    if (c === undefined) return answer(route.body());
+    if (c === "audio" && uuid(d) && e === undefined) return route.audio(id(d));
     if (c === "images" && d !== undefined) {
       const key = imageKey([d, e, ...rest]);
-      if (!key) return notFound();
-      return deps.media.previewImage(actor, id(b), key, {
-        ...media,
-        ifNoneMatch: request.headers.get("if-none-match"),
-      });
+      return key ? route.image(key) : notFound();
     }
     return notFound();
   });

@@ -178,6 +178,40 @@ class Marks(unittest.TestCase):
         self.assertTrue(all(56 < float(label.get("y")) < h for label in labels))
 
 
+class TextbookTable(unittest.TestCase):
+    """고등 교과서 표(표준정규분포표 · 확률분포표) — 2026-12-23."""
+
+    def test_normal_weight_applies_to_header_first_column_and_body(self):
+        svg = draw(textWeight="normal", headerColumn=True)
+        self.assertEqual({t.get("font-weight") for t in tags(svg, "text")}, {"400"})
+        self.assertIn("700", {t.get("font-weight") for t in tags(draw(headerColumn=True), "text")})
+
+    def test_open_borders_drop_only_the_outer_side_edges(self):
+        def verticals(svg):
+            return sorted({float(l.get("x1")) for l in tags(svg, "line") if l.get("x1") == l.get("x2")})
+
+        def horizontals(svg):
+            return len({l.get("y1") for l in tags(svg, "line") if l.get("y1") == l.get("y2")})
+
+        full = draw(rowRules=[{"before": 1, "style": "single"}])
+        opened = draw(borders="open")
+        self.assertEqual(verticals(opened), verticals(full)[1:-1])
+        self.assertEqual(len(verticals(opened)), 2)
+        self.assertEqual(horizontals(opened), 4)
+
+    def test_two_line_cells_share_one_center(self):
+        cell = [{"at": [0, 2], "lines": ["상금", "(만 원)"]}]
+        svg = draw(textWeight="normal", cellLines=cell)
+        lines = [t for t in tags(svg, "text") if t.text in ("상금", "(만 원)")]
+        self.assertEqual([t.get("text-anchor") for t in lines], ["middle", "middle"])
+        self.assertEqual(len({t.get("x") for t in lines}), 1)
+        old = [t for t in tags(draw(cellLines=cell), "text") if t.text in ("상금", "(만 원)")]
+        self.assertEqual({t.get("text-anchor") for t in old}, {"start"})
+
+    def test_default_bytes_do_not_change(self):
+        self.assertEqual(render_elementary(table()), render_elementary(table(textWeight="bold", borders="grid")))
+
+
 class Validation(unittest.TestCase):
     def test_invalid_marks_are_rejected_by_the_validator_with_a_correction(self):
         cases = [({"shadeCells": "1,2"}, r"shadeCells.*배열"),
@@ -192,6 +226,8 @@ class Validation(unittest.TestCase):
                  ({"headers": None, "shadeCells": [[2, 0]]}, r"shadeCells\[0\].*행 0~1"),
                  ({"headerFill": "false"}, r"headerFill.*true.*false"),
                  ({"headerColumn": 1}, r"headerColumn.*true.*false"),
+                 ({"textWeight": "light"}, r"textWeight.*bold.*normal"),
+                 ({"borders": "none"}, r"borders.*open"),
                  ({"rowEndLabels": ["= 22"]}, r"rowEndLabels.*행 수"),
                  ({"maxWidth": 600}, r"maxWidth.*240.*480"),
                  ({"columnArrows": [{"from": 2, "to": 0, "label": "+5"}]}, r"columnArrows\[0\].*오른쪽"),

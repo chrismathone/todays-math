@@ -160,9 +160,7 @@ describe("학생 로그인 (/learn/login — 시안 sLogin)", () => {
       screen.getByRole("button", { name: "들어가기" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "처음이면 선생님께 받은 비밀번호로 들어온 뒤 새 비밀번호로 바꿉니다.",
-      ),
+      screen.getByText("선생님께 받은 아이디와 비밀번호로 들어갑니다."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "원장님 로그인 ›" }),

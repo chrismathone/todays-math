@@ -26,9 +26,12 @@ export default function EnglishQuestionView({
   question,
   number,
   notes = {},
+  hideAnswer = false,
 }: {
   question: EnglishQuestion;
   number: number;
+  /** 정답을 부르는 쪽이 문항 머리에 이미 보인다(문제 제작) */
+  hideAnswer?: boolean;
   notes?: EnglishQuestionNotes;
 }) {
   const open = ENGLISH_OPEN_TYPES.includes(question.type);
@@ -63,12 +66,14 @@ export default function EnglishQuestionView({
       ) : null}
       {notes.options}
       <dl className={s.qFacts}>
-        <div>
-          <dt>{open ? "정답 · 인정 답안" : "정답"}</dt>
-          <dd>
-            <EnglishMarkedText text={answer} markClassName={s.qCircled} />
-          </dd>
-        </div>
+        {hideAnswer ? null : (
+          <div>
+            <dt>{open ? "정답 · 인정 답안" : "정답"}</dt>
+            <dd>
+              <EnglishMarkedText text={answer} markClassName={s.qCircled} />
+            </dd>
+          </div>
+        )}
         {question.explanation ? (
           <div>
             <dt>해설</dt>

@@ -274,6 +274,7 @@ export function ListeningPracticeDevClient({
             originNote={originNote}
             devOpen={view.open ?? undefined}
             revised={view.revised}
+            revisedLabel={view.revised}
             onPosition={onPosition}
           />
         </StudentAppShell>
@@ -400,7 +401,7 @@ const GROUP_NAME: Record<PracticeDevStageGroup, string> = {
   self: "혼자 연습",
   exam: "실전처럼",
   revised: "수정안",
-  homework: "숙제",
+  homework: "과제",
 };
 
 /**

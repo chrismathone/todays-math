@@ -8,6 +8,7 @@ import {
   listeningMediaChunkSchema,
   listeningMediaCompleteSchema,
 } from "@/contracts/englishListeningMedia.contract";
+import { englishItemSetChanged } from "../../items/capture";
 import { ListeningMediaError } from "../media/errors";
 import { createListeningMediaService } from "../media/service";
 import { createListeningDriveApi } from "../media/driveApi";
@@ -42,14 +43,22 @@ const driveConfig = readListeningDriveConfig();
 const drive = driveConfig ? createListeningDriveApi(driveConfig) : null;
 const storageConfig = readListeningStorageConfig();
 const storage = storageConfig ? createListeningStorageApi(storageConfig) : null;
-const runtime = createListeningRuntime(db, undefined, { drive, storage });
-const media = createListeningMediaService({
+export const listeningRuntime = createListeningRuntime(db, undefined, {
   drive,
   storage,
-  mp3PlaybackEncoding: "scrubbed_mp3",
+  changed: (setId) => englishItemSetChanged({ store: "listening_set", setId }),
+});
+/** 선생님 자료의 음원이 있는 곳 — 과제로 내 줄 때도(`practice/media.server.ts`) 같은 곳에서 읽는다 */
+export const listeningMediaSource = {
+  drive,
+  storage,
+  mp3PlaybackEncoding: "scrubbed_mp3" as const,
   store: storage
     ? new PrismaStorageListeningMediaStore(db, storage)
     : new PrismaListeningMediaStore(db),
+};
+export const listeningMedia = createListeningMediaService({
+  ...listeningMediaSource,
   ...createListeningMediaAccess(db),
   limits: {
     chunkBytes: 1024 * 1024,
@@ -57,6 +66,8 @@ const media = createListeningMediaService({
     maxDurationMs: LISTENING_MAX_DURATION_MS,
   },
 });
+const runtime = listeningRuntime;
+const media = listeningMedia;
 const headers = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
@@ -106,6 +117,46 @@ async function actorFor(kind: "teacher" | "student"): Promise<ListeningActor> {
   throw new ListeningRuntimeError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
 }
 const uuid = (id: string | undefined) => z.uuid().parse(id);
+/** 듣기 라우트의 실패를 응답으로 — 까닭은 상태와 정해진 문구로만 낸다. */
+export function listeningErrorResponse(cause: unknown): Response {
+  if (cause instanceof ListeningRuntimeError)
+    return error(cause.status, cause.code, cause.message);
+  if (cause instanceof z.ZodError)
+    return error(
+      400,
+      "VALIDATION_ERROR",
+      "요청 값 또는 자료의 필수 내용을 확인해 주세요.",
+    );
+  if (cause instanceof ListeningMediaError) {
+    const code = cause.code as string;
+    return error(
+      code === "not_found"
+        ? 404
+        : code === "conflict"
+          ? 409
+          : code === "too_large" || code === "quota_exceeded"
+            ? 413
+            : 400,
+      code === "not_found"
+        ? "NOT_FOUND"
+        : code === "conflict"
+          ? "CONFLICT"
+          : "VALIDATION_ERROR",
+      "음원 요청을 처리할 수 없습니다.",
+    );
+  }
+  if (cause instanceof Error && !("code" in cause || "clientVersion" in cause))
+    return error(
+      409,
+      "CONFLICT",
+      "자료 검수 또는 응시 상태가 요청과 맞지 않습니다. 새로고침 후 확인해 주세요.",
+    );
+  return error(
+    503,
+    "INTERNAL_ERROR",
+    "저장소에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+  );
+}
 export async function handleListeningHttp(
   request: Request,
   path: string[],
@@ -192,6 +243,10 @@ export async function handleListeningHttp(
           return ok(
             await runtime.publishSet(actor, id, await listeningJson(request)),
           );
+        if (path.length === 3 && method === "POST" && action === "ready")
+          return ok(
+            await runtime.readySet(actor, id, await listeningJson(request)),
+          );
         if (action === "media")
           return await teacherMedia(
             request,
@@ -267,46 +322,7 @@ export async function handleListeningHttp(
     }
     throw denied();
   } catch (cause) {
-    if (cause instanceof ListeningRuntimeError)
-      return error(cause.status, cause.code, cause.message);
-    if (cause instanceof z.ZodError)
-      return error(
-        400,
-        "VALIDATION_ERROR",
-        "요청 값 또는 자료의 필수 내용을 확인해 주세요.",
-      );
-    if (cause instanceof ListeningMediaError) {
-      const code = cause.code as string;
-      return error(
-        code === "not_found"
-          ? 404
-          : code === "conflict"
-            ? 409
-            : code === "too_large" || code === "quota_exceeded"
-              ? 413
-              : 400,
-        code === "not_found"
-          ? "NOT_FOUND"
-          : code === "conflict"
-            ? "CONFLICT"
-            : "VALIDATION_ERROR",
-        "음원 요청을 처리할 수 없습니다.",
-      );
-    }
-    if (
-      cause instanceof Error &&
-      !("code" in cause || "clientVersion" in cause)
-    )
-      return error(
-        409,
-        "CONFLICT",
-        "자료 검수 또는 응시 상태가 요청과 맞지 않습니다. 새로고침 후 확인해 주세요.",
-      );
-    return error(
-      503,
-      "INTERNAL_ERROR",
-      "저장소에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
-    );
+    return listeningErrorResponse(cause);
   }
 }
 async function teacherMedia(

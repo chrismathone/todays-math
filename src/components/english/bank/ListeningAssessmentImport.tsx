@@ -34,16 +34,20 @@ import b from "./ListeningAssessmentImport.module.css";
 export function ListeningAssessmentImport({
   active = true,
   nationalImport = false,
+  open: controlledOpen,
   onImported,
   onState,
 }: {
   active?: boolean;
   /** 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on`(은행 응답 `meta.nationalImport`) — 꺼져 있으면 «시험 종류» 칸이 없다. */
   nationalImport?: boolean;
+  /** 주면 여닫기를 밖(자료함의 «듣기 등록»)이 맡는다 — 제 단추를 그리지 않고, 닫혀도 쓰던 값은 남는다. */
+  open?: boolean;
   onImported: (id: string) => void;
   onState?: (dirty: boolean, busy: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
   const [title, setTitle] = useState("");
   const [level, setLevel] = useState("중1");
   // D-166(2026-12-10): 10-04 의 «시험 종류»를 되살린다 — 전국 영어듣기능력평가만, 승인 범위 안에서. 모의고사는 되살리지 않는다.
@@ -301,16 +305,18 @@ export function ListeningAssessmentImport({
     }
   }
   return (
-    <section className={b.root}>
-      <button
-        type="button"
-        className={w.outlineButton}
-        aria-expanded={open}
-        disabled={busy}
-        onClick={() => setOpen((value) => !value)}
-      >
-        듣기평가 파일 등록
-      </button>
+    <section>
+      {controlledOpen === undefined && (
+        <button
+          type="button"
+          className={w.outlineButton}
+          aria-expanded={open}
+          disabled={busy}
+          onClick={() => setOpen((value) => !value)}
+        >
+          듣기평가 파일 등록
+        </button>
+      )}
       {open && (
         <form
           className={b.form}
@@ -642,7 +648,7 @@ export function ListeningAssessmentImport({
             className={w.primaryButton}
             disabled={busy || !questions.length || !rightsConfirmed}
           >
-            {busy ? "등록 중…" : "듣기은행에 등록"}
+            {busy ? "등록 중…" : "자료함에 등록"}
           </button>
           {hasSaved && (
             <p>

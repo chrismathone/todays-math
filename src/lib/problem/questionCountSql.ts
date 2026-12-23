@@ -49,8 +49,21 @@ const materialColumns: Record<string, [string, string?]> = {
   bookId: ["book_id", "uuid"],
   kind: ["kind"],
 };
-const metadataColumns: Record<string, [string, string?]> = {
-  provenance: ["provenance"],
+/** 문항에 하나씩 딸린 표. 관계 이름 → 표 · 별칭 · 볼 수 있는 칸 */
+const attached: Record<
+  string,
+  { table: string; alias: string; columns: Record<string, [string, string?]> }
+> = {
+  metadata: {
+    table: "problem_metadata",
+    alias: "m",
+    columns: { provenance: ["provenance"] },
+  },
+  engineApproval: {
+    table: "problem_engine_approval",
+    alias: "a",
+    columns: { manifestSha: ["manifest_sha"] },
+  },
 };
 class UnsupportedCountPredicate extends Error {}
 const and = (parts: Prisma.Sql[]) =>
@@ -99,16 +112,17 @@ export function questionPredicateSql(
       );
       continue;
     }
-    if (alias === "p" && field === "metadata") {
+    const own = alias === "p" ? attached[field] : undefined;
+    if (own) {
       if (!value || typeof value !== "object" || Array.isArray(value))
         throw new UnsupportedCountPredicate(field);
       const related = questionPredicateSql(
         value as Record<string, unknown>,
-        "m",
-        metadataColumns,
+        own.alias,
+        own.columns,
       );
       parts.push(
-        Prisma.sql`EXISTS (SELECT 1 FROM public.problem_metadata m WHERE m.problem_id = p.id AND ${related})`,
+        Prisma.sql`EXISTS (SELECT 1 FROM public.${Prisma.raw(`${own.table} ${own.alias}`)} WHERE ${Prisma.raw(own.alias)}.problem_id = p.id AND ${related})`,
       );
       continue;
     }
