@@ -75,6 +75,9 @@ export const over = (top: string, bottom: string, t: boolean) =>
     : `${/[ +/]/.test(top) ? `(${top})` : top}/${/^[\w²³]+$/.test(bottom) || /^\([^()]*\)$/.test(bottom) ? bottom : `(${bottom})`}`;
 
 /** ∫ 몸 dx. 끝을 주면 정적분이다. 몸의 괄호는 부르는 쪽이 두른다. */
+/** 적분 끝 · 극한 아래 · 지수 자리의 분수. 그대로 두면 분자가 절반 크기로 찍혀 π/2 와 π/3 을 못 가른다. */
+export const legible = (s: number | string) =>
+  String(s).replaceAll("\\frac", "\\tfrac");
 export function integral(
   body: string,
   t: boolean,
@@ -82,7 +85,7 @@ export function integral(
   name = "x",
 ) {
   if (t)
-    return `\\int${ends ? `_{${ends[0]}}^{${ends[1]}}` : ""}{${body}\\,d${name}}`;
+    return `\\int${ends ? `_{${legible(ends[0])}}^{${legible(ends[1])}}` : ""}{${body}\\,d${name}}`;
   return `∫${ends ? `_(${ends[0]})^(${ends[1]})` : ""} ${body} d${name}`;
 }
 /** 적분 둘을 잇는다. 좁은 단에서는 부호 뒤에서 줄이 바뀐다. */
@@ -92,7 +95,7 @@ export const joined = (a: string, sign: number, b: string, t: boolean) =>
     : `${a} ${sign > 0 ? "+" : "-"} ${b}`;
 export const limit = (to: string, body: string, t: boolean, name = "x") =>
   t
-    ? `\\lim_{${name} \\to ${to.replace("∞", "\\infty")}}{${body}}`
+    ? `\\lim_{${name} \\to ${legible(to.replace("∞", "\\infty"))}}{${body}}`
     : `lim_(${name}→${to}) ${body}`;
 
 /** 두 조각으로 정한 함수. 관계는 `relationText` 의 번호. */

@@ -312,7 +312,8 @@ describe("실물 출력 검수 목록 — 데이터", () => {
     // 209: arithmetic-high-common1-20261223 — 고등 연산대장 공통수학1 다항식 · 복소수.
     // 210: arithmetic-high-algebra-20261223 — 고등 연산대장 대수 열한 단원.
     // 211: arithmetic-high-calculus1-20261223 — 고등 연산대장 미적분1 열 단원.
-    expect(ITEMS.length).toBe(211);
+    // 212: arithmetic-high-calculus2-20261223 — 고등 연산대장 미적분2 열세 단원.
+    expect(ITEMS.length).toBe(212);
     for (const id of [
       "textbook-lesson-page-flow-20261216",
       "textbook-lecture-check-head",
