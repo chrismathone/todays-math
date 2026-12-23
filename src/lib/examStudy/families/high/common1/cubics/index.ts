@@ -8,6 +8,9 @@ import { basics as c15a } from "./c15a";
 import { lower as c15b } from "./c15b";
 import { middle as c15c } from "./c15c";
 import { upper as c15d } from "./c15d";
+import { basics as c18a } from "./c18a";
+import { deeper as c18b, middle18 as c18m } from "./c18b";
+import { top18 as c18t } from "./c18c";
 
 export const c14: HighLessonSpecs = {
   lesson: "HC10214",
@@ -17,4 +20,8 @@ export const c15: HighLessonSpecs = {
   lesson: "HC10215",
   specs: [...c15a, ...c15b, ...c15c, ...c15d],
 };
-export const cubicLessons: readonly HighLessonSpecs[] = [c14, c15];
+export const c18: HighLessonSpecs = {
+  lesson: "HC10218",
+  specs: [...c18a, ...c18b, ...c18m, ...c18t],
+};
+export const cubicLessons: readonly HighLessonSpecs[] = [c14, c15, c18];

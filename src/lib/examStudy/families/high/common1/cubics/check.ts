@@ -28,6 +28,7 @@ import { q } from "../../check";
 import {
   approx,
   conj,
+  div,
   gap,
   isReal,
   mul,
@@ -36,7 +37,7 @@ import {
   write,
 } from "../equations/check";
 
-export { approx, conj, isReal, mul, reduce, write, gap };
+export { approx, conj, div, isReal, mul, reduce, write, gap };
 export const X = E("x");
 
 const gcd = (a: bigint, b: bigint): bigint => (b ? gcd(b, a % b) : a);
@@ -160,7 +161,18 @@ export function powerOf(z: Sum, k: number): Sum {
  */
 export function omegaValue(text: string, w: Sum, name = "\\omega"): Sum {
   const bar = conj(w);
-  const body = text
+  let body = text.replaceAll("\\left", "").replaceAll("\\right", "");
+  // 분모에 허수가 있는 분수는 공용 파서가 읽지 못하므로 분자와 분모의 값을 따로 구해 나눈 값으로 바꾼다.
+  for (let from = 0; ; ) {
+    const at = body.indexOf("\\dfrac{", from);
+    if (at < 0) break;
+    const [top, mid] = braced(body, at + 6);
+    const [bottom, end] = braced(body, mid);
+    const value = `(${write(div(omegaValue(top, w, name), omegaValue(bottom, w, name)))})`;
+    body = body.slice(0, at) + value + body.slice(end);
+    from = at + value.length;
+  }
+  body = body
     .replaceAll(`\\overline{${name}}`, "@V")
     .replaceAll(name, "@W")
     .replace(/@([VW])(?:\^(?:\{(\d+)\}|(\d)))?/g, (_, which, a, b) => {
@@ -170,6 +182,23 @@ export function omegaValue(text: string, w: Sum, name = "\\omega"): Sum {
     });
   return reduce(E(body));
 }
+/** text[open]의 `{`부터 짝이 맞는 `}`까지의 안쪽 글과 그 다음 자리 */
+function braced(text: string, open: number): [string, number] {
+  need(text[open] === "{", "중괄호가 아닙니다.");
+  let depth = 0;
+  for (let j = open; j < text.length; j++) {
+    if (text[j] === "{") depth++;
+    if (text[j] === "}" && --depth === 0) return [text.slice(open + 1, j), j + 1];
+  }
+  throw Error("중괄호의 짝이 맞지 않습니다.");
+}
+/**
+ * 자연수 n이 든 식 f(n)에 n=k를 넣은 글. `\omega^{2n}`, `\omega^{n}`, `n\left(`처럼 n 앞의 계수만 쓴 꼴을 읽는다.
+ */
+export const atN = (text: string, k: number) =>
+  text
+    .replace(/\{(\d*)n\}/g, (_, c: string) => `{${(c ? Number(c) : 1) * k}}`)
+    .replace(/(^|[^a-zA-Z\\])n(?![a-zA-Z])/g, (_, before: string) => `${before}${k}`);
 /** 두 허근 어느 것을 넣어도 값이 같아야 한다. */
 export function bothOmega(
   equation: string,

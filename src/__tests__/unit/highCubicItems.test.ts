@@ -153,7 +153,9 @@ describe("값은 맞아도 지면에 남는 흠", () => {
           [...item.content.matchAll(/\$([^$\n]*x\^[34][^$\n]*)\$/g)]
             .map(([, m]) => m.replace(/\s/g, ""))
             // 수가 하나도 없는 일반형(x^3+ax^2+bx+c=0)은 뼈대이지 같은 방정식이 아니다.
-            .filter((m) => /\d/.test(m.replace(/\^\d|=0$/g, ""))),
+            .filter((m) => /\d/.test(m.replace(/\^\d|=0$/g, "")))
+            // HC10218 은 정의하는 방정식 x^3=1, x^3=-1 이 차시의 이름이다. 같은 방정식이 아니라 같은 출발점이다.
+            .filter((m) => !/^x\^3(=-?1|[+-]1=0)$/.test(m)),
         );
         for (const k of keys) {
           const owner = seen.get(k);
